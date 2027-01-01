@@ -317,17 +317,15 @@ Any R::hold(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     SNK_DEF("hold", 19, Any);
 
     static constinit const py::dyn::Site site_contextmanager_hold_1{"_contextmanager_hold"};
-            SNK_ROOTS(this, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (::snk::_dyn_contextlib::GeneratorContextManager*) generatorcontextmanager_1);
-    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_DROP(_dyn_kwds); SNK_GC();
+    Any args = py::box(_dyn_args);  SNK_GC_WITH(this, _dyn_args, _dyn_kwds, args);
+    Any kwds = py::box(_dyn_kwds);  SNK_GC_WITH(this, _dyn_args, _dyn_kwds, args, kwds);
+            SNK_ROOTS(this, args, kwds, (Any) tmp_1);
     // L19: def hold(self): self.n += 1; yield self; self.n -= 1
     Any tmp_1 = py::dyn::getattr(site_contextmanager_hold_1, py::box(this));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
     ::snk::_dyn_contextlib::GeneratorContextManager* generatorcontextmanager_1 =
             py::init_rooted(py::make<::snk::_dyn_contextlib::GeneratorContextManager>(), tmp_1,
-            args, kwds);
-            SNK_KEEP(generatorcontextmanager_1); SNK_DROP(args, kwds, tmp_1); SNK_CHECK_GC(19);
+            args, kwds);  SNK_CHECK(19);
     return py::box(generatorcontextmanager_1);
 }
 
@@ -360,13 +358,12 @@ void snk_h_top()
     static constinit const py::dyn::Site site_exit_14{"__exit__"};
     static constinit const py::dyn::Site site_exit_15{"__exit__"};
             SNK_ROOTS((Any) tmp_1, (Any) contextmanager_1, (Any) _dyn_with_mgr_10_5,
-                    (Any) _dyn_with_got_10_5, (Any) tmp_2, (Any) tmp_3, (Any) _dyn_with_mgr_11_5,
-                    (Any) _dyn_with_got_11_5, (Any) tmp_5, (Any) tmp_6, (Any) _dyn_with_mgr_13_9,
-                    (Any) tmp_8, (Any) tmp_9, (R*) r_1, (Any) _dyn_with_mgr_21_5,
-                    (Any) _dyn_with_got_21_5, (Any) q_1, (Any) tmp_11, (Any) tmp_13, (Any) tmp_14,
-                    (Any) tmp_16, (Any) tmp_17, (Any) _dyn_with_mgr_27_5, (Any) tmp_18,
-                    (Any) tmp_19, (Any) tmp_21);
-    ::snk::_dyn_contextlib::snk_h_init();  SNK_CHECK_GC(2);
+                    (Any) _dyn_with_got_10_5, (Any) tmp_2, (Any) _dyn_with_mgr_11_5,
+                    (Any) _dyn_with_got_11_5, (Any) tmp_5, (Any) _dyn_with_mgr_13_9, (Any) tmp_8,
+                    (R*) r_1, (Any) _dyn_with_mgr_21_5, (Any) _dyn_with_got_21_5, (Any) q_1,
+                    (Any) tmp_11, (Any) tmp_13, (Any) tmp_16, (Any) _dyn_with_mgr_27_5,
+                    (Any) tmp_18, (Any) tmp_21);
+    ::snk::_dyn_contextlib::snk_h_init();  SNK_CHECK(2);
     ::snk::contextlib::snk_h_init();
     dynamic_contextmanager::l = py::stored_global<Any>(py::dyn::unbound());
     dynamic_contextmanager::y = py::stored_global<Any>(py::dyn::unbound());
@@ -411,8 +408,8 @@ void snk_h_top()
                     SNK_KEEP(tmp_2); SNK_CHECK(10);
             Any tmp_3 = py::dyn::callmethod(site_exit_2, tmp_2,
                     {py::box(py::type_of(_dyn_with_e_10_5)), py::box(_dyn_with_e_10_5), Any()});
-                    SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(10);
-            bool tmp_4 = py::dyn::truth(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(10);
+                    SNK_DROP(tmp_2); SNK_CHECK(10); SNK_GC_WITH(tmp_3);
+            bool tmp_4 = py::dyn::truth(tmp_3);  SNK_CHECK(10);
             if (!tmp_4) {
                 // L10: with cd(3, l) as y: print(y)
                 py::raise(_dyn_with_e_10_5);  SNK_PASS(); SNK_GC();
@@ -444,8 +441,8 @@ void snk_h_top()
                     SNK_KEEP(tmp_5); SNK_CHECK(11);
             Any tmp_6 = py::dyn::callmethod(site_exit_5, tmp_5,
                     {py::box(py::type_of(_dyn_with_e_11_5)), py::box(_dyn_with_e_11_5), Any()});
-                    SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK_GC(11);
-            bool tmp_7 = py::dyn::truth(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK(11);
+                    SNK_DROP(tmp_5); SNK_CHECK(11); SNK_GC_WITH(tmp_6);
+            bool tmp_7 = py::dyn::truth(tmp_6);  SNK_CHECK(11);
             if (!tmp_7) {
                 // L11: with cd("a", l) as y: print(y)
                 py::raise(_dyn_with_e_11_5);  SNK_PASS(); SNK_GC();
@@ -474,8 +471,8 @@ void snk_h_top()
                         SNK_KEEP(tmp_8); SNK_CHECK(13);
                 Any tmp_9 = py::dyn::callmethod(site_exit_8, tmp_8,
                         {py::box(py::type_of(_dyn_with_e_13_9)), py::box(_dyn_with_e_13_9), Any()});
-                        SNK_KEEP(tmp_9); SNK_DROP(tmp_8); SNK_CHECK_GC(13);
-                bool tmp_10 = py::dyn::truth(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK(13);
+                        SNK_DROP(tmp_8); SNK_CHECK(13); SNK_GC_WITH(tmp_9);
+                bool tmp_10 = py::dyn::truth(tmp_9);  SNK_CHECK(13);
                 if (!tmp_10) {
                     // L13: with cd([1], l): raise KeyError("k")
                     py::raise(_dyn_with_e_13_9);  SNK_PASS(); SNK_GC();
@@ -518,8 +515,8 @@ void snk_h_top()
                     SNK_KEEP(tmp_13); SNK_CHECK(21);
             Any tmp_14 = py::dyn::callmethod(site_exit_11, tmp_13,
                     {py::box(py::type_of(_dyn_with_e_21_5)), py::box(_dyn_with_e_21_5), Any()});
-                    SNK_KEEP(tmp_14); SNK_DROP(tmp_13); SNK_CHECK_GC(21);
-            bool tmp_15 = py::dyn::truth(tmp_14);  SNK_DROP(tmp_14); SNK_CHECK(21);
+                    SNK_DROP(tmp_13); SNK_CHECK(21); SNK_GC_WITH(tmp_14);
+            bool tmp_15 = py::dyn::truth(tmp_14);  SNK_CHECK(21);
             if (!tmp_15) {
                 // L21: with r.hold() as q: print(q.n, r is q)
                 py::raise(_dyn_with_e_21_5);  SNK_PASS(); SNK_GC();
@@ -547,11 +544,10 @@ void snk_h_top()
              static constexpr py::dyn::FuncInfo info{"sup", nullptr, 0}; return &info; }(),
             [](const fn<Generator<Any, Any, Any>*()>& f, [[maybe_unused]] const Any* a) -> Any {
              return py::dyn::from_generator(f()); });
-            SNK_KEEP(tmp_17); SNK_DROP(_dyn_with_got_10_5, _dyn_with_got_11_5, _dyn_with_got_21_5);
+            SNK_DROP(_dyn_with_got_10_5, _dyn_with_got_11_5, _dyn_with_got_21_5);
             SNK_DROP(_dyn_with_mgr_10_5, _dyn_with_mgr_11_5, _dyn_with_mgr_21_5, contextmanager_1);
-            SNK_DROP(r_1, tmp_1, tmp_16); SNK_CHECK_GC(23);
-    Any contextmanager_2 = ::snk::_dyn_contextlib::contextmanager(tmp_17);
-            SNK_DROP(tmp_17); SNK_CHECK(23);
+            SNK_DROP(r_1, tmp_1, tmp_16); SNK_CHECK(23); SNK_GC_WITH(tmp_17);
+    Any contextmanager_2 = ::snk::_dyn_contextlib::contextmanager(tmp_17);  SNK_CHECK(23);
     dynamic_contextmanager::sup = py::stored_global<Any>(contextmanager_2);  SNK_CHECK(23);
     Any _dyn_with_mgr_27_5 = py::dyn::call(dynamic_contextmanager::sup, {});
             SNK_KEEP(_dyn_with_mgr_27_5); SNK_CHECK(27);
@@ -568,8 +564,8 @@ void snk_h_top()
                     SNK_KEEP(tmp_18); SNK_CHECK(27);
             Any tmp_19 = py::dyn::callmethod(site_exit_14, tmp_18,
                     {py::box(py::type_of(_dyn_with_e_27_5)), py::box(_dyn_with_e_27_5), Any()});
-                    SNK_KEEP(tmp_19); SNK_DROP(tmp_18); SNK_CHECK_GC(27);
-            bool tmp_20 = py::dyn::truth(tmp_19);  SNK_DROP(tmp_19); SNK_CHECK(27);
+                    SNK_DROP(tmp_18); SNK_CHECK(27); SNK_GC_WITH(tmp_19);
+            bool tmp_20 = py::dyn::truth(tmp_19);  SNK_CHECK(27);
             if (!tmp_20) {
                 // L27: with sup(): raise ValueError
                 py::raise(_dyn_with_e_27_5);  SNK_PASS(); SNK_GC();

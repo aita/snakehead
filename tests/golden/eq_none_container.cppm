@@ -50,6 +50,10 @@ struct H : Object {
 
     // (the __init__ @dataclass generates)
     void init_(K* k);
+    inline void init_fresh_(K* k)
+    {
+        this->k.fresh(k);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const H* snk_h_other) const;

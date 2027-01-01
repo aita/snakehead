@@ -61,7 +61,7 @@ void note(Any module_, Any docs)
                     SNK_DROP(tmp_3, tmp_4); SNK_CHECK(15);
         }
     }
-            SNK_KEEP(_dyn_name_12_4); SNK_CHECK(12);
+            SNK_CHECK(12);
 }
 
 // L18: def doc_of(x):
@@ -80,9 +80,8 @@ Any doc_of(Any x)
     Any own = py::dyn::unbound();
     Any docs = py::dyn::unbound();
     Any other = py::dyn::unbound();
-            SNK_ROOTS(x, name, module_, doc, own, docs, other, (Any) item21_12, (Any) tmp_2,
-                    (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held, (str) tmp_5, (Any) tmp_7,
-                    (Any) tmp_9, (str) tmp_11, (Any) value_1, (Any) tmp_12, (Any) tmp_13,
+            SNK_ROOTS(x, name, module_, doc, own, docs, other, (Any) item21_12,
+                    (py::dyn::Loop) loop_1, (str) tmp_5, (str) tmp_11, (Any) tmp_12,
                     (Any) _dyn_other_39_4, (py::dyn::Loop) loop_2, (str) tmp_16);
     // L19: if isinstance(x, type):
     //          name = x.__qualname__
@@ -102,11 +101,10 @@ Any doc_of(Any x)
         //          if module == x.__module__:
         //              return doc
         Any tmp_2 = py::dyn::callmethod(site_get_1, _dyn_docs::_noted,
-                {name, py::box(list<Any>::to_fill())});  SNK_KEEP(tmp_2); SNK_CHECK_GC(21);
-        py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_2);
-                SNK_KEEP(loop_1); SNK_DROP(tmp_2); SNK_CHECK_GC(21);
+                {name, py::box(list<Any>::to_fill())});  SNK_CHECK(21); SNK_GC_WITH(tmp_2);
+        py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK_GC(21);
         while (loop_1.next(item21_12)) {  SNK_KEEP(item21_12); SNK_GC_POLL(21);
-            auto held = py::dyn::as_pair(py::dyn::unpacked(item21_12, 2));  SNK_KEEP(held);
+            auto held = py::dyn::as_pair(py::dyn::unpacked(item21_12, 2));
             auto& [_dyn_module_21_8, _dyn_doc_21_8] = held;  SNK_CHECK(21);
             module_ = _dyn_module_21_8;  SNK_KEEP(module_);
             doc = _dyn_doc_21_8;  SNK_KEEP(doc);
@@ -134,7 +132,7 @@ Any doc_of(Any x)
         if (tmp_6) {
             // L29: return own["__doc__"]
             Any tmp_7 = py::dyn::getitem(own, py::box(str("__doc__")));
-                    SNK_KEEP(tmp_7); SNK_CHECK_GC(29);
+                    SNK_CHECK(29); SNK_GC_WITH(tmp_7);
             return tmp_7;
         }
     }
@@ -151,8 +149,8 @@ Any doc_of(Any x)
     // L33: if name.endswith("<lambda>"):
     //          return None
     Any tmp_9 = py::dyn::callmethod(site_endswith_1, name, {py::box(str("<lambda>"))});
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(33);
-    bool tmp_10 = py::dyn::truth(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK(33);
+            SNK_CHECK(33); SNK_GC_WITH(tmp_9);
+    bool tmp_10 = py::dyn::truth(tmp_9);  SNK_CHECK(33);
     if (tmp_10) {
         return Any();
     }
@@ -166,7 +164,7 @@ Any doc_of(Any x)
                 "' is not supported by Snakehead yet"))), 37);
     }
             SNK_GC();
-    Any value_1;  SNK_KEEP(value_1);
+    Any value_1;
     bool quick_1 = false;
     while (!quick_1) {
         std::int64_t size_1 = 0;
@@ -187,14 +185,15 @@ Any doc_of(Any x)
         quick_1 = true;
         break;
     }
-            SNK_KEEP(value_1); SNK_GC();
+            SNK_GC_WITH(value_1);
     if (!quick_1) {
-        Any tmp_12 = py::dyn::getitem(docs, py::box(Int(0)));  SNK_KEEP(tmp_12); SNK_CHECK_GC(38);
+        Any tmp_12 = py::dyn::getitem(docs, py::box(Int(0)));
+                SNK_KEEP(tmp_12); SNK_CHECK(38); SNK_GC_WITH(value_1);
         Any tmp_13 = py::dyn::getitem(tmp_12, py::box(Int(1)));
-                SNK_KEEP(tmp_13); SNK_DROP(tmp_12); SNK_CHECK_GC(38);
-        value_1 = tmp_13;  SNK_KEEP(value_1); SNK_DROP(tmp_13); SNK_CHECK(38);
+                SNK_DROP(tmp_12); SNK_CHECK(38); SNK_GC_WITH(value_1, tmp_13);
+        value_1 = tmp_13;  SNK_CHECK(38);
     }
-    doc = value_1;  SNK_KEEP(doc); SNK_DROP(value_1);
+    doc = value_1;  SNK_KEEP(doc);
     Any _dyn_other_39_4;  SNK_KEEP(_dyn_other_39_4);
     // L39: for other in docs:
     //          if other[1] != doc:

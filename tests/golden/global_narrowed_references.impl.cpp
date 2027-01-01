@@ -65,13 +65,13 @@ SNK_SMALL Int t2(A* a)
 {
     SNK_DEF("t2", 36, Int);
 
-    Int k = 0;  SNK_ROOTS(a, k, (fn<Int()>) g);
+    Int k = 0;
     if (a->g != none) {
-        global_narrowed_references::clear(a);
+        global_narrowed_references::clear(a);  SNK_ROOTS(a, (fn<Int()>) g);
         // L40: g = a.g
-        SNK_REQUIRE(py::not_none_ok(a->g, "field 'g' of 'A'", "function"), 40);  SNK_GC();
-        fn<Int()> g = py::not_none(a->g);  SNK_KEEP(g);
-        k = g();  SNK_KEEP(k); SNK_DROP(g); SNK_GC();
+        SNK_REQUIRE(py::not_none_ok(a->g, "field 'g' of 'A'", "function"), 40);  SNK_GC_WITH(k);
+        fn<Int()> g = py::not_none(a->g);  SNK_KEEP(g); SNK_DROP(a);
+        k = g();  SNK_DROP(g); SNK_GC_WITH(k);
     }
     return k;
 }
@@ -101,13 +101,13 @@ void snk_h_top()
             py::stored_global<fn<Int()>>(global_narrowed_references::one);
 
     global_narrowed_references::h = py::stored_global<fn<Int()>>(global_narrowed_references::one);
-            SNK_ROOTS((py::shadow::ErasedWide) held, (fn<Int(A*)>) t_item_1, (fn<Int(A*)>) t_1);
 
     {
         auto&& held = list<fn<Int(A*)>>{global_narrowed_references::t1,
-                global_narrowed_references::t2, global_narrowed_references::t3};  SNK_KEEP(held);
+                global_narrowed_references::t2, global_narrowed_references::t3};
+                SNK_ROOTS((py::shadow::ErasedWide) held, (fn<Int(A*)>) t_1); SNK_KEEP(held);
 
-        for (fn<Int(A*)> t_item_1 : held) {  SNK_KEEP(t_item_1); SNK_GC();
+        for (fn<Int(A*)> t_item_1 : held) {  SNK_GC_WITH(t_item_1);
             global_narrowed_references::t = t_item_1;  SNK_POLL(54);
 
 

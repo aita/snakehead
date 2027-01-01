@@ -112,7 +112,7 @@ void snk_h_top()
 
     sort_modified_empty::xs = py::stored_global<list<Int>>(list<Int>{3, 1, 2});
 
-    sort_modified_empty::main();  SNK_CHECK_GC(54);
+    sort_modified_empty::main();  SNK_CHECK(54);
 }
 
 // The module's initialisation (sort_modified_empty.py's top): it runs once, at the first import of

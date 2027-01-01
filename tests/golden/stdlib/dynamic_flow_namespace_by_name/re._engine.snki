@@ -220,4 +220,4 @@ def _wait(st: State, jump: i64, node: _Node, ptr: i64, toplevel: bool) -> _Frame
 def _next_alternative(st: State, node: _Node, i: i64, ptr: i64) -> i64: may raise IndexError; may allocate; escapes i
 def _match(st: State, node: _Node, toplevel: bool) -> bool: may raise Exception, IndexError, RuntimeError, KeyError; may allocate; escapes node, toplevel
 def _search(st: State) -> bool: may raise Exception, IndexError, RuntimeError, KeyError, TypeError; may allocate
-cpp-interface ce3d4dc18763173839cb4c07e48a7b7b
+cpp-interface 740e131758169f74fba2aee0638e2b7b

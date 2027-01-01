@@ -92,10 +92,11 @@ SNK_SMALL void Bus::on(fn<void(str)> listener)
 void Bus::emit(str text)
 {
     SNK_DEF("emit", 66, void);
-    SNK_ROOTS(this, text, (py::shadow::ErasedWide) held, (fn<void(str)>) listener);
 
     {
-        auto&& held = this->listeners;  SNK_KEEP(held);
+        auto&& held = this->listeners;
+                SNK_ROOTS(this, text, (py::shadow::ErasedWide) held, (fn<void(str)>) listener);
+                SNK_KEEP(held);
         for (fn<void(str)> listener : held) {  SNK_KEEP(listener); SNK_GC_POLL(67);
             listener(text);  SNK_CHECK(68);
         }
@@ -156,9 +157,8 @@ void Emitter::on(str name, fn<void(Int)> f)
 void Emitter::emit(str name, std::int64_t x)
 {
     SNK_DEF("emit", 128, void);
-    SNK_ROOTS(this, name, (py::shadow::ErasedWide) held, (fn<void(Int)>) f);
 
-    {
+    {  SNK_ROOTS(this, name, (py::shadow::ErasedWide) held, (fn<void(Int)>) f);
         auto&& held = infer_method_values::snk_h_class_EmitterZd_handlers.get(name,
                 list<fn<void(Int)>>::to_fill());  SNK_KEEP(held); SNK_GC();
         for (fn<void(Int)> f : held) {  SNK_KEEP(f); SNK_GC_POLL(129);
@@ -249,18 +249,19 @@ void lambda_closure_0::operator()(Int v)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Button>) button_obj, (Int) snk_u, (Int) apply_1, (list<Int>) comp,
-            (fn<Int(Int)>) made1_elt, (list<Int>) from2_elt, (Int) now1_elt, (Int) asked1_elt,
-            (Int) use_1, (Int) use_2, (list<Int>) tmp_1, (Int) tmp_2, (list<Int>) tmp_3,
-            (list<Int>) from3_reduced, (Int) value_1, (Int) reduce_1, (Int) total3_reduced,
-            (Int) now3_reduced, (fn<Int(Int, Int)>) step4_reduced, (list<Int>) from5_reduced,
-            (Int) total4_reduced, (Int) now4_reduced, (list<Int>) comp_2, (fn<bool(Int)>) test6_elt,
-            (list<Int>) from7_elt, (Int) now6_elt, (list<Int>) comp_3, (fn<bool(Int)>) test8_elt,
-            (list<Int>) from9_elt, (Int) now8_elt, (list<Int>) comp_4, (list<Int>) from11_elt,
-            (Int) total10_elt, (Int) now10_elt, (Bus*) bus_1, (Log*) log_1, (fn<Int(Int)>) item_1,
-            (Int) snk_u_1, (fn<Int(Int)>) item_2, (Int) snk_u_2, (Int) once_1);
 
-    py::stack<Button> button_obj;  SNK_KEEP(button_obj);
+    py::stack<Button> button_obj;
+            SNK_ROOTS((py::stack<Button>) button_obj, (Int) snk_u, (Int) apply_1, (list<Int>) comp,
+                    (fn<Int(Int)>) made1_elt, (list<Int>) from2_elt, (Int) now1_elt,
+                    (Int) asked1_elt, (Int) use_1, (Int) use_2, (list<Int>) tmp_1, (Int) tmp_2,
+                    (list<Int>) tmp_3, (list<Int>) from3_reduced, (Int) value_1,
+                    (Int) total3_reduced, (fn<Int(Int, Int)>) step4_reduced,
+                    (list<Int>) from5_reduced, (Int) total4_reduced, (list<Int>) comp_2,
+                    (fn<bool(Int)>) test6_elt, (list<Int>) from7_elt, (Int) now6_elt,
+                    (list<Int>) comp_3, (fn<bool(Int)>) test8_elt, (list<Int>) from9_elt,
+                    (Int) now8_elt, (list<Int>) comp_4, (list<Int>) from11_elt, (Int) total10_elt,
+                    (Bus*) bus_1, (Log*) log_1, (fn<Int(Int)>) item_1, (Int) snk_u_1,
+                    (fn<Int(Int)>) item_2, (Int) snk_u_2, (Int) once_1);
 
     infer_method_values::f = py::stored_global<fn<Int(Int)>>(
             py::bind_method(py::init(py::make<Scale>(), 2), &Scale::by));  SNK_GC();
@@ -309,17 +310,17 @@ void snk_h_top()
     if (py::len(from3_reduced) == 0) {
         Int reduce_1 = ::snk::functools::reduce<Int>(infer_method_values::add,
                 py::iter_list(list<Int>::to_fill()), tuple_of<Int>());
-                SNK_KEEP(reduce_1); SNK_CHECK_GC(55);
+                SNK_CHECK(55); SNK_GC_WITH(reduce_1);
         value_1 = reduce_1;  SNK_KEEP(value_1);
     } else {
         value_1 = from3_reduced.unchecked(0);  SNK_KEEP(value_1);
     }
     Int total3_reduced = value_1;  SNK_KEEP(total3_reduced);
     bool first3_reduced = true;
-    for (Int now3_reduced : from3_reduced) {  SNK_KEEP(now3_reduced); SNK_POLL(55);
+    for (Int now3_reduced : from3_reduced) {  SNK_POLL(55);
         if (first3_reduced) {
             first3_reduced = false;
-        } else {  SNK_GC();
+        } else {  SNK_GC_WITH(now3_reduced);
             total3_reduced = infer_method_values::add(total3_reduced, now3_reduced);
                     SNK_KEEP(total3_reduced);
         }
@@ -328,7 +329,7 @@ void snk_h_top()
             SNK_KEEP(step4_reduced); SNK_GC();
     list<Int> from5_reduced{1, 2, 3};  SNK_KEEP(from5_reduced);
     Int total4_reduced = 2;  SNK_KEEP(total4_reduced);
-    for (Int now4_reduced : from5_reduced) {  SNK_KEEP(now4_reduced); SNK_GC_POLL(55);
+    for (Int now4_reduced : from5_reduced) {  SNK_GC_WITH(now4_reduced); SNK_POLL(55);
         total4_reduced = step4_reduced(total4_reduced, now4_reduced);  SNK_KEEP(total4_reduced);
     }
     list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
@@ -379,7 +380,7 @@ void snk_h_top()
     list<Int> from11_elt{1, 2, 3};  SNK_KEEP(from11_elt);
     Int total10_elt = 0;  SNK_KEEP(total10_elt);
     bool first10_elt = true;
-    for (Int now10_elt : from11_elt) {  SNK_KEEP(now10_elt); SNK_GC_POLL(56);
+    for (Int now10_elt : from11_elt) {  SNK_GC_WITH(now10_elt); SNK_POLL(56);
         if (first10_elt) {
             first10_elt = false;
             total10_elt = now10_elt;  SNK_KEEP(total10_elt);
@@ -392,10 +393,10 @@ void snk_h_top()
     py::print(comp_3, comp_4);  SNK_CHECK_GC(56);
 
     // L84: bus = Bus()
-    Bus* bus_1 = py::init_rooted(py::make<Bus>());  SNK_KEEP(bus_1); SNK_CHECK_GC(84);
+    Bus* bus_1 = py::init_rooted(py::make<Bus>());  SNK_KEEP(bus_1); SNK_CHECK(84);
     infer_method_values::bus = py::stored_global<Bus*>(bus_1);  SNK_CHECK(84);
     // L85: log = Log("> ")
-    Log* log_1 = py::init_rooted(py::make<Log>(), "> ");  SNK_KEEP(log_1); SNK_CHECK_GC(85);
+    Log* log_1 = py::init_rooted(py::make<Log>(), "> ");  SNK_KEEP(log_1); SNK_CHECK(85);
     infer_method_values::log = py::stored_global<Log*>(log_1);  SNK_CHECK(85);
     infer_method_values::bus->on(py::bind_method(infer_method_values::log, &Log::write));
             SNK_CHECK_GC(86);
@@ -418,7 +419,7 @@ void snk_h_top()
 
     infer_method_values::b = py::stored_global<Button*>(
             py::init(py::make<Button>(), infer_method_values::one));
-    infer_method_values::b->click(1);  SNK_CHECK(116);
+    infer_method_values::b->click(1);  SNK_CHECK(116); SNK_KEEP(button_obj);
     py::init(button_obj.make(), nullptr)->click(2);  SNK_CHECK_GC(117);
     infer_method_values::b->hook = py::stored<fn<void(Int)>>(infer_method_values::b,
             infer_method_values::two);

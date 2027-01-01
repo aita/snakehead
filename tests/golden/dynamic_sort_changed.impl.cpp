@@ -81,8 +81,7 @@ void main()
 
     list<Int> xs = py::unset<list<Int>>();
             SNK_ROOTS(xs, (py::shadow::ErasedWide) held, (fn<fn<Int(Int)>(list<Int>)>) make,
-                    (str) tmp_2, (list<Int>) snk_u_1, (list<Int>) snk_u_2, (list<str>) snk_u,
-                    (list<str>) tmp_3);
+                    (list<Int>) snk_u_1, (list<Int>) snk_u_2);
     {
         auto&& held = list<fn<fn<Int(Int)>(list<Int>)>>{dynamic_sort_changed::grow,
                 dynamic_sort_changed::clear};  SNK_KEEP(held);
@@ -105,20 +104,18 @@ void main()
         xs.sort_by(dynamic_sort_changed::bad, false);  SNK_CHECK_GC(34);
     } SNK_EXCEPT(KeyError, e) {
         // L36: print(repr(e), xs)
-        str tmp_2 = py::exception_repr(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(36);
-        py::print(tmp_2, xs);  SNK_DROP(tmp_2); SNK_CHECK_GC(36);
+        str tmp_2 = py::exception_repr(e);  SNK_CHECK(36); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2, xs);  SNK_CHECK_GC(36);
     } SNK_END_TRY
     xs.sort(true);  SNK_GC();
     // L38: print(xs, sorted(xs), sorted({2: 1, 1: 2}), sorted("bca", key=ord, reverse=True))
     list<Int> snk_u_1 = py::sorted(xs, false);  SNK_KEEP(snk_u_1); SNK_GC();
     list<Int> snk_u_2 = py::sorted(dict<Int, Int>{{2, 1}, {1, 2}}.keys_view().list(), false);
             SNK_KEEP(snk_u_2); SNK_GC();
-    list<str> snk_u = str("bca").chars();  SNK_KEEP(snk_u); SNK_GC();
+    list<str> snk_u = str("bca").chars();  SNK_GC_WITH(snk_u);
     fn<Int(str)> snk_u_3 = lambda_closure_2{};
-    list<str> tmp_3 = py::sorted_by(snk_u, snk_u_3, true);
-            SNK_KEEP(tmp_3); SNK_DROP(snk_u); SNK_CHECK_GC(38);
-    py::print(xs, snk_u_1, snk_u_2, tmp_3);
-            SNK_DROP(snk_u_1, snk_u_2, tmp_3, xs); SNK_CHECK_GC(38);
+    list<str> tmp_3 = py::sorted_by(snk_u, snk_u_3, true);  SNK_CHECK(38); SNK_GC_WITH(tmp_3);
+    py::print(xs, snk_u_1, snk_u_2, tmp_3);  SNK_DROP(snk_u_1, snk_u_2, xs); SNK_CHECK_GC(38);
 }
 
 // dynamic_sort_changed.py's top, which the initialisation runs.
@@ -126,7 +123,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_sort_changed::main();  SNK_CHECK_GC(41);
+    dynamic_sort_changed::main();  SNK_CHECK(41);
 }
 
 // The module's initialisation (dynamic_sort_changed.py's top): it runs once, at the first import of

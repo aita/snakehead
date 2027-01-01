@@ -156,7 +156,7 @@ void snk_h_top()
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             -3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()));
 
-    int_bits::main();  SNK_CHECK_GC(22);
+    int_bits::main();  SNK_CHECK(22);
 }
 
 // The module's initialisation (int_bits.py's top): it runs once, at the first import of the module

@@ -62,22 +62,22 @@ template <class S> SNK_SMALL void Text<S>::init_(S s)
 // L10: def plain(self) -> str:
 template <class S> SNK_SMALL str Text<S>::plain()
 {
-    SNK_DEF("plain", 10, str);  SNK_ROOTS(this, (str) decoded_1);
+    SNK_DEF("plain", 10, str);  SNK_ROOTS(this);
 
     // L11: return decoded(self.s)
     str decoded_1 = generic_constrained_branches::decoded<S>(this->s);
-            SNK_KEEP(decoded_1); SNK_CHECK_GC(11);
+            SNK_CHECK(11); SNK_GC_WITH(decoded_1);
     return decoded_1;
 }
 
 // L13: def part(self, a: int) -> S:
 template <class S> SNK_SMALL S Text<S>::part(std::int64_t a)
 {
-    SNK_DEF("part", 13, S);  SNK_ROOTS(this, (S) cut_1);
+    SNK_DEF("part", 13, S);  SNK_ROOTS(this);
 
     // L14: return cut(self.s, a)
     S cut_1 = generic_constrained_branches::cut<S>(this->s, py::small(a), 1000);
-            SNK_KEEP(cut_1); SNK_CHECK_GC(14);
+            SNK_CHECK(14); SNK_GC_WITH(cut_1);
     return cut_1;
 }
 
@@ -100,24 +100,24 @@ template <class S> SNK_SMALL S ends(S s);
 
 template <> inline str ends<str>(str s)
 {
-    SNK_DEF("ends", 23, str);  SNK_ROOTS(s, (str) cut_1, (str) cut_2);
+    SNK_DEF("ends", 23, str);  SNK_ROOTS(s, (str) cut_1);
 
     // L24: return cut(s, 0, 1) + cut(s, len(s) - 1)
-    str cut_1 = generic_constrained_branches::cut<str>(s, 0, 1);  SNK_KEEP(cut_1); SNK_CHECK_GC(24);
+    str cut_1 = generic_constrained_branches::cut<str>(s, 0, 1);  SNK_KEEP(cut_1); SNK_CHECK(24);
     str cut_2 = generic_constrained_branches::cut<str>(s, py::small(py::len(s).value() - 1), 1000);
-            SNK_KEEP(cut_2); SNK_DROP(s); SNK_CHECK(24);
+            SNK_CHECK(24);
     return cut_1 + cut_2;
 }
 
 template <> inline bytes ends<bytes>(bytes s)
 {
-    SNK_DEF("ends", 23, bytes);  SNK_ROOTS(s, (bytes) cut_1, (bytes) cut_2);
+    SNK_DEF("ends", 23, bytes);  SNK_ROOTS(s, (bytes) cut_1);
 
     // L24: return cut(s, 0, 1) + cut(s, len(s) - 1)
     bytes cut_1 = generic_constrained_branches::cut<bytes>(s, 0, 1);
-            SNK_KEEP(cut_1); SNK_CHECK_GC(24);
+            SNK_KEEP(cut_1); SNK_CHECK(24);
     bytes cut_2 = generic_constrained_branches::cut<bytes>(s, py::small(py::len(s).value() - 1),
-            1000);  SNK_KEEP(cut_2); SNK_DROP(s); SNK_CHECK(24);
+            1000);  SNK_CHECK(24);
     return cut_1 + cut_2;
 }
 
@@ -125,14 +125,14 @@ template <class S> SNK_SMALL S cut(S s, Int a, Int b);
 
 template <> inline str cut<str>(str s, Int a, Int b)
 {
-    SNK_DEF("cut", 27, str);  SNK_ROOTS(s);
+    SNK_DEF("cut", 27, str);
 
     return s.slice(a, b);
 }
 
 template <> inline bytes cut<bytes>(bytes s, Int a, Int b)
 {
-    SNK_DEF("cut", 27, bytes);  SNK_ROOTS(s);
+    SNK_DEF("cut", 27, bytes);
 
     return s.slice(a, b);
 }
@@ -148,7 +148,7 @@ template <> inline str decoded<str>(str s)
 
 template <> inline str decoded<bytes>(bytes s)
 {
-    SNK_DEF("decoded", 31, str);  SNK_ROOTS(s);
+    SNK_DEF("decoded", 31, str);
 
     return s.decode_latin1();
 }

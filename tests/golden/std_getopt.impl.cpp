@@ -25,16 +25,17 @@ constexpr const char* snk_file_ = "std_getopt.py";
 void run(list<str> args, str shortopts)
 {
     SNK_DEF("run", 11, void);
-    SNK_ROOTS(args, shortopts, (py::shadow::ErasedWide) held, (list<std::pair<str, str>>) opts,
-            (list<str>) rest, (py::shadow::ErasedWide) held_2, (str) print_arg2, (str) print_arg4);
 
     {
-        auto&& held = list<bool>{false, true};  SNK_KEEP(held);
+        auto&& held = list<bool>{false, true};
+                SNK_ROOTS(args, shortopts, (py::shadow::ErasedWide) held,
+                        (list<std::pair<str, str>>) opts, (list<str>) rest,
+                        (py::shadow::ErasedWide) held_2, (str) print_arg2, (str) print_arg4);
+                SNK_KEEP(held);
         for (bool gnu : held) {  SNK_GC_POLL(12);
             SNK_TRY {
                 list<std::pair<str, str>> opts = py::unset<list<std::pair<str, str>>>();
-                        SNK_KEEP(opts);
-                list<str> rest = py::unset<list<str>>();  SNK_KEEP(rest);
+                list<str> rest = py::unset<list<str>>();
                 if (gnu) {
                     // L15: opts, rest = getopt.gnu_getopt(args, shortopts, LONG)
                     std::pair<list<std::pair<str, str>>, list<str>> values_1 =
@@ -102,14 +103,12 @@ void snk_h_top()
             "--gap",
         };
         return py::of_rows<list<str>>(snk_rows_);
-    }());
-            SNK_ROOTS((py::shadow::ErasedWide) held, (str) line_item_1, (str) line_1, (str) line_2,
-                    (str) tmp_1, (std::pair<list<std::pair<str, str>>, list<str>>) values_1);
+    }());  SNK_ROOTS((py::shadow::ErasedWide) held, (str) line_1, (str) line_2);
 
     {
         auto&& held = std_getopt::LINES;  SNK_KEEP(held);
 
-        for (str line_item_1 : held) {  SNK_KEEP(line_item_1); SNK_GC();
+        for (str line_item_1 : held) {  SNK_GC_WITH(line_item_1);
             std_getopt::line = line_item_1;  SNK_POLL(25);
 
 
@@ -125,18 +124,18 @@ void snk_h_top()
     }
     SNK_TRY {
         ::snk::getopt::getopt(list<str>{"-q"}, "", Optional<list<str>>{py::nothing});
-                SNK_CHECK_GC(29);
+                SNK_CHECK(29);
     } SNK_EXCEPT(::snk::getopt::GetoptError, e) {
         // L31: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(31);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(31); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(31);
     } SNK_END_TRY
     // L32: opts, rest = getopt.getopt(["-v", "file"], "v")
     std::pair<list<std::pair<str, str>>, list<str>> values_1 =
             ::snk::getopt::getopt(list<str>{"-v", "file"}, "v", Optional<list<str>>{py::nothing});
-            SNK_KEEP(values_1); SNK_CHECK_GC(32);
+            SNK_CHECK(32);
     std_getopt::opts = py::stored_global<list<std::pair<str, str>>>(values_1.first);
-    std_getopt::rest = py::stored_global<list<str>>(values_1.second);  SNK_DROP(values_1);
+    std_getopt::rest = py::stored_global<list<str>>(values_1.second);
     py::print(std_getopt::opts, std_getopt::rest);  SNK_CHECK_GC(33);
 }
 

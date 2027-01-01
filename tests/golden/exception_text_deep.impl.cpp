@@ -98,14 +98,14 @@ ValueError* nd(Int k)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) k_item_1, (ValueError*) nest_1, (Int) k_2,
-            (Int) k_3, (Int) snk_u, (str) tmp_2, (Int) snk_u_1, (str) tmp_4,
-            (py::shadow::ErasedWide) held_2, (Int) k_item_2, (str) tmp_5, (str) tmp_6);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (ValueError*) nest_1, (Int) k_2, (Int) k_3,
+            (Int) snk_u, (str) tmp_2, (Int) snk_u_1, (str) tmp_4, (py::shadow::ErasedWide) held_2,
+            (str) tmp_5, (str) tmp_6);
 
     {
         auto&& held = list<Int>{10, 150, 400, 900, 1300};  SNK_KEEP(held);
 
-        for (Int k_item_1 : held) {  SNK_KEEP(k_item_1); SNK_GC();
+        for (Int k_item_1 : held) {  SNK_GC_WITH(k_item_1);
             exception_text_deep::k = k_item_1;  SNK_POLL(22);
 
 
@@ -146,7 +146,7 @@ void snk_h_top()
     }
     {
         auto&& held_2 = list<Int>{60000};  SNK_KEEP(held_2);
-        for (Int k_item_2 : held_2) {  SNK_KEEP(k_item_2); SNK_GC();
+        for (Int k_item_2 : held_2) {  SNK_GC_WITH(k_item_2);
             exception_text_deep::k = k_item_2;  SNK_POLL(29);
             exception_text_deep::snk_h_set_k = true;
             for (std::int64_t w_i_1 = 0; w_i_1 < 2; ) {  SNK_GC_POLL(30);

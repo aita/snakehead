@@ -1,0 +1,3 @@
+Holder.first: may raise IndexError; noalloc
+$init: may raise IndexError; may allocate: line 19 allocates a Object object (it escapes: passed to Holder(), which keeps it at line 19)
+$start: may raise IndexError; may allocate: line 19 calls $init, which allocates a Object object (it escapes: passed to Holder(), which keeps it at line 19) (line 19)

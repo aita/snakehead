@@ -288,8 +288,7 @@ Any BaseHandler::start_response(Any status, Any headers, Any exc_info)
     Any name = py::dyn::unbound();
     Any val = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, status, headers, exc_info, name, val, (Any) tmp_2,
-                    (Any) item239_12, (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held,
-                    (str) tmp_7, (str) tmp_8);
+                    (Any) item239_12, (py::dyn::Loop) loop_1, (str) tmp_7, (str) tmp_8);
     // L228: if exc_info:
     //           if self.headers_sent:
     //               raise exc_info[1]
@@ -330,7 +329,7 @@ Any BaseHandler::start_response(Any status, Any headers, Any exc_info)
     py::dyn::Loop loop_1 = py::dyn::loop_apart(headers);  SNK_KEEP(loop_1); SNK_CHECK(239);
     while (loop_1.next(item239_12)) {  SNK_KEEP(item239_12);
 
-        auto held = py::dyn::as_pair(py::dyn::unpacked(item239_12, 2));  SNK_KEEP(held);
+        auto held = py::dyn::as_pair(py::dyn::unpacked(item239_12, 2));
         auto& [_dyn_name_239_8, _dyn_val_239_8] = held;  SNK_CHECK(239);
 
         name = _dyn_name_239_8;  SNK_KEEP(name);
@@ -399,7 +398,7 @@ void BaseHandler::_validate_status(Any status)
     // L254: if status[3] != " ":
     //           raise AssertionError("Status message must have a space after code")
     Any tmp_6 = py::dyn::getitem(status, py::box(Int(3)));  SNK_KEEP(tmp_6); SNK_CHECK(254);
-    bool tmp_7 = py::dyn::ne(tmp_6, py::box(str(" ")));  SNK_DROP(tmp_6); SNK_CHECK(254);
+    bool tmp_7 = py::dyn::ne(tmp_6, py::box(str(" ")));  SNK_CHECK(254);
     if (tmp_7) {
         // L255: raise AssertionError("Status message must have a space after code")
         SNK_RAISE(py::exception_with<AssertionError>(
@@ -411,8 +410,7 @@ void BaseHandler::_validate_status(Any status)
 // Convert/check value type.
 Any BaseHandler::_convert_string_type(Any value, Any title)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, value, title, (str) arg1, (str) tmp_1, (str) formatted);
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, value, title, (str) arg1, (str) tmp_1);
 
     if (py::dyn::is_str(value)) {
         return value;
@@ -424,7 +422,6 @@ Any BaseHandler::_convert_string_type(Any value, Any title)
     // L262: "{0} must be of type str (got {1})".format(title, repr(value))
     str tmp_1 = py::dyn::as_str(py::dyn::plain_text(title));  SNK_KEEP(tmp_1); SNK_CHECK(262);
     str formatted = py::format(tmp_1, " must be of type str (got ", arg1, ")");
-            SNK_KEEP(formatted); SNK_DROP(arg1, tmp_1);
     SNK_RAISE(py::exception_with<AssertionError>(py::box(formatted)), 261);
 }
 
@@ -614,8 +611,7 @@ SNK_SMALL void BaseHandler::finish_content()
     SNK_LIB_FRAME(void);
 
     static constinit const py::dyn::Site site_setdefault_1{"setdefault"};
-            SNK_ROOTS_IN(py::ctx(), this);
-    if (!py::load(this->headers_sent)) {
+    if (!py::load(this->headers_sent)) {  SNK_ROOTS_IN(py::ctx(), this);
         py::dyn::callmethod(site_setdefault_1, py::load(this->headers),
                 {py::box(str("Content-Length")), py::box(str("0"))});  SNK_CHECK(326);
         send_headers();  SNK_CHECK(327);
@@ -776,8 +772,7 @@ Any BaseHandler::error_output(Any environ_, Any start_response)
     static constinit const py::dyn::Site site_error_status_1{"error_status"};
     static constinit const py::dyn::Site site_error_headers_1{"error_headers"};
     static constinit const py::dyn::Site site_error_body_1{"error_body"};
-            SNK_ROOTS_IN(py::ctx(), this, environ_, start_response, (Any) tmp_1, (Any) tmp_2,
-                    (Any) tmp_5);
+            SNK_ROOTS_IN(py::ctx(), this, environ_, start_response, (Any) tmp_1, (Any) tmp_2);
     // L398: start_response(self.error_status, list(self.error_headers), self._snk_exc)
     Any tmp_1 = py::dyn::getattr(site_error_status_1, py::box(this));
             SNK_KEEP(tmp_1); SNK_CHECK(398);
@@ -789,8 +784,7 @@ Any BaseHandler::error_output(Any environ_, Any start_response)
             SNK_DROP(tmp_1); SNK_CHECK(398);
     py::dyn::handed_over(tmp_4);
     // L399: return [self.error_body]
-    Any tmp_5 = py::dyn::getattr(site_error_body_1, py::box(this));
-            SNK_KEEP(tmp_5); SNK_CHECK(399);
+    Any tmp_5 = py::dyn::getattr(site_error_body_1, py::box(this));  SNK_CHECK(399);
     return py::box(list<Any>{tmp_5});
 }
 
@@ -937,18 +931,14 @@ SNK_SMALL void SimpleHandler::_flush()
 // L525: def __init__(self) -> None:
 void CGIHandler::init_()
 {
-    SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), this, (::snk::io::TextIOWrapper*) _sys_stdin_1, (Any) tmp_1,
-            (::snk::io::TextIOWrapper*) _sys_stdout_1, (Any) tmp_2, (Any) tmp_3);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
 
     // L526: super().__init__(sys.stdin.buffer, sys.stdout.buffer, sys.stderr, read_environ(),
     //         False, True)
-    ::snk::io::TextIOWrapper* _sys_stdin_1 = ::snk::io::_sys_stdin();
-            SNK_KEEP(_sys_stdin_1); SNK_CHECK(526);
-    Any tmp_1 = py::box(py::load(_sys_stdin_1->buffer));  SNK_KEEP(tmp_1); SNK_DROP(_sys_stdin_1);
-    ::snk::io::TextIOWrapper* _sys_stdout_1 = ::snk::io::_sys_stdout();
-            SNK_KEEP(_sys_stdout_1); SNK_CHECK(526);
-    Any tmp_2 = py::box(py::load(_sys_stdout_1->buffer));  SNK_KEEP(tmp_2); SNK_DROP(_sys_stdout_1);
+    ::snk::io::TextIOWrapper* _sys_stdin_1 = ::snk::io::_sys_stdin();  SNK_CHECK(526);
+    Any tmp_1 = py::box(py::load(_sys_stdin_1->buffer));  SNK_KEEP(tmp_1);
+    ::snk::io::TextIOWrapper* _sys_stdout_1 = ::snk::io::_sys_stdout();  SNK_CHECK(526);
+    Any tmp_2 = py::box(py::load(_sys_stdout_1->buffer));  SNK_KEEP(tmp_2);
     ::snk::io::TextIOWrapper* _sys_stderr_1 = ::snk::io::_sys_stderr();  SNK_CHECK(526);
     Any tmp_3 = py::box(_sys_stderr_1);  SNK_KEEP(tmp_3);
     dict<str, Any> read_environ_1 = handlers::read_environ();  SNK_CHECK(526);
@@ -969,8 +959,7 @@ void IISCGIHandler::init_()
     Any path = py::dyn::unbound();
     Any script = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, environ_, path, script, (Any) tmp_2, (Any) snk_u,
-                    (Any) tmp_7, (::snk::io::TextIOWrapper*) _sys_stdin_1, (Any) tmp_8,
-                    (::snk::io::TextIOWrapper*) _sys_stdout_1, (Any) tmp_9);
+                    (Any) tmp_7, (Any) tmp_8, (Any) tmp_9);
     // L554: environ = read_environ()
     dict<str, Any> read_environ_1 = handlers::read_environ();  SNK_CHECK(554);
     environ_ = py::box(read_environ_1);  SNK_KEEP(environ_);
@@ -996,12 +985,10 @@ void IISCGIHandler::init_()
                 SNK_DROP(tmp_7); SNK_CHECK(558);
     }
     // L559: super().__init__(sys.stdin.buffer, sys.stdout.buffer, sys.stderr, environ, False, True)
-    ::snk::io::TextIOWrapper* _sys_stdin_1 = ::snk::io::_sys_stdin();
-            SNK_KEEP(_sys_stdin_1); SNK_CHECK(559);
-    Any tmp_8 = py::box(py::load(_sys_stdin_1->buffer));  SNK_KEEP(tmp_8); SNK_DROP(_sys_stdin_1);
-    ::snk::io::TextIOWrapper* _sys_stdout_1 = ::snk::io::_sys_stdout();
-            SNK_KEEP(_sys_stdout_1); SNK_CHECK(559);
-    Any tmp_9 = py::box(py::load(_sys_stdout_1->buffer));  SNK_KEEP(tmp_9); SNK_DROP(_sys_stdout_1);
+    ::snk::io::TextIOWrapper* _sys_stdin_1 = ::snk::io::_sys_stdin();  SNK_CHECK(559);
+    Any tmp_8 = py::box(py::load(_sys_stdin_1->buffer));  SNK_KEEP(tmp_8);
+    ::snk::io::TextIOWrapper* _sys_stdout_1 = ::snk::io::_sys_stdout();  SNK_CHECK(559);
+    Any tmp_9 = py::box(py::load(_sys_stdout_1->buffer));  SNK_KEEP(tmp_9);
     ::snk::io::TextIOWrapper* _sys_stderr_1 = ::snk::io::_sys_stderr();  SNK_CHECK(559);
     Any tmp_10 = py::box(_sys_stderr_1);
     SimpleHandler::init_(tmp_8, tmp_9, tmp_10, environ_, false, true);
@@ -1019,7 +1006,7 @@ Any _needs_transcode(Any k)
     static constinit const py::dyn::Site site_startswith_1{"startswith"};
     static constinit const py::dyn::Site site_startswith_2{"startswith"};
     static constinit const py::dyn::Site site_startswith_3{"startswith"};
-            SNK_ROOTS(k, (Any) boolop, (Any) boolop_2, (Any) tmp_6);
+            SNK_ROOTS(k, (Any) boolop, (Any) boolop_2);
     // L33: return k in _is_request or k.startswith('HTTP_') or k.startswith('SSL_') \ (end of line)
     //          or (k.startswith('REDIRECT_') and _needs_transcode(k[9:]))
     bool tmp_1 = py::dyn::is_in(k, py::load_global(handlers::_is_request));  SNK_CHECK_GC(33);
@@ -1039,11 +1026,10 @@ Any _needs_transcode(Any k)
                 bool tmp_5 = py::dyn::truth(boolop_2);  SNK_CHECK(34);
                 if (tmp_5) {
                     Any tmp_6 = py::dyn::getslice(k, py::box(Int(9)), Any(), Any());
-                            SNK_KEEP(tmp_6); SNK_CHECK_GC(34);
-                    boolop_2 = handlers::_needs_transcode(tmp_6);
-                            SNK_KEEP(boolop_2); SNK_CHECK(34);
+                            SNK_CHECK(34); SNK_GC_WITH(tmp_6);
+                    boolop_2 = handlers::_needs_transcode(tmp_6);  SNK_CHECK(34);
                 }
-                boolop = boolop_2;  SNK_KEEP(boolop);
+                boolop = boolop_2;
             }
         }
     }
@@ -1305,7 +1291,7 @@ dict<str, Any> read_environ()
 // ../../stdlib/wsgiref/handlers.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), (dict<str, Any>) read_environ_1);
+    SNK_LIB_FRAME(void);
 
     ::snk::snakehead_sys::snk_h_init();
     ::snk::io::snk_h_init();
@@ -1371,10 +1357,8 @@ void snk_h_top()
             py::box(str("REMOTE_IDENT"))})));
 
     // L91: _environ = read_environ()
-    dict<str, Any> read_environ_1 = handlers::read_environ();
-            SNK_KEEP(read_environ_1); SNK_CHECK(91);
+    dict<str, Any> read_environ_1 = handlers::read_environ();  SNK_CHECK(91);
     py::store_global(handlers::snk_u_Zuenviron, py::stored_global<Any>(py::box(read_environ_1)));
-            SNK_DROP(read_environ_1);
 
     py::store_global(handlers::snk_u_Zudyncls_BaseHandlerZd_wsgi_version,
             py::stored_global<Any>(py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(0))})));

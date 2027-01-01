@@ -29,7 +29,7 @@ f 59 67 23 __mul__
 f 71 80 30 __add__
 83 36 def total(parts: list[Money]) -> Money:
 87 37 out = parts[0]
-89 38 for p in parts[1:]:
+88 38 for p in parts[1:]:
 93 39 out += p
 96 40 return out
 f 84 97 36 total
@@ -44,14 +44,14 @@ l 113 114
 l 115 116
 f 101 117 43 show
 120 53 yen = Money(100, "JPY")
-126 54 show([yen, Money(5, "JPY"), Money(7, "JPY")])
-128 55 show([yen, Money(5, "USD"), Money(7, "JPY")])
-130 56 show([Tagged(1, "JPY"), Money(0, "JPY")])
-132 57 show([Tagged(1, "JPY"), Money(2, "USD")])
-134 58 try:
-136 59 print(yen * yen)
-l 135 138
-140 61 print(e)
-l 139 142
-f 121 143 1 <module>
-147 53 yen = Money(100, "JPY")
+125 54 show([yen, Money(5, "JPY"), Money(7, "JPY")])
+127 55 show([yen, Money(5, "USD"), Money(7, "JPY")])
+129 56 show([Tagged(1, "JPY"), Money(0, "JPY")])
+131 57 show([Tagged(1, "JPY"), Money(2, "USD")])
+133 58 try:
+135 59 print(yen * yen)
+l 134 137
+139 61 print(e)
+l 138 141
+f 121 142 1 <module>
+146 53 yen = Money(100, "JPY")

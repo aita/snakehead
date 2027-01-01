@@ -40,14 +40,14 @@ str X::str_()
 {
     SNK_DEF("__str__", 10, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     py::print_with(" ", "", "<");  SNK_GC();
     if (this->n == 0) {
         // L13: raise ValueError("x")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("x"))), 13);
     }
     // L14: return f"X{self.n}"
-    str value_1 = py::format("X", this->n);  SNK_KEEP(value_1); SNK_CHECK_GC(14);
+    str value_1 = py::format("X", this->n);  SNK_CHECK(14); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -73,26 +73,27 @@ SNK_SMALL Any out_(std::int64_t n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (std::pair<Int, Int>) args_item_1,
-            (std::pair<Int, Int>) args_1, (X*) x_1, (std::pair<Int, Int>) args_2, (X*) print_arg3,
-            (X*) a_1, (X*) print_arg3_2, (X*) a_2, (X*) print_arg0, (X*) print_arg2,
-            (str) print_sep, (str) print_end, (X*) print_arg1_2, (X*) a_4, (X*) b_6);
 
     {
         auto&& held = list<std::pair<Int, Int>>{std::pair<Int, Int>{1, 2},
-                std::pair<Int, Int>{1, 0}, std::pair<Int, Int>{0, 1}};  SNK_KEEP(held);
+                std::pair<Int, Int>{1, 0}, std::pair<Int, Int>{0, 1}};
+                SNK_ROOTS((py::shadow::ErasedWide) held, (X*) print_arg3, (X*) a_1,
+                        (X*) print_arg3_2, (X*) a_2, (X*) print_arg0, (X*) print_arg2,
+                        (str) print_sep, (str) print_end, (X*) print_arg1_2, (X*) a_4, (X*) a_5,
+                        (str) _format_1, (X*) b_5, (X*) b_6);
+                SNK_KEEP(held);
 
-        for (std::pair<Int, Int> args_item_1 : held) {  SNK_KEEP(args_item_1); SNK_GC();
+        for (std::pair<Int, Int> args_item_1 : held) {  SNK_GC_WITH(args_item_1);
             print_before_raise::args = args_item_1;  SNK_POLL(27);
 
 
             print_before_raise::snk_h_set_args = true;
             // L28: a, b = X(args[0]), X(args[1])
-            std::pair<Int, Int> args_1 = print_before_raise::args;  SNK_KEEP(args_1);
-            X* x_1 = py::init(py::make<X>(), std::get<0>(args_1));  SNK_KEEP(x_1); SNK_DROP(args_1);
-            std::pair<Int, Int> args_2 = print_before_raise::args;  SNK_KEEP(args_2);
+            std::pair<Int, Int> args_1 = print_before_raise::args;
+            X* x_1 = py::init(py::make<X>(), std::get<0>(args_1));
+            std::pair<Int, Int> args_2 = print_before_raise::args;
             std::pair<X*, X*> values_1 = std::pair<X*, X*>{x_1,
-                    py::init(py::make<X>(), std::get<1>(args_2))};  SNK_DROP(args_2, x_1);
+                    py::init(py::make<X>(), std::get<1>(args_2))};
             print_before_raise::a = py::stored_global<X*>(values_1.first);
             print_before_raise::b = py::stored_global<X*>(values_1.second);
             print_before_raise::snk_h_set_a = true;
@@ -185,11 +186,14 @@ void snk_h_top()
                                                 SNK_DROP(a_4, print_arg1_2); SNK_CHECK(38);
                                     } else {
                                         // L40: print(f"{a}{b}", b)
-                                        X* a_5 = print_before_raise::a;
-                                        str _format_1 = a_5->format_("");  SNK_CHECK(40);
-                                        X* b_5 = print_before_raise::b;
-                                        str _format_2 = b_5->format_("");  SNK_CHECK(40);
+                                        X* a_5 = print_before_raise::a;  SNK_KEEP(a_5);
+                                        str _format_1 = a_5->format_("");
+                                                SNK_KEEP(_format_1); SNK_DROP(a_5); SNK_CHECK(40);
+                                        X* b_5 = print_before_raise::b;  SNK_KEEP(b_5);
+                                        str _format_2 = b_5->format_("");
+                                                SNK_DROP(b_5); SNK_CHECK(40);
                                         str print_arg0_2 = py::format(_format_1, _format_2);
+                                                SNK_DROP(_format_1);
                                         py::print_with(" ", " ", print_arg0_2);  SNK_CHECK(40);
                                         // L40: print(f"{a}{b}", b)
                                         X* b_6 = print_before_raise::b;  SNK_KEEP(b_6);

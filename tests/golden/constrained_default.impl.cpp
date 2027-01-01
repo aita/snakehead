@@ -27,7 +27,7 @@ void main()
 
     // L14: print(scale([1, 2, 3]), scale([1.5], 3), scale([4], k=0))
     list<Int> scale_1 = constrained_default::scale<Int>(list<Int>{1, 2, 3}, 2);
-            SNK_KEEP(scale_1); SNK_CHECK_GC(14);
+            SNK_KEEP(scale_1); SNK_CHECK(14);
     list<double> scale_2 = constrained_default::scale<double>(list<double>{1.5}, 3);
             SNK_KEEP(scale_2); SNK_CHECK(14);
     list<Int> scale_3 = constrained_default::scale<Int>(list<Int>{4}, 0);  SNK_CHECK(14);

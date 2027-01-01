@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+32 69 def len_(obj, /):
+43 70 return len(obj)
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-28 69 def len_(obj, /):
-39 70 return len(obj)
 file dynamic_class_functions_read.cppm dynamic_class_functions_read.py
 27 5 class Desc:
 35 7 class Plain:

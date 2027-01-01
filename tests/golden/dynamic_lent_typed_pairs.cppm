@@ -85,6 +85,7 @@ Optional<str> plain(list<Int> xs);
 
 // L55: lambda p:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     std::pair<Any, Any> operator()(Any p);
 
     void trace_fields(py::Tracer&) const;
@@ -92,6 +93,7 @@ struct lambda_closure_0 {
 
 // L55: lambda p:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()(Any p);
 
     void trace_fields(py::Tracer&) const;

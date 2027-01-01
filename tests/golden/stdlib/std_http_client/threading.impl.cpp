@@ -115,8 +115,8 @@ SNK_SMALL void Thread::init_(fn<void()> target, Optional<str> name, str _target_
 
     py::store(this, this->_target, py::stored<fn<void()>>(this, target));
     // L595: self.name = _newname(_target_name) if name is None or name == "" else name
-    str value_1;  SNK_ROOTS_IN(py::ctx(), this, target, name, _target_name);
-    if (name == none || *name == "") {
+    str value_1;
+    if (name == none || *name == "") {  SNK_ROOTS_IN(py::ctx(), this, target);
         str _newname_1 = threading::_newname(_target_name);  SNK_CHECK(595);
         value_1 = _newname_1;
     } else {
@@ -151,8 +151,8 @@ void Thread::run()
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
-    fn<void()> target = py::load(this->_target);  SNK_ROOTS(target);
-    if (target != none) {
+    fn<void()> target = py::load(this->_target);
+    if (target != none) {  SNK_ROOTS(target);
         target();  SNK_CHECK_GC(617);
     }
 }
@@ -165,13 +165,14 @@ void Thread::run()
 // or until the optional timeout occurs.
 void Thread::join(Optional<double> timeout)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
+    SNK_LIB_FRAME(void);
 
     if (py::load(this->_started) == 0) {
         // L627: raise RuntimeError("cannot join thread before it is started")
         SNK_RAISE(py::exception_with<RuntimeError>(
                 py::box(str("cannot join thread before it is started"))), 627);
     }
+            SNK_ROOTS_IN(py::ctx(), this);
     if (py::load(this->_ident) == py::threading::get_ident()) {
         // L629: raise RuntimeError("cannot join current thread")
         SNK_RAISE(py::exception_with<RuntimeError>(py::box(str("cannot join current thread"))),
@@ -198,14 +199,6 @@ SNK_SMALL Optional<Int> Thread::ident()
 SNK_SMALL bool Thread::is_alive()
 {
     return py::load(this->_started) != 0 && !py::threading::thread_done(this);
-}
-
-// L34: def get_ident() -> int:
-// Return a non-zero integer that uniquely identifies the current thread
-// amongst other threads that exist simultaneously.
-SNK_SMALL Int get_ident()
-{
-    return py::threading::get_ident();
 }
 
 }  // namespace snk::threading

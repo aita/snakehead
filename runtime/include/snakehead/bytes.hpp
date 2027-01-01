@@ -361,7 +361,7 @@ private:
 
 class bytes : public ByteMethods<bytes> {
 public:
-    inline bytes() : o_(nullptr) {}
+    inline constexpr bytes() : o_(nullptr) {}
     explicit bytes(std::string_view raw);   // a copy of these bytes
     inline explicit bytes(ByteView b) : bytes(b.view()) {}
     static inline bytes from(std::string_view raw) { return bytes(raw); }
@@ -447,7 +447,7 @@ public:
     inline BytesObject* object() const { return o_; }
     BytesObject* object_or_empty() const;   // (of an empty one, which may have no object: one of no bytes, never written to)
     // a handle on an object (null: the empty bytes, as bytes() holds)
-    inline static bytes of_object(BytesObject* o)
+    inline static constexpr bytes of_object(BytesObject* o)
     {
         bytes b;
         b.o_ = o;
@@ -503,7 +503,7 @@ class bytearray : public ByteMethods<bytearray> {
 public:
     inline bytearray() : o_(make<ByteArrayObject>()) {}
     // a handle on an object (null: a module variable not assigned yet, as list::of_object)
-    inline static bytearray of_object(ByteArrayObject* o)
+    inline static constexpr bytearray of_object(ByteArrayObject* o)
     {
         bytearray b(o, 0);
         return b;
@@ -994,7 +994,7 @@ public:
     inline ByteArrayObject* object() const { return o_; }
 
 private:
-    inline bytearray(ByteArrayObject* o, int) : o_(o) {}
+    inline constexpr bytearray(ByteArrayObject* o, int) : o_(o) {}
     static bytearray make_count(Int n);
     static bytearray make_ints(const list<Int>& xs);
     static std::string extended_slice_message(std::int64_t given, std::int64_t positions);
@@ -1025,7 +1025,7 @@ inline Int len(const bytearray& b) { return b.size(); }
 // its header
 template <class A, class B>
     requires(is_byte_seq<A> && is_byte_seq<B>)
-inline bool operator==(const A& a, const B& b) { return a.view().compare(b.view()) == 0; }
+inline bool operator==(const A& a, const B& b) { return a.view() == b.view(); }   // (their lengths first)
 template <class A, class B>
     requires(is_byte_seq<A> && is_byte_seq<B>)
 inline bool operator!=(const A& a, const B& b) { return !(a == b); }

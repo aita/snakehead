@@ -97,7 +97,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((Any) held42, (Any) snk_u, (Any) snk_u_1, (Any) snk_u_2);
 
-    ::snk::_dyn_snakehead_complex::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::_dyn_snakehead_complex::snk_h_init();  SNK_CHECK(3);
     ::snk::snakehead_sys::snk_h_init();
 
     ::snk::math::snk_h_init();  SNK_CHECK(6);

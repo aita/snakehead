@@ -570,6 +570,11 @@ struct Rank : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int score, str name);
+    inline void init_fresh_(Int score, str name)
+    {
+        this->score = py::stored_fresh<Int>(this, score);
+        this->name = py::stored_fresh<str>(this, name);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -624,6 +629,11 @@ struct Options : Object {
 
     // (the __init__ @dataclass generates)
     void init_(bool verbose = false, Int level = 1);
+    inline void init_fresh_(bool verbose = false, Int level = 1)
+    {
+        this->verbose = verbose;
+        this->level = py::stored_fresh<Int>(this, level);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

@@ -115,22 +115,20 @@ double lambda_closure_0::operator()(double pi)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Holder>) holder_obj, (::snk::string::Template*) make_1,
-            (list<double>) comp, (py::shadow::ErasedWide) held, (list<double>) comp_2,
-            (list<double>) from2_elt);
 
-    py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
+    py::stack<Holder> holder_obj;
+            SNK_ROOTS((py::stack<Holder>) holder_obj, (::snk::string::Template*) make_1);
 
     SNK_TRY {
         // L37: print(root())
-        double root_1 = type_checking_reads::root();  SNK_CHECK_GC(37);
+        double root_1 = type_checking_reads::root();  SNK_CHECK(37);
         py::print(root_1);  SNK_GC();
     } SNK_EXCEPT(NameError, e) {
         py::print("NameError:", py::text_of_exception(e));  SNK_CHECK_GC(39);
     } SNK_END_TRY
     SNK_TRY {
         // L41: print(half())
-        double half_1 = type_checking_reads::half();  SNK_CHECK_GC(41);
+        double half_1 = type_checking_reads::half();  SNK_CHECK(41);
         py::print(half_1);  SNK_GC();
     } SNK_EXCEPT(NameError, e) {
         py::print("NameError:", py::text_of_exception(e));  SNK_CHECK_GC(43);
@@ -147,13 +145,13 @@ void snk_h_top()
     SNK_TRY {
         // L49: print(make("a").template)
         ::snk::string::Template* make_1 = type_checking_reads::make("a");
-                SNK_KEEP(make_1); SNK_CHECK_GC(49);
+                SNK_KEEP(make_1); SNK_CHECK(49);
         py::print(make_1->template_);  SNK_DROP(make_1); SNK_CHECK_GC(49);
     } SNK_EXCEPT(NameError, e) {
         py::print("NameError:", py::text_of_exception(e));  SNK_CHECK_GC(51);
     } SNK_END_TRY
     // L52: print(cond(True))
-    double cond_1 = type_checking_reads::cond(true);  SNK_CHECK_GC(52);
+    double cond_1 = type_checking_reads::cond(true);  SNK_CHECK(52);
     py::print(cond_1);  SNK_GC();
     SNK_TRY {
         // L54: print(cond(False))
@@ -168,29 +166,28 @@ void snk_h_top()
         py::print(half_2);  SNK_GC();
     } SNK_EXCEPT(NameError, e) {
         py::print("NameError:", py::text_of_exception(e));  SNK_CHECK_GC(60);
-    } SNK_END_TRY
+    } SNK_END_TRY  SNK_KEEP(holder_obj);
 
-    py::print(py::init_rooted(holder_obj.make(), 2.0)->get());  SNK_GC();
+    py::print(py::init_fresh(holder_obj.make(), 2.0)->get());  SNK_GC();
 
     py::print(type_checking_reads::scale(1.5));  SNK_GC();
     // L79: print([pi * 2.0 for pi in [1.0, 2.0]])
-    list<double> comp = list<double>::to_fill();  SNK_KEEP(comp);
+    list<double> comp = list<double>::to_fill();
     {
-        auto&& held = list<double>{1.0, 2.0};  SNK_KEEP(held);
-        for (double pi : held) {  SNK_GC_POLL(79);
+        auto held = list<double>{1.0, 2.0};
+        for (double pi : held) {  SNK_GC_WITH(comp, held); SNK_POLL(79);
             comp.append(pi * 2.0);
         }
     }
-    py::print(comp);  SNK_DROP(comp); SNK_GC();
+    py::print(comp);  SNK_GC();
     // L80: print(list(map(lambda pi: pi + 1.0, [1.0])))
-    list<double> comp_2 = list<double>::to_fill();  SNK_KEEP(comp_2);
-    list<double> from2_elt{1.0};  SNK_KEEP(from2_elt);
-    for (double now1_elt : from2_elt) {  SNK_GC_POLL(80);
+    list<double> comp_2 = list<double>::to_fill();
+    list<double> from2_elt{1.0};
+    for (double now1_elt : from2_elt) {  SNK_GC_WITH(comp_2, from2_elt); SNK_POLL(80);
         double elt = now1_elt + 1.0;
         comp_2.append(elt);
     }
-            SNK_DROP(from2_elt);
-    py::print(comp_2);  SNK_DROP(comp_2); SNK_GC();
+    py::print(comp_2);  SNK_GC();
 }
 
 // The module's initialisation (type_checking_reads.py's top): it runs once, at the first import of

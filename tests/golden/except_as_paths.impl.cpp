@@ -74,11 +74,10 @@ void assigned_each_pass(list<str> words)
 std::int64_t quiet(Node* n)
 {
     SNK_DEF("quiet", 37, std::int64_t);
-    SNK_ROOTS(n, (py::stack<Quiet>) quiet_obj, (py::shadow::ErasedWide) held);
 
-    py::stack<Quiet> quiet_obj;  SNK_KEEP(quiet_obj);
-    {
-        auto&& held = quiet_obj.make();  SNK_KEEP(held); SNK_GC();
+    py::stack<Quiet> quiet_obj;
+    {  SNK_ROOTS(n, quiet_obj);
+        auto&& held = quiet_obj.make();  SNK_GC();
         SNK_WITH(held, 38, void) {
             if (!(n != none)) {
                 py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK_GC(39);
@@ -93,14 +92,13 @@ std::int64_t quiet(Node* n)
 std::int64_t swallowed(Node* n)
 {
     SNK_DEF("swallowed", 43, std::int64_t);
-    SNK_ROOTS(n, (py::stack<Swallow>) swallow_obj, (py::shadow::ErasedWide) held);
 
-    py::stack<Swallow> swallow_obj;  SNK_KEEP(swallow_obj);
+    py::stack<Swallow> swallow_obj;
     if (n == none) {
         return -1;
     }
-    {
-        auto&& held = swallow_obj.make();  SNK_KEEP(held); SNK_GC();
+    {  SNK_ROOTS(n, swallow_obj);
+        auto&& held = swallow_obj.make();  SNK_GC();
         SNK_WITH(held, 46, void) {
             // L47: raise ValueError("lost")
             SNK_RAISE(py::exception_with<ValueError>(py::box(str("lost"))), 47);
@@ -114,15 +112,15 @@ std::int64_t swallowed(Node* n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Node>) node_obj, (py::stack<Node>) node_obj_1);
 
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    py::stack<Node> node_obj_1;  SNK_KEEP(node_obj_1);
+    py::stack<Node> node_obj;
+    py::stack<Node> node_obj_1;
+            SNK_ROOTS((py::stack<Node>) node_obj, (py::stack<Node>) node_obj_1);
 
-    except_as_paths::assigned_each_pass(list<str>{"1", "x"});  SNK_CHECK_GC(51);
+    except_as_paths::assigned_each_pass(list<str>{"1", "x"});  SNK_CHECK(51); SNK_KEEP(node_obj);
     // L52: print(quiet(Node(4)))
     std::int64_t quiet_1 = except_as_paths::quiet(py::init(node_obj.make(), 4));  SNK_CHECK_GC(52);
-    py::print(quiet_1);  SNK_CHECK_GC(52);
+    py::print(quiet_1);  SNK_CHECK_GC(52); SNK_KEEP(node_obj_1);
     // L53: print(swallowed(Node(5)), swallowed(None))
     std::int64_t swallowed_1 = except_as_paths::swallowed(py::init(node_obj_1.make(), 5));
             SNK_CHECK_GC(53);

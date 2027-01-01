@@ -84,13 +84,11 @@ std::int64_t index_signature(list<Int> idx)
 list<double> make(str kind, Int n, Int seed)
 {
     SNK_DEF("make", 40, list<double>);
-    SNK_ROOTS(kind, n, seed, (py::stack<Lcg>) lcg_obj, (Lcg*) rng, (list<double>) out_,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
-    py::stack<Lcg> lcg_obj;  SNK_KEEP(lcg_obj);
-    Lcg* rng = py::init(lcg_obj.make(), seed);  SNK_KEEP(rng); SNK_DROP(seed); SNK_GC();
+    py::stack<Lcg> lcg_obj;  SNK_ROOTS(kind, n, lcg_obj);
+    Lcg* rng = py::init(lcg_obj.make(), seed);  SNK_GC();
     double nan = py::parse_float("nan");  SNK_CHECK_GC(42);
-    list<double> out_ = list<double>::to_fill();  SNK_KEEP(out_);
+    list<double> out_ = list<double>::to_fill();
     // L44: for i in range(n):
     //          r = rng.next()
     //          if kind == "random":
@@ -115,10 +113,9 @@ list<double> make(str kind, Int n, Int seed)
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(44);
+                SNK_GC_WITH(out_, i_range_1);
+        Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(out_, i_range_1, i_big_1); SNK_POLL(44);
             Int r = rng->next();
             if (kind == "random") {
                 out_.append(py::to_float(r % 100000));
@@ -143,11 +140,11 @@ list<double> make(str kind, Int n, Int seed)
                         : static_cast<double>(static_cast<std::int64_t>(r.low_bits() & 3ULL)));
             }
         }
-                SNK_GC();
+                SNK_GC_WITH(out_);
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(44);
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(out_); SNK_POLL(44);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
+            for (; i < i_end_1; i++) {  SNK_GC_WITH(out_);
                 Int r = rng->next();
                 if (kind == "random") {
                     out_.append(py::to_float(r % 100000));
@@ -238,12 +235,9 @@ double lambda_closure_7::operator()(double x)
 void small_cases()
 {
     SNK_DEF("small_cases", 63, void);
-    SNK_ROOTS((list<list<double>>) cases, (list<double>) xs, (list<double>) zs,
-            (list<double>) xs_item_1, (list<double>) ys, (list<str>) names, (list<double>) keys,
-            (list<str>) tmp_1, (list<str>) tmp_2, (list<Int>) comp, (list<Int>) idx,
-            (list<str>) words, (list<str>) tmp_3, (list<str>) tmp_4,
-            (list<std::pair<Int, str>>) tmp_5, (list<list<double>>) scans,
-            (list<double>) xs_item_2);
+    SNK_ROOTS((list<list<double>>) cases, (list<double>) xs, (list<double>) zs, (list<double>) ys,
+            (list<str>) names, (list<double>) keys, (list<Int>) idx, (list<str>) words,
+            (list<str>) tmp_3, (list<list<double>>) scans);
 
     double nan = py::parse_float("nan");  SNK_CHECK_GC(64);
     double inf = py::parse_float("inf");  SNK_CHECK_GC(65);
@@ -254,7 +248,7 @@ void small_cases()
             list<double>{1.0, 2.0, 3.0, nan, 0.0, -1.0}};  SNK_KEEP(cases);
     list<double> xs = py::unset<list<double>>();  SNK_KEEP(xs);
     list<double> zs = py::unset<list<double>>();  SNK_KEEP(zs);
-    for (list<double> xs_item_1 : cases) {  SNK_KEEP(xs_item_1); SNK_GC();
+    for (list<double> xs_item_1 : cases) {  SNK_GC_WITH(xs_item_1);
         xs = xs_item_1;  SNK_KEEP(xs); SNK_POLL(71);
         py::print(py::sorted(xs, false), py::sorted(xs, true));
         list<double> ys = xs.copy();  SNK_KEEP(ys);
@@ -272,14 +266,14 @@ void small_cases()
     list<double> keys{2.0, nan, 1.0, nan, 0.0, 1.0};  SNK_KEEP(keys);
     // L85: print(sorted(names, key=lambda s: keys[names.index(s)]))
     list<str> tmp_1 = py::sorted_by(names, lambda_closure_0{keys, names}, false);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(85);
-    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(85);
+            SNK_CHECK(85); SNK_GC_WITH(tmp_1);
+    py::print(tmp_1);  SNK_CHECK_GC(85);
     // L86: print(sorted(names, key=lambda s: keys[names.index(s)], reverse=True))
     list<str> tmp_2 = py::sorted_by(names, lambda_closure_1{keys, names}, true);
-            SNK_KEEP(tmp_2); SNK_DROP(names); SNK_CHECK_GC(86);
-    py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(86);
-    list<Int> comp = py::range_list(0, 6, 1);  SNK_KEEP(comp); SNK_GC();
-    list<Int> idx = comp;  SNK_KEEP(idx); SNK_DROP(comp);
+            SNK_DROP(names); SNK_CHECK(86); SNK_GC_WITH(tmp_2);
+    py::print(tmp_2);  SNK_CHECK_GC(86);
+    list<Int> comp = py::range_list(0, 6, 1);  SNK_GC_WITH(comp);
+    list<Int> idx = comp;  SNK_KEEP(idx);
     idx.sort_by(lambda_closure_2{keys}, false);  SNK_DROP(keys); SNK_CHECK_GC(88);
     py::print(idx);  SNK_DROP(idx); SNK_CHECK_GC(89);
     list<str> words = [] {
@@ -299,21 +293,21 @@ void small_cases()
     list<str> tmp_3 = py::sorted_by(words, lambda_closure_3{}, true);
             SNK_KEEP(tmp_3); SNK_CHECK_GC(92);
     list<str> tmp_4 = py::sorted_by(words, lambda_closure_4{}, false);
-            SNK_KEEP(tmp_4); SNK_DROP(words); SNK_CHECK_GC(92);
-    py::print(tmp_3, tmp_4);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(92);
+            SNK_DROP(words); SNK_CHECK(92); SNK_GC_WITH(tmp_4);
+    py::print(tmp_3, tmp_4);  SNK_DROP(tmp_3); SNK_CHECK_GC(92);
     list<std::pair<Int, str>> pairs{std::pair<Int, str>{1, "x"}, std::pair<Int, str>{0, "y"},
             std::pair<Int, str>{1, "z"}, std::pair<Int, str>{0, "w"}, std::pair<Int, str>{2, "v"},
             std::pair<Int, str>{1, "u"}};
     // L94: print(sorted(pairs, key=lambda p: p[0], reverse=True))
     list<std::pair<Int, str>> tmp_5 = py::sorted_by(pairs, lambda_closure_5{}, true);
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(94);
-    py::print(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(94);
+            SNK_CHECK(94); SNK_GC_WITH(tmp_5);
+    py::print(tmp_5);  SNK_CHECK_GC(94);
     py::print(py::sorted(list<bool>{true, false, true, false}, true),
             py::sorted(list<Int>{3, 1, 2, 1, 3}, true));  SNK_CHECK_GC(95);
     list<list<double>> scans{list<double>{nan, 1.0, 2.0}, list<double>{1.0, nan, 2.0},
             list<double>{2.0, 1.0, nan}, list<double>{nan, nan}, list<double>{1.0, 2.0, 1.0}};
             SNK_KEEP(scans);
-    for (list<double> xs_item_2 : scans) {  SNK_KEEP(xs_item_2); SNK_GC();
+    for (list<double> xs_item_2 : scans) {  SNK_GC_WITH(xs_item_2);
         xs = xs_item_2;  SNK_KEEP(xs); SNK_POLL(98);
         // L99: print(min(xs), max(xs), min(xs, key=lambda x: -x), max(xs, key=lambda x: -x))
         double tmp_6 = py::list_min(xs);  SNK_CHECK(99);
@@ -354,7 +348,6 @@ void big_cases()
 {
     SNK_DEF("big_cases", 103, void);
 
-    py::Cell<list<double>>* xs = py::make<py::Cell<list<double>>>();
     list<Int> sizes = [] {
         static constexpr std::int32_t snk_rows_[] = {
             0,
@@ -383,11 +376,13 @@ void big_cases()
         };
         return py::of_rows<list<Int>>(snk_rows_);
     }();
-            SNK_ROOTS(xs, sizes, (py::shadow::ErasedWide) held, (str) kind, (list<Int>) row,
-                    (Int) n, (list<Int>) idx, (list<double>) ys);
+    py::Cell<list<double>>* xs = py::make<py::Cell<list<double>>>();
     {
         auto&& held = list<str>{"random", "dups", "sorted", "reversed", "sawtooth", "nan",
-                "nan_dups"};  SNK_KEEP(held);
+                "nan_dups"};
+                SNK_ROOTS(sizes, xs, (py::shadow::ErasedWide) held, (str) kind, (list<Int>) row,
+                        (Int) n, (list<Int>) idx, (list<double>) ys);
+                SNK_KEEP(held);
         for (str kind : held) {  SNK_KEEP(kind); SNK_GC_POLL(106);
             list<Int> row = list<Int>::with_room(py::room_of(sizes));  SNK_KEEP(row);
             for (Int n : sizes) {  SNK_KEEP(n); SNK_GC_POLL(108);
@@ -433,13 +428,12 @@ void big_cases()
 void heapq_cases()
 {
     SNK_DEF("heapq_cases", 124, void);
-    SNK_ROOTS((py::stack<Lcg>) lcg_obj, (list<double>) xs, (list<double>) nsmallest_1,
-            (list<double>) nlargest_1, (list<double>) nsmallest_2, (list<double>) nlargest_2,
-            (list<double>) nsmallest_3, (list<double>) nlargest_3, (list<double>) nsmallest_4,
-            (list<double>) ys, (list<double>) nsmallest_5, (list<double>) nlargest_4,
-            (list<Int>) nsmallest_6, (Lcg*) g, (Int) _, (list<double>) zs);
 
-    py::stack<Lcg> lcg_obj;  SNK_KEEP(lcg_obj);
+    py::stack<Lcg> lcg_obj;
+            SNK_ROOTS((py::stack<Lcg>) lcg_obj, (list<double>) xs, (list<double>) nsmallest_1,
+                    (list<double>) nlargest_1, (list<double>) nsmallest_2,
+                    (list<double>) nsmallest_3, (list<double>) nlargest_3, (list<double>) ys,
+                    (list<double>) nsmallest_5, (list<double>) nlargest_4, (list<double>) zs);
     double nan = py::parse_float("nan");  SNK_CHECK_GC(125);
     list<double> xs{3.0, nan, 1.0, 2.0, nan, 0.5};  SNK_KEEP(xs);
     // L127: print(heapq.nsmallest(1, xs), heapq.nlargest(1, xs), heapq.nsmallest(6, xs),
@@ -451,9 +445,9 @@ void heapq_cases()
     list<double> nsmallest_2 = ::snk::heapq::nsmallest<double>(6, py::iter_list(xs));
             SNK_KEEP(nsmallest_2); SNK_CHECK_GC(127);
     list<double> nlargest_2 = ::snk::heapq::nlargest<double>(9, py::iter_list(xs));
-            SNK_KEEP(nlargest_2); SNK_CHECK_GC(127);
+            SNK_CHECK(127); SNK_GC_WITH(nlargest_2);
     py::print(nsmallest_1, nlargest_1, nsmallest_2, nlargest_2);
-            SNK_DROP(nlargest_1, nlargest_2, nsmallest_1, nsmallest_2); SNK_GC();
+            SNK_DROP(nlargest_1, nsmallest_1, nsmallest_2); SNK_GC();
     // L128: print(heapq.nsmallest(1, [nan, 1.0]), heapq.nlargest(1, [nan, 1.0]), heapq.nsmallest(0,
     //         xs))
     list<double> nsmallest_3 = ::snk::heapq::nsmallest<double>(1,
@@ -461,9 +455,8 @@ void heapq_cases()
     list<double> nlargest_3 = ::snk::heapq::nlargest<double>(1,
             py::iter_list(list<double>{nan, 1.0}));  SNK_KEEP(nlargest_3); SNK_CHECK_GC(128);
     list<double> nsmallest_4 = ::snk::heapq::nsmallest<double>(0, py::iter_list(xs));
-            SNK_KEEP(nsmallest_4); SNK_DROP(xs); SNK_CHECK_GC(128);
-    py::print(nsmallest_3, nlargest_3, nsmallest_4);
-            SNK_DROP(nlargest_3, nsmallest_3, nsmallest_4); SNK_GC();
+            SNK_DROP(xs); SNK_CHECK(128); SNK_GC_WITH(nsmallest_4);
+    py::print(nsmallest_3, nlargest_3, nsmallest_4);  SNK_DROP(nlargest_3, nsmallest_3); SNK_GC();
     // L131: ys = [3.0, float("nan"), 1.0, 2.0]
     double tmp_1 = py::parse_float("nan");  SNK_CHECK_GC(131);
     list<double> ys{3.0, tmp_1, 1.0, 2.0};  SNK_KEEP(ys);
@@ -473,23 +466,23 @@ void heapq_cases()
     list<double> nlargest_4 = ::snk::heapq::nlargest<double>(2, py::iter_list(ys));
             SNK_KEEP(nlargest_4); SNK_DROP(ys); SNK_CHECK_GC(132);
     list<Int> nsmallest_6 = ::snk::heapq::nsmallest<Int>(3, py::iter_list(list<Int>{2, 1, 2, 1}));
-            SNK_KEEP(nsmallest_6); SNK_CHECK_GC(132);
+            SNK_CHECK(132); SNK_GC_WITH(nsmallest_6);
     py::print(nsmallest_5, nlargest_4, nsmallest_6);
-            SNK_DROP(nlargest_4, nsmallest_5, nsmallest_6); SNK_CHECK_GC(132);
-    Lcg* g = py::init(lcg_obj.make(), 11);  SNK_KEEP(g); SNK_GC();
+            SNK_DROP(nlargest_4, nsmallest_5); SNK_CHECK_GC(132); SNK_KEEP(lcg_obj);
+    Lcg* g = py::init(lcg_obj.make(), 11);  SNK_GC();
     std::int64_t total = 0;
     for (std::int64_t _i_2 = 0; _i_2 < 2000; ) {  SNK_GC_POLL(135);
         const std::int64_t _i_2_end_1 = py::range_block_end(_i_2, 2000, 1);
         for (; _i_2 < _i_2_end_1; _i_2++) {  SNK_GC();
-            Int _ = _i_2;  SNK_KEEP(_);
+            Int _ = _i_2;
             // L136: size = 2 + g.next() % 90
             Int next_1 = g->next();
             std::int64_t size = 2 + (next_1 % 90).value();
             list<double> zs = list<double>::to_fill();  SNK_KEEP(zs);
-            for (std::int64_t _i_1 = 0; _i_1 < size; ) {  SNK_GC_POLL(138);
+            for (std::int64_t _i_1 = 0; _i_1 < size; ) {  SNK_GC_WITH(_); SNK_POLL(138);
                 const std::int64_t _i_1_end_1 = py::range_block_end(_i_1, size, 1);
-                for (; _i_1 < _i_1_end_1; _i_1++) {  SNK_GC();
-                    _ = _i_1;  SNK_KEEP(_);
+                for (; _i_1 < _i_1_end_1; _i_1++) {  SNK_GC_WITH(_);
+                    _ = _i_1;
                     // L139: zs.append(float("nan") if g.next() % 10 == 0 else float(g.next() % 7))
                     Int next_2 = g->next();
                     double value_1;
@@ -519,7 +512,6 @@ void heapq_cases()
             total = py::mod64(total * 31 + small * 7 + large, 1000000007);
         }
     }
-            SNK_DROP(g);
     py::print("heap paths", total);  SNK_GC();
 }
 
@@ -528,7 +520,7 @@ SNK_SMALL void main()
 {
     SNK_DEF("main", 147, void);
 
-    sort_listsort::small_cases();  SNK_CHECK_GC(148);
+    sort_listsort::small_cases();  SNK_CHECK(148);
     sort_listsort::heapq_cases();  SNK_CHECK(149);
     sort_listsort::big_cases();  SNK_CHECK(150);
 }

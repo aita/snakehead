@@ -30,7 +30,7 @@ void main()
     // L9: print(bisect.bisect_left(xs, 2, 0, -1), bisect.bisect_right(xs, 2, 0, -1),
     //         bisect.bisect(xs, 9, hi=-1))
     Int bisect_left_1 = ::snk::bisect::bisect_left<Int>(xs, 2, 0, Optional<Int>{py::some, -1});
-            SNK_KEEP(bisect_left_1); SNK_CHECK_GC(9);
+            SNK_KEEP(bisect_left_1); SNK_CHECK(9);
     Int bisect_right_1 = ::snk::bisect::bisect_right<Int>(xs, 2, 0, Optional<Int>{py::some, -1});
             SNK_KEEP(bisect_right_1); SNK_CHECK(9);
     Int bisect_1 = ::snk::bisect::bisect<Int>(xs, 9, 0, Optional<Int>{py::some, -1});  SNK_CHECK(9);
@@ -51,7 +51,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dyn_bisect_hi::main();  SNK_CHECK_GC(16);
+    dyn_bisect_hi::main();  SNK_CHECK(16);
 }
 
 // The module's initialisation (dyn_bisect_hi.py's top): it runs once, at the first import of the

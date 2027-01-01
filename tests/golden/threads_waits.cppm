@@ -85,7 +85,7 @@ SNK_SMALL void on_join();
 SNK_SMALL void on_result();
 
 // L82: def begin(wait: Callable[[], None]) -> None:
-void begin(fn<void()> wait);
+SNK_SMALL void begin(fn<void()> wait);
 
 // L87: def during(wait: Callable[[], None], replace: Callable[[], None]) -> None:
 void during(fn<void()> wait, fn<void()> replace);

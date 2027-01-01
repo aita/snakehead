@@ -31,119 +31,119 @@ f 60 65 27 __init__
 67 35 def clear() -> None:
 69 37 n = None
 73 32 def none_again() -> None:
-78 33 n: Node | None = Node(1)
-80 35 def clear() -> None:
-82 39 if n is not None:
-83 40 print(n.v)
-84 41 clear()
-85 42 try:
-87 43 print(n.v)
-l 86 89
-90 45 print("AttributeError:", e)
-l 90 91
-f 74 93 32 none_again
-95 51 def clear() -> None:
-97 53 m = None
-101 48 def subclass_again() -> None:
-107 49 m: Node | None = Big(2)
-110 51 def clear() -> None:
-112 55 if isinstance(m, Big):
-114 56 print(m.w)
-116 57 clear()
-117 58 try:
-119 59 print(m.w)
-l 118 121
-122 61 print("AttributeError:", e)
-l 122 123
-f 102 125 48 subclass_again
-127 67 def change() -> None:
-129 69 u = "three"
-134 64 def union_again() -> None:
-139 65 u: int | str = 3
-142 67 def change() -> None:
-144 71 if isinstance(u, int):
-146 72 print(u + 1)
-148 73 change()
-151 74 print(u)
-f 135 152 64 union_again
-154 86 def clear() -> None:
-156 88 n = None
-160 77 def loop_before_def() -> None:
-165 78 n: Node | None = Node(3)
-167 79 if n is not None:
-168 80 i = 0
-169 81 while i < 2:
-170 82 try:
-172 83 print(n.v)
-l 171 174
-175 85 print("AttributeError:", e)
-l 175 176
-177 86 def clear() -> None:
-178 89 clear()
-179 90 i += 1
-f 161 182 77 loop_before_def
-184 102 def clear() -> None:
-186 104 m = None
-190 93 def loop_before_def_subclass() -> None:
-196 94 m: Node | None = Big(4)
-198 95 if isinstance(m, Big):
-199 96 i = 0
-200 97 while i < 2:
-201 98 try:
-203 99 print(m.w)
-l 202 205
-206 101 print("AttributeError:", e)
-l 206 207
-208 102 def clear() -> None:
-209 105 clear()
-210 106 i += 1
-f 191 213 93 loop_before_def_subclass
-215 116 def clear() -> None:
-220 118 e = AppError(2)
-f 216 223 116 clear
-226 109 def handler_before_def() -> None:
-233 110 try:
-235 111 raise BigError(1)
-l 234 238
-239 112 except AppError as e:
-240 113 if isinstance(e, BigError):
-242 114 print(e.w)
-248 116 def clear() -> None:
-250 120 clear()
-251 123 try:
-253 124 print(e.w)
-l 252 260
-261 126 print("caught")
-l 261 262
-l 239 264
-f 227 265 109 handler_before_def
-267 140 def clear() -> None:
-272 142 e = AppError(4)
-f 268 275 140 clear
-278 129 def handler_loop_before_def() -> None:
-284 130 try:
-286 131 raise BigError(3)
-l 285 289
-290 132 except AppError as e:
-291 133 if isinstance(e, BigError):
-292 134 i = 0
-293 135 while i < 2:
-294 136 try:
-296 137 print(e.w)
-l 295 304
-305 139 print("caught")
-l 305 306
-307 140 def clear() -> None:
-308 143 clear()
-309 144 i += 1
-l 290 312
-f 279 313 129 handler_loop_before_def
-316 147 def main() -> None:
-320 148 none_again()
-321 149 subclass_again()
-322 150 union_again()
-323 151 loop_before_def()
-324 152 loop_before_def_subclass()
-325 153 handler_before_def()
-326 154 handler_loop_before_def()
-f 317 327 147 main
+79 33 n: Node | None = Node(1)
+81 35 def clear() -> None:
+83 39 if n is not None:
+84 40 print(n.v)
+85 41 clear()
+86 42 try:
+88 43 print(n.v)
+l 87 90
+91 45 print("AttributeError:", e)
+l 91 92
+f 74 94 32 none_again
+96 51 def clear() -> None:
+98 53 m = None
+102 48 def subclass_again() -> None:
+108 49 m: Node | None = Big(2)
+112 51 def clear() -> None:
+114 55 if isinstance(m, Big):
+116 56 print(m.w)
+118 57 clear()
+119 58 try:
+121 59 print(m.w)
+l 120 123
+124 61 print("AttributeError:", e)
+l 124 125
+f 103 127 48 subclass_again
+129 67 def change() -> None:
+131 69 u = "three"
+136 64 def union_again() -> None:
+142 65 u: int | str = 3
+145 67 def change() -> None:
+147 71 if isinstance(u, int):
+149 72 print(u + 1)
+151 73 change()
+153 74 print(u)
+f 137 154 64 union_again
+156 86 def clear() -> None:
+158 88 n = None
+162 77 def loop_before_def() -> None:
+168 78 n: Node | None = Node(3)
+169 79 if n is not None:
+170 80 i = 0
+172 81 while i < 2:
+173 82 try:
+175 83 print(n.v)
+l 174 177
+178 85 print("AttributeError:", e)
+l 178 179
+180 86 def clear() -> None:
+181 89 clear()
+182 90 i += 1
+f 163 185 77 loop_before_def
+187 102 def clear() -> None:
+189 104 m = None
+193 93 def loop_before_def_subclass() -> None:
+199 94 m: Node | None = Big(4)
+202 95 if isinstance(m, Big):
+203 96 i = 0
+205 97 while i < 2:
+206 98 try:
+208 99 print(m.w)
+l 207 210
+211 101 print("AttributeError:", e)
+l 211 212
+213 102 def clear() -> None:
+214 105 clear()
+215 106 i += 1
+f 194 218 93 loop_before_def_subclass
+220 116 def clear() -> None:
+225 118 e = AppError(2)
+f 221 228 116 clear
+231 109 def handler_before_def() -> None:
+239 110 try:
+241 111 raise BigError(1)
+l 240 243
+244 112 except AppError as e:
+245 113 if isinstance(e, BigError):
+247 114 print(e.w)
+253 116 def clear() -> None:
+255 120 clear()
+256 123 try:
+258 124 print(e.w)
+l 257 265
+266 126 print("caught")
+l 266 267
+l 244 269
+f 232 270 109 handler_before_def
+272 140 def clear() -> None:
+277 142 e = AppError(4)
+f 273 280 140 clear
+283 129 def handler_loop_before_def() -> None:
+291 130 try:
+293 131 raise BigError(3)
+l 292 295
+296 132 except AppError as e:
+297 133 if isinstance(e, BigError):
+298 134 i = 0
+299 135 while i < 2:
+300 136 try:
+302 137 print(e.w)
+l 301 310
+311 139 print("caught")
+l 311 312
+313 140 def clear() -> None:
+314 143 clear()
+315 144 i += 1
+l 296 318
+f 284 319 129 handler_loop_before_def
+322 147 def main() -> None:
+326 148 none_again()
+327 149 subclass_again()
+328 150 union_again()
+329 151 loop_before_def()
+330 152 loop_before_def_subclass()
+331 153 handler_before_def()
+332 154 handler_loop_before_def()
+f 323 333 147 main

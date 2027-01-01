@@ -14,11 +14,11 @@ c 33 65 11 count
 99 29 s = None
 103 32 def go(k: int) -> str:
 107 34 it = count()
-112 35 ex = E("m")
-114 36 ty = E
-115 37 xs = [1]
-117 38 s = "s"
-118 39 if (
+109 35 ex = E("m")
+111 36 ty = E
+112 37 xs = [1]
+114 38 s = "s"
+115 39 if (
 122 46 print(next(it), ex, ty.__name__, xs[0], s.upper())
 142 47 clear()
 143 48 if k == 0:
@@ -35,7 +35,7 @@ f 104 188 32 go
 197 18 ty: type[E] | None = None
 198 19 xs: list[int] | None = None
 200 20 s: str | None = None
-203 58 for i in [0, 2, 3, 4]:
+202 58 for i in [0, 2, 3, 4]:
 211 59 try:
 213 60 print(go(i))
 l 212 216

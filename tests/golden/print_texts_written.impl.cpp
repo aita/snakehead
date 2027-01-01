@@ -46,14 +46,14 @@ str R::repr_()
 {
     SNK_DEF("__repr__", 11, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     py::print_with(" ", "", "<");  SNK_GC();
     if (this->n == 0) {
         // L14: raise ValueError("zero")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("zero"))), 14);
     }
     // L15: return f"R{self.n}"
-    str value_1 = py::format("R", this->n);  SNK_KEEP(value_1); SNK_CHECK_GC(15);
+    str value_1 = py::format("R", this->n);  SNK_CHECK(15); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -62,14 +62,13 @@ str T::str_()
 {
     SNK_DEF_RECURSIVE("__str__", 19, str);
 
-    py::Unrooted unrooted_;
-            SNK_ROOTS(this, (::snk::io::TextIOWrapper*) _sys_stdout_1, (str) tmp_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (::snk::io::TextIOWrapper*) _sys_stdout_1);
     // L20: sys.stdout.write("(")
     ::snk::io::TextIOWrapper* _sys_stdout_1 = ::snk::io::_sys_stdout();
             SNK_KEEP(_sys_stdout_1); SNK_CHECK_GC(20);
     _sys_stdout_1->write("(");  SNK_DROP(_sys_stdout_1); SNK_CHECK_GC(20);
     // L21: return "T" + repr(self)
-    str tmp_1 = str(repr_text(this));  SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
+    str tmp_1 = str(repr_text(this));  SNK_CHECK(21); SNK_GC_WITH(tmp_1);
     return "T" + tmp_1;
 }
 
@@ -79,8 +78,8 @@ void go(R* a, R* b)
     SNK_DEF("go", 24, void);
     SNK_ROOTS(a, b, (list<R*>) held30, (std::pair<R*, Int>) held30_2, (dict<Int, R*>) held30_3,
             (list<R*>) print_arg1, (Int) print_arg3, (str) print_text1, (list<R*>) held36,
-            (str) print_arg0, (str) _str_1, (str) print_arg2, (str) _str_3, (str) print_arg3_2,
-            (str) print_arg4);
+            (str) _format_1, (str) print_arg0, (str) _str_1, (str) print_arg2, (str) _str_3,
+            (str) print_arg3_2, (str) _format_3, (str) print_arg4);
 
     for (std::int64_t k = 0; k < 6; ) {  SNK_GC_POLL(25);
         const std::int64_t k_end_1 = py::range_block_end(k, 6, 1);
@@ -115,9 +114,10 @@ void go(R* a, R* b)
                 } else {
                     // L38: print(f"{a}{b}", b, "%s %s" % (a, b), "%s %d" % (b, 1), "{}
                     //         {}".format(a, b))
-                    str _format_1 = a->format_("");  SNK_CHECK(38);
+                    str _format_1 = a->format_("");  SNK_KEEP(_format_1); SNK_CHECK(38);
                     str _format_2 = b->format_("");  SNK_CHECK(38);
-                    str print_arg0 = py::format(_format_1, _format_2);  SNK_KEEP(print_arg0);
+                    str print_arg0 = py::format(_format_1, _format_2);
+                            SNK_KEEP(print_arg0); SNK_DROP(_format_1);
                     str _str_1 = a->str_();  SNK_KEEP(_str_1); SNK_CHECK(38);
                     str _str_2 = b->str_();  SNK_CHECK(38);
                     str print_arg2 = py::format(_str_1, " ", _str_2);
@@ -125,9 +125,10 @@ void go(R* a, R* b)
                     str _str_3 = b->str_();  SNK_KEEP(_str_3); SNK_CHECK(38);
                     str print_arg3_2 = py::format(_str_3, " ", py::format_int(1, "d"));
                             SNK_KEEP(print_arg3_2); SNK_DROP(_str_3);
-                    str _format_3 = a->format_("");  SNK_CHECK(38);
+                    str _format_3 = a->format_("");  SNK_KEEP(_format_3); SNK_CHECK(38);
                     str _format_4 = b->format_("");  SNK_CHECK(38);
-                    str print_arg4 = py::format(_format_3, " ", _format_4);  SNK_KEEP(print_arg4);
+                    str print_arg4 = py::format(_format_3, " ", _format_4);
+                            SNK_KEEP(print_arg4); SNK_DROP(_format_3);
                     py::print(print_arg0, py::text_of(b), print_arg2, print_arg3_2, print_arg4);
                             SNK_DROP(print_arg0, print_arg2, print_arg3_2, print_arg4);
                             SNK_CHECK(38);
@@ -147,8 +148,7 @@ void snk_h_top()
     ::snk::io::snk_h_init();
             SNK_ROOTS((list<std::variant<R*, Int>>) held47, (Any) held47_2, (Any) held47_3);
 
-    print_texts_written::go(py::init(py::make<R>(), 1), py::init(py::make<R>(), 2));
-            SNK_CHECK_GC(43);
+    print_texts_written::go(py::init(py::make<R>(), 1), py::init(py::make<R>(), 2));  SNK_CHECK(43);
     print_texts_written::go(py::init(py::make<T>(), 1), py::init(py::make<R>(), 0));  SNK_CHECK(44);
     print_texts_written::go(py::init(py::make<R>(), 0), py::init(py::make<T>(), 3));  SNK_CHECK(45);
     print_texts_written::xs = py::stored_global<list<std::variant<R*, Int>>>(

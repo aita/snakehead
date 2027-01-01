@@ -54,7 +54,7 @@ Any groups(Any xs, Any key)
     // L19: [(k, [x for x in g]) for k, g in itertools.groupby(xs, key)]
     ::snk::_dyn_itertools::groupby* groupby_1 =
             py::init_rooted(py::make<::snk::_dyn_itertools::groupby>(), xs, key);
-            SNK_KEEP(groupby_1); SNK_DROP(key, xs); SNK_CHECK_GC(19);
+            SNK_KEEP(groupby_1); SNK_DROP(key, xs); SNK_CHECK(19);
     py::dyn::Loop loop_1 = py::dyn::loop_apart(py::box(groupby_1));
             SNK_KEEP(loop_1); SNK_DROP(groupby_1); SNK_CHECK_GC(19);
     while (loop_1.next(item19_36)) {  SNK_KEEP(item19_36); SNK_GC_POLL(19);
@@ -77,10 +77,10 @@ Any groups(Any xs, Any key)
 
 Any lambda_closure_0::operator()(Any n)
 {
-    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS(n, (Any) tmp_1);
+    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS(n);
 
     // L24: n % 2
-    Any tmp_1 = py::dyn::mod(n, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(24);
+    Any tmp_1 = py::dyn::mod(n, py::box(Int(2)));  SNK_DROP(n); SNK_CHECK(24); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -90,16 +90,15 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((Any) held23, (Any) held23_2, (Any) held23_3, (Any) held24, (Any) xs, (Any) tmp_2,
             (Any) held24_2, (list<Any>) comp, (Any) item25_13,
-            (::snk::_dyn_itertools::groupby*) groupby_1, (py::dyn::Loop) loop_1,
-            (py::shadow::ErasedWide) held, (Any) held27, (Any) held27_2, (Any) held27_3,
-            (Any) held27_4, (::snk::_dyn_itertools::groupby*) groupby_2, (Any) tmp_3,
-            (list<Any>) comp_2, (Any) item29_24, (py::dyn::Loop) loop_2,
-            (py::shadow::ErasedWide) held_2, (Any) tmp_4,
+            (::snk::_dyn_itertools::groupby*) groupby_1, (py::dyn::Loop) loop_1, (Any) held27,
+            (Any) held27_2, (Any) held27_3, (Any) held27_4,
+            (::snk::_dyn_itertools::groupby*) groupby_2, (Any) tmp_3, (list<Any>) comp_2,
+            (Any) item29_24, (py::dyn::Loop) loop_2, (py::shadow::ErasedWide) held_2,
             (::snk::_dyn_itertools::groupby*) groupby_3, (Any) _next_1,
             (std::pair<Any, Any>) values_1, (Any) k_1, (Any) held32, (Any) g_1, (Any) held32_2,
             (Any) _next_2, (Any) held32_3, (Any) g_2, (Any) held32_4);
 
-    ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK_GC(4);
+    ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK(4);
 
     // L22: nan = float("nan")
     double tmp_1 = py::parse_float("nan");  SNK_CHECK_GC(22);
@@ -122,7 +121,7 @@ void snk_h_top()
     Any xs =
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(4)), py::box(Int(5)),
             py::box(Int(6))});  SNK_KEEP(xs); SNK_GC();
-    Any tmp_2 = py::dyn::function(fn<Any(Any)>(lambda_closure_0{}),
+    Any tmp_2 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_0{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"n", 0, false}};
             static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),
@@ -140,7 +139,7 @@ void snk_h_top()
     py::dyn::Loop loop_1 = py::dyn::loop_apart(py::box(groupby_1));
             SNK_KEEP(loop_1); SNK_CHECK_GC(25);
     while (loop_1.next(item25_13)) {  SNK_KEEP(item25_13); SNK_GC_POLL(25);
-        auto held = py::dyn::as_pair(py::dyn::unpacked(item25_13, 2));  SNK_KEEP(held);
+        auto held = py::dyn::as_pair(py::dyn::unpacked(item25_13, 2));
         auto& [k, g] = held;  SNK_CHECK(25);
         comp.append(k);  SNK_CHECK(25);
     }
@@ -182,8 +181,8 @@ void snk_h_top()
     while (loop_2.next(item29_24)) {  SNK_KEEP(item29_24); SNK_GC_POLL(29);
         auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item29_24, 2));  SNK_KEEP(held_2);
         auto& [k_2, g_3] = held_2;  SNK_CHECK(29);
-        Any tmp_4 = py::dyn::run(py::dyn::Op(49), "list", {g_3});  SNK_KEEP(tmp_4); SNK_CHECK(29);
-        comp_2.append(py::box(std::pair<Any, Any>{k_2, tmp_4}));  SNK_DROP(tmp_4); SNK_CHECK(29);
+        Any tmp_4 = py::dyn::run(py::dyn::Op(49), "list", {g_3});  SNK_CHECK(29);
+        comp_2.append(py::box(std::pair<Any, Any>{k_2, tmp_4}));  SNK_CHECK(29);
     }
             SNK_KEEP(item29_24); SNK_CHECK_GC(29);
     py::print(py::box(comp_2));  SNK_CHECK_GC(29);

@@ -1,0 +1,4 @@
+one: noraise; may allocate: line 30 allocates a str
+in_generic: noraise; noalloc
+$init: may raise NameError; may allocate: line 52 allocates a Text object (it escapes: passed to Cons(), which keeps it at line 52)
+$start: may raise NameError; may allocate: line 51 calls $init, which allocates a Text object (it escapes: passed to Cons(), which keeps it at line 52) (line 52)

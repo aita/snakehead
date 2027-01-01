@@ -490,11 +490,21 @@ std::pair<str, str> split(std::variant<::snk::snakehead_files::PathLike*, str> p
 
 // L150: def basename(p: StrPath) -> str:
 // Returns the final component of a pathname
-SNK_SMALL str basename(std::variant<::snk::snakehead_files::PathLike*, str> p);
+inline SNK_SMALL str basename(std::variant<::snk::snakehead_files::PathLike*, str> p)
+{
+    SNK_ROOTS_IN(py::ctx(), p);
+
+    return std::get<1>(ntpath::split(p));
+}
 
 // L155: def dirname(p: StrPath) -> str:
 // Returns the directory component of a pathname
-SNK_SMALL str dirname(std::variant<::snk::snakehead_files::PathLike*, str> p);
+inline SNK_SMALL str dirname(std::variant<::snk::snakehead_files::PathLike*, str> p)
+{
+    SNK_ROOTS_IN(py::ctx(), p);
+
+    return std::get<0>(ntpath::split(p));
+}
 
 }  // namespace snk::ntpath
 

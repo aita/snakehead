@@ -55,14 +55,15 @@ void main()
                     (str) whole, (str) text_item_1, (list<std::pair<Int, Int>>) comp,
                     (::snk::re::Match<str>*) m_2,
                     (::snk::re::Pattern_finditer<str>*) Pattern_finditer_1,
-                    (::snk::re::Pattern<bytes>*) b, (list<std::pair<Int, Int>>) comp_2,
-                    (::snk::re::Match<bytes>*) m_3,
+                    (::snk::re::Match<str>*) match_1, (::snk::re::Match<str>*) fullmatch_1,
+                    (::snk::re::Match<str>*) search_1, (::snk::re::Pattern<bytes>*) b,
+                    (list<std::pair<Int, Int>>) comp_2, (::snk::re::Match<bytes>*) m_3,
                     (::snk::re::Pattern_finditer<bytes>*) Pattern_finditer_2,
                     (py::shadow::ErasedWide) held_2, (str) last, (str) value_1,
                     (py::shadow::ErasedWide) held_3, (str) text_item_2, (::snk::re::Match<str>*) m,
                     (std::pair<Int, Int>) span_3, (tuple_of<Optional<str>>) groups_1,
-                    (Optional<Int>) snk_u_3, (list<std::pair<Int, Int>>) comp_3,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+                    (Optional<Int>) snk_u_3, (list<std::pair<Int, Int>>) comp_3, (Int) i_from_1,
+                    (Int) i_to_1);
     list<str> shapes{"(?<={})", "(?<!{})", "(?={})", "(?!{})"};  SNK_KEEP(shapes); SNK_GC();
     list<str> texts{"", "a", "é", "abab", "xéaüb é\nab", "ba é.a"};  SNK_KEEP(texts);
     ::snk::re::Pattern<str>* p;
@@ -99,14 +100,14 @@ void main()
                                 SNK_KEEP(m_2); SNK_CHECK(17);
                         ::snk::re::Match<str>* match_1 =
                                 p->match(text, 1, std::int64_t{4611686018427387903});
-                                SNK_CHECK(17);
+                                SNK_KEEP(match_1); SNK_CHECK(17);
                         bool snk_u = match_1 != none;
                         ::snk::re::Match<str>* fullmatch_1 =
                                 p->fullmatch(text, 0, std::int64_t{4611686018427387903});
-                                SNK_CHECK(17);
+                                SNK_KEEP(fullmatch_1); SNK_CHECK(17);
                         bool snk_u_1 = fullmatch_1 != none;
                         ::snk::re::Match<str>* search_1 = p->search(text, 1, py::small(n - 1));
-                                SNK_CHECK(18);
+                                SNK_KEEP(search_1); SNK_CHECK(18);
                         bool snk_u_2 =
                                 search_1 != none;
                         py::print(whole, comp, snk_u, snk_u_1, snk_u_2);  SNK_CHECK(17);
@@ -118,13 +119,13 @@ void main()
     ::snk::re::Pattern<bytes>* b = ::snk::re::compile<bytes>(
             std::variant<::snk::re::Pattern<bytes>*, bytes>{std::in_place_index<1>,
             py::bytes_literal<"(\?<=\\xe9)[\\x80-\\xff]|(\?<!a)b">()}, 0);
-            SNK_KEEP(b); SNK_CHECK_GC(19);
+            SNK_KEEP(b); SNK_CHECK(19);
     // L20: print([m.span() for m in b.finditer(b"\xe9\xe9bab")])
     list<std::pair<Int, Int>> comp_2 = list<std::pair<Int, Int>>::to_fill();  SNK_KEEP(comp_2);
     ::snk::re::Match<bytes>* m_3 = nullptr;
     ::snk::re::Pattern_finditer<bytes>* Pattern_finditer_2 =
             py::make<::snk::re::Pattern_finditer<bytes>>(b, py::bytes_literal<"\351\351bab">(), 0,
-            std::int64_t{4611686018427387903});  SNK_KEEP(Pattern_finditer_2); SNK_GC();
+            std::int64_t{4611686018427387903});  SNK_KEEP(Pattern_finditer_2);
     while (Pattern_finditer_2->snk_h_next(m_3)) {  SNK_KEEP(m_3); SNK_GC_POLL(20);
         std::pair<Int, Int> span_2 = m_3->span(std::variant<Int, str>{std::in_place_index<0>, 0});
                 SNK_CHECK(20);
@@ -170,15 +171,13 @@ void main()
                                 std::int64_t i_b_1 = 0;
                                 bool i_cut_1 = false;
                                 py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr,
-                                        &i_cut_1);
+                                        &i_cut_1);  SNK_KEEP(i_from_1, i_to_1);
                                 if (i_cut_1) {
                                     py::RangeLoop<true> i_range_1 =
                                             py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                                            SNK_KEEP(i_range_1);
-                                    Int i_big_1;  SNK_KEEP(i_big_1);
+                                    Int i_big_1;
                                     for (; i_range_1.next(i_big_1); ) {
-                                                SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
-                                                SNK_GC_POLL(28);
+                                                SNK_GC_WITH(i_range_1, i_big_1); SNK_POLL(28);
                                         std::pair<Int, Int> span_4 =
                                                 m->span(std::variant<Int, str>{
                                                 std::in_place_index<0>, i_big_1});  SNK_CHECK(28);
@@ -213,7 +212,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::re::snk_h_init();  SNK_GC();
+    ::snk::re::snk_h_init();
 
     std_re_assertions::main();  SNK_CHECK(31);
 }

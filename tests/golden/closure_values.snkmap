@@ -1,0 +1,184 @@
+snakehead-sourcemap 1
+file closure_values.cppm closure_values.py
+27 10 class Num:
+44 15 class Pair:
+62 23 return lambda: n
+70 25 return lambda: n * 10 + k
+79 28 return lambda: n
+90 39 def f() -> int:
+101 46 f: Callable[[], int] = lambda: v
+112 61 fs.append(lambda: v)
+120 63 g: Callable[[], int] = lambda: w + v
+132 71 f: Callable[[], int] = lambda: v
+143 78 f: Callable[[], str] = lambda: s
+151 86 g: Callable[[], str] = lambda: s
+162 98 def bump() -> None:
+170 101 read: Callable[[], int] = lambda: n
+181 114 def inner() -> int:
+189 113 def outer() -> int:
+200 124 f: Callable[[], int] = lambda: y
+208 123 def outer() -> int:
+219 133 f: Callable[[], int] = lambda: x
+227 136 def g() -> int:
+238 144 def go(n: int) -> int:
+246 147 def go(n: int) -> int:
+257 153 f: Callable[[], int] = lambda: k
+file closure_values.impl.cpp closure_values.py
+36 23 return lambda: n
+41 25 return lambda: n * 10 + k
+46 28 return lambda: n
+52 20 def arms(x: Num | Pair | None) -> Callable[[], int]:
+57 22 case Num(n):
+59 23 return lambda: n
+60 24 case Pair(n, k):
+63 25 return lambda: n * 10 + k
+65 27 n = -1
+66 28 return lambda: n
+f 53 68 20 arms
+70 39 def f() -> int:
+72 40 return v
+76 31 def chosen(flag: int) -> int:
+82 32 if flag == 0:
+83 33 v = 1
+84 34 elif flag == 1:
+85 35 v = 2
+87 37 v = 3
+91 39 def f() -> int:
+93 41 return f() + f()
+f 77 96 31 chosen
+98 46 f: Callable[[], int] = lambda: v
+104 44 def later(flag: bool) -> list[int]:
+110 45 v = 1
+111 46 f: Callable[[], int] = lambda: v
+113 47 seen = [f()]
+115 48 v = 2
+117 49 seen.append(f())
+119 50 if flag:
+120 51 v = 3
+124 52 seen.append(f())
+126 53 return seen
+f 105 127 44 later
+129 61 fs.append(lambda: v)
+134 63 g: Callable[[], int] = lambda: w + v
+140 56 def loops() -> list[int]:
+146 57 fs: list[Callable[[], int]] = []
+147 58 v = 0
+148 59 for i in range(3):
+149 60 v = i * i
+150 61 fs.append(lambda: v)
+152 62 w = 100
+153 63 g: Callable[[], int] = lambda: w + v
+155 64 return [f() for f in fs] + [g()]
+f 141 163 56 loops
+165 71 f: Callable[[], int] = lambda: v
+171 67 def after_loop() -> int:
+176 68 v = 0
+177 69 for i in range(5):
+178 70 v += i
+181 71 f: Callable[[], int] = lambda: v
+183 72 return f()
+f 172 185 67 after_loop
+187 78 f: Callable[[], str] = lambda: s
+192 86 g: Callable[[], str] = lambda: s
+198 75 def handled(x: int) -> list[str]:
+204 76 out: list[str] = []
+206 77 s = "0"
+210 78 f: Callable[[], str] = lambda: s
+211 79 try:
+212 80 s = "a"
+213 81 if x > 0:
+215 82 raise ValueError("no")
+217 83 out.append(f())
+l 212 218
+219 85 s = "b"
+220 86 g: Callable[[], str] = lambda: s
+222 87 out.append(f() + g())
+l 219 225
+226 89 out.append("end")
+l 226 227
+228 90 return out
+f 199 229 75 handled
+231 98 def bump() -> None:
+233 100 n += 1
+236 101 read: Callable[[], int] = lambda: n
+242 93 def counted() -> int:
+249 94 n = 0
+250 95 if n == 0:
+251 96 n = 5
+256 98 def bump() -> None:
+257 101 read: Callable[[], int] = lambda: n
+258 102 bump()
+259 103 bump()
+261 104 return read()
+f 243 263 93 counted
+265 114 def inner() -> int:
+267 115 return y + 1
+270 113 def outer() -> int:
+275 114 def inner() -> int:
+277 116 return inner() * 2
+f 271 279 113 outer
+282 107 def nested(x: int) -> int:
+288 108 if x > 0:
+289 109 y = x
+291 111 y = -x
+295 113 def outer() -> int:
+297 117 return outer()
+f 283 299 107 nested
+301 124 f: Callable[[], int] = lambda: y
+306 123 def outer() -> int:
+311 124 f: Callable[[], int] = lambda: y
+313 125 return f()
+f 307 315 123 outer
+318 120 def nested_later(x: int) -> int:
+324 121 y = x
+326 123 def outer() -> int:
+327 126 y = x + 1
+329 127 return outer()
+f 319 331 120 nested_later
+333 133 f: Callable[[], int] = lambda: x
+338 136 def g() -> int:
+340 137 return x
+344 130 def parameter(x: int) -> list[int]:
+350 131 if x < 0:
+351 132 x = 0
+355 133 f: Callable[[], int] = lambda: x
+357 134 r = [f()]
+360 136 def g() -> int:
+362 138 r.append(g())
+364 139 return r
+f 345 365 130 parameter
+367 144 def go(n: int) -> int:
+372 145 return 0 if n == 0 else 1 + go(n - 1)
+f 368 381 144 go
+383 147 def go(n: int) -> int:
+388 148 return 0 if n == 0 else 2 + go(n - 1)
+f 384 397 147 go
+400 142 def itself(k: int) -> int:
+405 143 if k > 100:
+406 144 def go(n: int) -> int:
+408 147 def go(n: int) -> int:
+412 149 return go(3)
+f 401 414 142 itself
+416 153 f: Callable[[], int] = lambda: k
+422 152 def subject(k: int) -> list[int]:
+430 153 f: Callable[[], int] = lambda: k
+431 154 out: list[int] = []
+437 155 match f():
+439 156 case 1 if f() == 1:
+445 157 out.append(1)
+447 158 case k:
+448 159 out.append(k + 10)
+452 160 out.append(f())
+454 161 return out
+f 423 455 152 subject
+458 164 def main() -> None:
+470 165 print(arms(Num(3))(), arms(Pair(1, 2))(), arms(None)())
+485 166 print([chosen(i) for i in range(3)])
+495 167 print(later(True), later(False))
+499 168 print(loops(), after_loop())
+503 169 print(handled(0), handled(1))
+507 170 print(counted(), nested(-4), nested_later(1), parameter(-3), parameter(3))
+515 171 print(itself(1), itself(200), subject(1), subject(2))
+f 459 520 164 main
+523 174 main()
+f 524 528 1 <module>

@@ -30,4 +30,4 @@ def _fill(format: str, out: bytearray, start: int, values: tuple[Any, ...]) -> N
 def _expected(format: str) -> int: may raise TypeError, struct.error, ZeroDivisionError; may allocate; escapes format
 def pack_into(format: bytes | str, buffer: bytearray, offset: Any, values: tuple[Any, ...]) -> None: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, Exception, AttributeError, IndexError, BufferError, ValueError; may allocate; escapes format, offset
 def $init() -> None: may allocate
-cpp-interface 1627c6c005947ae4b0785c6f81c70e54
+cpp-interface d860e3e19f58efb85da3714fc4bc1b90

@@ -642,7 +642,7 @@ template <Pipe_int_Zuprotocol Pipe_p> SNK_SMALL Int through(Pipe_p p)
 {
     SNK_DEF("through", 104, Int);  SNK_ROOTS(p);
 
-    p->put(3);  SNK_CHECK_GC(105);
+    p->put(3);  SNK_CHECK(105);
     p->put(4);  SNK_CHECK(106);
     // L107: return p.get() * 10 + p.size
     Int get_1 = p->get();  SNK_CHECK(107);
@@ -676,10 +676,10 @@ template <Source_Color_Zuprotocol Source_s> SNK_SMALL str color(Source_s s)
 // L126: def deep(s: Source[Source[int]]) -> int:
 template <Source_Source_int_Zuprotocol Source_s2> SNK_SMALL Int deep(Source_s2 s)
 {
-    SNK_DEF("deep", 126, Int);  SNK_ROOTS(s, (Source_int_*) get_1);
+    SNK_DEF("deep", 126, Int);  SNK_ROOTS(s);
 
     // L127: return s.get().get()
-    Source_int_* get_1 = s->get();  SNK_KEEP(get_1); SNK_DROP(s); SNK_CHECK_GC(127);
+    Source_int_* get_1 = s->get();  SNK_CHECK(127);
     Int get_2 = get_1->get();  SNK_CHECK(127);
     return get_2;
 }
@@ -691,11 +691,11 @@ template <Source_int_None_Zuprotocol Source_s3> SNK_SMALL str maybe(Source_s3 s)
 
     Optional<Int> v = s->get();  SNK_CHECK(131);
     // L132: return "none" if v is None else str(v + 1)
-    str value_1;  SNK_ROOTS(v, (str) tmp_1);
+    str value_1;
     if (v == none) {
         value_1 = "none";
-    } else {
-        str tmp_1 = py::to_str(*v + 1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(132);
+    } else {  SNK_ROOTS(v);
+        str tmp_1 = py::to_str(*v + 1);  SNK_DROP(v); SNK_CHECK(132); SNK_GC_WITH(value_1, tmp_1);
         value_1 = tmp_1;
     }
     return value_1;
@@ -704,11 +704,11 @@ template <Source_int_None_Zuprotocol Source_s3> SNK_SMALL str maybe(Source_s3 s)
 // L135: def apply(f: Callable[[Source[int]], int], s: Source[int]) -> int:
 template <Source_int_Zuprotocol Source_s4> SNK_SMALL Int apply(fn<Int(Source_int_*)> f, Source_s4 s)
 {
-    SNK_DEF("apply", 135, Int);  SNK_ROOTS(f, s, (Int) result_1);
+    SNK_DEF("apply", 135, Int);  SNK_ROOTS(f, s);
 
     // L136: return f(s)
     Int result_1 = f(py::make<Source_of_int_<Source_s4>>(s));
-            SNK_KEEP(result_1); SNK_DROP(f, s); SNK_CHECK_GC(136);
+            SNK_DROP(f, s); SNK_CHECK(136); SNK_GC_WITH(result_1);
     return result_1;
 }
 

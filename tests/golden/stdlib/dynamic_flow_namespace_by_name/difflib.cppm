@@ -86,7 +86,7 @@ Any _keep_original_ws(Any s, Any tag_s);
 
 export namespace snk::difflib {
 
-bool IS_CHARACTER_JUNK(str ch, str ws);
+inline bool IS_CHARACTER_JUNK(str ch, str ws);
 
 }  // namespace snk::difflib
 
@@ -955,6 +955,7 @@ struct context_diff final : Generator<str, py::NoneType, py::NoneType> {
 
 // L1401: def decode(s):
 struct decode_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any s);
 
     void trace_fields(py::Tracer&) const;
@@ -1878,7 +1879,18 @@ export namespace snk::difflib {
 // True
 // >>> IS_LINE_JUNK('hello\n')
 // False
-SNK_SMALL bool IS_LINE_JUNK(str line, Any pat = Any());
+inline SNK_SMALL bool IS_LINE_JUNK(str line, Any pat = Any())
+{
+    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), line, pat, (Any) tmp_1);
+
+    if (pat.is_none()) {
+        return py::text_has("#", line.strip());
+    }
+    // L1169: return pat(line) is not None
+    Any tmp_1 = py::dyn::call(pat, {py::box(line)});
+            SNK_KEEP(tmp_1); SNK_DROP(line); SNK_CHECK(1169);
+    return !tmp_1.is_none();
+}
 
 // L1171: def IS_CHARACTER_JUNK(ch: str, ws: str = " \t") -> bool:
 // Return True for ignorable character: iff `ch` is a space or tab.
@@ -1893,7 +1905,10 @@ SNK_SMALL bool IS_LINE_JUNK(str line, Any pat = Any());
 // False
 // >>> IS_CHARACTER_JUNK('x')
 // False
-SNK_SMALL bool IS_CHARACTER_JUNK(str ch, str ws = " \t");
+inline SNK_SMALL bool IS_CHARACTER_JUNK(str ch, str ws = " \t")
+{
+    return ws.contains(ch);
+}
 
 }  // namespace snk::difflib
 

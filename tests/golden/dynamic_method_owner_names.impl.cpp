@@ -50,50 +50,40 @@ void snk_h_top()
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_g_5{"g"};
     static constinit const py::dyn::Site site_g_6{"g"};
-            SNK_ROOTS((Any) tmp_1, (Any) held12, (Any) tmp_2, (Any) held12_2, (Any) tmp_3,
-                    (Any) held12_3, (Any) tmp_4, (Any) held12_4, (Any) tmp_5, (Any) held12_5,
-                    (Any) tmp_6, (Any) held12_6, (Any) tmp_7, (str) tmp_8, (str) snk_u, (Any) tmp_9,
-                    (str) tmp_10, (str) snk_u_1);
+            SNK_ROOTS((Any) held12, (Any) held12_2, (Any) held12_3, (Any) held12_4, (Any) held12_5,
+                    (Any) held12_6, (Any) tmp_7, (str) snk_u, (Any) tmp_9);
     // L12: print(A.g.__qualname__, B.g.__qualname__, C.g.__qualname__, C.s.__qualname__,
     //         C.c.__qualname__, C.g.__name__)
     Any tmp_1 = py::dyn::getattr(site_g_1, py::box(&A::descriptor));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
-    Any held12 = py::dyn::getattr(site_qualname_1, tmp_1);
-            SNK_KEEP(held12); SNK_DROP(tmp_1); SNK_CHECK(12);
+            SNK_CHECK(12); SNK_GC_WITH(tmp_1);
+    Any held12 = py::dyn::getattr(site_qualname_1, tmp_1);  SNK_KEEP(held12); SNK_CHECK(12);
     Any tmp_2 = py::dyn::getattr(site_g_2, py::box(&B::descriptor));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(12);
-    Any held12_2 = py::dyn::getattr(site_qualname_2, tmp_2);
-            SNK_KEEP(held12_2); SNK_DROP(tmp_2); SNK_CHECK(12);
+            SNK_CHECK(12); SNK_GC_WITH(tmp_2);
+    Any held12_2 = py::dyn::getattr(site_qualname_2, tmp_2);  SNK_KEEP(held12_2); SNK_CHECK(12);
     Any tmp_3 = py::dyn::getattr(site_g_3, py::box(&C::descriptor));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(12);
-    Any held12_3 = py::dyn::getattr(site_qualname_3, tmp_3);
-            SNK_KEEP(held12_3); SNK_DROP(tmp_3); SNK_CHECK(12);
+            SNK_CHECK(12); SNK_GC_WITH(tmp_3);
+    Any held12_3 = py::dyn::getattr(site_qualname_3, tmp_3);  SNK_KEEP(held12_3); SNK_CHECK(12);
     Any tmp_4 = py::dyn::getattr(site_s_1, py::box(py::class_object<C>()));
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(12);
-    Any held12_4 = py::dyn::getattr(site_qualname_4, tmp_4);
-            SNK_KEEP(held12_4); SNK_DROP(tmp_4); SNK_CHECK(12);
+            SNK_CHECK(12); SNK_GC_WITH(tmp_4);
+    Any held12_4 = py::dyn::getattr(site_qualname_4, tmp_4);  SNK_KEEP(held12_4); SNK_CHECK(12);
     Any tmp_5 = py::dyn::getattr(site_c_1, py::box(py::class_object<C>()));
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(12);
-    Any held12_5 = py::dyn::getattr(site_qualname_5, tmp_5);
-            SNK_KEEP(held12_5); SNK_DROP(tmp_5); SNK_CHECK(12);
+            SNK_CHECK(12); SNK_GC_WITH(tmp_5);
+    Any held12_5 = py::dyn::getattr(site_qualname_5, tmp_5);  SNK_KEEP(held12_5); SNK_CHECK(12);
     Any tmp_6 = py::dyn::getattr(site_g_4, py::box(&C::descriptor));
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(12);
-    Any held12_6 = py::dyn::getattr(site_name_1, tmp_6);
-            SNK_KEEP(held12_6); SNK_DROP(tmp_6); SNK_CHECK(12);
+            SNK_CHECK(12); SNK_GC_WITH(tmp_6);
+    Any held12_6 = py::dyn::getattr(site_name_1, tmp_6);  SNK_KEEP(held12_6); SNK_CHECK(12);
     py::print_in_turn(held12, held12_2, held12_3, held12_4, held12_5, held12_6);
             SNK_DROP(held12_2, held12_3, held12_4, held12, held12_5, held12_6); SNK_CHECK_GC(12);
     // L13: print(repr(A.g)[:18], repr(C.g)[:18])
     Any tmp_7 = py::dyn::getattr(site_g_5, py::box(&A::descriptor));
             SNK_KEEP(tmp_7); SNK_CHECK_GC(13);
-    str tmp_8 = py::dyn::as_str(py::dyn::repr_text(tmp_7));
-            SNK_KEEP(tmp_8); SNK_DROP(tmp_7); SNK_CHECK(13);
-    str snk_u = tmp_8.slice(0, 18);  SNK_KEEP(snk_u); SNK_DROP(tmp_8); SNK_GC();
+    str tmp_8 = py::dyn::as_str(py::dyn::repr_text(tmp_7));  SNK_DROP(tmp_7); SNK_CHECK(13);
+    str snk_u = tmp_8.slice(0, 18);  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_9 = py::dyn::getattr(site_g_6, py::box(&C::descriptor));
             SNK_KEEP(tmp_9); SNK_CHECK_GC(13);
-    str tmp_10 = py::dyn::as_str(py::dyn::repr_text(tmp_9));
-            SNK_KEEP(tmp_10); SNK_DROP(tmp_9); SNK_CHECK(13);
-    str snk_u_1 = tmp_10.slice(0, 18);  SNK_KEEP(snk_u_1); SNK_DROP(tmp_10); SNK_GC();
-    py::print(snk_u, snk_u_1);  SNK_DROP(snk_u, snk_u_1); SNK_CHECK_GC(13);
+    str tmp_10 = py::dyn::as_str(py::dyn::repr_text(tmp_9));  SNK_DROP(tmp_9); SNK_CHECK(13);
+    str snk_u_1 = tmp_10.slice(0, 18);  SNK_GC_WITH(snk_u_1);
+    py::print(snk_u, snk_u_1);  SNK_DROP(snk_u); SNK_CHECK_GC(13);
 }
 
 // The module's initialisation (dynamic_method_owner_names.py's top): it runs once, at the first

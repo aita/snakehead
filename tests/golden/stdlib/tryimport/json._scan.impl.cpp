@@ -83,7 +83,7 @@ Any Scanner::document()
         }
     } SNK_EXCEPT(ScanError, e) {
         fail(e);
-        result = Any();  SNK_KEEP(result);
+        result = Any();
         returning = true;
     } SNK_END_TRY
     if (returning)
@@ -103,7 +103,7 @@ Any Scanner::value_from(Int place)
         result = value_1;  SNK_KEEP(result);
     } SNK_EXCEPT(ScanError, e) {
         fail(e);
-        result = Any();  SNK_KEEP(result);
+        result = Any();
     } SNK_END_TRY
     return result;
 }
@@ -120,7 +120,7 @@ str Scanner::string_from(Int place)
         result = string_1;  SNK_KEEP(result);
     } SNK_EXCEPT(ScanError, e) {
         fail(e);
-        result = "";  SNK_KEEP(result);
+        result = "";
     } SNK_END_TRY
     return result;
 }
@@ -160,11 +160,9 @@ Int Scanner::place(Int pos)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS_IN(py::ctx(), this, pos, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1);
-        Int i_big_1;  SNK_KEEP(i_big_1);
+        Int i_big_1;  SNK_ROOTS_IN(py::ctx(), this, pos, i_range_1, i_big_1);
         for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
             if (py::fixed_and<std::int64_t>(
                     py::re::byte_or_none(this->text, static_cast<std::int64_t>(i_big_1.low_bits())),
@@ -172,7 +170,7 @@ Int Scanner::place(Int pos)
                 n += 1;
             }
         }
-    } else {
+    } else {  SNK_ROOTS_IN(py::ctx(), this, pos);
         for (std::int64_t i = i_a_1; i < i_b_1; i++) {
             if (py::fixed_and<std::int64_t>(py::re::byte_or_none(this->text, i),
                     static_cast<std::int64_t>(192)) != 128) {
@@ -226,7 +224,6 @@ std::int64_t Scanner::space(std::int64_t pos)
         }
         pos = py::fixed_add<std::int64_t>(pos, static_cast<std::int64_t>(1));
     }
-            SNK_DROP(text);
     py::unreachable();
 }
 
@@ -235,12 +232,13 @@ std::int64_t Scanner::space(std::int64_t pos)
 // message where none starts there.
 Any Scanner::value(std::int64_t pos, str missing)
 {
-    SNK_LIB_DEF_RECURSIVE(Any);  SNK_ROOTS(this, missing);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
-    if (pos >= this->size) {
+    if (pos >= this->size) {  SNK_ROOTS(missing);
         // L204: raise ScanError(missing, pos)
         SNK_RAISE(py::init_rooted(py::make<ScanError>(), missing, pos), 204);
     }
+            SNK_ROOTS(this, missing);
     std::int64_t c = py::re::byte_or_none(this->text, pos);  SNK_GC();
     if (c == 34) {
         // L207: return self.string(pos + 1)
@@ -494,7 +492,6 @@ str Scanner::escaped(std::int64_t start, std::int64_t stop)
         start = this->end;
         stop = plain(start, begin);  SNK_CHECK(331);
     }
-            SNK_DROP(chunks);
     py::unreachable();
 }
 
@@ -504,12 +501,13 @@ str Scanner::escape(std::int64_t pos, std::int64_t begin)
 {
     SNK_LIB_FRAME(str);
 
-    str text = this->text;  SNK_ROOTS_IN(py::ctx(), this, text, (Int) code);
+    str text = this->text;
     if (pos >= this->size) {
         // L337: raise ScanError("Unterminated string starting at", begin)
         SNK_RAISE(py::init_rooted(py::make<ScanError>(), "Unterminated string starting at", begin),
                 337);
     }
+            SNK_ROOTS_IN(py::ctx(), this, text, (Int) code);
     std::int64_t c = py::re::byte_or_none(text, pos);
     this->end = py::fixed_add<std::int64_t>(pos, static_cast<std::int64_t>(1));
     if (c == 110) {
@@ -553,11 +551,10 @@ str Scanner::escape(std::int64_t pos, std::int64_t begin)
         if (56320 <= low && low <= 57343) {
             code =
                     py::small(65536 + (py::lshift64(code.value() - 55296, 10) | low.value() -
-                    56320));  SNK_KEEP(code);
+                    56320));
             pos = py::fixed_add<std::int64_t>(pos, static_cast<std::int64_t>(6));
         }
     }
-            SNK_DROP(text);
     this->end = pos;
     // L366: return chr(code)
     str tmp_1 = py::chr(code);  SNK_CHECK(366);
@@ -568,13 +565,13 @@ str Scanner::escape(std::int64_t pos, std::int64_t begin)
 // The four hexadecimal digits after the u at pos, which are not the document's end.
 Int Scanner::hex4(std::int64_t pos)
 {
-    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this, (Int) code);
+    SNK_LIB_FRAME(Int);
 
     if (py::fixed_add<std::int64_t>(pos, static_cast<std::int64_t>(5)) >= this->size) {
         // L371: raise ScanError("Invalid \\uXXXX escape", pos)
         SNK_RAISE(py::init_rooted(py::make<ScanError>(), "Invalid \\uXXXX escape", pos), 371);
     }
-    Int code = 0;  SNK_KEEP(code);
+    Int code = 0;
     // L373: for i in range(pos + 1, pos + 5):
     //           d = _hex_digit(int(_at(self.text, i64(i))))
     //           if d < 0:
@@ -582,8 +579,9 @@ Int Scanner::hex4(std::int64_t pos)
     //           code = code * 16 + d
     std::int64_t i_start_1 = py::fixed_add<std::int64_t>(pos, static_cast<std::int64_t>(1));
     std::int64_t i_stop_1 = py::fixed_add<std::int64_t>(pos, static_cast<std::int64_t>(5));
+            SNK_ROOTS_IN(py::ctx(), this, code, (Int) d);
     for (std::int64_t i = i_start_1; i < i_stop_1; i++) {
-        Int d = _scan::_hex_digit(py::re::byte_or_none(this->text, i));
+        Int d = _scan::_hex_digit(py::re::byte_or_none(this->text, i));  SNK_KEEP(d);
         if (d < 0) {
             // L376: raise ScanError("Invalid \\uXXXX escape", pos)
             SNK_RAISE(py::init_rooted(py::make<ScanError>(), "Invalid \\uXXXX escape", pos), 376);
@@ -599,9 +597,7 @@ list<Any> Scanner::array(std::int64_t pos)
     SNK_LIB_DEF_RECURSIVE(list<Any>);
 
     str text = this->text;
-    list<Any> values = list<Any>::to_fill();
-            SNK_ROOTS(this, text, values, (str) string_1, (list<Any>) array_1,
-                    (dict<str, Any>) object_1);
+    list<Any> values = list<Any>::to_fill();  SNK_ROOTS(this, text, values);
     pos = space(pos);  SNK_GC();
     std::int64_t c = py::re::byte_or_none(text, pos);  SNK_GC();
     if (c == 93) {
@@ -612,20 +608,20 @@ list<Any> Scanner::array(std::int64_t pos)
         if (c == 34) {
             // L391: values.append(self.string(pos + 1))
             str string_1 = string(py::fixed_add<std::int64_t>(pos, static_cast<std::int64_t>(1)));
-                    SNK_KEEP(string_1); SNK_CHECK(391);
-            values.append(py::box(string_1));  SNK_DROP(string_1); SNK_CHECK(391);
+                    SNK_CHECK(391);
+            values.append(py::box(string_1));  SNK_CHECK(391);
         } else if (c == 91) {
             // L393: values.append(self.array(pos + 1))
             list<Any> array_1 =
                     array(py::fixed_add<std::int64_t>(pos, static_cast<std::int64_t>(1)));
-                    SNK_KEEP(array_1); SNK_CHECK(393);
-            values.append(py::box(array_1));  SNK_DROP(array_1); SNK_CHECK(393);
+                    SNK_CHECK(393);
+            values.append(py::box(array_1));  SNK_CHECK(393);
         } else if (c == 123) {
             // L395: values.append(self.object(pos + 1))
             dict<str, Any> object_1 = object(
                     py::fixed_add<std::int64_t>(pos, static_cast<std::int64_t>(1)));
-                    SNK_KEEP(object_1); SNK_CHECK(395);
-            values.append(py::box(object_1));  SNK_DROP(object_1); SNK_CHECK(395);
+                    SNK_CHECK(395);
+            values.append(py::box(object_1));  SNK_CHECK(395);
         } else {
             // L397: values.append(self.value(pos, "Expecting value"))
             Any value_1 = value(pos, "Expecting value");  SNK_CHECK(397);
@@ -662,8 +658,7 @@ list<Any> Scanner::array(std::int64_t pos)
                     "Illegal trailing comma before end of array", comma), 418);
         }
     }
-            SNK_DROP(text, values);
-    py::unreachable();  SNK_GC();
+    py::unreachable();
 }
 
 // L420: def object(self, pos: i64) -> dict[str, Any]:
@@ -672,9 +667,7 @@ dict<str, Any> Scanner::object(std::int64_t pos)
     SNK_LIB_DEF_RECURSIVE(dict<str, Any>);
 
     str text = this->text;
-    dict<str, Any> pairs;
-            SNK_ROOTS(this, text, pairs, (str) key, (Int) count, (str) string_1,
-                    (list<Any>) array_1, (dict<str, Any>) object_1);
+    dict<str, Any> pairs;  SNK_ROOTS(this, text, pairs, (str) key, (Int) count);
     pos = space(pos);  SNK_GC();
     std::int64_t c = py::re::byte_or_none(text, pos);  SNK_GC();
     if (c == 125) {
@@ -750,20 +743,20 @@ dict<str, Any> Scanner::object(std::int64_t pos)
         if (c == 34) {
             // L463: pairs[key] = self.string(pos + 1)
             str string_1 = string(py::fixed_add<std::int64_t>(pos, static_cast<std::int64_t>(1)));
-                    SNK_KEEP(string_1); SNK_CHECK(463);
-            pairs.set(key, py::box(string_1));  SNK_DROP(string_1);
+                    SNK_CHECK(463);
+            pairs.set(key, py::box(string_1));
         } else if (c == 91) {
             // L465: pairs[key] = self.array(pos + 1)
             list<Any> array_1 =
                     array(py::fixed_add<std::int64_t>(pos, static_cast<std::int64_t>(1)));
-                    SNK_KEEP(array_1); SNK_CHECK(465);
-            pairs.set(key, py::box(array_1));  SNK_DROP(array_1);
+                    SNK_CHECK(465);
+            pairs.set(key, py::box(array_1));
         } else if (c == 123) {
             // L467: pairs[key] = self.object(pos + 1)
             dict<str, Any> object_1 = object(
                     py::fixed_add<std::int64_t>(pos, static_cast<std::int64_t>(1)));
-                    SNK_KEEP(object_1); SNK_CHECK(467);
-            pairs.set(key, py::box(object_1));  SNK_DROP(object_1);
+                    SNK_CHECK(467);
+            pairs.set(key, py::box(object_1));
         } else {
             // L469: pairs[key] = self.value(pos, "Expecting value")
             Any value_2 = value(pos, "Expecting value");  SNK_CHECK(469);
@@ -779,7 +772,7 @@ dict<str, Any> Scanner::object(std::int64_t pos)
         if (c == 125) {
             this->end = py::fixed_add<std::int64_t>(pos, static_cast<std::int64_t>(1));
             if (first >= 0) {
-                count = py::len(pairs);  SNK_KEEP(count);
+                count = py::len(pairs);
                 SNK_REQUIRE(_scan::_counts.put(first, count <= 64 ? count : Int(0)), 479);
             }
             return pairs;
@@ -810,8 +803,7 @@ dict<str, Any> Scanner::object(std::int64_t pos)
                     "Expecting property name enclosed in double quotes", pos), 495);
         }
     }
-            SNK_DROP(pairs, text);
-    py::unreachable();  SNK_GC();
+    py::unreachable();
 }
 
 }  // namespace snk::json::_scan
@@ -873,38 +865,14 @@ bool _says(str text, std::int64_t pos, str word)
     // L83: for i in range(len(word)):
     //          if _at(text, pos + i) != _at(word, i64(i)):
     //              return False
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(word);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS_IN(py::ctx(), text, word, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1);
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
-            // L84: if _at(text, pos + i) != _at(word, i64(i)):
-            //          return False
-            std::int64_t tmp_1 = py::re::byte_or_none(text,
-                    py::fixed_add<std::int64_t>(pos,
-                    static_cast<std::int64_t>(i_big_1.low_bits())));
-            std::int64_t tmp_2 = py::re::byte_or_none(word,
-                    static_cast<std::int64_t>(i_big_1.low_bits()));
-            if (tmp_1 != tmp_2) {
-                return false;
-            }
-        }
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            // L84: if _at(text, pos + i) != _at(word, i64(i)):
-            //          return False
-            std::int64_t tmp_3 = py::re::byte_or_none(text, py::fixed_add<std::int64_t>(pos, i));
-            std::int64_t tmp_4 = py::re::byte_or_none(word, i);
-            if (tmp_3 != tmp_4) {
-                return false;
-            }
+    std::int64_t i_stop_1 = py::len(word).value();  SNK_ROOTS_IN(py::ctx(), text, word);
+    for (std::int64_t i = 0; i < i_stop_1; i++) {
+        // L84: if _at(text, pos + i) != _at(word, i64(i)):
+        //          return False
+        std::int64_t tmp_1 = py::re::byte_or_none(text, py::fixed_add<std::int64_t>(pos, i));
+        std::int64_t tmp_2 = py::re::byte_or_none(word, i);
+        if (tmp_1 != tmp_2) {
+            return false;
         }
     }
     return true;

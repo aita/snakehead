@@ -32,11 +32,11 @@ SNK_SMALL void Item::init_(std::int64_t n)
 // L11: def show(item: Item) -> str:
 SNK_SMALL str show(Item* item)
 {
-    SNK_DEF("show", 11, str);  SNK_ROOTS(item, (str) value_1);
+    SNK_DEF("show", 11, str);  SNK_ROOTS(item);
 
     // L12: return f"item {item.n}"
     str value_1 = py::format("item ", item->n);
-            SNK_KEEP(value_1); SNK_DROP(item); SNK_CHECK_GC(12);
+            SNK_DROP(item); SNK_CHECK(12); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -47,14 +47,13 @@ void main()
 
     list<Item*> xs{py::init(py::make<Item>(), 1), py::init(py::make<Item>(), 2)};
     list<Item*> ys{py::init(py::make<Item>(), 3), py::init(py::make<Item>(), 4)};
-            SNK_ROOTS(xs, ys, (Item*) item, (py::shadow::ErasedWide) held, (Item*) item_item_1,
-                    (list<Item*>) value_1, (Item*) item_item_2, (py::shadow::ErasedWide) held_2,
-                    (Item*) item_item_3, (py::shadow::ErasedWide) held_3, (str) name);
-    Item* item;
+    Item* item = nullptr;
+            SNK_ROOTS(xs, ys, (py::shadow::ErasedWide) held, (list<Item*>) value_1,
+                    (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3, (str) name);
     {
-        auto&& held = xs + ys;  SNK_KEEP(held); SNK_GC();
-        for (Item* item_item_1 : held) {  SNK_KEEP(item_item_1); SNK_GC();
-            item = item_item_1;  SNK_KEEP(item); SNK_POLL(18);
+        auto&& held = xs + ys;  SNK_KEEP(held); SNK_GC_WITH(item);
+        for (Item* item_item_1 : held) {  SNK_GC_WITH(item, item_item_1);
+            item = item_item_1;  SNK_POLL(18);
             // L19: print(show(item))
             str show_1 = loop_over_made_list::show(item);  SNK_CHECK(19);
             py::print(show_1);  SNK_CHECK(19);
@@ -62,24 +61,23 @@ void main()
     }
     // L20: for item in xs * 2:
     //          print(show(item))
-    list<Item*> value_1 = xs * 2;  SNK_KEEP(value_1); SNK_CHECK_GC(20);
-    for (Item* item_item_2 : value_1) {  SNK_KEEP(item_item_2); SNK_GC();
-        item = item_item_2;  SNK_KEEP(item); SNK_POLL(20);
+    list<Item*> value_1 = xs * 2;  SNK_KEEP(value_1); SNK_CHECK(20); SNK_GC_WITH(item);
+    for (Item* item_item_2 : value_1) {  SNK_GC_WITH(item, item_item_2);
+        item = item_item_2;  SNK_POLL(20);
         // L21: print(show(item))
         str show_2 = loop_over_made_list::show(item);  SNK_CHECK(21);
         py::print(show_2);  SNK_CHECK(21);
     }
             SNK_DROP(value_1);
     {
-        auto&& held_2 = py::len(ys) > 5 ? xs : ys + xs;  SNK_KEEP(held_2); SNK_GC();
-        for (Item* item_item_3 : held_2) {  SNK_KEEP(item_item_3); SNK_GC();
-            item = item_item_3;  SNK_KEEP(item); SNK_POLL(22);
+        auto&& held_2 = py::len(ys) > 5 ? xs : ys + xs;  SNK_KEEP(held_2); SNK_GC_WITH(item);
+        for (Item* item_item_3 : held_2) {  SNK_GC_WITH(item, item_item_3);
+            item = item_item_3;  SNK_POLL(22);
             // L23: print(show(item))
             str show_3 = loop_over_made_list::show(item);  SNK_CHECK(23);
             py::print(show_3);  SNK_CHECK(23);
         }
     }
-            SNK_DROP(item);
     {
         auto&& held_3 = (set<str>{"a", "b"} | set<str>{"c"}).sorted();  SNK_KEEP(held_3); SNK_GC();
         for (str name : held_3) {  SNK_KEEP(name); SNK_GC_POLL(24);

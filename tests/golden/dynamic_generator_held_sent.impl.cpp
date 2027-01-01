@@ -195,14 +195,14 @@ SNK_SMALL list<Any> shown(Any x)
     static constinit const py::dyn::Site site_send_1{"send"};
     static constinit const py::dyn::Site site_send_2{"send"};
     static constinit const py::dyn::Site site_send_3{"send"};
-            SNK_ROOTS(x, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
+            SNK_ROOTS(x, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L39: return [next(x), x.send("a"), x.send(None), x.send("b")]
     Any tmp_1 = py::dyn::run(py::dyn::Op(42), "", {x});  SNK_KEEP(tmp_1); SNK_CHECK_GC(39);
     Any tmp_2 = py::dyn::callmethod(site_send_1, x, {py::box(str("a"))});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(39);
     Any tmp_3 = py::dyn::callmethod(site_send_2, x, {Any()});  SNK_KEEP(tmp_3); SNK_CHECK_GC(39);
     Any tmp_4 = py::dyn::callmethod(site_send_3, x, {py::box(str("b"))});
-            SNK_KEEP(tmp_4); SNK_DROP(x); SNK_CHECK_GC(39);
+            SNK_DROP(x); SNK_CHECK(39); SNK_GC_WITH(tmp_4);
     return list<Any>{tmp_1, tmp_2, tmp_3, tmp_4};
 }
 
@@ -223,8 +223,7 @@ void snk_h_top()
             py::make<dynamic_generator_held_sent::acc>());
             SNK_ROOTS((Int) tmp_1, (Int) tmp_2, (Any) held22, (Any) held22_2, (Any) tmp_3,
                     (Any) held24, (Any) held24_2, (Any) held24_3, (Any) held25, (Any) held25_2,
-                    (Any) tmp_4, (str) tmp_5, (str) tmp_6, (str) tmp_7, (Any) tmp_8,
-                    (list<Any>) shown_1);
+                    (Any) tmp_4, (str) tmp_6, (str) tmp_7, (Any) tmp_8, (list<Any>) shown_1);
     // L19: print(next(g), g.send(5))
     Int tmp_1 = py::next_or_stop(dynamic_generator_held_sent::g);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
@@ -276,8 +275,8 @@ void snk_h_top()
                 {py::box(Int(3))});  SNK_DROP(tmp_4); SNK_CHECK_GC(27);
     } SNK_EXCEPT(TypeError, e) {
         // L29: print(e)
-        str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(29);
-        py::print(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(29);
+        str tmp_5 = py::exception_str(e);  SNK_CHECK(29); SNK_GC_WITH(tmp_5);
+        py::print(tmp_5);  SNK_CHECK_GC(29);
     } SNK_END_TRY
 
     dynamic_generator_held_sent::n =

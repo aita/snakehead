@@ -63,9 +63,8 @@ using py::operator*;
 void MimeTypes::init_(Optional<list<str>> filenames, bool strict)
 {
     SNK_LIB_DEF_RECURSIVE(void);
-    SNK_ROOTS(this, filenames, (str) ext, (str) type_, (py::shadow::ErasedWide) held,
-            (std::pair<str, str>) item324_12, (py::shadow::ErasedWide) held_2,
-            (std::pair<str, str>) item326_12, (py::shadow::ErasedWide) held_3, (str) name);
+    SNK_ROOTS(this, filenames, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
+            (py::shadow::ErasedWide) held_3);
 
     if (!py::load_global(mimetypes::inited)) {
         mimetypes::init(Optional<list<str>>{py::nothing});  SNK_CHECK_GC(319);
@@ -82,36 +81,39 @@ void MimeTypes::init_(Optional<list<str>> filenames, bool strict)
     py::store(this, this->types_map_inv,
             py::stored<list<dict<str, list<str>>>>(this,
             list<dict<str, list<str>>>{dict<str, list<str>>(), dict<str, list<str>>()}));  SNK_GC();
-    str ext;  SNK_KEEP(ext);
-    str type_;  SNK_KEEP(type_);
+    str ext;
+    str type_;
     {
         auto held = py::load_global(mimetypes::_types_map_default).items();
-                SNK_KEEP(held); SNK_GC();
-        for (std::pair<str, str> item324_12 : held) {  SNK_KEEP(item324_12); SNK_GC_POLL(324);
+                SNK_KEEP(held); SNK_GC_WITH(ext, type_);
+        for (std::pair<str, str> item324_12 : held) {  SNK_GC_WITH(ext, type_, item324_12);
+            SNK_REQUIRE(SNK_POLLED_WITH(ext, type_, item324_12), 324);
             // L324: for (ext, type) in _types_map_default.items():
             std::pair<str, str> values_1 = item324_12;
-            ext = values_1.first;  SNK_KEEP(ext);
-            type_ = values_1.second;  SNK_KEEP(type_);
+            ext = values_1.first;
+            type_ = values_1.second;
             add_type(type_, ext, true);  SNK_CHECK(325);
         }
     }
             SNK_CHECK(324);
     {
         auto held_2 = py::load_global(mimetypes::_common_types_default).items();
-                SNK_KEEP(held_2); SNK_GC();
-        for (std::pair<str, str> item326_12 : held_2) {  SNK_KEEP(item326_12); SNK_GC_POLL(326);
+                SNK_KEEP(held_2); SNK_GC_WITH(ext, type_);
+        for (std::pair<str, str> item326_12 : held_2) {  SNK_GC_WITH(ext, type_, item326_12);
+            SNK_REQUIRE(SNK_POLLED_WITH(ext, type_, item326_12), 326);
             // L326: for (ext, type) in _common_types_default.items():
             std::pair<str, str> values_2 = item326_12;
-            ext = values_2.first;  SNK_KEEP(ext);
-            type_ = values_2.second;  SNK_KEEP(type_);
+            ext = values_2.first;
+            type_ = values_2.second;
             add_type(type_, ext, false);  SNK_CHECK(327);
         }
     }
-            SNK_DROP(ext, type_); SNK_CHECK(326);
+            SNK_CHECK(326);
     if (filenames != none) {
         {
-            auto held_3 = *filenames;  SNK_KEEP(held_3); SNK_GC();
-            for (str name : held_3) {  SNK_KEEP(name); SNK_GC_POLL(329);
+            auto held_3 = *filenames;  SNK_KEEP(held_3);
+            for (str name : held_3) {  SNK_GC_WITH(name);
+                SNK_REQUIRE(SNK_POLLED_WITH(name), 329);
                 read(name, strict);  SNK_CHECK(330);
             }
         }
@@ -195,14 +197,14 @@ std::pair<Optional<str>, Optional<str>> MimeTypes::guess_type(str url, bool stri
             return {Optional<str>{py::nothing}, Optional<str>{py::nothing}};
         }
         Int semi = url.find(";", 0, comma);
-        str type_;  SNK_KEEP(type_);
+        str type_;
         if (semi >= 0) {
             type_ = url.slice(0, semi);  SNK_KEEP(type_);
         } else {
             type_ = url.slice(0, comma);  SNK_KEEP(type_);
         }
         if (type_.contains("=") || !type_.contains("/")) {
-            type_ = "text/plain";  SNK_KEEP(type_);
+            type_ = "text/plain";
         }
         return {Optional<str>{py::some, type_}, Optional<str>{py::nothing}};
     }
@@ -225,7 +227,6 @@ std::pair<Optional<str>, Optional<str>> MimeTypes::guess_file_type(str path, boo
     path =
             std::get<1>(::snk::os::path::splitdrive(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, path}));
-            SNK_KEEP(path);
     // L407: return self._guess_file_type(path, strict, lambda p: os.path.splitext(p))
     std::pair<Optional<str>, Optional<str>> _guess_file_type_1 =
             _guess_file_type(path, strict, lambda_closure_1{});  SNK_CHECK(407);
@@ -257,7 +258,7 @@ std::pair<Optional<str>, Optional<str>> MimeTypes::_guess_file_type(str path, bo
         SNK_REQUIRE(py::load(this->suffix_map).item(ext_lower, item_1), 413);  SNK_KEEP(item_1);
         std::pair<str, str> result_2 = splitext(base + item_1);  SNK_DROP(item_1); SNK_CHECK(413);
         std::pair<str, str> values_1 = result_2;
-        base = values_1.first;  SNK_KEEP(held);
+        base = values_1.first;
         ext = values_1.second;  SNK_KEEP(held);
     }
             SNK_DROP(ext_lower);
@@ -270,7 +271,7 @@ std::pair<Optional<str>, Optional<str>> MimeTypes::_guess_file_type(str path, bo
         // L418: base, ext = splitext(base)
         std::pair<str, str> result_3 = splitext(base);  SNK_CHECK(418);
         std::pair<str, str> values_2 = result_3;
-        base = values_2.first;  SNK_KEEP(held);
+        base = values_2.first;
         ext = values_2.second;  SNK_KEEP(held);
     }
     ext = ext.lower();  SNK_KEEP(held);
@@ -408,9 +409,7 @@ void MimeTypes::readfp(::snk::io::TextIOBase* fp, bool strict)
     SNK_LIB_FRAME(void);
 
     str line;
-            SNK_ROOTS_IN(py::ctx(), this, fp, line, (list<str>) words,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (str) item_3,
-                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (str) suff);
+            SNK_ROOTS_IN(py::ctx(), this, fp, line, (str) type_, (list<str>) suffixes, (str) suff);
     // L487: while line := fp.readline():
     //           words = line.split()
     //           for i in range(len(words)):
@@ -426,66 +425,39 @@ void MimeTypes::readfp(::snk::io::TextIOBase* fp, bool strict)
         line = fp->readline(-1);  SNK_KEEP(line); SNK_CHECK(487);
         if (!(py::len(line) != 0))
             break;
-        list<str> words = line.split();  SNK_KEEP(words);
+        list<str> words = line.split();
         py::ListNote words_own_1 = words.look();
         // L489: for i in range(len(words)):
         //           if words[i][0] == '#':
         //               del words[i:]
         //               break
-        Int i_from_1 = Int(0);
-        Int i_to_1 = words.size_asked(words_own_1);
-        std::int64_t i_a_1 = 0;
-        std::int64_t i_b_1 = 0;
-        bool i_cut_1 = false;
-        py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-        if (i_cut_1) {
-            py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                    SNK_KEEP(i_range_1);
-            Int i_big_1;  SNK_KEEP(i_big_1);
-            for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
-                // L490: if words[i][0] == '#':
-                //           del words[i:]
-                //           break
-                str item_1{};
-                SNK_REQUIRE(words.item_asked(words_own_1, i_big_1, item_1), 490);
-                char32_t code_1{};
-                SNK_REQUIRE(item_1.code(0, code_1), 490);
-                if (code_1 == U'#') {
-                    words.erase_slice(i_big_1, nullptr);  SNK_CHECK(491);
-                    break;
-                }
-            }
-        } else {
-            for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-                // L490: if words[i][0] == '#':
-                //           del words[i:]
-                //           break
-                str item_2{};
-                SNK_REQUIRE(words.item_asked(words_own_1, i, item_2), 490);
-                char32_t code_2{};
-                SNK_REQUIRE(item_2.code(0, code_2), 490);
-                if (code_2 == U'#') {
-                    words.erase_slice(i, nullptr);  SNK_CHECK(491);
-                    break;
-                }
+        std::int64_t i_stop_1 = words.size_asked(words_own_1).value();
+        for (std::int64_t i = 0; i < i_stop_1; i++) {
+            // L490: if words[i][0] == '#':
+            //           del words[i:]
+            //           break
+            str item_1{};
+            SNK_REQUIRE(words.item_asked(words_own_1, i, item_1), 490);
+            char32_t code_1{};
+            SNK_REQUIRE(item_1.code(0, code_1), 490);
+            if (code_1 == U'#') {
+                words.erase_slice(i, nullptr);  SNK_CHECK(491);
+                break;
             }
         }
         if (py::len(words) == 0) {
             continue;
         }
         // L495: type, suffixes = words[0], words[1:]
-        str item_3{};
-        SNK_REQUIRE(words.item(0, item_3), 495);  SNK_KEEP(item_3);
-        auto held = std::pair<str, list<str>>{item_3,
-                words.slice(1, py::int_constant<std::int64_t{9223372036854775807}>())};
-                SNK_KEEP(held); SNK_DROP(item_3, words);
-        auto& [type_, suffixes] = held;
-        {
-            auto&& held_2 = suffixes;  SNK_KEEP(held_2);
-            for (str suff : held_2) {  SNK_KEEP(suff);
-                add_type(type_, "." + suff, strict);  SNK_CHECK(497);
-            }
+        str item_2{};
+        SNK_REQUIRE(words.item(0, item_2), 495);
+        str type_ = item_2;  SNK_KEEP(type_);
+        list<str> suffixes = words.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
+                SNK_KEEP(suffixes);
+        for (str suff : suffixes) {  SNK_KEEP(suff);
+            add_type(type_, "." + suff, strict);  SNK_CHECK(497);
         }
+                SNK_DROP(suffixes, type_);
     }
 }
 
@@ -538,15 +510,14 @@ void init(Optional<list<str>> files)
     py::store_global(mimetypes::inited, true);
 
     MimeTypes* found = py::load_global(mimetypes::_db);
+    MimeTypes* db = nullptr;
             SNK_ROOTS(files, (MimeTypes*) db, (py::shadow::ErasedWide) held, (str) file);
-    MimeTypes* db;
     if (files == none || found == none) {
         db = py::init_rooted(py::make<MimeTypes>(), Optional<list<str>>{py::nothing}, true);
                 SNK_KEEP(db); SNK_CHECK_GC(583);
 
         if (files == none) {
             files = Optional<list<str>>{py::some, py::load_global(mimetypes::knownfiles)};
-                    SNK_KEEP(files);
         } else {
             files = Optional<list<str>>{py::some, py::load_global(mimetypes::knownfiles) + *files};
                     SNK_KEEP(files); SNK_GC();
@@ -556,7 +527,7 @@ void init(Optional<list<str>> files)
     }
 
     {
-        auto held = *files;  SNK_KEEP(held); SNK_GC();
+        auto held = *files;  SNK_KEEP(held);
 
         for (str file : held) {  SNK_KEEP(file); SNK_GC_POLL(592);
 

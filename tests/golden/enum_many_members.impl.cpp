@@ -233,7 +233,7 @@ bool wide::snk_h_step(Int& out)
                 py::init(py::make<P>(), 37), py::init(py::make<P>(), 38),
                 py::init(py::make<P>(), 39)};
         // L119: yield ps[0].n
-        out = std::get<0>(ps)->n;  SNK_KEEP(out); SNK_GC();
+        out = std::get<0>(ps)->n;  SNK_KEEP(out);
         state = 1;
         return true;
     case 1:;
@@ -244,7 +244,7 @@ bool wide::snk_h_step(Int& out)
         }
         a = ps;
         // L121: yield a[39].n
-        out = std::get<39>(a)->n;  SNK_KEEP(out); SNK_GC();
+        out = std::get<39>(a)->n;  SNK_KEEP(out);
         state = 2;
         return true;
     case 2:;
@@ -345,23 +345,21 @@ SNK_SMALL std::tuple<str, str, str, str, str, str, str, str, str, str, str, str,
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (E) e_item_1, (E) e_1, (py::shadow::ErasedWide) held_2,
-            (S) counted133_12, (Int) i_1, (S) s_1, (list<E>) comp, (py::shadow::ErasedWide) held_3,
-            (E) e, (list<str>) comp_2, (py::shadow::ErasedWide) held_4, (S) s, (list<str>) snk_u_1,
-            (dict<S, str>) comp_3, (py::shadow::ErasedWide) held_5, (S) s_3, (Int) sum_of_comp,
-            (E) e_2, (enum_many_members::walk*) walk_1, (list<str>) comp_4, (str) elt,
+    SNK_ROOTS((py::shadow::ErasedWide) held, (E) e_1, (py::shadow::ErasedWide) held_2, (Int) i_1,
+            (S) s_1, (list<E>) comp, (py::shadow::ErasedWide) held_3, (E) e, (list<str>) comp_2,
+            (py::shadow::ErasedWide) held_4, (S) s, (list<str>) snk_u_1, (dict<S, str>) comp_3,
+            (py::shadow::ErasedWide) held_5, (S) s_3, (Int) sum_of_comp, (E) e_2,
+            (enum_many_members::walk*) walk_1, (list<str>) comp_4, (str) elt,
             (enum_many_members::texts*) texts_1, (str) snk_u_2, (Int) objs_1, (Int) sum_of_comp_2,
-            (Int) elt_2, (enum_many_members::wide*) wide_1, (list<E>) comp_5,
-            (py::shadow::ErasedWide) held_6, (E) e_3, (list<E>) from1_x, (E) x_1,
-            (py::shadow::ErasedWide) held_7, (E) e_4, (list<str>) comp_7, (list<E>) comp_8,
-            (py::shadow::ErasedWide) held_8, (E) e_5, (list<E>) from0_2_item142_51,
-            (list<S>) comp_9, (py::shadow::ErasedWide) held_9, (S) s_4,
-            (list<S>) from1_2_item142_51, (py::shadow::ErasedWide) held_10);
+            (Int) elt_2, (enum_many_members::wide*) wide_1, (list<E>) comp_5, (list<E>) from1_x,
+            (E) x_1, (py::shadow::ErasedWide) held_7, (list<str>) comp_7, (list<E>) comp_8,
+            (list<E>) from0_2_item142_51, (list<S>) comp_9, (list<S>) from1_2_item142_51,
+            (py::shadow::ErasedWide) held_10);
 
     {
         auto&& held = enum_members_(E{});  SNK_KEEP(held); SNK_GC();
 
-        for (E e_item_1 : held) {  SNK_KEEP(e_item_1); SNK_GC();
+        for (E e_item_1 : held) {  SNK_GC_WITH(e_item_1);
             enum_many_members::e = e_item_1;  SNK_POLL(130);
 
 
@@ -375,7 +373,7 @@ void snk_h_top()
     std::int64_t count133_12 = 0;
     {
         auto&& held_2 = enum_members_(S{});  SNK_KEEP(held_2); SNK_GC();
-        for (S counted133_12 : held_2) {  SNK_KEEP(counted133_12); SNK_GC_POLL(133);
+        for (S counted133_12 : held_2) {  SNK_GC_WITH(counted133_12); SNK_POLL(133);
             // L133: for i, s in enumerate(S):
             std::pair<Int, S> values_1 = std::pair<Int, S>{count133_12, counted133_12};
             enum_many_members::i = py::stored_global<Int>(values_1.first);
@@ -455,8 +453,8 @@ void snk_h_top()
     // L140: [e for e in E]
     list<E> comp_5 = list<E>::to_fill();  SNK_KEEP(comp_5);
     {
-        auto&& held_6 = enum_members_(E{});  SNK_KEEP(held_6); SNK_GC();
-        for (E e_3 : held_6) {  SNK_KEEP(e_3); SNK_GC_POLL(140);
+        auto held_6 = enum_members_(E{});  SNK_GC_WITH(held_6);
+        for (E e_3 : held_6) {  SNK_GC_WITH(held_6, e_3); SNK_POLL(140);
             comp_5.append(e_3);
         }
     }
@@ -479,7 +477,7 @@ void snk_h_top()
     bool comp_6 = false;
     {
         auto&& held_7 = enum_members_(E{});  SNK_KEEP(held_7); SNK_GC();
-        for (E e_4 : held_7) {  SNK_KEEP(e_4); SNK_GC_POLL(142);
+        for (E e_4 : held_7) {  SNK_GC_WITH(e_4); SNK_POLL(142);
             if (enum_value_(e_4) > 39) {
                 comp_6 = true;
                 break;
@@ -489,16 +487,16 @@ void snk_h_top()
     list<str> comp_7 = list<str>::to_fill();  SNK_KEEP(comp_7);
     list<E> comp_8 = list<E>::to_fill();  SNK_KEEP(comp_8);
     {
-        auto&& held_8 = enum_members_(E{});  SNK_KEEP(held_8); SNK_GC();
-        for (E e_5 : held_8) {  SNK_KEEP(e_5); SNK_GC_POLL(142);
+        auto held_8 = enum_members_(E{});  SNK_GC_WITH(held_8);
+        for (E e_5 : held_8) {  SNK_GC_WITH(held_8, e_5); SNK_POLL(142);
             comp_8.append(e_5);
         }
     }
     list<E> from0_2_item142_51 = comp_8;  SNK_KEEP(from0_2_item142_51); SNK_DROP(comp_8);
     list<S> comp_9 = list<S>::to_fill();  SNK_KEEP(comp_9);
     {
-        auto&& held_9 = enum_members_(S{});  SNK_KEEP(held_9); SNK_GC();
-        for (S s_4 : held_9) {  SNK_KEEP(s_4); SNK_GC_POLL(142);
+        auto held_9 = enum_members_(S{});  SNK_GC_WITH(held_9);
+        for (S s_4 : held_9) {  SNK_GC_WITH(held_9, s_4); SNK_POLL(142);
             comp_9.append(s_4);
         }
     }

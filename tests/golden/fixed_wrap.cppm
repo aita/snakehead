@@ -52,6 +52,11 @@ struct Board : Object {
 
     // (the __init__ @dataclass generates)
     void init_(std::uint64_t white, std::uint64_t black);
+    inline void init_fresh_(std::uint64_t white, std::uint64_t black)
+    {
+        this->white = white;
+        this->black = black;
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -96,6 +101,10 @@ struct Drone : Object {
 
     // (the __init__ @dataclass generates)
     void init_(std::int32_t armour = static_cast<std::int32_t>(5));
+    inline void init_fresh_(std::int32_t armour = static_cast<std::int32_t>(5))
+    {
+        this->armour = armour;
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

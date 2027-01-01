@@ -13,7 +13,7 @@ file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
 44 132 class partial:
 file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
 40 137 def __init__(self, func, /, *args, **keywords):
-54 138 if not callable(func):
+52 138 if not callable(func):
 61 139 raise TypeError("the first argument must be callable")
 64 140 if isinstance(func, partial):
 66 141 args = func.args + args
@@ -25,34 +25,34 @@ file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
 80 147 self.args = args
 81 148 self.keywords = keywords
 85 150 def __call__(self, /, *args, **keywords):
-98 151 if not self.keywords:
-108 152 func = self.func
-110 153 given = self.args + args if args else self.args
-121 154 if not keywords:
-124 155 return func(*given)
-131 156 return func(*given, **keywords)
-135 157 given = dict(self.keywords)
-137 158 given.update(keywords)
-139 159 return self.func(*self.args, *args, **given)
-149 161 def __repr__(self):
-160 162 args = [repr(self.func)]
-169 163 args.extend([repr(x) for x in self.args])
-180 164 args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
-197 165 return f"functools.partial({', '.join(args)})"
-203 15 from _dyn_class_parts import attributes as _attributes
-207 16 from _dyn_docs import doc_of as _doc_of
-208 0 
-214 18 _missing = object()
-217 21 def reduce(function, iterable, initial=_missing, /):
-221 38 _kwd_mark = (object(),)
-226 283 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
-233 15 from _dyn_class_parts import attributes as _attributes
-g 279
-280 15 from _dyn_class_parts import attributes as _attributes
-g 284
-285 15 from _dyn_class_parts import attributes as _attributes
-g 289
-290 15 from _dyn_class_parts import attributes as _attributes
+95 151 if not self.keywords:
+107 152 func = self.func
+109 153 given = self.args + args if args else self.args
+120 154 if not keywords:
+123 155 return func(*given)
+130 156 return func(*given, **keywords)
+134 157 given = dict(self.keywords)
+136 158 given.update(keywords)
+138 159 return self.func(*self.args, *args, **given)
+148 161 def __repr__(self):
+159 162 args = [repr(self.func)]
+168 163 args.extend([repr(x) for x in self.args])
+179 164 args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
+196 165 return f"functools.partial({', '.join(args)})"
+202 15 from _dyn_class_parts import attributes as _attributes
+206 16 from _dyn_docs import doc_of as _doc_of
+207 0 
+213 18 _missing = object()
+216 21 def reduce(function, iterable, initial=_missing, /):
+220 38 _kwd_mark = (object(),)
+223 283 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
+230 15 from _dyn_class_parts import attributes as _attributes
+g 276
+277 15 from _dyn_class_parts import attributes as _attributes
+g 281
+282 15 from _dyn_class_parts import attributes as _attributes
+g 286
+287 15 from _dyn_class_parts import attributes as _attributes
 file dynamic_int_base_value.cppm dynamic_int_base_value.py
 38 9 print(b("101"), f(int, "ff", 16), f(int, "0x1f", base=0), f(int, b"12", 8), f(int, "7"), f(int), e(lambda: f(int, 5, 2)), e(lambda: f(int, "9", 8)), e(lambda: f(int, "1", 99)))
 file dynamic_int_base_value.impl.cpp dynamic_int_base_value.py
@@ -72,5 +72,5 @@ f 87 96 9 <lambda>
 99 3 import functools
 108 8 b = functools.partial(int, base=2)
 118 9 print(b("101"), f(int, "ff", 16), f(int, "0x1f", base=0), f(int, b"12", 8), f(int, "7"), f(int), e(lambda: f(int, 5, 2)), e(lambda: f(int, "9", 8)), e(lambda: f(int, "1", 99)))
-f 100 150 1 <module>
-154 3 import functools
+f 100 153 1 <module>
+157 3 import functools

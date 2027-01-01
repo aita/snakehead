@@ -274,7 +274,7 @@ def main() -> int:
     # it): both succeed, and the builds after them find the cache as the last one left it
     procs = [subprocess.Popen([str(args.snakehead), "build", str(src), "--cc", args.cc, "--build-dir", str(out), *form, *extra],
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=sp_env)
-             for extra in ([], ["--no-debug"])]
+             for extra in ([], ["--debug=none"])]
     for proc, what in zip(procs, ("with debug information", "without")):
         stdout, stderr = proc.communicate()
         got = run_exe(stdout.strip().splitlines()[-1]) if proc.returncode == 0 else None
@@ -495,6 +495,21 @@ def main() -> int:
         if not want <= got:
             failed += 1
             print(f"FAIL --timings, facts, {what}: changed {sorted(got)}, expected {sorted(want)} among them")
+    # a line more in a module with a function so small that its body may stand in the header, with its Python lines: a dev build
+    # (the header form) has it in the source alone, and compiles no other module again
+    (work / "lines").mkdir()
+    small = work / "lines" / "small.py"
+    small.write_text("def one(n: int) -> int:\n    return len([n]) + n\n", encoding="utf-8")
+    (work / "lines" / "program.py").write_text("import small\n\nprint(small.one(1))\n", encoding="utf-8")
+    for what, above, expected in (("first", "", {"program.cpp", "small.cpp"}), ("a line more above it", "# a line\n", {"small.cpp"})):
+        small.write_text(above + small.read_text(encoding="utf-8"), encoding="utf-8")
+        r = subprocess.run([str(args.snakehead), "build", "--explain", "--runtime", str(ROOT / "runtime"), "--build-dir", str(work / "lines" / "build"),
+                            str(work / "lines" / "program.py")], capture_output=True, text=True, env=env)
+        got = {line.split()[1] for line in r.stdout.splitlines() if line.startswith("compile ")} & {"program.cpp", "small.cpp"}
+        rows.append(f"| a small function of another module, dev: {what} | {', '.join(sorted(got)) if got == expected else 'WRONG'} | | |")
+        if r.returncode != 0 or got != expected:
+            failed += 1
+            print(f"FAIL a small function of another module, {what}: {r.stderr[-500:]} compiled {sorted(got)}, expected {sorted(expected)}")
     # an import cycle (PR 4b): its modules share one unit (right.cycle_.cppm, after right,
     # the cycle's first module in the program's order), each keeps its implementation unit and a
     # forwarding module (or its source and a forwarding header). A body in one module of the

@@ -36,15 +36,15 @@ SNK_SMALL Int Out::write(str s)
     SNK_DEF("write", 11, Int);
 
     // L12: print(s[s.index('"level"'):] if s.startswith("{") else s, end="")
-    str value_1;  SNK_ROOTS(s, value_1, (Int) tmp_1);
+    str value_1;  SNK_ROOTS(s);
     if (s.startswith("{")) {
-        Int tmp_1 = s.index("\"level\"");  SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
-        value_1 = s.slice(tmp_1, py::len(s));  SNK_KEEP(value_1); SNK_GC();
+        Int tmp_1 = s.index("\"level\"");  SNK_CHECK(12); SNK_GC_WITH(value_1, tmp_1);
+        value_1 = s.slice(tmp_1, py::len(s));  SNK_GC_WITH(value_1);
     } else {
-        value_1 = s;  SNK_KEEP(value_1);
+        value_1 = s;
     }
-            SNK_GC();
-    py::print_with(" ", "", value_1);  SNK_DROP(value_1); SNK_CHECK_GC(12);
+            SNK_GC_WITH(value_1);
+    py::print_with(" ", "", value_1);  SNK_CHECK_GC(12);
     return py::len(s);
 }
 
@@ -93,9 +93,8 @@ void levels()
             (Optional<dict<str, Any>>) made_26_28_, (::snk::_snakehead_log::Logger*) x,
             (Optional<dict<str, Any>>) made_29_18_, (Optional<dict<str, Any>>) made_30_18_,
             (list<::snk::_snakehead_log::Record*>) kept, (Optional<dict<str, Int>>) levels_1,
-            (fn<void(::snk::_snakehead_log::Record*)>) result_1, (Int) level_34_44_,
-            (Optional<dict<str, Any>>) made_34_44_, (::snk::_snakehead_log::Record*) item_1,
-            (fn<void(::snk::_snakehead_log::Record*)>) result_2,
+            (Int) level_34_44_, (Optional<dict<str, Any>>) made_34_44_,
+            (::snk::_snakehead_log::Record*) item_1,
             (std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>) tmp_1,
             (std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>) tmp_2,
             (Optional<dict<str, Any>>) made_37_19_, (Int) level_38_25_,
@@ -103,14 +102,14 @@ void levels()
 
     ::snk::_snakehead_log::configure(Optional<Int>{py::some, log_limits::HUGE_},
             Optional<dict<str, Int>>{py::nothing}, nullptr, Optional<list<str>>{py::nothing},
-            Optional<dict<str, Any>>{py::nothing});  SNK_CHECK_GC(20);
+            Optional<dict<str, Any>>{py::nothing});  SNK_CHECK(20);
     if (py::log::on<"log_limits", 40>()) {
         Optional<dict<str, Any>> made_21_20_ =
                 py::log::emit("log_limits", 40, "off", "", "log_limits.py", 21, "levels");
                 SNK_KEEP(made_21_20_); SNK_GC();
         if (made_21_20_ != none) {
             ::snk::_snakehead_log::_deliver(*made_21_20_, "log_limits", 40, "off", "log_limits.py",
-                    21, "levels");  SNK_CHECK_GC(21);
+                    21, "levels");  SNK_CHECK(21);
         }
                 SNK_DROP(made_21_20_);
     }
@@ -122,7 +121,7 @@ void levels()
                 "log_limits.py", 22, "levels");  SNK_KEEP(made_22_41_); SNK_GC();
         if (made_22_41_ != none) {
             ::snk::_snakehead_log::_deliver(*made_22_41_, "log_limits", level_22_41_,
-                    "as high as the level", "log_limits.py", 22, "levels");  SNK_CHECK_GC(22);
+                    "as high as the level", "log_limits.py", 22, "levels");  SNK_CHECK(22);
         }
                 SNK_DROP(made_22_41_);
     }
@@ -134,8 +133,7 @@ void levels()
                 "log_limits.py", 23, "levels");  SNK_KEEP(made_23_54_); SNK_GC();
         if (made_23_54_ != none) {
             ::snk::_snakehead_log::_deliver(*made_23_54_, "log_limits", level_23_54_,
-                    "all past 64 bits are the same", "log_limits.py", 23, "levels");
-                    SNK_CHECK_GC(23);
+                    "all past 64 bits are the same", "log_limits.py", 23, "levels");  SNK_CHECK(23);
         }
                 SNK_DROP(made_23_54_);
     }
@@ -155,7 +153,7 @@ void levels()
                 "levels");  SNK_KEEP(made_26_28_); SNK_GC();
         if (made_26_28_ != none) {
             ::snk::_snakehead_log::_deliver(*made_26_28_, "log_limits", level_26_28_, "as low",
-                    "log_limits.py", 26, "levels");  SNK_CHECK_GC(26);
+                    "log_limits.py", 26, "levels");  SNK_CHECK(26);
         }
                 SNK_DROP(made_26_28_);
     }
@@ -181,7 +179,7 @@ void levels()
                 "levels");  SNK_KEEP(made_29_18_); SNK_CHECK_GC(29);
         if (made_29_18_ != none) {
             ::snk::_snakehead_log::_deliver(*made_29_18_, x->_name, 10, "off", "log_limits.py", 29,
-                    "levels");  SNK_CHECK_GC(29);
+                    "levels");  SNK_CHECK(29);
         }
                 SNK_DROP(made_29_18_);
     }
@@ -192,7 +190,7 @@ void levels()
                 "levels");  SNK_KEEP(made_30_18_); SNK_CHECK_GC(30);
         if (made_30_18_ != none) {
             ::snk::_snakehead_log::_deliver(*made_30_18_, x->_name, 40, "off", "log_limits.py", 30,
-                    "levels");  SNK_CHECK_GC(30);
+                    "levels");  SNK_CHECK(30);
         }
                 SNK_DROP(made_30_18_);
     }
@@ -209,10 +207,10 @@ void levels()
     Optional<dict<str, Int>> levels_1 = Optional<dict<str, Int>>{py::some, dict<str, Int>()};
             SNK_KEEP(levels_1); SNK_GC();
     fn<void(::snk::_snakehead_log::Record*)> result_1 = lambda_closure_1{}(kept);
-            SNK_KEEP(result_1); SNK_CHECK_GC(33);
+            SNK_CHECK(33); SNK_GC_WITH(result_1);
     ::snk::_snakehead_log::configure(Optional<Int>{py::nothing}, levels_1, result_1,
             Optional<list<str>>{py::nothing}, Optional<dict<str, Any>>{py::nothing});
-            SNK_DROP(levels_1, result_1); SNK_CHECK(33);
+            SNK_DROP(levels_1); SNK_CHECK(33);
     Int level_34_44_ = log_limits::HUGE_;  SNK_KEEP(level_34_44_);
     if (py::log::wanted("log_limits", level_34_44_)) {
         Optional<dict<str, Any>> made_34_44_ =
@@ -220,7 +218,7 @@ void levels()
                 "log_limits.py", 34, "levels");  SNK_KEEP(made_34_44_); SNK_GC();
         if (made_34_44_ != none) {
             ::snk::_snakehead_log::_deliver(*made_34_44_, "log_limits", level_34_44_,
-                    "a sink of the program's", "log_limits.py", 34, "levels");  SNK_CHECK_GC(34);
+                    "a sink of the program's", "log_limits.py", 34, "levels");  SNK_CHECK(34);
         }
                 SNK_DROP(made_34_44_);
     }
@@ -231,10 +229,10 @@ void levels()
     py::print(item_1->level == log_limits::HUGE_);  SNK_DROP(item_1); SNK_GC();
     // L36: log.configure(sink=log.tee((HUGE, kept.append), (-HUGE, log.Json(Out()))))
     fn<void(::snk::_snakehead_log::Record*)> result_2 = lambda_closure_3{}(kept);
-            SNK_KEEP(result_2); SNK_CHECK_GC(36);
+            SNK_CHECK(36); SNK_GC_WITH(result_2);
     std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>> tmp_1 =
             std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>{log_limits::HUGE_, result_2};
-            SNK_KEEP(tmp_1); SNK_DROP(result_2);
+            SNK_KEEP(tmp_1);
     fn<void(::snk::_snakehead_log::Record*)> Json_1 =
             ::snk::_snakehead_log::Json(py::make<::snk::_snakehead_log::SupportsWrite_of<Out*>>(
             py::make<Out>()));  SNK_CHECK(36);
@@ -254,7 +252,7 @@ void levels()
                 SNK_KEEP(made_37_19_); SNK_GC();
         if (made_37_19_ != none) {
             ::snk::_snakehead_log::_deliver(*made_37_19_, "log_limits", 20, "one", "log_limits.py",
-                    37, "levels");  SNK_CHECK_GC(37);
+                    37, "levels");  SNK_CHECK(37);
         }
                 SNK_DROP(made_37_19_);
     }
@@ -266,7 +264,7 @@ void levels()
                 "levels");  SNK_KEEP(made_38_25_); SNK_GC();
         if (made_38_25_ != none) {
             ::snk::_snakehead_log::_deliver(*made_38_25_, "log_limits", level_38_25_, "both",
-                    "log_limits.py", 38, "levels");  SNK_CHECK_GC(38);
+                    "log_limits.py", 38, "levels");  SNK_CHECK(38);
         }
                 SNK_DROP(made_38_25_);
     }
@@ -322,14 +320,13 @@ fn<void(::snk::_snakehead_log::Record*)> lambda_closure_5::operator()(
 
 ::snk::_snakehead_log::Record* lambda_closure_6::operator()(::snk::_snakehead_log::Record* r)
 {
-    SNK_DEF("<lambda>", 60, ::snk::_snakehead_log::Record*);
-    SNK_ROOTS(r, (list<Any>) more_60_121_, (dict<str, Any>) tmp_1);
+    SNK_DEF("<lambda>", 60, ::snk::_snakehead_log::Record*);  SNK_ROOTS(r);
 
     // L60: r.with_values(more=nested(64))
-    list<Any> more_60_121_ = log_limits::nested(64);  SNK_KEEP(more_60_121_); SNK_CHECK_GC(60);
+    list<Any> more_60_121_ = log_limits::nested(64);  SNK_CHECK(60); SNK_GC_WITH(more_60_121_);
     // L60: r.with_values(more=nested(64))
     dict<str, Any> tmp_1 = py::log::converted("more", more_60_121_);
-            SNK_KEEP(tmp_1); SNK_DROP(more_60_121_); SNK_CHECK_GC(60);
+            SNK_CHECK(60); SNK_GC_WITH(tmp_1);
     ::snk::_snakehead_log::Record* part_log_made = r->_with_values(tmp_1);  SNK_CHECK(60);
     return part_log_made;
 }
@@ -342,10 +339,8 @@ void deep()
             (py::shadow::ErasedWide) held, (Int) n, (list<Any>) x_52_44_,
             (Optional<dict<str, Any>>) made_52_44_,
             (fn<void(::snk::_snakehead_log::Record*)>) Text_1, (dict<str, Any>) d,
-            (Optional<dict<str, Any>>) made_57_27_, (dict<str, Any>) tmp_1,
-            (::snk::_snakehead_log::Logger*) logger_58_40_, (Optional<dict<str, Any>>) made_58_40_,
-            (list<::snk::_snakehead_log::Record*>) seen,
-            (fn<void(::snk::_snakehead_log::Record*)>) result_1,
+            (Optional<dict<str, Any>>) made_57_27_, (::snk::_snakehead_log::Logger*) logger_58_40_,
+            (Optional<dict<str, Any>>) made_58_40_, (list<::snk::_snakehead_log::Record*>) seen,
             (std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>) tmp_2,
             (std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>) tmp_3,
             (fn<void(::snk::_snakehead_log::Record*)>) tee_1, (list<Any>) x_61_35_,
@@ -356,7 +351,7 @@ void deep()
     // L50: log.configure(sink=log.Json(Out()), values={"deep": nested(100_000)})
     fn<void(::snk::_snakehead_log::Record*)> Json_1 =
             ::snk::_snakehead_log::Json(py::make<::snk::_snakehead_log::SupportsWrite_of<Out*>>(
-            py::make<Out>()));  SNK_KEEP(Json_1); SNK_CHECK_GC(50);
+            py::make<Out>()));  SNK_KEEP(Json_1); SNK_CHECK(50);
     list<Any> nested_1 = log_limits::nested(100000);  SNK_KEEP(nested_1); SNK_CHECK(50);
     ::snk::_snakehead_log::configure(Optional<Int>{py::nothing},
             Optional<dict<str, Int>>{py::nothing}, Json_1, Optional<list<str>>{py::nothing},
@@ -400,16 +395,16 @@ void deep()
                 SNK_KEEP(made_57_27_); SNK_CHECK_GC(57);
         if (made_57_27_ != none) {
             ::snk::_snakehead_log::_deliver(*made_57_27_, "log_limits", 20, "a dict",
-                    "log_limits.py", 57, "deep");  SNK_CHECK_GC(57);
+                    "log_limits.py", 57, "deep");  SNK_CHECK(57);
         }
                 SNK_DROP(made_57_27_);
     }
             SNK_DROP(d); SNK_GC();
     // L58: log.bind(x=nested(70)).info("bound")
     list<Any> x_58_26_ = log_limits::nested(70);  SNK_CHECK(58);
-    dict<str, Any> tmp_1 = py::log::converted("x", x_58_26_);  SNK_KEEP(tmp_1); SNK_CHECK_GC(58);
+    dict<str, Any> tmp_1 = py::log::converted("x", x_58_26_);  SNK_CHECK(58); SNK_GC_WITH(tmp_1);
     ::snk::_snakehead_log::Logger* part_log_made =
-            ::snk::_snakehead_log::_logger("log_limits", tmp_1);  SNK_DROP(tmp_1);
+            ::snk::_snakehead_log::_logger("log_limits", tmp_1);
     ::snk::_snakehead_log::Logger* logger_58_40_ = part_log_made;  SNK_KEEP(logger_58_40_);
     if (py::log::on<"", 20>() && py::log::wanted(logger_58_40_->_name, 20)) {
         Optional<dict<str, Any>> made_58_40_ =
@@ -417,7 +412,7 @@ void deep()
                 "log_limits.py", 58, "deep");  SNK_KEEP(made_58_40_); SNK_CHECK_GC(58);
         if (made_58_40_ != none) {
             ::snk::_snakehead_log::_deliver(*made_58_40_, logger_58_40_->_name, 20, "bound",
-                    "log_limits.py", 58, "deep");  SNK_CHECK_GC(58);
+                    "log_limits.py", 58, "deep");  SNK_CHECK(58);
         }
                 SNK_DROP(made_58_40_);
     }
@@ -427,10 +422,9 @@ void deep()
     // L60: log.configure(sink=log.pipe(log.tee((0, seen.append), (0, log.Json(Out()))), lambda r:
     //         r.with_values(more=nested(64))))
     fn<void(::snk::_snakehead_log::Record*)> result_1 = lambda_closure_5{}(seen);
-            SNK_KEEP(result_1); SNK_CHECK_GC(60);
+            SNK_CHECK(60); SNK_GC_WITH(result_1);
     std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>> tmp_2 =
-            std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>{0, result_1};
-            SNK_KEEP(tmp_2); SNK_DROP(result_1);
+            std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>{0, result_1};  SNK_KEEP(tmp_2);
     fn<void(::snk::_snakehead_log::Record*)> Json_2 =
             ::snk::_snakehead_log::Json(py::make<::snk::_snakehead_log::SupportsWrite_of<Out*>>(
             py::make<Out>()));  SNK_CHECK(60);
@@ -453,7 +447,7 @@ void deep()
                 x_61_35_);  SNK_KEEP(made_61_35_); SNK_CHECK_GC(61);
         if (made_61_35_ != none) {
             ::snk::_snakehead_log::_deliver(*made_61_35_, "log_limits", 20, "piped",
-                    "log_limits.py", 61, "deep");  SNK_CHECK_GC(61);
+                    "log_limits.py", 61, "deep");  SNK_CHECK(61);
         }
                 SNK_DROP(made_61_35_);
     }
@@ -485,7 +479,7 @@ void deep()
                 SNK_KEEP(made_67_32_); SNK_GC();
         if (made_67_32_ != none) {
             ::snk::_snakehead_log::_deliver(*made_67_32_, "log_limits", 40, "causes",
-                    "log_limits.py", 67, "deep");  SNK_CHECK_GC(67);
+                    "log_limits.py", 67, "deep");  SNK_CHECK(67);
         }
                 SNK_DROP(made_67_32_);
     }
@@ -511,12 +505,12 @@ ValueError* made(ValueError* cause, std::int64_t i)
 // L77: def own(r: log.Record) -> log.Record | None:
 ::snk::_snakehead_log::Record* own(::snk::_snakehead_log::Record* r)
 {
-    SNK_DEF("own", 77, ::snk::_snakehead_log::Record*);  SNK_ROOTS(r, (dict<str, Any>) values);
+    SNK_DEF("own", 77, ::snk::_snakehead_log::Record*);
 
     dict<str, Any> values = dict<str, Any>{{"msg", py::box(Int(1))}, {"msg_", py::box(Int(2))},
             {"time", py::box(Int(3))}, {"a", py::box(Int(4))}, {"msg__", py::box(Int(5))}};
-            SNK_KEEP(values); SNK_GC();
-    return py::init_rooted(py::make<::snk::_snakehead_log::Record>(), r->time_ns, r->level,
+            SNK_GC_WITH(r, values);
+    return py::init_fresh(py::make<::snk::_snakehead_log::Record>(), r->time_ns, r->level,
             r->logger, r->msg, values, r->file,
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
@@ -547,7 +541,7 @@ void keys()
                 "keys");  SNK_KEEP(made_87_35_); SNK_GC();
         if (made_87_35_ != none) {
             ::snk::_snakehead_log::_deliver(*made_87_35_, "log_limits", 20, "nothing was changed",
-                    "log_limits.py", 87, "keys");  SNK_CHECK_GC(87);
+                    "log_limits.py", 87, "keys");  SNK_CHECK(87);
         }
                 SNK_DROP(made_87_35_);
     }
@@ -568,7 +562,7 @@ void keys()
                 "keys");  SNK_KEEP(made_89_40_); SNK_GC();
         if (made_89_40_ != none) {
             ::snk::_snakehead_log::_deliver(*made_89_40_, "log_limits", 20,
-                    "a line has each key once", "log_limits.py", 89, "keys");  SNK_CHECK_GC(89);
+                    "a line has each key once", "log_limits.py", 89, "keys");  SNK_CHECK(89);
         }
                 SNK_DROP(made_89_40_);
     }
@@ -579,17 +573,17 @@ void keys()
 void leaves()
 {
     SNK_DEF("leaves", 97, void);
-    SNK_ROOTS((fn<void(::snk::_snakehead_log::Record*)>) Json_1, (list<Any>) held, (Any) x,
-            (Optional<dict<str, Any>>) made_102_30_, (std::variant<Int, str, std::monostate>) tmp_1,
+    SNK_ROOTS((list<Any>) held, (Any) x, (Optional<dict<str, Any>>) made_102_30_,
+            (std::variant<Int, str, std::monostate>) tmp_1,
             (Optional<dict<str, Any>>) made_106_36_);
 
     // L98: log.configure(sink=log.Json(Out()))
     fn<void(::snk::_snakehead_log::Record*)> Json_1 =
             ::snk::_snakehead_log::Json(py::make<::snk::_snakehead_log::SupportsWrite_of<Out*>>(
-            py::make<Out>()));  SNK_KEEP(Json_1); SNK_CHECK_GC(98);
+            py::make<Out>()));  SNK_CHECK(98);
     ::snk::_snakehead_log::configure(Optional<Int>{py::nothing},
             Optional<dict<str, Int>>{py::nothing}, Json_1, Optional<list<str>>{py::nothing},
-            Optional<dict<str, Any>>{py::nothing});  SNK_DROP(Json_1); SNK_CHECK(98);
+            Optional<dict<str, Any>>{py::nothing});  SNK_CHECK(98);
     list<Any> held{py::box(py::make<Leaves>()), py::box(list<Any>{py::box(py::make<Leaves>())})};
             SNK_KEEP(held); SNK_GC();
     for (Any x : held) {  SNK_KEEP(x); SNK_GC_POLL(100);
@@ -622,7 +616,7 @@ void leaves()
                 "leaves");  SNK_KEEP(made_106_36_); SNK_GC();
         if (made_106_36_ != none) {
             ::snk::_snakehead_log::_deliver(*made_106_36_, "log_limits", 10, "the program goes on",
-                    "log_limits.py", 106, "leaves");  SNK_CHECK_GC(106);
+                    "log_limits.py", 106, "leaves");  SNK_CHECK(106);
         }
                 SNK_DROP(made_106_36_);
     }
@@ -634,7 +628,7 @@ SNK_SMALL void main()
 {
     SNK_DEF("main", 109, void);
 
-    log_limits::levels();  SNK_CHECK_GC(110);
+    log_limits::levels();  SNK_CHECK(110);
     log_limits::deep();  SNK_CHECK(111);
     log_limits::keys();  SNK_CHECK(112);
     log_limits::leaves();  SNK_CHECK(113);
@@ -645,7 +639,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::_snakehead_log::snk_h_init();  SNK_CHECK_GC(7);
+    ::snk::_snakehead_log::snk_h_init();  SNK_CHECK(7);
 
     log_limits::HUGE_ = py::stored_global<Int>(
             (

@@ -38,12 +38,7 @@ constexpr const char* snk_file_ = "std_subprocess_types.py";
 // L11: def __init__(self, name: str) -> None:
 void Tool::init_(str name)
 {
-    SNK_DEF("__init__", 11, void);
-    SNK_ROOTS(this, name,
-            (
-            std::variant<::snk::subprocess::_snk_class_Popen_bytes*,
-            ::snk::subprocess::_snk_class_Popen_str*>) _snk_new_Popen_1,
-            (::snk::subprocess::_snk_class_Popen_str*) tmp_1);
+    SNK_DEF("__init__", 11, void);  SNK_ROOTS(this, name);
 
     // L12: self.child: Popen[str] = Popen([name], stdin=PIPE, stdout=PIPE, text=True)
     std::variant<::snk::subprocess::_snk_class_Popen_bytes*,
@@ -66,11 +61,10 @@ void Tool::init_(str name)
             Optional<str>{py::nothing}, Optional<str>{py::nothing}, Optional<Int>{py::nothing},
             Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, -1, -1,
             Optional<Int>{py::nothing});
-            SNK_KEEP(_snk_new_Popen_1); SNK_DROP(name); SNK_CHECK_GC(12);
+            SNK_DROP(name); SNK_CHECK(12); SNK_GC_WITH(_snk_new_Popen_1);
     ::snk::subprocess::_snk_class_Popen_str* tmp_1 =
             py::overload_member<1>(_snk_new_Popen_1, "_snk_new_Popen", "_snk_class_Popen_str",
-            "_snk_class_Popen_bytes|_snk_class_Popen_str");
-            SNK_KEEP(tmp_1); SNK_DROP(_snk_new_Popen_1); SNK_CHECK_GC(12);
+            "_snk_class_Popen_bytes|_snk_class_Popen_str");  SNK_CHECK(12); SNK_GC_WITH(tmp_1);
     this->child = tmp_1;
     this->raw = nullptr;
 }
@@ -78,19 +72,18 @@ void Tool::init_(str name)
 // L15: def ask(self, text: str) -> str:
 SNK_SMALL str Tool::ask(str text)
 {
-    SNK_DEF("ask", 15, str);  SNK_ROOTS(this, (str) first_1);
+    SNK_DEF("ask", 15, str);  SNK_ROOTS(this);
 
     // L16: return first(self.child, text)
     str first_1 = std_subprocess_types::first(this->child, text);
-            SNK_KEEP(first_1); SNK_CHECK_GC(16);
+            SNK_CHECK(16); SNK_GC_WITH(first_1);
     return first_1;
 }
 
 // L18: def end(self) -> int:
 Int Tool::end()
 {
-    SNK_DEF("end", 18, Int);
-    SNK_ROOTS(this, (::snk::subprocess::_snk_class_Popen_bytes*) tmp_1, (Int) wait_1);
+    SNK_DEF("end", 18, Int);  SNK_ROOTS(this, (Int) wait_1);
 
     this->child->communicate(Optional<str>{py::nothing},
             std::variant<double, Int, std::monostate>{std::in_place_index<2>});  SNK_CHECK_GC(19);
@@ -115,8 +108,8 @@ Int Tool::end()
             Optional<Int>{py::nothing});  SNK_CHECK(20);
     ::snk::subprocess::_snk_class_Popen_bytes* tmp_1 =
             py::overload_member<0>(_snk_new_Popen_1, "_snk_new_Popen", "_snk_class_Popen_bytes",
-            "_snk_class_Popen_bytes|_snk_class_Popen_str");  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
-    this->raw = tmp_1;  SNK_DROP(tmp_1);
+            "_snk_class_Popen_bytes|_snk_class_Popen_str");  SNK_CHECK(20); SNK_GC_WITH(tmp_1);
+    this->raw = tmp_1;
     // L21: return self.child.wait() + self.raw.wait()
     Int wait_1 =
             this->child->wait(std::variant<double, Int, std::monostate>{std::in_place_index<2>});
@@ -215,17 +208,17 @@ void let_go()
 void main()
 {
     SNK_DEF("main", 52, void);
-    SNK_ROOTS((py::stack<Tool>) tool_obj, (Tool*) tool, (str) ask_1, (str) ask_2, (Int) end_1,
-            (list<::snk::subprocess::CompletedProcess<bytes>*>) comp, (str) value_1,
-            (list<Int>) sizes_1,
-            (
-            std::variant<::snk::subprocess::_snk_class_Popen_bytes*,
-            ::snk::subprocess::_snk_class_Popen_str*>) _snk_new_Popen_1,
-            (::snk::subprocess::_snk_class_Popen_bytes*) p, (std::pair<bytes, bytes>) communicate_1,
-            (bytes) snk_u);
 
-    py::stack<Tool> tool_obj;  SNK_KEEP(tool_obj);
-    Tool* tool = py::init_rooted(tool_obj.make(), "cat");  SNK_KEEP(tool); SNK_CHECK_GC(53);
+    py::stack<Tool> tool_obj;
+            SNK_ROOTS(tool_obj, (str) ask_1, (str) ask_2, (Int) end_1,
+                    (list<::snk::subprocess::CompletedProcess<bytes>*>) comp, (str) value_1,
+                    (list<Int>) sizes_1,
+                    (
+                    std::variant<::snk::subprocess::_snk_class_Popen_bytes*,
+                    ::snk::subprocess::_snk_class_Popen_str*>) _snk_new_Popen_1,
+                    (::snk::subprocess::_snk_class_Popen_bytes*) p,
+                    (std::pair<bytes, bytes>) communicate_1, (bytes) snk_u);
+    Tool* tool = py::init_rooted(tool_obj.make(), "cat");  SNK_CHECK_GC(53);
     // L54: print(tool.ask("one"), tool.ask("two"), tool.end())
     str ask_1 = tool->ask("one");  SNK_KEEP(ask_1); SNK_CHECK(54);
     str ask_2 = tool->ask("two");  SNK_KEEP(ask_2); SNK_CHECK(54);
@@ -296,7 +289,7 @@ void main()
             p->communicate(Optional<bytes>{py::nothing},
             std::variant<double, Int, std::monostate>{std::in_place_index<2>});
             SNK_KEEP(communicate_1); SNK_CHECK(57);
-    bytes snk_u = std::get<0>(communicate_1);  SNK_KEEP(snk_u); SNK_GC();
+    bytes snk_u = std::get<0>(communicate_1);  SNK_KEEP(snk_u);
     py::print(snk_u, std_subprocess_types::union_text_(p->returncode), p->returncode.index() == 0);
             SNK_CHECK_GC(57);
     // L58: before = open_files()
@@ -433,7 +426,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::subprocess::snk_h_init();  SNK_CHECK_GC(1);
+    ::snk::subprocess::snk_h_init();  SNK_CHECK(1);
     ::snk::io::snk_h_init();
 
     ::snk::os::snk_h_init();  SNK_CHECK(4);

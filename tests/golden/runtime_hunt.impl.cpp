@@ -14,7 +14,6 @@ module;
 
 #include <cstdint>
 #include <string_view>
-#include <tuple>
 #include "snakehead/check.hpp"
 
 module runtime_hunt;
@@ -118,8 +117,9 @@ void float_pow()
 {
     SNK_DEF("float_pow", 11, void);
 
-    auto held = std::tuple<double, double, double>{10.0, 2.0, 0.5};
-    auto& [b, two, half] = held;  SNK_ROOTS((py::shadow::ErasedWide) held); SNK_KEEP(held);
+    double b = 10.0;
+    double two = 2.0;
+    double half = 0.5;
     SNK_TRY {
         // L16: print(b**10000.0)
         double fpow_1{};
@@ -169,11 +169,10 @@ void dict_iteration()
     dict<Int, Int> d = dict<Int, Int>{{1, 1}, {2, 2}, {3, 3}};
     list<Int> seen = list<Int>::to_fill();
     Int k;
-            SNK_ROOTS(d, seen, k, (Int) k_item_1, (dict<Int, Int>) e, (list<Int>) got,
-                    (Int) k_item_2, (dict<Int, Int>) f, (Int) k_item_3, (dict<str, Int>) g,
-                    (list<Int>) vals, (py::shadow::ErasedWide) held, (Int) v, (dict<Int, Int>) h,
-                    (Iterator<Int>*) it, (Int) tmp_1, (Int) tmp_2, (Int) tmp_3, (Int) tmp_4);
-    for (Int k_item_1 : d) {  SNK_KEEP(k_item_1); SNK_GC();
+            SNK_ROOTS(d, seen, k, (dict<Int, Int>) e, (list<Int>) got, (dict<Int, Int>) f,
+                    (dict<str, Int>) g, (list<Int>) vals, (py::shadow::ErasedWide) held,
+                    (dict<Int, Int>) h, (Iterator<Int>*) it, (Int) tmp_1);
+    for (Int k_item_1 : d) {  SNK_GC_WITH(k_item_1);
         k = k_item_1;  SNK_KEEP(k); SNK_POLL(38);
         seen.append(k);
         if (k == 2) {
@@ -186,7 +185,7 @@ void dict_iteration()
     dict<Int, Int> e = dict<Int, Int>{{1, 1}, {2, 2}};  SNK_KEEP(e);
     list<Int> got = list<Int>::to_fill();  SNK_KEEP(got);
     SNK_TRY {
-        for (Int k_item_2 : e) {  SNK_KEEP(k_item_2); SNK_GC();
+        for (Int k_item_2 : e) {  SNK_GC_WITH(k_item_2);
             k = k_item_2;  SNK_KEEP(k); SNK_POLL(48);
             got.append(k);
             if (k == 2) {
@@ -200,7 +199,7 @@ void dict_iteration()
     } SNK_END_GUARD  SNK_DROP(e, got); SNK_PASS();
     dict<Int, Int> f = dict<Int, Int>{{1, 1}, {2, 2}};  SNK_KEEP(f);
     SNK_TRY {
-        for (Int k_item_3 : f) {  SNK_KEEP(k_item_3); SNK_GC();
+        for (Int k_item_3 : f) {  SNK_GC_WITH(k_item_3);
             k = k_item_3;  SNK_KEEP(k); SNK_POLL(57);
             f.set(k + 10, 0);
         }
@@ -212,7 +211,7 @@ void dict_iteration()
     list<Int> vals = list<Int>::to_fill();  SNK_KEEP(vals);
     {
         auto&& held = g.values();  SNK_KEEP(held); SNK_GC();
-        for (Int v : held) {  SNK_KEEP(v); SNK_GC_POLL(63);
+        for (Int v : held) {  SNK_GC_WITH(v); SNK_POLL(63);
             vals.append(v);
             if (v == 1) {
                 g.erase("c");  SNK_CHECK(66);
@@ -226,20 +225,20 @@ void dict_iteration()
     Iterator<Int>* it = py::iter_view(h.keys_view());  SNK_KEEP(it); SNK_GC();
     // L72: print(next(it), next(it))
     Int tmp_1 = py::next_or_stop(it);  SNK_KEEP(tmp_1); SNK_CHECK_GC(72);
-    Int tmp_2 = py::next_or_stop(it);  SNK_KEEP(tmp_2); SNK_CHECK_GC(72);
+    Int tmp_2 = py::next_or_stop(it);  SNK_CHECK(72); SNK_GC_WITH(tmp_2);
     py::print(tmp_1, tmp_2);  SNK_CHECK_GC(72);
     h.erase(1);  SNK_CHECK_GC(73);
     h.set(3, 3);  SNK_DROP(h);
     SNK_TRY {
         // L76: print(next(it))
-        Int tmp_3 = py::next_or_stop(it);  SNK_KEEP(tmp_3); SNK_CHECK_GC(76);
+        Int tmp_3 = py::next_or_stop(it);  SNK_CHECK(76); SNK_GC_WITH(tmp_3);
         py::print(tmp_3);  SNK_CHECK_GC(76);
     } SNK_EXCEPT(RuntimeError, err) {
         py::print("RuntimeError", py::text_of_exception(err));  SNK_CHECK_GC(78);
     } SNK_END_TRY
     SNK_TRY {
         // L80: print(next(it))
-        Int tmp_4 = py::next_or_stop(it);  SNK_KEEP(tmp_4); SNK_CHECK_GC(80);
+        Int tmp_4 = py::next_or_stop(it);  SNK_CHECK(80); SNK_GC_WITH(tmp_4);
         py::print(tmp_4);  SNK_CHECK_GC(80);
     } SNK_EXCEPT(StopIteration) {
         py::print("StopIteration");  SNK_GC();
@@ -273,26 +272,21 @@ void bytearray_slices()
 void dataclass_repr()
 {
     SNK_DEF("dataclass_repr", 126, void);
-    SNK_ROOTS((N*) a, (N*) b, (N*) c, (str) tmp_1, (N*) d, (Spelled*) sp);
 
-    N* a = py::init_rooted(py::make<N>(), 1, nullptr, list<N*>::to_fill(), nullptr);
-            SNK_KEEP(a); SNK_GC();
-    a->nxt = a;
+    N* a = py::init(py::make<N>(), 1, nullptr, list<N*>::to_fill(), nullptr);
+    a->nxt = a;  SNK_ROOTS(a, (N*) b, (N*) d);
     // L129: print(a)
     str _str_1 = a->str_();  SNK_CHECK(129);
     py::print(_str_1);  SNK_CHECK_GC(129);
-    N* b = py::init_rooted(py::make<N>(), 2, nullptr, list<N*>::to_fill(), nullptr);
-            SNK_KEEP(b); SNK_GC();
-    N* c = py::init_rooted(py::make<N>(), 3, b, list<N*>::to_fill(), nullptr);
-            SNK_KEEP(c); SNK_GC();
-    b->kids.append(c);  SNK_DROP(c); SNK_CHECK(132);
+    N* b = py::init(py::make<N>(), 2, nullptr, list<N*>::to_fill(), nullptr);  SNK_KEEP(b);
+    N* c = py::init(py::make<N>(), 3, b, list<N*>::to_fill(), nullptr);
+    b->kids.append(c);  SNK_CHECK(132);
     b->kids.append(b);  SNK_CHECK(133);
     // L134: print(repr(b))
-    str tmp_1 = str(repr_text(b));  SNK_KEEP(tmp_1); SNK_CHECK_GC(134);
-    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(134);
+    str tmp_1 = str(repr_text(b));  SNK_CHECK(134); SNK_GC_WITH(tmp_1);
+    py::print(tmp_1);  SNK_CHECK_GC(134);
     py::print(list<N*>{a, b});  SNK_DROP(a, b); SNK_CHECK_GC(135);
-    N* d = py::init_rooted(py::make<N>(), 4, nullptr, list<N*>::to_fill(), nullptr);
-            SNK_KEEP(d); SNK_GC();
+    N* d = py::init(py::make<N>(), 4, nullptr, list<N*>::to_fill(), nullptr);  SNK_KEEP(d);
     d->nxt = d;
     d->boom = py::init(py::make<Boom>(), 5);
     SNK_TRY {
@@ -306,10 +300,10 @@ void dataclass_repr()
     // L145: print(d)
     str _str_3 = d->str_();  SNK_DROP(d); SNK_CHECK(145);
     py::print(_str_3);  SNK_CHECK_GC(145);
-    Spelled* sp = py::init_rooted(py::make<Spelled>(), 1, 2, nullptr);  SNK_KEEP(sp); SNK_GC();
+    Spelled* sp = py::init_fresh(py::make<Spelled>(), 1, 2, nullptr);
     sp->other = sp;
     // L148: print(sp)
-    str _str_4 = sp->str_();  SNK_DROP(sp); SNK_CHECK(148);
+    str _str_4 = sp->str_();  SNK_CHECK(148);
     py::print(_str_4);  SNK_CHECK_GC(148);
 }
 
@@ -317,13 +311,13 @@ void dataclass_repr()
 void percent_c()
 {
     SNK_DEF("percent_c", 151, void);
-    SNK_ROOTS((str) tmp_1, (str) tmp_2, (str) tmp_3, (str) tmp_4, (py::shadow::ErasedWide) held,
-            (Int) n, (str) tmp_5);
+    SNK_ROOTS((str) tmp_1, (str) tmp_3, (str) tmp_4, (py::shadow::ErasedWide) held, (Int) n,
+            (str) tmp_5);
 
     // L152: print("%c|%3c|%-3c|" % (65, 66, 67))
     str tmp_1 = py::percent_chr(65);  SNK_KEEP(tmp_1); SNK_CHECK_GC(152);
-    str tmp_2 = py::percent_chr(66);  SNK_KEEP(tmp_2); SNK_CHECK_GC(152);
-    str tmp_3 = py::format_str(tmp_2, ">3");  SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_GC();
+    str tmp_2 = py::percent_chr(66);  SNK_CHECK(152); SNK_GC_WITH(tmp_2);
+    str tmp_3 = py::format_str(tmp_2, ">3");  SNK_KEEP(tmp_3); SNK_GC();
     str tmp_4 = py::percent_chr(67);  SNK_KEEP(tmp_4); SNK_CHECK_GC(152);
     py::print(py::format(tmp_1, "|", tmp_3, "|", py::format_str(tmp_4, "<3"), "|"));
             SNK_DROP(tmp_1, tmp_3, tmp_4); SNK_CHECK_GC(152);
@@ -354,17 +348,16 @@ void surrogates()
     SNK_DEF("surrogates", 164, void);
 
     str s = "a\355\240\200b\355\262\2007";
-            SNK_ROOTS(s, (str) tmp_1, (str) tmp_2, (str) value_1, (py::shadow::ErasedWide) held,
-                    (str) t);
+            SNK_ROOTS(s, (str) tmp_1, (str) value_1, (py::shadow::ErasedWide) held, (str) t);
     py::print(py::len(s), py::repr(s), py::repr("\355\277\277\355\257\277"));  SNK_CHECK_GC(166);
     // L167: for t in [s, "xy" + chr(0xD800), chr(0xDC00) * 3 + "z", "\udfff\udbff"]:
     //           try:
     //               print(t)
     //           except UnicodeEncodeError as e:
     //               print("UnicodeEncodeError", e)
-    str tmp_1 = py::chr(55296);  SNK_KEEP(tmp_1); SNK_CHECK_GC(167);
-    str tmp_2 = py::chr(56320);  SNK_KEEP(tmp_2); SNK_CHECK_GC(167);
-    str value_1 = tmp_2 * 3;  SNK_KEEP(value_1); SNK_DROP(tmp_2); SNK_CHECK_GC(167);
+    str tmp_1 = py::chr(55296);  SNK_KEEP(tmp_1); SNK_CHECK(167);
+    str tmp_2 = py::chr(56320);  SNK_CHECK(167);
+    str value_1 = tmp_2 * 3;  SNK_KEEP(value_1); SNK_CHECK_GC(167);
     {
         auto&& held = list<str>{s, "xy" + tmp_1, value_1 + "z", "\355\277\277\355\257\277"};
                 SNK_KEEP(held); SNK_GC();
@@ -383,7 +376,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    runtime_hunt::float_pow();  SNK_CHECK_GC(174);
+    runtime_hunt::float_pow();  SNK_CHECK(174);
     runtime_hunt::dict_iteration();  SNK_CHECK(175);
     runtime_hunt::bytearray_slices();  SNK_CHECK(176);
     runtime_hunt::dataclass_repr();  SNK_CHECK(177);

@@ -91,30 +91,27 @@ void main()
     list<A*> xs{py::init(py::make<A>(), 3), py::init(py::make<A>(), 1), py::init(py::make<A>(), 2)};
     // L23: print([x.n for x in sorted(xs)], min(xs).n, max(A(1), A(5)).n)
     list<Int> comp = list<Int>::to_fill();
-            SNK_ROOTS(xs, comp, (list<A*>) tmp_1, (A*) x, (A*) tmp_2, (A*) tmp_3,
-                    (list<Int>) comp_2, (A*) x_2, (list<str>) comp_3, (list<B*>) tmp_4, (B*) x_3,
-                    (list<Int>) comp_4, (list<Base*>) tmp_5, (Base*) x_4);
+            SNK_ROOTS(xs, comp, (list<str>) comp_3, (list<Int>) comp_4);
     list<A*> tmp_1 = py::sorted_less(xs, lambda_closure_0{}, false);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
-    for (A* x : tmp_1) {  SNK_KEEP(x); SNK_GC_POLL(23);
+            SNK_CHECK(23); SNK_GC_WITH(tmp_1);
+    for (A* x : tmp_1) {  SNK_GC_WITH(tmp_1, x); SNK_POLL(23);
         comp.append(py::small(x->n));
     }
-            SNK_DROP(tmp_1);
-    A* tmp_2 = py::list_min_less(xs, lambda_closure_1{});  SNK_KEEP(tmp_2); SNK_CHECK_GC(23);
-    std::int64_t snk_u_1 = tmp_2->n;  SNK_DROP(tmp_2);
+    A* tmp_2 = py::list_min_less(xs, lambda_closure_1{});  SNK_CHECK(23); SNK_GC_WITH(tmp_2);
+    std::int64_t snk_u_1 = tmp_2->n;
     list<A*> snk_u = list<A*>{py::init(py::make<A>(), 1), py::init(py::make<A>(), 5)};
     fn<bool(A*, A*)> snk_u_2 = lambda_closure_2{};
-    A* tmp_3 = py::list_max_less(snk_u, snk_u_2);  SNK_KEEP(tmp_3); SNK_CHECK_GC(23);
-    std::int64_t snk_u_3 = tmp_3->n;  SNK_DROP(tmp_3);
+    A* tmp_3 = py::list_max_less(snk_u, snk_u_2);  SNK_CHECK(23); SNK_GC_WITH(tmp_3);
+    std::int64_t snk_u_3 = tmp_3->n;
     py::print(comp, snk_u_1, snk_u_3);  SNK_DROP(comp); SNK_CHECK_GC(23);
     xs.sort_less(lambda_closure_3{}, true);  SNK_CHECK_GC(24);
     // L25: print([x.n for x in xs])
-    list<Int> comp_2 = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp_2);
-    for (A* x_2 : xs) {  SNK_KEEP(x_2); SNK_GC_POLL(25);
+    list<Int> comp_2 = list<Int>::with_room(py::room_of(xs));
+    for (A* x_2 : xs) {  SNK_GC_WITH(comp_2, x_2); SNK_POLL(25);
         comp_2.append(py::small(x_2->n));
     }
             SNK_DROP(xs);
-    py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(25);
+    py::print(comp_2);  SNK_CHECK_GC(25);
     // L26: print([x.name for x in sorted([B(2, "two"), B(1, "one"), B(2, "again")])])
     list<str> comp_3 = list<str>::to_fill();  SNK_KEEP(comp_3);
     B* b_1 = py::init(py::make<B>(), 2, "two");  SNK_CHECK(26);
@@ -122,11 +119,10 @@ void main()
     B* b_3 = py::init(py::make<B>(), 2, "again");  SNK_CHECK(26);
     list<B*> snk_u_4 = list<B*>{b_1, b_2, b_3};
     fn<bool(B*, B*)> snk_u_5 = lambda_closure_4{};
-    list<B*> tmp_4 = py::sorted_less(snk_u_4, snk_u_5, false);  SNK_KEEP(tmp_4); SNK_CHECK_GC(26);
-    for (B* x_3 : tmp_4) {  SNK_KEEP(x_3); SNK_GC_POLL(26);
+    list<B*> tmp_4 = py::sorted_less(snk_u_4, snk_u_5, false);  SNK_CHECK(26); SNK_GC_WITH(tmp_4);
+    for (B* x_3 : tmp_4) {  SNK_GC_WITH(tmp_4, x_3); SNK_POLL(26);
         comp_3.append(x_3->name);
     }
-            SNK_DROP(tmp_4);
     py::print(comp_3);  SNK_DROP(comp_3); SNK_CHECK_GC(26);
     // L27: mixed: list[Base] = [B(4, "four"), A(2), Base(3)]
     B* b_4 = py::init(py::make<B>(), 4, "four");  SNK_CHECK(27);
@@ -134,11 +130,10 @@ void main()
     // L28: print([x.n for x in sorted(mixed)])
     list<Int> comp_4 = list<Int>::to_fill();  SNK_KEEP(comp_4);
     list<Base*> tmp_5 = py::sorted_less(mixed, lambda_closure_5{}, false);
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(28);
-    for (Base* x_4 : tmp_5) {  SNK_KEEP(x_4); SNK_GC_POLL(28);
+            SNK_CHECK(28); SNK_GC_WITH(tmp_5);
+    for (Base* x_4 : tmp_5) {  SNK_GC_WITH(tmp_5, x_4); SNK_POLL(28);
         comp_4.append(py::small(x_4->n));
     }
-            SNK_DROP(tmp_5);
     py::print(comp_4);  SNK_DROP(comp_4); SNK_CHECK_GC(28);
 }
 
@@ -147,7 +142,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    sorting_inherited::main();  SNK_CHECK_GC(31);
+    sorting_inherited::main();  SNK_CHECK(31);
 }
 
 // The module's initialisation (sorting_inherited.py's top): it runs once, at the first import of

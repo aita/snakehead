@@ -63,7 +63,7 @@ void default_(Any errs = Any::of_type(&py::dyn::omitted));
 struct w_closure_7 {
     Any times;
     Any f;
-    py::Cell<Any>* exc;
+    Any exc;
     Any operator()(tuple_of<Any> _dyn_a);
 
     void trace_fields(py::Tracer& t) const;
@@ -72,14 +72,14 @@ struct w_closure_7 {
 // L72: def deco(f):
 struct deco_closure_8 {
     Any times;
-    py::Cell<Any>* exc;
+    Any exc;
     Any operator()(Any f);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L71: def retry(times, exc=Exception):
-Any retry(Any times, Any exc_arg = Any::of_type(&py::dyn::omitted));
+Any retry(Any times, Any exc = Any::of_type(&py::dyn::omitted));
 
 }  // namespace snk::dynamic_except_computed
 
@@ -94,6 +94,7 @@ export namespace snk::dynamic_except_computed {
 
 // L25: lambda:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -101,6 +102,7 @@ struct lambda_closure_0 {
 
 // L25: lambda:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -108,6 +110,7 @@ struct lambda_closure_1 {
 
 // L25: lambda:
 struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -115,6 +118,7 @@ struct lambda_closure_2 {
 
 // L26: lambda:
 struct lambda_closure_3 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -122,6 +126,7 @@ struct lambda_closure_3 {
 
 // L26: lambda:
 struct lambda_closure_4 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -129,6 +134,7 @@ struct lambda_closure_4 {
 
 // L26: lambda:
 struct lambda_closure_5 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -136,6 +142,7 @@ struct lambda_closure_5 {
 
 // L26: lambda:
 struct lambda_closure_6 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;

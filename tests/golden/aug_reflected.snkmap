@@ -44,7 +44,7 @@ f 198 202 31 __iter__
 210 54 return h
 f 206 211 52 noisy
 214 62 def main() -> None:
-236 63 s = "ab"
+228 63 s = "ab"
 237 64 s *= More(3)
 238 65 print(s)
 239 66 h = Holder()

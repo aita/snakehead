@@ -26,11 +26,11 @@ SNK_SMALL str answer(bool ok)
     SNK_DEF("answer", 2, str);
 
     // L3: return "ny"[ok] + ["no", "yes"][ok] + ("off", "on")[ok]
-    str item_1{};  SNK_ROOTS(item_1, (str) tmp_1, (str) tmp_2);
-    SNK_REQUIRE(str("ny").item(Int(ok), item_1), 3);  SNK_KEEP(item_1); SNK_GC();
-    str tmp_1 = list<str>{"no", "yes"}.unchecked(Int(ok).value());  SNK_KEEP(tmp_1);
+    str item_1{};
+    SNK_REQUIRE(str("ny").item(Int(ok), item_1), 3);  SNK_GC_WITH(item_1);
+    str tmp_1 = list<str>{"no", "yes"}.unchecked(Int(ok).value());  SNK_ROOTS(item_1, tmp_1);
     str tmp_2 = py::tuple_index(std::pair<str, str>{"off", "on"}, Int(ok));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(3);
+            SNK_CHECK(3); SNK_GC_WITH(tmp_2);
     return py::format(item_1, tmp_1, tmp_2);
 }
 
@@ -43,7 +43,7 @@ void snk_h_top()
     index_bool::xs.set_unchecked(Int(py::len(index_bool::xs) > 1).value(), 5);
             SNK_ROOTS((str) answer_1, (str) answer_2, (Int) item_1);
     // L8: print(answer(True), answer(False), xs, b"ab"[xs == [1, 5]])
-    str answer_1 = index_bool::answer(true);  SNK_KEEP(answer_1); SNK_CHECK_GC(8);
+    str answer_1 = index_bool::answer(true);  SNK_KEEP(answer_1); SNK_CHECK(8);
     str answer_2 = index_bool::answer(false);  SNK_KEEP(answer_2); SNK_CHECK(8);
     Int item_1{};
     SNK_REQUIRE(py::bytes_literal<"ab">().item(Int(py::py_eq(index_bool::xs, list<Int>{1, 5})),

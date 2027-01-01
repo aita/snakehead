@@ -31,45 +31,45 @@ c 137 163 21 gen2
 199 12 return out
 f 191 200 7 lines
 203 42 def main() -> None:
-214 43 try:
-215 44 for v in gen(0):
-218 45 print(v)
-l 215 221
-223 47 print(lines(e.__traceback__))
-l 222 226
-227 48 try:
-228 49 for v in gen2(0):
-231 50 print(v)
-l 228 234
-236 52 print(lines(e.__traceback__))
-l 235 239
-240 53 g = gen(0)
-241 54 try:
-243 55 print(next(g))
-246 56 print(next(g))
-l 242 248
-250 58 print(lines(e.__traceback__))
-l 249 253
-254 59 try:
-255 60 with Guard():
-259 61 print(1 // 0)
-l 257 262
-264 60 with Guard():
-l 255 265
-267 63 print(lines(e.__traceback__))
-l 266 270
-271 64 with Guard():
-274 65 print("fine")
-l 273 275
-277 64 with Guard():
-278 66 try:
-279 67 with BadEnter():
-282 68 print("no")
-l 281 283
-285 67 with BadEnter():
-l 279 286
-288 70 print(lines(e.__traceback__))
-l 287 291
-f 204 292 42 main
-295 73 main()
-f 296 300 1 <module>
+212 43 try:
+213 44 for v in gen(0):
+216 45 print(v)
+l 213 219
+221 47 print(lines(e.__traceback__))
+l 220 224
+225 48 try:
+226 49 for v in gen2(0):
+229 50 print(v)
+l 226 232
+234 52 print(lines(e.__traceback__))
+l 233 237
+238 53 g = gen(0)
+239 54 try:
+241 55 print(next(g))
+244 56 print(next(g))
+l 240 246
+248 58 print(lines(e.__traceback__))
+l 247 251
+252 59 try:
+253 60 with Guard():
+257 61 print(1 // 0)
+l 255 260
+262 60 with Guard():
+l 253 263
+265 63 print(lines(e.__traceback__))
+l 264 268
+269 64 with Guard():
+272 65 print("fine")
+l 271 273
+275 64 with Guard():
+276 66 try:
+277 67 with BadEnter():
+280 68 print("no")
+l 279 281
+283 67 with BadEnter():
+l 277 284
+286 70 print(lines(e.__traceback__))
+l 285 289
+f 204 290 42 main
+293 73 main()
+f 294 298 1 <module>

@@ -90,6 +90,11 @@ struct Point : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int x, Int y);
+    inline void init_fresh_(Int x, Int y)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+        this->y = py::stored_fresh<Int>(this, y);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -114,6 +119,12 @@ struct Segment : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Point* a, Point* b, double weight = 1.0);
+    inline void init_fresh_(Point* a, Point* b, double weight = 1.0)
+    {
+        this->a.fresh(a);
+        this->b.fresh(b);
+        this->weight = weight;
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -137,6 +148,11 @@ struct Team : Object {
 
     // (the __init__ @dataclass generates)
     void init_(list<Point*> members, std::pair<Int, str> tag);
+    inline void init_fresh_(list<Point*> members, std::pair<Int, str> tag)
+    {
+        this->members = py::stored_fresh<list<Point*>>(this, members);
+        this->tag = py::stored_fresh<std::pair<Int, str>>(this, tag);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

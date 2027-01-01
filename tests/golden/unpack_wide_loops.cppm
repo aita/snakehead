@@ -41,6 +41,15 @@ struct Row : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str a, str b, str c, str d, str e, str f);
+    inline void init_fresh_(str a, str b, str c, str d, str e, str f)
+    {
+        this->a = py::stored_fresh<str>(this, a);
+        this->b = py::stored_fresh<str>(this, b);
+        this->c = py::stored_fresh<str>(this, c);
+        this->d = py::stored_fresh<str>(this, d);
+        this->e = py::stored_fresh<str>(this, e);
+        this->f = py::stored_fresh<str>(this, f);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

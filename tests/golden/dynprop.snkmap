@@ -1,125 +1,120 @@
 snakehead-sourcemap 1
 file box.cppm box.py
-53 7 class Box:
-77 29 class Loud(Box):
+63 7 class Box:
+87 29 class Loud(Box):
+101 40 def store(o: Any, value: Any) -> None:
+106 41 o.level = value
+f 102 107 40 store
+110 44 def by_name(o: Any, name: str, value: Any) -> None:
+114 45 setattr(o, name, value)
+f 111 116 44 by_name
+122 52 def other(n: int) -> Any:
+126 53 return [n] if n else None
+f 123 127 52 other
 file box.impl.cpp box.py
-28 8 def __init__(self) -> None:
-32 9 self._level: str | None = "a"
-33 10 self.stores: int = 0
-34 11 self.anything: Any = None
-f 29 35 8 __init__
-38 14 def level(self) -> str | None:
-40 15 return self._level
-44 18 def level(self, value: str | None) -> None:
-48 19 if value == "bad":
-50 20 raise ValueError("no such level")
-52 21 self.stores += 1
-53 22 self._level = value
-f 45 54 18 level
-57 25 def fixed(self) -> int:
-59 26 return 5
-63 31 def level(self) -> str | None:
-67 32 return "loud " + str(self._level)
-f 64 68 31 level
-71 35 def level(self, value: str | None) -> None:
-73 36 self.stores += 10
-74 37 self._level = value
-78 40 def store(o: Any, value: Any) -> None:
-83 41 o.level = value
-f 79 84 40 store
-87 44 def by_name(o: Any, name: str, value: Any) -> None:
-91 45 setattr(o, name, value)
-f 88 93 44 by_name
-96 48 def row(n: int) -> Any:
-101 49 return tuple([i * i if i % 2 else str(i) for i in range(n)])
-f 97 138 48 row
-141 52 def other(n: int) -> Any:
-145 53 return [n] if n else None
-f 142 146 52 other
-g 188
-189 53 return [n] if n else None
+26 8 def __init__(self) -> None:
+30 9 self._level: str | None = "a"
+31 10 self.stores: int = 0
+32 11 self.anything: Any = None
+f 27 33 8 __init__
+36 14 def level(self) -> str | None:
+38 15 return self._level
+42 18 def level(self, value: str | None) -> None:
+46 19 if value == "bad":
+48 20 raise ValueError("no such level")
+50 21 self.stores += 1
+51 22 self._level = value
+f 43 52 18 level
+55 25 def fixed(self) -> int:
+57 26 return 5
+61 31 def level(self) -> str | None:
+65 32 return "loud " + str(self._level)
+f 62 66 31 level
+69 35 def level(self, value: str | None) -> None:
+71 36 self.stores += 10
+72 37 self._level = value
+76 48 def row(n: int) -> Any:
+81 49 return tuple([i * i if i % 2 else str(i) for i in range(n)])
+f 77 117 48 row
+g 159
+160 49 return tuple([i * i if i % 2 else str(i) for i in range(n)])
 file dynprop.cppm dynprop.py
 0 86 main()
 68 71 b.anything = lambda x: x
 file dynprop.impl.cpp dynprop.py
 0 86 main()
 29 8 def shown(v: Any) -> str:
-36 9 if isinstance(v, tuple):
-38 10 out = [f"{len(v)}"]
-46 11 for i in range(len(v)):
-60 12 x = v[i]
-64 13 if isinstance(x, int):
-66 14 out.append(f"int {x}")
-69 15 elif isinstance(x, str):
-71 16 out.append(f"str {x}")
-82 12 x = v[i]
-86 13 if isinstance(x, int):
-88 14 out.append(f"int {x}")
-91 15 elif isinstance(x, str):
-93 16 out.append(f"str {x}")
-101 17 return " ".join(out) + (" " + str(len(v[1:3])) if len(v) > 1 else "")
-115 18 if isinstance(v, list):
-116 19 return "list"
-119 20 return "none"
-f 30 120 8 shown
-123 23 def member(v: tuple[Any, ...] | str | None) -> str:
-127 24 if isinstance(v, tuple):
-128 25 return f"tuple of {len(v)}"
-130 26 return "no tuple"
-f 124 131 23 member
-134 29 def packed(*xs: Any) -> tuple[Any, ...]:
-136 30 return xs
-140 33 def twice(n: int) -> int:
-142 34 return 2 * n
-146 37 def stores(b: box.Box) -> None:
-150 38 b.level = "one"
-154 39 print(b.level, b.stores)
-156 40 b.level = None
-158 41 print(b.level, b.stores)
-160 42 box.store(b, "two")
-161 43 box.by_name(b, "level", "three")
-163 44 print(b.level, b.stores)
-165 45 for turn in range(4):
-168 46 try:
-169 47 if turn == 0:
-170 48 b.level = "bad"
-171 49 elif turn == 1:
-172 50 box.store(b, "bad")
-173 51 elif turn == 2:
-174 52 box.by_name(b, "fixed", 1)
-176 54 box.by_name(b, "fixed", "x")
-178 55 print("no error")
-l 169 179
-180 57 print("ValueError", e)
-l 180 181
-182 59 print("AttributeError", e)
-l 182 183
-187 60 print(b.level, b.stores, b.fixed)
-f 147 190 37 stores
-192 71 b.anything = lambda x: x
-198 63 def main() -> None:
-203 64 stores(box.Box())
-209 65 stores(box.Loud())
-212 66 for n in range(4):
-216 67 print(shown(box.row(n)), shown(box.other(n)))
-224 68 print(member(packed(1, "x")), member("text"), member(None))
-235 69 b = box.Box()
-237 70 b.anything = twice
-g 242
-243 70 b.anything = twice
-247 71 b.anything = lambda x: x
-g 251
-252 71 b.anything = lambda x: x
-256 72 b.anything = box.Loud
-257 73 b.anything = [(1, "a"), (2, "b")]
-260 74 held = b.anything
-261 75 if isinstance(held, list):
-263 76 print(shown(held[1]))
-270 77 v = box.row(2)
-271 78 if isinstance(v, tuple):
-272 79 try:
-274 80 print(shown(v[2]))
-l 273 279
-281 82 print(e)
-l 280 283
-f 199 286 63 main
+35 9 if isinstance(v, tuple):
+37 10 out = [f"{len(v)}"]
+45 11 for i in range(len(v)):
+51 12 x = v[i]
+55 13 if isinstance(x, int):
+57 14 out.append(f"int {x}")
+60 15 elif isinstance(x, str):
+62 16 out.append(f"str {x}")
+69 17 return " ".join(out) + (" " + str(len(v[1:3])) if len(v) > 1 else "")
+83 18 if isinstance(v, list):
+84 19 return "list"
+87 20 return "none"
+f 30 88 8 shown
+91 23 def member(v: tuple[Any, ...] | str | None) -> str:
+95 24 if isinstance(v, tuple):
+96 25 return f"tuple of {len(v)}"
+98 26 return "no tuple"
+f 92 99 23 member
+102 29 def packed(*xs: Any) -> tuple[Any, ...]:
+104 30 return xs
+108 33 def twice(n: int) -> int:
+110 34 return 2 * n
+114 37 def stores(b: box.Box) -> None:
+118 38 b.level = "one"
+122 39 print(b.level, b.stores)
+124 40 b.level = None
+126 41 print(b.level, b.stores)
+128 42 box.store(b, "two")
+129 43 box.by_name(b, "level", "three")
+131 44 print(b.level, b.stores)
+133 45 for turn in range(4):
+136 46 try:
+137 47 if turn == 0:
+138 48 b.level = "bad"
+139 49 elif turn == 1:
+140 50 box.store(b, "bad")
+141 51 elif turn == 2:
+142 52 box.by_name(b, "fixed", 1)
+144 54 box.by_name(b, "fixed", "x")
+146 55 print("no error")
+l 137 147
+148 57 print("ValueError", e)
+l 148 149
+150 59 print("AttributeError", e)
+l 150 151
+155 60 print(b.level, b.stores, b.fixed)
+f 115 158 37 stores
+160 71 b.anything = lambda x: x
+166 63 def main() -> None:
+171 64 stores(box.Box())
+177 65 stores(box.Loud())
+180 66 for n in range(4):
+184 67 print(shown(box.row(n)), shown(box.other(n)))
+192 68 print(member(packed(1, "x")), member("text"), member(None))
+203 69 b = box.Box()
+205 70 b.anything = twice
+g 210
+211 70 b.anything = twice
+215 71 b.anything = lambda x: x
+g 219
+220 71 b.anything = lambda x: x
+224 72 b.anything = box.Loud
+225 73 b.anything = [(1, "a"), (2, "b")]
+228 74 held = b.anything
+229 75 if isinstance(held, list):
+231 76 print(shown(held[1]))
+238 77 v = box.row(2)
+239 78 if isinstance(v, tuple):
+240 79 try:
+242 80 print(shown(v[2]))
+l 241 247
+249 82 print(e)
+l 248 251
+f 167 254 63 main

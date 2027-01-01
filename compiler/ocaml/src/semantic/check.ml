@@ -348,7 +348,7 @@ let typed_lambdas : (string * int * int, unit) Hashtbl.t = Hashtbl.create 16
 let stmt_call : A.expr option ref = ref None   (* the expression that is the statement being checked *)
 let not_starred (e : A.expr) = match e.desc with A.Starred _ -> false | _ -> true
 
-let displays_any expected = dynamic_now () && (expected <> None || !any_display || not (mixed_now ()))
+let displays_any (expected : ty option) = dynamic_now () && (expected <> None || !any_display || not (mixed_now ()))
 
 (* CPython's texts where None is what an item is stored into or deleted from *)
 let no_item_assignment = "'NoneType' object does not support item assignment"
@@ -432,7 +432,7 @@ let rec of_inner_class loc (c : cls) attr =
 
 (* (Crossing.ask: where the parts of this knot ask one another) *)
 let rec check_expr fs ?expected (e : A.expr) : expr =
-  Crossing.ask fs (Expr (e, expected)) (fun () ->
+  Crossing.ask fs (Expr (e, expected)) Crossing.an_expr (fun () ->
       let x = checked fs ?expected e in
       (match x.e with Call (Func f, _, _) when gc_function "collect" f -> collected_count x.loc | _ -> ());
       none_of_call ?expected x)
@@ -484,7 +484,7 @@ and as_callable fs (x : expr) (c : cls) pts r =
     mk (CallValue (outer, [ x ], [ 0 ])) (TFunc (pts, r)) loc
 
 (* an expression that is a statement: a call of it may return nothing *)
-and check_statement fs ?expected (e : A.expr) : expr = Crossing.ask fs (Expr (e, expected)) (fun () -> checked fs ?expected e)
+and check_statement fs ?expected (e : A.expr) : expr = Crossing.ask fs (Expr (e, expected)) Crossing.an_expr (fun () -> checked fs ?expected e)
 
 and checked fs ?expected (e : A.expr) : expr =
   let outer = !Types.scope in
@@ -1564,7 +1564,7 @@ and none_probe fs (e : A.expr) = match check_expr fs e with x when may_be_none x
 
 (* What [none] makes of a statement or an expression of dynamic code on a `T | None`, or else what [plain] does. A
    module whose types all are known passes as typed code does, and is the same with the marker: [plain] first there *)
-and none_or_plain : 'a. (unit -> 'a option) -> (unit -> 'a) -> 'a = fun none plain ->
+and none_or_plain (none : unit -> stmt list option) (plain : unit -> stmt list) : stmt list =
   if not (types_looked_for ()) then plain ()
   else if mixed_now () || !typed_only then (match none () with Some r -> r | None -> plain ())
   else match plain () with
@@ -2305,7 +2305,7 @@ and expr_stmt (x : expr) loc =
   | _ -> [ mk_stmt (ExprStmt x) loc ]
 
 (* A condition: any value Python takes as true or false. *)
-and check_cond fs (e : A.expr) : expr = Crossing.ask fs (Cond e) (fun () -> check_cond_ fs e)
+and check_cond fs (e : A.expr) : expr = Crossing.ask fs (Cond e) Crossing.an_expr (fun () -> check_cond_ fs e)
 
 (* The condition [e], checked to [x]: where it is a call of a function whose result is a TypeIs[T], with a name or a path of names
    as the first argument, that one is a T where it holds and none where it does not. The function is not believed alone, since
@@ -2347,11 +2347,11 @@ and told fs (e : A.expr) (x : expr) : expr =
               (mk (Local v) TBool loc, mk_stmt (Assign (v, value)) loc, v) in
             let said, call, _ = hidden "said" x and is, asked, answer = hidden "is" test in
             let t = match ts with [ t ] -> t | ts -> TUnion ts in
-            let wrong text =
-              mk_stmt (Raise (Some (check_expr fs (A.mk (A.Call (a_name "TypeError" loc, [ A.mk (A.Constant (A.Str (Printf.sprintf text name (ty_name t)))) loc ], [])) loc)), None)) loc in
+            let wrong gave =
+              mk_stmt (Raise (Some (check_expr fs (A.mk (A.Call (a_name "TypeError" loc, [ A.mk (A.Constant (A.Str (Printf.sprintf "%s() gave %s TypeIs[%s]" name gave (ty_name t)))) loc ], [])) loc)), None)) loc in
             let c = mk (Comp ([ call; asked;
-                                mk_stmt (If (mk (And [ said; mk (Not is) TBool loc ]) TBool loc, [ wrong "%s() gave True for a value that is not of its TypeIs[%s]" ], [])) loc;
-                                mk_stmt (If (mk (And [ is; mk (Not said) TBool loc ]) TBool loc, [ wrong "%s() gave False for a value of its TypeIs[%s]" ], [])) loc ],
+                                mk_stmt (If (mk (And [ said; mk (Not is) TBool loc ]) TBool loc, [ wrong "True for a value that is not of its" ], [])) loc;
+                                mk_stmt (If (mk (And [ is; mk (Not said) TBool loc ]) TBool loc, [ wrong "False for a value of its" ], [])) loc ],
                               answer)) TBool loc in
             Narrow.told_by := (c, test) :: !Narrow.told_by;
             c
@@ -5286,7 +5286,7 @@ and re_find fs name (args : A.expr list) (kws : A.keyword list) : (A.expr * A.ex
   | _ -> None
 
 and check_call fs ?expected loc (f : A.expr) args kws : expr =
-  Crossing.ask fs (Call (loc, f, args, kws, expected)) (fun () ->
+  Crossing.ask fs (Call (loc, f, args, kws, expected)) Crossing.an_expr (fun () ->
       if not (dynamic_now ()) || Stdmods.in_std_module () then check_any_call fs ?expected loc f args kws
       else if kws = [] && not (spreads_args args kws) && few_or_many fs f args <> None then
         wrong_arguments fs loc f args kws (loc, Option.get (few_or_many fs f args))
@@ -8420,7 +8420,7 @@ and instance_of fs loc (x : expr) (c : cls) (t : A.expr) =
      from; nothing says which, so it narrows nothing (mypy: Box[Any]) *)
   let subclass c d = if d.tparams = [] then subclass c d else List.exists (fun a -> generic_of a == d) (c :: strict_ancestors c) in
   if d.value then error t.A.loc "isinstance() with the value dataclass %s: an object of %s is never one" d.cname c.cname;
-  if (not (Hir.subclass c d || Hir.subclass d c)) && derives d c && (c.tparams <> [] || List.exists has_type_var c.targs) then
+  if (not (Hir.subclass c d || Hir.subclass d c || subclass c d)) && derives d c && (c.tparams <> [] || List.exists has_type_var c.targs) then
     error t.A.loc "isinstance() of a %s with %s, a class deriving from an instance of %s, is not supported yet where its type arguments are type parameters"
       (ty_name x.ty) d.cname (generic_of c).cname;
   if is_protocol c then mk (InstanceOf (x, d)) TBool loc   (* the object it was made from (Cnames.object_of) *)
@@ -10819,7 +10819,7 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
   if vararg = None && List.length args > npos then error loc "%s takes %d argument(s), not %d" name npos (List.length args);
   (* each argument with its parameter, in source order: a value for it, one item of *args
      (`Item) or a list or tuple spread into *args (`Spread) *)
-  let positional = List.mapi (fun j (a : A.expr) ->
+  let positional : (int * A.expr * [ `Item | `One | `Spread ]) list = List.mapi (fun j (a : A.expr) ->
       match a.desc with
       | A.Starred s when j >= npos && vararg <> None -> (Option.get vararg, s, `Spread)
       | A.Starred s -> error s.loc "a * argument filling parameters by position in a call of the generic function %s is not supported yet" name
@@ -10931,7 +10931,7 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
   (* a lambda whose parameter types are still open, or a generic function given as a value, is
      checked after the other arguments, which may fix them (takewhile(lambda x: x < 5, xs)); the
      arguments keep their order otherwise *)
-  let pt_of i how =
+  let pt_of i (how : [ `Item | `One | `Spread ]) =
     let p = List.nth params i in
     match rename (if how = `One then p.pty else item_ty p.pty) with
     | TVar m when (match List.assoc_opt m !bound with Some b -> Implicit.is_placeholder b | None -> false) -> TVar m
@@ -11375,8 +11375,8 @@ and percent_format fs loc (fmt : string) (b : expr) : expr =
   (* the arguments: a tuple's items (written out, or read from a tuple value evaluated once), a
      dict's for %(name) conversions, or the one value *)
   let keyed = ref false and positional = ref false in
-  ignore (Format_parse.percent loc fmt ~lit:ignore ~conversion:(fun (c : Format_parse.conversion) ->
-      if c.key <> None then keyed := true else positional := true));
+  ignore (Format_parse.percent loc fmt ~lit:(fun _ -> false) ~conversion:(fun (c : Format_parse.conversion) ->
+      if c.key <> None then keyed := true else positional := true; false));
   if !keyed && !positional then error loc "%%(name) conversions mixed with positional ones are not supported";
   let pre = ref [] in
   let mapping, args = match (b.e, b.ty) with
@@ -11394,8 +11394,8 @@ and percent_format fs loc (fmt : string) (b : expr) : expr =
   (* a * width or precision takes an argument before the value: the arguments are evaluated
      first, in order, as CPython builds the tuple before formatting *)
   let stars = ref false in
-  ignore (Format_parse.percent loc fmt ~lit:ignore ~conversion:(fun (c : Format_parse.conversion) ->
-      if c.star_width || c.star_precision then stars := true));
+  ignore (Format_parse.percent loc fmt ~lit:(fun _ -> false) ~conversion:(fun (c : Format_parse.conversion) ->
+      if c.star_width || c.star_precision then stars := true; false));
   (* so are they where the text of one that is not the last may run the program's code, but for a format that CPython
      compiles as an f-string *)
   let in_turn = match b.e with TupleLit xs -> Format_parse.as_fstring fmt = Some (List.length xs) | _ -> false in
@@ -11641,9 +11641,9 @@ and call_value fs loc (c : expr) (args : A.expr list) kws =
 and closure_scope ?(gen_elt = None) fs ~ret params body =
   { (make_scope ~function_scope:true fs.menv ~self_cls:fs.self_cls ~ret ~in_init:false ~gen_elt params body) with outer = Some fs }
 
-(* A closure checked in [inner]: each outer local it reads must be assigned once (a parameter,
-   or one assignment outside loops), so that reading its value when the closure is made gives
-   what CPython reads when it runs. *)
+(* A closure checked in [inner]: an outer local it reads that is not assigned again once it is made
+   (H1.Walk.assigned_after) is captured by its value, as that is what CPython reads when it runs; any
+   other through its cell. *)
 and make_closure fs inner name loc params ret body =
   List.iter (fun (v : var) ->
       let rec owner s =
@@ -11659,7 +11659,7 @@ and make_closure fs inner name loc params ret body =
         let n = W.assignments s.body_ast v.vname + (if List.mem v.vname s.param_names then 1 else 0) in
         (* assigned again after the closure is made: it reads the variable's cell, as CPython
            reads the variable when it runs; nonlocal in the closure: the closure writes it *)
-        if n > 1 || List.mem v.vname inner.nonlocals then box fs loc v)
+        if (n > 1 && W.assigned_after s.body_ast v.vname loc) || List.mem v.vname inner.nonlocals then box fs loc v)
     inner.captures;
   let fast = { A.fname = name; fargs = { A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = [];
                                           kwarg = None; defaults = [] };
@@ -12259,7 +12259,7 @@ and ensure_fields menv (c : cls) ~reader =
   let c = generic_of c in
   if not c.fields_done then begin
     let empties = !Implicit.empties in
-    Crossing.ask reader (Fields c) (fun () -> find_fields menv c ~reader);
+    ignore (Crossing.ask reader (Fields c) Crossing.nothing (fun () -> find_fields menv c ~reader; true));
     Implicit.empties := empties   (* (those of its __init__ have hints there) *)
   end
 
@@ -12411,7 +12411,7 @@ and declare_var fs (loc : A.loc) name ty =
     if Hashtbl.mem fs.cells name then box fs loc v;
     v
 
-and check_block fs (body : A.stmt list) = Crossing.ask fs (Block body) (fun () -> check_block_ fs body)
+and check_block fs (body : A.stmt list) = Crossing.ask fs (Block body) Crossing.stmts (fun () -> check_block_ fs body)
 
 and check_block_ fs (body : A.stmt list) =
   match body with
@@ -12814,13 +12814,13 @@ and fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~(self_cls : cls option)
     restore ();
     Implicit.empties := empties;   (* (those of its body have hints there: none for what calls it) *)
     (* (one that failed in an attempt whose error was caught is checked again: its error, at its place, is told of there) *)
-    let error loc = if runs_on () then Hashtbl.remove Implicit.instances key; error loc in
-    if Anys.lost ("result:" ^ key) then error loc "%s" Anys.cascade;
+    let forget () = if runs_on () then Hashtbl.remove Implicit.instances key; loc in
+    if Anys.lost ("result:" ^ key) then error (forget ()) "%s" Anys.cascade;
     let result = match gen with
       | Some _ -> (match i.yields with
           | Some y when gives || sent <> TNone -> TGen (y, sent, Option.value i.binding ~default:TNone)
           | Some y -> TIter y
-          | None -> error loc "cannot infer what %s yields: add a hint, e.g. `-> Iterator[int]`" name)
+          | None -> error (forget ()) "cannot infer what %s yields: add a hint, e.g. `-> Iterator[int]`" name)
       | None -> (match i.binding with Some t -> t | None -> TNone) in
     (* (it is checked again with the guess, and so is what read it. One that names a type which waits for a record has that one's
        number in this run, which only a run from the start gives again) *)
@@ -12833,14 +12833,14 @@ and fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~(self_cls : cls option)
       | Some t when gen = None && not (runs_on ()) && Implicit.mentions_placeholder t && Implicit.find_guess ~by:i key = None && Hashtbl.mem Implicit.parts key ->
         guessed (Hashtbl.find Implicit.parts key)
       | Some t when Implicit.find_guess ~by:i key <> Some (ty_name t) -> guessed t
-      | Some _ -> error loc "cannot infer the result of %s: its recursive calls do not settle; add a hint" name
+      | Some _ -> error (forget ()) "cannot infer the result of %s: its recursive calls do not settle; add a hint" name
       | None when Implicit.find_guess ~by:i key = None && Hashtbl.mem Implicit.parts key -> guessed (Hashtbl.find Implicit.parts key)
-      | None -> error loc "cannot infer the result of %s: every return waits on a recursive call; add a hint, e.g. `-> int`" name
+      | None -> error (forget ()) "cannot infer the result of %s: every return waits on a recursive call; add a hint, e.g. `-> int`" name
     end;
     (match Implicit.find_guess ~by:i key with
      (* (a result that holds the last guess gains a level each run, without end: each run slower than the last) *)
      | Some text when text <> ty_name result && type_depth result > 32 ->
-       error loc "cannot infer the result of %s: its recursive calls do not settle; add a hint" name
+       error (forget ()) "cannot infer the result of %s: its recursive calls do not settle; add a hint" name
      | Some text when text <> ty_name result -> guessed result
      | _ -> ());
     i.ret <- Some result;
@@ -13304,14 +13304,14 @@ and check_stmt fs (st : A.stmt) : stmt list =
   match W.choice st with
   | Some loop when Typed_loops.is_refused { S.s = S.Pass; sloc = loop.sloc } -> check_stmt fs loop
   | Some loop ->
-    (try Crossing.ask fs (Stmt st) (fun () -> check_unit fs st)
+    (try Crossing.ask fs (Stmt st) Crossing.stmts (fun () -> check_unit fs st)
      with Syntax.Diag.Error (l, m) when A.in_loop_copy l ->
        if Typed_loops.refuse l && !Dynamic.why then prerr_endline (Printf.sprintf "line %d: this loop is written once, for: %s" l.line m);
        Typed_loops.dropped := true;
        check_stmt fs loop)
   | None ->
     if Lazy.force Syntax.Check_counts.enabled then Syntax.Check_counts.statement ~std:(Stdmods.in_std_module ()) !cur_mod st.sloc.line st.sloc.col;
-    Crossing.ask fs (Stmt st) (fun () -> check_unit fs st)
+    Crossing.ask fs (Stmt st) Crossing.stmts (fun () -> check_unit fs st)
 
 (* The attributes of locals that evaluating [e] reads whatever its values are: (d, n) of d.n *)
 and surely_read (e : A.expr) : (string * string) list =
@@ -14185,7 +14185,7 @@ and check_ann_assign fs loc (target : A.expr) (ann : A.hint) (value : A.expr opt
     no_host_shadow loc c f;
     let x = into written (fun () -> expect_ty v.loc ~target:ty (check_expr fs ~expected:ty v)) in
     (match find_field c f with
-    | Some fld when !mono_init && (generic_of c).fields |> List.memq fld && equal_ty (member_ty c fld.fty) ty ->
+    | Some fld when !mono_init && List.memq fld (generic_of c).fields && equal_ty (member_ty c fld.fty) ty ->
       (* a combination of a constrained generic class's __init__: the class's field *)
       one (SetField (mk Self (TClass c) b.loc, c, fld, x))
     | Some fld when !Implicit.active && runs_on () && equal_ty (member_ty c fld.fty) ty ->
@@ -15736,7 +15736,7 @@ and own_dynamic_modules () = Hashtbl.fold (fun m () own -> own || not (Stdmods.i
    subject out before testing it further, sets a flag that the later cases test instead (CPython
    binds the captures before it runs the guard). *)
 and check_match fs loc (subject : A.expr) (cases : A.match_case list) =
-  Crossing.ask fs (Match (loc, subject, cases)) (fun () -> check_match_ fs loc subject cases)
+  Crossing.ask fs (Match (loc, subject, cases)) Crossing.stmts (fun () -> check_match_ fs loc subject cases)
 
 and check_match_ fs loc (subject : A.expr) (cases : A.match_case list) =
   let cases = covering_match fs subject cases in
@@ -16030,14 +16030,17 @@ and check_match_ fs loc (subject : A.expr) (cases : A.match_case list) =
     | Some (GClass d) ->
       let tests, c =
         match ty with
-        | TClass c when derives c d -> ([], c)
-        | TOptional (TClass c) when derives c d -> ([ MTest (a_cmp path A.IsNot (none l) l) ], c)
+        | TClass c when (derives c d || generic_of c == d) -> ([], c)
+        | TOptional (TClass c) when (derives c d || generic_of c == d) -> ([ MTest (a_cmp path A.IsNot (none l) l) ], c)
         (* (a Protocol's value: the object's class asked) *)
         | (TClass c | TOptional (TClass c)) when subclass d c || subclass d (generic_of c) || (is_protocol c && not d.value) -> ([ MTest (isinstance path ce l) ], d)
         | (TClass c | TOptional (TClass c)) when d.tparams <> [] && derives d c && ps = [] && kws = [] -> ([ MTest (isinstance path ce l) ], d)
         | (TClass c | TOptional (TClass c)) when derives d c && (c.tparams <> [] || List.exists has_type_var c.targs) ->
           error l "%s() on a %s, whose type arguments are type parameters, is not supported yet" n (ty_name ty)
         | TUnion ts when List.exists (function TClass m -> m == d | _ -> false) ts -> ([ MTest (isinstance path ce l) ], d)
+        (* a generic member class: the member, with what its parameters are *)
+        | TUnion ts when (match List.filter (function TClass m -> generic_of m == d | _ -> false) ts with [ _ ] -> true | _ -> false) ->
+          ([ MTest (isinstance path ce l) ], List.find_map (function TClass m when generic_of m == d -> Some m | _ -> None) ts |> Option.get)
         (* a subclass of a member class: isinstance narrows the subject to it *)
         | TUnion ts when List.exists (function TClass m -> not m.value && subclass d (generic_of m) | _ -> false) ts -> ([ MTest (isinstance path ce l) ], d)
         | TAny -> ([ MTest (isinstance path ce l) ], d)   (* the box's descriptor, by the subtype test *)
@@ -18619,8 +18622,13 @@ let made_again =
 (* [check ()], which checks the body of the function or method [name] of the module [md], defined at [loc]: not where the inference
    runs and one of its runs before found that it leaves nothing behind but numbers (Unchanged), which are counted as if it were *)
 let checked_once md name loc check =
-  match if !Implicit.active then Hashtbl.find_opt Unchanged.stamps md else None with
-  | None -> check ()
+  let later () =
+   Hashtbl.replace Unchanged.waiting (md, name, loc) (fun () ->
+       let closures = mctx.closures and method_closures = mctx.method_closures and now = reuse_counters () in
+       check ();
+       set_counters now; mctx.closures <- closures; mctx.method_closures <- method_closures) in
+ match if !Implicit.active then Hashtbl.find_opt Unchanged.stamps md else None with
+  | None -> if !Implicit.active && Unchanged.is_complete md loc then later () else check ()
   | Some stamp ->
     let from = reuse_counters () in
     let watched () =
@@ -18636,10 +18644,8 @@ let checked_once md name loc check =
         prerr_endline (Printf.sprintf "%s:%d: internal error: the check of %s.%s is not as it was in the run before" !Syntax.Diag.file loc.line md name)
     | Some counted ->
       set_counters (Array.map2 ( + ) from counted);
-      Hashtbl.replace Unchanged.waiting (md, name, loc) (fun () ->
-          let closures = mctx.closures and method_closures = mctx.method_closures and now = reuse_counters () in
-          check ();
-          set_counters now; mctx.closures <- closures; mctx.method_closures <- method_closures)
+      later ()
+    | None when Unchanged.is_complete md loc -> later ()
     | None -> Option.iter (Hashtbl.replace Unchanged.passed (stamp, name, loc)) (watched ())
 
 (* The bodies: the __init__s first (they define the fields), then the other methods, then the
@@ -18954,7 +18960,7 @@ let module_init ?keep menv mod_name ~loc stmts =
         mine.given_up <- true;
         top_scope := top; Narrow.top_rebound := rebound; mctx.closures <- closures;
         Hashtbl.reset pending_vars; Hashtbl.iter (Hashtbl.replace pending_vars) waiting;
-        from (); attempt () in
+        from.again (); attempt () in
     Fun.protect ~finally:(fun () -> Implicit.cur_root := root) attempt
   end
 
@@ -19038,6 +19044,32 @@ let check_init_order ?(cyclic = false) ~read_later ~(defs_at : (string, int) Has
   (* the function values made so far: their types, and the modules their makers' imports had run
      (as local_inited), which have run whenever one is called *)
   let taken : (ty * func * string list) list ref = ref [] in
+  (* ... those of each function; and those that a call of a type may run, with how many there were when they were looked for; the new ones
+     by the outside of their types (Types.outsides), each with its number *)
+  let taken_count = ref 0 and taken_other = ref false in
+  let taken_by : (int * int * int, (int * (ty * func * string list)) list) Hashtbl.t = Hashtbl.create 64 in
+  let taken_of : (string, ty * func * string list) Hashtbl.t = Hashtbl.create 64 in
+  let matching : (int, ty * (int * (ty * func * string list) list) ref) Hashtbl.t = Hashtbl.create 64 in
+  let taken_as (t : ty) =
+    let key = Types.shape 3 t in
+    let kept = match List.find_opt (fun (u, _) -> equal_ty u t) (Hashtbl.find_all matching key) with
+      | Some (_, k) -> k
+      | None -> let k = ref (0, []) in Hashtbl.add matching key (t, k); k in
+    let upto, found = !kept in
+    if upto = !taken_count then found
+    else begin
+      let fits (t', _, _) = ty_match t t' in
+      (* (the last one made first) *)
+      let rec since n l = if n <= upto then found else match l with x :: rest -> let more = since (n - 1) rest in if fits x then x :: more else more | [] -> found in
+      let found = match if !taken_other then None else Types.alike t with
+        | None -> since !taken_count !taken
+        | Some keys ->
+          let rec fresh = function (n, x) :: rest when n > upto -> if fits x then (n, x) :: fresh rest else fresh rest | _ -> [] in
+          let all = List.concat_map (fun k -> fresh (Option.value (Hashtbl.find_opt taken_by k) ~default:[])) keys in
+          List.map snd (List.sort (fun (a, _) (b, _) -> Int.compare b a) all) @ found in
+      kept := (!taken_count, found);
+      found
+    end in
   (* the module of the code being followed *)
   let reader = ref mod_name in
   (* (the question whether a dataclass's default has a hash, at the decorator's line, which may run any __hash__: not one of a class further down) *)
@@ -19046,8 +19078,10 @@ let check_init_order ?(cyclic = false) ~read_later ~(defs_at : (string, int) Has
     | _ -> false in
   List.iter (fun (s : stmt) ->
       let line = s.sloc.line in
-      (* the types of the function values the statement's code calls *)
+      (* the types of the function values the statement's code calls; by the outside of each, how many values there were and what had
+         run when all that a call of it may run had been followed: a call after that, with no more of either, finds nothing that is new *)
       let calls_here = ref [] in
+      let called : (int, ty * (int * string list) ref) Hashtbl.t = Hashtbl.create 32 in
       (* the modules the imports of the function being followed have run so far, and those of its
          callers before they called it *)
       let local_inited = ref [] in
@@ -19111,8 +19145,15 @@ let check_init_order ?(cyclic = false) ~read_later ~(defs_at : (string, int) Has
       (* a call of a function value of type [t] *)
       and value_call (t : ty) =
         rely !local_inited;   (* (what it calls is followed with all of them) *)
-        calls_here := t :: !calls_here;
-        List.iter (fun (t', f, ran) -> if ty_match t t' then after ran (fun () -> func f)) !taken
+        let key = Types.shape 3 t in
+        let done_ = match List.find_opt (fun (u, _) -> equal_ty t u) (Hashtbl.find_all called key) with
+          | Some (_, d) -> d
+          | None -> let d = ref (-1, []) in Hashtbl.add called key (t, d); calls_here := t :: !calls_here; d in
+        let count = !taken_count and now = !local_inited in
+        if not (fst !done_ = count && List.for_all (fun md -> List.mem md now) (snd !done_)) then begin
+          List.iter (fun (_, f, ran) -> after ran (fun () -> func f)) (taken_as t);
+          done_ := (count, now)
+        end
       and after ran follow =
         let saved = !local_inited in
         local_inited := List.filter (fun md -> not (has_run md || List.mem md saved)) ran @ saved;
@@ -19121,7 +19162,17 @@ let check_init_order ?(cyclic = false) ~read_later ~(defs_at : (string, int) Has
       (* a function value made: followed where a call may run it *)
       and take (t : ty) (f : func) =
         rely !local_inited;
-        if not (List.exists (fun (t', f', ran) -> f' == f && equal_ty t t' && ran = !local_inited) !taken) then taken := (t, f, !local_inited) :: !taken;
+        let key = func_key f in
+        if not (List.exists (fun (t', f', ran) -> f' == f && equal_ty t t' && ran = !local_inited) (Hashtbl.find_all taken_of key)) then begin
+          let made = (t, f, !local_inited) in
+          taken := made :: !taken; Hashtbl.add taken_of key made;
+          incr taken_count;
+          match t with
+          | TFunc (ps, r) ->
+            let k = Types.outsides ps r in
+            Hashtbl.replace taken_by k ((!taken_count, made) :: Option.value (Hashtbl.find_opt taken_by k) ~default:[])
+          | _ -> taken_other := true
+        end;
         if List.exists (fun t' -> ty_match t' t) !calls_here then func f
       (* one of the things that the code does, as Init_facts found them *)
       and act ~direct who (a : Init_facts.act) =
@@ -19146,7 +19197,7 @@ let check_init_order ?(cyclic = false) ~read_later ~(defs_at : (string, int) Has
             note ~foreign:true (Printf.sprintf "%s %s of module %s before the import that runs that module's top: CPython raises NameError here (import %s before this line)"
                     what vname (py_name md) (py_name md))
         | Reads _ -> ()
-        | Calls f when is_init f && f.fmod <> mod_name -> if direct then run_init f
+        | Calls f when is_init f && f.fmod <> mod_name -> if direct then (run_init f; Hashtbl.iter (fun _ (_, d) -> d := (-1, [])) called)
         | Calls f ->
           if f.fmod = mod_name then Option.iter (later who "calls" f.name) (later_def f.name);
           func f
@@ -19585,7 +19636,9 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
     (* (a chunk of the REPL runs after all that was typed before it, in whatever order the program has it) *)
     let in_order = not (root && !Class_consts.open_ended) in
     let typed = !Implicit.active && Hashtbl.length Types.mixed_mods = 0 && Hashtbl.length Types.marked_mods = 0 in
-    if order_stmts <> [] && in_order then check_init_order ~cyclic ~read_later:(Early_reads.may_read ~beside m.body) ~defs_at ~tops:(List.map (fun (s : A.stmt) -> s.sloc) m.body) ~mod_name ?init:init_fn order_stmts init_vars;
+    if order_stmts <> [] && in_order then
+      Runtime_calls.keeping_classes (fun () ->
+          check_init_order ~cyclic ~read_later:(Early_reads.may_read ~beside m.body) ~defs_at ~tops:(List.map (fun (s : A.stmt) -> s.sloc) m.body) ~mod_name ?init:init_fn order_stmts init_vars);
     Option.iter (fun (i : func) -> if List.exists (fun (v : var) -> v.vmaybe) init_vars then i.body <- set_flags i.body) init_fn;
     (* a function that rebinds such a variable (`global x`) sets its flag too *)
     let flag_functions = List.exists (fun (v : var) -> v.vmaybe && is_rebound v) init_vars in

@@ -28,6 +28,13 @@ using py::Any;
 export namespace snk::_dyn_builtins {
 
 // L47: def hash_(obj, /):
-SNK_SMALL Any snk_u_hash_(Any obj);
+inline SNK_SMALL Any snk_u_hash_(Any obj)
+{
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), obj);
+
+    // L48: return hash(obj)
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {obj});  SNK_CHECK(48);
+    return tmp_1;
+}
 
 }  // namespace snk::_dyn_builtins

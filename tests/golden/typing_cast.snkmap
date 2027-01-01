@@ -28,7 +28,7 @@ f 84 90 43 as_square
 98 48 return narrow(int, v)
 f 94 100 47 as_int
 103 51 def main() -> None:
-113 52 print(pick(Square(2.0)).area(), type(pick(Square(1.0))).__name__)
+109 52 print(pick(Square(2.0)).area(), type(pick(Square(1.0))).__name__)
 117 53 print(maybe(Square(3.0)) is not None)
 118 54 w = widen(4)
 120 55 print(describe(w), describe(cast(int | str | None, "x")))

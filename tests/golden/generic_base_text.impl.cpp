@@ -86,11 +86,11 @@ SNK_SMALL str Quiet::repr_()
 // L61: def show(p: Plain) -> None:
 void show(Plain* p)
 {
-    SNK_DEF("show", 61, void);
+    SNK_DEF("show", 61, void);  SNK_ROOTS(p, (str) print_arg1, (str) print_arg2);
 
     // L62: print(p, str(p), f"{p}")
-    str print_arg1 = p->str_();  SNK_CHECK(62);
-    str _format_1 = p->format_("");  SNK_CHECK(62);  SNK_ROOTS(p, print_arg1, (str) print_arg2);
+    str print_arg1 = p->str_();  SNK_KEEP(print_arg1); SNK_CHECK(62);
+    str _format_1 = p->format_("");  SNK_CHECK(62);
     str print_arg2 = py::format(_format_1);  SNK_KEEP(print_arg2); SNK_GC();
     py::print(py::text_of(p), print_arg1, print_arg2);
             SNK_DROP(p, print_arg1, print_arg2); SNK_CHECK_GC(62);
@@ -100,37 +100,37 @@ void show(Plain* p)
 void main()
 {
     SNK_DEF("main", 65, void);
-    SNK_ROOTS((py::stack<Ranks>) ranks_obj, (py::stack<More>) more_obj,
-            (py::stack<Quiet>) quiet_obj, (py::stack<Plain>) plain_obj, (Ranks*) print_arg0,
-            (list<Ranks*>) print_arg1, (LowBox*) lowbox_1, (list<Top*>) ts, (Top*) print_arg1_2,
-            (str) value_1, (str) print_text0);
 
-    py::stack<Ranks> ranks_obj;  SNK_KEEP(ranks_obj);
-    py::stack<More> more_obj;  SNK_KEEP(more_obj);
-    py::stack<Quiet> quiet_obj;  SNK_KEEP(quiet_obj);
-    py::stack<Plain> plain_obj;  SNK_KEEP(plain_obj);
+    py::stack<Ranks> ranks_obj;
+    py::stack<More> more_obj;
+    py::stack<Quiet> quiet_obj;
+    py::stack<Plain> plain_obj;
+            SNK_ROOTS(ranks_obj, (py::stack<More>) more_obj, (py::stack<Quiet>) quiet_obj,
+                    (py::stack<Plain>) plain_obj, (list<Ranks*>) print_arg1, (Top*) print_arg1_2,
+                    (str) print_text0);
     // L66: print(Ranks([Rank(1)]), [Ranks([Rank(2)])])
     Ranks* print_arg0 = py::init(ranks_obj.make(),
-            list<Rank*>{py::init_rooted(py::make<Rank>(), 1)});  SNK_KEEP(print_arg0); SNK_GC();
+            list<Rank*>{py::init_fresh(py::make<Rank>(), 1)});  SNK_GC();
     list<Ranks*> print_arg1{py::init(py::make<Ranks>(),
-            list<Rank*>{py::init_rooted(py::make<Rank>(), 2)})};  SNK_KEEP(print_arg1); SNK_GC();
+            list<Rank*>{py::init_fresh(py::make<Rank>(), 2)})};  SNK_KEEP(print_arg1);
     py::print_in_turn(py::text_of(print_arg0), print_arg1);
-            SNK_DROP(print_arg0, print_arg1); SNK_CHECK_GC(66);
+            SNK_DROP(print_arg1); SNK_CHECK_GC(66); SNK_KEEP(more_obj);
     generic_base_text::show(py::init(more_obj.make(),
-            list<Rank*>{py::init_rooted(py::make<Rank>(), 3)}));  SNK_CHECK_GC(67);
+            list<Rank*>{py::init_fresh(py::make<Rank>(), 3)}));
+            SNK_CHECK_GC(67); SNK_KEEP(quiet_obj);
     generic_base_text::show(py::init(quiet_obj.make(),
-            list<Low*>{py::init_rooted(py::make<Low>(), 4)}));  SNK_CHECK_GC(68);
+            list<Low*>{py::init_fresh(py::make<Low>(), 4)}));
+            SNK_CHECK_GC(68); SNK_KEEP(plain_obj);
     generic_base_text::show(plain_obj.make());  SNK_CHECK_GC(69);
     // L70: ts: list[Top] = [LowBox(Low(5)), Top(6)]
-    LowBox* lowbox_1 = py::init(py::make<LowBox>(), py::init_rooted(py::make<Low>(), 5));
-            SNK_KEEP(lowbox_1); SNK_CHECK_GC(70);
-    list<Top*> ts{lowbox_1, py::init_rooted(py::make<Top>(), 6)};
-            SNK_KEEP(ts); SNK_DROP(lowbox_1); SNK_GC();
+    LowBox* lowbox_1 = py::init(py::make<LowBox>(), py::init_fresh(py::make<Low>(), 5));
+            SNK_CHECK(70);
+    list<Top*> ts{lowbox_1, py::init_fresh(py::make<Top>(), 6)};
     // L71: print(ts, ts[0])
     Top* print_arg1_2 = ts.unchecked(0);  SNK_KEEP(print_arg1_2);
     // L71: print(ts, ts[0])
-    str value_1 = py::format(ts);  SNK_KEEP(value_1); SNK_DROP(ts); SNK_CHECK_GC(71);
-    str print_text0 = value_1;  SNK_KEEP(print_text0); SNK_DROP(value_1);
+    str value_1 = py::format(ts);  SNK_CHECK(71); SNK_GC_WITH(value_1);
+    str print_text0 = value_1;  SNK_KEEP(print_text0);
     py::print(print_text0, py::text_of(print_arg1_2));
             SNK_DROP(print_arg1_2, print_text0); SNK_CHECK_GC(71);
 }
@@ -140,7 +140,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    generic_base_text::main();  SNK_CHECK_GC(74);
+    generic_base_text::main();  SNK_CHECK(74);
 }
 
 // The module's initialisation (generic_base_text.py's top): it runs once, at the first import of

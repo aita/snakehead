@@ -103,7 +103,7 @@ SNK_SMALL void QName::init_(Any text_or_uri, Any tag)
         str tmp_2 = py::dyn::as_str(py::dyn::str_text(text_or_uri));
                 SNK_KEEP(tmp_2); SNK_CHECK(578);
         str tmp_3 = py::dyn::as_str(py::dyn::str_text(tag));  SNK_KEEP(tmp_3); SNK_CHECK(578);
-        text_or_uri = py::box(py::format("{", tmp_2, "}", tmp_3));  SNK_KEEP(text_or_uri);
+        text_or_uri = py::box(py::format("{", tmp_2, "}", tmp_3));
     }
     this->text = py::stored<Any>(this, text_or_uri);
 }
@@ -123,9 +123,10 @@ SNK_SMALL str QName::repr_()
 {
     SNK_LIB_FRAME(str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, (Any) _type_name_1, (str) tmp_2);
+    py::Unrooted unrooted_;
     // L583: return '<%s %r>' % (_type_name(self), self.text)
     Any tmp_1 = py::box(this);  SNK_CHECK(583);
+            SNK_ROOTS_IN(py::ctx(), this, (Any) _type_name_1, (str) tmp_2);
     Any _type_name_1 = ::snk::xml::etree::ElementTree::_type_name(tmp_1);
             SNK_KEEP(_type_name_1); SNK_CHECK(583);
     str tmp_2 = py::dyn::as_str(py::dyn::str_text(_type_name_1));
@@ -174,7 +175,7 @@ SNK_SMALL bool QName::snk_u_ZuZule_Zu(Any other)
         Any snk_u = this->text;  SNK_KEEP(snk_u);
         QName* tmp_1 = py::unbox_object<QName>(other, nullptr);  SNK_CHECK(588);
         Any snk_u_1 = tmp_1->text;
-        bool tmp_2 = py::dyn::le(snk_u, snk_u_1);  SNK_DROP(snk_u); SNK_CHECK(588);
+        bool tmp_2 = py::dyn::le(snk_u, snk_u_1);  SNK_CHECK(588);
         return tmp_2;
     }
     // L589: return self.text <= other
@@ -211,7 +212,7 @@ SNK_SMALL bool QName::snk_u_ZuZult_Zu(Any other)
         Any snk_u = this->text;  SNK_KEEP(snk_u);
         QName* tmp_1 = py::unbox_object<QName>(other, nullptr);  SNK_CHECK(592);
         Any snk_u_1 = tmp_1->text;
-        bool tmp_2 = py::dyn::lt(snk_u, snk_u_1);  SNK_DROP(snk_u); SNK_CHECK(592);
+        bool tmp_2 = py::dyn::lt(snk_u, snk_u_1);  SNK_CHECK(592);
         return tmp_2;
     }
     // L593: return self.text < other
@@ -247,7 +248,7 @@ SNK_SMALL bool QName::snk_u_ZuZuge_Zu(Any other)
         Any snk_u = this->text;  SNK_KEEP(snk_u);
         QName* tmp_1 = py::unbox_object<QName>(other, nullptr);  SNK_CHECK(596);
         Any snk_u_1 = tmp_1->text;
-        bool tmp_2 = py::dyn::ge(snk_u, snk_u_1);  SNK_DROP(snk_u); SNK_CHECK(596);
+        bool tmp_2 = py::dyn::ge(snk_u, snk_u_1);  SNK_CHECK(596);
         return tmp_2;
     }
     // L597: return self.text >= other
@@ -283,7 +284,7 @@ SNK_SMALL bool QName::snk_u_ZuZugt_Zu(Any other)
         Any snk_u = this->text;  SNK_KEEP(snk_u);
         QName* tmp_1 = py::unbox_object<QName>(other, nullptr);  SNK_CHECK(600);
         Any snk_u_1 = tmp_1->text;
-        bool tmp_2 = py::dyn::gt(snk_u, snk_u_1);  SNK_DROP(snk_u); SNK_CHECK(600);
+        bool tmp_2 = py::dyn::gt(snk_u, snk_u_1);  SNK_CHECK(600);
         return tmp_2;
     }
     // L601: return self.text > other
@@ -320,7 +321,7 @@ SNK_SMALL bool QName::eq_(Any other)
         Any snk_u = this->text;  SNK_KEEP(snk_u);
         QName* tmp_1 = py::unbox_object<QName>(other, nullptr);  SNK_CHECK(604);
         Any snk_u_1 = tmp_1->text;
-        bool tmp_2 = py::dyn::eq(snk_u, snk_u_1);  SNK_DROP(snk_u); SNK_CHECK(604);
+        bool tmp_2 = py::dyn::eq(snk_u, snk_u_1);  SNK_CHECK(604);
         return tmp_2;
     }
     // L605: return self.text == other
@@ -335,9 +336,7 @@ namespace snk::xml::etree::ElementTree {
 // L976: def __init__(self, name: str) -> None:
 SNK_SMALL void SnkTag_::init_(str name)
 {
-    SNK_ROOTS_IN(py::ctx(), this, name);
-
-    this->start = py::stored<str>(this, "<" + name);
+    this->start = py::stored<str>(this, "<" + name);  SNK_ROOTS_IN(py::ctx(), this, name);
     this->whole = py::stored<str>(this, py::format("<", name, ">"));
     this->end = py::stored<str>(this, py::format("</", name, ">"));
 }
@@ -365,7 +364,7 @@ SNK_SMALL void SnkWriter_::init_(Any qnames, Any short_empty_elements)
 void SnkWriter_::write(Any elem, Any namespaces)
 {
     SNK_LIB_DEF_RECURSIVE(void);
-    SNK_ROOTS(this, elem, namespaces, (Any) tmp_1, (Element*) tmp_3, (Any) out_, (Any) tmp_4);
+    SNK_ROOTS(this, elem, namespaces, (Any) tmp_1, (Any) out_, (Any) tmp_4);
 
     // L995: if type(elem) is Element:
     //           self.write_plain(elem, namespaces)
@@ -378,7 +377,7 @@ void SnkWriter_::write(Any elem, Any namespaces)
     if (tmp_2) {
         // L996: self.write_plain(elem, namespaces)
         Element* tmp_3 = py::dyn::to_object<Element>(elem, false);
-                SNK_KEEP(tmp_3); SNK_CHECK_GC(996);
+                SNK_CHECK(996); SNK_GC_WITH(tmp_3);
         write_plain(tmp_3, namespaces);  SNK_CHECK(996);
     } else {
         Any out_ = py::dyn::box_list(this->out_, "list[str]");  SNK_KEEP(out_); SNK_CHECK_GC(998);
@@ -403,21 +402,20 @@ void SnkWriter_::write_text(Any text)
     SNK_LIB_FRAME(void);
 
     Any escaped = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, text, escaped, (str) tmp_1, (list<str>) snk_u,
-                    (Any) snk_u_1, (list<str>) snk_u_2);
+            SNK_ROOTS_IN(py::ctx(), this, text, escaped, (list<str>) snk_u, (Any) snk_u_1,
+                    (list<str>) snk_u_2);
     // L1003: if isinstance(text, str) and _snk_plain(text, False):
     //            self.out.append(text)
     //            return
     if (py::any_is_str(text)) {
-        str tmp_1 = py::unbox_str(text, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK(1003);
+        str tmp_1 = py::unbox_str(text, nullptr);  SNK_CHECK(1003);
         if (py::re::xml_plain(tmp_1, false)) {
             // L1004: self.out.append(text)
             list<str> snk_u = this->out_;  SNK_KEEP(snk_u);
             str tmp_2 = py::unbox_str(text, nullptr);  SNK_CHECK(1004);
-            snk_u.append(tmp_2);  SNK_DROP(snk_u);
+            snk_u.append(tmp_2);
             return;
         }
-                SNK_DROP(tmp_1);
     }
     escaped = ::snk::xml::etree::ElementTree::_escape_cdata(text);
             SNK_KEEP(escaped); SNK_CHECK(1006);
@@ -425,7 +423,7 @@ void SnkWriter_::write_text(Any text)
         // L1008: raise TypeError("write() argument must be str, not %s" % _type_name(escaped))
         Any snk_u_1 = py::box(str("write() argument must be str, not %s"));  SNK_KEEP(snk_u_1);
         Any _type_name_1 = ::snk::xml::etree::ElementTree::_type_name(escaped);  SNK_CHECK(1008);
-        Any tmp_3 = py::dyn::mod(snk_u_1, _type_name_1);  SNK_DROP(snk_u_1); SNK_CHECK(1008);
+        Any tmp_3 = py::dyn::mod(snk_u_1, _type_name_1);  SNK_CHECK(1008);
         SNK_RAISE(py::exception_with<TypeError>(tmp_3), 1008);
     }
     // L1009: self.out.append(escaped)
@@ -444,8 +442,7 @@ void SnkWriter_::write_namespaces(Any namespaces)
     Any k = py::dyn::unbound();
     Any item1012_12;
             SNK_ROOTS_IN(py::ctx(), this, namespaces, v, k, item1012_12, (Any) tmp_1, (Any) tmp_2,
-                    (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held, (list<str>) snk_u,
-                    (str) tmp_5, (Any) _escape_attrib_1);
+                    (py::dyn::Loop) loop_1, (list<str>) snk_u, (str) tmp_5, (Any) _escape_attrib_1);
     // L1012: for v, k in sorted(namespaces.items(),
     //                           key=lambda x: x[1]):  # sort on prefix
     //            if k:
@@ -454,7 +451,7 @@ void SnkWriter_::write_namespaces(Any namespaces)
     Any tmp_1 = py::dyn::is_a_plainly<Element>(namespaces)
             ? py::dyn::as_a<Element>(namespaces)->items()
             : py::dyn::callmethod(site_items_1, namespaces, {});  SNK_KEEP(tmp_1); SNK_CHECK(1012);
-    Any tmp_2 = py::dyn::function(fn<Any(Any)>(lambda_closure_8{}),
+    Any tmp_2 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_8{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"_SnkWriter.write_namespaces.<locals>.<lambda>",
@@ -465,7 +462,7 @@ void SnkWriter_::write_namespaces(Any namespaces)
             SNK_DROP(tmp_1, tmp_2); SNK_CHECK(1012);
     py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_3);  SNK_KEEP(loop_1); SNK_CHECK(1012);
     while (loop_1.next(item1012_12)) {  SNK_KEEP(item1012_12);
-        auto held = py::dyn::as_pair(py::dyn::unpacked(item1012_12, 2));  SNK_KEEP(held);
+        auto held = py::dyn::as_pair(py::dyn::unpacked(item1012_12, 2));
         auto& [_dyn_v_1012_8, _dyn_k_1012_8] = held;  SNK_CHECK(1012);
         v = _dyn_v_1012_8;  SNK_KEEP(v);
         k = _dyn_k_1012_8;  SNK_KEEP(k);
@@ -485,7 +482,7 @@ void SnkWriter_::write_namespaces(Any namespaces)
         str snk_u_1 = py::format(" xmlns", tmp_5, "=\"", tmp_6, "\"");  SNK_DROP(tmp_5);
         snk_u.append(snk_u_1);  SNK_DROP(snk_u);
     }
-            SNK_KEEP(item1012_12); SNK_CHECK(1012);
+            SNK_CHECK(1012);
 }
 
 // L1018: def write_items(self, items: Any) -> None:
@@ -501,7 +498,7 @@ void SnkWriter_::write_items(Any items)
     qnames = this->qnames;
     Any item1021_12;
             SNK_ROOTS_IN(py::ctx(), this, items, qnames, k, v, out_, item1021_12,
-                    (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held, (QName*) tmp_3);
+                    (py::dyn::Loop) loop_1, (QName*) tmp_3);
     // L1021: for k, v in items.items():
     //            if isinstance(k, QName):
     //                k = k.text
@@ -518,7 +515,7 @@ void SnkWriter_::write_items(Any items)
             : py::dyn::callmethod(site_items_1, items, {});  SNK_CHECK(1021);
     py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK(1021);
     while (loop_1.next(item1021_12)) {  SNK_KEEP(item1021_12);
-        auto held = py::dyn::as_pair(py::dyn::unpacked(item1021_12, 2));  SNK_KEEP(held);
+        auto held = py::dyn::as_pair(py::dyn::unpacked(item1021_12, 2));
         auto& [_dyn_k_1021_8, _dyn_v_1021_8] = held;  SNK_CHECK(1021);
         k = _dyn_k_1021_8;  SNK_KEEP(k);
         v = _dyn_v_1021_8;  SNK_KEEP(v);
@@ -556,7 +553,7 @@ void SnkWriter_::write_items(Any items)
         out_.append(tmp_7);
         out_.append("\"");
     }
-            SNK_KEEP(item1021_12); SNK_CHECK(1021);
+            SNK_CHECK(1021);
 }
 
 // L1034: def find_tag(self, tag: Any) -> _SnkTag:
@@ -601,8 +598,7 @@ void SnkWriter_::write_plain(Element* elem, Any namespaces)
     bool inside = true;
     str end = "";
             SNK_ROOTS(this, elem, namespaces, tag, text, attrib, e, tail, out_, children, end,
-                    (SnkTag_*) shown, (Any) tmp_6, (Any) tmp_8, (py::shadow::ErasedWide) held,
-                    (Any) _dyn_e_1080_16);
+                    (SnkTag_*) shown, (py::shadow::ErasedWide) held, (Any) _dyn_e_1080_16);
     if (tag.is_none()) {
     } else {
         // L1052: elif tag is self.last or isinstance(tag, str) or isinstance(tag, QName):
@@ -651,7 +647,6 @@ void SnkWriter_::write_plain(Element* elem, Any namespaces)
             } else {
                 inside = false;
             }
-                    SNK_GC();
             attrib = elem->_snk_attrib;  SNK_KEEP(attrib);
             // L1059: named: bool = namespaces is not None and len(namespaces) > 0
             bool and_1 = !namespaces.is_none();  SNK_GC();
@@ -695,11 +690,11 @@ void SnkWriter_::write_plain(Element* elem, Any namespaces)
                     [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
                      const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
                     if (py::raised()) return Any(); return f(a0_); });
-                    SNK_KEEP(tmp_6); SNK_CHECK_GC(1075);
-            bool tmp_7 = py::dyn::is_same(tag, tmp_6);  SNK_DROP(tmp_6); SNK_CHECK_GC(1075);
+                    SNK_CHECK(1075); SNK_GC_WITH(tmp_6);
+            bool tmp_7 = py::dyn::is_same(tag, tmp_6);  SNK_CHECK_GC(1075);
             Any tmp_8 = py::dyn::mod(py::box(tmp_7 ? str("<!--%s-->") : str("<?%s?>")), text);
-                    SNK_KEEP(tmp_8); SNK_CHECK_GC(1075);
-            str tmp_9 = py::dyn::to_str(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK(1075);
+                    SNK_CHECK(1075); SNK_GC_WITH(tmp_8);
+            str tmp_9 = py::dyn::to_str(tmp_8);  SNK_CHECK(1075);
             out_.append(tmp_9);
         }
                 SNK_GC();
@@ -714,7 +709,7 @@ void SnkWriter_::write_plain(Element* elem, Any namespaces)
         }
         if (children != none) {
             {
-                auto&& held = *children;  SNK_KEEP(held); SNK_GC();
+                auto&& held = *children;  SNK_KEEP(held);
                 for (Any _dyn_e_1080_16 : held) {  SNK_KEEP(_dyn_e_1080_16); SNK_GC_POLL(1080);
                     e = _dyn_e_1080_16;  SNK_KEEP(e);
                     write(e, Any());  SNK_CHECK(1081);
@@ -786,7 +781,7 @@ void TreeBuilder::init_(Any element_factory, Any comment_factory, Any pi_factory
     this->_snk_pi_factory = py::stored<Any>(this, pi_factory);
     this->insert_pis = py::stored<Any>(this, insert_pis);
     if (element_factory.is_none()) {
-        element_factory = py::box(&Element::descriptor);  SNK_KEEP(element_factory);
+        element_factory = py::box(&Element::descriptor);
     }
     this->_snk_factory = py::stored<Any>(this, element_factory);
 }
@@ -817,12 +812,12 @@ void TreeBuilder::_snk_flush()
     static constinit const py::dyn::Site site_text_1{"text"};
     static constinit const py::dyn::Site site_text_2{"text"};
     Any text = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, text, (Any) parts, (Any) value_1, (Any) tmp_5,
-                    (Any) tmp_6);
     if (py::len(this->_snk_data) != 0) {
+                SNK_ROOTS_IN(py::ctx(), this, text, (Any) parts, (Any) value_1, (Any) tmp_5,
+                        (Any) tmp_6);
         if (!this->_snk_last.is_none()) {
             Any parts = py::box(this->_snk_data);  SNK_KEEP(parts);
-            Any value_1;  SNK_KEEP(value_1);
+            Any value_1;
             bool quick_1 = false;
             while (!quick_1) {
                 std::int64_t size_1 = 0;
@@ -961,7 +956,6 @@ Any TreeBuilder::end(Any tag)
                 py::line_arg(tmp_5), ", got ",
                 py::line_arg(tmp_6), ")"))), 1661);
     }
-            SNK_DROP(tmp_1, tmp_2);
     this->_snk_tail = py::stored<Any>(this, py::box(Int(1)));
     return this->_snk_last;
 }
@@ -1005,11 +999,10 @@ Any TreeBuilder::_snk_handle_single(Any factory, Any insert, tuple_of<Any> _dyn_
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_append_1{"append"};
-            SNK_ROOTS_IN(py::ctx(), this, factory, insert, _dyn_args, (Any) args, (Any) elem,
-                    (Any) tmp_1);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
-    Any elem = py::dyn::unbound();  SNK_KEEP(elem);
+    Any args = py::box(_dyn_args);
+    Any elem = py::dyn::unbound();
+            SNK_ROOTS_IN(py::ctx(), this, factory, insert, _dyn_args, args, elem, (Any) tmp_1);
     // L1685: elem = factory(*args)
     Any tmp_1 = py::dyn::positional_of(args);  SNK_KEEP(tmp_1); SNK_CHECK(1685);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_CHECK(1685);
@@ -1198,7 +1191,7 @@ void XMLParser::_setevents(Any events_queue, Any events_to_report)
             SNK_RAISE(py::exception_with<ValueError>(tmp_7), 1730);
         }
     }
-            SNK_KEEP(_dyn_event_name_1728_8); SNK_CHECK(1728);
+            SNK_CHECK(1728);
     this->_snk_queue = py::stored<Any>(this, events_queue);
     this->_snk_events = py::stored<Any>(this, events);
 }
@@ -1230,7 +1223,7 @@ void XMLParser::_snk_raiseerror(Any value)
                 ? py::box(py::dyn::as_a<::snk::_snakehead_xml::XMLScanner>(
                 this->_snk_scanner)->wanted) : py::dyn::getattr(site_wanted_1, this->_snk_scanner);
                 SNK_CHECK(1736);
-        Any tmp_4 = py::dyn::add(snk_u, tmp_3);  SNK_DROP(snk_u); SNK_CHECK(1736);
+        Any tmp_4 = py::dyn::add(snk_u, tmp_3);  SNK_CHECK(1736);
         SNK_RAISE(py::exception_with<LookupError>(tmp_4), 1736);
     }
     // L1737: err = ParseError(str(value))
@@ -1267,8 +1260,7 @@ void XMLParser::_snk_build()
     Any ends = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, queue, starts, ends,
                     (::snk::_snakehead_xml::XMLScanner*) scanner, (TreeBuilder*) builder,
-                    (list<Any>) stack, (Int) kind, (Element*) elem, (Element*) parent,
-                    (list<Any>) _snk_list_1, (Any) tmp_4);
+                    (list<Any>) stack, (Int) kind, (Element*) elem, (Element*) parent, (Any) tmp_4);
     ::snk::_snakehead_xml::XMLScanner* scanner =
             py::dyn::to_object<::snk::_snakehead_xml::XMLScanner>(this->_snk_scanner, false);
             SNK_KEEP(scanner); SNK_CHECK(1744);
@@ -1311,8 +1303,8 @@ void XMLParser::_snk_build()
                     Element* parent = py::dyn::to_object<Element>(stack[-1], false);
                             SNK_KEEP(parent); SNK_CHECK(1767);
                     // L1768: parent._snk_list().append(elem)
-                    list<Any> _snk_list_1 = parent->_snk_list();  SNK_KEEP(_snk_list_1);
-                    _snk_list_1.append(py::box(elem));  SNK_DROP(_snk_list_1); SNK_CHECK(1768);
+                    list<Any> _snk_list_1 = parent->_snk_list();
+                    _snk_list_1.append(py::box(elem));  SNK_CHECK(1768);
                 } else if (builder->_snk_root.is_none()) {
                     builder->_snk_root = py::stored<Any>(builder, py::box(elem));
                 }
@@ -1848,7 +1840,7 @@ void XMLParser::_snk_other(Any kind, Any scanner)
                                     Any());  SNK_CHECK(1859);
                             Any tmp_13 = py::dyn::getitem(snk_u, tmp_12);
                                     SNK_DROP(snk_u); SNK_CHECK(1859);
-                            py::dyn::call(snk_u_1, {tmp_13});  SNK_DROP(snk_u_1); SNK_CHECK(1859);
+                            py::dyn::call(snk_u_1, {tmp_13});  SNK_CHECK(1859);
                             return;
                         }
                         // L1861: line, column = scanner.place()
@@ -2471,12 +2463,12 @@ void C14NWriterTarget_Zuiter_namespaces::snk_h_release()
 void Element::init_(Any tag, Any attrib, dict<str, Any> _dyn_extra)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), this, tag, attrib, _dyn_extra, (Any) extra, (Any) _type_name_1,
-            (str) tmp_3, (Any) value_1, (Any) value_2);
 
-    Any extra = py::box(_dyn_extra);  SNK_KEEP(extra);
-
+    Any extra = py::box(_dyn_extra);
+            SNK_ROOTS_IN(py::ctx(), this, tag, attrib, _dyn_extra, extra, (Any) _type_name_1,
+                    (str) tmp_3, (Any) value_1, (Any) value_2);
     // L182: {}
+
     bool tmp_1 = py::dyn::is_omitted(attrib);  SNK_CHECK(182);
     if (tmp_1) {
         // L182: {}
@@ -2516,17 +2508,17 @@ void Element::init_(Any tag, Any attrib, dict<str, Any> _dyn_extra)
     Any value_1;  SNK_KEEP(value_1);
     if (tmp_4) {
         Any tmp_5 = py::dyn::run(py::dyn::Op(49), "dict*11", {attrib, extra});  SNK_CHECK(187);
-        value_1 = tmp_5;  SNK_KEEP(value_1);
+        value_1 = tmp_5;
     } else {
         bool tmp_6 = py::dyn::truth(attrib);  SNK_CHECK(187);
         Any value_2;  SNK_KEEP(value_2);
         if (tmp_6) {
             Any tmp_7 = py::dyn::run(py::dyn::Op(49), "dict*1", {attrib});  SNK_CHECK(187);
-            value_2 = tmp_7;  SNK_KEEP(value_2);
+            value_2 = tmp_7;
         } else {
-            value_2 = Any();  SNK_KEEP(value_2);
+            value_2 = Any();
         }
-        value_1 = value_2;  SNK_KEEP(value_1); SNK_DROP(value_2);
+        value_1 = value_2;  SNK_DROP(value_2);
     }
     this->_snk_attrib = py::stored<Any>(this, value_1);  SNK_DROP(value_1);
     this->text = py::stored<Any>(this, Any());
@@ -2545,7 +2537,6 @@ list<Any> Element::_snk_list()
                 Optional<list<Any>>{py::some, made});
         return made;
     }
-            SNK_ROOTS_IN(py::ctx(), children, (list<Any>) slot_1);
     return *children;
 }
 
@@ -2588,7 +2579,7 @@ void Element::snk_h_set_attrib(Any value)
         // L215: raise TypeError("attrib must be dict, not %s" % _type_name(value))
         Any snk_u = py::box(str("attrib must be dict, not %s"));  SNK_KEEP(snk_u);
         Any _type_name_1 = ::snk::xml::etree::ElementTree::_type_name(value);  SNK_CHECK(215);
-        Any tmp_2 = py::dyn::mod(snk_u, _type_name_1);  SNK_DROP(snk_u); SNK_CHECK(215);
+        Any tmp_2 = py::dyn::mod(snk_u, _type_name_1);  SNK_CHECK(215);
         SNK_RAISE(py::exception_with<TypeError>(tmp_2), 215);
     }
     this->_snk_attrib = py::stored<Any>(this, value);
@@ -2599,12 +2590,12 @@ str Element::repr_()
 {
     SNK_LIB_FRAME(str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, (Any) snk_u, (Any) tmp_1, (Any) tmp_2);
+    py::Unrooted unrooted_;
     // L219: return "<Element %r at %#x>" % (self.tag, id(self))
-    Any snk_u = py::box(str("<Element %r at %#x>"));  SNK_KEEP(snk_u);
-    Any tmp_1 = this->tag;  SNK_KEEP(tmp_1);
-    Any tmp_2 = py::dyn::id_of(py::box(this));  SNK_KEEP(tmp_2); SNK_CHECK(219);
-    Any snk_u_1 = py::box(std::pair<Any, Any>{tmp_1, tmp_2});  SNK_DROP(tmp_1, tmp_2);
+    Any snk_u = py::box(str("<Element %r at %#x>"));
+    Any tmp_1 = this->tag;  SNK_ROOTS_IN(py::ctx(), this, snk_u, tmp_1);
+    Any tmp_2 = py::dyn::id_of(py::box(this));  SNK_CHECK(219);
+    Any snk_u_1 = py::box(std::pair<Any, Any>{tmp_1, tmp_2});  SNK_DROP(tmp_1);
     Any tmp_3 = py::dyn::mod(snk_u, snk_u_1);  SNK_CHECK(219);
     str tmp_4 = py::dyn::to_str(tmp_3);  SNK_CHECK(219);
     return tmp_4;
@@ -2793,7 +2784,7 @@ void Element::snk_u_ZuZusetitem_Zu(Any index, Any element)
                 // L254: raise TypeError("expected an Element, not \"%s\"" % _type_name(elt))
                 Any snk_u = py::box(str("expected an Element, not \"%s\""));  SNK_KEEP(snk_u);
                 Any _type_name_1 = ::snk::xml::etree::ElementTree::_type_name(elt);  SNK_CHECK(254);
-                Any tmp_1 = py::dyn::mod(snk_u, _type_name_1);  SNK_DROP(snk_u); SNK_CHECK(254);
+                Any tmp_1 = py::dyn::mod(snk_u, _type_name_1);  SNK_CHECK(254);
                 SNK_RAISE(py::exception_with<TypeError>(tmp_1), 254);
             }
         }
@@ -2802,7 +2793,7 @@ void Element::snk_u_ZuZusetitem_Zu(Any index, Any element)
         // L256: raise TypeError("expected an Element, not \"%s\"" % _type_name(element))
         Any snk_u_1 = py::box(str("expected an Element, not \"%s\""));  SNK_KEEP(snk_u_1);
         Any _type_name_2 = ::snk::xml::etree::ElementTree::_type_name(element);  SNK_CHECK(256);
-        Any tmp_2 = py::dyn::mod(snk_u_1, _type_name_2);  SNK_DROP(snk_u_1); SNK_CHECK(256);
+        Any tmp_2 = py::dyn::mod(snk_u_1, _type_name_2);  SNK_CHECK(256);
         SNK_RAISE(py::exception_with<TypeError>(tmp_2), 256);
     }
     // L257: if not isinstance(index, slice) and not -self._snk_count() <= index <
@@ -2964,7 +2955,7 @@ void Element::append(Any subelement)
                 py::box(str("append() argument 1 must be xml.etree.ElementTree.Element, not %s"));
                 SNK_KEEP(snk_u);
         Any _type_name_1 = ::snk::xml::etree::ElementTree::_type_name(subelement);  SNK_CHECK(277);
-        Any tmp_1 = py::dyn::mod(snk_u, _type_name_1);  SNK_DROP(snk_u); SNK_CHECK(277);
+        Any tmp_1 = py::dyn::mod(snk_u, _type_name_1);  SNK_CHECK(277);
         SNK_RAISE(py::exception_with<TypeError>(tmp_1), 277);
     }
     // L278: self._snk_list().append(subelement)
@@ -2992,14 +2983,14 @@ void Element::extend(Any elements)
             // L288: raise TypeError("expected an Element, not \"%s\"" % _type_name(element))
             Any snk_u = py::box(str("expected an Element, not \"%s\""));  SNK_KEEP(snk_u);
             Any _type_name_1 = ::snk::xml::etree::ElementTree::_type_name(element);  SNK_CHECK(288);
-            Any tmp_1 = py::dyn::mod(snk_u, _type_name_1);  SNK_DROP(snk_u); SNK_CHECK(288);
+            Any tmp_1 = py::dyn::mod(snk_u, _type_name_1);  SNK_CHECK(288);
             SNK_RAISE(py::exception_with<TypeError>(tmp_1), 288);
         }
         // L289: self._snk_list().append(element)
         list<Any> _snk_list_1 = _snk_list();
         _snk_list_1.append(element);  SNK_CHECK(289);
     }
-            SNK_KEEP(_dyn_element_286_8); SNK_CHECK(286);
+            SNK_CHECK(286);
 }
 
 // L291: def insert(self, index, subelement):
@@ -3016,7 +3007,7 @@ void Element::insert(Any index, Any subelement)
                 py::box(str("insert() argument 2 must be xml.etree.ElementTree.Element, not %s"));
                 SNK_KEEP(snk_u);
         Any _type_name_1 = ::snk::xml::etree::ElementTree::_type_name(subelement);  SNK_CHECK(294);
-        Any tmp_1 = py::dyn::mod(snk_u, _type_name_1);  SNK_DROP(snk_u); SNK_CHECK(294);
+        Any tmp_1 = py::dyn::mod(snk_u, _type_name_1);  SNK_CHECK(294);
         SNK_RAISE(py::exception_with<TypeError>(tmp_1), 294);
     }
     // L295: self._snk_list().insert(index, subelement)
@@ -3147,7 +3138,6 @@ Any Element::findtext(Any path, Any default_, Any namespaces)
                                 Any tmp_5 = py::dyn::getattr(site_text_2, e);  SNK_CHECK(353);
                                 value_1 = tmp_5;
                             }
-                                    SNK_DROP(tmp_4);
                             return value_1;
                         }
                     }
@@ -3202,7 +3192,7 @@ Any Element::findall(Any path, Any namespaces)
                         }
                     }
                 }
-                value_1 = comp;  SNK_DROP(comp);
+                value_1 = comp;
             }
             return py::box(value_1);
         }
@@ -3259,8 +3249,7 @@ Any Element::get(Any key, Any default_)
     } else {
         Any tmp_1 = py::dyn::is_a_plainly<Element>(attrib)
                 ? py::dyn::as_a<Element>(attrib)->get(key, default_)
-                : py::dyn::callmethod(site_get_1, attrib, {key, default_});
-                SNK_KEEP(key, default_); SNK_CHECK(407);
+                : py::dyn::callmethod(site_get_1, attrib, {key, default_});  SNK_CHECK(407);
         value_1 = tmp_1;
     }
     return value_1;
@@ -3360,8 +3349,7 @@ void ElementTree::init_(Any element, Any file)
         break;
     }
     SNK_LIB_FRAME(void);
-            SNK_ROOTS_IN(py::ctx(), this, element, file, (Any) iselement_1, (Any) snk_u,
-                    (str) tmp_2);
+            SNK_ROOTS_IN(py::ctx(), this, element, file, (Any) iselement_1, (Any) snk_u);
     // L629: if element is not None and not iselement(element):
     //           raise TypeError('expected an Element, not %s' %
     //                           type(element).__name__)
@@ -3374,10 +3362,10 @@ void ElementTree::init_(Any element, Any file)
             //                       type(element).__name__)
             Any snk_u = py::box(str("expected an Element, not %s"));  SNK_KEEP(snk_u);
             str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {element}));
-                    SNK_KEEP(tmp_2); SNK_CHECK(631);
+                    SNK_CHECK(631);
             Any snk_u_1 = py::box(
-                    py::line_arg(tmp_2));  SNK_DROP(tmp_2);
-            Any tmp_3 = py::dyn::mod(snk_u, snk_u_1);  SNK_DROP(snk_u); SNK_CHECK(630);
+                    py::line_arg(tmp_2));
+            Any tmp_3 = py::dyn::mod(snk_u, snk_u_1);  SNK_CHECK(630);
             SNK_RAISE(py::exception_with<TypeError>(tmp_3), 630);
         }
                 SNK_DROP(iselement_1);
@@ -3405,8 +3393,7 @@ Any ElementTree::getroot()
 // with the given element.  Use with care!
 void ElementTree::_setroot(Any element)
 {
-    SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), this, element, (Any) iselement_1, (Any) snk_u, (str) tmp_2);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, element, (Any) iselement_1, (Any) snk_u);
 
     // L647: if not iselement(element):
     //           raise TypeError('expected an Element, not %s'
@@ -3419,10 +3406,10 @@ void ElementTree::_setroot(Any element)
         //                       % type(element).__name__)
         Any snk_u = py::box(str("expected an Element, not %s"));  SNK_KEEP(snk_u);
         str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {element}));
-                SNK_KEEP(tmp_2); SNK_CHECK(649);
+                SNK_CHECK(649);
         Any snk_u_1 = py::box(
-                py::line_arg(tmp_2));  SNK_DROP(tmp_2);
-        Any tmp_3 = py::dyn::mod(snk_u, snk_u_1);  SNK_DROP(snk_u); SNK_CHECK(648);
+                py::line_arg(tmp_2));
+        Any tmp_3 = py::dyn::mod(snk_u, snk_u_1);  SNK_CHECK(648);
         SNK_RAISE(py::exception_with<TypeError>(tmp_3), 648);
     }
     this->_snk_root = py::stored<Any>(this, element);
@@ -3442,9 +3429,9 @@ Any ElementTree::parse(Any source, Any parser)
     bool returning = false;
     Any close_source = py::dyn::unbound();
     Any data = py::dyn::unbound();
+    close_source = py::box(false);
             SNK_ROOTS_IN(py::ctx(), this, source, parser, result, close_source, data, (Any) tmp_1,
                     (str) tmp_4, (Any) tmp_6);
-    close_source = py::box(false);  SNK_KEEP(close_source);
     // L664: if not hasattr(source, "read"):
     //           source = open(source, "rb")
     //           close_source = True
@@ -3571,8 +3558,7 @@ Any ElementTree::iter(Any tag)
             ? py::dyn::as_a<ElementTree>(this->_snk_root)->iter(tag)
             : py::dyn::is_a_plainly<Element>(this->_snk_root)
             ? py::dyn::from_generator(py::dyn::as_a<Element>(this->_snk_root)->iter(tag))
-            : py::dyn::callmethod(site_iter_1, this->_snk_root, {tag});
-            SNK_KEEP(tag); SNK_CHECK(690);
+            : py::dyn::callmethod(site_iter_1, this->_snk_root, {tag});  SNK_CHECK(690);
     return tmp_1;
 }
 
@@ -3606,7 +3592,7 @@ Any ElementTree::find(Any path, Any namespaces)
             : py::dyn::is_a_plainly<Element>(this->_snk_root)
             ? py::dyn::as_a<Element>(this->_snk_root)->find(path, namespaces)
             : py::dyn::callmethod(site_find_1, this->_snk_root, {path, namespaces});
-            SNK_KEEP(path, namespaces); SNK_CHECK(707);
+            SNK_CHECK(707);
     return tmp_3;
 }
 
@@ -3640,7 +3626,7 @@ Any ElementTree::findtext(Any path, Any default_, Any namespaces)
             : py::dyn::is_a_plainly<Element>(this->_snk_root)
             ? py::dyn::as_a<Element>(this->_snk_root)->findtext(path, default_, namespaces)
             : py::dyn::callmethod(site_findtext_1, this->_snk_root, {path, default_, namespaces});
-            SNK_KEEP(path, default_, namespaces); SNK_CHECK(724);
+            SNK_CHECK(724);
     return tmp_3;
 }
 
@@ -3674,7 +3660,7 @@ Any ElementTree::findall(Any path, Any namespaces)
             : py::dyn::is_a_plainly<Element>(this->_snk_root)
             ? py::dyn::as_a<Element>(this->_snk_root)->findall(path, namespaces)
             : py::dyn::callmethod(site_findall_1, this->_snk_root, {path, namespaces});
-            SNK_KEEP(path, namespaces); SNK_CHECK(741);
+            SNK_CHECK(741);
     return tmp_3;
 }
 
@@ -3707,7 +3693,7 @@ Any ElementTree::iterfind(Any path, Any namespaces)
             : py::dyn::is_a_plainly<Element>(this->_snk_root)
             ? py::dyn::as_a<Element>(this->_snk_root)->iterfind(path, namespaces)
             : py::dyn::callmethod(site_iterfind_1, this->_snk_root, {path, namespaces});
-            SNK_KEEP(path, namespaces); SNK_CHECK(757);
+            SNK_CHECK(757);
     return tmp_3;
 }
 
@@ -3723,30 +3709,29 @@ void ElementTree::write(Any file_or_filename, Any encoding, Any xml_declaration,
     static constinit const py::dyn::Site site_lower_1{"lower"};
     static constinit const py::dyn::Site site_lower_2{"lower"};
     static constinit const py::dyn::Site site_lower_3{"lower"};
-            SNK_ROOTS_IN(py::ctx(), this, file_or_filename, encoding, xml_declaration,
-                    default_namespace, method, short_empty_elements,
-                    (py::stack<SnkWriter_>) _snkwriter_obj, (Any) out_, (Any) write, (Any) target,
-                    (Any) declared_encoding, (Any) qnames, (Any) namespaces, (Any) serialize,
-                    (Any) text, (Any) file, (Any) tmp_7, (Any) tmp_11, (Any) tmp_13, (str) tmp_15,
-                    (Any) _namespaces_1, (std::pair<Any, Any>) values_1, (Any) tmp_17,
-                    (SnkWriter_*) writer, (list<str>) parts, (Any) value_4, (str) tmp_23,
-                    (::snk::io::BufferedWriter*) tmp_24,
-                    (::snk::io::BufferedWriter*) _dyn_as_831_49, (Any) tmp_25, (str) tmp_26,
-                    (bytes) encoded_1, (Any) tmp_28, (str) tmp_30, (bytes) encoded_2);
-    py::stack<SnkWriter_> _snkwriter_obj;  SNK_KEEP(_snkwriter_obj);
+    py::stack<SnkWriter_> _snkwriter_obj;
     static constinit const py::dyn::Site site_join_1{"join"};
     static constinit const py::dyn::Site site_write_2{"write"};
     static constinit const py::dyn::Site site_write_3{"write"};
     static constinit const py::dyn::Site site_lower_4{"lower"};
-    Any out_ = py::dyn::unbound();  SNK_KEEP(out_);
-    Any write = py::dyn::unbound();  SNK_KEEP(write);
-    Any target = py::dyn::unbound();  SNK_KEEP(target);
-    Any declared_encoding = py::dyn::unbound();  SNK_KEEP(declared_encoding);
-    Any qnames = py::dyn::unbound();  SNK_KEEP(qnames);
-    Any namespaces = py::dyn::unbound();  SNK_KEEP(namespaces);
-    Any serialize = py::dyn::unbound();  SNK_KEEP(serialize);
-    Any text = py::dyn::unbound();  SNK_KEEP(text);
-    Any file = py::dyn::unbound();  SNK_KEEP(file);
+    Any out_ = py::dyn::unbound();
+    Any write = py::dyn::unbound();
+    Any target = py::dyn::unbound();
+    Any declared_encoding = py::dyn::unbound();
+    Any qnames = py::dyn::unbound();
+    Any namespaces = py::dyn::unbound();
+    Any serialize = py::dyn::unbound();
+    Any text = py::dyn::unbound();
+    Any file = py::dyn::unbound();
+            SNK_ROOTS_IN(py::ctx(), this, file_or_filename, encoding, xml_declaration,
+                    default_namespace, method, short_empty_elements,
+                    (py::stack<SnkWriter_>) _snkwriter_obj, out_, write, target, declared_encoding,
+                    qnames, namespaces, serialize, text, file, (Any) tmp_7, (Any) tmp_11,
+                    (Any) tmp_13, (str) tmp_15, (Any) _namespaces_1, (std::pair<Any, Any>) values_1,
+                    (Any) tmp_17, (list<str>) parts, (Any) value_4, (str) tmp_23,
+                    (::snk::io::BufferedWriter*) tmp_24,
+                    (::snk::io::BufferedWriter*) _dyn_as_831_49, (Any) tmp_25, (str) tmp_26,
+                    (bytes) encoded_1, (Any) tmp_28, (str) tmp_30, (bytes) encoded_2);
     if (this->_snk_root.is_none()) {
         // L791: raise TypeError('ElementTree not initialized')
         SNK_RAISE(py::exception_with<TypeError>(py::box(str("ElementTree not initialized"))), 791);
@@ -3933,9 +3918,9 @@ void ElementTree::write(Any file_or_filename, Any encoding, Any xml_declaration,
                 f(a[0], a[1], a[2], a[3], a[4], a5_); return Any(); });
                 SNK_KEEP(tmp_17); SNK_CHECK(821);
         bool tmp_18 = py::dyn::is_same(serialize, tmp_17);  SNK_CHECK(821);
-        if (tmp_18) {
+        if (tmp_18) {  SNK_KEEP(_snkwriter_obj);
             SnkWriter_* writer = py::init_rooted(_snkwriter_obj.make(), qnames,
-                    short_empty_elements);  SNK_KEEP(writer); SNK_CHECK(822);
+                    short_empty_elements);  SNK_CHECK(822);
             writer->write(this->_snk_root, namespaces);  SNK_CHECK(823);
             list<str> parts = writer->out_;  SNK_KEEP(parts);
             py::dyn::call(write, {py::box(str("").join(parts))});  SNK_DROP(parts); SNK_CHECK(825);
@@ -3946,7 +3931,7 @@ void ElementTree::write(Any file_or_filename, Any encoding, Any xml_declaration,
         }
                 SNK_DROP(_namespaces_1, tmp_17, values_1);
     }
-    Any value_4;  SNK_KEEP(value_4);
+    Any value_4;
     bool quick_3 = false;
     while (!quick_3) {
         std::int64_t size_1 = 0;
@@ -4265,7 +4250,7 @@ void SnkNames_::add_items(Any items)
     Any value = py::dyn::unbound();
     Any item899_12;
             SNK_ROOTS_IN(py::ctx(), this, items, key, value, item899_12, (py::dyn::Loop) loop_1,
-                    (py::shadow::ErasedWide) held, (QName*) tmp_5);
+                    (QName*) tmp_5);
     // L899: for key, value in items:
     //           if isinstance(key, QName):
     //               key = key.text
@@ -4275,7 +4260,7 @@ void SnkNames_::add_items(Any items)
     //               self.add_qname(value.text)
     py::dyn::Loop loop_1 = py::dyn::loop_apart(items);  SNK_KEEP(loop_1); SNK_CHECK(899);
     while (loop_1.next(item899_12)) {  SNK_KEEP(item899_12);
-        auto held = py::dyn::as_pair(py::dyn::unpacked(item899_12, 2));  SNK_KEEP(held);
+        auto held = py::dyn::as_pair(py::dyn::unpacked(item899_12, 2));
         auto& [_dyn_key_899_8, _dyn_value_899_8] = held;  SNK_CHECK(899);
         key = _dyn_key_899_8;  SNK_KEEP(key);
         value = _dyn_value_899_8;  SNK_KEEP(value);
@@ -4304,7 +4289,7 @@ void SnkNames_::add_items(Any items)
             }
         }
     }
-            SNK_KEEP(item899_12); SNK_CHECK(899);
+            SNK_CHECK(899);
 }
 
 // L907: def add_text(self, text: Any) -> None:
@@ -4452,7 +4437,7 @@ Any lambda_closure_6::operator()(Any text)
             ? (py::dyn::as_a<::snk::_dyn_xml::Events>(out_)->append(text) , Any())
             : py::dyn::is_a_plainly<Element>(out_)
             ? (py::dyn::as_a<Element>(out_)->append(text) , Any())
-            : py::dyn::callmethod(site_append_1, out_, {text});  SNK_KEEP(text); SNK_CHECK(999);
+            : py::dyn::callmethod(site_append_1, out_, {text});  SNK_CHECK(999);
     return tmp_1;
 }
 
@@ -4509,7 +4494,7 @@ void XMLPullParser::init_(Any events, Any _parser)
     static_cast<void>(py::dyn::is_exactly_plainly<XMLParser>(tmp_2)
             ? (py::dyn::as_a<XMLParser>(tmp_2)->_setevents(this->_events_queue, events) , Any())
             : py::dyn::callmethod(site_setevents_2, tmp_2, {this->_events_queue, events}));
-            SNK_KEEP(events); SNK_CHECK(1466);
+            SNK_CHECK(1466);
 }
 
 // L1468: def feed(self, data):
@@ -4639,12 +4624,12 @@ void C14NWriterTarget::init_(Any write, Any with_comments, Any strip_text, Any r
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_append_3{"append"};
     this->_write = py::stored<Any>(this, write);
-            SNK_ROOTS_IN(py::ctx(), this, write, with_comments, strip_text, rewrite_prefixes,
-                    qname_aware_tags, qname_aware_attrs, exclude_attrs, exclude_tags, (Any) value_1,
-                    (Any) value_2, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13);
     this->_snk_data = py::stored<Any>(this, py::box(list<Any>::to_fill()));
     this->_with_comments = py::stored<Any>(this, with_comments);
     this->_strip_text = py::stored<Any>(this, strip_text);
+            SNK_ROOTS_IN(py::ctx(), this, write, with_comments, strip_text, rewrite_prefixes,
+                    qname_aware_tags, qname_aware_attrs, exclude_attrs, exclude_tags, (Any) value_1,
+                    (Any) value_2, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13);
     // L1968: self._exclude_attrs = set(exclude_attrs) if exclude_attrs else None
     bool tmp_1 = py::dyn::truth(exclude_attrs);  SNK_CHECK(1968);
     Any value_1;  SNK_KEEP(value_1);
@@ -4770,8 +4755,7 @@ Any C14NWriterTarget::_resolve_prefix_name(Any prefixed_name)
                     (Any) item2004_12,
                     (
                     ::snk::xml::etree::ElementTree::C14NWriterTarget_Zuiter_namespaces*) C14NWriterTarget_iter_namespaces_1,
-                    (py::shadow::ErasedWide) held, (str) tmp_3, (str) tmp_4, (str) tmp_5,
-                    (str) tmp_6);
+                    (str) tmp_3, (str) tmp_4, (str) tmp_5, (str) tmp_6);
     // L2003: prefix, name = prefixed_name.split(':', 1)
     Any tmp_1 = py::dyn::callmethod(site_split_1, prefixed_name,
             {py::box(str(":")), py::box(Int(1))});  SNK_KEEP(tmp_1); SNK_CHECK(2003);
@@ -4787,7 +4771,7 @@ Any C14NWriterTarget::_resolve_prefix_name(Any prefixed_name)
     SNK_TRY {
         while (C14NWriterTarget_iter_namespaces_1->snk_h_next(item2004_12)) {
                     SNK_KEEP(item2004_12);
-            auto held = py::dyn::as_pair(py::dyn::unpacked(item2004_12, 2));  SNK_KEEP(held);
+            auto held = py::dyn::as_pair(py::dyn::unpacked(item2004_12, 2));
             auto& [_dyn_uri_2004_8, _dyn_p_2004_8] = held;  SNK_CHECK(2004);
             uri = _dyn_uri_2004_8;  SNK_KEEP(uri);
             p = _dyn_p_2004_8;  SNK_KEEP(p);
@@ -4806,7 +4790,7 @@ Any C14NWriterTarget::_resolve_prefix_name(Any prefixed_name)
                 return;
             }
         }
-                SNK_KEEP(item2004_12); SNK_CHECK(2004);
+                SNK_CHECK(2004);
     } SNK_FINALLY {
         py::close_generator(C14NWriterTarget_iter_namespaces_1);
     } SNK_END_GUARD  SNK_DROP(C14NWriterTarget_iter_namespaces_1, item2004_12); SNK_PASS();
@@ -4841,19 +4825,18 @@ Any C14NWriterTarget::_qname(Any qname, Any uri)
                     (Any) tmp_1, (Any) value_1, (Any) tmp_3, (Any) item2016_12,
                     (
                     ::snk::xml::etree::ElementTree::C14NWriterTarget_Zuiter_namespaces*) C14NWriterTarget_iter_namespaces_1,
-                    (py::shadow::ErasedWide) held, (Any) value_2, (str) tmp_8, (str) tmp_9,
-                    (str) chained2026_16, (Any) tmp_13, (str) tmp_14, (str) tmp_15,
-                    (Any) item2034_12,
+                    (str) tmp_8, (str) tmp_9, (str) chained2026_16, (Any) tmp_13, (str) tmp_14,
+                    (str) tmp_15, (Any) item2034_12,
                     (
                     ::snk::xml::etree::ElementTree::C14NWriterTarget_Zuiter_namespaces*) C14NWriterTarget_iter_namespaces_2,
-                    (py::shadow::ErasedWide) held_2, (Any) tmp_19, (Any) value_4, (str) tmp_21,
-                    (str) tmp_22, (str) tmp_24);
+                    (py::shadow::ErasedWide) held_2, (Any) tmp_19, (str) tmp_21, (str) tmp_22,
+                    (str) tmp_24);
     if (uri.is_none()) {
         // L2011: uri, tag = qname[1:].rsplit('}', 1) if qname[:1] == '{' else ('', qname)
         Any tmp_1 = py::dyn::getslice(qname, Any(), py::box(Int(1)), Any());
                 SNK_KEEP(tmp_1); SNK_CHECK(2011);
         bool tmp_2 = py::dyn::eq(tmp_1, py::box(str("{")));  SNK_DROP(tmp_1); SNK_CHECK(2011);
-        Any value_1;  SNK_KEEP(value_1);
+        Any value_1;
         if (tmp_2) {
             Any tmp_3 = py::dyn::getslice(qname, py::box(Int(1)), Any(), Any());
                     SNK_KEEP(tmp_3); SNK_CHECK(2011);
@@ -4880,7 +4863,7 @@ Any C14NWriterTarget::_qname(Any qname, Any uri)
     SNK_TRY {
         while (C14NWriterTarget_iter_namespaces_1->snk_h_next(item2016_12)) {
                     SNK_KEEP(item2016_12);
-            auto held = py::dyn::as_pair(py::dyn::unpacked(item2016_12, 2));  SNK_KEEP(held);
+            auto held = py::dyn::as_pair(py::dyn::unpacked(item2016_12, 2));
             auto& [_dyn_u_2016_8, _dyn_prefix_2016_8] = held;  SNK_CHECK(2016);
             u = _dyn_u_2016_8;  SNK_KEEP(u);
             prefix = _dyn_prefix_2016_8;  SNK_KEEP(prefix);
@@ -4892,19 +4875,18 @@ Any C14NWriterTarget::_qname(Any qname, Any uri)
                 if (tmp_6) {
                     // L2018: return f'{prefix}:{tag}' if prefix else tag, tag, uri
                     bool tmp_7 = py::dyn::truth(prefix);  SNK_CHECK(2018);
-                    Any value_2;  SNK_KEEP(value_2);
+                    Any value_2;
                     if (tmp_7) {
                         str tmp_8 = py::dyn::as_str(py::dyn::plain_text(prefix));
                                 SNK_KEEP(tmp_8); SNK_CHECK(2018);
                         str tmp_9 = py::dyn::as_str(py::dyn::plain_text(tag));
                                 SNK_KEEP(tmp_9); SNK_CHECK(2018);
-                        value_2 = py::box(py::format(tmp_8, ":", tmp_9));
-                                SNK_KEEP(value_2); SNK_DROP(tmp_8, tmp_9);
+                        value_2 = py::box(py::format(tmp_8, ":", tmp_9));  SNK_DROP(tmp_8, tmp_9);
                     } else {
-                        value_2 = tag;  SNK_KEEP(value_2);
+                        value_2 = tag;
                     }
                     result = py::box(std::tuple<Any, Any, Any>{value_2, tag, uri});
-                            SNK_KEEP(result); SNK_DROP(value_2);
+                            SNK_KEEP(result);
                     returning = true;
                     return;
                 }
@@ -5007,24 +4989,22 @@ Any C14NWriterTarget::_qname(Any qname, Any uri)
                         SNK_DROP(tmp_19); SNK_CHECK(2036);
                 // L2037: return f'{prefix}:{tag}' if prefix else tag, tag, uri
                 bool tmp_20 = py::dyn::truth(prefix);  SNK_CHECK(2037);
-                Any value_4;  SNK_KEEP(value_4);
+                Any value_4;
                 if (tmp_20) {
                     str tmp_21 = py::dyn::as_str(py::dyn::plain_text(prefix));
                             SNK_KEEP(tmp_21); SNK_CHECK(2037);
                     str tmp_22 = py::dyn::as_str(py::dyn::plain_text(tag));
                             SNK_KEEP(tmp_22); SNK_CHECK(2037);
-                    value_4 = py::box(py::format(tmp_21, ":", tmp_22));
-                            SNK_KEEP(value_4); SNK_DROP(tmp_21, tmp_22);
+                    value_4 = py::box(py::format(tmp_21, ":", tmp_22));  SNK_DROP(tmp_21, tmp_22);
                 } else {
-                    value_4 = tag;  SNK_KEEP(value_4);
+                    value_4 = tag;
                 }
-                result = py::box(std::tuple<Any, Any, Any>{value_4, tag, uri});
-                        SNK_KEEP(result); SNK_DROP(value_4);
+                result = py::box(std::tuple<Any, Any, Any>{value_4, tag, uri});  SNK_KEEP(result);
                 returning = true;
                 return;
             }
         }
-                SNK_KEEP(item2034_12); SNK_CHECK(2034);
+                SNK_CHECK(2034);
     } SNK_FINALLY {
         py::close_generator(C14NWriterTarget_iter_namespaces_2);
     } SNK_END_GUARD
@@ -5073,8 +5053,7 @@ void C14NWriterTarget::data(Any data)
                 ? (py::dyn::as_a<::snk::_dyn_xml::Events>(this->_snk_data)->append(data) , Any())
                 : py::dyn::is_a_plainly<Element>(this->_snk_data)
                 ? (py::dyn::as_a<Element>(this->_snk_data)->append(data) , Any())
-                : py::dyn::callmethod(site_append_1, this->_snk_data, {data}));
-                SNK_KEEP(data); SNK_CHECK(2048);
+                : py::dyn::callmethod(site_append_1, this->_snk_data, {data}));  SNK_CHECK(2048);
     }
 }
 
@@ -5089,9 +5068,8 @@ void C14NWriterTarget::_snk_flush()
     Any data = py::dyn::unbound();
     Any args = py::dyn::unbound();
     Any qname_text = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, data, args, qname_text, (str) tmp_1,
-                    (py::shadow::ErasedWide) held, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,
-                    (Any) snk_u);
+            SNK_ROOTS_IN(py::ctx(), this, data, args, qname_text, (str) tmp_1, (Any) unpacked2056,
+                    (Any) unpacked2056_2, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) snk_u);
     // L2051: data = ''.join(self._snk_data)
     str tmp_1 =
             py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str("")), {this->_snk_data}));
@@ -5109,8 +5087,8 @@ void C14NWriterTarget::_snk_flush()
         }
     }
     if (!this->_pending_start.is_none()) {
-        auto held = std::pair<Any, Any>{this->_pending_start, Any()};  SNK_KEEP(held);
-        auto& [unpacked2056, unpacked2056_2] = held;
+        Any unpacked2056 = this->_pending_start;  SNK_KEEP(unpacked2056);
+        Any unpacked2056_2 = Any();  SNK_KEEP(unpacked2056_2);
         args = unpacked2056;  SNK_KEEP(args);
         this->_pending_start = py::stored<Any>(this, unpacked2056_2);
         // L2057: qname_text = data if data and _looks_like_prefix_name(data) else None
@@ -5130,7 +5108,7 @@ void C14NWriterTarget::_snk_flush()
                 SNK_KEEP(tmp_8); SNK_CHECK(2058);
         Any tmp_9 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_9); SNK_CHECK(2058);
         py::dyn::run(py::dyn::Op(36), "_start/*", {tmp_7, tmp_8, tmp_9});
-                SNK_DROP(tmp_7, tmp_8, tmp_9); SNK_CHECK(2058);
+                SNK_DROP(unpacked2056, unpacked2056_2, tmp_7, tmp_8, tmp_9); SNK_CHECK(2058);
         if (!qname_text.is_none()) {
             return;
         }
@@ -5215,10 +5193,8 @@ void C14NWriterTarget::start(Any tag, Any attrs)
         }
         if (or_1) {
             Any aug_item2075_12 = this->_ignored_depth;  SNK_KEEP(aug_item2075_12);
-            aug_item2075_12 = py::dyn::iadd(aug_item2075_12, py::box(Int(1)));
-                    SNK_KEEP(aug_item2075_12); SNK_CHECK(2075);
+            aug_item2075_12 = py::dyn::iadd(aug_item2075_12, py::box(Int(1)));  SNK_CHECK(2075);
             this->_ignored_depth = py::stored<Any>(this, aug_item2075_12);
-                    SNK_DROP(aug_item2075_12);
             return;
         }
     }
@@ -5291,13 +5267,12 @@ void C14NWriterTarget::_start(Any tag, Any attrs, Any new_namespaces, Any qname_
                     (Any) _dyn_attr_name_2103_16, (py::dyn::Loop) loop_2, (Any) comp_2, (Any) n,
                     (Any) tmp_7, (Any) tmp_8, (py::dyn::Loop) loop_3, (list<Any>) comp_3,
                     (Any) item2122_20, (py::dyn::Loop) loop_4, (py::shadow::ErasedWide) held_2,
-                    (Any) value_1, (Any) item2131_16, (Any) tmp_14, (Any) tmp_15,
-                    (py::dyn::Loop) loop_5, (py::shadow::ErasedWide) held_3, (Any) tmp_19,
-                    (Any) tmp_21, (std::tuple<Any, Any, Any>) values_1, (Any) tmp_22, (Any) tmp_24,
-                    (Any) value_3, (Any) snk_u, (Any) tmp_28, (Any) tmp_29, (Any) tmp_30,
-                    (list<str>) comp_4, (Any) item2148_66, (py::dyn::Loop) loop_6,
-                    (py::shadow::ErasedWide) held_4, (str) tmp_32, (Any) _escape_attrib_c14n_1,
-                    (str) tmp_33, (Any) tmp_35);
+                    (Any) item2131_16, (Any) tmp_14, (Any) tmp_15, (py::dyn::Loop) loop_5,
+                    (py::shadow::ErasedWide) held_3, (Any) tmp_19, (Any) tmp_21,
+                    (std::tuple<Any, Any, Any>) values_1, (Any) tmp_22, (Any) tmp_24, (Any) value_3,
+                    (Any) snk_u, (Any) tmp_28, (Any) tmp_29, (Any) tmp_30, (list<str>) comp_4,
+                    (Any) item2148_66, (py::dyn::Loop) loop_6, (py::shadow::ErasedWide) held_4,
+                    (str) tmp_32, (Any) _escape_attrib_c14n_1, (str) tmp_33, (Any) tmp_35);
     // L2090: if self._exclude_attrs is not None and attrs:
     //            attrs = {k: v for k, v in attrs.items() if k not in self._exclude_attrs}
     if (!this->_exclude_attrs.is_none()) {
@@ -5401,7 +5376,7 @@ void C14NWriterTarget::_start(Any tag, Any attrs, Any new_namespaces, Any qname_
     //            qnames, key=lambda n: n.split('}', 1))}
     Any comp_2 = py::dyn::empty_dict();  SNK_KEEP(comp_2); SNK_CHECK(2115);
     Any n;  SNK_KEEP(n);
-    Any tmp_7 = py::dyn::function(fn<Any(Any)>(lambda_closure_10{}),
+    Any tmp_7 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_10{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"n", 0, false}};
             static constexpr py::dyn::FuncInfo info{"C14NWriterTarget._start.<locals>.<lambda>", ps,
@@ -5437,17 +5412,16 @@ void C14NWriterTarget::_start(Any tag, Any attrs, Any new_namespaces, Any qname_
             auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item2122_20, 2));  SNK_KEEP(held_2);
             auto& [uri_2, prefix] = held_2;  SNK_CHECK(2120);
             bool tmp_11 = py::dyn::truth(prefix);  SNK_CHECK(2121);
-            Any value_1;  SNK_KEEP(value_1);
+            Any value_1;
             if (
                     tmp_11) {
                 Any tmp_12 = py::dyn::add(py::box(str("xmlns:")), prefix);  SNK_CHECK(2121);
                 value_1 =
-                        tmp_12;  SNK_KEEP(value_1);
+                        tmp_12;
             } else {
-                value_1 = py::box(str("xmlns"));  SNK_KEEP(value_1);
+                value_1 = py::box(str("xmlns"));
             }
-            comp_3.append(py::box(std::pair<Any, Any>{value_1, uri_2}));
-                    SNK_DROP(value_1); SNK_CHECK(2120);
+            comp_3.append(py::box(std::pair<Any, Any>{value_1, uri_2}));  SNK_CHECK(2120);
         }
                 SNK_DROP(loop_4, item2122_20); SNK_CHECK(2120);
         attr_list = py::box(comp_3);  SNK_KEEP(attr_list); SNK_DROP(comp_3);
@@ -5570,7 +5544,7 @@ void C14NWriterTarget::_start(Any tag, Any attrs, Any new_namespaces, Any qname_
     Any tmp_24 = py::dyn::method_there(site_append_3, this->_preserve_space);
             SNK_KEEP(tmp_24); SNK_CHECK(2140);
     bool tmp_25 = py::dyn::truth(space_behaviour);  SNK_CHECK(2141);
-    Any value_3;  SNK_KEEP(value_3);
+    Any value_3;
     if (
             tmp_25) {
         bool tmp_26 = py::dyn::eq(space_behaviour, py::box(str("preserve")));  SNK_CHECK(2141);
@@ -5682,16 +5656,15 @@ void C14NWriterTarget::end(Any tag)
     static constinit const py::dyn::Site site_pop_2{"pop"};
     static constinit const py::dyn::Site site_pop_3{"pop"};
             SNK_ROOTS_IN(py::ctx(), this, tag, (Any) aug_item2160_12, (Any) snk_u, (Any) _qname_1,
-                    (Any) tmp_3, (str) tmp_4, (Int) tmp_5);
+                    (Any) tmp_3, (str) tmp_4);
     // L2159: if self._ignored_depth:
     //            self._ignored_depth -= 1
     //            return
     bool tmp_1 = py::dyn::truth(this->_ignored_depth);  SNK_CHECK(2159);
     if (tmp_1) {
         Any aug_item2160_12 = this->_ignored_depth;  SNK_KEEP(aug_item2160_12);
-        aug_item2160_12 = py::dyn::isub(aug_item2160_12, py::box(Int(1)));
-                SNK_KEEP(aug_item2160_12); SNK_CHECK(2160);
-        this->_ignored_depth = py::stored<Any>(this, aug_item2160_12);  SNK_DROP(aug_item2160_12);
+        aug_item2160_12 = py::dyn::isub(aug_item2160_12, py::box(Int(1)));  SNK_CHECK(2160);
+        this->_ignored_depth = py::stored<Any>(this, aug_item2160_12);
         return;
     }
     // L2162: if self._snk_data:
@@ -5711,7 +5684,7 @@ void C14NWriterTarget::end(Any tag)
     py::dyn::call(snk_u, {snk_u_1});  SNK_DROP(snk_u); SNK_CHECK(2164);
     py::dyn::callmethod(site_pop_1, this->_preserve_space, {});  SNK_CHECK(2165);
     // L2166: self._root_done = len(self._preserve_space) == 1
-    Int tmp_5 = py::dyn::len(this->_preserve_space);  SNK_KEEP(tmp_5); SNK_CHECK(2166);
+    Int tmp_5 = py::dyn::len(this->_preserve_space);  SNK_CHECK(2166);
     this->_root_done = py::stored<Any>(this, py::box(tmp_5 == 1));
     py::dyn::callmethod(site_pop_2, this->_declared_ns_stack, {});  SNK_CHECK(2167);
     py::dyn::callmethod(site_pop_3, this->_ns_stack, {});  SNK_CHECK(2168);
@@ -5882,18 +5855,6 @@ Any lambda_closure_10::operator()(Any n)
     return tmp_1;
 }
 
-// L135: def iselement(element):
-// Return True if *element* appears to be an Element.
-SNK_SMALL Any iselement(Any element)
-{
-    SNK_LIB_FRAME(Any);
-
-    static constinit const py::dyn::Site site_tag_1{"tag"};  SNK_ROOTS_IN(py::ctx(), element);
-    // L137: return hasattr(element, 'tag')
-    Any tmp_1 = py::box(py::dyn::hasattr_of(site_tag_1, element));  SNK_CHECK(137);
-    return tmp_1;
-}
-
 }  // namespace snk::xml::etree::ElementTree
 
 namespace snk::xml::etree::ElementTree {
@@ -5915,18 +5876,17 @@ Any _is_tag(Any path)
 
     Any outside = py::dyn::unbound();
     Any c = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), path, outside, c, (str) tmp_1, (str) tmp_2, (str) tmp_3,
-                    (py::shadow::ErasedWide) held);
+            SNK_ROOTS_IN(py::ctx(), path, outside, c, (str) tmp_3, (py::shadow::ErasedWide) held);
     if (!py::any_is_str(path)) {
         return py::box(true);
     }
     // L148: if path[:2] == "{}" or path[:3] == "{*}":
     //           return False
-    str tmp_1 = py::unbox_str(path, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK(148);
-    bool or_1 = tmp_1.slice(0, 2) == "{}";  SNK_DROP(tmp_1);
+    str tmp_1 = py::unbox_str(path, nullptr);  SNK_CHECK(148);
+    bool or_1 = tmp_1.slice(0, 2) == "{}";
     if (!or_1) {
-        str tmp_2 = py::unbox_str(path, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK(148);
-        or_1 = tmp_2.slice(0, 3) == "{*}";  SNK_DROP(tmp_2);
+        str tmp_2 = py::unbox_str(path, nullptr);  SNK_CHECK(148);
+        or_1 = tmp_2.slice(0, 3) == "{*}";
     }
     if (or_1) {
         return py::box(false);
@@ -5986,12 +5946,12 @@ namespace snk::xml::etree::ElementTree {
 Any SubElement(Any parent, Any tag, Any attrib, dict<str, Any> _dyn_extra)
 {
     SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), parent, tag, attrib, _dyn_extra, (Any) extra, (Any) snk_u,
-            (Any) snk_u_1, (Element*) element, (Element*) tmp_9);
 
-    Any extra = py::box(_dyn_extra);  SNK_KEEP(extra);
-
+    Any extra = py::box(_dyn_extra);
+            SNK_ROOTS_IN(py::ctx(), parent, tag, attrib, _dyn_extra, extra, (Any) snk_u,
+                    (Any) snk_u_1, (Element*) element, (Element*) tmp_9);
     // L504: {}
+
     bool tmp_1 = py::dyn::is_omitted(attrib);  SNK_CHECK(504);
     if (tmp_1) {
         // L504: {}
@@ -6010,7 +5970,7 @@ Any SubElement(Any parent, Any tag, Any attrib, dict<str, Any> _dyn_extra)
                 str("SubElement() argument 1 must be xml.etree.ElementTree.Element, not %s"));
                 SNK_KEEP(snk_u);
         Any _type_name_1 = ::snk::xml::etree::ElementTree::_type_name(parent);  SNK_CHECK(517);
-        Any tmp_2 = py::dyn::mod(snk_u, _type_name_1);  SNK_DROP(snk_u); SNK_CHECK(517);
+        Any tmp_2 = py::dyn::mod(snk_u, _type_name_1);  SNK_CHECK(517);
         SNK_RAISE(py::exception_with<TypeError>(tmp_2), 517);
     }
     // L518: if not isinstance(attrib, dict):
@@ -6029,7 +5989,7 @@ Any SubElement(Any parent, Any tag, Any attrib, dict<str, Any> _dyn_extra)
         Any snk_u_1 = py::box(str("SubElement() argument 3 must be dict, not %s"));
                 SNK_KEEP(snk_u_1);
         Any _type_name_2 = ::snk::xml::etree::ElementTree::_type_name(attrib);  SNK_CHECK(519);
-        Any tmp_4 = py::dyn::mod(snk_u_1, _type_name_2);  SNK_DROP(snk_u_1); SNK_CHECK(519);
+        Any tmp_4 = py::dyn::mod(snk_u_1, _type_name_2);  SNK_CHECK(519);
         SNK_RAISE(py::exception_with<TypeError>(tmp_4), 519);
     }
     Element* element = py::init_rooted(py::make<Element>(), tag, py::dyn::omitted_value(),
@@ -6055,7 +6015,7 @@ Any SubElement(Any parent, Any tag, Any attrib, dict<str, Any> _dyn_extra)
     }
     // L525: parent.append(element)
     Element* tmp_9 = py::unbox_object<Element>(parent, nullptr);  SNK_KEEP(tmp_9); SNK_CHECK(525);
-    tmp_9->append(py::box(element));  SNK_DROP(tmp_9); SNK_CHECK(525);
+    tmp_9->append(py::box(element));  SNK_CHECK(525);
     return py::box(element);
 }
 
@@ -6065,7 +6025,7 @@ Any Comment(Any text)
     SNK_LIB_DEF_RECURSIVE(Any);
 
     static constinit const py::dyn::Site site_text_1{"text"};
-    Any element = py::dyn::unbound();  SNK_ROOTS(text, element, (Any) tmp_1, (Element*) element_1);
+    Any element = py::dyn::unbound();  SNK_ROOTS(text, element, (Any) tmp_1);
     // L538: element = Element(Comment)
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::xml::etree::ElementTree::Comment>,
@@ -6077,8 +6037,8 @@ Any Comment(Any text)
              const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
             if (py::raised()) return Any(); return f(a0_); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(538);
     Element* element_1 = py::init_rooted(py::make<Element>(), tmp_1, py::dyn::omitted_value(),
-            dict<str, Any>());  SNK_KEEP(element_1); SNK_DROP(tmp_1); SNK_CHECK_GC(538);
-    element = py::box(element_1);  SNK_KEEP(element); SNK_DROP(element_1); SNK_GC();
+            dict<str, Any>());  SNK_DROP(tmp_1); SNK_CHECK(538); SNK_GC_WITH(element_1);
+    element = py::box(element_1);  SNK_KEEP(element); SNK_GC();
     py::dyn::setattr(site_text_1, element, text);  SNK_CHECK(539);
     return element;
 }
@@ -6091,9 +6051,7 @@ Any ProcessingInstruction(Any target, Any text)
     static constinit const py::dyn::Site site_text_1{"text"};
     static constinit const py::dyn::Site site_text_2{"text"};
     static constinit const py::dyn::Site site_text_3{"text"};
-    Any element = py::dyn::unbound();
-            SNK_ROOTS(target, text, element, (Any) tmp_1, (Element*) element_1, (Any) tmp_3,
-                    (Any) tmp_4);
+    Any element = py::dyn::unbound();  SNK_ROOTS(target, text, element, (Any) tmp_1, (Any) tmp_3);
     // L553: element = Element(ProcessingInstruction)
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::xml::etree::ElementTree::ProcessingInstruction>,
@@ -6107,8 +6065,8 @@ Any ProcessingInstruction(Any target, Any text)
             if (py::raised()) return Any(); return f(a[0], a1_); });
             SNK_KEEP(tmp_1); SNK_CHECK_GC(553);
     Element* element_1 = py::init_rooted(py::make<Element>(), tmp_1, py::dyn::omitted_value(),
-            dict<str, Any>());  SNK_KEEP(element_1); SNK_DROP(tmp_1); SNK_CHECK_GC(553);
-    element = py::box(element_1);  SNK_KEEP(element); SNK_DROP(element_1); SNK_GC();
+            dict<str, Any>());  SNK_DROP(tmp_1); SNK_CHECK(553); SNK_GC_WITH(element_1);
+    element = py::box(element_1);  SNK_KEEP(element); SNK_GC();
     py::dyn::setattr(site_text_1, element, target);  SNK_CHECK(554);
     // L555: if text:
     //           element.text = element.text + " " + text
@@ -6117,8 +6075,8 @@ Any ProcessingInstruction(Any target, Any text)
         // L556: element.text = element.text + " " + text
         Any tmp_3 = py::dyn::getattr(site_text_2, element);  SNK_KEEP(tmp_3); SNK_CHECK(556);
         Any tmp_4 = py::dyn::add(tmp_3, py::box(str(" ")));
-                SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(556);
-        Any tmp_5 = py::dyn::add(tmp_4, text);  SNK_DROP(tmp_4); SNK_CHECK(556);
+                SNK_DROP(tmp_3); SNK_CHECK(556); SNK_GC_WITH(tmp_4);
+        Any tmp_5 = py::dyn::add(tmp_4, text);  SNK_CHECK(556);
         py::dyn::setattr(site_text_3, element, tmp_5);  SNK_CHECK(556);
     }
     return element;
@@ -6141,13 +6099,13 @@ Any _encoding_of(Any file)
         Any boolop = py::dyn::getattr(site_encoding_1, file);  SNK_KEEP(boolop); SNK_CHECK(612);
         bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK(612);
         if (!tmp_1) {
-            boolop = py::box(str("utf-8"));  SNK_KEEP(boolop);
+            boolop = py::box(str("utf-8"));
         }
-        result = boolop;  SNK_KEEP(result); SNK_DROP(boolop);
+        result = boolop;  SNK_DROP(boolop);
         returning = true;
     } SNK_EXCEPT_OF(Exception, (AttributeError, ::snk::io::UnsupportedOperation)) {
         returning = false;
-        result = py::box(str("utf-8"));  SNK_KEEP(result);
+        result = py::box(str("utf-8"));
         returning = true;
     } SNK_END_TRY
     if (returning)
@@ -6159,14 +6117,13 @@ Any _encoding_of(Any file)
 Any _namespaces(Any elem, Any default_namespace)
 {
     SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), elem, default_namespace, (py::stack<SnkNames_>) _snknames_obj, (Any) e,
-            (SnkNames_*) names, (Any) tmp_1, (Any) _dyn_e_964_8, (py::dyn::Loop) loop_1);
 
-    py::stack<SnkNames_> _snknames_obj;  SNK_KEEP(_snknames_obj);
+    py::stack<SnkNames_> _snknames_obj;
     static constinit const py::dyn::Site site_iter_1{"iter"};
-    Any e = py::dyn::unbound();  SNK_KEEP(e);
-    SnkNames_* names = py::init_rooted(_snknames_obj.make(), default_namespace);
-            SNK_KEEP(names); SNK_CHECK(960);
+    Any e = py::dyn::unbound();
+            SNK_ROOTS_IN(py::ctx(), elem, default_namespace, _snknames_obj, e, (Any) tmp_1,
+                    (Any) _dyn_e_964_8, (py::dyn::Loop) loop_1);
+    SnkNames_* names = py::init_rooted(_snknames_obj.make(), default_namespace);  SNK_CHECK(960);
     // L961: if type(elem) is Element:
     //           names.add_tree(elem)
     //       else:   # (its class may answer for itself)
@@ -6189,7 +6146,7 @@ Any _namespaces(Any elem, Any default_namespace)
             e = _dyn_e_964_8;  SNK_KEEP(e);
             names->add_any(e);  SNK_CHECK(965);
         }
-                SNK_KEEP(_dyn_e_964_8); SNK_DROP(loop_1); SNK_CHECK(964);
+                SNK_CHECK(964);
     }
     return py::box(std::pair<Any, Any>{names->qnames, names->namespaces});
 }
@@ -6230,23 +6187,21 @@ void _serialize_xml(Any write, Any elem, Any qnames, Any namespaces, Any short_e
     static constinit const py::dyn::Site site_items_2{"items"};
     static constinit const py::dyn::Site site_tail_1{"tail"};
     static constinit const py::dyn::Site site_tail_2{"tail"};
-            SNK_ROOTS(write, elem, qnames, namespaces, short_empty_elements, _dyn_kwargs,
-                    (Any) kwargs, (Any) tag, (Any) text, (Any) e, (Any) items, (Any) v, (Any) k,
-                    (Any) tmp_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_6, (Any) _dyn_e_1102_12,
+    Any kwargs = py::box(_dyn_kwargs);
+            SNK_GC_WITH(write, elem, qnames, namespaces, short_empty_elements, _dyn_kwargs, kwargs);
+    Any tag = py::dyn::unbound();
+    Any text = py::dyn::unbound();
+    Any e = py::dyn::unbound();
+    Any items = py::dyn::unbound();
+    Any v = py::dyn::unbound();
+    Any k = py::dyn::unbound();
+            SNK_ROOTS(write, elem, qnames, namespaces, short_empty_elements, _dyn_kwargs, kwargs,
+                    tag, text, e, items, v, k, (Any) tmp_1, (Any) tmp_4, (Any) _dyn_e_1102_12,
                     (py::dyn::Loop) loop_1, (Any) tmp_8, (Any) tmp_9, (Any) item1110_24,
-                    (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (py::dyn::Loop) loop_2,
-                    (py::shadow::ErasedWide) held, (str) tmp_17, (Any) _escape_attrib_1,
-                    (str) tmp_18, (Any) item1118_20, (py::dyn::Loop) loop_3,
-                    (py::shadow::ErasedWide) held_2, (QName*) tmp_20, (Any) tmp_21, (str) tmp_22,
-                    (str) tmp_23, (Any) _dyn_e_1130_16, (py::dyn::Loop) loop_4, (Any) tmp_28,
-                    (Any) tmp_29);
-    Any kwargs = py::box(_dyn_kwargs);  SNK_KEEP(kwargs); SNK_GC();
-    Any tag = py::dyn::unbound();  SNK_KEEP(tag);
-    Any text = py::dyn::unbound();  SNK_KEEP(text);
-    Any e = py::dyn::unbound();  SNK_KEEP(e);
-    Any items = py::dyn::unbound();  SNK_KEEP(items);
-    Any v = py::dyn::unbound();  SNK_KEEP(v);
-    Any k = py::dyn::unbound();  SNK_KEEP(k);
+                    (Any) tmp_13, (Any) tmp_14, (py::dyn::Loop) loop_2, (str) tmp_17,
+                    (Any) _escape_attrib_1, (str) tmp_18, (Any) item1118_20, (py::dyn::Loop) loop_3,
+                    (QName*) tmp_20, (Any) tmp_21, (str) tmp_22, (str) tmp_23, (Any) _dyn_e_1130_16,
+                    (py::dyn::Loop) loop_4, (Any) tmp_28);
     tag = py::dyn::is_a<Element>(elem) ? py::dyn::as_a<Element>(elem)->tag
             : py::dyn::getattr(site_tag_1, elem);  SNK_KEEP(tag); SNK_CHECK(1091);
     text = py::dyn::getattr(site_text_1, elem);  SNK_KEEP(text); SNK_CHECK(1092);
@@ -6306,8 +6261,8 @@ void _serialize_xml(Any write, Any elem, Any qnames, Any namespaces, Any short_e
     if (tmp_2) {
         // L1094: write("<!--%s-->" % text)
         Any tmp_3 = py::dyn::mod(py::box(str("<!--%s-->")), text);
-                SNK_KEEP(tmp_3); SNK_CHECK_GC(1094);
-        py::dyn::call(write, {tmp_3});  SNK_DROP(tmp_3); SNK_CHECK(1094);
+                SNK_CHECK(1094); SNK_GC_WITH(tmp_3);
+        py::dyn::call(write, {tmp_3});  SNK_CHECK(1094);
     } else {
         // L1095: elif tag is ProcessingInstruction:
         //            write("<?%s?>" % text)
@@ -6365,8 +6320,8 @@ void _serialize_xml(Any write, Any elem, Any qnames, Any namespaces, Any short_e
         if (tmp_5) {
             // L1096: write("<?%s?>" % text)
             Any tmp_6 = py::dyn::mod(py::box(str("<?%s?>")), text);
-                    SNK_KEEP(tmp_6); SNK_CHECK_GC(1096);
-            py::dyn::call(write, {tmp_6});  SNK_DROP(tmp_6); SNK_CHECK(1096);
+                    SNK_CHECK(1096); SNK_GC_WITH(tmp_6);
+            py::dyn::call(write, {tmp_6});  SNK_CHECK(1096);
         } else {
             tag = py::dyn::getitem(qnames, tag);  SNK_KEEP(tag); SNK_CHECK(1098);
             if (tag.is_none()) {
@@ -6451,7 +6406,8 @@ void _serialize_xml(Any write, Any elem, Any qnames, Any namespaces, Any short_e
                                 ? py::dyn::as_a<Element>(namespaces)->items()
                                 : py::dyn::callmethod(site_items_2, namespaces, {});
                                 SNK_KEEP(tmp_13); SNK_CHECK(1110);
-                        Any tmp_14 = py::dyn::function(fn<Any(Any)>(lambda_closure_2{}),
+                        Any tmp_14 = py::dyn::function(
+                                fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_2{})),
                                 []() -> const py::dyn::FuncInfo* {
                                  static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
                                 static constexpr py::dyn::FuncInfo info{
@@ -6459,13 +6415,12 @@ void _serialize_xml(Any write, Any elem, Any qnames, Any namespaces, Any short_e
                                 [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
                                  return f(a[0]); });  SNK_KEEP(tmp_14); SNK_CHECK_GC(1110);
                         Any tmp_15 = py::dyn::run(py::dyn::Op(49), "sorted/key", {tmp_13, tmp_14});
-                                SNK_KEEP(tmp_15); SNK_DROP(tmp_13, tmp_14); SNK_CHECK_GC(1110);
+                                SNK_DROP(tmp_13, tmp_14); SNK_CHECK(1110); SNK_GC_WITH(tmp_15);
                         py::dyn::Loop loop_2 = py::dyn::loop_apart(tmp_15);
-                                SNK_KEEP(loop_2); SNK_DROP(tmp_15); SNK_CHECK_GC(1110);
+                                SNK_KEEP(loop_2); SNK_CHECK_GC(1110);
                         while (loop_2.next(item1110_24)) {
                                     SNK_KEEP(item1110_24); SNK_GC_POLL(1110);
                             auto held = py::dyn::as_pair(py::dyn::unpacked(item1110_24, 2));
-                                    SNK_KEEP(held);
                             auto& [_dyn_v_1110_20, _dyn_k_1110_20] = held;  SNK_CHECK(1110);
                             v = _dyn_v_1110_20;  SNK_KEEP(v);
                             k = _dyn_k_1110_20;  SNK_KEEP(k);
@@ -6506,7 +6461,6 @@ void _serialize_xml(Any write, Any elem, Any qnames, Any namespaces, Any short_e
                             SNK_KEEP(loop_3); SNK_CHECK_GC(1118);
                     while (loop_3.next(item1118_20)) {  SNK_KEEP(item1118_20); SNK_GC_POLL(1118);
                         auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item1118_20, 2));
-                                SNK_KEEP(held_2);
                         auto& [_dyn_k_1118_16, _dyn_v_1118_16] = held_2;  SNK_CHECK(1118);
                         k = _dyn_k_1118_16;  SNK_KEEP(k);
                         v = _dyn_v_1118_16;  SNK_KEEP(v);
@@ -6587,8 +6541,8 @@ void _serialize_xml(Any write, Any elem, Any qnames, Any namespaces, Any short_e
                     Any tmp_28 = py::dyn::add(py::box(str("</")), tag);
                             SNK_KEEP(tmp_28); SNK_CHECK_GC(1133);
                     Any tmp_29 = py::dyn::add(tmp_28, py::box(str(">")));
-                            SNK_KEEP(tmp_29); SNK_DROP(tmp_28); SNK_CHECK_GC(1133);
-                    py::dyn::call(write, {tmp_29});  SNK_DROP(tmp_29); SNK_CHECK(1133);
+                            SNK_DROP(tmp_28); SNK_CHECK(1133); SNK_GC_WITH(tmp_29);
+                    py::dyn::call(write, {tmp_29});  SNK_CHECK(1133);
                 } else {
                     py::dyn::call(write, {py::box(str(" />"))});  SNK_CHECK_GC(1135);
                 }
@@ -6643,25 +6597,23 @@ void _serialize_html(Any write, Any elem, Any qnames, Any namespaces, dict<str, 
     static constinit const py::dyn::Site site_lower_1{"lower"};
     static constinit const py::dyn::Site site_tail_1{"tail"};
     static constinit const py::dyn::Site site_tail_2{"tail"};
-            SNK_ROOTS(write, elem, qnames, namespaces, _dyn_kwargs, (Any) kwargs, (Any) tag,
-                    (Any) text, (Any) e, (Any) items, (Any) v, (Any) k, (Any) ltag, (Any) tmp_1,
-                    (Any) snk_u, (Any) tmp_4, (Any) snk_u_1, (Any) _dyn_e_1158_12,
-                    (py::dyn::Loop) loop_1, (Any) tmp_8, (Any) tmp_9, (Any) item1165_24,
-                    (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (py::dyn::Loop) loop_2,
-                    (py::shadow::ErasedWide) held, (str) tmp_17, (Any) _escape_attrib_1,
-                    (str) tmp_18, (Any) item1173_20, (py::dyn::Loop) loop_3,
-                    (py::shadow::ErasedWide) held_2, (QName*) tmp_20, (Any) tmp_21, (str) tmp_22,
-                    (str) tmp_23, (Any) _dyn_e_1189_12, (py::dyn::Loop) loop_4, (Any) tmp_27,
-                    (Any) tmp_28);
 
-    Any kwargs = py::box(_dyn_kwargs);  SNK_KEEP(kwargs); SNK_GC();
-    Any tag = py::dyn::unbound();  SNK_KEEP(tag);
-    Any text = py::dyn::unbound();  SNK_KEEP(text);
-    Any e = py::dyn::unbound();  SNK_KEEP(e);
-    Any items = py::dyn::unbound();  SNK_KEEP(items);
-    Any v = py::dyn::unbound();  SNK_KEEP(v);
-    Any k = py::dyn::unbound();  SNK_KEEP(k);
-    Any ltag = py::dyn::unbound();  SNK_KEEP(ltag);
+    Any kwargs = py::box(_dyn_kwargs);
+            SNK_GC_WITH(write, elem, qnames, namespaces, _dyn_kwargs, kwargs);
+    Any tag = py::dyn::unbound();
+    Any text = py::dyn::unbound();
+    Any e = py::dyn::unbound();
+    Any items = py::dyn::unbound();
+    Any v = py::dyn::unbound();
+    Any k = py::dyn::unbound();
+    Any ltag = py::dyn::unbound();
+            SNK_ROOTS(write, elem, qnames, namespaces, _dyn_kwargs, kwargs, tag, text, e, items, v,
+                    k, ltag, (Any) tmp_1, (Any) snk_u, (Any) tmp_4, (Any) snk_u_1,
+                    (Any) _dyn_e_1158_12, (py::dyn::Loop) loop_1, (Any) tmp_8, (Any) tmp_9,
+                    (Any) item1165_24, (Any) tmp_13, (Any) tmp_14, (py::dyn::Loop) loop_2,
+                    (str) tmp_17, (Any) _escape_attrib_1, (str) tmp_18, (Any) item1173_20,
+                    (py::dyn::Loop) loop_3, (QName*) tmp_20, (Any) tmp_21, (str) tmp_22,
+                    (str) tmp_23, (Any) _dyn_e_1189_12, (py::dyn::Loop) loop_4, (Any) tmp_27);
     tag = py::dyn::is_a<Element>(elem) ? py::dyn::as_a<Element>(elem)->tag
             : py::dyn::getattr(site_tag_1, elem);  SNK_KEEP(tag); SNK_CHECK(1147);
     text = py::dyn::getattr(site_text_1, elem);  SNK_KEEP(text); SNK_CHECK(1148);
@@ -6871,7 +6823,8 @@ void _serialize_html(Any write, Any elem, Any qnames, Any namespaces, dict<str, 
                                 ? py::dyn::as_a<Element>(namespaces)->items()
                                 : py::dyn::callmethod(site_items_2, namespaces, {});
                                 SNK_KEEP(tmp_13); SNK_CHECK(1165);
-                        Any tmp_14 = py::dyn::function(fn<Any(Any)>(lambda_closure_4{}),
+                        Any tmp_14 = py::dyn::function(
+                                fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_4{})),
                                 []() -> const py::dyn::FuncInfo* {
                                  static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
                                 static constexpr py::dyn::FuncInfo info{
@@ -6879,13 +6832,12 @@ void _serialize_html(Any write, Any elem, Any qnames, Any namespaces, dict<str, 
                                 [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
                                  return f(a[0]); });  SNK_KEEP(tmp_14); SNK_CHECK_GC(1165);
                         Any tmp_15 = py::dyn::run(py::dyn::Op(49), "sorted/key", {tmp_13, tmp_14});
-                                SNK_KEEP(tmp_15); SNK_DROP(tmp_13, tmp_14); SNK_CHECK_GC(1165);
+                                SNK_DROP(tmp_13, tmp_14); SNK_CHECK(1165); SNK_GC_WITH(tmp_15);
                         py::dyn::Loop loop_2 = py::dyn::loop_apart(tmp_15);
-                                SNK_KEEP(loop_2); SNK_DROP(tmp_15); SNK_CHECK_GC(1165);
+                                SNK_KEEP(loop_2); SNK_CHECK_GC(1165);
                         while (loop_2.next(item1165_24)) {
                                     SNK_KEEP(item1165_24); SNK_GC_POLL(1165);
                             auto held = py::dyn::as_pair(py::dyn::unpacked(item1165_24, 2));
-                                    SNK_KEEP(held);
                             auto& [_dyn_v_1165_20, _dyn_k_1165_20] = held;  SNK_CHECK(1165);
                             v = _dyn_v_1165_20;  SNK_KEEP(v);
                             k = _dyn_k_1165_20;  SNK_KEEP(k);
@@ -6927,7 +6879,6 @@ void _serialize_html(Any write, Any elem, Any qnames, Any namespaces, dict<str, 
                             SNK_KEEP(loop_3); SNK_CHECK_GC(1173);
                     while (loop_3.next(item1173_20)) {  SNK_KEEP(item1173_20); SNK_GC_POLL(1173);
                         auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item1173_20, 2));
-                                SNK_KEEP(held_2);
                         auto& [_dyn_k_1173_16, _dyn_v_1173_16] = held_2;  SNK_CHECK(1173);
                         k = _dyn_k_1173_16;  SNK_KEEP(k);
                         v = _dyn_v_1173_16;  SNK_KEEP(v);
@@ -7004,8 +6955,8 @@ void _serialize_html(Any write, Any elem, Any qnames, Any namespaces, dict<str, 
                     Any tmp_27 = py::dyn::add(py::box(str("</")), tag);
                             SNK_KEEP(tmp_27); SNK_CHECK_GC(1192);
                     Any tmp_28 = py::dyn::add(tmp_27, py::box(str(">")));
-                            SNK_KEEP(tmp_28); SNK_DROP(tmp_27); SNK_CHECK_GC(1192);
-                    py::dyn::call(write, {tmp_28});  SNK_DROP(tmp_28); SNK_CHECK(1192);
+                            SNK_DROP(tmp_27); SNK_CHECK(1192); SNK_GC_WITH(tmp_28);
+                    py::dyn::call(write, {tmp_28});  SNK_CHECK(1192);
                 }
             }
                     SNK_GC();
@@ -7077,7 +7028,7 @@ void register_namespace(Any prefix, Any uri)
     Any v = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), prefix, uri, k, v, (str) tmp_1,
                     (::snk::re::Match<str>*) match_1, (Any) item1225_8, (Any) tmp_2,
-                    (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held);
+                    (py::dyn::Loop) loop_1);
     // L1223: if re.match(r"ns\d+$", str(prefix)):
     //            raise ValueError("Prefix format reserved for internal use")
     str tmp_1 = py::dyn::as_str(py::dyn::str_text(prefix));  SNK_KEEP(tmp_1); SNK_CHECK(1223);
@@ -7103,7 +7054,7 @@ void register_namespace(Any prefix, Any uri)
             SNK_DROP(match_1, tmp_1, tmp_2); SNK_CHECK(1225);
     py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_3);  SNK_KEEP(loop_1); SNK_CHECK(1225);
     while (loop_1.next(item1225_8)) {  SNK_KEEP(item1225_8);
-        auto held = py::dyn::as_pair(py::dyn::unpacked(item1225_8, 2));  SNK_KEEP(held);
+        auto held = py::dyn::as_pair(py::dyn::unpacked(item1225_8, 2));
         auto& [_dyn_k_1225_4, _dyn_v_1225_4] = held;  SNK_CHECK(1225);
         k = _dyn_k_1225_4;  SNK_KEEP(k);
         v = _dyn_v_1225_4;  SNK_KEEP(v);
@@ -7370,13 +7321,12 @@ Any tostring(Any element, Any encoding, Any method, Any xml_declaration, Any def
         Any short_empty_elements)
 {
     SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), element, encoding, method, xml_declaration, default_namespace,
-            short_empty_elements, (py::stack<ElementTree>) elementtree_obj, (Any) stream,
-            (ElementTree*) elementtree_1);
 
-    py::stack<ElementTree> elementtree_obj;  SNK_KEEP(elementtree_obj);
+    py::stack<ElementTree> elementtree_obj;
     static constinit const py::dyn::Site site_getvalue_1{"getvalue"};
-    Any stream = py::dyn::unbound();  SNK_KEEP(stream);
+    Any stream = py::dyn::unbound();
+            SNK_ROOTS_IN(py::ctx(), element, encoding, method, xml_declaration, default_namespace,
+                    short_empty_elements, (py::stack<ElementTree>) elementtree_obj, stream);
     // L1323: stream = io.StringIO() if encoding == 'unicode' else io.BytesIO()
     bool tmp_1 = py::dyn::eq(encoding, py::box(str("unicode")));  SNK_CHECK(1323);
     Any value_2;
@@ -7388,16 +7338,16 @@ Any tostring(Any element, Any encoding, Any method, Any xml_declaration, Any def
     } else {
         value_2 = py::box(py::init_rooted(py::make<::snk::io::BytesIO>(), py::bytes_literal<"">()));
     }
-    stream = value_2;  SNK_KEEP(stream);
+    stream = value_2;  SNK_KEEP(stream, elementtree_obj);
     // L1324: ElementTree(element).write(stream, encoding,
     //                                   xml_declaration=xml_declaration,
     //                                   default_namespace=default_namespace,
     //                                   method=method,
     //                                   short_empty_elements=short_empty_elements)
     ElementTree* elementtree_1 = py::init_rooted(elementtree_obj.make(), element, Any());
-            SNK_KEEP(elementtree_1); SNK_CHECK(1324);
+            SNK_CHECK(1324);
     elementtree_1->write(stream, encoding, xml_declaration, default_namespace, method,
-            short_empty_elements);  SNK_DROP(elementtree_1); SNK_CHECK(1324);
+            short_empty_elements);  SNK_CHECK(1324);
     // L1329: return stream.getvalue()
     Any tmp_2 = py::dyn::is_exactly_plainly<::snk::io::BytesIO>(stream)
             ? py::box(py::dyn::as_a<::snk::io::BytesIO>(stream)->getvalue())
@@ -7405,24 +7355,6 @@ Any tostring(Any element, Any encoding, Any method, Any xml_declaration, Any def
             ? py::box(py::dyn::as_a<::snk::io::StringIO>(stream)->getvalue())
             : py::dyn::callmethod(site_getvalue_1, stream, {});  SNK_CHECK(1329);
     return tmp_2;
-}
-
-// L1331: def tostringlist(element, encoding=None, method=None, *, xml_declaration=None,
-//         default_namespace=None, short_empty_elements=True):
-SNK_SMALL Any tostringlist(Any element, Any encoding, Any method, Any xml_declaration,
-        Any default_namespace, Any short_empty_elements)
-{
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), element, encoding, method, xml_declaration, default_namespace,
-            short_empty_elements, (Any) tostring_1);
-
-    // L1334: return [tostring(element, encoding, method, xml_declaration=xml_declaration,
-    //                         default_namespace=default_namespace,
-    //         short_empty_elements=short_empty_elements)]
-    Any tostring_1 = ::snk::xml::etree::ElementTree::tostring(element, encoding, method,
-            xml_declaration, default_namespace, short_empty_elements);
-            SNK_KEEP(tostring_1); SNK_CHECK(1334);
-    return py::box(list<Any>{tostring_1});
 }
 
 // L1338: def dump(elem):
@@ -7533,18 +7465,18 @@ void _indent_children_closure_5::operator()(Any elem, Any level)
     child_level = py::dyn::add(level, py::box(Int(1)));  SNK_KEEP(child_level); SNK_CHECK_GC(1384);
     SNK_TRY {
         // L1386: child_indentation = indentations[child_level]
-        Any tmp_1 = py::dyn::getitem(indentations->value, child_level);  SNK_CHECK(1386);
+        Any tmp_1 = py::dyn::getitem(indentations, child_level);  SNK_CHECK(1386);
         child_indentation = tmp_1;  SNK_KEEP(child_indentation);
     } SNK_EXCEPT(IndexError) {
         // L1388: child_indentation = indentations[level] + space
-        Any tmp_2 = py::dyn::getitem(indentations->value, level);  SNK_KEEP(tmp_2); SNK_CHECK(1388);
+        Any tmp_2 = py::dyn::getitem(indentations, level);  SNK_KEEP(tmp_2); SNK_CHECK(1388);
         Any tmp_3 = py::dyn::add(tmp_2, space);  SNK_KEEP(tmp_3); SNK_CHECK(1388);
         child_indentation = tmp_3;  SNK_KEEP(child_indentation);
-        static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_xml::Events>(indentations->value)
-                ? (py::dyn::as_a<::snk::_dyn_xml::Events>(indentations->value)->append(
-                child_indentation) , Any()) : py::dyn::is_a_plainly<Element>(indentations->value)
-                ? (py::dyn::as_a<Element>(indentations->value)->append(child_indentation) , Any())
-                : py::dyn::callmethod(site_append_1, indentations->value, {child_indentation}));
+        static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_xml::Events>(indentations)
+                ? (py::dyn::as_a<::snk::_dyn_xml::Events>(indentations)->append(child_indentation) ,
+                Any()) : py::dyn::is_a_plainly<Element>(indentations)
+                ? (py::dyn::as_a<Element>(indentations)->append(child_indentation) , Any())
+                : py::dyn::callmethod(site_append_1, indentations, {child_indentation}));
                 SNK_KEEP(child_indentation); SNK_DROP(tmp_2, tmp_3); SNK_CHECK_GC(1389);
     } SNK_END_TRY
 
@@ -7612,8 +7544,7 @@ void _indent_children_closure_5::operator()(Any elem, Any level)
     bool tmp_18 = py::dyn::truth(tmp_17);  SNK_CHECK(1401);
     if (!tmp_18) {
         // L1402: child.tail = indentations[level]
-        Any tmp_19 = py::dyn::getitem(indentations->value, level);
-                SNK_KEEP(tmp_19); SNK_CHECK(1402);
+        Any tmp_19 = py::dyn::getitem(indentations, level);  SNK_KEEP(tmp_19); SNK_CHECK(1402);
         Any tmp_20 = py::dyn::bound(child, "child");  SNK_KEEP(tmp_20); SNK_CHECK(1402);
         static_cast<void>(py::dyn::is_a<Element>(tmp_20)
                 ? static_cast<void>(py::dyn::as_a<Element>(tmp_20)->tail =
@@ -7627,11 +7558,9 @@ void indent(Any tree, Any space, Any level)
 {
     SNK_LIB_FRAME(void);
 
-    py::Cell<Any>* indentations = py::make<py::Cell<Any>>();
-    py::Cell<fn<void(Any, Any)>>* _indent_children = py::make<py::Cell<fn<void(Any, Any)>>>();
-    indentations->value = py::stored<Any>(indentations, py::dyn::unbound());
-            SNK_ROOTS_IN(py::ctx(), tree, space, level, indentations, _indent_children, (str) tmp_3,
-                    (Int) tmp_4, (Any) snk_u, (Any) tmp_5, (Any) tmp_6);
+    Any indentations = py::dyn::unbound();
+            SNK_ROOTS_IN(py::ctx(), tree, space, level, indentations, (str) tmp_3, (Int) tmp_4,
+                    (Any) snk_u, (Any) tmp_5, (py::Cell<fn<void(Any, Any)>>*) _indent_children);
     if (py::any_is_object<ElementTree>(tree)) {
         // L1373: tree = tree.getroot()
         ElementTree* tmp_1 = py::unbox_object<ElementTree>(tree, nullptr);  SNK_CHECK(1373);
@@ -7656,14 +7585,16 @@ void indent(Any tree, Any space, Any level)
     // L1380: indentations = ["\n" + level * space]
     Any snk_u = py::box(str("\n"));  SNK_KEEP(snk_u);
     Any tmp_5 = py::dyn::mul(level, space);  SNK_KEEP(tmp_5); SNK_CHECK(1380);
-    Any tmp_6 = py::dyn::add(snk_u, tmp_5);  SNK_KEEP(tmp_6); SNK_CHECK(1380);
-    indentations->value = py::stored<Any>(indentations, py::box(list<Any>{tmp_6}));
+    Any tmp_6 = py::dyn::add(snk_u, tmp_5);  SNK_CHECK(1380);
+    indentations = py::box(list<Any>{tmp_6});  SNK_KEEP(indentations);
+    py::Cell<fn<void(Any, Any)>>* _indent_children = py::make<py::Cell<fn<void(Any, Any)>>>();
+            SNK_KEEP(_indent_children);
 
     _indent_children->value = py::stored<fn<void(Any, Any)>>(_indent_children,
             _indent_children_closure_5{indentations, space, _indent_children});
-            SNK_DROP(snk_u, tmp_5, tmp_6);
+            SNK_DROP(snk_u, tmp_5);
 
-    _indent_children->value(tree, py::box(Int(0)));  SNK_KEEP(tree); SNK_CHECK(1404);
+    _indent_children->value(tree, py::box(Int(0)));  SNK_CHECK(1404);
 }
 
 // L1411: def parse(source, parser=None):
@@ -7679,8 +7610,7 @@ SNK_SMALL Any parse(Any source, Any parser)
     tree = py::box(elementtree_1);  SNK_KEEP(tree);
     static_cast<void>(py::dyn::is_exactly_plainly<ElementTree>(tree)
             ? py::dyn::as_a<ElementTree>(tree)->parse(source, parser)
-            : py::dyn::callmethod(site_parse_1, tree, {source, parser}));
-            SNK_KEEP(parser, source); SNK_CHECK(1421);
+            : py::dyn::callmethod(site_parse_1, tree, {source, parser}));  SNK_CHECK(1421);
     return tree;
 }
 
@@ -7722,12 +7652,11 @@ Any iterparse(Any source, Any events, Any parser)
                 py::overload_member<1>(open_1, "open", "BufferedReader",
                 "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
                 SNK_CHECK(1446);
-        source = py::box(tmp_5);  SNK_KEEP(source);
-        close_source = py::box(true);  SNK_KEEP(close_source);
+        source = py::box(tmp_5);
+        close_source = py::box(true);
     } else {
-        close_source = py::box(false);  SNK_KEEP(close_source);
+        close_source = py::box(false);
     }
-            SNK_DROP(tmp_1, xmlpullparser_1);
 
     return py::box(py::init(py::make<::snk::_dyn_xml::IterParseIterator>(), source, pullparser,
             close_source));
@@ -7837,7 +7766,7 @@ Any XMLID(Any text, Any parser)
             py::dyn::setitem(ids, id, elem);  SNK_CHECK(1547);
         }
     }
-            SNK_KEEP(_dyn_elem_1544_4); SNK_DROP(loop_1); SNK_CHECK(1544);
+            SNK_CHECK(1544);
     return py::box(std::pair<Any, Any>{tree, ids});
 }
 
@@ -7932,13 +7861,13 @@ Any canonicalize(Any xml_data, Any out_, Any from_file, dict<str, Any> _dyn_opti
     static constinit const py::dyn::Site site_feed_1{"feed"};
     static constinit const py::dyn::Site site_close_1{"close"};
     static constinit const py::dyn::Site site_getvalue_1{"getvalue"};
-            SNK_ROOTS_IN(py::ctx(), xml_data, out_, from_file, _dyn_options, (Any) options,
-                    (Any) sio, (Any) parser, (::snk::io::StringIO*) chained1918_8, (Any) snk_u,
-                    (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (XMLParser*) xmlparser_1);
 
-    Any options = py::box(_dyn_options);  SNK_KEEP(options);
-    Any sio = py::dyn::unbound();  SNK_KEEP(sio);
-    Any parser = py::dyn::unbound();  SNK_KEEP(parser);
+    Any options = py::box(_dyn_options);
+    Any sio = py::dyn::unbound();
+    Any parser = py::dyn::unbound();
+            SNK_ROOTS_IN(py::ctx(), xml_data, out_, from_file, _dyn_options, options, sio, parser,
+                    (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
+                    (XMLParser*) xmlparser_1);
     if (xml_data.is_none() && from_file.is_none()) {
         // L1915: raise ValueError("Either 'xml_data' or 'from_file' must be provided as input")
         SNK_RAISE(py::exception_with<ValueError>(
@@ -7948,9 +7877,9 @@ Any canonicalize(Any xml_data, Any out_, Any from_file, dict<str, Any> _dyn_opti
     if (out_.is_none()) {
         ::snk::io::StringIO* chained1918_8 =
                 py::init_rooted(py::make<::snk::io::StringIO>(), Optional<str>{py::some, ""},
-                Optional<str>{py::some, "\n"});  SNK_KEEP(chained1918_8); SNK_CHECK(1918);
+                Optional<str>{py::some, "\n"});  SNK_CHECK(1918);
         sio = py::box(chained1918_8);  SNK_KEEP(sio);
-        out_ = py::box(chained1918_8);  SNK_KEEP(out_); SNK_DROP(chained1918_8);
+        out_ = py::box(chained1918_8);  SNK_KEEP(out_);
     }
 
     // L1920: parser = XMLParser(target=C14NWriterTarget(out.write, **options))
@@ -8008,13 +7937,13 @@ namespace snk::xml::etree::ElementTree {
 // L1931: def _looks_like_prefix_name(text):
 SNK_SMALL Any _looks_like_prefix_name(Any text)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), text, (::snk::re::Match<str>*) match_1);
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), text);
 
     // L1932: return re.match(r'^\w+:\w+$', str(text)) is not None
     str tmp_1 = py::dyn::as_str(py::dyn::str_text(text));  SNK_CHECK(1932);
     ::snk::re::Match<str>* match_1 =
             ::snk::re::match<str>(std::variant<::snk::re::Pattern<str>*, str>{
-            std::in_place_index<1>, "^\\w+:\\w+$"}, tmp_1, 0);  SNK_KEEP(match_1); SNK_CHECK(1932);
+            std::in_place_index<1>, "^\\w+:\\w+$"}, tmp_1, 0);  SNK_CHECK(1932);
     return py::box(match_1 != none);
 }
 
@@ -8197,11 +8126,11 @@ void snk_h_top()
             py::stored_global<Any>(py::dyn::unbound());
     ::snk::xml::etree::ElementTree::snk_h_set_Zudyndef_C14NWriterTargetZd_Zuiter_namespacesZd_Zureversed =
             false;
+
+    ::snk::xml::etree::ElementTree::VERSION = py::stored_global<Any>(py::box(str("1.3.0")));
             SNK_ROOTS_IN(py::ctx(), (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
                     (Any) snk_u, (Any) tmp_6, (Any) snk_u_1, (Any) tmp_7, (Any) snk_u_2,
                     (Any) tmp_8, (Any) tmp_9, (Any) tmp_10);
-
-    ::snk::xml::etree::ElementTree::VERSION = py::stored_global<Any>(py::box(str("1.3.0")));
     ::snk::re::snk_h_init();
 
     ::snk::_dyn_slice::snk_h_init();  SNK_CHECK(111);
@@ -8340,7 +8269,7 @@ void snk_h_top()
     ::snk::xml::etree::ElementTree::snk_h_set_Zunamespace_map = true;
 
     // L1997: reversed
-    Any tmp_11 = py::dyn::function(fn<Any(Any)>(lambda_closure_0{}),
+    Any tmp_11 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_0{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"_value", 0, false}};
             static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),

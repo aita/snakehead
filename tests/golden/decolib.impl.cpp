@@ -64,8 +64,7 @@ void snk_h_top()
     decolib::log = py::stored_global<list<str>>(list<str>::to_fill());
 
     // L16: twice
-    fn<Int(Int)> twice_1 = decolib::twice(decolib::_decorated_inc);
-            SNK_CHECK(16); SNK_GC_WITH(twice_1);
+    fn<Int(Int)> twice_1 = decolib::twice(decolib::_decorated_inc);  SNK_CHECK(16);
     decolib::inc = py::stored_global<fn<Int(Int)>>(twice_1);  SNK_CHECK(16);
 }
 

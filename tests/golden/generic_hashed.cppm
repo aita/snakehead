@@ -56,6 +56,11 @@ struct Other : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str s, const Key& k);
+    inline void init_fresh_(str s, const Key& k)
+    {
+        this->s = py::stored_fresh<str>(this, s);
+        this->k = py::stored_fresh<Key>(this, k);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -219,10 +224,11 @@ template <class E> std::int64_t Bag<E>::add(E x)
 
     this->xs.append(x);
     // L73: return len({y for y in self.xs})
-    set<E> comp;  SNK_ROOTS(this, comp, (py::shadow::ErasedWide) held, (E) y);
+    set<E> comp;
     {
-        auto&& held = this->xs;  SNK_KEEP(held);
-        for (E y : held) {  SNK_KEEP(y); SNK_GC_POLL(73);
+        auto&& held = this->xs;
+                SNK_ROOTS(this, comp, (py::shadow::ErasedWide) held); SNK_KEEP(held);
+        for (E y : held) {  SNK_GC_WITH(y); SNK_POLL(73);
             comp.add(y);
         }
     }
@@ -250,8 +256,8 @@ template <class T> Int uniq(list<T> xs)
 {
     SNK_DEF("uniq", 30, Int);
 
-    set<T> s;  SNK_ROOTS(xs, s, (T) x);
-    for (T x : xs) {  SNK_KEEP(x); SNK_GC_POLL(32);
+    set<T> s;  SNK_ROOTS(xs, s);
+    for (T x : xs) {  SNK_GC_WITH(x); SNK_POLL(32);
         s.add(x);
     }
     return py::len(s);
@@ -272,7 +278,7 @@ template <class U> SNK_SMALL Int outer(U a, U b)
     SNK_DEF("outer", 42, Int);
 
     // L43: return inner(a, b)
-    Int inner_1 = generic_hashed::inner<U>(a, b);  SNK_CHECK(43); SNK_GC_WITH(inner_1);
+    Int inner_1 = generic_hashed::inner<U>(a, b);  SNK_CHECK(43);
     return inner_1;
 }
 

@@ -11,7 +11,6 @@ module;
 #include <cstdint>
 #include <string>
 #include <type_traits>
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -55,8 +54,7 @@ str Node::repr_()
     SNK_DEF("__repr__", 25, str);
 
     py::Unrooted unrooted_;
-            SNK_ROOTS(this, (Any) snk_u, (Any) module_of_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-                    (Any) tmp_4, (Any) tmp_5, (Any) tmp_6);
+
     // L25: class Node:
     //          def __init__(self, key, next):
     //              self.key = key
@@ -68,12 +66,11 @@ str Node::repr_()
     //                  if at.key == key:
     //                      return at
     //                  at = at.next
-
-    Any snk_u = py::box(str("<"));  SNK_KEEP(snk_u); SNK_GC();
+    Any snk_u = py::box(str("<"));  SNK_GC_WITH(this, snk_u);
+            SNK_ROOTS(this, snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
     Any module_of_1 = ::snk::_dyn_docs::module_of(py::box(py::type_of(this)));
-            SNK_KEEP(module_of_1); SNK_CHECK_GC(25);
-    Any tmp_1 = py::dyn::add(snk_u, module_of_1);
-            SNK_KEEP(tmp_1); SNK_DROP(module_of_1, snk_u); SNK_CHECK(25);
+            SNK_CHECK(25); SNK_GC_WITH(module_of_1);
+    Any tmp_1 = py::dyn::add(snk_u, module_of_1);  SNK_KEEP(tmp_1); SNK_DROP(snk_u); SNK_CHECK(25);
     Any tmp_2 = py::dyn::add(tmp_1, py::box(str(".")));
             SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(25);
     Any tmp_3 = py::dyn::add(tmp_2, py::box(py::type_attr_name(py::type_of(this))));
@@ -83,7 +80,7 @@ str Node::repr_()
     Any tmp_5 = py::dyn::add(tmp_4, py::box(py::format_int(py::id_of(this), "#x")));
             SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(25);
     Any tmp_6 = py::dyn::add(tmp_5, py::box(str(">")));
-            SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK_GC(25);
+            SNK_DROP(tmp_5); SNK_CHECK(25); SNK_GC_WITH(tmp_6);
     str tmp_7 = py::dyn::to_str(tmp_6);  SNK_CHECK(25);
     return tmp_7;
 }
@@ -100,10 +97,10 @@ Optional<Int> Reader::number()
     SNK_DEF("number", 42, Optional<Int>);
 
     Optional<Int> result = {};
-    bool returning = false;  SNK_ROOTS(this, result, (Int) tmp_1);
+    bool returning = false;  SNK_ROOTS(this, result);
     SNK_TRY {
         // L44: return int(self.text)
-        Int tmp_1 = py::parse_int(this->text);  SNK_KEEP(tmp_1); SNK_CHECK_GC(44);
+        Int tmp_1 = py::parse_int(this->text);  SNK_CHECK(44); SNK_GC_WITH(tmp_1);
         result = Optional<Int>{py::some, tmp_1};  SNK_KEEP(result);
         returning = true;
     } SNK_EXCEPT(ValueError) {
@@ -160,24 +157,25 @@ Int always(Int n)
             return n;
         }
     }
-    py::unreachable();  SNK_GC();
+    py::unreachable();
 }
 
 // dynamic_reached_end.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Reader>) reader_obj, (py::stack<Reader>) reader_obj_1, (Any) module_1,
-            (Any) tmp_1, (Optional<str>) name_1, (Optional<str>) name_2, (Optional<str>) name_3,
-            (Optional<Int>) first_1, (Optional<Int>) first_2, (Optional<Int>) first_3,
-            (Optional<Int>) i_1, (Optional<Int>) i_2, (Optional<str>) early_1,
-            (Optional<str>) early_2, (Optional<str>) early_3, (Node*) n_1, (Node*) find_1,
-            (Int) held68, (Any) held68_2, (Node*) n_2, (Node*) find_2, (Optional<Int>) number_1,
-            (Optional<Int>) number_2, (Int) always_1, (Optional<Int>) first_4, (str) tmp_2);
 
-    py::stack<Reader> reader_obj;  SNK_KEEP(reader_obj);
-    py::stack<Reader> reader_obj_1;  SNK_KEEP(reader_obj_1);
-    ::snk::_dyn_docs::snk_h_init();  SNK_CHECK_GC(3);
+    py::stack<Reader> reader_obj;
+    py::stack<Reader> reader_obj_1;
+            SNK_ROOTS((py::stack<Reader>) reader_obj, (py::stack<Reader>) reader_obj_1,
+                    (Any) module_1, (Any) tmp_1, (Optional<str>) name_1, (Optional<str>) name_2,
+                    (Optional<str>) name_3, (Optional<Int>) first_1, (Optional<Int>) first_2,
+                    (Optional<Int>) first_3, (Optional<Int>) i_1, (Optional<Int>) i_2,
+                    (Optional<str>) early_1, (Optional<str>) early_2, (Optional<str>) early_3,
+                    (Node*) n_1, (Node*) find_1, (Int) held68, (Any) held68_2, (Node*) n_2,
+                    (Node*) find_2, (Optional<Int>) number_1, (Optional<Int>) number_2,
+                    (Int) always_1, (Optional<Int>) first_4);
+    ::snk::_dyn_docs::snk_h_init();  SNK_CHECK(3);
     // L3: """A function that gives a value on some paths and reaches its end on another gives None
     //         there."""
     Any module_1 = py::box(str("__main__"));  SNK_KEEP(module_1); SNK_GC();
@@ -238,10 +236,10 @@ void snk_h_top()
     // L69: print(n.find(3))
     Node* n_2 = dynamic_reached_end::n;  SNK_KEEP(n_2);
     Node* find_2 = n_2->find(3);  SNK_KEEP(find_2); SNK_CHECK(69);
-    py::print(py::box(find_2));  SNK_CHECK_GC(69);
+    py::print(py::box(find_2));  SNK_CHECK_GC(69); SNK_KEEP(reader_obj);
     // L70: print(Reader("12").number(), Reader("x").number())
     Optional<Int> number_1 = py::init(reader_obj.make(), "12")->number();
-            SNK_KEEP(number_1); SNK_CHECK_GC(70);
+            SNK_KEEP(number_1); SNK_CHECK_GC(70); SNK_KEEP(reader_obj_1);
     Optional<Int> number_2 = py::init(reader_obj_1.make(), "x")->number();
             SNK_KEEP(number_2); SNK_CHECK_GC(70);
     py::print(dynamic_reached_end::union_text_(number_1),
@@ -259,8 +257,8 @@ void snk_h_top()
         py::print(py::not_none(first_4) + 1);  SNK_DROP(first_4); SNK_CHECK_GC(73);
     } SNK_EXCEPT(TypeError, e) {
         // L75: print(e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(75);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(75);
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(75); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2);  SNK_CHECK_GC(75);
     } SNK_END_TRY
 }
 

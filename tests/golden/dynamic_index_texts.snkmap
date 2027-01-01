@@ -59,71 +59,73 @@ file _dyn_string.impl.cpp ../../stdlib/_dyn_string.py
 365 85 colno = i - len("".join(lines[:-1]))
 373 86 lineno = len(lines)
 380 88 "Invalid placeholder in string: line %d, col %d" % (lineno, colno)
-383 87 raise ValueError(
-384 88 "Invalid placeholder in string: line %d, col %d" % (lineno, colno)
-388 91 def substitute(self, mapping=_nothing, /, **kws):
-418 92 out = []
-429 93 for text, name, valid in self._snk_known():
-442 94 if not valid:
-444 95 self._invalid(text)
-446 96 if name is None:
-447 97 out.append(text)
-453 98 elif name in kws:
-456 99 out.append(str(kws[name]))
-465 101 out.append(str(mapping[name]))
-478 102 return "".join(out)
-484 104 def safe_substitute(self, mapping=_nothing, /, **kws):
-517 105 out = []
-531 106 for text, name, valid in self._snk_known():
-553 107 if not valid:
-555 108 out.append("$")
-556 109 elif name is None:
-557 110 out.append(text)
-566 111 elif name in kws:
-569 112 out.append(str(kws[name]))
-577 114 try:
-579 115 out.append(str(mapping[name]))
-l 578 586
-587 117 out.append(text)
-l 587 588
-595 118 return "".join(out)
-601 120 def is_valid(self):
-605 121 for _, _, valid in self._snk_known():
-627 122 if not valid:
-629 123 return False
-633 124 return True
-637 126 def get_identifiers(self):
-642 127 ids = []
-653 128 for _, name, _ in self._snk_known():
-666 129 if name is not None and name not in ids:
-669 130 ids.append(name)
-674 131 return ids
-682 15 def _is_start(c):
-699 16 return c == "_" or c.isascii() and c.isalpha()
-716 19 def _is_id(c):
-733 20 return c == "_" or c.isascii() and c.isalnum()
-754 12 from _dyn_ascii import ascii
-758 0 
-765 23 _nothing = {}
-768 91 def substitute(self, mapping=_nothing, /, **kws):
-771 104 def safe_substitute(self, mapping=_nothing, /, **kws):
-777 12 from _dyn_ascii import ascii
+382 87 raise ValueError(
+383 88 "Invalid placeholder in string: line %d, col %d" % (lineno, colno)
+387 91 def substitute(self, mapping=_nothing, /, **kws):
+416 92 out = []
+427 93 for text, name, valid in self._snk_known():
+439 94 if not valid:
+441 95 self._invalid(text)
+443 96 if name is None:
+444 97 out.append(text)
+450 98 elif name in kws:
+453 99 out.append(str(kws[name]))
+462 101 out.append(str(mapping[name]))
+475 102 return "".join(out)
+481 104 def safe_substitute(self, mapping=_nothing, /, **kws):
+513 105 out = []
+527 106 for text, name, valid in self._snk_known():
+548 107 if not valid:
+550 108 out.append("$")
+551 109 elif name is None:
+552 110 out.append(text)
+561 111 elif name in kws:
+564 112 out.append(str(kws[name]))
+572 114 try:
+574 115 out.append(str(mapping[name]))
+l 573 581
+582 117 out.append(text)
+l 582 583
+590 118 return "".join(out)
+596 120 def is_valid(self):
+600 121 for _, _, valid in self._snk_known():
+621 122 if not valid:
+623 123 return False
+626 121 for _, _, valid in self._snk_known():
+627 124 return True
+631 126 def get_identifiers(self):
+636 127 ids = []
+647 128 for _, name, _ in self._snk_known():
+659 129 if name is not None and name not in ids:
+662 130 ids.append(name)
+666 128 for _, name, _ in self._snk_known():
+667 131 return ids
+675 15 def _is_start(c):
+692 16 return c == "_" or c.isascii() and c.isalpha()
+708 19 def _is_id(c):
+725 20 return c == "_" or c.isascii() and c.isalnum()
+745 12 from _dyn_ascii import ascii
+749 0 
+756 23 _nothing = {}
+759 91 def substitute(self, mapping=_nothing, /, **kws):
+762 104 def safe_substitute(self, mapping=_nothing, /, **kws):
+768 12 from _dyn_ascii import ascii
+g 885
+886 12 from _dyn_ascii import ascii
+g 888
+889 12 from _dyn_ascii import ascii
+g 891
+892 12 from _dyn_ascii import ascii
 g 894
 895 12 from _dyn_ascii import ascii
 g 897
 898 12 from _dyn_ascii import ascii
-g 900
-901 12 from _dyn_ascii import ascii
 g 903
 904 12 from _dyn_ascii import ascii
-g 906
-907 12 from _dyn_ascii import ascii
+g 909
+910 12 from _dyn_ascii import ascii
 g 912
 913 12 from _dyn_ascii import ascii
-g 918
-919 12 from _dyn_ascii import ascii
-g 921
-922 12 from _dyn_ascii import ascii
 file dynamic_index_texts.cppm dynamic_index_texts.py
 26 8 class Key:
 37 13 class Counted:
@@ -175,20 +177,20 @@ f 125 135 40 put
 193 55 print(s[4] + 1, "%s" % s, "%r!" % (s,))
 199 56 made = "{0[a]}".format
 203 57 print(k[5] + 1, made({"a": "of a dict"}))
-214 58 print(k[6] + 1, made(k))
-f 139 219 1 <module>
-223 5 import string
-g 296
-297 5 import string
-g 313
-314 5 import string
-g 316
-317 5 import string
-g 328
-329 5 import string
-g 341
-342 5 import string
-g 354
-355 5 import string
-g 357
-358 5 import string
+213 58 print(k[6] + 1, made(k))
+f 139 218 1 <module>
+222 5 import string
+g 295
+296 5 import string
+g 312
+313 5 import string
+g 315
+316 5 import string
+g 327
+328 5 import string
+g 340
+341 5 import string
+g 353
+354 5 import string
+g 356
+357 5 import string

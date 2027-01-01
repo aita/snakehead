@@ -130,6 +130,7 @@ Any raises(str name);
 
 // L159: lambda n:
 struct lambda_closure_4 {
+    static constexpr bool made_anew = true;
     str operator()(Node* n);
 
     void trace_fields(py::Tracer&) const;
@@ -137,6 +138,7 @@ struct lambda_closure_4 {
 
 // L160: lambda n:
 struct lambda_closure_5 {
+    static constexpr bool made_anew = true;
     Node* operator()(Node* n);
 
     void trace_fields(py::Tracer&) const;

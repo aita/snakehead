@@ -30,4 +30,4 @@ def work(make: Any, out: Any, at: Any) -> None: may raise TypeError, AttributeEr
 def main() -> None: may raise MemoryError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, BaseException, UnicodeEncodeError; may allocate
 def $init() -> None: may raise MemoryError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, BaseException, UnicodeEncodeError; may allocate
 def $start() -> None: may raise MemoryError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, BaseException, UnicodeEncodeError; may allocate
-cpp-interface 8fa9cef1aea8e8e15ac95ee8a13a7340
+cpp-interface a639fd93ace1441bbf75cabe394a83f4

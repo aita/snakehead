@@ -39,11 +39,11 @@ SNK_SMALL void Square::init_(std::int64_t side)
 // L37: def area(self) -> int:
 SNK_SMALL Int Square::area()
 {
-    SNK_DEF("area", 37, Int);  SNK_ROOTS(this, (Int) apply_int_1);
+    SNK_DEF("area", 37, Int);  SNK_ROOTS(this);
 
     // L38: return apply_int(inc, self.side) * self.side
     Int apply_int_1 = recursion_values::apply_int(recursion_values::inc, this->side);
-            SNK_KEEP(apply_int_1); SNK_CHECK_GC(38);
+            SNK_CHECK(38); SNK_GC_WITH(apply_int_1);
     return apply_int_1 * py::small(this->side);
 }
 
@@ -73,10 +73,10 @@ SNK_SMALL str shout(str s)
 // L15: def apply_int(f: Callable[[int], int], x: int) -> int:
 SNK_SMALL Int apply_int(fn<Int(Int)> f, std::int64_t x)
 {
-    SNK_DEF("apply_int", 15, Int);  SNK_ROOTS(f, (Int) result_1);
+    SNK_DEF("apply_int", 15, Int);  SNK_ROOTS(f);
 
     // L16: return f(x)
-    Int result_1 = f(Int(x));  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(16);
+    Int result_1 = f(Int(x));  SNK_DROP(f); SNK_CHECK(16); SNK_GC_WITH(result_1);
     return result_1;
 }
 
@@ -91,11 +91,11 @@ SNK_SMALL str apply_str(fn<str(str)> f, str x)
 // L23: def callback(n: int) -> int:
 SNK_SMALL Int callback(Int n)
 {
-    SNK_DEF("callback", 23, Int);  SNK_ROOTS(n, (str) apply_str_1);
+    SNK_DEF("callback", 23, Int);  SNK_ROOTS(n);
 
     // L25: return len(apply_str(shout, "x")) + n
     str apply_str_1 = recursion_values::apply_str(recursion_values::shout, "x");
-            SNK_KEEP(apply_str_1); SNK_CHECK_GC(25);
+            SNK_CHECK(25); SNK_GC_WITH(apply_str_1);
     return py::len(apply_str_1) + n;
 }
 
@@ -104,8 +104,8 @@ Int total(list<Shape*> shapes)
 {
     SNK_DEF("total", 46, Int);
 
-    Int n = 0;  SNK_ROOTS(shapes, n, (Shape*) s);
-    for (Shape* s : shapes) {  SNK_KEEP(s); SNK_GC_POLL(48);
+    Int n = 0;  SNK_ROOTS(shapes, n);
+    for (Shape* s : shapes) {  SNK_GC_WITH(s); SNK_POLL(48);
         // L49: n += s.area()
         Int area_1 = s->area();  SNK_CHECK(49);
         n = py::own::add<1>(n, area_1);  SNK_KEEP(n);
@@ -120,7 +120,7 @@ void main()
 
     // L54: print(apply_int(callback, 1), apply_str(shout, "a"))
     Int apply_int_1 = recursion_values::apply_int(recursion_values::callback, 1);
-            SNK_KEEP(apply_int_1); SNK_CHECK_GC(54);
+            SNK_KEEP(apply_int_1); SNK_CHECK(54);
     str apply_str_1 = recursion_values::apply_str(recursion_values::shout, "a");  SNK_CHECK(54);
     py::print(apply_int_1, apply_str_1);  SNK_CHECK_GC(54);
     list<Shape*> shapes{py::init(py::make<Square>(), 2), py::make<Circle>(), py::make<Shape>()};

@@ -24,7 +24,7 @@ constexpr const char* snk_file_ = "many_locals.py";
 // L4: def many(n: int) -> list[str]:
 list<str> many(std::int64_t n)
 {
-    SNK_LARGE_FRAME(409376, list<str>);
+    SNK_LARGE_FRAME_DEV(409376, list<str>);
     SNK_DEF("many", 4, list<str>);
     SNK_ROOTS_GROUPS(((str) s0, (str) s1, (str) s2, (str) s3, (str) s4, (str) s5, (str) s6,
             (str) s7, (str) s8, (str) s9, (str) s10, (str) s11, (str) s12, (str) s13, (str) s14,
@@ -67,7 +67,7 @@ list<str> many(std::int64_t n)
             (str) s275, (str) s276, (str) s277, (str) s278, (str) s279, (str) s280, (str) s281,
             (str) s282, (str) s283, (str) s284, (str) s285, (str) s286, (str) s287, (str) s288,
             (str) s289, (str) s290, (str) s291, (str) s292, (str) s293, (str) s294, (str) s295,
-            (str) s296, (str) s297, (str) s298, (str) s299, (list<str>) big, (list<str>) tmp_1));
+            (str) s296, (str) s297, (str) s298));
 
     str s0 = py::to_str(Int(n + 0));  SNK_KEEP(s0); SNK_GC();
     str s1 = py::to_str(Int(n + 1));  SNK_KEEP(s1); SNK_GC();
@@ -368,7 +368,7 @@ list<str> many(std::int64_t n)
     str s296 = py::to_str(Int(n + 296));  SNK_KEEP(s296); SNK_GC();
     str s297 = py::to_str(Int(n + 297));  SNK_KEEP(s297); SNK_GC();
     str s298 = py::to_str(Int(n + 298));  SNK_KEEP(s298); SNK_GC();
-    str s299 = py::to_str(Int(n + 299));  SNK_KEEP(s299); SNK_GC();
+    str s299 = py::to_str(Int(n + 299));  SNK_GC_WITH(s299);
     list<str> big{s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, s15, s16, s17,
             s18, s19, s20, s21, s22, s23, s24, s25, s26, s27, s28, s29, s30, s31, s32, s33, s34,
             s35, s36, s37, s38, s39, s40, s41, s42, s43, s44, s45, s46, s47, s48, s49, s50, s51,
@@ -390,7 +390,7 @@ list<str> many(std::int64_t n)
             s271, s272, s273, s274, s275, s276, s277, s278, s279, s280, s281, s282, s283, s284,
             s285, s286, s287, s288, s289, s290, s291, s292, s293, s294, s295, s296, s297, s298,
             s299};
-            SNK_KEEP(big); SNK_DROP(s0, s1, s10, s100, s101, s102, s103, s104);
+            SNK_DROP(s0, s1, s10, s100, s101, s102, s103, s104);
             SNK_DROP(s105, s106, s107, s108, s109, s11, s110, s111);
             SNK_DROP(s112, s113, s114, s115, s116, s117, s118, s119);
             SNK_DROP(s12, s120, s121, s122, s123, s124, s125, s126);
@@ -417,19 +417,18 @@ list<str> many(std::int64_t n)
             SNK_DROP(s271, s272, s273, s274, s275, s276, s277, s278);
             SNK_DROP(s279, s28, s280, s281, s282, s283, s284, s285);
             SNK_DROP(s286, s287, s288, s289, s29, s290, s291, s292);
-            SNK_DROP(s293, s294, s295, s296, s297, s298, s299, s3);
-            SNK_DROP(s30, s31, s32, s33, s34, s35, s36, s37);
-            SNK_DROP(s38, s39, s4, s40, s41, s42, s43, s44);
-            SNK_DROP(s45, s46, s47, s48, s49, s5, s50, s51);
-            SNK_DROP(s52, s53, s54, s55, s56, s57, s58, s59);
-            SNK_DROP(s6, s60, s61, s62, s63, s64, s65, s66);
-            SNK_DROP(s67, s68, s69, s7, s70, s71, s72, s73);
-            SNK_DROP(s74, s75, s76, s77, s78, s79, s8, s80);
-            SNK_DROP(s81, s82, s83, s84, s85, s86, s87, s88);
-            SNK_DROP(s89, s9, s90, s91, s92, s93, s94, s95); SNK_DROP(s96, s97, s98, s99);
+            SNK_DROP(s293, s294, s295, s296, s297, s298, s3, s30);
+            SNK_DROP(s31, s32, s33, s34, s35, s36, s37, s38);
+            SNK_DROP(s39, s4, s40, s41, s42, s43, s44, s45);
+            SNK_DROP(s46, s47, s48, s49, s5, s50, s51, s52);
+            SNK_DROP(s53, s54, s55, s56, s57, s58, s59, s6);
+            SNK_DROP(s60, s61, s62, s63, s64, s65, s66, s67);
+            SNK_DROP(s68, s69, s7, s70, s71, s72, s73, s74);
+            SNK_DROP(s75, s76, s77, s78, s79, s8, s80, s81);
+            SNK_DROP(s82, s83, s84, s85, s86, s87, s88, s89);
+            SNK_DROP(s9, s90, s91, s92, s93, s94, s95, s96); SNK_DROP(s97, s98, s99);
     // L306: return big[::50]
-    list<str> tmp_1 = big.slice(nullptr, nullptr, 50);
-            SNK_KEEP(tmp_1); SNK_DROP(big); SNK_CHECK_GC(306);
+    list<str> tmp_1 = big.slice(nullptr, nullptr, 50);  SNK_CHECK(306); SNK_GC_WITH(tmp_1);
     return tmp_1;
     SNK_LARGE_FRAME_END();
 }
@@ -440,7 +439,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     // L309: print(many(3))
-    list<str> many_1 = many_locals::many(3);  SNK_CHECK(309); SNK_GC_WITH(many_1);
+    list<str> many_1 = many_locals::many(3);  SNK_CHECK(309);
     py::print(many_1);  SNK_CHECK_GC(309);
 }
 

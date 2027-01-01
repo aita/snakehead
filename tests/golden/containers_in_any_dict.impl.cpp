@@ -65,15 +65,15 @@ void values()
 
     list<Int> xs{1};
     Optional<std::pair<list<Int>, Int>> p = containers_in_any_dict::t(1, xs);
-            SNK_ROOTS(xs, p, (py::shadow::ErasedWide) held, (dict<E, list<E>>) d, (list<E>) item_1,
-                    (dict<std::pair<Int, Int>, list<std::pair<Int, str>>>) e,
-                    (dict<E, dict<str, E>>) f, (set<std::pair<E, Int>>) s);
     if (p != none) {
-        std::get<0>(*p).append(2);  SNK_GC();
-        auto held = *p;  SNK_KEEP(held); SNK_GC();
+        std::get<0>(*p).append(2);
+        auto held = *p;
         auto& [ys, k] = held;
         ys.append(3);
     }
+            SNK_ROOTS(xs, p, (dict<E, list<E>>) d, (list<E>) item_1,
+                    (dict<std::pair<Int, Int>, list<std::pair<Int, str>>>) e,
+                    (dict<E, dict<str, E>>) f, (set<std::pair<E, Int>>) s);
     py::print(xs, containers_in_any_dict::union_text_(p));  SNK_DROP(p, xs); SNK_CHECK_GC(33);
     dict<E, list<E>> d = dict<E, list<E>>{{E::A, list<E>{E::B}}};  SNK_KEEP(d);
     // L35: print(d, d == {E.A: [E.B]}, d[E.A], list(d.values()), list(d.items()))
@@ -134,7 +134,9 @@ void tuples()
             py::unfilled<std::tuple<dict<str, Int>, list<E>, Int>>();
     SNK_REQUIRE(d.item(E::A, item_1), 51);
     std::tuple<dict<str, Int>, list<E>, Int> x = item_1;
-            SNK_ROOTS(d, x, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
+    std::get<0>(x).set("j", 3);
+    std::get<1>(x).append(E::A);
+            SNK_ROOTS(d, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
                     (std::tuple<dict<str, Int>, list<E>, Int>) item_2, (list<E>) ys,
                     (dict<Int, E>) m,
                     (
@@ -155,9 +157,7 @@ void tuples()
                     (
                     std::variant<list<tuple_of<E>>, std::pair<list<E>, dict<Int, E>>,
                     std::monostate>) f_5);
-    std::get<0>(x).set("j", 3);  SNK_GC();
-    std::get<1>(x).append(E::A);  SNK_GC();
-    py::print(d, x);  SNK_DROP(x); SNK_CHECK_GC(54);
+    py::print(d, x);  SNK_CHECK_GC(54);
     // L55: for k, v in d.items():
     {
         auto&& held = d.items();  SNK_KEEP(held); SNK_GC();
@@ -180,8 +180,8 @@ void tuples()
     std::variant<list<tuple_of<E>>, std::pair<list<E>, dict<Int, E>>, std::monostate> r =
             containers_in_any_dict::f(2, ys, m);  SNK_KEEP(r); SNK_CHECK(61);
     if (r.index() == 1) {
-        std::get<0>(*std::get_if<1>(&r)).append(E::B);  SNK_GC();
-        std::get<1>(*std::get_if<1>(&r)).set(2, E::A);  SNK_GC();
+        std::get<0>(*std::get_if<1>(&r)).append(E::B);
+        std::get<1>(*std::get_if<1>(&r)).set(2, E::A);
     }
     // L65: print(
     //          r, ys, m, f(1, ys, m), f(0, ys, m), f(1, ys, m) == f(1, ys, m), r == f(2, ys, m)
@@ -210,7 +210,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    containers_in_any_dict::values();  SNK_CHECK_GC(70);
+    containers_in_any_dict::values();  SNK_CHECK(70);
     containers_in_any_dict::tuples();  SNK_CHECK(71);
 }
 

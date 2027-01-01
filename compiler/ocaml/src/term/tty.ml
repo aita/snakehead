@@ -1,17 +1,10 @@
 (* SPDX-License-Identifier: MIT *)
 (* The terminal a line editor reads keys from and draws on. *)
 
-external size_ : unit -> int * int = "snk_tty_size"
-external console_raw : unit -> bool = "snk_console_raw"
-external console_restore : unit -> unit = "snk_console_restore"
-external console_wait : int -> bool = "snk_console_wait"
-external console_read : unit -> string = "snk_console_read"
-external console_signals : bool -> unit = "snk_console_signals"
-external console_utf8 : bool -> unit = "snk_console_utf8"
-external sigwinch : unit -> int = "snk_sigwinch"
+module Unix = Host_unix
 
 (* rows and columns *)
-let size () = match size_ () with
+let size () = match Unix.terminal_size () with
   | r, c when r > 0 && c > 0 -> (r, c)
   | _ -> (24, 80)
 
@@ -53,47 +46,45 @@ let raw f =
     write paste_on;
     Some (Fun.protect ~finally:(fun () -> back (); restore := ignore; signals := (fun g -> g ())) f) in
   if Sys.win32 then
-    if not (console_raw ()) then None else during ~leave:console_restore ~signals:console_signals ~stop:ignore
+    if not (Unix.console_raw ()) then None else during ~leave:Unix.console_restore ~signals:Unix.console_signals ~stop:ignore
   else
-    match Unix.tcgetattr Unix.stdin with
-    | exception Unix.Unix_error _ -> None
-    | saved ->
-      let set t = try Unix.tcsetattr Unix.stdin Unix.TCSADRAIN t with Unix.Unix_error _ -> () in
-      let raw = { saved with c_icanon = false; c_echo = false; c_isig = false; c_ixon = false; c_icrnl = false; c_vmin = 1; c_vtime = 0 } in
-      set raw;
-      during ~leave:(fun () -> set saved) ~signals:(fun on -> set { raw with c_isig = on })
+    if not (Unix.keep_terminal ()) then None
+    else begin
+      Unix.raw_terminal false;
+      during ~leave:Unix.restore_terminal ~signals:Unix.raw_terminal
         ~stop:(fun () ->
             write paste_off;
-            set saved;
-            Unix.kill 0 Sys.sigtstp;   (* (the group: the device, a process of this terminal, too) *)
-            set raw;
+            Unix.restore_terminal ();
+            Unix.kill 0 Unix.sigtstp;   (* (the group: the device, a process of this terminal, too) *)
+            Unix.raw_terminal false;
             write paste_on)
+    end
 
 (* A session begins: the console's output in UTF-8, and the terminal left as it was however the
    program ends, by TERM or HUP too *)
 let session () =
-  console_utf8 true;
-  at_exit (fun () -> !restore (); console_utf8 false);
+  Unix.console_utf8 true;
+  at_exit (fun () -> !restore (); Unix.console_utf8 false);
   if not Sys.win32 then
-    List.iter (fun (s, code) -> Sys.set_signal s (Sys.Signal_handle (fun _ -> exit code))) [ (Sys.sigterm, 143); (Sys.sighup, 129) ]
+    List.iter (fun (s, code) -> Unix.set_signal s (Unix.Signal_handle (fun _ -> exit code))) [ (Unix.sigterm, 143); (Unix.sighup, 129) ]
 
 (* [f] called as the window gets a new size *)
-let on_resize f = match sigwinch () with
+let on_resize f = match Unix.sigwinch () with
   | 0 -> ()
-  | s -> (try Sys.set_signal s (Sys.Signal_handle (fun _ -> f ())) with Invalid_argument _ | Sys_error _ -> ())
+  | s -> (try Unix.set_signal s (Unix.Signal_handle (fun _ -> f ())) with Invalid_argument _ | Sys_error _ -> ())
 
 (* What is typed next: "" at the end of the input. *)
 let read =
   let buf = Bytes.create 4096 in
   fun () ->
-    if Sys.win32 then console_read ()
+    if Sys.win32 then Unix.console_read ()
     else match Unix.read Unix.stdin buf 0 (Bytes.length buf) with
       | n -> Bytes.sub_string buf 0 n
       | exception Unix.Unix_error (Unix.EIO, _, _) -> ""
 
 (* Whether more comes within [seconds] *)
 let more seconds =
-  if Sys.win32 then console_wait (int_of_float (seconds *. 1000.))
-  else match Unix.select [ Unix.stdin ] [] [] seconds with
-    | r, _, _ -> r <> []
+  if Sys.win32 then Unix.console_wait (int_of_float (seconds *. 1000.))
+  else match Unix.readable Unix.stdin seconds with
+    | r -> r
     | exception Unix.Unix_error (Unix.EINTR, _, _) -> false

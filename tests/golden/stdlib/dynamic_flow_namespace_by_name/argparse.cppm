@@ -258,7 +258,7 @@ struct lambda_closure_0 {
 // L351: def get_lines(parts, indent, prefix=None):
 struct get_lines_closure_1 {
     HelpFormatter* self_;
-    py::Cell<Any>* text_width;
+    Any text_width;
     Any operator()(Any parts, Any indent, Any prefix = Any());
     void trace_fields(py::Tracer& t) const;
 };
@@ -266,14 +266,14 @@ struct get_lines_closure_1 {
 // L589: def color_option_strings(strings):
 struct color_option_strings_closure_2 {
     HelpFormatter* self_;
-    py::Cell<Any>* t;
+    Any t;
     Any operator()(Any strings);
     void trace_fields(py::Tracer& t) const;
 };
 
 // L622: def format(tuple_size):
 struct format_closure_3 {
-    py::Cell<Any>* result;
+    Any result;
     Any operator()(Any tuple_size);
     void trace_fields(py::Tracer& t) const;
 };
@@ -1578,9 +1578,9 @@ struct ArgumentParser;
 // L2064: def take_action(action, argument_strings, option_string=None):
 struct take_action_closure_4 {
     ArgumentParser* self_;
-    py::Cell<Any>* seen_actions;
-    py::Cell<Any>* seen_non_default_actions;
-    py::Cell<Any>* action_conflicts;
+    Any seen_actions;
+    Any seen_non_default_actions;
+    Any action_conflicts;
     Any namespace_;
     void operator()(Any action, Any argument_strings, Any option_string = Any());
     void trace_fields(py::Tracer& t) const;
@@ -1589,12 +1589,12 @@ struct take_action_closure_4 {
 // L2084: def consume_optional(start_index):
 struct consume_optional_closure_5 {
     ArgumentParser* self_;
-    py::Cell<Any>* option_string_indices;
+    Any option_string_indices;
     py::Cell<Any>* arg_strings;
     py::Cell<Any>* extras;
     py::Cell<Any>* extras_pattern;
     py::Cell<Any>* arg_strings_pattern;
-    py::Cell<Any>* warned;
+    Any warned;
     fn<void(Any, Any, Any)> take_action;
     Any operator()(Any start_index);
     void trace_fields(py::Tracer& t) const;
@@ -1604,9 +1604,9 @@ struct consume_optional_closure_5 {
 struct consume_positionals_closure_6 {
     ArgumentParser* self_;
     py::Cell<Any>* arg_strings_pattern;
-    py::Cell<Any>* positionals;
+    Any positionals;
     py::Cell<Any>* arg_strings;
-    py::Cell<Any>* warned;
+    Any warned;
     fn<void(Any, Any, Any)> take_action;
     Any operator()(Any start_index);
     void trace_fields(py::Tracer& t) const;

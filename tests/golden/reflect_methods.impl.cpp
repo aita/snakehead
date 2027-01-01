@@ -45,11 +45,11 @@ SNK_SMALL Int Shape::scaled(Int k)
 // L18: def describe(self, prefix: str, n: int) -> str:
 SNK_SMALL str Shape::describe(str prefix, Int n)
 {
-    SNK_DEF("describe", 18, str);  SNK_ROOTS(this, prefix, n, (str) value_1);
+    SNK_DEF("describe", 18, str);  SNK_ROOTS(this, prefix, n);
 
     // L19: return prefix + str(n * self.size)
     str value_1 = py::format(prefix, n * py::small(this->size));
-            SNK_KEEP(value_1); SNK_DROP(n, prefix); SNK_CHECK_GC(19);
+            SNK_DROP(n, prefix); SNK_CHECK(19); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -142,7 +142,7 @@ void call0(Shape* s, str name)
 // L47: def main() -> None:
 void main()
 {
-    SNK_LARGE_FRAME(289528, void);
+    SNK_LARGE_FRAME_DEV(289528, void);
     SNK_DEF("main", 47, void);
 
     Shape* s = py::init(py::make<Square>(), 3);
@@ -153,14 +153,14 @@ void main()
             SNK_ROOTS(s, rmeth_value, rmeth_obj, rmeth_name, (fn<Int(Int)>) f,
                     (fn<str(str, Int)>) rmeth_value_2, (Shape*) rmeth_obj_2, (str) rmeth_name_2,
                     (fn<str(str, Int)>) d, (str) result_1, (py::shadow::ErasedWide) held,
-                    (str) name, (fn<double()>) rmeth_value_3, (Shape*) rmeth_obj_3,
-                    (str) rmeth_name_3, (fn<double()>) g, (fn<double()>) rmeth_value_4,
-                    (Shape*) rmeth_obj_4, (str) rmeth_name_4, (fn<void()>) rmeth_value_5,
-                    (Shape*) rmeth_obj_5, (str) rmeth_name_5, (fn<void()>) r,
-                    (fn<Int(Int)>) rmeth_value_6, (Shape*) rmeth_obj_6, (str) rmeth_name_6,
-                    (fn<Int(Int)>) h, (fn<Int()>) rmeth_value_7, (Shape*) rmeth_obj_7,
-                    (str) rmeth_name_7, (list<fn<Int()>>) comp, (py::shadow::ErasedWide) held_2,
-                    (str) n, (fn<Int()>) rmeth_value_8, (Shape*) rmeth_obj_8, (str) rmeth_name_8,
+                    (fn<double()>) rmeth_value_3, (Shape*) rmeth_obj_3, (str) rmeth_name_3,
+                    (fn<double()>) g, (fn<double()>) rmeth_value_4, (Shape*) rmeth_obj_4,
+                    (str) rmeth_name_4, (fn<void()>) rmeth_value_5, (Shape*) rmeth_obj_5,
+                    (str) rmeth_name_5, (fn<void()>) r, (fn<Int(Int)>) rmeth_value_6,
+                    (Shape*) rmeth_obj_6, (str) rmeth_name_6, (fn<Int(Int)>) h,
+                    (fn<Int()>) rmeth_value_7, (Shape*) rmeth_obj_7, (str) rmeth_name_7,
+                    (list<fn<Int()>>) comp, (py::shadow::ErasedWide) held_2, (str) n,
+                    (fn<Int()>) rmeth_value_8, (Shape*) rmeth_obj_8, (str) rmeth_name_8,
                     (list<fn<Int()>>) ms);
     if (rmeth_name == "area") {
         SNK_RAISE(py::exception_with<TypeError>(
@@ -254,7 +254,7 @@ void main()
     {
         auto&& held = list<str>{"area", "scaled", "size", "double", "missing", "__init__",
                 "diagonal"};  SNK_KEEP(held);
-        for (str name : held) {  SNK_KEEP(name); SNK_GC_POLL(53);
+        for (str name : held) {  SNK_GC_WITH(name); SNK_POLL(53);
             reflect_methods::call0(s, name);  SNK_CHECK(54);
         }
     }
@@ -518,7 +518,6 @@ void main()
             str rmeth_name_8 = n;  SNK_KEEP(rmeth_name_8);
             if (rmeth_name_8 == "area") {
                 rmeth_value_8 = py::bind_method(rmeth_obj_8, &Shape::area);
-                        SNK_KEEP(rmeth_value_8);
             } else if (rmeth_name_8 == "describe") {
                 SNK_RAISE(py::exception_with<TypeError>(
                         py::box(py::format("method 'describe' of '",

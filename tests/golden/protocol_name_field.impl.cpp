@@ -69,9 +69,8 @@ Int big(list<snk_h_type_Size*> xs)
             max_of_comp = item_of_comp;
         }
     }
-            SNK_ROOTS(max_of_comp);
     if (!seen_of_comp) {
-        max_of_comp = py::list_max(list<Int>::to_fill());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(36);
+        max_of_comp = py::list_max(list<Int>::to_fill());  SNK_CHECK(36); SNK_GC_WITH(max_of_comp);
     }
     return max_of_comp;
 }
@@ -80,17 +79,16 @@ Int big(list<snk_h_type_Size*> xs)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Sq>) sq_obj, (Int) area_1, (Int) Shape_protocol_1, (Int) one_1);
 
-    py::stack<Sq> sq_obj;  SNK_KEEP(sq_obj);
+    py::stack<Sq> sq_obj;
 
     protocol_name_field::h = py::stored_global<Holder*>(
             py::init(py::make<Holder>(),
             py::make<snk_h_type_Shape_of<Sq*>>(py::init(py::make<Sq>(), 3))));
     // L40: print(h.Shape.area(), h.Shape_protocol(), one(Sq(4), 1), big([Sq(5), Sq(2)]), h.Size)
-    Int area_1 = protocol_name_field::h->Shape->area();  SNK_KEEP(area_1); SNK_CHECK(40);
-    Int Shape_protocol_1 = protocol_name_field::h->Shape_protocol();
-            SNK_KEEP(Shape_protocol_1); SNK_CHECK(40);
+    Int area_1 = protocol_name_field::h->Shape->area();  SNK_CHECK(40);
+    Int Shape_protocol_1 = protocol_name_field::h->Shape_protocol();  SNK_CHECK(40);
+            SNK_ROOTS(sq_obj, area_1, Shape_protocol_1, (Int) one_1);
     Int one_1 = protocol_name_field::one<Sq*>(py::init(sq_obj.make(), 4), 1);
             SNK_KEEP(one_1); SNK_CHECK_GC(40);
     Int big_1 = protocol_name_field::big(

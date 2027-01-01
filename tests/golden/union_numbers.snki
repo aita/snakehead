@@ -15,4 +15,4 @@ def main() -> None: may raise UnicodeEncodeError, TypeError, AttributeError, Val
 def half(x: float) -> float: noalloc
 def $init() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface 05d1fd454515b2e5c3b798bb0ee1e5ac
+cpp-interface b09aa546d514598264a6926a03270a40

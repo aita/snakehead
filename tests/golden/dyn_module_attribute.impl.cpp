@@ -28,8 +28,7 @@ Any f(Int k)
 
     static constinit const py::dyn::Site site_more_1{"more"};
     Any result = {};
-    bool returning = false;
-            SNK_ROOTS(k, result, (Any) tmp_1, (Any) part_none, (Any) tmp_3, (str) tmp_5);
+    bool returning = false;  SNK_ROOTS(k, result, (Any) tmp_1);
     SNK_TRY {
         if (k == 0) {
             // L10: return math.nope(print("not run"))
@@ -37,9 +36,8 @@ Any f(Int k)
                     {py::box(str("math")), py::box(str("nope"))});
                     SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
             py::print("not run");  SNK_GC();
-            Any part_none = Any();  SNK_KEEP(part_none); SNK_GC();
-            Any tmp_2 = py::dyn::call(tmp_1, {part_none});
-                    SNK_DROP(part_none, tmp_1); SNK_CHECK(10);
+            Any part_none = Any();  SNK_GC_WITH(part_none);
+            Any tmp_2 = py::dyn::call(tmp_1, {part_none});  SNK_DROP(tmp_1); SNK_CHECK(10);
             result = tmp_2;  SNK_KEEP(result);
             returning = true;
             return;
@@ -48,8 +46,8 @@ Any f(Int k)
             // L12: return math.nope.more
             Any tmp_3 = py::dyn::run(py::dyn::Op(49), "module_attribute",
                     {py::box(str("math")), py::box(str("nope"))});
-                    SNK_KEEP(tmp_3); SNK_CHECK_GC(12);
-            Any tmp_4 = py::dyn::getattr(site_more_1, tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(12);
+                    SNK_CHECK(12); SNK_GC_WITH(tmp_3);
+            Any tmp_4 = py::dyn::getattr(site_more_1, tmp_3);  SNK_CHECK(12);
             result = tmp_4;  SNK_KEEP(result);
             returning = true;
             return;
@@ -57,8 +55,8 @@ Any f(Int k)
     } SNK_EXCEPT(AttributeError, e) {
         returning = false;
         // L14: return str(e)
-        str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(14);
-        result = py::box(tmp_5);  SNK_KEEP(result); SNK_DROP(tmp_5); SNK_GC();
+        str tmp_5 = py::exception_str(e);  SNK_CHECK(14); SNK_GC_WITH(tmp_5);
+        result = py::box(tmp_5);  SNK_KEEP(result); SNK_GC();
         returning = true;
     } SNK_END_GUARD  SNK_DROP(k); SNK_PASS();
     if (returning)

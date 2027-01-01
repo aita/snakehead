@@ -7,7 +7,7 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 47 104 raise TypeError(f"{name} must be None or a string, not {type(text).__name__}")
 57 105 return " " if sep is None else sep, "\n" if end is None else end
 66 109 def print_(*args, sep=" ", end="\n", file=None, flush=False):
-80 110 between, last = _print_texts(sep, end)
+77 110 between, last = _print_texts(sep, end)
 91 111 first = True
 103 112 for a in args:
 106 113 if file is None:
@@ -26,7 +26,7 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 148 127 print(last, end="", flush=True)
 152 129 print(last, end="")
 158 133 def print_err_(*args, sep=" ", end="\n", flush=False):
-165 134 between, last = _print_texts(sep, end)
+163 134 between, last = _print_texts(sep, end)
 176 135 first = True
 183 136 for a in args:
 188 137 if not first:
@@ -37,24 +37,24 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 file dynamic_print_stderr.cppm dynamic_print_stderr.py
 file dynamic_print_stderr.impl.cpp dynamic_print_stderr.py
 25 4 def f(*a, **k): print(*a, file=sys.stderr, **k)
-g 41
-42 4 def f(*a, **k): print(*a, file=sys.stderr, **k)
-f 26 50 4 f
-53 8 g = lambda *a: print("log", *a, file=sys.stderr)
-g 68
-69 8 g = lambda *a: print("log", *a, file=sys.stderr)
-f 54 81 8 <lambda>
-84 0 
-90 5 print(*[1, 2], file=sys.stderr, sep="-")
-92 6 print(*[1, 2], file=sys.stdout, flush=True)
-94 7 f(1, "x", end="!\n")
-97 8 g = lambda *a: print("log", *a, file=sys.stderr)
-g 103
-104 8 g = lambda *a: print("log", *a, file=sys.stderr)
-107 9 g(3)
-108 10 try: print(*[1], "a", sep=b"")
-l 109 112
-114 11 except TypeError as e: print(e)
-l 113 116
-f 85 117 1 <module>
-121 0 
+g 42
+43 4 def f(*a, **k): print(*a, file=sys.stderr, **k)
+f 26 51 4 f
+54 8 g = lambda *a: print("log", *a, file=sys.stderr)
+g 70
+71 8 g = lambda *a: print("log", *a, file=sys.stderr)
+f 55 83 8 <lambda>
+86 0 
+91 5 print(*[1, 2], file=sys.stderr, sep="-")
+93 6 print(*[1, 2], file=sys.stdout, flush=True)
+95 7 f(1, "x", end="!\n")
+98 8 g = lambda *a: print("log", *a, file=sys.stderr)
+g 104
+105 8 g = lambda *a: print("log", *a, file=sys.stderr)
+108 9 g(3)
+109 10 try: print(*[1], "a", sep=b"")
+l 110 113
+115 11 except TypeError as e: print(e)
+l 114 117
+f 87 118 1 <module>
+122 0 

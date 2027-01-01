@@ -189,57 +189,46 @@ void main()
     Int elt;
             SNK_ROOTS_GROUPS((comp, elt, (fn<Int(Int, Int)>) part_function, (It*) part_source,
                     (list<Int>) part_source_2, (It*) _iter_1, (Iterator<Int>*) _snk_iterate_1,
-                    (Iterator<Int>*) part_sources, (Iterator<Int>*) generator_1,
+                    (Iterator<Int>*) generator_1,
                     (list<std::tuple<Int, std::pair<Int, Int>, Int>>) comp_2,
                     (std::tuple<Int, std::pair<Int, Int>, Int>) elt_2, (It*) part_source_3,
                     (It*) part_source_4, (list<Int>) part_source_5, (It*) _iter_2,
-                    (Iterator<Int>*) _snk_iterate_2,
-                    (Iterator<std::pair<Int, Int>>*) part_sources_2,
-                    (Iterator<std::pair<Int, Int>>*) part_source_6, (list<Int>) part_source_7,
-                    (It*) _iter_3, (Iterator<Int>*) _snk_iterate_3,
-                    (Iterator<std::tuple<Int, std::pair<Int, Int>, Int>>*) part_sources_3,
+                    (Iterator<Int>*) _snk_iterate_2, (Iterator<std::pair<Int, Int>>*) part_source_6,
+                    (list<Int>) part_source_7, (It*) _iter_3, (Iterator<Int>*) _snk_iterate_3,
                     (Iterator<std::tuple<Int, std::pair<Int, Int>, Int>>*) generator_2,
                     (Int) sum_of_comp, (std::pair<Int, Int>) item46_24, (It*) part_source_8,
                     (list<Int>) part_source_9, (It*) _iter_4, (Iterator<Int>*) _snk_iterate_4,
-                    (Iterator<std::pair<Int, Int>>*) part_sources_4,
-                    (Iterator<std::pair<Int, Int>>*) generator_3, (py::shadow::ErasedWide) held,
-                    (std::pair<Int, Int>) item47_8, (Int) a, (It*) part_source_10,
-                    (list<Int>) part_source_11, (It*) _iter_5, (Iterator<Int>*) _snk_iterate_5,
-                    (Iterator<std::pair<Int, Int>>*) part_sources_5,
-                    (Iterator<std::pair<Int, Int>>*) generator_4,
+                    (Iterator<std::pair<Int, Int>>*) generator_3, (std::pair<Int, Int>) item47_8,
+                    (It*) part_source_10, (list<Int>) part_source_11, (It*) _iter_5,
+                    (Iterator<Int>*) _snk_iterate_5, (Iterator<std::pair<Int, Int>>*) generator_4,
                     (list<std::tuple<Int, Int, Int>>) comp_3, (std::tuple<Int, Int, Int>) elt_3,
                     (It*) part_source_12, (list<Int>) part_source_13, (It*) part_source_14,
                     (It*) _iter_6, (Iterator<Int>*) _snk_iterate_6, (Iterator<Int>*) snk_u,
-                    (It*) _iter_7, (Iterator<std::tuple<Int, Int, Int>>*) part_sources_6,
-                    (Iterator<std::tuple<Int, Int, Int>>*) generator_5, (list<Int>) comp_4,
-                    (std::pair<Int, Int>) item50_21, (It*) part_source_16, (It*) _iter_8,
-                    (Iterator<Int>*) _snk_iterate_8, (It*) _iter_9,
-                    (Iterator<std::pair<Int, Int>>*) part_sources_7,
-                    (Iterator<std::pair<Int, Int>>*) generator_6, (py::shadow::ErasedWide) held_2,
-                    (std::pair<Int, Int>) item51_8, (It*) part_source_17, (It*) _iter_10,
-                    (Iterator<std::pair<Int, Int>>*) part_sources_8),
-                    ((Iterator<std::pair<Int, Int>>*) generator_7, (list<Int>) comp_5, (Int) elt_4,
+                    (It*) _iter_7, (Iterator<std::tuple<Int, Int, Int>>*) generator_5,
+                    (list<Int>) comp_4, (std::pair<Int, Int>) item50_21, (It*) part_source_16,
+                    (It*) _iter_8, (Iterator<Int>*) _snk_iterate_8, (It*) _iter_9,
+                    (Iterator<std::pair<Int, Int>>*) generator_6, (std::pair<Int, Int>) item51_8,
+                    (It*) part_source_17, (It*) _iter_10,
+                    (Iterator<std::pair<Int, Int>>*) generator_7, (list<Int>) comp_5, (Int) elt_4,
                     (It*) part_source_19, (list<Int>) part_source_20, (fn<Int(Int, Int)>) snk_u_1,
-                    (It*) _iter_11, (Iterator<Int>*) _snk_iterate_11,
-                    (Iterator<Int>*) part_sources_9, (Iterator<Int>*) generator_8, (It*) taken54_14,
-                    (Int) sum_of_comp_2, (Int) elt_5,
-                    (iterators_after_arguments::It_Zusnk_iterate*) It_snk_iterate_1,
+                    (It*) _iter_11, (Iterator<Int>*) _snk_iterate_11, (Iterator<Int>*) generator_8,
+                    (It*) taken54_14, (Int) sum_of_comp_2),
+                    ((Int) elt_5, (iterators_after_arguments::It_Zusnk_iterate*) It_snk_iterate_1,
                     (It*) taken55_14, (Int) max_of_comp, (Int) elt_6,
                     (iterators_after_arguments::It_Zusnk_iterate*) It_snk_iterate_2,
                     (It*) taken56_17, (list<Int>) comp_6, (Int) elt_7,
                     (iterators_after_arguments::It_Zusnk_iterate*) It_snk_iterate_3,
                     (list<Int>) comp_7, (Int) elt_8, (fn<bool(Int)>) snk_u_2, (It*) _iter_15,
-                    (Iterator<Int>*) tmp_1, (Iterator<Int>*) generator_9, (dict<Int, Int>) comp_8,
+                    (Iterator<Int>*) generator_9, (dict<Int, Int>) comp_8,
                     (std::pair<Int, Int>) item58_13, (It*) part_source_21,
                     (list<Int>) part_source_22, (It*) _iter_16, (Iterator<Int>*) _snk_iterate_13,
-                    (Iterator<std::pair<Int, Int>>*) part_sources_10,
-                    (Iterator<std::pair<Int, Int>>*) generator_10, (py::shadow::ErasedWide) held_3,
-                    (list<Int>) xs, (list<Int>) comp_9, (Int) elt_9,
+                    (Iterator<std::pair<Int, Int>>*) generator_10, (list<Int>) xs,
+                    (list<Int>) comp_9, (Int) elt_9,
                     (iterators_after_arguments::It_Zusnk_iterate*) It_snk_iterate_4,
                     (list<Int>) f_5, (It*) _iter_18, (Iterator<Int>*) _snk_iterate_14,
-                    (list<Int>) f_6, (Int) tmp_2));
+                    (list<Int>) f_6));
     fn<Int(Int, Int)> part_function = iterators_after_arguments::adder(2);
-            SNK_KEEP(part_function); SNK_CHECK_GC(44);
+            SNK_KEEP(part_function); SNK_CHECK(44);
     It* part_source = py::init(py::make<It>(), 1);  SNK_KEEP(part_source); SNK_CHECK(44);
     list<Int> part_source_2 = iterators_after_arguments::f(2);
             SNK_KEEP(part_source_2); SNK_CHECK(44);
@@ -249,9 +238,9 @@ void main()
             SNK_KEEP(_snk_iterate_1); SNK_DROP(_iter_1); SNK_CHECK(44);
     Iterator<Int>* part_sources = py::map_iter(part_function, _snk_iterate_1,
             py::iter_list(part_source_2));
-            SNK_KEEP(part_sources); SNK_DROP(_snk_iterate_1, part_function, part_source_2);
-            SNK_CHECK_GC(44);
-    Iterator<Int>* generator_1 = part_sources;  SNK_KEEP(generator_1); SNK_DROP(part_sources);
+            SNK_DROP(_snk_iterate_1, part_function, part_source_2); SNK_CHECK(44);
+            SNK_GC_WITH(part_sources);
+    Iterator<Int>* generator_1 = part_sources;  SNK_KEEP(generator_1);
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(44);
         comp.append(elt);
     }
@@ -271,9 +260,8 @@ void main()
             SNK_KEEP(_snk_iterate_2); SNK_DROP(_iter_2); SNK_CHECK(45);
     Iterator<std::pair<Int, Int>>* part_sources_2 =
             py::zip_iter(_snk_iterate_2, py::iter_list(part_source_5));
-            SNK_KEEP(part_sources_2); SNK_DROP(_snk_iterate_2, part_source_5); SNK_GC();
-    Iterator<std::pair<Int, Int>>* part_source_6 = part_sources_2;
-            SNK_KEEP(part_source_6); SNK_DROP(part_sources_2);
+            SNK_DROP(_snk_iterate_2, part_source_5); SNK_GC_WITH(part_sources_2);
+    Iterator<std::pair<Int, Int>>* part_source_6 = part_sources_2;  SNK_KEEP(part_source_6);
     list<Int> part_source_7 = iterators_after_arguments::f(6);
             SNK_KEEP(part_source_7); SNK_CHECK(45);
     It* _iter_3 = part_source_3->snk_u_ZuZuiter_Zu();
@@ -282,10 +270,9 @@ void main()
             SNK_KEEP(_snk_iterate_3); SNK_DROP(_iter_3); SNK_CHECK(45);
     Iterator<std::tuple<Int, std::pair<Int, Int>, Int>>* part_sources_3 =
             py::zip_iter(_snk_iterate_3, py::borrow(part_source_6), py::iter_list(part_source_7));
-            SNK_KEEP(part_sources_3); SNK_DROP(_snk_iterate_3, part_source_6, part_source_7);
-            SNK_GC();
+            SNK_DROP(_snk_iterate_3, part_source_6, part_source_7); SNK_GC_WITH(part_sources_3);
     Iterator<std::tuple<Int, std::pair<Int, Int>, Int>>* generator_2 = part_sources_3;
-            SNK_KEEP(generator_2); SNK_DROP(part_sources_3);
+            SNK_KEEP(generator_2);
     while (generator_2->next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(45);
         comp_2.append(elt_2);
     }
@@ -303,18 +290,17 @@ void main()
             SNK_KEEP(_snk_iterate_4); SNK_DROP(_iter_4); SNK_CHECK(46);
     Iterator<std::pair<Int, Int>>* part_sources_4 =
             py::zip_iter(_snk_iterate_4, py::iter_list(part_source_9));
-            SNK_KEEP(part_sources_4); SNK_DROP(_snk_iterate_4, part_source_9); SNK_GC();
-    Iterator<std::pair<Int, Int>>* generator_3 = part_sources_4;
-            SNK_KEEP(generator_3); SNK_DROP(part_sources_4);
+            SNK_DROP(_snk_iterate_4, part_source_9); SNK_GC_WITH(part_sources_4);
+    Iterator<std::pair<Int, Int>>* generator_3 = part_sources_4;  SNK_KEEP(generator_3);
     while (generator_3->next(item46_24)) {  SNK_KEEP(item46_24); SNK_GC_POLL(46);
-        auto held = item46_24;  SNK_KEEP(held);
+        auto held = item46_24;
         auto& [a_2, b_2] = held;
         sum_of_comp += a_2 * b_2;  SNK_KEEP(sum_of_comp);
     }
             SNK_DROP(generator_3, item46_24); SNK_CHECK(46);
     py::print(sum_of_comp);  SNK_CHECK_GC(46);
     std::pair<Int, Int> item47_8;  SNK_KEEP(item47_8);
-    Int a;  SNK_KEEP(a);
+    Int a;
     // L47: for a, b in zip(It(2), f(3)):
     //          print(a, b)
     It* part_source_10 = py::init(py::make<It>(), 2);  SNK_KEEP(part_source_10); SNK_CHECK(47);
@@ -326,13 +312,12 @@ void main()
             SNK_KEEP(_snk_iterate_5); SNK_DROP(_iter_5); SNK_CHECK(47);
     Iterator<std::pair<Int, Int>>* part_sources_5 =
             py::zip_iter(_snk_iterate_5, py::iter_list(part_source_11));
-            SNK_KEEP(part_sources_5); SNK_DROP(_snk_iterate_5, part_source_11); SNK_GC();
-    Iterator<std::pair<Int, Int>>* generator_4 = part_sources_5;
-            SNK_KEEP(generator_4); SNK_DROP(part_sources_5);
-    while (generator_4->next(item47_8)) {  SNK_KEEP(item47_8); SNK_GC_POLL(47);
+            SNK_DROP(_snk_iterate_5, part_source_11); SNK_GC_WITH(a, part_sources_5);
+    Iterator<std::pair<Int, Int>>* generator_4 = part_sources_5;  SNK_KEEP(generator_4);
+    while (generator_4->next(item47_8)) {  SNK_KEEP(item47_8); SNK_GC_WITH(a); SNK_POLL(47);
         // L47: for a, b in zip(It(2), f(3)):
         std::pair<Int, Int> values_1 = item47_8;
-        a = values_1.first;  SNK_KEEP(a);
+        a = values_1.first;
         Int b = values_1.second;
         py::print(a, b);  SNK_CHECK(48);
     }
@@ -350,20 +335,19 @@ void main()
     Iterator<Int>* _snk_iterate_6 = _iter_6->_snk_iterate();
             SNK_KEEP(_snk_iterate_6); SNK_DROP(_iter_6); SNK_CHECK(49);
     Iterator<Int>* snk_u = py::iter_list(part_source_13);
-            SNK_KEEP(snk_u); SNK_DROP(part_source_13); SNK_GC();
+            SNK_KEEP(snk_u); SNK_DROP(part_source_13); SNK_GC_WITH(a);
     It* _iter_7 = part_source_14->snk_u_ZuZuiter_Zu();
             SNK_KEEP(_iter_7); SNK_DROP(part_source_14); SNK_CHECK(49);
     Iterator<Int>* _snk_iterate_7 = _iter_7->_snk_iterate();  SNK_DROP(_iter_7); SNK_CHECK(49);
     Iterator<std::tuple<Int, Int, Int>>* part_sources_6 =
             py::zip_iter(_snk_iterate_6, snk_u, _snk_iterate_7);
-            SNK_KEEP(part_sources_6); SNK_DROP(_snk_iterate_6, snk_u); SNK_GC();
-    Iterator<std::tuple<Int, Int, Int>>* generator_5 = part_sources_6;
-            SNK_KEEP(generator_5); SNK_DROP(part_sources_6);
-    while (generator_5->next(elt_3)) {  SNK_KEEP(elt_3); SNK_GC_POLL(49);
+            SNK_DROP(_snk_iterate_6, snk_u); SNK_GC_WITH(a, part_sources_6);
+    Iterator<std::tuple<Int, Int, Int>>* generator_5 = part_sources_6;  SNK_KEEP(generator_5);
+    while (generator_5->next(elt_3)) {  SNK_KEEP(elt_3); SNK_GC_WITH(a); SNK_POLL(49);
         comp_3.append(elt_3);
     }
             SNK_DROP(generator_5, elt_3); SNK_CHECK(49);
-    py::print(comp_3);  SNK_DROP(comp_3); SNK_CHECK_GC(49);
+    py::print(comp_3);  SNK_DROP(comp_3); SNK_CHECK(49); SNK_GC_WITH(a);
     // L50: print([a + b for a, b in zip(It(1), It(2))])
     list<Int> comp_4 = list<Int>::to_fill();  SNK_KEEP(comp_4);
     std::pair<Int, Int> item50_21;  SNK_KEEP(item50_21);
@@ -376,16 +360,15 @@ void main()
             SNK_KEEP(_iter_9); SNK_DROP(part_source_16); SNK_CHECK(50);
     Iterator<Int>* _snk_iterate_9 = _iter_9->_snk_iterate();  SNK_DROP(_iter_9); SNK_CHECK(50);
     Iterator<std::pair<Int, Int>>* part_sources_7 = py::zip_iter(_snk_iterate_8, _snk_iterate_9);
-            SNK_KEEP(part_sources_7); SNK_DROP(_snk_iterate_8); SNK_GC();
-    Iterator<std::pair<Int, Int>>* generator_6 = part_sources_7;
-            SNK_KEEP(generator_6); SNK_DROP(part_sources_7);
-    while (generator_6->next(item50_21)) {  SNK_KEEP(item50_21); SNK_GC_POLL(50);
-        auto held_2 = item50_21;  SNK_KEEP(held_2);
+            SNK_DROP(_snk_iterate_8); SNK_GC_WITH(a, part_sources_7);
+    Iterator<std::pair<Int, Int>>* generator_6 = part_sources_7;  SNK_KEEP(generator_6);
+    while (generator_6->next(item50_21)) {  SNK_KEEP(item50_21); SNK_GC_WITH(a); SNK_POLL(50);
+        auto held_2 = item50_21;
         auto& [a_3, b_3] = held_2;
         comp_4.append(a_3 + b_3);
     }
             SNK_DROP(generator_6, item50_21); SNK_CHECK(50);
-    py::print(comp_4);  SNK_DROP(comp_4); SNK_CHECK_GC(50);
+    py::print(comp_4);  SNK_DROP(comp_4); SNK_CHECK(50); SNK_GC_WITH(a);
     std::pair<Int, Int> item51_8;  SNK_KEEP(item51_8);
     // L51: for i, a in enumerate(It(2), len(f(1))):
     //          print(i, a)
@@ -396,15 +379,13 @@ void main()
             SNK_KEEP(_iter_10); SNK_DROP(part_source_17); SNK_CHECK(51);
     Iterator<Int>* _snk_iterate_10 = _iter_10->_snk_iterate();  SNK_DROP(_iter_10); SNK_CHECK(51);
     Iterator<std::pair<Int, Int>>* part_sources_8 =
-            py::enumerate_iter(_snk_iterate_10, part_source_18);
-            SNK_KEEP(part_sources_8); SNK_GC();
-    Iterator<std::pair<Int, Int>>* generator_7 = part_sources_8;
-            SNK_KEEP(generator_7); SNK_DROP(part_sources_8);
-    while (generator_7->next(item51_8)) {  SNK_KEEP(item51_8); SNK_GC_POLL(51);
+            py::enumerate_iter(_snk_iterate_10, part_source_18);  SNK_GC_WITH(a, part_sources_8);
+    Iterator<std::pair<Int, Int>>* generator_7 = part_sources_8;  SNK_KEEP(generator_7);
+    while (generator_7->next(item51_8)) {  SNK_KEEP(item51_8); SNK_GC_WITH(a); SNK_POLL(51);
         // L51: for i, a in enumerate(It(2), len(f(1))):
         std::pair<Int, Int> values_2 = item51_8;
         Int i = values_2.first;
-        a = values_2.second;  SNK_KEEP(a);
+        a = values_2.second;
         py::print(i, a);  SNK_CHECK(52);
     }
             SNK_DROP(generator_7, item51_8); SNK_CHECK(51);
@@ -421,9 +402,9 @@ void main()
             SNK_KEEP(_snk_iterate_11); SNK_DROP(_iter_11); SNK_CHECK(53);
     Iterator<Int>* part_sources_9 = py::map_iter(snk_u_1, _snk_iterate_11,
             py::iter_list(part_source_20));
-            SNK_KEEP(part_sources_9); SNK_DROP(_snk_iterate_11, part_source_20, snk_u_1);
-            SNK_CHECK_GC(53);
-    Iterator<Int>* generator_8 = part_sources_9;  SNK_KEEP(generator_8); SNK_DROP(part_sources_9);
+            SNK_DROP(_snk_iterate_11, part_source_20, snk_u_1); SNK_CHECK(53);
+            SNK_GC_WITH(part_sources_9);
+    Iterator<Int>* generator_8 = part_sources_9;  SNK_KEEP(generator_8);
     while (generator_8->next(elt_4)) {  SNK_KEEP(elt_4); SNK_GC_POLL(53);
         comp_5.append(elt_4);
     }
@@ -495,8 +476,8 @@ void main()
     It* _iter_15 = it_1->snk_u_ZuZuiter_Zu();  SNK_KEEP(_iter_15); SNK_CHECK(57);
     Iterator<Int>* _snk_iterate_12 = _iter_15->_snk_iterate();  SNK_DROP(_iter_15); SNK_CHECK(57);
     Iterator<Int>* tmp_1 = py::filter_iter(snk_u_2, _snk_iterate_12);
-            SNK_KEEP(tmp_1); SNK_DROP(snk_u_2); SNK_CHECK_GC(57);
-    Iterator<Int>* generator_9 = tmp_1;  SNK_KEEP(generator_9); SNK_DROP(tmp_1);
+            SNK_DROP(snk_u_2); SNK_CHECK(57); SNK_GC_WITH(tmp_1);
+    Iterator<Int>* generator_9 = tmp_1;  SNK_KEEP(generator_9);
     SNK_TRY {
         while (generator_9->next(elt_8)) {  SNK_KEEP(elt_8); SNK_GC_POLL(57);
             comp_7.append(elt_8);
@@ -518,11 +499,10 @@ void main()
             SNK_KEEP(_snk_iterate_13); SNK_DROP(_iter_16); SNK_CHECK(58);
     Iterator<std::pair<Int, Int>>* part_sources_10 =
             py::zip_iter(_snk_iterate_13, py::iter_list(part_source_22));
-            SNK_KEEP(part_sources_10); SNK_DROP(_snk_iterate_13, part_source_22); SNK_GC();
-    Iterator<std::pair<Int, Int>>* generator_10 = part_sources_10;
-            SNK_KEEP(generator_10); SNK_DROP(part_sources_10);
+            SNK_DROP(_snk_iterate_13, part_source_22); SNK_GC_WITH(part_sources_10);
+    Iterator<std::pair<Int, Int>>* generator_10 = part_sources_10;  SNK_KEEP(generator_10);
     while (generator_10->next(item58_13)) {  SNK_KEEP(item58_13); SNK_GC_POLL(58);
-        auto held_3 = item58_13;  SNK_KEEP(held_3);
+        auto held_3 = item58_13;
         auto& [key_of, value_of] = held_3;
         comp_8.set(key_of, value_of);
     }
@@ -551,7 +531,7 @@ void main()
             SNK_KEEP(_snk_iterate_14); SNK_DROP(_iter_18); SNK_CHECK(62);
     list<Int> f_6 = iterators_after_arguments::f(4);  SNK_KEEP(f_6); SNK_CHECK(62);
     Int tmp_2 = py::next_or(_snk_iterate_14, py::len(f_6));
-            SNK_KEEP(tmp_2); SNK_DROP(_snk_iterate_14, f_6); SNK_CHECK_GC(62);
+            SNK_DROP(_snk_iterate_14, f_6); SNK_CHECK(62); SNK_GC_WITH(tmp_2);
     py::print(tmp_2);  SNK_CHECK_GC(62);
 }
 
@@ -560,7 +540,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    iterators_after_arguments::main();  SNK_CHECK_GC(65);
+    iterators_after_arguments::main();  SNK_CHECK(65);
 }
 
 // The module's initialisation (iterators_after_arguments.py's top): it runs once, at the first

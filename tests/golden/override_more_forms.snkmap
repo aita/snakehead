@@ -37,12 +37,12 @@ f 188 195 36 size
 198 42 def through(node: Node) -> str:
 202 43 v = node.visit(4)
 204 44 seen = v if isinstance(v, int) else -1
-214 45 return f"{seen} {node.size(2)} {node.text(7)}"
-f 199 220 42 through
-223 48 nodes: list[Node] = [Node(), Total(), Twice(), Loud()]
-242 49 for node in nodes:
-248 50 print(through(node))
-255 51 print(Total().size(1, 2, 3), Twice().size(1, 2, 3), Total().text("x"), Total().visit(3, 3), Twice().visit(3))
-268 52 print(Loud().size(1, 2, 9, loud=True))
-f 224 271 1 <module>
-275 48 nodes: list[Node] = [Node(), Total(), Twice(), Loud()]
+213 45 return f"{seen} {node.size(2)} {node.text(7)}"
+f 199 219 42 through
+222 48 nodes: list[Node] = [Node(), Total(), Twice(), Loud()]
+239 49 for node in nodes:
+245 50 print(through(node))
+253 51 print(Total().size(1, 2, 3), Twice().size(1, 2, 3), Total().text("x"), Total().visit(3, 3), Twice().visit(3))
+273 52 print(Loud().size(1, 2, 9, loud=True))
+f 223 276 1 <module>
+280 48 nodes: list[Node] = [Node(), Total(), Twice(), Loud()]

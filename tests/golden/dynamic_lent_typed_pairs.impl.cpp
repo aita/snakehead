@@ -38,11 +38,11 @@ Any Loud::snk_u_ZuZumissing_Zu(Any key)
     // L28: lists[0].append(len(self))
     list<Int> item_1 = py::unfilled<list<Int>>();
     SNK_REQUIRE(dynamic_lent_typed_pairs::lists.item(0, item_1), 28);
-    list<Int> own28 = item_1;  SNK_ROOTS(this, own28, (Any) tmp_1);
+    list<Int> own28 = item_1;  SNK_ROOTS(this, own28);
     py::dyn::own_list(own28);  SNK_CHECK_GC(28);
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
-    Int tmp_2 = py::dyn::len(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(28);
-    own28.append(tmp_2);  SNK_DROP(own28);
+    Any tmp_1 = py::box(this);  SNK_CHECK(28); SNK_GC_WITH(tmp_1);
+    Int tmp_2 = py::dyn::len(tmp_1);  SNK_CHECK(28);
+    own28.append(tmp_2);
     return py::box(Int(0));
 }
 
@@ -97,7 +97,7 @@ Any spread(list<Int> xs, list<str> ys)
             (list<Int>) from0_1_pair, (list<str>) from1_1_pair, (std::pair<Int, str>) pair,
             (Any) aug_item18_8, (list<Int>) from0_2_pair, (list<str>) from1_2_pair,
             (Any) aug_item20_8, (list<Int>) from0_3_pair, (list<str>) from1_3_pair,
-            (Any) aug_item22_8, (Any) tmp_2, (Any) tmp_3);
+            (Any) aug_item22_8, (Any) tmp_2);
 
     // L16: d = defaultdict(int)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
@@ -171,9 +171,8 @@ Any spread(list<Int> xs, list<str> ys)
     // L23: return dict(d)
     Any tmp_2 = py::box(d);  SNK_KEEP(tmp_2); SNK_CHECK_GC(23);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict", {tmp_2});
-            SNK_KEEP(tmp_3);
             SNK_DROP(d, pair, from0_1_pair, from0_2_pair, from0_3_pair, from1_1_pair, from1_2_pair);
-            SNK_DROP(from1_3_pair, tmp_1, tmp_2, xs, ys); SNK_CHECK_GC(23);
+            SNK_DROP(from1_3_pair, tmp_1, tmp_2, xs, ys); SNK_CHECK(23); SNK_GC_WITH(tmp_3);
     return tmp_3;
 }
 
@@ -182,7 +181,7 @@ Any changed(list<Int> xs)
 {
     SNK_DEF("changed", 35, Any);
     SNK_ROOTS(xs, (Loud*) d, (list<Int>) from0_1_pair, (list<Int>) from1_1_pair,
-            (std::pair<Int, Int>) pair, (Any) aug_item38_8, (Any) items_1, (Any) tmp_3);
+            (std::pair<Int, Int>) pair, (Any) aug_item38_8, (Any) items_1);
 
     Loud* d = py::init_rooted(py::make<Loud>(), tuple_of<Any>(), dict<str, Any>());
             SNK_KEEP(d); SNK_CHECK_GC(36);
@@ -217,7 +216,7 @@ Any changed(list<Int> xs)
     // L41: return list(d.items())
     Any items_1 = d->items();  SNK_KEEP(items_1); SNK_CHECK(41);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "list", {items_1});
-            SNK_KEEP(tmp_3); SNK_DROP(d, items_1, from0_1_pair, from1_1_pair, xs); SNK_CHECK_GC(41);
+            SNK_DROP(d, items_1, from0_1_pair, from1_1_pair, xs); SNK_CHECK(41); SNK_GC_WITH(tmp_3);
     return tmp_3;
 }
 
@@ -229,8 +228,8 @@ Optional<str> plain(list<Int> xs)
     Optional<str> result = {};
     bool returning = false;
     dict<std::pair<Int, Int>, Any> d;
-            SNK_ROOTS(xs, result, d, (list<Int>) from0_1_pair, (list<Int>) from1_1_pair,
-                    (std::pair<Int, Int>) pair, (Any) aug_item48_12, (str) tmp_2);
+            SNK_ROOTS(result, d, (list<Int>) from0_1_pair, (list<Int>) from1_1_pair,
+                    (std::pair<Int, Int>) pair, (Any) aug_item48_12);
     SNK_TRY {
         list<Int> from0_1_pair = xs;  SNK_KEEP(from0_1_pair);
         list<Int> from1_1_pair = xs;  SNK_KEEP(from1_1_pair);
@@ -252,13 +251,13 @@ Optional<str> plain(list<Int> xs)
             Any aug_item48_12 = item_1;  SNK_KEEP(aug_item48_12);
             // L48: d[pair] += 1
             Any tmp_1 = py::dyn::iadd(aug_item48_12, py::box(Int(1)));  SNK_CHECK(48);
-            aug_item48_12 = tmp_1;  SNK_KEEP(aug_item48_12);
+            aug_item48_12 = tmp_1;
             d.set(pair, aug_item48_12);  SNK_DROP(pair, aug_item48_12);
         }
     } SNK_EXCEPT(KeyError, e) {
         // L50: return repr(e)
-        str tmp_2 = py::exception_own_repr(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(50);
-        result = Optional<str>{py::some, tmp_2};  SNK_KEEP(result);
+        str tmp_2 = py::exception_own_repr(e);  SNK_CHECK(50); SNK_GC_WITH(tmp_2);
+        result = Optional<str>{py::some, tmp_2};
         returning = true;
     } SNK_END_TRY
     if (returning)
@@ -279,13 +278,12 @@ std::pair<Any, Any> lambda_closure_0::operator()(Any p)
 
 Any lambda_closure_1::operator()(Any p)
 {
-    SNK_DEF("<lambda>", 55, Any);  SNK_ROOTS(p, (Any) _getitem_1);
+    SNK_DEF("<lambda>", 55, Any);  SNK_ROOTS(p);
 
     // L55: (stats[p], p)
     SNK_REQUIRE(py::var_is_set(dynamic_lent_typed_pairs::snk_h_set_stats, py::FaultKind::NameError,
             "name 'stats' is not defined"), 55);  SNK_GC();
-    Any _getitem_1 = dynamic_lent_typed_pairs::stats->snk_u_ZuZugetitem_Zu(p);
-            SNK_KEEP(_getitem_1); SNK_CHECK(55);
+    Any _getitem_1 = dynamic_lent_typed_pairs::stats->snk_u_ZuZugetitem_Zu(p);  SNK_CHECK(55);
     return py::box(std::pair<Any, Any>{_getitem_1, p});
 }
 
@@ -293,14 +291,12 @@ Any lambda_closure_1::operator()(Any p)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((list<list<bytes>>) comp, (py::shadow::ErasedWide) held, (str) w,
-            (list<bytes>) comp_2, (bytes) tmp_1, (Int) b,
-            (::snk::_dyn_collections::Counter*) count_1,
+    SNK_ROOTS((list<list<bytes>>) comp, (::snk::_dyn_collections::Counter*) count_1,
             (::snk::_dyn_collections::Counter*) stats_1, (Any) items_1, (Any) held55,
             (::snk::_dyn_collections::Counter*) stats_2, (Any) tmp_3, (Any) tmp_4, (Any) held55_2,
             (Optional<str>) plain_1);
 
-    ::snk::_dyn_bases::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::_dyn_bases::snk_h_init();  SNK_CHECK(3);
     ::snk::_dyn_collections::snk_h_init();
 
     dynamic_lent_typed_pairs::lists =
@@ -309,25 +305,24 @@ void snk_h_top()
     list<list<bytes>> comp = list<list<bytes>>::to_fill();  SNK_KEEP(comp);
 
     {
-        auto&& held = list<str>{"hello", "yellow", "", "a", "lol"};  SNK_KEEP(held);
+        auto held = list<str>{"hello", "yellow", "", "a", "lol"};
 
-        for (str w : held) {  SNK_KEEP(w); SNK_GC_POLL(53);
+        for (str w : held) {  SNK_GC_WITH(held, w); SNK_POLL(53);
 
 
-            list<bytes> comp_2 = list<bytes>::to_fill();  SNK_KEEP(comp_2);
+            list<bytes> comp_2 = list<bytes>::to_fill();
 
             // L53: [bytes([b]) for b in w.encode()]
-            bytes tmp_1 = py::encode_utf8(w);  SNK_KEEP(tmp_1); SNK_CHECK(53);
-            for (Int b : tmp_1) {  SNK_KEEP(b); SNK_GC_POLL(53);
+            bytes tmp_1 = py::encode_utf8(w);  SNK_CHECK(53);
+            for (Int b : tmp_1) {  SNK_GC_WITH(held, comp_2, tmp_1, b); SNK_POLL(53);
 
 
                 // L53: [bytes([b]) for b in w.encode()]
                 bytes tmp_2 = bytes::of_ints(list<Int>{b});  SNK_CHECK(53);
                 comp_2.append(tmp_2);
             }
-                    SNK_DROP(tmp_1);
 
-            comp.append(comp_2);  SNK_DROP(comp_2);
+            comp.append(comp_2);
         }
     }
 
@@ -346,7 +341,7 @@ void snk_h_top()
             SNK_KEEP(held55); SNK_CHECK_GC(55);
     ::snk::_dyn_collections::Counter* stats_2 = dynamic_lent_typed_pairs::stats;  SNK_KEEP(stats_2);
     Any tmp_3 = py::box(stats_2);  SNK_KEEP(tmp_3); SNK_CHECK_GC(55);
-    Any tmp_4 = py::dyn::function(fn<Any(Any)>(lambda_closure_1{}),
+    Any tmp_4 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_1{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"p", 0, false}};
             static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),

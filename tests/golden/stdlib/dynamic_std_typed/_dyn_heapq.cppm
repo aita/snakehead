@@ -18,7 +18,6 @@
 // sifts are the runtime's where the heap is a list of dynamic code.
 module;
 
-#include <utility>
 #include "snakehead/check.hpp"
 
 export module _dyn_heapq;

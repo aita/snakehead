@@ -89,6 +89,11 @@ struct G : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int a, Int b = 2);
+    inline void init_fresh_(Int a, Int b = 2)
+    {
+        this->a = py::stored_fresh<Int>(this, a);
+        this->b = py::stored_fresh<Int>(this, b);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -102,6 +107,12 @@ struct H : G {
 
     // (the __init__ @dataclass generates)
     void init_(Int a, Int b = 2, Int c = 3);
+    inline void init_fresh_(Int a, Int b = 2, Int c = 3)
+    {
+        this->a = py::stored_fresh<Int>(this, a);
+        this->b = py::stored_fresh<Int>(this, b);
+        this->c = py::stored_fresh<Int>(this, c);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -124,6 +135,11 @@ struct N : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int a, Any b = py::box(Int(0)));
+    inline void init_fresh_(Int a, Any b = py::box(Int(0)))
+    {
+        this->a = py::stored_fresh<Int>(this, a);
+        this->b = py::stored_fresh<Any>(this, b);
+    }
 
     // L52: NamedTuple
     SNK_SMALL str repr_();

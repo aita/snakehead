@@ -33,9 +33,9 @@ str K::repr_()
 {
     SNK_DEF("__repr__", 21, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L22: return f"K{self.x}"
-    str tmp_1 = py::dyn::as_str(py::dyn::plain_text(this->x));  SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
+    str tmp_1 = py::dyn::as_str(py::dyn::plain_text(this->x));  SNK_CHECK(22); SNK_GC_WITH(tmp_1);
     return py::format("K", tmp_1);
 }
 
@@ -58,9 +58,9 @@ Int K::hash_()
     static constexpr py::Function fn_{"__hash__", snk_file_, 24};
     SNK_FRAME(Int);
     SNK_ENTER();
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L25: return self.x % 7
-    Any tmp_1 = py::dyn::mod(this->x, py::box(Int(7)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
+    Any tmp_1 = py::dyn::mod(this->x, py::box(Int(7)));  SNK_CHECK(25); SNK_GC_WITH(tmp_1);
     Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(25);
     return tmp_2;
 }
@@ -73,21 +73,21 @@ bool K::eq_(Any other)
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
-            SNK_ROOTS(this, other, (Any) tmp_1, (Any) snk_u, (Any) value_1, (K*) tmp_2);
+            SNK_ROOTS(this, other, (Any) snk_u);
     // L28: LOG.append(self.x)
     Any tmp_1 = py::dyn::method_there(site_append_1, dynamic_set_operators_sizes::LOG);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
-    py::dyn::callmethod(site_append_2, tmp_1, {this->x});  SNK_DROP(tmp_1); SNK_CHECK(28);
+            SNK_CHECK(28); SNK_GC_WITH(tmp_1);
+    py::dyn::callmethod(site_append_2, tmp_1, {this->x});  SNK_CHECK(28);
     // L29: return self.x == (other.x if isinstance(other, K) else other)
     Any snk_u = this->x;  SNK_KEEP(snk_u);
-    Any value_1;  SNK_KEEP(value_1);
+    Any value_1;
     if (py::any_is_object<K>(other)) {
-        K* tmp_2 = py::unbox_object<K>(other, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(29);
-        value_1 = tmp_2->x;  SNK_KEEP(value_1); SNK_DROP(tmp_2);
+        K* tmp_2 = py::unbox_object<K>(other, nullptr);  SNK_CHECK(29); SNK_GC_WITH(value_1, tmp_2);
+        value_1 = tmp_2->x;
     } else {
-        value_1 = other;  SNK_KEEP(value_1);
+        value_1 = other;
     }
-            SNK_DROP(other); SNK_GC();
+            SNK_DROP(other); SNK_GC_WITH(value_1);
     bool tmp_3 = py::dyn::eq(snk_u, value_1);  SNK_CHECK(29);
     return tmp_3;
 }
@@ -118,11 +118,10 @@ Any make(str kind, Int n, Int start, Int step, Int holes)
     static constinit const py::dyn::Site site_add_8{"add"};
     Any out_ = py::dyn::unbound();
     Any x = py::dyn::unbound();
-            SNK_ROOTS(kind, n, start, step, holes, out_, x, (py::shadow::ErasedWide) held,
-                    (Any) _dyn_x_35_8, (Int) i, (Int) n_2, (Int) start_2, (Int) step_2, (Int) x_2,
-                    (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Any) tmp_1,
-                    (str) value_1, (Any) tmp_2, (Any) _dyn_x_46_8, (Any) tmp_3, (Any) tmp_4,
-                    (py::dyn::Loop) loop_1);
+            SNK_ROOTS(kind, n, start, step, holes, (Any) out_, x, (py::shadow::ErasedWide) held,
+                    (Int) i, (Int) n_2, (Int) start_2, (Int) step_2, (Int) x_2, (Int) i_from_1,
+                    (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Any) tmp_1, (str) value_1,
+                    (Any) tmp_2, (Any) _dyn_x_46_8, (Any) tmp_3, (py::dyn::Loop) loop_1);
     out_ = py::dyn::empty_set();  SNK_KEEP(out_); SNK_CHECK_GC(33);
     if (kind == "all") {
         {
@@ -133,7 +132,7 @@ Any make(str kind, Int n, Int start, Int step, Int holes)
                     &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
                     return py::bigint::constant_int(k); }())), py::box(true)};
                     SNK_KEEP(held); SNK_GC();
-            for (Any _dyn_x_35_8 : held) {  SNK_KEEP(_dyn_x_35_8); SNK_GC_POLL(35);
+            for (Any _dyn_x_35_8 : held) {  SNK_GC_WITH(_dyn_x_35_8); SNK_POLL(35);
                 x = _dyn_x_35_8;  SNK_KEEP(x);
                 py::dyn::callmethod(site_add_1, out_, {x});  SNK_CHECK(36);
             }
@@ -174,9 +173,8 @@ Any make(str kind, Int n, Int start, Int step, Int holes)
         Any tmp_3 = py::dyn::run(py::dyn::Op(49), "list", {out_});
                 SNK_KEEP(tmp_3); SNK_CHECK_GC(46);
         Any tmp_4 = py::dyn::getslice(tmp_3, Any(), Any(), py::box(Int(3)));
-                SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(46);
-        py::dyn::Loop loop_1 = py::dyn::loop(tmp_4);
-                SNK_KEEP(loop_1); SNK_DROP(tmp_4); SNK_CHECK_GC(46);
+                SNK_DROP(tmp_3); SNK_CHECK(46); SNK_GC_WITH(tmp_4);
+        py::dyn::Loop loop_1 = py::dyn::loop(tmp_4);  SNK_KEEP(loop_1); SNK_CHECK_GC(46);
         while (loop_1.next(_dyn_x_46_8)) {  SNK_KEEP(_dyn_x_46_8); SNK_GC_POLL(46);
             x = _dyn_x_46_8;  SNK_KEEP(x);
             py::dyn::callmethod(site_discard_1, out_, {x});  SNK_CHECK(47);
@@ -200,15 +198,16 @@ void main()
     static constinit const py::dyn::Site site_clear_1{"clear"};
     Any a = py::dyn::unbound();
     Any b = py::dyn::unbound();
-            SNK_ROOTS(a, b, (py::shadow::ErasedWide) held, (str) kind, (list<Int>) sizes, (Int) n,
-                    (Int) total, (Int) counted58_24, (py::shadow::ErasedWide) held_2,
-                    (py::shadow::ErasedWide) held_3, (Any) tmp_1, (str) tmp_2, (Any) tmp_3,
-                    (str) tmp_4, (Any) tmp_5, (str) tmp_6, (Any) tmp_7, (str) tmp_8, (Any) tmp_9,
-                    (str) tmp_10, (Any) tmp_11, (str) tmp_12, (Any) tmp_13, (str) tmp_14,
-                    (Any) tmp_15, (str) tmp_16, (Any) tmp_17, (str) tmp_18, (Any) tmp_19,
-                    (str) tmp_20, (str) tmp_21);
     {
-        auto&& held = list<str>{"int", "str", "all", "class"};  SNK_KEEP(held);
+        auto&& held = list<str>{"int", "str", "all", "class"};
+                SNK_ROOTS(a, b, (py::shadow::ErasedWide) held, (str) kind, (list<Int>) sizes,
+                        (Int) n, (Int) total, (Int) counted58_24, (Int) k, (Int) m,
+                        (py::shadow::ErasedWide) held_2, (Any) tmp_1, (str) tmp_2, (Any) tmp_3,
+                        (str) tmp_4, (Any) tmp_5, (str) tmp_6, (Any) tmp_7, (str) tmp_8,
+                        (Any) tmp_9, (str) tmp_10, (Any) tmp_11, (str) tmp_12, (Any) tmp_13,
+                        (str) tmp_14, (Any) tmp_15, (str) tmp_16, (Any) tmp_17, (str) tmp_18,
+                        (Any) tmp_19, (str) tmp_20, (str) tmp_21);
+                SNK_KEEP(held);
         for (str kind : held) {  SNK_KEEP(kind); SNK_GC_POLL(54);
             list<Int> sizes = kind == "class" ? dynamic_set_operators_sizes::SIZES.slice(0, 9)
                     : dynamic_set_operators_sizes::SIZES;  SNK_KEEP(sizes);
@@ -216,15 +215,15 @@ void main()
                 Int total = 0;  SNK_KEEP(total);
                 std::int64_t count58_24 = 0;
                 for (Int counted58_24 : sizes) {  SNK_KEEP(counted58_24); SNK_GC_POLL(58);
-                    auto held_2 = std::pair<Int, Int>{count58_24, counted58_24};  SNK_KEEP(held_2);
-                    auto& [k, m] = held_2;
+                    Int k = py::small(count58_24);  SNK_KEEP(k);
+                    Int m = counted58_24;  SNK_KEEP(m);
                     count58_24 += 1;
-                    auto held_3 = py::tuple_index(
+                    auto held_2 = py::tuple_index(
                             std::tuple<std::pair<Int, Int>, std::pair<Int, Int>,
                             std::pair<Int, Int>>{std::pair<Int, Int>{py::floordiv(n, Int(2)), 1},
                             std::pair<Int, Int>{4096, 1}, std::pair<Int, Int>{3, 64}},
-                            py::own::mod<1>(k + n, Int(3)));  SNK_KEEP(held_3);
-                    auto& [start, step] = held_3;  SNK_CHECK(59);
+                            py::own::mod<1>(k + n, Int(3)));  SNK_KEEP(held_2);
+                    auto& [start, step] = held_2;  SNK_CHECK(59);
                     std::int64_t holes = static_cast<std::int64_t>(k.low_bits() +
                             py::own::low_bits(py::floordiv(n, Int(3))) & 3ULL);
                     a = dynamic_set_operators_sizes::make(kind, n, 0, 1, py::small(holes & 1));

@@ -28,7 +28,7 @@ SNK_SMALL void main()
 {
     SNK_DEF("main", 6, void);
 
-    ::snk::launch::snk_h_init();  SNK_CHECK_GC(7);
+    ::snk::launch::snk_h_init();  SNK_CHECK(7);
     ::snk::launch::parts::snk_h_init();  SNK_CHECK(7);
     ::snk::launch::snk_h_init();  SNK_CHECK(8);
     // L9: print(describe(2), launch.STEPS)
@@ -41,7 +41,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::launch::snk_h_init();  SNK_CHECK_GC(1);
+    ::snk::launch::snk_h_init();  SNK_CHECK(1);
     py::print("launch.__main__: starts");  SNK_GC();
 }
 

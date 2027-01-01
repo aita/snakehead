@@ -58,7 +58,7 @@ void grow_closure_0::operator()()
     for (std::int64_t i = 10; i < 20; ) {  SNK_GC_POLL(32);
         const std::int64_t i_end_1 = py::range_block_end(i, 20, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            d->value.set(py::init(py::make<K>(), i), i);  SNK_CHECK(33);
+            d.set(py::init(py::make<K>(), i), i);  SNK_CHECK(33);
         }
     }
 }
@@ -67,7 +67,7 @@ void empty_closure_1::operator()()
 {
     SNK_DEF_RECURSIVE("empty", 38, void);
 
-    d->value.clear();
+    d.clear();
 }
 
 // L25: def main() -> None:
@@ -75,46 +75,43 @@ void main()
 {
     SNK_DEF("main", 25, void);
 
-    py::Cell<dict<K*, Int>>* d = py::make<py::Cell<dict<K*, Int>>>();
-            SNK_ROOTS(d, (Optional<Int>) tmp_1, (Int) tmp_2, (Optional<Int>) tmp_4,
-                    (Optional<Int>) tmp_5, (Int) tmp_6, (Optional<Int>) tmp_7, (Int) tmp_8,
-                    (Optional<Int>) tmp_9, (Int) tmp_10);
-    d->value = py::stored<dict<K*, Int>>(d, dict<K*, Int>());  SNK_GC();
+    dict<K*, Int> d;
+            SNK_ROOTS(d, (Optional<Int>) tmp_1, (Int) tmp_2, (Optional<Int>) tmp_3,
+                    (Optional<Int>) tmp_4, (Int) tmp_5, (Optional<Int>) tmp_6, (Int) tmp_7,
+                    (Optional<Int>) tmp_8, (Int) tmp_9);
     // L27: print(d.pop(K(1), None), d.pop(K(1), 5))
-    Optional<Int> tmp_1 = d->value.pop_or_none(py::init(py::make<K>(), 1));
+    Optional<Int> tmp_1 = d.pop_or_none(py::init(py::make<K>(), 1));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
-    Int tmp_2 = d->value.pop(py::init(py::make<K>(), 1), 5);  SNK_KEEP(tmp_2); SNK_CHECK_GC(27);
+    Int tmp_2 = d.pop(py::init(py::make<K>(), 1), 5);  SNK_KEEP(tmp_2); SNK_CHECK_GC(27);
     py::print(dict_pop_none_calls::union_text_(tmp_1), tmp_2);  SNK_DROP(tmp_1); SNK_CHECK_GC(27);
-    // L28: d = {K(1): 1, K(2): 2, K(3): 3}
-    dict<K*, Int> tmp_3 = dict<K*, Int>{{py::init(py::make<K>(), 1), 1},
-            {py::init(py::make<K>(), 2), 2}, {py::init(py::make<K>(), 3), 3}};  SNK_CHECK(28);
-    d->value = py::stored<dict<K*, Int>>(d, tmp_3);  SNK_CHECK(28);
+    d = dict<K*, Int>{{py::init(py::make<K>(), 1), 1}, {py::init(py::make<K>(), 2), 2},
+            {py::init(py::make<K>(), 3), 3}};  SNK_KEEP(d); SNK_CHECK(28);
     // L29: print(d.pop(K(2), None), d.pop(K(2), None), len(d))
-    Optional<Int> tmp_4 = d->value.pop_or_none(py::init(py::make<K>(), 2));
+    Optional<Int> tmp_3 = d.pop_or_none(py::init(py::make<K>(), 2));
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(29);
+    Optional<Int> tmp_4 = d.pop_or_none(py::init(py::make<K>(), 2));
             SNK_KEEP(tmp_4); SNK_CHECK_GC(29);
-    Optional<Int> tmp_5 = d->value.pop_or_none(py::init(py::make<K>(), 2));
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(29);
-    Int tmp_6 = py::len(d->value);  SNK_KEEP(tmp_6); SNK_CHECK(29);
-    py::print(dict_pop_none_calls::union_text_(tmp_4), dict_pop_none_calls::union_text_(tmp_5),
-            tmp_6);  SNK_DROP(tmp_4, tmp_5); SNK_CHECK_GC(29);
+    Int tmp_5 = py::len(d);  SNK_KEEP(tmp_5); SNK_CHECK(29);
+    py::print(dict_pop_none_calls::union_text_(tmp_3), dict_pop_none_calls::union_text_(tmp_4),
+            tmp_5);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(29);
 
     fn<void()> grow = grow_closure_0{d};
 
     dict_pop_none_calls::ACT.append(grow);  SNK_CHECK(35);
     // L36: print(d.pop(K(3), None), len(d))
-    Optional<Int> tmp_7 = d->value.pop_or_none(py::init(py::make<K>(), 3));
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(36);
-    Int tmp_8 = py::len(d->value);  SNK_KEEP(tmp_8); SNK_CHECK(36);
-    py::print(dict_pop_none_calls::union_text_(tmp_7), tmp_8);  SNK_DROP(tmp_7); SNK_CHECK_GC(36);
+    Optional<Int> tmp_6 = d.pop_or_none(py::init(py::make<K>(), 3));
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(36);
+    Int tmp_7 = py::len(d);  SNK_KEEP(tmp_7); SNK_CHECK(36);
+    py::print(dict_pop_none_calls::union_text_(tmp_6), tmp_7);  SNK_DROP(tmp_6); SNK_CHECK_GC(36);
 
     fn<void()> empty = empty_closure_1{d};
 
     dict_pop_none_calls::ACT.append(empty);  SNK_CHECK(41);
     // L42: print(d.pop(K(15), None), len(d))
-    Optional<Int> tmp_9 = d->value.pop_or_none(py::init(py::make<K>(), 15));
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(42);
-    Int tmp_10 = py::len(d->value);  SNK_KEEP(tmp_10); SNK_DROP(d); SNK_CHECK(42);
-    py::print(dict_pop_none_calls::union_text_(tmp_9), tmp_10);  SNK_DROP(tmp_9); SNK_CHECK_GC(42);
+    Optional<Int> tmp_8 = d.pop_or_none(py::init(py::make<K>(), 15));
+            SNK_KEEP(tmp_8); SNK_CHECK_GC(42);
+    Int tmp_9 = py::len(d);  SNK_KEEP(tmp_9); SNK_DROP(d); SNK_CHECK(42);
+    py::print(dict_pop_none_calls::union_text_(tmp_8), tmp_9);  SNK_DROP(tmp_8); SNK_CHECK_GC(42);
 }
 
 // dict_pop_none_calls.py's top, which the initialisation runs.
@@ -124,7 +121,7 @@ void snk_h_top()
 
     dict_pop_none_calls::ACT = py::stored_global<list<fn<void()>>>(list<fn<void()>>::to_fill());
 
-    dict_pop_none_calls::main();  SNK_CHECK_GC(45);
+    dict_pop_none_calls::main();  SNK_CHECK(45);
 }
 
 // The module's initialisation (dict_pop_none_calls.py's top): it runs once, at the first import of

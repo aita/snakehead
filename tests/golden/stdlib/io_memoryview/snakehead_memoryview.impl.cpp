@@ -197,7 +197,7 @@ void Export::_let_go() {}
 // L156: def __init__(self, object: bytes | bytearray | memoryview | Memory) -> None:
 void memoryview::init_(std::variant<Memory*, bytearray, bytes, memoryview*> object)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, object, (Export*) export_);
+    SNK_LIB_FRAME(void);
 
     this->_fixed = py::stored<bytes>(this, py::bytes_literal<"">());
     this->_data = py::stored<bytearray>(this, snakehead_memoryview::NOTHING_);
@@ -221,16 +221,16 @@ void memoryview::init_(std::variant<Memory*, bytearray, bytes, memoryview*> obje
         this->_stop = snakehead_memoryview::WHOLE_;
         this->_readonly = false;
     } else if (object.index() == 0) {
-        Export* export_ = (*std::get_if<0>(&object))->_exported();
-                SNK_KEEP(export_); SNK_CHECK(179);
+        Export* export_ = (*std::get_if<0>(&object))->_exported();  SNK_CHECK(179);
         this->_where = snakehead_memoryview::MAPPED_;
-        this->_export = export_;
+        this->_export = export_;  SNK_ROOTS_IN(py::ctx(), this, export_);
         this->_live = py::stored<bytearray>(this, bytearray::of_view(py::bytes_literal<"\001">()));
         this->_start = export_->start;
         this->_stop = export_->stop;
         this->_readonly = export_->readonly;
     } else {
         (*std::get_if<3>(&object))->_check();  SNK_CHECK(187);
+                SNK_ROOTS_IN(py::ctx(), this, object);
         _take(*std::get_if<3>(&object), (*std::get_if<3>(&object))->_start,
                 (*std::get_if<3>(&object))->_stop);  SNK_CHECK(188);
     }
@@ -244,14 +244,14 @@ void memoryview::_take(memoryview* v, std::int64_t start, std::int64_t stop)
     this->_fixed = py::stored<bytes>(this, v->_fixed);
     this->_data = py::stored<bytearray>(this, v->_data);
     this->_where = v->_where;
-    Export* export_ = v->_export;  SNK_ROOTS_IN(py::ctx(), this, v);
+    Export* export_ = v->_export;
     if (export_ != none) {
         if (v->_released || !export_->_count(1)) {
             // L197: raise ValueError(_RELEASED)
             SNK_RAISE(py::exception_with<ValueError>(py::box(snakehead_memoryview::RELEASED_)),
                     197);
         }
-        this->_export = export_;
+        this->_export = export_;  SNK_ROOTS_IN(py::ctx(), this, v);
         this->_live = py::stored<bytearray>(this, bytearray::of_view(py::bytes_literal<"\001">()));
     } else if (v->_where == snakehead_memoryview::MAPPED_) {
         // L201: raise ValueError(_RELEASED)
@@ -370,18 +370,17 @@ memoryview* memoryview::_part(Optional<Int> a, Optional<Int> b)
 
     _check();  SNK_CHECK(254);
     Int n = _length();  SNK_CHECK(255);
-            SNK_ROOTS_IN(py::ctx(), this, a, b, n, (Int) lo, (Int) hi, (memoryview*) out_,
-                    (Int) size);
-    Int lo = a == none ? Int(0) : *a;  SNK_KEEP(lo); SNK_DROP(a);
-    Int hi = b == none ? n : *b;  SNK_KEEP(hi);
+    Int lo = a == none ? Int(0) : *a;
+    Int hi = b == none ? n : *b;
     if (lo < 0) {
-        lo = py::max_of<Int>(lo + n, 0);  SNK_KEEP(lo);
+        lo = py::max_of<Int>(lo + n, 0);
     }
     if (hi < 0) {
-        hi = py::max_of<Int>(hi + n, 0);  SNK_KEEP(hi);
+        hi = py::max_of<Int>(hi + n, 0);
     }
-    lo = py::min_of<Int>(lo, n);  SNK_KEEP(lo);
-    hi = py::max_of<Int>(py::min_of<Int>(hi, n), lo);  SNK_KEEP(hi);
+    lo = py::min_of<Int>(lo, n);
+    hi = py::max_of<Int>(py::min_of<Int>(hi, n), lo);
+            SNK_ROOTS_IN(py::ctx(), this, b, lo, hi, (memoryview*) out_, (Int) size);
     memoryview* out_ = py::init_rooted(py::make<memoryview>(),
             std::variant<Memory*, bytearray, bytes, memoryview*>{std::in_place_index<2>,
             py::bytes_literal<"">()});  SNK_KEEP(out_); SNK_CHECK(264);
@@ -397,7 +396,7 @@ memoryview* memoryview::_part(Optional<Int> a, Optional<Int> b)
 // L270: def _put(self, i: int, value: int) -> None:
 void memoryview::_put(Int i, Int value)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, i, value, (str) _code_1);
+    SNK_LIB_FRAME(void);
 
     if (this->_readonly) {
         _check();  SNK_CHECK(272);
@@ -424,11 +423,13 @@ void memoryview::_put(Int i, Int value)
         if (or_1) {
             _outside(i);  SNK_CHECK(281);
         }
+                SNK_ROOTS_IN(py::ctx(), this, value, (str) _code_1);
         // L282: raise ValueError(f"memoryview: invalid value for format '{self._code()}'")
         str _code_1 = _code();  SNK_KEEP(_code_1); SNK_CHECK(282);
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(py::format("memoryview: invalid value for format '", _code_1, "'"))), 282);
     }
+            SNK_ROOTS_IN(py::ctx(), this, i, value);
     if (
             !(kind == 1 ? py::views::store(this->_data, this->_where, this->_start, this->_stop, i,
             value) : py::views::store_word(
@@ -448,11 +449,11 @@ void memoryview::_put_part(Optional<Int> a, Optional<Int> b,
     SNK_LIB_FRAME(void);
 
     _check();  SNK_CHECK(288);
-            SNK_ROOTS_IN(py::ctx(), this, value, (Int) n, (str) code, (bytes) new_);
     if (this->_readonly) {
         // L290: raise TypeError(_READ_ONLY)
         SNK_RAISE(py::exception_with<TypeError>(py::box(snakehead_memoryview::READ_ONLY_)), 290);
     }
+            SNK_ROOTS_IN(py::ctx(), this, value, (Int) n, (str) code, (bytes) new_);
     memoryview* part = _part(a, b);  SNK_CHECK(291);
     // L292: n = part._length() * self._width()
     Int _length_1 = part->_length();  SNK_CHECK(292);
@@ -460,7 +461,7 @@ void memoryview::_put_part(Optional<Int> a, Optional<Int> b,
     std::int64_t first = part->_start;
     part->release();
     str code = "B";  SNK_KEEP(code);
-    bytes new_;  SNK_KEEP(new_);
+    bytes new_;
     if (value.index() == 2) {
         new_ = (*std::get_if<2>(&value))->tobytes(Optional<str>{py::some, "C"});
                 SNK_KEEP(new_); SNK_CHECK(297);
@@ -479,7 +480,6 @@ void memoryview::_put_part(Optional<Int> a, Optional<Int> b,
         str _code_1 = _code();  SNK_CHECK(303);
         or_1 = code != _code_1;
     }
-            SNK_DROP(code);
     if (or_1) {
         // L304: raise ValueError("memoryview assignment: lvalue and rvalue have different
         //         structures")
@@ -526,15 +526,16 @@ memoryview* memoryview::snk_u_ZuZugetitem_Zu(::snk::snakehead_slice::slice* key)
 void memoryview::snk_u_ZuZusetitem_Zu(::snk::snakehead_slice::slice* key,
         std::variant<bytearray, bytes, memoryview*> value)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held);
+    SNK_LIB_FRAME(void);
 
     if (this->_readonly) {
         _check();  SNK_CHECK(324);
         // L325: raise TypeError(_READ_ONLY)
         SNK_RAISE(py::exception_with<TypeError>(py::box(snakehead_memoryview::READ_ONLY_)), 325);
     }
-    auto held = _bounds(key);  SNK_KEEP(held);
+    auto held = _bounds(key);
     auto& [start, stop] = held;  SNK_CHECK(326);
+            SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held); SNK_KEEP(held);
     _put_part(Optional<Int>{py::some, start}, Optional<Int>{py::some, stop}, value);
             SNK_CHECK(327);
 }
@@ -595,23 +596,22 @@ bytes memoryview::tobytes(Optional<str> order)
 {
     SNK_LIB_FRAME(bytes);
 
-    _check();  SNK_CHECK(361);  SNK_ROOTS_IN(py::ctx(), this, order, (Int) _length_1, (Int) stop);
+    _check();  SNK_CHECK(361);
     if (order != none && (*order != "C" && *order != "F" && *order != "A")) {
         // L363: raise ValueError("order must be 'C', 'F' or 'A'")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("order must be 'C', 'F' or 'A'"))),
                 363);
     }
-            SNK_DROP(order);
     if (this->_where == snakehead_memoryview::MAPPED_) {
         // L365: return self._mapped(0, self._length() * self._width())
-        Int _length_1 = _length();  SNK_KEEP(_length_1); SNK_CHECK(365);
+        Int _length_1 = _length();  SNK_CHECK(365);  SNK_ROOTS_IN(py::ctx(), this, _length_1);
         bytes _mapped_1 = _mapped(0, _length_1 * _width());  SNK_CHECK(365);
         return _mapped_1;
     }
     std::int64_t start = this->_start;
     // L367: stop = start + self._length() * self._width()
     Int _length_2 = _length();  SNK_CHECK(367);
-    Int stop = py::own::add<2>(Int(start), _length_2 * _width());  SNK_KEEP(stop);
+    Int stop = py::own::add<2>(Int(start), _length_2 * _width());
     bytes data = this->_where == snakehead_memoryview::FOLLOWS_
             ? bytes::of_view(this->_data.slice(start, stop)) : this->_fixed.slice(start, stop);
     _check();  SNK_CHECK(369);
@@ -651,9 +651,7 @@ bytes memoryview::_bytes()
 // L384: def tolist(self) -> list[int]:
 list<Int> memoryview::tolist()
 {
-    SNK_LIB_FRAME(list<Int>);
-    SNK_ROOTS_IN(py::ctx(), this, (bytes) data, (list<Int>) comp, (py::RangeLoop<true>) i_range_1,
-            (Int) i_big_1);
+    SNK_LIB_FRAME(list<Int>);  SNK_ROOTS_IN(py::ctx(), this, (bytes) data, (list<Int>) comp);
 
     bytes data = tobytes(Optional<str>{py::some, "C"});  SNK_KEEP(data); SNK_CHECK(385);
     if (this->_kind == 1) {
@@ -663,29 +661,12 @@ list<Int> memoryview::tolist()
     list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     // L389: [_word(data, _NOTHING, _FIXED, i64(0), stop, self._kind, i) for i in range(len(data) //
     //         self._width())]
-    Int i_from_1 = Int(0);
     Int floordiv_1{};
     SNK_REQUIRE(py::floordiv(py::len(data), _width(), floordiv_1), 389);
-    Int i_to_1 = floordiv_1;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1);
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
-            comp.append(py::views::word(data, snakehead_memoryview::NOTHING_,
-                    snakehead_memoryview::FIXED_, static_cast<std::int64_t>(0), stop, this->_kind,
-                    i_big_1));
-        }
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            comp.append(py::views::word(data, snakehead_memoryview::NOTHING_,
-                    snakehead_memoryview::FIXED_, static_cast<std::int64_t>(0), stop, this->_kind,
-                    i));
-        }
+    std::int64_t i_stop_1 = floordiv_1.value();
+    for (std::int64_t i = 0; i < i_stop_1; i++) {
+        comp.append(py::views::word(data, snakehead_memoryview::NOTHING_,
+                snakehead_memoryview::FIXED_, static_cast<std::int64_t>(0), stop, this->_kind, i));
     }
     return comp;
 }
@@ -709,8 +690,9 @@ memoryview* memoryview::cast(str format)
 {
     SNK_LIB_FRAME(memoryview*);
 
-    _check();  SNK_CHECK(397);  SNK_ROOTS_IN(py::ctx(), this, format, (str) code, (Int) size);
-    str code = format.slice(-1, py::len(format));  SNK_KEEP(code);
+    _check();  SNK_CHECK(397);
+    str code = format.slice(-1, py::len(format));
+            SNK_ROOTS_IN(py::ctx(), this, format, code, (Int) size);
     if (code == "" || py::len(format) > 2 || py::len(format) == 2 &&
             format.code_unchecked(0) != U'@' ||
             !(snakehead_memoryview::INTS_ + "cPfde?").contains(code)) {
@@ -758,7 +740,7 @@ str memoryview::hex(Optional<str> sep, Int bytes_per_sep)
 {
     SNK_LIB_FRAME(str);
     SNK_ROOTS_IN(py::ctx(), this, sep, bytes_per_sep, (bytes) tobytes_1, (str) text, (Int) tmp_1,
-            (Int) size, (list<str>) groups, (list<str>) comp, (Int) i);
+            (Int) size, (list<str>) groups, (list<str>) comp);
 
     // L414: text = self.tobytes().hex()
     bytes tobytes_1 = tobytes(Optional<str>{py::some, "C"});  SNK_KEEP(tobytes_1); SNK_CHECK(414);
@@ -800,7 +782,6 @@ str memoryview::hex(Optional<str> sep, Int bytes_per_sep)
     for (std::int64_t part_range_at_427_45 = 0; part_range_at_427_45 < part_range_count;
             part_range_at_427_45++) {
         Int i = Int(part_range_start + py::Wide(part_range_at_427_45) * part_range_step);
-                SNK_KEEP(i);
         comp.append(text.slice(i, i + size));
     }
             SNK_DROP(text);
@@ -812,31 +793,28 @@ str memoryview::hex(Optional<str> sep, Int bytes_per_sep)
 Int memoryview::index(Int value, Int start, Optional<Int> stop)
 {
     SNK_LIB_FRAME(Int);
-    SNK_ROOTS_IN(py::ctx(), this, value, start, stop, (list<Int>) items, (Int) first,
-            (py::RangeLoop<true>) i_range_1, (Int) i, (bytes) data);
 
-    if (this->_kind != 1) {
-        list<Int> items = tolist();  SNK_KEEP(items); SNK_CHECK(432);
+    if (this->_kind != 1) {  SNK_ROOTS_IN(py::ctx(), this, value, start, stop);
+        list<Int> items = tolist();  SNK_CHECK(432);
         std::int64_t n = py::len(items).value();
-        Int first = start < 0 ? py::max_of<Int>(start + py::small(n), 0) : start;  SNK_KEEP(first);
+        Int first = start < 0 ? py::max_of<Int>(start + py::small(n), 0) : start;
         Int last = stop == none ? py::small(n)
                 : py::min_of<Int>(*stop < 0 ? *stop + py::small(n) : *stop, n);
         Int i_from_1 = first;
         Int i_to_1 = last;
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1);
         {
-            Int i;  SNK_KEEP(i);
-            for (; i_range_1.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_1);
+            Int i;
+            for (; i_range_1.next(i); ) {
                 if (items.unchecked(i.value()) == value) {
                     return i;
                 }
             }
         }
-                SNK_DROP(items);
         // L439: raise ValueError(_NOT_FOUND)
         SNK_RAISE(py::exception_with<ValueError>(py::box(snakehead_memoryview::NOT_FOUND_)), 439);
     }
+            SNK_ROOTS_IN(py::ctx(), this, value, start, stop, (bytes) data);
     bytes data = tobytes(Optional<str>{py::some, "C"});  SNK_KEEP(data); SNK_CHECK(440);
     // L441: at = data.find(value, start, len(data) if stop is None else stop) if 0 <= value <= 255
     //         else -1
@@ -847,7 +825,6 @@ Int memoryview::index(Int value, Int start, Optional<Int> stop)
     } else {
         value_1 = Int(-1);
     }
-            SNK_DROP(data, start, stop, value);
     Int at = value_1;
     if (at < 0) {
         // L443: raise ValueError(_NOT_FOUND)
@@ -859,13 +836,14 @@ Int memoryview::index(Int value, Int start, Optional<Int> stop)
 // L446: def count(self, value: int) -> int:
 Int memoryview::count(Int value)
 {
-    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this, value, (list<Int>) tolist_1, (bytes) data);
+    SNK_LIB_FRAME(Int);
 
-    if (this->_kind != 1) {
+    if (this->_kind != 1) {  SNK_ROOTS_IN(py::ctx(), this, value, (list<Int>) tolist_1);
         // L448: return self.tolist().count(value)
         list<Int> tolist_1 = tolist();  SNK_KEEP(tolist_1); SNK_CHECK(448);
         return tolist_1.count(value);
     }
+            SNK_ROOTS_IN(py::ctx(), this, value, (bytes) data);
     bytes data = tobytes(Optional<str>{py::some, "C"});  SNK_KEEP(data); SNK_CHECK(449);
     // L450: return data.count(value) if 0 <= value <= 255 else 0
     Int value_1;
@@ -921,33 +899,31 @@ bool memoryview::eq_(memoryview* other)
 bool memoryview::_same_bytes(std::variant<bytearray, bytes> other)
 {
     SNK_LIB_FRAME(bool);
-    SNK_ROOTS_IN(py::ctx(), this, other, (py::stack<memoryview>) memoryview_obj,
-            (list<Int>) tolist_1, (memoryview*) memoryview_1, (bytes) tobytes_1, (bytes) tobytes_2);
 
-    py::stack<memoryview> memoryview_obj;  SNK_KEEP(memoryview_obj);
+    py::stack<memoryview> memoryview_obj;
     if (this->_released) {
         return false;
     }
     if (this->_kind != 1) {
+                SNK_ROOTS_IN(py::ctx(), this, other, (py::stack<memoryview>) memoryview_obj,
+                        (list<Int>) tolist_1);
         // L472: return self.tolist() == memoryview(other).tolist()
-        list<Int> tolist_1 = tolist();  SNK_KEEP(tolist_1); SNK_CHECK(472);
+        list<Int> tolist_1 = tolist();
+                SNK_KEEP(tolist_1); SNK_CHECK(472); SNK_KEEP(memoryview_obj);
         memoryview* memoryview_1 = py::init_rooted(memoryview_obj.make(),
                 std::visit([](const auto& x) {
                  return std::variant<Memory*, bytearray, bytes, memoryview*>{
-                std::in_place_type<std::decay_t<decltype(x)>>, x}; }, other));
-                SNK_KEEP(memoryview_1); SNK_CHECK(472);
-        list<Int> tolist_2 = memoryview_1->tolist();  SNK_DROP(memoryview_1); SNK_CHECK(472);
+                std::in_place_type<std::decay_t<decltype(x)>>, x}; }, other));  SNK_CHECK(472);
+        list<Int> tolist_2 = memoryview_1->tolist();  SNK_CHECK(472);
         return py::py_eq(tolist_1, tolist_2);
     }
     // L473: return self.tobytes() == other if isinstance(other, bytes) else self.tobytes() == other
     bool value_1;
-    if (other.index() == 1) {
-        bytes tobytes_1 = tobytes(Optional<str>{py::some, "C"});
-                SNK_KEEP(tobytes_1); SNK_CHECK(473);
+    if (other.index() == 1) {  SNK_ROOTS_IN(py::ctx(), this, other);
+        bytes tobytes_1 = tobytes(Optional<str>{py::some, "C"});  SNK_CHECK(473);
         value_1 = tobytes_1 == *std::get_if<1>(&other);
-    } else {
-        bytes tobytes_2 = tobytes(Optional<str>{py::some, "C"});
-                SNK_KEEP(tobytes_2); SNK_CHECK(473);
+    } else {  SNK_ROOTS_IN(py::ctx(), this, other);
+        bytes tobytes_2 = tobytes(Optional<str>{py::some, "C"});  SNK_CHECK(473);
         value_1 = tobytes_2 == *std::get_if<0>(&other);
     }
     return value_1;
@@ -957,14 +933,14 @@ bool memoryview::_same_bytes(std::variant<bytearray, bytes> other)
 // other == self
 bool memoryview::_same_as_left(std::variant<bytearray, bytes> other)
 {
-    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this, other, (bytes) tobytes_1);
+    SNK_LIB_FRAME(bool);
 
-    if (other.index() == 0 && !this->_released) {
+    if (other.index() == 0 && !this->_released) {  SNK_ROOTS_IN(py::ctx(), this, other);
         // L478: return self.tobytes() == other
-        bytes tobytes_1 = tobytes(Optional<str>{py::some, "C"});
-                SNK_KEEP(tobytes_1); SNK_CHECK(478);
+        bytes tobytes_1 = tobytes(Optional<str>{py::some, "C"});  SNK_CHECK(478);
         return tobytes_1 == *std::get_if<0>(&other);
     }
+            SNK_ROOTS_IN(py::ctx(), this);
     // L479: return self._same_bytes(other)
     bool _same_bytes_1 = _same_bytes(other);  SNK_CHECK(479);
     return _same_bytes_1;
@@ -976,7 +952,7 @@ Int memoryview::hash_()
     SNK_LIB_FRAME(Int);
 
     py::Unrooted unrooted_;
-    Int h = this->_hash;  SNK_ROOTS_IN(py::ctx(), this);
+    Int h = this->_hash;
     if (!this->_hashed) {
         _check();  SNK_CHECK(484);
         if (!this->_readonly) {
@@ -996,6 +972,7 @@ Int memoryview::hash_()
             SNK_RAISE(py::exception_with<TypeError>(py::box(str("unhashable type: 'bytearray'"))),
                     490);
         }
+                SNK_ROOTS_IN(py::ctx(), this);
         // L491: h = hash(self.tobytes())
         bytes tobytes_1 = tobytes(Optional<str>{py::some, "C"});  SNK_CHECK(491);
         h = py::hash_bytes(tobytes_1);
@@ -1025,13 +1002,12 @@ bytes memoryview::_window(Int at, Int size)
     if (this->_where == snakehead_memoryview::FIXED_) {
         return this->_fixed;
     }
-            SNK_ROOTS_IN(py::ctx(), this, size, (Int) first);
-    if (this->_where == snakehead_memoryview::MAPPED_) {
+    if (this->_where == snakehead_memoryview::MAPPED_) {  SNK_ROOTS_IN(py::ctx(), this);
         // L507: return self._mapped(at, size)
         bytes _mapped_1 = _mapped(at, size);  SNK_CHECK(507);
         return _mapped_1;
     }
-    Int first = this->_start + at;  SNK_KEEP(first);
+    Int first = this->_start + at;
     bytes data = bytes::of_view(this->_data.slice(first, first + size));
     if (py::len(data) != size) {
         // L511: raise IndexError("the buffer became shorter while it was unpacked")
@@ -1103,9 +1079,9 @@ bytearray memoryview::_writable(Int size)
 // f.readinto(self)
 Int memoryview::_filled_by(fn<Int(bytearray)> readinto)
 {
-    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this, readinto, (Int) _length_1, (bytearray) data);
+    SNK_LIB_FRAME(Int);
 
-    if (this->_readonly) {
+    if (this->_readonly) {  SNK_ROOTS_IN(py::ctx(), this, readinto);
         // L534: raise TypeError("readinto() argument must be read-write bytes-like object, not
         //         memoryview")
         SNK_RAISE(py::exception_with<TypeError>(
@@ -1114,7 +1090,8 @@ Int memoryview::_filled_by(fn<Int(bytearray)> readinto)
                 534);
     }
     // L535: data = bytearray(self._length() * self._width())
-    Int _length_1 = _length();  SNK_KEEP(_length_1); SNK_CHECK(535);
+    Int _length_1 = _length();  SNK_CHECK(535);
+            SNK_ROOTS_IN(py::ctx(), this, readinto, _length_1, (bytearray) data);
     bytearray data = bytearray::of_count(_length_1 * _width());  SNK_KEEP(data); SNK_CHECK(535);
     // L536: n = readinto(data)
     Int result_1 = readinto(data);  SNK_CHECK(536);

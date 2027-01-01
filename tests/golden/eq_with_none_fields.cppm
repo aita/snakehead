@@ -45,6 +45,12 @@ struct A : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int x, Optional<V> v = Optional<V>{py::nothing}, A* a = nullptr);
+    inline void init_fresh_(Int x, Optional<V> v = Optional<V>{py::nothing}, A* a = nullptr)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+        this->v = py::stored_fresh<Optional<V>>(this, v);
+        this->a.fresh(a);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const A* snk_h_other) const;
@@ -60,6 +66,12 @@ struct E : A {
 
     // (the __init__ @dataclass generates)
     void init_(Int x, Optional<V> v = Optional<V>{py::nothing}, A* a = nullptr);
+    inline void init_fresh_(Int x, Optional<V> v = Optional<V>{py::nothing}, A* a = nullptr)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+        this->v = py::stored_fresh<Optional<V>>(this, v);
+        this->a.fresh(a);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

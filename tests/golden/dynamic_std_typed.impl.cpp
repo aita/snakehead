@@ -66,10 +66,10 @@ SNK_SMALL bool Task::snk_u_ZuZult_Zu(Any other)
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_rank_1{"rank"};
     // L62: return self.rank < other.rank
-    Int tmp_1 = this->rank;  SNK_ROOTS(other, tmp_1, (Int) tmp_2);
+    Int tmp_1 = this->rank;  SNK_ROOTS(other, tmp_1);
     Int tmp_2 = py::dyn::is_exactly<Task>(other) ? py::dyn::as_a<Task>(other)->rank
             : py::dyn::attr_as<Int>(site_rank_1, other);
-            SNK_KEEP(tmp_2); SNK_DROP(other); SNK_CHECK_GC(62);
+            SNK_DROP(other); SNK_CHECK(62); SNK_GC_WITH(tmp_2);
     return tmp_1 < tmp_2;
 }
 
@@ -89,16 +89,15 @@ SNK_SMALL std::variant<Int, str> odd(bool flag)
 list<Int> shortest(list<list<std::pair<Int, Int>>> edges, Int start, Int n)
 {
     SNK_DEF("shortest", 23, list<Int>);
-    SNK_ROOTS(edges, start, n, (list<Int>) value_1, (list<Int>) dist,
-            (list<std::pair<Int, Int>>) heap, (py::shadow::ErasedWide) held,
-            (list<std::pair<Int, Int>>) item_2, (py::shadow::ErasedWide) held_2);
 
     // L24: dist = [10**9] * n
     list<Int> value_1 = list<Int>{1000000000} * n;
-            SNK_KEEP(value_1); SNK_DROP(n); SNK_CHECK_GC(24);
-    list<Int> dist = value_1;  SNK_KEEP(dist); SNK_DROP(value_1);
+            SNK_CHECK(24); SNK_GC_WITH(edges, start, n, value_1);
+    list<Int> dist = value_1;
     SNK_REQUIRE(dist.put(start, 0), 25);
-    list<std::pair<Int, Int>> heap{std::pair<Int, Int>{0, start}};  SNK_KEEP(heap); SNK_DROP(start);
+    list<std::pair<Int, Int>> heap{std::pair<Int, Int>{0, start}};
+            SNK_ROOTS(edges, dist, heap, (py::shadow::ErasedWide) held,
+                    (list<std::pair<Int, Int>>) item_2, (py::shadow::ErasedWide) held_2);
     while (py::len(heap) != 0) {  SNK_GC_POLL(27);
         auto held = ::snk::heapq::heappop<std::pair<Int, Int>>(heap);  SNK_KEEP(held);
         auto& [d, u] = held;  SNK_CHECK(28);
@@ -139,11 +138,11 @@ list<Any> mixed_heap(list<std::variant<double, Int>> xs)
     SNK_DEF("mixed_heap", 38, list<Any>);
 
     Any h = py::dyn::unbound();
+    h = py::box(list<Any>::to_fill());  SNK_GC_WITH(xs, h);
             SNK_ROOTS(xs, h, (std::variant<double, Int>) x, (list<Any>) comp,
                     (Int) ZuZu42_10_from_1, (Int) tmp_1, (Int) ZuZu42_10_to_1,
                     (py::RangeLoop<true>) ZuZu42_10_range_1, (Int) ZuZu42_10_big_1,
-                    (list<Any>) out_, (str) tmp_2);
-    h = py::box(list<Any>::to_fill());  SNK_KEEP(h); SNK_GC();
+                    (list<Any>) out_);
     for (std::variant<double, Int> x : xs) {  SNK_KEEP(x); SNK_GC_POLL(40);
         ::snk::_dyn_heapq::heappush(h, std::visit([](const auto& v) { return py::box(v); }, x));
                 SNK_CHECK(41);
@@ -152,7 +151,7 @@ list<Any> mixed_heap(list<std::variant<double, Int>> xs)
     // L42: [heappop(h) for _ in range(len(h))]
     Int ZuZu42_10_from_1 = Int(0);  SNK_KEEP(ZuZu42_10_from_1);
     Int tmp_1 = py::dyn::len(h);  SNK_KEEP(tmp_1); SNK_CHECK(42);
-    Int ZuZu42_10_to_1 = tmp_1;  SNK_KEEP(ZuZu42_10_to_1);
+    Int ZuZu42_10_to_1 = tmp_1;
     std::int64_t ZuZu42_10_a_1 = 0;
     std::int64_t ZuZu42_10_b_1 = 0;
     bool ZuZu42_10_cut_1 = false;
@@ -188,8 +187,8 @@ list<Any> mixed_heap(list<std::variant<double, Int>> xs)
                 dynamic_std_typed::odd(false)));  SNK_CHECK_GC(45);
     } SNK_EXCEPT(TypeError, e) {
         // L47: out.append(str(e))
-        str tmp_2 = py::exception_own_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(47);
-        out_.append(py::box(tmp_2));  SNK_DROP(tmp_2); SNK_CHECK_GC(47);
+        str tmp_2 = py::exception_own_str(e);  SNK_CHECK(47); SNK_GC_WITH(tmp_2);
+        out_.append(py::box(tmp_2));  SNK_CHECK_GC(47);
     } SNK_END_TRY
     return out_;
 }
@@ -211,17 +210,17 @@ list<Any> tasks()
     static constinit const py::dyn::Site site_name_1{"name"};
     list<Any> h = list<Any>::to_fill();
     std::int64_t count67_16 = 0;
-            SNK_ROOTS(h, (py::shadow::ErasedWide) held, (str) counted67_16,
-                    (py::shadow::ErasedWide) held_2, (list<Any>) comp, (Any) heappop_1);
+            SNK_ROOTS(h, (py::shadow::ErasedWide) held, (Int) i, (str) n, (list<Any>) comp,
+                    (Any) heappop_1);
     {
         auto&& held = list<str>{"c", "a", "b"};  SNK_KEEP(held);
-        for (str counted67_16 : held) {  SNK_KEEP(counted67_16); SNK_GC_POLL(67);
-            auto held_2 = std::pair<Int, str>{count67_16, counted67_16};  SNK_KEEP(held_2);
-            auto& [i, n] = held_2;
+        for (str counted67_16 : held) {  SNK_GC_WITH(counted67_16); SNK_POLL(67);
+            Int i = py::small(count67_16);  SNK_KEEP(i);
+            str n = counted67_16;  SNK_KEEP(n);
             count67_16 += 1;
             ::snk::_dyn_heapq::heappush(py::box(h),
                     py::box(py::init(py::make<Task>(), py::small(py::mod64(i.value() * 2, 3)), n)));
-                    SNK_CHECK(68);
+                    SNK_DROP(n); SNK_CHECK(68);
         }
     }
     list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
@@ -250,8 +249,7 @@ Any words(str text)
                     (::snk::_dyn_collections::defaultdict*) by_size, (Any) w, (Any) tmp_2,
                     (Any) tmp_3, (py::dyn::Loop) loop_1, (Int) tmp_4, (Any) _getitem_1,
                     (::snk::_dyn_collections::deque*) last, (py::shadow::ErasedWide) held,
-                    (str) item78_8, (Any) most_common_1, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7,
-                    (Any) tmp_8);
+                    (Any) most_common_1, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7);
     // L73: seen = Counter(re.findall(r"\w+", text))
     Any findall_1 = ::snk::_dyn_re::findall(py::box(str("\\w+")), py::box(text), 0);
             SNK_KEEP(findall_1); SNK_CHECK_GC(73);
@@ -286,7 +284,7 @@ Any words(str text)
             SNK_KEEP(last); SNK_CHECK_GC(77);
     {
         auto&& held = text.split();  SNK_KEEP(held); SNK_GC();
-        for (str item78_8 : held) {  SNK_KEEP(item78_8); SNK_GC_POLL(78);
+        for (str item78_8 : held) {  SNK_GC_WITH(item78_8); SNK_POLL(78);
             w = py::box(item78_8);  SNK_KEEP(w);
             last->append(w);  SNK_CHECK(79);
         }
@@ -298,8 +296,8 @@ Any words(str text)
     Any tmp_6 = py::dyn::run(py::dyn::Op(49), "dict", {tmp_5});  SNK_KEEP(tmp_6); SNK_CHECK_GC(80);
     Any tmp_7 = py::box(last);  SNK_KEEP(tmp_7); SNK_CHECK_GC(80);
     Any tmp_8 = py::dyn::run(py::dyn::Op(49), "list", {tmp_7});
-            SNK_KEEP(tmp_8); SNK_DROP(by_size, findall_1, last, loop_1, seen, tmp_1, tmp_2, tmp_3);
-            SNK_DROP(tmp_5, tmp_7, w); SNK_CHECK_GC(80);
+            SNK_DROP(by_size, findall_1, last, loop_1, seen, tmp_1, tmp_2, tmp_3);
+            SNK_DROP(tmp_5, tmp_7, w); SNK_CHECK(80); SNK_GC_WITH(tmp_8);
     return py::box(std::tuple<Any, Any, Any>{most_common_1, tmp_6, tmp_8});
 }
 
@@ -384,9 +382,8 @@ void places()
     list<Int> ints{1, 3, 5};
             SNK_ROOTS(names, ints, (list<Any>) some, (Any) held99, (Int) held99_2, (Any) held99_3,
                     (list<Int>) from2_product, (Int) total1_product, (Int) held100, (Any) held100_2,
-                    (list<Int>) from4_product, (Int) total3_product, (Int) held100_3,
-                    (Any) choice_2, (Any) sample_1);
-    ::snk::bisect::insort<Int>(ints, 4, 0, Optional<Int>{py::nothing});  SNK_CHECK_GC(95);
+                    (Int) held100_3, (Any) choice_2);
+    ::snk::bisect::insort<Int>(ints, 4, 0, Optional<Int>{py::nothing});  SNK_CHECK(95);
     list<Any> some{py::box(Int(1)), py::box(2.5), py::box(Int(7))};  SNK_KEEP(some); SNK_GC();
     ::snk::_dyn_bisect::insort(py::box(some),
             std::visit([](const auto& v) { return py::box(v); }, dynamic_std_typed::odd(true)),
@@ -414,20 +411,19 @@ void places()
             std::visit([](const auto& v) { return py::box(v); }, dynamic_std_typed::odd(true)),
             py::box(1.5)}), py::box(Int(1)));
             SNK_KEEP(held100_2); SNK_DROP(from2_product, held99, held99_3, some); SNK_CHECK_GC(100);
-    list<Int> from4_product = ints;  SNK_KEEP(from4_product);
-    Int total3_product = 2;  SNK_KEEP(total3_product);
+    list<Int> from4_product = ints;
+    Int total3_product = 2;
     for (Int now3_product : from4_product) {  SNK_POLL(100);
         total3_product = total3_product * now3_product;
-                SNK_KEEP(total3_product); SNK_GC_BIG(total3_product);
+                SNK_GC_BIG_WITH(total3_product, from4_product, total3_product);
     }
-            SNK_DROP(from4_product);
     Int held100_3 = total3_product;  SNK_KEEP(held100_3);
     py::print_in_turn(held100, held100_2, held100_3);  SNK_DROP(held100_2); SNK_CHECK_GC(100);
     ::snk::random::seed(Optional<Int>{py::some, 3});
     // L102: print(random.choice(ints) in ints, random.choice(["x", 1]) in ("x", 1),
     //         len(random.sample(names, 2)))
     Int choice_1 = ::snk::random::choice<Int>(ints);  SNK_CHECK(102);
-    bool snk_u = ints.contains(choice_1);  SNK_DROP(ints); SNK_GC();
+    bool snk_u = ints.contains(choice_1);  SNK_DROP(ints);
     Any choice_2 = ::snk::_dyn_random::choice(
             py::box(list<Any>{py::box(str("x")), py::box(Int(1))}));
             SNK_KEEP(choice_2); SNK_CHECK_GC(102);
@@ -435,8 +431,8 @@ void places()
             py::box(std::pair<Any, Any>{py::box(str("x")), py::box(Int(1))}));
             SNK_DROP(choice_2); SNK_CHECK_GC(102);
     Any sample_1 = ::snk::_dyn_random::sample(names, py::box(Int(2)));
-            SNK_KEEP(sample_1); SNK_DROP(names); SNK_CHECK_GC(102);
-    Int tmp_2 = py::dyn::len(sample_1);  SNK_DROP(sample_1); SNK_CHECK(102);
+            SNK_DROP(names); SNK_CHECK(102); SNK_GC_WITH(sample_1);
+    Int tmp_2 = py::dyn::len(sample_1);  SNK_CHECK(102);
     py::print(snk_u, tmp_1, tmp_2);  SNK_CHECK_GC(102);
 }
 
@@ -456,8 +452,8 @@ void snk_h_top()
     ::snk::math::snk_h_init();  SNK_CHECK(0);
             SNK_ROOTS((list<Int>) shortest_1, (list<Any>) mixed_heap_1, (Any) held106,
                     (fn<void(list<Int>, Int)>) heappush, (list<Int>) held106_2, (list<Any>) tasks_1,
-                    (Any) held106_3, (Any) words_1, (str) tmp_1, (str) tmp_2);
-    ::snk::random::snk_h_init();  SNK_CHECK_GC(0);
+                    (Any) held106_3, (Any) words_1);
+    ::snk::random::snk_h_init();  SNK_CHECK(0);
     ::snk::_dyn_heapq::snk_h_init();  SNK_CHECK(6);
     ::snk::_dyn_random::snk_h_init();  SNK_CHECK(8);
     ::snk::re::snk_h_init();
@@ -479,7 +475,8 @@ void snk_h_top()
             std::variant<double, Int>{std::in_place_index<1>, 2}});
             SNK_KEEP(mixed_heap_1); SNK_CHECK(106);
     Any held106 = py::box(mixed_heap_1);  SNK_KEEP(held106); SNK_GC();
-    fn<void(list<Int>, Int)> heappush = lambda_closure_0{};  SNK_KEEP(heappush);
+    fn<void(list<Int>, Int)> heappush = fn<void(list<Int>, Int)>::anew(lambda_closure_0{});
+            SNK_KEEP(heappush); SNK_GC();
     list<Int> held106_2 = dynamic_std_typed::shadowed(heappush, list<Int>{1});
             SNK_KEEP(held106_2); SNK_CHECK(106);
     list<Any> tasks_1 = dynamic_std_typed::tasks();  SNK_KEEP(tasks_1); SNK_CHECK(106);
@@ -496,8 +493,8 @@ void snk_h_top()
                 dynamic_std_typed::odd(true)), py::box(Int(1)));  SNK_CHECK_GC(111);
     } SNK_EXCEPT(TypeError, e) {
         // L113: print(e)
-        str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(113);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(113);
+        str tmp_1 = py::exception_own_str(e);  SNK_CHECK(113); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(113);
     } SNK_END_GUARD
             SNK_DROP(heappush, mixed_heap_1, shortest_1, held106_2, held106, held106_3, tasks_1);
             SNK_DROP(words_1); SNK_PASS();
@@ -505,8 +502,8 @@ void snk_h_top()
         ::snk::_dyn_heapq::heappop(py::box(list<Any>::to_fill()));  SNK_CHECK_GC(115);
     } SNK_EXCEPT(IndexError, e) {
         // L117: print(e)
-        str tmp_2 = py::exception_own_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(117);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(117);
+        str tmp_2 = py::exception_own_str(e);  SNK_CHECK(117); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2);  SNK_CHECK_GC(117);
     } SNK_END_TRY
 }
 

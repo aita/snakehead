@@ -30,6 +30,10 @@ struct P : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int x);
+    inline void init_fresh_(Int x)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+    }
 
     // (the __repr__ @dataclass generates)
     virtual str repr_() const;
@@ -52,6 +56,11 @@ struct Q : P {
 
     // (the __init__ @dataclass generates)
     void init_(Int x, Int y);
+    inline void init_fresh_(Int x, Int y)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+        this->y = py::stored_fresh<Int>(this, y);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -65,6 +74,12 @@ struct R : Q {
 
     // (the __init__ @dataclass generates)
     void init_(Int x, Int y, Int z);
+    inline void init_fresh_(Int x, Int y, Int z)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+        this->y = py::stored_fresh<Int>(this, y);
+        this->z = py::stored_fresh<Int>(this, z);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const override;
@@ -81,6 +96,13 @@ struct T : R {
 
     // (the __init__ @dataclass generates)
     void init_(Int x, Int y, Int z, Int w);
+    inline void init_fresh_(Int x, Int y, Int z, Int w)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+        this->y = py::stored_fresh<Int>(this, y);
+        this->z = py::stored_fresh<Int>(this, z);
+        this->w = py::stored_fresh<Int>(this, w);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -116,6 +138,11 @@ struct W : V {
 
     // (the __init__ @dataclass generates)
     void init_(Int x, Int n);
+    inline void init_fresh_(Int x, Int n)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+        this->n = py::stored_fresh<Int>(this, n);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

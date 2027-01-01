@@ -9,7 +9,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -28,12 +27,12 @@ constexpr const char* snk_file_ = "threads_dynamic.py";
 // L8: def __init__(self) -> None:
 SNK_SMALL void Box::init_()
 {
-    SNK_DEF("__init__", 8, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 8, void);
 
-    py::store(this, this->value, py::stored<Any>(this, py::box(Int(0))));  SNK_GC();
+    py::store(this, this->value, py::stored<Any>(this, py::box(Int(0))));  SNK_GC_WITH(this);
     py::store(this, this->items, py::stored<list<Any>>(this,
             list<Any>{py::box(Int(0)), py::box(Int(1)), py::box(Int(2)), py::box(str("one"))}));
-            SNK_GC();
+            SNK_GC_WITH(this);  SNK_ROOTS(this);
     py::store(this, this->table, py::stored<dict<str, Any>>(this, dict<str, Any>()));  SNK_GC();
     py::store(this, this->name, py::stored<str>(this, "n0"));
 }
@@ -62,10 +61,12 @@ bool whole(Any v)
         list<Any> tmp_3 = py::unbox_list(v, nullptr);  SNK_CHECK(22);
         Any item_1{};
         SNK_REQUIRE(tmp_3.item(0, item_1), 22);
+        Any a = item_1;
+        // L22: a, b = v[0], v[1]
         list<Any> tmp_4 = py::unbox_list(v, nullptr);  SNK_CHECK(22);
         Any item_2{};
         SNK_REQUIRE(tmp_4.item(1, item_2), 22);
-        auto [a, b] = std::pair<Any, Any>{item_1, item_2};
+        Any b = item_2;
         // L23: return len(v) == 2 and isinstance(a, int) and isinstance(b, int) and a == b
         list<Any> tmp_5 = py::unbox_list(v, nullptr);  SNK_CHECK(23);
         bool and_1 = py::len(tmp_5) == 2;
@@ -161,12 +162,11 @@ void main()
 {
     SNK_DEF("main", 49, void);
     SNK_ROOTS((Box*) b, (list<str>) bad, (list<::snk::threading::Thread*>) comp,
-            (py::shadow::ErasedWide) held, (Int) w, (fn<void()>) _call2_1,
+            (py::shadow::ErasedWide) held, (fn<void()>) _call2_1,
             (list<::snk::threading::Thread*>) comp_2, (fn<void()>) _call2_2,
-            (list<::snk::threading::Thread*>) ts, (::snk::threading::Thread*) t,
-            (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2);
+            (list<::snk::threading::Thread*>) ts);
 
-    Box* b = py::init_rooted(py::make<Box>());  SNK_KEEP(b); SNK_CHECK_GC(50);
+    Box* b = py::init_rooted(py::make<Box>());  SNK_KEEP(b); SNK_CHECK(50);
     list<str> bad = list<str>::to_fill();  SNK_KEEP(bad);
     // L52: ts = [Thread(target=write, args=(b, w)) for w in (1, 2)] + [Thread(target=read, args=(b,
     //         bad)) for _ in range(2)]
@@ -174,7 +174,8 @@ void main()
             SNK_KEEP(comp);
     {
         auto held = list<Int>{1, 2};  SNK_KEEP(held);
-        for (Int w : held) {  SNK_KEEP(w); SNK_GC_POLL(52);
+        for (Int w : held) {  SNK_GC_WITH(w);
+            SNK_REQUIRE(SNK_POLLED_WITH(w), 52);
             fn<void()> _call2_1 = ::snk::threading::_call2<Box*, Int>(threads_dynamic::write, b, w);
                     SNK_KEEP(_call2_1);
             ::snk::threading::Thread* thread_1 =
@@ -198,16 +199,18 @@ void main()
     }
     list<::snk::threading::Thread*> ts = comp + comp_2;
             SNK_KEEP(ts); SNK_DROP(comp_2, comp); SNK_GC();
-    ::snk::threading::Thread* t;
-    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_KEEP(t_item_1); SNK_GC();
-        t = t_item_1;  SNK_KEEP(t); SNK_POLL(53);
+    ::snk::threading::Thread* t = nullptr;
+    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_GC_WITH(t, t_item_1);
+        t = t_item_1;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 53);
         t->start();  SNK_CHECK(54);
     }
-    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
-        t = t_item_2;  SNK_KEEP(t); SNK_POLL(55);
+    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_GC_WITH(t, t_item_2);
+        t = t_item_2;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 55);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(56);
     }
-            SNK_DROP(t, ts);
+            SNK_DROP(ts);
     py::print(bad, py::len(py::load(b->table)), py::len(py::load(b->items)),
             py::load(b->name) == "n1" || py::load(b->name) == "n2");
             SNK_DROP(b, bad); SNK_CHECK_GC(57);
@@ -218,7 +221,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 }
 
 // The module's initialisation (threads_dynamic.py's top): it runs once, at the first import of the

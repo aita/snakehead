@@ -4,8 +4,10 @@
    directs. The stub tells Snakehead (and mypy) the API's Python types, the C++ name
    of each function and which host calls can re-enter script code. *)
 
+module Unix = Host_unix
+
 module P = Semantic.Project
-module J = Yojson.Safe.Util
+module Json = Syntax.Json
 
 (* -- C++ types to Python types ---------------------------------------------------- *)
 
@@ -281,10 +283,10 @@ and cls = { qname : string; name : string; bases : string list; methods : cmetho
             marker_off : bool;  (** its snakehead_operators is not `= true` *)
             trace_decl : [ `None | `Declared | `Defined ]  (** its trace_fields, which stubgen generates *) }
 
-let str_field j k = match J.member k j with `String s -> s | _ -> ""
-let bool_field j k = match J.member k j with `Bool b -> b | _ -> false
-let inner j = match J.member "inner" j with `List l -> l | _ -> []
-let qual_type j = match J.member "type" j with `Assoc _ as t -> str_field t "qualType" | _ -> ""
+let str_field j k = match Json.member k j with Json.String s -> s | _ -> ""
+let bool_field j k = match Json.member k j with Json.Bool b -> b | _ -> false
+let inner j = match Json.member "inner" j with Json.List l -> l | _ -> []
+let qual_type j = match Json.member "type" j with Json.Assoc _ as t -> str_field t "qualType" | _ -> ""
 
 let return_type fn_type =
   match String.index_opt fn_type '(' with Some k -> String.trim (String.sub fn_type 0 k) | None -> fn_type
@@ -307,7 +309,7 @@ let rec literal j =
   | "CXXBoolLiteralExpr", _ -> Some (if bool_field j "value" then "True" else "False")
   | "CXXNullPtrLiteralExpr", _ -> Some "None"
   (* std::nullopt, a std::optional parameter's default *)
-  | "DeclRefExpr", _ when (match J.member "referencedDecl" j with `Assoc _ as d -> str_field d "name" = "nullopt" | _ -> false) ->
+  | "DeclRefExpr", _ when (match Json.member "referencedDecl" j with Json.Assoc _ as d -> str_field d "name" = "nullopt" | _ -> false) ->
     Some "None"
   | "StringLiteral", _ ->
     (* a std::string_view parameter's default: a plain string literal (clang writes it as C++
@@ -316,17 +318,17 @@ let rec literal j =
     if String.length v >= 2 && v.[0] = '"' && String.for_all (fun c -> c >= ' ' && c <= '~' && c <> '\\') v then Some v
     else None
   (* a std::span parameter's `{}` *)
-  | "CXXConstructExpr", [] when contains (Yojson.Safe.to_string (J.member "type" j)) "std::span<" -> Some "[]"
+  | "CXXConstructExpr", [] when contains (Json.to_string (Json.member "type" j)) "std::span<" -> Some "[]"
   | "UnaryOperator", [ x ] when str_field j "opcode" = "-" -> Option.map (fun v -> "-" ^ v) (literal x)
   | _ -> None
 
 let defaults j =
   List.filter_map (fun p ->
       if str_field p "kind" <> "ParmVarDecl" then None
-      else Some (match (J.member "init" p, inner p) with `String _, [ x ] -> literal x | _ -> None)) (inner j)
+      else Some (match (Json.member "init" p, inner p) with Json.String _, [ x ] -> literal x | _ -> None)) (inner j)
 
 let has_annotation name j =
-  List.exists (fun a -> str_field a "kind" = "AnnotateAttr" && contains (Yojson.Safe.to_string a) name) (inner j)
+  List.exists (fun a -> str_field a "kind" = "AnnotateAttr" && contains (Json.to_string a) name) (inner j)
 
 let has_reenters_attr = has_annotation "snakehead::reenters"
 
@@ -356,7 +358,7 @@ let resolve_aliases (aliases : (string * string) list) (t : string) =
     if !changed && depth < 8 then go (depth + 1) (Buffer.contents b) else Buffer.contents b in
   if aliases = [] then t else go 0 t
 
-let collect (root : Yojson.Safe.t) ~(module_mode : bool) ~(namespace : string option) : decl list =
+let collect (root : Json.t) ~(module_mode : bool) ~(namespace : string option) : decl list =
   let out = ref [] in
   let aliases = ref [] in
   let rec walk path exported j =
@@ -388,8 +390,8 @@ let collect (root : Yojson.Safe.t) ~(module_mode : bool) ~(namespace : string op
                         allocates_attr = has_annotation "snakehead::allocates" j;
                         noexcept = contains (qual_type j) "noexcept"; defaults = defaults j } :: !out
           else if name <> "" then begin
-            let bases = match J.member "bases" j with
-              | `List bs -> List.map (fun b -> match J.member "type" b with `Assoc _ as t -> str_field t "qualType" | _ -> "") bs
+            let bases = match Json.member "bases" j with
+              | Json.List bs -> List.map (fun b -> match Json.member "type" b with Json.Assoc _ as t -> str_field t "qualType" | _ -> "") bs
               | _ -> [] in
             let public = ref (str_field j "tagUsed" <> "class") in
             let methods = List.filter_map (fun m ->
@@ -954,26 +956,21 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
    the attribute's address and place. *)
 let annotation_texts file =
   let mark = "-AnnotateAttr 0x" in
-  In_channel.with_open_bin file (fun ic ->
-      let rec go acc =
-        match In_channel.input_line ic with
-        | None -> List.rev acc
-        | Some l when contains l mark ->
-          go ((match String.index_opt l '"' with Some i -> String.sub l i (String.length l - i) | None -> "") :: acc)
-        | Some _ -> go acc in
-      go [])
+  List.filter_map (fun l ->
+      if contains l mark then Some (match String.index_opt l '"' with Some i -> String.sub l i (String.length l - i) | None -> "") else None)
+    (String.split_on_char '\n' (Syntax.Parse.read_file file))
 
 (* [json] with the text of each annotation that has none, from [texts] (asked only then). *)
-let with_annotations (json : Yojson.Safe.t) ~texts ~src : Yojson.Safe.t =
+let with_annotations (json : Json.t) ~texts ~src : Json.t =
   (* no text: no string but the ones every node has *)
-  let bare = List.for_all (function (("id" | "kind"), _) -> true | (_, `String _) -> false | _ -> true) in
-  let is_annotation kvs = List.assoc_opt "kind" kvs = Some (`String "AnnotateAttr") in
+  let bare = List.for_all (function (("id" | "kind"), _) -> true | (_, Json.String _) -> false | _ -> true) in
+  let is_annotation kvs = List.assoc_opt "kind" kvs = Some (Json.String "AnnotateAttr") in
   let count = ref 0 and missing = ref false in
-  let rec look : Yojson.Safe.t -> unit = function
-    | `Assoc kvs ->
+  let rec look (j : Json.t) : unit = match j with
+    | Json.Assoc kvs ->
       if is_annotation kvs then (incr count; if bare kvs then missing := true);
       List.iter (fun (_, v) -> look v) kvs
-    | `List l -> List.iter look l
+    | Json.List l -> List.iter look l
     | _ -> () in
   look json;
   if not !missing then json
@@ -983,13 +980,13 @@ let with_annotations (json : Yojson.Safe.t) ~texts ~src : Yojson.Safe.t =
       failwith (Printf.sprintf "%s: stubgen cannot read the text of its annotations ([[clang::annotate(...)]]) from this clang's dumps (%d in one, %d in the other): name what they say in the .snkstub, functions={\"ns::f\": function(allocates=True)}"
                   src !count (List.length found));
     let left = ref found in
-    let rec fill : Yojson.Safe.t -> Yojson.Safe.t = function
-      | `Assoc kvs when is_annotation kvs ->
+    let rec fill (j : Json.t) : Json.t = match j with
+      | Json.Assoc kvs when is_annotation kvs ->
         let text = List.hd !left in
         left := List.tl !left;
-        `Assoc (("annotation", `String text) :: List.map (fun (k, v) -> (k, fill v)) kvs)
-      | `Assoc kvs -> `Assoc (List.map (fun (k, v) -> (k, fill v)) kvs)
-      | `List l -> `List (List.map fill l)
+        Json.Assoc (("annotation", Json.String text) :: List.map (fun (k, v) -> (k, fill v)) kvs)
+      | Json.Assoc kvs -> Json.Assoc (List.map (fun (k, v) -> (k, fill v)) kvs)
+      | Json.List l -> Json.List (List.map fill l)
       | j -> j in
     fill json
   end
@@ -1010,7 +1007,7 @@ let generate (spec : P.stubspec) ~clang ~extra_args : string * string option =
         Unix.close fd;
         (match status with Unix.WEXITED 0 -> () | _ -> failwith ("clang could not read " ^ src));
         f tmp) in
-  let json = dump "-ast-dump=json" Yojson.Safe.from_file in
+  let json = dump "-ast-dump=json" (fun f -> Json.of_string (Syntax.Parse.read_file f)) in
   let json = with_annotations json ~texts:(fun () -> dump "-ast-dump" annotation_texts) ~src in
   let decls = collect json ~module_mode:(spec.module_interface <> None) ~namespace:spec.namespace in
   if spec.header <> None && spec.namespace = None then failwith (spec.spfile ^ ": a header needs namespace=");

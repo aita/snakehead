@@ -44,7 +44,7 @@ Any A::go()
     static constinit const py::dyn::Site site_b_1{"b"};
             SNK_ROOTS(this, (Any) v, (Any) w, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
                     (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_10, (Any) tmp_11,
-                    (Any) tmp_13, (Any) tmp_14);
+                    (Any) tmp_13);
     Any v = py::dyn::getattr(site_p_1, py::box(this));  SNK_KEEP(v); SNK_CHECK_GC(20);
     Any w = py::dyn::getattr(site_n_1, py::box(this));  SNK_KEEP(w); SNK_CHECK_GC(20);
     // L21: return v(), w(), self.k + 1, self.f * 2, self.s + "!", self.xs, self.c().v, self.o.v,
@@ -67,7 +67,7 @@ Any A::go()
             : py::dyn::attr_as<Int>(site_v_2, tmp_11);  SNK_DROP(tmp_11); SNK_CHECK(21);
     Any tmp_13 = py::box(tmp_12);  SNK_KEEP(tmp_13); SNK_GC();
     Any tmp_14 = py::dyn::callmethod(site_b_1, py::box(this),
-            {py::box(list<Any>{py::box(Int(1))})});  SNK_KEEP(tmp_14); SNK_CHECK_GC(21);
+            {py::box(list<Any>{py::box(Int(1))})});  SNK_CHECK(21); SNK_GC_WITH(tmp_14);
     return py::box(std::tuple<Any, Any, Any, Any, Any, Any, Any, Any, Any>{tmp_1, tmp_2, tmp_3,
             tmp_4, tmp_6, tmp_7, tmp_10, tmp_13, tmp_14});
 }
@@ -75,13 +75,13 @@ Any A::go()
 // L4: def function(self, x=1):
 SNK_SMALL Any function(Any self, Any x)
 {
-    SNK_DEF("function", 4, Any);  SNK_ROOTS(self, x, (Any) tmp_1, (str) tmp_2, (Any) tmp_3);
+    SNK_DEF("function", 4, Any);
 
     // L4: return "function", type(self).__name__, x
-    Any tmp_1 = py::box(str("function"));  SNK_KEEP(tmp_1); SNK_GC();
+    Any tmp_1 = py::box(str("function"));  SNK_GC_WITH(self, x, tmp_1);  SNK_ROOTS(self, x, tmp_1);
     str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {self}));
-            SNK_KEEP(tmp_2); SNK_DROP(self); SNK_CHECK_GC(4);
-    Any tmp_3 = py::box(tmp_2);  SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_GC();
+            SNK_DROP(self); SNK_CHECK(4); SNK_GC_WITH(tmp_2);
+    Any tmp_3 = py::box(tmp_2);  SNK_GC_WITH(tmp_3);
     return py::box(std::tuple<Any, Any, Any>{tmp_1, tmp_3, x});
 }
 
@@ -125,7 +125,7 @@ void snk_h_top()
     dynamic_class_functions_read::snk_u_Zudyncls_AZd_p = py::stored_global<Any>(tmp_1);
             SNK_CHECK(10);
     // L11: n = lambda self: "lam"
-    Any tmp_2 = py::dyn::function(fn<Any(Any)>(lambda_closure_0{}),
+    Any tmp_2 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_0{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"self", 0, false}};
             static constexpr py::dyn::FuncInfo info{"A.<lambda>", ps, 1}; return &info; }(),

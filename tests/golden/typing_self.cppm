@@ -161,6 +161,12 @@ struct Tree : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int value, Tree* left = nullptr, Tree* right = nullptr);
+    inline void init_fresh_(Int value, Tree* left = nullptr, Tree* right = nullptr)
+    {
+        this->value = py::stored_fresh<Int>(this, value);
+        this->left.fresh(left);
+        this->right.fresh(right);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

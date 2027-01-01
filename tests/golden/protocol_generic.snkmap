@@ -47,14 +47,14 @@ f 84 90 45 __init__
 101 54 self.dog = x
 102 55 return times
 106 83 def main() -> None:
-124 84 print(total(Ints(), 7), dog(Kennel()), named(Kennel()))
-134 85 xs: list[Source[int]] = [Ints(), Box(3)]
-139 86 print([s.get() for s in xs], [s.put(4) for s in xs], total(xs[1], 9), total(Box(1), 2))
-154 87 s: Source[str] | None = None
-155 88 print(s is None)
-156 89 s = Box("a")
-157 90 s.put("b")
-159 91 print(s.get(), dog(Box(Dog("Fido"))))
-f 107 164 83 main
-167 94 main()
-f 168 172 1 <module>
+123 84 print(total(Ints(), 7), dog(Kennel()), named(Kennel()))
+133 85 xs: list[Source[int]] = [Ints(), Box(3)]
+137 86 print([s.get() for s in xs], [s.put(4) for s in xs], total(xs[1], 9), total(Box(1), 2))
+152 87 s: Source[str] | None = None
+153 88 print(s is None)
+154 89 s = Box("a")
+155 90 s.put("b")
+157 91 print(s.get(), dog(Box(Dog("Fido"))))
+f 107 162 83 main
+165 94 main()
+f 166 170 1 <module>

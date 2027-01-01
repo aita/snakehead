@@ -16,102 +16,102 @@ f 25 40 7 __init__
 f 44 57 16 chain
 60 20 def move_fields(nodes: list[Node], rounds: int) -> int:
 64 21 n = len(nodes)
-69 22 for node in nodes:
-72 23 node.next = Node(node.value + 1000)
-75 24 for r in range(rounds):
-79 25 a, b = nodes[(r * 7) % n], nodes[(r * 11 + 3) % n]
-86 26 held = a.next
-87 27 a.next = None
-88 28 old = b.next
-89 29 b.next = held
-90 30 if a.next is None:
-91 31 a.next = old
-93 33 text = a.text
-94 34 a.text = ""
-95 35 spare = b.text
-96 36 b.text = text
-97 37 a.text = spare
-98 38 big = a.big
-99 39 a.big = 0
-100 40 other = b.big
-101 41 b.big = big
-102 42 a.big = other
-103 43 a.any, b.any = b.any, a.any
-107 44 if r % 5 == 0:
-109 45 a.any = Node(r)
-113 46 if r % 17 == 0:
-114 47 b.any = None
-116 48 a.items, b.items = b.items, a.items
-120 49 if r % 13 == 0:
-121 50 a.items = [r]
-125 51 total = 0
-126 52 for node in nodes:
-128 53 total += node.value + len(node.text) + node.big % 1000 + sum(node.items)
-132 54 if node.next is not None:
-134 55 total += node.next.value
-137 56 if isinstance(node.any, Node):
-139 57 total += node.any.value
-144 58 return total
-f 61 145 20 move_fields
-148 61 def move_items(rounds: int) -> int:
-152 62 lists: list[list[Node | None]] = []
-153 63 table: dict[int, Node | None] = {}
-158 64 for i in range(8):
-161 65 row: list[Node | None] = []
-162 66 for k in range(6):
-166 67 row.append(Node(i * 10 + k))
-171 68 lists.append(row)
-173 69 table[i] = Node(i)
-183 70 for r in range(rounds):
-189 71 x, y = lists[r % 8], lists[(r * 3 + 1) % 8]
-195 72 held = x[r % 6]
-198 73 x[r % 6] = None
-200 74 kept = y[(r + 2) % 6]
-203 75 y[(r + 2) % 6] = held
-204 76 x[r % 6] = kept
-206 77 in_table = table[r % 8]
-209 78 table[r % 8] = x[0]
-210 79 x[0] = in_table
-211 80 if r % 9 == 0:
-213 81 y.append(y.pop(0))
-219 70 for r in range(rounds):
-223 71 x, y = lists[r % 8], lists[(r * 3 + 1) % 8]
-229 72 held = x[r % 6]
-232 73 x[r % 6] = None
-234 74 kept = y[(r + 2) % 6]
-237 75 y[(r + 2) % 6] = held
-238 76 x[r % 6] = kept
-240 77 in_table = table[r % 8]
-243 78 table[r % 8] = x[0]
-244 79 x[0] = in_table
-245 80 if r % 9 == 0:
-247 81 y.append(y.pop(0))
-254 82 total = 0
-255 83 for items in lists:
-256 84 for node in items:
-257 85 if node is not None:
-258 86 total += node.value
-263 87 for i in range(8):
-265 88 found = table[i]
-268 89 if found is not None:
-269 90 total += found.value * 2
-273 91 return total
-f 149 274 61 move_items
-276 97 def swap(node: Node) -> None:
-278 99 was = held
-279 100 held = node.next
-280 101 node.next = was
-284 94 def move_from_closure(rounds: int) -> int:
-292 95 held: Node | None = Node(1)
-295 97 def swap(node: Node) -> None:
-297 103 nodes = chain(9)
-298 104 for r in range(rounds):
-302 105 swap(nodes[r % 9])
-308 106 total = 0 if held is None else held.value
-310 107 return total + sum([node.next.value for node in nodes if node.next is not None])
-f 285 319 94 move_from_closure
-322 110 print(move_fields(chain(40), 1500))
-331 111 print(move_items(1500))
-334 112 print(move_from_closure(400))
-f 323 336 1 <module>
-340 110 print(move_fields(chain(40), 1500))
+66 22 for node in nodes:
+69 23 node.next = Node(node.value + 1000)
+72 24 for r in range(rounds):
+76 25 a, b = nodes[(r * 7) % n], nodes[(r * 11 + 3) % n]
+82 26 held = a.next
+83 27 a.next = None
+84 28 old = b.next
+85 29 b.next = held
+86 30 if a.next is None:
+87 31 a.next = old
+89 33 text = a.text
+90 34 a.text = ""
+91 35 spare = b.text
+92 36 b.text = text
+93 37 a.text = spare
+94 38 big = a.big
+95 39 a.big = 0
+96 40 other = b.big
+97 41 b.big = big
+98 42 a.big = other
+99 43 a.any, b.any = b.any, a.any
+103 44 if r % 5 == 0:
+105 45 a.any = Node(r)
+108 46 if r % 17 == 0:
+109 47 b.any = None
+111 48 a.items, b.items = b.items, a.items
+115 49 if r % 13 == 0:
+116 50 a.items = [r]
+121 51 total = 0
+122 52 for node in nodes:
+124 53 total += node.value + len(node.text) + node.big % 1000 + sum(node.items)
+128 54 if node.next is not None:
+130 55 total += node.next.value
+133 56 if isinstance(node.any, Node):
+135 57 total += node.any.value
+140 58 return total
+f 61 141 20 move_fields
+144 61 def move_items(rounds: int) -> int:
+148 62 lists: list[list[Node | None]] = []
+149 63 table: dict[int, Node | None] = {}
+151 64 for i in range(8):
+154 65 row: list[Node | None] = []
+155 66 for k in range(6):
+159 67 row.append(Node(i * 10 + k))
+164 68 lists.append(row)
+166 69 table[i] = Node(i)
+176 70 for r in range(rounds):
+183 71 x, y = lists[r % 8], lists[(r * 3 + 1) % 8]
+189 72 held = x[r % 6]
+192 73 x[r % 6] = None
+194 74 kept = y[(r + 2) % 6]
+197 75 y[(r + 2) % 6] = held
+198 76 x[r % 6] = kept
+200 77 in_table = table[r % 8]
+203 78 table[r % 8] = x[0]
+204 79 x[0] = in_table
+205 80 if r % 9 == 0:
+207 81 y.append(y.pop(0))
+213 70 for r in range(rounds):
+218 71 x, y = lists[r % 8], lists[(r * 3 + 1) % 8]
+224 72 held = x[r % 6]
+227 73 x[r % 6] = None
+229 74 kept = y[(r + 2) % 6]
+232 75 y[(r + 2) % 6] = held
+233 76 x[r % 6] = kept
+235 77 in_table = table[r % 8]
+238 78 table[r % 8] = x[0]
+239 79 x[0] = in_table
+240 80 if r % 9 == 0:
+242 81 y.append(y.pop(0))
+249 82 total = 0
+250 83 for items in lists:
+251 84 for node in items:
+252 85 if node is not None:
+253 86 total += node.value
+258 87 for i in range(8):
+260 88 found = table[i]
+263 89 if found is not None:
+264 90 total += found.value * 2
+267 91 return total
+f 145 268 61 move_items
+270 97 def swap(node: Node) -> None:
+272 99 was = held
+273 100 held = node.next
+274 101 node.next = was
+278 94 def move_from_closure(rounds: int) -> int:
+286 95 held: Node | None = Node(1)
+290 97 def swap(node: Node) -> None:
+292 103 nodes = chain(9)
+293 104 for r in range(rounds):
+297 105 swap(nodes[r % 9])
+302 106 total = 0 if held is None else held.value
+304 107 return total + sum([node.next.value for node in nodes if node.next is not None])
+f 279 312 94 move_from_closure
+315 110 print(move_fields(chain(40), 1500))
+324 111 print(move_items(1500))
+327 112 print(move_from_closure(400))
+f 316 329 1 <module>
+333 110 print(move_fields(chain(40), 1500))

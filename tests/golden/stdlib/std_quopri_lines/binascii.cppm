@@ -74,7 +74,14 @@ bytes a2b_hex(bytes hexstr);
 
 // L113: def unhexlify(hexstr: bytes, /) -> bytes:
 // Binary data of hexadecimal representation.
-SNK_SMALL bytes unhexlify(bytes hexstr);
+inline SNK_SMALL bytes unhexlify(bytes hexstr)
+{
+    SNK_LIB_FRAME(bytes);
+
+    // L115: return a2b_hex(hexstr)
+    bytes a2b_hex_1 = binascii::a2b_hex(hexstr);  SNK_CHECK(115);
+    return a2b_hex_1;
+}
 
 }  // namespace snk::binascii
 
@@ -93,12 +100,19 @@ Int crc32(bytes data, Int value = 0);
 
 // L197: def a2b_qp(data: bytes, header: bool = False) -> bytes:
 // Decode a string of qp-encoded data.
-SNK_SMALL bytes a2b_qp(bytes data, bool header = false);
+inline SNK_SMALL bytes a2b_qp(bytes data, bool header = false)
+{
+    return py::binascii::qp_data(data, header);
+}
 
 // L202: def b2a_qp(data: bytes, quotetabs: bool = False, istext: bool = True, header: bool = False)
 //         -> bytes:
 // Encode a string using quoted-printable encoding.
-SNK_SMALL bytes b2a_qp(bytes data, bool quotetabs = false, bool istext = true, bool header = false);
+inline SNK_SMALL bytes b2a_qp(bytes data, bool quotetabs = false, bool istext = true,
+        bool header = false)
+{
+    return py::binascii::qp_text(data, quotetabs, istext, header);
+}
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

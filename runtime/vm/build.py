@@ -57,6 +57,20 @@ def newest_header() -> float:
     return max(f.stat().st_mtime for f in files)
 
 
+def embedded_names(out: pathlib.Path) -> pathlib.Path:
+    """The header that gives the names of C which the runtime's sources have (snk_..., snakehead_...: in no namespace) another beginning, for a VM
+    beside a program's own runtime."""
+    names: set[str] = set()
+    for f in sorted(f for d in ("include", "src", "vm", "native") for f in (RUNTIME / d).rglob("*") if f.suffix in (".hpp", ".h", ".cpp", ".inc", ".in", ".py")):
+        names |= set(re.findall(r"\b(?:snk|snakehead)_[a-z]\w*", f.read_text(encoding="utf-8")))
+    names -= {"snakehead_vm", "snakehead_shvm_main"}
+    text = "".join(f"#define {n} vm_{n}\n" for n in sorted(names))
+    header = out / "embedded_names.h"
+    if not header.exists() or header.read_text(encoding="utf-8") != text:
+        header.write_text(text, encoding="utf-8", newline="\n")
+    return header
+
+
 def alone(out: pathlib.Path) -> object:
     """Holds DIR for this build until the file is closed: two test suites at once build one VM one after the other."""
     out.mkdir(parents=True, exist_ok=True)
@@ -133,9 +147,12 @@ def main() -> int:
     ap.add_argument("--sanitize", choices=["address"],
                     help="AddressSanitizer (Clang): the free blocks of the C heap and of the collector's arenas are poisoned")
     ap.add_argument("--cxx", default=os.environ.get("CXX", "clang++"))
+    ap.add_argument("--ar", default=os.environ.get("AR", "llvm-ar" if os.name == "nt" else "ar"), help="with --embed: what makes the archive")
     ap.add_argument("--target", help="build for this system (clang's --target=, x86_64-w64-windows-gnu say), not for this machine's")
     ap.add_argument("--ship", action="store_true", help="for a program to distribute (snakehead build --vm --standalone): no debug information, "
                     "no symbols, the C++ library linked in")
+    ap.add_argument("--embed", action="store_true", help="not an executable but DIR/libshvm.a (shvm.lib on Windows), for a program that has a runtime of its own (the "
+                    "compiler compiled by itself: tools/self_host.py): as --ship --loading, in the namespace snakehead_vm, its main being snakehead_shvm_main")
     ap.add_argument("--gc", choices=["mini", "incremental"], help=f"the collector (default {profiles.DEFAULT_GC}): the mini one, which stops the program and scans its "
                     "stack (the boards', and the default with a board's profile, --uses, --arena or --gc-measure), or the incremental one, which marks beside the program "
                     "(docs/design/vm-in-programs.md, 4)")
@@ -171,6 +188,13 @@ def main() -> int:
     ap.add_argument("--native-link", action="append", default=[], help="a flag or an object the libraries are linked with")
     profiles.add_arguments(ap, "desktop")
     a = ap.parse_args()
+    if a.embed:
+        a.ship = True
+        if a.host_glue or a.host_main or a.modules:
+            ap.error("--embed: shvm alone, without a program's hosts")
+        a.loading, a.native = True, sorted({"hashlib", *a.native})
+        if a.native != ["hashlib"]:
+            ap.error("--embed: of the C libraries' modules, hashlib alone (shvm_main.cpp)")
     if a.gc == "incremental" and a.profile != "desktop":
         ap.error("--gc incremental: a board has the mini collector")
     if a.gc == "incremental" and (a.arena is not None or a.gc_measure):
@@ -214,6 +238,8 @@ def main() -> int:
     else:
         flags.append("-DSNAKEHEAD_NO_MODULES")
     flags += profiles.defines(vm_options, board=False)
+    if a.embed:   # (two runtimes in one program, each with its collector and its switches)
+        flags += ["-Dsnakehead=snakehead_vm", "-DSNAKEHEAD_VM_EMBEDDED", f"-I{HERE}", "-include", str(embedded_names(out)), *(f"-DSNAKEHEAD_VM_WITH_{n.upper()}" for n in sorted(set(a.native)))]
     stencils, why_not = jit_stencils(a, vm_options, out) if a.jit is not False else (None, "")
     if a.jit and stencils is None:
         print(f"build.py: --jit: {why_not}", file=sys.stderr)
@@ -359,7 +385,7 @@ def main() -> int:
             named = [f'-DSNAKEHEAD_VM_LIBRARIES="{" ".join(sorted(set(a.native)))}"'] if a.native else []
             beside.append(ex.submit(compile_one, HERE / "attached.cpp", own + named, newest_bmi, nativedir if a.native else objdir))
         if a.profile == "desktop":
-            beside.append(ex.submit(compile_c, c_unit, [*target, "-x", "c", "-std=c11", "-O2", *(["-DSNAKEHEAD_THREADS"] if a.gc == "incremental" else []), *([] if a.ship else ["-g"])], objdir))
+            beside.append(ex.submit(compile_c, c_unit, [*target, "-x", "c", "-std=c11", "-O2", *(["-include", str(out / "embedded_names.h")] if a.embed else []), *(["-DSNAKEHEAD_THREADS"] if a.gc == "incremental" else []), *([] if a.ship else ["-g"])], objdir))
         results = list(ex.map(lambda s: compile_one(s, own, objects[0].stat().st_mtime if objects else 0.0), sources))
         results += [b.result() for b in [vm, *beside]]
         # (the units that import a host's module, -O0 with clang 18: optimizing, it defines the
@@ -370,6 +396,8 @@ def main() -> int:
         results += list(ex.map(lambda s: compile_one(s, importer, newest_bmi, hostdir), hosts))
         bindings = [p for n in a.native for p in ((RUNTIME / "modules" / f"snakehead_{n}.cpp") if a.modules else (RUNTIME / "native" / f"{n}.cpp"),
                                                   RUNTIME / "native" / f"{n}_vm.cpp")]
+        if a.embed:   # (nothing names what registers them, and a linker takes of an archive what is named: they are a part of shvm_main.o)
+            bindings = [b for b in bindings if not b.stem.endswith("_vm")]
         kept = [RUNTIME / "native" / profiles.KEPT[n] for n in a.native if n in profiles.KEPT]
         includes = [f"-I{d}" for k in kept for d in (k, k / "include")]
         results += list(ex.map(lambda s: compile_one(s, [f"-I{HERE}", *includes, *own, *a.native_cflag], newest_bmi, nativedir), bindings))
@@ -382,6 +410,16 @@ def main() -> int:
         sys.stderr.write("\n".join(errors))
         return 1
     results = [(o, "") for o in objects] + results
+    if a.embed:
+        archive = out / ("shvm.lib" if windows and not gnu else "libshvm.a")
+        linked = archive.with_name(archive.name + ".new")
+        linked.unlink(missing_ok=True)
+        r = subprocess.run([a.ar, "rcs", str(linked), *[str(o) for o, _ in results]], stdout=sys.stderr)
+        if r.returncode != 0:
+            return 1
+        linked.replace(archive)
+        print(archive)
+        return 0
     exe = out / (("shvm-one" if a.uses else "shvm") + (".exe" if windows else ""))
     # linked beside and renamed: the one there may be running
     linked = exe.with_name(exe.name + ".new")

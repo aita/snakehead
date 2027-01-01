@@ -39,6 +39,10 @@ struct snk_u_totalZpZflocalsZgZpSum : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int n = 0);
+    inline void init_fresh_(Int n = 0)
+    {
+        this->n = py::stored_fresh<Int>(this, n);
+    }
 
     // L12: def add(self, other: "Sum") -> "Sum":
     SNK_SMALL snk_u_totalZpZflocalsZgZpSum* add(snk_u_totalZpZflocalsZgZpSum* other);

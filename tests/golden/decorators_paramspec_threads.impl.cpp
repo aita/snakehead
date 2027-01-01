@@ -96,7 +96,7 @@ namespace snk::decorators_paramspec_threads {
 // L46: @locked def other(k: int, pair: int, total: str) -> str:
 SNK_SMALL str _decorated_other(std::int64_t k, std::int64_t pair, str total)
 {
-    SNK_DEF_LEAF("other", 46, str);  SNK_ROOTS_IN(py::ctx(), total);
+    SNK_DEF_LEAF("other", 46, str);
 
     // L48: return total * (k + pair)
     str value_1 = total * (k + pair);  SNK_CHECK(48);
@@ -186,9 +186,7 @@ void main()
     SNK_DEF("main", 59, void);
 
     list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
-            SNK_ROOTS(comp, (fn<void()>) _call0_1, (list<::snk::threading::Thread*>) ts,
-                    (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
-                    (::snk::threading::Thread*) t_item_2);
+            SNK_ROOTS(comp, (fn<void()>) _call0_1, (list<::snk::threading::Thread*>) ts);
     for (std::int64_t ZuZu60_9 = 0; ZuZu60_9 < 4; ) {  SNK_GC_POLL(60);
         const std::int64_t ZuZu60_9_end_1 = py::range_block_end(ZuZu60_9, 4, 1);
         for (; ZuZu60_9 < ZuZu60_9_end_1; ZuZu60_9++) {  SNK_GC();
@@ -202,17 +200,19 @@ void main()
         }
     }
     list<::snk::threading::Thread*> ts = comp;  SNK_KEEP(ts); SNK_DROP(comp);
-    ::snk::threading::Thread* t;
-    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_KEEP(t_item_1); SNK_GC();
-        t = t_item_1;  SNK_KEEP(t); SNK_POLL(61);
+    ::snk::threading::Thread* t = nullptr;
+    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_GC_WITH(t, t_item_1);
+        t = t_item_1;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 61);
         t->start();  SNK_CHECK(62);
     }
-    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
-        t = t_item_2;  SNK_KEEP(t); SNK_POLL(63);
+    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_GC_WITH(t, t_item_2);
+        t = t_item_2;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 63);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(64);
     }
-            SNK_DROP(t, ts);
-    decorators_paramspec_threads::work(5);  SNK_CHECK_GC(65);
+            SNK_DROP(ts);
+    decorators_paramspec_threads::work(5);  SNK_CHECK(65);
     // L66: print(other(1, pair=1, total="x"), done)
     str other_1 = decorators_paramspec_threads::other(1, 1, "x");  SNK_CHECK(66);
     py::print(other_1, py::load_global(decorators_paramspec_threads::done));  SNK_CHECK_GC(66);
@@ -223,7 +223,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     py::store_global(decorators_paramspec_threads::STEP, 1);
 

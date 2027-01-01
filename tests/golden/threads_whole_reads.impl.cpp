@@ -35,8 +35,7 @@ void change(::snk::threading::Event* done)
 
     list<str> comp = list<str>::to_fill();
     py::ListNote comp_own_1 = comp.look();
-            SNK_ROOTS(done, comp, (list<str>) new_, (set<Int>) keys, (set<Int>) comp_2,
-                    (dict<Int, Int>) comp_3);
+            SNK_ROOTS(done, comp, (list<str>) new_, (set<Int>) keys, (set<Int>) comp_2);
     for (std::int64_t i = 0; i < 64; i++) {  SNK_GC();
         comp.append(py::to_str(Int(py::mod64(i, 10))), py::Asked{comp_own_1});
     }
@@ -60,17 +59,18 @@ void change(::snk::threading::Event* done)
             }
             keys |= comp_2;  SNK_KEEP(keys); SNK_DROP(comp_2);
             // L21: TABLE.update({i: 1 for i in range(k % 5 * 64, k % 5 * 64 + 64)})
-            dict<Int, Int> comp_3;  SNK_KEEP(comp_3);
+            dict<Int, Int> comp_3;
             const bool comp_own_1_2 = comp_3.unshared();
             for (std::int64_t i_3 = py::mod64(k, 5) * 64; i_3 < py::mod64(k, 5) * 64 + 64; ) {
-                        SNK_GC_POLL(21);
+                        SNK_GC_WITH(comp_3);
+                SNK_REQUIRE(SNK_POLLED_WITH(comp_3), 21);
                 const std::int64_t i_end_1_2 =
                         py::range_block_end(i_3, py::mod64(k, 5) * 64 + 64, 1);
-                for (; i_3 < i_end_1_2; i_3++) {  SNK_GC();
+                for (; i_3 < i_end_1_2; i_3++) {  SNK_GC_WITH(comp_3);
                     comp_3.set(i_3, 1, py::Asked{comp_own_1_2});
                 }
             }
-            py::load_global(threads_whole_reads::TABLE).update(comp_3);  SNK_DROP(comp_3);
+            py::load_global(threads_whole_reads::TABLE).update(comp_3);
             if (py::mod64(k, 5) == 4) {
                 py::load_global(threads_whole_reads::ONES).clear();
                 py::load_global(threads_whole_reads::WORDS).clear();
@@ -109,8 +109,7 @@ void look(::snk::threading::Event* done, list<str> torn)
                     (std::pair<str, Int>) tmp_12, (std::pair<str, Int>) tmp_14,
                     (std::pair<str, Int>) tmp_16, (std::pair<str, Int>) tmp_17,
                     (std::pair<str, Int>) tmp_18, (std::pair<str, Int>) tmp_20,
-                    (std::pair<str, Int>) tmp_22, (list<std::pair<str, Int>>) sizes,
-                    (py::shadow::ErasedWide) held);
+                    (std::pair<str, Int>) tmp_22);
     while (!done->is_set()) {  SNK_GC_POLL(39);
         list<Int> more = list<Int>::to_fill();  SNK_KEEP(more);
         more.extend(py::load_global(threads_whole_reads::ONES));
@@ -212,22 +211,21 @@ void look(::snk::threading::Event* done, list<str> torn)
                 py::len(py::load_global(threads_whole_reads::TABLE).copy())},
                 std::pair<str, Int>{"dict or",
                 py::len(py::load_global(threads_whole_reads::TABLE) | no_table)}};
-                SNK_KEEP(sizes);
                 SNK_DROP(tmp_1, tmp_10, tmp_11, tmp_12, tmp_14, tmp_16, tmp_17, tmp_18);
                 SNK_DROP(tmp_2, tmp_20, tmp_22, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7);
                 SNK_DROP(tmp_8, tmp_9);
         py::ListNote sizes_own_1 = sizes.look();
         // L69: for name, n in sizes:
-        for (auto held : sizes.each_asked(sizes_own_1)) {  SNK_KEEP(held); SNK_GC();
-            auto& [name, n] = held;  SNK_POLL(69);
+        for (auto held : sizes.each_asked(sizes_own_1)) {  SNK_GC_WITH(sizes, held);
+            auto& [name, n] = held;
+            SNK_REQUIRE(SNK_POLLED_WITH(sizes, held), 69);
             if (name == "repr") {
-                n = py::floordiv(n, Int(3));  SNK_KEEP(held);
+                n = py::floordiv(n, Int(3));
             }
             if (static_cast<std::int64_t>(n.low_bits() & 63ULL) != 0) {
                 torn.append(name, py::Asked{torn_own_1});
             }
         }
-                SNK_DROP(sizes);
     }
 }
 
@@ -237,12 +235,10 @@ void main()
     SNK_DEF("main", 76, void);
     SNK_ROOTS((::snk::threading::Event*) done, (list<str>) torn,
             (list<::snk::threading::Thread*>) comp, (fn<void()>) _call2_1, (fn<void()>) _call1_1,
-            (::snk::threading::Thread*) thread_2, (list<::snk::threading::Thread*>) ts,
-            (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
-            (::snk::threading::Thread*) t_item_2, (set<str>) tmp_1);
+            (list<::snk::threading::Thread*>) ts, (set<str>) tmp_1);
 
     ::snk::threading::Event* done = py::init_rooted(py::make<::snk::threading::Event>());
-            SNK_KEEP(done); SNK_GC();
+            SNK_KEEP(done);
     list<str> torn = list<str>::to_fill();  SNK_KEEP(torn);
     // L79: ts = [Thread(target=look, args=(done, torn)) for _ in range(2)] + [Thread(target=change,
     //         args=(done,))]
@@ -263,20 +259,21 @@ void main()
             threads_whole_reads::change, done);  SNK_KEEP(_call1_1); SNK_DROP(done);
     ::snk::threading::Thread* thread_2 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call1_1,
-            Optional<str>{py::nothing}, "change");
-            SNK_KEEP(thread_2); SNK_DROP(_call1_1); SNK_CHECK_GC(79);
+            Optional<str>{py::nothing}, "change");  SNK_DROP(_call1_1); SNK_CHECK(79);
     list<::snk::threading::Thread*> ts = comp + list<::snk::threading::Thread*>{thread_2};
-            SNK_KEEP(ts); SNK_DROP(comp, thread_2); SNK_GC();
-    ::snk::threading::Thread* t;
-    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_KEEP(t_item_1); SNK_GC();
-        t = t_item_1;  SNK_KEEP(t); SNK_POLL(80);
+            SNK_KEEP(ts); SNK_DROP(comp); SNK_GC();
+    ::snk::threading::Thread* t = nullptr;
+    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_GC_WITH(t, t_item_1);
+        t = t_item_1;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 80);
         t->start();  SNK_CHECK(81);
     }
-    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
-        t = t_item_2;  SNK_KEEP(t); SNK_POLL(82);
+    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_GC_WITH(t, t_item_2);
+        t = t_item_2;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 82);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(83);
     }
-            SNK_DROP(t, ts);
+            SNK_DROP(ts);
     // L84: print(sorted(set(torn)))
     set<str> tmp_1 = py::set_of(torn);  SNK_KEEP(tmp_1); SNK_DROP(torn); SNK_CHECK_GC(84);
     py::print(tmp_1.sorted());  SNK_DROP(tmp_1); SNK_CHECK_GC(84);
@@ -287,7 +284,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     py::store_global(threads_whole_reads::ONES, py::stored_global<list<Int>>(list<Int>::to_fill()));
     py::store_global(threads_whole_reads::WORDS,

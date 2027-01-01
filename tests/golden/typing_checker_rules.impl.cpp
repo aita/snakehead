@@ -101,29 +101,27 @@ void types(std::variant<Int, str> a, Optional<list<str>> b, dict<str, tuple_of<I
         Any d)
 {
     SNK_DEF("types", 59, void);
-    SNK_ROOTS(a, b, c, (py::stack<Box<Int>>) box_obj, (py::stack<Box<str>>) box_obj_1,
-            (list<Int>) comp, (str) k);
 
-    py::stack<Box<Int>> box_obj;  SNK_KEEP(box_obj);
-    py::stack<Box<str>> box_obj_1;  SNK_KEEP(box_obj_1);
+    py::stack<Box<Int>> box_obj;
+    py::stack<Box<str>> box_obj_1;
     // L60: assert_type(a, int | str)
     if (a.index() == 0) {
-        static_cast<void>(*std::get_if<0>(&a));  SNK_GC();
+        static_cast<void>(*std::get_if<0>(&a));
     } else {
-        static_cast<void>(*std::get_if<1>(&a));  SNK_GC();
+        static_cast<void>(*std::get_if<1>(&a));
     }
     // L65: assert_type(b, list[str] | None)
     if (b != none) {
-        static_cast<void>(*b);  SNK_GC();
+        static_cast<void>(*b);
     }
-            SNK_DROP(b);
     // L68: assert_type(c, dict[str, tuple[int, ...]])
     // L69: assert_type(c["k"], tuple[int, ...])
     tuple_of<Int> item_1 = py::unfilled<tuple_of<Int>>();
     SNK_REQUIRE(c.item("k", item_1), 69);
+            SNK_ROOTS(a, c, box_obj, (py::stack<Box<str>>) box_obj_1);
     // L70: assert_type(mode, Literal["r", "w"])
     // L71: assert_type(d, Any)
-    py::init(box_obj.make(), 1);  SNK_GC();
+    py::init(box_obj.make(), 1);  SNK_GC(); SNK_KEEP(box_obj_1);
     static_cast<void>(py::init(box_obj_1.make(), "s")->item);  SNK_GC();
     py::overload_member<0>(typing_checker_rules::size(
             std::variant<Int, str>{std::in_place_index<0>, 1}), "size", "int", "int|str");
@@ -133,8 +131,8 @@ void types(std::variant<Int, str> a, Optional<list<str>> b, dict<str, tuple_of<I
             SNK_CHECK_GC(75);
     static_cast<void>(std::pair<Int, str>{1, "a"});  SNK_DROP(a);
     // L77: assert_type([len(k) for k in c], list[int])
-    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
-    for (str k : c) {  SNK_KEEP(k); SNK_GC_POLL(77);
+    list<Int> comp = list<Int>::to_fill();
+    for (str k : c) {  SNK_GC_WITH(comp, k); SNK_POLL(77);
         comp.append(py::len(k));
     }
 }
@@ -153,13 +151,11 @@ void snk_h_top()
             py::stored<Int>(typing_checker_rules::tour, typing_checker_rules::tour->shows + 1);
     typing_checker_rules::NAMES.append("b");
     // L84: print(tour, RATE, NAMES, local(), twice("a"), twice(b"b"))
-    std::int64_t snk_u = typing_checker_rules::local();
-            SNK_ROOTS((str) twice_1, (bytes) twice_2, (str) tmp_1);
-    str twice_1 = typing_checker_rules::twice<str>("a");  SNK_KEEP(twice_1); SNK_CHECK_GC(84);
-    bytes twice_2 = typing_checker_rules::twice<bytes>(py::bytes_literal<"b">());
-            SNK_KEEP(twice_2); SNK_CHECK_GC(84);
+    std::int64_t snk_u = typing_checker_rules::local();  SNK_ROOTS((str) twice_1);
+    str twice_1 = typing_checker_rules::twice<str>("a");  SNK_KEEP(twice_1); SNK_CHECK(84);
+    bytes twice_2 = typing_checker_rules::twice<bytes>(py::bytes_literal<"b">());  SNK_CHECK(84);
     py::print(typing_checker_rules::tour, typing_checker_rules::RATE, typing_checker_rules::NAMES,
-            snk_u, twice_1, twice_2);  SNK_DROP(twice_1, twice_2); SNK_CHECK_GC(84);
+            snk_u, twice_1, twice_2);  SNK_DROP(twice_1); SNK_CHECK_GC(84);
     typing_checker_rules::types(std::variant<Int, str>{std::in_place_index<0>, 1},
             Optional<list<str>>{py::nothing}, dict<str, tuple_of<Int>>{{"k", tuple_of<Int>{1, 2}}},
             "r", Any());  SNK_CHECK_GC(85);
@@ -172,8 +168,8 @@ void snk_h_top()
         py::raise_assertion(str("a function that never returns came back"));  SNK_CHECK_GC(88);
     } SNK_EXCEPT(ValueError, e) {
         // L90: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(90);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(90);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(90); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(90);
     } SNK_END_TRY
 }
 

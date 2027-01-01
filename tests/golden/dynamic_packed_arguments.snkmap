@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+32 69 def len_(obj, /):
+43 70 return len(obj)
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-28 69 def len_(obj, /):
-39 70 return len(obj)
 file dynamic_packed_arguments.cppm dynamic_packed_arguments.py
 52 23 class Log:
 file dynamic_packed_arguments.impl.cpp dynamic_packed_arguments.py
@@ -19,26 +19,26 @@ f 38 48 28 add
 f 52 62 6 tries
 65 10 def named(first, *rest, sep=", ", **more):
 75 11 return sep.join([str(first)] + [str(r) for r in rest]) + str(sorted(more.items()))
-f 66 91 10 named
-94 14 def total(n, *xs: int) -> int:
-98 15 return n + sum(xs)
-f 95 99 14 total
-102 18 def two(xs, n):
-106 19 xs[0] = n
-107 20 return xs
-f 103 108 18 two
-111 0 
-120 33 xs = [1, 2]
-123 34 print(tries(two, xs, 5), xs, tries(len, xs), tries(list))
-g 129
-130 34 print(tries(two, xs, 5), xs, tries(len, xs), tries(list))
-g 141
-142 34 print(tries(two, xs, 5), xs, tries(len, xs), tries(list))
-152 35 print(named(1), named(1, "b", 2.5), named("x", 3, sep="-", k=1, j=None))
-163 36 print(total(1), total(1, 2, 3))
-168 37 log = Log("a", 1, "two")
-173 38 print(log.add(), log.add(3, None), log.parts, log.name)
-f 112 179 1 <module>
-183 0 
-g 229
-g 233
+f 66 90 10 named
+93 14 def total(n, *xs: int) -> int:
+97 15 return n + sum(xs)
+f 94 98 14 total
+101 18 def two(xs, n):
+105 19 xs[0] = n
+106 20 return xs
+f 102 107 18 two
+110 0 
+116 33 xs = [1, 2]
+121 34 print(tries(two, xs, 5), xs, tries(len, xs), tries(list))
+g 127
+128 34 print(tries(two, xs, 5), xs, tries(len, xs), tries(list))
+g 139
+140 34 print(tries(two, xs, 5), xs, tries(len, xs), tries(list))
+149 35 print(named(1), named(1, "b", 2.5), named("x", 3, sep="-", k=1, j=None))
+160 36 print(total(1), total(1, 2, 3))
+165 37 log = Log("a", 1, "two")
+170 38 print(log.add(), log.add(3, None), log.parts, log.name)
+f 111 176 1 <module>
+180 0 
+g 226
+g 230

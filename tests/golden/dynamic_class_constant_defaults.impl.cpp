@@ -61,19 +61,20 @@ Any Search::go(Any xs, Any how, Any n)
     }
     static constexpr py::Function fn_{"go", snk_file_, 10};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(xs, how, n, (Any) value_1, (Any) tmp_2, (Any) tmp_3);
+    SNK_ENTER();  SNK_ROOTS(xs, how, n);
     // L11: return xs[0] if how == Search.FIRST else xs[-1], how, n
     bool tmp_1 = py::dyn::eq(how, dynamic_class_constant_defaults::snk_u_Zudyncls_SearchZd_FIRST);
             SNK_CHECK_GC(11);
-    Any value_1;  SNK_KEEP(value_1);
+    Any value_1;
     if (tmp_1) {
-        Any tmp_2 = py::dyn::getitem(xs, py::box(Int(0)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
-        value_1 = tmp_2;  SNK_KEEP(value_1); SNK_DROP(tmp_2);
+        Any tmp_2 = py::dyn::getitem(xs, py::box(Int(0)));
+                SNK_CHECK(11); SNK_GC_WITH(value_1, tmp_2);
+        value_1 = tmp_2;
     } else {
-        Any tmp_3 = py::dyn::getitem(xs, py::box(Int(-1)));  SNK_KEEP(tmp_3); SNK_CHECK_GC(11);
-        value_1 = tmp_3;  SNK_KEEP(value_1); SNK_DROP(tmp_3);
+        Any tmp_3 = py::dyn::getitem(xs, py::box(Int(-1)));
+                SNK_CHECK(11); SNK_GC_WITH(value_1, tmp_3);
+        value_1 = tmp_3;
     }
-            SNK_DROP(xs);
     return py::box(std::tuple<Any, Any, Any>{value_1, how, n});
 }
 
@@ -112,13 +113,13 @@ void snk_h_top()
     dynamic_class_constant_defaults::snk_u_Zudyncls_SearchZd_n =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_class_constant_defaults::s = py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS((Any) held24, (Any) tmp_1, (Any) held24_2, (Any) held24_3, (Any) held25,
-                    (Any) held25_2, (std::pair<Int, str>) held25_3, (Any) held25_4, (Any) held27,
-                    (std::pair<Int, str>) held27_2, (Any) held27_3);
     dynamic_class_constant_defaults::snk_u_Zudyncls_SearchZd_FIRST =
             py::stored_global<Any>(py::box(str("first")));  SNK_GC();
     dynamic_class_constant_defaults::snk_u_Zudyncls_SearchZd_LAST =
             py::stored_global<Any>(py::box(str("last")));  SNK_GC();
+            SNK_ROOTS((Any) held24, (Any) tmp_1, (Any) held24_2, (Any) held24_3, (Any) held25,
+                    (Any) held25_2, (std::pair<Int, str>) held25_3, (Any) held25_4, (Any) held27,
+                    (std::pair<Int, str>) held27_2, (Any) held27_3);
     dynamic_class_constant_defaults::snk_u_Zudyncls_SearchZd_how = py::stored_global<Any>(Any());
             SNK_GC();
     dynamic_class_constant_defaults::snk_u_Zudyncls_SearchZd_n =

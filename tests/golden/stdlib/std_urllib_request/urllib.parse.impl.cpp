@@ -168,7 +168,7 @@ namespace snk::urllib::parse {
 // L44: def _encode(s: str, encoding: str, errors: str) -> bytes:
 bytes _encode(str s, str encoding, str errors)
 {
-    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), errors);
+    SNK_LIB_FRAME(bytes);
 
     if (errors == "strict") {
         // L46: return s.encode(encoding)
@@ -195,6 +195,7 @@ bytes _encode(str s, str encoding, str errors)
         bytes tmp_5 = py::encode_named(s, encoding, "surrogatepass");  SNK_CHECK(54);
         return tmp_5;
     }
+            SNK_ROOTS_IN(py::ctx(), errors);
     // L55: raise LookupError(f"unknown error handler name '{errors}'")
     SNK_RAISE(py::exception_with<LookupError>(
             py::box(py::format("unknown error handler name '", errors, "'"))), 55);
@@ -203,34 +204,34 @@ bytes _encode(str s, str encoding, str errors)
 // L58: def _decode(data: bytes, encoding: str, errors: str) -> str:
 str _decode(bytes data, str encoding, str errors)
 {
-    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), data, errors);
+    SNK_LIB_FRAME(str);
 
-    if (errors == "replace") {
+    if (errors == "replace") {  SNK_ROOTS_IN(py::ctx(), data);
         // L60: return data.decode(encoding, "replace")
         str tmp_1 = data.decode_named(encoding, "replace");  SNK_CHECK(60);
         return tmp_1;
     }
-    if (errors == "strict") {
+    if (errors == "strict") {  SNK_ROOTS_IN(py::ctx(), data);
         // L62: return data.decode(encoding)
         str tmp_2 = data.decode_named(encoding, "strict");  SNK_CHECK(62);
         return tmp_2;
     }
-    if (errors == "ignore") {
+    if (errors == "ignore") {  SNK_ROOTS_IN(py::ctx(), data);
         // L64: return data.decode(encoding, "ignore")
         str tmp_3 = data.decode_named(encoding, "ignore");  SNK_CHECK(64);
         return tmp_3;
     }
-    if (errors == "backslashreplace") {
+    if (errors == "backslashreplace") {  SNK_ROOTS_IN(py::ctx(), data);
         // L66: return data.decode(encoding, "backslashreplace")
         str tmp_4 = data.decode_named(encoding, "backslashreplace");  SNK_CHECK(66);
         return tmp_4;
     }
-    if (errors == "surrogatepass") {
+    if (errors == "surrogatepass") {  SNK_ROOTS_IN(py::ctx(), data);
         // L68: return data.decode(encoding, "surrogatepass")
         str tmp_5 = data.decode_named(encoding, "surrogatepass");  SNK_CHECK(68);
         return tmp_5;
     }
-            SNK_DROP(data);
+            SNK_ROOTS_IN(py::ctx(), errors);
     // L69: raise LookupError(f"unknown error handler name '{errors}'")
     SNK_RAISE(py::exception_with<LookupError>(
             py::box(py::format("unknown error handler name '", errors, "'"))), 69);
@@ -259,63 +260,27 @@ str quote_from_bytes(bytes bs, str safe)
     //              out.append(c)
     //          else:
     //              out.append("%" + _HEX[b >> 4] + _HEX[b & 15])
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(bs);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS_IN(py::ctx(), bs, safe, out_, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (Int) b, (str) c, (str) item_1, (str) item_2, (str) item_3, (str) item_4);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1);
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
-            Int b = bs.unchecked(i_big_1.value());  SNK_KEEP(b);
-            str c = py::chr(b);  SNK_KEEP(c); SNK_CHECK(83);
-            if (b < 128 &&
-                    (
-                    py::text_has(
-                    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_.-~", c) ||
-                    safe.contains(c))) {
-                out_.append(c, py::Asked{out_own_1});
-            } else {
-                // L87: out.append("%" + _HEX[b >> 4] + _HEX[b & 15])
-                str item_1{};
-                SNK_REQUIRE(str("0123456789ABCDEF").item(py::rshift64(b.value(), 4), item_1), 87);
-                        SNK_KEEP(item_1);
-                str item_2{};
-                SNK_REQUIRE(str("0123456789ABCDEF").item(b.value() & 15, item_2), 87);
-                        SNK_KEEP(item_2);
-                out_.append(py::format("%", item_1, item_2), py::Asked{out_own_1});
-                        SNK_DROP(item_1, item_2);
-            }
-                    SNK_DROP(c);
+    std::int64_t i_stop_1 = py::len(bs).value();
+            SNK_ROOTS_IN(py::ctx(), bs, safe, out_, (Int) b, (str) c, (str) item_1, (str) item_2);
+    for (std::int64_t i = 0; i < i_stop_1; i++) {
+        Int b = bs.unchecked(i);  SNK_KEEP(b);
+        str c = py::chr(b);  SNK_KEEP(c); SNK_CHECK(83);
+        if (b < 128 &&
+                (py::text_has("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_.-~",
+                c) || safe.contains(c))) {
+            out_.append(c, py::Asked{out_own_1});
+        } else {
+            // L87: out.append("%" + _HEX[b >> 4] + _HEX[b & 15])
+            str item_1{};
+            SNK_REQUIRE(str("0123456789ABCDEF").item(py::rshift64(b.value(), 4), item_1), 87);
+                    SNK_KEEP(item_1);
+            str item_2{};
+            SNK_REQUIRE(str("0123456789ABCDEF").item(b.value() & 15, item_2), 87);
+                    SNK_KEEP(item_2);
+            out_.append(py::format("%", item_1, item_2), py::Asked{out_own_1});
+                    SNK_DROP(item_1, item_2);
         }
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            Int b = bs.unchecked(i);  SNK_KEEP(b);
-            str c = py::chr(b);  SNK_KEEP(c); SNK_CHECK(83);
-            if (b < 128 &&
-                    (
-                    py::text_has(
-                    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_.-~", c) ||
-                    safe.contains(c))) {
-                out_.append(c, py::Asked{out_own_1});
-            } else {
-                // L87: out.append("%" + _HEX[b >> 4] + _HEX[b & 15])
-                str item_3{};
-                SNK_REQUIRE(str("0123456789ABCDEF").item(py::rshift64(b.value(), 4), item_3), 87);
-                        SNK_KEEP(item_3);
-                str item_4{};
-                SNK_REQUIRE(str("0123456789ABCDEF").item(b.value() & 15, item_4), 87);
-                        SNK_KEEP(item_4);
-                out_.append(py::format("%", item_3, item_4), py::Asked{out_own_1});
-                        SNK_DROP(item_3, item_4);
-            }
-                    SNK_DROP(c);
-        }
+                SNK_DROP(c);
     }
             SNK_DROP(bs, safe);
     return str("").join(out_);
@@ -345,7 +310,7 @@ str quote(std::variant<bytes, str> string, str safe, Optional<str> encoding, Opt
             return *std::get_if<1>(&string);
         }
         data = parse::_encode(*std::get_if<1>(&string), encoding == none ? "utf-8" : *encoding,
-                errors == none ? "strict" : *errors);  SNK_KEEP(data); SNK_CHECK(108);
+                errors == none ? "strict" : *errors);  SNK_CHECK(108);
     } else {
         if (encoding != none) {
             // L111: raise TypeError("quote() doesn't support 'encoding' for bytes")
@@ -357,27 +322,12 @@ str quote(std::variant<bytes, str> string, str safe, Optional<str> encoding, Opt
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(str("quote() doesn't support 'errors' for bytes"))), 113);
         }
-        data = *std::get_if<0>(&string);  SNK_KEEP(data);
+        data = *std::get_if<0>(&string);
     }
             SNK_DROP(encoding, errors, string);
     // L115: return quote_from_bytes(data, safe)
     str quote_from_bytes_1 = parse::quote_from_bytes(data, safe);  SNK_CHECK(115);
     return quote_from_bytes_1;
-}
-
-// L118: def quote_plus(string: str | bytes, safe: str = "", encoding: str | None = None, errors:
-//         str | None = None) -> str:
-// Like quote(), but also replace ' ' with '+', as required for quoting
-// HTML form values.
-SNK_SMALL str quote_plus(std::variant<bytes, str> string, str safe, Optional<str> encoding,
-        Optional<str> errors)
-{
-    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), safe, (str) quote_1);
-
-    // L122: return quote(string, safe + " ", encoding, errors).replace(" ", "+")
-    str quote_1 = parse::quote(string, safe + " ", encoding, errors);
-            SNK_KEEP(quote_1); SNK_DROP(safe); SNK_CHECK(122);
-    return quote_1.replace(" ", "+");
 }
 
 }  // namespace snk::urllib::parse
@@ -410,14 +360,13 @@ bytes unquote_to_bytes(std::variant<bytes, str> string)
     SNK_LIB_FRAME(bytes);
 
     bytes data;
-            SNK_ROOTS_IN(py::ctx(), string, data, (list<bytes>) bits, (bytearray) res,
-                    (py::shadow::ErasedWide) held, (bytes) item);
     if (string.index() == 1) {
-        data = py::encode_utf8(*std::get_if<1>(&string));  SNK_KEEP(data); SNK_CHECK(138);
+        data = py::encode_utf8(*std::get_if<1>(&string));  SNK_CHECK(138);
     } else {
-        data = *std::get_if<0>(&string);  SNK_KEEP(data);
+        data = *std::get_if<0>(&string);
     }
-            SNK_DROP(string);
+            SNK_ROOTS_IN(py::ctx(), data, (list<bytes>) bits, (bytearray) res,
+                    (py::shadow::ErasedWide) held, (bytes) item);
     list<bytes> bits = data.split(py::bytes_literal<"%">());  SNK_KEEP(bits); SNK_CHECK(141);
     if (py::len(bits) == 1) {
         return data;
@@ -442,7 +391,6 @@ bytes unquote_to_bytes(std::variant<bytes, str> string)
             }
         }
     }
-            SNK_DROP(bits);
     return bytes::of_view(res);
 }
 
@@ -508,14 +456,14 @@ namespace snk::urllib::parse {
 SNK_SMALL std::pair<Optional<str>, Optional<str>> _userinfo(str netloc)
 {
     SNK_LIB_FRAME(std::pair<Optional<str>, Optional<str>>);
-    SNK_ROOTS_IN(py::ctx(), netloc, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
+    SNK_ROOTS_IN(py::ctx(), netloc, (py::shadow::ErasedWide) held);
 
     auto held = netloc.rpartition("@");  SNK_KEEP(held); SNK_DROP(netloc);
     auto& [userinfo, have_info, _] = held;  SNK_CHECK(246);
     if (py::len(have_info) == 0) {
         return {Optional<str>{py::nothing}, Optional<str>{py::nothing}};
     }
-    auto held_2 = userinfo.partition(":");  SNK_KEEP(held_2);
+    auto held_2 = userinfo.partition(":");
     auto& [username, have_password, password] = held_2;  SNK_CHECK(249);
     return {Optional<str>{py::some, username},
             py::len(have_password) != 0 ? Optional<str>{py::some, password}
@@ -527,32 +475,30 @@ std::pair<str, Optional<str>> _hostinfo(str netloc)
 {
     SNK_LIB_FRAME(std::pair<str, Optional<str>>);
     SNK_ROOTS_IN(py::ctx(), netloc, (str) hostinfo, (py::shadow::ErasedWide) held, (str) hostname,
-            (str) port, (std::tuple<str, str, str>) values_1, (std::tuple<str, str, str>) values_2);
+            (str) port);
 
     // L254: hostinfo = netloc.rpartition("@")[2]
     std::tuple<str, str, str> tmp_1 = netloc.rpartition("@");  SNK_DROP(netloc); SNK_CHECK(254);
     str hostinfo = std::get<2>(tmp_1);  SNK_KEEP(hostinfo);
     auto held = hostinfo.partition("[");  SNK_KEEP(held);
     auto& [_, have_open_br, bracketed] = held;  SNK_CHECK(255);
-    str hostname;  SNK_KEEP(hostname);
-    str port;  SNK_KEEP(port);
+    str hostname;
+    str port;
     if (py::len(have_open_br) != 0) {
         // L257: hostname, _, port = bracketed.partition("]")
-        std::tuple<str, str, str> values_1 = bracketed.partition("]");
-                SNK_KEEP(values_1); SNK_CHECK(257);
+        std::tuple<str, str, str> values_1 = bracketed.partition("]");  SNK_CHECK(257);
         hostname = std::get<0>(values_1);  SNK_KEEP(hostname);
-        _ = std::get<1>(values_1);  SNK_KEEP(held);
-        port = std::get<2>(values_1);  SNK_KEEP(port); SNK_DROP(values_1);
+        _ = std::get<1>(values_1);
+        port = std::get<2>(values_1);  SNK_KEEP(port);
         // L258: port = port.partition(":")[2]
         std::tuple<str, str, str> tmp_2 = port.partition(":");  SNK_CHECK(258);
-        port = std::get<2>(tmp_2);  SNK_KEEP(port);
+        port = std::get<2>(tmp_2);
     } else {
         // L260: hostname, _, port = hostinfo.partition(":")
-        std::tuple<str, str, str> values_2 = hostinfo.partition(":");
-                SNK_KEEP(values_2); SNK_CHECK(260);
-        hostname = std::get<0>(values_2);  SNK_KEEP(hostname);
-        _ = std::get<1>(values_2);  SNK_KEEP(held);
-        port = std::get<2>(values_2);  SNK_KEEP(port);
+        std::tuple<str, str, str> values_2 = hostinfo.partition(":");  SNK_CHECK(260);
+        hostname = std::get<0>(values_2);
+        _ = std::get<1>(values_2);
+        port = std::get<2>(values_2);
     }
     return {hostname, py::len(port) != 0 ? Optional<str>{py::some, port}
             : Optional<str>{py::nothing}};
@@ -592,7 +538,7 @@ Optional<Int> _port(str netloc)
                 py::box(py::format("Port could not be cast to integer value as ",
                 py::repr(*port)))), 278);
     }
-    Int number = py::parse_int(*port);  SNK_DROP(port); SNK_CHECK(279);
+    Int number = py::parse_int(*port);  SNK_CHECK(279);
     if (!(0 <= number && number <= 65535)) {
         // L281: raise ValueError("Port out of range 0-65535")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("Port out of range 0-65535"))), 281);
@@ -634,7 +580,7 @@ bool _is_ipv6(str s)
 {
     SNK_LIB_FRAME(bool);
     SNK_ROOTS_IN(py::ctx(), s, (py::shadow::ErasedWide) held, (list<str>) parts, (str) item_1,
-            (str) part, (py::shadow::ErasedWide) held_2);
+            (str) part);
 
     auto held = s.partition("%");  SNK_KEEP(held);
     auto& [address, percent, zone] = held;  SNK_CHECK(364);
@@ -746,7 +692,7 @@ bool _is_ipv6(str s)
             return false;
         }
         {
-            auto held_2 = part.each_char();  SNK_KEEP(held_2);
+            auto held_2 = part.each_char();
             for (str c : held_2) {
                 if (!py::text_has("0123456789abcdefABCDEF", c)) {
                     return false;
@@ -761,16 +707,16 @@ bool _is_ipv6(str s)
 void _check_bracketed_host(str hostname)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), hostname, (py::shadow::ErasedWide) held,
-            (py::shadow::ErasedWide) held_2);
 
     if (hostname.startswith("v")) {
-        auto held = hostname.slice(1, py::len(hostname)).partition(".");  SNK_KEEP(held);
+                SNK_ROOTS_IN(py::ctx(), hostname, (py::shadow::ErasedWide) held);
+        auto held = hostname.slice(1, py::len(hostname)).partition(".");
+                SNK_KEEP(held); SNK_DROP(hostname);
         auto& [version, dot, rest] = held;  SNK_CHECK(415);
         bool good = py::len(version) != 0 && py::len(dot) != 0 && py::len(rest) != 0 &&
                 !rest.contains("\n");
         {
-            auto held_2 = version.each_char();  SNK_KEEP(held_2);
+            auto held_2 = version.each_char();
             for (str c : held_2) {
                 if (!py::text_has("0123456789abcdefABCDEF", c)) {
                     good = false;
@@ -782,7 +728,7 @@ void _check_bracketed_host(str hostname)
             SNK_RAISE(py::exception_with<ValueError>(py::box(str("IPvFuture address is invalid"))),
                     421);
         }
-    } else {
+    } else {  SNK_ROOTS_IN(py::ctx(), hostname);
         // L422: elif _is_ipv4(hostname):
         //           raise ValueError("An IPv4 address cannot be in brackets")
         //       elif not _is_ipv6(hostname):
@@ -812,42 +758,38 @@ void _check_bracketed_host(str hostname)
 void _check_bracketed_netloc(str netloc)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), netloc, (str) hostname_and_port, (py::shadow::ErasedWide) held,
-            (str) hostname, (str) port, (std::tuple<str, str, str>) values_1,
-            (std::tuple<str, str, str>) values_2);
+    SNK_ROOTS_IN(py::ctx(), netloc, (str) hostname_and_port, (py::shadow::ErasedWide) held);
 
     // L429: hostname_and_port = netloc.rpartition("@")[2]
     std::tuple<str, str, str> tmp_1 = netloc.rpartition("@");  SNK_DROP(netloc); SNK_CHECK(429);
     str hostname_and_port = std::get<2>(tmp_1);  SNK_KEEP(hostname_and_port);
     auto held = hostname_and_port.partition("[");  SNK_KEEP(held);
     auto& [before_bracket, have_open_br, bracketed] = held;  SNK_CHECK(430);
-    str hostname;  SNK_KEEP(hostname);
+    str hostname;
     str _;
-    str port;  SNK_KEEP(port);
+    str port;
     if (py::len(have_open_br) != 0) {
         if (py::len(before_bracket) != 0) {
             // L433: raise ValueError("Invalid IPv6 URL")
             SNK_RAISE(py::exception_with<ValueError>(py::box(str("Invalid IPv6 URL"))), 433);
         }
         // L434: hostname, _, port = bracketed.partition("]")
-        std::tuple<str, str, str> values_1 = bracketed.partition("]");
-                SNK_KEEP(values_1); SNK_CHECK(434);
-        hostname = std::get<0>(values_1);  SNK_KEEP(hostname);
+        std::tuple<str, str, str> values_1 = bracketed.partition("]");  SNK_CHECK(434);
+        hostname = std::get<0>(values_1);
         _ = std::get<1>(values_1);
-        port = std::get<2>(values_1);  SNK_KEEP(port); SNK_DROP(values_1);
+        port = std::get<2>(values_1);
         if (py::len(port) != 0 && !port.startswith(":")) {
             // L436: raise ValueError("Invalid IPv6 URL")
             SNK_RAISE(py::exception_with<ValueError>(py::box(str("Invalid IPv6 URL"))), 436);
         }
     } else {
         // L438: hostname, _, port = hostname_and_port.partition(":")
-        std::tuple<str, str, str> values_2 = hostname_and_port.partition(":");
-                SNK_KEEP(values_2); SNK_CHECK(438);
-        hostname = std::get<0>(values_2);  SNK_KEEP(hostname);
+        std::tuple<str, str, str> values_2 = hostname_and_port.partition(":");  SNK_CHECK(438);
+        hostname = std::get<0>(values_2);
         _ = std::get<1>(values_2);
-        port = std::get<2>(values_2);  SNK_KEEP(port); SNK_DROP(values_2);
+        port = std::get<2>(values_2);
     }
-            SNK_DROP(hostname_and_port, port);
+            SNK_DROP(hostname_and_port);
     parse::_check_bracketed_host(hostname);  SNK_CHECK(439);
 }
 
@@ -859,10 +801,8 @@ std::tuple<Optional<str>, Optional<str>, str, Optional<str>, Optional<str>> _spl
 {
     SNK_LIB_FRAME(std::tuple<Optional<str>, Optional<str>, str, Optional<str>, Optional<str>>);
     SNK_ROOTS_IN(py::ctx(), url, scheme, (Optional<str>) netloc, (Optional<str>) query,
-            (Optional<str>) fragment, (Int) i, (str) c, (str) item_1, (py::shadow::ErasedWide) held,
-            (Int) delim, (py::shadow::ErasedWide) held_2, (str) host,
-            (std::tuple<str, str, str>) values_3, (std::tuple<str, str, str>) values_4,
-            (py::shadow::ErasedWide) held_3);
+            (Optional<str>) fragment, (Int) i, (str) item_1, (Int) delim,
+            (py::shadow::ErasedWide) held_2, (str) host, (py::shadow::ErasedWide) held_3);
 
     url =
             url.lstrip(
@@ -883,7 +823,7 @@ std::tuple<Optional<str>, Optional<str>, str, Optional<str>, Optional<str>> _spl
     Optional<str> query = Optional<str>{py::nothing};  SNK_KEEP(query);
     Optional<str> fragment = Optional<str>{py::nothing};  SNK_KEEP(fragment);
     Int i = url.find(":");  SNK_KEEP(i);
-    str c;  SNK_KEEP(c);
+    str c;
     // L453: if i > 0 and url[0].isascii() and url[0].isalpha():
     //           valid = True
     //           for c in url[:i]:
@@ -898,9 +838,9 @@ std::tuple<Optional<str>, Optional<str>, str, Optional<str>, Optional<str>> _spl
         if (item_1.isascii_() && url.unchecked(0).isalpha_()) {
             bool valid = true;
             {
-                auto held = url.slice(0, i).each_char();  SNK_KEEP(held);
+                auto held = url.slice(0, i).each_char();
                 for (str c_item_1 : held) {
-                    c = c_item_1;  SNK_KEEP(c);
+                    c = c_item_1;
                     if (
                             !py::text_has(
                             "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+-.",
@@ -927,7 +867,7 @@ std::tuple<Optional<str>, Optional<str>, str, Optional<str>, Optional<str>> _spl
         {
             auto held_2 = str("/?#").each_char();  SNK_KEEP(held_2);
             for (str c_item_2 : held_2) {
-                c = c_item_2;  SNK_KEEP(c);
+                c = c_item_2;
                 Int found = url.find(c, 2);
                 if (found >= 0) {
                     delim = py::min_of<Int>(delim, found);  SNK_KEEP(delim);
@@ -953,27 +893,25 @@ std::tuple<Optional<str>, Optional<str>, str, Optional<str>, Optional<str>> _spl
     str rest;
     if (allow_fragments && url.contains("#")) {
         // L474: url, _, rest = url.partition("#")
-        std::tuple<str, str, str> values_3 = url.partition("#");
-                SNK_KEEP(values_3); SNK_CHECK(474);
+        std::tuple<str, str, str> values_3 = url.partition("#");  SNK_CHECK(474);
         url = std::get<0>(values_3);  SNK_KEEP(url);
         _ = std::get<1>(values_3);
-        rest = std::get<2>(values_3);  SNK_DROP(values_3);
+        rest = std::get<2>(values_3);
         fragment = Optional<str>{py::some, rest};  SNK_KEEP(fragment);
     }
     if (url.contains("?")) {
         // L477: url, _, rest = url.partition("?")
-        std::tuple<str, str, str> values_4 = url.partition("?");
-                SNK_KEEP(values_4); SNK_CHECK(477);
+        std::tuple<str, str, str> values_4 = url.partition("?");  SNK_CHECK(477);
         url = std::get<0>(values_4);  SNK_KEEP(url);
         _ = std::get<1>(values_4);
-        rest = std::get<2>(values_4);  SNK_DROP(values_4);
+        rest = std::get<2>(values_4);
         query = Optional<str>{py::some, rest};  SNK_KEEP(query);
     }
     if (netloc != none && !(*netloc).isascii_()) {
         {
             auto held_3 = (*netloc).each_char();  SNK_KEEP(held_3);
             for (str c_item_3 : held_3) {
-                c = c_item_3;  SNK_KEEP(c);
+                c = c_item_3;
                 if (py::text_has("⁇⁈⁉℀℁℅℆⩴︓︖﹕﹖﹟﹫＃／：？＠", c)) {
                     // L482: raise ValueError("netloc '" + netloc + "' contains invalid characters
                     //         under NFKC normalization")
@@ -1007,15 +945,13 @@ str _join_parts(Optional<str> scheme, Optional<str> netloc, str url, Optional<st
             SNK_DROP(netloc);
     if (py::truthy(scheme)) {
         url_room = 0;
-        url = py::format(*scheme, ":", url);  SNK_KEEP(url);
+        url = py::format(*scheme, ":", url);
     }
-            SNK_DROP(scheme);
     if (query != none) {
-        url = py::own::append(url, url_room, "?", *query);  SNK_KEEP(url);
+        url = py::own::append(url, url_room, "?", *query);
     }
-            SNK_DROP(query);
     if (fragment != none) {
-        url = py::own::append(url, url_room, "#", *fragment);  SNK_KEEP(url);
+        url = py::own::append(url, url_room, "#", *fragment);
     }
     return py::own::share(url, url_room);
 }
@@ -1062,15 +998,12 @@ namespace snk::urllib::parse {
 // Snakehead: of str; % escapes are not expanded.
 SNK_SMALL SplitResult* urlsplit(str url, str scheme, bool allow_fragments)
 {
-    SNK_LIB_FRAME(SplitResult*);
-    SNK_ROOTS_IN(py::ctx(), scheme,
-            (std::tuple<Optional<str>, Optional<str>, str, Optional<str>, Optional<str>>) held);
+    SNK_LIB_FRAME(SplitResult*);  SNK_ROOTS_IN(py::ctx(), scheme);
 
     std::tuple<Optional<str>, Optional<str>, str, Optional<str>, Optional<str>> held =
             parse::_split(url, Optional<str>{py::some, scheme}, allow_fragments);
-            SNK_KEEP(held); SNK_DROP(scheme);
     auto& [found, netloc, path, query, fragment] = held;  SNK_CHECK(526);
-    return py::init_rooted(py::make<SplitResult>(), found == none ? "" : *found,
+    return py::init_fresh(py::make<SplitResult>(), found == none ? "" : *found,
             netloc == none ? "" : *netloc, path, query == none ? "" : *query,
             fragment == none ? "" : *fragment);
 }
@@ -1086,7 +1019,7 @@ SNK_SMALL SplitResult* urlsplit(str url, str scheme, bool allow_fragments)
 ParseResult* urlparse(str url, str scheme, bool allow_fragments)
 {
     SNK_LIB_FRAME(ParseResult*);
-    SNK_ROOTS_IN(py::ctx(), (SplitResult*) split, (str) path, (str) params, (Int) i);
+    SNK_ROOTS_IN(py::ctx(), (SplitResult*) split, (str) path, (str) params);
 
     SplitResult* split = parse::urlsplit(url, scheme, allow_fragments);
             SNK_KEEP(split); SNK_CHECK(540);
@@ -1094,23 +1027,22 @@ ParseResult* urlparse(str url, str scheme, bool allow_fragments)
     str params = "";  SNK_KEEP(params);
     if (py::py_contains(py::load_global(parse::_uses_params), py::load(split->scheme)) &&
             path.contains(";")) {
-        Int i;  SNK_KEEP(i);
+        Int i;
         if (path.contains("/")) {
-            i = path.find(";", path.rfind("/"));  SNK_KEEP(i);
+            i = path.find(";", path.rfind("/"));
         } else {
-            i = path.find(";");  SNK_KEEP(i);
+            i = path.find(";");
         }
         if (i >= 0) {
             // L549: path, params = path[:i], path[i + 1:]
             std::pair<str, str> values_1 =
                     std::pair<str, str>{path.slice(0, i), path.slice(i + 1, py::len(path))};
-            path = values_1.first;  SNK_KEEP(path);
-            params = values_1.second;  SNK_KEEP(params);
+            path = values_1.first;
+            params = values_1.second;
         }
     }
-    return py::init_rooted(py::make<ParseResult>(), py::load(split->scheme),
-            py::load(split->netloc), path, params, py::load(split->query),
-            py::load(split->fragment));
+    return py::init_fresh(py::make<ParseResult>(), py::load(split->scheme), py::load(split->netloc),
+            path, params, py::load(split->query), py::load(split->fragment));
 }
 
 // L572: def urljoin(base: str, url: str, allow_fragments: bool = True) -> str:
@@ -1133,9 +1065,8 @@ str urljoin(str base, str url, bool allow_fragments)
                     (
                     std::tuple<Optional<str>, Optional<str>, str, Optional<str>,
                     Optional<str>>) held_2, (str) kind, (list<str>) base_parts,
-                    (list<str>) segments, (list<str>) part_display, (list<str>) comp,
-                    (py::shadow::ErasedWide) held_3, (str) item_3, (list<str>) resolved,
-                    (str) joined);
+                    (list<str>) segments, (list<str>) part_display, (str) item_3,
+                    (list<str>) resolved, (str) joined);
     std::tuple<Optional<str>, Optional<str>, str, Optional<str>, Optional<str>> held =
             parse::_split(base, Optional<str>{py::nothing}, allow_fragments);  SNK_KEEP(held);
     auto& [bscheme, bnetloc, bpath, bquery, bfragment] = held;  SNK_CHECK(580);
@@ -1186,17 +1117,17 @@ str urljoin(str base, str url, bool allow_fragments)
             str item_2{};
             SNK_REQUIRE(segments.item(0, item_2), 610);
             list<str> part_display{item_2};  SNK_KEEP(part_display);
-            list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
+            list<str> comp = list<str>::to_fill();
             py::ListNote comp_own_1 = comp.look();
             {
-                auto held_3 = segments.slice(1, -1);  SNK_KEEP(held_3);
+                auto held_3 = segments.slice(1, -1);
                 for (str s : held_3) {
                     if (py::len(s) != 0) {
                         comp.append(s, py::Asked{comp_own_1});
                     }
                 }
             }
-            part_display.extend(comp);  SNK_DROP(comp);
+            part_display.extend(comp);
             str item_3{};
             SNK_REQUIRE(segments.item(-1, item_3), 610);  SNK_KEEP(item_3);
             part_display.extend(list<str>{item_3});  SNK_DROP(item_3);

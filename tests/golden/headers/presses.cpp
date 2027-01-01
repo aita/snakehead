@@ -41,12 +41,12 @@ SNK_SMALL void Combo::init_(list<str> keys)
 // L47: def twice(self) -> str:
 SNK_SMALL str Plain::twice()
 {
-    SNK_DEF("twice", 47, str);  SNK_ROOTS(this, (str) text_1, (str) value_1);
+    SNK_DEF("twice", 47, str);  SNK_ROOTS(this);
 
     // L48: return self.text() * 2
     str text_1 = str(py::host_call([](const auto& o, auto... a) { return o->text(a...); }, this));
-            SNK_KEEP(text_1); SNK_CHECK_GC(48);
-    str value_1 = text_1 * 2;  SNK_KEEP(value_1); SNK_DROP(text_1); SNK_CHECK_GC(48);
+            SNK_CHECK(48); SNK_GC_WITH(text_1);
+    str value_1 = text_1 * 2;  SNK_CHECK(48); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -90,7 +90,7 @@ str forward(controls::Controls* controls, tuple_of<str> keys, str pad)
 {
     SNK_DEF("forward", 30, str);
     SNK_ROOTS(controls, keys, pad, (controls::Button*) button_1, (str) text_1,
-            (controls::Button*) button_2, (str) text_2, (controls::Button*) button_3, (str) text_3);
+            (controls::Button*) button_2, (str) text_2, (controls::Button*) button_3);
 
     // L31: return controls.button(*keys, "x", pad=pad).text() + controls.button("y", *keys).text()
     //         + controls.button(*keys).text()
@@ -116,8 +116,8 @@ str forward(controls::Controls* controls, tuple_of<str> keys, str pad)
             py::host_none<std::string_view>());  SNK_KEEP(button_3); SNK_CHECK_GC(31);
     str text_3 =
             str(py::host_call([](const auto& o, auto... a) { return o->text(a...); }, button_3));
-            SNK_KEEP(text_3); SNK_DROP(button_1, button_2, button_3, controls, keys, pad);
-            SNK_CHECK_GC(31);
+            SNK_DROP(button_1, button_2, button_3, controls, keys, pad); SNK_CHECK(31);
+            SNK_GC_WITH(text_3);
     return py::format(text_1, text_2, text_3);
 }
 
@@ -188,7 +188,7 @@ void buttons()
                     (controls::Button*) button_12, (str) text_13, (Int) snk_u_1,
                     (controls::Button*) one, (controls::Button*) button_13,
                     (controls::Button*) button_14, (controls::Button*) best, (str) value_1,
-                    (str) text_14, (controls::Button*) longest_1, (list<str>) comp_3, (str) k,
+                    (controls::Button*) longest_1, (list<str>) comp_3, (str) k,
                     (controls::Button*) button_15);
     // L62: print(controls.button("space", "w", pad="a").text())
     controls::Button* button_1 = py::host_call_allocating(
@@ -379,8 +379,8 @@ void buttons()
     if (best != none) {
         str text_14 =
                 str(py::host_call([](const auto& o, auto... a) { return o->text(a...); }, best));
-                SNK_KEEP(text_14); SNK_CHECK_GC(79);
-        value_1 = text_14;  SNK_KEEP(value_1); SNK_DROP(text_14);
+                SNK_CHECK(79); SNK_GC_WITH(text_14);
+        value_1 = text_14;  SNK_KEEP(value_1);
     } else {
         value_1 = "none";  SNK_KEEP(value_1);
     }
@@ -419,7 +419,7 @@ void constructors()
             (str) text_2, (controls::Button*) button_3, (str) text_3, (controls::Button*) b,
             (str) text_4, (Combo*) combo, (str) text_5, (list<str>) comp, (list<str>) keys,
             (Plain*) plain_1, (str) twice_1, (str) name_2, (str) name_3, (Plain*) plain_2,
-            (str) text_6, (Plain*) plain_3, (str) text_7);
+            (str) text_6, (Plain*) plain_3);
 
     // L84: print(Button().text(), Button("jump", "space").text(), Button("run", ["shift", "r"],
     //         hold=0.5).text())
@@ -489,11 +489,10 @@ void constructors()
             py::host_none<std::string_view>(), 0.0);  SNK_KEEP(plain_3); SNK_CHECK_GC(90);
     str text_7 =
             str(py::host_call([](const auto& o, auto... a) { return o->text(a...); }, plain_3));
-            SNK_KEEP(text_7);
             SNK_DROP(b, button_1, button_2, button_3, combo, keys, name_2, name_3);
             SNK_DROP(plain_1, plain_2, plain_3, comp, text_1, text_2, text_3, text_4);
-            SNK_DROP(text_5); SNK_CHECK_GC(90);
-    py::print(twice_1, text_6, text_7);  SNK_DROP(text_6, text_7, twice_1); SNK_CHECK_GC(90);
+            SNK_DROP(text_5); SNK_CHECK(90); SNK_GC_WITH(text_7);
+    py::print(twice_1, text_6, text_7);  SNK_DROP(text_6, twice_1); SNK_CHECK_GC(90);
 }
 
 // L93: def numbers() -> None:
@@ -580,11 +579,11 @@ void spreads()
                     (str) text_1, (tuple_of<str>) held109, (str) grow_2,
                     (controls::Button*) button_2, (str) text_2, (str) grow_3,
                     (controls::Button*) button_3, (str) text_3, (str) grow_4,
-                    (controls::Button*) button_4, (str) text_4,
+                    (controls::Button*) button_4,
                     (fn<double(std::variant<double, list<double>>, double)>) f);
     // L105: print(forward(controls, "a", "b", pad="p"), forward(controls))
     str forward_1 = presses::forward(controls, tuple_of<str>{"a", "b"}, "p");
-            SNK_KEEP(forward_1); SNK_CHECK_GC(105);
+            SNK_KEEP(forward_1); SNK_CHECK(105);
     str forward_2 = presses::forward(controls, tuple_of<str>(), "");
             SNK_KEEP(forward_2); SNK_CHECK_GC(105);
     py::print(forward_1, forward_2);  SNK_CHECK_GC(105);
@@ -639,11 +638,10 @@ void spreads()
             SNK_KEEP(button_4); SNK_CHECK_GC(111);
     str text_4 =
             str(py::host_call([](const auto& o, auto... a) { return o->text(a...); }, button_4));
-            SNK_KEEP(text_4);
             SNK_DROP(button_1, button_2, button_3, button_4, controls, forward_1, forward_2);
             SNK_DROP(grow_1, grow_2, grow_3, grow_4, names, held108, held109, text_1);
-            SNK_DROP(text_2, text_3); SNK_CHECK_GC(111);
-    py::print(text_4);  SNK_DROP(text_4); SNK_CHECK_GC(111);
+            SNK_DROP(text_2, text_3); SNK_CHECK(111); SNK_GC_WITH(text_4);
+    py::print(text_4);  SNK_CHECK_GC(111);
     fn<double(std::variant<double, list<double>>, double)> f = lambda_closure_0{};  SNK_KEEP(f);
     // L113: print(f([1.0, 2.0], 2.0), f(4.0, 0.5))
     double result_1 =
@@ -711,30 +709,28 @@ void derived()
 
     controls::Controls* c = py::make<controls::Controls>();
     list<Combo*> comp = list<Combo*>::to_fill();
-            SNK_ROOTS(c, comp, (py::shadow::ErasedWide) held, (Int) n, (list<Combo*>) combos,
-                    (controls::Button*) best, (py::shadow::ErasedWide) held_2, (Int) more,
-                    (list<Combo*>) comp_2, (Int) ZuZu137_18_from_1, (Int) ZuZu137_18_to_1,
-                    (py::RangeLoop<true>) ZuZu137_18_range_1, (Int) ZuZu137_18_big_1,
-                    (Combo*) item_1, (str) value_2, (controls::Button*) button_1, (Combo*) item_2,
-                    (Combo*) item_3, (str) value_3, (str) text_2);
     {
-        auto&& held = list<Int>{2, 3, 1};  SNK_KEEP(held);
-        for (Int n : held) {  SNK_KEEP(n); SNK_GC_POLL(135);
+        auto held = list<Int>{2, 3, 1};
+        for (Int n : held) {  SNK_GC_WITH(c, comp, held, n); SNK_POLL(135);
             // L135: [Combo(["down"] * n) for n in (2, 3, 1)]
             list<str> value_1 = list<str>{"down"} * n;  SNK_CHECK(135);
             Combo* combo_1 = py::init(py::make<Combo>(), value_1);  SNK_CHECK(135);
             comp.append(combo_1);
         }
     }
-    list<Combo*> combos = comp;  SNK_KEEP(combos);
-    controls::Button* best;
+    list<Combo*> combos = comp;
+    controls::Button* best = nullptr;
+            SNK_ROOTS(c, comp, combos, best, (py::shadow::ErasedWide) held_2, (Int) more,
+                    (list<Combo*>) comp_2, (Int) ZuZu137_18_from_1, (Int) ZuZu137_18_to_1,
+                    (Combo*) item_1, (str) value_2, (controls::Button*) button_1, (Combo*) item_2,
+                    (Combo*) item_3, (str) value_3);
     {
         auto&& held_2 = list<Int>{0, 20};  SNK_KEEP(held_2);
         for (Int more : held_2) {  SNK_KEEP(more); SNK_GC_POLL(136);
             // L137: combos += [Combo(["up"]) for _ in range(more)]
             list<Combo*> comp_2 = list<Combo*>::to_fill();  SNK_KEEP(comp_2);
-            Int ZuZu137_18_from_1 = Int(0);  SNK_KEEP(ZuZu137_18_from_1);
-            Int ZuZu137_18_to_1 = more;  SNK_KEEP(ZuZu137_18_to_1);
+            Int ZuZu137_18_from_1 = Int(0);
+            Int ZuZu137_18_to_1 = more;
             std::int64_t ZuZu137_18_a_1 = 0;
             std::int64_t ZuZu137_18_b_1 = 0;
             bool ZuZu137_18_cut_1 = false;
@@ -743,11 +739,9 @@ void derived()
             if (ZuZu137_18_cut_1) {
                 py::RangeLoop<true> ZuZu137_18_range_1 =
                         py::RangeLoop<true>(ZuZu137_18_from_1, ZuZu137_18_to_1, 1);
-                        SNK_KEEP(ZuZu137_18_range_1);
-                Int ZuZu137_18_big_1;  SNK_KEEP(ZuZu137_18_big_1);
+                Int ZuZu137_18_big_1;
                 for (; ZuZu137_18_range_1.next(ZuZu137_18_big_1); ) {
-                            SNK_KEEP(ZuZu137_18_big_1); SNK_KEEP_MOVED(ZuZu137_18_range_1);
-                            SNK_GC_POLL(137);
+                            SNK_GC_WITH(ZuZu137_18_range_1, ZuZu137_18_big_1); SNK_POLL(137);
                     Combo* combo_2 = py::init(py::make<Combo>(), list<str>{"up"});  SNK_CHECK(137);
                     comp_2.append(combo_2);
                 }
@@ -802,10 +796,10 @@ void derived()
     if (best != none) {
         str text_2 =
                 str(py::host_call([](const auto& o, auto... a) { return o->text(a...); }, best));
-                SNK_KEEP(text_2); SNK_CHECK_GC(141);
-        value_3 = text_2;  SNK_KEEP(value_3); SNK_DROP(text_2);
+                SNK_CHECK(141); SNK_GC_WITH(text_2);
+        value_3 = text_2;
     } else {
-        value_3 = "none";  SNK_KEEP(value_3);
+        value_3 = "none";
     }
             SNK_DROP(best, button_1, c, combos, item_2, item_3, comp);
     py::print(value_3);  SNK_DROP(value_3); SNK_CHECK_GC(141);
@@ -816,7 +810,7 @@ SNK_SMALL void main()
 {
     SNK_DEF("main", 144, void);
 
-    presses::buttons();  SNK_CHECK_GC(145);
+    presses::buttons();  SNK_CHECK(145);
     presses::constructors();  SNK_CHECK(146);
     presses::numbers();  SNK_CHECK(147);
     presses::derived();  SNK_CHECK(148);

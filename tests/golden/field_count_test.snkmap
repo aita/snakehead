@@ -32,71 +32,71 @@ c 64 88 97 drip
 115 23 def tests(t: Timer) -> str:
 118 24 out = ""
 120 25 t.left -= 1
-121 26 if t.left < 5:
-122 27 out += "a"
-124 28 t.left += 1
-126 29 if t.left <= 5:
-127 30 out += "b"
-129 31 t.left -= 3
-131 32 if t.left > 5 and t.left != 9:
-132 33 out += "c"
-134 34 t.left += 3
-136 35 if t.left >= -5 or t.left == -7:
-137 36 out += "d"
-139 37 t.left -= 2
-141 38 if t.left == 3:
-142 39 out += "e"
-144 40 t.left += 2
-146 41 if t.left != 5:
-147 42 out += "f"
-149 44 out += "g"
-151 45 return out
-155 48 def nested(h: Holder, n: int) -> int:
-159 49 fired = 0
-160 50 for i in range(n):
-163 51 h.t.left -= 7
-165 53 if h.t.left <= 0:
-166 54 h.t.left += 20
-167 55 h.t.log.append(f"{i}")
-168 56 fired += 1
-172 57 return fired
-f 156 173 48 nested
-176 60 def across(t: Timer, n: int, step_up: bool) -> list[int]:
-180 61 seen: list[int] = []
-181 62 for _ in range(n):
-184 63 if step_up:
-185 64 t.left += 1
-187 65 if t.left > 0:
-188 66 seen.append(t.left)
-191 68 t.left -= 1
-193 69 if t.left < 0:
-194 70 seen.append(t.left)
-199 71 return seen
-f 177 200 60 across
-203 74 def count_only(t: Timer, n: int) -> int:
-207 75 k = 0
-208 76 for _ in range(n):
-211 77 t.left += 1
-213 78 if t.left == 0:
-214 79 k += 1
-218 80 return k
-f 204 219 74 count_only
-222 105 def main() -> None:
-246 106 for v in [5, 6, 4, 0, -5, 8, 12, EDGE, EDGE - 1, -EDGE, -EDGE - 1, EDGE * 4, -EDGE * 4, 10**30, -(10**30)]:
-260 107 t = Timer(v)
-262 108 print(v, tests(t), t.left)
-267 109 h = Holder(Timer(10))
-270 110 print(nested(h, 50), h.t.left, h.t.log)
-273 111 big = Holder(Timer(10**25))
-281 112 print(nested(big, 50), big.t.left)
-284 113 print(across(Timer(EDGE - 3), 5, True))
-290 114 print(across(Timer(-EDGE + 3), 6, False))
-297 115 print(across(Timer(-(10**20)), 3, True), across(Timer(-(10**20)), 3, False))
-313 116 print(count_only(Timer(-4), 10), count_only(Timer(-EDGE - 2), 10))
-322 117 c = Clock()
-324 118 print([c.tick() for _ in range(8)], c.rung)
-334 119 print(list(drip(Timer(4))))
-f 223 344 105 main
-347 20 EDGE = 1 << 62
-374 105 def main() -> None:
-379 123 main()
+122 26 if t.left < 5:
+123 27 out += "a"
+125 28 t.left += 1
+127 29 if t.left <= 5:
+128 30 out += "b"
+130 31 t.left -= 3
+132 32 if t.left > 5 and t.left != 9:
+133 33 out += "c"
+135 34 t.left += 3
+137 35 if t.left >= -5 or t.left == -7:
+138 36 out += "d"
+140 37 t.left -= 2
+142 38 if t.left == 3:
+143 39 out += "e"
+145 40 t.left += 2
+147 41 if t.left != 5:
+148 42 out += "f"
+150 44 out += "g"
+152 45 return out
+156 48 def nested(h: Holder, n: int) -> int:
+160 49 fired = 0
+161 50 for i in range(n):
+164 51 h.t.left -= 7
+166 53 if h.t.left <= 0:
+167 54 h.t.left += 20
+168 55 h.t.log.append(f"{i}")
+169 56 fired += 1
+173 57 return fired
+f 157 174 48 nested
+177 60 def across(t: Timer, n: int, step_up: bool) -> list[int]:
+181 61 seen: list[int] = []
+182 62 for _ in range(n):
+185 63 if step_up:
+186 64 t.left += 1
+188 65 if t.left > 0:
+189 66 seen.append(t.left)
+192 68 t.left -= 1
+194 69 if t.left < 0:
+195 70 seen.append(t.left)
+200 71 return seen
+f 178 201 60 across
+204 74 def count_only(t: Timer, n: int) -> int:
+208 75 k = 0
+209 76 for _ in range(n):
+212 77 t.left += 1
+214 78 if t.left == 0:
+215 79 k += 1
+219 80 return k
+f 205 220 74 count_only
+223 105 def main() -> None:
+244 106 for v in [5, 6, 4, 0, -5, 8, 12, EDGE, EDGE - 1, -EDGE, -EDGE - 1, EDGE * 4, -EDGE * 4, 10**30, -(10**30)]:
+258 107 t = Timer(v)
+260 108 print(v, tests(t), t.left)
+265 109 h = Holder(Timer(10))
+268 110 print(nested(h, 50), h.t.left, h.t.log)
+271 111 big = Holder(Timer(10**25))
+278 112 print(nested(big, 50), big.t.left)
+281 113 print(across(Timer(EDGE - 3), 5, True))
+286 114 print(across(Timer(-EDGE + 3), 6, False))
+291 115 print(across(Timer(-(10**20)), 3, True), across(Timer(-(10**20)), 3, False))
+306 116 print(count_only(Timer(-4), 10), count_only(Timer(-EDGE - 2), 10))
+313 117 c = Clock()
+315 118 print([c.tick() for _ in range(8)], c.rung)
+325 119 print(list(drip(Timer(4))))
+f 224 334 105 main
+337 20 EDGE = 1 << 62
+364 105 def main() -> None:
+369 123 main()

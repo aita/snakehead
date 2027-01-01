@@ -29,7 +29,7 @@ void snk_h_top()
     ::snk::snakehead_complex::snk_h_init();  SNK_CHECK(8);
 
     py::dyn::run(py::dyn::Op(49), "complex_zero",
-            {py::box(py::init_rooted(py::make<::snk::snakehead_complex::complex>(), 0.0, 0.0))});
+            {py::box(py::init_fresh(py::make<::snk::snakehead_complex::complex>(), 0.0, 0.0))});
             SNK_CHECK(11);
 }
 

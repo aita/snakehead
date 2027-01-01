@@ -184,23 +184,6 @@ void guarded::snk_h_release()
     fprev_1 = nullptr;
 }
 
-// L59: @noalloc
-// L60: def clamp(n: int) -> int:
-SNK_SMALL Int clamp(Int n)
-{
-    SNK_DEF("clamp", 60, Int);
-
-    return py::min_of<Int>(n, LIMIT);
-}
-
-// L16: def label(self) -> str:
-SNK_SMALL str Kind_label(Kind self)
-{
-    SNK_DEF("Kind_label", 16, str);
-
-    return str(enum_name_(self)).lower();
-}
-
 // ---- The classes' tables: for the collector and for reflection ----
 
 void StockError::trace_fields(py::Tracer&) const {}

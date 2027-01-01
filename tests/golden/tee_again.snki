@@ -6,4 +6,4 @@ def again(held: list[Iterator[int]]) -> Iterator[int]: generator; may raise Inde
 def main() -> None: may raise IndexError, ValueError, RuntimeError, RecursionError, UnicodeEncodeError, KeyboardInterrupt, StopIteration; may allocate
 def $init() -> None: may raise IndexError, ValueError, RuntimeError, RecursionError, UnicodeEncodeError, KeyboardInterrupt, StopIteration; may allocate
 def $start() -> None: may raise IndexError, ValueError, RuntimeError, RecursionError, UnicodeEncodeError, KeyboardInterrupt, StopIteration; may allocate
-cpp-interface 1eed0563099d93bf63c44634aba80480
+cpp-interface b85eef5d479f2e58f2fb9373489518d6

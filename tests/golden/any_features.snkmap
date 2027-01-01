@@ -2,17 +2,17 @@ snakehead-sourcemap 1
 file any_features.cppm any_features.py
 0 159 main()
 32 12 class Event:
-45 17 class Node:
-64 61 class Holder[T]:
-80 62 def __init__(self, v: T) -> None:
-82 63 self.v = v
-86 65 def get(self) -> T:
-88 66 return self.v
-104 51 def values() -> Iterator[Any]:
-129 57 def keep[T](x: T) -> T:
-131 58 return x
-142 104 g: Callable[[Any], str] = lambda x: "num" if isinstance(x, (int, float)) else kind_of(x)
-149 109 def note(v: Any) -> None:
+50 17 class Node:
+69 61 class Holder[T]:
+85 62 def __init__(self, v: T) -> None:
+87 63 self.v = v
+91 65 def get(self) -> T:
+93 66 return self.v
+109 51 def values() -> Iterator[Any]:
+134 57 def keep[T](x: T) -> T:
+136 58 return x
+147 104 g: Callable[[Any], str] = lambda x: "num" if isinstance(x, (int, float)) else kind_of(x)
+154 109 def note(v: Any) -> None:
 file any_features.impl.cpp any_features.py
 0 159 main()
 36 18 def __init__(self, label: str) -> None:
@@ -68,19 +68,19 @@ f 207 213 109 note
 216 84 def main() -> None:
 237 85 e = Event("click", 3)
 239 86 print(e.kind, kind_of(e.payload), kind_of(Event("none").payload))
-245 87 if isinstance(e.payload, int):
-247 88 print("payload", e.payload * 7)
-253 90 n = Node("root")
-255 91 print(n.data_or(-1))
-257 92 n.take(41)
-259 93 print(n.data_or(-1))
-262 94 n.take(Node("child"))
-264 95 if isinstance(n.data, Node):
-266 96 print("child", n.data.label)
-272 98 pair: tuple[str, Any] = ("answer", 42)
-274 99 name, value = pair
-276 100 if isinstance(value, int):
-278 101 print(name, value)
+246 87 if isinstance(e.payload, int):
+248 88 print("payload", e.payload * 7)
+254 90 n = Node("root")
+256 91 print(n.data_or(-1))
+258 92 n.take(41)
+260 93 print(n.data_or(-1))
+263 94 n.take(Node("child"))
+265 95 if isinstance(n.data, Node):
+267 96 print("child", n.data.label)
+273 98 pair: tuple[str, Any] = ("answer", 42)
+275 99 name, value = pair
+277 100 if isinstance(value, int):
+279 101 print(name, value)
 283 103 f: Callable[[Any], str] = kind_of
 284 104 g: Callable[[Any], str] = lambda x: "num" if isinstance(x, (int, float)) else kind_of(x)
 286 105 print(f(1.5), f([1]), g(2), g("s"), g(None))
@@ -123,4 +123,4 @@ f 207 213 109 note
 392 153 if isinstance(x, int):
 393 154 again.append(x)
 398 155 print([kind_of(x) for x in again])
-f 217 405 84 main
+f 217 404 84 main

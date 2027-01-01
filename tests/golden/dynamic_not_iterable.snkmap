@@ -40,62 +40,62 @@ f 115 120 14 s2
 f 123 128 16 u
 130 19 def u2():
 134 20 a, *b = x
-f 131 142 19 u2
-144 22 t(lambda: list(x))
-f 145 153 22 <lambda>
-155 23 t(lambda: xs + x)
-f 156 163 23 <lambda>
-165 24 def e(): xs.extend(x)
-f 166 172 24 e
-174 26 def e2():
-179 28 xs += x
-f 175 182 26 e2
-185 7 def h(x, xs):
-196 8 t(lambda: [*x])
-g 200
-201 8 t(lambda: [*x])
-204 9 t(lambda: (*x,))
-g 208
-209 9 t(lambda: (*x,))
-212 10 t(lambda: {*x})
-g 216
-217 10 t(lambda: {*x})
-220 11 t(lambda: f(1, *x))
-g 224
-225 11 t(lambda: f(1, *x))
-227 12 def s(): xs[1:] = x
-229 13 t(s)
-g 232
-233 13 t(s)
-235 14 def s2(): xs[::2] = x
-237 15 t(s2)
-g 240
-241 15 t(s2)
-243 16 def u():
-245 18 t(u)
-g 248
-249 18 t(u)
-251 19 def u2():
-253 21 t(u2)
-g 256
-257 21 t(u2)
-260 22 t(lambda: list(x))
-g 264
-265 22 t(lambda: list(x))
-268 23 t(lambda: xs + x)
-g 272
-273 23 t(lambda: xs + x)
-275 24 def e(): xs.extend(x)
-277 25 t(e)
-g 280
-281 25 t(e)
-283 26 def e2():
-285 29 t(e2)
-g 288
-289 29 t(e2)
-f 186 294 7 h
-297 30 h(1, [1, 2, 3])
-304 31 h(None, [1, 2, 3])
-307 32 h(1.5, [1, 2, 3])
-f 298 310 1 <module>
-314 30 h(1, [1, 2, 3])
+f 131 141 19 u2
+143 22 t(lambda: list(x))
+f 144 152 22 <lambda>
+154 23 t(lambda: xs + x)
+f 155 162 23 <lambda>
+164 24 def e(): xs.extend(x)
+f 165 171 24 e
+173 26 def e2():
+178 28 xs += x
+f 174 181 26 e2
+184 7 def h(x, xs):
+195 8 t(lambda: [*x])
+g 199
+200 8 t(lambda: [*x])
+203 9 t(lambda: (*x,))
+g 207
+208 9 t(lambda: (*x,))
+211 10 t(lambda: {*x})
+g 215
+216 10 t(lambda: {*x})
+219 11 t(lambda: f(1, *x))
+g 223
+224 11 t(lambda: f(1, *x))
+226 12 def s(): xs[1:] = x
+228 13 t(s)
+g 231
+232 13 t(s)
+234 14 def s2(): xs[::2] = x
+236 15 t(s2)
+g 239
+240 15 t(s2)
+242 16 def u():
+244 18 t(u)
+g 247
+248 18 t(u)
+250 19 def u2():
+252 21 t(u2)
+g 255
+256 21 t(u2)
+259 22 t(lambda: list(x))
+g 263
+264 22 t(lambda: list(x))
+267 23 t(lambda: xs + x)
+g 271
+272 23 t(lambda: xs + x)
+274 24 def e(): xs.extend(x)
+276 25 t(e)
+g 279
+280 25 t(e)
+282 26 def e2():
+284 29 t(e2)
+g 287
+288 29 t(e2)
+f 185 293 7 h
+296 30 h(1, [1, 2, 3])
+303 31 h(None, [1, 2, 3])
+306 32 h(1.5, [1, 2, 3])
+f 297 309 1 <module>
+313 30 h(1, [1, 2, 3])

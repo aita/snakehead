@@ -33,4 +33,4 @@ def linked(e: ValueError, cause: ValueError) -> None: may raise RecursionError; 
 def main() -> None: may raise IndexError, KeyError, RuntimeError, ValueError, TypeError, KeyboardInterrupt, RecursionError, ZeroDivisionError, OverflowError; may allocate
 def $init() -> None: may raise ValueError, ZeroDivisionError, OverflowError, IndexError, TypeError, KeyError, RecursionError; may allocate
 def $start() -> None: may raise ValueError, ZeroDivisionError, OverflowError, IndexError, TypeError, KeyError, RecursionError, RuntimeError, KeyboardInterrupt; may allocate
-cpp-interface 72b9d383e55efd6d1ed5330d4a12058f
+cpp-interface e4f1e65149555c5fe5d460d68c172e23

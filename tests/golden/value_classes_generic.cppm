@@ -252,10 +252,10 @@ template <class K, class T> Optional<T> Chain<K, T>::put(K key, T value)
         }
         n = n->next;
     }
-    Node<K, T>* new_ = py::init(py::make<Node<K, T>>(), key, value);  SNK_ROOTS(this, new_);
+    Node<K, T>* new_ = py::init(py::make<Node<K, T>>(), key, value);
     if (this->head == none) {
         this->head = new_;
-    } else {
+    } else {  SNK_ROOTS(this, new_);
         // L83: last(self.head).next = new
         SNK_REQUIRE(py::not_none_ok(this->head, "field 'head' of 'Chain'", "Node"), 83);  SNK_GC();
         Node<K, T>* last_1 = value_classes_generic::last<K, T>(py::not_none(this->head));
@@ -356,21 +356,18 @@ template <class T> Optional<T> snk_u_ChainZd9001<T>::put(const Number& key, T va
     SNK_DEF("put", 71, Optional<T>);
 
     snk_u_NodeZd9003<T>* n = this->head;
-            SNK_ROOTS(this, key, value, n, (snk_u_NodeZd9003<T>*) new_);
-    while (n != none) {  SNK_GC_POLL(73);
+    while (n != none) {  SNK_GC_WITH(this, key, value, n); SNK_POLL(73);
         if (key.compare_to(n->key) == 0) {
             T old = n->value;
             n->value = py::stored<T>(n, value);
             return py::some_of<T>(old);
         }
-        n = n->next;  SNK_KEEP(n);
+        n = n->next;
     }
-            SNK_DROP(n);
     snk_u_NodeZd9003<T>* new_ = py::init(py::make<snk_u_NodeZd9003<T>>(), key, value);
-            SNK_KEEP(new_); SNK_DROP(key, value);
     if (this->head == none) {
         this->head = new_;
-    } else {
+    } else {  SNK_ROOTS(this, new_);
         // L83: last(self.head).next = new
         SNK_REQUIRE(py::not_none_ok(this->head, "field 'head' of 'Chain$9001'", "Node$9003"), 83);
                 SNK_GC();
@@ -484,10 +481,9 @@ template <class T> Optional<T> snk_u_ChainZd9006<T>::put(const Point& key, T val
         n = n->next;
     }
     snk_u_NodeZd9008<T>* new_ = py::init(py::make<snk_u_NodeZd9008<T>>(), key, value);
-            SNK_ROOTS(this, new_);
     if (this->head == none) {
         this->head = new_;
-    } else {
+    } else {  SNK_ROOTS(this, new_);
         // L83: last(self.head).next = new
         SNK_REQUIRE(py::not_none_ok(this->head, "field 'head' of 'Chain$9006'", "Node$9008"), 83);
                 SNK_GC();
@@ -629,15 +625,14 @@ struct Pair : Object {
 // L154: def __init__(self, a: T, b: T) -> None:
 template <class T> SNK_SMALL void Pair<T>::init_(T a, T b)
 {
-    SNK_DEF("__init__", 154, void);  SNK_ROOTS(this, a, b, (Box<T>*) box_1, (Box<T>*) box_2);
+    SNK_DEF("__init__", 154, void);  SNK_ROOTS(this, a, b);
 
     // L155: self.a = Box(a)
     Box<T>* box_1 = py::init_rooted(py::make<Box<T>>(), a);
-            SNK_KEEP(box_1); SNK_DROP(a); SNK_CHECK_GC(155);
-    this->a = box_1;  SNK_DROP(box_1);
+            SNK_DROP(a); SNK_CHECK(155); SNK_GC_WITH(box_1);
+    this->a = box_1;
     // L156: self.b = Box(b)
-    Box<T>* box_2 = py::init_rooted(py::make<Box<T>>(), b);
-            SNK_KEEP(box_2); SNK_DROP(b); SNK_CHECK_GC(156);
+    Box<T>* box_2 = py::init_rooted(py::make<Box<T>>(), b);  SNK_CHECK(156);
     this->b = box_2;
 }
 

@@ -45,7 +45,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    float_percent_inf::main();  SNK_CHECK_GC(9);
+    float_percent_inf::main();  SNK_CHECK(9);
 }
 
 // The module's initialisation (float_percent_inf.py's top): it runs once, at the first import of

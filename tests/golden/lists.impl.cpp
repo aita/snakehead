@@ -30,12 +30,12 @@ void main()
 
     list<Int> xs{5, 3, 8, 1};
     xs.append(9);
-            SNK_ROOTS(xs, (Int) snk_u, (Int) tmp_1, (Int) tmp_2, (list<Int>) ys, (list<str>) words,
-                    (str) tmp_3, (str) tmp_4, (Int) tmp_5, (list<double>) fs, (list<bool>) flags,
-                    (list<Int>) grow, (list<Int>) alias, (list<Int>) zs, (Int) tmp_8);
+            SNK_ROOTS(xs, (Int) snk_u, (Int) tmp_2, (list<Int>) ys, (list<str>) words, (str) tmp_3,
+                    (str) tmp_4, (list<double>) fs, (list<bool>) flags, (list<Int>) grow,
+                    (list<Int>) alias, (list<Int>) zs);
     // L10: print(xs.pop(), xs.pop(0), xs)
     Int snk_u = xs.pop();  SNK_KEEP(snk_u); SNK_GC();
-    Int tmp_1 = xs.pop(0);  SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
+    Int tmp_1 = xs.pop(0);  SNK_CHECK(10); SNK_GC_WITH(tmp_1);
     py::print(snk_u, tmp_1, xs);  SNK_CHECK_GC(10);
     xs.insert(1, 7);  SNK_GC();
     xs.insert(-100, 0);  SNK_GC();
@@ -63,7 +63,7 @@ void main()
     // L29: print(words, min(words), max(words), words.index("fig"))
     str tmp_3 = py::list_min(words);  SNK_KEEP(tmp_3); SNK_CHECK_GC(29);
     str tmp_4 = py::list_max(words);  SNK_KEEP(tmp_4); SNK_CHECK_GC(29);
-    Int tmp_5 = words.index("fig");  SNK_KEEP(tmp_5); SNK_CHECK_GC(29);
+    Int tmp_5 = words.index("fig");  SNK_CHECK(29); SNK_GC_WITH(tmp_5);
     py::print(words, tmp_3, tmp_4, tmp_5);  SNK_DROP(tmp_3, tmp_4, words); SNK_CHECK_GC(29);
     list<double> fs{2.5, -1.0, 0.0, -0.0, 3.25};  SNK_KEEP(fs);
     fs.sort(true);  SNK_GC();
@@ -81,7 +81,7 @@ void main()
     flags.append(false);
     py::print(flags, flags.unchecked(0), flags.count(true), flags.contains(true));
             SNK_DROP(flags); SNK_CHECK_GC(37);
-    list<Int> grow{1, 2};  SNK_KEEP(grow);
+    list<Int> grow{1, 2};
     list<Int> alias = grow;  SNK_KEEP(alias);
     grow += list<Int>{3};  SNK_KEEP(grow); SNK_GC();
     grow += grow;  SNK_KEEP(grow); SNK_GC();
@@ -91,7 +91,7 @@ void main()
     zs.clear();  SNK_GC();
     if (py::len(py::sys::argv) > 0) {
         // L47: print(zs.pop())
-        Int tmp_8 = zs.pop();  SNK_KEEP(tmp_8); SNK_CHECK_GC(47);
+        Int tmp_8 = zs.pop();  SNK_CHECK(47); SNK_GC_WITH(tmp_8);
         py::print(tmp_8);  SNK_CHECK_GC(47);
     }
 }

@@ -7,32 +7,32 @@ file traceback.impl.cpp ../../stdlib/traceback.py
 75 117 self.lineno = lineno
 76 118 self.name = name
 77 121 text: str | None = None
-79 122 if line is not None:
-81 123 text = line.split("\n", 1)[0].strip()
-83 124 elif lineno is not None:
-84 125 text = ""
-86 126 self.line = text
-92 128 def __eq__(self, other: object) -> bool:
-94 133 return self.filename == other.filename and self.lineno == other.lineno and self.name == other.name
-99 135 def __repr__(self) -> str:
-105 136 return f"<FrameSummary file {self.filename}, line {self.lineno} in {self.name}>"
-116 49 def _tb_name(tb: TracebackType, /) -> str:
-123 55 def _tb_filename(tb: TracebackType, /) -> str:
-130 61 def _tb_source(tb: TracebackType, /) -> str:
-152 139 def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
-156 155 frames: list[FrameSummary] = []
-159 156 while tb is not None:
-162 157 frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb), line=_tb_source(tb)))
-169 158 tb = tb.tb_next
-172 159 if limit is not None:
-173 160 frames = frames[:limit] if limit >= 0 else frames[limit:]
-177 161 return frames
-181 45 _RECURSIVE_CUTOFF = 3
-185 259 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
-187 260 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
-190 264 _GROUP_WIDTH = 15
-191 265 _GROUP_DEPTH = 10
-196 45 _RECURSIVE_CUTOFF = 3
+78 122 if line is not None:
+80 123 text = line.split("\n", 1)[0].strip()
+82 124 elif lineno is not None:
+83 125 text = ""
+85 126 self.line = text
+91 128 def __eq__(self, other: object) -> bool:
+93 133 return self.filename == other.filename and self.lineno == other.lineno and self.name == other.name
+98 135 def __repr__(self) -> str:
+104 136 return f"<FrameSummary file {self.filename}, line {self.lineno} in {self.name}>"
+115 49 def _tb_name(tb: TracebackType, /) -> str:
+122 55 def _tb_filename(tb: TracebackType, /) -> str:
+129 61 def _tb_source(tb: TracebackType, /) -> str:
+151 139 def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
+155 155 frames: list[FrameSummary] = []
+158 156 while tb is not None:
+161 157 frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb), line=_tb_source(tb)))
+168 158 tb = tb.tb_next
+170 159 if limit is not None:
+171 160 frames = frames[:limit] if limit >= 0 else frames[limit:]
+174 161 return frames
+178 45 _RECURSIVE_CUTOFF = 3
+182 259 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
+184 260 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
+187 264 _GROUP_WIDTH = 15
+188 265 _GROUP_DEPTH = 10
+193 45 _RECURSIVE_CUTOFF = 3
 file quick_loops.cppm quick_loops.py
 28 10 class Grid:
 52 30 class Loud(Grid):
@@ -87,132 +87,132 @@ f 137 147 47 __init__
 f 151 164 52 put
 167 61 def fill(g: Grid) -> Grid:
 173 62 for i in range(len(g.data)):
-186 63 g.data[i] = float(i * i % 7) - 2.5
-203 64 return g
-f 168 204 61 fill
-207 67 def relax(omega: float, g: Grid, x0: int, x1: int, y0: int, y1: int) -> None:
-211 68 for y in range(y0, y1):
-218 69 for x in range(x0, x1):
-314 70 g[x, y] = omega * 0.25 * (g[x, y - 1] + g[x, y + 1] + g[x - 1, y] + g[x + 1, y]) + (1.0 - omega) * g[x, y]
-f 208 334 67 relax
-337 73 def shown(xs: array[float]) -> list[float]:
-341 74 return [round(v, 6) for v in xs]
-f 338 348 73 shown
-351 77 def raised(f: Callable[[], None]) -> None:
-358 78 try:
-359 79 f()
-l 359 360
-363 81 print(type(e).__name__, e, [(t.name, t.lineno) for t in traceback.extract_tb(e.__traceback__)][2:])
-l 361 378
-f 352 379 77 raised
-381 85 raised(lambda: relax(omega, g, x0, x1, y0, y1))
-f 382 386 85 <lambda>
-389 84 def relaxed(omega: float, g: Grid, x0: int, x1: int, y0: int, y1: int) -> None:
-393 85 raised(lambda: relax(omega, g, x0, x1, y0, y1))
-396 86 print(shown(g.data))
-f 390 401 84 relaxed
-404 119 def along(xs: array[float], ys: array[float], k: float, n: int) -> None:
-410 120 for i in range(n):
-444 121 ys[i] = xs[i] * k + ys[i]
-f 405 452 119 along
-455 124 def carried(xs: array[float], k: float, a: int, b: int) -> None:
-461 125 for i in range(a, b):
-499 126 xs[i] = xs[i - 1] * k + xs[i]
-f 456 507 124 carried
-510 129 def beside(xs: array[float], ys: array[float], b: int) -> None:
-516 130 for i in range(1, b):
-558 131 xs[i] = ys[i - 1] + xs[i - 1]
-f 511 565 129 beside
-568 134 def onto_one(xs: array[float], ys: array[float], j: int, b: int) -> None:
-574 135 for i in range(b):
-614 136 xs[j] = xs[j] + ys[i]
-f 569 621 134 onto_one
-624 139 def put_two(c: Checked, a: int, b: int) -> None:
-628 140 for i in range(a, b):
-664 141 c.put(i, c.items[i] * 3.0)
-f 625 670 139 put_two
-672 146 raised(lambda: put_two(kept, a, b))
-f 673 677 146 <lambda>
-680 144 def put_all(a: int, b: int) -> None:
-684 145 kept = Checked(8)
-685 146 raised(lambda: put_two(kept, a, b))
-686 147 print(list(kept.items))
-f 681 687 144 put_all
-690 185 def deep(n: int, g: Grid) -> int:
-694 186 if n > 0:
-696 187 return deep(n - 1, g)
-700 188 relax(1.0, g, 1, 5, 1, 4)
-701 189 return 0
-f 691 702 185 deep
-705 192 def deepest() -> bool:
-711 193 n = 0
-712 194 while True:
-713 195 try:
-715 196 deep(n, fill(Grid(6, 5)))
-l 714 718
-719 198 return n > 50
-l 719 721
-722 195 try:
-724 199 n += 1
-f 706 727 192 deepest
-729 157 raised(lambda: along(xs, array("d", [1.0, 1.0]), 2.0, 4))
-f 730 737 157 <lambda>
-739 160 raised(lambda: carried(xs, 0.5, -3, 6))
-f 740 744 160 <lambda>
-746 169 raised(lambda: onto_one(xs, ys, 4, 4))
-f 747 751 169 <lambda>
-754 5 import traceback
-771 89 relaxed(1.25, fill(Grid(6, 5)), 1, 5, 1, 4)
-774 91 for a, b, c, d in ((1, 9, 1, 4), (-2, 4, 1, 4), (0, 3, 1, 2), (1, 5, 1, 9), (1, 5, 0, 3), (1, 5, -3, 3), (5, 1, 1, 4)):
-796 92 relaxed(1.25, fill(Grid(6, 5)), a, b, c, d)
-806 95 big = 2 ** 70
-810 96 for a, b, c, d in ((1, big, 1, 4), (big, big + 2, 1, 4), (-big, 3, 1, 4), (1, 5, big, big + 1), (2 ** 62 - 1, 2 ** 62 + 1, 1, 2)):
-832 97 relaxed(0.5, fill(Grid(6, 5)), a, b, c, d)
-843 100 g = fill(Grid(6, 5))
-846 101 g.width = 2 ** 40
-848 102 g.height = 2 ** 40
-850 103 relaxed(0.5, g, 1, 5, 2 ** 39, 2 ** 39 + 1)
-852 104 g.width = big
-854 105 relaxed(0.5, g, 1, 5, 1, 2)
-855 106 g.width = 6
-856 107 g.height = big
-858 108 relaxed(0.5, g, 1, 5, 1, 4)
-861 111 relaxed(1.25, fill(Loud(6, 5)), 1, 5, 1, 4)
-865 112 relaxed(1.25, Late(6, 5), 1, 5, 1, 4)
-868 113 g = Grid(4, 4)
-871 114 g.data = array("d", [float("inf"), 1.0, -0.0, float("nan")] * 4)
-877 115 relax(1.0, g, 1, 3, 1, 3)
-879 116 print([str(v) for v in g.data])
-891 151 xs = array("d", [1.0, 2.0, 3.0, 4.0])
-895 152 ys = array("d", [0.5, 0.25, 0.125, 0.0])
-898 153 along(xs, ys, 2.0, 4)
-899 154 print(list(xs), list(ys))
-900 155 along(xs, xs, 0.5, 4)
-901 156 print(list(xs))
-902 157 raised(lambda: along(xs, array("d", [1.0, 1.0]), 2.0, 4))
-903 158 carried(xs, 0.5, 0, 4)
-904 159 print(list(xs))
-905 160 raised(lambda: carried(xs, 0.5, -3, 6))
-906 161 print(list(xs))
-907 162 beside(xs, ys, 4)
-908 163 beside(xs, xs, 4)
-909 164 print(list(xs))
-910 165 onto_one(xs, ys, 1, 4)
-911 166 onto_one(xs, xs, 2, 4)
-912 167 onto_one(xs, xs, -1, 4)
-913 168 print(list(xs))
-914 169 raised(lambda: onto_one(xs, ys, 4, 4))
-916 170 small = array("f", [0.1, 0.2, 0.3, 0.4])
-920 171 carried(small, 0.1, 1, 4)
-921 172 along(xs, small, 0.1, 4)
-922 173 along(small, ys, 0.1, 4)
-923 174 print(list(small), list(ys))
-924 175 for a, b in ((0, 3), (4, 8), (4, 7), (-1, 2)):
-936 176 put_all(a, b)
-943 179 long = array("d", [1.0]) * 9000
-948 180 carried(long, 0.999, 1, len(long))
-951 181 print(long[1], long[4095], long[4096], long[4097], long[8999])
-963 202 sys.setrecursionlimit(200)
-965 203 print(deepest())
-f 755 967 1 <module>
-971 5 import traceback
+180 63 g.data[i] = float(i * i % 7) - 2.5
+185 64 return g
+f 168 186 61 fill
+189 67 def relax(omega: float, g: Grid, x0: int, x1: int, y0: int, y1: int) -> None:
+193 68 for y in range(y0, y1):
+200 69 for x in range(x0, x1):
+296 70 g[x, y] = omega * 0.25 * (g[x, y - 1] + g[x, y + 1] + g[x - 1, y] + g[x + 1, y]) + (1.0 - omega) * g[x, y]
+f 190 316 67 relax
+319 73 def shown(xs: array[float]) -> list[float]:
+323 74 return [round(v, 6) for v in xs]
+f 320 330 73 shown
+333 77 def raised(f: Callable[[], None]) -> None:
+339 78 try:
+340 79 f()
+l 340 341
+344 81 print(type(e).__name__, e, [(t.name, t.lineno) for t in traceback.extract_tb(e.__traceback__)][2:])
+l 342 359
+f 334 360 77 raised
+362 85 raised(lambda: relax(omega, g, x0, x1, y0, y1))
+f 363 367 85 <lambda>
+370 84 def relaxed(omega: float, g: Grid, x0: int, x1: int, y0: int, y1: int) -> None:
+376 85 raised(lambda: relax(omega, g, x0, x1, y0, y1))
+380 86 print(shown(g.data))
+f 371 385 84 relaxed
+388 119 def along(xs: array[float], ys: array[float], k: float, n: int) -> None:
+394 120 for i in range(n):
+428 121 ys[i] = xs[i] * k + ys[i]
+f 389 436 119 along
+439 124 def carried(xs: array[float], k: float, a: int, b: int) -> None:
+445 125 for i in range(a, b):
+483 126 xs[i] = xs[i - 1] * k + xs[i]
+f 440 491 124 carried
+494 129 def beside(xs: array[float], ys: array[float], b: int) -> None:
+500 130 for i in range(1, b):
+542 131 xs[i] = ys[i - 1] + xs[i - 1]
+f 495 549 129 beside
+552 134 def onto_one(xs: array[float], ys: array[float], j: int, b: int) -> None:
+558 135 for i in range(b):
+598 136 xs[j] = xs[j] + ys[i]
+f 553 605 134 onto_one
+608 139 def put_two(c: Checked, a: int, b: int) -> None:
+612 140 for i in range(a, b):
+648 141 c.put(i, c.items[i] * 3.0)
+f 609 654 139 put_two
+656 146 raised(lambda: put_two(kept, a, b))
+f 657 661 146 <lambda>
+664 144 def put_all(a: int, b: int) -> None:
+671 145 kept = Checked(8)
+673 146 raised(lambda: put_two(kept, a, b))
+675 147 print(list(kept.items))
+f 665 676 144 put_all
+679 185 def deep(n: int, g: Grid) -> int:
+683 186 if n > 0:
+685 187 return deep(n - 1, g)
+689 188 relax(1.0, g, 1, 5, 1, 4)
+690 189 return 0
+f 680 691 185 deep
+694 192 def deepest() -> bool:
+700 193 n = 0
+701 194 while True:
+702 195 try:
+704 196 deep(n, fill(Grid(6, 5)))
+l 703 707
+708 198 return n > 50
+l 708 710
+711 195 try:
+713 199 n += 1
+f 695 716 192 deepest
+718 157 raised(lambda: along(xs, array("d", [1.0, 1.0]), 2.0, 4))
+f 719 726 157 <lambda>
+728 160 raised(lambda: carried(xs, 0.5, -3, 6))
+f 729 733 160 <lambda>
+735 169 raised(lambda: onto_one(xs, ys, 4, 4))
+f 736 740 169 <lambda>
+743 5 import traceback
+753 89 relaxed(1.25, fill(Grid(6, 5)), 1, 5, 1, 4)
+756 91 for a, b, c, d in ((1, 9, 1, 4), (-2, 4, 1, 4), (0, 3, 1, 2), (1, 5, 1, 9), (1, 5, 0, 3), (1, 5, -3, 3), (5, 1, 1, 4)):
+778 92 relaxed(1.25, fill(Grid(6, 5)), a, b, c, d)
+788 95 big = 2 ** 70
+792 96 for a, b, c, d in ((1, big, 1, 4), (big, big + 2, 1, 4), (-big, 3, 1, 4), (1, 5, big, big + 1), (2 ** 62 - 1, 2 ** 62 + 1, 1, 2)):
+814 97 relaxed(0.5, fill(Grid(6, 5)), a, b, c, d)
+825 100 g = fill(Grid(6, 5))
+828 101 g.width = 2 ** 40
+830 102 g.height = 2 ** 40
+832 103 relaxed(0.5, g, 1, 5, 2 ** 39, 2 ** 39 + 1)
+834 104 g.width = big
+836 105 relaxed(0.5, g, 1, 5, 1, 2)
+837 106 g.width = 6
+838 107 g.height = big
+840 108 relaxed(0.5, g, 1, 5, 1, 4)
+843 111 relaxed(1.25, fill(Loud(6, 5)), 1, 5, 1, 4)
+847 112 relaxed(1.25, Late(6, 5), 1, 5, 1, 4)
+850 113 g = Grid(4, 4)
+853 114 g.data = array("d", [float("inf"), 1.0, -0.0, float("nan")] * 4)
+859 115 relax(1.0, g, 1, 3, 1, 3)
+861 116 print([str(v) for v in g.data])
+873 151 xs = array("d", [1.0, 2.0, 3.0, 4.0])
+877 152 ys = array("d", [0.5, 0.25, 0.125, 0.0])
+880 153 along(xs, ys, 2.0, 4)
+881 154 print(list(xs), list(ys))
+882 155 along(xs, xs, 0.5, 4)
+883 156 print(list(xs))
+884 157 raised(lambda: along(xs, array("d", [1.0, 1.0]), 2.0, 4))
+885 158 carried(xs, 0.5, 0, 4)
+886 159 print(list(xs))
+887 160 raised(lambda: carried(xs, 0.5, -3, 6))
+888 161 print(list(xs))
+889 162 beside(xs, ys, 4)
+890 163 beside(xs, xs, 4)
+891 164 print(list(xs))
+892 165 onto_one(xs, ys, 1, 4)
+893 166 onto_one(xs, xs, 2, 4)
+894 167 onto_one(xs, xs, -1, 4)
+895 168 print(list(xs))
+896 169 raised(lambda: onto_one(xs, ys, 4, 4))
+898 170 small = array("f", [0.1, 0.2, 0.3, 0.4])
+901 171 carried(small, 0.1, 1, 4)
+902 172 along(xs, small, 0.1, 4)
+903 173 along(small, ys, 0.1, 4)
+904 174 print(list(small), list(ys))
+905 175 for a, b in ((0, 3), (4, 8), (4, 7), (-1, 2)):
+917 176 put_all(a, b)
+924 179 long = array("d", [1.0]) * 9000
+929 180 carried(long, 0.999, 1, len(long))
+932 181 print(long[1], long[4095], long[4096], long[4097], long[8999])
+944 202 sys.setrecursionlimit(200)
+946 203 print(deepest())
+f 744 948 1 <module>
+952 5 import traceback

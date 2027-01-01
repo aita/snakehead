@@ -75,15 +75,10 @@ void main()
     // L22: print(2 ** 10, (-3) ** 3, 7 ** 0, 2 ** -2, 2.0 ** 0.5, 9 ** 0.5, (-8.0) ** 3)
     double fpow_1{};
             SNK_ROOTS((Int) x, (list<Int>) squares_1, (list<Int>) evens_of_1, (list<str>) words,
-                    (list<Int>) comp, (str) w, (list<Int>) lengths, (list<Int>) comp_2,
-                    (list<Int>) pairs, (dict<str, Int>) ages, (list<str>) comp_3,
-                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
-                    (list<str>) names, (list<list<Int>>) comp_4, (list<Int>) comp_5,
-                    (list<list<Int>>) grid, (list<double>) comp_6, (py::shadow::ErasedWide) held_3,
-                    (Int) n, (dict<str, Int>) comp_7, (str) w_2, (dict<str, Int>) squares_of,
-                    (set<str>) comp_8, (str) w_3, (set<str>) initials,
-                    (dict<str, list<Int>>) comp_9, (py::shadow::ErasedWide) held_4,
-                    (py::shadow::ErasedWide) held_5, (list<Int>) comp_10,
+                    (list<Int>) lengths, (list<Int>) pairs, (dict<str, Int>) ages,
+                    (list<str>) comp_3, (py::shadow::ErasedWide) held,
+                    (py::shadow::ErasedWide) held_2, (dict<str, Int>) squares_of, (set<str>) comp_8,
+                    (set<str>) initials, (dict<str, list<Int>>) comp_9,
                     (dict<str, list<Int>>) nested, (set<Int>) comp_11, (set<Int>) mods);
     SNK_REQUIRE(py::fpow(2.0, static_cast<double>(-2), fpow_1), 22);  SNK_GC();
     double fpow_2{};
@@ -97,12 +92,12 @@ void main()
             SNK_GC();
     py::print(py::mod(7.5, 2.0), py::mod(-7.5, 2.0), py::mod(7.5, -2.0), py::floordiv(7.5, 2.0),
             py::floordiv(-7.5, 2.0), py::floordiv(7.0, 2.5), py::mod(-0.0, 3.0));  SNK_GC();
-    Int x = 3;  SNK_KEEP(x);
+    Int x = 3;
     x = py::ipow(x, 4);  SNK_KEEP(x); SNK_GC();
-    x = py::lshift(x, Int(2));  SNK_KEEP(x);
-    x = x & Int(255);  SNK_KEEP(x);
-    x = x | Int(1);  SNK_KEEP(x);
-    x = x ^ Int(6);  SNK_KEEP(x);
+    x = py::lshift(x, Int(2));
+    x = x & Int(255);
+    x = x | Int(1);
+    x = x ^ Int(6);
     x = py::rshift(x, Int(1));  SNK_KEEP(x);
     double f = 10.0;
     f = py::mod(f, 3.0);
@@ -118,26 +113,26 @@ void main()
     list<Int> flags_1 = operators::flags(177);  SNK_CHECK(37);
     py::print(squares_1, evens_of_1, flags_1);  SNK_DROP(evens_of_1, squares_1); SNK_CHECK_GC(37);
     list<str> words{"apple", "fig", "banana"};  SNK_KEEP(words);
-    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
-    for (str w : words) {  SNK_KEEP(w); SNK_POLL(39);
-        if (py::len(w) > 3) {  SNK_GC();
+    list<Int> comp = list<Int>::to_fill();
+    for (str w : words) {  SNK_POLL(39);
+        if (py::len(w) > 3) {  SNK_GC_WITH(comp, w);
             comp.append(py::len(w));
         }
     }
-    list<Int> lengths = comp;  SNK_KEEP(lengths); SNK_DROP(comp);
-    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
-    for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(40);
+    list<Int> lengths = comp;  SNK_KEEP(lengths);
+    list<Int> comp_2 = list<Int>::to_fill();
+    for (std::int64_t i = 0; i < 3; ) {  SNK_GC_WITH(comp_2); SNK_POLL(40);
         const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
-        for (; i < i_end_1; i++) {  SNK_GC();
-            for (std::int64_t j = 0; j < i; ) {  SNK_GC_POLL(40);
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(comp_2);
+            for (std::int64_t j = 0; j < i; ) {  SNK_GC_WITH(comp_2); SNK_POLL(40);
                 const std::int64_t j_end_1 = py::range_block_end(j, i, 1);
-                for (; j < j_end_1; j++) {  SNK_GC();
+                for (; j < j_end_1; j++) {  SNK_GC_WITH(comp_2);
                     comp_2.append(py::small(i * 10 + j));
                 }
             }
         }
     }
-    list<Int> pairs = comp_2;  SNK_KEEP(pairs); SNK_DROP(comp_2);
+    list<Int> pairs = comp_2;  SNK_KEEP(pairs);
     dict<str, Int> ages = dict<str, Int>{{"ann", 31}, {"bob", 42}};  SNK_KEEP(ages);
     list<str> comp_3 = list<str>::to_fill();  SNK_KEEP(comp_3);
     // L42: [k + "=" + str(v) for k, v in ages.items()]
@@ -150,41 +145,40 @@ void main()
             comp_3.append(value_1);
         }
     }
-    list<str> names = comp_3;  SNK_KEEP(names); SNK_DROP(comp_3);
-    list<list<Int>> comp_4 = list<list<Int>>::to_fill();  SNK_KEEP(comp_4);
-    for (std::int64_t r = 0; r < 2; ) {  SNK_GC_POLL(43);
+    list<str> names = comp_3;  SNK_DROP(comp_3);
+    list<list<Int>> comp_4 = list<list<Int>>::to_fill();
+    for (std::int64_t r = 0; r < 2; ) {  SNK_GC_WITH(names, comp_4); SNK_POLL(43);
         const std::int64_t r_end_1 = py::range_block_end(r, 2, 1);
-        for (; r < r_end_1; r++) {  SNK_GC();
-            list<Int> comp_5 = list<Int>::to_fill();  SNK_KEEP(comp_5);
-            for (std::int64_t c = 0; c < 3; c++) {  SNK_GC();
+        for (; r < r_end_1; r++) {  SNK_GC_WITH(names, comp_4);
+            list<Int> comp_5 = list<Int>::to_fill();
+            for (std::int64_t c = 0; c < 3; c++) {  SNK_GC_WITH(names, comp_4, comp_5);
                 comp_5.append(py::small(r * 3 + c));
             }
-            comp_4.append(comp_5);  SNK_DROP(comp_5);
+            comp_4.append(comp_5);
         }
     }
-    list<list<Int>> grid = comp_4;  SNK_KEEP(grid); SNK_DROP(comp_4);
-    list<double> comp_6 = list<double>::to_fill();  SNK_KEEP(comp_6);
+    list<list<Int>> grid = comp_4;
+    list<double> comp_6 = list<double>::to_fill();
     {
-        auto&& held_3 = list<Int>{1, 2, 3};  SNK_KEEP(held_3);
-        for (Int n : held_3) {  SNK_KEEP(n); SNK_GC_POLL(44);
+        auto held_3 = list<Int>{1, 2, 3};
+        for (Int n : held_3) {  SNK_GC_WITH(names, grid, comp_6, held_3, n); SNK_POLL(44);
             // L44: [n / 2 for n in [1, 2, 3]]
             double truediv_1{};
             SNK_REQUIRE(py::truediv(n, 2, truediv_1), 44);
             comp_6.append(truediv_1);
         }
     }
-    list<double> halves = comp_6;  SNK_DROP(comp_6);
-    py::print(lengths, pairs, names, grid, halves);
-            SNK_DROP(grid, lengths, names, pairs); SNK_CHECK_GC(45);
-    dict<str, Int> comp_7;  SNK_KEEP(comp_7);
-    for (str w_2 : words) {  SNK_KEEP(w_2); SNK_POLL(46);
-        if (w_2 != "fig") {  SNK_GC();
+    list<double> halves = comp_6;
+    py::print(lengths, pairs, names, grid, halves);  SNK_DROP(lengths, pairs); SNK_CHECK_GC(45);
+    dict<str, Int> comp_7;
+    for (str w_2 : words) {  SNK_POLL(46);
+        if (w_2 != "fig") {  SNK_GC_WITH(comp_7, w_2);
             comp_7.set(w_2, py::len(w_2));
         }
     }
-    dict<str, Int> squares_of = comp_7;  SNK_KEEP(squares_of); SNK_DROP(comp_7);
+    dict<str, Int> squares_of = comp_7;  SNK_KEEP(squares_of);
     set<str> comp_8;  SNK_KEEP(comp_8);
-    for (str w_3 : words) {  SNK_KEEP(w_3); SNK_GC_POLL(47);
+    for (str w_3 : words) {  SNK_GC_WITH(w_3); SNK_POLL(47);
         // L47: {w[0] for w in words}
         str item_1{};
         SNK_REQUIRE(w_3.item(0, item_1), 47);
@@ -194,14 +188,14 @@ void main()
     dict<str, list<Int>> comp_9;  SNK_KEEP(comp_9);
     // L48: {k: [v * i for i in range(3)] for k, v in ages.items()}
     {
-        auto&& held_4 = ages.items();  SNK_KEEP(held_4); SNK_GC();
-        for (auto held_5 : held_4) {  SNK_KEEP(held_5); SNK_GC();
+        auto held_4 = ages.items();  SNK_GC_WITH(held_4);
+        for (auto held_5 : held_4) {  SNK_GC_WITH(held_4, held_5);
             auto& [k_2, v_2] = held_5;  SNK_POLL(48);
-            list<Int> comp_10 = list<Int>::to_fill();  SNK_KEEP(comp_10);
-            for (std::int64_t i_2 = 0; i_2 < 3; i_2++) {  SNK_GC();
+            list<Int> comp_10 = list<Int>::to_fill();
+            for (std::int64_t i_2 = 0; i_2 < 3; i_2++) {  SNK_GC_WITH(held_4, held_5, comp_10);
                 comp_10.append(v_2 * py::small(i_2));
             }
-            comp_9.set(k_2, comp_10);  SNK_DROP(comp_10);
+            comp_9.set(k_2, comp_10);
         }
     }
             SNK_CHECK(48);

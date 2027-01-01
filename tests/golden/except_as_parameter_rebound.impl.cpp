@@ -28,18 +28,18 @@ Int parse(str e)
 {
     SNK_DEF("parse", 6, Int);
 
-    Int n = -1;  SNK_ROOTS(e, n, (Int) tmp_1, (str) tmp_2);
+    Int n = -1;  SNK_ROOTS(n);
     SNK_TRY {
         // L9: n = int(e)
-        Int tmp_1 = py::parse_int(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
+        Int tmp_1 = py::parse_int(e);  SNK_CHECK(9); SNK_GC_WITH(tmp_1);
         n = tmp_1;  SNK_KEEP(n);
     } SNK_EXCEPT(ValueError, err) {
         // L11: print("bad", str(err))
-        str tmp_2 = py::exception_str(err);  SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
-        py::print("bad", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(11);
+        str tmp_2 = py::exception_str(err);  SNK_CHECK(11); SNK_GC_WITH(tmp_2);
+        py::print("bad", tmp_2);  SNK_CHECK_GC(11);
     } SNK_END_TRY
-    e = "fallback";  SNK_KEEP(e);
-    py::print("then", e);  SNK_DROP(e); SNK_CHECK_GC(13);
+    e = "fallback";
+    py::print("then", e);  SNK_CHECK_GC(13);
     return n;
 }
 
@@ -50,8 +50,8 @@ str first(list<str> words)
 
     str result = {};
     bool returning = false;
-    str w = "none";  SNK_ROOTS(words, result, w, (str) x);
-    for (str x : words) {  SNK_KEEP(x); SNK_GC_POLL(19);
+    str w = "none";  SNK_ROOTS(words, result, (str) x);
+    for (str x : words) {  SNK_KEEP(x); SNK_GC_WITH(w); SNK_POLL(19);
         SNK_TRY {
             // L21: return str(int(x))
             Int tmp_1 = py::parse_int(x);  SNK_CHECK(21);
@@ -66,7 +66,7 @@ str first(list<str> words)
         } SNK_END_TRY
         if (returning)
             return result;
-        w = "after " + x;  SNK_KEEP(w);
+        w = "after " + x;
         py::print("last", w);  SNK_CHECK(25);
     }
     return "none";
@@ -78,7 +78,7 @@ SNK_SMALL void main()
     SNK_DEF("main", 29, void);  SNK_ROOTS((Int) parse_1);
 
     // L30: print(parse("3"), parse("x"))
-    Int parse_1 = except_as_parameter_rebound::parse("3");  SNK_KEEP(parse_1); SNK_CHECK_GC(30);
+    Int parse_1 = except_as_parameter_rebound::parse("3");  SNK_KEEP(parse_1); SNK_CHECK(30);
     Int parse_2 = except_as_parameter_rebound::parse("x");  SNK_CHECK(30);
     py::print(parse_1, parse_2);  SNK_CHECK_GC(30);
     // L31: print(first(["a", "b", "7"]))
@@ -91,7 +91,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    except_as_parameter_rebound::main();  SNK_CHECK_GC(34);
+    except_as_parameter_rebound::main();  SNK_CHECK(34);
 }
 
 // The module's initialisation (except_as_parameter_rebound.py's top): it runs once, at the first

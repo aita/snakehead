@@ -183,29 +183,28 @@ SNK_SMALL Optional<str> find(std::int64_t k, bool missing_ok)
 void main()
 {
     SNK_DEF("main", 88, void);
-    SNK_ROOTS((py::stack<Square>) square_obj, (py::stack<Circle>) circle_obj,
-            (py::stack<Movie>) movie_obj, (py::stack<Options>) options_obj,
-            (py::stack<Movie>) movie_obj_1, (str) describe_1, (str) describe_2,
-            (list<Shape*>) shapes, (list<str>) comp, (Shape*) s, (Point) p, (dict<Point, str>) seen,
-            (str) item_1, (Movie*) m, (Int) snk_u, (Movie*) tmp_1, (Options*) o, (Int) tmp_2,
-            (str) tmp_3, (str) tmp_4, (Optional<str>) find_2, (str) tmp_5);
 
-    py::stack<Square> square_obj;  SNK_KEEP(square_obj);
-    py::stack<Circle> circle_obj;  SNK_KEEP(circle_obj);
-    py::stack<Movie> movie_obj;  SNK_KEEP(movie_obj);
-    py::stack<Options> options_obj;  SNK_KEEP(options_obj);
-    py::stack<Movie> movie_obj_1;  SNK_KEEP(movie_obj_1);
+    py::stack<Square> square_obj;
+    py::stack<Circle> circle_obj;
+    py::stack<Movie> movie_obj;
+    py::stack<Options> options_obj;
+    py::stack<Movie> movie_obj_1;
+            SNK_ROOTS(square_obj, (py::stack<Circle>) circle_obj, (py::stack<Movie>) movie_obj,
+                    (py::stack<Options>) options_obj, (py::stack<Movie>) movie_obj_1,
+                    (str) describe_1, (list<Shape*>) shapes, (list<str>) comp, (Point) p,
+                    (dict<Point, str>) seen, (str) item_1, (Int) snk_u, (Movie*) tmp_1, (Int) tmp_2,
+                    (str) tmp_4, (Optional<str>) find_2, (str) tmp_5);
     // L89: print(describe(Square(3.0)), describe(Circle(2.0)))
     str describe_1 = features_structural::describe<Square*>(py::init(square_obj.make(), 3.0));
-            SNK_KEEP(describe_1); SNK_CHECK_GC(89);
+            SNK_KEEP(describe_1); SNK_CHECK_GC(89); SNK_KEEP(circle_obj);
     str describe_2 = features_structural::describe<Circle*>(py::init(circle_obj.make(), 2.0));
-            SNK_KEEP(describe_2); SNK_CHECK_GC(89);
-    py::print(describe_1, describe_2);  SNK_DROP(describe_1, describe_2); SNK_CHECK_GC(89);
+            SNK_CHECK(89); SNK_GC_WITH(describe_2);
+    py::print(describe_1, describe_2);  SNK_DROP(describe_1); SNK_CHECK_GC(89);
     list<Shape*> shapes{py::make<Shape_of<Square*>>(py::init(py::make<Square>(), 2.0)),
             py::make<Shape_of<Circle*>>(py::init(py::make<Circle>(), 1.0))};  SNK_KEEP(shapes);
     // L91: print([describe(s) for s in shapes])
     list<str> comp = list<str>::with_room(py::room_of(shapes));  SNK_KEEP(comp);
-    for (Shape* s : shapes) {  SNK_KEEP(s); SNK_GC_POLL(91);
+    for (Shape* s : shapes) {  SNK_GC_WITH(s); SNK_POLL(91);
         str describe_3 = features_structural::describe<Shape*>(s);  SNK_CHECK(91);
         comp.append(describe_3);
     }
@@ -220,9 +219,9 @@ void main()
     // L97: print(seen[Point(1, 2)])
     str item_1{};
     SNK_REQUIRE(seen.item(Point{1, 2}, item_1), 97);  SNK_KEEP(item_1); SNK_DROP(seen); SNK_GC();
-    py::print(item_1);  SNK_DROP(item_1); SNK_CHECK_GC(97);
+    py::print(item_1);  SNK_DROP(item_1); SNK_CHECK_GC(97); SNK_KEEP(movie_obj);
 
-    Movie* m = movie_obj.make(py::KeyOrder<2>{0}, "T", Int{});  SNK_KEEP(m); SNK_GC();
+    Movie* m = movie_obj.make(py::KeyOrder<2>{0}, "T", Int{});  SNK_GC();
     py::print(m, py::has_key(m, 1),
             features_structural::union_text_(py::has_key(m, 1) ? Optional<Int>{py::some, m->year}
             : Optional<Int>{py::nothing}), py::has_key(m, 1) ? m->year : Int(0));
@@ -231,13 +230,13 @@ void main()
     // L102: print(m, len(m), m["year"])
     Int snk_u = py::key_count(m);  SNK_KEEP(snk_u); SNK_GC();
     Movie* tmp_1 = py::key_check(m, 1, "year");  SNK_KEEP(tmp_1); SNK_CHECK_GC(102);
-    py::print(m, snk_u, tmp_1->year);  SNK_DROP(tmp_1); SNK_CHECK_GC(102);
-    Options* o = options_obj.make(py::KeyOrder<2>{1}, bool{}, "n");  SNK_KEEP(o); SNK_GC();
+    py::print(m, snk_u, tmp_1->year);  SNK_DROP(tmp_1); SNK_CHECK_GC(102); SNK_KEEP(options_obj);
+    Options* o = options_obj.make(py::KeyOrder<2>{1}, bool{}, "n");  SNK_GC();
     py::key_add(o, 0)->verbose = true;  SNK_GC();
     py::print(o, py::has_key(o, 0));  SNK_CHECK_GC(105);
     py::del_key(o, 0, "verbose");  SNK_CHECK_GC(106);
-    py::print(o);  SNK_DROP(o); SNK_CHECK_GC(107);
-    py::print(m->eq_(movie_obj_1.make(py::KeyOrder<2>{0, 1}, "T", 2020)));  SNK_DROP(m); SNK_GC();
+    py::print(o);  SNK_CHECK_GC(107); SNK_KEEP(movie_obj_1);
+    py::print(m->eq_(movie_obj_1.make(py::KeyOrder<2>{0, 1}, "T", 2020)));  SNK_GC();
 
     // L110: print(speed("fast"), speed("slow"))
     std::int64_t speed_1 = features_structural::speed("fast");  SNK_CHECK(110);
@@ -249,8 +248,8 @@ void main()
             "double", "int", "int|str");  SNK_KEEP(tmp_2); SNK_CHECK_GC(111);
     str tmp_3 = py::overload_member<1>(
             features_structural::double_(std::variant<Int, str>{std::in_place_index<1>, "ab"}),
-            "double", "str", "int|str");  SNK_KEEP(tmp_3); SNK_CHECK_GC(111);
-    py::print(tmp_2, tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(111);
+            "double", "str", "int|str");  SNK_CHECK(111); SNK_GC_WITH(tmp_3);
+    py::print(tmp_2, tmp_3);  SNK_CHECK_GC(111);
     // L112: print(find(1), find(-1, True), find(-1))
     Optional<str> find_1 = features_structural::find(1, false);  SNK_CHECK(112);
     str tmp_4 = py::overload_member<0>(find_1, "find", "str", "str|NoneType");
@@ -275,7 +274,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    features_structural::main();  SNK_CHECK_GC(121);
+    features_structural::main();  SNK_CHECK(121);
 }
 
 // The module's initialisation (features_structural.py's top): it runs once, at the first import of

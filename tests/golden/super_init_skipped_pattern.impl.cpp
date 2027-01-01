@@ -126,7 +126,6 @@ SNK_SMALL str first(std::variant<Say*, Int> v)
         // L35: m
         Say* value_1 = *std::get_if<0>(&v);
         SNK_REQUIRE(py::field_set_ok(value_1, &Say::fields_set_, 0, "n"), 35);
-                SNK_GC_WITH(value_1);
         std::int64_t m = py::get_field(value_1, &Say::n, &Say::fields_set_, 0, "n");
         return py::format("say ", m);
     } else if (v.index() == 1) {
@@ -180,10 +179,10 @@ SNK_SMALL str of_any(Any v)
 {
     SNK_DEF("of_any", 62, str);
 
-    bool matched = false;  SNK_ROOTS(v, (Say*) part_object);
+    bool matched = false;  SNK_ROOTS(v);
     if (py::any_is_object<Say>(v)) {
         Say* part_object = py::unbox_object<Say>(v, nullptr);
-                SNK_KEEP(part_object); SNK_CHECK_GC(64);
+                SNK_CHECK(64); SNK_GC_WITH(part_object);
         if (py::field_is_set(part_object, &Say::fields_set_, 0)) {
             // L64: m
             SNK_REQUIRE(py::field_set_ok(part_object, &Say::fields_set_, 0, "n"), 64);
@@ -191,29 +190,22 @@ SNK_SMALL str of_any(Any v)
             matched = true;
             return py::format("say ", m);
         }
-                SNK_DROP(part_object);
     }
             SNK_DROP(v); SNK_GC();
     if (!matched) {
         return "other";
     }
-    py::unreachable();  SNK_GC();
+    py::unreachable();
 }
 
 // L106: def main() -> None:
 void main()
 {
     SNK_DEF("main", 106, void);
-    SNK_ROOTS((py::stack<Quiet>) quiet_obj, (py::stack<Child>) child_obj,
-            (py::stack<Later>) later_obj, (list<std::variant<Say*, Int>>) vs,
-            (std::variant<Say*, Int>) v, (list<Say*>) ws, (Say*) w, (Say*) say_2, (Say*) say_3,
-            (Quiet*) quiet_5, (Quiet*) quiet_6, (py::shadow::ErasedWide) held, (Say*) x,
-            (Quiet*) subject, (Int) k, (py::shadow::ErasedWide) held_2, (Int) k_item_1, (Later*) o,
-            (Any) tmp_3, (Quiet*) quiet_7, (list<Any>) anys, (Any) y);
 
-    py::stack<Quiet> quiet_obj;  SNK_KEEP(quiet_obj);
-    py::stack<Child> child_obj;  SNK_KEEP(child_obj);
-    py::stack<Later> later_obj;  SNK_KEEP(later_obj);
+    py::stack<Quiet> quiet_obj;
+    py::stack<Child> child_obj;
+    py::stack<Later> later_obj;
     // L107: vs: list[Say | int] = [Say(1), Quiet(2), Quiet(0), 7]
     std::variant<Say*, Int> tmp_1 = std::variant<Say*, Int>{std::in_place_index<0>,
             py::init(py::make<Say>(), 1)};
@@ -222,8 +214,12 @@ void main()
     Quiet* quiet_2 = py::init(py::make<Quiet>(), 0);  SNK_CHECK(107);
     list<std::variant<Say*, Int>> vs{tmp_1, tmp_2,
             std::variant<Say*, Int>{std::in_place_index<0>, quiet_2},
-            std::variant<Say*, Int>{std::in_place_index<1>, 7}};  SNK_KEEP(vs);
-    for (std::variant<Say*, Int> v : vs) {  SNK_KEEP(v); SNK_GC_POLL(108);
+            std::variant<Say*, Int>{std::in_place_index<1>, 7}};
+            SNK_ROOTS((py::stack<Quiet>) quiet_obj, (py::stack<Child>) child_obj,
+                    (py::stack<Later>) later_obj, vs, (list<Say*>) ws, (Say*) say_2, (Say*) say_3,
+                    (Quiet*) quiet_5, (Quiet*) quiet_6, (py::shadow::ErasedWide) held,
+                    (py::shadow::ErasedWide) held_2, (list<Any>) anys);
+    for (std::variant<Say*, Int> v : vs) {  SNK_GC_WITH(v); SNK_POLL(108);
         // L109: print(first(v))
         str first_1 = super_init_skipped_pattern::first(v);  SNK_CHECK(109);
         py::print(first_1);  SNK_CHECK(109);
@@ -234,7 +230,7 @@ void main()
     Quiet* quiet_3 = py::init(py::make<Quiet>(), 3);  SNK_CHECK(110);
     Quiet* quiet_4 = py::init(py::make<Quiet>(), 0);  SNK_CHECK(110);
     list<Say*> ws{say_1, quiet_3, quiet_4, nullptr};  SNK_KEEP(ws);
-    for (Say* w : ws) {  SNK_KEEP(w); SNK_GC_POLL(111);
+    for (Say* w : ws) {  SNK_GC_WITH(w); SNK_POLL(111);
         // L112: print(last(w))
         str last_1 = super_init_skipped_pattern::last(w);  SNK_CHECK(112);
         py::print(last_1);  SNK_CHECK(112);
@@ -248,13 +244,14 @@ void main()
     Quiet* quiet_6 = py::init(py::make<Quiet>(), 0);  SNK_KEEP(quiet_6); SNK_CHECK(113);
     {
         auto&& held = list<Say*>{say_2, say_3, quiet_5, quiet_6};  SNK_KEEP(held);
-        for (Say* x : held) {  SNK_KEEP(x); SNK_GC_POLL(113);
+        for (Say* x : held) {  SNK_GC_WITH(x); SNK_POLL(113);
             // L114: print(again(x))
             str again_1 = super_init_skipped_pattern::again(x);  SNK_CHECK(114);
             py::print(again_1);  SNK_CHECK(114);
         }
     }
-    Quiet* subject = py::init(quiet_obj.make(), 0);  SNK_KEEP(subject); SNK_CHECK_GC(115);
+            SNK_KEEP(quiet_obj);
+    Quiet* subject = py::init(quiet_obj.make(), 0);  SNK_CHECK_GC(115);
     bool matched = false;
     if (py::field_is_set(subject, &Say::fields_set_, 0)) {
         // L116: m
@@ -265,16 +262,15 @@ void main()
             py::print("guarded");  SNK_GC();
         }
     }
-    Int k;  SNK_KEEP(k);
+    Int k;
     if (!matched) {
-        k = py::small(subject->k);  SNK_KEEP(k);
-        py::print("quiet", k);  SNK_CHECK_GC(119);
+        k = py::small(subject->k);
+        py::print("quiet", k);  SNK_CHECK(119); SNK_GC_WITH(k);
     }
-            SNK_DROP(subject);
     {
         auto&& held_2 = list<Int>{0, 1};  SNK_KEEP(held_2);
-        for (Int k_item_1 : held_2) {  SNK_KEEP(k_item_1); SNK_GC();
-            k = k_item_1;  SNK_KEEP(k); SNK_POLL(120);
+        for (Int k_item_1 : held_2) {  SNK_GC_WITH(k, k_item_1);
+            k = k_item_1;  SNK_POLL(120); SNK_KEEP(child_obj);
             Base* d = py::init(child_obj.make(), k);  SNK_CHECK(121);
             // L123: Base(n=0)
             bool and_1 = py::field_is_set(d, &Base::fields_set_, 0);
@@ -299,14 +295,14 @@ void main()
             }
         }
     }
-    Later* o = py::init(later_obj.make());  SNK_KEEP(o); SNK_CHECK_GC(129);
-    o->show();  SNK_DROP(o); SNK_CHECK(130);
+            SNK_KEEP(later_obj);
+    Later* o = py::init(later_obj.make());  SNK_CHECK_GC(129);
+    o->show();  SNK_CHECK(130);
     // L131: anys: list[Any] = [Say(1), Quiet(0), 3]
-    Any tmp_3 = py::box(py::init(py::make<Say>(), 1));  SNK_KEEP(tmp_3); SNK_GC();
-    Quiet* quiet_7 = py::init(py::make<Quiet>(), 0);  SNK_KEEP(quiet_7); SNK_CHECK(131);
-    list<Any> anys{tmp_3, py::box(quiet_7), py::box(Int(3))};
-            SNK_KEEP(anys); SNK_DROP(quiet_7, tmp_3); SNK_GC();
-    for (Any y : anys) {  SNK_KEEP(y); SNK_GC_POLL(132);
+    Any tmp_3 = py::box(py::init(py::make<Say>(), 1));  SNK_GC_WITH(tmp_3);
+    Quiet* quiet_7 = py::init(py::make<Quiet>(), 0);  SNK_CHECK(131);
+    list<Any> anys{tmp_3, py::box(quiet_7), py::box(Int(3))};  SNK_KEEP(anys); SNK_GC();
+    for (Any y : anys) {  SNK_GC_WITH(y); SNK_POLL(132);
         // L133: print(of_any(y))
         str of_any_1 = super_init_skipped_pattern::of_any(y);  SNK_CHECK(133);
         py::print(of_any_1);  SNK_CHECK(133);

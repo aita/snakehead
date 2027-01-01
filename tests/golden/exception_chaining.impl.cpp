@@ -70,9 +70,7 @@ void fail_inside()
 void main()
 {
     SNK_DEF("main", 23, void);
-    SNK_ROOTS((ValueError*) snk_u, (KeyError*) snk_u_1, (OSError*) cause,
-            (py::shadow::ErasedWide) held, (BaseException*) print_arg1, (str) print_text1,
-            (ValueError*) plain);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (BaseException*) print_arg1);
 
     SNK_TRY {
         SNK_TRY {
@@ -83,7 +81,7 @@ void main()
             SNK_RAISE(py::with_cause(py::exception_with<ValueError>(py::box(str("v"))), k), 28);
         } SNK_END_TRY
     } SNK_EXCEPT(ValueError, v) {
-        exception_chaining::describe(v);  SNK_CHECK_GC(30);
+        exception_chaining::describe(v);  SNK_CHECK(30);
         py::print(py::same_object(py::exception_cause(v), py::exception_context(v)));  SNK_GC();
     } SNK_END_TRY
     SNK_TRY {
@@ -96,24 +94,22 @@ void main()
                     36);
         } SNK_END_TRY
     } SNK_EXCEPT(ValueError, v) {
-        exception_chaining::describe(v);  SNK_CHECK_GC(38);
+        exception_chaining::describe(v);  SNK_CHECK(38);
     } SNK_END_TRY
     SNK_TRY {
         // L40: raise ValueError("v") from KeyError
-        ValueError* snk_u = py::exception_with<ValueError>(py::box(str("v")));
-                SNK_KEEP(snk_u); SNK_GC();
-        KeyError* snk_u_1 = py::exception_with<KeyError>();  SNK_KEEP(snk_u_1); SNK_GC();
+        ValueError* snk_u = py::exception_with<ValueError>(py::box(str("v")));  SNK_GC_WITH(snk_u);
+        KeyError* snk_u_1 = py::exception_with<KeyError>();  SNK_GC_WITH(snk_u, snk_u_1);
         SNK_RAISE(py::with_cause(snk_u, snk_u_1), 40);
     } SNK_EXCEPT(ValueError, v) {
-        exception_chaining::describe(v);  SNK_CHECK_GC(42);
+        exception_chaining::describe(v);  SNK_CHECK(42);
     } SNK_END_TRY
     SNK_TRY {
-        OSError* cause = py::exception_with<OSError>(py::box(str("disk")));
-                SNK_KEEP(cause); SNK_GC();
+        OSError* cause = py::exception_with<OSError>(py::box(str("disk")));  SNK_GC_WITH(cause);
         // L45: raise ValueError("v") from cause
         SNK_RAISE(py::with_cause(py::exception_with<ValueError>(py::box(str("v"))), cause), 45);
     } SNK_EXCEPT(ValueError, v) {
-        exception_chaining::describe(v);  SNK_CHECK_GC(47);
+        exception_chaining::describe(v);  SNK_CHECK(47);
     } SNK_END_TRY
     SNK_TRY {
         SNK_TRY {
@@ -124,7 +120,7 @@ void main()
             SNK_RAISE(py::exception_with<ValueError>(py::box(str("ctx"))), 52);
         } SNK_END_TRY
     } SNK_EXCEPT(ValueError, v) {
-        exception_chaining::describe(v);  SNK_CHECK_GC(54);
+        exception_chaining::describe(v);  SNK_CHECK(54);
     } SNK_END_TRY
     SNK_TRY {
         SNK_TRY {
@@ -134,7 +130,7 @@ void main()
             exception_chaining::fail_inside();  SNK_CHECK(59);
         } SNK_END_TRY
     } SNK_EXCEPT(RuntimeError, r) {
-        exception_chaining::describe(r);  SNK_CHECK_GC(61);
+        exception_chaining::describe(r);  SNK_CHECK(61);
     } SNK_END_TRY
     SNK_TRY {
         SNK_TRY {
@@ -145,7 +141,7 @@ void main()
             SNK_RAISE(py::exception_with<ValueError>(py::box(str("in finally"))), 66);
         } SNK_END_TRY
     } SNK_EXCEPT(ValueError, v) {
-        exception_chaining::describe(v);  SNK_CHECK_GC(68);
+        exception_chaining::describe(v);  SNK_CHECK(68);
     } SNK_END_TRY
     SNK_TRY {
         {
@@ -157,7 +153,7 @@ void main()
         }
                 SNK_PASS();
     } SNK_EXCEPT(LookupError, e) {
-        exception_chaining::describe(e);  SNK_CHECK_GC(73);
+        exception_chaining::describe(e);  SNK_CHECK(73);
     } SNK_END_TRY
     SNK_TRY {
         SNK_TRY {
@@ -173,11 +169,11 @@ void main()
         BaseException* print_arg1 = py::exception_context(again);  SNK_KEEP(print_arg1); SNK_GC();
         py::print_with(" ", " ", print_arg0);  SNK_GC();
         str print_text1 = py::exception_str_or_none(print_arg1);
-                SNK_KEEP(print_text1); SNK_DROP(print_arg1); SNK_CHECK_GC(80);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(80);
+                SNK_DROP(print_arg1); SNK_CHECK(80); SNK_GC_WITH(print_text1);
+        py::print(print_text1);  SNK_CHECK_GC(80);
     } SNK_END_TRY
     ValueError* plain = py::exception_with<ValueError>(py::box(str("never raised")));
-            SNK_KEEP(plain); SNK_GC();
+            SNK_GC_WITH(plain);
     exception_chaining::describe(plain);  SNK_CHECK(82);
 }
 
@@ -186,7 +182,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    exception_chaining::main();  SNK_CHECK_GC(85);
+    exception_chaining::main();  SNK_CHECK(85);
 }
 
 // The module's initialisation (exception_chaining.py's top): it runs once, at the first import of

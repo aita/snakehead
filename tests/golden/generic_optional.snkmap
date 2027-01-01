@@ -19,173 +19,173 @@ f 231 241 50 at
 244 55 def append(self, x: T) -> None:
 251 56 if self.last >= len(self.storage):
 256 57 for _ in range(len(self.storage)):
-268 58 self.storage.append(None)
-280 59 self.storage[self.last] = x
-281 60 self.last += 1
-f 245 282 55 append
-285 62 def remove_first(self) -> T | None:
-289 63 if self.first == self.last:
-290 64 return None
-292 65 self.first += 1
-294 66 x = self.storage[self.first - 1]
-297 67 self.storage[self.first - 1] = None
-298 68 return x
-f 286 299 62 remove_first
-302 70 def for_each(self, f: Callable[[T], None]) -> None:
-310 71 for i in range(self.first, self.last):
-316 72 e = self.storage[i]
-319 73 if e is not None:
-320 74 f(e)
-f 303 325 70 for_each
-328 76 def count_none(self) -> int:
-333 77 return sum(1 for e in self.storage if e is None)
-f 329 340 76 count_none
-356 80 class Node[T]:
-g 380
-386 81 def __init__(self, value: T, other: T | None, next: "Node[T] | None") -> None:
-388 82 self.value = value
-389 83 self.other = other
-390 84 self.next = next
-394 86 def either(self) -> T:
-398 88 if self.other is not None:
-400 89 return self.other
-403 90 return self.value
-f 395 404 86 either
-407 92 def __repr__(self) -> str:
-413 93 return f"Node({self.value!r}, {self.other!r}, {self.other})"
-f 408 418 92 __repr__
-434 96 class Entry[V]:
-449 97 def __init__(self, key: str, value: V | None, next: "Entry[V] | None") -> None:
-451 98 self.key = key
-452 99 self.value = value
-453 100 self.next = next
-470 103 class Map[V]:
-499 104 def __init__(self) -> None:
-503 105 self.buckets: list[Entry[V] | None] = []
-504 106 for _ in range(4):
-505 107 self.buckets.append(None)
-507 108 self.plain: dict[str, V] = {}
-f 500 508 104 __init__
-511 110 def slot(self, key: str) -> int:
-516 111 return len(key) % len(self.buckets)
-f 512 521 110 slot
-524 113 def get(self, key: str, otherwise: V | None = None) -> V | None:
-529 114 e = self.buckets[self.slot(key)]
-534 115 while e is not None:
-535 116 if e.key == key:
-536 117 return e.value
-538 118 e = e.next
-540 119 return otherwise
-f 525 541 113 get
-544 121 def put(self, key: str, value: V) -> None:
-549 122 i = self.slot(key)
-552 123 self.buckets[i] = Entry(key, value, self.buckets[i])
-555 124 self.plain[key] = value
-f 545 556 121 put
-559 126 def from_dict(self, key: str) -> V | None:
-564 127 return self.plain.get(key)
-f 560 566 126 from_dict
-569 129 def take(self, key: str) -> V | None:
-574 130 return self.plain.pop(key, None)
-f 570 576 129 take
-592 134 class Held[T]:
-g 625
-g 635
-g 641
-662 161 def spaced[T](xs: list[T]) -> Iterator[T | None]:
-704 162 for x in xs:
-710 163 yield x
-715 164 yield None
-c 695 724 161 spaced
-765 140 def first_or[T](xs: list[T], d: T | None = None) -> T | None:
-769 141 for x in xs:
-770 142 return x
-772 143 return d
-f 766 773 140 first_or
-776 146 def has[T](xs: list[T]) -> bool:
-781 147 return first_or(xs) is not None
-f 777 783 146 has
-786 150 def through[T](x: T | None, f: Callable[[T | None], str]) -> str:
-791 151 return f(x)
-f 787 793 150 through
-796 154 def pairs[T](xs: list[T]) -> list[tuple[T | None, int]]:
-800 155 out: list[tuple[T | None, int]] = [(None, -1)]
-801 156 for i, x in enumerate(xs):
-806 157 out.append((x, i))
-808 158 return out
-f 797 809 154 pairs
-812 170 def look(x: T) -> None:
-822 172 seen = x
-831 167 def last_seen[T](xs: list[T]) -> T | None:
-836 168 seen: T | None = None
-838 170 def look(x: T) -> None:
-840 174 for x in xs:
-842 175 look(x)
-844 176 return seen
-f 832 845 167 last_seen
-849 179 def same[T: (int, str)](a: T | None, b: T | None) -> bool:
-853 180 return a == b
-f 850 854 179 same
-856 179 def same[T: (int, str)](a: T | None, b: T | None) -> bool:
-860 180 return a == b
-f 857 861 179 same
-864 183 def pick[T](c: bool, x: T) -> T | None:
-866 184 return x if c else None
-870 187 def nested[T](x: T | None) -> T | None:
-875 189 return first_or([x])
-f 871 878 187 nested
-881 192 def text[T: (int, str)](x: T | None) -> str:
-886 193 return f"{x} {x!r} " + str(x) + " " + repr(x)
-f 882 891 192 text
-894 202 v.for_each(seen.append)
-f 903 907 202 <lambda>
-f 923 927 202 <lambda>
-932 196 def drive[T](name: str, xs: list[T], show: Callable[[T | None], str]) -> None:
-950 197 v: Vector[T] = Vector()
-952 198 for x in xs:
-954 199 v.append(x)
-957 200 print(name, v.last, v.count_none(), v.at(0) is None, v.at(99) is None)
-964 201 seen: list[T] = []
-966 202 v.for_each(seen.append)
-969 203 print(" seen", len(seen), show(v.at(1)), show(v.at(99)))
-976 204 n = 0
-977 205 while v.first != v.last:
-978 206 o = v.remove_first()
-979 207 if o is None:
-980 208 n += 100
-982 210 n += 1
-986 211 print(" removed", n, v.remove_first() is None, v.count_none())
-990 212 h: Node[T] | None = None
-991 213 for i, x in enumerate(xs):
-999 214 h = Node(x, pick(i % 2 == 0, x), h)
-1002 215 while h is not None:
-1004 216 print(" node", show(h.value), show(h.other), show(h.either()), h.other is None)
-1010 217 h = h.next
-1013 218 m: Map[T] = Map()
-1014 219 for i, x in enumerate(xs):
-1022 220 m.put("k" * i, x)
-1028 221 print(" map", show(m.get("")), show(m.get("k")), show(m.get("none")), show(m.get("none", xs[0])))
-1042 222 print(" dict", show(m.from_dict("k")), show(m.from_dict("none")), show(m.take("k")), show(m.take("k")))
-1054 223 print(" first", show(first_or(xs)), show(first_or(xs[:0])), show(first_or(xs[:0], xs[0])), has(xs), has(xs[:0]))
-1072 224 print(" pairs", [(show(x), i) for x, i in pairs(xs)[:3]])
-1085 225 print(" spaced", [x is None for x in spaced(xs)])
-1095 226 print(" last", show(last_seen(xs)), show(last_seen(xs[:0])))
-1103 227 print(" nested", show(nested(xs[0])), show(nested(first_or(xs[:0]))))
-f 933 1114 196 drive
-1126 264 drive("Obj", [Obj(1), Obj(2), Obj(3)], lambda x: repr(x))
-1133 265 drive("Eq", [Eq(1), Eq(2), Eq(1)], lambda x: repr(x))
-1140 266 drive("int", [7, 0, 1 << 70], lambda x: repr(x))
-1147 267 drive("str", ["a", "", "ccc"], lambda x: repr(x))
-1154 268 drive("float", [0.0, 1.5], lambda x: repr(x))
-1161 269 drive("bool", [False, True], lambda x: repr(x))
-1168 270 drive("Color", [Color.RED, Color.BLUE], lambda x: repr(x))
-1175 271 drive("Pt", [Pt(1, 2.0), Pt(3, 4.0)], lambda x: repr(x))
-1182 272 drive("list", [[1], [2, 3]], lambda x: repr(x))
-1189 274 drive("int | None", some, lambda x: repr(x))
-1196 276 drive("Eq | None", objs, lambda x: repr(x))
-1203 278 drive("int | str", mixed, lambda x: repr(x))
-1210 280 drive("int | str | None", three, lambda x: repr(x))
-1217 282 print(through(Eq(1), lambda x: "none" if x is None else str(x.v)), through(maybe_int(0), lambda x: "none" if x is None else str(x)))
+261 58 self.storage.append(None)
+265 59 self.storage[self.last] = x
+266 60 self.last += 1
+f 245 267 55 append
+270 62 def remove_first(self) -> T | None:
+274 63 if self.first == self.last:
+275 64 return None
+277 65 self.first += 1
+279 66 x = self.storage[self.first - 1]
+282 67 self.storage[self.first - 1] = None
+283 68 return x
+f 271 284 62 remove_first
+287 70 def for_each(self, f: Callable[[T], None]) -> None:
+295 71 for i in range(self.first, self.last):
+301 72 e = self.storage[i]
+304 73 if e is not None:
+305 74 f(e)
+f 288 310 70 for_each
+313 76 def count_none(self) -> int:
+318 77 return sum(1 for e in self.storage if e is None)
+f 314 325 76 count_none
+341 80 class Node[T]:
+g 365
+371 81 def __init__(self, value: T, other: T | None, next: "Node[T] | None") -> None:
+373 82 self.value = value
+374 83 self.other = other
+375 84 self.next = next
+379 86 def either(self) -> T:
+383 88 if self.other is not None:
+385 89 return self.other
+388 90 return self.value
+f 380 389 86 either
+392 92 def __repr__(self) -> str:
+398 93 return f"Node({self.value!r}, {self.other!r}, {self.other})"
+f 393 403 92 __repr__
+419 96 class Entry[V]:
+434 97 def __init__(self, key: str, value: V | None, next: "Entry[V] | None") -> None:
+436 98 self.key = key
+437 99 self.value = value
+438 100 self.next = next
+455 103 class Map[V]:
+484 104 def __init__(self) -> None:
+488 105 self.buckets: list[Entry[V] | None] = []
+489 106 for _ in range(4):
+490 107 self.buckets.append(None)
+493 108 self.plain: dict[str, V] = {}
+f 485 494 104 __init__
+497 110 def slot(self, key: str) -> int:
+502 111 return len(key) % len(self.buckets)
+f 498 507 110 slot
+510 113 def get(self, key: str, otherwise: V | None = None) -> V | None:
+515 114 e = self.buckets[self.slot(key)]
+520 115 while e is not None:
+521 116 if e.key == key:
+522 117 return e.value
+524 118 e = e.next
+526 119 return otherwise
+f 511 527 113 get
+530 121 def put(self, key: str, value: V) -> None:
+535 122 i = self.slot(key)
+538 123 self.buckets[i] = Entry(key, value, self.buckets[i])
+541 124 self.plain[key] = value
+f 531 542 121 put
+545 126 def from_dict(self, key: str) -> V | None:
+550 127 return self.plain.get(key)
+f 546 552 126 from_dict
+555 129 def take(self, key: str) -> V | None:
+560 130 return self.plain.pop(key, None)
+f 556 562 129 take
+578 134 class Held[T]:
+g 611
+g 621
+g 627
+648 161 def spaced[T](xs: list[T]) -> Iterator[T | None]:
+690 162 for x in xs:
+696 163 yield x
+701 164 yield None
+c 681 710 161 spaced
+751 140 def first_or[T](xs: list[T], d: T | None = None) -> T | None:
+755 141 for x in xs:
+756 142 return x
+758 143 return d
+f 752 759 140 first_or
+762 146 def has[T](xs: list[T]) -> bool:
+767 147 return first_or(xs) is not None
+f 763 769 146 has
+772 150 def through[T](x: T | None, f: Callable[[T | None], str]) -> str:
+777 151 return f(x)
+f 773 779 150 through
+782 154 def pairs[T](xs: list[T]) -> list[tuple[T | None, int]]:
+786 155 out: list[tuple[T | None, int]] = [(None, -1)]
+787 156 for i, x in enumerate(xs):
+792 157 out.append((x, i))
+794 158 return out
+f 783 795 154 pairs
+798 170 def look(x: T) -> None:
+808 172 seen = x
+817 167 def last_seen[T](xs: list[T]) -> T | None:
+823 168 seen: T | None = None
+825 170 def look(x: T) -> None:
+827 174 for x in xs:
+829 175 look(x)
+831 176 return seen
+f 818 832 167 last_seen
+836 179 def same[T: (int, str)](a: T | None, b: T | None) -> bool:
+840 180 return a == b
+f 837 841 179 same
+843 179 def same[T: (int, str)](a: T | None, b: T | None) -> bool:
+847 180 return a == b
+f 844 848 179 same
+851 183 def pick[T](c: bool, x: T) -> T | None:
+853 184 return x if c else None
+857 187 def nested[T](x: T | None) -> T | None:
+862 189 return first_or([x])
+f 858 865 187 nested
+868 192 def text[T: (int, str)](x: T | None) -> str:
+873 193 return f"{x} {x!r} " + str(x) + " " + repr(x)
+f 869 878 192 text
+881 202 v.for_each(seen.append)
+f 890 894 202 <lambda>
+f 910 914 202 <lambda>
+919 196 def drive[T](name: str, xs: list[T], show: Callable[[T | None], str]) -> None:
+933 197 v: Vector[T] = Vector()
+935 198 for x in xs:
+937 199 v.append(x)
+940 200 print(name, v.last, v.count_none(), v.at(0) is None, v.at(99) is None)
+947 201 seen: list[T] = []
+949 202 v.for_each(seen.append)
+952 203 print(" seen", len(seen), show(v.at(1)), show(v.at(99)))
+959 204 n = 0
+960 205 while v.first != v.last:
+961 206 o = v.remove_first()
+962 207 if o is None:
+963 208 n += 100
+965 210 n += 1
+969 211 print(" removed", n, v.remove_first() is None, v.count_none())
+973 212 h: Node[T] | None = None
+974 213 for i, x in enumerate(xs):
+982 214 h = Node(x, pick(i % 2 == 0, x), h)
+985 215 while h is not None:
+987 216 print(" node", show(h.value), show(h.other), show(h.either()), h.other is None)
+993 217 h = h.next
+996 218 m: Map[T] = Map()
+997 219 for i, x in enumerate(xs):
+1005 220 m.put("k" * i, x)
+1010 221 print(" map", show(m.get("")), show(m.get("k")), show(m.get("none")), show(m.get("none", xs[0])))
+1024 222 print(" dict", show(m.from_dict("k")), show(m.from_dict("none")), show(m.take("k")), show(m.take("k")))
+1036 223 print(" first", show(first_or(xs)), show(first_or(xs[:0])), show(first_or(xs[:0], xs[0])), has(xs), has(xs[:0]))
+1054 224 print(" pairs", [(show(x), i) for x, i in pairs(xs)[:3]])
+1066 225 print(" spaced", [x is None for x in spaced(xs)])
+1076 226 print(" last", show(last_seen(xs)), show(last_seen(xs[:0])))
+1083 227 print(" nested", show(nested(xs[0])), show(nested(first_or(xs[:0]))))
+f 920 1094 196 drive
+1106 264 drive("Obj", [Obj(1), Obj(2), Obj(3)], lambda x: repr(x))
+1113 265 drive("Eq", [Eq(1), Eq(2), Eq(1)], lambda x: repr(x))
+1120 266 drive("int", [7, 0, 1 << 70], lambda x: repr(x))
+1127 267 drive("str", ["a", "", "ccc"], lambda x: repr(x))
+1134 268 drive("float", [0.0, 1.5], lambda x: repr(x))
+1141 269 drive("bool", [False, True], lambda x: repr(x))
+1148 270 drive("Color", [Color.RED, Color.BLUE], lambda x: repr(x))
+1155 271 drive("Pt", [Pt(1, 2.0), Pt(3, 4.0)], lambda x: repr(x))
+1162 272 drive("list", [[1], [2, 3]], lambda x: repr(x))
+1169 274 drive("int | None", some, lambda x: repr(x))
+1176 276 drive("Eq | None", objs, lambda x: repr(x))
+1183 278 drive("int | str", mixed, lambda x: repr(x))
+1190 280 drive("int | str | None", three, lambda x: repr(x))
+1197 282 print(through(Eq(1), lambda x: "none" if x is None else str(x.v)), through(maybe_int(0), lambda x: "none" if x is None else str(x)))
 file generic_optional.impl.cpp generic_optional.py
 28 9 def __init__(self, v: int) -> None:
 30 10 self.v = v
@@ -210,96 +210,96 @@ g 83
 95 234 def maybe_int(n: int) -> int | None:
 97 235 return n if n else None
 101 238 def garbage() -> None:
-108 240 v: Vector[Obj] = Vector()
-109 241 held: list[Held[Eq]] = []
-111 242 for i in range(300):
-114 243 v.append(Obj(i))
-115 244 o = v.at(i)
-116 245 if o is not None:
-118 246 o.peer = first_or([Obj(-i)])
-122 247 held.append(Held(Eq(i), (Eq(i + 1), i), [Eq(i + 2), None]))
-127 248 t = 0
-128 249 while True:
-129 250 o = v.remove_first()
-130 251 if o is None:
-131 252 break
-133 253 p = o.peer
-134 254 t += o.v - (p.v if p is not None else 0)
-137 255 for h in held:
-138 256 a, b = h.pair
-141 257 c = h.more[0]
-144 258 if h.value is not None and a is not None and c is not None:
-146 259 t += h.value.v + a.v + c.v + b
-152 260 print("garbage", t)
-f 102 153 238 garbage
-155 264 drive("Obj", [Obj(1), Obj(2), Obj(3)], lambda x: repr(x))
-f 156 162 264 <lambda>
-164 265 drive("Eq", [Eq(1), Eq(2), Eq(1)], lambda x: repr(x))
-f 165 171 265 <lambda>
-173 266 drive("int", [7, 0, 1 << 70], lambda x: repr(x))
-f 174 181 266 <lambda>
-183 267 drive("str", ["a", "", "ccc"], lambda x: repr(x))
-f 184 188 267 <lambda>
-190 268 drive("float", [0.0, 1.5], lambda x: repr(x))
-f 191 195 268 <lambda>
-197 269 drive("bool", [False, True], lambda x: repr(x))
-f 198 202 269 <lambda>
-204 270 drive("Color", [Color.RED, Color.BLUE], lambda x: repr(x))
-f 205 209 270 <lambda>
-211 271 drive("Pt", [Pt(1, 2.0), Pt(3, 4.0)], lambda x: repr(x))
-f 212 219 271 <lambda>
-221 272 drive("list", [[1], [2, 3]], lambda x: repr(x))
-f 222 229 272 <lambda>
-231 274 drive("int | None", some, lambda x: repr(x))
-f 232 239 274 <lambda>
-241 276 drive("Eq | None", objs, lambda x: repr(x))
-f 242 248 276 <lambda>
-250 278 drive("int | str", mixed, lambda x: repr(x))
-f 251 258 278 <lambda>
-260 280 drive("int | str | None", three, lambda x: repr(x))
-f 261 268 280 <lambda>
-270 282 print(through(Eq(1), lambda x: "none" if x is None else str(x.v)), through(maybe_int(0), lambda x: "none" if x is None else str(x)))
-f 271 283 282 <lambda>
-f 286 298 282 <lambda>
-301 263 def main() -> None:
-325 264 drive("Obj", [Obj(1), Obj(2), Obj(3)], lambda x: repr(x))
-330 265 drive("Eq", [Eq(1), Eq(2), Eq(1)], lambda x: repr(x))
-335 266 drive("int", [7, 0, 1 << 70], lambda x: repr(x))
-342 267 drive("str", ["a", "", "ccc"], lambda x: repr(x))
-346 268 drive("float", [0.0, 1.5], lambda x: repr(x))
-350 269 drive("bool", [False, True], lambda x: repr(x))
-354 270 drive("Color", [Color.RED, Color.BLUE], lambda x: repr(x))
-358 271 drive("Pt", [Pt(1, 2.0), Pt(3, 4.0)], lambda x: repr(x))
-362 272 drive("list", [[1], [2, 3]], lambda x: repr(x))
-365 273 some: list[int | None] = [None, 5, None, 0]
-367 274 drive("int | None", some, lambda x: repr(x))
-369 275 objs: list[Eq | None] = [Eq(4), None, None]
-370 276 drive("Eq | None", objs, lambda x: repr(x))
-371 277 mixed: list[int | str] = ["s", 3, "t"]
-374 278 drive("int | str", mixed, lambda x: repr(x))
-376 279 three: list[int | str | None] = [None, "s", 3]
-380 280 drive("int | str | None", three, lambda x: repr(x))
-383 281 print(has(some), has([Obj(1)]), first_or(some) is None, first_or([Obj(3)]) is None)
-394 282 print(through(Eq(1), lambda x: "none" if x is None else str(x.v)), through(maybe_int(0), lambda x: "none" if x is None else str(x)))
-403 283 print({first_or([Pt(1, 2.0)]): 1, first_or([Pt(1, 2.0)][:0]): 2}, {first_or([1]): 1, first_or([2][:0]): 2}[None])
-418 284 f = first_or([negated])
-426 285 print(f is None, f(-3) if f is not None else 0)
-428 286 print(same(1, 1), same(1, None), same(None, "a"), same("a", "b"), same("a", "a"))
-440 287 print(text(3), text("a"), text(first_or(["a"][:0])))
-448 288 held: Held[Eq] = Held(Eq(1), (None, 1), [Eq(2), None])
-452 289 print(held)
-454 290 held.value = None
-455 291 other: Held[Eq] = Held(None, (None, 1), [Eq(2), None])
-458 292 print(held, held == other)
-460 293 other.value = Eq(1)
-461 294 print(held == other)
-462 295 ints: Held[int] = Held(3, (4, 1), [None, 5])
-466 296 floats: Held[float] = Held(3.0, (0.5, 1), [None, 1e30])
-471 297 colors: Held[Color] = Held(Color.RED, (Color.BLUE, 1), [None, Color.RED])
-476 298 print(floats, colors)
-478 299 strs: Held[str] = Held("a", (None, 1))
-483 300 print(ints, strs, Node(Eq(1), None, None), [Node("a", "b", None)], Node(1.5, 2.5, None), Node(Color.RED, None, None), Node([1], [2], None))
-503 301 garbage()
-f 302 504 263 main
-507 304 main()
-f 508 512 1 <module>
+106 240 v: Vector[Obj] = Vector()
+107 241 held: list[Held[Eq]] = []
+109 242 for i in range(300):
+112 243 v.append(Obj(i))
+113 244 o = v.at(i)
+114 245 if o is not None:
+116 246 o.peer = first_or([Obj(-i)])
+120 247 held.append(Held(Eq(i), (Eq(i + 1), i), [Eq(i + 2), None]))
+125 248 t = 0
+126 249 while True:
+127 250 o = v.remove_first()
+128 251 if o is None:
+129 252 break
+131 253 p = o.peer
+132 254 t += o.v - (p.v if p is not None else 0)
+134 255 for h in held:
+135 256 a, b = h.pair
+138 257 c = h.more[0]
+141 258 if h.value is not None and a is not None and c is not None:
+143 259 t += h.value.v + a.v + c.v + b
+148 260 print("garbage", t)
+f 102 149 238 garbage
+151 264 drive("Obj", [Obj(1), Obj(2), Obj(3)], lambda x: repr(x))
+f 152 158 264 <lambda>
+160 265 drive("Eq", [Eq(1), Eq(2), Eq(1)], lambda x: repr(x))
+f 161 167 265 <lambda>
+169 266 drive("int", [7, 0, 1 << 70], lambda x: repr(x))
+f 170 177 266 <lambda>
+179 267 drive("str", ["a", "", "ccc"], lambda x: repr(x))
+f 180 184 267 <lambda>
+186 268 drive("float", [0.0, 1.5], lambda x: repr(x))
+f 187 191 268 <lambda>
+193 269 drive("bool", [False, True], lambda x: repr(x))
+f 194 198 269 <lambda>
+200 270 drive("Color", [Color.RED, Color.BLUE], lambda x: repr(x))
+f 201 205 270 <lambda>
+207 271 drive("Pt", [Pt(1, 2.0), Pt(3, 4.0)], lambda x: repr(x))
+f 208 215 271 <lambda>
+217 272 drive("list", [[1], [2, 3]], lambda x: repr(x))
+f 218 225 272 <lambda>
+227 274 drive("int | None", some, lambda x: repr(x))
+f 228 235 274 <lambda>
+237 276 drive("Eq | None", objs, lambda x: repr(x))
+f 238 244 276 <lambda>
+246 278 drive("int | str", mixed, lambda x: repr(x))
+f 247 254 278 <lambda>
+256 280 drive("int | str | None", three, lambda x: repr(x))
+f 257 264 280 <lambda>
+266 282 print(through(Eq(1), lambda x: "none" if x is None else str(x.v)), through(maybe_int(0), lambda x: "none" if x is None else str(x)))
+f 267 280 282 <lambda>
+f 283 295 282 <lambda>
+298 263 def main() -> None:
+304 264 drive("Obj", [Obj(1), Obj(2), Obj(3)], lambda x: repr(x))
+328 265 drive("Eq", [Eq(1), Eq(2), Eq(1)], lambda x: repr(x))
+333 266 drive("int", [7, 0, 1 << 70], lambda x: repr(x))
+340 267 drive("str", ["a", "", "ccc"], lambda x: repr(x))
+344 268 drive("float", [0.0, 1.5], lambda x: repr(x))
+348 269 drive("bool", [False, True], lambda x: repr(x))
+352 270 drive("Color", [Color.RED, Color.BLUE], lambda x: repr(x))
+356 271 drive("Pt", [Pt(1, 2.0), Pt(3, 4.0)], lambda x: repr(x))
+360 272 drive("list", [[1], [2, 3]], lambda x: repr(x))
+363 273 some: list[int | None] = [None, 5, None, 0]
+365 274 drive("int | None", some, lambda x: repr(x))
+367 275 objs: list[Eq | None] = [Eq(4), None, None]
+368 276 drive("Eq | None", objs, lambda x: repr(x))
+369 277 mixed: list[int | str] = ["s", 3, "t"]
+372 278 drive("int | str", mixed, lambda x: repr(x))
+374 279 three: list[int | str | None] = [None, "s", 3]
+378 280 drive("int | str | None", three, lambda x: repr(x))
+381 281 print(has(some), has([Obj(1)]), first_or(some) is None, first_or([Obj(3)]) is None)
+392 282 print(through(Eq(1), lambda x: "none" if x is None else str(x.v)), through(maybe_int(0), lambda x: "none" if x is None else str(x)))
+401 283 print({first_or([Pt(1, 2.0)]): 1, first_or([Pt(1, 2.0)][:0]): 2}, {first_or([1]): 1, first_or([2][:0]): 2}[None])
+416 284 f = first_or([negated])
+424 285 print(f is None, f(-3) if f is not None else 0)
+426 286 print(same(1, 1), same(1, None), same(None, "a"), same("a", "b"), same("a", "a"))
+438 287 print(text(3), text("a"), text(first_or(["a"][:0])))
+446 288 held: Held[Eq] = Held(Eq(1), (None, 1), [Eq(2), None])
+450 289 print(held)
+452 290 held.value = None
+453 291 other: Held[Eq] = Held(None, (None, 1), [Eq(2), None])
+456 292 print(held, held == other)
+458 293 other.value = Eq(1)
+459 294 print(held == other)
+460 295 ints: Held[int] = Held(3, (4, 1), [None, 5])
+464 296 floats: Held[float] = Held(3.0, (0.5, 1), [None, 1e30])
+468 297 colors: Held[Color] = Held(Color.RED, (Color.BLUE, 1), [None, Color.RED])
+472 298 print(floats, colors)
+474 299 strs: Held[str] = Held("a", (None, 1))
+479 300 print(ints, strs, Node(Eq(1), None, None), [Node("a", "b", None)], Node(1.5, 2.5, None), Node(Color.RED, None, None), Node([1], [2], None))
+499 301 garbage()
+f 299 500 263 main
+503 304 main()
+f 504 508 1 <module>

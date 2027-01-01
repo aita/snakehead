@@ -1375,7 +1375,7 @@ def wrapping(snakehead: Path, toolchains: list[str], part: shard.Shard, bits: st
                 refused += known
                 failed += not known
                 if not known:
-                    print(f"BUILD FAILED {program} ({cc})\n{b.stdout[-2000:]}{b.stderr[-2000:]}")
+                    print(f"BUILD FAILED {program} ({cc})\n{b.stdout[-2000:]}{ends(b.stderr)}")
                 continue
             try:
                 r = subprocess.run([b.stdout.strip().splitlines()[-1], *pargs], capture_output=True, text=True, encoding="utf-8", errors="replace",
@@ -1481,6 +1481,11 @@ def in_parts(n: int) -> int:
     failed = [k for k, p in enumerate(parts, 1) if p.returncode != 0]
     print(f"{n} parts at once: " + (f"**differences found** in {', '.join(f'{k}/{n}' for k in failed)}." if failed else "all equal."))
     return 1 if failed else 0
+
+
+def ends(text: str, most: int = 2000) -> str:
+    """The beginning and the end of a long text: a linker that crashes says why first, and then pages of addresses"""
+    return text if len(text) <= 2 * most else f"{text[:most]}\n[...]\n{text[-most:]}"
 
 
 def main() -> int:

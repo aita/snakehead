@@ -151,6 +151,10 @@ struct Holder : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Base* b);
+    inline void init_fresh_(Base* b)
+    {
+        this->b.fresh(b);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Holder* snk_h_other) const;

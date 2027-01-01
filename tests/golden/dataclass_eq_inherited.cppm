@@ -30,6 +30,10 @@ struct P : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int x);
+    inline void init_fresh_(Int x)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const P* snk_h_other) const;
@@ -46,6 +50,11 @@ struct Q : P {
 
     // (the __init__ @dataclass generates)
     void init_(Int x, Int y);
+    inline void init_fresh_(Int x, Int y)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+        this->y = py::stored_fresh<Int>(this, y);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

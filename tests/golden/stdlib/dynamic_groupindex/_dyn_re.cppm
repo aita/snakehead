@@ -339,7 +339,17 @@ Any compile(Any pattern, Int flags = 0);
 // string.  For each match, the iterator returns a Match object.
 //
 // Empty matches are included in the result.
-SNK_SMALL Any finditer(Any pattern, Any string, Int flags = 0);
+inline SNK_SMALL Any finditer(Any pattern, Any string, Int flags = 0)
+{
+    SNK_LIB_FRAME(Any);
+
+    static constinit const py::dyn::Site site_finditer_1{"finditer"};
+            SNK_ROOTS_IN(py::ctx(), string);
+    // L447: return compile(pattern, flags).finditer(string)
+    Any compile_1 = _dyn_re::compile(pattern, flags);  SNK_CHECK(447);
+    Any tmp_1 = py::dyn::callmethod(site_finditer_1, compile_1, {string});  SNK_CHECK(447);
+    return tmp_1;
+}
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

@@ -40,8 +40,7 @@ void Selfish::run()
     SNK_DEF("run", 11, void);
 
     // L12: self.said.append(f"{self.ident == get_ident()} {self.is_alive()}")
-    list<str> snk_u = py::load(this->said);
-            SNK_ROOTS(this, snk_u, (list<str>) snk_u_1, (str) tmp_2);
+    list<str> snk_u = py::load(this->said);  SNK_ROOTS(this, snk_u, (list<str>) snk_u_1);
     bool tmp_1 = ident() == Optional<Int>{py::some, py::threading::get_ident()};  SNK_GC();
     bool is_alive_1 = is_alive();
     snk_u.append(py::format(tmp_1, " ", is_alive_1));  SNK_DROP(snk_u); SNK_GC();
@@ -50,7 +49,7 @@ void Selfish::run()
     } SNK_EXCEPT(RuntimeError, e) {
         // L16: self.said.append(str(e))
         list<str> snk_u_1 = py::load(this->said);  SNK_KEEP(snk_u_1);
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(16);
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(16); SNK_GC_WITH(tmp_2);
         snk_u_1.append(tmp_2);
     } SNK_END_TRY
 }
@@ -67,14 +66,13 @@ SNK_SMALL str said(BaseException* e)
     SNK_DEF("said", 27, str);
 
     // L29: return "OverflowError" if isinstance(e, OverflowError) else f"{type(e).__name__}: {e}"
-    str value_1;  SNK_ROOTS(e, value_1, (str) tmp_1, (str) tmp_2);
+    str value_1;
     if (py::is<OverflowError>(e)) {
-        value_1 = "OverflowError";  SNK_KEEP(value_1);
-    } else {
-        str tmp_1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(tmp_1); SNK_GC();
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(29);
-        value_1 = py::format(tmp_1, ": ", tmp_2);
-                SNK_KEEP(value_1); SNK_DROP(tmp_1, tmp_2); SNK_GC();
+        value_1 = "OverflowError";
+    } else {  SNK_ROOTS(e, (str) tmp_1);
+        str tmp_1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(tmp_1); SNK_GC_WITH(value_1);
+        str tmp_2 = py::exception_str(e);  SNK_DROP(e); SNK_CHECK(29); SNK_GC_WITH(value_1, tmp_2);
+        value_1 = py::format(tmp_1, ": ", tmp_2);  SNK_DROP(tmp_1); SNK_GC_WITH(value_1);
     }
     return value_1;
 }
@@ -83,21 +81,20 @@ SNK_SMALL str said(BaseException* e)
 void main()
 {
     SNK_DEF("main", 32, void);
-    SNK_ROOTS((py::stack<::snk::threading::Thread>) thread_obj,
-            (py::stack<::snk::threading::Thread>) thread_obj_1,
-            (py::stack<::snk::threading::RLock>) rlock_obj,
-            (py::stack<::snk::threading::Event>) event_obj,
-            (py::stack<::snk::threading::Condition>) condition_obj, (Selfish*) s,
-            (::snk::threading::Lock*) lock, (fn<void()>) _call0_1, (::snk::threading::Thread*) a,
-            (fn<void()>) _call1_1, (::snk::threading::Thread*) b, (fn<void()>) _call1_2,
-            (::snk::threading::Thread*) c, (list<str>) tmp_1, (str) item_1, (str) snk_u,
-            (list<str>) tmp_2, (py::shadow::ErasedWide) held, (::snk::threading::Condition*) cond);
 
-    py::stack<::snk::threading::Thread> thread_obj;  SNK_KEEP(thread_obj);
-    py::stack<::snk::threading::Thread> thread_obj_1;  SNK_KEEP(thread_obj_1);
-    py::stack<::snk::threading::RLock> rlock_obj;  SNK_KEEP(rlock_obj);
-    py::stack<::snk::threading::Event> event_obj;  SNK_KEEP(event_obj);
-    py::stack<::snk::threading::Condition> condition_obj;  SNK_KEEP(condition_obj);
+    py::stack<::snk::threading::Thread> thread_obj;
+    py::stack<::snk::threading::Thread> thread_obj_1;
+    py::stack<::snk::threading::RLock> rlock_obj;
+    py::stack<::snk::threading::Event> event_obj;
+    py::stack<::snk::threading::Condition> condition_obj;
+            SNK_ROOTS((py::stack<::snk::threading::Thread>) thread_obj,
+                    (py::stack<::snk::threading::Thread>) thread_obj_1,
+                    (py::stack<::snk::threading::RLock>) rlock_obj,
+                    (py::stack<::snk::threading::Event>) event_obj,
+                    (py::stack<::snk::threading::Condition>) condition_obj, (Selfish*) s,
+                    (::snk::threading::Lock*) lock, (fn<void()>) _call0_1,
+                    (::snk::threading::Thread*) a, (fn<void()>) _call1_1, (fn<void()>) _call1_2,
+                    (str) item_1, (str) snk_u, (py::shadow::ErasedWide) held);
     for (std::int64_t _ = 0; _ < 50; ) {  SNK_GC_POLL(33);
         const std::int64_t _end_1 = py::range_block_end(_, 50, 1);
         for (; _ < _end_1; _++) {  SNK_GC();
@@ -118,31 +115,29 @@ void main()
     ::snk::threading::Lock* lock = py::init(py::make<::snk::threading::Lock>());  SNK_KEEP(lock);
     // L41: a = Thread(target=nothing, name="")
     fn<void()> _call0_1 = ::snk::threading::_call0<bool>(threads_thread::nothing, false);
-            SNK_KEEP(_call0_1); SNK_GC();
+            SNK_KEEP(_call0_1);
     ::snk::threading::Thread* a = py::init_rooted(py::make<::snk::threading::Thread>(), _call0_1,
             Optional<str>{py::some, ""}, "nothing");
-            SNK_KEEP(a); SNK_DROP(_call0_1); SNK_CHECK_GC(41);
+            SNK_KEEP(a); SNK_DROP(_call0_1); SNK_CHECK(41);
     // L42: b = Thread(target=one, args=("x",), name="mine")
     fn<void()> _call1_1 = ::snk::threading::_call1<str>(threads_thread::one, "x");
-            SNK_KEEP(_call1_1);
+            SNK_KEEP(_call1_1, thread_obj);
     ::snk::threading::Thread* b = py::init_rooted(thread_obj.make(), _call1_1,
-            Optional<str>{py::some, "mine"}, "one");
-            SNK_KEEP(b); SNK_DROP(_call1_1); SNK_CHECK_GC(42);
+            Optional<str>{py::some, "mine"}, "one");  SNK_DROP(_call1_1); SNK_CHECK_GC(42);
     // L43: c = Thread(target=last_part, args=("x",))
     fn<void()> _call1_2 = ::snk::threading::_call1<str>(::snk::textwrap::dedent, "x");
-            SNK_KEEP(_call1_2);
+            SNK_KEEP(_call1_2, thread_obj_1);
     ::snk::threading::Thread* c = py::init_rooted(thread_obj_1.make(), _call1_2,
-            Optional<str>{py::nothing}, "dedent");
-            SNK_KEEP(c); SNK_DROP(_call1_2); SNK_CHECK_GC(43);
+            Optional<str>{py::nothing}, "dedent");  SNK_DROP(_call1_2); SNK_CHECK_GC(43);
     py::store(b, b->name, py::stored<str>(b, py::load(b->name) + "!"));  SNK_GC();
     // L45: print(a.name.split(" ")[-1], b.name, c.name.split(" ")[-1])
-    list<str> tmp_1 = py::load(a->name).split(" ");  SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
+    list<str> tmp_1 = py::load(a->name).split(" ");  SNK_CHECK(45); SNK_GC_WITH(tmp_1);
     str item_1{};
-    SNK_REQUIRE(tmp_1.item(-1, item_1), 45);  SNK_KEEP(item_1); SNK_DROP(tmp_1);
-    str snk_u = py::load(b->name);  SNK_KEEP(snk_u); SNK_DROP(b);
-    list<str> tmp_2 = py::load(c->name).split(" ");  SNK_KEEP(tmp_2); SNK_DROP(c); SNK_CHECK_GC(45);
+    SNK_REQUIRE(tmp_1.item(-1, item_1), 45);  SNK_KEEP(item_1);
+    str snk_u = py::load(b->name);  SNK_KEEP(snk_u);
+    list<str> tmp_2 = py::load(c->name).split(" ");  SNK_CHECK(45); SNK_GC_WITH(tmp_2);
     str item_2{};
-    SNK_REQUIRE(tmp_2.item(-1, item_2), 45);  SNK_DROP(tmp_2);
+    SNK_REQUIRE(tmp_2.item(-1, item_2), 45);
     py::print(item_1, snk_u, item_2);  SNK_DROP(item_1, snk_u); SNK_CHECK_GC(45);
 
     double big = 1e30;
@@ -184,6 +179,7 @@ void main()
                 py::print(said_2);  SNK_CHECK(57);
             } SNK_END_TRY
             SNK_TRY {
+                        SNK_KEEP(rlock_obj);
                 py::init_rooted(rlock_obj.make())->acquire(true, timeout);  SNK_CHECK(59);
             } SNK_EXCEPT_OF(Exception, (ValueError, OverflowError), e) {
                 // L61: print(said(e))
@@ -191,6 +187,7 @@ void main()
                 py::print(said_3);  SNK_CHECK(61);
             } SNK_END_TRY
             SNK_TRY {
+                        SNK_KEEP(event_obj);
                 py::init_rooted(event_obj.make())->wait(Optional<double>{py::some, timeout});
                         SNK_CHECK(63);
             } SNK_EXCEPT_OF(Exception, (ValueError, OverflowError), e) {
@@ -207,11 +204,11 @@ void main()
         // L70: print(said(e))
         str said_5 = threads_thread::said(e);  SNK_CHECK(70);
         py::print(said_5);  SNK_CHECK_GC(70);
-    } SNK_END_TRY
+    } SNK_END_TRY  SNK_KEEP(condition_obj);
     ::snk::threading::Condition* cond =
             py::init_rooted(condition_obj.make(),
             std::variant<::snk::threading::Lock*, ::snk::threading::RLock*, std::monostate>{
-            std::in_place_index<0>, lock});  SNK_KEEP(cond); SNK_GC();
+            std::in_place_index<0>, lock});  SNK_GC();
     SNK_WITH(cond, 72, bool) {
         // L73: print(cond.wait(0.001), lock.locked())
         bool wait_1 = cond->wait(Optional<double>{py::some, 0.001});  SNK_CHECK(73);
@@ -225,7 +222,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 }
 
 // The module's initialisation (threads_thread.py's top): it runs once, at the first import of the

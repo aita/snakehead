@@ -47,23 +47,21 @@ bool Named::eq_(Any other)
     static constexpr py::Function fn_{"__eq__", snk_file_, 9};
     SNK_FRAME(bool);
     SNK_ENTER();
-    py::Unrooted unrooted_;
-            SNK_ROOTS(this, other, (str) tmp_1, (Named*) tmp_2, (Int) tmp_4, (Int) tmp_5);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, other, (str) tmp_1, (Int) tmp_4);
     if (py::any_is_object<Named>(other)) {
         // L11: return self.name == other.name
         str tmp_1 = this->name;  SNK_KEEP(tmp_1);
-        Named* tmp_2 = py::unbox_object<Named>(other, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
-        str tmp_3 = tmp_2->name;  SNK_DROP(tmp_2);
+        Named* tmp_2 = py::unbox_object<Named>(other, nullptr);  SNK_CHECK(11); SNK_GC_WITH(tmp_2);
+        str tmp_3 = tmp_2->name;
         return tmp_1 == tmp_3;
     }
             SNK_GC();
     if (py::any_is_int(other)) {
         // L13: return len(self.name) == other
         Int tmp_4 = py::len(this->name);  SNK_KEEP(tmp_4);
-        Int tmp_5 = py::unbox_int(other, nullptr);  SNK_KEEP(tmp_5); SNK_CHECK_GC(13);
+        Int tmp_5 = py::unbox_int(other, nullptr);  SNK_CHECK(13); SNK_GC_WITH(tmp_5);
         return tmp_4 == tmp_5;
     }
-            SNK_GC();
     // L14: return isinstance(other, str) and other == self.name
     bool and_1 = py::any_is_str(other);  SNK_GC();
     if (and_1) {
@@ -86,11 +84,11 @@ SNK_SMALL bool Louder::eq_(Any other)
 {
     SNK_DEF("__eq__", 21, bool);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, other, (str) tmp_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, other);
     // L22: print("asked of", type(other).__name__)
     str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {other}));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
-    py::print("asked of", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(22);
+            SNK_CHECK(22); SNK_GC_WITH(tmp_1);
+    py::print("asked of", tmp_1);  SNK_CHECK_GC(22);
     // L23: return super().__eq__(other)
     bool _eq_1 = Named::eq_(other);  SNK_CHECK(23);
     return _eq_1;
@@ -109,7 +107,7 @@ SNK_SMALL bool Declines::eq_(Any other)
 {
     SNK_DEF("__eq__", 30, bool);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, other, (str) tmp_2);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, other);
     if (!py::any_is_str(other)) {
         // L32: return NotImplemented
         bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
@@ -118,7 +116,7 @@ SNK_SMALL bool Declines::eq_(Any other)
     }
             SNK_GC();
     // L33: return other == "yes"
-    str tmp_2 = py::unbox_str(other, nullptr);  SNK_KEEP(tmp_2); SNK_DROP(other); SNK_CHECK_GC(33);
+    str tmp_2 = py::unbox_str(other, nullptr);  SNK_DROP(other); SNK_CHECK(33); SNK_GC_WITH(tmp_2);
     return tmp_2 == "yes";
 }
 
@@ -129,21 +127,21 @@ void ask(Any x, list<Any> values)
 
     // L37: print([x == v for v in values], [v == x for v in values], [x != v for v in values])
     list<Any> comp = list<Any>::with_room(py::room_of(values));
-            SNK_ROOTS(x, values, comp, (Any) v, (Any) held37, (list<Any>) comp_2, (Any) v_2,
-                    (Any) held37_2, (list<Any>) comp_3, (Any) v_3, (Any) held37_3);
-    for (Any v : values) {  SNK_KEEP(v); SNK_GC_POLL(37);
+            SNK_ROOTS(x, values, comp, (Any) held37, (list<Any>) comp_2, (Any) held37_2,
+                    (list<Any>) comp_3, (Any) held37_3);
+    for (Any v : values) {  SNK_GC_WITH(v); SNK_POLL(37);
         bool tmp_1 = py::dyn::eq(x, v);  SNK_CHECK(37);
         comp.append(py::box(tmp_1));  SNK_CHECK(37);
     }
     Any held37 = py::box(comp);  SNK_KEEP(held37); SNK_DROP(comp); SNK_GC();
     list<Any> comp_2 = list<Any>::with_room(py::room_of(values));  SNK_KEEP(comp_2);
-    for (Any v_2 : values) {  SNK_KEEP(v_2); SNK_GC_POLL(37);
+    for (Any v_2 : values) {  SNK_GC_WITH(v_2); SNK_POLL(37);
         bool tmp_2 = py::dyn::eq(v_2, x);  SNK_CHECK(37);
         comp_2.append(py::box(tmp_2));  SNK_CHECK(37);
     }
     Any held37_2 = py::box(comp_2);  SNK_KEEP(held37_2); SNK_DROP(comp_2); SNK_GC();
     list<Any> comp_3 = list<Any>::with_room(py::room_of(values));  SNK_KEEP(comp_3);
-    for (Any v_3 : values) {  SNK_KEEP(v_3); SNK_GC_POLL(37);
+    for (Any v_3 : values) {  SNK_GC_WITH(v_3); SNK_POLL(37);
         bool tmp_3 = py::dyn::ne(x, v_3);  SNK_CHECK(37);
         comp_3.append(py::box(tmp_3));  SNK_CHECK(37);
     }
@@ -160,19 +158,18 @@ void snk_h_top()
 
     static constinit const py::dyn::Site site_index_1{"index"};
     static constinit const py::dyn::Site site_count_1{"count"};
-            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
-                    (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) snk_u, (Any) tmp_12,
-                    (Any) tmp_14, (Any) tmp_16, (Any) tmp_18, (Any) tmp_19, (Any) snk_u_1,
-                    (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (Any) held44_4, (Any) tmp_23,
-                    (Any) held44_6, (Any) tmp_24, (Any) tmp_25, (Any) held44_7, (Any) tmp_26,
-                    (Any) tmp_27, (Any) tmp_29, (Any) tmp_30, (Any) tmp_31, (Any) tmp_32,
-                    (Any) tmp_33, (Any) tmp_34);
-    // L40: values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
 
-    Any tmp_1 = py::box(str("one"));  SNK_KEEP(tmp_1); SNK_GC();
-    Any tmp_2 = py::box(str("two"));  SNK_KEEP(tmp_2); SNK_GC();
-    Any tmp_3 = py::box(Int(3));  SNK_KEEP(tmp_3); SNK_GC();
-    Any tmp_4 = py::box(3.0);  SNK_KEEP(tmp_4); SNK_GC();
+    // L40: values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
+    Any tmp_1 = py::box(str("one"));  SNK_GC_WITH(tmp_1);
+    Any tmp_2 = py::box(str("two"));  SNK_GC_WITH(tmp_1, tmp_2);
+    Any tmp_3 = py::box(Int(3));  SNK_GC_WITH(tmp_1, tmp_2, tmp_3);
+    Any tmp_4 = py::box(3.0);  SNK_GC_WITH(tmp_1, tmp_2, tmp_3, tmp_4);
+            SNK_ROOTS(tmp_1, tmp_2, tmp_3, tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7,
+                    (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) snk_u, (Any) tmp_12, (Any) tmp_14,
+                    (Any) tmp_16, (Any) tmp_18, (Any) tmp_19, (Any) snk_u_1, (Any) tmp_20,
+                    (Any) held44_4, (Any) held44_6, (Any) tmp_24, (Any) tmp_25, (Any) held44_7,
+                    (Any) tmp_26, (Any) tmp_29, (Any) tmp_30, (Any) tmp_31, (Any) tmp_32,
+                    (Any) tmp_33, (Any) tmp_34);
     Any tmp_5 = Any();  SNK_KEEP(tmp_5); SNK_GC();
     Any tmp_6 = py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))});
             SNK_KEEP(tmp_6); SNK_GC();
@@ -206,16 +203,14 @@ void snk_h_top()
     Any snk_u_1 = py::box(str("one"));  SNK_KEEP(snk_u_1); SNK_GC();
     Any tmp_20 = py::box(dyn_eq_object::x);  SNK_KEEP(tmp_20); SNK_CHECK_GC(44);
     Any tmp_21 = py::dyn::run(py::dyn::Op(49), "dict_of", {tmp_20, py::box(Int(1))});
-            SNK_KEEP(tmp_21);
             SNK_DROP(snk_u, tmp_1, tmp_10, tmp_12, tmp_14, tmp_16, tmp_18, tmp_19);
             SNK_DROP(tmp_2, tmp_20, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8); SNK_DROP(tmp_9);
-            SNK_CHECK_GC(44);
-    bool held44_3 = py::dyn::is_in(snk_u_1, tmp_21);  SNK_DROP(snk_u_1, tmp_21); SNK_CHECK(44);
-    Any tmp_22 = py::box(dyn_eq_object::x);  SNK_KEEP(tmp_22); SNK_CHECK_GC(44);
-    Any held44_4 = py::dyn::literal_item(tmp_22, "one", 7);
-            SNK_KEEP(held44_4); SNK_DROP(tmp_22); SNK_CHECK_GC(44);
-    Any tmp_23 = py::box(dyn_eq_object::x);  SNK_KEEP(tmp_23); SNK_CHECK_GC(44);
-    bool held44_5 = py::dyn::in_literal_set(tmp_23, "one");  SNK_DROP(tmp_23); SNK_CHECK_GC(44);
+            SNK_CHECK(44); SNK_GC_WITH(tmp_21);
+    bool held44_3 = py::dyn::is_in(snk_u_1, tmp_21);  SNK_DROP(snk_u_1); SNK_CHECK(44);
+    Any tmp_22 = py::box(dyn_eq_object::x);  SNK_CHECK(44); SNK_GC_WITH(tmp_22);
+    Any held44_4 = py::dyn::literal_item(tmp_22, "one", 7);  SNK_KEEP(held44_4); SNK_CHECK_GC(44);
+    Any tmp_23 = py::box(dyn_eq_object::x);  SNK_CHECK(44); SNK_GC_WITH(tmp_23);
+    bool held44_5 = py::dyn::in_literal_set(tmp_23, "one");  SNK_CHECK_GC(44);
     Any held44_6 = py::dyn::callmethod(site_index_1, py::box(list<Any>{Any(), py::box(str("one"))}),
             {py::box(dyn_eq_object::x)});  SNK_KEEP(held44_6); SNK_CHECK_GC(44);
     Any tmp_24 = py::box(str("one"));  SNK_KEEP(tmp_24); SNK_GC();
@@ -229,9 +224,8 @@ void snk_h_top()
     dyn_eq_object::ask(tmp_26, list<Any>{py::box(str("one")), py::box(Int(3)), Any()});
             SNK_DROP(tmp_26); SNK_CHECK_GC(45);
     // L46: print(Louder("two") in ["one", "two"])
-    Any tmp_27 = py::box(py::init(py::make<Louder>(), "two"));  SNK_KEEP(tmp_27); SNK_CHECK_GC(46);
-    bool tmp_28 = py::dyn::in_literal_list(tmp_27, "one", "two");
-            SNK_DROP(tmp_27); SNK_CHECK_GC(46);
+    Any tmp_27 = py::box(py::init(py::make<Louder>(), "two"));  SNK_CHECK(46); SNK_GC_WITH(tmp_27);
+    bool tmp_28 = py::dyn::in_literal_list(tmp_27, "one", "two");  SNK_CHECK_GC(46);
     py::print(tmp_28);  SNK_GC();
     dyn_eq_object::d = py::stored_global<Declines*>(py::make<Declines>());
     // L48: ask(d, ["yes", "no", 1, None, d])

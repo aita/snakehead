@@ -64,9 +64,9 @@ SNK_SMALL Any Adder::snk_u_ZuZucall_Zu(Any n)
     }
     static constexpr py::Function fn_{"__call__", snk_file_, 54};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this, n, (Any) tmp_1);
+    SNK_ENTER();  SNK_ROOTS(this, n);
     // L55: return n + self.k
-    Any tmp_1 = py::dyn::add(n, py::box(this->k));  SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(55);
+    Any tmp_1 = py::dyn::add(n, py::box(this->k));  SNK_DROP(n); SNK_CHECK(55); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -107,9 +107,9 @@ SNK_SMALL Any Adder::by(Any n, Any m)
     }
     static constexpr py::Function fn_{"by", snk_file_, 57};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this, n, m, (Any) tmp_1);
+    SNK_ENTER();  SNK_ROOTS(this, n, m);
     // L58: return n * self.k + m
-    Any tmp_1 = py::dyn::mul(n, py::box(this->k));  SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(58);
+    Any tmp_1 = py::dyn::mul(n, py::box(this->k));  SNK_DROP(n); SNK_CHECK(58); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::add(tmp_1, m);  SNK_CHECK(58);
     return tmp_2;
 }
@@ -117,11 +117,11 @@ SNK_SMALL Any Adder::by(Any n, Any m)
 // L8: def twice(f: Callable[[int], int], x: int) -> int:
 SNK_SMALL Int twice(fn<Int(Int)> f, Int x)
 {
-    SNK_DEF("twice", 8, Int);  SNK_ROOTS(f, (Int) result_1, (Int) result_2);
+    SNK_DEF("twice", 8, Int);  SNK_ROOTS(f);
 
     // L9: return f(f(x)) + 1
-    Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(9);
-    Int result_2 = f(result_1);  SNK_KEEP(result_2); SNK_DROP(f); SNK_CHECK_GC(9);
+    Int result_1 = f(x);  SNK_CHECK(9); SNK_GC_WITH(result_1);
+    Int result_2 = f(result_1);  SNK_DROP(f); SNK_CHECK(9); SNK_GC_WITH(result_2);
     return result_2 + 1;
 }
 
@@ -131,8 +131,8 @@ str join(fn<str(str, double)> f, list<str> xs)
     SNK_DEF("join", 12, str);
 
     // L13: return ", ".join([f(x, 0.5) for x in xs])
-    list<str> comp = list<str>::with_room(py::room_of(xs));  SNK_ROOTS(f, xs, comp, (str) x);
-    for (str x : xs) {  SNK_KEEP(x); SNK_GC_POLL(13);
+    list<str> comp = list<str>::with_room(py::room_of(xs));  SNK_ROOTS(f, xs, comp);
+    for (str x : xs) {  SNK_GC_WITH(x); SNK_POLL(13);
         str result_1 = f(x, 0.5);  SNK_CHECK(13);
         comp.append(result_1);
     }
@@ -155,11 +155,12 @@ SNK_SMALL Int maybe(fn<Int(list<Int>)> f)
     SNK_DEF("maybe", 21, Int);
 
     // L22: return -1 if f is None else f([1, 2, 3])
-    Int value_1;  SNK_ROOTS(f, (Int) result_1);
+    Int value_1;
     if (f == none) {
         value_1 = Int(-1);
-    } else {
-        Int result_1 = f(list<Int>{1, 2, 3});  SNK_KEEP(result_1); SNK_CHECK_GC(22);
+    } else {  SNK_ROOTS(f);
+        Int result_1 = f(list<Int>{1, 2, 3});
+                SNK_DROP(f); SNK_CHECK(22); SNK_GC_WITH(value_1, result_1);
         value_1 = result_1;
     }
     return value_1;
@@ -192,20 +193,20 @@ SNK_SMALL Any add(Any n)
     }
     static constexpr py::Function fn_{"add", snk_file_, 29};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(n, (Any) tmp_1);
+    SNK_ENTER();  SNK_ROOTS(n);
     // L30: return n + 1
-    Any tmp_1 = py::dyn::add(n, py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(30);
+    Any tmp_1 = py::dyn::add(n, py::box(Int(1)));  SNK_DROP(n); SNK_CHECK(30); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 // L33: def total(xs):
 SNK_SMALL Any total(Any xs)
 {
-    SNK_DEF("total", 33, Any);  SNK_ROOTS(xs, (Any) tmp_1);
+    SNK_DEF("total", 33, Any);  SNK_ROOTS(xs);
 
     // L34: return sum(xs)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sum", {xs});
-            SNK_KEEP(tmp_1); SNK_DROP(xs); SNK_CHECK_GC(34);
+            SNK_DROP(xs); SNK_CHECK(34); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -233,22 +234,22 @@ Int lambda_closure_0::operator()(Int n)
 
 Any lambda_closure_1::operator()(Any n)
 {
-    SNK_DEF("<lambda>", 65, Any);  SNK_ROOTS(n, (Any) tmp_1);
+    SNK_DEF("<lambda>", 65, Any);  SNK_ROOTS(n);
 
     // L65: n * 2
-    Any tmp_1 = py::dyn::mul(n, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(65);
+    Any tmp_1 = py::dyn::mul(n, py::box(Int(2)));  SNK_DROP(n); SNK_CHECK(65); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_2::operator()(Any s, Any x)
 {
-    SNK_DEF("<lambda>", 66, Any);  SNK_ROOTS(s, x, (str) tmp_1, (Any) tmp_2);
+    SNK_DEF("<lambda>", 66, Any);  SNK_ROOTS(s, x, (str) tmp_1);
 
     // L66: s + str(x)
     str tmp_1 = py::dyn::as_str(py::dyn::str_text(x));
             SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(66);
     Any tmp_2 = py::dyn::add(s, py::box(tmp_1));
-            SNK_KEEP(tmp_2); SNK_DROP(s, tmp_1); SNK_CHECK_GC(66);
+            SNK_DROP(s, tmp_1); SNK_CHECK(66); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -280,7 +281,7 @@ void snk_h_top()
                     (Any) tmp_11, (Any) snk_u_1, (Any) tmp_12, (Any) tmp_13, (Any) e_1,
                     (Any) tmp_14, (Any) e_2, (Any) tmp_15, (Any) tmp_16, (Any) m_1, (Any) held73,
                     (Any) m_2, (Any) tmp_17, (Any) held73_2, (Any) m_3, (Any) tmp_18,
-                    (Any) held73_3, (Any) tmp_19, (Any) tmp_20, (Any) tmp_21);
+                    (Any) held73_3, (Any) tmp_19, (Any) tmp_21);
     // L61: t = [twice, 1][0]
 
     Any tmp_1 =
@@ -329,8 +330,8 @@ void snk_h_top()
             SNK_KEEP(held63_3); SNK_CHECK_GC(63);
     py::print_in_turn(held63, held63_2, held63_3);  SNK_CHECK_GC(63);
     // L64: print(twice(lambda n: n + 1, 5))
-    Int twice_1 = dyn_callable_given::twice(lambda_closure_0{}, 5);
-            SNK_KEEP(twice_1); SNK_CHECK(64);
+    Int twice_1 = dyn_callable_given::twice(fn<Int(Int)>::anew(lambda_closure_0{}), 5);
+            SNK_KEEP(twice_1); SNK_CHECK_GC(64);
     py::print(twice_1);  SNK_CHECK_GC(64);
     // L65: print(t(add, 1), t(lambda n: n * 2, 3), t(Adder(4), 1), t(Adder(4).by, 1), t(abs, -3))
     Any tmp_5 =
@@ -343,7 +344,7 @@ void snk_h_top()
             SNK_KEEP(tmp_5); SNK_CHECK_GC(65);
     Any held65 = py::dyn::call(dyn_callable_given::t, {tmp_5, py::box(Int(1))});
             SNK_KEEP(held65); SNK_CHECK_GC(65);
-    Any tmp_6 = py::dyn::function(fn<Any(Any)>(lambda_closure_1{}),
+    Any tmp_6 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_1{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"n", 0, false}};
             static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),
@@ -389,7 +390,7 @@ void snk_h_top()
             if (py::raised()) return Any(); return py::box(f(a0_, a1_)); });
             SNK_KEEP(tmp_9); SNK_CHECK_GC(66);
     Any snk_u = list<Any>{tmp_9, py::box(Int(1))}.unchecked(0);  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_10 = py::dyn::function(fn<Any(Any, Any)>(lambda_closure_2{}),
+    Any tmp_10 = py::dyn::function(fn<Any(Any, Any)>(fn<Any(Any, Any)>::anew(lambda_closure_2{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"s", 0, false}, {"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 2}; return &info; }(),
@@ -422,7 +423,7 @@ void snk_h_top()
     py::dyn::call(e_1, {tmp_14, py::box(Int(4))});  SNK_CHECK_GC(69);
     // L70: e(lambda n: seen.append(-n), 6)
     Any e_2 = dyn_callable_given::e;  SNK_KEEP(e_2);
-    Any tmp_15 = py::dyn::function(fn<Any(Any)>(lambda_closure_3{}),
+    Any tmp_15 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_3{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"n", 0, false}};
             static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),
@@ -484,8 +485,8 @@ void snk_h_top()
                 [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
                 });  SNK_KEEP(tmp_19); SNK_CHECK_GC(75);
         Any tmp_20 = py::dyn::call(dyn_callable_given::t, {tmp_19, py::box(Int(1))});
-                SNK_KEEP(tmp_20); SNK_DROP(tmp_19); SNK_CHECK_GC(75);
-        py::print(tmp_20);  SNK_DROP(tmp_20); SNK_CHECK_GC(75);
+                SNK_DROP(tmp_19); SNK_CHECK(75); SNK_GC_WITH(tmp_20);
+        py::print(tmp_20);  SNK_CHECK_GC(75);
     } SNK_EXCEPT(TypeError) {
         py::print("TypeError");  SNK_GC();
     } SNK_END_TRY

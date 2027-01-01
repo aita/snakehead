@@ -1,46 +1,46 @@
 snakehead-sourcemap 1
 file bound_method_of_field.cppm bound_method_of_field.py
-27 8 class Inner:
-43 20 class Quiet(Inner):
-54 25 class Outer:
-72 37 class Around:
+26 8 class Inner:
+42 20 class Quiet(Inner):
+53 25 class Outer:
+71 37 class Around:
 file bound_method_of_field.impl.cpp bound_method_of_field.py
-25 9 def __init__(self, limit: int) -> None:
-29 10 self.seen: dict[int, bool] = {}
-30 11 self.limit = limit
-f 26 31 9 __init__
-34 13 def ask(self, n: int) -> bool:
-38 14 if n in self.seen:
-39 15 return False
-42 16 self.seen[n] = True
-43 17 return n > self.limit
-f 35 44 13 ask
-47 21 def ask(self, n: int) -> bool:
-49 22 return n <= self.limit
-53 26 def __init__(self, inner: Inner) -> None:
-55 27 self.inner = inner
-59 29 def count(self, xs: list[int]) -> int:
-63 30 ask = self.inner.ask
-65 31 return len([x for x in xs if ask(x)])
-f 60 73 29 count
-76 33 def test(self) -> Callable[[int], bool]:
-80 34 return self.inner.ask
-f 77 81 33 test
-84 38 def __init__(self, outer: Outer) -> None:
-86 39 self.outer = outer
-90 42 def main() -> None:
-108 43 for inner in (Inner(2), Quiet(2)):
-113 44 around = Around(Outer(inner))
-116 45 print(around.outer.count([1, 3, 4, 3]))
-118 46 ask = around.outer.inner.ask
-120 48 around.outer.inner = Inner(100)
-123 49 print(ask(9), around.outer.test()(9), around.outer.inner.ask(101))
-131 50 inners = [Inner(0), Quiet(0)]
-135 51 named = {"a": Inner(1)}
-139 52 of_item, of_value = inners[1].ask, named["a"].ask
-148 53 print(of_item(5), of_value(5), list(map(inners[0].ask, [0, 1, 1])))
-l 158 160
-l 161 162
-f 91 170 42 main
-173 56 main()
-f 174 178 1 <module>
+24 9 def __init__(self, limit: int) -> None:
+28 10 self.seen: dict[int, bool] = {}
+29 11 self.limit = limit
+f 25 30 9 __init__
+33 13 def ask(self, n: int) -> bool:
+37 14 if n in self.seen:
+38 15 return False
+40 16 self.seen[n] = True
+41 17 return n > self.limit
+f 34 42 13 ask
+45 21 def ask(self, n: int) -> bool:
+47 22 return n <= self.limit
+51 26 def __init__(self, inner: Inner) -> None:
+53 27 self.inner = inner
+57 29 def count(self, xs: list[int]) -> int:
+61 30 ask = self.inner.ask
+63 31 return len([x for x in xs if ask(x)])
+f 58 71 29 count
+74 33 def test(self) -> Callable[[int], bool]:
+78 34 return self.inner.ask
+f 75 79 33 test
+82 38 def __init__(self, outer: Outer) -> None:
+84 39 self.outer = outer
+88 42 def main() -> None:
+105 43 for inner in (Inner(2), Quiet(2)):
+110 44 around = Around(Outer(inner))
+112 45 print(around.outer.count([1, 3, 4, 3]))
+114 46 ask = around.outer.inner.ask
+116 48 around.outer.inner = Inner(100)
+119 49 print(ask(9), around.outer.test()(9), around.outer.inner.ask(101))
+127 50 inners = [Inner(0), Quiet(0)]
+131 51 named = {"a": Inner(1)}
+133 52 of_item, of_value = inners[1].ask, named["a"].ask
+140 53 print(of_item(5), of_value(5), list(map(inners[0].ask, [0, 1, 1])))
+l 150 152
+l 153 154
+f 89 162 42 main
+165 56 main()
+f 166 170 1 <module>

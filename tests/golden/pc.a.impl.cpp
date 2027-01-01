@@ -28,7 +28,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     a::snk_h_at = 2;  SNK_ROOTS((Int) load_1);
-    ::snk::pc::b::snk_h_init();  SNK_CHECK_GC(2);
+    ::snk::pc::b::snk_h_init();  SNK_CHECK(2);
 
     a::snk_h_at = 4;
 

@@ -40,17 +40,17 @@ Any f(Any x)
 
     static constinit const py::dyn::Site site_c_1{"c"};
     static constinit const py::dyn::Site site_c_2{"c"};
-    bool matched = false;  SNK_ROOTS(x, (Any) part_object, (Any) tmp_1, (Any) q);
+    bool matched = false;  SNK_ROOTS(x, (Any) part_object);
     if (py::any_is_object<D>(x)) {
         Any part_object = x;  SNK_KEEP(part_object);
         // L16: D(q)
         Any tmp_1 = py::box(py::dyn::hasattr_of(site_c_1, part_object));
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
-        bool tmp_2 = py::dyn::truth(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(16);
+                SNK_CHECK(16); SNK_GC_WITH(tmp_1);
+        bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(16);
         if (tmp_2) {
             Any q = py::dyn::is_exactly<E>(part_object) ? py::box(py::dyn::as_a<E>(part_object)->c)
                     : py::dyn::is_a<D>(part_object) ? py::box(py::dyn::as_a<D>(part_object)->c)
-                    : py::dyn::getattr(site_c_2, part_object);  SNK_KEEP(q); SNK_CHECK_GC(16);
+                    : py::dyn::getattr(site_c_2, part_object);  SNK_CHECK(16); SNK_GC_WITH(q);
             matched = true;
             return q;
         }
@@ -60,7 +60,7 @@ Any f(Any x)
     if (!matched) {
         return Any();
     }
-    py::unreachable();  SNK_GC();
+    py::unreachable();
 }
 
 // L18: def g(x):
@@ -70,12 +70,12 @@ Any g(E* x)
 
     static constinit const py::dyn::Site site_a_1{"a"};
     static constinit const py::dyn::Site site_a_2{"a"};
-    bool matched = false;  SNK_ROOTS((Any) part_object, (Any) tmp_1);
-    Any part_object = py::box(x);  SNK_KEEP(part_object); SNK_GC();
+    bool matched = false;
+    Any part_object = py::box(x);  SNK_GC_WITH(x, part_object);  SNK_ROOTS(part_object);
     // L20: E(q)
     Any tmp_1 = py::box(py::dyn::hasattr_of(site_a_1, part_object));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
-    bool tmp_2 = py::dyn::truth(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(20);
+            SNK_CHECK(20); SNK_GC_WITH(tmp_1);
+    bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(20);
     if (tmp_2) {
         Any q = py::dyn::getattr(site_a_2, part_object);  SNK_CHECK(20);
         matched = true;
@@ -85,7 +85,7 @@ Any g(E* x)
     if (!matched) {
         return Any();
     }
-    py::unreachable();  SNK_GC();
+    py::unreachable();
 }
 
 // L22: def h(x):
@@ -95,12 +95,12 @@ Any h(G* x)
 
     static constinit const py::dyn::Site site_b_1{"b"};
     static constinit const py::dyn::Site site_b_2{"b"};
-    bool matched = false;  SNK_ROOTS((Any) part_object, (Any) tmp_1);
-    Any part_object = py::box(x);  SNK_KEEP(part_object); SNK_GC();
+    bool matched = false;
+    Any part_object = py::box(x);  SNK_GC_WITH(x, part_object);  SNK_ROOTS(part_object);
     // L24: G(q)
     Any tmp_1 = py::box(py::dyn::hasattr_of(site_b_1, part_object));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
-    bool tmp_2 = py::dyn::truth(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(24);
+            SNK_CHECK(24); SNK_GC_WITH(tmp_1);
+    bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(24);
     if (tmp_2) {
         Any q = py::dyn::getattr(site_b_2, part_object);  SNK_CHECK(24);
         matched = true;
@@ -110,7 +110,7 @@ Any h(G* x)
     if (!matched) {
         return Any();
     }
-    py::unreachable();  SNK_GC();
+    py::unreachable();
 }
 
 // dynamic_match_args_dataclass.py's top, which the initialisation runs.
@@ -127,8 +127,6 @@ void snk_h_top()
     dynamic_match_args_dataclass::F = py::stored_global<Any>(py::dyn::unbound());
     dynamic_match_args_dataclass::snk_u_Zudyncls_GZd_ZuZumatch_args_Zu =
             py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS((Any) held26, (Any) held26_2, (Any) tmp_1, (Any) held26_3, (Any) held26_4,
-                    (Any) held26_5);
     dynamic_match_args_dataclass::snk_u_Zudyncls_BaseZd_ZuZumatch_args_Zu =
             py::stored_global<Any>(py::box(
             std::pair<Any, Any>{py::box(str("a")), py::box(str("b"))}));  SNK_GC();
@@ -139,17 +137,17 @@ void snk_h_top()
     dynamic_match_args_dataclass::F = py::stored_global<Any>(py::box(&D::descriptor));  SNK_GC();
     dynamic_match_args_dataclass::snk_u_Zudyncls_GZd_ZuZumatch_args_Zu =
             py::stored_global<Any>(py::box(std::tuple<Any>{py::box(str("b"))}));  SNK_GC();
+            SNK_ROOTS((Any) held26, (Any) held26_2, (Any) held26_3, (Any) held26_4, (Any) held26_5);
     // L26: print(f(D(6)), g(E(7)), f(F(8)), h(G(9)), G.__match_args__)
-    Any held26 = dynamic_match_args_dataclass::f(py::box(py::init_rooted(py::make<D>(), 6)));
+    Any held26 = dynamic_match_args_dataclass::f(py::box(py::init_fresh(py::make<D>(), 6)));
             SNK_KEEP(held26); SNK_CHECK_GC(26);
-    Any held26_2 = dynamic_match_args_dataclass::g(py::init_rooted(py::make<E>(), 7));
-            SNK_KEEP(held26_2); SNK_CHECK_GC(26);
+    Any held26_2 = dynamic_match_args_dataclass::g(py::init_fresh(py::make<E>(), 7));
+            SNK_KEEP(held26_2); SNK_CHECK(26);
     Any tmp_1 = py::dyn::call(dynamic_match_args_dataclass::F, {py::box(Int(8))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
-    Any held26_3 = dynamic_match_args_dataclass::f(tmp_1);
-            SNK_KEEP(held26_3); SNK_DROP(tmp_1); SNK_CHECK(26);
-    Any held26_4 = dynamic_match_args_dataclass::h(py::init_rooted(py::make<G>(), 9));
-            SNK_KEEP(held26_4); SNK_CHECK_GC(26);
+            SNK_CHECK(26); SNK_GC_WITH(tmp_1);
+    Any held26_3 = dynamic_match_args_dataclass::f(tmp_1);  SNK_KEEP(held26_3); SNK_CHECK(26);
+    Any held26_4 = dynamic_match_args_dataclass::h(py::init_fresh(py::make<G>(), 9));
+            SNK_KEEP(held26_4); SNK_CHECK(26);
     Any held26_5 = dynamic_match_args_dataclass::snk_u_Zudyncls_GZd_ZuZumatch_args_Zu;
             SNK_KEEP(held26_5);
     py::print_in_turn(held26, held26_2, held26_3, held26_4, held26_5);

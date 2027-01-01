@@ -147,12 +147,12 @@ Int near_the_end(Int n)
     SNK_DEF_RECURSIVE("near_the_end", 28, Int);
 
     // L30: return n if n > 2**62 else near_the_end(n + 200)
-    Int value_1;  SNK_ROOTS(n, (Int) near_the_end_1);
+    Int value_1;
     if (n > std::int64_t{4611686018427387904}) {
         value_1 = n;
-    } else {
+    } else {  SNK_ROOTS(n);
         Int near_the_end_1 = param_ranges::near_the_end(n + 200);
-                SNK_KEEP(near_the_end_1); SNK_CHECK_GC(30);
+                SNK_DROP(n); SNK_CHECK(30); SNK_GC_WITH(value_1, near_the_end_1);
         value_1 = near_the_end_1;
     }
     return value_1;
@@ -266,11 +266,11 @@ Int fib(std::int64_t n)
     SNK_DEF_RECURSIVE("fib", 85, Int);
 
     // L86: return n if n < 2 else fib(n - 1) + fib(n - 2)
-    Int value_1;  SNK_ROOTS((Int) fib_1);
+    Int value_1;
     if (n < 2) {
         value_1 = py::small(n);
-    } else {
-        Int fib_1 = param_ranges::fib(n - 1);  SNK_KEEP(fib_1); SNK_CHECK_GC(86);
+    } else {  SNK_ROOTS((Int) fib_1);
+        Int fib_1 = param_ranges::fib(n - 1);  SNK_KEEP(fib_1); SNK_CHECK(86); SNK_GC_WITH(value_1);
         Int fib_2 = param_ranges::fib(n - 2);  SNK_CHECK(86);
         value_1 = fib_1 + fib_2;
     }
@@ -313,20 +313,19 @@ SNK_SMALL std::int64_t traced(std::int64_t n, list<Int> log)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Answers>) answers_obj, (py::stack<Answers>) answers_obj_1,
-            (py::stack<Ring<Int>>) ring_obj, (py::stack<Counted>) counted_obj,
-            (py::stack<Counted>) counted_obj_1, (Int) near_the_end_1, (Int) snk_u,
-            (Int) near_the_end_2, (str) defaults_1, (str) defaults_2, (str) defaults_3,
-            (str) defaults_4, (Int) assigned_1, (Int) assigned_2, (Int) apply_1, (Int) snk_u_1,
-            (Int) snk_u_2, (list<Int>) comp, (py::shadow::ErasedWide) held, (Base*) o, (Int) ask_1,
-            (Ring<str>*) ring_1, (py::shadow::ErasedWide) held_2, (str) word_item_1, (str) back_1,
-            (str) back_2, (Ring<Int>*) ring_2, (Int) key_1, (Int) key_2, (Int) put_1, (Int) put_2);
 
-    py::stack<Answers> answers_obj;  SNK_KEEP(answers_obj);
-    py::stack<Answers> answers_obj_1;  SNK_KEEP(answers_obj_1);
-    py::stack<Ring<Int>> ring_obj;  SNK_KEEP(ring_obj);
-    py::stack<Counted> counted_obj;  SNK_KEEP(counted_obj);
-    py::stack<Counted> counted_obj_1;  SNK_KEEP(counted_obj_1);
+    py::stack<Answers> answers_obj;
+    py::stack<Answers> answers_obj_1;
+    py::stack<Ring<Int>> ring_obj;
+    py::stack<Counted> counted_obj;
+    py::stack<Counted> counted_obj_1;
+            SNK_ROOTS((py::stack<Answers>) answers_obj, (py::stack<Answers>) answers_obj_1,
+                    (py::stack<Ring<Int>>) ring_obj, (py::stack<Counted>) counted_obj,
+                    (py::stack<Counted>) counted_obj_1, (Int) near_the_end_1, (Int) snk_u,
+                    (Int) near_the_end_2, (str) defaults_1, (str) defaults_2, (str) defaults_3,
+                    (str) defaults_4, (Int) assigned_1, (Int) assigned_2, (Int) apply_1,
+                    (Int) snk_u_1, (Int) snk_u_2, (list<Int>) comp, (Int) ask_1, (str) back_1,
+                    (str) back_2, (Int) key_1, (Int) key_2, (Int) put_1, (Int) put_2);
 
     py::print(param_ranges::least(std::int64_t{-4611686018427387903}), param_ranges::least(0),
             param_ranges::most(std::int64_t{4611686018427387902}),
@@ -405,8 +404,8 @@ void snk_h_top()
     std::int64_t snk_u_7 = param_ranges::d->rest;
     list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     {
-        auto&& held = list<Base*>{param_ranges::b, param_ranges::d};  SNK_KEEP(held);
-        for (Base* o : held) {  SNK_KEEP(o); SNK_GC_POLL(194);
+        auto held = list<Base*>{param_ranges::b, param_ranges::d};
+        for (Base* o : held) {  SNK_GC_WITH(held, o); SNK_POLL(194);
             Int of_1 = o->of(100);
             comp.append(of_1);
         }
@@ -415,19 +414,18 @@ void snk_h_top()
             Base::fixed(1000),
             param_ranges::b->snk_u_ZuZugetitem_Zu(
             py::int_constant<std::int64_t{4611686018427387904}>()));
-            SNK_DROP(comp); SNK_CHECK_GC(194);
+            SNK_DROP(comp); SNK_CHECK_GC(194); SNK_KEEP(answers_obj);
     // L195: print(ask(Answers(), 2**62), Answers().ask(1))
     Int ask_1 = param_ranges::ask<Answers*>(answers_obj.make(),
             py::int_constant<std::int64_t{4611686018427387904}>());
-            SNK_KEEP(ask_1); SNK_CHECK_GC(195);
+            SNK_KEEP(ask_1); SNK_CHECK_GC(195); SNK_KEEP(answers_obj_1);
     py::print(ask_1, answers_obj_1.make()->ask(1));  SNK_CHECK_GC(195);
     // L196: r = Ring(3, "")
-    Ring<str>* ring_1 = py::init_rooted(py::make<Ring<str>>(), 3, "");
-            SNK_KEEP(ring_1); SNK_CHECK_GC(196);
-    param_ranges::r = py::stored_global<Ring<str>*>(ring_1);  SNK_DROP(ring_1); SNK_CHECK(196);
+    Ring<str>* ring_1 = py::init_rooted(py::make<Ring<str>>(), 3, "");  SNK_CHECK(196);
+    param_ranges::r = py::stored_global<Ring<str>*>(ring_1);  SNK_CHECK(196);
     {
-        auto&& held_2 = list<str>{"a", "b", "c", "d"};  SNK_KEEP(held_2);
-        for (str word_item_1 : held_2) {  SNK_KEEP(word_item_1); SNK_GC();
+        auto held_2 = list<str>{"a", "b", "c", "d"};
+        for (str word_item_1 : held_2) {  SNK_GC_WITH(held_2, word_item_1);
             param_ranges::word = word_item_1;  SNK_POLL(197);
             param_ranges::snk_h_set_word = true;
             // L198: r.put(word)
@@ -440,10 +438,9 @@ void snk_h_top()
     str back_1 = param_ranges::r->back(1);  SNK_KEEP(back_1); SNK_CHECK(200);
     str back_2 = param_ranges::r->back(3);  SNK_KEEP(back_2); SNK_CHECK(200);
     std::int64_t snk_u_8 = param_ranges::r->at;
-    std::int64_t snk_u_9 = param_ranges::r->count;
-    Ring<Int>* ring_2 = py::init_rooted(ring_obj.make(), 2, 0);
-            SNK_KEEP(ring_2); SNK_CHECK_GC(200);
-    Int back_3 = ring_2->back(1);  SNK_DROP(ring_2); SNK_CHECK(200);
+    std::int64_t snk_u_9 = param_ranges::r->count;  SNK_KEEP(ring_obj);
+    Ring<Int>* ring_2 = py::init_rooted(ring_obj.make(), 2, 0);  SNK_CHECK_GC(200);
+    Int back_3 = ring_2->back(1);  SNK_CHECK(200);
     py::print(back_1, back_2, snk_u_8, snk_u_9, back_3);
             SNK_DROP(back_1, back_2); SNK_CHECK_GC(200);
     param_ranges::m = py::stored_global<Marks*>(py::init(py::make<Marks>()));
@@ -462,7 +459,7 @@ void snk_h_top()
             3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()));  SNK_KEEP(key_2);
     Int put_1 = param_ranges::shelf->put(5);  SNK_KEEP(put_1);
     Int put_2 = param_ranges::numbers->put(py::int_constant<std::int64_t{4611686018427387904}>());
-            SNK_KEEP(put_2);
+            SNK_KEEP(put_2, counted_obj, counted_obj_1);
     py::print(key_1, key_2, put_1, put_2, py::init(counted_obj.make())->own(4),
             py::init(counted_obj_1.make())->put(2), param_ranges::shelf->puts);  SNK_CHECK_GC(236);
 }

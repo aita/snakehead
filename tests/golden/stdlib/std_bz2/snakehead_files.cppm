@@ -507,11 +507,26 @@ SNK_SMALL str fspath(std::variant<PathLike*, str> path);
 
 // L48: def check_signals() -> None:
 // After a call that a signal interrupted: KeyboardInterrupt if it was a Ctrl+C.
-SNK_SMALL void check_signals();
+inline SNK_SMALL void check_signals()
+{
+    SNK_LIB_FRAME(void);
+
+    py::check_signals();  SNK_CHECK(48);
+}
 
 // L53: def taken(n: int) -> bytes:
 // The n bytes the last call of the system left.
-SNK_SMALL bytes taken(Int n);
+inline SNK_SMALL bytes taken(Int n)
+{
+    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), n);
+
+    // L55: return ffi.buffer(lib.sys_data(), n)[:]
+    py::ffi::CData* sys_data_1 = py::host_call_allocating(ffi_fn_snakehead_system_sys_data_);
+            SNK_CHECK(55);
+    py::ffi::Buffer* tmp_1 = py::ffi::buffer(sys_data_1, n);  SNK_DROP(n); SNK_CHECK(55);
+    bytes tmp_2 = py::ffi::buffer_bytes(tmp_1);  SNK_CHECK(55);
+    return tmp_2;
+}
 
 }  // namespace snk::snakehead_files
 

@@ -29,7 +29,7 @@ SNK_SMALL void C::init_(Int n)
 // L13: def f(self):
 SNK_SMALL Any C::f()
 {
-    SNK_DEF("f", 13, Any);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF("f", 13, Any);  SNK_ROOTS(this);
 
     // L14: return add
     Any tmp_1 =
@@ -41,14 +41,14 @@ SNK_SMALL Any C::f()
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(Int(1))) : a[1]);
             if (py::raised()) return Any(); return f(a[0], a1_); });
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
+            SNK_CHECK(14); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 // L17: def g(self):
 Any C::g()
 {
-    SNK_DEF("g", 17, Any);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF("g", 17, Any);  SNK_ROOTS(this);
 
     // L18: return lambda x: x * self.n
     Any tmp_1 = py::dyn::function(fn<Any(Any)>(lambda_closure_0{this}),
@@ -56,17 +56,17 @@ Any C::g()
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"C.g.<locals>.<lambda>", ps, 1}; return &info;
             }(), [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
-            });  SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
+            });  SNK_CHECK(18); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 // L18: lambda x:
 Any lambda_closure_0::operator()(Any x)
 {
-    SNK_DEF("<lambda>", 18, Any);  SNK_ROOTS(x, (Any) tmp_1);
+    SNK_DEF("<lambda>", 18, Any);  SNK_ROOTS(x);
 
     // L18: x * self.n
-    Any tmp_1 = py::dyn::mul(x, py::box(self_->n));  SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(18);
+    Any tmp_1 = py::dyn::mul(x, py::box(self_->n));  SNK_DROP(x); SNK_CHECK(18); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -110,23 +110,23 @@ void main()
     static constinit const py::dyn::Site site_f_3{"f"};
     list<C*> unpacked26_4{py::init(py::make<C>(), 3), py::init(py::make<D>(), 5),
             py::init(py::make<C>(), 1)};
-            SNK_ROOTS(unpacked26_4, (C*) c, (C*) d, (C*) e1, (Any) held27, (Any) held27_2,
-                    (Any) held27_3, (Any) held27_4, (Any) held27_5, (str) tmp_1);
-    if (py::len(unpacked26_4) < 3) {
+    if (py::len(unpacked26_4) < 3) {  SNK_ROOTS(unpacked26_4);
         // L26: c, d, e1 = [C(3), D(5), C(1)]
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(py::format("not enough values to unpack (expected 3, got ",
                 py::len(unpacked26_4), ")"))), 26);
     }
-    if (py::len(unpacked26_4) > 3) {
+    if (py::len(unpacked26_4) > 3) {  SNK_ROOTS(unpacked26_4);
         // L26: c, d, e1 = [C(3), D(5), C(1)]
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(py::format("too many values to unpack (expected 3, got ",
                 py::len(unpacked26_4), ")"))), 26);
     }
-    C* c = unpacked26_4.unchecked(0);  SNK_KEEP(c);
-    C* d = unpacked26_4.unchecked(1);  SNK_KEEP(d);
-    C* e1 = unpacked26_4.unchecked(2);  SNK_KEEP(e1);
+    C* c = unpacked26_4.unchecked(0);
+    C* d = unpacked26_4.unchecked(1);
+    C* e1 = unpacked26_4.unchecked(2);
+            SNK_ROOTS(unpacked26_4, c, d, e1, (Any) held27, (Any) held27_2, (Any) held27_3,
+                    (Any) held27_4, (Any) held27_5);
     // L27: print(c.f(4), c.f(4, 5), c.f(4, y=6), c.g(2), d.g(2))
     Any held27 = py::dyn::callmethod(site_f_1, py::box(c), {py::box(Int(4))});
             SNK_KEEP(held27); SNK_CHECK_GC(27);
@@ -145,8 +145,8 @@ void main()
         py::dyn::callmethod(site_f_3, py::box(e1), {});  SNK_CHECK_GC(29);
     } SNK_EXCEPT(TypeError, e) {
         // L31: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(31);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(31); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(31);
     } SNK_END_TRY
 }
 
@@ -155,7 +155,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_property_called::main();  SNK_CHECK_GC(34);
+    dynamic_property_called::main();  SNK_CHECK(34);
 }
 
 // The module's initialisation (dynamic_property_called.py's top): it runs once, at the first import

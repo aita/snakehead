@@ -11,7 +11,6 @@ module;
 #include <cstdint>
 #include <string>
 #include <type_traits>
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -116,7 +115,8 @@ template <> inline Optional<Int> first<Int>(list<Int> xs, std::variant<Int, str>
 
     std::int64_t count12_16 = 0;
     for (Int counted12_16 : xs) {  SNK_POLL(12);
-        auto [i, x] = std::pair<Int, Int>{count12_16, counted12_16};
+        Int i = py::small(count12_16);
+        Int x = counted12_16;
         count12_16 += 1;
         if (std::variant<Int, str>{std::in_place_index<0>, x} == want) {
             return Optional<Int>{py::some, i};
@@ -131,7 +131,8 @@ template <> inline Optional<Int> first<str>(list<str> xs, std::variant<Int, str>
 
     std::int64_t count12_16 = 0;
     for (str counted12_16 : xs) {  SNK_POLL(12);
-        auto [i, x] = std::pair<Int, str>{count12_16, counted12_16};
+        Int i = py::small(count12_16);
+        str x = counted12_16;
         count12_16 += 1;
         if (x == want) {
             return Optional<Int>{py::some, i};

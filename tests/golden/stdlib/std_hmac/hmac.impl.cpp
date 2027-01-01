@@ -84,8 +84,7 @@ void HMAC::init_(bytes key, Optional<bytes> msg, Any digestmod)
     }
             SNK_DROP(digestmod);
     this->_outer->update(py::hashlib::padded(key, this->block_size, 92));  SNK_CHECK(95);
-    this->_inner->update(py::hashlib::padded(key, this->block_size, 54));
-            SNK_DROP(key); SNK_CHECK(96);
+    this->_inner->update(py::hashlib::padded(key, this->block_size, 54));  SNK_CHECK(96);
     if (msg != none) {
         this->_inner->update(*msg);  SNK_CHECK(98);
     }
@@ -117,7 +116,7 @@ HMAC* HMAC::copy()
     static constinit const py::dyn::Site site_outer_1{"_outer"};
     static constinit const py::dyn::Site site_digest_size_1{"digest_size"};
     Any other = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, other, (::snk::hashlib::Hash_*) copy_1,
+            SNK_ROOTS_IN(py::ctx(), this, (Any) other, (::snk::hashlib::Hash_*) copy_1,
                     (::snk::hashlib::Hash_*) copy_2);
     // L113: other = HMAC(b"", None, self._inner.name)
     HMAC* hmac_1 = py::init_rooted(py::make<HMAC>(), py::bytes_literal<"">(),
@@ -156,7 +155,7 @@ bytes HMAC::digest()
     static constinit const py::dyn::Site site_update_2{"update"};
     static constinit const py::dyn::Site site_digest_1{"digest"};
     Any h = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, h, (::snk::hashlib::Hash_*) copy_1, (Any) tmp_1,
+            SNK_ROOTS_IN(py::ctx(), this, (Any) h, (::snk::hashlib::Hash_*) copy_1, (Any) tmp_1,
                     (bytes) digest_1);
     // L126: h = self._outer.copy()
     ::snk::hashlib::Hash_* copy_1 = this->_outer->copy();  SNK_KEEP(copy_1); SNK_CHECK(126);
@@ -351,12 +350,11 @@ SNK_SMALL HMAC* new_(bytes key, Optional<bytes> msg, Any digestmod)
 SNK_SMALL bytes digest(bytes key, bytes msg, Any digest)
 {
     SNK_LIB_FRAME(bytes);
-    SNK_ROOTS_IN(py::ctx(), key, msg, digest, (py::stack<HMAC>) hmac_obj, (HMAC*) hmac_1);
 
-    py::stack<HMAC> hmac_obj;  SNK_KEEP(hmac_obj);
+    py::stack<HMAC> hmac_obj;  SNK_ROOTS_IN(py::ctx(), key, msg, digest, hmac_obj);
     // L162: return HMAC(key, msg, digest).digest()
     HMAC* hmac_1 = py::init_rooted(hmac_obj.make(), key, Optional<bytes>{py::some, msg}, digest);
-            SNK_KEEP(hmac_1); SNK_DROP(digest, key, msg); SNK_CHECK(162);
+            SNK_DROP(digest, key, msg); SNK_CHECK(162);
     bytes digest_1 = hmac_1->digest();  SNK_CHECK(162);
     return digest_1;
 }

@@ -239,16 +239,27 @@ let private_names (m : module_) =
   let shown md = match Hashtbl.find_opt mod_pynames md with
     | Some n -> n
     | None -> if md = m.mod_name then Filename.remove_extension (Filename.basename m.file) else md in
+  (* (each expression has a type, and that of a large program may be a union of a hundred classes: a name found not private is
+     not looked up again) *)
+  let exported = Hashtbl.create 64 in
   let name md n =
-    if md <> "" && md <> m.mod_name && Cpp_shape.private_in md (Names.cpp n) then
-      if List.exists (fun t -> Hashtbl.mem t md) [ Types.dynamic_mods; Types.mixed_mods; Types.marked_mods ] && not (Hashtbl.mem Context.wanted_names (md, n)) then begin
-        (* (dynamic code's own: exported in the next load, for which this one goes on, to find all of them) *)
-        Hashtbl.replace Context.wanted_names (md, n) ();
-        Anys.imports_asked := true
-      end
-      else if not (Hashtbl.mem Context.wanted_names (md, n)) then error !at
-        "module %s uses %s of module %s, which is private there (it starts with _ or is not in __all__) and so not exported from its C++ module"
-        (shown m.mod_name) n (shown md) in
+    if md <> "" && md <> m.mod_name then begin
+      let of_module = match Hashtbl.find_opt exported md with
+        | Some t -> t
+        | None -> let t = Hashtbl.create 64 in Hashtbl.replace exported md t; t in
+      if not (Hashtbl.mem of_module n) then
+        if Cpp_shape.private_in md (Names.cpp n) then begin
+          if List.exists (fun t -> Hashtbl.mem t md) [ Types.dynamic_mods; Types.mixed_mods; Types.marked_mods ] && not (Hashtbl.mem Context.wanted_names (md, n)) then begin
+            (* (dynamic code's own: exported in the next load, for which this one goes on, to find all of them) *)
+            Hashtbl.replace Context.wanted_names (md, n) ();
+            Anys.imports_asked := true
+          end
+          else if not (Hashtbl.mem Context.wanted_names (md, n)) then error !at
+            "module %s uses %s of module %s, which is private there (it starts with _ or is not in __all__) and so not exported from its C++ module"
+            (shown m.mod_name) n (shown md)
+        end
+        else Hashtbl.replace of_module n ()
+    end in
   let cls_ (c : cls) = let g = generic_of c in name g.cmod g.cname in
   let rec ty = function
     | TClass c -> cls_ c; List.iter ty c.targs

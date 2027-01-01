@@ -31,11 +31,12 @@ l 235 236
 260 458 def _take[T](it: Iterator[T]) -> list[T]:
 267 459 for x in it:
 269 460 return [x]
+271 459 for x in it:
 272 461 return []
 281 514 def tee[T](iterable: Iterable[T], n: int = 2, /) -> tuple[Iterator[T], ...]:
-287 516 if n < 0:
-289 517 raise ValueError("n must be >= 0")
-291 518 its: list[Iterator[T]] = []
+285 516 if n < 0:
+287 517 raise ValueError("n must be >= 0")
+289 518 its: list[Iterator[T]] = []
 292 519 if n > 0:
 293 520 it = iter(iterable)
 294 521 reader = _TeeData(it).reader()
@@ -53,43 +54,43 @@ l 235 236
 347 535 return None
 file itertools.impl.cpp ../../stdlib/itertools.py
 file tee_again.cppm tee_again.py
-29 7 def counted(log: list[int]) -> Iterator[int]:
-54 13 def again(held: list[Iterator[int]]) -> Iterator[int]:
+28 7 def counted(log: list[int]) -> Iterator[int]:
+53 13 def again(held: list[Iterator[int]]) -> Iterator[int]:
 file tee_again.impl.cpp tee_again.py
-39 8 for i in range(4):
-40 9 log.append(i)
-42 10 yield i * 10
-c 30 50 7 counted
-90 14 yield 1
-99 15 try:
-100 16 print(next(held[0], 0))
-l 100 118
-120 18 print("RuntimeError:", e)
-l 119 135
-137 19 yield 2
-c 80 149 13 again
-176 22 def main() -> None:
-198 23 a = tee("xyz", 1)[0]
-204 24 t = tee(a)
-206 25 b, c = t[0], t[1]
-213 26 print(next(a), next(b), next(c))
-218 27 d = tee(b, 1)[0]
-223 28 print(list(d), next(b), list(a), list(b), list(c), list(d))
-261 29 log: list[int] = []
-262 30 u = tee(counted(log), 3)
-265 31 print(next(u[0]), next(u[0]), next(u[1]), log)
-273 32 v = tee(u[1])
-275 33 print(list(v[1]), list(u[2]), list(u[1]), list(u[0]), list(v[0]), log)
-317 34 print(len(tee("ab", 0)), next(tee(a, 1)[0], "end"))
-325 35 held: list[Iterator[int]] = []
-326 36 w = tee(again(held))
-329 37 held.append(w[1])
-333 38 print(list(w[0]), list(w[1]))
-351 39 for x in tee([1.5, 2.5])[0]:
-358 40 print(x)
-360 39 for x in tee([1.5, 2.5])[0]:
-f 177 361 22 main
-364 4 from itertools import tee
-368 43 main()
-f 365 369 1 <module>
-373 4 from itertools import tee
+38 8 for i in range(4):
+39 9 log.append(i)
+41 10 yield i * 10
+c 29 49 7 counted
+89 14 yield 1
+98 15 try:
+99 16 print(next(held[0], 0))
+l 99 117
+119 18 print("RuntimeError:", e)
+l 118 134
+136 19 yield 2
+c 79 148 13 again
+175 22 def main() -> None:
+195 23 a = tee("xyz", 1)[0]
+201 24 t = tee(a)
+203 25 b, c = t[0], t[1]
+211 26 print(next(a), next(b), next(c))
+216 27 d = tee(b, 1)[0]
+221 28 print(list(d), next(b), list(a), list(b), list(c), list(d))
+259 29 log: list[int] = []
+260 30 u = tee(counted(log), 3)
+263 31 print(next(u[0]), next(u[0]), next(u[1]), log)
+271 32 v = tee(u[1])
+273 33 print(list(v[1]), list(u[2]), list(u[1]), list(u[0]), list(v[0]), log)
+315 34 print(len(tee("ab", 0)), next(tee(a, 1)[0], "end"))
+323 35 held: list[Iterator[int]] = []
+324 36 w = tee(again(held))
+327 37 held.append(w[1])
+331 38 print(list(w[0]), list(w[1]))
+349 39 for x in tee([1.5, 2.5])[0]:
+356 40 print(x)
+358 39 for x in tee([1.5, 2.5])[0]:
+f 176 359 22 main
+362 4 from itertools import tee
+366 43 main()
+f 363 367 1 <module>
+371 4 from itertools import tee

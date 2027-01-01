@@ -48,7 +48,7 @@ f 115 121 57 <lambda>
 123 58 tried(names + " -", lambda: a - b)
 f 124 130 58 <lambda>
 133 52 def main():
-139 53 vs = [A(), Same(), Own(), Shy(), Other(), 3]
+137 53 vs = [A(), Same(), Own(), Shy(), Other(), 3]
 156 54 for a in vs:
 164 55 for b in vs:
 168 56 names = type(a).__name__ + " " + type(b).__name__

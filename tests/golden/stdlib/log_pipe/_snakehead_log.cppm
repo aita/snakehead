@@ -50,7 +50,7 @@ fn<void(Record*)> _sink_of(Int plan);
 
 export namespace snk::_snakehead_log {
 
-fn<void(Record*)> stderr_();
+inline fn<void(Record*)> stderr_();
 
 }  // namespace snk::_snakehead_log
 
@@ -114,6 +114,22 @@ struct Record : Object {
     // (the __init__ @dataclass generates)
     void init_(Int time_ns, Int level, str logger, str msg, dict<str, Any> values, str file,
             Int line, str func, Int thread, str span, str trace_id, str span_id);
+    inline void init_fresh_(Int time_ns, Int level, str logger, str msg, dict<str, Any> values,
+            str file, Int line, str func, Int thread, str span, str trace_id, str span_id)
+    {
+        this->time_ns = py::stored_fresh<Int>(this, time_ns);
+        this->level = py::stored_fresh<Int>(this, level);
+        this->logger = py::stored_fresh<str>(this, logger);
+        this->msg = py::stored_fresh<str>(this, msg);
+        this->values = py::stored_fresh<dict<str, Any>>(this, values);
+        this->file = py::stored_fresh<str>(this, file);
+        this->line = py::stored_fresh<Int>(this, line);
+        this->func = py::stored_fresh<str>(this, func);
+        this->thread = py::stored_fresh<Int>(this, thread);
+        this->span = py::stored_fresh<str>(this, span);
+        this->trace_id = py::stored_fresh<str>(this, trace_id);
+        this->span_id = py::stored_fresh<str>(this, span_id);
+    }
 
     // L145: def with_values(self) -> Record:
     // r.with_values(key=value, ...): a copy with these values, which win over the ones it has.
@@ -472,7 +488,14 @@ export namespace snk::_snakehead_log {
 
 // L248: def stderr() -> Sink:
 // What a program has before any configure(): text where stderr is a terminal, JSON lines elsewhere.
-SNK_SMALL fn<void(Record*)> stderr_();
+inline SNK_SMALL fn<void(Record*)> stderr_()
+{
+    SNK_LIB_FRAME(fn<void(Record*)>);
+
+    // L250: return _planned(1, 2, False, True)
+    fn<void(Record*)> _planned_1 = _snakehead_log::_planned(1, 2, false, true);  SNK_CHECK(250);
+    return _planned_1;
+}
 
 // L253: def Text(stream: SupportsWrite, /, *, color: bool = False, time: bool = True) -> Sink:
 // Lines for a person, each given to stream.write() whole.
@@ -544,13 +567,30 @@ export namespace snk::_snakehead_log {
 SNK_SMALL Logger* _logger(str name, dict<str, Any> values);
 
 // L519: def debug(msg: str, /) -> None:
-SNK_SMALL void debug(str msg);
+inline SNK_SMALL void debug(str msg)
+{
+    SNK_LIB_FRAME(void);
+
+    _snakehead_log::_untyped();  SNK_CHECK(520);  SNK_ROOTS_IN(py::ctx(), msg);
+    _snakehead_log::_deliver(dict<str, Any>(), "", DEBUG, msg, "", 0, "");  SNK_CHECK(521);
+}
 
 // L524: def info(msg: str, /) -> None:
-SNK_SMALL void info(str msg);
+inline SNK_SMALL void info(str msg)
+{
+    SNK_LIB_FRAME(void);
+
+    _snakehead_log::_untyped();  SNK_CHECK(525);  SNK_ROOTS_IN(py::ctx(), msg);
+    _snakehead_log::_deliver(dict<str, Any>(), "", INFO, msg, "", 0, "");  SNK_CHECK(526);
+}
 
 // L552: def logger(name: str, /) -> Logger:
-SNK_SMALL Logger* logger(str name);
+inline SNK_SMALL Logger* logger(str name)
+{
+    SNK_ROOTS_IN(py::ctx(), name);
+
+    return _snakehead_log::_logger(name, dict<str, Any>());
+}
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

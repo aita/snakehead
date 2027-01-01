@@ -33,6 +33,11 @@ struct Packet : Object {
 
     // (the __init__ @dataclass generates)
     void init_(bytes head, bytes body = py::bytes_literal<"\377\000\"\?\\">());
+    inline void init_fresh_(bytes head, bytes body = py::bytes_literal<"\377\000\"\?\\">())
+    {
+        this->head = py::stored_fresh<bytes>(this, head);
+        this->body = py::stored_fresh<bytes>(this, body);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

@@ -120,14 +120,14 @@ SNK_SMALL Int eq(std::variant<Int, str> v, P* p)
 // L67: def tr(x: P | None) -> int:
 std::int64_t tr(P* x)
 {
-    SNK_DEF("tr", 67, std::int64_t);  SNK_ROOTS(x, (py::stack<P>) p_obj, (py::stack<P>) p_obj_1);
+    SNK_DEF("tr", 67, std::int64_t);
 
-    py::stack<P> p_obj;  SNK_KEEP(p_obj);
-    py::stack<P> p_obj_1;  SNK_KEEP(p_obj_1);
-    std::int64_t result = 0;
+    py::stack<P> p_obj;
+    py::stack<P> p_obj_1;
+    std::int64_t result = 0;  SNK_ROOTS((decltype(x)) x, p_obj, (py::stack<P>) p_obj_1);
     x = py::init(p_obj.make(), 1);  SNK_KEEP(x); SNK_GC();
     SNK_TRY {
-        x = nullptr;  SNK_KEEP(x);
+        x = nullptr;
         // L71: raise ValueError("a")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("a"))), 71);
     } SNK_EXCEPT(ValueError) {
@@ -137,6 +137,7 @@ std::int64_t tr(P* x)
         }
         result = x->v;
     } SNK_FINALLY {
+                SNK_KEEP(p_obj_1);
         x = py::init(p_obj_1.make(), 4);  SNK_KEEP(x); SNK_GC();
         py::print(x->v);  SNK_CHECK_GC(78);
     } SNK_END_TRY
@@ -159,7 +160,7 @@ Int loop()
     }
     Optional<str> last = Optional<str>{py::nothing};
     last = Optional<str>{py::some, "z"};
-    Int n = py::len(*last);  SNK_GC_WITH(best, last, n);
+    Int n = py::len(*last);
     while (last != none) {  SNK_GC_WITH(best, last, n); SNK_POLL(89);
         n += 1;
         last = Optional<str>{py::nothing};
@@ -244,7 +245,7 @@ void snk_h_top()
             std::variant<Int, str, std::monostate>{std::in_place_index<2>});
     Int eq_1 = narrowed_by_assignment_tests::eq(std::variant<Int, str>{std::in_place_index<1>, "a"},
             nullptr);  SNK_CHECK(109);  SNK_ROOTS(snk_u, snk_u_1, eq_1, (Int) loop_1);
-    std::int64_t tr_1 = narrowed_by_assignment_tests::tr(nullptr);  SNK_CHECK_GC(110);
+    std::int64_t tr_1 = narrowed_by_assignment_tests::tr(nullptr);  SNK_CHECK(110);
     Int loop_1 = narrowed_by_assignment_tests::loop();  SNK_KEEP(loop_1); SNK_CHECK(111);
     std::int64_t lam_1 = narrowed_by_assignment_tests::lam();  SNK_CHECK(112);
     py::print(

@@ -52,8 +52,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
             (Any) tmp_7, (Any) tmp_8, (py::shadow::ErasedWide) held, (Any) v_item_1,
-            (py::shadow::ErasedWide) held_2, (Any) f_item_1, (str) print_arg0, (Any) v_2,
-            (str) print_arg0_2);
+            (py::shadow::ErasedWide) held_2, (str) print_arg0, (Any) v_2, (str) print_arg0_2);
 
     // L24: b = [bytes, 1][0]
 
@@ -91,7 +90,7 @@ void snk_h_top()
             dyn_own_bytes::snk_h_set_v = true;
             {
                 auto&& held_2 = list<Any>{dyn_own_bytes::b, dyn_own_bytes::ba};  SNK_KEEP(held_2);
-                for (Any f_item_1 : held_2) {  SNK_KEEP(f_item_1); SNK_GC();
+                for (Any f_item_1 : held_2) {  SNK_GC_WITH(f_item_1);
                     dyn_own_bytes::f = f_item_1;  SNK_POLL(27);
                     dyn_own_bytes::snk_h_set_f = true;
                     SNK_TRY {

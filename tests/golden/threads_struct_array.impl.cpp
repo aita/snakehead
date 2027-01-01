@@ -33,7 +33,6 @@ void work(Int k)
     Int word = 16843009 * k;
             SNK_ROOTS(k, word, (py::array<Int>) part_struct_buffer, (Int) part_struct_value1,
                     (Int) part_struct_value2, (py::array<Int>) part_struct_buffer_2,
-                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Int) x,
                     (py::array<Int>) part_struct_buffer_3, (Int) part_struct_offset_2,
                     (Int) part_struct_value1_2, (Int) part_struct_at_3);
     for (std::int64_t _ = 0; _ < 3000; ) {  SNK_GC_POLL(13);
@@ -96,11 +95,12 @@ void work(Int k)
             Int tmp_2 = py::structs::read_uint(part_struct_buffer_2, part_struct_at_2 + 4, 4, true);
                     SNK_DROP(part_struct_buffer_2);
             std::pair<Int, Int> part_struct_struct_2 = std::pair<Int, Int>{tmp_1, tmp_2};
-            auto held = part_struct_struct_2;  SNK_KEEP(held);
+            auto held = part_struct_struct_2;
             auto& [a, b] = held;
             {
-                auto held_2 = list<Int>{a, b};  SNK_KEEP(held_2);
-                for (Int x : held_2) {  SNK_KEEP(x); SNK_GC_POLL(16);
+                auto held_2 = list<Int>{a, b};
+                for (Int x : held_2) {  SNK_GC_WITH(held_2, x);
+                    SNK_REQUIRE(SNK_POLLED_WITH(held_2, x), 16);
                     if (x % 16843009 != 0) {
                         py::load_global(threads_struct_array::BAD).append(x);
                     }
@@ -148,9 +148,7 @@ void main()
     SNK_DEF("main", 22, void);
 
     list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
-            SNK_ROOTS(comp, (fn<void()>) _call1_1, (list<::snk::threading::Thread*>) ts,
-                    (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
-                    (::snk::threading::Thread*) t_item_2);
+            SNK_ROOTS(comp, (fn<void()>) _call1_1, (list<::snk::threading::Thread*>) ts);
     for (std::int64_t k = 4; k < 8; ) {  SNK_GC_POLL(23);
         const std::int64_t k_end_1 = py::range_block_end(k, 8, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
@@ -164,16 +162,18 @@ void main()
         }
     }
     list<::snk::threading::Thread*> ts = comp;  SNK_KEEP(ts); SNK_DROP(comp);
-    ::snk::threading::Thread* t;
-    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_KEEP(t_item_1); SNK_GC();
-        t = t_item_1;  SNK_KEEP(t); SNK_POLL(24);
+    ::snk::threading::Thread* t = nullptr;
+    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_GC_WITH(t, t_item_1);
+        t = t_item_1;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 24);
         t->start();  SNK_CHECK(25);
     }
-    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
-        t = t_item_2;  SNK_KEEP(t); SNK_POLL(26);
+    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_GC_WITH(t, t_item_2);
+        t = t_item_2;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 26);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(27);
     }
-            SNK_DROP(t, ts);
+            SNK_DROP(ts);
     py::print(py::load_global(threads_struct_array::BAD),
             py::array_slice(py::load_global(threads_struct_array::SHARED), 4, nullptr),
             py::len(py::load_global(threads_struct_array::SHARED)));  SNK_CHECK_GC(28);
@@ -182,16 +182,16 @@ void main()
 // threads_struct_array.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::array<Int>) tmp_1);
+    SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
     ::snk::struct_::snk_h_init();
 
     // L7: SHARED = array("I", [0] * 8)
     py::array<Int> tmp_1 = py::array_of_list<Int, 'I'>(list<Int>::filled(8, 0));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
+            SNK_CHECK(7); SNK_GC_WITH(tmp_1);
     py::store_global(threads_struct_array::SHARED, py::stored_global<py::array<Int>>(tmp_1));
-            SNK_DROP(tmp_1); SNK_CHECK(7);
+            SNK_CHECK(7);
     py::store_global(threads_struct_array::BAD, py::stored_global<list<Int>>(list<Int>::to_fill()));
 
     threads_struct_array::main();  SNK_CHECK(31);

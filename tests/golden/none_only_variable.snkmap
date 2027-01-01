@@ -9,15 +9,15 @@ file none_only_variable.impl.cpp none_only_variable.py
 36 14 node.link = NOTHING
 37 15 return NOTHING
 41 18 def main() -> None:
-48 19 here: None = None
-49 20 node = Node(1, Node(2, NOTHING))
-51 21 print(node.link is None, node.link == NOTHING, NOTHING == node.link)
-54 22 print(cut(node) is None, node.link is None, NOTHING == node.link)
-58 23 print(node == NOTHING, NOTHING != node)
-60 24 node.link = here
-61 25 print(Node(3, here).link is None, node.link == here, NOTHING)
-f 42 64 18 main
-67 4 NOTHING: None = None
-73 28 main()
-f 68 74 1 <module>
-78 4 NOTHING: None = None
+47 19 here: None = None
+48 20 node = Node(1, Node(2, NOTHING))
+50 21 print(node.link is None, node.link == NOTHING, NOTHING == node.link)
+53 22 print(cut(node) is None, node.link is None, NOTHING == node.link)
+57 23 print(node == NOTHING, NOTHING != node)
+59 24 node.link = here
+60 25 print(Node(3, here).link is None, node.link == here, NOTHING)
+f 42 62 18 main
+65 4 NOTHING: None = None
+71 28 main()
+f 66 72 1 <module>
+76 4 NOTHING: None = None

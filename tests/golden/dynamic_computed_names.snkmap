@@ -30,17 +30,17 @@ f 108 121 19 call
 f 125 138 19 call
 141 21 def fib(n):
 146 22 return n if n < 2 else fib(n - 1) + fib(n - 2)
-f 142 155 21 fib
-158 0 
-166 5 kind = "p"
-169 23 p = P(3)
-171 24 show(p, ["x", "items", "kind", "none"])
-175 25 print(call(p, "twice", 2), call(p, "twice", "ab"), call(p, "wide", 1), call(Q(1), "twice", None))
-186 26 getattr(p, "ite" + "ms").append("s")
-193 27 print(p.items, fib(10))
-f 159 196 1 <module>
-200 0 
-g 256
-g 259
-g 262
-g 283
+f 142 156 21 fib
+159 0 
+165 5 kind = "p"
+170 23 p = P(3)
+172 24 show(p, ["x", "items", "kind", "none"])
+176 25 print(call(p, "twice", 2), call(p, "twice", "ab"), call(p, "wide", 1), call(Q(1), "twice", None))
+187 26 getattr(p, "ite" + "ms").append("s")
+194 27 print(p.items, fib(10))
+f 160 197 1 <module>
+201 0 
+g 257
+g 260
+g 263
+g 284

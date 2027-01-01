@@ -75,9 +75,9 @@ template <class W> W Holder::kept(W x, Int T)
 // L67: def made(self, x):
 template <class W> list<W> Holder::made(W x)
 {
-    SNK_DEF("made", 67, list<W>);  SNK_ROOTS(x, (py::stack<snk_h_type_T>) t_obj);
+    SNK_DEF("made", 67, list<W>);
 
-    py::stack<snk_h_type_T> t_obj;  SNK_KEEP(t_obj);
+    py::stack<snk_h_type_T> t_obj;  SNK_ROOTS(x, t_obj);
     py::print(py::init(t_obj.make(), dynamic_type_parameter_names::V)->n);  SNK_CHECK_GC(68);
     return list<W>{x};
 }
@@ -149,25 +149,23 @@ template <class W> list<W> nested(W x)
 {
     SNK_DEF("nested", 46, list<W>);
 
-    fn<Int(Int)> add = add_closure_0<W>{};
-            SNK_ROOTS(x, add, (Int) snk_u, (list<Int>) comp, (py::shadow::ErasedWide) held,
-                    (Int) T);
+    fn<Int(Int)> add = add_closure_0<W>{};  SNK_ROOTS(x, add);
     // L50: print(add(1), [T for T in [1, 2]])
 
-    Int snk_u = add(Int(1));  SNK_KEEP(snk_u); SNK_DROP(add); SNK_GC();
+    Int snk_u = add(Int(1));  SNK_DROP(add); SNK_GC_WITH(snk_u);
 
-    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();
 
     {
-        auto&& held = list<Int>{1, 2};  SNK_KEEP(held);
+        auto held = list<Int>{1, 2};
 
-        for (Int T : held) {  SNK_KEEP(T); SNK_GC_POLL(50);
+        for (Int T : held) {  SNK_GC_WITH(snk_u, comp, held, T); SNK_POLL(50);
 
 
             comp.append(T);
         }
     }
-    py::print(snk_u, comp);  SNK_DROP(comp); SNK_CHECK_GC(50);
+    py::print(snk_u, comp);  SNK_CHECK_GC(50);
     return list<W>{x};
 }
 

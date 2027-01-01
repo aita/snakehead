@@ -58,6 +58,7 @@ Any groups(Any xs, Any key = Any());
 
 // L24: lambda n:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any n);
 
     void trace_fields(py::Tracer&) const;

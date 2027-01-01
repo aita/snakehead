@@ -48,36 +48,6 @@ namespace py = snakehead;
 using py::Int, py::Iterator, py::OverflowError, py::ValueError, py::list, py::none, py::str,
         py::tuple_of;
 
-// L54: def sqrt(x: float, /) -> float:
-// Return the square root of x.
-SNK_SMALL double sqrt(double x)
-{
-    SNK_LIB_FRAME(double);
-
-    // L54: def sqrt(x: float, /) -> float:
-    //          """Return the square root of x."""
-    //          ...
-    double tmp_1 = py::math::sqrt(x);  SNK_CHECK(54);
-    return tmp_1;
-}
-
-// L66: def exp(x: float, /) -> float:
-// Return e raised to the power of x.
-SNK_SMALL double exp(double x)
-{
-    SNK_LIB_FRAME(double);
-
-    // L66: def exp(x: float, /) -> float:
-    //          """Return e raised to the power of x."""
-    //          ...
-    double tmp_1 = py::math::exp(x);  SNK_CHECK(66);
-    return tmp_1;
-}
-
-}  // namespace snk::math
-
-namespace snk::math {
-
 // L87: def _log(x: float, /) -> float:
 SNK_SMALL double _log(double x)
 {
@@ -213,19 +183,6 @@ double log(std::variant<double, Int> x, std::variant<double, Int, std::monostate
     return div_1;
 }
 
-// L181: def pow(x: float, y: float, /) -> float:
-// Return x**y (x to the power of y).
-SNK_SMALL double pow(double x, double y)
-{
-    SNK_LIB_FRAME(double);
-
-    // L181: def pow(x: float, y: float, /) -> float:
-    //           """Return x**y (x to the power of y)."""
-    //           ...
-    double tmp_1 = py::math::pow(x, y);  SNK_CHECK(181);
-    return tmp_1;
-}
-
 // L294: def hypot(*coordinates: float) -> float:
 // Multidimensional Euclidean distance from the origin to a point.
 //
@@ -279,86 +236,6 @@ SNK_SMALL Int _floor(double x)
 
 namespace snk::math {
 
-// L399: def floor(x: int | float, /) -> int:
-// Return the floor of x as an Integral.
-//
-// This is the largest integer <= x.
-SNK_SMALL Int floor(std::variant<double, Int> x)
-{
-    SNK_LIB_FRAME(Int);
-
-    if (x.index() == 1) {
-        return *std::get_if<1>(&x);
-    }
-    // L406: return _floor(x)
-    Int tmp_1 = py::math::floor(*std::get_if<0>(&x));  SNK_CHECK(406);
-    return tmp_1;
-}
-
-// L438: def fabs(x: float, /) -> float:
-// Return the absolute value of the float x.
-SNK_SMALL double fabs(double x)
-{
-    return py::math::fabs(x);
-}
-
-// L454: def fmod(x: float, y: float, /) -> float:
-// Return fmod(x, y), according to platform C.
-//
-// x % y may differ.
-SNK_SMALL double fmod(double x, double y)
-{
-    SNK_LIB_FRAME(double);
-
-    // L454: def fmod(x: float, y: float, /) -> float:
-    //           """Return fmod(x, y), according to platform C.
-    //
-    //           x % y may differ.
-    //           """
-    //           ...
-    double tmp_1 = py::math::fmod(x, y);  SNK_CHECK(454);
-    return tmp_1;
-}
-
-// L483: def ldexp(x: float, i: int, /) -> float:
-// Return x * (2**i).
-//
-// This is essentially the inverse of frexp().
-SNK_SMALL double ldexp(double x, Int i)
-{
-    SNK_LIB_FRAME(double);
-
-    // L483: def ldexp(x: float, i: int, /) -> float:
-    //           """Return x * (2**i).
-    //
-    //           This is essentially the inverse of frexp().
-    //           """
-    //           ...
-    double tmp_1 = py::math::ldexp(x, i);  SNK_CHECK(483);
-    return tmp_1;
-}
-
-// L552: def isnan(x: float, /) -> bool:
-// Return True if x is a NaN (not a number), and False otherwise.
-SNK_SMALL bool isnan(double x)
-{
-    return py::math::isnan(x);
-}
-
-// L558: def isinf(x: float, /) -> bool:
-// Return True if x is a positive or negative infinity, and False otherwise.
-SNK_SMALL bool isinf(double x)
-{
-    return py::math::isinf(x);
-}
-
-// L564: def isfinite(x: float, /) -> bool:
-// Return True if x is neither an infinity nor a NaN, and False otherwise.
-SNK_SMALL bool isfinite(double x)
-{
-    return py::math::isfinite(x);
-}
-
 // L612: def fsum(seq: Iterable[float], /) -> float:
 // Return an accurate floating-point sum of values in the iterable seq.
 //
@@ -410,69 +287,27 @@ double fsum(Iterator<double>* seq)
     //                   n += 1
     //           if n < len(partials):
     //               del partials[n:]
-    Iterator<double>* generator_1 = seq;
-            SNK_ROOTS_IN(py::ctx(), partials, generator_1, (py::RangeLoop<true>) j_range_1,
-                    (Int) j_big_1);
+    Iterator<double>* generator_1 = seq;  SNK_ROOTS_IN(py::ctx(), partials, generator_1);
     while (generator_1->next(item)) {
         x = item;
         double xsave = x;
         std::int64_t i = 0;
-        // L624: for j in range(len(partials)):
-        //           y = partials[j]
-        //           if fabs(x) < fabs(y):
-        //               x, y = y, x
-        //           hi = x + y
-        //           yr = hi - x
-        //           lo = y - yr
-        //           if lo != 0.0:
-        //               partials[i] = lo
-        //               i += 1
-        //           x = hi
-        Int j_from_1 = Int(0);
-        Int j_to_1 = py::len(partials);
-        std::int64_t j_a_1 = 0;
-        std::int64_t j_b_1 = 0;
-        bool j_cut_1 = false;
-        py::range_bounds(j_from_1, j_to_1, 1, j_a_1, j_b_1, nullptr, &j_cut_1);
-        if (j_cut_1) {
-            py::RangeLoop<true> j_range_1 = py::RangeLoop<true>(j_from_1, j_to_1, 1);
-                    SNK_KEEP(j_range_1);
-            Int j_big_1;  SNK_KEEP(j_big_1);
-            for (; j_range_1.next(j_big_1); ) {  SNK_KEEP(j_big_1); SNK_KEEP_MOVED(j_range_1);
-                y = partials.unchecked(j_big_1.value());
-                if (py::math::fabs(x) < py::math::fabs(y)) {
-                    // L627: x, y = y, x
-                    std::pair<double, double> values_2 = std::pair<double, double>{y, x};
-                    x = values_2.first;
-                    y = values_2.second;
-                }
-                hi = x + y;
-                yr = hi - x;
-                lo = y - yr;
-                if (lo != 0.0) {
-                    partials.set_unchecked(i, lo);
-                    i += 1;
-                }
-                x = hi;
+        for (std::int64_t j = 0; j < py::len(partials).value(); j++) {
+            y = partials.unchecked(j);
+            if (py::math::fabs(x) < py::math::fabs(y)) {
+                // L627: x, y = y, x
+                std::pair<double, double> values_1 = std::pair<double, double>{y, x};
+                x = values_1.first;
+                y = values_1.second;
             }
-        } else {
-            for (std::int64_t j = j_a_1; j < j_b_1; j++) {
-                y = partials.unchecked(j);
-                if (py::math::fabs(x) < py::math::fabs(y)) {
-                    // L627: x, y = y, x
-                    std::pair<double, double> values_1 = std::pair<double, double>{y, x};
-                    x = values_1.first;
-                    y = values_1.second;
-                }
-                hi = x + y;
-                yr = hi - x;
-                lo = y - yr;
-                if (lo != 0.0) {
-                    partials.set_unchecked(i, lo);
-                    i += 1;
-                }
-                x = hi;
+            hi = x + y;
+            yr = hi - x;
+            lo = y - yr;
+            if (lo != 0.0) {
+                partials.set_unchecked(i, lo);
+                i += 1;
             }
+            x = hi;
         }
         n = i;
         if (x != 0.0) {
@@ -500,7 +335,7 @@ double fsum(Iterator<double>* seq)
             partials.erase_slice(n, nullptr);  SNK_CHECK(652);
         }
     }
-            SNK_DROP(generator_1); SNK_CHECK(620);
+            SNK_CHECK(620);
     if (special_sum != 0.0) {
         if (py::math::isnan(inf_sum)) {
             // L655: raise ValueError("-inf + inf in fsum")
@@ -543,37 +378,35 @@ double fsum(Iterator<double>* seq)
 Int factorial(Int n)
 {
     SNK_LIB_FRAME(Int);
-    SNK_ROOTS_IN(py::ctx(), n, (Int) r, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
-    if (n < 0) {
+    if (n < 0) {  SNK_ROOTS_IN(py::ctx(), n);
         // L689: raise ValueError("factorial() not defined for negative values")
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(str("factorial() not defined for negative values"))), 689);
     }
-    if (n > std::int64_t{9223372036854775807}) {
+    if (n > std::int64_t{9223372036854775807}) {  SNK_ROOTS_IN(py::ctx(), n);
         // L691: raise OverflowError("factorial() argument should not exceed 9223372036854775807")
         SNK_RAISE(py::exception_with<OverflowError>(
                 py::box(str("factorial() argument should not exceed 9223372036854775807"))), 691);
     }
-    Int r = 1;  SNK_KEEP(r);
+    Int r = 1;
     // L693: for i in range(2, n + 1):
     //           r *= i
     Int i_from_1 = Int(2);
-    Int i_to_1 = n + 1;  SNK_DROP(n);
+    Int i_to_1 = n + 1;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1);
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
-            r = py::own::mul<1>(r, i_big_1);  SNK_KEEP(r);
+        Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {
+            r = py::own::mul<1>(r, i_big_1);
         }
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            r = py::own::mul<1>(r, Int(i));  SNK_KEEP(r);
+            r = py::own::mul<1>(r, Int(i));
         }
     }
     return r;
@@ -597,9 +430,9 @@ namespace snk::math {
 // Greatest Common Divisor.
 Int gcd(tuple_of<Int> integers)
 {
-    Int g = 0;  SNK_ROOTS_IN(py::ctx(), integers, g);
+    Int g = 0;  SNK_ROOTS_IN(py::ctx(), integers);
     for (Int a : integers) {
-        g = py::math::gcd2(g, a);  SNK_KEEP(g);
+        g = py::math::gcd2(g, a);
     }
     return g;
 }
@@ -624,10 +457,8 @@ namespace snk::math {
 Int isqrt(Int n)
 {
     SNK_LIB_FRAME(Int);
-    SNK_ROOTS_IN(py::ctx(), n, (Int) c, (Int) a, (Int) d, (Int) prev, (Int) s_from_1, (Int) s_to_1,
-            (Int) s_by_1, (py::RangeLoop<false>) s_range_1, (Int) s_big_1);
 
-    if (n < 0) {
+    if (n < 0) {  SNK_ROOTS_IN(py::ctx(), n);
         // L735: raise ValueError("isqrt() argument must be nonnegative")
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(str("isqrt() argument must be nonnegative"))), 735);
@@ -635,27 +466,27 @@ Int isqrt(Int n)
     if (n == 0) {
         return 0;
     }
-    Int c = py::own::floordiv<1>(math::_bit_length(n) - 1, Int(2));  SNK_KEEP(c);
-    Int a = 1;  SNK_KEEP(a);
-    Int d = 0;  SNK_KEEP(d);
-    Int prev;  SNK_KEEP(prev);
+    Int c = py::own::floordiv<1>(math::_bit_length(n) - 1, Int(2));
+    Int a = 1;
+    Int d = 0;
+    Int prev;
     // L741: for s in reversed(range(_bit_length(c))):
     //           prev = d
     //           d = c >> s
     //           a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
-    Int s_from_1 = Int(0);  SNK_KEEP(s_from_1);
-    Int s_to_1 = math::_bit_length(c);  SNK_KEEP(s_to_1);
-    Int s_by_1 = Int(1);  SNK_KEEP(s_by_1);
+    Int s_from_1 = Int(0);
+    Int s_to_1 = math::_bit_length(c);
+    Int s_by_1 = Int(1);  SNK_ROOTS_IN(py::ctx(), n, c, a, d, prev, s_from_1, s_to_1, s_by_1);
     const bool s_past_1 = py::range_past(s_from_1, s_to_1, s_by_1);
     if (s_past_1) {
         py::RangeLoop<false> s_range_1 =
                 py::RangeLoop<false>(py::range_last(s_from_1, s_to_1, s_by_1), s_from_1 - s_by_1,
-                -1);  SNK_KEEP(s_range_1);
-        Int s_big_1;  SNK_KEEP(s_big_1);
-        for (; s_range_1.next(s_big_1); ) {  SNK_KEEP(s_big_1); SNK_KEEP_MOVED(s_range_1);
-            py::replace(prev, d);  SNK_KEEP(d, prev);
-            d = Int();  SNK_KEEP(d);
-            py::replace(d, py::rshift(c, s_big_1));  SNK_KEEP(d, s_big_1);
+                -1);
+        Int s_big_1;
+        for (; s_range_1.next(s_big_1); ) {
+            py::replace(prev, d);
+            d = Int();
+            py::replace(d, py::rshift(c, s_big_1));
             // L744: a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
             Int lshift_1{};
             SNK_REQUIRE(py::lshift(a, py::own::sub<1>(d - prev, Int(1)), lshift_1), 744);
@@ -665,14 +496,14 @@ Int isqrt(Int n)
                     Int(1)), rshift_1), 744);
             Int floordiv_1{};
             SNK_REQUIRE(py::own::floordiv<1>(rshift_1, a, floordiv_1), 744);
-            a = py::own::add<3>(lshift_1, floordiv_1);  SNK_KEEP(a);
+            a = py::own::add<3>(lshift_1, floordiv_1);
         }
     } else {
         std::uint64_t s_left_1 = py::range_count(s_from_1, s_to_1, s_by_1);
         for (std::int64_t s = py::range_last(s_from_1, s_to_1, s_by_1).value(); s_left_1-- != 0;
                 s = py::range_next(s, -1)) {
-            py::replace(prev, d);  SNK_KEEP(d, prev);
-            d = Int();  SNK_KEEP(d);
+            py::replace(prev, d);  SNK_KEEP(prev);
+            d = Int();
             py::replace(d, py::rshift(c, Int(s)));  SNK_KEEP(d);
             // L744: a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
             Int lshift_2{};

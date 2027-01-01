@@ -30,6 +30,10 @@ struct A : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int x);
+    inline void init_fresh_(Int x)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const A* snk_h_other) const;

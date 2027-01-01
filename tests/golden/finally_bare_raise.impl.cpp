@@ -25,15 +25,15 @@ constexpr const char* snk_file_ = "finally_bare_raise.py";
 // L5: def in_flight() -> None:
 void in_flight()
 {
-    SNK_DEF("in_flight", 5, void);  SNK_ROOTS((str) tmp_1);
+    SNK_DEF("in_flight", 5, void);
 
     SNK_TRY {
         // L7: raise KeyError("a")
         SNK_RAISE(py::exception_with<KeyError>(py::box(str("a"))), 7);
     } SNK_EXCEPT(KeyError, e) {
         // L9: print("handling", repr(e))
-        str tmp_1 = py::exception_repr(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
-        py::print("handling", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(9);
+        str tmp_1 = py::exception_repr(e);  SNK_CHECK(9); SNK_GC_WITH(tmp_1);
+        py::print("handling", tmp_1);  SNK_CHECK_GC(9);
         SNK_TRY {
             // L11: raise ValueError("b")
             SNK_RAISE(py::exception_with<ValueError>(py::box(str("b"))), 11);
@@ -47,15 +47,15 @@ void in_flight()
 // L16: def nothing_in_flight() -> None:
 void nothing_in_flight()
 {
-    SNK_DEF("nothing_in_flight", 16, void);  SNK_ROOTS((str) tmp_1);
+    SNK_DEF("nothing_in_flight", 16, void);
 
     SNK_TRY {
         // L18: raise KeyError("a")
         SNK_RAISE(py::exception_with<KeyError>(py::box(str("a"))), 18);
     } SNK_EXCEPT(KeyError, e) {
         // L20: print("handling", repr(e))
-        str tmp_1 = py::exception_repr(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
-        py::print("handling", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(20);
+        str tmp_1 = py::exception_repr(e);  SNK_CHECK(20); SNK_GC_WITH(tmp_1);
+        py::print("handling", tmp_1);  SNK_CHECK_GC(20);
         SNK_TRY {
             py::print("body");  SNK_GC();
         } SNK_FINALLY {
@@ -68,25 +68,25 @@ void nothing_in_flight()
 // L27: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 27, void);  SNK_ROOTS((str) tmp_1, (str) tmp_2, (str) tmp_3, (str) tmp_4);
+    SNK_DEF("main", 27, void);  SNK_ROOTS((str) tmp_1, (str) tmp_3);
 
     SNK_TRY {
-        finally_bare_raise::in_flight();  SNK_CHECK_GC(29);
+        finally_bare_raise::in_flight();  SNK_CHECK(29);
     } SNK_EXCEPT(ValueError, v) {
         // L31: print("caught", repr(v), repr(v.__context__))
         str tmp_1 = py::exception_repr(v);  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
         str tmp_2 = py::exception_repr_or_none(py::exception_context(v));
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(31);
-        py::print("caught", tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(31);
+                SNK_CHECK(31); SNK_GC_WITH(tmp_2);
+        py::print("caught", tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK_GC(31);
     } SNK_END_TRY
     SNK_TRY {
-        finally_bare_raise::nothing_in_flight();  SNK_CHECK_GC(33);
+        finally_bare_raise::nothing_in_flight();  SNK_CHECK(33);
     } SNK_EXCEPT(KeyError, k) {
         // L35: print("caught", repr(k), repr(k.__context__))
         str tmp_3 = py::exception_repr(k);  SNK_KEEP(tmp_3); SNK_CHECK_GC(35);
         str tmp_4 = py::exception_repr_or_none(py::exception_context(k));
-                SNK_KEEP(tmp_4); SNK_CHECK_GC(35);
-        py::print("caught", tmp_3, tmp_4);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(35);
+                SNK_CHECK(35); SNK_GC_WITH(tmp_4);
+        py::print("caught", tmp_3, tmp_4);  SNK_DROP(tmp_3); SNK_CHECK_GC(35);
     } SNK_END_TRY
 }
 
@@ -95,7 +95,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    finally_bare_raise::main();  SNK_CHECK_GC(38);
+    finally_bare_raise::main();  SNK_CHECK(38);
 }
 
 // The module's initialisation (finally_bare_raise.py's top): it runs once, at the first import of

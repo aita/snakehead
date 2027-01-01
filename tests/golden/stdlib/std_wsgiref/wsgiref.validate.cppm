@@ -324,7 +324,7 @@ export namespace snk::wsgiref::validate {
 
 // L172: def start_response_wrapper(status, headers, exc_info=None):
 struct start_response_wrapper_closure_0 {
-    py::Cell<Any>* started;
+    Any started;
     Any start_response;
     Any operator()(Any status, Any headers, Any exc_info = Any());
 

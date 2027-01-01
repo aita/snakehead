@@ -249,9 +249,9 @@ Iterator<Int>* K::walk()
 // L13: def keeper(self) -> Iterator[int]:
 Iterator<Int>* K::keeper()
 {
-    SNK_DEF("keeper", 13, Iterator<Int>*);  SNK_ROOTS(this, (Iterator<Int>*) g);
+    SNK_DEF("keeper", 13, Iterator<Int>*);  SNK_ROOTS(this);
 
-    Iterator<Int>* g = walk();  SNK_KEEP(g); SNK_CHECK_GC(14);
+    Iterator<Int>* g = walk();  SNK_CHECK(14); SNK_GC_WITH(g);
     this->kept = py::stored<Iterator<Int>*>(this, g);
     return g;
 }
@@ -263,19 +263,18 @@ list<Int> rest(K* k)
 
     // L20: return [] if k.kept is None else list(k.kept)
     list<Int> value_1 = py::unset<list<Int>>();
-            SNK_ROOTS(k, (list<Int>) comp, (Int) elt, (Iterator<Int>*) generator_1);
     if (k->kept == none) {
         value_1 = list<Int>::to_fill();
     } else {
-        list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
-        Int elt;  SNK_KEEP(elt);
+        list<Int> comp = list<Int>::to_fill();
+        Int elt;  SNK_ROOTS(k, comp, elt, (Iterator<Int>*) generator_1);
         SNK_REQUIRE(py::not_none_ok(k->kept, "field 'kept' of 'K'", "Iterator[int]"), 20);
-                SNK_GC();
-        Iterator<Int>* generator_1 = py::not_none(k->kept);  SNK_KEEP(generator_1);
-        while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(20);
+                SNK_GC_WITH(value_1);
+        Iterator<Int>* generator_1 = py::not_none(k->kept);  SNK_KEEP(generator_1); SNK_DROP(k);
+        while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_WITH(value_1); SNK_POLL(20);
             comp.append(elt);
         }
-                SNK_KEEP(elt); SNK_CHECK(20);
+                SNK_CHECK(20);
         value_1 = comp;
     }
     return value_1;
@@ -287,12 +286,12 @@ list<Int> by_break()
     SNK_DEF("by_break", 23, list<Int>);
 
     K* k = py::init(py::make<K>());
-    Int x;  SNK_ROOTS(k, x, (Iterator<Int>*) keeper_1, (Iterator<Int>*) generator_1);
+    Int x;  SNK_ROOTS(k, x, (Iterator<Int>*) generator_1);
     // L25: for x in k.keeper():
     //          if x == 8:
     //              break
-    Iterator<Int>* keeper_1 = k->keeper();  SNK_KEEP(keeper_1); SNK_CHECK_GC(25);
-    Iterator<Int>* generator_1 = keeper_1;  SNK_KEEP(generator_1); SNK_DROP(keeper_1);
+    Iterator<Int>* keeper_1 = k->keeper();  SNK_CHECK(25); SNK_GC_WITH(keeper_1);
+    Iterator<Int>* generator_1 = keeper_1;  SNK_KEEP(generator_1);
     while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(25);
         if (x == 8) {
             break;
@@ -309,18 +308,18 @@ std::int64_t leave(K* k)
 {
     SNK_DEF("leave", 31, std::int64_t);
 
-    Int x;  SNK_ROOTS(x, (Iterator<Int>*) keeper_1, (Iterator<Int>*) generator_1);
+    Int x;  SNK_ROOTS(x, (Iterator<Int>*) generator_1);
     // L32: for x in k.keeper():
     //          if x == 8:
     //              return x
-    Iterator<Int>* keeper_1 = k->keeper();  SNK_KEEP(keeper_1); SNK_CHECK_GC(32);
-    Iterator<Int>* generator_1 = keeper_1;  SNK_KEEP(generator_1); SNK_DROP(keeper_1);
+    Iterator<Int>* keeper_1 = k->keeper();  SNK_CHECK(32);
+    Iterator<Int>* generator_1 = keeper_1;  SNK_KEEP(generator_1);
     while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(32);
         if (x == 8) {
             return x.value();
         }
     }
-            SNK_KEEP(x); SNK_CHECK(32);
+            SNK_CHECK(32);
     return 0;
 }
 
@@ -342,16 +341,14 @@ list<Int> by_exception()
     SNK_DEF("by_exception", 44, list<Int>);
 
     K* k = py::init(py::make<K>());
-    bool missed = false;
-            SNK_ROOTS(k, (Int) x, (Iterator<Int>*) keeper_1, (Iterator<Int>*) generator_1,
-                    (list<Int>) rest_1);
+    bool missed = false;  SNK_ROOTS(k, (Int) x, (Iterator<Int>*) generator_1);
     SNK_TRY {
         Int x;  SNK_KEEP(x);
         // L47: for x in k.keeper():
         //          if x == 8:
         //              raise ValueError("x")
-        Iterator<Int>* keeper_1 = k->keeper();  SNK_KEEP(keeper_1); SNK_CHECK_GC(47);
-        Iterator<Int>* generator_1 = keeper_1;  SNK_KEEP(generator_1); SNK_DROP(keeper_1);
+        Iterator<Int>* keeper_1 = k->keeper();  SNK_CHECK(47); SNK_GC_WITH(keeper_1);
+        Iterator<Int>* generator_1 = keeper_1;  SNK_KEEP(generator_1);
         while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(47);
             if (x == 8) {
                 // L49: raise ValueError("x")
@@ -367,7 +364,7 @@ list<Int> by_exception()
     }
     // L52: return rest(k)
     list<Int> rest_1 = generator_kept_elsewhere::rest(k);
-            SNK_KEEP(rest_1); SNK_DROP(k); SNK_CHECK_GC(52);
+            SNK_DROP(k); SNK_CHECK(52); SNK_GC_WITH(rest_1);
     return rest_1;
 }
 
@@ -389,14 +386,13 @@ list<Int> by_comprehension()
     SNK_DEF("by_comprehension", 61, list<Int>);
 
     K* k = py::init(py::make<K>());
-            SNK_ROOTS(k, (list<Int>) comp, (Int) x, (Iterator<Int>*) keeper_1,
-                    (Iterator<Int>*) generator_1, (list<Int>) rest_1);
+            SNK_ROOTS(k, (list<Int>) comp, (Int) x, (Iterator<Int>*) generator_1);
     SNK_TRY {
         // L64: print([bad(x) for x in k.keeper()])
         list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
         Int x;  SNK_KEEP(x);
-        Iterator<Int>* keeper_1 = k->keeper();  SNK_KEEP(keeper_1); SNK_CHECK_GC(64);
-        Iterator<Int>* generator_1 = keeper_1;  SNK_KEEP(generator_1); SNK_DROP(keeper_1);
+        Iterator<Int>* keeper_1 = k->keeper();  SNK_CHECK(64); SNK_GC_WITH(keeper_1);
+        Iterator<Int>* generator_1 = keeper_1;  SNK_KEEP(generator_1);
         while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(64);
             Int bad_1 = generator_kept_elsewhere::bad(x);  SNK_CHECK(64);
             comp.append(bad_1);
@@ -407,7 +403,7 @@ list<Int> by_comprehension()
     } SNK_END_TRY
     // L67: return rest(k)
     list<Int> rest_1 = generator_kept_elsewhere::rest(k);
-            SNK_KEEP(rest_1); SNK_DROP(k); SNK_CHECK_GC(67);
+            SNK_DROP(k); SNK_CHECK(67); SNK_GC_WITH(rest_1);
     return rest_1;
 }
 
@@ -419,9 +415,9 @@ list<Int> by_any()
     K* k = py::init(py::make<K>());
     // L72: print(any(x == 8 for x in k.keeper()))
     bool comp = false;
-    Int x;  SNK_ROOTS(k, x, (Iterator<Int>*) keeper_1, (Iterator<Int>*) generator_1);
-    Iterator<Int>* keeper_1 = k->keeper();  SNK_KEEP(keeper_1); SNK_CHECK_GC(72);
-    Iterator<Int>* generator_1 = keeper_1;  SNK_KEEP(generator_1); SNK_DROP(keeper_1);
+    Int x;  SNK_ROOTS(k, x, (Iterator<Int>*) generator_1);
+    Iterator<Int>* keeper_1 = k->keeper();  SNK_CHECK(72); SNK_GC_WITH(keeper_1);
+    Iterator<Int>* generator_1 = keeper_1;  SNK_KEEP(generator_1);
     while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(72);
         if (x == 8) {
             comp = true;
@@ -443,9 +439,9 @@ list<Int> by_all()
     K* k = py::init(py::make<K>());
     // L78: print(all(x != 8 for x in k.keeper()))
     bool comp = true;
-    Int x;  SNK_ROOTS(k, x, (Iterator<Int>*) keeper_1, (Iterator<Int>*) generator_1);
-    Iterator<Int>* keeper_1 = k->keeper();  SNK_KEEP(keeper_1); SNK_CHECK_GC(78);
-    Iterator<Int>* generator_1 = keeper_1;  SNK_KEEP(generator_1); SNK_DROP(keeper_1);
+    Int x;  SNK_ROOTS(k, x, (Iterator<Int>*) generator_1);
+    Iterator<Int>* keeper_1 = k->keeper();  SNK_CHECK(78); SNK_GC_WITH(keeper_1);
+    Iterator<Int>* generator_1 = keeper_1;  SNK_KEEP(generator_1);
     while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(78);
         if (!(x != 8)) {
             comp = false;
@@ -464,10 +460,10 @@ SNK_SMALL list<Int> by_next()
 {
     SNK_DEF("by_next", 82, list<Int>);
 
-    K* k = py::init(py::make<K>());  SNK_ROOTS(k, (Iterator<Int>*) keeper_1, (Int) tmp_1);
+    K* k = py::init(py::make<K>());  SNK_ROOTS(k);
     // L84: print(next(k.keeper()))
-    Iterator<Int>* keeper_1 = k->keeper();  SNK_KEEP(keeper_1); SNK_CHECK_GC(84);
-    Int tmp_1 = py::next_or_stop(keeper_1);  SNK_KEEP(tmp_1); SNK_DROP(keeper_1); SNK_CHECK_GC(84);
+    Iterator<Int>* keeper_1 = k->keeper();  SNK_CHECK(84); SNK_GC_WITH(keeper_1);
+    Int tmp_1 = py::next_or_stop(keeper_1);  SNK_CHECK(84); SNK_GC_WITH(tmp_1);
     py::print(tmp_1);  SNK_CHECK_GC(84);
     // L85: return rest(k)
     list<Int> rest_1 = generator_kept_elsewhere::rest(k);  SNK_CHECK(85);
@@ -482,9 +478,9 @@ list<Int> by_next_genexp()
     K* k = py::init(py::make<K>());
     // L90: print(next(x for x in k.keeper() if x == 8))
     list<Int> comp = list<Int>::to_fill();
-    Int x;  SNK_ROOTS(k, comp, x, (Iterator<Int>*) keeper_1, (Iterator<Int>*) generator_1);
-    Iterator<Int>* keeper_1 = k->keeper();  SNK_KEEP(keeper_1); SNK_CHECK_GC(90);
-    Iterator<Int>* generator_1 = keeper_1;  SNK_KEEP(generator_1); SNK_DROP(keeper_1);
+    Int x;  SNK_ROOTS(k, comp, x, (Iterator<Int>*) generator_1);
+    Iterator<Int>* keeper_1 = k->keeper();  SNK_CHECK(90); SNK_GC_WITH(keeper_1);
+    Iterator<Int>* generator_1 = keeper_1;  SNK_KEEP(generator_1);
     while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(90);
         if (x == 8) {
             comp.append(x);
@@ -522,12 +518,11 @@ list<Int> by_map()
     //          if x == "8":
     //              break
     fn<str(Int)> snk_u = lambda_closure_0{};
-            SNK_ROOTS(k, x, snk_u, (Iterator<Int>*) keeper_1, (Iterator<str>*) tmp_1,
-                    (Iterator<str>*) generator_1);
+            SNK_ROOTS(k, x, snk_u, (Iterator<Int>*) keeper_1, (Iterator<str>*) generator_1);
     Iterator<Int>* keeper_1 = k->keeper();  SNK_KEEP(keeper_1); SNK_CHECK_GC(96);
     Iterator<str>* tmp_1 = py::map_iter(snk_u, py::borrow(keeper_1));
-            SNK_KEEP(tmp_1); SNK_DROP(keeper_1, snk_u); SNK_CHECK_GC(96);
-    Iterator<str>* generator_1 = tmp_1;  SNK_KEEP(generator_1); SNK_DROP(tmp_1);
+            SNK_DROP(keeper_1, snk_u); SNK_CHECK(96); SNK_GC_WITH(tmp_1);
+    Iterator<str>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
     while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(96);
         if (x == "8") {
             break;
@@ -547,7 +542,7 @@ list<Int> by_zip()
     K* k = py::init(py::make<K>());
     std::pair<Int, Int> item104_8;
             SNK_ROOTS(k, item104_8, (Iterator<Int>*) keeper_1,
-                    (Iterator<std::pair<Int, Int>>*) generator_1, (py::shadow::ErasedWide) held);
+                    (Iterator<std::pair<Int, Int>>*) generator_1);
     // L104: for x, y in zip(k.keeper(), [1, 2]):
     //           pass
     Iterator<Int>* keeper_1 = k->keeper();  SNK_KEEP(keeper_1); SNK_CHECK_GC(104);
@@ -555,7 +550,7 @@ list<Int> by_zip()
             py::zip_iter(py::borrow(keeper_1), py::iter_list(list<Int>{1, 2}));
             SNK_KEEP(generator_1); SNK_DROP(keeper_1); SNK_GC();
     while (generator_1->next(item104_8)) {  SNK_KEEP(item104_8); SNK_GC_POLL(104);
-        auto held = item104_8;  SNK_KEEP(held);
+        auto held = item104_8;
         auto& [x, y] = held;
     }
             SNK_DROP(generator_1, item104_8); SNK_CHECK(104);
@@ -571,17 +566,15 @@ list<Int> by_enumerate()
 
     K* k = py::init(py::make<K>());
     Int count111_16 = 0;
-    Int counted111_16;
-            SNK_ROOTS(k, count111_16, counted111_16, (Iterator<Int>*) keeper_1,
-                    (Iterator<Int>*) generator_1, (py::shadow::ErasedWide) held);
+    Int counted111_16;  SNK_ROOTS(k, count111_16, counted111_16, (Iterator<Int>*) generator_1);
     // L111: for i, x in enumerate(k.keeper()):
     //           if i == 1:
     //               break
-    Iterator<Int>* keeper_1 = k->keeper();  SNK_KEEP(keeper_1); SNK_CHECK_GC(111);
-    Iterator<Int>* generator_1 = keeper_1;  SNK_KEEP(generator_1); SNK_DROP(keeper_1);
+    Iterator<Int>* keeper_1 = k->keeper();  SNK_CHECK(111); SNK_GC_WITH(keeper_1);
+    Iterator<Int>* generator_1 = keeper_1;  SNK_KEEP(generator_1);
     while (generator_1->next(counted111_16)) {  SNK_KEEP(counted111_16); SNK_GC_POLL(111);
-        auto held = std::pair<Int, Int>{count111_16, counted111_16};  SNK_KEEP(held);
-        auto& [i, x] = held;
+        Int i = count111_16;
+        Int x = counted111_16;
         count111_16 += 1;  SNK_KEEP(count111_16);
         if (i == 1) {
             break;
@@ -601,7 +594,7 @@ list<Int> by_generator()
     K* k = py::init(py::make<K>());
     Int x;
     generator_kept_elsewhere::through* through_1 = py::make<generator_kept_elsewhere::through>(k);
-            SNK_ROOTS(k, x, through_1, (list<Int>) rest_1);
+            SNK_ROOTS(k, x, through_1);
     SNK_TRY {
         while (through_1->snk_h_next(x)) {  SNK_KEEP(x); SNK_GC_POLL(124);
             if (x == 8) {
@@ -614,7 +607,7 @@ list<Int> by_generator()
     } SNK_END_GUARD  SNK_DROP(through_1); SNK_PASS();
     // L127: return rest(k)
     list<Int> rest_1 = generator_kept_elsewhere::rest(k);
-            SNK_KEEP(rest_1); SNK_DROP(k); SNK_CHECK_GC(127);
+            SNK_DROP(k); SNK_CHECK(127); SNK_GC_WITH(rest_1);
     return rest_1;
 }
 
@@ -623,18 +616,18 @@ void called(fn<Iterator<Int>*()> f)
 {
     SNK_DEF("called", 130, void);
 
-    Int x;  SNK_ROOTS(f, x, (Iterator<Int>*) result_1, (Iterator<Int>*) generator_1);
+    Int x;  SNK_ROOTS(f, x, (Iterator<Int>*) generator_1);
     // L131: for x in f():
     //           if x == 8:
     //               break
-    Iterator<Int>* result_1 = f();  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(131);
-    Iterator<Int>* generator_1 = result_1;  SNK_KEEP(generator_1); SNK_DROP(result_1);
+    Iterator<Int>* result_1 = f();  SNK_DROP(f); SNK_CHECK(131); SNK_GC_WITH(result_1);
+    Iterator<Int>* generator_1 = result_1;  SNK_KEEP(generator_1);
     while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(131);
         if (x == 8) {
             break;
         }
     }
-            SNK_KEEP(x); SNK_CHECK(131);
+            SNK_CHECK(131);
 }
 
 // L136: def by_callable() -> list[int]:
@@ -656,14 +649,13 @@ list<Int> by_unpack()
 
     K* k = py::init(py::make<K>());
     bool missed = false;
-            SNK_ROOTS(k, (Iterator<Int>*) unpacked145_8, (list<Int>) items145_8, (Int) part_item,
-                    (Iterator<Int>*) generator_1, (list<Int>) rest_1);
+            SNK_ROOTS(k, (list<Int>) items145_8, (Int) part_item, (Iterator<Int>*) generator_1);
     SNK_TRY {
-        Iterator<Int>* unpacked145_8 = k->keeper();  SNK_KEEP(unpacked145_8); SNK_CHECK_GC(145);
+        Iterator<Int>* unpacked145_8 = k->keeper();  SNK_CHECK(145); SNK_GC_WITH(unpacked145_8);
         list<Int> items145_8 = list<Int>::to_fill();  SNK_KEEP(items145_8);
         Int part_item;  SNK_KEEP(part_item);
         // L145: a, b = k.keeper()
-        Iterator<Int>* generator_1 = unpacked145_8;  SNK_KEEP(generator_1); SNK_DROP(unpacked145_8);
+        Iterator<Int>* generator_1 = unpacked145_8;  SNK_KEEP(generator_1);
         while (generator_1->next(part_item)) {  SNK_KEEP(part_item); SNK_GC_POLL(145);
             items145_8.append(part_item);
             if (py::len(items145_8) > 2) {
@@ -690,7 +682,7 @@ list<Int> by_unpack()
     }
     // L148: return rest(k)
     list<Int> rest_1 = generator_kept_elsewhere::rest(k);
-            SNK_KEEP(rest_1); SNK_DROP(k); SNK_CHECK_GC(148);
+            SNK_DROP(k); SNK_CHECK(148); SNK_GC_WITH(rest_1);
     return rest_1;
 }
 
@@ -702,8 +694,7 @@ list<Int> by_yield_from()
     K* k = py::init(py::make<K>());
     Int x;
     generator_kept_elsewhere::delegate* delegate_1 =
-            py::make<generator_kept_elsewhere::delegate>(k);
-            SNK_ROOTS(k, x, delegate_1, (list<Int>) rest_1);
+            py::make<generator_kept_elsewhere::delegate>(k);  SNK_ROOTS(k, x, delegate_1);
     SNK_TRY {
         while (delegate_1->snk_h_next(x)) {  SNK_KEEP(x); SNK_GC_POLL(157);
             if (x == 8) {
@@ -716,7 +707,7 @@ list<Int> by_yield_from()
     } SNK_END_GUARD  SNK_DROP(delegate_1); SNK_PASS();
     // L160: return rest(k)
     list<Int> rest_1 = generator_kept_elsewhere::rest(k);
-            SNK_KEEP(rest_1); SNK_DROP(k); SNK_CHECK_GC(160);
+            SNK_DROP(k); SNK_CHECK(160); SNK_GC_WITH(rest_1);
     return rest_1;
 }
 
@@ -724,8 +715,6 @@ list<Int> by_yield_from()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (std::pair<str, fn<list<Int>()>>) item163_4,
-            (str) name_1, (fn<list<Int>()>) f_1);
 
     {
         auto&& held = list<std::pair<str, fn<list<Int>()>>>{
@@ -749,10 +738,12 @@ void snk_h_top()
                 std::pair<str, fn<list<Int>()>>{"callable", generator_kept_elsewhere::by_callable},
                 std::pair<str, fn<list<Int>()>>{"unpack", generator_kept_elsewhere::by_unpack},
                 std::pair<str, fn<list<Int>()>>{"yield from",
-                generator_kept_elsewhere::by_yield_from}};  SNK_KEEP(held);
+                generator_kept_elsewhere::by_yield_from}};
+                SNK_ROOTS((py::shadow::ErasedWide) held, (str) name_1, (fn<list<Int>()>) f_1);
+                SNK_KEEP(held);
 
         for (std::pair<str, fn<list<Int>()>> item163_4 : held) {
-                    SNK_KEEP(item163_4); SNK_GC_POLL(163);
+                    SNK_GC_WITH(item163_4); SNK_POLL(163);
 
 
             // L163: for name, f in [("break", by_break), ("return", by_return), ("exception",

@@ -47,7 +47,7 @@ SNK_SMALL void Box::init_()
     py::store(this, this->cells, py::stored<dict<Int, Cell*>>(this, dict<Int, Cell*>()));  SNK_GC();
     py::store(this->stop, false);
     py::store(this->count, 0);
-    py::store(this, this->began, py::init_rooted(py::make<::snk::threading::Event>()));  SNK_GC();
+    py::store(this, this->began, py::init_rooted(py::make<::snk::threading::Event>()));
 }
 
 // L29: def total(xs: list[int]) -> int:
@@ -59,70 +59,46 @@ Int total(list<Int> xs)
     std::int64_t n = py::len(xs).value();
     std::int64_t i;
     py::ListNote xs_own_1 = xs.look();
-            SNK_ROOTS(xs, t, (Int) x, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
-    for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(32);
+    for (std::int64_t i = 0; i < n; ) {  SNK_GC_WITH(xs, t);
+        SNK_REQUIRE(SNK_POLLED_WITH(xs, t), 32);
         const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
-        for (; i < i_end_1; i++) {  SNK_GC();
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(xs, t);
             // L33: t += xs[i]
             Int item_1{};
             SNK_REQUIRE(xs.item_proven(xs_own_1, i, item_1), 33);
-            t = py::own::add<1>(t, item_1);  SNK_KEEP(t);
+            t = py::own::add<1>(t, item_1);
         }
     }
     py::ListNote xs_own_2 = xs.look();
-    for (Int x : xs.each_asked(xs_own_2)) {  SNK_KEEP(x); SNK_GC_POLL(34);
-        t = py::own::add<1>(t, x);  SNK_KEEP(t);
+    for (Int x : xs.each_asked(xs_own_2)) {  SNK_GC_WITH(xs, t, x);
+        SNK_REQUIRE(SNK_POLLED_WITH(xs, t, x), 34);
+        t = py::own::add<1>(t, x);
     }
     py::ListNote xs_own_3 = xs.look();
-    // L36: for i in range(len(xs)):
-    //          xs[i] = xs[i] + 1
-    //          xs[i] += 1
-    Int i_from_2 = Int(0);
-    Int i_to_2 = xs.size_asked(xs_own_3);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_2, i_to_2, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_2, i_to_2, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(36);
+    for (std::int64_t i = 0; i < xs.size_asked(xs_own_3).value(); ) {  SNK_GC_WITH(xs, t);
+        SNK_REQUIRE(SNK_POLLED_WITH(xs, t), 36);
+        const std::int64_t i_end_2 = py::range_block_end(i, xs.size_asked(xs_own_3).value(), 1);
+        for (; i < i_end_2; i++) {  SNK_GC_WITH(xs, t);
             // L37: xs[i] = xs[i] + 1
             Int item_2{};
-            SNK_REQUIRE(xs.item_proven(xs_own_3, i_big_1.value(), item_2), 37);
-            SNK_REQUIRE(xs.put(i_big_1, item_2 + 1, py::Asked{xs_own_3}), 37);
+            SNK_REQUIRE(xs.item_proven(xs_own_3, i, item_2), 37);
+            SNK_REQUIRE(xs.put(i, item_2 + 1, py::Asked{xs_own_3}), 37);
             // L38: xs[i] += 1
             Int item_3{};
-            SNK_REQUIRE(xs.item_proven(xs_own_3, i_big_1.value(), item_3), 38);
-            SNK_REQUIRE(xs.put(i_big_1, item_3 + 1, py::Asked{xs_own_3}), 38);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(36);
-            const std::int64_t i_end_2 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_2; i++) {  SNK_GC();
-                // L37: xs[i] = xs[i] + 1
-                Int item_4{};
-                SNK_REQUIRE(xs.item_proven(xs_own_3, i, item_4), 37);
-                SNK_REQUIRE(xs.put(i, item_4 + 1, py::Asked{xs_own_3}), 37);
-                // L38: xs[i] += 1
-                Int item_5{};
-                SNK_REQUIRE(xs.item_proven(xs_own_3, i, item_5), 38);
-                SNK_REQUIRE(xs.put(i, item_5 + 1, py::Asked{xs_own_3}), 38);
-            }
+            SNK_REQUIRE(xs.item_proven(xs_own_3, i, item_3), 38);
+            SNK_REQUIRE(xs.put(i, item_3 + 1, py::Asked{xs_own_3}), 38);
         }
     }
     std::int64_t k = 0;
     py::ListNote xs_own_4 = xs.look();
-    while (py::small(k) < xs.size_asked(xs_own_4)) {  SNK_GC_POLL(40);
+    while (py::small(k) < xs.size_asked(xs_own_4)) {  SNK_GC_WITH(xs, t);
+        SNK_REQUIRE(SNK_POLLED_WITH(xs, t), 40);
         // L41: t += xs[k] * xs[-1]
-        Int item_6{};
-        SNK_REQUIRE(xs.item_asked(xs_own_4, k, item_6), 41);
-        Int item_7{};
-        SNK_REQUIRE(xs.item_asked(xs_own_4, -1, item_7), 41);
-        t = py::own::add<3>(t, item_6 * item_7);  SNK_KEEP(t);
+        Int item_4{};
+        SNK_REQUIRE(xs.item_asked(xs_own_4, k, item_4), 41);
+        Int item_5{};
+        SNK_REQUIRE(xs.item_asked(xs_own_4, -1, item_5), 41);
+        t = py::own::add<3>(t, item_4 * item_5);
         k += 1;
     }
     return t;
@@ -135,17 +111,19 @@ Int nested(list<Cell*> cells)
 
     Int t = 0;
     std::int64_t n = py::len(cells).value();
-    py::ListNote cells_own_1 = cells.look();  SNK_ROOTS(cells, t, (Cell*) a);
-    for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(49);
+    py::ListNote cells_own_1 = cells.look();
+    for (std::int64_t i = 0; i < n; ) {  SNK_GC_WITH(cells, t);
+        SNK_REQUIRE(SNK_POLLED_WITH(cells, t), 49);
         const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
-        for (; i < i_end_1; i++) {  SNK_GC();
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(cells, t);
             // L50: a = cells[i]
             Cell* item_1 = nullptr;
             SNK_REQUIRE(cells.item_proven(cells_own_1, i, item_1), 50);
-            Cell* a = item_1;  SNK_KEEP(a);
-            for (std::int64_t j = i + 1; j < n; ) {  SNK_GC_POLL(51);
+            Cell* a = item_1;
+            for (std::int64_t j = i + 1; j < n; ) {  SNK_GC_WITH(cells, t, a);
+                SNK_REQUIRE(SNK_POLLED_WITH(cells, t, a), 51);
                 const std::int64_t j_end_1 = py::range_block_end(j, n, 1);
-                for (; j < j_end_1; j++) {  SNK_GC();
+                for (; j < j_end_1; j++) {  SNK_GC_WITH(cells, t, a);
                     // L52: b = cells[j]
                     Cell* item_2 = nullptr;
                     SNK_REQUIRE(cells.item_proven(cells_own_1, j, item_2), 52);
@@ -154,10 +132,8 @@ Int nested(list<Cell*> cells)
                     t =
                             py::own::add<1>(t,
                             Int(py::mod64(py::Wide(py::load(a->v)) * py::load(b->v), 7)));
-                            SNK_KEEP(t);
                 }
             }
-                    SNK_DROP(a);
         }
     }
     return t;
@@ -171,7 +147,7 @@ std::pair<Int, Int> tolerant(list<Int> xs, std::int64_t rounds)
 
     std::int64_t good = 0;
     std::int64_t bad = 0;
-    py::ListNote xs_own_1 = xs.look();  SNK_ROOTS(xs, (Int) x);
+    py::ListNote xs_own_1 = xs.look();  SNK_ROOTS(xs);
     for (std::int64_t _ = 0; _ < rounds; ) {  SNK_GC_POLL(62);
         const std::int64_t _end_1 = py::range_block_end(_, rounds, 1);
         for (; _ < _end_1; _++) {  SNK_GC();
@@ -209,7 +185,8 @@ std::pair<Int, Int> tolerant(list<Int> xs, std::int64_t rounds)
             } SNK_EXCEPT(IndexError) {
                 good += 1;
             } SNK_END_TRY
-            for (Int x : xs.each_asked(xs_own_1)) {  SNK_KEEP(x); SNK_POLL(76);
+            for (Int x : xs.each_asked(xs_own_1)) {
+                SNK_REQUIRE(SNK_POLLED_WITH(x), 76);
                 if (x != 7) {
                     bad += 1;
                 }
@@ -270,67 +247,30 @@ std::int64_t shares_by_field(list<Int> own, ::snk::threading::Event* go)
     //                   good += 1
     //           except IndexError:
     //               good += 1
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(own);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(own, go, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(105);
-            if (i_big_1 == 0) {
+    std::int64_t i_stop_1 = py::len(own).value();  SNK_ROOTS(own, go);
+    for (std::int64_t i = 0; i < i_stop_1; ) {  SNK_GC_POLL(105);
+        const std::int64_t i_end_1 = py::range_block_end(i, i_stop_1, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            if (i == 0) {
                 py::store(py::load_global(threads_asked::SHARED)->xs,
                         py::stored<list<Int>>(py::load_global(threads_asked::SHARED), own));
                 go->set();  SNK_CHECK(108);
             }
-            bool missed_1 = false;
+            bool missed = false;
             SNK_TRY {
                 // L110: if own[i] == 7:
                 //           good += 1
-                SNK_MISSED(py::reaches(own, i_big_1), missed_1);
+                SNK_MISSED(py::reaches(own, i), missed);
                 Int item_1{};
-                SNK_REQUIRE(own.item(i_big_1, item_1), 110);
+                SNK_REQUIRE(own.item(i, item_1), 110);
                 if (item_1 == 7) {
                     good += 1;
                 }
             } SNK_EXCEPT(IndexError) {
-                missed_1 = true;
+                missed = true;
             } SNK_END_GUARD  py::expect_none_left();
-            if (missed_1) {
+            if (missed) {
                 good += 1;
-            }
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(105);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                if (i == 0) {
-                    py::store(py::load_global(threads_asked::SHARED)->xs,
-                            py::stored<list<Int>>(py::load_global(threads_asked::SHARED), own));
-                    go->set();  SNK_CHECK(108);
-                }
-                bool missed = false;
-                SNK_TRY {
-                    // L110: if own[i] == 7:
-                    //           good += 1
-                    SNK_MISSED(py::reaches(own, i), missed);
-                    Int item_2{};
-                    SNK_REQUIRE(own.item(i, item_2), 110);
-                    if (item_2 == 7) {
-                        good += 1;
-                    }
-                } SNK_EXCEPT(IndexError) {
-                    missed = true;
-                } SNK_END_GUARD  py::expect_none_left();
-                if (missed) {
-                    good += 1;
-                }
             }
         }
     }
@@ -352,65 +292,29 @@ std::int64_t shares_by_call(list<Int> own, ::snk::threading::Event* go)
     //                   good += 1
     //           except IndexError:
     //               good += 1
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(own);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(own, go, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(119);
-            threads_asked::give_deeper(own, i_big_1 == 0);
-            if (i_big_1 == 0) {
+    std::int64_t i_stop_1 = py::len(own).value();  SNK_ROOTS(own, go);
+    for (std::int64_t i = 0; i < i_stop_1; ) {  SNK_GC_POLL(119);
+        const std::int64_t i_end_1 = py::range_block_end(i, i_stop_1, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            threads_asked::give_deeper(own, i == 0);
+            if (i == 0) {
                 go->set();  SNK_CHECK(122);
             }
-            bool missed_1 = false;
+            bool missed = false;
             SNK_TRY {
                 // L124: if own[i] == 7:
                 //           good += 1
-                SNK_MISSED(py::reaches(own, i_big_1), missed_1);
+                SNK_MISSED(py::reaches(own, i), missed);
                 Int item_1{};
-                SNK_REQUIRE(own.item(i_big_1, item_1), 124);
+                SNK_REQUIRE(own.item(i, item_1), 124);
                 if (item_1 == 7) {
                     good += 1;
                 }
             } SNK_EXCEPT(IndexError) {
-                missed_1 = true;
+                missed = true;
             } SNK_END_GUARD  py::expect_none_left();
-            if (missed_1) {
+            if (missed) {
                 good += 1;
-            }
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(119);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                threads_asked::give_deeper(own, i == 0);
-                if (i == 0) {
-                    go->set();  SNK_CHECK(122);
-                }
-                bool missed = false;
-                SNK_TRY {
-                    // L124: if own[i] == 7:
-                    //           good += 1
-                    SNK_MISSED(py::reaches(own, i), missed);
-                    Int item_2{};
-                    SNK_REQUIRE(own.item(i, item_2), 124);
-                    if (item_2 == 7) {
-                        good += 1;
-                    }
-                } SNK_EXCEPT(IndexError) {
-                    missed = true;
-                } SNK_END_GUARD  py::expect_none_left();
-                if (missed) {
-                    good += 1;
-                }
             }
         }
     }
@@ -424,10 +328,7 @@ std::int64_t shares_by_start(list<Int> own)
 
     std::int64_t good = 0;
     list<::snk::threading::Thread*> done = list<::snk::threading::Thread*>::to_fill();
-            SNK_ROOTS(own, done, (::snk::threading::Thread*) t, (py::RangeLoop<true>) i_range_1,
-                    (Int) i_big_1, (fn<void()>) _call1_1, (fn<void()>) _call1_2,
-                    (::snk::threading::Thread*) t_item_1);
-    ::snk::threading::Thread* t;
+    ::snk::threading::Thread* t = nullptr;
     // L134: for i in range(len(own)):
     //           if i == 0:
     //               t = Thread(target=clear_slowly, args=(own,))
@@ -438,19 +339,11 @@ std::int64_t shares_by_start(list<Int> own)
     //                   good += 1
     //           except IndexError:
     //               good += 1
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(own);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(134);
-            if (i_big_1 == 0) {
+    std::int64_t i_stop_1 = py::len(own).value();  SNK_ROOTS(own, done, t, (fn<void()>) _call1_1);
+    for (std::int64_t i = 0; i < i_stop_1; ) {  SNK_GC_POLL(134);
+        const std::int64_t i_end_1 = py::range_block_end(i, i_stop_1, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            if (i == 0) {
                 // L136: t = Thread(target=clear_slowly, args=(own,))
                 fn<void()> _call1_1 = ::snk::threading::_call1<list<Int>>(
                         threads_asked::clear_slowly, own);  SNK_KEEP(_call1_1);
@@ -460,59 +353,26 @@ std::int64_t shares_by_start(list<Int> own)
                 t->start();  SNK_CHECK(137);
                 done.append(t);
             }
-            bool missed_1 = false;
+            bool missed = false;
             SNK_TRY {
                 // L140: if own[i] == 7:
                 //           good += 1
-                SNK_MISSED(py::reaches(own, i_big_1), missed_1);
+                SNK_MISSED(py::reaches(own, i), missed);
                 Int item_1{};
-                SNK_REQUIRE(own.item(i_big_1, item_1), 140);
+                SNK_REQUIRE(own.item(i, item_1), 140);
                 if (item_1 == 7) {
                     good += 1;
                 }
             } SNK_EXCEPT(IndexError) {
-                missed_1 = true;
+                missed = true;
             } SNK_END_GUARD  py::expect_none_left();
-            if (missed_1) {
+            if (missed) {
                 good += 1;
-            }
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(134);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                if (i == 0) {
-                    // L136: t = Thread(target=clear_slowly, args=(own,))
-                    fn<void()> _call1_2 = ::snk::threading::_call1<list<Int>>(
-                            threads_asked::clear_slowly, own);  SNK_KEEP(_call1_2);
-                    t = py::init_rooted(py::make<::snk::threading::Thread>(), _call1_2,
-                            Optional<str>{py::nothing}, "clear_slowly");
-                            SNK_KEEP(t); SNK_DROP(_call1_2); SNK_CHECK(136);
-                    t->start();  SNK_CHECK(137);
-                    done.append(t);
-                }
-                bool missed = false;
-                SNK_TRY {
-                    // L140: if own[i] == 7:
-                    //           good += 1
-                    SNK_MISSED(py::reaches(own, i), missed);
-                    Int item_2{};
-                    SNK_REQUIRE(own.item(i, item_2), 140);
-                    if (item_2 == 7) {
-                        good += 1;
-                    }
-                } SNK_EXCEPT(IndexError) {
-                    missed = true;
-                } SNK_END_GUARD  py::expect_none_left();
-                if (missed) {
-                    good += 1;
-                }
             }
         }
     }
             SNK_DROP(own);
-    for (::snk::threading::Thread* t_item_1 : done) {  SNK_KEEP(t_item_1); SNK_GC();
+    for (::snk::threading::Thread* t_item_1 : done) {  SNK_GC_WITH(t_item_1);
         t = t_item_1;  SNK_KEEP(t); SNK_POLL(144);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(145);
     }
@@ -548,14 +408,12 @@ std::int64_t shares_by_closure(list<Int> own)
     fn<void()> drain = drain_closure_0{own};
 
     std::int64_t good = 0;
-            SNK_ROOTS(own, drain, (fn<void()>) _call0_1, (::snk::threading::Thread*) t,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS(own, drain, (fn<void()>) _call0_1, (::snk::threading::Thread*) t);
     // L160: t = Thread(target=drain)
-    fn<void()> _call0_1 = ::snk::threading::_call0<bool>(drain, false);
-            SNK_KEEP(_call0_1); SNK_GC();
+    fn<void()> _call0_1 = ::snk::threading::_call0<bool>(drain, false);  SNK_KEEP(_call0_1);
     ::snk::threading::Thread* t = py::init_rooted(py::make<::snk::threading::Thread>(), _call0_1,
             Optional<str>{py::nothing}, "drain");
-            SNK_KEEP(t); SNK_DROP(_call0_1, drain); SNK_CHECK_GC(160);
+            SNK_KEEP(t); SNK_DROP(_call0_1, drain); SNK_CHECK(160);
     // L161: for i in range(len(own)):
     //           if i == 0:
     //               t.start()
@@ -564,62 +422,28 @@ std::int64_t shares_by_closure(list<Int> own)
     //                   good += 1
     //           except IndexError:
     //               good += 1
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(own);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(161);
-            if (i_big_1 == 0) {
+    std::int64_t i_stop_1 = py::len(own).value();
+    for (std::int64_t i = 0; i < i_stop_1; ) {  SNK_GC_POLL(161);
+        const std::int64_t i_end_1 = py::range_block_end(i, i_stop_1, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            if (i == 0) {
                 t->start();  SNK_CHECK(163);
             }
-            bool missed_1 = false;
+            bool missed = false;
             SNK_TRY {
                 // L165: if own[i] == 7:
                 //           good += 1
-                SNK_MISSED(py::reaches(own, i_big_1), missed_1);
+                SNK_MISSED(py::reaches(own, i), missed);
                 Int item_1{};
-                SNK_REQUIRE(own.item(i_big_1, item_1), 165);
+                SNK_REQUIRE(own.item(i, item_1), 165);
                 if (item_1 == 7) {
                     good += 1;
                 }
             } SNK_EXCEPT(IndexError) {
-                missed_1 = true;
+                missed = true;
             } SNK_END_GUARD  py::expect_none_left();
-            if (missed_1) {
+            if (missed) {
                 good += 1;
-            }
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(161);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                if (i == 0) {
-                    t->start();  SNK_CHECK(163);
-                }
-                bool missed = false;
-                SNK_TRY {
-                    // L165: if own[i] == 7:
-                    //           good += 1
-                    SNK_MISSED(py::reaches(own, i), missed);
-                    Int item_2{};
-                    SNK_REQUIRE(own.item(i, item_2), 165);
-                    if (item_2 == 7) {
-                        good += 1;
-                    }
-                } SNK_EXCEPT(IndexError) {
-                    missed = true;
-                } SNK_END_GUARD  py::expect_none_left();
-                if (missed) {
-                    good += 1;
-                }
             }
         }
     }
@@ -694,20 +518,20 @@ void fill(Box* box, Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(box, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(196);
+                SNK_GC_WITH(box, i_range_1);
+        Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(box, i_range_1, i_big_1);
+            SNK_REQUIRE(SNK_POLLED_WITH(box, i_range_1, i_big_1), 196);
             py::load(box->table).set(i_big_1 % 50, i_big_1);
         }
                 SNK_GC();
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(196);
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(box);
+            SNK_REQUIRE(SNK_POLLED_WITH(box), 196);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
+            for (; i < i_end_1; i++) {  SNK_GC_WITH(box);
                 py::load(box->table).set(py::small(py::mod64(i, 50)), i);
             }
         }
@@ -780,12 +604,12 @@ std::int64_t shares_and_grows(list<Int> own, ::snk::threading::Event* go)
 // L232: def grow(go: Event) -> None:
 void grow(::snk::threading::Event* go)
 {
-    SNK_DEF("grow", 232, void);  SNK_ROOTS((list<Int>) xs);
+    SNK_DEF("grow", 232, void);
 
     go->wait(Optional<double>{py::nothing});  SNK_CHECK_GC(233);
-    list<Int> xs = py::load(py::load_global(threads_asked::SHARED)->xs);  SNK_KEEP(xs);
+    list<Int> xs = py::load(py::load_global(threads_asked::SHARED)->xs);
     py::ListNote xs_own_1 = xs.look();
-    for (std::int64_t _ = 0; _ < 1500; _++) {  SNK_GC();
+    for (std::int64_t _ = 0; _ < 1500; _++) {  SNK_GC_WITH(xs);
         xs.append(7, py::Asked{xs_own_1});
     }
 }
@@ -807,19 +631,18 @@ void drain_when(::snk::threading::Event* go)
 std::int64_t with_drain(std::int64_t which)
 {
     SNK_DEF("with_drain", 246, std::int64_t);
-    SNK_ROOTS((::snk::threading::Event*) go, (fn<void()>) _call1_1, (::snk::threading::Thread*) t,
-            (list<Int>) own);
+    SNK_ROOTS((::snk::threading::Event*) go, (fn<void()>) _call1_1, (::snk::threading::Thread*) t);
 
     ::snk::threading::Event* go = py::init_rooted(py::make<::snk::threading::Event>());
-            SNK_KEEP(go); SNK_GC();
+            SNK_KEEP(go);
     // L248: t = Thread(target=drain_when, args=(go,))
     fn<void()> _call1_1 = ::snk::threading::_call1<::snk::threading::Event*>(
             threads_asked::drain_when, go);  SNK_KEEP(_call1_1);
     ::snk::threading::Thread* t = py::init_rooted(py::make<::snk::threading::Thread>(), _call1_1,
             Optional<str>{py::nothing}, "drain_when");
-            SNK_KEEP(t); SNK_DROP(_call1_1); SNK_CHECK_GC(248);
+            SNK_KEEP(t); SNK_DROP(_call1_1); SNK_CHECK(248);
     t->start();  SNK_CHECK(249);
-    list<Int> own = list<Int>::filled(1500, 7);  SNK_KEEP(own); SNK_GC();
+    list<Int> own = list<Int>::filled(1500, 7);  SNK_GC_WITH(own);
     // L251: good = shares_by_field(own, go) if which == 0 else shares_by_call(own, go)
     Int value_1;
     if (which == 0) {
@@ -829,7 +652,7 @@ std::int64_t with_drain(std::int64_t which)
         std::int64_t shares_by_call_1 = threads_asked::shares_by_call(own, go);  SNK_CHECK(251);
         value_1 = py::small(shares_by_call_1);
     }
-            SNK_DROP(go, own);
+            SNK_DROP(go);
     std::int64_t good = value_1.value();
     t->join(Optional<double>{py::nothing});  SNK_CHECK(252);
     return good;
@@ -839,26 +662,26 @@ std::int64_t with_drain(std::int64_t which)
 void main()
 {
     SNK_DEF("main", 256, void);
-    SNK_ROOTS((Int) total_1, (list<Cell*>) comp, (list<Int>) shared, (fn<void()>) _call1_1,
-            (::snk::threading::Thread*) t, (set<Int>) tmp_1, (Int) total_3, (dict<Int, Int>) d,
+    SNK_ROOTS((Int) total_1, (list<Int>) shared, (fn<void()>) _call1_1,
+            (::snk::threading::Thread*) t, (Int) total_3, (dict<Int, Int>) d,
             (dict<str, Int>) names, (dict<Int, Cell*>) cells, (Int) tables_1, (fn<void()>) _call2_1,
             (Int) tables_2, (::snk::threading::Event*) go, (fn<void()>) _call1_2,
             (fn<void()>) _call1_3);
 
     // L257: print(total([1, 2, 3, 4]), total([]))
-    Int total_1 = threads_asked::total(list<Int>{1, 2, 3, 4});
-            SNK_KEEP(total_1); SNK_CHECK_GC(257);
+    Int total_1 = threads_asked::total(list<Int>{1, 2, 3, 4});  SNK_KEEP(total_1); SNK_CHECK(257);
     Int total_2 = threads_asked::total(list<Int>::to_fill());  SNK_CHECK(257);
     py::print(total_1, total_2);  SNK_CHECK_GC(257);
     // L258: print(nested([Cell(i) for i in range(20)]))
-    list<Cell*> comp = list<Cell*>::to_fill();  SNK_KEEP(comp);
-    for (std::int64_t i = 0; i < 20; ) {  SNK_GC_POLL(258);
+    list<Cell*> comp = list<Cell*>::to_fill();
+    for (std::int64_t i = 0; i < 20; ) {  SNK_GC_WITH(comp);
+        SNK_REQUIRE(SNK_POLLED_WITH(comp), 258);
         const std::int64_t i_end_1 = py::range_block_end(i, 20, 1);
-        for (; i < i_end_1; i++) {  SNK_GC();
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(comp);
             comp.append(py::init(py::make<Cell>(), i));
         }
     }
-    Int nested_1 = threads_asked::nested(comp);  SNK_DROP(comp); SNK_CHECK(258);
+    Int nested_1 = threads_asked::nested(comp);  SNK_CHECK(258);
     py::print(nested_1);  SNK_CHECK_GC(258);
     py::store(py::load_global(threads_asked::SHARED)->xs,
             py::stored<list<Int>>(py::load_global(threads_asked::SHARED),
@@ -869,7 +692,7 @@ void main()
             py::load_global(threads_asked::SHARED));  SNK_KEEP(_call1_1);
     ::snk::threading::Thread* t = py::init_rooted(py::make<::snk::threading::Thread>(), _call1_1,
             Optional<str>{py::nothing}, "shorten");
-            SNK_KEEP(t); SNK_DROP(_call1_1); SNK_CHECK_GC(261);
+            SNK_KEEP(t); SNK_DROP(_call1_1); SNK_CHECK(261);
     t->start();  SNK_CHECK(262);
     py::load(py::load_global(threads_asked::SHARED)->began)->wait(Optional<double>{py::nothing});
             SNK_CHECK(263);
@@ -880,8 +703,8 @@ void main()
     t->join(Optional<double>{py::nothing});  SNK_CHECK(266);
     // L267: print(SHARED.count > 0, set(shared))
     bool snk_u = py::load(py::load_global(threads_asked::SHARED)->count) > 0;
-    set<Int> tmp_1 = py::set_of(shared);  SNK_KEEP(tmp_1); SNK_CHECK_GC(267);
-    py::print(snk_u, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(267);
+    set<Int> tmp_1 = py::set_of(shared);  SNK_CHECK(267); SNK_GC_WITH(tmp_1);
+    py::print(snk_u, tmp_1);  SNK_CHECK_GC(267);
     // L268: print(total(shared) > 0, nested(CELLS))
     Int total_3 = threads_asked::total(shared);
             SNK_KEEP(total_3); SNK_DROP(shared); SNK_CHECK(268);
@@ -907,7 +730,7 @@ void main()
     fn<void()> _call2_1 = ::snk::threading::_call2<Box*, Int>(threads_asked::fill,
             py::load_global(threads_asked::SHARED), 3000);  SNK_KEEP(_call2_1);
     t = py::init_rooted(py::make<::snk::threading::Thread>(), _call2_1, Optional<str>{py::nothing},
-            "fill");  SNK_KEEP(t); SNK_DROP(_call2_1); SNK_CHECK_GC(276);
+            "fill");  SNK_KEEP(t); SNK_DROP(_call2_1); SNK_CHECK(276);
     t->start();  SNK_CHECK(277);
     // L278: print(tables(SHARED.table, names, cells, SHARED.xs, 700) > 0)
     Int tables_2 = threads_asked::tables(py::load(py::load_global(threads_asked::SHARED)->table),
@@ -963,12 +786,12 @@ void main()
 // threads_asked.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Box*) box_1);
+    SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     // L25: SHARED = Box()
-    Box* box_1 = py::init_rooted(py::make<Box>());  SNK_KEEP(box_1); SNK_CHECK_GC(25);
+    Box* box_1 = py::init_rooted(py::make<Box>());  SNK_CHECK(25);
     py::store_global(threads_asked::SHARED, py::stored_global<Box*>(box_1));  SNK_CHECK(25);
     py::store_global(threads_asked::CELLS,
             py::stored_own_global<list<Cell*>>(list<Cell*>{py::init(py::make<Cell>(), 0)}));

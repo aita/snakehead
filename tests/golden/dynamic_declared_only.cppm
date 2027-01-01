@@ -41,6 +41,7 @@ SNK_SMALL Any in_a_block(Int n);
 
 // L25: lambda:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -48,6 +49,7 @@ struct lambda_closure_0 {
 
 // L25: lambda:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;

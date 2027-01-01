@@ -11,16 +11,16 @@ f 30 37 18 __init__
 45 24 self.meta[k] = len(self.kids)
 f 41 46 22 add
 49 5 def fib(n, memo=None):
-54 6 if memo is None:
-55 7 memo = {}
-57 8 if n in memo:
-59 9 return memo[n]
-65 10 memo[n] = n if n < 2 else fib(n - 1, memo) + fib(n - 2, memo)
-75 11 return memo[n]
-f 50 78 5 fib
-81 14 print(fib(20))
-91 27 t = Tree()
-94 28 t.add("a")
-95 29 print(t.kids, t.meta)
-f 82 96 1 <module>
-100 14 print(fib(20))
+53 6 if memo is None:
+54 7 memo = {}
+56 8 if n in memo:
+58 9 return memo[n]
+63 10 memo[n] = n if n < 2 else fib(n - 1, memo) + fib(n - 2, memo)
+74 11 return memo[n]
+f 50 77 5 fib
+80 14 print(fib(20))
+89 27 t = Tree()
+92 28 t.add("a")
+93 29 print(t.kids, t.meta)
+f 81 94 1 <module>
+98 14 print(fib(20))

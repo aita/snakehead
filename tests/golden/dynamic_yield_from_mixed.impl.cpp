@@ -329,7 +329,7 @@ void snk_h_top()
     dynamic_yield_from_mixed::g = py::stored_global<Any>(py::dyn::unbound());
     dynamic_yield_from_mixed::snk_h_set_g = false;
             SNK_ROOTS((W*) w_1, (Generator<Any, Any, Any>*) run_1, (Any) g_1, (Any) held29,
-                    (Any) g_2, (Any) held29_2, (W*) w_2, (py::dyn::Loop) loop_1, (W*) w_3,
+                    (Any) g_2, (Any) held29_2, (W*) w_2, (py::dyn::Loop) loop_1,
                     (dynamic_yield_from_mixed::W_run*) W_run_1);
     // L28: g = W(gen()).run()
 
@@ -367,9 +367,9 @@ void snk_h_top()
             SNK_DROP(loop_1); SNK_CHECK_GC(32);
     // L34: for x in W("ab").run():
     //          print(x)
-    W* w_3 = py::init(py::make<W>(), py::box(str("ab")));  SNK_KEEP(w_3); SNK_CHECK_GC(34);
+    W* w_3 = py::init(py::make<W>(), py::box(str("ab")));  SNK_CHECK(34); SNK_GC_WITH(w_3);
     dynamic_yield_from_mixed::W_run* W_run_1 = py::make<dynamic_yield_from_mixed::W_run>(w_3);
-            SNK_KEEP(W_run_1); SNK_DROP(w_3);
+            SNK_KEEP(W_run_1);
     SNK_TRY {
         while (W_run_1->snk_h_next(dynamic_yield_from_mixed::x)) {  SNK_GC_POLL(34);
             dynamic_yield_from_mixed::snk_h_set_x = true;

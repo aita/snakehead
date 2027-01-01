@@ -3,29 +3,29 @@ file protocols.cppm protocols.py
 0 122 main()
 139 23 class Square:
 159 36 class Circle:
-178 47 class Ring(Square):
-189 52 class TooBig(Exception):
-197 56 class Fragile:
-215 67 class Scene:
-231 76 def describe(s: Shape) -> str:
-236 77 return s.name + " " + str(s.area())
-f 232 239 76 describe
-242 80 def label(n: Named) -> str:
-246 81 return "<" + n.name + ">"
-f 243 247 80 label
-250 84 def grow(s: Shape) -> Shape:
-254 85 s.scale(2.0)
-255 86 s.name = s.name.upper()
-256 87 return s
-f 251 257 84 grow
-263 97 def safe_area(s: Shape) -> float:
-268 98 try:
-270 99 return s.area()
-l 269 272
-273 101 return -1.0
-l 273 274
-275 98 try:
-f 264 276 97 safe_area
+183 47 class Ring(Square):
+194 52 class TooBig(Exception):
+202 56 class Fragile:
+220 67 class Scene:
+236 76 def describe(s: Shape) -> str:
+241 77 return s.name + " " + str(s.area())
+f 237 244 76 describe
+247 80 def label(n: Named) -> str:
+251 81 return "<" + n.name + ">"
+f 248 252 80 label
+255 84 def grow(s: Shape) -> Shape:
+259 85 s.scale(2.0)
+260 86 s.name = s.name.upper()
+261 87 return s
+f 256 262 84 grow
+268 97 def safe_area(s: Shape) -> float:
+273 98 try:
+275 99 return s.area()
+l 274 277
+278 101 return -1.0
+l 278 279
+280 98 try:
+f 269 281 97 safe_area
 file protocols.impl.cpp protocols.py
 0 122 main()
 33 24 def __init__(self, side: float) -> None:
@@ -60,8 +60,8 @@ f 96 101 68 __init__
 120 94 return t
 f 111 121 90 total
 124 104 def main() -> None:
-133 105 sq = Square(2.0)
-134 106 c = Circle("circle", 1.0)
+130 105 sq = Square(2.0)
+131 106 c = Circle("circle", 1.0)
 136 107 print(describe(sq), describe(c), label(sq), label(c))
 142 108 scene = Scene(sq)
 144 109 scene.add(c)

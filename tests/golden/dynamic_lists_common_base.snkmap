@@ -27,38 +27,38 @@ f 179 187 31 poke
 190 35 def base_first(n):
 194 36 items = []
 200 37 for i in range(n):
-214 38 if i % 2 == 0:
-215 39 items.append(Item(i))
-217 41 items.append(Special(i))
-225 38 if i % 2 == 0:
-226 39 items.append(Item(i))
-228 41 items.append(Special(i))
-234 42 poke(items[0], "n" if n else "m")
+212 38 if i % 2 == 0:
+213 39 items.append(Item(i))
+215 41 items.append(Special(i))
+224 38 if i % 2 == 0:
+225 39 items.append(Item(i))
+227 41 items.append(Special(i))
+233 42 poke(items[0], "n" if n else "m")
 238 43 return [x.step(1) for x in items]
 f 191 245 35 base_first
 248 46 def base_last(n):
 252 47 items = []
 253 48 items.append(Special(n))
 254 49 items.append(Item(n))
-255 50 poke(items[0], "n" if n else "m")
-258 51 return [x.step(1) for x in items]
-f 249 265 46 base_last
-268 54 def siblings(n):
-272 55 items = []
-273 56 items.append(Special(n))
-274 57 items.append(Other(n))
-275 58 poke(items[1], "n" if n else "m")
-278 59 return [x.step(1) for x in items]
-f 269 285 54 siblings
-288 62 def unrelated(n):
-292 63 items = []
+256 50 poke(items[0], "n" if n else "m")
+259 51 return [x.step(1) for x in items]
+f 249 266 46 base_last
+269 54 def siblings(n):
+273 55 items = []
+274 56 items.append(Special(n))
+275 57 items.append(Other(n))
+277 58 poke(items[1], "n" if n else "m")
+280 59 return [x.step(1) for x in items]
+f 270 287 54 siblings
+290 62 def unrelated(n):
+294 63 items = []
 295 64 items.append(Special(n))
 297 65 items.append(Apart(n))
-300 66 poke(items[1], "n" if n else "m")
-306 67 return [x.step(1) for x in items]
-f 289 320 62 unrelated
-323 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
-f 324 346 1 <module>
+302 66 poke(items[1], "n" if n else "m")
+308 67 return [x.step(1) for x in items]
+f 291 322 62 unrelated
+325 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
+f 326 346 1 <module>
 g 416
 417 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
 g 419

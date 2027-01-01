@@ -17,17 +17,6 @@ import snakehead;
 namespace snk::launch::parts {
 
 namespace py = snakehead;
-using py::str;
-
-constexpr const char* snk_file_ = "launch/parts.py";
-
-// L5: def describe(n: int) -> str:
-SNK_SMALL str describe(std::int64_t n)
-{
-    SNK_DEF("describe", 5, str);
-
-    return py::format("part ", n);
-}
 
 // launch/parts.py's top, which the initialisation runs.
 void snk_h_top()

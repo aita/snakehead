@@ -47,7 +47,7 @@ SNK_SMALL void main()
     SNK_DEF("main", 13, void);  SNK_ROOTS((Int) parse_1);
 
     // L14: print(parse("3"), parse("x"))
-    Int parse_1 = except_as_parameter::parse("3");  SNK_KEEP(parse_1); SNK_CHECK_GC(14);
+    Int parse_1 = except_as_parameter::parse("3");  SNK_KEEP(parse_1); SNK_CHECK(14);
     Int parse_2 = except_as_parameter::parse("x");  SNK_CHECK(14);
     py::print(parse_1, parse_2);  SNK_CHECK_GC(14);
 }
@@ -57,7 +57,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    except_as_parameter::main();  SNK_CHECK_GC(17);
+    except_as_parameter::main();  SNK_CHECK(17);
 }
 
 // The module's initialisation (except_as_parameter.py's top): it runs once, at the first import of

@@ -30,35 +30,11 @@ std::int64_t index(list<Int> xs, std::int64_t u)
 
     bool broke6_4 = false;
     std::int64_t at;
-    // L6: for i in range(len(xs)):
-    //         if u < xs[i]:
-    //             at = i
-    //             break
-    //     else:
-    //         at = len(xs)
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(xs);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_POLL(6);
-            if (py::small(u) < xs.unchecked(i_big_1.value())) {
-                at = i_big_1.value();
-                broke6_4 = true;
-                break;
-            }
-        }
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; i++) {  SNK_POLL(6);
-            if (py::small(u) < xs.unchecked(i)) {
-                at = i;
-                broke6_4 = true;
-                break;
-            }
+    for (std::int64_t i = 0; i < py::len(xs).value(); i++) {  SNK_POLL(6);
+        if (py::small(u) < xs.unchecked(i)) {
+            at = i;
+            broke6_4 = true;
+            break;
         }
     }
     if (!broke6_4) {
@@ -93,16 +69,16 @@ str nested(list<list<Int>> rows, std::int64_t n)
     SNK_DEF("nested", 24, str);
 
     bool broke25_4 = false;
-    str found;  SNK_ROOTS(rows, found, (list<Int>) row, (py::shadow::ErasedWide) held);
-    for (list<Int> row : rows) {  SNK_KEEP(row); SNK_GC_POLL(25);
+    str found;  SNK_ROOTS(rows, (list<Int>) row);
+    for (list<Int> row : rows) {  SNK_KEEP(row); SNK_GC_WITH(found); SNK_POLL(25);
         bool broke26_8 = false;
         {
-            auto&& held = row;  SNK_KEEP(held);
+            auto held = row;
             for (Int v : held) {  SNK_POLL(26);
-                if (v == py::small(n)) {  SNK_GC();
+                if (v == py::small(n)) {  SNK_GC_WITH(found, held);
                     // L28: found = f"in {row}"
                     str value_1 = py::format("in ", row);  SNK_CHECK(28);
-                    found = value_1;  SNK_KEEP(found);
+                    found = value_1;
                     broke26_8 = true;
                     break;
                 }
@@ -110,7 +86,7 @@ str nested(list<list<Int>> rows, std::int64_t n)
         }
         if (!broke26_8) {
             if (py::len(row) > 3) {
-                found = "long";  SNK_KEEP(found);
+                found = "long";
                 broke25_4 = true;
                 break;
             }
@@ -120,7 +96,7 @@ str nested(list<list<Int>> rows, std::int64_t n)
         break;
     }
     if (!broke25_4) {
-        found = "nowhere";  SNK_KEEP(found);
+        found = "nowhere";
     }
     return found;
 }
@@ -176,7 +152,7 @@ Int tried(list<str> xs)
             continue;
     }
     if (!broke55_4) {
-        n = -1;  SNK_KEEP(n);
+        n = -1;
     }
     return n;
 }
@@ -188,16 +164,16 @@ void main()
 
     // L69: print([index([1, 3, 5], u) for u in range(7)])
     list<Int> comp = list<Int>::to_fill();
-            SNK_ROOTS(comp, (str) nested_1, (str) nested_2, (std::pair<Int, Int>) halves_1,
-                    (Int) tried_1);
-    for (std::int64_t u = 0; u < 7; ) {  SNK_GC_POLL(69);
+    for (std::int64_t u = 0; u < 7; ) {  SNK_GC_WITH(comp); SNK_POLL(69);
         const std::int64_t u_end_1 = py::range_block_end(u, 7, 1);
-        for (; u < u_end_1; u++) {  SNK_GC();
+        for (; u < u_end_1; u++) {  SNK_GC_WITH(comp);
             std::int64_t index_1 = loop_else_assigned::index(list<Int>{1, 3, 5}, u);  SNK_CHECK(69);
             comp.append(py::small(index_1));
         }
     }
-    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(69);
+            SNK_ROOTS((str) nested_1, (str) nested_2, (std::pair<Int, Int>) halves_1,
+                    (Int) tried_1);
+    py::print(comp);  SNK_CHECK_GC(69);
     // L70: print(first(["ab", "cd"], "c"), first([], "c"))
     str first_1 = loop_else_assigned::first(list<str>{"ab", "cd"}, "c");  SNK_CHECK(70);
     str first_2 = loop_else_assigned::first(list<str>::to_fill(), "c");  SNK_CHECK(70);

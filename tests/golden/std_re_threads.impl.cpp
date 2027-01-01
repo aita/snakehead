@@ -29,8 +29,8 @@ void work(Int n, list<str> out_)
 {
     SNK_DEF("work", 9, void);
     SNK_ROOTS(n, out_, (str) value_1, (::snk::re::Match<str>*) m, (Optional<str>) group_1,
-            (str) tmp_1, (Optional<str>) group_2, (str) tmp_2, (::snk::re::Pattern<str>*) p,
-            (str) value_2, (str) sub_1, (str) value_3);
+            (str) tmp_1, (Optional<str>) group_2, (::snk::re::Pattern<str>*) p, (str) value_2,
+            (str) sub_1);
 
     for (std::int64_t i = 0; i < 400; ) {  SNK_GC_POLL(10);
         const std::int64_t i_end_1 = py::range_block_end(i, 400, 1);
@@ -51,8 +51,8 @@ void work(Int n, list<str> out_)
                 SNK_REQUIRE(py::not_none_or(group_2,
                         "can only concatenate str (not \"NoneType\") to str"), 13);
                         SNK_DROP(group_1);
-                str tmp_2 = py::not_none(group_2);  SNK_KEEP(tmp_2); SNK_DROP(group_2);
-                out_.append(tmp_1 + tmp_2);  SNK_DROP(tmp_1, tmp_2);
+                str tmp_2 = py::not_none(group_2);  SNK_DROP(group_2);
+                out_.append(tmp_1 + tmp_2);  SNK_DROP(tmp_1);
             }
                     SNK_DROP(m, value_1);
             ::snk::re::Pattern<str>* p = ::snk::re::compile<str>(
@@ -74,11 +74,11 @@ void work(Int n, list<str> out_)
                     std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>, "\\d"},
                     std::variant<fn<str(::snk::re::Match<str>*)>, str>{std::in_place_index<1>, "#"},
                     py::format("k", i), 0, 0);  SNK_KEEP(sub_1); SNK_CHECK(17);
-            str value_3 = str("#") * py::len(py::to_str(Int(i)));  SNK_KEEP(value_3); SNK_CHECK(17);
+            str value_3 = str("#") * py::len(py::to_str(Int(i)));  SNK_CHECK(17);
             if (sub_1 != "k" + value_3) {
                 out_.append("bad sub");
             }
-                    SNK_DROP(sub_1, value_3);
+                    SNK_DROP(sub_1);
         }
     }
 }
@@ -90,16 +90,13 @@ void main()
 
     list<list<str>> comp = list<list<str>>::to_fill();
     py::ListNote comp_own_1 = comp.look();
-            SNK_ROOTS(comp, (list<list<str>>) outs, (list<::snk::threading::Thread*>) comp_2,
-                    (fn<void(Int, list<str>)>) function, (list<str>) item_1, (fn<void()>) _call2_1,
-                    (list<::snk::threading::Thread*>) ts, (::snk::threading::Thread*) t,
-                    (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2);
-    for (std::int64_t ZuZu22_28 = 0; ZuZu22_28 < 6; ZuZu22_28++) {  SNK_GC();
+    for (std::int64_t ZuZu22_28 = 0; ZuZu22_28 < 6; ZuZu22_28++) {  SNK_GC_WITH(comp);
         comp.append(list<str>::to_fill(), py::Asked{comp_own_1});
     }
-    list<list<str>> outs = comp;  SNK_KEEP(outs); SNK_DROP(comp);
+    list<list<str>> outs = comp;
     list<::snk::threading::Thread*> comp_2 = list<::snk::threading::Thread*>::to_fill();
-            SNK_KEEP(comp_2);
+            SNK_ROOTS(outs, comp_2, (fn<void(Int, list<str>)>) function, (list<str>) item_1,
+                    (fn<void()>) _call2_1, (list<::snk::threading::Thread*>) ts);
     for (std::int64_t n = 0; n < 6; ) {  SNK_GC_POLL(23);
         const std::int64_t n_end_1 = py::range_block_end(n, 6, 1);
         for (; n < n_end_1; n++) {  SNK_GC();
@@ -116,32 +113,34 @@ void main()
         }
     }
     list<::snk::threading::Thread*> ts = comp_2;  SNK_KEEP(ts); SNK_DROP(comp_2);
-    ::snk::threading::Thread* t;
-    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_KEEP(t_item_1); SNK_GC();
-        t = t_item_1;  SNK_KEEP(t); SNK_POLL(24);
+    ::snk::threading::Thread* t = nullptr;
+    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_GC_WITH(t, t_item_1);
+        t = t_item_1;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 24);
         t->start();  SNK_CHECK(25);
     }
-    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
-        t = t_item_2;  SNK_KEEP(t); SNK_POLL(26);
+    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_GC_WITH(t, t_item_2);
+        t = t_item_2;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 26);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(27);
     }
-            SNK_DROP(t, ts);
+            SNK_DROP(ts);
     py::print(outs);  SNK_DROP(outs); SNK_CHECK_GC(28);
 }
 
 // std_re_threads.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((::snk::re::Pattern<str>*) compile_1);
+    SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     ::snk::re::snk_h_init();
 
     // L6: NUM = re.compile(r"(\d+)-(\w+)")
     ::snk::re::Pattern<str>* compile_1 =
             ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
-            std::in_place_index<1>, "(\\d+)-(\\w+)"}, 0);  SNK_KEEP(compile_1); SNK_CHECK_GC(6);
+            std::in_place_index<1>, "(\\d+)-(\\w+)"}, 0);  SNK_CHECK(6); SNK_GC_WITH(compile_1);
     py::store_global(std_re_threads::NUM, py::stored_global<::snk::re::Pattern<str>*>(compile_1));
             SNK_CHECK(6);
 }

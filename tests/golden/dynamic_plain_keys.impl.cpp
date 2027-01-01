@@ -62,10 +62,10 @@ SNK_SMALL Int Same::hash_()
 {
     SNK_DEF("__hash__", 14, Int);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L15: return hash(self.n)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {this->n});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
+            SNK_CHECK(15); SNK_GC_WITH(tmp_1);
     Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(15);
     return tmp_2;
 }
@@ -99,14 +99,15 @@ SNK_SMALL bool Same::eq_(Any other)
     py::Unrooted unrooted_;
     // L18: return self.n == (other.n if isinstance(other, Same) else other)
     Any snk_u = this->n;
-    Any value_1;  SNK_ROOTS(other, snk_u, value_1, (Same*) tmp_1);
+    Any value_1;  SNK_ROOTS(other, snk_u);
     if (py::any_is_object<Same>(other)) {
-        Same* tmp_1 = py::unbox_object<Same>(other, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
-        value_1 = tmp_1->n;  SNK_KEEP(value_1); SNK_DROP(tmp_1);
+        Same* tmp_1 = py::unbox_object<Same>(other, nullptr);
+                SNK_CHECK(18); SNK_GC_WITH(value_1, tmp_1);
+        value_1 = tmp_1->n;
     } else {
-        value_1 = other;  SNK_KEEP(value_1);
+        value_1 = other;
     }
-            SNK_DROP(other); SNK_GC();
+            SNK_DROP(other); SNK_GC_WITH(value_1);
     bool tmp_2 = py::dyn::eq(snk_u, value_1);  SNK_CHECK(18);
     return tmp_2;
 }
@@ -115,10 +116,10 @@ std::pair<Any, Any> lambda_closure_0::operator()(Any w)
 {
     SNK_DEF("<lambda>", 45, std::pair<Any, Any>);
 
-    static constinit const py::dyn::Site site_count_1{"count"};  SNK_ROOTS(w, (Any) tmp_1);
+    static constinit const py::dyn::Site site_count_1{"count"};  SNK_ROOTS(w);
     // L45: (words.count(w), w)
     Any tmp_1 = py::dyn::callmethod(site_count_1, dynamic_plain_keys::words, {w});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
+            SNK_CHECK(45); SNK_GC_WITH(tmp_1);
     return {tmp_1, w};
 }
 
@@ -126,10 +127,10 @@ Any lambda_closure_1::operator()(Any w)
 {
     SNK_DEF("<lambda>", 45, Any);
 
-    static constinit const py::dyn::Site site_count_1{"count"};  SNK_ROOTS(w, (Any) tmp_1);
+    static constinit const py::dyn::Site site_count_1{"count"};  SNK_ROOTS(w);
     // L45: (words.count(w), w)
     Any tmp_1 = py::dyn::callmethod(site_count_1, dynamic_plain_keys::words, {w});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
+            SNK_CHECK(45); SNK_GC_WITH(tmp_1);
     return py::box(std::pair<Any, Any>{tmp_1, w});
 }
 
@@ -164,13 +165,12 @@ void snk_h_top()
                     (list<list<Int>>) comp_3, (Any) a_2, (py::dyn::Loop) loop_5, (list<Int>) comp_4,
                     (Any) b, (py::dyn::Loop) loop_6, (Int) item_1),
                     ((Any) tmp_46, (Any) tmp_47, (Any) tmp_48, (Any) tmp_49,
-                    (py::shadow::ErasedWide) held, (Any) bad_item_1, (Int) held43_3, (Any) held43_4,
-                    (Any) tmp_51, (Any) tmp_52, (Any) held43_5, (list<Any>) comp_5, (bytes) tmp_53,
-                    (Any) tmp_54, (Any) tmp_55, (Any) tmp_56,
-                    (::snk::_dyn_collections::Counter*) counter_2, (Any) items_1, (Any) tmp_57,
-                    (Any) held45, (::snk::_dyn_collections::Counter*) counter_3, (Any) tmp_58,
-                    (Any) tmp_59, (Any) held45_2));
-    ::snk::_dyn_collections::snk_h_init();  SNK_GC();
+                    (py::shadow::ErasedWide) held, (Int) held43_3, (Any) held43_4, (Any) tmp_51,
+                    (Any) tmp_52, (Any) held43_5, (list<Any>) comp_5, (Any) tmp_54, (Any) tmp_55,
+                    (Any) tmp_56, (::snk::_dyn_collections::Counter*) counter_2, (Any) items_1,
+                    (Any) tmp_57, (Any) held45, (::snk::_dyn_collections::Counter*) counter_3,
+                    (Any) tmp_58, (Any) tmp_59, (Any) held45_2));
+    ::snk::_dyn_collections::snk_h_init();
 
     dynamic_plain_keys::snk_u_Zudyncls_PointZd_Zufields =
             py::stored_global<Any>(py::box(
@@ -187,7 +187,7 @@ void snk_h_top()
             SNK_KEEP(tmp_2); SNK_GC();
     Any tmp_3 = py::box(std::pair<Any, Any>{py::box(true), py::box(Int(2))});
             SNK_KEEP(tmp_3); SNK_GC();
-    Any tmp_4 = py::box(py::init_rooted(py::make<Point>(), py::box(Int(1)), py::box(Int(2))));
+    Any tmp_4 = py::box(py::init_fresh(py::make<Point>(), py::box(Int(1)), py::box(Int(2))));
             SNK_KEEP(tmp_4); SNK_GC();
     Any tmp_5 = py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(str("2"))});
             SNK_KEEP(tmp_5); SNK_GC();
@@ -429,7 +429,7 @@ void snk_h_top()
     {
         auto&& held = list<Any>{tmp_46, tmp_47, tmp_49,
                 py::box(bytearray::of_view(py::bytes_literal<"a">()))};  SNK_KEEP(held); SNK_GC();
-        for (Any bad_item_1 : held) {  SNK_KEEP(bad_item_1); SNK_GC();
+        for (Any bad_item_1 : held) {  SNK_GC_WITH(bad_item_1);
             dynamic_plain_keys::bad = bad_item_1;  SNK_POLL(37);
             dynamic_plain_keys::snk_h_set_bad = true;
             SNK_TRY {
@@ -468,9 +468,8 @@ void snk_h_top()
     list<Any> comp_5 = list<Any>::to_fill();  SNK_KEEP(comp_5);
     for (std::int64_t i = 0; i < 100; i++) {  SNK_GC();
         // L44: [bytes([i % 7, i % 5]) for i in range(100)]
-        bytes tmp_53 = bytes::of_ints(list<Int>{py::mod64(i, 7), py::mod64(i, 5)});
-                SNK_KEEP(tmp_53); SNK_CHECK(44);
-        comp_5.append(py::box(tmp_53));  SNK_DROP(tmp_53); SNK_CHECK(44);
+        bytes tmp_53 = bytes::of_ints(list<Int>{py::mod64(i, 7), py::mod64(i, 5)});  SNK_CHECK(44);
+        comp_5.append(py::box(tmp_53));  SNK_CHECK(44);
     }
     dynamic_plain_keys::words = py::stored_global<Any>(py::box(comp_5));  SNK_GC();
     // L45: print(sorted(Counter(zip(words[:-1], words[1:])).items())[:3], max(Counter(words),
@@ -492,7 +491,7 @@ void snk_h_top()
             py::init_rooted(py::make<::snk::_dyn_collections::Counter>(), dynamic_plain_keys::words,
             dict<str, Any>());  SNK_KEEP(counter_3); SNK_CHECK_GC(45);
     Any tmp_58 = py::box(counter_3);  SNK_KEEP(tmp_58); SNK_CHECK_GC(45);
-    Any tmp_59 = py::dyn::function(fn<Any(Any)>(lambda_closure_1{}),
+    Any tmp_59 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_1{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"w", 0, false}};
             static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),

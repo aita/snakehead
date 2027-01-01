@@ -3,6 +3,8 @@
    (Semantic.Given_std; docs/design/loading.md, 3): made by this compiler, once for each version of it and of stdlib/, and
    kept in the user's cache. SNAKEHEAD_STANDARD_IMAGE names one that is there already, and a release brings its own (tools/dist.py). *)
 
+module Unix = Host_unix
+
 (* The name by which `snakehead build --lib --vm` knows it *)
 let name = "<standard>"
 

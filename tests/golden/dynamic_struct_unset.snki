@@ -26,4 +26,4 @@ def s(d: bytes, fmt: str) -> Any: may raise UnicodeEncodeError, struct.error, Ty
 def u(d: bytes, fmt: str) -> Any: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, Exception, AttributeError, OverflowError, ValueError, KeyboardInterrupt, UnboundLocalError, RecursionError; may allocate; escapes d, fmt
 def $init() -> None: may raise UnicodeEncodeError, struct.error, Exception, TypeError, AttributeError, OverflowError, RecursionError, NameError, BaseException, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NotImplementedError, KeyboardInterrupt, UnboundLocalError; may allocate
 def $start() -> None: may raise UnicodeEncodeError, struct.error, Exception, TypeError, AttributeError, OverflowError, RecursionError, NameError, BaseException, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NotImplementedError, KeyboardInterrupt, UnboundLocalError; may allocate
-cpp-interface 05a5c18bf232f00a17adc274094121d6
+cpp-interface a69a49b056816feeef134cd47bf87b09

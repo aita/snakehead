@@ -84,7 +84,7 @@ template <class T> Int Node<T>::total()
 
     Int n = 0;
     Node<T>* cur = this;
-    while (cur != none) {  SNK_GC_WITH(n, cur); SNK_POLL(18);
+    while (cur != none) {  SNK_GC_WITH(this, n, cur); SNK_POLL(18);
         n = py::own::add<1>(n, Int(1));
         cur = cur->nxt;
     }

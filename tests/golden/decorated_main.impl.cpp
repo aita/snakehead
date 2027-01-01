@@ -86,7 +86,7 @@ void snk_h_top()
     fn<void()> first_2 = decorated_main::first(decorated_main::_decorated_other);  SNK_CHECK(26);
     decorated_main::other = py::stored_global<fn<void()>>(first_2);  SNK_CHECK(26);
 
-    decorated_main::other();  SNK_CHECK_GC(31);
+    decorated_main::other();  SNK_CHECK(31);
     decorated_main::main();  SNK_CHECK(34);
 }
 

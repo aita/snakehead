@@ -36,14 +36,14 @@ str Holder::kind()
 
     // L54: return type(self.value).__name__
     std::variant<A*, Int, str> part_typed = this->value;
-    str part_type_name;  SNK_ROOTS(part_typed, part_type_name);
-    if (part_typed.index() == 0) {
+    str part_type_name;
+    if (part_typed.index() == 0) {  SNK_ROOTS(part_typed);
         part_type_name = py::type_attr_name(py::type_of(*std::get_if<0>(&part_typed)));
-                SNK_KEEP(part_type_name); SNK_GC();
+                SNK_DROP(part_typed); SNK_GC_WITH(part_type_name);
     } else if (part_typed.index() == 1) {
-        part_type_name = "int";  SNK_KEEP(part_type_name);
+        part_type_name = "int";
     } else {
-        part_type_name = "str";  SNK_KEEP(part_type_name);
+        part_type_name = "str";
     }
     return part_type_name;
 }
@@ -55,20 +55,20 @@ str f(std::variant<A*, double, Int, list<Int>, str, std::monostate> x)
 
     // L17: return type(x).__name__
     std::variant<A*, double, Int, list<Int>, str, std::monostate> part_typed = x;
-    str part_type_name;  SNK_ROOTS(part_typed, part_type_name);
-    if (part_typed.index() == 0) {
+    str part_type_name;
+    if (part_typed.index() == 0) {  SNK_ROOTS(part_typed);
         part_type_name = py::type_attr_name(py::type_of(*std::get_if<0>(&part_typed)));
-                SNK_KEEP(part_type_name); SNK_GC();
+                SNK_DROP(part_typed); SNK_GC_WITH(part_type_name);
     } else if (part_typed.index() == 1) {
-        part_type_name = "float";  SNK_KEEP(part_type_name);
+        part_type_name = "float";
     } else if (part_typed.index() == 2) {
-        part_type_name = "int";  SNK_KEEP(part_type_name);
+        part_type_name = "int";
     } else if (part_typed.index() == 3) {
-        part_type_name = "list";  SNK_KEEP(part_type_name);
+        part_type_name = "list";
     } else if (part_typed.index() == 4) {
-        part_type_name = "str";  SNK_KEEP(part_type_name);
+        part_type_name = "str";
     } else {
-        part_type_name = "NoneType";  SNK_KEEP(part_type_name);
+        part_type_name = "NoneType";
     }
     return part_type_name;
 }
@@ -86,8 +86,8 @@ void g(std::variant<Int, str> x, A* y, std::variant<dict<str, Int>, std::pair<In
     } else {
         part_type_name = "str";
     }
-            SNK_ROOTS(x, y, z, part_type_name, (str) snk_u, (str) part_type_name_3);
-    str snk_u = py::type_attr_name(py::type_of(y));  SNK_KEEP(snk_u); SNK_DROP(y); SNK_GC();
+            SNK_ROOTS(x, y, z, part_type_name, (str) part_type_name_3);
+    str snk_u = py::type_attr_name(py::type_of(y));  SNK_DROP(y); SNK_GC_WITH(snk_u);
     std::variant<dict<str, Int>, std::pair<Int, Int>> part_typed_2 = z;  SNK_DROP(z);
     str part_type_name_2;
     if (part_typed_2.index() == 0) {
@@ -95,14 +95,13 @@ void g(std::variant<Int, str> x, A* y, std::variant<dict<str, Int>, std::pair<In
     } else {
         part_type_name_2 = "tuple";
     }
-    py::print(part_type_name, snk_u, part_type_name_2);
-            SNK_DROP(part_type_name, snk_u); SNK_CHECK_GC(25);
+    py::print(part_type_name, snk_u, part_type_name_2);  SNK_DROP(part_type_name); SNK_CHECK_GC(25);
     if (x.index() == 0) {
         py::print(py::type_attr_name(&py::int_type));  SNK_CHECK_GC(27);
     }
     // L28: raise TypeError(f"bad {type(x).__name__}")
     std::variant<Int, str> part_typed_3 = x;  SNK_DROP(x);
-    str part_type_name_3;  SNK_KEEP(part_type_name_3);
+    str part_type_name_3;
     if (part_typed_3.index() == 0) {
         part_type_name_3 = "int";  SNK_KEEP(part_type_name_3);
     } else {
@@ -199,19 +198,19 @@ str first(list<std::variant<Int, str>> xs)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<B>) b_obj, (py::stack<B>) b_obj_1, (str) f_1, (str) f_2, (str) f_3,
-            (str) f_4, (str) f_5, (str) f_6, (py::shadow::ErasedWide) held, (str) v_item_1,
-            (str) tmp_1, (str) tmp_2, (str) kind_1, (list<str>) names_1, (str) first_1,
-            (list<str>) comp, (py::shadow::ErasedWide) held_2, (Holder*) x);
 
-    py::stack<B> b_obj;  SNK_KEEP(b_obj);
-    py::stack<B> b_obj_1;  SNK_KEEP(b_obj_1);
-
+    py::stack<B> b_obj;
+    py::stack<B> b_obj_1;
+            SNK_ROOTS((py::stack<B>) b_obj, (py::stack<B>) b_obj_1, (str) f_1, (str) f_2, (str) f_3,
+                    (str) f_4, (str) f_5, (str) f_6, (py::shadow::ErasedWide) held, (str) kind_1,
+                    (list<str>) names_1, (str) first_1, (list<str>) comp,
+                    (py::shadow::ErasedWide) held_2, (Holder*) x);
     // L20: for v in (f(1), f("a"), f(1.5), f([1]), f(B()), f(None)):
     //          print(v)
+
     str f_1 =
             type_name_union::f(std::variant<A*, double, Int, list<Int>, str, std::monostate>{
-            std::in_place_index<2>, 1});  SNK_KEEP(f_1); SNK_CHECK_GC(20);
+            std::in_place_index<2>, 1});  SNK_KEEP(f_1); SNK_CHECK(20);
     str f_2 =
             type_name_union::f(std::variant<A*, double, Int, list<Int>, str, std::monostate>{
             std::in_place_index<4>, "a"});  SNK_KEEP(f_2); SNK_CHECK(20);
@@ -220,7 +219,7 @@ void snk_h_top()
             std::in_place_index<1>, 1.5});  SNK_KEEP(f_3); SNK_CHECK(20);
     str f_4 =
             type_name_union::f(std::variant<A*, double, Int, list<Int>, str, std::monostate>{
-            std::in_place_index<3>, list<Int>{1}});  SNK_KEEP(f_4); SNK_CHECK(20);
+            std::in_place_index<3>, list<Int>{1}});  SNK_KEEP(f_4); SNK_CHECK(20); SNK_KEEP(b_obj);
     str f_5 =
             type_name_union::f(std::variant<A*, double, Int, list<Int>, str, std::monostate>{
             std::in_place_index<0>, b_obj.make()});  SNK_KEEP(f_5); SNK_CHECK_GC(20);
@@ -230,7 +229,7 @@ void snk_h_top()
     {
         auto&& held = list<str>{f_1, f_2, f_3, f_4, f_5, f_6};  SNK_KEEP(held);
 
-        for (str v_item_1 : held) {  SNK_KEEP(v_item_1); SNK_GC();
+        for (str v_item_1 : held) {  SNK_GC_WITH(v_item_1);
             type_name_union::v = v_item_1;  SNK_POLL(20);
 
 
@@ -247,17 +246,18 @@ void snk_h_top()
                 dict<str, Int>()});  SNK_CHECK_GC(32);
     } SNK_EXCEPT(TypeError, e) {
         // L34: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(34);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(34); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(34);
     } SNK_END_TRY
     SNK_TRY {
+                SNK_KEEP(b_obj_1);
         type_name_union::g(std::variant<Int, str>{std::in_place_index<1>, ""}, b_obj_1.make(),
                 std::variant<dict<str, Int>, std::pair<Int, Int>>{std::in_place_index<1>,
                 std::pair<Int, Int>{1, 2}});  SNK_CHECK_GC(36);
     } SNK_EXCEPT(TypeError, e) {
         // L38: print(e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(38);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(38);
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(38); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2);  SNK_CHECK_GC(38);
     } SNK_END_TRY
 
     type_name_union::h(Optional<Int>{py::some, 1}, Optional<str>{py::nothing});  SNK_CHECK(45);

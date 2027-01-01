@@ -4,6 +4,8 @@
    squashfs of the AppDir: the program, its desktop entry and icon, the libraries of snakehead.ffi.
    Or as an .app, macOS' directory of the same; what is made has not been run on a Mac. *)
 
+module Unix = Host_unix
+
 let write path data = Out_channel.with_open_bin path (fun oc -> output_string oc data)
 let read path = In_channel.with_open_bin path In_channel.input_all
 
@@ -13,7 +15,7 @@ let rec remove path =
   | _ -> Unix.unlink path
   | exception Unix.Unix_error (Unix.ENOENT, _, _) -> ()
 
-let copy ?(mode = 0o644) src dst =
+let copy ?(mode : int = 0o644) src dst =
   write dst (read src);
   Unix.chmod dst mode
 
@@ -113,7 +115,12 @@ let needed s =
 (* A shared library by its file's name: x.so, x.so.1.2, x.dylib, x.tbd *)
 let is_shared f =
   let f = Filename.basename f in
-  List.exists (Filename.check_suffix f) [ ".so"; ".dylib"; ".tbd" ] || Str.string_match (Str.regexp ".*\\.so\\(\\.[0-9]+\\)+$") f 0
+  List.exists (Filename.check_suffix f) [ ".so"; ".dylib"; ".tbd" ] || (* (libx.so.1.2) *)
+     (let rec numbered f = match String.rindex_opt f '.' with
+         | Some i when i + 1 < String.length f && Syntax.Find.run Syntax.Find.digit f (i + 1) = String.length f ->
+           let rest = String.sub f 0 i in Filename.check_suffix rest ".so" || numbered rest
+         | _ -> false in
+      numbered f)
 
 (* What the linker found by name in libraries in [host] and the system where [out] runs must have *)
 let note_needed ~out ~libraries data =

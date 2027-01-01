@@ -4,29 +4,29 @@ file dynamic_del_name.cppm dynamic_del_name.py
 46 102 def numbers(n):
 97 49 def targets(pairs):
 105 50 seen = []
-112 51 for a, b in pairs:
-117 52 seen.append(a + b)
-121 53 del a, b
-126 54 try:
-128 55 a
-l 127 129
-131 57 seen.append(str(e))
-l 130 135
-136 58 return seen
-f 98 137 49 targets
-139 49 def targets(pairs):
-147 50 seen = []
-154 51 for a, b in pairs:
-159 52 seen.append(a + b)
-163 53 del a, b
-168 54 try:
-170 55 a
-l 169 171
-173 57 seen.append(str(e))
-l 172 177
-178 58 return seen
-f 140 179 49 targets
-185 71 def read():
+111 51 for a, b in pairs:
+116 52 seen.append(a + b)
+120 53 del a, b
+125 54 try:
+127 55 a
+l 126 128
+130 57 seen.append(str(e))
+l 129 134
+135 58 return seen
+f 98 136 49 targets
+138 49 def targets(pairs):
+146 50 seen = []
+152 51 for a, b in pairs:
+157 52 seen.append(a + b)
+161 53 del a, b
+166 54 try:
+168 55 a
+l 167 169
+171 57 seen.append(str(e))
+l 170 175
+176 58 return seen
+f 139 177 49 targets
+183 71 def read():
 file dynamic_del_name.impl.cpp dynamic_del_name.py
 28 117 def take(self, thing):
 36 118 self.thing = thing
@@ -104,7 +104,7 @@ f 295 304 61 parameter
 311 72 return x
 f 307 313 71 read
 316 68 def closed_over():
-321 69 x = 1
+322 69 x = 1
 326 71 def read():
 329 74 print(read())
 332 75 del x
@@ -130,43 +130,43 @@ f 350 363 84 never_bound
 381 95 del d[k], xs[0], k
 385 96 try:
 387 97 return d, xs, k
-l 386 391
-394 99 return d, xs, str(e)
-l 392 398
-399 96 try:
-f 367 402 91 items
-405 126 def in_finally():
-409 127 x = 1
-411 128 try:
-413 129 del x
-415 130 raise ValueError("no")
-l 412 416
-417 132 try:
-419 133 print(x)
-l 418 421
-422 135 print("handler:", e)
-l 422 423
-l 417 424
-425 137 try:
-427 138 print(x)
-l 426 429
-430 140 print("finally:", e)
-l 430 431
-l 425 432
-f 406 433 126 in_finally
-436 143 print(plain([1, 2, 3]))
-449 144 read_after()
-451 145 print(on_one_path(True), on_one_path(False))
-457 146 print(in_a_loop())
-460 147 print(targets([(1, 2), (3, 4)]), targets([("a", "b")]))
-468 148 print(parameter(1), parameter("x", "y"))
-473 149 closed_over()
-474 150 never_bound()
-476 151 print(items())
-479 152 print(list(numbers(2)))
-486 153 print(Holder().take([1]))
-489 154 in_finally()
-f 437 490 1 <module>
-494 143 print(plain([1, 2, 3]))
-g 553
-554 143 print(plain([1, 2, 3]))
+l 386 390
+393 99 return d, xs, str(e)
+l 391 397
+398 96 try:
+f 367 401 91 items
+404 126 def in_finally():
+408 127 x = 1
+410 128 try:
+412 129 del x
+414 130 raise ValueError("no")
+l 411 415
+416 132 try:
+418 133 print(x)
+l 417 420
+421 135 print("handler:", e)
+l 421 422
+l 416 423
+424 137 try:
+426 138 print(x)
+l 425 428
+429 140 print("finally:", e)
+l 429 430
+l 424 431
+f 405 432 126 in_finally
+435 143 print(plain([1, 2, 3]))
+447 144 read_after()
+449 145 print(on_one_path(True), on_one_path(False))
+455 146 print(in_a_loop())
+458 147 print(targets([(1, 2), (3, 4)]), targets([("a", "b")]))
+466 148 print(parameter(1), parameter("x", "y"))
+471 149 closed_over()
+472 150 never_bound()
+474 151 print(items())
+477 152 print(list(numbers(2)))
+483 153 print(Holder().take([1]))
+486 154 in_finally()
+f 436 487 1 <module>
+491 143 print(plain([1, 2, 3]))
+g 550
+551 143 print(plain([1, 2, 3]))

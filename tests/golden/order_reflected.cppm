@@ -6,7 +6,6 @@
 module;
 
 #include <cstdint>
-#include <tuple>
 #include <variant>
 #include "snakehead/check.hpp"
 

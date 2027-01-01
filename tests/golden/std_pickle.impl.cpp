@@ -32,24 +32,22 @@ constexpr const char* snk_file_ = "std_pickle.py";
 void main()
 {
     SNK_DEF("main", 9, void);
-    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (list<Any>) names,
-            (dict<str, Any>) table, (bytes) stream, (dict<str, Any>) back,
-            (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (list<Any>) tmp_5,
-            (list<Any>) tmp_6, (Int) tmp_7, (bytes) dumps_1, (bytes) dumps_2, (bytes) dumps_3,
-            (Any) loads_2, (bytes) tmp_8, (py::shadow::ErasedWide) held_3, (bytes) cut,
-            (str) print_arg0, (bytes) dumps_4, (str) tmp_9, (str) tmp_10);
 
     // L10: names: list[Any] = ["a", 1.5, None, names_of(2)]
-    Any tmp_1 = py::box(str("a"));  SNK_KEEP(tmp_1); SNK_GC();
-    Any tmp_2 = py::box(1.5);  SNK_KEEP(tmp_2); SNK_GC();
+    Any tmp_1 = py::box(str("a"));  SNK_GC_WITH(tmp_1);
+    Any tmp_2 = py::box(1.5);  SNK_GC_WITH(tmp_1, tmp_2);
+            SNK_ROOTS(tmp_1, tmp_2, (Any) tmp_3, (dict<str, Any>) table, (bytes) stream,
+                    (dict<str, Any>) back, (py::shadow::ErasedWide) held,
+                    (py::shadow::ErasedWide) held_2, (list<Any>) tmp_5, (list<Any>) tmp_6,
+                    (Int) tmp_7, (bytes) dumps_1, (bytes) dumps_3, (py::shadow::ErasedWide) held_3,
+                    (bytes) cut, (str) print_arg0, (bytes) dumps_4);
     Any tmp_3 = Any();  SNK_KEEP(tmp_3); SNK_GC();
     list<Any> names_of_1 = std_pickle::names_of(2);  SNK_CHECK(10);
-    Any tmp_4 = py::box(names_of_1);  SNK_KEEP(tmp_4); SNK_GC();
-    list<Any> names{tmp_1, tmp_2, tmp_3, tmp_4};
-            SNK_KEEP(names); SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4);
+    Any tmp_4 = py::box(names_of_1);  SNK_GC_WITH(tmp_4);
+    list<Any> names{tmp_1, tmp_2, tmp_3, tmp_4};  SNK_DROP(tmp_1, tmp_2, tmp_3);
     dict<str, Any> table = dict<str, Any>{{"names", py::box(names)},
             {"pair", py::box(std::pair<Int, str>{1, "b"})}, {"size", py::box(Int(7))}};
-            SNK_KEEP(table); SNK_DROP(names); SNK_GC();
+            SNK_KEEP(table); SNK_GC();
     bytes stream = ::snk::pickle::dumps(py::box(table), Optional<Int>{py::nothing}, true);
             SNK_KEEP(stream); SNK_DROP(table); SNK_CHECK_GC(12);
     py::print(py::len(stream), stream);  SNK_GC();
@@ -84,17 +82,16 @@ void main()
             py::box(std::tuple<Int, str, bytes>{1, "a", py::bytes_literal<"c">()}),
             Optional<Int>{py::some, 2}, true);  SNK_KEEP(dumps_1); SNK_CHECK_GC(22);
     bytes dumps_2 = ::snk::pickle::dumps(py::box(str("text")), Optional<Int>{py::some, 0}, true);
-            SNK_KEEP(dumps_2); SNK_CHECK_GC(22);
-    py::print(dumps_1, dumps_2);  SNK_DROP(dumps_1, dumps_2); SNK_GC();
+            SNK_CHECK(22); SNK_GC_WITH(dumps_2);
+    py::print(dumps_1, dumps_2);  SNK_DROP(dumps_1); SNK_GC();
     // L23: print(narrow(bytes, pickle.loads(bytearray(pickle.dumps(b"\x00\xff")))))
     bytes dumps_3 = ::snk::pickle::dumps(py::box(py::bytes_literal<"\000\377">()),
             Optional<Int>{py::nothing}, true);  SNK_KEEP(dumps_3); SNK_CHECK_GC(23);
     Any loads_2 = ::snk::pickle::loads(
             std::variant<bytearray, bytes>{std::in_place_index<0>, bytearray::of_view(dumps_3)},
-            true, "ASCII", "strict");  SNK_KEEP(loads_2); SNK_DROP(dumps_3); SNK_CHECK_GC(23);
-    bytes tmp_8 = py::narrow_any_bytes(loads_2);
-            SNK_KEEP(tmp_8); SNK_DROP(loads_2); SNK_CHECK_GC(23);
-    py::print(tmp_8);  SNK_DROP(tmp_8); SNK_GC();
+            true, "ASCII", "strict");  SNK_DROP(dumps_3); SNK_CHECK(23); SNK_GC_WITH(loads_2);
+    bytes tmp_8 = py::narrow_any_bytes(loads_2);  SNK_CHECK(23); SNK_GC_WITH(tmp_8);
+    py::print(tmp_8);  SNK_GC();
     {
         auto&& held_3 = list<bytes>{stream.slice(0, 20), py::bytes_literal<"">(),
                 py::bytes_literal<"\200\011.">()};  SNK_KEEP(held_3); SNK_GC();
@@ -120,15 +117,15 @@ void main()
         py::narrow_any_str(loads_3);  SNK_CHECK_GC(30);
     } SNK_EXCEPT(TypeError, e) {
         // L32: print(e)
-        str tmp_9 = py::exception_str(e);  SNK_KEEP(tmp_9); SNK_CHECK_GC(32);
-        py::print(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK_GC(32);
+        str tmp_9 = py::exception_str(e);  SNK_CHECK(32); SNK_GC_WITH(tmp_9);
+        py::print(tmp_9);  SNK_CHECK_GC(32);
     } SNK_END_TRY
     SNK_TRY {
         ::snk::pickle::dumps(py::box(Int(1)), Optional<Int>{py::some, 9}, true);  SNK_CHECK_GC(34);
     } SNK_EXCEPT(ValueError, e) {
         // L36: print(e)
-        str tmp_10 = py::exception_str(e);  SNK_KEEP(tmp_10); SNK_CHECK_GC(36);
-        py::print(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK_GC(36);
+        str tmp_10 = py::exception_str(e);  SNK_CHECK(36); SNK_GC_WITH(tmp_10);
+        py::print(tmp_10);  SNK_CHECK_GC(36);
     } SNK_END_TRY
 }
 
@@ -146,19 +143,18 @@ list<Any> names_of(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(out_, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (str) value_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(n, out_, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;  SNK_ROOTS(out_, i_range_1, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(41);
             // L42: out.append(f"name{i}")
-            str value_1 = py::format("name", i_big_1);  SNK_KEEP(value_1); SNK_CHECK(42);
-            out_.append(py::box(value_1));  SNK_DROP(value_1); SNK_CHECK(42);
+            str value_1 = py::format("name", i_big_1);  SNK_CHECK(42);
+            out_.append(py::box(value_1));  SNK_CHECK(42);
         }
                 SNK_GC();
-    } else {
+    } else {  SNK_ROOTS(out_);
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(41);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
@@ -174,7 +170,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::pickle::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::pickle::snk_h_init();  SNK_CHECK(3);
 
     std_pickle::main();  SNK_CHECK(46);
 }

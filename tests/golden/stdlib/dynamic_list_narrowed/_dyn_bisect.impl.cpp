@@ -42,11 +42,11 @@ SNK_SMALL void insort_right(Any a, Any x, Any lo, Any hi, Any key)
     static constinit const py::dyn::Site site_insert_1{"insert"};
             SNK_ROOTS_IN(py::ctx(), a, x, lo, hi, key);
     if (key.is_none()) {
-        lo = _dyn_bisect::bisect_right(a, x, lo, hi, Any());  SNK_KEEP(lo); SNK_CHECK(23);
+        lo = _dyn_bisect::bisect_right(a, x, lo, hi, Any());  SNK_CHECK(23);
     } else {
         // L25: lo = bisect_right(a, key(x), lo, hi, key=key)
         Any tmp_1 = py::dyn::call(key, {x});  SNK_CHECK(25);
-        lo = _dyn_bisect::bisect_right(a, tmp_1, lo, hi, key);  SNK_KEEP(lo); SNK_CHECK(25);
+        lo = _dyn_bisect::bisect_right(a, tmp_1, lo, hi, key);  SNK_CHECK(25);
     }
             SNK_DROP(hi, key);
     py::dyn::callmethod(site_insert_1, a, {lo, x});  SNK_CHECK(26);

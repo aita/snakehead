@@ -113,10 +113,10 @@ list<bytes> app(dict<str, Any> environ_, fn<Any(str, list<std::pair<str, str>>)>
     Any item_1{};
     SNK_REQUIRE(environ_.item("PATH_INFO", item_1), 20);
     Any path = item_1;
-            SNK_ROOTS(environ_, start_response, path, (Any) size, (Any) stream, (bytes) value_1,
-                    (::snk::io::BufferedReader*) tmp_2, (::snk::io::BufferedReader*) self_1,
-                    (Int) tmp_4, (bytes) body, (std::pair<str, str>) tmp_5, (str) tmp_6,
-                    (str) text_1, (str) tmp_7, (str) text_2, (bytes) tmp_8);
+            SNK_ROOTS(environ_, start_response, path, (Any) size, (Any) stream,
+                    (::snk::io::BufferedReader*) self_1, (Int) tmp_4, (bytes) body,
+                    (std::pair<str, str>) tmp_5, (str) tmp_6, (str) text_1, (str) tmp_7,
+                    (str) text_2);
     if (!py::dyn::is_str(path)) {
         py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK_GC(21);
     }
@@ -136,21 +136,21 @@ list<bytes> app(dict<str, Any> environ_, fn<Any(str, list<std::pair<str, str>>)>
     if (and_1) {
         and_1 = py::any_is_object<::snk::io::BufferedReader>(stream);  SNK_GC();
     }
-    bytes value_1;  SNK_KEEP(value_1);
+    bytes value_1;
     if (and_1) {
         ::snk::io::BufferedReader* tmp_2 =
                 py::unbox_object<::snk::io::BufferedReader>(stream, nullptr);
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(24);
-        ::snk::io::BufferedReader* self_1 = tmp_2;  SNK_KEEP(self_1); SNK_DROP(tmp_2);
+                SNK_CHECK(24); SNK_GC_WITH(value_1, tmp_2);
+        ::snk::io::BufferedReader* self_1 = tmp_2;  SNK_KEEP(self_1);
         str tmp_3 = py::dyn::to_str(size);  SNK_CHECK(24);
-        Int tmp_4 = py::parse_int(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK_GC(24);
+        Int tmp_4 = py::parse_int(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(24); SNK_GC_WITH(value_1);
         bytes read_1 = self_1->read(Optional<Int>{py::some, tmp_4});
                 SNK_DROP(self_1); SNK_CHECK(24);
-        value_1 = read_1;  SNK_KEEP(value_1);
+        value_1 = read_1;
     } else {
-        value_1 = py::bytes_literal<"">();  SNK_KEEP(value_1); SNK_GC();
+        value_1 = py::bytes_literal<"">();
     }
-    bytes body = value_1;  SNK_KEEP(body); SNK_DROP(value_1);
+    bytes body = value_1;  SNK_KEEP(body);
     // L25: start_response("200 OK", [("Content-Type", "text/plain; charset=utf-8"), ("X-Path",
     //         path)])
     std::pair<str, str> tmp_5 = std::pair<str, str>{"Content-Type", "text/plain; charset=utf-8"};
@@ -164,7 +164,7 @@ list<bytes> app(dict<str, Any> environ_, fn<Any(str, list<std::pair<str, str>>)>
     str tmp_7 = py::dyn::to_str(path);  SNK_KEEP(tmp_7); SNK_CHECK(26);
     str text_2 = std_wsgi_typed::text(environ_, "QUERY_STRING");  SNK_KEEP(text_2); SNK_CHECK(26);
     bytes tmp_8 = py::encode_utf8(py::format(text_1, " ", tmp_7, "?", text_2, "\n"));
-            SNK_KEEP(tmp_8); SNK_DROP(text_1, text_2, tmp_7); SNK_CHECK_GC(26);
+            SNK_DROP(text_1, text_2, tmp_7); SNK_CHECK(26); SNK_GC_WITH(tmp_8);
     return list<bytes>{tmp_8, body};
 }
 
@@ -174,7 +174,7 @@ str ask(Int port, str method, str path, Optional<bytes> body)
     SNK_DEF("ask", 38, str);
     SNK_ROOTS(port, method, path, body, (::snk::http::client::HTTPConnection*) c,
             (::snk::http::client::HTTPResponse*) r, (bytes) read_1, (str) text, (Int) tmp_1,
-            (str) tmp_2, (Any) getheader_1, (Optional<str>) tmp_3, (str) value_1);
+            (str) tmp_2, (Optional<str>) tmp_3);
 
     ::snk::http::client::HTTPConnection* c =
             py::init_rooted(py::make<::snk::http::client::HTTPConnection>(), "127.0.0.1",
@@ -190,28 +190,28 @@ str ask(Int port, str method, str path, Optional<bytes> body)
     // L44: return f"{r.status} {r.reason} {r.getheader('X-Path')} {text!r}"
     Int tmp_1 = py::int_text(py::load(r->status));  SNK_KEEP(tmp_1); SNK_CHECK_GC(44);
     str tmp_2 = py::load(r->reason);  SNK_KEEP(tmp_2);
-    Any getheader_1 = r->getheader("X-Path", Any());  SNK_KEEP(getheader_1); SNK_CHECK_GC(44);
+    Any getheader_1 = r->getheader("X-Path", Any());  SNK_CHECK(44); SNK_GC_WITH(getheader_1);
     Optional<str> tmp_3 = py::dyn::to_union<Optional<str>>(getheader_1, "str | None");
-            SNK_KEEP(tmp_3); SNK_DROP(getheader_1); SNK_CHECK_GC(44);
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(44);
     str value_1 = py::format(tmp_1, " ", tmp_2, " ", std_wsgi_typed::union_text_(tmp_3), " ",
-            py::repr(text));  SNK_KEEP(value_1); SNK_DROP(text, tmp_2, tmp_3); SNK_CHECK_GC(44);
+            py::repr(text));  SNK_DROP(text, tmp_2, tmp_3); SNK_CHECK(44); SNK_GC_WITH(value_1);
     return value_1;
 }
 
 Any start_closure_0::operator()(str status, list<std::pair<str, str>> headers)
 {
     SNK_DEF("start", 53, Any);
-    SNK_ROOTS(status, headers, (py::stack<::snk::wsgiref::headers::Headers>) headers_obj,
-            (Any) tmp_1, (::snk::wsgiref::headers::Headers*) headers_1, (Optional<str>) _getitem_1);
 
-    py::stack<::snk::wsgiref::headers::Headers> headers_obj;  SNK_KEEP(headers_obj);
+    py::stack<::snk::wsgiref::headers::Headers> headers_obj;
+            SNK_ROOTS(status, headers, (py::stack<::snk::wsgiref::headers::Headers>) headers_obj,
+                    (Any) tmp_1, (Optional<str>) _getitem_1);
     // L54: got.append(f"{status} {Headers(headers)['x-path']}")
     Any tmp_1 = py::dyn::box_list(headers, "list[tuple[str, str]]");
-            SNK_KEEP(tmp_1); SNK_DROP(headers); SNK_CHECK_GC(54);
+            SNK_KEEP(tmp_1); SNK_DROP(headers); SNK_CHECK_GC(54); SNK_KEEP(headers_obj);
     ::snk::wsgiref::headers::Headers* headers_1 = py::init_rooted(headers_obj.make(), tmp_1);
-            SNK_KEEP(headers_1); SNK_DROP(tmp_1); SNK_CHECK_GC(54);
+            SNK_DROP(tmp_1); SNK_CHECK_GC(54);
     Optional<str> _getitem_1 = headers_1->snk_u_ZuZugetitem_Zu("x-path");
-            SNK_KEEP(_getitem_1); SNK_DROP(headers_1); SNK_CHECK(54);
+            SNK_KEEP(_getitem_1); SNK_CHECK(54);
     got.append(py::format(status, " ", std_wsgi_typed::union_text_(_getitem_1)));
             SNK_DROP(_getitem_1, status); SNK_GC();
     return Any();
@@ -233,10 +233,10 @@ void lambda_closure_2::operator()()
 
 void work_closure_3::operator()(Int i)
 {
-    SNK_DEF("work", 72, void);  SNK_ROOTS(i, (str) value_1);
+    SNK_DEF("work", 72, void);  SNK_ROOTS(i);
 
     // L73: out[i] = ask(port2, "GET", f"/{i}", None)
-    str value_1 = py::format("/", i);  SNK_KEEP(value_1); SNK_CHECK_GC(73);
+    str value_1 = py::format("/", i);  SNK_CHECK(73); SNK_GC_WITH(value_1);
     str ask_1 = std_wsgi_typed::ask(port2, "GET", value_1, Optional<bytes>{py::nothing});
             SNK_CHECK(73);
     SNK_REQUIRE(out_.put(i, ask_1), 73);
@@ -246,35 +246,38 @@ void work_closure_3::operator()(Int i)
 void main()
 {
     SNK_DEF("main", 47, void);
-    SNK_ROOTS((py::stack<::snk::http::cookies::SimpleCookie>) simplecookie_obj,
-            (dict<str, Any>) env, (str) request_uri_1, (list<str>) got,
-            (fn<Any(str, list<std::pair<str, str>>)>) start, (list<bytes>) app_1,
-            (::snk::threading::Thread*) t, (Any) tmp_1,
-            (::snk::wsgiref::simple_server::WSGIServer*) make_server_1,
-            (::snk::socketserver::BaseServer*) self_result,
-            (::snk::wsgiref::simple_server::WSGIServer*) s, (Int) port, (fn<void()>) _call0_1,
-            (::snk::threading::Thread*) thread_1, (str) ask_2, (Any) tmp_2,
-            (::snk::wsgiref::simple_server::WSGIServer*) make_server_2,
-            (::snk::socketserver::BaseServer*) self_result_2,
-            (::snk::wsgiref::simple_server::WSGIServer*) s2, (Int) port2, (fn<void()>) _call0_2,
-            (::snk::threading::Thread*) thread_2, (list<str>) out_, (fn<void(Int)>) work,
-            (list<::snk::threading::Thread*>) comp, (fn<void()>) _call1_1,
-            (list<::snk::threading::Thread*>) workers, (::snk::threading::Thread*) w,
-            (::snk::threading::Thread*) w_item_1, (::snk::threading::Thread*) w_item_2, (str) line,
-            (::snk::http::cookies::SimpleCookie*) jar, (str) output_1,
-            (::snk::http::cookies::Morsel*) own_11_ZuZugetitem_ZuZuBaseCookie_1,
-            (str) OutputString_1);
 
-    py::stack<::snk::http::cookies::SimpleCookie> simplecookie_obj;  SNK_KEEP(simplecookie_obj);
-    dict<str, Any> env;  SNK_KEEP(env);
+    py::stack<py::fn_object<fn<Any(str, list<std::pair<str, str>>)>, start_closure_0>> start_frame;
+    py::stack<::snk::http::cookies::SimpleCookie> simplecookie_obj;
+    dict<str, Any> env;
+            SNK_ROOTS(
+                    (
+                    py::stack<py::fn_object<fn<Any(str, list<std::pair<str, str>>)>,
+                    start_closure_0>>) start_frame,
+                    (py::stack<::snk::http::cookies::SimpleCookie>) simplecookie_obj, env,
+                    (str) request_uri_1, (list<str>) got, (list<bytes>) app_1,
+                    (::snk::threading::Thread*) t, (Any) tmp_1,
+                    (::snk::wsgiref::simple_server::WSGIServer*) make_server_1,
+                    (::snk::socketserver::BaseServer*) self_result,
+                    (::snk::wsgiref::simple_server::WSGIServer*) s, (Int) port,
+                    (fn<void()>) _call0_1, (Any) tmp_2,
+                    (::snk::wsgiref::simple_server::WSGIServer*) make_server_2,
+                    (::snk::socketserver::BaseServer*) self_result_2,
+                    (::snk::wsgiref::simple_server::WSGIServer*) s2, (Int) port2,
+                    (fn<void()>) _call0_2, (list<str>) out_, (fn<void(Int)>) work,
+                    (list<::snk::threading::Thread*>) comp, (fn<void()>) _call1_1,
+                    (list<::snk::threading::Thread*>) workers, (::snk::threading::Thread*) w,
+                    (str) output_1,
+                    (::snk::http::cookies::Morsel*) own_11_ZuZugetitem_ZuZuBaseCookie_1);
     ::snk::wsgiref::util::setup_testing_defaults(py::box(env));  SNK_CHECK_GC(49);
     // L50: print(request_uri(env))
     str request_uri_1 = ::snk::wsgiref::util::request_uri(py::box(env), true);
             SNK_KEEP(request_uri_1); SNK_CHECK_GC(50);
     py::print(request_uri_1);  SNK_CHECK_GC(50);
-    list<str> got = list<str>::to_fill();  SNK_KEEP(got);
+    list<str> got = list<str>::to_fill();  SNK_KEEP(got, start_frame);
 
-    fn<Any(str, list<std::pair<str, str>>)> start = start_closure_0{got};  SNK_KEEP(start);
+    fn<Any(str, list<std::pair<str, str>>)> start =
+            py::in_frame(start_frame.make(start_closure_0{got}));
 
     // L57: print(app(env, start), got)
     list<bytes> app_1 = std_wsgi_typed::app(env, start);  SNK_KEEP(app_1); SNK_CHECK(57);
@@ -324,9 +327,8 @@ void main()
                 SNK_KEEP(_call0_1);
         ::snk::threading::Thread* thread_1 =
                 py::init_rooted(py::make<::snk::threading::Thread>(), _call0_1,
-                Optional<str>{py::nothing}, "<lambda>");
-                SNK_KEEP(thread_1); SNK_DROP(_call0_1); SNK_CHECK_GC(60);
-        t = thread_1;  SNK_KEEP(t); SNK_DROP(thread_1);
+                Optional<str>{py::nothing}, "<lambda>");  SNK_DROP(_call0_1); SNK_CHECK(60);
+        t = thread_1;  SNK_KEEP(t);
         t->start();  SNK_CHECK(61);
         // L62: print(ask(port, "GET", "/a%20b?q=1", None))
         str ask_1 = std_wsgi_typed::ask(port, "GET", "/a%20b?q=1", Optional<bytes>{py::nothing});
@@ -334,9 +336,8 @@ void main()
         py::print(ask_1);  SNK_CHECK_GC(62);
         // L63: print(ask(port, "POST", "/p", b"hello"))
         str ask_2 = std_wsgi_typed::ask(port, "POST", "/p",
-                Optional<bytes>{py::some, py::bytes_literal<"hello">()});
-                SNK_KEEP(ask_2); SNK_CHECK_GC(63);
-        py::print(ask_2);  SNK_DROP(ask_2); SNK_CHECK_GC(63);
+                Optional<bytes>{py::some, py::bytes_literal<"hello">()});  SNK_CHECK(63);
+        py::print(ask_2);  SNK_CHECK_GC(63);
         s->shutdown();  SNK_CHECK(64);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(65);
     } SNK_END_WITH  SNK_PASS();
@@ -393,9 +394,8 @@ void main()
                 SNK_KEEP(_call0_2);
         ::snk::threading::Thread* thread_2 =
                 py::init_rooted(py::make<::snk::threading::Thread>(), _call0_2,
-                Optional<str>{py::nothing}, "<lambda>");
-                SNK_KEEP(thread_2); SNK_DROP(_call0_2); SNK_CHECK_GC(68);
-        t = thread_2;  SNK_KEEP(t); SNK_DROP(thread_2);
+                Optional<str>{py::nothing}, "<lambda>");  SNK_DROP(_call0_2); SNK_CHECK(68);
+        t = thread_2;  SNK_KEEP(t);
         t->start();  SNK_CHECK(69);
         list<str> out_{"", "", "", ""};  SNK_KEEP(out_);
 
@@ -421,24 +421,25 @@ void main()
 
         list<::snk::threading::Thread*> workers = comp;  SNK_KEEP(workers); SNK_DROP(comp);
         ::snk::threading::Thread* w;
-        for (::snk::threading::Thread* w_item_1 : workers) {  SNK_KEEP(w_item_1); SNK_GC();
+        for (::snk::threading::Thread* w_item_1 : workers) {  SNK_GC_WITH(w_item_1);
             w = w_item_1;  SNK_KEEP(w); SNK_POLL(76);
             w->start();  SNK_CHECK(77);
         }
-        for (::snk::threading::Thread* w_item_2 : workers) {  SNK_KEEP(w_item_2); SNK_GC();
+        for (::snk::threading::Thread* w_item_2 : workers) {  SNK_GC_WITH(w_item_2);
             w = w_item_2;  SNK_KEEP(w); SNK_POLL(78);
             w->join(Optional<double>{py::nothing});  SNK_CHECK(79);
         }
         py::ListNote out_own_1 = out_.look();
-        for (str line : out_.each_asked(out_own_1)) {  SNK_KEEP(line); SNK_GC_POLL(80);
+        for (str line : out_.each_asked(out_own_1)) {  SNK_GC_WITH(line);
+            SNK_REQUIRE(SNK_POLLED_WITH(line), 80);
             py::print(line);  SNK_CHECK(81);
         }
                 SNK_DROP(out_);
         s2->shutdown();  SNK_CHECK(82);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(83);
-    } SNK_END_WITH  SNK_PASS();
+    } SNK_END_WITH  SNK_PASS(); SNK_KEEP(simplecookie_obj);
     ::snk::http::cookies::SimpleCookie* jar = py::init_rooted(simplecookie_obj.make(), Any());
-            SNK_KEEP(jar); SNK_CHECK_GC(84);
+            SNK_CHECK_GC(84);
     jar->snk_u_ZuZusetitem_Zu("a", py::box(str("b c")));  SNK_CHECK_GC(85);
     // L86: print(jar.output(), jar["a"].OutputString())
     str output_1 = jar->output(Any(), "Set-Cookie:", "\r\n");  SNK_KEEP(output_1); SNK_CHECK_GC(86);
@@ -446,9 +447,9 @@ void main()
             jar->snk_h_own_11_ZuZugetitem_ZuZuBaseCookie("a");
             SNK_KEEP(own_11_ZuZugetitem_ZuZuBaseCookie_1); SNK_CHECK(86);
     str OutputString_1 = own_11_ZuZugetitem_ZuZuBaseCookie_1->OutputString(Any());
-            SNK_KEEP(OutputString_1); SNK_DROP(own_11_ZuZugetitem_ZuZuBaseCookie_1);
-            SNK_CHECK_GC(86);
-    py::print(output_1, OutputString_1);  SNK_DROP(OutputString_1, output_1); SNK_CHECK_GC(86);
+            SNK_DROP(own_11_ZuZugetitem_ZuZuBaseCookie_1); SNK_CHECK(86);
+            SNK_GC_WITH(OutputString_1);
+    py::print(output_1, OutputString_1);  SNK_DROP(output_1); SNK_CHECK_GC(86);
 }
 
 // std_wsgi_typed.py's top, which the initialisation runs.
@@ -456,7 +457,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
     ::snk::socketserver::snk_h_init();  SNK_CHECK(2);
     ::snk::io::snk_h_init();
     ::snk::http::snk_h_init();

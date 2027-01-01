@@ -102,7 +102,7 @@ f 310 316 69 made
 365 86 return total
 f 320 366 75 generators
 369 89 def withs() -> int:
-377 90 total = 0
+375 90 total = 0
 378 91 for i in range(200):
 381 92 r = Resource(str(i))
 382 93 with r as names:
@@ -212,91 +212,91 @@ f 594 614 221 replaced
 621 242 return ["item" + str(k + i) for i in range(6)]
 f 618 626 241 fresh
 629 245 def local() -> str:
-636 246 q = fresh(0)
-637 247 out = ""
-639 248 for e in q:
-642 249 q = ["other"]
-643 250 churn(3)
-644 251 out += e
-648 252 return out + q[0]
-f 630 651 245 local
-653 258 def swap() -> None:
-657 260 q = ["other"]
-f 654 658 258 swap
-661 255 def closure() -> str:
-670 256 q = fresh(10)
+635 246 q = fresh(0)
+636 247 out = ""
+638 248 for e in q:
+641 249 q = ["other"]
+642 250 churn(3)
+643 251 out += e
+647 252 return out + q[0]
+f 630 650 245 local
+652 258 def swap() -> None:
+656 260 q = ["other"]
+f 653 657 258 swap
+660 255 def closure() -> str:
+669 256 q = fresh(10)
 673 258 def swap() -> None:
 675 262 out = ""
 677 263 for e in q:
 680 264 swap()
 681 265 churn(3)
 682 266 out += e
-687 267 return out + q[0]
-f 662 690 255 closure
-693 270 def swap_global() -> None:
-697 272 GLOBAL = ["other"]
-f 694 698 270 swap_global
-701 275 def module_var() -> str:
-708 277 GLOBAL = fresh(20)
-711 278 out = ""
-713 279 for e in GLOBAL:
-716 280 swap_global()
-717 281 churn(3)
-718 282 out += e
-721 283 return out
-f 702 722 275 module_var
-725 286 def swap_field(b: Box) -> None:
-729 287 b.items = ["other"]
-f 726 730 286 swap_field
-733 290 def field(b: Box) -> str:
-740 291 b.items = fresh(30)
-742 292 out = ""
-744 293 for e in b.items:
-747 294 swap_field(b)
-748 295 churn(3)
-749 296 out += e
-752 297 return out
-f 734 753 290 field
-756 300 def mapping() -> int:
-760 301 d = {"a" + str(i): fresh(i) for i in range(4)}
-773 302 n = 0
-775 303 for k, v in d.items():
-779 304 d = {"z": ["y"]}
-780 305 churn(3)
-782 306 n += len(k) + len(v[0])
-788 303 for k, v in d.items():
-789 307 return n
-f 757 790 300 mapping
-793 310 def text() -> str:
-799 311 s = "abc" + str(123456)
-800 312 out = ""
-802 313 for c in s:
-805 314 s = "x"
-806 315 churn(3)
-807 316 out += c
-810 317 return out
-f 794 811 310 text
-814 320 def numbered() -> str:
-821 321 q = fresh(40)
-822 322 out = ""
-824 323 for i, e in enumerate(q):
-831 324 q = ["other"]
-832 325 churn(3)
-834 326 out += e + str(i)
-838 327 return out
-f 815 839 320 numbered
-842 8 import textwrap
-858 238 GLOBAL: list[str] = []
-861 330 print(dead(100, Resource("first")))
-865 331 print(generators())
-868 332 print(withs())
-871 333 print(excepts())
-874 334 print(calls())
-877 335 print(bigints())
-880 336 print(nested(Quiet(), Mgr(), True))
-884 337 print(text_first(Quiet(), Mgr(), True))
-888 338 print(replaced())
-891 339 print(local(), closure(), module_var(), field(Box()))
-899 340 print(mapping(), text(), numbered())
-f 843 903 1 <module>
-907 8 import textwrap
+686 267 return out + q[0]
+f 661 689 255 closure
+692 270 def swap_global() -> None:
+696 272 GLOBAL = ["other"]
+f 693 697 270 swap_global
+700 275 def module_var() -> str:
+706 277 GLOBAL = fresh(20)
+708 278 out = ""
+710 279 for e in GLOBAL:
+713 280 swap_global()
+714 281 churn(3)
+715 282 out += e
+718 283 return out
+f 701 719 275 module_var
+722 286 def swap_field(b: Box) -> None:
+726 287 b.items = ["other"]
+f 723 727 286 swap_field
+730 290 def field(b: Box) -> str:
+736 291 b.items = fresh(30)
+738 292 out = ""
+740 293 for e in b.items:
+743 294 swap_field(b)
+744 295 churn(3)
+745 296 out += e
+748 297 return out
+f 731 749 290 field
+752 300 def mapping() -> int:
+756 301 d = {"a" + str(i): fresh(i) for i in range(4)}
+769 302 n = 0
+771 303 for k, v in d.items():
+775 304 d = {"z": ["y"]}
+776 305 churn(3)
+778 306 n += len(k) + len(v[0])
+784 303 for k, v in d.items():
+785 307 return n
+f 753 786 300 mapping
+789 310 def text() -> str:
+795 311 s = "abc" + str(123456)
+796 312 out = ""
+798 313 for c in s:
+801 314 s = "x"
+802 315 churn(3)
+803 316 out += c
+806 317 return out
+f 790 807 310 text
+810 320 def numbered() -> str:
+816 321 q = fresh(40)
+817 322 out = ""
+819 323 for i, e in enumerate(q):
+826 324 q = ["other"]
+827 325 churn(3)
+829 326 out += e + str(i)
+833 327 return out
+f 811 834 320 numbered
+837 8 import textwrap
+848 238 GLOBAL: list[str] = []
+855 330 print(dead(100, Resource("first")))
+859 331 print(generators())
+862 332 print(withs())
+865 333 print(excepts())
+868 334 print(calls())
+871 335 print(bigints())
+874 336 print(nested(Quiet(), Mgr(), True))
+878 337 print(text_first(Quiet(), Mgr(), True))
+882 338 print(replaced())
+885 339 print(local(), closure(), module_var(), field(Box()))
+894 340 print(mapping(), text(), numbered())
+f 838 898 1 <module>
+902 8 import textwrap

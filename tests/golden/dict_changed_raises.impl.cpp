@@ -127,8 +127,8 @@ list<Int> comp(dict<Int, Int> d)
 {
     SNK_DEF("comp", 32, list<Int>);
 
-    list<Int> comp_2 = list<Int>::to_fill();  SNK_ROOTS(d, comp_2, (Int) k);
-    for (Int k : d) {  SNK_KEEP(k); SNK_GC_POLL(33);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_ROOTS(d, comp_2);
+    for (Int k : d) {  SNK_GC_WITH(k); SNK_POLL(33);
         // L33: [d.pop(k) for k in d]
         Int tmp_1 = d.pop(k);  SNK_CHECK(33);
         comp_2.append(tmp_1);
@@ -142,7 +142,7 @@ void main()
 {
     SNK_DEF("main", 36, void);
     SNK_ROOTS((dict<Int, str>) e, (str) v, (dict_changed_raises::gen*) gen_1, (dict<Int, Int>) d,
-            (Int) k, (py::shadow::ErasedWide) held, (Int) k_item_1, (Int) k_item_2);
+            (Int) k, (py::shadow::ErasedWide) held);
 
     for (std::int64_t i = 0; i < 5; ) {  SNK_GC_POLL(37);
         const std::int64_t i_end_1 = py::range_block_end(i, 5, 1);
@@ -175,7 +175,7 @@ void main()
     Int k;  SNK_KEEP(k);
     {
         auto&& held = d.keys();  SNK_KEEP(held); SNK_GC();
-        for (Int k_item_1 : held) {  SNK_KEEP(k_item_1); SNK_GC();
+        for (Int k_item_1 : held) {  SNK_GC_WITH(k_item_1);
             k = k_item_1;  SNK_KEEP(k); SNK_POLL(54);
             SNK_REQUIRE(d.update(k, py::aug_add{}, 1), 55);
             if (k == 1) {
@@ -183,7 +183,7 @@ void main()
             }
         }
     }
-    for (Int k_item_2 : d) {  SNK_KEEP(k_item_2); SNK_GC();
+    for (Int k_item_2 : d) {  SNK_GC_WITH(k_item_2);
         k = k_item_2;  SNK_KEEP(k); SNK_POLL(58);
         d.set(k, 7);
     }
@@ -196,7 +196,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dict_changed_raises::main();  SNK_CHECK_GC(63);
+    dict_changed_raises::main();  SNK_CHECK(63);
 }
 
 // The module's initialisation (dict_changed_raises.py's top): it runs once, at the first import of

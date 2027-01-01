@@ -84,9 +84,9 @@ SNK_SMALL Int _past_text(bytes data, Int start)
 // The length of the gzip header that data begins with.
 Int _header_end(bytes data)
 {
-    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), data);
+    SNK_LIB_FRAME(Int);
 
-    if (data.slice(0, 2) != py::bytes_literal<"\037\213">()) {
+    if (data.slice(0, 2) != py::bytes_literal<"\037\213">()) {  SNK_ROOTS_IN(py::ctx(), data);
         // L53: raise BadGzipFile(f"Not a gzipped file ({data[:2]!r})")
         SNK_RAISE(py::exception_with<BadGzipFile>(
                 py::box(py::format("Not a gzipped file (", data.slice(0, 2), ")"))), 53);
@@ -140,8 +140,7 @@ namespace snk::_gzip {
 bytes compress(bytes data, Int compresslevel, Optional<double> mtime)
 {
     SNK_LIB_FRAME(bytes);
-    SNK_ROOTS_IN(py::ctx(), (bytes) gzip_data, (Int) seconds, (bytes) snk_u, (bytes) tmp_3,
-            (bytes) tmp_4);
+    SNK_ROOTS_IN(py::ctx(), (bytes) gzip_data, (bytes) snk_u, (bytes) tmp_3, (bytes) tmp_4);
 
     bytes gzip_data = ::snk::zlib::compress(data, compresslevel, 31);
             SNK_KEEP(gzip_data); SNK_CHECK(82);
@@ -154,7 +153,7 @@ bytes compress(bytes data, Int compresslevel, Optional<double> mtime)
         Int tmp_2 = py::to_int(*mtime);  SNK_CHECK(83);
         value_1 = tmp_2;
     }
-    Int seconds = value_1;  SNK_KEEP(seconds);
+    Int seconds = value_1;
     if (!(0 <= seconds && seconds <= std::int64_t{4294967295})) {
         // L87: raise struct.error("'L' format requires 0 <= number <= 4294967295")
         SNK_RAISE(py::exception_with<::snk::struct_::error>(
@@ -178,7 +177,7 @@ bytes decompress(bytes data)
 
     list<bytes> decompressed_members = list<bytes>::to_fill();
             SNK_ROOTS_IN(py::ctx(), data, decompressed_members, (Int) start,
-                    (::snk::zlib::Decompress_*) do_, (Int) length);
+                    (::snk::zlib::Decompress_*) do_);
     while (py::len(data) != 0) {
         Int start = _gzip::_header_end(data);  SNK_KEEP(start); SNK_CHECK(98);
         ::snk::zlib::Decompress_* do_ =
@@ -196,7 +195,7 @@ bytes decompress(bytes data)
                     103);
         }
         Int crc = _gzip::_number(do_->unused_data, 0);  SNK_CHECK(104);
-        Int length = _gzip::_number(do_->unused_data, 4);  SNK_KEEP(length); SNK_CHECK(105);
+        Int length = _gzip::_number(do_->unused_data, 4);  SNK_CHECK(105);
         if (crc != ::snk::zlib::crc32(decompressed, 0)) {
             // L107: raise BadGzipFile("CRC check failed")
             SNK_RAISE(py::exception_with<BadGzipFile>(py::box(str("CRC check failed"))), 107);

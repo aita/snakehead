@@ -5,12 +5,12 @@ file dynamic_star_of_failed.impl.cpp dynamic_star_of_failed.py
 31 7 out = []
 32 8 n = 1
 33 9 n = "|"
-42 10 for piece in s.split(n) + [n]:
-46 11 word, *rest = piece[1:-1].split()
-57 12 out.append([word, rest])
-61 13 if len(out) == 2:
-62 14 break
-66 15 return out
-f 28 67 6 parts
-70 18 print(parts("{a b c}|{d}|"))
-f 71 79 1 <module>
+41 10 for piece in s.split(n) + [n]:
+45 11 word, *rest = piece[1:-1].split()
+56 12 out.append([word, rest])
+60 13 if len(out) == 2:
+61 14 break
+65 15 return out
+f 28 66 6 parts
+69 18 print(parts("{a b c}|{d}|"))
+f 70 78 1 <module>

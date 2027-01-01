@@ -33,11 +33,11 @@ f 48 52 100 __init__
 f 76 97 23 b
 100 36 def c(w: int) -> int:
 105 38 cur = N(1)
-106 39 o = N(2)
-107 40 t = 0
-108 41 if cur is not None:
-109 42 for i in range(3):
-113 43 t += cur.n
+107 39 o = N(2)
+108 40 t = 0
+109 41 if cur is not None:
+110 42 for i in range(3):
+114 43 t += cur.n
 117 44 t += o.p
 122 45 return t
 f 101 123 36 c
@@ -111,17 +111,17 @@ f 227 245 124 h
 269 146 return t
 f 249 270 136 k
 273 15 cur: N | None = None
-283 92 for fn in [b, c, d, e, f]:
-293 93 try:
-295 94 print(fn(1), fn(2))
-l 294 300
-302 96 print(er)
-l 301 304
-308 149 for fn in [g, h, k]:
-317 150 try:
-319 151 print(fn(1))
-l 318 322
-324 153 print(er)
-l 323 326
-f 274 329 1 <module>
-333 15 cur: N | None = None
+282 92 for fn in [b, c, d, e, f]:
+292 93 try:
+294 94 print(fn(1), fn(2))
+l 293 299
+301 96 print(er)
+l 300 303
+307 149 for fn in [g, h, k]:
+316 150 try:
+318 151 print(fn(1))
+l 317 321
+323 153 print(er)
+l 322 325
+f 274 328 1 <module>
+332 15 cur: N | None = None

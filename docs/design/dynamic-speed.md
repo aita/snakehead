@@ -770,7 +770,7 @@ are filed by a static initialiser, so the linker keeps each, and with it every m
 constructor, called or not. A program without a dynamic module has no tables.
 
 `tests/cases/std_calendar.py` shows it: calendar is dynamic and takes `datetime.date` alone from datetime, whose seven classes
-are typed. Clang 18, x86-64, `--release --no-debug`; the tables were cut from the generated C++ by hand, and the output
+are typed. Clang 18, x86-64, `--release --debug=none`; the tables were cut from the generated C++ by hand, and the output
 stayed the same:
 
 | datetime's tables | the program |

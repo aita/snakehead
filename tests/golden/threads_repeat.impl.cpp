@@ -54,14 +54,12 @@ void main()
     SNK_ROOTS((bytearray) ba, (list<Int>) xs, (::snk::threading::Event*) start,
             (list<::snk::threading::Thread*>) comp, (fn<void()>) _call3_1,
             (list<::snk::threading::Thread*>) ts, (list<::snk::threading::Thread*>) comp_2,
-            (fn<void()>) _call3_2, (::snk::threading::Thread*) t,
-            (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2, (Int) snk_u,
-            (Int) sum_of_comp, (Int) b);
+            (fn<void()>) _call3_2, (Int) snk_u, (Int) sum_of_comp);
 
     bytearray ba = bytearray();  SNK_KEEP(ba); SNK_GC();
     list<Int> xs = list<Int>::to_fill();  SNK_KEEP(xs);
     ::snk::threading::Event* start = py::init_rooted(py::make<::snk::threading::Event>());
-            SNK_KEEP(start); SNK_GC();
+            SNK_KEEP(start);
     list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
             SNK_KEEP(comp);
     for (std::int64_t ZuZu24_9 = 0; ZuZu24_9 < 2; ) {  SNK_GC_POLL(24);
@@ -94,21 +92,24 @@ void main()
         }
     }
     ts += comp_2;  SNK_KEEP(ts); SNK_DROP(comp_2); SNK_GC();
-    ::snk::threading::Thread* t;
-    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_KEEP(t_item_1); SNK_GC();
-        t = t_item_1;  SNK_KEEP(t); SNK_POLL(26);
+    ::snk::threading::Thread* t = nullptr;
+    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_GC_WITH(t, t_item_1);
+        t = t_item_1;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 26);
         t->start();  SNK_CHECK(27);
     }
     start->set();  SNK_DROP(start); SNK_CHECK(28);
-    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
-        t = t_item_2;  SNK_KEEP(t); SNK_POLL(29);
+    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_GC_WITH(t, t_item_2);
+        t = t_item_2;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 29);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(30);
     }
-            SNK_DROP(t, ts);
+            SNK_DROP(ts);
     // L31: print(len(ba), sum([b for b in ba]), len(xs), sum(xs))
     Int snk_u = py::len(ba);  SNK_KEEP(snk_u);
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-    for (Int b : ba) {  SNK_KEEP(b); SNK_POLL(31);
+    for (Int b : ba) {
+        SNK_REQUIRE(SNK_POLLED_WITH(b), 31);
         sum_of_comp += b;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
     }
             SNK_DROP(ba);
@@ -120,7 +121,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 }
 
 // The module's initialisation (threads_repeat.py's top): it runs once, at the first import of the

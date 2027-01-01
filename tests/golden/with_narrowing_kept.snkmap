@@ -1,10 +1,10 @@
 snakehead-sourcemap 1
 file snakehead_group_parts.cppm ../../stdlib/snakehead_group_parts.py
+32 38 def group_size(exc: BaseException, /) -> int:
 file snakehead_group_parts.impl.cpp ../../stdlib/snakehead_group_parts.py
-25 38 def group_size(exc: BaseException, /) -> int:
-33 48 def rest_of(group: BaseException, taken: Callable[[BaseException], bool]) -> BaseException | None:
-38 50 return _rest[0](group, taken)
-44 10 _rest: list[Callable[[BaseException, Callable[[BaseException], bool]], BaseException | None]] = []
+26 48 def rest_of(group: BaseException, taken: Callable[[BaseException], bool]) -> BaseException | None:
+31 50 return _rest[0](group, taken)
+37 10 _rest: list[Callable[[BaseException, Callable[[BaseException], bool]], BaseException | None]] = []
 file contextlib.cppm ../../stdlib/contextlib.py
 54 44 class _GeneratorContextManager[T]:
 78 47 def __init__(self, gen: Generator[T, None, None]) -> None:
@@ -19,45 +19,45 @@ l 96 100
 106 56 def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
 114 58 if value is None:
 116 59 return self._finish()
-119 60 try:
-120 61 self.gen.throw(value)
-l 120 121
-122 66 return exc is not value
-l 122 124
-125 69 if exc is value:
-126 70 exc.with_traceback(traceback)
-127 71 return False
-131 75 if isinstance(value, StopIteration) and exc.__cause__ is value:
-133 76 value.with_traceback(traceback)
-134 77 return False
-139 78 raise
-l 125 140
-141 84 if exc is not value:
-143 85 raise
-145 86 exc.with_traceback(traceback)
-146 87 return False
-l 141 148
-149 60 try:
-151 88 try:
-153 89 raise RuntimeError("generator didn't stop after throw()")
-l 152 155
-156 91 self.gen.close()
-l 156 157
-158 88 try:
-163 93 def _finish(self) -> bool:
-169 95 try:
-170 96 next(self.gen)
-l 170 171
-172 98 return False
-l 172 174
-175 95 try:
-177 99 try:
-179 100 raise RuntimeError("generator didn't stop")
-l 178 180
-181 102 self.gen.close()
-l 181 182
-183 99 try:
-208 277 class suppress:
+120 60 try:
+121 61 self.gen.throw(value)
+l 121 122
+123 66 return exc is not value
+l 123 125
+126 69 if exc is value:
+127 70 exc.with_traceback(traceback)
+128 71 return False
+132 75 if isinstance(value, StopIteration) and exc.__cause__ is value:
+134 76 value.with_traceback(traceback)
+135 77 return False
+140 78 raise
+l 126 141
+142 84 if exc is not value:
+144 85 raise
+146 86 exc.with_traceback(traceback)
+147 87 return False
+l 142 149
+150 60 try:
+152 88 try:
+154 89 raise RuntimeError("generator didn't stop after throw()")
+l 153 156
+157 91 self.gen.close()
+l 157 158
+159 88 try:
+164 93 def _finish(self) -> bool:
+170 95 try:
+171 96 next(self.gen)
+l 171 172
+173 98 return False
+l 173 175
+176 95 try:
+178 99 try:
+180 100 raise RuntimeError("generator didn't stop")
+l 179 181
+182 102 self.gen.close()
+l 182 183
+184 99 try:
+209 277 class suppress:
 file contextlib.impl.cpp ../../stdlib/contextlib.py
 49 293 def __init__(self, *exceptions: type[BaseException]) -> None:
 51 294 self._exceptions = exceptions
@@ -100,28 +100,28 @@ c 64 102 18 tx
 145 6 if isinstance(x, int):
 146 7 with suppress(ValueError):
 147 8 x = x + 1
-l 147 149
-l 150 150
-152 9 return str(x + 1)
-155 10 return x
-f 142 156 5 f
-159 19 def tx(db: DB) -> Iterator[DB]:
-f 160 165 19 tx
-168 30 def use(db: DB, n: int | None) -> int:
-177 31 with tx(db) as d:
-181 32 if n is None:
-183 33 raise ValueError("none")
-185 34 r = n + 1
-l 179 186
-187 35 return r + n
-f 169 188 30 use
-191 1 from collections.abc import Iterator
-199 38 db = DB()
-202 39 print(f(1), f("a"), use(db, 3), db.log)
-209 40 try:
-210 41 use(db, None)
-l 210 212
-214 43 print(e, db.log)
-l 213 216
-f 192 217 1 <module>
-221 1 from collections.abc import Iterator
+l 147 148
+l 149 149
+151 9 return str(x + 1)
+154 10 return x
+f 142 155 5 f
+158 19 def tx(db: DB) -> Iterator[DB]:
+f 159 164 19 tx
+167 30 def use(db: DB, n: int | None) -> int:
+176 31 with tx(db) as d:
+180 32 if n is None:
+182 33 raise ValueError("none")
+184 34 r = n + 1
+l 178 185
+186 35 return r + n
+f 168 187 30 use
+190 1 from collections.abc import Iterator
+197 38 db = DB()
+200 39 print(f(1), f("a"), use(db, 3), db.log)
+207 40 try:
+208 41 use(db, None)
+l 208 210
+212 43 print(e, db.log)
+l 211 214
+f 191 215 1 <module>
+219 1 from collections.abc import Iterator

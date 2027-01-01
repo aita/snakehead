@@ -96,7 +96,8 @@ let noting f =
   | Syntax.Diag.Error (l, m) when Hashtbl.length Anys.trees > 0 && Anys.ours !Syntax.Diag.file -> Anys.fail !Syntax.Diag.file l m
   | Unfilled (l, m, file) when Hashtbl.length Anys.trees > 0 && Anys.ours file -> Anys.fail file l m
 
-let starting : (unit -> unit -> unit) ref = ref (fun () () -> ())   (* (start, and then start_again: below) *)
+type restart = { again : unit -> unit }   (* (a record: a function that gives a function is one of all their parameters where it is translated) *)
+let starting : (unit -> restart) ref = ref (fun () -> { again = ignore })   (* (start, and then start_again: below) *)
 (* A root checked, or put off. *)
 (* The record of the partial type that a local began with, in this run: (the instance, the name) -> its key. What is checked for itself
    (root) has no instance: its names are its own, and go with it ([root]). [top_names]: those of a module's top, by the module *)
@@ -112,11 +113,11 @@ let root f =
   let was = !in_root in
   in_root := true;
   let root_was = !cur_root in
-  let from = !starting () in
+  let start_over = !starting () in
   let rec attempt () =
     let mine = if !local then root_inst () else no_root in
     cur_root := mine;
-    try f () with Again t when t == mine -> mine.given_up <- true; from (); attempt () in
+    try f () with Again t when t == mine -> mine.given_up <- true; start_over.again (); attempt () in
   Fun.protect ~finally:(fun () -> in_root := was; cur_root := root_was) @@ fun () -> with_own_names (fun () -> noting (fun () -> try attempt () with Unfilled _ -> postponed := f :: !postponed))
 
 (* How many classes of the program name a class of this name as a base, and whether each module's are declared:
@@ -461,7 +462,7 @@ let start_again (values, passed, left, waited, made, fields) =
       c.fields_done <- false) undeclared;
   declared := fields
 
-let () = starting := (fun () -> let from = start () in fun () -> start_again from)
+let () = starting := (fun () -> let from = start () in { again = (fun () -> start_again from) })
 
 (* The fields declared with a type that waits for a record *)
 let waiting_fields : (cls * string) list ref = ref []

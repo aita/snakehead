@@ -27,22 +27,21 @@ constexpr const char* snk_file_ = "codec_name_surrogate.py";
 void tell(bytes data, str text, str encoding, str errors)
 {
     SNK_DEF("tell", 4, void);
-    SNK_ROOTS(data, text, encoding, errors, (bytes) tmp_1, (str) print_arg0, (str) tmp_2,
-            (str) print_arg0_2);
+    SNK_ROOTS(data, encoding, errors, (str) print_arg0, (str) print_arg0_2);
 
     SNK_TRY {
         // L6: print(text.encode(encoding, errors))
-        bytes tmp_1 = py::encode_named(text, encoding, errors);  SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_GC();
+        bytes tmp_1 = py::encode_named(text, encoding, errors);  SNK_CHECK(6); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
         // L8: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(8);
-    } SNK_END_GUARD  SNK_DROP(text); SNK_PASS();
+    } SNK_END_TRY
     SNK_TRY {
         // L10: print(data.decode(encoding, errors))
-        str tmp_2 = data.decode_named(encoding, errors);  SNK_KEEP(tmp_2); SNK_CHECK_GC(10);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(10);
+        str tmp_2 = data.decode_named(encoding, errors);  SNK_CHECK(10); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2);  SNK_CHECK_GC(10);
     } SNK_EXCEPT(ValueError, e) {
         // L12: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -57,15 +56,15 @@ void main()
     SNK_DEF("main", 15, void);
 
     codec_name_surrogate::tell(py::bytes_literal<"abc">(), "abc",
-            "utf-8\355\263\242\355\262\200\355\262\235", "strict");  SNK_CHECK_GC(16);
+            "utf-8\355\263\242\355\262\200\355\262\235", "strict");  SNK_CHECK(16);
     codec_name_surrogate::tell(py::bytes_literal<"abc">(), "abc", "\355\240\200", "strict");
-            SNK_CHECK_GC(17);
+            SNK_CHECK(17);
     codec_name_surrogate::tell(py::bytes_literal<"abc">(), "abc", "ascii", "stri\355\262\200ct");
-            SNK_CHECK_GC(18);
+            SNK_CHECK(18);
     codec_name_surrogate::tell(py::bytes_literal<"abc">(), "abc",
             str(std::string_view("utf\000-8", 6)), "strict");  SNK_CHECK_GC(19);
     codec_name_surrogate::tell(py::bytes_literal<"abc">(), "abc", "utf-8", "strict");
-            SNK_CHECK_GC(20);
+            SNK_CHECK(20);
 }
 
 // codec_name_surrogate.py's top, which the initialisation runs.
@@ -73,7 +72,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    codec_name_surrogate::main();  SNK_CHECK_GC(23);
+    codec_name_surrogate::main();  SNK_CHECK(23);
 }
 
 // The module's initialisation (codec_name_surrogate.py's top): it runs once, at the first import of

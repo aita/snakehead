@@ -20,8 +20,6 @@ namespace snk::parts {
 namespace py = snakehead;
 using py::str;
 
-constexpr const char* snk_file_ = "parts.py";
-
 // L6: def __init__(self, n: int) -> None:
 SNK_SMALL void Part::init_(std::int64_t n)
 {
@@ -29,9 +27,9 @@ SNK_SMALL void Part::init_(std::int64_t n)
 
     py::set_field(this, &Part::n, &Part::fields_set_, 0) = n;
     py::set_field(this, &Part::label, &Part::fields_set_, 1) = py::stored<str>(this, "");
-            SNK_ROOTS(this, (str) describe_1);
+            SNK_ROOTS(this);
     // L9: self.label = self.describe()
-    str describe_1 = describe();  SNK_KEEP(describe_1); SNK_CHECK_GC(9);
+    str describe_1 = describe();  SNK_CHECK(9); SNK_GC_WITH(describe_1);
     py::set_field(this, &Part::label, &Part::fields_set_, 1) = py::stored<str>(this, describe_1);
 }
 
@@ -41,25 +39,9 @@ str Part::describe()
     SNK_DEF("describe", 11, str);
 
     // L12: return "part " + str(self.n)
-    SNK_REQUIRE(py::field_set_ok(this, &Part::fields_set_, 0, "n"), 12);
-            SNK_ROOTS(this, (str) value_1);
+    SNK_REQUIRE(py::field_set_ok(this, &Part::fields_set_, 0, "n"), 12);  SNK_ROOTS(this);
     str value_1 = py::format("part ", py::get_field(this, &Part::n, &Part::fields_set_, 0, "n"));
-            SNK_KEEP(value_1); SNK_CHECK_GC(12);
-    return value_1;
-}
-
-// L15: def show(p: Part) -> str:
-SNK_SMALL str show(Part* p)
-{
-    SNK_DEF("show", 15, str);
-
-    // L16: return p.label + " / " + str(p.n)
-    SNK_REQUIRE(py::field_set_ok(p, &Part::fields_set_, 1, "label"), 16);
-    str tmp_1 = py::get_field(p, &Part::label, &Part::fields_set_, 1, "label");
-    SNK_REQUIRE(py::field_set_ok(p, &Part::fields_set_, 0, "n"), 16);
-            SNK_ROOTS(p, tmp_1, (str) value_1);
-    str value_1 = py::format(tmp_1, " / ", py::get_field(p, &Part::n, &Part::fields_set_, 0, "n"));
-            SNK_KEEP(value_1); SNK_DROP(p, tmp_1); SNK_CHECK_GC(16);
+            SNK_CHECK(12); SNK_GC_WITH(value_1);
     return value_1;
 }
 

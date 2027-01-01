@@ -3,9 +3,9 @@ file comprehensions.cppm comprehensions.py
 0 88 main()
 30 8 class Bad(Exception):
 39 13 class P:
-51 34 class Box:
-70 28 def gen(xs: list[int]) -> Iterator[int]:
-110 79 f: Callable[[int], list[int]] = lambda n: [x for x in ws if x > n]
+55 34 class Box:
+74 28 def gen(xs: list[int]) -> Iterator[int]:
+114 79 f: Callable[[int], list[int]] = lambda n: [x for x in ws if x > n]
 file comprehensions.impl.cpp comprehensions.py
 0 88 main()
 35 35 def __init__(self, xs: list[int]) -> None:
@@ -32,45 +32,45 @@ f 172 180 22 check
 182 79 f: Callable[[int], list[int]] = lambda n: [x for x in ws if x > n]
 f 183 197 79 <lambda>
 200 45 def main() -> None:
-225 46 xs = [3, 1, 4, 1, 5, 9, 2, 6]
-239 47 print(len([x for x in xs if x > 2]), [x * 2 for x in xs][1:3])
-251 48 print(sum(x * x for x in xs), max(x % 5 for x in xs), min(-x for x in xs))
-285 49 print(sorted(x % 4 for x in xs), sorted({x % 3 for x in xs}))
-297 50 print(any(x > 8 for x in xs), all(x > 0 for x in xs), any(x > 100 for x in xs), all(x > 1 for x in xs))
-327 51 print(any(noisy(x) > 3 for x in xs))
-337 52 print(all(noisy(x) < 4 for x in xs))
-347 53 print(all([1, 2, 0]), any(["", "a"]))
-369 54 print(any(x == y for x in xs for y in [5, 9] if noisy(x) > 0))
-389 55 print("-".join(str(x) for x in xs), list(x + 1 for x in xs), list(xs))
-400 56 d = {k: [v for v in range(k)] for k in range(4)}
-410 57 print(d, {k: len(v) for k, v in d.items()})
-420 58 n = 0
-423 59 while sum(1 for x in xs if x > n) > 3:
-432 60 n += 1
-434 61 print(n)
-436 62 ys = [x for x in xs] if n > 2 else [noisy(x) for x in xs]
-453 63 print(ys, noisy(1) + len([noisy(x) for x in [7, 8]]))
-464 64 s = set(x * x for x in xs)
-470 65 print(sorted(s), xs[0] > 1 and any(x > 5 for x in xs))
-484 66 total = 0
-487 67 for row in [[c * r for c in range(3)] for r in range(3)]:
-500 68 total += sum(v for v in row if v % 2 == 0)
-509 69 print(total)
-510 70 ws = [3, 1, 4, 1, 5]
-511 71 try:
-513 72 print(len([check(x) for x in ws]))
-l 512 519
-520 74 print("bad")
-l 520 521
-522 75 try:
-524 76 print(any(check(x) > 3 for x in ws))
-l 523 533
-534 78 print("bad2")
-l 534 535
-536 79 f: Callable[[int], list[int]] = lambda n: [x for x in ws if x > n]
-538 80 print(f(2), [g for g in gen(ws)])
-547 81 b = Box(ws)
-549 82 print(b.big(), b.count(2), [p.x for p in [P(x) for x in ws]])
-562 83 print([[y for y in range(x)] for x in range(3)], sum(sum(r) for r in [[1, 2], [3]]))
-579 84 print(list([gen(w) for w in [ws]][0]), sorted([gen(w) for w in [ws]][0]))
-f 201 609 45 main
+206 46 xs = [3, 1, 4, 1, 5, 9, 2, 6]
+220 47 print(len([x for x in xs if x > 2]), [x * 2 for x in xs][1:3])
+243 48 print(sum(x * x for x in xs), max(x % 5 for x in xs), min(-x for x in xs))
+277 49 print(sorted(x % 4 for x in xs), sorted({x % 3 for x in xs}))
+289 50 print(any(x > 8 for x in xs), all(x > 0 for x in xs), any(x > 100 for x in xs), all(x > 1 for x in xs))
+319 51 print(any(noisy(x) > 3 for x in xs))
+329 52 print(all(noisy(x) < 4 for x in xs))
+339 53 print(all([1, 2, 0]), any(["", "a"]))
+361 54 print(any(x == y for x in xs for y in [5, 9] if noisy(x) > 0))
+381 55 print("-".join(str(x) for x in xs), list(x + 1 for x in xs), list(xs))
+392 56 d = {k: [v for v in range(k)] for k in range(4)}
+402 57 print(d, {k: len(v) for k, v in d.items()})
+412 58 n = 0
+415 59 while sum(1 for x in xs if x > n) > 3:
+424 60 n += 1
+426 61 print(n)
+428 62 ys = [x for x in xs] if n > 2 else [noisy(x) for x in xs]
+445 63 print(ys, noisy(1) + len([noisy(x) for x in [7, 8]]))
+456 64 s = set(x * x for x in xs)
+462 65 print(sorted(s), xs[0] > 1 and any(x > 5 for x in xs))
+476 66 total = 0
+479 67 for row in [[c * r for c in range(3)] for r in range(3)]:
+492 68 total += sum(v for v in row if v % 2 == 0)
+501 69 print(total)
+502 70 ws = [3, 1, 4, 1, 5]
+503 71 try:
+505 72 print(len([check(x) for x in ws]))
+l 504 511
+512 74 print("bad")
+l 512 513
+514 75 try:
+516 76 print(any(check(x) > 3 for x in ws))
+l 515 525
+526 78 print("bad2")
+l 526 527
+528 79 f: Callable[[int], list[int]] = lambda n: [x for x in ws if x > n]
+530 80 print(f(2), [g for g in gen(ws)])
+539 81 b = Box(ws)
+541 82 print(b.big(), b.count(2), [p.x for p in [P(x) for x in ws]])
+553 83 print([[y for y in range(x)] for x in range(3)], sum(sum(r) for r in [[1, 2], [3]]))
+570 84 print(list([gen(w) for w in [ws]][0]), sorted([gen(w) for w in [ws]][0]))
+f 201 600 45 main

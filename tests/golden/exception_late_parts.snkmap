@@ -7,32 +7,32 @@ file traceback.impl.cpp ../../stdlib/traceback.py
 75 117 self.lineno = lineno
 76 118 self.name = name
 77 121 text: str | None = None
-79 122 if line is not None:
-81 123 text = line.split("\n", 1)[0].strip()
-83 124 elif lineno is not None:
-84 125 text = ""
-86 126 self.line = text
-92 128 def __eq__(self, other: object) -> bool:
-94 133 return self.filename == other.filename and self.lineno == other.lineno and self.name == other.name
-99 135 def __repr__(self) -> str:
-105 136 return f"<FrameSummary file {self.filename}, line {self.lineno} in {self.name}>"
-116 49 def _tb_name(tb: TracebackType, /) -> str:
-123 55 def _tb_filename(tb: TracebackType, /) -> str:
-130 61 def _tb_source(tb: TracebackType, /) -> str:
-152 139 def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
-156 155 frames: list[FrameSummary] = []
-159 156 while tb is not None:
-162 157 frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb), line=_tb_source(tb)))
-169 158 tb = tb.tb_next
-172 159 if limit is not None:
-173 160 frames = frames[:limit] if limit >= 0 else frames[limit:]
-177 161 return frames
-181 45 _RECURSIVE_CUTOFF = 3
-185 259 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
-187 260 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
-190 264 _GROUP_WIDTH = 15
-191 265 _GROUP_DEPTH = 10
-196 45 _RECURSIVE_CUTOFF = 3
+78 122 if line is not None:
+80 123 text = line.split("\n", 1)[0].strip()
+82 124 elif lineno is not None:
+83 125 text = ""
+85 126 self.line = text
+91 128 def __eq__(self, other: object) -> bool:
+93 133 return self.filename == other.filename and self.lineno == other.lineno and self.name == other.name
+98 135 def __repr__(self) -> str:
+104 136 return f"<FrameSummary file {self.filename}, line {self.lineno} in {self.name}>"
+115 49 def _tb_name(tb: TracebackType, /) -> str:
+122 55 def _tb_filename(tb: TracebackType, /) -> str:
+129 61 def _tb_source(tb: TracebackType, /) -> str:
+151 139 def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
+155 155 frames: list[FrameSummary] = []
+158 156 while tb is not None:
+161 157 frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb), line=_tb_source(tb)))
+168 158 tb = tb.tb_next
+170 159 if limit is not None:
+171 160 frames = frames[:limit] if limit >= 0 else frames[limit:]
+174 161 return frames
+178 45 _RECURSIVE_CUTOFF = 3
+182 259 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
+184 260 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
+187 264 _GROUP_WIDTH = 15
+188 265 _GROUP_DEPTH = 10
+193 45 _RECURSIVE_CUTOFF = 3
 file exception_late_parts.cppm exception_late_parts.py
 55 7 class Own(Exception):
 63 11 class Twice(ValueError):
@@ -46,109 +46,109 @@ f 32 37 12 __init__
 47 19 for a in args:
 49 20 text = repr(a) if isinstance(a, str) else str(a) if isinstance(a, int) else "?"
 65 21 out += text + ","
-68 22 return out + ")"
-f 41 69 17 shown
-72 25 def index(i: int) -> int:
-77 26 return [1, 2, 3][i]
-f 73 80 25 index
-83 29 def lookup(d: dict[int, int], k: int) -> int:
-88 30 return d[k]
-f 84 91 29 lookup
-94 33 def named(d: dict[str, int], k: str) -> int:
-99 34 return d[k]
-f 95 102 33 named
-105 37 def deep(n: int) -> int:
-109 38 if n == 0:
-111 39 raise Own("at the end")
-114 40 return deep(n - 1) + 1
-f 106 116 37 deep
-119 43 def lines(e: BaseException) -> list[tuple[str, int]]:
-123 44 return [(f.name, f.lineno or 0) for f in traceback.extract_tb(e.__traceback__)]
-f 120 139 43 lines
-142 47 def show(e: BaseException) -> None:
-147 48 print(type(e).__name__, str(e), repr(e), shown(e.args), len(e.args))
-f 143 154 47 show
-157 51 def text_first(e: BaseException) -> None:
-162 52 print(str(e))
-165 53 print(repr(e))
-168 54 print(shown(e.args))
-f 158 171 51 text_first
-174 88 def again(e: BaseException) -> None:
-179 89 raise e
-f 175 180 88 again
-183 92 def through(look: bool) -> None:
-187 93 try:
-188 94 index(3)
-l 188 189
-190 96 if look:
-192 97 print(lines(e))
-196 98 again(e)
-l 190 197
-f 184 198 92 through
-201 3 import traceback
-207 57 kept: list[BaseException] = []
-216 58 for k in range(9):
-221 59 try:
-240 60 if k == 0:
-242 61 index(7)
-260 62 elif k == 1:
-262 63 lookup({1: 2}, -5)
-278 64 elif k == 2:
-280 65 lookup({1: 2}, 10**30)
-299 66 elif k == 3:
-301 67 named({"a": 1}, 'it\'s "é"\n')
-314 68 elif k == 4:
-316 69 named({"a": 1}, "")
-327 70 elif k == 5:
-330 71 raise Twice("two")
-340 72 elif k == 6:
-343 73 print(1 // (k - 6))
-353 74 elif k == 7:
-356 75 raise ValueError("")
-359 77 deep(4)
-l 222 368
-369 79 kept.append(e)
-370 80 show(e)
-371 81 text_first(e)
-373 82 print(lines(e))
-l 369 375
-378 83 for one in kept:
-384 84 print(type(one).__name__, shown(one.args), len(lines(one)))
-396 101 for look in [False, True]:
-404 102 try:
-406 103 through(look)
-l 405 408
-410 105 print(lines(e), shown(e.args))
-414 106 try:
-416 107 raise e
-l 415 417
-419 109 print(lines(same), same is e)
-l 418 423
-l 409 424
-428 112 try:
-429 113 try:
-430 114 lookup({}, 4)
-l 430 431
-433 116 raise Own(4)
-l 432 434
-l 429 435
-436 118 c = e.__context__
-446 120 shown(e.args),
-448 119 print(
-454 123 shown(c.args) if c is not None else None,
-462 119 print(
-466 124 lines(c) if c is not None else None,
-473 119 print(
-474 120 shown(e.args),
-477 126 e.args = ("other", 2)
-480 127 print(e, shown(e.args))
-484 128 e.args = ()
-486 129 print(repr(e), shown(e.args))
-l 436 490
-491 130 try:
-493 131 raise Own("with", 2, 3.5)
-l 492 495
-497 133 print(e, e.with_traceback(None).__traceback__ is None)
-l 496 500
-f 202 501 1 <module>
-505 3 import traceback
+67 22 return out + ")"
+f 41 68 17 shown
+71 25 def index(i: int) -> int:
+76 26 return [1, 2, 3][i]
+f 72 79 25 index
+82 29 def lookup(d: dict[int, int], k: int) -> int:
+87 30 return d[k]
+f 83 90 29 lookup
+93 33 def named(d: dict[str, int], k: str) -> int:
+98 34 return d[k]
+f 94 101 33 named
+104 37 def deep(n: int) -> int:
+108 38 if n == 0:
+110 39 raise Own("at the end")
+113 40 return deep(n - 1) + 1
+f 105 115 37 deep
+118 43 def lines(e: BaseException) -> list[tuple[str, int]]:
+122 44 return [(f.name, f.lineno or 0) for f in traceback.extract_tb(e.__traceback__)]
+f 119 136 43 lines
+139 47 def show(e: BaseException) -> None:
+144 48 print(type(e).__name__, str(e), repr(e), shown(e.args), len(e.args))
+f 140 151 47 show
+154 51 def text_first(e: BaseException) -> None:
+159 52 print(str(e))
+162 53 print(repr(e))
+165 54 print(shown(e.args))
+f 155 168 51 text_first
+171 88 def again(e: BaseException) -> None:
+176 89 raise e
+f 172 177 88 again
+180 92 def through(look: bool) -> None:
+184 93 try:
+185 94 index(3)
+l 185 186
+187 96 if look:
+189 97 print(lines(e))
+192 98 again(e)
+l 187 193
+f 181 194 92 through
+197 3 import traceback
+203 57 kept: list[BaseException] = []
+211 58 for k in range(9):
+216 59 try:
+235 60 if k == 0:
+237 61 index(7)
+255 62 elif k == 1:
+257 63 lookup({1: 2}, -5)
+273 64 elif k == 2:
+275 65 lookup({1: 2}, 10**30)
+294 66 elif k == 3:
+296 67 named({"a": 1}, 'it\'s "é"\n')
+309 68 elif k == 4:
+311 69 named({"a": 1}, "")
+322 70 elif k == 5:
+325 71 raise Twice("two")
+335 72 elif k == 6:
+338 73 print(1 // (k - 6))
+348 74 elif k == 7:
+351 75 raise ValueError("")
+354 77 deep(4)
+l 217 363
+364 79 kept.append(e)
+365 80 show(e)
+366 81 text_first(e)
+368 82 print(lines(e))
+l 364 370
+373 83 for one in kept:
+379 84 print(type(one).__name__, shown(one.args), len(lines(one)))
+391 101 for look in [False, True]:
+399 102 try:
+401 103 through(look)
+l 400 403
+405 105 print(lines(e), shown(e.args))
+409 106 try:
+411 107 raise e
+l 410 412
+414 109 print(lines(same), same is e)
+l 413 418
+l 404 419
+423 112 try:
+424 113 try:
+425 114 lookup({}, 4)
+l 425 426
+428 116 raise Own(4)
+l 427 429
+l 424 430
+431 118 c = e.__context__
+441 120 shown(e.args),
+443 119 print(
+449 123 shown(c.args) if c is not None else None,
+457 119 print(
+461 124 lines(c) if c is not None else None,
+468 119 print(
+469 120 shown(e.args),
+472 126 e.args = ("other", 2)
+475 127 print(e, shown(e.args))
+479 128 e.args = ()
+481 129 print(repr(e), shown(e.args))
+l 431 485
+486 130 try:
+488 131 raise Own("with", 2, 3.5)
+l 487 490
+492 133 print(e, e.with_traceback(None).__traceback__ is None)
+l 491 495
+f 198 496 1 <module>
+500 3 import traceback

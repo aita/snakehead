@@ -104,6 +104,10 @@ struct C : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int n);
+    inline void init_fresh_(Int n)
+    {
+        this->n = py::stored_fresh<Int>(this, n);
+    }
 
     // L39: def kind(self) -> float:
     SNK_SMALL double kind();

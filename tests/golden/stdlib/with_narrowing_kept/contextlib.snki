@@ -14,4 +14,4 @@ class suppress: heap
   def __exit__(exctype: type[BaseException] | None, excinst: BaseException | None, exctb: TracebackType | None) -> bool: may raise IndexError, BaseException; may allocate; escapes self, exctype, excinst
   def _takes(exc: BaseException) -> bool: noalloc
 def $init() -> None: may allocate
-cpp-interface e4f494704478f9ea05515c7bf77bf6c5
+cpp-interface c83ee526979a0b36f0ac4ef17846c0b5

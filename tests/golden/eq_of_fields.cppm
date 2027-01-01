@@ -34,6 +34,11 @@ struct Node : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int v, Node* next = nullptr);
+    inline void init_fresh_(Int v, Node* next = nullptr)
+    {
+        this->v = py::stored_fresh<Int>(this, v);
+        this->next.fresh(next);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Node* snk_h_other) const;
@@ -50,6 +55,10 @@ struct P : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int x);
+    inline void init_fresh_(Int x)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+    }
 
     // (the __eq__ @dataclass generates)
     virtual bool eq_(const P* snk_h_other) const;
@@ -66,6 +75,11 @@ struct Q : P {
 
     // (the __init__ @dataclass generates)
     void init_(Int x, Int y = 0);
+    inline void init_fresh_(Int x, Int y = 0)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+        this->y = py::stored_fresh<Int>(this, y);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const P* snk_h_other_) const override;

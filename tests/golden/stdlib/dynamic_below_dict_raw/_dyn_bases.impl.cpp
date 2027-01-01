@@ -32,10 +32,10 @@ using py::Any, py::Object, py::TypeError, py::dict, py::list, py::str, py::tuple
 // L15: def __init__(self, /, *args, **kwds):
 SNK_SMALL void DictObject::init_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, _dyn_kwds, (Any) args, (Any) kwds);
+    SNK_LIB_FRAME(void);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_DROP(_dyn_kwds);
+    Any args = py::box(_dyn_args);
+    Any kwds = py::box(_dyn_kwds);  SNK_ROOTS_IN(py::ctx(), this, args, kwds);
     // L17: self._snk_d: dict = self._snk_own()
     Any _snk_own_1 = _snk_own();  SNK_CHECK(17);
     py::set_field(this, &::snk::_dyn_collections::DictBase::_snk_d,
@@ -142,7 +142,7 @@ Any DictObject::fromkeys(Any iterable, Any value)
 
     Any made = py::dyn::unbound();
     Any key = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, iterable, value, made, key, (Any) _dyn_key_45_8,
+            SNK_ROOTS_IN(py::ctx(), this, iterable, value, (Any) made, (Any) _dyn_key_45_8,
                     (py::dyn::Loop) loop_1);
     // L44: made = cls()
     DictObject* new_1_DictObject = snk_h_new_1_DictObject_0();  SNK_CHECK(44);
@@ -153,10 +153,10 @@ Any DictObject::fromkeys(Any iterable, Any value)
     py::dyn::Loop loop_1 = py::dyn::loop(iterable);
             SNK_KEEP(loop_1); SNK_DROP(iterable); SNK_CHECK(45);
     while (loop_1.next(_dyn_key_45_8)) {  SNK_KEEP(_dyn_key_45_8);
-        key = _dyn_key_45_8;  SNK_KEEP(key);
+        key = _dyn_key_45_8;
         py::dyn::setitem(made, key, value);  SNK_CHECK(46);
     }
-            SNK_KEEP(_dyn_key_45_8); SNK_CHECK(45);
+            SNK_CHECK(45);
     return made;
 }
 
@@ -236,11 +236,10 @@ SNK_SMALL Any DictObject::snk_u_ZuZuior_Zu(Any other)
             "_snk_d"), 64);
     Any d = py::get_field(this, &::snk::_dyn_collections::DictBase::_snk_d,
             &::snk::_dyn_collections::DictBase::fields_set_, 0, "_snk_d");
-            SNK_ROOTS_IN(py::ctx(), this, other, d, (Any) what);
-    Any what = py::box(str("update"));  SNK_KEEP(what);
-    Any args = py::box(std::tuple<Any>{other});  SNK_DROP(other);
-    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(64);
-    _snk_merge(d, what, args, tmp_1);  SNK_DROP(d, what); SNK_CHECK(64);
+    Any what = py::box(str("update"));
+    Any args = py::box(std::tuple<Any>{other});
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(64);  SNK_ROOTS_IN(py::ctx(), this);
+    _snk_merge(d, what, args, tmp_1);  SNK_CHECK(64);
     // L65: return self
     Any tmp_2 = py::box(this);  SNK_CHECK(65);
     return tmp_2;
@@ -279,7 +278,7 @@ bool DictObject::ne_(Any other)
         ::snk::_dyn_collections::DictBase* tmp_1 =
                 py::unbox_object<::snk::_dyn_collections::DictBase>(other, nullptr);  SNK_CHECK(69);
         Any _snk_held_1 = tmp_1->_snk_held();  SNK_CHECK(69);
-        bool tmp_2 = py::dyn::ne(snk_u, _snk_held_1);  SNK_DROP(snk_u); SNK_CHECK(69);
+        bool tmp_2 = py::dyn::ne(snk_u, _snk_held_1);  SNK_CHECK(69);
         return tmp_2;
     }
     // L70: if isinstance(other, dict):

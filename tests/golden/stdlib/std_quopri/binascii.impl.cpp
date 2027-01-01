@@ -48,24 +48,8 @@ SNK_SMALL bytes _qp_text(bytes data, bool quotetabs, bool istext, bool header)
 list<Int> _values(bytes alphabet)
 {
     list<Int> table = list<Int>::filled(256, 64);
-    // L65: for i in range(len(alphabet)):
-    //          table[alphabet[i]] = i
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(alphabet);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {
-            table.set_unchecked(alphabet.unchecked(i_big_1.value()).value(), i_big_1);
-        }
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            table.set_unchecked(alphabet.unchecked(i).value(), py::small(i));
-        }
+    for (std::int64_t i = 0; i < py::len(alphabet).value(); i++) {
+        table.set_unchecked(alphabet.unchecked(i).value(), py::small(i));
     }
     return table;
 }
@@ -89,21 +73,6 @@ list<Int> _crc_table()
 }  // namespace snk::binascii
 
 namespace snk::binascii {
-
-// L197: def a2b_qp(data: bytes, header: bool = False) -> bytes:
-// Decode a string of qp-encoded data.
-SNK_SMALL bytes a2b_qp(bytes data, bool header)
-{
-    return py::binascii::qp_data(data, header);
-}
-
-// L202: def b2a_qp(data: bytes, quotetabs: bool = False, istext: bool = True, header: bool = False)
-//         -> bytes:
-// Encode a string using quoted-printable encoding.
-SNK_SMALL bytes b2a_qp(bytes data, bool quotetabs, bool istext, bool header)
-{
-    return py::binascii::qp_text(data, quotetabs, istext, header);
-}
 
 // ../../stdlib/binascii.py's top, which the initialisation runs.
 void snk_h_top()

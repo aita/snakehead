@@ -86,10 +86,11 @@ SNK_SMALL bytes Compress_::flush(Int mode)
 
     // L196: if _c_int(mode) == Z_NO_FLUSH:
     //           return b""
-    Int _c_int_1 = zlib::_c_int(mode);  SNK_CHECK(196);  SNK_ROOTS_IN(py::ctx(), this, mode);
+    Int _c_int_1 = zlib::_c_int(mode);  SNK_CHECK(196);
     if (_c_int_1 == Z_NO_FLUSH) {
         return py::bytes_literal<"">();
     }
+            SNK_ROOTS_IN(py::ctx(), this, mode);
     Any reply = py::zlib::deflate(this->_stream, py::bytes_literal<"">(), mode);
             SNK_DROP(mode); SNK_CHECK(198);
     zlib::_check(reply);  SNK_CHECK(199);
@@ -311,13 +312,13 @@ bytes decompress(bytes data, Int wbits, Int bufsize)
     // L378: if _c_ssize_t(bufsize) < 0:
     //           raise ValueError("bufsize must be non-negative")
     Int _c_ssize_t_1 = zlib::_c_ssize_t(bufsize);  SNK_CHECK(378);
-            SNK_ROOTS_IN(py::ctx(), data, bufsize);
     if (_c_ssize_t_1 < 0) {
         // L379: raise ValueError("bufsize must be non-negative")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("bufsize must be non-negative"))),
                 379);
     }
-    Any reply = py::zlib::decompress(data, wbits, bufsize);  SNK_DROP(bufsize);
+            SNK_ROOTS_IN(py::ctx(), data);
+    Any reply = py::zlib::decompress(data, wbits, bufsize);
     zlib::_check(reply);  SNK_CHECK(381);
     // L382: return _data(reply)
     bytes tmp_1 = py::zlib::data(reply);  SNK_CHECK(382);
@@ -366,30 +367,6 @@ Compress_* compressobj(Int level, Int method, Int wbits, Int memLevel, Int strat
     // L414: return _Compress(_made(reply))
     Any tmp_1 = py::zlib::made(reply);  SNK_CHECK(414);
     return py::init(py::make<Compress_>(), tmp_1);
-}
-
-// L432: def crc32(data: bytes, value: int = 0, /) -> int:
-// Compute a CRC-32 checksum of data.
-//
-// value
-// Starting value of the checksum.
-//
-// The returned checksum is an integer.
-SNK_SMALL Int crc32(bytes data, Int value)
-{
-    return py::zlib::crc32(data, static_cast<std::int64_t>(value.low_bits() & 4294967295ULL));
-}
-
-// L443: def adler32(data: bytes, value: int = 1, /) -> int:
-// Compute an Adler-32 checksum of data.
-//
-// value
-// Starting value of the checksum.
-//
-// The returned checksum is an integer.
-SNK_SMALL Int adler32(bytes data, Int value)
-{
-    return py::zlib::adler32(data, static_cast<std::int64_t>(value.low_bits() & 4294967295ULL));
 }
 
 // ../../stdlib/zlib.py's top, which the initialisation runs.

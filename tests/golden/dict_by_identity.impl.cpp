@@ -54,13 +54,11 @@ list<Node*> fill(dict<Node*, Int> d, std::int64_t n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Int) snk_u, (Int) snk_u_1, (list<Int>) comp, (py::shadow::ErasedWide) held,
-            (Node*) k, (list<Int>) snk_u_2, (list<Node*>) tmp_1, (dict<Node*, Int>) more_2,
-            (Node*) k_2, (py::shadow::ErasedWide) held_2, (Node*) k_3, (Int) item_4,
-            (Optional<Int>) snk_u_5, (Int) tmp_2, (Int) snk_u_6, (Node*) item_6, (Int) snk_u_7,
-            (Int) item_8, (Node*) item_9, (Int) item_12, (Int) snk_u_9, (Node*) item_16,
-            (dict<Node*, Int>) comp_4, (py::shadow::ErasedWide) held_3, (Node*) k_4,
-            (std::pair<Node*, Int>) tmp_3, (Int) snk_u_11, (Int) tmp_4, (Int) tmp_5, (Int) item_22);
+    SNK_ROOTS((Int) snk_u, (Int) snk_u_1, (list<Int>) snk_u_2, (dict<Node*, Int>) more_2,
+            (py::shadow::ErasedWide) held_2, (Node*) k_3, (Int) item_4, (Optional<Int>) snk_u_5,
+            (Int) tmp_2, (Int) snk_u_6, (Node*) item_6, (Int) snk_u_7, (Int) item_8, (Node*) item_9,
+            (Int) item_12, (Int) snk_u_9, (Node*) item_16, (dict<Node*, Int>) comp_4,
+            (Int) snk_u_11, (Int) tmp_4, (Int) tmp_5, (Int) item_22);
 
     dict_by_identity::d = py::stored_global<dict<Node*, Int>>(dict<Node*, Int>());  SNK_GC();
     // L20: kept = fill(d, 900)
@@ -79,14 +77,14 @@ void snk_h_top()
     Int snk_u = py::len(dict_by_identity::d);  SNK_KEEP(snk_u);
     Int snk_u_1 = py::list_sum(dict_by_identity::d.values_view().list());
             SNK_KEEP(snk_u_1); SNK_GC();
-    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();
     {
-        auto&& held = dict_by_identity::d;  SNK_KEEP(held);
-        for (Node* k : held) {  SNK_KEEP(k); SNK_GC_POLL(23);
+        auto held = dict_by_identity::d;
+        for (Node* k : held) {  SNK_GC_WITH(comp, held, k); SNK_POLL(23);
             comp.append(py::small(k->n));
         }
     }
-    list<Int> snk_u_2 = comp.slice(0, 5);  SNK_KEEP(snk_u_2); SNK_DROP(comp); SNK_GC();
+    list<Int> snk_u_2 = comp.slice(0, 5);  SNK_KEEP(snk_u_2); SNK_GC();
     Node* item_2 = nullptr;
     SNK_REQUIRE(dict_by_identity::kept.item(0, item_2), 23);
     bool snk_u_3 = dict_by_identity::d.contains(item_2);  SNK_GC();
@@ -96,8 +94,8 @@ void snk_h_top()
     py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4);  SNK_DROP(snk_u_2); SNK_CHECK_GC(23);
     // L24: kept = kept[1::2]
     list<Node*> tmp_1 = dict_by_identity::kept.slice(1, nullptr, 2);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
-    dict_by_identity::kept = py::stored_global<list<Node*>>(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(24);
+            SNK_CHECK(24); SNK_GC_WITH(tmp_1);
+    dict_by_identity::kept = py::stored_global<list<Node*>>(tmp_1);  SNK_CHECK(24);
     for (std::int64_t _i_1 = 0; _i_1 < 20; ) {  SNK_GC_POLL(25);
         const std::int64_t _i_1_end_1 = py::range_block_end(_i_1, 20, 1);
         for (; _i_1 < _i_1_end_1; _i_1++) {  SNK_GC();
@@ -111,7 +109,7 @@ void snk_h_top()
             // L28: assert all(k not in d for k in more)
             bool comp_2 = true;
             dict<Node*, Int> more_2 = dict_by_identity::more;  SNK_KEEP(more_2);
-            for (Node* k_2 : more_2) {  SNK_KEEP(k_2); SNK_GC_POLL(28);
+            for (Node* k_2 : more_2) {  SNK_GC_WITH(k_2); SNK_POLL(28);
                 if (!(!dict_by_identity::d.contains(k_2))) {
                     comp_2 = false;
                     break;
@@ -192,14 +190,14 @@ void snk_h_top()
     //         != id(kept[2]), id(kept[1]) > 0)
     dict<Node*, Int> comp_4;  SNK_KEEP(comp_4);
     {
-        auto&& held_3 = dict_by_identity::kept.slice(0, 4);  SNK_KEEP(held_3); SNK_GC();
-        for (Node* k_4 : held_3) {  SNK_KEEP(k_4); SNK_GC_POLL(35);
+        auto held_3 = dict_by_identity::kept.slice(0, 4);  SNK_GC_WITH(held_3);
+        for (Node* k_4 : held_3) {  SNK_GC_WITH(held_3, k_4); SNK_POLL(35);
             comp_4.set(k_4, k_4->n);
         }
     }
     std::pair<Node*, Int> tmp_3 = comp_4.popitem();
-            SNK_KEEP(tmp_3); SNK_DROP(comp_4); SNK_CHECK_GC(35);
-    Int snk_u_11 = std::get<1>(tmp_3);  SNK_KEEP(snk_u_11); SNK_DROP(tmp_3); SNK_GC();
+            SNK_DROP(comp_4); SNK_CHECK(35); SNK_GC_WITH(tmp_3);
+    Int snk_u_11 = std::get<1>(tmp_3);  SNK_KEEP(snk_u_11);
     Node* item_17 = nullptr;
     SNK_REQUIRE(dict_by_identity::kept.item(1, item_17), 35);
     Int tmp_4 = py::id_of(item_17);  SNK_KEEP(tmp_4); SNK_GC();

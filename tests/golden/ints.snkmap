@@ -17,34 +17,32 @@ f 33 44 16 triangle
 f 48 59 23 mixed
 62 30 def floors() -> None:
 66 31 for a in [-7, -1, 0, 1, 7]:
-69 32 print(a // 2, a % 3, -a // 3, a % -4)
-f 63 73 30 floors
-76 35 def weighted(xs: list[int]) -> int:
-80 36 s = 0
-83 37 for i in range(len(xs)):
-94 38 s += (i + 1) * xs[i]
-105 39 return s
-f 77 106 35 weighted
-109 42 def last_index(xs: list[int], target: int) -> int:
-113 43 found = -1
-117 44 for i in range(len(xs)):
-127 45 if xs[i] == target:
-128 46 found = i
-135 45 if xs[i] == target:
-136 46 found = i
-141 47 return found
-f 110 142 42 last_index
-145 50 def countdown(n: int) -> int:
-149 51 steps = 0
-150 52 for k in range(n, 0, -1):
-153 53 steps += k % STEP
-156 54 return steps
-f 146 157 50 countdown
-160 57 def main() -> None:
-165 58 print(triangle(LIMIT), mixed(5), weighted([3, 1, 4, 1, 5]))
-170 59 floors()
-172 60 print(last_index([2, 7, 2, 9], 2), countdown(10), LIMIT * 2)
-175 61 k = -7
-176 62 for i in range(-2, 3):
-177 63 print(abs(i), abs(k * i), abs(-LIMIT))
-f 161 179 57 main
+70 32 print(a // 2, a % 3, -a // 3, a % -4)
+f 63 74 30 floors
+77 35 def weighted(xs: list[int]) -> int:
+81 36 s = 0
+82 37 for i in range(len(xs)):
+85 38 s += (i + 1) * xs[i]
+88 39 return s
+f 78 89 35 weighted
+92 42 def last_index(xs: list[int], target: int) -> int:
+96 43 found = -1
+97 44 for i in range(len(xs)):
+100 45 if xs[i] == target:
+101 46 found = i
+105 47 return found
+f 93 106 42 last_index
+109 50 def countdown(n: int) -> int:
+113 51 steps = 0
+114 52 for k in range(n, 0, -1):
+117 53 steps += k % STEP
+120 54 return steps
+f 110 121 50 countdown
+124 57 def main() -> None:
+129 58 print(triangle(LIMIT), mixed(5), weighted([3, 1, 4, 1, 5]))
+133 59 floors()
+135 60 print(last_index([2, 7, 2, 9], 2), countdown(10), LIMIT * 2)
+138 61 k = -7
+139 62 for i in range(-2, 3):
+140 63 print(abs(i), abs(k * i), abs(-LIMIT))
+f 125 142 57 main

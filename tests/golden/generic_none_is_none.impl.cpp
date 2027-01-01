@@ -35,11 +35,11 @@ SNK_SMALL str told(Optional<Int> a)
     SNK_DEF("told", 108, str);
 
     // L109: return "none" if a is None else str(a)
-    str value_1;  SNK_ROOTS(a, (str) tmp_1);
+    str value_1;
     if (a == none) {
         value_1 = "none";
-    } else {
-        str tmp_1 = py::to_str(*a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(109);
+    } else {  SNK_ROOTS(a);
+        str tmp_1 = py::to_str(*a);  SNK_DROP(a); SNK_CHECK(109); SNK_GC_WITH(value_1, tmp_1);
         value_1 = tmp_1;
     }
     return value_1;
@@ -49,21 +49,20 @@ SNK_SMALL str told(Optional<Int> a)
 void read_back(Optional<Int> n, C* c)
 {
     SNK_DEF("read_back", 141, void);
-    SNK_ROOTS(n, c, (py::stack<Lazy<C*>>) lazy_obj, (str) told_1, (str) told_2, (C*) get_2,
-            (str) handed_on_1);
 
-    py::stack<Lazy<C*>> lazy_obj;  SNK_KEEP(lazy_obj);
+    py::stack<Lazy<C*>> lazy_obj;
+            SNK_ROOTS(n, c, (py::stack<Lazy<C*>>) lazy_obj, (str) told_1, (str) handed_on_1);
     // L142: print(told(through_local(n)), through_local(c) is None, told(Lazy(n).get()),
     //         Lazy(C(3)).get().n)
     str told_1 = generic_none_is_none::told(generic_none_is_none::through_local<Optional<Int>>(n));
-            SNK_KEEP(told_1); SNK_CHECK_GC(142);
+            SNK_KEEP(told_1); SNK_CHECK(142);
     bool snk_u = generic_none_is_none::through_local<C*>(c) == none;
     Optional<Int> get_1 = py::init(py::make<Lazy<Optional<Int>>>(), n)->get();  SNK_CHECK(142);
-    str told_2 = generic_none_is_none::told(get_1);  SNK_KEEP(told_2); SNK_CHECK(142);
+    str told_2 = generic_none_is_none::told(get_1);  SNK_CHECK(142); SNK_KEEP(lazy_obj);
     C* get_2 = py::init(lazy_obj.make(), py::init(py::make<C>(), 3))->get();
-            SNK_KEEP(get_2); SNK_CHECK_GC(142);
-    std::int64_t snk_u_1 = get_2->n;  SNK_DROP(get_2);
-    py::print(told_1, snk_u, told_2, snk_u_1);  SNK_DROP(told_1, told_2); SNK_CHECK_GC(142);
+            SNK_CHECK(142); SNK_GC_WITH(told_2, get_2);
+    std::int64_t snk_u_1 = get_2->n;
+    py::print(told_1, snk_u, told_2, snk_u_1);  SNK_DROP(told_1); SNK_CHECK_GC(142);
     // L143: print(handed_on(n), handed_on(c))
     str handed_on_1 = generic_none_is_none::handed_on<Optional<Int>>(n);
             SNK_KEEP(handed_on_1); SNK_DROP(n); SNK_CHECK(143);
@@ -100,7 +99,7 @@ void main()
                     mixed[i - 1]);  SNK_CHECK(152);
         }
     }
-    generic_none_is_none::shown<Int>(1, 2);  SNK_CHECK_GC(153);
+    generic_none_is_none::shown<Int>(1, 2);  SNK_CHECK(153);
     generic_none_is_none::shown<str>("a", "");  SNK_CHECK(154);
     // L155: print(first(ints), first(ints[1:]), first(mixed[:0]), has(objs))
     Optional<Int> first_1 = generic_none_is_none::first<Optional<Int>>(ints,
@@ -136,7 +135,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    generic_none_is_none::main();  SNK_CHECK_GC(161);
+    generic_none_is_none::main();  SNK_CHECK(161);
 }
 
 // The module's initialisation (generic_none_is_none.py's top): it runs once, at the first import of

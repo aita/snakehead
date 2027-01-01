@@ -55,8 +55,14 @@ let bool_ b loc = mk (Bool b) TBool loc
 (* The program's name of one that the compiler named after it and its place ("$v_i_12_4", Semantic.Typed_loops); another is itself *)
 let program_name n =
   if not (Semantic.Names.is_hidden n) then n
-  else if Str.string_match (Str.regexp "^.\\(v_\\)?\\(.*\\)_[0-9]+_[0-9]+$") n 0 then Str.matched_group 2 n
-  else String.sub n 1 (String.length n - 1)
+  else
+    let rest s k = String.sub s k (String.length s - k) in
+    let without_number s = match String.rindex_opt s '_' with
+      | Some i when i > 0 && i + 1 < String.length s && String.for_all (fun c -> c >= '0' && c <= '9') (rest s (i + 1)) -> Some (String.sub s 0 i)
+      | _ -> None in
+    match Option.bind (without_number n) without_number with
+    | Some s -> let s = rest s 1 in if String.starts_with ~prefix:"v_" s then rest s 2 else s
+    | None -> rest n 1
 
 (* A new name of the function's: [kind], what the program calls [v], and a place. Two temporaries of one place, or one and a
    parameter, may have the same program's name (part_operand): the second gets a number. [taken]: the names of the body at
@@ -416,7 +422,7 @@ let body cx (whole : stmt list) : stmt list =
     (* (an exception caught there would show the names as they were before the copy) *)
     | Try _ | With _ -> [ s ]
     | _ -> [ map_stmt Fun.id block s ] in
-  if !Syntax.Int_mode.bigint && not !Fuse.for_vm then begin
+  if !Syntax.Int_mode.bigint && not !Fuse_prints.for_vm then begin
     Hashtbl.reset taken;
     List.iter (Hashtbl.iter (fun _ (v : var) -> Hashtbl.replace taken v.vname ())) [ read_in whole; written_in whole ];
     block whole

@@ -61,6 +61,10 @@ struct A : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int line);
+    inline void init_fresh_(Int line)
+    {
+        this->line = py::stored_fresh<Int>(this, line);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -74,6 +78,10 @@ struct B : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int line);
+    inline void init_fresh_(Int line)
+    {
+        this->line = py::stored_fresh<Int>(this, line);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -87,6 +95,10 @@ struct X : Object {
 
     // (the __init__ @dataclass generates)
     void init_(std::variant<A*, B*> r);
+    inline void init_fresh_(std::variant<A*, B*> r)
+    {
+        this->r = py::stored_fresh<std::variant<A*, B*>>(this, r);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -100,6 +112,10 @@ struct Y : Object {
 
     // (the __init__ @dataclass generates)
     void init_(std::variant<A*, B*> r);
+    inline void init_fresh_(std::variant<A*, B*> r)
+    {
+        this->r = py::stored_fresh<std::variant<A*, B*>>(this, r);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -113,6 +129,10 @@ struct P : Object {
 
     // (the __init__ @dataclass generates)
     void init_(std::variant<X*, Y*> node);
+    inline void init_fresh_(std::variant<X*, Y*> node)
+    {
+        this->node = py::stored_fresh<std::variant<X*, Y*>>(this, node);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -149,6 +169,10 @@ struct Twice : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int twice);
+    inline void init_fresh_(Int twice)
+    {
+        this->twice = py::stored_fresh<Int>(this, twice);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -162,6 +186,10 @@ struct Text : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str twice);
+    inline void init_fresh_(str twice)
+    {
+        this->twice = py::stored_fresh<str>(this, twice);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

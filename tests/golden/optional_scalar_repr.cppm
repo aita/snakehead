@@ -69,6 +69,16 @@ struct A : Object {
             Optional<Int> n = Optional<Int>{py::nothing},
             Optional<str> s = Optional<str>{py::nothing},
             Optional<bool> b = Optional<bool>{py::nothing});
+    inline void init_fresh_(Optional<double> score = Optional<double>{py::nothing},
+            Optional<Int> n = Optional<Int>{py::nothing},
+            Optional<str> s = Optional<str>{py::nothing},
+            Optional<bool> b = Optional<bool>{py::nothing})
+    {
+        this->score = score;
+        this->n = py::stored_fresh<Optional<Int>>(this, n);
+        this->s = py::stored_fresh<Optional<str>>(this, s);
+        this->b = b;
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -89,6 +99,11 @@ struct Span : Object {
 
     // (the __init__ @dataclass generates)
     void init_(std::pair<Int, Int> ends = std::pair<Int, Int>{0, 1}, str name = "span");
+    inline void init_fresh_(std::pair<Int, Int> ends = std::pair<Int, Int>{0, 1}, str name = "span")
+    {
+        this->ends = py::stored_fresh<std::pair<Int, Int>>(this, ends);
+        this->name = py::stored_fresh<str>(this, name);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

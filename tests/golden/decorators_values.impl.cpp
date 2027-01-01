@@ -46,14 +46,14 @@ fn<Int(Int)> twice(fn<Int(Int)> f)
 
 Int wrapper_closure_1::operator()(Int x)
 {
-    SNK_DEF_RECURSIVE("wrapper", 21, Int);  SNK_ROOTS(x);
+    SNK_DEF_RECURSIVE("wrapper", 21, Int);
 
-    for (std::int64_t _ = 0; _ < n; ) {  SNK_GC_POLL(22);
+    for (std::int64_t _ = 0; _ < n; ) {  SNK_GC_WITH(x); SNK_POLL(22);
         const std::int64_t _end_1 = py::range_block_end(_, n, 1);
-        for (; _ < _end_1; _++) {  SNK_GC();
+        for (; _ < _end_1; _++) {  SNK_GC_WITH(x);
             // L23: x = f(x)
             Int result_1 = f(x);  SNK_CHECK(23);
-            x = result_1;  SNK_KEEP(x);
+            x = result_1;
         }
     }
     return x;
@@ -82,14 +82,13 @@ fn<fn<Int(Int)>(fn<Int(Int)>)> repeat(std::int64_t n)
 
 Int wrapper_closure_3::operator()(Int n)
 {
-    SNK_DEF_RECURSIVE("wrapper", 34, Int);  SNK_ROOTS(n, (Int) result_1);
+    SNK_DEF_RECURSIVE("wrapper", 34, Int);
 
-    if (!cache.contains(n)) {
+    if (!cache.contains(n)) {  SNK_ROOTS(n);
         // L36: cache[n] = f(n)
-        Int result_1 = f(n);  SNK_KEEP(result_1); SNK_CHECK_GC(36);
+        Int result_1 = f(n);  SNK_CHECK(36); SNK_GC_WITH(result_1);
         cache.set(n, result_1);
     }
-            SNK_GC();
     // L37: return cache[n]
     Int item_1{};
     SNK_REQUIRE(cache.item(n, item_1), 37);
@@ -124,11 +123,12 @@ Int _decorated_fib(Int n)
     SNK_DEF_RECURSIVE("fib", 48, Int);
 
     // L50: return n if n < 2 else fib(n - 1) + fib(n - 2)
-    Int value_1;  SNK_ROOTS(n, (Int) result_1);
+    Int value_1;
     if (n < 2) {
         value_1 = n;
-    } else {
-        Int result_1 = decorators_values::fib(n - 1);  SNK_KEEP(result_1); SNK_CHECK_GC(50);
+    } else {  SNK_ROOTS(n, (Int) result_1);
+        Int result_1 = decorators_values::fib(n - 1);
+                SNK_KEEP(result_1); SNK_CHECK(50); SNK_GC_WITH(value_1);
         Int result_2 = decorators_values::fib(n - 2);  SNK_CHECK(50);
         value_1 = result_1 + result_2;
     }
@@ -160,7 +160,7 @@ SNK_SMALL void main()
     SNK_DEF("main", 66, void);  SNK_ROOTS((Int) result_1, (Int) result_2);
 
     // L67: print(inc(1), fib(40), s(4))
-    Int result_1 = decorators_values::inc(Int(1));  SNK_KEEP(result_1); SNK_CHECK_GC(67);
+    Int result_1 = decorators_values::inc(Int(1));  SNK_KEEP(result_1); SNK_CHECK(67);
     Int result_2 = decorators_values::fib(Int(40));  SNK_KEEP(result_2); SNK_CHECK(67);
     str result_3 = decorators_values::s(Int(4));  SNK_CHECK(67);
     py::print(result_1, result_2, result_3);  SNK_CHECK_GC(67);
@@ -175,7 +175,7 @@ void snk_h_top()
 
     // L43: repeat(3)
     fn<fn<Int(Int)>(fn<Int(Int)>)> repeat_1 = decorators_values::repeat(3);
-            SNK_KEEP(repeat_1); SNK_CHECK_GC(43);
+            SNK_KEEP(repeat_1); SNK_CHECK(43);
     decorators_values::snk_u_Zudecorated_incZd_2 =
             py::stored_global<fn<fn<Int(Int)>(fn<Int(Int)>)>>(repeat_1);  SNK_CHECK(43);
     // L43: repeat(3)

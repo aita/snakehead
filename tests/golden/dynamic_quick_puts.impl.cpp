@@ -110,47 +110,26 @@ void Room::append(Item* item)
             list<Item*> more = value_1;
             // L23: for i in range(len(self.items)):
             //          more[i] = self.items[i]
-            Int i_from_1 = Int(0);
             SNK_REQUIRE(py::holds_member<0>(this->items, "field 'items' of 'Room'", "list",
                     "list|NoneType"), 23);
-            Int i_to_1 = py::len(*this->items);  SNK_GC_WITH(this, item, more, i_from_1, i_to_1);
-            std::int64_t i_a_1 = 0;
-            std::int64_t i_b_1 = 0;
-            bool i_cut_1 = false;
-            py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            if (i_cut_1) {
-                py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                        SNK_GC_WITH(this, item, more, i_range_1);
-                Int i_big_1;
-                for (; i_range_1.next(i_big_1); ) {
-                            SNK_GC_WITH(this, item, more, i_range_1, i_big_1); SNK_POLL(23);
+            std::int64_t i_stop_1 = py::len(*this->items).value();
+            for (std::int64_t i = 0; i < i_stop_1; ) {  SNK_POLL(23);
+                const std::int64_t i_end_1 = py::range_block_end(i, i_stop_1, 1);
+                for (; i < i_end_1; i++) {
                     // L24: more[i] = self.items[i]
                     SNK_REQUIRE(py::holds_member<0>(this->items, "field 'items' of 'Room'", "list",
                             "list|NoneType"), 24);
-                    more.set_unchecked(i_big_1.value(), (*this->items).unchecked(i_big_1.value()));
-                }
-                        SNK_GC_WITH(this, item, more);
-            } else {
-                for (std::int64_t i = i_a_1; i < i_b_1; ) {
-                            SNK_GC_WITH(this, item, more); SNK_POLL(23);
-                    const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-                    for (; i < i_end_1; i++) {  SNK_GC_WITH(this, item, more);
-                        // L24: more[i] = self.items[i]
-                        SNK_REQUIRE(py::holds_member<0>(this->items, "field 'items' of 'Room'",
-                                "list", "list|NoneType"), 24);
-                        more.set_unchecked(i, (*this->items).unchecked(i));
-                    }
+                    more.set_unchecked(i, (*this->items).unchecked(i));
                 }
             }
             this->items = py::stored<Optional<list<Item*>>>(this,
                     Optional<list<Item*>>{py::some, more});
         }
-                SNK_GC_WITH(this, item);
     }
     // L26: self.items[self.used] = item
     SNK_REQUIRE(py::holds_member<0>(this->items, "field 'items' of 'Room'", "list",
             "list|NoneType"), 26);
-    SNK_REQUIRE((*this->items).put(this->used, item), 26);  SNK_GC_WITH(this);
+    SNK_REQUIRE((*this->items).put(this->used, item), 26);
     this->used += 1;
 }
 
@@ -286,8 +265,8 @@ SNK_SMALL Int Numbers::add(std::int64_t at, Int x)
     }
     static constexpr py::Function fn_{"add", snk_file_, 55};
     SNK_FRAME(Int);
-    SNK_ENTER();  SNK_ROOTS(this, x);
-    if (x < 0) {
+    SNK_ENTER();
+    if (x < 0) {  SNK_ROOTS(this, x);
         py::print("below", list<Int>{x});  SNK_CHECK_GC(57);
     }
     // L58: self.of[at] = self.of[at] + x
@@ -303,13 +282,12 @@ list<Optional<Int>> names(Room* room)
 {
     SNK_DEF("names", 63, list<Optional<Int>>);
 
-    list<Optional<Int>> comp = list<Optional<Int>>::to_fill();
-            SNK_ROOTS(room, comp, (py::shadow::ErasedWide) held, (Item*) x);
+    list<Optional<Int>> comp = list<Optional<Int>>::to_fill();  SNK_ROOTS(room, comp);
     // L64: [None if x is None else x.n for x in room.items]
     SNK_REQUIRE(py::not_none_or(room->items, "'NoneType' object is not iterable"), 64);  SNK_GC();
     {
-        auto&& held = py::not_none(room->items);  SNK_KEEP(held);
-        for (Item* x : held) {  SNK_KEEP(x); SNK_GC_POLL(64);
+        auto held = py::not_none(room->items);
+        for (Item* x : held) {  SNK_GC_WITH(held, x); SNK_POLL(64);
             comp.append(x == none ? Optional<Int>{py::nothing} : Optional<Int>{py::some, x->n});
         }
     }
@@ -322,15 +300,13 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     dynamic_quick_puts::room = py::stored_global<Room*>(py::init(py::make<Room>()));
-            SNK_ROOTS((Int) i_1, (py::shadow::ErasedWide) held, (Int) at_item_1, (Int) at_1,
-                    (Int) at_2, (Int) print_arg2, (Int) snk_u, (Int) snk_u_1, (Int) snk_u_2,
-                    (Int) snk_u_3, (Item*) held88, (Int) print_arg2_2, (Numbers*) numbers_1,
-                    (Int) i_2, (Int) i_3, (list<Int>) snk_u_4, (Int) snk_u_5, (Int) add_1,
-                    (Int) add_3, (Int) add_4, (Int) print_arg2_3, (list<Optional<Int>>) names_6,
-                    (list<Optional<Int>>) snk_u_6, (Int) snk_u_7, (list<Optional<Int>>) names_7,
-                    (list<Optional<Int>>) snk_u_8);
+            SNK_ROOTS((Int) i_1, (py::shadow::ErasedWide) held, (Int) at_1, (Int) at_2,
+                    (Int) print_arg2, (Int) snk_u, (Int) snk_u_1, (Int) snk_u_2, (Int) snk_u_3,
+                    (Item*) held88, (Int) print_arg2_2, (Int) i_2, (Int) i_3, (list<Int>) snk_u_4,
+                    (Int) snk_u_5, (Int) add_1, (Int) add_3, (Int) add_4, (Int) print_arg2_3,
+                    (list<Optional<Int>>) snk_u_6, (Int) snk_u_7);
     SNK_TRY {
-        dynamic_quick_puts::room->put(0, py::init(py::make<Item>(), 0));  SNK_CHECK_GC(69);
+        dynamic_quick_puts::room->put(0, py::init(py::make<Item>(), 0));  SNK_CHECK(69);
     } SNK_EXCEPT(TypeError, e) {
         py::print("TypeError", py::text_of_exception(e));  SNK_CHECK_GC(71);
     } SNK_END_TRY
@@ -357,7 +333,7 @@ void snk_h_top()
     py::print(names_2, dynamic_quick_puts::room->used);  SNK_CHECK_GC(78);
     {
         auto&& held = list<Int>{16, -17, 1000};  SNK_KEEP(held);
-        for (Int at_item_1 : held) {  SNK_KEEP(at_item_1); SNK_GC();
+        for (Int at_item_1 : held) {  SNK_GC_WITH(at_item_1);
             dynamic_quick_puts::at = at_item_1;  SNK_POLL(79);
             dynamic_quick_puts::snk_h_set_at = true;
             SNK_TRY {
@@ -416,10 +392,8 @@ void snk_h_top()
     } SNK_END_TRY
 
     // L94: many = Numbers(3)
-    Numbers* numbers_1 = py::init_rooted(py::make<Numbers>(), 3);
-            SNK_KEEP(numbers_1); SNK_CHECK_GC(94);
-    dynamic_quick_puts::many = py::stored_global<Numbers*>(numbers_1);
-            SNK_DROP(numbers_1); SNK_CHECK(94);
+    Numbers* numbers_1 = py::init_rooted(py::make<Numbers>(), 3);  SNK_CHECK(94);
+    dynamic_quick_puts::many = py::stored_global<Numbers*>(numbers_1);  SNK_CHECK(94);
     for (std::int64_t i_i_2 = 0; i_i_2 < 12; ) {  SNK_GC_POLL(95);
         const std::int64_t i_i_2_end_1 = py::range_block_end(i_i_2, 12, 1);
         for (; i_i_2 < i_i_2_end_1; i_i_2++) {  SNK_GC();
@@ -461,17 +435,15 @@ void snk_h_top()
     dynamic_quick_puts::other->append(py::init(py::make<Item>(), -1));  SNK_CHECK(108);
     // L109: print(names(room)[:3], room.move(0, 1).n, names(other)[:3])
     list<Optional<Int>> names_6 = dynamic_quick_puts::names(dynamic_quick_puts::room);
-            SNK_KEEP(names_6); SNK_CHECK(109);
-    list<Optional<Int>> snk_u_6 = names_6.slice(0, 3);
-            SNK_KEEP(snk_u_6); SNK_DROP(names_6); SNK_GC();
+            SNK_CHECK(109);
+    list<Optional<Int>> snk_u_6 = names_6.slice(0, 3);  SNK_KEEP(snk_u_6); SNK_GC();
     Item* move_3 = dynamic_quick_puts::room->move(0, 1);  SNK_CHECK(109);
     SNK_REQUIRE(py::not_none_attr_ok(move_3, "n"), 109);
     Int snk_u_7 = py::not_none(move_3)->n;  SNK_KEEP(snk_u_7);
     list<Optional<Int>> names_7 = dynamic_quick_puts::names(dynamic_quick_puts::other);
-            SNK_KEEP(names_7); SNK_CHECK(109);
-    list<Optional<Int>> snk_u_8 = names_7.slice(0, 3);
-            SNK_KEEP(snk_u_8); SNK_DROP(names_7); SNK_GC();
-    py::print(snk_u_6, snk_u_7, snk_u_8);  SNK_DROP(snk_u_6, snk_u_8); SNK_CHECK_GC(109);
+            SNK_CHECK(109);
+    list<Optional<Int>> snk_u_8 = names_7.slice(0, 3);  SNK_GC_WITH(snk_u_8);
+    py::print(snk_u_6, snk_u_7, snk_u_8);  SNK_DROP(snk_u_6); SNK_CHECK_GC(109);
 }
 
 // The module's initialisation (dynamic_quick_puts.py's top): it runs once, at the first import of

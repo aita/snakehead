@@ -9,4 +9,4 @@ def queue() -> None: may raise TypeError, AttributeError, ValueError, IndexError
 def noise[T](x: T) -> T: noalloc; escapes x
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, Exception, BaseException, UnicodeEncodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, Exception, BaseException, UnicodeEncodeError; may allocate
-cpp-interface cffa45868a79c3a5b112d415ed1dd137
+cpp-interface e9125d41922761cbced465e288548cb5

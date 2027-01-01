@@ -239,15 +239,14 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     static constinit const py::dyn::Site site_area_1{"area"};
+    py::stack<Text> text_obj;
+    py::stack<Other> other_obj;
+    static constinit const py::dyn::Site site_put_1{"put"};
             SNK_ROOTS((py::stack<Text>) text_obj, (py::stack<Other>) other_obj,
                     (std::variant<double, Int>) total_1, (list<Any>) comp,
-                    (py::shadow::ErasedWide) held, (Shape*) s, (Any) scale_1, (str) tmp_2,
-                    (list<Any>) comp_2, (py::shadow::ErasedWide) held_2, (Node*) n,
-                    (Optional<str>) value_1, (Any) held76, (Int) held76_2, (str) held76_3,
-                    (Any) held76_4);
-    py::stack<Text> text_obj;  SNK_KEEP(text_obj);
-    py::stack<Other> other_obj;  SNK_KEEP(other_obj);
-    static constinit const py::dyn::Site site_put_1{"put"};
+                    (py::shadow::ErasedWide) held, (Any) scale_1, (list<Any>) comp_2,
+                    (py::shadow::ErasedWide) held_2, (Node*) n, (Optional<str>) value_1,
+                    (Any) held76, (Int) held76_2, (str) held76_3, (Any) held76_4);
 
     py::dyn::run(py::dyn::Op(49), "abstract",
             {py::box(&Shape::descriptor),
@@ -267,7 +266,7 @@ void snk_h_top()
     {
         auto&& held = list<Shape*>{py::init(py::make<Square>(), 2),
                 py::init(py::make<Circle>(), 1)};  SNK_KEEP(held);
-        for (Shape* s : held) {  SNK_KEEP(s); SNK_GC_POLL(47);
+        for (Shape* s : held) {  SNK_GC_WITH(s); SNK_POLL(47);
             Any scale_1 = s->scale(2);  SNK_KEEP(scale_1); SNK_CHECK(47);
             Any tmp_1 = py::dyn::is_a_plainly<Shape>(scale_1)
                     ? py::dyn::boxed(py::dyn::as_a<Shape>(scale_1)->area())
@@ -288,8 +287,8 @@ void snk_h_top()
         Any part_abstract = Any();  SNK_GC();
     } SNK_EXCEPT(TypeError, e) {
         // L51: print(e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(51);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(51);
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(51); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2);  SNK_CHECK_GC(51);
     } SNK_END_TRY
 
     dynamic_method_family_results::nodes =
@@ -307,8 +306,8 @@ void snk_h_top()
         }
     }
             SNK_DROP(comp, total_1);
-    Any held76 = py::box(comp_2);  SNK_KEEP(held76); SNK_DROP(comp_2); SNK_GC();
-    Int held76_2 = text_obj.make()->put(1);  SNK_KEEP(held76_2); SNK_GC();
+    Any held76 = py::box(comp_2);  SNK_KEEP(held76); SNK_DROP(comp_2); SNK_GC(); SNK_KEEP(text_obj);
+    Int held76_2 = text_obj.make()->put(1);  SNK_KEEP(held76_2); SNK_GC(); SNK_KEEP(other_obj);
     str held76_3 = other_obj.make()->put("q");  SNK_KEEP(held76_3); SNK_GC();
     Any held76_4 = py::dyn::callmethod(site_put_1, py::box(py::make<Node>()), {py::box(2.5)});
             SNK_KEEP(held76_4); SNK_CHECK_GC(76);

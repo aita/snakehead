@@ -32,7 +32,7 @@ void put(Any xs, Any item)
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_insert_1{"insert"};
     static constinit const py::dyn::Site site_reverse_1{"reverse"};  SNK_ROOTS(xs, item);
-    py::dyn::callmethod(site_append_1, xs, {item});  SNK_CHECK_GC(10);
+    py::dyn::callmethod(site_append_1, xs, {item});  SNK_CHECK(10);
     py::dyn::setitem(xs, py::box(Int(0)), item);  SNK_CHECK_GC(11);
     py::dyn::callmethod(site_insert_1, xs, {py::box(Int(1)), item});  SNK_CHECK_GC(12);
     xs = py::dyn::iadd(xs, py::box(list<Any>{item}));  SNK_KEEP(xs); SNK_CHECK_GC(13);
@@ -47,13 +47,12 @@ void main()
     SNK_DEF("main", 18, void);
 
     list<std::pair<Int, str>> pairs{std::pair<Int, str>{1, "a"}, std::pair<Int, str>{2, "b"}};
-            SNK_ROOTS(pairs, (Any) tmp_1, (list<Int>) comp, (py::shadow::ErasedWide) held_2,
+            SNK_ROOTS(pairs, (Any) tmp_1, (list<Int>) comp,
                     (list<std::pair<double, double>>) floats, (Any) tmp_2, (list<Any>) comp_2,
-                    (py::shadow::ErasedWide) held_3, (Any) held24,
-                    (list<std::pair<Int, std::pair<str, bool>>>) nested, (Any) tmp_3,
-                    (list<str>) comp_3, (std::pair<Int, std::pair<str, bool>>) t,
-                    (list<tuple_of<Int>>) rows, (Any) tmp_4, (Any) tmp_5, (list<Int>) comp_4,
-                    (tuple_of<Int>) r, (list<std::pair<str, list<Int>>>) held, (Any) tmp_6);
+                    (Any) held24, (list<std::pair<Int, std::pair<str, bool>>>) nested, (Any) tmp_3,
+                    (list<str>) comp_3, (list<tuple_of<Int>>) rows, (Any) tmp_4, (Any) tmp_5,
+                    (list<Int>) comp_4, (tuple_of<Int>) r, (list<std::pair<str, list<Int>>>) held,
+                    (Any) tmp_6);
     // L20: put(pairs, (3, "c"))
     Any tmp_1 = py::dyn::box_list(pairs, "list[tuple[int, str]]");
             SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
@@ -61,7 +60,7 @@ void main()
             py::box(std::pair<Any, Any>{py::box(Int(3)), py::box(str("c"))}));  SNK_CHECK_GC(20);
     // L21: print(pairs, [n + 1 for n, s in pairs])
     list<Int> comp = list<Int>::with_room(py::room_of(pairs));  SNK_KEEP(comp);
-    for (auto held_2 : pairs) {  SNK_KEEP(held_2); SNK_GC();
+    for (auto held_2 : pairs) {  SNK_GC_WITH(held_2);
         auto& [n, s] = held_2;  SNK_POLL(21);
         comp.append(n + 1);
     }
@@ -74,7 +73,7 @@ void main()
             SNK_CHECK_GC(23);
     // L24: print(floats, sum([a / b for a, b in floats]))
     list<Any> comp_2 = list<Any>::with_room(py::room_of(floats));  SNK_KEEP(comp_2);
-    for (auto held_3 : floats) {  SNK_KEEP(held_3); SNK_GC();
+    for (auto held_3 : floats) {  SNK_GC_WITH(held_3);
         auto& [a, b] = held_3;  SNK_POLL(24);
         double div_1{};
         SNK_REQUIRE(py::div(a, b, div_1), 24);
@@ -94,7 +93,7 @@ void main()
             py::box(std::pair<Any, Any>{py::box(str("y")), py::box(false)})}));  SNK_CHECK_GC(27);
     // L28: print(nested, [t[1][0] for t in nested])
     list<str> comp_3 = list<str>::with_room(py::room_of(nested));  SNK_KEEP(comp_3);
-    for (std::pair<Int, std::pair<str, bool>> t : nested) {  SNK_KEEP(t); SNK_GC_POLL(28);
+    for (std::pair<Int, std::pair<str, bool>> t : nested) {  SNK_GC_WITH(t); SNK_POLL(28);
         comp_3.append(std::get<0>(std::get<1>(t)));
     }
     py::print(nested, comp_3);  SNK_CHECK_GC(28);
@@ -132,7 +131,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_tuples_put::main();  SNK_CHECK_GC(38);
+    dynamic_tuples_put::main();  SNK_CHECK(38);
 }
 
 // The module's initialisation (dynamic_tuples_put.py's top): it runs once, at the first import of

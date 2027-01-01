@@ -55,6 +55,7 @@ inline Any snk_u_Zudyncls_BZd_run{};
 
 // L4: lambda self:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any self);
 
     void trace_fields(py::Tracer&) const;

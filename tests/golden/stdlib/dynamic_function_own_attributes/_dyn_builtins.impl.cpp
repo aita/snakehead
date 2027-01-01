@@ -23,13 +23,6 @@ namespace snk::_dyn_builtins {
 namespace py = snakehead;
 using py::Any, py::fn;
 
-// L164: def kept_(f, /):
-// A function whose name is given attributes, as one object (Syntax.Function_objects)
-SNK_SMALL Any kept_(Any f)
-{
-    return f;
-}
-
 Any give_closure_0::operator()(Any f)
 {
     SNK_LIB_FRAME(Any);

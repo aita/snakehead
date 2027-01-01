@@ -54,21 +54,21 @@ void main()
     list<Int> x{1};
     list<Int> y{2};
     Int n = 0;
-            SNK_ROOTS(x, y, n, (std::variant<list<Int>, str>) u, (std::variant<list<Int>, str>) v,
-                    (list<list<Int>>) comp, (list<Int>) elt,
-                    (noalloc_generic_local::both<list<Int>>*) both_1, (list<str>) comp_2,
-                    (str) elt_2, (noalloc_generic_local::both<str>*) both_2, (list<Int>) comp_3,
-                    (Point*) p, (noalloc_generic_local::both<Point*>*) both_3);
-    for (std::int64_t i = 0; i < 1000; ) {  SNK_GC_POLL(59);
+    for (std::int64_t i = 0; i < 1000; ) {  SNK_GC_WITH(x, y, n); SNK_POLL(59);
         const std::int64_t i_end_1 = py::range_block_end(i, 1000, 1);
         for (; i < i_end_1; i++) {
             // L60: n += pick(x, y, i % 2 == 0)[0]
             Int item_1{};
             SNK_REQUIRE(noalloc_generic_local::pick<list<Int>>(x, y, py::mod64(i, 2) == 0).item(0,
                     item_1), 60);
-            n += item_1;  SNK_KEEP(n); SNK_GC_BIG(n);
+            n += item_1;  SNK_GC_BIG_WITH(n, x, y, n);
         }
     }
+            SNK_ROOTS(x, y, (std::variant<list<Int>, str>) u, (std::variant<list<Int>, str>) v,
+                    (list<list<Int>>) comp, (list<Int>) elt,
+                    (noalloc_generic_local::both<list<Int>>*) both_1, (list<str>) comp_2,
+                    (str) elt_2, (noalloc_generic_local::both<str>*) both_2, (list<Int>) comp_3,
+                    (Point*) p, (noalloc_generic_local::both<Point*>*) both_3);
     py::print(n, x, y);  SNK_CHECK_GC(61);
     py::print(noalloc_generic_local::pick<dict<str, Int>>(dict<str, Int>{{"a", 1}},
             dict<str, Int>{{"b", 2}}, false),
@@ -140,7 +140,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    noalloc_generic_local::main();  SNK_CHECK_GC(87);
+    noalloc_generic_local::main();  SNK_CHECK(87);
 }
 
 // The module's initialisation (noalloc_generic_local.py's top): it runs once, at the first import

@@ -48,7 +48,7 @@ void inner_closure_0::operator()(Int x)
                 "deco.<locals>.inner", r);  SNK_KEEP(made_17_31_); SNK_GC();
         if (made_17_31_ != none) {
             ::snk::_snakehead_log::_deliver(*made_17_31_, "log_in_copies", 20, "called",
-                    "log_in_copies.py", 17, "deco.<locals>.inner");  SNK_GC();
+                    "log_in_copies.py", 17, "deco.<locals>.inner");
         }
                 SNK_DROP(made_17_31_);
     }
@@ -91,7 +91,7 @@ SNK_SMALL void one(std::int64_t x)
                 "deco.<locals>.inner", r);  SNK_KEEP(made_17_100031_); SNK_GC();
         if (made_17_100031_ != none) {
             ::snk::_snakehead_log::_deliver(*made_17_100031_, "log_in_copies", 20, "called",
-                    "log_in_copies.py", 17, "deco.<locals>.inner");  SNK_GC();
+                    "log_in_copies.py", 17, "deco.<locals>.inner");
         }
                 SNK_DROP(made_17_100031_);
     }
@@ -125,7 +125,7 @@ SNK_SMALL void two(std::int64_t x)
                 "deco.<locals>.inner", r);  SNK_KEEP(made_17_200031_); SNK_GC();
         if (made_17_200031_ != none) {
             ::snk::_snakehead_log::_deliver(*made_17_200031_, "log_in_copies", 20, "called",
-                    "log_in_copies.py", 17, "deco.<locals>.inner");  SNK_GC();
+                    "log_in_copies.py", 17, "deco.<locals>.inner");
         }
                 SNK_DROP(made_17_200031_);
     }
@@ -137,7 +137,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::_snakehead_log::snk_h_init();  SNK_CHECK_GC(5);
+    ::snk::_snakehead_log::snk_h_init();  SNK_CHECK(5);
 
     // L31: log.configure(sink=log.Json(Out()))
     py::fn<void(::snk::_snakehead_log::Record*)> Json_1 =

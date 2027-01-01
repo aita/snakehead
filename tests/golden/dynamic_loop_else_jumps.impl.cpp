@@ -35,20 +35,21 @@ Any next_round(Any i)
 
     Any y = py::dyn::unbound();
     list<str> out_ = list<str>::to_fill();
-            SNK_ROOTS(i, y, out_, (Int) _, (Int) ZuZu12_8, (Int) i_2, (Any) tmp_2, (Any) tmp_5,
-                    (Any) tmp_7, (Any) tmp_8, (Any) tmp_10);
-    y = py::box(2.5);  SNK_KEEP(y); SNK_GC();
+    y = py::box(2.5);  SNK_GC_WITH(i, y, out_);
+            SNK_ROOTS(i, y, out_, (Int) _, (Int) i_2, (Any) tmp_2, (Any) tmp_5, (Any) tmp_7,
+                    (Any) tmp_8);
     for (std::int64_t _i_1 = 0; _i_1 < 3; ) {  SNK_GC_POLL(10);
         const std::int64_t _i_1_end_1 = py::range_block_end(_i_1, 3, 1);
         for (; _i_1 < _i_1_end_1; _i_1++) {  SNK_GC();
             Int _ = _i_1;  SNK_KEEP(_);
             i = py::dyn::iadd(i, py::box(Int(1)));  SNK_KEEP(i); SNK_CHECK(11);
             if (py::dyn::is_just_int(i)) {
-                Int ZuZu12_8 = 0;  SNK_KEEP(ZuZu12_8);
+                Int ZuZu12_8 = 0;
                 Int i_2 = py::unbox_int(i, nullptr);  SNK_KEEP(i_2); SNK_CHECK(12);
                 bool broke12_900000008 = false;
-                for (std::int64_t ZuZu12_8_i_1 = 0; ZuZu12_8_i_1 < 1; ZuZu12_8_i_1++) {  SNK_GC();
-                    ZuZu12_8 = ZuZu12_8_i_1;  SNK_KEEP(ZuZu12_8);
+                for (std::int64_t ZuZu12_8_i_1 = 0; ZuZu12_8_i_1 < 1; ZuZu12_8_i_1++) {
+                            SNK_GC_WITH(ZuZu12_8);
+                    ZuZu12_8 = ZuZu12_8_i_1;
                     i_2 += 1;  SNK_KEEP(i_2);
                     if (i_2 % 3 == 0) {
                         broke12_900000008 = true;
@@ -161,7 +162,7 @@ Any next_round(Any i)
     }
     // L23: return out, i
     Any tmp_10 = py::dyn::box_list(out_, "list[str]");
-            SNK_KEEP(tmp_10); SNK_DROP(out_, y); SNK_CHECK_GC(23);
+            SNK_DROP(out_, y); SNK_CHECK(23); SNK_GC_WITH(tmp_10);
     return py::box(std::pair<Any, Any>{tmp_10, i});
 }
 

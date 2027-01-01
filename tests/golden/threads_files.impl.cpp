@@ -38,9 +38,9 @@ SNK_SMALL void Reader::init_(Int fd)
     SNK_DEF("__init__", 22, void);  SNK_ROOTS(this, fd);
 
     ::snk::threading::Thread::init_(nullptr, Optional<str>{py::nothing}, "");  SNK_CHECK_GC(23);
-    py::store(this, this->fd, py::stored<Int>(this, fd));  SNK_DROP(fd);
+    py::store(this, this->fd, py::stored<Int>(this, fd));
     py::store(this, this->lines, py::stored<list<str>>(this, list<str>::to_fill()));
-    py::store(this, this->whole, py::stored<bytes>(this, py::bytes_literal<"">()));  SNK_GC();
+    py::store(this, this->whole, py::stored<bytes>(this, py::bytes_literal<"">()));
 }
 
 // L28: def run(self) -> None:
@@ -71,7 +71,7 @@ void Reader::run()
         while (TextIOWrapper_iter_1->snk_h_next(line)) {  SNK_KEEP(line); SNK_GC_POLL(31);
             py::load(this->lines).append(line.rstrip("\n"));
         }
-                SNK_KEEP(line); SNK_CHECK(31);
+                SNK_CHECK(31);
     } SNK_END_WITH  SNK_PASS();
     py::store(this, this->whole, py::stored<bytes>(this, first));
 }
@@ -187,20 +187,20 @@ void Own::run()
 // L13: def writes(who: int) -> None:
 void writes(Int who)
 {
-    SNK_DEF("writes", 13, void);  SNK_ROOTS(who, (Int) tmp_1, (bytes) tmp_3);
+    SNK_DEF("writes", 13, void);  SNK_ROOTS(who);
 
     for (std::int64_t i = 0; i < 500; ) {  SNK_GC_POLL(14);
         const std::int64_t i_end_1 = py::range_block_end(i, 500, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             // L15: SHARED.write(f"{who} {i} {'x' * (i % 90)}\n")
-            Int tmp_1 = py::int_text(who);  SNK_KEEP(tmp_1); SNK_CHECK(15);
+            Int tmp_1 = py::int_text(who);  SNK_CHECK(15);
             std::int64_t tmp_2 = i;
             str value_1 = str("x") * py::mod64(i, 90);  SNK_CHECK(15);
             str value_2 = py::format(tmp_1, " ", tmp_2, " ", value_1, "\n");  SNK_CHECK(15);
             py::load_global(threads_files::SHARED)->write(value_2);  SNK_CHECK(15);
             // L16: RAW.write(bytes([who]) * 7)
-            bytes tmp_3 = bytes::of_ints(list<Int>{who});  SNK_KEEP(tmp_3); SNK_CHECK(16);
-            bytes value_3 = tmp_3 * 7;  SNK_DROP(tmp_3); SNK_CHECK(16);
+            bytes tmp_3 = bytes::of_ints(list<Int>{who});  SNK_CHECK(16);
+            bytes value_3 = tmp_3 * 7;  SNK_CHECK(16);
             py::load_global(threads_files::RAW)->write(value_3);  SNK_CHECK(16);
             if (py::mod64(i, 100) == 0) {
                 py::load_global(threads_files::SHARED)->flush();  SNK_CHECK(18);
@@ -215,14 +215,15 @@ Int garbage(std::int64_t turns)
     SNK_DEF("garbage", 54, Int);
 
     list<list<Int>> kept = list<list<Int>>::to_fill();
-    Int n = 0;  SNK_ROOTS(kept, n);
-    for (std::int64_t i = 0; i < turns; ) {  SNK_GC_POLL(57);
+    Int n = 0;
+    for (std::int64_t i = 0; i < turns; ) {  SNK_GC_WITH(kept, n);
+        SNK_REQUIRE(SNK_POLLED_WITH(kept, n), 57);
         const std::int64_t i_end_1 = py::range_block_end(i, turns, 1);
-        for (; i < i_end_1; i++) {  SNK_GC();
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(kept, n);
             kept.append(list<Int>{i, i + 1});
             if (py::len(kept) > 100) {
-                n = py::own::add<1>(n, py::len(kept));  SNK_KEEP(n);
-                kept = list<list<Int>>::to_fill();  SNK_KEEP(kept);
+                n = py::own::add<1>(n, py::len(kept));
+                kept = list<list<Int>>::to_fill();
             }
         }
     }
@@ -236,16 +237,15 @@ void main()
 
     list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
             SNK_ROOTS(comp, (fn<void()>) _call1_1, (list<::snk::threading::Thread*>) writers,
-                    (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
-                    (::snk::threading::Thread*) t_item_2, (list<str>) lines,
+                    (::snk::threading::Thread*) t, (list<str>) lines,
                     (::snk::io::TextIOWrapper*) tmp_1, (::snk::io::TextIOWrapper*) f, (str) read_1,
                     (Int) snk_u, (list<str>) tmp_2, (list<str>) comp_2, (bytes) data,
                     (::snk::io::BufferedReader*) tmp_5, (::snk::io::BufferedReader*) b,
                     (Int) snk_u_2, (list<Int>) comp_3, (bytes) tmp_6, (py::shadow::ErasedWide) held,
                     (Reader*) reader, (::snk::io::TextIOWrapper*) tmp_7,
                     (::snk::io::TextIOWrapper*) out_, (list<Own*>) comp_4, (list<Own*>) own,
-                    (Own*) o, (Own*) o_item_1, (Own*) o_item_2, (list<Int>) comp_5, (Own*) o_2,
-                    (list<str>) listdir_1, (py::shadow::ErasedWide) held_2, (str) name);
+                    (Own*) o, (list<Int>) comp_5, (list<str>) listdir_1,
+                    (py::shadow::ErasedWide) held_2, (str) name);
     for (std::int64_t w_2 = 0; w_2 < 4; ) {  SNK_GC_POLL(66);
         const std::int64_t w_end_1 = py::range_block_end(w_2, 4, 1);
         for (; w_2 < w_end_1; w_2++) {  SNK_GC();
@@ -260,15 +260,15 @@ void main()
     }
     list<::snk::threading::Thread*> writers = comp;  SNK_KEEP(writers); SNK_DROP(comp);
     ::snk::threading::Thread* t;
-    for (::snk::threading::Thread* t_item_1 : writers) {  SNK_KEEP(t_item_1); SNK_GC();
+    for (::snk::threading::Thread* t_item_1 : writers) {  SNK_GC_WITH(t_item_1);
         t = t_item_1;  SNK_KEEP(t); SNK_POLL(67);
         t->start();  SNK_CHECK(68);
     }
-    for (::snk::threading::Thread* t_item_2 : writers) {  SNK_KEEP(t_item_2); SNK_GC();
+    for (::snk::threading::Thread* t_item_2 : writers) {  SNK_GC_WITH(t_item_2);
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(69);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(70);
     }
-    py::load_global(threads_files::SHARED)->close();  SNK_CHECK_GC(71);
+    py::load_global(threads_files::SHARED)->close();  SNK_CHECK(71);
     py::load_global(threads_files::RAW)->close();  SNK_CHECK(72);
     list<str> lines = py::unset<list<str>>();  SNK_KEEP(lines);
     // L73: with open(os.path.join(ROOT, "shared.txt"), encoding="utf-8") as f:
@@ -350,12 +350,12 @@ void main()
 
     auto held = ::snk::os::pipe();  SNK_KEEP(held);
     auto& [r, w] = held;  SNK_CHECK(81);
-    Reader* reader = py::init_rooted(py::make<Reader>(), r);  SNK_KEEP(reader); SNK_CHECK_GC(82);
+    Reader* reader = py::init_rooted(py::make<Reader>(), r);  SNK_KEEP(reader); SNK_CHECK(82);
     reader->start();  SNK_CHECK(83);
     // L84: print(garbage(30000))
     Int garbage_1 = threads_files::garbage(30000);  SNK_CHECK(84);
     py::print(garbage_1);  SNK_CHECK_GC(84);
-    ::snk::os::write(w, py::bytes_literal<"first">());  SNK_CHECK_GC(85);
+    ::snk::os::write(w, py::bytes_literal<"first">());  SNK_CHECK(85);
     // L86: print(garbage(30000))
     Int garbage_2 = threads_files::garbage(30000);  SNK_CHECK(86);
     py::print(garbage_2);  SNK_CHECK_GC(86);
@@ -412,11 +412,11 @@ void main()
 
     list<Own*> own = comp_4;  SNK_KEEP(own); SNK_DROP(comp_4);
     Own* o;
-    for (Own* o_item_1 : own) {  SNK_KEEP(o_item_1); SNK_GC();
+    for (Own* o_item_1 : own) {  SNK_GC_WITH(o_item_1);
         o = o_item_1;  SNK_KEEP(o); SNK_POLL(97);
         o->start();  SNK_CHECK(98);
     }
-    for (Own* o_item_2 : own) {  SNK_KEEP(o_item_2); SNK_GC();
+    for (Own* o_item_2 : own) {  SNK_GC_WITH(o_item_2);
         o = o_item_2;  SNK_KEEP(o); SNK_POLL(99);
         o->join(Optional<double>{py::nothing});  SNK_CHECK(100);
     }
@@ -424,7 +424,8 @@ void main()
     list<Int> comp_5 = list<Int>::with_room(py::room_of(own));  SNK_KEEP(comp_5);
     py::ListNote own_own_1 = own.look();
     py::ListNote comp_own_1_3 = comp_5.look();
-    for (Own* o_2 : own.each_asked(own_own_1)) {  SNK_KEEP(o_2); SNK_GC_POLL(101);
+    for (Own* o_2 : own.each_asked(own_own_1)) {  SNK_GC_WITH(o_2);
+        SNK_REQUIRE(SNK_POLLED_WITH(o_2), 101);
         comp_5.append(py::load(o_2->total), py::Asked{comp_own_1_3});
     }
     list<str> listdir_1 = ::snk::os::listdir(
@@ -453,9 +454,8 @@ void main()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((::snk::io::TextIOWrapper*) tmp_1, (::snk::io::BufferedWriter*) tmp_2);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
     ::snk::io::snk_h_init();
 
     ::snk::os::snk_h_init();  SNK_CHECK(4);
@@ -480,9 +480,9 @@ void snk_h_top()
     ::snk::io::TextIOWrapper* tmp_1 =
             py::overload_member<4>(open_1, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
+            SNK_CHECK(9); SNK_GC_WITH(tmp_1);
     py::store_global(threads_files::SHARED, py::stored_global<::snk::io::TextIOWrapper*>(tmp_1));
-            SNK_DROP(tmp_1); SNK_CHECK(9);
+            SNK_CHECK(9);
     // L10: RAW = open(os.path.join(ROOT, "raw.bin"), "wb")
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_2 =
@@ -497,9 +497,9 @@ void snk_h_top()
     ::snk::io::BufferedWriter* tmp_2 =
             py::overload_member<2>(open_2, "open", "BufferedWriter",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(10);
+            SNK_CHECK(10); SNK_GC_WITH(tmp_2);
     py::store_global(threads_files::RAW, py::stored_global<::snk::io::BufferedWriter*>(tmp_2));
-            SNK_DROP(tmp_2); SNK_CHECK(10);
+            SNK_CHECK(10);
 
     threads_files::main();  SNK_CHECK(107);
 }

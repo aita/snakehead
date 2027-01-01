@@ -222,25 +222,24 @@ void main()
                     (Iterator<Int>*) generator_2, (Int) arg1_of_comp_5, (Int) max_of_comp_3,
                     (Int) x, (taken_after_arguments::Bag_ZuZuiter_Zu*) Bag_iter_3,
                     (fn<Int(Int)>) snk_u, (Int) tr_1, (list<Int>) comp, (Int) elt_5,
-                    (Iterator<Int>*) generator_3, (Int) taken_items45_10, (Int) tr_2,
-                    (fn<Int(Int)>) snk_u_1, (list<Int>) comp_2, (Int) elt_6,
-                    (taken_after_arguments::Bag_ZuZuiter_Zu*) Bag_iter_4, (Int) taken_items46_10,
-                    (Int) sum_of_comp, (Int) elt_7,
-                    (taken_after_arguments::Bag_ZuZuiter_Zu*) Bag_iter_5, (Int) taken_items47_10,
-                    (Int) sum_of_comp_2, (Int) elt_8, (Iterator<Int>*) generator_4,
-                    (list<std::pair<Int, Int>>) comp_3, (std::pair<Int, Int>) elt_9,
-                    (Int) part_source_2, (Iterator<std::pair<Int, Int>>*) part_sources,
+                    (Iterator<Int>*) generator_3, (Int) tr_2, (fn<Int(Int)>) snk_u_1,
+                    (list<Int>) comp_2, (Int) elt_6,
+                    (taken_after_arguments::Bag_ZuZuiter_Zu*) Bag_iter_4, (Int) sum_of_comp,
+                    (Int) elt_7, (taken_after_arguments::Bag_ZuZuiter_Zu*) Bag_iter_5,
+                    (Int) taken_items47_10, (Int) sum_of_comp_2, (Int) elt_8,
+                    (Iterator<Int>*) generator_4, (list<std::pair<Int, Int>>) comp_3,
+                    (std::pair<Int, Int>) elt_9, (Int) part_source_2,
                     (Iterator<std::pair<Int, Int>>*) generator_5,
                     (list<std::pair<Int, Int>>) comp_4, (std::pair<Int, Int>) elt_10,
                     (Iterator<std::pair<Int, Int>>*) generator_6, (list<Int>) comp_5, (Int) elt_11,
                     (taken_after_arguments::Bag_ZuZuiter_Zu*) Bag_iter_6,
                     (list<Int>) taken_items49_10, (list<Int>) comp_6, (Int) elt_12,
                     (Iterator<Int>*) generator_7, (list<Int>) comp_7, (Int) elt_13,
-                    (Iterator<Int>*) generator_8, (fn<Int(Int)>) snk_u_3,
-                    (Iterator<Int>*) taken51_14, (Int) arg1_of_comp_10, (Int) max_of_comp_4),
-                    ((Int) elt_14, (Iterator<Int>*) generator_9, (Int) arg1_of_comp_11,
-                    (Int) max_of_comp_5, (Int) elt_15, (Iterator<Int>*) generator_10,
-                    (Int) arg1_of_comp_12, (Int) max_of_comp_6, (Int) elt_16,
+                    (Iterator<Int>*) generator_8, (fn<Int(Int)>) snk_u_3, (Int) arg1_of_comp_10,
+                    (Int) max_of_comp_4, (Int) elt_14, (Iterator<Int>*) generator_9,
+                    (Int) arg1_of_comp_11, (Int) max_of_comp_5),
+                    ((Int) elt_15, (Iterator<Int>*) generator_10, (Int) arg1_of_comp_12,
+                    (Int) max_of_comp_6, (Int) elt_16,
                     (taken_after_arguments::Bag_ZuZuiter_Zu*) Bag_iter_7, (Int) taken_items53_10,
                     (Int) sum_of_comp_3, (Int) x_2,
                     (taken_after_arguments::Bag_ZuZuiter_Zu*) Bag_iter_8, (Int) y,
@@ -248,7 +247,7 @@ void main()
                     (Int) x_3, (taken_after_arguments::Bag_ZuZuiter_Zu*) Bag_iter_10, (Int) y_2,
                     (taken_after_arguments::Bag_ZuZuiter_Zu*) Bag_iter_11, (Int) max_of_comp_7,
                     (Int) elt_17, (taken_after_arguments::Bag_ZuZuiter_Zu*) Bag_iter_12,
-                    (str) tmp_1, (list<Int>) comp_8, (Int) sum_of_comp_5, (Int) elt_18,
+                    (list<Int>) comp_8, (Int) sum_of_comp_5, (Int) elt_18,
                     (Iterator<Int>*) generator_11));
     while (Bag_iter_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(42);
         if (!seen_of_comp) {
@@ -258,7 +257,7 @@ void main()
             max_of_comp = elt;  SNK_KEEP(max_of_comp);
         }
     }
-            SNK_KEEP(elt); SNK_DROP(Bag_iter_1); SNK_CHECK_GC(42);
+            SNK_KEEP(elt); SNK_DROP(Bag_iter_1); SNK_CHECK(42);
     if (!seen_of_comp) {
         max_of_comp = arg1_of_comp;  SNK_KEEP(max_of_comp);
     }
@@ -359,7 +358,7 @@ void main()
     }
             SNK_KEEP(elt_5); SNK_DROP(generator_3); SNK_CHECK(45);
     Int taken_items45_10 = py::list_max_by(comp, snk_u, tr_1);
-            SNK_KEEP(taken_items45_10); SNK_DROP(comp, snk_u); SNK_CHECK_GC(45);
+            SNK_DROP(comp, snk_u); SNK_CHECK(45); SNK_GC_WITH(taken_items45_10);
     py::print(taken_items45_10);  SNK_CHECK_GC(45);
     // L46: print(max(b, default=tr(7, 9), key=lambda x: -x))
     Bag* taken46_14 = b;
@@ -374,7 +373,7 @@ void main()
     }
             SNK_KEEP(elt_6); SNK_DROP(Bag_iter_4); SNK_CHECK(46);
     Int taken_items46_10 = py::list_max_by(comp_2, snk_u_1, tr_2);
-            SNK_KEEP(taken_items46_10); SNK_DROP(comp_2, snk_u_1); SNK_CHECK_GC(46);
+            SNK_DROP(comp_2, snk_u_1); SNK_CHECK(46); SNK_GC_WITH(taken_items46_10);
     py::print(taken_items46_10);  SNK_CHECK_GC(46);
     // L47: print(sum(b, tr(8, 1)), sum(gen(2), start=tr(9, 1)))
     Bag* taken47_14 = b;
@@ -406,9 +405,8 @@ void main()
     Int part_source_2 = taken_after_arguments::tr(10, 1);  SNK_KEEP(part_source_2); SNK_CHECK(48);
     Iterator<Int>* _iter_1 = part_source->snk_u_ZuZuiter_Zu();  SNK_CHECK(48);
     Iterator<std::pair<Int, Int>>* part_sources = py::enumerate_iter(_iter_1, part_source_2);
-            SNK_KEEP(part_sources); SNK_GC();
-    Iterator<std::pair<Int, Int>>* generator_5 = part_sources;
-            SNK_KEEP(generator_5); SNK_DROP(part_sources);
+            SNK_GC_WITH(part_sources);
+    Iterator<std::pair<Int, Int>>* generator_5 = part_sources;  SNK_KEEP(generator_5);
     while (generator_5->next(elt_9)) {  SNK_KEEP(elt_9); SNK_GC_POLL(48);
         comp_3.append(elt_9);
     }
@@ -423,7 +421,6 @@ void main()
         while (generator_6->next(elt_10)) {  SNK_KEEP(elt_10); SNK_GC_POLL(48);
             comp_4.append(elt_10);
         }
-                SNK_KEEP(elt_10);
     } SNK_FINALLY {
         py::close_generator(generator_6);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_6, elt_10); SNK_CHECK(48);
@@ -474,13 +471,13 @@ void main()
     // L51: print(max(map(lambda x: tr(20, x), [1, 2]), default=tr(15, 9)))
     fn<Int(Int)> snk_u_3 = lambda_closure_2{};  SNK_KEEP(snk_u_3);
     Iterator<Int>* taken51_14 = py::map_iter(snk_u_3, py::iter_list(list<Int>{1, 2}));
-            SNK_KEEP(taken51_14); SNK_DROP(snk_u_3); SNK_CHECK_GC(51);
+            SNK_DROP(snk_u_3); SNK_CHECK(51); SNK_GC_WITH(taken51_14);
     Int arg1_of_comp_10 = taken_after_arguments::tr(15, 9);
             SNK_KEEP(arg1_of_comp_10); SNK_CHECK(51);
     Int max_of_comp_4 = 0;  SNK_KEEP(max_of_comp_4);
     bool seen_of_comp_6 = false;
     Int elt_14;  SNK_KEEP(elt_14);
-    Iterator<Int>* generator_9 = taken51_14;  SNK_KEEP(generator_9); SNK_DROP(taken51_14);
+    Iterator<Int>* generator_9 = taken51_14;  SNK_KEEP(generator_9);
     while (generator_9->next(elt_14)) {  SNK_KEEP(elt_14); SNK_GC_POLL(51);
         if (!seen_of_comp_6) {
             max_of_comp_4 = elt_14;  SNK_KEEP(max_of_comp_4);
@@ -605,8 +602,8 @@ void main()
         py::print(taken_items55_14);  SNK_CHECK_GC(55);
     } SNK_EXCEPT(ValueError, e) {
         // L57: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(57);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(57);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(57); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(57);
     } SNK_END_TRY
     // L58: print([sum(gen(n), tr(n, n)) for n in range(3)])
     list<Int> comp_8 = list<Int>::to_fill();  SNK_KEEP(comp_8);
@@ -634,7 +631,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    taken_after_arguments::main();  SNK_CHECK_GC(61);
+    taken_after_arguments::main();  SNK_CHECK(61);
 }
 
 // The module's initialisation (taken_after_arguments.py's top): it runs once, at the first import

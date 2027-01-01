@@ -46,23 +46,6 @@ namespace snk::math {
 namespace py = snakehead;
 using py::Int, py::ValueError, py::none, py::str;
 
-// L66: def exp(x: float, /) -> float:
-// Return e raised to the power of x.
-SNK_SMALL double exp(double x)
-{
-    SNK_LIB_FRAME(double);
-
-    // L66: def exp(x: float, /) -> float:
-    //          """Return e raised to the power of x."""
-    //          ...
-    double tmp_1 = py::math::exp(x);  SNK_CHECK(66);
-    return tmp_1;
-}
-
-}  // namespace snk::math
-
-namespace snk::math {
-
 // L87: def _log(x: float, /) -> float:
 SNK_SMALL double _log(double x)
 {
@@ -198,54 +181,6 @@ double log(std::variant<double, Int> x, std::variant<double, Int, std::monostate
     return div_1;
 }
 
-// L181: def pow(x: float, y: float, /) -> float:
-// Return x**y (x to the power of y).
-SNK_SMALL double pow(double x, double y)
-{
-    SNK_LIB_FRAME(double);
-
-    // L181: def pow(x: float, y: float, /) -> float:
-    //           """Return x**y (x to the power of y)."""
-    //           ...
-    double tmp_1 = py::math::pow(x, y);  SNK_CHECK(181);
-    return tmp_1;
-}
-
-// L190: def sin(x: float, /) -> float:
-// Return the sine of x (measured in radians).
-SNK_SMALL double sin(double x)
-{
-    SNK_LIB_FRAME(double);
-
-    // L190: def sin(x: float, /) -> float:
-    //           """Return the sine of x (measured in radians)."""
-    //           ...
-    double tmp_1 = py::math::sin(x);  SNK_CHECK(190);
-    return tmp_1;
-}
-
-// L196: def cos(x: float, /) -> float:
-// Return the cosine of x (measured in radians).
-SNK_SMALL double cos(double x)
-{
-    SNK_LIB_FRAME(double);
-
-    // L196: def cos(x: float, /) -> float:
-    //           """Return the cosine of x (measured in radians)."""
-    //           ...
-    double tmp_1 = py::math::cos(x);  SNK_CHECK(196);
-    return tmp_1;
-}
-
-// L235: def atan2(y: float, x: float, /) -> float:
-// Return the arc tangent (measured in radians) of y/x.
-//
-// Unlike atan(y/x), the signs of both x and y are considered.
-SNK_SMALL double atan2(double y, double x)
-{
-    return py::math::atan2(y, x);
-}
-
 }  // namespace snk::math
 
 namespace snk::math {
@@ -258,50 +193,6 @@ SNK_SMALL Int _floor(double x)
     // L380: def _floor(x: float, /) -> int: ...
     Int tmp_1 = py::math::floor(x);  SNK_CHECK(380);
     return tmp_1;
-}
-
-}  // namespace snk::math
-
-namespace snk::math {
-
-// L399: def floor(x: int | float, /) -> int:
-// Return the floor of x as an Integral.
-//
-// This is the largest integer <= x.
-SNK_SMALL Int floor(std::variant<double, Int> x)
-{
-    SNK_LIB_FRAME(Int);
-
-    if (x.index() == 1) {
-        return *std::get_if<1>(&x);
-    }
-    // L406: return _floor(x)
-    Int tmp_1 = py::math::floor(*std::get_if<0>(&x));  SNK_CHECK(406);
-    return tmp_1;
-}
-
-// L444: def copysign(x: float, y: float, /) -> float:
-// Return a float with the magnitude (absolute value) of x but the sign of y.
-//
-// On platforms that support signed zeros, copysign(1.0, -0.0)
-// returns -1.0.
-SNK_SMALL double copysign(double x, double y)
-{
-    return py::math::copysign(x, y);
-}
-
-// L558: def isinf(x: float, /) -> bool:
-// Return True if x is a positive or negative infinity, and False otherwise.
-SNK_SMALL bool isinf(double x)
-{
-    return py::math::isinf(x);
-}
-
-// L564: def isfinite(x: float, /) -> bool:
-// Return True if x is neither an infinity nor a NaN, and False otherwise.
-SNK_SMALL bool isfinite(double x)
-{
-    return py::math::isfinite(x);
 }
 
 }  // namespace snk::math

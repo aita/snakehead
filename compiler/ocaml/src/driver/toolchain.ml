@@ -4,6 +4,8 @@
    its sources as ordinary translation units) and reused;
    MSVC's environment (vcvars64.bat) is taken once and cached, as the step-0 tool did. *)
 
+module Unix = Host_unix
+
 (* -Wno-reserved-module-identifier: a module named std and digits (std2.py) keeps its name, which
    clang reserves for the standard library's modules; the escaped module names (Front.escaped:
    main.py is snk_u_main) are not reserved *)
@@ -22,7 +24,7 @@ let msvc_flags =
    optimisation (-O0, /Od) and links with lld where it is found (not with clang on Windows:
    link.exe, incremental); [Release] (--release) is -O3
    (-O2 with Emscripten, whose programs are downloaded; /O2) with link-time optimisation: ThinLTO with clang (which needs lld), /GL and /LTCG with
-   MSVC. Debug information (-g, /Zi), which gives a fatal error's report its lines, is --no-debug's choice in
+   MSVC. Debug information (-g, /Zi), which gives a fatal error's report its lines, is --debug=none's choice in
    both; the runtime's debug checks (SNAKEHEAD_DEBUG) are [Dev]'s, with it, and [Release]'s only
    with --debug-checks. *)
 type profile = Dev | Release
@@ -60,9 +62,11 @@ type kind = Clang of string | Gcc of string | Msvc of { cl : string; env : strin
    [cpu]: the processor a release build may take every instruction of (--cpu); None: the toolchain's
    baseline, which every machine of the target runs.
    [pgo]: a release build with a profile (--pgo; Build.with_profile): one that counts what it does as it runs, or the one
-   that is optimised by the counts, whose file it names. *)
+   that is optimised by the counts, whose file it names.
+   [debug_lines]: whether the debug information is of the lines alone (--debug=lines), or all of it (--debug=full); None:
+   what the profile has (debug_info). *)
 type pgo = No_profile | Counting | Profile of string
-type t = { kind : kind; name : string; debug : bool; checks : bool; profile : profile; lld : string option; static_cxx : bool; small : bool; separate_methods : bool; cpu : string option; pgo : pgo }
+type t = { kind : kind; name : string; debug : bool; checks : bool; profile : profile; lld : string option; static_cxx : bool; small : bool; separate_methods : bool; cpu : string option; pgo : pgo; debug_lines : bool option }
 
 (* [checks]: whether SNAKEHEAD_DEBUG is defined, the runtime's and the collector's debug checks.
    Unless it is asked for ([checks], --debug-checks), a dev build with debug information has them. *)
@@ -70,10 +74,14 @@ let checks_of ~checks ~debug profile = checks || (debug && profile = Dev)
 
 let check_define prefix t = if t.checks then [ prefix ^ "SNAKEHEAD_DEBUG" ] else []
 
+(* SNAKEHEAD_LTO=0: a release build without link-time optimisation, for a program whose link would need more memory than
+   there is (the compiler itself, compiled from Python) *)
+let no_lto = lazy (Sys.getenv_opt "SNAKEHEAD_LTO" = Some "0")
+
 (* Link-time optimisation: release builds with MSVC, and with clang when it links with lld (the
    platform's linkers do not read LLVM bitcode). GCC and Emscripten are optimised without it. *)
 let lto t =
-  t.profile = Release && (match t.kind with Msvc _ -> true | Clang _ -> t.lld <> None | Gcc _ | Emscripten _ -> false)
+  t.profile = Release && not (Lazy.force no_lto) && (match t.kind with Msvc _ -> true | Clang _ -> t.lld <> None | Gcc _ | Emscripten _ -> false)
 
 (* Whether methods are compiled in their module alone, and not inline in its header: always but in a release
    build without link-time optimisation, where only an inline one is inlined into another module, unless it is
@@ -158,18 +166,18 @@ let stoppable ?(wake = fun () -> ()) f =
   if Sys.win32 then f (fun () -> None)
   else begin
     let got = ref None in
-    let handle s = Sys.Signal_handle (fun _ -> (if Option.is_none !got then got := Some s); wake ()) in
+    let handle s = Unix.Signal_handle (fun _ -> (if Option.is_none !got then got := Some s); wake ()) in
     let previous = List.map (fun s ->
-        let old = Sys.signal s (handle s) in
-        if old = Sys.Signal_ignore then Sys.set_signal s old;
-        (s, old)) [ Sys.sigterm; Sys.sighup; Sys.sigint ] in
+        let old = Unix.signal s (handle s) in
+        (match old with Unix.Signal_ignore -> Unix.set_signal s old | _ -> ());
+        (s, old)) [ Unix.sigterm; Unix.sighup; Unix.sigint ] in
     Fun.protect ~finally:(fun () ->
-        List.iter (fun (s, old) -> Sys.set_signal s old) previous;
+        List.iter (fun (s, old) -> Unix.set_signal s old) previous;
         Option.iter (fun s -> Unix.kill (Unix.getpid ()) s) !got)
       (fun () -> f (fun () -> !got))
   end
 
-let stop_child pid = try Unix.kill pid Sys.sigterm with Unix.Unix_error _ -> ()
+let stop_child pid = try Unix.kill pid Unix.sigterm with Unix.Unix_error _ -> ()
 
 (* waitpid, begun again when a signal interrupts it; [interrupted] is called each time it does. *)
 let rec waitpid ?(interrupted = fun () -> ()) pid =
@@ -182,8 +190,8 @@ let rec waitpid ?(interrupted = fun () -> ()) pid =
    one it runs (stoppable). [quiet]: its output is printed only when it fails; [silent] too: not then
    either (a test whose failure is an answer). [output]: a quiet one's output goes here. *)
 let run ?env ?(quiet = false) ?(silent = false) ?output ?(program = false) ?(stdout = Unix.stdout) prog args =
-  let previous = if program then Some (Sys.signal Sys.sigint Sys.Signal_ignore) else None in
-  Fun.protect ~finally:(fun () -> Option.iter (Sys.set_signal Sys.sigint) previous) @@ fun () ->
+  let previous = if program then Some (Unix.signal Unix.sigint Unix.Signal_ignore) else None in
+  Fun.protect ~finally:(fun () -> Option.iter (Unix.set_signal Unix.sigint) previous) @@ fun () ->
   stoppable @@ fun got ->
   let argv = Array.of_list (prog :: args) in
   let env = match env with Some e -> e | None -> Unix.environment () in
@@ -199,7 +207,7 @@ let run ?env ?(quiet = false) ?(silent = false) ?output ?(program = false) ?(std
   interrupted ();   (* (a signal that came before there was a process to end) *)
   let _, status = waitpid ~interrupted pid in
   (* a program SIGINT ended (an uncaught KeyboardInterrupt ends so, as CPython's): 128 + 2, as a shell says *)
-  let code = match status with Unix.WEXITED c -> c | Unix.WSIGNALED s when s = Sys.sigint -> 130 | Unix.WSIGNALED _ | Unix.WSTOPPED _ -> 255 in
+  let code = match status with Unix.WEXITED c -> c | Unix.WSIGNALED s when s = Unix.sigint -> 130 | Unix.WSIGNALED _ | Unix.WSTOPPED _ -> 255 in
   (match err_fd with
    | Some (fd, tmp) ->
      Unix.close fd;
@@ -209,20 +217,62 @@ let run ?env ?(quiet = false) ?(silent = false) ?output ?(program = false) ?(std
    | None -> ());
   code
 
+(* Windows starts no command longer than 32767 characters: the arguments of a longer one (the link of a program of hundreds of modules) are
+   given in a file, which the compilers read (@FILE). SNAKEHEAD_RESPONSE_FILES=1: of each, for the tests. *)
+let in_file prog args use =
+  let length = List.fold_left (fun n a -> n + String.length a + 3) (String.length prog) args in
+  if not (Sys.win32 && length > 30000 || Sys.getenv_opt "SNAKEHEAD_RESPONSE_FILES" = Some "1") then use args
+  else begin
+    (* (clang and GCC read a backslash as the next character's; cl, and clang-cl, only before a quotation mark) *)
+    let cl = List.mem (String.lowercase_ascii (Filename.remove_extension (Filename.basename prog))) [ "cl"; "clang-cl"; "link"; "lld-link" ] in
+    let quoted a =
+      let b = Buffer.create (String.length a + 2) in
+      Buffer.add_char b '"';
+      String.iter (fun c -> if c = '"' || (c = '\\' && not cl) then Buffer.add_char b '\\'; Buffer.add_char b c) a;
+      Buffer.add_char b '"';
+      Buffer.contents b in
+    let file = Filename.temp_file "snakehead" ".rsp" in
+    let oc = open_out_bin file in
+    output_string oc (String.concat "\n" (List.map quoted args) ^ "\n");
+    close_out oc;
+    Fun.protect ~finally:(fun () -> Sys.remove file) (fun () -> use [ "@" ^ file ])
+  end
+
 let run_exn ?env ?quiet prog args =
-  let code = run ?env ?quiet prog args in
+  let code = in_file prog args (fun args -> run ?env ?quiet prog args) in
   if code <> 0 then failwith (Printf.sprintf "%s failed (exit status %d)" (Filename.basename prog) code)
 
-let capture prog args =
-  let ic = Unix.open_process_args_in prog (Array.of_list (prog :: args)) in
-  let b = Buffer.create 256 in
-  (try
-     while true do
-       Buffer.add_channel b ic 1
-     done
-   with End_of_file -> ());
-  ignore (Unix.close_process_in ic);
+(* All that [fd] gives, which is then closed *)
+let read_all fd =
+  let b = Buffer.create 4096 and part = Bytes.create 4096 in
+  let rec go () = match Unix.read fd part 0 4096 with
+    | 0 -> ()
+    | n -> Buffer.add_string b (Bytes.sub_string part 0 n); go ()
+    | exception Unix.Unix_error (Unix.EINTR, _, _) -> go () in
+  go ();
+  Unix.close fd;
   Buffer.contents b
+
+(* What a program writes to its output ([errors]: to its errors, its output being dropped), and how it ended *)
+let output_of ?(errors = false) prog args =
+  let r, w = Unix.pipe () in
+  let null = if errors then Some (Unix.openfile Filename.null [ Unix.O_RDWR ] 0) else None in
+  let pid = try
+      match null with
+      | None -> Unix.create_process prog (Array.of_list (prog :: args)) Unix.stdin w Unix.stderr
+      | Some null -> Unix.create_process prog (Array.of_list (prog :: args)) null null w
+    with e -> Unix.close r; Unix.close w; Option.iter Unix.close null; raise e in
+  Unix.close w;
+  Option.iter Unix.close null;
+  let text = read_all r in
+  (text, snd (waitpid pid))
+
+let capture prog args = fst (output_of prog args)
+
+(* The first line that a program writes, where it ends well *)
+let first_line prog args = match output_of prog args with
+  | text, Unix.WEXITED 0 -> Some (String.trim (match String.index_opt text '\n' with Some i -> String.sub text 0 i | None -> text))
+  | _ -> None
 
 let write_file path text =
   let oc = open_out_bin path in
@@ -231,9 +281,7 @@ let write_file path text =
 
 (* A name for a file written beside [path] and renamed over it: no two processes, and no two
    writes of one process, share one (the process id, and a random part for a recycled id). *)
-let unique_tmp =
-  let rng = lazy (Random.State.make_self_init ()) in
-  fun path -> Printf.sprintf "%s.%d.%08x.tmp" path (Unix.getpid ()) (Random.State.bits (Lazy.force rng))
+let unique_tmp path = Printf.sprintf "%s.%d.%08x.tmp" path (Unix.getpid ()) (Unix.random_bits ())
 
 (* Written beside and renamed, so that a reader (or a build that crashed halfway) sees the old
    file or the new one, never a part of it. Safe for processes writing one path at once (the
@@ -252,7 +300,7 @@ let write_file_atomic path text =
     if not same then raise e
 
 (* [f] with the build directory [dir] locked (dir/snakehead.lock): two builds into the same directory
-   (say, with and without --no-debug, which share it) run one after the other, so that neither
+   (say, with and without --debug=none, which share it) run one after the other, so that neither
    compiles an object the other is writing or keys it. The lock goes with the process. A file
    system without locks (ENOLCK and the like) builds unlocked, and says so, since two builds
    into one directory are then not serialised. *)
@@ -307,16 +355,18 @@ let clang ?(exe = "clang++") ?(profile = Dev) ?(checks = false) ~debug () =
   in
   let first = match String.split_on_char '\n' (capture exe [ "--version" ]) with l :: _ -> l | [] -> "" in
   let major =
-    try
-      let k = Str.search_forward (Str.regexp "version \\([0-9]+\\)") first 0 in
-      ignore k;
-      Str.matched_group 1 first
-    with Not_found -> "x"
+    let rec version i = match Syntax.Find.first "version " first i with
+      | None -> "x"
+      | Some i ->
+        let from = i + 8 in
+        let till = Syntax.Find.run Syntax.Find.digit first from in
+        if till > from then String.sub first from (till - from) else version (i + 1) in
+    version 0
   in
   (* the build directory's name: Windows and Linux (WSL) may share a checkout, and the runtime
      module built by one clang 18 is no use to the other *)
   { kind = Clang exe; name = "clang-" ^ major ^ (if Sys.win32 then "" else "-linux"); debug; checks = checks_of ~checks ~debug profile; profile;
-    lld = find_lld ~windows_clang:true exe; static_cxx = false; small = false; separate_methods = false; cpu = None; pgo = No_profile }
+    lld = find_lld ~windows_clang:true exe; static_cxx = false; small = false; separate_methods = false; cpu = None; pgo = No_profile; debug_lines = None }
 
 (* g++ on PATH, or another (--cc gcc=PATH). Its version is the last word of the first line of
    `g++ --version` ("g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"). *)
@@ -332,7 +382,7 @@ let gcc ?(exe = "g++") ?(profile = Dev) ?(checks = false) ~debug () =
   let last = match List.rev (String.split_on_char ' ' first) with w :: _ -> w | [] -> "" in
   let major = match String.split_on_char '.' last with m :: _ when m <> "" && String.for_all (fun c -> c >= '0' && c <= '9') m -> m | _ -> "x" in
   { kind = Gcc exe; name = "gcc-" ^ major ^ (if Sys.win32 then "" else "-linux"); debug; checks = checks_of ~checks ~debug profile; profile;
-    lld = find_lld ~windows_clang:false exe; static_cxx = false; small = false; separate_methods = false; cpu = None; pgo = No_profile }
+    lld = find_lld ~windows_clang:false exe; static_cxx = false; small = false; separate_methods = false; cpu = None; pgo = No_profile; debug_lines = None }
 
 (* em++ on PATH (after emsdk_env.sh), or in $EMSDK *)
 let emscripten ?(profile = Dev) ?(checks = false) ~debug () =
@@ -345,7 +395,7 @@ let emscripten ?(profile = Dev) ?(checks = false) ~debug () =
       (* Windows: emsdk's launcher, em++.exe *)
       | Some d when Sys.win32 && Sys.file_exists (Filename.concat d "upstream/emscripten/em++.exe") -> Filename.concat d "upstream/emscripten/em++.exe"
       | _ -> failwith "em++ not found: source emsdk_env.sh first") in
-  { kind = Emscripten exe; name = "wasm"; debug; checks = checks_of ~checks ~debug profile; profile; lld = None; static_cxx = false; small = false; separate_methods = false; cpu = None; pgo = No_profile }
+  { kind = Emscripten exe; name = "wasm"; debug; checks = checks_of ~checks ~debug profile; profile; lld = None; static_cxx = false; small = false; separate_methods = false; cpu = None; pgo = No_profile; debug_lines = None }
 
 let vcvars () =
   let pf = try Sys.getenv "ProgramFiles(x86)" with Not_found -> "C:\\Program Files (x86)" in
@@ -391,7 +441,7 @@ let msvc ~build_dir ?(profile = Dev) ?(checks = false) ~debug () =
       | Some k when String.uppercase_ascii (String.sub l 0 k) = "PATH" -> String.sub l (k + 1) (String.length l - k - 1)
       | _ -> acc) "" env in
   match find_on_path path "cl.exe" with
-  | Some cl -> { kind = Msvc { cl; env }; name = "msvc"; debug; checks = checks_of ~checks ~debug profile; profile; lld = None; static_cxx = false; small = false; separate_methods = false; cpu = None; pgo = No_profile }
+  | Some cl -> { kind = Msvc { cl; env }; name = "msvc"; debug; checks = checks_of ~checks ~debug profile; profile; lld = None; static_cxx = false; small = false; separate_methods = false; cpu = None; pgo = No_profile; debug_lines = None }
   | None -> failwith "cl.exe not found after vcvars64.bat"
 
 (* -- compiling and linking -------------------------------------------------------- *)
@@ -403,16 +453,17 @@ let msvc ~build_dir ?(profile = Dev) ?(checks = false) ~debug () =
 (* [vm_flags]: what every unit of a program that holds the register VM is compiled with, its runtime too (Build) *)
 let vm_flags : string list ref = ref []
 
-(* The debug information of a unit. A release build with clang or GCC has -g1: the lines, and which call was
+(* The debug information of a unit, where --debug does not say (debug_lines). A release build with clang or GCC has -g1: the lines, and which call was
    expanded where, which is all that a fatal error's report and a profiler read; the types and variables
    of -g, of which an optimised build shows a debugger few, are a quarter of the time a release build
    takes. -g as Emscripten's em++ has no such level, and on Windows, whose report DbgHelp makes.
-   Before SNAKEHEAD_CLANG_FLAGS, so that -g there asks for all of it. *)
+   Before SNAKEHEAD_CLANG_FLAGS, so that a -g there has the last word. *)
 let debug_info t =
   if not t.debug then [] else
     match t.kind with
-    | Clang _ when Sys.win32 -> [ "-g"; "-gcodeview" ]
-    | Clang _ | Gcc _ when t.profile = Release -> [ "-g1" ]
+    | Clang _ when Sys.win32 -> [ (if t.debug_lines = Some true then "-g1" else "-g"); "-gcodeview" ]
+    | Clang _ | Gcc _ when Option.value t.debug_lines ~default:(t.profile = Release) -> [ "-g1" ]
+    | Emscripten _ when t.debug_lines = Some true -> [ "-gline-tables-only" ]
     | _ -> [ "-g" ]
 
 let extra_clang_flags () =
@@ -542,8 +593,10 @@ let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~b
 (* Compile the runtime's headers [src] into the precompiled header [pch] (clang's -include-pch;
    the header form's default): the same flags, include directories and defines as a unit of the
    program's, so that the state precompiled is the one the units read. The headers it read, the
-   system's too, are written to [pch].d. *)
-let pch_steps t ~include_dir ~extra_includes ~defines src pch =
+   system's too, are written to [pch].d. [base]: the precompiled header that this one goes on from (clang).
+   -fpch-instantiate-templates: what the headers use of the templates is instantiated here once, and not at the end of
+   each unit. *)
+let pch_steps t ~include_dir ~extra_includes ~defines ?base src pch =
   let includes = List.map (fun d -> "-I" ^ d) (include_dir :: extra_includes) @ List.map (fun d -> "-D" ^ d) defines in
   match t.kind with
   | Clang exe ->
@@ -552,7 +605,9 @@ let pch_steps t ~include_dir ~extra_includes ~defines src pch =
     let opt = List.filter (fun f -> f <> "-flto=thin") (opt_flags t) in
     [ { prog = exe; args = clang_flags @ opt @ debug_info t @ extra_clang_flags () @ debug @ includes
                    (* what the headers themselves instantiate is made here, once, and not again by each unit *)
-                   @ [ "-fpch-instantiate-templates"; "-MD"; "-MF"; pch ^ ".d"; "-x"; "c++-header"; src; "-o"; pch ]; env = None; quiet = false } ]
+                   @ [ "-fpch-instantiate-templates" ]
+                   @ (match base with Some b -> [ "-include-pch"; b; "-Wno-tautological-compare"; "-fbracket-depth=65536" ] | None -> [])
+                   @ [ "-MD"; "-MF"; pch ^ ".d"; "-x"; "c++-header"; src; "-o"; pch ]; env = None; quiet = false } ]
   | Msvc { cl; env } ->
     (* the header alone, by /FI: the source beside it is a comment *)
     let source = Filename.remove_extension src ^ ".cpp" in
@@ -630,12 +685,7 @@ let ask_native driver =
   match Hashtbl.find_opt native_cpus driver with
   | Some cpu -> cpu
   | None ->
-    let args = [| driver; "-march=native"; "-x"; "c++"; "-E"; Filename.null; "-###" |] in
-    let out, inp, err = Unix.open_process_args_full driver args (Unix.environment ()) in
-    close_out inp;
-    let said = In_channel.input_all err in
-    ignore (In_channel.input_all out);
-    ignore (Unix.close_process_full (out, inp, err));
+    let said, _ = output_of ~errors:true driver [ "-march=native"; "-x"; "c++"; "-E"; Filename.null; "-###" ] in
     let cpu = match native_cpu said with
       | Some c -> c
       | None -> Printf.sprintf "unknown %d %.6f" (Unix.getpid ()) (Unix.gettimeofday ()) in
@@ -676,9 +726,9 @@ let read_deps ?(system = false) t path =
           | _ -> acc) [] env in
       let sys_dirs = List.map (fun d -> let d = norm d in if String.ends_with ~suffix:"/" d then d else d ^ "/") sys_dirs in
       (* the strings of "Includes": [ ... ], with JSON's escapes *)
-      (match Str.search_forward (Str.regexp "\"Includes\"") text 0 with
-       | exception Not_found -> []
-       | start ->
+      (match Syntax.Find.first "\"Includes\"" text 0 with
+       | None -> []
+       | Some start ->
          let n = String.length text in
          let i = ref (String.index_from text start '[' + 1) in
          let out = ref [] in
@@ -699,9 +749,9 @@ let read_deps ?(system = false) t path =
     | Clang _ | Gcc _ | Emscripten _ ->
       (* "obj.o: a.cpp b.hpp <backslash><newline> c.hpp": the target dropped, the words split on
          white space, a space escaped by a backslash kept, a line continuation a space *)
-      let after = match Str.search_forward (Str.regexp ": ") text 0 with
-        | k -> String.sub text (k + 2) (String.length text - k - 2)
-        | exception Not_found -> "" in
+      let after = match Syntax.Find.first ": " text 0 with
+        | Some k -> String.sub text (k + 2) (String.length text - k - 2)
+        | None -> "" in
       let toks = ref [] and b = Buffer.create 64 in
       let flush () = if Buffer.length b > 0 then (toks := Buffer.contents b :: !toks; Buffer.clear b) in
       let n = String.length after in
@@ -829,12 +879,21 @@ let link_command ?(note = false) ?cache ?(as_needed = []) ?(output = Program) t 
        runtime. lld names an entry by everything it is made from, writes it beside and renames it, and
        prunes the directory itself, at most every 20 minutes: what no link has used for 14 days, then
        the oldest past 1 GB *)
-    let cache = match cache with Some c -> c | None -> Filename.concat (Filename.dirname exe) "thinlto-cache" in
+    let beside = Filename.concat (Filename.dirname exe) "thinlto-cache" in
+    let cache = match cache with Some c -> c | None -> beside in
+    (* (lld-link reads its arguments in the system's code page and takes them for UTF-8: a directory whose name has a letter that is
+       not ASCII, as the user's own may, is another to it, and the cache's pruning then ends it. So the cache is beside the executable,
+       whose path is usually relative, or there is none) *)
+    let readable p = not Sys.win32 || String.for_all (fun c -> Char.code c < 128) p in
+    let cache = if readable cache then Some cache else if readable beside then Some beside else None in
     let policy = "prune_interval=20m:prune_after=336h:cache_size_bytes=1g" in
-    let lto_cache =
-      if Sys.win32 then [ "-Wl,/lldltocache:" ^ cache; "-Wl,/lldltocachepolicy:" ^ policy ]
-      else [ "-Wl,--thinlto-cache-dir=" ^ cache; "-Wl,--thinlto-cache-policy=" ^ policy ] in
-    let lto_args = if lto t then [ "-flto=thin"; "-O3" ] @ lto_cache @ (if t.debug then [ no_tail_merge_lld ] else []) else [] in
+    let lto_cache = match cache with
+      | None -> []
+      | Some cache when Sys.win32 -> [ "-Wl,/lldltocache:" ^ cache; "-Wl,/lldltocachepolicy:" ^ policy ]
+      | Some cache -> [ "-Wl,--thinlto-cache-dir=" ^ cache; "-Wl,--thinlto-cache-policy=" ^ policy ] in
+    (* (LLVM's check of its own work, a twentieth of the time) *)
+    let no_verify = if Sys.win32 || not (Lazy.force elf) then [] else [ "-Wl,--disable-verify" ] in
+    let lto_args = if lto t then [ "-flto=thin"; "-O3" ] @ no_verify @ lto_cache @ (if t.debug then [ no_tail_merge_lld ] else []) else [] in
     let pulls =
       if undefined = [] || not (Lazy.force elf) then []
       else
@@ -924,7 +983,7 @@ let write_manifest exe =
   </application>
 </assembly>
 |} in
-  Out_channel.with_open_bin (manifest_file exe) (fun oc -> Out_channel.output_string oc text)
+  Out_channel.with_open_bin (manifest_file exe) (fun oc -> output_string oc text)
 
 let link ?cache ?output t ?(libraries = []) ?(undefined = []) ?(as_needed = []) objs exe =
   (match t.kind with Msvc _ -> write_manifest exe | _ -> ());

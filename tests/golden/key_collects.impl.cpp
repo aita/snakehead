@@ -48,12 +48,12 @@ std::int64_t junk(std::int64_t n)
 // L20: def text_key(x: Item) -> str:
 SNK_SMALL str text_key(Item* x)
 {
-    SNK_DEF("text_key", 20, str);  SNK_ROOTS(x, (str) value_1);
+    SNK_DEF("text_key", 20, str);  SNK_ROOTS(x);
 
     key_collects::junk(3);  SNK_CHECK_GC(21);
     // L22: return x.name + "/" + str(x.rank)
     str value_1 = py::format(x->name, "/", x->rank);
-            SNK_KEEP(value_1); SNK_DROP(x); SNK_CHECK_GC(22);
+            SNK_DROP(x); SNK_CHECK(22); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -95,10 +95,10 @@ str lambda_closure_0::operator()(Item* x)
     std::int64_t mod64_1{};
     SNK_REQUIRE(py::mod64(x->rank, py::len(table).value(), mod64_1), 35);
     str item_1{};
-    SNK_REQUIRE(table.item(mod64_1, item_1), 35);  SNK_ROOTS(item_1, (str) value_1);
+    SNK_REQUIRE(table.item(mod64_1, item_1), 35);  SNK_ROOTS(item_1);
     std::int64_t junk_1 = key_collects::junk(2);  SNK_CHECK_GC(35);
     str value_1 = py::format(item_1, junk_1);
-            SNK_KEEP(value_1); SNK_DROP(item_1); SNK_CHECK_GC(35);
+            SNK_DROP(item_1); SNK_CHECK(35); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -121,12 +121,12 @@ fn<str(Item*)> with_capture(str prefix, std::int64_t n)
 // L38: def raising(x: Item) -> str:
 str raising(Item* x)
 {
-    SNK_DEF("raising", 38, str);  SNK_ROOTS(x, (str) value_1);
+    SNK_DEF("raising", 38, str);  SNK_ROOTS(x);
 
     key_collects::junk(2);  SNK_CHECK_GC(39);
     if (x->rank == 5) {
         // L41: raise ValueError("rank " + str(x.rank))
-        str value_1 = py::format("rank ", x->rank);  SNK_KEEP(value_1); SNK_CHECK_GC(41);
+        str value_1 = py::format("rank ", x->rank);  SNK_CHECK(41); SNK_GC_WITH(value_1);
         SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 41);
     }
     return x->name + "!";
@@ -134,13 +134,13 @@ str raising(Item* x)
 
 str key_closure_1::operator()(Item* x)
 {
-    SNK_DEF("key", 50, str);  SNK_ROOTS(x, (str) value_1);
+    SNK_DEF("key", 50, str);
 
-    if (x->rank == 3) {
+    if (x->rank == 3) {  SNK_ROOTS(x);
         // L52: xs.append(Item("late" + str(junk(2)), 99))
         std::int64_t junk_1 = key_collects::junk(2);  SNK_CHECK_GC(52);
-        str value_1 = py::format("late", junk_1);  SNK_KEEP(value_1); SNK_CHECK_GC(52);
-        xs.append(py::init(py::make<Item>(), value_1, 99));  SNK_DROP(value_1);
+        str value_1 = py::format("late", junk_1);  SNK_CHECK(52); SNK_GC_WITH(value_1);
+        xs.append(py::init(py::make<Item>(), value_1, 99));
     }
     return x->name + "?";
 }
@@ -152,7 +152,7 @@ str adding(list<Item*> xs)
 
     str result = {};
     bool returning = false;
-    fn<str(Item*)> key = key_closure_1{xs};  SNK_ROOTS(xs, result, key, (str) tmp_1);
+    fn<str(Item*)> key = key_closure_1{xs};  SNK_ROOTS(xs, result, (str) tmp_1);
 
     SNK_TRY {
         xs.sort_by(key, false);  SNK_CHECK_GC(56);
@@ -207,7 +207,7 @@ Int rounds(std::int64_t n)
 
 std::pair<str, Int> lambda_closure_3::operator()(Item* x)
 {
-    SNK_DEF("<lambda>", 79, std::pair<str, Int>);  SNK_ROOTS(x);
+    SNK_DEF("<lambda>", 79, std::pair<str, Int>);
 
     return {x->name.slice(1, py::int_constant<std::int64_t{9223372036854775807}>()) + "z", x->rank};
 }
@@ -226,34 +226,34 @@ Int lambda_closure_4::operator()(Int v)
 
 str lambda_closure_5::operator()(str s)
 {
-    SNK_DEF("<lambda>", 84, str);  SNK_ROOTS(s, (str) value_1, (str) value_2);
+    SNK_DEF("<lambda>", 84, str);
 
     // L84: s * 3 + str(junk(2))
-    str value_1 = s * 3;  SNK_KEEP(value_1); SNK_DROP(s); SNK_CHECK_GC(84);
+    str value_1 = s * 3;  SNK_CHECK(84); SNK_GC_WITH(s, value_1);  SNK_ROOTS(value_1);
     std::int64_t junk_1 = key_collects::junk(2);  SNK_CHECK(84);
     str value_2 = py::format(value_1, junk_1);
-            SNK_KEEP(value_2); SNK_DROP(value_1); SNK_CHECK_GC(84);
+            SNK_DROP(value_1); SNK_CHECK(84); SNK_GC_WITH(value_2);
     return value_2;
 }
 
 str lambda_closure_6::operator()(str s)
 {
-    SNK_DEF("<lambda>", 85, str);  SNK_ROOTS(s, (str) value_1);
+    SNK_DEF("<lambda>", 85, str);  SNK_ROOTS(s);
 
     // L85: s + str(junk(2))
     std::int64_t junk_1 = key_collects::junk(2);  SNK_CHECK_GC(85);
-    str value_1 = py::format(s, junk_1);  SNK_KEEP(value_1); SNK_DROP(s); SNK_CHECK_GC(85);
+    str value_1 = py::format(s, junk_1);  SNK_DROP(s); SNK_CHECK(85); SNK_GC_WITH(value_1);
     return value_1;
 }
 
 str lambda_closure_7::operator()(Int i)
 {
-    SNK_DEF("<lambda>", 98, str);  SNK_ROOTS((Int) tmp_1, (str) value_1);
+    SNK_DEF("<lambda>", 98, str);
 
     // L98: str(i) + str(junk(1))
-    Int tmp_1 = py::int_text(i);  SNK_KEEP(tmp_1); SNK_CHECK_GC(98);
+    Int tmp_1 = py::int_text(i);  SNK_CHECK(98); SNK_GC_WITH(i, tmp_1);  SNK_ROOTS(tmp_1);
     std::int64_t junk_1 = key_collects::junk(1);  SNK_CHECK(98);
-    str value_1 = py::format(tmp_1, junk_1);  SNK_KEEP(value_1); SNK_CHECK_GC(98);
+    str value_1 = py::format(tmp_1, junk_1);  SNK_CHECK(98); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -262,10 +262,10 @@ str lambda_closure_8::operator()(list<Int> v)
     SNK_DEF("<lambda>", 98, str);
 
     // L98: "".join([str(i) for i in sorted(v, key=lambda i: str(i) + str(junk(1)))])
-    list<str> comp = list<str>::to_fill();  SNK_ROOTS(comp, (list<Int>) tmp_1, (Int) i);
+    list<str> comp = list<str>::to_fill();  SNK_ROOTS(comp, (list<Int>) tmp_1);
     list<Int> tmp_1 = py::sorted_by(v, lambda_closure_7{}, false);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(98);
-    for (Int i : tmp_1) {  SNK_KEEP(i); SNK_GC_POLL(98);
+    for (Int i : tmp_1) {  SNK_GC_WITH(i); SNK_POLL(98);
         str tmp_2 = py::to_str(i);  SNK_CHECK(98);
         comp.append(tmp_2);
     }
@@ -277,13 +277,11 @@ str lambda_closure_8::operator()(list<Int> v)
 void main()
 {
     SNK_DEF("main", 73, void);
-    SNK_ROOTS((list<Item*>) xs, (list<Item*>) tmp_1, (list<Item*>) fresh_2, (list<Item*>) tmp_2,
-            (list<Int>) tmp_3, (Item*) tmp_4, (Item*) tmp_5, (list<Item*>) fresh_6, (Item*) tmp_6,
-            (str) tmp_7, (str) value_1, (str) value_2, (str) value_3, (str) tmp_8, (str) value_4,
-            (Item*) snk_u_7, (str) value_5, (Item*) snk_u_8, (Item*) tmp_9, (list<Item*>) ys,
-            (str) print_arg1, (Item*) tmp_10, (list<list<Int>>) nested);
+    SNK_ROOTS((list<Item*>) xs, (list<Item*>) fresh_2, (list<Item*>) fresh_6, (str) value_1,
+            (str) value_2, (Item*) snk_u_7, (Item*) snk_u_8, (Item*) tmp_9, (list<Item*>) ys,
+            (str) print_arg1, (Item*) tmp_10);
 
-    list<Item*> xs = key_collects::fresh(12);  SNK_KEEP(xs); SNK_CHECK_GC(74);
+    list<Item*> xs = key_collects::fresh(12);  SNK_KEEP(xs); SNK_CHECK(74);
     xs.sort_by(key_collects::text_key, false);  SNK_CHECK_GC(75);
     // L76: print(names(xs))
     str names_1 = key_collects::names(xs);  SNK_CHECK(76);
@@ -295,15 +293,15 @@ void main()
     // L79: print(names(sorted(fresh(9), key=lambda x: (x.name[1:] + "z", x.rank))))
     list<Item*> fresh_1 = key_collects::fresh(9);  SNK_CHECK(79);
     list<Item*> tmp_1 = py::sorted_by(fresh_1, lambda_closure_3{}, false);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(79);
-    str names_3 = key_collects::names(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(79);
+            SNK_CHECK(79); SNK_GC_WITH(tmp_1);
+    str names_3 = key_collects::names(tmp_1);  SNK_CHECK(79);
     py::print(names_3);  SNK_CHECK_GC(79);
     // L80: print(names(sorted(fresh(9), key=with_capture("p", 4))))
     list<Item*> fresh_2 = key_collects::fresh(9);  SNK_KEEP(fresh_2); SNK_CHECK(80);
     fn<str(Item*)> with_capture_1 = key_collects::with_capture("p", 4);  SNK_CHECK(80);
     list<Item*> tmp_2 = py::sorted_by(fresh_2, with_capture_1, false);
-            SNK_KEEP(tmp_2); SNK_DROP(fresh_2); SNK_CHECK_GC(80);
-    str names_4 = key_collects::names(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(80);
+            SNK_DROP(fresh_2); SNK_CHECK(80); SNK_GC_WITH(tmp_2);
+    str names_4 = key_collects::names(tmp_2);  SNK_CHECK(80);
     py::print(names_4);  SNK_CHECK_GC(80);
     // L81: print(names(ordered(fresh(8), text_key)))
     list<Item*> fresh_3 = key_collects::fresh(8);  SNK_CHECK(81);
@@ -321,29 +319,29 @@ void main()
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             -3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }())};
     fn<Int(Int)> snk_u_1 = lambda_closure_4{};
-    list<Int> tmp_3 = py::sorted_by(snk_u, snk_u_1, false);  SNK_KEEP(tmp_3); SNK_CHECK_GC(82);
-    py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(82);
+    list<Int> tmp_3 = py::sorted_by(snk_u, snk_u_1, false);  SNK_CHECK(82); SNK_GC_WITH(tmp_3);
+    py::print(tmp_3);  SNK_CHECK_GC(82);
     // L83: print(min(fresh(10), key=text_key).rank, max(fresh(10), key=text_key).rank)
     list<Item*> fresh_4 = key_collects::fresh(10);  SNK_CHECK(83);
     Item* tmp_4 = py::list_min_by(fresh_4, key_collects::text_key);
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(83);
-    std::int64_t snk_u_2 = tmp_4->rank;  SNK_DROP(tmp_4);
+            SNK_CHECK(83); SNK_GC_WITH(tmp_4);
+    std::int64_t snk_u_2 = tmp_4->rank;
     list<Item*> fresh_5 = key_collects::fresh(10);  SNK_CHECK(83);
     Item* tmp_5 = py::list_max_by(fresh_5, key_collects::text_key);
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(83);
-    std::int64_t snk_u_3 = tmp_5->rank;  SNK_DROP(tmp_5);
+            SNK_CHECK(83); SNK_GC_WITH(tmp_5);
+    std::int64_t snk_u_3 = tmp_5->rank;
     py::print(snk_u_2, snk_u_3);  SNK_CHECK_GC(83);
     // L84: print(min(fresh(10), key=with_capture("q", 3)).rank, max(["b", "aa", "c"], key=lambda s:
     //         s * 3 + str(junk(2))))
     list<Item*> fresh_6 = key_collects::fresh(10);  SNK_KEEP(fresh_6); SNK_CHECK(84);
     fn<str(Item*)> with_capture_2 = key_collects::with_capture("q", 3);  SNK_CHECK(84);
     Item* tmp_6 = py::list_min_by(fresh_6, with_capture_2);
-            SNK_KEEP(tmp_6); SNK_DROP(fresh_6); SNK_CHECK_GC(84);
-    std::int64_t snk_u_4 = tmp_6->rank;  SNK_DROP(tmp_6);
+            SNK_DROP(fresh_6); SNK_CHECK(84); SNK_GC_WITH(tmp_6);
+    std::int64_t snk_u_4 = tmp_6->rank;
     list<str> snk_u_5 = list<str>{"b", "aa", "c"};
     fn<str(str)> snk_u_6 = lambda_closure_5{};
-    str tmp_7 = py::list_max_by(snk_u_5, snk_u_6);  SNK_KEEP(tmp_7); SNK_CHECK_GC(84);
-    py::print(snk_u_4, tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(84);
+    str tmp_7 = py::list_max_by(snk_u_5, snk_u_6);  SNK_CHECK(84); SNK_GC_WITH(tmp_7);
+    py::print(snk_u_4, tmp_7);  SNK_CHECK_GC(84);
     // L85: print(min("x" + str(junk(1)), "a" + str(junk(2)), "m" + str(junk(3)), key=lambda s: s +
     //         str(junk(2))))
     std::int64_t junk_1 = key_collects::junk(1);  SNK_CHECK(85);
@@ -351,18 +349,18 @@ void main()
     std::int64_t junk_2 = key_collects::junk(2);  SNK_CHECK(85);
     str value_2 = py::format("a", junk_2);  SNK_KEEP(value_2); SNK_CHECK_GC(85);
     std::int64_t junk_3 = key_collects::junk(3);  SNK_CHECK(85);
-    str value_3 = py::format("m", junk_3);  SNK_KEEP(value_3); SNK_CHECK_GC(85);
+    str value_3 = py::format("m", junk_3);  SNK_CHECK(85); SNK_GC_WITH(value_3);
     str tmp_8 = py::min_by(lambda_closure_6{}, value_1, value_2, value_3);
-            SNK_KEEP(tmp_8); SNK_DROP(value_1, value_2, value_3); SNK_CHECK_GC(85);
-    py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(85);
+            SNK_DROP(value_1, value_2); SNK_CHECK(85); SNK_GC_WITH(tmp_8);
+    py::print(tmp_8);  SNK_CHECK_GC(85);
     // L86: print(max(Item("p" + str(junk(1)), 1), Item("q" + str(junk(1)), 2), Item("o", 3),
     //         key=text_key).name)
     std::int64_t junk_4 = key_collects::junk(1);  SNK_CHECK(86);
-    str value_4 = py::format("p", junk_4);  SNK_KEEP(value_4); SNK_CHECK_GC(86);
-    Item* snk_u_7 = py::init(py::make<Item>(), value_4, 1);  SNK_KEEP(snk_u_7); SNK_DROP(value_4);
+    str value_4 = py::format("p", junk_4);  SNK_CHECK(86); SNK_GC_WITH(value_4);
+    Item* snk_u_7 = py::init(py::make<Item>(), value_4, 1);  SNK_KEEP(snk_u_7);
     std::int64_t junk_5 = key_collects::junk(1);  SNK_CHECK(86);
-    str value_5 = py::format("q", junk_5);  SNK_KEEP(value_5); SNK_CHECK_GC(86);
-    Item* snk_u_8 = py::init(py::make<Item>(), value_5, 2);  SNK_KEEP(snk_u_8); SNK_DROP(value_5);
+    str value_5 = py::format("q", junk_5);  SNK_CHECK(86); SNK_GC_WITH(value_5);
+    Item* snk_u_8 = py::init(py::make<Item>(), value_5, 2);  SNK_KEEP(snk_u_8);
     Item* tmp_9 = py::max_by(key_collects::text_key, snk_u_7, snk_u_8,
             py::init(py::make<Item>(), "o", 3));
             SNK_KEEP(tmp_9); SNK_DROP(snk_u_7, snk_u_8); SNK_CHECK_GC(86);
@@ -392,8 +390,8 @@ void main()
     list<list<Int>> snk_u_9 = list<list<Int>>{list<Int>{3, 1, 2}, list<Int>{9, 8}, list<Int>{0}};
     fn<str(list<Int>)> snk_u_10 = lambda_closure_8{};
     list<list<Int>> nested = py::sorted_by(snk_u_9, snk_u_10, false);
-            SNK_KEEP(nested); SNK_CHECK_GC(98);
-    py::print(nested);  SNK_DROP(nested); SNK_CHECK_GC(99);
+            SNK_CHECK(98); SNK_GC_WITH(nested);
+    py::print(nested);  SNK_CHECK_GC(99);
     // L100: print(rounds(60))
     Int rounds_1 = key_collects::rounds(60);  SNK_CHECK(100);
     py::print(rounds_1);  SNK_CHECK_GC(100);

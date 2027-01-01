@@ -25,22 +25,3 @@ module;
 module time;
 
 import snakehead;
-
-namespace snk::time {
-
-namespace py = snakehead;
-using py::Int;
-
-// L78: def sleep(secs: int | float, /) -> None:
-// sleep(seconds)
-//
-// Delay execution for a given number of seconds.  The argument may be
-// a floating-point number for subsecond precision.
-SNK_SMALL void sleep(std::variant<double, Int> secs)
-{
-    SNK_LIB_FRAME(void);
-
-    py::time::sleep(secs);  SNK_CHECK(78);
-}
-
-}  // namespace snk::time

@@ -72,7 +72,7 @@ Int outer();
 struct lambda_closure_1 {
     py::Cell<Int>* y;
     py::Cell<bool>* snk_h_bound_y;
-    py::Cell<Int>* base;
+    Int base;
     Int operator()();
 
     void trace_fields(py::Tracer& t) const;

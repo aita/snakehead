@@ -113,9 +113,8 @@ template <> inline void show<OSError*>(OSError* e)
     SNK_DEF("show", 4, void);
 
     static constinit const py::dyn::Site site_args_1{"args"};
-            SNK_ROOTS(e, (str) print_arg2, (str) tmp_1, (str) print_arg4, (str) tmp_2,
-                    (str) print_arg6, (Any) print_arg8, (str) print_arg10, (Any) print_arg11,
-                    (str) tmp_3, (str) print_text0);
+            SNK_ROOTS(e, (str) print_arg2, (str) print_arg4, (str) print_arg6, (Any) print_arg8,
+                    (str) print_arg10, (Any) print_arg11, (str) print_text0);
     // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str print_arg2 = py::exception_own_repr(e);  SNK_KEEP(print_arg2); SNK_CHECK_GC(5);
     str value_1;
@@ -124,8 +123,8 @@ template <> inline void show<OSError*>(OSError* e)
         str _str_1 = py::narrowed_cast<MyOs2, OSError>(e)->str_();  SNK_CHECK(5);
         value_1 = _str_1;
     } else {
-        str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
-        value_1 = tmp_1;  SNK_DROP(tmp_1);
+        str tmp_1 = py::exception_own_str(e);  SNK_CHECK(5); SNK_GC_WITH(value_1, tmp_1);
+        value_1 = tmp_1;
     }
     str print_arg4 = value_1;  SNK_KEEP(print_arg4);
     str value_2;
@@ -134,8 +133,8 @@ template <> inline void show<OSError*>(OSError* e)
         str _str_2 = py::narrowed_cast<MyOs2, OSError>(e)->str_();  SNK_CHECK(5);
         value_2 = _str_2;
     } else {
-        str tmp_2 = py::exception_own_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(5);
-        value_2 = tmp_2;  SNK_DROP(tmp_2);
+        str tmp_2 = py::exception_own_str(e);  SNK_CHECK(5); SNK_GC_WITH(value_2, tmp_2);
+        value_2 = tmp_2;
     }
     str print_arg6 = py::format(value_2);  SNK_KEEP(print_arg6); SNK_GC();
     Any print_arg8 = py::box(list<Any>{py::box(e)});  SNK_KEEP(print_arg8); SNK_GC();
@@ -149,8 +148,8 @@ template <> inline void show<OSError*>(OSError* e)
         str _str_3 = py::narrowed_cast<MyOs2, OSError>(e)->str_();  SNK_CHECK(5);
         value_3 = _str_3;
     } else {
-        str tmp_3 = py::exception_own_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(5);
-        value_3 = tmp_3;  SNK_DROP(tmp_3);
+        str tmp_3 = py::exception_own_str(e);  SNK_CHECK(5); SNK_GC_WITH(value_3, tmp_3);
+        value_3 = tmp_3;
     }
             SNK_DROP(e);
     str print_text0 = value_3;  SNK_KEEP(print_text0);
@@ -165,13 +164,13 @@ template <> inline void show<FileNotFoundError*>(FileNotFoundError* e)
     SNK_DEF("show", 4, void);
 
     static constinit const py::dyn::Site site_args_1{"args"};
-            SNK_ROOTS(e, (str) print_arg2, (str) print_arg4, (str) tmp_1, (str) print_arg6,
-                    (Any) print_arg8, (str) print_arg10, (Any) print_arg11);
+            SNK_ROOTS(e, (str) print_arg2, (str) print_arg4, (str) print_arg6, (Any) print_arg8,
+                    (str) print_arg10, (Any) print_arg11);
     // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str print_arg2 = py::exception_own_repr(e);  SNK_KEEP(print_arg2); SNK_CHECK_GC(5);
     str print_arg4 = py::exception_own_str(e);  SNK_KEEP(print_arg4); SNK_CHECK_GC(5);
-    str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
-    str print_arg6 = py::format(tmp_1);  SNK_KEEP(print_arg6); SNK_DROP(tmp_1); SNK_GC();
+    str tmp_1 = py::exception_own_str(e);  SNK_CHECK(5); SNK_GC_WITH(tmp_1);
+    str print_arg6 = py::format(tmp_1);  SNK_KEEP(print_arg6); SNK_GC();
     Any print_arg8 = py::box(list<Any>{py::box(e)});  SNK_KEEP(print_arg8); SNK_GC();
     str print_arg10 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg10); SNK_GC();
     Any print_arg11 = py::dyn::getattr(site_args_1, py::box(e));
@@ -187,13 +186,13 @@ template <> inline void show<KeyError*>(KeyError* e)
     SNK_DEF("show", 4, void);
 
     static constinit const py::dyn::Site site_args_1{"args"};
-            SNK_ROOTS(e, (str) print_arg2, (str) print_arg4, (str) tmp_1, (str) print_arg6,
-                    (Any) print_arg8, (str) print_arg10, (Any) print_arg11);
+            SNK_ROOTS(e, (str) print_arg2, (str) print_arg4, (str) print_arg6, (Any) print_arg8,
+                    (str) print_arg10, (Any) print_arg11);
     // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str print_arg2 = py::exception_own_repr(e);  SNK_KEEP(print_arg2); SNK_CHECK_GC(5);
     str print_arg4 = py::exception_own_str(e);  SNK_KEEP(print_arg4); SNK_CHECK_GC(5);
-    str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
-    str print_arg6 = py::format(tmp_1);  SNK_KEEP(print_arg6); SNK_DROP(tmp_1); SNK_GC();
+    str tmp_1 = py::exception_own_str(e);  SNK_CHECK(5); SNK_GC_WITH(tmp_1);
+    str print_arg6 = py::format(tmp_1);  SNK_KEEP(print_arg6); SNK_GC();
     Any print_arg8 = py::box(list<Any>{py::box(e)});  SNK_KEEP(print_arg8); SNK_GC();
     str print_arg10 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg10); SNK_GC();
     Any print_arg11 = py::dyn::getattr(site_args_1, py::box(e));
@@ -209,13 +208,13 @@ template <> inline void show<ValueError*>(ValueError* e)
     SNK_DEF("show", 4, void);
 
     static constinit const py::dyn::Site site_args_1{"args"};
-            SNK_ROOTS(e, (str) print_arg2, (str) print_arg4, (str) tmp_1, (str) print_arg6,
-                    (Any) print_arg8, (str) print_arg10, (Any) print_arg11);
+            SNK_ROOTS(e, (str) print_arg2, (str) print_arg4, (str) print_arg6, (Any) print_arg8,
+                    (str) print_arg10, (Any) print_arg11);
     // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str print_arg2 = py::exception_own_repr(e);  SNK_KEEP(print_arg2); SNK_CHECK_GC(5);
     str print_arg4 = py::exception_own_str(e);  SNK_KEEP(print_arg4); SNK_CHECK_GC(5);
-    str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
-    str print_arg6 = py::format(tmp_1);  SNK_KEEP(print_arg6); SNK_DROP(tmp_1); SNK_GC();
+    str tmp_1 = py::exception_own_str(e);  SNK_CHECK(5); SNK_GC_WITH(tmp_1);
+    str print_arg6 = py::format(tmp_1);  SNK_KEEP(print_arg6); SNK_GC();
     Any print_arg8 = py::box(list<Any>{py::box(e)});  SNK_KEEP(print_arg8); SNK_GC();
     str print_arg10 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg10); SNK_GC();
     Any print_arg11 = py::dyn::getattr(site_args_1, py::box(e));
@@ -252,13 +251,13 @@ template <> inline void show<Two*>(Two* e)
     SNK_DEF("show", 4, void);
 
     static constinit const py::dyn::Site site_args_1{"args"};
-            SNK_ROOTS(e, (str) print_arg2, (str) print_arg4, (str) tmp_1, (str) print_arg6,
-                    (Any) print_arg8, (str) print_arg10, (Any) print_arg11);
+            SNK_ROOTS(e, (str) print_arg2, (str) print_arg4, (str) print_arg6, (Any) print_arg8,
+                    (str) print_arg10, (Any) print_arg11);
     // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str print_arg2 = py::exception_own_repr(e);  SNK_KEEP(print_arg2); SNK_CHECK_GC(5);
     str print_arg4 = py::exception_own_str(e);  SNK_KEEP(print_arg4); SNK_CHECK_GC(5);
-    str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
-    str print_arg6 = py::format(tmp_1);  SNK_KEEP(print_arg6); SNK_DROP(tmp_1); SNK_GC();
+    str tmp_1 = py::exception_own_str(e);  SNK_CHECK(5); SNK_GC_WITH(tmp_1);
+    str print_arg6 = py::format(tmp_1);  SNK_KEEP(print_arg6); SNK_GC();
     Any print_arg8 = py::box(list<Any>{py::box(e)});  SNK_KEEP(print_arg8); SNK_GC();
     str print_arg10 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg10); SNK_GC();
     Any print_arg11 = py::dyn::getattr(site_args_1, py::box(e));
@@ -276,11 +275,11 @@ template <> inline void show<R*>(R* e)
     static constinit const py::dyn::Site site_args_1{"args"};
     // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str print_arg2 = e->repr_();
-            SNK_ROOTS(e, print_arg2, (str) print_arg4, (str) tmp_1, (str) print_arg6,
-                    (Any) print_arg8, (str) print_arg10, (Any) print_arg11);
+            SNK_ROOTS(e, print_arg2, (str) print_arg4, (str) print_arg6, (Any) print_arg8,
+                    (str) print_arg10, (Any) print_arg11);
     str print_arg4 = py::exception_own_str(e);  SNK_KEEP(print_arg4); SNK_CHECK_GC(5);
-    str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
-    str print_arg6 = py::format(tmp_1);  SNK_KEEP(print_arg6); SNK_DROP(tmp_1); SNK_GC();
+    str tmp_1 = py::exception_own_str(e);  SNK_CHECK(5); SNK_GC_WITH(tmp_1);
+    str print_arg6 = py::format(tmp_1);  SNK_KEEP(print_arg6); SNK_GC();
     Any print_arg8 = py::box(list<Any>{py::box(e)});  SNK_KEEP(print_arg8); SNK_GC();
     str print_arg10 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg10); SNK_GC();
     Any print_arg11 = py::dyn::getattr(site_args_1, py::box(e));
@@ -296,13 +295,13 @@ template <> inline void show<StopIteration*>(StopIteration* e)
     SNK_DEF("show", 4, void);
 
     static constinit const py::dyn::Site site_args_1{"args"};
-            SNK_ROOTS(e, (str) print_arg2, (str) print_arg4, (str) tmp_1, (str) print_arg6,
-                    (Any) print_arg8, (str) print_arg10, (Any) print_arg11);
+            SNK_ROOTS(e, (str) print_arg2, (str) print_arg4, (str) print_arg6, (Any) print_arg8,
+                    (str) print_arg10, (Any) print_arg11);
     // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str print_arg2 = py::exception_own_repr(e);  SNK_KEEP(print_arg2); SNK_CHECK_GC(5);
     str print_arg4 = py::exception_own_str(e);  SNK_KEEP(print_arg4); SNK_CHECK_GC(5);
-    str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
-    str print_arg6 = py::format(tmp_1);  SNK_KEEP(print_arg6); SNK_DROP(tmp_1); SNK_GC();
+    str tmp_1 = py::exception_own_str(e);  SNK_CHECK(5); SNK_GC_WITH(tmp_1);
+    str print_arg6 = py::format(tmp_1);  SNK_KEEP(print_arg6); SNK_GC();
     Any print_arg8 = py::box(list<Any>{py::box(e)});  SNK_KEEP(print_arg8); SNK_GC();
     str print_arg10 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg10); SNK_GC();
     Any print_arg11 = py::dyn::getattr(site_args_1, py::box(e));
@@ -318,13 +317,13 @@ template <> inline void show<SystemExit*>(SystemExit* e)
     SNK_DEF("show", 4, void);
 
     static constinit const py::dyn::Site site_args_1{"args"};
-            SNK_ROOTS(e, (str) print_arg2, (str) print_arg4, (str) tmp_1, (str) print_arg6,
-                    (Any) print_arg8, (str) print_arg10, (Any) print_arg11);
+            SNK_ROOTS(e, (str) print_arg2, (str) print_arg4, (str) print_arg6, (Any) print_arg8,
+                    (str) print_arg10, (Any) print_arg11);
     // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str print_arg2 = py::exception_own_repr(e);  SNK_KEEP(print_arg2); SNK_CHECK_GC(5);
     str print_arg4 = py::exception_own_str(e);  SNK_KEEP(print_arg4); SNK_CHECK_GC(5);
-    str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
-    str print_arg6 = py::format(tmp_1);  SNK_KEEP(print_arg6); SNK_DROP(tmp_1); SNK_GC();
+    str tmp_1 = py::exception_own_str(e);  SNK_CHECK(5); SNK_GC_WITH(tmp_1);
+    str print_arg6 = py::format(tmp_1);  SNK_KEEP(print_arg6); SNK_GC();
     Any print_arg8 = py::box(list<Any>{py::box(e)});  SNK_KEEP(print_arg8); SNK_GC();
     str print_arg10 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg10); SNK_GC();
     Any print_arg11 = py::dyn::getattr(site_args_1, py::box(e));
@@ -342,15 +341,14 @@ template <> inline void show<Exception*>(Exception* e)
     static constinit const py::dyn::Site site_args_1{"args"};
     // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str value_1;
-            SNK_ROOTS(e, (str) tmp_1, (str) print_arg2, (str) _str_1, (str) tmp_2, (str) print_arg4,
-                    (str) _str_2, (str) tmp_3, (str) print_arg6, (Any) print_arg8,
-                    (str) print_arg10, (Any) print_arg11, (str) tmp_4, (str) print_text0);
+            SNK_ROOTS(e, (str) print_arg2, (str) print_arg4, (str) print_arg6, (Any) print_arg8,
+                    (str) print_arg10, (Any) print_arg11, (str) print_text0);
     if (py::is<R>(e)) {
         SNK_REQUIRE((py::narrowed_ok<R, Exception>(e, nullptr)), 5);
         value_1 = py::narrowed_cast<R, Exception>(e)->repr_();
     } else {
-        str tmp_1 = py::exception_own_repr(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
-        value_1 = tmp_1;  SNK_DROP(tmp_1);
+        str tmp_1 = py::exception_own_repr(e);  SNK_CHECK(5); SNK_GC_WITH(value_1, tmp_1);
+        value_1 = tmp_1;
     }
     str print_arg2 = value_1;  SNK_KEEP(print_arg2);
     str value_3;
@@ -361,12 +359,12 @@ template <> inline void show<Exception*>(Exception* e)
         str value_4;
         if (py::is<MyOs2>(e)) {
             SNK_REQUIRE((py::narrowed_ok<MyOs2, Exception>(e, nullptr)), 5);
-            str _str_1 = py::narrowed_cast<MyOs2, Exception>(e)->str_();
-                    SNK_KEEP(_str_1); SNK_CHECK_GC(5);
-            value_4 = _str_1;  SNK_DROP(_str_1);
+            str _str_1 = py::narrowed_cast<MyOs2, Exception>(e)->str_();  SNK_CHECK(5);
+            value_4 = _str_1;
         } else {
-            str tmp_2 = py::exception_own_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(5);
-            value_4 = tmp_2;  SNK_DROP(tmp_2);
+            str tmp_2 = py::exception_own_str(e);
+                    SNK_CHECK(5); SNK_GC_WITH(value_3, value_4, tmp_2);
+            value_4 = tmp_2;
         }
         value_3 = value_4;
     }
@@ -379,12 +377,12 @@ template <> inline void show<Exception*>(Exception* e)
         str value_7;
         if (py::is<MyOs2>(e)) {
             SNK_REQUIRE((py::narrowed_ok<MyOs2, Exception>(e, nullptr)), 5);
-            str _str_2 = py::narrowed_cast<MyOs2, Exception>(e)->str_();
-                    SNK_KEEP(_str_2); SNK_CHECK_GC(5);
-            value_7 = _str_2;  SNK_DROP(_str_2);
+            str _str_2 = py::narrowed_cast<MyOs2, Exception>(e)->str_();  SNK_CHECK(5);
+            value_7 = _str_2;
         } else {
-            str tmp_3 = py::exception_own_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(5);
-            value_7 = tmp_3;  SNK_DROP(tmp_3);
+            str tmp_3 = py::exception_own_str(e);
+                    SNK_CHECK(5); SNK_GC_WITH(value_6, value_7, tmp_3);
+            value_7 = tmp_3;
         }
         value_6 = value_7;
     }
@@ -405,8 +403,9 @@ template <> inline void show<Exception*>(Exception* e)
             str _str_3 = py::narrowed_cast<MyOs2, Exception>(e)->str_();  SNK_CHECK(5);
             value_10 = _str_3;
         } else {
-            str tmp_4 = py::exception_own_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(5);
-            value_10 = tmp_4;  SNK_DROP(tmp_4);
+            str tmp_4 = py::exception_own_str(e);
+                    SNK_CHECK(5); SNK_GC_WITH(value_9, value_10, tmp_4);
+            value_10 = tmp_4;
         }
         value_9 = value_10;
     }
@@ -423,13 +422,13 @@ template <> inline void show<py::SyntaxError*>(py::SyntaxError* e)
     SNK_DEF("show", 4, void);
 
     static constinit const py::dyn::Site site_args_1{"args"};
-            SNK_ROOTS(e, (str) print_arg2, (str) print_arg4, (str) tmp_1, (str) print_arg6,
-                    (Any) print_arg8, (str) print_arg10, (Any) print_arg11);
+            SNK_ROOTS(e, (str) print_arg2, (str) print_arg4, (str) print_arg6, (Any) print_arg8,
+                    (str) print_arg10, (Any) print_arg11);
     // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str print_arg2 = py::exception_own_repr(e);  SNK_KEEP(print_arg2); SNK_CHECK_GC(5);
     str print_arg4 = py::exception_own_str(e);  SNK_KEEP(print_arg4); SNK_CHECK_GC(5);
-    str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
-    str print_arg6 = py::format(tmp_1);  SNK_KEEP(print_arg6); SNK_DROP(tmp_1); SNK_GC();
+    str tmp_1 = py::exception_own_str(e);  SNK_CHECK(5); SNK_GC_WITH(tmp_1);
+    str print_arg6 = py::format(tmp_1);  SNK_KEEP(print_arg6); SNK_GC();
     Any print_arg8 = py::box(list<Any>{py::box(e)});  SNK_KEEP(print_arg8); SNK_GC();
     str print_arg10 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg10); SNK_GC();
     Any print_arg11 = py::dyn::getattr(site_args_1, py::box(e));
@@ -445,13 +444,13 @@ template <> inline void show<AttributeError*>(AttributeError* e)
     SNK_DEF("show", 4, void);
 
     static constinit const py::dyn::Site site_args_1{"args"};
-            SNK_ROOTS(e, (str) print_arg2, (str) print_arg4, (str) tmp_1, (str) print_arg6,
-                    (Any) print_arg8, (str) print_arg10, (Any) print_arg11);
+            SNK_ROOTS(e, (str) print_arg2, (str) print_arg4, (str) print_arg6, (Any) print_arg8,
+                    (str) print_arg10, (Any) print_arg11);
     // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str print_arg2 = py::exception_own_repr(e);  SNK_KEEP(print_arg2); SNK_CHECK_GC(5);
     str print_arg4 = py::exception_own_str(e);  SNK_KEEP(print_arg4); SNK_CHECK_GC(5);
-    str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
-    str print_arg6 = py::format(tmp_1);  SNK_KEEP(print_arg6); SNK_DROP(tmp_1); SNK_GC();
+    str tmp_1 = py::exception_own_str(e);  SNK_CHECK(5); SNK_GC_WITH(tmp_1);
+    str print_arg6 = py::format(tmp_1);  SNK_KEEP(print_arg6); SNK_GC();
     Any print_arg8 = py::box(list<Any>{py::box(e)});  SNK_KEEP(print_arg8); SNK_GC();
     str print_arg10 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg10); SNK_GC();
     Any print_arg11 = py::dyn::getattr(site_args_1, py::box(e));
@@ -467,13 +466,13 @@ template <> inline void show<PermissionError*>(PermissionError* e)
     SNK_DEF("show", 4, void);
 
     static constinit const py::dyn::Site site_args_1{"args"};
-            SNK_ROOTS(e, (str) print_arg2, (str) print_arg4, (str) tmp_1, (str) print_arg6,
-                    (Any) print_arg8, (str) print_arg10, (Any) print_arg11);
+            SNK_ROOTS(e, (str) print_arg2, (str) print_arg4, (str) print_arg6, (Any) print_arg8,
+                    (str) print_arg10, (Any) print_arg11);
     // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str print_arg2 = py::exception_own_repr(e);  SNK_KEEP(print_arg2); SNK_CHECK_GC(5);
     str print_arg4 = py::exception_own_str(e);  SNK_KEEP(print_arg4); SNK_CHECK_GC(5);
-    str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
-    str print_arg6 = py::format(tmp_1);  SNK_KEEP(print_arg6); SNK_DROP(tmp_1); SNK_GC();
+    str tmp_1 = py::exception_own_str(e);  SNK_CHECK(5); SNK_GC_WITH(tmp_1);
+    str print_arg6 = py::format(tmp_1);  SNK_KEEP(print_arg6); SNK_GC();
     Any print_arg8 = py::box(list<Any>{py::box(e)});  SNK_KEEP(print_arg8); SNK_GC();
     str print_arg10 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg10); SNK_GC();
     Any print_arg11 = py::dyn::getattr(site_args_1, py::box(e));
@@ -489,13 +488,13 @@ template <> inline void show<MyOs*>(MyOs* e)
     SNK_DEF("show", 4, void);
 
     static constinit const py::dyn::Site site_args_1{"args"};
-            SNK_ROOTS(e, (str) print_arg2, (str) print_arg4, (str) tmp_1, (str) print_arg6,
-                    (Any) print_arg8, (str) print_arg10, (Any) print_arg11);
+            SNK_ROOTS(e, (str) print_arg2, (str) print_arg4, (str) print_arg6, (Any) print_arg8,
+                    (str) print_arg10, (Any) print_arg11);
     // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str print_arg2 = py::exception_own_repr(e);  SNK_KEEP(print_arg2); SNK_CHECK_GC(5);
     str print_arg4 = py::exception_own_str(e);  SNK_KEEP(print_arg4); SNK_CHECK_GC(5);
-    str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
-    str print_arg6 = py::format(tmp_1);  SNK_KEEP(print_arg6); SNK_DROP(tmp_1); SNK_GC();
+    str tmp_1 = py::exception_own_str(e);  SNK_CHECK(5); SNK_GC_WITH(tmp_1);
+    str print_arg6 = py::format(tmp_1);  SNK_KEEP(print_arg6); SNK_GC();
     Any print_arg8 = py::box(list<Any>{py::box(e)});  SNK_KEEP(print_arg8); SNK_GC();
     str print_arg10 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg10); SNK_GC();
     Any print_arg11 = py::dyn::getattr(site_args_1, py::box(e));
@@ -533,13 +532,13 @@ template <> inline void show<K2*>(K2* e)
     SNK_DEF("show", 4, void);
 
     static constinit const py::dyn::Site site_args_1{"args"};
-            SNK_ROOTS(e, (str) print_arg2, (str) print_arg4, (str) tmp_1, (str) print_arg6,
-                    (Any) print_arg8, (str) print_arg10, (Any) print_arg11);
+            SNK_ROOTS(e, (str) print_arg2, (str) print_arg4, (str) print_arg6, (Any) print_arg8,
+                    (str) print_arg10, (Any) print_arg11);
     // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str print_arg2 = py::exception_own_repr(e);  SNK_KEEP(print_arg2); SNK_CHECK_GC(5);
     str print_arg4 = py::exception_own_str(e);  SNK_KEEP(print_arg4); SNK_CHECK_GC(5);
-    str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
-    str print_arg6 = py::format(tmp_1);  SNK_KEEP(print_arg6); SNK_DROP(tmp_1); SNK_GC();
+    str tmp_1 = py::exception_own_str(e);  SNK_CHECK(5); SNK_GC_WITH(tmp_1);
+    str print_arg6 = py::format(tmp_1);  SNK_KEEP(print_arg6); SNK_GC();
     Any print_arg8 = py::box(list<Any>{py::box(e)});  SNK_KEEP(print_arg8); SNK_GC();
     str print_arg10 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg10); SNK_GC();
     Any print_arg11 = py::dyn::getattr(site_args_1, py::box(e));
@@ -555,6 +554,7 @@ void t(fn<Any()> f);
 
 // L36: lambda:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -562,6 +562,7 @@ struct lambda_closure_0 {
 
 // L37: lambda:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -569,6 +570,7 @@ struct lambda_closure_1 {
 
 // L37: lambda:
 struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -576,6 +578,7 @@ struct lambda_closure_2 {
 
 // L37: lambda:
 struct lambda_closure_3 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -583,6 +586,7 @@ struct lambda_closure_3 {
 
 // L38: lambda:
 struct lambda_closure_4 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -590,6 +594,7 @@ struct lambda_closure_4 {
 
 // L39: lambda:
 struct lambda_closure_5 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -597,6 +602,7 @@ struct lambda_closure_5 {
 
 // L39: lambda:
 struct lambda_closure_6 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -604,6 +610,7 @@ struct lambda_closure_6 {
 
 // L39: lambda:
 struct lambda_closure_7 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;

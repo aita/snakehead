@@ -212,6 +212,7 @@ std::variant<bool, str> less(Maybe* a, Maybe* b);
 //         [j.n for j in sorted(jobs)], max(jobs).n, min(Job(5), Job(4)).n, Job(1) == Job(1))
 //         print(less(Maybe(1), Maybe(2)), less(Maybe(1), None)) class Countdown:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     bool operator()(Job* snk_h_left, Job* snk_h_right);
 
     void trace_fields(py::Tracer&) const;
@@ -221,6 +222,7 @@ struct lambda_closure_0 {
 //         sorted(jobs)], max(jobs).n, min(Job(5), Job(4)).n, Job(1) == Job(1)) print(less(Maybe(1),
 //         Maybe(2)), less(Maybe(1), None)) class Countdown:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     bool operator()(Job* snk_h_left, Job* snk_h_right);
 
     void trace_fields(py::Tracer&) const;
@@ -230,6 +232,7 @@ struct lambda_closure_1 {
 //         Job(4)).n, Job(1) == Job(1)) print(less(Maybe(1), Maybe(2)), less(Maybe(1), None)) class
 //         Countdown:
 struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
     bool operator()(Job* snk_h_left, Job* snk_h_right);
 
     void trace_fields(py::Tracer&) const;
@@ -237,6 +240,7 @@ struct lambda_closure_2 {
 
 // L78: orted(jobs)
 struct lambda_closure_3 {
+    static constexpr bool made_anew = true;
     bool operator()(Job* snk_h_left, Job* snk_h_right);
 
     void trace_fields(py::Tracer&) const;
@@ -244,6 +248,7 @@ struct lambda_closure_3 {
 
 // L78: ax(jobs).n
 struct lambda_closure_4 {
+    static constexpr bool made_anew = true;
     bool operator()(Job* snk_h_left, Job* snk_h_right);
 
     void trace_fields(py::Tracer&) const;
@@ -251,6 +256,7 @@ struct lambda_closure_4 {
 
 // L78: in(Job(5), Job(4)).n
 struct lambda_closure_5 {
+    static constexpr bool made_anew = true;
     bool operator()(Job* snk_h_left, Job* snk_h_right);
 
     void trace_fields(py::Tracer&) const;
@@ -264,6 +270,7 @@ SNK_SMALL Int apply(fn<Int(Int)> g, Int x);
 
 // L103: lambda n:
 struct lambda_closure_6 {
+    static constexpr bool made_anew = true;
     Int operator()(Int n);
 
     void trace_fields(py::Tracer&) const;
@@ -280,6 +287,7 @@ struct lambda_closure_7 {
 
 // L107: lambda n:
 struct lambda_closure_8 {
+    static constexpr bool made_anew = true;
     Int operator()(Int n);
 
     void trace_fields(py::Tracer&) const;
@@ -293,6 +301,7 @@ void hashes();
 
 // L130: lambda n:
 struct lambda_closure_9 {
+    static constexpr bool made_anew = true;
     Any operator()(Any n);
 
     void trace_fields(py::Tracer&) const;
@@ -300,6 +309,7 @@ struct lambda_closure_9 {
 
 // L130: lambda n:
 struct lambda_closure_10 {
+    static constexpr bool made_anew = true;
     Any operator()(Any n);
 
     void trace_fields(py::Tracer&) const;

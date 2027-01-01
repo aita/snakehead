@@ -9,32 +9,11 @@
 
 namespace snk::registry {
 
-constexpr const char* snk_file_ = "registry.py";
-
 // L5: def __init__(self, name: str) -> None:
 void Player::init_(str name)
 {
     this->name = py::stored<str>(this, name);
     registry::REGISTRY.append(this);
-}
-
-// L10: def log(what: str) -> int:
-SNK_SMALL std::int64_t log(str what)
-{
-    registry::EVENTS.append(what);
-    return py::len(registry::EVENTS).value();
-}
-
-// L23: def bump() -> None:
-SNK_SMALL void bump()
-{
-    SNK_DEF_LEAF("bump", 23, void);
-
-    // L24: items.append(len(items) + LEVELS[2])
-    Int tmp_1 = py::len(registry::items);
-    Int item_1{};
-    SNK_REQUIRE(registry::LEVELS.item(2, item_1), 24);
-    registry::items.append(tmp_1 + item_1);
 }
 
 // registry.py's top, which the initialisation runs.
@@ -47,7 +26,6 @@ void snk_h_top()
     registry::LEVELS = py::stored_global<tuple_of<Int>>(tuple_of<Int>{1, 2, 3});
     registry::items = py::stored_global<list<Int>>(list<Int>{1, 2});
     registry::HERO = py::stored_global<Player*>(py::init_rooted(py::make<Player>(), "hero"));
-            SNK_GC();
     // L20: FIRST = log("registry")
     std::int64_t log_1 = registry::log("registry");
     registry::FIRST = py::stored_global<Int>(log_1);

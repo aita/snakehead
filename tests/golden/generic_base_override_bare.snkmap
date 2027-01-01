@@ -30,9 +30,9 @@ f 34 38 28 _put
 46 42 return key.upper() + str(value + 1)
 f 42 49 41 shown
 52 45 n = Numbers()
-65 46 n.put(1)
-67 47 t = Texts()
-70 48 t.put("a")
-72 49 print(n.xs, t.xs, Own().text("k", 1))
-f 53 76 1 <module>
-80 45 n = Numbers()
+62 46 n.put(1)
+64 47 t = Texts()
+66 48 t.put("a")
+68 49 print(n.xs, t.xs, Own().text("k", 1))
+f 53 72 1 <module>
+76 45 n = Numbers()

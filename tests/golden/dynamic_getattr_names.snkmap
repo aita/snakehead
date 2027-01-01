@@ -2,8 +2,8 @@ snakehead-sourcemap 1
 file dynamic_getattr_names.cppm dynamic_getattr_names.py
 27 4 class O:
 45 10 def getattr(o, n): return "inner " + n
-64 15 def k(o, name): return [getattr(o, name) for getattr in (lambda o, n: n,)]
-74 8 print(f(O(), "a", lambda o, n: (n, 0)))
+65 15 def k(o, name): return [getattr(o, name) for getattr in (lambda o, n: n,)]
+76 8 print(f(O(), "a", lambda o, n: (n, 0)))
 file dynamic_getattr_names.impl.cpp dynamic_getattr_names.py
 25 6 def __init__(self): self.a = 5
 31 7 def f(o, name, getattr): return getattr(o, name)
@@ -11,22 +11,22 @@ f 32 39 7 f
 41 10 def getattr(o, n): return "inner " + n
 47 9 def g(o, name):
 51 10 def getattr(o, n): return "inner " + n
-53 11 return getattr(o, name)
-f 48 55 9 g
-58 13 def h(o, name): return getattr(o, name)
-f 59 66 13 h
-f 76 84 13 h
-86 15 def k(o, name): return [getattr(o, name) for getattr in (lambda o, n: n,)]
-g 104
-105 15 def k(o, name): return [getattr(o, name) for getattr in (lambda o, n: n,)]
-f 93 115 15 k
-117 8 print(f(O(), "a", lambda o, n: (n, 0)))
-138 0 
-145 5 x = 1
-148 8 print(f(O(), "a", lambda o, n: (n, 0)))
-153 12 print(g(O(), "a"))
-156 14 print(h(O(), "a"), h(O(), "x"))
-162 16 print(k(O(), "a"))
-f 139 165 1 <module>
-169 0 
-g 223
+54 11 return getattr(o, name)
+f 48 57 9 g
+60 13 def h(o, name): return getattr(o, name)
+f 61 68 13 h
+f 78 86 13 h
+88 15 def k(o, name): return [getattr(o, name) for getattr in (lambda o, n: n,)]
+g 106
+107 15 def k(o, name): return [getattr(o, name) for getattr in (lambda o, n: n,)]
+f 95 117 15 k
+119 8 print(f(O(), "a", lambda o, n: (n, 0)))
+140 0 
+146 5 x = 1
+149 8 print(f(O(), "a", lambda o, n: (n, 0)))
+156 12 print(g(O(), "a"))
+159 14 print(h(O(), "a"), h(O(), "x"))
+165 16 print(k(O(), "a"))
+f 141 168 1 <module>
+172 0 
+g 226

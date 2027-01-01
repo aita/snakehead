@@ -8,7 +8,7 @@ open Hir
 module Rewrite = Rewrite
 module Spread = Spread
 
-let rewrites : Rewrite.t list = [ Inline.rewrite; Simplify.rewrite; Literals.rewrite; Spread.rewrite; Fuse.rewrite; Concat.rewrite; Probe.rewrite; Bounds.rewrite ]
+let rewrites : Rewrite.t list = [ Inline.rewrite; Simplify.rewrite; Literals.rewrite; Spread.rewrite; Fuse_prints.rewrite; Concat.rewrite; Probe.rewrite; Bounds.rewrite ]
 
 (* -- the switches ------------------------------------------------------------------ *)
 
@@ -110,10 +110,11 @@ let run_all ~vm active (p : program) : report =
     (* a constrained generic function: its instances alone, then its body of theirs *)
     let instances = Semantic.Hold.of_instances in
     (* each function once: an instance of a constrained generic function is beside it *)
-    let seen = ref [] in
+    let seen = Hashtbl.create 64 in
     let rec func (f : func) =
-      if not (List.memq f !seen) then begin
-        seen := f :: !seen;
+      let key = func_key f in
+      if not (List.memq f (Hashtbl.find_all seen key)) then begin
+        Hashtbl.add seen key f;
         body_of f
       end
     and body_of (f : func) =
@@ -133,7 +134,7 @@ let run_all ~vm active (p : program) : report =
     List.iter func (program_funcs p);
     List.iter meth (program_meths p);
     if !any then begin
-      try Semantic.Passes.analyse_again p
+      try Semantic.Passes.analyse_again ~rewritten:true p
       with Syntax.Diag.Error (l, why) ->
         failwith (Printf.sprintf "internal error: a rewrite of the HIR made what the checker refuses (-X no-opt compiles the program): %s"
                     (Syntax.Diag.format ~file:!Syntax.Diag.file l why))
@@ -148,7 +149,7 @@ let run_all ~vm active (p : program) : report =
 (* [vm]: for the register VM, whose instructions weigh otherwise: a rewrite may leave what is
    cheaper there as it is *)
 let run ?(vm = false) (p : program) : report =
-  Fuse.for_vm := vm;
+  Fuse_prints.for_vm := vm;
   Literals.for_vm := vm;
   Hashtbl.reset Inline.sizes;
   (* (the VM's code has calls taken in of its own: Vm.Inline) *)

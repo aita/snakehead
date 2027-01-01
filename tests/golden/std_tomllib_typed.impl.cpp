@@ -33,14 +33,12 @@ void main()
     SNK_DEF("main", 7, void);
     SNK_ROOTS((dict<str, Any>) d, (Any) title, (str) tmp_1, (::snk::io::TextIOWrapper*) tmp_2,
             (::snk::io::TextIOWrapper*) f, (dict<str, Any>) loaded,
-            (::snk::io::BufferedReader*) tmp_3, (::snk::io::BufferedReader*) g,
-            (dict<str, Any>) load_1, (Int) print_arg1, (Int) print_arg2, (Int) print_arg3,
-            (str) print_arg4);
+            (::snk::io::BufferedReader*) tmp_3, (::snk::io::BufferedReader*) g, (Int) print_arg1,
+            (Int) print_arg2, (Int) print_arg3, (str) print_arg4);
 
     dict<str, Any> d = ::snk::tomllib::_parser::loads(
             "title = \"x\"\n[s]\nn = 3\nf = 2.5\nl = [1, 2]\nb = true\n",
-            ::snk::tomllib::_parser::snk_h_default_loadsZd_parse_float);
-            SNK_KEEP(d); SNK_CHECK_GC(8);
+            ::snk::tomllib::_parser::snk_h_default_loadsZd_parse_float);  SNK_KEEP(d); SNK_CHECK(8);
     // L9: title = d["title"]
     Any item_1{};
     SNK_REQUIRE(d.item("title", item_1), 9);
@@ -86,8 +84,8 @@ void main()
         // L17: loaded = tomllib.load(g)
         dict<str, Any> load_1 = ::snk::tomllib::_parser::load(py::box(g),
                 ::snk::tomllib::_parser::snk_h_default_loadZd_parse_float);
-                SNK_KEEP(load_1); SNK_CHECK_GC(17);
-        loaded = load_1;  SNK_KEEP(loaded); SNK_DROP(load_1);
+                SNK_CHECK(17); SNK_GC_WITH(load_1);
+        loaded = load_1;  SNK_KEEP(loaded);
     } SNK_END_WITH  SNK_PASS();
     py::print(py::len(loaded), loaded.contains("a"));  SNK_GC();
     ::snk::os::remove(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
@@ -115,7 +113,7 @@ void snk_h_top()
 
     ::snk::io::snk_h_init();
 
-    ::snk::os::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::os::snk_h_init();  SNK_CHECK(3);
     ::snk::tomllib::snk_h_init();  SNK_CHECK(4);
 
     std_tomllib_typed::main();  SNK_CHECK(28);

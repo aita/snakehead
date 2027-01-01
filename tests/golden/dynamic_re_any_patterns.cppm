@@ -56,6 +56,7 @@ export namespace snk::dynamic_re_any_patterns {
 
 // L13: lambda m:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any m);
 
     void trace_fields(py::Tracer&) const;
@@ -63,6 +64,7 @@ struct lambda_closure_0 {
 
 // L22: collections.deque
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()(Any snk_h_shorter_arg0, Any snk_h_shorter_arg1, Any snk_h_shorter_arg2);
 
     void trace_fields(py::Tracer&) const;

@@ -40,6 +40,10 @@ struct D : Base {
 
     // (the __init__ @dataclass generates)
     void init_(Int c = 5);
+    inline void init_fresh_(Int c = 5)
+    {
+        this->c = py::stored_fresh<Int>(this, c);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -53,6 +57,10 @@ struct E : Base {
 
     // (the __init__ @dataclass generates)
     void init_(Int c = 5);
+    inline void init_fresh_(Int c = 5)
+    {
+        this->c = py::stored_fresh<Int>(this, c);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

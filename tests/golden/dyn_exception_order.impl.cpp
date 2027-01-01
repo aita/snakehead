@@ -34,11 +34,11 @@ void Below::init_(Int n)
 
     static constinit const py::dyn::Site site_errno_1{"errno"};
     static constinit const py::dyn::Site site_filename_1{"filename"};
-    static constinit const py::dyn::Site site_errno_2{"errno"};  SNK_ROOTS(this, n);
-    this->k = py::stored<Any>(this, py::box(n));  SNK_GC();
-    if (n > 1) {
-        py::dyn::setattr(site_errno_1, py::box(this), py::box(n));  SNK_CHECK_GC(14);
-    } else {
+    static constinit const py::dyn::Site site_errno_2{"errno"};
+    this->k = py::stored<Any>(this, py::box(n));  SNK_GC_WITH(this, n);
+    if (n > 1) {  SNK_ROOTS(this, n);
+        py::dyn::setattr(site_errno_1, py::box(this), py::box(n));  SNK_DROP(n); SNK_CHECK_GC(14);
+    } else {  SNK_ROOTS(this);
         py::dyn::setattr_value(site_filename_1, py::box(this), py::box(str("f")));
                 SNK_CHECK_GC(16);
         py::dyn::setattr(site_errno_2, py::box(this), py::box(Int(4)));  SNK_CHECK_GC(17);
@@ -48,9 +48,9 @@ void Below::init_(Int n)
 // L21: def __init__(self, n):
 SNK_SMALL void End::init_(Int n)
 {
-    SNK_DEF("__init__", 21, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 21, void);
 
-    if (n != 0) {
+    if (n != 0) {  SNK_ROOTS(this);
         py::exception_set_value(this, 0, py::box(Int(1)));  SNK_GC();
     }
     this->t = py::stored<Any>(this, py::box(Int(2)));  SNK_GC();
@@ -58,11 +58,11 @@ SNK_SMALL void End::init_(Int n)
 
 Any lambda_closure_0::operator()(Any t)
 {
-    SNK_DEF("<lambda>", 33, Any);  SNK_ROOTS(t, (Any) part_none);
+    SNK_DEF("<lambda>", 33, Any);  SNK_ROOTS(t);
 
     // L33: print("mine", t)
     py::print_in_turn("mine", t);  SNK_DROP(t); SNK_CHECK_GC(33);
-    Any part_none = Any();  SNK_KEEP(part_none); SNK_GC();
+    Any part_none = Any();  SNK_GC_WITH(part_none);
     return part_none;
 }
 
@@ -73,10 +73,9 @@ void noted()
 
     static constinit const py::dyn::Site site_add_note_1{"add_note"};
     static constinit const py::dyn::Site site_add_note_2{"add_note"};
-            SNK_ROOTS((Os*) e, (Any) tmp_1);
-    Os* e = py::exception_with<Os>(py::box(str("a")));  SNK_KEEP(e); SNK_GC();
+    Os* e = py::exception_with<Os>(py::box(str("a")));  SNK_GC_WITH(e);  SNK_ROOTS(e, (Any) tmp_1);
     // L33: e.add_note = lambda t: print("mine", t)
-    Any tmp_1 = py::dyn::function(fn<Any(Any)>(lambda_closure_0{}),
+    Any tmp_1 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_0{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"t", 0, false}};
             static constexpr py::dyn::FuncInfo info{"noted.<locals>.<lambda>", ps, 1}; return &info;
@@ -91,29 +90,28 @@ void noted()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Below*) below_1, (Any) tmp_1, (Below*) below_2, (Any) tmp_2, (End*) end_1,
-            (Any) tmp_3, (End*) end_2, (Any) tmp_4, (py::shadow::ErasedWide) held, (Any) e_item_1);
+    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (py::shadow::ErasedWide) held);
 
-    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK_GC(0);
+    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK(0);
 
     // L27: for e in [Below(1), Below(3), End(0), End(5)]:
     //          print(vars(e))
     Below* below_1 = py::init_rooted(py::exception_new(py::make<Below>(), py::box(Int(1))), 1);
-            SNK_KEEP(below_1); SNK_CHECK_GC(27);
-    Any tmp_1 = py::box(below_1);  SNK_KEEP(tmp_1); SNK_DROP(below_1); SNK_GC();
+            SNK_CHECK(27); SNK_GC_WITH(below_1);
+    Any tmp_1 = py::box(below_1);  SNK_KEEP(tmp_1); SNK_GC();
     Below* below_2 = py::init_rooted(py::exception_new(py::make<Below>(), py::box(Int(3))), 3);
-            SNK_KEEP(below_2); SNK_CHECK_GC(27);
-    Any tmp_2 = py::box(below_2);  SNK_KEEP(tmp_2); SNK_DROP(below_2); SNK_GC();
+            SNK_CHECK(27); SNK_GC_WITH(below_2);
+    Any tmp_2 = py::box(below_2);  SNK_KEEP(tmp_2); SNK_GC();
     End* end_1 = py::init_rooted(py::exception_new(py::make<End>(), py::box(Int(0))), 0);
-            SNK_KEEP(end_1); SNK_CHECK_GC(27);
-    Any tmp_3 = py::box(end_1);  SNK_KEEP(tmp_3); SNK_DROP(end_1); SNK_GC();
+            SNK_CHECK(27); SNK_GC_WITH(end_1);
+    Any tmp_3 = py::box(end_1);  SNK_KEEP(tmp_3); SNK_GC();
     End* end_2 = py::init_rooted(py::exception_new(py::make<End>(), py::box(Int(5))), 5);
-            SNK_KEEP(end_2); SNK_CHECK_GC(27);
-    Any tmp_4 = py::box(end_2);  SNK_KEEP(tmp_4); SNK_DROP(end_2); SNK_GC();
+            SNK_CHECK(27); SNK_GC_WITH(end_2);
+    Any tmp_4 = py::box(end_2);  SNK_KEEP(tmp_4); SNK_GC();
     {
         auto&& held = list<Any>{tmp_1, tmp_2, tmp_3, tmp_4};  SNK_KEEP(held);
 
-        for (Any e_item_1 : held) {  SNK_KEEP(e_item_1); SNK_GC();
+        for (Any e_item_1 : held) {  SNK_GC_WITH(e_item_1);
             dyn_exception_order::e = e_item_1;  SNK_POLL(27);
 
 

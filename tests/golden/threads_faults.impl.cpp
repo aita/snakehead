@@ -31,7 +31,6 @@ void refuse(std::int64_t k)
     SNK_DEF("refuse", 9, void);
 
     Int big = py::lshift(Int(1), py::small(70 + py::mod64(k, 2)));
-            SNK_ROOTS(big, (list<Int>) tmp_1);
     if (k == 0) {
         py::load_global(threads_faults::LIST).insert(big, 1);  SNK_CHECK_GC(12);
     } else if (k == 1) {
@@ -48,11 +47,11 @@ void refuse(std::int64_t k)
     } else if (k == 5) {
         // L22: print(LIST[:: big - big])
         list<Int> tmp_1 = py::load_global(threads_faults::LIST).slice(nullptr, nullptr, big - big);
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(22);
+                SNK_CHECK(22); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(22);
     } else if (k == 6) {
         py::load_global(threads_faults::BYTES).insert(big, 1);  SNK_CHECK_GC(24);
-    } else if (k == 7) {
+    } else if (k == 7) {  SNK_ROOTS(big);
         py::load_global(threads_faults::BYTES).pop(-big);  SNK_CHECK_GC(26);
     } else if (k == 8) {
         SNK_REQUIRE(py::load_global(threads_faults::BYTES).put(big, 1), 28);
@@ -113,19 +112,17 @@ void main()
 
     list<list<str>> comp = list<list<str>>::to_fill();
     py::ListNote comp_own_1 = comp.look();
-            SNK_ROOTS(comp, (list<list<str>>) outs, (list<::snk::threading::Thread*>) comp_2,
-                    (list<str>) out_Zu59_9, (fn<void()>) _call1_1,
-                    (list<::snk::threading::Thread*>) ts, (::snk::threading::Thread*) t,
-                    (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
-                    (list<str>) item_2, (str) tmp_1, (list<str>) item_3, (str) tmp_2,
-                    (list<str>) item_4);
-    for (std::int64_t ZuZu58_28 = 0; ZuZu58_28 < 3; ZuZu58_28++) {  SNK_GC();
+    for (std::int64_t ZuZu58_28 = 0; ZuZu58_28 < 3; ZuZu58_28++) {  SNK_GC_WITH(comp);
         comp.append(list<str>::to_fill(), py::Asked{comp_own_1});
     }
-    list<list<str>> outs = comp;  SNK_KEEP(outs); SNK_DROP(comp);
+    list<list<str>> outs = comp;
     list<::snk::threading::Thread*> comp_2 =
-            list<::snk::threading::Thread*>::with_room(py::room_of(outs));  SNK_KEEP(comp_2);
-    for (list<str> out_Zu59_9 : outs) {  SNK_KEEP(out_Zu59_9); SNK_GC_POLL(59);
+            list<::snk::threading::Thread*>::with_room(py::room_of(outs));
+            SNK_ROOTS(outs, comp_2, (fn<void()>) _call1_1, (list<::snk::threading::Thread*>) ts,
+                    (list<str>) item_2, (str) tmp_1, (list<str>) item_3, (str) tmp_2,
+                    (list<str>) item_4);
+    for (list<str> out_Zu59_9 : outs) {  SNK_GC_WITH(out_Zu59_9);
+        SNK_REQUIRE(SNK_POLLED_WITH(out_Zu59_9), 59);
         // L59: [Thread(target=work, args=(out,)) for out in outs]
         fn<void()> _call1_1 = ::snk::threading::_call1<list<str>>(threads_faults::work, out_Zu59_9);
                 SNK_KEEP(_call1_1);
@@ -135,16 +132,18 @@ void main()
         comp_2.append(thread_1);
     }
     list<::snk::threading::Thread*> ts = comp_2;  SNK_KEEP(ts); SNK_DROP(comp_2);
-    ::snk::threading::Thread* t;
-    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_KEEP(t_item_1); SNK_GC();
-        t = t_item_1;  SNK_KEEP(t); SNK_POLL(60);
+    ::snk::threading::Thread* t = nullptr;
+    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_GC_WITH(t, t_item_1);
+        t = t_item_1;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 60);
         t->start();  SNK_CHECK(61);
     }
-    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
-        t = t_item_2;  SNK_KEEP(t); SNK_POLL(62);
+    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_GC_WITH(t, t_item_2);
+        t = t_item_2;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 62);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(63);
     }
-            SNK_DROP(t, ts);
+            SNK_DROP(ts);
     // L64: print(outs[0])
     list<str> item_1 = py::unfilled<list<str>>();
     SNK_REQUIRE(outs.item(0, item_1), 64);
@@ -180,7 +179,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     py::store_global(threads_faults::LIST, py::stored_global<list<Int>>(list<Int>{1, 2, 3}));
     py::store_global(threads_faults::BYTES,
