@@ -1223,7 +1223,7 @@ and load_unit_anew ~again ~may st (u : unit_) =
       let ast = if Stdmods.in_dir u.path then ast else Syntax.Docs.module_ ~name:(if u.pyname = st.root_py then "__main__" else u.pyname) ~dynamic ast in
       let ast = if dynamic && not (Stdmods.in_dir u.path) then Syntax.Abcs.module_ ast else ast in
       let ast = if dynamic && (u.pyname = Syntax.Abcs.own_module || not (Stdmods.in_dir u.path)) then Syntax.Dyn_protocols.module_ ~md:u.cname ast else ast in
-      let ast = if dynamic && not (Stdmods.in_dir u.path) then Syntax.Small_forms.module_ (Syntax.Attribute_hooks.module_ (Syntax.Class_forms.module_ (Syntax.Descriptors.module_ (Syntax.Method_forms.module_ ast)))) else ast in
+      let ast = if dynamic && not (Stdmods.in_dir u.path) then Syntax.Small_forms.module_ (Syntax.Attribute_hooks.module_ (Syntax.Class_forms.module_ (Syntax.Descriptors.module_ (Syntax.Method_forms.module_ (Syntax.Str_results.module_ ast))))) else ast in
       let ast = if dynamic && not (Stdmods.in_dir u.path) then Syntax.Globals_read.module_ @@ Syntax.Locals_read.module_ (Syntax.Function_attrs.module_ ~main:(u.pyname = st.root_py) ast) else ast in
       let ast = if dynamic && not (Stdmods.in_dir u.path) then Module_values.module_ ~path:u.path (Syntax.Sys_forms.module_ ast) else ast in
       let ast = if not dynamic then ast
@@ -3698,7 +3698,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     ~ordinary:(!loaded = None && not !Dynamic.late_names && !Dynamic.forced = [] && !Syntax.Open_containers.files = [] && !Context.test_names = None
                && not !Class_consts.all_plain && not !Class_consts.open_ended && not !Library_apart.building && !Library_apart.whole = []);
   forget_sources (); Unchanged.reset (); Hashtbl.reset kept_units; last_reach := None; last_unreached := None; Hashtbl.reset Types.hinted_sites;
-  Hashtbl.reset Syntax.Own_member.names; Hashtbl.reset Syntax.Own_member.sought; Hashtbl.reset Syntax.Several_bases.exported; Syntax.Class_facts.asked := false; Syntax.Class_facts.at_prompt := !Dynamic.late_names; Hashtbl.reset Syntax.Descriptors.known; Syntax.Attribute_hooks.forget (); Hashtbl.reset Syntax.Descriptors.stored; Hashtbl.reset Syntax.Several_bases.unions;
+  Syntax.Str_results.forget (); Hashtbl.reset Syntax.Own_member.names; Hashtbl.reset Syntax.Own_member.sought; Hashtbl.reset Syntax.Several_bases.exported; Syntax.Class_facts.asked := false; Syntax.Class_facts.at_prompt := !Dynamic.late_names; Hashtbl.reset Syntax.Descriptors.known; Hashtbl.reset Syntax.Descriptors.makers; Syntax.Attribute_hooks.forget (); Hashtbl.reset Syntax.Descriptors.stored; Hashtbl.reset Syntax.Several_bases.unions;
   let runs = ref 0 and late_known = ref false and turned_order = ref false and fell_back = ref false in
   (* (the first load is that of an ordinary program: one that passes is the same with the marker as without, SPEC.md 3.2.
      Where it does not, the solver's hints come into the next) *)

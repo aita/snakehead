@@ -47,6 +47,8 @@ def delete(obj, name, d):
 
 def set_name(d, cls, name):
     """d.__set_name__(cls, name), when the class statement ends"""
+    if not hasattr(d, "_snk_descr_name"):  # (what a function gave, which may give others)
+        return
     try:
         d._snk_descr_name(cls, name)
     except BaseException as e:

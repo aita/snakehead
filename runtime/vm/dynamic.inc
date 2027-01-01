@@ -5984,6 +5984,32 @@ Object* spread_args(const Word* first, std::uint32_t nfirst, const Word* x, Name
 }
 Word* items_of(Object* l) { return static_cast<ListObject<Word>*>(l)->items.begin(); }
 
+// (as snakehead::dyn::called_text: a function of the VM's by its own attributes)
+std::string called_text(Word f, std::string_view method)
+{
+    bool known_all = true;
+    const auto read = [&](Word o, std::string_view name) {
+        const Word r = dyn_getattr(o, name);
+        if (raised()) {
+            snakehead::take_raised();
+            known_all = false;
+            return wp(nullptr);
+        }
+        return r;
+    };
+    const auto text = [](Word w) { return any_kind(w) == A_OBJ && w.p != nullptr && w.p->type == &StrObject::gc_type; };
+    Word m = method.empty() ? f : read(f, method);
+    SNAKEHEAD_VM_HOLD(m.p);
+    const Word name = read(m, "__qualname__");
+    if (!text(name))
+        return {};
+    const std::string own(as_str(name).view());
+    const Word module = read(m, "__module__");
+    if (!known_all)
+        return {};
+    return (text(module) && as_str(module).view() != "builtins" ? std::string(as_str(module).view()) + "." : std::string()) + own + "() ";
+}
+
 // "list*01", "tuple*...", "set*...": a display, or a call's positional arguments, whose items
 // marked 1 are spread; "dict*01", "kwargs*...": a dict's, an item a key and a value (0) or a
 // mapping (1), in a call's keyword arguments a name given twice CPython's TypeError
@@ -5991,18 +6017,20 @@ Word spread_display(std::string_view name, const Word* x, std::uint32_t n)
 {
     const auto star = name.find('*');
     const std::string_view what = name.substr(0, star), mask = name.substr(star + 1);
-    if (what == "dict" || what == "kwargs") {
-        const bool call = what == "kwargs";
+    const bool named = what.starts_with("kwargsof");
+    if (what == "dict" || what == "kwargs" || named) {
+        const bool call = what != "dict";
+        const auto callee = [&] { return named ? called_text(x[0], what.size() > 9 ? what.substr(9) : std::string_view()) : std::string(); };
         dict<AnyKey, Word> d;
         auto add = [&](Word k, Word v) {
             if (call && (any_kind(k) != A_OBJ || k.p->type != &StrObject::gc_type))
                 return throw_text<TypeError>("keywords must be strings");
             if (call && d.find(AnyKey{k}) != nullptr && !raised())
-                return throw_text<TypeError>("got multiple values for keyword argument '" + std::string(as_str(k).view()) + "'");
+                return throw_text<TypeError>(callee() + "got multiple values for keyword argument '" + std::string(as_str(k).view()) + "'");
             if (!raised())
                 d.set(AnyKey{k}, v);
         };
-        std::uint32_t at = 0;
+        std::uint32_t at = named ? 1 : 0;
         for (const char c : mask) {
             if (c == '0') {
                 add(x[at], x[at + 1]);
@@ -6055,7 +6083,7 @@ Word spread_display(std::string_view name, const Word* x, std::uint32_t n)
                         return Word();
                 }
             } else
-                return throw_text<TypeError>(call ? std::string("argument after ** must be a mapping, not ") + any_tp_name(m)
+                return throw_text<TypeError>(call ? callee() + "argument after ** must be a mapping, not " + any_tp_name(m)
                                            : std::string("'") + any_tp_name(m) + "' object is not a mapping"), Word();
         }
         return wp(d.object());

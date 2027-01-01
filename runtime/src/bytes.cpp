@@ -1003,6 +1003,8 @@ bytes encode_named(const str& s, const str& encoding, const str& errors)
 
 str decode_named(std::string_view s, const str& encoding, const str& errors)
 {
+    if (s.empty())   // (the names are not looked at, as in CPython)
+        return str("");
     const Codec c = named_codec(encoding, errors);
     if (c == Codec::Unknown)
         return str();

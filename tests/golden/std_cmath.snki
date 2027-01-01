@@ -1,7 +1,7 @@
 snakehead-interface 1
 module std_cmath (std_cmath.py)
 imports snakehead_complex cmath
-def show(name: str, f: Callable[[complex], complex]) -> None: may raise IndexError, KeyboardInterrupt, MemoryError, RecursionError, TypeError, ZeroDivisionError, ValueError, UnicodeEncodeError; may allocate
-def $init() -> None: may raise ValueError, IndexError, KeyboardInterrupt, MemoryError, RecursionError, TypeError, ZeroDivisionError, UnicodeEncodeError, OverflowError; may allocate
-def $start() -> None: may raise ValueError, IndexError, KeyboardInterrupt, MemoryError, RecursionError, TypeError, ZeroDivisionError, UnicodeEncodeError, OverflowError; may allocate
+def show(name: str, f: Callable[[complex], complex]) -> None: may raise IndexError, KeyboardInterrupt, MemoryError, RecursionError, ZeroDivisionError, ValueError, UnicodeEncodeError; may allocate
+def $init() -> None: may raise ValueError, IndexError, KeyboardInterrupt, MemoryError, RecursionError, ZeroDivisionError, UnicodeEncodeError, OverflowError; may allocate
+def $start() -> None: may raise ValueError, IndexError, KeyboardInterrupt, MemoryError, RecursionError, ZeroDivisionError, UnicodeEncodeError, OverflowError; may allocate
 cpp-interface f2a3f923a87487cbfeff30c2094d3b5d

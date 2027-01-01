@@ -30,8 +30,7 @@ import math;
 namespace snk::snakehead_complex {
 
 namespace py = snakehead;
-using py::Int, py::OverflowError, py::TypeError, py::ValueError, py::ZeroDivisionError, py::none,
-        py::str;
+using py::Int, py::OverflowError, py::ValueError, py::ZeroDivisionError, py::str;
 
 // (the __init__ @dataclass generates)
 void complex::init_(double real, double imag)
@@ -1204,54 +1203,63 @@ SNK_SMALL str _no_zero(str s, bool point)
 
 namespace snk::snakehead_complex {
 
-// L418: def make(real: complex | float | int | str = 0.0, imag: complex | float | int | None =
-//         None) -> complex:
-// complex(real, imag)
-complex* make(std::variant<complex*, double, Int, str> real,
-        std::variant<complex*, double, Int, std::monostate> imag)
+// L418: def make(real: complex | float | int | str = 0.0) -> complex:
+// complex(real)
+SNK_SMALL complex* make(std::variant<complex*, double, Int, str> real)
 {
-    SNK_LIB_FRAME(complex*);  SNK_ROOTS_IN(py::ctx(), real, imag, (complex*) x);
+    SNK_LIB_FRAME(complex*);  SNK_ROOTS_IN(py::ctx(), real);
 
     if (real.index() == 3) {
-        if (imag == none) {
-            // L422: return _of_text(real)
-            complex* _of_text_1 = snakehead_complex::_of_text(*std::get_if<3>(&real));
-                    SNK_CHECK(422);
-            return _of_text_1;
-        }
-        // L423: raise TypeError("complex() argument 'real' must be a real number, not str")
-        SNK_RAISE(py::exception_with<TypeError>(
-                py::box(str("complex() argument 'real' must be a real number, not str"))), 423);
+        // L421: return _of_text(real)
+        complex* _of_text_1 = snakehead_complex::_of_text(*std::get_if<3>(&real));  SNK_CHECK(421);
+        return _of_text_1;
     }
-    // L424: x = real if isinstance(real, complex) else complex(_float(real), 0.0)
+    // L422: return real if isinstance(real, complex) else complex(_float(real), 0.0)
     complex* value_1;
     if (real.index() == 0) {
         value_1 = *std::get_if<0>(&real);
     } else {
         double _float_1 = snakehead_complex::_float(
-                py::union_cast<std::variant<double, Int>>(real));  SNK_CHECK(424);
+                py::union_cast<std::variant<double, Int>>(real));  SNK_CHECK(422);
         value_1 = py::init_rooted(py::make<complex>(), _float_1, 0.0);
     }
-    complex* x = value_1;  SNK_KEEP(x);
-    if (imag == none) {
-        return x;
+    return value_1;
+}
+
+// L425: def pair(real: complex | float | int = 0.0, imag: complex | float | int = 0.0) -> complex:
+// complex(real, imag)
+complex* pair(std::variant<complex*, double, Int> real, std::variant<complex*, double, Int> imag)
+{
+    SNK_LIB_FRAME(complex*);
+    SNK_ROOTS_IN(py::ctx(), real, imag, (py::stack<complex>) complex_obj, (complex*) x);
+
+    py::stack<complex> complex_obj;  SNK_KEEP(complex_obj);
+    // L427: x = real if isinstance(real, complex) else complex(_float(real), 0.0)
+    complex* value_1;
+    if (real.index() == 0) {
+        value_1 = *std::get_if<0>(&real);
+    } else {
+        double _float_1 = snakehead_complex::_float(
+                py::union_cast<std::variant<double, Int>>(real));  SNK_CHECK(427);
+        value_1 = py::init_rooted(complex_obj.make(), _float_1, 0.0);
     }
+    complex* x = value_1;  SNK_KEEP(x);
     if (imag.index() == 0) {
         return py::init_rooted(py::make<complex>(), x->real - (*std::get_if<0>(&imag))->imag,
                 (*std::get_if<0>(&imag))->real + x->imag);
     }
-    // L429: return complex(x.real, _float(imag) + x.imag) if isinstance(real, complex) else
+    // L430: return complex(x.real, _float(imag) + x.imag) if isinstance(real, complex) else
     //         complex(x.real, _float(imag))
     complex* value_2;
     if (real.index() == 0) {
         double real_1 = x->real;
         double _float_2 = snakehead_complex::_float(
-                py::union_cast<std::variant<double, Int>>(imag));  SNK_CHECK(429);
+                py::union_cast<std::variant<double, Int>>(imag));  SNK_CHECK(430);
         value_2 = py::init_rooted(py::make<complex>(), real_1, _float_2 + x->imag);
     } else {
         double real_2 = x->real;
         double _float_3 = snakehead_complex::_float(
-                py::union_cast<std::variant<double, Int>>(imag));  SNK_CHECK(429);
+                py::union_cast<std::variant<double, Int>>(imag));  SNK_CHECK(430);
         value_2 = py::init_rooted(py::make<complex>(), real_2, _float_3);
     }
     return value_2;

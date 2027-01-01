@@ -6,8 +6,11 @@
 def ascii(obj, /):
     """Return an ASCII-only representation of an object."""
     text = repr(obj)
-    if text.isascii():
-        return text
+    return text if text.isascii() else escaped(text)
+
+
+def escaped(text):
+    """A text with what is not ASCII as escapes"""
     out = []
     for c in text:
         n = ord(c)

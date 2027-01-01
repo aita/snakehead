@@ -84,7 +84,7 @@ test_await_multiple_times_same_gen same
 test_cannot_iterate rejected
 test_coroutine_capture_origin rejected
 test_cr_frame_access_before_await_no_spurious_warning rejected
-test_for_error_cause differs
+test_for_error_cause same
 test_nested_async_with_break_non_awaitable_aexit same
 test_nested_comprehension same
 test_nested_comprehension_syntax_error_regression rejected
@@ -147,9 +147,9 @@ test_synerr rejected
 test_tupleglobals rejected
 test_tuplelocals rejected
 [interpreter/test/apptest_extcall.py]
-test_function_name_includes_module differs
-test_function_name_no_prefix_for_builtins_module differs
-test_function_name_no_prefix_when_module_is_none differs
+test_function_name_includes_module same
+test_function_name_no_prefix_for_builtins_module same
+test_function_name_no_prefix_when_module_is_none same
 test_list_takes_no_keyword_arguments same
 test_non_function_callable_uses_repr differs
 [interpreter/test/apptest_function.py]
@@ -716,7 +716,7 @@ test_init_huge_count_overflows same
 test_init_index rejected
 test_init_index_side_effect_order part
 test_init_index_takes_precedence_over_bytes part
-test_init_str_subclass_with_index differs
+test_init_str_subclass_with_index same
 [objspace/std/test/apptest_callmethod.py]
 test_attributeerror part
 test_builtin part
@@ -734,7 +734,7 @@ test_boolcontext same
 test_complex_constructor_calls_index same
 test_complex_string_underscores part
 test_complex_subclass_ctr rejected
-test_complex_two_arguments differs
+test_complex_two_arguments same
 test_conjugate same
 test_constructor part
 test_div same
@@ -1020,8 +1020,8 @@ test_replace_with_buffer rejected
 test_repr rejected
 test_repr_16bits same
 test_repr_printable same
-test_returns_subclass1 differs
-test_returns_subclass2 differs
+test_returns_subclass1 same
+test_returns_subclass2 same
 test_rfind same
 test_rfind_corner_case same
 test_rindex part
@@ -1052,7 +1052,7 @@ test_title same
 test_title_3a3 same
 test_title_bug same
 test_translate part
-test_unicode_constructor_misc differs
+test_unicode_constructor_misc same
 test_unicode_conversion_with__str__ same
 test_unicode_from_encoded_object same
 test_unicode_startswith_tuple rejected
@@ -1066,9 +1066,9 @@ test_del part
 test_del_attr same
 test_del_attr_class rejected
 test_del_exception rejected
-test_descr_delete rejected
-test_descr_get differs
-test_descr_set rejected
+test_descr_delete part
+test_descr_get same
+test_descr_set same
 test_dict rejected
 test_emptyclass same
 test_getattr same
@@ -1125,7 +1125,7 @@ test_len_underflow same
 test_missing_getattribute same
 test_mod_failure same
 test_ne_high_priority same
-test_ne_low_priority differs
+test_ne_low_priority same
 test_non_callable rejected
 test_notimplemented rejected
 test_partial_ordering rejected

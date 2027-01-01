@@ -38,11 +38,8 @@ def _real_quot(a: float, b: complex) -> complex: may raise ZeroDivisionError; ma
 def _raised(x: float, y: float) -> float: may raise ValueError; noalloc
 def _pow(a: complex, b: complex) -> complex: may raise ValueError, OverflowError, ZeroDivisionError; may allocate; escapes a
 def _whole_pow(x: complex, n: int) -> complex: may allocate; escapes x
-def _number_end(s: str, i: int) -> int: may raise IndexError; may allocate; escapes s, i
-def _grouped(s: str) -> bool: may allocate
-def _of_text(text: str) -> complex: may raise ValueError, IndexError; may allocate
 def _formatted(z: complex, spec: str) -> str: may raise IndexError, KeyboardInterrupt, ValueError, MemoryError, OverflowError, RecursionError; may allocate; escapes spec
 def _no_zero(s: str, point: bool) -> str: may allocate; escapes s
-def make(real: complex | float | int | str, imag: complex | float | int | None) -> complex: may raise ValueError, IndexError, TypeError, OverflowError; may allocate; escapes real, imag
+def pair(real: complex | float | int, imag: complex | float | int) -> complex: may raise OverflowError; may allocate; escapes real, imag
 def $init() -> None: may raise ValueError; noalloc
-cpp-interface 50f1adbaf4f0d0335d36b1f3934fe7bf
+cpp-interface e0274e5b7bc54abdd6563d8822d77386

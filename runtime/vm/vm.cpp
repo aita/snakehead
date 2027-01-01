@@ -4437,11 +4437,19 @@ int user_compare(Object* a, Object* b, const char* name)
     if (!is_script_object(a))
         return -1;
     const VClass* ca = class_of(a);
-    const Func* fa = find_method(ca, name);
+    const bool eq = name[2] == 'e';
+    // (object.__ne__, of a class without one: its __eq__ negated)
+    bool a_negated = false, b_negated = false;
+    const auto own = [&](const VClass* c, bool& negated) {
+        const Func* f = find_method(c, name);
+        negated = !eq && f == nullptr;
+        return negated ? find_method(c, "__eq__") : f;
+    };
+    const Func* fa = own(ca, a_negated);
     if (fa != nullptr && !eq_takes(fa, wp(b)))
         fa = nullptr;
     const bool b_obj = b != nullptr && is_script_object(b);
-    const Func* fb = b_obj ? find_method(class_of(b), name) : nullptr;
+    const Func* fb = b_obj ? own(class_of(b), b_negated) : nullptr;
     if (fb != nullptr && !eq_takes(fb, wp(a)))
         fb = nullptr;
     bool any = false;   // (one was asked, and declined)
@@ -4456,11 +4464,9 @@ int user_compare(Object* a, Object* b, const char* name)
             return snakehead::dyn::declined = true, 0;
         return any_truth(r) ? 1 : 0;
     };
-    const bool eq = name[2] == 'e';
     const bool b_first = fb != nullptr && class_of(b) != ca && is_instance(b, ca->descp);
-    // (b's __eq__ reflected where a's class has none; a __ne__ is not: object's __ne__ is a's
-    // __eq__ negated, which the caller makes)
-    if (!b_first && fa == nullptr && !eq)
+    // (without a __ne__ of either, or with the __eq__ that a dataclass generates: the caller negates a == b)
+    if (!eq && ((a_negated && (!b_obj || b_negated)) || (fa == nullptr && ca->dataclass_eq)))
         return -1;
     snakehead::Asking asking;
     for (const bool of_b : {b_first, !b_first}) {
@@ -4469,7 +4475,7 @@ int user_compare(Object* a, Object* b, const char* name)
             continue;
         const int r = of_b ? call(f, b, a) : call(f, a, b);
         if (!asking.no())
-            return r;
+            return (r != 0) != (of_b ? b_negated : a_negated) ? 1 : 0;
         any = true;
     }
     return any ? ((a == b) == eq ? 1 : 0) : -1;

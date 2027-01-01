@@ -130,8 +130,8 @@ l 329 333
 474 98 return it
 478 0 
 487 104 __slots__ = ("value",)
-491 275 _none = object()
-494 285 def anext(it, default=_none):
+491 286 _none = object()
+494 296 def anext(it, default=_none):
 500 0 
 g 564
 g 567
