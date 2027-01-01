@@ -310,7 +310,9 @@ struct Type {
 };
 
 /* The heap's layout. */
-inline constexpr std::size_t alignment = 16;   /* of every object; also the step between cell sizes */
+inline constexpr std::size_t alignment = 8;    /* of every object; also the step between cell sizes. (A cell whose size is a multiple of 16 is at
+                                                 * one: a page's cells begin at a multiple of 16, and field_align asks no more) */
+inline constexpr std::size_t least_cell = 16;  /* so that a page has no more cells, and its bitmaps no more words, than with a step of 16 */
 inline constexpr std::size_t small_max = 2048;  /* larger objects are recorded apart (large objects) */
 /* A large object up to this size is a cell of a page of its size class: eight
  * classes per doubling up to 4 KiB, then the sizes that split a page's cells
@@ -320,7 +322,9 @@ inline constexpr std::size_t medium_max = 15984;
 inline constexpr std::size_t medium_classes = 44;
 inline constexpr std::size_t size_classes = small_max / alignment;
 inline constexpr std::size_t page_size = 64 * 1024;
-inline constexpr std::size_t bitmap_words = page_size / alignment / 64;
+inline constexpr std::size_t bitmap_words = page_size / least_cell / 64;
+/* The size class of an object of `bytes` bytes (1 to small_max): its cells are of (class + 1) * alignment bytes. */
+constexpr std::size_t class_of(std::size_t bytes) noexcept { return ((bytes > least_cell ? bytes : least_cell) - 1) / alignment; }
 
 /* How much the heap holds, after the last collection. */
 struct Stats {
@@ -424,7 +428,7 @@ struct PageHeader {
     std::uint64_t mark[bitmap_words];
     std::uint64_t shifted[bitmap_words];
 };
-inline constexpr std::size_t page_header = (sizeof(PageHeader) + alignment - 1) / alignment * alignment;
+inline constexpr std::size_t page_header = (sizeof(PageHeader) + 15) / 16 * 16;
 
 /* The index of the cell that the byte `offset` after a page's header is in: offset / cell, by a
  * multiplication (a mark computes it for each reference, and a division of a size read from
@@ -1079,7 +1083,7 @@ namespace detail {
  * counted, as it was found: nothing else is written here. */
 SNAKEHEAD_GC_INLINE void *take_cell(Heap &heap, std::size_t bytes) noexcept
 {
-    const std::size_t k = (bytes - 1) / alignment;
+    const std::size_t k = class_of(bytes);
     SizeClass &c = heap.state.classes[k];
     char *const p = c.cursor;
     if (p == c.limit) [[unlikely]]
@@ -1130,7 +1134,7 @@ template <bool Zeroed = true>
     if (p == nullptr) [[unlikely]]
         return detail::allocate_slow(heap, bytes, out);
     if constexpr (Zeroed)
-        detail::clear_cell(p, bytes, ((bytes - 1) / alignment + 1) * alignment);
+        detail::clear_cell(p, bytes, (class_of(bytes) + 1) * alignment);
     else
         std::memset(p, 0, head);
     *out = p;

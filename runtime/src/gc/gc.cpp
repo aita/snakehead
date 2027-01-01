@@ -1382,7 +1382,7 @@ Status allocate_slow(Heap &h, std::size_t bytes, void **out) noexcept
         return Status::out_of_memory;  /* (no id left: more heaps than the side table names) */
     if (bytes > small_max)
         return allocate_large(h, bytes, 0, 0, out);
-    const std::size_t k = (bytes - 1) / alignment;
+    const std::size_t k = class_of(bytes);
     const std::size_t cell = (k + 1) * alignment;
     SizeClass &c = h.state.classes[k];
     if (c.free == nullptr && !next_run(h, r, k)) {

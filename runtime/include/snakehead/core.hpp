@@ -424,7 +424,7 @@ namespace detail {
 template <class T>
 inline constexpr std::size_t object_offset = [] {
     // (16: field_align, on 64-bit targets, where a cell is 16-aligned and the header after a vtable pointer at 8 all the same)
-    static_assert(alignof(T) == alignof(Object) || (sizeof(void*) == 8 && alignof(T) == snakehead::gc::alignment),
+    static_assert(alignof(T) == alignof(Object) || (sizeof(void*) == 8 && alignof(T) == 16),
                   "a heap class's fields are at most 8-aligned, as its Object part is (snakehead::gc::Object)");
     return std::is_polymorphic_v<T> ? snakehead::gc::header_after_vtable : std::size_t{0};
 }();

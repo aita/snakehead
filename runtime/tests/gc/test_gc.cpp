@@ -189,7 +189,7 @@ TEST(gc_allocates_zeroed_aligned_cells)
         CHECK(zero);
         std::memset(cells[i], 0xab, sizes[i]);  /* dirty it: a reused cell must come back zeroed */
         /* (a small object counts as its cell) */
-        total += sizes[i] <= snakehead::gc::small_max ? (sizes[i] + snakehead::gc::alignment - 1) / snakehead::gc::alignment * snakehead::gc::alignment : sizes[i];
+        total += sizes[i] <= snakehead::gc::small_max ? (snakehead::gc::class_of(sizes[i]) + 1) * snakehead::gc::alignment : sizes[i];
     }
     CHECK_EQ(snakehead::gc::allocated_bytes() - before, total);
     for (std::size_t i = 0; i < sizeof sizes / sizeof sizes[0]; ++i)

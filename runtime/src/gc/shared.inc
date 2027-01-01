@@ -35,7 +35,7 @@ namespace detail {
 
 struct Bits {
     /* T7's locks, a word for each cell: first, where lock_byte() (shared.hpp) looks for them */
-    std::atomic<LockWord> locks[page_size / alignment];
+    std::atomic<LockWord> locks[page_size / least_cell];
     std::atomic<std::uint64_t> shared[bitmap_words];
     std::atomic<std::uint64_t> scanned[bitmap_words];
     std::atomic<std::uint64_t> smark[bitmap_words];
@@ -1619,7 +1619,7 @@ Status allocate_shared(std::size_t bytes, void **out) noexcept
             }
             r.shared_stamp = stamp;
         }
-        const std::size_t k = (bytes - 1) / alignment;
+        const std::size_t k = class_of(bytes);
         const std::size_t cell = (k + 1) * alignment;
         detail::SizeClass &c = r.shared_classes[k];
         if (c.free != nullptr) {

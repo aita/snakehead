@@ -573,7 +573,7 @@ constexpr std::size_t least_split = 4;
 
 constexpr std::size_t split_cell(std::size_t cells) noexcept
 {
-    return block_payload / cells / alignment * alignment;
+    return block_payload / cells / 16 * 16;
 }
 
 static_assert(split_cell(least_split) == medium_max, "medium_max is a quarter of a page's cells");
