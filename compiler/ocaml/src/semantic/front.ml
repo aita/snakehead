@@ -782,7 +782,7 @@ let compared : (string, unit) Hashtbl.t = Hashtbl.create 16
 let file_of : (unit_ -> (stored, Unchanged.stored) Library_store.file option) ref = ref (fun (_ : unit_) -> (None : (stored, Unchanged.stored) Library_store.file option))
 let stamp : (string -> kept_key -> (string * string) list -> string) ref = ref (fun _ (_ : kept_key) _ -> "")
 let said : (file:string -> cname:string -> unordered:(string * string list) list -> A.module_ list -> Library_store.told) ref =
-  ref (fun ~file:_ ~cname:_ ~unordered _ -> { Library_store.entries = []; unordered; walrus = false })
+  ref (fun ~file:_ ~cname:_ ~unordered _ -> { Library_store.entries = Library_store.no_entries; unordered; walrus = false })
 let say : (Library_store.told -> unit) ref = ref (fun (_ : Library_store.told) -> ())
 let same_said : (first:bool -> Library_store.told -> Library_store.told -> bool) ref = ref (fun ~first:_ (_ : Library_store.told) (_ : Library_store.told) -> true)
 

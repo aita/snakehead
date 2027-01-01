@@ -1,38 +1,12 @@
 (* SPDX-License-Identifier: MIT *)
-(* The files of the standard modules (Semantic.Library_store) as bytes, and what their loading told: values of every type, by
-   Marshal and Obj. Apart from the rest because python_of_ocaml has neither: in the compiler translated to Python there are no such files, and
-   each standard module is loaded with each program. *)
+(* The files of the standard modules (Semantic.Library_store): what a module's loading told, and how the files are found and read. Their bytes
+   are Tree_bytes'. *)
 open Semantic
 open Library_store
 module A = Syntax.Ast
 module W = Syntax.Ast_walk
 
 (* -- what a module's loading tells --------------------------------------------------------------------------- *)
-
-(* Whose entries of a table are the module's: by its file, by its C++ name, or by the names that its tree has *)
-type who = { file : string; cname : string; names : (string, unit) Hashtbl.t }
-type table = Table : { table : ('k, 'v) Hashtbl.t; mine : who -> 'k -> bool } -> table
-
-(* The tables that a load fills as it rewrites a module, and that no pass fills again from the tree that it left. Those that Front.take_kept
-   fills are not here, nor what only the pass that is running reads. One that is missing is found by tests/library_store_test.py, which compares all that the compiler holds. *)
-let tables =
-  let by_file w (f, _) = f = w.file and by_module w (m, _) = m = w.cname and by_file3 w (f, _, _) = f = w.file and by_name w n = Hashtbl.mem w.names n in
-  Syntax.[ Table { table = Diag.ignores; mine = (fun w f -> f = w.file) };
-           Table { table = Diag.own; mine = (fun w f -> f = w.file) };
-           Table { table = Options.modules; mine = (fun w f -> f = w.file) };
-           Table { table = Diag.shown_names; mine = by_name };
-           Table { table = Class_consts.constant_of; mine = by_name };
-           Table { table = Overloads.of_methods; mine = by_module };
-           Table { table = Overloads.none_params; mine = by_file };
-           Table { table = Read_params.of_def; mine = by_module };
-           Table { table = Exit_args.unhinted; mine = by_file };
-           Table { table = Ctxmgr.generated; mine = by_file };
-           Table { table = Ctxmgr.passes_on; mine = by_file };
-           Table { table = Ctxmgr.source_names; mine = by_file3 };
-           Table { table = Made.alone; mine = by_name };
-           Table { table = Dynamic.attr_places; mine = by_file3 };
-           Table { table = Dynamic.attr_values; mine = by_file3 };
-           Table { table = Typed_loops.made; mine = by_file3 } ]
 
 let names_of (m : A.module_) =
   let t = Hashtbl.create 256 in
@@ -58,97 +32,106 @@ let has_walrus (m : A.module_) =
   List.iter (fun s -> ignore (Syntax.Ctxmgr.map_stmt (fun (e : A.expr) -> (match e.desc with A.NamedExpr _ -> found := true | _ -> ()); e) s)) m.body;
   !found
 
+(* The entries of a table whose keys are [mine] *)
+let some mine t = Hashtbl.fold (fun k v l -> if mine k then (k, v) :: l else l) t []
+let keys mine t = Hashtbl.fold (fun k () l -> if mine k then k :: l else l) t []
+
+(* The tables that a load fills as it rewrites a module, and that no pass fills again from the tree that it left. Those that Front.take_kept
+   fills are not here, nor what only the pass that is running reads. One that is missing is found by tests/library_store_test.py, which compares all that the
+   compiler holds.
+
+   An entry is the module's by its file, by its C++ name, or by the names that its trees have. *)
 let told ~file ~cname ~unordered (trees : A.module_ list) : told =
   let names = Hashtbl.create 256 in
-  List.iter (fun t -> Hashtbl.iter (Hashtbl.replace names) (names_of t)) trees;
-  let who = { file; cname; names } in
-  { entries = List.map (fun (Table t) -> Hashtbl.fold (fun k v l -> if t.mine who k then (Obj.repr k, Obj.repr v) :: l else l) t.table []) tables;
+  List.iter (fun t -> Hashtbl.iter (fun n () -> Hashtbl.replace names n ()) (names_of t)) trees;
+  let by_file (f, _) = f = file and by_module (m, _) = m = cname and by_name n = Hashtbl.mem names n in
+  Syntax.{ entries = {
+      ignores = some (fun f -> f = file) Diag.ignores; own = some (fun f -> f = file) Diag.own; words = some (fun f -> f = file) Options.modules;
+      shown_names = some by_name Diag.shown_names; constant_of = some by_name Class_consts.constant_of;
+      of_methods = some by_module Overloads.of_methods; none_params = keys by_file Overloads.none_params; of_def = some by_module Read_params.of_def;
+      unhinted = keys by_file Exit_args.unhinted; generated = keys by_file Ctxmgr.generated; passes_on = keys by_file Ctxmgr.passes_on;
+      source_names = some (fun (f, _, _) -> f = file) Ctxmgr.source_names; alone = keys by_name Made.alone;
+      attr_places = some (fun (f, _, _) -> f = file) Dynamic.attr_places; attr_values = some (fun (f, _, _) -> f = file) Dynamic.attr_values;
+      loops_made = keys (fun (f, _, _) -> f = file) Typed_loops.made };
     unordered;
     walrus = List.exists has_walrus trees }
 
-(* Whether what a module tells now is what its file has ([first]: and no more) *)
-let same_told ~first (now : told) (kept : told) =
-  now.unordered = kept.unordered && now.walrus = kept.walrus
-  && List.for_all2 (fun now kept -> List.for_all (fun e -> List.exists (fun x -> compare x e = 0) now) kept
-                                    && (not first || List.compare_lengths now kept = 0)) now.entries kept.entries
-
 let tell (t : told) =
-  List.iter2 (fun (Table t) entries -> List.iter (fun (k, v) -> Hashtbl.replace t.table (Obj.obj k) (Obj.obj v)) entries) tables t.entries;
+  let e = t.entries in
+  List.iter (fun (k, v) -> Hashtbl.replace Syntax.Diag.ignores k v) e.ignores;
+  List.iter (fun (k, v) -> Hashtbl.replace Syntax.Diag.own k v) e.own;
+  List.iter (fun (k, v) -> Hashtbl.replace Syntax.Options.modules k v) e.words;
+  List.iter (fun (k, v) -> Hashtbl.replace Syntax.Diag.shown_names k v) e.shown_names;
+  List.iter (fun (k, v) -> Hashtbl.replace Class_consts.constant_of k v) e.constant_of;
+  List.iter (fun (k, v) -> Hashtbl.replace Syntax.Overloads.of_methods k v) e.of_methods;
+  List.iter (fun k -> Hashtbl.replace Syntax.Overloads.none_params k ()) e.none_params;
+  List.iter (fun (k, v) -> Hashtbl.replace Syntax.Read_params.of_def k v) e.of_def;
+  List.iter (fun k -> Hashtbl.replace Syntax.Exit_args.unhinted k ()) e.unhinted;
+  List.iter (fun k -> Hashtbl.replace Syntax.Ctxmgr.generated k ()) e.generated;
+  List.iter (fun k -> Hashtbl.replace Syntax.Ctxmgr.passes_on k ()) e.passes_on;
+  List.iter (fun (k, v) -> Hashtbl.replace Syntax.Ctxmgr.source_names k v) e.source_names;
+  List.iter (fun k -> Hashtbl.replace Syntax.Made.alone k ()) e.alone;
+  List.iter (fun (k, v) -> Hashtbl.replace Dynamic.attr_places k v) e.attr_places;
+  List.iter (fun (k, v) -> Hashtbl.replace Dynamic.attr_values k v) e.attr_values;
+  List.iter (fun k -> Hashtbl.replace Typed_loops.made k ()) e.loops_made;
   List.iter (fun (n, xs) -> Dynamic.not_in_order n xs) t.unordered;
   if t.walrus then W.any_walrus := true
 
 (* -- the files ------------------------------------------------------------------------------------------------ *)
 
-(* [v], a value of its own, with the paths in stdlib/ [from] as those of [dir], in it. (A file beside the compiler was made where Snakehead was
-   packaged.) *)
-let moved ~from ~dir (v : 'a) : 'a =
-  let n = String.length from in
-  let rec go o =
-    if Obj.is_block o && Obj.tag o < Obj.no_scan_tag then
-      for i = 0 to Obj.size o - 1 do
-        let x = Obj.field o i in
-        if Obj.is_block x && Obj.tag x = Obj.string_tag then begin
-          let s : string = Obj.obj x in
-          if String.starts_with ~prefix:from s then Obj.set_field o i (Obj.repr (dir ^ String.sub s n (String.length s - n)))
-        end
-        else go x
-      done in
-  go (Obj.repr v); v
+type unit_file = (Front.stored, Unchanged.stored) Library_store.file
 
-(* A copy of [v] whose paths in stdlib/ do not say where that is *)
-let anywhere (v : 'a) : 'a =
-  moved ~from:(Option.value (Lazy.force Stdmods.dir) ~default:"") ~dir:"<stdlib>" (Marshal.from_string (Marshal.to_string v [ Marshal.No_sharing ]) 0)
-
-(* What stands for a value of any type *)
-let digest_of v = Digest.to_hex (Digest.string (Marshal.to_string v [ Marshal.No_sharing ]))
+let stdlib () = Option.value (Lazy.force Stdmods.dir) ~default:""
 
 (* (a digest of the rest comes first) *)
-let write ~path (f : ('k, 'b) file) =
-  let body = Marshal.to_string f [] in
-  let tmp = Printf.sprintf "%s.%d.new" path (Unix.getpid ()) in
-  Out_channel.with_open_bin tmp (fun oc -> output_string oc (Digest.string body); output_string oc body);
+let write ~path (f : unit_file) =
+  let body = Tree_bytes.to_bytes ~at:(stdlib ()) f in
+  let tmp = Printf.sprintf "%s.%d.new" path (Host_unix.getpid ()) in
+  let oc = open_out_bin tmp in
+  output_string oc (Digest.string body); output_string oc body;
+  close_out oc;
   Sys.rename tmp path
 
-let read path : ('k, 'b) file option =
-  match In_channel.with_open_bin path In_channel.input_all with
+let read path : unit_file option =
+  match Syntax.Parse.read_file path with
   | exception Sys_error _ -> None
   | s ->
-    if String.length s > 16 && String.sub s 0 16 = Digest.substring s 16 (String.length s - 16) then Some (Marshal.from_string s 16) else None
+    if String.length s > 16 && String.sub s 0 16 = Digest.string (String.sub s 16 (String.length s - 16)) then (Tree_bytes.of_bytes ~at:(stdlib ()) s 16 : unit_file option) else None
 
 (* ... but where one of the same source is there: another process may have made it, the same *)
-let put ~path f =
+let put ~path (f : unit_file) =
   match read path with
-  | Some (there : _ file) when there.source = f.source -> ()
+  | Some there when there.source = f.source -> ()
   | _ -> write ~path f
 
 (* The files read, and those looked for in vain, by their name in the directory: a program may be loaded several times. Lifetime: the process *)
-let known : (string * string, Obj.t option) Hashtbl.t = Hashtbl.create 16
+let known : (string * string, unit_file option) Hashtbl.t = Hashtbl.create 16
 
-(* The file of the standard module [pyname], read or made; None: there is none. [parts]: what of a variant has paths *)
-let find ~(parts : 'k -> Obj.t list) ~pyname ~cname ~source_path : ('k, 'b) file option =
+(* The file of the standard module [u], read or made; None: there is none *)
+let find (u : Front.unit_) : unit_file option =
   match !current with
   | None -> None
   | Some (o, name) ->
     let name = Lazy.force name in
-    let key = (name, cname) in
+    let key = (name, u.cname) in
     match Hashtbl.find_opt known key with
-    | Some f -> Option.map Obj.obj f
+    | Some f -> f
     | None ->
-      let source = Digest.string (Syntax.Seen.read_file source_path) in
-      let look () = List.find_map (fun r -> match read (path_in r name cname) with Some f when f.source = source -> !used (Filename.concat r name); Some f | _ -> None) !roots in
+      let source = Digest.string (Syntax.Seen.read_file u.path) in
+      let look () = List.find_map (fun r -> match read (path_in r name u.cname) with Some f when f.source = source -> !used (Filename.concat r name); Some f | _ -> None) !roots in
       let f = match look () with
         | Some f -> Some f
-        | None -> if !make o pyname then look () else None in
-      let dir = Option.value (Lazy.force Stdmods.dir) ~default:"" in
-      Option.iter (fun f -> if f.dir <> dir then List.iter (fun v -> List.iter (fun p -> ignore (moved ~from:f.dir ~dir p)) (parts v)) f.variants) f;
-      Hashtbl.replace known key (Option.map Obj.repr f);
+        | None -> if !make o u.pyname then look () else None in
+      (* (what of a variant has paths in stdlib/: a file beside the compiler was made where Snakehead was packaged) *)
+      let dir = stdlib () in
+      Option.iter (fun (f : unit_file) ->
+          if f.dir <> dir then List.iter (fun (s : Front.stored) -> Tree_bytes.moved ~from:f.dir ~dir s.unit_.key; Tree_bytes.moved ~from:f.dir ~dir s.said) f.variants) f;
+      Hashtbl.replace known key f;
       f
 
 let on () =
   reads := true;
-  Front.file_of := (fun u ->
-      find ~parts:(fun (s : Front.stored) -> [ Obj.repr s.unit_.key; Obj.repr s.said ]) ~pyname:u.pyname ~cname:u.cname ~source_path:u.path);
-  Front.stamp := (fun source key on -> digest_of (source, anywhere key, on));
+  Front.file_of := find;
+  Front.stamp := (fun source (key : Front.kept_key) on -> Tree_bytes.digest ~at:(stdlib ()) (source, key, on));
   Front.said := (fun ~file ~cname ~unordered trees -> told ~file ~cname ~unordered trees);
-  Front.say := tell;
-  Front.same_said := same_told
+  Front.say := tell
