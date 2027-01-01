@@ -1,3 +1,5 @@
+most types are lost here, 3 of the 7 Anys: ./recs.py:37: what `struct.unpack_from(fmt, self.data, self.at)` gives has no type known when compiling (result of take, got in take, result of number)
+then here, 2 of the 7 Anys: ./recs.py:10: the items of `[]` have no one type known when compiling (result of rows, out in rows)
 ./recs.py:6: PAIR: str
 ./recs.py:9: def rows(data: bytes, fmt: str, size: int) -> list[Any]
 ./recs.py:9: def rows(data: bytes, fmt: str, size: int) -> list[tuple[int, int]]

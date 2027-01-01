@@ -11329,12 +11329,12 @@ g 866
 f 852 875 136 start
 878 132 def invalid():
 883 133 env = {"QUERY_STRING": ""}
-894 134 util.setup_testing_defaults(env)
-896 136 def start(status, headers, exc_info=None):
-899 139 cases = [("200 OK", [("Content-Type", "text/plain")], None), ("200 OK", [], [b""]), ("2 OK", [("Content-Type", "a/b")], [b""]),
-933 142 for status, given, result in cases:
-938 143 try:
-940 144 found = validator(answering(status, given, result))(dict(env), start)
+893 134 util.setup_testing_defaults(env)
+895 136 def start(status, headers, exc_info=None):
+898 139 cases = [("200 OK", [("Content-Type", "text/plain")], None), ("200 OK", [], [b""]), ("2 OK", [("Content-Type", "a/b")], [b""]),
+932 142 for status, given, result in cases:
+936 143 try:
+938 144 found = validator(answering(status, given, result))(dict(env), start)
 g 952
 953 144 found = validator(answering(status, given, result))(dict(env), start)
 959 145 try:
@@ -11342,7 +11342,7 @@ g 952
 l 960 969
 970 148 found.close()
 l 970 971
-l 939 972
+l 937 972
 973 150 print("AssertionError", e)
 l 973 974
 f 879 976 132 invalid

@@ -24,7 +24,7 @@ namespace snk::dynamic_star_calls {
 
 namespace py = snakehead;
 using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::Object, py::Optional,
-        py::dict, py::str, py::tuple_of;
+        py::dict, py::list, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_star_calls
 
@@ -36,7 +36,6 @@ struct C : Object {
     static const py::Descriptor descriptor;
     Any x{};
     Any y{};
-    Any dyn_attrs_{};
 
     // L19: def __init__(self, x, y=1):
     SNK_SMALL void init_(Any x, Any y = py::box(Int(1)));
@@ -48,8 +47,8 @@ struct C : Object {
 };
 
 inline Any xs{};
-inline Any t{};
-inline Any ys{};
+inline std::pair<Int, Int> t{};
+inline list<Any> ys = list<Any>::of_object(nullptr);
 inline Optional<Int> bad = Optional<Int>{std::monostate{}};
 inline bool snk_h_set_bad{};
 inline ::snk::_dyn_functools::partial* p{};

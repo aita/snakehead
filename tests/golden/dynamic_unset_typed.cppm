@@ -26,15 +26,13 @@ using py::Any, py::Generator, py::Int, py::str;
 export namespace snk::dynamic_unset_typed {
 
 inline Any f{};
-inline bool snk_h_set_f{};
-inline Any r{};
-inline bool snk_h_set_r{};
-inline Any _dyn_f_81_0{};
 inline Any args{};
-inline bool snk_h_set_Zudyn_f_81_0{};
+inline bool snk_h_set_f{};
 inline bool snk_h_set_args{};
 inline Any a{};
 inline bool snk_h_set_a{};
+inline Any r{};
+inline bool snk_h_set_r{};
 
 // L65: def gen(n):
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -98,10 +96,9 @@ Any wh(Any n);
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, f);
-    py::trace(tracer, r);
-    py::trace(tracer, _dyn_f_81_0);
     py::trace(tracer, args);
     py::trace(tracer, a);
+    py::trace(tracer, r);
 }
 
 // dynamic_unset_typed.py's top, which the initialisation runs.
@@ -111,7 +108,7 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L0: def loop(n):
+// L81: for f
 void snk_h_start();
 
 }  // namespace snk::dynamic_unset_typed

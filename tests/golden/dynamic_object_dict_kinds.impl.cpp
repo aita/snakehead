@@ -83,7 +83,7 @@ SNK_SMALL void Child::init_()
     if (py::quick_room(2)) {
         while (true) {
             py::quick_store<Any>(this, this->a, py::box(Int(1)));
-            py::quick_store<Any>(this, this->c, py::box(Int(2)));
+            py::quick_store<Int>(this, this->c, Int(2));
             return;
         }
     }
@@ -91,7 +91,7 @@ SNK_SMALL void Child::init_()
     SNK_FRAME(void);
     SNK_ENTER();
     SL::init_();  SNK_CHECK(28);
-    this->c = py::stored<Any>(this, py::box(Int(2)));
+    this->c = 2;
 }
 
 // dynamic_object_dict_kinds.py's top, which the initialisation runs.
@@ -353,7 +353,9 @@ static const py::dyn::ClassTable snk_dyn_SL_{&SL::descriptor, snk_dyn_SL_fields_
 static const bool snk_dyn_SL_registered_ = py::dyn::register_class(&snk_dyn_SL_);
 // the names of class Child for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Child_fields_[] = {
-    py::dyn::any_field("c", [](Object* o) -> Any* { return &static_cast<Child*>(o)->c; }),
+    {"c", [](Object* o) -> Any { return py::box(static_cast<Child*>(o)->c); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Child*>(o)->c = py::stored<Int>(o, x); }, true},
 };
 static const py::dyn::Method snk_dyn_Child_methods_[] = {
     {"__init__", nullptr, 0,

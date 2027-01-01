@@ -787,17 +787,15 @@ Any anything(std::variant<Index*, Int, str> a, Optional<Int> b, Any step)
 void main()
 {
     SNK_DEF("main", 90, void);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
+            (py::shadow::ErasedWide) held_3, (Int) step, (list<Int>) walk_1, (list<Int>) doubled_1,
+            (std::pair<str, Int>) leaves_1, (std::pair<str, Int>) leaves_2,
+            (std::pair<str, Int>) leaves_3, (std::tuple<list<Int>, Int, Int>) changed_1,
+            (list<Int>) order_1, (list<Int>) walk_2, (list<Int>) walk_3, (list<Int>) walk_4,
+            (list<Int>) back_2, (Int) i, (list<Int>) comp, (Int) elt,
+            (dynamic_range_steps::given*) given_1, (list<Int>) comp_2, (Int) sum_of_comp,
+            (py::shadow::ErasedWide) held_4, (Any) args, (Any) tmp_1, (Any) tmp_2);
 
-    Any args = py::dyn::unbound();
-            SNK_ROOTS(args, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
-                    (py::shadow::ErasedWide) held_3, (Int) step, (list<Int>) walk_1,
-                    (list<Int>) doubled_1, (std::pair<str, Int>) leaves_1,
-                    (std::pair<str, Int>) leaves_2, (std::pair<str, Int>) leaves_3,
-                    (std::tuple<list<Int>, Int, Int>) changed_1, (list<Int>) order_1,
-                    (list<Int>) walk_2, (list<Int>) walk_3, (list<Int>) walk_4, (list<Int>) back_2,
-                    (Int) i, (list<Int>) comp, (Int) elt, (dynamic_range_steps::given*) given_1,
-                    (list<Int>) comp_2, (Int) sum_of_comp, (py::shadow::ErasedWide) held_4,
-                    (Any) _dyn_args_102_4, (Any) tmp_1, (Any) tmp_2);
     // L91: for a, b in [(0, 10), (10, 0), (0, 0), (-5, 6), (3, 4)]:
     {
         auto&& held = list<std::pair<Int, Int>>{std::pair<Int, Int>{0, 10},
@@ -926,8 +924,7 @@ void main()
                 py::box(std::tuple<Any, Any, Any>{py::box(Int(0)), Any(), py::box(Int(1))}),
                 py::box(std::tuple<Any, Any, Any>{py::box(Int(0)), py::box(Int(5)),
                 py::box(Int(0))})};  SNK_KEEP(held_4); SNK_GC();
-        for (Any _dyn_args_102_4 : held_4) {  SNK_KEEP(_dyn_args_102_4); SNK_GC_POLL(102);
-            args = _dyn_args_102_4;  SNK_KEEP(args);
+        for (Any args : held_4) {  SNK_KEEP(args); SNK_GC_POLL(102);
             // L103: print(anything(*args))
             Any tmp_1 =
                     py::dyn::module_function<py::dyn::FunctionTag<&dynamic_range_steps::anything>,

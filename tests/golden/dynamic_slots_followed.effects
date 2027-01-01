@@ -1,0 +1,15 @@
+[../../stdlib/math.py]
+sqrt: may raise ValueError, OverflowError; noalloc
+$init: may raise ValueError; noalloc
+[dynamic_slots_followed.py]
+Point.__init__: may raise OverflowError, ValueError; noalloc
+Point.most: may raise AttributeError; noalloc
+Named.__init__: may raise OverflowError, ValueError; noalloc
+Listed.__init__: noraise; noalloc
+tries: may raise BaseException, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 36 calls a function value, which may do anything
+walk: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 42 allocates a list
+$init: may raise ValueError, NameError, OverflowError, AttributeError, BaseException, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NotImplementedError, TypeError; may allocate: line 8 makes an object of what it stores as Any, which allocates
+$start: may raise ValueError, NameError, OverflowError, AttributeError, BaseException, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NotImplementedError, TypeError; may allocate: line 4 calls $init, which makes an object of what it stores as Any, which allocates (line 8)
+lambda (line 59): may raise AttributeError; noalloc
+lambda (line 59): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 59 runs a dynamic operation, which may do anything
+lambda (line 46): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 46 runs a dynamic operation, which may do anything

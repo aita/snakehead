@@ -25,7 +25,7 @@ import _dyn_collections;
 namespace snk::dynamic_plain_keys {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::str;
+using py::Any, py::Int, py::Object, py::bytes, py::list, py::str;
 
 }  // namespace snk::dynamic_plain_keys
 
@@ -59,7 +59,6 @@ struct Same : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any n{};
-    Any dyn_attrs_{};
 
     // L11: def __init__(self, n):
     SNK_SMALL void init_(Any n);
@@ -80,7 +79,6 @@ inline Any keys{};
 inline Any d{};
 inline Any k{};
 inline bool snk_h_set_k{};
-inline Any words{};
 inline Int i{};
 inline Any _dyn_k_25_0{};
 inline bool snk_h_set_i{};
@@ -91,6 +89,7 @@ inline bool snk_h_set_Zudyn_k_30_0{};
 inline double nan{};
 inline Any bad{};
 inline bool snk_h_set_bad{};
+inline list<bytes> words = list<bytes>::of_object(nullptr);
 
 // L45: lambda w:
 struct lambda_closure_0 {
@@ -115,12 +114,12 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, keys);
     py::trace(tracer, d);
     py::trace(tracer, k);
-    py::trace(tracer, words);
     py::trace(tracer, i);
     py::trace(tracer, _dyn_k_25_0);
     py::trace(tracer, counts);
     py::trace(tracer, _dyn_k_30_0);
     py::trace(tracer, bad);
+    py::trace(tracer, words);
 }
 
 // dynamic_plain_keys.py's top, which the initialisation runs.

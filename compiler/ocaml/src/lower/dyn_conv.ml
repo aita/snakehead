@@ -128,7 +128,7 @@ and boxed c = Some ("snakehead::dyn::boxed(" ^ c ^ ")")
 and parts ts = List.for_all (function TIter _ | TGen _ | TNone -> false | t -> box_text t "" <> None) ts
 
 and tables t = match t with
-  | TDict (k, v) -> parts [ k; v ]
+  | TDict (k, v) -> parts [ k ] && (v = TNone || parts [ v ])   (* (a dict[str, None], an ordered set) *)
   | TSet e | TFrozenSet e -> parts [ e ]
   | _ -> false
 

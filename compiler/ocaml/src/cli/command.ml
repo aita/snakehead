@@ -292,14 +292,16 @@ let show_options o ~(project : Semantic.Project.t) file (p : Hir.program) =
       switch "dynamic" r.o_dynamic; switch "pedantic" r.o_pedantic;
       List.iter (fun (tag, mode) -> says (Printf.sprintf "%s-warnings=%s" (Syntax.Diag.tag_name tag) (Syntax.Diag.mode_name mode))) (List.rev r.o_lints)) project.overrides
 
-(* gc = "mini" of a program compiled to C++: every unit is built with SNAKEHEAD_GC_MINI
-   (docs/design/microcontroller.md), through the flags that key the build's objects *)
+(* gc = "mini" and gc = "generational" of a program compiled to C++: every unit is built with the collector's macro
+   (docs/design/microcontroller.md; docs/memory.md, "Generations"), through the flags that key the build's objects *)
 let compile_with_gc o (project : Semantic.Project.t) =
-  if (match o.gc with Some _ as g -> g | None -> project.gc) = Some "mini" then begin
+  let built_with macro =
     let flags = Option.value (Sys.getenv_opt "SNAKEHEAD_CLANG_FLAGS") ~default:"" in
-    if not (List.mem "-DSNAKEHEAD_GC_MINI" (String.split_on_char ' ' flags)) then
-      Unix.putenv "SNAKEHEAD_CLANG_FLAGS" (String.trim (flags ^ " -DSNAKEHEAD_GC_MINI"))
-  end
+    if not (List.mem macro (String.split_on_char ' ' flags)) then Unix.putenv "SNAKEHEAD_CLANG_FLAGS" (String.trim (flags ^ " " ^ macro)) in
+  match (match o.gc with Some _ as g -> g | None -> project.gc) with
+  | Some "mini" -> built_with "-DSNAKEHEAD_GC_MINI"
+  | Some "generational" -> built_with "-DSNAKEHEAD_GC_GENERATIONAL"   (* (the C++ is another too: Lower.Shadow.moving) *)
+  | _ -> ()
 
 (* The toolchain of a build in the profile of [project] (Project.choose_profile), over which the comment's options win *)
 let toolchain ?(wasm = false) ?(static_cxx = false) (project : Semantic.Project.t) o ~build_dir =
@@ -507,7 +509,9 @@ let check o ~(project : Semantic.Project.t) file =
   Semantic.Value_classes.enabled := has "values";
   (* (the certificates are those of what is built) *)
   if !Semantic.Certificates.file = None then Semantic.Typed_loops.enabled := false;
+  if has "types" then Semantic.Untyped.asked := true;
   let p = Semantic.Front.load_program ~project file in
+  if has "types" then List.iter print_endline !Semantic.Untyped.worst;
   let several = List.length p.modules > 1 in
   (match !Semantic.Infer.last with
    | Some r ->
@@ -520,7 +524,7 @@ let check o ~(project : Semantic.Project.t) file =
         | [] -> ())
    | None -> ());
   if has "types" && Semantic.Anys_list.on then Semantic.Anys_list.print p;
-  if has "types" then List.iter print_endline (Semantic.Anys_report.lines p @ Option.to_list (Syntax.Check_counts.unsettled_text ()));
+  if has "types" then List.iter print_endline (Semantic.Anys_report.lines p @ Semantic.Flow.reach_lines () @ Option.to_list (Syntax.Check_counts.unsettled_text ()));
   if o.emit_annotated then (Driver.Check_cache.ended := Some 0; exit 0);
   (* a program of several modules: each module's lines under its name *)
   if has "values" then List.iter print_endline (Semantic.Value_classes.lines ());

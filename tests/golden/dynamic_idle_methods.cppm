@@ -67,7 +67,7 @@ struct Flat : Object {
     py::array<double> data{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
-    SNK_SMALL void init_(Int w, Int h, Any data = Any());
+    void init_(Any w, Any h, Any data = Any());
 
     Int _idx(Int x, Int y);
 
@@ -149,7 +149,7 @@ struct snk_u_MakerZd901 : Object {
     Any x{};
 
     // L140: def __init__(self, x=None):
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(Any x = Any());
 
     // L147: def fill(self, x):
     SNK_SMALL void fill(Int x);
@@ -173,10 +173,8 @@ struct snk_u_MakerZd902 : Object {
 };
 
 inline Any TABLE{};
-inline Any key{};
+inline str key{};
 inline bool snk_h_set_key{};
-inline str _dyn_key_157_0{};
-inline bool snk_h_set_Zudyn_key_157_0{};
 inline Late* late{};
 inline snk_u_MakerZd902* m{};
 inline bool snk_h_set_m{};
@@ -227,7 +225,7 @@ struct Flat_indexes final : Generator<std::pair<Int, Int>, py::NoneType, py::Non
 void relax(double omega, Flat* G, Int cycles);
 
 // L77: def grid(loops, n, cycles, Array):
-Any grid(Int loops, Int n, Int cycles, Any Array);
+double grid(Int loops, Int n, Int cycles, Any Array);
 
 // L87: def factor(A):
 void factor(Rows* A);
@@ -242,7 +240,7 @@ SNK_SMALL str words(Int loops, str text);
 SNK_SMALL Any once(str name, Any func, tuple_of<Any> _dyn_args);
 
 // L123: def named(name):
-std::variant<double, str> named(Any name);
+std::variant<double, str> named(str name);
 
 // L151: def by_text(o, n):
 SNK_SMALL Any by_text(snk_u_MakerZd902* o, Int n);
@@ -252,7 +250,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, TABLE);
     py::trace(tracer, key);
-    py::trace(tracer, _dyn_key_157_0);
     py::trace(tracer, late);
     py::trace(tracer, m);
     py::trace(tracer, func);

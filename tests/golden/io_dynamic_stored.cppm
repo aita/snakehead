@@ -31,7 +31,7 @@ struct Out : Object {
     static const py::Descriptor descriptor;
     Any write{};
     Any read{};
-    Any close{};
+    Int close{};
     Any dyn_attrs_{};
 
     // L9: def __init__(self, s):

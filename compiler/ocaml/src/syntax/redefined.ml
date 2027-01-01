@@ -27,6 +27,19 @@ let defines (s : A.stmt) = match s.s with
   | A.ClassDef c -> Some c.cname
   | _ -> None
 
+(* Two functions of one name and the same parameters, each with its hint, and the same result, without more *)
+let same_signature (a : A.stmt) (b : A.stmt) = match a.s, b.s with
+  | A.FunctionDef f, A.FunctionDef g ->
+    let plain (f : A.funcdef) =
+      let a = f.fargs in
+      f.decorators = [] && not f.is_async && f.type_params = [] && f.returns <> None && a.posonlyargs = [] && a.kwonlyargs = [] && a.vararg = None && a.kwarg = None && a.defaults = []
+      && List.for_all (fun (x : A.arg) -> x.annotation <> None) a.args && not (W.contains_yield f.body) in
+    let hint h = Option.map (Ctxmgr.map_expr (fun (e : A.expr) -> { e with loc = A.no_loc })) h in
+    f.fname = g.fname && defines a <> None && plain f && plain g && hint f.returns = hint g.returns
+    && List.compare_lengths f.fargs.args g.fargs.args = 0
+    && List.for_all2 (fun (x : A.arg) (y : A.arg) -> x.name = y.name && hint x.annotation = hint y.annotation) f.fargs.args g.fargs.args
+  | _ -> false
+
 (* The names a scope's own statements define more than once, or define and delete *)
 let twice (body : A.stmt list) =
   let seen = Hashtbl.create 16 and found = Hashtbl.create 4 in
@@ -42,6 +55,13 @@ let twice (body : A.stmt list) =
       Hashtbl.reset seen; Hashtbl.iter (Hashtbl.replace seen) before;
       List.iter stmt y;
       Hashtbl.iter (Hashtbl.replace seen) one
+    (* (an `if` and its `else` with one function each of the name, of one signature that is written: one function of two bodies to an
+       ordinary module too) *)
+    | A.If (_, x, (_ :: _ as y)) ->
+      let same (s : A.stmt) = List.exists (fun o -> same_signature o s) x
+                              && List.length (List.filter (fun o -> defines o = defines s) y) = 1 && List.length (List.filter (fun o -> defines o = defines s) x) = 1 in
+      List.iter stmt x;
+      List.iter (fun s -> if not (same s) then stmt s) y
     | _ -> List.iter (List.iter stmt) (W.blocks s) in
   List.iter stmt body;
   (* (a definition that a `del` takes away is a variable too) *)

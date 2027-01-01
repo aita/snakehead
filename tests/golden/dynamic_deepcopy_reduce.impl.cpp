@@ -108,9 +108,7 @@ SNK_SMALL Any Bare::snk_u_ZuZureduce_Zu()
 // L39: def __init__(self):
 SNK_SMALL void Slotted::init_()
 {
-    SNK_DEF("__init__", 39, void);
-
-    this->x = py::stored<Any>(this, py::box(Int(1)));
+    this->x = 1;
 }
 
 // L43: def main():
@@ -434,7 +432,9 @@ static const py::dyn::ClassTable snk_dyn_Bare_{&Bare::descriptor, snk_dyn_Bare_f
 static const bool snk_dyn_Bare_registered_ = py::dyn::register_class(&snk_dyn_Bare_);
 // the names of class Slotted for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Slotted_fields_[] = {
-    py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<Slotted*>(o)->x; }),
+    {"x", [](Object* o) -> Any { return py::box(static_cast<Slotted*>(o)->x); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Slotted*>(o)->x = py::stored<Int>(o, x); }, true},
 };
 static const py::dyn::Method snk_dyn_Slotted_methods_[] = {
     {"__init__", nullptr, 0,

@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::dynamic_init_subclass {
 
 namespace py = snakehead;
-using py::Any, py::Object, py::dict, py::str, py::tuple_of;
+using py::Any, py::Int, py::Object, py::dict, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_init_subclass
 
@@ -28,9 +28,9 @@ struct Runner : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
-    void _snk_init_subclass_dynamic_init_subclass_of_Runner(dict<str, Any> _dyn_kwargs);
+    void _snk_init_subclass_dynamic_init_subclass_of_Runner(dict<str, Any> kwargs);
 
-    virtual Any run();
+    virtual str run();
 
     void trace_fields(py::Tracer&) const;
 };
@@ -49,7 +49,7 @@ struct RB : Runner {
     static const py::Descriptor descriptor;
 
     // L11: def run(self):
-    SNK_SMALL Any run() override;
+    SNK_SMALL str run() override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -141,26 +141,27 @@ struct T3 : T2 {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any registry{};
 inline Any snk_u_Zudyncls_ShapeZd_kinds{};
 inline Any snk_u_Zudyncls_SqZd_kind{};
 inline Any snk_u_Zudyncls_CiZd_kind{};
 inline bool snk_h_set_Zudyncls_CiZd_kind{};
 inline Any snk_u_Zudyncls_TaggedZd_tags{};
 inline Any snk_u_Zudyncls_T1Zd_x{};
+inline dict<str, const py::Descriptor*> registry =
+        dict<str, const py::Descriptor*>::of_object(nullptr);
 
 // L28: def make(k, *a):
-SNK_SMALL Any make(Any k, tuple_of<Any> _dyn_a);
+SNK_SMALL Any make(str k, tuple_of<Int> a);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, registry);
     py::trace(tracer, snk_u_Zudyncls_ShapeZd_kinds);
     py::trace(tracer, snk_u_Zudyncls_SqZd_kind);
     py::trace(tracer, snk_u_Zudyncls_CiZd_kind);
     py::trace(tracer, snk_u_Zudyncls_TaggedZd_tags);
     py::trace(tracer, snk_u_Zudyncls_T1Zd_x);
+    py::trace(tracer, registry);
 }
 
 // dynamic_init_subclass.py's top, which the initialisation runs.

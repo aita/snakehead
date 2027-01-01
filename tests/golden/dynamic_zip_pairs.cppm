@@ -57,25 +57,20 @@ inline std::pair<Any, Any> as_tuple_(const Two* o) { return {o->x, o->y}; }
 struct Odd : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L45: def __eq__(self, other):
     SNK_SMALL bool eq_(Any other);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
-inline Any a{};
-inline bool snk_h_set_a{};
 inline Any xs{};
 inline Any snk_u_Zudyncls_TwoZd_Zufields{};
 inline Iterator<Int>* it{};
-inline Any _dyn_a_20_0{};
+inline Any a{};
 inline Any b{};
-inline bool snk_h_set_Zudyn_a_20_0{};
+inline bool snk_h_set_a{};
 inline bool snk_h_set_b{};
-inline Any _dyn_a_34_0{};
-inline bool snk_h_set_Zudyn_a_34_0{};
 inline Any c{};
 inline bool snk_h_set_c{};
 
@@ -248,13 +243,11 @@ template <> inline std::tuple<bool, bool, bool> same<str, bytes>(str a, bytes b,
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, a);
     py::trace(tracer, xs);
     py::trace(tracer, snk_u_Zudyncls_TwoZd_Zufields);
     py::trace(tracer, it);
-    py::trace(tracer, _dyn_a_20_0);
+    py::trace(tracer, a);
     py::trace(tracer, b);
-    py::trace(tracer, _dyn_a_34_0);
     py::trace(tracer, c);
 }
 

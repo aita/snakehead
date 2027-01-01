@@ -1,3 +1,4 @@
+most types are lost here, 3 of the 4 Anys: dynamic_none_lists.py:65: what `[None] * 4` gives has no type known when compiling (result of build, arr in build, tree)
 dynamic_none_lists.py:5: def D.__init__(self: D, n: int) -> None
 dynamic_none_lists.py:5: self.next: D | None
 dynamic_none_lists.py:5: self.n: int

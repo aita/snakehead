@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_factory_literals {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list, py::str;
+using py::Any, py::Int, py::Object, py::list;
 
 }  // namespace snk::dynamic_factory_literals
 
@@ -85,7 +85,7 @@ SNK_SMALL Any _snk_factory_U_b();
 SNK_SMALL Any _snk_factory_U_c();
 
 // L7: U:
-SNK_SMALL std::pair<Int, str> _snk_factory_U_d();
+SNK_SMALL Any _snk_factory_U_d();
 
 // L7: U:
 SNK_SMALL list<Any> _snk_factory_U_e();

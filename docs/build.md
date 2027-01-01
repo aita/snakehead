@@ -88,6 +88,10 @@ left as they are. `--dynamic=NAME[,NAME]` (`dynamic = ["NAME", ...]` in `[build]
 Python imports them; the option replaces the project file's.
 
 `check --report=types` prints the types found, and for each module how many of its names without hints are `Any`s;
+its first lines say where most types are lost, the worst place first
+(`most types are lost here, 25 of the 62 Anys: run_benchmark.py:35: ...`), which is the place to give a hint to first;
+where the program computes a name of an attribute (`getattr(o, n)`, `setattr(o, n, v)`) it says which classes that reaches, and where `vars()`, `globals()` and the like keep
+the types from being followed from place to place it says so, with the place;
 `SNAKEHEAD_DYNAMIC_WHY=1` prints each error that made names `Any`s, and which. A hint on such a name, a parameter above all,
 often gives the code after it its types back. `check --config 'lints.untyped="warn"'` names them, one for each cause, with the
 hint to write (differences.md, "Warnings"); `--pedantic` makes them errors. Five small programs without hints (`bench/dynamic`), in seconds; every
@@ -301,6 +305,10 @@ a host with a build of its own that includes a generated header needs the option
   So test a host in the dev profile, or with `debug-checks = true`, before it is shipped.
 - `SNAKEHEAD_GC_PACE=1` in a built program's environment: the collector works more often, for less memory (up to a third less
   where much is kept, and up to a quarter more time; memory.md, "When a mark starts").
+- `gc = "generational"` with `build` or `run --native` builds a program without threads with a collector that looks mostly at what was made last, and moves together what
+  lives of it: less time and less memory for a program that keeps much and drops most of what it makes (a checker, a compiler), and more of both for one that keeps
+  little. It stops the program for some milliseconds at a time (14 ms at most in what was
+  measured), where the default works in short steps ([memory.md](memory.md), "Generations").
 - `gc = "mini"` with `build` or `run --native` builds with the mini collector, the microcontroller's, instead of the incremental one, which is the
   default (`-DSNAKEHEAD_GC_MINI`; `gc = "incremental"` or `gc = "default"` goes back). It is for testing that collector
   on a desktop: see [design/microcontroller.md](design/microcontroller.md). With `run` on the VM and with `--vm --standalone` it is

@@ -6,7 +6,10 @@
 // does not read like the Python.
 module;
 
+#include <string>
 #include <tuple>
+#include <type_traits>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_class_body_rebound;
@@ -16,7 +19,31 @@ import snakehead;
 namespace snk::dynamic_class_body_rebound {
 
 namespace py = snakehead;
-using py::Any, py::Object;
+using py::Any, py::Int, py::Object, py::str;
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
 
 }  // namespace snk::dynamic_class_body_rebound
 
@@ -53,9 +80,10 @@ inline Any snk_u_Zudyncls_ShopZd_a{};
 inline Any snk_u_Zudyncls_ShopZd_d{};
 inline Any snk_u_Zudyncls_ShopZd_take{};
 inline Any snk_u_Zudyncls_SubZd_rate{};
-inline Any s{};
-inline Any k{};
-inline Any r{};
+inline Shop* s{};
+inline std::variant<Int, str, std::monostate> k =
+        std::variant<Int, str, std::monostate>{std::monostate{}};
+inline std::variant<double, str> r{};
 inline bool snk_h_set_r{};
 inline Any z{};
 

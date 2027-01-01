@@ -1,7 +1,7 @@
 snakehead-interface 1
 module dynamic_flow_namespace_by_name (dynamic_flow_namespace_by_name.py)
 imports argparse
-def show(x: Any) -> None: may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, copy.Error, re.PatternError, argparse.ArgumentError, argparse.ArgumentTypeError; may allocate; escapes x
+def show(x: int | str) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, copy.Error, re.PatternError, argparse.ArgumentError, argparse.ArgumentTypeError, UnicodeEncodeError; may allocate; escapes x
 class NS: heap
   field n: Any
   field m: Any
@@ -9,4 +9,4 @@ class NS: heap
 def parser() -> ArgumentParser: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, copy.Error, re.PatternError, argparse.ArgumentError, argparse.ArgumentTypeError, KeyboardInterrupt, UnicodeEncodeError, LookupError, UnicodeDecodeError, MemoryError, BaseException, Exception, OSError, UnboundLocalError; may allocate
 def $init() -> None: may raise BaseException, Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, RecursionError, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, copy.Error, re.PatternError, argparse.ArgumentError, argparse.ArgumentTypeError, KeyboardInterrupt, UnboundLocalError, OSError; may allocate
 def $start() -> None: may raise BaseException, Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, RecursionError, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, copy.Error, re.PatternError, argparse.ArgumentError, argparse.ArgumentTypeError, KeyboardInterrupt, UnboundLocalError, OSError; may allocate
-cpp-interface 3e76effed11960beca0d62658b6c103f
+cpp-interface 9528b3bd498f90acc599b52b49fb5402
