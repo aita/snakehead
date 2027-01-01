@@ -178,7 +178,8 @@ size (`2**40 - 1`; `7 // 2` is `3`). A name is never one, whatever it was given:
 - **Exact or refused.** The constant must be a float exactly (every int up to `2**53`, and those above that are); `x: float = 2**53 + 1` fails the build. A float never shows other digits than were written.
 - **The other way is an error**: `n: int = 2.0`, though Go allows it; Python's `2.0` is a float that somebody wrote.
 - **[Decided]** (2027-01-01, in place of the two lines below and of what section 8 says: 「暗黙な型変換の禁止はpedanticオプションに移す」) **An int value for a `float`, and a bool for an `int`, are converted; with `pedantic` they fail
-  the build.** What else the owner means by it is being asked. Proposed: as `pedantic` is of the build, a border converts as the program runs with it too, so that no result hangs on the option.
+  the build.** The measure is mypy `--strict`: what it lets pass is converted (「mypyが許すものは許す」), a bool for a `float`, an `f32` for a `float` and an
+  `i32` for an `int` among it; what it refuses stays an error (an int for an `i32`, a `list[int]` for a `list[float]`). The list is in [language-modes-plan.md](language-modes-plan.md), 4.5. Proposed: as `pedantic` is of the build, a border converts as the program runs with it too, so that no result hangs on the option.
 - **Before that**: **an int value for a `float`** (`x: float = n`, `area(len(xs))`, a `list[int]` for a `list[float]`): the build fails and says `float(n)`. **A bool for an `int`** (`n: int = flag`, `count(ok)`, `True` itself):
   the build fails and says `int(flag)`. `n + flag` and `sum(flags)` are operations and stay. An int for a `bool`: fails, as today.
 - **At a border** (section 8), where the value comes as the program runs: an int given to a `snakehead` `float`, or a bool to an `int`, was to be a `TypeError`, and is converted since the line of 2027-01-01. There is no literal there, with one exception:
