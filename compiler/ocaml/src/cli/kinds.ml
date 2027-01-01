@@ -74,7 +74,7 @@ let refuse ~file ~without name why =
   | Some (f, loc) -> Syntax.Diag.file := f; raise (Syntax.Diag.Error (loc, msg))
   | None -> Syntax.Diag.file := file; raise (Syntax.Diag.Error (A.no_loc, msg))
 
-let no_fixed_int = "the register VM has Python's int only: --int 64, 32 or native (int in [build] of the project file) is of programs compiled to C++"
+let no_fixed_int = "the register VM has Python's int only: int = 64, 32 or \"native\" in [build] of the project file is of programs compiled to C++"
 
 (* The program's image, or the error of what the register VM has not (before anything is written); and the C++ glue of a
    host whose functions it calls, where [host] says that the VM is built with it (Vm_cmd.compile_file). [program]:

@@ -229,7 +229,7 @@ let first_load ~project ~view file =
   Syntax.Diag.warning_view := (fun w -> if !Front.loads then None else view w);
   Front.load_program ~project file
 
-(* ... with the project to load it with. With --open-exports a module that a loaded one may import is dynamic code, as the one that loads is, where
+(* ... with the project to load it with. With open = true in [exports] a module that a loaded one may import is dynamic code, as the one that loads is, where
    it has containers that such a module may put anything in, so that they take what CPython's do. [more]: the modules that are too, as they do
    not compile otherwise *)
 let first_opened ~more ~(project : Semantic.Project.t) ~view file =
@@ -242,7 +242,7 @@ let first_opened ~more ~(project : Semantic.Project.t) ~view file =
     let loads = match first with Ok _ -> !Front.loads | Error _ -> Front.may_load () in
     if project.register = Reg_none || not loads then begin
       ignore (as_it_is ());
-      failwith "--open-exports (open in [exports] of snakehead.toml) is of a program that loads modules (importlib.import_module), and of what they may import: modules in [exports]"
+      failwith "open in [exports] of snakehead.toml is of a program that loads modules (importlib.import_module), and of what they may import: modules in [exports]"
     end;
     match Front.open_exports project with
     | [] -> as_it_is ()

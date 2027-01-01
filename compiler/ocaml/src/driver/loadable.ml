@@ -50,7 +50,7 @@ let check (t : Toolchain.t) ~modules =
    | Clang _ | Gcc _ -> ());
   if not (Lazy.force Toolchain.elf) then no "are for Linux alone yet: a program loads bytecode here (snakehead build --lib --vm)";
   if modules then no "are not built as C++ modules (--no-modules)";
-  if t.static_cxx then no "need the C++ standard library that the program shares with them: not with --static-cxx"
+  if t.static_cxx then no "need the C++ standard library that the program shares with them: not with static-cxx = true in [build]"
 
 let supported t ~modules = match check t ~modules with () -> true | exception Failure _ -> false
 
@@ -62,7 +62,7 @@ let version = ref "?"
 (* What the two must agree on, a line for each: "NAME VALUE" (runtime/vm/native.cpp compares them, and says which differ). Not the profile, the
    optimisation or the debug information: they change no layout, so a module made with the dev profile is one for a release program too, and for
    the VM, whose Context has more at its end alone. [checks]: the runtime's debug checks, which only stop a program that breaks a rule: a module without
-   them goes with either program, one with them (--debug-checks) with a program that has them *)
+   them goes with either program, one with them (debug-checks) with a program that has them *)
 let key (t : Toolchain.t) ~checks ~runtime =
   let compiler = match t.kind with Clang c | Gcc c | Emscripten c -> c | Msvc { cl; _ } -> cl in
   let compiler = match String.split_on_char '\n' (try Toolchain.capture compiler [ "--version" ] with Failure _ | Sys_error _ | Unix.Unix_error _ -> "") with l :: _ -> String.trim l | [] -> "" in
@@ -83,7 +83,7 @@ let key (t : Toolchain.t) ~checks ~runtime =
                        "flags " ^ flags;
                        "runtime " ^ digest runtime ] ^ "\n"
 
-(* What the processor must have for the module's code, as the compiler says it by its macros (--cpu): the last line of the module's key, but for its sources' digest *)
+(* What the processor must have for the module's code, as the compiler says it by its macros (cpu in [profile.NAME]): the last line of the module's key, but for its sources' digest *)
 let cpu_line =
   let features = [ ("SSE3", "sse3"); ("SSSE3", "ssse3"); ("SSE4_1", "sse4.1"); ("SSE4_2", "sse4.2"); ("POPCNT", "popcnt"); ("AVX", "avx"); ("AVX2", "avx2"); ("BMI", "bmi"); ("BMI2", "bmi2");
                    ("FMA", "fma"); ("F16C", "f16c"); ("LZCNT", "lzcnt"); ("MOVBE", "movbe"); ("AVX512F", "avx512f"); ("AVX512CD", "avx512cd"); ("AVX512BW", "avx512bw"); ("AVX512DQ", "avx512dq");

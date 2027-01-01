@@ -2182,7 +2182,7 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
                  (* an int of a fixed size: the program and the runtime's headers must agree on it (runtime/mcu/build.py
                     reads the size here) *)
                  (if !Syntax.Int_mode.bigint then [] else
-                    [ C.DText (Printf.sprintf "static_assert(snakehead::int_bits == %d, \"the program was compiled with --int %d\");"
+                    [ C.DText (Printf.sprintf "static_assert(snakehead::int_bits == %d, \"the program was compiled with int = %d\");"
                                  !Syntax.Int_mode.bits !Syntax.Int_mode.bits); C.DBlank ])
                  (* the main guard's <module> frame (guard_call_line) *)
                  @ (match guard with

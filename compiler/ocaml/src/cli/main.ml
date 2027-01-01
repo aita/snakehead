@@ -87,7 +87,8 @@ let rec take ?(comment = false) o (option : Syntax.Options.t) value =
   | "config" ->
     let given = try Semantic.Project.add_config text with Failure why -> raise (Syntax.Options.Wrong why) in
     (* (what the comment may say too is said here, over it: the project alone would not be) *)
-    o.configured <- o.configured @ given;
+    let same (g, _) = List.exists (fun (h, _) -> Syntax.Options.subject g = Syntax.Options.subject h) given in
+    o.configured <- List.filter (fun g -> not (same g)) o.configured @ given;
     List.iter (fun (g, v) -> take ~comment:true o g v) given
   | "build-dir" -> o.build_dir <- value
   | "cc" -> o.cc <- text

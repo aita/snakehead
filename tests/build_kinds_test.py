@@ -210,8 +210,6 @@ class Test:
     def errors(self, tmp: Path) -> None:
         plain = tmp / "plain.py"
         plain.write_text('print("plain")\n', encoding="utf-8")
-        self.refused("--shvm without a bundle", plain, ["--native", "--shvm", str(self.shvm)],
-                     "snakehead: error: --shvm is the VM that --vm --standalone puts the program in")
         self.refused("a host's program", ROOT / "tests/hosts/counter/tally.py", ["--vm"],
                      "tally.py:2:1: error: import of counter: the VM has not the program's host: without --vm it is compiled to C++")
         self.refused("snakehead.ffi", ROOT / "tests/ffi/args.py", ["--vm"],
@@ -219,21 +217,19 @@ class Test:
         self.refused("--cc wasm", plain, ["--cc", "wasm"], "snakehead: error: --cc names a C++ compiler for this machine: write --target=wasm for wasm")
         self.refused("--cc of an image", plain, ["--cc", "clang", "--vm"], "snakehead: error: --cc=clang is of a program compiled to C++: --vm compiles none")
         self.refused("--release of an image", plain, ["--release", "--vm"], "snakehead: error: --release is of a program compiled to C++: --vm compiles none")
-        self.refused("--int=native of an image", plain, ["--int=native", "--vm"],
-                     "snakehead: error: the register VM has Python's int only: --int 64, 32 or native (int in [build] of the project file) is of programs compiled to C++")
+        self.refused("int = native of an image", plain, ['--config=build.int="native"', "--vm"],
+                     "snakehead: error: the register VM has Python's int only: int = 64, 32 or \"native\" in [build] of the project file is of programs compiled to C++")
         self.refused("--vm for WebAssembly", plain, ["--vm", "--target=wasm"], "snakehead: error: --vm and --target=wasm: a program is an image for the VM, or compiled to C++")
         self.refused("--standalone without --vm", plain, ["--standalone"], "snakehead: error: --standalone is of the VM: write --vm --standalone. "
                      "A program compiled to C++ is one file already")
         self.refused("a library in one file with the VM", plain, ["--lib", "--vm", "--standalone"], "snakehead: error: --standalone: a library is loaded by a program, and is no program itself")
         self.refused("two files built to one", plain, ["--vm", "--standalone", "--pack=file,app", "-o", "one"], "snakehead: error: --pack=app needs name in [application] of snakehead.toml")
 
-        self.refused("--gc of an image", plain, ["--gc", "incremental", "--vm"],
-                     "snakehead: error: --gc is of the VM that runs the program, not of its image: --vm makes an image alone")
-        self.refused("--gc with --shvm", plain, ["--gc", "incremental", "--vm", "--standalone", "--shvm", str(self.shvm)],
-                     f"snakehead: error: --gc incremental: the VM is given, {self.shvm}, and has the collector that it was built with (runtime/vm/build.py --gc incremental builds one)")
+        self.refused("gc with a VM that is given", plain, ['--config=build.gc="incremental"', "--vm", "--standalone", f'--config=vm.path="{self.shvm}"'],
+                     f"snakehead: error: gc = \"incremental\": the VM is given, {self.shvm}, and has the collector that it was built with (runtime/vm/build.py --gc incremental builds one)")
 
     def collectors(self, tmp: Path) -> None:
-        """--gc: the program on the VM with either collector, by option and by project file"""
+        """gc: the program on the VM with either collector, by option and by project file"""
         (tmp / "pauses.py").write_text(PAUSES, encoding="utf-8")
         env = {k: v for k, v in os.environ.items() if k != "SNAKEHEAD_SHVM"}
 
@@ -241,21 +237,21 @@ class Test:
             r = subprocess.run([str(self.snakehead), *options], cwd=tmp, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8", timeout=1200)
             got = last_line(r.stdout) if r.returncode == 0 else last_line(r.stderr)
             if got != ends:
-                self.fail(f"--gc: {what}: {got!r}, not {ends!r}")
+                self.fail(f"gc: {what}: {got!r}, not {ends!r}")
                 print("\n".join((r.stdout + r.stderr).splitlines()[-40:]), flush=True)   # (the C++ compiler's own words)
             else:
-                print(f"ok   --gc: {what}", flush=True)
+                print(f"ok   gc: {what}", flush=True)
         for gc in ("mini", "incremental", "default"):
-            run(f"run, {gc}", "run", "pauses.py", "--gc", gc)
-        run("run --vm, mini", "run", "--vm", "--gc", "mini", "pauses.py")
+            run(f"run, {gc}", "run", "pauses.py", f'--config=build.gc="{gc}"')
+        run("run --vm, mini", "run", "--vm", '--config=build.gc="mini"', "pauses.py")
         (tmp / "mini.toml").write_text('[build]\ngc = "mini"\n', encoding="utf-8")
         (tmp / "board.toml").write_text('[vm]\npreset = "mcu"\n', encoding="utf-8")
-        run("the project file's", "run", "--project", "mini.toml", "pauses.py")
-        run("a board's VM", "run", "--project", "board.toml", "pauses.py", "--gc", "incremental",
-            ends="snakehead: error: --gc incremental: the VM's profile is mcu, a board's, which has the mini collector: the incremental one needs more memory than a board has")
-        run("a device", "repl", "--gc", "incremental", "--device", "none",
-            ends="snakehead: error: --gc incremental: --device names a machine that has its VM already, a board's with the mini collector: the incremental one needs more memory than a board has")
-        run("an unknown one", "run", "pauses.py", "--gc", "big", ends="  hint: snakehead run --help")
+        run("the project file's", "run", "--manifest-path", "mini.toml", "pauses.py")
+        run("a board's VM", "run", "--manifest-path", "board.toml", "pauses.py", '--config=build.gc="incremental"',
+            ends="snakehead: error: gc = \"incremental\": the VM's profile is mcu, a board's, which has the mini collector: the incremental one needs more memory than a board has")
+        run("a device", "repl", '--config=build.gc="incremental"', "--device", "none",
+            ends="snakehead: error: gc = \"incremental\": --device names a machine that has its VM already, a board's with the mini collector: the incremental one needs more memory than a board has")
+        run("an unknown one", "run", "pauses.py", '--config=build.gc="big"', ends="  hint: snakehead run --help")
 
     def wasm(self, tmp: Path) -> None:
         """--target=wasm: what it refuses, `run`, and target = "wasm" in [build]"""
@@ -317,16 +313,16 @@ class Test:
             else:
                 print(f"ok   a bundle {what}", flush=True)
         image = placed("attached", data)
-        self.refused("a bundle as --shvm", src, ["--vm", "--standalone", "--shvm", str(image)],
+        self.refused("a bundle as the VM", src, ["--vm", "--standalone", f'--config=vm.path="{image}"'],
                      f"snakehead: error: {image}: a program is attached to it already: a bundle is made from shvm itself")
-        self.refused("another program as --shvm", src, ["--vm", "--standalone", "--shvm", sys.executable],
+        self.refused("another program as the VM", src, ["--vm", "--standalone", f'--config=vm.path="{sys.executable}"'],
                      f"snakehead: error: {sys.executable}: not a shvm that a program can be attached to (runtime/vm/build.py --ship makes one)")
         slot = data.find(b"SHVM-SLOT-")
         old = bytearray(self.shvm.read_bytes())
         (version,) = struct.unpack_from("<I", old, slot + 20)
         struct.pack_into("<I", old, slot + 20, version - 1)
         image = placed("older", bytes(old))
-        self.refused("a shvm of another image version", src, ["--vm", "--standalone", "--shvm", str(image)],
+        self.refused("a shvm of another image version", src, ["--vm", "--standalone", f'--config=vm.path="{image}"'],
                      f"snakehead: error: {image}: it runs images of version {version - 1}, and this Snakehead makes version {version}")
 
     def macos(self, tmp: Path) -> None:
@@ -349,7 +345,7 @@ class Test:
             if r.returncode != 0:
                 self.fail(f"the executable for macOS: {r.stderr[-1000:]}")
                 return
-        b = self.build(there / "app.py", there / "out", "--vm", "--standalone", "--shvm", str(there / "vm"))
+        b = self.build(there / "app.py", there / "out", "--vm", "--standalone", f'--config=vm.path="{there / "vm"}"')
         app = there / "out" / "bundle-macos-aarch64" / "app"
         if b.returncode != 0 or not app.is_file():
             self.fail(f"a bundle for macOS: exit status {b.returncode}, {b.stderr[-1000:]}")
@@ -395,7 +391,7 @@ class Test:
         moved = tmp / "moved \xe9"
         built = {}
         for kind in self.kinds:
-            options = FORM[kind] + (["--release", "--no-debug"] if kind in ("native", "wasm") else [])
+            options = FORM[kind] + (["--release", '--config=profile.release.debug="none"'] if kind in ("native", "wasm") else [])
             b = run([str(self.snakehead), "build", str(app), "--build-dir", str(tmp / "data"), *options], cwd=tmp, env=self.env)
             if b.returncode != 0:
                 self.fail(f"a program with data as {kind}: {b.stderr[-1000:]}")

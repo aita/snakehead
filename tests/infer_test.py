@@ -206,7 +206,7 @@ def host_test(snakehead: str) -> int:
         ann = run([snakehead, "check", "-X", "no-ast-compare", "-X", "emit-annotated", "lens.py"], cwd=t)
         (t / "annotated").mkdir()
         (t / "annotated" / "lens.py").write_bytes(ann.stdout.encode("utf-8"))
-        again = run([snakehead, "check", "-X", "no-ast-compare", "--project", str(t / "snakehead.toml"), str(t / "annotated" / "lens.py")])
+        again = run([snakehead, "check", "-X", "no-ast-compare", "--manifest-path", str(t / "snakehead.toml"), str(t / "annotated" / "lens.py")])
         if ann.returncode != 0 or again.returncode != 0:
             print(f"FAIL host properties: the annotated source is not accepted\n{ann.stderr}{again.stderr}")
             return 1
@@ -240,7 +240,7 @@ def uncalled_test(snakehead: str) -> int:
             print(f"FAIL uncalled: expected a warning\n{r.stderr}")
             return 1
         # in both forms: a header and a source (the default), or an interface and an implementation unit
-        for flags, files in (([], ("uncalled.hpp", "uncalled.cpp")), (["--cxx-modules"], ("uncalled.cppm", "uncalled.impl.cpp"))):
+        for flags, files in (([], ("uncalled.hpp", "uncalled.cpp")), (["--config=build.cxx-modules=true"], ("uncalled.cppm", "uncalled.impl.cpp"))):
             out = t / ("modules" if flags else "header")
             out.mkdir()
             c = run([snakehead, "emit", "cpp", "uncalled.py", *flags, "-o", str(out)], cwd=t)

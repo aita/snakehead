@@ -801,7 +801,7 @@ let enum_decl menv ~check_value (c : A.classdef) (s : A.stmt) : enum_ * (A.stmt 
         (* (a member is a machine integer, whatever the size of int) *)
         let held k =
           if Syntax.Int_mode.fits k then EInt k
-          else error v.loc "the Enum member %s is past the %d bits of an int (--int %d)" n (Syntax.Int_mode.word_bits ()) (Syntax.Int_mode.word_bits ()) in
+          else error v.loc "the Enum member %s is past the %d bits of an int (int = %d)" n (Syntax.Int_mode.word_bits ()) (Syntax.Int_mode.word_bits ()) in
         let past () = error v.loc "auto() passes the %d bits of an Enum member's value" (Syntax.Int_mode.word_bits ()) in
         let value =
           match v.desc with

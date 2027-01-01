@@ -107,7 +107,7 @@ def main() -> int:
     pythons = args.python or [sys.executable]
     for py in pythons:
         require_oracle("tests/expect_test.py", py)
-    form = ["--cxx-modules"] if args.modules else []
+    form = ["--config=build.cxx-modules=true"] if args.modules else []
     failed = 0
     skipped = 0
     cpython_checks = 0

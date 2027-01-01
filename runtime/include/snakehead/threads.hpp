@@ -179,7 +179,7 @@ inline bool claim(Word& w) { return acquire(w, true, -1.0); }
 inline void unclaim(Word& w) { release(w); }
 }  // namespace detail
 
-// The object of a reference generated code holds in a local or, under --threads=racy, reads in
+// The object of a reference generated code holds in a local or, under threads = "racy", reads in
 // place out of a field.
 template <class T>
 T* object_of(T* p) noexcept { return p; }

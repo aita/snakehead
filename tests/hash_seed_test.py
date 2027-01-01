@@ -130,7 +130,7 @@ def main() -> int:
 
         shown = built("shown")   # (the runtime first, which the cache keeps for the others)
         starts_children = sys.platform != "win32"
-        jobs = [("no_hash",), ("threads",), ("shown", "--hash-seed", "1"), ("project",), ("project", "--hash-seed=0"), *([("children",)] if starts_children else [])]
+        jobs = [("no_hash",), ("threads",), ("shown", "--config=build.hash-seed=1"), ("project",), ("project", "--config=build.hash-seed=0"), *([("children",)] if starts_children else [])]
         with ThreadPoolExecutor(3) as pool:
             no_hash, threads, one, project, zero, *children = pool.map(lambda j: built(*j), jobs)
         source = tmp / "shown" / "shown.py"
@@ -143,9 +143,9 @@ def main() -> int:
             want = run([sys.executable, str(source)], seed, "PYTHONHASHSEED").stdout
             fails += [f"--hash-seed {seed}, {VARIABLE}={v!r}: {r.stdout}{r.stderr}" for v in (None, "7", "x") if (r := run(exe, v)).stdout != want or r.returncode != 0]
         for bad in ("random", "-1", "4294967296", ""):
-            r = subprocess.run([snakehead, "build", str(source), f"--hash-seed={bad}"], capture_output=True, text=True, cwd=tmp)
+            r = subprocess.run([snakehead, "build", str(source), f"--config=build.hash-seed={bad}"], capture_output=True, text=True, cwd=tmp)
             if r.returncode != 2 or "--hash-seed takes a number, 0 to 4294967295" not in r.stderr:
-                fails.append(f"--hash-seed={bad}: exit status {r.returncode}, {r.stderr}")
+                fails.append(f"--config=build.hash-seed={bad}: exit status {r.returncode}, {r.stderr}")
         fails += [f"threads: {r.stdout!r} {r.stderr}" for _ in range(20) if (r := run(threads, None)).stdout != "1 True True\n"]
         for exe in children:
             r = run(exe * 3, None)

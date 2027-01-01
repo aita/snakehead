@@ -141,7 +141,7 @@ def build(snakehead: Path, cc: str, src: Path, out: Path, env: dict[str, str], f
     executable, the time. The runtime's units ("compile (runtime) X") are in the set as
     "(runtime)" once if any was compiled."""
     t0 = time.perf_counter()
-    r = subprocess.run([str(snakehead), "build", str(src), "--cc", cc, "--build-dir", str(out), "--explain", *form],
+    r = subprocess.run([str(snakehead), "build", str(src), "--cc", cc, "--build-dir", str(out), "-v", *form],
                        capture_output=True, text=True, env=env)
     elapsed = time.perf_counter() - t0
     if r.returncode != 0:
@@ -161,7 +161,7 @@ def build(snakehead: Path, cc: str, src: Path, out: Path, env: dict[str, str], f
 def explain_lines(snakehead: Path, cc: str, src: Path, out: Path, env: dict[str, str], form: list[str]) -> list[str]:
     """A first build's --explain lines, without the executable's path."""
     shutil.rmtree(out, ignore_errors=True)
-    r = subprocess.run([str(snakehead), "build", str(src), "--cc", cc, "--build-dir", str(out), "--explain", *form],
+    r = subprocess.run([str(snakehead), "build", str(src), "--cc", cc, "--build-dir", str(out), "-v", *form],
                        capture_output=True, text=True, env=env)
     if r.returncode != 0:
         raise SystemExit(f"build failed:\n{r.stdout}{r.stderr}")
@@ -182,7 +182,7 @@ def main() -> int:
     ap.add_argument("--no-modules", action="store_true", help="the header form explicitly (the default)")
     args = ap.parse_args()
     require_oracle("tests/cache_test.py")
-    form = ["--cxx-modules"] if args.modules else []
+    form = ["--config=build.cxx-modules=true"] if args.modules else []
     # GCC builds the header form alone (--cc gcc chooses it without --cxx-modules=off)
     headers = not args.modules or args.cc.split("=")[0] == "gcc"
 
@@ -238,7 +238,7 @@ def main() -> int:
     step("the release profile (--release: its own directory)", everything | {"(runtime)"}, env, py_env, ["--release"])
     step("no change (release)", set(), env, py_env, ["--release"])
     # (a release build leaves the runtime's debug checks out: with them, the runtime is another one)
-    checks = ["--release", "--debug-checks"]
+    checks = ["--release", "--config=profile.release.debug-checks=true"]
     step("release with --debug-checks: the runtime and the program", everything | {"(runtime)"}, env, py_env, checks)
     step("no change (release, --debug-checks)", set(), env, py_env, checks)
     # (MSVC's runtime as a module is not in the shared cache: Driver.Build.runtime_cache_dir)
@@ -274,7 +274,7 @@ def main() -> int:
     # it): both succeed, and the builds after them find the cache as the last one left it
     procs = [subprocess.Popen([str(args.snakehead), "build", str(src), "--cc", args.cc, "--build-dir", str(out), *form, *extra],
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=sp_env)
-             for extra in ([], ["--no-debug"])]
+             for extra in ([], ['--config=profile.dev.debug="none"'])]
     for proc, what in zip(procs, ("with debug information", "without")):
         stdout, stderr = proc.communicate()
         got = run_exe(stdout.strip().splitlines()[-1]) if proc.returncode == 0 else None
@@ -672,7 +672,7 @@ def main() -> int:
             if update:
                 header.write_bytes(header.read_bytes() + b"/* updated */\n")
             one.write_text(f"print('{text}')\n", encoding="utf-8")
-            r = subprocess.run([str(args.snakehead), "run", "--native", str(one), "--cc", args.cc, "--build-dir", str(work / where), "--explain", *form],
+            r = subprocess.run([str(args.snakehead), "run", "--native", str(one), "--cc", args.cc, "--build-dir", str(work / where), "-v", *form],
                                capture_output=True, text=True, env=updated_env)
             made = "snakehead-pch.hpp" in r.stdout
             if r.returncode != 0 or r.stdout.splitlines()[-1:] != [text] or made != again:
@@ -689,7 +689,7 @@ def main() -> int:
     os.utime(changed, ns=(kept.st_atime_ns, kept.st_mtime_ns))
     one.write_text("print(str(True))\n", encoding="utf-8")
     for what, runtime, expected in [("a build directory's first runtime", ROOT / "runtime", "True\n"), ("another runtime there", second, "TRUE\n")]:
-        compiled, linked, exe, elapsed = build(args.snakehead, args.cc, one, work / "two_runtimes", env, [*form, "--runtime", str(runtime)])
+        compiled, linked, exe, elapsed = build(args.snakehead, args.cc, one, work / "two_runtimes", env, [*form, "-X", f"runtime={str(runtime)}"])
         got = run_exe(exe)
         if got != expected:
             failed += 1
@@ -706,9 +706,9 @@ def main() -> int:
             ("ranges checked", quiet, ["-X", "assert-ranges"], 0, "timings (seconds):"),
             ("a build with a warning", warns, [], 0, "warning: differs from CPython"),
             ("the same again, with a warning", warns, [], 0, "warning: differs from CPython"),
-            ("the warning off", warns, ["--cpython-diff-warnings=off"], 0, "timings (seconds):"),
-            ("the warning off, again", warns, ["--cpython-diff-warnings=off"], 0, "timings (seconds), nothing changed:"),
-            ("the warning an error", warns, ["--cpython-diff-warnings=error"], 1, "error: differs from CPython")]:
+            ("the warning off", warns, ['--config=lints.cpython-diff="off"'], 0, "timings (seconds):"),
+            ("the warning off, again", warns, ['--config=lints.cpython-diff="off"'], 0, "timings (seconds), nothing changed:"),
+            ("the warning an error", warns, ['--config=lints.cpython-diff="error"'], 1, "error: differs from CPython")]:
         r = subprocess.run([str(args.snakehead), "build", str(prog), "--cc", args.cc, "--build-dir", str(work / "no_change"), "--timings", *form, *extra],
                            capture_output=True, text=True, env=env)
         if r.returncode != status or expected not in r.stderr:
@@ -776,7 +776,7 @@ def main() -> int:
         print(f"FAIL -j 3 printed {parallel}, -j 1 {serial}")
     # the project's defines= are part of every key: another list compiles the program's files again
     project = work / "defines.toml"
-    with_project = [*form, "--project", str(project)]
+    with_project = [*form, "--manifest-path", str(project)]
     for what, defines, again in (("a build with defines=", '"CACHE_TEST=1"', True), ("the same defines=", '"CACHE_TEST=1"', False),
                                  ("another define", '"CACHE_TEST=2"', True), ("no define", "", True)):
         project.write_text(f"[host]\ndefines = [{defines}]\n", encoding="utf-8")
@@ -802,7 +802,7 @@ def main() -> int:
                         "done\n"
                         f'exec "{real}" "$@"\n', encoding="utf-8")
         fake.chmod(0o755)
-        native = [*form, "--release", "--cpu", "native"]
+        native = [*form, "--release", '--config=profile.release.cpu="native"']
         for what, extra, cpu, again, times in (
                 ("--cpu native: a first build", native, "first", True, 1),
                 ("the same processor", native, "first", False, 1),
@@ -822,7 +822,7 @@ def main() -> int:
     # the first failure of the serial order alone, as a serial build stops at it
     if args.cc.split("=")[0] == "clang":
         bad_env = {**sp_env, "SNAKEHEAD_CLANG_FLAGS": (sp_env.get("SNAKEHEAD_CLANG_FLAGS", "") + " -include snakehead_cache_test_missing.h").strip()}
-        r = subprocess.run([str(args.snakehead), "build", str(src), "--cc", args.cc, "--build-dir", str(work / "build-fail"), "--explain",
+        r = subprocess.run([str(args.snakehead), "build", str(src), "--cc", args.cc, "--build-dir", str(work / "build-fail"), "-v",
                             "-j", "3", *form], capture_output=True, text=True, env=bad_env)
         reported = r.stderr.count("snakehead_cache_test_missing.h' file not found")
         lines = cache_lines(r.stdout)

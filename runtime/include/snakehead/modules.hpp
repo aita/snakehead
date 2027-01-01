@@ -771,7 +771,7 @@ bool wait_for_readers();
 // The first n bytes of `from` (which no other thread has), to where a view writes them: at an address, or into its
 // bytearray. False where there are not so many bytes
 bool fill_from(const bytearray& data, structs::At where, structs::At at, const bytearray& from, structs::At n);
-// Of several threads that release one view, true for one: `live` holds a byte, 1 until then. (Atomic with --threads=racy
+// Of several threads that release one view, true for one: `live` holds a byte, 1 until then. (Atomic with threads = "racy"
 // too: what is counted wrongly would be unmapped under a view.)
 bool last_use(const bytearray& live);
 

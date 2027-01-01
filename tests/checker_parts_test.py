@@ -95,7 +95,7 @@ def main() -> int:
     port = str(ROOT / "compiler" / "python" / "print_checker_parts.py")
     sides = {"ocaml": [str(args.parts)], "cpython": [sys.executable, port]}
     if args.compiled:
-        r = subprocess.run([str(args.snakehead), "build", "--release", "--cpython-may-diff-warnings=off", "--build-dir", str(ROOT / "build" / "compiler" / "python"), port],
+        r = subprocess.run([str(args.snakehead), "build", "--release", '--config=lints.cpython-may-diff="off"', "--build-dir", str(ROOT / "build" / "compiler" / "python"), port],
                            capture_output=True, text=True, cwd=ROOT)
         if r.returncode != 0:
             print(f"FAIL snakehead build: {r.stdout}{r.stderr}")
@@ -120,7 +120,7 @@ def main() -> int:
         def hir(job: tuple[Path, str]) -> Path | None:
             p, size = job
             to = out / f"{p.parent.name}.{p.stem}.{size}.json"
-            r = subprocess.run([str(args.snakehead), "emit", "hir", "--int", size, "--cpython-may-diff-warnings=off", "--cpython-diff-warnings=off", str(p), "-o", str(to)], capture_output=True, text=True)
+            r = subprocess.run([str(args.snakehead), "emit", "hir", f"--config=build.int={size if size.isdigit() else repr(size)}", '--config=lints.cpython-may-diff="off"', '--config=lints.cpython-diff="off"', str(p), "-o", str(to)], capture_output=True, text=True)
             return to if r.returncode == 0 else None
 
         with ThreadPoolExecutor(os.cpu_count()) as pool:

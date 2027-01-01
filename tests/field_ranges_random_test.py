@@ -324,7 +324,7 @@ def outside(args: argparse.Namespace, build: Path, seeds: range) -> tuple[list[s
         src = build / f"s{seed}.py"
         src.write_text(program(seed, args.methods), encoding="utf-8")
         doc = src.with_suffix(".json")
-        r = subprocess.run([str(args.snakehead), "emit", "hir", "-X", "no-relations", "--always-raises-warnings=off", str(src), "-o", str(doc)], capture_output=True, text=True, check=False)
+        r = subprocess.run([str(args.snakehead), "emit", "hir", "-X", "no-relations", '--config=lints.always-raises="off"', str(src), "-o", str(doc)], capture_output=True, text=True, check=False)
         if r.returncode != 0:
             return [f"seed {seed}: {r.stderr[-600:]}"], 0
         listed.append(f"{doc} {src.with_suffix('.found')}\n")
@@ -397,7 +397,7 @@ def main() -> int:
             return f"seed {seed}: CPython fails\n{want.stderr[-600:]}"
         for flags in ([] if args.no_assert else [["-X", "assert-ranges"]]) + [["--release"] if args.release else []]:
             out = build / f"out{slot}{''.join(flags)}"
-            b = subprocess.run([str(args.snakehead), "build", str(src), "--cc", args.cc, "--build-dir", str(out), "-j", "1", "--always-raises-warnings=off", *flags],
+            b = subprocess.run([str(args.snakehead), "build", str(src), "--cc", args.cc, "--build-dir", str(out), "-j", "1", '--config=lints.always-raises="off"', *flags],
                                capture_output=True, text=True, check=False)
             if b.returncode != 0:
                 return f"seed {seed} {flags}: not built\n{b.stderr[-1500:]}"

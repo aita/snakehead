@@ -166,7 +166,7 @@ let shvm ?runtime ?(project = Semantic.Project.empty) ?(libs = Driver.Native.Aut
                                      @ (if libs = Driver.Native.Auto then [] else [ Driver.Native.mode_name libs ])) in
     let out, opts = if not loading then (out, opts) else
         match native_key_args ?runtime ~project (out ^ "-loading") with
-        | [] when native -> failwith "native = true in [load] of snakehead.toml: a VM that loads modules compiled to C++ is built on Linux, by clang++ or the compiler that CXX names, and not with --gc mini"
+        | [] when native -> failwith "native = true in [load] of snakehead.toml: a VM that loads modules compiled to C++ is built on Linux, by clang++ or the compiler that CXX names, and not with gc = \"mini\""
         | [] -> (out ^ "-loading-bytecode", "--loading" :: opts)
         | key -> (out ^ "-loading", "--loading" :: key @ opts) in
     make_shvm ~building root out (opts @ native_args ~runtime:(Filename.concat root "runtime") ~libs ~dir:out)

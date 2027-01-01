@@ -6,7 +6,7 @@
 (* The name by which `snakehead build --lib --vm` knows it *)
 let name = "<standard>"
 
-(* (an int of a fixed size: --int) *)
+(* (an int of a fixed size: int in [build]) *)
 let size () = if !Syntax.Int_mode.bigint then "" else "-int" ^ string_of_int !Syntax.Int_mode.bits
 
 let key () =

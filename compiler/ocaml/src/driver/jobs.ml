@@ -5,7 +5,7 @@
 
    The output reads as a serial build's: each job's output (stdout and stderr) is kept in a file
    and printed whole, in the order the jobs are listed (a topological order), once the jobs
-   before it have been printed; --explain's line of a job is printed with it. When a job fails,
+   before it have been printed; -v's line of a job is printed with it. When a job fails,
    no job listed after it starts, the ones listed before it still run (as a serial build would
    have run them), and the build fails with the first failure in the list's order, printed
    last. A job's [on_success] that raises is that job's failure: no later job starts, the jobs
@@ -19,7 +19,7 @@
 type t = {
   provides : string list;  (** the names other jobs wait for *)
   waits : string list;  (** the names this job waits for (a name no job in the list provides is ready) *)
-  label : string option;  (** the line --explain prints for it *)
+  label : string option;  (** the line -v prints for it *)
   name : string option;  (** what --timings calls it (default: its label, else its program) *)
   step : Toolchain.step;
   on_success : unit -> unit;  (** run in the scheduling thread when the job succeeded *)

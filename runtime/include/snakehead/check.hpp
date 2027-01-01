@@ -35,7 +35,7 @@
 #endif
 
 // On a small function (compiler/ocaml/src/semantic/small.ml), which an optimised build inlines although its
-// slow paths count against it. Not in a build for size (--size=small); nor in one with no
+// slow paths count against it. Not in a build for size (opt-level = "s"); nor in one with no
 // optimisation, whose stack frames a debugger shows as written; nor on WebAssembly, where a fatal
 // error's traceback is read from the engine's stack of functions: in a release build it lost the callers
 // inlined. clang only, as SNK_ALWAYS_INLINE.

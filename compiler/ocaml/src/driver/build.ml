@@ -67,7 +67,7 @@ let check_no_module_hosts (project : Semantic.Project.t) (p : Hir.program) =
    it: a host header that includes the runtime's C++ headers (snakehead/snakehead.hpp and the
    like, for host classes deriving snakehead::Object) would declare them again in the global
    module, which clang refuses ("different definitions in different modules"). Such a program
-   is built in the header form, with a note (build); `snakehead emit cpp --cxx-modules` reports it. (Where the
+   is built in the header form, with a note (build); `snakehead emit cpp` reports it. (Where the
    compiler merges the two, [header_hosts], a program whose host has main() is too: main's unit is no
    module's, so the header has no global module fragment there, and clang 19 does not merge.) A
    header that includes only snakehead/host.h (the C interface) builds in both forms. *)
@@ -157,7 +157,7 @@ let interface_cstdint (i : Cppgen.Cpp.file) text =
 
 (* [split_members]: the header form moves member functions out of their classes (Split.split
    ~members), and both forms those of the generic classes (~templates); a release build without
-   link-time optimisation keeps them inside, so that they are inlined into other modules, unless --separate-methods
+   link-time optimisation keeps them inside, so that they are inlined into other modules, unless separate-methods
    (COMPILER.md "Build speed", S2, B4b). An import cycle's modules always move them, since
    another member's class a method uses may be defined after its own. [program]: [file]'s program,
    checked and analysed already (read back from its JSON, Hirjson.Read). *)
@@ -568,7 +568,7 @@ let find_runtime ?runtime () =
   | None ->
     match Semantic.Place_of_compiler.find "runtime" ~has:"modules/snakehead.cppm" with
     | Some r -> r
-    | None -> failwith "the snakehead runtime was not found: pass --runtime DIR"
+    | None -> failwith "the snakehead runtime was not found: pass -X runtime=DIR"
 
 (* (not __pycache__: Python writes there when a debugger loads runtime/debug's views, or the VM is
    built, and no build reads it) *)
@@ -583,7 +583,7 @@ let rec newest_mtime dir =
    an include directory of every build already) and its source is src/gc/gc.cpp. *)
 let gc_source runtime =
   (* the mini collector (src/gc/mini.cpp, docs/design/microcontroller.md) when the build defines
-     SNAKEHEAD_GC_MINI: `--gc mini`, or SNAKEHEAD_CLANG_FLAGS="-DSNAKEHEAD_GC_MINI" *)
+     SNAKEHEAD_GC_MINI: `gc = "mini"`, or SNAKEHEAD_CLANG_FLAGS="-DSNAKEHEAD_GC_MINI" *)
   let file = if List.mem "-DSNAKEHEAD_GC_MINI" (Toolchain.extra_clang_flags ()) then "mini.cpp" else "gc.cpp" in
   Filename.concat runtime (Filename.concat "src" (Filename.concat "gc" file))
 
@@ -787,8 +787,8 @@ let check_loads (t : Toolchain.t) ~modules =
    | Msvc _ -> no "MSVC does not compile (--cc clang)"
    | Emscripten _ -> no "a WebAssembly build cannot have yet: build it with --vm"
    | Clang _ | Gcc _ -> ());
-  if modules then no "is not built as C++ modules yet (--cxx-modules=off)";
-  if List.mem "-DSNAKEHEAD_GC_MINI" (Toolchain.extra_clang_flags ()) then no "needs the incremental collector (not --gc mini)"
+  if modules then no "is not built as C++ modules yet (cxx-modules = false)";
+  if List.mem "-DSNAKEHEAD_GC_MINI" (Toolchain.extra_clang_flags ()) then no "needs the incremental collector (not gc = \"mini\")"
 
 (* The runtime: the module `snakehead` (its interface and implementation unit), or in the header
    form its sources (runtime/src) as ordinary translation units, each runtime object defined
@@ -1242,7 +1242,7 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
   if !Syntax.Timing.enabled then Syntax.Timing.reset ();
   reset_file_digests ();
   if shipping && project.main = None && project.runner = None then
-    failwith "--no-interrupt-checks builds a program under a host (main or runner in [host] of snakehead.toml): a stand-alone program keeps its interrupt checks (SPEC.md 4.6)";
+    failwith "interrupt-checks = false in [build] is of a program under a host (main or runner in [host] of snakehead.toml): a stand-alone program keeps its interrupt checks (SPEC.md 4.6)";
   let project = if shipping then { project with defines = project.defines @ [ "SNAKEHEAD_NO_INTERRUPT_CHECKS" ] } else project in
   (* GCC builds the header form only: --cc gcc chooses it *)
   let modules = modules && Toolchain.modules_supported t in
@@ -1372,7 +1372,7 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
          failwith "import of threading: a WebAssembly build has no threads (its main thread cannot wait: SPEC.md 5.3)"
        | _ -> ());
       if List.mem "-DSNAKEHEAD_GC_MINI" (Toolchain.extra_clang_flags ()) then
-        failwith "import of threading: the mini collector (--gc mini) has one heap and no threads"
+        failwith "import of threading: the mini collector (gc = \"mini\") has one heap and no threads"
     end;
     Toolchain.write_file places_file (String.concat "\n" !Syntax.Place.named);
     let module_files, main_cpp, register_cpp, _, _ = Syntax.Timing.phase "write" (fun () -> write_generated ~summaries:true ~prune:true dir g) in

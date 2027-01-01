@@ -191,7 +191,7 @@ def files(snakehead: Path, tmp: Path) -> list[str]:
         if now != without or now[1] != "exit 0\n":
             wrong.append(f"files: a source changed: not as without the store: {now[1][:300]}")
     # other options are other files
-    for option in (["--int", "64"], ["--dynamic"]):
+    for option in (["--config=build.int=64"], ["--dynamic"]):
         if run(snakehead, [*cmd, *option], "", cache) != run(snakehead, [*cmd, *option], "0", cache):
             wrong.append(f"files: {' '.join(option)}: not as without the store")
     return wrong

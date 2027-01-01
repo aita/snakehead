@@ -88,7 +88,7 @@ def standalone(snakehead: Path, cc: str, work: Path, modules: int = 6) -> list[s
         return [f"{cc}: no C++ driver of it on PATH"]
     main_py = generate(work / "src", modules)
     out = work / "cpp"
-    r = subprocess.run([str(snakehead), "emit", "cpp", str(main_py), "--cxx-modules=off", "-o", str(out)],
+    r = subprocess.run([str(snakehead), "emit", "cpp", str(main_py), "--config=build.cxx-modules=false", "-o", str(out)],
                        capture_output=True, text=True, stdin=subprocess.DEVNULL)
     if r.returncode != 0:
         return [f"snakehead emit cpp --cxx-modules=off:\n{r.stdout}{r.stderr}"]
@@ -116,7 +116,7 @@ def layout(snakehead: Path, cc: str, work: Path) -> list[str]:
         return []
     main_py = generate(work / "src", 2)
     problems = []
-    for profile, options in (("--dev", []), ("--release", []), ("--release", ["--separate-methods"])):
+    for profile, options in (("--profile=dev", []), ("--release", []), ("--release", ["--config=profile.release.separate-methods=true"])):
         out = work / f"build{profile}{''.join(options)}"
         r = subprocess.run([str(snakehead), "build", str(main_py), "--cc", cc, profile, *options, "--build-dir", str(out)],
                            capture_output=True, text=True, stdin=subprocess.DEVNULL)
@@ -156,7 +156,7 @@ def main() -> int:
             return 1 if problems else 0
         main_py = generate(work / "src", args.n)
         out = work / "cpp"
-        r = subprocess.run([str(args.snakehead), "emit", "cpp", str(main_py), "--cxx-modules=off", "-o", str(out)],
+        r = subprocess.run([str(args.snakehead), "emit", "cpp", str(main_py), "--config=build.cxx-modules=false", "-o", str(out)],
                            capture_output=True, text=True, stdin=subprocess.DEVNULL)
         if r.returncode != 0:
             print(f"FAIL snakehead emit cpp --cxx-modules=off:\n{r.stdout}{r.stderr}")
@@ -169,7 +169,7 @@ def main() -> int:
         ok = depth <= 1
         print(f"{'ok' if ok else 'FAIL'}: {len(sources)} sources, the deepest nesting of generated headers {depth} ({worst})")
         if args.cc:
-            r = subprocess.run([str(args.snakehead), "run", "--native", str(main_py), "--cxx-modules=off", "--cc", args.cc,
+            r = subprocess.run([str(args.snakehead), "run", "--native", str(main_py), "--config=build.cxx-modules=false", "--cc", args.cc,
                                 "--build-dir", str(work / "build")], capture_output=True, text=True, stdin=subprocess.DEVNULL)
             built = r.returncode == 0 and r.stdout.strip() == str(args.n - 1)
             print(f"{'ok' if built else 'FAIL'}: snakehead run --cxx-modules=off --cc {args.cc}"

@@ -510,7 +510,7 @@ class Snakehead:
     def build(self, src: Path, out: Path) -> tuple[float, int, str]:
         """Build; return the time, the files compiled again (--explain) and the executable."""
         elapsed, stdout = timed([str(self.exe), "build", str(src), "--cc", self.cc, "--build-dir", str(out),
-                                 "--explain", *self.flags], env=self.env)
+                                 "-v", *self.flags], env=self.env)
         lines = stdout.strip().splitlines()
         # the program's files (the runtime's, "compile (runtime) ...", are built once per directory)
         files = sum(1 for ln in lines if ln.startswith("compile ") and not ln.startswith("compile (runtime) "))
@@ -637,7 +637,7 @@ def table(n: int, shape: str, nlines: int, rows: dict[str, Row], rust: bool) -> 
 def profile_of(flags: list[str]) -> str:
     if "--release" in flags:
         return "release"
-    if "--dev" in flags:
+    if "--profile=dev" in flags:
         return "dev"
     return "the driver's default (no profile flag passed)"
 
