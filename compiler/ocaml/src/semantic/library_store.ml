@@ -113,7 +113,8 @@ let tables =
            Table { table = Dynamic.own_enums; mine = by_file };
            Table { table = Dynamic.flag_enums; mine = by_file };
            Table { table = Dynamic.enum_values; mine = by_file };
-           Table { table = Typed_loops.made; mine = by_file3 } ]
+           Table { table = Typed_loops.made; mine = by_file3 };
+           Table { table = Dyn_protocols.names; mine = by_module } ]
 
 (* What a module told: the entries of each of [tables], the attributes without an order (Dynamic.not_in_order), whether it has a := *)
 type told = { entries : (Obj.t * Obj.t) list list; unordered : (string * string list) list; walrus : bool }

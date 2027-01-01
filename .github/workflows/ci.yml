@@ -217,6 +217,8 @@ jobs:
             _build/default/compiler/ocaml/tests/checker_parts/parts.exe
             _build/default/compiler/ocaml/tests/analyses/analyses.exe
             _build/default/compiler/ocaml/tests/crossings/crossings.exe
+            _build/default/compiler/ocaml/tests/program_state/program_state.exe
+            _build/default/compiler/ocaml/tests/toml/toml_dump.exe
           if-no-files-found: error
           retention-days: 1
 

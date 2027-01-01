@@ -14,6 +14,7 @@ import datetime
 import math
 import random
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -155,7 +156,8 @@ def main() -> int:
     texts += [(str(f.relative_to(SUITE)), f.read_bytes()) for f in suite]
     n = len(texts)
     texts += [(f"place {i}", t.encode()) for i, (t, _) in enumerate(PLACES)]
-    subprocess.run(["dune", "build", "./compiler/ocaml/tests/toml"], cwd=ROOT, check=True)
+    if shutil.which("dune"):   # (the CI has it built: .github/workflows/ci.yml)
+        subprocess.run(["dune", "build", "./compiler/ocaml/tests/toml"], cwd=ROOT, check=True)
     with tempfile.TemporaryDirectory() as tmp:
         files = []
         for i, (_, data) in enumerate(texts):
