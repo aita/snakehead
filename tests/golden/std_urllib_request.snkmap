@@ -378,26 +378,26 @@ file io.cppm ../../stdlib/io.py
 672 382 class RawIOBase(_BinaryBase):
 689 390 class BufferedIOBase(_BinaryBase):
 723 464 class FileIO(RawIOBase):
-899 863 class BufferedFile(BufferedIOBase):
-973 957 class BufferedReader(BufferedFile):
-1026 1221 class BufferedWriter(BufferedFile):
-1070 1280 class BufferedRandom(BufferedFile):
-1117 1547 class BytesIO(BufferedIOBase):
-1214 1738 class TextIOBase(IOBase):
-1290 1924 class TextIOWrapper(TextIOBase):
-1409 2687 class _Standard(BufferedIOBase):
-1450 305 def __iter__(self) -> Iterator[bytes]:
-1476 321 def _snk_then_close_first(self) -> Iterator[bytes]:
-1501 335 def _snk_then_close_iterate(self) -> Iterator[bytes]:
-1539 313 def __next__(self) -> bytes:
-1565 978 def __iter__(self) -> Iterator[bytes]:
-1592 1309 def __iter__(self) -> Iterator[bytes]:
-1618 1813 def __iter__(self) -> Iterator[str]:
-1644 1829 def _snk_then_close_first(self) -> Iterator[str]:
-1669 1843 def _snk_then_close_iterate(self) -> Iterator[str]:
-1707 1821 def __next__(self) -> str:
-1733 2288 def __iter__(self) -> Iterator[str]:
-1761 2308 def __next__(self) -> str:
+901 863 class BufferedFile(BufferedIOBase):
+975 957 class BufferedReader(BufferedFile):
+1028 1221 class BufferedWriter(BufferedFile):
+1072 1280 class BufferedRandom(BufferedFile):
+1119 1547 class BytesIO(BufferedIOBase):
+1216 1738 class TextIOBase(IOBase):
+1292 1924 class TextIOWrapper(TextIOBase):
+1411 2687 class _Standard(BufferedIOBase):
+1452 305 def __iter__(self) -> Iterator[bytes]:
+1478 321 def _snk_then_close_first(self) -> Iterator[bytes]:
+1503 335 def _snk_then_close_iterate(self) -> Iterator[bytes]:
+1541 313 def __next__(self) -> bytes:
+1567 978 def __iter__(self) -> Iterator[bytes]:
+1594 1309 def __iter__(self) -> Iterator[bytes]:
+1620 1813 def __iter__(self) -> Iterator[str]:
+1646 1829 def _snk_then_close_first(self) -> Iterator[str]:
+1671 1843 def _snk_then_close_iterate(self) -> Iterator[str]:
+1709 1821 def __next__(self) -> str:
+1735 2288 def __iter__(self) -> Iterator[str]:
+1763 2308 def __next__(self) -> str:
 file io.impl.cpp ../../stdlib/io.py
 1665 126 def __init__(self) -> None:
 1667 127 self._closed = False
@@ -2715,8 +2715,8 @@ file _snakehead_pickle.impl.cpp ../../stdlib/_snakehead_pickle.py
 26 19 def blank(cls: Any, /) -> Any:
 file _enum.cppm ../../stdlib/_enum.py
 40 14 class Enum:
-106 198 class IntEnum(Enum):
-302 398 class StrEnum(Enum):
+108 198 class IntEnum(Enum):
+304 398 class StrEnum(Enum):
 file _enum.impl.cpp ../../stdlib/_enum.py
 g 34
 40 203 def _as_(value):
@@ -3456,8 +3456,8 @@ file socket.cppm ../../stdlib/socket.py
 107 651 class gaierror(OSError):
 116 655 class herror(OSError):
 139 844 class socket(Endpoint):
-253 1411 class _Pair(io.BufferedIOBase):
-310 1803 class _Default:
+255 1411 class _Pair(io.BufferedIOBase):
+312 1803 class _Default:
 file socket.impl.cpp ../../stdlib/socket.py
 g 87
 97 1414 def __init__(self, raw, size):
@@ -4866,20 +4866,20 @@ g 996
 997 45 _RECURSIVE_CUTOFF = 3
 file socketserver.cppm ../../stdlib/socketserver.py
 205 150 class BaseServer:
-349 378 class TCPServer(BaseServer):
-401 514 class UDPServer(TCPServer):
-422 568 class ThreadingMixIn:
-444 592 class ThreadingUDPServer(UDPServer):
-465 615 class ThreadingTCPServer(TCPServer):
-486 638 class UnixStreamServer(TCPServer):
-494 642 class UnixDatagramServer(UDPServer):
-502 646 class ThreadingUnixStreamServer(UnixStreamServer):
-523 669 class ThreadingUnixDatagramServer(UnixDatagramServer):
-557 692 class BaseRequestHandler:
-588 738 class _SocketWriter(BufferedIOBase):
-615 760 class StreamRequestHandler(BaseRequestHandler):
-633 811 class DatagramRequestHandler(BaseRequestHandler):
-693 552 def run() -> None:
+351 378 class TCPServer(BaseServer):
+403 514 class UDPServer(TCPServer):
+424 568 class ThreadingMixIn:
+446 592 class ThreadingUDPServer(UDPServer):
+467 615 class ThreadingTCPServer(TCPServer):
+488 638 class UnixStreamServer(TCPServer):
+496 642 class UnixDatagramServer(UDPServer):
+504 646 class ThreadingUnixStreamServer(UnixStreamServer):
+525 669 class ThreadingUnixDatagramServer(UnixDatagramServer):
+559 692 class BaseRequestHandler:
+592 738 class _SocketWriter(BufferedIOBase):
+619 760 class StreamRequestHandler(BaseRequestHandler):
+637 811 class DatagramRequestHandler(BaseRequestHandler):
+697 552 def run() -> None:
 file socketserver.impl.cpp ../../stdlib/socketserver.py
 161 198 def __init__(self, server_address: Any, RequestHandlerClass: Any) -> None:
 163 200 self.server_address: Any = server_address
@@ -5488,8 +5488,12 @@ file errno_.impl.cpp ../../stdlib/errno.py
 1924 88 EIDRM = lib.sys_errno(67)
 1928 89 ENOMSG = lib.sys_errno(68)
 1932 91 _names = """EPERM ENOENT ESRCH EINTR EIO ENXIO E2BIG ENOEXEC
-1937 101 errorcode = {lib.sys_errno(i): name for i, name in enumerate(_names)}
-1962 21 EPERM = lib.sys_errno(0)
+1937 102 errorcode = {
+1953 103 lib.sys_errno(i): "WSA" + name if lib.sys_errno(i) > 10000 else name
+1960 102 errorcode = {
+1961 103 lib.sys_errno(i): "WSA" + name if lib.sys_errno(i) > 10000 else name
+1966 102 errorcode = {
+1971 21 EPERM = lib.sys_errno(0)
 file snakehead_osbase.cppm ../../stdlib/snakehead_osbase.py
 468 22 class AllowMissing:
 480 40 class stat_result:
@@ -9410,7 +9414,7 @@ file _http_codes.impl.cpp ../../stdlib/_http_codes.py
 71 4 from http import HTTPStatus
 file _http_message.cppm ../../stdlib/_http_message.py
 59 65 class Message:
-127 129 def __iter__(self) -> Iterator[Any]:
+129 129 def __iter__(self) -> Iterator[Any]:
 file _http_message.impl.cpp ../../stdlib/_http_message.py
 50 130 for k, _ in self._headers:
 60 131 yield k
@@ -9710,22 +9714,22 @@ file http.client.cppm ../../stdlib/http/client.py
 137 285 class HTTPMessage(Message):
 148 354 class HTTPResponse(io.BufferedIOBase):
 231 900 class HTTPConnection:
-308 1512 class HTTPException(Exception):
-317 1517 class NotConnected(HTTPException):
-325 1520 class InvalidURL(HTTPException):
-333 1523 class UnknownProtocol(HTTPException):
-345 1528 class UnknownTransferEncoding(HTTPException):
-353 1531 class UnimplementedFileMode(HTTPException):
-361 1534 class IncompleteRead(HTTPException):
-380 1549 class ImproperConnectionState(HTTPException):
-388 1552 class CannotSendRequest(ImproperConnectionState):
-396 1555 class CannotSendHeader(ImproperConnectionState):
-404 1558 class ResponseNotReady(ImproperConnectionState):
-412 1561 class BadStatusLine(HTTPException):
-424 1568 class LineTooLong(HTTPException):
-434 1573 class RemoteDisconnected(ConnectionResetError):
-538 848 def __iter__(self) -> Iterator[bytes]:
-566 1155 def _read_readable(self, readable):
+310 1512 class HTTPException(Exception):
+319 1517 class NotConnected(HTTPException):
+327 1520 class InvalidURL(HTTPException):
+335 1523 class UnknownProtocol(HTTPException):
+347 1528 class UnknownTransferEncoding(HTTPException):
+355 1531 class UnimplementedFileMode(HTTPException):
+363 1534 class IncompleteRead(HTTPException):
+382 1549 class ImproperConnectionState(HTTPException):
+390 1552 class CannotSendRequest(ImproperConnectionState):
+398 1555 class CannotSendHeader(ImproperConnectionState):
+406 1558 class ResponseNotReady(ImproperConnectionState):
+414 1561 class BadStatusLine(HTTPException):
+426 1568 class LineTooLong(HTTPException):
+436 1573 class RemoteDisconnected(ConnectionResetError):
+540 848 def __iter__(self) -> Iterator[bytes]:
+568 1155 def _read_readable(self, readable):
 file http.client.impl.cpp ../../stdlib/http/client.py
 119 292 def getallmatchingheaders(self, name):
 127 293 """Find all header lines matching a given header name.
@@ -10918,8 +10922,8 @@ file http.server.cppm ../../stdlib/http/server.py
 80 101 class HTTPServer(socketserver.TCPServer):
 98 119 class ThreadingHTTPServer(HTTPServer):
 218 153 class BaseHTTPRequestHandler(socketserver.StreamRequestHandler):
-326 797 names.sort(key=lambda a: a.lower())
-340 669 class SimpleHTTPRequestHandler(BaseHTTPRequestHandler):
+328 797 names.sort(key=lambda a: a.lower())
+342 669 class SimpleHTTPRequestHandler(BaseHTTPRequestHandler):
 file http.server.impl.cpp ../../stdlib/http/server.py
 91 106 def __init__(self, server_address: Any, RequestHandlerClass: Any, bind_and_activate: bool = True) -> None:
 96 107 self.server_name: str = ""
@@ -11475,7 +11479,7 @@ g 2901
 file _http_tls.cppm ../../stdlib/_http_tls.py
 42 47 class HTTPSConnection(HTTPConnection):
 62 65 class HTTPSServer(HTTPServer):
-86 89 class ThreadingHTTPSServer(HTTPSServer):
+88 89 class ThreadingHTTPSServer(HTTPSServer):
 file _http_tls.impl.cpp ../../stdlib/_http_tls.py
 42 52 def __init__(self, host: str, port: int | None = None, *, timeout: Any = socket._GLOBAL_DEFAULT_TIMEOUT,
 49 54 super().__init__(host, port, timeout, source_address, blocksize)
@@ -12907,8 +12911,8 @@ l 1983 1996
 2032 19 import os
 file urllib.error.cppm ../../stdlib/urllib/error.py
 47 26 class URLError(OSError):
-64 37 class HTTPError(URLError):
-122 96 class ContentTooShortError(URLError):
+66 37 class HTTPError(URLError):
+124 96 class ContentTooShortError(URLError):
 file urllib.error.impl.cpp ../../stdlib/urllib/error.py
 45 29 def __init__(self, reason: Any, filename: Any = None) -> None:
 49 30 super().__init__(reason)
@@ -12986,10 +12990,10 @@ g 469
 470 20 import io
 file urllib.response.cppm ../../stdlib/urllib/response.py
 43 22 class addbase(io.BufferedIOBase):
-76 68 class addclosehook(addbase):
-93 86 class addinfo(addbase):
-109 97 class addinfourl(addinfo):
-135 57 def __iter__(self) -> Iterator[bytes]:
+78 68 class addclosehook(addbase):
+95 86 class addinfo(addbase):
+113 97 class addinfourl(addinfo):
+139 57 def __iter__(self) -> Iterator[bytes]:
 file urllib.response.impl.cpp ../../stdlib/urllib/response.py
 37 71 def __init__(self, fp: Any, closehook: Any, *hookargs: Any) -> None:
 39 72 super().__init__(fp)
@@ -13094,17 +13098,17 @@ file urllib.request.cppm ../../stdlib/urllib/request.py
 295 529 class HTTPRedirectHandler(BaseHandler):
 321 674 class ProxyHandler(BaseHandler):
 342 790 class HTTPPasswordMgr:
-367 859 class HTTPPasswordMgrWithDefaultRealm(HTTPPasswordMgr):
-378 867 class HTTPPasswordMgrWithPriorAuth(HTTPPasswordMgrWithDefaultRealm):
-401 933 class AbstractBasicAuthHandler(BaseHandler):
-434 1006 class HTTPBasicAuthHandler(AbstractBasicAuthHandler):
-445 1013 class ProxyBasicAuthHandler(AbstractBasicAuthHandler):
-456 1027 class AbstractHTTPHandler(BaseHandler):
-477 1129 class HTTPHandler(AbstractHTTPHandler):
-491 1137 class HTTPSHandler(AbstractHTTPHandler):
-510 1154 class UnknownHandler(BaseHandler):
-521 1212 class FileHandler(BaseHandler):
-532 1226 class DataHandler(BaseHandler):
+369 859 class HTTPPasswordMgrWithDefaultRealm(HTTPPasswordMgr):
+380 867 class HTTPPasswordMgrWithPriorAuth(HTTPPasswordMgrWithDefaultRealm):
+403 933 class AbstractBasicAuthHandler(BaseHandler):
+438 1006 class HTTPBasicAuthHandler(AbstractBasicAuthHandler):
+449 1013 class ProxyBasicAuthHandler(AbstractBasicAuthHandler):
+460 1027 class AbstractHTTPHandler(BaseHandler):
+481 1129 class HTTPHandler(AbstractHTTPHandler):
+495 1137 class HTTPSHandler(AbstractHTTPHandler):
+514 1154 class UnknownHandler(BaseHandler):
+525 1212 class FileHandler(BaseHandler):
+536 1226 class DataHandler(BaseHandler):
 file urllib.request.impl.cpp ../../stdlib/urllib/request.py
 90 269 def __init__(self, url: str, data: Any = None, headers: Any = None, origin_req_host: Any = None, unverifiable: bool = False,
 96 271 self._full_url: Any = None
@@ -14203,82 +14207,84 @@ l 839 845
 f 671 858 165 files
 861 186 def proxied(base):
 866 188 handler = urllib.request.ProxyHandler({"http": base})
-877 189 saved = {name: os.environ.pop(name) for name in ("no_proxy", "NO_PROXY") if name in os.environ}
-894 190 opener = urllib.request.build_opener(handler)
-898 191 print(opener.open("http://elsewhere.test/page").read())
-904 192 os.environ.update(saved)
-912 193 print(urllib.request.proxy_bypass_environment("a.test:80", {"no": "b.test, .test"}), urllib.request.proxy_bypass_environment("a.test", {"no": "b.test"}))
-f 862 924 186 proxied
-927 196 def secure():
-934 197 fd, server_file = tempfile.mkstemp()
-952 198 os.write(fd, SERVER.encode())
-955 199 os.close(fd)
-957 200 context = ssl.create_default_context(cadata=CA)
-978 201 with http.server.ThreadingHTTPSServer(("127.0.0.1", 0), Handler, certfile=server_file) as server:
-991 202 t = threading.Thread(target=server.serve_forever)
-1002 203 t.start()
-1004 204 port = server.server_address[1]
-1010 205 show(f"https://localhost:{port}/tls", context=context)
-1016 206 show(f"https://localhost:{port}/moved", context=context)
-1022 207 show(f"https://localhost:{port}/tls")
-1028 208 c = http.client.HTTPSConnection("localhost", port, context=context)
-1035 209 c.request("GET", "/direct")
-1036 210 r = c.getresponse()
-1038 211 print(r.status, r.read())
-1041 212 c.close()
-1042 213 server.shutdown()
-1043 214 t.join()
-l 983 1044
-1045 215 os.unlink(server_file)
-f 928 1047 196 secure
-1050 4 import http.client
-1068 5 import http.server
-1069 6 import json
-1070 7 import os
-1071 9 import ssl
-1072 10 import tempfile
-1073 12 import urllib.error
-1074 13 import urllib.parse
-1075 14 import urllib.request
-1076 0 
-1086 16 CA = """-----BEGIN CERTIFICATE-----
-1089 28 SERVER = """-----BEGIN CERTIFICATE-----
-1092 106 daemon_threads = False
-1094 107 
-1096 106 daemon_threads = False
-1108 218 with Threaded(("127.0.0.1", 0), Handler) as server:
-1120 219 t = threading.Thread(target=server.serve_forever)
-1135 220 t.start()
-1137 221 base = "http://127.0.0.1:%d" % server.server_address[1]
-1146 222 plain(base)
-1149 223 files(base)
-1152 224 proxied(base)
-1154 225 server.shutdown()
-1156 226 t.join()
-l 1111 1158
-1159 227 secure()
-1161 228 show(base + "/closed")
-f 1051 1166 1 <module>
-1170 4 import http.client
-g 1296
-1297 4 import http.client
-g 1300
-1301 4 import http.client
-g 1303
-1304 4 import http.client
-g 1306
-1307 4 import http.client
-g 1309
-1310 4 import http.client
-g 1312
-1313 4 import http.client
-g 1332
-1333 4 import http.client
-g 1336
-1337 4 import http.client
-g 1339
-1340 4 import http.client
-g 1405
-1406 4 import http.client
-g 1408
-1409 4 import http.client
+879 189 saved = {name: os.environ.pop(name) for name in ("no_proxy", "NO_PROXY") if name in os.environ}
+893 190 opener = urllib.request.build_opener(handler)
+897 191 print(opener.open("http://elsewhere.test/page").read())
+903 192 for n, v in saved.items():
+909 193 os.environ[n] = v
+914 192 for n, v in saved.items():
+917 194 print(urllib.request.proxy_bypass_environment("a.test:80", {"no": "b.test, .test"}), urllib.request.proxy_bypass_environment("a.test", {"no": "b.test"}))
+f 862 929 186 proxied
+932 197 def secure():
+939 198 fd, server_file = tempfile.mkstemp()
+957 199 os.write(fd, SERVER.encode())
+960 200 os.close(fd)
+962 201 context = ssl.create_default_context(cadata=CA)
+983 202 with http.server.ThreadingHTTPSServer(("127.0.0.1", 0), Handler, certfile=server_file) as server:
+996 203 t = threading.Thread(target=server.serve_forever)
+1007 204 t.start()
+1009 205 port = server.server_address[1]
+1015 206 show(f"https://localhost:{port}/tls", context=context)
+1021 207 show(f"https://localhost:{port}/moved", context=context)
+1027 208 show(f"https://localhost:{port}/tls")
+1033 209 c = http.client.HTTPSConnection("localhost", port, context=context)
+1040 210 c.request("GET", "/direct")
+1041 211 r = c.getresponse()
+1043 212 print(r.status, r.read())
+1046 213 c.close()
+1047 214 server.shutdown()
+1048 215 t.join()
+l 988 1049
+1050 216 os.unlink(server_file)
+f 933 1052 197 secure
+1055 4 import http.client
+1073 5 import http.server
+1074 6 import json
+1075 7 import os
+1076 9 import ssl
+1077 10 import tempfile
+1078 12 import urllib.error
+1079 13 import urllib.parse
+1080 14 import urllib.request
+1081 0 
+1091 16 CA = """-----BEGIN CERTIFICATE-----
+1094 28 SERVER = """-----BEGIN CERTIFICATE-----
+1097 106 daemon_threads = False
+1099 107 
+1101 106 daemon_threads = False
+1113 219 with Threaded(("127.0.0.1", 0), Handler) as server:
+1125 220 t = threading.Thread(target=server.serve_forever)
+1140 221 t.start()
+1142 222 base = "http://127.0.0.1:%d" % server.server_address[1]
+1151 223 plain(base)
+1154 224 files(base)
+1157 225 proxied(base)
+1159 226 server.shutdown()
+1161 227 t.join()
+l 1116 1163
+1164 228 secure()
+1166 229 show(base + "/closed")
+f 1056 1171 1 <module>
+1175 4 import http.client
+g 1301
+1302 4 import http.client
+g 1305
+1306 4 import http.client
+g 1308
+1309 4 import http.client
+g 1311
+1312 4 import http.client
+g 1314
+1315 4 import http.client
+g 1317
+1318 4 import http.client
+g 1337
+1338 4 import http.client
+g 1341
+1342 4 import http.client
+g 1344
+1345 4 import http.client
+g 1410
+1411 4 import http.client
+g 1413
+1414 4 import http.client

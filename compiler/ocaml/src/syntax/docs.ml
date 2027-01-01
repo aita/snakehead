@@ -5,7 +5,7 @@
        print(g.__doc__)    -->    _snk_note_docs("m", {"f": "...", "C": None, "C.m": "..."})
                                   print(_snk_doc_of(g))
 
-   x.__module__ of a function is asked the same way (_snk_module_of).
+   x.__module__ of a function is asked the same way (_snk_module_name_of).
 
    [asked]: whether some module of the program does so, which is known once it is loaded (Front loads it again then). *)
 
@@ -95,7 +95,7 @@ let module_ ~name ~dynamic (m : A.module_) : A.module_ =
     | _ -> runs := true; { e with desc = A.Call (A.mk (A.Name "_snk_doc_of") e.loc, [ x ], []) } in
   let modules = ref false in
   let expr (e : A.expr) = match e.desc, own with
-    | A.Attribute (x, "__module__"), _ when dynamic -> modules := true; { e with desc = A.Call (A.mk (A.Name "_snk_module_of") e.loc, [ x ], []) }
+    | A.Attribute (x, "__module__"), _ when dynamic -> modules := true; { e with desc = A.Call (A.mk (A.Name "_snk_module_name_of") e.loc, [ x ], []) }
     | A.Name "__doc__", Some doc -> constant e doc
     | A.Attribute (x, "__doc__"), _ when dynamic -> ask e x
     | A.Call ({ desc = A.Name "getattr"; _ }, x :: { desc = A.Constant (A.Str "__doc__"); _ } :: ([] | [ _ ]), []), _ when dynamic -> ask e x
@@ -119,7 +119,7 @@ let module_ ~name ~dynamic (m : A.module_) : A.module_ =
       W.map_blocks (fun _ -> List.map stmt (Queue.pop kept)) bare in
   let body = List.map stmt m.body in
   if !runs || !modules then asked := true;
-  let body = if not !modules then body else Implicit_import.add ~m:"_dyn_docs" ~as_:"_snk_module_of" "module_of" body in
+  let body = if not !modules then body else Implicit_import.add ~m:"_dyn_docs" ~as_:"_snk_module_name_of" "module_of" body in
   let body = if not !runs then body else Implicit_import.add ~m:"_dyn_docs" ~as_:"_snk_doc_of" "doc_of" body in
   if not (dynamic && !asked_at_load) then { A.body }
   else begin

@@ -58,7 +58,7 @@ void snk_h_top();
 //         import of the module (again after one that raised).
 void snk_h_init();
 
-// L35: seen = [] def see(x: str) -> None:
+// L35: seen:
 void snk_h_start();
 
 }  // namespace snk::inferred_same_local_names

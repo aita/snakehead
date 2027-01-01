@@ -71,7 +71,7 @@ let region_resume fx sx (s : stmt) k ~what (lower_body : fctx -> sctx -> C.stmt 
   add_member fx k ~machine:true
     (C.MFunc { comment = [ Printf.sprintf "L%d: %s the body, to its next yield (false when it ends)" s.sloc.line what ];
                ret = "bool"; name = fn; params = [ g.shared.elt_ty ^ "& out" ]; qual = ""; inits = []; prefix = ""; fields = []; fsrc = None;
-               body = [ C.s (C.Switch (C.Id tstate, C.s (C.Case "case 0:") :: body));
+               body = [ C.s (C.Switch (C.Id tstate, C.s (C.Case "case 0:") :: (if body = [] then [ C.s C.Break ] else body)));   (* (a label needs a statement after it: MSVC) *)
                         C.s (C.ExprS (C.Bin ("=", C.Id tstate, C.Id "0")));
                         C.s (C.Return (Some (C.Id "false"))) ] });
   g.next_state <- g.next_state + 1;

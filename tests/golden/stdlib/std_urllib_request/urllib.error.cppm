@@ -49,6 +49,8 @@ struct URLError : OSError {
     static const py::Descriptor descriptor;
     SNK_FIELD(Any) reason{};
     Any dyn_attrs_{};
+    virtual void snk_h_vtable_() const {}  
+            // (the header after the vtable pointer, in the classes below as here)
 
     // L29: def __init__(self, reason: Any, filename: Any = None) -> None:
     SNK_SMALL void init_(Any reason, Any filename = Any());

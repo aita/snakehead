@@ -87,6 +87,11 @@ let module_ ~file (m : A.module_) : A.module_ =
 let asking = [ "type"; "globals"; "locals"; "vars"; "exec"; "eval"; "dir"; "__import__" ]
 let asking_attributes = [ "__class__"; "__mro__"; "__bases__"; "__base__"; "__subclasses__"; "__qualname__"; "__dict__"; "mro"; "__init_subclass__"; "__class_getitem__" ]
 
+(* The methods of an operation on two objects, of which the right one's comes first where its class is below the left one's *)
+let ordering =
+  [ "__eq__"; "__ne__"; "__lt__"; "__le__"; "__gt__"; "__ge__" ]
+  @ List.map (fun n -> "__r" ^ n ^ "__") [ "add"; "sub"; "mul"; "truediv"; "floordiv"; "mod"; "divmod"; "pow"; "matmul"; "lshift"; "rshift"; "and"; "or"; "xor" ]
+
 (* The names that the program uses for more than a call, a base and an import of it from a module; None: it may ask any object for its class *)
 let used (units : unit_in list) : (string, unit) Hashtbl.t option =
   let found = Hashtbl.create 64 in
@@ -208,6 +213,14 @@ let decide (units : unit_in list) used =
       && k.cdef.cdecorators = [] && k.cdef.keywords = [] && k.cdef.ctype_params = []
       && List.for_all (fun (b : A.expr) -> match b.desc with A.Name _ -> true | _ -> false) k.cdef.bases
       && List.for_all plain_body k.cdef.cbody && named_only k.cu k.cdef.cname) in
+  (* (`a == b` asks b first where its class is below a's, which a copy of a's is not: none has copies with a class below it that has
+     such a method) *)
+  let orders (k : _) = Hashtbl.fold (fun n () found -> found || List.mem n ordering) (binds k.cdef.cbody) false in
+  for d = 0 to s.ncls - 1 do
+    let above = (cls_of d).mro in
+    if List.exists (fun b -> b <> d) above && List.exists (fun b -> orders (cls_of b)) above then
+      List.iter (fun b -> if b <> d then copyable.(b) <- false) above
+  done;
   let family c = List.filter (fun b -> copyable.(b)) (cls_of c).mro in
   let objects = Hashtbl.create 64 in   (* the classes and contexts of what is made *)
   for c = 0 to s.ncls - 1 do

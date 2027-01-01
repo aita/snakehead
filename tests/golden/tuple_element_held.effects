@@ -1,0 +1,7 @@
+Held.__init__: noraise; noalloc
+Held.__enter__: noraise; noalloc
+Held.__exit__: noraise; noalloc
+pair: noraise; may allocate: line 19 allocates a str
+main: noraise; may allocate: line 23 allocates a Held object (it escapes: stored in a literal at line 23)
+$init: noraise; may allocate: line 34 calls main, which allocates a Held object (it escapes: stored in a literal at line 23) (line 23)
+$start: noraise; may allocate: line 34 calls $init, which calls main, which allocates a Held object (it escapes: stored in a literal at line 23) (line 23)
