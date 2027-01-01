@@ -16,9 +16,7 @@ _reconstruct: may raise TypeError, AttributeError, ValueError, IndexError, KeyEr
 replace: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 339 runs a dynamic operation, which may do anything
 $init: noraise; may allocate: line 139 allocates a _Nothing object (it escapes: stored in a module variable at line 139)
 [dynamic_namedtuple_hash_kept.py]
-Point._make: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 7 runs a dynamic operation, which may do anything
 Point.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 7 allocates a str
-Other._make: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 8 runs a dynamic operation, which may do anything
 Other.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 8 allocates a str
 Counted.__init__: noraise; noalloc
 Counted.__hash__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 22 runs a dynamic operation, which may do anything

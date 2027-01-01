@@ -19,9 +19,8 @@ class Tool: heap
   def nor_that(x: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, x
 class Sub(Tool): heap
   def hook() -> str: may raise RecursionError; noalloc
-def unused(x: Any) -> None: may raise RecursionError; may allocate; escapes x
 def handler(x: int) -> int: may raise ValueError, RecursionError; may allocate; escapes x
 def last(xs: list[int]) -> int: noalloc
 def $init() -> None: may raise IndexError, KeyError, UnicodeEncodeError, TypeError, AttributeError, ValueError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException; may allocate
 def $start() -> None: may raise IndexError, KeyError, UnicodeEncodeError, TypeError, AttributeError, ValueError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException; may allocate
-cpp-interface 2a1b33ab682041ecc4d637a803d2f2aa
+cpp-interface e06c85b917ceae797c7727cdccda0a46

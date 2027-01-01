@@ -26,20 +26,18 @@ using py::Any, py::Int, py::Object, py::list, py::str;
 constexpr const char* snk_file_ = "dynamic_dict_by_name.py";
 
 // L6: def __init__(self, n):
-SNK_SMALL void V::init_(Int n)
+SNK_SMALL void V::init_(Any n)
 {
     SNK_DEF("__init__", 6, void);
 
-    this->n = py::stored<Any>(this, py::box(n));  SNK_GC_WITH(this, n);
-    this->xs = py::stored<Any>(this, py::box(list<Any>{py::box(n)}));  SNK_GC_WITH(this);
+    this->n = py::stored<Any>(this, n);
+    this->xs = py::stored<Any>(this, py::box(list<Any>{n}));  SNK_GC_WITH(this);
 }
 
 // L12: def __init__(self, n):
-SNK_SMALL void W::init_(Int n)
+SNK_SMALL void W::init_(Any n)
 {
-    SNK_DEF("__init__", 12, void);
-
-    this->n = py::stored<Any>(this, py::box(n));
+    this->n = py::stored<Any>(this, n);
 }
 
 // L15: def add(self, k):
@@ -90,7 +88,7 @@ void run()
             SNK_ROOTS((V*) v, (Any) d, (Any) tmp_1, (Any) held24, (Any) held24_2, (W*) w,
                     (Any) held26, (Any) attributes_to_sort_1, (Any) tmp_2, (Any) held26_2,
                     (Any) snk_u, (Any) object_dict_1);
-    V* v = py::init_rooted(py::make<V>(), 4);  SNK_KEEP(v); SNK_CHECK_GC(20);
+    V* v = py::init_rooted(py::make<V>(), py::box(Int(4)));  SNK_KEEP(v); SNK_CHECK_GC(20);
     Any d = ::snk::_dyn_vars::object_dict(py::box(v));  SNK_KEEP(d); SNK_CHECK_GC(21);
     py::dyn::setitem(d, py::box(str("n")), py::box(str("text")));  SNK_CHECK_GC(22);
     // L23: d["xs"].append("b")
@@ -100,7 +98,7 @@ void run()
     Any held24 = v->n;  SNK_KEEP(held24);
     Any held24_2 = v->xs;  SNK_KEEP(held24_2);
     py::print_in_turn(held24, held24_2, d);  SNK_CHECK_GC(24);
-    W* w = py::init(py::make<W>(), 3);  SNK_KEEP(w); SNK_CHECK(25);
+    W* w = py::init(py::make<W>(), py::box(Int(3)));  SNK_KEEP(w); SNK_GC();
     // L26: print(w.add(2), sorted(getattr(w, "__dict__").items()))
     Any held26 = w->add(2);  SNK_KEEP(held26); SNK_CHECK(26);
     Any attributes_to_sort_1 = ::snk::_dyn_vars::attributes_to_sort(py::box(w));
@@ -190,17 +188,15 @@ static const py::dyn::Field snk_dyn_V_fields_[] = {
 static const py::dyn::Param snk_dyn_V_params0_[] = {{"n", 0, false}};
 static const py::dyn::Method snk_dyn_V_methods_[] = {
     {"__init__", snk_dyn_V_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        static_cast<V*>(o)->init_(a0_); return Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<V*>(o)->init_(a[0]);
+        return Any(); }},
 };
 static const py::dyn::Param snk_dyn_V_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_V_{&V::descriptor, snk_dyn_V_fields_, 2,
         snk_dyn_V_methods_, 1, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<V*>(o)->dyn_attrs_; }, snk_dyn_V_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<V>(), a0_))); },
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<V>(), a[0]))); },
         "V.__init__", 0, nullptr, 0, &py::dyn::clone_object<V>};
 static const bool snk_dyn_V_registered_ = py::dyn::register_class(&snk_dyn_V_);
 // the names of class W for dynamic code (snakehead::dyn::ClassTable)
@@ -211,9 +207,8 @@ static const py::dyn::Param snk_dyn_W_params0_[] = {{"n", 0, false}};
 static const py::dyn::Param snk_dyn_W_params1_[] = {{"k", 0, false}};
 static const py::dyn::Method snk_dyn_W_methods_[] = {
     {"__init__", snk_dyn_W_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        static_cast<W*>(o)->init_(a0_); return Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<W*>(o)->init_(a[0]);
+        return Any(); }},
     {"add", snk_dyn_W_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
@@ -223,9 +218,8 @@ static const py::dyn::Param snk_dyn_W_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_W_{&W::descriptor, snk_dyn_W_fields_, 1,
         snk_dyn_W_methods_, 2, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<W*>(o)->dyn_attrs_; }, snk_dyn_W_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<W>(), a0_))); },
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<W>(), a[0]))); },
         "W.__init__", 0, nullptr, 0, &py::dyn::clone_object<W>};
 static const bool snk_dyn_W_registered_ = py::dyn::register_class(&snk_dyn_W_);
 

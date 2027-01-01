@@ -38,7 +38,7 @@ struct V : Object {
     Any dyn_attrs_{};
 
     // L6: def __init__(self, n):
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(Any n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -72,7 +72,7 @@ struct W : Object {
     Any dyn_attrs_{};
 
     // L12: def __init__(self, n):
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(Any n);
 
     // L15: def add(self, k):
     SNK_SMALL Any add(Int k);

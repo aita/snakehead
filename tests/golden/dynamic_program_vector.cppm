@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::dynamic_program_vector {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Object, py::str;
+using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::str;
 
 }  // namespace snk::dynamic_program_vector
 
@@ -37,7 +37,7 @@ struct Vec : Object {
 
     SNK_SMALL void init_(Any x = py::box(Int(0)), Any y = py::box(Int(0)));
 
-    SNK_SMALL Generator<Any, Any, Any>* snk_u_ZuZuiter_Zu();
+    SNK_SMALL Iterator<Any>* snk_u_ZuZuiter_Zu();
 
     bool eq_(Any o);
 
@@ -71,7 +71,7 @@ inline bool snk_h_set_y{};
 
 // L8: def __iter__(self):
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Vec_ZuZuiter_Zu final : Generator<Any, Any, Any> {
+struct Vec_ZuZuiter_Zu final : Generator<Any, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;

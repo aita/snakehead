@@ -76,10 +76,10 @@ void F::init_(P* p, P* q, Any d)
 }
 
 // L24: def __init__(self, v):
-SNK_SMALL void Box::init_(Any v)
+SNK_SMALL void Box::init_(P* v)
 {
-    this->v = py::stored<Any>(this, v);
-    this->w = py::stored<Any>(this, v);
+    this->v = v;
+    this->w = v;
 }
 
 // L29: def main():
@@ -163,18 +163,18 @@ void main()
     bool tmp_15 = py::dyn::eq(c, py::box(f));  SNK_CHECK_GC(40);
     bool tmp_16 = py::dyn::eq(g, py::box(f));  SNK_CHECK_GC(40);
     py::print(tmp_12, snk_u_1, snk_u_2, tmp_15, tmp_16);  SNK_GC();
-    Any e = ::snk::copy::deepcopy(py::box(py::init(py::make<Box>(), py::box(p))), Any());
+    Any e = ::snk::copy::deepcopy(py::box(py::init(py::make<Box>(), p)), Any());
             SNK_KEEP(e); SNK_CHECK_GC(41);
     // L42: print(e.v, e.v is e.w, e.v is p)
-    Any tmp_17 = py::dyn::is_exactly<Box>(e) ? py::dyn::as_a<Box>(e)->v
-            : py::dyn::getattr(site_v_1, e);  SNK_KEEP(tmp_17); SNK_CHECK(42);
-    Any tmp_18 = py::dyn::is_exactly<Box>(e) ? py::dyn::as_a<Box>(e)->v
-            : py::dyn::getattr(site_v_2, e);  SNK_KEEP(tmp_18); SNK_CHECK(42);
-    Any tmp_19 = py::dyn::is_exactly<Box>(e) ? py::dyn::as_a<Box>(e)->w
-            : py::dyn::getattr(site_w_1, e);  SNK_KEEP(tmp_19); SNK_CHECK(42);
+    Any tmp_17 = py::dyn::is_exactly<Box>(e) ? py::box(static_cast<P*>(py::dyn::as_a<Box>(e)->v))
+            : py::dyn::getattr(site_v_1, e);  SNK_KEEP(tmp_17); SNK_CHECK_GC(42);
+    Any tmp_18 = py::dyn::is_exactly<Box>(e) ? py::box(static_cast<P*>(py::dyn::as_a<Box>(e)->v))
+            : py::dyn::getattr(site_v_2, e);  SNK_KEEP(tmp_18); SNK_CHECK_GC(42);
+    Any tmp_19 = py::dyn::is_exactly<Box>(e) ? py::box(static_cast<P*>(py::dyn::as_a<Box>(e)->w))
+            : py::dyn::getattr(site_w_1, e);  SNK_KEEP(tmp_19); SNK_CHECK_GC(42);
     bool tmp_20 = py::dyn::is_same(tmp_18, tmp_19);  SNK_CHECK_GC(42);
-    Any tmp_21 = py::dyn::is_exactly<Box>(e) ? py::dyn::as_a<Box>(e)->v
-            : py::dyn::getattr(site_v_3, e);  SNK_KEEP(tmp_21); SNK_CHECK(42);
+    Any tmp_21 = py::dyn::is_exactly<Box>(e) ? py::box(static_cast<P*>(py::dyn::as_a<Box>(e)->v))
+            : py::dyn::getattr(site_v_3, e);  SNK_KEEP(tmp_21); SNK_CHECK_GC(42);
     py::print(tmp_17, tmp_20, py::any_is(tmp_21, py::box(p)));  SNK_CHECK_GC(42);
     // L43: print(copy.deepcopy([p, (p, 1), {"a": p}]))
     Any tmp_22 = py::box(p);  SNK_KEEP(tmp_22); SNK_GC();
@@ -194,8 +194,8 @@ void main()
     Any tmp_26 = py::box(std::pair<Any, str>{a, "z"});  SNK_KEEP(tmp_26); SNK_GC();
     Any tmp_27 = py::box(std::pair<F*, str>{f, "p"});  SNK_KEEP(tmp_27); SNK_GC();
     Any tmp_28 = py::box(std::pair<Any, str>{g, "d"});  SNK_KEEP(tmp_28); SNK_GC();
-    Any tmp_29 = py::dyn::is_exactly<Box>(e) ? py::dyn::as_a<Box>(e)->v
-            : py::dyn::getattr(site_v_4, e);  SNK_KEEP(tmp_29); SNK_CHECK(44);
+    Any tmp_29 = py::dyn::is_exactly<Box>(e) ? py::box(static_cast<P*>(py::dyn::as_a<Box>(e)->v))
+            : py::dyn::getattr(site_v_4, e);  SNK_KEEP(tmp_29); SNK_CHECK_GC(44);
     Any tmp_30 = py::box(std::pair<Any, str>{tmp_29, "ys"});  SNK_KEEP(tmp_30); SNK_GC();
     {
         auto&& held_4 = list<Any>{tmp_25, tmp_26, tmp_27, tmp_28, tmp_30};  SNK_KEEP(held_4);
@@ -372,21 +372,27 @@ static const py::dyn::ClassTable snk_dyn_F_{&F::descriptor, snk_dyn_F_fields_, 3
 static const bool snk_dyn_F_registered_ = py::dyn::register_class(&snk_dyn_F_);
 // the names of class Box for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Box_fields_[] = {
-    py::dyn::any_field("v", [](Object* o) -> Any* { return &static_cast<Box*>(o)->v; }),
-    py::dyn::any_field("w", [](Object* o) -> Any* { return &static_cast<Box*>(o)->w; }),
+    {"v", [](Object* o) -> Any { return py::box(static_cast<P*>(static_cast<Box*>(o)->v)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<P>(v, false);
+        if (py::raised()) return; static_cast<Box*>(o)->v = x; }},
+    {"w", [](Object* o) -> Any { return py::box(static_cast<P*>(static_cast<Box*>(o)->w)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<P>(v, false);
+        if (py::raised()) return; static_cast<Box*>(o)->w = x; }},
 };
 static const py::dyn::Param snk_dyn_Box_params0_[] = {{"v", 0, false}};
 static const py::dyn::Method snk_dyn_Box_methods_[] = {
     {"__init__", snk_dyn_Box_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->init_(a[0]);
-        return Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<P>(a[0], false); if (py::raised()) return Any();
+        static_cast<Box*>(o)->init_(a0_); return Any(); }},
 };
 static const py::dyn::Param snk_dyn_Box_init_[] = {{"v", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 2,
         snk_dyn_Box_methods_, 1, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; }, snk_dyn_Box_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Box>(), a[0]))); },
+         const auto a0_ = py::dyn::to_object<P>(a[0], false); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Box>(), a0_))); },
         "Box.__init__", 0, nullptr, 0, &py::dyn::clone_object<Box>};
 static const bool snk_dyn_Box_registered_ = py::dyn::register_class(&snk_dyn_Box_);
 

@@ -213,11 +213,11 @@ file dynamic_class_called.cppm dynamic_class_called.py
 72 45 class Below(Late):
 84 52 class Failed(Exception):
 97 60 Pair = namedtuple("Pair", "a b")
-118 63 class Copied:
-134 76 class First:
-147 82 class Bare:
-159 88 class Quiet(Exception):
-171 94 class Stored:
+115 63 class Copied:
+131 76 class First:
+144 82 class Bare:
+156 88 class Quiet(Exception):
+168 94 class Stored:
 file dynamic_class_called.impl.cpp dynamic_class_called.py
 32 32 def __init__(self, x):
 63 33 if x is not None:
@@ -241,112 +241,109 @@ f 89 98 46 __init__
 110 57 churn(20)
 f 102 111 53 __init__
 121 60 Pair = namedtuple("Pair", "a b")
-f 122 135 60 _make
-f 139 149 60 __repr__
-152 64 def __init__(self, x):
-156 65 churn(5)
-157 66 self.x = [x]
-f 153 158 64 __init__
-161 68 def __deepcopy__(self, memo):
-167 69 churn(5)
-170 70 made = type(self)(copy.deepcopy(self.x, memo))
-184 71 churn(5)
-185 72 return made
-f 162 186 68 __deepcopy__
-189 77 def __init__(self, x):
-193 78 self.x = [x]
-194 79 churn(50)
-f 190 195 77 __init__
-198 83 def __init__(self, x):
-212 84 if x is not None:
-213 85 churn(x)
-f 199 216 83 __init__
-219 89 def __init__(self, what):
-224 90 super().__init__(what + "?")
-227 91 churn(20)
-f 220 228 89 __init__
-231 95 def __init__(self, x):
-235 96 self.x = [x]
-236 97 churn(5)
-f 232 237 95 __init__
-240 99 def __copy__(self):
-247 100 return type(self)(self.x)
-f 241 260 99 __copy__
-263 102 def __deepcopy__(self, memo):
-271 103 return type(self)(copy.deepcopy(self.x, memo))
-f 264 284 102 __deepcopy__
-287 19 def __init__(self, n):
-289 20 self.n = n
-293 22 def m(self):
-313 23 if self.n == 0:
-315 24 return 1
-318 25 x = [N(self.n - 1)][0]
-321 26 type(K0)(x)
-326 27 type(K0)(x)
-330 28 return 1
-f 294 331 22 m
-334 10 def churn(n):
-338 11 t = 0
-341 12 for i in range(n):
-358 13 t += len([i, str(i)])
-375 14 gc.collect()
-376 15 return t
-f 335 377 10 churn
-380 109 def main():
-412 110 print(type(K0)([N(9)][0]).x.n)
-422 111 for make in [Late, Below, Copied, First, Stored]:
-427 112 made = make(7)
-428 113 churn(20)
-430 114 print(type(made).__name__, made.x)
-437 115 late = [Late][0](1, 2, 3, key=[4])
-442 116 print(late.x)
-446 117 failed = [Failed][0]("no")
-461 118 print(failed, failed.what, failed.args)
-468 119 bare = [Bare][0](30)
-482 120 other = [str(i) for i in range(200)]
-487 121 print(type(bare).__name__, len(other), isinstance(bare, Bare))
-490 122 quiet = [Quiet][0]("no")
-504 123 churn(20)
-506 124 print(quiet, quiet.args)
-509 125 s = Stored("s")
-512 126 print(copy.copy(s).x, copy.deepcopy(s).x, copy.copy([Stored][0](1)).x)
-536 127 pair = [Pair][0]([1], str(2))
-556 128 churn(20)
-558 129 print(pair, pair._replace(b=[3]))
-562 130 print(copy.deepcopy(Copied("z")).x)
-f 381 569 109 main
-572 5 import copy
-577 0 
-582 60 Pair = namedtuple("Pair", "a b")
-587 106 K0 = K(None)
-592 133 main()
-f 573 593 1 <module>
-597 5 import copy
-g 736
-737 5 import copy
-g 739
-740 5 import copy
-g 757
-758 5 import copy
-g 776
-777 5 import copy
-g 803
-804 5 import copy
-g 833
-834 5 import copy
-g 836
-837 5 import copy
-g 866
-867 5 import copy
-g 869
-870 5 import copy
-g 888
-889 5 import copy
-g 904
-905 5 import copy
-g 932
-933 5 import copy
-g 935
-936 5 import copy
-g 938
-939 5 import copy
+f 122 132 60 __repr__
+135 64 def __init__(self, x):
+139 65 churn(5)
+140 66 self.x = [x]
+f 136 141 64 __init__
+144 68 def __deepcopy__(self, memo):
+150 69 churn(5)
+153 70 made = type(self)(copy.deepcopy(self.x, memo))
+167 71 churn(5)
+168 72 return made
+f 145 169 68 __deepcopy__
+172 77 def __init__(self, x):
+176 78 self.x = [x]
+177 79 churn(50)
+f 173 178 77 __init__
+181 83 def __init__(self, x):
+195 84 if x is not None:
+196 85 churn(x)
+f 182 199 83 __init__
+202 89 def __init__(self, what):
+207 90 super().__init__(what + "?")
+210 91 churn(20)
+f 203 211 89 __init__
+214 95 def __init__(self, x):
+218 96 self.x = [x]
+219 97 churn(5)
+f 215 220 95 __init__
+223 99 def __copy__(self):
+230 100 return type(self)(self.x)
+f 224 243 99 __copy__
+246 102 def __deepcopy__(self, memo):
+254 103 return type(self)(copy.deepcopy(self.x, memo))
+f 247 267 102 __deepcopy__
+270 19 def __init__(self, n):
+272 20 self.n = n
+276 22 def m(self):
+296 23 if self.n == 0:
+298 24 return 1
+301 25 x = [N(self.n - 1)][0]
+304 26 type(K0)(x)
+309 27 type(K0)(x)
+313 28 return 1
+f 277 314 22 m
+317 10 def churn(n):
+321 11 t = 0
+324 12 for i in range(n):
+341 13 t += len([i, str(i)])
+358 14 gc.collect()
+359 15 return t
+f 318 360 10 churn
+363 109 def main():
+395 110 print(type(K0)([N(9)][0]).x.n)
+405 111 for make in [Late, Below, Copied, First, Stored]:
+410 112 made = make(7)
+411 113 churn(20)
+413 114 print(type(made).__name__, made.x)
+420 115 late = [Late][0](1, 2, 3, key=[4])
+425 116 print(late.x)
+429 117 failed = [Failed][0]("no")
+444 118 print(failed, failed.what, failed.args)
+451 119 bare = [Bare][0](30)
+465 120 other = [str(i) for i in range(200)]
+470 121 print(type(bare).__name__, len(other), isinstance(bare, Bare))
+473 122 quiet = [Quiet][0]("no")
+487 123 churn(20)
+489 124 print(quiet, quiet.args)
+492 125 s = Stored("s")
+495 126 print(copy.copy(s).x, copy.deepcopy(s).x, copy.copy([Stored][0](1)).x)
+519 127 pair = [Pair][0]([1], str(2))
+539 128 churn(20)
+541 129 print(pair, pair._replace(b=[3]))
+545 130 print(copy.deepcopy(Copied("z")).x)
+f 364 552 109 main
+555 5 import copy
+560 0 
+565 60 Pair = namedtuple("Pair", "a b")
+570 106 K0 = K(None)
+575 133 main()
+f 556 576 1 <module>
+580 5 import copy
+g 719
+720 5 import copy
+g 722
+723 5 import copy
+g 740
+741 5 import copy
+g 759
+760 5 import copy
+g 786
+787 5 import copy
+g 815
+816 5 import copy
+g 845
+846 5 import copy
+g 848
+849 5 import copy
+g 867
+868 5 import copy
+g 883
+884 5 import copy
+g 911
+912 5 import copy
+g 914
+915 5 import copy
+g 917
+918 5 import copy

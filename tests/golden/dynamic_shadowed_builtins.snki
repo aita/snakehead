@@ -1,10 +1,6 @@
 snakehead-interface 1
 module dynamic_shadowed_builtins (dynamic_shadowed_builtins.py)
 imports _enum _dyn_slice itertools io contextlib functools _dyn_contextlib _dyn_functools _dyn_itertools _dyn_builtins abc
-def len(x: Any) -> Any: may raise RecursionError; noalloc
-def list(_dyn_a: tuple[Any, ...]) -> Any: may raise RecursionError; noalloc
-def tuple(_dyn_a: tuple[Any, ...]) -> Any: may raise RecursionError; noalloc
-def getattr(_dyn_a: tuple[Any, ...]) -> Any: may raise RecursionError; noalloc
 def deco(f: Any) -> Any: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation; may allocate; escapes f
 def deco2(f: Any) -> Any: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation; may allocate; escapes f
 def _decorated_named(a: Any, b: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation; may allocate; escapes a, b
@@ -41,9 +37,6 @@ class M: heap
   def __init__(a: Any, b: Any) -> None: noalloc; escapes a, b
 def mm(x: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation; may allocate; escapes x
 def bad(x: int) -> bool: may raise ValueError; noalloc
-def hasattr(_dyn_a: tuple[Any, ...]) -> Any: may raise RecursionError; noalloc
-def format(_dyn_a: tuple[Any, ...]) -> Any: may raise RecursionError; noalloc
-def dict(_dyn_a: tuple[Any, ...], _dyn_k: dict[str, Any]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation; may allocate
 class CC: heap
   def _snk_compute_v() -> int: may raise RecursionError; noalloc
   def v() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation; may allocate; escapes self
@@ -53,4 +46,4 @@ class E2(_enum.IntEnum): heap
   def __format__(spec: str) -> str: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation; may allocate; escapes self, spec
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, BaseException, KeyboardInterrupt, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, BaseException, KeyboardInterrupt, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate
-cpp-interface 1bf5be28fb3ffe23d8890073a74b1c6b
+cpp-interface 37c171021db9ab1550a2fa11c4c3eb01

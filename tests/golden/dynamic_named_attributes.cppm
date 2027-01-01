@@ -116,7 +116,7 @@ struct S : Object {
     Any x{};
 
     // L34: def __init__(self, x):
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(Any x);
 
     void trace_fields(py::Tracer& t) const;
 };

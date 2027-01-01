@@ -106,6 +106,9 @@ def outside(recorded: dict[str, set[str]], sets: dict[str, set[str]]) -> tuple[i
         compared += 1
         if kind == "f":
             have = have | sets.get("w " + rest[1], set())
+            # (a name that setattr() computes: by what it begins with)
+            for i in range(len(rest[1]) + 1):
+                have = have | sets.get(f"f {rest[0]} *{rest[1][:i]}", set())
         if "*" in have:
             continue
         if "<iterator>" in have:

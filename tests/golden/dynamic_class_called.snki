@@ -22,7 +22,6 @@ class Pair: heap dataclass frozen
   field a: Any
   field b: Any
   dataclass eq repr; init(a: Any, b: Any)
-  def _make(iterable: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Failed, Quiet; may allocate; escapes iterable
   def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Failed, Quiet; may allocate
 class Copied: heap
   field x: Any
@@ -43,4 +42,4 @@ class Stored: heap
 def main() -> None: may raise UnicodeEncodeError, NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, copy.Error, Failed, Quiet, KeyboardInterrupt, BaseException; may allocate
 def $init() -> None: may raise UnicodeEncodeError, NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, copy.Error, Failed, Quiet, KeyboardInterrupt, BaseException; may allocate
 def $start() -> None: may raise UnicodeEncodeError, NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, copy.Error, Failed, Quiet, KeyboardInterrupt, BaseException; may allocate
-cpp-interface a481876d1154062228ade102133e556d
+cpp-interface f02bccca7af8850901f1ba2810ccbdc0

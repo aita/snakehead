@@ -3,17 +3,17 @@ module dynamic_deepcopy_fields (dynamic_deepcopy_fields.py)
 imports copy
 class K: heap
   field a: Any
-  def __init__(a: Any) -> None: noalloc; escapes a
+  def __init__(a: int) -> None: may raise RecursionError; noalloc; escapes a
 class T: heap
   field ints: Any
   field lists: Any
   field objects: Any
   field inner: Any
   field pair: Any
-  field some: Any
-  field plain: Any
+  field some: set[int]
+  field plain: list[int]
   def __init__() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate
 def main(how: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError; may allocate; escapes how
 def $init() -> None: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface 427ffc341359127316ef377b300cd3aa
+cpp-interface 191c7837885e9704726778736e707e27

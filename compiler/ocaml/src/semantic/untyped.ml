@@ -204,7 +204,7 @@ let add_warnings ~left_out (p : program) =
     fn.f.decorators = [] && not (Lazy.force computed) && not (Hashtbl.mem (Lazy.force mentioned) fn.f.fname)
     && not (String.starts_with ~prefix:"__" fn.f.fname) in
   let function_at path l = List.find_opt (fun ((_, fn) : source * Anys.fn) -> fn.path = path && Anys.at fn.sloc = l) functions in
-  let mem r = Hashtbl.mem Anys.reached r in
+  let mem = Anys.is_reached in
   (* a function that nothing calls, not even an operation on an Any: one report for it *)
   let uncalled path l = match function_at path l with
     | None -> false
@@ -295,9 +295,9 @@ let add_warnings ~left_out (p : program) =
     | Some (By (Set n)) -> Because (Set_by_name n)
     | Some (By (Read n | Called n | Result_of n)) -> unseen n
     | Some (By (Value n)) -> Because (Unseen n)
-    | Some (By (Any_read | Given_read)) -> Because Any_method
-    | Some (By (Any_set | Given_set)) | None when !Anys.whole_for <> "" -> (match of_values gs with Written -> Written | _ -> Because (Every !Anys.whole_for))
-    | Some (By (Any_set | Given_set)) | None -> of_operation k gs
+    | Some (By (Any_read | Class_asked)) -> Because Any_method
+    | Some (By Any_set) | None when !Anys.whole_for <> "" -> (match of_values gs with Written -> Written | _ -> Because (Every !Anys.whole_for))
+    | Some (By Any_set) | None -> of_operation k gs
   and of_operation k gs =
     match of_values gs with
     | Because _ | Written as a -> a

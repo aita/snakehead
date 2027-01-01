@@ -36,24 +36,6 @@ void Point::init_(Any x, Any y)
 
 // L7: Point = collections.namedtuple("Point", "x y") Other = collections.namedtuple("Other", "x y")
 //         class Below(Point):
-SNK_SMALL Any Point::_make(Any iterable)
-{
-    SNK_DEF("_make", 7, Any);
-
-    const py::Descriptor* made = py::type_of(this);
-            SNK_ROOTS(this, iterable, made, (Any) snk_u, (Any) tmp_1, (Any) tmp_2);
-    // L7: Point
-
-    Any snk_u = py::box(made);  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::dyn::positional_of(iterable);  SNK_KEEP(tmp_1); SNK_CHECK(7);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-            SNK_KEEP(tmp_2); SNK_DROP(iterable, made); SNK_CHECK_GC(7);
-    Any tmp_3 = py::dyn::call_spread(snk_u, tmp_1, tmp_2);  SNK_CHECK(7);
-    return tmp_3;
-}
-
-// L7: Point = collections.namedtuple("Point", "x y") Other = collections.namedtuple("Other", "x y")
-//         class Below(Point):
 SNK_SMALL str Point::repr_()
 {
     SNK_DEF("__repr__", 7, str);
@@ -72,22 +54,6 @@ void Other::init_(Any x, Any y)
 {
     this->x = py::stored<Any>(this, x);
     this->y = py::stored<Any>(this, y);
-}
-
-// L8: Other = collections.namedtuple("Other", "x y") class Below(Point):
-SNK_SMALL Any Other::_make(Any iterable)
-{
-    SNK_DEF("_make", 8, Any);
-
-    const py::Descriptor* made = py::type_of(this);
-            SNK_ROOTS(this, iterable, made, (Any) snk_u, (Any) tmp_1, (Any) tmp_2);
-    // L8: Other
-    Any snk_u = py::box(made);  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::dyn::positional_of(iterable);  SNK_KEEP(tmp_1); SNK_CHECK(8);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-            SNK_KEEP(tmp_2); SNK_DROP(iterable, made); SNK_CHECK_GC(8);
-    Any tmp_3 = py::dyn::call_spread(snk_u, tmp_1, tmp_2);  SNK_CHECK(8);
-    return tmp_3;
 }
 
 // L8: Other = collections.namedtuple("Other", "x y") class Below(Point):
@@ -670,11 +636,7 @@ static const py::dyn::Field snk_dyn_Point_fields_[] = {
     py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<Point*>(o)->x; }),
     py::dyn::any_field("y", [](Object* o) -> Any* { return &static_cast<Point*>(o)->y; }),
 };
-static const py::dyn::Param snk_dyn_Point_params0_[] = {{"iterable", 0, false}};
 static const py::dyn::Method snk_dyn_Point_methods_[] = {
-    {"_make", snk_dyn_Point_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Point*>(o)->_make(a[0]); }, true},
     {"__repr__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Point*>(o)->repr_()); }},
@@ -693,22 +655,18 @@ static const py::dyn::DataField snk_dyn_Point_data_[] = {
     {"y", 15},
 };
 static const py::dyn::ClassTable snk_dyn_Point_{&Point::descriptor, snk_dyn_Point_fields_, 2,
-        snk_dyn_Point_methods_, 2, snk_dyn_Point_attrs_, 1, nullptr, snk_dyn_Point_init_, 2,
+        snk_dyn_Point_methods_, 1, snk_dyn_Point_attrs_, 1, nullptr, snk_dyn_Point_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Point>(), a[0], a[1])));
         }, "Point.__new__", 51, snk_dyn_Point_data_, 2, &py::dyn::clone_object<Point>, false,
-        &py::dyn::class_itself<Point>, &py::dyn::hash_kept<Point>};
+        nullptr, &py::dyn::hash_kept<Point>};
 static const bool snk_dyn_Point_registered_ = py::dyn::register_class(&snk_dyn_Point_);
 // the names of class Other for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Other_fields_[] = {
     py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<Other*>(o)->x; }),
     py::dyn::any_field("y", [](Object* o) -> Any* { return &static_cast<Other*>(o)->y; }),
 };
-static const py::dyn::Param snk_dyn_Other_params0_[] = {{"iterable", 0, false}};
 static const py::dyn::Method snk_dyn_Other_methods_[] = {
-    {"_make", snk_dyn_Other_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Other*>(o)->_make(a[0]); }, true},
     {"__repr__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Other*>(o)->repr_()); }},
@@ -727,11 +685,11 @@ static const py::dyn::DataField snk_dyn_Other_data_[] = {
     {"y", 15},
 };
 static const py::dyn::ClassTable snk_dyn_Other_{&Other::descriptor, snk_dyn_Other_fields_, 2,
-        snk_dyn_Other_methods_, 2, snk_dyn_Other_attrs_, 1, nullptr, snk_dyn_Other_init_, 2,
+        snk_dyn_Other_methods_, 1, snk_dyn_Other_attrs_, 1, nullptr, snk_dyn_Other_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Other>(), a[0], a[1])));
         }, "Other.__new__", 51, snk_dyn_Other_data_, 2, &py::dyn::clone_object<Other>, false,
-        &py::dyn::class_itself<Other>, &py::dyn::hash_kept<Other>};
+        nullptr, &py::dyn::hash_kept<Other>};
 static const bool snk_dyn_Other_registered_ = py::dyn::register_class(&snk_dyn_Other_);
 // the names of class Below for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Param snk_dyn_Below_init_[] = {{"x", 0, false}, {"y", 0, false}};
@@ -740,8 +698,7 @@ static const py::dyn::ClassTable snk_dyn_Below_{&Below::descriptor, nullptr, 0, 
         snk_dyn_Below_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Below>(), a[0], a[1])));
-        }, "Point.__new__", 0, nullptr, 0, &py::dyn::clone_object<Below>, false,
-        &py::dyn::class_itself<Below>};
+        }, "Point.__new__", 0, nullptr, 0, &py::dyn::clone_object<Below>};
 static const bool snk_dyn_Below_registered_ = py::dyn::register_class(&snk_dyn_Below_);
 // the names of class Counted for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Counted_fields_[] = {

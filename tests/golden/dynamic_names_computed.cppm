@@ -9,6 +9,9 @@
 //         counts.
 module;
 
+#include <string>
+#include <type_traits>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_names_computed;
@@ -20,11 +23,33 @@ namespace snk::dynamic_names_computed {
 namespace py = snakehead;
 using py::Any, py::Int, py::Object, py::str;
 
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
+
 }  // namespace snk::dynamic_names_computed
 
 export namespace snk::dynamic_names_computed {
-
-inline constexpr const char* snk_file_ = "dynamic_names_computed.py";
 
 // L5: class Board:
 struct Board : Object {
@@ -38,51 +63,18 @@ struct Board : Object {
     SNK_SMALL void init_();
 
     // L10: def do_clear(self, arg):
-    SNK_SMALL void do_clear(Any arg);
+    SNK_SMALL std::variant<Int, str, std::monostate> do_clear(Any arg);
 
     // L13: def do_name(self, arg):
-    SNK_SMALL Any do_name(Any arg);
+    SNK_SMALL std::variant<Int, str, std::monostate> do_name(Any arg);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 inline Board* b{};
 
-template <class T> SNK_SMALL Any run(Board* board, str command, T arg);
-
-template <> inline Any run<str>(Board* board, str command, str arg)
-{
-    SNK_DEF("run", 18, Any);  SNK_ROOTS(board, command, arg, (Any) f, (Any) tmp_1);
-
-    Any f = py::dyn::run(py::dyn::Op(49), "getattr",
-            {py::box(board), py::box("do_" + command), Any()});
-            SNK_KEEP(f); SNK_DROP(board); SNK_CHECK_GC(19);
-    if (f.is_none()) {
-        return py::box("no " + command);
-    }
-            SNK_DROP(command); SNK_GC();
-    // L22: return f(arg)
-    Any tmp_1 = py::dyn::call(f, {py::box(arg)});
-            SNK_KEEP(tmp_1); SNK_DROP(arg, f); SNK_CHECK_GC(22);
-    return tmp_1;
-}
-
-template <> inline Any run<Int>(Board* board, str command, Int arg)
-{
-    SNK_DEF("run", 18, Any);  SNK_ROOTS(board, command, arg, (Any) f, (Any) tmp_1);
-
-    Any f = py::dyn::run(py::dyn::Op(49), "getattr",
-            {py::box(board), py::box("do_" + command), Any()});
-            SNK_KEEP(f); SNK_DROP(board); SNK_CHECK_GC(19);
-    if (f.is_none()) {
-        return py::box("no " + command);
-    }
-            SNK_DROP(command); SNK_GC();
-    // L22: return f(arg)
-    Any tmp_1 = py::dyn::call(f, {py::box(arg)});
-            SNK_KEEP(tmp_1); SNK_DROP(arg, f); SNK_CHECK_GC(22);
-    return tmp_1;
-}
+// L18: def run(board, command, arg):
+std::variant<Int, str, std::monostate> run(Board* board, str command, std::variant<Int, str> arg);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

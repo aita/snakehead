@@ -95,9 +95,6 @@ inline dict<str, fn<Int(Int)>> table = dict<str, fn<Int(Int)>>::of_object(nullpt
 inline Any h{};
 inline bool snk_h_set_h{};
 
-// L64: def unused(x):
-SNK_SMALL void unused(Any x);
-
 // L69: def handler(x):
 SNK_SMALL Int handler(Int x);
 

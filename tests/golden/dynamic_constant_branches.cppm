@@ -53,10 +53,10 @@ inline Any snk_u_Zudyncls_CZd_Zuy{};
 inline bool snk_h_set_Zudyncls_CZd_Zuy{};
 
 // L6: def get(o, key):
-SNK_SMALL Any get(Any o, Any key);
+SNK_SMALL Any get(P* o, Any key);
 
 // L10: def text(fmt):
-SNK_SMALL Any text(Any fmt);
+SNK_SMALL str text(Any fmt);
 
 // L14: def text2(fmt):
 Any text2(Any fmt);
@@ -68,7 +68,13 @@ SNK_SMALL Any items(Any fmt);
 Any order(Any fmt);
 
 // L29: def read(data, fmt):
-Any read(bytes data, Any fmt);
+Any read(Any data, Any fmt);
+
+// L29: def read(data, fmt):
+Any snk_h_ov200_read(bytes data, Any fmt);
+
+// L29: def read(data, fmt):
+Any snk_h_ov250_read(bytes data, std::variant<bytes, str> fmt);
 
 // L33: def bad(data, fmt):
 Any bad(Any data, Any fmt);
@@ -80,16 +86,16 @@ std::tuple<Int> snk_h_ov200_bad(bytes data, str fmt);
 SNK_SMALL Int size(str fmt);
 
 // L41: def pick(o, name):
-SNK_SMALL Any pick(Int o, Any name);
+SNK_SMALL Any pick(Any o, Any name);
 
 // L41: def pick(o, name):
-Any snk_h_ov200_pick(C* o, str name);
+std::variant<C*, Int, str> snk_h_ov200_pick(C* o, str name);
 
 // L41: def pick(o, name):
-Any snk_h_ov250_pick(C* o, str name);
+std::variant<C*, Int, str> snk_h_ov250_pick(C* o, str name);
 
 // L49: def conv(v, how):
-SNK_SMALL Any conv(Any v, Any how);
+SNK_SMALL Any conv(Int v, Any how);
 
 // L53: def rd(d, f, how=None):
 Any rd(Any d, Any f, Any how = Any());

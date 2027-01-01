@@ -722,7 +722,7 @@ and reads_any_ fs (e : A.expr) =
       (* (rng.sample(range(10 ** 9), 3): an ordinary module makes a list of it) *)
       | A.Call ({ desc = A.Attribute (_, ("sample" | "choice" | "choices")); _ }, { desc = A.Call ({ desc = A.Name ("range", _); _ }, _, _); _ } :: _, _) -> true
       | A.Attribute ({ desc = A.Name (("copy" | "pickle" | "dataclasses" as m), _); _ }, _) when lookup_local fs m = None && Stdmods.is_std_module m -> true
-      | A.Attribute (_, x) -> Dynamic.is_class_stored x || !Dynamic.any_stored || !Dynamic.any_own_stored || (Dynamic.is_stored x && List.mem x [ "add_note"; "with_traceback"; "args" ])   (* (an exception's own) *)
+      | A.Attribute (_, x) -> Dynamic.is_class_stored x || Dynamic.may_store x || (Dynamic.is_stored x && List.mem x [ "add_note"; "with_traceback"; "args" ])   (* (an exception's own) *)
                               || (Dynamic.is_stored x && List.exists (fun (c : cls) -> not (Stdmods.is_std_module c.cmod) && List.exists (fun (m : meth) -> m.mname = x) c.methods) !all_classes)
       | _ -> Anys.is_display !Syntax.Diag.file (A.written_there e.loc)) e
 
@@ -6510,7 +6510,11 @@ and hold_hidden fs loc ?ty what l (e : expr) =
   Hashtbl.replace fs.vars v.vname v;
   (v, mk_stmt (Assign (v, e)) loc)
 
-and next_default ~float y (d : expr) = if float && y = TFloat && d.ty = TInt then expect_ty d.loc ~target:y d else d
+and next_default ~float y (d : expr) =
+  if float && y = TFloat && d.ty = TInt then expect_ty d.loc ~target:y d
+  (* (beside items that may be anything the default is one of those, in dynamic code) *)
+  else if y = TAny && d.ty <> TAny && dynamic_now () && dyn_boxable [ d ] then to_any d.loc d
+  else d
 
 (* next(e for x in xs if c), with a default or not: the loops, left at the first element (kept in
    the comprehension's hidden list). CPython evaluates the first iterable, then the default, then
@@ -9291,12 +9295,16 @@ and kept_in_any (t : ty) = match t with
    may have it with a value of another kind *)
 and whose (b : expr) attr : cls list =
   let above = match b.ty with TClass c -> Some (generic_of c) | _ -> None in
-  if !Dynamic.any_stored || !Dynamic.any_own_stored || !Dynamic.late_names || !Whose.by_dict || Hashtbl.mem Anys.reached Anys.Any_set || Hashtbl.mem Anys.reached Anys.Given_set
+  if Dynamic.may_store attr || !Dynamic.late_names || !Whose.by_dict || List.exists (fun o -> !Anys.stored_so ~origin:o attr) (Anys.from Anys.Any_set @ !Whose.by_dict_std)
      || (match above with None -> Whose.is_built_in attr | Some c -> String.starts_with ~prefix:"__" attr || subclass c Exceptions.base_exc) then []
   else
-    let names = Hashtbl.find_all Whose.definers attr in
+    (* (of a standard module, where the program may have an object of its where that may be anything; an exception comes by an except clause) *)
+    let possible m (c : cls option) = !Anys.std_objects m || (match c with Some c -> subclass c Exceptions.base_exc && !Anys.std_raised () | None -> false) in
+    let names = Hashtbl.find_all Whose.definers attr
+                @ List.filter_map (fun (n, m) -> if possible m (List.find_opt (fun (c : cls) -> c.cname = n && c.cmod = m) !all_classes) then Some n else None) (Hashtbl.find_all Whose.definers_std attr) in
     let own (c : cls) = c.fields <> [] && List.exists (fun (f : field) -> f.fname = attr) c.fields || List.exists (fun (m : meth) -> m.mname = attr) c.methods in
-    let here = List.filter (fun (c : cls) -> generic_of c == c && (List.mem c.cname names || own c)) !all_classes in
+    let there (c : cls) = not (Stdmods.is_std_module c.cmod) || possible c.cmod (Some c) in
+    let here = List.filter (fun (c : cls) -> generic_of c == c && (List.mem c.cname names || own c) && there c) !all_classes in
     let plain (c : cls) = List.mem c.cname names && c.tparams = [] && c.chost = None && not c.cbuiltin in
     match above with
     | None -> if List.length here = List.length names && List.for_all plain here then here else []
@@ -9375,7 +9383,7 @@ and read_by_name fs loc (b : expr) attr =
         | Some var ->
           (* (not where it may be a function, or an object with a __get__: self.f binds those) *)
           let unbound (t : ty) = match t with TInt | TFloat | TBool | TStr | TBytes | TNone | TList _ | TTuple _ | TTupleOf _ | TDict _ | TSet _ | TFrozenSet _ | TArray _ | TEnum _ -> true | _ -> false in
-          let x = if b.e = Self && Dynamic.bound_once attr && not !Whose.by_dict && find_method c "__getattribute__" = None then begin
+          let x = if b.e = Self && Dynamic.bound_once attr && not (!Whose.by_dict || List.exists (fun o -> !Anys.stored_so ~origin:o attr) !Whose.by_dict_std) && find_method c "__getattribute__" = None then begin
               let read = check_expr fs (match class_number fs var loc with Some n -> n | None -> A.mk (A.Name (var, A.Made)) loc) in
               if unbound read.ty then read
               else match read_as_number read with Some y -> y | None -> x

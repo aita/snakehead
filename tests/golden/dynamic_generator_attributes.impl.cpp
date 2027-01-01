@@ -523,31 +523,29 @@ Any sends(Any g)
 }
 
 // L42: def has(x):
-Any has(Any x)
+std::pair<list<bool>, bool> has(Any x)
 {
-    SNK_DEF("has", 42, Any);
+    SNK_DEF("has", 42, std::pair<list<bool>, bool>);
 
     static constinit const py::dyn::Site site_send_1{"send"};
     // L43: return (
     //          [hasattr(x, n) for n in ("send", "throw", "close", "__next__", "zz")],
     //          getattr(x, "send", None) is None,
     //      )
-    list<Any> comp = list<Any>::to_fill();
-            SNK_ROOTS(x, comp, (py::shadow::ErasedWide) held, (str) n, (Any) tmp_2, (Any) tmp_3,
-                    (Any) tmp_4);
+    list<bool> comp = list<bool>::to_fill();
+            SNK_ROOTS(x, comp, (py::shadow::ErasedWide) held, (str) n, (Any) tmp_3);
     {
         auto&& held = list<str>{"send", "throw", "close", "__next__", "zz"};  SNK_KEEP(held);
         for (str n : held) {  SNK_KEEP(n); SNK_GC_POLL(44);
             Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hasattr", {x, py::box(n)});  SNK_CHECK(44);
-            comp.append(tmp_1);  SNK_CHECK(44);
+            bool tmp_2 = py::unbox_bool(tmp_1, nullptr);  SNK_CHECK(44);
+            comp.append(tmp_2);
         }
     }
-    Any tmp_2 = py::box(comp);  SNK_KEEP(tmp_2); SNK_DROP(comp); SNK_GC();
     Any tmp_3 = py::dyn::getattr_or(site_send_1, x, Any());
             SNK_KEEP(tmp_3); SNK_DROP(x); SNK_CHECK_GC(45);
-    Any tmp_4 = py::box(
-            tmp_3.is_none());  SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_GC();
-    return py::box(std::pair<Any, Any>{tmp_2, tmp_4});
+    return {comp,
+            tmp_3.is_none()};
 }
 
 // L52: def bound(x):
@@ -596,9 +594,10 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((Any) held31, (fn<Iterator<Any>*(Any)>) _genexpr_31_27, (Any) tmp_1,
-            (Iterator<Any>*) result_1, (Any) genexpr_31_27, (Any) held31_2, (Any) held49,
-            (Any) tmp_2, (Any) held49_2, (Any) held49_3, (fn<Iterator<Any>*(Any)>) _genexpr_49_50,
-            (Any) tmp_3, (Iterator<Any>*) result_2, (Any) genexpr_49_50, (Any) held49_4);
+            (Iterator<Any>*) result_1, (Any) genexpr_31_27, (Any) held31_2,
+            (std::pair<list<bool>, bool>) has_1, (Any) tmp_2, (std::pair<list<bool>, bool>) has_2,
+            (std::pair<list<bool>, bool>) has_3, (fn<Iterator<Any>*(Any)>) _genexpr_49_50,
+            (Any) tmp_3, (Iterator<Any>*) result_2, (Any) genexpr_49_50);
 
     // L31: print(sends(plain()), sends(x for x in [4, 5, 6]))
 
@@ -622,17 +621,16 @@ void snk_h_top()
     py::print_in_turn(held31, held31_2);  SNK_DROP(held31_2, held31); SNK_CHECK_GC(31);
 
     // L49: print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
-    Any held49 = dynamic_generator_attributes::has(
+    std::pair<list<bool>, bool> has_1 =
+            dynamic_generator_attributes::has(
             py::dyn::from_generator(py::make<dynamic_generator_attributes::plain>()));
-            SNK_KEEP(held49); SNK_CHECK_GC(49);
-
+            SNK_KEEP(has_1); SNK_CHECK_GC(49);
     Any tmp_2 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(1))}));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(49);
-    Any held49_2 = dynamic_generator_attributes::has(tmp_2);
-            SNK_KEEP(held49_2); SNK_DROP(tmp_2); SNK_CHECK(49);
-
-    Any held49_3 = dynamic_generator_attributes::has(py::box(py::make<It>()));
-            SNK_KEEP(held49_3); SNK_CHECK_GC(49);
+    std::pair<list<bool>, bool> has_2 = dynamic_generator_attributes::has(tmp_2);
+            SNK_KEEP(has_2); SNK_DROP(tmp_2); SNK_CHECK(49);
+    std::pair<list<bool>, bool> has_3 = dynamic_generator_attributes::has(py::box(py::make<It>()));
+            SNK_KEEP(has_3); SNK_CHECK_GC(49);
 
     fn<Iterator<Any>*(Any)> _genexpr_49_50 = _genexpr_49_50_closure_1{};  SNK_KEEP(_genexpr_49_50);
 
@@ -641,12 +639,9 @@ void snk_h_top()
             SNK_KEEP(result_2); SNK_DROP(_genexpr_49_50, tmp_3); SNK_CHECK_GC(49);
     Any genexpr_49_50 = py::dyn::from_iterator(result_2);
             SNK_KEEP(genexpr_49_50); SNK_DROP(result_2); SNK_GC();
-
-    Any held49_4 = dynamic_generator_attributes::has(genexpr_49_50);
-            SNK_KEEP(held49_4); SNK_DROP(genexpr_49_50); SNK_CHECK(49);
-
-    py::print_in_turn(held49, held49_2, held49_3, held49_4);
-            SNK_DROP(held49_2, held49_3, held49_4, held49); SNK_CHECK_GC(49);
+    std::pair<list<bool>, bool> has_4 = dynamic_generator_attributes::has(genexpr_49_50);
+            SNK_DROP(genexpr_49_50); SNK_CHECK(49);
+    py::print(has_1, has_2, has_3, has_4);  SNK_DROP(has_1, has_2, has_3); SNK_CHECK_GC(49);
 
     dynamic_generator_attributes::bound(
             py::dyn::from_generator(py::make<dynamic_generator_attributes::values>()));

@@ -23,7 +23,7 @@ import struct_;
 namespace snk::dynamic_struct_known {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::str, py::tuple_of;
+using py::Any, py::Int, py::Object, py::bytes, py::fn, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_struct_known
 
@@ -36,7 +36,7 @@ struct R : Object {
     Any dyn_attrs_{};
 
     // L49: def go(self, d):
-    Any go(Any d);
+    Any go(bytes d);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -51,16 +51,16 @@ struct Reader : Object {
     Any dyn_attrs_{};
 
     // L71: def __init__(self, big):
-    SNK_SMALL void init_(Any big);
+    SNK_SMALL void init_(bool big);
 
     // L78: def go(self, d):
-    Int go(Any d);
+    Int go(bytes d);
 
     // L82: def go2(self, d):
-    Any go2(Any d);
+    Any go2(bytes d);
 
     // L85: def next(self, d):
-    Int next(Any d);
+    Int next(bytes d);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -104,53 +104,53 @@ struct K : H {
 };
 
 inline Any snk_u_Zudyncls_RZd_F{};
-inline Any d{};
 inline Any snk_u_Zudyncls_ReaderZd_HEAD{};
 inline bool snk_h_set_Zudyncls_ReaderZd_HEAD{};
-inline Any long_{};
-inline bool snk_h_set_long{};
-inline Any r{};
-inline bool snk_h_set_r{};
 inline Any snk_u_Zudyncls_HZd_FMT{};
 inline bool snk_h_set_Zudyncls_HZd_FMT{};
-inline Any m{};
-inline bool snk_h_set_m{};
-inline Any n{};
-inline bool snk_h_set_n{};
 inline str E1{};
 inline Int SIZE{};
+inline bytes d{};
+inline bytes long_{};
+inline bool snk_h_set_long{};
+inline Reader* r{};
+inline bool snk_h_set_r{};
+inline fn<Any(Any)> m{};
+inline bool snk_h_set_m{};
+inline fn<Any(Any, Any)> n{};
+inline bool snk_h_set_n{};
 
 // L11: def local(d):
-Int local(Any d);
+SNK_SMALL Int local(bytes d);
 
 // L17: def choice(d, big):
-std::pair<Int, Int> choice(Any d, bool big);
+SNK_SMALL std::pair<Int, Int> choice(bytes d, bool big);
 
 // L23: def mixed(d, big):
-SNK_SMALL Any mixed(Any d, bool big);
+SNK_SMALL Any mixed(bytes d, bool big);
 
 // L27: def named(d):
-Int named(Any d);
+Int named(bytes d);
 
 // L31: def counts(d, n):
-std::pair<Int, tuple_of<Int>> counts(Any d, Int n);
+std::pair<Int, tuple_of<Int>> counts(bytes d, Int n);
 
 // L39: def again(d, k):
-Any again(Any d, Int k);
+SNK_SMALL Any again(bytes d, Int k);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, snk_u_Zudyncls_RZd_F);
-    py::trace(tracer, d);
     py::trace(tracer, snk_u_Zudyncls_ReaderZd_HEAD);
-    py::trace(tracer, long_);
-    py::trace(tracer, r);
     py::trace(tracer, snk_u_Zudyncls_HZd_FMT);
-    py::trace(tracer, m);
-    py::trace(tracer, n);
     py::trace(tracer, E1);
     py::trace(tracer, SIZE);
+    py::trace(tracer, d);
+    py::trace(tracer, long_);
+    py::trace(tracer, r);
+    py::trace(tracer, m);
+    py::trace(tracer, n);
 }
 
 // dynamic_struct_known.py's top, which the initialisation runs.

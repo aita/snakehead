@@ -1,0 +1,188 @@
+# SPDX-License-Identifier: MIT
+"""What a program imports does not change the types of its own code: each program of a list is checked as it is and with
+statements at its end that import a module of the standard library and use it, and its own names must have the same types.
+
+    python tests/import_types_test.py [--every N] [--use NAME ...] [--only TEXT] [--jobs N] [--show]
+
+The modules are those whose code names attributes that it computes (argparse, copy, pickle, pprint, dataclasses ...), and some that
+bring much code. Of the dynamic programs of tests/cases, tests/flow, tests/corpus and tests/vm/cases a part is asked; --every 1
+takes them all, and is for the work on the inference (many minutes).
+"""
+from __future__ import annotations
+
+import argparse
+import difflib
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SNAKEHEAD = ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe"
+MARK = re.compile(r"^#\s*snakehead:.*\bdynamic\b", re.M)
+
+USES = {
+    "argparse": """
+import argparse as _use_argparse
+_use_parser = _use_argparse.ArgumentParser()
+_use_parser.add_argument("--n", type=int, default=3)
+print(_use_parser.parse_args([]).n)
+""",
+    "copy": """
+import copy as _use_copy
+print(_use_copy.copy([1, 2]))
+""",
+    "pickle": """
+import pickle as _use_pickle
+print(_use_pickle.loads(_use_pickle.dumps([1, 2])))
+""",
+    "pprint": """
+import pprint as _use_pprint
+_use_pprint.pprint([1, 2])
+""",
+    "dataclasses": """
+import dataclasses as _use_dataclasses
+@_use_dataclasses.dataclass
+class _UsePoint:
+    x: int
+    y: int
+print(_use_dataclasses.asdict(_UsePoint(1, 2)))
+""",
+    "functools": """
+import functools as _use_functools
+print(_use_functools.reduce(lambda a, b: a + b, [1, 2]))
+""",
+    "json": """
+import json as _use_json
+print(_use_json.dumps({"a": 1}))
+""",
+    "random": """
+import random as _use_random
+print(_use_random.Random(1).random() < 1)
+""",
+    "tempfile": """
+import tempfile as _use_tempfile
+print(len(_use_tempfile.gettempdir()) > 0)
+""",
+    "logging": """
+import logging as _use_logging
+print(_use_logging.getLevelName(10))
+""",
+    "subprocess": """
+import subprocess as _use_subprocess
+print(_use_subprocess.PIPE)
+""",
+}
+
+# A program whose every name has a type is no dynamic code to the compiler, and one that reads an Any is: the value of an option is one. So a
+# program that differs from itself is also compared with itself and statements that read an Any: of an object that the flow of types has no set
+# for, and of json's, which is typed code
+PLAIN = ["""
+from typing import Any
+_use_any: Any = object()
+print(_use_any.n)
+""", """
+import json as _use_base
+print(_use_base.loads("3").n)
+"""]
+
+# These two do get the classes of a program: pickle may find any by its name and call it, and @dataclass is given a class, which counts as what may lead to
+# anything. So they are asked for by --use alone
+SHARE = ("pickle", "dataclasses")
+
+
+def types(path: Path, lines: int) -> tuple[bool, list[str]]:
+    """What inference says of the first `lines` lines of a program."""
+    try:
+        r = subprocess.run([str(SNAKEHEAD), "check", "--report=types", "--dynamic", "--untyped-warnings=off", path.name], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", cwd=path.parent, timeout=300)
+    except subprocess.TimeoutExpired:
+        return False, ["more than 300 s"]
+    out = []
+    for line in r.stdout.splitlines():
+        m = re.match(re.escape(path.name) + r":(\d+): (.*)", line)
+        if m and int(m[1]) <= lines and "_use_" not in line and "computes a name" not in line:
+            out.append(f"{m[1]}: {m[2]}")
+    return r.returncode == 0, out if r.returncode == 0 else [x for x in (r.stdout + r.stderr).splitlines() if "error" in x][:3]
+
+
+def programs(step: int) -> list[Path]:
+    found = []
+    for d in ("tests/cases", "tests/flow", "tests/corpus", "tests/vm/cases"):
+        for p in sorted((ROOT / d).glob("*.py")):
+            text = p.read_text(encoding="utf-8", errors="replace")
+            if not MARK.search(text[:2000]) and d != "tests/flow":
+                continue
+            # (what ends the program, or is not at the end of its module, leaves no place for the statements)
+            if "__future__" in text or "import *" in text:
+                continue
+            found.append(p)
+    return found[::step]
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
+    ap.add_argument("--every", type=int, default=40, help="each so many of the programs (1: all)")
+    ap.add_argument("--use", nargs="+", choices=list(USES), default=[u for u in USES if u not in SHARE])
+    ap.add_argument("--only")
+    ap.add_argument("--jobs", type=int, default=os.cpu_count())
+    ap.add_argument("--show", action="store_true", help="what differs, and not only how much")
+    a = ap.parse_args()
+    todo = [p for p in programs(1 if a.only else a.every) if a.only is None or a.only in p.name]
+    bad = refused = 0
+    with tempfile.TemporaryDirectory() as t:
+        def one(p: Path) -> list[tuple[str, str, list[str]]]:
+            where = Path(t) / f"{p.parent.parent.name}_{p.parent.name}_{p.stem}"
+            where.mkdir()
+            text = p.read_text(encoding="utf-8")
+            lines = len(text.splitlines())
+            plain = where / p.name
+            plain.write_text(text, encoding="utf-8")
+            ok, alone = types(plain, lines)
+            if not ok:
+                return [(p.name, "", alone)]
+            with_any: list[list[str]] | None = None
+            out = []
+            for use in a.use:
+                other = where / use
+                other.mkdir()
+                (other / p.name).write_text(text.rstrip("\n") + "\n" + USES[use], encoding="utf-8")
+                fine, now = types(other / p.name, lines)
+                if not fine or alone != now:
+                    if with_any is None:
+                        with_any = []
+                        for i, statements in enumerate(PLAIN):
+                            again = where / f"any{i}"
+                            again.mkdir()
+                            (again / p.name).write_text(text.rstrip("\n") + "\n" + statements, encoding="utf-8")
+                            ok, found = types(again / p.name, lines)
+                            with_any += [found] if ok else []
+                    # (one that is refused with any Any beside it is refused here too)
+                    if now in with_any or not fine and not with_any:
+                        continue
+                    if not fine:
+                        out.append((p.name, use, ["refused: " + " ".join(now)]))
+                        continue
+                    was = min([alone, *with_any], key=lambda x: len(set(x) ^ set(now)))
+                    out.append((p.name, use, [x for x in difflib.unified_diff(was, now, lineterm="", n=0) if not x.startswith(("---", "+++", "@@"))]))
+            return out
+        with ThreadPoolExecutor(a.jobs) as pool:
+            for found in pool.map(one, todo):
+                for name, use, diff in found:
+                    if not use:
+                        refused += 1
+                        print(f"{name} is not taken by itself: {' '.join(diff)[:200]}")
+                        continue
+                    bad += 1
+                    print(f"{name} with {use}: {len(diff)} lines differ")
+                    if a.show:
+                        print("    " + "\n    ".join(diff[:40]))
+    print(f"{len(todo)} programs, {len(a.use)} uses: {bad} differ, {refused} not taken")
+    return bad != 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

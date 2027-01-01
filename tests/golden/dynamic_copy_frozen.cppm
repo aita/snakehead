@@ -66,12 +66,12 @@ struct F : Object {
 struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any v{};
-    Any w{};
+    py::member<P> v{};
+    py::member<P> w{};
     Any dyn_attrs_{};
 
     // L24: def __init__(self, v):
-    SNK_SMALL void init_(Any v);
+    SNK_SMALL void init_(P* v);
 
     void trace_fields(py::Tracer& t) const;
 };

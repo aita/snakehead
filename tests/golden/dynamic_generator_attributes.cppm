@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::dynamic_generator_attributes {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::Object;
+using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::Object, py::list;
 
 }  // namespace snk::dynamic_generator_attributes
 
@@ -201,7 +201,7 @@ export namespace snk::dynamic_generator_attributes {
 Any sends(Any g);
 
 // L42: def has(x):
-Any has(Any x);
+std::pair<list<bool>, bool> has(Any x);
 
 // L52: def bound(x):
 void bound(Any x);

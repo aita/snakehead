@@ -31,7 +31,7 @@ struct K : Object {
     Any dyn_attrs_{};
 
     // L8: def __init__(self, a):
-    SNK_SMALL void init_(Any a);
+    SNK_SMALL void init_(Int a);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -45,8 +45,8 @@ struct T : Object {
     Any objects{};
     Any inner{};
     Any pair{};
-    Any some{};
-    Any plain{};
+    py::set<Int> some = py::unfilled<py::set<Int>>();
+    list<Int> plain = py::unfilled<list<Int>>();
     Any dyn_attrs_{};
 
     // L13: def __init__(self):

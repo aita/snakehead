@@ -59,12 +59,12 @@ struct Odd : ::snk::_dyn_bases::DictObject {
 struct Same : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any n{};
+    Int n{};
     Any items{};
     Any dyn_attrs_{};
 
     // L43: def __init__(self, n, items):
-    SNK_SMALL void init_(Any n, Any items);
+    SNK_SMALL void init_(Int n, Any items);
 
     // L47: def __eq__(self, other):
     SNK_SMALL bool eq_(Any other);

@@ -47,7 +47,7 @@ let rec cause key depth = match Hashtbl.find_opt Anys.causes key with
   | Some Unbound -> ("unbound", "")
   | Some (By r) -> ("reached", match r with
     | Read n -> "read ." ^ n | Set n -> "set ." ^ n | Called n -> "called ." ^ n | Value n -> n ^ " as a value" | Result_of n -> "result of ." ^ n
-    | Any_read | Given_read -> "getattr" | Any_set | Given_set -> "setattr")
+    | Any_read -> "getattr" | Any_set -> "setattr" | Class_asked -> "type")
 
 let print (p : program) =
   List.iter (fun (m : module_) ->

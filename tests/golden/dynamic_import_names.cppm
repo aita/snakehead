@@ -64,11 +64,11 @@ struct In : Object {
 struct V : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int v{};
+    Any v{};
     Any dyn_attrs_{};
 
     // L27: def __init__(self, v):
-    SNK_SMALL void init_(Int v);
+    SNK_SMALL void init_(Any v);
 
     // L28: def __eq__(self, o):
     SNK_SMALL bool eq_(Any o);

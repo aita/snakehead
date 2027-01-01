@@ -18,9 +18,9 @@ $init: noraise; may allocate: line 139 allocates a _Nothing object (it escapes: 
 len_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 70 runs a dynamic operation, which may do anything
 max_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 74 runs a dynamic operation, which may do anything
 [dynamic_bytes.py]
-Free.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 20 runs a dynamic operation, which may do anything
+Free.__init__: noraise; may allocate: line 20 allocates a bytearray
 Ix.__init__: noraise; noalloc
-Ix.__index__: may raise TypeError; noalloc
+Ix.__index__: noraise; noalloc
 tr: noraise; may allocate: line 33 runs a dynamic operation, which may do anything
 seti: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 40 runs a dynamic operation, which may do anything
 deli: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 45 runs a dynamic operation, which may do anything

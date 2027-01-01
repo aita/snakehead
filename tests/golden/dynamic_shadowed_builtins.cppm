@@ -21,7 +21,7 @@ import io;
 namespace snk::dynamic_shadowed_builtins {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::Object, py::str, py::tuple_of;
+using py::Any, py::Int, py::Iterator, py::Object, py::dict, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_shadowed_builtins
 
@@ -206,22 +206,10 @@ inline bool snk_h_set_c{};
 inline E2* snk_u_Zudyncls_E2Zd_ONE{};
 inline bool snk_h_set_Zudyncls_E2Zd_ONE{};
 
-// L9: def len(x):
-SNK_SMALL Any len(Any x);
-
-// L10: def list(*a):
-SNK_SMALL Any list(tuple_of<Any> _dyn_a);
-
-// L11: def tuple(*a):
-SNK_SMALL Any tuple(tuple_of<Any> _dyn_a);
-
-// L12: def getattr(*a):
-SNK_SMALL Any getattr(tuple_of<Any> _dyn_a);
-
 // L18: @w(f) def inner(*a, **k):
 struct _decorated_inner_closure_2 {
     Any f;
-    Any operator()(tuple_of<Any> _dyn_a, py::dict<str, Any> _dyn_k);
+    Any operator()(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -232,7 +220,7 @@ Any deco(Any f);
 // L22: @ft.wraps(f) def inner(*a, **k):
 struct snk_u_Zudecorated_innerZd_2_closure_3 {
     Any f;
-    Any operator()(tuple_of<Any> _dyn_a, py::dict<str, Any> _dyn_k);
+    Any operator()(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -248,7 +236,7 @@ SNK_SMALL Any _decorated_named(Any a, Any b = py::box(Int(2)));
 SNK_SMALL std::pair<tuple_of<Int>, Int> _snk_lambda_58_7(tuple_of<Int> a, Int k = 1);
 
 // L59: def pr(*a, **k):
-SNK_SMALL void pr(tuple_of<Int> a, py::dict<str, Any> _dyn_k);
+SNK_SMALL void pr(tuple_of<Int> a, dict<str, Any> _dyn_k);
 
 // L61: def g(n):
 void g(const py::Descriptor* n);
@@ -258,15 +246,6 @@ Any mm(Any x);
 
 // L77: def bad(x):
 bool bad(Int x);
-
-// L87: def hasattr(*a):
-SNK_SMALL Any hasattr(tuple_of<Any> _dyn_a);
-
-// L88: def format(*a):
-SNK_SMALL Any format(tuple_of<Any> _dyn_a);
-
-// L89: def dict(*a, **k):
-SNK_SMALL Any dict(tuple_of<Any> _dyn_a, py::dict<str, Any> _dyn_k);
 
 // L85: lambda v:
 struct lambda_closure_0 {

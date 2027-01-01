@@ -105,9 +105,6 @@ struct Pair : Object {
     void init_(Any a, Any b);
 
     // L60: Pair = namedtuple("Pair", "a b") class Copied:
-    SNK_SMALL Any _make(Any iterable);
-
-    // L60: Pair = namedtuple("Pair", "a b") class Copied:
     SNK_SMALL str repr_();
 
     void trace_fields(py::Tracer& t) const;

@@ -28,16 +28,22 @@ using py::Any, py::BaseException, py::Exception, py::Int, py::OSError, py::Objec
 constexpr const char* snk_file_ = "dyn_exception_order.py";
 
 // L11: def __init__(self, n):
-void Below::init_(Int n)
+void Below::init_(Any n)
 {
     SNK_DEF("__init__", 11, void);
 
     static constinit const py::dyn::Site site_errno_1{"errno"};
     static constinit const py::dyn::Site site_filename_1{"filename"};
-    static constinit const py::dyn::Site site_errno_2{"errno"};  SNK_ROOTS(this, n);
-    this->k = py::stored<Any>(this, py::box(n));  SNK_GC();
-    if (n > 1) {
-        py::dyn::setattr(site_errno_1, py::box(this), py::box(n));  SNK_CHECK_GC(14);
+    static constinit const py::dyn::Site site_errno_2{"errno"};
+    this->k = py::stored<Any>(this, n);  SNK_ROOTS(this, n);
+    // L13: if n > 1:
+    //          self.errno = n
+    //      else:
+    //          self.filename = "f"
+    //          self.errno = 4
+    bool tmp_1 = py::dyn::gt(n, py::box(Int(1)));  SNK_CHECK_GC(13);
+    if (tmp_1) {
+        py::dyn::setattr(site_errno_1, py::box(this), n);  SNK_CHECK_GC(14);
     } else {
         py::dyn::setattr_value(site_filename_1, py::box(this), py::box(str("f")));
                 SNK_CHECK_GC(16);
@@ -46,11 +52,27 @@ void Below::init_(Int n)
 }
 
 // L21: def __init__(self, n):
-SNK_SMALL void End::init_(Int n)
+SNK_SMALL void End::init_(Any n)
 {
-    SNK_DEF("__init__", 21, void);  SNK_ROOTS(this);
-
-    if (n != 0) {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_truth(n, is_1))
+                break;
+            if (is_1)
+                break;
+            py::quick_store<Any>(this, this->t, py::box(Int(2)));
+            return;
+        }
+    }
+    static constexpr py::Function fn_{"__init__", snk_file_, 21};
+    SNK_FRAME(void);
+    SNK_ENTER();  SNK_ROOTS(this);
+    // L22: if n:
+    //          self.value = 1
+    bool tmp_1 = py::dyn::truth(n);  SNK_CHECK_GC(22);
+    if (tmp_1) {
         py::exception_set_value(this, 0, py::box(Int(1)));  SNK_GC();
     }
     this->t = py::stored<Any>(this, py::box(Int(2)));  SNK_GC();
@@ -91,24 +113,29 @@ void noted()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Below*) below_1, (Any) tmp_1, (Below*) below_2, (Any) tmp_2, (End*) end_1,
-            (Any) tmp_3, (End*) end_2, (Any) tmp_4, (py::shadow::ErasedWide) held, (Any) e_item_1);
+    SNK_ROOTS((Any) arg_1, (Below*) below_1, (Any) tmp_1, (Any) arg_2, (Below*) below_2,
+            (Any) tmp_2, (Any) arg_3, (End*) end_1, (Any) tmp_3, (Any) arg_4, (End*) end_2,
+            (Any) tmp_4, (py::shadow::ErasedWide) held, (Any) e_item_1);
 
     ::snk::_dyn_vars::snk_h_init();  SNK_CHECK_GC(0);
 
     // L27: for e in [Below(1), Below(3), End(0), End(5)]:
     //          print(vars(e))
-    Below* below_1 = py::init_rooted(py::exception_new(py::make<Below>(), py::box(Int(1))), 1);
-            SNK_KEEP(below_1); SNK_CHECK_GC(27);
+    Any arg_1 = py::box(Int(1));  SNK_KEEP(arg_1); SNK_GC();
+    Below* below_1 = py::init_rooted(py::exception_new(py::make<Below>(), py::box(arg_1)), arg_1);
+            SNK_KEEP(below_1); SNK_DROP(arg_1); SNK_CHECK_GC(27);
     Any tmp_1 = py::box(below_1);  SNK_KEEP(tmp_1); SNK_DROP(below_1); SNK_GC();
-    Below* below_2 = py::init_rooted(py::exception_new(py::make<Below>(), py::box(Int(3))), 3);
-            SNK_KEEP(below_2); SNK_CHECK_GC(27);
+    Any arg_2 = py::box(Int(3));  SNK_KEEP(arg_2); SNK_GC();
+    Below* below_2 = py::init_rooted(py::exception_new(py::make<Below>(), py::box(arg_2)), arg_2);
+            SNK_KEEP(below_2); SNK_DROP(arg_2); SNK_CHECK_GC(27);
     Any tmp_2 = py::box(below_2);  SNK_KEEP(tmp_2); SNK_DROP(below_2); SNK_GC();
-    End* end_1 = py::init_rooted(py::exception_new(py::make<End>(), py::box(Int(0))), 0);
-            SNK_KEEP(end_1); SNK_CHECK_GC(27);
+    Any arg_3 = py::box(Int(0));  SNK_KEEP(arg_3); SNK_GC();
+    End* end_1 = py::init_rooted(py::exception_new(py::make<End>(), py::box(arg_3)), arg_3);
+            SNK_KEEP(end_1); SNK_DROP(arg_3); SNK_CHECK_GC(27);
     Any tmp_3 = py::box(end_1);  SNK_KEEP(tmp_3); SNK_DROP(end_1); SNK_GC();
-    End* end_2 = py::init_rooted(py::exception_new(py::make<End>(), py::box(Int(5))), 5);
-            SNK_KEEP(end_2); SNK_CHECK_GC(27);
+    Any arg_4 = py::box(Int(5));  SNK_KEEP(arg_4); SNK_GC();
+    End* end_2 = py::init_rooted(py::exception_new(py::make<End>(), py::box(arg_4)), arg_4);
+            SNK_KEEP(end_2); SNK_DROP(arg_4); SNK_CHECK_GC(27);
     Any tmp_4 = py::box(end_2);  SNK_KEEP(tmp_4); SNK_DROP(end_2); SNK_GC();
     {
         auto&& held = list<Any>{tmp_1, tmp_2, tmp_3, tmp_4};  SNK_KEEP(held);
@@ -213,9 +240,8 @@ static const py::dyn::Field snk_dyn_Below_fields_[] = {
 static const py::dyn::Param snk_dyn_Below_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Below_{&Below::descriptor, snk_dyn_Below_fields_, 1,
         nullptr, 0, nullptr, 0, nullptr, snk_dyn_Below_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Below>(), a0_))); },
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Below>(), a[0]))); },
         "Below.__init__", 0, nullptr, 0, &py::dyn::clone_object<Below>};
 static const bool snk_dyn_Below_registered_ = py::dyn::register_class(&snk_dyn_Below_);
 // the names of class End for dynamic code (snakehead::dyn::ClassTable)
@@ -226,9 +252,8 @@ static const py::dyn::Param snk_dyn_End_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_End_{&End::descriptor, snk_dyn_End_fields_, 1, nullptr, 0,
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<End*>(o)->dyn_attrs_; },
         snk_dyn_End_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<End>(), a0_))); },
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<End>(), a[0]))); },
         "End.__init__", 0, nullptr, 0, &py::dyn::clone_object<End>};
 static const bool snk_dyn_End_registered_ = py::dyn::register_class(&snk_dyn_End_);
 

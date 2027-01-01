@@ -1,0 +1,184 @@
+snakehead-sourcemap 1
+file functools.cppm ../../stdlib/functools.py
+file functools.impl.cpp ../../stdlib/functools.py
+file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
+file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
+37 18 def reduce(function, iterable, initial=_missing, /):
+41 19 """Apply a function of two arguments cumulatively to the items of an iterable, from left to right."""
+48 18 def reduce(function, iterable, initial=_missing, /):
+52 20 try:
+54 21 it = iter(iterable)
+l 53 56
+58 23 raise TypeError("reduce() arg 2 must support iteration") from None
+l 57 61
+68 24 if initial is _missing:
+70 25 value = next(it, _missing)
+74 26 if value is _missing:
+77 27 raise TypeError("reduce() of empty iterable with no initial value")
+81 29 value = initial
+87 30 for element in it:
+90 31 value = function(value, element)
+93 32 return value
+97 0 
+107 15 _missing = object()
+110 18 def reduce(function, iterable, initial=_missing, /):
+114 35 _kwd_mark = (object(),)
+121 0 
+file dynamic_computed_reach.cppm dynamic_computed_reach.py
+58 7 class Visitor:
+108 27 class Node:
+153 35 class Bag:
+198 56 class Plain:
+236 68 class Base:
+273 79 class Below(Base):
+302 87 class Holder:
+363 116 b = Bag(size=lambda: "own")
+370 132 print(functools.reduce(lambda a, n: getattr(a, n), ["it", "x"], h))
+file dynamic_computed_reach.impl.cpp dynamic_computed_reach.py
+32 8 def __init__(self, depth):
+36 9 self.depth = depth
+37 10 self.log = []
+f 33 38 8 __init__
+41 12 def visit(self, node):
+50 13 return getattr(self, "visit_" + node.kind, self.other)(node)
+f 42 63 12 visit
+66 15 def visit_num(self, node):
+76 16 self.log.append(node.value)
+84 17 return node.value
+f 67 90 15 visit_num
+93 19 def visit_add(self, node):
+99 20 self.depth += 1
+108 21 return self.visit(node.left) + self.visit(node.right)
+f 94 127 19 visit_add
+130 23 def other(self, node):
+137 24 return "no " + node.kind
+f 131 144 23 other
+147 28 def __init__(self, kind, value=None, left=None, right=None):
+149 29 self.kind = kind
+150 30 self.value = value
+151 31 self.left = left
+152 32 self.right = right
+156 39 def __init__(self, **given):
+165 40 self.count = 0
+169 41 for k, v in given.items():
+174 42 setattr(self, k, v)
+f 157 177 39 __init__
+180 44 def size(self):
+182 45 return self.count
+186 48 def twice(self):
+210 49 return self.count * 2
+f 187 212 48 twice
+215 52 def twice(self, v):
+234 53 self.count = v // 2
+f 216 237 52 twice
+240 59 def __init__(self, x, name):
+242 60 self.x = x
+243 61 self.name = name
+247 63 def move(self, d):
+273 64 self.x += d
+276 65 return self.x
+f 248 277 63 move
+280 69 def __init__(self):
+284 70 self.a = 1
+f 281 285 69 __init__
+288 72 def set(self, n, v):
+293 73 setattr(self, "opt_" + n, v)
+f 289 297 72 set
+300 75 def get(self, n):
+307 76 return getattr(self, "opt_" + n, None)
+f 301 319 75 get
+322 82 def __init__(self):
+335 83 super().__init__()
+336 84 self.opt_a = 5
+f 323 337 82 __init__
+340 88 def __init__(self):
+355 89 self.it = Plain(7, "held")
+358 90 self.n = 3
+f 341 359 88 __init__
+362 93 def fields(o, names):
+366 94 return [getattr(o, n) for n in names]
+f 363 377 93 fields
+380 97 def both(o, n, v):
+384 98 setattr(o, n, v)
+386 99 return getattr(o, n)
+f 381 389 97 both
+392 102 def tries(f, *a):
+400 103 try:
+402 104 return f(*a)
+l 401 408
+410 106 return type(e).__name__
+l 409 412
+413 103 try:
+f 393 416 102 tries
+418 116 b = Bag(size=lambda: "own")
+f 419 423 116 <lambda>
+425 132 print(functools.reduce(lambda a, n: getattr(a, n), ["it", "x"], h))
+f 426 433 132 <lambda>
+436 4 import functools
+479 0 
+482 37 limit = 10
+484 80 opt_b = "class's"
+488 109 v = Visitor(0)
+491 110 tree = Node("add", None, Node("num", 2), Node("add", None, Node("num", 3), Node("num", 4)))
+498 111 print(v.visit(tree), v.depth, v.log, v.visit(Node("mul")))
+510 112 b = Bag(count=4, tag="x")
+516 113 print(b.count, b.tag, b.size(), b.twice, b.limit)
+532 114 b = Bag(count="text", twice=9, limit=None)
+538 115 print(b.count, b.size(), b.limit, Bag.limit)
+551 116 b = Bag(size=lambda: "own")
+g 554
+555 116 b = Bag(size=lambda: "own")
+561 117 print(b.size(), b.count)
+568 118 p = Plain(1, "p")
+572 119 print(p.move(2), p.x, p.name)
+580 120 o = Below()
+584 121 print(o.opt_a + 1, o.get("a"), o.get("b"), o.opt_b, o.get("c"))
+603 122 o.set("a", "text"); o.set("b", 2.5)
+608 123 print(o.opt_a, o.get("a"), o.opt_b, Below.opt_b, o.a)
+623 124 h = Holder()
+627 125 got = fields(h, ["it", "n"])
+634 126 got[0].x = "changed"
+642 127 print(h.it.x, got[1] + 1, h.it.name)
+655 128 print(both(Holder(), "n", "s"), both(Holder(), "new", [1]), tries(both, None, "x", 1) != "", tries(fields, None, ["x"]))
+g 668
+669 128 print(both(Holder(), "n", "s"), both(Holder(), "new", [1]), tries(both, None, "x", 1) != "", tries(fields, None, ["x"]))
+g 680
+681 128 print(both(Holder(), "n", "s"), both(Holder(), "new", [1]), tries(both, None, "x", 1) != "", tries(fields, None, ["x"]))
+686 129 for name in ("x", "name"):
+692 130 setattr(p, name, name * 2)
+703 131 print(p.x, p.name, [hasattr(p, n) for n in ("x", "y", "move")])
+720 132 print(functools.reduce(lambda a, n: getattr(a, n), ["it", "x"], h))
+g 724
+725 132 print(functools.reduce(lambda a, n: getattr(a, n), ["it", "x"], h))
+f 437 743 1 <module>
+747 4 import functools
+g 888
+889 4 import functools
+g 891
+892 4 import functools
+g 894
+895 4 import functools
+g 897
+898 4 import functools
+g 900
+901 4 import functools
+g 933
+934 4 import functools
+g 968
+969 4 import functools
+g 972
+973 4 import functools
+g 1003
+1004 4 import functools
+g 1006
+1007 4 import functools
+g 1026
+1027 4 import functools
+g 1029
+1030 4 import functools
+g 1032
+1033 4 import functools
+g 1048
+1049 4 import functools
+g 1070
+1071 4 import functools

@@ -165,14 +165,6 @@ SNK_SMALL str Sub::hook()
     return "sub";
 }
 
-// L64: def unused(x):
-SNK_SMALL void unused(Any x)
-{
-    SNK_DEF("unused", 64, void);
-
-    dynamic_named_only::count = py::stored_global<Any>(py::box(list<Any>{x}));  SNK_GC();
-}
-
 // L69: def handler(x):
 SNK_SMALL Int handler(Int x)
 {

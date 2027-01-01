@@ -203,104 +203,98 @@ g 563
 1300 0 
 file dynamic_namedtuple_hash_kept.cppm dynamic_namedtuple_hash_kept.py
 32 7 Point = collections.namedtuple("Point", "x y")
-55 8 Other = collections.namedtuple("Other", "x y")
-76 11 class Below(Point):
-85 15 class Counted:
-103 29 class Key:
-127 43 class Late:
+51 8 Other = collections.namedtuple("Other", "x y")
+69 11 class Below(Point):
+78 15 class Counted:
+96 29 class Key:
+120 43 class Late:
 file dynamic_namedtuple_hash_kept.impl.cpp dynamic_namedtuple_hash_kept.py
 39 7 Point = collections.namedtuple("Point", "x y")
-f 40 53 7 _make
-f 58 68 7 __repr__
-78 8 Other = collections.namedtuple("Other", "x y")
-f 79 91 8 _make
-f 95 104 8 __repr__
-107 30 def __init__(self, n):
-109 31 self.n = n
-113 33 def __hash__(self):
-129 34 return self.n
-f 114 131 33 __hash__
-134 36 def __eq__(self, other):
-175 37 return isinstance(other, Key) and self.n == other.n
-f 135 185 36 __eq__
-188 39 def __deepcopy__(self, memo):
-212 40 return Key(self.n + 1)
-f 189 214 39 __deepcopy__
-217 18 def __init__(self, n):
-219 19 self.n = n
-223 21 def __hash__(self):
-229 22 Counted.asked += 1
-234 23 return self.n
-f 224 236 21 __hash__
-239 25 def __eq__(self, other):
-271 26 return self.n == other.n
-f 240 278 25 __eq__
-281 46 def __hash__(self):
-303 47 if not Late.ready:
-307 48 raise ValueError("not yet")
-309 49 return 5
-f 282 310 46 __hash__
-313 52 def main():
-325 53 p = Point(Counted(4), 2)
-342 54 first = hash(p)
-345 55 print(first == hash(p), first == hash((Counted(4), 2)))
-355 56 counts = {p: 1}
-358 57 print(counts[p], p in counts, Point(Counted(4), 2) in counts, Counted.asked > 0)
-368 58 q = Point(1, Point(2, 3))
-373 59 print(hash(q) == hash((1, (2, 3))), hash(q) == hash(Other(1, Other(2, 3))), hash(Below(1, 2)) == hash((1, 2)))
-393 60 r = q._replace(x=9)
-396 61 print(hash(r) == hash((9, (2, 3))), hash(q) == hash((1, (2, 3))), hash(copy.copy(q)) == hash(q))
-416 62 k = Point(Key(1), "k")
-421 63 print(hash(k) == hash((Key(1), "k")))
-430 64 c = copy.deepcopy(k)
-432 65 print(c.x.n, hash(c) == hash((Key(2), "k")), hash(k) == hash((Key(1), "k")), c == k)
-454 66 late = Point(Late(), 0)
-458 67 for i in range(2):
-459 68 try:
-461 69 print(hash(late) == hash((late.x, 0)))
-l 460 467
-469 71 print(e)
-l 468 471
-472 72 Late.ready = True
-475 73 zero = Point(None, None)
-478 74 print(hash(zero) == hash((None, None)), {zero: 1}[(None, None)], {(None, None): 2}[zero])
-492 75 seen = {}
-493 76 for i in range(500):
-496 77 s = Point(Below(i % 7, "a"), Point(i % 3, None))
-502 78 seen[s] = seen.get(s, 0) + 1
-510 79 print(len(seen), sorted([(k.x.x, k.y.x, n) for k, n in seen.items()])[:3])
-f 314 536 52 main
-539 4 import collections
-543 5 import copy
-544 0 
-553 7 Point = collections.namedtuple("Point", "x y")
-556 8 Other = collections.namedtuple("Other", "x y")
-559 16 asked = 0
-561 44 ready = False
-564 82 main()
-f 540 565 1 <module>
-569 4 import collections
-g 676
-677 4 import collections
-g 679
-680 4 import collections
-g 710
-711 4 import collections
-g 713
-714 4 import collections
-g 754
-755 4 import collections
-g 757
-758 4 import collections
-g 760
-761 4 import collections
-g 789
-790 4 import collections
-g 792
-793 4 import collections
-g 795
-796 4 import collections
-g 798
-799 4 import collections
-g 812
-813 4 import collections
+f 40 50 7 __repr__
+60 8 Other = collections.namedtuple("Other", "x y")
+f 61 70 8 __repr__
+73 30 def __init__(self, n):
+75 31 self.n = n
+79 33 def __hash__(self):
+95 34 return self.n
+f 80 97 33 __hash__
+100 36 def __eq__(self, other):
+141 37 return isinstance(other, Key) and self.n == other.n
+f 101 151 36 __eq__
+154 39 def __deepcopy__(self, memo):
+178 40 return Key(self.n + 1)
+f 155 180 39 __deepcopy__
+183 18 def __init__(self, n):
+185 19 self.n = n
+189 21 def __hash__(self):
+195 22 Counted.asked += 1
+200 23 return self.n
+f 190 202 21 __hash__
+205 25 def __eq__(self, other):
+237 26 return self.n == other.n
+f 206 244 25 __eq__
+247 46 def __hash__(self):
+269 47 if not Late.ready:
+273 48 raise ValueError("not yet")
+275 49 return 5
+f 248 276 46 __hash__
+279 52 def main():
+291 53 p = Point(Counted(4), 2)
+308 54 first = hash(p)
+311 55 print(first == hash(p), first == hash((Counted(4), 2)))
+321 56 counts = {p: 1}
+324 57 print(counts[p], p in counts, Point(Counted(4), 2) in counts, Counted.asked > 0)
+334 58 q = Point(1, Point(2, 3))
+339 59 print(hash(q) == hash((1, (2, 3))), hash(q) == hash(Other(1, Other(2, 3))), hash(Below(1, 2)) == hash((1, 2)))
+359 60 r = q._replace(x=9)
+362 61 print(hash(r) == hash((9, (2, 3))), hash(q) == hash((1, (2, 3))), hash(copy.copy(q)) == hash(q))
+382 62 k = Point(Key(1), "k")
+387 63 print(hash(k) == hash((Key(1), "k")))
+396 64 c = copy.deepcopy(k)
+398 65 print(c.x.n, hash(c) == hash((Key(2), "k")), hash(k) == hash((Key(1), "k")), c == k)
+420 66 late = Point(Late(), 0)
+424 67 for i in range(2):
+425 68 try:
+427 69 print(hash(late) == hash((late.x, 0)))
+l 426 433
+435 71 print(e)
+l 434 437
+438 72 Late.ready = True
+441 73 zero = Point(None, None)
+444 74 print(hash(zero) == hash((None, None)), {zero: 1}[(None, None)], {(None, None): 2}[zero])
+458 75 seen = {}
+459 76 for i in range(500):
+462 77 s = Point(Below(i % 7, "a"), Point(i % 3, None))
+468 78 seen[s] = seen.get(s, 0) + 1
+476 79 print(len(seen), sorted([(k.x.x, k.y.x, n) for k, n in seen.items()])[:3])
+f 280 502 52 main
+505 4 import collections
+509 5 import copy
+510 0 
+519 7 Point = collections.namedtuple("Point", "x y")
+522 8 Other = collections.namedtuple("Other", "x y")
+525 16 asked = 0
+527 44 ready = False
+530 82 main()
+f 506 531 1 <module>
+535 4 import collections
+g 641
+642 4 import collections
+g 671
+672 4 import collections
+g 711
+712 4 import collections
+g 714
+715 4 import collections
+g 717
+718 4 import collections
+g 746
+747 4 import collections
+g 749
+750 4 import collections
+g 752
+753 4 import collections
+g 755
+756 4 import collections
+g 769
+770 4 import collections

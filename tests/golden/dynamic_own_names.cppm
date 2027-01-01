@@ -87,9 +87,6 @@ inline Any snk_u_Zudyncls_PtZd_ZuZumatch_args_Zu{};
 inline list<Any> log = list<Any>::of_object(nullptr);
 inline bool snk_h_set_log{};
 
-// L3: def isinstance(a, b):
-SNK_SMALL Any isinstance(Any a, Any b);
-
 // L4: def str(x):
 SNK_SMALL Any str(Any x);
 

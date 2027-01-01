@@ -26,7 +26,7 @@ let names : (key, unit) Hashtbl.t = Hashtbl.create 64
    set or called of an Any, functions made into Anys (their names) *)
 type reach = Read of string | Set of string | Called of string | Value of string | Result_of of string
            | Any_read | Any_set   (* getattr(), setattr() of a name computed when the program runs *)
-           | Given_read | Given_set   (* ... in a standard module whose use of them the flow of types knows (Flow.own_names): of what it is given *)
+           | Class_asked   (* type(x) of an Any: what it gives may be called to make an object *)
 
 (* Why a name is in the set, for the reports (Untyped): the error it was added for, with its file; that no call of
    its function is seen; that it may be unbound (start); what a dynamic operation reached; or that it takes the
@@ -52,12 +52,29 @@ let trees : (string, string * A.module_) Hashtbl.t = Hashtbl.create 4
 type bound = Name_of of string * string | Module of string
 let bound : (string * string, bound) Hashtbl.t = Hashtbl.create 32
 
-let reached : (reach, unit) Hashtbl.t = Hashtbl.create 64
-(* Whether the getattr() and setattr() of Given_read and Given_set may be given an object of the class, by its module's path and its name
-   (Flow.by_computed_name) *)
-let computed_reaches : (string -> string -> bool) ref = ref (fun _ _ -> true)
-let new_ : reach list ref = ref []   (* (those of the questions under way) *)
-let reach r = if not (Hashtbl.mem reached r) then (Hashtbl.replace reached r (); new_ := r :: !new_)
+(* (each with the standard module whose code has the operation, by its C++ name; "" of the program's own) *)
+let reached : (reach * string, unit) Hashtbl.t = Hashtbl.create 64
+let origins : (string, unit) Hashtbl.t = Hashtbl.create 8
+let origin : (unit -> string) ref = ref (fun () -> "")
+(* Whether an operation of the code of [origin] may be given an object of the class, by its module's path and its name (Flow.may_reach).
+   An operation of the program's on a name that is written there may be, whatever the object *)
+let reaches : (origin:string -> computed:bool -> string -> string -> bool) ref = ref (fun ~origin:_ ~computed:_ _ _ -> true)
+(* Whether a store by a name that is computed, of the code of [origin], may give the attribute to an object that may be anything to the program *)
+let stored_so : (origin:string -> string -> bool) ref = ref (fun ~origin:_ _ -> true)
+(* Whether what may be anything to the program may be an object of a class of the standard module, by its C++ name *)
+let std_objects : (string -> bool) ref = ref (fun _ -> true)
+let std_raised : (unit -> bool) ref = ref (fun () -> true)   (* (or of one of its exceptions, which a clause has caught) *)
+(* Whether an object of the class may be in a place that holds anything, by the class's module's path and its name *)
+let held_as_any : (string -> string -> bool) ref = ref (fun _ _ -> true)
+let new_ : (reach * string) list ref = ref []   (* (those of the questions under way) *)
+let reach ?by r =
+  let k = (r, match by with Some o -> o | None -> !origin ()) in
+  if not (Hashtbl.mem reached k) then (Hashtbl.replace reached k (); Hashtbl.replace origins (snd k) (); new_ := k :: !new_)
+let from r = Hashtbl.fold (fun o () l -> if Hashtbl.mem reached (r, o) then o :: l else l) origins []
+let is_reached r = from r <> []
+let reaches_by ~origin r path cls = (origin = "" && r <> Any_read && r <> Any_set) || !reaches ~origin ~computed:(r = Any_read || r = Any_set) path cls
+(* ... an attribute of the class [cls] of the module at [path], by what [r] says *)
+let reached_of r path cls = List.exists (fun origin -> reaches_by ~origin r path cls) (from r)
 
 (* [f ()], a question about an expression that the program does not evaluate there: it reaches nothing *)
 let unreached f =
@@ -135,7 +152,7 @@ let ask_typed_function m n =
     imports_asked_now := true;
     raise Widened
   end
-let start_run () = Hashtbl.reset ordinary; forms_moved := false; Hashtbl.reset lost_vars; Hashtbl.reset lost_names; suspect := None; failures := []; Hashtbl.reset reached; new_ := []
+let start_run () = Hashtbl.reset ordinary; forms_moved := false; Hashtbl.reset lost_vars; Hashtbl.reset lost_names; suspect := None; failures := []; Hashtbl.reset reached; Hashtbl.reset origins; new_ := []
 
 
 (* Whether something but a def, a class or an import gives the name [n] of a module's top a value *)
@@ -178,7 +195,7 @@ let coarse = ref false
 let started : (string, unit) Hashtbl.t = Hashtbl.create 4
 
 let flow_of = ref (-1)   (* of how many trees find_flow knows the flow *)
-let reset_names () = flow_of := -1; trial := false; coarse := false; Hashtbl.reset bound_names; List.iter Hashtbl.reset [ some; whole; started ]; Hashtbl.reset names; Hashtbl.reset causes; whole_for := ""; Hashtbl.reset trees; Hashtbl.reset bound; Hashtbl.reset reached; failures := []
+let reset_names () = flow_of := -1; trial := false; coarse := false; Hashtbl.reset bound_names; List.iter Hashtbl.reset [ some; whole; started ]; Hashtbl.reset names; Hashtbl.reset causes; whole_for := ""; Hashtbl.reset trees; Hashtbl.reset bound; Hashtbl.reset reached; Hashtbl.reset origins; failures := []
 
 (* A class that a type of a marked module names and that the module does not import (a parameter whose
    objects another module makes): imported for its types alone, by a name of ours, as `if TYPE_CHECKING:`
@@ -952,15 +969,26 @@ let close () =
     let given fns =
       if !upgrading || !flow_first then flow_blamed := List.filter (fun k -> !flow_live k && not (!flow_plain k)) (List.concat_map result fns) @ !flow_blamed;
       List.concat_map params fns in
-    Hashtbl.fold (fun r () acc ->
+    (* (in an order of their own: what a standard module reaches changes nothing in that of the rest) *)
+    List.fold_left (fun acc (r, origin) ->
         cause := By r;
+        if why then because := if origin = "" then "" else "what the code of " ^ origin ^ " does by name:";
+        let methods n = List.filter (fun fn -> reaches_by ~origin r fn.path (Option.get fn.cls)) (methods n) in
+        (* (a standard module knows by name its own functions, and those of the modules that it imports) *)
+        let all = if origin = "" then all else List.filter (fun fn -> Stdmods.in_dir fn.path) all in
         (match r with
          | Read n | Called n -> add (given (methods n))   (* (a method read may be called) *)
+         (* (a store by a standard module, where the class of the program that has the field may be given to it: Front.dynamic_copies) *)
+         | Set _ when origin <> "" -> false
          | Set n -> add [ Field n ]
          | Result_of n -> add (List.concat_map result (methods n))
          | Value n -> add (given (List.filter (fun fn -> fn.f.fname = n || (fn.f.fname = "__init__" && fn.cls = Some n)) all))
-         | Any_read -> add (given (List.filter (fun fn -> fn.cls <> None) all))
-         | Given_read -> add (given (List.filter (fun fn -> match fn.cls with Some c -> !computed_reaches fn.path c | None -> false) all))
-         | Any_set | Given_set -> false (* (Front.dynamic_copies names the fields) *))
-        || acc) reached false
+         | Any_read -> add (given (List.filter (fun fn -> match fn.cls with Some c -> reaches_by ~origin r fn.path c | None -> false) (functions ())))
+         | Class_asked ->
+           let asked fn = match fn.cls with
+             | Some c -> fn.f.fname = "__init__" && (if origin = "" then !held_as_any fn.path c else reaches_by ~origin r fn.path c)
+             | None -> false in
+           add (given (List.filter asked (functions ())))
+         | Any_set -> false (* (Front.dynamic_copies names the fields) *))
+        || acc) false (List.sort (fun (r, o) (r', o') -> compare (o, r) (o', r')) (Hashtbl.fold (fun k () l -> k :: l) reached []))
   end

@@ -15,10 +15,10 @@ class F: heap dataclass frozen
   field d: Any
   dataclass eq hash repr; init(p: P, q: P, d: Any)
 class Box: heap
-  field v: Any
-  field w: Any
-  def __init__(v: Any) -> None: noalloc; escapes v
+  field v: P
+  field w: P
+  def __init__(v: P) -> None: noalloc; escapes v
 def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, BaseException, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, BaseException, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, BaseException, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface c5ccae2a6425397510cf94573acaccc6
+cpp-interface 5120d56182bcb19a41bd5d64201451d9

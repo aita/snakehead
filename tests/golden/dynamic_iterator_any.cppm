@@ -30,7 +30,7 @@ struct Up;
 struct Reader : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any lines{};
+    Iterator<Any>* lines{};
     Any dyn_attrs_{};
 
     // L41: def __init__(self, lines: Iterator[Any]) -> None:

@@ -11,7 +11,7 @@ awaited: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, 
 [../../stdlib/_dyn_builtins.py]
 delegate_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 178 is a generator, whose call allocates its frame
 [dynamic_coroutines_driven.py]
-Wait.__init__: noraise; noalloc
+Wait.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 9 runs a dynamic operation, which may do anything
 Wait.__await__: noraise; may allocate: line 11 creates a generator, which allocates its frame
 _dyn_co_fibonacci: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 16 is a generator, whose call allocates its frame
 fibonacci: noraise; may allocate: line 16 creates a generator, which allocates its frame

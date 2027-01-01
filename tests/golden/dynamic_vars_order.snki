@@ -3,10 +3,10 @@ module dynamic_vars_order (dynamic_vars_order.py)
 imports _dyn_vars
 class Base: heap
   field a: Any
-  def __init__(k: int) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E; may allocate; escapes self
+  def __init__(k: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E; may allocate; escapes self, k
 class D(Base): heap
   field c: Any
-  def __init__(k: int) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E; may allocate; escapes self
+  def __init__(k: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E; may allocate; escapes self, k
 class Root: heap
   field tag: Any
   def __init__() -> None: may raise RecursionError; noalloc
@@ -16,28 +16,28 @@ class Mid(Root): heap
   def __init__() -> None: may raise RecursionError; noalloc
 class Lazy: heap
   field q: Any
-  def __init__(k: int) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E; may allocate; escapes self
+  def __init__(k: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E; may allocate; escapes self, k
 def show(o: Any) -> None: may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E, Exception, KeyboardInterrupt; may allocate; escapes o
 class N: heap
   field z: Any
   field y: Any
   field b: Any
   field a: Any
-  def __init__(k: int) -> None: may raise RecursionError; noalloc
+  def __init__(k: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E; may allocate; escapes k
 class D2(N): heap
   field first: Any
   field last: Any
-  def __init__(k: int) -> None: may raise RecursionError; noalloc
+  def __init__(k: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E; may allocate; escapes k
 class E(Exception): heap
   field code: Any
   field extra: Any
-  def __init__(code: int) -> None: may raise RecursionError; may allocate; escapes code
+  def __init__(code: Any) -> None: may raise RecursionError; may allocate; escapes code
 class Few: heap
-  def __init__(k: int) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E; may allocate; escapes self
+  def __init__(k: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E; may allocate; escapes self, k
 class More(Few): heap
   field a: Any
-  def __init__(k: int) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E; may allocate; escapes self
+  def __init__(k: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E; may allocate; escapes self, k
 def names(o: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E, KeyboardInterrupt, Exception; may allocate; escapes o
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E, UnicodeEncodeError, Exception, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E, UnicodeEncodeError, Exception, KeyboardInterrupt; may allocate
-cpp-interface 4932d93d43be85838d82e6b47c6c0293
+cpp-interface b9df34e2c44c77ccceca7e34ba3b63ee

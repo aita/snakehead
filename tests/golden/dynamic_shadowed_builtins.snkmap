@@ -2355,9 +2355,9 @@ file dynamic_shadowed_builtins.cppm dynamic_shadowed_builtins.py
 145 68 class M:
 159 90 class CC:
 177 94 class E2(int, en.Enum):
-222 18 @w(f)
-233 22 @ft.wraps(f)
-272 85 print([*it.takewhile(lambda v: v < 2, [1, 2, 1])])
+210 18 @w(f)
+221 22 @ft.wraps(f)
+251 85 print([*it.takewhile(lambda v: v < 2, [1, 2, 1])])
 file dynamic_shadowed_builtins.impl.cpp dynamic_shadowed_builtins.py
 40 33 def __init__(self, v): self.v = v
 46 34 def __eq__(self, o): return self.v == o.v
@@ -2390,145 +2390,131 @@ f 422 428 91 v
 431 94 class E2(int, en.Enum):
 f 432 446 94 __str__
 f 450 464 94 __format__
-467 9 def len(x): return "mylen"
-f 468 472 9 len
-475 10 def list(*a): return "mylist"
-f 476 481 10 list
-484 11 def tuple(*a): return "mytuple"
-f 485 490 11 tuple
-493 12 def getattr(*a): return "mygetattr"
-f 494 499 12 getattr
-501 18 @w(f)
-505 19 def inner(*a, **k): return f(*a, **k)
-f 502 511 18 inner
-514 17 def deco(f):
-518 18 @w(f)
-g 531
-532 18 @w(f)
-536 20 return inner
-f 515 537 17 deco
-539 22 @ft.wraps(f)
-544 23 def inner(*a, **k): return f(*a, **k)
-f 541 550 22 inner
-553 21 def deco2(f):
-557 22 @ft.wraps(f)
-g 573
-574 22 @ft.wraps(f)
-578 24 return inner
-f 554 579 21 deco2
-583 25 @deco
-606 29 return a + b
-f 584 608 25 named
-611 58 print((lambda *a, k=1: (a, k))(1, 2, k=3))
-617 59 def pr(*a, **k): print(*a, **k)
-g 633
-634 59 def pr(*a, **k): print(*a, **k)
-f 618 645 59 pr
-648 61 def g(n):
-652 62 e = 1
-654 63 try: raise KeyError("boom")
-l 655 657
-659 64 except (ValueError, n) as e: print("c", e)
-l 669 670
-l 671 672
-l 658 677
-678 65 try: print(e)
-l 679 682
-684 66 except UnboundLocalError as x: print(x)
-l 683 686
-f 649 687 61 g
-690 71 def mm(x):
-702 72 match x:
-705 73 case M(1, b): return b
-731 74 case M(a=a, b=2): return a
-762 75 return None
-f 691 763 71 mm
-766 77 def bad(x):
-770 78 if x == 2: raise ValueError("two")
-774 79 return x < 5
-f 767 775 77 bad
-778 87 def hasattr(*a): return True
-f 779 784 87 hasattr
-787 88 def format(*a): return "myformat"
-f 788 793 88 format
-796 89 def dict(*a, **k): return {}
-f 797 805 89 dict
-807 85 print([*it.takewhile(lambda v: v < 2, [1, 2, 1])])
-818 37 class Shape(A):
-856 0 
-857 4 import contextlib as cl, io, functools as ft, itertools as it, sys as system, enum as en
-861 0 
-878 13 buf = io.StringIO()
-884 14 with rs(buf): print("in", *[1, 2])
-l 888 892
-894 15 with cl.redirect_stdout(buf): print("in2")
-l 898 900
-902 16 print(repr(buf.getvalue()))
-906 26 @deco2
-g 912
-913 26 @deco2
-921 25 @deco
-925 30 print(named(1), named.__name__)
-931 36 print(V(1) <= V(1), V(2) < V(1))
-942 42 try: Shape()
-l 943 951
-953 43 except TypeError as e: print(e)
-l 952 955
-956 44 print(Sq().area())
-958 47 print(P().zip, P().x)
-965 51 class E(str, en.Enum):
-969 52 A = "a"
-987 53 print(str(Outer.E.A), f"{Outer.E.A}", Outer.P().x, Outer.E.A.value, Outer.E.A == "a")
-1007 57 print(Seq([1, 2, 3])[1:], Seq([1, 2])[0], Seq([1])[::2])
-1029 58 print((lambda *a, k=1: (a, k))(1, 2, k=3))
-1032 60 pr(1, 2, sep="+", end="!\n", file=system.stdout)
-1040 67 g(KeyError)
-1041 69 __match_args__ = ("a", "b")
-1045 76 print(mm(M(1, 7)), mm(M(8, 2)), mm(4))
-1055 80 tw = it.takewhile(bad, [1, 2, 3, 9, 1])
-1059 81 print(next(tw))
-1062 82 try: next(tw)
-l 1063 1064
-1066 83 except ValueError as e: print(e)
-l 1065 1068
-1071 85 print([*it.takewhile(lambda v: v < 2, [1, 2, 1])])
-1093 93 c = CC(); print(c.v, c.v)
-1103 94 class E2(int, en.Enum):
-1108 95 ONE = 1
-1121 96 print(f"{E2.ONE}", "%s" % E2.ONE, E2.ONE + 1)
-f 819 1137 1 <module>
-1141 37 class Shape(A):
-g 1296
-1297 37 class Shape(A):
-g 1299
-1300 37 class Shape(A):
-g 1302
-1303 37 class Shape(A):
-g 1305
-1306 37 class Shape(A):
+466 18 @w(f)
+470 19 def inner(*a, **k): return f(*a, **k)
+f 467 476 18 inner
+479 17 def deco(f):
+483 18 @w(f)
+g 495
+496 18 @w(f)
+500 20 return inner
+f 480 501 17 deco
+503 22 @ft.wraps(f)
+507 23 def inner(*a, **k): return f(*a, **k)
+f 504 513 22 inner
+516 21 def deco2(f):
+520 22 @ft.wraps(f)
+g 534
+535 22 @ft.wraps(f)
+539 24 return inner
+f 517 540 21 deco2
+544 25 @deco
+567 29 return a + b
+f 545 569 25 named
+572 58 print((lambda *a, k=1: (a, k))(1, 2, k=3))
+578 59 def pr(*a, **k): print(*a, **k)
+g 594
+595 59 def pr(*a, **k): print(*a, **k)
+f 579 606 59 pr
+609 61 def g(n):
+613 62 e = 1
+615 63 try: raise KeyError("boom")
+l 616 618
+620 64 except (ValueError, n) as e: print("c", e)
+l 630 631
+l 632 633
+l 619 638
+639 65 try: print(e)
+l 640 643
+645 66 except UnboundLocalError as x: print(x)
+l 644 647
+f 610 648 61 g
+651 71 def mm(x):
+663 72 match x:
+666 73 case M(1, b): return b
+692 74 case M(a=a, b=2): return a
+723 75 return None
+f 652 724 71 mm
+727 77 def bad(x):
+731 78 if x == 2: raise ValueError("two")
+735 79 return x < 5
+f 728 736 77 bad
+738 85 print([*it.takewhile(lambda v: v < 2, [1, 2, 1])])
+749 37 class Shape(A):
+787 0 
+788 4 import contextlib as cl, io, functools as ft, itertools as it, sys as system, enum as en
+792 0 
+809 13 buf = io.StringIO()
+815 14 with rs(buf): print("in", *[1, 2])
+l 819 823
+825 15 with cl.redirect_stdout(buf): print("in2")
+l 829 831
+833 16 print(repr(buf.getvalue()))
+837 26 @deco2
+g 843
+844 26 @deco2
+852 25 @deco
+856 30 print(named(1), named.__name__)
+862 36 print(V(1) <= V(1), V(2) < V(1))
+873 42 try: Shape()
+l 874 882
+884 43 except TypeError as e: print(e)
+l 883 886
+887 44 print(Sq().area())
+889 47 print(P().zip, P().x)
+896 51 class E(str, en.Enum):
+900 52 A = "a"
+918 53 print(str(Outer.E.A), f"{Outer.E.A}", Outer.P().x, Outer.E.A.value, Outer.E.A == "a")
+938 57 print(Seq([1, 2, 3])[1:], Seq([1, 2])[0], Seq([1])[::2])
+960 58 print((lambda *a, k=1: (a, k))(1, 2, k=3))
+963 60 pr(1, 2, sep="+", end="!\n", file=system.stdout)
+971 67 g(KeyError)
+972 69 __match_args__ = ("a", "b")
+976 76 print(mm(M(1, 7)), mm(M(8, 2)), mm(4))
+986 80 tw = it.takewhile(bad, [1, 2, 3, 9, 1])
+990 81 print(next(tw))
+993 82 try: next(tw)
+l 994 995
+997 83 except ValueError as e: print(e)
+l 996 999
+1002 85 print([*it.takewhile(lambda v: v < 2, [1, 2, 1])])
+1024 93 c = CC(); print(c.v, c.v)
+1034 94 class E2(int, en.Enum):
+1039 95 ONE = 1
+1052 96 print(f"{E2.ONE}", "%s" % E2.ONE, E2.ONE + 1)
+f 750 1068 1 <module>
+1072 37 class Shape(A):
+g 1227
+1228 37 class Shape(A):
+g 1230
+1231 37 class Shape(A):
+g 1233
+1234 37 class Shape(A):
+g 1236
+1237 37 class Shape(A):
+g 1239
+1240 37 class Shape(A):
+g 1242
+1243 37 class Shape(A):
+g 1267
+1268 37 class Shape(A):
+g 1280
+1281 37 class Shape(A):
+g 1293
+1294 37 class Shape(A):
 g 1308
 1309 37 class Shape(A):
 g 1311
 1312 37 class Shape(A):
-g 1336
-1337 37 class Shape(A):
-g 1349
-1350 37 class Shape(A):
-g 1362
-1363 37 class Shape(A):
-g 1377
-1378 37 class Shape(A):
-g 1380
-1381 37 class Shape(A):
-g 1434
-1435 37 class Shape(A):
-g 1437
-1438 37 class Shape(A):
-g 1456
-1457 37 class Shape(A):
-g 1479
-1480 37 class Shape(A):
-g 1498
-1499 37 class Shape(A):
-g 1501
-1502 37 class Shape(A):
+g 1365
+1366 37 class Shape(A):
+g 1368
+1369 37 class Shape(A):
+g 1387
+1388 37 class Shape(A):
+g 1410
+1411 37 class Shape(A):
+g 1429
+1430 37 class Shape(A):
+g 1432
+1433 37 class Shape(A):

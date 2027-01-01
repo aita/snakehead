@@ -286,60 +286,60 @@ file dynamic_program_vector.cppm dynamic_program_vector.py
 file dynamic_program_vector.impl.cpp dynamic_program_vector.py
 g 33
 52 8 def __iter__(self): yield self.x; yield self.y
-c 42 75 8 Vec___iter__
-102 7 def __init__(self, x=0, y=0): self.x = x; self.y = y
-109 8 def __iter__(self): yield self.x; yield self.y
-f 110 114 8 __iter__
-117 9 def __eq__(self, o): return tuple(self) == tuple(o)
-f 118 129 9 __eq__
-132 10 def __repr__(self): return "Vec(%s, %s)" % tuple(self)
-f 133 145 10 __repr__
-148 12 def __truediv__(self, k): return Vec(self.x / k, self.y / k)
-f 149 181 12 __truediv__
-184 13 def __abs__(self): return (self.x ** 2 + self.y ** 2) ** .5
-f 185 198 13 __abs__
-201 14 def __matmul__(self, o): return sum(map(operator.mul, self, o))
-g 213
-214 14 def __matmul__(self, o): return sum(map(operator.mul, self, o))
-f 202 221 14 __matmul__
-224 15 def __round__(self, n=None): return Vec(round(self.x, n), round(self.y, n))
-f 225 234 15 __round__
-237 16 def __pos__(self): return self
-243 17 def __invert__(self): return Vec(self.y, self.x)
-f 244 257 17 __invert__
-260 11 __add__ = lambda s, o: Vec(*map(operator.add, s, o))
-f 261 271 11 __add__
-g 286
-287 11 __add__ = lambda s, o: Vec(*map(operator.add, s, o))
-f 274 295 11 <lambda>
-298 0 
-312 4 import copy, operator, functools
-314 0 
-320 6 __slots__ = ("x", "y")
-324 11 __add__ = lambda s, o: Vec(*map(operator.add, s, o))
-g 328
-329 11 __add__ = lambda s, o: Vec(*map(operator.add, s, o))
-334 18 v = Vec(3, 4)
-338 19 print(v + Vec(1, 1), abs(v), v @ v, round(v / 3, 2), ~v, +v is v, v == (3, 4), copy.copy(v), copy.deepcopy([v, v])[0] == v, functools.reduce(operator.add, [v] * 3))
-g 374
-375 19 print(v + Vec(1, 1), abs(v), v @ v, round(v / 3, 2), ~v, +v is v, v == (3, 4), copy.copy(v), copy.deepcopy([v, v])[0] == v, functools.reduce(operator.add, [v] * 3))
-383 20 try: v.z = 1
-l 384 387
-389 21 except AttributeError as e: print(e)
-l 388 391
-393 22 x, y = v; print(x, y, *v, [*v, 5], max(v), dict(zip("xy", v)))
-g 410
-411 22 x, y = v; print(x, y, *v, [*v, 5], max(v), dict(zip("xy", v)))
-f 299 444 1 <module>
-448 0 
-g 513
-g 518
-g 521
-g 524
-g 527
-g 530
-g 533
-g 536
-g 541
-g 544
-g 547
+c 42 73 8 Vec___iter__
+100 7 def __init__(self, x=0, y=0): self.x = x; self.y = y
+107 8 def __iter__(self): yield self.x; yield self.y
+f 108 112 8 __iter__
+115 9 def __eq__(self, o): return tuple(self) == tuple(o)
+f 116 127 9 __eq__
+130 10 def __repr__(self): return "Vec(%s, %s)" % tuple(self)
+f 131 143 10 __repr__
+146 12 def __truediv__(self, k): return Vec(self.x / k, self.y / k)
+f 147 179 12 __truediv__
+182 13 def __abs__(self): return (self.x ** 2 + self.y ** 2) ** .5
+f 183 196 13 __abs__
+199 14 def __matmul__(self, o): return sum(map(operator.mul, self, o))
+g 211
+212 14 def __matmul__(self, o): return sum(map(operator.mul, self, o))
+f 200 219 14 __matmul__
+222 15 def __round__(self, n=None): return Vec(round(self.x, n), round(self.y, n))
+f 223 232 15 __round__
+235 16 def __pos__(self): return self
+241 17 def __invert__(self): return Vec(self.y, self.x)
+f 242 255 17 __invert__
+258 11 __add__ = lambda s, o: Vec(*map(operator.add, s, o))
+f 259 269 11 __add__
+g 284
+285 11 __add__ = lambda s, o: Vec(*map(operator.add, s, o))
+f 272 293 11 <lambda>
+296 0 
+310 4 import copy, operator, functools
+312 0 
+318 6 __slots__ = ("x", "y")
+322 11 __add__ = lambda s, o: Vec(*map(operator.add, s, o))
+g 326
+327 11 __add__ = lambda s, o: Vec(*map(operator.add, s, o))
+332 18 v = Vec(3, 4)
+336 19 print(v + Vec(1, 1), abs(v), v @ v, round(v / 3, 2), ~v, +v is v, v == (3, 4), copy.copy(v), copy.deepcopy([v, v])[0] == v, functools.reduce(operator.add, [v] * 3))
+g 372
+373 19 print(v + Vec(1, 1), abs(v), v @ v, round(v / 3, 2), ~v, +v is v, v == (3, 4), copy.copy(v), copy.deepcopy([v, v])[0] == v, functools.reduce(operator.add, [v] * 3))
+381 20 try: v.z = 1
+l 382 385
+387 21 except AttributeError as e: print(e)
+l 386 389
+391 22 x, y = v; print(x, y, *v, [*v, 5], max(v), dict(zip("xy", v)))
+g 408
+409 22 x, y = v; print(x, y, *v, [*v, 5], max(v), dict(zip("xy", v)))
+f 297 442 1 <module>
+446 0 
+g 511
+g 516
+g 519
+g 522
+g 525
+g 528
+g 531
+g 534
+g 539
+g 542
+g 545

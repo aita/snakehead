@@ -250,32 +250,32 @@ g 796
 g 799
 800 9 from _dyn_collections import DictBase
 file dynamic_dict_order_unpacked.cppm dynamic_dict_order_unpacked.py
-33 4 class R:
-81 16 class S(R):
+32 4 class R:
+80 16 class S(R):
 file dynamic_dict_order_unpacked.impl.cpp dynamic_dict_order_unpacked.py
-g 31
-37 5 def __init__(self, w, h=None):
+g 29
+35 5 def __init__(self, w, h=None):
 41 6 self.w, self.h = w, h or w
-46 7 if w:
-49 8 self.z = self.k = 1
-52 10 self.z, self.k = 2, 3
-f 38 56 5 __init__
-59 12 def __repr__(self):
-66 13 return ", ".join(f"{k}={v}" for k, v in self.__dict__.items())
-l 71 86
-l 87 93
-f 60 95 12 __repr__
-98 17 def __init__(self, *a):
-106 18 self.y, (self.b, self.a), *self.rest = a
-127 19 super().__init__(1)
-f 99 128 17 __init__
-131 0 
-140 22 print(R(1, 2), "|", R(0), "|", S(1, (2, 3), 4, 5))
-155 23 print(list(vars(S(1, "ab"))))
-165 24 for k in vars(R(5)):
-173 25 print(k)
-f 132 177 1 <module>
-181 0 
-g 252
-g 259
-g 283
+53 7 if w:
+61 8 self.z = self.k = 1
+64 10 self.z, self.k = 2, 3
+f 36 69 5 __init__
+72 12 def __repr__(self):
+79 13 return ", ".join(f"{k}={v}" for k, v in self.__dict__.items())
+l 84 99
+l 100 106
+f 73 108 12 __repr__
+111 17 def __init__(self, *a):
+119 18 self.y, (self.b, self.a), *self.rest = a
+140 19 super().__init__(1)
+f 112 141 17 __init__
+144 0 
+153 22 print(R(1, 2), "|", R(0), "|", S(1, (2, 3), 4, 5))
+168 23 print(list(vars(S(1, "ab"))))
+178 24 for k in vars(R(5)):
+187 25 print(k)
+f 145 191 1 <module>
+195 0 
+g 266
+g 270
+g 293

@@ -1063,7 +1063,7 @@ and take_kept st (u : unit_) (k : kept) =
   else begin
     Syntax.Diag.file := u.display;
     Dynamic.note_bases ~dynamic:(k.dyn <> None) k.noted.body;
-    Whose.note k.noted.body;
+    Whose.note ~std:u.cname k.noted.body;
     (match k.dyn with
      | None -> Class_consts.note_assignments ~standard:true k.constants
      | Some trees ->
@@ -1262,7 +1262,7 @@ and load_unit_anew ~again ~may st (u : unit_) =
                   let k = String.length setter in { e with desc = A.Attribute (o, setter_prefix ^ String.sub n k (String.length n - k)) }
                 | _ -> e)) ast.body } in
       if not !Dynamic.adapters then Dynamic.note_bases ~dynamic ast.body;
-      Whose.note ast.body;
+      Whose.note ?std:(if Stdmods.in_dir u.path then Some u.cname else None) ast.body;
       typed := not marked || (whole && not some && not forced);
       noted := ast;
       let ast =
@@ -3522,8 +3522,12 @@ let replace_methods ~project st = simplify Unreached.replaced Unreached.without_
 
 let unreached_functions ~(project : Project.t) ~looked_for st (root : unit_) reached =
   if not (whole_program ~project st root reached) then Hashtbl.create 1
-  else Unreached.find (List.map (fun (u : unit_) ->
-      { Unreached.path = u.path; ast = u.ast; inferred = looked_for u; reached = reached u;
+  else
+    let given = List.exists (fun (u : unit_) -> not (Stdmods.in_dir u.path) && Flow.gives_namespace u.ast) st.order in
+    Unreached.find ~never_run:Flow.never_reached (List.map (fun (u : unit_) ->
+      let std = Stdmods.in_dir u.path in
+      { Unreached.path = u.path; ast = u.ast; inferred = looked_for u; reached = reached u; std; given = std && Flow.may_come u.cname;
+        own = std && List.mem u.pyname Types.own_names && not (u.pyname = "argparse" && given);
         means = (fun n -> match Hashtbl.find_opt u.names n with
             | Some (Def (_, x), _) -> x
             | _ -> match String.rindex_opt n '.' with Some i -> String.sub n (i + 1) (String.length n - i - 1) | None -> n) }) st.order)
@@ -4005,21 +4009,23 @@ and dynamic_copies () =
   let tuple = function Hir.TTuple _ | TTupleOf _ | TOptional (TTuple _ | TTupleOf _) -> true | _ -> false in
   let hidden t = not (Implicit.mentions_placeholder t) && (Types.copied t || tuple t || Types.unboxable t <> None) in
   let path_of cmod = Hashtbl.fold (fun _ (u : unit_) p -> if u.cname = cmod then u.path else p) !all_units "" in
-  let reached n = Hashtbl.mem Anys.reached (Anys.Called n) || Hashtbl.mem Anys.reached (Anys.Read n) in
   List.iter (fun (c : cls) ->
-      if Hashtbl.mem Types.mixed_mods c.cmod then begin
+      (* (a module with every name an Any, as the standard library's dynamic code is, has nothing more to give up) *)
+      if Hashtbl.mem Types.mixed_mods c.cmod && not (Hashtbl.mem Anys.whole (path_of c.cmod)) then begin
         (* (by a name that is computed) *)
-        let any r given = Hashtbl.mem Anys.reached r || Hashtbl.mem Anys.reached given && !Anys.computed_reaches (path_of c.cmod) c.cname in
-        let set_any = any Anys.Any_set Anys.Given_set and read_any = any Anys.Any_read Anys.Given_read in
+        let by r = Anys.reached_of r (path_of c.cmod) c.cname in
+        let set_any = by Anys.Any_set and read_any = by Anys.Any_read in
+        let reached n = by (Anys.Called n) || by (Anys.Read n) in
+        let stored_by_std n = List.exists (fun o -> o <> "" && Anys.reaches_by ~origin:o (Anys.Set n) (path_of c.cmod) c.cname) (Anys.from (Anys.Set n)) in
         (* (a field with a hint keeps its type: a list goes by reference) *)
-        List.iter (fun (f : field) -> if not (Types.hinted_field c f) && (set_any || hidden f.fty && (read_any || reached f.fname)) then
+        List.iter (fun (f : field) -> if not (Types.hinted_field c f) && (set_any || stored_by_std f.fname || hidden f.fty && (read_any || reached f.fname)) then
                       begin
                         (* (and `o.t is o.t`, where the program asks, would say False: its hint goes too) *)
                         if tuple f.fty then (if !Types.identity_asked then Hashtbl.replace Anys.remade f.fname () else Types.tuples_made := true);
-                        Anys.reach (Anys.Set f.fname)
+                        Anys.reach ~by:"" (Anys.Set f.fname)
                       end) c.fields;
         List.iter (fun (m : meth) -> if hidden m.msig.ret && (read_any || reached m.mname) then
-                      Anys.reach (Anys.Result_of m.mname)) c.methods
+                      Anys.reach ~by:"" (Anys.Result_of m.mname)) c.methods
       end) !all_classes
 
 and load_program_once ~first ~again ~project source : program =
@@ -4148,6 +4154,11 @@ and load_program_once ~first ~again ~project source : program =
       List.iter (fun (u : unit_) -> Hashtbl.replace names u.pyname (reached u)) st.order;
       last_reach := (if !Anys.trial then Some names else None); reach_of := typed_functions;
       reached in
+  let imports_of (u : unit_) = Hashtbl.fold (fun n (t, _) acc -> match t with Def (m, x) -> (n, (m, x)) :: acc | Mod _ -> acc) u.names [] in
+  let flow_units (tree : unit_ -> A.module_) =
+    List.map (fun (u : unit_) -> { Flow.cname = u.cname; py = u.pyname; path = u.path; display = u.display; ast = tree u; imports = imports_of u;
+                                   reachable = reached u; deps = u.deps; std = Stdmods.in_dir u.path }) st.order in
+  Flow.loaded := lazy (flow_units (fun u -> u.ast));
   unreached_now := None;
   if constants_passed ~project st then raise Class_consts.Load_again;
   let copied = Hashtbl.length Const_params.copies > 0 in   (* (a function whose calls all call copies of it is no longer called) *)
@@ -4339,13 +4350,9 @@ and load_program_once ~first ~again ~project source : program =
     if not (!Implicit.active && !Implicit.settled_some) || Hashtbl.length Anys.added > 0 then Anys.finish_run ();
     if !making_units && !Implicit.active then List.iter (record_bodies ~state) st.order;
     modules in
-  (* the flow of types over the program (Flow): its sets are found in the first load, on the trees of ordinary
+  (* the flow of types over the program (Flow, by flow_units above): its sets are found in the first load, on the trees of ordinary
      modules; its hints go to the inference in the loads that try them (load_program). Not where functions are kept
      that nothing reaches (a host, register=, loaded modules: whole_program) *)
-  let imports_of (u : unit_) = Hashtbl.fold (fun n (t, _) acc -> match t with Def (m, x) -> (n, (m, x)) :: acc | Mod _ -> acc) u.names [] in
-  let flow_units (tree : unit_ -> A.module_) =
-    List.map (fun (u : unit_) -> { Flow.cname = u.cname; py = u.pyname; path = u.path; display = u.display; ast = tree u; imports = imports_of u;
-                                   reachable = reached u; std = Stdmods.in_dir u.path }) st.order in
   let as_loaded (u : unit_) = u.ast in
   if not !Flow.solved && Hashtbl.length Anys.some = 0 && Hashtbl.length Types.marked_mods > 0
      && List.for_all (fun (u : unit_) -> Stdmods.in_dir u.path || not (Hashtbl.mem Types.dynamic_mods u.cname)) st.order
@@ -4361,8 +4368,9 @@ and load_program_once ~first ~again ~project source : program =
    | Some _ when not !Anys.trial ->
      (* (the sets, for the tests: tests/flow_test.py) *)
      let units = flow_units as_loaded in
-     if not (whole_program ~project st root reached) || Flow.names_computed units then prerr_endline "flow: not solved: a name may be computed, or the program is not seen whole"
-     else (Flow.solve units; Flow.show ());
+     if not (whole_program ~project st root reached) then prerr_endline "flow: not solved: the program is not seen whole"
+     else if Flow.names_computed units then prerr_endline ("flow: not solved: " ^ Option.value !Flow.why_open ~default:"a name may be computed")
+     else (match Flow.solve units with () -> Flow.show () | exception Unreached.Open what -> prerr_endline ("flow: not solved: " ^ what));
      exit 0
    | _ -> ());
   let record_path = match !Infer.record_file with

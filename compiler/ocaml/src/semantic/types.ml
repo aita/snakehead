@@ -1610,7 +1610,7 @@ let boxed_in_dynamic (t : ty) =
    namespace, which is its own unless the program gives it one (Flow.gives_namespace), copy for what it copies (Flow.call_fn), dataclasses' functions
    for objects of decorated classes, which are not followed. tempfile and configparser only have parameters called dir and vars *)
 let own_names = [ "argparse"; "copy"; "_dyn_dataclasses"; "tempfile"; "configparser" ]
-let names_its_own () = List.mem !cur_mod own_names && Stdmods.is_std_module !cur_mod
+let () = Anys.origin := (fun () -> if Stdmods.in_std_module () then !cur_mod else "")
 
 (* What a dynamic operation may reach that the compiler does not see (Anys.close) *)
 let note_reach op (args : expr list) =
@@ -1630,10 +1630,11 @@ let note_reach op (args : expr list) =
     | _ -> (
       match (op, args) with
       | ("builtin:getattr" | "builtin:method_held"), _ :: { e = Str n; _ } :: _ -> note (Read n)
+      | "builtin:type", _ -> Anys.reach Class_asked
       | "builtin:method_there", _ -> ()   (* (the call itself is noted) *)
       | "builtin:setattr", _ :: { e = Str n; _ } :: _ -> note (Set n)
-      | ("getattr" | "builtin:getattr"), _ -> note (if names_its_own () then Given_read else Any_read)
-      | ("setattr" | "builtin:setattr"), _ -> note (if names_its_own () then Given_set else Any_set)
+      | ("getattr" | "builtin:getattr"), _ -> note Any_read
+      | ("setattr" | "builtin:setattr"), _ -> note Any_set
       | _ -> ())
   end
 

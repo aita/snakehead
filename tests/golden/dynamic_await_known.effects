@@ -11,7 +11,7 @@ awaited: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, 
 [../../stdlib/_dyn_builtins.py]
 delegate_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 178 is a generator, whose call allocates its frame
 [dynamic_await_known.py]
-Wait.__init__: noraise; noalloc
+Wait.__init__: may raise TypeError, AttributeError; noalloc
 Wait.__await__: noraise; may allocate: line 10 creates a generator, which allocates its frame
 _dyn_co_ask: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 15 is a generator, whose call allocates its frame
 _dyn_co_plain: noraise; may allocate: line 19 is a generator, whose call allocates its frame

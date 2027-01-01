@@ -1964,11 +1964,15 @@ let class_attrs (body : A.stmt list) =
 let stored : (string, unit) Hashtbl.t = Hashtbl.create 64
 let any_stored = ref false
 let any_own_stored = ref false
+(* Whether such a store may give the name [n] to an object of the class, of any class where none is said; the flow of types tells, where it
+   knows the program (Flow.stores_so) *)
+let stores_so : (?cname:string -> string -> bool) ref = ref (fun ?cname:_ _ -> true)
+let may_store ?cname n = (!any_stored || !any_own_stored) && !stores_so ?cname n
 (* (at the prompt a later chunk may store any; a standard module's own code calls its own methods all the same) *)
 (* (nor the generator that Syntax.Ctxmgr makes of a @contextmanager method: CPython has no attribute of its name) *)
 let is_stored n =
   not (String.starts_with ~prefix:"_contextmanager_" n)
-  && (!any_stored || !any_own_stored || (!late_names && not (Stdmods.in_std_module ())) || Hashtbl.mem stored n)
+  && (may_store n || (!late_names && not (Stdmods.in_std_module ())) || Hashtbl.mem stored n)
 (* ... in a class body: what may hide a property, which goes before an object's own attribute *)
 let class_stored : (string, unit) Hashtbl.t = Hashtbl.create 64
 let is_class_stored n = !late_names || Hashtbl.mem class_stored n || is_given n
@@ -1984,7 +1988,7 @@ let bases : (string, string) Hashtbl.t = Hashtbl.create 64        (* a class, ea
 
 (* What the value of a member of [c] is, where the class's body says it *)
 let enum_value (c : Hir.cls) : Hir.ty option =
-  if not (is_enum_class c) || is_value_enum c || !any_stored || Hashtbl.mem loose "_value_" || Hashtbl.mem loose "value" then None
+  if not (is_enum_class c) || is_value_enum c || !any_stored && !stores_so ~cname:c.cname "_value_" || Hashtbl.mem loose "_value_" || Hashtbl.mem loose "value" then None
   else Option.map (function `Int -> Hir.TInt | `Float -> TFloat | `Str -> TStr)
       (Option.bind (Hashtbl.find_opt Hir.mod_files c.cmod) (fun file -> Hashtbl.find_opt enum_values (file, c.cname)))
 
@@ -2033,15 +2037,15 @@ let given ~first ~known cname n =
   let of_class d = if first then d = cname || derives d cname || derives cname d else derives d cname in
   (!late_names && not known)
   || (Hashtbl.mem stored n && List.exists of_class (List.sort_uniq compare (Hashtbl.find_all own_values n)))
-  || ((Hashtbl.mem loose n || !any_stored) && (first || Hashtbl.fold (fun d () found -> found || derives d cname) dynamic_classes false))
-  || (Hashtbl.fold (fun d () found -> found || of_class d) any_own false)
+  || ((Hashtbl.mem loose n || !any_stored && !stores_so ~cname n) && (first || Hashtbl.fold (fun d () found -> found || derives d cname) dynamic_classes false))
+  || (Hashtbl.fold (fun d () found -> found || of_class d) any_own false && !stores_so ~cname n)
 
 (* The statements that store a name, the first two, by their places: a module is read again by each load of the program *)
 let store_places : (string, string * A.loc option) Hashtbl.t = Hashtbl.create 64
 
 (* Whether one statement of the program alone stores the name [n], in the body of a class *)
 let bound_once n =
-  not (!any_stored || !any_own_stored || !late_names || Hashtbl.mem loose n)
+  not (may_store n || !late_names || Hashtbl.mem loose n)
   && Hashtbl.mem class_stored n && List.compare_length_with (Hashtbl.find_all store_places n) 1 = 0
 
 (* argparse sets its results by computed names, on the object the caller gives it if one is given *)

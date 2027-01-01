@@ -37,7 +37,7 @@ struct Window : Object {
     SNK_SMALL void init_(Int size);
 
     // L32: def add(self, v):
-    SNK_SMALL void add(Any v);
+    void add(Int v);
 
     // L35: def start(self, values):
     SNK_SMALL void start(list<Int> values);

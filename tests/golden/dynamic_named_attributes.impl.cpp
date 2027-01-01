@@ -85,11 +85,9 @@ void F::init_(Int x)
 }
 
 // L34: def __init__(self, x):
-SNK_SMALL void S::init_(Int x)
+SNK_SMALL void S::init_(Any x)
 {
-    SNK_DEF("__init__", 34, void);
-
-    this->x = py::stored<Any>(this, py::box(x));
+    this->x = py::stored<Any>(this, x);
 }
 
 // L38: def tried(f):
@@ -285,13 +283,12 @@ void snk_h_top()
     static constinit const py::dyn::Site site_new_4{"new"};
     static constinit const py::dyn::Site site_new_5{"new"};
     static constinit const py::dyn::Site site_m_1{"m"};
-            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (S*) s_1, (py::shadow::ErasedWide) held,
-                    (Any) o_item_1, (Any) held70, (Any) held71, (Any) held72, (Any) held73,
-                    (Any) held74, (Any) held77, (Any) object_dict_1, (Int) held77_2, (Int) i_1,
-                    (Any) held77_3, (Any) attributes_to_sort_1, (Any) held77_4, (list<Any>) comp,
-                    (Any) xs_1, (list<Any>) value_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-                    (Any) held80, (Any) xs_2, (Any) tmp_7, (Any) held80_2, (list<Any>) comp_2,
-                    (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+            SNK_ROOTS((py::shadow::ErasedWide) held, (Any) o_item_1, (Any) held70, (Any) held71,
+                    (Any) held72, (Any) held73, (Any) held74, (Any) held77, (Any) object_dict_1,
+                    (Int) held77_2, (Int) i_1, (Any) held77_3, (Any) attributes_to_sort_1,
+                    (Any) held77_4, (list<Any>) comp, (Any) xs_1, (list<Any>) value_1, (Any) tmp_1,
+                    (Any) tmp_2, (Any) tmp_3, (Any) held80, (Any) xs_2, (Any) tmp_5, (Any) held80_2,
+                    (list<Any>) comp_2, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,
                     (py::shadow::ErasedWide) held_2, (Any) f_2, (list<str>) comp_3,
                     (py::shadow::ErasedWide) held_3, (Int) v);
     ::snk::_dyn_vars::snk_h_init();  SNK_CHECK_GC(0);
@@ -313,13 +310,10 @@ void snk_h_top()
             dynamic_named_attributes::turn = turn_i_1;
 
             dynamic_named_attributes::snk_h_set_turn = true;
-            // L66: for o in (P(1), F(2), S(3), P("t")):
-            //          print(look(o))
-            Any tmp_1 = py::box(py::init(py::make<P>(), py::box(Int(1))));  SNK_KEEP(tmp_1);
-            Any tmp_2 = py::box(py::init_rooted(py::make<F>(), 2));  SNK_KEEP(tmp_2);
-            S* s_1 = py::init(py::make<S>(), 3);  SNK_KEEP(s_1); SNK_CHECK(66);
             {
-                auto&& held = list<Any>{tmp_1, tmp_2, py::box(s_1),
+                auto&& held = list<Any>{py::box(py::init(py::make<P>(), py::box(Int(1)))),
+                        py::box(py::init_rooted(py::make<F>(), 2)),
+                        py::box(py::init(py::make<S>(), py::box(Int(3)))),
                         py::box(py::init(py::make<P>(), py::box(str("t"))))};  SNK_KEEP(held);
                 for (Any o_item_1 : held) {  SNK_KEEP(o_item_1); SNK_GC();
                     dynamic_named_attributes::o = o_item_1;  SNK_POLL(66);
@@ -389,54 +383,54 @@ void snk_h_top()
     for (std::int64_t n = 1; n < 7; n++) {  SNK_GC();
         Any xs_1 = dynamic_named_attributes::xs;  SNK_KEEP(xs_1);
         list<Any> value_1 = list<Any>{xs_1} * n;  SNK_KEEP(value_1); SNK_CHECK(80);
-        Any tmp_3 = py::dyn::positional_of(py::box(value_1));  SNK_KEEP(tmp_3); SNK_CHECK(80);
-        Any tmp_4 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_4); SNK_CHECK(80);
-        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "zip/*", {tmp_3, tmp_4});
-                SNK_KEEP(tmp_5); SNK_CHECK(80);
-        Any tmp_6 = py::dyn::run(py::dyn::Op(49), "list", {tmp_5});
-                SNK_DROP(tmp_3, tmp_4, tmp_5, value_1, xs_1); SNK_CHECK(80);
-        comp.append(tmp_6);  SNK_CHECK(80);
+        Any tmp_1 = py::dyn::positional_of(py::box(value_1));  SNK_KEEP(tmp_1); SNK_CHECK(80);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK(80);
+        Any tmp_3 = py::dyn::run(py::dyn::Op(49), "zip/*", {tmp_1, tmp_2});
+                SNK_KEEP(tmp_3); SNK_CHECK(80);
+        Any tmp_4 = py::dyn::run(py::dyn::Op(49), "list", {tmp_3});
+                SNK_DROP(tmp_1, tmp_2, tmp_3, value_1, xs_1); SNK_CHECK(80);
+        comp.append(tmp_4);  SNK_CHECK(80);
     }
     Any held80 = py::box(comp);  SNK_KEEP(held80); SNK_GC();
     Any xs_2 = dynamic_named_attributes::xs;  SNK_KEEP(xs_2);
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "zip",
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "zip",
             {xs_2, py::box(list<Any>{py::box(Int(4)), py::box(Int(5))}),
             py::box(std::tuple<Any, Any, Any>{py::box(Int(7)), py::box(Int(8)), py::box(Int(9))})});
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(80);
-    Any held80_2 = py::dyn::run(py::dyn::Op(49), "list", {tmp_7});
+            SNK_KEEP(tmp_5); SNK_CHECK_GC(80);
+    Any held80_2 = py::dyn::run(py::dyn::Op(49), "list", {tmp_5});
             SNK_KEEP(held80_2); SNK_CHECK_GC(80);
     py::print_in_turn(held80, held80_2);  SNK_CHECK_GC(80);
     // L81: print([callable(f) for f in (look, P, p, p.m, len, 5)])
     list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
-    Any tmp_8 =
+    Any tmp_6 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_named_attributes::look>,
             fn<Any(Any)>>(dynamic_named_attributes::look,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"o", 0, false}};
             static constexpr py::dyn::FuncInfo info{"look", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(81);
-    Any tmp_9 = py::box(&P::descriptor);  SNK_KEEP(tmp_9); SNK_GC();
-    Any tmp_10 = py::dyn::getattr(site_m_1, dynamic_named_attributes::p);
-            SNK_KEEP(tmp_10); SNK_CHECK(81);
-    Any tmp_11 =
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(81);
+    Any tmp_7 = py::box(&P::descriptor);  SNK_KEEP(tmp_7); SNK_GC();
+    Any tmp_8 = py::dyn::getattr(site_m_1, dynamic_named_attributes::p);
+            SNK_KEEP(tmp_8); SNK_CHECK(81);
+    Any tmp_9 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::len_>,
             fn<Any(Any)>>(::snk::_dyn_builtins::len_,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"obj", 1, false}};
             static constexpr py::dyn::FuncInfo info{"<built-in>len", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_11); SNK_CHECK_GC(81);
+            SNK_KEEP(tmp_9); SNK_CHECK_GC(81);
     {
-        auto&& held_2 = list<Any>{tmp_8, tmp_9, dynamic_named_attributes::p, tmp_10, tmp_11,
+        auto&& held_2 = list<Any>{tmp_6, tmp_7, dynamic_named_attributes::p, tmp_8, tmp_9,
                 py::box(Int(5))};  SNK_KEEP(held_2); SNK_GC();
         for (Any f_2 : held_2) {  SNK_KEEP(f_2); SNK_GC_POLL(81);
-            Any tmp_12 = py::dyn::run(py::dyn::Op(49), "callable", {f_2});  SNK_CHECK(81);
-            comp_2.append(tmp_12);  SNK_CHECK(81);
+            Any tmp_10 = py::dyn::run(py::dyn::Op(49), "callable", {f_2});  SNK_CHECK(81);
+            comp_2.append(tmp_10);  SNK_CHECK(81);
         }
     }
             SNK_DROP(comp, held70, held71, held72, held73, held74, held80_2, held80);
-            SNK_DROP(tmp_7, xs_2);
+            SNK_DROP(tmp_5, xs_2);
     py::print(py::box(comp_2));  SNK_DROP(comp_2); SNK_CHECK_GC(81);
     // L82: print([hex(v) for v in (0, 255, -1, 2**62, -(2**63), 2**64)], bin(10), oct(-9))
     list<str> comp_3 = list<str>::to_fill();  SNK_KEEP(comp_3);
@@ -615,9 +609,8 @@ static const py::dyn::Field snk_dyn_S_fields_[] = {
 static const py::dyn::Param snk_dyn_S_params0_[] = {{"x", 0, false}};
 static const py::dyn::Method snk_dyn_S_methods_[] = {
     {"__init__", snk_dyn_S_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        static_cast<S*>(o)->init_(a0_); return Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<S*>(o)->init_(a[0]);
+        return Any(); }},
 };
 static const py::dyn::Field snk_dyn_S_attrs_[] = {
     {"__slots__",
@@ -629,9 +622,8 @@ static const py::dyn::Field snk_dyn_S_attrs_[] = {
 static const py::dyn::Param snk_dyn_S_init_[] = {{"x", 0, false}};
 static const py::dyn::ClassTable snk_dyn_S_{&S::descriptor, snk_dyn_S_fields_, 1,
         snk_dyn_S_methods_, 1, snk_dyn_S_attrs_, 1, nullptr, snk_dyn_S_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<S>(), a0_))); },
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<S>(), a[0]))); },
         "S.__init__", 64, nullptr, 0, &py::dyn::clone_object<S>};
 static const bool snk_dyn_S_registered_ = py::dyn::register_class(&snk_dyn_S_);
 

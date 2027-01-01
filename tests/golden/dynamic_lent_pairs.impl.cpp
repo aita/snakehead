@@ -101,9 +101,9 @@ Any Odd::snk_u_ZuZumissing_Zu(Any key)
 }
 
 // L43: def __init__(self, n, items):
-SNK_SMALL void Same::init_(Any n, Any items)
+SNK_SMALL void Same::init_(Int n, Any items)
 {
-    this->n = py::stored<Any>(this, n);
+    this->n = py::stored<Int>(this, n);
     this->items = py::stored<Any>(this, items);
 }
 
@@ -131,11 +131,10 @@ SNK_SMALL str Same::repr_()
 {
     SNK_DEF("__repr__", 54, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1);
     // L55: return "S%d" % self.n
-    Any tmp_1 = py::dyn::mod(py::box(str("S%d")), this->n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(55);
-    str tmp_2 = py::dyn::to_str(tmp_1);  SNK_CHECK(55);
-    return tmp_2;
+    str tmp_1 = py::format_int(this->n, "d");  SNK_KEEP(tmp_1); SNK_CHECK_GC(55);
+    return py::format("S", tmp_1);
 }
 
 // L83: def __missing__(self, key):
@@ -333,14 +332,10 @@ Any same(Any items)
                     (py::dyn::Loop) loop_1);
     // L66: items.extend([Same(1, items), Same(2, items), Same(3, items), Same(4, items)])
     Any tmp_1 = py::dyn::method_there(site_extend_1, items);  SNK_KEEP(tmp_1); SNK_CHECK_GC(66);
-    Any tmp_2 = py::box(py::init(py::make<Same>(), py::box(Int(1)), items));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(66);
-    Any tmp_3 = py::box(py::init(py::make<Same>(), py::box(Int(2)), items));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(66);
-    Any tmp_4 = py::box(py::init(py::make<Same>(), py::box(Int(3)), items));
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(66);
-    Any tmp_5 = py::box(py::init(py::make<Same>(), py::box(Int(4)), items));
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(66);
+    Any tmp_2 = py::box(py::init(py::make<Same>(), 1, items));  SNK_KEEP(tmp_2); SNK_CHECK_GC(66);
+    Any tmp_3 = py::box(py::init(py::make<Same>(), 2, items));  SNK_KEEP(tmp_3); SNK_CHECK_GC(66);
+    Any tmp_4 = py::box(py::init(py::make<Same>(), 3, items));  SNK_KEEP(tmp_4); SNK_CHECK_GC(66);
+    Any tmp_5 = py::box(py::init(py::make<Same>(), 4, items));  SNK_KEEP(tmp_5); SNK_CHECK_GC(66);
     py::dyn::callmethod(site_extend_2, tmp_1, {py::box(list<Any>{tmp_2, tmp_3, tmp_4, tmp_5})});
             SNK_CHECK_GC(66);
     d = py::dyn::empty_dict();  SNK_KEEP(d); SNK_CHECK(67);
@@ -928,7 +923,9 @@ static const py::dyn::ClassTable snk_dyn_Odd_{&Odd::descriptor, snk_dyn_Odd_fiel
 static const bool snk_dyn_Odd_registered_ = py::dyn::register_class(&snk_dyn_Odd_);
 // the names of class Same for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Same_fields_[] = {
-    py::dyn::any_field("n", [](Object* o) -> Any* { return &static_cast<Same*>(o)->n; }),
+    {"n", [](Object* o) -> Any { return py::box(static_cast<Same*>(o)->n); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Same*>(o)->n = py::stored<Int>(o, x); }, true},
     py::dyn::any_field("items", [](Object* o) -> Any* { return &static_cast<Same*>(o)->items; }),
 };
 static const py::dyn::Param snk_dyn_Same_params0_[] = {{"n", 0, false}, {"items", 0, false}};
@@ -936,7 +933,8 @@ static const py::dyn::Param snk_dyn_Same_params1_[] = {{"other", 0, false}};
 static const py::dyn::Method snk_dyn_Same_methods_[] = {
     {"__init__", snk_dyn_Same_params0_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<Same*>(o)->init_(a[0], a[1]); return Any(); }},
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<Same*>(o)->init_(a0_, a[1]); return Any(); }},
     {"__eq__", snk_dyn_Same_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Same*>(o)->eq_(a[0])); }},
@@ -951,9 +949,10 @@ static const py::dyn::Param snk_dyn_Same_init_[] = {{"n", 0, false}, {"items", 0
 static const py::dyn::ClassTable snk_dyn_Same_{&Same::descriptor, snk_dyn_Same_fields_, 2,
         snk_dyn_Same_methods_, 4, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Same*>(o)->dyn_attrs_; }, snk_dyn_Same_init_, 2,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Same>(), a[0], a[1])));
-        }, "Same.__init__", 0, nullptr, 0, &py::dyn::clone_object<Same>};
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Same>(), a0_, a[1]))); },
+        "Same.__init__", 0, nullptr, 0, &py::dyn::clone_object<Same>};
 static const bool snk_dyn_Same_registered_ = py::dyn::register_class(&snk_dyn_Same_);
 // the names of class Grows for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Param snk_dyn_Grows_params0_[] = {{"key", 0, false}};

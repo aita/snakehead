@@ -41,10 +41,6 @@ struct Point : Object {
 
     // L7: Point = collections.namedtuple("Point", "x y") Other = collections.namedtuple("Other", "x
     //         y") class Below(Point):
-    SNK_SMALL Any _make(Any iterable);
-
-    // L7: Point = collections.namedtuple("Point", "x y") Other = collections.namedtuple("Other", "x
-    //         y") class Below(Point):
     SNK_SMALL str repr_();
 
     void trace_fields(py::Tracer& t) const;
@@ -61,9 +57,6 @@ struct Other : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any x, Any y);
-
-    // L8: Other = collections.namedtuple("Other", "x y") class Below(Point):
-    SNK_SMALL Any _make(Any iterable);
 
     // L8: Other = collections.namedtuple("Other", "x y") class Below(Point):
     SNK_SMALL str repr_();

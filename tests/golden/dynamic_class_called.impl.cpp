@@ -118,23 +118,6 @@ void Pair::init_(Any a, Any b)
 }
 
 // L60: Pair = namedtuple("Pair", "a b") class Copied:
-SNK_SMALL Any Pair::_make(Any iterable)
-{
-    SNK_DEF("_make", 60, Any);
-
-    const py::Descriptor* made = py::type_of(this);
-            SNK_ROOTS(this, iterable, made, (Any) snk_u, (Any) tmp_1, (Any) tmp_2);
-    // L60: Pair
-
-    Any snk_u = py::box(made);  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::dyn::positional_of(iterable);  SNK_KEEP(tmp_1); SNK_CHECK(60);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-            SNK_KEEP(tmp_2); SNK_DROP(iterable, made); SNK_CHECK_GC(60);
-    Any tmp_3 = py::dyn::call_spread(snk_u, tmp_1, tmp_2);  SNK_CHECK(60);
-    return tmp_3;
-}
-
-// L60: Pair = namedtuple("Pair", "a b") class Copied:
 SNK_SMALL str Pair::repr_()
 {
     SNK_DEF("__repr__", 60, str);
@@ -827,11 +810,7 @@ static const py::dyn::Field snk_dyn_Pair_fields_[] = {
     py::dyn::any_field("a", [](Object* o) -> Any* { return &static_cast<Pair*>(o)->a; }),
     py::dyn::any_field("b", [](Object* o) -> Any* { return &static_cast<Pair*>(o)->b; }),
 };
-static const py::dyn::Param snk_dyn_Pair_params0_[] = {{"iterable", 0, false}};
 static const py::dyn::Method snk_dyn_Pair_methods_[] = {
-    {"_make", snk_dyn_Pair_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Pair*>(o)->_make(a[0]); }, true},
     {"__repr__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Pair*>(o)->repr_()); }},
@@ -849,11 +828,11 @@ static const py::dyn::DataField snk_dyn_Pair_data_[] = {
     {"b", 15},
 };
 static const py::dyn::ClassTable snk_dyn_Pair_{&Pair::descriptor, snk_dyn_Pair_fields_, 2,
-        snk_dyn_Pair_methods_, 2, snk_dyn_Pair_attrs_, 1, nullptr, snk_dyn_Pair_init_, 2,
+        snk_dyn_Pair_methods_, 1, snk_dyn_Pair_attrs_, 1, nullptr, snk_dyn_Pair_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Pair>(), a[0], a[1])));
-        }, "Pair.__new__", 51, snk_dyn_Pair_data_, 2, &py::dyn::clone_object<Pair>, false,
-        &py::dyn::class_itself<Pair>, &py::dyn::hash_kept<Pair>};
+        }, "Pair.__new__", 51, snk_dyn_Pair_data_, 2, &py::dyn::clone_object<Pair>, false, nullptr,
+        &py::dyn::hash_kept<Pair>};
 static const bool snk_dyn_Pair_registered_ = py::dyn::register_class(&snk_dyn_Pair_);
 // the names of class Copied for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Copied_fields_[] = {

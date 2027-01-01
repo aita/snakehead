@@ -37,9 +37,9 @@ void In::init_(list<Any> xs)
 }
 
 // L27: def __init__(self, v):
-SNK_SMALL void V::init_(Int v)
+SNK_SMALL void V::init_(Any v)
 {
-    this->v = py::stored<Int>(this, v);
+    this->v = py::stored<Any>(this, v);
 }
 
 // L28: def __eq__(self, o):
@@ -48,16 +48,15 @@ SNK_SMALL bool V::eq_(Any o)
     // The quick way, which leaves for the body below where a value is not what it takes.
     if (py::quick_room(1)) {
         while (true) {
-            std::int64_t v_1 = 0;
-            if (!py::quick_int(this->v, v_1))
-                break;
+            const Any v_1 = this->v;
             if (!py::dyn::is_exactly<V>(o))
                 break;
             V* const object_1 = py::dyn::as_a<V>(o);
-            std::int64_t v_2 = 0;
-            if (!py::quick_int(object_1->v, v_2))
+            const Any v_2 = object_1->v;
+            bool is_1 = false;
+            if (!py::dyn::quick_eq(v_1, v_2, is_1))
                 break;
-            return v_1 == v_2;
+            return is_1;
         }
     }
     static constexpr py::Function fn_{"__eq__", snk_file_, 28};
@@ -66,10 +65,11 @@ SNK_SMALL bool V::eq_(Any o)
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_v_1{"v"};
     // L28: return self.v == o.v
-    Int tmp_1 = this->v;  SNK_ROOTS(o, tmp_1, (Int) tmp_2);
-    Int tmp_2 = py::dyn::is_exactly<V>(o) ? py::dyn::as_a<V>(o)->v
-            : py::dyn::attr_as<Int>(site_v_1, o);  SNK_KEEP(tmp_2); SNK_DROP(o); SNK_CHECK_GC(28);
-    return tmp_1 == tmp_2;
+    Any snk_u = this->v;  SNK_ROOTS(o, snk_u, (Any) tmp_1);
+    Any tmp_1 = py::dyn::is_exactly<V>(o) ? py::dyn::as_a<V>(o)->v : py::dyn::getattr(site_v_1, o);
+            SNK_KEEP(tmp_1); SNK_DROP(o); SNK_CHECK_GC(28);
+    bool tmp_2 = py::dyn::eq(snk_u, tmp_1);  SNK_CHECK(28);
+    return tmp_2;
 }
 
 // L29: def __lt__(self, o):
@@ -78,16 +78,15 @@ SNK_SMALL bool V::snk_u_ZuZult_Zu(Any o)
     // The quick way, which leaves for the body below where a value is not what it takes.
     if (py::quick_room(1)) {
         while (true) {
-            std::int64_t v_1 = 0;
-            if (!py::quick_int(this->v, v_1))
-                break;
+            const Any v_1 = this->v;
             if (!py::dyn::is_exactly<V>(o))
                 break;
             V* const object_1 = py::dyn::as_a<V>(o);
-            std::int64_t v_2 = 0;
-            if (!py::quick_int(object_1->v, v_2))
+            const Any v_2 = object_1->v;
+            bool is_1 = false;
+            if (!py::dyn::quick_lt(v_1, v_2, is_1))
                 break;
-            return v_1 < v_2;
+            return is_1;
         }
     }
     static constexpr py::Function fn_{"__lt__", snk_file_, 29};
@@ -96,10 +95,11 @@ SNK_SMALL bool V::snk_u_ZuZult_Zu(Any o)
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_v_1{"v"};
     // L29: return self.v < o.v
-    Int tmp_1 = this->v;  SNK_ROOTS(o, tmp_1, (Int) tmp_2);
-    Int tmp_2 = py::dyn::is_exactly<V>(o) ? py::dyn::as_a<V>(o)->v
-            : py::dyn::attr_as<Int>(site_v_1, o);  SNK_KEEP(tmp_2); SNK_DROP(o); SNK_CHECK_GC(29);
-    return tmp_1 < tmp_2;
+    Any snk_u = this->v;  SNK_ROOTS(o, snk_u, (Any) tmp_1);
+    Any tmp_1 = py::dyn::is_exactly<V>(o) ? py::dyn::as_a<V>(o)->v : py::dyn::getattr(site_v_1, o);
+            SNK_KEEP(tmp_1); SNK_DROP(o); SNK_CHECK_GC(29);
+    bool tmp_2 = py::dyn::lt(snk_u, tmp_1);  SNK_CHECK(29);
+    return tmp_2;
 }
 
 // L26: class V:
@@ -492,11 +492,15 @@ void snk_h_top()
     py::print_in_turn(held24, held24_2, held24_3, held24_4);
             SNK_DROP(held24_2, held24_3, held24_4, held24); SNK_CHECK_GC(24);
     // L30: print(V(1) >= V(1), V(2) > V(1))
-    Any tmp_11 = py::box(py::init(py::make<V>(), 1));  SNK_KEEP(tmp_11); SNK_CHECK_GC(30);
-    Any tmp_12 = py::box(py::init(py::make<V>(), 1));  SNK_KEEP(tmp_12); SNK_CHECK_GC(30);
+    Any tmp_11 = py::box(py::init(py::make<V>(), py::box(Int(1))));
+            SNK_KEEP(tmp_11); SNK_CHECK_GC(30);
+    Any tmp_12 = py::box(py::init(py::make<V>(), py::box(Int(1))));
+            SNK_KEEP(tmp_12); SNK_CHECK_GC(30);
     bool tmp_13 = py::dyn::ge(tmp_11, tmp_12);  SNK_DROP(tmp_11, tmp_12); SNK_CHECK(30);
-    Any tmp_14 = py::box(py::init(py::make<V>(), 2));  SNK_KEEP(tmp_14); SNK_CHECK_GC(30);
-    Any tmp_15 = py::box(py::init(py::make<V>(), 1));  SNK_KEEP(tmp_15); SNK_CHECK_GC(30);
+    Any tmp_14 = py::box(py::init(py::make<V>(), py::box(Int(2))));
+            SNK_KEEP(tmp_14); SNK_CHECK_GC(30);
+    Any tmp_15 = py::box(py::init(py::make<V>(), py::box(Int(1))));
+            SNK_KEEP(tmp_15); SNK_CHECK_GC(30);
     bool tmp_16 = py::dyn::gt(tmp_14, tmp_15);  SNK_DROP(tmp_14, tmp_15); SNK_CHECK(30);
     py::print(tmp_13, tmp_16);  SNK_GC();
     // L31: class S(str, enum.Enum):
@@ -722,9 +726,7 @@ static const py::dyn::ClassTable snk_dyn_In_{&In::descriptor, snk_dyn_In_fields_
 static const bool snk_dyn_In_registered_ = py::dyn::register_class(&snk_dyn_In_);
 // the names of class V for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_V_fields_[] = {
-    {"v", [](Object* o) -> Any { return py::box(static_cast<V*>(o)->v); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<V*>(o)->v = py::stored<Int>(o, x); }, true},
+    py::dyn::any_field("v", [](Object* o) -> Any* { return &static_cast<V*>(o)->v; }),
 };
 static const py::dyn::Param snk_dyn_V_params0_[] = {{"v", 0, false}};
 static const py::dyn::Param snk_dyn_V_params1_[] = {{"o", 0, false}};
@@ -734,9 +736,8 @@ static const py::dyn::Param snk_dyn_V_params4_[] = {{"other", 0, false}};
 static const py::dyn::Param snk_dyn_V_params5_[] = {{"other", 0, false}};
 static const py::dyn::Method snk_dyn_V_methods_[] = {
     {"__init__", snk_dyn_V_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        static_cast<V*>(o)->init_(a0_); return Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<V*>(o)->init_(a[0]);
+        return Any(); }},
     {"__eq__", snk_dyn_V_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<V*>(o)->eq_(a[0])); }},
@@ -757,9 +758,8 @@ static const py::dyn::Param snk_dyn_V_init_[] = {{"v", 0, false}};
 static const py::dyn::ClassTable snk_dyn_V_{&V::descriptor, snk_dyn_V_fields_, 1,
         snk_dyn_V_methods_, 6, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<V*>(o)->dyn_attrs_; }, snk_dyn_V_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<V>(), a0_))); },
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<V>(), a[0]))); },
         "V.__init__", 0, nullptr, 0, &py::dyn::clone_object<V>};
 static const bool snk_dyn_V_registered_ = py::dyn::register_class(&snk_dyn_V_);
 // the names of class S for dynamic code (snakehead::dyn::ClassTable)

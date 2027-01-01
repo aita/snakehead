@@ -398,10 +398,6 @@ print_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, Z
 [../../stdlib/abc.py]
 abstractmethod: noraise; noalloc
 [dynamic_shadowed_builtins.py]
-len: noraise; noalloc
-list: noraise; noalloc
-tuple: noraise; noalloc
-getattr: noraise; noalloc
 deco: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation; may allocate: line 18 makes a function value, which allocates
 deco2: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation; may allocate: line 22 makes a function value, which allocates
 _decorated_named: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation; may allocate: line 29 runs a dynamic operation, which may do anything
@@ -425,9 +421,6 @@ g: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDi
 M.__init__: noraise; noalloc
 mm: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation; may allocate: line 73 runs a dynamic operation, which may do anything
 bad: may raise ValueError; noalloc
-hasattr: noraise; noalloc
-format: noraise; noalloc
-dict: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation; may allocate: line 89 runs a dynamic operation, which may do anything
 CC._snk_compute_v: noraise; noalloc
 CC.v: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation; may allocate: line 91 runs a dynamic operation, which may do anything
 CC.$set_v: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation; may allocate: line 91 runs a dynamic operation, which may do anything

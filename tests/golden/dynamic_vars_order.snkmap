@@ -262,79 +262,79 @@ file dynamic_vars_order.cppm dynamic_vars_order.py
 324 54 class More(Few):
 file dynamic_vars_order.impl.cpp dynamic_vars_order.py
 31 4 def __init__(self, k):
-36 5 self.a = 1
-37 6 if k: self.b = 2
-f 32 40 4 __init__
-43 8 def __init__(self, k):
-47 9 super().__init__(k)
-49 10 self.c = 3
-f 44 51 8 __init__
-54 12 def __init__(self): self.tag = 'r'
-f 55 59 12 __init__
-62 14 def __init__(self):
-76 15 self.mid = 1
-77 16 super().__init__()
-78 17 self.z = 3
-f 63 79 14 __init__
-82 20 def __init__(self, k):
-87 21 self.q = 1
-88 22 if k: self.x = 7
-f 83 91 20 __init__
-94 27 def __init__(self, k):
-98 28 self.z = 0
-99 29 if k > 1:
-102 30 self.y = 1
-103 31 self.b = 2
-104 32 elif k:
-105 33 self.y = 5
-106 34 self.b = 3
-108 36 self.y = self.b = None
-111 37 self.a = 4
-f 95 112 27 __init__
-115 40 def __init__(self, k):
-153 41 self.first = 1
-154 42 super().__init__(k)
-155 43 self.last = 2
-f 116 156 40 __init__
-159 46 def __init__(self, code):
-163 47 super().__init__(code)
-164 48 self.code = code
-165 49 self.extra = 1
-f 160 166 46 __init__
-169 52 def __init__(self, k):
-174 53 if k: self.p = 1
-f 170 177 52 __init__
-180 55 def __init__(self, k):
-184 56 super().__init__(k)
-185 57 self.a = 2
-f 181 187 55 __init__
-190 23 def show(o):
-196 24 print([k for k, v in vars(o).items()])
-f 191 212 23 show
-215 60 def names(o):
-229 61 return sorted(vars(o)), sorted(vars(o).items()), sorted(k for k, _ in vars(o).items()), sorted((k, v) for k, v in vars(o).items()), vars(o) == {'a': 2, 'late': 3, 'p': 1}
-l 242 253
-l 254 260
-l 266 277
-l 278 284
-f 216 296 60 names
-299 0 
-314 19 x = 5
-317 25 for o in [D(0), Base(1), Mid(), Lazy(0), Lazy(1)]: show(o)
-336 38 for k in range(3): show(N(k))
-348 44 d = D2(1); d.more = 5; show(d)
-356 50 show(E(1))
-359 58 m = More(1)
-363 59 m.late = 3
-366 62 print(names(m), names(More(0)))
-f 300 372 1 <module>
-376 0 
-g 544
-g 567
-g 585
-g 602
-g 618
-g 647
-g 668
-g 698
-g 722
+49 5 self.a = 1
+51 6 if k: self.b = 2
+f 32 55 4 __init__
+58 8 def __init__(self, k):
+62 9 super().__init__(k)
+64 10 self.c = 3
+f 59 66 8 __init__
+69 12 def __init__(self): self.tag = 'r'
+f 70 74 12 __init__
+77 14 def __init__(self):
+91 15 self.mid = 1
+92 16 super().__init__()
+93 17 self.z = 3
+f 78 94 14 __init__
+97 20 def __init__(self, k):
+115 21 self.q = 1
+117 22 if k: self.x = 7
+f 98 121 20 __init__
+124 27 def __init__(self, k):
+159 28 self.z = 0
+160 29 if k > 1:
+172 30 self.y = 1
+173 31 self.b = 2
+180 32 elif k:
+182 33 self.y = 5
+183 34 self.b = 3
+185 36 self.y = self.b = None
+190 37 self.a = 4
+f 125 191 27 __init__
+194 40 def __init__(self, k):
+235 41 self.first = 1
+236 42 super().__init__(k)
+237 43 self.last = 2
+f 195 238 40 __init__
+241 46 def __init__(self, code):
+245 47 super().__init__(code)
+246 48 self.code = code
+247 49 self.extra = 1
+f 242 248 46 __init__
+251 52 def __init__(self, k):
+269 53 if k: self.p = 1
+f 252 273 52 __init__
+276 55 def __init__(self, k):
+280 56 super().__init__(k)
+281 57 self.a = 2
+f 277 283 55 __init__
+286 23 def show(o):
+292 24 print([k for k, v in vars(o).items()])
+f 287 308 23 show
+311 60 def names(o):
+325 61 return sorted(vars(o)), sorted(vars(o).items()), sorted(k for k, _ in vars(o).items()), sorted((k, v) for k, v in vars(o).items()), vars(o) == {'a': 2, 'late': 3, 'p': 1}
+l 338 349
+l 350 356
+l 362 373
+l 374 380
+f 312 392 60 names
+395 0 
+410 19 x = 5
+413 25 for o in [D(0), Base(1), Mid(), Lazy(0), Lazy(1)]: show(o)
+435 38 for k in range(3): show(N(k))
+447 44 d = D2(1); d.more = 5; show(d)
+455 50 show(E(1))
+458 58 m = More(1)
+463 59 m.late = 3
+466 62 print(names(m), names(More(0)))
+f 396 473 1 <module>
+477 0 
+g 645
+g 666
+g 682
+g 699
+g 715
+g 742
+g 761
+g 788
+g 810

@@ -1,0 +1,20 @@
+snakehead-interface 1
+module dynamic_slots_followed (dynamic_slots_followed.py)
+imports math
+class Point: heap
+  field x: float
+  field y: float
+  def __init__(i: int) -> None: may raise OverflowError, ValueError, RecursionError; noalloc
+  def most(other: Point | None) -> Point: may raise AttributeError; noalloc; escapes self
+class Named(Point): heap
+  field name: str
+  def __init__(i: int, name: str) -> None: may raise OverflowError, ValueError, RecursionError; noalloc; escapes name
+class Listed: heap
+  field b: Any
+  field a: int
+  def __init__() -> None: noalloc
+def tries(f: Callable[[], Any]) -> str: may raise BaseException, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+def walk(dirs: list[Point]) -> tuple[list[float], list[int], int]: may raise KeyboardInterrupt, BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+def $init() -> None: may raise ValueError, NameError, OverflowError, RecursionError, KeyboardInterrupt, AttributeError, UnicodeEncodeError, BaseException, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NotImplementedError, TypeError; may allocate
+def $start() -> None: may raise ValueError, NameError, OverflowError, RecursionError, KeyboardInterrupt, AttributeError, UnicodeEncodeError, BaseException, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NotImplementedError, TypeError; may allocate
+cpp-interface 9964fa929ba94f67552e15d4719d3f56

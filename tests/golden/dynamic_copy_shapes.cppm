@@ -112,9 +112,6 @@ struct States : Object {
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
-    // L46: def __getstate__(self):
-    SNK_SMALL Any snk_u_ZuZugetstate_Zu();
-
     void trace_fields(py::Tracer& t) const;
 };
 
@@ -128,9 +125,6 @@ struct Point : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any x, Any y);
-
-    // L50: Point = collections.namedtuple("Point", "x y") def refused(x):
-    SNK_SMALL Any _make(Any iterable);
 
     // L50: Point = collections.namedtuple("Point", "x y") def refused(x):
     SNK_SMALL str repr_();

@@ -671,25 +671,25 @@ g 474
 475 22 @show2.register
 484 24 print(show(1), show("a"), show2("a"), show2(1))
 495 30 print(V(1) >= V(1), V(2) > V(1))
-505 31 class S(str, enum.Enum):
-510 32 A = "a"
-524 34 class N(int, enum.Enum):
-529 35 ONE = 1
-542 36 print(S.A.up(), S.A == "a", N.ONE + 1, str(S.A), f"{N.ONE}")
-f 376 564 1 <module>
-568 3 import enum
-g 737
-738 3 import enum
-g 741
-742 3 import enum
-g 744
-745 3 import enum
-g 747
-748 3 import enum
-g 750
-751 3 import enum
-g 753
-754 3 import enum
+509 31 class S(str, enum.Enum):
+514 32 A = "a"
+528 34 class N(int, enum.Enum):
+533 35 ONE = 1
+546 36 print(S.A.up(), S.A == "a", N.ONE + 1, str(S.A), f"{N.ONE}")
+f 376 568 1 <module>
+572 3 import enum
+g 739
+740 3 import enum
+g 742
+743 3 import enum
+g 745
+746 3 import enum
+g 748
+749 3 import enum
+g 751
+752 3 import enum
+g 754
+755 3 import enum
 g 769
 770 3 import enum
 g 771

@@ -204,35 +204,36 @@ file dynamic_deepcopy_fields.cppm dynamic_deepcopy_fields.py
 40 12 class T:
 file dynamic_deepcopy_fields.impl.cpp dynamic_deepcopy_fields.py
 26 8 def __init__(self, a):
-28 9 self.a = a
-32 13 def __init__(self):
-39 14 self.ints = {"a": 1}
-43 15 self.lists = {"a": [1]}
-48 16 self.objects = {"a": K(1)}
-53 17 self.inner = [{"a": K(2)}]
-58 18 self.pair = (1, {"b": [2]})
-64 19 self.some = {1, 2}
-67 20 self.plain = [1, 2]
-f 33 69 13 __init__
-72 23 def main(how):
-88 24 a = T()
-90 25 b = how(a)
-93 26 b.lists["a"].append("s")
-96 27 b.objects["a"].a = 2.5
-101 28 b.ints["c"] = None
-103 29 print(a.ints, a.lists, a.objects["a"].a, a.inner[0]["a"].a, a.pair, a.some, a.plain)
-118 30 print(b.ints, b.lists, b.objects["a"].a, b.inner[0]["a"].a, b.pair, b.some, b.plain)
-133 31 print(a.lists is b.lists, len(b.ints), sorted(b.ints))
-f 73 141 23 main
-144 4 import copy
-153 34 mixed = [1, "a", None]
-160 35 main(copy.deepcopy)
-g 166
-167 35 main(copy.deepcopy)
-172 36 print(copy.deepcopy(T()).objects["a"].a)
-f 145 184 1 <module>
-188 4 import copy
-g 244
-245 4 import copy
-g 267
-268 4 import copy
+30 9 self.a = a
+f 27 31 8 __init__
+34 13 def __init__(self):
+41 14 self.ints = {"a": 1}
+45 15 self.lists = {"a": [1]}
+50 16 self.objects = {"a": K(1)}
+56 17 self.inner = [{"a": K(2)}]
+62 18 self.pair = (1, {"b": [2]})
+69 19 self.some = {1, 2}
+70 20 self.plain = [1, 2]
+f 35 71 13 __init__
+74 23 def main(how):
+90 24 a = T()
+92 25 b = how(a)
+95 26 b.lists["a"].append("s")
+98 27 b.objects["a"].a = 2.5
+103 28 b.ints["c"] = None
+105 29 print(a.ints, a.lists, a.objects["a"].a, a.inner[0]["a"].a, a.pair, a.some, a.plain)
+120 30 print(b.ints, b.lists, b.objects["a"].a, b.inner[0]["a"].a, b.pair, b.some, b.plain)
+135 31 print(a.lists is b.lists, len(b.ints), sorted(b.ints))
+f 75 143 23 main
+146 4 import copy
+155 34 mixed = [1, "a", None]
+162 35 main(copy.deepcopy)
+g 168
+169 35 main(copy.deepcopy)
+174 36 print(copy.deepcopy(T()).objects["a"].a)
+f 147 186 1 <module>
+190 4 import copy
+g 246
+247 4 import copy
+g 282
+283 4 import copy

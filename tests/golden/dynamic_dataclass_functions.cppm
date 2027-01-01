@@ -107,9 +107,6 @@ struct P : Object {
     void init_(Any u, Any v);
 
     // L24: P = collections.namedtuple("P", "u v") class Plain:
-    SNK_SMALL Any _make(Any iterable);
-
-    // L24: P = collections.namedtuple("P", "u v") class Plain:
     SNK_SMALL str repr_();
 
     void trace_fields(py::Tracer& t) const;

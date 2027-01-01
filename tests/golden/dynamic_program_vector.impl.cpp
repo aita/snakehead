@@ -24,8 +24,8 @@ import operator_;
 namespace snk::dynamic_program_vector {
 
 namespace py = snakehead;
-using py::Any, py::AttributeError, py::Generator, py::Int, py::Object, py::fn, py::list, py::str,
-        py::tuple_of;
+using py::Any, py::AttributeError, py::Generator, py::Int, py::Iterator, py::Object, py::fn,
+        py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_program_vector.py";
 
@@ -58,7 +58,6 @@ bool Vec_ZuZuiter_Zu::snk_h_step(Any& out)
             state = -1;
             return py::raised_out(this);
         }
-        sent = py::none_value<decltype(sent)>();  SNK_GC();
         out = self->y;  SNK_KEEP(out);
         state = 2;
         return true;
@@ -68,7 +67,6 @@ bool Vec_ZuZuiter_Zu::snk_h_step(Any& out)
             state = -1;
             return py::raised_out(this);
         }
-        sent = py::none_value<decltype(sent)>();  SNK_GC();
     }
     state = -1;
     return false;
@@ -106,9 +104,9 @@ void Vec::init_(Any x, Any y)
 }
 
 // L8: def __iter__(self):
-Generator<Any, Any, Any>* Vec::snk_u_ZuZuiter_Zu()
+Iterator<Any>* Vec::snk_u_ZuZuiter_Zu()
 {
-    SNK_DEF("__iter__", 8, Generator<Any, Any, Any>*);
+    SNK_DEF("__iter__", 8, Iterator<Any>*);
 
     return py::make<dynamic_program_vector::Vec_ZuZuiter_Zu>(this);
 }
@@ -489,7 +487,7 @@ static const bool Vec_repr_registered_ =
 
 void Vec_ZuZuiter_Zu::trace_fields(py::Tracer& t) const
 {
-    Generator<Any, Any, Any>::trace_fields(t);
+    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
     py::trace(t, this->self);
 }
 
@@ -516,7 +514,7 @@ static const py::dyn::Method snk_dyn_Vec_methods_[] = {
         if (py::raised()) return Any(); static_cast<Vec*>(o)->init_(a0_, a1_); return Any(); }},
     {"__iter__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::dyn::from_generator(static_cast<Vec*>(o)->snk_u_ZuZuiter_Zu()); }},
+         return py::dyn::from_iterator(static_cast<Vec*>(o)->snk_u_ZuZuiter_Zu()); }},
     {"__eq__", snk_dyn_Vec_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Vec*>(o)->eq_(a[0])); }},

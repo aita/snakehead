@@ -4,11 +4,11 @@ imports _dyn_vars
 class Os(OSError): heap
 class Below(Os): heap
   field k: Any
-  def __init__(n: int) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Os, Below, End; may allocate; escapes self, n
+  def __init__(n: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Os, Below, End; may allocate; escapes self, n
 class End(StopIteration): heap
   field t: Any
-  def __init__(n: int) -> None: may raise RecursionError; may allocate
+  def __init__(n: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Os, Below, End; may allocate; escapes n
 def noted() -> None: may raise BaseException, UnicodeEncodeError, RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Os, Below, End; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Os, Below, End, UnicodeEncodeError, Exception, KeyboardInterrupt, BaseException; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Os, Below, End, UnicodeEncodeError, Exception, KeyboardInterrupt, BaseException; may allocate
-cpp-interface 09ff09808e94334fa8fa3bbec0ab016d
+cpp-interface f8a6a456d646678cfd35f1a609aeb8b6

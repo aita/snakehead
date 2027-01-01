@@ -26,7 +26,7 @@ import pprint;
 namespace snk::dynamic_pprint_formats {
 
 namespace py = snakehead;
-using py::Any;
+using py::Any, py::Int, py::dict;
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] = "format\000";
@@ -82,7 +82,6 @@ inline constexpr py::TypeTable Other_table_{reflect_pool_, nullptr, nullptr, 0, 
 #endif
 
 inline Any loop{};
-inline Any x{};
 inline Any f{};
 inline bool snk_h_set_f{};
 inline Any a{};
@@ -91,6 +90,7 @@ inline Any c{};
 inline bool snk_h_set_c{};
 inline Any data{};
 inline ::snk::pprint::PrettyPrinter* p{};
+inline dict<Int, Int> x = dict<Int, Int>::of_object(nullptr);
 inline Any _dyn_f_37_0{};
 inline Any _dyn_a_37_0{};
 inline Any _dyn_c_37_0{};
@@ -99,10 +99,10 @@ inline bool snk_h_set_Zudyn_a_37_0{};
 inline bool snk_h_set_Zudyn_c_37_0{};
 
 // L29: def bad(x, c):
-SNK_SMALL Any bad(Any x, Any c);
+SNK_SMALL bool bad(Any x, Any c);
 
 // L33: def bad_not(x, c):
-SNK_SMALL Any bad_not(Any x, Any c);
+SNK_SMALL bool bad_not(Any x, Any c);
 
 // L46: lambda object, context, maxlevels, level:
 struct lambda_closure_0 {
@@ -115,12 +115,12 @@ struct lambda_closure_0 {
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, loop);
-    py::trace(tracer, x);
     py::trace(tracer, f);
     py::trace(tracer, a);
     py::trace(tracer, c);
     py::trace(tracer, data);
     py::trace(tracer, p);
+    py::trace(tracer, x);
     py::trace(tracer, _dyn_f_37_0);
     py::trace(tracer, _dyn_a_37_0);
     py::trace(tracer, _dyn_c_37_0);

@@ -88,6 +88,8 @@ left as they are. `--dynamic=NAME[,NAME]` (`build(dynamic=["NAME", ...])`) takes
 Python imports them; the option replaces the project file's.
 
 `check --report=types` prints the types found, and for each module how many of its names without hints are `Any`s;
+where the program computes a name of an attribute (`getattr(o, n)`, `setattr(o, n, v)`) it says which classes that reaches, and where `vars()`, `globals()` and the like keep
+the types from being followed from place to place it says so, with the place;
 `SNAKEHEAD_DYNAMIC_WHY=1` prints each error that made names `Any`s, and which. A hint on such a name, a parameter above all,
 often gives the code after it its types back. `check --untyped-warnings=warn` names them, one for each cause, with the
 hint to write (differences.md, "Warnings"); `--pedantic` makes them errors. Five small programs without hints (`bench/dynamic`), in seconds; every

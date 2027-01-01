@@ -39,7 +39,7 @@ struct Base : Object {
     Any dyn_attrs_{};
 
     // L4: def __init__(self, k):
-    SNK_SMALL void init_(Int k);
+    SNK_SMALL void init_(Any k);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -70,7 +70,7 @@ struct D : Base {
     py::FieldOrder<2> fields_order_;   // the order of first assignments, for vars()
 
     // L8: def __init__(self, k):
-    SNK_SMALL void init_(Int k);
+    SNK_SMALL void init_(Any k);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -165,7 +165,7 @@ struct Lazy : Object {
     Any dyn_attrs_{};
 
     // L20: def __init__(self, k):
-    SNK_SMALL void init_(Int k);
+    SNK_SMALL void init_(Any k);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -198,7 +198,7 @@ struct N : Object {
     Any dyn_attrs_{};
 
     // L27: def __init__(self, k):
-    void init_(Int k);
+    void init_(Any k);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -237,7 +237,7 @@ struct D2 : N {
     Any last{};
 
     // L40: def __init__(self, k):
-    SNK_SMALL void init_(Int k);
+    SNK_SMALL void init_(Any k);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -272,7 +272,7 @@ struct E : Exception {
     Any dyn_attrs_{};
 
     // L46: def __init__(self, code):
-    SNK_SMALL void init_(Int code);
+    SNK_SMALL void init_(Any code);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -305,7 +305,7 @@ struct Few : Object {
     Any dyn_attrs_{};
 
     // L52: def __init__(self, k):
-    SNK_SMALL void init_(Int k);
+    SNK_SMALL void init_(Any k);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -329,7 +329,7 @@ struct More : Few {
     py::FieldOrder<1> fields_order_;   // the order of first assignments, for vars()
 
     // L55: def __init__(self, k):
-    SNK_SMALL void init_(Int k);
+    SNK_SMALL void init_(Any k);
 
     void trace_fields(py::Tracer& t) const;
 };

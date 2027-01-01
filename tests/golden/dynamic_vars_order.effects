@@ -64,8 +64,8 @@ Root.__init__: noraise; noalloc
 Mid.__init__: noraise; noalloc
 Lazy.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, E; may allocate: line 22 runs a dynamic operation, which may do anything
 show: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, E, Exception; may allocate: line 24 allocates a list
-N.__init__: noraise; noalloc
-D2.__init__: noraise; noalloc
+N.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, E; may allocate: line 29 runs a dynamic operation, which may do anything
+D2.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, E; may allocate: line 42 calls N.__init__, which runs a dynamic operation, which may do anything (line 29)
 E.__init__: noraise; may allocate: line 47 allocates the exception's args
 Few.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, E; may allocate: line 53 runs a dynamic operation, which may do anything
 More.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, E; may allocate: line 56 calls Few.__init__, which runs a dynamic operation, which may do anything (line 53)

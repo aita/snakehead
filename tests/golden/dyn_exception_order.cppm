@@ -21,7 +21,7 @@ import snakehead;
 namespace snk::dyn_exception_order {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::OSError, py::StopIteration;
+using py::Any, py::OSError, py::StopIteration;
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] = "k\000t\000";
@@ -56,7 +56,7 @@ struct Below : Os {
     Any k{};
 
     // L11: def __init__(self, n):
-    void init_(Int n);
+    void init_(Any n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -86,7 +86,7 @@ struct End : StopIteration {
     Any dyn_attrs_{};
 
     // L21: def __init__(self, n):
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(Any n);
 
     void trace_fields(py::Tracer& t) const;
 };
