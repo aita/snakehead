@@ -22,7 +22,7 @@ without it: rules, parsers, simulations, a game's scripts. Kotlin and Swift do w
 - **The interface is C**, written by the compiler for what the project file names (`--library`, `build(library=True, export=["app.score"])`): a function for each, a start
   function that runs the modules' tops, and a status with the exception's type and text in place of an exception. Numbers, `bool`,
   `str` and `bytes` (pointer and size) first; objects as handles later. Swift reads the header as it is. For Kotlin the compiler writes the JNI functions and a class from the same list. What exists
-  to build on is C++ and by name, `register=` ([hosts.md](../hosts.md)).
+  to build on is C++ and by name, `modules` in `[exports]` ([hosts.md](../hosts.md)).
 - **The system's functions**: a **host** for JNI and Objective-C (a header with C++ types, its body `.cpp` with the `JavaVM`, or `.mm`), as every host is made today;
   **`snakehead.ffi`** for what is plain C (the NDK's libraries, SDL, one's own C). JNI through ffi would leave references and threads' attachment to the user: not proposed.
 - **The whole app**, after it: `--pack=gradle` and `--pack=xcode` write a project once, which is then the user's. An entry for SDL3, whose own templates start `main()`

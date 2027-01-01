@@ -20,8 +20,8 @@ let source_options =
       | _ -> None) O.table
 
 (* How C++ is compiled, for the commands that do *)
-let compiling = [ "cc"; "release"; "dev"; "size"; "cpu"; "no-debug"; "debug-checks"; "jobs"; "explain"; "build-dir" ]
-let reading = [ "project"; "runtime"; "record"; "no-opt"; "no-relations" ]
+let compiling = [ "cc"; "release"; "dev"; "size"; "cpu"; "debug"; "debug-checks"; "jobs"; "explain"; "build-dir" ]
+let reading = [ "bin"; "project"; "runtime"; "record"; "no-opt"; "no-relations" ]
 
 let table = [
   { name = "run"; args = "FILE [-- ARGS]"; summary = "run a program, on the VM or with --native compiled to C++"; sources = true;
@@ -56,7 +56,7 @@ let table = [
              --check and --diff change nothing, and exit with 1 where a file lacks hints.\n";
     takes = [ "check"; "diff"; "dynamic"; "project"; "record" ] };
   { name = "stubgen"; args = "[FILE.snkstub ...]"; summary = "write the stubs (.pyi) of a C++ host's API"; sources = false;
-    about = "Without files: those of snakehead.build's stubgen_files. --check writes nothing, and exits with 1 where a\n\
+    about = "Without files: those of stubs in [host] of snakehead.toml. --check writes nothing, and exits with 1 where a\n\
              stub is out of date.\n";
     takes = [ "check"; "project"; "runtime"; "cc"; "build-dir" ] };
   { name = "symbolize"; args = "PROG.js [REPORT]"; summary = "name the lines in an error report of a WebAssembly build"; sources = false;
@@ -72,7 +72,7 @@ let table = [
              the packages and modules NAME whole, each of their functions, called or not: without a name all on\n\
              the project's paths.\n\
              With names it does that and the library's C++ alone. It exits with 1 where one of them has errors.\n";
-    takes = [ "o"; "objects"; "gc"; "cc"; "no-debug"; "debug-checks"; "jobs"; "library-cpp"; "unit"; "pedantic" ] @ reading
+    takes = [ "o"; "objects"; "gc"; "cc"; "debug"; "debug-checks"; "jobs"; "library-cpp"; "unit"; "pedantic" ] @ reading
             @ List.map (fun (k : Syntax.Diag.kind) -> k.name ^ "-warnings") Syntax.Diag.kinds };
   { name = "emit"; args = "cpp|hir|ast FILE"; summary = "write what the compiler makes on the way: C++, HIR, syntax tree"; sources = true;
     about = "cpp: the C++, the entry point and the source map, into the directory -o DIR (default .).\n\
@@ -128,7 +128,7 @@ let options = [
   ("c-libs", "--c-libs=MODE", "the C libraries of standard modules (zlib): auto (the system's, else from\nsource; the default), system, static or source");
   ("cxx-modules", "--cxx-modules[=off]", "write C++20 modules, not headers and sources");
   ("gc", "--gc mini|incremental|default", "the collector (docs/memory.md)");
-  ("no-debug", "--no-debug", "no debug information");
+  ("debug", "--debug=full|lines|none", "the debug information of the C++: all, the lines alone, or none;\nthe default is full, but lines for a release");
   ("debug-checks", "--debug-checks", "the runtime's checks in a release too");
   ("no-interrupt-checks", "--no-interrupt-checks", "under a host: a running script cannot be interrupted, for what is shipped");
   ("shvm", "--shvm PATH", "the VM to use, which may be another system's for --standalone; default\nSNAKEHEAD_SHVM, or one built once");
@@ -153,7 +153,8 @@ let options = [
   ("objects", "--objects", "compile the library's C++ too, for --cc's compiler");
   ("jobs", "-j N, --jobs N", "compiles at a time (default SNAKEHEAD_JOBS, or the number of cores)");
   ("build-dir", "--build-dir DIR", "where compiled files are kept between builds (default build)");
-  ("project", "--project FILE", "the project file (default: snakehead.build, found upward from FILE)");
+  ("bin", "--bin NAME", "the program that [bin.NAME] of the project file names, for FILE");
+  ("project", "--project FILE", "the project file (default: snakehead.toml, or a pyproject.toml with\n[tool.snakehead], found upward from FILE)");
   ("runtime", "--runtime DIR", "the snakehead runtime (default: found from the executable)");
 ]
 
@@ -171,9 +172,9 @@ let internal = [
   ("no-relations", "prove nothing by relations between values");
   ("assert-ranges", "check each range that the compiler proved as the program runs");
   ("no-eager-free", "leave every big integer and large text to the collector");
-  ("host-threads", "build(host_threads=True): threads of the host's run the program's code");
-  ("host-shares", "build(host_shares=True): the host makes objects any thread's");
-  ("host-enters", "build(host_enters=True): the host keeps to its entries and to Handles");
+  ("host-threads", "threads = true in [host]: threads of the host's run the program's code");
+  ("host-shares", "shares = true in [host]: the host makes objects any thread's");
+  ("host-enters", "enters = true in [host]: the host keeps to its entries and to Handles");
   ("certificates=FILE", "check: the proofs about relations as JSON (docs/design/relations.md)");
   ("ast-compare", "check: also compare each module's tree with the one of CPython's ast, where python is present");
   ("library-cpp=KIND", "prebuild: the library's C++ of one kind alone, into -o DIR");
@@ -194,7 +195,7 @@ let general () =
   "usage: snakehead COMMAND FILE [options]\n\n"
   ^ rows ~width:12 (List.map (fun c -> (c.name, c.summary)) table)
   ^ "\nsnakehead COMMAND --help says more, with the command's options. Options may also stand in a comment at a\n\
-     file's top (# snakehead: dynamic) or in snakehead.build: docs/options.md. What follows -- is the program's.\n\
+     file's top (# snakehead: dynamic) or in snakehead.toml: docs/options.md. What follows -- is the program's.\n\
      snakehead --version prints the version; snakehead --help internal the options for work on the compiler.\n"
 
 let of_command c =

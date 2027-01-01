@@ -683,7 +683,7 @@ table order; the others meet what the runtime has learned since, such as the lim
 use what the interpreter does not model (dynamic code, type objects as values, reflection of
 properties and containers, a class attribute read through an object, a set or dict of what has the program's
 own `__eq__`, threads, host code beyond the trace), reach a value it cannot use, or are the demos, which are only checked. In a program built with 64-bit ints
-(`build(int="native")`) the interpreter wraps int arithmetic as the compiled program does; the
+(`int = "native"` in `[build]`) the interpreter wraps int arithmetic as the compiled program does; the
 theorems are about `int` as Python has it, of any size.
 The interpreter is the reference semantics, not a fast one: its frames and heap are lists, so a
 program building a million-element list is not run (out of time).

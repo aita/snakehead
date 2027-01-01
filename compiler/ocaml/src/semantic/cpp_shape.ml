@@ -755,10 +755,22 @@ let rec checked_in_place (x : expr) =
 
 (* Whether module [md] does not export the definition the C++ names [name] (Names.cpp of a
    private name: _x, or one not in __all__). *)
+(* (asked of every class that a type names, so a large module's names are spelled once. The spelling of a name depends on the
+   marks that Syntax.Own_member has met: their number says whether it is still the same) *)
+let private_spelled : (string, string list * int * (string, unit) Hashtbl.t) Hashtbl.t = Hashtbl.create 8
 let private_in md name =
   match Hashtbl.find_opt mod_private md with
-  | Some ps -> List.exists (fun p -> Names.cpp p = name) ps
-  | None -> false
+  | None | Some [] -> false
+  | Some ps ->
+    let marks = Hashtbl.length Syntax.Own_member.names + Hashtbl.length Syntax.Own_member.sought in
+    let spelled = match Hashtbl.find_opt private_spelled md with
+      | Some (of_, n, t) when of_ == ps && n = marks -> t
+      | _ ->
+        let t = Hashtbl.create (List.length ps) in
+        List.iter (fun p -> Hashtbl.replace t (Names.cpp p) ()) ps;
+        Hashtbl.replace private_spelled md (ps, marks, t);
+        t in
+    Hashtbl.mem spelled name
 
 (* A constant another module keeps private (`_K: Final = 10`), which that module's own code may
    put into this one's (a default argument): written as its value. *)

@@ -243,11 +243,21 @@ let private_names (m : module_) =
   let shown md = match Hashtbl.find_opt mod_pynames md with
     | Some n -> n
     | None -> if md = m.mod_name then Filename.remove_extension (Filename.basename m.file) else md in
+  (* (each expression has a type, and that of a large program may be a union of a hundred classes: a name found not private is
+     not looked up again) *)
+  let exported = Hashtbl.create 64 in
   let name md n =
-    if md <> "" && md <> m.mod_name && Cpp_shape.private_in md (Names.cpp n) then
-      error !at
-        "module %s uses %s of module %s, which is private there (it starts with _ or is not in __all__) and so not exported from its C++ module"
-        (shown m.mod_name) n (shown md) in
+    if md <> "" && md <> m.mod_name then begin
+      let of_module = match Hashtbl.find_opt exported md with
+        | Some t -> t
+        | None -> let t = Hashtbl.create 64 in Hashtbl.replace exported md t; t in
+      if not (Hashtbl.mem of_module n) then
+        if Cpp_shape.private_in md (Names.cpp n) then
+          error !at
+            "module %s uses %s of module %s, which is private there (it starts with _ or is not in __all__) and so not exported from its C++ module"
+            (shown m.mod_name) n (shown md)
+        else Hashtbl.replace of_module n ()
+    end in
   let cls_ (c : cls) = let g = generic_of c in name g.cmod g.cname in
   let rec ty = function
     | TClass c -> cls_ c; List.iter ty c.targs
@@ -330,11 +340,11 @@ let module_ (m : module_) =
 let program (p : program) = List.iter module_ p.modules
 
 (* The first module of a program built with a generated main: it needs an entry point (its
-   main guard, or build(entry=...)), unless snakehead.build names a hand-written main. *)
+   main guard, or entry in [host]), unless snakehead.toml names a hand-written main. *)
 let entry_point ~has_entry (m : module_) =
   let start = List.exists (function IFunc f -> f.name = Names.hidden "start" | _ -> false) m.items in
   if (not has_entry) && m.main = None && not start then begin
     enter_mod m.mod_name;
     error Syntax.Ast.no_loc
-      "no entry point: add `if __name__ == \"__main__\": main()`, or build(entry=...) or build(main=...) in snakehead.build"
+      "no entry point: add `if __name__ == \"__main__\": main()`, or entry or main in [host] of snakehead.toml"
   end

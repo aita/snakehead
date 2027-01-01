@@ -2,7 +2,7 @@
 
 ## What a build can make
 
-`snakehead build program.py`, with these options or the words of the same name in `snakehead.build` (`build(vm=True)`):
+`snakehead build program.py`, with these options or the words of the same name in `snakehead.toml` (`vm = true` in `[build]`):
 
 | | what you get | where |
 |---|---|---|
@@ -52,14 +52,19 @@ by their full path.
 
 ## Packing a program
 
-`snakehead build --pack=PACK`, or `build(pack="PACK")`, packs an executable from C++, or with `--vm --standalone` a bundle: `file` (the default) is
+`snakehead build --pack=PACK`, or `pack = "PACK"` in `[build]`, packs an executable from C++, or with `--vm --standalone` a bundle: `file` (the default) is
 the executable as it is, `appimage` an `.AppImage` for Linux, `app` an `.app` for macOS, both in `build/pack/<kind>/`. Several with commas or in a list.
 What a program says of itself is in the project file (all of it optional for `appimage`):
 
-```python
-application(name="Star Chart", identifier="org.example.starchart", version="1.2.0",
-            icon="icon.png",       # a PNG of 512 x 512 or 1024 x 1024 pixels
-            terminal=False)        # True: a desktop starts it in a terminal
+```toml
+# True: a desktop starts it in a terminal
+
+[application]
+name = "Star Chart"
+identifier = "org.example.starchart"
+version = "1.2.0"
+icon = "icon.png"
+terminal = false
 ```
 
 **`.AppImage`** (Linux, x86-64 and AArch64): one file that runs where it is put, `Star_Chart-1.2.0-x86_64.AppImage`.
@@ -73,7 +78,7 @@ application(name="Star Chart", identifier="org.example.starchart", version="1.2.
   prints which. To serve older systems, build on the oldest of them, in a container say.
 - **The C++ library** is linked in, in an executable from C++ as with `--static-cxx`; a bundle always has it.
 - **Libraries of `snakehead.ffi`** that are files are in it. Another library that one of them needs is not found there.
-  A shared library file of `build(libraries=...)` is an error, in an `.app` too: link the static one. One that the linker found by
+  A shared library file of `libraries` in `[host]` is an error, in an `.app` too: link the static one. One that the linker found by
   its name must be where the program runs, and the build names it.
 - **Licences: whoever distributes the AppImage passes on `THIRD-PARTY-NOTICES.txt`**, which is beside it and inside it
   (`usr/share/doc/`). AppImage's runtime is a program of its own at the front of the file, and has libfuse linked in, under the
@@ -82,7 +87,7 @@ application(name="Star Chart", identifier="org.example.starchart", version="1.2.
 **`.app`** (macOS): the directory `Star Chart.app`. **No Mac has run one**: there is none where Snakehead is developed or in its CI, and
 the tests check only its files and its `Info.plist`. A native build on macOS is as untested.
 
-- It needs `name`, `identifier` and `version` (one to three numbers with dots) of `application(...)`; the icon becomes an `.icns` file.
+- It needs `name`, `identifier` and `version` (one to three numbers with dots) of `[application]`; the icon becomes an `.icns` file.
 - `terminal=True` is an error: a program that the Finder starts has no terminal. Ship the executable itself.
 - The libraries of `snakehead.ffi` that are files are beside the executable, in `Contents/MacOS`. The reports of a program from C++ have no Python lines.
 - **Signing.** On a Mac the build signs it ad hoc, without a certificate, which an arm64 Mac needs to start it at all; another
@@ -97,7 +102,7 @@ xcrun notarytool submit chart.zip --keychain-profile PROFILE --wait
 xcrun stapler staple "Star Chart.app"
 ```
 
-**Data files.** `application(data=["images", "levels/first.txt"])` names files and directories, from the project file's
+**Data files.** `data = ["images", "levels/first.txt"]` in `[application]` names files and directories, from the project file's
 directory. The program finds them as under CPython, `Path(__file__).parent / "images"`, by what `__file__` is:
 
 - `snakehead run` and a dev build: the source's own path, absolute, as CPython gives it. Nothing is
@@ -107,7 +112,7 @@ directory. The program finds them as under CPython, `Path(__file__).parent / "im
   `Contents/Resources`. The program finds it from its own file, wherever that was moved. Ship the data with it: without
   it, opening a file is a FileNotFoundError that names the place. An executable in a `bin/` looks in `../share/<program>` first, where
   there is one, as an installed program does.
-- The path on the build machine is not in what is built to be moved, but for an executable's debug information: `--no-debug` leaves
+- The path on the build machine is not in what is built to be moved, but for an executable's debug information: `--debug=none` leaves
   that out.
 - `wasm` in a browser: `__file__` is in the root of Emscripten's own file system, and the build puts no data there.
 

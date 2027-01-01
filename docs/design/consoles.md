@@ -96,7 +96,7 @@ What differs:
 | C heap used by `bench/ops.py` | 0.3 | 0.3 | 0.3 | | 0.3 |
 
 The runtime is compiled for size (`-Os`) and the program for speed (`-O2`); `--size=small`, or
-`build(size="small")` in the project file, compiles the program for size as well. On the GBA that saves 2 to 4 KB,
+`opt-level = "s"` in `[profile.release]` of the project file, compiles the program for size as well. On the GBA that saves 2 to 4 KB,
 and the shooter works 10% of a frame instead of 9.
 
 `runtime/mcu/sizes.py` says where it goes, from the linker map of a build with `--no-lto`: link-time

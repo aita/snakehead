@@ -11,7 +11,7 @@ What it builds and runs (see bench/README.md):
 - CPython: the `.py` file as it is (the same file Snakehead compiles).
 - C++: the hand-written programs in tools/bench_drafts/langs/cpp, `clang++ -std=c++20
   -ffp-contract=off` at -O2 and at -O3, the level of the release profile.
-- Snakehead: `snakehead build --release --no-debug` with clang (the release profile, ThinLTO
+- Snakehead: `snakehead build --release --debug=none` with clang (the release profile, ThinLTO
   where lld is found).
 
 Each program runs at two sizes. At the small size every implementation runs, CPython included,
@@ -52,7 +52,7 @@ class Program:
     cpp: Path | None                 # the hand-written C++
     small: list[str]
     large: list[str]
-    project: Path | None = None      # a snakehead.build (a host-driven program)
+    project: Path | None = None      # a snakehead.toml (a host-driven program)
     cwd: Path | None = None          # where CPython runs it (for a driver importing its module)
     snakehead_src: Path | None = None   # what Snakehead compiles, when not `py`
     exes: dict[str, Path] = field(default_factory=dict)
@@ -67,7 +67,7 @@ PROGRAMS = [
             LANGS / "snakehead" / "bintrees.py", LANGS / "cpp" / "bintrees.cpp", ["12"], ["18"]),
     Program("bintrees, collector", "the same work driven by a host, a collector step after every tree",
             BENCH / "bintrees_gc" / "run.py", LANGS / "cpp" / "bintrees.cpp", ["12"], ["18"],
-            project=BENCH / "bintrees_gc" / "snakehead.build", cwd=BENCH / "bintrees_gc",
+            project=BENCH / "bintrees_gc" / "snakehead.toml", cwd=BENCH / "bintrees_gc",
             snakehead_src=BENCH / "bintrees_gc" / "bintrees.py"),
 ]
 
@@ -99,7 +99,7 @@ def build_all(build: Path, clangxx: str) -> None:
                     must([clangxx, "-std=c++20", level, "-ffp-contract=off", str(p.cpp), "-o", str(exe)])
                 p.exes[impl] = exe
         out = build / "snakehead" / p.name.replace(", ", "_")
-        cmd = [str(snk), "build", str(p.snakehead_src or p.py), "--cc", "clang", "--release", "--no-debug",
+        cmd = [str(snk), "build", str(p.snakehead_src or p.py), "--cc", "clang", "--release", "--debug=none",
                "--build-dir", str(out)]
         if p.project is not None:
             # (its driver imports the runtime as a module: `import snakehead;`)

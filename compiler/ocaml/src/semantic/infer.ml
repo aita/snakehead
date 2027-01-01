@@ -31,7 +31,7 @@ type unit_in = {
   reachable : string list;
   imports : (string * (string * string)) list;  (** a name its imports bind -> (module, name) *)
   root : bool;  (** the program's first module *)
-  registered : string list;  (** its functions and classes a host finds by name (build(register=...)) *)
+  registered : string list;  (** its functions and classes a host finds by name (modules in [exports]) *)
 }
 
 (* One way to write a function's hints. *)
@@ -1266,7 +1266,7 @@ let run ~(stubs : Project.stubspec list) ?(flow = fun () -> ([], [])) ~(check : 
     List.iter (fun fi ->
         (* a module a host drives: its callers are not in the program (R1) *)
         if listed fi then
-          error fi.iu fi.istmt.sloc "%s is never called in the program, and register= in snakehead.build lists it for a host: its callers are not here, so it needs written hints"
+          error fi.iu fi.istmt.sloc "%s is never called in the program, and modules in [exports] of snakehead.toml lists it for a host: its callers are not here, so it needs written hints"
             fi.iqual;
         if fi.iu.root && W.main_guard fi.iu.ast.body = None && fi.icls = None && not (String.contains fi.ikey '@')
            && List.mem fi.idef.fname fi.iu.reachable then

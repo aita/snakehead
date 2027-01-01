@@ -1,0 +1,4 @@
+# How the reflect_gc test is built: the script and the driver (no host API).
+
+[host]
+main = "reflect_gc_run.cpp"

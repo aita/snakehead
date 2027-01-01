@@ -1,4 +1,4 @@
-# error: 2:30: from snakehead.pragma import cpp: cpp is for a standard module's own code only (a program's host functions come from snakehead.build)
+# error: 2:30: from snakehead.pragma import cpp: cpp is for a standard module's own code only (a program's host functions come from snakehead.toml)
 from snakehead.pragma import cpp
 
 

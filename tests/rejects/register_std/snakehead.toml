@@ -1,0 +1,7 @@
+# A list that names a standard module.
+
+[exports]
+modules = ["bisect"]
+
+[host]
+main = "host.cpp"

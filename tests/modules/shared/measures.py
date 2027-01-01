@@ -1,4 +1,4 @@
-"""A module of tests/modules/shelf found through its snakehead.build's paths= (PYTHONPATH under
+"""A module of tests/modules/shelf found through its snakehead.toml's paths= (PYTHONPATH under
 CPython)."""
 from dataclasses import dataclass
 from typing import Final

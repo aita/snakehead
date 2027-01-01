@@ -1,4 +1,4 @@
-"""A program of two modules against a host API (snakehead.build's stub, found upward from it)."""
+"""A program of two modules against a host API (snakehead.toml's stub, found upward from it)."""
 import totals
 from counter import label, share, total
 

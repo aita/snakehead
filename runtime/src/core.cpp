@@ -58,6 +58,59 @@
 #include <ctime>
 #endif
 
+namespace snakehead {
+// -- what make<T>() and the frames share ------------------------------------------------------
+// (by the conditions of SNAKEHEAD_MAKE_IN_PLACE and SNAKEHEAD_WIDE_BY_TABLE: a unit of the module does not see its macros)
+#if !defined(SNAKEHEAD_GC_MINI) && !defined(SNAKEHEAD_GC_STRESS) && !defined(SNAKEHEAD_GC_DEBUG) && !defined(SNAKEHEAD_POISON_FRAMES) \
+    && !defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_GC_STORE_ENTRY)
+namespace detail {
+void* object_cell(std::size_t bytes, const GcType* type, std::size_t offset)
+{
+    snakehead::gc::Heap& heap = snakehead::gc::current_heap();
+    void* p = allocate(heap, bytes);
+    char* at = static_cast<char*>(p) + offset;
+    std::memcpy(at, &type, sizeof type);
+    adopt(heap, p, reinterpret_cast<Object*>(at));
+    return p;
+}
+void* cell_in_place(std::size_t bytes, const GcType* type)
+{
+    snakehead::gc::Heap& heap = snakehead::gc::current_heap();
+    if (snakehead::gc::detail::collecting(heap.state) || type->rescan || type->finalize != nullptr) [[unlikely]]
+        return object_cell(bytes, type, 0);
+    void* p = snakehead::gc::detail::take_cell(heap, bytes);
+    if (p == nullptr) [[unlikely]]
+        return object_cell(bytes, type, 0);
+    ctx().allocations += 1;
+    return p;
+}
+}  // namespace detail
+#endif
+
+#if defined(__GNUC__) && !defined(_MSC_VER) && !defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_GC_MINI)
+namespace shadow {
+void trace_filled(const Frame* f, const WideSlot* slots, std::size_t n, Tracer& t) noexcept
+{
+    const char* const at = reinterpret_cast<const char*>(f);
+    for (std::size_t word = 0; word * 64 < n; ++word) {
+        std::uint64_t bits;
+        std::memcpy(&bits, at + sizeof(Frame) + word * sizeof bits, sizeof bits);
+        for (; bits != 0; bits &= bits - 1) {
+            const WideSlot& s = slots[word * 64 + static_cast<std::size_t>(std::countr_zero(bits))];
+            if (s.trace != nullptr) {
+                s.trace(at + s.offset, t);
+            } else {
+                const Object* o;
+                std::memcpy(&o, at + s.offset, sizeof o);
+                t.mark(o);
+            }
+        }
+    }
+}
+}  // namespace shadow
+#endif
+}  // namespace snakehead
+
 #include "message.hpp"
 
 namespace snakehead {
@@ -255,7 +308,7 @@ void detail::begin_sharing(bool all)
 #if defined(SNAKEHEAD_HOST_KEEPS)
 void detail::sharing_not_declared()
 {
-    fatal(Fatal::host_contract, "begin_sharing() of a program that was built to keep its objects on one thread: say build(host_shares=True) in its snakehead.build");
+    fatal(Fatal::host_contract, "begin_sharing() of a program that was built to keep its objects on one thread: say shares = true in [host] in its snakehead.toml");
 }
 #endif
 
@@ -290,7 +343,7 @@ void detail::other_thread_entered(const Context* c)
     }
     fatal(Fatal::host_contract, "a second thread enters script code: call snakehead::begin_sharing() on the first one before"
 #if defined(SNAKEHEAD_HOST_KEEPS)
-          ", and say build(host_shares=True) in the program's snakehead.build"
+          ", and say shares = true in [host] in the program's snakehead.toml"
 #endif
     );
 }
@@ -351,7 +404,7 @@ void detail::shared_against_proof(snakehead::gc::Object* o) noexcept
     char text[320];
     message(text, "an object of the class ", d != nullptr ? d->name : "?", " becomes any thread's, which the compiler had proven impossible (Thread_types)"
 #if defined(SNAKEHEAD_HOST_KEEPS)
-            ": a host that shares objects says build(host_shares=True) in the program's snakehead.build"
+            ": a host that shares objects says shares = true in [host] in the program's snakehead.toml"
 #endif
     );
     fatal(Fatal::host_contract, text);

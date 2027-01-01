@@ -528,7 +528,7 @@ loads with nothing shared, before the first `start()` and after it.
 - *`b.life -= 1`, then `if b.life <= 0`* is one operation, as in a program without threads (`shadow::update_test_at`).
 - *`len(xs)`* had lost that its answer is a small int, where the shared read's path met the other.
 
-Against the same load without threads, clang 18, `--release --no-debug`, nothing shared; time is the median of four rounds in turn:
+Against the same load without threads, clang 18, `--release --debug=none`, nothing shared; time is the median of four rounds in turn:
 
 | | lcg | entities | tiles | churn | pool |
 |---|---|---|---|---|---|
@@ -603,7 +603,7 @@ The fields of every other class are plain ones, and a store into one asks nothin
 - A field counts as its declaring class's, so that each access of it, through whichever class, is of one kind.
 - **A hole in the proof ends the program**, in a release build too: the type of such a class has an `on_share` that is a fatal error
   naming the class (`snakehead::never_shared`), called before another thread can reach the object. It costs nothing otherwise.
-- **Under a host** that says `build(host_shares=True)` nothing is left out: `Handle::share()` and `begin_sharing()` may share anything.
+- **Under a host** that says `shares = true` in `[host]` nothing is left out: `Handle::share()` and `begin_sharing()` may share anything.
   One that does not say it is refused both where they could (`tests/host_shares_test.py`), and the walk decides as in a stand-alone program.
 
 `tests/cases/threads_unshared.py` has an object for each way to another thread, and `threads_unshared_bound.py` one more; with a rule of the
@@ -637,7 +637,7 @@ walk and no list. A cycle that marks has nothing to trace in it, so it is marked
 promotion added to the counts that all threads share and asked for a step of the collector at the next safe point; now each KiB
 promoted does.
 
-Against no threads, time of a frame (instructions in brackets), clang 18, `--release --no-debug`:
+Against no threads, time of a frame (instructions in brackets), clang 18, `--release --debug=none`:
 
 | | lcg | entities | tiles | churn | pool |
 |---|---|---|---|---|---|
@@ -756,7 +756,7 @@ stopping point and does not block: it spins, and when it gives up it drops the p
 - *A key met on the way* may have left the dict. It is an object that was reachable when the read began, so it is
   there until this thread stops, and following it is safe before the count is looked at.
 
-**Measured**: compiled code, `--release --no-debug`, clang 18, 4 cores (x86-64), 1000 elements read and
+**Measured**: compiled code, `--release --debug=none`, clang 18, 4 cores (x86-64), 1000 elements read and
 written at random places; nanoseconds an operation in each thread with the loop around it (about 10), the median of nine
 runs in turn. The noise with 4 threads and writes is 10 to 20%.
 
@@ -946,7 +946,7 @@ region's objects are promoted and scanned is written by its own thread alone, wh
 of the frames. With 2 MiB promoted between two cycles (or as much as is live, if that is more) a frame of `churn` takes a quarter less time in the middle and a tenth less on average;
 4 MiB gave no more to speak of for more memory, and with 8 the caches hold less of it and it is slower again. What did not help: shorter waits between the marking's steps, and more steps in a host's one.
 
-**All together.** Time of a frame of `bench/host_frames` against no threads, all data shared, before and after (clang 18, `--release --no-debug`, 4 cores, the
+**All together.** Time of a frame of `bench/host_frames` against no threads, all data shared, before and after (clang 18, `--release --debug=none`, 4 cores, the
 quarter from below of 24 runs taken in turn):
 
 | | lcg | entities | tiles | churn | pool |
@@ -1042,7 +1042,7 @@ count, each run fails. ThreadSanitizer does not look into the instruction, so un
 **The question.** Sections 10, 14 and 15 made a shared list's elements cheap to read and to store, and still a stand-alone `tiles` took three times as long as without threads: each read looks at the lock before
 and after, each store says that it is under way. Most of such lists are made once and never change their length again. If one knew that, nothing would be left to ask.
 
-**Built, for lists whose elements are one word, in stand-alone programs and under a host that says `build(host_enters=True)`.** After every 1024 elements that a thread read or stored one by one the long way, it *opens* the list it is at (`open_sometimes`,
+**Built, for lists whose elements are one word, in stand-alone programs and under a host that says `enters = true` in `[host]`.** After every 1024 elements that a thread read or stored one by one the long way, it *opens* the list it is at (`open_sometimes`,
 `begin_opening`):
 
 - *Open*, a shared list shows its length again (`HeapVec`, `size_`), so that an element is read, and a small int, a float or a bool stored, on the way of a list that nobody else reaches. The two are one load with
@@ -1061,7 +1061,7 @@ threads asked for were closed (and eight).
 *What a program may see.* Nothing else than before: each element is read and stored in one piece, in the order of release and acquire, and an operation on the whole list is of one moment.
 
 **Under a host only if it says so** (decided, 2026-12-30). The host's main thread may use the program's objects outside its entries (docs/hosts.md), where it comes to no safe point: whether it is at an element
-nobody could know. With `build(host_enters=True)` the host promises that it does not, and lists are opened. Its steps of the collector between two entries look at open lists all the same, so
+nobody could know. With `enters = true` in `[host]` the host promises that it does not, and lists are opened. Its steps of the collector between two entries look at open lists all the same, so
 who closes one waits for the end of such a step (`Record::collects`). A host that opens or closes a list outside its entries is stopped with a fatal error; a mere read or store there nobody sees.
 Times of `bench/host_frames`, whose host says it, a second thread there, us a frame before and after: `tiles` 69 and 30, `pool` 6.2 and 5.2, `lcg` 60 and 49, `entities` 20 and 18.
 

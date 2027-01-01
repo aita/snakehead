@@ -192,7 +192,7 @@ So this does not wait for stage 8. It does want stages 1 to 3, H1 and the record
 
 **Diagnostics** are of three kinds:
 
-- *Of the unit alone*: kept with tag, place and text, **whether the options show it or not**, and filtered when shown. So `--pedantic` and `warnings(...)` are in no key. (Today a warning is dropped where it is found if its tag is off, so `Diag.warn` has to change.)
+- *Of the unit alone*: kept with tag, place and text, **whether the options show it or not**, and filtered when shown. So `--pedantic` and `[lints]` are in no key. (Today a warning is dropped where it is found if its tag is off, so `Diag.warn` has to change.)
 - *Of the whole program* ("never called", recursion, SC's obligations): only the facts are kept, and the final pass says them.
 - *Errors*: a unit that fails is kept too, with its error, or a second `check` of a broken program would cost all of it again. Its users are not checked, as today.
 
@@ -290,7 +290,7 @@ A plain consequence for S4 of build-speed.md: the common instances (`list[int]`,
 
 With the modes a loaded module is in the mode it says, as any module, and its own hints are read by that mode (TO 5.2, 8); in the REPL too it keeps the mode it was built in, and TO 8's border is between it and what is typed (TO 9, as `claude/05-shared-bytecode` has it). Today a loaded module is compiled alone, as dynamic code with its hints taken off, since "the program's types are not known there" (loading.md, 9, item 2), and the image has no hash of an interface. The shape is what is missing there:
 
-- **What the program gives out**: `snakehead build` of a program with `register=` writes, beside it, the **shapes of the registered modules**, with nothing private, no body and no facts: `app.exports` (the name is open). It is what an author of plug-ins gets from the program's author, and holds no source.
+- **What the program gives out**: `snakehead build` of a program with `modules` in `[exports]` writes, beside it, the **shapes of the registered modules**, with nothing private, no body and no facts: `app.exports` (the name is open). It is what an author of plug-ins gets from the program's author, and holds no source.
 - **`snakehead build --lib --vm --against app.exports plug.py`** then reads the program's types:
   - *first use, no change of the image's form*: errors are found when the plug-in is compiled: a name that is not there, a wrong number of arguments, a type that never fits. The code stays dynamic code, and conversion at the call stays as it is.
   - *second, later*: calls without a search by name, and hints that are kept. That puts assumptions into the image, so it must carry **the digest of each name it uses** (a function's signature, a class's shape), not of the whole module: a program that only adds something still takes old plug-ins. A digest that differs gives the `ImportError` that loading.md, section 3, planned, or the dynamic way for that name.

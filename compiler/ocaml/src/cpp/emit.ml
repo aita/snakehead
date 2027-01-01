@@ -209,12 +209,14 @@ let room_at indent = max 30 (width - indent)
 
 (* Where [text] may be broken so that its first line has at most [room] columns: the place where the rest starts. The
    one outside the most brackets, the last of those; an operator's and an opening bracket's count as further in than
-   a comma's, and so does one that leaves a short line. Without one that fits, the first past the room. *)
-let break_at ~room text =
-  let n = String.length text in
+   a comma's, and so does one that leaves a short line. Without one that fits, the first past the room. The text is the
+   one from [base] on, and the places are counted from there. *)
+let break_at ~room text base =
+  let n = String.length text - base in
+  let at i = text.[base + i] in
   let best = ref None and past = ref None in
   let depth = ref 0 and angles = ref 0 and quote = ref false and fin = ref false in
-  let is_at p s = p + String.length s <= n && String.sub text p (String.length s) = s in
+  let is_at p s = p + String.length s <= n && String.sub text (base + p) (String.length s) = s in
   (* [upto]: the end of the line; [from]: the start of the rest *)
   let place upto from cost =
     if upto > 0 && from < n && not (is_at from "[[") then
@@ -227,20 +229,20 @@ let break_at ~room text =
       else if !past = None then past := Some (0, upto, from) in
   let i = ref 0 in
   while not !fin && !i < n do
-    let c = text.[!i] in
+    let c = at !i in
     (if !quote then (if c = '\\' then incr i else if c = '"' then quote := false)
      else
        match c with
        | '"' -> quote := true
-       | '\'' when !i + 2 < n && text.[!i + 1] <> '\\' && text.[!i + 2] = '\'' -> i := !i + 2
-       | '\'' when !i + 3 < n && text.[!i + 1] = '\\' && text.[!i + 3] = '\'' -> i := !i + 3
+       | '\'' when !i + 2 < n && at (!i + 1) <> '\\' && at (!i + 2) = '\'' -> i := !i + 2
+       | '\'' when !i + 3 < n && at (!i + 1) = '\\' && at (!i + 3) = '\'' -> i := !i + 3
        | '(' | '{' | '[' ->
          incr depth;
          if c <> '[' then place (!i + 1) (!i + 1) 2
        | ')' | '}' | ']' -> decr depth
-       | '<' when !i > 0 && is_ident_char text.[!i - 1] -> incr angles
-       | '>' when !angles > 0 && text.[!i - 1] <> '-' -> decr angles
-       | (',' | ';') when !i + 1 < n && text.[!i + 1] = ' ' -> place (!i + 1) (!i + 2) 0
+       | '<' when !i > 0 && is_ident_char (at (!i - 1)) -> incr angles
+       | '>' when !angles > 0 && at (!i - 1) <> '-' -> decr angles
+       | (',' | ';') when !i + 1 < n && at (!i + 1) = ' ' -> place (!i + 1) (!i + 2) 0
        | ' ' ->
          if is_at !i " // " then (place !i (!i + 1) 0; fin := true)
          else if is_at !i " && " || is_at !i " || " then place (!i + 3) (!i + 4) 1
@@ -259,18 +261,18 @@ let break_at ~room text =
 let wrap ~indent text =
   let n = String.length text in
   let pad = String.make further ' ' in
-  let rec go ~first text =
-    let n = String.length text in
+  (* (the rest is not copied for each line: a table's text may have megabytes) *)
+  let rec go acc base =
+    let first = base = 0 in
+    let left = n - base in
+    let line k = let t = String.sub text base k in if first then t else pad ^ t in
     let room = room_at (indent + if first then 0 else further) in
-    let whole = if first then text else pad ^ text in
-    if n <= room || starts "//" text then [ whole ]
+    if left <= room || (left >= 2 && text.[base] = '/' && text.[base + 1] = '/') then List.rev (line left :: acc)
     else
-      match break_at ~room text with
-      | None -> [ whole ]
-      | Some (upto, from) ->
-        let line = String.sub text 0 upto in
-        (if first then line else pad ^ line) :: go ~first:false (String.sub text from (n - from)) in
-  if n <= room_at indent || starts "//" text || starts "#" text then [ text ] else go ~first:true text
+      match break_at ~room text base with
+      | None -> List.rev (line left :: acc)
+      | Some (upto, from) -> go (line upto :: acc) (base + from) in
+  if n <= room_at indent || starts "//" text || starts "#" text then [ text ] else go [] 0
 
 (* A comment's line, broken at a space where it is long. *)
 let wrap_comment ~indent text =

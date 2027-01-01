@@ -15,7 +15,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/ocaml/src/semantic/total_ordering.ml` | `functools.total_ordering`: the orders a class lacks, written from one it has as methods of its body |
 | `compiler/ocaml/src/syntax/made.ml` | the names of what the compiler puts beside a definition (a default, a decorator's argument, a class's attribute, a cache), made and taken apart: the REPL tells the definitions of one name apart by them |
 | `compiler/ocaml/src/syntax/memo.ml` | `functools.cache` and `lru_cache`: the lookup written into the module (types.md, "Decorators") |
-| `compiler/ocaml/src/semantic/` | the loader (`front.ml`: modules, imports, reachability), the checker, definite assignment, effects (raises, faults, allocation), escapes, side-effect levels (`levels.ml`), `snakehead.build` (`project.ml`) |
+| `compiler/ocaml/src/semantic/` | the loader (`front.ml`: modules, imports, reachability), the checker, definite assignment, effects (raises, faults, allocation), escapes, side-effect levels (`levels.ml`), `snakehead.toml` (`project.ml`) |
 | `compiler/ocaml/src/semantic/host_spans.ml` | the arguments of a host function's `*args` and `T \| list[T]` parameters, as they are evaluated and as the VM gives them (hosts.md) |
 | `compiler/ocaml/src/semantic/hold.ml` | once after the checker, in a program with `:=`: an operand that a later operand's `:=` would change is taken into a temporary, so that no analysis or lowering needs to know of the order |
 | `compiler/ocaml/src/semantic/passes.ml` | the passes after the checker, over the whole program in a stated order (`Passes.analyse`): generic functions whose instances have no end (`instances.ml`), definite assignment, the fields that may be read before they are set (`unset.ml`), raises and faults, escapes, the claims and the effect rules, side-effect levels, then the restrictions that depend on how the lowering writes C++ |
@@ -85,7 +85,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/ocaml/src/lower/dyn_conv.ml`, `dyn_tables.ml`, `known_classes.ml`, `reflect_tables.ml` | dynamic code's conversions and class tables, the classes a place asks for by name; reflection's tables |
 | `compiler/ocaml/src/lower/protocol_cpp.ml`, `structural.ml`, `ffi_cpp.ml` | Protocols; what NamedTuples, TypedDicts and Protocols add to a class; snakehead.ffi's wrappers |
 | `compiler/ocaml/src/lower/module_order.ml` | the order of a module's definitions in C++, prototypes, forward declarations |
-| `compiler/ocaml/src/lower/register_cpp.ml` | a program's functions and classes by name for a host (`build(register=...)`): each module's record and `<program>_register.cpp`, which gathers them, as `snakehead/program.hpp` declares them; the classes' tables are `dyn_tables.ml`'s, those of dynamic code |
+| `compiler/ocaml/src/lower/register_cpp.ml` | a program's functions and classes by name for a host (`modules` in `[exports]`): each module's record and `<program>_register.cpp`, which gathers them, as `snakehead/program.hpp` declares them; the classes' tables are `dyn_tables.ml`'s, those of dynamic code |
 | `compiler/ocaml/src/lower/decls.ml` | functions, closures, generators' structs, classes, constants, the module and its entry point |
 | `compiler/ocaml/src/vm/` | the register VM's back end ([design/microcontroller.md](design/microcontroller.md)): the HIR as an image (`vmgen.ml`), small functions in the place of their calls (`inline.ml`), the table of places and the profile made with it (`places.ml`, `seen.ml`: [design/bytecode-aot.md](design/bytecode-aot.md), 5.2), the VM's natives (`natives.def`, `natives.ml`), the glue of host calls (`host_glue.ml`), the REPL's chunks (`chunk.ml`, `repl_chunk.ml`) |
 | `compiler/ocaml/src/formal/`, `compiler/ocaml/formal/`, `formal/` | the checks extracted from the proofs, the program that runs them (`snakehead-formal`), and the proofs (formal/README.md) |
@@ -365,7 +365,7 @@ python tests/build_kinds_test.py [--kind bundle] [--kind wasm] [--vm-cases] [--p
 python tests/pack_test.py                           # snakehead build --pack: an .AppImage of each kind, moved and run; what is in it; an .app's files (no Mac runs it); the errors
 python tests/hash_seed_test.py [--cc gcc] [--no-vm]  # the secret of the hashes: SNAKEHEAD_HASH_SEED against PYTHONHASHSEED, a bad value, children, threads, --hash-seed
 python tests/log_env_test.py [--cc gcc] [--no-vm]    # snakehead.log under SNAKEHEAD_LOG, NO_COLOR and a terminal: a built program and the VM against CPython
-python tests/notices_test.py [--cc clang] [--cc wasm]  # THIRD-PARTY-NOTICES.txt beside a built program: the runtime's, then notices(...) files
+python tests/notices_test.py [--cc clang] [--cc wasm]  # THIRD-PARTY-NOTICES.txt beside a built program: the runtime's, then notices in [host] files
 python tests/native_test.py [--fetch]                # the C libraries of zlib and sqlite3: each --c-libs mode, none there, a wrong archive, the notices, the VM
 python tests/cache_test.py [--cc msvc] [--modules]  # the build cache recompiles exactly what each edit concerns
 python tests/lexer_test.py [--compiled] [--stdlib]  # compiler/python/syntax/lexer.py: its tokens and errors against lexer.ml's
@@ -399,6 +399,8 @@ python tests/mypy_test.py                           # mypy --strict: support pac
 python tests/demos_test.py                          # demos/: snakehead check and mypy --strict (nothing is run)
 python tests/cycles_test.py                         # tests/cycles: import cycles, by check, by cpp and by CPython
 python tests/warnings_test.py                       # tests/warnings: exactly the warnings expected
+python tests/toml_test.py [--random N]              # the compiler's reader of TOML against CPython's tomllib
+python tests/project_file_test.py                 # snakehead.toml and [tool.snakehead]: what each table says, which file is read, the errors
 python tests/source_options_test.py [--no-build]    # an option in the comment at a file's top is what it is on the command line; its errors, and what an imported module demands
 python tests/pedantic_test.py [--update]            # tests/pedantic: what --pedantic and the options of the tags give, and that the C++ does not depend on them
 python tests/output_test.py                         # what print() of a built program writes, byte for byte, and when

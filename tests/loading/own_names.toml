@@ -1,0 +1,4 @@
+# The program of tests/loading/own_names_app.py.
+
+[exports]
+modules = ["own_names"]

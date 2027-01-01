@@ -30,7 +30,7 @@ OCAML = BUILT / "src" / "cli" / "main.exe"
 # The compiler's libraries (compiler/ocaml/src), all of them
 LIBRARIES = ("syntax", "h1", "hir", "semantic", "opt", "cpp", "lower", "fmt", "hirjson", "host", "vm", "driver", "term", "cli")
 # The Python that stands in place of a module: the system, the parser's tokens, what is kept between two programs
-GIVEN = {"Host_unix": "host_unix.py", "Kept_same": "kept_same.py", "Library_bytes": "library_bytes.py", "Pygram": "pygram.py"}
+GIVEN = {"Host_unix": "host_unix.py", "Kept_same": "kept_same.py", "Library_bytes": "library_bytes.py", "Pygram": "pygram.py", "Workers": "workers.py"}
 STACK = 1 << 30
 
 
@@ -63,7 +63,7 @@ def translate(out: Path) -> None:
     parser = f"syntax/polypact_pygram.py={ROOT / 'compiler' / 'python' / 'syntax' / 'pygram.py'}+{runtime / 'pygram_loop.py'}"
     places = [a for lib in LIBRARIES for objects in sorted((BUILT / "src" / lib).glob(".*objs/byte")) for a in ("-I", f"{lib}={objects}")]
     run([BUILT / "tools" / "python_of_ocaml" / "src" / "main.exe", *given, "--copy", parser, *places, "--runtime", runtime / "ocaml_rt.py", "-o", out, "all"])
-    for file in (runtime / "snakehead.py", runtime / "snakehead.build", *(runtime / "host").glob("snk_os.*")):
+    for file in (runtime / "snakehead.py", runtime / "snakehead.toml", *(runtime / "host").glob("snk_os.*")):
         shutil.copy(file, out)
     # (it reads the runtime as a C++ module, which neither clang 20 with MSVC's headers nor Xcode's clang does: so the CI translates on Linux)
     run([OCAML, "stubgen", "snk_os.snkstub"], cwd=out, quiet=True)
@@ -105,7 +105,7 @@ def main() -> None:
     if o.translate or o.check:
         return
     # (each method compiled once, in its module: the build without link-time optimisation would write it in every one)
-    compiled = ["--cc", o.cc, "--release", "--no-debug", "--separate-methods", f"--size={o.size}", "-j", str(o.jobs)]
+    compiled = ["--cc", o.cc, "--release", "--debug=none", "--separate-methods", f"--size={o.size}", "-j", str(o.jobs)]
     form = ["--vm"] if o.vm else ["--vm", "--standalone"] if o.standalone else compiled
     step("build", lambda: run([OCAML, "build", program, *form, "--build-dir", out / "build"], more={} if o.lto else {"SNAKEHEAD_LTO": "0"}))
     # (the newest that the build wrote: DIR/<toolchain>-<profile>/, DIR/bundle-<system>/, DIR/bytecode/)

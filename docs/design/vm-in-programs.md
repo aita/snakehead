@@ -118,7 +118,7 @@ same three. A list that is lent (`dyn::lend`) has another type in its header and
 
 ### The rest
 
-**In the product.** `Driver.Exports` writes one more module of dynamic code into the program: a function for each module that `register=` names, which
+**In the product.** `Driver.Exports` writes one more module of dynamic code into the program: a function for each module that `modules` in `[exports]` names, which
 gives a name's value as dynamic code reads it, and a call that hands the function to the VM (`importlib._provide`). So nothing in the C++ back end knows of
 loading, but for one conversion: an `Any` becomes a typed `Callable` (`dyn::to_callable`), in such a program alone. A function, a class or a constant is
 asked for once, a variable at each read. The program's first module imports it before all others, since one of them may load a module at its top; so it imports none of
@@ -141,7 +141,7 @@ an object raises the TypeError at the call, where CPython raises at the first us
 
 **What a program pays.** One that imports no `importlib.import_module` links none of it: no VM, no check, no
 class tables that it does not have today. One that does: 3.0 MB more of text in the release profile (0.37 to 3.35 MB for a small program), the JIT with it,
-and the tables of the classes in the modules that it exports (`register=`). The first build compiles the VM, about 45 seconds.
+and the tables of the classes in the modules that it exports (`modules` in `[exports]`). The first build compiles the VM, about 45 seconds.
 
 **Speed.** The module's own code runs as fast as in shvm (`bench/vm_jit/dyn.py` as a module: every part within 3%, `dlist` 13.1 against 16.9 ms).
 What crosses costs more, as each name is looked up by its text (release profile, ns, against CPython's): a call of the module's function by the program 83 (19), of

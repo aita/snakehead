@@ -1,6 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
 (* The size of int: Python's, of any size (the default), or with --int 64, 32 or native
-   (build(int=...) in the project file) an integer of N bits that wraps, SPEC.md 3.3 and 8.1 item 20:
+   (int in [build] of the project file) an integer of N bits that wraps, SPEC.md 3.3 and 8.1 item 20:
    one mode for the whole program, its modules and the runtime together (docs/design/int-size.md).
    The checker folds constants by it, the lowering writes the write barrier on int stores and the
    machine integers' type by it, and the driver compiles every unit with SNAKEHEAD_INT_BITS N. *)

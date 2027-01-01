@@ -274,7 +274,7 @@ def main() -> int:
     # it): both succeed, and the builds after them find the cache as the last one left it
     procs = [subprocess.Popen([str(args.snakehead), "build", str(src), "--cc", args.cc, "--build-dir", str(out), *form, *extra],
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=sp_env)
-             for extra in ([], ["--no-debug"])]
+             for extra in ([], ["--debug=none"])]
     for proc, what in zip(procs, ("with debug information", "without")):
         stdout, stderr = proc.communicate()
         got = run_exe(stdout.strip().splitlines()[-1]) if proc.returncode == 0 else None
@@ -775,11 +775,11 @@ def main() -> int:
         failed += 1
         print(f"FAIL -j 3 printed {parallel}, -j 1 {serial}")
     # the project's defines= are part of every key: another list compiles the program's files again
-    project = work / "defines.build"
+    project = work / "defines.toml"
     with_project = [*form, "--project", str(project)]
     for what, defines, again in (("a build with defines=", '"CACHE_TEST=1"', True), ("the same defines=", '"CACHE_TEST=1"', False),
                                  ("another define", '"CACHE_TEST=2"', True), ("no define", "", True)):
-        project.write_text(f"build(defines=[{defines}])\n", encoding="utf-8")
+        project.write_text(f"[host]\ndefines = [{defines}]\n", encoding="utf-8")
         compiled, linked, exe, elapsed = build(args.snakehead, args.cc, chain_app, work / "build-defines", env, with_project)
         rows.append(f"| {what} | {', '.join(sorted(compiled)) or 'nothing'} | {'yes' if linked else 'no'} | {elapsed:.2f} |")
         # the runtime aside: the header form precompiles its headers once per list of defines
