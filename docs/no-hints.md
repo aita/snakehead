@@ -196,6 +196,12 @@ cannot make a type of (`n: range`) counts as none there, and so does that of a n
 (`words: list[list[bytes]]`, given a list whose items' type only the run knows). Any other keeps its meaning: `x: float` converts an int, one that the
 program contradicts (`n: int = "a"`) is an error, and a value of another type that only the run shows is a TypeError.
 
+In a program that loads modules while it runs, a hint that binds and says the items of a list (`rows: list[list[int]]`, `by: dict[str, list[int]]`) counts as none
+too where such a module may get at that list: a `list[int]` would be a copy of the list that the module has. Inside a `Callable[[list[int]], int]` that list alone becomes an `Any`.
+One that went still says what to expect: a list made there is stored by what its items are until another value goes in, and loops over it are as fast. Hints that name a type
+parameter (`list[T]`) stay, as does that of a name whose list a typed module is given and keeps; and all of them do where the program compiles with them alone.
+`snakehead check --report=types` names every hint that was dropped, and why.
+
 ## Making them fast
 
 An `Any` costs time: each operation on it looks at the value's type first, and numbers in it are not held

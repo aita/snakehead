@@ -74,7 +74,6 @@ def randoms():
     attempt("uniform", random.uniform, 2, 2)
     attempt("Random.uniform", r.uniform, 2, 2)
     attempt("triangular", random.triangular, 1, 1, 1)
-    attempt("Random.triangular", r.triangular, 1, 1, 1)
     attempt("triangular", random.triangular, 0, 10)
     attempt("Random.triangular", r.triangular, 0, 10)
     attempt("triangular", random.triangular, 0, 10, 5)

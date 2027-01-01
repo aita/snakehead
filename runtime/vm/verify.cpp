@@ -49,7 +49,7 @@ constexpr NativeRule native_rules[] = {
     {"bytearray.new", ">A"}, {"bytearray.of_count", "i>A"}, {"bytearray.of_ints", "J>A"}, {"bytearray.of_view", "B>A"},
     {"bytes.fromhex", "s>M"}, {"bytes.new", ">M"}, {"bytes.of_count", "i>M"}, {"bytes.of_ints", "J>M"}, {"bytes.of_view", "B>M"},
     {"chr", "i>s"}, {"decline", ">b"}, {"divmod_f", "ff>f"},
-    {"dyn.hand", "ai>a"}, {"dyn.handed", "a>a"}, {"dyn.has_vars", "a>b"}, {"dyn.known_vars", "a>a"}, {"dyn.module_is", "as>b"}, {"dyn.note_ordered", "a>n"}, {"dyn.note_vars", "a>n"},
+    {"dyn.hand", "ai>a"}, {"dyn.holds_list", "ai>b"}, {"dyn.typed_list_of", "ai>a"}, {"dyn.handed", "a>a"}, {"dyn.has_vars", "a>b"}, {"dyn.known_vars", "a>a"}, {"dyn.module_is", "as>b"}, {"dyn.note_ordered", "a>n"}, {"dyn.note_vars", "a>n"},
     {"dyn.own_names", "a>b"}, {"dyn.set_vars", "aa>b"}, {"dyn.bump", "aaa>n"},
     {"encode_ascii", "s>M"}, {"encode_latin1", "s>M"}, {"encode_named", "sss>M"},
     {"dyn.chain", "a>a"}, {"dyn.heap_down", "aiib>b"}, {"dyn.heap_up", "aib>b"},
@@ -1276,6 +1276,13 @@ struct Verifier {
         return e;
     }
     // ... of one of a fixed width, whose kind the instruction names (a tuple's type says none)
+    // (LGETV's and LSETV's of an Any)
+    std::uint32_t number_item(std::uint32_t word) const
+    {
+        const std::uint32_t t = type_of_word(word & ~any_list);
+        need(of(t).tag == T_INT || of(t).tag == T_FLOAT, "an item of another type than an int or a float");
+        return t;
+    }
     std::uint32_t narrow_elements(std::uint32_t reg, std::uint32_t kind) const
     {
         const std::uint32_t e = elements(reg, nothing);
@@ -2217,10 +2224,20 @@ bool Verifier::step(std::uint32_t ins, std::uint32_t here, std::uint32_t next)
         return true;
     case LGETV:
         want(c, T_INT);
+        if ((w & any_list) != 0) {
+            want_any(b);
+            write(a, value_of(number_item(w)));
+            return true;
+        }
         write(a, value_of(narrow_elements(b, w)));
         return true;
     case LSETV:
         want(b, T_INT);
+        if ((w & any_list) != 0) {
+            want_any(a);
+            want_type(c, number_item(w));
+            return true;
+        }
         want_type(c, narrow_elements(a, w));
         return true;
     case LAPPENDV: want_type(b, narrow_elements(a, w)); return true;
@@ -2455,7 +2472,8 @@ bool Verifier::step(std::uint32_t ins, std::uint32_t here, std::uint32_t next)
     case DYNTO: {
         want_any(b);
         const std::uint32_t t = type_of_word(w);
-        need(converts(t) && c < given_ways, "an Any read as a type that proves too little");
+        need(converts(t) && c <= given_ways,   // (the last: a loop's)
+             "an Any read as a type that proves too little");
         // (a loaded module's conversion takes no generator but one whose values are Anys: dynamic.inc, dyn_to)
         write(a, of(t).tag == T_GEN ? Val{V_GEN, s_any + 1, std::int64_t{s_any} + 1} : value_of(t));
         return true;

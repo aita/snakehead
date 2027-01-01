@@ -57,7 +57,7 @@ from __future__ import annotations
 import math as _math
 import sys as _sys
 from collections.abc import Iterable
-from typing import Any, Final, overload
+from typing import Any, Final
 
 from snakehead.pragma import cpp
 from snakehead.types import i64, narrow, u32, u64
@@ -98,10 +98,6 @@ def _range_length(start: int, stop: int, step: int) -> int:
         raise ValueError("range() arg 3 must not be zero")
     n = (stop - start + step - 1) // step if step > 0 else (start - stop - step - 1) // -step
     return n if n > 0 else 0
-
-
-def _float(x: int | float) -> float:
-    return x if isinstance(x, float) else float(x)
 
 
 class Random:
@@ -403,18 +399,8 @@ class Random:
         """Get a random number in the range [a, b) or [a, b] depending on rounding."""
         return a + (b - a) * self.random()
 
-    @overload
-    def triangular(self, low: float = 0.0, high: float = 1.0, mode: float | None = None) -> float: ...
-    @overload
-    def triangular(self, low: int | float, high: int | float, mode: int | float | None) -> int | float: ...  # type: ignore[overload-cannot-match]  # (to mypy an int is a float)
-    def triangular(self, low: int | float = 0.0, high: int | float = 1.0, mode: int | float | None = None) -> int | float:
+    def triangular(self, low: float = 0.0, high: float = 1.0, mode: float | None = None) -> float:
         """Triangular distribution."""
-        if mode is not None and _float(low) == _float(high):   # (the argument as it is given)
-            self.random()
-            return low
-        return self._triangular(_float(low), _float(high), None if mode is None else _float(mode))
-
-    def _triangular(self, low: float, high: float, mode: float | None) -> float:
         u = self.random()
         if mode is None:
             c = 0.5

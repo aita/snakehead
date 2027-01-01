@@ -305,6 +305,7 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - `x in b` of a bytearray `b` that `x.__index__()` resizes: CPython refuses the resize inside the test and then raises
   TypeError; here it is done, and the test goes on with the resized bytearray. (`b.find()`, `b.insert()`, `b[x]` and
   the others are CPython's.)
+- The method `triangular()` of a `random.Random` gives a float where `low == high` too; CPython gives `low` itself, an int if it was one. The function `random.triangular()` does so in python mode.
 - The random secret of a str's and a bytes' hash is fixed by `SNAKEHEAD_HASH_SEED`, not by CPython's `PYTHONHASHSEED`, whose values it takes and
   gives the same hashes for. It is read at the first hash of a str or a bytes: a bad value does not stop a program that makes none. A build for a microcontroller or
   WebAssembly has the seed 0 and reads no variable ([Options](options.md#the-seed-of-the-hashes)).
@@ -397,6 +398,8 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   - it changes it, and the list could be seen meanwhile or is not what it was: a `TypeError` where it is given. So where
     the function keeps it too or may run dynamic code, where dynamic code calls it by a name of any type, where the same
     list is given twice, where its items are lists, and where an int in it became a float of a `list[float]`.
+
+  Not in the dynamic code of a program that loads modules, where the hint of a list that such a module may have counts as none ([no hints](no-hints.md#hints-in-dynamic-code)): there this is so where typed modules are given such a list.
 
   Each error says what to do: give the variable the hint (`xs: list[int] = ...`), or give typed code `list(xs)`.
   These refuse programs that no difference would have shown in: the compiler does not know that nobody looks at `xs` again.

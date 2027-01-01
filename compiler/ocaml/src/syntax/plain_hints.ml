@@ -255,6 +255,12 @@ let module_ ?(keeps = fun _ -> false) (m : A.module_) : A.module_ =
       | Some block when not (List.exists (fun n -> Implicit_import.reads n (List.filter (fun t -> W.type_checking_block t = None) body)) (List.concat_map W.import_names block)) -> []
       | _ -> [ s ]) body in
   let body = List.map (Ctxmgr.map_stmt expr) body in
+  (* (`Rows = list[Row]` of a `type Row = ...`: an alias, which no hint says any more, and as a value it would read an alias) *)
+  let body = List.fold_left (fun (names, out) (s : A.stmt) -> match s.s with
+      | A.AnnAssign ({ desc = A.Name n; _ }, { desc = A.Name "TypeAlias"; _ }, Some _, _) -> (n :: names, s :: out)
+      | A.Assign ([ ({ desc = A.Name n; _ } as t) ], v) when List.exists (fun n -> W.exists_expr (fun e -> e.A.desc = A.Name n) v) names && W.type_alias body s <> None ->
+        (n :: names, { s with s = A.AnnAssign (t, A.mk (A.Name "TypeAlias") A.no_loc, Some v, true) } :: out)
+      | _ -> (names, s :: out)) ([], []) body |> snd |> List.rev in
   let body = if !used_any && not (Implicit_import.binds "Any" body) then Implicit_import.add ~m:"typing" "Any" body else body in
   { A.body = if !used_order then Implicit_import.add ~m:"_dyn_dataclasses" ~as_:"_snk_dataclass_order" "_order" body else body }
 

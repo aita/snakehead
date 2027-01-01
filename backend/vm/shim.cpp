@@ -9,6 +9,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <ctime>
+#include <sys/mman.h>
 
 namespace py = snakehead;
 static constexpr const char* snk_file_ = "shim.cpp";
@@ -18,6 +19,28 @@ static bool started = false;
 // every name but the last functions' here
 extern "C" int __cxa_atexit(void (*)(void*), void*, void*) noexcept { return 0; }
 extern "C" int atexit(void (*)()) noexcept { return 0; }
+
+// What the files here do before main, in a section that build.py gives another name, so that the program does not do it: a runtime that starts takes a
+// range of addresses for its heap, and no run without MIR's JIT has to have room for two. False: there is none for this one (ulimit -v), and nothing is compiled.
+extern "C" {
+using Starts = void (*)();
+[[gnu::weak, gnu::visibility("hidden")]] extern Starts const __start_mir_starts[];
+[[gnu::weak, gnu::visibility("hidden")]] extern Starts const __stop_mir_starts[];
+}
+static bool start_runtime()
+{
+    static const bool there = [] {
+        constexpr std::size_t least = (std::size_t{1} << 30) + (std::size_t{1} << 16);   // (gc/space.inc, reserve_space)
+        void* const p = mmap(nullptr, least, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
+        if (p == MAP_FAILED)
+            return false;
+        munmap(p, least);
+        for (const Starts* f = __start_mir_starts; f != __stop_mir_starts; ++f)
+            (*f)();
+        return true;
+    }();
+    return there;
+}
 
 static void start()
 {
@@ -59,6 +82,8 @@ static void fill(py::list<py::Int>& to, const T* from, std::size_t n)
 extern "C" [[gnu::visibility("default")]] long snkmir_open(const unsigned char* bytes, std::size_t size)
 {
     long n = -1;
+    if (!start_runtime())
+        return n;
     if (kept() != nullptr) {
         keep(0);
         keep(bytes, size);
