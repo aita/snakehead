@@ -852,7 +852,7 @@ and names_read ~note (body : A.stmt list) =
     List.iter (List.iter stmt) (W.blocks st) in
   List.iter stmt body
 
-let lone_values ~barred (body : A.stmt list) : (A.loc, unit) Hashtbl.t =
+let lone_values ~barred (body : A.stmt list) : (A.loc * string, unit) Hashtbl.t =
   let out = Hashtbl.create 2 in
   let times = Hashtbl.create 16 and bad = Hashtbl.create 16 in
   let ban n = Hashtbl.replace bad n () in
@@ -913,7 +913,7 @@ let lone_values ~barred (body : A.stmt list) : (A.loc, unit) Hashtbl.t =
            let rec seen = function
              | (x : A.stmt) :: rest -> (match x.s with A.Assign ([ { desc = A.Name m; _ } ], _) when m = n -> true | _ -> not (binds_it x) && seen rest)
              | [] -> true in
-           if past && seen rest then Hashtbl.replace out st.sloc ()
+           if past && seen rest then Hashtbl.replace out (st.sloc, n) ()
          | A.While (c, a, b) -> let past = past_here && not (reads c) && entry a <> `Read && entry b <> `Read in block ~past a; block ~past:past_here b
          | A.For (_, _, a, b) -> let past = past_here && entry a <> `Read && entry b <> `Read in block ~past a; block ~past:past_here b
          | A.Try _ -> ()
@@ -923,8 +923,9 @@ let lone_values ~barred (body : A.stmt list) : (A.loc, unit) Hashtbl.t =
   List.iter of_name names;
   out
 
-let lone_of : (int, (A.loc, unit) Hashtbl.t) Hashtbl.t = Hashtbl.create 64
-let lone id (l : A.loc) =
+(* (by the name too: what is written out of one statement, an `async for`, has assignments of several names at its place) *)
+let lone_of : (int, (A.loc * string, unit) Hashtbl.t) Hashtbl.t = Hashtbl.create 64
+let lone id n (l : A.loc) =
   let f = fn_of id in
   let found = match Hashtbl.find_opt lone_of f.orig with
     | Some t -> t
@@ -936,7 +937,7 @@ let lone id (l : A.loc) =
           lone_values ~barred:(fun n -> List.mem n taken) b
         | _ -> Hashtbl.create 1 in
       Hashtbl.replace lone_of f.orig t; t in
-  Hashtbl.mem found l
+  Hashtbl.mem found (l, n)
 
 type ctx = { f : int; in_cls : int option; comp : (string * key) list;
              narrow : (string * (atom -> bool)) list;   (** what a test lets through of a local, where the tests holds *)
@@ -3062,7 +3063,7 @@ and stmt_then ctx (st : A.stmt) =
       stmt ctx st;
       let before = ctx in
       let ctx = without ctx in
-      let ctx = match st.s with A.Assign ([ { desc = A.Name n; _ } ], x) -> { ctx with last = (n, (ctx.in_cls = None && lone ctx.f st.sloc, lazy (eval before x))) :: ctx.last } | _ -> ctx in
+      let ctx = match st.s with A.Assign ([ { desc = A.Name n; _ } ], x) -> { ctx with last = (n, (ctx.in_cls = None && lone ctx.f n st.sloc, lazy (eval before x))) :: ctx.last } | _ -> ctx in
       match st.s with
       | A.If (c, a, b) when leaves a <> leaves b ->
         let yes, no = cond ctx c in
@@ -3099,7 +3100,7 @@ and stmt ctx (st : A.stmt) =
   else match st.s with
     | A.Expr { desc = A.Call ({ desc = A.Name n; _ }, _, _); _ } when n = Names.copied -> ()   (* (the classes go nowhere by it) *)
     | A.Expr x -> ignore (ev x)
-    | A.Assign ([ { desc = A.Name n; _ } ], x) when ctx.in_cls = None && lone ctx.f st.sloc ->
+    | A.Assign ([ { desc = A.Name n; _ } ], x) when ctx.in_cls = None && lone ctx.f n st.sloc ->
       let v = ev x in
       (match resolve ctx n with Place k -> Hashtbl.add (s ()).lone_given k v | Builtin _ -> ())
     | A.Assign (ts, x) ->
@@ -3116,7 +3117,15 @@ and stmt ctx (st : A.stmt) =
     | A.AnnAssign ({ desc = A.Name _; loc }, { desc = A.Name "Any"; _ }, Some { desc = A.Constant A.None_; loc = l }, _) when l = loc -> ()   (* (Dynamic's declaration) *)
     | A.AnnAssign (t, ann, x, _) ->
       Option.iter (fun x ->
-          let v = ev x in
+          (* (a value of a class's body, which Class_consts has put beside the class, reads the body's functions) *)
+          let of_body = match t.desc with
+            | A.Name n -> (match Syntax.Made.parts n with
+                | Some (kind, [ c; _ ]) when kind = Syntax.Made.class_const ->
+                  let s = s () in
+                  List.find_opt (fun i -> s.classes.(i).cdef.cname = c && s.classes.(i).cu.cname = u.cname) (List.init s.ncls Fun.id)
+                | _ -> None)
+            | _ -> None in
+          let v = match of_body with Some _ when ctx.in_cls = None -> eval { ctx with in_cls = of_body } x | _ -> ev x in
           class_attribute u t (if annotation u (Some ann) = Unknown then Top else v);
           let a = annotation u (Some ann) in
           if a = Unknown then leave v;
@@ -3242,7 +3251,9 @@ and stmt ctx (st : A.stmt) =
          if not (List.mem id (Hashtbl.find_all table d.fname)) then begin
            Hashtbl.add table d.fname id;
            Hashtbl.add s.methods_named d.fname id;
-           if Hashtbl.mem s.wild_read d.fname || k_.opaque || (k = Setter && Hashtbl.mem s.wild_stored d.fname) then open_fn ~self:true id;
+           (* (the enum module calls these of an Enum's) *)
+           let of_enum = k_.enum && List.mem d.fname [ "_generate_next_value_"; "_missing_" ] in
+           if Hashtbl.mem s.wild_read d.fname || k_.opaque || of_enum || (k = Setter && Hashtbl.mem s.wild_stored d.fname) then open_fn ~self:true id;
            (* (an object of the class is there already: an Enum's members, which its body makes before its methods) *)
            if k_.made then made ~again:true c;
            if Hashtbl.mem s.left c || Hashtbl.mem s.strange c then (lib_uses c; operated c);
