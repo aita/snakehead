@@ -2076,6 +2076,9 @@ void set_generator_closer(const snakehead::gc::Type* type, void (*close)(snakehe
 // on SystemExit; not after a fatal error. A host calls it when it chooses (at script depth 0).
 void close_suspended_generators();
 namespace detail {
+// A suspended generator closed (run: its cleanups run), or only marked finished: for the register VM, which closes its own, and meets
+// those of the C++ that it has loaded.
+void close_kept(snakehead::gc::Object* o, bool run);
 #if defined(SNAKEHEAD_THREADS)
 // A thread's end: the generators its heap holds that nothing reaches any more, suspended where a
 // cleanup waits, closed (threads.cpp); those a shared object holds are not.

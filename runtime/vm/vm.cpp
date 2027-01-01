@@ -9840,19 +9840,34 @@ void close_dropped_gen(GenObj* g)
     ctx().raised = pending;
 }
 
+// A generator that the collector keeps, closed (run) or only finished: the VM's own, or one of compiled C++ (a module of the standard
+// library, or a loaded one)
+void close_any_gen(snakehead::gc::Object* o, bool run)
+{
+    if (o->type == &gen_class.gctype) {
+        auto* g = static_cast<GenObj*>(static_cast<Object*>(o));
+        if (run)
+            close_dropped_gen(g);
+        else
+            finish_gen(g);
+        return;
+    }
+    BaseException* const pending = ctx().raised;
+    ctx().raised = nullptr;
+    snakehead::detail::close_kept(o, run);
+    ctx().raised = pending;
+}
+
 // The generators a collection handed over, each closed while `budget` lasts (counted down),
 // then only finished so that they are freed. How many were taken.
 std::size_t close_handed_over(std::size_t& budget)
 {
     std::size_t n = 0;
     while (snakehead::gc::Object* o = snakehead::gc::take_kept()) {
-        auto* g = static_cast<GenObj*>(static_cast<Object*>(o));
-        if (budget > 0) {
+        const bool run = budget > 0;
+        if (run)
             budget -= 1;
-            close_dropped_gen(g);
-        } else {
-            finish_gen(g);
-        }
+        close_any_gen(o, run);
         n += 1;
     }
     return n;
@@ -9905,7 +9920,7 @@ void close_suspended_at_end()
         if (o == nullptr)
             break;
         budget -= 1;
-        close_dropped_gen(static_cast<GenObj*>(static_cast<Object*>(o)));
+        close_any_gen(o, true);
     }
     snakehead::detail::finalizing_globals = false;
 }
