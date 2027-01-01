@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""--gc moving: no function of the tests' programs, nor of the standard library they use, reads a reference after a collection may have
+"""--gc generational: no function of the tests' programs, nor of the standard library they use, reads a reference after a collection may have
 run that held it in no slot (compiler/ocaml/src/lower/shadow.ml, Moves). The check goes over the C++ that each program is lowered to;
 nothing is compiled. What it finds the compiler makes safe by running no collection in that function, so a finding
 is no wrong program, but one that may hold more memory than it should.
@@ -29,7 +29,7 @@ def main() -> int:
     programs = args.programs or sorted((ROOT / "tests" / "cases").glob("*.py"))[:: args.every]
     with tempfile.TemporaryDirectory() as tmp:
         # (a cache of its own: what the library was lowered to before would say nothing)
-        env = {**os.environ, "SNAKEHEAD_CLANG_FLAGS": "-DSNAKEHEAD_GC_MOVING", "SNAKEHEAD_MOVE_AUDIT": "1", "XDG_CACHE_HOME": tmp}
+        env = {**os.environ, "SNAKEHEAD_CLANG_FLAGS": "-DSNAKEHEAD_GC_GENERATIONAL", "SNAKEHEAD_MOVE_AUDIT": "1", "XDG_CACHE_HOME": tmp}
 
         def lowered(number: int, program: Path) -> tuple[Path, int, str]:
             out = Path(tmp) / "out" / str(number)

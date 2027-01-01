@@ -682,7 +682,7 @@ SNAKEHEAD_INLINE void safe_point_big_with([[maybe_unused]] const Int& made, cons
 #endif
 }
 
-// --gc moving: no safe point takes a step between the two (compiler/ocaml/src/lower/shadow.ml, hold_still), as under an unrooted frame
+// --gc generational: no safe point takes a step between the two (compiler/ocaml/src/lower/shadow.ml, hold_still), as under an unrooted frame
 SNAKEHEAD_INLINE void hold_still() noexcept { snakehead::gc::set_unrooted_frames(snakehead::gc::unrooted_frames() + 1); }
 SNAKEHEAD_INLINE void let_move() noexcept { snakehead::gc::set_unrooted_frames(snakehead::gc::unrooted_frames() - 1); }
 

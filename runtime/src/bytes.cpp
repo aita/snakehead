@@ -49,7 +49,7 @@ std::unordered_map<const void*, int> lent_count;
 
 void count_lent(const Object* o, int change)
 {
-#if defined(SNAKEHEAD_GC_MOVING)
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
     if (change > 0)
         snakehead::gc::keep_still(o);
 #endif

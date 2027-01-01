@@ -955,43 +955,30 @@ same length had pieces up to 0.3 ms too long, but none of milliseconds.
 
 #### Generations
 
-`snakehead build --gc generational` (native builds; the program's own heap, where it has no threads) collects mostly what was made last. Nothing is
-moved and the roots stay exact. It is for a program that keeps much and makes much that dies at once: a compiler, a checker.
-
-- **A mark stays** set after its collection: the object is old. A collection of the young marks from the roots and from the old
-  objects that were stored into since the last one, and sweeps the pages that cells were taken of since. It is due every 8 MiB
-  (`SNAKEHEAD_GC_NURSERY`, in MiB; 0 turns generations off).
-- **The barrier** notes the holder of each store, one word in a buffer, whatever it is (`snakehead::gc::changed`); the collection
-  looks at which of them are old. It is paid by every store of a reference, so a program that stores much and keeps little is slower with it.
-- **With less than 8 MiB live** (`SNAKEHEAD_GC_OLD_FROM`) every collection is of the whole heap, as without generations: such a
-  heap is young as a whole. One of the whole heap also comes once what lives is three times what it was after the last.
-- **It is in steps too**, of 0.1 ms. What is made while a mark is under way is not marked, or it would be old before its time: it
-  comes from pages the sweep passes by, and is traced once it is built. An old object that refers to such a one is noted for the next collection.
-- **A page less than half free** waits for a collection of the whole heap: its runs are short.
-- `SNAKEHEAD_GC_REPORT=1` prints what it did at the program's end; `SNAKEHEAD_GC_VERIFY=1` holds each mark against one of the whole heap,
-  and ends the program where one missed an object (`tests/corpus_test.py --gc-generational`).
-- A program with threads, a job's heap and the register VM have the incremental collector.
-
-Measurements, and the ways it was compared with: [design/short-lived.md](design/short-lived.md).
-
-#### Moving the young
-
-`snakehead build --gc moving` (native builds; the program's own heap, where it has no threads) is the collector above, but that it copies what lives of the
-objects made last into pages of old ones, so that the next ones are made in empty pages again. The roots are exact as ever. A checker that keeps much took 0.7 times the
-default collector's time and memory; small programs that keep little took 1.3 times its time: it is for the first kind alone.
+`snakehead build --gc generational` (native builds; the program's own heap, where it has no threads) collects mostly what was made last, and copies what lives of it
+into pages of old objects, so that the next ones are made in empty pages again. The roots stay exact. It is for a program that keeps much and makes much that dies at
+once, a compiler or a checker: a checker took 0.7 times the default collector's time and memory. Small programs that keep little took 1.3 times its time.
 
 - **What a root refers to stays where it is**: a slot of the shadow stack is a copy that the program never reads back. So do large objects, those with a
   finalizer, generators, closures and tracebacks. Everything else that is young and reached is copied, and the field it was reached through is changed
   (`Tracer::edge`, as for the mini collector's compaction).
-- **A collection of the young is done at once**, some milliseconds; one of the whole heap is in steps and moves nothing. For short pauses take the default.
+- **A collection of the young** begins at the roots and at the old objects that were stored into since the last one. It is due every 8 MiB (`SNAKEHEAD_GC_NURSERY`, in
+  MiB; 0 turns generations off), and done at once, in some milliseconds. For short pauses take the default collector.
+- **One of the whole heap** moves nothing and is in steps, of 0.1 ms. It comes once what lives is three times what it was after the last, or three
+  times 8 MiB where that was less (`SNAKEHEAD_GC_OLD_FROM`). What is made while its mark is under way is not marked, or it would be old before its time:
+  it comes from pages the sweep passes by, and is traced once it is built.
+- **The barrier** notes the holder of each store, one word in a buffer, whatever it is (`snakehead::gc::changed`); the collection looks at which of them are old.
+  It is paid by every store of a reference, so a program that stores much and keeps little is slower with it.
 - **Every function's C++ is checked** as it is made (`Moves` in `compiler/ocaml/src/lower/shadow.ml`): no local is read after a collection may have run that it was in no
   slot over, and no collection runs while a reference read from an object stands beside a call in one expression. `tests/moves_test.py` runs the check over all of `tests/cases` and the
   library it uses. The runtime's own C++ has no such check: what holds a reference over a safe point there has to keep it in a slot itself, or read it again.
 - **An object whose address C has** (what a cdata points to, a bytearray or an array that is lent) stays where it is. So does one that a table of the runtime
   knows by its address; a new such table has to call `gc::keep_still()`.
-- The settings are those above; `SNAKEHEAD_GC_MOVE=0` leaves the moving out. `tests/corpus_test.py --gc-moving` collects every 2 KiB or so.
+- `SNAKEHEAD_GC_REPORT=1` prints what it did at the program's end; `SNAKEHEAD_GC_VERIFY=1` holds each mark against one of the whole heap,
+  and ends the program where one missed an object. `tests/corpus_test.py --gc-generational` does so every 2 KiB or so.
+- A program with threads, a job's heap and the register VM have the incremental collector.
 
-Measurements, what had to change and what is left: [design/moving_young.md](design/moving_young.md).
+Measurements, the ways it was compared with and what had to change: [design/moving_young.md](design/moving_young.md), [design/short-lived.md](design/short-lived.md).
 
 #### The cost of 0.2's collection
 

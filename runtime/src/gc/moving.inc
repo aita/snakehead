@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 /* -- moving the young -----------------------------------------------------------------
  *
- * SNAKEHEAD_GC_MOVING, a trial (docs/design/moving_young.md), part of gc.cpp. What is made goes into empty pages, one object after
+ * docs/design/moving_young.md: what the generational collector does with the young, part of gc.cpp. What is made goes into empty pages, one object after
  * another. A collection of the young, at a safe point and uncut, copies the ones that live into pages of old objects and
  * leaves the pages empty:
  *

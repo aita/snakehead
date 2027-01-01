@@ -1043,7 +1043,7 @@ void shared_visit(SharedTrace &ctx, Object **slot, const Object *c) noexcept
 
 }  // namespace
 
-#if defined(SNAKEHEAD_GC_MOVING)
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
 void mark_where_it_is(Heap &h, const Object *o) noexcept;   /* (gc.cpp, "moving the young") */
 #endif
 void Tracer::other(const Object *o) noexcept
@@ -1074,7 +1074,7 @@ void Tracer::other(const Object *o) noexcept
             visit_(o, context_);
         break;
     case Mode::move:
-#if defined(SNAKEHEAD_GC_MOVING)
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
         mark_where_it_is(*heap_, o);
 #endif
         break;

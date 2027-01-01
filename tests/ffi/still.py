@@ -1,5 +1,5 @@
 """ffi.from_buffer of a bytearray that only other objects hold: its bytes stay where C has them, and its count of loans with
-them, while the collector works (--gc moving moves what no variable refers to)."""
+them, while the collector works (--gc generational moves what no variable refers to)."""
 
 from _tiny_pointers import ffi
 

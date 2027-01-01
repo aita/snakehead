@@ -26,7 +26,7 @@
 #include <bit>
 #include <chrono>
 #include <csetjmp>
-#if defined(SNAKEHEAD_GC_MOVING)
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
 #include <dlfcn.h>
 #include <unwind.h>
 #endif
@@ -315,7 +315,7 @@ public:
         if (live == 0)
             clear();
     }
-#if defined(SNAKEHEAD_GC_MOVING)
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
     /* Each key as where(key) has it, 0: dropped. */
     template <class F>
     void rekey(F where)
@@ -406,7 +406,7 @@ struct Generations {
     /* figures (SNAKEHEAD_GC_REPORT) */
     std::uint64_t parts = 0, wholes = 0, survived = 0, given = 0, held = 0, noted = 0, forced = 0;
     std::int64_t mark_ns = 0, sweep_ns = 0, longest_ns = 0, finish_ns = 0;
-#if defined(SNAKEHEAD_GC_MOVING)
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
     /* "moving the young", below */
     bool moving = false;          /* SNAKEHEAD_GC_MOVE=0: nothing is moved */
     bool scan_stack = false;      /* SNAKEHEAD_GC_MOVE_SCAN=1: what a word of the C++ stack may refer to stays */
@@ -1286,7 +1286,7 @@ bool next_run(Heap &h, Records &r, std::size_t k) noexcept
             }
         }
         auto &pages = r.partial_pages[k];
-#if defined(SNAKEHEAD_GC_MOVING)
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
         if (auto &sparse = r.gen.sparse[k]; r.gen.moving && !sparse.empty()) {
             at = {sparse.back(), 0};
             at.page->listed = 0;
@@ -1689,7 +1689,7 @@ void mark_range(Tracer &t, const void *lo, const void *hi, const Type *block) no
 }  // namespace conservative
 #endif
 
-#if defined(SNAKEHEAD_GC_MOVING)
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
 void keep_still(const void *p) noexcept
 {
     Heap &h = *detail::current;
@@ -2940,7 +2940,9 @@ bool out_of_room(const Heap &h, const Records &r) noexcept
 namespace {
 /* -- generations --------------------------------------------------------------------
  *
- * SNAKEHEAD_GC_GENERATIONAL: most objects die young, and nothing is moved. A mark stays set after its cycle: the
+ * SNAKEHEAD_GC_GENERATIONAL: most objects die young. At a safe point the young that live are copied beside the old, all at
+ * once (moving.inc). What follows is the collection of the whole heap, which moves nothing, and that of the young where
+ * nothing may move (SNAKEHEAD_GC_MOVE=0, to tell whether a fault is of the moving). A mark stays set after its cycle: the
  * object is old. A cycle that is not of the whole heap marks from the roots and from the old objects that were stored into
  * since the last (changed()), and sweeps the pages that cells were taken of since. All of it is in steps:
  *
@@ -2966,7 +2968,7 @@ void report_generations() noexcept
                  double(detail::allocated(h.state)) / 1e6, (unsigned long long)g.parts, (unsigned long long)g.wholes, double(g.survived) / 1e6, double(g.given) / 1e6, double(r.totals.live_bytes) / 1e6,
                  r.pages.size(), double(g.mark_ns) / 1e6, double(g.sweep_ns) / 1e6, double(g.longest_ns) / 1e6, double(g.finish_ns) / 1e6, (unsigned long long)g.forced,
                  (unsigned long long)g.noted, (unsigned long long)g.held);
-#if defined(SNAKEHEAD_GC_MOVING)
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
     std::fprintf(stderr, "GC moving: %llu collections of the young, %llu objects moved, %.1f MB; left where they are for a root %llu, for the stack alone %llu (of %llu cells); "
                  "%.1f ms, the longest %.3f ms\n",
                  (unsigned long long)g.moves, (unsigned long long)g.moved, double(g.moved_bytes) / 1e6, (unsigned long long)g.rooted, (unsigned long long)g.loose,
@@ -2989,7 +2991,7 @@ void open_generations(Heap &h) noexcept
     g.old_from = static_cast<std::uint64_t>(number_of("SNAKEHEAD_GC_OLD_FROM", 8) * 1048576);
     g.on = g.nursery != 0;  /* (0: collected as without generations) */
     h.state.generational = g.on;
-#if defined(SNAKEHEAD_GC_MOVING)
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
     g.moving = g.on && number_of("SNAKEHEAD_GC_MOVE", 1) != 0;
     g.scan_stack = number_of("SNAKEHEAD_GC_MOVE_SCAN", 0) != 0;
 #endif
@@ -2999,7 +3001,7 @@ void open_generations(Heap &h) noexcept
 
 std::uint64_t cycle_after(const Heap &h, const Records &r) noexcept
 {
-#if defined(SNAKEHEAD_GC_MOVING)
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
     if (r.gen.moving)
         return r.gen.nursery;
 #endif
@@ -3020,7 +3022,7 @@ void begin_mark(Heap &h, Records &r) noexcept
     Generations &g = r.gen;
     detail::State &s = h.state;
     drop_runs(h, r);
-#if defined(SNAKEHEAD_GC_MOVING)
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
     for (auto &to : g.to)
         to = {};   /* (listed again as they are swept) */
 #endif
@@ -3043,7 +3045,7 @@ void begin_mark(Heap &h, Records &r) noexcept
                 pg->listed = 0;
             pages.clear();
         }
-#if defined(SNAKEHEAD_GC_MOVING)
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
         for (auto &pages : g.sparse) {
             for (PageHeader *pg : pages)
                 pg->listed = 0;
@@ -3216,7 +3218,7 @@ void sweep_young(Records &r, PageHeader *pg) noexcept
     } else if (taken == 0 && pg->listed == 1) {
         pg->listed = 4;   /* (vacate_listed()) */
         r.emptied += 1;
-#if defined(SNAKEHEAD_GC_MOVING)
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
     } else if (g.moving) {
         if (pg->listed == 0 && taken <= pg->cells / 4) {
             pg->listed = 1;
@@ -3345,7 +3347,7 @@ Status cycle_slice(Heap &h, Records &r, Tracer &t) noexcept
     return Status::ok;
 }
 
-#if defined(SNAKEHEAD_GC_MOVING)
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
 #include "moving.inc"
 #endif
 
@@ -3374,7 +3376,7 @@ Status step_generations(Heap &h, Records &r, std::int64_t ns) noexcept
     const std::int64_t start = steady_now(nullptr);
     std::int64_t now = start;
     if (g.phase == Phase::idle && (s.mark_asked || detail::allocated(s) - r.allocated_at_cycle >= cycle_after(h, r))) {
-#if defined(SNAKEHEAD_GC_MOVING)
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
         if (g.moving) {
             move_young(h, r);
             if (s.mark_asked || whole_due(r))

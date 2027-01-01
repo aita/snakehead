@@ -1,9 +1,12 @@
 # 若い物だけを移す世代別 GC: 試作と測定
 
-2027-01-01。**状態: `--gc moving` として選べる。既定ではない。検査器向けに仕上げ、安全の確認を終えた。所有者の決定で 0.5 に入れる。** 前の試作は [short-lived.md](short-lived.md) 10 節
+**名前**: 所有者の決定 (2027-01-01) で、この GC が `--gc generational` になった。移動なしの世代別の版は外した。下の「世代別、移動なし」は外した版の測定。診断用に、
+環境変数 `SNAKEHEAD_GC_MOVE=0` で動かさずに走らせられる。
+
+2027-01-01。**状態: `--gc generational` として選べる。既定ではない。検査器向けに仕上げ、安全の確認を終えた。所有者の決定で 0.5 に入れる。** 前の試作は [short-lived.md](short-lived.md) 10 節
 (「採らない」)。この文書はその後の試し直しで、壊れた原因を特定して直し、時間を測った。
 
-- 有効にする: `snakehead build --gc moving` (マクロ `SNAKEHEAD_GC_MOVING`。生成とコンパイルの両方が読む)。スレッドのあるプログラムは既定の GC になり、ジョブのヒープと VM は対象外。
+- 有効にする: `snakehead build --gc generational` (マクロ `SNAKEHEAD_GC_GENERATIONAL`。生成とコンパイルの両方が読む)。スレッドのあるプログラムは既定の GC になり、ジョブのヒープと VM は対象外。
 - 実行時: `SNAKEHEAD_GC_MOVE=0` で移動なしの世代別。`SNAKEHEAD_GC_NURSERY` (MB、既定 8)、`SNAKEHEAD_GC_PACE`、`SNAKEHEAD_GC_REPORT=1`、
   `SNAKEHEAD_GC_VERIFY=1` (回収のたびに全体の印付けと照合)。
 
@@ -84,18 +87,18 @@ Richards は回収がほぼ起きないのに 1.3 倍なので、格納のたび
 - コーパスと `tests/cases` の約 2,200 行 (開発版、2 KiB ごとに回収、毎回照合、空いたセルを埋める): 落ちるものはない。残る違いは時間切れ 7 本
   (遅い設定のためで、間隔を 100 KiB 以上に広げた 6 本は移動なしと同じ答え。`threads_twice` は移動のない既定でも失敗する) と、`generator_dropped` の閉じる順序 1 本
   (2 KiB ごとの時だけ)。
-- リリース版のコーパス全部 (`--gc-moving --release --poison-freed`、fd29e25ec3 を取り込んだ版): 2,336 本が同じ。移動による誤りは見つからなかった。違いは次の通り。
+- リリース版のコーパス全部 (`--gc-generational --release --poison-freed`、fd29e25ec3 を取り込んだ版): 2,336 本が同じ。移動による誤りは見つからなかった。違いは次の通り。
   - 7 本は既定の GC と共通の 05-next の不具合か、試験プログラム側の都合 (`dynnone_typed`、`dynoverride`、`attr_narrowing`、`match_subject_field`、`text_order`、`dynhost`、
     `dynamic_pow_last_digit`)。84e173a2df を取り込んだ後は 7 本とも同じ。
   - `dynamic_compat_limits` と `released_int_slots` は 2 KiB ごとでは 600 秒で時間切れ。0.1 MB と 8 MB では同じ答え。
   - `generator_dropped` の閉じる順序と、自分の時間を確かめる `set_of_objects_hashes`。
-- `tests/ffi_test.py`: 全部。スレッドのない 14 本は `--gc moving` でも流す。
+- `tests/ffi_test.py`: 全部。スレッドのない 14 本は `--gc generational` でも流す。
 - 取り込んだ後 (84e173a2df) にコーパス全体は流し直していない。上の違いの出た物、静的な検査、FFI、`build_kinds_test`、`source_options_test`、`golden_test` を流して通った。
 - 検査器: 48 本を若い領域 0.25 MB で。
 
 ## 静的な検査
 
-`compiler/ocaml/src/lower/shadow.ml` の `Moves`。`--gc moving` の時、関数ごとに、出来上がった C++ の木をたどる。スロットを付けた側の理由は使わず、
+`compiler/ocaml/src/lower/shadow.ml` の `Moves`。`--gc generational` の時、関数ごとに、出来上がった C++ の木をたどる。スロットを付けた側の理由は使わず、
 `root<k>` の呼び出しだけを見る。
 
 - **回収をまたいだ読み**: 回収が走り得る呼び出しの時にスロットになく、後で読まれるローカル (ループは不動点まで、try は途中のどこからでも except へ入るとして)。

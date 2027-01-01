@@ -293,7 +293,7 @@ let show_options o ~(project : Semantic.Project.t) file (p : Hir.program) =
       switch "dynamic" r.o_dynamic; switch "pedantic" r.o_pedantic;
       List.iter (fun (tag, mode) -> says (Printf.sprintf "%s-warnings=%s" (Syntax.Diag.tag_name tag) (Syntax.Diag.mode_name mode))) (List.rev r.o_lints)) project.overrides
 
-(* --gc mini, --gc generational and --gc moving of a program compiled to C++: every unit is built with the collector's macro
+(* --gc mini and --gc generational of a program compiled to C++: every unit is built with the collector's macro
    (docs/design/microcontroller.md; docs/memory.md, "Generations"), through the flags that key the build's objects *)
 let compile_with_gc o (project : Semantic.Project.t) =
   let built_with macro =
@@ -301,8 +301,7 @@ let compile_with_gc o (project : Semantic.Project.t) =
     if not (List.mem macro (String.split_on_char ' ' flags)) then Unix.putenv "SNAKEHEAD_CLANG_FLAGS" (String.trim (flags ^ " " ^ macro)) in
   match (match o.gc with Some _ as g -> g | None -> project.gc) with
   | Some "mini" -> built_with "-DSNAKEHEAD_GC_MINI"
-  | Some "generational" -> built_with "-DSNAKEHEAD_GC_GENERATIONAL"
-  | Some "moving" -> built_with "-DSNAKEHEAD_GC_MOVING"   (* (the C++ is another too: Lower.Shadow.moving) *)
+  | Some "generational" -> built_with "-DSNAKEHEAD_GC_GENERATIONAL"   (* (the C++ is another too: Lower.Shadow.moving) *)
   | _ -> ()
 
 (* The toolchain of a build in the profile of [project] (Project.choose_profile), over which the command line's own options win *)

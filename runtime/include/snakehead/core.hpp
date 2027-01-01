@@ -1061,7 +1061,7 @@ constexpr GcType heap_type(bool rescan = false)
         static_assert(sizeof(ContainerObject) == 2 * sizeof(Object) && detail::object_offset<T> == 0, "a container's lock is right after its header");
         type.own_lock = true;
     }
-#if defined(SNAKEHEAD_GC_MOVING)
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
     if constexpr (requires { T::stays_in_place; })
         type.stays = true;
     if constexpr (requires(T& x) { x.relocated(std::ptrdiff_t{}); })

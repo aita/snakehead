@@ -46,9 +46,9 @@ let checked = lazy (Sys.getenv_opt "SNAKEHEAD_SHADOW_STACK" = Some "check")
 let no_step (body : C.stmt list) =
   if Lazy.force checked then C.s (C.Decl ("const snakehead::shadow::NoStep", "snk_no_step_", C.Brace [ C.Id "__func__" ])) :: body else body
 
-(* The trial of a collector that moves the young (docs/design/moving_young.md; -DSNAKEHEAD_GC_MOVING among the C++ flags): what C++
+(* The collector that moves the young (--gc generational; docs/design/moving_young.md): -DSNAKEHEAD_GC_GENERATIONAL among the C++ flags. What C++
    holds across a safe point is in a slot though something else keeps it alive, as what no root refers to may move. *)
-let moving = lazy (List.mem "-DSNAKEHEAD_GC_MOVING" (String.split_on_char ' ' (Option.value (Sys.getenv_opt "SNAKEHEAD_CLANG_FLAGS") ~default:"")))
+let moving = lazy (List.mem "-DSNAKEHEAD_GC_GENERATIONAL" (String.split_on_char ' ' (Option.value (Sys.getenv_opt "SNAKEHEAD_CLANG_FLAGS") ~default:"")))
 
 let frame_name = "snk_roots_"
 
@@ -1470,7 +1470,7 @@ let written ~in_place (e : C.expr) : string list =
   | C.Call (_, xs) -> List.concat_map addressed xs
   | _ -> []
 
-(* -- what moves (--gc moving) ---------------------------------------------------------- *)
+(* -- what moves (--gc generational) ---------------------------------------------------- *)
 
 (* The check that no function reads, after a collection may have run, a reference that it held in no slot while it ran: the collector
    that moves the young leaves where it is what a slot refers to, and nothing else. It goes over the C++ that the passes above
@@ -1813,7 +1813,7 @@ module Moves = struct
     List.rev !found
 end
 
-(* --gc moving: a statement that reads a reference out of an object, or makes a value, and has in the same expression a call in which
+(* --gc generational: a statement that reads a reference out of an object, or makes a value, and has in the same expression a call in which
    a collection may run ({node->nxt, this->width(node)}): what was read is in no local yet, so that no slot could keep it
    where it is. No collection runs while such a statement does. They are few and short: a call of the program's that counts its
    depth is a statement of its own. *)
