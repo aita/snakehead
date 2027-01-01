@@ -325,7 +325,7 @@ g 2067
 file dynamic_plain_keys.cppm dynamic_plain_keys.py
 35 7 Point = namedtuple("Point", "x y")
 58 10 class Same:
-96 45 print(sorted(Counter(zip(words[:-1], words[1:])).items())[:3], max(Counter(words), key=lambda w: (words.count(w), w)))
+95 45 print(sorted(Counter(zip(words[:-1], words[1:])).items())[:3], max(Counter(words), key=lambda w: (words.count(w), w)))
 file dynamic_plain_keys.impl.cpp dynamic_plain_keys.py
 41 7 Point = namedtuple("Point", "x y")
 f 42 52 7 __repr__
@@ -338,41 +338,41 @@ f 62 71 14 __hash__
 101 18 return self.n == (other.n if isinstance(other, Same) else other)
 f 75 112 17 __eq__
 114 45 print(sorted(Counter(zip(words[:-1], words[1:])).items())[:3], max(Counter(words), key=lambda w: (words.count(w), w)))
-f 115 123 45 <lambda>
-f 126 134 45 <lambda>
-137 0 
-172 5 from collections import Counter, namedtuple
-174 7 Point = namedtuple("Point", "x y")
-183 21 keys = [(1, 2), (1.0, 2), (True, 2), Point(1, 2), (1, "2"), ("1", 2), (b"1", 2), (b"", ""), ("", b""), ((1, 2), 3), ((1, 2.0), 3),
-267 24 d = {}
-269 25 for i, k in enumerate(keys):
-287 26 d[k] = d.get(k, ()) + (i,)
-300 27 print(list(d.values()))
-308 28 print([d[k] for k in keys], [k in d for k in keys])
-330 29 counts = Counter()
-337 30 for k in keys * 3:
-346 31 counts[k] += 1
-355 30 for k in keys * 3:
-357 32 print(list(counts.values()), counts[(1, 2)], counts[(5, 5)], counts[b"zz"])
-370 33 print([[1 if a == b else 0 for b in keys] for a in keys][:12])
-390 34 print((1, 2) != (1, 2), (1, 2) != (1, 2.0), (1, (2, b"x")) == (1, (2, b"x")), (1,) == (1, 2), (b"a",) == ("a",), (float("nan"),) == (1,))
-407 35 nan = float("nan")
-410 36 print((nan,) == (nan,), {(nan, 1): 5}[(nan, 1)])
-423 37 for bad in ((1, [2]), ([],), ({}, 1), bytearray(b"a")):
-434 38 try:
-436 39 d[bad]
-l 435 438
-440 41 print(e)
-l 439 442
-445 42 del d[(1, 2)], d[b"ab"]
-450 43 print((1.0, 2) in d, b"ab" in d, len(d), d.pop((b"1", 2)), {(1, b"a")} & {(1, b"a"), (2, b"a")})
-467 44 words = [bytes([i % 7, i % 5]) for i in range(100)]
-476 45 print(sorted(Counter(zip(words[:-1], words[1:])).items())[:3], max(Counter(words), key=lambda w: (words.count(w), w)))
-g 497
-498 45 print(sorted(Counter(zip(words[:-1], words[1:])).items())[:3], max(Counter(words), key=lambda w: (words.count(w), w)))
-f 138 511 1 <module>
-515 0 
-g 582
-g 611
-g 614
-g 617
+f 115 124 45 <lambda>
+f 127 136 45 <lambda>
+139 0 
+174 5 from collections import Counter, namedtuple
+176 7 Point = namedtuple("Point", "x y")
+185 21 keys = [(1, 2), (1.0, 2), (True, 2), Point(1, 2), (1, "2"), ("1", 2), (b"1", 2), (b"", ""), ("", b""), ((1, 2), 3), ((1, 2.0), 3),
+269 24 d = {}
+271 25 for i, k in enumerate(keys):
+289 26 d[k] = d.get(k, ()) + (i,)
+302 27 print(list(d.values()))
+310 28 print([d[k] for k in keys], [k in d for k in keys])
+332 29 counts = Counter()
+339 30 for k in keys * 3:
+348 31 counts[k] += 1
+357 30 for k in keys * 3:
+359 32 print(list(counts.values()), counts[(1, 2)], counts[(5, 5)], counts[b"zz"])
+372 33 print([[1 if a == b else 0 for b in keys] for a in keys][:12])
+392 34 print((1, 2) != (1, 2), (1, 2) != (1, 2.0), (1, (2, b"x")) == (1, (2, b"x")), (1,) == (1, 2), (b"a",) == ("a",), (float("nan"),) == (1,))
+409 35 nan = float("nan")
+412 36 print((nan,) == (nan,), {(nan, 1): 5}[(nan, 1)])
+425 37 for bad in ((1, [2]), ([],), ({}, 1), bytearray(b"a")):
+437 38 try:
+439 39 d[bad]
+l 438 441
+443 41 print(e)
+l 442 445
+448 42 del d[(1, 2)], d[b"ab"]
+453 43 print((1.0, 2) in d, b"ab" in d, len(d), d.pop((b"1", 2)), {(1, b"a")} & {(1, b"a"), (2, b"a")})
+470 44 words = [bytes([i % 7, i % 5]) for i in range(100)]
+479 45 print(sorted(Counter(zip(words[:-1], words[1:])).items())[:3], max(Counter(words), key=lambda w: (words.count(w), w)))
+g 504
+505 45 print(sorted(Counter(zip(words[:-1], words[1:])).items())[:3], max(Counter(words), key=lambda w: (words.count(w), w)))
+f 140 519 1 <module>
+523 0 
+g 589
+g 618
+g 621
+g 624

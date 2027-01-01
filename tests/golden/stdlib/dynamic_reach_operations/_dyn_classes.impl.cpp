@@ -55,12 +55,12 @@ SNK_SMALL Any StaticMethod::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str,
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_func_1{"__func__"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
+
+    Any args = py::box(_dyn_args);
+
+    Any kwds = py::box(_dyn_kwds);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
                     (Any) tmp_2);
-
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
-
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L142: return self.__func__(*args, **kwds)
     Any tmp_1 = py::dyn::method_there(site_func_1, py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK(142);
     Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(142);
@@ -123,11 +123,11 @@ SNK_SMALL void ObjectMethod::init_(Any name)
 // L172: def __call__(self, *args, **kwds):
 void ObjectMethod::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, _dyn_kwds, (str) tmp_1);
+    SNK_LIB_FRAME(void);
 
     Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_DROP(_dyn_kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_ROOTS_IN(py::ctx(), this, (str) tmp_1);
     // L173: raise TypeError(
     //           f"object.__dict__[{self.__name__!r}] called is not supported by Snakehead yet"
     //       )
@@ -273,11 +273,13 @@ Any ClassDict::snk_u_ZuZugetitem_Zu(Any name)
     static constinit const py::dyn::Site site_attributes_1{"attributes"};
     Any kind = py::dyn::unbound();
     Any cls = py::dyn::unbound();
+    Any held = py::dyn::unbound();
     // L197: kind = self._snk_names.get(name) if isinstance(name, str) else None
     Any value_1;
-            SNK_ROOTS_IN(py::ctx(), this, name, kind, cls, value_1, (Any) tmp_3, (Any) tmp_7,
-                    (Any) tmp_9, (str) tmp_12, (Any) tmp_13, (str) tmp_14, (Any) tmp_16,
-                    (Any) tmp_19, (str) tmp_24);
+            SNK_ROOTS_IN(py::ctx(), this, name, (Any) kind, (Any) cls, held, (Any) value_1,
+                    (Any) tmp_3, (Any) tmp_10, (Any) c, (Any) order_of_1, (Any) tmp_11,
+                    (py::dyn::Loop) loop_1, (Any) tmp_12, (str) tmp_17, (Any) tmp_18, (str) tmp_19,
+                    (Any) tmp_21, (Any) tmp_24, (str) tmp_29);
     if (py::any_is_str(name)) {
         Any tmp_1 = py::dyn::callmethod(site_get_1, this->_snk_names, {name});  SNK_CHECK(197);
         value_1 = tmp_1;  SNK_KEEP(value_1);
@@ -311,8 +313,7 @@ Any ClassDict::snk_u_ZuZugetitem_Zu(Any name)
     bool tmp_6 = py::dyn::eq(kind, py::box(str("static")));  SNK_CHECK(205);
     if (tmp_6) {
         // L206: return StaticMethod(getattr(cls, name))
-        Any tmp_7 = py::dyn::run(py::dyn::Op(49), "getattr", {cls, name});
-                SNK_KEEP(tmp_7); SNK_CHECK(206);
+        Any tmp_7 = py::dyn::run(py::dyn::Op(49), "getattr", {cls, name});  SNK_CHECK(206);
         return py::box(py::init(py::make<StaticMethod>(), tmp_7));
     }
     // L207: if kind == "class":
@@ -320,85 +321,125 @@ Any ClassDict::snk_u_ZuZugetitem_Zu(Any name)
     bool tmp_8 = py::dyn::eq(kind, py::box(str("class")));  SNK_CHECK(207);
     if (tmp_8) {
         // L208: return ClassMethod(getattr(cls, name))
-        Any tmp_9 = py::dyn::run(py::dyn::Op(49), "getattr", {cls, name});
-                SNK_KEEP(tmp_9); SNK_CHECK(208);
+        Any tmp_9 = py::dyn::run(py::dyn::Op(49), "getattr", {cls, name});  SNK_CHECK(208);
         return py::box(py::init(py::make<ClassMethod>(), tmp_9));
     }
-    // L209: if kind == "property":
+    // L209: held = getattr(cls, "_snk_descr_" + name, None)
+    Any tmp_10 = py::dyn::add(py::box(str("_snk_descr_")), name);  SNK_KEEP(tmp_10); SNK_CHECK(209);
+    held = py::dyn::run(py::dyn::Op(49), "getattr", {cls, tmp_10, Any()});
+            SNK_KEEP(held); SNK_CHECK(209);
+    // L210: if held is not None and not any(getattr(c, "_snk_descr_" + name, None) is held for c in
+    //         order_of(cls)[1:]):
+    //           return held  # (a descriptor: _dyn_descriptors.py)
+    if (!held.is_none()) {
+        bool comp = false;
+        bool part_running = false;
+        SNK_TRY {
+            Any c;  SNK_KEEP(c);
+            Any order_of_1 = _dyn_classes::order_of(cls);  SNK_KEEP(order_of_1); SNK_CHECK(210);
+            Any tmp_11 = py::dyn::getslice(order_of_1, py::box(Int(1)), Any(), Any());
+                    SNK_KEEP(tmp_11); SNK_CHECK(210);
+            py::dyn::Loop loop_1 = py::dyn::loop(tmp_11);  SNK_KEEP(loop_1); SNK_CHECK(210);
+            while (loop_1.next(c)) {  SNK_KEEP(c);
+                part_running = true;
+                Any tmp_12 = py::dyn::add(py::box(str("_snk_descr_")), name);
+                        SNK_KEEP(tmp_12); SNK_CHECK(210);
+                Any tmp_13 = py::dyn::run(py::dyn::Op(49), "getattr", {c, tmp_12, Any()});
+                        SNK_DROP(tmp_12); SNK_CHECK(210);
+                bool tmp_14 = py::dyn::is_same(tmp_13, held);  SNK_CHECK(210);
+                if (tmp_14) {
+                    comp = true;
+                    break;
+                }
+            }
+                    SNK_DROP(loop_1, order_of_1, c, tmp_11); SNK_CHECK(210);
+        } SNK_EXCEPT(StopIteration, part_stop) {
+            if (!part_running) {
+                py::raise(part_stop);  SNK_PASS();
+            }
+            SNK_RAISE(
+                    py::with_cause(py::exception_with<RuntimeError>(
+                    py::box(str("generator raised StopIteration"))), part_stop), 210);
+        } SNK_END_TRY
+        if (!comp) {
+            return held;
+        }
+    }
+    // L212: if kind == "property":
     //           return Slot("<property object>")
-    bool tmp_10 = py::dyn::eq(kind, py::box(str("property")));  SNK_CHECK(209);
-    if (tmp_10) {
+    bool tmp_15 = py::dyn::eq(kind, py::box(str("property")));  SNK_CHECK(212);
+    if (tmp_15) {
         return py::box(py::init(py::make<Slot>(), py::box(str("<property object>"))));
     }
-    // L211: if kind == "slot":
+    // L214: if kind == "slot":
     //           return Slot(f"<attribute {name!r} of {cls.__name__!r} objects>")
-    bool tmp_11 = py::dyn::eq(kind, py::box(str("slot")));  SNK_CHECK(211);
-    if (tmp_11) {
-        // L212: return Slot(f"<attribute {name!r} of {cls.__name__!r} objects>")
-        str tmp_12 = py::dyn::as_str(py::dyn::repr_text(name));  SNK_KEEP(tmp_12); SNK_CHECK(212);
-        Any tmp_13 = py::dyn::is_exactly<ObjectMethod>(cls)
+    bool tmp_16 = py::dyn::eq(kind, py::box(str("slot")));  SNK_CHECK(214);
+    if (tmp_16) {
+        // L215: return Slot(f"<attribute {name!r} of {cls.__name__!r} objects>")
+        str tmp_17 = py::dyn::as_str(py::dyn::repr_text(name));  SNK_KEEP(tmp_17); SNK_CHECK(215);
+        Any tmp_18 = py::dyn::is_exactly<ObjectMethod>(cls)
                 ? py::dyn::as_a<ObjectMethod>(cls)->snk_u_ZuZuname_Zu
-                : py::dyn::getattr(site_name_1, cls);  SNK_KEEP(tmp_13); SNK_CHECK(212);
-        str tmp_14 = py::dyn::as_str(py::dyn::repr_text(tmp_13));
-                SNK_KEEP(tmp_14); SNK_DROP(tmp_13); SNK_CHECK(212);
+                : py::dyn::getattr(site_name_1, cls);  SNK_KEEP(tmp_18); SNK_CHECK(215);
+        str tmp_19 = py::dyn::as_str(py::dyn::repr_text(tmp_18));
+                SNK_KEEP(tmp_19); SNK_DROP(tmp_18); SNK_CHECK(215);
         return py::box(py::init(py::make<Slot>(),
-                py::box(py::format("<attribute ", tmp_12, " of ", tmp_14, " objects>"))));
+                py::box(py::format("<attribute ", tmp_17, " of ", tmp_19, " objects>"))));
     }
-    // L213: if name == "__firstlineno__":
+    // L216: if name == "__firstlineno__":
     //           return facts[cls].line
-    bool tmp_15 = py::dyn::eq(name, py::box(str("__firstlineno__")));  SNK_CHECK(213);
-    if (tmp_15) {
-        // L214: return facts[cls].line
-        Any tmp_16 = py::dyn::getitem(_dyn_classes::facts, cls);  SNK_KEEP(tmp_16); SNK_CHECK(214);
-        Any tmp_17 = py::dyn::is_exactly<Facts>(tmp_16) ? py::dyn::as_a<Facts>(tmp_16)->line
-                : py::dyn::getattr(site_line_1, tmp_16);  SNK_DROP(tmp_16); SNK_CHECK(214);
-        return tmp_17;
+    bool tmp_20 = py::dyn::eq(name, py::box(str("__firstlineno__")));  SNK_CHECK(216);
+    if (tmp_20) {
+        // L217: return facts[cls].line
+        Any tmp_21 = py::dyn::getitem(_dyn_classes::facts, cls);  SNK_KEEP(tmp_21); SNK_CHECK(217);
+        Any tmp_22 = py::dyn::is_exactly<Facts>(tmp_21) ? py::dyn::as_a<Facts>(tmp_21)->line
+                : py::dyn::getattr(site_line_1, tmp_21);  SNK_CHECK(217);
+        return tmp_22;
     }
-    // L215: if name == "__static_attributes__":
+    // L218: if name == "__static_attributes__":
     //           return facts[cls].attributes
-    bool tmp_18 = py::dyn::eq(name, py::box(str("__static_attributes__")));  SNK_CHECK(215);
-    if (tmp_18) {
-        // L216: return facts[cls].attributes
-        Any tmp_19 = py::dyn::getitem(_dyn_classes::facts, cls);  SNK_KEEP(tmp_19); SNK_CHECK(216);
-        Any tmp_20 = py::dyn::is_exactly<Facts>(tmp_19) ? py::dyn::as_a<Facts>(tmp_19)->attributes
-                : py::dyn::getattr(site_attributes_1, tmp_19);  SNK_DROP(tmp_19); SNK_CHECK(216);
-        return tmp_20;
+    bool tmp_23 = py::dyn::eq(name, py::box(str("__static_attributes__")));  SNK_CHECK(218);
+    if (tmp_23) {
+        // L219: return facts[cls].attributes
+        Any tmp_24 = py::dyn::getitem(_dyn_classes::facts, cls);  SNK_KEEP(tmp_24); SNK_CHECK(219);
+        Any tmp_25 = py::dyn::is_exactly<Facts>(tmp_24) ? py::dyn::as_a<Facts>(tmp_24)->attributes
+                : py::dyn::getattr(site_attributes_1, tmp_24);  SNK_CHECK(219);
+        return tmp_25;
     }
-    // L217: if name == "__annotate_func__":
+    // L220: if name == "__annotate_func__":
     //           return annotate
-    bool tmp_21 = py::dyn::eq(name, py::box(str("__annotate_func__")));  SNK_CHECK(217);
-    if (tmp_21) {
-        // L218: return annotate
-        Any tmp_22 =
+    bool tmp_26 = py::dyn::eq(name, py::box(str("__annotate_func__")));  SNK_CHECK(220);
+    if (tmp_26) {
+        // L221: return annotate
+        Any tmp_27 =
                 py::dyn::module_function<py::dyn::FunctionTag<&_dyn_classes::annotate>,
                 fn<void(Any)>>(_dyn_classes::annotate,
                 []() -> const py::dyn::FuncInfo* {
                  static constexpr py::dyn::Param ps[] = {{"format", 0, false}};
                 static constexpr py::dyn::FuncInfo info{"annotate", ps, 1}; return &info; }(),
                 [](const fn<void(Any)>& f, [[maybe_unused]] const Any* a) -> Any { f(a[0]);
-                return Any(); });  SNK_CHECK(218);
-        return tmp_22;
+                return Any(); });  SNK_CHECK(221);
+        return tmp_27;
     }
-    // L219: if kind == "facts":
+    // L222: if kind == "facts":
     //           raise TypeError(
     //               f"{name} of a class's __dict__ is not supported by Snakehead yet"
     //           )
-    bool tmp_23 = py::dyn::eq(kind, py::box(str("facts")));  SNK_CHECK(219);
-    if (tmp_23) {
-        // L220: raise TypeError(
+    bool tmp_28 = py::dyn::eq(kind, py::box(str("facts")));  SNK_CHECK(222);
+    if (tmp_28) {
+        // L223: raise TypeError(
         //           f"{name} of a class's __dict__ is not supported by Snakehead yet"
         //       )
-        str tmp_24 = py::dyn::as_str(py::dyn::plain_text(name));  SNK_KEEP(tmp_24); SNK_CHECK(221);
+        str tmp_29 = py::dyn::as_str(py::dyn::plain_text(name));  SNK_KEEP(tmp_29); SNK_CHECK(224);
         SNK_RAISE(py::exception_with<TypeError>(py::box(py::format(
-                py::line_arg(tmp_24), " of a class's __dict__ is not supported by Snakehead yet"))),
-                        220);
+                py::line_arg(tmp_29), " of a class's __dict__ is not supported by Snakehead yet"))),
+                        223);
     }
-    // L223: return getattr(cls, name)
-    Any tmp_25 = py::dyn::run(py::dyn::Op(49), "getattr", {cls, name});  SNK_CHECK(223);
-    return tmp_25;
+    // L226: return getattr(cls, name)
+    Any tmp_30 = py::dyn::run(py::dyn::Op(49), "getattr", {cls, name});  SNK_CHECK(226);
+    return tmp_30;
 }
 
-// L225: def get(self, name, default=None):
+// L228: def get(self, name, default=None):
 Any ClassDict::get(Any name, Any default_)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
@@ -412,11 +453,11 @@ Any ClassDict::get(Any name, Any default_)
         return default_;
     }
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, name, default_);
-    // L226: return self[name] if name in self else default
-    bool _contains_1 = snk_u_ZuZucontains_Zu(name);  SNK_CHECK(226);
+    // L229: return self[name] if name in self else default
+    bool _contains_1 = snk_u_ZuZucontains_Zu(name);  SNK_CHECK(229);
     Any value_1;
     if (_contains_1) {
-        Any _getitem_1 = snk_u_ZuZugetitem_Zu(name);  SNK_CHECK(226);
+        Any _getitem_1 = snk_u_ZuZugetitem_Zu(name);  SNK_CHECK(229);
         value_1 = _getitem_1;
     } else {
         value_1 = default_;
@@ -424,7 +465,7 @@ Any ClassDict::get(Any name, Any default_)
     return value_1;
 }
 
-// L228: def __contains__(self, name):
+// L231: def __contains__(self, name):
 bool ClassDict::snk_u_ZuZucontains_Zu(Any name)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
@@ -436,23 +477,23 @@ bool ClassDict::snk_u_ZuZucontains_Zu(Any name)
         return in_1;
     }
     SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this);
-    // L229: return name in self._snk_names
-    bool tmp_1 = py::dyn::is_in(name, this->_snk_names);  SNK_CHECK(229);
+    // L232: return name in self._snk_names
+    bool tmp_1 = py::dyn::is_in(name, this->_snk_names);  SNK_CHECK(232);
     return tmp_1;
 }
 
-// L231: def __iter__(self):
+// L234: def __iter__(self):
 Any ClassDict::snk_u_ZuZuiter_Zu()
 {
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L232: return iter(list(self._snk_names))
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list", {this->_snk_names});  SNK_CHECK(232);
-    Any tmp_2 = py::dyn::iterator_of(tmp_1);  SNK_CHECK(232);
+    // L235: return iter(list(self._snk_names))
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list", {this->_snk_names});  SNK_CHECK(235);
+    Any tmp_2 = py::dyn::iterator_of(tmp_1);  SNK_CHECK(235);
     return tmp_2;
 }
 
-// L234: def __len__(self):
+// L237: def __len__(self):
 Int ClassDict::snk_u_ZuZulen_Zu()
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
@@ -464,78 +505,77 @@ Int ClassDict::snk_u_ZuZulen_Zu()
         return Int(size_1);
     }
     SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this);
-    // L235: return len(self._snk_names)
-    Int tmp_1 = py::dyn::len(this->_snk_names);  SNK_CHECK(235);
+    // L238: return len(self._snk_names)
+    Int tmp_1 = py::dyn::len(this->_snk_names);  SNK_CHECK(238);
     return tmp_1;
 }
 
-// L237: def keys(self):
+// L240: def keys(self):
 Any ClassDict::keys()
 {
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_keys_1{"keys"};  SNK_ROOTS_IN(py::ctx(), this);
-    // L238: return self._snk_names.keys()
+    // L241: return self._snk_names.keys()
     Any tmp_1 = py::dyn::is_exactly_plainly<ClassDict>(this->_snk_names)
             ? py::dyn::as_a<ClassDict>(this->_snk_names)->keys()
-            : py::dyn::callmethod(site_keys_1, this->_snk_names, {});  SNK_CHECK(238);
+            : py::dyn::callmethod(site_keys_1, this->_snk_names, {});  SNK_CHECK(241);
     return tmp_1;
 }
 
-// L240: def values(self):
+// L243: def values(self):
 Any ClassDict::values()
 {
     SNK_LIB_FRAME(Any);
 
     list<Any> comp = list<Any>::to_fill();
     Any name;  SNK_ROOTS_IN(py::ctx(), this, comp, name, (py::dyn::Loop) loop_1);
-    // L241: [self[name] for name in self._snk_names]
-    py::dyn::Loop loop_1 = py::dyn::loop(this->_snk_names);  SNK_KEEP(loop_1); SNK_CHECK(241);
+    // L244: [self[name] for name in self._snk_names]
+    py::dyn::Loop loop_1 = py::dyn::loop(this->_snk_names);  SNK_KEEP(loop_1); SNK_CHECK(244);
     while (loop_1.next(name)) {  SNK_KEEP(name);
-        // L241: [self[name] for name in self._snk_names]
-        Any _getitem_1 = snk_u_ZuZugetitem_Zu(name);  SNK_CHECK(241);
-        comp.append(_getitem_1);  SNK_CHECK(241);
+        // L244: [self[name] for name in self._snk_names]
+        Any _getitem_1 = snk_u_ZuZugetitem_Zu(name);  SNK_CHECK(244);
+        comp.append(_getitem_1);  SNK_CHECK(244);
     }
-            SNK_DROP(loop_1, name); SNK_CHECK(241);
+            SNK_CHECK(244);
     return py::box(comp);
 }
 
-// L243: def items(self):
+// L246: def items(self):
 Any ClassDict::items()
 {
     SNK_LIB_FRAME(Any);
 
     list<Any> comp = list<Any>::to_fill();
-    Any name;  SNK_ROOTS_IN(py::ctx(), this, comp, name, (py::dyn::Loop) loop_1, (Any) _getitem_1);
-    // L244: [(name, self[name]) for name in self._snk_names]
-    py::dyn::Loop loop_1 = py::dyn::loop(this->_snk_names);  SNK_KEEP(loop_1); SNK_CHECK(244);
+    Any name;  SNK_ROOTS_IN(py::ctx(), this, comp, name, (py::dyn::Loop) loop_1);
+    // L247: [(name, self[name]) for name in self._snk_names]
+    py::dyn::Loop loop_1 = py::dyn::loop(this->_snk_names);  SNK_KEEP(loop_1); SNK_CHECK(247);
     while (loop_1.next(name)) {  SNK_KEEP(name);
-        // L244: [(name, self[name]) for name in self._snk_names]
-        Any _getitem_1 = snk_u_ZuZugetitem_Zu(name);  SNK_KEEP(_getitem_1); SNK_CHECK(244);
-        comp.append(py::box(std::pair<Any, Any>{name, _getitem_1}));
-                SNK_DROP(_getitem_1); SNK_CHECK(244);
+        // L247: [(name, self[name]) for name in self._snk_names]
+        Any _getitem_1 = snk_u_ZuZugetitem_Zu(name);  SNK_CHECK(247);
+        comp.append(py::box(std::pair<Any, Any>{name, _getitem_1}));  SNK_CHECK(247);
     }
-            SNK_DROP(loop_1, name); SNK_CHECK(244);
+            SNK_CHECK(247);
     return py::box(comp);
 }
 
-// L246: def copy(self):
+// L249: def copy(self):
 Any ClassDict::copy()
 {
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_items_1{"items"};
             SNK_ROOTS_IN(py::ctx(), this, (Any) tmp_1);
-    // L247: return dict(self.items())
+    // L250: return dict(self.items())
     Any tmp_1 = py::dyn::is_exactly_plainly<ClassDict>(py::box(this))
             ? py::dyn::as_a<ClassDict>(py::box(this))->items()
             : py::dyn::callmethod(site_items_1, py::box(this), {});
-            SNK_KEEP(tmp_1); SNK_CHECK(247);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict", {tmp_1});  SNK_CHECK(247);
+            SNK_KEEP(tmp_1); SNK_CHECK(250);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict", {tmp_1});  SNK_CHECK(250);
     return tmp_2;
 }
 
-// L249: def __repr__(self):
+// L252: def __repr__(self):
 str ClassDict::repr_()
 {
     SNK_LIB_FRAME(str);
@@ -543,32 +583,32 @@ str ClassDict::repr_()
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_copy_1{"copy"};
             SNK_ROOTS_IN(py::ctx(), this, (Any) tmp_1, (str) tmp_2);
-    // L250: return f"mappingproxy({self.copy()!r})"
+    // L253: return f"mappingproxy({self.copy()!r})"
     Any tmp_1 = py::dyn::is_exactly_plainly<ClassDict>(py::box(this))
             ? py::dyn::as_a<ClassDict>(py::box(this))->copy()
-            : py::dyn::callmethod(site_copy_1, py::box(this), {});  SNK_KEEP(tmp_1); SNK_CHECK(250);
-    str tmp_2 = py::dyn::as_str(py::dyn::repr_text(tmp_1));  SNK_KEEP(tmp_2); SNK_CHECK(250);
+            : py::dyn::callmethod(site_copy_1, py::box(this), {});  SNK_KEEP(tmp_1); SNK_CHECK(253);
+    str tmp_2 = py::dyn::as_str(py::dyn::repr_text(tmp_1));  SNK_KEEP(tmp_2); SNK_CHECK(253);
     return py::format("mappingproxy(", tmp_2, ")");
 }
 
-// L252: def __setitem__(self, name, value):
+// L255: def __setitem__(self, name, value):
 void ClassDict::snk_u_ZuZusetitem_Zu(Any name, Any value)
 {
     SNK_LIB_FRAME(void);
 
-    // L253: raise TypeError("'mappingproxy' object does not support item assignment")
+    // L256: raise TypeError("'mappingproxy' object does not support item assignment")
     SNK_RAISE(py::exception_with<TypeError>(
-            py::box(str("'mappingproxy' object does not support item assignment"))), 253);
+            py::box(str("'mappingproxy' object does not support item assignment"))), 256);
 }
 
-// L255: def __delitem__(self, name):
+// L258: def __delitem__(self, name):
 void ClassDict::snk_u_ZuZudelitem_Zu(Any name)
 {
     SNK_LIB_FRAME(void);
 
-    // L256: raise TypeError("'mappingproxy' object does not support item deletion")
+    // L259: raise TypeError("'mappingproxy' object does not support item deletion")
     SNK_RAISE(py::exception_with<TypeError>(
-            py::box(str("'mappingproxy' object does not support item deletion"))), 256);
+            py::box(str("'mappingproxy' object does not support item deletion"))), 259);
 }
 
 // L33: def noted(cls, bases, names, line, attributes):
@@ -653,9 +693,9 @@ Any bases_of(Any cls)
     Any known = py::dyn::unbound();
     Any base = py::dyn::unbound();
     Any names = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), cls, known, base, names, (Any) _dyn_base_54_8, (Any) tmp_1,
-                    (py::dyn::Loop) loop_1, (Any) tmp_2, (str) tmp_3, (str) tmp_4, (Any) tmp_5,
-                    (Any) value_1, (Any) tmp_8, (std::pair<Any, Any>) values_1, (Any) tmp_10,
+            SNK_ROOTS_IN(py::ctx(), cls, (Any) known, base, names, (Any) _dyn_base_54_8,
+                    (Any) tmp_1, (py::dyn::Loop) loop_1, (Any) tmp_2, (str) tmp_3, (str) tmp_4,
+                    (Any) tmp_5, (Any) value_1, (std::pair<Any, Any>) values_1, (Any) tmp_10,
                     (Any) tmp_12);
     known = py::dyn::callmethod(site_get_1, _dyn_classes::facts, {cls});
             SNK_KEEP(known); SNK_CHECK(52);
@@ -698,13 +738,12 @@ Any bases_of(Any cls)
         if (tmp_6) {
             Any tmp_7 = py::dyn::is_exactly<Facts>(known) ? py::dyn::as_a<Facts>(known)->bases
                     : py::dyn::getattr(site_bases_3, known);  SNK_CHECK(59);
-            value_1 = tmp_7;  SNK_KEEP(value_1);
+            value_1 = tmp_7;
         } else {
             Any tmp_8 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("object"))});
-                    SNK_KEEP(tmp_8); SNK_CHECK(59);
-            value_1 = py::box(std::tuple<Any>{tmp_8});  SNK_KEEP(value_1); SNK_DROP(tmp_8);
+                    SNK_CHECK(59);
+            value_1 = py::box(std::tuple<Any>{tmp_8});
         }
-                SNK_DROP(_dyn_base_54_8, loop_1, tmp_1, tmp_5);
         return value_1;
     }
     // L60: base, names = about(cls)
@@ -758,13 +797,13 @@ Any merged(Any lists)
     Any out_ = py::dyn::unbound();
     Any l = py::dyn::unbound();
     Any head = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), lists, out_, l, head, (list<Any>) comp, (Any) l_2,
+    out_ = py::box(list<Any>::to_fill());
+    list<Any> comp = list<Any>::to_fill();
+    Any l_2;
+            SNK_ROOTS_IN(py::ctx(), (decltype(lists)) lists, out_, l, head, comp, l_2,
                     (py::dyn::Loop) loop_1, (Any) _dyn_l_103_8, (py::dyn::Loop) loop_2, (Any) other,
                     (py::dyn::Loop) loop_3, (list<Any>) comp_3, (list<Any>) comp_4, (Any) l_3,
                     (py::dyn::Loop) loop_4, (Any) rest);
-    out_ = py::box(list<Any>::to_fill());  SNK_KEEP(out_);
-    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
-    Any l_2;  SNK_KEEP(l_2);
     // L101: [l for l in lists if l]
     py::dyn::Loop loop_1 = py::dyn::loop(lists);  SNK_KEEP(loop_1); SNK_CHECK(101);
     while (loop_1.next(l_2)) {  SNK_KEEP(l_2);
@@ -885,8 +924,8 @@ Any order_of(Any cls)
     SNK_LIB_DEF_RECURSIVE(Any);
 
     Any bases = py::dyn::unbound();
-            SNK_ROOTS(cls, bases, (Any) snk_u, (list<Any>) comp, (Any) b, (py::dyn::Loop) loop_1,
-                    (Any) tmp_1, (Any) merged_1);
+            SNK_ROOTS(cls, (Any) bases, (Any) snk_u, (list<Any>) comp, (Any) b,
+                    (py::dyn::Loop) loop_1, (Any) tmp_1);
     bases = _dyn_classes::bases_of(cls);  SNK_KEEP(bases); SNK_CHECK_GC(117);
     // L118: return [cls] + merged([order_of(b) for b in bases] + [list(bases)])
     Any snk_u = py::box(list<Any>{cls});  SNK_KEEP(snk_u); SNK_GC();
@@ -901,7 +940,7 @@ Any order_of(Any cls)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list", {bases});
             SNK_KEEP(tmp_1); SNK_DROP(bases, cls, loop_1, b); SNK_CHECK_GC(118);
     Any merged_1 = _dyn_classes::merged(py::box(comp + list<Any>{tmp_1}));
-            SNK_KEEP(merged_1); SNK_DROP(comp, tmp_1); SNK_CHECK_GC(118);
+            SNK_DROP(comp, tmp_1); SNK_CHECK(118); SNK_GC_WITH(merged_1);
     Any tmp_2 = py::dyn::add(snk_u, merged_1);  SNK_CHECK(118);
     return tmp_2;
 }
@@ -919,7 +958,7 @@ void annotate(Any format)
             184);
 }
 
-// L259: def names_in(cls):
+// L262: def names_in(cls):
 Any names_in(Any cls)
 {
     SNK_LIB_FRAME(Any);
@@ -928,47 +967,46 @@ Any names_in(Any cls)
     static constinit const py::dyn::Site site_names_1{"names"};
     static constinit const py::dyn::Site site_split_1{"split"};
     Any known = py::dyn::unbound();
-    Any names = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), cls, known, names, (Any) tmp_1);
+    Any names = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), cls, (Any) known, names, (Any) tmp_1);
     known = py::dyn::callmethod(site_get_1, _dyn_classes::facts, {cls});
-            SNK_KEEP(known); SNK_CHECK(261);
+            SNK_KEEP(known); SNK_CHECK(264);
     if (!known.is_none()) {
-        // L263: return list(known.names)
+        // L266: return list(known.names)
         Any tmp_1 = py::dyn::is_exactly<Facts>(known) ? py::dyn::as_a<Facts>(known)->names
-                : py::dyn::getattr(site_names_1, known);  SNK_KEEP(tmp_1); SNK_CHECK(263);
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {tmp_1});
-                SNK_DROP(tmp_1); SNK_CHECK(263);
+                : py::dyn::getattr(site_names_1, known);  SNK_KEEP(tmp_1); SNK_CHECK(266);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {tmp_1});  SNK_CHECK(266);
         return tmp_2;
     }
             SNK_DROP(known);
     names = py::dyn::getitem(py::dyn::about_type(cls), py::box(Int(1)));
-            SNK_KEEP(names); SNK_CHECK(264);
+            SNK_KEEP(names); SNK_CHECK(267);
     if (names.is_none()) {
-        _dyn_classes::refuse(py::box(str("the names")), cls);  SNK_CHECK(266);
+        _dyn_classes::refuse(py::box(str("the names")), cls);  SNK_CHECK(269);
     }
             SNK_DROP(cls);
-    // L267: return names.split()
-    Any tmp_3 = py::dyn::callmethod(site_split_1, names, {});  SNK_CHECK(267);
+    // L270: return names.split()
+    Any tmp_3 = py::dyn::callmethod(site_split_1, names, {});  SNK_CHECK(270);
     return tmp_3;
 }
 
-// L270: def any_dict(x):
+// L273: def any_dict(x):
 Any any_dict(Any x)
 {
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_split_1{"split"};
             SNK_ROOTS_IN(py::ctx(), x, (Any) comp, (Any) name, (Any) tmp_4, (py::dyn::Loop) loop_1);
-    // L271: if not isinstance(x, type):
+    // L274: if not isinstance(x, type):
     //           return object_dict(x)
     bool tmp_1 =
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-            {x, py::box(str("type"))}));  SNK_CHECK(271);
+            {x, py::box(str("type"))}));  SNK_CHECK(274);
     if (!tmp_1) {
-        // L272: return object_dict(x)
-        Any object_dict_1 = ::snk::_dyn_vars::object_dict(x);  SNK_CHECK(272);
+        // L275: return object_dict(x)
+        Any object_dict_1 = ::snk::_dyn_vars::object_dict(x);  SNK_CHECK(275);
         return object_dict_1;
     }
-    // L273: if x is object:
+    // L276: if x is object:
     //           return {
     //               name: Slot("<attribute '__class__' of 'object' objects>")
     //               if name == "__class__"
@@ -979,10 +1017,10 @@ Any any_dict(Any x)
     //               else ObjectMethod(name)
     //               for name in OBJECT.split()
     //           }
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("object"))});  SNK_CHECK(273);
-    bool tmp_3 = py::dyn::is_same(x, tmp_2);  SNK_CHECK(273);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("object"))});  SNK_CHECK(276);
+    bool tmp_3 = py::dyn::is_same(x, tmp_2);  SNK_CHECK(276);
     if (tmp_3) {
-        // L274: return {
+        // L277: return {
         //           name: Slot("<attribute '__class__' of 'object' objects>")
         //           if name == "__class__"
         //           else "The base class of the class hierarchy.\n\nWhen called, it accepts no
@@ -992,14 +1030,14 @@ Any any_dict(Any x)
         //           else ObjectMethod(name)
         //           for name in OBJECT.split()
         //       }
-        Any comp = py::dyn::empty_dict();  SNK_KEEP(comp); SNK_CHECK(274);
+        Any comp = py::dyn::empty_dict();  SNK_KEEP(comp); SNK_CHECK(277);
         Any name;  SNK_KEEP(name);
         Any tmp_4 = py::dyn::callmethod(site_split_1, _dyn_classes::OBJECT, {});
-                SNK_KEEP(tmp_4); SNK_CHECK(281);
+                SNK_KEEP(tmp_4); SNK_CHECK(284);
         py::dyn::Loop loop_1 = py::dyn::loop(
-                py::line_arg(tmp_4));  SNK_KEEP(loop_1); SNK_DROP(tmp_4); SNK_CHECK(274);
+                py::line_arg(tmp_4));  SNK_KEEP(loop_1); SNK_DROP(tmp_4); SNK_CHECK(277);
         while (loop_1.next(name)) {  SNK_KEEP(name);
-            bool tmp_5 = py::dyn::eq(name, py::box(str("__class__")));  SNK_CHECK(276);
+            bool tmp_5 = py::dyn::eq(name, py::box(str("__class__")));  SNK_CHECK(279);
             Any value_1;
             if (
                     tmp_5) {
@@ -1007,7 +1045,7 @@ Any any_dict(Any x)
                         py::box(py::init(py::make<Slot>(),
                         py::box(str("<attribute '__class__' of 'object' objects>"))));
             } else {
-                bool tmp_6 = py::dyn::eq(name, py::box(str("__doc__")));  SNK_CHECK(279);
+                bool tmp_6 = py::dyn::eq(name, py::box(str("__doc__")));  SNK_CHECK(282);
                 value_1 =
                         tmp_6
                                 ? py::box(
@@ -1015,24 +1053,67 @@ Any any_dict(Any x)
                                 "The base class of the class hierarchy.\n\nWhen called, it accepts no arguments and returns a new featureless\ninstance that has no instance attributes and cannot be given any.\n"))
                                 : py::box(py::init(py::make<ObjectMethod>(), name));
             }
-            py::dyn::include_item(comp, name, value_1);  SNK_CHECK(274);
+            py::dyn::include_item(comp, name, value_1);  SNK_CHECK(277);
         }
-                SNK_DROP(loop_1, name); SNK_CHECK(274);
+                SNK_CHECK(277);
         return comp;
     }
-    // L283: if x not in facts:
+    // L286: if x not in facts:
     //           refuse("the __dict__", x)
-    bool tmp_7 = py::dyn::is_not_in(x, _dyn_classes::facts);  SNK_CHECK(283);
+    bool tmp_7 = py::dyn::is_not_in(x, _dyn_classes::facts);  SNK_CHECK(286);
     if (tmp_7) {
-        _dyn_classes::refuse(py::box(str("the __dict__")), x);  SNK_CHECK(284);
+        _dyn_classes::refuse(py::box(str("the __dict__")), x);  SNK_CHECK(287);
     }
-    // L285: return ClassDict(x)
-    ClassDict* classdict_1 = py::init_rooted(py::make<ClassDict>(), x);
-            SNK_DROP(x); SNK_CHECK(285);
+    // L288: return ClassDict(x)
+    ClassDict* classdict_1 = py::init_rooted(py::make<ClassDict>(), x);  SNK_CHECK(288);
     return py::box(classdict_1);
 }
 
-// L288: def any_dir(x):
+// L295: def module_dir(m):
+Any module_dir(Any m)
+{
+    SNK_LIB_FRAME(Any);
+
+    static constinit const py::dyn::Site site_snk_names_1{"_snk_names"};
+    static constinit const py::dyn::Site site_split_1{"split"};
+    static constinit const py::dyn::Site site_startswith_1{"startswith"};
+    static constinit const py::dyn::Site site_update_1{"update"};
+    Any given = py::dyn::unbound();
+    Any names = py::dyn::unbound();
+            SNK_ROOTS_IN(py::ctx(), m, (Any) given, names, (Any) comp, (Any) n, (Any) tmp_1,
+                    (py::dyn::Loop) loop_1);
+    given = py::dyn::getattr_or(site_snk_names_1, m, Any());  SNK_KEEP(given); SNK_CHECK(297);
+    if (given.is_none()) {
+        // L299: raise TypeError("dir() of a module that the program itself imports is not supported
+        //         by Snakehead yet")
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(
+                str(
+                "dir() of a module that the program itself imports is not supported by Snakehead yet"))),
+                299);
+    }
+    // L300: names = {n for n in given.split() if not n.startswith("_snk_")}
+    Any comp = py::dyn::empty_set();  SNK_KEEP(comp); SNK_CHECK(300);
+    Any n;  SNK_KEEP(n);
+    Any tmp_1 = py::dyn::callmethod(site_split_1, given, {});  SNK_KEEP(tmp_1); SNK_CHECK(300);
+    py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK(300);
+    while (loop_1.next(n)) {  SNK_KEEP(n);
+        Any tmp_2 = py::dyn::callmethod(site_startswith_1, n, {py::box(str("_snk_"))});
+                SNK_CHECK(300);
+        bool tmp_3 = py::dyn::truth(tmp_2);  SNK_CHECK(300);
+        if (!tmp_3) {
+            py::dyn::include(comp, n);  SNK_CHECK(300);
+        }
+    }
+            SNK_KEEP(n); SNK_CHECK(300);
+    names = comp;  SNK_KEEP(names);
+    py::dyn::callmethod(site_update_1, names, {_dyn_classes::_of_modules});  SNK_CHECK(301);
+    // L302: return sorted(names)
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "sorted", {names});  SNK_CHECK(302);
+    return tmp_4;
+}
+
+// L305: def any_dir(x):
 Any any_dir(Any x)
 {
     SNK_LIB_FRAME(Any);
@@ -1046,88 +1127,97 @@ Any any_dir(Any x)
     Any of = py::dyn::unbound();
     Any cls = py::dyn::unbound();
     Any given = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), x, names, of, cls, given, (Any) value_1, (Any) _dyn_cls_291_4,
-                    (Any) order_of_1, (py::dyn::Loop) loop_1, (Any) snk_u, (Any) tmp_5, (Any) tmp_6,
-                    (Any) tmp_8, (Any) attribute_of_6, (Any) attribute_of_8);
-    names = py::dyn::empty_set();  SNK_KEEP(names); SNK_CHECK(289);
-    // L290: of = x if isinstance(x, type) else type(x)
-    bool tmp_1 =
+            SNK_ROOTS_IN(py::ctx(), x, names, of, cls, given, (str) tmp_1, (Any) value_1,
+                    (Any) _dyn_cls_310_4, (Any) order_of_1, (py::dyn::Loop) loop_1, (Any) snk_u,
+                    (Any) tmp_6, (Any) tmp_7, (Any) tmp_9, (Any) attribute_of_6,
+                    (Any) attribute_of_8);
+    // L306: if type(x).__name__ == "module":
+    //           return module_dir(x)
+    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {x}));
+            SNK_KEEP(tmp_1); SNK_CHECK(306);
+    if (tmp_1 == "module") {
+        // L307: return module_dir(x)
+        Any module_dir_1 = _dyn_classes::module_dir(x);  SNK_CHECK(307);
+        return module_dir_1;
+    }
+    names = py::dyn::empty_set();  SNK_KEEP(names); SNK_CHECK(308);
+    // L309: of = x if isinstance(x, type) else type(x)
+    bool tmp_2 =
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-            {x, py::box(str("type"))}));  SNK_CHECK(290);
-    Any value_1;  SNK_KEEP(value_1);
-    if (tmp_1) {
+            {x, py::box(str("type"))}));  SNK_CHECK(309);
+    Any value_1;
+    if (tmp_2) {
         value_1 = x;  SNK_KEEP(value_1);
     } else {
-        Any tmp_2 = py::dyn::type_of(x);  SNK_CHECK(290);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
+        Any tmp_3 = py::dyn::type_of(x);  SNK_CHECK(309);
+        value_1 = tmp_3;  SNK_KEEP(value_1);
     }
     of = value_1;  SNK_KEEP(of);
-    Any _dyn_cls_291_4;  SNK_KEEP(_dyn_cls_291_4);
-    // L291: for cls in order_of(of):
+    Any _dyn_cls_310_4;  SNK_KEEP(_dyn_cls_310_4);
+    // L310: for cls in order_of(of):
     //           if of is not x and cls in facts and "__dir__" in facts[cls].names:
     //               return sorted(cls.__dir__(x))
     //           names.update(names_in(cls))
-    Any order_of_1 = _dyn_classes::order_of(of);  SNK_KEEP(order_of_1); SNK_CHECK(291);
-    py::dyn::Loop loop_1 = py::dyn::loop(order_of_1);  SNK_KEEP(loop_1); SNK_CHECK(291);
-    while (loop_1.next(_dyn_cls_291_4)) {  SNK_KEEP(_dyn_cls_291_4);
-        cls = _dyn_cls_291_4;  SNK_KEEP(cls);
-        // L292: if of is not x and cls in facts and "__dir__" in facts[cls].names:
+    Any order_of_1 = _dyn_classes::order_of(of);  SNK_KEEP(order_of_1); SNK_CHECK(310);
+    py::dyn::Loop loop_1 = py::dyn::loop(order_of_1);  SNK_KEEP(loop_1); SNK_CHECK(310);
+    while (loop_1.next(_dyn_cls_310_4)) {  SNK_KEEP(_dyn_cls_310_4);
+        cls = _dyn_cls_310_4;  SNK_KEEP(cls);
+        // L311: if of is not x and cls in facts and "__dir__" in facts[cls].names:
         //           return sorted(cls.__dir__(x))
-        bool tmp_3 = py::dyn::is_not_same(of, x);  SNK_CHECK(292);
-        if (tmp_3) {
-            bool tmp_4 = py::dyn::is_in(cls, _dyn_classes::facts);  SNK_CHECK(292);
-            if (tmp_4) {
+        bool tmp_4 = py::dyn::is_not_same(of, x);  SNK_CHECK(311);
+        if (tmp_4) {
+            bool tmp_5 = py::dyn::is_in(cls, _dyn_classes::facts);  SNK_CHECK(311);
+            if (tmp_5) {
                 Any snk_u = py::box(str("__dir__"));  SNK_KEEP(snk_u);
-                Any tmp_5 = py::dyn::getitem(_dyn_classes::facts, cls);
-                        SNK_KEEP(tmp_5); SNK_CHECK(292);
-                Any tmp_6 = py::dyn::is_exactly<Facts>(tmp_5) ? py::dyn::as_a<Facts>(tmp_5)->names
-                        : py::dyn::getattr(site_names_1, tmp_5);  SNK_KEEP(tmp_6); SNK_CHECK(292);
-                bool tmp_7 = py::dyn::is_in(snk_u, tmp_6);  SNK_CHECK(292);
-                if (tmp_7) {
-                    // L293: return sorted(cls.__dir__(x))
-                    Any tmp_8 = py::dyn::callmethod(site_dir_1, cls, {x});
-                            SNK_KEEP(tmp_8); SNK_CHECK(293);
-                    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_8});
-                            SNK_DROP(tmp_8); SNK_CHECK(293);
-                    return tmp_9;
+                Any tmp_6 = py::dyn::getitem(_dyn_classes::facts, cls);
+                        SNK_KEEP(tmp_6); SNK_CHECK(311);
+                Any tmp_7 = py::dyn::is_exactly<Facts>(tmp_6) ? py::dyn::as_a<Facts>(tmp_6)->names
+                        : py::dyn::getattr(site_names_1, tmp_6);  SNK_KEEP(tmp_7); SNK_CHECK(311);
+                bool tmp_8 = py::dyn::is_in(snk_u, tmp_7);  SNK_CHECK(311);
+                if (tmp_8) {
+                    // L312: return sorted(cls.__dir__(x))
+                    Any tmp_9 = py::dyn::callmethod(site_dir_1, cls, {x});
+                            SNK_KEEP(tmp_9); SNK_CHECK(312);
+                    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_9});  SNK_CHECK(312);
+                    return tmp_10;
                 }
-                        SNK_DROP(snk_u, tmp_5, tmp_6);
+                        SNK_DROP(snk_u, tmp_6, tmp_7);
             }
         }
-        // L294: names.update(names_in(cls))
+        // L313: names.update(names_in(cls))
         Any attribute_of_6 = py::dyn::method_held(site_update_1, names);
-                SNK_KEEP(attribute_of_6); SNK_CHECK(294);
-        // L294: names.update(names_in(cls))
-        Any names_in_1 = _dyn_classes::names_in(cls);  SNK_CHECK(294);
+                SNK_KEEP(attribute_of_6); SNK_CHECK(313);
+        // L313: names.update(names_in(cls))
+        Any names_in_1 = _dyn_classes::names_in(cls);  SNK_CHECK(313);
         Any attribute_value_6 = py::dyn::call(attribute_of_6, {names_in_1});
-                SNK_DROP(attribute_of_6); SNK_CHECK(294);
+                SNK_DROP(attribute_of_6); SNK_CHECK(313);
     }
-            SNK_KEEP(_dyn_cls_291_4); SNK_CHECK(291);
-    // L295: if x is not of and of in facts and "__dict__" in names:
+            SNK_KEEP(_dyn_cls_310_4); SNK_CHECK(310);
+    // L314: if x is not of and of in facts and "__dict__" in names:
     //           names.update(object_dict(x))
-    bool tmp_10 = py::dyn::is_not_same(x, of);  SNK_CHECK(295);
-    if (tmp_10) {
-        bool tmp_11 = py::dyn::is_in(of, _dyn_classes::facts);  SNK_CHECK(295);
-        if (tmp_11) {
-            bool tmp_12 = py::dyn::is_in(py::box(str("__dict__")), names);  SNK_CHECK(295);
-            if (tmp_12) {
-                // L296: names.update(object_dict(x))
+    bool tmp_11 = py::dyn::is_not_same(x, of);  SNK_CHECK(314);
+    if (tmp_11) {
+        bool tmp_12 = py::dyn::is_in(of, _dyn_classes::facts);  SNK_CHECK(314);
+        if (tmp_12) {
+            bool tmp_13 = py::dyn::is_in(py::box(str("__dict__")), names);  SNK_CHECK(314);
+            if (tmp_13) {
+                // L315: names.update(object_dict(x))
                 Any attribute_of_8 = py::dyn::method_held(site_update_2, names);
-                        SNK_KEEP(attribute_of_8); SNK_CHECK(296);
-                // L296: names.update(object_dict(x))
-                Any object_dict_1 = ::snk::_dyn_vars::object_dict(x);  SNK_CHECK(296);
+                        SNK_KEEP(attribute_of_8); SNK_CHECK(315);
+                // L315: names.update(object_dict(x))
+                Any object_dict_1 = ::snk::_dyn_vars::object_dict(x);  SNK_CHECK(315);
                 Any attribute_value_8 = py::dyn::call(attribute_of_8, {object_dict_1});
-                        SNK_DROP(attribute_of_8); SNK_CHECK(296);
+                        SNK_DROP(attribute_of_8); SNK_CHECK(315);
             }
         }
     }
     given = py::dyn::function_attributes(x);  SNK_KEEP(given);
     if (!given.is_none()) {
-        py::dyn::callmethod(site_update_3, names, {given});  SNK_CHECK(299);
+        py::dyn::callmethod(site_update_3, names, {given});  SNK_CHECK(318);
     }
-    // L300: return sorted(names)
-    Any tmp_13 = py::dyn::run(py::dyn::Op(49), "sorted", {names});  SNK_CHECK(300);
-    return tmp_13;
+    // L319: return sorted(names)
+    Any tmp_14 = py::dyn::run(py::dyn::Op(49), "sorted", {names});  SNK_CHECK(319);
+    return tmp_14;
 }
 
 // ../../stdlib/_dyn_classes.py's top, which the initialisation runs.
@@ -1139,6 +1229,7 @@ void snk_h_top()
     _dyn_classes::OBJECT = py::stored_global<Any>(py::dyn::unbound());
     _dyn_classes::facts = py::stored_global<Any>(py::dyn::unbound());
     _dyn_classes::order = py::stored_global<Any>(py::dyn::unbound());
+    _dyn_classes::_of_modules = py::stored_global<Any>(py::dyn::unbound());
 
     _dyn_classes::OBJECT = py::stored_global<Any>(
             py::box(
@@ -1148,6 +1239,11 @@ void snk_h_top()
     Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(29);
     _dyn_classes::facts = py::stored_global<Any>(tmp_1);  SNK_CHECK(29);
     _dyn_classes::order = py::stored_global<Any>(py::box(list<Any>::to_fill()));
+
+    _dyn_classes::_of_modules = py::stored_global<Any>(
+            py::box(list<Any>{py::box(str("__builtins__")), py::box(str("__cached__")),
+            py::box(str("__doc__")), py::box(str("__file__")), py::box(str("__loader__")),
+            py::box(str("__name__")), py::box(str("__package__")), py::box(str("__spec__"))}));
 }
 
 // The module's initialisation (../../stdlib/_dyn_classes.py's top): it runs once, at the first

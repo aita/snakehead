@@ -31,8 +31,8 @@ namespace snk::dynamic_shadowed_builtins {
 
 namespace py = snakehead;
 using py::Any, py::BaseException, py::Int, py::KeyError, py::NotImplementedError, py::Object,
-        py::Optional, py::TypeError, py::UnboundLocalError, py::ValueError, py::fn, py::str,
-        py::tuple_of;
+        py::Optional, py::TypeError, py::UnboundLocalError, py::ValueError, py::dict, py::fn,
+        py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_shadowed_builtins.py";
 
@@ -469,42 +469,7 @@ SNK_SMALL str E2::format_(str spec)
     return tmp_4;
 }
 
-// L9: def len(x):
-SNK_SMALL Any len(Any x)
-{
-    SNK_DEF("len", 9, Any);
-
-    return py::box(str("mylen"));
-}
-
-// L10: def list(*a):
-SNK_SMALL Any list(tuple_of<Any> _dyn_a)
-{
-    SNK_DEF("list", 10, Any);
-
-    Any a = py::box(_dyn_a);
-    return py::box(str("mylist"));
-}
-
-// L11: def tuple(*a):
-SNK_SMALL Any tuple(tuple_of<Any> _dyn_a)
-{
-    SNK_DEF("tuple", 11, Any);
-
-    Any a = py::box(_dyn_a);
-    return py::box(str("mytuple"));
-}
-
-// L12: def getattr(*a):
-SNK_SMALL Any getattr(tuple_of<Any> _dyn_a)
-{
-    SNK_DEF("getattr", 12, Any);
-
-    Any a = py::box(_dyn_a);
-    return py::box(str("mygetattr"));
-}
-
-Any _decorated_inner_closure_1::operator()(tuple_of<Any> _dyn_a, py::dict<str, Any> _dyn_k)
+Any _decorated_inner_closure_1::operator()(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
     SNK_DEF("inner", 18, Any);
 
@@ -522,19 +487,18 @@ Any deco(Any f)
     SNK_DEF("deco", 17, Any);
 
     Any inner = py::dyn::unbound();
-    fn<Any(tuple_of<Any>, py::dict<str, Any>)> _decorated_inner = _decorated_inner_closure_1{f};
+    fn<Any(tuple_of<Any>, dict<str, Any>)> _decorated_inner = _decorated_inner_closure_1{f};
             SNK_ROOTS(f, inner, _decorated_inner, (Any) wraps_1);
     // L18: w(f)
     Any wraps_1 = ::snk::_dyn_functools::wraps(f, Any(), Any());
             SNK_KEEP(wraps_1); SNK_CHECK_GC(18);
-    Any tmp_1 = py::dyn::function(fn<Any(tuple_of<Any>, py::dict<str, Any>)>(_decorated_inner),
+    Any tmp_1 = py::dyn::function(fn<Any(tuple_of<Any>, dict<str, Any>)>(_decorated_inner),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"_dyn_a", 3, false}, {"_dyn_k", 4, false}};
             static constexpr py::dyn::FuncInfo info{"deco.<locals>.inner", ps, 2}; return &info;
             }(),
             [](
-            const fn<Any(tuple_of<Any>,
-            py::dict<str, Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
+            const fn<Any(tuple_of<Any>, dict<str, Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
             if (py::raised()) return Any(); return f(a0_, a1_); });
             SNK_CHECK(18); SNK_GC_WITH(tmp_1);
@@ -542,8 +506,7 @@ Any deco(Any f)
     return inner;
 }
 
-Any snk_u_Zudecorated_innerZd_2_closure_2::operator()(tuple_of<Any> _dyn_a,
-        py::dict<str, Any> _dyn_k)
+Any snk_u_Zudecorated_innerZd_2_closure_2::operator()(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
     SNK_DEF("inner", 22, Any);
 
@@ -561,22 +524,20 @@ Any deco2(Any f)
     SNK_DEF("deco2", 21, Any);
 
     Any inner = py::dyn::unbound();
-    fn<Any(tuple_of<Any>, py::dict<str, Any>)> snk_u_Zudecorated_innerZd_2 =
+    fn<Any(tuple_of<Any>, dict<str, Any>)> snk_u_Zudecorated_innerZd_2 =
             snk_u_Zudecorated_innerZd_2_closure_2{f};
             SNK_ROOTS(f, inner, snk_u_Zudecorated_innerZd_2, (Any) wraps_1);
     // L22: ft.wraps(f)
     Any wraps_1 = ::snk::_dyn_functools::wraps(f, Any(), Any());
             SNK_KEEP(wraps_1); SNK_CHECK_GC(22);
     Any tmp_1 =
-            py::dyn::function(fn<Any(tuple_of<Any>, py::dict<str, Any>)>(
-            snk_u_Zudecorated_innerZd_2),
+            py::dyn::function(fn<Any(tuple_of<Any>, dict<str, Any>)>(snk_u_Zudecorated_innerZd_2),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"_dyn_a", 3, false}, {"_dyn_k", 4, false}};
             static constexpr py::dyn::FuncInfo info{"deco2.<locals>.inner", ps, 2}; return &info;
             }(),
             [](
-            const fn<Any(tuple_of<Any>,
-            py::dict<str, Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
+            const fn<Any(tuple_of<Any>, dict<str, Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
             if (py::raised()) return Any(); return f(a0_, a1_); });
             SNK_CHECK(22); SNK_GC_WITH(tmp_1);
@@ -620,7 +581,7 @@ SNK_SMALL std::pair<tuple_of<Int>, Int> _snk_lambda_58_7(tuple_of<Int> a, Int k)
 }
 
 // L59: def pr(*a, **k):
-SNK_SMALL void pr(tuple_of<Int> a, py::dict<str, Any> _dyn_k)
+SNK_SMALL void pr(tuple_of<Int> a, dict<str, Any> _dyn_k)
 {
     SNK_DEF("pr", 59, void);
 
@@ -798,36 +759,6 @@ Any bad(Any x)
     return py::box(tmp_2);
 }
 
-// L87: def hasattr(*a):
-SNK_SMALL Any hasattr(tuple_of<Any> _dyn_a)
-{
-    SNK_DEF("hasattr", 87, Any);
-
-    Any a = py::box(_dyn_a);
-    return py::box(true);
-}
-
-// L88: def format(*a):
-SNK_SMALL Any format(tuple_of<Any> _dyn_a)
-{
-    SNK_DEF("format", 88, Any);
-
-    Any a = py::box(_dyn_a);
-    return py::box(str("myformat"));
-}
-
-// L89: def dict(*a, **k):
-SNK_SMALL Any dict(tuple_of<Any> _dyn_a, py::dict<str, Any> _dyn_k)
-{
-    SNK_DEF("dict", 89, Any);
-
-    Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, _dyn_k, a);
-    Any k = py::box(_dyn_k);  SNK_GC_WITH(_dyn_a, _dyn_k, a, k);
-    // L89: return {}
-    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(89);
-    return tmp_1;
-}
-
 Any lambda_closure_0::operator()(Any v)
 {
     SNK_DEF("<lambda>", 85, Any);  SNK_ROOTS(v);
@@ -870,7 +801,7 @@ void snk_h_top()
                     (::snk::_dyn_slice::slice*) slice_2, (Any) tmp_18, (Any) held57_3,
                     (tuple_of<Int>) a, (Any) snk_u, (Any) snk_u_1,
                     (::snk::io::TextIOWrapper*) _sys_stdout_1, (Any) snk_u_2,
-                    (py::dict<str, Any>) _dyn_k, (Any) held76, (Any) held76_2, (Any) held76_3,
+                    (dict<str, Any>) _dyn_k, (Any) held76, (Any) held76_2, (Any) held76_3,
                     (Any) tmp_19, (::snk::_dyn_itertools::takewhile*) takewhile_1, (Any) _next_1,
                     (Any) tmp_21, (::snk::_dyn_itertools::takewhile*) takewhile_2, (CC*) c_1,
                     (Any) held93, (CC*) c_2, (Any) held93_2),
@@ -1039,7 +970,7 @@ void snk_h_top()
             SNK_CHECK_GC(53); SNK_KEEP(seq_obj);
     // L57: print(Seq([1, 2, 3])[1:], Seq([1, 2])[0], Seq([1])[::2])
     Seq* self_2 = py::init(seq_obj.make(),
-            py::box(py::list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}));  SNK_GC();
+            py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}));  SNK_GC();
     ::snk::_dyn_slice::slice* slice_1 =
             py::init_rooted(py::make<::snk::_dyn_slice::slice>(), py::box(Int(1)), Any(), Any(),
             tuple_of<Any>());  SNK_KEEP(slice_1); SNK_CHECK_GC(57);
@@ -1047,9 +978,9 @@ void snk_h_top()
     Any held57 = self_2->snk_u_ZuZugetitem_Zu(tmp_17);
             SNK_KEEP(held57); SNK_CHECK(57); SNK_KEEP(seq_obj_1);
     Any held57_2 = py::init(seq_obj_1.make(),
-            py::box(py::list<Any>{py::box(Int(1)), py::box(Int(2))}))->snk_u_ZuZugetitem_Zu(
+            py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}))->snk_u_ZuZugetitem_Zu(
             py::box(Int(0)));  SNK_KEEP(held57_2); SNK_CHECK_GC(57); SNK_KEEP(seq_obj_2);
-    Seq* self_3 = py::init(seq_obj_2.make(), py::box(py::list<Any>{py::box(Int(1))}));  SNK_GC();
+    Seq* self_3 = py::init(seq_obj_2.make(), py::box(list<Any>{py::box(Int(1))}));  SNK_GC();
     ::snk::_dyn_slice::slice* slice_2 =
             py::init_rooted(py::make<::snk::_dyn_slice::slice>(), Any(), Any(), py::box(Int(2)),
             tuple_of<Any>());  SNK_KEEP(slice_2); SNK_CHECK_GC(57);
@@ -1065,8 +996,8 @@ void snk_h_top()
     ::snk::io::TextIOWrapper* _sys_stdout_1 = ::snk::io::_sys_stdout();
             SNK_KEEP(_sys_stdout_1); SNK_CHECK(60);
     Any snk_u_2 = py::box(_sys_stdout_1);  SNK_KEEP(snk_u_2); SNK_GC();
-    py::dict<str, Any> _dyn_k = py::dict<str, Any>{{"sep", snk_u}, {"end", snk_u_1},
-            {"file", snk_u_2}};  SNK_KEEP(_dyn_k);
+    dict<str, Any> _dyn_k = dict<str, Any>{{"sep", snk_u}, {"end", snk_u_1}, {"file", snk_u_2}};
+            SNK_KEEP(_dyn_k);
     dynamic_shadowed_builtins::pr(a, _dyn_k);  SNK_CHECK(60);
     dynamic_shadowed_builtins::g(&KeyError::descriptor);  SNK_CHECK(67);
     dynamic_shadowed_builtins::snk_u_Zudyncls_MZd_ZuZumatch_args_Zu =
@@ -1093,8 +1024,8 @@ void snk_h_top()
             SNK_KEEP(tmp_19); SNK_CHECK_GC(80);
     ::snk::_dyn_itertools::takewhile* takewhile_1 =
             py::init_rooted(py::make<::snk::_dyn_itertools::takewhile>(), tmp_19,
-            py::box(py::list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3)),
-            py::box(Int(9)), py::box(Int(1))}));  SNK_KEEP(takewhile_1); SNK_CHECK_GC(80);
+            py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3)), py::box(Int(9)),
+            py::box(Int(1))}));  SNK_KEEP(takewhile_1); SNK_CHECK_GC(80);
     dynamic_shadowed_builtins::tw = py::stored_global<::snk::_dyn_itertools::takewhile*>(
             takewhile_1);  SNK_CHECK(80);
     // L81: print(next(tw))
@@ -1118,7 +1049,7 @@ void snk_h_top()
             SNK_KEEP(tmp_21); SNK_CHECK_GC(85);
     ::snk::_dyn_itertools::takewhile* takewhile_2 =
             py::init_rooted(py::make<::snk::_dyn_itertools::takewhile>(), tmp_21,
-            py::box(py::list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(1))}));
+            py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(1))}));
             SNK_KEEP(takewhile_2); SNK_CHECK_GC(85);
     Any tmp_22 = py::dyn::run(py::dyn::Op(49), "list*1", {py::box(takewhile_2)});
             SNK_DROP(_add_1, _decorated_named_2_1, _dyn_k, _dyncls_Outer_E_A_1);

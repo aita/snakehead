@@ -13,4 +13,4 @@ class Same: heap
   def __eq__(other: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes other
 def $init() -> None: may raise OverflowError, ZeroDivisionError, TypeError, AttributeError, ValueError, IndexError, KeyError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError, BaseException; may allocate
 def $start() -> None: may raise OverflowError, ZeroDivisionError, TypeError, AttributeError, ValueError, IndexError, KeyError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError, BaseException; may allocate
-cpp-interface 85c53367d90bf7871f7082eac585a5a3
+cpp-interface 00f80d0e1d821a8fcd5132ba45fa9ac1

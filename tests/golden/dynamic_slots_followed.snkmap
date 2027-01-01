@@ -1,17 +1,17 @@
 snakehead-sourcemap 1
 file math.cppm ../../stdlib/math.py
+57 54 def sqrt(x: float, /) -> float:
 file math.impl.cpp ../../stdlib/math.py
-50 54 def sqrt(x: float, /) -> float:
-62 46 inf: Final = float("inf")
-70 47 nan: Final = float("nan")
-73 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
-78 46 inf: Final = float("inf")
+49 46 inf: Final = float("inf")
+57 47 nan: Final = float("nan")
+60 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+65 46 inf: Final = float("inf")
 file dynamic_slots_followed.cppm dynamic_slots_followed.py
 29 7 class Point(object):
 45 19 class Named(Point):
 57 27 class Listed:
 86 46 return out, vars, (lambda locals: locals * 2)(4)
-96 59 print(c.a, tries(lambda: c.b), tries(lambda: c.zz))
+97 59 print(c.a, tries(lambda: c.b), tries(lambda: c.zz))
 file dynamic_slots_followed.impl.cpp dynamic_slots_followed.py
 29 10 def __init__(self, i):
 34 11 self.x = x = sqrt(i)
@@ -30,49 +30,49 @@ f 63 86 22 __init__
 95 34 def tries(f):
 100 35 try:
 102 36 return f()
-l 101 106
-107 38 return type(e).__name__
-l 107 108
-109 35 try:
-f 96 110 34 tries
-112 46 return out, vars, (lambda locals: locals * 2)(4)
-f 113 120 46 <lambda>
-123 41 def walk(dirs):
-127 42 out = []
-131 43 for dir in dirs:
-132 44 out.append(dir.x + 1)
-135 45 vars = [globals for globals in (1, 2, 3)]
-144 46 return out, vars, (lambda locals: locals * 2)(4)
-f 124 149 41 walk
-151 59 print(c.a, tries(lambda: c.b), tries(lambda: c.zz))
-f 152 158 59 <lambda>
-f 161 169 59 <lambda>
-172 4 from math import sqrt
-180 0 
-186 8 __slots__ = ("x", "y")
-189 20 __slots__ = "name"
-191 28 __slots__ = ["a", "b"]
-195 49 points = [None] * 4
-197 50 for i in range(4):
-203 51 points[i] = Point(i * i)
-211 52 p = points[0]
-213 53 for q in points[1:]:
-220 54 p = p.most(q)
-228 55 print(p.x, p.y, p is points[0])
-235 56 n = Named(4, "four")
-238 57 print(n.x + 1, n.name, n.most(Point(9)).x, isinstance(n, Point))
-244 58 c = Listed()
-246 59 print(c.a, tries(lambda: c.b), tries(lambda: c.zz))
-251 60 c.b = "set"
-254 61 print(c.b, Listed.__slots__, Point.__slots__, Named.__slots__)
-260 62 print(walk([Point(4), Point(16)]))
-f 173 266 1 <module>
-270 4 from math import sqrt
+l 101 105
+106 38 return type(e).__name__
+l 106 107
+108 35 try:
+f 96 109 34 tries
+111 46 return out, vars, (lambda locals: locals * 2)(4)
+f 112 119 46 <lambda>
+122 41 def walk(dirs):
+126 42 out = []
+127 43 for dir in dirs:
+128 44 out.append(dir.x + 1)
+130 45 vars = [globals for globals in (1, 2, 3)]
+139 46 return out, vars, (lambda locals: locals * 2)(4)
+f 123 144 41 walk
+146 59 print(c.a, tries(lambda: c.b), tries(lambda: c.zz))
+f 147 153 59 <lambda>
+f 156 164 59 <lambda>
+167 4 from math import sqrt
+173 0 
+179 8 __slots__ = ("x", "y")
+182 20 __slots__ = "name"
+184 28 __slots__ = ["a", "b"]
+188 49 points = [None] * 4
+190 50 for i in range(4):
+196 51 points[i] = Point(i * i)
+204 52 p = points[0]
+206 53 for q in points[1:]:
+213 54 p = p.most(q)
+221 55 print(p.x, p.y, p is points[0])
+230 56 n = Named(4, "four")
+233 57 print(n.x + 1, n.name, n.most(Point(9)).x, isinstance(n, Point))
+239 58 c = Listed()
+241 59 print(c.a, tries(lambda: c.b), tries(lambda: c.zz))
+247 60 c.b = "set"
+250 61 print(c.b, Listed.__slots__, Point.__slots__, Named.__slots__)
+256 62 print(walk([Point(4), Point(16)]))
+f 168 262 1 <module>
+266 4 from math import sqrt
+g 344
+345 4 from math import sqrt
 g 348
 349 4 from math import sqrt
-g 352
-353 4 from math import sqrt
-g 380
-381 4 from math import sqrt
-g 410
-411 4 from math import sqrt
+g 376
+377 4 from math import sqrt
+g 406
+407 4 from math import sqrt

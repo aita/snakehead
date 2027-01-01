@@ -28,20 +28,20 @@ constexpr const char* snk_file_ = "dynamic_deepcopy_lists.py";
 // L9: def __init__(self, n):
 SNK_SMALL void Inner::init_(Int n)
 {
-    SNK_DEF("__init__", 9, void);  SNK_ROOTS(this, n, (Any) tmp_1);
+    SNK_DEF("__init__", 9, void);
 
-    this->seen = py::stored<Any>(this, py::box(list<Any>{py::box(n)}));  SNK_GC();
+    this->seen = py::stored<Any>(this, py::box(list<Any>{py::box(n)}));  SNK_GC_WITH(this, n);
+            SNK_ROOTS(this, n);
     // L11: self.by_name = {"n": n}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("n")), py::box(n)});
-            SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(11);
+            SNK_DROP(n); SNK_CHECK(11); SNK_GC_WITH(tmp_1);
     this->by_name = py::stored<Any>(this, tmp_1);
 }
 
 // L15: def __init__(self, names, pairs):
 void Settings::init_(list<str> names, dict<str, Int> pairs)
 {
-    SNK_DEF("__init__", 15, void);
-    SNK_ROOTS(this, names, pairs, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Inner*) inner_1);
+    SNK_DEF("__init__", 15, void);  SNK_ROOTS(this, names, pairs, (Any) tmp_1, (Any) tmp_2);
 
     // L16: self.names = names
     Any tmp_1 = py::dyn::box_list(names, "list[str]");  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
@@ -51,12 +51,12 @@ void Settings::init_(list<str> names, dict<str, Int> pairs)
     this->pairs = py::stored<Any>(this, tmp_2);
     // L18: self.marks = {1, 2}
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1)), py::box(Int(2))});
-            SNK_KEEP(tmp_3); SNK_DROP(pairs, tmp_1, tmp_2); SNK_CHECK_GC(18);
-    this->marks = py::stored<Any>(this, tmp_3);  SNK_DROP(tmp_3);
+            SNK_DROP(pairs, tmp_1, tmp_2); SNK_CHECK(18); SNK_GC_WITH(tmp_3);
+    this->marks = py::stored<Any>(this, tmp_3);
     // L19: self.inner = Inner(len(names))
     Inner* inner_1 = py::init_rooted(py::make<Inner>(), py::len(names));
-            SNK_KEEP(inner_1); SNK_DROP(names); SNK_CHECK_GC(19);
-    this->inner = inner_1;  SNK_DROP(inner_1);
+            SNK_DROP(names); SNK_CHECK(19);
+    this->inner = inner_1;
     this->rows = py::stored<Any>(this,
             py::box(list<Any>{py::box(list<Any>{py::box(1.5)}), py::box(list<Any>{py::box(2.5)})}));
             SNK_GC();
@@ -68,9 +68,8 @@ Int Settings::total()
     SNK_DEF("total", 22, Int);
 
     Any n = py::dyn::unbound();
-            SNK_ROOTS(this, n, (Any) name, (py::dyn::Loop) loop_1, (Any) snk_u, (Int) tmp_5);
-    n = py::box(Int(0));  SNK_KEEP(n); SNK_GC();
-    Any name;  SNK_KEEP(name);
+    n = py::box(Int(0));  SNK_GC_WITH(this, n);
+    Any name;  SNK_ROOTS(this, n, name, (py::dyn::Loop) loop_1, (Any) snk_u);
     // L24: for name in self.names:
     //          n += len(name) + self.pairs[name]
     py::dyn::Loop loop_1 = py::dyn::loop(this->names);  SNK_KEEP(loop_1); SNK_CHECK_GC(24);
@@ -144,7 +143,7 @@ Int Settings::total()
     }
             SNK_DROP(loop_1, name); SNK_CHECK_GC(24);
     // L26: return n
-    Int tmp_5 = py::unbox_int(n, nullptr);  SNK_KEEP(tmp_5); SNK_DROP(n); SNK_CHECK_GC(26);
+    Int tmp_5 = py::unbox_int(n, nullptr);  SNK_DROP(n); SNK_CHECK(26); SNK_GC_WITH(tmp_5);
     return tmp_5;
 }
 
@@ -165,34 +164,16 @@ Int Apart::fill()
 
     // L36: for i in range(len(self.data)):
     //          self.data[i] += i
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(this->data);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(this, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(36);
+    std::int64_t i_stop_1 = py::len(this->data).value();
+    for (std::int64_t i = 0; i < i_stop_1; ) {  SNK_GC_WITH(this); SNK_POLL(36);
+        const std::int64_t i_end_1 = py::range_block_end(i, i_stop_1, 1);
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(this);
             // L37: self.data[i] += i
             list<Int> target_1 = this->data;
-            target_1.set_unchecked(i_big_1.value(), target_1.unchecked(i_big_1.value()) + i_big_1);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(36);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                // L37: self.data[i] += i
-                list<Int> target_2 = this->data;
-                target_2.set_unchecked(i, target_2.unchecked(i) + i);
-            }
+            target_1.set_unchecked(i, target_1.unchecked(i) + i);
         }
     }
+            SNK_ROOTS(this);
     return py::list_sum(this->data);
 }
 
@@ -207,15 +188,15 @@ void main()
     static constinit const py::dyn::Site site_append_3{"append"};
     static constinit const py::dyn::Site site_append_4{"append"};
     static constinit const py::dyn::Site site_pop_1{"pop"};
+    py::stack<Apart> apart_obj;
             SNK_ROOTS((py::stack<Apart>) apart_obj, (Settings*) was, (Any) copy_1,
                     (Settings*) shallow, (Any) deepcopy_1, (Settings*) deep, (Any) tmp_1,
                     (py::shadow::ErasedWide) held, (Settings*) x, (Any) held54, (Any) held54_2,
                     (Any) held54_3, (Any) held54_4, (Any) held54_5, (Any) held54_6, (Int) held54_7,
                     (list<Settings*>) comp, (list<Settings*>) several, (Settings*) item_1,
-                    (Any) snk_u, (Any) snk_u_1, (str) snk_u_2, (Apart*) apart_1);
-    py::stack<Apart> apart_obj;  SNK_KEEP(apart_obj);
+                    (Any) snk_u, (Any) snk_u_1, (str) snk_u_2);
     Settings* was = py::init_rooted(py::make<Settings>(), list<str>{"a", "bc"},
-            dict<str, Int>{{"a", 1}, {"bc", 2}});  SNK_KEEP(was); SNK_CHECK_GC(42);
+            dict<str, Int>{{"a", 1}, {"bc", 2}});  SNK_KEEP(was); SNK_CHECK(42);
     // L43: shallow = copy.copy(was)
     Any copy_1 = ::snk::copy::copy(py::box(was));  SNK_KEEP(copy_1); SNK_CHECK_GC(43);
     Settings* shallow = py::dyn::to_object<Settings>(copy_1, false);
@@ -280,9 +261,9 @@ void main()
     Settings* value_1 = several.unchecked(1);  SNK_DROP(several);
     SNK_REQUIRE(py::field_set_ok(value_1, &Settings::fields_set_, 0, "extra"), 57);
     str snk_u_2 = py::get_field(value_1, &Settings::extra, &Settings::fields_set_, 0, "extra");
-            SNK_KEEP(snk_u_2);
-    Apart* apart_1 = py::init_rooted(apart_obj.make(), 5);  SNK_KEEP(apart_1); SNK_CHECK_GC(57);
-    Int fill_1 = apart_1->fill();  SNK_DROP(apart_1); SNK_CHECK(57);
+            SNK_KEEP(snk_u_2, apart_obj);
+    Apart* apart_1 = py::init_rooted(apart_obj.make(), 5);  SNK_CHECK_GC(57);
+    Int fill_1 = apart_1->fill();  SNK_CHECK(57);
     py::print(snk_u, snk_u_1, snk_u_2, fill_1);
             SNK_DROP(snk_u, snk_u_1, snk_u_2); SNK_CHECK_GC(57);
 }
@@ -292,7 +273,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::copy::snk_h_init();  SNK_GC();
+    ::snk::copy::snk_h_init();
 
     dynamic_deepcopy_lists::main();  SNK_CHECK(60);
 }

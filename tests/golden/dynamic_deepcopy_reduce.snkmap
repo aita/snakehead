@@ -508,51 +508,50 @@ f 94 98 29 __init__
 105 33 return Bare, ()
 f 102 106 32 __reduce__
 109 39 def __init__(self):
-113 40 self.x = 1
-f 110 114 39 __init__
-117 43 def main():
-148 44 k = Kept()
-150 45 k.b.append(k.b[1])
-153 46 c = copy.deepcopy(k)
-155 47 print(c.a, c.b, c.b is k.b, c.b[1] is c.b[2], c.b[1] is k.b[1])
-182 48 for i in range(3):
-185 49 f = Flat(i)
-186 50 f.b = None if i == 1 else i * 0.5
-187 51 g = copy.deepcopy(f)
-189 52 print(g.a, g.b, g.__dict__, vars(g) == vars(f), g is f)
-206 53 k.a = k
-207 54 c = copy.deepcopy(k)
-209 55 print(c.a is c, c is k)
-215 56 print(copy.deepcopy(Bare()).n, copy.copy(Flat(7)).__dict__)
-224 57 f = Flat(1)
-225 58 f.late = 5
-227 59 print(f.__dict__, copy.deepcopy(f).late, list(vars(f).items()))
-238 60 d = f.__dict__
-240 61 d.update({"a": 8, "late": [1]})
-250 62 print(f.a, f.late, len(d), "b" in d)
-258 63 x = [Flat(2).__dict__] * 2
-262 64 y = copy.deepcopy(x)
-264 65 print(y, y[0] is y[1])
-f 118 268 43 main
-271 4 import copy
-276 0 
-279 37 __slots__ = ("x",)
-282 68 main()
-f 272 283 1 <module>
-287 4 import copy
-g 375
-376 4 import copy
-g 378
-379 4 import copy
-g 381
-382 4 import copy
-g 399
-400 4 import copy
-g 403
-404 4 import copy
-g 422
-423 4 import copy
-g 425
-426 4 import copy
+111 40 self.x = 1
+115 43 def main():
+146 44 k = Kept()
+148 45 k.b.append(k.b[1])
+151 46 c = copy.deepcopy(k)
+153 47 print(c.a, c.b, c.b is k.b, c.b[1] is c.b[2], c.b[1] is k.b[1])
+180 48 for i in range(3):
+183 49 f = Flat(i)
+184 50 f.b = None if i == 1 else i * 0.5
+185 51 g = copy.deepcopy(f)
+187 52 print(g.a, g.b, g.__dict__, vars(g) == vars(f), g is f)
+204 53 k.a = k
+205 54 c = copy.deepcopy(k)
+207 55 print(c.a is c, c is k)
+213 56 print(copy.deepcopy(Bare()).n, copy.copy(Flat(7)).__dict__)
+222 57 f = Flat(1)
+223 58 f.late = 5
+225 59 print(f.__dict__, copy.deepcopy(f).late, list(vars(f).items()))
+236 60 d = f.__dict__
+238 61 d.update({"a": 8, "late": [1]})
+248 62 print(f.a, f.late, len(d), "b" in d)
+256 63 x = [Flat(2).__dict__] * 2
+260 64 y = copy.deepcopy(x)
+262 65 print(y, y[0] is y[1])
+f 116 266 43 main
+269 4 import copy
+274 0 
+277 37 __slots__ = ("x",)
+280 68 main()
+f 270 281 1 <module>
+285 4 import copy
+g 373
+374 4 import copy
+g 376
+377 4 import copy
+g 379
+380 4 import copy
+g 397
+398 4 import copy
+g 401
+402 4 import copy
+g 420
+421 4 import copy
+g 423
+424 4 import copy
 g 441
 442 4 import copy

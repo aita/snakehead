@@ -13,67 +13,67 @@ f 27 39 3 a
 f 43 58 7 b
 61 11 def c(s):
 67 12 n, q = 1, ([1, 2], [(1, 2)])
-83 13 q[0].append(s)
-86 14 q[1].append(s)
-88 15 return q
-f 62 89 11 c
-92 16 def d(s):
-97 17 n, q = 1, {"a": [1]}
-107 18 q["a"].append(s)
-109 19 q["b"] = s
-110 20 return q
-f 93 111 16 d
-114 21 def e(s):
-120 22 q = {"a": [(1, 2)]}, {1}
-133 23 q[0]["a"].append(s)
-138 24 q[1].add(s)
-140 25 return q[0], len(q[1]), s in q[1]
-f 115 190 21 e
-193 26 def f(s):
-198 27 n, q = 1, [1, 2]
-208 28 q.append(s)
-209 29 return q
-f 194 210 26 f
-213 30 def g(s):
-220 31 q = [1, {"a": [(1, 2)]}]
-227 32 q[1]["a"].append(s)
-230 33 return q
-f 214 231 30 g
-234 34 def h(s):
-240 35 n, q = (1, [(1, 2)]), [([1], 2)]
-255 36 n[1].append(s)
-258 37 q[0][0].append(s)
-262 38 return n, q
-f 235 263 34 h
-266 39 def i(s):
-271 40 n = (1, [(1, 2)]) if s else (2, [(3, 4)])
-281 41 n[1].append(s)
-283 42 return n
-f 267 284 39 i
-287 43 for w in (a, b, c, d, e, f, g, h, i):
-g 308
-309 43 for w in (a, b, c, d, e, f, g, h, i):
-g 316
-317 43 for w in (a, b, c, d, e, f, g, h, i):
-g 324
-325 43 for w in (a, b, c, d, e, f, g, h, i):
-g 332
-333 43 for w in (a, b, c, d, e, f, g, h, i):
-g 340
-341 43 for w in (a, b, c, d, e, f, g, h, i):
-g 348
-349 43 for w in (a, b, c, d, e, f, g, h, i):
-g 356
-357 43 for w in (a, b, c, d, e, f, g, h, i):
-g 364
-365 43 for w in (a, b, c, d, e, f, g, h, i):
-g 372
-373 43 for w in (a, b, c, d, e, f, g, h, i):
-380 44 for v in ("s", 2.5, (1, 2, 3)):
-386 45 try:
-388 46 print(w(v))
-l 387 392
-394 48 print(w.__name__, x)
-l 393 399
-f 288 404 1 <module>
-408 43 for w in (a, b, c, d, e, f, g, h, i):
+82 13 q[0].append(s)
+85 14 q[1].append(s)
+87 15 return q
+f 62 88 11 c
+91 16 def d(s):
+96 17 n, q = 1, {"a": [1]}
+106 18 q["a"].append(s)
+108 19 q["b"] = s
+109 20 return q
+f 92 110 16 d
+113 21 def e(s):
+119 22 q = {"a": [(1, 2)]}, {1}
+130 23 q[0]["a"].append(s)
+135 24 q[1].add(s)
+137 25 return q[0], len(q[1]), s in q[1]
+f 114 187 21 e
+190 26 def f(s):
+195 27 n, q = 1, [1, 2]
+205 28 q.append(s)
+206 29 return q
+f 191 207 26 f
+210 30 def g(s):
+216 31 q = [1, {"a": [(1, 2)]}]
+223 32 q[1]["a"].append(s)
+226 33 return q
+f 211 227 30 g
+230 34 def h(s):
+236 35 n, q = (1, [(1, 2)]), [([1], 2)]
+249 36 n[1].append(s)
+252 37 q[0][0].append(s)
+256 38 return n, q
+f 231 257 34 h
+260 39 def i(s):
+265 40 n = (1, [(1, 2)]) if s else (2, [(3, 4)])
+275 41 n[1].append(s)
+277 42 return n
+f 261 278 39 i
+281 43 for w in (a, b, c, d, e, f, g, h, i):
+g 301
+302 43 for w in (a, b, c, d, e, f, g, h, i):
+g 309
+310 43 for w in (a, b, c, d, e, f, g, h, i):
+g 317
+318 43 for w in (a, b, c, d, e, f, g, h, i):
+g 325
+326 43 for w in (a, b, c, d, e, f, g, h, i):
+g 333
+334 43 for w in (a, b, c, d, e, f, g, h, i):
+g 341
+342 43 for w in (a, b, c, d, e, f, g, h, i):
+g 349
+350 43 for w in (a, b, c, d, e, f, g, h, i):
+g 357
+358 43 for w in (a, b, c, d, e, f, g, h, i):
+g 365
+366 43 for w in (a, b, c, d, e, f, g, h, i):
+373 44 for v in ("s", 2.5, (1, 2, 3)):
+379 45 try:
+381 46 print(w(v))
+l 380 385
+387 48 print(w.__name__, x)
+l 386 392
+f 282 397 1 <module>
+401 43 for w in (a, b, c, d, e, f, g, h, i):

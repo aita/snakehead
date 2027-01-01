@@ -96,13 +96,12 @@ str tries(fn<Any()> f)
 {
     SNK_DEF("tries", 34, str);
 
-    str result = {};  SNK_ROOTS(f, result, (Any) result_1, (str) tmp_1);
+    str result = {};  SNK_ROOTS(f, result);
     SNK_TRY {
         // L36: return f()
-        Any result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(36);
-        str tmp_1 = py::unbox_str(result_1, nullptr);
-                SNK_KEEP(tmp_1); SNK_DROP(result_1); SNK_CHECK_GC(36);
-        result = tmp_1;  SNK_KEEP(result);
+        Any result_1 = f();  SNK_CHECK(36); SNK_GC_WITH(result_1);
+        str tmp_1 = py::unbox_str(result_1, nullptr);  SNK_CHECK(36); SNK_GC_WITH(tmp_1);
+        result = tmp_1;
     } SNK_EXCEPT_OF(Exception, (AttributeError, TypeError), e) {
         result = py::type_attr_name(py::type_of(e));  SNK_KEEP(result); SNK_GC();
     } SNK_END_TRY
@@ -111,11 +110,11 @@ str tries(fn<Any()> f)
 
 Any lambda_closure_2::operator()(Any locals)
 {
-    SNK_DEF("<lambda>", 46, Any);  SNK_ROOTS(locals, (Any) tmp_1);
+    SNK_DEF("<lambda>", 46, Any);  SNK_ROOTS(locals);
 
     // L46: locals * 2
     Any tmp_1 = py::dyn::mul(locals, py::box(Int(2)));
-            SNK_KEEP(tmp_1); SNK_DROP(locals); SNK_CHECK_GC(46);
+            SNK_DROP(locals); SNK_CHECK(46); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -125,26 +124,22 @@ std::tuple<list<double>, list<Int>, Int> walk(list<Point*> dirs)
     SNK_DEF("walk", 41, std::tuple<list<double>, list<Int>, Int>);
 
     list<double> out_ = list<double>::with_room(py::room_of(dirs));
-            SNK_ROOTS(dirs, out_, (Point*) dir, (list<Int>) comp, (py::shadow::ErasedWide) held,
-                    (Int) globals, (list<Int>) vars, (fn<Any(Any)>) tmp_1, (Any) result_1,
-                    (Int) tmp_2);
-    for (Point* dir : dirs) {  SNK_KEEP(dir); SNK_GC_POLL(43);
+    for (Point* dir : dirs) {  SNK_GC_WITH(dirs, out_, dir); SNK_POLL(43);
         out_.append(dir->x + 1.0);
     }
-            SNK_DROP(dirs);
-    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();
     {
-        auto&& held = list<Int>{1, 2, 3};  SNK_KEEP(held);
-        for (Int globals : held) {  SNK_KEEP(globals); SNK_GC_POLL(45);
+        auto held = list<Int>{1, 2, 3};
+        for (Int globals : held) {  SNK_GC_WITH(dirs, out_, comp, held, globals); SNK_POLL(45);
             comp.append(globals);
         }
     }
-    list<Int> vars = comp;  SNK_KEEP(vars); SNK_DROP(comp);
+    list<Int> vars = comp;  SNK_ROOTS(dirs, out_, comp, vars, (fn<Any(Any)>) tmp_1);
     // L46: return out, vars, (lambda locals: locals * 2)(4)
-    fn<Any(Any)> tmp_1 = lambda_closure_2{};  SNK_KEEP(tmp_1);
-    Any result_1 = tmp_1(py::box(Int(4)));  SNK_KEEP(result_1); SNK_DROP(tmp_1); SNK_CHECK_GC(46);
-    Int tmp_2 = py::unbox_int(result_1, nullptr);
-            SNK_KEEP(tmp_2); SNK_DROP(result_1); SNK_CHECK_GC(46);
+    fn<Any(Any)> tmp_1 = fn<Any(Any)>::anew(lambda_closure_2{});
+            SNK_KEEP(tmp_1); SNK_DROP(dirs, comp); SNK_GC();
+    Any result_1 = tmp_1(py::box(Int(4)));  SNK_DROP(tmp_1); SNK_CHECK(46); SNK_GC_WITH(result_1);
+    Int tmp_2 = py::unbox_int(result_1, nullptr);  SNK_CHECK(46); SNK_GC_WITH(tmp_2);
     return {out_, vars, tmp_2};
 }
 
@@ -172,10 +167,8 @@ Any lambda_closure_1::operator()()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Point>) point_obj, (py::shadow::ErasedWide) held, (Point*) q_item_1,
-            (str) snk_u_2, (Point*) point_2, (str) tries_1, (Point*) point_3, (Point*) point_4);
 
-    py::stack<Point> point_obj;  SNK_KEEP(point_obj);
+    py::stack<Point> point_obj;
     ::snk::math::snk_h_init();  SNK_CHECK(4);
     dynamic_slots_followed::snk_u_Zudyncls_PointZd_ZuZuslots_Zu =
             py::stored_global<Any>(py::dyn::unbound());
@@ -211,9 +204,9 @@ void snk_h_top()
     dynamic_slots_followed::p = py::stored_global<Point*>(
             dynamic_slots_followed::points.unchecked(0));
     {
-        auto&& held = dynamic_slots_followed::points.slice(1,
-                py::int_constant<std::int64_t{9223372036854775807}>());  SNK_KEEP(held); SNK_GC();
-        for (Point* q_item_1 : held) {  SNK_KEEP(q_item_1); SNK_GC();
+        auto held = dynamic_slots_followed::points.slice(1,
+                py::int_constant<std::int64_t{9223372036854775807}>());  SNK_GC_WITH(held);
+        for (Point* q_item_1 : held) {  SNK_GC_WITH(held, q_item_1);
             dynamic_slots_followed::q = q_item_1;  SNK_POLL(53);
             dynamic_slots_followed::snk_h_set_q = true;
             // L54: p = p.most(q)
@@ -228,25 +221,28 @@ void snk_h_top()
     SNK_REQUIRE(py::not_none_attr_ok(dynamic_slots_followed::p, "x"), 55);
     double snk_u = py::not_none(dynamic_slots_followed::p)->x;
     SNK_REQUIRE(py::not_none_attr_ok(dynamic_slots_followed::p, "y"), 55);
+            SNK_ROOTS((py::stack<Point>) point_obj, (Named*) named_1, (str) snk_u_2,
+                    (Point*) most_2, (str) tries_1, (Point*) point_3, (Point*) point_4);
     py::print(snk_u, py::not_none(dynamic_slots_followed::p)->y,
             py::same_object(dynamic_slots_followed::p,
             dynamic_slots_followed::points.unchecked(0)));  SNK_GC();
     // L56: n = Named(4, "four")
-    Named* named_1 = py::init(py::make<Named>(), 4, "four");  SNK_CHECK(56);
+    Named* named_1 = py::init(py::make<Named>(), 4, "four");  SNK_KEEP(named_1); SNK_CHECK(56);
     dynamic_slots_followed::n = py::stored_global<Named*>(named_1);  SNK_CHECK(56);
     // L57: print(n.x + 1, n.name, n.most(Point(9)).x, isinstance(n, Point))
     double snk_u_1 = dynamic_slots_followed::n->x + 1.0;
-    str snk_u_2 = dynamic_slots_followed::n->name;  SNK_KEEP(snk_u_2);
-    Point* point_2 = py::init(point_obj.make(), 9);  SNK_KEEP(point_2); SNK_CHECK_GC(57);
-    Point* most_2 = dynamic_slots_followed::n->most(point_2);  SNK_DROP(point_2); SNK_CHECK(57);
+    str snk_u_2 = dynamic_slots_followed::n->name;  SNK_KEEP(snk_u_2, point_obj);
+    Point* point_2 = py::init(point_obj.make(), 9);  SNK_CHECK_GC(57);
+    Point* most_2 = dynamic_slots_followed::n->most(point_2);  SNK_KEEP(most_2); SNK_CHECK(57);
     double snk_u_3 = most_2->x;
-    py::print(snk_u_1, snk_u_2, snk_u_3, true);  SNK_DROP(snk_u_2); SNK_CHECK_GC(57);
+    py::print(snk_u_1, snk_u_2, snk_u_3, true);  SNK_CHECK_GC(57);
     dynamic_slots_followed::c = py::stored_global<Listed*>(py::init(py::make<Listed>()));
     // L59: print(c.a, tries(lambda: c.b), tries(lambda: c.zz))
     std::int64_t snk_u_4 = dynamic_slots_followed::c->a;
-    str tries_1 = dynamic_slots_followed::tries(lambda_closure_0{});
-            SNK_KEEP(tries_1); SNK_CHECK(59);
-    str tries_2 = dynamic_slots_followed::tries(lambda_closure_1{});  SNK_CHECK(59);
+    str tries_1 = dynamic_slots_followed::tries(fn<Any()>::anew(lambda_closure_0{}));
+            SNK_KEEP(tries_1); SNK_CHECK_GC(59);
+    str tries_2 = dynamic_slots_followed::tries(fn<Any()>::anew(lambda_closure_1{}));
+            SNK_DROP(most_2, named_1, snk_u_2); SNK_CHECK(59); SNK_GC_WITH(tries_2);
     py::print(snk_u_4, tries_1, tries_2);  SNK_DROP(tries_1); SNK_CHECK_GC(59);
     py::set_field(dynamic_slots_followed::c, &Listed::b, &Listed::fields_set_, 0) =
             py::stored<Any>(dynamic_slots_followed::c, py::box(str("set")));  SNK_GC();

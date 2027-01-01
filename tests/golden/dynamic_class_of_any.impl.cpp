@@ -46,7 +46,7 @@ bool other_way(Any a, Num* b)
             SNK_ROOTS(a, b, (Any) tmp_1, (str) tmp_2, (Any) made, (Any) tmp_3, (Any) tmp_4,
                     (str) tmp_5);
     // L13: made = type(a)(str(b.n))
-    Any tmp_1 = py::dyn::type_of(a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
+    Any tmp_1 = py::dyn::type_of(a);  SNK_KEEP(tmp_1); SNK_CHECK(13);
     str tmp_2 = py::dyn::as_str(py::dyn::str_text(b->n));
             SNK_KEEP(tmp_2); SNK_DROP(b); SNK_CHECK(13);
     Any made = py::dyn::call(tmp_1, {py::box(tmp_2)});
@@ -106,23 +106,23 @@ bool lambda_closure_3::operator()(Num* left, Num* right)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Num>) num_obj, (list<Any>) comp, (list<Num*>) snk_u,
-            (fn<bool(Num*, Num*)>) snk_u_1, (list<Num*>) tmp_1, (Num*) q,
-            (py::shadow::ErasedWide) held, (Any) x_item_1, (Num*) tcall_value, (Any) x_1,
-            (Any) value_1, (Any) tmp_2, (Any) x_3, (Num*) tmp_4, (const py::Descriptor*) tcall_type,
-            (str) tcall_arg0);
 
-    py::stack<Num> num_obj;  SNK_KEEP(num_obj);
+    py::stack<Num> num_obj;
 
     // L17: print([q.n for q in sorted([Num(3), Num(1), Num(2)])])
-    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();
 
     list<Num*> snk_u = list<Num*>{py::init(py::make<Num>(), py::box(Int(3))),
             py::init(py::make<Num>(), py::box(Int(1))), py::init(py::make<Num>(), py::box(Int(2)))};
-            SNK_KEEP(snk_u); SNK_GC();
-    fn<bool(Num*, Num*)> snk_u_1 = lambda_closure_3{};  SNK_KEEP(snk_u_1);
+            SNK_GC_WITH(comp, snk_u);
+            SNK_ROOTS((py::stack<Num>) num_obj, comp, snk_u, (fn<bool(Num*, Num*)>) snk_u_1,
+                    (list<Num*>) tmp_1, (py::shadow::ErasedWide) held, (Any) x_item_1, (Any) x_1,
+                    (Any) value_1, (Any) tmp_2, (Any) x_3, (Num*) tmp_4,
+                    (const py::Descriptor*) tcall_type, (str) tcall_arg0);
+    fn<bool(Num*, Num*)> snk_u_1 = fn<bool(Num*, Num*)>::anew(lambda_closure_3{});
+            SNK_KEEP(snk_u_1); SNK_GC();
     list<Num*> tmp_1 = py::sorted_less(snk_u, snk_u_1, false);  SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
-    for (Num* q : tmp_1) {  SNK_KEEP(q); SNK_GC_POLL(17);
+    for (Num* q : tmp_1) {  SNK_GC_WITH(q); SNK_POLL(17);
 
 
         comp.append(q->n);  SNK_CHECK(17);
@@ -146,15 +146,14 @@ void snk_h_top()
                 Any tmp_2 = py::dyn::type_of(x_2);  SNK_KEEP(tmp_2); SNK_CHECK(20);
                 Any tmp_3 = py::dyn::call(tmp_2, {py::box(str("7"))});
                         SNK_DROP(tmp_2); SNK_CHECK(20);
-                value_1 = tmp_3;  SNK_KEEP(value_1);
+                value_1 = tmp_3;
             } else {
                 Any x_3 = dynamic_class_of_any::x;  SNK_KEEP(x_3);
                 Num* tmp_4 = py::unbox_object<Num>(x_3, nullptr);  SNK_KEEP(tmp_4); SNK_CHECK(20);
                 const py::Descriptor* tcall_type = py::type_of(tmp_4);  SNK_KEEP(tcall_type);
                 str tcall_arg0 = "7";  SNK_KEEP(tcall_arg0);
-                if (tcall_type == &Num::descriptor) {
+                if (tcall_type == &Num::descriptor) {  SNK_KEEP(num_obj);
                     tcall_value = py::init(num_obj.make(), py::box(tcall_arg0));
-                            SNK_KEEP(tcall_value);
                 } else {
                     SNK_RAISE(py::exception_with<TypeError>(
                             py::box(
@@ -163,9 +162,9 @@ void snk_h_top()
                             20);
                 }
                         SNK_DROP(tcall_arg0, tcall_type, tmp_4, x_3);
-                value_1 = tcall_value->n;  SNK_KEEP(value_1);
+                value_1 = tcall_value->n;
             }
-                    SNK_DROP(tcall_value, x_1);
+                    SNK_DROP(x_1);
             py::print(value_1);  SNK_DROP(value_1); SNK_CHECK(20);
         }
     }

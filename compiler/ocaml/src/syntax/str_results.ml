@@ -54,7 +54,8 @@ let returned (f : A.funcdef) =
 
 let last (e : A.expr) = match e.desc with A.Name n | A.Attribute (_, n) -> n | _ -> ""
 
-let module_ (m : A.module_) : A.module_ =
+(* What of it [m] has, which the solver of the flow of types asks too (Flow.builtin) *)
+let look (m : A.module_) =
   let was = active () in
   let rec note (s : A.stmt) =
     (match s.s with
@@ -66,7 +67,10 @@ let module_ (m : A.module_) : A.module_ =
      | _ -> ());
     List.iter (List.iter note) (W.blocks s) in
   List.iter note m.body;
-  if active () && not was then Several_bases.found := true;
+  active () && not was
+
+let module_ (m : A.module_) : A.module_ =
+  if look m then Several_bases.found := true;
   if not (active ()) then m
   else begin
     let used = Hashtbl.create 4 in
