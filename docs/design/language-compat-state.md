@@ -47,6 +47,9 @@ the others at most 1.4 times, most the same. Not measured: the public benchmarks
 
 6. `tests/cases/dyn_typed_*.py` were about dynamic code that gives typed code a value its hint does not have. Of dynamic code alone, they
    check now that the value stays. What the hints refuse wants programs of two modules.
+7. An `Enum` in a function whose class cannot be made (an `_order_` that is not its members') raises at the module's top and not where the function runs: a
+   `try` around the call does not see it.
+8. At the REPL's prompt a class with a module as a value (`lib = json`) is a TypeError of `module_of()`, a name that two modules of `stdlib/` have.
 
 ## Tools
 

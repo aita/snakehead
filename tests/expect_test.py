@@ -181,7 +181,8 @@ def main() -> int:
                 if needed is not None and python_version(py) < needed:
                     continue  # an older CPython has not the API the program uses
                 c = subprocess.run([py, str(f)], capture_output=True, text=True, env=env, cwd=f.parent)
-                last = c.stderr.strip().splitlines()[-1] if c.stderr.strip() else ""
+                # (a message of several lines, as an Enum's _order_ has, has the others indented)
+                last = next((l for l in reversed(c.stderr.splitlines()) if l.strip() and not l.startswith(" ")), "")
                 c_at = reported_line(c.stderr, where)
                 # the report's frames (reports.py: less what SPEC.md 8.1 allows); the message may
                 # be Snakehead's own (a RecursionError's: each frame once)
