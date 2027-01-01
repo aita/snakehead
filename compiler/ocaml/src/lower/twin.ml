@@ -1205,13 +1205,16 @@ and loop st env ~var ?test:while_ body go head element =
   | exception No -> attempt ~anys:true
 
 (* What waits is stored, and the value given: [how] of its C++, None where [t] is None's type *)
-let finish t st env (v : value) ~(how : C.expr option -> C.stmt list) : C.stmt list =
+let finish ?(machine = false) t st env (v : value) ~(how : C.expr option -> C.stmt list) : C.stmt list =
   st.ends <- st.ends + 1;
   st.placed <- [];
   st.ending <- true;
   Fun.protect ~finally:(fun () -> st.ending <- false) @@ fun () ->
   let result = match t, v with
     | TNone, _ -> None
+    (* (a machine integer, as every value that the function gives fits one: Field_ranges) *)
+    | _, Num n when machine -> Some n
+    | _, _ when machine -> raise No
     | t, v -> Some (as_type st env t v) in
   (* (a field stored twice in one object: the last alone) *)
   let rec last seen = function
@@ -1285,10 +1288,11 @@ let before fx (m : module_) ~(global : expr -> C.expr option) ~(self : cls optio
     let self = match self with Some c when not static -> Some (object_ c (id "this")) | Some c -> Some (Class c) | None -> None in
     let one kinds =
       let st = state fx m ~global ~outer:(fun _ -> None) ~most:most_total ~kinds ~counted in
-      let ret env v = finish sg.ret st env v ~how:(fun c -> [ line (C.Return c) ]) in
+      let ret env v = finish ~machine:(fx.machine_ret <> None) sg.ret st env v ~how:(fun c -> [ line (C.Return c) ]) in
       attempt ~typed st (fun () ->
           let rec bind env ps vars = match ps with
             | [] -> run st { env with vars } body
+            | (p : param) :: ps when p.pvar.raw -> bind env ps ((p.pvar.vid, Num (id p.pvar.cname_)) :: vars)
             | (p : param) :: ps -> argument st env p.pname p.pty (id p.pvar.cname_) (fun env v -> bind env ps ((p.pvar.vid, v) :: vars)) in
           bind (around ?self ~counted ret) sg.params []) in
     match ways ~unfinished:(id "true") one with
