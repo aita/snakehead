@@ -448,8 +448,8 @@ stages:
 ```
 python tests/affected.py                            # the plan: each suite with its reason and time, and what is left to the CI
 python tests/affected.py --list                     # and every program it chose, with why
-python tests/affected.py --run [--minutes N] [-j N] # runs it: 30 minutes at most (0: no limit), two commands at once
-python tests/affected.py --base REF                 # against REF, not where the branch left origin/0.3
+python tests/affected.py --run [--minutes N] [-j N] # runs it: 30 minutes at most (0: no limit), on N processors (all)
+python tests/affected.py --base REF                 # against REF, not where the branch left the nearest of origin/0.N, origin/*-next, origin/main
 ```
 
 It compares the working tree with the base. A suite is chosen by the files it reads (`SUITES` in
