@@ -119,6 +119,7 @@ experiment (made to measure, not a part of a release); dropped.
 | Generated C++ that reads like the program | built in part | [docs/design/readable-cpp.md](docs/design/readable-cpp.md) |
 | 言語モードの実装: 着手前に決めることと順番 | decided, not built | [docs/design/language-modes-plan.md](docs/design/language-modes-plan.md) |
 | docstring とソース行を、実行ファイルとは別のファイルに | decided: its build number for 0.5, the rest for 0.6 | [docs/design/text-file.md](docs/design/text-file.md) |
+| when a library's code is made: as the program is linked, or as a module is loaded | proposed | [docs/design/library-code.md](docs/design/library-code.md) |
 | The tables of dict and set in the core | proposed | [docs/design/core-tables.md](docs/design/core-tables.md) |
 | The runtime's output without stdio | built | [docs/design/output.md](docs/design/output.md) |
 | Compiler options written in the source | built | [docs/design/source-options.md](docs/design/source-options.md) |
