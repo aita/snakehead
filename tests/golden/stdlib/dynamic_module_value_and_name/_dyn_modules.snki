@@ -1,0 +1,12 @@
+snakehead-interface 1
+module _dyn_modules (../../stdlib/_dyn_modules.py)
+imports 
+class module: heap
+  field __name__: Any
+  field _snk_get: Any
+  def __init__(name: Any, get: Any) -> None: noalloc; escapes name, get
+  def __getattr__(name: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate; escapes name
+  def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate
+def module_of(name: Any, get: Any, session: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate; escapes name, get, session
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate
+cpp-interface 5084a942b3d6b32c561918197441b9c2

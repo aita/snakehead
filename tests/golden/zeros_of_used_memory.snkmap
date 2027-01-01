@@ -1,0 +1,40 @@
+snakehead-sourcemap 1
+file zeros_of_used_memory.cppm zeros_of_used_memory.py
+30 5 class Node:
+file zeros_of_used_memory.impl.cpp zeros_of_used_memory.py
+28 6 def __init__(self, value: int) -> None:
+30 7 self.value = value
+34 10 def main() -> None:
+38 11 wrong = 0
+39 12 total = 0
+40 13 kept: list[list[Node]] = []
+42 14 for turn in range(40):
+45 15 for n in (70, 100, 200):
+49 16 for k in range(60):
+52 17 nodes = [Node(k + j) for j in range(n)]
+79 18 total += nodes[-1].value
+82 19 if k % 5 == 0:
+83 20 kept.append(nodes)
+87 21 for k in range(20):
+91 22 empty: list[Node | None] = [None] * n
+94 23 for x in empty:
+96 24 if x is not None:
+97 25 wrong += 1
+101 26 counts = [0] * n
+103 27 for c in counts:
+104 28 if c != 0:
+105 29 wrong += 1
+109 30 parts = [0.0] * n
+111 31 for p in parts:
+112 32 if p != 0.0:
+113 33 wrong += 1
+116 34 again: list[Node | None] = [None for _ in range(n)]
+118 35 for x in again:
+120 36 if x is not None:
+121 37 wrong += 1
+128 38 if turn % 8 == 7:
+129 39 kept = kept[::3]
+133 40 print(total, wrong, len(kept))
+f 35 134 10 main
+137 43 main()
+f 138 142 1 <module>
