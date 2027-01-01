@@ -366,7 +366,7 @@ let rec stop_is_stable (e : expr) (body : stmt list) =
 
    Semantic.Relations proves the indexes (unchecked, below), but nothing of a list another thread may reach. In a
    program with threads a loop asks once whether one does (find_asks), and where none does, an index
-   proven here needs no check; under --threads=racy, whose loops see no other thread's change, none is asked.
+   proven here needs no check; under threads = "racy", whose loops see no other thread's change, none is asked.
 
    An index xs[e] is unchecked only when xs is a local list (or str) and e >= 0 and
    e <= len(xs) - 1 hold wherever it runs. What is known of an int expression: [lo] (e >= lo)

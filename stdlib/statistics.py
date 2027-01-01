@@ -8,7 +8,7 @@ Snakehead: the data are floats. Of ints, a result is a float where CPython may g
 (mean, median, variance), and ints past 2**53 are rounded first; no Fraction or Decimal data.
 mode and multimode take the values a dict may key on (ints, floats, strs and bools), not every
 hashable value. Not there: kde and kde_random. A NormalDist is not pickled. The exact sums need
-ints of any size (not a build with --int 64 or 32).
+ints of any size (not a build with int = 64 or 32).
 
 The functions' docstrings are CPython 3.14's Lib/statistics.py.
 Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License

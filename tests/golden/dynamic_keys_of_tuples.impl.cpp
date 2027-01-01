@@ -248,7 +248,8 @@ void mixed()
     Any nan = py::dyn::unbound();
             SNK_ROOTS(nan, (Any) d, (Any) held46, (Any) held46_2, (Any) held46_3, (Any) held46_4,
                     (Any) held46_5, (Any) held46_6, (Any) held46_7, (Int) tmp_2, (Any) s,
-                    (Int) tmp_9, (Any) tmp_11, (py::shadow::ErasedWide) held, (Any) bad);
+                    (Int) tmp_9, (Any) tmp_11, (Any) tmp_12, (py::shadow::ErasedWide) held,
+                    (Any) bad);
     // L44: nan = float("nan")
     double tmp_1 = py::parse_float("nan");  SNK_CHECK_GC(44);
     nan = py::box(tmp_1);  SNK_KEEP(nan); SNK_GC();
@@ -323,14 +324,15 @@ void mixed()
     //          except TypeError as e:
     //              print("TypeError", e)
     Any tmp_11 = py::dyn::box_copy(list<Int>{1});  SNK_KEEP(tmp_11); SNK_CHECK_GC(55);
+    Any tmp_12 = py::dyn::box_copy(list<Int>{1});  SNK_KEEP(tmp_12); SNK_CHECK_GC(55);
     {
-        auto&& held = list<Any>{tmp_11, py::dyn::boxed(std::pair<list<Int>, Int>{list<Int>{1}, 2})};
+        auto&& held = list<Any>{tmp_11, py::box(std::pair<Any, Any>{tmp_12, py::box(Int(2))})};
                 SNK_KEEP(held); SNK_GC();
         for (Any bad : held) {  SNK_KEEP(bad); SNK_GC_POLL(55);
             SNK_TRY {
                 // L57: print(bad in s)
-                bool tmp_12 = py::dyn::is_in(bad, s);  SNK_CHECK(57);
-                py::print(tmp_12);
+                bool tmp_13 = py::dyn::is_in(bad, s);  SNK_CHECK(57);
+                py::print(tmp_13);
             } SNK_EXCEPT(TypeError, e) {
                 py::print("TypeError", py::text_of_exception(e));  SNK_CHECK(59);
             } SNK_END_TRY

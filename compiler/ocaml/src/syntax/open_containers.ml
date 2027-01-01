@@ -1,5 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
-(* The option --open-exports: the containers of a module that a module loaded while the program runs may put anything in, as in CPython:
+(* The option open in [exports]: the containers of a module that a module loaded while the program runs may put anything in, as in CPython:
    `registry = {}` at its top or in a class's body, `self.items = []` in a method, with a hint or without.
 
    Without the option typed code gives one without a hint the types of what the program puts in it, and a value of another type is a

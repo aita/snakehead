@@ -1,0 +1,17 @@
+snakehead-interface 1
+module dynamic_reach_operations (dynamic_reach_operations.py)
+imports _dyn_attributes _dyn_classes _dyn_collections _dyn_builtins
+class Keep: heap
+  field n: int
+  field xs: list[int]
+  def __init__(n: int) -> None: may raise RecursionError; may allocate; escapes n
+  def total() -> int: may raise KeyboardInterrupt, RecursionError; may allocate
+class Hit: heap
+  field a: Any
+  field b: Any
+  def __init__() -> None: may raise RecursionError; noalloc
+def key(a: str, b: str) -> str: may allocate
+def pairs(a: str, b: int) -> defaultdict: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception, KeyboardInterrupt; may allocate; escapes a, b
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, BaseException, KeyboardInterrupt, Exception; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, BaseException, KeyboardInterrupt, Exception; may allocate
+cpp-interface 3ff47d04f5bedebf01a41ea178dea25c

@@ -125,8 +125,8 @@ WRONG = [
     ('[lints]\nalways-raises = true', [], "always-raises in [lints] takes a string, not true or false"),
     ('[lints]\nalways-raises = "off"\n[lints]\ncpython-diff = "off"', [], "[lints] is given twice: first in line 1"),
     ('[lints]\npedantic = "yes"', [], "pedantic in [lints] takes true or false, not a string"),
-    ("", ["--unused-ignore-warnings=yes"], "takes error, warn or off, not "),
-    ("", ["--pedantic-warnings=error"], "there is no option --pedantic-warnings"),
+    ("", ['--config=lints.unused-ignore="yes"'], 'unused-ignore in [lints] takes "error", "warn" or "off", not "yes"'),
+    ("", ['--config=lints.pedantic="error"'], "pedantic in [lints] takes true or false, not a string"),
 ]
 
 
@@ -201,8 +201,8 @@ def main() -> int:
                 print(f"FAIL {case.relative_to(ROOT)}: got\n{got}")
                 failed += 1
         # the options change nothing but what is said
-        off = [f"--{t}-warnings=off" for t in TAGS]
-        warn = ["--pedantic", *(f"--{t}-warnings=warn" for t in TAGS)]
+        off = [f'--config=lints.{t}="off"' for t in TAGS]
+        warn = ["--pedantic", *(f'--config=lints.{t}="warn"' for t in TAGS)]
         for case, a, b in zip(cases, pool.map(lambda c: generated(args.snakehead, c, off), cases),
                               pool.map(lambda c: generated(args.snakehead, c, warn), cases)):
             if (isinstance(a, str) or a != b) and case.stem != "never_called_error":   # (an error with any option)
@@ -221,7 +221,7 @@ def main() -> int:
         def operation(job: tuple[int, str, bool, bool]) -> str | None:
             """What is wrong with the answer for an operation, in typed code and in dynamic code with the option."""
             k, code, allowed, in_typed = job
-            for mark, options in (("# typed", []), ("# snakehead: dynamic", ["--unchecked-any-warnings=error"])):
+            for mark, options in (("# typed", []), ("# snakehead: dynamic", ['--config=lints.unchecked-any="error"'])):
                 if not (options or in_typed):
                     continue
                 path = Path(tmp) / f"op{k}.py"

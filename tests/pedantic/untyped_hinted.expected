@@ -26,7 +26,7 @@ tests/pedantic/untyped_hinted.py:95:15: error: unchecked Any: an Any value must 
   hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
 exit 1
 
-$ --pedantic --untyped-warnings=warn
+$ --pedantic --config=lints.untyped="warn"
 tests/pedantic/untyped_hinted.py:54:1: warning: no type found: nothing calls uncalled, so its parameters have no type [untyped]
   hint: write its hints, or remove it
 tests/pedantic/untyped_hinted.py:25:27: error: unchecked Any: an Any value where int | str is expected [unchecked-any]
@@ -51,7 +51,7 @@ tests/pedantic/untyped_hinted.py:95:15: error: unchecked Any: an Any value must 
   hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
 exit 1
 
-$ --pedantic --unchecked-any-warnings=off
+$ --pedantic --config=lints.unchecked-any="off"
 tests/pedantic/untyped_hinted.py:54:1: error: no type found: nothing calls uncalled, so its parameters have no type [untyped]
   hint: write its hints, or remove it
 exit 1

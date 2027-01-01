@@ -36,7 +36,7 @@ struct Hist : ::snk::_dyn_collections::deque {
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L25: def __init__(self, n):
-    SNK_SMALL void init_(Any n);
+    SNK_SMALL void init_(Int n);
 
     // L26: def append(self, x):
     SNK_SMALL void append(Any x) override;

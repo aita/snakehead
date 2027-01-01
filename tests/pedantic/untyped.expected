@@ -2,8 +2,6 @@ $ (no option)
 exit 0
 
 $ --pedantic
-tests/pedantic/untyped.py:21:9: error: no type found: the field items of Bag is an Any: a value whose class is not known when compiling has its attribute items set, which may be this one [untyped]
-  hint: write its type, `self.items: T`, or Any for T where any value is meant
 tests/pedantic/untyped.py:40:11: error: no type found: the parameter f of apply holds Anys, and 1 more name with it: on line 85, what `twice` gives has no type known when compiling [untyped]
   hint: write its type, `f: T`, or Any for T where any value is meant
 tests/pedantic/untyped.py:44:1: error: no type found: the result of twice is an Any: on line 45, what `z * 2` gives has no type known when compiling [untyped]
@@ -26,9 +24,7 @@ tests/pedantic/untyped.py:97:15: error: unchecked Any: an Any value must be narr
   hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
 exit 1
 
-$ --pedantic --untyped-warnings=warn
-tests/pedantic/untyped.py:21:9: warning: no type found: the field items of Bag is an Any: a value whose class is not known when compiling has its attribute items set, which may be this one [untyped]
-  hint: write its type, `self.items: T`, or Any for T where any value is meant
+$ --pedantic --config=lints.untyped="warn"
 tests/pedantic/untyped.py:40:11: warning: no type found: the parameter f of apply holds Anys, and 1 more name with it: on line 85, what `twice` gives has no type known when compiling [untyped]
   hint: write its type, `f: T`, or Any for T where any value is meant
 tests/pedantic/untyped.py:44:1: warning: no type found: the result of twice is an Any: on line 45, what `z * 2` gives has no type known when compiling [untyped]
@@ -51,9 +47,7 @@ tests/pedantic/untyped.py:97:15: error: unchecked Any: an Any value must be narr
   hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
 exit 1
 
-$ --pedantic --untyped-warnings=off
-tests/pedantic/untyped.py:24:9: error: unchecked Any: an Any value must be narrowed before calling its method append [unchecked-any]
-  hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
+$ --pedantic --config=lints.untyped="off"
 tests/pedantic/untyped.py:49:9: error: unchecked Any: an Any value must be narrowed before reading its attribute real [unchecked-any]
   hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
 tests/pedantic/untyped.py:69:11: error: unchecked Any: an Any value must be narrowed before indexing it [unchecked-any]
@@ -61,8 +55,6 @@ tests/pedantic/untyped.py:69:11: error: unchecked Any: an Any value must be narr
 tests/pedantic/untyped.py:73:9: error: unchecked Any: an Any value must be narrowed before indexing it [unchecked-any]
   hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
 tests/pedantic/untyped.py:74:11: error: unchecked Any: an Any value must be narrowed before calling its method area [unchecked-any]
-  hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
-tests/pedantic/untyped.py:83:11: error: unchecked Any: an Any value must be narrowed before printing it [unchecked-any]
   hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
 tests/pedantic/untyped.py:85:11: error: unchecked Any: an Any value must be narrowed before printing it [unchecked-any]
   hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types

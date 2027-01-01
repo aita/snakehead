@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: built in part** (checked 2026-12-26). Built: the solver, with the tests of locals (section 5) and the
+**Status: built in part** (checked 2027-01-01). Built: the solver, with the tests of locals (section 5) and the
 objects of container classes kept apart by the place that makes them (section 7); its types are the hints of a
 program's first load (section 9), an `Any` whose type it has proved is read as that type (section 10), and what stays an `Any`
 is tried once more (section 4). Not built: the types of section 7 carried to the checker,
@@ -82,18 +82,16 @@ Where the solver stops following, it must take everything as possible:
 | an object that is in a place that holds anything, and goes no further than the program's own code | what that code does by a name is done to it (the row on `x.name`). It has left once anything but numbers, strs and the like, or a container that holds only those, is given to code that is not followed: an iterator, a function's result, an object's attribute may lead to it (`Flow.goes`) |
 | an object that has left, in a program with standard modules | those modules may call the methods and read the attributes that their code names (not of `self`, of a module, or of a parameter whose hint is a built-in type or a class of theirs), and store what they store into such a parameter |
 | a special method given as a value in a class body (`__eq__ = same`) | the value leaves |
-| a class with a decorator (but `final`), a metaclass, a base that is no class of the program (but `object`, the built-in exceptions and `Enum`), `__new__`, `__getattr__`, `__slots__`, a descriptor's methods | **not followed**: making an object gives anything, every method of it and of the classes above it may be called with anything |
+| a class with a decorator (but `final`), a metaclass, a base that is no class of the program (but `object`, the built-in exceptions and `Enum`), `__new__`, `__getattr__`, a descriptor's methods | **not followed**: making an object gives anything, every method of it and of the classes above it may be called with anything |
 | a standard module | not followed: its classes are such classes, its functions give what their hints say where that is a built-in type, else anything, and what they are given leaves |
 | a coroutine | its result is anything, what it returns leaves |
 | a generator | what `yield` gives inside it (what `send` was given) is anything, what it returns leaves. An iterator that has left gives its items away; nothing can be put into it |
 | a function with a decorator the compiler does not know | called with anything, its name holds anything |
 | a written hint | `Any`, `object`, a class of the program, such a class or `None` (`C \| None`, `Optional[C]`), `Callable`: the place holds what comes. In quotes it says what it says without them. A built-in type: that too, beside what comes (an int given where `float` is written is a float in the compiled program). `list[T]`, `set[T]`, `dict[K, V]`, `tuple[A, B]`, `Iterator[T]`: a container of its own with such items, in the program's code only where T is a built-in type. Any other: anything |
-| `setattr(o, n, v)`, `n` computed | each attribute of the classes that `o` may be of holds `v`, and `v` leaves. An `o` that may be anything: of every class of which an object is in a place that holds anything, or has left, now or later (`Flow.met`) |
-| `getattr(o, n)`, `n` computed | such an object has left, its attributes and methods too; the result is anything. `hasattr(o, n)`: its properties run |
-| `vars(o)`, `o.__dict__` | its fields hold anything, and leave |
-| ... where `o` is anything but a parameter with a class as its hint, `self`, or a local made once by a call of a class | the same, of that class and those below it (`Flow.class_of_object`) |
-| the program computes a name in another way (`setattr(C, n, v)` of a class, `setattr` as a value, `delattr`, `vars()`, `globals()`, `snakehead.reflect`), has a host, `modules` in `[exports]`, or loads modules | **nothing is solved** (the conditions of `Unreached`) |
-| `argparse`, `copy`, `dataclasses` compute names too | for objects that are theirs or have left (section 9, item 2; section 21), so the program is solved. Not one that gives `argparse` a namespace of its own, calls an action itself, or names such a method in a str |
+| `getattr(o, n)`, `hasattr(o, n)`, `setattr(o, n, v)` of a name that is computed | followed: the attributes of the classes that `o` may be of (section 22) |
+| `vars(o)`, `o.__dict__` | the fields of those classes hold anything, and leave |
+| the program lists names in another way (`vars()` of nothing, `locals()` outside a function), takes one by `attrgetter`, uses `delattr` as a value or `snakehead.reflect`, has a host, `modules` in `[exports]`, or loads modules | **nothing is solved** (the conditions of `Unreached`); `check --report=types` says which, and where |
+| a standard module computes a name | that of an object that the program gives it (section 22). What `argparse` stores into an object that the program gives `parse_args()`, and what an action of the program's own does, is followed (section 22) |
 
 An Enum's members are objects of its class. Their `name` is a str, and their `value` has a type where the class's body writes each as a constant of
 one type; anything else that `Enum` itself gives them is anything. An
@@ -117,6 +115,16 @@ came (`tests/table_calls_test.py`: scimark's loops lose their quick copies witho
 found once: in the first load (`Front.load_program_once`), where the modules with the marker are still taken as
 ordinary ones, after the unreached functions are left out and before the inference runs. Only for a program with
 dynamic code that is seen whole.
+
+**A load for the solver alone** (`Flow.own_load`). The first load may end before the solver has its turn, for an error that only an ordinary
+module has: `collections.namedtuple`, `functools.partial`, a decorator without hints, a module as a value. The next load is then the solver's: the
+modules are dynamic code's, so those names are there, but their trees are as the program is written. What makes dynamic code's own forms of them for the
+checker is left out (`Dynamic.module_`; class attributes as module variables, `vars()`, `del`, `__new__`, descriptors), since the solver
+knows the forms of Python and not those; `Dynamic.for_solver` is what stays, a namedtuple as a class, a cached property and a decorated method as the calls that they are.
+That load ends when the solver is done, and no tree of it is checked. If it ends before, the program is loaded as ever, without the solver.
+`SNAKEHEAD_FLOW_LATE=1` has such a load for every program with the marker: `tests/flow_test.py` and the random tests run with it too, so that what
+the solver says of these trees is held against CPython. Of the 954 programs of `tests/types_lost.py` 88 ended before the solver; it says nothing of
+11 now, which `tests/checks/types_lost.txt` lists with what is in its way. (Of the 2,957 names without hints in those 88, 2,202 were `Any`s, 2,048 now, 2027-01-01.)
 
 **With `SNAKEHEAD_FLOW_FIRST=0` the inference runs as it did** ([dynamic-speed.md](dynamic-speed.md), section 2), to its end. Then the
 names that it left `Any` and for which the solver has one type are **tried**: the program is loaded once more with
@@ -820,7 +828,7 @@ In code without hints, dynamic or not:
 In dynamic code the solver follows classes below `abc.ABC` as any others, and a method whose overrides, with the same parameters, give several types has the union of them as its
 result, and so has each override (`Flow.result_set`).
 
-Not done: the fields of a `namedtuple()` (the solver has no `NamedTuple`s: `_replace` and `_make` make objects that no call shows), a decorator's `def inner(*args)` that wraps functions of
+Not done: a decorator's `def inner(*args)` that wraps functions of
 several signatures (no one type but `Any` says it), `functools.partial`, `cmp_to_key`, `operator.itemgetter` and `argparse`'s namespace, whose results depend on the values given.
 
 In dynamic code, a function that gives a value on some paths and reaches its end on another gives None there, as in CPython: its result is a `str | None`.
@@ -888,7 +896,7 @@ ours (bench/ORIGINALS.md). The call through a value was not it: the solver follo
   solver had its turn, so the program had no set at all. It is noted now, as a name that a module has not is (section 11, duum), and the load ends after the solver (`Front.let_through`).
 - **Names that are computed.** `setattr(namespace, self.dest, v)` in `argparse` may reach any field, as far as the checker knows, so every parameter of every
   method and every field of the program was an `Any`. The modules that the solver knows for it (`Types.own_names`) do so to objects that they are given: where no object of a class
-  has left, and `copy` is given nothing, they reach none of that class (`Anys.Given_read`, `Flow.by_computed_name`). A name that the program computes reaches the classes that section 3 tells.
+  has left, and `copy` is given nothing, they reach none of that class. (Since then each module reaches what it is given, and the program's own names what they are asked of: section 22.)
 - **`table[key]` of a `dict[str, T]` or `dict[int, T]` and an `Any`** was an error that made the table an `Any`, and what was made of it. It looks up the key's equal now, and has the type `T`
   (`Check.equal_key`): a str goes to the typed dict as it is, anything else is asked of a dict of dynamic code with the same keys, which gives CPython's answer (`1` for `1.0`, a `KeyError`, a `TypeError` of a list).
 - **Two fields of one name** (`Apart`): a standard module that names the attribute stands in the way only where an object of one of the classes has left.
@@ -900,3 +908,156 @@ Three mistakes came to light, all older. A value kept in a hidden local for a mo
 the solver did not count the first as a name that is computed.
 
 Tests: `tests/corpus/dynamic_argparse_classes.py`, `tests/cases/dynamic_typed_dict_any_key.py`, `dynamic_held_items.py`, `dynamic_dict_by_name.py`, `tests/modules/dynamic_through_imports`.
+
+## 22. What a computed name reaches
+
+An import that gives a program nothing took types away from it: the code of `argparse` stores attributes by names that it computes, and reads and calls a
+hundred more by theirs, and each was taken as done to any object of the program. And one `getattr(self, "visit_" + n)` of the program's own ended the solving. Now both reach the objects that
+may come there.
+
+**The program's own `getattr(o, n)` and `setattr(o, n, v)`** (`Flow.read_named`, `store_named`). Of each class that `o` may be of, what its attributes hold, and its
+methods; a store puts `v` under each name of that class that it may be (`star`). Of an `o` that may be anything, those of the classes of which an object is in such a place, now or later
+(`in_any`). What the names can be is asked of the expression (`names_of`): constants, also through a name that one statement binds or a loop over a display of them binds, are `o.x` itself;
+`"visit_" + x`, `f"visit_{x}"` and `"visit_%s" % x` are the names that begin so. Any name may be `__class__` or `__init__` too, so its result is anything.
+`vars(o)` and `o.__dict__` (`dict_of`) store and read any field of those classes. Where `o` is anything but surely of a class (a parameter with a class as its hint, `self`, a local made once by a call of a class),
+all this is done to that class and those below it (`class_of_object`).
+
+What else may break a type goes the same way:
+
+| | what it reaches |
+|---|---|
+| `setattr(o, n, v)`, `object.__setattr__(o, n, v)` | the fields that `n` may name, of the classes of `o`. A field keeps its type where all that may come into it is of the type (`holds_only`) |
+| `delattr(o, n)` | the names that it may take away show what a class above has |
+| `getattr`, `setattr`, `hasattr` as a value (`map(getattr, xs, ns)`) | the classes of which an object is in a place that holds anything |
+| `dir(o)` | nothing: it gives names |
+| `vars(C)`, `C.__dict__` of a class | what the class holds leaves; nothing can be stored |
+| `globals()[n]`, `globals().get(n)` | the variables of that module leave; `globals()["n"] = v` is a store into `n` |
+| `eval(t)`, `exec(t)` of a text written in the program | the expression or the statements, in their place (`Syntax.Const_eval`) |
+| `setattr(C, n, v)` of a class | the attributes that `n` may name, of that class, of those below it and of their objects (`class_star`) |
+| `o.__setattr__(n, v)`, `o.__getattribute__(n)`, `o.__delattr__(n)`, and `object.`'s | what `setattr`, `getattr` and `delattr` do |
+| `getattr(*a)` and the like | any name, of the object that the spread tuple begins with, or of what may be anything |
+| `locals()` in a function | a dict of what its variables and those of the functions around it hold |
+| `delattr` as a value, `attrgetter(n)` computed, `snakehead.reflect` | **nothing is solved** |
+| `locals()` beyond what `Syntax.Locals_read` has, `o.__class__ = C`, `type(name, bases, dict)`, another `eval()` or `exec()` | no program: an error when it is compiled |
+
+**What a standard module does** (`Flow.reach_of`). The solver notes what the program gives each of them: the arguments of its functions, of its classes and of the methods of
+its objects, what is stored into one of those and into its variables, and what it is a decorator or a base class of. From there it goes through what containers hold, what fields hold and what functions
+and methods give back. Modules share what they are given with those that they import, and with one that keeps things in its variables (`uses_of`). Where the program has an object of a module that is not followed,
+what it does with anything that is not followed counts as given to that module. So:
+
+- what the module's code names or computes is asked of the classes found so, in the solver (`wake`, `lib_uses`) and where the checker's dynamic operations are closed over
+  (`Anys.reached`, which says of whose code each is);
+- `type=int`, a default that is a number and a text lead nowhere, so `argparse` used in the usual way reaches nothing;
+- `parse_args()` gives a `Namespace`, which only holds what the program gave.
+
+In a program that is not solved the text says it (`may_come`): a module that no module of the program leads to is given nothing, and so is `argparse` where it gets constants and built-ins alone.
+
+**What `parse_args()` gives** (`Flow.parsed`, `adds_argument`). `args.count` is an `int` where `add_argument("--count", type=int, default=3)` says so, and a function that is given it has its types from it.
+A name of the result holds what any `add_argument()` of the program may put there: what `type` gives (a function of the program's too), `default` (a text is converted as one of the command line is), `const`, `bool` of a
+`store_true`, `int` of a `count`, a subcommand's name, what `set_defaults()` gives and what the program stores there. `None` stays where the option may be left out. Which parser is not asked, so groups and subcommands
+need nothing of their own. Only numbers, texts, `bool` and `None` are told: `nargs="*"` and `append` make lists of dynamic code. Nothing is told (`unparsed`), and all is an `Any` as before, where the program
+
+- names an argument, a `dest` or an `action` by what is not written there, spreads `**kw`, or has an action or a parser class of its own;
+- gives a parser `argument_default`, `prefix_chars` or another `error`, or puts a function in place of `sys.exit`;
+- stores into an action or a parser, also by what may be anything, or takes its private parts;
+- stores into `vars(args)` or `setattr(args, n, v)` by a computed name, or gives the result to a standard module that does.
+
+Reading `vars(args)` is no store (`note_only_read`).
+
+**An object of the program's that `parse_args()` fills** (`Flow.fills`): `parse_args(argv, ns)`, `namespace=ns`, by the method as a value, by `getattr(p, "parse_args")`. Each name that an `add_argument()`,
+`set_defaults()` or `add_subparsers()` of the program says is stored into the class of `ns` alone, with what argparse puts there: the default as it is written, for a command line that is wrong leaves it so, and what is read.
+Where every object of the class surely has the name (`has_surely`: its class body gives it, or its `__init__` stores it before it does anything else with `self`), the default is not stored. `count` adds to what is there, `append`
+copies it. The result is that object. Where a name of an argument is not known, any attribute of that class holds anything; where the object may be anything, that is done to the classes of which one is in such a place. The checker
+asks the same sets (`Dynamic.stores_so`, `Flow.names_known`).
+
+**An action of the program's own** (`Flow.acts`), `class Up(argparse.Action)`: argparse makes its object with what `add_argument()` is given, and calls it with the parser, what is filled, the value and the option. `self.dest` is the names of the
+arguments that have it for an action, as long as `__init__` hands `dest` on and nothing stores another (`keeps_given`). So its parameters and the names that it stores are `Any`s, and no more. What argparse's own code reads
+of the object, by the names in it, goes there.
+
+Not followed, and then all that `parse_args()` gives is an `Any` and what it fills has left: a class below `ArgumentParser` or below two classes of which one is `Action`, an action that is registered or that is chosen by what is not seen to be such a class.
+
+**What is left open** (2027-01-01), each with the `Any`s that it gives a program of 35 names, which has 5 without it:
+
+| | `Any`s | why, or what it would take |
+|---|---:|---|
+| lists that argparse makes (`nargs="*"`, `"+"`, a number, `append`, `extend`) | | each is one of dynamic code's lists, so the name of the result is an `Any`. To do: a list of what `type` gives, whose type the checker takes without a copy of it |
+| `attrgetter(n)`, `methodcaller(n)` | 27 of 37 | an error of the first load, "module operator has no name attrgetter", comes before the solver; then `n` as `getattr()`'s |
+| an object of the program's given to `pickle` | 33 of 43 | pickle names every method and stores any attribute, and what it stores may be anything |
+| `getattr(*a)` | 10 of 36 | taken as any name, though the tuple's items are known |
+| a class below `ArgumentParser`; an action that is registered | | its methods may replace argparse's own |
+| a class with a `__setattr__`, `__getattribute__` or `__new__` of its own, a metaclass, a decorator that is not known | | not followed (section 3) |
+| a host, `importlib`, modules loaded as the program runs | 11 of 36 | the code that calls is not seen |
+| `setattr()` by a computed name over an Enum's member | | `tests/cases/dynamic_enum_set_member.py` has 2 `Any`s, and had none when it was not solved |
+
+**Which classes a standard module reaches** is asked for each class (`lib_of`) where `reach_of` knows it; only where anything may come to the module are its names taken as done to every class of which an object has left.
+
+**A class with `@dataclass`** is not followed itself, but what the decorator writes does nothing but with the fields of its objects. So the class is no value that may be anything, and its use opens no other class.
+
+**`copy.deepcopy`** stores lists and dicts that it makes itself into the copy. A typed field made one of dynamic code's list a copy that refused the next `append`, so the fields of lists and dicts of a class that is copied so are
+`Any`s (`Front.dynamic_copies`), and those alone.
+
+**Three more ways that an import took types**:
+
+- a function that nothing calls stayed, and its types with it, where a standard module computes a name or says the function's. It goes as without the import (`Unreached.find`); a method that only a library names goes
+  when the solver has come to it from nowhere (`never_reached`);
+- fields were `Any`s by their names alone: a `default` of the program's for the `default` of `argparse`'s (`Front.dynamic_copies`);
+- an attribute of one class told an object's class only where nothing at all computed a name (`Check.whose`). Now it is asked whether such a store may put that name on an object that may be anything.
+
+**Found beside it**:
+
+- `for dir in DIRS` was taken for the built-in `dir`: hexiom was not solved for it. A name that a function, a lambda or a comprehension binds is that (`Unreached.scopes`).
+- A class whose `__slots__` are constants is followed. Its class has an object of its own for each, so `C.x` is anything.
+- An override that gives an object where the base's gives an object or None made both an `Any` for ever. A bridge makes the one of the other (`Decl.overrides`). And a method that gives None where those below it give an object has
+  their result.
+- `type(x)(...)` of an `x` that may be anything makes an object with whatever the call gives; the parameters of its `__init__` kept types from the other calls, and the call was a `TypeError`. An older mistake,
+  hidden where an import made every parameter an `Any`.
+
+`check --report=types` ends with a line for each computed name, `m.py:13: getattr() computes a name: it reaches the attributes that begin with visit_ of Visitor`, or says why the program is not followed:
+`the types are not followed from place to place: m.py:4: vars, which names what an object or a module has`. `SNAKEHEAD_FLOW_WHY=1` also tells what comes to which module, and by what.
+
+Names of the program that are `Any`s, before and after:
+
+| | names | before | after |
+|---|---:|---:|---:|
+| hexiom | 233 | 147 | 16 |
+| float | 24 | 16 | 0 |
+| raytrace | 179 | 122 | 8 |
+| chaos | 127 | 47 | 5 |
+| go | 163 | 30 | 15 |
+| deltablue | 177 | 24 | 8 |
+| richards | 134 | 7 | 2 |
+| the 41 programs of pyperformance of one file that compile | 2,812 | 930 | 512 |
+
+Tests: `tests/import_types_test.py` checks that programs have the types with an import of `argparse`, `copy`, `functools` and others that they have without; `tests/computed_reach_random_test.py` and `computed_names_random_test.py` write programs that read and store by computed names
+and compare them with CPython; `tests/cases/dynamic_computed_reach.py`, `dynamic_slots_followed.py`, `dynamic_narrower_override.py`, `dynamic_class_of_any.py`, `dynamic_deepcopy_lists.py`, `tests/corpus/dynamic_argparse_given.py`, `dynamic_argparse_types.py`, `dynamic_argparse_changed.py`,
+`tests/vm/cases/dynamic_argparse_action.py`, and `tests/argparse_types_random_test.py`, which writes random parsers and compares them with CPython. `tests/argparse_fills_random_test.py` does so for objects
+that `parse_args()` fills and for actions, `tests/open_forms_random_test.py` for the other forms of the table and for objects that go through a library. Two cases keep the types: `tests/flow/shape_fills.py`.
+
+## 23. The fields of a namedtuple
+
+`P = namedtuple("P", "x y")` is a class whose fields are written `Any` (`Dynamic.named_tuples`), so what is read of a `P` was an `Any`, though the solver
+or the inference knew where a `P` is. The solver takes a `NamedTuple` whose fields have no other hint as a tuple with a place for each field of the class (`tuple_of`):
+
+| what the program does | the fields |
+|---|---|
+| `P(a, b)`, `P(a, y=b)`, `P(*t)` of a known tuple, `map(P, xs, ys)` | get the arguments, or the defaults that none is given for |
+| `p._replace(y=b)`, `P._make(it)` | get those values; of a `_make()` of no known tuple, each all the items |
+| `p.x`, `p[0]`, `p[0:1]`, `a, b = p`, `for a, b in ps`, `f(*p)`, `p == q`, `p + q`, `sorted(ps)` | read, by their places |
+| `P` goes to code that is not followed; `_replace` or `_make` of what may be anything, as a value, or by a name that is computed | hold anything |
+
+An object that leaves takes what its fields hold with it; nothing can be put into it. A class below `P`, or a body with methods, is followed where no method has a
+special name (but `__repr__` and the like), a field's, or one of the tuple's own; else the class is not followed.
+
+The types are written into the class statement in the loads that try hints (`Dynamic.field_type`), under the key of a field by its name, so one that the checker does
+not take is an `Any` again as any field is. An int and a float in one field stay what they are: `int | float`, or `Any`.
+`tests/namedtuples_random_test.py` holds it against CPython. Measured (2027-01-01) on a program of 12 such names: 6 `Any`s before, none now; the tests' own programs with namedtuples
+mix types on purpose and have 15 fewer among the 2,048 of section 4.
+
+## 24. What functools makes of a function
+
+`partial(f, x)` and `wraps(f)(g)` are a standard module's, so `f` was called by anything and what they gave was anything. In the solver's own load (section 4) they are
+written as what they do (`Dynamic.function_makers`): `partial(f, x)` is a function that calls `f(x, ...)`, `wraps(f)(g)` is `g`. So
+`inc = partial(add, 1)`, `twice(inc, 5)` has types throughout. Where anything in the program may look into such an object (`.func`, `.args`, `.keywords`, `__wrapped__`, `vars()`,
+a name that is computed, `inspect`), all of them are what they were (`looked_into`). An object of `partial` is no `Callable` to the checker, so no hint says that it is one. Not
+so: a call with `*` or `**` in the `partial()`, and a decorator used for several functions, whose inner function calls any of them with what all of them are given.
+`tests/function_makers_random_test.py` holds it against CPython.

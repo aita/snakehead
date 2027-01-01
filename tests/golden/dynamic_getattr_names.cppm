@@ -28,7 +28,6 @@ struct O : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     std::int64_t a{};
-    Any dyn_attrs_{};
 
     // L6: def __init__(self):
     SNK_SMALL void init_();
@@ -59,7 +58,7 @@ SNK_SMALL Any h(Any o, Any name);
 Int snk_h_ov200_h(O* o, str name);
 
 // L13: def h(o, name):
-Any snk_h_ov250_h(O* o, str name);
+Int snk_h_ov250_h(O* o, str name);
 
 // L15: lambda o, n:
 struct lambda_closure_5 {
@@ -70,7 +69,7 @@ struct lambda_closure_5 {
 };
 
 // L15: def k(o, name):
-list<Any> k(O* o, str name);
+list<str> k(O* o, str name);
 
 // L8: lambda o, n:
 struct lambda_closure_0 {

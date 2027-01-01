@@ -1,0 +1,6 @@
+snakehead-interface 1
+module _dyn_class_parts (../../stdlib/_dyn_class_parts.py)
+imports 
+def about(cls: Any) -> Any: may allocate; escapes cls
+def attributes(f: Any) -> Any: may allocate; escapes f
+cpp-interface 8b5c3d8b33fe28e92b7aa966750596aa

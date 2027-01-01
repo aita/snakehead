@@ -38,11 +38,11 @@ struct K : Object {
 inline Any a{};
 inline bool snk_h_set_a{};
 inline Any b{};
-inline Any g{};
 inline Any h1{};
 inline Any h2{};
 inline Any q{};
 inline bool snk_h_set_q{};
+inline Any g{};
 inline bool snk_u_Zudyn_attr_factZdmemo{};
 inline Any snk_u_Zudyn_attr_handlerZdtable{};
 inline bool snk_h_set_Zudyn_attr_handlerZdtable{};
@@ -153,10 +153,10 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, a);
     py::trace(tracer, b);
-    py::trace(tracer, g);
     py::trace(tracer, h1);
     py::trace(tracer, h2);
     py::trace(tracer, q);
+    py::trace(tracer, g);
     py::trace(tracer, snk_u_Zudyn_attr_handlerZdtable);
     py::trace(tracer, snk_u_Zudyn_attr_handlerZddefault);
     py::trace(tracer, _dyn_q_57_0);

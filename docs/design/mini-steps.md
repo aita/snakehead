@@ -96,7 +96,7 @@ another to a depth of six): before, 800 objects in one list took 100 ms where it
 
 ## 6. The register VM
 
-With `runtime/mcu/build.py --vm --gc-steps` (and `runtime/vm/build.py --gc mini --gc-steps`, for tests; without the JIT) the VM steps at its own safe points, the back edge of a loop
+With `runtime/mcu/build.py --vm --gc-steps` (and `runtime/vm/build.py --config 'build.gc="mini"' --gc-steps`, for tests; without the JIT) the VM steps at its own safe points, the back edge of a loop
 and every 64th return. All that this needs it has for the incremental collector ([vm-in-programs.md](vm-in-programs.md), 4):
 
 - *The barrier* is `shade_word`, at every store into the heap. An object made while a mark is under way is marked at once, as some stores of one just made are plain ones: a set's new table.

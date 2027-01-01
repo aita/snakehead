@@ -1,0 +1,24 @@
+snakehead-interface 1
+module dynamic_deepcopy_lists (dynamic_deepcopy_lists.py)
+imports copy
+class Inner: heap
+  field seen: Any
+  field by_name: Any
+  def __init__(n: int) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate; escapes n
+class Settings: heap
+  field extra: str
+  field names: Any
+  field pairs: Any
+  field marks: Any
+  field inner: Inner
+  field rows: Any
+  def __init__(names: list[str], pairs: dict[str, int]) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate; escapes names, pairs
+  def total() -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt; may allocate
+class Apart: heap
+  field data: list[int]
+  def __init__(size: int) -> None: may raise MemoryError, RecursionError; may allocate
+  def fill() -> int: may raise KeyboardInterrupt, RecursionError; may allocate
+def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, BaseException, KeyboardInterrupt, UnicodeEncodeError, MemoryError; may allocate
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, BaseException, KeyboardInterrupt, UnicodeEncodeError, MemoryError; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, BaseException, KeyboardInterrupt, UnicodeEncodeError, MemoryError; may allocate
+cpp-interface 799800e204a893b72a521efec553a791

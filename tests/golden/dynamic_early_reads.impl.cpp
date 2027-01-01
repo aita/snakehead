@@ -157,10 +157,9 @@ Any lambda_closure_4::operator()(Any a)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) snk_u, (Any) tmp_5,
+            (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11);
 
-    dynamic_early_reads::fs = py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) snk_u, (Any) tmp_5,
-                    (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11);
     // L32: tried(g)
 
     Any tmp_1 = py::dyn::module_function<py::dyn::FunctionTag<&dynamic_early_reads::g>, fn<Any()>>(

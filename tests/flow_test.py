@@ -107,8 +107,10 @@ def outside(recorded: dict[str, set[str]], sets: dict[str, set[str]]) -> tuple[i
             continue   # (a parameter that a generator inside stores too: a cell has it, of which the solver knows nothing)
         compared += 1
         if kind == "f":
-            # (what setattr() stores by a computed name, vars() too: any attribute of the class)
-            have = have | sets.get("w " + rest[1], set()) | sets.get(f"f {rest[0]} <any>", set())
+            have = have | sets.get("w " + rest[1], set())
+            # (a name that setattr() computes: by what it begins with)
+            for i in range(len(rest[1]) + 1):
+                have = have | sets.get(f"f {rest[0]} *{rest[1][:i]}", set())
         if "*" in have:
             continue
         if "<iterator>" in have:
@@ -209,7 +211,8 @@ def shuffled(source: str, seed: int) -> str:
         return out
 
     tree.body = mix(tree.body)
-    return ast.unparse(tree) + "\n"
+    # (the marker, which is no part of the tree: with SNAKEHEAD_FLOW_LATE=1 only dynamic code has a load for the solver)
+    return ("# snakehead: dynamic\n" if "# snakehead: dynamic" in source else "") + ast.unparse(tree) + "\n"
 
 
 def without_lines(sets: dict[str, set[str]]) -> dict[str, set[str]]:

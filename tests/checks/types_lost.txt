@@ -54,3 +54,6 @@ vm_dynamic_std_star: an Any value must be narrowed before printing it: test isin
 vm_dynamic_str_results: an Any value where only T was seen
 vm_dynamic_unset_in_loops: one_b_default may be unbound here
 vm_generator_kwargs_dynamic: an Any value where only T was seen
+0 programs lose every type
+1 programs whose types are not followed from place to place
+vm_attribute_reader: the program is not seen whole

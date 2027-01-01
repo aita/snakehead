@@ -1,3 +1,4 @@
+most types are lost here, 15 of the 16 Anys: dynamic_lists_common_base.py:6: on line 32, `getattr(o, name)` may be of any method, so what calls it is not known (parameter n of __init__, field n of Item, result of step, ...)
 dynamic_lists_common_base.py:9: def Item.step(self, n: Any) -> Any
 dynamic_lists_common_base.py:14: def Special.step(self, n: Any) -> Any
 dynamic_lists_common_base.py:19: def Other.step(self, n: Any) -> Any
@@ -12,3 +13,4 @@ dynamic_lists_common_base.py:55: items: list[Item]
 dynamic_lists_common_base.py:62: def unrelated(n: int) -> list[Any]
 dynamic_lists_common_base.py:63: items: list[Special | Apart]
 dynamic_lists_common_base.py: 32 names without hints: 13 are Any (parameters 6 of 12, results 5 of 9, locals 0 of 9, fields 2 of 2), 4 hold Any items
+dynamic_lists_common_base.py:32: getattr() computes a name: it reaches any attribute of Apart, Item, Other, Special

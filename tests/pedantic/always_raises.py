@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# pedantic_test: --always-raises-warnings=warn
+# pedantic_test: --config=lints.always-raises="warn"
 # A tag that is a warning by default and an error with --pedantic; the tags of what CPython does otherwise stay
 # warnings
 

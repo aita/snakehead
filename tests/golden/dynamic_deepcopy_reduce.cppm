@@ -147,7 +147,7 @@ inline constexpr py::TypeTable Bare_table_{reflect_pool_, Bare_members_, Bare_by
 struct Slotted : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any x{};
+    Int x{};
 
     // L39: def __init__(self):
     SNK_SMALL void init_();
@@ -159,7 +159,7 @@ struct Slotted : Object {
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
-inline constexpr py::FieldType Slotted_types_[] = {{py::Kind::Any, 0, false, 0, nullptr, nullptr}};
+inline constexpr py::FieldType Slotted_types_[] = {{py::Kind::Int, 0, false, 0, nullptr, nullptr}};
 inline constexpr py::Member Slotted_members_[] =
         {{6, py::MemberKind::Field, 1038, &Slotted_types_[0],
         static_cast<std::uint32_t>(offsetof(Slotted, x) - py::object_offset_of<Slotted>), 0, 0, 0,

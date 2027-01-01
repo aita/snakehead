@@ -124,7 +124,7 @@ The cost of a program where the main thread builds the data and workers use it i
 
 ## 8. How it would be tested
 
-- `corpus_test --threads` under ThreadSanitizer, which sees the owner's plain accesses against a missing order.
+- `corpus_test threads` under ThreadSanitizer, which sees the owner's plain accesses against a missing order.
 - A stress mode that disowns at random, and one in which every safe point gives up.
 - A model of section 5 with two and three threads (as `tests/stop_model_test.py` is for the stop): each order of the ask, the safe point,
   a block, an end of the thread, and a stop for a shared cycle.

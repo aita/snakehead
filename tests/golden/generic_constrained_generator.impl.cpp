@@ -9,7 +9,7 @@
 // per-type operations is checked once per combination of its constraints, each combination an
 // explicit specialisation of the generator's class template; `yield from` a constrained
 // generator, a Generator[Y, S, R] return, two constrained parameters, a method's own constrained
-// type parameter, and the header form (`--cxx-modules=off`) all work.
+// type parameter, and the header form (`cxx-modules = false`) all work.
 module;
 
 #include <utility>

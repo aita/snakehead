@@ -274,7 +274,7 @@ inline Word wI(Int v) { return wraw(v.word()); }
 inline Int iv(Word w) { return Int(w.i); }
 inline Word wI(Int v) { return wraw(v.value()); }
 #endif
-// a u64, which is an int up to 2**64 - 1: past 2**63 - 1 there is none where ints have 64 bits (--int 64), an OverflowError
+// a u64, which is an int up to 2**64 - 1: past 2**63 - 1 there is none where ints have 64 bits (int = 64), an OverflowError
 inline Word u64_word(std::uint64_t v)
 {
     if (!SNAKEHEAD_BIGINT && v > static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max())) [[unlikely]]

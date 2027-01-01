@@ -1,0 +1,30 @@
+snakehead-sourcemap 1
+file dynamic_protocol_methods_kept.cppm dynamic_protocol_methods_kept.py
+28 8 class Goes(Protocol):
+42 13 class Runner:
+56 21 class Half:
+file dynamic_protocol_methods_kept.impl.cpp dynamic_protocol_methods_kept.py
+26 9 def go(self) -> int: ...
+29 10 def stop(self) -> int: ...
+32 14 def go(self):
+34 15 return 1
+38 17 def stop(self):
+40 18 return 0
+44 22 def go(self):
+46 23 return 1
+50 10 def stop(self) -> int: ...
+61 26 ps = [Goes, int]
+65 27 for v in (Runner(), Half(), 3):
+72 28 print([isinstance(v, p) for p in ps])
+f 51 87 1 <module>
+91 10 def stop(self) -> int: ...
+g 142
+143 10 def stop(self) -> int: ...
+g 145
+146 10 def stop(self) -> int: ...
+g 157
+158 10 def stop(self) -> int: ...
+g 160
+161 10 def stop(self) -> int: ...
+g 172
+173 10 def stop(self) -> int: ...

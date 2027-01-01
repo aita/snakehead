@@ -145,7 +145,7 @@ def carried(exe: Path, out: Path) -> list[str]:
         r = subprocess.run([str(alone / "shvm"), str(image)], capture_output=True, text=True)
         if (MARK in image.read_bytes()) != (how == "calls") or ((r.returncode, r.stdout) != (0, "axc\n") if how == "plain" else r.returncode == 0 or r.stdout != "" or "libsnakehead_std.so" not in r.stderr):
             failed.append(f"the image {how} on a VM alone: {r}")
-    bundle = subprocess.run([str(exe), "build", "--vm", "--standalone", "--shvm", str(shvm), str(program), "-o", str(alone / "app")], env=env, capture_output=True, text=True)
+    bundle = subprocess.run([str(exe), "build", "--vm", "--standalone", f'--config=vm.path="{shvm}"', str(program), "-o", str(alone / "app")], env=env, capture_output=True, text=True)
     r = subprocess.run([str(alone / "app")], capture_output=True, text=True) if bundle.returncode == 0 else bundle
     if (r.returncode, r.stdout) != (0, "axc\n"):
         failed.append(f"a bundle: {r}")

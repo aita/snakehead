@@ -1,0 +1,50 @@
+snakehead-sourcemap 1
+file dynamic_const_eval.cppm dynamic_const_eval.py
+56 6 class Point:
+69 22 exec("""
+101 57 print(raises(1), eval("lambda q: q + offset")(1))
+file dynamic_const_eval.impl.cpp dynamic_const_eval.py
+31 22 exec("""
+f 32 39 22 half
+42 7 def __init__(self, x):
+44 8 self.x = x
+48 10 def double(self, n):
+50 11 return eval("self.x * n + offset")
+54 22 exec("""
+60 32 def scaled(a, b):
+64 33 exec("print('in', a + b)")
+65 35 return eval("a * b") + eval("len('abc')")
+f 61 66 32 scaled
+69 41 def steps(a):
+71 42 b = a * 2
+72 43 c, d = b, a
+73 44 return eval("b + c - d")
+77 50 def raises(x):
+82 51 try:
+84 52 return eval("x / 0")
+l 83 87
+89 54 return str(e)
+l 88 91
+92 51 try:
+f 78 93 50 raises
+95 57 print(raises(1), eval("lambda q: q + offset")(1))
+f 96 104 57 <lambda>
+107 0 
+119 14 offset = 10
+120 15 p = Point(3)
+123 16 print(eval("p.x + 1"), eval("  1 + " + "2"), eval("[k * 2 for k in range(3)]"), eval(f"p.double(2)"))
+130 17 FORMULA = "p.x ** 2 + offset"
+131 18 print(eval(FORMULA) + 1)
+135 20 exec("total = 0\nfor i in range(5):\n    total += i")
+155 21 print(total, i)
+160 29 print(area(4), Box(5).half(), eval("area(w=3)"))
+165 38 print(scaled(2, 5))
+168 47 print(steps(4))
+171 57 print(raises(1), eval("lambda q: q + offset")(1))
+182 58 if eval("offset > 5"):
+183 59 print("more", eval("'yes' if p.x == 3 else 'no'"))
+f 108 185 1 <module>
+189 0 
+g 248
+g 252
+g 267

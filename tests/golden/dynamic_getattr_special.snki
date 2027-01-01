@@ -3,7 +3,7 @@ module dynamic_getattr_special (dynamic_getattr_special.py)
 imports _dyn_vars
 class V: heap
   field n: Any
-  def __init__(n: Any) -> None: noalloc; escapes n
+  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
 class Slots: heap
   field a: Any
 def got(o: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception; may allocate; escapes o
@@ -15,4 +15,4 @@ class Point: heap
 class Named(Point): heap
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, Exception, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, Exception, KeyboardInterrupt; may allocate
-cpp-interface 64aac5adb42495c5f4f6019e914ea580
+cpp-interface cf3d5db5ff904b90cb2af62382b24ed9

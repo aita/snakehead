@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_class_attributes_given {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list, py::str;
+using py::Any, py::Int, py::Object, py::list;
 
 }  // namespace snk::dynamic_class_attributes_given
 
@@ -29,7 +29,7 @@ struct P_0 : Object {
     Any dyn_attrs_{};
 
     // L6: def inc(cls):
-    Any inc();
+    Int inc();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -57,7 +57,7 @@ struct P_1 : Object {
     Any dyn_attrs_{};
 
     // L14: def setup(cls, v):
-    SNK_SMALL void setup(Int v);
+    SNK_SMALL void setup(Any v);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -93,7 +93,7 @@ struct M_2 : Object {
     Any dyn_attrs_{};
 
     // L25: def go(self):
-    SNK_SMALL Any go();
+    SNK_SMALL Int go();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -113,7 +113,7 @@ struct Reg_3 : Object {
     Any dyn_attrs_{};
 
     // L34: def add(cls, k):
-    const py::Descriptor* add(str k);
+    const py::Descriptor* add(Any k);
 
     // L35: def bump(self):
     void bump();

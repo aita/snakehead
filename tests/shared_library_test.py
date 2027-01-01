@@ -88,7 +88,7 @@ class Library:
 
     def cpp(self, source: str, out: Path) -> tuple[int, dict[str, str], dict[str, bytes], str]:
         """The exit code, the modules with a text of their own and why, the files, what was said."""
-        r = run(self.exe, "emit", "cpp", source, "-o", str(out), "--explain", SNAKEHEAD_LIBRARY_SHARED="1", SNAKEHEAD_LIBRARY_CPP=str(self.dir), SNAKEHEAD_NO_CACHE="1")
+        r = run(self.exe, "emit", "cpp", source, "-o", str(out), "-v", SNAKEHEAD_LIBRARY_SHARED="1", SNAKEHEAD_LIBRARY_CPP=str(self.dir), SNAKEHEAD_NO_CACHE="1")
         return r.returncode, dict(OWN.findall(r.stdout.decode())), {n: t for n, t in texts(out).items() if n.endswith((".hpp", ".cpp"))}, r.stderr.decode()
 
     def check(self, source: str) -> tuple[str | None, bool]:
