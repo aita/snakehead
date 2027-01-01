@@ -486,3 +486,32 @@ One program of the repository showed it (`dynamic_list_method_values.py`), by a 
 
 **Tested** (sections 22 and 23): `test.py`'s programs in 158 ways each, with notes and, six of them, without; some 800 random programs; the repository's (1,980 the same; one differs by the order of a set, as NEXT.md says); the stress collector on `mixed` and `cases`, before the last mending; `py_test.py`, `vm_jit_test.py` with MIR's JIT and without.
 `vm_test.py`: one fails, `dynamic_stored_nested.py`, which does not compile, and did not before this work.
+
+## 24. What the originals of `pyperformance` wanted (2027-01-01, on `claude/05-mir-objects`)
+
+Only the originals count ([mir-bench.md](mir-bench.md), 17, has the figures). In the order of what was done:
+
+- **An operator and a call of an object by the methods of classes.** `a - b`, `v @ w` and `f(x)` of `Any`s go by what the place met, as `x.name(..)` does: up to two classes are asked for, and the method's body goes into the loop (`inline.py`, `having`, `answers`).
+  A method that may say `NotImplemented` is left where it does, and the VM goes on from there with the other operand's (`mir_outside`, `to` is 1). `settles` says which methods never do, by what they give. `chaos` lives on this: `Spline.__call__`, `GVector.__sub__`.
+- **`and`, `or` and `not` of `bool`s of `Any`s are worked out on the words** (`snkbe/truths.py`): these are 0 or 2, so `a or (not b and c)` is a few instructions and one branch. The pass knows loads that are `of: bool`, and nothing of Python. `richards`' `schedule` asks this at each round.
+- **The type of an object is compared with memory** behind the code (`cmp [r], [rip+..]`) and is no `movabs` any more. **Only addresses are there.** With all large ints in it `Permute`, `Queens` and `Towers` were 7 to 9% slower: these are `movabs` as before.
+- **Slices**: `xs[:]`, `xs[a:b]`, `xs[a:b] = ys` of lists copy or move the words (`mir_splice_of`); `pop(0)` and `insert(0, x)` move them too. `fannkuch` is made of these.
+- **`set.add`** of small ints and strs by a function of its own (`mir_set_add`), and a new set's table is filled once: `nqueens`.
+- **Ints beside `Any`s**: `==` and `<` of a number with an `Any` are in the code. The text of a small int and short texts put together are made without the formatter.
+- **A constant that is read as an `Any` behind a branch** is one from the start (`flow.py`, `anys`); it was a float there, and the unit was refused.
+
+**Errors found by running all of it once more**:
+
+- **No function with an `except X:` was ever made a unit.** Such a clause, without a name and with no `raise` in it, keeps no exception, and its handler's register is 65535. The compiler ended with an `IndexError`, which looked like a refusal:
+  1,128 units of the repository's programs (each loop and function made at its first round), 39 functions of `richards`' image. They are made now, and **`,stats` prints an exception of the compiler's own**, so that each of `test.py`'s programs fails by it. `alloc_test.py` with images had shown it, and had not been run.
+- **A generator wrote behind its own registers**, seen only once these units were made: a body that goes into it and ends in a `raise` reads all registers there (the way out), those of the body too, so they were live at the yield, and the generator's object has no room for them.
+  Where a body begins nothing is in its registers now but what was passed (`front.py`, `passed`); and a yield refuses what it has no room for. With a clause that does keep its exception it could have happened before.
+- **The new quick paths for slices took a bound below 0 for one within the list** (`xs[:-1]`, `xs[-3:-1] = ys`): a list of length -1, and a write before the list. Never pushed. The programs of `slices` had such bounds and did not show it; `slices_bounds` has all from -10 to 10.
+- Two more of the compiler's own exceptions came to light so (`datetime`'s comparisons: `==` with what is known to be `None`; `http.cookies`: a field of a constant), and are mended. The repository's programs give none now.
+- `test.py corpus` gives each program a directory of its own: two that write files of one name had run in the same.
+
+**Tried, and not kept**: an object is asked for by its high bits and a shift (`shr; jne`) instead of a comparison with a constant: 1% slower in the mean.
+
+**Known**: `Towers` is 9% slower than before this section (5.0 and 5.5 ms); not explained.
+
+**Tested**: `test.py`'s programs in 158 ways each, with four new ones (`operators`, `truths`, which is generated, `dropped`, and `slices_bounds` among `slices`); 240 random programs; the repository's; `py_test.py`, `natives_test.py`, `alloc_test.py` with six images, `x64_test.py`, `vm_jit_test.py` with MIR's JIT and without. The stress collector was not run.

@@ -14,6 +14,8 @@ INT, FLOAT, BOOL, NONE, STR, LIST, DICT, CLASS, OPT, TUPLE = range(10)
 ENUM = 15
 TYPE = 17
 
+DROPPED = 0xFFFF  # a handler's register where the exception is not kept
+
 
 @dataclass
 class Handler:

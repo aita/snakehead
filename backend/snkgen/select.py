@@ -74,6 +74,15 @@ class Selection:
                         self.reach(n, 1)
                 elif kind == PTRADD or kind == ADDR:
                     folds = self.sum(n, sh) or folds
+                elif (kind == ITOP or kind == PTOI) and what[args[0]] == SYM:  # (the address of a symbol as a number: the symbol)
+                    same[f.first[n]] = f.symbol(f.type[f.first[n]], f.symbols[f.num[args[0]]])
+                    for each in [uses, self.far, self.size]:
+                        each.append(0)
+                    self.base.append(-1)
+                    self.index.append(-1)
+                    self.rule[n] = NONE
+                    gone = True
+                    continue
                 elif (kind == ITOP or kind == PTOI) and what[args[0]] == MADE:  # (an address as a number, and the other way: in the same register)
                     same[f.first[n]] = args[0]
                     self.rule[n] = NONE

@@ -1,6 +1,6 @@
 # MIR's JIT: where it stands, for whoever goes on
 
-2026-12-31, branch `claude/05-mir-objects` (from `claude/05-mir-vm`). The pages to read first: `docs/design/mir-vm.md` (what is built; section 6 is the newest),
+2027-01-01, branch `claude/05-mir-objects` (from `claude/05-mir-vm`). The pages to read first: `docs/design/mir-vm.md` (what is built; section 6 is the newest),
 `mir-calls.md` (calls), `mir-bench.md` (what it gives and what loops want; section 4), `mir-fast.md` (the numbers' form), `mir-thread.md` (the thread, built).
 
 **Done since the first trial**: fields, `None`, `is`; stores and lists of `Any`s; short functions put into the loop; what the VM does for the code (objects, strs,
@@ -35,6 +35,10 @@ dicts, natives). **Next**, by what stops loops now:
 - A name `vm N` has one signature: with a second it is `vm N_2`, which `mir_place` reads as another number.
 - A list's kind is `Unit.list_kind(r)`: that of an image's type is 0 where only the items' type is known.
 - `SNAKEHEAD_VM_MIR=1000,code` prints where each piece of code lies: a profiler can name it, and its instructions.
+- **A unit that ends in an exception of the compiler's own (`IndexError`) looks like a refusal**: `,stats` prints it now. Run `alloc_test.py` with images too: it goes through every function of them.
+- A program of the corpus that is killed (-9) has taken the machine's memory: most likely something wrote where it should not. `upto=N` by halves finds the unit, and a watchpoint of gdb on the word that is wrong finds the instruction (the addresses are the same at each run).
+- `SNAKEHEAD_VM_JIT=1` is part of what the tests set: without it a fault may not show.
+- `deltablue` wants runs of a second and more, or the figure is of the warm-up.
 - The stress collector (a build with `SNAKEHEAD_GC_STRESS`) runs units too; with them, `test.py makes`, `generators`, `mixed`, `cases` and `entries` are the ones to run: `python runtime/vm/build.py -o DIR3 --jit --gc-stress --native-link=DIR/mir.o`.
 - `bench/vm_jit/rivals.py` wants `luajit` (`apt-get install luajit`). LuaJIT's times have two values by the process: more than three runs.
 - The same code is up to 20% faster or slower by where it lies.
@@ -71,7 +75,7 @@ dicts, natives). **Next**, by what stops loops now:
 python backend/vm/build.py --snakehead EXE -o DIR                      # 75 s, then 4 to 30 s: it compiles what changed
 mypy --strict -p snkbe -p snkgen -p snkpy -p snkx64                        # in backend/
 snakehead check mir_lib.py                                             # beside copies of snkbe, snkgen, snkpy, snkx64: the subset (the build says it too)
-python backend/vm/test.py --shvm DIR/shvm --snakehead EXE two|same|functions|methods|values|anys|makes|slices|generators|mixed|cases|entries|apart|memory|random|lose     # random also with --lists, --dynamic, --objects, --calls (these two are the widest)
+python backend/vm/test.py --shvm DIR/shvm --snakehead EXE two|same|functions|methods|values|anys|makes|slices|generators|mixed|cases|entries|apart|operators|truths|dropped|memory|random|lose     # random also with --lists, --dynamic, --objects, --calls (these two are the widest)
 python backend/vm/test.py ... corpus --images DIR2                     # 70 s, then 30 s: the images are kept (of one EXE)
 python backend/tests/py_test.py; x64_test.py --seeds 0:300; conformance.py --backend x64; insts_test.py; alloc_test.py IMAGES
 python3.14 tests/vm_jit_test.py --shvm DIR/shvm --snakehead EXE        # with SNAKEHEAD_VM_MIR=1 as well, which also tests a VM without the compiler

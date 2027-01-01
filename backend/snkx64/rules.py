@@ -102,6 +102,12 @@ def fuse_branch(s: Selection, insts: list[int], count: int) -> int:
             if by.kind == LOAD and not f.shapes.floats[by.results[0]] and fits(s, f.args[n][1]) and by.bits in [8, 64] and not (by.bits == 8 and sh.pred > NE):
                 s.take(last, BRANCH_WORD, [before, n])
                 return 2
+            if by.kind in [AND, OR, XOR, ADD, SUB] and by.bits == 64 and sh.pred <= NE and f.is_int(f.args[n][1], 0) and not any([f.what[x] == INT and not fits(s, x) for x in f.args[before]]):
+                s.take(last, BRANCH_ZERO, [n, before])  # (its flags say whether it is 0)
+                return 2
+            if by.kind in [SHL, LSHR, ASHR] and sh.pred <= NE and f.is_int(f.args[n][1], 0) and f.what[f.args[before][1]] == INT and f.num[f.args[before][1]] & 63:
+                s.take(last, BRANCH_ZERO, [n, before])
+                return 2
         s.take(last, BRANCH_INTS, [n])
         return 1
     if sh.kind == FCMP and read_by_one(s, n, 0, asks):
@@ -137,7 +143,7 @@ def arithmetic(w: X64Writer, n: int, op: int) -> None:
         asm.put(MOV32, r, w.int_place(a, RAX))
         w.move(to, r, False)
         return
-    right = 0 if imm else w.int_place(b, R11)
+    right = 0 if imm else w.operand(b, R11)
     r = to if to >= 0 and (imm or right != to) else RAX
     w.move(r, w.source(a), False)
     if imm:
@@ -145,6 +151,25 @@ def arithmetic(w: X64Writer, n: int, op: int) -> None:
     else:
         asm.alu(op, r, right)
     w.move(to, r, False)
+
+
+def plus(w: X64Writer, n: int, op: int) -> None:
+    """A sum whose flags nobody asks: in one instruction where neither operand is in the result's register."""
+    f = w.f
+    a, b = f.args[n]
+    to = w.result(n)
+    if f.what[a] == INT:
+        a, b = b, a
+    p = w.place[a] if f.what[a] == MADE else -1
+    if to >= 0 and p >= 0 and p != to:
+        if w.immediate(b):
+            w.asm.at(LEA, to, p, w.word(b))
+            return
+        q = w.place[b] if f.what[b] == MADE else -1
+        if q >= 0 and q != to:
+            w.asm.at(LEA, to, p, 0, q)
+            return
+    arithmetic(w, n, op)
 
 
 def product(w: X64Writer, n: int, op: int) -> None:
@@ -159,7 +184,7 @@ def product(w: X64Writer, n: int, op: int) -> None:
     if w.immediate(b):
         asm.put(IMUL_I, r, w.int_place(a, RAX), w.word(b))
     else:
-        right = w.int_place(b, R11)
+        right = w.operand(b, R11)
         r = to if to >= 0 and right != to else RAX
         w.move(r, w.source(a), False)
         asm.put(IMUL, r, right)
@@ -182,12 +207,17 @@ def with_overflow(w: X64Writer, n: int, op: int) -> None:
         w.move(w.place[w.f.first[n] + 1], RAX, False)
 
 
-def shift(w: X64Writer, n: int, op: int) -> None:
+def shift(w: X64Writer, n: int, op: int, flags: bool = False) -> None:
+    """`flags`: whether the result is 0 is asked of them, by a number that is none."""
     asm = w.asm
     a, by = w.f.args[n]
     to = w.result(n)
     if w.f.what[by] == INT:
         r = to if to >= 0 else RAX
+        p = w.place[a] if w.f.what[a] == MADE else -1
+        if op == SHL_ and w.f.num[by] == 1 and to >= 0 and p >= 0 and p != to and not flags:
+            asm.at(LEA, to, p, 0, p)
+            return
         w.move(r, w.source(a), False)
         asm.put(SHIFT_I[op], -1, r, w.f.num[by] & 63)
         w.move(to, r, False)
@@ -258,7 +288,7 @@ def compare(w: X64Writer, n: int) -> int:
         asm.alu_imm(CMP_, p, number)
         return cond
     r = w.int_register(a, RAX)
-    asm.alu(CMP_, r, w.int_place(b, R11))
+    asm.alu(CMP_, r, w.operand(b, R11))
     return cond
 
 
@@ -480,6 +510,17 @@ def branch_bits(w: X64Writer, n: int, op: int) -> None:
     w.branch(n, [CONDITIONS[w.shape(test).pred]])
 
 
+def branch_zero(w: X64Writer, n: int, op: int) -> None:
+    """Whether what was just worked out is 0, which nobody else reads."""
+    test, by = w.s.took[n]
+    kind = w.shape(by).kind
+    if kind in SHIFTED:
+        shift(w, by, SHIFTED[kind], True)
+    else:
+        arithmetic(w, by, {AND: AND_, OR: OR_, XOR: XOR_, ADD: ADD_, SUB: SUB_}[kind])
+    w.branch(n, [CONDITIONS[w.shape(test).pred]])
+
+
 def branch_floats(w: X64Writer, n: int, op: int) -> None:
     w.branch(n, compare_floats(w, w.s.took[n][0]))
 
@@ -518,8 +559,7 @@ def barrier(w: X64Writer, n: int, op: int) -> None:
     """It takes one word, in rax, and leaves every other register as it was."""
     w.keep(n)
     w.move(RAX, w.source(w.f.args[n][0]), False)
-    w.asm.symbol(R11, w.shape(n).inst.callee[1:])
-    w.asm.put(CALL_R, -1, R11)
+    w.asm.put(CALL_R, -1, w.asm.address(w.shape(n).inst.callee[1:]))
 
 
 def call(w: X64Writer, n: int, op: int) -> None:
@@ -533,8 +573,7 @@ def call(w: X64Writer, n: int, op: int) -> None:
     elif name in w.s.near:
         asm.call_near(name)
     else:
-        asm.symbol(RAX, name)
-        asm.put(CALL_R, -1, RAX)
+        asm.put(CALL_R, -1, asm.address(name))
     w.behind(n)
 
 
@@ -559,16 +598,17 @@ def call_pointer(w: X64Writer, n: int, op: int) -> None:
 
 # ---- the table
 
+SHIFTED = {SHL: SHL_, ASHR: SAR_, LSHR: SHR_}
 INTS = [RAX, R11]
 SCRATCH = [RAX, R11, FX + X1, FX + X2]  # what moves on an edge may take
 
 for kind_, op_ in [(ADD, ADD_), (SUB, SUB_), (AND, AND_), (OR, OR_), (XOR, XOR_)]:
-    rule(kind_, "i64 i64 -> i64" + (", i8 i8 -> i8" if kind_ in [AND, OR, XOR] else ""), arithmetic, op_, INTS)
-rule(PTRADD, "ptr i64 -> ptr", arithmetic, ADD_, INTS)
+    rule(kind_, "i64 i64 -> i64" + (", i8 i8 -> i8" if kind_ in [AND, OR, XOR] else ""), plus if kind_ == ADD else arithmetic, op_, INTS)
+rule(PTRADD, "ptr i64 -> ptr", plus, ADD_, INTS)
 rule(MUL, "i64 i64 -> i64", product, 0, INTS)
 for kind_ in [ADD_OVF, SUB_OVF, MUL_OVF]:
     rule(kind_, "i64 i64 -> i64 i8", with_overflow, 0, INTS)
-for kind_, op_ in [(SHL, SHL_), (ASHR, SAR_), (LSHR, SHR_)]:
+for kind_, op_ in SHIFTED.items():
     rule(kind_, "i64 i64 -> i64", shift, op_, [RAX, RDX, R11], lends=[RCX])
 rule(SDIV, "i64 i64 -> i64", divide, RAX, [RAX, RDX, R11])
 rule(SREM, "i64 i64 -> i64", divide, RDX, [RAX, RDX, R11])
@@ -606,6 +646,7 @@ rule(UNREACHABLE, "any", stop)
 rule(BRIF, "any", branch, 0, SCRATCH)
 BRANCH_INTS = rule(BRIF, "", branch_ints, 0, SCRATCH)
 BRANCH_BITS = rule(BRIF, "", branch_bits, 0, SCRATCH)
+BRANCH_ZERO = rule(BRIF, "", branch_zero, 0, SCRATCH)
 BRANCH_FLOATS = rule(BRIF, "", branch_floats, 0, SCRATCH)
 BRANCH_OVER = rule(BRIF, "", branch_over, 0, SCRATCH)
 BRANCH_SAID = rule(BRIF, "", branch_said, 0, SCRATCH)

@@ -186,8 +186,11 @@ class Encoder:
         while len(code) % 16:
             code.append(INT3 & 255)
         start = len(code)
-        for bits in self.rows.pool:
-            self.eight(bits)
+        pool = self.rows.pool
+        for k in range(len(pool)):
+            if k in self.rows.addresses:
+                self.symbols.append((len(code), self.rows.addresses[k]))
+            self.eight(pool[k])
         for at, k, tail in self.loads:
             self.fill(at, start + 8 * k - at - 4 - tail)
         return bytes(code)

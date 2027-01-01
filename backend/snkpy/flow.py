@@ -297,7 +297,8 @@ class Flow(Code):
                     # (what raises has written nothing: a handler is reached with what was there before any of its instructions)
                     if h.start <= pc < h.end and (pc == s or pc == h.start or self.at_write):
                         regs = dict(self.regs)
-                        regs[h.register] = T_EXC
+                        if h.register != im.DROPPED:
+                            regs[h.register] = T_EXC
                         if self.reach(h.target, regs):
                             todo.append(h.target)
                 self.at_write = self.f.code[pc] & 255 not in NOTHING

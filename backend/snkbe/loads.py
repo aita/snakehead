@@ -232,6 +232,9 @@ class Loads:
                         continue
                     state[n] = r
             elif ADD <= sh.kind <= LSHR or ADD_OVF <= sh.kind <= MUL_OVF or sh.kind in [ICMP, PTRADD]:
+                if sh.kind == PTRADD and f.what[args[1]] == INT:  # (a part of the load, or one instruction where it is wanted)
+                    kept.append(i)
+                    continue
                 key = (f.shape[i], args[0], args[1])
                 have = self.had.get(key, (-1, -1))
                 if have[0] >= 0 and self.graph.dominates(have[1], b):

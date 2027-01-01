@@ -462,6 +462,8 @@ def mean_load(m: Machine, inst: Inst, a: list[Scalar]) -> list[Scalar]:
     got = m.load(t_of(inst), ptr_of(a[0]), inst.align)
     if inst.settings.get("of", "") == "count" and not 0 <= int_of(got) <= 1 << 47:
         raise Undefined("a count that is none")
+    if inst.settings.get("of", "") == "bool" and int_of(got) not in [0, 2]:
+        raise Undefined("a truth value that is none")
     return [got]
 
 
@@ -497,6 +499,8 @@ def mean_addr(m: Machine, inst: Inst, a: list[Scalar]) -> list[Scalar]:
     for step in inst.path:
         if step != "":
             assert isinstance(at, Named)
+            if at.name not in m.layouts.placed:  # (worked out while a function is built, which has no layouts yet)
+                raise Undefined(f"no layout {at.name}")
             offset += m.layouts.placed[at.name].offsets[step]
             at = m.layouts.field(at, step).layout
             continue
@@ -735,7 +739,7 @@ def memory() -> list[InstDef]:
         mean_load,
     )
     load.rule = alignment
-    load.settings = ["mem", "of"]  # (`of: count`: what is there is from 0 to 2^47; else undefined)
+    load.settings = ["mem", "of"]  # (`of: count`: what is there is from 0 to 2^47; `of: bool`: 0 or 2; else undefined)
     store = InstDef(
         "store",
         "the first operand at the second; out of bounds, unaligned: undefined",

@@ -26,7 +26,8 @@ from snkbe.loads import forward_loads
 from snkbe.ranges import find_ranges
 from snkbe.shape import T_F64, T_I8, T_I64, T_PTR
 from snkbe.table import core_table
-from snkbe.tidy import go_past, reduce_params, tidy
+from snkbe.tidy import drop_unused, go_past, reduce_params, tidy
+from snkbe.truths import words_for_truths
 from snkpy import image as im
 from snkpy.flow import Flow
 from snkpy.front import D_BUILTIN, D_EQ, D_GE, D_IADD, D_ITEM, D_LEN, D_MOD, VERSIONS, WRITES, Front, Refused
@@ -75,14 +76,15 @@ INTERRUPT, TO_STEP, FAILS, COUNT, MARKING, WORDS, LAST, NFRAMES, FRAME_LAST, REG
 NEAR_PLACES = [x for x in PLACES if x not in ["vm.fails", "vm.last", "vm.loop", "vm.words", "vm.function"]]  # the VM's own variables and functions
 # functions of the VM's that take values, for what the VM's natives would do with registers (mir.inc)
 QUICK = 60
-Q_SLICE, Q_COPY, Q_EXTEND, Q_SET_SLICE, Q_POP, Q_INSERT, Q_METHOD, Q_ITERATOR, Q_GENERATOR, Q_GEN_END, Q_HANDLING, Q_BOX, Q_POW, Q_TO_INT, Q_BITS, Q_RANDOM, Q_STEP, Q_FILL, Q_TAKEN, Q_SPLICE, Q_TUPLE_OF, Q_NEW_SET, Q_SET, Q_SQUARE, Q_WALK, Q_APPEND, Q_SHARE, Q_DICT, Q_DICT_STRS = range(QUICK, QUICK + 29)
-NEAR_QUICK = [f"vm {k}" for k in [*range(QUICK, Q_METHOD + 1), Q_GEN_END, Q_BOX, Q_POW, Q_TO_INT, Q_BITS, Q_RANDOM, Q_FILL, Q_SPLICE, Q_TUPLE_OF, Q_NEW_SET, Q_SQUARE, Q_WALK, Q_APPEND, Q_SHARE]]
+Q_SLICE, Q_COPY, Q_EXTEND, Q_SET_SLICE, Q_POP, Q_INSERT, Q_METHOD, Q_ITERATOR, Q_GENERATOR, Q_GEN_END, Q_HANDLING, Q_BOX, Q_POW, Q_TO_INT, Q_BITS, Q_RANDOM, Q_STEP, Q_FILL, Q_TAKEN, Q_SPLICE, Q_TUPLE_OF, Q_NEW_SET, Q_SET, Q_SQUARE, Q_WALK, Q_APPEND, Q_SHARE, Q_DICT, Q_DICT_STRS, Q_SET_ADD = range(QUICK, QUICK + 30)
+NEAR_QUICK = [f"vm {k}" for k in [*range(QUICK, Q_METHOD + 1), Q_GEN_END, Q_BOX, Q_POW, Q_TO_INT, Q_BITS, Q_RANDOM, Q_FILL, Q_SPLICE, Q_TUPLE_OF, Q_NEW_SET, Q_SQUARE, Q_WALK, Q_APPEND, Q_SHARE, Q_SET_ADD]]
 METHODS = {"add": 1, "append": 2, "pop": 3, "remove": 4}  # of the VM's own sets and lists
 PURE = [MOV, LOADK, LOADI, LOADNIL, LOADB, ADDI, SUBI, NEGI, LLEN]  # what may stand between the operations on a list that is not made (held_from)
 MOST_HELD = 4  # such lists at once
 SEEN = 32  # and up: the slots for the words of Anys
 GLOBAL = 100  # and up: the slots of the image's globals
 CONSTANT = 1 << 20  # and up: those of its constants
+SPLICES = 1 << 39  # and up: a slice stored in another, by its flags (mir.inc, mir_splice_of)
 FUNCTION = 1 << 40  # and up: its functions' records, and
 NEGATIVE = 1 << 45  # with a pc: ... that an index was negative there, or none of the list's
 AVOID = 1 << 46  # with a pc: ... that the unit was left for good there, in a body that went in
@@ -112,6 +114,7 @@ ENDS = 1 << 36  # ... of a generator's: it came to its end
 G_PC, G_STATE, G_EXC, G_CALLER, G_NONE = 16, 24, 32, 40, 48  # in a generator: where it is, 1 << 32 times how many registers it has and 1 << 48 times
 # the one that gets what is sent; its state; the exception that it handles, and its resumer's; whether None was sent
 MOST_YIELDS = 24
+MOST_ASKED = 2  # classes that isinstance() compares with by itself
 MOST_SEEN = 28  # Anys of one loop whose type is recorded
 MOST = 62  # registers: a set of them is one int, which may have 64 bits only
 MOST_FIELDS, MOST_ITEMS = 14, 14  # of an object or a list that the code makes itself
@@ -550,6 +553,11 @@ class Unit(Front):
         ways.append(so)
         self.b.enter([on] if on >= 0 else no, no, 0)
 
+    def no_object(self, x: int) -> int:
+        """Whether an Any's word is no object's: None, a truth value, a number."""
+        m = self.b
+        return self.core("not under", [self.core("add", [x, m.number(T_I64, -8)]), m.number(T_I64, 0xFFFFFFFFFFF8)])
+
     def checks(self, pc: int, gives: int) -> int:
         """Whether an instruction is taken with the types of its operands; what it gives, which is `gives` or closer."""
         op, _, b, c = self.parts(pc)
@@ -815,7 +823,7 @@ class Unit(Front):
             m.enter([on], no, 0)
             ways.append(m.go(-1, [y]))
         elif op == ANYIS:
-            left, on = m.branch(self.core("not under", [self.core("add", [x, m.number(T_I64, -8)]), m.number(T_I64, 0xFFFFFFFFFFF8)]), -1, [m.number(T_I8, 0)], -1, no)
+            left, on = m.branch(self.no_object(x), -1, [m.number(T_I8, 0)], -1, no)
             ways.append(left)
             m.enter([on], no, 0)
             cell = self.core("load word", [self.place(CELL + pc)])
@@ -831,7 +839,7 @@ class Unit(Front):
                 left, on = m.branch(self.core("none of", [w, m.number(T_I64, 0)]), -1, [same], -1, no)
                 ways.append(left)
                 m.enter([on] if on >= 0 else no, no, 0)
-            left, on = m.branch(self.core("not under", [self.core("add", [x, m.number(T_I64, -8)]), m.number(T_I64, 0xFFFFFFFFFFF8)]), -1, no, -1, no)
+            left, on = m.branch(self.no_object(x), -1, no, -1, no)
             slow.append(left)
             m.enter([on] if on >= 0 else no, no, 0)
             far, on = m.branch(self.core("none of", [x, y]), -1, [m.number(T_I8, 1 if what == D_IS else 0)], -1, no)  # (one object is itself, whatever it is)
@@ -850,7 +858,7 @@ class Unit(Front):
         elif what == D_ITEM and op == DYN2 or what == D_SETITEM and op == DYN:
             i = c if op == DYN2 else b + 1
             if x >= 0 and self.get(b) != K_STR and self.get(i) in [K_SMALL, K_INT, K_ANY]:  # (a list of Anys, and an int in its bounds)
-                left, on = m.branch(self.core("not under", [self.core("add", [x, m.number(T_I64, -8)]), m.number(T_I64, 0xFFFFFFFFFFF8)]), -1, no, -1, no)
+                left, on = m.branch(self.no_object(x), -1, no, -1, no)
                 slow.append(left)
                 m.enter([on] if on >= 0 else no, no, 0)
                 index = self.have(i)
@@ -900,7 +908,7 @@ class Unit(Front):
         elif op == DYN and what == D_BUILTIN and x >= 0 and self.image.constants[(self.f.code[pc + 1] >> 8) - 1] == "union":
             # (what passes is given as it is: an int or a None, if one did before, and an object of the type that did)
             passes = self.core("load word", [self.offset(self.place(CELL + pc), 8)])
-            left, on = m.branch(self.core("not under", [self.core("add", [x, m.number(T_I64, -8)]), m.number(T_I64, 0xFFFFFFFFFFF8)]), -1, no, -1, no)
+            left, on = m.branch(self.no_object(x), -1, no, -1, no)
             m.enter([on] if on >= 0 else no, no, 0)
             far, same = m.branch(self.core("is set", [self.core("load word", [x]), self.core("load word", [self.place(CELL + pc)])]), -1, no, -1, [x])
             ways.append(same)
@@ -917,10 +925,14 @@ class Unit(Front):
                 far, on = m.branch(self.core("none of", [self.core("and", [passes, m.number(T_I64, bit)]), m.number(T_I64, 0)]), -1, no, -1, [x])
                 slow.append(far)
                 ways.append(on)
-        elif op == DYN2 and D_EQ <= what <= D_GE and all([self.get(q) == K_ANY or self.get(q) == K_SMALL for q in [b, c]]):
+        elif op == DYN2 and D_EQ <= what <= D_GE and all([self.get(q) in [K_ANY, K_SMALL, K_INT] for q in [b, c]]):
             two: list[int] = []
             for q in [b, c]:
-                if self.get(q) == K_SMALL:
+                if self.get(q) <= K_INT:
+                    if self.get(q) == K_INT:
+                        left, on = m.branch(self.core("set", [self.core("and", [self.have(q), m.number(T_I64, 1)]), m.number(T_I64, 0)]), -1, no, -1, no)
+                        slow.append(left)
+                        m.enter([on] if on >= 0 else no, no, 0)
                     two.append(self.have(q))
                     continue
                 y, far = self.op("py::any::try_int", [self.have(q)])
@@ -934,7 +946,7 @@ class Unit(Front):
                 left, on = m.branch(self.core("none of", [x, m.number(T_I64, 0)]), -1, [x], -1, no)
                 ways.append(left)
                 m.enter([on] if on >= 0 else no, no, 0)
-            left, on = m.branch(self.core("not under", [self.core("add", [x, m.number(T_I64, -8)]), m.number(T_I64, 0xFFFFFFFFFFF8)]), -1, no, -1, no)
+            left, on = m.branch(self.no_object(x), -1, no, -1, no)
             slow.append(left)
             m.enter([on], no, 0)
             if op == DYN and what == D_SETATTR and (self.get(b + 1) == K_ANY or self.get(b + 1) == K_NONE or self.k.mir[self.get(b + 1)] == self.k.ref):
@@ -1058,7 +1070,7 @@ class Unit(Front):
         x = self.have(b)
         types = [T_I64] * (n if apart else 1)
         ways: list[int] = []
-        left, on = m.branch(self.core("not under", [self.core("add", [x, m.number(T_I64, -8)]), m.number(T_I64, 0xFFFFFFFFFFF8)]), -1, no, -1, no)
+        left, on = m.branch(self.no_object(x), -1, no, -1, no)
         slow.append(left)
         m.enter([on] if on >= 0 else no, no, 0)
         held = self.core("load word in fixed", [x])
@@ -1107,7 +1119,7 @@ class Unit(Front):
         m = self.b
         no: list[int] = []
         zero = m.number(T_I64, 0)
-        left, on = m.branch(self.core("not under", [self.core("add", [x, m.number(T_I64, -8)]), m.number(T_I64, 0xFFFFFFFFFFF8)]), -1, no, -1, no)
+        left, on = m.branch(self.no_object(x), -1, no, -1, no)
         slow.append(left)
         m.enter([on] if on >= 0 else no, no, 0)
         held = self.core("load word in fixed", [x])
@@ -1164,7 +1176,7 @@ class Unit(Front):
         x = self.have(b)
         self.fails()
         slow: list[int] = []
-        left, on = m.branch(self.core("not under", [self.core("add", [x, m.number(T_I64, -8)]), m.number(T_I64, 0xFFFFFFFFFFF8)]), -1, no, -1, no)
+        left, on = m.branch(self.no_object(x), -1, no, -1, no)
         slow.append(left)
         m.enter([on] if on >= 0 else no, no, 0)
         held = self.core("load word in fixed", [x])
@@ -1220,6 +1232,14 @@ class Unit(Front):
         none, on = m.branch(self.core("none of", [x, m.number(T_I64, 0)]), -1, [m.number(T_I8, 0)], -1, no)
         ways = [none]
         m.enter([on] if on >= 0 else no, no, 0)
+        # (of a class that few are below: by their types)
+        some = self.inliner.made_below(self.f.code[pc + 1])
+        if 0 < len(some) <= MOST_ASKED:
+            t = self.core("load word", [x])
+            for number in some:
+                other, on = m.branch(self.core("is set", [t, self.core("word of", [self.need(MADE_TYPE, number)])]), -1, no, -1, [m.number(T_I8, 1)])
+                ways.append(on)
+                m.enter([other] if other >= 0 else no, no, 0)
         cell = self.known_class(pc, x, slow, 4)
         ways.append(m.go(-1, [self.core("set", [self.core("lshr", [cell, m.number(T_I64, 48)]), m.number(T_I64, 0)])]))
         m.enter([e for e in slow if e >= 0], no, 0)
@@ -1241,7 +1261,7 @@ class Unit(Front):
         other.append(left)
         m.enter([on] if on >= 0 else no, no, 0)
         good: list[int] = []
-        left, on = m.branch(self.core("not under", [self.core("add", [y, m.number(T_I64, -8)]), m.number(T_I64, 0xFFFFFFFFFFF8)]), -1, no, -1, no)
+        left, on = m.branch(self.no_object(y), -1, no, -1, no)
         if left >= 0:  # (None: the sign says that it may be)
             m.enter([left], no, 0)
             zero, far = m.branch(self.core("none of", [y, m.number(T_I64, 0)]), -1, no, -1, no)
@@ -1654,6 +1674,8 @@ class Unit(Front):
         for h in self.f.handlers:
             if h.start <= pc < h.end:
                 caught |= self.wanted_by(h)
+        if (self.live[nxt] | caught) >> self.image.functions[self.f.name].nregs:
+            raise Refused("a register that a generator has no room for")
         some = [(r, self.vm_word(r, self.known[nxt if self.live[nxt] >> r & 1 else pc][r])) for r in range(self.f.nregs) if (self.live[nxt] | caught) >> r & 1 and not (c and r == b)]
         value = self.vm_word(a, self.known[pc][a])
         for r, x in some:
@@ -2104,10 +2126,23 @@ class Unit(Front):
         if all([m.what[x] == INT for x in steps]) and m.num[steps[0]] == 2 and m.num[steps[1]] in [2, -2] and len(some) < 4:
             how = flags & 3 | (lent[4] & 3) << 2 | (16 if m.num[steps[1]] < 0 else 0)
             some += [m.number(i64, 0)] * (3 - len(some))
-            return self.runtime(f"vm {Q_SPLICE}", [xs, lent[0], *some, m.number(i64, how)], [p, p, i64, i64, i64, i64], [i64])
+            return self.runtime(f"vm {SPLICES + how}", [xs, lent[0], *some], [p, p, i64, i64, i64], [i64])
         ys = self.runtime(f"vm {Q_SLICE}", [*lent[:4], m.number(i64, lent[4]), word], [p, i64, i64, i64, i64, p], [p], ["writes(vm)"])
         self.guard(self.core("is set", [self.core("word of", [ys]), m.number(i64, 0)]))
         return self.runtime(f"vm {Q_SET_SLICE}", [xs, *given, m.number(i64, flags), ys], [p, i64, i64, i64, i64, p], [i64])
+
+    def beyond(self, pc: int, r: int) -> bool:
+        """Whether register r has a constant that is beyond any list's end, put there in this block."""
+        s = [s for s in self.starts if s <= pc][-1]
+        out = False
+        for p in self.block(s):
+            if p >= pc:
+                break
+            if self.writes(p) == r or r in self.beside(p):
+                k = self.f.code[p] >> 16
+                x = self.image.constants[k] if self.f.code[p] & 255 == LOADK and k not in self.image.raw else 0
+                out = isinstance(x, int) and x >= 1 << 61
+        return out
 
     def list_kind(self, r: int) -> int:
         """The kind of the list in register r, if its items are words; or -1."""
@@ -2143,6 +2178,9 @@ class Unit(Front):
             if op == LSLICE:
                 given.append(m.number(T_I64, 2))
                 flags = 0
+                if self.beyond(pc, c + 1):  # (xs[a:], as the compiler writes it)
+                    given[1] = m.number(T_I64, 0)
+                    flags = 2
             else:
                 x = m.find(self.have(a + 4))
                 if m.what[x] != INT:
@@ -2155,7 +2193,10 @@ class Unit(Front):
                     self.env[a] = self.nothing_of(self.k.ref)
                     self.dirty |= 1 << a
                     return True
-            out = self.runtime(f"vm {Q_SLICE}", [lists, *given, m.number(T_I64, flags), word], [p, i64, i64, i64, i64, p], [p], ["writes(vm)"])
+            if flags & 2 and flags < 4 and (flags & 1 or m.is_int(given[0], 0)) and m.is_int(given[2], 2):  # (all of it)
+                out = self.runtime(f"vm {Q_COPY}", [lists, word], [p, p], [p], ["writes(vm)"])
+            else:
+                out = self.runtime(f"vm {Q_SLICE}", [lists, *given, m.number(T_I64, flags), word], [p, i64, i64, i64, i64, p], [p], ["writes(vm)"])
         elif name == "list.copy":
             out = self.runtime(f"vm {Q_COPY}", [lists, word], [p, p], [p], ["writes(vm)"])
         elif name == "list.extend":
@@ -2749,6 +2790,8 @@ class Unit(Front):
                 second, far = m.branch(self.core("none of", [of, self.core("load word", [self.offset(self.place(CELL + pc), 8)])]), -1, no, -1, no)
                 slow.append(far)
                 m.enter([e for e in [none, good, second] if e >= 0], no, 0)
+            else:  # (it is None, as is known here)
+                m.enter([none], no, 0)
         return [m.go(-1, [self.core("is set" if turned else "none of", [x, y])])]
 
     def compared_texts(self, pc: int, slow: list[int], turned: bool) -> list[int]:
@@ -2761,7 +2804,7 @@ class Unit(Front):
             x = self.as_word(r)
             words.append(x)
             if self.get(r) != K_STR:
-                far, on = m.branch(self.core("not under", [self.core("add", [x, m.number(T_I64, -8)]), m.number(T_I64, 0xFFFFFFFFFFF8)]), -1, no, -1, no)
+                far, on = m.branch(self.no_object(x), -1, no, -1, no)
                 slow.append(far)
                 m.enter([on] if on >= 0 else [], no, 0)
                 if m.here < 0:
@@ -2790,13 +2833,13 @@ class Unit(Front):
         t = self.seen_words.get(MET + pc, 0)
         if t:
             self.fails()
-            self.guard(self.core("not under", [self.core("add", [x, m.number(T_I64, -8)]), m.number(T_I64, 0xFFFFFFFFFFF8)]))
+            self.guard(self.no_object(x))
             self.guard(self.core("is set", [self.core("load word in fixed", [x]), m.number(T_I64, t)]))
             self.env[a] = x
             return
         no: list[int] = []
         slow: list[int] = []
-        far, on = m.branch(self.core("not under", [self.core("add", [x, m.number(T_I64, -8)]), m.number(T_I64, 0xFFFFFFFFFFF8)]), -1, no, -1, no)
+        far, on = m.branch(self.no_object(x), -1, no, -1, no)
         slow.append(far)
         m.enter([on], no, 0)
         same = self.core("none of", [self.core("load word", [x]), self.core("load word", [self.place(CELL + pc)])])
@@ -2850,7 +2893,6 @@ class Unit(Front):
         absent: list[int] = []
         result = self.k.at(f.result)
         gives = [T_I64] if result == K_NONE else [self.passed(result), T_I64]
-        places = [self.offset(self.file, 8 * a), self.offset(self.frame, FRAME * (len(self.open_at(pc)) + 1))]
         ways: list[int] = []
         if method:
             # (a few classes: by the object's type, which is known sooner than the function that its table leads to)
@@ -2871,7 +2913,7 @@ class Unit(Front):
                     continue
                 at = self.image.places[name]
                 absent.append(self.unless(self.core("load word", [self.place(UNIT + at)]), self.core("word of", [self.place(FUNCTION + at)])))
-                got = self.runtime(f"*vm {UNIT + at}", places + args, types, gives)
+                got = self.runtime(f"*vm {UNIT + at}", self.places(pc, a) + args, types, gives)
                 ways.append(m.go(-1, [got + i for i in range(len(gives))]))
                 m.enter([other] if other >= 0 else no, no, 0)
             table = self.core("load ptr in fixed", [self.offset(self.core("load ptr in fixed", [self.have(a)]), self.vtable)])
@@ -2885,13 +2927,17 @@ class Unit(Front):
             name = f"*vm {UNIT + number}"
             absent.append(self.unless(self.core("load word", [self.place(UNIT + number)]), self.core("word of", [self.place(FUNCTION + number)])))
         if method:
-            out = self.runtime(name, [unit] + places + args, [T_I64] + types, gives)
+            out = self.runtime(name, [unit] + self.places(pc, a) + args, [T_I64] + types, gives)
             if ways:
                 ways.append(m.go(-1, [out + i for i in range(len(gives))]))
                 out = m.enter([e for e in ways if e >= 0], gives, len(gives))[0]
         else:
-            out = self.runtime(name, places + args, types, gives)
+            out = self.runtime(name, self.places(pc, a) + args, types, gives)
         self.after_call(pc, a, a, 0, out, result, absent)
+
+    def places(self, pc: int, window: int) -> list[int]:
+        """Where the registers and the frame of a function begin that is called: worked out where the call is."""
+        return [self.offset(self.file, 8 * window), self.offset(self.frame, FRAME * (len(self.open_at(pc)) + 1))]
 
     def makes_gen(self, pc: int, f: Func) -> None:
         """A call of a generator function: the VM makes the generator, with the arguments that its registers get."""
@@ -2982,7 +3028,7 @@ class Unit(Front):
         """What an operator's method gave; where that is NotImplemented, what the VM makes of the operation without it."""
         m = self.b
         no: list[int] = []
-        number, on = m.branch(self.core("not under", [self.core("add", [x, m.number(T_I64, -8)]), m.number(T_I64, 0xFFFFFFFFFFF8)]), -1, [x], -1, no)
+        number, on = m.branch(self.no_object(x), -1, [x], -1, no)
         m.enter([on] if on >= 0 else no, no, 0)
         far, good = m.branch(self.core("none of", [self.core("load word in fixed", [x]), self.core("word of", [self.need(BOX_TYPE, 0)])]), -1, no, -1, [x])
         m.enter([far] if far >= 0 else no, no, 0)
@@ -3059,14 +3105,23 @@ class Unit(Front):
         slow: list[int] = []
         args = [self.stored(r, K_ANY) if self.get(r) != K_NONE else m.number(T_I64, 0) for r in ([b, c] if op == DYN2 else [b + i for i in range(c)])]
         x = args[0]
-        left, on = m.branch(self.core("not under", [self.core("add", [x, m.number(T_I64, -8)]), m.number(T_I64, 0xFFFFFFFFFFF8)]), -1, no, -1, no)
+        left, on = m.branch(self.no_object(x), -1, no, -1, no)
         others: list[int] = []  # the ways of an operation whose first operand may be no object of the program's: the VM does it
         (others if op == DYN2 and self.get(b) == K_ANY else slow).append(left)
         m.enter([on], no, 0)
         key = self.core("load word", [x])
+        name = str(self.image.constants[(self.f.code[pc + 1] >> 8) - 1]) if method and not operates else ""
+        self.done_here = []
+        if name == "add" and c == 2 and self.header == 16:  # (a set of the VM's own)
+            left, on = m.branch(self.core("is set", [key, self.core("word of", [self.place(Q_SET)])]), -1, no, -1, no)
+            m.enter([on] if on >= 0 else no, no, 0)
+            done, other = m.branch(self.core("is set", [self.runtime(f"vm {Q_SET_ADD}", [x, args[1]], [T_I64, T_I64], [T_I64]), m.number(T_I64, 0)]), -1, [m.number(T_I64, 0), m.number(T_I64, 0)], -1, no)
+            self.done_here.append(done)
+            slow.append(other)
+            m.enter([left] if left >= 0 else no, no, 0)
         if op == DYN2 and (self.get(c) == K_ANY or self.k.all[self.get(c)][0] in [im.CLASS, im.OPT]):
             # (an object of another class might be asked first)
-            number, on = m.branch(self.core("not under", [self.core("add", [args[1], m.number(T_I64, -8)]), m.number(T_I64, 0xFFFFFFFFFFF8)]), -1, no, -1, no)
+            number, on = m.branch(self.no_object(args[1]), -1, no, -1, no)
             m.enter([on] if on >= 0 else no, no, 0)
             left, on = m.branch(self.core("is set", [self.core("load word", [args[1]]), key]), -1, no, -1, no)
             slow.append(left)
@@ -3098,8 +3153,6 @@ class Unit(Front):
         m.enter([on], no, 0)
         ways = [m.go(-1, [self.core("load word", [self.offset(known, 8)])])]
         m.enter(slow, no, 0)
-        name = str(self.image.constants[(self.f.code[pc + 1] >> 8) - 1]) if method and not operates else ""
-        self.done_here = []
         if name in METHODS and c <= 2:
             out = self.runtime(f"vm {Q_METHOD}", [x, args[1] if c > 1 else m.number(T_I64, 0), m.number(T_I64, METHODS[name] + (256 if c > 1 else 0))], [T_I64, T_I64, T_I64], [T_I64, T_I64])
             on, left = m.branch(self.core("is set", [out + 1, m.number(T_I64, 0)]), -1, [out, m.number(T_I64, 0)], -1, no)
@@ -3224,7 +3277,7 @@ class Unit(Front):
             return -1
         m = self.mir(t)
         if m == T_I8:
-            return self.core("set", [self.core("load word in " + where, [at]), self.b.number(T_I64, 0)])
+            return self.core("set", [self.core("load bool in " + where, [at]), self.b.number(T_I64, 0)])
         x = self.core(f"load {self.word_of(m)} in {where}", [at])
         return self.recorded_as(pc, x, gives) if t == K_ANY else x
 
@@ -3548,7 +3601,7 @@ class Unit(Front):
                     left, on = m.branch(self.core("none of", [self.core("lshr", [x, m.number(T_I64, 48)]), m.number(T_I64, 0xFFFF)]), -1, no, -1, no)
                     good.append(left)
                     m.enter([on], no, 0)
-                slow, on = m.branch(self.core("not under", [self.core("add", [x, m.number(T_I64, -8)]), m.number(T_I64, 0xFFFFFFFFFFF8)]), -1, no, -1, no)
+                slow, on = m.branch(self.no_object(x), -1, no, -1, no)
                 m.enter([on], no, 0)
                 far, on = m.branch(self.core("is set", [self.core("load word", [x]), self.core("load word", [cell])]), -1, no, -1, no)
                 good.append(on)
@@ -3574,7 +3627,7 @@ class Unit(Front):
                 args.append(self.core("none of", [x, m.number(T_I64, 7)]))
             else:
                 cell = self.place(CELL + (1 << 30) + i)
-                slow, on = m.branch(self.core("not under", [self.core("add", [x, m.number(T_I64, -8)]), m.number(T_I64, 0xFFFFFFFFFFF8)]), -1, no, -1, no)
+                slow, on = m.branch(self.no_object(x), -1, no, -1, no)
                 m.enter([on], no, 0)
                 far, on = m.branch(self.core("is set", [self.core("load word", [x]), self.core("load word", [cell])]), -1, no, -1, no)
                 m.enter([on], no, 0)
@@ -3878,6 +3931,8 @@ class Unit(Front):
         tidy(f)
         while go_past(f):
             tidy(f)
+        if words_for_truths(f):
+            drop_unused(f)
         g = f.graph()
         if self.whole:
             if not self.recorded and not self.returns:

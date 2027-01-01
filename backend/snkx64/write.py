@@ -65,6 +65,13 @@ class X64Writer(Writer):
         self.asm.set(scratch, self.word(v))
         return scratch
 
+    def operand(self, v: int, scratch: int) -> int:
+        """As int_place, for an instruction that may have memory there: the address of a symbol is behind the code. (A large number is not: that was slower, as
+        what is read of memory is most of what such code does.)"""
+        if self.f.what[v] == SYM:
+            return self.asm.address(self.f.symbols[self.f.num[v]])
+        return self.int_place(v, scratch)
+
     def int_register(self, v: int, scratch: int) -> int:
         p = self.int_place(v, scratch)
         if p >= 0:

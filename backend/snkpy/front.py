@@ -249,6 +249,9 @@ class Front(Code):
             to = self.jump(some[-1])
             if 0 <= to <= some[-1]:
                 self.headed[to] = True
+        # (where a body begins nothing is in its registers but what was passed, as flow.py has it: a way out in it reads all there are, and
+        # around a loop they would be live where the body is not open, and in a generator, which has no room for them, at a yield)
+        passed = {r.start: (1 << r.shift + len(r.params)) - 1 for r in self.f.regions}
         changed = True
         while changed:
             changed = False
@@ -270,12 +273,16 @@ class Front(Code):
                     if caught:  # (what raises has written nothing)
                         for h in caught[pc]:
                             now |= self.wanted_by(h)
+                    if pc in passed:
+                        now &= passed[pc]
                     if self.live[pc] != now:
                         self.live[pc] = now
                         changed = changed or j == 0
 
     def wanted_by(self, h: im.Handler) -> int:
         """What a handler reads of what was there before it."""
+        if h.register == im.DROPPED:
+            return self.live[h.target]
         bit = 1 << h.register  # (gets the exception)
         return (self.live[h.target] | bit) - bit
 
@@ -716,7 +723,7 @@ class Front(Code):
             return kit.simple("select", i64, [T_I8, T_I64, T_I64], [T_I64])
         if op == "ptradd":
             return kit.simple("ptradd", kit.types[T_PTR], [T_PTR, T_I64], [T_PTR])
-        t = {"int": k.int, "any": k.any, "ref": k.ref, "ptr": T_PTR, "float": T_F64, "word": T_I64}[more]
+        t = {"int": k.int, "any": k.any, "ref": k.ref, "ptr": T_PTR, "float": T_F64, "word": T_I64, "bool": T_I64}[more]
         if op == "reinterpret":
             return kit.simple(op, kit.types[t], [k.ref if t == T_PTR else T_I64], [t])
         c = t if self.named else kit.core[t]
@@ -724,6 +731,8 @@ class Front(Code):
         if op == "load":
             if name == "load word" and where == "size":  # (nothing else is there but addresses)
                 mem["of"] = "count"
+            if more == "bool":  # (as a word: 2 or 0)
+                mem["of"] = "bool"
             return kit.of(Inst("load", kit.types[c], settings=mem), [T_PTR], [c], kit.nothing)
         assert op == "store"
         return kit.of(Inst("store", kit.types[c], settings=mem), [c, T_PTR], [], kit.nothing)

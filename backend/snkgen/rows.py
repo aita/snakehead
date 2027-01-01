@@ -38,6 +38,8 @@ class Rows:
         self.names: list[str] = []  # symbols
         self.pool: list[int] = []  # constants of 8 bytes
         self.pooled: dict[int, int] = {}
+        self.addresses: dict[int, str] = {}  # those that are the address of a symbol, by their place among them
+        self.addressed: dict[str, int] = {}
         self.telling = False  # whether SOURCE is written
 
     def row(self, kind: int, a: int, what: int = 0, b: int = 0, offset: int = 0, imm: int = 0) -> None:
@@ -59,6 +61,16 @@ class Rows:
             k = len(self.pool)
             self.pool.append(bits)
             self.pooled[bits] = k
+        return POOL + k
+
+    def address(self, symbol: str) -> int:
+        """The place of a constant that is where a symbol is."""
+        k = self.addressed.get(symbol, -1)
+        if k < 0:
+            k = len(self.pool)
+            self.pool.append(0)
+            self.addressed[symbol] = k
+            self.addresses[k] = symbol
         return POOL + k
 
     def name(self, symbol: str) -> int:

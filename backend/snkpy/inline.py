@@ -140,6 +140,13 @@ class Inliner:
             out.append((self.image.classrefs.index(k), f))
         return out
 
+    def made_below(self, number: int) -> list[int]:
+        """The classes, by their numbers, that are this one or below it and of which there are objects; [] for a class that is not the image's."""
+        name = self.image.classrefs[number]
+        if name not in self.image.classes:
+            return []
+        return [self.image.classrefs.index(k) for k in self.image.classes if k in self.image.classrefs and self.derives(k, name) and self.is_made(k)]
+
     def having(self, name: str) -> list[tuple[str, str]]:
         """The classes that have a method of this name, each with its function."""
         if not self.named:

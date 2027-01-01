@@ -68,5 +68,5 @@ def line(rows: Rows, k: int) -> str:
 
 def text_of(rows: Rows) -> str:
     lines = [line(rows, k) for k in range(0, rows.used, WIDTH)]
-    pool = [f".P{k}: .quad {rows.pool[k]}" for k in range(len(rows.pool))]
+    pool = [f".P{k}: .quad {rows.pool[k] if k not in rows.addresses else '"' + rows.addresses[k] + '"'}" for k in range(len(rows.pool))]
     return "\n".join(["    .intel_syntax noprefix", *[x for x in lines if x], *(["    .p2align 4", *pool] if pool else [])]) + "\n"

@@ -462,6 +462,8 @@ class Ranges:
                 self.grow(r, self.a, self.b, self.z)
         elif kind == LOAD and sh.count:
             self.grow(r, 0, COUNT, 0)
+        elif kind == LOAD and sh.truth:
+            self.grow(r, 0, 2, 1)
         else:
             for i in range(len(sh.results)):
                 if self.is_int[r + i] and not self.has[r + i]:

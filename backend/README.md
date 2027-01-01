@@ -19,6 +19,7 @@ says what it found, and [another](../docs/design/mir-step1.md) how ops and types
 | `snkbe/ranges.py`, `params.py` | what integers a value can be, and the tests this decides; needless block parameters |
 | `snkbe/loads.py` | what was read before, or just written, is not read again (in the VM's JIT alone) |
 | `snkbe/either.py` | `a or b` and `a and b` of what is cheap to know are one branch; behind a branch its answer is a number (in the VM's JIT alone) |
+| `snkbe/truths.py` | `and`, `or` and `not` of an `Any`'s `bool` are worked out on its word (in the VM's JIT alone) |
 | `snkbe/thread.py` | a way into a test that is decided there goes straight on |
 | `snkbe/lower.py`, `split.py`, `reducible.py` | the other passes |
 | `snkbe/wasm/` | the WebAssembly writer |

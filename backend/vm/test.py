@@ -16,6 +16,7 @@ python backend/vm/test.py ... random [--seeds 200] [--first 0]  # random loops o
     python backend/vm/test.py ... lose [--seeds 60]                 # an exit without one register must be noticed
     python backend/vm/test.py ... apart                             # `a, b = x` of all kinds of values, and loops that do it
     python backend/vm/test.py ... operators                         # a - b and a(b) of the program's own objects, NotImplemented, -x
+    python backend/vm/test.py ... truths                            # `and`, `or` and `not` of fields that are truth values, asked and stored
     python backend/vm/test.py ... memory                            # what was let go of is free: the peak of a program that makes graphs
     python backend/vm/test.py ... corpus                            # the repository's own programs
 """
@@ -28,6 +29,7 @@ import concurrent.futures
 import os
 import random
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -1952,6 +1954,70 @@ class Program:
         return "\n".join(self.out) + "\n"
 
 # Slices, their copies and sums, `insert` and `pop`; sets; tuples of Anys
+# (bounds on both sides of an end, of lists of each kind; the ones of this program that are wrong by one write before a list or give one of length -1)
+SLICES_BOUNDS = '''
+from __future__ import annotations
+
+
+class P:
+    def __init__(self, xs: list[str]) -> None:
+        self.xs = xs
+
+
+def up(p: P) -> P:
+    return P(p.xs[:-1])
+
+
+def put(xs: list[int], ys: list[int], a: int, b: int, c: int, d: int) -> None:
+    xs[a:b] = ys[c:d]
+
+
+def turned(xs: list[int], ys: list[int], a: int, b: int, c: int, d: int) -> None:
+    xs[a:b] = ys[c:d:-1]
+
+
+def cut(xs: list[int], a: int, b: int) -> list[int]:
+    return xs[a:b]
+
+
+def texts(xs: list[str], a: int, b: int) -> list[str]:
+    return xs[a:b]
+
+
+def main() -> None:
+    q = P(["a", "b", "c", "d"])
+    s = 0
+    for i in range(300):
+        p = up(q)
+        s += len(p.xs) + len(up(up(p)).xs)
+    print(s)
+    xs = [1, 2, 3, 4, 5, 6, 7, 8]
+    ts = [str(x) for x in xs]
+    h = 0
+    for a in range(-10, 11):
+        for b in range(-10, 11):
+            k = cut(xs, a, b)
+            t = texts(ts, a, b)
+            h = (h * 31 + sum(k) + len(k) * 7 + len(t) + len("".join(t)) + (int(t[0]) if t else 0)) % 1000003
+    print(h)
+    for a in range(-10, 11):
+        for b in range(-10, 11):
+            for c in range(-5, 6, 2):
+                for d in [-5, -3, -1, 0, 2, 4]:
+                    zs = [1, 2, 3, 4, 5, 6, 7, 8]
+                    ys = [a + 20, b + 40, c + 60, d + 80]
+                    put(zs, ys, a, b, c, d)
+                    for z in zs:
+                        h = (h * 31 + z) % 1000003
+                    vs = [1, 2, 3, 4, 5, 6, 7, 8]
+                    turned(vs, ys, a, b, c, d)
+                    for z in vs:
+                        h = (h * 31 + z) % 1000003
+        print(a, h)
+
+
+main()
+'''
 SLICES = '''
 from __future__ import annotations
 
@@ -4034,6 +4100,218 @@ main()
 '''
 
 
+DROPPED = '''
+from collections.abc import Iterator
+
+
+class Own(Exception):
+    pass
+
+
+class Box:
+    def __init__(self, n):
+        self.n = n
+        self.left = 0
+
+    def take(self, k):
+        if k % 7 == 3:
+            raise Own(str(k))
+        return self.n + k
+
+
+log = []
+
+
+def look(d: dict[str, int], k: str) -> int:
+    try:
+        return d[k]
+    except KeyError:
+        return -1
+
+
+def two(xs: list[int], i: int, by: int) -> int:
+    was = 5
+    try:
+        was = xs[i]
+        was = was // by
+        was = was + 1000
+    except IndexError:
+        return was * 10
+    except ZeroDivisionError:
+        was = was * 100
+    return was + i
+
+
+def whole(k):
+    try:
+        n = int(k)
+    except ValueError:
+        n = len(k)
+    else:
+        n = n + 1
+    return n
+
+
+def inner(b, k):
+    x = k
+    try:
+        try:
+            x = b.take(k)
+        except ValueError:
+            x = -5
+        finally:
+            b.left = b.left + 1
+    except Own:
+        x = -x
+    return x
+
+
+def some(n, xs):
+    """A generator with a clause, and one that is left early."""
+    at = 0
+    try:
+        while at < n:
+            try:
+                yield xs[at] * 2
+            except IndexError:
+                yield -at
+            at += 1
+    finally:
+        log.append(at)
+
+
+def through(b, n):
+    for i in range(n):
+        try:
+            yield b.take(i)
+        except Own:
+            continue
+        except GeneratorExit:
+            log.append(-i)
+            raise
+
+
+def again(b, k):
+    try:
+        return b.take(k)
+    except Own:
+        if k % 2:
+            raise
+        return 0
+
+
+class P:
+    def __init__(self, n: int) -> None:
+        self.n = n
+
+
+class It:
+    def __init__(self, n: int) -> None:
+        self.xs = [P(i) for i in range(n)]
+        self.at = 0
+
+    def __iter__(self) -> "It":
+        return self
+
+    def __next__(self) -> P:
+        if self.at >= len(self.xs):
+            raise StopIteration
+        self.at += 1
+        return self.xs[self.at - 1]
+
+
+def entries(n: int) -> list[P]:
+    try:
+        return list(It(n))
+    except OSError:
+        return []
+
+
+class G:
+    """Generators that end by an exception of what went into them, one in the other."""
+
+    def select(self, n: int, at: int) -> Iterator[int]:
+        if at == 2:
+            yield n
+        else:
+            yield from self.children(n, at + 1)
+
+    def children(self, n: int, at: int) -> Iterator[int]:
+        every = n == 3
+        for e in entries(n):
+            if every or e.n % 2 == 0:
+                if at == 1:
+                    yield e.n
+                elif e.n > 1:
+                    yield from self.select(e.n, at)
+
+
+def main() -> None:
+    t = 0
+    for i in range(300):
+        for x in G().select(i % 9, i % 3):
+            t += x
+    print(t)
+    d = {"a": 1, "b": 2}
+    b = Box(3)
+    xs = [4, 8, 15, 16, 23, 42]
+    total = 0
+    keys = ["a", "c", "b", "7", "x1"]
+    for i in range(700):
+        total += look(d, keys[i % 5]) + two(xs, i % 8, i % 5) + whole(keys[i % 5] if i % 3 else str(i))
+        total += inner(b, i % 50)
+        try:
+            total += again(b, i)
+        except Own as e:
+            total += len(str(e))
+        s = 0
+        for x in some(8, xs):
+            s += x
+            if s > 60 + i % 90:
+                break
+        for x in through(b, 12):
+            s += x
+            if x == 3 + i % 15:
+                break
+        total += s
+        if i % 100 == 0:
+            print(i, total, s, b.left, len(log), log[-3:])
+    print(total, b.left, sum(log), len(log))
+
+
+main()
+'''
+
+
+def truths(seed: int = 5, functions: int = 40) -> str:
+    """Questions of truth values that are fields, made of `and`, `or`, `not` and comparisons, asked and stored: each with every value of the six
+    (snkbe/truths.py)."""
+    r = random.Random(seed)
+
+    def one(depth: int) -> str:
+        k = r.randrange(8) if depth else 9
+        if k < 3:
+            return f"({one(depth - 1)} and {one(depth - 1)})"
+        if k < 6:
+            return f"({one(depth - 1)} or {one(depth - 1)})"
+        if k == 6:
+            return f"(not {one(depth - 1)})"
+        if k == 7:
+            return r.choice(["o.n > 3", "n == o.n", f"({one(depth - 1)} == o.{r.choice('abcdef')})"])
+        return f"{r.choice(['', 'not '])}{r.choice(['o', 'o', 'o.next'])}.{r.choice('abcdef')}"
+
+    lines = ["class T:", "    def __init__(self, k: int) -> None:"]
+    lines += [f"        self.{x} = k & {1 << i} != 0" for i, x in enumerate("abcdef")]
+    lines += ["        self.n = k % 7", "        self.next: T = self", "", ""]
+    for i in range(functions):
+        lines += [f"def f{i}(o: T, n: int) -> int:", "    s = 0", f"    if {one(3)}:", "        s += 1", f"    o.{r.choice('abcdef')} = {one(3)}", f"    while {one(2)} and s < 5:"]
+        lines += ["        s += 2", f"        o.next.{r.choice('abcdef')} = {one(2)}", f"    b = {one(3)}", f"    if b or {one(1)}:", "        s += 10", "    return s + (100 if b else 0)", "", ""]
+    lines += ["def main() -> None:", "    for turn in range(3):", "        all = [T(k) for k in range(64)]", "        for k in range(64):", "            all[k].next = all[k * 5 % 64 if turn else k]", "        s = 0", "        for o in all:"]
+    lines += [f"            s = (s * 3 + f{i}(o, turn)) % 1000003" for i in range(functions)]
+    lines += ["        print(s, [(o.a, o.b, o.c, o.d, o.e, o.f) for o in all[:9]])", "", "", "main()", ""]
+    return "\n".join(lines)
+
+
 APART = '''
 class Point:
     def __init__(self, x, y):
@@ -4416,14 +4694,22 @@ def corpus(t: Runner, d: Path, images: Path | None) -> int:
                 none.touch()
         if none.exists():
             return p.name, "no image", 0
-        want = t.run(out, "1", "", d)
+        # (a directory of its own, empty at each run: some write files, and two may give theirs the same name)
+        own = d / (p.parent.name + "_" + p.stem)
+
+        def run(mode: str) -> tuple[int, str, str, tuple[int, ...]]:
+            shutil.rmtree(own, ignore_errors=True)
+            own.mkdir()
+            return t.run(out.absolute(), "1", mode, own)
+
+        want = run("")
         if want[0] == -999:
             return p.name, "slow", 0
-        if t.run(out, "1", "", d) != want:
+        if run("") != want:
             return p.name, "differs from itself", 0
         loops = 0
         for m in modes:
-            got = t.run(out, "1", m, d)
+            got = run(m)
             loops += got[3][0]
             if got[:3] != want[:3]:
                 return p.name, f"differs: {m}: exit {got[0]} against {want[0]}", loops
@@ -4444,7 +4730,7 @@ def corpus(t: Runner, d: Path, images: Path | None) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["two", "same", "functions", "methods", "values", "anys", "makes", "slices", "generators", "mixed", "cases", "entries", "apart", "operators", "memory", "random", "lose", "corpus"])
+    ap.add_argument("what", choices=["two", "same", "functions", "methods", "values", "anys", "makes", "slices", "generators", "mixed", "cases", "entries", "apart", "operators", "truths", "dropped", "memory", "random", "lose", "corpus"])
     ap.add_argument("--shvm", required=True)
     ap.add_argument("--snakehead", required=True)
     ap.add_argument("--seeds", type=int, default=100)
@@ -4471,6 +4757,7 @@ def main() -> int:
             if a.what == "makes":
                 bad += one_program(t, d, "makes_anys", MAKES_ANYS, "--dynamic")
             if a.what == "slices":
+                bad += one_program(t, d, "slices_bounds", SLICES_BOUNDS) + one_program(t, d, "slices_bounds_anys", SLICES_BOUNDS, "--dynamic")
                 bad += one_program(t, d, "slices_anys", SLICES_ANYS, "--dynamic")
             if a.what == "generators":
                 bad += one_program(t, d, "generators_anys", GENERATORS_ANYS, "--dynamic")
@@ -4482,6 +4769,10 @@ def main() -> int:
             bad = one_program(t, d, "apart_anys", APART, "--dynamic")
         elif a.what == "operators":
             bad = one_program(t, d, "operators_anys", OPERATED, "--dynamic")
+        elif a.what == "truths":
+            bad = one_program(t, d, "truths", truths())
+        elif a.what == "dropped":
+            bad = one_program(t, d, "dropped", DROPPED, "--dynamic")
         elif a.what == "memory":
             bad = memory(t, d)
         elif a.what == "corpus":
