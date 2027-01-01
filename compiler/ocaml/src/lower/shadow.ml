@@ -1704,7 +1704,8 @@ module Moves = struct
       else match String.contains t '&', es with
         | true, [ C.Id v ] when Hashtbl.mem vars v && not (is_held name) -> s   (* (another name of a local) *)
         | _ -> Hashtbl.replace vars name ();
-          { stale = Names.remove name s.stale; kept = Names.remove name s.kept; unset = if i = C.NoInit then Names.add name s.unset else Names.remove name s.unset } in
+          { stale = Names.remove name s.stale; kept = Names.remove name s.kept; (* (None is no object: it needs no slot) *)
+            unset = (match i with C.NoInit | C.Eq (C.Id "nullptr") -> Names.add name s.unset | _ -> Names.remove name s.unset) } in
     let breaks = ref None and continues = ref None in
     let rec block (s : state option) xs =
       let out = List.fold_left stmt s xs in
