@@ -33,7 +33,7 @@ The owner later, passed on in the same way: 「ABIが理由でc++をランタイ
 
 | | | today | who gains |
 |---|---|---|---|
-| **N1** | no C++ library is **linked** | boards without FreeRTOS only ([consoles.md](consoles.md), section 8) | an executable that runs on older systems without `--static-cxx`; the C heap's end is a fatal error of ours |
+| **N1** | no C++ library is **linked** | boards without FreeRTOS only ([consoles.md](consoles.md), section 8) | an executable that runs on older systems without `static-cxx = true`; the C heap's end is a fatal error of ours |
 | **N2** | no C++ library's **header** is read by the program and the runtime | the core alone | compile time; the same code with libstdc++, libc++ and MSVC's library |
 | **N3** | no **C++** but the subset | the core alone | the runtime can be read by Snakehead, checked by its interpreter, translated to C or MIR |
 
@@ -235,7 +235,7 @@ On a shared machine with 4 cores, the fastest of 3 to 7 runs, but where it is sa
 | `print("hi")`, bytes | 330,600 | 453,992 | 328,688 | 1,245,152 | 1,162,592 |
 | from start to end, median of 400, ms | 2.21 | 1.53 | 1.61 | 1.29 | 1.26 |
 
-A program with `difflib` and `json` (2,077,200 to 2,077,000 bytes) and `bench/vm_jit/mixed.py` print the same with and without, the second in the same times. So **size is no reason** on a PC, and what a start gains `--static-cxx` gives too.
+A program with `difflib` and `json` (2,077,200 to 2,077,000 bytes) and `bench/vm_jit/mixed.py` print the same with and without, the second in the same times. So **size is no reason** on a PC, and what a start gains `static-cxx = true` gives too.
 
 **2. Headers**, a unit that includes them and nothing else (`-fsyntax-only`, seconds):
 
@@ -351,7 +351,7 @@ Each can be the last and leaves something of use. The condition that holds for a
 | | question | recommended | by when |
 |---|---|---|---|
 | **L1** | mini-cpp.md has the reader of mini-C++ and its checking interpreter in 0.5. K1 needs neither | **not in 0.5**; again when S4 is known, or if the collector is to be checked by it | before 0.5's plan is fixed |
-| **L2** | Is the static libstdc++ the default of a release build on Linux, or stays it `--static-cxx`? | **the option stays**; the default for what is packed to be shipped (`--pack`, and 0.6's library for Android, which [mobile.md](mobile.md) has so already) | 0.6 |
+| **L2** | Is the static libstdc++ the default of a release build on Linux, or stays it `static-cxx = true`? | **the option stays**; the default for what is packed to be shipped (`--pack`, and 0.6's library for Android, which [mobile.md](mobile.md) has so already) | 0.6 |
 | **L3** | Hosts in other languages or with another compiler: when do they get the thunks of C linkage? | with 0.6's C interface for phones, by the same generator; not for C++ hosts of the same build, which lose nothing today | 0.6 |
 | **L4** | Runtimes compiled beforehand, so that a user needs no C++ compiler | not before a program can go by MIR as a whole | after MIR's native back end |
 
@@ -409,7 +409,7 @@ There the class differs from its C struct. It also costs: on Windows each functi
 | **MIR, ahead of time and in the JIT** | will be | see below |
 | **several compilers** for one program's parts | no | the build uses one. Between clang and GCC the types above are passed alike |
 | **boards** | no | one toolchain compiles all. Their trouble is the library, not the ABI, and `bare/libstdcxx.cpp` mended it |
-| **an older system** | yes, small | the shared libstdc++ has to be as new as the build's: `print("hi")` asks for `GLIBCXX_3.4.31`, which GCC 13 brought. `--static-cxx` mends it, for 123 KB |
+| **an older system** | yes, small | the shared libstdc++ has to be as new as the build's: `print("hi")` asks for `GLIBCXX_3.4.31`, which GCC 13 brought. `static-cxx = true` mends it, for 123 KB |
 | **CPython's bridge, `snakehead.ffi`** | no | C on both sides |
 
 **MIR is the only place where it will hurt**, in five points:
@@ -432,7 +432,7 @@ MIR has a sixth wish that is about speed: the bodies of small operations, to tak
 | MIR's calls of what is not a template | only on one platform at a time | **yes** | yes | yes |
 | MIR and unions, tuples | no | functions with them go by C++ | **yes** | yes |
 | MIR and containers | no | made beforehand, the tail by C++ | the same | **yes** |
-| older systems | by `--static-cxx` | the same | **yes** | yes |
+| older systems | by `static-cxx = true` | the same | **yes** | yes |
 | boards | done | done | without the board's own file | the same |
 | the user needs **no C++ compiler** | no | **yes, with runtimes compiled beforehand** for each target, for programs that MIR can take whole | the same | yes, for any target MIR has |
 | time to compile the generated C++ | | | **unions and tuples** | containers too |

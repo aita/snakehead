@@ -39,7 +39,7 @@ def main() -> int:
         for o in obj.glob("*.o"):
             o.unlink()
     (out / "how").write_text(a.opt + a.int + a.cxx)
-    r = subprocess.run([a.snakehead, "emit", "cpp", str(HERE.parent / "mir_lib.py"), "--int", a.int, "-o", str(gen)], capture_output=True, text=True, cwd=ROOT)
+    r = subprocess.run([a.snakehead, "emit", "cpp", str(HERE.parent / "mir_lib.py"), "--config=build.int=" + (a.int if a.int.isdigit() else f'"{a.int}"'), "-o", str(gen)], capture_output=True, text=True, cwd=ROOT)
     if r.returncode != 0:
         sys.stderr.write(r.stdout + r.stderr)
         return 1

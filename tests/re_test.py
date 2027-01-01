@@ -114,7 +114,7 @@ def built(a: argparse.Namespace, program: Path) -> list[str]:
         command = [os.environ.get("SNAKEHEAD_SHVM", str(ROOT / "build" / "vm" / "shvm")), str(image)]
     else:
         profile = "release" if a.release else "dev"
-        r = subprocess.run([a.snakehead, "build", program, "--build-dir", a.build, f"--{profile}"], capture_output=True, text=True, env=env)
+        r = subprocess.run([a.snakehead, "build", program, "--build-dir", a.build, f"--profile={profile}"], capture_output=True, text=True, env=env)
         command = r.stdout.split("\n")[-2:-1]   # (the executable's path, the last line)
     if r.returncode != 0 or not command:
         sys.exit(f"{program.name} does not build:\n{r.stdout}{r.stderr}")

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
-# pedantic_test: --cpython-diff-warnings=error
-# pedantic_test: --cpython-diff-warnings=off --always-raises-warnings=off
+# pedantic_test: --config=lints.cpython-diff="error"
+# pedantic_test: --config=lints.cpython-diff="off" --config=lints.always-raises="off"
 # An installed package is not the program's to mend: no option raises a tag there, and one that turns it off does
 from pack import half, two
 

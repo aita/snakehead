@@ -54,7 +54,7 @@ def exe(stem):
 def build():
     sh([sys.executable, str(HERE / "gen.py")])
     def program(stem):
-        sh([SNK, "build", f"{stem}.py", "--release", "--cc", "clang", "--debug=none", "-o", f"out/{stem}"])
+        sh([SNK, "build", f"{stem}.py", "--release", "--cc", "clang", '--config=profile.release.debug="none"', "-o", f"out/{stem}"])
         found = next(Path(f"out/{stem}").glob(f"*-release/{stem}.exe"))
         Path(exe(stem)).parent.mkdir(exist_ok=True)
         if found != Path(exe(stem)):

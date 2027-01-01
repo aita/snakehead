@@ -29,7 +29,7 @@ the script.
     no-depth    no count of the recursion's depth and no test of the stack's room
     no-raised   no test for a pending exception after a call
     no-bounds   a list's index is not tested, and a negative one not counted from the end
-    int-native  --int native: ints of 64 bits that wrap
+    int-native  int = "native": ints of 64 bits that wrap
     all         all of them at once: what is left to C++ is no single test's
 
 --cpp counts the suite's own C++ programs too (clang++ -O3 -flto, its files as they are) and says how many
@@ -198,8 +198,8 @@ def main() -> int:
     failed: dict[tuple[str, str, str], str] = {}
 
     def build(main: Path, form: str, out: Path) -> str:
-        output(compiler.spelled([str(compiler.exe), "build", str(main), *(["--dynamic"] if main.name == "harness.py" else []), *(["--int", "native"] if form in NATIVE else []), "--runtime",
-                str(runtimes.get(form, tree / "runtime")), "--cc", "clang", "--release", *([] if a.symbols else ["--debug=none"]), "--build-dir", str(out)]), dict(os.environ))
+        output(compiler.spelled([str(compiler.exe), "build", str(main), *(["--dynamic"] if main.name == "harness.py" else []), *(['--config=build.int="native"'] if form in NATIVE else []), "-X",
+                f"runtime={runtimes.get(form, tree / 'runtime')}", "--cc", "clang", "--release", *([] if a.symbols else ['--config=profile.release.debug="none"']), "--build-dir", str(out)]), dict(os.environ))
         return str(next(out.glob(f"*-release/{main.stem}.exe")))
 
     def one(job: tuple[str, str, str]) -> None:

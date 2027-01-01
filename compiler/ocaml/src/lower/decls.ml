@@ -401,6 +401,7 @@ let shadow_frame ?this ?(by_name = false) ~recursive ~allocates ~enter ~(hir : s
           | (TClass c | TOptional (TClass c)) when not v.boxed && List.for_all Twin.plain_class (c :: Twin.above c) -> Hashtbl.replace Shadow.objects v.cname_ ()
           | _ -> ()) vars;
       Fun.protect ~finally:(fun () -> Hashtbl.reset Shadow.objects) (fun () -> Shadow.frame ~owned ~by_name ~recursive ~allocates ~enter ~params body) in
+    Shadow.Moves.place := Printf.sprintf "%s:%d" !Syntax.Diag.file (match hir with s :: _ -> s.sloc.line | [] -> 0);
     let body = match this with
       | None -> frame ps
       | Some (c : cls) ->
@@ -2281,7 +2282,7 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
                  (* an int of a fixed size: the program and the runtime's headers must agree on it (runtime/mcu/build.py
                     reads the size here) *)
                  (if !Syntax.Int_mode.bigint then [] else
-                    [ C.DText (Printf.sprintf "static_assert(snakehead::int_bits == %d, \"the program was compiled with --int %d\");"
+                    [ C.DText (Printf.sprintf "static_assert(snakehead::int_bits == %d, \"the program was compiled with int = %d\");"
                                  !Syntax.Int_mode.bits !Syntax.Int_mode.bits); C.DBlank ])
                  (* the main guard's <module> frame (guard_call_line) *)
                  @ (match guard with

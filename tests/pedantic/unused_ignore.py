@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
-# pedantic_test: --unused-ignore-warnings=warn
-# pedantic_test: --cpython-diff-warnings=off
-# pedantic_test: --unused-ignore-warnings=off
+# pedantic_test: --config=lints.unused-ignore="warn"
+# pedantic_test: --config=lints.cpython-diff="off"
+# pedantic_test: --config=lints.unused-ignore="off"
 # An ignore comment that silences nothing. One in a str is none, and one in a function that nothing calls is not
 # judged, as nothing there is checked. Nor is one of a tag that is off
 

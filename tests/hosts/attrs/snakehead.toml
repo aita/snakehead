@@ -4,4 +4,4 @@
 [host]
 runner = "shapes::run_program"
 sources = ["shapes.cppm"]
-stubs = ["shapes.snkstub"]
+stubs = ["shapes.stubgen.py"]

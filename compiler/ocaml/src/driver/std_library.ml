@@ -205,7 +205,7 @@ let path (t : Toolchain.t) ~key =
   let file = Filename.concat dir "libsnakehead_std.so" in
   Toolchain.with_lock dir (fun () ->
       if not (Sys.file_exists file) then begin
-        prerr_endline "note: compiling standard modules to C++ for the register VM, once";
+        Syntax.Diag.notice "note: compiling standard modules to C++ for the register VM, once";
         let cxx = match t.kind with Clang c | Gcc c | Emscripten c -> c | Msvc { cl; _ } -> cl in
         let cc = (match t.kind with Gcc _ -> "gcc=" | _ -> "clang=") ^ cxx in
         let out = Unix.openfile Filename.null [ O_WRONLY; O_CLOEXEC ] 0 in

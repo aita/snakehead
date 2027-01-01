@@ -27,7 +27,7 @@ NATIVE = {"zlib": ["-lz"], "sqlite3": ["-lsqlite3"], "hashlib": [], "bz2": ["-lb
 # ... and those whose library's sources are in runtime/native/DIRECTORY
 KEPT = {"hashlib": "hacl"}
 
-# shvm's collector where nobody names one (build.py --gc, `snakehead run --gc`, which reads this line): mini or incremental. (A board's
+# shvm's collector where nobody names one (build.py --gc, gc in [build], which reads this line): mini or incremental. (A board's
 # profile has mini always)
 DEFAULT_GC = "incremental"
 

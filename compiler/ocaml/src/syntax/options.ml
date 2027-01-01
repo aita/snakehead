@@ -43,12 +43,13 @@ let table =
   @ [
     valued Meaning "int" (One [ "big"; "native"; "64"; "32" ]) ~key:"int in [build]";
     valued Meaning "open-exports" (Flag_or "the names of modules") ~key:"open = true in [exports]";
-    valued Meaning "threads" (One [ "racy"; "atomic"; "always" ]) ~cpp:true ~key:"threads = \"racy\" in [build]";   (* (always: a test's) *)
+    valued Meaning "threads" (One [ "racy"; "atomic" ]) ~cpp:true ~key:"threads = \"racy\" in [build]";
+    internal (flag Meaning "threads-always" ~cpp:true);
     (* the form a program is built in (docs/design/build-kinds.md) *)
     flag Build "vm" ~key:"vm = true in [build]";
     flag Build "standalone" ~key:"standalone = true in [build]";
     valued Build "target" (One [ "wasm" ]) ~key:"target = \"wasm\" in [build]";
-    valued Build "gc" (One [ "mini"; "incremental"; "default" ]) ~key:"gc in [build]";
+    valued Build "gc" (One [ "mini"; "incremental"; "generational"; "default" ]) ~key:"gc in [build]";
     valued Build "c-libs" (One [ "auto"; "system"; "static"; "source" ]) ~key:"c-libs in [build]";
     flag Build "static-cxx" ~cpp:true ~key:"static-cxx = true in [build]";
     flag Build "separate-methods" ~cpp:true ~key:"separate-methods = true in [profile.release]";
@@ -61,33 +62,28 @@ let table =
     internal (flag Build "host-enters" ~key:"enters = true in [host]");
     valued Profile "profile" (Text "a profile's name") ~cpp:true ~key:"profile in [build]";
     flag Profile "release" ~cpp:true ~key:"profile = \"release\" in [build]";
-    flag Profile "dev" ~cpp:true;
-    valued Profile "size" (One [ "small"; "normal" ]) ~cpp:true ~key:"opt-level = \"s\" in [profile.release]";
-    flag Profile "debug-checks" ~cpp:true;
-    valued Profile "debug" (One [ "full"; "lines"; "none" ]) ~cpp:true ~key:"debug in [profile.NAME]";
     flag Machine "native";
     flag Machine "lib";
     valued Machine "pack" (Several [ "file"; "appimage"; "app" ]) ~key:"pack in [build]";
-    valued Machine "project" (Text "a project file");
+    valued Machine "manifest-path" (Text "a project file");
     valued Machine "bin" (Text "a program that the project file names");
     valued Machine "config" (Text "a setting of the project file: KEY=VALUE, as in TOML");
     valued Machine "build-dir" (Text "a directory");
     valued Machine "cc" (Text "a C++ compiler") ~cpp:true;
-    valued Machine "runtime" (Text "a directory");
-    valued Machine "shvm" (Text "a VM");
     valued Machine "device" (Text "a command");
-    valued Machine "cpu" (Text "a processor's name") ~cpp:true ~key:"cpu in [profile.release]";
     flag Machine "pgo" ~cpp:true;
     valued Machine "pgo-generate" (Flag_or "a file");
-    flag Machine "no-interrupt-checks" ~cpp:true;
     valued Machine "jobs" (Text "a number");
-    flag Machine "explain" ~cpp:true;
+    flag Machine "verbose";
+    flag Machine "quiet";
+    valued Machine "color" (One [ "auto"; "always"; "never" ]);
     flag Machine "timings" ~cpp:true;
     valued Machine "report" (Several reports);
     valued Machine "against" (Text "a file") ]
-  @ List.map (flag Machine) [ "typed"; "objects"; "check"; "diff"; "each-file"; "continue-on-collection-errors" ]
+  @ List.map (flag Machine) [ "typed"; "objects"; "check"; "diff" ]
   @ List.map internal
-    ([ valued Machine "native-bits" (One [ "32"; "64" ]);
+    ([ valued Machine "runtime" (Text "a directory");
+       valued Machine "native-bits" (One [ "32"; "64" ]);
        valued Machine "record" (Text "a file");
        valued Machine "write-record" (Text "a file");
        valued Machine "certificates" (Text "a file");
@@ -105,20 +101,52 @@ let rec either = function [] -> "" | [ x ] -> x | [ x; y ] -> x ^ " or " ^ y | x
 let choices o = match o.values with One vs | Several vs -> vs | Switch -> [ "on"; "off" ] | Flag | Text _ | Flag_or _ -> []
 let takes o = either (choices o)
 
-(* What an option says, by what it is about: --native is no --vm, and --dev is no --release. Two options of one
+(* What an option says, by what it is about: --native is no --vm, and --release is a --profile. Two options of one
    subject and another answer contradict each other. *)
 let says o value =
   let value = Option.value value ~default:"on" in
   match o.name with
   | "native" -> ("vm", "off")
-  | "release" | "dev" -> ("profile", o.name)
+  | "release" -> ("profile", o.name)
   | n -> (n, value)
 let subject o = fst (says o None)
 
 let shown name = function Some v -> name ^ "=" ^ v | None -> name
 
+(* What the project file alone says, and --config for once: options that the comment has too, and some that were options of the command
+   line. How they are written after --config *)
+let as_config name value =
+  let text = Option.value value ~default:"" in
+  let str v = "\"" ^ v ^ "\"" in
+  let build v = Some (Printf.sprintf "build.%s=%s" name v) in
+  match name with
+  | "int" -> build (if text = "64" || text = "32" then text else str (if text = "" then "native" else text))
+  | "threads" | "gc" | "c-libs" -> build (str text)
+  | "hash-seed" -> build (if text = "" then "0" else text)
+  | "static-cxx" -> build "true"
+  | "cxx-modules" -> build (if text = "off" then "false" else "true")
+  | "open-exports" ->
+    Some ("exports.open=" ^ if value = None then "true" else "[" ^ String.concat ", " (List.map str (String.split_on_char ',' text)) ^ "]")
+  | "no-interrupt-checks" -> Some "build.interrupt-checks=false"
+  | "size" -> Some ("profile.release.opt-level=" ^ if text = "normal" then "3" else str "s")
+  | "cpu" -> Some ("profile.release.cpu=" ^ str (if text = "" then "native" else text))
+  | "no-debug" -> Some ("profile.dev.debug=" ^ str "none")
+  | "debug" -> Some ("profile.release.debug=" ^ str (if text = "" then "full" else text))
+  | "debug-checks" -> Some "profile.release.debug-checks=true"
+  | "separate-methods" -> Some "profile.release.separate-methods=true"
+  | "each-file" | "continue-on-collection-errors" -> Some (Printf.sprintf "test.%s=true" name)
+  | "shvm" -> Some ("vm.path=" ^ str (if text = "" then "PATH" else text))
+  | _ when String.ends_with ~suffix:"-warnings" name && find name <> None ->
+    Some (Printf.sprintf "lints.%s=%s" (String.sub name 0 (String.length name - 9)) (str (if text = "" then "warn" else text)))
+  | _ -> None
+
+(* [a="b"] for a shell *)
+let quoted s = if String.contains s '"' then "'" ^ s ^ "'" else s
+
 (* As the command line has it *)
-let as_given o value = (if o.internal then "-X " else "--") ^ shown o.name value
+let as_given o value = match as_config o.name value with
+  | Some c -> "--config " ^ quoted c
+  | None -> (if o.internal then "-X " else "--") ^ shown o.name value
 
 (* Options that are gone, by the words that say the same now: as the comment has them *)
 let renamed name value =
@@ -136,6 +164,9 @@ let renamed name value =
   | "libs", Some v -> Some ("c-libs=" ^ v)
   | "libs", None -> Some "c-libs"
   | "shipping", _ -> Some "no-interrupt-checks"
+  | "dev", _ -> Some "profile=dev"
+  | "project", _ -> Some (shown "manifest-path" value)
+  | "explain", _ -> Some "verbose"
   | "kind", Some "bytecode" -> Some "vm"
   | "kind", Some "bundle" -> Some "vm, standalone"
   | "kind", Some "wasm" -> Some "target=wasm"
@@ -177,10 +208,22 @@ let of_arguments args =
   let read ~internal word rest =
     let name, value = split_word word in
     let dashes n = if internal then "-X " ^ n else "--" ^ n in
+    (* (one that is in the project file alone; its value may be the next word) *)
+    let moved now = Printf.sprintf "there is no option %s: it is a setting of the project file (docs/options.md), for once --config %s" (dashes name) (quoted now) in
+    let setting = function
+      | n, None when not (List.mem n [ "open-exports"; "cxx-modules" ]) ->
+        as_config n (match rest with v :: _ when not (String.starts_with ~prefix:"-" v) -> Some v | _ -> None)
+      | n, v -> as_config n v in
     match find name with
+    | _ when not internal && setting (name, value) <> None -> raise (Wrong (moved (Option.get (setting (name, value)))))
+    | None when not internal && name = "runtime" -> raise (Wrong "--runtime is written -X runtime=DIR: it is for work on the compiler")
     | None ->
       raise (Wrong (match (if internal then None else renamed name value) with
-          | Some now -> Printf.sprintf "there is no option %s any more: write --%s" (dashes name) (String.concat " --" (List.map String.trim (String.split_on_char ',' now)))
+          | Some now ->
+            let gone = Printf.sprintf "there is no option %s any more: write " (dashes name) in
+            let words = List.map String.trim (String.split_on_char ',' now) in
+            gone ^ String.concat " " (List.map (fun w ->
+                let n, v = split_word w in match as_config n v with Some c -> "--config " ^ quoted c | None -> "--" ^ w) words)
           | None ->
             Printf.sprintf "there is no option %s%s" (dashes name)
               (near (dashes name) (List.filter_map (fun o -> if o.internal = internal then Some (dashes o.name) else None) table))))
@@ -233,9 +276,12 @@ let of_words (words : (Ast.loc * string) list) : word list =
         error loc "an option's value stands after a =: write %s=%s" first more_text
       | None when more_text <> "" && find first <> None -> error loc "%s takes no value here, and options are parted by commas" first
       | None ->
-        (match renamed name value with
+        (match if List.mem name [ "dev"; "project"; "explain" ] then None else renamed name value with
          | Some "native" -> error loc "there is no option kind any more: leave it out, the program is compiled to C++ without it"
          | Some now when name <> "shipping" && not (String.starts_with ~prefix:"report=" now) -> error loc "there is no option %s any more: write %s" name now
+         | _ when as_config name value <> None ->
+           error loc "%s is no option of the source, but of the project file: give --config %s, or write it in snakehead.toml" name (quoted (Option.get (as_config name value)))
+         | _ when List.mem name [ "dev"; "project"; "explain" ] -> error loc "%s is no option of the source, but of the command line" name
          | _ -> error loc "there is no option %s%s" name (near name (List.filter_map (fun o -> if o.scope <> Machine && o.scope <> Profile then Some o.name else None) table)))
       | Some ({ scope = (Profile | Machine) as scope; _ } as o) ->
         error loc "%s is no option of the source, %s: give %s on the command line%s" name
@@ -247,7 +293,7 @@ let of_words (words : (Ast.loc * string) list) : word list =
             let rec go = function (_, w) :: rest when List.mem w vs -> let more, rest = go rest in (w :: more, rest) | rest -> ([], rest) in
             go rest
           | _ -> ([], rest) in
-        let known = if name = "threads" then [ "racy"; "atomic" ] else choices o in
+        let known = choices o in
         (match o.values, value with
          | _, Some v when String.contains v '#' -> error loc "a note cannot follow the options on their line: write it in a comment of its own"
          | (Flag | Flag_or _), Some _ -> error loc "%s takes no value here" name
@@ -392,7 +438,7 @@ let set_warnings (s : Diag.settings) o value =
 (* Whether it is what the compiler does with no option *)
 let is_default o value =
   match says o value with
-  | ("int", "big") | ("threads", "atomic") | ("gc", "default") | ("c-libs", "auto") | ("size", "normal") | (("cxx-modules" | "pedantic" | "vm"), "off") | ("profile", "dev") -> true
+  | ("int", "big") | ("threads", "atomic") | ("gc", "default") | ("c-libs", "auto") | (("cxx-modules" | "pedantic" | "vm"), "off") | ("profile", "dev") -> true
   | about, answer when String.ends_with ~suffix:"-warnings" about ->
     (match Diag.tag_named (String.sub about 0 (String.length about - 9)) with
      | Some tag -> Diag.mode_name (Diag.kind_of tag).default = answer
@@ -431,7 +477,7 @@ let note ~file ~own ~main src =
         let word = shown w.option.name w.value in
         if !of_loaded && subject w.option = "int" then
           Diag.error w.loc "a module that programs load has the int of the program that loads it, and its image is one for all of them: leave %s out" word;
-        Diag.error w.loc "this module is written for %s, and the program is compiled with %s: write `%s %s` in its main file too, or give --%s"
-          word (compiled_with w.option) marker word word) words;
+        Diag.error w.loc "this module is written for %s, and the program is compiled with %s: write `%s %s` in its main file too, or give %s"
+          word (compiled_with w.option) marker word (as_given w.option w.value)) words;
   (* (of a module that is not the program's own, what it says of the warnings does not count) *)
   Hashtbl.replace modules file (List.filter (fun w -> own || subject w.option = "dynamic") words)

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
-# pedantic_test: --never-called-warnings=error
-# pedantic_test: --never-called-warnings=off
+# pedantic_test: --config=lints.never-called="error"
+# pedantic_test: --config=lints.never-called="off"
 # A function without hints that nothing calls is not compiled: a warning for each, which --pedantic leaves one
 
 

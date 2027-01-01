@@ -11,7 +11,7 @@
 #include <cstdint>
 #include <cstdio>
 
-// Built either way: with C++ modules (the default), or as headers (snakehead build --cxx-modules=off,
+// Built either way: with C++ modules (the default), or as headers (snakehead build, cxx-modules = false,
 // which defines SNAKEHEAD_NO_MODULES and puts the generated headers on the include path).
 #ifdef SNAKEHEAD_NO_MODULES
 #include "regions.hpp"

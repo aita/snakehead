@@ -39,7 +39,7 @@ def main() -> int:
         rel = case.relative_to(ROOT).as_posix()
         # a case about 64-bit int arithmetic (SPEC.md 3.3 with --int=native) says so
         text = case.read_text(encoding="utf-8")
-        extra = ["--int=native"] if NO_BIGINT_MARK in text else []
+        extra = ['--config=build.int="native"'] if NO_BIGINT_MARK in text else []
         # a case about a module that WebAssembly does not have
         if WASM_MARK in text:
             extra += ["--target=wasm"]
@@ -57,20 +57,20 @@ def main() -> int:
     may = "tests/warnings/may_diff.py"
     raises = "tests/warnings/init_import/init_import.py"
     options = [
-        (diff, ["--cpython-diff-warnings=off"], 0, lambda err: ": warning:" not in err),
-        (diff, ["--cpython-diff-warnings=off"], 0, lambda err: ": warning:" not in err),
-        (diff, ["--cpython-may-diff-warnings=off"], 0, lambda err: "[cpython-diff]" in err),
-        (diff, ["--cpython-diff-warnings=error"], 1,
+        (diff, ['--config=lints.cpython-diff="off"'], 0, lambda err: ": warning:" not in err),
+        (diff, ['--config=lints.cpython-diff="off"'], 0, lambda err: ": warning:" not in err),
+        (diff, ['--config=lints.cpython-may-diff="off"'], 0, lambda err: "[cpython-diff]" in err),
+        (diff, ['--config=lints.cpython-diff="error"'], 1,
          lambda err: ": warning:" not in err and "error: differs from CPython: an int where a float" in err),
-        (diff, ["--cpython-diff-warnings=maybe"], 2, lambda err: "takes error, warn or off, not " in err),
-        (may, ["--cpython-may-diff-warnings=off"], 0, lambda err: ": warning:" not in err),
-        (may, ["--cpython-diff-warnings=off"], 0, lambda err: "[cpython-may-diff]" in err),
-        (may, ["--cpython-may-diff-warnings=error"], 1,
+        (diff, ['--config=lints.cpython-diff="maybe"'], 2, lambda err: 'takes "error", "warn" or "off", not "maybe"' in err),
+        (may, ['--config=lints.cpython-may-diff="off"'], 0, lambda err: ": warning:" not in err),
+        (may, ['--config=lints.cpython-diff="off"'], 0, lambda err: "[cpython-may-diff]" in err),
+        (may, ['--config=lints.cpython-may-diff="error"'], 1,
          lambda err: ": warning:" not in err and "error: may differ from CPython: fact is on a cycle" in err),
         # code that always raises (D1): its own tag
-        (raises, ["--always-raises-warnings=off"], 0, lambda err: ": warning:" not in err),
-        (raises, ["--cpython-diff-warnings=off", "--cpython-may-diff-warnings=off"], 0, lambda err: "[always-raises]" in err),
-        (raises, ["--always-raises-warnings=error"], 1,
+        (raises, ['--config=lints.always-raises="off"'], 0, lambda err: ": warning:" not in err),
+        (raises, ['--config=lints.cpython-diff="off"', '--config=lints.cpython-may-diff="off"'], 0, lambda err: "[always-raises]" in err),
+        (raises, ['--config=lints.always-raises="error"'], 1,
          lambda err: ": warning:" not in err and "error: always raises: `from ioimp.a import LIMIT`" in err),
         # an import cycle's modules run each other's initialisation once: no recursion
         ("tests/cycles/plain/plain.py", [], 0, lambda err: "cycle of calls" not in err),

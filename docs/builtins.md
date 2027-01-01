@@ -64,7 +64,7 @@ What follows is the detail.
   `cpython-may-diff` points out; `math.pow` and `math.sqrt` keep CPython's ValueError); 0.0 to a negative power a
   ZeroDivisionError; a result beyond double an OverflowError.
 - `& | ^ ~ << >>` on ints, and their augmented forms. A negative shift count is a ValueError
-  (CPython's); with `--int 64`, `<<` keeps the low 64 bits (`x << 64` is 0), `>>` by 63 or
+  (CPython's); with `int = 64`, `<<` keeps the low 64 bits (`x << 64` is 0), `>>` by 63 or
   more leaves the sign.
 - **Ints have arbitrary precision** by default (SPEC.md 3.3; docs/design/integers.md, "What C9a,
   C9c and C9b built"): every operation, conversion and constant gives CPython's value, a result
@@ -72,8 +72,8 @@ What follows is the detail.
   constant expression past that is folded exactly and written into the program's data, once
   (`snakehead::int_constant`), so evaluating it allocates nothing (`tests/cases/int_constants.py`).
   The rest of this item, and the folding below, describe an int of a fixed size, with 64 bits
-  (`--int 64`; `tests/expect/no_bigint/`, `tests/int_size_test.py`); with 32 read 32.
-- **With `--int 64`, int arithmetic wraps modulo 2**64** (SPEC.md 3.3, 8.1 item 20), as
+  (`int = 64`; `tests/expect/no_bigint/`, `tests/int_size_test.py`); with 32 read 32.
+- **With `int = 64`, int arithmetic wraps modulo 2**64** (SPEC.md 3.3, 8.1 item 20), as
   `i64`'s does: `+ - *`, unary minus, `abs()`, `<<`, `**`, `sum()`, `round(n, -k)`, and `//`,
   `%`, `divmod()` with the most negative int `// -1` itself and `% -1` 0. Nothing raises
   OverflowError but the conversions (`int()` of a large float, `round()` of a large float);
@@ -107,13 +107,13 @@ What follows is the detail.
   `a % b` on ints takes the unsigned remainder where neither operand is negative (no sign to
   put right), and Python's signed one otherwise.
 - `%` and `//` on floats, with CPython's signs (`-7.5 % 2.0` is `0.5`).
-- `abs()` of an int or a float; with `--int 64`, `abs()` of the most negative int wraps to itself.
+- `abs()` of an int or a float; with `int = 64`, `abs()` of the most negative int wraps to itself.
 - A built-in type called with nothing gives its empty value: `str()`, `int()`, `float()`, `bool()`, `bytes()`, `list()`,
   `dict()`, `set()`, `tuple()`..., and so does one with its type written, `list[int]()`, `dict[str, int]()`
   (`tests/cases/empty_constructors.py`).
 - `int(s)` and `float(s)` of a str take Python's syntax (surrounding whitespace, a sign,
   underscores between digits); another str is a ValueError with CPython's message, and
-  with `--int 64` so is an int beyond 64 bits ("int() result does not fit in 64 bits ..."
+  with `int = 64` so is an int beyond 64 bits ("int() result does not fit in 64 bits ..."
   SPEC.md 8.1 item 20; `tests/expect/no_bigint/int_str_too_big.py`). `int(s, base)` takes CPython's bases 2 to 36, and 0 with
   a `0x`/`0o`/`0b` prefix (a prefix of another base is a digit only where that base has it, as
   in CPython): another base is CPython's ValueError at run time, catchable; a constant one is
@@ -725,12 +725,12 @@ their facts in `Builtin_facts` (`tests/cases/builtins_more.py`):
   written. In the browser build without node each write is shown as a line of its own.
 
 - `round(x)` of a float is an int, a half to even (nan a ValueError, an infinity an
-  OverflowError, and with `--int 64` a value beyond 64 bits too: a conversion); of an int, the int.
+  OverflowError, and with `int = 64` a value beyond 64 bits too: a conversion); of an int, the int.
   `round(x, n)` of a float is x correctly
   rounded to n decimal places on its exact binary value, a half to even, as CPython's
   `double_round` gives it (`round(2.675, 2)` is 2.67); the runtime takes the exact decimal
   expansion and reads the rounded digits back (`snk_float_round`, `runtime/src/core_number.cpp`).
-  `round(n, k)` of an int rounds to a multiple of `10 ** -k`, a half to even; with `--int 64` a result
+  `round(n, k)` of an int rounds to a multiple of `10 ** -k`, a half to even; with `int = 64` a result
   beyond 64 bits wraps modulo 2**64, as int arithmetic does (CPython gives a bigger int; SPEC.md 8.1 item 20). `round(x, None)` is `round(x)`.
 - `divmod(a, b)`: `(a // b, a % b)` of ints, or of floats where either is one, by the same
   rules (and faults) as `//` and `%`.
@@ -767,7 +767,7 @@ their facts in `Builtin_facts` (`tests/cases/builtins_more.py`):
   **A str and a bytes are hashed as CPython hashes them** (SipHash-1-3, of a str's code
   points as CPython stores them, one, two or four bytes each), **with a secret that is random for each process**: a
   program printing a str's hash gives another number each run, here and there. `SNAKEHEAD_HASH_SEED=N` (0 to
-  4294967295) gives the values CPython gives under `PYTHONHASHSEED=N`, and `snakehead build --hash-seed N` builds the
+  4294967295) gives the values CPython gives under `PYTHONHASHSEED=N`, and `snakehead build --config build.hash-seed=N` builds the
   seed in ([Options](options.md#the-seed-of-the-hashes)). `tests/corpus_test.py` runs both with the seed 0. A microcontroller's and a WebAssembly build have that seed.
   These are the hashes `hash()` gives, and sets; a dict of plain keys keeps its own, of another secret, which no
   program sees ([design/core-tables.md](design/core-tables.md)).
@@ -855,7 +855,7 @@ checks it. A value of one is stored in its width:
   as `wrap_i32(x)` (`WrapFixed`; a constant is wrapped by the compiler). A literal above
   2**63 - 1, up to 2**64 - 1, is accepted as the argument of `u64(...)` (bitboard masks:
   `u64(0xFF00000000000000)`); `u64(1 << 63)` and `u64(2**63)` give the same (with
-  `--int 64` the int wraps, and `u64()` takes its 64 bits);
+  `int = 64` the int wraps, and `u64()` takes its 64 bits);
 - a tuple literal (`(u8(255), u8(1))` is a `tuple[u8, u8]`, so its items and an unpacking of
   it keep the type), a conditional expression whose branches are of one fixed type, and
   `max()`/`min()` of arguments of one fixed type keep it, as CPython keeps the object. A
@@ -881,7 +881,7 @@ checks it. A value of one is stored in its width:
   `s.zfill(m)`), one above 2**63 - 1 is an OverflowError fault, where CPython raises
   IndexError or OverflowError;
 - `int(x)` gives a plain int, and so do `round()`, `abs()`, `divmod()`, `**` and `pow(m, e, mod)`,
-  with CPython's value. With `--int 64` each of them of a `u64` above 2**63 - 1, which no 64-bit int
+  with CPython's value. With `int = 64` each of them of a `u64` above 2**63 - 1, which no 64-bit int
   holds, is an OverflowError (`tests/expect/no_bigint/u64_above_int.py`), and `abs(i64(-2**63))` and
   `divmod(i64(-2**63), -1)` wrap as `abs(-2**63)` of an int does (`-2**63`; SPEC.md 8.1 item 20);
 - `f32(x)` rounds to the nearest float (OverflowError for a finite value beyond its range), and

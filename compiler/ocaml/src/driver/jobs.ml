@@ -5,7 +5,7 @@
 
    The output reads as a serial build's: each job's output (stdout and stderr) is kept in a file
    and printed whole, in the order the jobs are listed (a topological order), once the jobs
-   before it have been printed; --explain's line of a job is printed with it. When a job fails,
+   before it have been printed; -v's line of a job is printed with it. When a job fails,
    no job listed after it starts, the ones listed before it still run (as a serial build would
    have run them), and the build fails with the first failure in the list's order, printed
    last. A job's [on_success] that raises is that job's failure: no later job starts, the jobs
@@ -21,7 +21,7 @@ module Unix = Host_unix
 type t = {
   provides : string list;  (** the names other jobs wait for *)
   waits : string list;  (** the names this job waits for (a name no job in the list provides is ready) *)
-  label : string option;  (** the line --explain prints for it *)
+  label : string option;  (** the line -v prints for it *)
   name : string option;  (** what --timings calls it (default: its label, else its program) *)
   step : Toolchain.step;
   weight : int;  (** how long it is likely to take, as the bytes of a source: the longest ones start first *)
@@ -121,7 +121,14 @@ let run ?(count = default_count ()) ~explain (jobs : t list) =
       let pid = int_of_string pid in
       Option.map (fun i ->
           seconds.(i) <- (float_of_string at /. 1e6) -. started.(i);
-          (i, int_of_string code, logs.(i))) (List.find_opt (fun i -> pids.(i) = Some pid) (List.init n Fun.id))
+          pids.(i) <- None;   (* (now: the next record of the same read may be of a later job with this number) *)
+          (i, int_of_string code, logs.(i)))
+        (* (of two with this number, the one begun first: on Windows it is a handle, free again as soon as its process was waited for, so that
+           a job started before this record is read may have it too) *)
+        (List.fold_left (fun found i -> match found with
+             | _ when pids.(i) <> Some pid -> found
+             | Some j when started.(j) <= started.(i) -> found
+             | _ -> Some i) None (List.init n Fun.id))
     | _ -> None in
   let rec take ~stopping =
     (* (each is written at once, and is so read: a pipe keeps up to 512 bytes together) *)

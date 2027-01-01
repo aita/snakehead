@@ -41,18 +41,19 @@ let default_gc ?runtime () =
   | Some l -> let n = String.length prefix in String.sub l n (String.index_from l n '"' - n)
   | None -> failwith (file ^ " does not say DEFAULT_GC")
 
-(* [project] with the collector that --gc names ([gc]) or gc in [build], among its vm_options; the default one is no option, so that
-   its shvm is the one that is built already. A shvm that is given (SNAKEHEAD_SHVM, --shvm) has the one it was built with. *)
-let with_gc ?runtime ?given ~gc (project : Semantic.Project.t) =
+(* [project] with the collector that the comment or --config names ([gc]) or the project file, among its vm_options; the default one is no option, so that
+   its shvm is the one that is built already. A shvm that is given (SNAKEHEAD_SHVM, path in [vm]) has the one it was built with. *)
+let with_gc ?runtime ~gc (project : Semantic.Project.t) =
   match (match gc with Some _ -> gc | None -> project.gc) with
   | None | Some "default" -> project
+  | Some "generational" -> failwith "gc = \"generational\" is of a program compiled to C++: the VM has the collectors mini and incremental"
   | Some g ->
-    (match (match given with Some _ -> given | None -> Sys.getenv_opt "SNAKEHEAD_SHVM"), gc with
-     | Some p, Some _ -> failwith (Printf.sprintf "--gc %s: the VM is given, %s, and has the collector that it was built with (runtime/vm/build.py --gc %s builds one)" g p g)
+    (match Sys.getenv_opt "SNAKEHEAD_SHVM", gc with
+     | Some p, Some _ -> failwith (Printf.sprintf "gc = %S: the VM is given, %s, and has the collector that it was built with (runtime/vm/build.py --gc %s builds one)" g p g)
      | _ -> ());
     (match project.vm_profile with
      | Some (("mcu" | "mcu-fast") as p) when g = "incremental" ->
-       failwith (Printf.sprintf "--gc incremental: the VM's profile is %s, a board's, which has the mini collector: the incremental one needs more memory than a board has" p)
+       failwith (Printf.sprintf "gc = \"incremental\": the VM's profile is %s, a board's, which has the mini collector: the incremental one needs more memory than a board has" p)
      | _ -> ());
     { project with vm_options = (if g = (match project.vm_profile with Some ("mcu" | "mcu-fast") -> "mini" | _ -> default_gc ?runtime ()) then project.vm_options else project.vm_options @ [ "gc=" ^ g ]) }
 
@@ -136,7 +137,7 @@ let shvm_of_release root ~opts ~libs =
     | [] -> true
     | needed ->
       let there = Driver.Bundle.libraries exe in
-      (* (it has them linked in: not what --c-libs=system asks for, but for one that is kept in the repository) *)
+      (* (it has them linked in: not what c-libs = "system" asks for, but for one that is kept in the repository) *)
       List.for_all (fun (l : Driver.Native.t) -> List.mem l.name there && (libs <> Driver.Native.System || Driver.Native.in_repository l)) needed in
   if opts = [] && released root && Sys.file_exists exe && has () then Some exe else None
 
@@ -204,7 +205,7 @@ let shvm ?runtime ?(project = Semantic.Project.empty) ?(libs = Driver.Native.Aut
                                      @ (if libs = Driver.Native.Auto then [] else [ Driver.Native.mode_name libs ])) in
     let out, opts = if not loading then (out, opts) else
         match native_key_args ?runtime ~project (out ^ "-loading") with
-        | [] when native -> failwith "native = true in [load] of snakehead.toml: a VM that loads modules compiled to C++ is built on Linux, by clang++ or the compiler that CXX names, and not with --gc mini"
+        | [] when native -> failwith "native = true in [load] of snakehead.toml: a VM that loads modules compiled to C++ is built on Linux, by clang++ or the compiler that CXX names, and not with gc = \"mini\""
         | [] -> (out ^ "-loading-bytecode", "--loading" :: opts)
         | key -> (out ^ "-loading", "--loading" :: key @ opts) in
     let opts = opts @ native_args ~runtime:(Filename.concat root "runtime") ~libs ~dir:out in
@@ -219,13 +220,13 @@ let shvm ?runtime ?(project = Semantic.Project.empty) ?(libs = Driver.Native.Aut
         file) (std_toolchain ~project) in
     make_shvm ?after ~building root out opts
 
-(* The shvm a bundle is made of: --shvm, SNAKEHEAD_SHVM, or one built to be shipped (build.py --ship) and
+(* The shvm a bundle is made of: SNAKEHEAD_SHVM (path in [vm]), or one built to be shipped (build.py --ship) and
    kept in the user's cache, for each runtime, the project's VM options and the C libraries that the
    program just loaded needs. *)
-let shvm_to_ship ?runtime ?given ?(loading = false) ~libs ~project () =
-  match given, Sys.getenv_opt "SNAKEHEAD_SHVM" with
-  | Some p, _ | None, Some p -> p
-  | None, None ->
+let shvm_to_ship ?runtime ?(loading = false) ~libs ~project () =
+  match Sys.getenv_opt "SNAKEHEAD_SHVM" with
+  | Some p -> p
+  | None ->
     let root = runtime_root ?runtime () in
     match shvm_of_release root ~opts:(vm_option_args project) ~libs with
     | Some exe -> exe
@@ -238,7 +239,7 @@ let shvm_to_ship ?runtime ?given ?(loading = false) ~libs ~project () =
       | None -> Filename.concat (built_in root) "vm-ship" in
     Driver.Toolchain.mkdir_p out;
     Driver.Toolchain.with_lock out @@ fun () ->
-    make_shvm ~building:(fun () -> prerr_endline "note: building the register VM with runtime/vm/build.py, once") root out
+    make_shvm ~building:(fun () -> Syntax.Diag.notice "note: building the register VM with runtime/vm/build.py, once") root out
       (opts @ native_args ~runtime:(Filename.concat root "runtime") ~libs ~dir:out)
 
 (* What a program that loads modules has for them beside its own (Vmgen.beside) *)
@@ -248,7 +249,7 @@ let give_beside project =
     Vmgen.beside := { image = Driver.Standard.image (); names; refused }
   end
 
-let building_vm () = prerr_endline "note: building the register VM with runtime/vm/build.py, once"
+let building_vm () = Syntax.Diag.notice "note: building the register VM with runtime/vm/build.py, once"
 
 (* The library of standard modules compiled to C++ that the image just made calls *)
 let std_file : string option ref = ref None
@@ -446,7 +447,7 @@ let build_module ?out file build =
   (* (under another name first: a program that runs may have the one that is there open) *)
   if not (Sys.file_exists out && Digest.file out = Digest.file made) then begin
     if Driver.Loadable.key_of out <> Driver.Loadable.key_of made && Driver.Loadable.key_of out <> None then
-      Printf.eprintf "note: %s was for programs of another Snakehead, compiler or options, and is replaced\n%!" out;
+      Syntax.Diag.notice (Printf.sprintf "note: %s was for programs of another Snakehead, compiler or options, and is replaced" out);
     Driver.Build.copy_file_atomic made out;
     if not (Sys.file_exists out && Digest.file out = Digest.file made) then failwith (out ^ " cannot be written")
   end;
@@ -489,7 +490,7 @@ let write_glue ~(project : Semantic.Project.t) ~out glue =
    What is in it so far is the types that came (docs/design/bytecode-aot.md, 5.2) *)
 let merge_pgo ~out files =
   let types, figures = Vmgen.Types_seen.of_files (List.map (fun f -> (f, Syntax.Parse.read_file f)) files) in
-  List.iter (fun d -> prerr_endline ("note: an image ran whose table of places is not among the files (its digest is " ^ d ^ "): what came to it is left out"))
+  List.iter (fun d -> Syntax.Diag.notice ("note: an image ran whose table of places is not among the files (its digest is " ^ d ^ "): what came to it is left out"))
     (List.sort_uniq compare figures.unknown);
   let text = Vmgen.Types_seen.to_text types in
   match out with
@@ -505,7 +506,7 @@ let recording ~path ~out go =
   let written = List.filter_map (fun f -> if String.starts_with ~prefix:(Filename.basename raw ^ ".") f then Some (Filename.concat dir f) else None)
       (List.sort compare (Array.to_list (Sys.readdir dir))) in
   if written <> [] then merge_pgo ~out:(Some path) (places_file out :: written)
-  else prerr_endline ("note: " ^ path ^ " is not written: the program did not end by itself, or its VM records nothing");
+  else Syntax.Diag.notice ("note: " ^ path ^ " is not written: the program did not end by itself, or its VM records nothing");
   List.iter Sys.remove (raw :: written);
   code
 

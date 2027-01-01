@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""... and into one that has a hint, with --open-exports."""
+"""... and into one that has a hint, with open in [exports]."""
 import open_api as api
 
 

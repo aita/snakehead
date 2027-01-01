@@ -555,6 +555,9 @@ Any from_handle(const CData* c)
 
 CData* make_cdata(const CType& type, void* data, std::int64_t length, Object* owner)
 {
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+    snakehead::gc::keep_still(data);   // (a buffer's own bytes, ffi.from_buffer's)
+#endif
     CData* c = make<CData>();
     c->type = &type;
     c->data = static_cast<unsigned char*>(data);
@@ -963,7 +966,7 @@ void raise_too_many(const char* what, const CType* type, std::int64_t given)
 
 void raise_result_overflow()
 {
-    raise_text(FaultKind::OverflowError, snakehead::detail::word_bits == 32 ? "a C value past 32 bits does not fit in an int (--int 32)" : "a C value past 2**63 - 1 does not fit in an int (--int 64)");
+    raise_text(FaultKind::OverflowError, snakehead::detail::word_bits == 32 ? "a C value past 32 bits does not fit in an int (int = 32)" : "a C value past 2**63 - 1 does not fit in an int (int = 64)");
 }
 
 }  // namespace detail

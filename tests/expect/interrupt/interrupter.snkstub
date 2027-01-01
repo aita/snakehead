@@ -1,6 +1,0 @@
-"""The interrupt check's host API (interrupter.cppm) as the stub interrupter.pyi."""
-stubgen(
-    module_interface="interrupter.cppm",
-    output="interrupter.pyi",
-    module="interrupter",
-)

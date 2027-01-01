@@ -2,4 +2,4 @@
 
 [host]
 sources = ["../../hosts/tree/tree.cppm"]
-stubs = ["tree.snkstub"]
+stubs = ["tree.stubgen.py"]

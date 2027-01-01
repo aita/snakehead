@@ -27,7 +27,7 @@ class _SupportsIntegerRatio(Protocol):
     def as_integer_ratio(self) -> tuple[int, int]: ...
 
 
-# With an int of a fixed size (--int 64, 32) a product that may pass it is an OverflowError, not what wraps
+# With an int of a fixed size (int = 64, 32) a product that may pass it is an OverflowError, not what wraps
 _FIXED = sys.maxsize + 1 < 0
 _INT_BITS = sys.maxsize.bit_length()
 _INT_DIGITS = len(str(sys.maxsize)) - 1
