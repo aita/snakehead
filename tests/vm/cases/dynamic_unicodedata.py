@@ -13,3 +13,7 @@ print([f("あ") for f in fs.values()], list(fs))
 for bad in [lambda: unicodedata.name("\0"), lambda: unicodedata.category("ab"), lambda: unicodedata.lookup("no such"), lambda: unicodedata.normalize("X", "é")]:
     try: print(bad())
     except (ValueError, TypeError, KeyError) as e: print(type(e).__name__, e)
+try:
+    unicodedata.normalize("NF", "é")
+except ValueError as e:
+    print("ValueError", e)

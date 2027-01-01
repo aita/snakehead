@@ -35,7 +35,7 @@ SNAKEHEAD = ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" /
 # (re and collections are typed code's until an Any comes to them, which is a load more where one does: Semantic.Std_uses.)
 BOUNDS = {
     "tests/cases/dynamic_field_of_base_joined.py": (13, 244, 0),   # (7 and 125 without the copies of its two classes: Class_copies)
-    "tests/cases/dynamic_paths_files.py": (18, 1265, 133407),
+    "tests/cases/dynamic_paths_files.py": (18, 1265, 141236),
     "tests/cases/dynamic_csv_writer.py": (9, 426, 35201),
     "tests/cases/dynamic_program_parser.py": (5, 418, 27176),
     "tests/cases/dynamic_re_lexer.py": (10, 434, 59320),

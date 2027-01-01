@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
-"""The line `# snakehead: mode=python` is a permission (SPEC.md 3.2): a program that compiles without it
-is the same program with it.
+"""The line `# snakehead: mode=python` is a permission where hints are read in dynamic code, as in a program that has typed code too (SPEC.md 3.2): a
+program that compiles without it is the same program with it. SNAKEHEAD_PLAIN_HINTS=0 has them read in one of dynamic code alone, which
+otherwise reads none and is another program.
 
     python tests/marker_test.py [NAME ...]
 
@@ -14,6 +15,7 @@ whose result is a TypeIs[T] says without being the test itself), which an ordina
 their reasons.
 """
 
+import os
 import re
 import subprocess
 import sys
@@ -36,14 +38,18 @@ COMPLEX = {"builtins_more.py", "features_operators.py", "float_pow_last_digit.py
 OWN_MODULES = {"std_colorsys.py", "std_random.py"}
 # (written in another way that does the same: a class again for each kind of contents (docs/design/flow-types.md, section 20), a default that is
 # a constant's name as its value, `except*` by a list of classes)
-REWRITTEN = {"protocol_property.py", "fields_and_defaults.py", "exception_groups.py"}
-OTHERWISE = CONVERTS | WHEN_RUN | COMPLEX | OWN_MODULES | REWRITTEN
+REWRITTEN = {"exception_groups.py", "fields_and_defaults.py"}
+# (the name of a type alias is a value too, as in CPython; cast() says nothing of a value)
+TYPES_AS_VALUES = {"features_match_aliases.py", "features_structural.py", "type_statement.py", "typing_cast.py"}
+# (a number that the library gives typed code as a float, and a module in python mode as it was given)
+AS_GIVEN = {"std_subprocess.py", "std_subprocess_timeout.py"}
+OTHERWISE = CONVERTS | WHEN_RUN | COMPLEX | OWN_MODULES | REWRITTEN | TYPES_AS_VALUES | AS_GIVEN
 # (the numbers of variables and statements start where the runs of the inference before left them; a module's mode is the marker itself)
 NUMBERS = re.compile(rb'"id":\d+|"mode":"(?:python|snakehead)"')
 
 
 def hir(path: Path, *options: str) -> subprocess.CompletedProcess[bytes]:
-    return subprocess.run([SNAKEHEAD, "emit", "hir", *options, path], capture_output=True, cwd=ROOT)
+    return subprocess.run([SNAKEHEAD, "emit", "hir", *options, path], capture_output=True, cwd=ROOT, env={**os.environ, "SNAKEHEAD_PLAIN_HINTS": "0"})
 
 
 def check(path: Path) -> tuple[str, str]:
