@@ -3712,6 +3712,7 @@ exception Goes_on
    concerned as Anys, more of them until it does, at last all of them (Anys). The error of a program that does
    not pass so either is that of all of them taken as Anys. *)
 let rec load_program ?(project : Project.t = Project.empty) source : program =
+  Wider_hints.told := false;
   Hashtbl.reset Whose.no_proof; Types.Later_none.reset (); Types.param_asked := false;
   Anys.reset (); Hashtbl.reset Context.wanted_names; Late_fields.reset (); Dropped_hints.reset (); Module_values.reset (); Syntax.Memo.reset (); Syntax.Module_stores.reset (); Typed_loops.reset (); Types.typed_rules := false; Types.typed_takes := false; Types.identity_asked := false; Types.identity_solved := false;
   Check.same_name := None;
@@ -3914,6 +3915,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     Unchecked.warn ~reported p;
     Wider_hints.told := true;
     Syntax.Diag.flush_warnings ~judged:(judged_ignores p) ~default:source ();
+    Wider_hints.told := false;   (* (a try that passed may be given up for another: together) *)
     if kept && Hashtbl.length Types.dynamic_mods > 0 then !lend p;
     if Lazy.force Syntax.Check_counts.enabled then Syntax.Check_counts.report ();
     p in
@@ -4627,7 +4629,7 @@ let load_program ?(project : Project.t = Project.empty) source : program =
      one is known to come alone, and then nowhere: Wider_hints. In a module that a program loads only the second; at the prompt none, where
      the code of earlier lines stays as it is: Dynamic.erase_hints) *)
   let load_program ~project source =
-    let at level = Wider_hints.reset (); Wider_hints.level := level; load_program ~project source in
+    let at level = Wider_hints.reset (); Wider_hints.ever := false; Wider_hints.level := level; load_program ~project source in
     let whole () = Hashtbl.fold (fun path () any -> any || not (Stdmods.in_dir path)) Anys.whole false in
     (* (the VM has no class default of a field of such a type, for the objects that may lack the field: Vmgen) *)
     let lacks_default () = List.exists (fun (c : cls) ->
@@ -4649,7 +4651,7 @@ let load_program ?(project : Project.t = Project.empty) source : program =
             | _ -> raise e))
       | level :: less ->
         match at level with
-        | p when not (Wider_hints.any ()) || unfit () = None -> p
+        | p when not !Wider_hints.ever || unfit () = None -> p
         | p ->
           tell (Option.get (unfit ()));
           let said = !Syntax.Diag.warnings in
@@ -4658,7 +4660,7 @@ let load_program ?(project : Project.t = Project.empty) source : program =
           (* (it is so anyway) *)
           if passed || unfit () = None then q else (ignore p; from_start (); Syntax.Diag.warnings := said; at level)
         (* (a report that counts as an error is of a program that passed) *)
-        | exception (Syntax.Diag.Error (l, m) as e) when Wider_hints.any () && not !Wider_hints.told ->
+        | exception (Syntax.Diag.Error (l, m) as e) when !Wider_hints.ever && not !Wider_hints.told ->
           let file = !Syntax.Diag.file in
           tell (Printf.sprintf "%s:%d: %s" !Syntax.Diag.file l.line m);
           from_start (); go ~refused:(Option.value refused ~default:(file, e)) ~passed less in

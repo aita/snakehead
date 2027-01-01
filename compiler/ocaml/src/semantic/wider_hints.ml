@@ -27,13 +27,14 @@ let note_written () = if not (!written || off || !level = Off) then (written := 
 let told = ref false   (* whether the program passed, and what is warned of is being told *)
 let reset () = told := false; Hashtbl.reset known; Hashtbl.reset modules; written := false; asked := false; added := 0
 let any () = Hashtbl.length known > 0
+let ever = ref false   (* whether one was added since the load at this level began, also if a later try of it forgot them: Front.load_program *)
 let in_module md = Hashtbl.fold (fun (m, _) _ n -> if m = md then n + 1 else n) known 0
 
 let place (e : A.expr) = let l = A.written e.loc in (l.line, l.col)
 let is_known h = List.mem h.path (Hashtbl.find_all known (h.md, h.at))
 let add h =
   if off || !level = Off || is_known h || not (Hashtbl.fold (fun _ md any -> any || md = h.md) modules false) then false
-  else (Hashtbl.add known (h.md, h.at) h.path; asked := true; incr added; true)
+  else (Hashtbl.add known (h.md, h.at) h.path; asked := true; ever := true; incr added; true)
 
 (* (a hint in quotes is what it says) *)
 let rec read (e : A.expr) = match e.desc with
