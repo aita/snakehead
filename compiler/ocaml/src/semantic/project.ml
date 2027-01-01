@@ -276,6 +276,7 @@ type t = {
   built : string * profile;  (** the profile of this build, with all that it inherits (choose_profile) *)
   checked : bool;  (** whether debug-checks = true is written in the profile, or in one that it inherits *)
   interrupt_checks : bool;  (** interrupt-checks = false in [build]: under a host, a running script cannot be interrupted *)
+  fma : bool;  (** fma = true in [build]: x * y + z of floats in one expression may be rounded once (the program's own modules, compiled to C++) *)
   each_file : bool;  (** each-file = true in [test]: a process for each test file *)
   go_on : bool;  (** continue-on-collection-errors = true in [test] *)
   vm_path : string option;  (** path in [vm]: the shvm to use *)
@@ -336,7 +337,7 @@ type t = {
 }
 
 let empty = { pfile = None; bins = []; overrides = []; given = []; pack = []; application = None; vm = false; standalone = false; target = None; run_native = false; gc = None; racy = false; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = false;
-          include_dirs = []; defines = []; libraries = []; profiles = []; profile = None; built = ("dev", { no_profile with level = Some Plain; debug = None; checks = Some true }); checked = false; interrupt_checks = true; each_file = false; go_on = false; vm_path = None; release = false; static_cxx = false; small = false; int_size = None; hash_seed = None; host_threads = false; host_shares = false; host_enters = false; register = Reg_none; refuse = []; open_exports = Marked; load_native = None; pedantic = false; warnings = []; dynamic = Marked; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; libs = None; vm_profile = None; vm_options = [] }
+          include_dirs = []; defines = []; libraries = []; profiles = []; profile = None; built = ("dev", { no_profile with level = Some Plain; debug = None; checks = Some true }); checked = false; interrupt_checks = true; fma = false; each_file = false; go_on = false; vm_path = None; release = false; static_cxx = false; small = false; int_size = None; hash_seed = None; host_threads = false; host_shares = false; host_enters = false; register = Reg_none; refuse = []; open_exports = Marked; load_native = None; pedantic = false; warnings = []; dynamic = Marked; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; libs = None; vm_profile = None; vm_options = [] }
 
 (* The modules of --dynamic=NAME[,NAME] *)
 let dynamic_named text = Named (List.filter (( <> ) "") (List.map String.trim (String.split_on_char ',' text)))
@@ -486,6 +487,7 @@ let build_keys dir (p : t ref) =
     plain "c-libs" (fun key v -> { !p with libs = Some (one_of Syntax.Options.(choices (Option.get (find "c-libs"))) key v) });
     plain "cxx-modules" (fun key v -> { !p with modules = t_bool key v });
     plain "static-cxx" (fun key v -> { !p with static_cxx = t_bool key v });
+    ("fma", fun key v -> p := { !p with fma = t_bool key v });
     ("interrupt-checks", fun key v -> p := { !p with interrupt_checks = t_bool key v });
     ("opt", fun key v ->
         let opt = match v.d with

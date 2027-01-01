@@ -905,6 +905,9 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
   reset_file_digests ();
   if shipping && project.main = None && project.runner = None then
     failwith "interrupt-checks = false in [build] is of a program under a host (main or runner in [host] of snakehead.toml): a stand-alone program keeps its interrupt checks (SPEC.md 4.6)";
+  (match t.kind with
+   | Toolchain.Gcc _ when project.fma -> failwith "fma = true in [build]: GCC has no such switch for the program's own modules alone: compile with clang or MSVC"
+   | _ -> ());
   let project = if shipping then { project with defines = project.defines @ [ "SNAKEHEAD_NO_INTERRUPT_CHECKS" ] } else project in
   (* GCC builds the header form only: --cc gcc chooses it *)
   let modules = modules && Toolchain.modules_supported t in
