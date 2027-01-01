@@ -3770,7 +3770,7 @@ class Runner:
         return out if r.returncode == 0 else None
 
     def run(self, image: Path, jit: str, mir: str, cwd: Path) -> tuple[int, str, str, tuple[int, ...]]:
-        env = dict(os.environ, SNAKEHEAD_VM_JIT=jit)
+        env = dict(os.environ, SNAKEHEAD_VM_JIT=jit, SNAKEHEAD_HASH_SEED="0")  # (the order of a set of strs is the same in each run)
         if mir != "":
             # (each answer of the compiler's is waited for, so that two runs are the same, but where the thread is what is tested)
             env["SNAKEHEAD_VM_MIR"] = mir + ("" if "late=" in mir else ",wait") + self.more + ",stats"
@@ -4308,6 +4308,124 @@ def main() -> None:
 main()
 '''
 
+# Threads of the program's: each goes through generators, exceptions, calls of each depth, locks and sleeps, and has to find its own
+# state where it left it. What is shared is added up; the order of the threads is not seen
+THREADED = '''
+import sys
+import threading
+import time
+
+
+class Own(Exception):
+    pass
+
+
+class Cell:
+    def __init__(self, v):
+        self.v = v
+        self.next = None
+
+    def add(self, k):
+        self.v = self.v + k
+        return self.v
+
+
+lock = threading.Lock()
+shared = {"n": 0}
+
+
+def steps(n, k):
+    for i in range(n):
+        try:
+            if (i + k) % 7 == 0:
+                raise Own(str(i))
+            yield i * k
+        except Own as e:
+            yield len(str(e)) + handled()
+
+
+def handled():
+    e = sys.exc_info()[1]
+    return 0 if e is None else 100 if isinstance(e, Own) else 10000
+
+
+def deep(n, c):
+    if n == 0:
+        return c.add(1)
+    with_lock(c, n)
+    return deep(n - 1, c) + 1
+
+
+def with_lock(c, n):
+    if n % 16 == 0:
+        with lock:
+            shared["n"] = shared["n"] + 1
+            c.add(0)
+
+
+def chain(n):
+    first = None
+    for i in range(n):
+        c = Cell(i)
+        c.next = first
+        first = c
+    s = 0
+    while first is not None:
+        s += first.v
+        first = first.next
+    return s
+
+
+def sleeps(i):
+    time.sleep(0)
+    return i
+
+
+def work(k, out):
+    s = 0
+    c = Cell(k)
+    for r in range(60):
+        for x in steps(20, k):
+            s = (s * 3 + x) % 1000003
+        s += deep(40, c) + chain(25 + k)
+        try:
+            for x in steps(9, k):
+                if x > 20 + r % 9:
+                    raise Own("x")
+                s += sleeps(x)
+        except Own:
+            s += handled()
+        xs = [str(i % (k + 2)) for i in range(30)]
+        s += len("".join(xs)) + len(set(xs))
+    out[k] = s
+
+
+def limits(k, out):
+    def down(n):
+        return 1 if n == 0 else 1 + down(n - 1)
+
+    s = 0
+    for r in range(40):
+        s += down(300)
+    out[k] = s
+
+
+def main():
+    for rounds in range(3):
+        out = {}
+        ts = [threading.Thread(target=work, args=(k, out)) for k in range(5)] + [threading.Thread(target=limits, args=(k, out)) for k in (50, 51)]
+        for t in ts:
+            t.start()
+        main_own = {}
+        work(9, main_own)
+        for t in ts:
+            t.join()
+        print(sorted(out.items()), main_own, shared["n"])
+
+
+main()
+'''
+
 
 def truths(seed: int = 5, functions: int = 40) -> str:
     """Questions of truth values that are fields, made of `and`, `or`, `not` and comparisons, asked and stored: each with every value of the six
@@ -4756,7 +4874,7 @@ def corpus(t: Runner, d: Path, images: Path | None) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["two", "same", "functions", "methods", "values", "anys", "makes", "slices", "generators", "mixed", "cases", "entries", "apart", "operators", "truths", "dropped", "memory", "random", "lose", "corpus"])
+    ap.add_argument("what", choices=["two", "same", "functions", "methods", "values", "anys", "makes", "slices", "generators", "mixed", "cases", "entries", "apart", "operators", "truths", "dropped", "threads", "memory", "random", "lose", "corpus"])
     ap.add_argument("--shvm", required=True)
     ap.add_argument("--snakehead", required=True)
     ap.add_argument("--seeds", type=int, default=100)
@@ -4797,6 +4915,8 @@ def main() -> int:
             bad = one_program(t, d, "operators_anys", OPERATED, "--dynamic")
         elif a.what == "truths":
             bad = one_program(t, d, "truths", truths())
+        elif a.what == "threads":
+            bad = one_program(t, d, "threads", THREADED, "--dynamic")
         elif a.what == "dropped":
             bad = one_program(t, d, "dropped", DROPPED, "--dynamic")
         elif a.what == "memory":

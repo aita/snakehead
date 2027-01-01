@@ -12,4 +12,5 @@ void print_mir_stats() {}
 void mir_options(const char*) {}
 }  // namespace
 int gen_run(void*, Word*, const Word*, Word*) { return 0; }
+Units change_units(Units) { return {}; }
 namespace {

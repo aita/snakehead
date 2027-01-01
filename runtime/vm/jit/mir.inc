@@ -1141,6 +1141,7 @@ void mir_quiet(const MirLoop* loop)
     const std::lock_guard<std::mutex> held(cache_lock);
     (void)put(code->entries[loop->pc].at, bytes, size);
 }
+int mir_hidden = 0;           // by how many frames that are not written frame_limit and frame_last are lowered now
 Frame* unit_last = nullptr;   // the last frame that the functions' code under way may reach (unit.py, entry)
 
 // The last that a way out of a function's code does, or of a call of one (docs/design/mir-functions.md, section 3): the registers `zero`
@@ -1229,6 +1230,16 @@ bool gen_wanted(const Func* f, Word* R)
     return f->gen_unit != nullptr;
 }
 }  // namespace
+// Another thread of the program's goes on (threads.inc)
+Units change_units(Units now)
+{
+    const Units was{unit_last, mir_hidden};
+    unit_last = static_cast<Frame*>(now.last);
+    frame_limit += mir_hidden - now.hidden;
+    frame_last += mir_hidden - now.hidden;
+    mir_hidden = now.hidden;
+    return was;
+}
 // The generator from where it is to its next yield, by its unit: dynamic.inc, gen_next
 int gen_run(void* gen, Word* base, const Word* sent, Word* v)
 {
@@ -1375,8 +1386,17 @@ extern "C" std::int64_t mir_outside(Word* R, const std::uint32_t* ip, const Func
         return 2;
     }
     Frame* const last = unit_last;
+    mir_hidden += hidden;
     frame_limit -= hidden;
     frame_last -= hidden;
+    const int limit = frame_limit;
+    const auto shown = [&] {
+        mir_hidden -= hidden;
+        if (frame_limit == limit) {   // (else the program said how many there may be: sys.setrecursionlimit)
+            frame_limit += hidden;
+            frame_last += hidden;
+        }
+    };
     mir_under_way.depth++;
     Word v;
     v.u = 0;
@@ -1388,8 +1408,7 @@ extern "C" std::int64_t mir_outside(Word* R, const std::uint32_t* ip, const Func
         mir_step(R, ins, ip[1], const_cast<Cell*>(reinterpret_cast<const Cell*>(to)));
         nframes--;
         mir_under_way.depth--;
-        frame_limit += hidden;
-        frame_last += hidden;
+        shown();
         unit_last = last;
         return raised() ? 1 : 0;
     }
@@ -1431,8 +1450,7 @@ extern "C" std::int64_t mir_outside(Word* R, const std::uint32_t* ip, const Func
         }
     }
     mir_under_way.depth--;
-    frame_limit += hidden;
-    frame_last += hidden;
+    shown();
     unit_last = last;
     if (raised())
         return 1;
@@ -1739,7 +1757,7 @@ const void* mir_place(std::int64_t which, MirLoop* loop)
         if (which >= 60 && which < 100) {   // (unit.py, QUICK)
             static const void* const quick[] = {reinterpret_cast<const void*>(&mir_slice), reinterpret_cast<const void*>(&mir_copy), reinterpret_cast<const void*>(&mir_extend),
                                                 reinterpret_cast<const void*>(&mir_set_slice), reinterpret_cast<const void*>(&mir_pop), reinterpret_cast<const void*>(&mir_insert), reinterpret_cast<const void*>(&mir_method),
-                                                &dyniter_classes[0].gctype, &gen_class.gctype, reinterpret_cast<const void*>(&mir_gen_end), &ctx().handling,
+                                                &dyniter_classes[0].gctype, &gen_class.gctype, reinterpret_cast<const void*>(&mir_gen_end), &handling_here,
                                                 reinterpret_cast<const void*>(&mir_box_typed), reinterpret_cast<const void*>(&mir_pow), reinterpret_cast<const void*>(&mir_to_int), reinterpret_cast<const void*>(&mir_bits),
                                                 reinterpret_cast<const void*>(&mir_random), reinterpret_cast<const void*>(&mir_step_gc), reinterpret_cast<const void*>(&mir_fill), reinterpret_cast<const void*>(&mir_taken), reinterpret_cast<const void*>(&mir_splice),
                                                 reinterpret_cast<const void*>(&mir_tuple_of), reinterpret_cast<const void*>(&mir_new_set), &set_class.gctype, reinterpret_cast<const void*>(&mir_square), reinterpret_cast<const void*>(&mir_walk),

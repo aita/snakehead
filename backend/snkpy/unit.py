@@ -2323,7 +2323,7 @@ class Unit(Front):
         m.enter([some] if some >= 0 else no, no, 0)
         self.core("store word in vm", [zero, self.offset(self.core("ptradd", [g, self.core("shl", [gets, m.number(T_I64, 3)])]), self.gen_header)])
         m.enter([e for e in [none, m.go(-1, no)] if e >= 0], no, 0)
-        for at, x in [(G_STATE, m.number(T_I64, 2)), (G_CALLER, self.core("load word", [self.place(Q_HANDLING)])), (G_NONE, m.number(T_I64, 1))]:
+        for at, x in [(G_STATE, m.number(T_I64, 2)), (G_CALLER, self.core("load word", [self.core("load ptr", [self.place(Q_HANDLING)])])), (G_NONE, m.number(T_I64, 1))]:
             self.core("store word in vm", [x, self.offset(g, at)])
         self.calls = True
         window = self.above(pc)

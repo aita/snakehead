@@ -966,6 +966,13 @@ bool by_type(const Func* f);
 void hides(const VClass* c);   // the calls that machine code makes for the class's objects go through the interpreter from now on
 void forgotten();
 void loaded_after(const Image* before, const Image* now);
+// What MIR's code has under way on a thread's C stack (mir.inc): the last frame it may reach, and by how many frames, which are not written,
+// the limits are lowered
+struct Units {
+    void* last = nullptr;
+    int hidden = 0;
+};
+Units change_units(Units now);   // what it was; `now` is what goes on
 }
 #endif
 #if SNAKEHEAD_VM_RECORD
@@ -1677,6 +1684,9 @@ struct VmThread {
     std::size_t nsaved = 0;
     BaseException* vm_handling = nullptr;
     const struct Image* native_image = nullptr;
+#if SNAKEHEAD_VM_JIT
+    jit::Units units;
+#endif
 #if SNAKEHEAD_VM_BORDER
     const Holding* holding = nullptr;
 #endif
@@ -2094,6 +2104,7 @@ bool less_i(const Word& a, const Word& b) { return iv(a) < iv(b); }
 
 // The image whose native runs (CALLN sets it): for a native that orders values of a type
 const struct Image* native_image = nullptr;
+BaseException* const* handling_here = nullptr;   // ctx().handling of the same
 BaseException* const* raised_here = nullptr;   // ctx().raised of the thread that runs, for compiled code (set as it is entered, and where a thread takes the turn)
 
 // A type named as a value (type.ref): a classref of the running image (n >= 0), or a built-in

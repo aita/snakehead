@@ -3313,6 +3313,7 @@ void left_for_stats(const Func* fn, std::uint32_t pc)
     if (cache.stats) [[unlikely]]
         cache.entered++;
     raised_here = &ctx().raised;
+    handling_here = &ctx().handling;
     const std::uint64_t r = reinterpret_cast<Code>(cache.base + e.at)(
         reinterpret_cast<W*>(R), reinterpret_cast<F*>(fr), e.t >= 0 ? R[e.t].i : 0, e.f >= 0 ? R[e.f].f : 0.0);
     if (cache.stats) [[unlikely]]
