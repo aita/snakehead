@@ -16,7 +16,7 @@ tests/pedantic/unchecked_any.py:49:19: error: unchecked Any: an Any value must b
   hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
 tests/pedantic/unchecked_any.py:63:16: error: unchecked Any: an Any value must be narrowed before passing it to len() [unchecked-any]
   hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
-tests/pedantic/unchecked_any.py:66:13: error: no type found: the parameter x of untyped is an Any: on line 66, a bound of type list[int] is not supported yet (a class, int, float, str, bool, bytes, bytearray or a tuple of those is) [untyped]
+tests/pedantic/unchecked_any.py:66:13: error: no type found: the parameter x of untyped is an Any: on line 66, cannot infer one signature for untyped: it is called with (list[int]); (str); (dict[int, None]), and no type parameters express them [untyped]
   hint: write its type, `x: T`, or Any for T where any value is meant
 tests/pedantic/unchecked_any.py:72:5: error: no type found: table in main is an Any: on line 72, what `json.loads('{"port": 1}')` gives has no type known when compiling [untyped]
   hint: write its type, `table: T`, or Any for T where any value is meant
@@ -37,14 +37,14 @@ tests/pedantic/unchecked_any.py:49:19: warning: unchecked Any: an Any value must
   hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
 tests/pedantic/unchecked_any.py:63:16: warning: unchecked Any: an Any value must be narrowed before passing it to len() [unchecked-any]
   hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
-tests/pedantic/unchecked_any.py:66:13: error: no type found: the parameter x of untyped is an Any: on line 66, a bound of type list[int] is not supported yet (a class, int, float, str, bool, bytes, bytearray or a tuple of those is) [untyped]
+tests/pedantic/unchecked_any.py:66:13: error: no type found: the parameter x of untyped is an Any: on line 66, cannot infer one signature for untyped: it is called with (list[int]); (str); (dict[int, None]), and no type parameters express them [untyped]
   hint: write its type, `x: T`, or Any for T where any value is meant
 tests/pedantic/unchecked_any.py:72:5: error: no type found: table in main is an Any: on line 72, what `json.loads('{"port": 1}')` gives has no type known when compiling [untyped]
   hint: write its type, `table: T`, or Any for T where any value is meant
 exit 1
 
 $ --pedantic --unchecked-any-warnings=off
-tests/pedantic/unchecked_any.py:66:13: error: no type found: the parameter x of untyped is an Any: on line 66, a bound of type list[int] is not supported yet (a class, int, float, str, bool, bytes, bytearray or a tuple of those is) [untyped]
+tests/pedantic/unchecked_any.py:66:13: error: no type found: the parameter x of untyped is an Any: on line 66, cannot infer one signature for untyped: it is called with (list[int]); (str); (dict[int, None]), and no type parameters express them [untyped]
   hint: write its type, `x: T`, or Any for T where any value is meant
 tests/pedantic/unchecked_any.py:72:5: error: no type found: table in main is an Any: on line 72, what `json.loads('{"port": 1}')` gives has no type known when compiling [untyped]
   hint: write its type, `table: T`, or Any for T where any value is meant
