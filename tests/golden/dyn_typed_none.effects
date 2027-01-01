@@ -166,7 +166,7 @@ Zoo.rt: may raise KeyError; noalloc
 Zoo.roo: may raise KeyError; noalloc
 Zoo.ri: may raise KeyError; may allocate: line 58 makes an int that has no range (`a` is an int out of a union), which may be a big int, which allocates
 Zoo.rs: may raise KeyError; noalloc
-Zoo.read: may raise KeyError, IndexError; may allocate: line 65 allocates a str
+Zoo.read: may raise KeyError, IndexError, AttributeError; may allocate: line 65 allocates a str
 Zoo.rdi: may raise KeyError; may allocate: line 68 makes an int that has no range (`self.di["k"]["k"]` is an element of plain int), which may be a big int, which allocates
 take: may raise KeyError; noalloc
 keep: may raise KeyError; noalloc

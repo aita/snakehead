@@ -1270,7 +1270,7 @@ let compare_raises (op : Syntax.Ast.cmpop) (a : expr) =
   match a.ty with
   | TClass c when Types.has_gen_eq c || find_method c "__eq__" <> None || (op = Syntax.Ast.NotEq && find_method c "__ne__" <> None) ->
     dunders_raises (cmp_dunders op) a
-  | TVar _ when Types.ordered_classes () <> [] -> dunders_raises (compare_dunders op a) a
+  | TVar _ when Types.param_methods ~order:(op <> Eq && op <> NotEq) () -> dunders_raises (compare_dunders op a) a
   | _ -> []
 
 let note_held_texts (bodies : stmt list list) =

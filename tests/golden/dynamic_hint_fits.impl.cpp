@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::dynamic_hint_fits {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::fn, py::list, py::none, py::str;
+using py::Any, py::Int, py::Object, py::Optional, py::fn, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "dynamic_hint_fits.py";
 
@@ -35,7 +35,7 @@ SNK_SMALL Int P::add(Int n)
 }
 
 // L67: def send(self, n: int) -> int:
-SNK_SMALL Int S::send(Int n)
+SNK_SMALL Optional<Int> S::send(Optional<Int> n)
 {
     return n;
 }
@@ -381,8 +381,8 @@ static const py::dyn::Param snk_dyn_S_params0_[] = {{"n", 0, false}};
 static const py::dyn::Method snk_dyn_S_methods_[] = {
     {"send", snk_dyn_S_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<S*>(o)->send(a0_)); }},
+         const auto a0_ = py::dyn::to_union<Optional<Int>>(a[0], "int | None");
+        if (py::raised()) return Any(); return py::dyn::boxed(static_cast<S*>(o)->send(a0_)); }},
 };
 static const py::dyn::ClassTable snk_dyn_S_{&S::descriptor, nullptr, 0, snk_dyn_S_methods_, 1,
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<S*>(o)->dyn_attrs_; }, nullptr, 0,

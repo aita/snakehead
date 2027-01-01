@@ -103,7 +103,7 @@ void snk_h_top();
 //         of the module (again after one that raised).
 void snk_h_init();
 
-// L2: import itertools class Bag:
+// L0: import itertools class Bag:
 void snk_h_start();
 
 }  // namespace snk::dynamic_itertools_given

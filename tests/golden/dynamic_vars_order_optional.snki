@@ -1,0 +1,13 @@
+snakehead-interface 1
+module dynamic_vars_order_optional (dynamic_vars_order_optional.py)
+imports _dyn_vars
+class Point: heap dataclass
+  field w: int
+  field y: int | None
+  dataclass eq repr; init(y: int | None)
+class Some(Point): heap
+  field s: Any
+  def __init__(go: Any, x: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes go, x
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception, KeyboardInterrupt, UnicodeEncodeError; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception, KeyboardInterrupt, UnicodeEncodeError; may allocate
+cpp-interface 909efbf18f99390c4532fde61ae47b2b

@@ -8004,6 +8004,17 @@ bool type_question(std::string_view name, int number, const Any* x, std::size_t 
     return true;
 }
 
+// (reflect::vars_into: a field as dynamic code reads it)
+static bool read_field(const Object* o, std::string_view name, Any* out)
+{
+    for (const Descriptor* d = descriptor_of(o); d != nullptr; d = d->base)
+        if (const ClassTable* const t = table_of(d))
+            for (std::uint16_t i = 0; i < t->nfields; i++)
+                if (t->fields[i].name == name)
+                    return *out = field_get(&t->fields[i], const_cast<Object*>(o)), !raised();
+    return false;
+}
+
 // vars(x): a dict of x's attributes, a copy (CPython's is x's own); names: the classes whose attributes' order is not known
 // (Dynamic.unordered), each " " after it
 Any vars_dict(const Any& x, std::string_view names)
@@ -8023,7 +8034,7 @@ Any vars_dict(const Any& x, std::string_view names)
         return refusal(std::string("vars() of a '") + type_name(x) + "', whose attributes are not all set in one order, is not supported in dynamic code yet"), Any();
     // (a value in its box: reflection's offsets are from the value, not from the box; its fields below, all set by __init__)
     if (x.kind() != Kind::Value) {
-        if (reflect::vars_into(x.object(), [](void* to, const str& k, const Any& v) { dict_set(*static_cast<Any*>(to), of_str(k), v); }, &out) == reflect::Status::ok)
+        if (reflect::vars_into(x.object(), [](void* to, const str& k, const Any& v) { dict_set(*static_cast<Any*>(to), of_str(k), v); }, &out, read_field) == reflect::Status::ok)
             return out;
         out = box_adict(ADict());   // (it may have given some of them, before one that it can not read)
     }
@@ -13047,7 +13058,7 @@ Any known_vars(Any x)
         To& t = *static_cast<To*>(p);
         t.own = t.own || k.view().starts_with("_snk_");
         dict_set(t.dict, of_str(k), v);
-    }, &to);
+    }, &to, read_field);
     return status == reflect::Status::ok && !to.own ? to.dict : Any();
 }
 void note_ordered(Any x)

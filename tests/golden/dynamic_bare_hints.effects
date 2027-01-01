@@ -52,7 +52,7 @@ field_value: may raise TypeError, AttributeError, ValueError, IndexError, KeyErr
 Bag.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 17 runs a dynamic operation, which may do anything
 Point._make: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 29 runs a dynamic operation, which may do anything
 Point.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 29 allocates a str
-collect: may raise TypeError; noalloc
+collect: noraise; noalloc
 total: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 47 runs a dynamic operation, which may do anything
 pick: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 52 runs a dynamic operation, which may do anything
 either: noraise; may allocate: line 57 allocates a list

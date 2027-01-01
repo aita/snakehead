@@ -56,20 +56,17 @@ export namespace snk::dynamic_union_fields {
 struct Num : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int value{};
+    Optional<Int> value{};
     Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
-    void init_(Int value);
+    void init_(Optional<Int> value);
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
 
     // (object.__str__: its __repr__)
     str str_();
-
-    // (the __eq__ @dataclass generates)
-    bool eq_(const Num* snk_h_other) const;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -98,9 +95,6 @@ struct Neg : Object {
     // (object.__str__: its __repr__)
     str str_();
 
-    // (the __eq__ @dataclass generates)
-    bool eq_(const Neg* snk_h_other) const;
-
     void trace_fields(py::Tracer& t) const;
 };
 
@@ -109,7 +103,7 @@ inline Neg* g{};
 inline Neg* a{};
 
 // L23: def look(x):
-void look(Neg* x);
+void look(Any x);
 
 // L39: def put(x, v):
 SNK_SMALL void put(Any x, Any v);

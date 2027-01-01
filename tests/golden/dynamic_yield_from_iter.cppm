@@ -10,6 +10,9 @@
 // half way, sent values, and None in its place.
 module;
 
+#include <string>
+#include <type_traits>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_yield_from_iter;
@@ -21,6 +24,30 @@ namespace snk::dynamic_yield_from_iter {
 namespace py = snakehead;
 using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::KeyError, py::Object,
         py::str;
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
 
 }  // namespace snk::dynamic_yield_from_iter
 
@@ -55,10 +82,10 @@ struct Loud : Tree {
 };
 
 inline Any snk_u_Zudyndef_makeZd_cls{};
-inline Any g{};
 inline Any x{};
 inline bool snk_h_set_x{};
-inline Any it{};
+inline Iterator<Int>* it{};
+inline Generator<Int, Int, Int>* g{};
 inline Tree* deep{};
 inline Int i{};
 inline bool snk_h_set_i{};
@@ -209,15 +236,15 @@ struct Loud_ZuZuiter_Zu final : Generator<Int, py::NoneType, py::NoneType> {
 };
 
 // L47: def make(lo, hi, cls=Tree):
-Any make(Int lo, Int hi, Any cls = Any::of_type(&py::dyn::omitted));
+Tree* make(Int lo, Int hi, Any cls = Any::of_type(&py::dyn::omitted));
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, snk_u_Zudyndef_makeZd_cls);
-    py::trace(tracer, g);
     py::trace(tracer, x);
     py::trace(tracer, it);
+    py::trace(tracer, g);
     py::trace(tracer, deep);
     py::trace(tracer, i);
 }

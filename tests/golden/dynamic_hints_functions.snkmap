@@ -1,0 +1,183 @@
+snakehead-sourcemap 1
+file dynamic_hints_functions.cppm dynamic_hints_functions.py
+28 8 class A:
+41 13 class B:
+54 18 class Task:
+73 36 def fn(x: int, d: A) -> int:
+80 44 def fn(x: int, d: B) -> int:
+87 27 class Sched:
+109 61 class Base:
+118 65 class Cat(Base):
+130 70 class Dog(Base):
+142 75 class Puppy(Dog):
+150 79 class Keeper:
+167 121 class Shelf[T]:
+183 122 def __init__(self) -> None:
+187 123 self.items: list[T] = []
+f 184 188 122 __init__
+191 125 def each(self, fn: Callable[[T], None]) -> None:
+195 126 for x in self.items:
+196 127 fn(x)
+f 192 198 125 each
+212 130 class Table:
+238 32 def make(self, data, fn) -> None:
+242 33 self.tasks.append(Task(fn, data))
+f 239 243 32 make
+245 32 def make(self, data, fn) -> None:
+249 33 self.tasks.append(Task(fn, data))
+f 246 250 32 make
+259 99 def inner(n: int, d: Dog) -> int:
+266 102 return Keeper(Puppy(), inner)
+290 105 ks = [Keeper(Cat(), cat), Keeper(Dog(), dog), one()]
+320 114 bad = Keeper(Dog(), cat)
+335 143 b.each(table.remove)
+350 146 b.each(lambda x: seen.append(x))
+357 147 b.each(lambda x: seen.pop())
+364 156 b.each(shown)
+file dynamic_hints_functions.impl.cpp dynamic_hints_functions.py
+24 9 def __init__(self, n: int) -> None:
+26 10 self.n = n
+30 14 def __init__(self, s: str) -> None:
+32 15 self.s = s
+36 19 def __init__(self, fn, data):
+38 20 self.fn = fn
+39 21 self.data = data
+43 23 def run(self, x: int) -> int:
+48 24 return self.fn(x, self.data)
+f 44 52 23 run
+55 28 def __init__(self) -> None:
+59 29 self.total = 0
+60 30 self.tasks: list[Task] = []
+f 56 61 28 __init__
+64 35 def make_a(self) -> None:
+68 36 def fn(x: int, d: A) -> int:
+71 41 self.make(A(1), fn)
+g 77
+78 41 self.make(A(1), fn)
+f 65 82 35 make_a
+85 43 def make_b(self) -> None:
+89 44 def fn(x: int, d: B) -> int:
+92 49 self.make(B("q"), fn)
+g 98
+99 49 self.make(B("q"), fn)
+f 86 103 43 make_b
+106 66 def __init__(self) -> None:
+108 67 self.lives = 9
+112 71 def __init__(self) -> None:
+114 72 self.tail = "wag"
+118 80 def __init__(self, animal, care):
+120 81 self.animal = animal
+121 82 self.care = care
+125 84 def go(self, n: int) -> int:
+130 85 return self.care(n, self.animal)
+f 126 132 84 go
+135 131 def __init__(self) -> None:
+139 132 self.d: dict[int, str] = {}
+f 136 140 131 __init__
+143 134 def remove(self, k: int) -> str | None:
+147 135 return self.d.pop(k, None)
+f 144 148 134 remove
+151 36 def fn(x: int, d: A) -> int:
+153 37 d.n += x
+154 38 self.total += d.n
+155 39 return d.n
+159 44 def fn(x: int, d: B) -> int:
+163 45 d.s += "x"
+164 46 self.total += len(d.s)
+165 47 return len(d.s)
+169 88 def cat(n: int, c: Cat) -> int:
+171 89 c.lives -= n
+172 90 return c.lives
+176 93 def dog(n: int, d: Dog) -> int:
+181 94 d.tail += "!" * n
+183 95 return len(d.tail)
+f 177 184 93 dog
+186 99 def inner(n: int, d: Dog) -> int:
+188 100 return -len(d.tail) * n
+191 102 return Keeper(Puppy(), inner)
+f 192 203 102 <lambda>
+f 207 211 102 <lambda>
+214 98 def one() -> Keeper:
+218 99 def inner(n: int, d: Dog) -> int:
+221 102 return Keeper(Puppy(), inner)
+f 215 226 98 one
+229 109 def pick(i: int) -> Base:
+246 110 return Cat() if i else Dog()
+f 230 248 109 pick
+251 151 def shown(x: int) -> int:
+255 152 print("f", x)
+256 153 return x
+f 252 257 151 shown
+259 105 ks = [Keeper(Cat(), cat), Keeper(Dog(), dog), one()]
+f 260 271 105 <lambda>
+f 275 279 105 <lambda>
+f 282 293 105 <lambda>
+f 297 301 105 <lambda>
+303 114 bad = Keeper(Dog(), cat)
+f 304 315 114 <lambda>
+f 319 323 114 <lambda>
+325 143 b.each(table.remove)
+f 326 330 143 <lambda>
+f 334 338 143 <lambda>
+340 146 b.each(lambda x: seen.append(x))
+345 147 b.each(lambda x: seen.pop())
+f 346 350 147 <lambda>
+352 156 b.each(shown)
+f 353 357 156 <lambda>
+f 360 364 156 <lambda>
+367 52 s = Sched()
+387 53 s.make_a()
+388 54 s.make_b()
+389 55 for i in range(5):
+394 56 for t in s.tasks:
+400 57 print(t.run(i))
+408 58 print(s.total)
+411 105 ks = [Keeper(Cat(), cat), Keeper(Dog(), dog), one()]
+429 106 print([k.go(2) for k in ks for _ in range(3)])
+445 113 print(cat(1, pick(1)))
+450 114 bad = Keeper(Dog(), cat)
+457 115 try:
+458 116 bad.go(1)
+l 458 459
+460 118 print("error")
+l 460 461
+464 138 table = Table()
+467 139 for i in range(5):
+471 140 table.d[i] = str(i)
+478 141 b: Shelf[int] = Shelf()
+482 142 b.items += [1, 3, 9]
+484 143 b.each(table.remove)
+490 144 print(table.d)
+491 145 seen: list[int] = []
+492 146 b.each(lambda x: seen.append(x))
+493 147 b.each(lambda x: seen.pop())
+494 148 print(seen)
+497 156 b.each(shown)
+f 368 501 1 <module>
+505 52 s = Sched()
+g 693
+694 52 s = Sched()
+g 715
+716 52 s = Sched()
+g 737
+738 52 s = Sched()
+g 740
+741 52 s = Sched()
+g 770
+771 52 s = Sched()
+g 773
+774 52 s = Sched()
+g 776
+777 52 s = Sched()
+g 801
+802 52 s = Sched()
+g 818
+819 52 s = Sched()
+g 848
+849 52 s = Sched()
+g 856
+857 52 s = Sched()
+g 887
+888 52 s = Sched()
+g 890
+891 52 s = Sched()

@@ -1,0 +1,83 @@
+snakehead-sourcemap 1
+file dynamic_hints_param_flow.cppm dynamic_hints_param_flow.py
+28 8 class Cell[T]:
+47 9 def __init__(self, v: T) -> None:
+49 10 self.v = v
+53 12 def get(self) -> T:
+55 13 return self.v
+59 15 def swap(self, v: T) -> T:
+61 16 old = self.v
+62 17 self.v = v
+63 18 return old
+78 21 class Left:
+94 29 class Right:
+110 37 class Loose:
+122 42 class Best[T]:
+138 43 def __init__(self, first: T) -> None:
+140 44 self.top = first
+144 46 def offer(self, x: T) -> Any:
+152 47 r = x.rank(self.top)
+165 48 if r == "loose":
+167 49 return r
+171 50 if r > 0:
+173 51 self.top = x
+175 52 return r
+f 145 176 46 offer
+file dynamic_hints_param_flow.impl.cpp dynamic_hints_param_flow.py
+22 22 def __init__(self, n: int) -> None:
+24 23 self.n = n
+28 25 def rank(self, other: "Left") -> int:
+30 26 return self.n - other.n
+34 30 def __init__(self, s: str) -> None:
+36 31 self.s = s
+40 33 def rank(self, other: "Right") -> int:
+42 34 return len(self.s) - len(other.s)
+46 38 def rank(self, other):
+48 39 return "loose"
+52 59 def fill(n: int) -> None:
+56 61 LATER = Left(n)
+f 53 57 59 fill
+60 64 def is_nothing(x: Left | None) -> bool:
+64 65 return NOTHING == x
+f 61 65 64 is_nothing
+68 68 def is_later(x: Left | None) -> bool:
+72 69 return LATER == x
+f 69 73 68 is_later
+76 55 NOTHING: Left | None = None
+81 56 LATER: Left | None = None
+83 72 a: Cell[float] = Cell(1.5)
+85 73 b: Cell[int] = Cell(7)
+86 74 c: Cell[list[int]] = Cell([1, 2])
+88 75 d: Cell[str] = Cell("x")
+90 76 e: Cell[bool] = Cell(True)
+101 77 print(
+114 86 got = c.get()
+116 87 got.append(3)
+119 88 print(c.get(), c.swap([9]), c.get())
+124 90 p = Best(Left(3))
+126 91 q = Best(Right("abc"))
+128 92 r = Best(Loose())
+139 94 p.offer(Left(5)),
+141 95 p.top.n,
+142 96 p.offer(Left(1)),
+144 97 q.offer(Right("z")),
+146 98 q.offer(Right("long")),
+148 99 q.top.s,
+149 100 r.offer(Loose()),
+151 93 print(
+154 103 one = Left(1)
+156 104 print(is_nothing(one), is_nothing(None), is_later(None), is_later(one))
+163 105 fill(4)
+165 106 print(is_nothing(None), is_later(None), is_later(LATER), LATER is not None)
+f 77 171 1 <module>
+175 55 NOTHING: Left | None = None
+g 235
+236 55 NOTHING: Left | None = None
+g 239
+240 55 NOTHING: Left | None = None
+g 262
+263 55 NOTHING: Left | None = None
+g 266
+267 55 NOTHING: Left | None = None
+g 283
+284 55 NOTHING: Left | None = None

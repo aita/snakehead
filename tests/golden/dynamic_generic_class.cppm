@@ -6,6 +6,9 @@
 // does not read like the Python.
 module;
 
+#include <string>
+#include <type_traits>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_generic_class;
@@ -15,7 +18,31 @@ import snakehead;
 namespace snk::dynamic_generic_class {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object;
+using py::Any, py::Int, py::Object, py::str;
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
 
 }  // namespace snk::dynamic_generic_class
 
@@ -64,7 +91,7 @@ template <class T> const py::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<
 SNK_SMALL Int second(Box<Any>* box, Int y);
 
 // L19: def inside(box: Box[Any]) -> Any:
-SNK_SMALL Any inside(Box<Any>* box);
+SNK_SMALL std::variant<double, Int, str> inside(Box<Any>* box);
 
 // dynamic_generic_class.py's top, which the initialisation runs.
 void snk_h_top();

@@ -22,7 +22,7 @@ import snakehead;
 namespace snk::dynamic_sort_plain {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::str;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 }  // namespace snk::dynamic_sort_plain
 
@@ -43,11 +43,11 @@ struct Key : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any ints{};
-inline Any wide{};
-inline Any words{};
+inline list<Int> ints = list<Int>::of_object(nullptr);
+inline list<Int> wide = list<Int>::of_object(nullptr);
 inline double nan{};
 inline str text{};
+inline list<str> words = list<str>::of_object(nullptr);
 inline Any bad{};
 inline bool snk_h_set_bad{};
 
@@ -62,7 +62,7 @@ struct lambda_closure_4 {
 Any pairs(Any keys, Any reverse = py::box(false));
 
 // L21: def summed(given):
-Any summed(Any given);
+Int summed(Any given);
 
 // L41: orted([Key(3), Key(1), Key(2)])
 struct lambda_closure_0 {
@@ -97,8 +97,8 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, ints);
     py::trace(tracer, wide);
-    py::trace(tracer, words);
     py::trace(tracer, text);
+    py::trace(tracer, words);
     py::trace(tracer, bad);
 }
 

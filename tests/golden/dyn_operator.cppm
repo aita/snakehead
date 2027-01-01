@@ -6,6 +6,7 @@
 module;
 
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dyn_operator;
@@ -15,7 +16,7 @@ import snakehead;
 namespace snk::dyn_operator {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::str, py::tuple_of;
+using py::Any, py::Int, py::Object, py::Optional, py::str, py::tuple_of;
 
 }  // namespace snk::dyn_operator
 
@@ -62,7 +63,7 @@ inline Any g{};
 inline bool snk_h_set_g{};
 inline Any h{};
 inline bool snk_h_set_h{};
-inline Int total{};
+inline Optional<Int> total = Optional<Int>{std::monostate{}};
 
 // L56: def fold(f, xs, *start):
 SNK_SMALL Any fold(Any f, Any xs, tuple_of<Any> _dyn_start);

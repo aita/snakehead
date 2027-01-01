@@ -7,6 +7,7 @@
 module;
 
 #include <cstdint>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_import_names;
@@ -19,7 +20,7 @@ import functools;
 namespace snk::dynamic_import_names {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::fn, py::list, py::str;
+using py::Any, py::Int, py::Object, py::Optional, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_import_names.py";
 
@@ -364,7 +365,7 @@ SNK_SMALL Any _decorated_show(Any x)
 }
 
 // L18: @show.register def _(x: int):
-SNK_SMALL Any snk_u_Zudecorated_Zu(Int x)
+SNK_SMALL Any snk_u_Zudecorated_Zu(Optional<Int> x)
 {
     SNK_DEF("_", 18, Any);
 
@@ -380,7 +381,7 @@ SNK_SMALL Any _decorated_show2(Any x)
 }
 
 // L22: @show2.register def _(x: str):
-SNK_SMALL Any snk_u_Zudecorated_ZuZd_2(str x)
+SNK_SMALL Any snk_u_Zudecorated_ZuZd_2(Optional<str> x)
 {
     SNK_DEF("_", 22, Any);
 
@@ -454,13 +455,13 @@ void snk_h_top()
             SNK_KEEP(tmp_3); SNK_CHECK(18);
     Any tmp_4 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_import_names::snk_u_Zudecorated_Zu>,
-            fn<Any(Int)>>(dynamic_import_names::snk_u_Zudecorated_Zu,
+            fn<Any(Optional<Int>)>>(dynamic_import_names::snk_u_Zudecorated_Zu,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"_", ps, 1}; return &info; }(),
-            [](const fn<Any(Int)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any(); return f(a0_);
-            });  SNK_KEEP(tmp_4); SNK_CHECK_GC(18);
+            [](const fn<Any(Optional<Int>)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a0_ = py::dyn::to_union<Optional<Int>>(a[0], "int | None");
+            if (py::raised()) return Any(); return f(a0_); });  SNK_KEEP(tmp_4); SNK_CHECK_GC(18);
     Any tmp_5 = py::dyn::call(tmp_3, {tmp_4});  SNK_KEEP(tmp_5); SNK_CHECK(18);
     dynamic_import_names::_ = py::stored_global<Any>(tmp_5);  SNK_CHECK(18);
     // L20: ft.singledispatch
@@ -483,13 +484,13 @@ void snk_h_top()
             SNK_KEEP(tmp_8); SNK_CHECK(22);
     Any tmp_9 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_import_names::snk_u_Zudecorated_ZuZd_2>,
-            fn<Any(str)>>(dynamic_import_names::snk_u_Zudecorated_ZuZd_2,
+            fn<Any(Optional<str>)>>(dynamic_import_names::snk_u_Zudecorated_ZuZd_2,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"_", ps, 1}; return &info; }(),
-            [](const fn<Any(str)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any(); return f(a0_);
-            });
+            [](const fn<Any(Optional<str>)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a0_ = py::dyn::to_union<Optional<str>>(a[0], "str | None");
+            if (py::raised()) return Any(); return f(a0_); });
             SNK_KEEP(tmp_9);
             SNK_DROP(_snk_factory_In_xs_1, _snk_factory_Out_In_xs_1, _snk_factory_Out_In_xs_2);
             SNK_DROP(singledispatch_1, singledispatch_2, held15_2, held15_3, held15, tmp_1, tmp_2);

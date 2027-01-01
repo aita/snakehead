@@ -43,6 +43,8 @@ No conflict was found that passes without a test: 1 to 4 all end in `expected in
 
 - **A compile error where no type that the value can have fits the hint.** What it can have is what the checker knows, or the solver's set for that expression when it is closed (flow-types.md, 10, has it by place). That takes in 1 to 4, and 5 where the name holds only bools. The error names the hint and where the value comes from.
 - **A test when it runs where some type fits and some does not**, or the set is open (`v = 1`, later `v = "a"`; `json.loads()`): a `TypeError`, as now.
+- **None is let through** where it is one of several things that the value can be, or nothing is known of it (since 2027-01-01, `semantic/wider_hints.ml`): the hint is read as `T | None` in
+  the next load of the program, and the use raises what CPython raises. A `None` written there, or a name that is None and nothing else, stays an error.
 - 6 stays a conversion, with the warning where all types are ints. 7 becomes an error, as mypy has it. 8: an unedited hint is the compiler's own guess; if it is to bind too, `annotate` writes no record.
 - The error must not come from a name having been *made* an `Any`: the set decides, not the order of loads.
 

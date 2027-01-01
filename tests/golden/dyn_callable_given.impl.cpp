@@ -7,6 +7,7 @@
 module;
 
 #include <cstdint>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dyn_callable_given;
@@ -17,15 +18,19 @@ import _dyn_builtins;
 namespace snk::dyn_callable_given {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::KeyError, py::Object, py::TypeError, py::fn, py::list, py::none,
-        py::str;
+using py::Any, py::Int, py::KeyError, py::Object, py::Optional, py::TypeError, py::fn, py::list,
+        py::none, py::str;
 
 constexpr const char* snk_file_ = "dyn_callable_given.py";
 
 // L46: def m(self, n: int) -> int:
-SNK_SMALL Int A::m(Int n)
+SNK_SMALL Int A::m(Optional<Int> n)
 {
-    return n * 3;
+    SNK_DEF_LEAF("m", 46, Int);
+
+    // L47: return n * 3
+    SNK_REQUIRE(py::not_none_or(n, "unsupported operand type(s) for *: 'NoneType' and 'int'"), 47);
+    return py::not_none(n) * 3;
 }
 
 // L51: def __init__(self, k):
@@ -115,14 +120,23 @@ SNK_SMALL Any Adder::by(Any n, Any m)
 }
 
 // L8: def twice(f: Callable[[int], int], x: int) -> int:
-SNK_SMALL Int twice(fn<Int(Int)> f, Int x)
+Int twice(fn<Int(Int)> f, Int x)
 {
-    SNK_DEF("twice", 8, Int);  SNK_ROOTS(f, (Int) result_1, (Int) result_2);
+    SNK_DEF("twice", 8, Int);
 
     // L9: return f(f(x)) + 1
-    Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(9);
-    Int result_2 = f(result_1);  SNK_KEEP(result_2); SNK_DROP(f); SNK_CHECK_GC(9);
-    return result_2 + 1;
+    fn<Int(Int)> part_none_called_9_18 = f;
+            SNK_ROOTS(f, x, part_none_called_9_18, (Int) result_1, (Int) part_none_argument0_9_18,
+                    (Int) result_2);
+    SNK_REQUIRE(py::not_none_or(f, "'NoneType' object is not callable"), 9);  SNK_GC();
+    Int result_1 = py::not_none(f)(x);  SNK_KEEP(result_1); SNK_DROP(f, x); SNK_CHECK_GC(9);
+    Int part_none_argument0_9_18 = result_1;  SNK_KEEP(part_none_argument0_9_18);
+    SNK_REQUIRE(py::not_none_or(part_none_called_9_18, "'NoneType' object is not callable"), 9);
+            SNK_GC();
+    Int result_2 = py::not_none(part_none_called_9_18)(part_none_argument0_9_18);
+            SNK_KEEP(result_2); SNK_DROP(part_none_called_9_18); SNK_CHECK_GC(9);
+    Int part_none_result_9_18 = result_2;
+    return part_none_result_9_18 + 1;
 }
 
 // L12: def join(f: Callable[[str, float], str], xs: list[str]) -> str:
@@ -166,9 +180,13 @@ SNK_SMALL Int maybe(fn<Int(list<Int>)> f)
 }
 
 // L25: def inc(n: int) -> int:
-SNK_SMALL Int inc(Int n)
+SNK_SMALL Int inc(Optional<Int> n)
 {
-    return n + 1;
+    SNK_DEF_LEAF("inc", 25, Int);
+
+    // L26: return n + 1
+    SNK_REQUIRE(py::not_none_or(n, "unsupported operand type(s) for +: 'NoneType' and 'int'"), 26);
+    return py::not_none(n) + 1;
 }
 
 // L29: def add(n):
@@ -290,35 +308,38 @@ void snk_h_top()
              static constexpr py::dyn::Param ps[] = {{"f", 0, false}, {"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"twice", ps, 2}; return &info; }(),
             [](const fn<Int(fn<Int(Int)>, Int)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_callable<Int, Int>(a[0], "Callable[[int], int]",
+             const auto a0_ = [](const Any& o) -> fn<Int(Int)> { return o.is_none()
+            ? fn<Int(Int)>(nullptr) : py::dyn::to_callable<Int, Int>(o, "Callable[[int], int]",
             [](const Any& f, Int a0) -> Int { const Any r = py::dyn::call(f, {py::box(a0)});
-            if (py::raised()) return py::unfilled<Int>(); return py::dyn::to_int(r); });
+            if (py::raised()) return py::unfilled<Int>(); return py::dyn::to_int(r); }); }(a[0]);
             const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
             return py::box(f(a0_, a1_)); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(61);
     dyn_callable_given::t = py::stored_global<Any>(list<Any>{tmp_1, py::box(Int(1))}.unchecked(0));
             SNK_GC();
     // L62: g = [inc, 2][0]
     Any tmp_2 =
-            py::dyn::module_function<py::dyn::FunctionTag<&dyn_callable_given::inc>, fn<Int(Int)>>(
-            dyn_callable_given::inc,
+            py::dyn::module_function<py::dyn::FunctionTag<&dyn_callable_given::inc>,
+            fn<Int(Optional<Int>)>>(dyn_callable_given::inc,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"n", 0, false}};
             static constexpr py::dyn::FuncInfo info{"inc", ps, 1}; return &info; }(),
-            [](const fn<Int(Int)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-            return py::box(f(a0_)); });  SNK_KEEP(tmp_2); SNK_CHECK_GC(62);
+            [](const fn<Int(Optional<Int>)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a0_ = py::dyn::to_union<Optional<Int>>(a[0], "int | None");
+            if (py::raised()) return Any(); return py::box(f(a0_)); });
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(62);
     dyn_callable_given::g = py::stored_global<Any>(list<Any>{tmp_2, py::box(Int(2))}.unchecked(0));
             SNK_GC();
     // L63: print(t(inc, 1), t(g, 1), t(A().m, 2))
     Any tmp_3 =
-            py::dyn::module_function<py::dyn::FunctionTag<&dyn_callable_given::inc>, fn<Int(Int)>>(
-            dyn_callable_given::inc,
+            py::dyn::module_function<py::dyn::FunctionTag<&dyn_callable_given::inc>,
+            fn<Int(Optional<Int>)>>(dyn_callable_given::inc,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"n", 0, false}};
             static constexpr py::dyn::FuncInfo info{"inc", ps, 1}; return &info; }(),
-            [](const fn<Int(Int)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-            return py::box(f(a0_)); });  SNK_KEEP(tmp_3); SNK_CHECK_GC(63);
+            [](const fn<Int(Optional<Int>)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a0_ = py::dyn::to_union<Optional<Int>>(a[0], "int | None");
+            if (py::raised()) return Any(); return py::box(f(a0_)); });
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(63);
     Any held63 = py::dyn::call(dyn_callable_given::t, {tmp_3, py::box(Int(1))});
             SNK_KEEP(held63); SNK_CHECK_GC(63);
     Any held63_2 = py::dyn::call(dyn_callable_given::t, {dyn_callable_given::g, py::box(Int(1))});
@@ -572,8 +593,8 @@ static const py::dyn::Param snk_dyn_A_params0_[] = {{"n", 0, false}};
 static const py::dyn::Method snk_dyn_A_methods_[] = {
     {"m", snk_dyn_A_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<A*>(o)->m(a0_)); }},
+         const auto a0_ = py::dyn::to_union<Optional<Int>>(a[0], "int | None");
+        if (py::raised()) return Any(); return py::box(static_cast<A*>(o)->m(a0_)); }},
 };
 static const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, nullptr, 0, snk_dyn_A_methods_, 1,
         nullptr, 0, nullptr, nullptr, 0,
