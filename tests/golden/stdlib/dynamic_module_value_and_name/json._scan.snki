@@ -1,0 +1,51 @@
+snakehead-interface 1
+module json._scan (../../stdlib/json/_scan.py)
+imports 
+def _part_of(s: str, a: i64, b: i64) -> str: may allocate
+def _plain_end(s: str, at: i64, controls: bool) -> i64: noalloc
+def _at(s: str, at: i64) -> i64: noalloc
+def _name(s: str, a: i64, b: i64, names: list[str]) -> str: may allocate
+def _place(s: str, a: i64, b: i64, shared: list[str]) -> i64: may allocate
+def _is_name(s: str, at: i64, name: str) -> bool: noalloc
+def _size(s: str) -> i64: noalloc
+def _room(d: dict[str, Any], n: i64) -> None: may allocate
+def _says(text: str, pos: i64, word: str) -> bool: may allocate
+class ScanError(Exception): heap
+  field msg: str
+  field pos: int
+  def __init__(msg: str, pos: i64) -> None: may allocate; escapes msg, pos
+def _hex_digit(c: int) -> int: noalloc
+class Scanner: heap
+  field text: str
+  field strict: bool
+  field size: i64
+  field ascii: bool
+  field names: list[str]
+  field found: i64
+  field end: i64
+  field failed: bool
+  field msg: str
+  field at: int
+  def __init__(text: str, strict: bool) -> None: may allocate; escapes text, strict
+  def document() -> Any: may raise IndexError, TypeError, ValueError, RecursionError, KeyboardInterrupt; may allocate
+  def value_from(place: int) -> Any: may raise IndexError, TypeError, ValueError, RecursionError, KeyboardInterrupt; may allocate; escapes place
+  def string_from(place: int) -> str: may raise ValueError; may allocate; escapes place
+  def fail(e: ScanError) -> None: may allocate
+  def stop() -> int: may allocate
+  def place(pos: int) -> int: may allocate; escapes pos
+  def byte_at(place: int) -> i64: may allocate; escapes place
+  def slice(start: i64, stop: i64) -> str: may allocate
+  def space(pos: i64) -> i64: may allocate; escapes pos
+  def value(pos: i64, missing: str) -> Any: may raise json._scan.ScanError, IndexError, TypeError, ValueError, RecursionError, KeyboardInterrupt; may allocate; escapes pos, missing
+  def digits(pos: i64) -> i64: may allocate; escapes pos
+  def number(start: i64, missing: str) -> Any: may raise ValueError, json._scan.ScanError; may allocate; escapes start, missing
+  def string(pos: i64) -> str: may raise json._scan.ScanError, ValueError; may allocate; escapes pos
+  def key(pos: i64) -> str: may raise json._scan.ScanError, ValueError, IndexError; may allocate; escapes pos
+  def plain(pos: i64, begin: i64) -> i64: may raise json._scan.ScanError; may allocate; escapes pos, begin
+  def escaped(start: i64, stop: i64) -> str: may raise json._scan.ScanError, ValueError; may allocate; escapes start
+  def escape(pos: i64, begin: i64) -> str: may raise json._scan.ScanError, ValueError; may allocate; escapes pos, begin
+  def hex4(pos: i64) -> int: may raise json._scan.ScanError; may allocate; escapes pos
+  def array(pos: i64) -> list[Any]: may raise json._scan.ScanError, TypeError, ValueError, RecursionError, KeyboardInterrupt, IndexError; may allocate; escapes pos
+  def object(pos: i64) -> dict[str, Any]: may raise json._scan.ScanError, IndexError, TypeError, ValueError, RecursionError, KeyboardInterrupt; may allocate; escapes pos
+def $init() -> None: may allocate
+cpp-interface 05a34e7ad7dde15b95e72dca48a030c2
