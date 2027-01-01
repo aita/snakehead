@@ -527,12 +527,12 @@ Only the originals count ([mir-bench.md](mir-bench.md), 17, has the figures). In
 | | | work |
 |---|---|---|
 | The build | **Done** (2027-01-01, later): `runtime/vm/build.py --mir EXE`, with `--ship --loading` too, and `tools/dist.py --mir`; without them nothing changes. Also by GCC 13 alone, but for the stencils, which want a clang as before | – |
-| The size | `shvm` has 3.95 MB, and 8.36 with the compiler in it (x86-64, stripped): the owner's to decide, or a file beside it that is loaded when it is asked for | |
-| CI | no job builds it: x86-64 Linux, `test.py` (each program), `corpus`, `random`, `vm_jit_test.py` with `SNAKEHEAD_VM_MIR=1`; arm64 and macOS show that `mir_none.inc` builds | small, then what it finds |
+| The size | `shvm` has 3.95 MB, and 8.36 with the compiler in it (x86-64, stripped). **Decided**: it goes into the VM (the owner, 「VM に同梱する」) | – |
+| CI | **Done**, and not run there yet: `tests/vm_mir_test.py`, which builds and runs all; `vm-mir` on each push (some 13 minutes on 4 processors), `vm-mir-checks` (stress) and `vm-mir-gcc` by night. `vm_jit_test.py` in the job `arm64` shows that `mir_none.inc` builds | – |
 | Windows | no JIT there at all, as before | none |
-| The stress collector | run on six of the programs, not on all, and not in CI | small |
+| The stress collector | **Done**: each of `test.py`'s programs, in `vm-mir-checks` | – |
 
-**If it were on by default**, besides: a limit of the code that is kept and of the time that a program's start may lose (`deltablue` compiles for 0.4 s, `re` 1 to 2 s, on the other thread); programs with threads (`SNAKEHEAD_THREADS` leaves objects to the VM, little tested); memory: the compiler's heap is a second one; a program that runs for days; the debugger and the REPL, which were not looked at.
+**If it were on by default**, besides: a limit of the code that is kept and of the time that a program's start may lose (`deltablue` compiles for 0.4 s, `re` 1 to 2 s, on the other thread); memory: the compiler's heap is a second one; a program that runs for days; the debugger and the REPL, which were not looked at.
 
 ## 26. What the way by C++ has and MIR's JIT has not (2027-01-01; **[Proposed]**, read from both, nothing measured)
 
@@ -570,3 +570,13 @@ In code that is not left so it costs nothing. `d[k]` under an `except KeyError` 
 **[Proposed], not built: to measure every unit.** The baseline's time for a round is to be had for nothing, between two questions of its count. For the unit's own a count at its loops' heads is needed for the first rounds, which is taken out of the code after them. A single comparison would throw away good code, as rounds are not alike; so the two would have to run by turns, and the unit go only if it loses twice.
 
 **Which thread**: MIR's compiler has had its own from its first request on ([mir-thread.md](mir-thread.md), 6), but with one processor, where the program waits. What compiles on the program's thread is the **baseline**, 20 to 40 µs a function.
+
+## 28. Threads, arm64, and what the runs of all tests found (2027-01-01, on `claude/05-mir-objects`)
+
+- **Threads of the program's** ([vm-threads.md](vm-threads.md)). One runs at a time, and what belongs to a run is put aside with the turn. Three things of MIR's were not (`threads.inc`, `change_units`): how far a unit may reach (`unit_last`); by how much the limits of frames are lowered while the VM works for a unit;
+  and the exception at hand, whose address, one of the **thread's own**, stood in code that all threads share: a generator that went on in another thread read what a thread that had ended had left. That crashed about one run in a hundred of `test.py threads`, which is new.
+  Now: 210 runs of it, 113 programs of the repository with threads in four ways three times each, and the stress collector, where a turn ends at nearly every safe point; none differs.
+- **arm64 was broken by MIR's part three times**, though none of it is used there: SSE's header, its instructions in `mir.inc`, a register of x86's in a stencil. Now it builds (`--target aarch64-linux-gnu`), and under an emulator (`qemu-aarch64-static`) `vm_jit_test.py` passes, but for two tests that see the emulator and not the VM. macOS was not tried.
+- **`//` by a constant was wrong** for a day's part, for ints near -2**62: a sum went beyond 64 bits (section 27's first row). A random program showed it; `test.py divided` has the ends of all sizes now. It is `~(~x // d)` below 0.
+- **Two faults of the baseline's, mended here**: `x **= p` of dynamic code gave a NaN where it is a complex number; `vm_jit_test.py`'s "functions defined anew" had a limit that was too tight.
+- The order of sets of strs is fixed in the tests (`SNAKEHEAD_HASH_SEED=0`), so no program of the corpus is known to differ any more.

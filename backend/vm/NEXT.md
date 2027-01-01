@@ -68,8 +68,9 @@ dicts, natives). **Next**, by what stops loops now:
 - The compiler is built with ints of 64 bits: a set of registers is one int, so functions with more than 62 are refused, with what is put in counted.
 - Two VMs built apart differ by up to 20% on the same code: compare two ways within one VM, by turns, and by medians.
 - The random programs hardly ever have one object by two names: `test.py same` does.
+- **arm64**: `runtime/vm/build.py --jit --target aarch64-linux-gnu -o DIR` (with `g++-aarch64-linux-gnu`) and `qemu-aarch64-static -L /usr/aarch64-linux-gnu DIR/shvm` show in two minutes whether the VM still builds and runs there.
 - `snakehead` finds its library by where it is: a copy of it elsewhere compiles no program that wants a module, and `random --objects` says `no image`.
-- The order of a set of strs changes from run to run: a program that prints one "differs" (`dyn_typed_sets.py`, `dynamic_set_looked_for.py`, `dynamic_typed_set_changes.py`).
+- **All at once: `python tests/vm_mir_test.py [--set all]`**, which builds a VM and runs every test of this page, as the CI does. Nothing is known to differ.
 - A native that is added to the VM needs its line in `natives.sig`: `backend/tests/natives_test.py` says so. Run it, and `py_test.py`, after a merge of the VM's branches.
 - `backend/tests/any_test.py` fails since before this branch: the compiler makes one function with a union's parameter where it made one for each type.
 
@@ -80,7 +81,7 @@ python runtime/vm/build.py --mir EXE -o DIR [--ship --loading] [--cxx g++ --jit-
 python backend/vm/build.py --snakehead EXE -o DIR                      # 75 s, then 4 to 30 s: it compiles what changed
 mypy --strict -p snkbe -p snkgen -p snkpy -p snkx64                        # in backend/
 snakehead check mir_lib.py                                             # beside copies of snkbe, snkgen, snkpy, snkx64: the subset (the build says it too)
-python backend/vm/test.py --shvm DIR/shvm --snakehead EXE two|same|functions|methods|values|anys|makes|slices|generators|mixed|cases|entries|apart|operators|truths|dropped|memory|random|lose     # random also with --lists, --dynamic, --objects, --calls (these two are the widest)
+python backend/vm/test.py --shvm DIR/shvm --snakehead EXE two|same|functions|methods|values|anys|makes|slices|generators|mixed|cases|entries|apart|operators|truths|dropped|threads|divided|memory|random|lose     # random also with --lists, --dynamic, --objects, --calls (these two are the widest)
 python backend/vm/test.py ... corpus --images DIR2                     # 70 s, then 30 s: the images are kept (of one EXE)
 python backend/tests/py_test.py; x64_test.py --seeds 0:300; conformance.py --backend x64; insts_test.py; alloc_test.py IMAGES
 python3.14 tests/vm_jit_test.py --shvm DIR/shvm --snakehead EXE        # with SNAKEHEAD_VM_MIR=1 as well, which also tests a VM without the compiler
