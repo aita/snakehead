@@ -26,10 +26,6 @@
 #include <bit>
 #include <chrono>
 #include <csetjmp>
-#if defined(SNAKEHEAD_GC_GENERATIONAL)
-#include <dlfcn.h>
-#include <unwind.h>
-#endif
 #include <cstdlib>
 #include <iterator>
 #include <map>
