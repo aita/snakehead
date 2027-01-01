@@ -115,7 +115,7 @@ let no_hash (c : A.classdef) (s : A.stmt) = match s.s with
 (* @staticmethod (or @classmethod) over a decorator of the program's: the decorated function is the module's, before the class, and the
    method calls it. Not one with a default that the class's body computes *)
 let known = [ "property"; "abstractmethod"; "override"; "final"; "overload"; "cache"; "lru_cache"; "cached_property"; "contextmanager";
-              "asynccontextmanager"; "no_type_check"; "deprecated"; "noraise"; "noalloc"; "setter"; "getter"; "deleter"; "staticmethod"; "classmethod" ]
+              "asynccontextmanager"; "no_type_check"; "noraise"; "noalloc"; "setter"; "getter"; "deleter"; "staticmethod"; "classmethod" ]
 let decorated_static (c : A.classdef) : A.stmt list * A.stmt list =
   let name_of (d : A.expr) = match (match d.desc with A.Call (f, _, _) -> f | _ -> d).desc with A.Name n | A.Attribute (_, n) -> n | _ -> "" in
   let inside = W.assigned_names c.cbody in

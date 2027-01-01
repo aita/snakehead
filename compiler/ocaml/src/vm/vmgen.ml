@@ -3053,7 +3053,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
   | Runtime when (match b.info.bcall with CFunc ("snakehead::log::same_function" | "snakehead::log::set_deliver") -> true | _ -> false) ->
     native_call (match b.info.bcall with CFunc n -> "log." ^ String.sub n 16 (String.length n - 16) | _ -> "")
   (* (a C library's module may call it: vm_natives.hpp makes a snakehead::fn of it) *)
-  | Runtime when (match b.info.bcall with CFunc n -> not (List.mem n [ "snakehead::free_var"; "snakehead::py_contains"; "snakehead::py_remove"; "snakehead::py_index"; "snakehead::py_count"; "snakehead::threading::thread_start"; "snakehead::threading::at_end" ]) && Semantic.Stdmods.native_function n = None
+  | Runtime when (match b.info.bcall with CFunc n -> not (List.mem n [ "snakehead::free_var"; "snakehead::at_exit"; "snakehead::py_contains"; "snakehead::py_remove"; "snakehead::py_index"; "snakehead::py_count"; "snakehead::threading::thread_start"; "snakehead::threading::at_end" ]) && Semantic.Stdmods.native_function n = None
                                                                  | CMethod n when args <> [] -> n = "sort" || (match base_ty (arg 0).ty with TList _ | TDict _ -> false | _ -> true)   (* (a function as an item) *)
                                                                  | _ -> true) && List.exists (fun (a : expr) -> match base_ty a.ty with TFunc _ -> true | _ -> false) args ->
     unsupported loc "a built-in taking a function (key=...) in the VM"

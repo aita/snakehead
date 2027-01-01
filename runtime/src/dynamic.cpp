@@ -3121,7 +3121,10 @@ bool function_setattr(const Any& f, std::string_view name, const Any& x)
         return false;
     if ((name == "__name__" || name == "__qualname__") && !is_str(x))
         return type_error(std::string(name) + " must be set to a string object"), true;
-    if (name.starts_with("__") && name.ends_with("__") && name != "__name__" && name != "__qualname__" && name != "__doc__" && name != "__module__" && name != "__wrapped__")
+    // (what a function of CPython's has beside its __dict__, and what the making of a class asks of one; any other name is the program's own)
+    static constexpr std::string_view special[] = {"__annotate__", "__annotations__", "__builtins__", "__class__", "__closure__", "__code__", "__defaults__", "__dict__", "__globals__",
+                                                   "__isabstractmethod__", "__kwdefaults__", "__set_name__", "__type_params__"};
+    if (std::find(std::begin(special), std::end(special), name) != std::end(special))
         return refusal("setting the " + std::string(name) + " of a function is not supported in dynamic code yet"), true;
     dict_set(function_dict(f, true), of_str(str(name)), x);
     return true;

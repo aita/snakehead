@@ -373,6 +373,19 @@ def object_collisions(snakehead: Path) -> int:
     return failed
 
 
+def metadata(snakehead: Path) -> int:
+    """importlib.metadata finds a package's directory beside the program that runs from its source, as CPython does."""
+    program = ROOT / "tests" / "metadata" / "dynmetadata.py"
+    want = subprocess.run([sys.executable, program.name], capture_output=True, text=True, cwd=program.parent, stdin=subprocess.DEVNULL).stdout
+    failed = 0
+    for options in ([], ["--native"]):
+        r = subprocess.run([str(snakehead), "run", *options, program.name], capture_output=True, text=True, cwd=program.parent, stdin=subprocess.DEVNULL)
+        if r.returncode != 0 or r.stdout != want or not want:
+            print(f"FAIL importlib.metadata {options}: exit {r.returncode}\n{r.stdout}{r.stderr}")
+            failed += 1
+    return failed
+
+
 def dynamic_option(snakehead: Path) -> int:
     """--dynamic takes every module of the program as dynamic code, --dynamic=NAMES and the project
     file's build(dynamic=...) those named, with no line `# snakehead: dynamic` in them; not the standard
@@ -707,6 +720,7 @@ def main() -> int:
     failed += object_collisions(args.snakehead)
     failed += invalid_utf8_source(args.snakehead)
     failed += dynamic_option(args.snakehead)
+    failed += metadata(args.snakehead)
     failed += interrupted_at_exit(args.snakehead)
     failed += interrupted_sleep(args.snakehead)
     failed += static_cxx(args.snakehead)

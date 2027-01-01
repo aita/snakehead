@@ -83,6 +83,9 @@ What is used, from where, and what was changed:
 - snakehead/stdlib/math.py: Modules/mathmodule.c (math_fsum, after Shewchuk and Raymond Hettinger's msum recipe; math_isqrt, Mark Dickinson's algorithm; math_isclose_impl; math_degrees_impl and math_radians_impl; the int functions' argument checks; the functions' docstrings). Changes: written in the Snakehead subset; fsum's partials in a list; isqrt over 64-bit ints, its last test without squaring; the int functions on 64-bit ints.
 - snakehead/stdlib/mimetypes.py: Lib/mimetypes.py. Changes: type annotations; a list of the two maps where CPython has a tuple; no Windows registry and no command line.
 - snakehead/stdlib/argparse.py: Lib/argparse.py (Author: Steven J. Bethard). Changes: compiled as dynamic code; no colour and no gettext; a few statements written another way.
+- snakehead/stdlib/warnings.py: Lib/_py_warnings.py. Changes: dynamic code; the compiler gives a call its place, as no frame can be asked; deprecated() of functions alone.
+- snakehead/stdlib/atexit.py: Modules/atexitmodule.c (docstrings). Changes: written in Python.
+- snakehead/stdlib/_importlib_metadata.py: Lib/importlib/metadata. Changes: dynamic code; one kind of distribution, a directory; no email package.
 - snakehead/stdlib/abc.py: Lib/abc.py (the docstrings of ABC and abstractmethod; Copyright 2007 Google, Inc. All Rights Reserved. Licensed to PSF under a Contributor Agreement). Changes: a Snakehead note where the module is narrower.
 - snakehead/stdlib/operator.py: Modules/_operator.c (the functions' docstrings). Changes: none.
 - snakehead/stdlib/statistics.py: Lib/statistics.py. Changes: written for floats, the exact sums with ints; NormalDist typed; a Snakehead note where the module is narrower.

@@ -1533,6 +1533,27 @@ int main_status(const BaseException* uncaught)
 
 }  // namespace
 
+namespace {
+fn<void()> exit_work;
+bool has_exit_work = false;
+void trace_exit_work(Tracer& t, void*) noexcept
+{
+    if (has_exit_work)
+        trace(t, exit_work);
+}
+#if defined(SNAKEHEAD_THREADS)
+[[maybe_unused]] const bool exit_work_rooted = (snakehead::add_module_roots(&trace_exit_work, nullptr), true);
+#else
+[[maybe_unused]] const bool exit_work_rooted = (snakehead::add_root_tracer(&trace_exit_work, nullptr), true);
+#endif
+}
+
+void at_exit(fn<void()> run) noexcept
+{
+    exit_work = stored_global(run);
+    has_exit_work = true;
+}
+
 int run_main(void (*body)(), int argc, char** argv)
 {
     return run_main(body, argc, argv, nullptr, 0);
@@ -1588,6 +1609,12 @@ int run_main(void (*body)(), int argc, char** argv, const Function* top, std::in
     // them at its end (SPEC.md 5.2 A8): the exception that ended the program is done with
     ctx().raised = nullptr;
     ctx().fault_object = nullptr;
+    if (has_exit_work && stopped() == Fatal::none) {
+        auto work = [] { exit_work(); };
+        (void)detail::enter_as(true, work);
+        ctx().raised = nullptr;
+        ctx().fault_object = nullptr;
+    }
     close_suspended_generators();
     status = finish_output(status);
     if (stopped() != Fatal::none)   // a fatal error inside a close: status 1, as every fatal error

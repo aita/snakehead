@@ -161,6 +161,13 @@ def sum_(iterable, /, start=0):
     return sum(iterable, start)
 
 
+def missing_(name, imported):
+    """A name that CPython's builtins do not have (compiler/ocaml/src/syntax/std_names.ml)."""
+    if imported:
+        raise ImportError(f"cannot import name {name!r} from 'builtins' (unknown location)")
+    raise AttributeError(f"module 'builtins' has no attribute {name!r}")
+
+
 def delegate_(it):
     """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
     if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)

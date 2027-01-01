@@ -53,6 +53,7 @@ let home twin n = match List.assoc_opt twin second_part with Some (second, ns) w
 (* A module's name as the program sees it: <class 'collections.Counter'>, not '_dyn_collections.Counter' *)
 let python_name m =
   let m = match List.find_opt (fun (_, (second, _)) -> second = m) second_part with Some (first, _) -> first | None -> m in
+  if m = "_importlib_metadata" then "importlib.metadata" else
   let n = String.length prefix in
   if m = "_dyn_slice" || m = "_dyn_ellipsis" || m = "_dyn_coroutines" || m = "_dyn_modules" || m = "snakehead_complex" || m = "snakehead_groups" then "builtins" else   (* (the built-in slice, Ellipsis, complex and exception groups) *)
   if String.starts_with ~prefix m && List.mem_assoc (String.sub m n (String.length m - n)) names then String.sub m n (String.length m - n) else m

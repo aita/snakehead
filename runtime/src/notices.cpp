@@ -103,6 +103,9 @@ R"notice(- snakehead/stdlib/heapq.py: Lib/heapq.py (original code by Kevin O'Con
 - snakehead/stdlib/math.py: Modules/mathmodule.c (math_fsum, after Shewchuk and Raymond Hettinger's msum recipe; math_isqrt, Mark Dickinson's algorithm; math_isclose_impl; math_degrees_impl and math_radians_impl; the int functions' argument checks; the functions' docstrings). Changes: written in the Snakehead subset; fsum's partials in a list; isqrt over 64-bit ints, its last test without squaring; the int functions on 64-bit ints.
 - snakehead/stdlib/mimetypes.py: Lib/mimetypes.py. Changes: type annotations; a list of the two maps where CPython has a tuple; no Windows registry and no command line.
 - snakehead/stdlib/argparse.py: Lib/argparse.py (Author: Steven J. Bethard). Changes: compiled as dynamic code; no colour and no gettext; a few statements written another way.
+- snakehead/stdlib/warnings.py: Lib/_py_warnings.py. Changes: dynamic code; the compiler gives a call its place, as no frame can be asked; deprecated() of functions alone.
+- snakehead/stdlib/atexit.py: Modules/atexitmodule.c (docstrings). Changes: written in Python.
+- snakehead/stdlib/_importlib_metadata.py: Lib/importlib/metadata. Changes: dynamic code; one kind of distribution, a directory; no email package.
 - snakehead/stdlib/abc.py: Lib/abc.py (the docstrings of ABC and abstractmethod; Copyright 2007 Google, Inc. All Rights Reserved. Licensed to PSF under a Contributor Agreement). Changes: a Snakehead note where the module is narrower.
 - snakehead/stdlib/operator.py: Modules/_operator.c (the functions' docstrings). Changes: none.
 - snakehead/stdlib/statistics.py: Lib/statistics.py. Changes: written for floats, the exact sums with ints; NormalDist typed; a Snakehead note where the module is narrower.
@@ -140,10 +143,10 @@ R"notice(- snakehead/stdlib/heapq.py: Lib/heapq.py (original code by Kevin O'Con
 - snakehead/stdlib/snakehead_sys.py: Python/sysmodule.c (the docstrings). Changes: type annotations; float_info is an object and not a tuple.
 - snakehead/stdlib/snakehead_glob.py: Lib/glob.py (_GlobberBase's behaviour). Changes: the selectors are one generator.
 - snakehead/stdlib/snakehead_pattern.py: Lib/fnmatch.py and Lib/glob.py (_translate's behaviour, and its functions). Changes: a pattern is a list of pieces, not a regular expression.
-- snakehead/stdlib/glob.py: Lib/glob.py. Changes: paths are strs; no dir_fd; matched without a regular expression; translate() takes its seps as a str.
-- snakehead/stdlib/shutil.py: Lib/shutil.py. Changes: type annotations; paths are strs or PathLike, a str given back; no archives, chown() or extended attributes; rmtree() in C.
 )notice",
-R"notice(- snakehead/stdlib/tempfile.py: Lib/tempfile.py. Changes: type annotations; names are strs; NamedTemporaryFile() gives a file that removes itself, not a wrapper; no SpooledTemporaryFile.
+R"notice(- snakehead/stdlib/glob.py: Lib/glob.py. Changes: paths are strs; no dir_fd; matched without a regular expression; translate() takes its seps as a str.
+- snakehead/stdlib/shutil.py: Lib/shutil.py. Changes: type annotations; paths are strs or PathLike, a str given back; no archives, chown() or extended attributes; rmtree() in C.
+- snakehead/stdlib/tempfile.py: Lib/tempfile.py. Changes: type annotations; names are strs; NamedTemporaryFile() gives a file that removes itself, not a wrapper; no SpooledTemporaryFile.
 - snakehead/stdlib/subprocess.py: Lib/subprocess.py, which has "Copyright (c) 2003-2005 by Peter Astrand <astrand@lysator.liu.se>. Licensed to PSF under a Contributor Agreement." Changes: type annotations; Popen is a class for text and one for bytes; the child is started and waited for by C of its own; no preexec_fn, user or groups.
 - snakehead/stdlib/pathlib.py: Lib/pathlib/__init__.py. Changes: type annotations; a Path is a Path on every system; its parts are read when it is made; no owner(), group(), from_uri(), is_reserved() or info.
 - snakehead/stdlib/stat.py: Lib/stat.py. Changes: type annotations; filemode()'s table written out; the flags of chflags() and of Windows' file attributes left out.
@@ -195,10 +198,10 @@ R"notice(- snakehead/stdlib/tempfile.py: Lib/tempfile.py. Changes: type annotati
 - snakehead/runtime/native/bz2.cpp: Modules/_bz2module.c (the loops over BZ2_bzCompress() and BZ2_bzDecompress(), the messages). Changes: C++; an error is a reply that the Python module raises.
 - snakehead/runtime/native/lzma.cpp: Modules/_lzmamodule.c (the loops over lzma_code(), which function makes each stream, the messages). Changes: C++; an error is a reply that the Python module raises; filters come as numbers.
 - snakehead/runtime/native/zstd.cpp: Modules/_zstd (the loops over ZSTD_compressStream2() and ZSTD_decompressStream(), how a dictionary is given to a stream, the messages). Changes: C++; an error is a reply that the Python module raises.
-- snakehead/runtime/native/output.hpp: Include/internal/pycore_blocks_output_buffer.h (the blocks' sizes). Changes: C++; one block of C's heap that grows.
-- snakehead/runtime/native/sqlite3.cpp: Modules/_sqlite (which SQLite call each step makes, the test for a second statement, the types a parameter may have, the messages). Changes: C++; one SQLite call a function, with errors as replies that the Python module raises.
 )notice",
-R"notice(- snakehead/runtime/native/socket.cpp: Modules/socketmodule.c (which system call each step makes, how a timeout is kept, the forms of an address). Changes: C++; one function for each operation, an error its number, which the Python module raises.
+R"notice(- snakehead/runtime/native/output.hpp: Include/internal/pycore_blocks_output_buffer.h (the blocks' sizes). Changes: C++; one block of C's heap that grows.
+- snakehead/runtime/native/sqlite3.cpp: Modules/_sqlite (which SQLite call each step makes, the test for a second statement, the types a parameter may have, the messages). Changes: C++; one SQLite call a function, with errors as replies that the Python module raises.
+- snakehead/runtime/native/socket.cpp: Modules/socketmodule.c (which system call each step makes, how a timeout is kept, the forms of an address). Changes: C++; one function for each operation, an error its number, which the Python module raises.
 - snakehead/runtime/native/ssl.cpp: Modules/_ssl.c (how each error is named, which calls are asked again, what of a certificate is shown). Changes: C++; one function for each operation, its errors numbers and texts, which the Python module raises.
 - snakehead/runtime/native/zlib.cpp: Modules/zlibmodule.c (the loops over deflate() and inflate(), the errors and their messages). Changes: C++; an error is a reply that the Python module raises.
 - snakehead/stdlib/_dyn_xml.py: Lib/xml/etree/ElementTree.py (iterparse() and the queue of XMLPullParser; Copyright (c) 1999-2008 by Fredrik Lundh). Changes: a class with __next__ in place of a generator.
@@ -397,7 +400,8 @@ between BeOpen and Licensee.  This License Agreement does not grant
 permission to use BeOpen trademarks or trade names in a trademark
 sense to endorse or promote products or services of Licensee, or any
 third party.  As an exception, the "BeOpen Python" logos available at
-http://www.pythonlabs.com/logos.html may be used according to the
+)notice",
+R"notice(http://www.pythonlabs.com/logos.html may be used according to the
 permissions granted on that web page.
 
 7. By copying, installing or otherwise using the software, Licensee
@@ -409,8 +413,7 @@ CNRI LICENSE AGREEMENT FOR PYTHON 1.6.1
 ---------------------------------------
 
 1. This LICENSE AGREEMENT is between the Corporation for National
-)notice",
-R"notice(Research Initiatives, having an office at 1895 Preston White Drive,
+Research Initiatives, having an office at 1895 Preston White Drive,
 Reston, VA 20191 ("CNRI"), and the Individual or Organization
 ("Licensee") accessing and otherwise using Python 1.6.1 software in
 source or binary form and its associated documentation.
@@ -641,14 +644,14 @@ https://github.com/hukkin/tomli
 ==============================================================================
 
 What is used, from where, and what was changed:
-- snakehead/stdlib/tomllib (__init__.py, _parser.py, _re.py): CPython 3.14's Lib/tomllib. Changes: compiled as dynamic code; the private functions without annotations; a plain dict for MappingProxyType; no lru_cache; TOMLDecodeError takes msg, doc and pos only.
+)notice",
+R"notice(- snakehead/stdlib/tomllib (__init__.py, _parser.py, _re.py): CPython 3.14's Lib/tomllib. Changes: compiled as dynamic code; the private functions without annotations; a plain dict for MappingProxyType; no lru_cache; TOMLDecodeError takes msg, doc and pos only.
 
 <MIT License>
 Copyright (c) 2021 Taneli Hukkinen
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
-)notice",
-R"notice(of this software and associated documentation files (the "Software"), to deal
+of this software and associated documentation files (the "Software"), to deal
 in the Software without restriction, including without limitation the rights
 to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 copies of the Software, and to permit persons to whom the Software is

@@ -26,7 +26,7 @@ $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, Ze
 reduce: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low, BaseException; may allocate: line 21 runs a dynamic operation, which may do anything
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low; may allocate: line 16 calls $init, which runs a dynamic operation, which may do anything (line 8)
 [../../stdlib/_dyn_builtins.py]
-delegate_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low, BaseException; may allocate: line 164 is a generator, whose call allocates its frame
+delegate_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low, BaseException; may allocate: line 171 is a generator, whose call allocates its frame
 [../../stdlib/_dyn_operator.py]
 add: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low; may allocate: line 56 runs a dynamic operation, which may do anything
 [dynamic_flow_wider.py]

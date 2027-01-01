@@ -79,17 +79,7 @@ let module_ (m : A.module_) : A.module_ =
           | _ -> x) e
       and at loc (e : A.expr) = Ctxmgr.map_expr (fun (x : A.expr) -> { x with loc }) e in
       (* (a hint in a string is read where its type is made, and has the alias's own) *)
-      let hint = Option.map (written 0) in
-      let arg (a : A.arg) = { a with annotation = hint a.annotation } in
-      let rec stmt (s : A.stmt) : A.stmt = match s.s with
-        | A.FunctionDef f ->
-          let a = f.fargs in
-          let fargs = { a with posonlyargs = List.map arg a.posonlyargs; args = List.map arg a.args; vararg = Option.map arg a.vararg;
-                               kwonlyargs = List.map arg a.kwonlyargs; kwarg = Option.map arg a.kwarg } in
-          { s with s = A.FunctionDef { f with fargs; returns = hint f.returns; body = List.map stmt f.body } }
-        | A.ClassDef c -> { s with s = A.ClassDef { c with cbody = List.map stmt c.cbody } }
-        | A.AnnAssign (t, h, v, simple) -> { s with s = A.AnnAssign (t, written 0 h, v, simple) }
-        | _ -> W.map_blocks (List.map stmt) s in
+      let stmt = Ctxmgr.map_hints (written 0) in
       let top (s : A.stmt) = match value s with
         | Some (n, _) when Hashtbl.mem aliases n ->
           { s with s = A.AnnAssign (A.mk (A.Name n) s.sloc, A.mk (A.Name "TypeAlias") A.no_loc, Some (A.mk (A.Name "Any") s.sloc), true) }

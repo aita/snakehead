@@ -40,7 +40,7 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   returned or assigned as a `T`, where CPython goes on ([types.md](types.md#t--any)).
 
 - The module `re` gives CPython 3.14's results, but for these: there is no `FutureWarning` ("Possible nested set")
-  and no `DeprecationWarning` (`count` and `maxsplit` by position), as there is no `warnings` module; `\N{NAME}`
+  and no `DeprecationWarning` (`count` and `maxsplit` by position), whatever the filters of `warnings` are; `\N{NAME}`
   in a pattern is a `PatternError`; the text is a `str` or a `bytes`, a `bytearray` is a compile-time error.
 
 - An int past 64 bits where CPython raises `OverflowError` for the C integer it does not fit:

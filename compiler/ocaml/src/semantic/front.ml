@@ -793,7 +793,7 @@ let key_now (u : unit_) =
                    hooks = List.sort compare (Hashtbl.fold (fun k v l -> (k, v) :: l) Dynamic.hooked []);
                    loops = List.sort compare (Hashtbl.fold (fun ((p, _, _) as k) () l -> if p = u.path then k :: l else l) Typed_loops.refused []);
                    dropped = Hashtbl.fold (fun (p, _) _ any -> any || p = u.path) Dropped_hints.dropped false;
-                   imports = Hashtbl.find_all Anys.type_imports u.path; patched = Syntax.Module_stores.of_module "re" } }
+                   imports = Hashtbl.find_all Anys.type_imports u.path; patched = Syntax.Module_stores.of_module "re" @ Syntax.Module_stores.of_module "warnings" } }
 
 let rec require st (u : unit_) (n : string) (loc : A.loc) : unit_ =
   let package_self = n = u.pyname && u.package = Some u.pyname in
@@ -1157,11 +1157,16 @@ and load_unit_anew ~again ~may st (u : unit_) =
         (* open(), input() and sys.stdin, which every module sees, are io's *)
         let parsed = if List.mem u.path !Syntax.Open_containers.files then Syntax.Open_containers.without_hints parsed else parsed in
         let parsed = if u.pyname <> "io" && u.pyname <> "snakehead_sys" then Syntax.Implicit_import.files ~allowed:!Stdmods.files_allowed parsed else parsed in
+        let parsed = if Stdmods.in_dir u.path then parsed else
+            Syntax.Decided_ifs.module_ ~dynamic:(is_dynamic st.dialects ~name:u.pyname u.path src parsed) ~standard:Stdmods.has parsed in
         let parsed = if Stdmods.in_dir u.path || in_loaded u.path then parsed else Syntax.Implicit_import.on_some_systems (Syntax.Network_names.module_ parsed) in
         let parsed = if Stdmods.in_dir u.path then parsed else
             let dynamic = is_dynamic st.dialects ~name:u.pyname u.path src parsed in
             let parsed = if dynamic then Syntax.Type_aliases.module_ parsed else parsed in
             Syntax.Complex_forms.module_ ~dynamic ~loaded:(in_loaded u.path) (Syntax.Except_star.module_ ~dynamic parsed) in
+        let parsed = if Stdmods.in_dir u.path then parsed else Syntax.Std_names.module_ ~dynamic:(is_dynamic st.dialects ~name:u.pyname u.path src parsed)
+            ~up:(List.length (String.split_on_char '.' u.pyname) - if Filename.basename u.path = "__init__.py" && not (String.ends_with ~suffix:"__init__" u.pyname) then 0 else 1) parsed in
+        let parsed = if Stdmods.in_dir u.path then parsed else Syntax.Warn_places.module_ ~file:u.display ~name:(if u.pyname = st.root_py then "__main__" else u.pyname) ~src parsed in
         let parsed = if Stdmods.in_dir u.path then parsed else Syntax.Place.expand ~pyname:u.pyname ~path:u.path parsed in
         (* (dataclasses' functions copy() values: the program's copy) *)
         let parsed = if in_loaded u.path || (!loaded <> None && u.pyname = "_dyn_dataclasses") then
@@ -1226,11 +1231,15 @@ and load_unit_anew ~again ~may st (u : unit_) =
       let ast = if dynamic && not (Stdmods.in_dir u.path) then Syntax.Globals_read.module_ @@ Syntax.Locals_read.module_ (Syntax.Function_attrs.module_ ~main:(u.pyname = st.root_py) ast) else ast in
       let ast = if dynamic && not (Stdmods.in_dir u.path) then Module_values.module_ ~path:u.path (Syntax.Sys_forms.module_ ast) else ast in
       let ast = if not dynamic then ast
-        else if Stdmods.in_dir u.path then (if u.pyname = "_dyn_re" then Syntax.Module_stores.settable ~md:"re" ~apart:true ast else ast)
+        else if Stdmods.in_dir u.path then (match u.pyname with
+            | "_dyn_re" -> Syntax.Module_stores.settable ~md:"re" ~apart:true ast
+            | "warnings" -> Syntax.Module_stores.settable ~md:"warnings" ~apart:false ast
+            | _ -> ast)
         else
           Syntax.Module_stores.with_flags @@ Syntax.Module_stores.calls
             ~own:(fun m -> find_file st m <> None && not (Stdmods.is_std_module m) && not (Hashtbl.mem st.units m))
-            ~std:(fun m n -> m = "re" && not (Hashtbl.mem st.units "_dyn_re") && List.mem n [ "compile"; "match"; "fullmatch"; "search"; "sub"; "subn"; "split"; "findall"; "finditer"; "escape" ])
+            ~std:(fun m n -> m = "warnings" && not (Hashtbl.mem st.units "warnings") && List.mem n [ "showwarning"; "formatwarning"; "filters"; "defaultaction"; "onceregistry" ]
+                             || m = "re" && not (Hashtbl.mem st.units "_dyn_re") && List.mem n [ "compile"; "match"; "fullmatch"; "search"; "sub"; "subn"; "split"; "findall"; "finditer"; "escape" ])
             (Syntax.Module_stores.settable ~md:u.pyname ~apart:false (Syntax.Coroutines.by_name ~names:(Syntax.Module_stores.of_module u.pyname) ast)) in
       if not dynamic then Syntax.Final_names.module_ ast;
       let ast = Syntax.New_types.module_ (if dynamic then ast else Syntax.Old_generics.module_ ast) in
@@ -2357,7 +2366,7 @@ let numbers_first st =
 let is_private_in (u : unit_) n =
   (match all_names u.ast.body with Some names -> not (List.mem n names) | None -> W.is_private n)
   && not (Context.kept_for_tests ~private_:(W.is_private n) n && not (Stdmods.in_dir u.path))
-  && not (Context.sets_for_loaded n) && not (Hashtbl.mem Types.opened (u.cname, n))
+  && not (Syntax.Module_stores.is_setter n) && not (Context.sets_for_loaded n) && not (Hashtbl.mem Types.opened (u.cname, n))
 
 (* The function of bisect or heapq that the function [n] is for objects ordered by a method of their
    class (stdlib/heapq.py) *)

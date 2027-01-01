@@ -1,0 +1,4 @@
+[tools]
+# none
+run = dynmetadata_lib:run
+x = a.b:c.d [e1, e2]

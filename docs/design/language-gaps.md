@@ -76,6 +76,8 @@ There is no event loop (`asyncio`): a program drives its coroutines and async ge
 | code that is no Python: assigning `__debug__`, `return` at the module's top under an `if`, `nonlocal` or `global` after a use or of a parameter, `yield` in an annotation | 26 | small |
 | the repr of a generator expression names a function the compiler made, not `<genexpr>` | 15 | small |
 | texts: "got multiple values" and "argument after *" without the function's name, "coroutine raised StopIteration", `all()` and `any()` | 10 | small |
+| `o.__dict__["run"] = f` where the class has a method `run`: `o.run()` calls the method | 0 | small |
+| an import of a standard module in an `if` that the program decides is made whether or not the branch runs | 0 | small |
 | `generator.close()` gives no value (3.13), a mapping pattern with one key twice, `bool(NotImplemented)`, a comprehension's name read before it is bound | 5 | small |
 
 ## Not supported, and nothing decided against it

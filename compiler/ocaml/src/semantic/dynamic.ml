@@ -1447,7 +1447,7 @@ let decorated_methods (body : A.stmt list) =
       | A.Attribute (_, ("setter" | "getter" | "deleter" as n)) -> n
       | _ -> "" in
     List.mem name [ "property"; "staticmethod"; "classmethod"; "abstractmethod"; "abstractproperty"; "setter"; "getter"; "deleter"; "override"; "final"; "overload";
-                    "cache"; "lru_cache"; "cached_property"; "contextmanager"; "asynccontextmanager"; "no_type_check"; "deprecated"; "noraise"; "noalloc"; "tag" ] in
+                    "cache"; "lru_cache"; "cached_property"; "contextmanager"; "asynccontextmanager"; "no_type_check"; "noraise"; "noalloc"; "tag" ] in
   let file = word (Filename.remove_extension (Filename.basename !path)) in
   let rec stmt (s : A.stmt) = match s.s with
     | A.ClassDef c ->

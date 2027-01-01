@@ -11748,6 +11748,19 @@ and init_sets_args (c : cls) =
         | Some b -> (match find_method b "__init__" with None -> true | Some _ -> init_sets_args b)
         | None -> false)
 
+(* An exception class of dynamic code whose __init__ takes *args, and may leave args to BaseException.__new__: the __init__ gives them itself first *)
+and gives_own_args (m : meth) =
+  m.mname = "__init__" && m.mast.fargs.vararg <> None && Hashtbl.mem Types.dynamic_mods m.mcls.cmod && subclass m.mcls Exceptions.base_exc
+and init_body (m : meth) =
+  if not (gives_own_args m) || init_sets_args m.mcls then m.mast.body
+  else
+    let loc = (match m.mast.body with s :: _ -> s.sloc | [] -> A.no_loc) in
+    let e k desc = A.mk desc { loc with A.col = loc.col + k } in
+    let self, firsts = match m.mast.fargs.posonlyargs @ m.mast.fargs.args with (self : A.arg) :: rest -> (self.name, rest) | [] -> ("self", []) in
+    let args = List.mapi (fun i (a : A.arg) -> e (i + 1) (a_name a.name loc).A.desc) firsts
+               @ [ e 0 (A.Starred (a_name (Option.get m.mast.fargs.vararg).name loc)) ] in
+    { A.s = A.Assign ([ e 0 (A.Attribute (a_name self loc, "args")) ], e 0 (A.Tuple args)); sloc = loc } :: m.mast.body
+
 (* A value kept in an exception's args, which the exception's text shows: a dataclass's __repr__ is
    generated where it can be *)
 and shown_in_args (x : expr) =
@@ -12144,7 +12157,12 @@ and construct fs loc (c : cls) args kws =
   let xs = fill_factories c params xs in
   let site = fresh_site () in
   Hashtbl.remove exception_sites site;   (* a site number an earlier run of the checker gave an exception *)
-  if subclass c Exceptions.base_exc && not (init_sets_args c) then begin
+  let own_args = match find_method c "__init__" with Some m -> gives_own_args m | None -> false in
+  if own_args && not (init_sets_args c) then
+    List.iter (fun (k : A.keyword) ->
+        if List.exists (fun p -> Some p.pname = k.arg && p.pkind = Positional) params then
+          error k.kloc "%s=... of an exception class whose __init__ takes *args is not supported yet: CPython's args leave it out; give it by its place" (Option.get k.arg)) kws;
+  if subclass c Exceptions.base_exc && not own_args && not (init_sets_args c) then begin
     (* the positional arguments are its args too (BaseException.__new__), boxed where it is made
        (Lexpr.ctor_call): the first k parameters' values. Where one cannot be boxed, args stay
        () and a warning says so (CPython would have them) *)
@@ -14034,6 +14052,21 @@ and super_init fs loc (st : A.stmt) =
     pre @ [ mk_stmt SuperInit loc ]
   | _ ->
   if not fs.in_init then error loc "super().__init__() is supported only in __init__";
+  let to_exception = match fs.self_cls with
+    | Some c when dynamic_now () && subclass c Exceptions.base_exc -> (match c.base with Some b -> b.cbuiltin || find_method b "__init__" = None | None -> false)
+    | _ -> false in
+  let spread_kws = List.filter (fun (k : A.keyword) -> k.arg <> Some Dynamic.bind_keyword) kws in
+  if to_exception && (List.exists (fun (a : A.expr) -> match a.desc with A.Starred _ -> true | _ -> false) args
+                      || spread_kws <> []) && List.for_all (fun (k : A.keyword) -> k.arg = None) spread_kws then begin
+    (* BaseException.__init__ of spread arguments: self.args = ( *args, ) *)
+    let e k desc = A.mk desc { loc with A.col = loc.col + k } in
+    let refused (k : A.keyword) =
+      let c = Option.get fs.self_cls in
+      { A.s = A.If (k.value, [ { A.s = A.Raise (Some (a_call (Hidden.builtin "TypeError") [ e 0 (A.Constant (A.Str (c.cname ^ "() takes no keyword arguments"))) ] loc), None); sloc = loc } ], []); sloc = loc } in
+    check_block fs (List.map refused spread_kws
+                    @ [ { A.s = A.Assign ([ e 0 (A.Attribute (a_name "self" loc, "args")) ], e 0 (A.Tuple args)); sloc = loc } ])
+  end
+  else
   let host_init b = match find_method b "__init__" with Some ({ mhost = Some _; _ } as m) -> Some m | _ -> None in
   match fs.self_cls with
   | Some ({ base = Some b; _ } as c) when host_init b <> None ->
@@ -17937,7 +17970,7 @@ and check_method menv (c : cls) (m : meth) : stmt list =
             soft_ops := saved_ops; soft_relaxed := saved_rel; rel in
           let body =
             try with_body_context menv (c.tparams @ m.mast.type_params)
-                  (fun () -> share_targets (check_block fs m.mast.body))
+                  (fun () -> share_targets (check_block fs (init_body m)))
             with e -> ignore (finish ()); raise e in
           (body, finish ()) in
         let constrained_of tps =
@@ -18086,7 +18119,7 @@ and monomorphise_method ?(discover = false) ?(keep = []) menv (c : cls) (m : met
           List.iter (fun (n, g) -> match g with Some g -> Hashtbl.replace menv.globals n g | None -> Hashtbl.remove menv.globals n) saved)
           (fun () ->
              let fs = make_scope ~function_scope:true menv ~self_cls:(Some self_cls) ~ret:msig.ret ~in_init:(m.mname = "__init__") ~gen_elt:None params m.mast.body in
-             with_body_context menv open_tps (fun () -> for_combination (fun () -> share_targets (check_block fs m.mast.body)))) in
+             with_body_context menv open_tps (fun () -> for_combination (fun () -> share_targets (check_block fs (init_body m))))) in
       let g = { m with msig; mbody = body; mast = { m.mast with type_params = keep } } in
       (List.map snd binding, g)) in
   Implicit.touch ();
@@ -18126,7 +18159,7 @@ and discover_fields menv (c : cls) (m : meth) (bindings : (string * ty) list lis
           List.iter (fun (n, g) -> match g with Some g -> Hashtbl.replace menv.globals n g | None -> Hashtbl.remove menv.globals n) saved)
         (fun () ->
            let fs = make_scope ~function_scope:true menv ~self_cls:(Some self_cls) ~ret:(subst m.msig.ret) ~in_init:true ~gen_elt:None params m.mast.body in
-           ignore (with_body_context menv [] (fun () -> for_combination (fun () -> share_targets (check_block fs m.mast.body)))));
+           ignore (with_body_context menv [] (fun () -> for_combination (fun () -> share_targets (check_block fs (init_body m))))));
       let rec drop k l = if k <= 0 then l else match l with [] -> [] | _ :: tl -> drop (k - 1) tl in
       (binding, drop (List.length saved_fields) c.fields)) bindings in
   c.fields <- saved_fields;
@@ -19513,7 +19546,7 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
       (* (a class's constant held in a variable of the module is as public as its class) *)
       let n = match Hashtbl.find_opt Class_consts.constant_of n with Some (c, _) -> c | None -> n in
       (* (a computed default is read where another module's call leaves the argument out) *)
-      Def_defaults.is_hidden n || Context.sets_for_loaded n || Hashtbl.mem Types.opened (mod_name, n) || (Context.kept_for_tests ~private_:(W.is_private n) n && not (Stdmods.is_std_module mod_name)) || (match all with Some names -> List.mem n names | None -> not (W.is_private n)) in
+      Def_defaults.is_hidden n || Syntax.Module_stores.is_setter n || Context.sets_for_loaded n || Hashtbl.mem Types.opened (mod_name, n) || (Context.kept_for_tests ~private_:(W.is_private n) n && not (Stdmods.is_std_module mod_name)) || (match all with Some names -> List.mem n names | None -> not (W.is_private n)) in
     let doc = W.docstring m.body in
     let closures, method_closures = !bodies in
     let init_fn, init_vars, init_closures = !init_result in

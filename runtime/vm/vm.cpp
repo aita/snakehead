@@ -1848,8 +1848,10 @@ void trace_frames(Tracer& t, Word* file, std::uint32_t used, const Frame* stack,
             trace_frame_generator(t, stack[fi]);
 #endif
 }
+Word exit_work{};   // what a program's end runs (snakehead::at_exit)
 void trace_register_file(Tracer& t, void*) noexcept
 {
+    mark_raw(t, exit_work);
     if (omitted_box.p != nullptr)
         t.edge(omitted_box.p);
     if (function_dicts.p != nullptr)
@@ -3285,6 +3287,7 @@ constexpr NativeEntry native_table[] = {
         close_dropped_now();   // (a generator dropped inside a try or a with: its cleanups run here)
         snakehead::detail::run_cleanups(false);
         *r = wp(nullptr); NE},
+    {"at_exit", NV(x) exit_work = a[0]; *r = wp(nullptr); NE},
     {"heap.freeze", NV(x)
         {
             const snakehead::detail::PauseTimer pause;
@@ -9843,6 +9846,17 @@ int run(Image* image, bool program)
         std::_Exit(interrupted ? snakehead::detail::interrupted_exit() : status);
     }
 #endif
+    if (program && exit_work.u != 0) {   // (atexit's: stdlib/atexit.py)
+        const Word work = exit_work;
+        exit_work.u = 0;
+        (void)call_value(work, nullptr, 0);
+        if (raised())
+            (void)take_raised();
+        if (stopped() != Fatal::none) {
+            restart();
+            return 2;
+        }
+    }
     // the generators left suspended where a cleanup waits: at a program's end all of them (after
     // the report, as CPython closes them once the traceback lets go of the frames); after a
     // REPL chunk the ones nothing reaches any more
