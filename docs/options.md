@@ -249,12 +249,14 @@ These are keys of `[build]`, and words of the comment at a file's top.
   Faster, and no longer Python's `int`. The register VM does not have it.
 - `threads = "racy"` removes the locks from a program that uses `threading`. A data race can then corrupt
   memory.
-- `fma = true` lets the C++ compiler compute `x * y + z` of floats, written in one expression, with one rounding, by the processor's
-  instruction for it. Faster, and the last digits differ from CPython's, which rounds twice on arm64 too; they then depend on the
-  processor and the C++ compiler too. Arm64 has
-  the instruction; on x86-64 write `cpu = "x86-64-v3"` in a profile as well. It counts for your own modules with type hints, compiled by clang
-  or MSVC: not for the standard modules, dynamic code, WebAssembly or the register VM, which round as CPython does. `math.fma(x, y, z)` rounds
-  once everywhere.
+- `fma = true` is for speed, and is off unless you write it: the results then differ from CPython's in the last digits. The C++ compiler may
+  compute `x * y + z` of floats, written in one expression, with one rounding, by the processor's instruction for it, where CPython rounds
+  twice, on every processor. What you get depends on the processor and the C++ compiler too. For one build: `--config build.fma=true`.
+  - It counts for your own modules with type hints, compiled by clang or MSVC. Arm64 has the instruction; on x86-64 write
+    `cpu = "x86-64-v3"` in a profile as well.
+  - It changes nothing in the standard modules, in dynamic code, on the register VM (with its JIT) and on WebAssembly, which round as
+    CPython does. With GCC it is an error.
+  - `math.fma(x, y, z)` rounds once everywhere, without it.
 
 ## The seed of the hashes
 
