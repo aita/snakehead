@@ -950,7 +950,8 @@ void trace_alternatives(Tracer& t, const std::variant<Ts...>& v, std::index_sequ
             // (these libraries keep the value at the start)
             const Object* o;
             std::memcpy(&o, static_cast<const void*>(&v), sizeof o);
-            t.mark(o);
+            if (o != nullptr)   // (the field itself: a moving collector rewrites it)
+                t.edge_at(const_cast<void*>(static_cast<const void*>(&v)), o);
             return;
         }
         ((!plain_reference<Ts> && v.index() == I ? trace(t, *std::get_if<I>(&v)) : void()), ...);
