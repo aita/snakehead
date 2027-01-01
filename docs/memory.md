@@ -977,7 +977,8 @@ default collector's time and memory; small programs that keep little took 1.3 ti
 - **Every function's C++ is checked** as it is made (`Moves` in `compiler/ocaml/src/lower/shadow.ml`): no local is read after a collection may have run that it was in no
   slot over, and no collection runs while a reference read from an object stands beside a call in one expression. `tests/moves_test.py` runs the check over all of `tests/cases` and the
   library it uses. The runtime's own C++ has no such check: what holds a reference over a safe point there has to keep it in a slot itself, or read it again.
-- **Once C has an address in the heap** (`ffi.from_buffer`) nothing is moved any more in that run.
+- **An object whose address C has** (what a cdata points to, a bytearray or an array that is lent) stays where it is. So does one that a table of the runtime
+  knows by its address; a new such table has to call `gc::keep_still()`.
 - The settings are those above; `SNAKEHEAD_GC_MOVE=0` leaves the moving out. `tests/corpus_test.py --gc-moving` collects every 2 KiB or so.
 
 Measurements, what had to change and what is left: [design/moving_young.md](design/moving_young.md).

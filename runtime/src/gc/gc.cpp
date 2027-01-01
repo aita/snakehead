@@ -417,7 +417,8 @@ struct Generations {
         char *cursor = nullptr, *limit = nullptr;
     } to[size_classes];
     std::vector<PageHeader *> sparse[size_classes];   /* pages with few old objects, which what is made goes into again */
-    std::vector<std::uintptr_t> stay;   /* the cells that stay for the words of the stack, sorted */
+    std::vector<std::uintptr_t> still;  /* addresses C was given since the last move: what is there stays, and is old after it */
+    std::vector<std::uintptr_t> stay;   /* the cells that stay for those, and for the words of the stack, sorted */
     std::uint64_t moves = 0, moved = 0, moved_bytes = 0, rooted = 0, loose = 0, loose_cells = 0;
     std::int64_t move_ns = 0, longest_move_ns = 0;
 #endif
@@ -1690,8 +1691,12 @@ void mark_range(Tracer &t, const void *lo, const void *hi, const Type *block) no
 #if defined(SNAKEHEAD_GC_MOVING)
 void keep_still(const void *p) noexcept
 {
-    if (Heap &h = *detail::current; h.records != nullptr && contains(h, p))
-        h.records->gen.moving = false;
+    Heap &h = *detail::current;
+    if (h.records == nullptr || !h.records->gen.moving || !contains(h, p))
+        return;
+    auto &still = h.records->gen.still;
+    if (still.empty() || still.back() != reinterpret_cast<std::uintptr_t>(p))
+        still.push_back(reinterpret_cast<std::uintptr_t>(p));
 }
 #endif
 

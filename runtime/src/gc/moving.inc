@@ -77,6 +77,23 @@ void close_old_runs(Records &r) noexcept
     }
 }
 
+/* The young cell that a is in, if any, stays where it is if it is reached (Generations::stay). */
+bool hold_cell(const Heap &h, Generations &g, std::uintptr_t a) noexcept
+{
+    if (detail::entry_of(reinterpret_cast<const void *>(a)) != h.state.id)
+        return false;
+    const std::uintptr_t base = a & ~(page_size - 1);
+    auto *pg = reinterpret_cast<PageHeader *>(base);
+    if (pg->kind != detail::PageKind::small || a < base + page_header)
+        return false;
+    const std::size_t i = detail::cell_index(pg, a - base - page_header);
+    if (i >= pg->cells || (pg->alloc[i >> 6] >> (i & 63) & 1) == 0 || (pg->mark[i >> 6] >> (i & 63) & 1) != 0)
+        return false;
+    pg->held_cells = 1;
+    g.stay.push_back(base + page_header + i * pg->cell);
+    return true;
+}
+
 #if defined(__clang__)
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wreserved-identifier"
@@ -142,18 +159,7 @@ void hold_for_stack(Heap &h, Records &r) noexcept
     (void)setjmp(registers);
     std::uintptr_t place = 0;
     const auto one = [&](std::uintptr_t a) {
-        if (detail::entry_of(reinterpret_cast<const void *>(a)) != h.state.id)
-            return;
-        const std::uintptr_t base = a & ~(page_size - 1);
-        auto *pg = reinterpret_cast<PageHeader *>(base);
-        if (pg->kind != detail::PageKind::small || a < base + page_header)
-            return;
-        const std::size_t i = detail::cell_index(pg, a - base - page_header);
-        if (i >= pg->cells || (pg->alloc[i >> 6] >> (i & 63) & 1) == 0 || (pg->mark[i >> 6] >> (i & 63) & 1) != 0)
-            return;
-        pg->held_cells = 1;
-        g.stay.push_back(base + page_header + i * pg->cell);
-        if (holders_found().on)
+        if (hold_cell(h, g, a) && holders_found().on)
             holders_found().of_cell.emplace(g.stay.back(), holders_found().at(place));
     };
     std::uintptr_t before = 0;
@@ -166,8 +172,6 @@ void hold_for_stack(Heap &h, Records &r) noexcept
         one(w);
         one(w - 1);
     }
-    std::sort(g.stay.begin(), g.stay.end());
-    g.stay.erase(std::unique(g.stay.begin(), g.stay.end()), g.stay.end());
     g.loose_cells += g.stay.size();
 }
 
@@ -215,6 +219,11 @@ void move_young(Heap &h, Records &r) noexcept
     }
     if (g.scan_stack)
         hold_for_stack(h, r);
+    for (const std::uintptr_t a : g.still)   /* (each object was made since the last move, or is old: marked) */
+        (void)hold_cell(h, g, a);
+    g.still.clear();
+    std::sort(g.stay.begin(), g.stay.end());
+    g.stay.erase(std::unique(g.stay.begin(), g.stay.end()), g.stay.end());
     for (const void *p : g.holders)
         trace_holder(h, r, p);
     g.holders.clear();
