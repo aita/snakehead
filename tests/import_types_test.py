@@ -5,7 +5,7 @@ statements at its end that import a module of the standard library and use it, a
     python tests/import_types_test.py [--every N] [--use NAME ...] [--only TEXT] [--jobs N] [--show]
 
 The modules are those whose code names attributes that it computes (argparse, copy, pickle, pprint, dataclasses ...), and some that
-bring much code. Of the dynamic programs of tests/cases, tests/flow, tests/corpus and tests/vm/cases a part is asked; --every 1
+bring much code. Three of the uses store by computed names into a class of their own: into what parse_args() fills, by an action, into the class. Of the dynamic programs of tests/cases, tests/flow, tests/corpus and tests/vm/cases a part is asked; --every 1
 takes them all, and is for the work on the inference (many minutes).
 """
 from __future__ import annotations
@@ -30,6 +30,36 @@ import argparse as _use_argparse
 _use_parser = _use_argparse.ArgumentParser()
 _use_parser.add_argument("--n", type=int, default=3)
 print(_use_parser.parse_args([]).n)
+""",
+    "namespace": """
+import argparse as _use_argparse
+class _UseNames:
+    def __init__(self):
+        self.n = 1
+_use_parser = _use_argparse.ArgumentParser()
+_use_parser.add_argument("--n", type=int)
+_use_names = _UseNames()
+_use_parser.parse_args(["--n", "3"], namespace=_use_names)
+print(_use_names.n)
+""",
+    "action": """
+import argparse as _use_argparse
+class _UseUpper(_use_argparse.Action):
+    def __init__(self, option_strings, dest, **kwargs):
+        super().__init__(option_strings, dest, **kwargs)
+    def __call__(self, parser, namespace, values, option_string=None):
+        setattr(namespace, self.dest, values.upper())
+_use_parser = _use_argparse.ArgumentParser()
+_use_parser.add_argument("--n", action=_UseUpper)
+print(_use_parser.parse_args(["--n", "a"]).n)
+""",
+    "class attribute": """
+class _UseSizes:
+    size = 1
+def _use_set(n, v):
+    setattr(_UseSizes, n, v)
+_use_set("si" + "ze", 2)
+print(_UseSizes.size)
 """,
     "copy": """
 import copy as _use_copy
@@ -89,9 +119,10 @@ import json as _use_base
 print(_use_base.loads("3").n)
 """]
 
-# These two do get the classes of a program: pickle may find any by its name and call it, and @dataclass is given a class, which counts as what may lead to
-# anything. So they are asked for by --use alone
-SHARE = ("pickle", "dataclasses")
+# The first two do get the classes of a program: pickle may find any by its name and call it, and @dataclass is given a class, which counts as what may lead to
+# anything. So they are asked for by --use alone. So are the three that have a class of their own and a setattr() by a computed name: it reaches that class alone,
+# but a program with one has no copies of its functions for constants and types (Const_params, Type_copies)
+SHARE = ("pickle", "dataclasses", "namespace", "action", "class attribute")
 # (the order in which names become Anys: with the import the functions that list(map(f, ...)) is given lose a hint one load later, and a class's with them)
 # (the first load ends with an error before the flow of types is asked, a decorator without hints and functools.partial, so that the flow never is:
 # a computed name of the module's may reach any method then)

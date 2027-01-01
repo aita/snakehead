@@ -57,7 +57,9 @@ let rec begins (e : A.expr) = match e.desc with
   | _ -> ""
 
 (* What is done where a name is computed, by the function that computes it and its arguments; where the names of an object are listed *)
-let computed : (string -> A.expr list -> A.loc -> unit) ref = ref (fun n _ l -> open_at (n ^ "() of a name that is computed") l)
+(* (setattr(o, n, v) reads nothing by the name: it may run a property's setter alone) *)
+let only_stores n args = n = "setattr" && List.compare_length_with args 3 = 0 && not (List.exists (fun (x : A.expr) -> match x.desc with A.Starred _ -> true | _ -> false) args)
+let computed : (string -> A.expr list -> A.loc -> unit) ref = ref (fun n args l -> if not (only_stores n args) then open_at (n ^ "() of a name that is computed") l)
 let listed : (string -> A.loc -> unit) ref = ref (fun n l -> open_at (n ^ ", which names an object's attributes") l)
 let with_rules ~computed:c ~listed:l f =
   let was = (!computed, !listed) in
@@ -161,7 +163,7 @@ let find ?(never_run = fun _ _ -> false) (units : unit_in list) : (string * A.lo
   let live = Hashtbl.create 256 and todo = Queue.create () in
   let use n = if not (Hashtbl.mem live n) then (Hashtbl.replace live n (); Queue.add n todo) in
   (* (what the standard modules name: methods. One that computes a name may call any, and so may `getattr(o, "visit_" + n)` each that begins so) *)
-  let any_method = ref false and prefixes = ref [] in
+  let any_method = ref false and prefixes = ref [] and any_setter = ref false and setters = Hashtbl.create 4 in
   let live_lib = Hashtbl.create 256 and live_std = Hashtbl.create 256 in
   let use_lib ~given n =
     if not (Hashtbl.mem live_std n) then (Hashtbl.replace live_std n (); Queue.add n todo);
@@ -184,6 +186,7 @@ let find ?(never_run = fun _ _ -> false) (units : unit_in list) : (string * A.lo
     if u.own then ()
     else if u.std then (if u.given && not !any_method then (any_method := true; again ()))
     else match args with
+      | _ when only_stores n args -> if not !any_setter then (any_setter := true; again ())
       | [ _; x ] | [ _; x; _ ] when begins x <> "" -> if not (List.mem (begins x) !prefixes) then (prefixes := begins x :: !prefixes; again ())
       | _ -> open_at (n ^ "() of a name that is computed") l in
   let list u n l = if u.own then () else if u.std && not (List.mem n [ "globals"; "locals"; "eval"; "exec"; "find_type" ]) then (if u.given && not !any_method then (any_method := true; again ()))
@@ -205,6 +208,7 @@ let find ?(never_run = fun _ _ -> false) (units : unit_in list) : (string * A.lo
               end) u.ast.body
         else begin
           let own protocol cls (s : A.stmt) (f : A.funcdef) =
+            if List.exists (fun (d : A.expr) -> match d.desc with A.Attribute (_, "setter") -> true | _ -> false) f.decorators then Hashtbl.replace setters f.fname ();
             if protocol || f.fname = Syntax.Iterclass.iterate_name || special f.fname && f.fname <> "__init__" && cls = None || List.mem f.fname called_by_runtime
                || not (List.for_all plain_decorator f.decorators) then (use f.fname; false)
             else if u.own || (match cls with Some c -> Hashtbl.mem computing c | None -> false) then (use f.fname; false)
@@ -221,7 +225,8 @@ let find ?(never_run = fun _ _ -> false) (units : unit_in list) : (string * A.lo
     List.iter (fun fn -> Hashtbl.add by (match fn.cls with Some c when unnamed fn.name -> c | _ -> fn.name) fn) !fns;
     (* (a method that only a standard module names: what is given to one says whether any calls it, where that is known) *)
     let by_lib fn = (!any_method || Hashtbl.mem live_lib fn.name) && not fn.std && not (never_run (fst fn.place) (snd fn.place)) in
-    let lives fn = fn.cls <> None && not (unnamed fn.name) && by_lib fn || List.exists (fun prefix -> String.starts_with ~prefix fn.name) !prefixes || match fn.cls with
+    let lives fn = fn.cls <> None && not (unnamed fn.name) && by_lib fn || List.exists (fun prefix -> String.starts_with ~prefix fn.name) !prefixes
+                   || !any_setter && fn.cls <> None && Hashtbl.mem setters fn.name || match fn.cls with
       | Some c when unnamed fn.name -> Hashtbl.mem live c || fn.std && Hashtbl.mem live_std c
       | None when not fn.std -> Hashtbl.mem live fn.name
       | _ -> Hashtbl.mem live fn.name || fn.std && Hashtbl.mem live_std fn.name in

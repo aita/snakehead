@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: MIT
-"""Random programs of dynamic code that read and store attributes in the less usual ways, against CPython.
+"""Random programs of dynamic code that read and store attributes in the less usual ways, or through a library, against CPython.
 
     python tests/open_forms_random_test.py [--seeds A:B] [--cpp] [--keep DIR]
 
 `setattr(C, n, v)` of a class by a computed name, `o.__setattr__(n, v)`, `o.__getattribute__(n)` and `object.`'s, `getattr(*a)`, `locals()`: each was a
-program that the flow of types did not follow at all (docs/design/flow-types.md, 22). Now each reaches the classes that it may be asked of. The classes have
+program that the flow of types did not follow at all (docs/design/flow-types.md, 22). Some go through dataclasses, pickle, copy and functools. Now each reaches the classes that it may be asked of. The classes have
 fields, class attributes and methods of one type each, and most objects stay where they are followed, so that a store that is missed is a type
 too narrow: a TypeError or another value here. The register VM runs each; with --cpp the C++ path too.
 """
@@ -17,6 +17,28 @@ import sys
 from stored_methods_random_test import main
 
 HEAD = '''# snakehead: dynamic
+import copy
+import functools
+import pickle
+from dataclasses import dataclass, field
+
+
+@dataclass
+class Rec:
+    size: object
+    text: str = "r"
+    items: list = field(default_factory=list)
+
+    def both(self):
+        return [self.size, self.text]
+
+
+@dataclass(order=True, frozen=True)
+class Pair:
+    size: int
+    rate: float = 0.5
+
+
 def joined(*parts):
     return "".join(parts)
 
@@ -78,6 +100,10 @@ def program(seed: int) -> str:
             f"print({o}.__getattribute__({name}))", f"print(object.__getattribute__({o}, {name}))", f"print(getattr(*({o}, {name})))", f"print(getattr(*({o}, {name}, 7)))",
             f"print(hasattr(*[{o}, {name}]))", f"x{step} = {o}.__getattribute__({name})\n    if isinstance(x{step}, list): x{step}.append(5)",
             f"x{step} = getattr(*({o}, {name}))\n    if isinstance(x{step}, list): x{step}.append('five')",
+            f"rec = Rec(k{i})\n    rec.size.{n} = {v}\n    print(rec.text, rec.both()[0] is k{i})", f"rec = Rec({v}, 'q', [k{i}])\n    rec.items[0].{n} = {v}\n    print(rec.both())",
+            f"print(Pair(1, 2.5) < Pair(2), Pair(3) == Pair(3, 0.25))", f"print(Rec({v}), repr(Pair(4)))", f"setattr(passes(Rec(k{i})).size, {name}, {v})",
+            f"c{step} = copy.copy({o})\n    setattr(c{step}, {name}, {v})\n    c{step}.show()", f"c{step} = pickle.loads(pickle.dumps({o}))\n    setattr(c{step}, {name}, {v})\n    c{step}.show()",
+            f"print(pickle.loads(pickle.dumps(Rec({v}, 'p'))))", f"functools.partial(setattr, {o}, {name})({v})", f"functools.reduce(lambda a, b: setattr(a, b, {v}) or a, [{name}], k{i})",
             f"print(add(k{i}.__getattribute__('of_' + {n!r})(), 1))", f"print(names{step}(k{i}, {v}))", f"print(names{step}(4, 2))",
         ])
         if "names" in form:

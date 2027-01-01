@@ -204,6 +204,7 @@ type state = {
   put : (key, gone) Hashtbl.t;   (** what the program's own statements put into a container, by its place itself: one that has left holds anything *)
   aliased : (int, unit) Hashtbl.t;   (** the containers that are in a place that holds anything: more may be put into them there *)
   active : (string, unit) Hashtbl.t;   (** the standard modules that some object of the program may come to *)
+  lib_of : (int, string list) Hashtbl.t;   (** the standard modules that an object of a class of the program may come to, where it is known which classes' do (reach_of); the sets above and below are of those where it is not *)
   mutable lib_read_any : bool; mutable lib_store_any : bool;   (** ... one that reads, stores attributes by names that it computes *)
   inert : (string * A.loc, unit) Hashtbl.t;   (** arguments that are a built-in or a library's function or class: `type=int` *)
   stars : (int, string list) Hashtbl.t;   (** the classes of whose objects attributes are stored by a name that is computed: what those names begin with. -1: of what may be anything *)
@@ -373,6 +374,13 @@ let action_names = [ "option_strings"; "dest"; "nargs"; "const"; "default"; "typ
 (* ... and those that its module's code reads of one *)
 let read_of_action n = match Hashtbl.find_opt (s ()).uses "argparse" with Some x -> Hashtbl.mem x.reads n | None -> false
 
+(* What the standard modules do with the objects of the class *)
+let libs_of c = let s = s () in List.filter_map (fun m -> Hashtbl.find_opt s.uses m) (Option.value (Hashtbl.find_opt s.lib_of c) ~default:[])
+let any_lib c = let s = s () in Hashtbl.mem s.left c || Hashtbl.mem s.strange c
+let read_by_lib c n =
+  let s = s () in
+  (s.lib_read_any || Hashtbl.mem s.lib_reads n) && any_lib c || List.exists (fun (x : uses) -> x.reads_any || Hashtbl.mem x.reads n) (libs_of c)
+
 let nested b n =
   let k = cls_of b in
   let q = k.cdef.cname ^ "." ^ n in
@@ -393,6 +401,9 @@ let rec add ?(def = false) ?(quiet = false) ?(by_name = false) ?(placed = false)
    | _ -> ());
   (match k with Elem g when not by_name && Hashtbl.mem (s ()).spread g -> add ~quiet:true (Rest g) v | _ -> ());
   (match k with
+   | Field (c, _, n) when not quiet ->
+     let s = s () and k = Field (c, 0, n) in
+     note_gone (match Hashtbl.find_opt s.put k with Some g -> g | None -> let g = { what = S.empty; any = false } in Hashtbl.replace s.put k g; g) v
    | (Elem g | Dkey g | Item (g, _)) when not quiet ->
      let s = s () in
      let o = whole_site g in
@@ -405,7 +416,7 @@ let rec add ?(def = false) ?(quiet = false) ?(by_name = false) ?(placed = false)
   let v = match k with
     | (Field (_, _, n) | Cattr (_, n)) when Hashtbl.mem (s ()).wild_read n -> leave v; v
     | Field (c, _, _) when Hashtbl.mem (s ()).any_dict c -> leave v; v
-    | Field (c, _, n) when ((s ()).lib_read_any || Hashtbl.mem (s ()).lib_reads n) && (Hashtbl.mem (s ()).left c || Hashtbl.mem (s ()).strange c) -> leave v; v
+    | Field (c, _, n) when read_by_lib c n -> leave v; v
     | Field (c, _, n) when (cls_of c).action && read_of_action n -> leave v; v
     | Field (c, _, n) when asked_by_any () && read_so c n && in_any c -> mix v; v
     | Cattr _ when Hashtbl.mem (s ()).leaky k -> leave v; v
@@ -723,24 +734,26 @@ and lib_uses c =
   let s = s () in
   let k = cls_of c in
   let action = k.action in
-  let reads n = s.lib_read_any || Hashtbl.mem s.lib_reads n || action && read_of_action n in
-  if not k.opaque && (action || s.lib_read_any || s.lib_store_any || Hashtbl.length s.lib_reads > 0) then
+  let libs = libs_of c and anywhere = any_lib c in
+  let reads n = read_by_lib c n || action && read_of_action n in
+  let store_any = anywhere && s.lib_store_any || List.exists (fun (x : uses) -> x.stores_any) libs in
+  let stores = (if anywhere then [ s.lib_stores ] else []) @ List.map (fun (x : uses) -> x.stores) libs in
+  if not k.opaque && (action || libs <> [] || s.lib_read_any || s.lib_store_any || Hashtbl.length s.lib_reads > 0) then
     List.iter (fun b ->
         let k = cls_of b in
         let run n m = let f = fn_of m in
           if f.kind <> Static then give m (self_name f) (one (match f.kind with Class_method -> Cls c | _ -> Obj (c, 0)));
           ignore n; open_fn ~self:false m in
         Hashtbl.iter (fun n m -> if reads n then run n m) k.methods;
-        Hashtbl.iter (fun n m -> if s.lib_store_any || Hashtbl.mem s.lib_stores n then run n m) k.setters;
+        Hashtbl.iter (fun n m -> if store_any || List.exists (fun t -> Hashtbl.mem t n) stores then run n m) k.setters;
         Hashtbl.iter (fun n () ->
             let key = Cattr (b, n) in
             if reads n && not (Hashtbl.mem s.leaky key) then (Hashtbl.replace s.leaky key (); leave (place key).v)) k.binds;
         if b = c then begin
           (* (what argparse gives an action is anything as it is: not_followed) *)
-          Hashtbl.iter (fun n () -> if not (k.action && List.mem n action_names) then add (Field (c, 0, n)) Top) s.lib_stores;
-          Hashtbl.iter (fun n () -> List.iter (function Field (d, _, _) as key when d = c -> leave (place key).v | _ -> ()) (Hashtbl.find_all s.named n)) s.lib_reads;
-          if s.lib_read_any || action then Hashtbl.iter (fun key (p : place) -> match key with Field (d, _, n) when d = c && reads n -> leave p.v | _ -> ()) (Hashtbl.copy s.places);
-          if s.lib_store_any then star c "" Top
+          List.iter (Hashtbl.iter (fun n () -> if not (k.action && List.mem n action_names) then add ~quiet:true (Field (c, 0, n)) Top)) stores;
+          Hashtbl.iter (fun key (p : place) -> match key with Field (d, _, n) when d = c && reads n -> leave p.v | _ -> ()) (Hashtbl.copy s.places);
+          if store_any then star ~quiet:true c "" Top
         end) k.mro
 
 (* A class whose object is not followed any more, in a program that calls what may be anything: that may be the
@@ -752,12 +765,12 @@ and made_by_any c =
                   (Hashtbl.find_all (cls_of b).methods "__init__" @ List.filter (fun m -> (fn_of m).kind = Plain) (Hashtbl.find_all (cls_of b).methods "__call__"))) k.mro
 
 (* Of the objects of the class [c] attributes are stored by names that are computed, each of which begins with [prefix]: a field of any such name holds [v] too *)
-and star c prefix v =
+and star ?(quiet = false) c prefix v =
   let s = s () in
   let known = Option.value (Hashtbl.find_opt s.stars c) ~default:[] in
   let key p = if c < 0 then Wild ("*" ^ p) else Field (c, 0, "*" ^ p) in
   if not (List.mem prefix known) then (Hashtbl.replace s.stars c (prefix :: known); Hashtbl.iter (fun id () -> enqueue id) (place (key "*")).readers);
-  add (key prefix) v
+  add ~quiet (key prefix) v
 (* ... what such a store may have put there under the name [n] *)
 and named_later c n =
   let s = s () in
@@ -4141,7 +4154,7 @@ and stmt ctx (st : A.stmt) =
            if Hashtbl.mem s.wild_read d.fname || k_.opaque || of_enum || (k = Setter && Hashtbl.mem s.wild_stored d.fname) then open_fn ~self:true id;
            (* (an object of the class is there already: an Enum's members, which its body makes before its methods) *)
            if k_.made then made ~again:true c;
-           if Hashtbl.mem s.left c || Hashtbl.mem s.strange c then (lib_uses c; operated c) else if k_.action then lib_uses c;
+           if Hashtbl.mem s.left c || Hashtbl.mem s.strange c then (lib_uses c; operated c) else if k_.action || Hashtbl.mem s.lib_of c then lib_uses c;
            if in_any c then read_computed c
          end
        | _, None -> decorated ctx d.decorators (one (Fn id)); given_any (); open_fn ~self:true id; (match resolve ctx d.fname with Place k -> add k Top | Builtin _ -> ())
@@ -4277,8 +4290,22 @@ and class_def ctx (st : A.stmt) (c : A.classdef) =
          | _ -> above "*");
         leave v; opaque := true; k.raised_ <- true) c.bases;
   (match linearise cid k.bases with Some m -> k.mro <- m | None -> opaque := true);
+  (* (what @dataclass writes does nothing but with the objects' own fields, which hold what has gone; and it gives the class itself) *)
+  let of_dataclass (d : A.expr) =
+    let rec named (d : A.expr) = match d.desc with
+      | A.Call (f, _, _) -> named f
+      | A.Name n -> (match resolve ctx n with
+          | Builtin x -> x = "dataclass"   (* (the compiler's own module) *)
+          | Place (Glob (m, x)) -> (x = "dataclass" || String.ends_with ~suffix:".dataclass" x) && (match Hashtbl.find_opt s.by_cname m with Some v -> v.std && List.mem v.py [ "dataclasses"; "_dyn_dataclasses" ] | None -> false)
+          | _ -> false)
+      | A.Attribute ({ desc = A.Name "dataclasses"; _ }, "dataclass") -> resolve ctx "dataclasses" <> Builtin "dataclasses" || W.binding_sites u.ast.body "dataclasses" = 0
+      | _ -> false in
+    transparent d || named d in
+  let data = (c.keywords = [] && c.cdecorators <> [] && List.for_all of_dataclass c.cdecorators && k.bases = [] && not k.outside
+             && List.for_all (fun (b : A.expr) -> b.desc = A.Name "object") c.bases
+             && not (List.exists (fun n -> Hashtbl.mem k.binds n && not (n = "__slots__" && slots c <> None)) unfollowed)) in
   if !opaque && not k.opaque then begin
-    given_any ();   (* (its base's or its decorator's code has its objects) *)
+    if not data then given_any ();   (* (its base's or its decorator's code has its objects) *)
     if k.excs <> [] then k.raised_ <- true;
     k.opaque <- true;
     k.mro <- [ cid ];
@@ -4292,14 +4319,14 @@ and class_def ctx (st : A.stmt) (c : A.classdef) =
   if was <> (k.mro, k.outside, k.opaque, k.action) then begin
     touch (Shape cid); touch (Shape (-1));
     if k.made then made ~again:true cid;
-    if Hashtbl.mem s.left cid || Hashtbl.mem s.strange cid then (lib_uses cid; operated cid);
+    if Hashtbl.mem s.left cid || Hashtbl.mem s.strange cid then (lib_uses cid; operated cid) else if Hashtbl.mem s.lib_of cid then lib_uses cid;
     if k.any_makes then open_cls cid;
     if in_any cid then read_computed cid
   end;
   let inner = { ctx with in_cls = Some cid } in
   stmts inner c.cbody;
   List.iter (fun n -> if Hashtbl.mem k.binds n && (Hashtbl.find_all k.methods n = [] || not (empty (get1 (Cattr (cid, n))))) then add (compared n) Top) comparisons;
-  (match resolve ctx c.cname with Place p -> add p (if k.opaque then Top else one (Cls cid)) | Builtin _ -> ())
+  (match resolve ctx c.cname with Place p -> add p (if k.opaque && not data then Top else one (Cls cid)) | Builtin _ -> ())
 
 (* The top of a standard module: its functions by their hints, its classes and variables unknown *)
 let rec std_top ctx (b : A.stmt list) =
@@ -4629,7 +4656,7 @@ let takes m n =
 let reach_of ?(through = false) py : (int, unit) Hashtbl.t option =
   let s = s () in
   let feeders = Option.value (Hashtbl.find_opt s.feeders py) ~default:[ py ] in
-  let found = Hashtbl.create 8 and seen = Hashtbl.create 32 in
+  let found = Hashtbl.create 8 and seen = Hashtbl.create 32 and modules = Hashtbl.create 4 in
   let exception Any in
   let anything () = if not through then raise Any in
   let whole a = match whole_atom a with Fn f -> Fn (fn_of f).orig | Bound (c, _, f) -> Bound (c, 0, (fn_of f).orig) | Bound_cls (c, f) -> Bound_cls (c, (fn_of f).orig) | a -> a in
@@ -4660,7 +4687,13 @@ let reach_of ?(through = false) py : (int, unit) Hashtbl.t option =
         let k = cls_of c in
         Hashtbl.replace found c ();
         if k.opaque then anything ();
-        Hashtbl.iter (fun k (p : place) -> match k with Field (d, _, _) when d = c -> value p.v | Cattr (d, _) when List.mem d (cls_of c).mro -> value p.v | _ -> ()) (Hashtbl.copy s.places);
+        Hashtbl.iter (fun k (p : place) -> match k with Cattr (d, _) when List.mem d (cls_of c).mro -> value p.v | _ -> ()) (Hashtbl.copy s.places);
+        (* (what the program's statements put into its fields; what a standard module that it came to did is among what that one is given) *)
+        Hashtbl.iter (fun k g -> match k with Field (d, _, _) when d = c -> gone g | _ -> ()) (Hashtbl.copy s.put);
+        if any_lib c && (s.lib_store_any || Hashtbl.length s.lib_stores > 0) then anything ();
+        List.iter (fun m -> match Hashtbl.find_opt s.uses m with
+            | Some x when (x.stores_any || Hashtbl.length x.stores > 0) && not (Hashtbl.mem modules m) -> module_ m
+            | _ -> ()) (Option.value (Hashtbl.find_opt s.lib_of c) ~default:[]);
         if k.below_list then atom (Lst (own_items c 0));
         List.iter (fun b -> Hashtbl.iter (fun _ m -> gives m) (cls_of b).methods) k.mro
       | Fn f | Bound (_, _, f) | Bound_cls (_, f) -> gives f
@@ -4669,12 +4702,15 @@ let reach_of ?(through = false) py : (int, unit) Hashtbl.t option =
       | Tup (g, n) -> container g (List.init n (fun i -> Item (whole_site g, i)))
       | Meth (a, _) -> atom a
       | Int | Float | Bool | Str | Bytes | Barr | Arr _ | None_ | Range | Exc _ | Not_impl | Std _ -> ()
-    end in
-  try
-    if List.exists (fun m -> match Hashtbl.find_opt s.units m with Some u -> unseen_calls u && imported_by_program m | None -> false) feeders then anything ();
+    end
+  and module_ m =
+    Hashtbl.replace modules m ();
     List.iter (fun m ->
         Option.iter gone (Hashtbl.find_opt s.given m);
-        if Hashtbl.mem s.outs m then (gone s.to_any; Hashtbl.iter (fun n x -> if takes m n then gone x) s.to_named)) feeders;
+        if Hashtbl.mem s.outs m then (gone s.to_any; Hashtbl.iter (fun n x -> if takes m n then gone x) s.to_named)) (Option.value (Hashtbl.find_opt s.feeders m) ~default:[ m ]) in
+  try
+    if List.exists (fun m -> match Hashtbl.find_opt s.units m with Some u -> unseen_calls u && imported_by_program m | None -> false) feeders then anything ();
+    module_ py;
     for c = 0 to s.ncls - 1 do
       if List.exists (fun m -> m = "*" || List.mem m feeders) (cls_of c).above_std then begin
         Hashtbl.replace found c ();
@@ -4767,10 +4803,20 @@ let parsers_astray () =
   end
 let wake () =
   let s = s () in
+  let classes = ref [] in
   let fresh = Hashtbl.fold (fun m _ l -> if Hashtbl.mem s.active m then l else
                                match reach_of m with
+                               | None -> m :: l
+                               | Some found ->
                                  (* (what argparse does with its actions is followed by itself: acts, lib_uses) *)
-                                 | Some found when Hashtbl.fold (fun c () all -> all && (cls_of c).action) found true -> l | _ -> m :: l) s.uses [] in
+                                 Hashtbl.iter (fun c () ->
+                                     let known = Option.value (Hashtbl.find_opt s.lib_of c) ~default:[] in
+                                     if not (List.mem m known || m = "argparse" && (cls_of c).action) then begin
+                                       if !why then prerr_endline (Printf.sprintf "flow: an object of %s may come to %s" (cls_of c).cdef.cname m);
+                                       Hashtbl.replace s.lib_of c (m :: known);
+                                       if not (List.mem c !classes) then classes := c :: !classes
+                                     end) found;
+                                 l) s.uses [] in
   List.iter (fun m ->
       Hashtbl.replace s.active m ();
       let x = Hashtbl.find s.uses m in
@@ -4788,7 +4834,8 @@ let wake () =
       if x.stores_any then s.lib_store_any <- true) fresh;
   if fresh <> [] then
     for c = 0 to s.ncls - 1 do if Hashtbl.mem s.left c || Hashtbl.mem s.strange c || (cls_of c).action then lib_uses c done;
-  fresh <> []
+  List.iter lib_uses !classes;
+  fresh <> [] || !classes <> []
 
 (* The program's sets: every module's top is run, then what it reaches until nothing changes *)
 let solve1 ?(limit = max_int) (units : unit_in list) =
@@ -4798,7 +4845,7 @@ let solve1 ?(limit = max_int) (units : unit_in list) =
   List.iter (fun (u : unit_in) -> if u.std then Hashtbl.replace uses u.py (uses_once u)) units;
   let lib_reads = Hashtbl.create 64 and lib_stores = Hashtbl.create 16 in
   let s = { uses; feeders = feeders units uses; given = Hashtbl.create 8; outs = Hashtbl.create 8; parsed_out = false; parser_out = false; parsed_to = Hashtbl.create 4; dests = Hashtbl.create 8; parse_out = false; filled = Hashtbl.create 2; act_dests = Hashtbl.create 2; class_stars = Hashtbl.create 2; made_bare = lazy (List.exists (fun (u : unit_in) -> not u.std && begin let found = ref false in exprs_in (fun e -> match e.desc with A.Attribute (_, "__new__") | A.Constant (A.Str "__new__") -> found := true | _ -> ()) u.ast.body; !found end) units); to_any = { what = S.empty; any = false }; to_named = Hashtbl.create 32; raised = { what = S.empty; any = false }; put = Hashtbl.create 64; aliased = Hashtbl.create 16;
-            active = Hashtbl.create 8; lib_read_any = false; lib_store_any = false; inert = Hashtbl.create 32; stars = Hashtbl.create 4; named_reads = Hashtbl.create 4; computed_at = Hashtbl.create 4; any_reads = []; any_dict = Hashtbl.create 4; only_reads = []; only_stores = []; only_dicts = []; globals_out = Hashtbl.create 2; catches = false;
+            active = Hashtbl.create 8; lib_of = Hashtbl.create 8; lib_read_any = false; lib_store_any = false; inert = Hashtbl.create 32; stars = Hashtbl.create 4; named_reads = Hashtbl.create 4; computed_at = Hashtbl.create 4; any_reads = []; any_dict = Hashtbl.create 4; only_reads = []; only_stores = []; only_dicts = []; globals_out = Hashtbl.create 2; catches = false;
             deep_copies = false; copied = false; lib_reads; lib_stores; copies_plainly = not (List.exists (fun (u : unit_in) -> not u.std && says_copies u) units); units = Hashtbl.create 16; by_cname = Hashtbl.create 16; tops = Hashtbl.create 16; places = Hashtbl.create 1024;
             fns = [||]; nfns = 0; fn_at = Hashtbl.create 256; classes = [||]; ncls = 0; cls_at = Hashtbl.create 64;
             sites = Hashtbl.create 256; nsites = 0; todo = Queue.create (); wild_read = Hashtbl.create 16; wild_stored = Hashtbl.create 16;
