@@ -203,7 +203,8 @@ void main()
 {
     SNK_DEF("main", 74, void);
     SNK_ROOTS((py::stack<D>) d_obj, (py::stack<D>) d_obj_1, (py::stack<D>) d_obj_2, (K*) a, (K*) b,
-            (K*) c, (Int) index_1, (dict<K*, Int>) d, (set<K*>) s, (list<K*>) ks);
+            (K*) c, (Int) index_1, (dict<K*, Int>) d, (set<K*>) s, (list<K*>) ks, (K*) tmp_7,
+            (K*) item_1);
 
     py::stack<D> d_obj;  SNK_KEEP(d_obj);
     py::stack<D> d_obj_1;  SNK_KEEP(d_obj_1);
@@ -324,8 +325,8 @@ void main()
     } SNK_END_TRY
     SNK_TRY {
         // L140: print(min(ks))
-        K* tmp_7 = py::list_min_less(ks, lambda_closure_1{});  SNK_CHECK(140); SNK_GC_WITH(tmp_7);
-        str _str_2 = tmp_7->str_();  SNK_CHECK(140);
+        K* tmp_7 = py::list_min_less(ks, lambda_closure_1{});  SNK_KEEP(tmp_7); SNK_CHECK_GC(140);
+        str _str_2 = tmp_7->str_();  SNK_DROP(tmp_7); SNK_CHECK(140);
         py::print(_str_2);  SNK_CHECK_GC(140);
     } SNK_EXCEPT(Bad, e) {
         py::print("min", py::text_of_exception(e));  SNK_CHECK_GC(142);
@@ -362,8 +363,8 @@ void main()
     py::print(d);  SNK_DROP(d); SNK_CHECK_GC(157);
     // L158: print(ks[0], end="; ")
     K* item_1 = nullptr;
-    SNK_REQUIRE(ks.item(0, item_1), 158);  SNK_DROP(ks);
-    str _str_3 = item_1->str_();  SNK_CHECK(158);
+    SNK_REQUIRE(ks.item(0, item_1), 158);  SNK_KEEP(item_1); SNK_DROP(ks);
+    str _str_3 = item_1->str_();  SNK_DROP(item_1); SNK_CHECK(158);
     py::print_with(" ", "; ", _str_3);  SNK_CHECK_GC(158);
     py::print(list<K*>{b});  SNK_DROP(b); SNK_CHECK_GC(159);
 }

@@ -931,7 +931,8 @@ let given_name (c : cls) =
 let new_type_mark = "$new:"
 let is_new_type = function LStr s -> String.starts_with ~prefix:new_type_mark s | _ -> false
 
-let rec ty_name = function
+(* A type as Python writes it; [q]: what a class or an enum of a module is called (the module, its name) *)
+let rec ty_name_by q = function
   | TClass { cself = true; _ } -> "Self"
   | TClass c when given_name c <> None -> let g, a = Option.get (given_name c) in g ^ "[" ^ a ^ "]"
   | TInt -> "int"
@@ -940,40 +941,40 @@ let rec ty_name = function
   | TStr -> "str"
   | TBytes -> "bytes"
   | TByteArray -> "bytearray"
-  | TArray t -> "array[" ^ ty_name t ^ "]"
+  | TArray t -> "array[" ^ ty_name_by q t ^ "]"
   | TNone -> "None"
-  | TList t -> "list[" ^ ty_name t ^ "]"
-  | TTuple ts -> "tuple[" ^ String.concat ", " (List.map ty_name ts) ^ "]"
-  | TTupleOf t -> "tuple[" ^ ty_name t ^ ", ...]"
-  | TClass { origin = Some g; targs; _ } -> g.cname ^ "[" ^ String.concat ", " (List.map ty_name targs) ^ "]"
+  | TList t -> "list[" ^ ty_name_by q t ^ "]"
+  | TTuple ts -> "tuple[" ^ String.concat ", " (List.map (ty_name_by q) ts) ^ "]"
+  | TTupleOf t -> "tuple[" ^ ty_name_by q t ^ ", ...]"
+  | TClass { origin = Some g; targs; _ } -> q g.cmod g.cname ^ "[" ^ String.concat ", " (List.map (ty_name_by q) targs) ^ "]"
   | TClass ({ tparams = _ :: _; _ } as c) ->   (* the generic class itself, in its own members *)
-    c.cname ^ "[" ^ String.concat ", " (List.map (fun (p : Syntax.Ast.type_param) -> p.tname) c.tparams) ^ "]"
-  | TClass c -> c.cname
-  | TOptional t -> ty_name t ^ " | None"
-  | TIter t -> "Iterator[" ^ ty_name t ^ "]"
-  | TGen (y, s, r) -> "Generator[" ^ ty_name y ^ ", " ^ ty_name s ^ ", " ^ ty_name r ^ "]"
-  | TCoro t -> "Coroutine[None, None, " ^ ty_name t ^ "]"
-  | TJob t -> "Future[" ^ ty_name t ^ "]"
+    q c.cmod c.cname ^ "[" ^ String.concat ", " (List.map (fun (p : Syntax.Ast.type_param) -> p.tname) c.tparams) ^ "]"
+  | TClass c -> if c.cbuiltin then c.cname else q c.cmod c.cname
+  | TOptional t -> ty_name_by q t ^ " | None"
+  | TIter t -> "Iterator[" ^ ty_name_by q t ^ "]"
+  | TGen (y, s, r) -> "Generator[" ^ ty_name_by q y ^ ", " ^ ty_name_by q s ^ ", " ^ ty_name_by q r ^ "]"
+  | TCoro t -> "Coroutine[None, None, " ^ ty_name_by q t ^ "]"
+  | TJob t -> "Future[" ^ ty_name_by q t ^ "]"
   | TExecutor -> "InterpreterPoolExecutor"
-  | TDict (k, v) -> "dict[" ^ ty_name k ^ ", " ^ ty_name v ^ "]"
-  | TDictView (w, k, v) -> dview_name w ^ "[" ^ ty_name k ^ ", " ^ ty_name v ^ "]"
-  | TSet t -> "set[" ^ ty_name t ^ "]"
-  | TFrozenSet t -> "frozenset[" ^ ty_name t ^ "]"
+  | TDict (k, v) -> "dict[" ^ ty_name_by q k ^ ", " ^ ty_name_by q v ^ "]"
+  | TDictView (w, k, v) -> dview_name w ^ "[" ^ ty_name_by q k ^ ", " ^ ty_name_by q v ^ "]"
+  | TSet t -> "set[" ^ ty_name_by q t ^ "]"
+  | TFrozenSet t -> "frozenset[" ^ ty_name_by q t ^ "]"
   | TExcType -> "type[BaseException]"
   | TTraceback -> "TracebackType"
-  | TEnum e -> e.ename
+  | TEnum e -> q e.emod e.ename
   | TFixed k -> fixed_name k
-  | TUnion ts -> String.concat " | " (List.map ty_name ts)
-  | TFunc (ps, r) -> "Callable[[" ^ String.concat ", " (List.map ty_name ps) ^ "], " ^ ty_name r ^ "]"
+  | TUnion ts -> String.concat " | " (List.map (ty_name_by q) ts)
+  | TFunc (ps, r) -> "Callable[[" ^ String.concat ", " (List.map (ty_name_by q) ps) ^ "], " ^ ty_name_by q r ^ "]"
   | TAny -> "Any"
   | TVar n when Hashtbl.mem protocol_tvars n -> (Hashtbl.find protocol_tvars n).cname
   | TVar n -> (match String.index_opt n '\'' with Some i -> String.sub n 0 i | None -> n)
-  | TType t -> "type[" ^ ty_name t ^ "]"
+  | TType t -> "type[" ^ ty_name_by q t ^ "]"
   | TLiteral (_, []) -> "Never"
   | TLiteral (_, ls) when List.exists is_new_type ls ->
     String.concat " | " (List.map (function LStr s as l when is_new_type l -> (let k = String.rindex s '.' in String.sub s (k + 1) (String.length s - k - 1)) | l -> lit_name (TNone) l) ls)
   | TLiteral (b, ls) -> "Literal[" ^ String.concat ", " (List.map (lit_name b) ls) ^ "]"
-  | TMaybe t -> ty_name t ^ " | Any"
+  | TMaybe t -> ty_name_by q t ^ " | Any"
 
 (* A Literal's value as Python writes it (mypy's form: 'a', 1, True, Color.RED). *)
 and lit_name b = function
@@ -985,6 +986,8 @@ and lit_name b = function
 and fixed_name = function
   | I8 -> "i8" | I16 -> "i16" | I32 -> "i32" | I64 -> "i64"
   | U8 -> "u8" | U16 -> "u16" | U32 -> "u32" | U64 -> "u64" | F32 -> "f32" | F64 -> "f64"
+
+let ty_name t = ty_name_by (fun _ name -> name) t
 
 let fixed_of_name = function
   | "i8" -> Some I8 | "i16" -> Some I16 | "i32" -> Some I32 | "i64" -> Some I64

@@ -18,6 +18,8 @@ std::int64_t spawn(std::string_view program, std::string_view arguments, std::st
 // The end of a process, waited for (or only asked for): 0 where it still runs, else 1 + 256 * its status, 2 + 256 * the signal
 // that ended it, or an error.
 std::int64_t wait(std::int64_t process, bool block) noexcept;
+// The first of the processes to end, waited for: 65536 * its number + what wait() gives, or an error.
+std::int64_t wait_any() noexcept;
 // The end of a process written to `to` when it comes, 32 bytes at once: its number, its status (255: ended by a signal)
 // and the time in microseconds, with spaces after them.
 void tell_end(std::int64_t process, std::int64_t to) noexcept;
@@ -30,6 +32,8 @@ std::int64_t set_signal(std::int64_t signal, std::int64_t action) noexcept;
 // The next of the signals that came and were kept, 0: none.
 std::int64_t next_signal() noexcept;
 
+// The descriptor `onto` made another of the same file as `file` is.
+std::int64_t dup2(std::int64_t file, std::int64_t onto) noexcept;
 // The whole file locked; an error where another has it and `wait` is false.
 std::int64_t lock(std::int64_t file, bool wait) noexcept;
 std::int64_t set_nonblock(std::int64_t file) noexcept;

@@ -702,12 +702,12 @@ Optional<double> first_time(Any ts)
 // L87: def tried(f):
 void tried(fn<Vec*()> f)
 {
-    SNK_DEF("tried", 87, void);  SNK_ROOTS(f, (str) print_arg0);
+    SNK_DEF("tried", 87, void);  SNK_ROOTS(f, (Vec*) result_1, (str) print_arg0);
 
     SNK_TRY {
         // L89: print(f())
-        Vec* result_1 = f();  SNK_CHECK(89); SNK_GC_WITH(result_1);
-        str _str_1 = result_1->str_();  SNK_CHECK(89);
+        Vec* result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(89);
+        str _str_1 = result_1->str_();  SNK_DROP(result_1); SNK_CHECK(89);
         py::print(_str_1);  SNK_CHECK_GC(89);
     } SNK_EXCEPT_OF(Exception, (TypeError, AttributeError), e) {
         // L91: print(type(e).__name__, e)

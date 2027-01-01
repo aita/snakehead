@@ -32,8 +32,8 @@ f 65 70 22 out
 179 37 elif k == 3:
 182 38 print(a, b, file=sys.stdout)
 190 40 print(f"{a}{b}", b)
-l 108 203
-204 42 print("|", e)
-l 204 205
-f 74 210 1 <module>
-214 27 for args in [(1, 2), (1, 0), (0, 1)]:
+l 108 206
+207 42 print("|", e)
+l 207 208
+f 74 213 1 <module>
+217 27 for args in [(1, 2), (1, 0), (0, 1)]:

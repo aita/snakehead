@@ -17,7 +17,7 @@ from enum import Enum
 
 import ocaml_rt
 from ocaml_rt import Cons, SysError
-from snk_os import console_raw as _console_raw, console_read as _console_read, console_restore as _console_restore, console_signals as _console_signals, console_utf8 as _console_utf8, console_wait as _console_wait, executable as _executable, keep_terminal as _keep_terminal, kill as _kill, lock as _lock, next_signal as _next_signal, raw_terminal as _raw_terminal, readable as _readable, restore_terminal as _restore_terminal, set_nonblock as _set_nonblock, set_signal as _set_signal, signal_number as _signal_number, spawn as _spawn, tell_end as _tell_end, terminal_size as _terminal_size, wait as _wait
+from snk_os import console_raw as _console_raw, console_read as _console_read, console_restore as _console_restore, console_signals as _console_signals, console_utf8 as _console_utf8, console_wait as _console_wait, dup2 as _dup2, executable as _executable, keep_terminal as _keep_terminal, kill as _kill, lock as _lock, next_signal as _next_signal, raw_terminal as _raw_terminal, readable as _readable, restore_terminal as _restore_terminal, set_nonblock as _set_nonblock, set_signal as _set_signal, signal_number as _signal_number, spawn as _spawn, tell_end as _tell_end, terminal_size as _terminal_size, wait as _wait, wait_any as _wait_any
 
 
 @dataclass(slots=True, frozen=True)
@@ -167,6 +167,7 @@ class Stats:
     st_kind: File_kind
     st_size: int
     st_mtime: float
+    st_ctime: float
 
 
 class Open_flag(Enum):
@@ -275,7 +276,7 @@ def _stats(s: os.stat_result) -> Stats:
         kind = File_kind.S_FIFO
     elif stat_.S_ISSOCK(m):
         kind = File_kind.S_SOCK
-    return Stats(s.st_dev, s.st_ino, kind, s.st_size, s.st_mtime)
+    return Stats(s.st_dev, s.st_ino, kind, s.st_size, s.st_mtime, s.st_ctime)
 
 
 def stat(path: bytes) -> Stats:
@@ -404,6 +405,17 @@ def write_substring(fd: int, s: bytes, at: int, n: int) -> int:
         raise _of(e, b"write", b"")
 
 
+def dup(fd: int) -> int:
+    try:
+        return os.dup(fd)
+    except OSError as e:
+        raise _of(e, b"dup", b"")
+
+
+def dup2(fd: int, as_: int) -> None:
+    _checked(_dup2(fd, as_), b"dup2", b"")
+
+
 def fsync(fd: int) -> None:
     try:
         os.fsync(fd)
@@ -472,6 +484,13 @@ def waitpid(flags: Cons[Wait_flag] | None, pid: int) -> tuple[int, Process_statu
     if r == 0:
         return (0, WEXITED(0))
     return (pid, WEXITED(r // 256) if r % 256 == 1 else WSIGNALED(r // 256))
+
+
+# The first child to end
+def wait() -> tuple[int, Process_status]:
+    r = _checked(_wait_any(), b"wait", b"")
+    status = r % 65536
+    return (r // 65536, WEXITED(status // 256) if status % 256 == 1 else WSIGNALED(status // 256))
 
 
 def tell_end(pid: int, fd: int) -> None:

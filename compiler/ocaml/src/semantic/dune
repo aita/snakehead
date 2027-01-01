@@ -1,3 +1,3 @@
 (library
  (name semantic)
- (libraries syntax hir h1 unix))
+ (libraries syntax hir h1 host))

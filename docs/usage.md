@@ -187,6 +187,7 @@ can check: like CPython's extension modules, they may do whatever the program ma
   - So a module can be shipped with the program, or on its own, for programs made by the **same version of Snakehead with the same C++ compiler**. Any other needs it built again; bytecode needs the same version of Snakehead alone.
   - Where both forms are in one directory, build both again when the source changes: two that were made of different sources are an `ImportError`, as it would matter which of them is used.
     `snakehead run` builds its VM with clang, or with the compiler that `CXX` names: with `CXX=g++` it takes what GCC compiled.
+    The VM that a release of Snakehead brings loads bytecode alone. `build(load_native=True)` in the project file has `run` build one that takes both, once, which needs that compiler and Python 3.
   - **Nothing can check what it does**, as an image is checked: it is machine code, and may do whatever the program may. Load only what you trust as the program itself. A program that loads what others wrote
     refuses such modules with `build(load_native=False)` in its project file.
   - Keep the libraries in a directory of their own, not beside the executable: a module `ssl` is `libssl.so`, as the system's is. `build --lib` stops where a module `libgreet.py` is beside

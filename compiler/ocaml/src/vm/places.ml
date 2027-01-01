@@ -62,8 +62,8 @@ let plain s = String.map (fun c -> if Char.code c < 32 then '?' else c) s
 (* One function: `at` an instruction, the operation, the line, the column, the number and the loop around it (the end's pc, -1: none), and
    the function that the text is in where that is another; `loop` a loop's end, its place and the one around; `taken` where the code
    of a function begins that stands in the place of its call; `own` an instruction that the compiler made *)
-let of_function b ~ops ~dyn ~const ~funcref (r : Inline.raw) =
-  let place_of (p : Inline.place) =
+let of_function b ~ops ~dyn ~const ~funcref (r : Image_inline.raw) =
+  let place_of (p : Image_inline.place) =
     if p.line <= 0 then None else Hashtbl.find_opt functions (if p.inside < 0 then r.name else funcref p.inside) in
   let n = Array.length r.words in
   let instrs = ref [] and loops = ref [] in
@@ -71,13 +71,13 @@ let of_function b ~ops ~dyn ~const ~funcref (r : Inline.raw) =
   while !pc < n do
     let w = r.words.(!pc) in
     let op = ops.(w land 255) in
-    let more = Inline.words_after op in
+    let more = Image_inline.words_after op in
     let words = List.init more (fun j -> r.words.(!pc + 1 + j)) in
     instrs := (!pc, op, words) :: !instrs;
     let next = !pc + 1 + more in
     (match op with
      | "LOOP" -> loops := (!pc, next + ((w lsr 16) land 0xffff) - 32768) :: !loops
-     | "FORLT" | "FORGT" -> loops := (!pc, next + Inline.signed (List.hd words land 0xffffffff)) :: !loops
+     | "FORLT" | "FORGT" -> loops := (!pc, next + Image_inline.signed (List.hd words land 0xffffffff)) :: !loops
      | _ -> ());
     pc := next
   done;
@@ -112,7 +112,7 @@ let of_function b ~ops ~dyn ~const ~funcref (r : Inline.raw) =
          | None -> Printf.bprintf b "own\t%d\tloop\n" pc)
       | None, _ -> ()) (List.rev !instrs)
 
-let text ~ops ~dyn ~const ~funcref ~image (funcs : Inline.raw list) =
+let text ~ops ~dyn ~const ~funcref ~image (funcs : Image_inline.raw list) =
   let b = Buffer.create 4096 in
   Printf.bprintf b "snakehead places 1\nimage\t%s\t%d\n" (digest image) (String.length image);
   List.iter (of_function b ~ops ~dyn ~const ~funcref) funcs;

@@ -12,7 +12,7 @@ let kind_name k = (if k.dynamic then "dynamic" else "typed") ^ if k.threads then
 let kind_of_name n = List.find_opt (fun k -> kind_name k = n) kinds
 
 (* What the text is made of: the compiler, stdlib/ and the system it is for (Syntax.Implicit_import.target; the sources read sys.platform) *)
-let key = lazy (Standard.key () ^ "-" ^ String.lowercase_ascii Sys.os_type)
+let key = lazy (Standard.key () ^ "-" ^ (if Sys.win32 then "win32" else "unix"))
 
 type t = {
   dir : string;
@@ -60,7 +60,8 @@ let find k =
 (* The text of [k], made if there is none, in a process of its own: the compiler's tables are one program's *)
 let get ?(quiet = false) k =
   match find k, cached () with
-  | Some t, _ -> Cache.mark_used (Filename.dirname t.dir); Some t
+  (* (the cache's own alone: a release is not written to) *)
+  | Some t, own -> if own = Some (Filename.dirname t.dir) then Cache.mark_used (Filename.dirname t.dir); Some t
   | None, None -> None
   | None, Some root ->
     let dir = Filename.concat root (kind_name k) in

@@ -82,7 +82,7 @@ REFUSED: dict[str, str] = {
     **dict.fromkeys((
         "cases/assignment_expr_constrained", "cases/bytes_unions",
         "cases/callable_objects_kinds", "cases/class_declared_fields", "cases/class_slots",
-        "cases/generator_generic",
+        "cases/functions_by_type", "cases/generator_generic",
         "cases/generic_base", "cases/generic_base_match",
         "cases/generic_base_members", "cases/generic_base_operators", "cases/generic_class_bounds",
         "cases/generic_class_constrained", "cases/generic_constrained_branches",
@@ -104,8 +104,8 @@ REFUSED: dict[str, str] = {
         "cases/genexp_stop_consumer",
         "cases/threads_globals"), GENERATOR_HINT),
     **dict.fromkeys((
-        "cases/any_structural", "cases/features_structural", "cases/jobs_generic", "cases/os_files",
-        "cases/overload_keyword_only", "cases/overload_shadowed", "cases/overloads",
+        "cases/features_structural", "cases/jobs_generic", "cases/os_files",
+        "cases/overloads",
         "cases/std_csv_sniffer",
         "cases/std_zstd", "cases/threads_array",
         "cases/threads_futures", "cases/threads_opt", "cases/threads_struct_array",

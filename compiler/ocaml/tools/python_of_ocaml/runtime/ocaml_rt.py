@@ -4680,6 +4680,14 @@ def int_pred(a: int) -> int:
     return int_wrap(a - 1)
 
 
+def bool_of_string(s: bytes) -> bool:
+    if s == b"true":
+        return True
+    if s == b"false":
+        return False
+    raise InvalidArgument(b"bool_of_string")
+
+
 def sys_rename(a: bytes, b: bytes) -> None:
     try:
         os.replace(a.decode("utf-8", "surrogateescape"), b.decode("utf-8", "surrogateescape"))

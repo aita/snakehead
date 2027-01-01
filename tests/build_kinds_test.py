@@ -41,7 +41,7 @@ FORM = {"native": ["--native"], "bytecode": ["--vm"], "bundle": ["--vm", "--stan
 
 # (the program, its arguments)
 PROGRAMS: list[tuple[str, list[str]]] = [("tests/cases/closures.py", []), ("tests/cases/formatting.py", []), ("tests/cases/notices.py", []),
-            ("tests/corpus/paths.py", []), ("tests/modules/zoo/zoo.py", [])]
+            ("tests/corpus/paths.py", []), ("tests/modules/zoo/zoo.py", []), ("tests/modules/samenames/samenames.py", [])]
 
 # (tests/vm/cases, of --vm-cases: what a system or its C library can make different)
 VM_CASES = ("basics", "classes", "containers", "errors", "fixed_width", "generator_gc", "generators", "int_big",
