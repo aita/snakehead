@@ -69,7 +69,6 @@ dynamic_del_name
 dynamic_early_calls
 dynamic_enum_flow
 dynamic_enum_mixed_values
-dynamic_enum_set_member
 dynamic_except_as_closures
 dynamic_except_computed
 dynamic_except_name_bound
@@ -108,6 +107,7 @@ dynamic_iterator_any
 dynamic_itertools_held
 dynamic_itertools_of_generators
 dynamic_library_names
+dynamic_lists_added
 dynamic_lists_by_reference
 dynamic_lists_of_classes
 dynamic_literals_looked_into
@@ -424,6 +424,7 @@ vars_assignment_order_mixed
 vm_dynamic_abc_isinstance
 vm_dynamic_aliases
 vm_dynamic_argparse_action
+vm_dynamic_argparse_own_action
 vm_dynamic_assignment_expr
 vm_dynamic_async_for
 vm_dynamic_async_generators
