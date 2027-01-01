@@ -34,7 +34,7 @@ struct Kind : ::snk::_enum::Enum {
     SNK_SMALL Any _snk_plain_dynamic_enum_flow_Kind_snk_as_text(Any end = py::box(str(".")));
 
     // L20: def plain(self):
-    SNK_SMALL Any plain();
+    SNK_SMALL str plain();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -45,7 +45,7 @@ struct Loud : ::snk::_enum::Enum {
     static const py::Descriptor descriptor;
 
     // L29: def shout(self, more=""):
-    SNK_SMALL Any shout(Any more = py::box(str("")));
+    SNK_SMALL str shout(str more = "");
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -101,10 +101,6 @@ struct inner_closure_0 {
 // L6: def twice(f):
 Any twice(Any f);
 
-}  // namespace snk::dynamic_enum_flow
-
-namespace snk::dynamic_enum_flow {
-
 // L16: wice def text(self, end="."):
 struct text_closure_1 {
     static constexpr bool made_anew = true;
@@ -116,15 +112,11 @@ struct text_closure_1 {
 // L16: twice def text(self, end="."):
 Any _snk_function_dynamic_enum_flow_Kind_snk_as_text();
 
-}  // namespace snk::dynamic_enum_flow
-
-export namespace snk::dynamic_enum_flow {
-
 // L24: def show(k):
-SNK_SMALL Any show(Any k);
+SNK_SMALL Any show(Kind* k);
 
 // L37: def heard(x):
-SNK_SMALL Any heard(Any x);
+SNK_SMALL str heard(Any x);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

@@ -3092,5 +3092,5 @@ f 70 75 19 put
 l 106 183
 f 79 184 1 <module>
 188 3 """A file without a name is closed when the call ends, also where the program stores the names of a file's methods."""
-g 235
-236 3 """A file without a name is closed when the call ends, also where the program stores the names of a file's methods."""
+g 237
+238 3 """A file without a name is closed when the call ends, also where the program stores the names of a file's methods."""

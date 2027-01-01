@@ -6,8 +6,8 @@ module W = H1.Walk
 
 let rec expr use (e : A.expr) =
   (match e.desc with
-   | A.Name (n, _) when List.mem n listing -> raise Open
-   | A.Attribute (_, n) when List.mem n listing && not (List.mem n built_in_listing) -> raise Open
+   | A.Name (n, where) when List.mem n listing && where <> A.Local && where <> A.Outer -> raise (Open "")
+   | A.Attribute (_, n) when List.mem n listing && not (List.mem n built_in_listing) -> raise (Open "")
    (* (a copy of a method, for a constant or for a type, is called by the method's own name on an object whose class is not known) *)
    | A.Attribute (_, n) when Names.is_hidden n -> use n; Option.iter use (Hashtbl.find_opt Syntax.Diag.shown_names n)
    | A.Name (n, _) | A.Attribute (_, n) -> use n
@@ -17,8 +17,8 @@ let rec expr use (e : A.expr) =
      let named = match n, args with
        | ("attrgetter" | "methodcaller"), xs -> xs
        | _, _ :: x :: _ -> [ x ]
-       | _ -> raise Open in
-     if not (List.for_all (fun (x : A.expr) -> match x.desc with A.Constant _ -> true | _ -> n = "methodcaller" && x != List.hd args) named) then raise Open
+       | _ -> raise (Open "") in
+     if not (List.for_all (fun (x : A.expr) -> match x.desc with A.Constant _ -> true | _ -> n = "methodcaller" && x != List.hd args) named) then raise (Open "")
    | _ -> ());
   List.iter (expr use) (W.children e)
 

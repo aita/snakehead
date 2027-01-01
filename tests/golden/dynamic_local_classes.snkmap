@@ -576,51 +576,51 @@ f 448 496 57 raises
 f 505 527 111 outer
 530 125 def walk(n):
 534 137 top = None
-537 138 for i in range(n):
-549 139 top = Node(i, top)
-565 140 return list(top)
-f 531 569 125 walk
-572 4 import copy
-594 0 
-604 17 kind = "c"
-607 32 c, *rest = simple(5)
-631 33 print(rest, type(c).__qualname__, type(c).__name__, repr(type(c)))
-643 54 print(reduces())
-647 76 print(raises(0), raises(3))
-652 82 __slots__ = ("v",)
-658 105 items, zero, cls = Outer().make("ab")
-674 106 print(items, zero, cls.__qualname__, items[0].name(), isinstance(zero, cls), issubclass(cls, Base))
-700 107 p, q = Outer.points()
-708 108 print(p, q)
-713 122 print(outer(4))
-717 143 print(walk(4))
-f 573 719 1 <module>
-723 4 import copy
-g 934
-935 4 import copy
-g 953
-954 4 import copy
-g 958
-959 4 import copy
-g 961
-962 4 import copy
-g 998
-999 4 import copy
-g 1001
-1002 4 import copy
-g 1004
-1005 4 import copy
-g 1059
-1060 4 import copy
-g 1062
-1063 4 import copy
-g 1139
-1140 4 import copy
-g 1142
-1143 4 import copy
-g 1157
-1158 4 import copy
-g 1186
-1187 4 import copy
-g 1191
-1192 4 import copy
+539 138 for i in range(n):
+551 139 top = Node(i, top)
+567 140 return list(top)
+f 531 570 125 walk
+573 4 import copy
+595 0 
+605 17 kind = "c"
+608 32 c, *rest = simple(5)
+632 33 print(rest, type(c).__qualname__, type(c).__name__, repr(type(c)))
+644 54 print(reduces())
+648 76 print(raises(0), raises(3))
+653 82 __slots__ = ("v",)
+659 105 items, zero, cls = Outer().make("ab")
+675 106 print(items, zero, cls.__qualname__, items[0].name(), isinstance(zero, cls), issubclass(cls, Base))
+701 107 p, q = Outer.points()
+709 108 print(p, q)
+714 122 print(outer(4))
+718 143 print(walk(4))
+f 574 720 1 <module>
+724 4 import copy
+g 935
+936 4 import copy
+g 954
+955 4 import copy
+g 959
+960 4 import copy
+g 962
+963 4 import copy
+g 999
+1000 4 import copy
+g 1002
+1003 4 import copy
+g 1005
+1006 4 import copy
+g 1060
+1061 4 import copy
+g 1063
+1064 4 import copy
+g 1140
+1141 4 import copy
+g 1143
+1144 4 import copy
+g 1158
+1159 4 import copy
+g 1187
+1188 4 import copy
+g 1192
+1193 4 import copy

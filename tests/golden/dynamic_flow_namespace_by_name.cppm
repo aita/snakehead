@@ -8,6 +8,9 @@ module;
 
 #include <cstddef>
 #include <cstdint>
+#include <string>
+#include <type_traits>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_flow_namespace_by_name;
@@ -18,10 +21,33 @@ import argparse;
 namespace snk::dynamic_flow_namespace_by_name {
 
 namespace py = snakehead;
-using py::Any, py::Object;
+using py::Any, py::Int, py::Object, py::str;
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] = "n\000m\000";
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
 
 }  // namespace snk::dynamic_flow_namespace_by_name
 
@@ -65,7 +91,7 @@ inline constexpr py::TypeTable NS_table_{reflect_pool_, NS_members_, NS_by_name_
 inline NS* ns{};
 
 // L7: def show(x):
-SNK_SMALL void show(Any x);
+void show(std::variant<Int, str> x);
 
 // L17: def parser():
 ::snk::argparse::ArgumentParser* parser();

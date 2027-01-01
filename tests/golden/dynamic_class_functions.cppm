@@ -21,7 +21,7 @@ import snakehead;
 namespace snk::dynamic_class_functions {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::dict, py::str;
+using py::Any, py::Int, py::Object, py::dict, py::list, py::str;
 
 }  // namespace snk::dynamic_class_functions
 
@@ -32,7 +32,6 @@ struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any v{};
-    Any dyn_attrs_{};
 
     // L9: def __init__(self, v):
     SNK_SMALL void init_(Any v);
@@ -101,15 +100,13 @@ inline std::uint64_t hash_key(const I* o) { return py::hash_key(as_tuple_(o)); }
 inline bool key_equal(const I* a, const I* b) { return py::key_equal(as_tuple_(a), as_tuple_(b)); }
 
 inline Any snk_u_Zudyncls_IZd_Zufields{};
-inline Any xs{};
 inline Any c{};
 inline bool snk_h_set_c{};
-inline Any o{};
-inline bool snk_h_set_o{};
+inline list<A*> xs = list<A*>::of_object(nullptr);
 inline Any _dyn_c_69_0{};
-inline Any _dyn_o_69_0{};
+inline Any o{};
 inline bool snk_h_set_Zudyn_c_69_0{};
-inline bool snk_h_set_Zudyn_o_69_0{};
+inline bool snk_h_set_o{};
 inline dict<str, Any> table = dict<str, Any>::of_object(nullptr);
 inline bool snk_h_set_table{};
 
@@ -136,11 +133,10 @@ struct lambda_closure_1 {
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, snk_u_Zudyncls_IZd_Zufields);
-    py::trace(tracer, xs);
     py::trace(tracer, c);
-    py::trace(tracer, o);
+    py::trace(tracer, xs);
     py::trace(tracer, _dyn_c_69_0);
-    py::trace(tracer, _dyn_o_69_0);
+    py::trace(tracer, o);
     py::trace(tracer, table);
 }
 

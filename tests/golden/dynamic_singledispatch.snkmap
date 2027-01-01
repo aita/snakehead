@@ -69,93 +69,92 @@ g 341
 g 346
 347 15 from _dyn_class_parts import attributes as _attributes
 file dynamic_singledispatch.cppm dynamic_singledispatch.py
-27 16 class A: pass
-36 17 class B(A): pass
-44 18 class C(B): pass
-52 33 class Sq:
-81 15 def show_seq(x, sep=","): return "seq " + sep.join(show(i) for i in x)
-154 25 show.register(type(None), lambda x, sep=",": "none")
+55 16 class A: pass
+63 17 class B(A): pass
+71 18 class C(B): pass
+79 33 class Sq:
+107 15 def show_seq(x, sep=","): return "seq " + sep.join(show(i) for i in x)
+180 25 show.register(type(None), lambda x, sep=",": "none")
 file dynamic_singledispatch.impl.cpp dynamic_singledispatch.py
-29 34 def __init__(self, a): self.a = a
-48 15 def show_seq(x, sep=","): return "seq " + sep.join(show(i) for i in x)
-c 42 77 15 <genexpr>
-c 81 112 15 <genexpr>
-147 5 @singledispatch
-152 8 return f"obj {x}"
-f 148 155 5 show
-158 9 @show.register(int)
-163 10 def _(x, sep=","): return f"int {x}"
-f 159 166 9 _
-169 11 @show.register
-174 12 def _(x: str, sep=","): return f"str {x!r}"
-f 170 177 11 _
-179 15 def show_seq(x, sep=","): return "seq " + sep.join(show(i) for i in x)
-f 180 184 15 <genexpr>
-187 13 @show.register(list)
-194 15 def show_seq(x, sep=","): return "seq " + sep.join(show(i) for i in x)
-f 188 206 13 show_seq
-209 19 @show.register(A)
-213 20 def _(x, sep=","): return "A"
-f 210 214 19 _
-217 22 @show.register(C)
-221 23 def _(x, sep=","): return "C"
-f 218 222 22 _
-225 31 @functools.singledispatch
-230 32 def area(s): raise NotImplementedError(type(s).__name__)
-f 226 233 31 area
-236 35 @area.register
-269 36 def _(s: Sq): return s.a ** 2
-f 237 274 35 _
-280 25 show.register(type(None), lambda x, sep=",": "none")
-f 281 285 25 <lambda>
-288 3 import functools
-319 0 
-329 5 @singledispatch
-g 335
-336 5 @singledispatch
-344 9 @show.register(int)
-g 354
-355 9 @show.register(int)
-361 11 @show.register
-g 371
-372 11 @show.register
-378 13 @show.register(list)
-385 14 @show.register(tuple)
-g 400
-401 14 @show.register(tuple)
-409 13 @show.register(list)
-417 19 @show.register(A)
-g 425
-426 19 @show.register(A)
-433 21 print(show(1), show(True), show("a"), show([1, (2.5, "b")], sep=";"), show(None), show(B()))
-450 22 @show.register(C)
-g 458
-459 22 @show.register(C)
-466 24 print(show(B()), show(C()), show.dispatch(bool) is show.dispatch(int), len(show.registry), show.__name__, show_seq([1]))
-504 25 show.register(type(None), lambda x, sep=",": "none")
-g 511
-512 25 show.register(type(None), lambda x, sep=",": "none")
-520 26 print(show(None))
-523 27 try: show()
-l 524 525
-527 28 except TypeError as e: print(e)
-l 526 529
-530 29 try: show.register(3)
-l 531 533
-535 30 except TypeError as e: print(e)
-l 534 537
-539 31 @functools.singledispatch
-g 545
-546 31 @functools.singledispatch
-552 35 @area.register
-g 560
-561 35 @area.register
-571 37 print(area(Sq(3)))
-575 38 try: area(1.5)
-l 576 577
-578 39 except NotImplementedError as e: print("no", e)
-l 578 579
-f 289 580 1 <module>
-584 3 import functools
-g 700
-701 3 import functools
+32 34 def __init__(self, a): self.a = a
+51 15 def show_seq(x, sep=","): return "seq " + sep.join(show(i) for i in x)
+c 45 80 15 <genexpr>
+c 84 115 15 <genexpr>
+154 5 @singledispatch
+159 8 return f"obj {x}"
+f 155 162 5 show
+165 9 @show.register(int)
+170 10 def _(x, sep=","): return f"int {x}"
+f 166 173 9 _
+176 11 @show.register
+180 12 def _(x: str, sep=","): return f"str {x!r}"
+f 177 181 11 _
+183 15 def show_seq(x, sep=","): return "seq " + sep.join(show(i) for i in x)
+f 184 188 15 <genexpr>
+191 13 @show.register(list)
+198 15 def show_seq(x, sep=","): return "seq " + sep.join(show(i) for i in x)
+f 192 210 13 show_seq
+213 19 @show.register(A)
+217 20 def _(x, sep=","): return "A"
+f 214 218 19 _
+221 22 @show.register(C)
+225 23 def _(x, sep=","): return "C"
+f 222 226 22 _
+229 31 @functools.singledispatch
+234 32 def area(s): raise NotImplementedError(type(s).__name__)
+f 230 237 31 area
+240 35 @area.register
+270 36 def _(s: Sq): return s.a ** 2
+f 241 274 35 _
+276 25 show.register(type(None), lambda x, sep=",": "none")
+f 277 281 25 <lambda>
+284 3 import functools
+301 5 @singledispatch
+g 307
+308 5 @singledispatch
+317 9 @show.register(int)
+g 327
+328 9 @show.register(int)
+334 11 @show.register
+g 344
+345 11 @show.register
+352 13 @show.register(list)
+359 14 @show.register(tuple)
+g 374
+375 14 @show.register(tuple)
+383 13 @show.register(list)
+391 19 @show.register(A)
+g 399
+400 19 @show.register(A)
+407 21 print(show(1), show(True), show("a"), show([1, (2.5, "b")], sep=";"), show(None), show(B()))
+424 22 @show.register(C)
+g 432
+433 22 @show.register(C)
+440 24 print(show(B()), show(C()), show.dispatch(bool) is show.dispatch(int), len(show.registry), show.__name__, show_seq([1]))
+461 25 show.register(type(None), lambda x, sep=",": "none")
+g 466
+467 25 show.register(type(None), lambda x, sep=",": "none")
+472 26 print(show(None))
+475 27 try: show()
+l 476 477
+479 28 except TypeError as e: print(e)
+l 478 481
+482 29 try: show.register(3)
+l 483 484
+486 30 except TypeError as e: print(e)
+l 485 488
+490 31 @functools.singledispatch
+g 496
+497 31 @functools.singledispatch
+504 35 @area.register
+g 512
+513 35 @area.register
+526 37 print(area(Sq(3)))
+530 38 try: area(1.5)
+l 531 532
+533 39 except NotImplementedError as e: print("no", e)
+l 533 534
+f 285 535 1 <module>
+539 3 import functools
+g 652
+653 3 import functools

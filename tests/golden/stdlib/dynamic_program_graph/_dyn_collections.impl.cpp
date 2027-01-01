@@ -488,6 +488,12 @@ SNK_SMALL str odict_values::repr_()
     return py::format("odict_values(", tmp_2, ")");
 }
 
+// (object.__str__: its __repr__)
+str OrderedDict::str_()
+{
+    return repr_();
+}
+
 // L299: def __init__(self, other=None, /, **kwds):
 SNK_SMALL void OrderedDict::init_(Any other, dict<str, Any> _dyn_kwds)
 {

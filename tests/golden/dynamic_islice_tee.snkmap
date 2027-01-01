@@ -231,7 +231,7 @@ g 1068
 g 1071
 file dynamic_islice_tee.cppm dynamic_islice_tee.py
 30 7 class Place:
-66 58 def boom():
+64 58 def boom():
 file dynamic_islice_tee.impl.cpp dynamic_islice_tee.py
 31 8 def __init__(self, n):
 33 9 self.n = n
@@ -253,56 +253,55 @@ l 114 133
 l 134 137
 f 107 138 17 show
 141 0 
-169 3 import itertools
-170 0 
-173 24 for args in [(1, 3), (None, 2), ("a", 2), (1.5, 2), (0, "b"), (0, 1.5), (True, 3), (-1, 3), (0, -1), (0, -2), (None, None), (0, 3, 2), (0, 3, 0), (0, 3, "x"), (0, 3, None),
+168 3 import itertools
+170 24 for args in [(1, 3), (None, 2), ("a", 2), (1.5, 2), (0, "b"), (0, 1.5), (True, 3), (-1, 3), (0, -1), (0, -2), (None, None), (0, 3, 2), (0, 3, 0), (0, 3, "x"), (0, 3, None),
+224 26 show([1, "b", 2.5, None], *args)
+g 232
 233 26 show([1, "b", 2.5, None], *args)
-g 241
-242 26 show([1, "b", 2.5, None], *args)
-254 27 show(5, 1)
-255 28 show(5, "a")
-257 30 it = iter("abcdefg")
-260 31 print(list(islice(it, 1, 4, 2)), list(it))
-l 267 271
-l 272 273
-282 32 it = iter("abcdefg")
-285 33 print(list(islice(it, 3)), list(it))
-l 292 296
-l 297 298
-308 34 g = itertools.islice(itertools.count(10), 5, None, 3)
-317 35 print(next(g), next(g), next(g))
-325 36 print([k for k in islice({"a": 1, "b": 2}, 1)])
-340 38 a, b = tee([1, "x", None])
-348 39 print(next(a), list(b), list(a), list(a))
-358 40 print([list(t) for t in itertools.tee(range(3), 3)], tee("ab", 0), len(tee("ab", True)))
-377 41 for bad in ["a", 1.5, -1]:
-383 42 try:
-385 43 tee([1], bad)
-l 384 388
-390 45 print(type(e).__name__, e)
-l 389 393
-396 46 try:
-397 47 tee(3)
-l 397 398
-400 49 print(e)
-l 399 402
-404 50 p, q = tee(iter([1, 2, 3, 4]))
-413 51 next(p)
-415 52 r, s = tee(p)
-422 53 print(next(p), next(r), list(s), list(q), list(p), list(r))
-436 54 m = q.__copy__()
-440 55 print(iter(q) is q, list(m))
-447 63 a, b = tee(boom())
-455 64 for t in (a, b, a):
-461 65 try:
-463 66 print(list(t))
-l 462 467
-468 68 print("ValueError", e)
-l 468 469
-473 69 x, y = tee(iter("abcd"))
-481 70 print(list(zip(x, islice(y, 1, None))))
-489 71 print(list(compress("abcdef", [1, 0, "", "x", None, 2.5])), list(itertools.compress([1, 2], [True])))
-f 142 511 1 <module>
-515 0 
-g 566
-g 570
+245 27 show(5, 1)
+246 28 show(5, "a")
+248 30 it = iter("abcdefg")
+251 31 print(list(islice(it, 1, 4, 2)), list(it))
+l 258 262
+l 263 264
+273 32 it = iter("abcdefg")
+276 33 print(list(islice(it, 3)), list(it))
+l 283 287
+l 288 289
+299 34 g = itertools.islice(itertools.count(10), 5, None, 3)
+308 35 print(next(g), next(g), next(g))
+316 36 print([k for k in islice({"a": 1, "b": 2}, 1)])
+331 38 a, b = tee([1, "x", None])
+339 39 print(next(a), list(b), list(a), list(a))
+349 40 print([list(t) for t in itertools.tee(range(3), 3)], tee("ab", 0), len(tee("ab", True)))
+368 41 for bad in ["a", 1.5, -1]:
+374 42 try:
+376 43 tee([1], bad)
+l 375 379
+381 45 print(type(e).__name__, e)
+l 380 384
+387 46 try:
+388 47 tee(3)
+l 388 389
+391 49 print(e)
+l 390 393
+395 50 p, q = tee(iter([1, 2, 3, 4]))
+404 51 next(p)
+406 52 r, s = tee(p)
+413 53 print(next(p), next(r), list(s), list(q), list(p), list(r))
+427 54 m = q.__copy__()
+431 55 print(iter(q) is q, list(m))
+438 63 a, b = tee(boom())
+446 64 for t in (a, b, a):
+452 65 try:
+454 66 print(list(t))
+l 453 458
+459 68 print("ValueError", e)
+l 459 460
+464 69 x, y = tee(iter("abcd"))
+472 70 print(list(zip(x, islice(y, 1, None))))
+480 71 print(list(compress("abcdef", [1, 0, "", "x", None, 2.5])), list(itertools.compress([1, 2], [True])))
+f 142 502 1 <module>
+506 0 
+g 557
+g 561

@@ -216,27 +216,22 @@ Any lambda_closure_2::operator()()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-
-    dynamic_zip_strict::sizes = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_zip_strict::snk_h_set_sizes = false;
-            SNK_ROOTS_GROUPS(((py::shadow::ErasedWide) held, (Any) _dyn_sizes_43_0_item_1,
-                    (Any) _dyn_sizes_43_0_1, (Any) sizes_1, (Any) held44, (list<Any>) comp, (Any) n,
-                    (Any) sizes_2, (py::dyn::Loop) loop_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
-                    (Any) held44_2, (list<Any>) comp_2, (Any) n_2, (Any) sizes_3,
-                    (py::dyn::Loop) loop_2, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) held44_3,
-                    (Any) sizes_4, (Any) tmp_10, (list<Any>) comp_3, (Any) n_3, (Any) sizes_5,
-                    (py::dyn::Loop) loop_3, (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (Any) held46,
-                    (Any) tmp_15, (list<Any>) comp_4, (Any) n_4, (Any) sizes_6,
-                    (py::dyn::Loop) loop_4, (Any) tmp_17, (Any) tmp_18, (Any) held46_2, (Any) snk_u,
-                    (Any) tmp_20, (Any) held47, (Any) snk_u_1, (Any) snk_u_2, (Any) tmp_21,
-                    (Any) held47_2, (Any) snk_u_3, (Any) snk_u_4, (Any) tmp_22, (Any) held47_3,
-                    (Any) tmp_23, (Any) held48, (Any) tmp_24, (Any) held48_2, (Any) tmp_25,
-                    (Any) held48_3, (Any) tmp_26, (Any) held50, (Any) held50_2, (Any) held50_3,
-                    (Any) tmp_27, (Any) held53, (Any) held53_2, (list<Int>) comp_5),
-                    ((Int) elt, (Iterator<Int>*) generator_1, (list<Int>) held53_3, (Any) item54_4,
-                    (Any) tmp_28, (py::dyn::Loop) loop_5, (list<Any>) comp_6, (Any) item56_17,
-                    (Any) tmp_29, (py::dyn::Loop) loop_6, (py::shadow::ErasedWide) held_2,
-                    (Any) held56, (Any) held56_2));
+    SNK_ROOTS_GROUPS(((py::shadow::ErasedWide) held, (Any) sizes_item_1, (Any) sizes_1,
+            (Any) held44, (list<Any>) comp, (Any) n, (Any) sizes_2, (py::dyn::Loop) loop_1,
+            (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) held44_2, (list<Any>) comp_2, (Any) n_2,
+            (Any) sizes_3, (py::dyn::Loop) loop_2, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8,
+            (Any) held44_3, (Any) sizes_4, (Any) tmp_10, (list<Any>) comp_3, (Any) n_3,
+            (Any) sizes_5, (py::dyn::Loop) loop_3, (Any) tmp_12, (Any) tmp_13, (Any) tmp_14,
+            (Any) held46, (Any) tmp_15, (list<Any>) comp_4, (Any) n_4, (Any) sizes_6,
+            (py::dyn::Loop) loop_4, (Any) tmp_17, (Any) tmp_18, (Any) held46_2, (Any) snk_u,
+            (Any) tmp_20, (Any) held47, (Any) snk_u_1, (Any) snk_u_2, (Any) tmp_21, (Any) held47_2,
+            (Any) snk_u_3, (Any) snk_u_4, (Any) tmp_22, (Any) held47_3, (Any) tmp_23, (Any) held48,
+            (Any) tmp_24, (Any) held48_2, (Any) tmp_25, (Any) held48_3, (Any) tmp_26, (Any) held50,
+            (Any) held50_2, (Any) held50_3, (Any) tmp_27, (Any) held53, (Any) held53_2,
+            (list<Int>) comp_5, (Int) elt),
+            ((Iterator<Int>*) generator_1, (list<Int>) held53_3, (Any) item54_4, (Any) tmp_28,
+            (py::dyn::Loop) loop_5, (list<Any>) comp_6, (Any) item56_17, (Any) tmp_29,
+            (py::dyn::Loop) loop_6, (py::shadow::ErasedWide) held_2, (Any) held56, (Any) held56_2));
 
     {
         auto&& held = list<Any>{py::box(std::tuple<>{}), py::box(std::tuple<Any>{py::box(Int(2))}),
@@ -258,16 +253,9 @@ void snk_h_top()
                 py::box(std::tuple<Any, Any, Any, Any>{py::box(Int(3)), py::box(Int(4)),
                 py::box(Int(4)), py::box(Int(2))})};  SNK_KEEP(held); SNK_GC();
 
-        for (Any _dyn_sizes_43_0_item_1 : held) {  SNK_KEEP(_dyn_sizes_43_0_item_1); SNK_GC();
-            dynamic_zip_strict::_dyn_sizes_43_0 = _dyn_sizes_43_0_item_1;  SNK_POLL(43);
+        for (Any sizes_item_1 : held) {  SNK_KEEP(sizes_item_1); SNK_GC();
+            dynamic_zip_strict::sizes = sizes_item_1;  SNK_POLL(43);
 
-
-            dynamic_zip_strict::snk_h_set_Zudyn_sizes_43_0 = true;
-
-            // L43: sizes
-            Any _dyn_sizes_43_0_1 = dynamic_zip_strict::_dyn_sizes_43_0;
-                    SNK_KEEP(_dyn_sizes_43_0_1);
-            dynamic_zip_strict::sizes = py::stored_global<Any>(_dyn_sizes_43_0_1);
 
             dynamic_zip_strict::snk_h_set_sizes = true;
             // L44: print(sizes, walk(zip(*[range(n) for n in sizes], strict=True)), walk(zip(*[[7]
@@ -368,9 +356,9 @@ void snk_h_top()
                 py::print_in_turn("   ", held46, held46_2);
                         SNK_DROP(held46, held46_2); SNK_CHECK(46);
             }
-                    SNK_DROP(_dyn_sizes_43_0_1, loop_1, loop_2, sizes_1, sizes_2, sizes_3, sizes_4);
-                    SNK_DROP(comp, comp_2, held44, held44_2, held44_3, n, n_2, tmp_2);
-                    SNK_DROP(tmp_3, tmp_4, tmp_6, tmp_7, tmp_8);
+                    SNK_DROP(loop_1, loop_2, sizes_1, sizes_2, sizes_3, sizes_4, comp, comp_2);
+                    SNK_DROP(held44, held44_2, held44_3, n, n_2, tmp_2, tmp_3, tmp_4);
+                    SNK_DROP(tmp_6, tmp_7, tmp_8);
         }
     }
     // L47: print(walk(zip(numbers(3), [1, 2, 3], strict=True)), walk(zip([1, 2, 3], numbers(3),
@@ -514,13 +502,13 @@ void snk_h_init()
     }
 }
 
-// L0: """zip() and map() with strict=True: the ValueError once one is at its end before the others,
-//         after the items that all have.""" def attempt(f):
+// L43: for sizes in [(), (2,), (2, 2), (2, 1), (1, 2), (2, 2, 1), (2, 2, 3), (1, 2, 2), (1, 1, 2),
+//         (0, 0, 0), (0, 0, 1), (3, 4, 4, 2)]:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_zip_strict::snk_h_init();  SNK_CHECK(0);
+    dynamic_zip_strict::snk_h_init();  SNK_CHECK(43);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

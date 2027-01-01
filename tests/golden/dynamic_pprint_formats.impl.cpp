@@ -26,7 +26,8 @@ import pprint;
 namespace snk::dynamic_pprint_formats {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::Optional, py::TypeError, py::fn, py::list, py::set, py::str;
+using py::Any, py::Int, py::Object, py::Optional, py::TypeError, py::dict, py::fn, py::list,
+        py::set, py::str;
 
 constexpr const char* snk_file_ = "dynamic_pprint_formats.py";
 
@@ -49,7 +50,7 @@ Any Loud::format(Any object, Any context, Any maxlevels, Any level)
 }
 
 // L29: def bad(x, c):
-SNK_SMALL Any bad(Any x, Any c)
+SNK_SMALL bool bad(Any x, Any c)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
     if (py::quick_room(1)) {
@@ -57,19 +58,19 @@ SNK_SMALL Any bad(Any x, Any c)
             bool in_1 = false;
             if (!py::dyn::quick_contains(x, c, in_1))
                 break;
-            return py::box(in_1);
+            return in_1;
         }
     }
     static constexpr py::Function fn_{"bad", snk_file_, 29};
-    SNK_FRAME(Any);
+    SNK_FRAME(bool);
     SNK_ENTER();
     // L30: return x in c
     bool tmp_1 = py::dyn::is_in(x, c);  SNK_CHECK_GC(30);
-    return py::box(tmp_1);
+    return tmp_1;
 }
 
 // L33: def bad_not(x, c):
-SNK_SMALL Any bad_not(Any x, Any c)
+SNK_SMALL bool bad_not(Any x, Any c)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
     if (py::quick_room(1)) {
@@ -77,15 +78,15 @@ SNK_SMALL Any bad_not(Any x, Any c)
             bool in_1 = false;
             if (!py::dyn::quick_contains(x, c, in_1))
                 break;
-            return py::box(!in_1);
+            return !in_1;
         }
     }
     static constexpr py::Function fn_{"bad_not", snk_file_, 33};
-    SNK_FRAME(Any);
+    SNK_FRAME(bool);
     SNK_ENTER();
     // L34: return x not in c
     bool tmp_1 = py::dyn::is_not_in(x, c);  SNK_CHECK_GC(34);
-    return py::box(tmp_1);
+    return tmp_1;
 }
 
 Any lambda_closure_0::operator()(Any object, Any context, Any maxlevels, Any level)
@@ -116,28 +117,20 @@ void snk_h_top()
                     (str) pformat_2, (Any) tmp_14, (str) saferepr_1, (Any) tmp_15, (str) pformat_3,
                     (Any) tmp_16, (str) pformat_4, (::snk::pprint::PrettyPrinter*) prettyprinter_5,
                     (::snk::pprint::PrettyPrinter*) self_1, (Any) object, (Any) tmp_17,
-                    (Any) _safe_repr_1, (Any) tmp_18, (Any) snk_u_8, (Any) tmp_22, (Any) tmp_24,
-                    (std::tuple<Any, Any, Any>) tmp_25, (Any) tmp_26, (Any) tmp_27, (Any) tmp_28,
+                    (Any) _safe_repr_1, (Any) snk_u_5, (Any) tmp_18, (Any) snk_u_11, (Any) tmp_20,
+                    (Any) tmp_22, (std::tuple<Any, Any, Any>) tmp_23, (Any) tmp_24, (Any) tmp_25,
+                    (Any) tmp_26, (std::tuple<Any, Any, Any>) tmp_27, (Any) tmp_28,
                     (std::tuple<Any, Any, Any>) tmp_29, (Any) tmp_30,
-                    (std::tuple<Any, Any, Any>) tmp_31, (Any) tmp_32,
-                    (std::tuple<Any, Any, Any>) tmp_33, (Any) tmp_34, (Any) tmp_35, (Any) tmp_36,
-                    (std::tuple<Any, Any, Any>) tmp_37, (Any) tmp_38,
-                    (std::tuple<Any, Any, Any>) tmp_39, (Any) tmp_40, (Any) tmp_41, (Any) tmp_42,
-                    (std::tuple<Any, Any, Any>) tmp_43, (py::shadow::ErasedWide) held_2,
-                    (str) snk_u_9, (str) snk_u_10),
-                    ((str) tmp_46, (str) snk_u_11, (str) tmp_47, (str) value_1,
-                    (::snk::pprint::PrettyPrinter*) prettyprinter_6, (str) pformat_5, (Any) tmp_48,
-                    (str) held47, (Any) object_1, (Any) tmp_49, (Any) held47_3));
+                    (std::tuple<Any, Any, Any>) tmp_31, (Any) tmp_32, (Any) tmp_33, (Any) tmp_34,
+                    (std::tuple<Any, Any, Any>) tmp_35, (Any) tmp_36,
+                    (std::tuple<Any, Any, Any>) tmp_37, (Any) tmp_38, (Any) tmp_39, (Any) tmp_40,
+                    (std::tuple<Any, Any, Any>) tmp_41, (py::shadow::ErasedWide) held_2,
+                    (str) snk_u_12), ((str) snk_u_13, (str) value_1, (str) tmp_44, (str) value_2,
+                    (::snk::pprint::PrettyPrinter*) prettyprinter_6, (str) pformat_5, (Any) tmp_45,
+                    (str) held47, (Any) object_1, (Any) tmp_46, (Any) held47_3));
 
     ::snk::pprint::snk_h_init();
     dynamic_pprint_formats::loop = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_pprint_formats::x = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_pprint_formats::f = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_pprint_formats::snk_h_set_f = false;
-    dynamic_pprint_formats::a = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_pprint_formats::snk_h_set_a = false;
-    dynamic_pprint_formats::c = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_pprint_formats::snk_h_set_c = false;
 
     // L20: data = {"b": [1, 2.5, None, True, ("x",), (), [], {}], "a": {3: "z", 1: "y", "k": b"q"},
     //         7: {1.5: 2, 0.5: 3}, "s": {3, 1, 2}}
@@ -255,24 +248,23 @@ void snk_h_top()
     Any _safe_repr_1 = self_1->_safe_repr(object, tmp_17, Any(), py::box(Int(0)));
             SNK_KEEP(_safe_repr_1); SNK_CHECK_GC(26);
     py::print(_safe_repr_1);  SNK_CHECK_GC(26);
-    // L27: x = {1: 2}
-    Any tmp_18 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(Int(1)), py::box(Int(2))});
-            SNK_KEEP(tmp_18); SNK_CHECK_GC(27);
-    dynamic_pprint_formats::x = py::stored_global<Any>(tmp_18);  SNK_CHECK(27);
+    dynamic_pprint_formats::x = py::stored_global<dict<Int, Int>>(dict<Int, Int>{{1, 2}});
     // L28: print("k" in x, 1 in x, 1 not in x, "a" in "abc", 2 in [1, 2], (1, 2) not in {(1, 2)}, 3
     //         in range(4))
-    bool tmp_19 = py::dyn::is_in(py::box(str("k")), dynamic_pprint_formats::x);  SNK_CHECK_GC(28);
-    bool tmp_20 = py::dyn::is_in(py::box(Int(1)), dynamic_pprint_formats::x);  SNK_CHECK_GC(28);
-    bool tmp_21 = py::dyn::is_not_in(py::box(Int(1)), dynamic_pprint_formats::x);  SNK_CHECK_GC(28);
-    bool snk_u_5 = py::text_has("abc", str("a"));  SNK_GC();
-    bool snk_u_6 = py::in_literals(2, 1, 2);  SNK_GC();
-    bool snk_u_7 = !set<std::pair<Int, Int>>{std::pair<Int, Int>{1, 2}}.contains(
+    Any snk_u_5 = py::box(str("k"));  SNK_KEEP(snk_u_5); SNK_GC();
+    Any tmp_18 = py::dyn::boxed(dynamic_pprint_formats::x);  SNK_KEEP(tmp_18); SNK_CHECK_GC(28);
+    bool tmp_19 = py::dyn::is_in(snk_u_5, tmp_18);  SNK_CHECK(28);
+    bool snk_u_6 = dynamic_pprint_formats::x.contains(1);
+    bool snk_u_7 = !dynamic_pprint_formats::x.contains(1);
+    bool snk_u_8 = py::text_has("abc", str("a"));  SNK_GC();
+    bool snk_u_9 = py::in_literals(2, 1, 2);  SNK_GC();
+    bool snk_u_10 = !set<std::pair<Int, Int>>{std::pair<Int, Int>{1, 2}}.contains(
             std::pair<Int, Int>{1, 2});
-    Any snk_u_8 = py::box(Int(3));  SNK_KEEP(snk_u_8); SNK_GC();
-    Any tmp_22 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(4))});
-            SNK_KEEP(tmp_22); SNK_CHECK_GC(28);
-    bool tmp_23 = py::dyn::is_in(snk_u_8, tmp_22);  SNK_CHECK(28);
-    py::print(tmp_19, tmp_20, tmp_21, snk_u_5, snk_u_6, snk_u_7, tmp_23);  SNK_GC();
+    Any snk_u_11 = py::box(Int(3));  SNK_KEEP(snk_u_11); SNK_GC();
+    Any tmp_20 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(4))});
+            SNK_KEEP(tmp_20); SNK_CHECK_GC(28);
+    bool tmp_21 = py::dyn::is_in(snk_u_11, tmp_20);  SNK_CHECK(28);
+    py::print(tmp_19, snk_u_6, snk_u_7, snk_u_8, snk_u_9, snk_u_10, tmp_21);  SNK_GC();
 
     // L37: for f, a, c in ((bad, 1, 5), (bad, [], {}), (bad, 1, "a"), (bad_not, 1, None), (bad_not,
     //         [], {1}), (bad, 1, [1]), (bad_not, 1, {1: 2})):
@@ -280,90 +272,90 @@ void snk_h_top()
     //              print(f(a, c))
     //          except TypeError as e:
     //              print(e)
+    Any tmp_22 =
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_pprint_formats::bad>,
+            fn<bool(Any, Any)>>(dynamic_pprint_formats::bad,
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] = {{"x", 0, false}, {"c", 0, false}};
+            static constexpr py::dyn::FuncInfo info{"bad", ps, 2}; return &info; }(),
+            [](const fn<bool(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             return py::box(f(a[0], a[1])); });  SNK_KEEP(tmp_22); SNK_CHECK_GC(37);
+    std::tuple<Any, Any, Any> tmp_23 =
+            std::tuple<Any, Any, Any>{tmp_22, py::box(Int(1)), py::box(Int(5))};
+            SNK_KEEP(tmp_23); SNK_GC();
     Any tmp_24 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_pprint_formats::bad>,
-            fn<Any(Any, Any)>>(dynamic_pprint_formats::bad,
+            fn<bool(Any, Any)>>(dynamic_pprint_formats::bad,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}, {"c", 0, false}};
             static constexpr py::dyn::FuncInfo info{"bad", ps, 2}; return &info; }(),
-            [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             return f(a[0], a[1]); });  SNK_KEEP(tmp_24); SNK_CHECK_GC(37);
-    std::tuple<Any, Any, Any> tmp_25 =
-            std::tuple<Any, Any, Any>{tmp_24, py::box(Int(1)), py::box(Int(5))};
-            SNK_KEEP(tmp_25); SNK_GC();
-    Any tmp_26 =
+            [](const fn<bool(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             return py::box(f(a[0], a[1])); });  SNK_KEEP(tmp_24); SNK_CHECK_GC(37);
+    Any tmp_25 = py::box(list<Any>::to_fill());  SNK_KEEP(tmp_25); SNK_GC();
+    Any tmp_26 = py::dyn::empty_dict();  SNK_KEEP(tmp_26); SNK_CHECK(37);
+    std::tuple<Any, Any, Any> tmp_27 = std::tuple<Any, Any, Any>{tmp_24, tmp_25, tmp_26};
+            SNK_KEEP(tmp_27);
+    Any tmp_28 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_pprint_formats::bad>,
-            fn<Any(Any, Any)>>(dynamic_pprint_formats::bad,
+            fn<bool(Any, Any)>>(dynamic_pprint_formats::bad,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}, {"c", 0, false}};
             static constexpr py::dyn::FuncInfo info{"bad", ps, 2}; return &info; }(),
-            [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             return f(a[0], a[1]); });  SNK_KEEP(tmp_26); SNK_CHECK_GC(37);
-    Any tmp_27 = py::box(list<Any>::to_fill());  SNK_KEEP(tmp_27); SNK_GC();
-    Any tmp_28 = py::dyn::empty_dict();  SNK_KEEP(tmp_28); SNK_CHECK(37);
-    std::tuple<Any, Any, Any> tmp_29 = std::tuple<Any, Any, Any>{tmp_26, tmp_27, tmp_28};
-            SNK_KEEP(tmp_29);
+            [](const fn<bool(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             return py::box(f(a[0], a[1])); });  SNK_KEEP(tmp_28); SNK_CHECK_GC(37);
+    std::tuple<Any, Any, Any> tmp_29 =
+            std::tuple<Any, Any, Any>{tmp_28, py::box(Int(1)), py::box(str("a"))};
+            SNK_KEEP(tmp_29); SNK_GC();
     Any tmp_30 =
-            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_pprint_formats::bad>,
-            fn<Any(Any, Any)>>(dynamic_pprint_formats::bad,
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_pprint_formats::bad_not>,
+            fn<bool(Any, Any)>>(dynamic_pprint_formats::bad_not,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}, {"c", 0, false}};
-            static constexpr py::dyn::FuncInfo info{"bad", ps, 2}; return &info; }(),
-            [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             return f(a[0], a[1]); });  SNK_KEEP(tmp_30); SNK_CHECK_GC(37);
-    std::tuple<Any, Any, Any> tmp_31 =
-            std::tuple<Any, Any, Any>{tmp_30, py::box(Int(1)), py::box(str("a"))};
+            static constexpr py::dyn::FuncInfo info{"bad_not", ps, 2}; return &info; }(),
+            [](const fn<bool(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             return py::box(f(a[0], a[1])); });  SNK_KEEP(tmp_30); SNK_CHECK_GC(37);
+    std::tuple<Any, Any, Any> tmp_31 = std::tuple<Any, Any, Any>{tmp_30, py::box(Int(1)), Any()};
             SNK_KEEP(tmp_31); SNK_GC();
     Any tmp_32 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_pprint_formats::bad_not>,
-            fn<Any(Any, Any)>>(dynamic_pprint_formats::bad_not,
+            fn<bool(Any, Any)>>(dynamic_pprint_formats::bad_not,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}, {"c", 0, false}};
             static constexpr py::dyn::FuncInfo info{"bad_not", ps, 2}; return &info; }(),
-            [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             return f(a[0], a[1]); });  SNK_KEEP(tmp_32); SNK_CHECK_GC(37);
-    std::tuple<Any, Any, Any> tmp_33 = std::tuple<Any, Any, Any>{tmp_32, py::box(Int(1)), Any()};
-            SNK_KEEP(tmp_33); SNK_GC();
-    Any tmp_34 =
-            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_pprint_formats::bad_not>,
-            fn<Any(Any, Any)>>(dynamic_pprint_formats::bad_not,
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::Param ps[] = {{"x", 0, false}, {"c", 0, false}};
-            static constexpr py::dyn::FuncInfo info{"bad_not", ps, 2}; return &info; }(),
-            [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             return f(a[0], a[1]); });  SNK_KEEP(tmp_34); SNK_CHECK_GC(37);
-    Any tmp_35 = py::box(list<Any>::to_fill());  SNK_KEEP(tmp_35); SNK_GC();
-    Any tmp_36 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1))});
-            SNK_KEEP(tmp_36); SNK_CHECK_GC(37);
-    std::tuple<Any, Any, Any> tmp_37 = std::tuple<Any, Any, Any>{tmp_34, tmp_35, tmp_36};
-            SNK_KEEP(tmp_37);
-    Any tmp_38 =
+            [](const fn<bool(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             return py::box(f(a[0], a[1])); });  SNK_KEEP(tmp_32); SNK_CHECK_GC(37);
+    Any tmp_33 = py::box(list<Any>::to_fill());  SNK_KEEP(tmp_33); SNK_GC();
+    Any tmp_34 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1))});
+            SNK_KEEP(tmp_34); SNK_CHECK_GC(37);
+    std::tuple<Any, Any, Any> tmp_35 = std::tuple<Any, Any, Any>{tmp_32, tmp_33, tmp_34};
+            SNK_KEEP(tmp_35);
+    Any tmp_36 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_pprint_formats::bad>,
-            fn<Any(Any, Any)>>(dynamic_pprint_formats::bad,
+            fn<bool(Any, Any)>>(dynamic_pprint_formats::bad,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}, {"c", 0, false}};
             static constexpr py::dyn::FuncInfo info{"bad", ps, 2}; return &info; }(),
-            [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             return f(a[0], a[1]); });  SNK_KEEP(tmp_38); SNK_CHECK_GC(37);
-    std::tuple<Any, Any, Any> tmp_39 =
-            std::tuple<Any, Any, Any>{tmp_38, py::box(Int(1)), py::box(list<Any>{py::box(Int(1))})};
-            SNK_KEEP(tmp_39); SNK_GC();
-    Any tmp_40 =
+            [](const fn<bool(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             return py::box(f(a[0], a[1])); });  SNK_KEEP(tmp_36); SNK_CHECK_GC(37);
+    std::tuple<Any, Any, Any> tmp_37 =
+            std::tuple<Any, Any, Any>{tmp_36, py::box(Int(1)), py::box(list<Any>{py::box(Int(1))})};
+            SNK_KEEP(tmp_37); SNK_GC();
+    Any tmp_38 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_pprint_formats::bad_not>,
-            fn<Any(Any, Any)>>(dynamic_pprint_formats::bad_not,
+            fn<bool(Any, Any)>>(dynamic_pprint_formats::bad_not,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}, {"c", 0, false}};
             static constexpr py::dyn::FuncInfo info{"bad_not", ps, 2}; return &info; }(),
-            [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             return f(a[0], a[1]); });  SNK_KEEP(tmp_40); SNK_CHECK_GC(37);
-    Any tmp_41 = py::box(Int(1));  SNK_KEEP(tmp_41); SNK_GC();
-    Any tmp_42 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(Int(1)), py::box(Int(2))});
-            SNK_KEEP(tmp_42); SNK_CHECK_GC(37);
-    std::tuple<Any, Any, Any> tmp_43 = std::tuple<Any, Any, Any>{tmp_40, tmp_41, tmp_42};
-            SNK_KEEP(tmp_43);
+            [](const fn<bool(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             return py::box(f(a[0], a[1])); });  SNK_KEEP(tmp_38); SNK_CHECK_GC(37);
+    Any tmp_39 = py::box(Int(1));  SNK_KEEP(tmp_39); SNK_GC();
+    Any tmp_40 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(Int(1)), py::box(Int(2))});
+            SNK_KEEP(tmp_40); SNK_CHECK_GC(37);
+    std::tuple<Any, Any, Any> tmp_41 = std::tuple<Any, Any, Any>{tmp_38, tmp_39, tmp_40};
+            SNK_KEEP(tmp_41);
     {
-        auto&& held_2 = list<std::tuple<Any, Any, Any>>{tmp_25, tmp_29, tmp_31, tmp_33, tmp_37,
-                tmp_39, tmp_43};  SNK_KEEP(held_2);
+        auto&& held_2 = list<std::tuple<Any, Any, Any>>{tmp_23, tmp_27, tmp_29, tmp_31, tmp_35,
+                tmp_37, tmp_41};  SNK_KEEP(held_2);
 
         for (std::tuple<Any, Any, Any> item37_4 : held_2) {  SNK_GC_WITH(item37_4); SNK_POLL(37);
 
@@ -371,28 +363,13 @@ void snk_h_top()
             // L37: for f, a, c in ((bad, 1, 5), (bad, [], {}), (bad, 1, "a"), (bad_not, 1, None),
             //         (bad_not, [], {1}), (bad, 1, [1]), (bad_not, 1, {1: 2})):
             std::tuple<Any, Any, Any> values_1 = item37_4;
-            dynamic_pprint_formats::_dyn_f_37_0 = py::stored_global<Any>(std::get<0>(values_1));
-            dynamic_pprint_formats::_dyn_a_37_0 = py::stored_global<Any>(std::get<1>(values_1));
-            dynamic_pprint_formats::_dyn_c_37_0 = py::stored_global<Any>(std::get<2>(values_1));
-
-            dynamic_pprint_formats::snk_h_set_Zudyn_f_37_0 = true;
-
-            dynamic_pprint_formats::snk_h_set_Zudyn_a_37_0 = true;
-
-            dynamic_pprint_formats::snk_h_set_Zudyn_c_37_0 = true;
-
-            Any _dyn_f_37_0_1 = dynamic_pprint_formats::_dyn_f_37_0;
-            dynamic_pprint_formats::f = py::stored_global<Any>(_dyn_f_37_0_1);
+            dynamic_pprint_formats::f = py::stored_global<Any>(std::get<0>(values_1));
+            dynamic_pprint_formats::a = py::stored_global<Any>(std::get<1>(values_1));
+            dynamic_pprint_formats::c = py::stored_global<Any>(std::get<2>(values_1));
 
             dynamic_pprint_formats::snk_h_set_f = true;
 
-            Any _dyn_a_37_0_1 = dynamic_pprint_formats::_dyn_a_37_0;
-            dynamic_pprint_formats::a = py::stored_global<Any>(_dyn_a_37_0_1);
-
             dynamic_pprint_formats::snk_h_set_a = true;
-
-            Any _dyn_c_37_0_1 = dynamic_pprint_formats::_dyn_c_37_0;
-            dynamic_pprint_formats::c = py::stored_global<Any>(_dyn_c_37_0_1);
 
             dynamic_pprint_formats::snk_h_set_c = true;
             SNK_TRY {
@@ -400,36 +377,35 @@ void snk_h_top()
                 Any f_1 = dynamic_pprint_formats::f;
                 Any a_1 = dynamic_pprint_formats::a;
                 Any c_1 = dynamic_pprint_formats::c;
-                Any tmp_44 = py::dyn::call(f_1, {a_1, c_1});  SNK_CHECK(39);
-                py::print(tmp_44);  SNK_CHECK(39);
+                Any tmp_42 = py::dyn::call(f_1, {a_1, c_1});  SNK_CHECK(39);
+                py::print(tmp_42);  SNK_CHECK(39);
             } SNK_EXCEPT(TypeError, e) {
                 // L41: print(e)
-                str tmp_45 = py::exception_str(e);  SNK_CHECK(41);
-                py::print(tmp_45);  SNK_CHECK(41);
+                str tmp_43 = py::exception_str(e);  SNK_CHECK(41);
+                py::print(tmp_43);  SNK_CHECK(41);
             } SNK_END_TRY
         }
     }
     // L42: print(str(5), repr("a'b"), f"{x}{'s'}{5}{None}{1.5}", str(2**70), f"{2**70}", f"{True}",
     //         repr(False), str(None))
-    str snk_u_9 = py::to_str(Int(5));  SNK_KEEP(snk_u_9); SNK_GC();
-    str snk_u_10 = py::repr("a'b");  SNK_KEEP(snk_u_10); SNK_GC();
-    str tmp_46 = py::dyn::as_str(py::dyn::plain_text(dynamic_pprint_formats::x));
-            SNK_KEEP(tmp_46); SNK_CHECK(42);
-    str snk_u_11 = py::format(tmp_46, "s", 5, nullptr, 1.5);  SNK_KEEP(snk_u_11); SNK_GC();
-    str tmp_47 =
+    str snk_u_12 = py::to_str(Int(5));  SNK_KEEP(snk_u_12); SNK_GC();
+    str snk_u_13 = py::repr("a'b");  SNK_KEEP(snk_u_13); SNK_GC();
+    str value_1 = py::format(dynamic_pprint_formats::x, "s", 5, nullptr, 1.5);
+            SNK_KEEP(value_1); SNK_CHECK_GC(42);
+    str tmp_44 =
             py::to_str(
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()));
-            SNK_KEEP(tmp_47); SNK_CHECK_GC(42);
-    str value_1 =
+            SNK_KEEP(tmp_44); SNK_CHECK_GC(42);
+    str value_2 =
             py::format(
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()));
-            SNK_KEEP(value_1); SNK_CHECK_GC(42);
-    py::print(snk_u_9, snk_u_10, snk_u_11, tmp_47, value_1, py::format(true), py::to_str(false),
-            "None");  SNK_CHECK_GC(42);
+            SNK_KEEP(value_2); SNK_CHECK_GC(42);
+    py::print(snk_u_12, snk_u_13, value_1, tmp_44, value_2, py::format(true), py::to_str(false),
+            "None");  SNK_GC();
 
     // L44: p = pprint.PrettyPrinter()
     ::snk::pprint::PrettyPrinter* prettyprinter_6 =
@@ -447,7 +423,7 @@ void snk_h_top()
     py::print(pformat_5, isreadable_3);  SNK_CHECK_GC(45);
     // L46: p.format = lambda object, context, maxlevels, level: ("X" if level else "XX", True,
     //         False)
-    Any tmp_48 =
+    Any tmp_45 =
             py::dyn::function(fn<Any(Any, Any, Any, Any)>(
             fn<Any(Any, Any, Any, Any)>::anew(lambda_closure_0{})),
             []() -> const py::dyn::FuncInfo* {
@@ -457,16 +433,16 @@ void snk_h_top()
             return &info; }(),
             [](const fn<Any(Any, Any, Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              return f(a[0], a[1], a[2], a[3]); });
-            SNK_KEEP(tmp_48);
+            SNK_KEEP(tmp_45);
             SNK_DROP(_safe_repr_1, object, pformat_3, pformat_4, pformat_5, prettyprinter_5);
-            SNK_DROP(prettyprinter_6, saferepr_1, self_1, snk_u, snk_u_1, snk_u_10, snk_u_11);
-            SNK_DROP(snk_u_2, snk_u_3, snk_u_4, snk_u_8, snk_u_9, tmp_1, tmp_10, tmp_11);
-            SNK_DROP(tmp_12, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_2, tmp_22);
-            SNK_DROP(tmp_24, tmp_26, tmp_27, tmp_28, tmp_3, tmp_30, tmp_32, tmp_34);
-            SNK_DROP(tmp_35, tmp_36, tmp_38, tmp_4, tmp_40, tmp_41, tmp_42, tmp_46);
-            SNK_DROP(tmp_47, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, value_1); SNK_CHECK_GC(46);
-    py::dyn::setattr(site_format_1, py::box(dynamic_pprint_formats::p), tmp_48);
-            SNK_DROP(tmp_48); SNK_CHECK_GC(46);
+            SNK_DROP(prettyprinter_6, saferepr_1, self_1, snk_u, snk_u_1, snk_u_11, snk_u_12);
+            SNK_DROP(snk_u_13, snk_u_2, snk_u_3, snk_u_4, snk_u_5, tmp_1, tmp_10, tmp_11);
+            SNK_DROP(tmp_12, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_2, tmp_20);
+            SNK_DROP(tmp_22, tmp_24, tmp_25, tmp_26, tmp_28, tmp_3, tmp_30, tmp_32);
+            SNK_DROP(tmp_33, tmp_34, tmp_36, tmp_38, tmp_39, tmp_4, tmp_40, tmp_44);
+            SNK_DROP(tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, value_1, value_2); SNK_CHECK_GC(46);
+    py::dyn::setattr(site_format_1, py::box(dynamic_pprint_formats::p), tmp_45);
+            SNK_DROP(tmp_45); SNK_CHECK_GC(46);
     // L47: print(p.pformat([1, "a"]), p.isreadable([1]), p._safe_repr([1, "a"], {}, None, 0))
     str held47 = dynamic_pprint_formats::p->pformat(
             py::box(list<Any>{py::box(Int(1)), py::box(str("a"))}));
@@ -475,9 +451,9 @@ void snk_h_top()
             SNK_CHECK_GC(47);
     Any object_1 = py::box(list<Any>{py::box(Int(1)), py::box(str("a"))});
             SNK_KEEP(object_1); SNK_GC();
-    Any tmp_49 = py::dyn::empty_dict();  SNK_KEEP(tmp_49); SNK_CHECK(47);
-    Any held47_3 = dynamic_pprint_formats::p->_safe_repr(object_1, tmp_49, Any(), py::box(Int(0)));
-            SNK_KEEP(held47_3); SNK_DROP(object_1, tmp_49); SNK_CHECK_GC(47);
+    Any tmp_46 = py::dyn::empty_dict();  SNK_KEEP(tmp_46); SNK_CHECK(47);
+    Any held47_3 = dynamic_pprint_formats::p->_safe_repr(object_1, tmp_46, Any(), py::box(Int(0)));
+            SNK_KEEP(held47_3); SNK_DROP(object_1, tmp_46); SNK_CHECK_GC(47);
     py::print_in_turn(held47, held47_2, held47_3);  SNK_DROP(held47_3, held47); SNK_CHECK_GC(47);
 }
 

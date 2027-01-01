@@ -60,64 +60,64 @@ f 283 292 66 <lambda>
 294 70 e(lambda n: seen.append(-n), 6)
 f 295 304 70 <lambda>
 307 0 
-325 61 t = [twice, 1][0]
-g 331
-332 61 t = [twice, 1][0]
-341 62 g = [inc, 2][0]
-g 347
-348 62 g = [inc, 2][0]
-354 63 print(t(inc, 1), t(g, 1), t(A().m, 2))
-g 360
-361 63 print(t(inc, 1), t(g, 1), t(A().m, 2))
-374 64 print(twice(lambda n: n + 1, 5))
-378 65 print(t(add, 1), t(lambda n: n * 2, 3), t(Adder(4), 1), t(Adder(4).by, 1), t(abs, -3))
-g 384
-385 65 print(t(add, 1), t(lambda n: n * 2, 3), t(Adder(4), 1), t(Adder(4).by, 1), t(abs, -3))
-g 392
-393 65 print(t(add, 1), t(lambda n: n * 2, 3), t(Adder(4), 1), t(Adder(4).by, 1), t(abs, -3))
-g 409
-410 65 print(t(add, 1), t(lambda n: n * 2, 3), t(Adder(4), 1), t(Adder(4).by, 1), t(abs, -3))
-415 66 print([join, 1][0](lambda s, x: s + str(x), ["a", "b"]))
-g 423
-424 66 print([join, 1][0](lambda s, x: s + str(x), ["a", "b"]))
-g 438
-439 66 print([join, 1][0](lambda s, x: s + str(x), ["a", "b"]))
-444 67 seen = []
-446 68 e = [each, 1][0]
-g 452
-453 68 e = [each, 1][0]
-461 69 e(seen.append, 4)
-466 70 e(lambda n: seen.append(-n), 6)
-g 471
-472 70 e(lambda n: seen.append(-n), 6)
-474 71 print(seen)
-476 72 m = [maybe, 1][0]
-g 482
-483 72 m = [maybe, 1][0]
-495 73 print(m(None), m(total), m(len))
-g 504
-505 73 print(m(None), m(total), m(len))
-g 514
-515 73 print(m(None), m(total), m(len))
-518 74 try:
-520 75 print(t(text, 1))
-g 526
-527 75 print(t(text, 1))
-l 519 531
-532 77 print("TypeError")
-l 532 533
-534 78 try:
-536 79 t(fails, 9)
-g 542
-543 79 t(fails, 9)
-l 535 546
-547 81 print("KeyError", e)
-l 550 553
-l 554 556
-l 547 557
-f 308 558 1 <module>
-562 0 
-g 616
-g 637
-g 641
-g 644
+324 61 t = [twice, 1][0]
+g 330
+331 61 t = [twice, 1][0]
+340 62 g = [inc, 2][0]
+g 346
+347 62 g = [inc, 2][0]
+353 63 print(t(inc, 1), t(g, 1), t(A().m, 2))
+g 359
+360 63 print(t(inc, 1), t(g, 1), t(A().m, 2))
+373 64 print(twice(lambda n: n + 1, 5))
+377 65 print(t(add, 1), t(lambda n: n * 2, 3), t(Adder(4), 1), t(Adder(4).by, 1), t(abs, -3))
+g 383
+384 65 print(t(add, 1), t(lambda n: n * 2, 3), t(Adder(4), 1), t(Adder(4).by, 1), t(abs, -3))
+g 391
+392 65 print(t(add, 1), t(lambda n: n * 2, 3), t(Adder(4), 1), t(Adder(4).by, 1), t(abs, -3))
+g 408
+409 65 print(t(add, 1), t(lambda n: n * 2, 3), t(Adder(4), 1), t(Adder(4).by, 1), t(abs, -3))
+414 66 print([join, 1][0](lambda s, x: s + str(x), ["a", "b"]))
+g 422
+423 66 print([join, 1][0](lambda s, x: s + str(x), ["a", "b"]))
+g 437
+438 66 print([join, 1][0](lambda s, x: s + str(x), ["a", "b"]))
+443 67 seen = []
+445 68 e = [each, 1][0]
+g 451
+452 68 e = [each, 1][0]
+460 69 e(seen.append, 4)
+465 70 e(lambda n: seen.append(-n), 6)
+g 470
+471 70 e(lambda n: seen.append(-n), 6)
+473 71 print(seen)
+475 72 m = [maybe, 1][0]
+g 481
+482 72 m = [maybe, 1][0]
+494 73 print(m(None), m(total), m(len))
+g 503
+504 73 print(m(None), m(total), m(len))
+g 513
+514 73 print(m(None), m(total), m(len))
+517 74 try:
+519 75 print(t(text, 1))
+g 525
+526 75 print(t(text, 1))
+l 518 530
+531 77 print("TypeError")
+l 531 532
+533 78 try:
+535 79 t(fails, 9)
+g 541
+542 79 t(fails, 9)
+l 534 545
+546 81 print("KeyError", e)
+l 549 552
+l 553 555
+l 546 556
+f 308 557 1 <module>
+561 0 
+g 615
+g 636
+g 640
+g 643

@@ -92,38 +92,11 @@ SNK_SMALL Itself* Itself::snk_u_ZuZudeepcopy_Zu(Any memo)
     return this;
 }
 
-// L46: def __getstate__(self):
-SNK_SMALL Any States::snk_u_ZuZugetstate_Zu()
-{
-    SNK_DEF("__getstate__", 46, Any);
-
-    // L47: return {}
-    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(47);
-    return tmp_1;
-}
-
 // (the __init__ @dataclass generates)
 void Point::init_(Any x, Any y)
 {
     this->x = py::stored<Any>(this, x);
     this->y = py::stored<Any>(this, y);
-}
-
-// L50: Point = collections.namedtuple("Point", "x y") def refused(x):
-SNK_SMALL Any Point::_make(Any iterable)
-{
-    SNK_DEF("_make", 50, Any);
-
-    const py::Descriptor* made = py::type_of(this);
-
-    // L50: Point
-    Any snk_u = py::box(made);  SNK_GC_WITH(this, iterable, made, snk_u);
-            SNK_ROOTS(this, iterable, made, snk_u, (Any) tmp_1);
-    Any tmp_1 = py::dyn::positional_of(iterable);  SNK_KEEP(tmp_1); SNK_CHECK(50);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-            SNK_DROP(iterable, made); SNK_CHECK(50); SNK_GC_WITH(tmp_2);
-    Any tmp_3 = py::dyn::call_spread(snk_u, tmp_1, tmp_2);  SNK_CHECK(50);
-    return tmp_3;
 }
 
 // L50: Point = collections.namedtuple("Point", "x y") def refused(x):
@@ -1132,14 +1105,9 @@ static const py::dyn::ClassTable snk_dyn_Itself_{&Itself::descriptor, nullptr, 0
         &py::dyn::clone_object<Itself>};
 static const bool snk_dyn_Itself_registered_ = py::dyn::register_class(&snk_dyn_Itself_);
 // the names of class States for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::Method snk_dyn_States_methods_[] = {
-    {"__getstate__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<States*>(o)->snk_u_ZuZugetstate_Zu(); }},
-};
-static const py::dyn::ClassTable snk_dyn_States_{&States::descriptor, nullptr, 0,
-        snk_dyn_States_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<States*>(o)->dyn_attrs_; }, nullptr, 0,
+static const py::dyn::ClassTable snk_dyn_States_{&States::descriptor, nullptr, 0, nullptr, 0,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<States*>(o)->dyn_attrs_; }, nullptr,
+        0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<States>())); }, "States", 0, nullptr, 0,
         &py::dyn::clone_object<States>};
@@ -1149,11 +1117,7 @@ static const py::dyn::Field snk_dyn_Point_fields_[] = {
     py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<Point*>(o)->x; }),
     py::dyn::any_field("y", [](Object* o) -> Any* { return &static_cast<Point*>(o)->y; }),
 };
-static const py::dyn::Param snk_dyn_Point_params0_[] = {{"iterable", 0, false}};
 static const py::dyn::Method snk_dyn_Point_methods_[] = {
-    {"_make", snk_dyn_Point_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Point*>(o)->_make(a[0]); }, true},
     {"__repr__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Point*>(o)->repr_()); }},
@@ -1171,11 +1135,11 @@ static const py::dyn::DataField snk_dyn_Point_data_[] = {
     {"y", 15},
 };
 static const py::dyn::ClassTable snk_dyn_Point_{&Point::descriptor, snk_dyn_Point_fields_, 2,
-        snk_dyn_Point_methods_, 2, snk_dyn_Point_attrs_, 1, nullptr, snk_dyn_Point_init_, 2,
+        snk_dyn_Point_methods_, 1, snk_dyn_Point_attrs_, 1, nullptr, snk_dyn_Point_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Point>(), a[0], a[1])));
         }, "Point.__new__", 51, snk_dyn_Point_data_, 2, &py::dyn::clone_object<Point>, false,
-        &py::dyn::class_itself<Point>, &py::dyn::hash_kept<Point>};
+        nullptr, &py::dyn::hash_kept<Point>};
 static const bool snk_dyn_Point_registered_ = py::dyn::register_class(&snk_dyn_Point_);
 // the names of class Asked for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Asked_fields_[] = {

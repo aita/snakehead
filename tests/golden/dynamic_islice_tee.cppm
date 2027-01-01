@@ -43,8 +43,6 @@ struct Place : Object {
 
 inline Any args{};
 inline bool snk_h_set_args{};
-inline Any _dyn_args_24_0{};
-inline bool snk_h_set_Zudyn_args_24_0{};
 inline Iterator<str>* it{};
 inline Any g{};
 inline Any a{};
@@ -91,7 +89,6 @@ void show(Any xs, tuple_of<Any> _dyn_args);
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, args);
-    py::trace(tracer, _dyn_args_24_0);
     py::trace(tracer, it);
     py::trace(tracer, g);
     py::trace(tracer, a);

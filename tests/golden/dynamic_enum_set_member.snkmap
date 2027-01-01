@@ -711,35 +711,28 @@ g 4519
 g 4523
 4524 184 return x is not None and not isinstance(
 file dynamic_enum_set_member.cppm dynamic_enum_set_member.py
-30 8 class Color(Enum):
-46 13 def put(c, n, v):
-50 14 try:
-51 15 setattr(c, n, v)
-l 51 53
-54 17 print("AttributeError", e)
-l 54 55
-f 47 56 13 put
-58 13 def put(c, n, v):
-62 14 try:
-64 15 setattr(c, n, v)
-l 63 69
-70 17 print("AttributeError", e)
-l 70 71
-f 59 72 13 put
+29 8 class Color(Enum):
 file dynamic_enum_set_member.impl.cpp dynamic_enum_set_member.py
-24 5 from enum import Enum
-29 0 
-36 8 class Color(Enum):
-44 9 RED = 1
-57 10 BLUE = 2
-70 20 put(Color, "RED", 5)
-72 21 put(Color, "BLUE", Color.RED)
-75 22 try:
-77 23 Color.RED = 7
-l 76 79
-80 25 print("AttributeError", e)
-l 80 81
-83 26 print(Color.RED.value, Color.BLUE)
-90 27 print(getattr(Color, "RED"))
-f 25 93 1 <module>
-97 5 from enum import Enum
+27 13 def put(c, n, v):
+31 14 try:
+33 15 setattr(c, n, v)
+l 32 39
+40 17 print("AttributeError", e)
+l 40 41
+f 28 42 13 put
+45 5 from enum import Enum
+50 0 
+57 8 class Color(Enum):
+65 9 RED = 1
+78 10 BLUE = 2
+91 20 put(Color, "RED", 5)
+94 21 put(Color, "BLUE", Color.RED)
+99 22 try:
+101 23 Color.RED = 7
+l 100 103
+104 25 print("AttributeError", e)
+l 104 105
+107 26 print(Color.RED.value, Color.BLUE)
+114 27 print(getattr(Color, "RED"))
+f 46 117 1 <module>
+121 5 from enum import Enum

@@ -74,10 +74,10 @@ let start ~beside (body : A.stmt list) : known =
           | `Def ((f : A.funcdef), once) -> once := true; List.iter (Mentions.expr use) (f.decorators @ Mentions.defaults f); inside f.body
           | `Class (c : A.classdef) -> List.iter (Unreached.expr use) c.bases; List.iter (Mentions.expr use) c.cdecorators) (Hashtbl.find_all by (Queue.pop todo))
     done in
-  let guarded f = if !closed then try f (); follow () with Unreached.Open -> closed := false in
+  let guarded f = if !closed then try f (); follow () with Unreached.Open _ -> closed := false in
   guarded (fun () ->
       List.iter (fun (m : A.module_) -> Mentions.stmts use (fun _ _ _ -> false) None m.body) beside;
-      if Hashtbl.mem live "*" then raise Unreached.Open);
+      if Hashtbl.mem live "*" then raise (Unreached.Open ""));
   let up_to line =
     guarded (fun () ->
         let now, later = List.partition (fun (s : A.stmt) -> s.sloc.line <= line) !left in

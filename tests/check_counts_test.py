@@ -35,7 +35,9 @@ SNAKEHEAD = ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" /
 # (re and collections are typed code's until an Any comes to them, which is a load more where one does: Semantic.Std_uses.)
 BOUNDS = {
     "tests/cases/dynamic_field_of_base_joined.py": (13, 244, 0),   # (7 and 125 without the copies of its two classes: Class_copies)
-    "tests/cases/dynamic_paths_files.py": (18, 1265, 133407),
+    # (18 and 133407 where one error ended in a load with every name of the program an Any: now its names keep their types, and the
+    # place of the error is found to be one that no name is left for, docs/design/dynamic-speed.md, 3)
+    "tests/cases/dynamic_paths_files.py": (22, 1614, 189274),
     "tests/cases/dynamic_csv_writer.py": (9, 426, 35201),
     "tests/cases/dynamic_program_parser.py": (6, 641, 42815),
     "tests/cases/dynamic_re_lexer.py": (10, 434, 59320),

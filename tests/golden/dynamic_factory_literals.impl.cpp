@@ -83,9 +83,11 @@ SNK_SMALL Any _snk_factory_U_c()
 }
 
 // L7: U:
-SNK_SMALL std::pair<Int, str> _snk_factory_U_d()
+SNK_SMALL Any _snk_factory_U_d()
 {
-    return {1, "x"};
+    SNK_DEF("<lambda>", 7, Any);
+
+    return py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(str("x"))});
 }
 
 // L7: U:
@@ -164,8 +166,8 @@ void snk_h_top()
                     (Any) tmp_3, (Any) held16, (Any) held16_2, (Any) held16_3, (Any) held16_4,
                     (Any) snk_u_1, (Any) tmp_6, (Any) snk_u_2, (Any) tmp_10, (Any) tmp_11,
                     (Any) held18, (list<Any>) _snk_factory_U_a_1, (Any) _snk_factory_U_b_1,
-                    (Any) _snk_factory_U_c_1, (Any) d, (list<Any>) _snk_factory_U_e_1,
-                    (Any) held18_2, (Any) held23, (Any) held23_2);
+                    (Any) _snk_factory_U_c_1, (Any) _snk_factory_U_d_1,
+                    (list<Any>) _snk_factory_U_e_1, (Any) held18_2, (Any) held23, (Any) held23_2);
     // L15: t = k(); t.z.append(5)
     Any tmp_1 = py::dyn::call(dynamic_factory_literals::k, {});  SNK_CHECK(15);
     dynamic_factory_literals::t = py::stored_global<Any>(tmp_1);  SNK_CHECK(15);
@@ -222,17 +224,19 @@ void snk_h_top()
             SNK_KEEP(_snk_factory_U_b_1); SNK_CHECK(18);
     Any _snk_factory_U_c_1 = dynamic_factory_literals::_snk_factory_U_c();
             SNK_KEEP(_snk_factory_U_c_1); SNK_CHECK(18);
-    Any d = py::box(dynamic_factory_literals::_snk_factory_U_d());  SNK_KEEP(d); SNK_GC();
+    Any _snk_factory_U_d_1 = dynamic_factory_literals::_snk_factory_U_d();
+            SNK_KEEP(_snk_factory_U_d_1); SNK_CHECK(18);
     list<Any> _snk_factory_U_e_1 = dynamic_factory_literals::_snk_factory_U_e();
             SNK_KEEP(_snk_factory_U_e_1); SNK_CHECK(18);
     list<Int> _snk_factory_U_f_1 = dynamic_factory_literals::_snk_factory_U_f();  SNK_CHECK(18);
     Any tmp_12 = py::dyn::empty_dict();  SNK_CHECK(18); SNK_KEEP(u_obj);
     Any held18_2 =
             py::box(py::init(u_obj.make(), _snk_factory_U_a_1, _snk_factory_U_b_1,
-            _snk_factory_U_c_1, d, _snk_factory_U_e_1, _snk_factory_U_f_1, tmp_12));
+            _snk_factory_U_c_1, _snk_factory_U_d_1, _snk_factory_U_e_1, _snk_factory_U_f_1,
+            tmp_12));
             SNK_KEEP(held18_2);
             SNK_DROP(_snk_factory_U_a_1, _snk_factory_U_b_1, _snk_factory_U_c_1);
-            SNK_DROP(_snk_factory_U_e_1, d); SNK_GC();
+            SNK_DROP(_snk_factory_U_d_1, _snk_factory_U_e_1); SNK_GC();
     py::print_in_turn(held18, held18_2);  SNK_DROP(held18, held18_2); SNK_CHECK_GC(18);
     // L23: r = nested(); print(r[0].z, r[1].z)
     std::pair<snk_u_nestedZpZflocalsZgZpV*, Any> nested_1 = dynamic_factory_literals::nested();
@@ -373,7 +377,7 @@ static const py::dyn::ClassTable snk_dyn_U_{&U::descriptor, snk_dyn_U_fields_, 7
         const auto a2_ = (py::dyn::missing(a[2])
         ? static_cast<Any>(dynamic_factory_literals::_snk_factory_U_c()) : a[2]);
         const auto a3_ = (py::dyn::missing(a[3])
-        ? static_cast<Any>(py::box(dynamic_factory_literals::_snk_factory_U_d())) : a[3]);
+        ? static_cast<Any>(dynamic_factory_literals::_snk_factory_U_d()) : a[3]);
         const auto a4_ = (py::dyn::missing(a[4])
         ? static_cast<list<Any>>(dynamic_factory_literals::_snk_factory_U_e())
         : py::dyn::to_list(a[4])); const auto a5_ =

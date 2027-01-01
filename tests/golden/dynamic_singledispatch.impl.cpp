@@ -8,7 +8,10 @@ module;
 
 #include <cmath>
 #include <cstdint>
+#include <string>
+#include <type_traits>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_singledispatch;
@@ -21,7 +24,7 @@ namespace snk::dynamic_singledispatch {
 
 namespace py = snakehead;
 using py::Any, py::Generator, py::Int, py::Iterator, py::NotImplementedError, py::Object,
-        py::TypeError, py::fn, py::list, py::str;
+        py::Optional, py::TypeError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_singledispatch.py";
 
@@ -50,7 +53,7 @@ bool _genexpr_15_50_gen::body_1(Any& out)
                 return false;
             }
             // L15: join(show(i) for i in x)
-            tmp_2 = py::dyn::call(dynamic_singledispatch::show, {i});
+            tmp_2 = py::dyn::call(py::box(dynamic_singledispatch::show), {i});
             if (py::raised()) {
                 py::tb_here(&fn_, 15);
                 tstate_1 = 0;
@@ -142,6 +145,10 @@ void _genexpr_15_50_gen::snk_h_release()
     hexc_1 = nullptr;
 }
 
+}  // namespace snk::dynamic_singledispatch
+
+namespace snk::dynamic_singledispatch {
+
 // L5: @singledispatch def show(x, sep=","):
 // generic
 SNK_SMALL Any _decorated_show(Any x, Any sep)
@@ -166,14 +173,11 @@ SNK_SMALL Any snk_u_Zudecorated_Zu(Any x, Any sep)
 }
 
 // L11: @show.register def _(x: str, sep=","):
-SNK_SMALL Any snk_u_Zudecorated_ZuZd_2(Any x, Any sep)
+SNK_SMALL Any snk_u_Zudecorated_ZuZd_2(Optional<str> x, Any sep)
 {
-    SNK_DEF("_", 11, Any);  SNK_ROOTS(x, (str) tmp_1);
+    SNK_DEF("_", 11, Any);  SNK_ROOTS(x);
 
-    // L12: return f"str {x!r}"
-    str tmp_1 = py::dyn::as_str(py::dyn::repr_text(x));
-            SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(12);
-    return py::box(py::format("str ", tmp_1));
+    return py::box(py::format("str ", str(dynamic_singledispatch::union_repr_(x))));
 }
 
 Iterator<Any>* _genexpr_15_50_closure_1::operator()(Any _gen_iter)
@@ -233,15 +237,14 @@ void _decorated_area(Any s)
 }
 
 // L35: @area.register def _(s: Sq):
-SNK_SMALL Any snk_u_Zudecorated_ZuZd_5(Any s)
+SNK_SMALL Any snk_u_Zudecorated_ZuZd_5(Sq* s)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
     if (py::quick_room(1)) {
         while (true) {
-            if (!py::dyn::is_exactly<Sq>(s))
+            if (s == nullptr)
                 break;
-            Sq* const object_1 = py::dyn::as_a<Sq>(s);
-            const Any a_1 = object_1->a;
+            const Any a_1 = s->a;
             double real_1 = 0.0;
             if (!py::dyn::quick_float(a_1, real_1))
                 break;
@@ -251,10 +254,9 @@ SNK_SMALL Any snk_u_Zudecorated_ZuZd_5(Any s)
             return py::box(square_1);
         }
         while (true) {
-            if (!py::dyn::is_exactly<Sq>(s))
+            if (s == nullptr)
                 break;
-            Sq* const object_3 = py::dyn::as_a<Sq>(s);
-            const Any a_3 = object_3->a;
+            const Any a_3 = s->a;
             Any square_3 = {};
             if (!py::dyn::quick_square(a_3, square_3))
                 break;
@@ -264,18 +266,12 @@ SNK_SMALL Any snk_u_Zudecorated_ZuZd_5(Any s)
     static constexpr py::Function fn_{"_", snk_file_, 35};
     SNK_FRAME(Any);
     SNK_ENTER();
-    static constinit const py::dyn::Site site_a_1{"a"};  SNK_ROOTS(s, (Any) tmp_1);
     // L36: return s.a ** 2
-    Any tmp_1 = py::dyn::is_exactly<Sq>(s) ? py::dyn::as_a<Sq>(s)->a
-            : py::dyn::getattr(site_a_1, s);  SNK_KEEP(tmp_1); SNK_DROP(s); SNK_CHECK_GC(36);
-    Any tmp_2 = py::dyn::power(tmp_1, py::box(Int(2)));
-            SNK_DROP(tmp_1); SNK_CHECK(36); SNK_GC_WITH(tmp_2);
-    return tmp_2;
+    SNK_REQUIRE(py::not_none_attr_ok(s, "a"), 36);  SNK_ROOTS(s);
+    Any tmp_1 = py::dyn::power(py::not_none(s)->a, py::box(Int(2)));
+            SNK_DROP(s); SNK_CHECK(36); SNK_GC_WITH(tmp_1);
+    return tmp_1;
 }
-
-}  // namespace snk::dynamic_singledispatch
-
-namespace snk::dynamic_singledispatch {
 
 Any lambda_closure_0::operator()(Any x, Any sep)
 {
@@ -288,43 +284,19 @@ Any lambda_closure_0::operator()(Any x, Any sep)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((Any) tmp_1, (::snk::_dyn_functools::singledispatch*) singledispatch_1, (Any) tmp_2,
+            (Any) register_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) register_2, (Any) tmp_6,
+            (Any) tmp_7, (Any) tmp_8, (Any) register_3, (Any) tmp_9, (Any) register_4,
+            (Any) _decorated_show_seq_3_1, (Any) tmp_10, (Any) tmp_11,
+            (Any) _decorated_show_seq_2_1, (Any) _decorated_show_seq_4_1, (Any) tmp_12,
+            (Any) register_5, (Any) tmp_13, (Any) tmp_14, (Any) held21, (Any) held21_2,
+            (Any) held21_3, (Any) held21_4, (Any) held21_5, (Any) held21_6, (Any) register_6,
+            (Any) tmp_15, (Any) tmp_16, (Any) held24, (Any) held24_2, (Any) tmp_17,
+            (Any) dispatch_1, (Any) tmp_18, (Any) dispatch_2, (Int) held24_4, (Any) held24_5,
+            (Any) tmp_19, (Any) held24_6, (Any) cls, (Any) tmp_20, (Any) tmp_21, (Any) tmp_24,
+            (::snk::_dyn_functools::singledispatch*) singledispatch_2, (Any) register_7);
 
-    static constinit const py::dyn::Site site_register_1{"register"};
-    static constinit const py::dyn::Site site_register_2{"register"};
-    static constinit const py::dyn::Site site_register_3{"register"};
-    static constinit const py::dyn::Site site_register_4{"register"};
-    static constinit const py::dyn::Site site_register_5{"register"};
-    static constinit const py::dyn::Site site_register_6{"register"};
-    static constinit const py::dyn::Site site_dispatch_1{"dispatch"};
-    static constinit const py::dyn::Site site_dispatch_2{"dispatch"};
-    static constinit const py::dyn::Site site_registry_1{"registry"};
-    static constinit const py::dyn::Site site_name_1{"__name__"};
-    static constinit const py::dyn::Site site_register_7{"register"};
-    static constinit const py::dyn::Site site_register_8{"register"};
-    static constinit const py::dyn::Site site_register_9{"register"};
-    static constinit const py::dyn::Site site_register_10{"register"};
-            SNK_ROOTS((Any) tmp_1, (::snk::_dyn_functools::singledispatch*) singledispatch_1,
-                    (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7,
-                    (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12,
-                    (Any) tmp_13, (Any) _decorated_show_seq_3_1, (Any) tmp_14, (Any) tmp_15,
-                    (Any) _decorated_show_seq_2_1, (Any) _decorated_show_seq_4_1, (Any) tmp_16,
-                    (Any) tmp_17, (Any) tmp_18, (Any) tmp_19, (Any) held21, (Any) held21_2,
-                    (Any) held21_3, (Any) held21_4, (Any) held21_5, (Any) held21_6, (Any) tmp_20,
-                    (Any) tmp_21, (Any) tmp_22, (Any) held24, (Any) held24_2, (Any) tmp_23,
-                    (Any) tmp_24, (Any) tmp_25, (Any) tmp_26, (Any) tmp_27, (Int) held24_4,
-                    (Any) held24_5, (Any) held24_6, (Any) tmp_28, (Any) snk_u, (Any) tmp_29,
-                    (Any) tmp_30, (Any) tmp_33,
-                    (::snk::_dyn_functools::singledispatch*) singledispatch_2, (Any) tmp_34);
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(3);
-    dynamic_singledispatch::snk_u_Zudecorated_show_seqZd_2 =
-            py::stored_global<Any>(py::dyn::unbound());
-    dynamic_singledispatch::snk_h_set_Zudecorated_show_seqZd_2 = false;
-    dynamic_singledispatch::snk_u_Zudecorated_show_seqZd_3 =
-            py::stored_global<Any>(py::dyn::unbound());
-    dynamic_singledispatch::snk_h_set_Zudecorated_show_seqZd_3 = false;
-    dynamic_singledispatch::snk_u_Zudecorated_show_seqZd_4 =
-            py::stored_global<Any>(py::dyn::unbound());
-    dynamic_singledispatch::snk_h_set_Zudecorated_show_seqZd_4 = false;
     // L5: singledispatch
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_singledispatch::_decorated_show>,
@@ -339,13 +311,14 @@ void snk_h_top()
     ::snk::_dyn_functools::singledispatch* singledispatch_1 =
             py::init_rooted(py::make<::snk::_dyn_functools::singledispatch>(), tmp_1);
             SNK_KEEP(singledispatch_1); SNK_CHECK(5);
-    dynamic_singledispatch::show = py::stored_global<Any>(py::box(singledispatch_1));  SNK_GC();
+    dynamic_singledispatch::show = py::stored_global<::snk::_dyn_functools::singledispatch*>(
+            singledispatch_1);  SNK_CHECK(5);
     // L9: show.register(int)
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(9);
-    Any tmp_3 = py::dyn::callmethod(site_register_1, dynamic_singledispatch::show, {tmp_2});
-            SNK_KEEP(tmp_3); SNK_CHECK(9);
-    Any tmp_4 =
+    Any register_1 = dynamic_singledispatch::show->register_(tmp_2, Any());
+            SNK_KEEP(register_1); SNK_CHECK_GC(9);
+    Any tmp_3 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_singledispatch::snk_u_Zudecorated_Zu>,
             fn<Any(Any, Any)>>(dynamic_singledispatch::snk_u_Zudecorated_Zu,
             []() -> const py::dyn::FuncInfo* {
@@ -354,44 +327,45 @@ void snk_h_top()
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str(","))) : a[1]);
             if (py::raised()) return Any(); return f(a[0], a1_); });
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(9);
-    Any tmp_5 = py::dyn::call(tmp_3, {tmp_4});  SNK_KEEP(tmp_5); SNK_CHECK(9);
-    dynamic_singledispatch::_ = py::stored_global<Any>(tmp_5);  SNK_CHECK(9);
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(9);
+    Any tmp_4 = py::dyn::call(register_1, {tmp_3});  SNK_KEEP(tmp_4); SNK_CHECK(9);
+    dynamic_singledispatch::_ = py::stored_global<Any>(tmp_4);  SNK_CHECK(9);
     // L11: show.register
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("str"))});
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(11);
-    Any tmp_7 = py::dyn::callmethod(site_register_2, dynamic_singledispatch::show, {tmp_6});
-            SNK_KEEP(tmp_7); SNK_CHECK(11);
-    Any tmp_8 =
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("str"))});
+            SNK_KEEP(tmp_5); SNK_CHECK_GC(11);
+    Any register_2 = dynamic_singledispatch::show->register_(tmp_5, Any());
+            SNK_KEEP(register_2); SNK_CHECK_GC(11);
+    Any tmp_6 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_singledispatch::snk_u_Zudecorated_ZuZd_2>,
-            fn<Any(Any, Any)>>(dynamic_singledispatch::snk_u_Zudecorated_ZuZd_2,
+            fn<Any(Optional<str>, Any)>>(dynamic_singledispatch::snk_u_Zudecorated_ZuZd_2,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}, {"sep", 0, true}};
             static constexpr py::dyn::FuncInfo info{"_", ps, 2}; return &info; }(),
-            [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str(","))) : a[1]);
-            if (py::raised()) return Any(); return f(a[0], a1_); });
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(11);
-    Any tmp_9 = py::dyn::call(tmp_7, {tmp_8});  SNK_KEEP(tmp_9); SNK_CHECK(11);
-    dynamic_singledispatch::_ = py::stored_global<Any>(tmp_9);  SNK_CHECK(11);
+            [](const fn<Any(Optional<str>, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a0_ = py::dyn::to_union<Optional<str>>(a[0], "str | None");
+            const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str(","))) : a[1]);
+            if (py::raised()) return Any(); return f(a0_, a1_); });
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(11);
+    Any tmp_7 = py::dyn::call(register_2, {tmp_6});  SNK_KEEP(tmp_7); SNK_CHECK(11);
+    dynamic_singledispatch::_ = py::stored_global<Any>(tmp_7);  SNK_CHECK(11);
     // L13: show.register(list)
-    Any tmp_10 = py::box(&py::list_type);  SNK_KEEP(tmp_10); SNK_CHECK_GC(13);
-    Any tmp_11 = py::dyn::callmethod(site_register_3, dynamic_singledispatch::show, {tmp_10});
-            SNK_KEEP(tmp_11); SNK_CHECK(13);
-    dynamic_singledispatch::snk_u_Zudecorated_show_seqZd_2 = py::stored_global<Any>(tmp_11);
+    Any tmp_8 = py::box(&py::list_type);  SNK_KEEP(tmp_8); SNK_CHECK_GC(13);
+    Any register_3 = dynamic_singledispatch::show->register_(tmp_8, Any());
+            SNK_KEEP(register_3); SNK_CHECK_GC(13);
+    dynamic_singledispatch::snk_u_Zudecorated_show_seqZd_2 = py::stored_global<Any>(register_3);
             SNK_CHECK(13);
     dynamic_singledispatch::snk_h_set_Zudecorated_show_seqZd_2 = true;
     // L14: show.register(tuple)
-    Any tmp_12 = py::box(&py::tuple_type);  SNK_KEEP(tmp_12); SNK_CHECK_GC(14);
-    Any tmp_13 = py::dyn::callmethod(site_register_4, dynamic_singledispatch::show, {tmp_12});
-            SNK_KEEP(tmp_13); SNK_CHECK(14);
-    dynamic_singledispatch::snk_u_Zudecorated_show_seqZd_3 = py::stored_global<Any>(tmp_13);
+    Any tmp_9 = py::box(&py::tuple_type);  SNK_KEEP(tmp_9); SNK_CHECK_GC(14);
+    Any register_4 = dynamic_singledispatch::show->register_(tmp_9, Any());
+            SNK_KEEP(register_4); SNK_CHECK_GC(14);
+    dynamic_singledispatch::snk_u_Zudecorated_show_seqZd_3 = py::stored_global<Any>(register_4);
             SNK_CHECK(14);
     dynamic_singledispatch::snk_h_set_Zudecorated_show_seqZd_3 = true;
     // L14: show.register(tuple)
     Any _decorated_show_seq_3_1 = dynamic_singledispatch::snk_u_Zudecorated_show_seqZd_3;
             SNK_KEEP(_decorated_show_seq_3_1);
-    Any tmp_14 =
+    Any tmp_10 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_singledispatch::_decorated_show_seq>,
             fn<Any(Any, Any)>>(dynamic_singledispatch::_decorated_show_seq,
             []() -> const py::dyn::FuncInfo* {
@@ -400,9 +374,9 @@ void snk_h_top()
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str(","))) : a[1]);
             if (py::raised()) return Any(); return f(a[0], a1_); });
-            SNK_KEEP(tmp_14); SNK_CHECK_GC(14);
-    Any tmp_15 = py::dyn::call(_decorated_show_seq_3_1, {tmp_14});  SNK_KEEP(tmp_15); SNK_CHECK(14);
-    dynamic_singledispatch::snk_u_Zudecorated_show_seqZd_4 = py::stored_global<Any>(tmp_15);
+            SNK_KEEP(tmp_10); SNK_CHECK_GC(14);
+    Any tmp_11 = py::dyn::call(_decorated_show_seq_3_1, {tmp_10});  SNK_KEEP(tmp_11); SNK_CHECK(14);
+    dynamic_singledispatch::snk_u_Zudecorated_show_seqZd_4 = py::stored_global<Any>(tmp_11);
             SNK_CHECK(14);
     dynamic_singledispatch::snk_h_set_Zudecorated_show_seqZd_4 = true;
     // L13: show.register(list)
@@ -410,13 +384,13 @@ void snk_h_top()
             SNK_KEEP(_decorated_show_seq_2_1);
     Any _decorated_show_seq_4_1 = dynamic_singledispatch::snk_u_Zudecorated_show_seqZd_4;
             SNK_KEEP(_decorated_show_seq_4_1);
-    Any tmp_16 = py::dyn::call(_decorated_show_seq_2_1, {_decorated_show_seq_4_1});
-            SNK_KEEP(tmp_16); SNK_CHECK(13);
-    dynamic_singledispatch::show_seq = py::stored_global<Any>(tmp_16);  SNK_CHECK(13);
+    Any tmp_12 = py::dyn::call(_decorated_show_seq_2_1, {_decorated_show_seq_4_1});
+            SNK_KEEP(tmp_12); SNK_CHECK(13);
+    dynamic_singledispatch::show_seq = py::stored_global<Any>(tmp_12);  SNK_CHECK(13);
     // L19: show.register(A)
-    Any tmp_17 = py::dyn::callmethod(site_register_5, dynamic_singledispatch::show,
-            {py::box(&A::descriptor)});  SNK_KEEP(tmp_17); SNK_CHECK_GC(19);
-    Any tmp_18 =
+    Any register_5 = dynamic_singledispatch::show->register_(py::box(&A::descriptor), Any());
+            SNK_KEEP(register_5); SNK_CHECK_GC(19);
+    Any tmp_13 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_singledispatch::snk_u_Zudecorated_ZuZd_3>,
             fn<Any(Any, Any)>>(dynamic_singledispatch::snk_u_Zudecorated_ZuZd_3,
             []() -> const py::dyn::FuncInfo* {
@@ -425,31 +399,31 @@ void snk_h_top()
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str(","))) : a[1]);
             if (py::raised()) return Any(); return f(a[0], a1_); });
-            SNK_KEEP(tmp_18); SNK_CHECK_GC(19);
-    Any tmp_19 = py::dyn::call(tmp_17, {tmp_18});  SNK_KEEP(tmp_19); SNK_CHECK(19);
-    dynamic_singledispatch::_ = py::stored_global<Any>(tmp_19);  SNK_CHECK(19);
+            SNK_KEEP(tmp_13); SNK_CHECK_GC(19);
+    Any tmp_14 = py::dyn::call(register_5, {tmp_13});  SNK_KEEP(tmp_14); SNK_CHECK(19);
+    dynamic_singledispatch::_ = py::stored_global<Any>(tmp_14);  SNK_CHECK(19);
     // L21: print(show(1), show(True), show("a"), show([1, (2.5, "b")], sep=";"), show(None),
     //         show(B()))
-    Any held21 = py::dyn::call(dynamic_singledispatch::show, {py::box(Int(1))});
+    Any held21 = py::dyn::call(py::box(dynamic_singledispatch::show), {py::box(Int(1))});
             SNK_KEEP(held21); SNK_CHECK_GC(21);
-    Any held21_2 = py::dyn::call(dynamic_singledispatch::show, {py::box(true)});
+    Any held21_2 = py::dyn::call(py::box(dynamic_singledispatch::show), {py::box(true)});
             SNK_KEEP(held21_2); SNK_CHECK_GC(21);
-    Any held21_3 = py::dyn::call(dynamic_singledispatch::show, {py::box(str("a"))});
+    Any held21_3 = py::dyn::call(py::box(dynamic_singledispatch::show), {py::box(str("a"))});
             SNK_KEEP(held21_3); SNK_CHECK_GC(21);
     Any held21_4 = py::dyn::run(py::dyn::Op(37), "/sep",
-            {dynamic_singledispatch::show,
+            {py::box(dynamic_singledispatch::show),
             py::box(list<Any>{py::box(Int(1)),
             py::box(std::pair<Any, Any>{py::box(2.5), py::box(str("b"))})}), py::box(str(";"))});
             SNK_KEEP(held21_4); SNK_CHECK_GC(21);
-    Any held21_5 = py::dyn::call(dynamic_singledispatch::show, {Any()});
+    Any held21_5 = py::dyn::call(py::box(dynamic_singledispatch::show), {Any()});
             SNK_KEEP(held21_5); SNK_CHECK_GC(21);
-    Any held21_6 = py::dyn::call(dynamic_singledispatch::show, {py::box(py::make<B>())});
+    Any held21_6 = py::dyn::call(py::box(dynamic_singledispatch::show), {py::box(py::make<B>())});
             SNK_KEEP(held21_6); SNK_CHECK_GC(21);
     py::print_in_turn(held21, held21_2, held21_3, held21_4, held21_5, held21_6);  SNK_CHECK_GC(21);
     // L22: show.register(C)
-    Any tmp_20 = py::dyn::callmethod(site_register_6, dynamic_singledispatch::show,
-            {py::box(&C::descriptor)});  SNK_KEEP(tmp_20); SNK_CHECK_GC(22);
-    Any tmp_21 =
+    Any register_6 = dynamic_singledispatch::show->register_(py::box(&C::descriptor), Any());
+            SNK_KEEP(register_6); SNK_CHECK_GC(22);
+    Any tmp_15 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_singledispatch::snk_u_Zudecorated_ZuZd_4>,
             fn<Any(Any, Any)>>(dynamic_singledispatch::snk_u_Zudecorated_ZuZd_4,
             []() -> const py::dyn::FuncInfo* {
@@ -458,122 +432,103 @@ void snk_h_top()
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str(","))) : a[1]);
             if (py::raised()) return Any(); return f(a[0], a1_); });
-            SNK_KEEP(tmp_21); SNK_CHECK_GC(22);
-    Any tmp_22 = py::dyn::call(tmp_20, {tmp_21});  SNK_KEEP(tmp_22); SNK_CHECK(22);
-    dynamic_singledispatch::_ = py::stored_global<Any>(tmp_22);  SNK_CHECK(22);
+            SNK_KEEP(tmp_15); SNK_CHECK_GC(22);
+    Any tmp_16 = py::dyn::call(register_6, {tmp_15});  SNK_KEEP(tmp_16); SNK_CHECK(22);
+    dynamic_singledispatch::_ = py::stored_global<Any>(tmp_16);  SNK_CHECK(22);
     // L24: print(show(B()), show(C()), show.dispatch(bool) is show.dispatch(int),
     //         len(show.registry), show.__name__, show_seq([1]))
-    Any held24 = py::dyn::call(dynamic_singledispatch::show, {py::box(py::make<B>())});
+    Any held24 = py::dyn::call(py::box(dynamic_singledispatch::show), {py::box(py::make<B>())});
             SNK_KEEP(held24); SNK_CHECK_GC(24);
-    Any held24_2 = py::dyn::call(dynamic_singledispatch::show, {py::box(py::make<C>())});
+    Any held24_2 = py::dyn::call(py::box(dynamic_singledispatch::show), {py::box(py::make<C>())});
             SNK_KEEP(held24_2); SNK_CHECK_GC(24);
-    Any tmp_23 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("bool"))});
-            SNK_KEEP(tmp_23); SNK_CHECK_GC(24);
-    Any tmp_24 = py::dyn::is_exactly_plainly<::snk::_dyn_functools::singledispatch>(
-            dynamic_singledispatch::show)
-            ? py::dyn::as_a<::snk::_dyn_functools::singledispatch>(
-            dynamic_singledispatch::show)->dispatch(tmp_23)
-            : py::dyn::callmethod(site_dispatch_1, dynamic_singledispatch::show, {tmp_23});
-            SNK_KEEP(tmp_24, tmp_23); SNK_CHECK(24);
-    Any tmp_25 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
-            SNK_KEEP(tmp_25); SNK_CHECK_GC(24);
-    Any tmp_26 = py::dyn::is_exactly_plainly<::snk::_dyn_functools::singledispatch>(
-            dynamic_singledispatch::show)
-            ? py::dyn::as_a<::snk::_dyn_functools::singledispatch>(
-            dynamic_singledispatch::show)->dispatch(tmp_25)
-            : py::dyn::callmethod(site_dispatch_2, dynamic_singledispatch::show, {tmp_25});
-            SNK_KEEP(tmp_26, tmp_25); SNK_CHECK(24);
-    bool held24_3 = py::dyn::is_same(tmp_24, tmp_26);  SNK_CHECK_GC(24);
-    Any tmp_27 = py::dyn::is_exactly<::snk::_dyn_functools::singledispatch>(
-            dynamic_singledispatch::show)
-            ? py::dyn::as_a<::snk::_dyn_functools::singledispatch>(
-            dynamic_singledispatch::show)->registry
-            : py::dyn::getattr(site_registry_1, dynamic_singledispatch::show);
-            SNK_KEEP(tmp_27); SNK_CHECK(24);
-    Int held24_4 = py::dyn::len(tmp_27);  SNK_KEEP(held24_4); SNK_CHECK(24);
-    Any held24_5 = py::dyn::is_exactly<::snk::_dyn_functools::singledispatch>(
-            dynamic_singledispatch::show)
-            ? py::dyn::as_a<::snk::_dyn_functools::singledispatch>(
-            dynamic_singledispatch::show)->snk_u_ZuZuname_Zu
-            : py::dyn::getattr(site_name_1, dynamic_singledispatch::show);
-            SNK_KEEP(held24_5); SNK_CHECK(24);
-    Any held24_6 = py::dyn::call(dynamic_singledispatch::show_seq,
-            {py::box(list<Any>{py::box(Int(1))})});  SNK_KEEP(held24_6); SNK_CHECK_GC(24);
+    Any tmp_17 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("bool"))});
+            SNK_KEEP(tmp_17); SNK_CHECK_GC(24);
+    Any dispatch_1 = dynamic_singledispatch::show->dispatch(tmp_17);
+            SNK_KEEP(dispatch_1); SNK_CHECK(24);
+    Any tmp_18 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
+            SNK_KEEP(tmp_18); SNK_CHECK_GC(24);
+    Any dispatch_2 = dynamic_singledispatch::show->dispatch(tmp_18);
+            SNK_KEEP(dispatch_2); SNK_CHECK(24);
+    bool held24_3 = py::dyn::is_same(dispatch_1, dispatch_2);  SNK_CHECK_GC(24);
+    Int held24_4 = py::dyn::len(dynamic_singledispatch::show->registry);
+            SNK_KEEP(held24_4); SNK_CHECK(24);
+    Any held24_5 = dynamic_singledispatch::show->snk_u_ZuZuname_Zu;  SNK_KEEP(held24_5);
+    Any tmp_19 = py::dyn::box_copy(list<Int>{1});  SNK_KEEP(tmp_19); SNK_CHECK_GC(24);
+    Any held24_6 = py::dyn::call(dynamic_singledispatch::show_seq, {tmp_19});
+            SNK_KEEP(held24_6); SNK_CHECK(24);
     py::print_in_turn(held24, held24_2, held24_3, held24_4, held24_5, held24_6);  SNK_CHECK_GC(24);
     // L25: show.register(type(None), lambda x, sep=",": "none")
-    Any tmp_28 = py::dyn::method_there(site_register_7, dynamic_singledispatch::show);
-            SNK_KEEP(tmp_28); SNK_CHECK(25);
-    Any snk_u = py::box(&py::none_type);  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_29 = py::dyn::function(fn<Any(Any, Any)>(fn<Any(Any, Any)>::anew(lambda_closure_0{})),
+    Any cls = py::box(&py::none_type);  SNK_KEEP(cls); SNK_GC();
+    Any tmp_20 = py::dyn::function(fn<Any(Any, Any)>(fn<Any(Any, Any)>::anew(lambda_closure_0{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}, {"sep", 0, true}};
             static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 2}; return &info; }(),
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str(","))) : a[1]);
             if (py::raised()) return Any(); return f(a[0], a1_); });
-            SNK_KEEP(tmp_29); SNK_CHECK_GC(25);
-    static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_functools::singledispatch>(tmp_28)
-            ? py::dyn::as_a<::snk::_dyn_functools::singledispatch>(tmp_28)->register_(snk_u, tmp_29)
-            : py::dyn::callmethod(site_register_8, tmp_28, {snk_u, tmp_29}));
-            SNK_KEEP(snk_u, tmp_29); SNK_CHECK(25);
+            SNK_KEEP(tmp_20); SNK_CHECK_GC(25);
+    dynamic_singledispatch::show->register_(cls, tmp_20);  SNK_CHECK(25);
     // L26: print(show(None))
-    Any tmp_30 = py::dyn::call(dynamic_singledispatch::show, {Any()});
-            SNK_KEEP(tmp_30); SNK_CHECK_GC(26);
-    py::print(tmp_30);  SNK_CHECK_GC(26);
+    Any tmp_21 = py::dyn::call(py::box(dynamic_singledispatch::show), {Any()});
+            SNK_KEEP(tmp_21); SNK_CHECK_GC(26);
+    py::print(tmp_21);  SNK_CHECK_GC(26);
     SNK_TRY {
-        py::dyn::call(dynamic_singledispatch::show, {});  SNK_CHECK(27);
+        py::dyn::call(py::box(dynamic_singledispatch::show), {});  SNK_CHECK_GC(27);
     } SNK_EXCEPT(TypeError, e) {
         // L28: print(e)
-        str tmp_31 = py::exception_str(e);  SNK_CHECK(28); SNK_GC_WITH(tmp_31);
-        py::print(tmp_31);  SNK_CHECK_GC(28);
+        str tmp_22 = py::exception_str(e);  SNK_CHECK(28); SNK_GC_WITH(tmp_22);
+        py::print(tmp_22);  SNK_CHECK_GC(28);
     } SNK_END_TRY
     SNK_TRY {
-        py::dyn::callmethod(site_register_9, dynamic_singledispatch::show, {py::box(Int(3))});
-                SNK_CHECK_GC(29);
+        dynamic_singledispatch::show->register_(py::box(Int(3)), Any());  SNK_CHECK_GC(29);
     } SNK_EXCEPT(TypeError, e) {
         // L30: print(e)
-        str tmp_32 = py::exception_str(e);  SNK_CHECK(30); SNK_GC_WITH(tmp_32);
-        py::print(tmp_32);  SNK_CHECK_GC(30);
+        str tmp_23 = py::exception_str(e);  SNK_CHECK(30); SNK_GC_WITH(tmp_23);
+        py::print(tmp_23);  SNK_CHECK_GC(30);
     } SNK_END_TRY
     // L31: functools.singledispatch
-    Any tmp_33 =
+    Any tmp_24 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_singledispatch::_decorated_area>,
             fn<void(Any)>>(dynamic_singledispatch::_decorated_area,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"s", 0, false}};
             static constexpr py::dyn::FuncInfo info{"area", ps, 1}; return &info; }(),
             [](const fn<void(Any)>& f, [[maybe_unused]] const Any* a) -> Any { f(a[0]);
-            return Any(); });  SNK_KEEP(tmp_33); SNK_CHECK_GC(31);
+            return Any(); });  SNK_KEEP(tmp_24); SNK_CHECK_GC(31);
     ::snk::_dyn_functools::singledispatch* singledispatch_2 =
-            py::init_rooted(py::make<::snk::_dyn_functools::singledispatch>(), tmp_33);
+            py::init_rooted(py::make<::snk::_dyn_functools::singledispatch>(), tmp_24);
             SNK_KEEP(singledispatch_2); SNK_CHECK(31);
-    dynamic_singledispatch::area = py::stored_global<Any>(py::box(singledispatch_2));  SNK_GC();
+    dynamic_singledispatch::area = py::stored_global<::snk::_dyn_functools::singledispatch*>(
+            singledispatch_2);  SNK_CHECK(31);
     // L35: area.register
-    Any tmp_34 = py::dyn::callmethod(site_register_10, dynamic_singledispatch::area,
-            {py::box(&Sq::descriptor)});  SNK_KEEP(tmp_34); SNK_CHECK_GC(35);
-    Any tmp_35 =
+    Any register_7 = dynamic_singledispatch::area->register_(py::box(&Sq::descriptor), Any());
+            SNK_KEEP(register_7); SNK_CHECK_GC(35);
+    Any tmp_25 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_singledispatch::snk_u_Zudecorated_ZuZd_5>,
-            fn<Any(Any)>>(dynamic_singledispatch::snk_u_Zudecorated_ZuZd_5,
+            fn<Any(Sq*)>>(dynamic_singledispatch::snk_u_Zudecorated_ZuZd_5,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"s", 0, false}};
             static constexpr py::dyn::FuncInfo info{"_", ps, 1}; return &info; }(),
-            [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
+            [](const fn<Any(Sq*)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a0_ = py::dyn::to_object<Sq>(a[0], true); if (py::raised()) return Any();
+            return f(a0_); });
             SNK_DROP(_decorated_show_seq_2_1, _decorated_show_seq_3_1, _decorated_show_seq_4_1);
-            SNK_DROP(singledispatch_1, singledispatch_2, held21_2, held21_3, held21_4, held21);
-            SNK_DROP(held21_5, held21_6, held24_6, held24_2, held24, held24_5, snk_u, tmp_1);
-            SNK_DROP(tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16, tmp_17);
-            SNK_DROP(tmp_18, tmp_19, tmp_2, tmp_20, tmp_21, tmp_22, tmp_23, tmp_24);
-            SNK_DROP(tmp_25, tmp_26, tmp_27, tmp_28, tmp_29, tmp_3, tmp_30, tmp_33);
-            SNK_DROP(tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK(35); SNK_GC_WITH(tmp_35);
-    Any tmp_36 = py::dyn::call(tmp_34, {tmp_35});  SNK_DROP(tmp_34); SNK_CHECK(35);
-    dynamic_singledispatch::_ = py::stored_global<Any>(tmp_36);  SNK_CHECK(35);
+            SNK_DROP(cls, dispatch_1, dispatch_2, register_1, register_2, register_3, register_4);
+            SNK_DROP(register_5, register_6, singledispatch_1, singledispatch_2, held21_2);
+            SNK_DROP(held21_3, held21_4, held21, held21_5, held21_6, held24_6, held24_2, held24);
+            SNK_DROP(held24_5, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15);
+            SNK_DROP(tmp_16, tmp_17, tmp_18, tmp_19, tmp_2, tmp_20, tmp_21, tmp_24);
+            SNK_DROP(tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK(35);
+            SNK_GC_WITH(tmp_25);
+    Any tmp_26 = py::dyn::call(register_7, {tmp_25});  SNK_DROP(register_7); SNK_CHECK(35);
+    dynamic_singledispatch::_ = py::stored_global<Any>(tmp_26);  SNK_CHECK(35);
     // L37: print(area(Sq(3)))
-    Any tmp_37 = py::dyn::call(dynamic_singledispatch::area,
+    Any tmp_27 = py::dyn::call(py::box(dynamic_singledispatch::area),
             {py::box(py::init(py::make<Sq>(), py::box(Int(3))))});
-            SNK_CHECK(37); SNK_GC_WITH(tmp_37);
-    py::print(tmp_37);  SNK_CHECK_GC(37);
+            SNK_CHECK(37); SNK_GC_WITH(tmp_27);
+    py::print(tmp_27);  SNK_CHECK_GC(37);
     SNK_TRY {
-        py::dyn::call(dynamic_singledispatch::area, {py::box(1.5)});  SNK_CHECK_GC(38);
+        py::dyn::call(py::box(dynamic_singledispatch::area), {py::box(1.5)});  SNK_CHECK_GC(38);
     } SNK_EXCEPT(NotImplementedError, e) {
         py::print("no", py::text_of_exception(e));  SNK_CHECK_GC(39);
     } SNK_END_TRY
@@ -609,20 +564,19 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void A::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void A::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(A, "A", "__main__");
+const py::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
+const py::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
+        py::type_id("__main__", "A"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<A>};
 
 void B::trace_fields(py::Tracer& t) const
 {
     A::trace_fields(t);
 }
 
-const py::GcType B::gc_type{sizeof(B), &py::trace_object<B>, A::gc_type.finalize, false, 0,
-        &B::descriptor};
+const py::GcType B::gc_type{sizeof(B), nullptr, A::gc_type.finalize, false, 0, &B::descriptor};
 const py::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
         py::type_id("__main__", "B"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<B>, 1, py::ancestors<A>};
@@ -632,8 +586,7 @@ void C::trace_fields(py::Tracer& t) const
     B::trace_fields(t);
 }
 
-const py::GcType C::gc_type{sizeof(C), &py::trace_object<C>, B::gc_type.finalize, false, 0,
-        &C::descriptor};
+const py::GcType C::gc_type{sizeof(C), nullptr, B::gc_type.finalize, false, 0, &C::descriptor};
 const py::Descriptor C::descriptor{"C", &B::descriptor, &C::gc_type, "__main__",
         py::type_id("__main__", "C"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<C>, 2, py::ancestors<A, B>};
@@ -641,7 +594,6 @@ const py::Descriptor C::descriptor{"C", &B::descriptor, &C::gc_type, "__main__",
 void Sq::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->a);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Sq, "Sq", "__main__");
@@ -671,7 +623,7 @@ void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
 // the names of class A for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<A>())); }, "A", 0, nullptr, 0,
         &py::dyn::clone_object<A>};
@@ -702,8 +654,7 @@ static const py::dyn::Method snk_dyn_Sq_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Sq_init_[] = {{"a", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Sq_{&Sq::descriptor, snk_dyn_Sq_fields_, 1,
-        snk_dyn_Sq_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Sq*>(o)->dyn_attrs_; }, snk_dyn_Sq_init_, 1,
+        snk_dyn_Sq_methods_, 1, nullptr, 0, nullptr, snk_dyn_Sq_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Sq>(), a[0]))); },
         "Sq.__init__", 0, nullptr, 0, &py::dyn::clone_object<Sq>};

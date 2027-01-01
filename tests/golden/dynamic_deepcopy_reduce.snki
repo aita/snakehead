@@ -17,9 +17,9 @@ class Bare: heap
   def __init__() -> None: may raise RecursionError; noalloc
   def __reduce__() -> Any: may raise RecursionError; may allocate
 class Slotted: heap
-  field x: Any
-  def __init__() -> None: may raise RecursionError; noalloc
+  field x: int
+  def __init__() -> None: noalloc
 def main() -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt, UnicodeEncodeError, Exception, BaseException; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt, UnicodeEncodeError, Exception, BaseException; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt, UnicodeEncodeError, Exception, BaseException; may allocate
-cpp-interface ae4f9328daac3c52afa680d92adfce4b
+cpp-interface 2ace822963ffe12a738dda01cf0b658e

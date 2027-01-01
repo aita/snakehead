@@ -24,26 +24,24 @@ export namespace snk::dynamic_except_name_bound {
 
 inline Any e{};
 inline bool snk_h_set_e{};
-inline Any x{};
-inline bool snk_h_set_x{};
 inline Any err{};
 inline bool snk_h_set_err{};
 inline Any msg{};
 inline bool snk_h_set_msg{};
-inline Any i{};
-inline bool snk_h_set_i{};
 inline Any val{};
 inline bool snk_h_set_val{};
-inline Any _dyn_e_21_0{};
+inline Int _dyn_e_21_0{};
 inline bool snk_h_set_Zudyn_e_21_0{};
-inline Int _dyn_i_102_0{};
-inline bool snk_h_set_Zudyn_i_102_0{};
+inline double x{};
+inline bool snk_h_set_x{};
+inline Int i{};
+inline bool snk_h_set_i{};
 
 // L3: def f(xs):
 Any f(Any xs);
 
 // L31: def g(e):
-Any g(Any e);
+Any g(Int e);
 
 // L41: def broken():
 Any broken();
@@ -66,13 +64,11 @@ void two();
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, e);
-    py::trace(tracer, x);
     py::trace(tracer, err);
     py::trace(tracer, msg);
-    py::trace(tracer, i);
     py::trace(tracer, val);
     py::trace(tracer, _dyn_e_21_0);
-    py::trace(tracer, _dyn_i_102_0);
+    py::trace(tracer, i);
 }
 
 // dynamic_except_name_bound.py's top, which the initialisation runs.

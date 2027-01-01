@@ -63,7 +63,6 @@ Any d6(Any x);
 struct B : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L4: def __bool__(self):
     bool snk_u_ZuZubool_Zu();
@@ -107,7 +106,7 @@ struct B : Object {
     // L17: def __float__(self):
     double snk_u_ZuZufloat_Zu();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 inline std::uint64_t hash_key(B* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(B* a, B* b) { return py::py_eq(a, b); }

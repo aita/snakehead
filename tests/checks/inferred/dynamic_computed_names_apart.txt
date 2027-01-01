@@ -1,3 +1,5 @@
+most types are lost here, 2 of the 8 Anys: dynamic_computed_names_apart.py:16: apply is called where the compiler does not see what it is given (parameter changes of apply, key in apply)
+then here, 2 of the 8 Anys: dynamic_computed_names_apart.py:62: on line 18, `setattr(self, key, changes[key])` may be of any method, so what calls it is not known (parameter name of __init__, field name of Command)
 dynamic_computed_names_apart.py:9: def Options.__init__(self: Options) -> None
 dynamic_computed_names_apart.py:13: def Options.describe(self: Options) -> Any
 dynamic_computed_names_apart.py:16: def Options.apply(self: Options, changes: Any) -> Options
@@ -12,6 +14,9 @@ dynamic_computed_names_apart.py:48: self.seen: int
 dynamic_computed_names_apart.py:50: def Scale.of_node(self: Scale, node: Node) -> int
 dynamic_computed_names_apart.py:52: total: int
 dynamic_computed_names_apart.py:57: def Scale.of_leaf(self: Scale, leaf: Leaf) -> int
+dynamic_computed_names_apart.py:62: def Command.__init__(self: Command, name: Any) -> None
+dynamic_computed_names_apart.py:65: def Command.do_first(self: Command, n: Any) -> Any
+dynamic_computed_names_apart.py:68: def Command.do_second(self: Command, n: Any) -> Any
 dynamic_computed_names_apart.py:72: def flags(p: Point, names: list[str]) -> None
 dynamic_computed_names_apart.py:77: options: Options
 dynamic_computed_names_apart.py:93: tree: Node
@@ -19,3 +24,10 @@ dynamic_computed_names_apart.py:94: scale: Scale
 ../../stdlib/_dyn_collections.py: 38 names without hints: 38 are Any (parameters 18 of 18, results 12 of 12, locals 6 of 6, fields 1 of 1, module variables 1 of 1), 0 hold Any items
 ../../stdlib/_dyn_vars.py: 63 names without hints: 63 are Any (parameters 24 of 24, results 19 of 19, locals 18 of 18, fields 1 of 1, module variables 1 of 1), 0 hold Any items
 dynamic_computed_names_apart.py: 41 names without hints: 15 are Any (parameters 4 of 11, results 4 of 11, locals 1 of 4, fields 5 of 8, module variables 1 of 7), 0 hold Any items
+dynamic_computed_names_apart.py:18: setattr() computes a name: it reaches any attribute of Options
+dynamic_computed_names_apart.py:74: setattr() computes a name: it reaches any attribute of Point
+dynamic_computed_names_apart.py:80: setattr() computes a name: it reaches any attribute of Options
+dynamic_computed_names_apart.py:83: setattr() computes a name: it reaches the attributes that begin with desc of Options
+dynamic_computed_names_apart.py:88: vars() computes a name: it reaches any attribute of Point, as the object may be anything there
+dynamic_computed_names_apart.py:90: vars() computes a name: it reaches any attribute of Point, as the object may be anything there
+dynamic_computed_names_apart.py:98: getattr() computes a name: it reaches the attributes that begin with do_ of Command

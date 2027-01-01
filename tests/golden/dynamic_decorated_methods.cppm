@@ -17,13 +17,14 @@ import snakehead;
 namespace snk::dynamic_decorated_methods {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Object, py::dict, py::str, py::tuple_of;
+using py::Any, py::Generator, py::Int, py::Object, py::dict, py::list, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_decorated_methods
 
 export namespace snk::dynamic_decorated_methods {
 
 struct M;
+struct N;
 
 // L25: class M:
 struct M : Object {
@@ -43,9 +44,9 @@ struct M : Object {
 
     SNK_SMALL Any snk_u_Zusnk_plain_dynamic_decorated_methods_M_snk_as_ZuZuadd_Zu(Any o);
 
-    SNK_SMALL Any make(Any d);
+    SNK_SMALL M* make(Any d);
 
-    SNK_SMALL Any made(tuple_of<Any> _dyn_a);
+    SNK_SMALL N* made(tuple_of<Any> _dyn_a);
 
     SNK_SMALL Any operator+(Any a0);
 
@@ -59,7 +60,7 @@ struct N : M {
 
     SNK_SMALL Any _snk_plain_dynamic_decorated_methods_N_snk_as_go(Any x, Any y = py::box(Int(3)));
 
-    SNK_SMALL Any twice(Any x);
+    SNK_SMALL str twice(Any x);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -76,7 +77,7 @@ inline Any snk_u_Zudyncls_MZd_Zusnk_special_ZuZuadd_Zu{};
 inline bool snk_h_set_Zudyncls_MZd_Zusnk_special_ZuZuadd_Zu{};
 inline Any snk_u_Zudyncls_NZd_go{};
 inline bool snk_h_set_Zudyncls_NZd_go{};
-inline Any m{};
+inline M* m{};
 inline Any g{};
 inline Any a{};
 inline bool snk_h_set_a{};
@@ -95,13 +96,12 @@ struct M_Zusnk_plain_dynamic_decorated_methods_M_snk_as_gen final : Generator<An
     static constexpr bool holds_exc = false;
     M* self = nullptr;
     Any n;
-    Any i;
-    Int _dyn_i_42_8;
-    Int _dyn_i_42_8_from_1;
+    Int i;
+    Int i_from_1;
     Any tmp_2;
     Int tmp_3;
-    Int _dyn_i_42_8_to_1;
-    py::RangeLoop<true> _dyn_i_42_8_range_1;
+    Int i_to_1;
+    py::RangeLoop<true> i_range_1;
     Any tmp_1;
 
     M_Zusnk_plain_dynamic_decorated_methods_M_snk_as_gen(M* self, Any n);
@@ -132,7 +132,7 @@ Any log(Any f);
 
 // L17: def w(*a, **k):
 struct w_closure_1 {
-    Any n;
+    Int n;
     Any f;
     Any operator()(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k);
 
@@ -141,14 +141,14 @@ struct w_closure_1 {
 
 // L16: def deco(f):
 struct deco_closure_2 {
-    Any n;
+    Int n;
     Any operator()(Any f);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L15: def times(n):
-Any times(Any n);
+Any times(Int n);
 
 // L30: og def go(self, x, y=2):
 struct go_closure_3 {
@@ -206,10 +206,13 @@ struct go_closure_7 {
 Any _snk_function_dynamic_decorated_methods_N_snk_as_go();
 
 // L67: def f(o):
-Any f(Any o);
+Any f(M* o);
 
 // L83: def swap(s):
-SNK_SMALL Any swap(Any s);
+std::pair<str, str> snk_h_ov200_swap(str s);
+
+// L83: def swap(s):
+std::pair<Int, Int> snk_h_ov250_swap(list<Int> s);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

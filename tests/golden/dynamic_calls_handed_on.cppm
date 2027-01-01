@@ -32,7 +32,6 @@ struct C : Object {
     static const py::Descriptor descriptor;
     Any x{};
     Any y{};
-    Any dyn_attrs_{};
 
     // L32: def __init__(self, x, y=0):
     SNK_SMALL void init_(Any x, Any y = py::box(Int(0)));

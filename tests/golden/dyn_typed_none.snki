@@ -19,7 +19,7 @@ class Zoo: heap
   field dl: dict[str, list[Animal]]
   field dt: dict[str, tuple[Animal, int]]
   field dd: dict[str, dict[str, Animal]]
-  field a: Animal | None
+  field a: Animal
   field tu: tuple[Animal, int]
   field many: dict[str, tuple[int, ...]]
   field manys: list[tuple[int, ...]]
@@ -32,7 +32,7 @@ class Zoo: heap
   def roo() -> str: may raise KeyError, RecursionError; noalloc
   def ri() -> int: may raise KeyError, RecursionError; may allocate
   def rs() -> int: may raise KeyError, RecursionError; noalloc
-  def read() -> str: may raise KeyError, IndexError, AttributeError, RecursionError; may allocate
+  def read() -> str: may raise KeyError, IndexError, RecursionError; may allocate
   def rdi() -> int: may raise KeyError, RecursionError; may allocate
 def take(d: dict[str, Animal]) -> str: may raise KeyError, RecursionError; noalloc
 def keep(z: Zoo, d: dict[str, Animal]) -> str: may raise KeyError, RecursionError; noalloc; escapes d

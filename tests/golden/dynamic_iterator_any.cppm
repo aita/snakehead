@@ -57,7 +57,7 @@ struct Up;
 struct Reader : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any lines{};
+    Iterator<Any>* lines{};
 
     // L41: def __init__(self, lines: Iterator[Any]) -> None:
     SNK_SMALL void init_(Iterator<Any>* lines);

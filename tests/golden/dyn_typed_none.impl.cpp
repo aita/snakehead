@@ -168,10 +168,8 @@ str Zoo::read()
     SNK_REQUIRE(this->dd.item("k", item_6), 65);
     Animal* item_7 = nullptr;
     SNK_REQUIRE(item_6.item("k", item_7), 65);
-    str speak_5 = item_7->speak();
-    SNK_REQUIRE(py::not_none_attr_ok(this->a, "speak"), 65);
-            SNK_ROOTS(this, speak_1, speak_2, speak_3, speak_4, speak_5);
-    return py::format(speak_1, speak_2, speak_3, speak_4, speak_5, py::not_none(this->a)->speak(),
+            SNK_ROOTS(this, speak_1, speak_2, speak_3, speak_4, item_7);
+    return py::format(speak_1, speak_2, speak_3, speak_4, item_7->speak(), this->a->speak(),
             std::get<0>(this->tu)->speak());
 }
 
@@ -5576,7 +5574,7 @@ static const py::dyn::Field snk_dyn_Zoo_fields_[] = {
         if (py::raised()) return; static_cast<Zoo*>(o)->dd =
         py::stored<dict<str, dict<str, Animal*>>>(o, x); }},
     {"a", [](Object* o) -> Any { return py::box(static_cast<Animal*>(static_cast<Zoo*>(o)->a)); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Animal>(v, true);
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Animal>(v, false);
         if (py::raised()) return; static_cast<Zoo*>(o)->a = x; }},
     {"tu", [](Object* o) -> Any { return py::box(static_cast<Zoo*>(o)->tu); },
         [](Object* o, const Any& v) { const auto x =

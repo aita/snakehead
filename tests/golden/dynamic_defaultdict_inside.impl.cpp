@@ -46,9 +46,10 @@ void snk_h_top()
                     (Any) held14_4, (Any) held14_5, (Any) tmp_4,
                     (::snk::_dyn_collections::defaultdict*) defaultdict_2, (Any) _getitem_1,
                     (Any) held17, (Any) held17_2, (Any) tmp_5, (Any) held17_3, (Any) tmp_6,
-                    (Any) tmp_7, (py::shadow::ErasedWide) held, (Any) make_item_1,
+                    (Any) tmp_7, (py::shadow::ErasedWide) held, (Any) make_item_1, (Any) tmp_8,
+                    (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13,
                     (py::shadow::ErasedWide) held_2, (Any) args_item_1, (Any) make_1, (Any) args_1,
-                    (Any) tmp_8);
+                    (Any) tmp_14);
     ::snk::_dyn_collections::snk_h_init();
 
     // L5: d = defaultdict()
@@ -116,11 +117,19 @@ void snk_h_top()
         for (Any make_item_1 : held) {  SNK_KEEP(make_item_1); SNK_GC();
             dynamic_defaultdict_inside::make = make_item_1;  SNK_POLL(18);
             dynamic_defaultdict_inside::snk_h_set_make = true;
+            // L19: for args in ((), ([1],), ([1], [2])):
+            //          try:
+            //              print(make(*args))
+            //          except TypeError as err:
+            //              print(err)
+            Any tmp_8 = py::box(std::tuple<>{});  SNK_KEEP(tmp_8);
+            Any tmp_9 = py::dyn::box_copy(list<Int>{1});  SNK_KEEP(tmp_9); SNK_CHECK(19);
+            Any tmp_10 = py::box(std::tuple<Any>{tmp_9});  SNK_KEEP(tmp_10);
+            Any tmp_11 = py::dyn::box_copy(list<Int>{1});  SNK_KEEP(tmp_11); SNK_CHECK(19);
+            Any tmp_12 = py::dyn::box_copy(list<Int>{2});  SNK_KEEP(tmp_12); SNK_CHECK(19);
+            Any tmp_13 = py::box(std::pair<Any, Any>{tmp_11, tmp_12});  SNK_KEEP(tmp_13);
             {
-                auto&& held_2 = list<Any>{py::box(std::tuple<>{}),
-                        py::dyn::boxed(std::tuple<list<Int>>{list<Int>{1}}),
-                        py::dyn::boxed(std::pair<list<Int>, list<Int>>{list<Int>{1},
-                        list<Int>{2}})};  SNK_KEEP(held_2);
+                auto&& held_2 = list<Any>{tmp_8, tmp_10, tmp_13};  SNK_KEEP(held_2);
                 for (Any args_item_1 : held_2) {  SNK_KEEP(args_item_1); SNK_GC();
                     dynamic_defaultdict_inside::args = args_item_1;  SNK_POLL(19);
                     dynamic_defaultdict_inside::snk_h_set_args = true;
@@ -128,32 +137,34 @@ void snk_h_top()
                         // L21: print(make(*args))
                         Any make_1 = dynamic_defaultdict_inside::make;  SNK_KEEP(make_1);
                         Any args_1 = dynamic_defaultdict_inside::args;  SNK_KEEP(args_1);
-                        Any tmp_8 = py::dyn::positional_of(args_1);  SNK_KEEP(tmp_8); SNK_CHECK(21);
-                        Any tmp_9 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+                        Any tmp_14 = py::dyn::positional_of(args_1);
+                                SNK_KEEP(tmp_14); SNK_CHECK(21);
+                        Any tmp_15 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                                 SNK_DROP(args_1); SNK_CHECK(21);
-                        Any tmp_10 = py::dyn::call_spread(make_1, tmp_8, tmp_9);
-                                SNK_DROP(make_1, tmp_8); SNK_CHECK(21);
-                        py::print(tmp_10);  SNK_CHECK(21);
+                        Any tmp_16 = py::dyn::call_spread(make_1, tmp_14, tmp_15);
+                                SNK_DROP(make_1, tmp_14); SNK_CHECK(21);
+                        py::print(tmp_16);  SNK_CHECK(21);
                     } SNK_EXCEPT(TypeError, err) {
                         // L23: print(err)
-                        str tmp_11 = py::exception_own_str(err);  SNK_CHECK(23);
-                        py::print(tmp_11);  SNK_CHECK(23);
+                        str tmp_17 = py::exception_own_str(err);  SNK_CHECK(23);
+                        py::print(tmp_17);  SNK_CHECK(23);
                     } SNK_END_TRY
                 }
             }
+                    SNK_DROP(tmp_11, tmp_12, tmp_9);
         }
     }
     SNK_TRY {
         // L25: print(frozenset([1], [2]))
-        Any tmp_12 = py::dyn::run(py::dyn::Op(49), "wrong_arguments",
+        Any tmp_18 = py::dyn::run(py::dyn::Op(49), "wrong_arguments",
                 {py::box(str("frozenset expected at most 1 argument, got 2")),
                 py::box(list<Any>{py::box(Int(1))}), py::box(list<Any>{py::box(Int(2))})});
-                SNK_CHECK(25); SNK_GC_WITH(tmp_12);
-        py::print(tmp_12);  SNK_CHECK_GC(25);
+                SNK_CHECK(25); SNK_GC_WITH(tmp_18);
+        py::print(tmp_18);  SNK_CHECK_GC(25);
     } SNK_EXCEPT(TypeError, err) {
         // L27: print(err)
-        str tmp_13 = py::exception_own_str(err);  SNK_CHECK(27); SNK_GC_WITH(tmp_13);
-        py::print(tmp_13);  SNK_CHECK_GC(27);
+        str tmp_19 = py::exception_own_str(err);  SNK_CHECK(27); SNK_GC_WITH(tmp_19);
+        py::print(tmp_19);  SNK_CHECK_GC(27);
     } SNK_END_TRY
 }
 

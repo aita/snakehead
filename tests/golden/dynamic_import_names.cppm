@@ -12,6 +12,7 @@ module;
 export module dynamic_import_names;
 
 import snakehead;
+import _dyn_functools;
 import _enum;
 
 namespace snk::dynamic_import_names {
@@ -30,7 +31,6 @@ struct snk_u_OutZpIn : Object {
     static const py::Descriptor descriptor;
     list<Any> xs{};
     Int n{};
-    Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
     void init_(list<Any> xs, Int n = 0);
@@ -42,9 +42,8 @@ struct snk_u_OutZpIn : Object {
 struct Out : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L12: @dataclass
@@ -53,7 +52,6 @@ struct In : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     list<Any> xs{};
-    Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
     void init_(list<Any> xs);
@@ -65,11 +63,10 @@ struct In : Object {
 struct V : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int v{};
-    Any dyn_attrs_{};
+    Any v{};
 
     // L27: def __init__(self, v):
-    SNK_SMALL void init_(Int v);
+    SNK_SMALL void init_(Any v);
 
     // L28: def __eq__(self, o):
     SNK_SMALL bool eq_(Any o);
@@ -121,13 +118,13 @@ struct N : ::snk::_enum::IntEnum {
 };
 
 inline Any snk_u_Zudyncls_OutZd_In{};
-inline Any show{};
-inline Any _{};
-inline Any show2{};
 inline Any snk_u_Zudyncls_SZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_SZd_ZuZumembers_Zu{};
 inline Any snk_u_Zudyncls_NZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_NZd_ZuZumembers_Zu{};
+inline ::snk::_dyn_functools::singledispatch* show{};
+inline Any _{};
+inline ::snk::_dyn_functools::singledispatch* show2{};
 inline S* snk_u_Zudyncls_SZd_A{};
 inline bool snk_h_set_Zudyncls_SZd_A{};
 inline N* snk_u_Zudyncls_NZd_ONE{};
@@ -155,11 +152,11 @@ SNK_SMALL Any snk_u_Zudecorated_ZuZd_2(Optional<str> x);
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, snk_u_Zudyncls_OutZd_In);
+    py::trace(tracer, snk_u_Zudyncls_SZd_ZuZumembers_Zu);
+    py::trace(tracer, snk_u_Zudyncls_NZd_ZuZumembers_Zu);
     py::trace(tracer, show);
     py::trace(tracer, _);
     py::trace(tracer, show2);
-    py::trace(tracer, snk_u_Zudyncls_SZd_ZuZumembers_Zu);
-    py::trace(tracer, snk_u_Zudyncls_NZd_ZuZumembers_Zu);
     py::trace(tracer, snk_u_Zudyncls_SZd_A);
     py::trace(tracer, snk_u_Zudyncls_NZd_ONE);
 }
