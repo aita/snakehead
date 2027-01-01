@@ -2917,6 +2917,7 @@ let module_ ~path:p ?(md = "") ?package ?(known = []) ?(note = fun (_ : A.module
                @ (if !needs_field then import "dataclasses" "field" @ [ { A.s = A.ImportFrom (Some "_dyn_cell", [ { A.aname = "field_value"; asname = Some field_value; alias_loc = loc } ], 0); sloc = loc } ] else [])
                @ built_in
                @ (if tuples then import "typing" "NamedTuple" else []) in
+  asks_vars := false;
   { A.body = head @ import @ List.map (fun n ->
         if List.mem n first then { A.s = A.AnnAssign (A.mk (A.Name n) loc, any_ann loc, Some (first_value loc n), true); sloc = loc }
         else (if !late_names then declaration else local_declaration) loc n) declared @ rest }
