@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: built, on by default on x86-64 Linux** (checked 2026-12-26) **and on arm64 Linux and macOS** (2026-12-31; on a Mac not run yet:
+**Status: built, on by default on x86-64 Linux** (checked 2026-12-26) **and on arm64 Linux and macOS** (2026-12-31; on a Mac one program was run:
 section 8). Everywhere else the VM interprets. Section 9 is a design for after 0.4: tiers above this JIT, and
 it beside compiled code.
 
@@ -552,7 +552,7 @@ Mac passes these arguments the same way.
 |---|---|
 | x86-64 | the stencils' header is the same, byte for byte, as before; `vm_jit_test.py` all OK |
 | arm64 Linux | under `qemu-user`: every program of `vm_jit_test.py` as CPython, at once, after 20 calls and while collecting, also with every call by a `Far`. Three of its limits fail for the emulator's sake: the memory held, executable memory refused (qemu makes code itself), and how often a cell is asked while the collector marks, whose steps are timed (x86-64's shvm fails that one under qemu too) |
-| arm64 macOS | compiled and linked, with zig's copy of the system's headers. **Not run** |
+| arm64 macOS | compiled and linked, with zig's copy of the system's headers; on GitHub's `macos-15` (2027-01-01) one small program ran compiled at its first calls, 23 functions, in a VM signed ad hoc, its stencils by Homebrew's LLVM 18. **Not run**: `vm_jit_test.py`, threads, a program signed with the hardened runtime |
 | the stencils' clang, for arm64 | LLVM's 16 to 20 compile them. **Xcode's on GitHub's `macos-15` does not** (2027-01-01: `failed to perform tail call elimination on a call site marked musttail`; why is not known, as it is not to be had here). The builds try Homebrew's `llvm` after it; without one the VM interprets |
 
 **Only a real processor shows** (the CI's jobs `arm64` and `macos`): the instruction cache and `membarrier`, as qemu needs neither; the order of memory between threads; every time; and on
