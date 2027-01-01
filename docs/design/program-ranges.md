@@ -159,15 +159,19 @@ parameters, which are here already, and how many items a list has at least that 
   shift's count gain by the bounds too.
 - **Not** in a program with threads, or with `--no-relations`; not for a list that a comprehension or another object's field holds. The claims and the messages of `check` are found without it.
 
-**Measured** (are-we-fast-yet's programs with hints, clang 18, `--release`, times C++, the fastest of seven runs in turns on a shared machine; before is without parameters' ranges):
+**Measured** (are-we-fast-yet's programs with hints, clang 18, `--release`, times C++, the fastest of seven runs in turns; before is without parameters' ranges, after has them, the allocations found again and the lengths):
 
-| | before | with parameters' ranges | with allocations again and lengths |
-|---|---:|---:|---:|
-| Permute | 5.1 | 3.7 | 2.4 |
-| Queens | 4.0 | 2.6 | 1.1 |
-| Sieve | 2.0 | 1.7 | 1.0 |
+| | before | after |
+|---|---:|---:|
+| Permute | 4.28 | 2.10 |
+| Queens | 3.48 | 1.09 |
+| Sieve | 2.10 | 1.10 |
+| List | 2.12 | 1.69 |
+| geometric mean of the 12 | 2.00 | 1.60 |
 
-Towers gains nothing: its pile numbers are `3 - a - b`, which no range of one place bounds.
+The other eight are within the noise (some 7%). Towers (3.4) gains nothing: its pile numbers are `3 - a - b`, which no range of one place bounds.
+
+**Not made**: testing a loop's indexes once before it, with a second copy of the loop that tests none. With every index test left out the typed programs run 0.7% fewer instructions in the mean (Towers 4.9%, Havlak 1.4%), which is the most it could gain.
 
 **Tests**: `tests/cases/entry_lengths.py`; `tests/entry_facts_random_test.py`, random classes that shorten, replace and share their lists.
 
