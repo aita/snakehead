@@ -116,6 +116,7 @@ type cls = {
   mutable made : bool; mutable any_makes : bool;
   mutable below_list : bool;   (** list is its base, or that of one: an object of it is a list, whose items are one place for the class *)
   mutable enum : bool;   (** an Enum: the names its body assigns are its members, objects of it *)
+  mutable action : bool;   (** argparse.Action is its base, or that of one: what argparse does with its objects is followed (acts) *)
   split : bool;   (** its objects are kept apart by the place that makes them *)
   mutable above_std : string list;   (** the standard modules, by Python name, that a class above it is of; "*" where that is not known *)
 }
@@ -193,6 +194,7 @@ type state = {
   mutable parsed_out : bool; mutable parser_out : bool; parsed_to : (string, unit) Hashtbl.t;
   dests : (string, dest_kind) Hashtbl.t;   (** the names that argparse stores into what parse_args() fills, and how *)
   mutable parse_out : bool;   (** a parser's parse_args is a value that may be anything: what it is called with is not seen *)
+  act_dests : (int, string list) Hashtbl.t;   (** the names that the actions of a class of the program are of (acts) *)
   filled : (int, unit) Hashtbl.t;   (** the classes of the program of which an object is given to parse_args() to be filled. -1: what may be anything *)
   to_any : gone;   (** what the program gives such an object, or puts into it *)
   to_named : (string, gone) Hashtbl.t;   (** ... gives a method of this name, or stores under it *)
@@ -362,6 +364,13 @@ let meet p q = match whole_name p, whole_name q with
   | Some m, _ -> begins_with q m | _, Some m -> begins_with p m
   | None, None -> String.starts_with ~prefix:p q || String.starts_with ~prefix:q p
 
+(* The attributes that argparse.Action's own code gives its objects, and its methods *)
+let action_names = [ "option_strings"; "dest"; "nargs"; "const"; "default"; "type"; "choices"; "required"; "help"; "metavar"; "deprecated"; "container";
+                     "format_usage"; "_get_kwargs"; "_get_args" ]
+
+(* ... and those that its module's code reads of one *)
+let read_of_action n = match Hashtbl.find_opt (s ()).uses "argparse" with Some x -> Hashtbl.mem x.reads n | None -> false
+
 let nested b n =
   let k = cls_of b in
   let q = k.cdef.cname ^ "." ^ n in
@@ -395,6 +404,7 @@ let rec add ?(def = false) ?(quiet = false) ?(by_name = false) ?(placed = false)
     | (Field (_, _, n) | Cattr (_, n)) when Hashtbl.mem (s ()).wild_read n -> leave v; v
     | Field (c, _, _) when Hashtbl.mem (s ()).any_dict c -> leave v; v
     | Field (c, _, n) when ((s ()).lib_read_any || Hashtbl.mem (s ()).lib_reads n) && (Hashtbl.mem (s ()).left c || Hashtbl.mem (s ()).strange c) -> leave v; v
+    | Field (c, _, n) when (cls_of c).action && read_of_action n -> leave v; v
     | Field (c, _, n) when asked_by_any () && read_so c n && in_any c -> mix v; v
     | Cattr _ when Hashtbl.mem (s ()).leaky k -> leave v; v
     | Glob (m, _) when Hashtbl.length (s ()).globals_out > 0 && Hashtbl.mem (s ()).globals_out m -> leave v; v
@@ -710,8 +720,9 @@ and strangers_leave () =
 and lib_uses c =
   let s = s () in
   let k = cls_of c in
-  let reads n = s.lib_read_any || Hashtbl.mem s.lib_reads n in
-  if not k.opaque && (s.lib_read_any || s.lib_store_any || Hashtbl.length s.lib_reads > 0) then
+  let action = k.action in
+  let reads n = s.lib_read_any || Hashtbl.mem s.lib_reads n || action && read_of_action n in
+  if not k.opaque && (action || s.lib_read_any || s.lib_store_any || Hashtbl.length s.lib_reads > 0) then
     List.iter (fun b ->
         let k = cls_of b in
         let run n m = let f = fn_of m in
@@ -723,9 +734,10 @@ and lib_uses c =
             let key = Cattr (b, n) in
             if reads n && not (Hashtbl.mem s.leaky key) then (Hashtbl.replace s.leaky key (); leave (place key).v)) k.binds;
         if b = c then begin
-          Hashtbl.iter (fun n () -> add (Field (c, 0, n)) Top) s.lib_stores;
+          (* (what argparse gives an action is anything as it is: not_followed) *)
+          Hashtbl.iter (fun n () -> if not (k.action && List.mem n action_names) then add (Field (c, 0, n)) Top) s.lib_stores;
           Hashtbl.iter (fun n () -> List.iter (function Field (d, _, _) as key when d = c -> leave (place key).v | _ -> ()) (Hashtbl.find_all s.named n)) s.lib_reads;
-          if s.lib_read_any then Hashtbl.iter (fun key (p : place) -> match key with Field (d, _, _) when d = c -> leave p.v | _ -> ()) (Hashtbl.copy s.places);
+          if s.lib_read_any || action then Hashtbl.iter (fun key (p : place) -> match key with Field (d, _, n) when d = c && reads n -> leave p.v | _ -> ()) (Hashtbl.copy s.places);
           if s.lib_store_any then star c "" Top
         end) k.mro
 
@@ -1457,6 +1469,7 @@ let exprs_of (x : A.stmt) = match x.s with
   | A.ClassDef c -> c.bases @ List.map (fun (k : A.keyword) -> k.value) c.keywords @ c.cdecorators
   | A.Delete ts -> ts
   | _ -> W.own_exprs x
+let exprs_in f (b : A.stmt list) = every_stmt (fun x -> List.iter (every_expr f) (exprs_of x)) b
 
 let array_item floats = one (if floats then Float else Int)
 
@@ -1473,7 +1486,7 @@ let rec items v = joins (List.map (function
       (match own_method c x "__iter__" [ one a ] with
        | Some r -> nexts r
        | None ->
-         if (cls_of c).outside then Top
+         if ((cls_of c).outside || (cls_of c).action) then Top
          else (Hashtbl.replace (s ()).gone_through c (); match own_method c x "__getitem__" [ one a; one Int ] with Some r -> r | None -> none))
     | Std (m, c) -> (match std_member ~called:true m c "__iter__" with Top -> Top | r -> nexts r)
     | _ -> none) (atoms v))
@@ -1552,6 +1565,7 @@ and not_followed k n =
   ignore (get (Shape k.cid));
   let bound () = List.exists (fun b -> Hashtbl.mem (cls_of b).binds n) k.mro in
   (special n || (k.outside && (k.enum || List.mem n exception_names))) && not (bound ())
+  || k.action && List.mem n action_names
 
 (* What a call of the function gives *)
 and ret m =
@@ -1753,6 +1767,7 @@ and fills v =
    | _ -> ());
   if not (empty apart) then begin
     ignore (get1 (Wild "*")); ignore (get1 (Parsed "="));
+    add (Parsed "=<objects>") apart;
     List.iter (fun c -> if not (Hashtbl.mem s.filled c) then Hashtbl.replace s.filled c ())
       (match apart with Top -> [ -1 ] | Of x -> List.filter_map (function Obj (c, _) | Cls c -> Some c | _ -> Some (-1)) (S.elements x));
     if not (empty (get (Parsed "=*"))) then (leave apart; store_named apart "" [ "" ] Top)
@@ -1770,6 +1785,93 @@ and fills v =
           store apart n v;
           store_named apart "" [ exactly n ] v) (Hashtbl.copy s.dests)
   end
+
+(* -- an action of the program's own, `class Up(argparse.Action)` --
+
+   argparse makes its object with what add_argument() is given, and calls it with the parser, what it fills, the values and the option as it is on the
+   command line. The names that it stores by `self.dest` are those of the arguments that have it for an action. *)
+
+(* The classes that `action=...` gives: None where it may be another thing *)
+and own_actions ctx (kws : A.keyword list) =
+  match List.find_opt (fun (k : A.keyword) -> k.arg = Some "action") kws with
+  | None | Some { value = { desc = A.Constant _; _ }; _ } -> None
+  | Some k -> (match eval ctx k.value with
+      | Of x when S.for_all (function Cls c -> (cls_of c).action && not (cls_of c).opaque | _ -> false) x -> Some (List.filter_map (function Cls c -> Some c | _ -> None) (S.elements x))
+      | _ -> None)
+(* Whether the objects of the class have the [n] that add_argument() is given (`dest`, `default`), as far as the program goes: each __init__ hands it on once, and nothing stores another *)
+and keeps_given c n =
+  let s = s () in
+  let hands (d : A.funcdef) =
+    let calls = ref [] and spread = ref 0 and uses = ref 0 in
+    let kwarg = match d.fargs.kwarg with Some k -> k.name | None -> "" in
+    exprs_in (fun e -> match e.desc with
+        | A.Call ({ desc = A.Attribute ({ desc = A.Call ({ desc = A.Name "super"; _ }, [], []); _ }, "__init__"); _ }, xs, ks) -> calls := (xs, ks) :: !calls
+        | A.Name x when x = kwarg && x <> "" -> incr uses
+        | _ -> ()) d.body;
+    let own = List.exists (fun (a : A.arg) -> a.name = n) (all_params d.fargs) and bound = Hashtbl.mem (W.assigned_names d.body) in
+    match !calls with
+    | [ (xs, ks) ] when List.for_all (fun (x : A.expr) -> match x.desc with A.Starred _ -> false | _ -> true) xs ->
+      let itself (x : A.expr) = x.desc = A.Name n && own && not (bound n) in
+      List.iter (fun (k : A.keyword) -> if k.arg = None then (if k.value.desc = A.Name kwarg then incr spread else spread := 10)) ks;
+      let order = [ "option_strings"; "dest"; "nargs"; "const"; "default" ] in
+      (match List.find_opt (fun (m, _) -> m = n) (List.filteri (fun i _ -> i < List.length xs) (List.mapi (fun i m -> (m, i)) order)) with
+       | Some (_, i) -> itself (List.nth xs i)
+       | None -> List.length xs <= List.length order
+                 && (match List.find_opt (fun (k : A.keyword) -> k.arg = Some n) ks with
+                     | Some k -> itself k.value
+                     | None -> not own && !spread = 1 && !uses = 1 && not (bound kwarg)))
+    | _ -> false in
+  let inits = List.concat_map (fun b -> Hashtbl.find_all (cls_of b).methods "__init__") (cls_of c).mro in
+  let other = joins (get (Wild n) :: named_later c n :: List.map (fun b -> get (Field (b, 0, n))) (cls_of c).mro) in
+  ignore (get (Shape c)); ignore s;
+  empty other && List.for_all (fun m -> match (fn_of m).body with Def d -> hands d | _ -> false) inits
+  && not (List.exists (fun b -> let k = cls_of b in Hashtbl.mem k.binds "__init__" && Hashtbl.find_all k.methods "__init__" = []) (cls_of c).mro)
+
+(* add_argument(..., action=C): argparse makes an object of [c], and calls it *)
+and acts ctx (e : A.expr option) c dest values (kws : A.keyword list) =
+  let s = s () in
+  let u = (fn_of ctx.f).u in
+  let self = one (Obj (c, 0)) in
+  let key = Parsed ("=<dests>" ^ string_of_int c) in
+  (match dest with
+   | Some d ->
+     let known = Option.value (Hashtbl.find_opt s.act_dests c) ~default:[] in
+     if not (List.mem d known) then (Hashtbl.replace s.act_dests c (d :: known); touch key)
+   | None -> add key Top);
+  made c; lib_uses c;
+  let at = match e with Some e -> e.loc | None -> (cls_of c).cloc in
+  (* (a list that argparse makes: one of dynamic code's) *)
+  let strings = let g = site u at 21 in Hashtbl.replace s.leaky (Sites (whole_site g)) (); add ~quiet:true (Elem g) Top; one (Lst g) in
+  let given = List.filter_map (fun (k : A.keyword) -> match k.arg with
+      | Some n when not (List.mem n [ "action"; "dest" ]) -> Some (n, eval ctx k.value) | _ -> None) kws in
+  (* (set_defaults() says another, argument_default one for all: unparsed) *)
+  let given = if empty (get (Parsed "=<defaults>")) then given else ("default", Top) :: List.remove_assoc "default" given in
+  let given = if List.mem_assoc "required" given then given else ("required", one Bool) :: given in
+  List.iter (fun m ->
+      let takes n = (args_of (fn_of m)).kwarg <> None || List.exists (fun (a : A.arg) -> a.name = n) (all_params (args_of (fn_of m))) in
+      ignore (call_fn m [ self ] (("option_strings", strings) :: ("dest", one Str) :: List.filter (fun (n, _) -> n <> "required" || takes n) given) ~star:false))
+    (Option.value (static_binding c "__init__") ~default:[]);
+  let values = if static_binding c "__init__" = None && List.for_all (keeps_given c) [ "nargs"; "type"; "const"; "default"; "choices" ] then values else Top in
+  let parser_ = std_object "argparse" "ArgumentParser" in
+  let filled = join (std_object "argparse" "Namespace") (get (Parsed "=<objects>")) in
+  let call = attribute self "__call__" in
+  ignore (call_value call [ parser_; filled; values; Of (S.of_list [ Str; None_ ]) ] [] ~star:false)
+
+(* The names that `self.dest` of such a class's method may be *)
+and dests_of ctx (e : A.expr) = match e.desc with
+  | A.Attribute ({ desc = A.Name x; _ }, "dest") ->
+    let f = fn_of ctx.f in
+    (match f.cls with
+     | Some c when (cls_of c).action && f.kind = Plain && x = self_name f && not (Hashtbl.mem (match f.body with Def d -> W.assigned_names d.body | _ -> Hashtbl.create 1) x) ->
+       (match get (Var (ctx.f, x)) with
+        | Of o when S.for_all (function Obj (c, _) -> (cls_of c).action && not (cls_of c).opaque | _ -> false) o ->
+          let cs = List.filter_map (function Obj (c, _) -> Some c | _ -> None) (S.elements o) in
+          if List.for_all (fun c -> empty (get (Parsed ("=<dests>" ^ string_of_int c))) && keeps_given c "dest") cs
+          then Some (List.sort_uniq compare (List.concat_map (fun c -> Option.value (Hashtbl.find_opt (s ()).act_dests c) ~default:[]) cs))
+          else None
+        | _ -> None)
+     | _ -> None)
+  | _ -> None
 
 (* A call of a parser's parse_args() and the like: what it gives is the object that it fills, its own where the program gives none *)
 and parses n = List.mem n [ "parse_args"; "parse_known_args"; "parse_intermixed_args"; "parse_known_intermixed_args" ]
@@ -1799,14 +1901,17 @@ and of_argparse ctx (e : A.expr) = match e.desc with
   | _ -> None
 
 (* add_argument(...) *)
-and adds_argument ctx (args : A.expr list) (kws : A.keyword list) =
+and adds_argument ?at ctx (args : A.expr list) (kws : A.keyword list) =
   let text (e : A.expr) = match e.desc with A.Constant (A.Str t) -> Some t | _ -> None in
   let kw n = List.find_map (fun (k : A.keyword) -> if k.arg = Some n then Some k.value else None) kws in
   let names = List.filter_map text args in
   let suppressed e = of_argparse ctx e = Some "SUPPRESS" in
   let action = match kw "action" with
     | None -> Some "store"
-    | Some e -> (match text e with Some t -> Some t | None -> if of_argparse ctx e = Some "BooleanOptionalAction" then Some "optional" else None) in
+    | Some e -> (match text e with Some t -> Some t | None ->
+        if of_argparse ctx e = Some "BooleanOptionalAction" then Some "optional" else if own_actions ctx kws <> None then Some "own" else None) in
+  let own = Option.value (own_actions ctx kws) ~default:[] in
+  let nothing_known () = List.iter (fun c -> acts ctx at c None Top kws) own in
   let optional = List.exists (String.starts_with ~prefix:"-") names in
   let bare n =
     let rec from i = if i < String.length n && n.[i] = '-' then from (i + 1) else i in
@@ -1818,13 +1923,16 @@ and adds_argument ctx (args : A.expr list) (kws : A.keyword list) =
     | None when not optional -> (match names with [ n ] -> Some (Some n) | _ -> None)
     | None -> let long = List.filter (String.starts_with ~prefix:"--") names in
       Some (Some (bare (match long with n :: _ -> n | [] -> List.hd names))) in
-  if List.length names <> List.length args || List.exists (fun (k : A.keyword) -> k.arg = None) kws then
+  if List.length names <> List.length args || List.exists (fun (k : A.keyword) -> k.arg = None) kws then begin
+    nothing_known ();
     unparsed ~known:(action <> None && List.for_all (fun (k : A.keyword) -> k.arg <> None) kws
                      && List.for_all (fun (x : A.expr) -> match x.desc with A.Starred _ -> false | _ -> true) args) ()
+  end
   else match action, dest with
-    | Some ("help" | "version"), _ | _, Some None -> ()
+    | Some ("help" | "version"), _ -> ()
+    | _, Some None -> nothing_known ()
     | None, _ -> unparsed ()
-    | _, None -> unparsed ~known:true ()
+    | _, None -> nothing_known (); unparsed ~known:true ()
     | Some action, Some (Some dest) ->
       let ev e = eval ctx e in
       let typed = lazy (match kw "type" with
@@ -1846,6 +1954,14 @@ and adds_argument ctx (args : A.expr list) (kws : A.keyword list) =
       let required = match kw "required" with Some { desc = A.Constant (A.Bool true); _ } -> true | _ -> false in
       let default ~absent () = if required then none else given ~absent "default" in
       let v = match action with
+        | "own" when own = [] -> none   (* (the class is not known yet) *)
+        | "own" ->
+          let values = match kw "nargs" with
+            | None -> Lazy.force typed
+            | Some e when text e = Some "?" -> join0 (Lazy.force typed) (join0 (given ~absent:(one None_) "const") (default ~absent:(one None_) ()))
+            | _ -> Top in
+          List.iter (fun c -> acts ctx at c (Some dest) values kws) own;
+          if List.for_all (fun c -> keeps_given c "default") own then given ~absent:(one None_) "default" else Top
         | "store" ->
           let nargs = match kw "nargs" with None | Some { desc = A.Constant A.None_; _ } -> `One | Some e -> (match text e with Some "?" -> `Maybe | _ -> `Several) in
           (match nargs with
@@ -1859,24 +1975,27 @@ and adds_argument ctx (args : A.expr list) (kws : A.keyword list) =
             | Of x when S.for_all (function Int | Bool | None_ -> true | _ -> false) x -> join0 (one Int) (default ~absent:(one None_) ())
             | _ -> Top)
         | _ -> Top in
-      add (Parsed dest) v;
+      if action <> "own" || own <> [] then add (Parsed dest) v;
       (* (the default is there first as it is written, whatever follows, and stays where the command line is wrong) *)
       let first = match kw "default" with
         | Some e when suppressed e -> none
         | Some e -> as_parsed (ev e)
         | None -> if action = "store_true" || action = "store_false" then one Bool else one None_ in
+      if action <> "own" || own <> [] then
       puts ~kind:(match action with "count" -> One_more | "append" | "append_const" | "extend" -> Longer | _ -> Put) dest (join first v);
-      if not (List.mem action [ "store"; "store_true"; "store_false"; "optional"; "store_const"; "count"; "append"; "append_const"; "extend" ]) then unparsed ()
+      if not (List.mem action [ "store"; "store_true"; "store_false"; "optional"; "store_const"; "count"; "append"; "append_const"; "extend"; "own" ]) then unparsed ()
 
 (* What is called of a parser, a group of its or the like, or of what may be one *)
-and parser_called ctx n (args : A.expr list) (kws : A.keyword list) =
+and parser_called ?at ctx n (args : A.expr list) (kws : A.keyword list) =
   match n with
-  | "add_argument" -> adds_argument ctx args kws
+  | "add_argument" -> adds_argument ?at ctx args kws
   | "set_defaults" ->
+    add (Parsed "=<defaults>") (one Int);
     List.iter (fun (k : A.keyword) -> match k.arg with
         | Some n -> let v = as_parsed (eval ctx k.value) in add (Parsed n) v; puts n v
         | None -> unparsed ~known:true ()) kws
   | "add_subparsers" ->
+    add (Parsed "=<parsers>") (one Int);
     (match List.find_opt (fun (k : A.keyword) -> k.arg = Some "dest") kws with
      | None when args = [] && List.for_all (fun (k : A.keyword) -> k.arg <> None && k.arg <> Some "action") kws -> ()
      | Some { value = { desc = A.Constant (A.Str d); _ }; _ } when args = [] && List.for_all (fun (k : A.keyword) -> k.arg <> None && k.arg <> Some "action") kws ->
@@ -1898,7 +2017,10 @@ and store v n x =
     add (Wild n) x; to_named n x; goes ~star:false [ x ]
   end
   else List.iter (function
-      | Std ("argparse", "Namespace") -> add (Parsed n) (as_parsed x); leave x
+      | Std ("argparse", "Namespace") ->
+        add (Parsed n) (as_parsed x); leave x;
+        (* (a subcommand's results, which an action of the program's may have put there, are copied into what parse_args() fills) *)
+        if not (empty (get (Parsed "=<parsers>"))) then puts n (as_parsed x)
       | Std (m, _) ->
         if m = "argparse" && not (List.mem n [ "description"; "epilog"; "usage"; "prog"; "help"; "metavar"; "title"; "choices"; "formatter_class" ]) then unparsed ();
         given_to m x; leave x
@@ -1932,7 +2054,7 @@ and read_named v only prefixes =
       Hashtbl.iter (fun n keys -> match keys with Field (d, _, _) when d = c -> note n | _ -> ()) s.named;
       let star = Option.value (Hashtbl.find_opt s.stars c) ~default:[] in
       let stored = joins (List.map (fun p -> if List.exists (meet p) prefixes then get (Field (c, 0, "*" ^ p)) else none) star) in
-      joins (stored :: (if k.outside then Top else none) :: Hashtbl.fold (fun n () l -> if String.starts_with ~prefix:"*" n then l else attribute (one a) n :: l) names [])
+      joins (stored :: (if (k.outside || k.action) then Top else none) :: Hashtbl.fold (fun n () l -> if String.starts_with ~prefix:"*" n then l else attribute (one a) n :: l) names [])
     | None_ when not every -> none
     | Std (m, c) -> if not (List.mem (m, c) only_holds) then put_out m; Top
     | (Int | Float | Bool | Str | Bytes | Barr | Range) when not every -> Top
@@ -2693,7 +2815,7 @@ and side ctx (live : bool) (body : A.stmt list) =
 (* isinstance with [t]: the values that surely are instances, and those that may be. An object of a class that
    is not followed, or with a base outside the program, may be one of anything. *)
 and instance_of ctx (t : A.expr) : ((atom -> bool) * (atom -> bool)) option =
-  let unknown = function Obj (c, _) -> let k = cls_of c in ignore (get1 (Shape c)); k.opaque || k.outside | Std _ -> true | _ -> false in
+  let unknown = function Obj (c, _) -> let k = cls_of c in ignore (get1 (Shape c)); k.opaque || (k.outside || k.action) | Std _ -> true | _ -> false in
   let builtin_ pm = Some (pm, fun a -> pm a || unknown a) in
   match t.desc with
   | A.Tuple ts ->
@@ -3143,7 +3265,17 @@ and call_with ctx (e : A.expr) (f : A.expr) (args : A.expr list) (kws : A.keywor
   (* super().name(...): the next class's after the method's own, for each class of self *)
   | A.Attribute ({ desc = A.Call ({ desc = A.Name "super"; _ }, [], []); _ }, n) when cur.cls <> None && (match resolve ctx "super" with Builtin _ -> true | _ -> false) ->
     let own = Option.get cur.cls in
-    let pos = pos () and kw = kw () in
+    let pos = pos ()
+    and kw =
+      if n = "__init__" && (cls_of own).action then
+        (* (`**kwargs` of the method's own, which holds what add_argument() is given) *)
+        List.filter_map (fun (k : A.keyword) -> match k.arg with
+            | Some n -> Some (n, ev k.value)
+            | None ->
+              (match ev k.value with
+               | Of x when S.for_all (function Dct g -> Hashtbl.mem (s ()).spread g && empty (get (Rest g)) | _ -> false) x -> ()
+               | v -> leave v); None) kws
+      else kw () in
     (match get (Var (ctx.f, self_name cur)) with
      | Top -> goes_on pos kw; Top
      | Of s -> joins (List.map (fun a ->
@@ -3155,6 +3287,8 @@ and call_with ctx (e : A.expr) (f : A.expr) (args : A.expr list) (kws : A.keywor
            (match List.find_map (fun b -> match Hashtbl.find_all (cls_of b).methods n with [] -> None | ms -> Some ms) (after (cls_of c).mro) with
             | Some ms -> joins (List.map (fun m -> if (fn_of m).kind = Static then call_fn ~way m pos kw ~star else call_fn ~way (inst m x) (one a :: pos) kw ~star) ms)
             | None when (cls_of c).below_list && List.mem n list_names -> method_call ctx e (Lst (own_items c x)) (if star || starred then "" else n) pos kw
+            (* (argparse.Action's own: it keeps what add_argument() was given, which has gone there already) *)
+            | None when (cls_of c).action && n = "__init__" -> List.iter (given_to "argparse") (pos @ List.map snd kw); List.iter leave (pos @ List.map snd kw); one None_
             | None ->
               goes_on pos kw;
               if n = "__init__" then one None_ else if (cls_of c).outside || special n then Top else none)) (S.elements s)))
@@ -3177,7 +3311,7 @@ and call_with ctx (e : A.expr) (f : A.expr) (args : A.expr list) (kws : A.keywor
      | ("getattr" | "hasattr"), o :: n :: rest when not (star || starred) && kws = [] && List.compare_length_with rest 2 < 0 ->
        let ov = ev o in
        ignore (ev n);
-       let v = match names_of ctx n with
+       let v = match (match dests_of ctx n with Some ts -> `Texts ts | None -> names_of ctx n) with
          | `Texts ts -> List.iter (fun t -> Hashtbl.replace (s ()).by_name t ()) ts; joins (List.map (attribute ov) ts)
          | `Begin prefixes when f.desc = A.Name "hasattr" -> has_named ov prefixes; one Bool
          | `Begin prefixes -> let only = surely ctx o ov in computes ctx e f ov only prefixes; read_named ov only prefixes in
@@ -3187,6 +3321,10 @@ and call_with ctx (e : A.expr) (f : A.expr) (args : A.expr list) (kws : A.keywor
        let ov = ev o in
        ignore (ev n);
        (match names_of ctx n with
+        | _ when dests_of ctx n <> None ->
+          let v = ev v in
+          let apart = match ov with Top -> ov | Of x -> Of (S.remove (Std ("argparse", "Namespace")) x) in
+          List.iter (fun t -> Hashtbl.replace (s ()).by_name t (); store ov t v; if not (empty apart) then store_named apart (surely ctx o apart) [ exactly t ] v) (Option.get (dests_of ctx n))
         | `Texts ts -> List.iter (fun t -> Hashtbl.replace (s ()).by_name t (); store ov t (ev v)) ts
         | `Begin prefixes -> let only = surely ctx o ov in computes ctx e f ov only prefixes; store_named ov only prefixes (ev v));
        one None_
@@ -3228,7 +3366,7 @@ and call_with ctx (e : A.expr) (f : A.expr) (args : A.expr list) (kws : A.keywor
        && (match ov with Top -> true | Of s -> S.mem Str s)
        && (match o.desc with A.Constant (A.Str t) -> String.contains t '[' | _ -> true) then all_indexed ();
     if List.mem n [ "add_argument"; "set_defaults"; "add_subparsers"; "register" ] && Hashtbl.mem (s ()).uses "argparse"
-       && (match ov with Top -> true | Of s -> S.exists (function Std ("argparse", c) -> c <> "Namespace" | _ -> false) s) then parser_called ctx n args kws;
+       && (match ov with Top -> true | Of s -> S.exists (function Std ("argparse", c) -> c <> "Namespace" | _ -> false) s) then parser_called ~at:e ctx n args kws;
     (match ov with
      | Top ->
        if parses n && Hashtbl.mem (s ()).uses "argparse" then fills (if star || starred then Top else joins (pos @ List.map snd kw));
@@ -3242,6 +3380,8 @@ and call_with ctx (e : A.expr) (f : A.expr) (args : A.expr list) (kws : A.keywor
          | Obj _ | Cls _ -> call_value ~at:(site ~here:false u e.loc 7) ~way (attribute (one a) n) pos kw ~star
          | Std ("argparse", c) when parses n && c <> "Namespace" && not (star || starred) && empty (get (Wild n)) -> parse_called ctx e n pos kw
          | Std (m, c) ->
+           (* (the class of an action goes where it is followed: acts) *)
+           let kw = if m = "argparse" && n = "add_argument" && own_actions ctx kws <> None then List.map (fun (k, v) -> (k, if k = "action" then none else v)) kw else kw in
            if m = "argparse" && parses n then (if star || starred then fills Top else Option.iter fills (match pos with _ :: x :: _ -> Some x | _ -> List.assoc_opt "namespace" kw));
            if not (List.mem (m, c) only_holds) then given_all (given_to m) pos kw;
            goes_on pos kw;
@@ -3297,7 +3437,14 @@ and std_known ctx (e : A.expr) m c n : v option =
           let t = site u e.loc 0 and l = site u e.loc 1 in
           add (Elem l) (one Str); add (Item (t, 0)) ns; add (Item (t, 1)) (one (Lst l));
           one (Tup (t, 2))) (own "Namespace")
-    | "add_argument" -> own "Action"
+    | "add_argument" ->
+      let kws = match e.desc with A.Call (_, _, kws) -> kws | _ -> [] in
+      (match own_actions ctx kws with
+       | Some cs -> Some (of_list (List.map (fun c -> Obj (c, 0)) cs))
+       (* (one of argparse's, though the program has actions of its own) *)
+       | None when List.for_all (fun (k : A.keyword) -> match k.arg, k.value.desc with None, _ -> false | Some "action", A.Constant _ | Some _, _ -> k.arg <> Some "action" || (match k.value.desc with A.Constant _ -> true | _ -> false)) kws ->
+         Some (one (Std ("argparse", "Action")))
+       | None -> own "Action")
     | "add_argument_group" -> own "_ArgumentGroup"
     | "add_mutually_exclusive_group" -> own "_MutuallyExclusiveGroup"
     | "add_subparsers" -> own "_SubParsersAction"
@@ -3852,7 +3999,7 @@ and stmt ctx (st : A.stmt) =
            if Hashtbl.mem s.wild_read d.fname || k_.opaque || of_enum || (k = Setter && Hashtbl.mem s.wild_stored d.fname) then open_fn ~self:true id;
            (* (an object of the class is there already: an Enum's members, which its body makes before its methods) *)
            if k_.made then made ~again:true c;
-           if Hashtbl.mem s.left c || Hashtbl.mem s.strange c then (lib_uses c; operated c);
+           if Hashtbl.mem s.left c || Hashtbl.mem s.strange c then (lib_uses c; operated c) else if k_.action then lib_uses c;
            if in_any c then read_computed c
          end
        | _, None -> decorated ctx d.decorators (one (Fn id)); given_any (); open_fn ~self:true id; (match resolve ctx d.fname with Place k -> add k Top | Builtin _ -> ())
@@ -3900,13 +4047,13 @@ and class_def ctx (st : A.stmt) (c : A.classdef) =
       let cid = s.ncls in
       let k = { cid; cu = u; cdef = c; cloc = st.sloc; top = (match f.body with Module _ -> ctx.in_cls = None | _ -> false);
                 bases = []; outside = false; excs = []; raised_ = false; opaque = false; mro = [ cid ]; methods = Hashtbl.create 8; setters = Hashtbl.create 1;
-                binds = binds c.cbody; made = false; any_makes = false; below_list = false; enum = false; above_std = []; split = Hashtbl.mem split_classes (u.cname, st.sloc) } in
+                binds = binds c.cbody; made = false; any_makes = false; below_list = false; enum = false; action = false; above_std = []; split = Hashtbl.mem split_classes (u.cname, st.sloc) } in
       if cid >= Array.length s.classes then s.classes <- Array.append s.classes (Array.make (max 16 cid) k);
       s.classes.(cid) <- k; s.ncls <- cid + 1;
       Hashtbl.replace s.cls_at (u.cname, st.sloc) cid;
       cid in
   let k = cls_of cid in
-  let was = (k.mro, k.outside, k.opaque) in
+  let was = (k.mro, k.outside, k.opaque, k.action) in
   List.iter (fun b -> ignore (get (Shape b))) k.bases;
   (* abc's ABC, which leaves a class's objects as they are; not in a program that registers classes *)
   let is_abc (e : A.expr) = (match e.desc with
@@ -3923,16 +4070,23 @@ and class_def ctx (st : A.stmt) (c : A.classdef) =
   if List.exists (fun d -> not (transparent d)) c.cdecorators then decorated ctx c.cdecorators (one (Cls cid));
   let above m = if not (List.mem m k.above_std) then (k.above_std <- m :: k.above_std; put_out m) in
   (* (a parser or an action of the program's own does what it does) *)
+  let plain_action = not !opaque && List.length c.bases = 1 in
   let below_parser (b : A.expr) =
     if Hashtbl.mem s.uses "argparse" then match of_argparse ctx b with
       | Some n when String.ends_with ~suffix:"Formatter" n || String.ends_with ~suffix:"Error" n -> ()
+      | Some "Action" when plain_action -> ()
       | Some _ -> unparsed ()
       | None -> if List.mem "*" k.above_std then unparsed () in
   List.iter below_parser c.bases;
+  (* (an object of the class is no object of argparse's that is not followed) *)
+  List.iter (fun (b : A.expr) -> if plain_action && Hashtbl.mem s.uses "argparse" && of_argparse ctx b = Some "Action" then Hashtbl.replace s.inert (u.cname, b.loc) ()) c.bases;
   List.iter (fun (b : A.expr) ->
       match b.desc, eval ctx b with
       | A.Name "object", _ -> ()
       | _ when is_abc b -> ()
+      | _, Top when plain_action && of_argparse ctx b = Some "Action" ->
+        k.action <- true;
+        if not (List.mem "argparse" k.above_std) then k.above_std <- "argparse" :: k.above_std
       (* (a class below list that adds methods of its own names: what a list does is done with its items) *)
       | A.Name "list", _ when (match resolve ctx "list" with Builtin _ -> true | _ -> false)
                               && not (List.exists (fun (st : A.stmt) -> match st.s with A.FunctionDef d -> special d.fname || List.mem d.fname list_names | _ -> false) c.cbody)
@@ -3958,7 +4112,11 @@ and class_def ctx (st : A.stmt) (c : A.classdef) =
         if (cls_of b).outside then k.outside <- true;
         if (cls_of b).raised_ then k.raised_ <- true;
         List.iter (fun n -> if not (List.mem n k.excs) then k.excs <- n :: k.excs) (cls_of b).excs;
-        List.iter above (cls_of b).above_std;
+        if (cls_of b).action then begin
+          if !opaque || List.length c.bases > 1 then (opaque := true; unparsed ());
+          k.action <- true; k.above_std <- (cls_of b).above_std
+        end
+        else List.iter above (cls_of b).above_std;
         if (cls_of b).enum then k.enum <- true
       | _, Of s when S.is_empty s -> ()   (* (not known yet) *)
       | _, v ->
@@ -3989,7 +4147,7 @@ and class_def ctx (st : A.stmt) (c : A.classdef) =
   (* (the objects of a class that is not followed run the methods of the classes above it) *)
   if k.opaque then List.iter open_cls k.bases;
   (* (what looked a name up in the class as it was is looked at again) *)
-  if was <> (k.mro, k.outside, k.opaque) then begin
+  if was <> (k.mro, k.outside, k.opaque, k.action) then begin
     touch (Shape cid); touch (Shape (-1));
     if k.made then made ~again:true cid;
     if Hashtbl.mem s.left cid || Hashtbl.mem s.strange cid then (lib_uses cid; operated cid);
@@ -4106,8 +4264,6 @@ let seconds = ref 0.
 (* The statements of a module's top that the program reaches *)
 let reached_top (u : unit_in) = List.filter (fun (x : A.stmt) -> match x.s with
     | A.FunctionDef { fname = n; _ } | A.ClassDef { cname = n; _ } -> List.mem n u.reachable | _ -> true) u.ast.body
-
-let exprs_in f (b : A.stmt list) = every_stmt (fun x -> List.iter (every_expr f) (exprs_of x)) b
 
 (* Whether the program gives argparse an object to write the values to, or may: a second argument of parse_args, an action
    that it calls itself. What is not one of the plain uses counts as that *)
@@ -4377,7 +4533,17 @@ let reach_of ?(through = false) py : (int, unit) Hashtbl.t option =
         Option.iter gone (Hashtbl.find_opt s.given m);
         if Hashtbl.mem s.outs m then (gone s.to_any; Hashtbl.iter (fun n x -> if takes m n then gone x) s.to_named)) feeders;
     for c = 0 to s.ncls - 1 do
-      if List.exists (fun m -> m = "*" || List.mem m feeders) (cls_of c).above_std then Hashtbl.replace found c ()
+      if List.exists (fun m -> m = "*" || List.mem m feeders) (cls_of c).above_std then begin
+        Hashtbl.replace found c ();
+        let k = cls_of c in
+        if k.action then begin
+          Hashtbl.iter (fun key (p : place) -> match key with
+              | Field (d, _, n) when d = c && read_of_action n -> value p.v
+              | Cattr (d, n) when List.mem d k.mro && read_of_action n -> value p.v
+              | _ -> ()) (Hashtbl.copy s.places);
+          List.iter (fun b -> Hashtbl.iter (fun n m -> if read_of_action n then gives m) (cls_of b).methods) k.mro
+        end
+      end
     done;
     Some found
   with Any -> None
@@ -4459,7 +4625,9 @@ let parsers_astray () =
 let wake () =
   let s = s () in
   let fresh = Hashtbl.fold (fun m _ l -> if Hashtbl.mem s.active m then l else
-                               match reach_of m with Some found when Hashtbl.length found = 0 -> l | _ -> m :: l) s.uses [] in
+                               match reach_of m with
+                                 (* (what argparse does with its actions is followed by itself: acts, lib_uses) *)
+                                 | Some found when Hashtbl.fold (fun c () all -> all && (cls_of c).action) found true -> l | _ -> m :: l) s.uses [] in
   List.iter (fun m ->
       Hashtbl.replace s.active m ();
       let x = Hashtbl.find s.uses m in
@@ -4476,7 +4644,7 @@ let wake () =
       if x.reads_any then s.lib_read_any <- true;
       if x.stores_any then s.lib_store_any <- true) fresh;
   if fresh <> [] then
-    for c = 0 to s.ncls - 1 do if Hashtbl.mem s.left c || Hashtbl.mem s.strange c then lib_uses c done;
+    for c = 0 to s.ncls - 1 do if Hashtbl.mem s.left c || Hashtbl.mem s.strange c || (cls_of c).action then lib_uses c done;
   fresh <> []
 
 (* The program's sets: every module's top is run, then what it reaches until nothing changes *)
@@ -4486,7 +4654,7 @@ let solve1 ?(limit = max_int) (units : unit_in list) =
   let uses = Hashtbl.create 16 in
   List.iter (fun (u : unit_in) -> if u.std then Hashtbl.replace uses u.py (uses_once u)) units;
   let lib_reads = Hashtbl.create 64 and lib_stores = Hashtbl.create 16 in
-  let s = { uses; feeders = feeders units uses; given = Hashtbl.create 8; outs = Hashtbl.create 8; parsed_out = false; parser_out = false; parsed_to = Hashtbl.create 4; dests = Hashtbl.create 8; parse_out = false; filled = Hashtbl.create 2; to_any = { what = S.empty; any = false }; to_named = Hashtbl.create 32; raised = { what = S.empty; any = false }; put = Hashtbl.create 64; aliased = Hashtbl.create 16;
+  let s = { uses; feeders = feeders units uses; given = Hashtbl.create 8; outs = Hashtbl.create 8; parsed_out = false; parser_out = false; parsed_to = Hashtbl.create 4; dests = Hashtbl.create 8; parse_out = false; filled = Hashtbl.create 2; act_dests = Hashtbl.create 2; to_any = { what = S.empty; any = false }; to_named = Hashtbl.create 32; raised = { what = S.empty; any = false }; put = Hashtbl.create 64; aliased = Hashtbl.create 16;
             active = Hashtbl.create 8; lib_read_any = false; lib_store_any = false; inert = Hashtbl.create 32; stars = Hashtbl.create 4; named_reads = Hashtbl.create 4; computed_at = Hashtbl.create 4; any_reads = []; any_dict = Hashtbl.create 4; only_reads = []; only_stores = []; only_dicts = []; globals_out = Hashtbl.create 2; catches = false;
             deep_copies = false; copied = false; lib_reads; lib_stores; copies_plainly = not (List.exists (fun (u : unit_in) -> not u.std && says_copies u) units); units = Hashtbl.create 16; by_cname = Hashtbl.create 16; tops = Hashtbl.create 16; places = Hashtbl.create 1024;
             fns = [||]; nfns = 0; fn_at = Hashtbl.create 256; classes = [||]; ncls = 0; cls_at = Hashtbl.create 64;
@@ -4570,7 +4738,7 @@ let choose () =
       | A.ClassDef _ -> true
       | A.FunctionDef d -> has_class d.body
       | _ -> List.exists has_class (W.blocks x)) b in
-  let ok c = let k = cls_of c in not (Hashtbl.mem s.any_dict c || k.opaque || k.enum || k.outside || k.cu.std || has_class k.cdef.cbody) in
+  let ok c = let k = cls_of c in not (Hashtbl.mem s.any_dict c || k.opaque || k.enum || (k.outside || k.action) || k.cu.std || has_class k.cdef.cbody) in
   let chosen = Hashtbl.create 16 in
   Hashtbl.iter (fun k (p : place) -> match k with Field (c, _, _) when ok c && wide 0 p.v -> Hashtbl.replace chosen c () | _ -> ()) s.places;
   for c = 0 to s.ncls - 1 do
@@ -5176,7 +5344,7 @@ let may_reach ~origin ~computed path name =
                                    || List.exists (fun b -> not (List.mem b seen) && below (b :: seen) (cls_of b)) k.bases in
     (* (a class that the compiler has made a copy of, by another name: whichever of the program's) *)
     let some p = if named = [] then List.exists p all else List.exists (fun k -> p k && below [ k.cid ] k) all in
-    let anywhere (k : cls) = k.opaque || k.outside || k.enum || in_any k.cid in
+    let anywhere (k : cls) = k.opaque || (k.outside || k.action) || k.enum || in_any k.cid in
     if origin = "" || computed <> None && origin = "_dyn_builtins" then
       (* (a dict of the attributes reads and stores each) *)
       some (fun k -> Hashtbl.mem s.any_dict k.cid || match computed with
@@ -5214,7 +5382,7 @@ let () = Anys.held_as_any := (fun path name -> match !full_state with
       st := Some s;
       Fun.protect ~finally:(fun () -> st := was) (fun () ->
           let all = List.init s.ncls (fun i -> s.classes.(i)) in
-          let held = List.filter (fun (k : cls) -> k.opaque || k.outside || k.enum || in_any k.cid) all in
+          let held = List.filter (fun (k : cls) -> k.opaque || (k.outside || k.action) || k.enum || in_any k.cid) all in
           let is_it (k : cls) = k.cu.path = path && k.cdef.cname = name in
           (* (the __init__ of a class above runs for one of its below) *)
           if not (List.exists is_it all) then held <> []
@@ -5226,7 +5394,7 @@ let () = Anys.reaches := may_reach
 let starred_so (s : state) c n = match Hashtbl.find_opt s.stars c with Some ps -> begins_so n ps | None -> false
 (* ... to an object of a class for which [p] is true; what may be anything is an object of those that are in such a place *)
 let star_reaches (s : state) n p =
-  let free c = let k = s.classes.(c) in k.opaque || k.outside || k.enum || k.any_makes || Hashtbl.mem s.left c || Hashtbl.mem s.mixed c || Hashtbl.mem s.strange c in
+  let free c = let k = s.classes.(c) in k.opaque || (k.outside || k.action) || k.enum || k.any_makes || Hashtbl.mem s.left c || Hashtbl.mem s.mixed c || Hashtbl.mem s.strange c in
   Hashtbl.fold (fun c _ any -> any || starred_so s c n && (if c >= 0 then p c else List.exists (fun d -> free d && p d) (List.init s.ncls Fun.id))) s.stars false
 let () =
   (* (io's objects come from open() too, and those of a module of the compiler's own from what it makes of the program's code) *)
@@ -5419,7 +5587,7 @@ let () = if convert then begin
       | Some s -> (match if Hashtbl.mem s.targets (cname, loc) then Hashtbl.find_opt s.values (cname, loc) else None with
           | Some (Of x) ->
             let named = List.filter_map (function
-                | Obj (c, _) -> let k = s.classes.(c) in if k.top && not (k.opaque || k.enum || k.outside) then Some (k.cu.cname, k.cdef.cname) else None
+                | Obj (c, _) -> let k = s.classes.(c) in if k.top && not (k.opaque || k.enum || (k.outside || k.action)) then Some (k.cu.cname, k.cdef.cname) else None
                 | _ -> None) (S.elements (S.remove None_ x)) in
             if named = [] || List.length named < S.cardinal (S.remove None_ x) then None else Some (List.sort_uniq compare named, S.mem None_ x)
           | _ -> None))
@@ -5443,7 +5611,7 @@ let misfits cname (loc : A.loc) (t : Hir.ty) : string list option =
   | None -> None
   | Some s ->
     let plain = function Int | Float | Bool | Str | Bytes | None_ -> true | _ -> false in
-    let no_value k = let k = s.classes.(k) in List.for_all (fun b -> let b = s.classes.(b) in not (b.opaque || b.outside || b.enum)) (if k.mro = [] then [ k.cid ] else k.mro) in
+    let no_value k = let k = s.classes.(k) in List.for_all (fun b -> let b = s.classes.(b) in not (b.opaque || b.outside || b.action || b.enum)) (if k.mro = [] then [ k.cid ] else k.mro) in
     (* whether an [a] is surely no [t] *)
     let rec never (t : Hir.ty) a =
       let but fits = not (fits a) && (match a with Obj (k, _) -> no_value k | Std _ -> false | _ -> true) in
