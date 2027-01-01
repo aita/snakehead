@@ -128,21 +128,31 @@ def make_opened(n: int) -> int:
     return id
 
 
-def deep(n: int) -> int:
-    return n if n == 0 else deep(n - 1) + 1
+def made() -> int:
+    """A hundred, all dropped; what their ids come to. (In a function of its own, whose frame is gone when dropped() waits.)"""
+    want = 0
+    for i in range(1, 51):
+        want += make_new(i) + make_opened(100 + i)
+    return want
+
+
+def deep(n: int, a: int, b: int, c: int) -> int:
+    """Calls that write over what earlier ones left on the stack."""
+    if n == 0:
+        return a + b + c
+    words = [n, a, b, c]
+    return deep(n - 1, c, a, b) + len(words)
 
 
 def dropped() -> None:
     log()
-    want = 0
-    for i in range(1, 51):
-        want += make_new(i) + make_opened(100 + i)
+    want = made()
     spare: list[list[int]] = []
     rounds = 0
-    # CPython's went at once; a collection finds them after a while (the mini collector's reads the stack as it is: deep()
-    # leaves no old word of the calls above there)
+    # CPython's went at once; a collection finds them after a while (the mini collector's reads the stack as it is, so an old
+    # word of a call above, left there, would keep what it names: deep() reaches as far, each time with frames that lie otherwise)
     while lib.log_len() < 100 and rounds < 200000:
-        deep(50)
+        deep(20 + rounds % 7, rounds, 1, 2)
         spare = [[k] for k in range(100)]
         rounds += 1
     print("dropped", lib.log_len(), lib.log_sum() == want, len(spare) % 100)
