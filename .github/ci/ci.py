@@ -425,7 +425,7 @@ JOBS = [
         py("tests/corpus_test.py", "--cc", "clang", "--only", "std_", sharded=True),
     ], 2),
     # Windows with the image's clang: a release links by lld-link's ThinLTO, which no other job does
-    Job("clang-windows", BY_HAND, MSVC, [py("tests/corpus_test.py", "--cc", "clang", "--release", "--only", "closures")]),
+    Job("clang-windows", BY_HAND, MSVC, [py("tests/release_link_test.py")]),
     # WebAssembly: Emscripten, run by node
     Job("build-wasm", NIGHT, WASM, [
         py("tests/ffi_test.py", "--cc", "wasm"),
