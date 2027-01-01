@@ -189,7 +189,8 @@ def proxied(base):
     saved = {name: os.environ.pop(name) for name in ("no_proxy", "NO_PROXY") if name in os.environ}
     opener = urllib.request.build_opener(handler)
     print(opener.open("http://elsewhere.test/page").read())
-    os.environ.update(saved)
+    for n, v in saved.items():
+        os.environ[n] = v
     print(urllib.request.proxy_bypass_environment("a.test:80", {"no": "b.test, .test"}), urllib.request.proxy_bypass_environment("a.test", {"no": "b.test"}))
 
 

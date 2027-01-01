@@ -137,7 +137,7 @@ void snk_h_init()
     }
 }
 
-// L35: seen = [] def see(x: str) -> None:
+// L35: seen:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);

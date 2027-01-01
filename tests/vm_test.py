@@ -665,14 +665,18 @@ def twins() -> int:
     each defined in stdlib/_dyn_MODULE.py, and all it defines listed."""
     table = (ROOT / "compiler" / "ocaml" / "src" / "syntax" / "twins.ml").read_text(encoding="utf-8")
     listed = {m.group(1): set(re.findall(r'"(\w+)"', m.group(2))) for m in re.finditer(r'\("(\w+)", \[(.*?)\]\)', table, re.S)}
+    listed = {name: names for name, names in listed.items() if not name.startswith("_dyn_")}   # (second_part's)
     bad = 0
     for name, names in listed.items():
-        tree = ast.parse((ROOT / "stdlib" / f"_dyn_{name}.py").read_text(encoding="utf-8"))
+        parts = [ROOT / "stdlib" / f"_dyn_{name}.py", ROOT / "stdlib" / f"_dyn_{name}_async.py"]
+        tree = ast.parse("\n".join(p.read_text(encoding="utf-8") for p in parts if p.exists()))
         defined = {n.name for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef)) and not n.name.startswith("_")}
         if name == "types":   # (whose names are types that the module finds, too)
             defined |= {t.id for n in tree.body if isinstance(n, ast.Assign) for t in n.targets if isinstance(t, ast.Name)}
         defined -= {"CacheInfo", "DictBase"}   # (functools._CacheInfo; the base the runtime knows)
         defined -= {"KeysView", "ValuesView", "ItemsView", "odict_keys", "odict_values", "odict_items"}   # (what keys() and the others give)
+        if name == "snakehead_complex":
+            defined -= {"number"}   # (for _dyn_cmath.py, not a name of the program's)
         defined -= {"mappingproxy"}   # (what Pattern.groupindex gives)
         if defined != names:
             print(f"FAIL twins: {name}: {sorted(defined ^ names)}")
