@@ -429,7 +429,7 @@ def default_word(g: Gen, b: bytearray, d: Expr | None) -> None:
 
 
 # DYNTO's C, and a parameter's: what becomes of the list a typed one is made of
-LENT = ["keep", "read", "hold", "back", "refuse", "bytes"]
+LENT = ["keep", "read", "hold", "back", "refuse", "bytes", "loop"]
 
 
 def param_kind(kind: str) -> int:

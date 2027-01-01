@@ -1234,6 +1234,7 @@ struct OpenLibrary;   // the system's handle and the locks (ffi.cpp)
 
 struct Library : Object {
     static const GcType gc_type;
+    static constexpr bool stays_in_place = true;   // (its hash is its address)
     static const Descriptor descriptor;
     const LibraryType* of = nullptr;
     mutable std::atomic<bool> open{false};

@@ -49,7 +49,7 @@ let table =
     flag Build "vm" ~key:"vm = true in [build]";
     flag Build "standalone" ~key:"standalone = true in [build]";
     valued Build "target" (One [ "wasm" ]) ~key:"target = \"wasm\" in [build]";
-    valued Build "gc" (One [ "mini"; "incremental"; "default" ]) ~key:"gc in [build]";
+    valued Build "gc" (One [ "mini"; "incremental"; "generational"; "default" ]) ~key:"gc in [build]";
     valued Build "c-libs" (One [ "auto"; "system"; "static"; "source" ]) ~key:"c-libs in [build]";
     flag Build "static-cxx" ~cpp:true ~key:"static-cxx = true in [build]";
     flag Build "separate-methods" ~cpp:true ~key:"separate-methods = true in [profile.release]";

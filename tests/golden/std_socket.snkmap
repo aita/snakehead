@@ -5388,44 +5388,44 @@ f 681 910 164 bad
 917 185 show(socket.htons, 70000)
 929 191 socket.getaddrinfo(*args)
 950 3 import errno
-971 4 import os
-972 5 import socket
-973 6 import tempfile
-975 196 tcp(socket.AF_INET, "127.0.0.1")
-976 197 six = True
-977 198 try:
-980 199 with socket.socket(socket.AF_INET6) as probe:
-990 200 probe.bind(("::1", 0))
-l 984 993
-l 978 994
-995 202 six = False
-l 995 996
-997 203 if six:
-998 204 tcp(socket.AF_INET6, "::1")
-1000 205 udp(socket.AF_INET, "127.0.0.1")
-1001 206 if six:
-1002 207 udp(socket.AF_INET6, "::1")
-1004 208 if os.name == "posix":   # (CPython has no AF_UNIX on Windows)
-1005 209 unix()
-1007 210 bad()
-1009 211 print(socket.getaddrinfo("127.0.0.1", 80, type=socket.SOCK_STREAM))
-1015 212 print(socket.getaddrinfo("::1", "80", 0, socket.SOCK_DGRAM), socket.getaddrinfo(None, 0, socket.AF_INET, 1, 0, socket.AI_PASSIVE))
-1026 213 print(socket.gethostbyname("127.0.0.1"), len(socket.gethostname()) > 0)
-1031 214 if os.name == "posix":
-1033 215 print(socket.gethostname() == open("/proc/sys/kernel/hostname").read().strip())
-1052 216 print(socket.getnameinfo(("127.0.0.1", 80), socket.NI_NUMERICHOST | socket.NI_NUMERICSERV))
-1061 217 print(socket.inet_aton("1.2.3.4"), socket.inet_ntoa(b"\1\2\3\4"), socket.inet_pton(socket.AF_INET6, "::1"), socket.inet_ntop(socket.AF_INET6, b"\0" * 15 + b"\2"))
-1073 218 print(socket.htons(1), socket.ntohl(1), socket.getdefaulttimeout(), socket.has_ipv6, socket.timeout is TimeoutError, socket.error is OSError)
-1080 219 if os.name == "posix":
-1083 220 print("lo" in [n for _, n in socket.if_nameindex()], socket.if_indextoname(socket.if_nametoindex("lo")))
-1095 221 socket.setdefaulttimeout(3)
-1097 222 s = socket.socket()
-1105 223 print(s.gettimeout(), s.getsockopt(socket.SOL_SOCKET, socket.SO_TYPE), s.getsockopt(socket.SOL_SOCKET, socket.SO_TYPE, 4), s.get_inheritable())
-1122 224 s.set_inheritable(True)
-1125 225 s.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, True)
-1130 226 s.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, b"\1\0\0\0\0\0\0\0")
-1137 227 print(s.get_inheritable(), s.getsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY), s.getsockopt(socket.SOL_SOCKET, socket.SO_LINGER, 8))
-1150 228 print(repr(s)[:17], repr(s)[repr(s).index(","):])
-1162 229 s.close()
-f 951 1164 1 <module>
-1168 3 import errno
+976 4 import os
+977 5 import socket
+978 6 import tempfile
+980 196 tcp(socket.AF_INET, "127.0.0.1")
+981 197 six = True
+982 198 try:
+985 199 with socket.socket(socket.AF_INET6) as probe:
+995 200 probe.bind(("::1", 0))
+l 989 998
+l 983 999
+1000 202 six = False
+l 1000 1001
+1002 203 if six:
+1003 204 tcp(socket.AF_INET6, "::1")
+1005 205 udp(socket.AF_INET, "127.0.0.1")
+1006 206 if six:
+1007 207 udp(socket.AF_INET6, "::1")
+1009 208 if os.name == "posix":   # (CPython has no AF_UNIX on Windows)
+1010 209 unix()
+1012 210 bad()
+1014 211 print(socket.getaddrinfo("127.0.0.1", 80, type=socket.SOCK_STREAM))
+1021 213 print([(f.name, *rest) for f, *rest in socket.getaddrinfo("::1", "80", 0, socket.SOCK_DGRAM) + socket.getaddrinfo(None, 0, socket.AF_INET, 1, 0, socket.AI_PASSIVE)])
+1047 214 print(socket.gethostbyname("127.0.0.1"), len(socket.gethostname()) > 0)
+1052 215 if os.name == "posix":
+1054 216 print(socket.gethostname() == open("/proc/sys/kernel/hostname").read().strip())
+1073 217 print(socket.getnameinfo(("127.0.0.1", 80), socket.NI_NUMERICHOST | socket.NI_NUMERICSERV))
+1082 218 print(socket.inet_aton("1.2.3.4"), socket.inet_ntoa(b"\1\2\3\4"), socket.inet_pton(socket.AF_INET6, "::1"), socket.inet_ntop(socket.AF_INET6, b"\0" * 15 + b"\2"))
+1094 219 print(socket.htons(1), socket.ntohl(1), socket.getdefaulttimeout(), socket.has_ipv6, socket.timeout is TimeoutError, socket.error is OSError)
+1101 220 if os.name == "posix":
+1104 221 print("lo" in [n for _, n in socket.if_nameindex()], socket.if_indextoname(socket.if_nametoindex("lo")))
+1116 222 socket.setdefaulttimeout(3)
+1118 223 s = socket.socket()
+1126 224 print(s.gettimeout(), s.getsockopt(socket.SOL_SOCKET, socket.SO_TYPE), s.getsockopt(socket.SOL_SOCKET, socket.SO_TYPE, 4), s.get_inheritable())
+1143 225 s.set_inheritable(True)
+1146 226 s.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, True)
+1151 227 s.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, b"\1\0\0\0\0\0\0\0")
+1158 228 print(s.get_inheritable(), s.getsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY), s.getsockopt(socket.SOL_SOCKET, socket.SO_LINGER, 8))
+1171 229 print(repr(s)[:17], repr(s)[repr(s).index(","):])
+1183 230 s.close()
+f 951 1185 1 <module>
+1189 3 import errno

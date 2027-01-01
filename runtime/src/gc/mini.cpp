@@ -2816,6 +2816,8 @@ void set_test_mode(bool on) noexcept
 }
 
 Stats stats() noexcept { return last_stats; }
+std::uint64_t allocated_bytes() noexcept { return detail::allocated(detail::current->state); }
+
 std::uint64_t allocated_since_mark() noexcept { return since_mark; }
 void postpone_step() noexcept {}  /* (collect_step() asks what is due itself) */
 
