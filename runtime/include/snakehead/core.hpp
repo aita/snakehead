@@ -3192,6 +3192,25 @@ template <class R>   // (a field's reference)
     requires(!std::is_pointer_v<R>)
 SNAKEHEAD_INLINE Object* proto_object(const R& r) { return proto_object(r.get()); }
 
+#if defined(SNAKEHEAD_GC_MOVING)
+// The trace of a protocol's object w, made of the object obj: w has references to obj's own fields, which move along with it.
+// (Its words are those references, obj itself and a header: one that is inside the object as it was is such a reference.)
+template <class W, class T>
+void trace_wrapped(Tracer& t, const W& w, const T& obj)
+{
+    Object* const before = proto_object(obj);
+    trace(t, obj);
+    Object* const after = proto_object(obj);
+    if (before == after || after == nullptr)
+        return;
+    const auto from = reinterpret_cast<std::uintptr_t>(before), by = reinterpret_cast<std::uintptr_t>(after) - from;
+    auto* words = reinterpret_cast<std::uintptr_t*>(const_cast<W*>(&w));
+    for (std::size_t i = 0; i < sizeof(W) / sizeof(std::uintptr_t); ++i)
+        if (words[i] - from < after->type->size)
+            words[i] += by;
+}
+#endif
+
 // isinstance(o, C) of a generic class C, whose instances (C[int], C[str]) are types of their own
 // with C's id: o's type or one of its ancestors has it. False for null.
 inline bool is_of_generic(const Object* o, std::uint64_t id)

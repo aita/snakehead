@@ -45,6 +45,10 @@ let checked = lazy (Sys.getenv_opt "SNAKEHEAD_SHADOW_STACK" = Some "check")
 let no_step (body : C.stmt list) =
   if Lazy.force checked then C.s (C.Decl ("const snakehead::shadow::NoStep", "snk_no_step_", C.Brace [ C.Id "__func__" ])) :: body else body
 
+(* The trial of a collector that moves the young (docs/design/moving_young.md; -DSNAKEHEAD_GC_MOVING among the C++ flags): what C++
+   holds across a safe point is in a slot though something else keeps it alive, as what no root refers to may move. *)
+let moving = lazy (List.mem "-DSNAKEHEAD_GC_MOVING" (String.split_on_char ' ' (Option.value (Sys.getenv_opt "SNAKEHEAD_CLANG_FLAGS") ~default:"")))
+
 let frame_name = "snk_roots_"
 
 (* the C++ types of locals that never hold a reference *)
@@ -699,10 +703,10 @@ let hoist (x : C.stmt) : C.stmt list =
     | C.Line _ | C.Rows _ -> false in
   let rec stmt_writes n (x : C.stmt) = List.exists (writes n) (own_exprs x) || List.exists (stmt_writes n) (sub_stmts x) in
   let let_go ?(before = false) (e : C.expr) body =
-    (before || List.exists stmt_calls body || List.exists stmt_collects body)
+    (before || Lazy.force moving || List.exists stmt_calls body || List.exists stmt_collects body)
     && (match e with
         | C.Id "this" -> false
-        | C.Id n when plain n -> List.exists (stmt_writes n) body
+        | C.Id n when plain n -> Lazy.force moving && not (is_held n) || List.exists (stmt_writes n) body   (* (a field of `this` is a plain name too) *)
         | _ -> true) in
   let bind e k =
     let v = fresh_held () in
