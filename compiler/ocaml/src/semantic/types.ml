@@ -2213,6 +2213,13 @@ let read_as_number (e : expr) =
   if !proved !cur_mod e.loc TInt && !proved !cur_mod e.loc TFloat then None
   else List.find_map (fun target -> read_as_proved ~target e) [ TInt; TFloat ]
 
+(* Whether a value of type [t] may be an object of [target], a class below its own *)
+let below ~target (t : ty) = match t with
+  | TClass c ->
+    let plain (k : cls) = not k.cbuiltin && k.tparams = [] && k.targs = [] && k.chost = None && not k.value && k.ckind = CKPlain in
+    plain c && plain target && c != target && subclass target c
+  | _ -> false
+
 (* None where a [target] is expected *)
 let none_where target = Printf.sprintf "expected %s, got NoneType" (ty_name target)
 
@@ -2253,6 +2260,8 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
      | None ->
        suspect ();
        error loc "an Any value where only %s was seen" (ty_name target))
+  (* an object where a hint of dynamic code says a class below its own: tested when it runs, as an Any is *)
+  | TClass d, _ when !into_hinted = Hinted && types_looked_for () && not !typed_only && below ~target:d e.ty -> mk (NarrowedAs (e, d, None, Passed)) target e.loc
   (* (an object of another class than the one that the solver found, where it found that nothing comes: read as that one, with the test) *)
   | (TClass _ | TOptional (TClass _)), _
     when (match e.ty with TClass _ -> true | _ -> false) && !into_hinted <> Hinted && (mixed_now () || dynamic_now ()) && unboxable e.ty = None
@@ -2716,4 +2725,6 @@ let masked_shift (e : expr) (a : expr) (b : expr) =
 let () =
   Implicit.equal_hook := equal_ty;
   Implicit.joins_functions := (fun () -> !Implicit.active);
+  (* (asked between the modules too, of what their runs found) *)
+  Implicit.joins_hinted := (fun () -> Hashtbl.length marked_mods > 0 || Hashtbl.length mixed_mods > 0);
   Implicit.union_hook := (fun ts -> union_ty A.no_loc (List.map (fun t -> (A.no_loc, t)) ts))

@@ -431,6 +431,8 @@ let rec of_inner_class loc (c : cls) attr =
   Option.iter (fun b -> of_inner_class loc b attr) c.base
 
 (* (Crossing.ask: where the parts of this knot ask one another) *)
+let passed_function = "__snakehead_called"   (* (passed_on's parameter) *)
+
 let rec check_expr fs ?expected (e : A.expr) : expr =
   Crossing.ask fs (Expr (e, expected)) (fun () ->
       let x = checked fs ?expected e in
@@ -456,17 +458,36 @@ and callable_wanted fs ?expected (x : expr) =
   | Some (TFunc (pts, TNone) | TOptional (TFunc (pts, TNone))), TFunc (own, r)
     when r <> TNone && types_looked_for () && List.length own = List.length pts && List.for_all2 equal_ty own pts && not (List.exists has_type_var pts && List.exists Implicit.is_placeholder pts) ->
     dropped_result fs x pts
+  | Some (TFunc (pts, r) | TOptional (TFunc (pts, r))), TFunc (own, r') when not (equal_ty x.ty (TFunc (pts, r))) && narrower_function x own r' pts r ->
+    passed_on fs x pts r
   | _ -> x
+
+(* Whether the function [x] of dynamic code, whose parameters have hints, takes objects of classes below those of a place that holds several such
+   (Implicit.join) *)
+and narrower_function (x : expr) own ret pts r =
+  types_looked_for () && List.length own = List.length pts
+  && List.for_all2 (fun o p -> equal_ty o p || (match o with TClass d -> below ~target:d p | _ -> false)) own pts
+  && (equal_ty ret r || assignable ~target:r ret)
+  && (match x.e with
+      | Closure f -> !hinted_params f.fsig.params
+      | Local v when Hashtbl.mem hinted_defs v.vid -> true
+      | FuncRef f -> !hinted_params f.fsig.params
+      | BoundMethod (_, m) -> !hinted_params m.msig.params
+      (* (a parameter without a hint, in an instance for one of the calls: in the end it is what holds them all) *)
+      | _ -> !Implicit.active)
 
 (* A function of dynamic code that returns something where a hint says `Callable[[T], None]` (`keys.for_each(table.remove)`): called for what
    it does. CPython gives the caller what it returns, which a hint that is right has nobody look at. *)
-and dropped_result fs (x : expr) pts =
-  let loc = x.loc and held = "__snakehead_called" in
-  let outer = check_lambda fs ~expected:(TFunc ([ x.ty ], TFunc (pts, TNone))) loc
+and dropped_result fs (x : expr) pts = passed_on fs x pts TNone
+
+(* The function of these types that calls [x], read now *)
+and passed_on fs (x : expr) pts ret =
+  let loc = x.loc and held = passed_function in
+  let outer = into true @@ fun () -> check_lambda fs ~expected:(TFunc ([ x.ty ], TFunc (pts, ret))) loc
       { A.posonlyargs = []; args = [ { A.name = held; annotation = None; aloc = loc } ]; vararg = None;
         kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] }
       (host_lambda_ast { loc with col = loc.col + 1 } (List.length pts) (fun args -> A.mk (A.Call (A.mk (A.Name (held, A.Made)) loc, args, [])) loc)) in
-  mk (CallValue (outer, [ x ], [ 0 ])) (TFunc (pts, TNone)) loc
+  mk (CallValue (outer, [ x ], [ 0 ])) (TFunc (pts, ret)) loc
 
 and as_callable fs (x : expr) (c : cls) pts r =
   let loc = x.loc in
@@ -11446,7 +11467,7 @@ and call_value fs loc (c : expr) (args : A.expr list) kws =
   | TFunc (pts, r) ->
     if List.length args <> List.length pts then
       error loc "this %s takes %d argument(s), not %d" (ty_name c.ty) (List.length pts) (List.length args);
-    let xs = into (hinted_place c) (fun () -> List.map2 (fun (a : A.expr) t -> expect_ty a.loc ~target:t (check_expr fs ~expected:t a)) args pts) in
+    let xs = into (hinted_place c || (match c.e with Local v -> v.vname = passed_function | _ -> false)) (fun () -> List.map2 (fun (a : A.expr) t -> expect_ty a.loc ~target:t (check_expr fs ~expected:t a)) args pts) in
     mk (CallValue (c, xs, List.mapi (fun i _ -> i) xs)) r loc
   | _ -> assert false
 
@@ -16995,7 +17016,7 @@ and check_assign fs loc (target : A.expr) (value : A.expr) =
     (* the join of what the implicit __init__'s instances assign (mypy's join: T | None, the
        nearest common base), recorded by a later instance *)
     let x = match Implicit.find_partial (key ^ "#join") with
-      | Some text -> let t = parse_ty ~at:value.loc fs.menv text in { (expect_ty value.loc ~target:t x) with ty = t }
+      | Some text -> let t = parse_ty ~at:value.loc fs.menv text in { (expect_ty value.loc ~target:t (callable_wanted fs ~expected:t x)) with ty = t }
       | None -> x in
     if x.ty = TNone then error loc "the type of self.%s is unknown: annotate it (self.%s: T | None = None)" f f;
     let fld = { fname = f; fty = x.ty; fdefault = None; floc = target.loc; fopts = plain_fopts () } in
@@ -17014,6 +17035,7 @@ and check_assign fs loc (target : A.expr) (value : A.expr) =
                                   not (Implicit.mentions_placeholder fld.fty || Implicit.mentions_placeholder x.ty)
                                   && fld.fty <> TAny && not (assignable ~target:fld.fty x.ty)
                                   && not (member_of_union ~target:fld.fty x.ty)
+                                  && not (equal_ty (callable_wanted fs ~expected:fld.fty x).ty fld.fty)
                                 | None -> false) ->
     (* an implicit __init__'s second instance that assigns another type: the field is their join
        (T | None, a common base class), else the class would be generic *)
