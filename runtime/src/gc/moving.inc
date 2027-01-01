@@ -77,19 +77,70 @@ void close_old_runs(Records &r) noexcept
     }
 }
 
+#if defined(__clang__)
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wreserved-identifier"
+#endif
 extern "C" void *__libc_stack_end;
+#if defined(__clang__)
+#pragma clang diagnostic pop
+#endif
 
 /* The young cells that a word of this thread's stack may refer to, which no root does: they are left where they are if
  * they are reached. Nothing is kept alive for such a word. (Not part of a build that is to be exact in this too: it says which
  * references the program holds in no slot, and what it would take to need no such slot.) */
+/* SNAKEHEAD_GC_MOVE_WHO=1, with the scan: whose frames hold what no root does, by return address, at the program's end. */
+struct Holders {
+    bool on = std::getenv("SNAKEHEAD_GC_MOVE_WHO") != nullptr;
+    std::vector<std::pair<std::uintptr_t, void *>> frames;       /* the frame's end, its code */
+    std::map<std::uintptr_t, void *> of_cell;
+    std::map<void *, std::uint64_t> counts;
+    void *at(std::uintptr_t a) const noexcept
+    {
+        for (const auto &[end, ip] : frames)
+            if (a < end)
+                return ip;
+        return nullptr;
+    }
+};
+Holders &holders_found() noexcept
+{
+    static Holders found;
+    return found;
+}
+void report_holders() noexcept
+{
+    for (const auto &[ip, n] : holders_found().counts) {
+        Dl_info where{};
+        (void)dladdr(ip, &where);
+        std::fprintf(stderr, "GC who: %llu 0x%llx %s\n", (unsigned long long)n,
+                     (unsigned long long)(reinterpret_cast<std::uintptr_t>(ip) - reinterpret_cast<std::uintptr_t>(where.dli_fbase)), where.dli_sname != nullptr ? where.dli_sname : "?");
+    }
+}
+void find_frames() noexcept
+{
+    Holders &w = holders_found();
+    static const int once = std::atexit(report_holders);
+    (void)once;
+    w.frames.clear();
+    w.of_cell.clear();
+    _Unwind_Backtrace([](_Unwind_Context *c, void *to) {
+        static_cast<Holders *>(to)->frames.emplace_back(_Unwind_GetCFA(c), reinterpret_cast<void *>(_Unwind_GetIP(c)));
+        return _URC_NO_REASON;
+    }, &w);
+}
+
 #if defined(__clang__) || defined(__GNUC__)
 __attribute__((noinline, no_sanitize("address")))
 #endif
 void hold_for_stack(Heap &h, Records &r) noexcept
 {
     Generations &g = r.gen;
+    if (holders_found().on)
+        find_frames();
     std::jmp_buf registers;
     (void)setjmp(registers);
+    std::uintptr_t place = 0;
     const auto one = [&](std::uintptr_t a) {
         if (detail::entry_of(reinterpret_cast<const void *>(a)) != h.state.id)
             return;
@@ -102,6 +153,8 @@ void hold_for_stack(Heap &h, Records &r) noexcept
             return;
         pg->held_cells = 1;
         g.stay.push_back(base + page_header + i * pg->cell);
+        if (holders_found().on)
+            holders_found().of_cell.emplace(g.stay.back(), holders_found().at(place));
     };
     std::uintptr_t before = 0;
     for (auto a = reinterpret_cast<std::uintptr_t>(&registers) & ~std::uintptr_t{7}; a < reinterpret_cast<std::uintptr_t>(__libc_stack_end); a += 8) {
@@ -109,6 +162,7 @@ void hold_for_stack(Heap &h, Records &r) noexcept
         if (w == before)
             continue;
         before = w;
+        place = a;
         one(w);
         one(w - 1);
     }
@@ -264,9 +318,11 @@ void Tracer::move_edge(void *field, const Object *o) noexcept
     if (to == nullptr) {
         const Type *type = o->type;
         const std::uintptr_t cell = base + page_header + i * std::size_t{pg->cell};
-        bool stays = pg->kind != detail::PageKind::small || type == nullptr || type->finalize != nullptr || type->rescan;
+        bool stays = pg->kind != detail::PageKind::small || type == nullptr || type->finalize != nullptr || type->rescan || type->stays;
         if (pg->held_cells != 0 && !stays && std::binary_search(g.stay.begin(), g.stay.end(), cell)) {
             g.loose += 1;
+            if (holders_found().on)
+                holders_found().counts[holders_found().of_cell[cell]] += 1;
             stays = true;
         }
         char *const room = stays ? nullptr : old_cell(h, r, pg->cell / alignment - 1);

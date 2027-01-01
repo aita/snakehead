@@ -26,6 +26,10 @@
 #include <bit>
 #include <chrono>
 #include <csetjmp>
+#if defined(SNAKEHEAD_GC_MOVING)
+#include <dlfcn.h>
+#include <unwind.h>
+#endif
 #include <cstdlib>
 #include <iterator>
 #include <map>
@@ -412,6 +416,7 @@ struct Generations {
         std::size_t next = 0;
         char *cursor = nullptr, *limit = nullptr;
     } to[size_classes];
+    std::vector<PageHeader *> sparse[size_classes];   /* pages with few old objects, which what is made goes into again */
     std::vector<std::uintptr_t> stay;   /* the cells that stay for the words of the stack, sorted */
     std::uint64_t moves = 0, moved = 0, moved_bytes = 0, rooted = 0, loose = 0, loose_cells = 0;
     std::int64_t move_ns = 0, longest_move_ns = 0;
@@ -1281,7 +1286,13 @@ bool next_run(Heap &h, Records &r, std::size_t k) noexcept
         }
         auto &pages = r.partial_pages[k];
 #if defined(SNAKEHEAD_GC_MOVING)
-        if (pages.empty() || r.gen.moving) {   /* (what has old objects is for the copies) */
+        if (auto &sparse = r.gen.sparse[k]; r.gen.moving && !sparse.empty()) {
+            at = {sparse.back(), 0};
+            at.page->listed = 0;
+            sparse.pop_back();
+            continue;
+        }
+        if (pages.empty() || r.gen.moving) {   /* (what has more old objects is for the copies) */
 #else
         if (pages.empty()) {
 #endif
@@ -2966,6 +2977,13 @@ void begin_mark(Heap &h, Records &r) noexcept
                 pg->listed = 0;
             pages.clear();
         }
+#if defined(SNAKEHEAD_GC_MOVING)
+        for (auto &pages : g.sparse) {
+            for (PageHeader *pg : pages)
+                pg->listed = 0;
+            pages.clear();
+        }
+#endif
         g.cycle = r.pages;
         for (const auto &[a, l] : r.larges)
             g.cycle_larges.push_back(a);
@@ -3127,7 +3145,10 @@ void sweep_young(Records &r, PageHeader *pg) noexcept
         r.emptied += 1;
 #if defined(SNAKEHEAD_GC_MOVING)
     } else if (g.moving) {
-        if (taken < pg->cells)
+        if (pg->listed == 0 && taken <= pg->cells / 4) {
+            pg->listed = 1;
+            g.sparse[pg->cell / alignment - 1].push_back(pg);
+        } else if (taken < pg->cells)
             list_page(r, pg);
 #endif
     } else if (taken < pg->cells && (g.whole || (pg->cells - taken) * least_free >= pg->cells))

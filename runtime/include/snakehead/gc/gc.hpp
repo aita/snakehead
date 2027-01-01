@@ -196,6 +196,7 @@
 /* (the generational collector is of a program's own heap that no other thread reaches) */
 #if defined(SNAKEHEAD_GC_GENERATIONAL) && (defined(SNAKEHEAD_THREADS) || defined(SNAKEHEAD_GC_STORE_ENTRY) || defined(SNAKEHEAD_GC_MINI))
 #undef SNAKEHEAD_GC_GENERATIONAL
+#undef SNAKEHEAD_GC_MOVING
 #endif
 /* A program with threads promotes at every store into a shared holder (SPEC.md 5.3 T7). */
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_GC_STORE_ENTRY)
@@ -314,6 +315,8 @@ struct Type {
 #if defined(SNAKEHEAD_GC_MOVING)
     /* Not null: called of an object's copy when it was moved, `by` bytes up, for its pointers into its own cell. */
     void (*moved)(Object *, std::ptrdiff_t by) noexcept = nullptr;
+    /* Its objects are never moved: their own code runs, which has their address in no slot (a closure's). */
+    bool stays = false;
 #endif
 };
 

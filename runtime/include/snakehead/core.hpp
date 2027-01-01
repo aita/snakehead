@@ -941,6 +941,8 @@ constexpr GcType heap_type(bool rescan = false)
         type.own_lock = true;
     }
 #if defined(SNAKEHEAD_GC_MOVING)
+    if constexpr (requires { T::stays_in_place; })
+        type.stays = true;
     if constexpr (requires(T& x) { x.relocated(std::ptrdiff_t{}); })
         type.moved = [](snakehead::gc::Object* o, std::ptrdiff_t by) noexcept { static_cast<T*>(o)->relocated(by); };
 #endif
@@ -2743,6 +2745,7 @@ struct FnObject : Object {
 
 template <class F, class R, class... A>
 struct FnImpl final : FnObject<R, A...> {
+    static constexpr bool stays_in_place = true;   // (while its code runs, what called it may hold it in no slot)
     static const GcType gc_type;
     static const Descriptor descriptor;
     F f;
