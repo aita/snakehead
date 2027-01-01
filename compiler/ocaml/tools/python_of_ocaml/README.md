@@ -57,6 +57,13 @@ function inside it, and is small: 100 expressions of the typed tree at most, and
 places it is written. A function written out as an argument of such a function, which calls it, is written at those
 calls too. Else it stays a function of Python, whose object and shared variables are made at every call.
 
+A library function that is given such a function, or one by name, is the loop that it is, with the function's body in it:
+`List.iter`, `iteri`, `exists`, `for_all`, `map`, `mapi`, `filter`, `filter_map`, `concat_map`, `fold_left`, `find_opt` and
+`find_map`, and `Option.iter`, `map` and `bind`. It stays a call where a function made in the body is kept and uses what a
+turn binds, in a case's condition, and at a module's level.
+
+What is translated may be compiled with ints of 64 bits that wrap (`--int 64`), which is faster: nothing in `ocaml_rt.py` needs more.
+
 ## The whole compiler
 
 `tools/self_host.py` translates all of the compiler, its driver and commands too, and builds it with Snakehead; the result is
@@ -104,7 +111,7 @@ to be the distributed `snakehead` ([the note](../../../../docs/design/self-hosti
 `tests/questions/stdlib_q.ml`, a program that uses lists, arrays, strings, buffers, options, `Result`, `Either`, `Printf`,
 `Int64`, `Int32`, `Float`, `Digest`, `Filename`, `Queue`, `Stack`, `Hashtbl`, `Format`'s boxes, `Lexing.position`,
 channels and the modules `Set.Make`, `Map.Make` and `Hashtbl.Make` give, prints the same lines as the OCaml, under
-CPython and compiled too; its 170 lines include a set of another order, 63-bit wraparound, a channel read a line at a
+CPython and compiled too; its 612 lines include a set of another order, 63-bit wraparound, a channel read a line at a
 time and from the start, four `Format` boxes, `Hashtbl` keys of a union, a list and an option in OCaml's bucket order,
 a format written in a variable, a partly applied `Hashtbl.replace`, and exceptions whose `when` does not hold.
 
@@ -115,7 +122,7 @@ of programs of `tests/cases` and `tests/rejects`, where the answer and the warni
 times slower than the OCaml there, so a program that takes standard modules of many lines may not be done in the test's
 time; those are counted, not compared. The whole
 checker also compiles by Snakehead: optimised (`-O2`), it gives the OCaml's answer for every program of `tests/cases` and
-`tests/rejects` (2,737), in 1.3 times the OCaml's time with `SNAKEHEAD_GC_PACE=8` (0.86 for those the OCaml takes less than 20 ms for, 1.4 for those over 500 ms). Fewer collections (`SNAKEHEAD_GC_PACE`) take less, for more memory. The test does not
+`tests/rejects` (2,923), in 1.26 times the OCaml's time with `--int 64` and `SNAKEHEAD_GC_PACE=8` ([where the rest goes, and what is next](../../../../docs/design/checker-speed.md)). Fewer collections (`SNAKEHEAD_GC_PACE`) take less, for more memory. The test does not
 build it, for that takes most of an hour on four processors: eight minutes to about 100 MB of C++, the rest to compile it.
 
 The time when compiled (release), against the OCaml and against the port written by hand in `compiler/python/`; the aim

@@ -1,8 +1,8 @@
 # 翻訳した検査器の速さ: 今の状態と引き継ぎ
 
-Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
+コンパイラの文書の 1 つ。索引は [COMPILER.md](../../COMPILER.md)。
 
-**Status: 途中** (2027-01-01)。目標は、時間のかかる代表的なプログラムのそれぞれが OCaml 版の 1.1 倍以内、合計が 1.0 倍前後。まだ届いていない。
+**状態: 途中** (2027-01-01)。目標は、時間のかかる代表的なプログラムのそれぞれが OCaml 版の 1.1 倍以内、合計が 1.0 倍前後。まだ届いていない。
 
 対象は `python_of_ocaml` が翻訳し、Snakehead が C++ にした検査器 (`tests/questions/check_q.ml`)。仕組みは
 [python_of_ocaml の README](../../compiler/ocaml/tools/python_of_ocaml/README.md)。
@@ -57,7 +57,9 @@ CPU 時間 (user + sys)、`SNAKEHEAD_GC_PACE=8`、3 並列、4 コアの共有�
 - 確保を OCaml と同じにできれば 1.27 倍。両方を合わせると 1.1 倍台に入るが、どちらも上限の数字である。
 - 測った手では PGO が 7〜9% (以前の版)。[調査](https://github.com/aita/snakehead/blob/claude/05-checker-speed-study/docs/design/checker-speed-study.md) では PGO + BOLT が 12%、
   深さの数えと割り込みの検査をやめて 6.5%、影のスタックを全部外して命令の 15%。
-- 見立て: PGO + BOLT で 1.1 倍台、深さの数えか影のスタックを変えて 1.0 倍台。**各 1.1 倍以内には、仕様 4.3 (深さ) か exact GC の決定のどちらかに触れる見込みが高い。** 掛け算による見積もりで、測っていない。
+- 掛け算の見積もり (測っていない): PGO + BOLT で全体は 1.26 → 約 1.11 倍、上の 16 本は 1.36 → 約 1.20 倍。さらに深さの数えと割り込みの検査をやめて
+  16 本は約 1.12 倍。影のスタックも外すと 1.0 倍前後。
+- **見立て: 合計の 1.1 倍前後は今の決定のままで届きうるが、代表それぞれの 1.1 倍以内には、仕様 4.3 (深さ) か exact GC の決定のどちらかに触れる見込みが高い。**
 
 ## `--int 64` で答えが変わらない理由
 
@@ -86,7 +88,7 @@ OCaml と違う値になりうるのは、63 ビットに入らない float の 
 2. 残った関数: `hashtbl_iter` と `hashtbl_fold`、`list_init`、`list_partition`、`list_map2` など。今は関数として渡す。クロージャが
    ループの変数を後まで使うとき (`keeps_bound`) も開かない。モジュールの一番上の式も開かない。
 3. 確保: 1 個 20 命令ほど (OCaml は 4)。GC の担当の `claude/05-short-lived` と合わせる。入ったら、こちらの「連なりからの確保」は外す。
-4. 番兵のない option (`tuple[T] | None`) は試していない。表引きの後だけは速いという測定がある。
+4. option を `tuple[T] | None` で書く案は試していない。表引きの後だけは速いという測定がある。
 5. polypact を aita/polypact の b60068aa に上げる。`main.ml` の `grown_in_place` のうちリストの分が要らなくなる。64 ビットを超える定数の分は残る。
 6. `claude/05-codesize` の `live_needed` (0b6050fe と a6f0a522 を一緒に) は取り込んでいない。
 
