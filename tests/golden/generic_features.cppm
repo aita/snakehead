@@ -105,8 +105,8 @@ struct Labeler : Object {
 
         // L105: label, v = self.tag(xs[i])
         T item_1 = py::unfilled<T>();
-        SNK_REQUIRE(xs.item(i, item_1), 105);  SNK_ROOTS((py::shadow::ErasedWide) held);
-        auto held = tag<T>(item_1);  SNK_KEEP(held); SNK_GC();
+        SNK_REQUIRE(xs.item(i, item_1), 105);
+        auto held = tag<T>(item_1);  SNK_GC_WITH(held);
         auto& [label, v] = held;  SNK_CHECK(105);
         return v;
     }
@@ -254,10 +254,10 @@ struct lambda_closure_1 {
 
 template <class T> T lambda_closure_1<T>::operator()(T v)
 {
-    SNK_DEF_RECURSIVE("<lambda>", 87, T);  SNK_ROOTS((T) result_1);
+    SNK_DEF_RECURSIVE("<lambda>", 87, T);
 
     // L87: f(v)
-    T result_1 = f(v);  SNK_KEEP(result_1); SNK_CHECK_GC(87);
+    T result_1 = f(v);  SNK_CHECK(87); SNK_GC_WITH(result_1);
     return result_1;
 }
 

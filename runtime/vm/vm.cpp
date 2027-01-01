@@ -110,7 +110,11 @@ import snakehead;
 #endif
 
 #include "../src/few.hpp"
+#include "../src/pickle_text.hpp"
 #include "vm_host.hpp"
+#if SNAKEHEAD_VM_STD
+#include "std_so.hpp"
+#endif
 #if SNAKEHEAD_VM_BORDER
 #include "border.hpp"
 #include "border_objects.hpp"
@@ -454,7 +458,13 @@ Word of_class(Word o, Word x);
 bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member = false);
 Word pickle_classes();   // (dynamic.inc)
 Word pickle_blank(Word type);
+Word types_about(Word type);
+Word function_attributes(Word f);
 Word pickle_facts(Word type);
+namespace {
+Word pickle_plain_dumps(Word v, Int protocol, str modules);   // (pickle.inc)
+Word pickle_plain_loads(bytes data, str modules);
+}
 std::string set_text(Object* s);
 void throw_key(Word key);
 bool sets_equal(Object* a, Object* b);
@@ -1819,6 +1829,8 @@ std::uint64_t live_bytes()
 }
 // What stands for a default that its def computed (snakehead::dyn::omitted) as an Any: one object, made where it is first asked for
 Word omitted_box;
+Word complex_zero = wp(nullptr);   // 0j, once the program has complex numbers (dyn_binary)
+Word function_dicts = wp(nullptr);   // the attributes that the program gave its functions (dynamic.inc)
 // The registers and the frames of a thread, at `file` and `stack`: its own where they lie, or those put aside (threads.inc)
 void trace_frames(Tracer& t, Word* file, std::uint32_t used, const Frame* stack, int depth) noexcept
 {
@@ -1848,6 +1860,10 @@ void trace_register_file(Tracer& t, void*) noexcept
 {
     if (omitted_box.p != nullptr)
         t.edge(omitted_box.p);
+    if (function_dicts.p != nullptr)
+        t.edge(function_dicts.p);
+    if (complex_zero.p != nullptr)
+        t.edge(complex_zero.p);
     trace_frames(t, regs, static_cast<std::uint32_t>(regs_used - regs), frames, nframes);
 #if defined(SNAKEHEAD_GC_MINI)
     snakehead::gc::mini::mark_maybe(reinterpret_cast<std::uintptr_t>(vm_handling));
@@ -3014,6 +3030,7 @@ constexpr NativeEntry native_table[] = {
     {"tb.name", NV(x) *r = of_str(snakehead::traceback_name(static_cast<Traceback*>(a[0].p))); NE},
     {"tb.filename", NV(x) *r = of_str(snakehead::traceback_filename(static_cast<Traceback*>(a[0].p))); NE},
     {"tb.source", NV(x) *r = of_str(snakehead::traceback_source(static_cast<Traceback*>(a[0].p))); NE},
+    {"tb.of", NV(x) *r = wp(snakehead::dyn::traceback_of(to_any(a[0]), a[1].i != 0)); NE},
     {"exc.type_name", NV(x) *r = of_str(snakehead::exception_type_name(static_cast<BaseException*>(a[0].p))); NE},
     {"exc.report_str", NV(x) *r = of_str(snakehead::exception_report_str(static_cast<BaseException*>(a[0].p))); NE},
     {"view.new", NV(x) *r = tview_new(a[0]); NE},
@@ -3224,11 +3241,13 @@ constexpr NativeEntry native_table[] = {
     {"log.set_deliver", NV(x) *r = wp(nullptr); NE},   // (a host's own records reach the built-in sinks alone here)
     {"log.now", NV(x) *r = wI(snakehead::log::now()); NE},
     {"log.thread", NV(x) *r = wI(snakehead::log::thread()); NE},
+    {"types.attributes", NV(x) *r = function_attributes(a[0]); NE},
+    {"types.about", NV(x) *r = types_about(a[0]); NE},
     {"pickle.classes", NV(x) *r = pickle_classes(); NE},
     {"pickle.blank", NV(x) *r = pickle_blank(a[0]); NE},
     {"pickle.facts", NV(x) *r = pickle_facts(a[0]); NE},
-    {"pickle.plain_dumps", NV(x) *r = wp(nullptr); NE},   // (stdlib/pickle.py does it)
-    {"pickle.plain_loads", NV(x) *r = wp(nullptr); NE},
+    {"pickle.plain_dumps", NV(x) *r = pickle_plain_dumps(a[0], iv(a[1]), as_str(a[2])); NE},
+    {"pickle.plain_loads", NV(x) *r = pickle_plain_loads(as_bytes(a[0]), as_str(a[1])); NE},
 #if SNAKEHEAD_VM_LOADING
     {"import.module", NV(x) *r = import_module(as_str(a[0]).text(), false); NE},
     {"import.first", NV(x) *r = import_module(as_str(a[0]).text(), true); NE},
@@ -3323,6 +3342,7 @@ constexpr NativeEntry native_table[] = {
         else
             sleep_float(v.float_value());
         *r = wp(nullptr); NE},
+    {"math.c_hypot", NV(x) *r = wf(snakehead::math::c_hypot(a[0].f, a[1].f)); NE},
     {"math.hypot2", NV(x) *r = wf(snakehead::math::hypot2(a[0].f, a[1].f)); NE},
     {"math.hypot3", NV(x) *r = wf(snakehead::math::hypot3(a[0].f, a[1].f, a[2].f)); NE},
     {"math.vector_norm", NV(x) *r = wf(snakehead::math::vector_norm(floats_of(a[0].p), a[1].f, a[2].i != 0)); NE},
@@ -3858,6 +3878,13 @@ constexpr NativeEntry native_table[] = {
         }
 #endif
         *r = wp(nullptr); NE},
+    {"exc.group_begin", NV(x) snakehead::group_begin(static_cast<BaseException*>(a[0].p), as_str(a[1])); *r = wp(nullptr); NE},
+    {"exc.group_add", NV(x) snakehead::group_add(static_cast<BaseException*>(a[0].p), static_cast<BaseException*>(a[1].p)); *r = wp(nullptr); NE},
+    {"exc.group_size", NV(x) *r = wI(snakehead::group_size(static_cast<BaseException*>(a[0].p))); NE},
+    {"exc.group_item", NV(x) *r = wp(snakehead::group_item(static_cast<BaseException*>(a[0].p), iv(a[1]))); NE},
+    {"exc.copy_metadata", NV(x) snakehead::copy_metadata(static_cast<BaseException*>(a[0].p), static_cast<BaseException*>(a[1].p)); *r = wp(nullptr); NE},
+    {"exc.same_metadata", NV(x) *r = wi(snakehead::same_metadata(static_cast<BaseException*>(a[0].p), static_cast<BaseException*>(a[1].p)) ? 1 : 0); NE},
+    {"exc.handle_now", NV(x) snakehead::handle_now(static_cast<BaseException*>(a[0].p)); *r = wp(nullptr); NE},
     {"exc.handling", NV(x) *r = wp(ctx().handling); NE},
     // a bare raise outside an except clause: the exception being handled (RERAISE raises it on,
     // adding no traceback entry), or RuntimeError raised here where none is
@@ -3912,12 +3939,15 @@ std::string text_of(Word w, const Image* im, std::uint32_t t, bool as_str);
 std::string gen_text(Object* o);
 std::string fn_text(Object* o);
 bool equal(Word a, Word b, const Image* im, std::uint32_t t, bool direct = false);
-Word call_function(const Func* f, Word* args, std::uint32_t n);
+struct FnObj;
+Word call_function(const Func* f, Word* args, std::uint32_t n, FnObj* closure = nullptr);
 #if SNAKEHEAD_VM_LOADING
 bool is_module(Word w);
 bool is_module_class(const VClass* c);
 std::string module_text(Word w);
 bool module_getattr(Word m, std::string_view name, Word* out);
+struct Callee;
+Callee* module_callee(Word m, std::string_view spec);
 void module_setattr(Word m, std::string_view name, Word x);
 std::vector<std::string> module_names(Word m);
 void no_module_attribute(Word m, std::string_view name);
@@ -3949,6 +3979,7 @@ bool foreign_class(const Descriptor* d);
 bool any_foreign(const Word* x, std::uint32_t n);
 Word defer(snakehead::dyn::Op op, std::string_view name, const Word* x, std::uint32_t n);
 Word defer(snakehead::dyn::Op op, std::string_view name, std::initializer_list<Word> x);
+bool call_compiled(const Word* x, std::uint32_t n, Word* out);
 bool defer_truth(snakehead::dyn::Op op, std::initializer_list<Word> x);
 std::int64_t defer_len(Word v);
 Word raw_result(snakehead::dyn::Op op, Word r);
@@ -4207,7 +4238,7 @@ std::string object_text(Object* o, bool as_str)
         snakehead::repr_guard guard(o);
         if (guard.running())
             return "...";
-        std::string s = c->name + "(";
+        std::string s = (c->namedtuple ? short_name(c) : c->name) + "(";
         Word* fl = fields_of(o);
         for (std::size_t j = 0; j < c->repr_fields.size(); j++) {
             const std::uint32_t i = c->repr_fields[j];
@@ -4217,7 +4248,7 @@ std::string object_text(Object* o, bool as_str)
         }
         return s + ")";
     }
-    return "<" + c->module + "." + c->name + " object at " + snakehead::detail::address_text(o) + ">";
+    return "<" + (c->module == "builtins" ? std::string() : std::string(c->module) + ".") + c->name + " object at " + snakehead::detail::address_text(o) + ">";
 }
 
 }  // namespace
@@ -4925,6 +4956,16 @@ inline bool dyn_fast(snakehead::dyn::Op op, const Word* x, Word* out)
     using Op = snakehead::dyn::Op;
     const Word a = x[0];
     switch (op) {
+    case Op::Pow:   // of two floats, the first above 0
+        if (anyw::is_float(a) && anyw::is_float(x[1])) {
+            const double base = any_float(a);
+            if (base > 0.0)
+                if (const double r = std::pow(base, any_float(x[1])); std::isfinite(r)) {
+                    *out = box_float(r);
+                    return true;
+                }
+        }
+        return false;
     case Op::Add: case Op::Sub: case Op::Mul: case Op::TrueDiv: case Op::FloorDiv: case Op::Mod:
     case Op::Eq: case Op::Ne: case Op::Lt: case Op::Le: case Op::Gt: case Op::Ge:
         break;
@@ -6183,7 +6224,7 @@ struct FnObj : Object {
     Object* self_;   // a bound method's object, else null
     std::uint32_t ncap;
     Object* wraps = nullptr;   // the function that functools.wraps() says it wraps, whose names it has, or null
-    Object* attrs = nullptr;   // the attributes it is given, a dict[str, Any], or null
+    Object* of = nullptr;   // (with self_: the function value that a class attribute gave, by which its attributes are found, or null)
     Object* typed = nullptr;   // (of dynamic code's: the function that typed code has for it, made at the first crossing: typed_function)
     bool loose = false;   // (with self_: a function given as a class attribute that takes the object as any argument: in its *args, converted)
     Word* caps() { return reinterpret_cast<Word*>(reinterpret_cast<char*>(this) + align8(sizeof(FnObj))); }
@@ -6196,7 +6237,7 @@ void trace_fn(snakehead::gc::Object* g, Tracer& t) noexcept
         o->fn = o->fn->again;
     t.edge(o->self_);
     t.edge(o->wraps);
-    t.edge(o->attrs);
+    t.edge(o->of);
     t.edge(o->typed);
     // the captures go to the registers after the parameters (call_value, CALLF): typed as those
     Word* c = o->caps();
@@ -6254,7 +6295,7 @@ FnObj* new_fn(const Func* f, Object* self, std::uint32_t ncap)
     o->ncap = ncap;
     o->loose = false;
     o->wraps = nullptr;
-    o->attrs = nullptr;
+    o->of = nullptr;
     o->typed = nullptr;
     return o;
 }
@@ -7027,6 +7068,11 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
             for (std::uint32_t j = 0; j < base_desc->depth; j++)
                 c->display.push_back(base_desc->display[j]);
             c->display.push_back(base_desc);
+            // (an ExceptionGroup is an Exception too, so its first base has depth 2: lower/decls.ml, the same display)
+            if (link == "snakehead_groups.BaseExceptionGroup")
+                c->display.push_back(base_desc);
+            else if (link == "snakehead_groups.ExceptionGroup")
+                c->display[1] = &Exception::descriptor;
         }
         std::uint32_t object_offset = 0;
         if (host_base) {
@@ -7123,12 +7169,21 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
     for (std::uint32_t i = 0; i < nn && r.error == nullptr; i++) {
         const std::string n = r.text();
         Native fn = native_named(n);
+#if SNAKEHEAD_VM_STD
+        if (fn == nullptr && n.starts_with("std:")) {
+            fn = reinterpret_cast<Native>(host::std_native(n, &load_error));
+            if (fn == nullptr)
+                return load_error.c_str();
+        }
+#endif
         if (fn == nullptr) {
             const std::size_t colon = n.find(':');
             if (n.starts_with("threading."))
                 load_error = "this image has threads (threading): build shvm for a desktop, with --gc incremental";
             else if (n.starts_with("import."))
                 load_error = "this image loads modules while it runs: build shvm with --loading";
+            else if (n.starts_with("std:"))
+                load_error = "this image calls standard modules that are compiled to C++: build shvm with --std-key";
             else if (colon != std::string::npos && !n.starts_with("host"))   // (a module over a C library: "zlib:crc32")
                 load_error = "this image needs the module " + n.substr(0, colon) + ": build shvm with --native " + n.substr(0, colon);
             else
@@ -7210,6 +7265,7 @@ void reflect_vars(Object* o, Word* r);
 #if SNAKEHEAD_VM_BORDER
 #include "border.inc"
 #endif
+#include "pickle.inc"
 
 // The last value the prompt showed, in the variable the host reads as `_` ("repl.$last")
 void keep_shown(Word v, const Image* im, std::uint32_t t)
@@ -8776,7 +8832,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             const std::uint32_t mode_word = *ip++;
             auto mode = static_cast<ResumeMode>(mode_word & 0x7f);
             Object* const resumed = R[opB(ins)].p;
-            if (resumed->type == &dyniter_class.gctype) {
+            if (is_dyniter_type(resumed->type)) {
                 // a for loop of dynamic code: a list, str or dict walked by index here, or a
                 // generator resumed below with its values boxed
                 auto* it = static_cast<DynIter*>(resumed);
@@ -8811,7 +8867,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                     mode = M_FORANY;
                 }
             }
-            auto* g = static_cast<GenObj*>(resumed->type == &dyniter_class.gctype ? static_cast<DynIter*>(resumed)->src.p : resumed);
+            auto* g = static_cast<GenObj*>(is_dyniter_type(resumed->type) ? static_cast<DynIter*>(resumed)->src.p : resumed);
             Word sent = R[opC(ins)];
             if ((mode_word & 0x100) != 0 && mode == M_FOR && sent.u != 0 && converts_sent(g)) [[unlikely]] {   // (an Any into another type)
                 sent = sent_as(g, sent);
@@ -9189,7 +9245,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             } else if (SNAKEHEAD_VM_QUICKEN && quickens(static_cast<DOp>(w & 0xff))) {
                 q = quicken(const_cast<Image*>(im), ip - 2, w);
             }
-            const auto op = static_cast<DOp>(w & 0xff);
+            const auto op = by_module(static_cast<DOp>(w & 0xff), R + opB(ins), im, &w);
             if (op == DOp::GetAttr || op == DOp::SetAttr) {
                 const VClass* c = script_class(R[opB(ins)]);
                 if (c != nullptr && dyn_attr_fast(op, R + opB(ins), const_name(im, w >> 8),
@@ -9212,7 +9268,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                 bool fn_value;
                 std::uint8_t flags;
                 Word* const x = R + opB(ins);
-                MethodEntry* e = q != nullptr ? &q->method
+                MethodEntry* e = q != nullptr && op == DOp::CallMethod ? &q->method
                                  : op == DOp::CallMethod && SNAKEHEAD_VM_CACHES ? entry_at<MethodEntry>(ip, script_class(x[0])) : nullptr;
                 const Func* f = dyn_direct(op, x, opC(ins), im, w, e, &skip, &fn_value, &flags);
                 FnObj* const o = f != nullptr && fn_value ? static_cast<FnObj*>(x[0].p) : nullptr;
@@ -9408,8 +9464,13 @@ bool unwind(int stop)
 {
     BaseException* e = ctx().raised;
     bool top = true;
+    const Func* left = nullptr;   // the frame dropped before
     while (nframes > stop) {
         Frame& f = frames[nframes - 1];
+        // (the program's start, out of whose module's top the exception came: one <module> frame to CPython, which adds no
+        // entry to an exception raised again there)
+        const bool entered = left != nullptr && left->file == f.fn->file && left->name.ends_with(".$init") && f.fn->name.ends_with(".$start");
+        left = f.fn;
         std::uint32_t pc = static_cast<std::uint32_t>(f.ip - f.fn->code);
         // RERAISE raises on an exception that has this frame's entry already (CPython adds none)
         const bool again = top && pc < f.fn->ncode && (f.fn->code[pc] & 0xff) == RERAISE;
@@ -9439,7 +9500,7 @@ bool unwind(int stop)
             f.ip = f.fn->code + h.target;
             return true;
         }
-        if (!again)   // (an iterator built-in's generator: none)
+        if (!again && !entered && !f.fn->file.empty())   // (an iterator built-in's generator: none)
             entries_at(*f.fn, pc);
         if (f.gen != nullptr) {
             // an exception leaving a generator finishes it; a StopIteration becomes
@@ -9525,7 +9586,13 @@ Word run_frames(int stop)
 Word execute(int stop)
 {
     const Recovery* const r = ctx().recovery;
-    if (stop > 0 && r != nullptr && r->host_calls == ctx().host_calls) {
+    // (nor does the outermost one need its own where the program's main is the entry around it: a fatal error ends the process there)
+#if SNAKEHEAD_VM_BORDER
+    const bool within = stop > 0 || (vm_loops != 0 && r != nullptr && r->is_main);
+#else
+    const bool within = stop > 0;
+#endif
+    if (within && r != nullptr && r->host_calls == ctx().host_calls) {
 #if SNAKEHEAD_VM_OWN_ROOTS
         const Nested nested;
 #endif
@@ -9558,7 +9625,8 @@ namespace {
 // where a call in the loop takes none. On a microcontroller the task's stack (12 KiB on the
 // Pico) runs out before the VM's frames (64): RecursionError, as CPython's C recursion limit,
 // once less than SNAKEHEAD_VM_C_STACK_MARGIN bytes are left (open point 13).
-Word call_function(const Func* f, Word* args, std::uint32_t n)
+// (closure: whose captures the frame has, or null)
+Word call_function(const Func* f, Word* args, std::uint32_t n, FnObj* closure)
 {
 #if SNAKEHEAD_VM_LOADING
     if (n < f->nparams)   // (a method of a loaded module's that Python calls by its name, a __bool__ of two parameters)
@@ -9573,6 +9641,9 @@ Word call_function(const Func* f, Word* args, std::uint32_t n)
     w.u = 0;
     if (c_stack_low() || !push_frame(f, base, 0))
         return w;
+    if (closure != nullptr)
+        for (std::uint32_t i = 0; i < closure->ncap; i++)
+            base[f->nparams + i] = closure->caps()[i];
     return execute(stop);
 }
 }  // namespace
@@ -9898,7 +9969,45 @@ snakehead::Any host::any_of_word(std::uint64_t w)
     x.u = w;
     return to_any(x);
 }
+int frames_waiting() { return nframes; }
 std::uint64_t host::word_of_any(const snakehead::Any& a) { return from_any(a).u; }
+#if SNAKEHEAD_VM_STD
+namespace {
+Word tree_word(const snakehead::Any& a)
+{
+    if (a.kind() == Kind::List) {
+        const snakehead::list<snakehead::Any> from = snakehead::dyn::to_list(a);
+        if (raised() || c_stack_low())
+            return wp(nullptr);
+        auto to = list<Word>::of_object(static_cast<ListObject<Word>*>(new_list(0)));
+        const std::size_t n = from.object()->items.size();
+        for (std::size_t i = 0; i < n; i++)
+            to.append(tree_word(from.object()->items[i]));
+        return wp(to.object());
+    }
+    if (a.kind() == Kind::Dict) {
+        const snakehead::dict<str, snakehead::Any> from = snakehead::dyn::to_dict(a);
+        if (raised() || c_stack_low())
+            return wp(nullptr);
+        auto to = dict<str, Word>::of_object(static_cast<VDictS*>(new_dict_of<str>(0)));
+        for (const auto& e : from.object()->table.entries)
+            if (e.live)
+                to.set(e.key, tree_word(e.value));
+        return wp(to.object());
+    }
+    return from_any(a);
+}
+}  // namespace
+std::uint64_t host::word_of_tree(const snakehead::Any& a) { return raised() ? 0 : tree_word(a).u; }
+snakehead::Any host::any_of_plain(std::uint64_t w)
+{
+    Word x;
+    x.u = w;
+    if (any_kind(x) == A_OBJ && !is_typebox(x.p) && is_own_object(x.p)) [[unlikely]]
+        vm_fatal("a container given to a standard module that is compiled to C++");
+    return to_any(x);
+}
+#endif
 
 // An int, a float, a bool or a str (kind 0 to 3, vm_host.hpp's) as an Any word (an `X | None` of
 // the VM's), and back: false for None

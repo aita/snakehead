@@ -33,6 +33,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
+sys.path.insert(0, str(ROOT / "bench"))
+import originals  # noqa: E402
 OUT = ROOT / "build" / "dynamic"
 SNAKEHEAD = ROOT / "_build/default/compiler/ocaml/src/cli/main.exe"
 ENGINES = ["CPython", "Cython", "VM", "C++", "VM typed", "C++ typed"]
@@ -135,6 +137,7 @@ def main() -> int:
     ap.add_argument("--json", type=Path, help="also write the figures here")
     ap.add_argument("--ops", action="store_true", help="the instructions of each operation of ops.py")
     a = ap.parse_args()
+    originals.check("bench/dynamic/")
     names = a.programs or list(SIZES)
     engines = [e for e in ENGINES if e != "Cython" or not (a.no_cython or shutil.which("cython") is None)]
     must([sys.executable, "runtime/vm/build.py", "-o", str(OUT / "vm")])

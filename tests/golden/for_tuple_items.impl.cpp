@@ -27,20 +27,20 @@ using py::Int, py::Optional, py::list, py::none, py::str;
 constexpr const char* snk_file_ = "for_tuple_items.py";
 
 // L6: def __init__(self, n: int) -> None:
-SNK_SMALL void R::init_(Int n)
+SNK_SMALL void R::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L14: def total(a: int, b: int, c: int) -> int:
-Int total(Int a, Int b, Int c)
+Int total(std::int64_t a, std::int64_t b, std::int64_t c)
 {
     SNK_DEF("total", 14, Int);
 
     Int t = 0;
     {
         auto held = list<Int>{a, b, c};
-        for (Int x : held) {  SNK_GC_WITH(a, b, c, t, held, x); SNK_POLL(16);
+        for (Int x : held) {  SNK_GC_WITH(t, held, x); SNK_POLL(16);
             t = py::own::add<1>(t, x);
         }
     }

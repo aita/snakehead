@@ -89,13 +89,12 @@ Int lambda_closure_4::operator()()
 ::snk::collections::defaultdict<str, Int>* lambda_closure_5::operator()()
 {
     SNK_DEF("<lambda>", 47, ::snk::collections::defaultdict<str, Int>*);
-    SNK_ROOTS((::snk::collections::defaultdict<str, Int>*) defaultdict_1);
 
     // L47: defaultdict(int)
     ::snk::collections::defaultdict<str, Int>* defaultdict_1 =
             py::init_rooted(py::make<::snk::collections::defaultdict<str, Int>>(),
             lambda_closure_4{}, nullptr, Optional<dict<str, Int>>{py::nothing}, "<class 'int'>");
-            SNK_KEEP(defaultdict_1); SNK_CHECK_GC(47);
+            SNK_CHECK(47); SNK_GC_WITH(defaultdict_1);
     return defaultdict_1;
 }
 
@@ -109,12 +108,11 @@ P* lambda_closure_6::operator()()
 ::snk::collections::deque<Int>* lambda_closure_7::operator()()
 {
     SNK_DEF("<lambda>", 53, ::snk::collections::deque<Int>*);
-    SNK_ROOTS((::snk::collections::deque<Int>*) deque_1);
 
     // L53: deque
     ::snk::collections::deque<Int>* deque_1 =
             py::init_rooted(py::make<::snk::collections::deque<Int>>(), nullptr,
-            Optional<Int>{py::nothing});  SNK_KEEP(deque_1); SNK_CHECK_GC(53);
+            Optional<Int>{py::nothing});  SNK_CHECK(53); SNK_GC_WITH(deque_1);
     return deque_1;
 }
 

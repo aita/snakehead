@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module fault_call_around;
@@ -25,10 +26,10 @@ export namespace snk::fault_call_around {
 Int half(Int n);
 
 // L12: def f(n: int) -> int:
-SNK_SMALL Int f(Int n);
+SNK_SMALL Int f(std::int64_t n);
 
 // L16: def g(k: int) -> int:
-SNK_SMALL Int g(Int k);
+SNK_SMALL Int g(std::int64_t k);
 
 // fault_call_around.py's top, which the initialisation runs.
 void snk_h_top();

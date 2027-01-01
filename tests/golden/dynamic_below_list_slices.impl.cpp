@@ -59,21 +59,21 @@ SNK_SMALL Int At::snk_u_ZuZuindex_Zu()
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 33, Any);  SNK_ROOTS((Any) _getitem_1);
+    SNK_DEF("<lambda>", 33, Any);
 
     // L33: s["a"]
     Any _getitem_1 = dynamic_below_list_slices::s->snk_u_ZuZugetitem_Zu(py::box(str("a")));
-            SNK_KEEP(_getitem_1); SNK_CHECK_GC(33);
+            SNK_CHECK(33); SNK_GC_WITH(_getitem_1);
     return _getitem_1;
 }
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 33, Any);  SNK_ROOTS((Any) _getitem_1);
+    SNK_DEF("<lambda>", 33, Any);
 
     // L33: s[1.5]
     Any _getitem_1 = dynamic_below_list_slices::s->snk_u_ZuZugetitem_Zu(py::box(1.5));
-            SNK_KEEP(_getitem_1); SNK_CHECK_GC(33);
+            SNK_CHECK(33); SNK_GC_WITH(_getitem_1);
     return _getitem_1;
 }
 
@@ -92,13 +92,13 @@ Any lambda_closure_2::operator()()
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 33, Any);  SNK_ROOTS((::snk::_dyn_slice::slice*) slice_1, (Any) tmp_1);
+    SNK_DEF("<lambda>", 33, Any);
 
     // L33: s["a":]
     ::snk::_dyn_slice::slice* slice_1 =
             py::init_rooted(py::make<::snk::_dyn_slice::slice>(), py::box(str("a")), Any(), Any(),
-            tuple_of<Any>());  SNK_KEEP(slice_1); SNK_CHECK_GC(33);
-    Any tmp_1 = py::box(slice_1);  SNK_KEEP(tmp_1); SNK_DROP(slice_1); SNK_CHECK_GC(33);
+            tuple_of<Any>());  SNK_CHECK(33); SNK_GC_WITH(slice_1);
+    Any tmp_1 = py::box(slice_1);  SNK_CHECK(33); SNK_GC_WITH(tmp_1);
     Any _getitem_1 = dynamic_below_list_slices::s->snk_u_ZuZugetitem_Zu(tmp_1);  SNK_CHECK(33);
     return _getitem_1;
 }
@@ -126,7 +126,7 @@ void snk_h_top()
             (Any) held43_2, (::snk::_dyn_slice::slice*) slice_14, (Any) tmp_20, (Any) _getitem_2,
             (Any) held43_3);
 
-    ::snk::_dyn_bases::snk_h_init();  SNK_GC();
+    ::snk::_dyn_bases::snk_h_init();  SNK_CHECK_GC(3);
     ::snk::_dyn_slice::snk_h_init();  SNK_CHECK(3);
 
     // L22: s = Stack([1, 2, 3, 4, 5])
@@ -377,12 +377,12 @@ const py::Descriptor Loud::descriptor{"Loud", &::snk::_dyn_bases::ListObject::de
         &Loud::gc_type, "__main__", py::type_id("__main__", "Loud"), py::Kind::Class, 0,
         py::object_offset_of<Loud>, 1, py::ancestors<::snk::_dyn_bases::ListObject>};
 
-void At::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void At::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(At, "At", "__main__");
+const py::GcType At::gc_type{sizeof(At), nullptr, nullptr, false, 0, &At::descriptor};
+const py::Descriptor At::descriptor{"At", nullptr, &At::gc_type, "__main__",
+        py::type_id("__main__", "At"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<At>};
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
@@ -430,7 +430,7 @@ static const py::dyn::Method snk_dyn_At_methods_[] = {
          return py::box(static_cast<At*>(o)->snk_u_ZuZuindex_Zu()); }},
 };
 static const py::dyn::ClassTable snk_dyn_At_{&At::descriptor, nullptr, 0, snk_dyn_At_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<At*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<At>())); }, "At", 0, nullptr, 0,
         &py::dyn::clone_object<At>};

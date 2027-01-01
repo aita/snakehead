@@ -99,10 +99,10 @@ Int get_closure_3::operator()(Int i)
 
 Int lambda_closure_4::operator()()
 {
-    SNK_DEF("<lambda>", 63, Int);  SNK_ROOTS((Int) result_1);
+    SNK_DEF("<lambda>", 63, Int);
 
     // L63: get
-    Int result_1 = snk_h_shorter_fn_63_18(get_i_default);  SNK_KEEP(result_1); SNK_CHECK_GC(63);
+    Int result_1 = snk_h_shorter_fn_63_18(get_i_default);  SNK_CHECK(63); SNK_GC_WITH(result_1);
     return result_1;
 }
 
@@ -138,10 +138,10 @@ Int lambda_closure_0::operator()()
 
 Int lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 80, Int);  SNK_ROOTS((Int) result_1);
+    SNK_DEF("<lambda>", 80, Int);
 
     // L80: scaled
-    Int result_1 = snk_h_shorter_fn_80_23(Int(3));  SNK_KEEP(result_1); SNK_CHECK_GC(80);
+    Int result_1 = snk_h_shorter_fn_80_23(Int(3));  SNK_CHECK(80); SNK_GC_WITH(result_1);
     return result_1;
 }
 

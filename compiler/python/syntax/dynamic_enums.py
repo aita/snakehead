@@ -4,13 +4,13 @@ compiler/ocaml/src/semantic/dynamic.ml)."""
 
 from __future__ import annotations
 
+from syntax.ast_map import map_block
+from syntax.ast_names import Names
 from syntax.ctxmgr import after_future, import_at, import_one
 from syntax.dynamic_forms import binds_top, hidden_builtin, shown
 from syntax.pyast import (
-    AnnAssign,
     Arg,
     Arguments,
-    Assign,
     Attribute,
     BinOp,
     Call,
@@ -24,15 +24,15 @@ from syntax.pyast import (
     Loc,
     Name,
     Return,
-    SourceError,
     Stmt,
-    Tuple,
-    UnaryOp,
     name_expr,
 )
 
 MADE_FUNCTION = "_snk_function_"  # the function that a decorated method's decorator is given (dynamic_methods.py)
-FLAGS = ["Flag", "IntFlag"]
+# what stdlib/_flags.py has
+OF_FLAGS = (
+    "Flag IntFlag FlagBoundary STRICT CONFORM EJECT KEEP EnumCheck CONTINUOUS NAMED_FLAGS UNIQUE verify show_flag_values"
+).split(" ")
 
 
 def is_made(x: Expr) -> bool:
@@ -46,108 +46,36 @@ def is_made(x: Expr) -> bool:
             return False
 
 
-def is_function(x: Expr) -> bool:
-    """The same, or a lambda, also under such a call."""
-    match x.e:
-        case Call(Expr(e=Name(n)), [], []):
-            return n.startswith(MADE_FUNCTION)
-        case Call(_, [y], []):
-            return is_function(y)
-        case Lambda():
-            return True
-        case _:
-            return False
-
-
-def is_auto(x: Expr) -> bool:
-    match x.e:
-        case Call(Expr(e=Name("auto") | Attribute(_, "auto")), [], []):
-            return True
-        case _:
-            return False
-
-
 def small_int(text: bytes) -> int | None:
     n = int(text.decode("ascii"), 0)
     return n if n < 1 << 62 else None
 
 
-def int_expr(n: int, at: Loc) -> Expr:
-    return Expr(Constant("int", str(n).encode("ascii")), at)
-
-
-class MixedValues:
-    """The values of the members of class S(str, Enum) and class N(int, Enum): what str() and int() make of those written."""
-
-    def __init__(self, kind: str) -> None:
-        self.kind = kind
-        self.last: int | None = 0  # the greatest so far, None where one is no int written out
-
-    def number(self, x: Expr) -> int | None:
-        match x.e:
-            case Constant("int", text):
-                return small_int(text)
-            case UnaryOp("USub", Expr(e=Constant("int", text))):
-                n = small_int(text)
-                return None if n is None else -n
-            case Constant("bool", text):
-                return 1 if text == b"1" else 0
-            case _:
-                last = self.last
-                return last + 1 if last is not None and is_auto(x) else None
-
-    def note(self, n: int | None) -> None:
-        last = self.last
-        if last is None or n is None:
-            self.last = None
-        else:
-            self.last = n if last == 0 else max(last, n)
-
-    def value(self, x: Expr) -> Expr:
-        n = self.number(x)
-        if n is None and is_auto(x):
-            what = "auto() after a member whose value is no int written out is not supported in a class with"
-            raise SourceError(x.loc, f"{what} {self.kind} and Enum")
-        self.note(n)
-        of_text = self.kind == "str"
-        match x.e:
-            case Tuple():
-                raise SourceError(x.loc, f"a tuple as a member of a class with {self.kind} and Enum is not supported yet")
-            case Constant("bool", text):
-                if of_text:
-                    return Expr(Constant("str", b"True" if text == b"1" else b"False"), x.loc)
-                return int_expr(1 if text == b"1" else 0, x.loc)
-            case _ if n is not None:
-                return Expr(Constant("str", str(n).encode("ascii")), x.loc) if of_text else x
-            case Constant("str", text):
-                if of_text:
-                    return x
-                if 0 < len(text) < 18 and all(48 <= c <= 57 for c in text):
-                    return int_expr(int(text.decode("ascii")), x.loc)
-            case _:
-                pass
-        return Expr(Call(name_expr(hidden_builtin(self.kind), x.loc), [x], []), x.loc)
-
-    def stmt(self, s: Stmt) -> Stmt:
-        match s.s:
-            case Assign([Expr(e=Name(n)) as t], v) if not n.startswith("_") and not is_function(v):
-                return Stmt(Assign([t], self.value(v)), s.loc)
-            case AnnAssign(Expr(e=Name(n)) as t, a, given, simple) if not n.startswith("_") and given is not None:
-                if is_function(given):
-                    return s
-                return Stmt(AnnAssign(t, a, self.value(given), simple), s.loc)
-            case _:
-                return s
+def is_method(x: Expr, functions: Names, marks: list[Expr]) -> bool:
+    """Whether a name of an Enum's body is a method by its value: a lambda, a function of the module, a decorated method's, but one
+    under a mark (member(), nonmember())."""
+    match x.e:
+        case Lambda():
+            return True
+        case Name(n):
+            return n in functions
+        case Call(Expr(e=Name("property" | "staticmethod" | "classmethod")), _, _):
+            return True
+        case Call(Expr(e=Name() | Attribute() | Call()) as f, _, []):
+            return is_made(x) and not any(f is m for m in marks)
+        case _:
+            return False
 
 
 class FlagsByName:
-    """class P(enum.Flag): below the Flag that `from enum import Flag` gives; class S(str, Enum), class N(int, Enum): StrEnum's and
-    IntEnum's, whose text is Enum's."""
+    """enum.Flag and what else is stdlib/_flags.py's: the name that `from enum import Flag` gives; class S(str, Enum), class N(int, Enum):
+    StrEnum's and IntEnum's, whose text is Enum's."""
 
     def __init__(self, ss: list[Stmt]) -> None:
         self.enums: list[str] = []
         self.modules: list[str] = []
         self.used: list[str] = []
+        self.mixed: dict[str, str] = {}  # the classes of the latter, each with its type
         self.plain = [t for t in ["str", "int"] if not any(binds_top(s) == t for s in ss)]
         for s in ss:
             match s.s:
@@ -164,9 +92,9 @@ class FlagsByName:
 
     def base(self, b: Expr) -> Expr:
         match b.e:
-            case Attribute(Expr(e=Name(m)), k) if k in FLAGS and m in self.modules:
+            case Attribute(Expr(e=Name(m)), k) if k in ["Flag", "IntFlag"] and m in self.modules:
                 self.use(k)
-                return name_expr(k, b.loc)
+                return name_expr("_snk_" + k, b.loc)
             case _:
                 return b
 
@@ -186,8 +114,8 @@ class FlagsByName:
                     case [Expr(e=Name(t)) as first, e] if t in self.plain and self.is_enum(e):
                         k = "StrEnum" if t == "str" else "IntEnum"
                         self.use(k)
-                        values = MixedValues(t)
-                        inside = [values.stmt(b) for b in body] + self.texts(name, body, s.loc)
+                        self.mixed[name] = t
+                        inside = body + self.texts(body, s.loc)
                         base = name_expr("_snk_" + k, first.loc)
                         return Stmt(ClassDef(name, [base], keywords, inside, decorators, type_params), s.loc)
                     case _:
@@ -197,7 +125,7 @@ class FlagsByName:
             case _:
                 return s
 
-    def texts(self, name: str, body: list[Stmt], at: Loc) -> list[Stmt]:
+    def texts(self, body: list[Stmt], at: Loc) -> list[Stmt]:
         """The __str__ and the __format__ that Enum has, where the class has none."""
         has = [binds_top(b) for b in body]
         out: list[Stmt] = []
@@ -208,20 +136,29 @@ class FlagsByName:
 
         me = name_expr("self", at)
         if "__str__" not in has:
-            own = name.rpartition(".")[2] + "."
-            before = Expr(Constant("str", own.encode("utf-8")), at)
-            method("__str__", ["self"], Expr(BinOp(before, "Add", Expr(Attribute(me, "_name_"), at)), at))
+            own = Expr(Attribute(Expr(Attribute(me, "__class__"), at), "__name__"), at)
+            after = Expr(BinOp(Expr(Constant("str", b"."), at), "Add", Expr(Attribute(me, "_name_"), at)), at)
+            method("__str__", ["self"], Expr(BinOp(own, "Add", after), at))
         if "__format__" not in has:
             text = Expr(Call(name_expr(hidden_builtin("str"), at), [me], []), at)
             call = Call(name_expr(hidden_builtin("format"), at), [text, name_expr("spec", at)], [])
             method("__format__", ["self", "spec"], Expr(call, at))
         return out
 
+    def named(self, x: Expr) -> Expr:
+        match x.e:
+            case Attribute(Expr(e=Name(m)), k) if k in OF_FLAGS and m in self.modules:
+                self.use(k)
+                return name_expr("_snk_" + k, x.loc)
+            case _:
+                return x
+
     def module(self, ss: list[Stmt]) -> list[Stmt]:
         if len(self.enums) == 0 and len(self.modules) == 0:
             return ss
         out = [self.stmt(s) for s in ss]
+        if len(self.modules) > 0:
+            out = map_block(self.named, out)
         for k in reversed(self.used):
-            asname = None if k in FLAGS else "_snk_" + k
-            out = after_future([import_one("enum", k, asname, import_at(out))], out)
+            out = after_future([import_one("enum", k, "_snk_" + k, import_at(out))], out)
         return out

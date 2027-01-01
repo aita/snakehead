@@ -27,7 +27,6 @@ struct Named : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str name{};
-    Any dyn_attrs_{};
     static constexpr bool snk_reflects_eq_ = true;  
             // (snakehead::py_eq: CPython's reflected operand)
 
@@ -65,14 +64,13 @@ inline bool key_equal(Louder* a, Louder* b) { return py::py_eq(a, b); }
 struct Declines : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
     static constexpr bool snk_eq_declines_ = true;  
             // (snakehead::py_eq: a __eq__ may return NotImplemented)
 
     // L30: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Any other);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 inline list<Any> values = list<Any>::of_object(nullptr);

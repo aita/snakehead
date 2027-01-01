@@ -9,6 +9,7 @@
 // position, and what another file object finds on the disk after a flush, as CPython's.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -35,7 +36,7 @@ bytes content();
 void start();
 
 // L22: def mixed(mode: str, size: int, seed: int) -> None:
-void mixed(str mode, Int size, Int seed);
+void mixed(str mode, Int size, std::int64_t seed);
 
 // L65: def update() -> None:
 // Records changed in place, near each other and far.

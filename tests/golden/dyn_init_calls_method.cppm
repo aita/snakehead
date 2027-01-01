@@ -59,7 +59,7 @@ struct Store : Object {
     static const py::Descriptor descriptor;
     str root{};
     dict<str, str> parts{};
-    Int count{};
+    std::int64_t count{};
     Any dyn_attrs_{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
@@ -79,7 +79,7 @@ struct Store : Object {
 struct Sheets : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int width{};
+    std::int64_t width{};
     py::member<Store> store{};
     list<str> names{};
     dict<str, str> cache{};
@@ -102,7 +102,7 @@ struct Sheets : Object {
 struct Reg : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int count{};
+    std::int64_t count{};
     Int n{};
     Int last{};
     Any dyn_attrs_{};
@@ -122,7 +122,7 @@ struct Sub : Reg {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     std::variant<Int, str> extra{};
-    Int more{};
+    std::int64_t more{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L78: def __init__(self, n):
@@ -143,7 +143,7 @@ struct Num;
 struct lambda_closure_0 {
     Num* self_;
     Int k;
-    Any operator()();
+    Int operator()();
     void trace_fields(py::Tracer& t) const;
 };
 
@@ -151,7 +151,7 @@ struct lambda_closure_0 {
 struct Num : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    fn<Any()> cb{};
+    fn<Int()> cb{};
     Int v{};
     Any dyn_attrs_{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
@@ -206,7 +206,7 @@ struct A : Object {
 struct B : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int y{};
+    std::int64_t y{};
     Any dyn_attrs_{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 

@@ -3,8 +3,8 @@ file _snakehead_heap.cppm ../../stdlib/_snakehead_heap.py
 file _snakehead_heap.impl.cpp ../../stdlib/_snakehead_heap.py
 30 63 def collect_for(us: int) -> bool:
 file suspended_at_end.cppm suspended_at_end.py
-30 8 class Node:
-48 14 def gen(name: str) -> Iterator[int]:
+31 8 class Node:
+49 14 def gen(name: str) -> Iterator[int]:
 file suspended_at_end.impl.cpp suspended_at_end.py
 30 9 def __init__(self, n: int, after: "Optional[Node]") -> None:
 32 10 self.n = n
@@ -18,29 +18,29 @@ c 40 68 14 gen
 c 72 106 14 gen
 142 22 def chain(n: int) -> Optional[Node]:
 146 23 head: Optional[Node] = None
-149 24 for i in range(n):
-160 25 head = Node(i, head)
-171 26 return head
-f 143 172 22 chain
-176 29 def begin_mark() -> None:
-180 31 for _ in range(50):
-181 32 chain(3000)
-184 33 if not collect_for(1):
-186 34 break
-f 177 189 29 begin_mark
-192 37 def work() -> int:
-197 38 a, b = gen("local a"), gen("local b")   # (roots, which the mark takes first)
-204 39 t = next(a) + next(b)
-207 40 begin_mark()
-208 41 return t
-f 193 209 37 work
-212 5 from snakehead import collect_for
-216 44 first = gen("global first")
-218 45 next(first)
-219 46 last = gen("global last")
-221 47 next(last)
-223 48 held = chain(100000)
-225 49 print("end")
-226 50 work()
-f 213 227 1 <module>
-231 5 from snakehead import collect_for
+147 24 for i in range(n):
+150 25 head = Node(i, head)
+153 26 return head
+f 143 154 22 chain
+158 29 def begin_mark() -> None:
+162 31 for _ in range(50):
+163 32 chain(3000)
+166 33 if not collect_for(1):
+168 34 break
+f 159 171 29 begin_mark
+174 37 def work() -> int:
+179 38 a, b = gen("local a"), gen("local b")   # (roots, which the mark takes first)
+186 39 t = next(a) + next(b)
+189 40 begin_mark()
+190 41 return t
+f 175 191 37 work
+194 5 from snakehead import collect_for
+198 44 first = gen("global first")
+200 45 next(first)
+201 46 last = gen("global last")
+203 47 next(last)
+205 48 held = chain(100000)
+207 49 print("end")
+208 50 work()
+f 195 209 1 <module>
+213 5 from snakehead import collect_for

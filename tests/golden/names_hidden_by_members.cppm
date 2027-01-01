@@ -86,7 +86,7 @@ inline std::string repr_text(Color c)
 
 inline std::uint64_t hash_key(Color c) { return py::hash_key(Int(static_cast<int>(c))); }
 inline bool key_equal(Color a, Color b) { return a == b; }
-Int free(Int n);
+std::int64_t free(std::int64_t n);
 
 constexpr std::int64_t LIMIT = 10;
 constexpr double RATE = 1.5;
@@ -150,7 +150,7 @@ struct A : Object {
     str go(Color c, V* v);
 
     // L46: def total(self) -> int:
-    SNK_SMALL Int total();
+    SNK_SMALL std::int64_t total();
 
     // L50: def lam(self) -> list[int]:
     list<Int> lam();
@@ -159,7 +159,7 @@ struct A : Object {
 };
 
 // L21: def free(n: int) -> int:
-SNK_SMALL Int free(Int n);
+SNK_SMALL std::int64_t free(std::int64_t n);
 
 // names_hidden_by_members.py's top, which the initialisation runs.
 void snk_h_top();

@@ -36,8 +36,6 @@ SNK_SMALL void Node::init_(Int n)
 // L13: def same(a, b):
 SNK_SMALL bool same(Node* a, Node* b)
 {
-    SNK_DEF("same", 13, bool);
-
     return py::same_object(a, b);
 }
 
@@ -91,13 +89,11 @@ void snk_h_top()
     dynamic_tuple_identity::y = py::stored_global<Node*>(py::init(py::make<Node>(), 2));
     dynamic_tuple_identity::x->next = dynamic_tuple_identity::y;
     // L30: print(same(x, y), same(x.next, y))
-    bool same_1 = dynamic_tuple_identity::same(dynamic_tuple_identity::x,
-            dynamic_tuple_identity::y);  SNK_CHECK(30);
+    bool snk_u = dynamic_tuple_identity::same(dynamic_tuple_identity::x, dynamic_tuple_identity::y);
     SNK_REQUIRE(py::not_none_ok(dynamic_tuple_identity::x->next, "field 'next' of 'Node'", "Node"),
             30);  SNK_GC();
-    bool same_2 = dynamic_tuple_identity::same(py::not_none(dynamic_tuple_identity::x->next),
-            dynamic_tuple_identity::y);  SNK_CHECK(30);
-    py::print(same_1, same_2);  SNK_GC();
+    py::print(snk_u, dynamic_tuple_identity::same(py::not_none(dynamic_tuple_identity::x->next),
+            dynamic_tuple_identity::y));  SNK_GC();
     // L31: held = json.loads('{"a": 1}')
     Any loads_1 = ::snk::json::loads("{\"a\": 1}", Any(), Any(), Any(), Any(), Any(), Any(),
             dict<str, Any>());  SNK_KEEP(loads_1); SNK_CHECK_GC(31);
@@ -195,7 +191,6 @@ void Node::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
     py::trace(t, this->next);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Node, "Node", "__main__");
@@ -217,8 +212,7 @@ static const py::dyn::Method snk_dyn_Node_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Node_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Node_{&Node::descriptor, snk_dyn_Node_fields_, 2,
-        snk_dyn_Node_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Node*>(o)->dyn_attrs_; }, snk_dyn_Node_init_, 1,
+        snk_dyn_Node_methods_, 1, nullptr, 0, nullptr, snk_dyn_Node_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Node>(), a0_))); },

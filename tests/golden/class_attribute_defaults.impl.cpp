@@ -84,7 +84,7 @@ void Base::rename(str s)
 }
 
 // L19: def add(self, n: int) -> None:
-void Base::add(Int n)
+void Base::add(std::int64_t n)
 {
     SNK_DEF("add", 19, void);
 
@@ -97,7 +97,7 @@ void Base::add(Int n)
         attribute_value_4 = snk_h_get0_count();
     }
     py::set_field(this, &Base::count, &Base::fields_set_, 0) =
-            py::stored<Int>(this, attribute_value_4 + n);
+            py::stored<Int>(this, attribute_value_4 + py::small(n));
 }
 
 // L22: def show(self) -> str:

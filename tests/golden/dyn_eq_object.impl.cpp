@@ -281,7 +281,6 @@ void snk_h_start()
 void Named::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->name);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType Named::gc_type{sizeof(Named), &py::trace_object<Named>, nullptr, false, 0,
@@ -300,12 +299,9 @@ const py::Descriptor Louder::descriptor{"Louder", &Named::descriptor, &Louder::g
         py::type_id("__main__", "Louder"), py::Kind::Class, 0, py::object_offset_of<Louder>, 1,
         py::ancestors<Named>};
 
-void Declines::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Declines::trace_fields(py::Tracer&) const {}
 
-const py::GcType Declines::gc_type{sizeof(Declines), &py::trace_object<Declines>, nullptr, false, 0,
+const py::GcType Declines::gc_type{sizeof(Declines), nullptr, nullptr, false, 0,
         &Declines::descriptor};
 const py::Descriptor Declines::descriptor{"Declines", nullptr, &Declines::gc_type, "__main__",
         py::type_id("__main__", "Declines"), py::Kind::Class, 0, py::object_offset_of<Declines>};
@@ -331,9 +327,8 @@ static const py::dyn::Method snk_dyn_Named_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Named_init_[] = {{"name", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Named_{&Named::descriptor, snk_dyn_Named_fields_, 1,
-        snk_dyn_Named_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Named*>(o)->dyn_attrs_; }, snk_dyn_Named_init_,
-        1, []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        snk_dyn_Named_methods_, 3, nullptr, 0, nullptr, snk_dyn_Named_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Named>(), a0_))); },
         "Named.__init__", 0, nullptr, 0, &py::dyn::clone_object<Named>};
@@ -364,8 +359,7 @@ static const py::dyn::Method snk_dyn_Declines_methods_[] = {
          return py::box(static_cast<Declines*>(o)->eq_(a[0])); }},
 };
 static const py::dyn::ClassTable snk_dyn_Declines_{&Declines::descriptor, nullptr, 0,
-        snk_dyn_Declines_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Declines*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Declines_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Declines>())); }, "Declines", 0,
         nullptr, 0, &py::dyn::clone_object<Declines>};

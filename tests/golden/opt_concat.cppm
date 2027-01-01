@@ -43,7 +43,7 @@ struct Name : Object {
 
     SNK_SMALL str str_();
 
-    SNK_SMALL str tag(Int n);
+    SNK_SMALL str tag(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -143,7 +143,7 @@ template <> inline str total<str>(list<str> xs)
 
 // L110: def past(k: int, n: int) -> str:
 // An int's text past 4300 digits is an error where it stands: what is after it does not run.
-str past(Int k, Int n);
+str past(std::int64_t k, Int n);
 
 // L129: def named(n: int) -> str:
 // Assignment expressions among the pieces.

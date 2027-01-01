@@ -62,7 +62,6 @@ struct Vector : Object {
     static const py::Descriptor descriptor;
     std::variant<double, Int> x{};
     std::variant<double, Int> y{};
-    Any dyn_attrs_{};
 
     // (object.__str__: its __repr__)
     str str_();
@@ -92,7 +91,6 @@ struct Point : Object {
     static const py::Descriptor descriptor;
     std::variant<double, Int> x{};
     std::variant<double, Int> y{};
-    Any dyn_attrs_{};
 
     // L42: def __init__(self, x, y):
     SNK_SMALL void init_(std::variant<double, Int> x, std::variant<double, Int> y);
@@ -134,7 +132,6 @@ struct Scaled : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int k{};
-    Any dyn_attrs_{};
 
     // L70: def __init__(self, k):
     SNK_SMALL void init_(Int k);
@@ -151,7 +148,6 @@ struct Circle : Object {
     static const py::Descriptor descriptor;
     std::int64_t size{};
     std::variant<double, Int> r{};
-    Any dyn_attrs_{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L78: def __init__(self, r):
@@ -172,7 +168,6 @@ struct Square : Object {
     static const py::Descriptor descriptor;
     std::int64_t size{};
     double side{};
-    Any dyn_attrs_{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L91: def __init__(self, side):
@@ -188,7 +183,7 @@ struct Square : Object {
 };
 
 // L101: def tried(f):
-Any tried(fn<Any()> f);
+std::variant<Vector*, double, Int, str> tried(fn<std::variant<Vector*, double, Int, str>()> f);
 
 // L108: def colour(n):
 std::tuple<std::variant<double, Int>, std::variant<double, Int>, std::variant<double, Int>> colour(
@@ -206,7 +201,7 @@ Optional<std::pair<std::variant<Circle*, Square*>, std::variant<double, Int>>> n
 // L136: lambda:
 struct lambda_closure_0 {
     py::Cell<std::variant<Circle*, Square*>>* some;
-    Any operator()();
+    std::variant<Vector*, double, Int, str> operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -218,7 +213,7 @@ void resized(list<std::variant<Circle*, Square*>> shapes);
 struct lambda_closure_1 {
     Point* p;
     Vector* v;
-    Any operator()();
+    std::variant<Vector*, double, Int, str> operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -227,7 +222,7 @@ struct lambda_closure_1 {
 struct lambda_closure_2 {
     Point* p;
     Vector* v;
-    Any operator()();
+    std::variant<Vector*, double, Int, str> operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -236,33 +231,24 @@ struct lambda_closure_2 {
 struct lambda_closure_3 {
     Point* p;
     Vector* v;
-    Any operator()();
+    std::variant<Vector*, double, Int, str> operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L142: lambda:
 struct lambda_closure_4 {
-    Point* p;
-    Vector* v;
-    Any operator()();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L142: lambda:
-struct lambda_closure_5 {
     Vector* v;
     Point* p;
-    Any operator()();
+    std::variant<Vector*, double, Int, str> operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L143: lambda:
-struct lambda_closure_6 {
+struct lambda_closure_5 {
     Vector* v;
-    Any operator()();
+    std::variant<Vector*, double, Int, str> operator()();
 
     void trace_fields(py::Tracer& t) const;
 };

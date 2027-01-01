@@ -1,19 +1,19 @@
 snakehead-sourcemap 1
 file fault_call_around.cppm fault_call_around.py
 file fault_call_around.impl.cpp fault_call_around.py
-23 6 def half(n: int) -> int:
-27 7 if n > 4:
-29 8 raise ValueError(n)
-31 9 return n
-f 24 32 6 half
-35 12 def f(n: int) -> int:
-37 13 return n
-41 16 def g(k: int) -> int:
-51 17 return half(
-52 19 + half(
-53 17 return half(
-54 19 + half(
-55 17 return half(
-f 42 56 16 g
-59 25 print(g(len(sys.argv) + 2))
-f 60 66 1 <module>
+24 6 def half(n: int) -> int:
+28 7 if n > 4:
+30 8 raise ValueError(n)
+32 9 return n
+f 25 33 6 half
+36 12 def f(n: int) -> int:
+38 13 return n
+42 16 def g(k: int) -> int:
+52 17 return half(
+53 19 + half(
+54 17 return half(
+55 19 + half(
+56 17 return half(
+f 43 57 16 g
+60 25 print(g(len(sys.argv) + 2))
+f 61 67 1 <module>

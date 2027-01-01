@@ -26,22 +26,35 @@ let names = [
                  "delitem"; "pow"; "inv"; "index"; "is_none"; "is_not_none"; "iadd"; "isub"; "imul"; "itruediv"; "ifloordiv"; "imod"; "ipow";
                  "ilshift"; "irshift"; "iand"; "ior"; "ixor"; "iconcat"; "itemgetter"; "attrgetter"; "methodcaller" ]);
   ("re", [ "Pattern"; "Match"; "compile"; "match"; "fullmatch"; "search"; "sub"; "subn"; "split"; "findall"; "finditer"; "purge"; "escape" ]);
-  ("contextlib", [ "redirect_stdout"; "redirect_stderr"; "RedirectStream"; "contextmanager"; "GeneratorContextManager" ]);
+  ("contextlib", [ "redirect_stdout"; "redirect_stderr"; "RedirectStream"; "contextmanager"; "GeneratorContextManager"; "asynccontextmanager"; "AsyncGeneratorContextManager"; "aclosing"; "ExitStack" ]);
   ("math", [ "prod" ]);
-  ("string", [ "Template" ]);
-  ("random", [ "choice"; "choices"; "sample" ]);
+  ("string", [ "Template"; "Formatter" ]);
+  ("random", [ "choice"; "choices"; "sample"; "triangular" ]);
+  ("colorsys", [ "rgb_to_yiq"; "yiq_to_rgb"; "rgb_to_hls"; "hls_to_rgb"; "rgb_to_hsv"; "hsv_to_rgb" ]);
   ("statistics", [ "mean"; "harmonic_mean"; "median"; "median_low"; "median_high"; "mode"; "multimode"; "quantiles"; "variance"; "pvariance";
                    "stdev"; "pstdev"; "fmean"; "geometric_mean"; "median_grouped" ]);
   ("dataclasses", [ "asdict"; "astuple"; "fields"; "replace"; "is_dataclass"; "Field" ]);
   ("csv", [ "writer"; "DictReader"; "DictWriter" ]);
+  ("snakehead_complex", [ "make"; "imaginary" ]);
+  ("cmath", [ "acos"; "acosh"; "asin"; "asinh"; "atan"; "atanh"; "cos"; "cosh"; "exp"; "log10"; "sin"; "sinh"; "sqrt"; "tan"; "tanh"; "phase"; "polar"; "isfinite"; "isnan"; "isinf"; "log"; "rect"; "isclose" ]);
   ("typing", [ "TypeVar" ]);
+  ("types", [ "FunctionType"; "LambdaType"; "GeneratorType"; "BuiltinFunctionType"; "BuiltinMethodType"; "SimpleNamespace"; "MappingProxyType";
+             "MethodType"; "NoneType"; "EllipsisType"; "NotImplementedType"; "CoroutineType"; "AsyncGeneratorType"; "ModuleType"; "UnionType"; "coroutine" ]);
   ("itertools", [ "accumulate"; "chain"; "count"; "compress"; "cycle"; "takewhile"; "dropwhile"; "filterfalse"; "groupby"; "islice"; "pairwise"; "product"; "repeat"; "starmap"; "tee"; "zip_longest" ]);
 ]
 
+(* Those that `from m import *` does not give *)
+let hidden = [ ("contextlib", "RedirectStream"); ("contextlib", "GeneratorContextManager"); ("contextlib", "AsyncGeneratorContextManager") ]
+
+(* The modules in two parts, so that a program that reads names of the first alone does not get what the second imports *)
+let second_part = [ ("_dyn_contextlib", ("_dyn_contextlib_async", [ "asynccontextmanager"; "AsyncGeneratorContextManager"; "aclosing" ])) ]
+let home twin n = match List.assoc_opt twin second_part with Some (second, ns) when List.mem n ns -> second | _ -> twin
+
 (* A module's name as the program sees it: <class 'collections.Counter'>, not '_dyn_collections.Counter' *)
 let python_name m =
+  let m = match List.find_opt (fun (_, (second, _)) -> second = m) second_part with Some (first, _) -> first | None -> m in
   let n = String.length prefix in
-  if m = "_dyn_slice" then "builtins" else   (* (the built-in slice) *)
+  if m = "_dyn_slice" || m = "_dyn_ellipsis" || m = "_dyn_coroutines" || m = "_dyn_modules" || m = "snakehead_complex" || m = "snakehead_groups" then "builtins" else   (* (the built-in slice, Ellipsis, complex and exception groups) *)
   if String.starts_with ~prefix m && List.mem_assoc (String.sub m n (String.length m - n)) names then String.sub m n (String.length m - n) else m
 
 (* The other form of module [m] and the names that one has *)
@@ -82,6 +95,13 @@ let rec dotted (e : A.expr) = match e.desc with
   | A.Attribute (b, n) -> Option.map (fun b -> b ^ "." ^ n) (dotted b)
   | _ -> None
 
+(* operator.__lt__ is operator.lt: the name between underscores as the plain one *)
+let plain_operator n =
+  let k = String.length n in
+  if k > 4 && String.starts_with ~prefix:"__" n && String.ends_with ~suffix:"__" n then
+    match String.sub n 2 (k - 4) with "and" | "or" | "not" as x -> x ^ "_" | x -> x
+  else n
+
 (* [twin]: [of_std], and of the program's modules those of which the loader makes another form
    (Semantic.Enum_twins); [absolute]: the module `from ... import` names, a relative one's in full; [note]: told each name of
    a module of [by_module] that is typed code's here, and where *)
@@ -100,8 +120,16 @@ let module_ ?(twin = of_std) ?(note = fun _ _ -> ()) ?(absolute = fun ~level m -
       List.iter (fun (a : A.alias) -> Hashtbl.replace typed_names (Option.value a.asname ~default:a.aname) from) aliases; [ s ]
     | A.ImportFrom (src, aliases, level) when absolute ~level src <> None ->
       let from = Option.get (absolute ~level src) in
+      let aliases = if from <> "operator" then aliases else List.map (fun (a : A.alias) ->
+          let n = plain_operator a.aname in if n = a.aname then a else { a with aname = n; asname = Some (Option.value a.asname ~default:a.aname) }) aliases in
       let to_, ns = Option.value (twin from) ~default:("", []) in
       let ours, rest = List.partition (fun (a : A.alias) -> List.mem a.aname ns) aliases in
+      (* (`import *`: those that the module reads, but what it binds itself, which it may do further down) *)
+      let ours = match aliases with
+        | [ ({ aname = "*"; _ } as star) ] ->
+          List.filter_map (fun n ->
+              if not (List.mem (from, n) hidden) && (Implicit_import.reads n m.body || Implicit_import.annotates n m.body) && not (Implicit_import.binds n m.body) then Some { star with A.aname = n } else None) ns
+        | _ -> ours in
       List.iter (fun (a : A.alias) -> note_named to_ a.aname) ours;
       if generic from then List.iter (fun (a : A.alias) -> Hashtbl.replace classes (Option.value a.asname ~default:a.aname) ()) ours;
       let modules = List.filter_map (fun (a : A.alias) ->
@@ -110,14 +138,19 @@ let module_ ?(twin = of_std) ?(note = fun _ _ -> ()) ?(absolute = fun ~level m -
               Hashtbl.replace bound (Option.value a.asname ~default:a.aname) sub;
               { a with aname = t; asname = None }) (twin sub)) rest in
       let import desc = function [] -> [] | als -> [ { s with s = desc als } ] in
-      import (fun als -> A.ImportFrom (src, als, level)) rest @ import (fun als -> A.ImportFrom (Some to_, als, 0)) ours
+      import (fun als -> A.ImportFrom (src, als, level)) rest 
+      @ (let firsts, seconds = List.partition (fun (a : A.alias) -> home to_ a.aname = to_) ours in
+         import (fun als -> A.ImportFrom (Some to_, als, 0)) firsts
+         @ match seconds with [] -> [] | (a : A.alias) :: _ -> import (fun als -> A.ImportFrom (Some (home to_ a.aname), als, 0)) seconds)
       @ import (fun als -> A.Import als) modules
     | A.Import aliases ->
       List.iter (fun (a : A.alias) -> if stays a.aname then Hashtbl.replace typed_names (Option.value a.asname ~default:a.aname) a.aname) aliases;
       let ours = List.filter_map (fun (a : A.alias) -> Option.map (fun (t, _) -> (a, t)) (twin a.aname)) aliases in
       List.iter (fun ((a : A.alias), _) -> Hashtbl.replace bound (Option.value a.asname ~default:a.aname) a.aname) ours;
       if ours = [] then [ s ]
-      else [ { s with s = A.Import (aliases @ List.map (fun ((a : A.alias), t) -> { a with aname = t; asname = None }) ours) } ]
+      else [ { s with s = A.Import (aliases @ List.concat_map (fun ((a : A.alias), t) ->
+          let whole t = { a with aname = t; asname = None } in
+          whole t :: (match List.assoc_opt t second_part with Some (second, _) -> [ whole second ] | None -> [])) ours) } ]
     | A.FunctionDef f -> [ { s with s = A.FunctionDef { f with body = block f.body } } ]
     | A.ClassDef c -> [ { s with s = A.ClassDef { c with cbody = block c.cbody } } ]
     | A.If (c, a, b) -> [ { s with s = A.If (c, block a, block b) } ]
@@ -151,8 +184,10 @@ let module_ ?(twin = of_std) ?(note = fun _ _ -> ()) ?(absolute = fun ~level m -
     let read = Hashtbl.create 4 in
     let expr (e : A.expr) = match e.desc with
       | A.Attribute (b, n) -> (
+        let n = if Option.bind (dotted b) (Hashtbl.find_opt bound) = Some "operator" then plain_operator n else n in
         match Option.bind (Option.bind (dotted b) (Hashtbl.find_opt bound)) twin with
         | Some (to_, ns) when List.mem n ns ->
+          let to_ = home to_ n in
           Hashtbl.replace read to_ ();
           note_named to_ n;
           let chain = match String.split_on_char '.' to_ with

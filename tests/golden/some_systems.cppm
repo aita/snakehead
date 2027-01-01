@@ -9,6 +9,7 @@
 // ImportError there when it runs, and the program does without: the same lines on every system.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -31,7 +32,7 @@ struct Runner : Object {
     static const py::Descriptor descriptor;
 
     // L32: def start(self) -> int:
-    SNK_SMALL Int start();
+    SNK_SMALL std::int64_t start();
 
     void trace_fields(py::Tracer&) const;
 };

@@ -629,10 +629,10 @@ Int total(list<NamedSized*> xs);
 // L128: def sound(o: Owner) -> str:
 template <Owner_protocol Owner_o> SNK_SMALL str sound(Owner_o o)
 {
-    SNK_DEF("sound", 128, str);  SNK_ROOTS((Animal*) animal_1);
+    SNK_DEF("sound", 128, str);
 
     // L129: return o.animal.sound
-    Animal* animal_1 = Owner_animal_(o);  SNK_KEEP(animal_1); SNK_CHECK_GC(129);
+    Animal* animal_1 = Owner_animal_(o);  SNK_CHECK(129); SNK_GC_WITH(animal_1);
     return animal_1->sound;
 }
 

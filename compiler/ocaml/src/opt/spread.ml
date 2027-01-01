@@ -66,7 +66,12 @@ let list_of (x : expr) =
   | Call (Builtin { bk = IterOp "iter"; _ }, [ ({ ty = TList _; _ } as l) ], _) -> Some l
   | _ -> (match x.ty with TList _ -> Some x | _ -> None)
 
-let source (x : expr) = match list_of x with Some l -> l | None -> refuse "a source is not a list"
+(* (with threads: another may make the list shorter between the test of its length and the read of the element, which the
+   iterator does as one) *)
+let source (x : expr) = match list_of x with
+  | Some _ when !Syntax.Threads.on -> refuse "another thread may change the list"
+  | Some l -> l
+  | None -> refuse "a source is not a list"
 let element (l : expr) = match l.ty with TList t -> t | _ -> assert false
 let item (l : expr) i = mk (Index (l, i)) (element l) l.loc
 
@@ -500,6 +505,8 @@ let reduce (x : expr) callee (f : expr) (xs : expr) (args : expr) order =
 (* with suppress(E, ...): b, each E a class by its name. Its __exit__ does nothing but say whether the exception that
    leaves [b] is one of these, as an `except` clause of them does, whose block is empty. *)
 let suppress (classes : (expr * bool) list) (b : stmt list) at =
+  (* (of a group it lets go those alone that are none of these: contextlib.suppress) *)
+  if Hashtbl.mem mod_files "snakehead_groups" then refuse "the program has exception groups";
   let classes = List.map (function
       | ({ e = TypeRef (TClass c); _ }, false) -> c
       | _ -> refuse "what it suppresses is not named") classes in

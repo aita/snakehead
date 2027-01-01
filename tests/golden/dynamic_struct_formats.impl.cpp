@@ -257,15 +257,14 @@ bytes packed(Any xs)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 55, Any);  SNK_ROOTS((bytes) part_struct_buffer);
+    SNK_DEF("<lambda>", 55, Any);
 
     // L55: struct.unpack("<HH", b"abc")
-    bytes part_struct_buffer = py::bytes_literal<"abc">();  SNK_KEEP(part_struct_buffer); SNK_GC();
+    bytes part_struct_buffer = py::bytes_literal<"abc">();  SNK_GC_WITH(part_struct_buffer);
     Int part_struct_at = ::snk::struct_::_exact(py::len(part_struct_buffer), 4);  SNK_CHECK(55);
     // L55: struct.unpack("<HH", b"abc")
     Int tmp_1 = py::structs::read_uint(part_struct_buffer, part_struct_at, 2, true);
     Int tmp_2 = py::structs::read_uint(part_struct_buffer, part_struct_at + 2, 2, true);
-            SNK_DROP(part_struct_buffer);
     std::pair<Int, Int> part_struct_struct = std::pair<Int, Int>{tmp_1, tmp_2};
     return py::box(part_struct_struct);
 }
@@ -292,37 +291,33 @@ Any lambda_closure_1::operator()()
 Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 57, Any);
-    SNK_ROOTS((tuple_of<Any>) part_settled, (list<Int>) comp, (Any) elt,
-            (tuple_of<Int>) part_settled_result);
 
     // L57: struct.unpack("<%dH" % 3, data)
     tuple_of<Any> part_settled = ::snk::struct_::unpack(
             std::variant<bytes, str>{std::in_place_index<1>,
             py::format("<", py::format_int(3, "d"), "H")},
             std::variant<bytearray, bytes>{std::in_place_index<1>, dynamic_struct_formats::data});
-            SNK_KEEP(part_settled); SNK_CHECK_GC(57);
+            SNK_CHECK(57); SNK_GC_WITH(part_settled);
     // L57: struct.unpack("<%dH" % 3, data)
-    list<Int> comp = list<Int>::with_room(py::room_of(part_settled));  SNK_KEEP(comp);
-    for (Any elt : part_settled) {  SNK_KEEP(elt); SNK_GC_POLL(57);
+    list<Int> comp = list<Int>::with_room(py::room_of(part_settled));
+    for (Any elt : part_settled) {  SNK_GC_WITH(part_settled, comp, elt); SNK_POLL(57);
         // L57: struct.unpack("<%dH" % 3, data)
         Int tmp_1 = py::dyn::to_int(elt);  SNK_CHECK(57);
         comp.append(tmp_1);
     }
-            SNK_DROP(part_settled);
-    tuple_of<Int> part_settled_result = py::to_tuple(comp);
-            SNK_KEEP(part_settled_result); SNK_DROP(comp); SNK_GC();
+    tuple_of<Int> part_settled_result = py::to_tuple(comp);  SNK_GC_WITH(part_settled_result);
     return py::box(part_settled_result);
 }
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 58, Any);  SNK_ROOTS((tuple_of<Any>) unpack_1);
+    SNK_DEF("<lambda>", 58, Any);
 
     // L58: struct.unpack("<Hy", data)
     tuple_of<Any> unpack_1 = ::snk::struct_::unpack(
             std::variant<bytes, str>{std::in_place_index<1>, "<Hy"},
             std::variant<bytearray, bytes>{std::in_place_index<1>, dynamic_struct_formats::data});
-            SNK_KEEP(unpack_1); SNK_CHECK_GC(58);
+            SNK_CHECK(58); SNK_GC_WITH(unpack_1);
     return py::box(unpack_1);
 }
 

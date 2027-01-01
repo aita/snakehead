@@ -11,6 +11,7 @@
 //         before the program does.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -62,11 +63,11 @@ export namespace snk::thread_pool_calls {
 struct Pooled : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int k{};
+    std::int64_t k{};
     py::member<::snk::concurrent::futures::thread::ThreadPoolExecutor> pool{};
 
     // L35: def __init__(self, k: int) -> None:
-    SNK_SMALL void init_(Int k);
+    SNK_SMALL void init_(std::int64_t k);
 
     // L39: def times(self, s: str) -> str:
     SNK_SMALL str times(str s);

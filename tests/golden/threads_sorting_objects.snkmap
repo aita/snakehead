@@ -80,12 +80,12 @@ l 313 317
 342 401 _counter: int = 0
 347 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_sorting_objects.cppm threads_sorting_objects.py
-29 7 class V:
-53 21 ys = sorted(shared)
-60 22 out[k] = ys[0].n + max(shared).n + min(shared).n
-78 40 changing.sort(reverse=k == 1)
-89 30 shared.sort()
-96 50 changing.sort()
+30 7 class V:
+54 21 ys = sorted(shared)
+61 22 out[k] = ys[0].n + max(shared).n + min(shared).n
+79 40 changing.sort(reverse=k == 1)
+90 30 shared.sort()
+97 50 changing.sort()
 file threads_sorting_objects.impl.cpp threads_sorting_objects.py
 28 8 def __init__(self, n: int) -> None:
 30 9 self.n = n

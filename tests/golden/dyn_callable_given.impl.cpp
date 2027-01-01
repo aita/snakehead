@@ -254,13 +254,13 @@ Any lambda_closure_2::operator()(Any s, Any x)
 
 Any lambda_closure_3::operator()(Any n)
 {
-    SNK_DEF("<lambda>", 70, Any);  SNK_ROOTS((Any) tmp_1, (Any) part_none);
+    SNK_DEF("<lambda>", 70, Any);
 
     // L70: seen.append(-n)
     // L70: seen.append(-n)
-    Any tmp_1 = py::dyn::neg(n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(70);
-    dyn_callable_given::seen.append(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(70);
-    Any part_none = Any();  SNK_KEEP(part_none); SNK_GC();
+    Any tmp_1 = py::dyn::neg(n);  SNK_CHECK(70); SNK_GC_WITH(tmp_1);
+    dyn_callable_given::seen.append(tmp_1);  SNK_CHECK(70);
+    Any part_none = Any();  SNK_GC_WITH(part_none);
     return part_none;
 }
 
@@ -545,17 +545,16 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void A::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void A::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(A, "A", "__main__");
+const py::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
+const py::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
+        py::type_id("__main__", "A"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<A>};
 
 void Adder::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->k);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Adder, "Adder", "__main__");
@@ -577,7 +576,7 @@ static const py::dyn::Method snk_dyn_A_methods_[] = {
         return py::box(static_cast<A*>(o)->m(a0_)); }},
 };
 static const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, nullptr, 0, snk_dyn_A_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<A>())); }, "A", 0, nullptr, 0,
         &py::dyn::clone_object<A>};
@@ -606,9 +605,8 @@ static const py::dyn::Method snk_dyn_Adder_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Adder_init_[] = {{"k", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Adder_{&Adder::descriptor, snk_dyn_Adder_fields_, 1,
-        snk_dyn_Adder_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Adder*>(o)->dyn_attrs_; }, snk_dyn_Adder_init_,
-        1, []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        snk_dyn_Adder_methods_, 3, nullptr, 0, nullptr, snk_dyn_Adder_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Adder>(), a0_))); },
         "Adder.__init__", 0, nullptr, 0, &py::dyn::clone_object<Adder>};

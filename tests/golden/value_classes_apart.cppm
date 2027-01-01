@@ -68,11 +68,11 @@ export namespace snk::value_classes_apart {
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     py::member<Node> next{};
 
     // L7: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -125,13 +125,13 @@ struct Table : Object {
     SNK_SMALL void init_();
 
     // L24: def _find(self, n: int, value: T) -> "Found[T]":
-    std::tuple<bool, Node*, Optional<T>> _find(Int n, T value);
+    std::tuple<bool, Node*, Optional<T>> _find(std::int64_t n, T value);
 
     // L35: def put(self, n: int, value: T) -> T | None:
-    SNK_SMALL Optional<T> put(Int n, T value);
+    SNK_SMALL Optional<T> put(std::int64_t n, T value);
 
     // L45: def touch(self, n: int, value: T) -> int:
-    SNK_SMALL Int touch(Int n, T value);
+    SNK_SMALL std::int64_t touch(std::int64_t n, T value);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -146,7 +146,7 @@ template <class T> SNK_SMALL void Table<T>::init_()
 }
 
 // L24: def _find(self, n: int, value: T) -> "Found[T]":
-template <class T> std::tuple<bool, Node*, Optional<T>> Table<T>::_find(Int n, T value)
+template <class T> std::tuple<bool, Node*, Optional<T>> Table<T>::_find(std::int64_t n, T value)
 {
     SNK_DEF("_find", 24, std::tuple<bool, Node*, Optional<T>>);
 
@@ -163,10 +163,10 @@ template <class T> std::tuple<bool, Node*, Optional<T>> Table<T>::_find(Int n, T
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(this, n, value, i_range_1);
+                SNK_GC_WITH(this, value, i_range_1);
         Int i_big_1;
         for (; i_range_1.next(i_big_1); ) {
-                    SNK_GC_WITH(this, n, value, i_range_1, i_big_1); SNK_POLL(25);
+                    SNK_GC_WITH(this, value, i_range_1, i_big_1); SNK_POLL(25);
             if (this->nodes.unchecked(i_big_1.value())->n == n) {
                 // L27: old = self.values[i]
                 T item_1 = py::unfilled<T>();
@@ -176,12 +176,12 @@ template <class T> std::tuple<bool, Node*, Optional<T>> Table<T>::_find(Int n, T
                 return {false, none, py::some_of<T>(old)};
             }
         }
-                SNK_GC_WITH(this, n, value);
+                SNK_GC_WITH(this, value);
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(this, n, value); SNK_POLL(25);
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(this, value); SNK_POLL(25);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
-                if (this->nodes.unchecked(i)->n == n) {  SNK_GC_WITH(this, n, value);
+                if (this->nodes.unchecked(i)->n == n) {  SNK_GC_WITH(this, value);
                     // L27: old = self.values[i]
                     T item_2 = py::unfilled<T>();
                     SNK_REQUIRE(this->values.item(i, item_2), 27);
@@ -199,7 +199,7 @@ template <class T> std::tuple<bool, Node*, Optional<T>> Table<T>::_find(Int n, T
 }
 
 // L35: def put(self, n: int, value: T) -> T | None:
-template <class T> SNK_SMALL Optional<T> Table<T>::put(Int n, T value)
+template <class T> SNK_SMALL Optional<T> Table<T>::put(std::int64_t n, T value)
 {
     SNK_DEF("put", 35, Optional<T>);  SNK_ROOTS(this, (py::shadow::ErasedWide) held, (Node*) node);
 
@@ -219,12 +219,12 @@ template <class T> SNK_SMALL Optional<T> Table<T>::put(Int n, T value)
 }
 
 // L45: def touch(self, n: int, value: T) -> int:
-template <class T> SNK_SMALL Int Table<T>::touch(Int n, T value)
+template <class T> SNK_SMALL std::int64_t Table<T>::touch(std::int64_t n, T value)
 {
-    SNK_DEF("touch", 45, Int);  SNK_ROOTS(this);
+    SNK_DEF("touch", 45, std::int64_t);  SNK_ROOTS(this);
 
     _find(n, value);  SNK_CHECK_GC(46);
-    return py::len(this->nodes);
+    return py::len(this->nodes).value();
 }
 
 template <class T> void Table<T>::trace_fields(py::Tracer& t) const
@@ -260,10 +260,10 @@ struct Ends : Object {
     static const py::Descriptor descriptor;
     py::member<Node> _first{};
     py::member<Node> _last{};
-    Int _n{};
+    std::int64_t _n{};
 
     // L79: def __init__(self, first: Node, last: "Node | None", n: int) -> None:
-    SNK_SMALL void init_(Node* first, Node* last, Int n);
+    SNK_SMALL void init_(Node* first, Node* last, std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -412,16 +412,16 @@ std::tuple<str, list<str>, double> split(list<str> words);
 str longest(list<str> words);
 
 // L73: def step(n: int) -> int:
-SNK_SMALL Int step(Int n);
+SNK_SMALL std::int64_t step(std::int64_t n);
 
 // L85: def ends(n: int) -> int:
-Int ends(Int n);
+std::int64_t ends(std::int64_t n);
 
 // L106: def pair(n: int) -> Pair:
-SNK_SMALL Pair* pair(Int n);
+SNK_SMALL Pair* pair(std::int64_t n);
 
 // L110: def passed(p: Pair) -> int:
-SNK_SMALL Int passed(Pair* p);
+SNK_SMALL std::int64_t passed(Pair* p);
 
 // L119: def kept(n: int) -> Kept:
 SNK_SMALL Kept* kept(Int n);

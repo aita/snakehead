@@ -10,6 +10,7 @@
 // reaches is closed first, then what module variables hold, as CPython's finalization does.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -30,11 +31,11 @@ export namespace snk::suspended_at_end {
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     py::member<Node> after{};
 
     // L9: def __init__(self, n: int, after: "Optional[Node]") -> None:
-    SNK_SMALL void init_(Int n, Node* after);
+    SNK_SMALL void init_(std::int64_t n, Node* after);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -79,7 +80,7 @@ struct gen final : Generator<Int, py::NoneType, py::NoneType> {
 };
 
 // L22: def chain(n: int) -> Optional[Node]:
-Node* chain(Int n);
+Node* chain(std::int64_t n);
 
 // L29: def begin_mark() -> None:
 // Garbage and steps of the collector until a mark is under way (CPython has none).

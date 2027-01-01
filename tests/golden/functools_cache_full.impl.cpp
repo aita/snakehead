@@ -36,7 +36,7 @@ SNK_SMALL Int _decorated_f(Int x)
 namespace snk::functools_cache_full {
 
 // L6: cache(maxsize=10000) def f(x: int) -> int:
-Int snk_h_cached_f(Int how, Int x)
+Int snk_h_cached_f(std::int64_t how, Int x)
 {
     SNK_LIB_FRAME(Int);
 
@@ -73,24 +73,23 @@ Int snk_h_cached_f(Int how, Int x)
 }
 
 // L6: ache(maxsize=10000) def f(x: int) -> int:
-Int snk_h_value_f(Int x)
+Int snk_h_value_f(std::int64_t x)
 {
     SNK_LIB_FRAME(Int);
 
     // L6: lru_cache(maxsize=10000)
-    Int cached_f_1 = functools_cache_full::snk_h_cached_f(2, x);  SNK_CHECK(6);
+    Int cached_f_1 = functools_cache_full::snk_h_cached_f(2, py::small(x));  SNK_CHECK(6);
     return cached_f_1;
 }
 
 // L6: che(maxsize=10000) def f(x: int) -> int:
-SNK_SMALL Int f(Int x)
+SNK_SMALL Int f(std::int64_t x)
 {
-    SNK_DEF("f", 6, Int);  SNK_ROOTS((Int) cached_f_1);
+    SNK_DEF("f", 6, Int);
 
     // L6: lru_cache(maxsize=10000)
-
-    Int cached_f_1 = functools_cache_full::snk_h_cached_f(2, x);
-            SNK_KEEP(cached_f_1); SNK_CHECK_GC(6);
+    Int cached_f_1 = functools_cache_full::snk_h_cached_f(2, py::small(x));
+            SNK_CHECK(6); SNK_GC_WITH(cached_f_1);
     return cached_f_1;
 }
 

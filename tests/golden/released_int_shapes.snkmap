@@ -5,11 +5,11 @@ file gc.impl.cpp ../../stdlib/gc.py
 45 57 def collect(generation: int = 2) -> None:
 49 59 if generation < 0 or generation > 2:
 51 60 raise ValueError("invalid generation")
-54 61 _collect()
+53 61 _collect()
 file released_int_shapes.cppm released_int_shapes.py
 0 160 main()
-30 29 def gen(a: int) -> Generator[int, int, None]:
-99 101 g: Callable[[int], int] = lambda x: x * a * f(x) * f(a)
+31 29 def gen(a: int) -> Generator[int, int, None]:
+100 101 g: Callable[[int], int] = lambda x: x * a * f(x) * f(a)
 file released_int_shapes.impl.cpp released_int_shapes.py
 0 160 main()
 39 30 q = a * a * (yield 1) * (yield 2)
@@ -35,141 +35,115 @@ f 158 163 19 fs
 166 24 def anyf(a: int) -> int | str | None:
 170 25 gc.collect()
 171 26 return a if a % 2 == 0 else None
-f 167 174 24 anyf
-177 37 def cmp(a: int) -> bool:
-182 38 return (a * a * f(a)) * f(a) > f(a) and a * a * f(a) != f(a)
-f 178 195 37 cmp
-198 41 def excl(a: int, n: int) -> int:
-202 42 v = a * a
-211 43 for i in range(n):
-228 44 if v > f(i):
-230 45 v = v * 3
-234 46 if v == anyf(i):
-237 47 v = v + 1
-241 48 if (v + 1) * f(i) == anyf(i):
-248 49 v = v + 1
-252 50 v += f(i)
-262 44 if v > f(i):
-264 45 v = v * 3
-268 46 if v == anyf(i):
-271 47 v = v + 1
-275 48 if (v + 1) * f(i) == anyf(i):
-282 49 v = v + 1
-286 50 v += f(i)
-291 51 return v
-f 199 292 41 excl
-295 54 def handler(a: int) -> int:
-300 55 try:
-302 56 return a * a * f(a) // boom(0)
-l 301 308
-310 58 return f(a) * a * a * f(a)
-l 309 314
-315 55 try:
-f 296 316 54 handler
-319 61 def mixed(a: int) -> int:
-324 62 return (a * a * f(a) > 3) + f(a) + (a * a * f(a) & 0xFFFF) + f(a)
-f 320 333 61 mixed
-336 65 def low(a: int) -> int:
-341 66 return -(a * a * f(a)) * f(a) * f(a)
-f 337 347 65 low
-350 69 def fl(a: int) -> float:
-355 70 return (a * a * f(a)) / f(a)
-f 351 361 69 fl
-364 73 def loop(a: int) -> int:
-368 74 n = 0
-369 75 v = a * a
-377 76 while v * f(n) > f(n):
-383 77 v = v // 7
-384 78 n += 1
-385 79 w = v * 2
-386 80 v = w
-388 81 f(n)
-390 82 return n
-f 365 391 73 loop
-394 85 def grow(n: int) -> str:
-399 86 s = ""
-407 87 for i in range(n):
-421 88 s += "abc"
-424 89 if s + fs("x") == fs(s):
-428 90 s += "d"
-433 91 if s.find(fs("c")) > 3 or fs("abc") in s:
-441 92 s += str(f(i))
-451 88 s += "abc"
-454 89 if s + fs("x") == fs(s):
-458 90 s += "d"
-463 91 if s.find(fs("c")) > 3 or fs("abc") in s:
-471 92 s += str(f(i))
-478 93 return s
-f 395 479 85 grow
-482 96 def pairs(a: int) -> list[int]:
-486 97 return [x * a * f(x) * f(x) for x in range(3)]
-f 483 498 96 pairs
-500 101 g: Callable[[int], int] = lambda x: x * a * f(x) * f(a)
-f 501 509 101 <lambda>
-512 100 def lam(a: int) -> int:
-516 101 g: Callable[[int], int] = lambda x: x * a * f(x) * f(a)
-518 102 return g(a) + a * f(a) * f(a)
-f 513 523 100 lam
-526 105 def par(n: int) -> int:
-530 106 a, b = 1, 1
-534 107 for i in range(n):
-550 108 a, b = b * f(1), a * f(1) + b * f(2)
-578 109 return a
-f 527 579 105 par
-582 112 def pair(n: int) -> int:
-586 113 a, b = 1, 1
-590 114 for _ in range(n):
-606 115 a, b = b * f(1), a * f(1) + b * f(2)
-634 116 return a
-f 583 635 112 pair
-638 119 def alone(n: int) -> int:
-642 120 a, b = 2**70, 2**71
-656 121 for i in range(n):
-671 122 a = a * 3 + b
-673 123 b = b * f(i) + a
-676 124 a //= 7
-679 125 b -= a
-680 126 f(i)
-687 122 a = a * 3 + b
-689 123 b = b * f(i) + a
-692 124 a //= 7
-695 125 b -= a
-696 126 f(i)
-700 127 return a + b
-f 639 701 119 alone
-704 130 def halves(n: int) -> int:
-708 131 a, b = 2**90, 2**91
-716 132 q, r = 0, 0
-722 133 for i in range(1, n):
-738 134 q, r = divmod(a * b, i * 2**40)
-744 135 a = q // f(i) + r
-748 136 f(i)
-756 134 q, r = divmod(a * b, i * 2**40)
-762 135 a = q // f(i) + r
-766 136 f(i)
-770 137 return a + b + q + r
-f 705 771 130 halves
-774 140 def raised(n: int) -> int:
-778 141 a, b = 2**90, 2**91
-792 142 for i in range(n):
-807 143 try:
-809 144 a = a // (i % 3) + f(i)
-l 808 814
-816 146 b += a * f(i)
-l 815 818
-819 147 f(i)
-826 143 try:
-828 144 a = a // (i % 3) + f(i)
-l 827 833
-835 146 b += a * f(i)
-l 834 837
-838 147 f(i)
-842 148 return a + b
-f 775 843 140 raised
-846 151 def main() -> None:
-850 152 a = 2**70
-854 153 g = gen(a)
-859 154 print(next(g), g.send(a), g.send(a + 1), next(g))
-866 155 print(cmp(a), excl(a, 9), handler(a), mixed(a), low(a), fl(a), loop(a), len(grow(200)), pairs(a), lam(a), par(200))
-881 156 print(pair(200), alone(60), halves(30), raised(30))
-f 847 886 151 main
+f 167 173 24 anyf
+176 37 def cmp(a: int) -> bool:
+181 38 return (a * a * f(a)) * f(a) > f(a) and a * a * f(a) != f(a)
+f 177 194 37 cmp
+197 41 def excl(a: int, n: int) -> int:
+201 42 v = a * a
+202 43 for i in range(n):
+207 44 if v > f(i):
+209 45 v = v * 3
+213 46 if v == anyf(i):
+216 47 v = v + 1
+220 48 if (v + 1) * f(i) == anyf(i):
+227 49 v = v + 1
+231 50 v += f(i)
+235 51 return v
+f 198 236 41 excl
+239 54 def handler(a: int) -> int:
+244 55 try:
+246 56 return a * a * f(a) // boom(0)
+l 245 252
+254 58 return f(a) * a * a * f(a)
+l 253 258
+259 55 try:
+f 240 260 54 handler
+263 61 def mixed(a: int) -> int:
+268 62 return (a * a * f(a) > 3) + f(a) + (a * a * f(a) & 0xFFFF) + f(a)
+f 264 277 61 mixed
+280 65 def low(a: int) -> int:
+285 66 return -(a * a * f(a)) * f(a) * f(a)
+f 281 291 65 low
+294 69 def fl(a: int) -> float:
+299 70 return (a * a * f(a)) / f(a)
+f 295 305 69 fl
+308 73 def loop(a: int) -> int:
+312 74 n = 0
+313 75 v = a * a
+321 76 while v * f(n) > f(n):
+327 77 v = v // 7
+328 78 n += 1
+329 79 w = v * 2
+330 80 v = w
+332 81 f(n)
+334 82 return n
+f 309 335 73 loop
+338 85 def grow(n: int) -> str:
+343 86 s = ""
+345 87 for i in range(n):
+348 88 s += "abc"
+351 89 if s + fs("x") == fs(s):
+355 90 s += "d"
+360 91 if s.find(fs("c")) > 3 or fs("abc") in s:
+368 92 s += str(f(i))
+374 93 return s
+f 339 375 85 grow
+378 96 def pairs(a: int) -> list[int]:
+382 97 return [x * a * f(x) * f(x) for x in range(3)]
+f 379 394 96 pairs
+396 101 g: Callable[[int], int] = lambda x: x * a * f(x) * f(a)
+f 397 405 101 <lambda>
+408 100 def lam(a: int) -> int:
+412 101 g: Callable[[int], int] = lambda x: x * a * f(x) * f(a)
+414 102 return g(a) + a * f(a) * f(a)
+f 409 419 100 lam
+422 105 def par(n: int) -> int:
+426 106 a, b = 1, 1
+430 107 for i in range(n):
+434 108 a, b = b * f(1), a * f(1) + b * f(2)
+445 109 return a
+f 423 446 105 par
+449 112 def pair(n: int) -> int:
+453 113 a, b = 1, 1
+457 114 for _ in range(n):
+461 115 a, b = b * f(1), a * f(1) + b * f(2)
+472 116 return a
+f 450 473 112 pair
+476 119 def alone(n: int) -> int:
+480 120 a, b = 2**70, 2**71
+488 121 for i in range(n):
+491 122 a = a * 3 + b
+493 123 b = b * f(i) + a
+496 124 a //= 7
+499 125 b -= a
+500 126 f(i)
+503 127 return a + b
+f 477 504 119 alone
+507 130 def halves(n: int) -> int:
+511 131 a, b = 2**90, 2**91
+519 132 q, r = 0, 0
+523 133 for i in range(1, n):
+527 134 q, r = divmod(a * b, i * 2**40)
+532 135 a = q // f(i) + r
+536 136 f(i)
+539 137 return a + b + q + r
+f 508 540 130 halves
+543 140 def raised(n: int) -> int:
+547 141 a, b = 2**90, 2**91
+556 142 for i in range(n):
+559 143 try:
+561 144 a = a // (i % 3) + f(i)
+l 560 566
+568 146 b += a * f(i)
+l 567 570
+571 147 f(i)
+574 148 return a + b
+f 544 575 140 raised
+578 151 def main() -> None:
+582 152 a = 2**70
+586 153 g = gen(a)
+591 154 print(next(g), g.send(a), g.send(a + 1), next(g))
+598 155 print(cmp(a), excl(a, 9), handler(a), mixed(a), low(a), fl(a), loop(a), len(grow(200)), pairs(a), lam(a), par(200))
+613 156 print(pair(200), alone(60), halves(30), raised(30))
+f 579 618 151 main

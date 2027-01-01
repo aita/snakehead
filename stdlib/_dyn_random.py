@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
 # snakehead: dynamic
-"""random for dynamic code: choice(), choices() and sample() of any value with a length and an item at each index
-(compiler/ocaml/src/syntax/twins.ml), by the typed module's randrange() and random().
+"""random for dynamic code: choice(), choices() and sample() of any value with a length and an item at each index, and triangular(),
+which may give back an argument as it got it (compiler/ocaml/src/syntax/twins.ml), by the typed module's randrange() and random().
 
 Adapted from CPython 3.14's Lib/random.py. Copyright (c) 2001 Python Software Foundation; All Rights Reserved.
 Used under the PSF License Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
@@ -80,3 +80,21 @@ def choices(population, weights=None, *, cum_weights=None, k=1):
         raise ValueError("Total of weights must be finite")
     hi = n - 1
     return [population[bisect(cum_weights, random.random() * total, 0, hi)] for i in range(k)]
+
+
+def triangular(low=0.0, high=1.0, mode=None):
+    """Triangular distribution.
+
+    Continuous distribution bounded by given lower and upper limits,
+    and having a given mode value in-between.
+    """
+    u = random.random()
+    try:
+        c = 0.5 if mode is None else (mode - low) / (high - low)
+    except ZeroDivisionError:
+        return low
+    if u > c:
+        u = 1.0 - u
+        c = 1.0 - c
+        low, high = high, low
+    return low + (high - low) * math.sqrt(u * c)

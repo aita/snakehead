@@ -1172,6 +1172,8 @@ class Types:
                 return ""
             case TArray() if any(m.dynamic for m in self.p.modules):
                 return ""
+            case TPlain("traceback") | TOptional(TPlain("traceback")) if any(m.dynamic for m in self.p.modules):
+                return ""
             case TList(TAny()) | TDict(TStr(), TAny()):
                 return ""
             case TTupleOf(u):
@@ -1278,6 +1280,8 @@ class Types:
                 return all(self.dyn_union_member(u) for u in ts)
             case TArray():
                 return True
+            case TPlain("traceback"):
+                return self.unboxable(t) == ""
             case _:
                 return self.dyn_union_member(t)
 

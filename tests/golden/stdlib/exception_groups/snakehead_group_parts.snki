@@ -1,0 +1,13 @@
+snakehead-interface 1
+module snakehead_group_parts (../../stdlib/snakehead_group_parts.py)
+imports 
+def _begin(group: BaseException, message: str) -> None: may allocate
+def _add(group: BaseException, item: BaseException) -> None: may allocate
+def handle(exc: BaseException) -> None: noalloc
+def handled() -> BaseException | None: noalloc
+def set_rest(f: Callable[[BaseException, Callable[[BaseException], bool]], BaseException | None]) -> None: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseExceptionGroup, ExceptionGroup, Bad, Stop, Mine, KeyboardInterrupt; may allocate; escapes f
+def as_tuple(group: BaseException, message: str, items: list[BaseException]) -> tuple[BaseException, ...]: may allocate; escapes items
+def copy_metadata(old: BaseException, new: BaseException) -> None: may allocate
+def same_metadata(a: BaseException, b: BaseException) -> bool: noalloc
+def $init() -> None: may allocate
+cpp-interface 042b3b6c974911a6acab0859a85eb1b0

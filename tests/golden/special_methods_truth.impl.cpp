@@ -26,21 +26,21 @@ using py::Int, py::Optional, py::dict, py::list, py::none, py::str;
 constexpr const char* snk_file_ = "special_methods_truth.py";
 
 // L7: def __init__(self, n: int) -> None:
-SNK_SMALL void A::init_(Int n)
+SNK_SMALL void A::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L10: def __len__(self) -> int:
 Int A::snk_u_ZuZulen_Zu()
 {
-    return this->n;
+    return py::small(this->n);
 }
 
 // L15: def __len__(self) -> int:
 SNK_SMALL Int B::snk_u_ZuZulen_Zu()
 {
-    return this->n * 2;
+    return py::small(this->n * 2);
 }
 
 // L19: def pick(a: A | None) -> int:
@@ -162,7 +162,7 @@ void main()
         Int tmp_6 = py::len_result(_len_6);  SNK_CHECK(41);
         if (!(tmp_6 != 0))
             break;  SNK_POLL(41);
-        x->n -= 1;
+        x->n = py::counted(x->n, -1, "A.n");
     }
             SNK_DROP(x);
     // L43: print(opt(None), opt(deque()), opt(deque([1])))

@@ -751,6 +751,7 @@ const Pace &pace() noexcept
 /* While little is live a mark waits longer, for this many times it, but for no more than small_heap_wait bytes: the marks of
  * a small heap are what a program that allocates much spends its time on, and the memory this costs has a bound. */
 constexpr double small_heap_pace = 8.0;
+constexpr double small_heap_floor = 8.0 * (1 << 20);   /* (what so small a heap keeps is mostly in the processor's cache still) */
 constexpr double small_heap_wait = 64.0 * (1 << 20);
 
 /* A freed large object's entry out of the table, its node kept for the next one; the entry after it. */
@@ -1804,7 +1805,7 @@ std::uint64_t mark_after(const Heap &h, const Records &r) noexcept
     const auto live = static_cast<double>(r.totals.live_bytes);
     double wait = std::max(p.times * live, (own || p.times < 1.0 ? p.times : 1.0) * static_cast<double>(mark_floor));
     if (own && !p.given)
-        wait = std::max(wait, std::min(small_heap_pace * live, small_heap_wait));
+        wait = std::max({wait, small_heap_floor, std::min(small_heap_pace * live, small_heap_wait)});
     return static_cast<std::uint64_t>(wait);
 }
 

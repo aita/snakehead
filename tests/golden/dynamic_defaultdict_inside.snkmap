@@ -172,8 +172,8 @@ l 128 137
 l 138 141
 146 24 try:
 148 25 print(frozenset([1], [2]))
-l 147 152
-154 27 print(err)
-l 153 156
-f 40 157 1 <module>
-161 3 from collections import defaultdict
+l 147 153
+155 27 print(err)
+l 154 157
+f 40 158 1 <module>
+162 3 from collections import defaultdict

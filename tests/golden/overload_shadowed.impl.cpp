@@ -23,11 +23,11 @@ using py::Int, py::dict, py::list, py::str;
 // L23: def main() -> None:
 SNK_SMALL void main()
 {
-    SNK_DEF("main", 23, void);  SNK_ROOTS((Int) count_1);
+    SNK_DEF("main", 23, void);
 
     // L24: print(count([1, 2], 3))
     Int count_1 = overload_shadowed::count<Int>(list<Int>{1, 2}, 3);
-            SNK_KEEP(count_1); SNK_CHECK_GC(24);
+            SNK_CHECK(24); SNK_GC_WITH(count_1);
     py::print(count_1);  SNK_CHECK_GC(24);
     // L25: print(count({"a": 1}, 4))
     Int ov1_count_1 = overload_shadowed::snk_h_ov1_count<Int>(dict<str, Int>{{"a", 1}}, 4);

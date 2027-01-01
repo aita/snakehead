@@ -174,10 +174,10 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 26, Any);
 
-    static constinit const py::dyn::Site site_NOPE_1{"NOPE"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_NOPE_1{"NOPE"};
     // L26: V.NOPE
     Any tmp_1 = py::dyn::getattr(site_NOPE_1, py::box(&V::descriptor));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
+            SNK_CHECK(26); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -185,10 +185,10 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 26, Any);
 
-    static constinit const py::dyn::Site site_NOPE_1{"NOPE"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_NOPE_1{"NOPE"};
     // L26: V(1).NOPE
     Any tmp_1 = py::box(py::init(py::make<V>(), py::box(Int(1))));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
+            SNK_CHECK(26); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::getattr(site_NOPE_1, tmp_1);  SNK_CHECK(26);
     return tmp_2;
 }
@@ -197,10 +197,10 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 26, Any);
 
-    static constinit const py::dyn::Site site_LATE_1{"LATE"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_LATE_1{"LATE"};
     // L26: W.LATE
     Any tmp_1 = py::dyn::getattr(site_LATE_1, py::box(&W::descriptor));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
+            SNK_CHECK(26); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

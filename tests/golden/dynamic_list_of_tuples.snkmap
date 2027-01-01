@@ -68,5 +68,5 @@ f 262 338 79 annotated
 433 85 print(annotated(2))
 f 342 436 1 <module>
 440 0 
-g 499
-g 503
+g 498
+g 502

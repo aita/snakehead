@@ -1546,7 +1546,8 @@ namespace detail {
 // Lines of the runtime's own put together before (snakehead.log's), to stderr or stdout in one write: not
 // print()'s, so no line sink gets them. Gives 0, or the errno of what kept them from being written; that is raised
 // nowhere, and the program's end tells it (exit status 120, as after a print() that was lost).
-int write_whole(bool err, std::string_view text);
+// ("C++": the collector, which is of no module, calls it.)
+extern "C++" int write_whole(bool err, std::string_view text);
 // Whether the process is a program of its own (run_main; the VM's shvm), whose environment is its user's.
 extern bool stand_alone;
 }  // namespace detail

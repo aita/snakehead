@@ -38,7 +38,7 @@ struct Lazy : Object {
     SNK_SMALL Any has();
 
     // L14: def fill(self):
-    Any fill();
+    Int fill();
 
     void trace_fields(py::Tracer& t) const;
 };

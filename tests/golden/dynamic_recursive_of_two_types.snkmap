@@ -1,46 +1,46 @@
 snakehead-sourcemap 1
 file dynamic_recursive_of_two_types.cppm dynamic_recursive_of_two_types.py
 36 6 class Num:
-74 35 def product(n, m):
-88 36 if n > m:
-91 37 return product(m, n)
-93 38 elif m == 0:
-94 39 return 1
-100 40 elif n == m:
-104 41 return n
-108 43 return product(n, (n + m) // 2) * product((n + m) // 2 + 1, m)
-124 36 if n > m:
-f 75 125 35 product
-127 35 def product(n, m):
-142 36 if n > m:
-146 37 return product(m, n)
-155 38 elif m == 0:
-158 39 return 1
-164 40 elif n == m:
-167 41 return n
-171 43 return product(n, (n + m) // 2) * product((n + m) // 2 + 1, m)
-192 36 if n > m:
-f 128 193 35 product
-195 35 def product(n, m):
-199 36 if n > m:
-201 37 return product(m, n)
-204 38 elif m == 0:
-205 39 return 1
-206 40 elif n == m:
-207 41 return n
-210 43 return product(n, (n + m) // 2) * product((n + m) // 2 + 1, m)
-217 36 if n > m:
-f 196 218 35 product
-220 35 def product(n, m):
-234 36 if n > m:
-237 37 return product(m, n)
-246 38 elif m == 0:
-249 39 return 1
-255 40 elif n == m:
-259 41 return n
-262 43 return product(n, (n + m) // 2) * product((n + m) // 2 + 1, m)
-281 36 if n > m:
-f 221 282 35 product
+73 35 def product(n, m):
+87 36 if n > m:
+90 37 return product(m, n)
+92 38 elif m == 0:
+93 39 return 1
+99 40 elif n == m:
+103 41 return n
+107 43 return product(n, (n + m) // 2) * product((n + m) // 2 + 1, m)
+123 36 if n > m:
+f 74 124 35 product
+126 35 def product(n, m):
+141 36 if n > m:
+145 37 return product(m, n)
+154 38 elif m == 0:
+157 39 return 1
+163 40 elif n == m:
+166 41 return n
+170 43 return product(n, (n + m) // 2) * product((n + m) // 2 + 1, m)
+191 36 if n > m:
+f 127 192 35 product
+194 35 def product(n, m):
+198 36 if n > m:
+200 37 return product(m, n)
+203 38 elif m == 0:
+204 39 return 1
+205 40 elif n == m:
+206 41 return n
+209 43 return product(n, (n + m) // 2) * product((n + m) // 2 + 1, m)
+216 36 if n > m:
+f 195 217 35 product
+219 35 def product(n, m):
+233 36 if n > m:
+236 37 return product(m, n)
+245 38 elif m == 0:
+248 39 return 1
+254 40 elif n == m:
+258 41 return n
+261 43 return product(n, (n + m) // 2) * product((n + m) // 2 + 1, m)
+280 36 if n > m:
+f 220 281 35 product
 file dynamic_recursive_of_two_types.impl.cpp dynamic_recursive_of_two_types.py
 24 7 def __init__(self, n):
 26 8 self.n = n
@@ -76,21 +76,21 @@ f 359 385 31 __rmul__
 f 389 427 46 main
 430 53 main()
 f 431 435 1 <module>
-g 487
-488 53 main()
-g 490
-491 53 main()
-g 493
-494 53 main()
-g 496
-497 53 main()
-g 499
-500 53 main()
-g 502
-503 53 main()
-g 505
-506 53 main()
-g 508
-509 53 main()
-g 511
-512 53 main()
+g 486
+487 53 main()
+g 489
+490 53 main()
+g 492
+493 53 main()
+g 495
+496 53 main()
+g 498
+499 53 main()
+g 501
+502 53 main()
+g 504
+505 53 main()
+g 507
+508 53 main()
+g 510
+511 53 main()

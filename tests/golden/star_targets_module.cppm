@@ -112,7 +112,7 @@ template <class T> list<T> same(list<T> xs)
 }
 
 // L54: def rebound() -> int:
-Int rebound();
+std::int64_t rebound();
 
 // L64: def read() -> list[int]:
 struct read_closure_1 {

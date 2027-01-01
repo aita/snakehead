@@ -7,6 +7,7 @@
 // A class with decorated methods, for a class of the same name elsewhere.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module methlib;
@@ -36,17 +37,17 @@ Int C::m(Int x)
 }
 
 // L19: @log def n(self, x: int) -> int:
-SNK_SMALL Int C::_decorated_methlib_1_C_n(Int x)
+SNK_SMALL Int C::_decorated_methlib_1_C_n(std::int64_t x)
 {
     SNK_DEF("n", 19, Int);
 
     // L21: return self.m(x) * 2
-    Int m_1 = m(x);  SNK_CHECK(21);
+    Int m_1 = m(py::small(x));  SNK_CHECK(21);
     return m_1 * 2;
 }
 
 // L19: log def n(self, x: int) -> int:
-SNK_SMALL Int C::n(Int x)
+SNK_SMALL Int C::n(std::int64_t x)
 {
     SNK_DEF("wrapper", 19, Int);
 

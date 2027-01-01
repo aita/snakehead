@@ -605,7 +605,6 @@ void snk_h_start()
 void Key::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->of);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType Key::gc_type{sizeof(Key), &py::trace_object<Key>, nullptr, false, 0,
@@ -613,13 +612,9 @@ const py::GcType Key::gc_type{sizeof(Key), &py::trace_object<Key>, nullptr, fals
 const py::Descriptor Key::descriptor{"Key", nullptr, &Key::gc_type, "__main__",
         py::type_id("__main__", "Key"), py::Kind::Class, 0, py::object_offset_of<Key>};
 
-void Bad::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Bad::trace_fields(py::Tracer&) const {}
 
-const py::GcType Bad::gc_type{sizeof(Bad), &py::trace_object<Bad>, nullptr, false, 0,
-        &Bad::descriptor};
+const py::GcType Bad::gc_type{sizeof(Bad), nullptr, nullptr, false, 0, &Bad::descriptor};
 const py::Descriptor Bad::descriptor{"Bad", nullptr, &Bad::gc_type, "__main__",
         py::type_id("__main__", "Bad"), py::Kind::Class, 0, py::object_offset_of<Bad>};
 // the names of class Key for dynamic code (snakehead::dyn::ClassTable)
@@ -651,8 +646,7 @@ static const py::dyn::Field snk_dyn_Key_attrs_[] = {
 };
 static const py::dyn::Param snk_dyn_Key_init_[] = {{"of", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Key_{&Key::descriptor, snk_dyn_Key_fields_, 1,
-        snk_dyn_Key_methods_, 3, snk_dyn_Key_attrs_, 1,
-        [](Object* o) -> Any* { return &static_cast<Key*>(o)->dyn_attrs_; }, snk_dyn_Key_init_, 1,
+        snk_dyn_Key_methods_, 3, snk_dyn_Key_attrs_, 1, nullptr, snk_dyn_Key_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_union<std::variant<Int, str>>(a[0], "int | str");
         if (py::raised()) return Any();
@@ -670,7 +664,7 @@ static const py::dyn::Method snk_dyn_Bad_methods_[] = {
          return py::box(static_cast<Bad*>(o)->eq_(a[0])); }},
 };
 static const py::dyn::ClassTable snk_dyn_Bad_{&Bad::descriptor, nullptr, 0, snk_dyn_Bad_methods_, 2,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Bad*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Bad>())); }, "Bad", 0, nullptr, 0,
         &py::dyn::clone_object<Bad>};

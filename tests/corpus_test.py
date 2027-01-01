@@ -111,7 +111,9 @@ import argparse
 import functools
 import hashlib
 import json
+import math
 import os
+import platform
 import re
 import shutil
 import signal
@@ -145,6 +147,7 @@ PROGRAMS = [
     ("dynamic_module_value", "tests/corpus/dynamic_module_value.py", "tests/corpus/dynamic_module_value.py", []),
     ("dynamic_submodule_value", "tests/corpus/dynamic_submodule_value.py", "tests/corpus/dynamic_submodule_value.py", []),
     ("dynamic_pickle_pickler", "tests/corpus/dynamic_pickle_pickler.py", "tests/corpus/dynamic_pickle_pickler.py", []),
+    ("dynamic_argparse_classes", "tests/corpus/dynamic_argparse_classes.py", "tests/corpus/dynamic_argparse_classes.py", []),
     ("std_pickle_dump", "tests/corpus/std_pickle_dump.py", "tests/corpus/std_pickle_dump.py", []),
     ("dynamic_xml_etree", "tests/corpus/dynamic_xml_etree.py", "tests/corpus/dynamic_xml_etree.py", []),
     ("dynamic_xml_etree_parse", "tests/corpus/dynamic_xml_etree_parse.py", "tests/corpus/dynamic_xml_etree_parse.py", []),
@@ -255,6 +258,7 @@ PROGRAMS += [(f"infer_{p.stem}", f"tests/infer/{p.name}", f"tests/infer/{p.name}
 # package (python -m arcade), and two modules against a host API (snakehead.toml)
 PROGRAMS += [
     ("zoo", "tests/modules/zoo/zoo.py", "tests/modules/zoo/zoo.py", []),
+    ("samenames", "tests/modules/samenames/samenames.py", "tests/modules/samenames/samenames.py", []),
     ("madelater", "tests/modules/madelater/madelater.py", "tests/modules/madelater/madelater.py", []),
     ("severalbases", "tests/modules/severalbases/severalbases.py", "tests/modules/severalbases/severalbases.py", []),
     ("uncalled", "tests/modules/uncalled/uncalled.py", "tests/modules/uncalled/uncalled.py", []),
@@ -270,6 +274,8 @@ PROGRAMS += [
     ("dynamic_protocol_modules", "tests/modules/dynamic_protocol_modules/dynamic_protocol_modules.py", "tests/modules/dynamic_protocol_modules/dynamic_protocol_modules.py", []),
     ("dynamic_slots_family", "tests/modules/dynamic_slots_family/dynamic_slots_family.py", "tests/modules/dynamic_slots_family/dynamic_slots_family.py", []),
     ("dynamic_type_copies_modules", "tests/modules/dynamic_type_copies/dynamic_type_copies.py", "tests/modules/dynamic_type_copies/dynamic_type_copies.py", []),
+    ("dynamic_through_imports", "tests/modules/dynamic_through_imports/dynamic_through_imports.py", "tests/modules/dynamic_through_imports/dynamic_through_imports.py", []),
+    ("dynamic_class_lists", "tests/modules/dynamic_class_lists/dynamic_class_lists.py", "tests/modules/dynamic_class_lists/dynamic_class_lists.py", []),
     ("dynbelownames", "tests/modules/dynbelownames/dynbelownames.py", "tests/modules/dynbelownames/dynbelownames.py", []),
     ("dynamic_class_names", "tests/modules/dynamic_class_names/dynamic_class_names.py", "tests/modules/dynamic_class_names/dynamic_class_names.py", []),
     ("dynamic_subclass_hook", "tests/modules/dynamic_subclass_hook/dynamic_subclass_hook.py", "tests/modules/dynamic_subclass_hook/dynamic_subclass_hook.py", []),
@@ -367,6 +373,8 @@ PROGRAMS += [
      "tests/modules/std_decimal_large/std_decimal_large.py", []),
     ("std_decimal_threads", "tests/modules/std_decimal_threads/std_decimal_threads.py",
      "tests/modules/std_decimal_threads/std_decimal_threads.py", []),
+    ("dict_tables_numbers", "tests/cases/dict_tables.py", "tests/cases/dict_tables.py", ["numbers"]),
+    ("dict_tables_texts", "tests/cases/dict_tables.py", "tests/cases/dict_tables.py", ["texts"]),
     ("std_statistics_normal", "tests/modules/std_statistics_normal/std_statistics_normal.py",
      "tests/modules/std_statistics_normal/std_statistics_normal.py", []),
     ("std_datetime_sums", "tests/modules/std_datetime_sums/std_datetime_sums.py", "tests/modules/std_datetime_sums/std_datetime_sums.py", []),
@@ -723,6 +731,45 @@ WINDOWS_STATEMENT_LINES: dict[str, int] = {"fault_continuation_line": 7, "fault_
 # The same where the program prints the line itself, last on each line of its output: the operand's line, and
 # its statement's, which CodeView may give for it
 WINDOWS_STATEMENT_OUTPUT: dict[str, dict[int, int]] = {"lines_of_operations": {9: 8, 13: 12, 17: 16, 20: 19, 23: 22, 26: 25, 30: 29, 33: 32, 37: 36, 40: 39}}
+
+
+# CPython's own C code, as its builds for arm64 are compiled, multiplies and adds in one step, rounded once (docs/differences.md): what these
+# programs print there, by line, as (Snakehead's text, CPython's). Snakehead's is what both print on x86-64.
+FUSED_IN_CPYTHON: dict[str, dict[int, tuple[str, str]]] = {
+    "math_log_bigint": {
+        10: ("711.49879373516 1026.475781320195 309.0 365.6380506985759 776.4989527722064", "711.4987937351601 1026.475781320195 309.0 365.63805069857597 776.4989527722065"),
+        11: ("2302.585092994045 3321.9280948873625 1000.0 1183.2946624549381 2512.9415947320595", "2302.5850929940457 3321.9280948873625 1000.0 1183.2946624549384 2512.94159473206"),
+    },
+    "std_math_gamma": {
+        2: ("1.5 0.886226925452758 -0.12078223763524543", "1.5 0.8862269254527578 -0.12078223763524543"),
+        3: ("2.5 1.3293403881791372 0.2846828704729196", "2.5 1.329340388179137 0.2846828704729196"),
+        4: ("5.0 24.0 3.178053830347945", "5.0 24.0 3.1780538303479444"),
+        11: ("170.2 1.1918411166366692e+305 702.4639526315309", "170.2 1.1918411166366692e+305 702.4639526315308"),
+        14: ("-1.5 2.3632718012073544 0.8600470153764812", "-1.5 2.363271801207355 0.8600470153764812"),
+        16: ("-100.1 -6.869505399212015e-158 -361.88135258370903", "-100.1 -6.869505399212015e-158 -361.881352583709"),
+        18: ("-190.25 -0.0 -810.2987367053183", "-190.25 -0.0 -810.2987367053182"),
+        24: ("0.1 9.513507698668732 2.2527126517342055", "0.1 9.51350769866873 2.2527126517342055"),
+        25: ("2.0000001 1.0000000422784376 4.227843697357514e-08", "2.0000001 1.0000000422784376 4.227843690323499e-08"),
+        26: ("370000.0 math range error 4373860.073619166", "370000.0 math range error 4373860.073619167"),
+        27: ("1000000000000000.0 math range error 3.353877639491067e+16", "1000000000000000.0 math range error 3.3538776394910668e+16"),
+    },
+    "std_statistics_normal": {
+        4: ("[89.88265374705878, 100.0, 110.11734625294122]", "[89.88265374705877, 100.0, 110.11734625294123]"),
+    },
+    "vm_dynamic_compat_builtins": {
+        1: ("log big 2302.585092994045", "log big 2302.5850929940457"),
+        5: ("logA big 2302.585092994045", "logA big 2302.5850929940457"),
+    },
+}
+
+
+def fused_output_known(program: str, out: str, py_out: str) -> bool:
+    """Whether the output is CPython's but for these lines, each as it is written here, on arm64."""
+    pinned = FUSED_IN_CPYTHON.get(program)
+    if pinned is None or platform.machine() not in ("aarch64", "arm64"):
+        return False
+    lines, py_lines = out.split("\n"), py_out.split("\n")
+    return len(lines) == len(py_lines) and all((a, b) == pinned.get(i, (a, a)) for i, (a, b) in enumerate(zip(lines, py_lines), 1))
 
 
 def statement_output_known(program: str, out: str, py_out: str) -> bool:
@@ -1186,6 +1233,8 @@ WASM_NOT_RUN = {
 # Programs that start child processes, which Snakehead does not on Windows and WebAssembly yet (some_systems.py
 # runs there: `import subprocess` itself is the ImportError)
 CHILDREN = {"std_subprocess", "std_subprocess_types", "std_subprocess_failed", "std_subprocess_timeout", "dynamic_paths_files", "threads_children", "os_putenv"}
+# (ssl without threads: a program for WebAssembly has no OpenSSL)
+NEEDS_OPENSSL = {"std_ssl_typed"}
 
 # Programs that --all-threads does not run, and why
 ALL_THREADS_NOT_RUN = {
@@ -1235,7 +1284,7 @@ MINI_ARENA_NEEDS = {
 # that what they print is still compared
 MINI_GROW = {
     "bytes_literals", "compressed_unclosed", "dataclass_key_object_field", "default_text_raises",
-    "dict_changed_in_eq", "dict_tables", "dyn_compressed_files", "dynamic_exit", "dynamic_set_changed_by_eq",
+    "dict_changed_in_eq", "dict_tables", "dict_tables_numbers", "dict_tables_texts", "dyn_compressed_files", "dynamic_exit", "dynamic_set_changed_by_eq",
     "exception_text_deep", "functools_cache_full", "identity_numbers", "int_huge_positions", "io_binary", "io_held",
     "io_in_scope", "io_large", "io_memoryview", "io_mixed", "io_pieces", "io_text", "io_unclosed", "io_unnamed",
     "log_file", "log_inject", "log_limits", "os_pread", "recursion_limit_deep", "set_of_objects_hashes",
@@ -1522,6 +1571,9 @@ def main() -> int:
         if args.all_threads and program in ALL_THREADS_NOT_RUN:
             rows.append(f"| {program} | | not run under --all-threads: {ALL_THREADS_NOT_RUN[program]} | | | |")
             continue
+        if program in NEEDS_OPENSSL and toolchains == ["wasm"]:
+            rows.append(f"| {program} | | not run: it imports ssl, and there is no OpenSSL for WebAssembly | | | |")
+            continue
         if program in CHILDREN and (sys.platform == "win32" or toolchains == ["wasm"]):
             rows.append(f"| {program} | | not run: it imports subprocess, which Windows and WebAssembly do not have yet | | | |")
             continue
@@ -1641,7 +1693,7 @@ def main() -> int:
             stdout_known = known_stdout is not None and (r.stdout, py.stdout) == known_stdout
             if args.gc_mini is not None and program in KNOWN_MINI_STDOUT:
                 stdout_known = (r.stdout, py.stdout) == KNOWN_MINI_STDOUT[program]
-            stdout_known = stdout_known or statement_output_known(program, r.stdout, py.stdout)
+            stdout_known = stdout_known or statement_output_known(program, r.stdout, py.stdout) or fused_output_known(program, r.stdout, py.stdout)
             # on WebAssembly, the depth of RecursionError (SPEC.md 8.1 item 3)
             wasm_known = exe.endswith(".js") and known_wasm_stdout(program, r.stdout, py.stdout)
             stdout_known = stdout_known or wasm_known

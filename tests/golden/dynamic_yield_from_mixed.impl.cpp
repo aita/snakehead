@@ -418,7 +418,6 @@ void W::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->g);
     py::trace(t, this->mix);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(W, "W", "__main__");
@@ -488,8 +487,7 @@ static const py::dyn::Method snk_dyn_W_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_W_init_[] = {{"g", 0, false}};
 static const py::dyn::ClassTable snk_dyn_W_{&W::descriptor, snk_dyn_W_fields_, 2,
-        snk_dyn_W_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<W*>(o)->dyn_attrs_; }, snk_dyn_W_init_, 1,
+        snk_dyn_W_methods_, 3, nullptr, 0, nullptr, snk_dyn_W_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<W>(), a[0]))); },
         "W.__init__", 0, nullptr, 0, &py::dyn::clone_object<W>};

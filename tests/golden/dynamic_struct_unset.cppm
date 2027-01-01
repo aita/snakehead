@@ -31,11 +31,10 @@ Any rd(bytes d, str fmt);
 struct U : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     SNK_SMALL Any go();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L31: class T:

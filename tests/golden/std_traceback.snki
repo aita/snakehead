@@ -14,7 +14,7 @@ def no_paths(parts: list[str]) -> list[str]: may raise ValueError, KeyboardInter
 class Watch: heap
   def __enter__() -> Watch: noalloc; escapes self
   def __exit__(typ: type[BaseException] | None, value: BaseException | None, tb: TracebackType | None) -> bool: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
-def main() -> None: may raise KeyboardInterrupt, RecursionError, UnicodeEncodeError, ValueError, IndexError, BaseException, KeyError; may allocate
+def main() -> None: may raise KeyboardInterrupt, RecursionError, ValueError, UnicodeEncodeError, IndexError, BaseException, TypeError, MemoryError, OverflowError, KeyError; may allocate
 def $init() -> None: noalloc
-def $start() -> None: may raise KeyboardInterrupt, RecursionError, UnicodeEncodeError, ValueError, IndexError, BaseException, KeyError; may allocate
+def $start() -> None: may raise KeyboardInterrupt, RecursionError, ValueError, UnicodeEncodeError, IndexError, BaseException, TypeError, MemoryError, OverflowError, KeyError; may allocate
 cpp-interface 8f6a815ed49d20abf7115698581b141d

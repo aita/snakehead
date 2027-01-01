@@ -1,0 +1,10 @@
+snakehead-interface 1
+module complex_of_real (complex_of_real.py)
+imports snakehead_complex
+def turned(z: complex) -> complex: may raise OverflowError, RecursionError; may allocate
+def size(z: complex) -> float: may raise OverflowError, RecursionError; noalloc
+def half() -> complex: may allocate
+def maybe(z: complex | None) -> float: noalloc
+def $init() -> None: may raise ValueError, OverflowError, RecursionError, UnicodeEncodeError, IndexError, KeyboardInterrupt, MemoryError, TypeError, AttributeError; may allocate
+def $start() -> None: may raise ValueError, OverflowError, RecursionError, UnicodeEncodeError, IndexError, KeyboardInterrupt, MemoryError, TypeError, AttributeError; may allocate
+cpp-interface ff36926858fd147f1d1a021086f687a4

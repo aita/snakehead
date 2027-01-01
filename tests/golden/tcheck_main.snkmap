@@ -1,27 +1,27 @@
 snakehead-sourcemap 1
 file tcheck_shapes.cppm tcheck_shapes.py
-26 5 class Shape:
+27 5 class Shape:
 file tcheck_shapes.impl.cpp tcheck_shapes.py
-24 6 def __init__(self, sides: int) -> None:
-26 7 self.sides = sides
-30 9 def label(self) -> str:
-35 10 return str(self.sides) + " sides"
-f 31 37 9 label
-40 2 print("shapes top")
-f 41 45 1 <module>
+25 6 def __init__(self, sides: int) -> None:
+27 7 self.sides = sides
+31 9 def label(self) -> str:
+36 10 return str(self.sides) + " sides"
+f 32 38 9 label
+41 2 print("shapes top")
+f 42 46 1 <module>
 file tcheck_b.impl.cpp tcheck_b.py
-25 9 def __init__(self, n: int) -> None:
-29 10 super().__init__(n)
-30 11 self.n = n
-f 26 31 9 __init__
-34 13 def text(self) -> str:
-39 14 return tcheck_a.describe(self) + " " + str(self.n)
-f 35 43 13 text
-46 2 import tcheck_a
-51 3 from tcheck_shapes import Shape
-53 5 print("b top")
-f 47 54 1 <module>
-58 2 import tcheck_a
+26 9 def __init__(self, n: int) -> None:
+30 10 super().__init__(n)
+31 11 self.n = n
+f 27 32 9 __init__
+35 13 def text(self) -> str:
+40 14 return tcheck_a.describe(self) + " " + str(self.n)
+f 36 44 13 text
+47 2 import tcheck_a
+52 3 from tcheck_shapes import Shape
+54 5 print("b top")
+f 48 55 1 <module>
+59 2 import tcheck_a
 file tcheck_a.impl.cpp tcheck_a.py
 27 13 def describe(s: Shape) -> str:
 32 14 return "a " + s.label()
@@ -49,5 +49,5 @@ f 54 62 1 <module>
 80 10 def main() -> None:
 85 17 main()
 file tcheck_b.cycle_.cppm tcheck_b.py
-32 8 class B(Shape):
+33 8 class B(Shape):
 file tcheck_b.cycle_.cppm tcheck_a.py

@@ -21,7 +21,7 @@ import snakehead;
 namespace snk::fixed_of_float {
 
 namespace py = snakehead;
-using py::Int, py::list, py::str;
+using py::list, py::str;
 
 }  // namespace snk::fixed_of_float
 
@@ -44,7 +44,7 @@ SNK_SMALL std::tuple<std::uint8_t, std::uint16_t, std::uint32_t, std::uint64_t> 
 std::tuple<std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t> wide(double x);
 
 // L31: def failing(x: float, how: int) -> str:
-str failing(double x, Int how);
+str failing(double x, std::int64_t how);
 
 // L46: def values() -> list[float]:
 list<double> values();

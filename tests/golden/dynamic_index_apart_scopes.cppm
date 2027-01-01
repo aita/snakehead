@@ -29,34 +29,31 @@ struct Yields;
 struct Binds : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L10: def __getitem__(self, i):
     Int snk_u_ZuZugetitem_Zu(Any i);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L18: class Stores(object):
 struct Stores : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     SNK_SMALL Int snk_u_ZuZugetitem_Zu(Any i);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L28: class Yields(object):
 struct Yields : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     SNK_SMALL Generator<Any, py::NoneType, Optional<str>>* snk_u_ZuZugetitem_Zu(Any i);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 inline str n{};

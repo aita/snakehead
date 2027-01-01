@@ -37,4 +37,4 @@ def held_up(started: Event, n: int) -> None: may raise KeyboardInterrupt, Runtim
 def main() -> None: may raise KeyboardInterrupt, RecursionError, RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError, TypeError, UnicodeEncodeError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError, TypeError, UnicodeEncodeError; may allocate
-cpp-interface c198cf37ee9c4aed1de508423eccfc2d
+cpp-interface 2954218cdd23a5400ff46392ec8ae2c0

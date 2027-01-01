@@ -41,13 +41,13 @@ void show(fn<Any()> f)
 // L14: def early():
 SNK_SMALL Any early()
 {
-    SNK_DEF("early", 14, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("early", 14, Any);
 
     // L15: return config["a"]
     SNK_REQUIRE(py::var_is_set(dynamic_unbound_globals::snk_h_set_config, py::FaultKind::NameError,
             "name 'config' is not defined"), 15);  SNK_GC();
     Any tmp_1 = py::dyn::getitem(dynamic_unbound_globals::config, py::box(str("a")));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
+            SNK_CHECK(15); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

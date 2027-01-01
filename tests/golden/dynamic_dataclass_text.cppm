@@ -31,7 +31,6 @@ struct J : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any a{};
-    Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
     void init_(Any a);

@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module pkg.slow;
@@ -29,9 +30,9 @@ SNK_SMALL list<Int> fill(Int n)
 }
 
 // L5: def thrice(n: int) -> int:
-SNK_SMALL Int thrice(Int n)
+SNK_SMALL std::int64_t thrice(std::int64_t n)
 {
-    return py::own::add<1>(n + n, n);
+    return n + n + n;
 }
 
 }  // namespace snk::pkg::slow

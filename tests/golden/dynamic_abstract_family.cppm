@@ -102,7 +102,6 @@ struct Dot : Circle {
 struct Other : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L55: def area(self):
     SNK_SMALL Int area();
@@ -110,7 +109,7 @@ struct Other : Object {
     // L58: def describe(self, prefix):
     SNK_SMALL str describe(str prefix);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L62: def total(items):

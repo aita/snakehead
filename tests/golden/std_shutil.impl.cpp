@@ -78,49 +78,58 @@ list<str> tree(str path)
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, path},
             true, nullptr, false);
             SNK_ROOTS(path, found, item20_8, walk_1, (py::shadow::ErasedWide) held, (str) name,
-                    (str) name_item_1, (str) p, (::snk::io::TextIOWrapper*) tmp_1,
-                    (::snk::io::TextIOWrapper*) f, (str) tmp_2, (str) read_1, (str) name_item_2);
+                    (py::shadow::ErasedWide) held_2, (str) name_item_1, (str) p,
+                    (::snk::io::TextIOWrapper*) tmp_1, (::snk::io::TextIOWrapper*) f, (str) tmp_2,
+                    (str) read_1, (py::shadow::ErasedWide) held_3, (str) name_item_2);
     while (walk_1->snk_h_next(item20_8)) {  SNK_KEEP(item20_8); SNK_GC_POLL(20);
         auto held = item20_8;  SNK_KEEP(held);
         auto& [top, dirs, files] = held;
         dirs.sort(false);
         str name;  SNK_KEEP(name);
-        for (str name_item_1 : files) {  SNK_KEEP(name_item_1); SNK_GC();
-            name = name_item_1;  SNK_KEEP(name); SNK_POLL(22);
-            str p = ::snk::os::path::join(
-                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-                    top},
-                    tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
-                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-                    name}});  SNK_KEEP(p);
-            // L24: with open(p, newline="") as f:
-            //          found.append(p.replace(os.sep, "/") + "=" + f.read())
-            std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
-                    ::snk::io::BufferedWriter*, ::snk::io::FileIO*,
-                    ::snk::io::TextIOWrapper*> open_1 =
-                    ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
-                    std::in_place_index<2>, p}, "r", -1, Optional<str>{py::nothing},
-                    Optional<str>{py::nothing}, Optional<str>{py::some, ""}, true);  SNK_CHECK(24);
-            ::snk::io::TextIOWrapper* tmp_1 =
-                    py::overload_member<4>(open_1, "open", "TextIOWrapper",
-                    "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-                    SNK_KEEP(tmp_1); SNK_CHECK(24);
-            SNK_WITH(tmp_1, 24, ::snk::io::TextIOWrapper* f) {
-                        SNK_KEEP(f);
-                // L25: found.append(p.replace(os.sep, "/") + "=" + f.read())
-                str tmp_2 = p.replace(::snk::os::path::sep, "/");  SNK_KEEP(tmp_2);
-                str read_1 = f->read(Optional<Int>{py::some, -1});  SNK_KEEP(read_1); SNK_CHECK(25);
-                found.append(py::format(tmp_2, "=", read_1));  SNK_DROP(read_1, tmp_2);
-            } SNK_END_WITH  SNK_DROP(p); SNK_PASS();
+        {
+            auto&& held_2 = files;  SNK_KEEP(held_2);
+            for (str name_item_1 : held_2) {  SNK_KEEP(name_item_1); SNK_GC();
+                name = name_item_1;  SNK_KEEP(name); SNK_POLL(22);
+                str p = ::snk::os::path::join(
+                        std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                        top},
+                        tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
+                        std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                        name}});  SNK_KEEP(p);
+                // L24: with open(p, newline="") as f:
+                //          found.append(p.replace(os.sep, "/") + "=" + f.read())
+                std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
+                        ::snk::io::BufferedWriter*, ::snk::io::FileIO*,
+                        ::snk::io::TextIOWrapper*> open_1 =
+                        ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
+                        std::in_place_index<2>, p}, "r", -1, Optional<str>{py::nothing},
+                        Optional<str>{py::nothing}, Optional<str>{py::some, ""}, true);
+                        SNK_CHECK(24);
+                ::snk::io::TextIOWrapper* tmp_1 =
+                        py::overload_member<4>(open_1, "open", "TextIOWrapper",
+                        "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
+                        SNK_KEEP(tmp_1); SNK_CHECK(24);
+                SNK_WITH(tmp_1, 24, ::snk::io::TextIOWrapper* f) {
+                            SNK_KEEP(f);
+                    // L25: found.append(p.replace(os.sep, "/") + "=" + f.read())
+                    str tmp_2 = p.replace(::snk::os::path::sep, "/");  SNK_KEEP(tmp_2);
+                    str read_1 = f->read(Optional<Int>{py::some, -1});
+                            SNK_KEEP(read_1); SNK_CHECK(25);
+                    found.append(py::format(tmp_2, "=", read_1));  SNK_DROP(read_1, tmp_2);
+                } SNK_END_WITH  SNK_DROP(p); SNK_PASS();
+            }
         }
-        for (str name_item_2 : dirs) {  SNK_KEEP(name_item_2); SNK_GC();
-            name = name_item_2;  SNK_KEEP(name); SNK_POLL(26);
-            found.append(::snk::os::path::join(
-                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-                    top},
-                    tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
-                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-                    name}}).replace(::snk::os::path::sep, "/") + "/");
+        {
+            auto&& held_3 = dirs;  SNK_KEEP(held_3);
+            for (str name_item_2 : held_3) {  SNK_KEEP(name_item_2); SNK_GC();
+                name = name_item_2;  SNK_KEEP(name); SNK_POLL(26);
+                found.append(::snk::os::path::join(
+                        std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                        top},
+                        tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
+                        std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                        name}}).replace(::snk::os::path::sep, "/") + "/");
+            }
         }
                 SNK_DROP(name);
     }
@@ -182,109 +191,109 @@ SNK_SMALL str removed(str path)
 
 str lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 66, str);  SNK_ROOTS((str) copyfile_1);
+    SNK_DEF("<lambda>", 66, str);
 
     // L66: shutil.copyfile(a, a)
     str copyfile_1 = ::snk::shutil::copyfile(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, a},
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, a}, true);
-            SNK_KEEP(copyfile_1); SNK_CHECK_GC(66);
+            SNK_CHECK(66); SNK_GC_WITH(copyfile_1);
     return copyfile_1;
 }
 
 str lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 67, str);  SNK_ROOTS((str) copyfile_1);
+    SNK_DEF("<lambda>", 67, str);
 
     // L67: shutil.copyfile(ROOT + "/none", ROOT + "/x")
     str copyfile_1 = ::snk::shutil::copyfile(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             std_shutil::ROOT + "/none"},
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-            std_shutil::ROOT + "/x"}, true);  SNK_KEEP(copyfile_1); SNK_CHECK_GC(67);
+            std_shutil::ROOT + "/x"}, true);  SNK_CHECK(67); SNK_GC_WITH(copyfile_1);
     return copyfile_1;
 }
 
 str lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 68, str);  SNK_ROOTS((str) copyfile_1);
+    SNK_DEF("<lambda>", 68, str);
 
     // L68: shutil.copyfile(a, ROOT + "/none/x")
     str copyfile_1 = ::snk::shutil::copyfile(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, a},
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-            std_shutil::ROOT + "/none/x"}, true);  SNK_KEEP(copyfile_1); SNK_CHECK_GC(68);
+            std_shutil::ROOT + "/none/x"}, true);  SNK_CHECK(68); SNK_GC_WITH(copyfile_1);
     return copyfile_1;
 }
 
 str lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 85, str);  SNK_ROOTS((str) copytree_1);
+    SNK_DEF("<lambda>", 85, str);
 
     // L85: shutil.copytree(src, ROOT + "/dst")
     str copytree_1 = ::snk::shutil::copytree(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, src},
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             std_shutil::ROOT + "/dst"}, false, nullptr, nullptr, false, false);
-            SNK_KEEP(copytree_1); SNK_CHECK_GC(85);
+            SNK_CHECK(85); SNK_GC_WITH(copytree_1);
     return copytree_1;
 }
 
 str lambda_closure_4::operator()()
 {
-    SNK_DEF("<lambda>", 96, str);  SNK_ROOTS((str) copytree_1);
+    SNK_DEF("<lambda>", 96, str);
 
     // L96: shutil.copytree(src, ROOT + "/links2")
     str copytree_1 = ::snk::shutil::copytree(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, src},
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             std_shutil::ROOT + "/links2"}, false, nullptr, nullptr, false, false);
-            SNK_KEEP(copytree_1); SNK_CHECK_GC(96);
+            SNK_CHECK(96); SNK_GC_WITH(copytree_1);
     return copytree_1;
 }
 
 str lambda_closure_5::operator()()
 {
-    SNK_DEF("<lambda>", 103, str);  SNK_ROOTS((str) removed_1);
+    SNK_DEF("<lambda>", 103, str);
 
     // L103: removed(a)
-    str removed_1 = std_shutil::removed(a);  SNK_KEEP(removed_1); SNK_CHECK_GC(103);
+    str removed_1 = std_shutil::removed(a);  SNK_CHECK(103); SNK_GC_WITH(removed_1);
     return removed_1;
 }
 
 str lambda_closure_6::operator()()
 {
-    SNK_DEF("<lambda>", 111, str);  SNK_ROOTS((str) move_1);
+    SNK_DEF("<lambda>", 111, str);
 
     // L111: shutil.move(ROOT + "/moved.txt", ROOT + "/dir")
     str move_1 = ::snk::shutil::move(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             std_shutil::ROOT + "/moved.txt"},
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-            std_shutil::ROOT + "/dir"}, nullptr);  SNK_KEEP(move_1); SNK_CHECK_GC(111);
+            std_shutil::ROOT + "/dir"}, nullptr);  SNK_CHECK(111); SNK_GC_WITH(move_1);
     return move_1;
 }
 
 str lambda_closure_7::operator()()
 {
-    SNK_DEF("<lambda>", 113, str);  SNK_ROOTS((str) move_1);
+    SNK_DEF("<lambda>", 113, str);
 
     // L113: shutil.move(ROOT + "/dir", ROOT + "/dir/some")
     str move_1 = ::snk::shutil::move(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             std_shutil::ROOT + "/dir"},
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-            std_shutil::ROOT + "/dir/some"}, nullptr);  SNK_KEEP(move_1); SNK_CHECK_GC(113);
+            std_shutil::ROOT + "/dir/some"}, nullptr);  SNK_CHECK(113); SNK_GC_WITH(move_1);
     return move_1;
 }
 
 str lambda_closure_8::operator()()
 {
-    SNK_DEF("<lambda>", 123, str);  SNK_ROOTS((str) removed_1);
+    SNK_DEF("<lambda>", 123, str);
 
     // L123: removed(ROOT + "/stuck")
     str removed_1 = std_shutil::removed(std_shutil::ROOT + "/stuck");
-            SNK_KEEP(removed_1); SNK_CHECK_GC(123);
+            SNK_CHECK(123); SNK_GC_WITH(removed_1);
     return removed_1;
 }
 
@@ -300,11 +309,11 @@ void lambda_closure_9::operator()(fn<void(str)> function, str path, BaseExceptio
 
 str lambda_closure_10::operator()()
 {
-    SNK_DEF("<lambda>", 134, str);  SNK_ROOTS((str) removed_1);
+    SNK_DEF("<lambda>", 134, str);
 
     // L134: removed(ROOT + "/none")
     str removed_1 = std_shutil::removed(std_shutil::ROOT + "/none");
-            SNK_KEEP(removed_1); SNK_CHECK_GC(134);
+            SNK_CHECK(134); SNK_GC_WITH(removed_1);
     return removed_1;
 }
 

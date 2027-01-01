@@ -14,7 +14,8 @@ Marks: **[m]** measured, **[e]** estimated. Sizes: small is within a day, medium
 - **It could pay.** A small program in mypy's style (types, visitors, `expand_type`, `is_subtype`) runs 9 times as fast as CPython and
   1.6 times as fast as mypyc, when every type is known **[m]**.
 - **Only if the types survive.** A part of mypy that compiles unchanged, but as `Any`s, is 2 times *slower* than CPython **[m]**. One
-  `setattr()` with a computed name, of which mypy has seven, makes the small program 6.6 times slower **[m]**.
+  `setattr()` with a computed name, of which mypy has seven, made the small program 6.6 times slower **[m]**; since then it costs
+  the objects that it is used on alone ([dynamic-speed.md](dynamic-speed.md), "Names that are computed").
 - **The parser is outside.** mypy 2.5.0 parses with a Rust extension (`ast_serialize`) and reads and writes its cache with a C one (`librt`). A compiled
   mypy needs both by another way (section 5).
 
@@ -50,7 +51,7 @@ Marks: **[m]** measured, **[e]** estimated. Sizes: small is within a day, medium
 | A union with both `int` and `bool`, or `int` and `float`; an alias that names itself | 5 aliases | 3 | medium | the values of a `Literal`, JSON |
 | Several bases, one generic | 6 classes | 6 | medium | step 2b of [multiple-inheritance.md](multiple-inheritance.md) |
 | Several bases, one of another module that is not the last | 3 classes | 3 | medium | the same |
-| `setattr()` with a computed name | 7 | 6 | medium | compiles, but see section 4 |
+| `setattr()` with a computed name | 7 | 6 | done | section 4 |
 | `with (a, b):` with no `as` | 4 | 4 | small | |
 | Hints of `mypy_extensions`: `@trait`, `@mypyc_attr`, `i64`, `u8` | 51 | 16 | small | could be left out, and be `int` |
 | `globals()` read once for the module's classes | 2 | 2 | medium | |
@@ -82,7 +83,9 @@ for each result type, what a compiler would make of the generic ones.
 | Snakehead, one result, in a dynamic module, one name an `Any` | 1.63 | | |
 | ... and one `setattr(o, name, v)` that runs once | 10.84 | 1.3 | 0.2 |
 
-The last row: once a program stores by a name it makes as it runs, every method may have been replaced on every object, so each call is a look-up.
+The last row: once a program stored by a name it makes as it runs, every method might have been replaced on every object, so each call was a look-up, and
+every field might hold anything. This is mended: another program of the kind (330 lines; the text of this one was not kept) goes from 1.29 to 0.12 ms, what it takes without the
+`setattr()`, and to 0.56 where nothing says which object is stored to **[m]**.
 
 **`mypy.graph_utils`** (strongly connected components and the topological sort of the imports; 6000 modules):
 
@@ -141,8 +144,7 @@ Seen, not repaired:
 
 ## 7. Proposals, in order
 
-1. **`setattr()` with a computed name without the price** (medium). A mark on the class, or on the object, that a method's name was stored over; the call tests it and goes
-   direct otherwise. Any program with one such `setattr()` gains, not mypy alone.
+1. **`setattr()` with a computed name without the price**: done, by the flow of types and by a test of the object at the call ([dynamic-speed.md](dynamic-speed.md), "Names that are computed").
 2. **Hints of `Sequence`, `Iterable`, `Mapping` and `Set` everywhere** (medium). In a field, a result or `__init__` too, as types of their own. To read them as `list` and `dict`
    is no way out: with that in the copy, 155 places made names `Any`s before the checker first gave up, and 109 without it **[m]**.
 3. **A loop over a set in dynamic code** (small; a decision for the owner, since the order is not CPython's). Today it depends on whether the compiler knows the type.

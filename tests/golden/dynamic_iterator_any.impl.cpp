@@ -3627,10 +3627,10 @@ Int total(Iterator<Any>* it)
 // L14: def first(it: Iterator[Any]) -> Any:
 SNK_SMALL Any first(Iterator<Any>* it)
 {
-    SNK_DEF("first", 14, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("first", 14, Any);
 
     // L15: return next(it)
-    Any tmp_1 = py::next_or_stop(it);  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
+    Any tmp_1 = py::next_or_stop(it);  SNK_CHECK(15); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -3752,10 +3752,10 @@ Iterator<Any>* _genexpr_30_10_closure_7::operator()(Any _gen_iter)
 
 str lambda_closure_8::operator()(Int key)
 {
-    SNK_DEF("<lambda>", 31, str);  SNK_ROOTS((str) tmp_1);
+    SNK_DEF("<lambda>", 31, str);
 
     // L31: str
-    str tmp_1 = py::to_str(key);  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
+    str tmp_1 = py::to_str(key);  SNK_CHECK(31); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -4910,7 +4910,6 @@ void snk_h_start()
 void Reader::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->lines);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Reader, "Reader", "__main__");
@@ -4918,7 +4917,6 @@ SNK_CLASS_TABLES(Reader, "Reader", "__main__");
 void Up::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Up, "Up", "__main__");
@@ -5611,10 +5609,8 @@ static const py::dyn::Method snk_dyn_Reader_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Reader_init_[] = {{"lines", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Reader_{&Reader::descriptor, snk_dyn_Reader_fields_, 1,
-        snk_dyn_Reader_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Reader*>(o)->dyn_attrs_; },
-        snk_dyn_Reader_init_, 1, nullptr, "Reader.__init__", 0, nullptr, 0,
-        &py::dyn::clone_object<Reader>};
+        snk_dyn_Reader_methods_, 2, nullptr, 0, nullptr, snk_dyn_Reader_init_, 1, nullptr,
+        "Reader.__init__", 0, nullptr, 0, &py::dyn::clone_object<Reader>};
 static const bool snk_dyn_Reader_registered_ = py::dyn::register_class(&snk_dyn_Reader_);
 // the names of class Up for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Up_fields_[] = {
@@ -5638,8 +5634,7 @@ static const py::dyn::Method snk_dyn_Up_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Up_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Up_{&Up::descriptor, snk_dyn_Up_fields_, 1,
-        snk_dyn_Up_methods_, 4, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Up*>(o)->dyn_attrs_; }, snk_dyn_Up_init_, 1,
+        snk_dyn_Up_methods_, 4, nullptr, 0, nullptr, snk_dyn_Up_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Up>(), a0_))); },

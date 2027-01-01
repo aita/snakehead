@@ -24,6 +24,7 @@ import argparse
 import ast
 import os
 import re
+import shutil
 import signal
 import statistics
 import subprocess
@@ -34,7 +35,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import shard
-from corpus_test import KNOWN_STDOUT, PROGRAMS, SEARCH_PATHS, needs_python, program_env, python_command
+from corpus_test import KNOWN_STDOUT, PROGRAMS, SEARCH_PATHS, fused_output_known, needs_python, program_env, python_command
 from native_vm import shvm_with
 from oracle import require_oracle
 
@@ -269,7 +270,7 @@ def corpus(snakehead: Path, shvm: Path, out: Path, names: set[str] | None = None
         if "/hosts/" in build or (wanted is not None and sys.version_info[:2] < wanted):
             return 0, 0, 0, said
         image = out / ("corpus_" + name + ".shbc")
-        if "__file__" in src.read_text(encoding="utf-8"):   # (a file beside the image, to a program that was built to be moved)
+        if src.is_file() and "__file__" in src.read_text(encoding="utf-8"):   # (a file beside the image, to a program that was built to be moved)
             shutil.copyfile(src, out / src.name)
         c = subprocess.run([str(snakehead), "build", "--vm", src.name, "-o", str(image)], capture_output=True, text=True,
                            timeout=300, cwd=src.parent)
@@ -300,7 +301,7 @@ def corpus(snakehead: Path, shvm: Path, out: Path, names: set[str] | None = None
         py = subprocess.run([*cmd, *args], capture_output=True, text=True, cwd=cwd, env=py_env, timeout=300)
         pinned = KNOWN_STDOUT.get(name)
         same = 0
-        if (vm_out == py.stdout or (pinned is not None and (vm_out, py.stdout) == pinned)) and vm_rc == py.returncode:
+        if (vm_out == py.stdout or fused_output_known(name, vm_out, py.stdout) or (pinned is not None and (vm_out, py.stdout) == pinned)) and vm_rc == py.returncode:
             same = 1
             if name in CORPUS_KNOWN:
                 said.append(f"note corpus {name}: now the same as CPython (drop it from CORPUS_KNOWN)")
@@ -668,6 +669,8 @@ def twins() -> int:
     for name, names in listed.items():
         tree = ast.parse((ROOT / "stdlib" / f"_dyn_{name}.py").read_text(encoding="utf-8"))
         defined = {n.name for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef)) and not n.name.startswith("_")}
+        if name == "types":   # (whose names are types that the module finds, too)
+            defined |= {t.id for n in tree.body if isinstance(n, ast.Assign) for t in n.targets if isinstance(t, ast.Name)}
         defined -= {"CacheInfo", "DictBase"}   # (functools._CacheInfo; the base the runtime knows)
         defined -= {"KeysView", "ValuesView", "ItemsView", "odict_keys", "odict_values", "odict_items"}   # (what keys() and the others give)
         defined -= {"mappingproxy"}   # (what Pattern.groupindex gives)
@@ -785,7 +788,7 @@ def main() -> int:
         py = subprocess.run([sys.executable, str(case)], capture_output=True, text=True, cwd=CASES, timeout=300,
                             env=dict(os.environ, PYTHONPATH=str(ROOT / "cpython-compat")))
         problems = []
-        if vm.stdout != py.stdout:
+        if vm.stdout != py.stdout and not fused_output_known("vm_" + case.stem, vm.stdout, py.stdout):
             problems.append("stdout differs")
         if vm.returncode != py.returncode:
             problems.append(f"exit status {vm.returncode}, CPython {py.returncode}")

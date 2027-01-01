@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file dynamic_method_keys.cppm dynamic_method_keys.py
 28 6 class A:
-43 25 class B:
+42 25 class B:
 file dynamic_method_keys.impl.cpp dynamic_method_keys.py
 26 7 def m(self):
 28 8 return 1

@@ -1,0 +1,168 @@
+snakehead-sourcemap 1
+file param_ranges.cppm param_ranges.py
+27 102 class Base:
+52 121 class Below(Base):
+115 133 class Answers:
+127 142 class Ring[T]:
+148 145 def __init__(self, size: int, empty: T) -> None:
+153 146 self.items = [empty] * size
+155 147 self.at = 0
+156 148 self.count = 0
+f 149 157 145 __init__
+160 150 def put(self, x: T, times: int = 1) -> None:
+164 151 for _ in range(times):
+167 152 self.items[self.at] = x
+168 153 self.at = (self.at + 1) % len(self.items)
+169 154 self.count += 1
+f 161 172 150 put
+175 156 def back(self, n: int) -> T:
+180 157 return self.items[self.at - n]
+f 176 183 156 back
+200 160 class Marks:
+216 209 class Shelf[K, V]:
+235 210 def __init__(self) -> None:
+237 211 self.puts = 0
+241 213 def key(self, v: V, i: int) -> int:
+243 214 return i
+247 216 def put(self, i: int) -> int:
+249 217 self.puts += 1
+250 218 return i + self.puts
+265 221 class Numbers(Shelf[str, int]):
+279 229 class Counted(Numbers):
+348 77 def more() -> int:
+371 138 def ask(a: Asked, n: int) -> int:
+376 139 return a.ask(n)
+f 372 378 138 ask
+file param_ranges.impl.cpp param_ranges.py
+21 103 def __init__(self, size: int, rest: int = 3) -> None:
+23 104 self.size = size
+24 105 self.rest = rest
+28 107 def of(self, n: int) -> int:
+30 108 return n + self.size
+34 110 def alone(self, n: int) -> int:
+36 111 return n - self.size
+40 114 def fixed(n: int) -> int:
+42 115 return n & 255
+46 117 def __getitem__(self, n: int) -> int:
+48 118 return n + 1
+52 122 def __init__(self, n: int) -> None:
+56 123 super().__init__(n - 1, rest=n)
+f 53 57 122 __init__
+60 125 def of(self, n: int) -> int:
+62 126 return n - self.size
+66 134 def ask(self, n: int) -> int:
+68 135 return n + 5
+72 163 def __init__(self) -> None:
+74 164 self.last = 0
+75 165 self.depth = 0
+79 167 def visit(self, depth: int, left: int) -> None:
+83 168 self.depth = depth
+84 169 if self.last < depth + 1:
+85 170 self.last = depth + 1
+87 171 if left > 0:
+88 172 self.visit(depth + 1, left - 1)
+f 80 90 167 visit
+93 222 def key(self, v: int, i: int) -> int:
+95 223 return v + i
+99 225 def put(self, i: int) -> int:
+101 226 return i * 2
+105 230 def own(self, j: int) -> int:
+107 231 return j + 1
+111 8 def least(n: int) -> int:
+113 9 return n - 1
+117 12 def most(n: int) -> int:
+119 13 return n + 1
+124 16 def past(n: int) -> int:
+126 18 return n * 2
+130 21 def down(n: int, seen: list[int]) -> int:
+134 22 if n == -3:
+135 23 return 0
+137 24 seen.append(n)
+139 25 return 1 + down(n - 1, seen)
+f 131 141 21 down
+145 28 def near_the_end(n: int) -> int:
+150 30 return n if n > 2**62 else near_the_end(n + 200)
+f 146 159 28 near_the_end
+162 33 def masked(h: int) -> int:
+164 34 return (h * 31 + 7) & (2**62 - 1)
+169 37 def given_masked(h: int) -> int:
+171 38 return h % 1000
+175 41 def defaults(a: int, b: int = 7, *, c: int = -(2**20)) -> str:
+179 42 return f"{a} {b} {c}"
+f 176 180 41 defaults
+183 45 def big_default(a: int = 2**70) -> int:
+185 46 return a + 1
+189 49 def assigned(n: int) -> int:
+193 50 while n < 2**64:
+198 51 n = n * n + 1
+200 52 return n
+f 190 201 49 assigned
+204 55 def as_value(n: int) -> int:
+206 56 return n + 1
+210 59 def apply(f: Callable[[int], int], n: int) -> int:
+214 60 return f(n)
+f 211 215 59 apply
+218 63 def cleaned(n: int) -> int:
+223 64 try:
+225 65 return 100 // n
+l 224 228
+229 67 return -1
+l 229 230
+231 69 print("cleaned", n)
+l 231 232
+233 64 try:
+f 219 234 63 cleaned
+237 72 def either(n: int, big: bool) -> int:
+239 73 return 2**80 if big else n
+245 77 def more() -> int:
+247 79 n += 2**61
+248 80 return n
+252 76 def shared(n: int) -> Callable[[], int]:
+258 77 def more() -> int:
+260 82 return more
+f 253 261 76 shared
+264 85 def fib(n: int) -> int:
+269 86 return n if n < 2 else fib(n - 1) + fib(n - 2)
+f 265 278 85 fib
+281 89 def tak(x: int, y: int, z: int) -> int:
+286 90 return z if y >= x else tak(tak(x - 1, y, z), tak(y - 1, z, x), tak(z - 1, x, y))
+f 282 297 89 tak
+300 93 def ordered(a: int, b: int) -> int:
+302 94 return a * 10 + b
+306 97 def traced(n: int, log: list[int]) -> int:
+308 98 log.append(n)
+309 99 return n
+313 175 print(least(-(2**62) + 1), least(0), most(2**62 - 2), most(-(2**62)))
+334 176 print(past(3), past(2**62), past(-(2**63)))
+338 177 seen: list[int] = []
+340 178 print(down(4, seen), seen)
+343 179 print(near_the_end(2**62 - 1000) - 2**62, near_the_end(0 + 2**62 - 7) - 2**62)
+351 180 print(masked(masked(12345)), given_masked(masked(99)))
+354 181 print(defaults(1), defaults(1, 2), defaults(b=5, a=6), defaults(1, c=9))
+359 182 print(big_default(), big_default(4))
+365 183 print(assigned(3), assigned(-1))
+369 184 print(apply(as_value, 2**62), as_value(3))
+374 185 print(cleaned(7), cleaned(0))
+377 186 print(either(3, False), either(3, True))
+379 187 more = shared(5)
+383 188 print(more(), more(), more())
+388 189 print(fib(20), tak(12, 8, 4))
+391 190 log: list[int] = []
+393 191 print(ordered(b=traced(1, log), a=traced(2, log)), log)
+396 192 b = Base(4)
+398 193 d = Below(10)
+402 194 print(b.size, b.rest, d.size, d.rest, [o.of(100) for o in (b, d)], d.alone(3), Base.fixed(1000), b[2**62])
+420 195 print(ask(Answers(), 2**62), Answers().ask(1))
+425 196 r = Ring(3, "")
+428 197 for word in ["a", "b", "c", "d"]:
+434 198 r.put(word)
+438 199 r.put("e", times=2)
+440 200 print(r.back(1), r.back(3), r.at, r.count, Ring(2, 0).back(1))
+449 201 m = Marks()
+450 202 m.visit(0, 12)
+451 203 print(m.last, m.depth)
+453 234 shelf: Shelf[str, int] = Shelf()
+455 235 numbers: Shelf[str, int] = Numbers()
+458 236 print(shelf.key(3, 4), numbers.key(3, 2**70), shelf.put(5), numbers.put(2**62), Counted().own(4), Counted().put(2), shelf.puts)
+f 314 468 1 <module>
+472 175 print(least(-(2**62) + 1), least(0), most(2**62 - 2), most(-(2**62)))

@@ -85,9 +85,9 @@ void change(::snk::threading::Event* done)
 }
 
 // L31: def count(*items: int) -> int:
-SNK_SMALL Int count(tuple_of<Int> items)
+SNK_SMALL std::int64_t count(tuple_of<Int> items)
 {
-    return py::len(items);
+    return py::len(items).value();
 }
 
 // L35: def look(done: Event, torn: list[str]) -> None:

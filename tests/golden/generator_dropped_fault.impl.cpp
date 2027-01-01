@@ -335,21 +335,20 @@ void main()
     SNK_DEF("main", 34, void);
 
     Iterator<Int>* a = py::make<generator_dropped_fault::calm>("first");
-            SNK_ROOTS((Int) tmp_1, (Int) tmp_2, (Int) tmp_3, (Int) tmp_4);
     // L36: print(next(a))
-    Int tmp_1 = py::next_or_stop(a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
+    Int tmp_1 = py::next_or_stop(a);  SNK_CHECK(36); SNK_GC_WITH(tmp_1);
     py::print(tmp_1);  SNK_CHECK_GC(36);
     Iterator<Int>* d = py::make<generator_dropped_fault::dividing>(0);
     // L38: print(next(d))
-    Int tmp_2 = py::next_or_stop(d);  SNK_KEEP(tmp_2); SNK_CHECK_GC(38);
+    Int tmp_2 = py::next_or_stop(d);  SNK_CHECK(38); SNK_GC_WITH(tmp_2);
     py::print(tmp_2);  SNK_CHECK_GC(38);
     Iterator<Int>* c = py::make<generator_dropped_fault::calm>("between");
     // L40: print(next(c))
-    Int tmp_3 = py::next_or_stop(c);  SNK_KEEP(tmp_3); SNK_CHECK_GC(40);
+    Int tmp_3 = py::next_or_stop(c);  SNK_CHECK(40); SNK_GC_WITH(tmp_3);
     py::print(tmp_3);  SNK_CHECK_GC(40);
     Iterator<Int>* i = py::make<generator_dropped_fault::indexing>(list<Int>{1, 2});
     // L42: print(next(i))
-    Int tmp_4 = py::next_or_stop(i);  SNK_KEEP(tmp_4); SNK_CHECK_GC(42);
+    Int tmp_4 = py::next_or_stop(i);  SNK_CHECK(42); SNK_GC_WITH(tmp_4);
     py::print(tmp_4);  SNK_CHECK_GC(42);
     py::print("main ends");  SNK_GC();
 }

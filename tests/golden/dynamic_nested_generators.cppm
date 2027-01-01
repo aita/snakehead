@@ -50,7 +50,6 @@ struct Tree : Object {
     static const py::Descriptor descriptor;
     Int value{};
     Any below{};
-    Any dyn_attrs_{};
 
     // L27: def __init__(self, value, below):
     SNK_SMALL void init_(Int value, Any below);

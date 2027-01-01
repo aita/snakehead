@@ -28,12 +28,11 @@ export namespace snk::dynamic_protocol_classes {
 struct HasArea : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L7: def area(self):
     SNK_SMALL void area();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L10: class Square:
@@ -41,7 +40,6 @@ struct Square : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    Any dyn_attrs_{};
 
     // L11: def __init__(self, n):
     SNK_SMALL void init_(Int n);
@@ -58,7 +56,6 @@ struct Movie : Object {
     static const py::Descriptor descriptor;
     str title{};
     Int year{};
-    Any dyn_attrs_{};
     py::KeyOrder<2> keys_;
 
     // (made from a dict literal or keyword arguments: the keys given, in the order given)

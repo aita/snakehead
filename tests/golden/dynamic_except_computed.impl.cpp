@@ -469,11 +469,6 @@ Any lambda_closure_3::operator()()
 Any lambda_closure_4::operator()()
 {
     SNK_DEF("<lambda>", 26, Any);
-    SNK_ROOTS(
-            (
-            std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
-            ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*>) open_1,
-            (::snk::io::TextIOWrapper*) tmp_1);
 
     // L26: open("/nope/x")
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
@@ -481,11 +476,11 @@ Any lambda_closure_4::operator()()
             ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
             std::in_place_index<2>, "/nope/x"}, "r", -1, Optional<str>{py::nothing},
             Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);
-            SNK_KEEP(open_1); SNK_CHECK_GC(26);
+            SNK_CHECK(26); SNK_GC_WITH(open_1);
     ::snk::io::TextIOWrapper* tmp_1 =
             py::overload_member<4>(open_1, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_1); SNK_DROP(open_1); SNK_CHECK_GC(26);
+            SNK_CHECK(26); SNK_GC_WITH(tmp_1);
     return py::box(tmp_1);
 }
 
@@ -493,9 +488,9 @@ Any lambda_closure_5::operator()()
 {
     SNK_DEF("<lambda>", 26, Any);
 
-    static constinit const py::dyn::Site site_foo_1{"foo"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_foo_1{"foo"};
     // L26: (3).foo
-    Any tmp_1 = py::dyn::getattr(site_foo_1, py::box(Int(3)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
+    Any tmp_1 = py::dyn::getattr(site_foo_1, py::box(Int(3)));  SNK_CHECK(26); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

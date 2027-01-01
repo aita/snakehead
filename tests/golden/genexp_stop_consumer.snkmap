@@ -1,57 +1,61 @@
 snakehead-sourcemap 1
+file snakehead_group_parts.cppm ../../stdlib/snakehead_group_parts.py
+file snakehead_group_parts.impl.cpp ../../stdlib/snakehead_group_parts.py
+24 10 _rest: list[Callable[[BaseException, Callable[[BaseException], bool]], BaseException | None]] = []
 file contextlib.cppm ../../stdlib/contextlib.py
-55 43 class _GeneratorContextManager[T]:
-79 46 def __init__(self, gen: Generator[T, None, None]) -> None:
-82 47 self.gen = gen
-86 49 def __enter__(self) -> T:
-92 50 try:
-94 51 return next(self.gen)
-l 93 96
-98 53 raise RuntimeError("generator didn't yield") from None
-l 97 101
-102 50 try:
-107 55 def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
-115 57 if value is None:
-117 58 return self._finish()
-120 59 try:
-121 60 self.gen.throw(value)
-l 121 122
-123 65 return exc is not value
-l 123 125
-126 68 if exc is value:
-127 69 exc.with_traceback(traceback)
-128 70 return False
-132 74 if isinstance(value, StopIteration) and exc.__cause__ is value:
-134 75 value.with_traceback(traceback)
-135 76 return False
-140 77 raise
-l 126 141
-142 83 if exc is not value:
-144 84 raise
-146 85 exc.with_traceback(traceback)
-147 86 return False
-l 142 149
-150 59 try:
-152 87 try:
-154 88 raise RuntimeError("generator didn't stop after throw()")
-l 153 156
-157 90 self.gen.close()
-l 157 158
-159 87 try:
-164 92 def _finish(self) -> bool:
-170 94 try:
-171 95 next(self.gen)
-l 171 172
-173 97 return False
-l 173 175
-176 94 try:
-178 98 try:
-180 99 raise RuntimeError("generator didn't stop")
-l 179 181
-182 101 self.gen.close()
-l 182 183
-184 98 try:
+54 44 class _GeneratorContextManager[T]:
+78 47 def __init__(self, gen: Generator[T, None, None]) -> None:
+81 48 self.gen = gen
+85 50 def __enter__(self) -> T:
+91 51 try:
+93 52 return next(self.gen)
+l 92 95
+97 54 raise RuntimeError("generator didn't yield") from None
+l 96 100
+101 51 try:
+106 56 def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
+114 58 if value is None:
+116 59 return self._finish()
+119 60 try:
+120 61 self.gen.throw(value)
+l 120 121
+122 66 return exc is not value
+l 122 124
+125 69 if exc is value:
+126 70 exc.with_traceback(traceback)
+127 71 return False
+131 75 if isinstance(value, StopIteration) and exc.__cause__ is value:
+133 76 value.with_traceback(traceback)
+134 77 return False
+139 78 raise
+l 125 140
+141 84 if exc is not value:
+143 85 raise
+145 86 exc.with_traceback(traceback)
+146 87 return False
+l 141 148
+149 60 try:
+151 88 try:
+153 89 raise RuntimeError("generator didn't stop after throw()")
+l 152 155
+156 91 self.gen.close()
+l 156 157
+158 88 try:
+163 93 def _finish(self) -> bool:
+169 95 try:
+170 96 next(self.gen)
+l 170 171
+172 98 return False
+l 172 174
+175 95 try:
+177 99 try:
+179 100 raise RuntimeError("generator didn't stop")
+l 178 180
+181 102 self.gen.close()
+l 181 182
+183 99 try:
 file contextlib.impl.cpp ../../stdlib/contextlib.py
+48 34 from snakehead_group_parts import group_size, rest_of
 file genexp_stop_consumer.cppm genexp_stop_consumer.py
 32 28 class H:
 64 8 @contextmanager
@@ -144,17 +148,17 @@ l 503 505
 519 85 hs = [H(0, "none"), H(1, how), H(2, how)]
 521 86 try:
 523 87 print(how, k, runs(k, hs, {H(0, "none"): 1}))
-l 522 529
-530 89 print(how, k, "stop")
+l 522 527
+528 89 print(how, k, "stop")
+l 528 529
+530 91 print(how, k, "runtime", e)
 l 530 531
-532 91 print(how, k, "runtime", e)
+532 93 print(how, k, "key")
 l 532 533
-534 93 print(how, k, "key")
-l 534 535
-541 94 z: float | None = next((x for x in [0.5] if x > 1), 4)
-557 95 print(z is None)
-f 492 558 78 main
-561 1 """A StopIteration that is not a generator expression's own: of what takes its elements (__hash__, __eq__,
+539 94 z: float | None = next((x for x in [0.5] if x > 1), 4)
+555 95 print(z is None)
+f 492 556 78 main
+559 1 """A StopIteration that is not a generator expression's own: of what takes its elements (__hash__, __eq__,
 565 98 main()
-f 562 566 1 <module>
+f 560 566 1 <module>
 570 1 """A StopIteration that is not a generator expression's own: of what takes its elements (__hash__, __eq__,

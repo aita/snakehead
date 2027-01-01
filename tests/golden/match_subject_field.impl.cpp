@@ -9,6 +9,7 @@
 // as after isinstance(x.e, A).
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -50,9 +51,9 @@ SNK_SMALL void Y::init_(X* x)
 }
 
 // L86: def go(self) -> int:
-Int Y::go()
+std::int64_t Y::go()
 {
-    SNK_DEF("go", 86, Int);
+    SNK_DEF("go", 86, std::int64_t);
 
     std::variant<A*, B*> subject = this->x->e;
     // L88: A()
@@ -69,7 +70,7 @@ Int Y::go()
                 py::init_rooted(py::make<B>(), "changed")});  SNK_GC();
         // L92: return len(self.x.e.s)
         SNK_REQUIRE(py::holds_member<1>(this->x->e, "field 'e' of 'X'", "B", "A|B"), 92);
-        return py::len((*std::get_if<1>(&this->x->e))->s);
+        return py::len((*std::get_if<1>(&this->x->e))->s).value();
     } else {
         // L94: print(self.x.e.s)
         SNK_REQUIRE(py::holds_member<1>(this->x->e, "field 'e' of 'X'", "B", "A|B"), 94);
@@ -200,8 +201,7 @@ Int pair(X* x, X* y)
 // match_subject_field.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Y>) y_obj, (py::stack<Y>) y_obj_1, (Int) go_1, (Int) go_2);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::stack<Y>) y_obj, (py::stack<Y>) y_obj_1);
 
     py::stack<Y> y_obj;  SNK_KEEP(y_obj);
     py::stack<Y> y_obj_1;  SNK_KEEP(y_obj_1);
@@ -236,10 +236,8 @@ void snk_h_top()
             SNK_CHECK(99);
     py::print(pair_1, pair_2, pair_3);  SNK_CHECK_GC(99);
     // L100: print(Y(a).go(), Y(b).go())
-    Int go_1 = py::init(y_obj.make(), match_subject_field::a)->go();
-            SNK_KEEP(go_1); SNK_CHECK_GC(100);
-    Int go_2 = py::init(y_obj_1.make(), match_subject_field::b)->go();
-            SNK_KEEP(go_2); SNK_CHECK_GC(100);
+    std::int64_t go_1 = py::init(y_obj.make(), match_subject_field::a)->go();  SNK_CHECK_GC(100);
+    std::int64_t go_2 = py::init(y_obj_1.make(), match_subject_field::b)->go();  SNK_CHECK_GC(100);
     py::print(go_1, go_2);  SNK_CHECK_GC(100);
 }
 

@@ -998,11 +998,11 @@ SNK_SMALL Int larger(Int a, Int b)
 }
 
 // L76: def range_list(n: int) -> list[int]:
-list<Int> range_list(Int n)
+list<Int> range_list(std::int64_t n)
 {
-    SNK_DEF("range_list", 76, list<Int>);  SNK_ROOTS((list<Int>) comp);
+    SNK_DEF("range_list", 76, list<Int>);
 
-    list<Int> comp = py::range_list(0, n, 1);  SNK_KEEP(comp); SNK_GC();
+    list<Int> comp = py::range_list(0, n, 1);  SNK_GC_WITH(comp);
     return comp;
 }
 

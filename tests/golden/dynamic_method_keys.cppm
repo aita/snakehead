@@ -28,7 +28,6 @@ export namespace snk::dynamic_method_keys {
 struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L7: def m(self):
     SNK_SMALL Int m();
@@ -36,19 +35,18 @@ struct A : Object {
     // L10: def n(self):
     SNK_SMALL Int n();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L25: class B:
 struct B : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L26: def m(self):
     SNK_SMALL Int m();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L14: def of_class(c, d):

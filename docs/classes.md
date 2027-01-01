@@ -9,7 +9,7 @@ pass over those parts.
 |---|---|
 | classes with one base, `super()`, abstract classes; several bases in dynamic code ([what is left](design/multiple-inheritance.md)) | several bases in typed code, metaclasses |
 | `@dataclass`, `@property`, `@classmethod`, `@staticmethod`, class attributes, `__slots__` | a property's deleter |
-| `__str__`, `__repr__`, `__eq__`, comparisons, arithmetic, `__len__`, `__getitem__`, `__call__`, `with` | `__setattr__`, `__del__`; `__getattr__` and `__init_subclass__` but in dynamic code |
+| `__str__`, `__repr__`, `__eq__`, comparisons, arithmetic, `__len__`, `__getitem__`, `__call__`, `with` | `__del__`; `__setattr__`, `__getattr__`, `__init_subclass__` and descriptors but in dynamic code |
 | exceptions of your own | printing an object that has no `__repr__` or `__str__` |
 
 <!-- from: examples/classes_tour.py -->
@@ -83,7 +83,8 @@ What follows is the full rules.
   twice (before this check the generated C++ failed to compile). An Enum's methods had the
   check already. A module's function defined twice at its top level is rejected the same way
   (`Decl.module_shape`), where in CPython the later def wins: mypy --strict rejects
-  it, and the compiler rejects what mypy --strict rejects (SPEC.md 3.1).
+  it, and the compiler rejects what mypy --strict rejects (SPEC.md 3.1). In dynamic code the later definition wins in both, as
+  in CPython, for classes too (`Syntax.Redefined`, `tests/vm/cases/dynamic_redefined.py`).
 - `a is b` and `a is not b` of two objects (of script or host classes, either maybe None) test
   that they are the same object (`snakehead::same_object`, the pointers compared; `__eq__` is
   not called), as CPython does. Between classes neither of which derives from the other it is
@@ -550,7 +551,8 @@ What follows is the full rules.
   - `cls.x = v` in a class method assigns the class's own constant where no class of the program derives from it
     (`Check.only_class`; `tests/cases/class_method_attributes.py`); of a class with one below it, and `D.x = v` of a constant that a base of `D` binds, an
     error: CPython would give the class an attribute of its own.
-  - A descriptor (a class with `__get__`, `__set__`, `__delete__` or `__set_name__`) is an error, as `__getattr__` is but in dynamic code: nothing would call it.
+  - A descriptor (a class with `__get__`, `__set__`, `__delete__` or `__set_name__`) is an error but in dynamic code (`syntax/descriptors.ml`,
+    `stdlib/_dyn_descriptors.py`), as `__getattr__` is: nothing would call it.
   - Reflection lists them as ClassVars; `getattr` with a computed name reads the numbers, and is
     the `TypeError` of row 18 for another value.
 - **`__slots__`** in a class body (`tests/cases/class_slots.py`): a tuple or a list of names written out, or one
@@ -656,6 +658,30 @@ What follows is the full rules.
   over the whole program).
 - Tuples print as CPython prints them (`(1, 'a')`, `(7,)`), and so do frozen value dataclasses.
 
+## Classes below a built-in type
+
+In dynamic code a class may derive from `dict`, `list`, `set`, `frozenset`, `int`, `float`, `str`, `bytes` or `tuple`
+(`Dynamic.builtin_bases`, `Syntax.New_method`; `tests/vm/cases/dynamic_below_*.py`):
+
+```python
+class Metres(int):
+    def __new__(cls, value, note=""):
+        self = super().__new__(cls, value)
+        self.note = note
+        return self
+```
+
+- Such a class derives from one of the library's that holds the value: `stdlib/_dyn_bases.py` has those of the containers,
+  `stdlib/_dyn_values.py` those of the values that never change. What the built-in type does is done with the value held, and gives a
+  plain one, as CPython's own methods do: `Metres(3) + 1` is an `int` unless the class has an `__add__`.
+- The runtimes know one by these bases (`snakehead::dyn::built_in_above`): `isinstance(x, int)` is True of it, and where typed code or
+  a built-in function takes an `int`, a `float`, a `str` or a `bytes`, it gets the value held.
+- The object is made as CPython makes it: `int.__new__` takes the class's arguments, whatever its `__init__` does, and a `__new__` of the
+  class's own passes on what it wants. An `__init__` that takes more than the value needs a `__new__` beside it, as in CPython.
+- Not yet: a built-in type that is not the last of several bases (`class C(int, Mixin)`; `class C(Mixin, int)` is supported),
+  `bytearray` and `bool`'s kin, `copy.copy()` and `pickle` of such an object, an `__iter__` of the class's own below a container, a
+  `__new__` below `dict`, `list` or `set`; in typed code none of them.
+
 ## Classes defined inside classes
 
 `class A: class B: ...` (`compiler/ocaml/src/syntax/nested.ml`; `tests/cases/nested_classes.py`,
@@ -672,9 +698,11 @@ dataclass, an exception, an Enum or a Flag, a Protocol, a TypedDict or a generic
   code `B` is a class attribute as well (`Dynamic.class_attrs`): `self.B`, `k.B` of any `k`, `getattr` and
   `hasattr` read it from the object, a subclass's own included. A typed module's inner class is not read this way
   from dynamic code: `k.B` is an AttributeError there and `hasattr(k, "B")` False.
-- **Not supported**, each an error: a class in the body of an Enum, a NamedTuple, a TypedDict, a Protocol or a generic
-  class; a NamedTuple in a class; an inner class with a private name (`__B`); `A.B = x`; `a.B` of an object that is not
-  the method's own; one name for the class and something else in the body; a class inside a function.
+- **What the bodies compute** runs in CPython's order in dynamic code, where the inner body and the outer one both do: what the inner one computes is
+  given where its statement was (`Syntax.Class_scopes.in_order`). In typed code two such bodies are an error.
+- **Not supported**, each an error: a class in the body of an Enum, a NamedTuple, a TypedDict or a Protocol, or of a generic
+  class whose type parameter it reads; an inner class with a private name (`__B`); `A.B = x`; `a.B` of an object that is not
+  the method's own; one name for the class and something else in the body.
 
 ## Classes defined inside functions
 
@@ -683,10 +711,35 @@ functions, methods and functions of functions, in typed and in dynamic code. The
 the function, by the name CPython calls it: `__qualname__` is `f.<locals>.C`.
 
 CPython makes a new class each time the statement runs; here it is one for all the calls, so `is` and `isinstance` take the classes of two
-calls for the same ([differences.md](differences.md)). A class of which more could be seen is an error at compile time: one that reads a
+calls for the same ([differences.md](differences.md)).
+
+**In dynamic code** a class may depend on the call: its methods read (or by `nonlocal` set) the function's variables, its body computes values
+(`xs = []`, a loop, a dataclass's default value), something stores its attributes, a function decorates it, or its statement is in an `if`,
+a loop, a `with` or a `try`. `compiler/ocaml/src/syntax/class_scopes.ml` leaves in the class of the module what is the same in each call, and puts
+the rest where the statement was. A variable that changes once the class has it is in a cell that both have (`syntax/cells.ml`). Such a class is one of two:
+
+- **It is only made and asked for in the function** (`C(...)`, `isinstance(x, C)`, `type(x) is C`, `C.f`, a base of another such class), and what it has of the call
+  is variables alone. Each object then has the variables of the call it was made in, a hidden first argument of `__init__`; the function may run any number of times, and
+  an object of one call is no instance of another call's class, as in CPython. So a decorator that gives `Wrap(f)` works.
+- **Any other**: the class itself is a value (`return C`), has a computed body, a decorator, `__new__`, `__slots__`, a static or class method that
+  reads the variables, or a base such as an exception. What it reads is in variables of the module. A second run of its statement would make another class with
+  other values, so it is a `TypeError` that says so ("... is made a second time, with other values"), unless what the class reads is the same as before.
+
+A class that does not depend on the call has neither, and may be made any number of times. Of an object of the first kind, `type(x)(...)` outside the class's methods is a
+`TypeError`, and the count in the error of a wrong number of arguments is one higher. A dataclass's computed default value of a class without a hash is
+CPython's `ValueError`; to know it, the class statement calls the value's `__hash__`, which CPython does not. Cases: `tests/vm/cases/dynamic_function_class*.py`,
+`tests/expect/dynamic/function_class_twice.py`.
+
+Errors at compile time in dynamic code: a base that is a variable of the function; a body that computes `__slots__` or another special name,
+or has a `del`, a method given another name (`g = f`) (but a special one, `__radd__ = __add__`) or a name that it may leave without a value; `x = x`, where CPython reads
+the module's `x`; an Enum or a NamedTuple with a computed value.
+
+**In typed code** a class of which more than `is` could be seen is an error at compile time: one that reads a
 variable of the function, whose body computes a value (`xs = []`, a call; a dataclass's `field()` may), or whose own attributes the
 function stores (`C.n += 1`). So are: a class in an `if`, a loop, a `with` or a `try` of the function; an Enum, a NamedTuple, a TypedDict or a Protocol; type parameters; a
-class inside the class; a base that the module defines after the function; and the class's name used for anything else in the function.
+class inside the class; and the class's name used for anything else in the function.
+
+In both, so is a base that the module defines after the function.
 
 ## Runtime type information
 

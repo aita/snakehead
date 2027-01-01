@@ -108,7 +108,7 @@ file _snakehead_heap.impl.cpp ../../stdlib/_snakehead_heap.py
 77 58 return HeapInfo(_live_bytes(), _used_bytes(), _collections(), _shared_bytes(), _shared_collections(),
 file gc_threads.cppm gc_threads.py
 0 50 main()
-29 11 class Node:
+30 11 class Node:
 file gc_threads.impl.cpp gc_threads.py
 0 50 main()
 30 12 def __init__(self, n: int) -> None:
@@ -118,36 +118,36 @@ file gc_threads.impl.cpp gc_threads.py
 42 23 for i in range(30000):
 45 24 with lock:
 48 25 shared.append(Node(i))
-50 26 if len(shared) > 50:
-51 27 shared.clear()
-l 47 53
-55 24 with lock:
-58 28 with lock:
-61 29 seen.append(gc.isenabled())
-62 30 seen.append(heap_info().collections == before)
-l 60 64
-66 28 with lock:
-f 37 67 21 work
-70 33 def main() -> None:
-74 34 gc.disable()
-75 35 cycles = heap_info().shared_collections
-76 36 threads = [threading.Thread(target=work) for _ in range(3)]
-95 37 for t in threads:
-97 38 t.start()
-99 39 for t in threads:
-101 40 t.join()
-104 41 print(seen, heap_info().shared_collections == cycles)
-106 42 before = heap_info().collections
-107 43 gc.collect()
-109 44 print(heap_info().collections > before, len(shared) <= 50, gc.isenabled())
-113 45 gc.enable()
-114 46 print(gc.isenabled())
-f 71 115 33 main
-118 2 """gc.disable() holds the collections of every thread off, gc.collect() makes one of what they share."""
-124 16 shared: list[Node] = []
-125 17 lock = threading.Lock()
-128 18 seen: list[bool] = []
-f 119 129 1 <module>
-133 2 """gc.disable() holds the collections of every thread off, gc.collect() makes one of what they share."""
-149 33 def main() -> None:
-154 50 main()
+49 26 if len(shared) > 50:
+50 27 shared.clear()
+l 47 52
+54 24 with lock:
+57 28 with lock:
+60 29 seen.append(gc.isenabled())
+61 30 seen.append(heap_info().collections == before)
+l 59 63
+65 28 with lock:
+f 37 66 21 work
+69 33 def main() -> None:
+73 34 gc.disable()
+74 35 cycles = heap_info().shared_collections
+75 36 threads = [threading.Thread(target=work) for _ in range(3)]
+94 37 for t in threads:
+96 38 t.start()
+98 39 for t in threads:
+100 40 t.join()
+103 41 print(seen, heap_info().shared_collections == cycles)
+105 42 before = heap_info().collections
+106 43 gc.collect()
+108 44 print(heap_info().collections > before, len(shared) <= 50, gc.isenabled())
+112 45 gc.enable()
+113 46 print(gc.isenabled())
+f 70 114 33 main
+117 2 """gc.disable() holds the collections of every thread off, gc.collect() makes one of what they share."""
+123 16 shared: list[Node] = []
+124 17 lock = threading.Lock()
+127 18 seen: list[bool] = []
+f 118 128 1 <module>
+132 2 """gc.disable() holds the collections of every thread off, gc.collect() makes one of what they share."""
+148 33 def main() -> None:
+153 50 main()

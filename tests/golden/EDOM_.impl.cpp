@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module EDOM_;
@@ -14,16 +15,15 @@ import snakehead;
 namespace snk::EDOM_ {
 
 namespace py = snakehead;
-using py::Int;
 
 // L6: def __init__(self, n: int) -> None:
-SNK_SMALL void Err::init_(Int n)
+SNK_SMALL void Err::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L1: def code() -> int:
-SNK_SMALL Int code()
+SNK_SMALL std::int64_t code()
 {
     return 2;
 }

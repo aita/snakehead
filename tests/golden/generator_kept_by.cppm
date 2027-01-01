@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -177,20 +178,20 @@ struct numbers final : Generator<Int, py::NoneType, py::NoneType> {
 namespace snk::generator_kept_by {
 
 // L8: @cache def cached(n: int) -> Iterator[int]:
-SNK_SMALL Iterator<Int>* _decorated_cached(Int n);
+SNK_SMALL Iterator<Int>* _decorated_cached(std::int64_t n);
 
 }  // namespace snk::generator_kept_by
 
 export namespace snk::generator_kept_by {
 
 // L8: e def cached(n: int) -> Iterator[int]:
-Iterator<Int>* snk_h_cached_cached(Int snk_h_how, Int n);
+Iterator<Int>* snk_h_cached_cached(std::int64_t snk_h_how, std::int64_t n);
 
 // L8: def cached(n: int) -> Iterator[int]:
-Iterator<Int>* snk_h_value_cached(Int n);
+Iterator<Int>* snk_h_value_cached(std::int64_t n);
 
 // L8: def cached(n: int) -> Iterator[int]:
-SNK_SMALL Iterator<Int>* cached(Int n);
+SNK_SMALL Iterator<Int>* cached(std::int64_t n);
 
 // L8: def cached(n: int) -> Iterator[int]:
 ::snk::functools::CacheInfo* snk_h_info_cached();

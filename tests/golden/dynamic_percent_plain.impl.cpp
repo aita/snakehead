@@ -189,12 +189,12 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Shown::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Shown::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Shown, "Shown", "__main__");
+const py::GcType Shown::gc_type{sizeof(Shown), nullptr, nullptr, false, 0, &Shown::descriptor};
+const py::Descriptor Shown::descriptor{"Shown", nullptr, &Shown::gc_type, "__main__",
+        py::type_id("__main__", "Shown"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Shown>};
 // the names of class Shown for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Method snk_dyn_Shown_methods_[] = {
     {"__str__", nullptr, 0,
@@ -202,8 +202,7 @@ static const py::dyn::Method snk_dyn_Shown_methods_[] = {
          return py::box(static_cast<Shown*>(o)->str_()); }},
 };
 static const py::dyn::ClassTable snk_dyn_Shown_{&Shown::descriptor, nullptr, 0,
-        snk_dyn_Shown_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Shown*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Shown_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Shown>())); }, "Shown", 0, nullptr, 0,
         &py::dyn::clone_object<Shown>};

@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -107,7 +108,7 @@ struct lambda_closure_7 {
 };
 
 // L52: def st(d: list[list[int]]) -> int:
-Int st(list<list<Int>> d);
+std::int64_t st(list<list<Int>> d);
 
 // L64: def g() -> int:
 struct g_closure_8 {

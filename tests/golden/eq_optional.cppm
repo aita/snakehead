@@ -7,6 +7,7 @@
 // == and != of objects that may be None, whose class defines an __eq__.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -27,12 +28,12 @@ export namespace snk::eq_optional {
 struct T : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     static constexpr bool snk_reflects_eq_ = true;  
             // (snakehead::py_eq: CPython's reflected operand)
 
     // L8: def __init__(self, n: int = 0) -> None:
-    SNK_SMALL void init_(Int n = 0);
+    SNK_SMALL void init_(std::int64_t n = 0);
 
     // L11: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(T* other);
@@ -76,7 +77,7 @@ struct Holder : Object {
 };
 
 // L38: def make(n: int) -> T | None:
-SNK_SMALL T* make(Int n);
+SNK_SMALL T* make(std::int64_t n);
 
 // L45: def compare(x: T | None, y: T | None, u: U | None) -> None:
 void compare(T* x, T* y, U* u);

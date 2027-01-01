@@ -153,7 +153,29 @@ wrote. `native = true` in `[load]` makes a build where they are not supported an
 the two are close, 2.4 and 1.2 s. `-rdynamic` makes the program 10% larger
 (34.8 to 38.2 MB, with debug information).
 
-On the VM, against the one that loads bytecode alone: its size is 15.1 MB for 13.4, its start 2.96 ms for 2.83, and `bench/vm_jit` takes 0.97 of the time with the JIT and 0.96 without on average (raising an exception of the program's own: `own` 6.2 ms for 5.7, `cleanup` 10.9 for 10.5). A call of a function of a library from the program is 119 ns, of a bytecode module's 11, CPython's 34; an iteration of a loop in the module 3.6 ns for 7.5. Where typed code of the program makes the call in a loop (`m.f(i)`, `m` an `Any`), it is 177 ns for a library, 215 for bytecode. So a library pays where a call does some work.
+On the VM, against the one that loads bytecode alone: its size is 15.1 MB for 13.4, its start 2.96 ms for 2.83, and `bench/vm_jit` takes 0.97 of the time with the JIT and 0.96 without on average (raising an exception of the program's own: `own` 6.2 ms for 5.7, `cleanup` 10.9 for 10.5). An iteration of a loop in the module is 3.6 ns for 7.5.
+
+**A call by the module's name** (`m.f(i)` in a loop, `m` an `Any`; `bench/loading/calls.py`, ns an iteration with the loop, on another machine; CPython 43 to 44, `g(i)` with `g = m.f` 41):
+
+| program | module | before | now | `g(i)`, before | now |
+|---|---|---|---|---|---|
+| on the VM | library | 97 | 32 | 54 | 24 |
+| on the VM | bytecode | 116 | 18 | 8 | 8 |
+| compiled, release | library | 48 | 10 | 7 | 7 |
+| compiled, release | bytecode | 193 | 29 to 37 | 103 | 26 to 34 |
+
+CPython's loop alone is 28 of its 43, compiled code's 0.5 and the VM's 1.6: of the call by itself CPython's 15 is still less than the 30 of a library on the VM and of bytecode in a compiled program.
+
+What it was made of, and what became of it:
+
+- **The name was looked up at each call**, by its text among the module's (18 ns on the VM, 30 to 50 in a compiled program, where each time a new function object was made). The function is now kept
+  by the module and the place of the name in the code (`Callee`, `runtime/vm/dynamic.inc`; `border::Hooks::callee` for compiled code). No function of a module can be replaced (section 9, 10), so it holds until the
+  module's code runs again.
+- **The arguments went through a list on the heap**, and on the VM the callee ran in a dispatch loop of its own (80 ns). The caller's loop pushes the frame now, and for a library `call_compiled` calls the function's own code.
+- **Into the VM from compiled code** the call entered as from a host, with a `setjmp`, and asked at each call how the function takes its arguments (70 ns). Under the program's own `main`, where a fatal error ends the process, it
+  needs no entry; the function object says how it is called (`VmFunction::how`). What remains is the registers' and the recursion's bookkeeping, and the way in and out of the dispatch loop.
+
+**With keywords** (`m.f(i, b=1)`) the binding by name remains: 76 ns on the VM for bytecode, 140 for a library, 170 and 100 in a compiled program, CPython 52. Not done yet.
 
 **Not there yet**, each with an error that says so:
 

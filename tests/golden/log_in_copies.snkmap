@@ -168,36 +168,36 @@ l 650 651
 710 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
 719 185 _made: Final[list[_BuiltIn]] = []
 file log_in_copies.cppm log_in_copies.py
-29 8 class Out:
-40 15 def inner(x: int) -> None:
+30 8 class Out:
+41 15 def inner(x: int) -> None:
 file log_in_copies.impl.cpp log_in_copies.py
-29 9 def write(self, s: str, /) -> int:
-34 10 print(s[s.index('"msg"'):], end="")
-36 11 return len(s)
-f 30 37 9 write
-39 15 def inner(x: int) -> None:
-43 16 r = fn(x)
-44 17 log.info("called", r=r)
-f 40 55 15 inner
-58 14 def deco(fn: Callable[[int], int]) -> Callable[[int], None]:
-62 15 def inner(x: int) -> None:
-63 18 return inner
-f 59 64 14 deco
-71 21 @deco
-73 23 return x + 1
-81 21 @deco
-85 16 r = fn(x)
-87 17 log.info("called", r=r)
-f 82 98 21 inner
-105 26 @deco
-107 28 return x + 2
-115 26 @deco
-119 16 r = fn(x)
-121 17 log.info("called", r=r)
-f 116 132 26 inner
-135 5 from snakehead import log
-142 31 log.configure(sink=log.Json(Out()))
-148 32 one(1)
-149 33 two(1)
-f 136 150 1 <module>
-154 5 from snakehead import log
+30 9 def write(self, s: str, /) -> int:
+35 10 print(s[s.index('"msg"'):], end="")
+37 11 return len(s)
+f 31 38 9 write
+40 15 def inner(x: int) -> None:
+44 16 r = fn(x)
+45 17 log.info("called", r=r)
+f 41 56 15 inner
+59 14 def deco(fn: Callable[[int], int]) -> Callable[[int], None]:
+63 15 def inner(x: int) -> None:
+64 18 return inner
+f 60 65 14 deco
+72 21 @deco
+74 23 return x + 1
+82 21 @deco
+86 16 r = fn(x)
+88 17 log.info("called", r=r)
+f 83 99 21 inner
+106 26 @deco
+108 28 return x + 2
+116 26 @deco
+120 16 r = fn(x)
+122 17 log.info("called", r=r)
+f 117 133 26 inner
+136 5 from snakehead import log
+143 31 log.configure(sink=log.Json(Out()))
+149 32 one(1)
+150 33 two(1)
+f 137 151 1 <module>
+155 5 from snakehead import log

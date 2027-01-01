@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module comp_nested;
@@ -21,7 +22,7 @@ using py::Int, py::list;
 export namespace snk::comp_nested {
 
 // L3: def size(xs: list[int]) -> int:
-SNK_SMALL Int size(list<Int> xs);
+SNK_SMALL std::int64_t size(list<Int> xs);
 
 // L7: def main() -> None:
 void main();

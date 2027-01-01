@@ -11,12 +11,17 @@
 //         (compiler/ocaml/src/syntax/twins.ml); the others are
 // the typed module's, which take Anys as they are.
 //
-// The docstrings and the shape of the loops are from CPython 3.14's Doc/library/itertools.rst and
+// Each is a class, as in CPython: what it is over is asked for its iterator when it is made, and an
+//         exception of it or of a function
+// leaves the object as it was, so that the next next() goes on, where a generator would be over.
+//
+// The docstrings and what each __next__ does are from CPython 3.14's Doc/library/itertools.rst and
 // Modules/itertoolsmodule.c. Copyright (c) 2001 Python Software Foundation; All Rights Reserved.
 //         Used under the PSF License
 // Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
 module;
 
+#include <tuple>
 #include "snakehead/check.hpp"
 
 export module _dyn_itertools;
@@ -26,74 +31,54 @@ import snakehead;
 namespace snk::_dyn_itertools {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Generator, py::Iterator;
+using py::Any, py::Object;
 
 }  // namespace snk::_dyn_itertools
 
 export namespace snk::_dyn_itertools {
 
+// L357: class starmap:
+// Return an iterator whose values are returned from the function evaluated with an argument tuple
+//         taken from the given sequence.
+struct starmap : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any _snk_items{};
+    Any _snk_function{};
+    Any _snk_it{};
+    Any dyn_attrs_{};
+
+    // L360: def __init__(self, function, iterable, /):
+    SNK_SMALL void init_(Any function, Any iterable);
+
+    // L365: def __iter__(self):
+    SNK_SMALL Any snk_u_ZuZuiter_Zu();
+
+    // L368: def __next__(self):
+    Any snk_u_ZuZunext_Zu();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
 inline Any _missing{};
+inline Any _nothing{};
 
 }  // namespace snk::_dyn_itertools
 
 namespace snk::_dyn_itertools {
 
-// L246: def _starred(function, iterable):
-// A generator: a state machine on the heap; `state` says where next() resumes.
-struct _starred final : Generator<Any, Any, Any> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    static constexpr bool handles_exc = false;
-    static constexpr bool holds_exc = true;
-    void close_dropped() override { py::close_generator(this); }
-    Any function;
-    Any iterable;
-    Any args;
-    Any value;
-    Any _dyn_args_247_4;
-    Iterator<Any>* tmp_1 = nullptr;
-    bool returning = false;
-    Iterator<Any>* generator_1 = nullptr;
-    int tstate_1 = 0;
-    BaseException* hexc_1 = nullptr;
-
-    _starred(Any function, Any iterable);
-
-    // L247: for: the body, to its next yield (false when it ends)
-    bool body_1(Any& out);
-
-    // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Any& out);
-
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
-
-    // The next value into `out`, or false when the generator is finished.
-    bool next(Any& out) override;
-
-    // Lets go of the exceptions it kept, when it has finished.
-    void snk_h_release();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L22: def _starmap(function: Any, iterable: Any, /) -> Any:
+// L25: def _starmap(function: Any, iterable: Any, /) -> Any:
 SNK_SMALL Any _starmap(Any function, Any iterable);
 
 }  // namespace snk::_dyn_itertools
 
 export namespace snk::_dyn_itertools {
 
-// L241: def starmap(function, iterable, /):
-// Return an iterator whose values are returned from the function evaluated with an argument tuple
-//         taken from the given sequence.
-Any starmap(Any function, Any iterable);
-
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, _missing);
+    py::trace(tracer, _nothing);
 }
 
 // ../../stdlib/_dyn_itertools.py's top, which the initialisation runs.

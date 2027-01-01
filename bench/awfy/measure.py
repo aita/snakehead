@@ -5,9 +5,9 @@
                                  [--engines NAME ...] [--tree DIR] [--before DIR]
 
 The 14 programs are https://github.com/smarr/are-we-fast-yet at a pinned commit, fetched into a cache
-outside the repository (bench/fetch.py). Snakehead builds copies of the Python files with two
-changes: the line `# snakehead: dynamic` on top, and in run.py an import of the program in place of
-`__import__(name)`. Every other engine runs the files as they are: PyPy (PYPY, or pypy3 on PATH),
+outside the repository (bench/fetch.py). Snakehead builds them with --dynamic, as they are but for one edit of the
+harness that it cannot do without (bench/originals.py says which and why; its columns bear the mark †): an import of the
+program in place of `__import__(name)`. Every other engine runs the files as they are: PyPy (PYPY, or pypy3 on PATH),
 CPython (the interpreter that runs this script), node, java, C++ (clang++ -O3 -flto) and ruby, those
 the machine has. node, java, C++ and ruby run the suite's own programs in those languages.
 
@@ -19,8 +19,8 @@ longer: they check no smaller count but tiny ones), and are ones whose result th
 program that does not build, fails or gives a wrong result has a word in the table and the reason
 below it. --before measures a second checkout of Snakehead in the same turns.
 
-Snakehead runs in more ways, each an engine of its own: `typed`, the program with type hints (typed.py),
-where there is one; `no-bigint`, without hints and with int = "native", whose ints are 64 bits and wrap, so a
+Snakehead runs in more ways, each an engine of its own: `typed`, the program with type hints
+added and nothing else changed (typed.py, hints.json), where there is one; `no-bigint`, without hints and with int = "native", whose ints are 64 bits and wrap, so a
 program that computes with larger ones "needs big ints"; `VM with JIT` and `VM`, the register VM with and
 without its JIT. The slow ones run a program once where an iteration is longer than --seconds.
 """
@@ -40,6 +40,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "bench"))
 import fetch  # noqa: E402
+import originals  # noqa: E402
 import typed  # noqa: E402
 
 OUT = ROOT / "build" / "awfy"
@@ -54,7 +55,6 @@ JITS = ("PyPy", "node", "java", "VM with JIT")
 ENGINES = ["Snakehead", "before", "typed", "no-bigint", "VM with JIT", "VM", "PyPy", "CPython", "node", "java", "C++", "ruby"]
 RATIOS = [("Snakehead", "PyPy"), ("Snakehead", "node"), ("Snakehead", "typed"), ("typed", "C++"), ("Snakehead", "before")]
 RUNTIME = re.compile(r"^\w+: iterations=1 runtime: (\d+)us$", re.M)
-LOAD = '    module = __import__(name.lower())\n    return getattr(module, name)\n'
 TIMEOUT = 300
 
 
@@ -98,23 +98,20 @@ class Suite:
         tools = {"node": ["node"], "java": ["java", "javac"], "C++": ["clang++"], "ruby": ["ruby"]}
         return fetch.pypy() is not None if engine == "PyPy" else all(shutil.which(t) for t in tools.get(engine, []))
 
-    def dynamic_copy(self, name: str, engine: str) -> Path:
-        """The Python files as Snakehead builds them, for one program."""
+    def copy(self, name: str, hints: bool, copy: Path) -> Path:
+        """The Python files as Snakehead builds them, for one program: the suite's, with type hints or without, and the one
+        edit of originals.CHANGES in run.py. Each file is compared with its original before it is written."""
         source = self.at / "Python"
-        copy = OUT / "source" / engine / name
         shutil.rmtree(copy, ignore_errors=True)
-        if engine == "typed":
-            typed.write(name, source, copy)
-            return copy / "harness.py"
+        of = typed.programs()[name] if hints else {}
         for path in source.rglob("*.py"):
-            text = path.read_text(encoding="utf-8")
-            if path == source / "run.py":
-                if text.count(LOAD) != 1:
-                    raise SystemExit("run.py does not load the program as this script expects")
-                text = text.replace(LOAD, f"    from {name.lower()} import {name}\n\n    return {name}\n")
-            to = copy / path.relative_to(source)
+            file = path.relative_to(source).as_posix()
+            original = path.read_text(encoding="utf-8")
+            text = typed.hinted(original, of[file]) if file in of else original
+            originals.same(original, text, f"{name}'s {file}")
+            to = copy / file
             to.parent.mkdir(parents=True, exist_ok=True)
-            to.write_text("# snakehead: dynamic\n" + text, encoding="utf-8")
+            to.write_text(originals.changed(text, "are-we-fast-yet/run.py", name) if file == "run.py" else text, encoding="utf-8")
         return copy / "harness.py"
 
     def build(self, engine: str, name: str) -> list[str]:
@@ -122,8 +119,8 @@ class Suite:
         if engine in self.snakehead:
             if engine == "typed" and name not in typed.programs():
                 raise Failed("", "")
-            out, source = OUT / engine.lower().replace(" ", "-") / name, self.dynamic_copy(name, engine)
-            run(self.snakehead[engine].build(source, out), "does not build", ROOT)
+            out, source = OUT / engine.lower().replace(" ", "-") / name, self.copy(name, engine == "typed", OUT / "source" / engine / name)
+            run(self.snakehead[engine].build(source, out, "--dynamic"), "does not build", ROOT)
             return [*self.snakehead[engine].command(source, out), name]
         if engine in ("PyPy", "CPython"):
             return [(fetch.pypy() or "") if engine == "PyPy" else sys.executable, "-B", str(self.at / "Python" / "harness.py"), name]
@@ -207,7 +204,7 @@ def main() -> int:
         if e in trees:
             print(f"{e}: {fetch.version(trees[e])}. ", end="")
     print(f"{fetch.machine()}. are-we-fast-yet {COMMIT[:12]}. Milliseconds an iteration, the fastest.\n")
-    head = ["program", "inner", *engines]
+    head = ["program", "inner", *(e + (originals.MARK if e in fetch.WAYS else "") for e in engines)]
     ratios = [(x, y) for x, y in RATIOS if {x, y} <= set(engines)]
     head += [f"{x} / {y}" for x, y in ratios]
     print("| " + " | ".join(head) + " |\n|---" + "|---:" * (len(head) - 1) + "|")
@@ -219,6 +216,7 @@ def main() -> int:
         logs = [math.log(best[n, x] / best[n, y]) for n in a.only if (n, x) in best and (n, y) in best]
         if logs:
             print(f"\n{x} / {y}, geometric mean of {len(logs)} programs: {math.exp(sum(logs) / len(logs)):.2f}")
+    print(f"\n{originals.MARK} {originals.CHANGES['are-we-fast-yet/run.py'].why}")
     print("\nThe most memory of a process of five iterations, MB:\n\n| program | " + " | ".join(engines) + " |\n|---" + "|---:" * len(engines) + "|")
     for n in a.only:
         print(f"| {n} | " + " | ".join(f"{m:.1f}" if (m := memory[n].get(e)) is not None else "" for e in engines) + " |")

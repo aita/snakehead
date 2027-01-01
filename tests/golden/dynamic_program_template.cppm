@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::dynamic_program_template {
 
 namespace py = snakehead;
-using py::Any, py::Object, py::tuple_of;
+using py::Any, py::Object, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_program_template
 
@@ -31,20 +31,19 @@ struct Template : Object {
     Any tokens{};
     std::int64_t pos{};
     Any root{};
-    Any dyn_attrs_{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L6: def __init__(self, src):
-    SNK_SMALL void init_(Any src);
+    SNK_SMALL void init_(str src);
 
     // L7: def parse(self, *ends):
-    Any parse(tuple_of<Any> _dyn_ends);
+    Any parse(tuple_of<Any> ends);
 
     // L23: def value(self, e, ctx):
     Any value(Any e, Any ctx);
 
     // L30: def render(self, ctx, nodes=None):
-    Any render(Any ctx, Any nodes = Any());
+    str render(Any ctx, Any nodes = Any());
 
     void trace_fields(py::Tracer& t) const;
 };

@@ -3,12 +3,10 @@ module dynamic_beside_any (dynamic_beside_any.py)
 imports heapq random _dyn_heapq _dyn_random _enum
 def noise() -> str: may raise ValueError, RecursionError; may allocate
 class Colour(_enum.Enum): heap
-  def twice() -> int: may raise AttributeError, TypeError; may allocate
+  def twice() -> int: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 class Mixed(_enum.Enum): heap
 class Pair(_enum.Enum): heap
-  field x: int
-  field y: int
-  def __init__(member_name_: Any, member_value_: Any, x: int, y: int) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes member_name_, member_value_, x, y
+  def _init_Pair(x: Any, y: Any) -> None: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, x, y
 def colours() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
 class Job: heap
   field n: int
@@ -36,4 +34,4 @@ def given(xs: list[int]) -> None: may raise TypeError, AttributeError, ValueErro
 def Countdown___iter__(self: Countdown) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; may allocate; escapes self
 def $init() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError, BaseException, MemoryError; may allocate
 def $start() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError, BaseException, MemoryError; may allocate
-cpp-interface 293f22b2f1a49d3fd472a1293caa10da
+cpp-interface 2d017cb66a94488fdc1603943e337e5f

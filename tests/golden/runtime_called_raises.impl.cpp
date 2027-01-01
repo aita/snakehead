@@ -32,9 +32,9 @@ str K::str_()
 }
 
 // L13: def __init__(self, n: int, bad: bool = False) -> None:
-SNK_SMALL void K::init_(Int n, bool bad)
+SNK_SMALL void K::init_(std::int64_t n, bool bad)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
     this->bad = bad;
 }
 
@@ -172,10 +172,10 @@ SNK_SMALL bool has(list<K*> ks, K* k)
 // L70: def text(ks: list[K]) -> str:
 SNK_SMALL str text(list<K*> ks)
 {
-    SNK_DEF("text", 70, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("text", 70, str);
 
     // L71: return f"<{ks}>"
-    str value_1 = py::format("<", ks, ">");  SNK_KEEP(value_1); SNK_CHECK_GC(71);
+    str value_1 = py::format("<", ks, ">");  SNK_CHECK(71); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -351,7 +351,7 @@ void main()
         for (; i < i_end_1; i++) {  SNK_GC();
             bool continuing = false;
             SNK_TRY {
-                d.set(py::init(py::make<K>(), py::small(i), i == 1), i);  SNK_CHECK(153);
+                d.set(py::init(py::make<K>(), i, i == 1), i);  SNK_CHECK(153);
             } SNK_EXCEPT(Bad, e) {
                 py::print(i, py::text_of_exception(e));  SNK_CHECK(155);
                 continuing = true;

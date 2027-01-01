@@ -9,6 +9,7 @@
 //         result, a comparison.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module none_only_variable;
@@ -18,14 +19,14 @@ import snakehead;
 namespace snk::none_only_variable {
 
 namespace py = snakehead;
-using py::Int, py::none;
+using py::none;
 
 constexpr const char* snk_file_ = "none_only_variable.py";
 
 // L8: def __init__(self, n: int, link: 'Node | None') -> None:
-SNK_SMALL void Node::init_(Int n, Node* link)
+SNK_SMALL void Node::init_(std::int64_t n, Node* link)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
     this->link = link;
 }
 

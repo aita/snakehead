@@ -1,13 +1,13 @@
 snakehead-sourcemap 1
 file frame_reuse_shapes.cppm frame_reuse_shapes.py
-28 6 class Acc:
-41 12 class Sub(Acc):
-53 20 class V:
-63 26 class Pair:
-76 65 class Guard:
-91 158 def gen(n: int) -> Iterator[int]:
-162 169 def step(k: int) -> int:
-170 174 get: Callable[[], int] = lambda: a.n
+29 6 class Acc:
+42 12 class Sub(Acc):
+54 20 class V:
+64 26 class Pair:
+77 65 class Guard:
+92 158 def gen(n: int) -> Iterator[int]:
+163 169 def step(k: int) -> int:
+171 174 get: Callable[[], int] = lambda: a.n
 file frame_reuse_shapes.impl.cpp frame_reuse_shapes.py
 28 7 def __init__(self, n: int, big: list[int]) -> None:
 30 8 self.n = n

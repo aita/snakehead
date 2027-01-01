@@ -54,10 +54,10 @@ struct Node : Object {
 struct Key : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L29: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L32: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Key* other);
@@ -96,7 +96,7 @@ struct Store : Object {
     Int count{};
     fn<Int()> call{};
 
-    void init_(Int k);
+    void init_(std::int64_t k);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -108,7 +108,7 @@ inline list<Store*> STORES = list<Store*>::of_object(nullptr);
 SNK_SMALL Node* pair(Int n);
 
 // L59: def churn(n: int) -> int:
-Int churn(Int n);
+Int churn(std::int64_t n);
 
 // L70: def step() -> int:
 struct step_closure_0 {
@@ -124,7 +124,7 @@ fn<Int()> counter(Int start);
 
 // L80: def change(s: Store, i: int, k: int) -> int:
 // One change of each kind; what goes out is kept and looked at after.
-Int change(Store* s, Int i, Int k);
+std::int64_t change(Store* s, std::int64_t i, Int k);
 
 // L142: def work(k: int, bad: list[int]) -> None:
 void work(Int k, list<Int> bad);

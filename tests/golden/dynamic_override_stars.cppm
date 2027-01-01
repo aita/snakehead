@@ -28,12 +28,11 @@ export namespace snk::dynamic_override_stars {
 struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L7: def label(self, end="."):
     SNK_SMALL str label(str end = ".");
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L11: class D(A):

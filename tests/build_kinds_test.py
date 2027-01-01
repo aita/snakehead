@@ -41,7 +41,7 @@ FORM = {"native": ["--native"], "bytecode": ["--vm"], "bundle": ["--vm", "--stan
 
 # (the program, its arguments)
 PROGRAMS: list[tuple[str, list[str]]] = [("tests/cases/closures.py", []), ("tests/cases/formatting.py", []), ("tests/cases/notices.py", []),
-            ("tests/corpus/paths.py", []), ("tests/modules/zoo/zoo.py", [])]
+            ("tests/corpus/paths.py", []), ("tests/modules/zoo/zoo.py", []), ("tests/modules/samenames/samenames.py", [])]
 
 # (tests/vm/cases, of --vm-cases: what a system or its C library can make different)
 VM_CASES = ("basics", "classes", "containers", "errors", "fixed_width", "generator_gc", "generators", "int_big",
@@ -553,7 +553,7 @@ def main() -> int:
     require_oracle("tests/build_kinds_test.py")
     kinds = args.kind or list(DEFAULT)
     shvm = args.shvm
-    on_vm = any(k in ON_VM for k in kinds)
+    on_vm = any(k in ON_VM or k == "wasm" for k in kinds)   # (wasm: `snakehead run` of its programs is of the VM)
     if shvm is None and on_vm:
         # (a directory of its own: the CI runs vm_test.py at the same time)
         r = subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py"), "--ship", "-o", str(ROOT / "build" / "vm-kinds")], capture_output=True, text=True)

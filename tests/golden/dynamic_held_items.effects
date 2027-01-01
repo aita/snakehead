@@ -1,0 +1,9 @@
+Holder.__init__: noraise; noalloc
+Holder.fill: noraise; may allocate: line 13 allocates a list
+Holder.row: may raise IndexError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 17 runs a dynamic operation, which may do anything
+Holder.$ov200_row: may raise IndexError, TypeError; noalloc
+Holder.name: may raise TypeError, KeyError, RuntimeError, AttributeError, ValueError, IndexError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError; may allocate: line 20 allocates a list
+either: may raise IndexError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 24 calls Holder.row, which runs a dynamic operation, which may do anything (line 17)
+main: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 28 allocates a Holder object (its field rows is a list[list[float | int]] | None)
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 41 calls main, which allocates a Holder object (its field rows is a list[list[float | int]] | None) (line 28)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 41 calls $init, which calls main, which allocates a Holder object (its field rows is a list[list[float | int]] | None) (line 28)

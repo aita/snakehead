@@ -2511,6 +2511,10 @@ class Decimal:
             n = _to_int(self._int[:self._exp] or "0")
         return -n if self._sign else n
 
+    def __trunc__(self) -> int:
+        """Converts self to an int, truncating if necessary."""
+        return int(self)
+
     def as_integer_ratio(self) -> tuple[int, int]:
         """Express a finite Decimal instance in the form n / d."""
         if self._special:

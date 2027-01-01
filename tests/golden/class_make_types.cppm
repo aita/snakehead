@@ -167,7 +167,7 @@ struct Listed : Tag {
 
     // L51: def __init__(self, value: list[int], animal: Animal | None = None, scale: int = 1) ->
     //         None:
-    SNK_SMALL void init_(list<Int> value, Animal* animal = nullptr, Int scale = 1);
+    SNK_SMALL void init_(list<Int> value, Animal* animal = nullptr, std::int64_t scale = 1);
 
     // L50: class Listed(Tag):
     Tag* snk_h_new_0_Tag_1(std::variant<Int, str, std::monostate> snk_h_maker_arg0) override;

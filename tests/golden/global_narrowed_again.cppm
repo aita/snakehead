@@ -10,6 +10,7 @@
 // checked (CPython raises AttributeError or TypeError there).
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -30,10 +31,10 @@ export namespace snk::global_narrowed_again {
 struct C : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L6: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -44,7 +45,7 @@ struct D : C {
     static const py::Descriptor descriptor;
 
     // L11: def low(self) -> int:
-    SNK_SMALL Int low();
+    SNK_SMALL std::int64_t low();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -61,7 +62,7 @@ SNK_SMALL void clear();
 str kept();
 
 // L39: def sub() -> int:
-Int sub();
+std::int64_t sub();
 
 // L68: def other() -> None:
 SNK_SMALL void other();

@@ -79,11 +79,11 @@ void Child::describe()
 }
 
 // L41: def grow(self, k: int) -> None:
-SNK_SMALL void Child::grow(Int k)
+SNK_SMALL void Child::grow(std::int64_t k)
 {
     SNK_DEF("grow", 41, void);
 
-    py::set_field(this, &Child::late, &Child::fields_set_, 0) = py::stored<Int>(this, k);
+    py::set_field(this, &Child::late, &Child::fields_set_, 0) = k;
     py::set_field(this, &Child::items, &Child::fields_set_, 1) =
             py::stored<list<Int>>(this, list<Int>{k});
 }
@@ -131,19 +131,20 @@ void main()
     SNK_DEF("main", 66, void);
 
     list<Base*> seen = list<Base*>::to_fill();
-            SNK_ROOTS(seen, (Child*) c, (Int) snk_u, (Base*) p, (Child*) value_1, (Int) snk_u_2,
-                    (Child*) value_3, (Child*) value_4, (Child*) value_5, (Shortened*) o,
-                    (Shortened*) s, (Grand*) g, (Int) snk_u_4);
+            SNK_ROOTS(seen, (Child*) c, (Base*) p, (Child*) value_1, (Child*) value_3,
+                    (Child*) value_4, (Child*) value_5, (Shortened*) o, (Shortened*) s, (Grand*) g);
     Child* c = py::init_rooted(py::make<Child>(), seen, false);  SNK_KEEP(c); SNK_CHECK_GC(68);
     // L69: print(c.late, c.items, c.early)
     SNK_REQUIRE(py::field_set_ok(c, &Child::fields_set_, 0, "late"), 69);
-    Int snk_u = py::get_field(c, &Child::late, &Child::fields_set_, 0, "late");  SNK_KEEP(snk_u);
+    std::int64_t snk_u = py::get_field(c, &Child::late, &Child::fields_set_, 0, "late");
     SNK_REQUIRE(py::field_set_ok(c, &Child::fields_set_, 1, "items"), 69);
     py::print(snk_u, py::get_field(c, &Child::items, &Child::fields_set_, 1, "items"), c->early);
             SNK_CHECK_GC(69);
     // L70: c.late += 1
     SNK_REQUIRE(py::field_set_ok(c, &Child::fields_set_, 0, "late"), 70);
-    py::get_field(c, &Child::late, &Child::fields_set_, 0, "late") += 1;
+    py::get_field(c, &Child::late, &Child::fields_set_, 0, "late") =
+            py::counted(py::get_field(c, &Child::late, &Child::fields_set_, 0, "late"), 1,
+            "Child.late");
     // L71: print(c.late)
     SNK_REQUIRE(py::field_set_ok(c, &Child::fields_set_, 0, "late"), 71);
     py::print(py::get_field(c, &Child::late, &Child::fields_set_, 0, "late"));
@@ -169,15 +170,16 @@ void main()
         // L81: print(p.late, p.items)
         Child* value_2 = static_cast<Child*>(p);
         SNK_REQUIRE(py::field_set_ok(value_2, &Child::fields_set_, 0, "late"), 81);
-        Int snk_u_2 = py::get_field(value_2, &Child::late, &Child::fields_set_, 0, "late");
-                SNK_KEEP(snk_u_2);
+        std::int64_t snk_u_2 = py::get_field(value_2, &Child::late, &Child::fields_set_, 0, "late");
         Child* value_3 = static_cast<Child*>(p);  SNK_KEEP(value_3);
         SNK_REQUIRE(py::field_set_ok(value_3, &Child::fields_set_, 1, "items"), 81);
         py::print(snk_u_2, py::get_field(value_3, &Child::items, &Child::fields_set_, 1, "items"));
                 SNK_DROP(value_3); SNK_CHECK_GC(81);
         // L82: p.late += 1
         SNK_REQUIRE(py::field_set_ok(static_cast<Child*>(p), &Child::fields_set_, 0, "late"), 82);
-        py::get_field(static_cast<Child*>(p), &Child::late, &Child::fields_set_, 0, "late") += 1;
+        py::get_field(static_cast<Child*>(p), &Child::late, &Child::fields_set_, 0, "late") =
+                py::counted(py::get_field(static_cast<Child*>(p), &Child::late, &Child::fields_set_,
+                0, "late"), 1, "Child.late");
         // L83: print(p.late)
         Child* value_4 = static_cast<Child*>(p);  SNK_KEEP(value_4);
         SNK_REQUIRE(py::field_set_ok(value_4, &Child::fields_set_, 0, "late"), 83);
@@ -220,8 +222,7 @@ void main()
     // L98: print(g.early, g.late, g.depth, len(seen))
     std::int64_t snk_u_3 = g->early;
     SNK_REQUIRE(py::field_set_ok(g, &Child::fields_set_, 0, "late"), 98);
-    Int snk_u_4 = py::get_field(g, &Child::late, &Child::fields_set_, 0, "late");
-            SNK_KEEP(snk_u_4);
+    std::int64_t snk_u_4 = py::get_field(g, &Child::late, &Child::fields_set_, 0, "late");
     SNK_REQUIRE(py::field_set_ok(g, &Grand::fields_set_, 0, "depth"), 98);
     py::print(snk_u_3, snk_u_4, py::get_field(g, &Grand::depth, &Grand::fields_set_, 0, "depth"),
             py::len(seen));  SNK_DROP(g, seen); SNK_CHECK_GC(98);

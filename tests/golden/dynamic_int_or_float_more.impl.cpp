@@ -398,7 +398,7 @@ void work(list<Any> out_, Int i)
 
     py::stack<Node> node_obj;  SNK_KEEP(node_obj);
     // L76: kept = [2 ** (70 + i), i + 0.5, i]
-    Any tmp_1 = py::dyn::arith(py::dyn::Op(7), py::box(Int(2)), py::box(70 + i));
+    Any tmp_1 = py::dyn::power(py::box(Int(2)), py::box(70 + i));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(76);
     double value_1{};
     SNK_REQUIRE(py::to_float(i, value_1), 76);
@@ -671,7 +671,6 @@ void Node::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->value);
     py::trace(t, this->next);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Node, "Node", "__main__");
@@ -716,8 +715,7 @@ static const py::dyn::Method snk_dyn_Node_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Node_init_[] = {{"value", 0, false}, {"next", 0, true}};
 static const py::dyn::ClassTable snk_dyn_Node_{&Node::descriptor, snk_dyn_Node_fields_, 2,
-        snk_dyn_Node_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Node*>(o)->dyn_attrs_; }, snk_dyn_Node_init_, 2,
+        snk_dyn_Node_methods_, 2, nullptr, 0, nullptr, snk_dyn_Node_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Node*>(nullptr)
         : py::dyn::to_object<Node>(a[1], true)); if (py::raised()) return Any();

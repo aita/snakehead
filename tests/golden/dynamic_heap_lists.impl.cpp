@@ -91,11 +91,10 @@ dict<str, Int> dijkstra(dict<str, list<std::pair<str, Int>>> graph, str start)
 // dynamic_heap_lists.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Int) f_1);
+    SNK_DEF("<module>", 1, void);
 
     // L32: print(f([3, 1, 2]))
-
-    Int f_1 = dynamic_heap_lists::f(list<Int>{3, 1, 2});  SNK_KEEP(f_1); SNK_CHECK_GC(32);
+    Int f_1 = dynamic_heap_lists::f(list<Int>{3, 1, 2});  SNK_CHECK(32); SNK_GC_WITH(f_1);
     py::print(f_1);  SNK_CHECK_GC(32);
     // L33: print(dijkstra({"a": [("b", 1), ("c", 5)], "b": [("c", 2)], "c": []}, "a"))
     dict<str, Int> dijkstra_1 = dynamic_heap_lists::dijkstra(

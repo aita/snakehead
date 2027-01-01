@@ -20,6 +20,7 @@ from syntax.class_given import BuiltinBases, Given
 from syntax.ctxmgr import is_doc
 from syntax.dynamic_classes import (
     BUILT_INS,
+    FIELD_VALUE,
     BuiltIns,
     Defaults,
     Enums,
@@ -125,7 +126,6 @@ RESULTS = {
     "__float__": "float",
 }
 EXCEPTIONS = ["Error", "Exception", "Warning", "Exit", "Interrupt", "Iteration"]
-FLAGS = ["Flag", "IntFlag"]  # Enums whose members are values of the compiler's own
 
 
 def none(loc: Loc) -> Expr:
@@ -579,6 +579,14 @@ def packed_name(name: str) -> str:
     return "_dyn_" + name
 
 
+def is_overload(d: Expr) -> bool:
+    match d.e:
+        case Name("overload") | Attribute(_, "overload"):
+            return True
+        case _:
+            return False
+
+
 class Function:
     """A function's annotations and declarations."""
 
@@ -617,7 +625,8 @@ class Function:
             t = "None"
             if returns_value(True, f.body):
                 t = "Generator"  # (any may be sent to, and delegated to)
-            elif returns_value(False, f.body):
+            # (a generic function's hints are gone, those of its overloads too, whose bodies say nothing of the result)
+            elif returns_value(False, f.body) or any(is_overload(d) for d in f.decorators):
                 t = "Any"
         if t == "Any" and len(f.body) > 0:
             # a path past the end of a function that returns values elsewhere returns None
@@ -935,7 +944,7 @@ def class_attrs(ss: list[Stmt], given: Given) -> list[Stmt]:
     for i, s in enumerate(ss):
         match s.s:
             # (a Flag's assignments are its members)
-            case ClassDef() as c if not any(base_name(b) in FLAGS for b in c.bases):
+            case ClassDef() as c:
                 rest: list[Stmt] = []
                 after: list[Stmt] = []
                 attrs: list[tuple[str, Expr, Loc]] = []
@@ -1093,6 +1102,8 @@ def module(given_body: list[Stmt], known: list[str], std: bool = False, stem: st
         wanted.append(("dataclasses", "field"))
     out = body[:top]
     out.extend(imported(wanted, whole, at))
+    if defaults.needs_field:
+        out.append(Stmt(ImportFrom("_dyn_cell", [Alias("field_value", FIELD_VALUE, at)], 0), at))
     out.extend(built_ins.imports())
     if tuples:
         out.extend(imported([("typing", "NamedTuple")], whole, at))

@@ -8,6 +8,7 @@
 // [None] * n where the hint is a list of T | None.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -28,16 +29,16 @@ export namespace snk::none_lists_hinted {
 struct D : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L3: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L4: def f(k: int) -> int:
-Int f(Int k);
+Int f(std::int64_t k);
 
 // none_lists_hinted.py's top, which the initialisation runs.
 void snk_h_top();

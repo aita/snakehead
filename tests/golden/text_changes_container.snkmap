@@ -116,13 +116,13 @@ f 175 399 53 attempt
 454 108 W.calls = 0
 456 109 try:
 458 110 r = attempt(k)
-l 457 461
-463 112 r = f"{type(e).__name__} {e}"
-l 462 466
-467 113 W.calls = 99
-468 114 print(how, k, r[:300], len(W.xs), len(W.d))
-f 403 474 99 main
-477 31 W = World()
-487 117 main()
-f 478 488 1 <module>
-492 31 W = World()
+l 457 460
+462 112 r = f"{type(e).__name__} {e}"
+l 461 465
+466 113 W.calls = 99
+467 114 print(how, k, r[:300], len(W.xs), len(W.d))
+f 403 473 99 main
+476 31 W = World()
+484 117 main()
+f 477 485 1 <module>
+489 31 W = World()

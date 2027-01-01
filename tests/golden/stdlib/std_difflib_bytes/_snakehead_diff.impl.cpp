@@ -92,33 +92,41 @@ Int Places::in_both()
 {
     SNK_LIB_FRAME(Int);
 
-    Int x;  SNK_ROOTS_IN(py::ctx(), this, x);
+    Int x;
+            SNK_ROOTS_IN(py::ctx(), this, x, (py::shadow::ErasedWide) held,
+                    (py::shadow::ErasedWide) held_2);
     if (py::len(this->_count) == 0) {
         // L47: self._count = [0] * len(self._junk)
         list<Int> value_1 = list<Int>::filled(py::len(this->_junk), 0);  SNK_CHECK(47);
         this->_count = py::stored<list<Int>>(this, value_1);
-        for (Int x_item_1 : this->b) {
-            x = x_item_1;  SNK_KEEP(x);
-            // L49: self._count[x] += 1
-            list<Int> target_1 = this->_count;
-            Int item_1{};
-            SNK_REQUIRE(target_1.item(x, item_1), 49);
-            SNK_REQUIRE(target_1.put(x, item_1 + 1), 49);
+        {
+            auto&& held = this->b;  SNK_KEEP(held);
+            for (Int x_item_1 : held) {
+                x = x_item_1;  SNK_KEEP(x);
+                // L49: self._count[x] += 1
+                list<Int> target_1 = this->_count;
+                Int item_1{};
+                SNK_REQUIRE(target_1.item(x, item_1), 49);
+                SNK_REQUIRE(target_1.put(x, item_1 + 1), 49);
+            }
         }
     }
     list<Int> left = this->_count.slice(0, py::int_constant<std::int64_t{9223372036854775807}>());
     std::int64_t matches = 0;
-    for (Int x_item_2 : this->_a) {
-        x = x_item_2;  SNK_KEEP(x);
-        if (x >= 0) {
-            // L54: if left[x] > 0:
-            //          matches += 1
-            Int item_2{};
-            SNK_REQUIRE(left.item(x, item_2), 54);
-            if (item_2 > 0) {
-                matches += 1;
+    {
+        auto&& held_2 = this->_a;  SNK_KEEP(held_2);
+        for (Int x_item_2 : held_2) {
+            x = x_item_2;  SNK_KEEP(x);
+            if (x >= 0) {
+                // L54: if left[x] > 0:
+                //          matches += 1
+                Int item_2{};
+                SNK_REQUIRE(left.item(x, item_2), 54);
+                if (item_2 > 0) {
+                    matches += 1;
+                }
+                left.set_unchecked(x.value(), left.unchecked(x.value()) - 1);
             }
-            left.set_unchecked(x.value(), left.unchecked(x.value()) - 1);
         }
     }
     return py::small(matches);

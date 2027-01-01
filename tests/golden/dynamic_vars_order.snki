@@ -31,7 +31,7 @@ class D2(N): heap
 class E(Exception): heap
   field code: Any
   field extra: Any
-  def __init__(code: int) -> None: may raise RecursionError; may allocate; escapes code
+  def __init__(code: Any) -> None: may raise RecursionError; may allocate; escapes code
 class Few: heap
   def __init__(k: int) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E; may allocate; escapes self
 class More(Few): heap
@@ -40,4 +40,4 @@ class More(Few): heap
 def names(o: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E, KeyboardInterrupt, Exception; may allocate; escapes o
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E, UnicodeEncodeError, Exception, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E, UnicodeEncodeError, Exception, KeyboardInterrupt; may allocate
-cpp-interface 4932d93d43be85838d82e6b47c6c0293
+cpp-interface 81ffff01c004fbd4b942ff53cbcff7ce

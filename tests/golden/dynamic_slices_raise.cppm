@@ -30,12 +30,11 @@ struct Bad2;
 struct Bad : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L12: def __iter__(self):
     void snk_u_ZuZuiter_Zu();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L16: class Bad2:
@@ -43,7 +42,6 @@ struct Bad2 : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     std::int64_t n{};
-    Any dyn_attrs_{};
 
     SNK_SMALL void init_();
 

@@ -7,52 +7,52 @@ file gc.impl.cpp ../../stdlib/gc.py
 59 57 def collect(generation: int = 2) -> None:
 63 59 if generation < 0 or generation > 2:
 65 60 raise ValueError("invalid generation")
-68 61 _collect()
-75 64 def freeze() -> None:
-79 67 _freeze()
-84 70 def unfreeze() -> None:
-86 72 _unfreeze()
+67 61 _collect()
+74 64 def freeze() -> None:
+78 67 _freeze()
+83 70 def unfreeze() -> None:
+85 72 _unfreeze()
 file gc_freeze_protocol.cppm gc_freeze_protocol.py
-82 14 class Bag:
-98 23 class Rope:
+83 14 class Bag:
+99 23 class Rope:
 file gc_freeze_protocol.impl.cpp gc_freeze_protocol.py
 31 15 def __init__(self, n: int) -> None:
-36 16 self.unit = f"bag {n}"
-38 17 self.parts = [n]
-f 32 39 15 __init__
-42 19 def size(self) -> int:
-44 20 return len(self.parts)
-48 24 def __init__(self, n: int) -> None:
-52 25 self.pad = n
-53 26 self.parts = [n, n]
-55 27 self.unit = f"rope {n}"
-f 49 57 24 __init__
-60 29 def size(self) -> int:
-62 30 return self.pad + len(self.parts)
-66 33 def rename(xs: list[Named], turn: int) -> None:
-70 34 for i, x in enumerate(xs):
-78 35 x.unit += f" turn {turn}"
-81 36 x.parts = [turn, i, x.size()]
-f 67 84 33 rename
-87 39 def churn() -> int:
-92 40 gc.collect()
-93 41 junk = [[f"junk {i} {j}" for j in range(3)] for i in range(500)]
-105 42 return len(junk)
-f 88 106 39 churn
-109 45 def main() -> None:
-114 46 bags, ropes = [Bag(i) for i in range(5)], [Rope(i) for i in range(5)]
-139 47 named: list[Named] = [*bags, *ropes]
-151 48 gc.freeze()
-152 49 for turn in range(3):
-155 50 rename(named, turn)
-156 51 churn()
-161 52 print([b.unit for b in bags], [b.parts for b in bags])
-171 53 print([r.unit for r in ropes], [r.parts for r in ropes])
-180 54 gc.unfreeze()
-181 55 churn()
-183 56 print(bags[0].unit, ropes[4].unit, ropes[4].parts)
-f 110 190 45 main
-193 3 import gc
-197 59 main()
-f 194 198 1 <module>
-202 3 import gc
+35 16 self.unit = f"bag {n}"
+36 17 self.parts = [n]
+f 32 37 15 __init__
+40 19 def size(self) -> int:
+42 20 return len(self.parts)
+46 24 def __init__(self, n: int) -> None:
+50 25 self.pad = n
+51 26 self.parts = [n, n]
+52 27 self.unit = f"rope {n}"
+f 47 53 24 __init__
+56 29 def size(self) -> int:
+58 30 return self.pad + len(self.parts)
+62 33 def rename(xs: list[Named], turn: int) -> None:
+66 34 for i, x in enumerate(xs):
+72 35 x.unit += f" turn {turn}"
+74 36 x.parts = [turn, i, x.size()]
+f 63 77 33 rename
+80 39 def churn() -> int:
+85 40 gc.collect()
+86 41 junk = [[f"junk {i} {j}" for j in range(3)] for i in range(500)]
+98 42 return len(junk)
+f 81 99 39 churn
+102 45 def main() -> None:
+107 46 bags, ropes = [Bag(i) for i in range(5)], [Rope(i) for i in range(5)]
+136 47 named: list[Named] = [*bags, *ropes]
+154 48 gc.freeze()
+155 49 for turn in range(3):
+158 50 rename(named, turn)
+159 51 churn()
+164 52 print([b.unit for b in bags], [b.parts for b in bags])
+180 53 print([r.unit for r in ropes], [r.parts for r in ropes])
+195 54 gc.unfreeze()
+196 55 churn()
+198 56 print(bags[0].unit, ropes[4].unit, ropes[4].parts)
+f 103 205 45 main
+208 3 import gc
+212 59 main()
+f 209 213 1 <module>
+217 3 import gc

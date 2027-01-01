@@ -456,9 +456,9 @@ SNK_SMALL std::variant<double, Int> add(std::variant<double, Int> a, std::varian
     }
     static constexpr py::Function fn_{"add", snk_file_, 39};
     SNK_FRAME(std::variant<double, Int>);
-    SNK_ENTER();  SNK_ROOTS((std::variant<double, Int>) tmp_1);
+    SNK_ENTER();
     // L40: return a + b
-    std::variant<double, Int> tmp_1 = py::num::add(a, b);  SNK_KEEP(tmp_1); SNK_CHECK_GC(40);
+    std::variant<double, Int> tmp_1 = py::num::add(a, b);  SNK_CHECK(40); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -490,9 +490,9 @@ SNK_SMALL std::variant<double, Int> sub(std::variant<double, Int> a, std::varian
     }
     static constexpr py::Function fn_{"sub", snk_file_, 43};
     SNK_FRAME(std::variant<double, Int>);
-    SNK_ENTER();  SNK_ROOTS((std::variant<double, Int>) tmp_1);
+    SNK_ENTER();
     // L44: return a - b
-    std::variant<double, Int> tmp_1 = py::num::sub(a, b);  SNK_KEEP(tmp_1); SNK_CHECK_GC(44);
+    std::variant<double, Int> tmp_1 = py::num::sub(a, b);  SNK_CHECK(44); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -524,9 +524,9 @@ SNK_SMALL std::variant<double, Int> mul(std::variant<double, Int> a, std::varian
     }
     static constexpr py::Function fn_{"mul", snk_file_, 47};
     SNK_FRAME(std::variant<double, Int>);
-    SNK_ENTER();  SNK_ROOTS((std::variant<double, Int>) tmp_1);
+    SNK_ENTER();
     // L48: return a * b
-    std::variant<double, Int> tmp_1 = py::num::mul(a, b);  SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
+    std::variant<double, Int> tmp_1 = py::num::mul(a, b);  SNK_CHECK(48); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -669,12 +669,139 @@ std::tuple<std::variant<double, Int>, std::variant<double, Int>, std::variant<do
         double, double, bool, bool, bool, bool,
         bool> with_constants(std::variant<double, Int> a, Int b)
 {
-    SNK_DEF("with_constants", 67,
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any a_2 = py::dyn::quick_boxed(a);
+            std::int64_t b_2 = 0;
+            if (!py::quick_int(b, b_2))
+                break;
+            double real_10 = 0.0;
+            if (!py::dyn::quick_float(a_2, real_10))
+                break;
+            const double real_11 = static_cast<double>(1) - real_10;
+            const double real_12 = real_10 - static_cast<double>(1);
+            const double real_13 = static_cast<double>(2) * real_10;
+            const double real_14 = real_10 * 2.0;
+            const double real_15 = real_10 + 0.5;
+            std::int64_t n_3 = 0;
+            if (!py::quick_mul(b_2, b_2, n_3))
+                break;
+            std::int64_t n_4 = 0;
+            if (!py::quick_add(n_3, 1, n_4))
+                break;
+            double real_16 = 0.0;
+            if (!py::dyn::quick_exact(n_4, real_16))
+                break;
+            if (real_16 == 0.0)
+                break;
+            const double ratio_2 = static_cast<double>(3) / real_16;
+            if (static_cast<double>(1) < real_10) {
+                if (real_10 < static_cast<double>(3)) {
+                    return std::tuple<std::variant<double, Int>, std::variant<double, Int>,
+                            std::variant<double, Int>, double, double, double, bool, bool, bool,
+                            bool, bool>{py::dyn::quick_num(real_11), py::dyn::quick_num(real_12),
+                            py::dyn::quick_num(real_13), real_14, real_15, ratio_2,
+                            real_10 < static_cast<double>(1), static_cast<double>(1) < real_10,
+                            real_10 == static_cast<double>(0), 0.5 <= real_10, true};
+                }
+                return std::tuple<std::variant<double, Int>, std::variant<double, Int>,
+                        std::variant<double, Int>, double, double, double, bool, bool, bool, bool,
+                        bool>{py::dyn::quick_num(real_11), py::dyn::quick_num(real_12),
+                        py::dyn::quick_num(real_13), real_14, real_15, ratio_2,
+                        real_10 < static_cast<double>(1), static_cast<double>(1) < real_10,
+                        real_10 == static_cast<double>(0), 0.5 <= real_10, false};
+            }
+            return std::tuple<std::variant<double, Int>, std::variant<double, Int>,
+                    std::variant<double, Int>, double, double, double, bool, bool, bool, bool,
+                    bool>{py::dyn::quick_num(real_11), py::dyn::quick_num(real_12),
+                    py::dyn::quick_num(real_13), real_14, real_15, ratio_2,
+                    real_10 < static_cast<double>(1), static_cast<double>(1) < real_10,
+                    real_10 == static_cast<double>(0), 0.5 <= real_10, false};
+        }
+        while (true) {
+            const Any a_3 = py::dyn::quick_boxed(a);
+            std::int64_t b_3 = 0;
+            if (!py::quick_int(b, b_3))
+                break;
+            Any sum_1 = {};
+            if (!py::dyn::quick_sub(py::box(Int(1)), a_3, sum_1))
+                break;
+            if (!py::dyn::quick_number(sum_1))
+                break;
+            Any sum_2 = {};
+            if (!py::dyn::quick_sub(a_3, py::box(Int(1)), sum_2))
+                break;
+            if (!py::dyn::quick_number(sum_2))
+                break;
+            Any sum_3 = {};
+            if (!py::dyn::quick_mul(py::box(Int(2)), a_3, sum_3))
+                break;
+            if (!py::dyn::quick_number(sum_3))
+                break;
+            double real_17 = 0.0;
+            if (!py::dyn::quick_real(a_3, real_17))
+                break;
+            const double real_18 = real_17 * 2.0;
+            double real_19 = 0.0;
+            if (!py::dyn::quick_real(a_3, real_19))
+                break;
+            const double real_20 = real_19 + 0.5;
+            std::int64_t n_5 = 0;
+            if (!py::quick_mul(b_3, b_3, n_5))
+                break;
+            std::int64_t n_6 = 0;
+            if (!py::quick_add(n_5, 1, n_6))
+                break;
+            double real_21 = 0.0;
+            if (!py::dyn::quick_exact(n_6, real_21))
+                break;
+            if (real_21 == 0.0)
+                break;
+            const double ratio_3 = static_cast<double>(3) / real_21;
+            bool is_5 = false;
+            if (!py::dyn::quick_lt(a_3, py::box(Int(1)), is_5))
+                break;
+            bool is_6 = false;
+            if (!py::dyn::quick_lt(py::box(Int(1)), a_3, is_6))
+                break;
+            bool is_7 = false;
+            if (!py::dyn::quick_eq(a_3, py::box(Int(0)), is_7))
+                break;
+            double real_22 = 0.0;
+            if (!py::dyn::quick_real(a_3, real_22))
+                break;
+            if (is_6) {
+                bool is_8 = false;
+                if (!py::dyn::quick_lt(a_3, py::box(Int(3)), is_8))
+                    break;
+                if (is_8) {
+                    return std::tuple<std::variant<double, Int>, std::variant<double, Int>,
+                            std::variant<double, Int>, double, double, double, bool, bool, bool,
+                            bool, bool>{py::dyn::quick_num(sum_1), py::dyn::quick_num(sum_2),
+                            py::dyn::quick_num(sum_3), real_18, real_20, ratio_3, is_5, is_6, is_7,
+                            0.5 <= real_22, true};
+                }
+                return std::tuple<std::variant<double, Int>, std::variant<double, Int>,
+                        std::variant<double, Int>, double, double, double, bool, bool, bool, bool,
+                        bool>{py::dyn::quick_num(sum_1), py::dyn::quick_num(sum_2),
+                        py::dyn::quick_num(sum_3), real_18, real_20, ratio_3, is_5, is_6, is_7,
+                        0.5 <= real_22, false};
+            }
+            return std::tuple<std::variant<double, Int>, std::variant<double, Int>,
+                    std::variant<double, Int>, double, double, double, bool, bool, bool, bool,
+                    bool>{py::dyn::quick_num(sum_1), py::dyn::quick_num(sum_2),
+                    py::dyn::quick_num(sum_3), real_18, real_20, ratio_3, is_5, is_6, is_7,
+                    0.5 <= real_22, false};
+        }
+    }
+    static constexpr py::Function fn_{"with_constants", snk_file_, 67};
+    SNK_FRAME(
             std::tuple<std::variant<double, Int>, std::variant<double, Int>,
             std::variant<double, Int>, double, double, double, bool, bool, bool, bool, bool>);
-    SNK_ROOTS(a, b, (std::variant<double, Int>) tmp_1, (std::variant<double, Int>) tmp_2,
-            (std::variant<double, Int>) tmp_3, (Any) part_chained_1);
-
+    SNK_ENTER();
+            SNK_ROOTS(a, b, (std::variant<double, Int>) tmp_1, (std::variant<double, Int>) tmp_2,
+                    (std::variant<double, Int>) tmp_3, (Any) part_chained_1);
     // L68: return (1 - a, a - 1, 2 * a, a * 2.0, a + 0.5, 3 / (b * b + 1), a < 1, 1 < a, a == 0,
     //         0.5 <= a, 1 < a < 3)
     std::variant<double, Int> tmp_1 = py::num::sub(1, a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(68);
@@ -687,41 +814,14 @@ std::tuple<std::variant<double, Int>, std::variant<double, Int>, std::variant<do
     bool tmp_8 = py::num::le(0.5, a);  SNK_CHECK(68);
     Any part_chained_1 = std::visit([](const auto& v) { return py::box(v); }, a);
             SNK_KEEP(part_chained_1); SNK_GC();
-    bool value_2;
-    bool quick_2 = false;
-    while (!quick_2) {
-        bool is_13 = false;
-        if (!py::dyn::quick_lt(py::box(Int(1)), part_chained_1, is_13))
-            break;
-        if (is_13) {
-            bool is_14 = false;
-            if (!py::dyn::quick_lt(part_chained_1, py::box(Int(3)), is_14))
-                break;
-            if (is_14) {
-                value_2 = true;
-                quick_2 = true;
-                break;
-            }
-            value_2 = false;
-            quick_2 = true;
-            break;
-        }
-        value_2 = false;
-        quick_2 = true;
-        break;
-    }
-            SNK_GC();
-    if (!quick_2) {
-        bool tmp_9 = py::dyn::lt(py::box(Int(1)), part_chained_1);  SNK_CHECK_GC(68);
-        bool and_1 = tmp_9;
-        if (and_1) {
-            bool tmp_10 = py::dyn::lt(part_chained_1, py::box(Int(3)));  SNK_CHECK_GC(68);
-            and_1 = tmp_10;
-        }
-        value_2 = and_1;
+    bool tmp_9 = py::dyn::lt(py::box(Int(1)), part_chained_1);  SNK_CHECK_GC(68);
+    bool and_1 = tmp_9;
+    if (and_1) {
+        bool tmp_10 = py::dyn::lt(part_chained_1, py::box(Int(3)));  SNK_CHECK_GC(68);
+        and_1 = tmp_10;
     }
             SNK_DROP(part_chained_1);
-    bool part_chained_1_result = value_2;
+    bool part_chained_1_result = and_1;
     return {tmp_1, tmp_2, tmp_3, tmp_4 * 2.0, tmp_5 + 0.5,
             py::truediv(3, py::own::add<1>(b * b, Int(1))), tmp_6, tmp_7,
             py::py_eq(a, std::variant<double, Int>{std::in_place_index<1>, 0}), tmp_8,
@@ -1366,7 +1466,6 @@ void Vec::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->x);
     py::trace(t, this->y);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Vec, "Vec", "__main__");
@@ -1416,8 +1515,7 @@ static const py::dyn::Method snk_dyn_Vec_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Vec_init_[] = {{"x", 0, false}, {"y", 0, true}};
 static const py::dyn::ClassTable snk_dyn_Vec_{&Vec::descriptor, snk_dyn_Vec_fields_, 2,
-        snk_dyn_Vec_methods_, 6, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Vec*>(o)->dyn_attrs_; }, snk_dyn_Vec_init_, 2,
+        snk_dyn_Vec_methods_, 6, nullptr, 0, nullptr, snk_dyn_Vec_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_union<std::variant<double, Int>>(a[0], "float | int");
         const auto a1_ = (py::dyn::missing(a[1])

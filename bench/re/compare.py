@@ -13,6 +13,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "bench"))
+import originals  # noqa: E402
 PROGRAM = Path(__file__).with_name("bench_re.py")
 
 
@@ -35,6 +37,7 @@ def main() -> int:
     ap.add_argument("--dev", action="store_true", help="the dev profile, not --release")
     ap.add_argument("--vm", action="store_true", help="on the register VM, not compiled")
     a = ap.parse_args()
+    originals.check("bench/re/")
     size = str(a.size)
     if a.vm:
         image = ROOT / "build" / "bench_re" / "bench_re.shbc"

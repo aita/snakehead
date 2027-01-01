@@ -32,7 +32,6 @@ struct Row : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Optional<tuple_of<Any>> names{};
-    Any dyn_attrs_{};
 
     // L8: def __init__(self) -> None:
     SNK_SMALL void init_();

@@ -28,9 +28,9 @@ using py::Any, py::Generator, py::Int, py::ValueError, py::dict, py::fn, py::lis
         py::set, py::str;
 
 // L11: def __init__(self, x: int) -> None:
-SNK_SMALL void Stored::init_(Int x)
+SNK_SMALL void Stored::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = py::small(x);
 }
 
 // L16: def __init__(self, x: int) -> None:
@@ -40,22 +40,22 @@ SNK_SMALL void Counted::init_(Int x)
 }
 
 // L21: def __init__(self, x: int) -> None:
-SNK_SMALL void Looped::init_(Int x)
+SNK_SMALL void Looped::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = py::small(x);
 }
 
 // L26: def __init__(self, x: int, y: int) -> None:
-SNK_SMALL void Unpacked::init_(Int x, Int y)
+SNK_SMALL void Unpacked::init_(std::int64_t x, std::int64_t y)
 {
-    this->x = py::stored<Int>(this, x);
-    this->y = py::stored<Int>(this, y);
+    this->x = py::small(x);
+    this->y = py::small(y);
 }
 
 // L32: def __init__(self, x: int) -> None:
-SNK_SMALL void ByField::init_(Int x)
+SNK_SMALL void ByField::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = py::small(x);
 }
 
 // L37: def __init__(self, b: ByField) -> None:
@@ -65,21 +65,21 @@ SNK_SMALL void Holds::init_(ByField* b)
 }
 
 // L42: def __init__(self, x: int) -> None:
-SNK_SMALL void Same::init_(Int x)
+SNK_SMALL void Same::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = py::small(x);
 }
 
 // L47: def __init__(self, x: int) -> None:
-SNK_SMALL void InList::init_(Int x)
+SNK_SMALL void InList::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = py::small(x);
 }
 
 // L56: def __init__(self, x: int) -> None:
-SNK_SMALL void NeverIn::init_(Int x)
+SNK_SMALL void NeverIn::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = py::small(x);
 }
 
 // L59: def __eq__(self, other: object) -> bool:
@@ -95,9 +95,9 @@ SNK_SMALL Int NeverIn::hash_()
 }
 
 // L67: def __init__(self, x: int) -> None:
-SNK_SMALL void NeverIndex::init_(Int x)
+SNK_SMALL void NeverIndex::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = py::small(x);
 }
 
 // L70: def __eq__(self, other: object) -> bool:
@@ -113,9 +113,9 @@ SNK_SMALL Int NeverIndex::hash_()
 }
 
 // L78: def __init__(self, x: int) -> None:
-SNK_SMALL void NeverCount::init_(Int x)
+SNK_SMALL void NeverCount::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = py::small(x);
 }
 
 // L81: def __eq__(self, other: object) -> bool:
@@ -131,9 +131,9 @@ SNK_SMALL Int NeverCount::hash_()
 }
 
 // L89: def __init__(self, x: int) -> None:
-SNK_SMALL void NeverRemoved::init_(Int x)
+SNK_SMALL void NeverRemoved::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = py::small(x);
 }
 
 // L92: def __eq__(self, other: object) -> bool:
@@ -149,9 +149,9 @@ SNK_SMALL Int NeverRemoved::hash_()
 }
 
 // L100: def __init__(self, x: int) -> None:
-SNK_SMALL void NeverKey::init_(Int x)
+SNK_SMALL void NeverKey::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = py::small(x);
 }
 
 // L103: def __eq__(self, other: object) -> bool:
@@ -167,9 +167,9 @@ SNK_SMALL Int NeverKey::hash_()
 }
 
 // L111: def __init__(self, x: int) -> None:
-SNK_SMALL void NeverMember::init_(Int x)
+SNK_SMALL void NeverMember::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = py::small(x);
 }
 
 // L114: def __eq__(self, other: object) -> bool:
@@ -185,9 +185,9 @@ SNK_SMALL Int NeverMember::hash_()
 }
 
 // L122: def __init__(self, x: int) -> None:
-SNK_SMALL void NeverList::init_(Int x)
+SNK_SMALL void NeverList::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = py::small(x);
 }
 
 // L125: def __eq__(self, other: object) -> bool:
@@ -203,9 +203,9 @@ SNK_SMALL Int NeverList::hash_()
 }
 
 // L133: def __init__(self, x: int) -> None:
-SNK_SMALL void NeverTuple::init_(Int x)
+SNK_SMALL void NeverTuple::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = py::small(x);
 }
 
 // L136: def __eq__(self, other: object) -> bool:
@@ -221,54 +221,54 @@ SNK_SMALL Int NeverTuple::hash_()
 }
 
 // L144: def __init__(self, x: int) -> None:
-SNK_SMALL void Key::init_(Int x)
+SNK_SMALL void Key::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = py::small(x);
 }
 
 // L149: def __init__(self, x: int) -> None:
-SNK_SMALL void Member::init_(Int x)
+SNK_SMALL void Member::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = py::small(x);
 }
 
 // (the attributes: references to the object's own fields)
 Named::Named(Int& x) : x(x) {}
 
 // L158: def __init__(self, x: int) -> None:
-SNK_SMALL void Seen::init_(Int x)
+SNK_SMALL void Seen::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = py::small(x);
 }
 
 // L163: def __init__(self, x: int) -> None:
-SNK_SMALL void Anything::init_(Int x)
+SNK_SMALL void Anything::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = py::small(x);
 }
 
 // L168: def __init__(self, x: int) -> None:
-SNK_SMALL void Generic1::init_(Int x)
+SNK_SMALL void Generic1::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = py::small(x);
 }
 
 // L173: def __init__(self, x: int) -> None:
-SNK_SMALL void Typed::init_(Int x)
+SNK_SMALL void Typed::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = py::small(x);
 }
 
 // L178: def __init__(self, x: int) -> None:
-SNK_SMALL void SetByName::init_(Int x)
+SNK_SMALL void SetByName::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = py::small(x);
 }
 
 // L188: def __init__(self, x: int) -> None:
-SNK_SMALL void Base::init_(Int x)
+SNK_SMALL void Base::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = py::small(x);
 }
 
 // L191: def who(self) -> str:
@@ -284,9 +284,9 @@ SNK_SMALL str Below::who()
 }
 
 // L201: def __init__(self, x: int) -> None:
-SNK_SMALL void Self1::init_(Int x)
+SNK_SMALL void Self1::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = py::small(x);
 }
 
 // L204: def grow(self) -> Self1:
@@ -297,9 +297,9 @@ SNK_SMALL Self1* Self1::grow()
 }
 
 // L210: def __init__(self, x: int) -> None:
-SNK_SMALL void Aliased::init_(Int x)
+SNK_SMALL void Aliased::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = py::small(x);
 }
 
 // L213: def grow(self) -> None:
@@ -310,9 +310,9 @@ SNK_SMALL void Aliased::grow()
 }
 
 // L219: def __init__(self, x: int, after: Next | None) -> None:
-SNK_SMALL void Next::init_(Int x, Next* after)
+SNK_SMALL void Next::init_(std::int64_t x, Next* after)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = py::small(x);
     this->after = after;
 }
 
@@ -373,9 +373,9 @@ bool each::next(Counted*& out)
 }
 
 // L233: def set_x(o: Stored, x: int) -> None:
-SNK_SMALL void set_x(Stored* o, Int x)
+SNK_SMALL void set_x(Stored* o, std::int64_t x)
 {
-    o->x = py::stored<Int>(o, x);
+    o->x = py::small(x);
 }
 
 // L247: def through(o: object) -> bool:

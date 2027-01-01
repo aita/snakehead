@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -63,10 +64,10 @@ export namespace snk::generic_none_union_nested {
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int v{};
+    std::int64_t v{};
 
     // L7: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(Int v);
+    SNK_SMALL void init_(std::int64_t v);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -106,10 +107,10 @@ template <class T> SNK_SMALL list<Optional<T>> each(Optional<T> x, fn<Int(Option
 }
 
 // L29: def u(n: int) -> int | str:
-SNK_SMALL std::variant<Int, str> u(Int n);
+SNK_SMALL std::variant<Int, str> u(std::int64_t n);
 
 // L35: def mk(n: int) -> Node | None:
-SNK_SMALL Node* mk(Int n);
+SNK_SMALL Node* mk(std::int64_t n);
 
 // L48: lambda x:
 struct lambda_closure_0 {

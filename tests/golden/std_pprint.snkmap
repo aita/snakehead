@@ -306,146 +306,146 @@ g 1716
 1819 500 if self._snk_plain:
 1856 501 out: list[str] = []
 1858 502 flags = self._snk_put(out, object, context, [], maxlevels, level)
-1863 503 return out[0] if len(out) == 1 else "".join(out), flags & 1 == 0, flags & 2 != 0
-1903 504 typ = type(object)
-1909 505 if typ is int:
-1915 506 if self._underscore_numbers:
-1918 507 return f"{object:_d}", True, False
-1924 509 return repr(object), True, False
-1959 511 if typ is dict:
-1964 512 if not object:
-1966 513 return "{}", True, False
-1968 514 objid = id(object)
-1971 515 if maxlevels and level >= maxlevels:
-1976 516 return "{...}", False, objid in context
-1985 517 if objid in context:
-1988 518 return _recursion(object), False, True
-1991 519 context[objid] = 1
-1992 520 readable = True
-1993 521 recursive = False
-1994 522 components: list[str] = []
-1995 523 level += 1
-2000 524 if self._sort_dicts:
-2002 525 items = _snk_sorted_items(object)
-2004 527 items = object.items()
-2016 528 for k, v in items:
-2024 529 krepr, kreadable, krecur = self._snk_item(
-2031 531 vrepr, vreadable, vrecur = self._snk_item(
-2037 533 components.append(f"{krepr}: {vrepr}")
-2043 534 readable = readable and kreadable and vreadable
-2055 535 if krecur or vrecur:
-2062 536 recursive = True
-2066 537 del context[objid]
-2067 538 return "{" + ", ".join(components) + "}", readable, recursive
-2101 540 if typ is list or typ is tuple:
-2120 541 if typ is list:
-2125 542 if not object:
-2127 543 return "[]", True, False
-2130 544 opening, closing = "[", "]"
-2142 545 elif len(object) == 1:
-2145 546 opening, closing = "(", ",)"
-2153 548 if not object:
-2155 549 return "()", True, False
-2158 550 opening, closing = "(", ")"
-2166 551 objid = id(object)
-2169 552 if maxlevels and level >= maxlevels:
-2174 553 return f"{opening}...{closing}", False, objid in context
-2188 554 if objid in context:
-2191 555 return _recursion(object), False, True
-2194 556 context[objid] = 1
-2195 557 readable = True
-2196 558 recursive = False
-2197 559 components: list[str] = []
-2198 560 level += 1
-2208 561 for o in object:
-2213 562 orepr, oreadable, orecur = self._snk_item(
-2219 564 components.append(orepr)
-2223 565 if not oreadable:
-2225 566 readable = False
-2229 567 if orecur:
-2231 568 recursive = True
-2235 569 del context[objid]
-2237 570 return f"{opening}{', '.join(components)}{closing}", readable, recursive
-2250 572 rep = repr(object)
-2252 573 return rep, (rep != '' and not rep.startswith('<')), False
-2285 66 def pprint(object: Any, stream: Any = None, indent: int = 1, width: int = 80, depth: int | None = None, *,
-2291 68 """Pretty-print a Python object to a stream [default is sys.stdout]."""
-2298 69 printer = PrettyPrinter(
-2303 73 printer.pprint(object)
-2312 76 def pformat(object: Any, indent: int = 1, width: int = 80, depth: int | None = None, *,
-2321 79 return PrettyPrinter(indent=indent, width=width, depth=depth,
-2333 84 def pp(object: Any, stream: Any = None, indent: int = 1, width: int = 80, depth: int | None = None, *,
-2338 87 pprint(object, stream, indent, width, depth, compact=compact, sort_dicts=sort_dicts,
-2344 91 def saferepr(object: Any) -> str:
-2350 93 return PrettyPrinter()._safe_repr(object, {}, None, 0)[0]
-2364 96 def isreadable(object: Any) -> bool:
-2370 98 return PrettyPrinter()._safe_repr(object, {}, None, 0)[1]
-2384 101 def isrecursive(object: Any) -> bool:
-2390 103 return PrettyPrinter()._safe_repr(object, {}, None, 0)[2]
-2407 127 def _words(line):
-2415 128 "Each run of what is not whitespace, with the whitespace after it"
-2420 129 parts = []
-2421 130 start = i = 0
-2430 131 while i < len(line):
-2437 132 while i < len(line) and not line[i].isspace():
-2449 133 i += 1
-2453 134 while i < len(line) and line[i].isspace():
-2465 135 i += 1
-2468 136 parts.append(line[start:i])
-2471 137 start = i
-2473 138 return parts
-2478 141 def _safe_tuple(t):
-2505 143 return _safe_key(t[0]), _safe_key(t[1])
-2513 146 def _snk_sorted_keys(object: Any) -> Any:
-2518 147 "The dict's keys in their order, where they are strs alone or ints alone, which need no _safe_key; else None"
-2523 148 keys = list(object)
-2533 149 if len(keys) > 1:
-2536 150 typ = type(keys[0])
-2540 151 if typ is not str and typ is not int:
-2545 152 return None
-2552 153 for k in keys:
-2557 154 if type(k) is not typ:
-2560 155 return None
-2564 156 keys.sort()
-2566 157 return keys
-2570 160 def _snk_sorted_items(object: Any) -> Any:
-2575 161 keys = _snk_sorted_keys(object)
-2579 162 if keys is None:
-2581 163 return sorted(object.items(), key=_safe_tuple)
-g 2588
-2589 163 return sorted(object.items(), key=_safe_tuple)
-2594 164 return [(k, object[k]) for k in keys]
-2608 576 def _recursion(object):
-2614 578 % (type(object).__name__, id(object)))
-2619 577 return ("<Recursion on %s with id=%s>"
-2620 578 % (type(object).__name__, id(object)))
-2629 0 
-g 2720
-g 2738
-g 2741
-g 2744
-g 2762
-g 2765
-g 2848
-g 2862
-g 2865
-g 2868
-g 2871
-g 2874
-g 2878
-g 2882
-g 2886
-g 2890
-g 2894
-g 2898
-g 2902
-g 2906
-g 2909
-g 2912
-g 2915
-g 2918
-g 2921
-g 2929
+1864 503 return out[0] if len(out) == 1 else "".join(out), flags & 1 == 0, flags & 2 != 0
+1904 504 typ = type(object)
+1910 505 if typ is int:
+1916 506 if self._underscore_numbers:
+1919 507 return f"{object:_d}", True, False
+1925 509 return repr(object), True, False
+1960 511 if typ is dict:
+1965 512 if not object:
+1967 513 return "{}", True, False
+1969 514 objid = id(object)
+1972 515 if maxlevels and level >= maxlevels:
+1977 516 return "{...}", False, objid in context
+1986 517 if objid in context:
+1989 518 return _recursion(object), False, True
+1992 519 context[objid] = 1
+1993 520 readable = True
+1994 521 recursive = False
+1995 522 components: list[str] = []
+1996 523 level += 1
+2001 524 if self._sort_dicts:
+2003 525 items = _snk_sorted_items(object)
+2005 527 items = object.items()
+2017 528 for k, v in items:
+2025 529 krepr, kreadable, krecur = self._snk_item(
+2032 531 vrepr, vreadable, vrecur = self._snk_item(
+2038 533 components.append(f"{krepr}: {vrepr}")
+2044 534 readable = readable and kreadable and vreadable
+2056 535 if krecur or vrecur:
+2063 536 recursive = True
+2067 537 del context[objid]
+2068 538 return "{" + ", ".join(components) + "}", readable, recursive
+2102 540 if typ is list or typ is tuple:
+2121 541 if typ is list:
+2126 542 if not object:
+2128 543 return "[]", True, False
+2131 544 opening, closing = "[", "]"
+2143 545 elif len(object) == 1:
+2146 546 opening, closing = "(", ",)"
+2154 548 if not object:
+2156 549 return "()", True, False
+2159 550 opening, closing = "(", ")"
+2167 551 objid = id(object)
+2170 552 if maxlevels and level >= maxlevels:
+2175 553 return f"{opening}...{closing}", False, objid in context
+2189 554 if objid in context:
+2192 555 return _recursion(object), False, True
+2195 556 context[objid] = 1
+2196 557 readable = True
+2197 558 recursive = False
+2198 559 components: list[str] = []
+2199 560 level += 1
+2209 561 for o in object:
+2214 562 orepr, oreadable, orecur = self._snk_item(
+2220 564 components.append(orepr)
+2224 565 if not oreadable:
+2226 566 readable = False
+2230 567 if orecur:
+2232 568 recursive = True
+2236 569 del context[objid]
+2238 570 return f"{opening}{', '.join(components)}{closing}", readable, recursive
+2251 572 rep = repr(object)
+2253 573 return rep, (rep != '' and not rep.startswith('<')), False
+2286 66 def pprint(object: Any, stream: Any = None, indent: int = 1, width: int = 80, depth: int | None = None, *,
+2292 68 """Pretty-print a Python object to a stream [default is sys.stdout]."""
+2299 69 printer = PrettyPrinter(
+2304 73 printer.pprint(object)
+2313 76 def pformat(object: Any, indent: int = 1, width: int = 80, depth: int | None = None, *,
+2322 79 return PrettyPrinter(indent=indent, width=width, depth=depth,
+2334 84 def pp(object: Any, stream: Any = None, indent: int = 1, width: int = 80, depth: int | None = None, *,
+2339 87 pprint(object, stream, indent, width, depth, compact=compact, sort_dicts=sort_dicts,
+2345 91 def saferepr(object: Any) -> str:
+2351 93 return PrettyPrinter()._safe_repr(object, {}, None, 0)[0]
+2365 96 def isreadable(object: Any) -> bool:
+2371 98 return PrettyPrinter()._safe_repr(object, {}, None, 0)[1]
+2385 101 def isrecursive(object: Any) -> bool:
+2391 103 return PrettyPrinter()._safe_repr(object, {}, None, 0)[2]
+2408 127 def _words(line):
+2416 128 "Each run of what is not whitespace, with the whitespace after it"
+2421 129 parts = []
+2422 130 start = i = 0
+2431 131 while i < len(line):
+2438 132 while i < len(line) and not line[i].isspace():
+2450 133 i += 1
+2454 134 while i < len(line) and line[i].isspace():
+2466 135 i += 1
+2469 136 parts.append(line[start:i])
+2472 137 start = i
+2474 138 return parts
+2479 141 def _safe_tuple(t):
+2506 143 return _safe_key(t[0]), _safe_key(t[1])
+2514 146 def _snk_sorted_keys(object: Any) -> Any:
+2519 147 "The dict's keys in their order, where they are strs alone or ints alone, which need no _safe_key; else None"
+2524 148 keys = list(object)
+2534 149 if len(keys) > 1:
+2537 150 typ = type(keys[0])
+2541 151 if typ is not str and typ is not int:
+2546 152 return None
+2553 153 for k in keys:
+2558 154 if type(k) is not typ:
+2561 155 return None
+2565 156 keys.sort()
+2567 157 return keys
+2571 160 def _snk_sorted_items(object: Any) -> Any:
+2576 161 keys = _snk_sorted_keys(object)
+2580 162 if keys is None:
+2582 163 return sorted(object.items(), key=_safe_tuple)
+g 2589
+2590 163 return sorted(object.items(), key=_safe_tuple)
+2595 164 return [(k, object[k]) for k in keys]
+2609 576 def _recursion(object):
+2615 578 % (type(object).__name__, id(object)))
+2620 577 return ("<Recursion on %s with id=%s>"
+2621 578 % (type(object).__name__, id(object)))
+2630 0 
+g 2721
+g 2739
+g 2742
+g 2745
+g 2763
+g 2766
+g 2849
+g 2863
+g 2866
+g 2869
+g 2872
+g 2875
+g 2879
+g 2883
+g 2887
+g 2891
+g 2895
+g 2899
+g 2903
+g 2907
+g 2910
+g 2913
+g 2916
+g 2919
+g 2922
+g 2930
 file std_pprint.cppm std_pprint.py
 0 27 main()
 file std_pprint.impl.cpp std_pprint.py

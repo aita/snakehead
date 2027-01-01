@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include <variant>
@@ -28,14 +29,14 @@ inline Int BIG{};
 
 // L9: def op(k: int, n: int, z: int, s: str, xs: list[int], f: float) -> str:
 // One operation that raises, under an except clause for another class.
-str op(Int k, Int n, Int z, str s, list<Int> xs, double f);
+str op(std::int64_t k, Int n, std::int64_t z, str s, list<Int> xs, double f);
 
 // L78: def mid(k: int, n: int) -> str:
-SNK_SMALL str mid(Int k, Int n);
+SNK_SMALL str mid(std::int64_t k, Int n);
 
 // L85: def direct(k: int, n: int, z: int) -> float:
 // Straight in a loop, with a clean-up.
-double direct(Int k, Int n, Int z);
+double direct(std::int64_t k, Int n, std::int64_t z);
 
 // L109: def main() -> None:
 void main();

@@ -8,6 +8,7 @@
 // mapping patterns with captures, a | in a |, over a union, a tuple, a list and a dict.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -173,7 +174,7 @@ SNK_SMALL bool ints(std::variant<TFun*, TInt, TList*, TPair*, TStr> t);
 str inner(std::variant<TFun*, TInt, TList*, TPair*, TStr> t);
 
 // L66: def two(a: Ty, b: Ty) -> int:
-Int two(std::variant<TFun*, TInt, TList*, TPair*, TStr> a,
+std::int64_t two(std::variant<TFun*, TInt, TList*, TPair*, TStr> a,
         std::variant<TFun*, TInt, TList*, TPair*, TStr> b);
 
 // L76: def both(a: Ty, b: Ty) -> str:

@@ -320,25 +320,25 @@ SNK_SMALL Any turned(Any make)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 67, Any);  SNK_ROOTS((::snk::_dyn_slice::slice*) slice_1, (Any) tmp_1);
+    SNK_DEF("<lambda>", 67, Any);
 
     // L67: slice()
     ::snk::_dyn_slice::slice* slice_1 =
             py::init_rooted(py::make<::snk::_dyn_slice::slice>(), py::dyn::omitted_value(),
-            py::dyn::omitted_value(), Any(), tuple_of<Any>());  SNK_KEEP(slice_1); SNK_CHECK_GC(67);
-    Any tmp_1 = py::box(slice_1);  SNK_KEEP(tmp_1); SNK_DROP(slice_1); SNK_CHECK_GC(67);
+            py::dyn::omitted_value(), Any(), tuple_of<Any>());  SNK_CHECK(67); SNK_GC_WITH(slice_1);
+    Any tmp_1 = py::box(slice_1);  SNK_CHECK(67); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 67, Any);  SNK_ROOTS((::snk::_dyn_slice::slice*) slice_1, (Any) tmp_1);
+    SNK_DEF("<lambda>", 67, Any);
 
     // L67: slice(1, 2, 3, 4)
     ::snk::_dyn_slice::slice* slice_1 =
             py::init_rooted(py::make<::snk::_dyn_slice::slice>(), py::box(Int(1)), py::box(Int(2)),
-            py::box(Int(3)), tuple_of<Any>{py::box(Int(4))});  SNK_KEEP(slice_1); SNK_CHECK_GC(67);
-    Any tmp_1 = py::box(slice_1);  SNK_KEEP(tmp_1); SNK_DROP(slice_1); SNK_CHECK_GC(67);
+            py::box(Int(3)), tuple_of<Any>{py::box(Int(4))});  SNK_CHECK(67); SNK_GC_WITH(slice_1);
+    Any tmp_1 = py::box(slice_1);  SNK_CHECK(67); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -395,9 +395,9 @@ Any lambda_closure_5::operator()()
     SNK_DEF("<lambda>", 67, Any);
 
     // L67: {}[s]
-    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(67);  SNK_ROOTS((Any) tmp_2);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(67);
     Any tmp_2 = py::dyn::getitem(tmp_1, dynamic_slice_objects::s);
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(67);
+            SNK_CHECK(67); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -405,10 +405,10 @@ Any lambda_closure_6::operator()()
 {
     SNK_DEF("<lambda>", 67, Any);
 
-    static constinit const py::dyn::Site site_nope_1{"nope"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_nope_1{"nope"};
     // L67: s.nope
     Any tmp_1 = py::dyn::getattr(site_nope_1, dynamic_slice_objects::s);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(67);
+            SNK_CHECK(67); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -1104,22 +1104,20 @@ void snk_h_start()
 void Vec::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->xs);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Vec, "Vec", "__main__");
 
-void S::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void S::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(S, "S", "__main__");
+const py::GcType S::gc_type{sizeof(S), nullptr, nullptr, false, 0, &S::descriptor};
+const py::Descriptor S::descriptor{"S", nullptr, &S::gc_type, "__main__",
+        py::type_id("__main__", "S"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<S>};
 
 void Grid::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->d);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Grid, "Grid", "__main__");
@@ -1127,7 +1125,6 @@ SNK_CLASS_TABLES(Grid, "Grid", "__main__");
 void Log::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->log);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Log, "Log", "__main__");
@@ -1135,17 +1132,16 @@ SNK_CLASS_TABLES(Log, "Log", "__main__");
 void Text::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->s);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Text, "Text", "__main__");
 
-void Echo::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Echo::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Echo, "Echo", "__main__");
+const py::GcType Echo::gc_type{sizeof(Echo), nullptr, nullptr, false, 0, &Echo::descriptor};
+const py::Descriptor Echo::descriptor{"Echo", nullptr, &Echo::gc_type, "__main__",
+        py::type_id("__main__", "Echo"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Echo>};
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
@@ -1201,8 +1197,7 @@ static const py::dyn::Method snk_dyn_Vec_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Vec_init_[] = {{"xs", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Vec_{&Vec::descriptor, snk_dyn_Vec_fields_, 1,
-        snk_dyn_Vec_methods_, 5, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Vec*>(o)->dyn_attrs_; }, snk_dyn_Vec_init_, 1,
+        snk_dyn_Vec_methods_, 5, nullptr, 0, nullptr, snk_dyn_Vec_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Vec>(), a[0]))); },
         "Vec.__init__", 0, nullptr, 0, &py::dyn::clone_object<Vec>};
@@ -1215,7 +1210,7 @@ static const py::dyn::Method snk_dyn_S_methods_[] = {
          return static_cast<S*>(o)->snk_u_ZuZugetitem_Zu(a[0]); }},
 };
 static const py::dyn::ClassTable snk_dyn_S_{&S::descriptor, nullptr, 0, snk_dyn_S_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<S*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<S>())); }, "S", 0, nullptr, 0,
         &py::dyn::clone_object<S>};
@@ -1242,8 +1237,7 @@ static const py::dyn::Method snk_dyn_Grid_methods_[] = {
         static_cast<Grid*>(o)->snk_u_ZuZusetitem_Zu(a0_, a1_); return Any(); }},
 };
 static const py::dyn::ClassTable snk_dyn_Grid_{&Grid::descriptor, snk_dyn_Grid_fields_, 1,
-        snk_dyn_Grid_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Grid*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Grid_methods_, 3, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Grid>()))); },
         "Grid.__init__", 0, nullptr, 0, &py::dyn::clone_object<Grid>};
@@ -1270,8 +1264,7 @@ static const py::dyn::Method snk_dyn_Log_methods_[] = {
          static_cast<Log*>(o)->snk_u_ZuZudelitem_Zu(a[0]); return Any(); }},
 };
 static const py::dyn::ClassTable snk_dyn_Log_{&Log::descriptor, snk_dyn_Log_fields_, 1,
-        snk_dyn_Log_methods_, 4, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Log*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Log_methods_, 4, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Log>()))); },
         "Log.__init__", 0, nullptr, 0, &py::dyn::clone_object<Log>};
@@ -1298,8 +1291,7 @@ static const py::dyn::Method snk_dyn_Text_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Text_init_[] = {{"s", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Text_{&Text::descriptor, snk_dyn_Text_fields_, 1,
-        snk_dyn_Text_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Text*>(o)->dyn_attrs_; }, snk_dyn_Text_init_, 1,
+        snk_dyn_Text_methods_, 3, nullptr, 0, nullptr, snk_dyn_Text_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Text>(), a0_))); },
@@ -1313,8 +1305,7 @@ static const py::dyn::Method snk_dyn_Echo_methods_[] = {
          return static_cast<Echo*>(o)->snk_u_ZuZugetitem_Zu(a[0]); }},
 };
 static const py::dyn::ClassTable snk_dyn_Echo_{&Echo::descriptor, nullptr, 0, snk_dyn_Echo_methods_,
-        1, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Echo*>(o)->dyn_attrs_; },
-        nullptr, 0,
+        1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Echo>())); }, "Echo", 0, nullptr, 0,
         &py::dyn::clone_object<Echo>};

@@ -186,10 +186,10 @@ def files(base):
 def proxied(base):
     # (the server takes the whole URL as its path)
     handler = urllib.request.ProxyHandler({"http": base})
-    saved = os.environ.pop("no_proxy")
+    saved = {name: os.environ.pop(name) for name in ("no_proxy", "NO_PROXY") if name in os.environ}
     opener = urllib.request.build_opener(handler)
     print(opener.open("http://elsewhere.test/page").read())
-    os.environ["no_proxy"] = saved
+    os.environ.update(saved)
     print(urllib.request.proxy_bypass_environment("a.test:80", {"no": "b.test, .test"}), urllib.request.proxy_bypass_environment("a.test", {"no": "b.test"}))
 
 

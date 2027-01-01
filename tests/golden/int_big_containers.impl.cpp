@@ -37,7 +37,7 @@ Int lambda_closure_1::operator()(Int x)
 }
 
 // L3: def attempt(k: int, a: int) -> None:
-void attempt(Int k, Int a)
+void attempt(std::int64_t k, Int a)
 {
     SNK_DEF("attempt", 3, void);
 
@@ -214,7 +214,7 @@ void main()
                 const std::int64_t k_end_1 = py::range_block_end(k, 20, 1);
                 for (; k < k_end_1; k++) {  SNK_GC();
                     SNK_TRY {
-                        int_big_containers::attempt(py::small(k), a);  SNK_CHECK(52);
+                        int_big_containers::attempt(k, a);  SNK_CHECK(52);
                     } SNK_EXCEPT_OF(Exception, (OverflowError, ValueError, MemoryError, KeyError),
                             e) {
                         // L54: print(k, a, type(e).__name__, e)

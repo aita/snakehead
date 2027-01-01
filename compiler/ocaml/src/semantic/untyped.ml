@@ -295,9 +295,9 @@ let add_warnings ~left_out (p : program) =
     | Some (By (Set n)) -> Because (Set_by_name n)
     | Some (By (Read n | Called n | Result_of n)) -> unseen n
     | Some (By (Value n)) -> Because (Unseen n)
-    | Some (By Any_read) -> Because Any_method
-    | Some (By Any_set) | None when !Anys.whole_for <> "" -> (match of_values gs with Written -> Written | _ -> Because (Every !Anys.whole_for))
-    | Some (By Any_set) | None -> of_operation k gs
+    | Some (By (Any_read | Given_read | Read_known)) -> Because Any_method
+    | Some (By (Any_set | Given_set | Set_known)) | None when !Anys.whole_for <> "" -> (match of_values gs with Written -> Written | _ -> Because (Every !Anys.whole_for))
+    | Some (By (Any_set | Given_set | Set_known)) | None -> of_operation k gs
   and of_operation k gs =
     match of_values gs with
     | Because _ | Written as a -> a

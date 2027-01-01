@@ -463,7 +463,9 @@ let decide (units : unit_in list) =
       List.iter (fun fam ->
           try
             if List.compare_length_with fam 1 > 0 && differs fam then begin
-              if not (List.for_all usable fam) || Hashtbl.mem st.by_name f || Hashtbl.mem st.lib_reads f || Hashtbl.mem st.lib_stores f || Hashtbl.mem st.wild_read f
+              if not (List.for_all usable fam) || Hashtbl.mem st.by_name f || Hashtbl.mem st.wild_read f
+                 (* (a standard module that names the attribute does it of the objects that it is given) *)
+                 || (Hashtbl.mem st.lib_reads f || Hashtbl.mem st.lib_stores f) && List.exists (fun c -> Hashtbl.mem st.left c || Hashtbl.mem st.strange c) fam
                  || Hashtbl.mem st.wild_stored f || Hashtbl.mem st.deleted f || held (Wild f) <> none || written f
                  || Hashtbl.find_all st.methods_named f <> [] || Hashtbl.fold (fun k (p : place) any -> any || (match k with Cattr (_, n) -> n = f && p.v <> none | _ -> false)) st.places false
                  || List.exists (fun c -> shape c f = [] || st.classes.(c).made && not (set_first c f)) fam then raise Unsure;
@@ -503,7 +505,7 @@ let decide (units : unit_in list) =
 let idle_defs (states : state list) =
   let reached = Hashtbl.create 64 in
   (* (a def's copies, for a constant or for a type, are made of its body as it is after this pass: a call of one is a call of it) *)
-  let written l = match A.constant_copy l with 0 -> l | i -> A.copied (- (A.first_constant_copy + ((i - 1) * A.constant_copies_apart))) l in
+  let written = A.in_class_copy in
   List.iter (fun st -> for id = 0 to st.nfns - 1 do
                 let f = st.fns.(id) in
                 if f.reached || f.opened || f.as_value then Hashtbl.replace reached (f.u.cname, written f.loc) () done) states;
@@ -527,7 +529,8 @@ let idle_defs (states : state list) =
                  && (match f.cls with Some c -> let k = st.classes.(c) in k.top && not (k.opaque || k.outside || k.enum) | None -> true)
                  && not (Hashtbl.mem methods (f.u.display, f.loc)) ->
       let body = stmts d.body in
-      if List.exists (fun (s : A.stmt) -> match s.s with
+      (* (of a class with copies, each for some of the places that make its objects, any: it may call what has copies for the others) *)
+      if (match f.cls with Some c -> Class_copies.has_copies f.u.display st.classes.(c).cloc | None -> false) || List.exists (fun (s : A.stmt) -> match s.s with
           | A.Assign (ts, _) -> List.exists stores ts
           | A.AugAssign (t, _, _) | A.AnnAssign (t, _, Some _, _) | A.For (t, _, _, _) -> stores t
           | _ -> false) body

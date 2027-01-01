@@ -150,6 +150,7 @@ experiment (made to measure, not a part of a release); dropped.
 | C++ libraries bound with nanobind or pybind11, without CPython | planned | [docs/design/cpp-bindings.md](docs/design/cpp-bindings.md) |
 | CPython's libraries, through a linked CPython | planned, an experiment for 0.5 | [docs/design/cpython-bridge.md](docs/design/cpython-bridge.md) |
 | Loading libraries while a program runs: C libraries, bytecode modules, modules compiled to C++ (Linux) | built | [docs/design/loading.md](docs/design/loading.md) |
+| Standard modules that the register VM has compiled to C++ (`libsnakehead_std.so`, Linux) | built | [docs/design/stdlib-so.md](docs/design/stdlib-so.md) |
 | Threads on the register VM, which take turns | built | [docs/design/vm-threads.md](docs/design/vm-threads.md) |
 | A compiled program that holds the VM: the border between the two, the VM on the incremental collector | built in part | [docs/design/vm-in-programs.md](docs/design/vm-in-programs.md) |
 | Typed dicts and sets in dynamic code, by reference | built in part (not the VM's dicts) | [docs/design/typed-tables.md](docs/design/typed-tables.md) |

@@ -15,6 +15,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "bench"))
+import originals  # noqa: E402
 EXE = ".exe" if os.name == "nt" else ""
 
 
@@ -24,6 +26,7 @@ def main() -> int:
     ap.add_argument("--cc", default=None, help="the C++ compiler (default: the one snakehead finds)")
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
     args = ap.parse_args()
+    originals.check("bench/threads/")
     cores = os.cpu_count() or 1
     counts = args.threads or sorted({max(1, cores // 2), cores})
     print(f"{platform.system()} {platform.machine()}, {cores} processors", flush=True)

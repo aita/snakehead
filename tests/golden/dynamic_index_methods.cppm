@@ -34,7 +34,6 @@ struct Seen : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any log{};
-    Any dyn_attrs_{};
 
     // L9: def __init__(self):
     SNK_SMALL void init_();
@@ -52,24 +51,22 @@ struct Seen : Object {
 struct ByInt : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L23: def __getitem__(self, at):
     SNK_SMALL Int snk_u_ZuZugetitem_Zu(Int at);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L27: class ByStr:
 struct ByStr : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L28: def __getitem__(self, at):
     SNK_SMALL double snk_u_ZuZugetitem_Zu(str at);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L32: class ByBoth:
@@ -102,36 +99,33 @@ struct Kept : ByBoth {
 struct Asked : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L48: def __getitem__(self, at):
     SNK_SMALL Int snk_u_ZuZugetitem_Zu(Int at);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L52: class Spread:
 struct Spread : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L53: def __getitem__(self, at):
     SNK_SMALL Int snk_u_ZuZugetitem_Zu(Any at);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L57: class Unpacked:
 struct Unpacked : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L58: def __getitem__(self, at):
     SNK_SMALL Int snk_u_ZuZugetitem_Zu(Int at);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L62: class Hidden:
@@ -155,7 +149,6 @@ struct Hidden : Object {
 struct Keyed : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L72: def keys(self):
     SNK_SMALL list<str> keys();
@@ -163,7 +156,7 @@ struct Keyed : Object {
     // L75: def __getitem__(self, at):
     SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any at);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L79: class Dropped:
@@ -202,7 +195,6 @@ struct Added : Object {
     static const py::Descriptor descriptor;
     dict<std::variant<Int, str>, std::variant<double, Int>> held =
             py::unfilled<dict<std::variant<Int, str>, std::variant<double, Int>>>();
-    Any dyn_attrs_{};
 
     // L96: def __init__(self):
     SNK_SMALL void init_();

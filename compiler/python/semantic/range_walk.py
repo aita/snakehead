@@ -22,6 +22,7 @@ from hir.hir import (
     BoolOp,
     Builtin,
     Call,
+    Callee,
     CallValue,
     CBuiltin,
     Chain,
@@ -331,13 +332,22 @@ Text = Callable[[int, int], str]
 FieldRange = Callable[[Cls, FieldRec], Range | None]  # a field's range over the whole program (field_ranges.py)
 
 
+@dataclass(eq=False)
+class Whole:
+    """What is known over the whole program (field_ranges.py): of a field, a parameter and a call's result."""
+
+    field: FieldRange
+    param: Callable[[Var], Range | None]
+    result: Callable[[Callee], Range | None]
+
+
 class Walk:
     """2.2 to 2.4: the ranges of a function's expressions where its locals have those of `env`."""
 
-    def __init__(self, ranges: Ranges, text: Text, enums: list[Enum], fields: FieldRange | None = None) -> None:
+    def __init__(self, ranges: Ranges, text: Text, enums: list[Enum], whole: Whole | None = None) -> None:
         self.ranges = ranges
         self.enums = enums
-        self.fields = fields
+        self.whole = whole
         self.ints: Ints = ranges.ints
         self.folding = Folding(ranges.ints)
         self.text = text
@@ -396,8 +406,29 @@ class Walk:
                 return None
 
     def field_range(self, c: Cls, f: FieldRec) -> Range | None:
-        fields = self.fields
-        return None if fields is None or f.ty != TInt() else fields(c, f)
+        whole = self.whole
+        if whole is None or f.ty != TInt():
+            return None
+        asked = whole.field
+        return asked(c, f)
+
+    def param_range(self, v: Var) -> Range | None:
+        whole = self.whole
+        if whole is None or v.id not in self.params:
+            return None
+        asked = whole.param
+        return asked(v)
+
+    def result_range(self, x: Expr) -> Range | None:
+        whole = self.whole
+        if whole is None or x.ty != TInt():
+            return None
+        match x.e:
+            case Call(callee):
+                asked = whole.result
+                return asked(callee)
+            case _:
+                return None
 
     def fixed(self, r: Range) -> Info:
         return Info(r, self.ranges.held(r))
@@ -537,7 +568,8 @@ class Walk:
             case _:
                 for y in children(x):
                     self.plain(facts, y)
-                return self.by_type(x)
+                r = self.result_range(x)
+                return self.by_type(x) if r is None else self.fixed(r)
 
     def builtin(self, facts: list[Fact], x: Expr, b: Builtin, args: list[Expr]) -> Info:
         match b.op:
@@ -605,19 +637,21 @@ class Walk:
         if not is_int(ty):
             return Info(no_range(""), TAGGED)
         name = f"`{v.name}`"
+        given = None if v.is_global or v.boxed else self.param_range(v)
         base = no_range(name + " is a local of the enclosing function")
         if v.is_global:
             base = no_range(name + " is a module variable")
         elif v.boxed:
             base = no_range(name + " is shared with a closure that assigns it")
         elif v.id in self.params:
-            base = no_range(name + " is a parameter of plain int")
+            base = no_range(name + " is a parameter of plain int") if given is None else given
         elif v.id in self.env:
             base = self.env[v.id]
         elif v.id in self.locals:
             base = no_range(name + " has no range")
         r = cut(facts, v.id, base) if factable(v) else base
-        i = Info(r, self.ranges.held(r) if v.id in self.env and v.id in self.machine else TAGGED)
+        machine = given is not None or (v.id in self.env and v.id in self.machine)
+        i = Info(r, self.ranges.held(r) if machine else TAGGED)
         if self.report and (r.lo != base.lo or r.hi != base.hi):
             self.reads.append(Value(line, col, i))
         return i
@@ -1058,11 +1092,11 @@ class Analysis:
         text: Text,
         params: list[Var],
         body: list[Stmt],
-        fields: FieldRange | None = None,
+        whole: Whole | None = None,
     ) -> None:
         self.ranges = ranges
         self.body = body
-        self.walk = Walk(ranges, text, enums, fields)
+        self.walk = Walk(ranges, text, enums, whole)
         self.order: list[int] = []  # the analysed locals, by their first definitions
         self.deps: dict[int, list[int]] = {}
         self.how: dict[int, How] = {}

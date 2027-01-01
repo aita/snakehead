@@ -12,4 +12,4 @@ def check(leaf: Leaf) -> None: may raise ValueError, RecursionError; may allocat
 def move(shared: list[Slot], rounds: int) -> None: may raise KeyboardInterrupt, IndexError, KeyError, ValueError, RecursionError, RuntimeError; may allocate
 def $init() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, NameError, IndexError, KeyError, ValueError, OverflowError, TypeError; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, NameError, IndexError, KeyError, ValueError, OverflowError, TypeError; may allocate
-cpp-interface db2ff778a4cb4fe429b92f5df643ab5b
+cpp-interface 906aad98ef25f2eb4a3aeab64f7d97d6

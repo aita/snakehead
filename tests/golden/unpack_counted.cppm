@@ -8,6 +8,7 @@
 //         it.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -71,7 +72,7 @@ struct count final : Generator<Int, py::NoneType, py::NoneType> {
 std::pair<Int, Int> size(str s);
 
 // L31: def attempt(k: int) -> None:
-void attempt(Int k);
+void attempt(std::int64_t k);
 
 // L84: int
 struct lambda_closure_0 {

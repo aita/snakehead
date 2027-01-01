@@ -527,12 +527,12 @@ Any lambda_closure_27::operator()()
 {
     SNK_DEF("<lambda>", 94, Any);
 
-    static constinit const py::dyn::Site site_setitem_1{"__setitem__"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_setitem_1{"__setitem__"};
     // L94: h.__setitem__(2, 9)
     SNK_REQUIRE(py::var_is_set(dynamic_heapq_kinds::snk_h_set_h, py::FaultKind::NameError,
             "name 'h' is not defined"), 94);  SNK_GC();
     Any tmp_1 = py::dyn::callmethod(site_setitem_1, dynamic_heapq_kinds::h,
-            {py::box(Int(2)), py::box(Int(9))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(94);
+            {py::box(Int(2)), py::box(Int(9))});  SNK_CHECK(94); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -918,7 +918,6 @@ void P::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
     py::trace(t, this->act);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(P, "P", "__main__");
@@ -1000,8 +999,7 @@ static const py::dyn::Method snk_dyn_P_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_P_init_[] = {{"n", 0, false}, {"act", 0, true}};
 static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 2,
-        snk_dyn_P_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<P*>(o)->dyn_attrs_; }, snk_dyn_P_init_, 2,
+        snk_dyn_P_methods_, 3, nullptr, 0, nullptr, snk_dyn_P_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
         if (py::raised()) return Any();

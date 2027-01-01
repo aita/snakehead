@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::visibility {
 
 namespace py = snakehead;
-using py::Int, py::Object;
+using py::Object;
 
 }  // namespace snk::visibility
 
@@ -36,26 +36,26 @@ constexpr std::int64_t OFFSET_ = 7;
 struct Helper_ : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int base{};
+    std::int64_t base{};
 
     // L10: def __init__(self, base: int) -> None:
-    SNK_SMALL void init_(Int base);
+    SNK_SMALL void init_(std::int64_t base);
 
     // L13: def apply(self, x: int) -> int:
-    SNK_SMALL Int apply(Int x);
+    SNK_SMALL std::int64_t apply(std::int64_t x);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L17: def _shifted(x: int) -> int:
-SNK_SMALL Int _shifted(Int x);
+SNK_SMALL std::int64_t _shifted(std::int64_t x);
 
 }  // namespace snk::visibility
 
 export namespace snk::visibility {
 
 // L21: def compute(x: int) -> int:
-SNK_SMALL Int compute(Int x);
+SNK_SMALL std::int64_t compute(std::int64_t x);
 
 // L25: def main() -> None:
 void main();

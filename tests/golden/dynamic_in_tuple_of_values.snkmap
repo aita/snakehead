@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file dynamic_in_tuple_of_values.cppm dynamic_in_tuple_of_values.py
 29 6 class Never:
-46 14 class H:
+45 14 class H:
 file dynamic_in_tuple_of_values.impl.cpp dynamic_in_tuple_of_values.py
 27 7 def __eq__(self, o):
 29 8 return False
@@ -29,11 +29,11 @@ f 84 91 23 g
 147 31 print(g(n, n), g(o, o), g("a", 1))
 f 95 153 1 <module>
 157 27 n = float("nan")
-g 207
-208 27 n = float("nan")
-g 210
-211 27 n = float("nan")
+g 202
+203 27 n = float("nan")
+g 205
+206 27 n = float("nan")
+g 230
+231 27 n = float("nan")
 g 236
 237 27 n = float("nan")
-g 242
-243 27 n = float("nan")

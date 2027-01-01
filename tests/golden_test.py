@@ -77,7 +77,8 @@ def golden_path(golden_dir: Path, program: str, name: str) -> Path:
     """Where a generated file is kept: a standard module's (stdlib/) under the program's name in
     stdlib/, since each program reaches other parts of it."""
     stem = name.split(".")[0].rstrip("_")   # (errno_, struct_: a module named as a macro of C's or a word of C++; json.decoder: of json)
-    if stem != program and ((ROOT / "stdlib" / (stem + ".py")).exists() or (ROOT / "stdlib" / stem).is_dir()):
+    # (the module made of a library's Enums, Enum_twins: of the parts that the program reaches)
+    if stem.startswith("_dyn_enums_") or stem != program and ((ROOT / "stdlib" / (stem + ".py")).exists() or (ROOT / "stdlib" / stem).is_dir()):
         return golden_dir / "stdlib" / program / name
     return golden_dir / name
 

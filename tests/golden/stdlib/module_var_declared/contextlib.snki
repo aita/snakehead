@@ -1,9 +1,10 @@
 snakehead-interface 1
 module contextlib (../../stdlib/contextlib.py)
-imports 
+imports snakehead_group_parts
 class nullcontext: heap
   field enter_result: T
   def __init__(enter_result: T) -> None: noalloc; escapes enter_result
   def __enter__() -> T: noalloc
   def __exit__(typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> None: noalloc
-cpp-interface 393eaef4b4f31e098168062e12ffdc95
+def $init() -> None: may allocate
+cpp-interface 1b98276b52b18264c72c1985b2d6b383

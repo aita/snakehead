@@ -19,6 +19,7 @@ module dynamic_partial_calls;
 import snakehead;
 import _dyn_builtins;
 import _dyn_functools;
+import _dyn_snakehead_complex;
 import functools;
 
 namespace snk::dynamic_partial_calls {
@@ -221,8 +222,9 @@ void snk_h_top()
                     (::snk::_dyn_functools::partial*) partial_16, (Any) held65, (Any) held65_2,
                     (Any) held65_3, (Any) tmp_47, (::snk::_dyn_functools::partial*) partial_17,
                     (Any) snk_u_10, (Any) tmp_48, (Any) held65_4, (Any) recursive_1));
+    ::snk::_dyn_snakehead_complex::snk_h_init();  SNK_CHECK_GC(3);
 
-    ::snk::_dyn_functools::snk_h_init();  SNK_CHECK_GC(5);
+    ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(5);
 
     // L16: p = functools.partial(show, 1, 2, x=1, y=2)
     Any tmp_1 =
@@ -677,12 +679,13 @@ void snk_h_init()
     }
 }
 
-// L5: import functools def show(*args, **kwargs):
+// L3: """functools.partial: what a call gives its function, by position and by keyword, and the
+//         errors of one that takes something else.""" import functools def show(*args, **kwargs):
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_partial_calls::snk_h_init();  SNK_CHECK(5);
+    dynamic_partial_calls::snk_h_init();  SNK_CHECK(3);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

@@ -1,0 +1,397 @@
+snakehead-sourcemap 1
+file math.cppm ../../stdlib/math.py
+file math.impl.cpp ../../stdlib/math.py
+51 66 def exp(x: float, /) -> float:
+67 87 def _log(x: float, /) -> float: ...
+79 90 def _ln(x: int | float) -> float:
+83 93 if isinstance(x, int):
+85 94 return _log_int(x, 0)
+89 95 return _log(x)
+94 99 def _log2(x: float, /) -> float: ...
+104 103 def _log10(x: float, /) -> float: ...
+115 106 def _log_by(x: float, which: int) -> float:
+120 108 return _log(x) if which == 0 else _log2(x) if which == 1 else _log10(x)
+141 111 def _log_int(x: int, which: int) -> float:
+145 114 if x <= 0:
+147 115 raise ValueError("expected a positive input")
+149 116 e = _bit_length(x)
+150 117 if e <= 1023 or (e == 1024 and x >> 970 < 2**54 - 1):
+152 118 return _log_by(float(x), which)
+157 119 m = x >> (e - 64)
+158 120 if m << (e - 64) != x:
+159 121 m |= 1   # (what is cut off, for the rounding of float(m))
+162 122 return _log_by(float(m) / 2.0**64, which) + _log_by(2.0, which) * float(e)
+184 138 def log(x: int | float, base: int | float | None = None, /) -> float:
+188 144 if base is None:
+190 145 return _ln(x)
+194 146 return _ln(x) / _ln(base)
+203 181 def pow(x: float, y: float, /) -> float:
+216 190 def sin(x: float, /) -> float:
+229 196 def cos(x: float, /) -> float:
+244 235 def atan2(y: float, x: float, /) -> float:
+254 380 def _floor(x: float, /) -> int: ...
+271 399 def floor(x: int | float, /) -> int:
+275 404 if isinstance(x, int):
+276 405 return x
+279 406 return _floor(x)
+288 444 def copysign(x: float, y: float, /) -> float:
+295 558 def isinf(x: float, /) -> bool:
+302 564 def isfinite(x: float, /) -> bool:
+313 727 def _bit_length(n: int) -> int:
+315 729 return n.bit_length()
+323 46 inf: Final = float("inf")
+331 47 nan: Final = float("nan")
+334 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+339 46 inf: Final = float("inf")
+file snakehead_complex.cppm ../../stdlib/snakehead_complex.py
+70 63 class complex:
+file snakehead_complex.impl.cpp ../../stdlib/snakehead_complex.py
+44 67 def __repr__(self) -> str:
+50 68 if self.real == 0.0 and math.copysign(1.0, self.real) == 1.0:
+52 69 return _shown(self.imag, False) + "j"
+57 70 return "(" + _shown(self.real, False) + _shown(self.imag, True) + "j)"
+63 72 def __eq__(self, other: object) -> bool:
+65 74 return self.real == other.real and self.imag == other.imag
+69 81 def __hash__(self) -> int:
+71 82 real, imag = hash(self.real), hash(self.imag)
+72 83 if imag == 0:
+73 84 return real
+75 85 h = (real + 1000003 * imag) & 0xFFFFFFFFFFFFFFFF
+76 86 if h >= 1 << 63:
+80 87 h -= 1 << 64
+85 88 return -2 if h == -1 else h
+89 90 def __bool__(self) -> bool:
+91 91 return self.real != 0.0 or self.imag != 0.0
+95 93 def __neg__(self) -> complex:
+99 94 return complex(-self.real, -self.imag)
+103 96 def __pos__(self) -> complex:
+105 97 return self
+109 99 def __abs__(self) -> float:
+113 100 if math.isinf(self.real) or math.isinf(self.imag):
+114 101 return _INF
+116 102 r = c_hypot(self.real, self.imag)
+117 103 if math.isinf(r):
+119 104 raise OverflowError("absolute value too large")
+121 105 return r
+125 107 def __format__(self, spec: str) -> str:
+131 108 return _formatted(self, spec)
+137 110 def __complex__(self) -> complex:
+139 111 return self
+143 113 def conjugate(self) -> complex:
+147 114 return complex(self.real, -self.imag)
+151 116 def __add__(self, other: complex | float | int) -> complex:
+156 117 if isinstance(other, complex):
+157 118 return complex(self.real + other.real, self.imag + other.imag)
+161 119 return complex(self.real + _float(other), self.imag)
+168 121 def __radd__(self, other: float | int) -> complex:
+173 122 return complex(self.real + _float(other), self.imag)
+180 124 def __sub__(self, other: complex | float | int) -> complex:
+185 125 if isinstance(other, complex):
+186 126 return complex(self.real - other.real, self.imag - other.imag)
+190 127 return complex(self.real - _float(other), self.imag)
+197 129 def __rsub__(self, other: float | int) -> complex:
+202 130 return complex(_float(other) - self.real, -self.imag)
+208 132 def __mul__(self, other: complex | float | int) -> complex:
+213 133 if isinstance(other, complex):
+214 134 return _prod(self, other)
+217 135 return complex(self.real * _float(other), self.imag * _float(other))
+227 137 def __rmul__(self, other: float | int) -> complex:
+232 138 return complex(self.real * _float(other), self.imag * _float(other))
+240 140 def __truediv__(self, other: complex | float | int) -> complex:
+245 141 if isinstance(other, complex):
+247 142 return quot(self, other)
+251 143 return complex(self.real / _float(other), self.imag / _float(other))
+265 145 def __rtruediv__(self, other: float | int) -> complex:
+270 146 return _real_quot(_float(other), self)
+276 148 def __pow__(self, other: complex | float | int) -> complex:
+283 149 return _pow(self, other if isinstance(other, complex) else complex(_float(other), 0.0))
+297 151 def __rpow__(self, other: float | int) -> complex:
+302 152 return _pow(complex(_float(other), 0.0), self)
+311 23 def c_hypot(x: float, y: float, /) -> float:
+318 28 def snk_real_complex(x: float) -> complex:
+320 30 return complex(x, 0.0)
+325 38 def imaginary(x: float) -> complex:
+327 40 return complex(0.0, x)
+335 43 def _boxed(x: float) -> float:
+337 44 return math.copysign(1.0 if math.isinf(x) else 0.0, x)
+341 47 def _no_nan(x: float) -> float:
+343 48 return math.copysign(0.0, x) if x != x else x
+347 51 def _float(x: float | int) -> float:
+352 52 return x if isinstance(x, float) else float(x)
+364 55 def _shown(x: float, sign: bool) -> str:
+368 56 s = repr(x)
+369 57 if s.endswith(".0"):
+370 58 s = s[:-2]
+373 59 return "+" + s if sign and s[0] != "-" else s
+383 155 def _prod(z: complex, w: complex) -> complex:
+385 156 a, b, c, d = z.real, z.imag, w.real, w.imag
+387 157 ac, bd, ad, bc = a * c, b * d, a * d, b * c
+389 158 real, imag = ac - bd, ad + bc
+397 159 if real != real and imag != imag:
+398 160 again = False
+399 161 if math.isinf(a) or math.isinf(b):
+401 162 a, b, c, d = _boxed(a), _boxed(b), _no_nan(c), _no_nan(d)
+409 163 again = True
+411 164 if math.isinf(c) or math.isinf(d):
+413 165 c, d, a, b = _boxed(c), _boxed(d), _no_nan(a), _no_nan(b)
+421 166 again = True
+423 167 if not again and (math.isinf(ac) or math.isinf(bd) or math.isinf(ad) or math.isinf(bc)):
+426 168 a, b, c, d = _no_nan(a), _no_nan(b), _no_nan(c), _no_nan(d)
+434 169 again = True
+436 170 if again:
+438 171 real, imag = _INF * (a * c - b * d), _INF * (a * d + b * c)
+445 172 return complex(real, imag)
+453 175 def quot(a: complex, b: complex) -> complex:
+457 176 abs_real, abs_imag = abs(b.real), abs(b.imag)
+463 177 if abs_real >= abs_imag:
+464 178 if abs_real == 0.0:
+466 179 raise ZeroDivisionError("division by zero")
+469 180 ratio = b.imag / b.real
+472 181 denom = b.real + b.imag * ratio
+474 182 real, imag = (a.real + a.imag * ratio) / denom, (a.imag - a.real * ratio) / denom
+481 183 elif abs_imag >= abs_real:
+483 184 ratio = b.real / b.imag
+486 185 denom = b.real * ratio + b.imag
+488 186 real, imag = (a.real * ratio + a.imag) / denom, (a.imag * ratio - a.real) / denom
+496 188 real = imag = _NAN
+500 189 if real != real and imag != imag:
+503 190 if (math.isinf(a.real) or math.isinf(a.imag)) and math.isfinite(b.real) and math.isfinite(b.imag):
+506 191 x, y = _boxed(a.real), _boxed(a.imag)
+512 192 real, imag = _INF * (x * b.real + y * b.imag), _INF * (y * b.real - x * b.imag)
+517 193 elif (math.isinf(abs_real) or math.isinf(abs_imag)) and math.isfinite(a.real) and math.isfinite(a.imag):
+520 194 x, y = _boxed(b.real), _boxed(b.imag)
+526 195 real, imag = 0.0 * (a.real * x + a.imag * y), 0.0 * (a.imag * x - a.real * y)
+534 196 return complex(real, imag)
+542 199 def _real_quot(a: float, b: complex) -> complex:
+546 200 abs_real, abs_imag = abs(b.real), abs(b.imag)
+552 201 if abs_real >= abs_imag:
+553 202 if abs_real == 0.0:
+555 203 raise ZeroDivisionError("division by zero")
+558 204 ratio = b.imag / b.real
+561 205 denom = b.real + b.imag * ratio
+563 206 real, imag = a / denom, (-a * ratio) / denom
+570 207 elif abs_imag >= abs_real:
+572 208 ratio = b.real / b.imag
+575 209 denom = b.real * ratio + b.imag
+577 210 real, imag = (a * ratio) / denom, -a / denom
+585 212 real = imag = _NAN
+589 213 if real != real and imag != imag and math.isfinite(a) and (math.isinf(abs_real) or math.isinf(abs_imag)):
+592 214 real, imag = 0.0 * (a * _boxed(b.real)), 0.0 * (-a * _boxed(b.imag))
+599 215 return complex(real, imag)
+604 218 def _raised(x: float, y: float) -> float:
+609 220 try:
+611 221 return math.pow(x, y)
+l 610 613
+614 223 return _INF
+l 614 615
+616 220 try:
+620 226 def _pow(a: complex, b: complex) -> complex:
+657 227 if b.imag == 0.0 and b.real == math.floor(b.real) and abs(b.real) <= 100.0 if math.isfinite(b.real) else False:
+674 228 n = int(b.real)
+675 229 r = _whole_pow(a, abs(n))
+676 230 if n <= 0:
+677 231 if r.real == 0.0 and r.imag == 0.0:
+679 232 raise ZeroDivisionError("zero to a negative or complex power")
+682 233 r = quot(complex(1.0, 0.0), r)
+685 234 elif b.real == 0.0 and b.imag == 0.0:
+686 235 return complex(1.0, 0.0)
+687 236 elif a.real == 0.0 and a.imag == 0.0:
+688 237 if b.imag != 0.0 or b.real < 0.0:
+690 238 raise ZeroDivisionError("zero to a negative or complex power")
+693 239 return complex(0.0, 0.0)
+695 241 size = c_hypot(a.real, a.imag)
+696 242 length = _raised(size, b.real)
+697 243 at = math.atan2(a.imag, a.real)
+698 244 phase = at * b.real
+699 245 if b.imag != 0.0:
+700 246 try:
+702 247 length *= math.exp(-at * b.imag)
+l 701 704
+705 249 length *= _INF
+l 705 706
+708 250 phase += b.imag * math.log(size)
+714 251 if math.isinf(phase):
+717 252 raise ZeroDivisionError("zero to a negative or complex power")   # (what C's cos() says of it, as CPython reads it)
+721 254 r = complex(length * math.cos(phase), length * math.sin(phase))
+728 255 if math.isinf(r.real) or math.isinf(r.imag):
+730 256 raise OverflowError("complex exponentiation")
+732 257 return r
+736 260 def _whole_pow(x: complex, n: int) -> complex:
+740 261 r, p, mask = complex(1.0, 0.0), x, 1
+743 262 while n >= mask:
+744 263 if n & mask:
+745 264 r = _prod(r, p)
+747 265 mask <<= 1
+748 266 p = _prod(p, p)
+750 267 return r
+756 276 def _number_end(s: str, i: int) -> int:
+760 278 n = len(s)
+762 279 j = i + 1 if i < n and s[i] in "+-" else i
+769 280 word = s[j:j + 8].lower()
+770 281 if word == "infinity":
+771 282 return j + 8
+773 283 if word[:3] == "inf" or word[:3] == "nan":
+774 284 return j + 3
+776 285 digits = 0
+780 286 while j < n and "0" <= s[j] <= "9":
+795 287 j += 1
+796 288 digits += 1
+803 289 if j < n and s[j] == ".":
+807 290 j += 1
+811 291 while j < n and "0" <= s[j] <= "9":
+819 292 j += 1
+820 293 digits += 1
+824 294 if digits == 0:
+825 295 return i
+835 296 if j < n and s[j] in "eE":
+839 297 k = j + 1
+840 298 if k < n and s[k] in "+-":
+841 299 k += 1
+847 300 if k < n and "0" <= s[k] <= "9":
+852 301 while k < n and "0" <= s[k] <= "9":
+860 302 k += 1
+862 303 return k
+867 304 return j
+872 307 def _grouped(s: str) -> bool:
+878 309 for i in range(len(s)):
+891 310 if s[i] == "_" and not (0 < i < len(s) - 1 and "0" <= s[i - 1] <= "9" and "0" <= s[i + 1] <= "9"):
+902 311 return False
+911 310 if s[i] == "_" and not (0 < i < len(s) - 1 and "0" <= s[i - 1] <= "9" and "0" <= s[i + 1] <= "9"):
+922 311 return False
+927 312 return True
+932 315 def _of_text(text: str) -> complex:
+938 317 s = text.strip()
+939 318 if "_" in s:
+940 319 if not _grouped(s):
+942 320 raise ValueError(f"could not convert string to complex: {text!r}")
+946 321 s = s.replace("_", "")
+948 322 if s[:1] == "(" and s[-1:] == ")" and len(s) > 1:
+949 323 s = s[1:-1].strip()
+951 324 i = _number_end(s, 0)
+952 325 x, y = 0.0, 0.0
+954 326 tail = s[i:]
+956 327 if i > 0:
+957 328 first = float(s[:i])
+958 329 if tail == "":
+959 330 return complex(first, 0.0)
+961 331 if tail.lower() == "j":
+962 332 return complex(0.0, first)
+966 333 if tail[0] not in "+-":
+970 334 raise ValueError("complex() arg is a malformed string")
+974 335 x = first
+975 336 j = _number_end(s, i)
+976 337 if j > i:
+977 338 y = float(s[i:j])
+979 340 y = 1.0 if tail[0] == "+" else -1.0
+980 341 j = i + 1
+983 343 j = 0
+984 344 y = 1.0
+985 345 if tail[:1] == "+" or tail[:1] == "-":
+987 346 y = 1.0 if tail[0] == "+" else -1.0
+990 347 j = 1
+993 348 if s[j:].lower() != "j":
+995 349 raise ValueError("complex() arg is a malformed string")
+999 350 return complex(x, y)
+1004 353 def _formatted(z: complex, spec: str) -> str:
+1016 355 if spec == "":
+1018 356 return repr(z)
+1021 357 i, fill, align = 0, " ", ">"
+1023 358 filled = len(spec) > 1 and spec[1] in "<>=^"
+1024 359 if filled:
+1026 360 fill, align, i = spec[0], spec[1], 2
+1038 361 elif spec[0] in "<>=^":
+1042 362 align, i = spec[0], 1
+1047 363 n = len(spec)
+1048 364 sign = ""
+1049 365 if i < n and spec[i] in "+- ":
+1050 366 sign = spec[i]
+1051 367 i += 1
+1053 368 flags = ""
+1055 369 if i < n and spec[i] == "z":
+1056 370 flags = "z"
+1058 371 i += 1
+1060 372 if i < n and spec[i] == "#":
+1061 373 flags += "#"
+1062 374 i += 1
+1064 375 if i < n and spec[i] == "0" and not filled:
+1065 376 fill = "0"
+1066 377 i += 1
+1068 378 j = i
+1071 379 while j < n and "0" <= spec[j] <= "9":
+1079 380 j += 1
+1082 381 width = int(spec[i:j]) if j > i else 0
+1090 382 rest = spec[j:]
+1091 383 kind = rest[-1] if rest and (rest[-1].isalpha() or rest[-1] == "%") else ""
+1093 384 plain = rest[:-1] if kind else rest
+1102 385 if kind and kind not in "eEfFgGn" or kind == "n" and plain[:1] != "" and plain[0] in ",_":
+1117 386 format(1.0, plain + "f")   # (what is wrong before the type)
+1120 387 for sep in ",_":
+1123 388 if plain[:1] == sep and kind not in "d%" and not (sep == "_" and kind in "boxX"):
+1126 389 raise ValueError(f"Cannot specify '{sep}' with '{kind}'.")
+1133 390 raise ValueError(f"Unknown format code '{kind}' for object of type 'complex'")
+1138 391 format(1.0, plain + "f")
+1140 392 if fill == "0":
+1142 393 raise ValueError("Zero padding is not allowed in complex format specifier")
+1145 394 if align == "=":
+1147 395 raise ValueError("'=' alignment flag is not allowed in complex format specifier")
+1151 396 skip = kind == "" and z.real == 0.0 and math.copysign(1.0, z.real) == 1.0
+1152 397 parens = kind == "" and not skip
+1153 398 body = rest
+1154 399 if kind == "" and "." in rest:
+1155 400 body = rest + "g"
+1159 401 imag = format(z.imag, (sign if skip else "+") + flags + body)
+1163 402 real = "" if skip else format(z.real, sign + flags + body)
+1172 403 if kind == "" and "." not in rest:
+1174 404 real, imag = _no_zero(real, "#" in flags), _no_zero(imag, "#" in flags)
+1182 405 text = real + imag + "j"
+1183 406 if parens:
+1184 407 text = "(" + text + ")"
+1188 408 space = width - len(text)
+1189 409 if space <= 0:
+1190 410 return text
+1192 411 left = 0 if align == "<" else space if align == ">" else space // 2
+1195 412 return fill * left + text + fill * (space - left)
+1201 415 def _no_zero(s: str, point: bool) -> str:
+1205 416 return s[:-1 if point else -2] if s.endswith(".0") else s
+1215 419 def make(real: complex | float | int | str = 0.0, imag: complex | float | int | None = None) -> complex:
+1220 421 if isinstance(real, str):
+1221 422 if imag is None:
+1223 423 return _of_text(real)
+1228 424 raise TypeError("complex() argument 'real' must be a real number, not str")
+1232 425 x = real if isinstance(real, complex) else complex(_float(real), 0.0)
+1241 426 if imag is None:
+1242 427 return x
+1244 428 if isinstance(imag, complex):
+1245 429 return complex(x.real - imag.imag, imag.real + x.imag)
+1250 430 return complex(x.real, _float(imag) + x.imag) if isinstance(real, complex) else complex(x.real, _float(imag))
+1266 12 import math
+1273 18 _INF: Final = float("inf")
+1276 19 _NAN: Final = float("nan")
+1282 12 import math
+file complex_values.cppm complex_values.py
+file complex_values.impl.cpp complex_values.py
+27 10 def mandel(c: complex) -> int:
+33 11 z = 0j
+35 12 for i in range(200):
+40 13 if abs(z) > 2:
+42 14 return i
+45 15 z = z * z + c
+53 16 return 200
+f 28 54 10 mandel
+57 22 def largest(zs: list[complex]) -> complex:
+62 23 best = zs[0]
+65 24 for z in zs:
+68 25 if abs(z) > abs(best):
+71 26 best = z
+74 27 return best
+f 58 75 22 largest
+78 2 """complex in typed code: a value of two floats."""
+107 3 a = 1.5 - 2j
+114 4 b: complex = complex(0.25, 3)
+122 5 xs = [a, b, 1j]
+127 6 print(a, b, a + b, a - b, a * b, a / b, a ** 2, a ** b, -a, abs(a), a == b, a != b, a + 1, 2 * a, 1 / a, 2.5 - a, a / 2, 3 + 4j)
+190 7 print(hash(a), {a: 1}[1.5 - 2j], bool(a), a.conjugate(), a.real, xs, f"{a} {a:.2f}", str(a), repr(a), complex("1-2j"), complex(3), complex(1.5, 2.5))
+234 19 print(sum(mandel(complex(x / 40 - 2, y / 20 - 1)) for x in range(120) for y in range(40)))
+263 30 print(largest(xs), isinstance(a, complex))
+f 79 266 1 <module>
+270 2 """complex in typed code: a value of two floats."""

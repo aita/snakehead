@@ -47,3 +47,16 @@ def control(values: list[int]) -> tuple[int, int]:
 
 def returns_long() -> tuple[int, ...]:
     return first_value_with_long_name, second_value_with_long_name, third_value_with_long_name
+
+
+def groups() -> None:
+    try:
+        cleanup()
+    except* ValueError as error:
+        handle(error)
+    except* (KeyError, TypeError):
+        pass
+    try:
+        cleanup()
+    except KeyError, TypeError:
+        pass

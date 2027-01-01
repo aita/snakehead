@@ -181,14 +181,15 @@ let ffi_library_path dir l =
     String.map (fun c -> if c = Char.chr 92 then '/' else c) f
   end
 
-(* Which modules are dynamic code (Dynamic) besides those that say so in a line of their own:
-   dynamic = true in [build] and --dynamic, every module of the program; dynamic=["a", "b.c"] and
-   --dynamic=a,b.c, those *)
-type dynamic =
+(* Which modules an option is of besides those that say so in a line of their own: every module of the program (dynamic = true in
+   [build], --dynamic), or those named (dynamic = ["a", "b.c"], --dynamic=a,b.c) *)
+type modules =
   | Marked
   | Every
   | Named of string list
-  | Ruled of dynamic * (string list * bool) list  (** what [[overrides]] say of some modules: the last that names one holds *)
+  | Ruled of modules * (string list * bool) list  (** what [[overrides]] say of some modules: the last that names one holds *)
+(* What the program's modules are written in where they do not say so themselves *)
+type dialects = (Syntax.Dialect.t * modules) list
 
 (* A group of modules with settings of its own: [[overrides]] *)
 type override = {
@@ -300,8 +301,8 @@ type t = {
           classes for a host (docs/hosts.md) *)
   refuse : string list;
       (** refuse in [load]: standard modules that the modules which the program loads while it runs may not import *)
-  open_exports : dynamic;
-      (** open = true in [exports], or a list of modules' Python names,: of those that register= names, the ones
+  open_exports : modules;
+      (** open = true in [exports], or a list of modules' Python names: of those that register= names, the ones
           whose containers a module loaded while the program runs may put anything in, whatever their hints say (Syntax.Open_containers) *)
   load_native : bool option;
       (** native = false in [load]: the program loads no modules that are compiled to C++ (Driver.Loadable), which nothing can check. None: it
@@ -310,7 +311,7 @@ type t = {
   warnings : (Syntax.Diag.tag * Syntax.Diag.mode) list;
       (** warnings(always_raises="error", ...): the mode of a tag, which the tag's own option overrides *)
   opt : opt;  (** the rewrites of the HIR (docs/design/hir-opt.md): opt in [build] *)
-  dynamic : dynamic;
+  dialects : dialects;
   notices : string list;
       (** the hosts' third-party notices (text files): snakehead build appends them to the
           runtime's in the THIRD-PARTY-NOTICES.txt it writes beside the program *)
@@ -337,7 +338,7 @@ type t = {
 }
 
 let empty = { pfile = None; bins = []; overrides = []; given = []; pack = []; application = None; vm = false; standalone = false; target = None; run_native = false; gc = None; racy = false; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = false;
-          include_dirs = []; defines = []; libraries = []; profiles = []; profile = None; built = ("dev", { no_profile with level = Some Plain; debug = Some true; checks = Some true }); checked = false; interrupt_checks = true; fma = false; each_file = false; go_on = false; vm_path = None; release = false; static_cxx = false; small = false; int_size = None; hash_seed = None; host_threads = false; host_shares = false; host_enters = false; register = Reg_none; refuse = []; open_exports = Marked; load_native = None; pedantic = false; warnings = []; dynamic = Marked; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; libs = None; vm_profile = None; vm_options = [] }
+          include_dirs = []; defines = []; libraries = []; profiles = []; profile = None; built = ("dev", { no_profile with level = Some Plain; debug = Some true; checks = Some true }); checked = false; interrupt_checks = true; fma = false; each_file = false; go_on = false; vm_path = None; release = false; static_cxx = false; small = false; int_size = None; hash_seed = None; host_threads = false; host_shares = false; host_enters = false; register = Reg_none; refuse = []; open_exports = Marked; load_native = None; pedantic = false; warnings = []; dialects = []; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; libs = None; vm_profile = None; vm_options = [] }
 
 (* The modules of --dynamic=NAME[,NAME] *)
 let dynamic_named text = Named (List.filter (( <> ) "") (List.map String.trim (String.split_on_char ',' text)))
@@ -349,9 +350,15 @@ let rec also d names = match d with
   | Every -> Every
   | Ruled (d, rules) -> Ruled (also d names, rules @ [ (names, true) ])
 
-let rec dynamic_key = function
+let rec modules_key = function
   | Marked -> "marked" | Every -> "every" | Named ns -> String.concat "," ns
-  | Ruled (d, rules) -> String.concat ";" (dynamic_key d :: List.map (fun (ms, on) -> String.concat "," ms ^ (if on then "=on" else "=off")) rules)
+  | Ruled (d, rules) -> String.concat ";" (modules_key d :: List.map (fun (ms, on) -> String.concat "," ms ^ (if on then "=on" else "=off")) rules)
+(* (for a cache's key: "python=every", "python=a,b") *)
+let dialects_key (ds : dialects) =
+  String.concat " " (List.filter_map (fun (d, m) -> if m = Marked then None else Some (Syntax.Dialect.name d ^ "=" ^ modules_key m)) ds)
+(* Which modules are written in [d]; ... [d] for [m] alone *)
+let said_of d (ds : dialects) = Option.value (List.assoc_opt d ds) ~default:Marked
+let with_dialect d m (ds : dialects) : dialects = List.sort compare ((d, m) :: List.remove_assoc d ds)
 
 (* The installed package that a path is in: its parts, to the name after site-packages; None: in none *)
 let installed path =
@@ -372,8 +379,8 @@ let main_path = ref ""
 let own_module path =
   not (Stdmods.in_dir path) && (match installed path with None -> true | package -> package = installed !main_path)
 
-(* Whether the module [name], a file at [path], is dynamic code by the option *)
-let rec takes_as_dynamic d ~name ~path =
+(* Whether the module [name], a file at [path], is among [d] *)
+let rec takes d ~name ~path =
   match d with
   | Marked -> false
   | Every -> own_module path
@@ -381,7 +388,9 @@ let rec takes_as_dynamic d ~name ~path =
   | Ruled (d, rules) ->
     (match List.find_opt (fun (ms, _) -> Syntax.Diag.names_module ms name) (List.rev rules) with
      | Some (_, on) -> on
-     | None -> takes_as_dynamic d ~name ~path)
+     | None -> takes d ~name ~path)
+(* What the module [name], a file at [path], is written in by the options; None: they do not say *)
+let dialect_of (ds : dialects) ~name ~path = Option.map fst (List.find_opt (fun (_, m) -> takes m ~name ~path) ds)
 
 (* Whether the build's program has files: as files in [build] says; else one with a generated main
    does, and one that runs under a host has the host's (docs/design/files.md) *)
@@ -476,7 +485,7 @@ let build_keys dir (p : t ref) =
         | T.String "big" -> Big
         | T.String "native" -> Native
         | _ -> error v.loc "%s takes \"big\", \"native\", 64 or 32" key) });
-    plain "dynamic" (fun key v -> { !p with dynamic = t_modules key v });
+    plain "dynamic" (fun key v -> { !p with dialects = with_dialect Syntax.Dialect.Python (t_modules key v) !p.dialects });
     plain "gc" (fun key v -> { !p with gc = Some (one_of Syntax.Options.(choices (Option.get (find "gc"))) key v) });
     plain "threads" (fun key v -> { !p with racy = one_of [ "racy"; "atomic" ] key v = "racy" });
     plain "hash-seed" (fun key v -> { !p with hash_seed = (match v.d with
@@ -768,7 +777,7 @@ let read path : t =
 let ruled (p : t) =
   match List.filter_map (fun (o : override) -> Option.map (fun d -> (o.modules, d)) o.o_dynamic) p.overrides with
   | [] -> p
-  | rules -> { p with dynamic = Ruled (p.dynamic, rules) }
+  | rules -> { p with dialects = with_dialect Syntax.Dialect.Python (Ruled (said_of Syntax.Dialect.Python p.dialects, rules)) p.dialects }
 
 (* What the project says of the warnings, where Diag looks for it *)
 let set_lints (p : t) =

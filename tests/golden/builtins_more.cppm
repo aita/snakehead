@@ -223,7 +223,7 @@ struct numbers final : Generator<Int, py::NoneType, py::NoneType> {
 };
 
 // L30: def noisy(x: int) -> int:
-SNK_SMALL Int noisy(Int x);
+SNK_SMALL std::int64_t noisy(std::int64_t x);
 
 // L35: def double(x: int) -> int:
 SNK_SMALL Int double_(Int x);

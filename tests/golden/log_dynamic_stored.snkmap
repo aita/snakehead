@@ -193,7 +193,7 @@ f 58 91 20 main
 100 26 main()
 f 95 101 1 <module>
 105 4 from snakehead import log
-g 150
-151 4 from snakehead import log
-g 154
-155 4 from snakehead import log
+g 149
+150 4 from snakehead import log
+g 153
+154 4 from snakehead import log

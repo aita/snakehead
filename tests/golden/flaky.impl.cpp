@@ -8,6 +8,7 @@
 // keep it, so the next import runs its top again.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module flaky;
@@ -23,16 +24,16 @@ using py::Int;
 constexpr const char* snk_file_ = "flaky.py";
 
 // L6: def check() -> int:
-Int check()
+std::int64_t check()
 {
-    SNK_DEF("check", 6, Int);
+    SNK_DEF("check", 6, std::int64_t);
 
     ::snk::state_::TRIES.append(1);
     if (py::len(::snk::state_::TRIES) == 1) {
         // L9: raise state.Flaky()
         SNK_RAISE(py::make<::snk::state_::Flaky>(), 9);
     }
-    return py::len(::snk::state_::TRIES);
+    return py::len(::snk::state_::TRIES).value();
 }
 
 // flaky.py's top, which the initialisation runs.
@@ -43,7 +44,7 @@ void snk_h_top()
     ::snk::state_::snk_h_init();  SNK_CHECK_GC(3);
 
     // L13: VALUE = check()
-    Int check_1 = flaky::check();  SNK_CHECK(13);
+    std::int64_t check_1 = flaky::check();  SNK_CHECK(13);
     flaky::VALUE = py::stored_global<Int>(check_1);  SNK_CHECK(13);
 }
 

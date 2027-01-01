@@ -68,7 +68,7 @@ from hir.hir import (
 )
 from hir.type_names import ty_key
 from semantic.names import cpp, escape, is_set_flag, join, set_flag
-from semantic.range_walk import Analysis, FieldRange, Info
+from semantic.range_walk import Analysis, Info, Whole
 from semantic.ranges import WORD, Range, Ranges
 from syntax.pyast import Loc
 
@@ -217,10 +217,10 @@ class Place:
         params: list[Var],
         generator: bool,
         body: list[Stmt],
-        fields: FieldRange | None = None,
+        whole: Whole | None = None,
     ) -> None:
         self.ranges = ranges
-        self.fields = fields
+        self.whole = whole
         self.enums = enums
         self.params = params
         self.generator = generator
@@ -314,7 +314,7 @@ class Place:
 
     def analysis(self) -> Analysis:
         if self.analysed is None:
-            made = Analysis(self.ranges, self.enums, lambda line, col: "", self.params, self.body, self.fields)
+            made = Analysis(self.ranges, self.enums, lambda line, col: "", self.params, self.body, self.whole)
             self.analysed = made
             return made
         return self.analysed
@@ -691,7 +691,8 @@ def unique_generator_locals(p: Program, f: Func) -> None:
     variables = [q.var for q in f.params] + sorted(collect_vars(f.body), key=lambda v: v.id)
     used = {v.cpp_name: True for v in variables}
     used[func_cpp(f)] = True
-    seen: dict[str, tuple[str, str, bool, bool]] = {}
+    # (the struct's own members)
+    seen = {n: ("", "", False, False) for n in [func_cpp(f), "next", "state", "sent", "returned", "type"]}
     for v in variables:
         key = (v.name, ty_key(p, v.ty), v.raw, v.boxed)
         first = seen.get(v.cpp_name)

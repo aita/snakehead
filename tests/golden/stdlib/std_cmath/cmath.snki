@@ -1,0 +1,47 @@
+snakehead-interface 1
+module cmath (../../stdlib/cmath.py)
+imports math snakehead_complex
+const pi: float
+const e: float
+const _PI: float
+const _P14: float
+const _P12: float
+const _P34: float
+const _LN2: float
+const _LN10: float
+const _LARGE: float
+const _SQRT_LARGE: float
+const _LOG_LARGE: float
+const _DBL_MIN: float
+const _SQRT_DBL_MIN: float
+def _kind(x: float) -> int: noalloc
+def _special(z: complex, table: list[tuple[float, float]]) -> complex: may raise IndexError; may allocate
+def _finite(z: complex) -> bool: noalloc
+def _domain() -> ValueError: may allocate
+def _in_range(z: complex) -> complex: may raise OverflowError; noalloc; escapes z
+def acos(z: complex) -> complex: may raise IndexError, ValueError, OverflowError, ZeroDivisionError; may allocate
+def acosh(z: complex) -> complex: may raise IndexError, ValueError, OverflowError, ZeroDivisionError; may allocate
+def asin(z: complex) -> complex: may raise IndexError, ValueError, OverflowError, ZeroDivisionError; may allocate
+def asinh(z: complex) -> complex: may raise IndexError, ValueError, OverflowError, ZeroDivisionError; may allocate
+def atan(z: complex) -> complex: may raise IndexError, ZeroDivisionError, ValueError, OverflowError, RecursionError, KeyboardInterrupt; may allocate
+def atanh(z: complex) -> complex: may raise IndexError, ZeroDivisionError, ValueError, OverflowError, RecursionError, KeyboardInterrupt; may allocate
+def cos(z: complex) -> complex: may raise ValueError, OverflowError, IndexError; may allocate
+def cosh(z: complex) -> complex: may raise ValueError, OverflowError, IndexError; may allocate
+def exp(z: complex) -> complex: may raise ValueError, OverflowError, IndexError; may allocate
+def _log(z: complex) -> complex: may raise IndexError, ValueError, OverflowError, ZeroDivisionError; may allocate
+def _of_nonzero(z: complex) -> complex: may raise ValueError, IndexError, OverflowError, ZeroDivisionError; may allocate
+def log(z: complex, base: complex | None) -> complex: may raise ValueError, IndexError, OverflowError, ZeroDivisionError; may allocate
+def log10(z: complex) -> complex: may raise ValueError, IndexError, OverflowError, ZeroDivisionError; may allocate
+def sin(z: complex) -> complex: may raise ValueError, OverflowError, IndexError; may allocate
+def sinh(z: complex) -> complex: may raise ValueError, OverflowError, IndexError; may allocate
+def sqrt(z: complex) -> complex: may raise IndexError, ValueError, OverflowError, ZeroDivisionError; may allocate
+def tan(z: complex) -> complex: may raise ValueError, OverflowError, IndexError, ZeroDivisionError; may allocate
+def tanh(z: complex) -> complex: may raise ValueError, OverflowError, IndexError, ZeroDivisionError; may allocate
+def phase(z: complex) -> float: noalloc
+def polar(z: complex) -> tuple[float, float]: may raise OverflowError; noalloc
+def rect(r: float, phi: float) -> complex: may raise ValueError, OverflowError, IndexError; may allocate; escapes r, phi
+def isnan(z: complex) -> bool: noalloc
+def isinf(z: complex) -> bool: noalloc
+def isclose(a: complex, b: complex, rel_tol: float, abs_tol: float) -> bool: may raise ValueError; noalloc
+def $init() -> None: may raise ValueError; may allocate
+cpp-interface a1027d620dee14ef974ee3fa3d159f66

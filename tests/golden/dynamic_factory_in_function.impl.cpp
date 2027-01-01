@@ -65,11 +65,11 @@ Any nested()
 // dynamic_factory_in_function.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Any) nested_1);
+    SNK_DEF("<module>", 1, void);
 
     // L10: print(nested())
-    Any nested_1 = dynamic_factory_in_function::nested();  SNK_KEEP(nested_1); SNK_CHECK_GC(10);
-    py::print(nested_1);  SNK_DROP(nested_1); SNK_CHECK_GC(10);
+    Any nested_1 = dynamic_factory_in_function::nested();  SNK_CHECK(10); SNK_GC_WITH(nested_1);
+    py::print(nested_1);  SNK_CHECK_GC(10);
 }
 
 // The module's initialisation (dynamic_factory_in_function.py's top): it runs once, at the first
@@ -100,7 +100,6 @@ void snk_h_start()
 void snk_u_nestedZpZflocalsZgZpT::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->z);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType snk_u_nestedZpZflocalsZgZpT::gc_type{sizeof(snk_u_nestedZpZflocalsZgZpT),
@@ -122,9 +121,7 @@ static const py::dyn::DataField snk_dyn_snk_u_nestedZpZflocalsZgZpT_data_[] = {
 };
 static const py::dyn::ClassTable snk_dyn_snk_u_nestedZpZflocalsZgZpT_{
         &snk_u_nestedZpZflocalsZgZpT::descriptor, snk_dyn_snk_u_nestedZpZflocalsZgZpT_fields_, 1,
-        nullptr, 0, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<snk_u_nestedZpZflocalsZgZpT*>(o)->dyn_attrs_; },
-        snk_dyn_snk_u_nestedZpZflocalsZgZpT_init_, 1,
+        nullptr, 0, nullptr, 0, nullptr, snk_dyn_snk_u_nestedZpZflocalsZgZpT_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const py::Unrooted unrooted_;
         const auto a0_ = (py::dyn::missing(a[0])
         ? static_cast<list<Any>>(

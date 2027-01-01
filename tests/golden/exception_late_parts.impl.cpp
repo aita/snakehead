@@ -69,7 +69,7 @@ str shown(tuple_of<Any> args)
 }
 
 // L25: def index(i: int) -> int:
-SNK_SMALL Int index(Int i)
+SNK_SMALL Int index(std::int64_t i)
 {
     SNK_DEF("index", 25, Int);
 
@@ -102,18 +102,17 @@ SNK_SMALL Int named(dict<str, Int> d, str k)
 }
 
 // L37: def deep(n: int) -> int:
-Int deep(Int n)
+std::int64_t deep(std::int64_t n)
 {
-    SNK_DEF_RECURSIVE("deep", 37, Int);  SNK_ROOTS(n, (Int) deep_1);
+    SNK_DEF_RECURSIVE("deep", 37, std::int64_t);
 
     if (n == 0) {
         // L39: raise Own("at the end")
         SNK_RAISE(py::exception_with<Own>(py::box(str("at the end"))), 39);
     }
     // L40: return deep(n - 1) + 1
-    Int deep_1 = exception_late_parts::deep(n - 1);
-            SNK_KEEP(deep_1); SNK_DROP(n); SNK_CHECK_GC(40);
-    return deep_1 + 1;
+    std::int64_t deep_1 = exception_late_parts::deep(n - 1);  SNK_CHECK(40);
+    return py::counted_to(deep_1 + 1, "deep(return)");
 }
 
 // L43: def lines(e: BaseException) -> list[tuple[str, int]]:

@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module print_in_turn_kept;
@@ -15,7 +16,7 @@ import snakehead;
 namespace snk::print_in_turn_kept {
 
 namespace py = snakehead;
-using py::Int, py::Object, py::list, py::str;
+using py::Object, py::list, py::str;
 
 }  // namespace snk::print_in_turn_kept
 
@@ -25,10 +26,10 @@ export namespace snk::print_in_turn_kept {
 struct R : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L3: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L6: def __repr__(self) -> str:
     str repr_();
@@ -37,7 +38,7 @@ struct R : Object {
 };
 
 // L11: def mk(n: int) -> list[R]:
-list<R*> mk(Int n);
+list<R*> mk(std::int64_t n);
 
 // L15: def main() -> None:
 void main();
