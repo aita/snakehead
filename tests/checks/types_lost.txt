@@ -1,4 +1,4 @@
-57 programs lose every type
+58 programs lose every type
 dyn_callable_given: printing a T is not supported yet
 dynamic_below_namedtuple: a T made into an Any would be copied
 dynamic_class_names: an Any value where only T was seen
@@ -23,6 +23,7 @@ dynamic_type_questions: a T made into an Any would be another object
 dynearly: a T made into an Any
 dynoverride: an Any value where only T was seen
 log_dynamic: Out does not conform to the Protocol SupportsWrite: its method write is (?param) -> ?ret, where SupportsWrite's is (str) -> int
+std_numbers: an Any value where only T was seen
 stored_names_std: a T made into an Any would be copied
 vm_dynamic_bases_abc: a T made into an Any would be copied
 vm_dynamic_bases_forms: a T made into an Any would be copied

@@ -50,7 +50,6 @@ type opts = {
   mutable libs : string option;  (** --c-libs=...; the project's c-libs in [build] otherwise *)
   mutable int_size : Syntax.Int_mode.size option;  (** --int; the project's int in [build] otherwise *)
   mutable threads : bool;  (** whether --threads or the comment says how threads are compiled *)
-  mutable open_exports : Semantic.Project.modules option;  (** --open-exports; the project's open in [exports] otherwise *)
   mutable mode : Syntax.Dialect.t option;  (** --mode: of what neither a file nor the project says; of the REPL's prompt *)
   mutable from_hir : bool;  (** -X from-hir *)
   mutable analyse : bool;  (** emit hir -X from-hir -X analyse *)
@@ -72,14 +71,6 @@ let jobs_count n =
   match int_of_string_opt n with
   | Some k when k > 0 -> k
   | _ -> raise (Syntax.Options.Wrong ("--jobs takes a number of jobs, not " ^ n))
-
-(* --open-exports, --open-exports=NAME[,NAME] *)
-let modules_option name = function
-  | None -> Some Semantic.Project.Every
-  | Some names ->
-    match Semantic.Project.modules_named names with
-    | Named [] -> raise (Syntax.Options.Wrong (Printf.sprintf "%s= takes the names of modules: %s=NAME[,NAME]" name name))
-    | d -> Some d
 
 (* What an option of the table does, given on the command line or, one that is not of a machine, in the main file's comment *)
 let rec take ?(comment = false) o (option : Syntax.Options.t) value =
@@ -121,7 +112,6 @@ let rec take ?(comment = false) o (option : Syntax.Options.t) value =
   | "int" -> o.int_size <- Syntax.Int_mode.size_of_text text
   | "native-bits" -> Syntax.Int_mode.native_bits := int_of_string text
   | "mode" -> o.mode <- Syntax.Dialect.of_name text
-  | "open-exports" -> o.open_exports <- modules_option "--open-exports" value
   | "threads" -> o.threads <- true; if text = "always" then Syntax.Threads.always := true else Syntax.Threads.racy := text = "racy"   (* (always: a test's) *)
   | "assert-ranges" -> Syntax.Int_mode.assert_ranges := true
   | "hash-seed" ->
@@ -174,7 +164,7 @@ let no_options () =
   { bin = None; files = []; args = []; out = None; build_dir = None; cc = "clang"; vm = None; standalone = false; target = None; lib = false; pack = None; gc = None; shvm = None;
     cpp_options = []; runtime = None; debug = true; debug_checks = false; profile = None; configured = []; cpu = None; pgo = false; pgo_generate = None; small = None; separate_methods = false; static_cxx = false;
     shipping = false; ast_compare = false; reports = []; value_classes = false; no_opt = None; project = None; explain = false; modules = None; emit_annotated = false; write_record = None;
-    jobs = None; for_tests = false; against = None; uses = None; objects = false; library_cpp = None; unit = false; host_glue = false; device = None; libs = None; int_size = None; threads = false; open_exports = None; mode = None;
+    jobs = None; for_tests = false; against = None; uses = None; objects = false; library_cpp = None; unit = false; host_glue = false; device = None; libs = None; int_size = None; threads = false; mode = None;
     from_hir = false; analyse = false; check = false; diff = false; each_file = false; tests = { Driver.Tests.go_on = false; expression = None; stop_at_first = false };
     given = []; from_comment = [] }
 
@@ -835,7 +825,6 @@ let of_program cmd o =
   let project = if cmd = "cpp" && project.profile = None then { project with small = (Semantic.Project.choose_profile project "release").small } else project in
   if o.pgo && not project.release then failwith (Printf.sprintf "--pgo measures an optimised build, and the profile %s does not optimise" (fst project.built));
   let project = { project with dialects = { project.dialects with of_command = o.mode } } in
-  let project = match o.open_exports with Some d -> { project with open_exports = d } | None -> project in
   Semantic.Project.set_lints project;
   if program = None then begin
     if project.host_threads then Semantic.Relations.host_threads := true;

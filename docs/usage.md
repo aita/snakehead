@@ -257,9 +257,8 @@ can check: like CPython's extension modules, they may do whatever the program ma
   - with `import threading`; with `--int 32` (or `native` where that is 32); with `--gc mini`; as C++ modules (`--cxx-modules`); built by MSVC or for the web;
   - what dynamic code in C++ cannot take of an exported module: a coroutine, a type it has no form for. The error names it.
 - **What it may put in the program's containers.** What the hint says, or, without a hint, what the program itself puts there: another value is a `TypeError`, where CPython takes it.
-  - `--open-exports[=NAME,...]`, or `open = true` in `[exports]` or a list of modules: the lists, dicts and sets of the modules that `modules` in `[exports]` names take anything, as in CPython, with a
-    hint or without, a dataclass's fields too. Those modules are dynamic code then, and so is a typed one that uses what such a container holds without narrowing it, which is slower. The hints of
-    parameters, results, numbers and strs are checked as before.
+  - A module in python mode (`# snakehead: mode=python` at its top, or `mode` in an `[[overrides]]` of the project file: [options.md](options.md)) takes anything, as in CPython: its lists, dicts
+    and sets, and its parameters, fields and variables too, whatever their hints say.
 - **With `--int 64`** a loaded module's ints have 64 bits too, and wrap as the program's do; the same `.shbc` works in either program. An int literal past them is a `ValueError` when it is
   read, a `u64` above `2**63 - 1` an `OverflowError`. `decimal`, `ipaddress` and `statistics`, which need ints of any size, are not there for it, and the VM only interprets.
 - **A function of the module where the program's typed code takes a `Callable`**, a method, a class or a built-in (`len`, `seen.append`) is called with its arguments, and its result is

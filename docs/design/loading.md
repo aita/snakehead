@@ -414,12 +414,9 @@ The cost to a program that loads modules: a call of a method of an exported clas
 
 ## 13. What a module puts into the program's containers
 
-**[Decided]** by the owner (2026-12-30): types stay strict by default, and an option of the compiler makes the border behave as CPython's. Built for 0.5: the containers. The option's name is
-**[Proposed]**; arguments, variables, attributes and results belong to it too and are not built.
+The module's mode decides ([types-and-options.md](types-and-options.md), 8), on the VM and compiled to C++.
 
-- **By default** nothing becomes an `Any` silently. A container keeps the types of its hint, or without one those that the program puts in, and another value is a `TypeError`.
-- **`--open-exports[=NAME,...]`**, `open` in `[exports]`: the containers of the registered modules (`Syntax.Open_containers`: at a module's top, in a class's body, and what methods give `self`)
-  hold anything. Such a module is dynamic code, in which the inference already takes a name that a loaded module reaches as an `Any`, and local variables keep their types; the hints of its containers
-  are read as `Any`, and its others are checked. A typed module that does not compile so, because it uses an element without narrowing it, is dynamic code too (`Driver.Exports.with_users`).
-- **`--ignore-hints`** ([trust-hints.md](trust-hints.md), 7) is another question: it takes away every hint of a module, for programs whose hints are wrong.
-- A program without the option is loaded and compiled as if it were not there; with it, one that loads nothing or registers nothing is an error.
+- **A module in snakehead mode** keeps its types: a container has those of its hint, or without one those that the program puts in, and another value is a `TypeError`.
+- **One in python mode** takes anything, in its containers, its parameters, its fields and its variables. Its hints are left out as in a program that loads nothing (`Syntax.Plain_hints`),
+  and a name that a loaded module reaches is an `Any`. Typed code of the program narrows what it reads there.
+- The option `--open-exports`, which did so for the containers of modules that it named, is gone.

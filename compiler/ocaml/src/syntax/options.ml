@@ -42,7 +42,6 @@ let table =
   @ List.map (fun (k : Diag.kind) -> valued Of_module (k.name ^ "-warnings") (One [ "error"; "warn"; "off" ])) Diag.kinds
   @ [
     valued Meaning "int" (One [ "big"; "native"; "64"; "32" ]) ~key:"int in [build]";
-    valued Meaning "open-exports" (Flag_or "the names of modules") ~key:"open = true in [exports]";
     valued Meaning "threads" (One [ "racy"; "atomic"; "always" ]) ~cpp:true ~key:"threads = \"racy\" in [build]";   (* (always: a test's) *)
     (* the form a program is built in (docs/design/build-kinds.md) *)
     flag Build "vm" ~key:"vm = true in [build]";

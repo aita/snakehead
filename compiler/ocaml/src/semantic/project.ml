@@ -164,11 +164,6 @@ let ffi_library_path dir l =
     String.map (fun c -> if c = Char.chr 92 then '/' else c) f
   end
 
-(* Which modules an option is of: none but those that say so, every module of the program, or those named *)
-type modules =
-  | Marked
-  | Every
-  | Named of string list
 (* What the program's modules are written in where they do not say so themselves, the first that says it: [rules], of the modules they name (a.b, or a.*
    for a and all below it; the last that names one holds); then mode in [build], and --mode *)
 type dialects = { rules : (string list * Syntax.Dialect.t) list; of_build : Syntax.Dialect.t option; of_command : Syntax.Dialect.t option }
@@ -278,9 +273,6 @@ type t = {
           classes for a host (docs/hosts.md) *)
   refuse : string list;
       (** refuse in [load]: standard modules that the modules which the program loads while it runs may not import *)
-  open_exports : modules;
-      (** open = true in [exports], or a list of modules' Python names, and --open-exports: of those that register= names, the ones
-          whose containers a module loaded while the program runs may put anything in, whatever their hints say (Syntax.Open_containers) *)
   load_native : bool option;
       (** native = false in [load]: the program loads no modules that are compiled to C++ (Driver.Loadable), which nothing can check. None: it
           loads them where they are supported; True: a build where they are not is an error *)
@@ -315,24 +307,12 @@ type t = {
 }
 
 let empty = { pfile = None; bins = []; overrides = []; given = []; pack = []; application = None; vm = false; standalone = false; target = None; run_native = false; gc = None; racy = false; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = false;
-          include_dirs = []; defines = []; libraries = []; profiles = []; profile = None; built = ("dev", { no_profile with level = Some Plain; debug = Some true; checks = Some true }); release = false; static_cxx = false; small = false; int_size = None; hash_seed = None; host_threads = false; host_shares = false; host_enters = false; register = Reg_none; refuse = []; open_exports = Marked; load_native = None; pedantic = false; warnings = []; dialects = no_dialects; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; libs = None; vm_profile = None; vm_options = [] }
-
-(* The modules of --open-exports=NAME[,NAME] *)
-let modules_named text = Named (List.filter (( <> ) "") (List.map String.trim (String.split_on_char ',' text)))
-
-(* [d], and the modules [names] too *)
-let also d names = match d with
-  | Marked -> Named names
-  | Named ns -> Named (ns @ names)
-  | Every -> Every
+          include_dirs = []; defines = []; libraries = []; profiles = []; profile = None; built = ("dev", { no_profile with level = Some Plain; debug = Some true; checks = Some true }); release = false; static_cxx = false; small = false; int_size = None; hash_seed = None; host_threads = false; host_shares = false; host_enters = false; register = Reg_none; refuse = []; load_native = None; pedantic = false; warnings = []; dialects = no_dialects; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; libs = None; vm_profile = None; vm_options = [] }
 
 (* (for a cache's key: "a,b.*=python build=snakehead") *)
 let dialects_key (ds : dialects) =
   let said what = Option.map (fun d -> what ^ "=" ^ Syntax.Dialect.name d) in
   String.concat " " (List.map (fun (ms, d) -> String.concat "," ms ^ "=" ^ Syntax.Dialect.name d) ds.rules @ List.filter_map Fun.id [ said "build" ds.of_build; said "command" ds.of_command ])
-(* The modules [names] in [d] too, whatever the others say *)
-let with_dialect d names (ds : dialects) = { ds with rules = ds.rules @ [ (names, d) ] }
-
 (* The installed package that a path is in: its parts, to the name after site-packages; None: in none *)
 let installed path =
   let parts = List.filter (fun p -> p <> "" && p <> ".") (String.split_on_char '/' (String.map (fun c -> if c = '\\' then '/' else c) path)) in
@@ -352,12 +332,6 @@ let main_path = ref ""
 let own_module path =
   not (Stdmods.in_dir path) && (match installed path with None -> true | package -> package = installed !main_path)
 
-(* Whether the module [name], a file at [path], is among [d] *)
-let takes d ~name ~path =
-  match d with
-  | Marked -> false
-  | Every -> own_module path
-  | Named ns -> List.mem name ns
 (* What the module [name], a file at [path], is written in where it does not say so; None: nothing says it. A standard module's own text does, and an
    installed package's is Python's by itself: it is written for CPython *)
 let dialect_of (ds : dialects) ~name ~path =
@@ -409,9 +383,9 @@ let t_mode key v =
                                 else Printf.sprintf "%s takes %s, not %S" key (Syntax.Options.either (List.map (fun (n, _) -> Printf.sprintf "%S" n) Syntax.Dialect.table)) s)
 (* true, false, or the names of modules *)
 let t_modules key (v : T.value) = match v.d with
-  | T.Bool true -> Every
-  | T.Bool false -> Marked
-  | T.Array (_ :: _) -> Named (t_strs key v)
+  | T.Bool true -> Reg_all
+  | T.Bool false -> Reg_none
+  | T.Array (_ :: _) -> Reg_modules (t_strs key v)
   | _ -> error v.loc "%s takes true, false or an array with the names of modules" key
 
 (* The keys of a table, each with what it does; another is an error, with the nearest of them. [at]: the table's name *)
@@ -700,8 +674,7 @@ let tables dir (p : t ref) =
     ("profile", (fun key v -> p := { !p with profiles = profiles_of !p (t_table key v) }));
     table "exports" (fun () -> [
           ("modules", (fun key v ->
-               p := { !p with register = (match t_modules key v with Every -> Reg_all | Named ns -> Reg_modules ns | _ -> Reg_none) }));
-          ("open", fun key v -> p := saying { !p with open_exports = t_modules key v } "open-exports" (option_of "open-exports" v)) ]);
+               p := { !p with register = t_modules key v })) ]);
     table "load" (fun () -> [
           ("native", (fun key v -> p := { !p with load_native = Some (t_bool key v) }));
           ("refuse", fun key v -> p := { !p with refuse = t_strs key v }) ]);

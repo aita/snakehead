@@ -144,7 +144,6 @@ let options = [
   ("threads", "--threads=racy", "no locks: for a program that synchronises its threads itself");
   ("hash-seed", "--hash-seed N", "the seed of the hashes, 0 to 4294967295, for sets in one order");
   ("mode", "--mode=python|snakehead", "what modules are written in that do not say so, nor\nthe project file for them (docs/options.md)");
-  ("open-exports", "--open-exports[=NAME,...]", "what loaded modules put in the containers of the registered modules is not\nheld to their hints");
   ("pedantic", "--pedantic[=off]", "code that is likely broken is an error");
   ("cpython-diff-warnings", "--TAG-warnings=error|warn|off", "one kind of warning: " ^ String.concat ", " (List.filteri (fun i _ -> i < 3) Syntax.Diag.tag_names)
       ^ ",\n" ^ String.concat ", " (List.filteri (fun i _ -> i >= 3) Syntax.Diag.tag_names));

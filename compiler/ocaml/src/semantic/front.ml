@@ -1157,7 +1157,6 @@ and load_unit_anew ~again ~may st (u : unit_) =
         type_statements ~top:true parsed.body;
         if not (Stdmods.in_dir u.path) then Stdmods.check_files parsed.body;
         (* open(), input() and sys.stdin, which every module sees, are io's *)
-        let parsed = if List.mem u.path !Syntax.Open_containers.files then Syntax.Open_containers.without_hints parsed else parsed in
         let parsed = if u.pyname <> "io" && u.pyname <> "snakehead_sys" then Syntax.Implicit_import.files ~allowed:!Stdmods.files_allowed parsed else parsed in
         let parsed = if Stdmods.in_dir u.path then parsed else
             Syntax.Decided_ifs.module_ ~dynamic:(is_dynamic st.dialects ~name:u.pyname u.path src parsed) ~standard:Stdmods.has parsed in
@@ -2415,23 +2414,6 @@ let registered (r : Project.register) (u : unit_) =
 (* The program's units, of the load that is going on or was last *)
 let all_units : (string, unit_) Hashtbl.t ref = ref (Hashtbl.create 1)
 
-(* The modules that a module loaded while the program runs may import (modules in [exports]), that --open-exports is of and that have containers
-   (Syntax.Open_containers): the Python name and the file *)
-let open_exports (project : Project.t) =
-  let by_option (u : unit_) = match project.open_exports with Marked -> false | Every -> true | Named ns -> List.mem u.pyname ns in
-  Hashtbl.fold (fun _ (u : unit_) acc ->
-      let src = match Hashtbl.find_opt parsed_files u.path with Some (src, _) -> src | None -> "" in
-      if Stdmods.in_dir u.path || not (registered project.register u && by_option u) then acc
-      else
-        let tree = try Syntax.Parse.module_ src with Syntax.Diag.Error _ -> u.parsed in
-        if Syntax.Open_containers.has_some tree then (u.pyname, u.path) :: acc else acc) !all_units []
-let is_open display = Hashtbl.fold (fun _ (u : unit_) found -> found || (u.display = display && List.mem u.path !Syntax.Open_containers.files)) !all_units false
-(* The typed module of the program's own that errors name [display] *)
-let typed_module (project : Project.t) display =
-  Hashtbl.fold (fun _ (u : unit_) found ->
-      if found = None && u.display = display && Project.own_module u.path && Project.dialect_of project.dialects ~name:u.pyname ~path:u.path <> Some Syntax.Dialect.Python then Some u.pyname else found) !all_units None
-(* Whether one of them imports what loads modules, as far as the load came *)
-let may_load () = List.exists (Hashtbl.mem !all_units) [ "importlib"; "_snakehead_path" ]
 
 (* What modules in [exports] asks that this program does not have, and a main guard whose call would run in
    the modules' tops, which a host starts *)
@@ -3727,7 +3709,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
   if not !Type_copies.on then settled := None;
   Pools.on := false;
   Library_store.start ~files:(Project.has_files project)
-    ~ordinary:(!loaded = None && not !Dynamic.late_names && !Dynamic.forced = [] && !Syntax.Open_containers.files = [] && !Context.test_names = None
+    ~ordinary:(!loaded = None && not !Dynamic.late_names && !Dynamic.forced = [] && !Context.test_names = None
                && not !Class_consts.all_plain && not !Class_consts.open_ended && not !Library_apart.building && !Library_apart.whole = []);
   forget_sources (); Unchanged.reset (); Hashtbl.reset kept_units; last_reach := None; last_unreached := None; Hashtbl.reset Types.hinted_sites;
   Hashtbl.reset Syntax.Own_member.names; Hashtbl.reset Syntax.Own_member.sought; Hashtbl.reset Syntax.Several_bases.exported; Syntax.Class_facts.asked := false; Syntax.Class_facts.at_prompt := !Dynamic.late_names; Hashtbl.reset Syntax.Descriptors.known; Syntax.Attribute_hooks.forget (); Hashtbl.reset Syntax.Descriptors.stored; Hashtbl.reset Syntax.Several_bases.unions;
@@ -4625,7 +4607,7 @@ let load_as_hinted ?(project : Project.t = Project.empty) source : program =
 
 (* ... and without the hints of its modules, where all of them are in python mode and nothing but they calls them (Syntax.Plain_hints) *)
 let load_program ?(project : Project.t = Project.empty) source : program =
-  let alone = Syntax.Plain_hints.allowed && not (Project.has_host project) && project.register = Project.Reg_none && !loaded = None
+  let alone = Syntax.Plain_hints.allowed && not (Project.has_host project) && !loaded = None
               && not !Dynamic.late_names && !Dynamic.forced = [] && not !making_units
               && Filename.basename source <> "<standard>.py" (* (the library's modules for a program that loads: what it writes itself has the hints it needs) *) in
   if not alone then load_as_hinted ~project source

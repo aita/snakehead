@@ -1,3 +1,2 @@
 [exports]
 modules = ["open_api"]
-open = true
