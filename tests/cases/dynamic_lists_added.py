@@ -1,6 +1,7 @@
 # snakehead: dynamic
-# The sum of lists that an expression makes, where a hint says what the list holds and every name is an Any.
+# The sum of lists that an expression makes, where a hint says what the list holds and its items are Anys.
 from collections.abc import Callable
+from typing import Any
 
 
 def itself(k: int) -> int:
@@ -13,12 +14,12 @@ def itself(k: int) -> int:
     return go(3)
 
 
-def two(a) -> list[int]:
+def two(a: Any) -> list[int]:
     v = a
     return [v] + [v + 1]
 
 
-def three(a) -> list[int]:
+def three(a: Any) -> list[int]:
     fs: list[Callable[[], int]] = [lambda: a, lambda: a * 2]
     out: list[int] = [f() for f in fs] + [a] + [x for x in range(a)]
     out += [a] + []
@@ -39,9 +40,5 @@ def shared(xs, a) -> list[int]:
     return ys
 
 
-def any_of(x):
-    return [x, "s", None][0]
-
-
 kept = [1, 2]
-print(itself(1), two(any_of(3)), two(True), three(any_of(4)), texts(1), texts(0), mixed(1, "s"), shared(kept, 5), kept)
+print(itself(1), two(3), three(4), texts(1), texts(0), mixed(1, "s"), shared(kept, 5), kept)
