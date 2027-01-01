@@ -430,29 +430,13 @@ fn<void(Record*)> _sink_of(Int plan)
 
 namespace snk::_snakehead_log {
 
-// L248: def stderr() -> Sink:
-// What a program has before any configure(): text where stderr is a terminal, JSON lines elsewhere.
-SNK_SMALL fn<void(Record*)> stderr_()
-{
-    SNK_LIB_FRAME(fn<void(Record*)>);
-
-    // L250: return _planned(1, 2, False, True)
-    fn<void(Record*)> _planned_1 = _snakehead_log::_planned(1, 2, false, true);  SNK_CHECK(250);
-    return _planned_1;
-}
-
-}  // namespace snk::_snakehead_log
-
-namespace snk::_snakehead_log {
-
 // L280: def _said(e: Exception) -> str:
 SNK_SMALL str _said(Exception* e)
 {
-    SNK_ROOTS_IN(py::ctx(), e, (py::shadow::ErasedWide) held);
+    SNK_ROOTS_IN(py::ctx(), e, (str) name, (str) text);
 
-    auto held = std::pair<str, str>{py::type_attr_name(py::type_of(e)),
-            py::exception_report_str(e)};  SNK_KEEP(held); SNK_DROP(e);
-    auto& [name, text] = held;
+    str name = py::type_attr_name(py::type_of(e));  SNK_KEEP(name);
+    str text = py::exception_report_str(e);  SNK_KEEP(text); SNK_DROP(e);
     return py::len(text) != 0 ? py::format(name, ": ", text) : name;
 }
 
@@ -599,23 +583,6 @@ namespace snk::_snakehead_log {
 SNK_SMALL Logger* _logger(str name, dict<str, Any> values)
 {
     return py::init(py::make<Logger>(), name, values);
-}
-
-// L529: def warning(msg: str, /) -> None:
-SNK_SMALL void warning(str msg)
-{
-    SNK_LIB_FRAME(void);
-
-    _snakehead_log::_untyped();  SNK_CHECK(530);  SNK_ROOTS_IN(py::ctx(), msg);
-    _snakehead_log::_deliver(dict<str, Any>(), "", WARNING, msg, "", 0, "");
-}
-
-// L552: def logger(name: str, /) -> Logger:
-SNK_SMALL Logger* logger(str name)
-{
-    SNK_ROOTS_IN(py::ctx(), name);
-
-    return _snakehead_log::_logger(name, dict<str, Any>());
 }
 
 // ../../stdlib/_snakehead_log.py's top, which the initialisation runs.

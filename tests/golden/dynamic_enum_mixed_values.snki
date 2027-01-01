@@ -18,4 +18,4 @@ class A2(_enum.IntEnum): heap
   def __format__(spec: str) -> str: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, spec
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, BaseException, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, BaseException, KeyboardInterrupt; may allocate
-cpp-interface 493e4f03313e8bb1b66a9665bc59028b
+cpp-interface c0a49370082e93a987fd2a4628b15b20

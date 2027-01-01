@@ -217,8 +217,29 @@ let run ?env ?(quiet = false) ?(silent = false) ?output ?(program = false) ?(std
    | None -> ());
   code
 
+(* Windows starts no command longer than 32767 characters: the arguments of a longer one (the link of a program of hundreds of modules) are
+   given in a file, which the compilers read (@FILE). SNAKEHEAD_RESPONSE_FILES=1: of each, for the tests. *)
+let in_file prog args use =
+  let length = List.fold_left (fun n a -> n + String.length a + 3) (String.length prog) args in
+  if not (Sys.win32 && length > 30000 || Sys.getenv_opt "SNAKEHEAD_RESPONSE_FILES" = Some "1") then use args
+  else begin
+    (* (clang and GCC read a backslash as the next character's; cl, and clang-cl, only before a quotation mark) *)
+    let cl = List.mem (String.lowercase_ascii (Filename.remove_extension (Filename.basename prog))) [ "cl"; "clang-cl"; "link"; "lld-link" ] in
+    let quoted a =
+      let b = Buffer.create (String.length a + 2) in
+      Buffer.add_char b '"';
+      String.iter (fun c -> if c = '"' || (c = '\\' && not cl) then Buffer.add_char b '\\'; Buffer.add_char b c) a;
+      Buffer.add_char b '"';
+      Buffer.contents b in
+    let file = Filename.temp_file "snakehead" ".rsp" in
+    let oc = open_out_bin file in
+    output_string oc (String.concat "\n" (List.map quoted args) ^ "\n");
+    close_out oc;
+    Fun.protect ~finally:(fun () -> Sys.remove file) (fun () -> use [ "@" ^ file ])
+  end
+
 let run_exn ?env ?quiet prog args =
-  let code = run ?env ?quiet prog args in
+  let code = in_file prog args (fun args -> run ?env ?quiet prog args) in
   if code <> 0 then failwith (Printf.sprintf "%s failed (exit status %d)" (Filename.basename prog) code)
 
 (* All that [fd] gives, which is then closed *)
@@ -479,7 +500,7 @@ let two_phase t ~interface ~modules = interface && modules && (match t.kind with
    interface unit, whose BMI goes to [bmi]. [modules]: false in the header form (snakehead build
    --cxx-modules=off), which reads no BMI and defines SNAKEHEAD_NO_MODULES, so that a hand-written main
    can include the generated headers instead of importing the modules. *)
-(* --hash-seed, build(hash_seed=N): the seed of the hashes of strs and bytes, which a program else draws or reads from the
+(* --hash-seed, hash-seed in [build]: the seed of the hashes of strs and bytes, which a program else draws or reads from the
    environment (docs/design/core-tables.md) *)
 let hash_seed : int option ref = ref None
 
@@ -763,7 +784,7 @@ let stack_link_flags t =
     | Gcc _ -> [ Printf.sprintf "-Wl,--stack,%d" stack_reserve ]
     | Emscripten _ -> []
 
-(* [libraries]: the project's (snakehead.build libraries=), after the objects: files, or names for the
+(* [libraries]: the project's (libraries in [host] of snakehead.toml), after the objects: files, or names for the
    linker (a name of a system library is passed as written: -lm, ws2_32.lib). *)
 (* The link of the [lld] found (-fuse-ld=lld), or a one-line note and the platform's linker. With
    ThinLTO the code is generated in the link: it gets the optimisation level and, with debug
@@ -801,24 +822,24 @@ let archive_symbols path =
 (* Whether this is an ELF system: Unix, not macOS (Mach-O). *)
 let elf = lazy (not Sys.win32 && String.trim (try capture "uname" [ "-s" ] with _ -> "") <> "Darwin")
 
-(* [t] with a release build for size (--size=small, build(size="small")). *)
+(* [t] with a release build for size (--size=small, opt-level = "s" in [profile.release]). *)
 let with_small t = { t with small = true }
 
-(* [t] whose release build keeps methods out of the headers (--separate-methods, build(separate_methods=True)). *)
+(* [t] whose release build keeps methods out of the headers (--separate-methods, separate-methods = true in [profile.release]). *)
 let with_separate_methods t = { t with separate_methods = true }
 
-(* [t] with release builds for the processor [cpu] (--cpu, build(cpu=...)); "baseline": for any *)
+(* [t] with release builds for the processor [cpu] (--cpu, cpu in [profile.release]); "baseline": for any *)
 let valid_cpu c = c <> "" && String.for_all (function 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '-' | '_' | '.' | '+' -> true | _ -> false) c
 let with_cpu cpu t = { t with cpu = (if cpu = "baseline" then None else Some cpu) }
 
 (* An executable's manifest, which MSVC's linker embeds: written beside it (write_manifest) *)
 let manifest_file exe = Filename.remove_extension exe ^ ".manifest"
 
-(* [t] with the C++ standard library in the program (--static-cxx, build(static_cxx=True)). *)
+(* [t] with the C++ standard library in the program (--static-cxx, static-cxx = true in [build]). *)
 let with_static_cxx t =
   (match t.kind with
    | (Clang _ | Gcc _) when not Sys.win32 && not (Lazy.force elf) ->
-     failwith "--static-cxx (build(static_cxx=True) in the project file): macOS has no static C++ standard library to link: \
+     failwith "--static-cxx (static-cxx = true in [build] of the project file): macOS has no static C++ standard library to link: \
                its libc++ is a part of the system, on every Mac a program runs on"
    | _ -> ());
   { t with static_cxx = true }

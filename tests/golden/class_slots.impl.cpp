@@ -152,39 +152,42 @@ SNK_SMALL void Err::init_(Int code)
 void main()
 {
     SNK_DEF("main", 94, void);
-    SNK_ROOTS((py::stack<P>) p_obj, (py::stack<Q>) q_obj, (py::stack<Q>) q_obj_1,
-            (py::stack<Free>) free_obj, (py::stack<One>) one_obj, (py::stack<Empty>) empty_obj,
-            (py::stack<Square>) square_obj, (py::stack<Node<Int>>) node_obj, (py::stack<D>) d_obj,
-            (py::stack<D>) d_obj_1, (py::stack<D>) d_obj_2, (str) print_arg2, (str) print_arg3,
-            (list<Int>) print_arg4, (Int) print_arg5, (Int) print_arg6, (Int) snk_u,
-            (Optional<Int>) value_1, (D*) print_arg0, (Int) print_arg1_3, (Int) print_arg2_2);
 
-    py::stack<P> p_obj;  SNK_KEEP(p_obj);
-    py::stack<Q> q_obj;  SNK_KEEP(q_obj);
-    py::stack<Q> q_obj_1;  SNK_KEEP(q_obj_1);
-    py::stack<Free> free_obj;  SNK_KEEP(free_obj);
-    py::stack<One> one_obj;  SNK_KEEP(one_obj);
-    py::stack<Empty> empty_obj;  SNK_KEEP(empty_obj);
-    py::stack<Square> square_obj;  SNK_KEEP(square_obj);
-    py::stack<Node<Int>> node_obj;  SNK_KEEP(node_obj);
-    py::stack<D> d_obj;  SNK_KEEP(d_obj);
-    py::stack<D> d_obj_1;  SNK_KEEP(d_obj_1);
-    py::stack<D> d_obj_2;  SNK_KEEP(d_obj_2);
+    py::stack<P> p_obj;
+    py::stack<Q> q_obj;
+    py::stack<Q> q_obj_1;
+    py::stack<Free> free_obj;
+    py::stack<One> one_obj;
+    py::stack<Empty> empty_obj;
+    py::stack<Square> square_obj;
+    py::stack<Node<Int>> node_obj;
+    py::stack<D> d_obj;
+    py::stack<D> d_obj_1;
+    py::stack<D> d_obj_2;
+            SNK_ROOTS(p_obj, (py::stack<Q>) q_obj, (py::stack<Q>) q_obj_1,
+                    (py::stack<Free>) free_obj, (py::stack<One>) one_obj,
+                    (py::stack<Empty>) empty_obj, (py::stack<Square>) square_obj,
+                    (py::stack<Node<Int>>) node_obj, (py::stack<D>) d_obj, (py::stack<D>) d_obj_1,
+                    (py::stack<D>) d_obj_2, (str) print_arg2, (str) print_arg3,
+                    (list<Int>) print_arg4, (Int) print_arg5, (Int) print_arg6, (Int) snk_u,
+                    (Optional<Int>) value_1, (D*) print_arg0, (Int) print_arg1_3,
+                    (Int) print_arg2_2);
     P* p = py::init(p_obj.make(), 1, 2);  SNK_GC();
-    p->x += 4;
+    p->x += 4;  SNK_KEEP(q_obj);
     // L97: print(p, Q().z, Q().tell(), Free().more, One().only, Empty().f(), Square(4).area())
     Q* q_1 = py::init(q_obj.make());  SNK_CHECK_GC(97);
-    std::int64_t print_arg1 = q_1->z;
+    std::int64_t print_arg1 = q_1->z;  SNK_KEEP(q_obj_1);
     Q* q_2 = py::init(q_obj_1.make());  SNK_CHECK_GC(97);
-    str print_arg2 = q_2->tell();  SNK_KEEP(print_arg2);
+    str print_arg2 = q_2->tell();  SNK_KEEP(print_arg2, free_obj);
     Free* free_1 = py::init(free_obj.make());  SNK_CHECK_GC(97);
-    str print_arg3 = free_1->more;  SNK_KEEP(print_arg3);
+    str print_arg3 = free_1->more;  SNK_KEEP(print_arg3, one_obj);
     One* one_1 = py::init_rooted(one_obj.make());  SNK_CHECK_GC(97);
-    list<Int> print_arg4 = one_1->only;  SNK_KEEP(print_arg4);
-    Int print_arg5 = empty_obj.make()->f();  SNK_KEEP(print_arg5); SNK_GC();
+    list<Int> print_arg4 = one_1->only;  SNK_KEEP(print_arg4, empty_obj);
+    Int print_arg5 = empty_obj.make()->f();  SNK_KEEP(print_arg5); SNK_GC(); SNK_KEEP(square_obj);
     Int print_arg6 = py::init(square_obj.make(), 4)->area();  SNK_KEEP(print_arg6); SNK_GC();
     py::print(py::text_of(p), print_arg1, print_arg2, print_arg3, print_arg4, print_arg5,
-            print_arg6);  SNK_DROP(print_arg2, print_arg3, print_arg4); SNK_CHECK_GC(97);
+            print_arg6);
+            SNK_DROP(print_arg2, print_arg3, print_arg4); SNK_CHECK_GC(97); SNK_KEEP(node_obj);
     Node<Int>* n = py::init(node_obj.make(), 1, py::init(py::make<Node<Int>>(), 2, nullptr));
             SNK_GC();
     // L99: print(n.value, n.next.value if n.next is not None else None)
@@ -196,9 +199,11 @@ void main()
     } else {
         value_1 = Optional<Int>{py::nothing};  SNK_KEEP(value_1);
     }
-    py::print(snk_u, class_slots::union_text_(value_1));  SNK_DROP(value_1); SNK_CHECK_GC(99);
+    py::print(snk_u, class_slots::union_text_(value_1));
+            SNK_DROP(value_1); SNK_CHECK_GC(99); SNK_KEEP(d_obj);
     // L100: print(D(1, "b"), D(1, "b") == D(1, "b"))
-    D* print_arg0 = py::init_fresh(d_obj.make(), 1, "b");  SNK_KEEP(print_arg0); SNK_GC();
+    D* print_arg0 = py::init_fresh(d_obj.make(), 1, "b");
+            SNK_KEEP(print_arg0); SNK_GC(); SNK_KEEP(d_obj_1, d_obj_2);
     bool print_arg1_2 = py::init_fresh(d_obj_1.make(), 1,
             "b")->eq_(py::init_fresh(d_obj_2.make(), 1, "b"));  SNK_GC();
     py::print(py::text_of(print_arg0), print_arg1_2);  SNK_DROP(print_arg0); SNK_CHECK_GC(100);

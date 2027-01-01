@@ -10,7 +10,6 @@
 // one, or inherits one, or gets one from @dataclass, is asked, from either side, as CPython asks.
 module;
 
-#include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
 

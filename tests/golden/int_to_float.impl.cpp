@@ -86,10 +86,8 @@ SNK_SMALL Optional<double> maybe(Int n)
 void main()
 {
     SNK_DEF("main", 38, void);
-    SNK_ROOTS((py::stack<Mover>) mover_obj, (list<double>) xs, (Body*) b,
-            (Optional<double>) maybe_1, (Optional<double>) maybe_2, (std::pair<double, double>) t);
 
-    py::stack<Mover> mover_obj;  SNK_KEEP(mover_obj);
+    py::stack<Mover> mover_obj;
     double x = 2.0;
     x += 0.5;
     // L41: print(x, scale(3) * 1.0, scale(1.5, 4), half(0) + 0.0, half(5))
@@ -97,7 +95,10 @@ void main()
     double snk_u_1 = int_to_float::scale(1.5, 4.0);
     double half_1 = int_to_float::half(0);  SNK_CHECK(41);
     double half_2 = int_to_float::half(5);  SNK_CHECK(41);
-    py::print(x, snk_u, snk_u_1, half_1 + 0.0, half_2);  SNK_GC();
+            SNK_ROOTS((py::stack<Mover>) mover_obj, (list<double>) xs, (Body*) b,
+                    (Optional<double>) maybe_1, (Optional<double>) maybe_2,
+                    (std::pair<double, double>) t);
+    py::print(x, snk_u, snk_u_1, half_1 + 0.0, half_2);  SNK_GC(); SNK_KEEP(mover_obj);
     Mover* m = py::init(mover_obj.make(), 1.0, 0.0);  SNK_GC();
     m->step(1.0);
     m->step(0.5);

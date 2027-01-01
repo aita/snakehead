@@ -66,14 +66,15 @@ namespace snk::decorated {
 SNK_SMALL void main()
 {
     SNK_DEF("main", 28, void);
-    SNK_ROOTS((py::stack<K>) k_obj, (Int) result_1, (Int) result_2, (Int) result_3, (Int) result_4);
 
-    py::stack<K> k_obj;  SNK_KEEP(k_obj);
+    py::stack<K> k_obj;
+            SNK_ROOTS((py::stack<K>) k_obj, (Int) result_1, (Int) result_2, (Int) result_3,
+                    (Int) result_4);
     // L29: print(classreg.names, a(1), b(1), inc(1), decolib.inc(5), log, K().m(4))
     Int result_1 = decorated::a(Int(1));  SNK_KEEP(result_1); SNK_CHECK(29);
     Int result_2 = decorated::b(Int(1));  SNK_KEEP(result_2); SNK_CHECK(29);
     Int result_3 = ::snk::decolib::inc(Int(1));  SNK_KEEP(result_3); SNK_CHECK(29);
-    Int result_4 = ::snk::decolib::inc(Int(5));  SNK_KEEP(result_4); SNK_CHECK(29);
+    Int result_4 = ::snk::decolib::inc(Int(5));  SNK_KEEP(result_4); SNK_CHECK(29); SNK_KEEP(k_obj);
     Int m_1 = k_obj.make()->m(4);  SNK_CHECK(29); SNK_GC_WITH(m_1);
     py::print(::snk::classreg::names, result_1, result_2, result_3, result_4, ::snk::decolib::log,
             m_1);  SNK_CHECK_GC(29);

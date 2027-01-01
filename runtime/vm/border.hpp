@@ -23,7 +23,7 @@ struct Native {
 };
 extern Native (*look_at_native)(const std::string& file, const std::string& name);
 // Opens the file of a compiled module (libNAME.so) and runs what hands its modules over (snakehead::loading::provide). "", also with an
-// exception pending, or why it cannot be loaded. Null in a program that loads none (load_native=False, or a build without them: native.cpp).
+// exception pending, or why it cannot be loaded. Null in a program that loads none (native = false in [load], or a build without them: native.cpp).
 extern std::string (*open_native)(const std::string& file);
 // The image of the standard modules that the program gives those that it loads (standard.cpp)
 const std::uint8_t* standard_image(std::size_t* size);

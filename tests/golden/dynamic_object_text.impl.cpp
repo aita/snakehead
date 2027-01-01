@@ -149,15 +149,15 @@ void f(D* d, list<V*> xs)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<E>) e_obj, (py::stack<V>) v_obj, (str) cut_1, (str) cut_2, (str) cut_3,
-            (str) cut_4);
 
-    py::stack<E> e_obj;  SNK_KEEP(e_obj);
-    py::stack<V> v_obj;  SNK_KEEP(v_obj);
+    py::stack<E> e_obj;
+    py::stack<V> v_obj;
     dynamic_object_text::d = py::stored_global<D*>(
             py::init_fresh(py::make<D>(), py::init(py::make<V>(), 1), 2));
+            SNK_ROOTS((py::stack<E>) e_obj, (py::stack<V>) v_obj, (str) cut_1, (str) cut_2,
+                    (str) cut_3, (str) cut_4);
     dynamic_object_text::f(dynamic_object_text::d, list<V*>{py::init(py::make<V>(), 1)});
-            SNK_CHECK(18);
+            SNK_CHECK(18); SNK_KEEP(e_obj);
     // L18: print(cut(str(E(d))), cut(str({"a": d})), cut(str((V(1), 1))), cut(str([V(3)])),
     //         cut(str(V(2))))
     str _str_1 = py::init_fresh(e_obj.make(), dynamic_object_text::d)->str_();
@@ -171,7 +171,7 @@ void snk_h_top()
     str cut_3 = dynamic_object_text::cut(tmp_2);  SNK_KEEP(cut_3); SNK_CHECK(18);
     str tmp_3 = str(repr_text(list<V*>{py::init(py::make<V>(), 3)}));
             SNK_CHECK(18); SNK_GC_WITH(tmp_3);
-    str cut_4 = dynamic_object_text::cut(tmp_3);  SNK_KEEP(cut_4); SNK_CHECK(18);
+    str cut_4 = dynamic_object_text::cut(tmp_3);  SNK_KEEP(cut_4); SNK_CHECK(18); SNK_KEEP(v_obj);
     str _str_2 = py::init(v_obj.make(), 2)->str_();  SNK_CHECK(18); SNK_GC_WITH(_str_2);
     str cut_5 = dynamic_object_text::cut(_str_2);  SNK_CHECK(18);
     py::print(cut_1, cut_2, cut_3, cut_4, cut_5);

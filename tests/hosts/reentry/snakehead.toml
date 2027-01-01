@@ -1,0 +1,6 @@
+# How the reentry test is built: the host module, its stub and the driver.
+
+[host]
+main = "reentry_run.cpp"
+sources = ["host.cppm"]
+stubs = ["host.snkstub"]

@@ -59,16 +59,16 @@ f 238 243 78 counter_of
 246 87 step: Callable[[T], T] = lambda v: f(v)
 f 255 261 87 <lambda>
 269 84 def map_with[T](xs: list[T], f: Callable[[T], T], times: int) -> list[T]:
-277 85 out: list[T] = []
-278 86 for x in xs:
-279 87 step: Callable[[T], T] = lambda v: f(v)
-280 88 y = x
-283 89 for _ in range(times):
-297 90 y = step(y)
-310 91 out.append(y)
-312 92 return out
-f 270 313 84 map_with
-316 125 print(map_with([1, 2], lambda v: v * 3, 2), map_with(["x"], lambda s: s + "!", 3))
+274 85 out: list[T] = []
+279 86 for x in xs:
+280 87 step: Callable[[T], T] = lambda v: f(v)
+281 88 y = x
+284 89 for _ in range(times):
+298 90 y = step(y)
+311 91 out.append(y)
+313 92 return out
+f 270 314 84 map_with
+317 125 print(map_with([1, 2], lambda v: v * 3, 2), map_with(["x"], lambda s: s + "!", 3))
 file generic_features.impl.cpp generic_features.py
 0 133 main()
 29 9 def __init__(self, name: str) -> None:
@@ -92,8 +92,8 @@ f 57 62 26 __init__
 74 98 self.count = 0
 77 125 print(map_with([1, 2], lambda v: v * 3, 2), map_with(["x"], lambda s: s + "!", 3))
 88 109 def main() -> None:
-100 110 sq = [Square(2.0), Square(3.0), Square(1.5)]
-104 111 big = largest(sq)
+95 110 sq = [Square(2.0), Square(3.0), Square(1.5)]
+99 111 big = largest(sq)
 105 112 print(big.side, big.area())
 107 113 mixed: list[Shape] = [Circle(1.0), Square(2.0)]
 111 114 print(largest(mixed).name, describe(Circle(2.0)), describe(big))
@@ -108,8 +108,8 @@ f 57 62 26 __init__
 150 123 c = counter_of(words)
 152 124 print(c(words[0]), c(words[1]))
 158 125 print(map_with([1, 2], lambda v: v * 3, 2), map_with(["x"], lambda s: s + "!", 3))
-166 126 lab = Labeler("#")
-169 127 print(lab.tag(3.5), lab.tag("s"), lab.pick([10, 20], 1), lab.pick(i=0, xs=["k"]), lab.count)
-174 128 empty: list[int] = []
-176 129 print(first(empty))
-f 89 178 109 main
+167 126 lab = Labeler("#")
+170 127 print(lab.tag(3.5), lab.tag("s"), lab.pick([10, 20], 1), lab.pick(i=0, xs=["k"]), lab.count)
+175 128 empty: list[int] = []
+177 129 print(first(empty))
+f 89 179 109 main

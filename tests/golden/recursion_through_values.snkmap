@@ -62,39 +62,39 @@ f 142 150 55 replaced
 156 64 f(k)
 f 153 157 63 go
 160 62 def wrap(f: Callable[[int], None], n: int) -> None:       # a captured parameter
-166 63 def go(k: int) -> None:
-167 65 apply(go, n)
-f 161 168 62 wrap
-170 69 wrap(lambda k: d(k + 1), n)
-f 171 175 69 <lambda>
-178 68 def d(n: int) -> None:
-182 69 wrap(lambda k: d(k + 1), n)
-f 179 183 68 d
-186 72 def deep(name: str, f: Callable[[int], None]) -> None:
-190 73 try:
-191 74 f(0)
-192 75 print(name, "ended")
-l 191 193
-194 77 print(name, "RecursionError")
-l 194 195
-f 187 196 72 deep
-199 80 def none(n: int) -> None:
-201 89 box.f = lambda n: stored(box, n)
-f 202 206 89 <lambda>
-208 91 deep("choose", lambda n: choose(n, None))
-f 209 213 91 <lambda>
-215 92 deep("replaced", lambda n: replaced(none, n))
-f 216 220 92 <lambda>
-223 84 def run() -> None:
-227 85 deep("a", a)
-228 86 deep("named", named)
-229 87 deep("b", b)
-230 88 box = Box(none)
-231 89 box.f = lambda n: stored(box, n)
-232 90 deep("stored", box.f)
-233 91 deep("choose", lambda n: choose(n, None))
-234 92 deep("replaced", lambda n: replaced(none, n))
-235 93 deep("d", d)
-f 224 236 84 run
-239 96 run()
-f 240 244 1 <module>
+165 63 def go(k: int) -> None:
+166 65 apply(go, n)
+f 161 167 62 wrap
+169 69 wrap(lambda k: d(k + 1), n)
+f 170 174 69 <lambda>
+177 68 def d(n: int) -> None:
+181 69 wrap(lambda k: d(k + 1), n)
+f 178 182 68 d
+185 72 def deep(name: str, f: Callable[[int], None]) -> None:
+189 73 try:
+190 74 f(0)
+191 75 print(name, "ended")
+l 190 192
+193 77 print(name, "RecursionError")
+l 193 194
+f 186 195 72 deep
+198 80 def none(n: int) -> None:
+200 89 box.f = lambda n: stored(box, n)
+f 201 205 89 <lambda>
+207 91 deep("choose", lambda n: choose(n, None))
+f 208 212 91 <lambda>
+214 92 deep("replaced", lambda n: replaced(none, n))
+f 215 219 92 <lambda>
+222 84 def run() -> None:
+226 85 deep("a", a)
+227 86 deep("named", named)
+228 87 deep("b", b)
+229 88 box = Box(none)
+230 89 box.f = lambda n: stored(box, n)
+231 90 deep("stored", box.f)
+232 91 deep("choose", lambda n: choose(n, None))
+233 92 deep("replaced", lambda n: replaced(none, n))
+234 93 deep("d", d)
+f 223 235 84 run
+238 96 run()
+f 239 243 1 <module>

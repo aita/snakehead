@@ -18,11 +18,11 @@ f 32 36 7 __hash__
 57 21 def __eq__(self, o: object) -> bool:
 59 22 return isinstance(o, W) and self.h == o.h
 63 25 def main() -> None:
-73 26 print(hash(U(1, 2)))
-75 27 for h in [2**61, 2**61 - 1, 2**63 - 1, -(2**63), 2**63, 2**70 + 5, -(2**65), -1, -2]:
-93 28 print(hash(W(h)))
-97 30 d = {W(2**i): i for i in range(50, 80)}
-114 31 print(d[W(2**70)], d[W(2**63)], W(2**62) in d, len({W(-1), W(2**64)}), len({U(1, 2), U(1, 2)}))
-f 64 141 25 main
-144 34 main()
-f 145 149 1 <module>
+74 26 print(hash(U(1, 2)))
+76 27 for h in [2**61, 2**61 - 1, 2**63 - 1, -(2**63), 2**63, 2**70 + 5, -(2**65), -1, -2]:
+94 28 print(hash(W(h)))
+98 30 d = {W(2**i): i for i in range(50, 80)}
+115 31 print(d[W(2**70)], d[W(2**63)], W(2**62) in d, len({W(-1), W(2**64)}), len({U(1, 2), U(1, 2)}))
+f 64 142 25 main
+145 34 main()
+f 146 150 1 <module>

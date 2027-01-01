@@ -755,13 +755,13 @@ Any lambda_closure_8::operator()()
 
 Any lambda_closure_9::operator()()
 {
-    SNK_DEF("<lambda>", 89, Any);  SNK_ROOTS((py::stack<P>) p_obj);
+    SNK_DEF("<lambda>", 89, Any);
 
-    py::stack<P> p_obj;  SNK_KEEP(p_obj);
-
+    py::stack<P> p_obj;  SNK_ROOTS(p_obj);
 
     // L89: P().extend(None)
     // L89: P().extend(None)
+
     P* p_1 = py::init_rooted(p_obj.make(), py::dyn::omitted_value());  SNK_CHECK_GC(89);
     p_1->extend(Any());  SNK_CHECK_GC(89);
 
@@ -794,6 +794,8 @@ void snk_h_top()
     static constinit const py::dyn::Site site_extend_2{"extend"};
     static constinit const py::dyn::Site site_update_3{"update"};
     static constinit const py::dyn::Site site_setdefault_2{"setdefault"};
+    py::stack<U> u_obj;
+    py::stack<K> k_obj;
             SNK_ROOTS_GROUPS(((py::stack<U>) u_obj, (py::stack<K>) k_obj, (Any) tmp_1, (M*) m_1,
                     (Any) tmp_2, (str) _str_1, (::snk::_dyn_collections::Counter*) counter_1,
                     (Any) tmp_3, (Any) tmp_4, (::snk::_dyn_collections::Counter*) c_1, (Any) tmp_5,
@@ -836,8 +838,6 @@ void snk_h_top()
                     (Any) tmp_73, (Any) tmp_74, (Any) tmp_75, (Any) tmp_76, (Any) tmp_77,
                     (Any) tmp_78, (py::shadow::ErasedWide) held, (Any) f_item_1, (Any) held90),
                     ((str) print_arg0_6, (Any) d_9));
-    py::stack<U> u_obj;  SNK_KEEP(u_obj);
-    py::stack<K> k_obj;  SNK_KEEP(k_obj);
     ::snk::_dyn_bases::snk_h_init();
     ::snk::_dyn_collections::snk_h_init();
     dynamic_below_builtin_names::x = py::stored_global<Any>(py::dyn::unbound());
@@ -1233,7 +1233,7 @@ void snk_h_top()
             dynamic_below_builtin_names::u)->setdefault(py::box(str("e")), py::box(Int(5)))
             : py::dyn::callmethod(site_setdefault_2, dynamic_below_builtin_names::u,
             {py::box(str("e")), py::box(Int(5))}));  SNK_CHECK_GC(78);
-    Any print_arg0_5 = dynamic_below_builtin_names::u;  SNK_KEEP(print_arg0_5);
+    Any print_arg0_5 = dynamic_below_builtin_names::u;  SNK_KEEP(print_arg0_5, u_obj);
     U* print_arg1_5 = py::init_rooted(u_obj.make(), tuple_of<Any>(),
             dict<str, Any>{{"self", py::box(Int(1))}});  SNK_CHECK_GC(78);
     py::print(print_arg0_5, py::text_of(print_arg1_5));  SNK_CHECK_GC(78);
@@ -1246,7 +1246,7 @@ void snk_h_top()
     Any plain_2 = K::plain("ab");  SNK_KEEP(plain_2); SNK_CHECK(87);
     bool held87_3 = py::dyn::as_bool(
             py::dyn::run(py::dyn::Op(49), "typeis", {plain_2, py::box(str("dict"))}));
-            SNK_CHECK_GC(87);
+            SNK_CHECK_GC(87); SNK_KEEP(k_obj);
     K* k_1 = py::init_rooted(k_obj.make(), tuple_of<Any>(), dict<str, Any>());  SNK_CHECK_GC(87);
     Any held87_4 = k_1->make();  SNK_KEEP(held87_4); SNK_CHECK(87);
     Any of_1 = py::class_object<K>()->of();  SNK_KEEP(of_1); SNK_CHECK_GC(87);

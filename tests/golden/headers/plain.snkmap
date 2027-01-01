@@ -1,17 +1,14 @@
 snakehead-sourcemap 1
 file shapes_b.cpp shapes_b.py
-16 10 def __init__(self, side: int) -> None:
-18 11 self.side = side
-22 13 def area(self) -> int:
-24 14 return self.side * self.side
-28 17 def label(s: Shape) -> str:
-33 18 return "shape #" + str(shapes_a.count)
-f 29 36 17 label
+14 10 def __init__(self, side: int) -> None:
+16 11 self.side = side
+20 13 def area(self) -> int:
+22 14 return self.side * self.side
+26 3 from shapes_a import Shape
+32 6 print("shapes_b: start")
+34 21 print("shapes_b: end")
+f 27 35 1 <module>
 39 3 from shapes_a import Shape
-45 6 print("shapes_b: start")
-47 21 print("shapes_b: end")
-f 40 48 1 <module>
-52 3 from shapes_a import Shape
 file shapes_a.cpp shapes_a.py
 16 7 def area(self) -> int:
 18 8 return 0
@@ -51,6 +48,9 @@ f 41 45 1 <module>
 63 7 def main() -> None:
 68 14 main()
 file shapes_b.cycle_.hpp shapes_b.py
-74 9 class Square(Shape):
+76 9 class Square(Shape):
+99 17 def label(s: Shape) -> str:
+104 18 return "shape #" + str(shapes_a.count)
+f 100 107 17 label
 file shapes_b.cycle_.hpp shapes_a.py
-39 6 class Shape:
+41 6 class Shape:

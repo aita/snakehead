@@ -255,7 +255,7 @@ code and the runtime have nothing of what follows. How the threads' side works:
   that region's mark starts, all of them at a shared cycle's first stop. A thread's end promotes what
   its handles hold and moves their cells to the shared space's roots. A handle notes the thread that
   made it, and `get()` compares: on another it is a RuntimeError, pending beside an empty value,
-  until `share()` promoted what it holds. (A host that calls it says `build(host_shares=True)`: SPEC.md 9.3 rule 1.)
+  until `share()` promoted what it holds. (A host that calls it says `shares = true` in `[host]`: SPEC.md 9.3 rule 1.)
   `tests/runtime/threads_handles.cpp`.
 - **A mode where each operation is atomic** (SPEC.md 5.3 T7, decided: the default for a program
   that starts threads). A thread is a region of `shared.hpp` (T1), and a program with threads
@@ -992,10 +992,16 @@ instructions are callgrind's at depth 14, which repeat from run to run.
     header, not a division: 4% of the marks' time (0.522 s to 0.499 s).
 - **The allocation path costs what it did under 0.1** (about 56 instructions an object, a few more while a
   sweep is under way).
-- **Rejected: prefetching the grey objects.** A queue of 8 objects between the grey stack and their
-  tracing, each prefetched as it enters: marks 0.542 s to 0.693 s on bintrees (+28%), and no gain
-  on words or interp. The stack visits a tree in the order it was allocated, which the
-  caches and the hardware's prefetcher already follow; the queue only breaks that order.
+- **Runs of free cells.** The sweep of a page of small cells only writes its bitmaps: no dead cell is touched. Allocation takes
+  the free cells that stand next to each other as one run, whose bits it sets at once, and moves a cursor over it; runs of fewer than
+  4 cells go to the class's free list, as every cell did. `SNAKEHEAD_GC_NO_RUNS` builds it without. The measurements are in
+  the branch claude/05-gc-experiment (docs/design/gc-experiment.md there): are-we-fast-yet's Storage -7%, Havlak -1%, DeltaBlue the same; the
+  checker compiled from Python (python_of_ocaml), whose heap is in the hundreds of MB, -3 to -14%, its sweeps a tenth.
+- **Small cells in steps of 8 bytes** (`cell_step`), not 16: an object of 24 bytes (a list's link of a value and the next) has a cell
+  of 24, where it had one of 32. The checker compiled from Python: 427 to 372 MB and 385 to 336 MB, the time within the noise.
+- **The grey objects are asked of memory 8 ahead** (`Ahead`). In 0.2 a queue of 8 cost bintrees 28% and was
+  rejected: the stack visits a tree in the order it was allocated. A heap of many kinds of object, most of them in no cache, is
+  different: the checker's marks take 20 to 40% less.
 - **Large objects: fewer system calls, hardly any time.** Each run of pages past the range's
   frontier was made writable by an `mprotect` of its own. It is now done 4 MiB at a time
   (`commit_frontier`, POSIX). A program that keeps 12,000 strs of

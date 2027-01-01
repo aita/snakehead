@@ -412,18 +412,19 @@ bool lambda_closure_0::operator()(V* left, V* right)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<V>) v_obj, (py::stack<V>) v_obj_1, (V*) v_1, (Any) tmp_1, (V*) v_2,
-            (Any) tmp_2, (V*) v_3, (Any) tmp_3, (V*) v_4, (Any) tmp_4, (V*) v_5, (Any) tmp_5,
-            (V*) v_6, (Any) tmp_6, (V*) v_7, (V*) v_8, (list<V*>) snk_u, (fn<bool(V*, V*)>) snk_u_1,
-            (V*) tmp_7, (Any) held10_5, (V*) v_9, (Any) tmp_8, (V*) v_10, (Any) tmp_9, (Any) tmp_10,
-            (Any) tmp_11, (Any) held10_6, (Any) tmp_12);
 
-    py::stack<V> v_obj;  SNK_KEEP(v_obj);
-    py::stack<V> v_obj_1;  SNK_KEEP(v_obj_1);
+    py::stack<V> v_obj;
+    py::stack<V> v_obj_1;
     static constinit const py::dyn::Site site_p_1{"p"};
+            SNK_ROOTS(v_obj, (py::stack<V>) v_obj_1, (V*) v_1, (Any) tmp_1, (V*) v_2, (Any) tmp_2,
+                    (V*) v_3, (Any) tmp_3, (V*) v_4, (Any) tmp_4, (V*) v_5, (Any) tmp_5, (V*) v_6,
+                    (Any) tmp_6, (V*) v_7, (V*) v_8, (list<V*>) snk_u, (fn<bool(V*, V*)>) snk_u_1,
+                    (V*) tmp_7, (Any) held10_5, (V*) v_9, (Any) tmp_8, (V*) v_10, (Any) tmp_9,
+                    (Any) tmp_10, (Any) tmp_11, (Any) held10_6, (Any) tmp_12);
     // L10: print(V(1) < V(2), V(1) >= V(2), V(2) > V(1), V(1) <= V(1), max(V(1), V(3)).p,
     //         sorted([V(3), V(1)])[0].p)
-    V* part_ordered = py::init(v_obj.make(), tuple_of<Any>{py::box(Int(1))});  SNK_CHECK_GC(10);
+    V* part_ordered = py::init(v_obj.make(), tuple_of<Any>{py::box(Int(1))});
+            SNK_CHECK_GC(10); SNK_KEEP(v_obj_1);
     V* part_ordered_with = py::init(v_obj_1.make(), tuple_of<Any>{py::box(Int(2))});
             SNK_CHECK_GC(10);
     bool part_order = part_ordered->snk_u_ZuZult_Zu(

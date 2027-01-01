@@ -1144,10 +1144,10 @@ void Logger::exception(Any msg, tuple_of<Any> args, dict<str, Any> kwargs)
     SNK_LIB_FRAME(void);
 
     static constinit const py::dyn::Site site_error_1{"error"};
-            SNK_ROOTS_IN(py::ctx(), this, msg, args, kwargs, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     if (!kwargs.contains("exc_info")) {
         kwargs.set("exc_info", py::box(true));
     }
+            SNK_ROOTS_IN(py::ctx(), this, msg, args, kwargs, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L331: self.error(msg, *args, **kwargs)
     Any tmp_1 = py::dyn::method_there(site_error_1, py::box(this));
             SNK_KEEP(tmp_1); SNK_CHECK(331);
@@ -1537,13 +1537,6 @@ Logger* getLogger(Optional<str> name)
     // L374: return logger
     Logger* tmp_21 = py::dyn::to_object<Logger>(logger, false);  SNK_CHECK(374);
     return tmp_21;
-}
-
-// L377: def disable(level: int = CRITICAL) -> None:
-// Disable all logging calls of severity 'level' and below.
-SNK_SMALL void disable(Int level)
-{
-    logging::_disable = py::stored_global<Int>(level);
 }
 
 // L383: def basicConfig(**kwargs: Any) -> None:

@@ -65,24 +65,26 @@ void show(Sized* x)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Sized>) sized_obj, (py::stack<Sized>) sized_obj_1,
-            (py::stack<Sized>) sized_obj_2, (py::stack<Sized>) sized_obj_3,
-            (py::stack<Sized>) sized_obj_4);
 
-    py::stack<Sized> sized_obj;  SNK_KEEP(sized_obj);
-    py::stack<Sized> sized_obj_1;  SNK_KEEP(sized_obj_1);
-    py::stack<Sized> sized_obj_2;  SNK_KEEP(sized_obj_2);
-    py::stack<Sized> sized_obj_3;  SNK_KEEP(sized_obj_3);
-    py::stack<Sized> sized_obj_4;  SNK_KEEP(sized_obj_4);
+    py::stack<Sized> sized_obj;
+    py::stack<Sized> sized_obj_1;
+    py::stack<Sized> sized_obj_2;
+    py::stack<Sized> sized_obj_3;
+    py::stack<Sized> sized_obj_4;
+            SNK_ROOTS(sized_obj, (py::stack<Sized>) sized_obj_1, (py::stack<Sized>) sized_obj_2,
+                    (py::stack<Sized>) sized_obj_3, (py::stack<Sized>) sized_obj_4);
 
-    len_past_64_bits::show(py::init(sized_obj.make(), 3));  SNK_CHECK_GC(27);
+    len_past_64_bits::show(py::init(sized_obj.make(), 3));  SNK_CHECK_GC(27); SNK_KEEP(sized_obj_1);
     len_past_64_bits::show(py::init(sized_obj_1.make(),
-            py::int_constant<std::int64_t{9223372036854775807}>()));  SNK_CHECK_GC(28);
+            py::int_constant<std::int64_t{9223372036854775807}>()));
+            SNK_CHECK_GC(28); SNK_KEEP(sized_obj_2);
     len_past_64_bits::show(py::init(sized_obj_2.make(),
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
-            3, {0u, 0u, 8u}}; return py::bigint::constant_int(k); }())));  SNK_CHECK_GC(29);
-    len_past_64_bits::show(py::init(sized_obj_3.make(), -1));  SNK_CHECK_GC(30);
+            3, {0u, 0u, 8u}}; return py::bigint::constant_int(k); }())));
+            SNK_CHECK_GC(29); SNK_KEEP(sized_obj_3);
+    len_past_64_bits::show(py::init(sized_obj_3.make(), -1));
+            SNK_CHECK_GC(30); SNK_KEEP(sized_obj_4);
     len_past_64_bits::show(py::init(sized_obj_4.make(),
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,

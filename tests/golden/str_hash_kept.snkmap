@@ -1,29 +1,29 @@
 snakehead-sourcemap 1
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
+510 48 def check_signals() -> None:
+519 53 def taken(n: int) -> bytes:
+524 55 return ffi.buffer(lib.sys_data(), n)[:]
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1594 34 def fspath(path: StrPath) -> str:
 1596 42 if isinstance(path, str):
 1597 43 return path
 1599 44 return path.__fspath__()
-1604 48 def check_signals() -> None:
-1613 53 def taken(n: int) -> bytes:
-1618 55 return ffi.buffer(lib.sys_data(), n)[:]
-1630 58 def _text(code: int) -> str:
-1635 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
-1649 62 def os_error(code: int) -> OSError:
-1653 64 if code <= -65536:
-1655 65 return OSError(0, _text(code), None, -code - 65536)
-1662 66 return OSError(-code, _text(code))
-1669 69 def path_error(code: int, path: str) -> OSError:
-1673 70 if code <= -65536:
-1675 71 return OSError(0, _text(code), path, -code - 65536)
-1682 72 return OSError(-code, _text(code), path)
-1691 81 def encode_path(path: str) -> bytes:
-1695 84 if "\0" in path:
-1698 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
-1706 86 if lib.sys_is_windows():
-1711 87 return path.encode("utf-8", "surrogatepass")
-1715 88 return path.encode("utf-8", "surrogateescape")
+1607 58 def _text(code: int) -> str:
+1612 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
+1626 62 def os_error(code: int) -> OSError:
+1630 64 if code <= -65536:
+1632 65 return OSError(0, _text(code), None, -code - 65536)
+1639 66 return OSError(-code, _text(code))
+1646 69 def path_error(code: int, path: str) -> OSError:
+1650 70 if code <= -65536:
+1652 71 return OSError(0, _text(code), path, -code - 65536)
+1659 72 return OSError(-code, _text(code), path)
+1668 81 def encode_path(path: str) -> bytes:
+1672 84 if "\0" in path:
+1675 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
+1683 86 if lib.sys_is_windows():
+1688 87 return path.encode("utf-8", "surrogatepass")
+1692 88 return path.encode("utf-8", "surrogateescape")
 file io.cppm ../../stdlib/io.py
 509 55 class UnsupportedOperation(OSError):
 522 115 class IOBase:
@@ -1451,52 +1451,52 @@ g 6568
 g 6572
 6573 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file str_hash_kept.cppm str_hash_kept.py
-27 15 class Same:
+26 15 class Same:
 file str_hash_kept.impl.cpp str_hash_kept.py
-25 18 def __init__(self, text):
-27 19 self.text = text
-31 21 def __hash__(self):
-35 22 return hash(self.text)
-f 32 36 21 __hash__
-39 24 def __eq__(self, other):
-45 25 return isinstance(other, str) and other == self.text
-f 40 51 24 __eq__
-54 6 def grown(n: int) -> str:
-59 7 s = "k"
-65 8 for i in range(n):
-77 9 s += str(i % 10)
-78 10 if hash(s) != hash("k" + "0123456789"[: i + 1]):
-79 11 print("wrong", i)
-87 9 s += str(i % 10)
-89 10 if hash(s) != hash("k" + "0123456789"[: i + 1]):
-90 11 print("wrong", i)
-95 12 return s
-f 55 96 6 grown
-99 28 def main() -> None:
-104 29 s = "alphabet"
-112 30 first = hash(s)
-113 31 print(first == hash(s), first == hash("alpha" + "bet"), hash(s[:5]) == hash("alpha"), hash(s[5:]) == hash("bet"))
-117 32 print(len(s), len(s[1:]), s[-1], len(""), hash("") == hash(s[:0]))
-124 33 print(grown(10))
-126 35 for t in ["", "a", "\x7f", "\x80", "é", "naïve", "日本語", "x" * 200, "é" * 200]:
-130 36 h = hash(t)
-131 37 print(len(t), h == hash(t), h == hash(t[:1] + t[1:]), t[-1:] == t[len(t) - 1 :] if t else True)
-137 38 d = {}
-138 39 for i, w in enumerate("one two three two one naïve naïve".split()):
-147 40 d[w] = d.get(w, 0) + i
-154 41 print(d)
-156 42 d[Same("two")] = 100   # (found by the str's hash, and its __eq__)
-161 43 print(d["two"], d[Same("one")], len(d), Same("naïve") in d, "tw" + "o" in d)
-172 44 print({"b", "a", "c"} == set("cab"), frozenset(["ab", "cd"]) == frozenset(["cd", "a" + "b"]))
-179 45 sys.stdout.flush()
-f 100 182 28 main
-185 3 import sys
-191 48 main()
-f 186 192 1 <module>
-196 3 import sys
-g 239
-240 3 import sys
-g 243
-244 3 import sys
-g 246
-247 3 import sys
+24 18 def __init__(self, text):
+26 19 self.text = text
+30 21 def __hash__(self):
+34 22 return hash(self.text)
+f 31 35 21 __hash__
+38 24 def __eq__(self, other):
+44 25 return isinstance(other, str) and other == self.text
+f 39 50 24 __eq__
+53 6 def grown(n: int) -> str:
+58 7 s = "k"
+64 8 for i in range(n):
+76 9 s += str(i % 10)
+77 10 if hash(s) != hash("k" + "0123456789"[: i + 1]):
+78 11 print("wrong", i)
+86 9 s += str(i % 10)
+88 10 if hash(s) != hash("k" + "0123456789"[: i + 1]):
+89 11 print("wrong", i)
+94 12 return s
+f 54 95 6 grown
+98 28 def main() -> None:
+103 29 s = "alphabet"
+110 30 first = hash(s)
+111 31 print(first == hash(s), first == hash("alpha" + "bet"), hash(s[:5]) == hash("alpha"), hash(s[5:]) == hash("bet"))
+115 32 print(len(s), len(s[1:]), s[-1], len(""), hash("") == hash(s[:0]))
+122 33 print(grown(10))
+124 35 for t in ["", "a", "\x7f", "\x80", "é", "naïve", "日本語", "x" * 200, "é" * 200]:
+128 36 h = hash(t)
+129 37 print(len(t), h == hash(t), h == hash(t[:1] + t[1:]), t[-1:] == t[len(t) - 1 :] if t else True)
+135 38 d = {}
+136 39 for i, w in enumerate("one two three two one naïve naïve".split()):
+145 40 d[w] = d.get(w, 0) + i
+152 41 print(d)
+154 42 d[Same("two")] = 100   # (found by the str's hash, and its __eq__)
+159 43 print(d["two"], d[Same("one")], len(d), Same("naïve") in d, "tw" + "o" in d)
+170 44 print({"b", "a", "c"} == set("cab"), frozenset(["ab", "cd"]) == frozenset(["cd", "a" + "b"]))
+177 45 sys.stdout.flush()
+f 99 180 28 main
+183 3 import sys
+189 48 main()
+f 184 190 1 <module>
+194 3 import sys
+g 237
+238 3 import sys
+g 241
+242 3 import sys
+g 244
+245 3 import sys

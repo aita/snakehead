@@ -98,13 +98,11 @@ SNK_SMALL Int M::hash_()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<P>) p_obj, (py::stack<P>) p_obj_1, (py::stack<P>) p_obj_2,
-            (py::stack<M>) m_obj, (Int) item_1, (str) item_2, (Int) item_3, (Int) item_4);
 
-    py::stack<P> p_obj;  SNK_KEEP(p_obj);
-    py::stack<P> p_obj_1;  SNK_KEEP(p_obj_1);
-    py::stack<P> p_obj_2;  SNK_KEEP(p_obj_2);
-    py::stack<M> m_obj;  SNK_KEEP(m_obj);
+    py::stack<P> p_obj;
+    py::stack<P> p_obj_1;
+    py::stack<P> p_obj_2;
+    py::stack<M> m_obj;
 
     dict_key_own_hash::d = py::stored_global<dict<P*, Int>>(
             dict<P*, Int>{{py::init_fresh(py::make<P>(), 1, "a"), 1},
@@ -112,8 +110,10 @@ void snk_h_top()
     // L33: print(d[P(1, "a")], P(3, "a") in d, P(5, "a") in d, len({P(1, "x"), P(1, "x")}),
     //         hash(P(4, "")))
     Int item_1{};
+            SNK_ROOTS((py::stack<P>) p_obj, (py::stack<P>) p_obj_1, (py::stack<P>) p_obj_2,
+                    (py::stack<M>) m_obj, item_1, (str) item_2, (Int) item_3, (Int) item_4);
     SNK_REQUIRE(dict_key_own_hash::d.item(py::init_fresh(py::make<P>(), 1, "a"), item_1), 33);
-            SNK_KEEP(item_1); SNK_GC();
+            SNK_KEEP(item_1); SNK_GC(); SNK_KEEP(p_obj, p_obj_1, p_obj_2);
     py::print(item_1, dict_key_own_hash::d.contains(py::init_fresh(p_obj.make(), 3, "a")),
             dict_key_own_hash::d.contains(py::init_fresh(p_obj_1.make(), 5, "a")),
             py::len(set<P*>{py::init_fresh(py::make<P>(), 1, "x"),
@@ -132,7 +132,7 @@ void snk_h_top()
     // L37: print(m[M([1, 2])], M([2, 1]) in m)
     Int item_3{};
     SNK_REQUIRE(dict_key_own_hash::m.item(py::init_fresh(py::make<M>(), list<Int>{1, 2}), item_3),
-            37);  SNK_KEEP(item_3); SNK_GC();
+            37);  SNK_KEEP(item_3); SNK_GC(); SNK_KEEP(m_obj);
     py::print(item_3, dict_key_own_hash::m.contains(py::init_fresh(m_obj.make(), list<Int>{2, 1})));
             SNK_CHECK_GC(37);
     SNK_TRY {

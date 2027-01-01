@@ -80,21 +80,22 @@ SNK_SMALL bool check(Strict* a, Strict* b)
 void main()
 {
     SNK_DEF("main", 28, void);
-    SNK_ROOTS((py::stack<Strict>) strict_obj, (py::stack<Strict>) strict_obj_1,
-            (py::stack<Strict>) strict_obj_2, (py::stack<Strict>) strict_obj_3,
-            (py::stack<Strict>) strict_obj_4, (py::stack<Strict>) strict_obj_5,
-            (py::stack<Strict>) strict_obj_6, (py::stack<Strict>) strict_obj_7);
 
-    py::stack<Strict> strict_obj;  SNK_KEEP(strict_obj);
-    py::stack<Strict> strict_obj_1;  SNK_KEEP(strict_obj_1);
-    py::stack<Strict> strict_obj_2;  SNK_KEEP(strict_obj_2);
-    py::stack<Strict> strict_obj_3;  SNK_KEEP(strict_obj_3);
-    py::stack<Strict> strict_obj_4;  SNK_KEEP(strict_obj_4);
-    py::stack<Strict> strict_obj_5;  SNK_KEEP(strict_obj_5);
-    py::stack<Strict> strict_obj_6;  SNK_KEEP(strict_obj_6);
-    py::stack<Strict> strict_obj_7;  SNK_KEEP(strict_obj_7);
+    py::stack<Strict> strict_obj;
+    py::stack<Strict> strict_obj_1;
+    py::stack<Strict> strict_obj_2;
+    py::stack<Strict> strict_obj_3;
+    py::stack<Strict> strict_obj_4;
+    py::stack<Strict> strict_obj_5;
+    py::stack<Strict> strict_obj_6;
+    py::stack<Strict> strict_obj_7;
+            SNK_ROOTS(strict_obj, (py::stack<Strict>) strict_obj_1,
+                    (py::stack<Strict>) strict_obj_2, (py::stack<Strict>) strict_obj_3,
+                    (py::stack<Strict>) strict_obj_4, (py::stack<Strict>) strict_obj_5,
+                    (py::stack<Strict>) strict_obj_6, (py::stack<Strict>) strict_obj_7);
     Strict* a = py::init(strict_obj.make(), 1);  SNK_GC();
     SNK_TRY {
+                SNK_KEEP(strict_obj_1);
         // L31: print(a == Strict(-1))
         bool eq_1 = a->eq_(py::init(strict_obj_1.make(), -1));  SNK_CHECK_GC(31);
         py::print(eq_1);  SNK_GC();
@@ -102,27 +103,29 @@ void main()
         py::print("caught", py::text_of_exception(e));  SNK_CHECK_GC(33);
     } SNK_END_TRY
     SNK_TRY {
+                SNK_KEEP(strict_obj_2);
         // L35: r = a != Strict(0)
         bool ne_1 = a->ne_(py::box(py::init(strict_obj_2.make(), 0)));  SNK_CHECK_GC(35);
         bool r = ne_1;
         py::print("no", r);  SNK_GC();
     } SNK_EXCEPT(KeyError, e) {
         py::print("caught", py::text_of_exception(e));  SNK_CHECK_GC(38);
-    } SNK_END_TRY
+    } SNK_END_TRY  SNK_KEEP(strict_obj_3);
     // L39: print(a == Strict(1), a != Strict(2))
-    bool eq_2 = a->eq_(py::init(strict_obj_3.make(), 1));  SNK_CHECK_GC(39);
+    bool eq_2 = a->eq_(py::init(strict_obj_3.make(), 1));  SNK_CHECK_GC(39); SNK_KEEP(strict_obj_4);
     bool ne_2 = a->ne_(py::box(py::init(strict_obj_4.make(), 2)));  SNK_CHECK_GC(39);
     py::print(eq_2, ne_2);  SNK_GC();
     SNK_TRY {
+                SNK_KEEP(strict_obj_5);
         // L41: print(check(a, Strict(1)), check(a, Strict(-5)))
         bool check_1 = eq_raises_checked::check(a, py::init(strict_obj_5.make(), 1));
-                SNK_CHECK_GC(41);
+                SNK_CHECK_GC(41); SNK_KEEP(strict_obj_6);
         bool check_2 = eq_raises_checked::check(a, py::init(strict_obj_6.make(), -5));
                 SNK_CHECK_GC(41);
         py::print(check_1, check_2);  SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
         py::print("caught in call", py::text_of_exception(e));  SNK_CHECK_GC(43);
-    } SNK_END_TRY
+    } SNK_END_TRY  SNK_KEEP(strict_obj_7);
     // L44: print(a == Strict(-2) or True)
     bool eq_3 = a->eq_(py::init(strict_obj_7.make(), -2));  SNK_CHECK_GC(44);
     py::print(eq_3 || true);  SNK_GC();

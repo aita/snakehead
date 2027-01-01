@@ -324,6 +324,7 @@ struct SimpleHTTPRequestHandler;
 
 // L797: lambda a:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any a);
     void trace_fields(py::Tracer&) const;
 };

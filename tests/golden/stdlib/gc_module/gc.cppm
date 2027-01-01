@@ -43,15 +43,24 @@ export namespace snk::gc {
 
 // L42: def enable() -> None:
 // Automatic collections go on.
-SNK_SMALL void enable();
+inline SNK_SMALL void enable()
+{
+    py::heap::hold(false);
+}
 
 // L47: def disable() -> None:
 // No automatic collection is made, in any thread of the program, until enable().
-SNK_SMALL void disable();
+inline SNK_SMALL void disable()
+{
+    py::heap::hold(true);
+}
 
 // L52: def isenabled() -> bool:
 // Whether automatic collections are made.
-SNK_SMALL bool isenabled();
+inline SNK_SMALL bool isenabled()
+{
+    return !py::heap::held();
+}
 
 // L57: def collect(generation: int = 2) -> None:
 // A whole collection, whichever generation is named: the collector has none.

@@ -134,15 +134,14 @@ void main()
                     (::snk::io::BufferedReader*) f_1, (list<Pieces*>) comp, (list<Pieces*>) some,
                     (Pieces*) p, (Pieces*) p_item_1, (Pieces*) p_item_2, (list<bytes>) pieces,
                     (Pieces*) p_item_3, (Int) snk_u, (list<str>) comp_2, (bytes) b,
-                    (list<str>) comp_3, (Int) i_from_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (::snk::io::BufferedRandom*) tmp_6, (::snk::io::BufferedRandom*) g,
-                    (list<Appends*>) comp_4, (list<Appends*>) writers, (Appends*) a,
-                    (Appends*) a_item_1, (Appends*) a_item_2, (list<bytes>) comp_5,
-                    (list<bytes>) records, (bytes) read_3, (list<Int>) comp_6, (bytes) value_1,
+                    (list<str>) comp_3, (::snk::io::BufferedRandom*) tmp_5,
+                    (::snk::io::BufferedRandom*) g, (list<Appends*>) comp_4,
+                    (list<Appends*>) writers, (Appends*) a, (Appends*) a_item_1,
+                    (Appends*) a_item_2, (list<bytes>) comp_5, (list<bytes>) records,
+                    (bytes) read_3, (list<Int>) comp_6, (bytes) value_1,
                     (py::shadow::ErasedWide) held, (Waits*) first,
-                    (::snk::io::BufferedReader*) tmp_8, (::snk::io::BufferedReader*) f_2,
-                    (bytes) read_4, (::snk::io::BufferedWriter*) tmp_9,
+                    (::snk::io::BufferedReader*) tmp_7, (::snk::io::BufferedReader*) f_2,
+                    (bytes) read_4, (::snk::io::BufferedWriter*) tmp_8,
                     (::snk::io::BufferedWriter*) end);
     // L55: with open(PATH, "rb") as whole:
     //          data = whole.read()
@@ -225,30 +224,12 @@ void main()
         comp_2.sort(false);  SNK_GC();
         list<str> comp_3 = list<str>::to_fill();  SNK_KEEP(comp_3);
         py::ListNote comp_own_1_2 = comp_3.look();
-        Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-        Int i_to_1 = py::len(data);  SNK_KEEP(i_to_1);
-        std::int64_t i_a_1 = 0;
-        std::int64_t i_b_1 = 0;
-        bool i_cut_1 = false;
-        py::range_bounds(i_from_1, i_to_1, 10, i_a_1, i_b_1, nullptr, &i_cut_1);
-                SNK_KEEP(i_from_1, i_to_1);
-        if (i_cut_1) {
-            py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 10);
-                    SNK_KEEP(i_range_1); SNK_GC();
-            Int i_big_1;  SNK_KEEP(i_big_1);
-            for (; i_range_1.next(i_big_1); ) {
-                        SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(66);
-                str tmp_4 = data.slice(i_big_1, i_big_1.value() + 10).decode_utf8();  SNK_CHECK(66);
+        std::int64_t i_stop_1 = py::len(data).value();
+        for (std::int64_t i_2 = 0; i_2 < i_stop_1; ) {  SNK_GC_POLL(66);
+            const std::int64_t i_end_1_2 = py::range_block_end(i_2, i_stop_1, 10);
+            for (; i_2 < i_end_1_2; i_2 += 10) {  SNK_GC();
+                str tmp_4 = data.slice(i_2, i_2 + 10).decode_utf8();  SNK_CHECK(66);
                 comp_3.append(tmp_4, py::Asked{comp_own_1_2});
-            }
-                    SNK_GC();
-        } else {
-            for (std::int64_t i_2 = i_a_1; i_2 < i_b_1; ) {  SNK_GC_POLL(66);
-                const std::int64_t i_end_1_2 = py::range_block_end(i_2, i_b_1, 10);
-                for (; i_2 < i_end_1_2; i_2 += 10) {  SNK_GC();
-                    str tmp_5 = data.slice(i_2, i_2 + 10).decode_utf8();  SNK_CHECK(66);
-                    comp_3.append(tmp_5, py::Asked{comp_own_1_2});
-                }
             }
         }
         comp_3.sort(false);  SNK_GC();
@@ -271,11 +252,11 @@ void main()
             std::in_place_index<2>, py::load_global(threads_reading::PATH)}, "w+b", -1,
             Optional<str>{py::nothing}, Optional<str>{py::nothing}, Optional<str>{py::nothing},
             true);  SNK_CHECK(68);
-    ::snk::io::BufferedRandom* tmp_6 =
+    ::snk::io::BufferedRandom* tmp_5 =
             py::overload_member<0>(open_3, "open", "BufferedRandom",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(68);
-    SNK_WITH(tmp_6, 68, ::snk::io::BufferedRandom* g) {
+            SNK_KEEP(tmp_5); SNK_CHECK_GC(68);
+    SNK_WITH(tmp_5, 68, ::snk::io::BufferedRandom* g) {
                 SNK_KEEP(g);
         list<Appends*> comp_4 = list<Appends*>::to_fill();  SNK_KEEP(comp_4);
         for (std::int64_t who = 1; who < 4; ) {  SNK_GC_POLL(69);
@@ -311,8 +292,8 @@ void main()
         list<Int> comp_6 = list<Int>::to_fill();  SNK_KEEP(comp_6);
         py::ListNote comp_own_1_3 = comp_6.look();
         for (std::int64_t who_2 = 1; who_2 < 4; who_2++) {  SNK_GC();
-            bytes tmp_7 = bytes::of_ints(list<Int>{who_2});  SNK_CHECK(76);
-            bytes value_1 = tmp_7 * 9;  SNK_KEEP(value_1); SNK_CHECK(76);
+            bytes tmp_6 = bytes::of_ints(list<Int>{who_2});  SNK_CHECK(76);
+            bytes value_1 = tmp_6 * 9;  SNK_KEEP(value_1); SNK_CHECK(76);
             comp_6.append(records.count(value_1), py::Asked{comp_own_1_3});  SNK_DROP(value_1);
         }
                 SNK_DROP(records);
@@ -331,11 +312,11 @@ void main()
             std::in_place_index<2>, py::load_global(threads_reading::PATH)}, "rb", -1,
             Optional<str>{py::nothing}, Optional<str>{py::nothing}, Optional<str>{py::nothing},
             true);  SNK_CHECK(82);
-    ::snk::io::BufferedReader* tmp_8 =
+    ::snk::io::BufferedReader* tmp_7 =
             py::overload_member<1>(open_4, "open", "BufferedReader",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(82);
-    SNK_WITH(tmp_8, 82, ::snk::io::BufferedReader* f_2) {
+            SNK_KEEP(tmp_7); SNK_CHECK_GC(82);
+    SNK_WITH(tmp_7, 82, ::snk::io::BufferedReader* f_2) {
                 SNK_KEEP(f_2);
         f = f_2;  SNK_KEEP(f);
         // L83: print(len(f.read()))
@@ -352,18 +333,18 @@ void main()
             ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
             std::in_place_index<1>, into}, "wb", -1, Optional<str>{py::nothing},
             Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);  SNK_CHECK(84);
-    ::snk::io::BufferedWriter* tmp_9 =
+    ::snk::io::BufferedWriter* tmp_8 =
             py::overload_member<2>(open_5, "open", "BufferedWriter",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(84);
-    SNK_WITH(tmp_9, 84, ::snk::io::BufferedWriter* end) {
+            SNK_KEEP(tmp_8); SNK_CHECK_GC(84);
+    SNK_WITH(tmp_8, 84, ::snk::io::BufferedWriter* end) {
                 SNK_KEEP(end);
         for (std::int64_t i = 0; i < 300; ) {  SNK_GC_POLL(85);
             const std::int64_t i_end_1 = py::range_block_end(i, 300, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
                 // L86: end.write(f"{i % 10}\n".encode())
-                bytes tmp_10 = py::encode_utf8(py::format(py::mod64(i, 10), "\n"));  SNK_CHECK(86);
-                end->write(tmp_10);  SNK_CHECK(86);
+                bytes tmp_9 = py::encode_utf8(py::format(py::mod64(i, 10), "\n"));  SNK_CHECK(86);
+                end->write(tmp_9);  SNK_CHECK(86);
                 if (py::mod64(i, 50) == 0) {
                     end->flush();  SNK_CHECK(88);
                 }

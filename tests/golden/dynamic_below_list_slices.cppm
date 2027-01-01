@@ -67,6 +67,7 @@ inline Loud* w{};
 
 // L33: lambda:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -74,6 +75,7 @@ struct lambda_closure_0 {
 
 // L33: lambda:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -81,6 +83,7 @@ struct lambda_closure_1 {
 
 // L33: lambda:
 struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -88,6 +91,7 @@ struct lambda_closure_2 {
 
 // L33: lambda:
 struct lambda_closure_3 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;

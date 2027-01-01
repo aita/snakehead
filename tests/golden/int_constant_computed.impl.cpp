@@ -42,9 +42,9 @@ SNK_SMALL void Held::turn()
 // L18: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 18, void);  SNK_ROOTS((py::stack<Held>) held_obj);
+    SNK_DEF("main", 18, void);
 
-    py::stack<Held> held_obj;  SNK_KEEP(held_obj);
+    py::stack<Held> held_obj;  SNK_ROOTS(held_obj);
     Held* h = py::init_rooted(held_obj.make());  SNK_CHECK_GC(19);
     std::int64_t local = 0;
     for (std::int64_t _ = 0; _ < 1000; ) {  SNK_POLL(21);

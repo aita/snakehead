@@ -84,26 +84,22 @@ bool counted::next(Int& out)
 void main()
 {
     SNK_DEF("main", 14, void);
-    SNK_ROOTS((Any) tee_1, (Any) a, (Any) t, (Any) tmp_1, (Any) tmp_2,
-            (py::shadow::ErasedWide) held, (Any) held18, (Any) held18_2, (Any) held18_3,
-            (Any) tee_2, (Any) d, (Any) held20, (Any) held20_2, (Any) held20_3, (Any) held20_4,
-            (Any) held20_5, (Any) held20_6, (list<Int>) log, (Any) iterable, (Any) u, (Any) tmp_3,
-            (Any) held23, (Any) tmp_4, (Any) held23_2, (Any) tmp_5, (Any) held23_3, (Any) tmp_6,
-            (Any) v, (Any) tmp_7, (Any) held25, (Any) tmp_8, (Any) held25_2, (Any) tmp_9,
-            (Any) held25_3, (Any) tmp_10, (Any) held25_4, (Any) tmp_11, (Any) held25_5, (Any) tee_3,
-            (Int) held26, (Any) tee_4, (Any) tmp_12, (Any) held26_2, (Any) x, (Any) tee_5,
-            (py::dyn::Loop) loop_1);
+    SNK_ROOTS((Any) tee_1, (Any) a, (Any) t, (Any) b, (Any) c, (Any) held18, (Any) held18_2,
+            (Any) held18_3, (Any) tee_2, (Any) d, (Any) held20, (Any) held20_2, (Any) held20_3,
+            (Any) held20_4, (Any) held20_5, (Any) held20_6, (list<Int>) log, (Any) iterable,
+            (Any) u, (Any) tmp_1, (Any) held23, (Any) tmp_2, (Any) held23_2, (Any) tmp_3,
+            (Any) held23_3, (Any) tmp_4, (Any) v, (Any) tmp_5, (Any) held25, (Any) tmp_6,
+            (Any) held25_2, (Any) tmp_7, (Any) held25_3, (Any) tmp_8, (Any) held25_4, (Any) tmp_9,
+            (Any) held25_5, (Any) tee_3, (Int) held26, (Any) tee_4, (Any) tmp_10, (Any) held26_2,
+            (Any) x, (Any) tee_5, (py::dyn::Loop) loop_1);
 
     // L15: a = tee("xyz", 1)[0]
     Any tee_1 = ::snk::_dyn_itertools::tee(py::box(str("xyz")), py::box(Int(1)));
             SNK_KEEP(tee_1); SNK_CHECK_GC(15);
     Any a = py::dyn::getitem(tee_1, py::box(Int(0)));  SNK_KEEP(a); SNK_CHECK_GC(15);
     Any t = ::snk::_dyn_itertools::tee(a, py::box(Int(2)));  SNK_KEEP(t); SNK_CHECK_GC(16);
-    // L17: b, c = t[0], t[1]
-    Any tmp_1 = py::dyn::getitem(t, py::box(Int(0)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
-    Any tmp_2 = py::dyn::getitem(t, py::box(Int(1)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(17);
-    auto held = std::pair<Any, Any>{tmp_1, tmp_2};  SNK_KEEP(held);
-    auto& [b, c] = held;
+    Any b = py::dyn::getitem(t, py::box(Int(0)));  SNK_KEEP(b); SNK_CHECK_GC(17);
+    Any c = py::dyn::getitem(t, py::box(Int(1)));  SNK_KEEP(c); SNK_CHECK_GC(17);
     // L18: print(next(a), next(b), next(c))
     Any held18 = py::dyn::run(py::dyn::Op(42), "", {a});  SNK_KEEP(held18); SNK_CHECK_GC(18);
     Any held18_2 = py::dyn::run(py::dyn::Op(42), "", {b});  SNK_KEEP(held18_2); SNK_CHECK_GC(18);
@@ -130,33 +126,33 @@ void main()
             SNK_KEEP(iterable); SNK_GC();
     Any u = ::snk::_dyn_itertools::tee(iterable, py::box(Int(3)));  SNK_KEEP(u); SNK_CHECK_GC(22);
     // L23: print(next(u[0]), next(u[0]), next(u[1]), log)
-    Any tmp_3 = py::dyn::getitem(u, py::box(Int(0)));  SNK_KEEP(tmp_3); SNK_CHECK_GC(23);
-    Any held23 = py::dyn::run(py::dyn::Op(42), "", {tmp_3});  SNK_KEEP(held23); SNK_CHECK_GC(23);
-    Any tmp_4 = py::dyn::getitem(u, py::box(Int(0)));  SNK_KEEP(tmp_4); SNK_CHECK_GC(23);
-    Any held23_2 = py::dyn::run(py::dyn::Op(42), "", {tmp_4});
+    Any tmp_1 = py::dyn::getitem(u, py::box(Int(0)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
+    Any held23 = py::dyn::run(py::dyn::Op(42), "", {tmp_1});  SNK_KEEP(held23); SNK_CHECK_GC(23);
+    Any tmp_2 = py::dyn::getitem(u, py::box(Int(0)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(23);
+    Any held23_2 = py::dyn::run(py::dyn::Op(42), "", {tmp_2});
             SNK_KEEP(held23_2); SNK_CHECK_GC(23);
-    Any tmp_5 = py::dyn::getitem(u, py::box(Int(1)));  SNK_KEEP(tmp_5); SNK_CHECK_GC(23);
-    Any held23_3 = py::dyn::run(py::dyn::Op(42), "", {tmp_5});
+    Any tmp_3 = py::dyn::getitem(u, py::box(Int(1)));  SNK_KEEP(tmp_3); SNK_CHECK_GC(23);
+    Any held23_3 = py::dyn::run(py::dyn::Op(42), "", {tmp_3});
             SNK_KEEP(held23_3); SNK_CHECK_GC(23);
     py::print_in_turn(held23, held23_2, held23_3, log);  SNK_CHECK_GC(23);
     // L24: v = tee(u[1])
-    Any tmp_6 = py::dyn::getitem(u, py::box(Int(1)));  SNK_KEEP(tmp_6); SNK_CHECK_GC(24);
-    Any v = ::snk::_dyn_itertools::tee(tmp_6, py::box(Int(2)));  SNK_KEEP(v); SNK_CHECK_GC(24);
+    Any tmp_4 = py::dyn::getitem(u, py::box(Int(1)));  SNK_KEEP(tmp_4); SNK_CHECK_GC(24);
+    Any v = ::snk::_dyn_itertools::tee(tmp_4, py::box(Int(2)));  SNK_KEEP(v); SNK_CHECK_GC(24);
     // L25: print(list(v[1]), list(u[2]), list(u[1]), list(u[0]), list(v[0]), log)
-    Any tmp_7 = py::dyn::getitem(v, py::box(Int(1)));  SNK_KEEP(tmp_7); SNK_CHECK_GC(25);
-    Any held25 = py::dyn::run(py::dyn::Op(49), "list", {tmp_7});
+    Any tmp_5 = py::dyn::getitem(v, py::box(Int(1)));  SNK_KEEP(tmp_5); SNK_CHECK_GC(25);
+    Any held25 = py::dyn::run(py::dyn::Op(49), "list", {tmp_5});
             SNK_KEEP(held25); SNK_CHECK_GC(25);
-    Any tmp_8 = py::dyn::getitem(u, py::box(Int(2)));  SNK_KEEP(tmp_8); SNK_CHECK_GC(25);
-    Any held25_2 = py::dyn::run(py::dyn::Op(49), "list", {tmp_8});
+    Any tmp_6 = py::dyn::getitem(u, py::box(Int(2)));  SNK_KEEP(tmp_6); SNK_CHECK_GC(25);
+    Any held25_2 = py::dyn::run(py::dyn::Op(49), "list", {tmp_6});
             SNK_KEEP(held25_2); SNK_CHECK_GC(25);
-    Any tmp_9 = py::dyn::getitem(u, py::box(Int(1)));  SNK_KEEP(tmp_9); SNK_CHECK_GC(25);
-    Any held25_3 = py::dyn::run(py::dyn::Op(49), "list", {tmp_9});
+    Any tmp_7 = py::dyn::getitem(u, py::box(Int(1)));  SNK_KEEP(tmp_7); SNK_CHECK_GC(25);
+    Any held25_3 = py::dyn::run(py::dyn::Op(49), "list", {tmp_7});
             SNK_KEEP(held25_3); SNK_CHECK_GC(25);
-    Any tmp_10 = py::dyn::getitem(u, py::box(Int(0)));  SNK_KEEP(tmp_10); SNK_CHECK_GC(25);
-    Any held25_4 = py::dyn::run(py::dyn::Op(49), "list", {tmp_10});
+    Any tmp_8 = py::dyn::getitem(u, py::box(Int(0)));  SNK_KEEP(tmp_8); SNK_CHECK_GC(25);
+    Any held25_4 = py::dyn::run(py::dyn::Op(49), "list", {tmp_8});
             SNK_KEEP(held25_4); SNK_CHECK_GC(25);
-    Any tmp_11 = py::dyn::getitem(v, py::box(Int(0)));  SNK_KEEP(tmp_11); SNK_CHECK_GC(25);
-    Any held25_5 = py::dyn::run(py::dyn::Op(49), "list", {tmp_11});
+    Any tmp_9 = py::dyn::getitem(v, py::box(Int(0)));  SNK_KEEP(tmp_9); SNK_CHECK_GC(25);
+    Any held25_5 = py::dyn::run(py::dyn::Op(49), "list", {tmp_9});
             SNK_KEEP(held25_5); SNK_CHECK_GC(25);
     py::print_in_turn(held25, held25_2, held25_3, held25_4, held25_5, log);  SNK_CHECK_GC(25);
     // L26: print(len(tee("ab", 0)), next(tee(a, 1)[0], "end"))
@@ -164,12 +160,12 @@ void main()
             SNK_KEEP(tee_3); SNK_CHECK_GC(26);
     Int held26 = py::dyn::len(tee_3);  SNK_KEEP(held26); SNK_CHECK(26);
     Any tee_4 = ::snk::_dyn_itertools::tee(a, py::box(Int(1)));  SNK_KEEP(tee_4); SNK_CHECK_GC(26);
-    Any tmp_12 = py::dyn::getitem(tee_4, py::box(Int(0)));  SNK_KEEP(tmp_12); SNK_CHECK_GC(26);
-    Any held26_2 = py::dyn::run(py::dyn::Op(42), "", {tmp_12, py::box(str("end"))});
-            SNK_KEEP(held26_2); SNK_DROP(a, d, iterable, log, held18, held18_2, held18_3, held20);
-            SNK_DROP(held20_2, held20_3, held20_4, held20_5, held20_6, held23, held23_2, held23_3);
-            SNK_DROP(held25, held25_2, held25_3, held25_4, held25_5, t, tee_1, tee_2);
-            SNK_DROP(tee_3, tee_4, tmp_1, tmp_10, tmp_11, tmp_12, tmp_2, tmp_3);
+    Any tmp_10 = py::dyn::getitem(tee_4, py::box(Int(0)));  SNK_KEEP(tmp_10); SNK_CHECK_GC(26);
+    Any held26_2 = py::dyn::run(py::dyn::Op(42), "", {tmp_10, py::box(str("end"))});
+            SNK_KEEP(held26_2); SNK_DROP(a, b, c, d, iterable, log, held18, held18_2);
+            SNK_DROP(held18_3, held20, held20_2, held20_3, held20_4, held20_5, held20_6, held23);
+            SNK_DROP(held23_2, held23_3, held25, held25_2, held25_3, held25_4, held25_5, t);
+            SNK_DROP(tee_1, tee_2, tee_3, tee_4, tmp_1, tmp_10, tmp_2, tmp_3);
             SNK_DROP(tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, u, v); SNK_CHECK_GC(26);
     py::print_in_turn(held26, held26_2);  SNK_DROP(held26_2); SNK_CHECK_GC(26);
     Any x;  SNK_KEEP(x);
@@ -177,9 +173,9 @@ void main()
     //          print(x)
     Any tee_5 = ::snk::_dyn_itertools::tee(py::box(list<Any>{py::box(1.5), py::box(2.5)}),
             py::box(Int(2)));  SNK_KEEP(tee_5); SNK_CHECK_GC(27);
-    Any tmp_13 = py::dyn::getitem(tee_5, py::box(Int(0)));
-            SNK_DROP(tee_5); SNK_CHECK(27); SNK_GC_WITH(tmp_13);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_13);  SNK_KEEP(loop_1); SNK_CHECK_GC(27);
+    Any tmp_11 = py::dyn::getitem(tee_5, py::box(Int(0)));
+            SNK_DROP(tee_5); SNK_CHECK(27); SNK_GC_WITH(tmp_11);
+    py::dyn::Loop loop_1 = py::dyn::loop(tmp_11);  SNK_KEEP(loop_1); SNK_CHECK_GC(27);
     while (loop_1.next(x)) {  SNK_KEEP(x); SNK_GC_POLL(27);
         py::print(x);  SNK_CHECK(28);
     }

@@ -129,18 +129,18 @@ l 294 295
 296 121 print(v is None)
 f 285 297 116 attribute
 300 124 def main() -> None:
-308 125 empty = [4]
-309 126 empty.clear()
-311 127 print(first(empty), first([4]))
-315 128 double({1: 1})
-317 129 print(third([1, 2]), third([1, 2, 3, 4]))
-321 130 print(ratio(1.0, 0.0), ratio(1.0, 4.0))
-325 131 print(guarded(-1), guarded(5))
-329 132 print(sign(-3), sign(3))
-333 133 print(typed())
-336 134 print(lookup_error())
-339 135 print(not_str(3), two_args(4))
-343 136 print(call_val(A()), call_val(B()))
-348 137 attribute(A(), "n")
-349 138 attribute(A(), "m")
-f 301 350 124 main
+306 125 empty = [4]
+310 126 empty.clear()
+312 127 print(first(empty), first([4]))
+316 128 double({1: 1})
+318 129 print(third([1, 2]), third([1, 2, 3, 4]))
+322 130 print(ratio(1.0, 0.0), ratio(1.0, 4.0))
+326 131 print(guarded(-1), guarded(5))
+330 132 print(sign(-3), sign(3))
+334 133 print(typed())
+337 134 print(lookup_error())
+340 135 print(not_str(3), two_args(4))
+344 136 print(call_val(A()), call_val(B()))
+349 137 attribute(A(), "n")
+350 138 attribute(A(), "m")
+f 301 351 124 main

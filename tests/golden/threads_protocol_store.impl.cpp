@@ -10,7 +10,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -60,15 +59,15 @@ void rename(list<Named*> xs, Int turn)
 
     std::int64_t count31_16 = 0;
     py::ListNote xs_own_1 = xs.look();
-            SNK_ROOTS(xs, turn, (Named*) counted31_16, (py::shadow::ErasedWide) held);
+            SNK_ROOTS(xs, turn, (Named*) counted31_16, (Int) i, (Named*) x);
     for (Named* counted31_16 : xs.each_asked(xs_own_1)) {  SNK_KEEP(counted31_16); SNK_GC_POLL(31);
-        auto held = std::pair<Int, Named*>{count31_16, counted31_16};  SNK_KEEP(held);
-        auto& [i, x] = held;
+        Int i = py::small(count31_16);  SNK_KEEP(i);
+        Named* x = counted31_16;  SNK_KEEP(x);
         count31_16 += 1;
         // L32: x.unit = f"{x.unit} turn {turn}"
         str value_1 = py::format(py::load(x->unit), " turn ", turn);  SNK_CHECK(32);
         py::store(x->unit, py::stored<str>(&x->unit, value_1));
-        py::store(x->parts, py::stored<list<Int>>(&x->parts, list<Int>{turn, i}));
+        py::store(x->parts, py::stored<list<Int>>(&x->parts, list<Int>{turn, i}));  SNK_DROP(x);
     }
 }
 

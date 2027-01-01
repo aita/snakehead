@@ -30,7 +30,8 @@ SNK_SMALL void Node::init_(Any op, tuple_of<Any> _dyn_args)
     Any args = py::box(_dyn_args);
     this->op = py::stored<Any>(this, Any());
     this->args = py::stored<Any>(this, Any());
-    auto [unpacked5, unpacked5_2] = std::pair<Any, Any>{op, args};
+    Any unpacked5 = op;
+    Any unpacked5_2 = args;
     this->op = py::stored<Any>(this, unpacked5);
     this->args = py::stored<Any>(this, unpacked5_2);
 }
@@ -43,7 +44,8 @@ SNK_SMALL void Expr::init_(str op, tuple_of<Any> _dyn_args)
     Any args = py::box(_dyn_args);
     this->op = py::stored<Any>(this, Any());
     this->args = py::stored<Any>(this, Any());
-    auto [unpacked27, unpacked27_2] = std::pair<str, Any>{op, args};
+    str unpacked27 = op;
+    Any unpacked27_2 = args;
     this->op = py::stored<Any>(this, py::box(unpacked27));
     this->args = py::stored<Any>(this, unpacked27_2);
 }

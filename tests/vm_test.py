@@ -24,6 +24,7 @@ import argparse
 import ast
 import os
 import re
+import shutil
 import signal
 import statistics
 import subprocess
@@ -120,7 +121,7 @@ HOST_PROGRAMS = [("tests/hosts/counter/tally.py",) * 2, ("tests/vm/hosts/gauge/m
                  ("tests/hosts/tables/run.py", "tests/hosts/tables/ledger.py"),
                  ("tests/hosts/reentry/run.py", "tests/hosts/reentry/reentry.py")]
 HOST_REFUSED = [("tests/hosts/vectors/cells.py", "not supported by the VM yet: Vec, whose objects a host's __eq__ compares"),
-                ("tests/hosts/troupe/troupe.py", "not supported by the VM yet: register= in snakehead.build"),
+                ("tests/hosts/troupe/troupe.py", "not supported by the VM yet: modules in [exports] of snakehead.toml"),
                 ("tests/ffi/tiny.py", "the VM has no snakehead.ffi")]
 
 
@@ -269,7 +270,7 @@ def corpus(snakehead: Path, shvm: Path, out: Path, names: set[str] | None = None
         if "/hosts/" in build or (wanted is not None and sys.version_info[:2] < wanted):
             return 0, 0, 0, said
         image = out / ("corpus_" + name + ".shbc")
-        if "__file__" in src.read_text(encoding="utf-8"):   # (a file beside the image, to a program that was built to be moved)
+        if src.is_file() and "__file__" in src.read_text(encoding="utf-8"):   # (a file beside the image, to a program that was built to be moved)
             shutil.copyfile(src, out / src.name)
         c = subprocess.run([str(snakehead), "build", "--vm", src.name, "-o", str(image)], capture_output=True, text=True,
                            timeout=300, cwd=src.parent)
@@ -293,7 +294,7 @@ def corpus(snakehead: Path, shvm: Path, out: Path, names: set[str] | None = None
             vm_out, vm_rc = vm.stdout, vm.returncode
         except subprocess.TimeoutExpired:
             vm_out, vm_rc = "", "timeout"
-        # (snakehead.build's paths= of a program: on CPython's PYTHONPATH, as corpus_test's)
+        # (paths in [build] of snakehead.toml of a program: on CPython's PYTHONPATH, as corpus_test's)
         py_env = {**run_env, "PYTHONPATH": os.pathsep.join([env["PYTHONPATH"], *(str(ROOT / d) for d in SEARCH_PATHS.get(name, []))])}
         # (a package: compiled as its directory, which CPython runs as `python -m package`)
         cmd, cwd, _ = python_command(py_file)

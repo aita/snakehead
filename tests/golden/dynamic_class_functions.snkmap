@@ -53,8 +53,8 @@ f 165 222 51 reads
 f 225 233 71 <lambda>
 f 236 244 71 <lambda>
 247 0 
-278 39 class I(NamedTuple):
-281 46 xs = [A(3), A(1), B(2)]
+272 39 class I(NamedTuple):
+275 46 xs = [A(3), A(1), B(2)]
 286 47 print(min(xs, key=A.m).v, A.add(xs[0]), A.add(xs[2], 4), B(7).m(), A.s(4))
 310 48 print(max([I(1), I(5)], key=I.twice), I.twice(I(4)), A.m.__name__)
 326 69 for c, o in ((A, A(1)), (A, B(2)), (B, B(3)), (C, C(4))):

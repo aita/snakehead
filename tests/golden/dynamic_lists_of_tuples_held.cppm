@@ -71,6 +71,7 @@ Int total(list<std::tuple<str, Int, bytes>> xs);
 
 // L28: len(r)
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any _value);
 
     void trace_fields(py::Tracer&) const;

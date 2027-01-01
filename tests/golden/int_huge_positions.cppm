@@ -7,7 +7,6 @@
 module;
 
 #include <string_view>
-#include <utility>
 #include "snakehead/check.hpp"
 
 export module int_huge_positions;

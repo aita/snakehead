@@ -47,7 +47,7 @@ f 204 217 33 names
 220 52 def main() -> None:
 230 53 user = User(Bag(6))
 232 54 print(user.total(), user.squares(), user.names())
-237 55 print(Tagged(Bag(3), "x").tags(), Tagged(Bag(4), 1.5).highest())
-f 221 242 52 main
-245 58 main()
-f 246 250 1 <module>
+238 55 print(Tagged(Bag(3), "x").tags(), Tagged(Bag(4), 1.5).highest())
+f 221 243 52 main
+246 58 main()
+f 247 251 1 <module>

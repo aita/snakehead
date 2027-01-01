@@ -373,21 +373,22 @@ str which(std::variant<Num*, Text*> a, std::variant<Num*, Text*> b)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Num>) num_obj, (py::stack<Num>) num_obj_1, (py::stack<Num>) num_obj_2,
-            (py::stack<Text>) text_obj, (py::stack<Text>) text_obj_1, (py::stack<Text>) text_obj_2,
-            (py::stack<Text>) text_obj_3, (py::stack<Num>) num_obj_3, (std::variant<Num*, Text*>) a,
-            (Int) k_2, (Int) k_3, (str) which_1, (Int) k_4, (str) which_2,
-            (std::variant<Num*, Text*>) a_1, (str) tmp_1, (str) which_3,
-            (std::variant<Num*, Text*>) a_2, (Int) k_6);
 
-    py::stack<Num> num_obj;  SNK_KEEP(num_obj);
-    py::stack<Num> num_obj_1;  SNK_KEEP(num_obj_1);
-    py::stack<Num> num_obj_2;  SNK_KEEP(num_obj_2);
-    py::stack<Text> text_obj;  SNK_KEEP(text_obj);
-    py::stack<Text> text_obj_1;  SNK_KEEP(text_obj_1);
-    py::stack<Text> text_obj_2;  SNK_KEEP(text_obj_2);
-    py::stack<Text> text_obj_3;  SNK_KEEP(text_obj_3);
-    py::stack<Num> num_obj_3;  SNK_KEEP(num_obj_3);
+    py::stack<Num> num_obj;
+    py::stack<Num> num_obj_1;
+    py::stack<Num> num_obj_2;
+    py::stack<Text> text_obj;
+    py::stack<Text> text_obj_1;
+    py::stack<Text> text_obj_2;
+    py::stack<Text> text_obj_3;
+    py::stack<Num> num_obj_3;
+            SNK_ROOTS((py::stack<Num>) num_obj, (py::stack<Num>) num_obj_1,
+                    (py::stack<Num>) num_obj_2, (py::stack<Text>) text_obj,
+                    (py::stack<Text>) text_obj_1, (py::stack<Text>) text_obj_2,
+                    (py::stack<Text>) text_obj_3, (py::stack<Num>) num_obj_3,
+                    (std::variant<Num*, Text*>) a, (Int) k_2, (Int) k_3, (str) which_1, (Int) k_4,
+                    (str) which_2, (std::variant<Num*, Text*>) a_1, (str) tmp_1, (str) which_3,
+                    (std::variant<Num*, Text*>) a_2, (Int) k_6);
 
     for (std::int64_t k_i_1 = -1; k_i_1 < 31; ) {  SNK_GC_POLL(85);
 
@@ -398,34 +399,35 @@ void snk_h_top()
             match_many_tuples::snk_h_set_k = true;
             // L86: print(which(Num(k), Num(k * k)), which(Num(k), Text("t")), which(Text("a"),
             //         Text(str(k))), which(Text("a"), Num(k)))
-            Int k_1 = match_many_tuples::k;
+            Int k_1 = match_many_tuples::k;  SNK_KEEP(num_obj);
             std::variant<Num*, Text*> a = std::variant<Num*, Text*>{std::in_place_index<0>,
                     py::init_fresh(num_obj.make(), k_1)};  SNK_KEEP(a);
             Int k_2 = match_many_tuples::k;  SNK_KEEP(k_2);
-            Int k_3 = match_many_tuples::k;  SNK_KEEP(k_3);
+            Int k_3 = match_many_tuples::k;  SNK_KEEP(k_3, num_obj_1);
             str which_1 = match_many_tuples::which(a,
                     std::variant<Num*, Text*>{std::in_place_index<0>,
                     py::init_fresh(num_obj_1.make(), k_2 * k_3)});
                     SNK_KEEP(which_1); SNK_CHECK(86);
-            Int k_4 = match_many_tuples::k;  SNK_KEEP(k_4);
+            Int k_4 = match_many_tuples::k;  SNK_KEEP(k_4, num_obj_2, text_obj);
             str which_2 = match_many_tuples::which(
                     std::variant<Num*, Text*>{std::in_place_index<0>,
                     py::init_fresh(num_obj_2.make(), k_4)},
                     std::variant<Num*, Text*>{std::in_place_index<1>,
-                    py::init_fresh(text_obj.make(), "t")});  SNK_KEEP(which_2); SNK_CHECK(86);
+                    py::init_fresh(text_obj.make(), "t")});
+                    SNK_KEEP(which_2); SNK_CHECK(86); SNK_KEEP(text_obj_1);
             std::variant<Num*, Text*> a_1 =
                     std::variant<Num*, Text*>{std::in_place_index<1>,
                     py::init_fresh(text_obj_1.make(), "a")};  SNK_KEEP(a_1);
             Int k_5 = match_many_tuples::k;
-            str tmp_1 = py::to_str(k_5);  SNK_KEEP(tmp_1); SNK_CHECK(86);
+            str tmp_1 = py::to_str(k_5);  SNK_KEEP(tmp_1); SNK_CHECK(86); SNK_KEEP(text_obj_2);
             str which_3 = match_many_tuples::which(a_1,
                     std::variant<Num*, Text*>{std::in_place_index<1>,
                     py::init_fresh(text_obj_2.make(), tmp_1)});
-                    SNK_KEEP(which_3); SNK_DROP(a_1, tmp_1); SNK_CHECK(86);
+                    SNK_KEEP(which_3); SNK_DROP(a_1, tmp_1); SNK_CHECK(86); SNK_KEEP(text_obj_3);
             std::variant<Num*, Text*> a_2 =
                     std::variant<Num*, Text*>{std::in_place_index<1>,
                     py::init_fresh(text_obj_3.make(), "a")};  SNK_KEEP(a_2); SNK_DROP(a);
-            Int k_6 = match_many_tuples::k;  SNK_KEEP(k_6);
+            Int k_6 = match_many_tuples::k;  SNK_KEEP(k_6, num_obj_3);
             str which_4 = match_many_tuples::which(a_2,
                     std::variant<Num*, Text*>{std::in_place_index<0>,
                     py::init_fresh(num_obj_3.make(), k_6)});  SNK_DROP(a_2); SNK_CHECK(86);

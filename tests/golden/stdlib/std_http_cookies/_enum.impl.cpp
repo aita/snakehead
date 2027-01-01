@@ -3151,37 +3151,6 @@ Any own(Any x)
     return py::box(and_1);
 }
 
-// L74: def plain(v):
-// An IntEnum's or a StrEnum's member as the int or the str it is, another value as it is.
-SNK_SMALL Any plain(Any v)
-{
-    // The quick way, which leaves for the body below where a value is not what it takes.
-    while (true) {
-        if (py::dyn::is_a<IntEnum>(v))
-            break;
-        if (py::dyn::is_a<StrEnum>(v))
-            break;
-        return v;
-    }
-    SNK_LIB_FRAME(Any);
-    static constinit const py::dyn::Site site_value_1{"_value_"};
-    // L76: return v._value_ if isinstance(v, (IntEnum, StrEnum)) else v
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), v);
-    if (py::any_is_object<IntEnum>(v) || py::any_is_object<StrEnum>(v)) {
-        Any tmp_1 = py::dyn::getattr(site_value_1, v);  SNK_CHECK(76);
-        value_1 = tmp_1;
-    } else {
-        value_1 = v;
-    }
-    return value_1;
-}
-
-// L79: def number(v) -> bool:
-SNK_SMALL bool number(Any v)
-{
-    return py::any_is_object<IntEnum>(v) || py::dyn::is_int(v) || py::any_is_float(v);
-}
-
 // ---- The classes' tables: for the collector and for reflection ----
 
 void Enum::trace_fields(py::Tracer& t) const

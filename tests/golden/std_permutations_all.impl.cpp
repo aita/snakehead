@@ -9,7 +9,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -51,26 +50,11 @@ void snk_h_top()
             std_permutations_all::snk_h_set_n = true;
             list<Int> comp = list<Int>::to_fill();
             // L7: [i * i for i in range(n)]
-            Int i_from_1 = Int(0);
             Int n_1 = std_permutations_all::n;
-            Int i_to_1 = n_1;
-            std::int64_t i_a_1 = 0;
-            std::int64_t i_b_1 = 0;
-            bool i_cut_1 = false;
-            py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            if (i_cut_1) {
-                py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                Int i_big_1;
-                for (; i_range_1.next(i_big_1); ) {
-                            SNK_GC_WITH(comp, i_range_1, i_big_1); SNK_POLL(7);
-                    comp.append(py::small(i_big_1.value() * i_big_1.value()));
-                }
-            } else {
-                for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(comp); SNK_POLL(7);
-                    const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-                    for (; i < i_end_1; i++) {  SNK_GC_WITH(comp);
-                        comp.append(py::small(i * i));
-                    }
+            for (std::int64_t i = 0; i < n_1.value(); ) {  SNK_GC_WITH(comp, n_1); SNK_POLL(7);
+                const std::int64_t i_end_1 = py::range_block_end(i, n_1.value(), 1);
+                for (; i < i_end_1; i++) {  SNK_GC_WITH(comp, n_1);
+                    comp.append(py::small(i * i));
                 }
             }
             std_permutations_all::pool = py::stored_global<list<Int>>(comp);
@@ -148,12 +132,11 @@ void snk_h_top()
                     Int sum_of_comp = 0;
                     std::int64_t count12_58 = 0;
                     list<tuple_of<Int>> ps_3 = std_permutations_all::ps;
-                    for (tuple_of<Int> counted12_58 : ps_3) {
-                                SNK_GC_WITH(sum_of_comp, ps_3, counted12_58); SNK_POLL(12);
-                        auto held = std::pair<Int, tuple_of<Int>>{count12_58, counted12_58};
-                        auto& [k, p] = held;
+                    for (tuple_of<Int> counted12_58 : ps_3) {  SNK_POLL(12);
+                        Int k = py::small(count12_58);
+                        tuple_of<Int> p = counted12_58;
                         count12_58 += 1;
-                        if (py::len(p) != 0) {
+                        if (py::len(p) != 0) {  SNK_GC_WITH(sum_of_comp, ps_3, k, p);
                             sum_of_comp += p[0] * k;
                         }
                     }

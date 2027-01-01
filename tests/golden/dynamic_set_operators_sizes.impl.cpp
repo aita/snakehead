@@ -202,8 +202,8 @@ void main()
     {
         auto&& held = list<str>{"int", "str", "all", "class"};
                 SNK_ROOTS(a, b, (py::shadow::ErasedWide) held, (str) kind, (list<Int>) sizes,
-                        (Int) n, (Int) total, (Int) counted58_24, (py::shadow::ErasedWide) held_2,
-                        (py::shadow::ErasedWide) held_3, (Any) tmp_1, (str) tmp_2, (Any) tmp_3,
+                        (Int) n, (Int) total, (Int) counted58_24, (Int) k, (Int) m,
+                        (py::shadow::ErasedWide) held_2, (Any) tmp_1, (str) tmp_2, (Any) tmp_3,
                         (str) tmp_4, (Any) tmp_5, (str) tmp_6, (Any) tmp_7, (str) tmp_8,
                         (Any) tmp_9, (str) tmp_10, (Any) tmp_11, (str) tmp_12, (Any) tmp_13,
                         (str) tmp_14, (Any) tmp_15, (str) tmp_16, (Any) tmp_17, (str) tmp_18,
@@ -216,15 +216,15 @@ void main()
                 Int total = 0;  SNK_KEEP(total);
                 std::int64_t count58_24 = 0;
                 for (Int counted58_24 : sizes) {  SNK_KEEP(counted58_24); SNK_GC_POLL(58);
-                    auto held_2 = std::pair<Int, Int>{count58_24, counted58_24};  SNK_KEEP(held_2);
-                    auto& [k, m] = held_2;
+                    Int k = py::small(count58_24);  SNK_KEEP(k);
+                    Int m = counted58_24;  SNK_KEEP(m);
                     count58_24 += 1;
-                    auto held_3 = py::tuple_index(
+                    auto held_2 = py::tuple_index(
                             std::tuple<std::pair<Int, Int>, std::pair<Int, Int>,
                             std::pair<Int, Int>>{std::pair<Int, Int>{py::floordiv(n, Int(2)), 1},
                             std::pair<Int, Int>{4096, 1}, std::pair<Int, Int>{3, 64}},
-                            py::own::mod<1>(k + n, Int(3)));  SNK_KEEP(held_3);
-                    auto& [start, step] = held_3;  SNK_CHECK(59);
+                            py::own::mod<1>(k + n, Int(3)));  SNK_KEEP(held_2);
+                    auto& [start, step] = held_2;  SNK_CHECK(59);
                     std::int64_t holes = static_cast<std::int64_t>(k.low_bits() +
                             py::own::low_bits(py::floordiv(n, Int(3))) & 3ULL);
                     a = dynamic_set_operators_sizes::make(kind, n, 0, 1, py::small(holes & 1));

@@ -312,41 +312,42 @@ str lambda_closure_10::operator()()
 void main()
 {
     SNK_DEF("main", 52, void);
-    SNK_ROOTS((py::stack<py::fn_object<fn<str()>, lambda_closure_0>>) lambda_frame,
-            (py::stack<py::fn_object<fn<str()>, lambda_closure_2>>) lambda_frame_1,
-            (py::stack<::snk::io::BytesIO>) bytesio_obj,
-            (py::stack<::snk::io::BytesIO>) bytesio_obj_1,
-            (py::stack<::snk::io::StringIO>) stringio_obj,
-            (py::stack<::snk::io::StringIO>) stringio_obj_1,
-            (py::stack<py::fn_object<fn<str()>, lambda_closure_3>>) lambda_frame_2,
-            (py::stack<py::fn_object<fn<str()>, lambda_closure_4>>) lambda_frame_3,
-            (py::stack<py::fn_object<fn<str()>, lambda_closure_5>>) lambda_frame_4,
-            (
-            py::stack<py::fn_object<fn<void(fn<void(str)>, str, BaseException*)>,
-            lambda_closure_9>>) lambda_frame_5, (str) a, (str) copyfile_1, (str) copy_1,
-            (str) snk_u, (str) copy2_1, (::snk::snakehead_osbase::stat_result*) stat_1,
-            (str) snk_u_2, (str) copyfile_2, (str) src, (str) name, (py::shadow::ErasedWide) held,
-            (str) name_item_1, (str) copytree_1, (list<str>) snk_u_4, (str) readlink_1,
-            (list<str>) listdir_3, (list<str>) listdir_4, (str) move_1, (str) move_2, (str) move_3,
-            (str) snk_u_5, (py::shadow::ErasedWide) held_2, (str) name_item_2,
-            (py::shadow::ErasedWide) held_3, (str) name_item_3, (list<str>) told,
-            (py::shadow::ErasedWide) held_4, (str) name_item_4,
-            (::snk::shutil::snk_h_type_usage*) usage, (Int) tmp_1, (Int) tmp_2,
-            (::snk::os::terminal_size*) get_terminal_size_1, (Optional<str>) which_1,
-            (Optional<str>) which_2, (Optional<str>) which_3, (Optional<str>) which_4,
-            (Optional<str>) which_5);
 
-    py::stack<py::fn_object<fn<str()>, lambda_closure_0>> lambda_frame;  SNK_KEEP(lambda_frame);
-    py::stack<py::fn_object<fn<str()>, lambda_closure_2>> lambda_frame_1;  SNK_KEEP(lambda_frame_1);
-    py::stack<::snk::io::BytesIO> bytesio_obj;  SNK_KEEP(bytesio_obj);
-    py::stack<::snk::io::BytesIO> bytesio_obj_1;  SNK_KEEP(bytesio_obj_1);
-    py::stack<::snk::io::StringIO> stringio_obj;  SNK_KEEP(stringio_obj);
-    py::stack<::snk::io::StringIO> stringio_obj_1;  SNK_KEEP(stringio_obj_1);
-    py::stack<py::fn_object<fn<str()>, lambda_closure_3>> lambda_frame_2;  SNK_KEEP(lambda_frame_2);
-    py::stack<py::fn_object<fn<str()>, lambda_closure_4>> lambda_frame_3;  SNK_KEEP(lambda_frame_3);
-    py::stack<py::fn_object<fn<str()>, lambda_closure_5>> lambda_frame_4;  SNK_KEEP(lambda_frame_4);
+    py::stack<py::fn_object<fn<str()>, lambda_closure_0>> lambda_frame;
+    py::stack<py::fn_object<fn<str()>, lambda_closure_2>> lambda_frame_1;
+    py::stack<::snk::io::BytesIO> bytesio_obj;
+    py::stack<::snk::io::BytesIO> bytesio_obj_1;
+    py::stack<::snk::io::StringIO> stringio_obj;
+    py::stack<::snk::io::StringIO> stringio_obj_1;
+    py::stack<py::fn_object<fn<str()>, lambda_closure_3>> lambda_frame_2;
+    py::stack<py::fn_object<fn<str()>, lambda_closure_4>> lambda_frame_3;
+    py::stack<py::fn_object<fn<str()>, lambda_closure_5>> lambda_frame_4;
     py::stack<py::fn_object<fn<void(fn<void(str)>, str, BaseException*)>,
-            lambda_closure_9>> lambda_frame_5;  SNK_KEEP(lambda_frame_5);
+            lambda_closure_9>> lambda_frame_5;
+            SNK_ROOTS((py::stack<py::fn_object<fn<str()>, lambda_closure_0>>) lambda_frame,
+                    (py::stack<py::fn_object<fn<str()>, lambda_closure_2>>) lambda_frame_1,
+                    (py::stack<::snk::io::BytesIO>) bytesio_obj,
+                    (py::stack<::snk::io::BytesIO>) bytesio_obj_1,
+                    (py::stack<::snk::io::StringIO>) stringio_obj,
+                    (py::stack<::snk::io::StringIO>) stringio_obj_1,
+                    (py::stack<py::fn_object<fn<str()>, lambda_closure_3>>) lambda_frame_2,
+                    (py::stack<py::fn_object<fn<str()>, lambda_closure_4>>) lambda_frame_3,
+                    (py::stack<py::fn_object<fn<str()>, lambda_closure_5>>) lambda_frame_4,
+                    (
+                    py::stack<py::fn_object<fn<void(fn<void(str)>, str, BaseException*)>,
+                    lambda_closure_9>>) lambda_frame_5, (str) a, (str) copyfile_1, (str) copy_1,
+                    (str) snk_u, (str) copy2_1, (::snk::snakehead_osbase::stat_result*) stat_1,
+                    (str) snk_u_2, (str) copyfile_2, (str) src, (str) name,
+                    (py::shadow::ErasedWide) held, (str) name_item_1, (str) copytree_1,
+                    (list<str>) snk_u_4, (str) readlink_1, (list<str>) listdir_3,
+                    (list<str>) listdir_4, (str) move_1, (str) move_2, (str) move_3, (str) snk_u_5,
+                    (py::shadow::ErasedWide) held_2, (str) name_item_2,
+                    (py::shadow::ErasedWide) held_3, (str) name_item_3, (list<str>) told,
+                    (py::shadow::ErasedWide) held_4, (str) name_item_4,
+                    (::snk::shutil::snk_h_type_usage*) usage, (Int) tmp_1, (Int) tmp_2,
+                    (::snk::os::terminal_size*) get_terminal_size_1, (Optional<str>) which_1,
+                    (Optional<str>) which_2, (Optional<str>) which_3, (Optional<str>) which_4,
+                    (Optional<str>) which_5);
     ::snk::shutil::rmtree(std::variant<::snk::snakehead_files::PathLike*, str>{
             std::in_place_index<1>, std_shutil::ROOT}, true, nullptr);  SNK_CHECK(53);
     str a = std_shutil::ROOT + "/a.txt";  SNK_KEEP(a); SNK_GC();
@@ -413,9 +414,10 @@ void main()
         str snk_u_3 = py::format_int(stat_3->st_mode, "#o");  SNK_GC_WITH(snk_u_3);
         py::print(snk_u_2, snk_u_3);  SNK_DROP(snk_u_2); SNK_CHECK_GC(65);
     }
+            SNK_KEEP(lambda_frame);
     std_shutil::attempt("same", py::in_frame(lambda_frame.make(lambda_closure_0{a})));
             SNK_CHECK(66);
-    std_shutil::attempt("none", lambda_closure_1{});  SNK_CHECK(67);
+    std_shutil::attempt("none", lambda_closure_1{});  SNK_CHECK(67); SNK_KEEP(lambda_frame_1);
     std_shutil::attempt("no directory", py::in_frame(lambda_frame_1.make(lambda_closure_2{a})));
             SNK_CHECK(68);
     std_shutil::write(std_shutil::ROOT + "/empty", "");  SNK_CHECK_GC(69);
@@ -429,10 +431,11 @@ void main()
     Int getsize_2 = ::snk::posixpath::getsize(
             std::variant<::snk::snakehead_files::PathLike*, Int, str>{std::in_place_index<2>,
             std_shutil::ROOT + "/empty2"});  SNK_CHECK(70); SNK_GC_WITH(getsize_2);
-    py::print(copyfile_2, getsize_2);  SNK_DROP(copyfile_2); SNK_CHECK_GC(70);
+    py::print(copyfile_2, getsize_2);
+            SNK_DROP(copyfile_2); SNK_CHECK_GC(70); SNK_KEEP(bytesio_obj);
 
     ::snk::io::BytesIO* one = py::init_rooted(bytesio_obj.make(), py::bytes_literal<"bytes">() * 3);
-            SNK_GC();
+            SNK_GC(); SNK_KEEP(bytesio_obj_1);
     ::snk::io::BytesIO* two = py::init_rooted(bytesio_obj_1.make(), py::bytes_literal<"">());
             SNK_GC();
     ::snk::shutil::copyfileobj(std::variant<::snk::io::TextIOBase*, ::snk::io::BinaryBase_*>{
@@ -441,10 +444,10 @@ void main()
             two}, 4);  SNK_CHECK(74);
     // L75: print(two.getvalue())
     bytes getvalue_1 = two->getvalue();  SNK_CHECK(75);
-    py::print(getvalue_1);  SNK_GC();
+    py::print(getvalue_1);  SNK_GC(); SNK_KEEP(stringio_obj);
     ::snk::io::StringIO* text = py::init_rooted(stringio_obj.make(),
             Optional<str>{py::some, str("text") * 3}, Optional<str>{py::some, "\n"});
-            SNK_CHECK_GC(76);
+            SNK_CHECK_GC(76); SNK_KEEP(stringio_obj_1);
     ::snk::io::StringIO* text2 = py::init_rooted(stringio_obj_1.make(), Optional<str>{py::some, ""},
             Optional<str>{py::some, "\n"});  SNK_CHECK_GC(77);
     ::snk::shutil::copyfileobj(std::variant<::snk::io::TextIOBase*, ::snk::io::BinaryBase_*>{
@@ -473,7 +476,8 @@ void main()
             SNK_KEEP(copytree_1); SNK_CHECK_GC(84);
     list<str> tree_1 = std_shutil::tree(std_shutil::ROOT + "/dst");
             SNK_CHECK(84); SNK_GC_WITH(tree_1);
-    py::print(copytree_1, tree_1);  SNK_DROP(copytree_1); SNK_CHECK_GC(84);
+    py::print(copytree_1, tree_1);
+            SNK_DROP(copytree_1); SNK_CHECK_GC(84); SNK_KEEP(lambda_frame_2);
     std_shutil::attempt("again", py::in_frame(lambda_frame_2.make(lambda_closure_3{src})));
             SNK_CHECK(85);
     // L86: print(shutil.copytree(src, ROOT + "/dst", dirs_exist_ok=True))
@@ -531,7 +535,8 @@ void main()
         bool islink_1 = ::snk::posixpath::islink(
                 std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
                 std_shutil::ROOT + "/links/linkdir"});  SNK_CHECK_GC(95);
-        py::print(snk_u_4, readlink_1, islink_1);  SNK_DROP(readlink_1, snk_u_4); SNK_CHECK_GC(95);
+        py::print(snk_u_4, readlink_1, islink_1);
+                SNK_DROP(readlink_1, snk_u_4); SNK_CHECK_GC(95); SNK_KEEP(lambda_frame_3);
         std_shutil::attempt("dangling", py::in_frame(lambda_frame_3.make(lambda_closure_4{src})));
                 SNK_CHECK(96);
         ::snk::shutil::copytree(std::variant<::snk::snakehead_files::PathLike*, str>{
@@ -558,7 +563,7 @@ void main()
                     std::in_place_index<1>, src + "/linkdir"}, false, nullptr);  SNK_CHECK_GC(100);
         } SNK_EXCEPT(OSError, e) {
             py::print("rmtree of a link", py::type_attr_name(py::type_of(e)));  SNK_CHECK_GC(102);
-        } SNK_END_TRY
+        } SNK_END_TRY  SNK_KEEP(lambda_frame_4);
         std_shutil::attempt("rmtree of a file",
                 py::in_frame(lambda_frame_4.make(lambda_closure_5{a})));  SNK_CHECK(103);
         ::snk::shutil::rmtree(std::variant<::snk::snakehead_files::PathLike*, str>{
@@ -640,7 +645,7 @@ void main()
                     std::in_place_index<1>, std_shutil::ROOT + "/stuck/b"}, 448);
                     SNK_CHECK_GC(125);
         }
-        list<str> told = list<str>::to_fill();  SNK_KEEP(told);
+        list<str> told = list<str>::to_fill();  SNK_KEEP(told, lambda_frame_5);
         ::snk::shutil::rmtree(std::variant<::snk::snakehead_files::PathLike*, str>{
                 std::in_place_index<1>, std_shutil::ROOT + "/fixed"}, false,
                 py::in_frame(lambda_frame_5.make(lambda_closure_9{told})));  SNK_CHECK_GC(127);

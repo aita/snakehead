@@ -143,6 +143,31 @@ let dummy_module = { mod_name = ""; file = ""; source = ""; doc = None; items = 
 
 let top_sx = { in_lambda = false; loop = None; crossed = false; guard_depth = 0; in_tail = false; miss = no_miss; clause = no_miss }
 
+(* The cells of the locals that closures share, each made in the innermost block that has all that names it, right before
+   the first that does: the branches of a long function that do without one make none. Not in a loop, whose rounds would
+   each make their own: a call has one. *)
+let sink_cells (decls : C.stmt list) (body : C.stmt list) =
+  let named v x = Shadow.mentioned v (Shadow.mentions_of x) in
+  let rec place d v (xs : C.stmt list) = match xs with
+    | [] -> [ d ]
+    | x :: rest when not (named v x) -> x :: place d v rest
+    | x :: rest ->
+      let alone = not (List.exists (named v) rest) in
+      (match x.C.st with
+       | C.If (c, a, e) when alone && not (Shadow.mentioned v (Shadow.mentions_in [ c ])) ->
+         let into b = if List.exists (named v) b then place d v b else b in
+         { x with C.st = C.If (c, into a, into e) } :: rest
+       | C.Block a when alone -> { x with C.st = C.Block (place d v a) } :: rest
+       | _ -> d :: xs) in
+  let rec go = function
+    | [] -> body
+    | (d : C.stmt) :: rest ->
+      let later = go rest in
+      (match d.st with
+       | C.Decl (_, v, C.Eq (C.Call (C.Id f, []))) when String.starts_with ~prefix:"snakehead::make<snakehead::Cell<" f -> place d v later
+       | _ -> d :: later) in
+  go decls
+
 (* The body with the flow variables it needs. *)
 let finish_body fx (body : C.stmt list) =
   let flow =
@@ -151,7 +176,8 @@ let finish_body fx (body : C.stmt list) =
      else [])
     @ (if fx.need_returning then [ C.s (C.Decl ("bool", fx.returning_name, C.Eq (C.Id "false"))) ] else [])
   in
-  let body = !(fx.frame_decls) @ flow @ renumber_temps fx body in
+  let body = flow @ renumber_temps fx body in
+  let body = if fx.gen = None then sink_cells !(fx.frame_decls) body else !(fx.frame_decls) @ body in
   (* a function that returns a value, whose C++ does not visibly end in a return: the checker
      found every path returns or raises (a try whose except and else clauses return, an
      assert_never()), which the C++ compiler cannot see through the flags and the tests
@@ -299,7 +325,7 @@ let with_frame ?(hidden = false) ?(enter = false) ?(poll = false) ?(room = 0) (m
     let macro name args = C.s (C.ExprS (C.Call (C.Id name, args))) in
     let enter = if enter then [ C.s (C.ExprS (C.Call (C.Id (if poll then "SNK_ENTER_POLL" else "SNK_ENTER"), []))) ] else [] in
     let body = fn @ (if enter <> [] || direct_test body then [ frame_line ~lib ret ] else []) @ enter @ body in
-    if large then macro "SNK_LARGE_FRAME" [ C.Id (string_of_int room); C.Id ret ] :: body @ [ macro "SNK_LARGE_FRAME_END" [] ] else body
+    if large then macro (if room <= Semantic.Effects.large_frame_dev then "SNK_LARGE_FRAME_DEV" else "SNK_LARGE_FRAME") [ C.Id (string_of_int room); C.Id ret ] :: body @ [ macro "SNK_LARGE_FRAME_END" [] ] else body
 
 (* Whether no object of class [c] refers to another: its fields, its bases' too, are floats, bools, enums. The collector is
    told so (a type without a trace function): it puts none of them in line to be traced, and a thread that shares one
@@ -377,6 +403,13 @@ let small_prefix size = if size = None then "" else (uses_tests := true; "SNK_SM
    one writes none: a call passes every argument, so they only tell the reader. *)
 let prototyped : (string, func) Hashtbl.t ref = ref (Hashtbl.create 1)
 
+(* Whether f's body stands in the module's header, for what calls it from outside ([called_from_outside]: not in a
+   program's first module) *)
+let called_from_outside = ref false
+let inline_prefix (m : module_) (f : func) =
+  if !called_from_outside && !Lctx.init_of = None && not (List.mem f.name m.private_names) && Semantic.Small.in_header f
+  then "inline " else ""
+
 (* A literal or a variable of the module's, as the quick way through a function reads it *)
 let quick_name fx (x : expr) = match Lexpr.lexpr_k fx top_sx x with [], c, _ -> Some c | _ -> None
 
@@ -403,7 +436,7 @@ let lower_func (m : module_) src (f : func) : C.decl =
             params = param_decls ~by_value:(assigned_params f.fsig.params f.body)
                 ~defaults:(template_prefix f = "" || not (Hashtbl.mem !prototyped f.name)) f.fsig.params;
             qual = ""; inits = [];
-            body; fields = []; fsrc = Some (def_id m f.floc_); prefix = template_prefix f ^ small_prefix (Semantic.Small.func_size f) }
+            body; fields = []; fsrc = Some (def_id m f.floc_); prefix = template_prefix f ^ inline_prefix m f ^ small_prefix (Semantic.Small.func_size f) }
 
 (* A constrained generic function checked once per combination of its constraints (Hir.func.mono):
    the function template declared, then an explicit specialisation for each combination with its
@@ -493,6 +526,8 @@ let lower_closure ?(out_of_line = false) (m : module_) src (f : func) : C.decl *
     | Some c -> [ C.MField ((if c.value then cls_cpp c else cls_cpp c ^ "*"), "self_", C.NoInit) ]
     | None -> [] in
   let fields = self_field @ List.map (fun (v : var) -> C.MField (var_ty v, v.cname_, C.NoInit)) f.captures in
+  (* (one that captures nothing is one object each time, which no typed code can tell; dynamic code compares functions) *)
+  let fields = if fields = [] && Hashtbl.length Semantic.Types.dynamic_mods > 0 then [ C.MText "static constexpr bool made_anew = true;" ] else fields in
   (* in a method, the class and the closure need each other: operator() is defined after
      the class *)
   if out_of_line then
@@ -1889,13 +1924,14 @@ let guard_call_line (m : module_) =
         | Some _, Syntax.Ast.If (_, [ call ], []) -> Some call.sloc.line
         | _ -> acc) None ast.body
 
-(* [entry]: the C++ function the generated main calls (snakehead.build's build(entry=...));
-   without it, the module's `main`; with build(main=...) no main is generated. *)
+(* [entry]: the C++ function the generated main calls (entry in [host] of snakehead.toml);
+   without it, the module's `main`; with main in [host] no main is generated. *)
 let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false) ?(registered = false) (m : module_) : output =
   (* B6: with --timings, record the whole-program facts the lowering reads, so that a
      lowering cache's key can include them (Semantic.Facts). *)
   if !Syntax.Timing.enabled then Semantic.Facts.start ();
   Hashtbl.reset includes;
+  called_from_outside := hand_written_main;
   Hashtbl.reset An.quiet_calls;
   Hashtbl.reset An.asked;
   Syntax.Threads.in_library := Semantic.Stdmods.is_std_module m.mod_name;
@@ -1975,7 +2011,7 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
                                   (String.concat ", " (param_decls ~by_value:(assigned_params f.fsig.params f.body) ~defaults:false f.fsig.params))))) in
                    (* the explicit specialisations of a constrained one too (lower_mono): C++ takes none
                       after the call that would instantiate it *)
-                   proto (template_prefix g) g (func_decl_cpp g)
+                   proto (template_prefix g ^ inline_prefix m g) g (func_decl_cpp g)
                    :: List.filter_map (fun (tys, (i : func)) ->
                        if i.fast.type_params <> [] then None
                        else Some (proto "template <> inline " i (func_decl_cpp g ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">"))) g.mono) in
@@ -2192,13 +2228,13 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
     else match entry with
       | None -> internal "no entry point (Restrictions.entry_point rejects it)"
       | Some entry ->
-        (* build(runner=...): the host's function runs the entry (and then, an engine, its frame
+        (* runner in [host]: the host's function runs the entry (and then, an engine, its frame
            loop at script depth 0); it comes from a host module the program's first module imports *)
         let run, host_imports = match runner with
           | Some r -> (r, host_modules)
           | None -> ("snakehead::run_main", []) in
         (* a runner also gets the first module's source file (absolute, with forward slashes) in a
-           development build (build(source_path=True)), where it finds the game's files as CPython
+           development build (source-path = true in [host]), where it finds the game's files as CPython
            finds them next to the script; otherwise nullptr: no path of the build machine is kept
            in the executable *)
         let program_arg = match runner with

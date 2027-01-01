@@ -24,4 +24,4 @@ def format_exception(exc: BaseException | None, limit: int | None, chain: bool) 
 def print_exception(exc: BaseException | None, limit: int | None, chain: bool) -> None: may raise IndexError, ValueError; may allocate; escapes exc, limit
 def print_exc(limit: int | None, chain: bool) -> None: may raise IndexError, ValueError; may allocate; escapes limit
 def $init() -> None: noalloc
-cpp-interface b472b6724b0a7695131d129d2b03b1cd
+cpp-interface f8fb169a3ff215c3c49f4024127de6c4

@@ -20,7 +20,7 @@ file eq_other_types.impl.cpp eq_other_types.py
 48 27 def __eq__(self, other: object) -> bool:
 50 29 return True
 60 43 a = A(1)
-77 44 b = B(1)
+74 44 b = B(1)
 78 45 print(a == 1, a != 1, 1 == a, a == "1", a == A(1), a != A(2))
 81 46 print(a == b, b == a, b != C(), C() == C(), C() == 1.5)
 90 47 print(D(1) == a, a == D(1), a == [1], (1, 2) != b)

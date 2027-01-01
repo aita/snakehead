@@ -50,9 +50,9 @@ f 96 101 50 __eq__
 115 63 return len(self.name)
 g 126
 132 83 def main() -> None:
-147 84 k = K()
-148 85 other = K()
-149 86 seen: list[S] = [k, other, k]
+142 84 k = K()
+143 85 other = K()
+144 86 seen: list[S] = [k, other, k]
 152 87 print(seen.count(k), k in seen, K() in seen, seen.index(other))
 157 88 seen.remove(other)
 159 89 print(len(seen))
@@ -70,21 +70,21 @@ g 126
 191 101 d2: dict[str, S] = {"a": k, "b": V(3)}
 194 102 print(d == d2)
 198 103 print(Box(k, 1) == Box(k, 1), Box(V(1), 1) == Box(V(1), 1), Box(V(1), 1) == Box(V(2), 1))
-207 104 tt: tuple[S, ...] = (k, V(1))
-210 105 print(k in tt, V(1) in tt, V(2) in tt, tt.count(k))
-218 107 ones: list[S] = [V(1), Low(1), AnyOther()]
-221 108 search(ones, V(1))
-222 109 search(ones, Low(1))
-223 110 search(ones, k)
-224 111 search([Raising()], Raising())
-226 113 tag = Tag("a")
-227 114 named: list[Named] = [tag, Tag("a")]
-229 115 plain: list[S] = [n for n in named]
-235 116 print(below(plain, tag), below(plain, Tag("a")), tag in plain, plain.count(tag))
-242 117 some: list[S | None] = [None, k, V(2)]
-244 118 same: list[S | None] = [None, k, V(2)]
-246 119 other_order: list[S | None] = [k, None, V(2)]
-249 120 print(None in some, some == same, some == other_order)
-f 133 253 83 main
-256 123 main()
-f 257 261 1 <module>
+208 104 tt: tuple[S, ...] = (k, V(1))
+211 105 print(k in tt, V(1) in tt, V(2) in tt, tt.count(k))
+219 107 ones: list[S] = [V(1), Low(1), AnyOther()]
+222 108 search(ones, V(1))
+223 109 search(ones, Low(1))
+224 110 search(ones, k)
+225 111 search([Raising()], Raising())
+227 113 tag = Tag("a")
+228 114 named: list[Named] = [tag, Tag("a")]
+230 115 plain: list[S] = [n for n in named]
+236 116 print(below(plain, tag), below(plain, Tag("a")), tag in plain, plain.count(tag))
+243 117 some: list[S | None] = [None, k, V(2)]
+245 118 same: list[S | None] = [None, k, V(2)]
+247 119 other_order: list[S | None] = [k, None, V(2)]
+250 120 print(None in some, some == same, some == other_order)
+f 133 254 83 main
+257 123 main()
+f 258 262 1 <module>

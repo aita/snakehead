@@ -3007,38 +3007,6 @@ Any _seconds(Any value)
 
 namespace snk::socket {
 
-// L806: def getdefaulttimeout() -> float | None:
-// getdefaulttimeout() -> timeout
-//
-// Returns the default timeout in seconds (float) for new socket objects.
-// A value of None indicates that new socket objects have no timeout.
-// When the socket module is first imported, the default is None.
-SNK_SMALL Optional<double> getdefaulttimeout()
-{
-    return ::snk::socket::_default_timeout < 0.0 ? Optional<double>{py::nothing}
-            : Optional<double>{py::some, ::snk::socket::_default_timeout};
-}
-
-// L815: def setdefaulttimeout(timeout: Any, /) -> None:
-// setdefaulttimeout(timeout)
-//
-// Set the default timeout in seconds (float) for new socket objects.
-// A value of None indicates that new socket objects have no timeout.
-// When the socket module is first imported, the default is None.
-SNK_SMALL void setdefaulttimeout(Any timeout)
-{
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), timeout);
-
-    // L822: _default_timeout = _seconds(timeout)
-    Any _seconds_1 = ::snk::socket::_seconds(timeout);  SNK_CHECK(822);
-    double tmp_1 = py::dyn::to_float(_seconds_1);  SNK_CHECK(822);
-    ::snk::socket::_default_timeout = tmp_1;  SNK_CHECK(822);
-}
-
-}  // namespace snk::socket
-
-namespace snk::socket {
-
 // L825: def _made_one(family, kind, proto):
 Any _made_one(Any family, Any kind, Any proto)
 {
@@ -3177,33 +3145,6 @@ Any _three(Any data, Any at)
 }  // namespace snk::socket
 
 namespace snk::socket {
-
-// L1469: def close(fd: int, /) -> None:
-// close(integer) -> None
-//
-// Close an integer socket file descriptor.  This is like os.close(), but for
-// sockets; on some platforms os.close() won't work for socket file descriptors.
-SNK_SMALL void close(Int fd)
-{
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), fd);
-
-    ::snk::socket::_checked(py::box(py::socket::close_fd(fd)));  SNK_CHECK(1474);
-}
-
-// L1477: def dup(fd: int, /) -> int:
-// dup(integer) -> integer
-//
-// Duplicate an integer socket file descriptor.  This is like os.dup(), but for
-// sockets; on some platforms os.dup() won't work for socket file descriptors.
-SNK_SMALL Int dup(Int fd)
-{
-    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), fd);
-
-    // L1482: return _checked(_duplicate(fd))
-    Any _checked_1 = ::snk::socket::_checked(py::box(py::socket::duplicate(fd)));  SNK_CHECK(1482);
-    Int tmp_1 = py::dyn::to_int(_checked_1);  SNK_CHECK(1482);
-    return tmp_1;
-}
 
 // L1485: def fromfd(fd: int, family: Any, type: Any, proto: int = 0) -> socket:
 // fromfd(fd, family, type[, proto]) -> socket object
@@ -3934,54 +3875,6 @@ Any _swapped(Any x, Any size)
 }  // namespace snk::socket
 
 namespace snk::socket {
-
-// L1667: def ntohs(x: int, /) -> int:
-// Convert a 16-bit unsigned integer from network to host byte order.
-SNK_SMALL Int ntohs(Int x)
-{
-    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), x);
-
-    // L1669: return _swapped(x, 2)
-    Any _swapped_1 = ::snk::socket::_swapped(py::box(x), py::box(Int(2)));  SNK_CHECK(1669);
-    Int tmp_1 = py::dyn::to_int(_swapped_1);  SNK_CHECK(1669);
-    return tmp_1;
-}
-
-// L1672: def ntohl(x: int, /) -> int:
-// Convert a 32-bit unsigned integer from network to host byte order.
-SNK_SMALL Int ntohl(Int x)
-{
-    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), x);
-
-    // L1674: return _swapped(x, 4)
-    Any _swapped_1 = ::snk::socket::_swapped(py::box(x), py::box(Int(4)));  SNK_CHECK(1674);
-    Int tmp_1 = py::dyn::to_int(_swapped_1);  SNK_CHECK(1674);
-    return tmp_1;
-}
-
-// L1677: def htons(x: int, /) -> int:
-// Convert a 16-bit unsigned integer from host to network byte order.
-SNK_SMALL Int htons(Int x)
-{
-    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), x);
-
-    // L1679: return _swapped(x, 2)
-    Any _swapped_1 = ::snk::socket::_swapped(py::box(x), py::box(Int(2)));  SNK_CHECK(1679);
-    Int tmp_1 = py::dyn::to_int(_swapped_1);  SNK_CHECK(1679);
-    return tmp_1;
-}
-
-// L1682: def htonl(x: int, /) -> int:
-// Convert a 32-bit unsigned integer from host to network byte order.
-SNK_SMALL Int htonl(Int x)
-{
-    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), x);
-
-    // L1684: return _swapped(x, 4)
-    Any _swapped_1 = ::snk::socket::_swapped(py::box(x), py::box(Int(4)));  SNK_CHECK(1684);
-    Int tmp_1 = py::dyn::to_int(_swapped_1);  SNK_CHECK(1684);
-    return tmp_1;
-}
 
 // L1687: def inet_aton(ip_addr: str, /) -> bytes:
 bytes inet_aton(str ip_addr)

@@ -211,17 +211,17 @@ list<Any> tasks()
     static constinit const py::dyn::Site site_name_1{"name"};
     list<Any> h = list<Any>::to_fill();
     std::int64_t count67_16 = 0;
-            SNK_ROOTS(h, (py::shadow::ErasedWide) held, (str) counted67_16,
-                    (py::shadow::ErasedWide) held_2, (list<Any>) comp, (Any) heappop_1);
+            SNK_ROOTS(h, (py::shadow::ErasedWide) held, (str) counted67_16, (Int) i, (str) n,
+                    (list<Any>) comp, (Any) heappop_1);
     {
         auto&& held = list<str>{"c", "a", "b"};  SNK_KEEP(held);
         for (str counted67_16 : held) {  SNK_KEEP(counted67_16); SNK_GC_POLL(67);
-            auto held_2 = std::pair<Int, str>{count67_16, counted67_16};  SNK_KEEP(held_2);
-            auto& [i, n] = held_2;
+            Int i = py::small(count67_16);  SNK_KEEP(i);
+            str n = counted67_16;  SNK_KEEP(n);
             count67_16 += 1;
             ::snk::_dyn_heapq::heappush(py::box(h),
                     py::box(py::init(py::make<Task>(), py::small(py::mod64(i.value() * 2, 3)), n)));
-                    SNK_CHECK(68);
+                    SNK_DROP(n); SNK_CHECK(68);
         }
     }
     list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
@@ -424,7 +424,7 @@ void places()
     // L102: print(random.choice(ints) in ints, random.choice(["x", 1]) in ("x", 1),
     //         len(random.sample(names, 2)))
     Int choice_1 = ::snk::random::choice<Int>(ints);  SNK_CHECK(102);
-    bool snk_u = ints.contains(choice_1);  SNK_DROP(ints); SNK_GC();
+    bool snk_u = ints.contains(choice_1);  SNK_DROP(ints);
     Any choice_2 = ::snk::_dyn_random::choice(
             py::box(list<Any>{py::box(str("x")), py::box(Int(1))}));
             SNK_KEEP(choice_2); SNK_CHECK_GC(102);

@@ -173,18 +173,19 @@ SNK_SMALL void go()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Pair>) pair_obj, (py::stack<Pair>) pair_obj_1, (str) _format_1,
-            (str) _format_2, (str) _str_1, (str) tmp_1, (str) tmp_2, (str) _format_4, (Shown*) arg1,
-            (Shown*) arg2, (Int) arg3, (str) _str_3, (Shown*) arg0, (Shown*) arg1_2, (Int) arg2_2,
-            (str) _format_5, (Shown*) print_arg1, (Shown*) print_arg2, (str) print_text0,
-            (str) _format_7, (str) _format_8, (str) value_4, (str) _format_9, (Int) tmp_6,
-            (str) _format_10, (str) value_7, (str) tmp_7, (str) _format_12, (str) value_8,
-            (str) value_10, (str) tmp_8, (str) _format_13, (str) _format_14, (Int) tmp_9,
-            (str) _format_16, (str) _format_18, (Int) tmp_10, (Int) tmp_11, (str) tmp_12,
-            (str) _format_19, (fn<void()>) _call0_1);
 
-    py::stack<Pair> pair_obj;  SNK_KEEP(pair_obj);
-    py::stack<Pair> pair_obj_1;  SNK_KEEP(pair_obj_1);
+    py::stack<Pair> pair_obj;
+    py::stack<Pair> pair_obj_1;
+            SNK_ROOTS((py::stack<Pair>) pair_obj, (py::stack<Pair>) pair_obj_1, (str) _format_1,
+                    (str) _format_2, (str) _str_1, (str) tmp_1, (str) tmp_2, (str) _format_4,
+                    (Shown*) arg1, (Shown*) arg2, (Int) arg3, (str) _str_3, (Shown*) arg0,
+                    (Shown*) arg1_2, (Int) arg2_2, (str) _format_5, (Shown*) print_arg1,
+                    (Shown*) print_arg2, (str) print_text0, (str) _format_7, (str) _format_8,
+                    (str) value_4, (str) _format_9, (Int) tmp_6, (str) _format_10, (str) value_7,
+                    (str) tmp_7, (str) _format_12, (str) value_8, (str) value_10, (str) tmp_8,
+                    (str) _format_13, (str) _format_14, (Int) tmp_9, (str) _format_16,
+                    (str) _format_18, (Int) tmp_10, (Int) tmp_11, (str) tmp_12, (str) _format_19,
+                    (fn<void()>) _call0_1);
     ::snk::threading::snk_h_init();
 
     py::store_global(threads_text_order::shown,
@@ -318,13 +319,13 @@ void snk_h_top()
     str value_12 = py::format(value_10, " ", tmp_8, " ", _format_13, " ", value_11, " ",
             py::load_global(threads_text_order::count));
             SNK_DROP(_format_13, tmp_8, value_10); SNK_CHECK(64); SNK_GC_WITH(value_12);
-    py::print(value_12);  SNK_CHECK_GC(64);
+    py::print(value_12);  SNK_CHECK_GC(64); SNK_KEEP(pair_obj);
     // L65: print(f"{Pair(shown, count)} {count} {Pair(shown, count)}")
     str _format_14 = py::init_fresh(pair_obj.make(), py::load_global(threads_text_order::shown),
             py::load_global(threads_text_order::count))->format_("");
             SNK_KEEP(_format_14); SNK_CHECK_GC(65);
     Int tmp_9 = py::int_text(py::load_global(threads_text_order::count));
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(65);
+            SNK_KEEP(tmp_9); SNK_CHECK_GC(65); SNK_KEEP(pair_obj_1);
     str _format_15 = py::init_fresh(pair_obj_1.make(), py::load_global(threads_text_order::shown),
             py::load_global(threads_text_order::count))->format_("");
             SNK_CHECK(65); SNK_GC_WITH(_format_15);

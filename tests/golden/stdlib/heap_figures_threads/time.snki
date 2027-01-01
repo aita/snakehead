@@ -2,4 +2,4 @@ snakehead-interface 1
 module time (../../stdlib/time.py)
 imports 
 def sleep(secs: float | int) -> None: may raise ValueError, OverflowError; noalloc
-cpp-interface 167ebcf80ae505e40ed1112dd27b2c45
+cpp-interface 90aa6e0fd2577817b702fbb4793e4269

@@ -50,9 +50,8 @@ SNK_SMALL void snk_h_type_A::init_()
 Int snk_h_type_A::go()
 {
     SNK_DEF("go", 37, Int);
-    SNK_ROOTS(this, (py::stack<snk_h_type_B>) b_obj, (Int) snk_u_1, (snk_h_type_B*) c);
 
-    py::stack<snk_h_type_B> b_obj;  SNK_KEEP(b_obj);
+    py::stack<snk_h_type_B> b_obj;  SNK_ROOTS(this, b_obj, (Int) snk_u_1, (snk_h_type_B*) c);
     snk_h_type_B* b = py::init(b_obj.make());  SNK_GC();
     // L39: print(self.print, len("abc"), f"{self.std}")
     std::int64_t snk_u = this->print;
@@ -187,15 +186,15 @@ SNK_SMALL Int g()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<snk_h_type_Fib>) fib_obj, (py::stack<snk_h_type_Fib>) fib_obj_1,
-            (py::stack<snk_h_type_S>) s_obj, (Int) go_1, (Int) snk_u_1, (fn<snk_h_type_B*()>) cb_1,
-            (Int) f_1);
 
-    py::stack<snk_h_type_Fib> fib_obj;  SNK_KEEP(fib_obj);
-    py::stack<snk_h_type_Fib> fib_obj_1;  SNK_KEEP(fib_obj_1);
-    py::stack<snk_h_type_S> s_obj;  SNK_KEEP(s_obj);
-
+    py::stack<snk_h_type_Fib> fib_obj;
+    py::stack<snk_h_type_Fib> fib_obj_1;
+    py::stack<snk_h_type_S> s_obj;
+            SNK_ROOTS((py::stack<snk_h_type_Fib>) fib_obj, (py::stack<snk_h_type_Fib>) fib_obj_1,
+                    (py::stack<snk_h_type_S>) s_obj, (Int) go_1, (Int) snk_u_1,
+                    (fn<snk_h_type_B*()>) cb_1, (Int) f_1);
     // L62: a = A()
+
     snk_h_type_A* a_1 = py::init_rooted(py::make<snk_h_type_A>());  SNK_CHECK(62);
     names_of_classes::a = py::stored_global<snk_h_type_A*>(a_1);  SNK_CHECK(62);
     // L63: print(a.go(), a.make().B, len(a.B_()), a.cb()().v)
@@ -215,12 +214,12 @@ void snk_h_top()
     // L85: print(f(1), g())
     Int f_1 = names_of_classes::f(1);  SNK_KEEP(f_1); SNK_CHECK(85);
     Int g_1 = names_of_classes::g();  SNK_CHECK(85);
-    py::print(f_1, g_1);  SNK_CHECK_GC(85);
+    py::print(f_1, g_1);  SNK_CHECK_GC(85); SNK_KEEP(fib_obj, fib_obj_1);
 
     py::print(py::init(fib_obj.make(), 1)->Fib(), py::init(fib_obj_1.make(), 2)->int_());
-            SNK_CHECK_GC(99);
-
+            SNK_CHECK_GC(99); SNK_KEEP(s_obj);
     // L110: print(S().again())
+
     Int again_1 = py::init(s_obj.make())->again();  SNK_CHECK(110); SNK_GC_WITH(again_1);
     py::print(again_1);  SNK_CHECK_GC(110);
 }

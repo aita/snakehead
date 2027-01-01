@@ -1,19 +1,19 @@
 snakehead-sourcemap 1
 file gc.cppm ../../stdlib/gc.py
+46 42 def enable() -> None:
+48 44 _hold(False)
+53 47 def disable() -> None:
+55 49 _hold(True)
+60 52 def isenabled() -> bool:
+62 54 return not _held()
 file gc.impl.cpp ../../stdlib/gc.py
 32 19 def _collect() -> None: ...
 40 23 def _hold(held: bool, /) -> None: ...
 46 27 def _held() -> bool: ...
-57 42 def enable() -> None:
-59 44 _hold(False)
-64 47 def disable() -> None:
-66 49 _hold(True)
-71 52 def isenabled() -> bool:
-73 54 return not _held()
-78 57 def collect(generation: int = 2) -> None:
-82 59 if generation < 0 or generation > 2:
-84 60 raise ValueError("invalid generation")
-86 61 _collect()
+57 57 def collect(generation: int = 2) -> None:
+61 59 if generation < 0 or generation > 2:
+63 60 raise ValueError("invalid generation")
+65 61 _collect()
 file _snakehead_heap.cppm ../../stdlib/_snakehead_heap.py
 32 15 class HeapInfo:
 file _snakehead_heap.impl.cpp ../../stdlib/_snakehead_heap.py

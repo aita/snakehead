@@ -12,7 +12,7 @@ file dynamic_equal_raises.cppm dynamic_equal_raises.py
 134 56 tried(lambda: {E(1): 1}[e]),
 150 58 print(len(a), tried(lambda: [E(1)] == [e]))
 166 59 print(tried(lambda: nest(150, lambda x: [x]) < nest(150, lambda x: [x])))
-187 62 in_set, in_dict = tried(lambda: len({deep})), tried(lambda: len({deep: 1}))
+190 62 in_set, in_dict = tried(lambda: len({deep})), tried(lambda: len({deep: 1}))
 file dynamic_equal_raises.impl.cpp dynamic_equal_raises.py
 31 7 def __init__(self, n):
 33 8 self.n = n
@@ -119,25 +119,25 @@ g 465
 471 62 in_set, in_dict = tried(lambda: len({deep})), tried(lambda: len({deep: 1}))
 g 475
 476 62 in_set, in_dict = tried(lambda: len({deep})), tried(lambda: len({deep: 1}))
-g 482
-483 62 in_set, in_dict = tried(lambda: len({deep})), tried(lambda: len({deep: 1}))
-494 64 in_set == 1 or in_set == "RecursionError",
-495 63 print(
-496 64 in_set == 1 or in_set == "RecursionError",
-497 63 print(
-498 64 in_set == 1 or in_set == "RecursionError",
+g 483
+484 62 in_set, in_dict = tried(lambda: len({deep})), tried(lambda: len({deep: 1}))
+493 64 in_set == 1 or in_set == "RecursionError",
+494 63 print(
+495 64 in_set == 1 or in_set == "RecursionError",
+496 63 print(
+497 64 in_set == 1 or in_set == "RecursionError",
 502 65 in_dict == 1 or in_dict == "RecursionError",
 503 63 print(
 504 65 in_dict == 1 or in_dict == "RecursionError",
 505 63 print(
 506 65 in_dict == 1 or in_dict == "RecursionError",
-510 63 print(
-f 359 511 42 main
-514 69 main()
-f 515 519 1 <module>
-g 647
-648 69 main()
-g 651
-652 69 main()
-g 654
-655 69 main()
+511 63 print(
+f 359 512 42 main
+515 69 main()
+f 516 520 1 <module>
+g 648
+649 69 main()
+g 652
+653 69 main()
+g 655
+656 69 main()

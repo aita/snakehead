@@ -90,7 +90,7 @@ let tag_name tag = (kind_of tag).name
 let tag_named name = Option.map (fun k -> k.tag) (List.find_opt (fun k -> k.name = name) kinds)
 let tag_names = List.map (fun k -> k.name) kinds
 
-(* What the command line says, and what the project file does (warnings(...), build(pedantic=True)). A tag's own
+(* What the command line says, and what the project file does ([lints]). A tag's own
    mode wins over --pedantic, whichever is said where; of two that say the same thing, the command line's wins. *)
 type settings = { mutable modes : (tag * mode) list; mutable pedantic : bool option }
 let command = { modes = []; pedantic = None }
@@ -100,6 +100,26 @@ let project = { modes = []; pedantic = None }
    the module is parsed). In any other, one of stdlib/ or of an installed package, a tag keeps its default: no option
    raises it there, as the code is not the program's to mend; one that turns it off does so there too. *)
 let own : (string, settings) Hashtbl.t = Hashtbl.create 8
+
+(* Whether one of [patterns] names the module [name]: a.b, or a.* for a and all below it *)
+let names_module patterns name =
+  List.exists (fun p ->
+      if String.ends_with ~suffix:".*" p then
+        let above = String.sub p 0 (String.length p - 2) in name = above || String.starts_with ~prefix:(above ^ ".") name
+      else p = name) patterns
+
+(* What the project file says of some modules alone, [[overrides]], by their patterns; and what holds of each module of [own] by
+   them: between what its own comment says and what the project file says of all *)
+let overrides : (string list * settings) list ref = ref []
+let overridden : (string, settings) Hashtbl.t = Hashtbl.create 8
+let override ~file ~name =
+  match List.filter (fun (ms, _) -> names_module ms name) !overrides with
+  | [] -> Hashtbl.remove overridden file
+  | mine ->
+    (* (the last that names it holds) *)
+    let mine = List.rev_map snd mine in
+    Hashtbl.replace overridden file { modes = List.concat_map (fun s -> s.modes) mine; pedantic = List.find_map (fun s -> s.pedantic) mine }
+let of_file file = Option.to_list (Hashtbl.find_opt own file) @ Option.to_list (Hashtbl.find_opt overridden file)
 
 let mode_by levels tag =
   match List.find_map (fun s -> List.assoc_opt tag s.modes) levels with
@@ -113,11 +133,11 @@ let mode_of tag = mode_by [ command; project ] tag
 
 (* Whether --pedantic is said for a file *)
 let is_pedantic file =
-  List.find_map (fun s -> s.pedantic) ([ command ] @ Option.to_list (Hashtbl.find_opt own file) @ [ project ]) = Some true
+  List.find_map (fun s -> s.pedantic) ([ command ] @ of_file file @ [ project ]) = Some true
 
 let mode_in file tag =
   match Hashtbl.find_opt own file with
-  | Some module_ -> mode_by [ command; module_; project ] tag
+  | Some _ -> mode_by ([ command ] @ of_file file @ [ project ]) tag
   | None when file = "" -> mode_of tag
   | None -> if mode_of tag = Off then Off else (kind_of tag).default
 

@@ -1,0 +1,4 @@
+# The program of tests/loading/reads_inside_app.py.
+
+[exports]
+modules = ["reads_inside_api"]

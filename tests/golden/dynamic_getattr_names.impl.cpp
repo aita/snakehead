@@ -140,21 +140,21 @@ std::pair<str, Int> lambda_closure_3::operator()(O* o, str n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<O>) o_obj, (O*) o, (Int) held14, (Any) held14_2, (list<Any>) k_1);
 
-    py::stack<O> o_obj;  SNK_KEEP(o_obj);
+    py::stack<O> o_obj;
     dynamic_getattr_names::snk_u_Zudyncls_OZd_x = py::stored_global<Any>(py::dyn::unbound());
     dynamic_getattr_names::snk_u_Zudyncls_OZd_x = py::stored_global<Any>(py::box(Int(1)));
             SNK_GC();
     // L8: print(f(O(), "a", lambda o, n: (n, 0)))
-    O* o = py::init(py::make<O>());  SNK_KEEP(o);
+    O* o = py::init(py::make<O>());
+            SNK_ROOTS((py::stack<O>) o_obj, o, (Int) held14, (Any) held14_2, (list<Any>) k_1);
     fn<std::pair<str, Int>(O*, str)> getattr =
             fn<std::pair<str, Int>(O*, str)>::anew(lambda_closure_3{});  SNK_GC_WITH(getattr);
     Any f_1 = dynamic_getattr_names::f(o, "a", getattr);  SNK_DROP(o); SNK_CHECK(8);
     py::print(f_1);  SNK_CHECK_GC(8);
     // L12: print(g(O(), "a"))
     Any g_1 = dynamic_getattr_names::g(py::init(py::make<O>()), "a");  SNK_CHECK(12);
-    py::print(g_1);  SNK_CHECK_GC(12);
+    py::print(g_1);  SNK_CHECK_GC(12); SNK_KEEP(o_obj);
     // L14: print(h(O(), "a"), h(O(), "x"))
     Int held14 = dynamic_getattr_names::snk_h_ov200_h(py::init(o_obj.make()), "a");
             SNK_KEEP(held14); SNK_GC();

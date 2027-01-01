@@ -73,46 +73,46 @@ f 156 195 81 early
 218 102 break
 222 100 while (it := it + 1) < len(xs):
 224 104 return f"no {it}"
-229 105 return f"yes {it} {got}"
-f 199 231 98 loop_else
-233 111 def show() -> None:
-237 112 print("n", n)
-f 234 238 111 show
-241 108 def fwd() -> None:
-247 109 n: int = 0
-249 111 def show() -> None:
-251 114 show()
-f 242 252 108 fwd
-254 146 f: Callable[[int], int] = lambda s: s + (s := s + 1) + (r := s) * r
-f 255 266 146 <lambda>
-269 117 def main() -> None:
-285 118 b: Box[int] = Box((k := 3))
-288 119 print(k, b.swap(4), b.total(), ident(1, 2), ident("a", "b"))
-296 120 if (m := b.mode) == Mode.A:
-298 121 print("A", m == Mode.A)
-303 122 v = V((a := 1), a + 1)
-306 123 print((v := V(v.y, v.x)).x, v, V(5, (v := V(9, 9)).x), v)
-318 124 if isinstance((o := make(1)), Sub):
-320 125 print(o.only())
-324 126 if (o := make(2)) is not None and not isinstance(o, Sub):
-327 127 print(o.name())
-331 128 h: Base | None = None
-333 129 print((h := Sub()).only(), h is not None)
-336 130 z: Any = None
-339 131 z = (y := 4)
-341 132 print(z is not None, y)
-343 133 print(list(chunks([1, 2, 3, 4, 5])), matcher(1), matcher(9), matcher(2))
-357 134 print(early([]), early([1, 2]))
-362 135 print(loop_else([1, 2, 3], 3), loop_else([1, 2, 3], 9))
-369 136 if (t := lit(1)) == "a":
-371 137 print(t)
-373 138 u: int | str = "x"
-375 139 print((u := 5) + 1, u)
-378 140 if isinstance(u, int):
-379 141 print(u + 1)
-385 142 tup = (p := 1, q := 2)
-390 143 print(tup, p, q, (pair := (1, "a"))[1], pair)
-394 144 c, d = (e := 3), e + 1
+228 105 return f"yes {it} {got}"
+f 199 230 98 loop_else
+232 111 def show() -> None:
+236 112 print("n", n)
+f 233 237 111 show
+240 108 def fwd() -> None:
+245 109 n: int = 0
+247 111 def show() -> None:
+249 114 show()
+f 241 250 108 fwd
+252 146 f: Callable[[int], int] = lambda s: s + (s := s + 1) + (r := s) * r
+f 253 264 146 <lambda>
+267 117 def main() -> None:
+275 118 b: Box[int] = Box((k := 3))
+286 119 print(k, b.swap(4), b.total(), ident(1, 2), ident("a", "b"))
+294 120 if (m := b.mode) == Mode.A:
+296 121 print("A", m == Mode.A)
+301 122 v = V((a := 1), a + 1)
+304 123 print((v := V(v.y, v.x)).x, v, V(5, (v := V(9, 9)).x), v)
+316 124 if isinstance((o := make(1)), Sub):
+318 125 print(o.only())
+322 126 if (o := make(2)) is not None and not isinstance(o, Sub):
+325 127 print(o.name())
+329 128 h: Base | None = None
+331 129 print((h := Sub()).only(), h is not None)
+334 130 z: Any = None
+337 131 z = (y := 4)
+339 132 print(z is not None, y)
+341 133 print(list(chunks([1, 2, 3, 4, 5])), matcher(1), matcher(9), matcher(2))
+355 134 print(early([]), early([1, 2]))
+360 135 print(loop_else([1, 2, 3], 3), loop_else([1, 2, 3], 9))
+367 136 if (t := lit(1)) == "a":
+369 137 print(t)
+371 138 u: int | str = "x"
+373 139 print((u := 5) + 1, u)
+376 140 if isinstance(u, int):
+377 141 print(u + 1)
+383 142 tup = (p := 1, q := 2)
+388 143 print(tup, p, q, (pair := (1, "a"))[1], pair)
+393 144 c, d = (e := 3), e + 1
 397 145 print(c, d, e)
 398 146 f: Callable[[int], int] = lambda s: s + (s := s + 1) + (r := s) * r
 400 147 print(f(2))
@@ -130,4 +130,4 @@ f 255 266 146 <lambda>
 446 159 print(not (g := False), g, (g := True) and g)
 456 160 print("x" * (nn := 3) + str(nn), end=(en := "!\n"))
 461 161 print(en == "!\n")
-f 270 462 117 main
+f 268 462 117 main

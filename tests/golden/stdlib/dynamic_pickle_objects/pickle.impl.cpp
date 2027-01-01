@@ -5606,9 +5606,9 @@ Any Reader_::make(Any cls, Any args)
                     (Any) tmp_2, (str) tmp_3, (Any) tmp_4, (str) tmp_5, (Any) tmp_6, (Int) tmp_8,
                     (Any) tmp_9, (Int) tmp_10, (Any) snk_u, (Any) tmp_11, (Any) tmp_14,
                     (Any) tmp_19, (list<Any>) value_1, (list<Any>) comp, (Int) count915_73,
-                    (Any) counted915_73, (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held,
-                    (Any) tmp_22, (Any) tmp_25, (Any) tmp_26, (Int) count917_27,
-                    (Any) counted917_27, (py::dyn::Loop) loop_2, (py::shadow::ErasedWide) held_2,
+                    (Any) counted915_73, (py::dyn::Loop) loop_1, (Any) name, (Any) tmp_22,
+                    (Any) tmp_25, (Any) tmp_26, (Int) count917_27, (Any) counted917_27,
+                    (py::dyn::Loop) loop_2, (Any) _dyn_i_917_12, (Any) _dyn_plan_917_12,
                     (Any) tmp_27, (Any) tmp_28, (Any) tmp_29, (Any) tmp_30, (Any) tmp_31,
                     (Any) tmp_32, (Any) tmp_35, (Int) tmp_37, (Any) tmp_38, (Any) tmp_40,
                     (Any) tmp_42, (Int) tmp_44, (Any) tmp_45, (Any) tmp_46, (Any) snk_u_2,
@@ -5692,14 +5692,14 @@ Any Reader_::make(Any cls, Any args)
                     : py::dyn::getattr(site_fields_3, c);  SNK_CHECK(915);
             py::dyn::Loop loop_1 = py::dyn::loop(tmp_21);  SNK_KEEP(loop_1); SNK_CHECK(915);
             while (loop_1.next(counted915_73)) {  SNK_KEEP(counted915_73);
-                auto held = std::pair<Any, Any>{py::box(count915_73), counted915_73};
-                        SNK_KEEP(held);
-                auto& [i_2, name] = held;
+                Any i_2 = py::box(count915_73);
+                Any name = counted915_73;  SNK_KEEP(name);
                 count915_73 += 1;  SNK_KEEP(count915_73);
                 Any tmp_22 = py::dyn::getitem(args, i_2);  SNK_KEEP(tmp_22); SNK_CHECK(915);
                 Any tmp_23 = py::dyn::is_exactly<Class_>(c) ? py::dyn::as_a<Class_>(c)->held
                         : py::dyn::getattr(site_held_2, c);  SNK_CHECK(915);
-                Any tmp_24 = py::dyn::callmethod(site_get_1, tmp_23, {name});  SNK_CHECK(915);
+                Any tmp_24 = py::dyn::callmethod(site_get_1, tmp_23, {name});
+                        SNK_DROP(name); SNK_CHECK(915);
                 Any plan_1 = this->plan(tmp_22, tmp_24);  SNK_DROP(tmp_22); SNK_CHECK(915);
                 comp.append(plan_1);  SNK_CHECK(915);
             }
@@ -5723,9 +5723,8 @@ Any Reader_::make(Any cls, Any args)
         //               self.note(plan, getattr(x, c.fields[i]), x, c.fields[i])
         py::dyn::Loop loop_2 = py::dyn::loop(plans);  SNK_KEEP(loop_2); SNK_CHECK(917);
         while (loop_2.next(counted917_27)) {  SNK_KEEP(counted917_27);
-            auto held_2 = std::pair<Any, Any>{py::box(count917_27), counted917_27};
-                    SNK_KEEP(held_2);
-            auto& [_dyn_i_917_12, _dyn_plan_917_12] = held_2;
+            Any _dyn_i_917_12 = py::box(count917_27);  SNK_KEEP(_dyn_i_917_12);
+            Any _dyn_plan_917_12 = counted917_27;  SNK_KEEP(_dyn_plan_917_12);
             count917_27 += 1;  SNK_KEEP(count917_27);
             i = _dyn_i_917_12;  SNK_KEEP(i);
             plan = _dyn_plan_917_12;  SNK_KEEP(plan);
@@ -5750,6 +5749,7 @@ Any Reader_::make(Any cls, Any args)
                 Any tmp_34 = py::dyn::getitem(tmp_33, i);  SNK_CHECK(920);
                 note(plan, tmp_32, x, tmp_34);  SNK_DROP(tmp_32); SNK_CHECK(920);
             }
+                    SNK_DROP(_dyn_i_917_12, _dyn_plan_917_12);
         }
                 SNK_CHECK(917);
         return x;
@@ -6430,10 +6430,10 @@ Any Reader_::plan(Any value, Any held)
                     (Any) tmp_1, (Any) tmp_3, (list<Any>) comp, (Any) item1022_54,
                     (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held_2, (Any) tmp_6,
                     (Any) tmp_8, (list<Any>) comp_2, (Int) count1024_65, (Any) counted1024_65,
-                    (py::dyn::Loop) loop_2, (py::shadow::ErasedWide) held_3, (Int) tmp_10,
-                    (Any) tmp_12, (list<Any>) comp_3, (Int) count1026_62, (Any) counted1026_62,
-                    (py::dyn::Loop) loop_3, (py::shadow::ErasedWide) held_4, (Any) tmp_15,
-                    (list<Any>) comp_4, (Any) part, (py::dyn::Loop) loop_4, (Any) tmp_17);
+                    (py::dyn::Loop) loop_2, (Any) i, (Any) v_2, (Int) tmp_10, (Any) tmp_12,
+                    (list<Any>) comp_3, (Int) count1026_62, (Any) counted1026_62,
+                    (py::dyn::Loop) loop_3, (Any) i_2, (Any) v_3, (Any) tmp_15, (list<Any>) comp_4,
+                    (Any) part, (py::dyn::Loop) loop_4, (Any) tmp_17);
     kind = py::dyn::type_of(value);  SNK_KEEP(kind); SNK_CHECK_GC(1014);
     form = pickle::_form(held, kind);  SNK_KEEP(form); SNK_CHECK(1015);
     if (form.is_none()) {
@@ -6524,9 +6524,8 @@ Any Reader_::plan(Any value, Any held)
                             SNK_KEEP(loop_2); SNK_CHECK_GC(1024);
                     while (loop_2.next(counted1024_65)) {
                                 SNK_KEEP(counted1024_65); SNK_GC_POLL(1024);
-                        auto held_3 = std::pair<Any, Any>{py::box(count1024_65), counted1024_65};
-                                SNK_KEEP(held_3);
-                        auto& [i, v_2] = held_3;
+                        Any i = py::box(count1024_65);  SNK_KEEP(i);
+                        Any v_2 = counted1024_65;  SNK_KEEP(v_2);
                         count1024_65 += 1;  SNK_KEEP(count1024_65);
                         Int tmp_10 = py::dyn::len(items);  SNK_KEEP(tmp_10); SNK_CHECK(1024);
                         bool tmp_11 = py::dyn::lt(i, py::box(tmp_10));  SNK_CHECK(1024);
@@ -6544,6 +6543,7 @@ Any Reader_::plan(Any value, Any held)
                                         SNK_CHECK(1024);
                             }
                         }
+                                SNK_DROP(i, v_2);
                     }
                             SNK_DROP(loop_2, counted1024_65); SNK_CHECK_GC(1024);
                     parts = py::box(comp_2);  SNK_KEEP(parts); SNK_DROP(comp_2); SNK_GC();
@@ -6555,9 +6555,8 @@ Any Reader_::plan(Any value, Any held)
                             SNK_KEEP(loop_3); SNK_CHECK_GC(1026);
                     while (loop_3.next(counted1026_62)) {
                                 SNK_KEEP(counted1026_62); SNK_GC_POLL(1026);
-                        auto held_4 = std::pair<Any, Any>{py::box(count1026_62), counted1026_62};
-                                SNK_KEEP(held_4);
-                        auto& [i_2, v_3] = held_4;
+                        Any i_2 = py::box(count1026_62);  SNK_KEEP(i_2);
+                        Any v_3 = counted1026_62;  SNK_KEEP(v_3);
                         count1026_62 += 1;  SNK_KEEP(count1026_62);
                         Any tmp_15 = py::dyn::type_of(v_3);  SNK_KEEP(tmp_15); SNK_CHECK(1026);
                         SNK_REQUIRE(py::var_is_set(pickle::snk_h_set_Zuholders,
@@ -6569,6 +6568,7 @@ Any Reader_::plan(Any value, Any held)
                             comp_3.append(py::box(std::pair<Any, Any>{i_2, plan_3}));
                                     SNK_CHECK(1026);
                         }
+                                SNK_DROP(i_2, v_3);
                     }
                             SNK_DROP(loop_3, counted1026_62); SNK_CHECK_GC(1026);
                     parts = py::box(comp_3);  SNK_KEEP(parts); SNK_DROP(comp_3); SNK_GC();
@@ -13348,12 +13348,11 @@ SNK_SMALL void dump(Any obj, Any file, Optional<Int> protocol, bool fix_imports)
 bytes dumps(Any obj, Optional<Int> protocol, bool fix_imports)
 {
     SNK_LIB_FRAME(bytes);
-    SNK_ROOTS_IN(py::ctx(), obj, protocol, (py::stack<Writer_>) _writer_obj, (Any) proto,
-            (Any) data);
 
-    py::stack<Writer_> _writer_obj;  SNK_KEEP(_writer_obj);
-    Any proto = py::dyn::unbound();  SNK_KEEP(proto);
-    Any data = py::dyn::unbound();  SNK_KEEP(data);
+    py::stack<Writer_> _writer_obj;
+    Any proto = py::dyn::unbound();
+    Any data = py::dyn::unbound();
+            SNK_ROOTS_IN(py::ctx(), obj, protocol, (py::stack<Writer_>) _writer_obj, proto, data);
     proto = pickle::_protocol(std::visit([](const auto& v) { return py::box(v); }, protocol));
             SNK_KEEP(proto); SNK_DROP(protocol); SNK_CHECK(1928);
     // L1929: if proto >= 4:
@@ -13372,7 +13371,7 @@ bytes dumps(Any obj, Optional<Int> protocol, bool fix_imports)
             return tmp_4;
         }
     }
-            SNK_DROP(data);
+            SNK_DROP(data); SNK_KEEP(_writer_obj);
     // L1933: return _Writer(proto, fix_imports).dump(obj)
     Writer_* _writer_1 = py::init_rooted(_writer_obj.make(), proto, py::box(fix_imports));
             SNK_DROP(proto); SNK_CHECK(1933);

@@ -5,7 +5,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// A module of tests/modules/shelf found through its snakehead.build's paths= (PYTHONPATH under
+// A module of tests/modules/shelf found through its snakehead.toml's paths= (PYTHONPATH under
 // CPython).
 module;
 
@@ -23,12 +23,6 @@ namespace py = snakehead;
 SNK_SMALL double Box::volume() const
 {
     return this->side * this->side * this->side;
-}
-
-// L9: def area(w: float, h: float) -> float:
-SNK_SMALL double area(double w, double h)
-{
-    return w * h * UNIT;
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

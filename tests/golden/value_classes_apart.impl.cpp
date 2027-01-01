@@ -250,9 +250,9 @@ SNK_SMALL Int step(Int n)
 // L85: def ends(n: int) -> int:
 Int ends(Int n)
 {
-    SNK_DEF("ends", 85, Int);  SNK_ROOTS((py::stack<Node>) node_obj);
+    SNK_DEF("ends", 85, Int);
 
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
+    py::stack<Node> node_obj;
     Int total = 0;
     // L87: for i in range(n):
     //          e = Ends(Node(step(i)), None, step(i * 10))
@@ -266,11 +266,11 @@ Int ends(Int n)
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(total, i_range_1);
-        Int i_big_1;
+                SNK_GC_WITH(n, total, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;  SNK_ROOTS((py::stack<Node>) node_obj);
         for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(total, i_range_1, i_big_1); SNK_POLL(87);
             // L88: e = Ends(Node(step(i)), None, step(i * 10))
-            Int step_1 = value_classes_apart::step(i_big_1);  SNK_CHECK(88);
+            Int step_1 = value_classes_apart::step(i_big_1);  SNK_CHECK(88); SNK_KEEP(node_obj);
             Node* snk_u_eZd_first = py::init(node_obj.make(), step_1);
             Node* snk_u_eZd_last = nullptr;
             Int snk_u_eZd_n = value_classes_apart::step(i_big_1 * 10);  SNK_CHECK(88);
@@ -279,12 +279,12 @@ Int ends(Int n)
             }
         }
                 SNK_GC_WITH(total);
-    } else {
+    } else {  SNK_ROOTS((py::stack<Node>) node_obj);
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(total); SNK_POLL(87);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC_WITH(total);
                 // L88: e = Ends(Node(step(i)), None, step(i * 10))
-                Int step_2 = value_classes_apart::step(i);  SNK_CHECK(88);
+                Int step_2 = value_classes_apart::step(i);  SNK_CHECK(88); SNK_KEEP(node_obj);
                 Node* snk_u_eZd_first = py::init(node_obj.make(), step_2);
                 Node* snk_u_eZd_last = nullptr;
                 Int snk_u_eZd_n = value_classes_apart::step(Int(i) * 10);  SNK_CHECK(88);
@@ -328,11 +328,11 @@ list<Int> read_closure_0::operator()()
 void objects()
 {
     SNK_DEF("objects", 123, void);
-    SNK_ROOTS((py::stack<py::fn_object<fn<list<Int>()>, read_closure_0>>) read_frame, (Pair*) p,
-            (py::shadow::ErasedWide) held, (Kept*) k, (fn<Kept*(Int)>) f, (list<Int>) snk_u,
-            (Kept*) last);
 
-    py::stack<py::fn_object<fn<list<Int>()>, read_closure_0>> read_frame;  SNK_KEEP(read_frame);
+    py::stack<py::fn_object<fn<list<Int>()>, read_closure_0>> read_frame;
+            SNK_ROOTS((py::stack<py::fn_object<fn<list<Int>()>, read_closure_0>>) read_frame,
+                    (Pair*) p, (py::shadow::ErasedWide) held, (Kept*) k, (fn<Kept*(Int)>) f,
+                    (list<Int>) snk_u, (Kept*) last);
     Pair* p = value_classes_apart::pair(1);  SNK_KEEP(p); SNK_CHECK(124);
     py::print(value_classes_apart::passed(p), p->a);  SNK_CHECK_GC(125);
     auto held = p->swapped();  SNK_KEEP(held); SNK_DROP(p);
@@ -342,7 +342,7 @@ void objects()
     k->xs = py::stored<list<Int>>(k, list<Int>{5});
     py::print(k->xs);  SNK_DROP(k); SNK_CHECK_GC(130);
     fn<Kept*(Int)> f = value_classes_apart::kept;  SNK_KEEP(f);
-    Kept* m = value_classes_apart::kept(2);  SNK_CHECK(132);
+    Kept* m = value_classes_apart::kept(2);  SNK_CHECK(132); SNK_KEEP(read_frame);
 
     fn<list<Int>()> read = py::in_frame(read_frame.make(read_closure_0{m}));
 
@@ -373,29 +373,31 @@ SNK_SMALL Shown* shown()
 void compared()
 {
     SNK_DEF("compared", 189, void);
-    SNK_ROOTS((py::stack<Measure>) measure_obj, (py::stack<ById>) byid_obj,
-            (py::stack<ById>) byid_obj_1, (py::stack<Listed>) listed_obj,
-            (py::stack<Listed>) listed_obj_1, (py::stack<Listed>) listed_obj_2,
-            (py::stack<Listed>) listed_obj_3, (py::stack<Own>) own_obj, (py::stack<Own>) own_obj_1,
-            (py::stack<Own>) own_obj_2, (py::stack<Own>) own_obj_3, (py::stack<Item>) item_obj,
-            (py::stack<Item>) item_obj_1, (std::pair<Int, str>) tmp_1, (Int) step_1,
-            (str) snk_u_aZdname, (Int) snk_u_bZdrank, (str) snk_u_bZdname, (Int) snk_u_cZdrank,
-            (str) snk_u_cZdname, (Measure*) r, (Measure*) same, (ById*) x, (ById*) y);
 
-    py::stack<Measure> measure_obj;  SNK_KEEP(measure_obj);
-    py::stack<ById> byid_obj;  SNK_KEEP(byid_obj);
-    py::stack<ById> byid_obj_1;  SNK_KEEP(byid_obj_1);
-    py::stack<Listed> listed_obj;  SNK_KEEP(listed_obj);
-    py::stack<Listed> listed_obj_1;  SNK_KEEP(listed_obj_1);
-    py::stack<Listed> listed_obj_2;  SNK_KEEP(listed_obj_2);
-    py::stack<Listed> listed_obj_3;  SNK_KEEP(listed_obj_3);
-    py::stack<Own> own_obj;  SNK_KEEP(own_obj);
-    py::stack<Own> own_obj_1;  SNK_KEEP(own_obj_1);
-    py::stack<Own> own_obj_2;  SNK_KEEP(own_obj_2);
-    py::stack<Own> own_obj_3;  SNK_KEEP(own_obj_3);
-    py::stack<Item> item_obj;  SNK_KEEP(item_obj);
-    py::stack<Item> item_obj_1;  SNK_KEEP(item_obj_1);
+    py::stack<Measure> measure_obj;
+    py::stack<ById> byid_obj;
+    py::stack<ById> byid_obj_1;
+    py::stack<Listed> listed_obj;
+    py::stack<Listed> listed_obj_1;
+    py::stack<Listed> listed_obj_2;
+    py::stack<Listed> listed_obj_3;
+    py::stack<Own> own_obj;
+    py::stack<Own> own_obj_1;
+    py::stack<Own> own_obj_2;
+    py::stack<Own> own_obj_3;
+    py::stack<Item> item_obj;
+    py::stack<Item> item_obj_1;
     std::int64_t t = 0;
+            SNK_ROOTS((py::stack<Measure>) measure_obj, (py::stack<ById>) byid_obj,
+                    (py::stack<ById>) byid_obj_1, (py::stack<Listed>) listed_obj,
+                    (py::stack<Listed>) listed_obj_1, (py::stack<Listed>) listed_obj_2,
+                    (py::stack<Listed>) listed_obj_3, (py::stack<Own>) own_obj,
+                    (py::stack<Own>) own_obj_1, (py::stack<Own>) own_obj_2,
+                    (py::stack<Own>) own_obj_3, (py::stack<Item>) item_obj,
+                    (py::stack<Item>) item_obj_1, (std::pair<Int, str>) tmp_1, (Int) step_1,
+                    (str) snk_u_aZdname, (Int) snk_u_bZdrank, (str) snk_u_bZdname,
+                    (Int) snk_u_cZdrank, (str) snk_u_cZdname, (Measure*) r, (Measure*) same,
+                    (ById*) x, (ById*) y);
     for (std::int64_t i = 0; i < 10; ) {  SNK_GC_POLL(191);
         const std::int64_t i_end_1 = py::range_block_end(i, 10, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -445,20 +447,23 @@ void compared()
     double snk_u_pZdw = 0.0;
     std::int64_t snk_u_qZdn = 1;
     double snk_u_qZdw = -0.0;
-    py::print(snk_u_pZdn == snk_u_qZdn && snk_u_pZdw == snk_u_qZdw);  SNK_GC();
+    py::print(snk_u_pZdn == snk_u_qZdn && snk_u_pZdw == snk_u_qZdw);
+            SNK_GC(); SNK_KEEP(measure_obj);
     Measure* r = py::init_fresh(measure_obj.make(), 2, nan);  SNK_KEEP(r); SNK_GC();
     Measure* same = r;  SNK_KEEP(same);
-    py::print(r->eq_(same));  SNK_DROP(r, same); SNK_GC();
-    ById* x = py::init_fresh(byid_obj.make(), 1);  SNK_KEEP(x); SNK_GC();
+    py::print(r->eq_(same));  SNK_DROP(r, same); SNK_GC(); SNK_KEEP(byid_obj);
+    ById* x = py::init_fresh(byid_obj.make(), 1);  SNK_KEEP(x); SNK_GC(); SNK_KEEP(byid_obj_1);
     ById* y = py::init_fresh(byid_obj_1.make(), 1);  SNK_KEEP(y); SNK_GC();
-    py::print(x == y, x != y);  SNK_DROP(y); SNK_GC();
+    py::print(x == y, x != y);
+            SNK_DROP(y); SNK_GC(); SNK_KEEP(listed_obj, listed_obj_1, listed_obj_2, listed_obj_3);
     py::print(py::init_fresh(listed_obj.make(),
             list<Int>{1})->eq_(py::init_fresh(listed_obj_1.make(), list<Int>{1})),
             py::init_fresh(listed_obj_2.make(),
-            list<Int>{1})->eq_(py::init_fresh(listed_obj_3.make(), list<Int>{2})));  SNK_GC();
+            list<Int>{1})->eq_(py::init_fresh(listed_obj_3.make(), list<Int>{2})));
+            SNK_GC(); SNK_KEEP(own_obj, own_obj_1, own_obj_2, own_obj_3);
     py::print(py::init_fresh(own_obj.make(), 3)->eq_(py::init_fresh(own_obj_1.make(), 13)),
             !py::init_fresh(own_obj_2.make(), 3)->eq_(py::init_fresh(own_obj_3.make(), 4)));
-            SNK_GC();
+            SNK_GC(); SNK_KEEP(item_obj, item_obj_1);
     py::print(py::py_eq(list<Item*>{py::init_fresh(py::make<Item>(), 1, "x")},
             list<Item*>{py::init_fresh(py::make<Item>(), 1, "x")}),
             py::py_contains(list<Item*>{py::init_fresh(py::make<Item>(), 2, "x")},
@@ -471,14 +476,14 @@ void compared()
 void main()
 {
     SNK_DEF("main", 217, void);
-    SNK_ROOTS((py::stack<Table<str>>) table_obj, (py::stack<Table<double>>) table_obj_1,
-            (Optional<str>) put_1, (Optional<str>) put_2, (Optional<str>) put_3, (Int) touch_1,
-            (Int) touch_2, (list<str>) snk_u_1, (Node*) snk_u, (Node*) item_2,
-            (Optional<double>) put_4, (Optional<double>) put_5, (py::shadow::ErasedWide) held,
-            (Shown*) print_arg0, (list<Shown*>) print_arg1);
 
-    py::stack<Table<str>> table_obj;  SNK_KEEP(table_obj);
-    py::stack<Table<double>> table_obj_1;  SNK_KEEP(table_obj_1);
+    py::stack<Table<str>> table_obj;
+    py::stack<Table<double>> table_obj_1;
+            SNK_ROOTS(table_obj, (py::stack<Table<double>>) table_obj_1, (Optional<str>) put_1,
+                    (Optional<str>) put_2, (Optional<str>) put_3, (Int) touch_1, (Int) touch_2,
+                    (list<str>) snk_u_1, (Node*) snk_u, (Node*) item_2, (Optional<double>) put_4,
+                    (Optional<double>) put_5, (py::shadow::ErasedWide) held, (Shown*) print_arg0,
+                    (list<Shown*>) print_arg1);
     Table<str>* t = py::init_rooted(table_obj.make());  SNK_CHECK_GC(218);
     // L219: print(t.put(1, "a"), t.put(2, "b"), t.put(1, "c"), t.touch(2, "d"), t.touch(3, "e"))
     Optional<str> put_1 = t->put(1, "a");  SNK_KEEP(put_1); SNK_CHECK(219);
@@ -497,7 +502,7 @@ void main()
     Node* item_2 = nullptr;
     SNK_REQUIRE(t->nodes.item(1, item_2), 220);  SNK_KEEP(item_2);
     py::print(snk_u_1, py::same_object(snk_u, item_2));
-            SNK_DROP(item_2, snk_u, snk_u_1); SNK_CHECK_GC(220);
+            SNK_DROP(item_2, snk_u, snk_u_1); SNK_CHECK_GC(220); SNK_KEEP(table_obj_1);
     Table<double>* u = py::init_rooted(table_obj_1.make());  SNK_CHECK_GC(221);
     // L222: print(u.put(1, 1.5), u.put(1, 2.5))
     Optional<double> put_4 = u->put(1, 1.5);  SNK_KEEP(put_4); SNK_CHECK(222);

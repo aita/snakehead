@@ -5,7 +5,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// A module of tests/modules/shelf found through its snakehead.build's paths= (PYTHONPATH under
+// A module of tests/modules/shelf found through its snakehead.toml's paths= (PYTHONPATH under
 // CPython).
 module;
 
@@ -38,6 +38,9 @@ struct Box {
 };
 
 // L9: def area(w: float, h: float) -> float:
-SNK_SMALL double area(double w, double h);
+inline SNK_SMALL double area(double w, double h)
+{
+    return w * h * UNIT;
+}
 
 }  // namespace snk::measures

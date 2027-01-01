@@ -92,35 +92,39 @@ str Pipes::snk_h_get1_quotechar()
 // L36: def main() -> None:
 void main()
 {
-    SNK_LARGE_FRAME(273248, void);
+    SNK_LARGE_FRAME_DEV(273248, void);
     SNK_DEF("main", 36, void);
-    SNK_ROOTS((py::stack<::snk::csv::DictWriter>) dictwriter_obj,
-            (py::stack<::snk::csv::Sniffer>) sniffer_obj, (::snk::csv::Reader*) r, (list<str>) row,
-            (::snk::csv::Reader_Zusnk_iterate*) Reader_snk_iterate_1, (list<list<str>>) comp,
-            (list<str>) elt, (::snk::csv::Reader_Zusnk_iterate*) Reader_snk_iterate_2,
-            (list<list<str>>) comp_2, (list<str>) elt_2,
-            (::snk::csv::Reader_Zusnk_iterate*) Reader_snk_iterate_3, (list<list<str>>) comp_3,
-            (list<str>) elt_3, (::snk::csv::Reader_Zusnk_iterate*) Reader_snk_iterate_4,
-            (Out*) out_, (py::shadow::ErasedWide) held, (str) dialect,
-            (::snk::csv::_writer::Writer*) writer_1, (::snk::csv::_writer::Writer*) writer_2,
-            (::snk::csv::_writer::Writer*) writer_3, (::snk::csv::DictReader*) d,
-            (Optional<list<str>>) fieldnames_1, (dict<str, str>) item,
-            (::snk::csv::DictReader_Zusnk_iterate*) DictReader_snk_iterate_1,
-            (::snk::csv::DictReader*) empty, (Optional<list<str>>) fieldnames_2,
-            (list<dict<str, str>>) comp_4, (dict<str, str>) elt_4,
-            (::snk::csv::DictReader_Zusnk_iterate*) DictReader_snk_iterate_2,
-            (::snk::csv::DictReader*) named, (dict<str, str>) _next_1,
-            (Iterator<dict<str, str>>*) _snk_iterate_1, (py::shadow::ErasedWide) held_2, (str) bad,
-            (str) sample, (::snk::csv::_core::Dialect*) found, (py::shadow::ErasedWide) held_3,
-            (str) sample_item_1, (str) snk_u_3, (str) snk_u_4, (Optional<str>) attribute_value_24,
-            (Int) attribute_value_28, (list<list<str>>) comp_5, (list<str>) elt_5,
-            (list<str>) tmp_3, (::snk::csv::Reader_Zusnk_iterate*) Reader_snk_iterate_5,
-            (str) print_arg0, (str) print_arg0_2, (list<str>) pieces, (str) snk_u_7,
-            (Optional<str>) attribute_value_37, (list<list<str>>) comp_6, (list<str>) elt_6,
-            (list<str>) tmp_5, (::snk::csv::Reader_Zusnk_iterate*) Reader_snk_iterate_6);
 
-    py::stack<::snk::csv::DictWriter> dictwriter_obj;  SNK_KEEP(dictwriter_obj);
-    py::stack<::snk::csv::Sniffer> sniffer_obj;  SNK_KEEP(sniffer_obj);
+    py::stack<::snk::csv::DictWriter> dictwriter_obj;
+    py::stack<::snk::csv::Sniffer> sniffer_obj;
+            SNK_ROOTS((py::stack<::snk::csv::DictWriter>) dictwriter_obj,
+                    (py::stack<::snk::csv::Sniffer>) sniffer_obj, (::snk::csv::Reader*) r,
+                    (list<str>) row, (::snk::csv::Reader_Zusnk_iterate*) Reader_snk_iterate_1,
+                    (list<list<str>>) comp, (list<str>) elt,
+                    (::snk::csv::Reader_Zusnk_iterate*) Reader_snk_iterate_2,
+                    (list<list<str>>) comp_2, (list<str>) elt_2,
+                    (::snk::csv::Reader_Zusnk_iterate*) Reader_snk_iterate_3,
+                    (list<list<str>>) comp_3, (list<str>) elt_3,
+                    (::snk::csv::Reader_Zusnk_iterate*) Reader_snk_iterate_4, (Out*) out_,
+                    (py::shadow::ErasedWide) held, (str) dialect,
+                    (::snk::csv::_writer::Writer*) writer_1,
+                    (::snk::csv::_writer::Writer*) writer_2,
+                    (::snk::csv::_writer::Writer*) writer_3, (::snk::csv::DictReader*) d,
+                    (Optional<list<str>>) fieldnames_1, (dict<str, str>) item,
+                    (::snk::csv::DictReader_Zusnk_iterate*) DictReader_snk_iterate_1,
+                    (::snk::csv::DictReader*) empty, (Optional<list<str>>) fieldnames_2,
+                    (list<dict<str, str>>) comp_4, (dict<str, str>) elt_4,
+                    (::snk::csv::DictReader_Zusnk_iterate*) DictReader_snk_iterate_2,
+                    (::snk::csv::DictReader*) named, (dict<str, str>) _next_1,
+                    (Iterator<dict<str, str>>*) _snk_iterate_1, (py::shadow::ErasedWide) held_2,
+                    (str) bad, (str) sample, (::snk::csv::_core::Dialect*) found,
+                    (py::shadow::ErasedWide) held_3, (str) sample_item_1, (str) snk_u_3,
+                    (str) snk_u_4, (Optional<str>) attribute_value_24, (Int) attribute_value_28,
+                    (list<list<str>>) comp_5, (list<str>) elt_5, (list<str>) tmp_3,
+                    (::snk::csv::Reader_Zusnk_iterate*) Reader_snk_iterate_5, (str) print_arg0,
+                    (str) print_arg0_2, (list<str>) pieces, (str) snk_u_7,
+                    (Optional<str>) attribute_value_37, (list<list<str>>) comp_6, (list<str>) elt_6,
+                    (list<str>) tmp_5, (::snk::csv::Reader_Zusnk_iterate*) Reader_snk_iterate_6);
     ::snk::csv::Reader* r = ::snk::csv::reader(
             py::iter_list(list<str>{"a,b", "\"c", "d\",e", "", "f"}),
             std::variant<::snk::csv::_core::Dialect*, str>{std::in_place_index<1>, "excel"},
@@ -275,7 +279,7 @@ void main()
             Optional<bool>{py::nothing}, Optional<str>{py::nothing}, Optional<Int>{py::nothing},
             Optional<bool>{py::nothing});  SNK_KEEP(writer_3); SNK_CHECK_GC(49);
     writer_3->writerow(py::box(list<Any>{py::box(str("x"))}));
-            SNK_DROP(writer_3); SNK_CHECK_GC(49);
+            SNK_DROP(writer_3); SNK_CHECK_GC(49); SNK_KEEP(dictwriter_obj);
     ::snk::csv::DictWriter* w = py::init_rooted(dictwriter_obj.make(),
             py::make<::snk::csv::SupportsWrite_of<Out*>>(out_), list<str>{"k", "v"}, "", "raise",
             std::variant<::snk::csv::_core::Dialect*, str>{std::in_place_index<0>,
@@ -358,6 +362,7 @@ void main()
             } SNK_END_TRY
         }
     }
+            SNK_KEEP(sniffer_obj);
     ::snk::csv::Sniffer* sniffer = py::init_rooted(sniffer_obj.make());  SNK_GC();
     str sample;  SNK_KEEP(sample);
     ::snk::csv::_core::Dialect* found;

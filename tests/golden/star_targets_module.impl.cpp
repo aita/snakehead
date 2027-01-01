@@ -140,21 +140,18 @@ Int inner_closure_0::operator()()
 Int outer(list<Int> xs)
 {
     SNK_DEF("outer", 27, Int);
-    SNK_ROOTS(xs, (py::stack<py::fn_object<fn<Int()>, inner_closure_0>>) inner_frame,
-            (list<Int>) unpacked28_4);
 
-    py::stack<py::fn_object<fn<Int()>, inner_closure_0>> inner_frame;  SNK_KEEP(inner_frame);
-    list<Int> unpacked28_4 = xs;  SNK_KEEP(unpacked28_4);
-    if (py::len(unpacked28_4) < 1) {
+    py::stack<py::fn_object<fn<Int()>, inner_closure_0>> inner_frame;
+    list<Int> unpacked28_4 = xs;
+    if (py::len(unpacked28_4) < 1) {  SNK_ROOTS(xs, unpacked28_4);
         // L28: n, *more = xs
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(py::format("not enough values to unpack (expected at least 1, got ",
                 py::len(unpacked28_4), ")"))), 28);
     }
-            SNK_DROP(xs);
     Int n = unpacked28_4.unchecked(0);
     list<Int> more = unpacked28_4.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
-            SNK_DROP(unpacked28_4); SNK_GC_WITH(n, more);
+            SNK_GC_WITH(xs, unpacked28_4, n, more);  SNK_ROOTS(inner_frame);
 
     fn<Int()> inner = py::in_frame(inner_frame.make(inner_closure_0{more, n}));
 
@@ -218,21 +215,20 @@ list<Int> shared()
 {
     SNK_DEF("shared", 61, list<Int>);
 
+    py::stack<py::fn_object<fn<list<Int>()>, read_closure_1>> read_frame;
+    list<Int> unpacked62_4{5, 6};
     py::Cell<list<Int>>* rest = py::make<py::Cell<list<Int>>>();
-            SNK_ROOTS(rest, (py::stack<py::fn_object<fn<list<Int>()>, read_closure_1>>) read_frame,
-                    (list<Int>) unpacked62_4, (Int) a, (list<Int>) unpacked67_4);
-    py::stack<py::fn_object<fn<list<Int>()>, read_closure_1>> read_frame;  SNK_KEEP(read_frame);
-    list<Int> unpacked62_4{5, 6};  SNK_KEEP(unpacked62_4);
-    if (py::len(unpacked62_4) < 1) {
+    if (py::len(unpacked62_4) < 1) {  SNK_ROOTS(unpacked62_4, rest);
         // L62: a, *rest = [5, 6]
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(py::format("not enough values to unpack (expected at least 1, got ",
                 py::len(unpacked62_4), ")"))), 62);
     }
-    Int a = unpacked62_4.unchecked(0);  SNK_KEEP(a);
+    Int a = unpacked62_4.unchecked(0);
     rest->value = py::stored<list<Int>>(rest,
             unpacked62_4.slice(1, py::int_constant<std::int64_t{9223372036854775807}>()));
-            SNK_GC();
+            SNK_GC_WITH(unpacked62_4, rest, a);
+            SNK_ROOTS(read_frame, unpacked62_4, rest, a, (list<Int>) unpacked67_4);
 
     fn<list<Int>()> read = py::in_frame(read_frame.make(read_closure_1{rest}));
 

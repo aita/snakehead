@@ -36,13 +36,10 @@ SNK_SMALL void Tree::init_(Int value, Any below)
 list<Int> Tree::walk()
 {
     SNK_DEF_RECURSIVE("walk", 31, list<Int>);
-    SNK_ROOTS(
-            (py::stack<py::fn_object<fn<Iterator<Tree*>*()>, children_closure_15>>) children_frame,
-            (list<Int>) out_, (Tree*) t, (Iterator<Tree*>*) generator_1);
 
     py::stack<py::fn_object<fn<Iterator<Tree*>*()>, children_closure_15>> children_frame;
-            SNK_KEEP(children_frame);
     Tree* _gen_self = this;
+            SNK_ROOTS(children_frame, (list<Int>) out_, (Tree*) t, (Iterator<Tree*>*) generator_1);
     fn<Iterator<Tree*>*()> children =
             py::in_frame(children_frame.make(children_closure_15{_gen_self}));
 
@@ -68,12 +65,10 @@ list<Int> Tree::walk()
 list<Int> Tree::deep(Int limit)
 {
     SNK_DEF_RECURSIVE("deep", 41, list<Int>);
-    SNK_ROOTS((py::stack<py::fn_object<fn<Iterator<Int>*(Int)>, pick_closure_16>>) pick_frame,
-            (list<Int>) comp, (Int) elt, (Iterator<Int>*) generator_1);
 
     py::stack<py::fn_object<fn<Iterator<Int>*(Int)>, pick_closure_16>> pick_frame;
-            SNK_KEEP(pick_frame);
     Tree* _gen_self = this;
+            SNK_ROOTS(pick_frame, (list<Int>) comp, (Int) elt, (Iterator<Int>*) generator_1);
     fn<Iterator<Int>*(Int)> pick = py::in_frame(pick_frame.make(pick_closure_16{_gen_self, limit}));
 
     // L48: return list(pick(1))
@@ -1424,13 +1419,11 @@ Iterator<str>* joined_closure_1::operator()()
 std::tuple<str, list<str>, str> captured(list<str> words, str sep)
 {
     SNK_DEF("captured", 17, std::tuple<str, list<str>, str>);
-    SNK_ROOTS((py::stack<py::fn_object<fn<Iterator<str>*()>, joined_closure_1>>) joined_frame,
-            (list<str>) comp, (str) elt, (Iterator<str>*) generator_1, (str) tmp_1,
-            (list<str>) comp_2, (str) elt_2, (Iterator<str>*) generator_2, (str) max_of_comp,
-            (str) elt_3, (Iterator<str>*) generator_3);
 
     py::stack<py::fn_object<fn<Iterator<str>*()>, joined_closure_1>> joined_frame;
-            SNK_KEEP(joined_frame);
+            SNK_ROOTS(joined_frame, (list<str>) comp, (str) elt, (Iterator<str>*) generator_1,
+                    (str) tmp_1, (list<str>) comp_2, (str) elt_2, (Iterator<str>*) generator_2,
+                    (str) max_of_comp, (str) elt_3, (Iterator<str>*) generator_3);
     fn<Iterator<str>*()> joined = py::in_frame(joined_frame.make(joined_closure_1{words, sep}));
 
     // L23: return "".join(joined()), list(joined()), max(joined(), default="none")
@@ -1683,12 +1676,11 @@ Iterator<Int>* gen_closure_5::operator()(Int n)
 std::tuple<Int, Int, std::variant<Int, str>> closed(list<Int> log)
 {
     SNK_DEF("closed", 82, std::tuple<Int, Int, std::variant<Int, str>>);
-    SNK_ROOTS((py::stack<py::fn_object<fn<Iterator<Int>*(Int)>, gen_closure_5>>) gen_frame,
-            (Iterator<Int>*) g, (Int) first, (Iterator<Int>*) left, (Int) tmp_1);
 
     py::stack<py::fn_object<fn<Iterator<Int>*(Int)>, gen_closure_5>> gen_frame;
-            SNK_KEEP(gen_frame);
     static constinit const py::dyn::Site site_close_1{"close"};
+            SNK_ROOTS(gen_frame, (Iterator<Int>*) g, (Int) first, (Iterator<Int>*) left,
+                    (Int) tmp_1);
     fn<Iterator<Int>*(Int)> gen = py::in_frame(gen_frame.make(gen_closure_5{log}));
 
     // L90: g = gen(5)
@@ -1763,16 +1755,16 @@ Generator<Any, Any, Any>* outer_closure_8::operator()(Int n)
 Any result()
 {
     SNK_DEF("result", 108, Any);
-    SNK_ROOTS(
-            (
-            py::stack<py::fn_object<fn<Generator<Any, Any, Any>*(Int)>,
-            outer_closure_8>>) outer_frame, (fn<Generator<Any, Any, Any>*(Int)>) gen,
-            (Generator<Any, Any, Any>*) result_2);
 
     py::stack<py::fn_object<fn<Generator<Any, Any, Any>*(Int)>, outer_closure_8>> outer_frame;
-            SNK_KEEP(outer_frame);
+            SNK_ROOTS(
+                    (
+                    py::stack<py::fn_object<fn<Generator<Any, Any, Any>*(Int)>,
+                    outer_closure_8>>) outer_frame, (fn<Generator<Any, Any, Any>*(Int)>) gen,
+                    (Generator<Any, Any, Any>*) result_2);
     fn<Generator<Any, Any, Any>*(Int)> gen =
-            fn<Generator<Any, Any, Any>*(Int)>::anew(gen_closure_7{});  SNK_KEEP(gen); SNK_GC();
+            fn<Generator<Any, Any, Any>*(Int)>::anew(gen_closure_7{});
+            SNK_KEEP(gen); SNK_GC(); SNK_KEEP(outer_frame);
 
     fn<Generator<Any, Any, Any>*(Int)> outer = py::in_frame(outer_frame.make(outer_closure_8{gen}));
 
@@ -1911,10 +1903,10 @@ Iterator<Int>* gen_closure_14::operator()()
 list<std::variant<Int, str>> fails(Int n)
 {
     SNK_DEF("fails", 159, list<std::variant<Int, str>>);
-    SNK_ROOTS((py::stack<py::fn_object<fn<Iterator<Int>*()>, gen_closure_14>>) gen_frame,
-            (list<std::variant<Int, str>>) out_, (Int) x, (Iterator<Int>*) generator_1);
 
-    py::stack<py::fn_object<fn<Iterator<Int>*()>, gen_closure_14>> gen_frame;  SNK_KEEP(gen_frame);
+    py::stack<py::fn_object<fn<Iterator<Int>*()>, gen_closure_14>> gen_frame;
+            SNK_ROOTS(gen_frame, (list<std::variant<Int, str>>) out_, (Int) x,
+                    (Iterator<Int>*) generator_1);
     fn<Iterator<Int>*()> gen = py::in_frame(gen_frame.make(gen_closure_14{n}));
 
     list<std::variant<Int, str>> out_ = list<std::variant<Int, str>>::to_fill();  SNK_KEEP(out_);

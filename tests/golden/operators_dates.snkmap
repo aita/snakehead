@@ -65,12 +65,12 @@ f 236 241 81 __add__
 248 83 return date(self.n + other.days)
 f 245 249 86 __radd__
 252 92 def __sub__(self, other: "timedelta | date") -> "timedelta | date":
-257 93 if isinstance(other, timedelta):
+258 93 if isinstance(other, timedelta):
 260 94 return self + timedelta(-other.days)
 265 96 return timedelta(self.n - other.n)
 f 253 267 92 __sub__
 270 100 t = timedelta(1, 30)
-284 101 d = date(5)
+278 101 d = date(5)
 286 102 print(t + t, t - t, 2 * t, t * 1.5, t // t, t // 2, t / t, t / 2, t < t + t)
 326 103 print(d + t, t + d, d - t, d - date(1), (d - date(1)).days)
 352 104 try:

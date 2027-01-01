@@ -92,8 +92,7 @@ bool D::exit_(const py::Descriptor* a_given, BaseException* b_given, py::Traceba
     Any a = py::box(a_given);
     Any b = py::box(static_cast<const Object*>(b_given));
     Any c = py::box(static_cast<const Object*>(c_given));
-            SNK_ROOTS(this, b, (py::stack<A>) a_obj, (ValueError*) print_arg1);
-    py::stack<A> a_obj;  SNK_KEEP(a_obj);
+    py::stack<A> a_obj;  SNK_ROOTS(this, b, (py::stack<A>) a_obj, (ValueError*) print_arg1);
     if (py::any_is_object<ValueError>(b)) {
         // L51: print("D", b)
         ValueError* print_arg1 = py::unbox_object<ValueError>(b, nullptr);
@@ -104,7 +103,7 @@ bool D::exit_(const py::Descriptor* a_given, BaseException* b_given, py::Traceba
             SNK_DROP(b); SNK_GC();
     bool r = A::exit_(a_given, py::exception_with<KeyError>(py::box(Int(1))), c_given);
             SNK_CHECK_GC(53);
-    {
+    {  SNK_KEEP(a_obj);
         auto&& held = a_obj.make();  SNK_GC();
         SNK_WITH(held, 54, void) {
             // L55: r = super().__exit__(None, None, c) or r
@@ -211,17 +210,18 @@ void g(C* m)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<C>) c_obj, (py::stack<F>) f_obj, (py::stack<Closing>) closing_obj,
-            (py::stack<ClosingObjects>) closingobjects_obj, (py::stack<Closing>) closing_obj_1,
-            (py::shadow::ErasedWide) held, (A*) m_item_1, (A*) m_2, (A*) m_3);
 
-    py::stack<C> c_obj;  SNK_KEEP(c_obj);
-    py::stack<F> f_obj;  SNK_KEEP(f_obj);
-    py::stack<Closing> closing_obj;  SNK_KEEP(closing_obj);
-    py::stack<ClosingObjects> closingobjects_obj;  SNK_KEEP(closingobjects_obj);
-    py::stack<Closing> closing_obj_1;  SNK_KEEP(closing_obj_1);
+    py::stack<C> c_obj;
+    py::stack<F> f_obj;
+    py::stack<Closing> closing_obj;
+    py::stack<ClosingObjects> closingobjects_obj;
+    py::stack<Closing> closing_obj_1;
+            SNK_ROOTS(c_obj, (py::stack<F>) f_obj, (py::stack<Closing>) closing_obj,
+                    (py::stack<ClosingObjects>) closingobjects_obj,
+                    (py::stack<Closing>) closing_obj_1, (py::shadow::ErasedWide) held,
+                    (A*) m_item_1, (A*) m_2, (A*) m_3);
 
-    exit_super::g(c_obj.make());  SNK_CHECK_GC(114);
+    exit_super::g(c_obj.make());  SNK_CHECK_GC(114); SNK_KEEP(f_obj);
     exit_super::g(f_obj.make());  SNK_CHECK_GC(115);
     exit_super::ms = py::stored_global<list<A*>>(
             list<A*>{py::make<A>(), py::make<B>(), py::make<D>(), py::make<E>()});
@@ -243,11 +243,12 @@ void snk_h_top()
                     SNK_DROP(m_3); SNK_CHECK(120);
         }
     }
-    closing_obj.make()->close();  SNK_CHECK_GC(121);
+            SNK_KEEP(closing_obj);
+    closing_obj.make()->close();  SNK_CHECK_GC(121); SNK_KEEP(closingobjects_obj);
     // L122: print(ClosingObjects().close())
     bool close_1 = closingobjects_obj.make()->close();  SNK_CHECK_GC(122);
     py::print(close_1);  SNK_GC();
-    {
+    {  SNK_KEEP(closing_obj_1);
         auto&& held_2 = closing_obj_1.make();  SNK_GC();
         SNK_WITH(held_2, 123, void) {
         } SNK_END_WITH

@@ -132,27 +132,10 @@ str look(str path, Int size, Int first, Int change, Int step)
         out_.append(py::len(rest));
         // L29: out.append(sum([rest[i] for i in range(0, len(rest), 5003)]) % 1000)
         std::int64_t sum_of_comp = 0;
-        Int i_from_1 = Int(0);
-        Int i_to_1 = py::len(rest);
-        std::int64_t i_a_1 = 0;
-        std::int64_t i_b_1 = 0;
-        bool i_cut_1 = false;
-        py::range_bounds(i_from_1, i_to_1, 5003, i_a_1, i_b_1, nullptr, &i_cut_1);
-        if (i_cut_1) {
-            py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 5003);
-                    SNK_GC_WITH(rest, i_range_1);
-            Int i_big_1;
-            for (; i_range_1.next(i_big_1); ) {
-                        SNK_GC_WITH(rest, i_range_1, i_big_1); SNK_POLL(29);
-                sum_of_comp += rest.unchecked(i_big_1.value()).value();
-            }
-                    SNK_GC();
-        } else {
-            for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_POLL(29);
-                const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 5003);
-                for (; i < i_end_1; i += 5003) {
-                    sum_of_comp += rest.unchecked(i).value();
-                }
+        for (std::int64_t i = 0; i < py::len(rest).value(); ) {  SNK_POLL(29);
+            const std::int64_t i_end_1 = py::range_block_end(i, py::len(rest).value(), 5003);
+            for (; i < i_end_1; i += 5003) {
+                sum_of_comp += rest.unchecked(i).value();
             }
         }
         out_.append(py::small(py::mod64(sum_of_comp, 1000)));
@@ -176,19 +159,20 @@ str look(str path, Int size, Int first, Int change, Int step)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<::snk::tempfile::TemporaryDirectory>) temporarydirectory_obj, (str) d_1,
-            (py::shadow::ErasedWide) held, (Int) size_item_1, (py::shadow::ErasedWide) held_2,
-            (Int) first_item_1, (py::shadow::ErasedWide) held_3, (Int) change_item_1, (Int) size_1,
-            (Int) first_1, (Int) change_1, (::snk::io::FileIO*) tmp_1, (::snk::io::FileIO*) g_1,
-            (Int) snk_u, (Int) snk_u_2, (Int) readinto_1, (::snk::io::BufferedRandom*) tmp_3,
-            (::snk::io::BufferedRandom*) h_1, (bytes) read_5, (Int) snk_u_3);
 
     py::stack<::snk::tempfile::TemporaryDirectory> temporarydirectory_obj;
-            SNK_KEEP(temporarydirectory_obj);
     ::snk::io::snk_h_init();
+            SNK_ROOTS((py::stack<::snk::tempfile::TemporaryDirectory>) temporarydirectory_obj,
+                    (str) d_1, (py::shadow::ErasedWide) held, (Int) size_item_1,
+                    (py::shadow::ErasedWide) held_2, (Int) first_item_1,
+                    (py::shadow::ErasedWide) held_3, (Int) change_item_1, (Int) size_1,
+                    (Int) first_1, (Int) change_1, (::snk::io::FileIO*) tmp_1,
+                    (::snk::io::FileIO*) g_1, (Int) snk_u, (Int) snk_u_2, (Int) readinto_1,
+                    (::snk::io::BufferedRandom*) tmp_3, (::snk::io::BufferedRandom*) h_1,
+                    (bytes) read_5, (Int) snk_u_3);
 
     ::snk::os::snk_h_init();  SNK_CHECK(4);
-    ::snk::tempfile::snk_h_init();  SNK_CHECK(5);
+    ::snk::tempfile::snk_h_init();  SNK_CHECK(5); SNK_KEEP(temporarydirectory_obj);
 
     // L36: with tempfile.TemporaryDirectory() as d:
     //          path = os.path.join(d, "x")

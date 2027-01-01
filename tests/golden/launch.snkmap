@@ -6,12 +6,12 @@ file launch.impl.cpp launch/__init__.py
 f 27 32 1 <module>
 36 4 print("launch: __init__ runs first")
 file launch.parts.cppm launch/parts.py
+28 5 def describe(n: int) -> str:
+33 6 return "part " + str(n)
+f 29 35 5 describe
 file launch.parts.impl.cpp launch/parts.py
-24 5 def describe(n: int) -> str:
-29 6 return "part " + str(n)
-f 25 31 5 describe
-34 2 print("launch.parts: loaded")
-f 35 39 1 <module>
+21 2 print("launch.parts: loaded")
+f 22 26 1 <module>
 file launch.snk_u_main.cppm launch/__main__.py
 0 13 main()
 file launch.snk_u_main.impl.cpp launch/__main__.py

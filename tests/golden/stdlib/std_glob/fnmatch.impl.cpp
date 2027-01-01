@@ -47,10 +47,10 @@ SNK_SMALL str _normcase(str s)
 SNK_SMALL ::snk::snakehead_pattern::Pattern* _pattern(str pat)
 {
     SNK_LIB_FRAME(::snk::snakehead_pattern::Pattern*);
-    SNK_ROOTS_IN(py::ctx(), pat, (::snk::snakehead_pattern::Pattern*) pattern);
 
     ::snk::snakehead_pattern::Pattern* pattern = fnmatch::_kept.get_or_none(pat);
     if (pattern == none) {
+                SNK_ROOTS_IN(py::ctx(), pat, (::snk::snakehead_pattern::Pattern*) pattern);
         pattern = py::init_rooted(py::make<::snk::snakehead_pattern::Pattern>(), pat, false, "");
                 SNK_KEEP(pattern); SNK_CHECK(38);
         if (py::len(fnmatch::_kept) >= 256) {

@@ -48,36 +48,6 @@ namespace py = snakehead;
 using py::Int, py::Iterator, py::OverflowError, py::ValueError, py::list, py::none, py::str,
         py::tuple_of;
 
-// L54: def sqrt(x: float, /) -> float:
-// Return the square root of x.
-SNK_SMALL double sqrt(double x)
-{
-    SNK_LIB_FRAME(double);
-
-    // L54: def sqrt(x: float, /) -> float:
-    //          """Return the square root of x."""
-    //          ...
-    double tmp_1 = py::math::sqrt(x);  SNK_CHECK(54);
-    return tmp_1;
-}
-
-// L66: def exp(x: float, /) -> float:
-// Return e raised to the power of x.
-SNK_SMALL double exp(double x)
-{
-    SNK_LIB_FRAME(double);
-
-    // L66: def exp(x: float, /) -> float:
-    //          """Return e raised to the power of x."""
-    //          ...
-    double tmp_1 = py::math::exp(x);  SNK_CHECK(66);
-    return tmp_1;
-}
-
-}  // namespace snk::math
-
-namespace snk::math {
-
 // L87: def _log(x: float, /) -> float:
 SNK_SMALL double _log(double x)
 {
@@ -213,19 +183,6 @@ double log(std::variant<double, Int> x, std::variant<double, Int, std::monostate
     return div_1;
 }
 
-// L181: def pow(x: float, y: float, /) -> float:
-// Return x**y (x to the power of y).
-SNK_SMALL double pow(double x, double y)
-{
-    SNK_LIB_FRAME(double);
-
-    // L181: def pow(x: float, y: float, /) -> float:
-    //           """Return x**y (x to the power of y)."""
-    //           ...
-    double tmp_1 = py::math::pow(x, y);  SNK_CHECK(181);
-    return tmp_1;
-}
-
 // L294: def hypot(*coordinates: float) -> float:
 // Multidimensional Euclidean distance from the origin to a point.
 //
@@ -278,86 +235,6 @@ SNK_SMALL Int _floor(double x)
 }  // namespace snk::math
 
 namespace snk::math {
-
-// L399: def floor(x: int | float, /) -> int:
-// Return the floor of x as an Integral.
-//
-// This is the largest integer <= x.
-SNK_SMALL Int floor(std::variant<double, Int> x)
-{
-    SNK_LIB_FRAME(Int);
-
-    if (x.index() == 1) {
-        return *std::get_if<1>(&x);
-    }
-    // L406: return _floor(x)
-    Int tmp_1 = py::math::floor(*std::get_if<0>(&x));  SNK_CHECK(406);
-    return tmp_1;
-}
-
-// L438: def fabs(x: float, /) -> float:
-// Return the absolute value of the float x.
-SNK_SMALL double fabs(double x)
-{
-    return py::math::fabs(x);
-}
-
-// L454: def fmod(x: float, y: float, /) -> float:
-// Return fmod(x, y), according to platform C.
-//
-// x % y may differ.
-SNK_SMALL double fmod(double x, double y)
-{
-    SNK_LIB_FRAME(double);
-
-    // L454: def fmod(x: float, y: float, /) -> float:
-    //           """Return fmod(x, y), according to platform C.
-    //
-    //           x % y may differ.
-    //           """
-    //           ...
-    double tmp_1 = py::math::fmod(x, y);  SNK_CHECK(454);
-    return tmp_1;
-}
-
-// L483: def ldexp(x: float, i: int, /) -> float:
-// Return x * (2**i).
-//
-// This is essentially the inverse of frexp().
-SNK_SMALL double ldexp(double x, Int i)
-{
-    SNK_LIB_FRAME(double);
-
-    // L483: def ldexp(x: float, i: int, /) -> float:
-    //           """Return x * (2**i).
-    //
-    //           This is essentially the inverse of frexp().
-    //           """
-    //           ...
-    double tmp_1 = py::math::ldexp(x, i);  SNK_CHECK(483);
-    return tmp_1;
-}
-
-// L552: def isnan(x: float, /) -> bool:
-// Return True if x is a NaN (not a number), and False otherwise.
-SNK_SMALL bool isnan(double x)
-{
-    return py::math::isnan(x);
-}
-
-// L558: def isinf(x: float, /) -> bool:
-// Return True if x is a positive or negative infinity, and False otherwise.
-SNK_SMALL bool isinf(double x)
-{
-    return py::math::isinf(x);
-}
-
-// L564: def isfinite(x: float, /) -> bool:
-// Return True if x is neither an infinity nor a NaN, and False otherwise.
-SNK_SMALL bool isfinite(double x)
-{
-    return py::math::isfinite(x);
-}
 
 // L612: def fsum(seq: Iterable[float], /) -> float:
 // Return an accurate floating-point sum of values in the iterable seq.
@@ -415,61 +292,22 @@ double fsum(Iterator<double>* seq)
         x = item;
         double xsave = x;
         std::int64_t i = 0;
-        // L624: for j in range(len(partials)):
-        //           y = partials[j]
-        //           if fabs(x) < fabs(y):
-        //               x, y = y, x
-        //           hi = x + y
-        //           yr = hi - x
-        //           lo = y - yr
-        //           if lo != 0.0:
-        //               partials[i] = lo
-        //               i += 1
-        //           x = hi
-        Int j_from_1 = Int(0);
-        Int j_to_1 = py::len(partials);
-        std::int64_t j_a_1 = 0;
-        std::int64_t j_b_1 = 0;
-        bool j_cut_1 = false;
-        py::range_bounds(j_from_1, j_to_1, 1, j_a_1, j_b_1, nullptr, &j_cut_1);
-        if (j_cut_1) {
-            py::RangeLoop<true> j_range_1 = py::RangeLoop<true>(j_from_1, j_to_1, 1);
-            Int j_big_1;
-            for (; j_range_1.next(j_big_1); ) {
-                y = partials.unchecked(j_big_1.value());
-                if (py::math::fabs(x) < py::math::fabs(y)) {
-                    // L627: x, y = y, x
-                    std::pair<double, double> values_2 = std::pair<double, double>{y, x};
-                    x = values_2.first;
-                    y = values_2.second;
-                }
-                hi = x + y;
-                yr = hi - x;
-                lo = y - yr;
-                if (lo != 0.0) {
-                    partials.set_unchecked(i, lo);
-                    i += 1;
-                }
-                x = hi;
+        for (std::int64_t j = 0; j < py::len(partials).value(); j++) {
+            y = partials.unchecked(j);
+            if (py::math::fabs(x) < py::math::fabs(y)) {
+                // L627: x, y = y, x
+                std::pair<double, double> values_1 = std::pair<double, double>{y, x};
+                x = values_1.first;
+                y = values_1.second;
             }
-        } else {
-            for (std::int64_t j = j_a_1; j < j_b_1; j++) {
-                y = partials.unchecked(j);
-                if (py::math::fabs(x) < py::math::fabs(y)) {
-                    // L627: x, y = y, x
-                    std::pair<double, double> values_1 = std::pair<double, double>{y, x};
-                    x = values_1.first;
-                    y = values_1.second;
-                }
-                hi = x + y;
-                yr = hi - x;
-                lo = y - yr;
-                if (lo != 0.0) {
-                    partials.set_unchecked(i, lo);
-                    i += 1;
-                }
-                x = hi;
+            hi = x + y;
+            yr = hi - x;
+            lo = y - yr;
+            if (lo != 0.0) {
+                partials.set_unchecked(i, lo);
+                i += 1;
             }
+            x = hi;
         }
         n = i;
         if (x != 0.0) {

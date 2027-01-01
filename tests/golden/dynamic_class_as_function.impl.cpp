@@ -189,36 +189,37 @@ Any lambda_closure_1::operator()(Any v)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<V>) v_obj, (py::stack<V>) v_obj_1, (Iterator<V*>*) taken23_10,
-            (list<V*>) comp, (V*) elt, (Iterator<V*>*) generator_1, (list<V*>) part_sum_items,
-            (V*) part_sum_of, (V*) part_sum_item, (V*) taken_items23_6, (Any) held23, (Any) tmp_1,
-            (V*) v_1, (Any) tmp_2, (Any) held23_2, (V*) v_2, (V*) v_3, (list<V*>) part_sum_items_2,
-            (V*) part_sum_of_2, (V*) part_sum_item_2, (Any) held24, (Any) tmp_3, (Any) tmp_4,
-            (Any) held24_2, (Any) snk_u, (Any) tmp_5, (Any) tmp_6, (Any) held24_3, (Any) held25,
-            (Any) held25_2, (list<Any>) comp_2, (Any) v, (py::dyn::Loop) loop_1, (Any) held25_3);
 
-    py::stack<V> v_obj;  SNK_KEEP(v_obj);
+    py::stack<V> v_obj;
     static constinit const py::dyn::Site site_y_1{"y"};
-    py::stack<V> v_obj_1;  SNK_KEEP(v_obj_1);
+    py::stack<V> v_obj_1;
     static constinit const py::dyn::Site site_x_1{"x"};
     static constinit const py::dyn::Site site_y_2{"y"};
     static constinit const py::dyn::Site site_y_3{"y"};
 
     // L23: print(sum(gen(5), V(1)).x, sum(map(V, [1, 2, 3]), V(0)).y)
-    Iterator<V*>* taken23_10 = py::make<dynamic_class_as_function::gen>(5);  SNK_KEEP(taken23_10);
+    Iterator<V*>* taken23_10 = py::make<dynamic_class_as_function::gen>(5);
 
-    list<V*> comp = list<V*>::to_fill();  SNK_KEEP(comp);
+    list<V*> comp = list<V*>::to_fill();
 
     V* elt = nullptr;
 
-    Iterator<V*>* generator_1 = taken23_10;  SNK_KEEP(generator_1);
+    Iterator<V*>* generator_1 = taken23_10;
+            SNK_ROOTS((py::stack<V>) v_obj, (py::stack<V>) v_obj_1, taken23_10, comp, elt,
+                    generator_1, (list<V*>) part_sum_items, (V*) part_sum_of, (V*) part_sum_item,
+                    (V*) taken_items23_6, (Any) held23, (Any) tmp_1, (V*) v_1, (Any) tmp_2,
+                    (Any) held23_2, (V*) v_2, (V*) v_3, (list<V*>) part_sum_items_2,
+                    (V*) part_sum_of_2, (V*) part_sum_item_2, (Any) held24, (Any) tmp_3,
+                    (Any) tmp_4, (Any) held24_2, (Any) snk_u, (Any) tmp_5, (Any) tmp_6,
+                    (Any) held24_3, (Any) held25, (Any) held25_2, (list<Any>) comp_2, (Any) v,
+                    (py::dyn::Loop) loop_1, (Any) held25_3);
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(23);
 
 
         comp.append(elt);
     }
             SNK_KEEP(elt); SNK_CHECK(23);
-    list<V*> part_sum_items = comp;  SNK_KEEP(part_sum_items);
+    list<V*> part_sum_items = comp;  SNK_KEEP(part_sum_items, v_obj);
 
     V* part_sum_of = py::init_rooted(v_obj.make(), py::box(Int(1)));
             SNK_KEEP(part_sum_of); SNK_CHECK_GC(23);
@@ -249,7 +250,7 @@ void snk_h_top()
     //         -v.x).y)
     V* v_2 = py::init_rooted(py::make<V>(), py::box(Int(1)));  SNK_KEEP(v_2); SNK_CHECK_GC(24);
     V* v_3 = py::init_rooted(py::make<V>(), py::box(Int(2)));  SNK_KEEP(v_3); SNK_CHECK_GC(24);
-    list<V*> part_sum_items_2{v_2, v_3};  SNK_KEEP(part_sum_items_2);
+    list<V*> part_sum_items_2{v_2, v_3};  SNK_KEEP(part_sum_items_2, v_obj_1);
     V* part_sum_of_2 = py::init_rooted(v_obj_1.make(), py::box(Int(0)));
             SNK_KEEP(part_sum_of_2); SNK_CHECK_GC(24);
     for (V* part_sum_item_2 : part_sum_items_2) {  SNK_KEEP(part_sum_item_2); SNK_GC_POLL(24);

@@ -1484,23 +1484,24 @@ Any lambda_closure_5::operator()()
 void main()
 {
     SNK_DEF("main", 90, void);
-    SNK_ROOTS((py::stack<py::fn_object<fn<Any()>, lambda_closure_5>>) lambda_frame,
-            (py::stack<Scene>) scene_obj, (Int) big, (Vec*) ov250_scale_1,
-            (std::pair<str, str>) shown_1, (Vec*) ov200_scale_1, (std::pair<str, str>) shown_2,
-            (std::variant<double, Int>) dot_1, (Vec*) minus_1, (std::pair<str, str>) shown_3,
-            (std::variant<double, Int>) dot_2, (Vec*) ov250_scale_2, (std::pair<str, str>) shown_4,
-            (Any) held94, (Any) held94_2, (list<Any>) comp, (py::shadow::ErasedWide) held,
-            (Any) item96_45, (py::shadow::ErasedWide) held_2, (Vec*) o,
-            (std::variant<double, Int>) tmp_1, (std::variant<double, Int>) total_1,
-            (std::variant<double, Int>) total_2, (std::variant<double, Int>) total_3,
-            (std::variant<double, Int>) total_4);
 
-    py::stack<py::fn_object<fn<Any()>, lambda_closure_5>> lambda_frame;  SNK_KEEP(lambda_frame);
-    py::stack<Scene> scene_obj;  SNK_KEEP(scene_obj);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_5>> lambda_frame;
+    py::stack<Scene> scene_obj;
     Int big =
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
-            3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }());  SNK_KEEP(big);
+            3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }());
+            SNK_ROOTS((py::stack<py::fn_object<fn<Any()>, lambda_closure_5>>) lambda_frame,
+                    (py::stack<Scene>) scene_obj, big, (Vec*) ov250_scale_1,
+                    (std::pair<str, str>) shown_1, (Vec*) ov200_scale_1,
+                    (std::pair<str, str>) shown_2, (std::variant<double, Int>) dot_1,
+                    (Vec*) minus_1, (std::pair<str, str>) shown_3,
+                    (std::variant<double, Int>) dot_2, (Vec*) ov250_scale_2,
+                    (std::pair<str, str>) shown_4, (Any) held94, (Any) held94_2, (list<Any>) comp,
+                    (py::shadow::ErasedWide) held, (Any) item96_45, (py::shadow::ErasedWide) held_2,
+                    (Vec*) o, (std::variant<double, Int>) tmp_1,
+                    (std::variant<double, Int>) total_1, (std::variant<double, Int>) total_2,
+                    (std::variant<double, Int>) total_3, (std::variant<double, Int>) total_4);
     // L92: print(shown(Vec(1, 2).scale(3)), shown(Vec(1, 2).scale(0.5)), Vec(3, 4).dot(Vec(1, 1)),
     //         Vec(3, 4).size())
     Vec* ov250_scale_1 = py::init(py::make<Vec>(),
@@ -1549,11 +1550,12 @@ void main()
     Any held94 = dynamic_number_unions_quick::attempt(fn<Any()>::anew(lambda_closure_3{}));
             SNK_KEEP(held94);
             SNK_DROP(dot_1, dot_2, minus_1, shown_1, shown_2, shown_3, shown_4, ov200_scale_1);
-            SNK_DROP(ov250_scale_1, ov250_scale_2); SNK_CHECK_GC(94);
+            SNK_DROP(ov250_scale_1, ov250_scale_2); SNK_CHECK_GC(94); SNK_KEEP(lambda_frame);
     Any held94_2 = dynamic_number_unions_quick::attempt(
             py::in_frame(lambda_frame.make(lambda_closure_5{big})));
             SNK_KEEP(held94_2); SNK_CHECK(94);
-    py::print_in_turn(held94, held94_2);  SNK_DROP(held94, held94_2); SNK_CHECK_GC(94);
+    py::print_in_turn(held94, held94_2);
+            SNK_DROP(held94, held94_2); SNK_CHECK_GC(94); SNK_KEEP(scene_obj);
     Scene* s = py::init_rooted(scene_obj.make());  SNK_CHECK_GC(95);
     // L96: print([s.clear(Vec(0, 0), Vec(x, y)) for x, y in ((1, 2), (0, -1), (-3, 0.5), (5.5, -2),
     //         (1, 0))])

@@ -63,7 +63,7 @@ FORMS = {"headers": "--cxx-modules=off", "modules": "--cxx-modules"}
 # what `snakehead emit cpp --cxx-modules` rejects, by design: a host header that includes the runtime's
 MODULES_REJECTED = {"meter", "host_values", "players", "motion", "cells", "presses", "shared_presses", "bounce", "troupe"}
 
-# the programs with register= in their snakehead.build, which the VM refuses: not of the program, whose HIR
+# the programs with register= in their snakehead.toml, which the VM refuses: not of the program, whose HIR
 # does not say it
 REGISTERED = {"troupe", "roster"}
 
@@ -331,7 +331,7 @@ def images(snakehead: Path, ports: dict[str, list[str]], out: Path, update: bool
 
     def write(doc: Path) -> bool:
         """The compiler's image, if it makes one."""
-        r = run([str(snakehead), "build", "--vm", "-X", "no-opt", "-X", "from-hir", str(doc), "-o", str(doc.with_suffix(".want"))])
+        r = run([str(snakehead), "build", "--vm", "-X", "no-opt", "-X", "host-glue", "-X", "from-hir", str(doc), "-o", str(doc.with_suffix(".want"))])
         if r.returncode != 0 and "not supported by the VM yet" not in r.stderr:
             print(f"FAIL snakehead build --vm {doc.stem}: {r.stderr.strip()}")
         return r.returncode == 0
@@ -436,7 +436,7 @@ def main() -> int:
         r = run([str(args.snakehead), "check", "--cpython-may-diff-warnings=off", file])
         ok &= r.returncode == 0
         print(f"snakehead check: {r.stdout.strip()}{r.stderr.strip()}")
-    r = run([str(args.snakehead), "stubgen", "--check", "--project", str(PORT / "snakehead.build")])
+    r = run([str(args.snakehead), "stubgen", "--check", "--project", str(PORT / "snakehead.toml")])
     ok &= r.returncode == 0
     if r.returncode != 0:
         print(f"stale stub: {r.stdout}{r.stderr}")

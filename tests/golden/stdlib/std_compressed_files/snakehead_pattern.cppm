@@ -109,7 +109,10 @@ Piece* _set(str stuff);
 export namespace snk::snakehead_pattern {
 
 // L181: def has_magic(s: str) -> bool:
-SNK_SMALL bool has_magic(str s);
+inline SNK_SMALL bool has_magic(str s)
+{
+    return s.contains("*") || s.contains("?") || s.contains("[");
+}
 
 // L194: def match_from(names: list[str], i: int, parts: list[Segment], k: int) -> bool:
 bool match_from(list<str> names, Int i, list<Segment*> parts, Int k);

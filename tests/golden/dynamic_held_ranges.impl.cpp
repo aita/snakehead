@@ -203,12 +203,12 @@ Int inner_closure_0::operator()()
 Int closed(Int n)
 {
     SNK_DEF("closed", 47, Int);
-    SNK_ROOTS(n, (py::stack<py::fn_object<fn<Int()>, inner_closure_0>>) inner_frame, (Any) i,
-            (py::dyn::Loop) loop_1);
 
-    py::stack<py::fn_object<fn<Int()>, inner_closure_0>> inner_frame;  SNK_KEEP(inner_frame);
+    py::stack<py::fn_object<fn<Int()>, inner_closure_0>> inner_frame;
+            SNK_ROOTS(n, (py::stack<py::fn_object<fn<Int()>, inner_closure_0>>) inner_frame,
+                    (Any) i, (py::dyn::Loop) loop_1);
     Any r = py::dyn::run(py::dyn::Op(49), "range", {py::box(n)});
-            SNK_DROP(n); SNK_CHECK(48); SNK_GC_WITH(r);
+            SNK_DROP(n); SNK_CHECK(48); SNK_GC_WITH(r); SNK_KEEP(inner_frame);
 
     fn<Int()> inner = py::in_frame(inner_frame.make(inner_closure_0{r}));
     Any i;  SNK_KEEP(i);

@@ -46,24 +46,24 @@ f 171 175 60 strs
 183 65 return f"{a} {b} {c} {d}"
 f 179 185 64 bools
 188 68 def main() -> None:
-210 69 a, b = K(1), K(2)
-213 70 d = {a: 1, b: 2}
-214 71 s = {a, b}
-215 72 xs = [a, b]
-217 73 print(bools(a == b, now(), a != b, now()))
-224 74 print(bools(a in xs, now(), b in d, now()), bools(b in s, now(), a in d, now()))
-237 75 print(ints(d[b], now(), d[a]), ints(now(), d.get(b, 0), now()))
-249 76 print(ints(len(LOG), hash(a), len(LOG)))
-256 77 print(strs(str(a), str(now()), str(b)))
-264 78 print(strs(repr(a), str(len(LOG)), f"{b}"))
-271 79 print(strs(f"{a}", f"{now()}", f"{a!r}"))
-281 80 print(strs("%s" % a, str(now()), "{}".format(b)))
-290 81 print(strs(str(xs), str(now()), str(d)))
-298 82 print(strs(str((a, 1)), str(now()), f"{xs}"))
-306 83 print(now() + d[a] * 100 + now(), len(LOG) - len(str(a)) - len(LOG))
-319 84 print([now(), d[b], now()], (now(), a == a, now(), a == K(1), now()))
-333 85 print(bools(D(a) == D(b), now(), xs == [b, a], now()))
-341 86 print(ints(xs.index(b), now(), xs.count(a)), d.pop(b), now(), len(d))
+197 69 a, b = K(1), K(2)
+199 70 d = {a: 1, b: 2}
+200 71 s = {a, b}
+201 72 xs = [a, b]
+216 73 print(bools(a == b, now(), a != b, now()))
+223 74 print(bools(a in xs, now(), b in d, now()), bools(b in s, now(), a in d, now()))
+236 75 print(ints(d[b], now(), d[a]), ints(now(), d.get(b, 0), now()))
+248 76 print(ints(len(LOG), hash(a), len(LOG)))
+255 77 print(strs(str(a), str(now()), str(b)))
+263 78 print(strs(repr(a), str(len(LOG)), f"{b}"))
+270 79 print(strs(f"{a}", f"{now()}", f"{a!r}"))
+280 80 print(strs("%s" % a, str(now()), "{}".format(b)))
+289 81 print(strs(str(xs), str(now()), str(d)))
+297 82 print(strs(str((a, 1)), str(now()), f"{xs}"))
+305 83 print(now() + d[a] * 100 + now(), len(LOG) - len(str(a)) - len(LOG))
+318 84 print([now(), d[b], now()], (now(), a == a, now(), a == K(1), now()))
+332 85 print(bools(D(a) == D(b), now(), xs == [b, a], now()))
+340 86 print(ints(xs.index(b), now(), xs.count(a)), d.pop(b), now(), len(d))
 351 87 print(F(a) == F(b), now(), {F(a), F(b)} == {F(b)}, now())
 361 88 print(size(LOG), str(a), size(LOG), sep=",")
 366 89 print(now() < d[a] < now(), str(a) + str(b) + str(now()), str(now()) + str(a))

@@ -481,22 +481,11 @@ bool lambda_closure_24::operator()(const Point& left, const Point& right)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<V>) v_obj, (py::stack<V>) v_obj_1, (py::stack<V>) v_obj_2,
-            (py::stack<V>) v_obj_3, (list<V*>) held63, (list<V*>) held63_2, (list<V*>) held63_3,
-            (list<V*>) print_arg0, (V*) print_arg1, (V*) print_arg2, (str) print_text0,
-            (V*) print_arg0_2, (V*) print_arg1_2, (py::shadow::ErasedWide) held, (Int) n_item_1,
-            (Int) n_2, (Int) snk_u_4, (list<Int>) comp, (list<Int>) comp_2,
-            (list<Loud*>) print_arg0_3, (Loud*) print_arg1_3, (Loud*) print_arg2_2,
-            (str) print_text0_2, (list<Int>) comp_3, (Int) snk_u_6, (list<Picky*>) tmp_5,
-            (Picky*) tmp_6, (V*) tmp_7, (list<V*>) fresh_4, (fn<bool(V*, V*)>) snk_u_12,
-            (V*) print_arg0_4, (list<V*>) fresh_5, (fn<bool(V*, V*)>) snk_u_13, (V*) print_arg1_4,
-            (list<Card*>) print_arg0_5, (Card*) print_arg1_5, (fn<bool(Card*, Card*)>) snk_u_14,
-            (Card*) print_arg2_3, (str) print_text0_3, (list<Point>) held94, (Point) held95);
 
-    py::stack<V> v_obj;  SNK_KEEP(v_obj);
-    py::stack<V> v_obj_1;  SNK_KEEP(v_obj_1);
-    py::stack<V> v_obj_2;  SNK_KEEP(v_obj_2);
-    py::stack<V> v_obj_3;  SNK_KEEP(v_obj_3);
+    py::stack<V> v_obj;
+    py::stack<V> v_obj_1;
+    py::stack<V> v_obj_2;
+    py::stack<V> v_obj_3;
 
     sorting_objects::calls = 0;
 
@@ -504,6 +493,19 @@ void snk_h_top()
             list<V*>{py::init(py::make<V>(), 3, "a"), py::init(py::make<V>(), 1, "a"),
             py::init(py::make<V>(), 3, "b"), py::init(py::make<V>(), 2, ""),
             py::init(py::make<V>(), 1, "b")});
+            SNK_ROOTS((py::stack<V>) v_obj, (py::stack<V>) v_obj_1, (py::stack<V>) v_obj_2,
+                    (py::stack<V>) v_obj_3, (list<V*>) held63, (list<V*>) held63_2,
+                    (list<V*>) held63_3, (list<V*>) print_arg0, (V*) print_arg1, (V*) print_arg2,
+                    (str) print_text0, (V*) print_arg0_2, (V*) print_arg1_2,
+                    (py::shadow::ErasedWide) held, (Int) n_item_1, (Int) n_2, (Int) snk_u_4,
+                    (list<Int>) comp, (list<Int>) comp_2, (list<Loud*>) print_arg0_3,
+                    (Loud*) print_arg1_3, (Loud*) print_arg2_2, (str) print_text0_2,
+                    (list<Int>) comp_3, (Int) snk_u_6, (list<Picky*>) tmp_5, (Picky*) tmp_6,
+                    (V*) tmp_7, (list<V*>) fresh_4, (fn<bool(V*, V*)>) snk_u_12, (V*) print_arg0_4,
+                    (list<V*>) fresh_5, (fn<bool(V*, V*)>) snk_u_13, (V*) print_arg1_4,
+                    (list<Card*>) print_arg0_5, (Card*) print_arg1_5,
+                    (fn<bool(Card*, Card*)>) snk_u_14, (Card*) print_arg2_3, (str) print_text0_3,
+                    (list<Point>) held94, (Point) held95);
     // L63: print(sorted(xs), sorted(xs, reverse=True), xs)
     list<V*> held63 = py::sorted_less(sorting_objects::xs, lambda_closure_0{}, false);
             SNK_KEEP(held63); SNK_CHECK_GC(63);
@@ -598,9 +600,10 @@ void snk_h_top()
     str print_text0_2 = value_2;  SNK_KEEP(print_text0_2);
     py::print(print_text0_2, py::text_of(print_arg1_3), py::text_of(print_arg2_2));
             SNK_DROP(print_arg1_3, print_arg2_2, print_text0_2); SNK_CHECK_GC(74);
+            SNK_KEEP(v_obj, v_obj_1);
     // L75: print(V(1) > V(0), V(1) < V(0))
     bool _lt_1 = py::init(v_obj_1.make(), 0, "")->snk_u_ZuZult_Zu(py::init(v_obj.make(), 1, ""));
-            SNK_GC();
+            SNK_GC(); SNK_KEEP(v_obj_2, v_obj_3);
     bool _lt_2 = py::init(v_obj_3.make(), 1, "")->snk_u_ZuZult_Zu(py::init(v_obj_2.make(), 0, ""));
             SNK_GC();
     py::print(_lt_1, _lt_2);  SNK_GC();

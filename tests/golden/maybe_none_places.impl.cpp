@@ -125,18 +125,18 @@ SNK_SMALL void setname(str s)
 void main()
 {
     SNK_DEF("main", 45, void);
-    SNK_ROOTS((py::stack<Sub>) sub_obj, (py::stack<Base>) base_obj, (dict<K*, str>) d, (str) item_1,
-            (str) item_2, (N*) n, (Optional<str>) snk_u, (Optional<str>) value_1, (D*) t,
-            (str) give_1, (str) give_2, (Int) give_3, (str) snk_u_2, (Optional<str>) get_1,
-            (Optional<str>) get_2, (Optional<str>) x);
 
-    py::stack<Sub> sub_obj;  SNK_KEEP(sub_obj);
-    py::stack<Base> base_obj;  SNK_KEEP(base_obj);
+    py::stack<Sub> sub_obj;
+    py::stack<Base> base_obj;
     dict<K*, str> d = dict<K*, str>{
             {py::init_fresh(py::make<K>(), 1, Optional<str>{py::nothing}), "none"},
-            {py::init_fresh(py::make<K>(), 1, Optional<str>{py::some, "a"}), "a"}};  SNK_KEEP(d);
+            {py::init_fresh(py::make<K>(), 1, Optional<str>{py::some, "a"}), "a"}};
     // L47: print(d[K(1, "a")], d[K(1, None)], K(1, None))
     str item_1{};
+            SNK_ROOTS((py::stack<Sub>) sub_obj, (py::stack<Base>) base_obj, d, item_1, (str) item_2,
+                    (N*) n, (Optional<str>) snk_u, (Optional<str>) value_1, (D*) t, (str) give_1,
+                    (str) give_2, (Int) give_3, (str) snk_u_2, (Optional<str>) get_1,
+                    (Optional<str>) get_2, (Optional<str>) x);
     SNK_REQUIRE(d.item(py::init_fresh(py::make<K>(), 1, Optional<str>{py::some, "a"}), item_1), 47);
             SNK_KEEP(item_1); SNK_GC();
     str item_2{};
@@ -177,13 +177,14 @@ void main()
             SNK_DROP(d, give_1, give_2, item_1, item_2, n, snk_u, t); SNK_DROP(value_1); SNK_GC();
             SNK_GC();
     py::print(snk_u_2, py::len(py::not_none(maybe_none_places::NAME)));
-            SNK_DROP(snk_u_2); SNK_CHECK_GC(55);
+            SNK_DROP(snk_u_2); SNK_CHECK_GC(55); SNK_KEEP(sub_obj);
     Base* b = sub_obj.make();  SNK_GC();
     // L57: print(b.get().upper())
     Optional<str> get_1 = b->get();  SNK_KEEP(get_1); SNK_CHECK(57);
     SNK_REQUIRE(py::not_none_attr_ok(get_1, "upper"), 57);
     py::print(py::not_none(get_1).upper());  SNK_DROP(get_1); SNK_CHECK_GC(57);
     SNK_TRY {
+                SNK_KEEP(base_obj);
         // L59: print(Base().get().upper())
         Optional<str> get_2 = base_obj.make()->get();  SNK_KEEP(get_2); SNK_CHECK(59);
         SNK_REQUIRE(py::not_none_attr_ok(get_2, "upper"), 59);  SNK_GC();

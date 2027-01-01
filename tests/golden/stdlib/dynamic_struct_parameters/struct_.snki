@@ -24,4 +24,4 @@ def _items(format: str, buffer: bytes, start: int) -> list[Any]: may raise TypeE
 def _held(buffer: bytearray | bytes) -> bytes: may allocate; escapes buffer
 def unpack_from(format: bytes | str, buffer: bytearray | bytes, offset: Any) -> tuple[Any, ...]: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, Exception, AttributeError, OverflowError, ValueError; may allocate; escapes format, buffer, offset
 def $init() -> None: may allocate
-cpp-interface 1f6766c5806bab7c0a77e606ccf67364
+cpp-interface fc8d3b7e433c1b408edec10203db3ef9

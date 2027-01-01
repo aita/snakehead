@@ -19,21 +19,3 @@ module _dyn_operator;
 
 import snakehead;
 import _dyn_builtins;
-
-namespace snk::_dyn_operator {
-
-namespace py = snakehead;
-using py::Any;
-
-// L44: def is_(a, b, /):
-// Same as a is b.
-SNK_SMALL Any is_(Any a, Any b)
-{
-    SNK_LIB_FRAME(Any);
-
-    // L46: return a is b
-    bool tmp_1 = py::dyn::is_same(a, b);  SNK_CHECK(46);
-    return py::box(tmp_1);
-}
-
-}  // namespace snk::_dyn_operator

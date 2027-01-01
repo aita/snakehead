@@ -80,7 +80,7 @@ Added to it:
 - **`simd[T, N]`**: a value of N lanes, over the vector types of clang and GCC: arithmetic, comparisons
   to masks, `select`, shuffles, `load`/`store` of a `Span`, gathers, reductions, `movemask`. Lanes the
   CPU lacks are split. Under CPython a tuple of N.
-- **`--cpu x86-64-v3 | native | ...`**, `build(cpu=...)` (built; docs/usage.md): the first loop of section 1, proven, goes
+- **`--cpu x86-64-v3 | native | ...`**, `cpu` in `[profile.release]` (built; docs/usage.md): the first loop of section 1, proven, goes
   from 0.050 to 0.036 s. Proposed beside it: `@target("avx2", "avx512f", default)` for one function, compiled once
   per CPU and chosen at start.
 
@@ -116,7 +116,7 @@ def apply_rel32(out: Span[u8], rels: Span[Rela], base: u64) -> None: ...
 ## 6. The collector out of the way
 
 The collector is one for the process, so how it runs is a setting of the build and not of a function (decided):
-`build(gc="auto" | "manual" | "off")`. `manual` collects only at `gc.collect()`; `off` never does, and memory grows until the
+`gc = "auto" | "manual" | "off"` in `[build]`. `manual` collects only at `gc.collect()`; `off` never does, and memory grows until the
 program ends. A function can still promise to allocate nothing (`@noalloc`).
 
 1. **Nothing to collect:** records, spans and `@noalloc`, which is built. A hot path has no safe point in it.

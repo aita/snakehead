@@ -208,16 +208,17 @@ void let_go()
 void main()
 {
     SNK_DEF("main", 52, void);
-    SNK_ROOTS((py::stack<Tool>) tool_obj, (str) ask_1, (str) ask_2, (Int) end_1,
-            (list<::snk::subprocess::CompletedProcess<bytes>*>) comp, (str) value_1,
-            (list<Int>) sizes_1,
-            (
-            std::variant<::snk::subprocess::_snk_class_Popen_bytes*,
-            ::snk::subprocess::_snk_class_Popen_str*>) _snk_new_Popen_1,
-            (::snk::subprocess::_snk_class_Popen_bytes*) p, (std::pair<bytes, bytes>) communicate_1,
-            (bytes) snk_u, (Int) before, (Int) open_files_1);
 
-    py::stack<Tool> tool_obj;  SNK_KEEP(tool_obj);
+    py::stack<Tool> tool_obj;
+            SNK_ROOTS(tool_obj, (str) ask_1, (str) ask_2, (Int) end_1,
+                    (list<::snk::subprocess::CompletedProcess<bytes>*>) comp, (str) value_1,
+                    (list<Int>) sizes_1,
+                    (
+                    std::variant<::snk::subprocess::_snk_class_Popen_bytes*,
+                    ::snk::subprocess::_snk_class_Popen_str*>) _snk_new_Popen_1,
+                    (::snk::subprocess::_snk_class_Popen_bytes*) p,
+                    (std::pair<bytes, bytes>) communicate_1, (bytes) snk_u, (Int) before,
+                    (Int) open_files_1);
     Tool* tool = py::init_rooted(tool_obj.make(), "cat");  SNK_CHECK_GC(53);
     // L54: print(tool.ask("one"), tool.ask("two"), tool.end())
     str ask_1 = tool->ask("one");  SNK_KEEP(ask_1); SNK_CHECK(54);

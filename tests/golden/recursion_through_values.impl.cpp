@@ -160,9 +160,8 @@ void go_closure_4::operator()(Int k)
 void wrap(fn<void(Int)> f, Int n)
 {
     SNK_DEF("wrap", 62, void);
-    SNK_ROOTS((py::stack<py::fn_object<fn<void(Int)>, go_closure_4>>) go_frame);
 
-    py::stack<py::fn_object<fn<void(Int)>, go_closure_4>> go_frame;  SNK_KEEP(go_frame);
+    py::stack<py::fn_object<fn<void(Int)>, go_closure_4>> go_frame;  SNK_ROOTS(go_frame);
     fn<void(Int)> go = py::in_frame(go_frame.make(go_closure_4{f}));
     recursion_through_values::apply(go, n);  SNK_CHECK(65);
 }

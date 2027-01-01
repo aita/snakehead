@@ -47,14 +47,14 @@ std::tuple<Int, Int, bool, Int> f(B* o)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<B>) b_obj, (std::tuple<Int, Int, bool, Int>) f_1);
 
-    py::stack<B> b_obj;  SNK_KEEP(b_obj);
-
+    py::stack<B> b_obj;  SNK_ROOTS((py::stack<B>) b_obj, (std::tuple<Int, Int, bool, Int>) f_1);
     // L26: print(f(B()), f(C()), B().w())
+
     std::tuple<Int, Int, bool, Int> f_1 = dynamic_generic_base::f(py::make<B>());
             SNK_KEEP(f_1); SNK_CHECK(26);
-    std::tuple<Int, Int, bool, Int> f_2 = dynamic_generic_base::f(py::make<C>());  SNK_CHECK(26);
+    std::tuple<Int, Int, bool, Int> f_2 = dynamic_generic_base::f(py::make<C>());
+            SNK_CHECK(26); SNK_KEEP(b_obj);
     Int w_1 = b_obj.make()->w();  SNK_CHECK(26); SNK_GC_WITH(f_2, w_1);
     py::print(f_1, f_2, w_1);  SNK_DROP(f_1); SNK_CHECK_GC(26);
 }

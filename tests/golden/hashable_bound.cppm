@@ -317,8 +317,8 @@ template <class T> dict<T, Int> ranks(list<T> xs)
     list<T> tmp_1 = py::sorted_less(xs, lambda_closure_0<T>{}, false);
             SNK_CHECK(69); SNK_GC_WITH(tmp_1);
     for (T counted69_29 : tmp_1) {  SNK_GC_WITH(tmp_1, counted69_29); SNK_POLL(69);
-        auto held = std::pair<Int, T>{count69_29, counted69_29};
-        auto& [i, x] = held;
+        Int i = py::small(count69_29);
+        T x = counted69_29;
         count69_29 += 1;
         comp.set(x, i);  SNK_CHECK(69);
     }

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
-"""build(host_shares=True): what a host has to say before threads of its own use a program's objects (docs/hosts.md); and
-build(host_enters=True), which one says that breaks its word (tests/hosts/enters, whose right use tests/corpus_test.py runs).
+"""shares = true in [host]: what a host has to say before threads of its own use a program's objects (docs/hosts.md); and
+enters = true in [host], which one says that breaks its word (tests/hosts/enters, whose right use tests/corpus_test.py runs).
 
     python tests/host_shares_test.py [--snakehead PATH]
 
@@ -23,7 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 HOST = ROOT / "tests" / "hosts" / "shares"
 ENTERS = ROOT / "tests" / "hosts" / "enters"
-WORD = "build(host_shares=True)"
+WORD = 'shares = true in [host]'
 
 # the host's macro, the word said or not: how far it comes ("build": the build's error), and a text it has to give
 CASES: dict[str, tuple[str, bool, str, list[str]]] = {
@@ -82,9 +82,9 @@ def main() -> int:
     def one(case: tuple[str, tuple[str, bool, str, list[str]]]) -> str | None:
         name, (macro, said, how, texts) = case
         with tempfile.TemporaryDirectory() as tmp:
-            project = Path(tmp) / "snakehead.build"
+            project = Path(tmp) / "snakehead.toml"
             project.write_text(
-                f"build(main={str(HOST / 'shares_run.cpp')!r}, defines=[{macro!r}]{', host_shares=True' if said else ''})\n", encoding="utf-8"
+                f"[host]\nmain = '{HOST / 'shares_run.cpp'}'\ndefines = ['{macro}']\n{'shares = true' if said else ''}\n", encoding="utf-8"
             )
             b = subprocess.run(
                 [a.snakehead, "build", str(HOST / "shares.py"), "--project", str(project), "--cxx-modules", "--build-dir", tmp], capture_output=True, text=True
@@ -100,13 +100,13 @@ def main() -> int:
 
     def outside() -> str | None:
         with tempfile.TemporaryDirectory() as tmp:
-            project = Path(tmp) / "snakehead.build"
-            project.write_text(f"build(main={str(ENTERS / 'enters_run.cpp')!r}, defines=['OUTSIDE'], host_enters=True)\n", encoding="utf-8")
+            project = Path(tmp) / "snakehead.toml"
+            project.write_text(f"[host]\nmain = '{ENTERS / 'enters_run.cpp'}'\ndefines = ['OUTSIDE']\nenters = true\n", encoding="utf-8")
             b = subprocess.run([a.snakehead, "build", str(ENTERS / "enters.py"), "--project", str(project), "--cxx-modules", "--build-dir", tmp], capture_output=True, text=True)
             if b.returncode != 0:
                 return f"outside its entries: not built\n{b.stderr[-1500:]}"
             r = subprocess.run([b.stdout.splitlines()[-1]], capture_output=True, text=True, timeout=120)
-        return None if r.returncode != 0 and "build(host_enters=True) uses a list outside its entries" in r.stderr else f"outside its entries: exit {r.returncode}\n{r.stderr[-1500:]}"
+        return None if r.returncode != 0 and "enters = true in [host] uses a list outside its entries" in r.stderr else f"outside its entries: exit {r.returncode}\n{r.stderr[-1500:]}"
 
     with ThreadPoolExecutor(max(1, (os.cpu_count() or 2) // 2)) as pool:
         broken = pool.submit(outside)

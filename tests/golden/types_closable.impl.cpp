@@ -98,14 +98,14 @@ void close_all(list<::snk::_snakehead_protocols::Closable*> xs)
 void main()
 {
     SNK_DEF("main", 75, void);
-    SNK_ROOTS((py::stack<Owner>) owner_obj, (py::stack<Greeter_of<Loud*>>) greeter_of_obj,
-            (::snk::io::StringIO*) s, (::snk::io::BytesIO*) b, (Int) size_1, (Int) size_2,
-            (str) read_1, (::snk::io::StringIO*) rewound_1, (str) read_2,
-            (::snk::io::BytesIO*) rewound_2, (Tape*) t, (Tape*) rewound_3, (Door*) d, (str) greet_1,
-            (str) greet_2);
 
-    py::stack<Owner> owner_obj;  SNK_KEEP(owner_obj);
-    py::stack<Greeter_of<Loud*>> greeter_of_obj;  SNK_KEEP(greeter_of_obj);
+    py::stack<Owner> owner_obj;
+    py::stack<Greeter_of<Loud*>> greeter_of_obj;
+            SNK_ROOTS((py::stack<Owner>) owner_obj, (py::stack<Greeter_of<Loud*>>) greeter_of_obj,
+                    (::snk::io::StringIO*) s, (::snk::io::BytesIO*) b, (Int) size_1, (Int) size_2,
+                    (str) read_1, (::snk::io::StringIO*) rewound_1, (str) read_2,
+                    (::snk::io::BytesIO*) rewound_2, (Tape*) t, (Tape*) rewound_3, (Door*) d,
+                    (str) greet_1, (str) greet_2);
     ::snk::io::StringIO* s = py::init_rooted(py::make<::snk::io::StringIO>(),
             Optional<str>{py::some, "some text"}, Optional<str>{py::some, "\n"});
             SNK_KEEP(s); SNK_CHECK(76);
@@ -144,10 +144,10 @@ void main()
     bool snk_u = d->shut;
     bool closed_1 = s->closed();  SNK_DROP(s); SNK_CHECK(85);
     bool closed_2 = b->closed();  SNK_DROP(b); SNK_CHECK(85);
-    py::print(snk_u, closed_1, closed_2);  SNK_GC();
+    py::print(snk_u, closed_1, closed_2);  SNK_GC(); SNK_KEEP(owner_obj);
     py::init(owner_obj.make(),
             py::make<::snk::_snakehead_protocols::Closable_of<Door*>>(d))->held->close();
-            SNK_DROP(d); SNK_CHECK_GC(86);
+            SNK_DROP(d); SNK_CHECK_GC(86); SNK_KEEP(greeter_of_obj);
     Greeter* g = greeter_of_obj.make(py::make<Loud>());  SNK_GC();
     // L88: print(g.greet(), g.greet("me"), g.greet(times=2))
     str greet_1 = g->greet("you", 1);  SNK_KEEP(greet_1); SNK_CHECK(88);

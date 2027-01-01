@@ -168,10 +168,9 @@ template <class T> SNK_SMALL void Box<T>::init_(T v)
 template <class T> list<T> Box<T>::get(Int n)
 {
     SNK_DEF("get", 43, list<T>);
-    SNK_ROOTS((py::stack<py::fn_object<fn<list<T>(Int)>, rep_closure_5<T>>>) rep_frame,
-            (list<T>) result_1);
 
-    py::stack<py::fn_object<fn<list<T>(Int)>, rep_closure_5<T>>> rep_frame;  SNK_KEEP(rep_frame);
+    py::stack<py::fn_object<fn<list<T>(Int)>, rep_closure_5<T>>> rep_frame;
+            SNK_ROOTS(rep_frame, (list<T>) result_1);
     fn<list<T>(Int)> rep = py::in_frame(rep_frame.make(rep_closure_5<T>{this, n}));
 
     // L47: return rep() + rep(1)

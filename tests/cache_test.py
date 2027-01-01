@@ -775,11 +775,11 @@ def main() -> int:
         failed += 1
         print(f"FAIL -j 3 printed {parallel}, -j 1 {serial}")
     # the project's defines= are part of every key: another list compiles the program's files again
-    project = work / "defines.build"
+    project = work / "defines.toml"
     with_project = [*form, "--project", str(project)]
     for what, defines, again in (("a build with defines=", '"CACHE_TEST=1"', True), ("the same defines=", '"CACHE_TEST=1"', False),
                                  ("another define", '"CACHE_TEST=2"', True), ("no define", "", True)):
-        project.write_text(f"build(defines=[{defines}])\n", encoding="utf-8")
+        project.write_text(f"[host]\ndefines = [{defines}]\n", encoding="utf-8")
         compiled, linked, exe, elapsed = build(args.snakehead, args.cc, chain_app, work / "build-defines", env, with_project)
         rows.append(f"| {what} | {', '.join(sorted(compiled)) or 'nothing'} | {'yes' if linked else 'no'} | {elapsed:.2f} |")
         # the runtime aside: the header form precompiles its headers once per list of defines

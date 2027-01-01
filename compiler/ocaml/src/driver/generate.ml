@@ -17,8 +17,8 @@ type generated = {
       (** each unit's C++ name, header and source, each after the ones it includes (the header
           form): a module's; an import cycle's header, without a source; a member's forwarding
           header, with the member's source *)
-  main_cpp : string option;  (** none when snakehead.build names a hand-written main *)
-  register_cpp : string option;  (** the record of functions and classes for a host (build(register=...)) *)
+  main_cpp : string option;  (** none when snakehead.toml names a hand-written main *)
+  register_cpp : string option;  (** the record of functions and classes for a host (modules in [exports]) *)
   smap : string;
   header_dirs : string list;  (** directories of the host headers the modules include *)
   summaries : (string * string) list;  (** each module's interface summary (Summary) *)
@@ -54,9 +54,9 @@ let contains text part =
 let is_module_interface f = Filename.check_suffix f ".cppm" || Filename.check_suffix f ".ixx"
 
 (* The header form includes the runtime and the hosts as headers: a host given as a C++ module
-   (__cpp_module__, or a module interface in sources(...)) needs the module build. *)
+   (__cpp_module__, or a module interface in sources in [host]) needs the module build. *)
 let check_no_module_hosts (project : Semantic.Project.t) (p : Hir.program) =
-  let fail what = failwith (what ^ " is a C++ module: the header form (the default, build(cxx_modules=False), \
+  let fail what = failwith (what ^ " is a C++ module: the header form (the default, cxx-modules = false in [build], \
                             or --cc gcc) needs its host API as a header (__cpp_header__)") in
   List.iter (fun (m : Hir.module_) ->
       List.iter (function Hir.HostModule n -> fail ("the host API " ^ n ^ " that " ^ m.file ^ " imports") | Hir.HostHeader _ -> ())

@@ -142,13 +142,13 @@ Int lambda_closure_0::operator()(Int x)
 void main()
 {
     SNK_DEF("main", 53, void);
-    SNK_ROOTS((py::stack<Box>) box_obj, (list<Int>) lines_1, (list<Int>) lines_2,
-            (list<Int>) lines_3, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
-            (Int) i_big_1, (list<Int>) lines_4, (list<Int>) lines_5, (list<Int>) lines_6,
-            (BaseException*) ctx, (list<Int>) lines_7, (fn<Int(Int)>) f, (list<Int>) lines_8,
-            (list<Int>) lines_9, (ValueError*) e2);
 
-    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
+    py::stack<Box> box_obj;
+            SNK_ROOTS(box_obj, (list<Int>) lines_1, (list<Int>) lines_2, (list<Int>) lines_3,
+                    (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (list<Int>) lines_4, (list<Int>) lines_5, (list<Int>) lines_6,
+                    (BaseException*) ctx, (list<Int>) lines_7, (fn<Int(Int)>) f,
+                    (list<Int>) lines_8, (list<Int>) lines_9, (ValueError*) e2);
     Box* b = py::init(box_obj.make(), 1);  SNK_GC();
     SNK_TRY {
         b->twice(5);  SNK_CHECK(56);

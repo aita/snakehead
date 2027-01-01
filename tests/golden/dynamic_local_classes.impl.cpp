@@ -233,11 +233,11 @@ Any Outer::points()
 {
     SNK_DEF("points", 93, Any);
 
-    auto held = std::pair<snk_u_OuterZppointsZpZflocalsZgZpP*, snk_u_OuterZppointsZpZflocalsZgZpP*>{
-            py::init(py::make<snk_u_OuterZppointsZpZflocalsZgZpP>(), 1, list<Any>::to_fill(), 3),
-            py::init(py::make<snk_u_OuterZppointsZpZflocalsZgZpP>(), 2, list<Any>::to_fill(), 3)};
-    auto& [p, q] = held;
-    p->tags.append(py::box(str("p")));  SNK_CHECK(101); SNK_GC_WITH(held);
+    snk_u_OuterZppointsZpZflocalsZgZpP* p =
+            py::init(py::make<snk_u_OuterZppointsZpZflocalsZgZpP>(), 1, list<Any>::to_fill(), 3);
+    snk_u_OuterZppointsZpZflocalsZgZpP* q =
+            py::init(py::make<snk_u_OuterZppointsZpZflocalsZgZpP>(), 2, list<Any>::to_fill(), 3);
+    p->tags.append(py::box(str("p")));  SNK_CHECK(101); SNK_GC_WITH(p, q);
     return py::box(std::pair<Any, Any>{py::box(p), py::box(q)});
 }
 
@@ -371,18 +371,17 @@ Generator<Any, Any, Any>* snk_u_walkZpZflocalsZgZpNode::snk_u_ZuZuiter_Zu()
 std::tuple<snk_u_simpleZpZflocalsZgZpC*, Any, Any, str, str, bool, bool> simple(Int n)
 {
     SNK_DEF("simple", 13, std::tuple<snk_u_simpleZpZflocalsZgZpC*, Any, Any, str, str, bool, bool>);
-    SNK_ROOTS(n, (py::stack<snk_u_simpleZpZflocalsZgZpC>) c_obj, (snk_u_simpleZpZflocalsZgZpC*) c,
-            (Any) tmp_1);
 
-    py::stack<snk_u_simpleZpZflocalsZgZpC> c_obj;  SNK_KEEP(c_obj);
+    py::stack<snk_u_simpleZpZflocalsZgZpC> c_obj;
 
     snk_u_simpleZpZflocalsZgZpC* c = py::init(py::make<snk_u_simpleZpZflocalsZgZpC>(), py::box(n));
-            SNK_KEEP(c); SNK_GC();
+            SNK_GC_WITH(n, c);
+            SNK_ROOTS(n, (py::stack<snk_u_simpleZpZflocalsZgZpC>) c_obj, c, (Any) tmp_1);
     // L29: return c, c.twice().a, C.kind, C.__name__, C.__qualname__, c == C(n), C(1) == 1
     snk_u_simpleZpZflocalsZgZpC* twice_1 = c->twice();  SNK_CHECK(29);
     Any tmp_1 = twice_1->a;  SNK_KEEP(tmp_1);
     bool eq_1 = c->eq_(py::box(py::init(py::make<snk_u_simpleZpZflocalsZgZpC>(), py::box(n))));
-            SNK_DROP(n); SNK_CHECK_GC(29);
+            SNK_DROP(n); SNK_CHECK_GC(29); SNK_KEEP(c_obj);
     snk_u_simpleZpZflocalsZgZpC* part_compared_0 = py::init(c_obj.make(), py::box(Int(1)));
             SNK_GC();
     std::int64_t part_compared_1 = 1;
@@ -573,6 +572,9 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     static constinit const py::dyn::Site site_qualname_1{"__qualname__"};
+    py::stack<Outer> outer_obj;
+    static constinit const py::dyn::Site site_qualname_2{"__qualname__"};
+    static constinit const py::dyn::Site site_name_1{"name"};
             SNK_ROOTS((py::stack<Outer>) outer_obj,
                     (
                     std::tuple<snk_u_simpleZpZflocalsZgZpC*, Any, Any, str, str, bool,
@@ -585,9 +587,6 @@ void snk_h_top()
                     (Any) zero_1, (Any) held106_2, (Any) cls_1, (Any) held106_3, (Any) items_2,
                     (Any) tmp_18, (Any) held106_4, (Any) zero_2, (Any) cls_2, (Any) cls_3,
                     (Any) points_1, (Any) p_1, (Any) q_1);
-    py::stack<Outer> outer_obj;  SNK_KEEP(outer_obj);
-    static constinit const py::dyn::Site site_qualname_2{"__qualname__"};
-    static constinit const py::dyn::Site site_name_1{"name"};
 
     ::snk::copy::snk_h_init();
     ::snk::_dyn_vars::snk_h_init();  SNK_CHECK(0);
@@ -651,8 +650,9 @@ void snk_h_top()
     dynamic_local_classes::snk_u_Zudyncls_OuterZpmakeZpZflocalsZgZpItemZd_ZuZuslots_Zu =
             py::stored_global<Any>(py::box(std::tuple<Any>{py::box(str("v"))}));  SNK_GC();
     dynamic_local_classes::snk_h_set_Zudyncls_OuterZpmakeZpZflocalsZgZpItemZd_ZuZuslots_Zu = true;
-
+            SNK_KEEP(outer_obj);
     // L105: items, zero, cls = Outer().make("ab")
+
     Any make_1 = outer_obj.make()->make(py::box(str("ab")));  SNK_KEEP(make_1); SNK_CHECK_GC(105);
     std::tuple<Any, Any, Any> values_1 =
             [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),

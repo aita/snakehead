@@ -505,7 +505,17 @@ SNK_SMALL str fspath(std::variant<PathLike*, str> path);
 
 // L53: def taken(n: int) -> bytes:
 // The n bytes the last call of the system left.
-SNK_SMALL bytes taken(Int n);
+inline SNK_SMALL bytes taken(Int n)
+{
+    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), n);
+
+    // L55: return ffi.buffer(lib.sys_data(), n)[:]
+    py::ffi::CData* sys_data_1 = py::host_call_allocating(ffi_fn_snakehead_system_sys_data_);
+            SNK_CHECK(55);
+    py::ffi::Buffer* tmp_1 = py::ffi::buffer(sys_data_1, n);  SNK_DROP(n); SNK_CHECK(55);
+    bytes tmp_2 = py::ffi::buffer_bytes(tmp_1);  SNK_CHECK(55);
+    return tmp_2;
+}
 
 }  // namespace snk::snakehead_files
 
@@ -529,6 +539,23 @@ bytes encode_path(str path);
 
 // L91: def decode_name(name: bytes) -> str:
 // A name the system gave: encode_path's other way.
-SNK_SMALL str decode_name(bytes name);
+inline SNK_SMALL str decode_name(bytes name)
+{
+    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), name, (Int) sys_is_windows_1);
+
+    // L93: if lib.sys_is_windows():
+    //          return name.decode("utf-8", "surrogatepass")
+    Int sys_is_windows_1 = py::ffi::int_result(
+            py::host_call(ffi_fn_snakehead_system_sys_is_windows_));
+            SNK_KEEP(sys_is_windows_1); SNK_CHECK(93);
+    if (sys_is_windows_1 != 0) {
+        // L94: return name.decode("utf-8", "surrogatepass")
+        str tmp_1 = name.decode_named("utf-8", "surrogatepass");  SNK_CHECK(94);
+        return tmp_1;
+    }
+    // L95: return name.decode("utf-8", "surrogateescape")
+    str tmp_2 = name.decode_named("utf-8", "surrogateescape");  SNK_CHECK(95);
+    return tmp_2;
+}
 
 }  // namespace snk::snakehead_files

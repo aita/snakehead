@@ -151,35 +151,35 @@ f 723 730 197 <lambda>
 732 198 attempt(lambda: NoKeyword.from_fahrenheit(1.0))
 f 733 740 198 <lambda>
 743 189 def main() -> None:
-773 190 print(Temperature.to_celsius(212.0), Temperature.names(3), Temperature.names(2, sep="-"))
-779 191 t = Temperature.from_fahrenheit(50.0)
-782 192 print(t.show(), t.to_celsius(32.0))
-786 193 for x in [Temperature.zero(), Reading.zero(), Reading.from_fahrenheit(50.0)]:
-795 194 print(x.show(), x.zero().show(), type(x).__name__)
-803 195 print([m.label for m in Temperature.many(3)], [m.show() for m in Reading.many(2)])
-818 196 attempt(Strict.zero)
-820 197 attempt(lambda: Strict.from_fahrenheit(1.0))
-821 198 attempt(lambda: NoKeyword.from_fahrenheit(1.0))
-822 199 attempt(NoKeyword.zero)
-824 200 attempt(Reading.zero)
-828 202 shapes: list[Shape] = [Shape(), Square(), Unit(), Unit.build(), Shape.build()]
-835 203 for s in shapes:
-837 204 print(s.about(), type(s).build().kind())
-844 205 print(Shape.describe("x "), Square.describe("x "), Unit.describe("x "))
-854 207 print(Point.origin(), Point.on_axis(4), Point3.origin(), Point3.on_axis(5))
-872 208 print(len(Point.on_axis(1).tags), len(Point.on_axis(1).tags), Point.dist(Point(1), Point(2, 3)))
-880 209 print(Vec.unit(), Vec.unit().norm2(), Vec.dot(Vec(1.0, 2.0), Vec(3.0, 4.0)))
-884 211 print(Counter(-3).start, Counter(3).step, Sub(5).start, Sub(5).step)
-893 212 print([v for v in Counter.upto(5)], [v for v in Sub(1).upto(3)])
-l 907 911
-l 912 913
-916 213 print([v for v in Counter.named(2)], [v for v in Sub.named(2)])
-937 215 print(apply(Counter.clamp, -4), apply(Counter(1).clamp, 4))
-945 216 maker = Shape.build
-948 217 print(maker().about())
-951 218 try:
-953 219 raise EmptyInput.at(12)
-l 952 956
-958 221 print(type(e).__name__, e, e.code(), ParseError.code())
-l 957 963
-f 744 964 189 main
+756 190 print(Temperature.to_celsius(212.0), Temperature.names(3), Temperature.names(2, sep="-"))
+781 191 t = Temperature.from_fahrenheit(50.0)
+784 192 print(t.show(), t.to_celsius(32.0))
+788 193 for x in [Temperature.zero(), Reading.zero(), Reading.from_fahrenheit(50.0)]:
+797 194 print(x.show(), x.zero().show(), type(x).__name__)
+805 195 print([m.label for m in Temperature.many(3)], [m.show() for m in Reading.many(2)])
+820 196 attempt(Strict.zero)
+822 197 attempt(lambda: Strict.from_fahrenheit(1.0))
+823 198 attempt(lambda: NoKeyword.from_fahrenheit(1.0))
+824 199 attempt(NoKeyword.zero)
+826 200 attempt(Reading.zero)
+830 202 shapes: list[Shape] = [Shape(), Square(), Unit(), Unit.build(), Shape.build()]
+837 203 for s in shapes:
+839 204 print(s.about(), type(s).build().kind())
+846 205 print(Shape.describe("x "), Square.describe("x "), Unit.describe("x "))
+856 207 print(Point.origin(), Point.on_axis(4), Point3.origin(), Point3.on_axis(5))
+874 208 print(len(Point.on_axis(1).tags), len(Point.on_axis(1).tags), Point.dist(Point(1), Point(2, 3)))
+882 209 print(Vec.unit(), Vec.unit().norm2(), Vec.dot(Vec(1.0, 2.0), Vec(3.0, 4.0)))
+886 211 print(Counter(-3).start, Counter(3).step, Sub(5).start, Sub(5).step)
+895 212 print([v for v in Counter.upto(5)], [v for v in Sub(1).upto(3)])
+l 909 913
+l 914 915
+918 213 print([v for v in Counter.named(2)], [v for v in Sub.named(2)])
+939 215 print(apply(Counter.clamp, -4), apply(Counter(1).clamp, 4))
+947 216 maker = Shape.build
+950 217 print(maker().about())
+953 218 try:
+955 219 raise EmptyInput.at(12)
+l 954 958
+960 221 print(type(e).__name__, e, e.code(), ParseError.code())
+l 959 965
+f 744 966 189 main

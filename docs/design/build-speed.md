@@ -639,7 +639,7 @@ in every profile.
 The questions this note asked, answered one by one:
 
 1. **The default profile: `dev`.** `snakehead build` and `snakehead run` build `dev`, and `--release`
-   (and `build(release=True)` in snakehead.build) is the optimised build, as with cargo. The timing
+   (and `profile = "release"` in `[build]` of snakehead.toml) is the optimised build, as with cargo. The timing
    tools pass `--release`.
 2. **The `release` form: S2's split in both profiles, with link-time optimisation in
    `release`** (ThinLTO with clang, `/GL /LTCG` with MSVC) to inline across modules. The cache,

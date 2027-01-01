@@ -40,4 +40,4 @@ def powers_gen(k: int) -> Iterator[int]: generator; may raise KeyboardInterrupt,
 def gen_gen9(n: int) -> Iterator[int]: generator; may raise ZeroDivisionError, KeyboardInterrupt, RecursionError; noalloc; escapes n
 def $init() -> None: may raise BaseException, ValueError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate
 def $start() -> None: may raise BaseException, ValueError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate
-cpp-interface 2d9d932e711932c89a257b96151e4338
+cpp-interface cc30e8e053ebb364147debb225b860cb

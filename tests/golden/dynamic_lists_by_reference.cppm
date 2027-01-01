@@ -105,6 +105,7 @@ void snk_h_ov300_all_ways(list<str> l, str v);
 
 // L72: lambda v:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Int operator()(Int v);
 
     void trace_fields(py::Tracer&) const;
@@ -112,6 +113,7 @@ struct lambda_closure_0 {
 
 // L70: def srt(l):
 struct srt_closure_1 {
+    static constexpr bool made_anew = true;
     void operator()(list<Int> l);
 
     void trace_fields(py::Tracer&) const;
@@ -119,6 +121,7 @@ struct srt_closure_1 {
 
 // L77: def walk(l):
 struct walk_closure_2 {
+    static constexpr bool made_anew = true;
     Int operator()(list<Int> l);
 
     void trace_fields(py::Tracer&) const;
@@ -126,6 +129,7 @@ struct walk_closure_2 {
 
 // L87: def back(l):
 struct back_closure_3 {
+    static constexpr bool made_anew = true;
     std::tuple<list<Int>, Int, Int, list<Int>, list<Int>, list<Int>, list<Int>, list<Int>,
             tuple_of<Int>, list<std::pair<Int, Int>>> operator()(list<Int> l);
 
@@ -134,6 +138,7 @@ struct back_closure_3 {
 
 // L103: def clear(l):
 struct clear_closure_4 {
+    static constexpr bool made_anew = true;
     void operator()(list<Int> l);
 
     void trace_fields(py::Tracer&) const;

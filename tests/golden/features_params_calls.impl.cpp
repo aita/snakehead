@@ -173,11 +173,9 @@ Int outer(Int n)
 {
     SNK_DEF("outer", 60, Int);
 
+    py::stack<py::fn_object<fn<Int(Int)>, inner_closure_3>> inner_frame;
     py::Cell<Int>* acc = py::make<py::Cell<Int>>();
-            SNK_ROOTS(acc, (py::stack<py::fn_object<fn<Int(Int)>, inner_closure_3>>) inner_frame,
-                    (py::shadow::ErasedWide) held, (Int) i);
-    py::stack<py::fn_object<fn<Int(Int)>, inner_closure_3>> inner_frame;  SNK_KEEP(inner_frame);
-    acc->value = 0;
+    acc->value = 0;  SNK_ROOTS(inner_frame, acc, (py::shadow::ErasedWide) held, (Int) i);
 
     fn<Int(Int)> inner = py::in_frame(inner_frame.make(inner_closure_3{acc, n}));
 
@@ -260,9 +258,8 @@ Int deep_closure_6::operator()(Int y)
 Int nested_closure_7::operator()(Int x)
 {
     SNK_DEF("nested", 132, Int);
-    SNK_ROOTS((py::stack<py::fn_object<fn<Int(Int)>, deep_closure_6>>) deep_frame);
 
-    py::stack<py::fn_object<fn<Int(Int)>, deep_closure_6>> deep_frame;  SNK_KEEP(deep_frame);
+    py::stack<py::fn_object<fn<Int(Int)>, deep_closure_6>> deep_frame;  SNK_ROOTS(deep_frame);
     fn<Int(Int)> deep = py::in_frame(deep_frame.make(deep_closure_6{x}));
     // L135: return deep(10)
     Int result_1 = deep(Int(10));  SNK_CHECK(135); SNK_GC_WITH(result_1);
@@ -283,21 +280,21 @@ Int lambda_closure_9::operator()(Int a, Int b)
 void main()
 {
     SNK_DEF("main", 111, void);
-    SNK_ROOTS((py::stack<Greeter>) greeter_obj, (Int) sum_all_1, (Int) sum_all_2, (Int) sum_all_3,
-            (Int) sum_all_4, (str) tag_1, (str) tag_2, (str) tag_3, (str) divide_1, (str) divide_2,
-            (fn<Int(Int)>) c, (Int) result_1, (Int) result_2, (Int) result_3,
-            (fn<Int(Int)>) make_counter_1, (fn<Int(Int)>) add5, (Int) result_5,
-            (fn<Int(Int)>) compose_1, (Int) outer_1, (Int) fact_1, (str) greet_1, (Plain*) p,
-            (fn<Int(Int)>) method, (Int) result_7, (list<Int>) apply_1, (Int) order_1,
-            (Int) order_2, (fn<Int(Int)>) nested, (fn<Int(Int)>) f, (fn<Int(Int, Int)>) mul,
-            (Int) result_9);
 
-    py::stack<Greeter> greeter_obj;  SNK_KEEP(greeter_obj);
+    py::stack<Greeter> greeter_obj;
     // L112: print(bump(), bump(2), COUNTER, bump())
     Int bump_1 = features_params_calls::bump(1);
     Int bump_2 = features_params_calls::bump(2);
     Int snk_u = features_params_calls::COUNTER;
     Int bump_3 = features_params_calls::bump(1);
+            SNK_ROOTS((py::stack<Greeter>) greeter_obj, (Int) sum_all_1, (Int) sum_all_2,
+                    (Int) sum_all_3, (Int) sum_all_4, (str) tag_1, (str) tag_2, (str) tag_3,
+                    (str) divide_1, (str) divide_2, (fn<Int(Int)>) c, (Int) result_1,
+                    (Int) result_2, (Int) result_3, (fn<Int(Int)>) make_counter_1,
+                    (fn<Int(Int)>) add5, (Int) result_5, (fn<Int(Int)>) compose_1, (Int) outer_1,
+                    (Int) fact_1, (str) greet_1, (Plain*) p, (fn<Int(Int)>) method, (Int) result_7,
+                    (list<Int>) apply_1, (Int) order_1, (Int) order_2, (fn<Int(Int)>) nested,
+                    (fn<Int(Int)>) f, (fn<Int(Int, Int)>) mul, (Int) result_9);
     py::print(bump_1, bump_2, snk_u, bump_3);  SNK_CHECK_GC(112);
     // L113: print(set_label("new"), LABEL)
     str set_label_1 = features_params_calls::set_label("new");
@@ -355,7 +352,7 @@ void main()
     Int fact_1 = features_params_calls::fact(5);  SNK_KEEP(fact_1); SNK_CHECK(121);
     py::print(outer_1, fact_1, features_params_calls::defaults(3, 10, -1),
             features_params_calls::defaults(3, 10, 0), features_params_calls::defaults(3, 2, -1));
-            SNK_CHECK_GC(121);
+            SNK_CHECK_GC(121); SNK_KEEP(greeter_obj);
     Greeter* g = py::init(greeter_obj.make(), "hello");  SNK_GC();
     // L123: print(g.greet("bob"), g.greet("bo", loud=True))
     str greet_1 = g->greet("bob", false);  SNK_KEEP(greet_1); SNK_CHECK(123);

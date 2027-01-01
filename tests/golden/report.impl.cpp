@@ -4,7 +4,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// A program of two modules against a host API (snakehead.build's stub, found upward from it).
+// A program of two modules against a host API (snakehead.toml's stub, found upward from it).
 module;
 
 #include <cstdint>
@@ -27,10 +27,9 @@ constexpr const char* snk_file_ = "report.py";
 void main()
 {
     SNK_DEF("main", 6, void);
-    SNK_ROOTS((py::stack<::snk::totals::Tally>) tally_obj, (Int) add_all_1, (Int) add_all_2,
-            (Int) snk_u, (str) label_1);
 
-    py::stack<::snk::totals::Tally> tally_obj;  SNK_KEEP(tally_obj);
+    py::stack<::snk::totals::Tally> tally_obj;
+            SNK_ROOTS(tally_obj, (Int) add_all_1, (Int) add_all_2, (Int) snk_u, (str) label_1);
     ::snk::totals::Tally* t = py::init(tally_obj.make(), "report");  SNK_GC();
     // L8: print(t.add_all([1, 2, 3]), t.add_all([10]), t.added, total())
     Int add_all_1 = t->add_all(list<Int>{1, 2, 3});  SNK_KEEP(add_all_1); SNK_CHECK(8);

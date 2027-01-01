@@ -84,8 +84,8 @@ Int move_fields(list<Node*> nodes, Int rounds)
     std::int64_t n = py::len(nodes).value();
     Node* node = nullptr;
             SNK_ROOTS(nodes, rounds, node, (Node*) node_item_1, (Int) r_from_1, (Int) r_to_1,
-                    (py::RangeLoop<true>) r_range_1, (Int) r_big_1, (py::shadow::ErasedWide) held_2,
-                    (py::shadow::ErasedWide) held_5, (Int) total, (Node*) node_item_2);
+                    (py::RangeLoop<true>) r_range_1, (Int) r_big_1, (Node*) a, (Node*) b,
+                    (Int) total, (Node*) node_item_2);
     for (Node* node_item_1 : nodes) {  SNK_KEEP(node_item_1); SNK_GC();
         node = node_item_1;  SNK_KEEP(node); SNK_POLL(22);
         // L23: node.next = Node(node.value + 1000)
@@ -137,10 +137,10 @@ Int move_fields(list<Node*> nodes, Int rounds)
             SNK_REQUIRE(py::own::mod<1>(r_big_1 * 7, py::small(n), mod_1), 25);
             Node* item_1 = nullptr;
             SNK_REQUIRE(nodes.item(mod_1, item_1), 25);
-            auto held_2 = std::pair<Node*, Node*>{item_1,
+            Node* a = item_1;  SNK_KEEP(a);
+            Node* b =
                     nodes.unchecked(py::own::mod<1>(py::own::add<1>(r_big_1 * 11, Int(3)),
-                    py::small(n)).value())};  SNK_KEEP(held_2);
-            auto& [a, b] = held_2;
+                    py::small(n)).value());  SNK_KEEP(b);
             Node* held = a->next;
             a->next = nullptr;
             Node* old = b->next;
@@ -158,8 +158,8 @@ Int move_fields(list<Node*> nodes, Int rounds)
             Int other = b->big;
             b->big = py::stored<Int>(b, big);
             a->big = py::stored<Int>(a, other);
-            auto held_3 = std::pair<Any, Any>{b->any, a->any};
-            auto& [unpacked43, unpacked43_2] = held_3;
+            Any unpacked43 = b->any;
+            Any unpacked43_2 = a->any;
             a->any = py::stored<Any>(a, unpacked43);
             b->any = py::stored<Any>(b, unpacked43_2);
             if (r_big_1 % 5 == 0) {
@@ -170,13 +170,14 @@ Int move_fields(list<Node*> nodes, Int rounds)
             if (r_big_1 % 17 == 0) {
                 b->any = py::stored<Any>(b, Any());
             }
-            auto held_4 = std::pair<list<Int>, list<Int>>{b->items, a->items};
-            auto& [unpacked48, unpacked48_2] = held_4;
+            list<Int> unpacked48 = b->items;
+            list<Int> unpacked48_2 = a->items;
             a->items = py::stored<list<Int>>(a, unpacked48);
-            b->items = py::stored<list<Int>>(b, unpacked48_2);
+            b->items = py::stored<list<Int>>(b, unpacked48_2);  SNK_DROP(b);
             if (r_big_1 % 13 == 0) {
                 a->items = py::stored<list<Int>>(a, list<Int>{r_big_1});
             }
+                    SNK_DROP(a);
         }
                 SNK_GC();
     } else {
@@ -188,10 +189,10 @@ Int move_fields(list<Node*> nodes, Int rounds)
                 SNK_REQUIRE(py::own::mod<1>(Int(r) * 7, py::small(n), mod_2), 25);
                 Node* item_2 = nullptr;
                 SNK_REQUIRE(nodes.item(mod_2, item_2), 25);
-                auto held_5 = std::pair<Node*, Node*>{item_2,
+                Node* a = item_2;  SNK_KEEP(a);
+                Node* b =
                         nodes.unchecked(py::own::mod<1>(py::own::add<1>(Int(r) * 11, Int(3)),
-                        py::small(n)).value())};  SNK_KEEP(held_5);
-                auto& [a, b] = held_5;
+                        py::small(n)).value());  SNK_KEEP(b);
                 Node* held = a->next;
                 a->next = nullptr;
                 Node* old = b->next;
@@ -209,8 +210,8 @@ Int move_fields(list<Node*> nodes, Int rounds)
                 Int other = b->big;
                 b->big = py::stored<Int>(b, big);
                 a->big = py::stored<Int>(a, other);
-                auto held_6 = std::pair<Any, Any>{b->any, a->any};
-                auto& [unpacked43, unpacked43_2] = held_6;
+                Any unpacked43 = b->any;
+                Any unpacked43_2 = a->any;
                 a->any = py::stored<Any>(a, unpacked43);
                 b->any = py::stored<Any>(b, unpacked43_2);
                 if (py::small(py::mod64(r, 5)) == 0) {
@@ -221,13 +222,14 @@ Int move_fields(list<Node*> nodes, Int rounds)
                 if (py::small(py::mod64(r, 17)) == 0) {
                     b->any = py::stored<Any>(b, Any());
                 }
-                auto held_7 = std::pair<list<Int>, list<Int>>{b->items, a->items};
-                auto& [unpacked48, unpacked48_2] = held_7;
+                list<Int> unpacked48 = b->items;
+                list<Int> unpacked48_2 = a->items;
                 a->items = py::stored<list<Int>>(a, unpacked48);
-                b->items = py::stored<list<Int>>(b, unpacked48_2);
+                b->items = py::stored<list<Int>>(b, unpacked48_2);  SNK_DROP(b);
                 if (py::small(py::mod64(r, 13)) == 0) {
                     a->items = py::stored<list<Int>>(a, list<Int>{r});
                 }
+                        SNK_DROP(a);
             }
         }
     }
@@ -459,15 +461,15 @@ Int move_from_closure(Int rounds)
 {
     SNK_DEF("move_from_closure", 94, Int);
 
-    py::Cell<Node*>* held = py::make<py::Cell<Node*>>();
-            SNK_ROOTS(rounds, held,
+    py::stack<py::fn_object<fn<void(Node*)>, swap_closure_0>> swap_frame;
+            SNK_ROOTS(rounds,
                     (py::stack<py::fn_object<fn<void(Node*)>, swap_closure_0>>) swap_frame,
-                    (list<Node*>) nodes, (Int) r_from_1, (Int) r_to_1,
+                    (py::Cell<Node*>*) held, (list<Node*>) nodes, (Int) r_from_1, (Int) r_to_1,
                     (py::RangeLoop<true>) r_range_1, (Int) r_big_1);
-    py::stack<py::fn_object<fn<void(Node*)>, swap_closure_0>> swap_frame;  SNK_KEEP(swap_frame);
     // L95: held: Node | None = Node(1)
     Node* node_1 = py::init_rooted(py::make<Node>(), 1);  SNK_CHECK(95);
-    held->value = py::stored<Node*>(held, node_1);  SNK_CHECK(95);
+    py::Cell<Node*>* held = py::make<py::Cell<Node*>>();  SNK_KEEP(held);
+    held->value = py::stored<Node*>(held, node_1);  SNK_CHECK(95); SNK_KEEP(swap_frame);
 
     fn<void(Node*)> swap = py::in_frame(swap_frame.make(swap_closure_0{held}));
 

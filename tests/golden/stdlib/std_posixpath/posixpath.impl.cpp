@@ -324,8 +324,8 @@ str commonprefix(Iterator<str>* m)
     {
         auto&& held = s1.each_char();
         for (str counted410_16 : held) {
-            auto held_2 = std::pair<Int, str>{count410_16, counted410_16};
-            auto& [i, c] = held_2;
+            Int i = py::small(count410_16);
+            str c = counted410_16;
             count410_16 += 1;
             if (i >= py::len(s2) || c != s2.unchecked(i.value())) {
                 return s1.slice(0, i);

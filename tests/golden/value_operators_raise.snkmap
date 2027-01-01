@@ -33,135 +33,135 @@ f 70 79 29 __sub__
 88 142 def __add__(self, o: int) -> int:
 94 143 if self.n == 0:
 95 144 return o
-98 145 return Deep(self.n - 1) + (o + 1)
-f 89 101 142 __add__
-104 35 def add(seen: list[str], x: str) -> int:
-106 36 seen.append(x)
-107 37 return 1
-111 40 def own(v: V) -> None:
-115 41 seen: list[str] = []
-117 42 try:
-118 43 v + 2
-119 44 seen.append("after a statement")
-l 118 120
-122 46 print(e)
-l 121 124
-125 47 try:
-126 48 y = v + 2
-127 49 seen.append("after an assignment")
-128 50 print(y)
-l 126 129
-131 52 print(e)
-l 130 133
-134 53 try:
-137 54 if v + 2 > 0:
-139 55 seen.append("after a condition")
-141 56 seen.append("after an if")
-l 135 142
-144 58 print(e)
-l 143 146
-148 59 try:
-150 60 w = v - 2
-152 61 seen.append("after a value")
-153 62 print(w.x)
-l 149 154
-156 64 print(e)
-l 155 158
-159 65 try:
-160 66 w = v
-162 67 w -= 2
-164 68 seen.append("after -=")
-165 69 print(w.x)
-l 160 166
-168 71 print(e)
-l 167 170
-171 72 try:
-173 73 seen.append(str((v - 1 - 2).x))
-l 172 177
-179 75 print(e)
-l 178 181
-182 76 try:
-185 77 for i in range(v + 2):
-197 78 seen.append("a round")
-l 183 208
-210 80 print(e)
-l 209 212
-213 81 try:
-215 82 t = (v + 2, add(seen, "a later part"))
-218 83 print(len(t))
-l 214 219
-221 85 print(e)
-l 220 223
-224 86 print(seen)
-f 112 225 40 own
-228 89 def frozen(v: F) -> None:
-232 90 seen: list[str] = []
-233 91 try:
-234 92 v + 2
-235 93 seen.append("after a statement")
-l 234 236
-238 95 print(e)
-l 237 240
-241 96 try:
-242 97 y = v + 2
-243 98 seen.append("after an assignment")
-244 99 print(y)
-l 242 245
-247 101 print(e)
-l 246 249
-250 102 try:
-253 103 if v + 2 > 0:
-255 104 seen.append("after a condition")
-257 105 seen.append("after an if")
-l 251 258
-260 107 print(e)
-l 259 262
-264 108 try:
-266 109 w = v - 2
-268 110 seen.append("after a value")
-269 111 print(w.x)
-l 265 270
-272 113 print(e)
-l 271 274
-275 114 try:
-276 115 w = v
-278 116 w -= 2
-280 117 seen.append("after -=")
-281 118 print(w.x)
-l 276 282
-284 120 print(e)
-l 283 286
-287 121 try:
-289 122 seen.append(str((v - 1 - 2).x))
-l 288 293
-295 124 print(e)
-l 294 297
-298 125 try:
-301 126 for i in range(v + 2):
-313 127 seen.append("a round")
-l 299 324
-326 129 print(e)
-l 325 328
-329 130 try:
-331 131 t = (v + 2, add(seen, "a later part"))
-334 132 print(len(t))
-l 330 335
-337 134 print(e)
-l 336 339
-340 135 print(seen)
-f 229 341 89 frozen
-344 148 def deep(seen: list[str]) -> None:
-349 149 try:
-350 150 Deep(100000) + 1
-351 151 seen.append("after a recursion")
-l 350 352
-353 153 print("RecursionError")
-l 353 354
-f 345 355 148 deep
-358 156 def main() -> None:
-365 157 own(V(3))
-366 158 frozen(F(3))
-367 159 seen: list[str] = []
-368 160 deep(seen)
-370 161 print(seen, V(3) + 1, (F(3) - 1 - 1).x)
-f 359 374 156 main
+99 145 return Deep(self.n - 1) + (o + 1)
+f 89 102 142 __add__
+105 35 def add(seen: list[str], x: str) -> int:
+107 36 seen.append(x)
+108 37 return 1
+112 40 def own(v: V) -> None:
+116 41 seen: list[str] = []
+118 42 try:
+119 43 v + 2
+120 44 seen.append("after a statement")
+l 119 121
+123 46 print(e)
+l 122 125
+126 47 try:
+127 48 y = v + 2
+128 49 seen.append("after an assignment")
+129 50 print(y)
+l 127 130
+132 52 print(e)
+l 131 134
+135 53 try:
+138 54 if v + 2 > 0:
+140 55 seen.append("after a condition")
+142 56 seen.append("after an if")
+l 136 143
+145 58 print(e)
+l 144 147
+149 59 try:
+151 60 w = v - 2
+153 61 seen.append("after a value")
+154 62 print(w.x)
+l 150 155
+157 64 print(e)
+l 156 159
+160 65 try:
+161 66 w = v
+163 67 w -= 2
+165 68 seen.append("after -=")
+166 69 print(w.x)
+l 161 167
+169 71 print(e)
+l 168 171
+172 72 try:
+174 73 seen.append(str((v - 1 - 2).x))
+l 173 178
+180 75 print(e)
+l 179 182
+183 76 try:
+186 77 for i in range(v + 2):
+198 78 seen.append("a round")
+l 184 209
+211 80 print(e)
+l 210 213
+214 81 try:
+216 82 t = (v + 2, add(seen, "a later part"))
+219 83 print(len(t))
+l 215 220
+222 85 print(e)
+l 221 224
+225 86 print(seen)
+f 113 226 40 own
+229 89 def frozen(v: F) -> None:
+233 90 seen: list[str] = []
+234 91 try:
+235 92 v + 2
+236 93 seen.append("after a statement")
+l 235 237
+239 95 print(e)
+l 238 241
+242 96 try:
+243 97 y = v + 2
+244 98 seen.append("after an assignment")
+245 99 print(y)
+l 243 246
+248 101 print(e)
+l 247 250
+251 102 try:
+254 103 if v + 2 > 0:
+256 104 seen.append("after a condition")
+258 105 seen.append("after an if")
+l 252 259
+261 107 print(e)
+l 260 263
+265 108 try:
+267 109 w = v - 2
+269 110 seen.append("after a value")
+270 111 print(w.x)
+l 266 271
+273 113 print(e)
+l 272 275
+276 114 try:
+277 115 w = v
+279 116 w -= 2
+281 117 seen.append("after -=")
+282 118 print(w.x)
+l 277 283
+285 120 print(e)
+l 284 287
+288 121 try:
+290 122 seen.append(str((v - 1 - 2).x))
+l 289 294
+296 124 print(e)
+l 295 298
+299 125 try:
+302 126 for i in range(v + 2):
+314 127 seen.append("a round")
+l 300 325
+327 129 print(e)
+l 326 329
+330 130 try:
+332 131 t = (v + 2, add(seen, "a later part"))
+335 132 print(len(t))
+l 331 336
+338 134 print(e)
+l 337 340
+341 135 print(seen)
+f 230 342 89 frozen
+345 148 def deep(seen: list[str]) -> None:
+350 149 try:
+352 150 Deep(100000) + 1
+353 151 seen.append("after a recursion")
+l 351 354
+355 153 print("RecursionError")
+l 355 356
+f 346 357 148 deep
+360 156 def main() -> None:
+366 157 own(V(3))
+367 158 frozen(F(3))
+368 159 seen: list[str] = []
+369 160 deep(seen)
+371 161 print(seen, V(3) + 1, (F(3) - 1 - 1).x)
+f 361 375 156 main

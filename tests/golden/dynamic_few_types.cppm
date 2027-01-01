@@ -94,6 +94,7 @@ list<std::variant<double, Int, str>> mix();
 
 // L80: len(x)
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any _value);
 
     void trace_fields(py::Tracer&) const;

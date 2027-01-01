@@ -9,31 +9,31 @@ file dynamic_class_lambdas.cppm dynamic_class_lambdas.py
 165 112 class U(T):
 176 117 class V(P):
 259 7 __eq__ = lambda self, o: True
-266 8 __len__ = lambda self: 3
-273 9 __str__ = lambda self: "L!"
-280 10 __add__ = lambda self, o: ("add", o)
-287 11 __getitem__ = lambda self, i: i * 2
-294 12 __contains__ = lambda self, x: x == 5
-301 13 __call__ = lambda self, x: x + 1
-308 14 __bool__ = lambda self: False
-315 15 __lt__ = lambda self, o: True
-322 16 __iter__ = lambda self: iter([1, 2])
-329 17 __hash__ = lambda self: 7
-336 50 __radd__ = lambda self, o: "ql"
-343 51 __repr__ = lambda self: "Q!"
-350 52 __format__ = lambda self, spec: "F" + spec
-357 53 __iadd__ = lambda self, o: "i"
-364 54 __setitem__ = lambda self, k, v: print("set", k, v)
-371 55 __delitem__ = lambda self, k: print("del", k)
-378 56 __int__ = lambda self: 9
-385 57 __float__ = lambda self: 1.5
-392 58 __index__ = lambda self: 2
-399 59 __neg__ = lambda self: "neg"
-406 60 __abs__ = lambda self: "abs"
-413 61 __enter__ = lambda self: "in"
-420 62 __reversed__ = lambda self: iter("rev")
-427 100 x = lambda self, q: q * 2
-434 109 y = lambda self: "Ty"
+267 8 __len__ = lambda self: 3
+275 9 __str__ = lambda self: "L!"
+283 10 __add__ = lambda self, o: ("add", o)
+291 11 __getitem__ = lambda self, i: i * 2
+299 12 __contains__ = lambda self, x: x == 5
+307 13 __call__ = lambda self, x: x + 1
+315 14 __bool__ = lambda self: False
+323 15 __lt__ = lambda self, o: True
+331 16 __iter__ = lambda self: iter([1, 2])
+339 17 __hash__ = lambda self: 7
+347 50 __radd__ = lambda self, o: "ql"
+355 51 __repr__ = lambda self: "Q!"
+363 52 __format__ = lambda self, spec: "F" + spec
+371 53 __iadd__ = lambda self, o: "i"
+379 54 __setitem__ = lambda self, k, v: print("set", k, v)
+387 55 __delitem__ = lambda self, k: print("del", k)
+395 56 __int__ = lambda self: 9
+403 57 __float__ = lambda self: 1.5
+411 58 __index__ = lambda self: 2
+419 59 __neg__ = lambda self: "neg"
+427 60 __abs__ = lambda self: "abs"
+435 61 __enter__ = lambda self: "in"
+443 62 __reversed__ = lambda self: iter("rev")
+451 100 x = lambda self, q: q * 2
+459 109 y = lambda self: "Ty"
 file dynamic_class_lambdas.impl.cpp dynamic_class_lambdas.py
 29 7 __eq__ = lambda self, o: True
 f 30 40 7 __eq__

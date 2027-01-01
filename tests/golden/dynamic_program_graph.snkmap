@@ -878,72 +878,72 @@ g 5140
 g 5143
 file _dyn_heapq.cppm ../../stdlib/_dyn_heapq.py
 file _dyn_heapq.impl.cpp ../../stdlib/_dyn_heapq.py
-35 18 def _heap_down(heap: Any, startpos: int, pos: int, most: bool, /) -> bool: ...
-45 22 def _heap_up(heap: Any, pos: int, most: bool, /) -> bool: ...
-55 25 def _no_list(what, x):
-61 26 return TypeError(f"{what} must be list, not {'None' if x is None else type(x).__name__}")
-80 29 def heappush(heap, item, /):
-86 31 if not isinstance(heap, list):
-88 32 raise _no_list("heappush() argument 1", heap)
-95 33 heap.append(item)
-97 34 _siftdown(heap, 0, len(heap)-1)
-104 37 def heappop(heap, /):
-109 38 """Pop the smallest item off the heap, maintaining the heap invariant."""
-112 39 if not isinstance(heap, list):
-114 40 raise _no_list("heappop() argument", heap)
-123 41 if not heap:
-126 42 raise IndexError("index out of range")
-128 43 lastelt = heap.pop()    # raises appropriate IndexError if heap is empty
-134 44 if heap:
-136 45 returnitem = heap[0]
-137 46 heap[0] = lastelt
-138 47 _siftup(heap, 0)
-139 48 return returnitem
-141 49 return lastelt
-149 103 def _siftdown(heap, startpos, pos):
-153 104 if _heap_down(heap, startpos, pos, False):
-164 105 return
-167 106 size = len(heap)
-171 107 if pos >= size:
-174 108 raise IndexError("index out of range")
-185 109 while pos > startpos:
-189 110 parentpos = (pos - 1) >> 1
-211 111 before = heap[pos] < heap[parentpos]
-250 112 if len(heap) != size:
-254 113 raise RuntimeError("list changed size during iteration")
-259 114 if not before:
-261 115 break
-264 116 heap[parentpos], heap[pos] = heap[pos], heap[parentpos]
-270 117 pos = parentpos
-275 120 def _siftup(heap, pos):
-279 121 if _heap_up(heap, pos, False):
-291 122 return
-294 123 endpos = len(heap)
-296 124 startpos = pos
-299 125 if pos >= endpos:
-302 126 raise IndexError("index out of range")
-304 127 while pos < endpos >> 1:
-319 129 childpos = 2 * pos + 1
-320 130 if childpos + 1 < endpos:
-321 131 if not heap[childpos] < heap[childpos + 1]:
-362 132 childpos += 1
-366 133 if len(heap) != endpos:
-369 134 raise RuntimeError("list changed size during iteration")
-374 135 heap[childpos], heap[pos] = heap[pos], heap[childpos]
-381 136 pos = childpos
-383 127 while pos < endpos >> 1:
-403 129 childpos = 2 * pos + 1
-433 130 if childpos + 1 < endpos:
-466 131 if not heap[childpos] < heap[childpos + 1]:
-510 132 childpos += 1
-515 133 if len(heap) != endpos:
-519 134 raise RuntimeError("list changed size during iteration")
-524 135 heap[childpos], heap[pos] = heap[pos], heap[childpos]
-530 136 pos = childpos
-534 137 _siftdown(heap, startpos, pos)
-542 0 
-549 352 _done = object()
-555 0 
+34 18 def _heap_down(heap: Any, startpos: int, pos: int, most: bool, /) -> bool: ...
+44 22 def _heap_up(heap: Any, pos: int, most: bool, /) -> bool: ...
+54 25 def _no_list(what, x):
+60 26 return TypeError(f"{what} must be list, not {'None' if x is None else type(x).__name__}")
+79 29 def heappush(heap, item, /):
+85 31 if not isinstance(heap, list):
+87 32 raise _no_list("heappush() argument 1", heap)
+94 33 heap.append(item)
+96 34 _siftdown(heap, 0, len(heap)-1)
+103 37 def heappop(heap, /):
+108 38 """Pop the smallest item off the heap, maintaining the heap invariant."""
+111 39 if not isinstance(heap, list):
+113 40 raise _no_list("heappop() argument", heap)
+122 41 if not heap:
+125 42 raise IndexError("index out of range")
+127 43 lastelt = heap.pop()    # raises appropriate IndexError if heap is empty
+133 44 if heap:
+135 45 returnitem = heap[0]
+136 46 heap[0] = lastelt
+137 47 _siftup(heap, 0)
+138 48 return returnitem
+140 49 return lastelt
+148 103 def _siftdown(heap, startpos, pos):
+152 104 if _heap_down(heap, startpos, pos, False):
+163 105 return
+166 106 size = len(heap)
+170 107 if pos >= size:
+173 108 raise IndexError("index out of range")
+184 109 while pos > startpos:
+188 110 parentpos = (pos - 1) >> 1
+210 111 before = heap[pos] < heap[parentpos]
+249 112 if len(heap) != size:
+253 113 raise RuntimeError("list changed size during iteration")
+258 114 if not before:
+260 115 break
+262 116 heap[parentpos], heap[pos] = heap[pos], heap[parentpos]
+267 117 pos = parentpos
+272 120 def _siftup(heap, pos):
+276 121 if _heap_up(heap, pos, False):
+288 122 return
+291 123 endpos = len(heap)
+293 124 startpos = pos
+296 125 if pos >= endpos:
+299 126 raise IndexError("index out of range")
+301 127 while pos < endpos >> 1:
+316 129 childpos = 2 * pos + 1
+317 130 if childpos + 1 < endpos:
+318 131 if not heap[childpos] < heap[childpos + 1]:
+359 132 childpos += 1
+363 133 if len(heap) != endpos:
+366 134 raise RuntimeError("list changed size during iteration")
+370 135 heap[childpos], heap[pos] = heap[pos], heap[childpos]
+378 136 pos = childpos
+380 127 while pos < endpos >> 1:
+400 129 childpos = 2 * pos + 1
+430 130 if childpos + 1 < endpos:
+463 131 if not heap[childpos] < heap[childpos + 1]:
+507 132 childpos += 1
+512 133 if len(heap) != endpos:
+516 134 raise RuntimeError("list changed size during iteration")
+520 135 heap[childpos], heap[pos] = heap[pos], heap[childpos]
+527 136 pos = childpos
+531 137 _siftdown(heap, startpos, pos)
+539 0 
+546 352 _done = object()
+552 0 
 file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
 44 128 class partial:
 file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
@@ -1002,9 +1002,9 @@ g 347
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 file _dyn_operator.cppm ../../stdlib/_dyn_operator.py
+33 64 def mul(a, b, /):
+52 66 return a * b
 file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
-31 64 def mul(a, b, /):
-50 66 return a * b
 file dynamic_program_graph.cppm dynamic_program_graph.py
 29 4 class Graph:
 49 26 P = collections.namedtuple("P", "x y"); p = P(1, y="b"); print(p, p._asdict(), p._replace(x=5), p[0], P._fields, P._make([3, 4]))

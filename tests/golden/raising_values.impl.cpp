@@ -152,11 +152,11 @@ void main()
 {
     SNK_DEF("main", 64, void);
 
-    py::Cell<Int>* attempts = py::make<py::Cell<Int>>();
-            SNK_ROOTS(attempts, (py::stack<py::fn_object<fn<void()>, flaky_closure_2>>) flaky_frame,
-                    (fn<Int(Int)>) capped, (fn<Int(Int)>) tmp_1, (fn<Int(Int)>) tmp_2, (str) run_1,
-                    (Gate*) g, (fn<Int(Int)>) check, (Int) result_1);
-    py::stack<py::fn_object<fn<void()>, flaky_closure_2>> flaky_frame;  SNK_KEEP(flaky_frame);
+    py::stack<py::fn_object<fn<void()>, flaky_closure_2>> flaky_frame;
+            SNK_ROOTS((py::stack<py::fn_object<fn<void()>, flaky_closure_2>>) flaky_frame,
+                    (fn<Int(Int)>) capped, (fn<Int(Int)>) tmp_1, (fn<Int(Int)>) tmp_2,
+                    (py::Cell<Int>*) attempts, (str) run_1, (Gate*) g, (fn<Int(Int)>) check,
+                    (Int) result_1);
     // L65: print(apply(check_positive, 3))
     Int apply_1 = raising_values::apply(raising_values::check_positive, 3);  SNK_CHECK(65);
     py::print(apply_1);  SNK_CHECK_GC(65);
@@ -181,7 +181,8 @@ void main()
             list<fn<Int(Int)>>{raising_values::check_positive, capped}, -5);
             SNK_DROP(capped); SNK_CHECK(77);
     py::print(apply_all_2);  SNK_CHECK_GC(77);
-    attempts->value = 0;
+    py::Cell<Int>* attempts = py::make<py::Cell<Int>>();  SNK_KEEP(attempts);
+    attempts->value = 0;  SNK_KEEP(flaky_frame);
 
     fn<void()> flaky = py::in_frame(flaky_frame.make(flaky_closure_2{attempts}));
     // L85: print(run(flaky), run(flaky), attempts)

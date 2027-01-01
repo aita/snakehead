@@ -128,9 +128,9 @@ void Range::post_init_()
 // L61: def make_grid(n: int) -> int:
 SNK_SMALL Int make_grid(Int n)
 {
-    SNK_DEF("make_grid", 61, Int);  SNK_ROOTS(n, (py::stack<Grid>) grid_obj);
+    SNK_DEF("make_grid", 61, Int);
 
-    py::stack<Grid> grid_obj;  SNK_KEEP(grid_obj);
+    py::stack<Grid> grid_obj;  SNK_ROOTS(n, grid_obj);
     Grid* g = py::init_rooted(grid_obj.make(), n, n);  SNK_DROP(n); SNK_CHECK_GC(62);
     return g->area();
 }
@@ -139,19 +139,19 @@ SNK_SMALL Int make_grid(Int n)
 void main()
 {
     SNK_DEF("main", 66, void);
-    SNK_ROOTS((py::stack<Grid>) grid_obj, (py::stack<LabelledGrid>) labelledgrid_obj,
-            (py::stack<LabelledGrid>) labelledgrid_obj_1, (py::stack<Square>) square_obj,
-            (py::stack<Polygon>) polygon_obj, (py::stack<Range>) range_obj,
-            (py::stack<Range>) range_obj_1, (py::stack<Grid>) grid_obj_1, (Int) snk_u);
 
-    py::stack<Grid> grid_obj;  SNK_KEEP(grid_obj);
-    py::stack<LabelledGrid> labelledgrid_obj;  SNK_KEEP(labelledgrid_obj);
-    py::stack<LabelledGrid> labelledgrid_obj_1;  SNK_KEEP(labelledgrid_obj_1);
-    py::stack<Square> square_obj;  SNK_KEEP(square_obj);
-    py::stack<Polygon> polygon_obj;  SNK_KEEP(polygon_obj);
-    py::stack<Range> range_obj;  SNK_KEEP(range_obj);
-    py::stack<Range> range_obj_1;  SNK_KEEP(range_obj_1);
-    py::stack<Grid> grid_obj_1;  SNK_KEEP(grid_obj_1);
+    py::stack<Grid> grid_obj;
+    py::stack<LabelledGrid> labelledgrid_obj;
+    py::stack<LabelledGrid> labelledgrid_obj_1;
+    py::stack<Square> square_obj;
+    py::stack<Polygon> polygon_obj;
+    py::stack<Range> range_obj;
+    py::stack<Range> range_obj_1;
+    py::stack<Grid> grid_obj_1;
+            SNK_ROOTS(grid_obj, (py::stack<LabelledGrid>) labelledgrid_obj,
+                    (py::stack<LabelledGrid>) labelledgrid_obj_1, (py::stack<Square>) square_obj,
+                    (py::stack<Polygon>) polygon_obj, (py::stack<Range>) range_obj,
+                    (py::stack<Range>) range_obj_1, (py::stack<Grid>) grid_obj_1, (Int) snk_u);
     // L67: print(Grid(2, 3).area(), make_grid(4))
     Grid* grid_1 = py::init_rooted(grid_obj.make(), 2, 3);  SNK_CHECK_GC(67);
     Int snk_u = grid_1->area();  SNK_KEEP(snk_u);
@@ -163,30 +163,32 @@ void main()
         py::print(make_grid_2);  SNK_CHECK_GC(69);
     } SNK_EXCEPT(BadSize, e) {
         py::print("bad size", e->size);  SNK_CHECK_GC(71);
-    } SNK_END_TRY
+    } SNK_END_TRY  SNK_KEEP(labelledgrid_obj);
     LabelledGrid* lg = py::init_rooted(labelledgrid_obj.make(), "map", 3);  SNK_CHECK_GC(72);
     py::print(lg->label, lg->title, lg->area(), py::len(lg->cells));  SNK_CHECK_GC(73);
     SNK_TRY {
+                SNK_KEEP(labelledgrid_obj_1);
         py::init_rooted(labelledgrid_obj_1.make(), "none", -1);  SNK_CHECK_GC(75);
     } SNK_EXCEPT(BadSize, e) {
         py::print("bad labelled size", e->size);  SNK_CHECK_GC(77);
-    } SNK_END_TRY
+    } SNK_END_TRY  SNK_KEEP(square_obj);
     Square* sq = py::init_rooted(square_obj.make(), 2.5);  SNK_CHECK_GC(78);
-    py::print(sq->name, sq->sides, sq->size);  SNK_CHECK_GC(79);
+    py::print(sq->name, sq->sides, sq->size);  SNK_CHECK_GC(79); SNK_KEEP(polygon_obj);
     Polygon* p = py::init(polygon_obj.make(), 6);  SNK_CHECK_GC(80);
-    py::print(p->name, p->sides, p->extra);  SNK_CHECK_GC(81);
+    py::print(p->name, p->sides, p->extra);  SNK_CHECK_GC(81); SNK_KEEP(range_obj);
     Range* r = py::init(range_obj.make(), 1, 5);  SNK_CHECK_GC(82);
     // L83: print(r)
     str _str_1 = r->str_();  SNK_CHECK(83);
     py::print(_str_1);  SNK_CHECK_GC(83);
     SNK_TRY {
+                SNK_KEEP(range_obj_1);
         // L85: print(Range(9, 2))
         Range* range_1 = py::init(range_obj_1.make(), 9, 2);  SNK_CHECK_GC(85);
         str _str_2 = range_1->str_();  SNK_CHECK(85);
         py::print(_str_2);  SNK_CHECK_GC(85);
     } SNK_EXCEPT(BadSize, e) {
         py::print("bad range", e->size);  SNK_CHECK_GC(87);
-    } SNK_END_TRY
+    } SNK_END_TRY  SNK_KEEP(grid_obj_1);
     // L88: print(Grid(2, 2).cells[4])
     Grid* grid_2 = py::init_rooted(grid_obj_1.make(), 2, 2);  SNK_CHECK_GC(88);
     Int item_1{};

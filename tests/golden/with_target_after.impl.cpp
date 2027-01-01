@@ -151,11 +151,11 @@ Int plain()
 // L35: def swallowed() -> int:
 Int swallowed()
 {
-    SNK_DEF("swallowed", 35, Int);  SNK_ROOTS((py::stack<N>) n_obj, (Int) n, (Int) n_1);
+    SNK_DEF("swallowed", 35, Int);
 
-    py::stack<N> n_obj;  SNK_KEEP(n_obj);
-    Int n;  SNK_KEEP(n);
-    {
+    py::stack<N> n_obj;
+    Int n;
+    {  SNK_ROOTS(n_obj, n, (Int) n_1);
         auto&& held = n_obj.make();  SNK_GC();
         SNK_WITH(held, 36, Int n_1) {
                     SNK_KEEP(n_1);
@@ -171,11 +171,11 @@ Int swallowed()
 // L41: def maybe(flag: bool) -> int:
 Int maybe(bool flag)
 {
-    SNK_DEF("maybe", 41, Int);  SNK_ROOTS((py::stack<N>) n_obj, (Int) n, (Int) n_1);
+    SNK_DEF("maybe", 41, Int);
 
-    py::stack<N> n_obj;  SNK_KEEP(n_obj);
-    Int n;  SNK_KEEP(n);
-    {
+    py::stack<N> n_obj;
+    Int n;
+    {  SNK_ROOTS(n_obj, n, (Int) n_1);
         auto&& held = n_obj.make();  SNK_GC();
         SNK_WITH(held, 42, Int n_1) {
                     SNK_KEEP(n_1);
@@ -200,17 +200,17 @@ Int get_closure_0::operator()()
 Int shared()
 {
     SNK_DEF("shared", 49, Int);
-    SNK_ROOTS((py::stack<py::fn_object<fn<Int()>, get_closure_0>>) get_frame, (Res*) r,
-            (fn<Int()>) get, (py::shadow::ErasedWide) held, (Res*) r_1);
 
-    py::stack<py::fn_object<fn<Int()>, get_closure_0>> get_frame;  SNK_KEEP(get_frame);
-    Res* r;
-    fn<Int()> get;  SNK_KEEP(get);
+    py::stack<py::fn_object<fn<Int()>, get_closure_0>> get_frame;
+    Res* r = nullptr;
+    fn<Int()> get;
+            SNK_ROOTS((py::stack<py::fn_object<fn<Int()>, get_closure_0>>) get_frame, r, get,
+                    (py::shadow::ErasedWide) held, (Res*) r_1);
     {
         auto&& held = py::init(py::make<Res>());  SNK_KEEP(held);
         py::with_(held, [&](Res* r_1) {
                     SNK_KEEP(r_1);
-            r = r_1;  SNK_KEEP(r);
+            r = r_1;  SNK_KEEP(r, get_frame);
             get = py::in_frame(get_frame.make(get_closure_0{r}));  SNK_KEEP(get);
         });
     }

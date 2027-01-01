@@ -111,17 +111,17 @@ l 478 481
 483 156 case Shape.Kind.ROUND:
 484 157 print("round")
 486 159 print("square")
-488 160 row: Shape.Row = {"x": 1}
-489 161 box: Shape.Box[int] = Shape.Box(3)
-492 162 print(label(c.at), Shape.Kind.ROUND.label(), row, box.item + 1, isinstance(box, Shape.Box), type(box).__name__)
-499 163 conf = Conf("a", Conf.Db(port=3))
-501 164 conf.more["x"] = Conf.Db()
-503 165 print(conf, conf.db == Conf.Db("h", 3), {conf.db: 1}[Conf.Db("h", 3)])
-f 324 511 131 main
-514 59 def label(self) -> str:
-518 60 return self.name.lower()
-f 515 519 59 Shape.Kind_label
-522 92 sizes = [len(Kind.ROUND.value), 7]
-f 523 529 1 <module>
-552 131 def main() -> None:
-557 169 main()
+489 160 row: Shape.Row = {"x": 1}
+491 161 box: Shape.Box[int] = Shape.Box(3)
+494 162 print(label(c.at), Shape.Kind.ROUND.label(), row, box.item + 1, isinstance(box, Shape.Box), type(box).__name__)
+501 163 conf = Conf("a", Conf.Db(port=3))
+503 164 conf.more["x"] = Conf.Db()
+505 165 print(conf, conf.db == Conf.Db("h", 3), {conf.db: 1}[Conf.Db("h", 3)])
+f 324 513 131 main
+516 59 def label(self) -> str:
+520 60 return self.name.lower()
+f 517 521 59 Shape.Kind_label
+524 92 sizes = [len(Kind.ROUND.value), 7]
+f 525 531 1 <module>
+554 131 def main() -> None:
+559 169 main()

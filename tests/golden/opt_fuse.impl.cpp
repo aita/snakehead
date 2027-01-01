@@ -81,13 +81,8 @@ bool running::snk_h_step(Int& out)
         // L125: for k in range(len(xs)):
         //           yield sum([x for x in xs[: k + 1]])
         //           yield max(x for x in xs[: k + 1])
-        k_from_1 = Int(0);
-        k_to_1 = py::len(xs);
-        k_a_1 = 0;
-        k_b_1 = 0;
-        k_cut_1 = false;
-        py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
-        for (k = k_a_1; k < k_b_1 || py::range_cut(k_cut_1); k++) {  SNK_GC(); SNK_LEAVE_POLL();
+        k_stop_1 = py::len(xs).value();
+        for (k = 0; k < k_stop_1; k++) {  SNK_GC(); SNK_LEAVE_POLL();
             // L126: yield sum([x for x in xs[: k + 1]])
             snk_h_sum_of_comp_126_18 = 0;
             snk_h_v_x_126_18_seq_1 = xs.slice(0, k + 1);
@@ -124,12 +119,6 @@ bool running::snk_h_step(Int& out)
             state = 2;
             return true;
         case 2:;  SNK_LEAVE_CHECK(127);
-        }
-                SNK_GC();
-        if (py::raised()) {
-            py::tb_here(&fn_, 125);  SNK_GC();
-            state = -1;
-            return py::raised_out(this);
         }
         // L128: yield len([x for x in xs if x > 3]) if xs else 0
         if (py::len(xs) != 0) {
@@ -1302,11 +1291,9 @@ Int shared(list<Int> xs)
 {
     SNK_DEF("shared", 131, Int);
 
+    py::stack<py::fn_object<fn<Int(Int)>, add_closure_1>> add_frame;
     py::Cell<Int>* total = py::make<py::Cell<Int>>();
-            SNK_ROOTS(xs, total, (py::stack<py::fn_object<fn<Int(Int)>, add_closure_1>>) add_frame,
-                    (Int) sum_of_comp, (Int) x);
-    py::stack<py::fn_object<fn<Int(Int)>, add_closure_1>> add_frame;  SNK_KEEP(add_frame);
-    total->value = 1;
+    total->value = 1;  SNK_ROOTS(xs, add_frame, total, (Int) sum_of_comp, (Int) x);
 
     fn<Int(Int)> add = py::in_frame(add_frame.make(add_closure_1{total}));
 
@@ -1415,8 +1402,8 @@ void main()
             SNK_DROP(lists);
     opt_fuse::big(9);  SNK_CHECK(163);
     opt_fuse::kept(7);  SNK_CHECK(164);
-    auto held = std::pair<double, double>{::snk::math::nan, ::snk::math::inf};
-    auto& [nan, inf] = held;
+    double nan = ::snk::math::nan;
+    double inf = ::snk::math::inf;
     list<list<double>> fss{list<double>::filled(10, 0.1), list<double>{1e100, 1.0, -1e100, 1.0},
             list<double>{0.0, -0.0}, list<double>{-0.0, 0.0}, list<double>{-0.0},
             list<double>::to_fill(), list<double>{inf, 1.0}, list<double>{inf, -inf},
@@ -1552,11 +1539,7 @@ void running::trace_fields(py::Tracer& t) const
     py::trace(t, this->snk_h_max_of_comp_127_17);
     py::trace(t, this->snk_h_seen_of_comp_127_17);
     py::trace(t, this->snk_h_len_of_comp_128_14);
-    py::trace(t, this->k_from_1);
-    py::trace(t, this->k_to_1);
-    py::trace(t, this->k_a_1);
-    py::trace(t, this->k_b_1);
-    py::trace(t, this->k_cut_1);
+    py::trace(t, this->k_stop_1);
     py::trace(t, this->snk_h_v_x_126_18_seq_1);
     py::trace(t, this->snk_h_v_x_126_18_it_1);
     py::trace(t, this->snk_h_v_x_127_17_seq_1);

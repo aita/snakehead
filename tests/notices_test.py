@@ -2,8 +2,8 @@
 """THIRD-PARTY-NOTICES.txt beside a built program.
 
 `snakehead build` writes the file beside the executable on every build: the runtime's
-runtime/THIRD-PARTY-NOTICES.txt, then the project file's notices(...) files. Each toolchain
-given builds tests/cases/notices.py twice, alone and in a project with a notices(...) file, and
+runtime/THIRD-PARTY-NOTICES.txt, then the project file's notices in [host] files. Each toolchain
+given builds tests/cases/notices.py twice, alone and in a project with a notices in [host] file, and
 the file beside the executable must be the runtime's, then the runtime's followed by the
 project's. The copies of the runtime's text must be current (tools/notices.py --check).
 
@@ -66,7 +66,7 @@ def check(snakehead: Path, cc: str) -> list[str]:
         project.mkdir()
         shutil.copy(PROGRAM, project / PROGRAM.name)
         (project / "HOST-NOTICES.txt").write_text(HOST_NOTICES, newline="\n")
-        (project / "snakehead.build").write_text('notices("HOST-NOTICES.txt")\n')
+        (project / "snakehead.toml").write_text('[host]\nnotices = ["HOST-NOTICES.txt"]\n')
         cases = ((alone, runtime, "the runtime's"),
                  (project, runtime + "\n" + HOST_NOTICES, "the runtime's, then the project's"))
         for where, expected, what in cases:

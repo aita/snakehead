@@ -65,11 +65,11 @@ std::pair<str, Int> User::shown()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<User>) user_obj, (py::stack<Below>) below_obj,
-            (std::pair<str, Int>) shown_1);
 
-    py::stack<User> user_obj;  SNK_KEEP(user_obj);
-    py::stack<Below> below_obj;  SNK_KEEP(below_obj);
+    py::stack<User> user_obj;
+    py::stack<Below> below_obj;
+            SNK_ROOTS((py::stack<User>) user_obj, (py::stack<Below>) below_obj,
+                    (std::pair<str, Int>) shown_1);
     ::snk::os::snk_h_init();  SNK_CHECK(4);
     dynamic_unreached_attribute::snk_h_class_BaseZd_base =
             py::stored_global<str>(::snk::os::path::join(
@@ -78,9 +78,11 @@ void snk_h_top()
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, "b"}}));
     dynamic_unreached_attribute::snk_h_class_UserZd_base =
             py::stored_global<str>(dynamic_unreached_attribute::snk_h_class_BaseZd_base);
-
+            SNK_KEEP(user_obj);
     // L26: print(User().shown(), Below().base == User.base)
-    std::pair<str, Int> shown_1 = user_obj.make()->shown();  SNK_KEEP(shown_1); SNK_CHECK_GC(26);
+
+    std::pair<str, Int> shown_1 = user_obj.make()->shown();
+            SNK_KEEP(shown_1); SNK_CHECK_GC(26); SNK_KEEP(below_obj);
     py::print(shown_1, below_obj.make()->snk_h_get0_base() ==
             dynamic_unreached_attribute::snk_h_class_UserZd_base);
             SNK_DROP(shown_1); SNK_CHECK_GC(26);

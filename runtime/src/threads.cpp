@@ -1648,13 +1648,13 @@ struct OwnerNumber {
 };
 #endif
 
-// A host that said build(host_enters=True) and opens or closes a list on its main thread outside every entry broke its word. (What it
+// A host that said enters = true in [host] and opens or closes a list on its main thread outside every entry broke its word. (What it
 // reads and stores there with no look at a lock nobody notices.)
 void inside_an_entry() noexcept
 {
 #if defined(SNAKEHEAD_HOST_ENTERS)
     if (threading::outside) [[unlikely]]
-        fatal(Fatal::host_contract, "a host built with build(host_enters=True) uses a list outside its entries while other threads are there: use it inside guarded_call() or enter()");
+        fatal(Fatal::host_contract, "a host built with enters = true in [host] uses a list outside its entries while other threads are there: use it inside guarded_call() or enter()");
 #endif
 }
 

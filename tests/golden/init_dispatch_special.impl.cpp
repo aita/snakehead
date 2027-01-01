@@ -81,30 +81,30 @@ SNK_SMALL Int Longer::snk_u_ZuZulen_Zu()
 SNK_SMALL void main()
 {
     SNK_DEF("main", 33, void);
-    SNK_ROOTS((py::stack<Seq>) seq_obj, (py::stack<Other>) other_obj,
-            (py::stack<Longer>) longer_obj, (py::stack<Seq>) seq_obj_1,
-            (py::stack<Other>) other_obj_1, (py::stack<Longer>) longer_obj_1, (Int) snk_u,
-            (Int) snk_u_1, (Int) snk_u_3, (Int) snk_u_4);
 
-    py::stack<Seq> seq_obj;  SNK_KEEP(seq_obj);
-    py::stack<Other> other_obj;  SNK_KEEP(other_obj);
-    py::stack<Longer> longer_obj;  SNK_KEEP(longer_obj);
-    py::stack<Seq> seq_obj_1;  SNK_KEEP(seq_obj_1);
-    py::stack<Other> other_obj_1;  SNK_KEEP(other_obj_1);
-    py::stack<Longer> longer_obj_1;  SNK_KEEP(longer_obj_1);
+    py::stack<Seq> seq_obj;
+    py::stack<Other> other_obj;
+    py::stack<Longer> longer_obj;
+    py::stack<Seq> seq_obj_1;
+    py::stack<Other> other_obj_1;
+    py::stack<Longer> longer_obj_1;
+            SNK_ROOTS(seq_obj, (py::stack<Other>) other_obj, (py::stack<Longer>) longer_obj,
+                    (py::stack<Seq>) seq_obj_1, (py::stack<Other>) other_obj_1,
+                    (py::stack<Longer>) longer_obj_1, (Int) snk_u, (Int) snk_u_1, (Int) snk_u_3,
+                    (Int) snk_u_4);
     // L34: print(Seq().total, Other().total, Longer().total)
     Seq* seq_1 = py::init_rooted(seq_obj.make());  SNK_CHECK_GC(34);
-    Int snk_u = seq_1->total;  SNK_KEEP(snk_u);
+    Int snk_u = seq_1->total;  SNK_KEEP(snk_u, other_obj);
     Other* other_1 = py::init_rooted(other_obj.make());  SNK_CHECK_GC(34);
-    Int snk_u_1 = other_1->total;  SNK_KEEP(snk_u_1);
+    Int snk_u_1 = other_1->total;  SNK_KEEP(snk_u_1, longer_obj);
     Longer* longer_1 = py::init_rooted(longer_obj.make());  SNK_CHECK_GC(34);
     Int snk_u_2 = longer_1->total;
-    py::print(snk_u, snk_u_1, snk_u_2);  SNK_CHECK_GC(34);
+    py::print(snk_u, snk_u_1, snk_u_2);  SNK_CHECK_GC(34); SNK_KEEP(seq_obj_1);
     // L35: print(Seq().n, Other().n, Longer().n)
     Seq* seq_2 = py::init_rooted(seq_obj_1.make());  SNK_CHECK_GC(35);
-    Int snk_u_3 = seq_2->n;  SNK_KEEP(snk_u_3);
+    Int snk_u_3 = seq_2->n;  SNK_KEEP(snk_u_3, other_obj_1);
     Other* other_2 = py::init_rooted(other_obj_1.make());  SNK_CHECK_GC(35);
-    Int snk_u_4 = other_2->n;  SNK_KEEP(snk_u_4);
+    Int snk_u_4 = other_2->n;  SNK_KEEP(snk_u_4, longer_obj_1);
     Longer* longer_2 = py::init_rooted(longer_obj_1.make());  SNK_CHECK_GC(35);
     Int snk_u_5 = longer_2->n;
     py::print(snk_u_3, snk_u_4, snk_u_5);  SNK_CHECK_GC(35);

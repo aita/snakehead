@@ -28,6 +28,13 @@ using py::Any;
 export namespace snk::_dyn_builtins {
 
 // L93: def ord_(c, /):
-SNK_SMALL Any ord_(Any c);
+inline SNK_SMALL Any ord_(Any c)
+{
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), c);
+
+    // L94: return ord(c)
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "ord", {c});  SNK_CHECK(94);
+    return tmp_1;
+}
 
 }  // namespace snk::_dyn_builtins

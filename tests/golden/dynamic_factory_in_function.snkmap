@@ -7,7 +7,7 @@ file dynamic_factory_in_function.impl.cpp dynamic_factory_in_function.py
 f 31 35 6 <lambda>
 38 4 def nested():
 47 8 a = T(); b = T(); a.z.append(3)
-56 9 return a.z, b.z
-f 39 57 4 nested
-60 10 print(nested())
-f 61 67 1 <module>
+58 9 return a.z, b.z
+f 39 59 4 nested
+62 10 print(nested())
+f 63 69 1 <module>

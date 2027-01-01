@@ -55,18 +55,18 @@ Node* root_of(Node* n)
 void main()
 {
     SNK_DEF("main", 26, void);
-    SNK_ROOTS((py::stack<Node>) node_obj, (py::stack<Leaf>) leaf_obj, (Node*) a, (Node*) b,
-            (Leaf*) leaf, (list<Node*>) seen);
 
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    py::stack<Leaf> leaf_obj;  SNK_KEEP(leaf_obj);
-    Node* a = py::init(py::make<Node>(), "a");  SNK_KEEP(a);
-    Node* b = py::init(py::make<Node>(), "a");  SNK_KEEP(b);
-    Leaf* leaf = py::init(py::make<Leaf>(), "x");  SNK_KEEP(leaf);
+    py::stack<Node> node_obj;
+    py::stack<Leaf> leaf_obj;
+    Node* a = py::init(py::make<Node>(), "a");
+    Node* b = py::init(py::make<Node>(), "a");
+    Leaf* leaf = py::init(py::make<Leaf>(), "x");
     leaf->parent = a;
     // L31: print(a is b, a is not b, a == b)
     bool tmp_1 = py::same_object(a, b);  SNK_CHECK(31);
     bool tmp_2 = py::same_object(a, b);  SNK_CHECK(31);
+            SNK_ROOTS((py::stack<Node>) node_obj, (py::stack<Leaf>) leaf_obj, a, b, leaf,
+                    (list<Node*>) seen);
     bool eq_1 = py::reflected(a, b, [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
             SNK_CHECK_GC(31);
     py::print(tmp_1, !tmp_2, eq_1);  SNK_GC();
@@ -101,9 +101,9 @@ void main()
             SNK_DROP(b);
     py::print(comp);  SNK_CHECK_GC(37);
     bool same = py::same_object(seen.unchecked(0), a);  SNK_DROP(a, seen); SNK_CHECK(38);
-    py::print(same);  SNK_GC();
+    py::print(same);  SNK_GC(); SNK_KEEP(node_obj);
     Node* p = py::init(node_obj.make(), "p");  SNK_GC();
-    Node* q = p;
+    Node* q = p;  SNK_KEEP(leaf_obj);
     Leaf* r = py::init(leaf_obj.make(), "r");  SNK_GC_WITH(q);
     // L44: print(p is q, p is r, r is not q)
     bool tmp_13 = py::same_object(p, q);  SNK_CHECK(44);

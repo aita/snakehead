@@ -597,6 +597,9 @@ void snk_h_top()
     static constinit const py::dyn::Site site_next_1{"next"};
     static constinit const py::dyn::Site site_next_2{"next"};
     static constinit const py::dyn::Site site_next_3{"next"};
+    py::stack<H> h_obj;
+    static constinit const py::dyn::Site site_named_1{"named"};
+    static constinit const py::dyn::Site site_h_1{"h"};
             SNK_ROOTS((py::stack<H>) h_obj, (Int) held55, (std::pair<Int, Int>) held56,
                     (std::pair<Int, Int>) held57, (Any) held58, (Any) held59, (Int) held60,
                     (std::pair<Int, tuple_of<Int>>) held61, (Any) held62, (Any) held63,
@@ -606,9 +609,6 @@ void snk_h_top()
                     (Any) held123_2, (Any) held123_3, (Any) held123_4, (Any) held123_5,
                     (Any) held124, (Any) held124_2, (Any) m_1, (Any) held127, (Any) n_1,
                     (Any) held127_2);
-    py::stack<H> h_obj;  SNK_KEEP(h_obj);
-    static constinit const py::dyn::Site site_named_1{"named"};
-    static constinit const py::dyn::Site site_h_1{"h"};
 
     ::snk::struct_::snk_h_init();
     dynamic_struct_known::snk_u_Zudyncls_RZd_F = py::stored_global<Any>(py::dyn::unbound());
@@ -752,7 +752,7 @@ void snk_h_top()
             SNK_KEEP(held123_3); SNK_CHECK_GC(123);
 
     Any held123_4 = H::snk_h_ov300_h(dynamic_struct_known::d, py::box(str("<ii")));
-            SNK_KEEP(held123_4); SNK_CHECK_GC(123);
+            SNK_KEEP(held123_4); SNK_CHECK_GC(123); SNK_KEEP(h_obj);
 
     Any held123_5 = h_obj.make()->snk_h_ov350_h(dynamic_struct_known::d, py::box(str("<q")));
             SNK_KEEP(held123_5); SNK_CHECK_GC(123);

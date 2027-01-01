@@ -353,10 +353,9 @@ Int after_with()
 {
     SNK_DEF("after_with", 62, Int);
 
+    py::stack<Putting> putting_obj;
     if (module_var_narrowed_steps::value.index() == 0) {
-                SNK_ROOTS((py::stack<Putting>) putting_obj);
-        py::stack<Putting> putting_obj;  SNK_KEEP(putting_obj);
-        {
+        {  SNK_ROOTS(putting_obj);
             auto&& held = putting_obj.make();  SNK_GC();
             SNK_WITH(held, 64, void) {
                 // L65: print("inside", value + 1)

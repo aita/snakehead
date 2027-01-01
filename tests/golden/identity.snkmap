@@ -18,11 +18,11 @@ f 34 39 11 __eq__
 51 23 return n
 f 43 52 20 root_of
 55 26 def main() -> None:
-63 27 a = Node("a")
-64 28 b = Node("a")
-65 29 leaf = Leaf("x")
-66 30 leaf.parent = a
-68 31 print(a is b, a is not b, a == b)
+61 27 a = Node("a")
+62 28 b = Node("a")
+63 29 leaf = Leaf("x")
+64 30 leaf.parent = a
+66 31 print(a is b, a is not b, a == b)
 74 32 print(a is a, root_of(leaf) is a, root_of(a) is a)
 80 33 base: Node = leaf
 82 34 print(base is leaf, leaf is base, leaf is not a)

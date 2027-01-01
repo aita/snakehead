@@ -463,11 +463,7 @@ struct pairs final : Generator<std::pair<K, V>, py::NoneType, py::NoneType> {
     list<K> ks;
     list<V> vs;
     std::int64_t i = 0;
-    Int i_from_1;
-    Int i_to_1;
-    std::int64_t i_a_1;
-    std::int64_t i_b_1;
-    bool i_cut_1;
+    std::int64_t i_stop_1;
     K item_1 = snakehead::unset<K>();
     V item_2 = snakehead::unset<V>();
 
@@ -501,13 +497,8 @@ template <class K, class V> bool pairs<K, V>::snk_h_step(std::pair<K, V>& out)
     case 0:
         // L37: for i in range(min(len(ks), len(vs))):
         //          yield (ks[i], vs[i])
-        i_from_1 = Int(0);
-        i_to_1 = py::min_of<Int>(py::len(ks), py::len(vs));
-        i_a_1 = 0;
-        i_b_1 = 0;
-        i_cut_1 = false;
-        py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-        for (i = i_a_1; i < i_b_1 || py::range_cut(i_cut_1); i++) {  SNK_GC(); SNK_LEAVE_POLL();
+        i_stop_1 = py::min_of<Int>(py::len(ks), py::len(vs)).value();
+        for (i = 0; i < i_stop_1; i++) {  SNK_GC(); SNK_LEAVE_POLL();
             // L38: yield (ks[i], vs[i])
             item_1 = py::unfilled<K>();
             SNK_LEAVE_REQUIRE(ks.item(i, item_1), 38);
@@ -517,12 +508,6 @@ template <class K, class V> bool pairs<K, V>::snk_h_step(std::pair<K, V>& out)
             state = 1;
             return true;
         case 1:;  SNK_LEAVE_CHECK(38);
-        }
-                SNK_GC();
-        if (py::raised()) {
-            py::tb_here(&fn_, 37);  SNK_GC();
-            state = -1;
-            return py::raised_out(this);
         }
     }
     state = -1;
@@ -559,11 +544,7 @@ template <class K, class V> void pairs<K, V>::trace_fields(py::Tracer& t) const
     py::trace(t, this->ks);
     py::trace(t, this->vs);
     py::trace(t, this->i);
-    py::trace(t, this->i_from_1);
-    py::trace(t, this->i_to_1);
-    py::trace(t, this->i_a_1);
-    py::trace(t, this->i_b_1);
-    py::trace(t, this->i_cut_1);
+    py::trace(t, this->i_stop_1);
     py::trace(t, this->item_1);
     py::trace(t, this->item_2);
 }

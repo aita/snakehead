@@ -27,9 +27,9 @@ file dynamic_functools_wraps.cppm dynamic_functools_wraps.py
 26 13 class M:
 47 5 @functools.wraps(f)
 64 14 @log
-74 18 @log
-94 23 t = twice(lambda x: x + 1); print(t(1), t.__name__)
-101 38 print((lambda: bare)().__name__, functools.wraps(late)(lambda x: x).__name__)
+75 18 @log
+95 23 t = twice(lambda x: x + 1); print(t(1), t.__name__)
+103 38 print((lambda: bare)().__name__, functools.wraps(late)(lambda x: x).__name__)
 file dynamic_functools_wraps.impl.cpp dynamic_functools_wraps.py
 27 15 def go(self, x): return self, x
 f 28 32 15 go

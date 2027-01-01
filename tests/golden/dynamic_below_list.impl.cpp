@@ -159,6 +159,15 @@ void snk_h_top()
     static constinit const py::dyn::Site site_append_3{"append"};
     static constinit const py::dyn::Site site_total_1{"total"};
     static constinit const py::dyn::Site site_n_1{"n"};
+    py::stack<L> l_obj;
+    static constinit const py::dyn::Site site_update_1{"update"};
+    static constinit const py::dyn::Site site_update_2{"update"};
+    static constinit const py::dyn::Site site_get_1{"get"};
+    static constinit const py::dyn::Site site_items_1{"items"};
+    py::stack<L> l_obj_1;
+    py::stack<L> l_obj_2;
+    py::stack<L> l_obj_3;
+    py::stack<L> l_obj_4;
             SNK_ROOTS_GROUPS(((py::stack<L>) l_obj, (py::stack<L>) l_obj_1, (py::stack<L>) l_obj_2,
                     (py::stack<L>) l_obj_3, (py::stack<L>) l_obj_4, (L*) l_1, (Any) tmp_1,
                     (Any) held12, (Int) held12_2, (Any) held12_3, (Any) held12_4, (Any) held12_6,
@@ -185,15 +194,6 @@ void snk_h_top()
                     (L*) l_15, (Any) tmp_37, (L*) l_18, (str) print_arg0, (str) print_text1,
                     (L*) l_19, (Any) tmp_41, (str) dumps_1, (D*) d_4, (Any) tmp_42, (str) dumps_2,
                     (L*) l_20));
-    py::stack<L> l_obj;  SNK_KEEP(l_obj);
-    static constinit const py::dyn::Site site_update_1{"update"};
-    static constinit const py::dyn::Site site_update_2{"update"};
-    static constinit const py::dyn::Site site_get_1{"get"};
-    static constinit const py::dyn::Site site_items_1{"items"};
-    py::stack<L> l_obj_1;  SNK_KEEP(l_obj_1);
-    py::stack<L> l_obj_2;  SNK_KEEP(l_obj_2);
-    py::stack<L> l_obj_3;  SNK_KEEP(l_obj_3);
-    py::stack<L> l_obj_4;  SNK_KEEP(l_obj_4);
     ::snk::_dyn_bases::snk_h_init();
     dynamic_below_list::a = py::stored_global<Any>(py::dyn::unbound());
     dynamic_below_list::m = py::stored_global<Any>(py::dyn::unbound());
@@ -346,7 +346,7 @@ void snk_h_top()
     Any held16_3 = py::dyn::run(py::dyn::Op(49), "list*01", {snk_u_2, tmp_10});
             SNK_KEEP(held16_3); SNK_CHECK_GC(16);
     py::print_in_turn(held16, held16_2, held16_3);  SNK_CHECK_GC(16);
-    std::int64_t count17_12 = 0;
+    std::int64_t count17_12 = 0;  SNK_KEEP(l_obj);
     // L17: for i, v in enumerate(L("ab")): print(i, v)
     L* l_5 = py::init_rooted(l_obj.make(), py::box(str("ab")));  SNK_CHECK(17);
     SNK_REQUIRE(py::field_set_ok(l_5, &::snk::_dyn_bases::ListObject::fields_set_, 0, "_snk_l"),
@@ -434,7 +434,7 @@ void snk_h_top()
             SNK_KEEP(l_7); SNK_CHECK_GC(21);
     Any tmp_20 = py::box(l_7);  SNK_KEEP(tmp_20); SNK_CHECK_GC(21);
     Any held21_2 = py::dyn::run(py::dyn::Op(49), "set", {tmp_20});
-            SNK_KEEP(held21_2); SNK_CHECK_GC(21);
+            SNK_KEEP(held21_2); SNK_CHECK_GC(21); SNK_KEEP(l_obj_1);
     L* part_ordered = py::init_rooted(l_obj_1.make(), py::box(list<Any>{py::box(Int(1))}));
             SNK_CHECK_GC(21);
     L* part_ordered_with = py::init_rooted(py::make<L>(), py::box(list<Any>{py::box(Int(2))}));
@@ -456,7 +456,7 @@ void snk_h_top()
     Any tmp_24 = py::box(d_2);  SNK_KEEP(tmp_24); SNK_CHECK_GC(21);
     Any held21_6 = py::dyn::run(py::dyn::Op(49), "dict_of", {snk_u_3, tmp_24});
             SNK_KEEP(held21_6); SNK_CHECK_GC(21);
-    bool comp_2 = false;
+    bool comp_2 = false;  SNK_KEEP(l_obj_2);
     L* l_10 = py::init_rooted(l_obj_2.make(), py::box(list<Any>{py::box(Int(0))}));  SNK_CHECK(21);
     SNK_REQUIRE(py::field_set_ok(l_10, &::snk::_dyn_bases::ListObject::fields_set_, 0, "_snk_l"),
             21);  SNK_GC();
@@ -526,6 +526,7 @@ void snk_h_top()
         py::print(tmp_38);  SNK_CHECK_GC(25);
     } SNK_END_TRY
     SNK_TRY {
+                SNK_KEEP(l_obj_3);
         // L26: L([1])[4]
         L* l_16 = py::init_rooted(l_obj_3.make(), py::box(list<Any>{py::box(Int(1))}));
                 SNK_CHECK(26);
@@ -540,6 +541,7 @@ void snk_h_top()
         py::print(tmp_39);  SNK_CHECK_GC(27);
     } SNK_END_TRY
     SNK_TRY {
+                SNK_KEEP(l_obj_4);
         // L28: L([1]).remove(4)
         L* l_17 = py::init_rooted(l_obj_4.make(), py::box(list<Any>{py::box(Int(1))}));
                 SNK_CHECK_GC(28);

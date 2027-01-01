@@ -97,26 +97,28 @@ SNK_SMALL Optional<str> text(Int x)
 void tried(Int k, Int x)
 {
     SNK_DEF("tried", 39, void);
-    SNK_ROOTS(k, x, (py::stack<Ver>) ver_obj, (py::stack<Ver>) ver_obj_1,
-            (py::stack<Ver>) ver_obj_2, (py::stack<Ver>) ver_obj_3, (py::stack<Ver>) ver_obj_4,
-            (py::stack<Ver>) ver_obj_5, (Ver*) ver_1, (Ver*) ver_2, (Ver*) part_compared_0,
-            (Ver*) part_compared_1_2, (Ver*) part_compared_0_3, (Ver*) ver_6, (Int) sum_of_comp,
-            (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i,
-            (Optional<Int>) num_1, (Int) max_of_comp, (Int) i_from_1_3, (Int) i_to_1_3,
-            (py::RangeLoop<true>) i_range_1_3, (Int) i_3, (Optional<Int>) num_2, (Int) min_of_comp,
-            (Int) i_from_1_4, (Int) i_to_1_4, (py::RangeLoop<true>) i_range_1_4, (Int) i_4,
-            (Optional<Int>) num_3, (Optional<str>) text_1, (str) tmp_3, (Optional<Int>) num_4,
-            (str) tmp_4, (Optional<str>) text_2, (list<str>) comp, (Int) i_from_1_5, (Int) i_to_1_5,
-            (py::RangeLoop<true>) i_range_1_5, (Int) i_5, (Optional<str>) text_3,
-            (Optional<Int>) num_5, (str) snk_u, (Int) snk_u_1, (Ver*) ver_7,
-            (::snk::re::Match<str>*) m, (Optional<str>) group_1, (list<str>) comp_2);
 
-    py::stack<Ver> ver_obj;  SNK_KEEP(ver_obj);
-    py::stack<Ver> ver_obj_1;  SNK_KEEP(ver_obj_1);
-    py::stack<Ver> ver_obj_2;  SNK_KEEP(ver_obj_2);
-    py::stack<Ver> ver_obj_3;  SNK_KEEP(ver_obj_3);
-    py::stack<Ver> ver_obj_4;  SNK_KEEP(ver_obj_4);
-    py::stack<Ver> ver_obj_5;  SNK_KEEP(ver_obj_5);
+    py::stack<Ver> ver_obj;
+    py::stack<Ver> ver_obj_1;
+    py::stack<Ver> ver_obj_2;
+    py::stack<Ver> ver_obj_3;
+    py::stack<Ver> ver_obj_4;
+    py::stack<Ver> ver_obj_5;
+            SNK_ROOTS(k, x, (py::stack<Ver>) ver_obj, (py::stack<Ver>) ver_obj_1,
+                    (py::stack<Ver>) ver_obj_2, (py::stack<Ver>) ver_obj_3,
+                    (py::stack<Ver>) ver_obj_4, (py::stack<Ver>) ver_obj_5, (Ver*) ver_1,
+                    (Ver*) ver_2, (Ver*) part_compared_0, (Ver*) part_compared_1_2,
+                    (Ver*) part_compared_0_3, (Ver*) ver_6, (Int) sum_of_comp, (Int) i_from_1,
+                    (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i, (Optional<Int>) num_1,
+                    (Int) max_of_comp, (Int) i_from_1_3, (Int) i_to_1_3,
+                    (py::RangeLoop<true>) i_range_1_3, (Int) i_3, (Optional<Int>) num_2,
+                    (Int) min_of_comp, (Int) i_from_1_4, (Int) i_to_1_4,
+                    (py::RangeLoop<true>) i_range_1_4, (Int) i_4, (Optional<Int>) num_3,
+                    (Optional<str>) text_1, (str) tmp_3, (Optional<Int>) num_4, (str) tmp_4,
+                    (Optional<str>) text_2, (list<str>) comp, (Int) i_from_1_5, (Int) i_to_1_5,
+                    (py::RangeLoop<true>) i_range_1_5, (Int) i_5, (Optional<str>) text_3,
+                    (Optional<Int>) num_5, (str) snk_u, (Int) snk_u_1, (Ver*) ver_7,
+                    (::snk::re::Match<str>*) m, (Optional<str>) group_1, (list<str>) comp_2);
     SNK_TRY {
         if (k == 0) {
             // L43: print(ver(x) < Ver(3), ver(x) > Ver(3), ver(x) == Ver(3), Ver(3) == ver(x),
@@ -124,20 +126,21 @@ void tried(Int k, Int x)
             Ver* ver_1 = maybe_none_rewrites::ver(x);  SNK_KEEP(ver_1); SNK_CHECK(43);
             SNK_REQUIRE(py::not_none_or(ver_1,
                     "'<' not supported between instances of 'NoneType' and 'Ver'"), 43);  SNK_GC();
-            Ver* part_ordered = py::not_none(ver_1);  SNK_DROP(ver_1);
+            Ver* part_ordered = py::not_none(ver_1);  SNK_DROP(ver_1); SNK_KEEP(ver_obj);
             Ver* part_ordered_with = py::init(ver_obj.make(), 3);  SNK_GC_WITH(part_ordered);
             bool part_order = part_ordered->snk_u_ZuZult_Zu(part_ordered_with);
             Ver* ver_2 = maybe_none_rewrites::ver(x);  SNK_KEEP(ver_2); SNK_CHECK(43);
             SNK_REQUIRE(py::not_none_or(ver_2,
                     "'>' not supported between instances of 'NoneType' and 'Ver'"), 43);  SNK_GC();
-            Ver* part_ordered_2 = py::not_none(ver_2);  SNK_DROP(ver_2);
+            Ver* part_ordered_2 = py::not_none(ver_2);  SNK_DROP(ver_2); SNK_KEEP(ver_obj_1);
             Ver* part_ordered_with_2 = py::init(ver_obj_1.make(), 3);  SNK_GC_WITH(part_ordered_2);
             bool part_order_2 = part_ordered_2->snk_u_ZuZugt_Zu(part_ordered_with_2);
             Ver* ver_3 = maybe_none_rewrites::ver(x);  SNK_CHECK(43);
-            Ver* part_compared_0 = ver_3;  SNK_KEEP(part_compared_0);
+            Ver* part_compared_0 = ver_3;  SNK_KEEP(part_compared_0, ver_obj_2);
             Ver* part_compared_1 = py::init(ver_obj_2.make(), 3);  SNK_GC();
             bool part_compared_2 = part_compared_0 == none ? part_compared_0 == none == false
-                    : part_compared_0->eq_(part_compared_1);  SNK_DROP(part_compared_0);
+                    : part_compared_0->eq_(part_compared_1);
+                    SNK_DROP(part_compared_0); SNK_KEEP(ver_obj_3);
             Ver* part_compared_0_2 = py::init(ver_obj_3.make(), 3);  SNK_GC();
             Ver* ver_4 = maybe_none_rewrites::ver(x);  SNK_CHECK(43);
             Ver* part_compared_1_2 = ver_4;  SNK_KEEP(part_compared_1_2);
@@ -145,13 +148,13 @@ void tried(Int k, Int x)
                     ? false == (part_compared_1_2 == none)
                     : part_compared_0_2->eq_(part_compared_1_2);  SNK_DROP(part_compared_1_2);
             Ver* ver_5 = maybe_none_rewrites::ver(x);  SNK_CHECK(43);
-            Ver* part_compared_0_3 = ver_5;  SNK_KEEP(part_compared_0_3);
+            Ver* part_compared_0_3 = ver_5;  SNK_KEEP(part_compared_0_3, ver_obj_4);
             Ver* part_compared_1_3 = py::init(ver_obj_4.make(), 1);  SNK_GC();
             bool part_compared_2_3 = part_compared_0_3 == none ? part_compared_0_3 == none != false
                     : !part_compared_0_3->eq_(part_compared_1_3);  SNK_DROP(part_compared_0_3);
             py::print(part_order, part_order_2, part_compared_2, part_compared_2_2,
                     part_compared_2_3);  SNK_GC();
-        } else if (k == 1) {
+        } else if (k == 1) {  SNK_KEEP(ver_obj_5);
             // L45: print(Ver(3) < ver(x))
             Ver* part_ordered_3 = py::init(ver_obj_5.make(), 3);  SNK_GC();
             Ver* ver_6 = maybe_none_rewrites::ver(x);  SNK_KEEP(ver_6); SNK_CHECK(45);

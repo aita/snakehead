@@ -234,7 +234,12 @@ void print_exception(BaseException* exc, Optional<Int> limit = Optional<Int>{py:
 // Shorthand for 'print_exception(sys.exception(), limit=limit, file=file, chain=chain)'.
 //
 // Snakehead: written to sys.stderr (no file).
-SNK_SMALL void print_exc(Optional<Int> limit = Optional<Int>{py::nothing}, bool chain = true);
+inline SNK_SMALL void print_exc(Optional<Int> limit = Optional<Int>{py::nothing}, bool chain = true)
+{
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), limit);
+
+    traceback::print_exception(py::handling(), limit, chain);  SNK_CHECK(329);
+}
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

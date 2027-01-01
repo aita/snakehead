@@ -1,0 +1,6 @@
+# How the entries test is built: the host module, its stub and the driver.
+
+[host]
+main = "entries_run.cpp"
+sources = ["tasks.cppm"]
+stubs = ["tasks.snkstub"]

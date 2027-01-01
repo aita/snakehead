@@ -45,6 +45,7 @@ SNK_SMALL str maybe(fn<void(str)> f);
 
 // L30: lambda n:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Int operator()(Int n);
 
     void trace_fields(py::Tracer&) const;
@@ -52,6 +53,7 @@ struct lambda_closure_0 {
 
 // L31: lambda n:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     str operator()(str n);
 
     void trace_fields(py::Tracer&) const;
@@ -59,6 +61,7 @@ struct lambda_closure_1 {
 
 // L32: lambda s:
 struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
     void operator()(str s);
 
     void trace_fields(py::Tracer&) const;

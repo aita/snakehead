@@ -87,6 +87,7 @@ void show(Any f, Any v);
 
 // L43: lambda v:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any v);
 
     void trace_fields(py::Tracer&) const;
@@ -94,6 +95,7 @@ struct lambda_closure_0 {
 
 // L43: lambda v:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()(Any v);
 
     void trace_fields(py::Tracer&) const;
@@ -101,6 +103,7 @@ struct lambda_closure_1 {
 
 // L43: lambda v:
 struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
     Any operator()(Any v);
 
     void trace_fields(py::Tracer&) const;
@@ -108,6 +111,7 @@ struct lambda_closure_2 {
 
 // L43: lambda v:
 struct lambda_closure_3 {
+    static constexpr bool made_anew = true;
     Any operator()(Any v);
 
     void trace_fields(py::Tracer&) const;
@@ -115,6 +119,7 @@ struct lambda_closure_3 {
 
 // L43: lambda v:
 struct lambda_closure_4 {
+    static constexpr bool made_anew = true;
     Any operator()(Any v);
 
     void trace_fields(py::Tracer&) const;
@@ -122,6 +127,7 @@ struct lambda_closure_4 {
 
 // L43: lambda v:
 struct lambda_closure_5 {
+    static constexpr bool made_anew = true;
     Any operator()(Any v);
 
     void trace_fields(py::Tracer&) const;

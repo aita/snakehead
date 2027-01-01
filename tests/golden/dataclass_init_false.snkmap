@@ -30,11 +30,11 @@ f 76 85 23 __init__
 115 37 r = Range(5)
 117 38 print(r, r.size())
 119 39 try:
-120 40 Range(-1)
-l 120 121
-122 42 print("caught", e)
-l 122 123
-124 44 x = Range(3)
-125 45 y = Range(3)
-127 46 print(x, y, x == y, x == r)
-f 95 130 33 main
+121 40 Range(-1)
+l 120 122
+123 42 print("caught", e)
+l 123 124
+125 44 x = Range(3)
+126 45 y = Range(3)
+128 46 print(x, y, x == y, x == r)
+f 95 131 33 main

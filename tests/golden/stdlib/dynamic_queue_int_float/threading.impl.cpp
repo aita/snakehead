@@ -463,14 +463,6 @@ SNK_SMALL void Condition::notify_all()
     notify(py::len(py::load(this->_waiters)));  SNK_CHECK(342);
 }
 
-// L34: def get_ident() -> int:
-// Return a non-zero integer that uniquely identifies the current thread
-// amongst other threads that exist simultaneously.
-SNK_SMALL Int get_ident()
-{
-    return py::threading::get_ident();
-}
-
 }  // namespace snk::threading
 
 namespace snk::threading {

@@ -103,6 +103,7 @@ namespace snk::dynamic_enum_flow {
 
 // L16: wice def text(self, end="."):
 struct text_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k);
 
     void trace_fields(py::Tracer&) const;

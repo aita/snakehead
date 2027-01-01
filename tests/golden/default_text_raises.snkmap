@@ -63,18 +63,18 @@ f 163 191 48 showp
 213 68 show(B(1))
 214 69 show(B(3))
 215 70 showp(P(1))
-216 71 showp(P(10**5000))
-283 72 showp(P(1, P(10**5000)))
-351 73 showp(Q(1))
-352 74 showp(Q(10**5000))
-419 75 deep = P(0)
-420 76 for i in range(20000):
-426 77 deep = P(i, deep)
-431 78 try:
-433 79 s = f"{deep}"
-437 80 print("made")
-l 432 438
-439 82 print("deep")
-l 439 440
-f 195 441 1 <module>
-445 66 show(A(1))
+217 71 showp(P(10**5000))
+285 72 showp(P(1, P(10**5000)))
+354 73 showp(Q(1))
+356 74 showp(Q(10**5000))
+423 75 deep = P(0)
+424 76 for i in range(20000):
+430 77 deep = P(i, deep)
+435 78 try:
+437 79 s = f"{deep}"
+441 80 print("made")
+l 436 442
+443 82 print("deep")
+l 443 444
+f 195 445 1 <module>
+449 66 show(A(1))

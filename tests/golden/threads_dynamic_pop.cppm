@@ -69,6 +69,7 @@ SNK_SMALL void work(Int k);
 
 // L73: lambda x:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Int operator()(std::variant<Int, str> x);
 
     void trace_fields(py::Tracer&) const;

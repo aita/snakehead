@@ -73,16 +73,15 @@ template <class U> SNK_SMALL Any g(U k);
 template <> inline Any g<Int>(Int k)
 {
     SNK_DEF("g", 19, Any);
-    SNK_ROOTS(k, (py::stack<T>) t_obj, (py::stack<T>) t_obj_1, (Any) x, (Any) tmp_1);
 
-    py::stack<T> t_obj;  SNK_KEEP(t_obj);
-    py::stack<T> t_obj_1;  SNK_KEEP(t_obj_1);
+    py::stack<T> t_obj;
+    py::stack<T> t_obj_1;  SNK_ROOTS(k, t_obj, (py::stack<T>) t_obj_1, (Any) x, (Any) tmp_1);
     // L20: x = print("g", k, T())
     T* print_arg2 = t_obj.make();  SNK_GC();
     py::print("g", k, py::text_of(print_arg2));  SNK_CHECK_GC(20);
     Any part_none = Any();  SNK_GC_WITH(part_none);
     Any x = part_none;  SNK_KEEP(x);
-    if (k != 0) {
+    if (k != 0) {  SNK_KEEP(t_obj_1);
         // L21: return print("g", k, T())
         T* print_arg2_2 = t_obj_1.make();  SNK_GC();
         py::print("g", k, py::text_of(print_arg2_2));  SNK_CHECK_GC(21);
@@ -99,10 +98,9 @@ template <> inline Any g<Int>(Int k)
 template <> inline Any g<T*>(T* k)
 {
     SNK_DEF("g", 19, Any);
-    SNK_ROOTS(k, (py::stack<T>) t_obj, (py::stack<T>) t_obj_1, (Any) x, (Any) tmp_2);
 
-    py::stack<T> t_obj;  SNK_KEEP(t_obj);
-    py::stack<T> t_obj_1;  SNK_KEEP(t_obj_1);
+    py::stack<T> t_obj;
+    py::stack<T> t_obj_1;  SNK_ROOTS(k, t_obj, (py::stack<T>) t_obj_1, (Any) x, (Any) tmp_2);
     // L20: x = print("g", k, T())
     T* print_arg2 = t_obj.make();  SNK_GC();
     py::print("g", py::text_of(k), py::text_of(print_arg2));  SNK_CHECK_GC(20);
@@ -110,7 +108,7 @@ template <> inline Any g<T*>(T* k)
     Any x = part_none;  SNK_KEEP(x);
     // L21: if k: return print("g", k, T())
     bool tmp_1 = py::dyn::truth(py::box(k));  SNK_CHECK_GC(21);
-    if (tmp_1) {
+    if (tmp_1) {  SNK_KEEP(t_obj_1);
         T* print_arg2_2 = t_obj_1.make();  SNK_GC();
         py::print("g", py::text_of(k), py::text_of(print_arg2_2));  SNK_CHECK_GC(21);
         Any part_none_2 = Any();  SNK_GC_WITH(part_none_2);

@@ -32,6 +32,10 @@ let error_message = function
   | EOPNOTSUPP -> Unix.error_message Unix.EOPNOTSUPP | EWOULDBLOCK -> Unix.error_message Unix.EWOULDBLOCK
   | Other text -> text
 
+(* Whether this executable has the register VM in it, started by the first argument --as-vm: the compiler that is translated and compiled by itself
+   alone (tools/self_host.py) *)
+let vm_inside () = false
+
 let asked f = try f () with Unix.Unix_error (e, what, of_) -> raise (Unix_error (error_of e, what, of_))
 
 (* -- files -- *)

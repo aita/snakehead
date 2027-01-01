@@ -303,8 +303,8 @@ std::pair<Int, Int> fibs(Int n)
 {
     SNK_DEF("fibs", 168, std::pair<Int, Int>);
 
-    auto held = std::pair<Int, Int>{0, 1};
-    auto& [a, b] = held;
+    Int a = 0;
+    Int b = 1;
     Int p = 0;
     // L171: for i in range(n):
     //           a, b = b, a + b
@@ -322,10 +322,10 @@ std::pair<Int, Int> fibs(Int n)
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(n, held, p, i_range_1);
+                SNK_GC_WITH(n, a, b, p, i_range_1);
         Int i_big_1;
         for (; i_range_1.next(i_big_1); ) {
-                    SNK_GC_WITH(n, held, p, i_range_1, i_big_1); SNK_POLL(171);
+                    SNK_GC_WITH(n, a, b, p, i_range_1, i_big_1); SNK_POLL(171);
             // L172: a, b = b, a + b
             std::pair<Int, Int> values_3 = std::pair<Int, Int>{b, a + b};
             a = values_3.first;
@@ -342,9 +342,9 @@ std::pair<Int, Int> fibs(Int n)
             b = values_4.first;
             a = values_4.second;
         }
-                SNK_GC_WITH(held, p);
+                SNK_GC_WITH(a, p);
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; i++) {  SNK_GC_WITH(n, held, p); SNK_POLL(171);
+        for (std::int64_t i = i_a_1; i < i_b_1; i++) {  SNK_GC_WITH(n, a, b, p); SNK_POLL(171);
             // L172: a, b = b, a + b
             std::pair<Int, Int> values_1 = std::pair<Int, Int>{b, a + b};
             a = values_1.first;

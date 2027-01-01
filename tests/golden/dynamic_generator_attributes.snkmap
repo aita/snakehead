@@ -7,7 +7,7 @@ file dynamic_generator_attributes.cppm dynamic_generator_attributes.py
 126 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
 162 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
 210 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
-217 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
+218 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
 file dynamic_generator_attributes.impl.cpp dynamic_generator_attributes.py
 41 7 n = 0
 42 8 while n < 3:

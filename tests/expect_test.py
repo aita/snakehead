@@ -2,7 +2,7 @@
 """Programs that must stop with a given message (runtime checks that CPython has no twin of).
 
 Each tests/expect/*/*.py starts with `# expect: TEXT`: built with Snakehead (its directory's
-snakehead.build), it must exit unsuccessfully with TEXT in its stderr. Further header lines:
+snakehead.toml), it must exit unsuccessfully with TEXT in its stderr. Further header lines:
 
 - `# expect-not: TEXT`: text its stderr must not hold;
 - `# expect-line: N`: the fault is reported at line N of the program (P6: a reflective

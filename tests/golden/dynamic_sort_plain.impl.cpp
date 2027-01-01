@@ -90,8 +90,8 @@ Any pairs(Any keys, Any reverse)
     // L16: [(k, i) for i, k in enumerate(keys)]
     py::dyn::Loop loop_1 = py::dyn::loop(keys);  SNK_KEEP(loop_1); SNK_CHECK_GC(16);
     while (loop_1.next(counted16_32)) {  SNK_KEEP(counted16_32); SNK_GC_POLL(16);
-        auto held = std::pair<Int, Any>{count16_32, counted16_32};
-        auto& [i, k] = held;
+        Int i = count16_32;
+        Any k = counted16_32;
         count16_32 += 1;  SNK_KEEP(count16_32);
         comp.append(py::box(std::pair<Any, Any>{k, py::box(i)}));  SNK_CHECK(16);
     }
@@ -117,18 +117,19 @@ Any summed(Any given)
     Int total = 0;
     Int count23_22 = 0;
     Any counted23_22;
-            SNK_ROOTS(total, count23_22, counted23_22, (py::dyn::Loop) loop_1,
-                    (py::shadow::ErasedWide) held, (Int) at, (py::shadow::ErasedWide) held_2,
-                    (Int) value_1, (Any) snk_u, (Any) tmp_2);
+            SNK_ROOTS(total, count23_22, counted23_22, (py::dyn::Loop) loop_1, (Any) unpacked23_2,
+                    (Int) at, (py::shadow::ErasedWide) held, (Int) value_1, (Any) snk_u,
+                    (Any) tmp_2);
     // L23: for at, (_, i) in enumerate(given):
     //          total = (total * 31 + at * i) % 1000003
     py::dyn::Loop loop_1 = py::dyn::loop(given);  SNK_KEEP(loop_1); SNK_CHECK_GC(23);
     while (loop_1.next(counted23_22)) {  SNK_KEEP(counted23_22); SNK_GC_POLL(23);
-        auto held = std::pair<Int, Any>{count23_22, counted23_22};  SNK_KEEP(held);
-        auto& [unpacked23, unpacked23_2] = held;
+        Int unpacked23 = count23_22;
+        Any unpacked23_2 = counted23_22;  SNK_KEEP(unpacked23_2);
         Int at = unpacked23;  SNK_KEEP(at);
-        auto held_2 = py::dyn::as_pair(py::dyn::unpacked(unpacked23_2, 2));  SNK_KEEP(held_2);
-        auto& [_, i] = held_2;  SNK_CHECK(23);
+        auto held = py::dyn::as_pair(py::dyn::unpacked(unpacked23_2, 2));
+                SNK_KEEP(held); SNK_DROP(unpacked23_2);
+        auto& [_, i] = held;  SNK_CHECK(23);
         count23_22 += 1;  SNK_KEEP(count23_22);
         Int value_1;  SNK_KEEP(value_1);
         bool quick_1 = false;

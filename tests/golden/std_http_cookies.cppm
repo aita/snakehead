@@ -35,6 +35,7 @@ inline bool snk_h_set_f{};
 
 // L40: lambda:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -42,6 +43,7 @@ struct lambda_closure_0 {
 
 // L40: lambda:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -49,6 +51,7 @@ struct lambda_closure_1 {
 
 // L40: lambda:
 struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -56,6 +59,7 @@ struct lambda_closure_2 {
 
 // L40: lambda:
 struct lambda_closure_3 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -63,6 +67,7 @@ struct lambda_closure_3 {
 
 // L40: lambda:
 struct lambda_closure_4 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;

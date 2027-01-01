@@ -44,7 +44,7 @@ f 134 145 19 text
 151 73 xs.append(len(xs) + 1)
 152 74 return "pop"
 156 49 shown = Shown(1)
-173 50 count = 0
+164 50 count = 0
 175 51 print(f"{shown} {shown}")
 180 52 print(f"{shown} {count} {count + 1} {count!r}")
 185 53 print(f"{shown!s} {shown!r} {str(shown):>5} {shown}")
@@ -60,10 +60,10 @@ f 134 145 19 text
 249 63 print(f"{h.o} {h.u} {w} {h.o} {h.u}")
 258 64 print(f"{[shown]} {(shown, 1)} {shown} {[{1: shown}]} {count}")
 270 65 print(f"{Pair(shown, count)} {count} {Pair(shown, count)}")
-279 66 print(shown.text())
-282 67 print(f"{shown}" + f"{shown} {count}")
-287 68 xs = [1, 2]
-289 77 p = Pop()
-291 78 print(f"{p} {len(xs)} {xs[-1]} {xs} {p} {xs} {xs[len(xs) - 1]}")
-f 157 305 1 <module>
-309 49 shown = Shown(1)
+280 66 print(shown.text())
+283 67 print(f"{shown}" + f"{shown} {count}")
+288 68 xs = [1, 2]
+290 77 p = Pop()
+292 78 print(f"{p} {len(xs)} {xs[-1]} {xs} {p} {xs} {xs[len(xs) - 1]}")
+f 157 306 1 <module>
+310 49 shown = Shown(1)

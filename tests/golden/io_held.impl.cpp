@@ -113,15 +113,13 @@ void show(str path, bytes data, list<Int> sizes, str encoding, Optional<str> new
 void main()
 {
     SNK_DEF("main", 21, void);
-    SNK_ROOTS((py::stack<::snk::tempfile::TemporaryDirectory>) temporarydirectory_obj,
-            (bytes) long_, (str) d, (str) path, (py::shadow::ErasedWide) held,
-            (Optional<str>) newline, (py::shadow::ErasedWide) held_2,
-            (::snk::io::TextIOWrapper*) tmp_1, (::snk::io::TextIOWrapper*) p, (str) readline_1,
-            (str) snk_u);
 
     py::stack<::snk::tempfile::TemporaryDirectory> temporarydirectory_obj;
-            SNK_KEEP(temporarydirectory_obj);
-    bytes long_ = py::bytes_literal<"x">() * 8191;  SNK_KEEP(long_); SNK_GC();
+    bytes long_ = py::bytes_literal<"x">() * 8191;  SNK_GC_WITH(long_);
+            SNK_ROOTS(temporarydirectory_obj, long_, (str) d, (str) path,
+                    (py::shadow::ErasedWide) held, (Optional<str>) newline,
+                    (py::shadow::ErasedWide) held_2, (::snk::io::TextIOWrapper*) tmp_1,
+                    (::snk::io::TextIOWrapper*) p, (str) readline_1, (str) snk_u);
     // L23: with tempfile.TemporaryDirectory() as d:
     //          path = os.path.join(d, "held")
     //          for newline in (None, "", "\n", "\r", "\r\n"):

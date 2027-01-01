@@ -17,27 +17,27 @@ f 51 55 23 label
 f 59 65 31 far
 68 35 def find(us: dict[UserId, User], u: UserId) -> Name:
 73 36 return us[u].name if u in us else Name("?")
-f 69 84 35 find
-87 39 def apply(f: Callable[[UserId], UserId], u: UserId) -> UserId:
-92 40 return f(u)
-f 88 94 39 apply
-97 43 def main() -> None:
-101 44 a = UserId(4)
-107 45 b = next_id(a)
-109 46 print(a, b, a + b, a == 4, a == b, a < b, type(a), repr(b), str(a), f"{b:03d}")
-124 47 if a == 4:
-125 48 print(a)
-128 49 us = {a: User(a, Name("ann")), b: User(b, Name("bob"))}
-134 50 print(find(us, a), find(us, UserId(9)), us[b], sorted(us))
-140 51 ids: list[UserId] = [b, a, UserId(1)]
-141 52 ids.sort()
-143 53 print(ids, first(ids), max(ids), sum(ids), {UserId(3)}, UserId(3) in {a, b})
-149 54 print(label(None), label(OrderId(3)), far(Metres(1.5)), Name("x").upper(), Name("x") + "y", Key(b"k") + b"z")
-163 55 print(apply(next_id, a), isinstance(a, int), hash(a) == hash(4), [UserId(i) for i in range(3)], int(a) * 2)
-171 56 big = UserId(10**20)
-177 57 print(big + 1, UserId(len("abc")), -a, bool(UserId(0)))
-179 58 n: int = a
-180 59 print(n)
-f 98 181 43 main
-184 62 main()
-f 185 189 1 <module>
+f 69 83 35 find
+86 39 def apply(f: Callable[[UserId], UserId], u: UserId) -> UserId:
+91 40 return f(u)
+f 87 93 39 apply
+96 43 def main() -> None:
+100 44 a = UserId(4)
+106 45 b = next_id(a)
+108 46 print(a, b, a + b, a == 4, a == b, a < b, type(a), repr(b), str(a), f"{b:03d}")
+123 47 if a == 4:
+124 48 print(a)
+127 49 us = {a: User(a, Name("ann")), b: User(b, Name("bob"))}
+133 50 print(find(us, a), find(us, UserId(9)), us[b], sorted(us))
+139 51 ids: list[UserId] = [b, a, UserId(1)]
+140 52 ids.sort()
+142 53 print(ids, first(ids), max(ids), sum(ids), {UserId(3)}, UserId(3) in {a, b})
+148 54 print(label(None), label(OrderId(3)), far(Metres(1.5)), Name("x").upper(), Name("x") + "y", Key(b"k") + b"z")
+162 55 print(apply(next_id, a), isinstance(a, int), hash(a) == hash(4), [UserId(i) for i in range(3)], int(a) * 2)
+170 56 big = UserId(10**20)
+176 57 print(big + 1, UserId(len("abc")), -a, bool(UserId(0)))
+178 58 n: int = a
+179 59 print(n)
+f 97 180 43 main
+183 62 main()
+f 184 188 1 <module>

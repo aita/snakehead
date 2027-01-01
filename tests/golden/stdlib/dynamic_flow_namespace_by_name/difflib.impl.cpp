@@ -4439,8 +4439,9 @@ void SequenceMatcher::snk_u_ZuSequenceMatcher_Zuchain_b()
             SNK_ROOTS_IN(py::ctx(), this, bjunk, popular, isjunk, places, names, x, wanted, numbers,
                     b, elt, count, junk, sought, n, ntest, (Any) chained324_8, (Any) chained325_8,
                     (str) tmp_3, (Int) count331_29, (Any) counted331_29, (py::dyn::Loop) loop_1,
-                    (Any) tmp_7, (Any) _dyn_elt_337_8, (py::dyn::Loop) loop_2, (Any) tmp_9,
-                    (Any) tmp_10, (Int) tmp_11, (Any) tmp_13, (Int) tmp_14, (list<Any>) value_1,
+                    (Any) _dyn_x_331_12, (Any) _dyn_wanted_331_12, (Any) tmp_7,
+                    (Any) _dyn_elt_337_8, (py::dyn::Loop) loop_2, (Any) tmp_9, (Any) tmp_10,
+                    (Int) tmp_11, (Any) tmp_13, (Int) tmp_14, (list<Any>) value_1,
                     (Any) _dyn_x_342_8, (py::dyn::Loop) loop_3, (Any) tmp_15, (Int) tmp_16,
                     (list<Any>) value_2, (Any) tmp_17, (Int) tmp_18, (list<Any>) value_3,
                     (Any) item349_16, (py::dyn::Loop) loop_4, (Int) tmp_23, (Any) value_4,
@@ -4487,8 +4488,8 @@ void SequenceMatcher::snk_u_ZuSequenceMatcher_Zuchain_b()
             Any tmp_5 = py::dyn::getattr(site_sought_1, places);  SNK_CHECK(331);
             py::dyn::Loop loop_1 = py::dyn::loop(tmp_5);  SNK_KEEP(loop_1); SNK_CHECK(331);
             while (loop_1.next(counted331_29)) {  SNK_KEEP(counted331_29);
-                auto held = std::pair<Any, Any>{py::box(count331_29), counted331_29};
-                auto& [_dyn_x_331_12, _dyn_wanted_331_12] = held;
+                Any _dyn_x_331_12 = py::box(count331_29);  SNK_KEEP(_dyn_x_331_12);
+                Any _dyn_wanted_331_12 = counted331_29;  SNK_KEEP(_dyn_wanted_331_12);
                 count331_29 += 1;  SNK_KEEP(count331_29);
                 x = _dyn_x_331_12;  SNK_KEEP(x);
                 wanted = _dyn_wanted_331_12;  SNK_KEEP(wanted);
@@ -4570,8 +4571,8 @@ void SequenceMatcher::snk_u_ZuSequenceMatcher_Zuchain_b()
         Any tmp_20 = py::dyn::callmethod(site_items_1, numbers, {});  SNK_CHECK(349);
         py::dyn::Loop loop_4 = py::dyn::loop_apart(tmp_20);  SNK_KEEP(loop_4); SNK_CHECK(349);
         while (loop_4.next(item349_16)) {  SNK_KEEP(item349_16);
-            auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item349_16, 2));
-            auto& [_dyn_elt_349_12, _dyn_x_349_12] = held_2;  SNK_CHECK(349);
+            auto held = py::dyn::as_pair(py::dyn::unpacked(item349_16, 2));
+            auto& [_dyn_elt_349_12, _dyn_x_349_12] = held;  SNK_CHECK(349);
             elt = _dyn_elt_349_12;  SNK_KEEP(elt);
             x = _dyn_x_349_12;  SNK_KEEP(x);
             // L350: if isjunk(elt):
@@ -4635,8 +4636,8 @@ void SequenceMatcher::snk_u_ZuSequenceMatcher_Zuchain_b()
             Any tmp_28 = py::dyn::callmethod(site_items_2, numbers, {});  SNK_CHECK(359);
             py::dyn::Loop loop_5 = py::dyn::loop_apart(tmp_28);  SNK_KEEP(loop_5); SNK_CHECK(359);
             while (loop_5.next(item359_16)) {  SNK_KEEP(item359_16);
-                auto held_3 = py::dyn::as_pair(py::dyn::unpacked(item359_16, 2));
-                auto& [_dyn_elt_359_12, _dyn_x_359_12] = held_3;  SNK_CHECK(359);
+                auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item359_16, 2));
+                auto& [_dyn_elt_359_12, _dyn_x_359_12] = held_2;  SNK_CHECK(359);
                 elt = _dyn_elt_359_12;  SNK_KEEP(elt);
                 x = _dyn_x_359_12;  SNK_KEEP(x);
                 bool value_5;
@@ -4760,7 +4761,8 @@ Any SequenceMatcher::b2j()
     found = py::dyn::empty_dict();  SNK_CHECK(372);
             SNK_ROOTS_IN(py::ctx(), this, found, names, b, sought, i, x, (Any) tmp_1, (Any) tmp_2,
                     (Any) tmp_3, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Int) count377_20,
-                    (Any) counted377_20, (py::dyn::Loop) loop_1, (Any) tmp_11, (Any) tmp_12);
+                    (Any) counted377_20, (py::dyn::Loop) loop_1, (Any) _dyn_i_377_8,
+                    (Any) _dyn_x_377_8, (Any) tmp_11, (Any) tmp_12);
     // L373: if self._snk_numbers is None:
     //           names, b, sought = self._snk_places.names, self._snk_places.b,
     //         self._snk_places.sought
@@ -4806,8 +4808,8 @@ Any SequenceMatcher::b2j()
     //               found.setdefault(names[x], []).append(i)
     py::dyn::Loop loop_1 = py::dyn::loop(b);  SNK_KEEP(loop_1); SNK_CHECK(377);
     while (loop_1.next(counted377_20)) {  SNK_KEEP(counted377_20);
-        auto held = std::pair<Any, Any>{py::box(count377_20), counted377_20};
-        auto& [_dyn_i_377_8, _dyn_x_377_8] = held;
+        Any _dyn_i_377_8 = py::box(count377_20);  SNK_KEEP(_dyn_i_377_8);
+        Any _dyn_x_377_8 = counted377_20;  SNK_KEEP(_dyn_x_377_8);
         count377_20 += 1;  SNK_KEEP(count377_20);
         i = _dyn_i_377_8;  SNK_KEEP(i);
         x = _dyn_x_377_8;  SNK_KEEP(x);
@@ -4856,9 +4858,8 @@ Any SequenceMatcher::_snk_numbered()
     places = this->_snk_places;
             SNK_ROOTS_IN(py::ctx(), this, places, get, (Any) tmp_1, (Any) tmp_2, (Any) tmp_5,
                     (Any) comp, (Int) count391_58, (Any) counted391_58, (Any) tmp_6,
-                    (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held, (Any) tmp_7, (Any) tmp_8,
-                    (Any) tmp_9, (Any) tmp_10, (Any) tmp_12, (list<Any>) comp_2, (Any) elt,
-                    (py::dyn::Loop) loop_2);
+                    (py::dyn::Loop) loop_1, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10,
+                    (Any) tmp_12, (list<Any>) comp_2, (Any) elt, (py::dyn::Loop) loop_2);
     // L385: if self._snk_a is None and places is not None:
     //           self._snk_a = True
     //           if self._snk_numbers is None and type(self.a) is str:
@@ -4911,9 +4912,8 @@ Any SequenceMatcher::_snk_numbered()
                         SNK_KEEP(tmp_6); SNK_CHECK(391);
                 py::dyn::Loop loop_1 = py::dyn::loop(tmp_6);  SNK_KEEP(loop_1); SNK_CHECK(391);
                 while (loop_1.next(counted391_58)) {  SNK_KEEP(counted391_58);
-                    auto held = std::pair<Any, Any>{py::box(count391_58), counted391_58};
-                            SNK_KEEP(held);
-                    auto& [x, c] = held;
+                    Any x = py::box(count391_58);
+                    Any c = counted391_58;
                     count391_58 += 1;  SNK_KEEP(count391_58);
                     py::dyn::include_item(comp, c, x);  SNK_CHECK(391);
                 }
@@ -6624,13 +6624,11 @@ str HtmlDiff::make_file(Any fromlines, Any tolines, str fromdesc, str todesc, bo
 Any HtmlDiff::_tab_newline_replace(Any fromlines, Any tolines)
 {
     SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), fromlines, tolines,
-            (py::stack<py::fn_object<fn<Any(Any)>, expand_tabs_closure_1>>) expand_tabs_frame,
-            (list<Any>) comp, (Any) line, (py::dyn::Loop) loop_1, (list<Any>) comp_2, (Any) line_2,
-            (py::dyn::Loop) loop_2);
 
     py::stack<py::fn_object<fn<Any(Any)>, expand_tabs_closure_1>> expand_tabs_frame;
-            SNK_KEEP(expand_tabs_frame);
+            SNK_ROOTS_IN(py::ctx(), fromlines, tolines, expand_tabs_frame, (list<Any>) comp,
+                    (Any) line, (py::dyn::Loop) loop_1, (list<Any>) comp_2, (Any) line_2,
+                    (py::dyn::Loop) loop_2);
     fn<Any(Any)> expand_tabs = py::in_frame(expand_tabs_frame.make(expand_tabs_closure_1{this}));
     list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any line;  SNK_KEEP(line);
@@ -7071,7 +7069,8 @@ Any HtmlDiff::_convert_flags(Any fromlist, Any tolist, Any flaglist, Any context
                     (list<Any>) tmp_2, (Int) tmp_3, (list<Any>) value_1, (list<Any>) tmp_4,
                     (Int) tmp_5, (list<Any>) value_2, (std::pair<Any, Any>) values_1,
                     (Int) count2034_22, (Any) counted2034_22, (py::dyn::Loop) loop_1,
-                    (py::shadow::ErasedWide) held, (Any) tmp_8, (Any) tmp_9, (Any) tmp_16);
+                    (Any) _dyn_i_2034_8, (Any) _dyn_flag_2034_8, (Any) tmp_8, (Any) tmp_9,
+                    (Any) tmp_16);
     // L2027: toprefix = self._prefix[1]
 
     Any tmp_1 = py::dyn::getattr(site_prefix_1, py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK(2027);
@@ -7114,8 +7113,8 @@ Any HtmlDiff::_convert_flags(Any fromlist, Any tolist, Any flaglist, Any context
     //                in_change = False
     py::dyn::Loop loop_1 = py::dyn::loop(flaglist);  SNK_KEEP(loop_1); SNK_CHECK(2034);
     while (loop_1.next(counted2034_22)) {  SNK_KEEP(counted2034_22);
-        auto held = std::pair<Any, Any>{py::box(count2034_22), counted2034_22};  SNK_KEEP(held);
-        auto& [_dyn_i_2034_8, _dyn_flag_2034_8] = held;
+        Any _dyn_i_2034_8 = py::box(count2034_22);  SNK_KEEP(_dyn_i_2034_8);
+        Any _dyn_flag_2034_8 = counted2034_22;  SNK_KEEP(_dyn_flag_2034_8);
         count2034_22 += 1;  SNK_KEEP(count2034_22);
         i = _dyn_i_2034_8;  SNK_KEEP(i);
         flag = _dyn_flag_2034_8;  SNK_KEEP(flag);
@@ -7696,52 +7695,6 @@ Any _keep_original_ws(Any s, Any tag_s)
                 py::box(str("generator raised StopIteration"))), part_stop), 826);
     } SNK_END_TRY
     return py::box(str("").join(comp));
-}
-
-}  // namespace snk::difflib
-
-namespace snk::difflib {
-
-// L1150: def IS_LINE_JUNK(line: str, pat: Any = None) -> bool:
-// Return True for ignorable line: if `line` is blank or contains a single '#'.
-//
-// Examples:
-//
-// >>> IS_LINE_JUNK('\n')
-// True
-// >>> IS_LINE_JUNK('  #   \n')
-// True
-// >>> IS_LINE_JUNK('hello\n')
-// False
-SNK_SMALL bool IS_LINE_JUNK(str line, Any pat)
-{
-    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), line, pat, (Any) tmp_1);
-
-    if (pat.is_none()) {
-        return py::text_has("#", line.strip());
-    }
-    // L1169: return pat(line) is not None
-    Any tmp_1 = py::dyn::call(pat, {py::box(line)});
-            SNK_KEEP(tmp_1); SNK_DROP(line); SNK_CHECK(1169);
-    return !tmp_1.is_none();
-}
-
-// L1171: def IS_CHARACTER_JUNK(ch: str, ws: str = " \t") -> bool:
-// Return True for ignorable character: iff `ch` is a space or tab.
-//
-// Examples:
-//
-// >>> IS_CHARACTER_JUNK(' ')
-// True
-// >>> IS_CHARACTER_JUNK('\t')
-// True
-// >>> IS_CHARACTER_JUNK('\n')
-// False
-// >>> IS_CHARACTER_JUNK('x')
-// False
-SNK_SMALL bool IS_CHARACTER_JUNK(str ch, str ws)
-{
-    return ws.contains(ch);
 }
 
 }  // namespace snk::difflib

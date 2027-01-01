@@ -221,36 +221,36 @@ SNK_SMALL str k(std::variant<Int, str, std::monostate> x)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<B>) b_obj, (py::stack<A>) a_obj, (py::stack<B>) b_obj_1,
-            (py::stack<B>) b_obj_2, (py::stack<A>) a_obj_1, (py::stack<K>) k_obj,
-            (py::stack<K>) k_obj_1, (py::stack<K>) k_obj_2, (str) n_1, (str) n_2, (str) n_3,
-            (str) m_1, (str) m_2, (str) m_3, (str) q_1, (str) q_2, (str) m4_1, (str) m4_2,
-            (str) m4_3, (str) k_1, (str) k_2, (str) k_3, (str) k_4);
 
-    py::stack<B> b_obj;  SNK_KEEP(b_obj);
-    py::stack<A> a_obj;  SNK_KEEP(a_obj);
-    py::stack<B> b_obj_1;  SNK_KEEP(b_obj_1);
-    py::stack<B> b_obj_2;  SNK_KEEP(b_obj_2);
-    py::stack<A> a_obj_1;  SNK_KEEP(a_obj_1);
-    py::stack<K> k_obj;  SNK_KEEP(k_obj);
-    py::stack<K> k_obj_1;  SNK_KEEP(k_obj_1);
-    py::stack<K> k_obj_2;  SNK_KEEP(k_obj_2);
-
+    py::stack<B> b_obj;
+    py::stack<A> a_obj;
+    py::stack<B> b_obj_1;
+    py::stack<B> b_obj_2;
+    py::stack<A> a_obj_1;
+    py::stack<K> k_obj;
+    py::stack<K> k_obj_1;
+    py::stack<K> k_obj_2;
+            SNK_ROOTS(b_obj, (py::stack<A>) a_obj, (py::stack<B>) b_obj_1, (py::stack<B>) b_obj_2,
+                    (py::stack<A>) a_obj_1, (py::stack<K>) k_obj, (py::stack<K>) k_obj_1,
+                    (py::stack<K>) k_obj_2, (str) n_1, (str) n_2, (str) n_3, (str) m_1, (str) m_2,
+                    (str) m_3, (str) q_1, (str) q_2, (str) m4_1, (str) m4_2, (str) m4_3, (str) k_1,
+                    (str) k_2, (str) k_3, (str) k_4);
     // L60: print(n(B(1)), n(1), n(A()), m(B(2)), m(B(3)), m(A()), m(4))
+
     str n_1 = match_subclass_patterns::n(
             std::variant<A*, Int>{std::in_place_index<0>, py::init(b_obj.make(), 1)});
             SNK_KEEP(n_1); SNK_CHECK_GC(60);
     str n_2 = match_subclass_patterns::n(std::variant<A*, Int>{std::in_place_index<1>, 1});
-            SNK_KEEP(n_2); SNK_CHECK(60);
+            SNK_KEEP(n_2); SNK_CHECK(60); SNK_KEEP(a_obj);
     str n_3 = match_subclass_patterns::n(
             std::variant<A*, Int>{std::in_place_index<0>, a_obj.make()});
-            SNK_KEEP(n_3); SNK_CHECK_GC(60);
+            SNK_KEEP(n_3); SNK_CHECK_GC(60); SNK_KEEP(b_obj_1);
     str m_1 = match_subclass_patterns::m(
             std::variant<A*, Int>{std::in_place_index<0>, py::init(b_obj_1.make(), 2)});
-            SNK_KEEP(m_1); SNK_CHECK_GC(60);
+            SNK_KEEP(m_1); SNK_CHECK_GC(60); SNK_KEEP(b_obj_2);
     str m_2 = match_subclass_patterns::m(
             std::variant<A*, Int>{std::in_place_index<0>, py::init(b_obj_2.make(), 3)});
-            SNK_KEEP(m_2); SNK_CHECK_GC(60);
+            SNK_KEEP(m_2); SNK_CHECK_GC(60); SNK_KEEP(a_obj_1);
     str m_3 = match_subclass_patterns::m(
             std::variant<A*, Int>{std::in_place_index<0>, a_obj_1.make()});
             SNK_KEEP(m_3); SNK_CHECK_GC(60);
@@ -267,14 +267,14 @@ void snk_h_top()
             SNK_KEEP(q_2); SNK_CHECK(61);
     str q_3 = match_subclass_patterns::q(std::variant<P*, str>{std::in_place_index<1>, "s"});
             SNK_CHECK(61);
-    py::print(q_1, q_2, q_3);  SNK_DROP(q_1, q_2); SNK_CHECK_GC(61);
+    py::print(q_1, q_2, q_3);  SNK_DROP(q_1, q_2); SNK_CHECK_GC(61); SNK_KEEP(k_obj);
     // L74: print(m4(K(1, "s")), m4(K(2, "t")), m4(K(3, "u")), m4(3))
     str m4_1 = match_subclass_patterns::m4(
             std::variant<K*, Int>{std::in_place_index<0>, py::init_fresh(k_obj.make(), 1, "s")});
-            SNK_KEEP(m4_1); SNK_CHECK_GC(74);
+            SNK_KEEP(m4_1); SNK_CHECK_GC(74); SNK_KEEP(k_obj_1);
     str m4_2 = match_subclass_patterns::m4(
             std::variant<K*, Int>{std::in_place_index<0>, py::init_fresh(k_obj_1.make(), 2, "t")});
-            SNK_KEEP(m4_2); SNK_CHECK_GC(74);
+            SNK_KEEP(m4_2); SNK_CHECK_GC(74); SNK_KEEP(k_obj_2);
     str m4_3 = match_subclass_patterns::m4(
             std::variant<K*, Int>{std::in_place_index<0>, py::init_fresh(k_obj_2.make(), 3, "u")});
             SNK_KEEP(m4_3); SNK_CHECK_GC(74);

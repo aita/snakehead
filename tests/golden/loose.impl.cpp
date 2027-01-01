@@ -19,8 +19,6 @@ namespace snk::loose {
 namespace py = snakehead;
 using py::Any, py::BaseException, py::Int, py::ValueError, py::list, py::str;
 
-constexpr const char* snk_file_ = "loose.py";
-
 // L7: def use(cm: Any, fail: Any) -> None:
 void use(Any cm, bool fail)
 {
@@ -101,14 +99,6 @@ Any make(Any cls)
             SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_5); SNK_CHECK(16); SNK_GC_WITH(tmp_6);
     Any tmp_7 = py::dyn::handed_over(tmp_6);  SNK_GC_WITH(tmp_7);
     return py::box(std::pair<Any, Any>{tmp_4, tmp_7});
-}
-
-// L19: def show(x: Any) -> None:
-SNK_SMALL void show(Any x)
-{
-    SNK_DEF("show", 19, void);
-
-    py::print(x);  SNK_CHECK_GC(20);
 }
 
 // L23: def reads(o: Any) -> None:

@@ -1644,18 +1644,6 @@ str join(std::variant<::snk::snakehead_files::PathLike*, str> path,
     return py::format(drive, root, tail);
 }
 
-// L82: def splitdrive(p: StrPath) -> tuple[str, str]:
-// Split a pathname into drive/UNC sharepoint and relative path specifiers.
-// Returns a 2-tuple (drive_or_unc, path); either part may be empty.
-SNK_SMALL std::pair<str, str> splitdrive(std::variant<::snk::snakehead_files::PathLike*, str> p)
-{
-    SNK_ROOTS_IN(py::ctx(), p);
-
-    auto held = ntpath::splitroot(p);
-    auto& [drive, root, tail] = held;
-    return {drive, root + tail};
-}
-
 // L89: def splitroot(p: StrPath) -> tuple[str, str, str]:
 // Split a pathname into drive, root and tail.
 //
@@ -1707,15 +1695,6 @@ std::pair<str, str> split(std::variant<::snk::snakehead_files::PathLike*, str> p
         i -= 1;
     }
     return {py::format(drive, root, tail.slice(0, i).rstrip("\\/")), tail.slice(i, py::len(tail))};
-}
-
-// L155: def dirname(p: StrPath) -> str:
-// Returns the directory component of a pathname
-SNK_SMALL str dirname(std::variant<::snk::snakehead_files::PathLike*, str> p)
-{
-    SNK_ROOTS_IN(py::ctx(), p);
-
-    return std::get<0>(ntpath::split(p));
 }
 
 // ../../stdlib/ntpath.py's top, which the initialisation runs.

@@ -43,39 +43,39 @@ f 141 168 18 pairs
 170 49 def inner() -> int:
 172 50 return __n * 10 + n__
 176 44 def nested() -> None:
-182 46 __n = 1
-183 47 n__ = 2
-185 49 def inner() -> int:
-187 52 print(inner())
-f 177 188 44 nested
-191 55 def params(__a: int, a__: int) -> int:
-193 56 return __a * 100 + a__
-201 59 def _Foo() -> int:
-203 60 return 1
-211 63 def Foo_() -> int:
-213 64 return 2
-217 67 def escapes() -> None:
-221 69 __x = 1
-222 70 snk_u_ZuZux = 2
-223 71 a__b = 3
-224 72 a_Zub = 4
-225 73 snk_u_a_Zub = 5
-226 74 Z__ = 6
-227 75 ZZ_Zu = 7
-228 76 snk_h_x = 8
-229 77 snk_ret_ = 9
-230 78 __init__ = 10
-231 79 print(__x, snk_u_ZuZux, a__b, a_Zub, snk_u_a_Zub, Z__, ZZ_Zu, snk_h_x, snk_ret_, __init__)
-f 218 233 67 escapes
-236 100 def classes() -> None:
-240 101 s = _Shape(4, 3)
-242 102 print(s, s._area(), [k for k in s._corners()], type(s).__name__)
-259 103 print(_Color.GREEN, _Color(1) is _Color.GREEN, [c.name for c in _Color])
-f 237 274 100 classes
-277 106 def main() -> None:
-281 107 pairs()
-282 108 nested()
-283 109 print(params(1, 2), _OFFSET, OFFSET_, _Foo(), Foo_())
-285 110 escapes()
-286 111 classes()
-f 278 287 106 main
+181 46 __n = 1
+182 47 n__ = 2
+184 49 def inner() -> int:
+186 52 print(inner())
+f 177 187 44 nested
+190 55 def params(__a: int, a__: int) -> int:
+192 56 return __a * 100 + a__
+200 59 def _Foo() -> int:
+202 60 return 1
+210 63 def Foo_() -> int:
+212 64 return 2
+216 67 def escapes() -> None:
+220 69 __x = 1
+221 70 snk_u_ZuZux = 2
+222 71 a__b = 3
+223 72 a_Zub = 4
+224 73 snk_u_a_Zub = 5
+225 74 Z__ = 6
+226 75 ZZ_Zu = 7
+227 76 snk_h_x = 8
+228 77 snk_ret_ = 9
+229 78 __init__ = 10
+230 79 print(__x, snk_u_ZuZux, a__b, a_Zub, snk_u_a_Zub, Z__, ZZ_Zu, snk_h_x, snk_ret_, __init__)
+f 217 232 67 escapes
+235 100 def classes() -> None:
+239 101 s = _Shape(4, 3)
+241 102 print(s, s._area(), [k for k in s._corners()], type(s).__name__)
+258 103 print(_Color.GREEN, _Color(1) is _Color.GREEN, [c.name for c in _Color])
+f 236 273 100 classes
+276 106 def main() -> None:
+280 107 pairs()
+281 108 nested()
+282 109 print(params(1, 2), _OFFSET, OFFSET_, _Foo(), Foo_())
+284 110 escapes()
+285 111 classes()
+f 277 286 106 main

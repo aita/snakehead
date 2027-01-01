@@ -5,11 +5,11 @@ file dynamic_class_answers.cppm dynamic_class_answers.py
 105 45 class Ray:
 129 54 class Odd(Vec):
 142 66 self.is_point = lambda: True
-149 61 class Own(Vec):
-161 69 class Below(Vec):
-181 96 tried(lambda: r.at(first_time([None])))
-188 98 tried(lambda: Vec(1, 2) - Point(1, 2))
-195 99 tried(lambda: Point(1, 2) - None)
+150 61 class Own(Vec):
+162 69 class Below(Vec):
+182 96 tried(lambda: r.at(first_time([None])))
+190 98 tried(lambda: Vec(1, 2) - Point(1, 2))
+198 99 tried(lambda: Point(1, 2) - None)
 file dynamic_class_answers.impl.cpp dynamic_class_answers.py
 g 28
 34 28 def __init__(self, x, y):

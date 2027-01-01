@@ -88,12 +88,12 @@ SNK_SMALL str Loud::read(Int n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Loud>) loud_obj, (py::shadow::ErasedWide) held, (File*) f_item_1,
-            (str) twice_3);
 
-    py::stack<Loud> loud_obj;  SNK_KEEP(loud_obj);
+    py::stack<Loud> loud_obj;
 
     protocol_bases::t = py::stored_global<Text*>(py::init(py::make<Text>(), "abcdef"));
+            SNK_ROOTS((py::stack<Loud>) loud_obj, (py::shadow::ErasedWide) held, (File*) f_item_1,
+                    (str) twice_3);
     // L93: print(twice(t), same(t).size, same(t).tell(), finish(t))
     str twice_1 = protocol_bases::twice<Text*>(protocol_bases::t);  SNK_CHECK(93);
     Text* same_1 = protocol_bases::same<Text*>(protocol_bases::t);  SNK_CHECK(93);
@@ -101,7 +101,7 @@ void snk_h_top()
     Text* same_2 = protocol_bases::same<Text*>(protocol_bases::t);  SNK_CHECK(93);
     Int snk_u_1 = same_2->tell();
     Int finish_1 = protocol_bases::finish<Text*>(protocol_bases::t);  SNK_CHECK(93);
-    py::print(twice_1, snk_u, snk_u_1, finish_1);  SNK_CHECK_GC(93);
+    py::print(twice_1, snk_u, snk_u_1, finish_1);  SNK_CHECK_GC(93); SNK_KEEP(loud_obj);
     // L94: print(twice(Loud("xyzw")))
     str twice_2 = protocol_bases::twice<Loud*>(py::init(loud_obj.make(), "xyzw"));
             SNK_CHECK(94); SNK_GC_WITH(twice_2);

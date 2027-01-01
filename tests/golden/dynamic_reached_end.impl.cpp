@@ -11,7 +11,6 @@ module;
 #include <cstdint>
 #include <string>
 #include <type_traits>
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -139,17 +138,17 @@ Int always(Int n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Reader>) reader_obj, (py::stack<Reader>) reader_obj_1,
-            (Optional<str>) name_1, (Optional<str>) name_2, (Optional<str>) name_3,
-            (Optional<Int>) first_1, (Optional<Int>) first_2, (Optional<Int>) first_3,
-            (Optional<str>) early_1, (Optional<str>) early_2, (Optional<str>) early_3,
-            (Node*) find_1, (Node*) find_2, (Optional<Int>) number_1, (Optional<Int>) number_2,
-            (Int) always_1, (Optional<Int>) first_4);
 
-    py::stack<Reader> reader_obj;  SNK_KEEP(reader_obj);
-    py::stack<Reader> reader_obj_1;  SNK_KEEP(reader_obj_1);
-
+    py::stack<Reader> reader_obj;
+    py::stack<Reader> reader_obj_1;
+            SNK_ROOTS((py::stack<Reader>) reader_obj, (py::stack<Reader>) reader_obj_1,
+                    (Optional<str>) name_1, (Optional<str>) name_2, (Optional<str>) name_3,
+                    (Optional<Int>) first_1, (Optional<Int>) first_2, (Optional<Int>) first_3,
+                    (Optional<str>) early_1, (Optional<str>) early_2, (Optional<str>) early_3,
+                    (Node*) find_1, (Node*) find_2, (Optional<Int>) number_1,
+                    (Optional<Int>) number_2, (Int) always_1, (Optional<Int>) first_4);
     // L59: print(name(2), name(0), name(1) is None)
+
     Optional<str> name_1 = dynamic_reached_end::name(2);  SNK_KEEP(name_1); SNK_CHECK(59);
     Optional<str> name_2 = dynamic_reached_end::name(0);  SNK_KEEP(name_2); SNK_CHECK(59);
     Optional<str> name_3 = dynamic_reached_end::name(1);  SNK_KEEP(name_3); SNK_CHECK(59);
@@ -186,10 +185,10 @@ void snk_h_top()
     }
     // L69: print(n.find(3))
     Node* find_2 = dynamic_reached_end::n->find(3);  SNK_KEEP(find_2); SNK_CHECK(69);
-    py::print(py::box(find_2));  SNK_CHECK_GC(69);
+    py::print(py::box(find_2));  SNK_CHECK_GC(69); SNK_KEEP(reader_obj);
     // L70: print(Reader("12").number(), Reader("x").number())
     Optional<Int> number_1 = py::init(reader_obj.make(), "12")->number();
-            SNK_KEEP(number_1); SNK_CHECK_GC(70);
+            SNK_KEEP(number_1); SNK_CHECK_GC(70); SNK_KEEP(reader_obj_1);
     Optional<Int> number_2 = py::init(reader_obj_1.make(), "x")->number();
             SNK_KEEP(number_2); SNK_CHECK_GC(70);
     py::print(dynamic_reached_end::union_text_(number_1),

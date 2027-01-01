@@ -28,6 +28,8 @@ namespace snk::shapes_b {
 namespace py = snakehead;
 using py::Int, py::str;
 
+inline constexpr const char* snk_file_ = "shapes_b.py";
+
 }  // namespace snk::shapes_b
 
 namespace snk::shapes_a {
@@ -84,9 +86,7 @@ struct Square : ::snk::shapes_a::Shape {
 
     void trace_fields(py::Tracer& t) const;
 };
-
-// L17: def label(s: Shape) -> str:
-SNK_SMALL str label(::snk::shapes_a::Shape* s);
+inline SNK_SMALL str label(::snk::shapes_a::Shape* s);
 
 // shapes_b.py's top, which the initialisation runs.
 void snk_h_top();
@@ -94,6 +94,17 @@ void snk_h_top();
 // The module's initialisation (shapes_b.py's top): it runs once, at the first import of the module
 //         (again after one that raised).
 void snk_h_init();
+
+// L17: def label(s: Shape) -> str:
+inline SNK_SMALL str label(::snk::shapes_a::Shape* s)
+{
+    SNK_DEF("label", 17, str);
+
+    // L18: return "shape #" + str(shapes_a.count)
+    str value_1 = py::format("shape #", ::snk::shapes_a::count);
+            SNK_CHECK(18); SNK_GC_WITH(value_1);
+    return value_1;
+}
 
 }  // namespace snk::shapes_b
 

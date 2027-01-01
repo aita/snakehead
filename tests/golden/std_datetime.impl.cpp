@@ -9,7 +9,6 @@ module;
 #include <string>
 #include <tuple>
 #include <type_traits>
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -108,35 +107,46 @@ double lambda_closure_1::operator()(::snk::datetime::timedelta* d)
 void deltas()
 {
     SNK_DEF("deltas", 29, void);
-    SNK_ROOTS((py::stack<::snk::datetime::timedelta>) timedelta_obj,
-            (py::stack<::snk::datetime::timedelta>) timedelta_obj_1,
-            (py::stack<::snk::datetime::timedelta>) timedelta_obj_2,
-            (py::stack<::snk::datetime::timedelta>) timedelta_obj_3,
-            (py::stack<::snk::datetime::timedelta>) timedelta_obj_4,
-            (::snk::datetime::timedelta*) timedelta_1, (::snk::datetime::timedelta*) timedelta_2,
-            (::snk::datetime::timedelta*) timedelta_3, (::snk::datetime::timedelta*) timedelta_4,
-            (::snk::datetime::timedelta*) timedelta_5, (::snk::datetime::timedelta*) timedelta_6,
-            (::snk::datetime::timedelta*) timedelta_7, (::snk::datetime::timedelta*) timedelta_8,
-            (::snk::datetime::timedelta*) timedelta_9, (::snk::datetime::timedelta*) timedelta_10,
-            (::snk::datetime::timedelta*) timedelta_11, (list<::snk::datetime::timedelta*>) values,
-            (::snk::datetime::timedelta*) d, (str) print_arg0, (Int) print_arg2, (Int) print_arg3,
-            (Int) print_arg4, (::snk::datetime::timedelta*) _neg_1, (str) print_arg7,
-            (::snk::datetime::timedelta*) timedelta_13, (py::shadow::ErasedWide) held,
-            (::snk::datetime::timedelta*) print_arg0_2, (::snk::datetime::timedelta*) print_arg1,
-            (::snk::datetime::timedelta*) print_arg2_2, (::snk::datetime::timedelta*) print_arg3_2,
-            (::snk::datetime::timedelta*) print_arg4_2, (::snk::datetime::timedelta*) print_arg5_2,
-            (::snk::datetime::timedelta*) print_arg6_2, (::snk::datetime::timedelta*) print_arg7_2,
-            (::snk::datetime::timedelta*) print_arg9, (Int) tmp_1, (Int) tmp_2,
-            (dict<::snk::datetime::timedelta*, str>) tmp_3, (str) item_1,
-            (::snk::datetime::timedelta*) print_arg1_2, (::snk::datetime::timedelta*) print_arg2_3,
-            (str) print_text0, (::snk::datetime::timedelta*) print_arg0_3,
-            (::snk::datetime::timedelta*) print_arg1_3);
 
-    py::stack<::snk::datetime::timedelta> timedelta_obj;  SNK_KEEP(timedelta_obj);
-    py::stack<::snk::datetime::timedelta> timedelta_obj_1;  SNK_KEEP(timedelta_obj_1);
-    py::stack<::snk::datetime::timedelta> timedelta_obj_2;  SNK_KEEP(timedelta_obj_2);
-    py::stack<::snk::datetime::timedelta> timedelta_obj_3;  SNK_KEEP(timedelta_obj_3);
-    py::stack<::snk::datetime::timedelta> timedelta_obj_4;  SNK_KEEP(timedelta_obj_4);
+    py::stack<::snk::datetime::timedelta> timedelta_obj;
+    py::stack<::snk::datetime::timedelta> timedelta_obj_1;
+    py::stack<::snk::datetime::timedelta> timedelta_obj_2;
+    py::stack<::snk::datetime::timedelta> timedelta_obj_3;
+    py::stack<::snk::datetime::timedelta> timedelta_obj_4;
+            SNK_ROOTS((py::stack<::snk::datetime::timedelta>) timedelta_obj,
+                    (py::stack<::snk::datetime::timedelta>) timedelta_obj_1,
+                    (py::stack<::snk::datetime::timedelta>) timedelta_obj_2,
+                    (py::stack<::snk::datetime::timedelta>) timedelta_obj_3,
+                    (py::stack<::snk::datetime::timedelta>) timedelta_obj_4,
+                    (::snk::datetime::timedelta*) timedelta_1,
+                    (::snk::datetime::timedelta*) timedelta_2,
+                    (::snk::datetime::timedelta*) timedelta_3,
+                    (::snk::datetime::timedelta*) timedelta_4,
+                    (::snk::datetime::timedelta*) timedelta_5,
+                    (::snk::datetime::timedelta*) timedelta_6,
+                    (::snk::datetime::timedelta*) timedelta_7,
+                    (::snk::datetime::timedelta*) timedelta_8,
+                    (::snk::datetime::timedelta*) timedelta_9,
+                    (::snk::datetime::timedelta*) timedelta_10,
+                    (::snk::datetime::timedelta*) timedelta_11,
+                    (list<::snk::datetime::timedelta*>) values, (::snk::datetime::timedelta*) d,
+                    (str) print_arg0, (Int) print_arg2, (Int) print_arg3, (Int) print_arg4,
+                    (::snk::datetime::timedelta*) _neg_1, (str) print_arg7,
+                    (::snk::datetime::timedelta*) a, (::snk::datetime::timedelta*) b,
+                    (::snk::datetime::timedelta*) print_arg0_2,
+                    (::snk::datetime::timedelta*) print_arg1,
+                    (::snk::datetime::timedelta*) print_arg2_2,
+                    (::snk::datetime::timedelta*) print_arg3_2,
+                    (::snk::datetime::timedelta*) print_arg4_2,
+                    (::snk::datetime::timedelta*) print_arg5_2,
+                    (::snk::datetime::timedelta*) print_arg6_2,
+                    (::snk::datetime::timedelta*) print_arg7_2,
+                    (::snk::datetime::timedelta*) print_arg9, (Int) tmp_1, (Int) tmp_2,
+                    (dict<::snk::datetime::timedelta*, str>) tmp_3, (str) item_1,
+                    (::snk::datetime::timedelta*) print_arg1_2,
+                    (::snk::datetime::timedelta*) print_arg2_3, (str) print_text0,
+                    (::snk::datetime::timedelta*) print_arg0_3,
+                    (::snk::datetime::timedelta*) print_arg1_3);
     // L30: values = [
     //          timedelta(), timedelta(1), timedelta(-1), timedelta(days=1, seconds=1,
     //         microseconds=1),
@@ -297,29 +307,22 @@ void deltas()
         py::print(print_arg0, py::text_of(d), print_arg2, print_arg3, print_arg4, print_arg5,
                 print_arg6, print_arg7);  SNK_DROP(print_arg0, print_arg7); SNK_CHECK(37);
     }
-    // L38: a, b = timedelta(days=3, seconds=7), timedelta(hours=-5, microseconds=3)
-    ::snk::datetime::timedelta* timedelta_13 =
-            py::init_rooted(py::make<::snk::datetime::timedelta>(),
+    ::snk::datetime::timedelta* a = py::init_rooted(py::make<::snk::datetime::timedelta>(),
             std::variant<double, Int>{std::in_place_index<1>, 3},
             std::variant<double, Int>{std::in_place_index<1>, 7},
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
-            std::variant<double, Int>{std::in_place_index<1>, 0});
-            SNK_KEEP(timedelta_13); SNK_CHECK(38);
-    ::snk::datetime::timedelta* timedelta_14 =
-            py::init_rooted(py::make<::snk::datetime::timedelta>(),
+            std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_KEEP(a); SNK_CHECK(38);
+    ::snk::datetime::timedelta* b = py::init_rooted(py::make<::snk::datetime::timedelta>(),
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 3},
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, -5},
-            std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(38);
-    auto held = std::pair<::snk::datetime::timedelta*, ::snk::datetime::timedelta*>{timedelta_13,
-            timedelta_14};  SNK_KEEP(held); SNK_DROP(timedelta_13);
-    auto& [a, b] = held;
+            std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_KEEP(b); SNK_CHECK(38);
     // L39: print(a + b, a - b, a * 3, a * -2, a * 0.5, b * 1.25, a // 7, b // -3, a / b, a % b)
     ::snk::datetime::timedelta* print_arg0_2 = a->operator+(b);
             SNK_KEEP(print_arg0_2); SNK_CHECK(39);
@@ -353,8 +356,8 @@ void deltas()
     bool snk_u = a->snk_u_ZuZult_Zu(b);
     bool snk_u_1 = a->snk_u_ZuZule_Zu(b);
     bool snk_u_2 = a->snk_u_ZuZugt_Zu(b);
-    bool snk_u_3 = a->snk_u_ZuZuge_Zu(b);
-    ::snk::datetime::timedelta* timedelta_15 =
+    bool snk_u_3 = a->snk_u_ZuZuge_Zu(b);  SNK_KEEP(timedelta_obj);
+    ::snk::datetime::timedelta* timedelta_13 =
             py::init_rooted(timedelta_obj.make(),
             std::variant<double, Int>{std::in_place_index<1>, 3},
             std::variant<double, Int>{std::in_place_index<1>, 7},
@@ -363,11 +366,12 @@ void deltas()
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK_GC(40);
-    bool snk_u_4 = a->eq_(timedelta_15);
-    py::print(a->eq_(b), !a->eq_(b), snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4);  SNK_GC();
+    bool snk_u_4 = a->eq_(timedelta_13);
+    py::print(a->eq_(b), !a->eq_(b), snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4);
+            SNK_DROP(b); SNK_GC();
     // L41: print(hash(a) == hash(timedelta(3, 7)), {a: "a"}[timedelta(3, 7)])
-    Int tmp_1 = py::hash_result(a->hash_());  SNK_KEEP(tmp_1); SNK_GC();
-    ::snk::datetime::timedelta* timedelta_16 =
+    Int tmp_1 = py::hash_result(a->hash_());  SNK_KEEP(tmp_1); SNK_GC(); SNK_KEEP(timedelta_obj_1);
+    ::snk::datetime::timedelta* timedelta_14 =
             py::init_rooted(timedelta_obj_1.make(),
             std::variant<double, Int>{std::in_place_index<1>, 3},
             std::variant<double, Int>{std::in_place_index<1>, 7},
@@ -376,10 +380,10 @@ void deltas()
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK_GC(41);
-    Int tmp_2 = py::hash_result(timedelta_16->hash_());  SNK_KEEP(tmp_2); SNK_GC();
+    Int tmp_2 = py::hash_result(timedelta_14->hash_());  SNK_KEEP(tmp_2); SNK_GC();
     dict<::snk::datetime::timedelta*, str> tmp_3 = dict<::snk::datetime::timedelta*, str>{{a, "a"}};
-            SNK_KEEP(tmp_3);
-    ::snk::datetime::timedelta* timedelta_17 =
+            SNK_KEEP(tmp_3); SNK_DROP(a);
+    ::snk::datetime::timedelta* timedelta_15 =
             py::init_rooted(py::make<::snk::datetime::timedelta>(),
             std::variant<double, Int>{std::in_place_index<1>, 3},
             std::variant<double, Int>{std::in_place_index<1>, 7},
@@ -389,7 +393,7 @@ void deltas()
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(41);
     str item_1{};
-    SNK_REQUIRE(tmp_3.item(timedelta_17, item_1), 41);  SNK_KEEP(item_1); SNK_DROP(tmp_3); SNK_GC();
+    SNK_REQUIRE(tmp_3.item(timedelta_15, item_1), 41);  SNK_KEEP(item_1); SNK_DROP(tmp_3); SNK_GC();
     py::print(tmp_1 == tmp_2, item_1);  SNK_DROP(item_1); SNK_CHECK_GC(41);
     // L42: print(timedelta.min, timedelta.max, timedelta.resolution)
     ::snk::datetime::timedelta* print_arg1_2 = ::snk::datetime::snk_h_class_timedeltaZd_max;
@@ -415,7 +419,7 @@ void deltas()
         const std::int64_t make_end_1 = py::range_block_end(make, 4, 1);
         for (; make < make_end_1; make++) {  SNK_GC();
             SNK_TRY {
-                if (make == 0) {
+                if (make == 0) {  SNK_KEEP(timedelta_obj_2);
                     py::init_rooted(timedelta_obj_2.make(),
                             std::variant<double, Int>{std::in_place_index<1>, 1000000000},
                             std::variant<double, Int>{std::in_place_index<1>, 0},
@@ -424,7 +428,7 @@ void deltas()
                             std::variant<double, Int>{std::in_place_index<1>, 0},
                             std::variant<double, Int>{std::in_place_index<1>, 0},
                             std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(47);
-                } else if (make == 1) {
+                } else if (make == 1) {  SNK_KEEP(timedelta_obj_3);
                     py::init_rooted(timedelta_obj_3.make(),
                             std::variant<double, Int>{std::in_place_index<1>,
                             std::int64_t{1000000000000}},
@@ -436,7 +440,8 @@ void deltas()
                             std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(49);
                 } else if (make == 2) {
                     // L51: timedelta(seconds=float("nan"))
-                    double tmp_5 = py::parse_float("nan");  SNK_CHECK(51);
+                    double tmp_5 = py::parse_float("nan");
+                            SNK_CHECK(51); SNK_KEEP(timedelta_obj_4);
                     py::init_rooted(timedelta_obj_4.make(),
                             std::variant<double, Int>{std::in_place_index<1>, 0},
                             std::variant<double, Int>{std::in_place_index<0>, tmp_5},
@@ -471,65 +476,62 @@ Int lambda_closure_2::operator()(::snk::datetime::snk_h_type_date* x)
 void dates()
 {
     SNK_DEF("dates", 58, void);
-    SNK_ROOTS((py::stack<::snk::datetime::timedelta>) timedelta_obj,
-            (py::stack<::snk::datetime::timedelta>) timedelta_obj_1,
-            (py::stack<::snk::datetime::snk_h_type_date>) date_obj,
-            (py::stack<::snk::datetime::snk_h_type_date>) date_obj_1,
-            (py::stack<::snk::datetime::snk_h_type_date>) date_obj_2,
-            (py::stack<::snk::datetime::snk_h_type_date>) date_obj_3,
-            (py::stack<Holiday>) holiday_obj, (py::stack<Holiday>) holiday_obj_1,
-            (py::stack<Holiday>) holiday_obj_2,
-            (py::stack<::snk::datetime::snk_h_type_date>) date_obj_4,
-            (::snk::datetime::snk_h_type_date*) d, (::snk::datetime::snk_h_type_date*) date_1,
-            (::snk::datetime::snk_h_type_date*) date_2, (::snk::datetime::snk_h_type_date*) date_3,
-            (::snk::datetime::snk_h_type_date*) date_4, (py::shadow::ErasedWide) held,
-            (::snk::datetime::snk_h_type_date*) d_item_1, (str) print_arg0, (Int) print_arg2,
-            (Int) print_arg3, (Int) print_arg4, (Int) print_arg5, (Int) print_arg6,
-            (Int) print_arg7, (str) print_arg8, (::snk::datetime::IsoCalendarDate) print_arg9,
-            (::snk::datetime::snk_h_type_date*) self_1, (Int) toordinal_1,
-            (::snk::datetime::snk_h_type_date*) fromordinal_1,
-            (::snk::datetime::snk_h_type_date*) print_arg0_2, (::snk::datetime::timedelta*) _neg_1,
-            (::snk::datetime::snk_h_type_date*) print_arg1,
-            (::snk::datetime::timedelta*) print_arg2_2,
-            (::snk::datetime::snk_h_type_date*) print_arg3_2,
-            (::snk::datetime::snk_h_type_date*) print_arg4_2,
-            (::snk::datetime::snk_h_type_date*) print_arg5_2,
-            (::snk::datetime::snk_h_type_date*) print_arg6_2,
-            (::snk::datetime::timedelta*) print_arg7_2,
-            (::snk::datetime::snk_h_type_date*) part_ordered,
-            (::snk::datetime::snk_h_type_date*) part_ordered_2, (str) print_arg1_2, (str) _format_1,
-            (str) _format_2, (str) strftime_1, (py::shadow::ErasedWide) held_2,
-            (py::shadow::ErasedWide) held_3, (py::shadow::ErasedWide) held_4, (str) text,
-            (::snk::datetime::snk_h_type_date*) print_arg1_3);
 
-    py::stack<::snk::datetime::timedelta> timedelta_obj;  SNK_KEEP(timedelta_obj);
-    py::stack<::snk::datetime::timedelta> timedelta_obj_1;  SNK_KEEP(timedelta_obj_1);
-    py::stack<::snk::datetime::snk_h_type_date> date_obj;  SNK_KEEP(date_obj);
-    py::stack<::snk::datetime::snk_h_type_date> date_obj_1;  SNK_KEEP(date_obj_1);
-    py::stack<::snk::datetime::snk_h_type_date> date_obj_2;  SNK_KEEP(date_obj_2);
-    py::stack<::snk::datetime::snk_h_type_date> date_obj_3;  SNK_KEEP(date_obj_3);
-    py::stack<Holiday> holiday_obj;  SNK_KEEP(holiday_obj);
-    py::stack<Holiday> holiday_obj_1;  SNK_KEEP(holiday_obj_1);
-    py::stack<Holiday> holiday_obj_2;  SNK_KEEP(holiday_obj_2);
-    py::stack<::snk::datetime::snk_h_type_date> date_obj_4;  SNK_KEEP(date_obj_4);
-    ::snk::datetime::snk_h_type_date* d;
+    py::stack<::snk::datetime::timedelta> timedelta_obj;
+    py::stack<::snk::datetime::timedelta> timedelta_obj_1;
+    py::stack<::snk::datetime::snk_h_type_date> date_obj;
+    py::stack<::snk::datetime::snk_h_type_date> date_obj_1;
+    py::stack<::snk::datetime::snk_h_type_date> date_obj_2;
+    py::stack<::snk::datetime::snk_h_type_date> date_obj_3;
+    py::stack<Holiday> holiday_obj;
+    py::stack<Holiday> holiday_obj_1;
+    py::stack<Holiday> holiday_obj_2;
+    py::stack<::snk::datetime::snk_h_type_date> date_obj_4;
+    ::snk::datetime::snk_h_type_date* d = nullptr;
     // L59: for d in [date(1, 1, 1), date(1999, 12, 31), date(2000, 2, 29), date(2024, 12, 30),
     //         date.max]:
     //          print(repr(d), d, d.year, d.month, d.day, d.toordinal(), d.weekday(),
     //         d.isoweekday(),
     //                d.ctime(), d.isocalendar(), date.fromordinal(d.toordinal()) == d)
     ::snk::datetime::snk_h_type_date* date_1 =
-            py::init(py::make<::snk::datetime::snk_h_type_date>(), 1, 1, 1);
-            SNK_KEEP(date_1); SNK_CHECK(59);
+            py::init(py::make<::snk::datetime::snk_h_type_date>(), 1, 1, 1);  SNK_CHECK(59);
     ::snk::datetime::snk_h_type_date* date_2 =
-            py::init(py::make<::snk::datetime::snk_h_type_date>(), 1999, 12, 31);
-            SNK_KEEP(date_2); SNK_CHECK(59);
+            py::init(py::make<::snk::datetime::snk_h_type_date>(), 1999, 12, 31);  SNK_CHECK(59);
     ::snk::datetime::snk_h_type_date* date_3 =
-            py::init(py::make<::snk::datetime::snk_h_type_date>(), 2000, 2, 29);
-            SNK_KEEP(date_3); SNK_CHECK(59);
+            py::init(py::make<::snk::datetime::snk_h_type_date>(), 2000, 2, 29);  SNK_CHECK(59);
     ::snk::datetime::snk_h_type_date* date_4 =
-            py::init(py::make<::snk::datetime::snk_h_type_date>(), 2024, 12, 30);
-            SNK_KEEP(date_4); SNK_CHECK(59);
+            py::init(py::make<::snk::datetime::snk_h_type_date>(), 2024, 12, 30);  SNK_CHECK(59);
+            SNK_ROOTS((py::stack<::snk::datetime::timedelta>) timedelta_obj,
+                    (py::stack<::snk::datetime::timedelta>) timedelta_obj_1,
+                    (py::stack<::snk::datetime::snk_h_type_date>) date_obj,
+                    (py::stack<::snk::datetime::snk_h_type_date>) date_obj_1,
+                    (py::stack<::snk::datetime::snk_h_type_date>) date_obj_2,
+                    (py::stack<::snk::datetime::snk_h_type_date>) date_obj_3,
+                    (py::stack<Holiday>) holiday_obj, (py::stack<Holiday>) holiday_obj_1,
+                    (py::stack<Holiday>) holiday_obj_2,
+                    (py::stack<::snk::datetime::snk_h_type_date>) date_obj_4, d, date_1, date_2,
+                    date_3, date_4, (py::shadow::ErasedWide) held,
+                    (::snk::datetime::snk_h_type_date*) d_item_1, (str) print_arg0,
+                    (Int) print_arg2, (Int) print_arg3, (Int) print_arg4, (Int) print_arg5,
+                    (Int) print_arg6, (Int) print_arg7, (str) print_arg8,
+                    (::snk::datetime::IsoCalendarDate) print_arg9,
+                    (::snk::datetime::snk_h_type_date*) self_1, (Int) toordinal_1,
+                    (::snk::datetime::snk_h_type_date*) fromordinal_1,
+                    (::snk::datetime::snk_h_type_date*) print_arg0_2,
+                    (::snk::datetime::timedelta*) _neg_1,
+                    (::snk::datetime::snk_h_type_date*) print_arg1,
+                    (::snk::datetime::timedelta*) print_arg2_2,
+                    (::snk::datetime::snk_h_type_date*) print_arg3_2,
+                    (::snk::datetime::snk_h_type_date*) print_arg4_2,
+                    (::snk::datetime::snk_h_type_date*) print_arg5_2,
+                    (::snk::datetime::snk_h_type_date*) print_arg6_2,
+                    (::snk::datetime::timedelta*) print_arg7_2,
+                    (::snk::datetime::snk_h_type_date*) part_ordered,
+                    (::snk::datetime::snk_h_type_date*) part_ordered_2, (str) print_arg1_2,
+                    (str) _format_1, (str) _format_2, (str) strftime_1,
+                    (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3,
+                    (py::shadow::ErasedWide) held_4, (str) text,
+                    (::snk::datetime::snk_h_type_date*) print_arg1_3);
     {
         auto&& held = list<::snk::datetime::snk_h_type_date*>{date_1, date_2, date_3, date_4,
                 ::snk::datetime::snk_h_class_dateZd_max};  SNK_KEEP(held);
@@ -562,7 +564,7 @@ void dates()
         }
     }
     d = py::init(py::make<::snk::datetime::snk_h_type_date>(), 2024, 3, 5);
-            SNK_KEEP(d); SNK_CHECK(62);
+            SNK_KEEP(d); SNK_CHECK(62); SNK_KEEP(timedelta_obj);
     // L63: print(d + timedelta(400), d + -timedelta(days=65), d - date(2023, 1, 1),
     //         d.replace(year=2023),
     //            d.replace(day=31), date.fromisocalendar(2024, 1, 1), date.min, date.resolution)
@@ -576,7 +578,7 @@ void dates()
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK_GC(63);
     ::snk::datetime::snk_h_type_date* print_arg0_2 = d->operator+(timedelta_1);
-            SNK_KEEP(print_arg0_2); SNK_CHECK(63);
+            SNK_KEEP(print_arg0_2); SNK_CHECK(63); SNK_KEEP(timedelta_obj_1);
     ::snk::datetime::timedelta* timedelta_2 =
             py::init_rooted(timedelta_obj_1.make(),
             std::variant<double, Int>{std::in_place_index<1>, 65},
@@ -589,7 +591,7 @@ void dates()
     ::snk::datetime::timedelta* _neg_1 = timedelta_2->snk_u_ZuZuneg_Zu();
             SNK_KEEP(_neg_1); SNK_CHECK(63);
     ::snk::datetime::snk_h_type_date* print_arg1 = d->operator+(_neg_1);
-            SNK_KEEP(print_arg1); SNK_CHECK(63);
+            SNK_KEEP(print_arg1); SNK_CHECK(63); SNK_KEEP(date_obj);
     ::snk::datetime::snk_h_type_date* date_5 = py::init(date_obj.make(), 2023, 1, 1);
             SNK_CHECK_GC(63);
     ::snk::datetime::timedelta* print_arg2_2 = d->_sub_by_date(date_5);
@@ -611,18 +613,18 @@ void dates()
             py::text_of(print_arg3_2), py::text_of(print_arg4_2), py::text_of(print_arg5_2),
             py::text_of(print_arg6_2), py::text_of(print_arg7_2));  SNK_CHECK_GC(63);
     // L65: print(d < date(2024, 4, 1), d >= date(2024, 3, 5), d == date(2024, 3, 5), d != date.max)
-    ::snk::datetime::snk_h_type_date* part_ordered = d;  SNK_KEEP(part_ordered);
+    ::snk::datetime::snk_h_type_date* part_ordered = d;  SNK_KEEP(part_ordered, date_obj_1);
     ::snk::datetime::snk_h_type_date* part_ordered_with = py::init(date_obj_1.make(), 2024, 4, 1);
             SNK_CHECK_GC(65);
     bool part_order = py::reflected_first(part_ordered, part_ordered_with)
             ? part_ordered_with->snk_u_ZuZugt_Zu(part_ordered)
             : part_ordered->snk_u_ZuZult_Zu(part_ordered_with);
-    ::snk::datetime::snk_h_type_date* part_ordered_2 = d;  SNK_KEEP(part_ordered_2);
+    ::snk::datetime::snk_h_type_date* part_ordered_2 = d;  SNK_KEEP(part_ordered_2, date_obj_2);
     ::snk::datetime::snk_h_type_date* part_ordered_with_2 = py::init(date_obj_2.make(), 2024, 3, 5);
             SNK_CHECK_GC(65);
     bool part_order_2 = py::reflected_first(part_ordered_2, part_ordered_with_2)
             ? part_ordered_with_2->snk_u_ZuZule_Zu(part_ordered_2)
-            : part_ordered_2->snk_u_ZuZuge_Zu(part_ordered_with_2);
+            : part_ordered_2->snk_u_ZuZuge_Zu(part_ordered_with_2);  SNK_KEEP(date_obj_3);
     ::snk::datetime::snk_h_type_date* date_6 = py::init(date_obj_3.make(), 2024, 3, 5);
             SNK_CHECK_GC(65);
     py::print(part_order, part_order_2,
@@ -631,11 +633,13 @@ void dates()
             [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); }));
             SNK_DROP(_neg_1, part_ordered, part_ordered_2, print_arg0_2, print_arg1, print_arg2_2);
             SNK_DROP(print_arg3_2, print_arg4_2, print_arg5_2, print_arg6_2, print_arg7_2);
-            SNK_GC();
+            SNK_GC(); SNK_KEEP(holiday_obj);
     // L66: print(Holiday(2024, 1, 1), repr(Holiday(2024, 1, 1)), Holiday(2024, 1, 1) < d)
-    Holiday* print_arg0_3 = py::init(holiday_obj.make(), 2024, 1, 1);  SNK_CHECK_GC(66);
+    Holiday* print_arg0_3 = py::init(holiday_obj.make(), 2024, 1, 1);
+            SNK_CHECK_GC(66); SNK_KEEP(holiday_obj_1);
     Holiday* holiday_1 = py::init(holiday_obj_1.make(), 2024, 1, 1);  SNK_CHECK_GC(66);
-    str print_arg1_2 = str(repr_text(holiday_1));  SNK_KEEP(print_arg1_2); SNK_CHECK_GC(66);
+    str print_arg1_2 = str(repr_text(holiday_1));
+            SNK_KEEP(print_arg1_2); SNK_CHECK_GC(66); SNK_KEEP(holiday_obj_2);
     Holiday* part_ordered_3 = py::init(holiday_obj_2.make(), 2024, 1, 1);  SNK_CHECK_GC(66);
     ::snk::datetime::snk_h_type_date* part_ordered_with_3 = d;
     bool part_order_3 = part_ordered_3->snk_u_ZuZult_Zu(part_ordered_with_3);
@@ -669,6 +673,7 @@ void dates()
         for (auto held_3 : held_2) {  SNK_KEEP(held_3); SNK_GC();
             auto& [y, m, day] = held_3;  SNK_POLL(69);
             SNK_TRY {
+                        SNK_KEEP(date_obj_4);
                 // L71: print(date(y, m, day))
                 ::snk::datetime::snk_h_type_date* date_9 = py::init(date_obj_4.make(), y, m, day);
                         SNK_CHECK(71);
@@ -719,55 +724,55 @@ void dates()
 void times()
 {
     SNK_DEF("times", 82, void);
-    SNK_ROOTS((py::stack<::snk::datetime::snk_h_type_time>) time_obj,
-            (py::stack<::snk::datetime::snk_h_type_time>) time_obj_1,
-            (py::stack<::snk::datetime::snk_h_type_time>) time_obj_2,
-            (py::stack<::snk::datetime::snk_h_type_time>) time_obj_3,
-            (py::stack<::snk::datetime::snk_h_type_time>) time_obj_4,
-            (py::stack<::snk::datetime::snk_h_type_time>) time_obj_5,
-            (py::stack<::snk::datetime::snk_h_type_time>) time_obj_6,
-            (::snk::datetime::snk_h_type_time*) time_1, (::snk::datetime::snk_h_type_time*) time_2,
-            (::snk::datetime::snk_h_type_time*) time_3, (::snk::datetime::snk_h_type_time*) time_4,
-            (::snk::datetime::snk_h_type_time*) time_5, (::snk::datetime::snk_h_type_time*) time_6,
-            (list<::snk::datetime::snk_h_type_time*>) values, (::snk::datetime::snk_h_type_time*) t,
-            (::snk::datetime::snk_h_type_time*) t_item_1, (str) print_arg0, (Int) print_arg2,
-            (Int) print_arg3, (Int) print_arg4, (Int) print_arg5,
-            (::snk::datetime::timedelta*) print_arg6, (Optional<str>) print_arg7, (str) print_arg8,
-            (str) print_arg9, (py::shadow::ErasedWide) held, (str) spec, (str) isoformat_1,
-            (::snk::datetime::snk_h_type_time*) print_arg0_2,
-            (::snk::datetime::snk_h_type_time*) replace_1,
-            (::snk::datetime::snk_h_type_time*) replace_2, (str) print_arg1,
-            (::snk::datetime::snk_h_type_time*) print_arg2_2,
-            (::snk::datetime::snk_h_type_time*) print_arg3_2, (py::shadow::ErasedWide) held_2,
-            (str) text, (::snk::datetime::snk_h_type_time*) fromisoformat_1);
 
-    py::stack<::snk::datetime::snk_h_type_time> time_obj;  SNK_KEEP(time_obj);
-    py::stack<::snk::datetime::snk_h_type_time> time_obj_1;  SNK_KEEP(time_obj_1);
-    py::stack<::snk::datetime::snk_h_type_time> time_obj_2;  SNK_KEEP(time_obj_2);
-    py::stack<::snk::datetime::snk_h_type_time> time_obj_3;  SNK_KEEP(time_obj_3);
-    py::stack<::snk::datetime::snk_h_type_time> time_obj_4;  SNK_KEEP(time_obj_4);
-    py::stack<::snk::datetime::snk_h_type_time> time_obj_5;  SNK_KEEP(time_obj_5);
-    py::stack<::snk::datetime::snk_h_type_time> time_obj_6;  SNK_KEEP(time_obj_6);
+    py::stack<::snk::datetime::snk_h_type_time> time_obj;
+    py::stack<::snk::datetime::snk_h_type_time> time_obj_1;
+    py::stack<::snk::datetime::snk_h_type_time> time_obj_2;
+    py::stack<::snk::datetime::snk_h_type_time> time_obj_3;
+    py::stack<::snk::datetime::snk_h_type_time> time_obj_4;
+    py::stack<::snk::datetime::snk_h_type_time> time_obj_5;
+    py::stack<::snk::datetime::snk_h_type_time> time_obj_6;
     // L83: values = [time(), time(1), time(13, 5), time(13, 5, 9), time(23, 59, 59, 999999),
     //                time(12, 30, tzinfo=UTC), time(12, 30, tzinfo=Fixed(-330, "IST-"))]
     ::snk::datetime::snk_h_type_time* time_1 =
             py::init(py::make<::snk::datetime::snk_h_type_time>(), 0, 0, 0, 0, nullptr, 0);
-            SNK_KEEP(time_1); SNK_CHECK(83);
+            SNK_CHECK(83);
     ::snk::datetime::snk_h_type_time* time_2 =
             py::init(py::make<::snk::datetime::snk_h_type_time>(), 1, 0, 0, 0, nullptr, 0);
-            SNK_KEEP(time_2); SNK_CHECK(83);
+            SNK_CHECK(83);
     ::snk::datetime::snk_h_type_time* time_3 =
             py::init(py::make<::snk::datetime::snk_h_type_time>(), 13, 5, 0, 0, nullptr, 0);
-            SNK_KEEP(time_3); SNK_CHECK(83);
+            SNK_CHECK(83);
     ::snk::datetime::snk_h_type_time* time_4 =
             py::init(py::make<::snk::datetime::snk_h_type_time>(), 13, 5, 9, 0, nullptr, 0);
-            SNK_KEEP(time_4); SNK_CHECK(83);
+            SNK_CHECK(83);
     ::snk::datetime::snk_h_type_time* time_5 =
             py::init(py::make<::snk::datetime::snk_h_type_time>(), 23, 59, 59, 999999, nullptr, 0);
-            SNK_KEEP(time_5); SNK_CHECK(83);
+            SNK_CHECK(83);
     ::snk::datetime::snk_h_type_time* time_6 =
             py::init(py::make<::snk::datetime::snk_h_type_time>(), 12, 30, 0, 0,
-            ::snk::datetime::UTC, 0);  SNK_KEEP(time_6); SNK_CHECK(84);
+            ::snk::datetime::UTC, 0);  SNK_CHECK(84);
+            SNK_ROOTS((py::stack<::snk::datetime::snk_h_type_time>) time_obj,
+                    (py::stack<::snk::datetime::snk_h_type_time>) time_obj_1,
+                    (py::stack<::snk::datetime::snk_h_type_time>) time_obj_2,
+                    (py::stack<::snk::datetime::snk_h_type_time>) time_obj_3,
+                    (py::stack<::snk::datetime::snk_h_type_time>) time_obj_4,
+                    (py::stack<::snk::datetime::snk_h_type_time>) time_obj_5,
+                    (py::stack<::snk::datetime::snk_h_type_time>) time_obj_6, time_1, time_2,
+                    time_3, time_4, time_5, time_6,
+                    (list<::snk::datetime::snk_h_type_time*>) values,
+                    (::snk::datetime::snk_h_type_time*) t,
+                    (::snk::datetime::snk_h_type_time*) t_item_1, (str) print_arg0,
+                    (Int) print_arg2, (Int) print_arg3, (Int) print_arg4, (Int) print_arg5,
+                    (::snk::datetime::timedelta*) print_arg6, (Optional<str>) print_arg7,
+                    (str) print_arg8, (str) print_arg9, (py::shadow::ErasedWide) held, (str) spec,
+                    (str) isoformat_1, (::snk::datetime::snk_h_type_time*) print_arg0_2,
+                    (::snk::datetime::snk_h_type_time*) replace_1,
+                    (::snk::datetime::snk_h_type_time*) replace_2, (str) print_arg1,
+                    (::snk::datetime::snk_h_type_time*) print_arg2_2,
+                    (::snk::datetime::snk_h_type_time*) print_arg3_2,
+                    (py::shadow::ErasedWide) held_2, (str) text,
+                    (::snk::datetime::snk_h_type_time*) fromisoformat_1);
     Fixed* fixed_1 = py::init_rooted(py::make<Fixed>(), -330, "IST-");  SNK_CHECK(84);
     ::snk::datetime::snk_h_type_time* time_7 =
             py::init(py::make<::snk::datetime::snk_h_type_time>(), 12, 30, 0, 0, fixed_1, 0);
@@ -798,7 +803,7 @@ void times()
         py::print(print_arg6, std_datetime::union_text_(print_arg7), print_arg8, print_arg9);
                 SNK_DROP(print_arg6, print_arg7, print_arg8, print_arg9); SNK_CHECK(86);
     }
-            SNK_DROP(values);
+            SNK_DROP(values); SNK_KEEP(time_obj);
     t = py::init(time_obj.make(), 13, 5, 9, 120000, nullptr, 0);  SNK_KEEP(t); SNK_CHECK_GC(88);
     {
         auto&& held = list<str>{"auto", "hours", "minutes", "seconds", "milliseconds",
@@ -841,24 +846,26 @@ void times()
             SNK_DROP(print_arg0_2, print_arg1, print_arg2_2, print_arg3_2); SNK_CHECK_GC(91);
     // L92: print(t < time(14), t == time(13, 5, 9, 120000), time(12, tzinfo=UTC) == time(13,
     //         tzinfo=Fixed(60, "+1")))
-    ::snk::datetime::snk_h_type_time* part_ordered = t;
+    ::snk::datetime::snk_h_type_time* part_ordered = t;  SNK_KEEP(time_obj_1);
     ::snk::datetime::snk_h_type_time* part_ordered_with =
             py::init(time_obj_1.make(), 14, 0, 0, 0, nullptr, 0);
             SNK_CHECK(92); SNK_GC_WITH(part_ordered);
-    bool part_order = part_ordered->snk_u_ZuZult_Zu(part_ordered_with);  SNK_CHECK(92);
+    bool part_order = part_ordered->snk_u_ZuZult_Zu(part_ordered_with);
+            SNK_CHECK(92); SNK_KEEP(time_obj_2);
     ::snk::datetime::snk_h_type_time* time_8 =
             py::init(time_obj_2.make(), 13, 5, 9, 120000, nullptr, 0);  SNK_CHECK_GC(92);
-    bool eq_1 = t->eq_(time_8);  SNK_CHECK(92);
+    bool eq_1 = t->eq_(time_8);  SNK_CHECK(92); SNK_KEEP(time_obj_3);
     ::snk::datetime::snk_h_type_time* time_9 =
             py::init(time_obj_3.make(), 12, 0, 0, 0, ::snk::datetime::UTC, 0);  SNK_CHECK_GC(92);
-    Fixed* fixed_2 = py::init_rooted(py::make<Fixed>(), 60, "+1");  SNK_CHECK(92);
+    Fixed* fixed_2 = py::init_rooted(py::make<Fixed>(), 60, "+1");
+            SNK_CHECK(92); SNK_KEEP(time_obj_4);
     ::snk::datetime::snk_h_type_time* time_10 =
             py::init(time_obj_4.make(), 13, 0, 0, 0, fixed_2, 0);  SNK_CHECK_GC(92);
     bool eq_2 = time_9->eq_(time_10);  SNK_CHECK(92);
     py::print(part_order, eq_1, eq_2);  SNK_GC();
     SNK_TRY {
         // L94: print(t < time(1, tzinfo=UTC))
-        ::snk::datetime::snk_h_type_time* part_ordered_2 = t;
+        ::snk::datetime::snk_h_type_time* part_ordered_2 = t;  SNK_KEEP(time_obj_5);
         ::snk::datetime::snk_h_type_time* part_ordered_with_2 =
                 py::init(time_obj_5.make(), 1, 0, 0, 0, ::snk::datetime::UTC, 0);
                 SNK_CHECK(94); SNK_GC_WITH(part_ordered_2);
@@ -868,7 +875,7 @@ void times()
         // L96: print(e)
         str tmp_1 = py::exception_str(e);  SNK_CHECK(96); SNK_GC_WITH(tmp_1);
         py::print(tmp_1);  SNK_CHECK_GC(96);
-    } SNK_END_TRY
+    } SNK_END_TRY  SNK_KEEP(time_obj_6);
     // L97: print(t == time(1, tzinfo=UTC))
     ::snk::datetime::snk_h_type_time* time_11 =
             py::init(time_obj_6.make(), 1, 0, 0, 0, ::snk::datetime::UTC, 0);  SNK_CHECK_GC(97);
@@ -917,54 +924,20 @@ void times()
 void datetimes()
 {
     SNK_DEF("datetimes", 106, void);
-    SNK_ROOTS((py::stack<::snk::datetime::datetime>) datetime_obj,
-            (py::stack<::snk::datetime::timedelta>) timedelta_obj,
-            (py::stack<::snk::datetime::datetime>) datetime_obj_1,
-            (py::stack<::snk::datetime::datetime>) datetime_obj_2,
-            (py::stack<::snk::datetime::snk_h_type_date>) date_obj,
-            (py::stack<::snk::datetime::snk_h_type_time>) time_obj,
-            (py::stack<::snk::datetime::snk_h_type_date>) date_obj_1,
-            (py::stack<::snk::datetime::snk_h_type_time>) time_obj_1,
-            (py::stack<::snk::datetime::snk_h_type_date>) date_obj_2,
-            (py::stack<::snk::datetime::snk_h_type_time>) time_obj_2,
-            (py::stack<::snk::datetime::snk_h_type_date>) date_obj_3,
-            (py::stack<::snk::datetime::snk_h_type_time>) time_obj_3,
-            (py::stack<::snk::datetime::timedelta>) timedelta_obj_1,
-            (::snk::datetime::datetime*) datetime_1, (::snk::datetime::datetime*) datetime_2,
-            (::snk::datetime::datetime*) datetime_3, (::snk::datetime::datetime*) datetime_4,
-            (::snk::datetime::datetime*) datetime_5, (::snk::datetime::datetime*) datetime_6,
-            (::snk::datetime::datetime*) datetime_7, (list<::snk::datetime::datetime*>) values,
-            (::snk::datetime::datetime*) d, (str) print_arg0,
-            (::snk::datetime::snk_h_type_date*) print_arg2,
-            (::snk::datetime::snk_h_type_time*) print_arg3,
-            (::snk::datetime::snk_h_type_time*) timetz_1, (str) print_arg4, (str) print_arg5,
-            (::snk::datetime::timedelta*) print_arg6, (Optional<str>) print_arg7,
-            (::snk::datetime::timedelta*) print_arg8, (str) isoformat_1, (str) isoformat_2,
-            (str) _format_1, (::snk::datetime::datetime*) print_arg0_2,
-            (::snk::datetime::datetime*) print_arg1, (::snk::datetime::timedelta*) print_arg2_2,
-            (::snk::datetime::timedelta*) print_arg3_2, (::snk::datetime::datetime*) print_arg0_3,
-            (::snk::datetime::datetime*) print_arg1_2, (Int) print_arg2_3, (Int) print_arg3_3,
-            (::snk::datetime::IsoCalendarDate) print_arg4_2, (::snk::datetime::datetime*) self_1,
-            (::snk::datetime::datetime*) print_arg0_4, (::snk::datetime::datetime*) self_2,
-            (::snk::datetime::datetime*) print_arg1_3, (::snk::datetime::datetime*) self_3,
-            (::snk::datetime::datetime*) print_arg2_4, (::snk::datetime::datetime*) self_4,
-            (::snk::datetime::datetime*) print_arg3_4, (::snk::datetime::datetime*) print_arg0_5,
-            (::snk::datetime::datetime*) print_arg1_4, (::snk::datetime::datetime*) print_arg2_5,
-            (::snk::datetime::timedelta*) print_arg3_5, (::snk::datetime::datetime*) _add_1);
 
-    py::stack<::snk::datetime::datetime> datetime_obj;  SNK_KEEP(datetime_obj);
-    py::stack<::snk::datetime::timedelta> timedelta_obj;  SNK_KEEP(timedelta_obj);
-    py::stack<::snk::datetime::datetime> datetime_obj_1;  SNK_KEEP(datetime_obj_1);
-    py::stack<::snk::datetime::datetime> datetime_obj_2;  SNK_KEEP(datetime_obj_2);
-    py::stack<::snk::datetime::snk_h_type_date> date_obj;  SNK_KEEP(date_obj);
-    py::stack<::snk::datetime::snk_h_type_time> time_obj;  SNK_KEEP(time_obj);
-    py::stack<::snk::datetime::snk_h_type_date> date_obj_1;  SNK_KEEP(date_obj_1);
-    py::stack<::snk::datetime::snk_h_type_time> time_obj_1;  SNK_KEEP(time_obj_1);
-    py::stack<::snk::datetime::snk_h_type_date> date_obj_2;  SNK_KEEP(date_obj_2);
-    py::stack<::snk::datetime::snk_h_type_time> time_obj_2;  SNK_KEEP(time_obj_2);
-    py::stack<::snk::datetime::snk_h_type_date> date_obj_3;  SNK_KEEP(date_obj_3);
-    py::stack<::snk::datetime::snk_h_type_time> time_obj_3;  SNK_KEEP(time_obj_3);
-    py::stack<::snk::datetime::timedelta> timedelta_obj_1;  SNK_KEEP(timedelta_obj_1);
+    py::stack<::snk::datetime::datetime> datetime_obj;
+    py::stack<::snk::datetime::timedelta> timedelta_obj;
+    py::stack<::snk::datetime::datetime> datetime_obj_1;
+    py::stack<::snk::datetime::datetime> datetime_obj_2;
+    py::stack<::snk::datetime::snk_h_type_date> date_obj;
+    py::stack<::snk::datetime::snk_h_type_time> time_obj;
+    py::stack<::snk::datetime::snk_h_type_date> date_obj_1;
+    py::stack<::snk::datetime::snk_h_type_time> time_obj_1;
+    py::stack<::snk::datetime::snk_h_type_date> date_obj_2;
+    py::stack<::snk::datetime::snk_h_type_time> time_obj_2;
+    py::stack<::snk::datetime::snk_h_type_date> date_obj_3;
+    py::stack<::snk::datetime::snk_h_type_time> time_obj_3;
+    py::stack<::snk::datetime::timedelta> timedelta_obj_1;
     // L107: values = [datetime(1, 1, 1), datetime(2024, 3, 5, 13, 4), datetime(2024, 3, 5, 13, 4,
     //         9),
     //                 datetime(2024, 3, 5, 13, 4, 9, 123456), datetime(2024, 3, 5, fold=1),
@@ -973,22 +946,60 @@ void datetimes()
     //                 datetime(2024, 3, 5, 13, 4, tzinfo=Fixed(345, "NPT")), datetime.max]
     ::snk::datetime::datetime* datetime_1 =
             py::init(py::make<::snk::datetime::datetime>(), 1, 1, 1, 0, 0, 0, 0, nullptr, 0);
-            SNK_KEEP(datetime_1); SNK_CHECK(107);
+            SNK_CHECK(107);
     ::snk::datetime::datetime* datetime_2 =
             py::init(py::make<::snk::datetime::datetime>(), 2024, 3, 5, 13, 4, 0, 0, nullptr, 0);
-            SNK_KEEP(datetime_2); SNK_CHECK(107);
+            SNK_CHECK(107);
     ::snk::datetime::datetime* datetime_3 =
             py::init(py::make<::snk::datetime::datetime>(), 2024, 3, 5, 13, 4, 9, 0, nullptr, 0);
-            SNK_KEEP(datetime_3); SNK_CHECK(107);
+            SNK_CHECK(107);
     ::snk::datetime::datetime* datetime_4 =
             py::init(py::make<::snk::datetime::datetime>(), 2024, 3, 5, 13, 4, 9, 123456, nullptr,
-            0);  SNK_KEEP(datetime_4); SNK_CHECK(108);
+            0);  SNK_CHECK(108);
     ::snk::datetime::datetime* datetime_5 =
             py::init(py::make<::snk::datetime::datetime>(), 2024, 3, 5, 0, 0, 0, 0, nullptr, 1);
-            SNK_KEEP(datetime_5); SNK_CHECK(108);
+            SNK_CHECK(108);
     ::snk::datetime::datetime* datetime_6 =
             py::init(py::make<::snk::datetime::datetime>(), 2024, 3, 5, 13, 4, 0, 0,
-            ::snk::datetime::UTC, 0);  SNK_KEEP(datetime_6); SNK_CHECK(109);
+            ::snk::datetime::UTC, 0);  SNK_CHECK(109);
+            SNK_ROOTS((py::stack<::snk::datetime::datetime>) datetime_obj,
+                    (py::stack<::snk::datetime::timedelta>) timedelta_obj,
+                    (py::stack<::snk::datetime::datetime>) datetime_obj_1,
+                    (py::stack<::snk::datetime::datetime>) datetime_obj_2,
+                    (py::stack<::snk::datetime::snk_h_type_date>) date_obj,
+                    (py::stack<::snk::datetime::snk_h_type_time>) time_obj,
+                    (py::stack<::snk::datetime::snk_h_type_date>) date_obj_1,
+                    (py::stack<::snk::datetime::snk_h_type_time>) time_obj_1,
+                    (py::stack<::snk::datetime::snk_h_type_date>) date_obj_2,
+                    (py::stack<::snk::datetime::snk_h_type_time>) time_obj_2,
+                    (py::stack<::snk::datetime::snk_h_type_date>) date_obj_3,
+                    (py::stack<::snk::datetime::snk_h_type_time>) time_obj_3,
+                    (py::stack<::snk::datetime::timedelta>) timedelta_obj_1, datetime_1, datetime_2,
+                    datetime_3, datetime_4, datetime_5, datetime_6,
+                    (::snk::datetime::datetime*) datetime_7,
+                    (list<::snk::datetime::datetime*>) values, (::snk::datetime::datetime*) d,
+                    (str) print_arg0, (::snk::datetime::snk_h_type_date*) print_arg2,
+                    (::snk::datetime::snk_h_type_time*) print_arg3,
+                    (::snk::datetime::snk_h_type_time*) timetz_1, (str) print_arg4,
+                    (str) print_arg5, (::snk::datetime::timedelta*) print_arg6,
+                    (Optional<str>) print_arg7, (::snk::datetime::timedelta*) print_arg8,
+                    (str) isoformat_1, (str) isoformat_2, (str) _format_1,
+                    (::snk::datetime::datetime*) print_arg0_2,
+                    (::snk::datetime::datetime*) print_arg1,
+                    (::snk::datetime::timedelta*) print_arg2_2,
+                    (::snk::datetime::timedelta*) print_arg3_2,
+                    (::snk::datetime::datetime*) print_arg0_3,
+                    (::snk::datetime::datetime*) print_arg1_2, (Int) print_arg2_3,
+                    (Int) print_arg3_3, (::snk::datetime::IsoCalendarDate) print_arg4_2,
+                    (::snk::datetime::datetime*) self_1, (::snk::datetime::datetime*) print_arg0_4,
+                    (::snk::datetime::datetime*) self_2, (::snk::datetime::datetime*) print_arg1_3,
+                    (::snk::datetime::datetime*) self_3, (::snk::datetime::datetime*) print_arg2_4,
+                    (::snk::datetime::datetime*) self_4, (::snk::datetime::datetime*) print_arg3_4,
+                    (::snk::datetime::datetime*) print_arg0_5,
+                    (::snk::datetime::datetime*) print_arg1_4,
+                    (::snk::datetime::datetime*) print_arg2_5,
+                    (::snk::datetime::timedelta*) print_arg3_5,
+                    (::snk::datetime::datetime*) _add_1);
     ::snk::datetime::timedelta* timedelta_1 =
             py::init_rooted(py::make<::snk::datetime::timedelta>(),
             std::variant<double, Int>{std::in_place_index<1>, 0},
@@ -1050,9 +1061,9 @@ void datetimes()
         py::print(isoformat_1, isoformat_2, py::format(_format_1));
                 SNK_DROP(_format_1, isoformat_1, isoformat_2); SNK_CHECK(114);
     }
-            SNK_DROP(values);
+            SNK_DROP(values); SNK_KEEP(datetime_obj);
     ::snk::datetime::datetime* a = py::init(datetime_obj.make(), 2024, 3, 5, 13, 4, 9, 123456,
-            nullptr, 0);  SNK_CHECK_GC(115);
+            nullptr, 0);  SNK_CHECK_GC(115); SNK_KEEP(timedelta_obj);
     ::snk::datetime::timedelta* step =
             py::init_rooted(timedelta_obj.make(),
             std::variant<double, Int>{std::in_place_index<1>, 40},
@@ -1067,11 +1078,11 @@ void datetimes()
             SNK_KEEP(print_arg0_2); SNK_CHECK(117);
     ::snk::datetime::timedelta* _neg_1 = step->snk_u_ZuZuneg_Zu();  SNK_CHECK(117);
     ::snk::datetime::datetime* print_arg1 = a->operator+(_neg_1);
-            SNK_KEEP(print_arg1); SNK_CHECK(117);
+            SNK_KEEP(print_arg1); SNK_CHECK(117); SNK_KEEP(datetime_obj_1);
     ::snk::datetime::datetime* datetime_9 =
             py::init(datetime_obj_1.make(), 2000, 1, 1, 0, 0, 0, 0, nullptr, 0);  SNK_CHECK_GC(117);
     ::snk::datetime::timedelta* print_arg2_2 = a->_sub_by_datetime(datetime_9);
-            SNK_KEEP(print_arg2_2); SNK_CHECK(117);
+            SNK_KEEP(print_arg2_2); SNK_CHECK(117); SNK_KEEP(datetime_obj_2);
     ::snk::datetime::datetime* datetime_10 =
             py::init(datetime_obj_2.make(), 2000, 1, 1, 0, 0, 0, 0, nullptr, 0);  SNK_CHECK_GC(117);
     ::snk::datetime::timedelta* print_arg3_2 = datetime_10->_sub_by_datetime(a);
@@ -1107,9 +1118,9 @@ void datetimes()
     //             datetime.combine(date(2024, 1, 2), time(3, 4, tzinfo=UTC), tzinfo=None),
     //             datetime.combine(date(2024, 1, 2), time(3, 4), UTC))
     ::snk::datetime::datetime* self_1 = py::class_object<::snk::datetime::datetime>();
-            SNK_KEEP(self_1); SNK_GC();
+            SNK_KEEP(self_1); SNK_GC(); SNK_KEEP(date_obj);
     ::snk::datetime::snk_h_type_date* date_1 = py::init(date_obj.make(), 2024, 1, 2);
-            SNK_CHECK_GC(119);
+            SNK_CHECK_GC(119); SNK_KEEP(time_obj);
     ::snk::datetime::snk_h_type_time* time_1 = py::init(time_obj.make(), 3, 4, 0, 0, nullptr, 0);
             SNK_CHECK_GC(119);
     ::snk::datetime::datetime* print_arg0_4 =
@@ -1118,9 +1129,9 @@ void datetimes()
             std::in_place_index<0>, true});
             SNK_KEEP(print_arg0_4); SNK_DROP(self_1); SNK_CHECK(119);
     ::snk::datetime::datetime* self_2 = py::class_object<::snk::datetime::datetime>();
-            SNK_KEEP(self_2); SNK_GC();
+            SNK_KEEP(self_2); SNK_GC(); SNK_KEEP(date_obj_1);
     ::snk::datetime::snk_h_type_date* date_2 = py::init(date_obj_1.make(), 2024, 1, 2);
-            SNK_CHECK_GC(119);
+            SNK_CHECK_GC(119); SNK_KEEP(time_obj_1);
     ::snk::datetime::snk_h_type_time* time_2 =
             py::init(time_obj_1.make(), 3, 4, 0, 0, ::snk::datetime::UTC, 0);  SNK_CHECK_GC(119);
     ::snk::datetime::datetime* print_arg1_3 =
@@ -1129,9 +1140,9 @@ void datetimes()
             std::in_place_index<0>, true});
             SNK_KEEP(print_arg1_3); SNK_DROP(self_2); SNK_CHECK(119);
     ::snk::datetime::datetime* self_3 = py::class_object<::snk::datetime::datetime>();
-            SNK_KEEP(self_3); SNK_GC();
+            SNK_KEEP(self_3); SNK_GC(); SNK_KEEP(date_obj_2);
     ::snk::datetime::snk_h_type_date* date_3 = py::init(date_obj_2.make(), 2024, 1, 2);
-            SNK_CHECK_GC(120);
+            SNK_CHECK_GC(120); SNK_KEEP(time_obj_2);
     ::snk::datetime::snk_h_type_time* time_3 =
             py::init(time_obj_2.make(), 3, 4, 0, 0, ::snk::datetime::UTC, 0);  SNK_CHECK_GC(120);
     ::snk::datetime::datetime* print_arg2_4 =
@@ -1139,9 +1150,9 @@ void datetimes()
             std::variant<bool, ::snk::datetime::snk_h_type_tzinfo*, std::monostate>{
             std::in_place_index<2>});  SNK_KEEP(print_arg2_4); SNK_DROP(self_3); SNK_CHECK(120);
     ::snk::datetime::datetime* self_4 = py::class_object<::snk::datetime::datetime>();
-            SNK_KEEP(self_4); SNK_GC();
+            SNK_KEEP(self_4); SNK_GC(); SNK_KEEP(date_obj_3);
     ::snk::datetime::snk_h_type_date* date_4 = py::init(date_obj_3.make(), 2024, 1, 2);
-            SNK_CHECK_GC(121);
+            SNK_CHECK_GC(121); SNK_KEEP(time_obj_3);
     ::snk::datetime::snk_h_type_time* time_4 = py::init(time_obj_3.make(), 3, 4, 0, 0, nullptr, 0);
             SNK_CHECK_GC(121);
     ::snk::datetime::datetime* print_arg3_4 =
@@ -1168,6 +1179,7 @@ void datetimes()
             py::text_of(print_arg3_5));
             SNK_DROP(print_arg0_5, print_arg1_4, print_arg2_5, print_arg3_5); SNK_CHECK_GC(122);
     SNK_TRY {
+                SNK_KEEP(timedelta_obj_1);
         // L124: print(datetime.max + timedelta(microseconds=1))
         ::snk::datetime::timedelta* timedelta_2 =
                 py::init_rooted(timedelta_obj_1.make(),
@@ -1194,29 +1206,34 @@ void datetimes()
 void aware()
 {
     SNK_DEF("aware", 129, void);
-    SNK_ROOTS((py::stack<::snk::datetime::datetime>) datetime_obj,
-            (py::stack<::snk::datetime::datetime>) datetime_obj_1,
-            (py::stack<::snk::datetime::datetime>) datetime_obj_2, (::snk::datetime::timezone*) est,
-            (::snk::datetime::timezone*) jst, (::snk::datetime::datetime*) a,
-            (::snk::datetime::datetime*) print_arg0, (::snk::datetime::datetime*) print_arg1,
-            (::snk::datetime::datetime*) b, (::snk::datetime::timedelta*) print_arg2_2,
-            (::snk::datetime::timedelta*) print_arg3, (Int) tmp_1,
-            (dict<::snk::datetime::datetime*, Int>) tmp_3, (Int) item_1, (Int) print_arg5,
-            (::snk::datetime::timedelta*) _sub_by_datetime_1, (::snk::datetime::datetime*) self_1,
-            (::snk::datetime::datetime*) print_arg1_3, (::snk::datetime::datetime*) print_arg2_3,
-            (::snk::datetime::datetime*) print_arg3_2, (::snk::datetime::datetime*) print_arg4_2,
-            (::snk::datetime::datetime*) fromutc_1, (Fixed*) f,
-            (::snk::datetime::datetime*) print_arg0_4, (::snk::datetime::datetime*) datetime_3,
-            (::snk::datetime::datetime*) print_arg1_4, (str) print_arg0_5,
-            (::snk::datetime::timezone*) print_arg1_5, (str) print_arg2_4, (str) print_arg4_3,
-            (::snk::datetime::timezone*) timezone_1, (str) print_arg6,
-            (::snk::datetime::timezone*) timezone_2, (str) print_arg7,
-            (::snk::datetime::timezone*) print_arg0_6, (::snk::datetime::timezone*) print_arg1_6,
-            (::snk::datetime::timezone*) print_arg5_2);
 
-    py::stack<::snk::datetime::datetime> datetime_obj;  SNK_KEEP(datetime_obj);
-    py::stack<::snk::datetime::datetime> datetime_obj_1;  SNK_KEEP(datetime_obj_1);
-    py::stack<::snk::datetime::datetime> datetime_obj_2;  SNK_KEEP(datetime_obj_2);
+    py::stack<::snk::datetime::datetime> datetime_obj;
+    py::stack<::snk::datetime::datetime> datetime_obj_1;
+    py::stack<::snk::datetime::datetime> datetime_obj_2;
+            SNK_ROOTS((py::stack<::snk::datetime::datetime>) datetime_obj,
+                    (py::stack<::snk::datetime::datetime>) datetime_obj_1,
+                    (py::stack<::snk::datetime::datetime>) datetime_obj_2,
+                    (::snk::datetime::timezone*) est, (::snk::datetime::timezone*) jst,
+                    (::snk::datetime::datetime*) a, (::snk::datetime::datetime*) print_arg0,
+                    (::snk::datetime::datetime*) print_arg1, (::snk::datetime::datetime*) b,
+                    (::snk::datetime::timedelta*) print_arg2_2,
+                    (::snk::datetime::timedelta*) print_arg3, (Int) tmp_1,
+                    (dict<::snk::datetime::datetime*, Int>) tmp_3, (Int) item_1, (Int) print_arg5,
+                    (::snk::datetime::timedelta*) _sub_by_datetime_1,
+                    (::snk::datetime::datetime*) self_1, (::snk::datetime::datetime*) print_arg1_3,
+                    (::snk::datetime::datetime*) print_arg2_3,
+                    (::snk::datetime::datetime*) print_arg3_2,
+                    (::snk::datetime::datetime*) print_arg4_2,
+                    (::snk::datetime::datetime*) fromutc_1, (Fixed*) f,
+                    (::snk::datetime::datetime*) print_arg0_4,
+                    (::snk::datetime::datetime*) datetime_3,
+                    (::snk::datetime::datetime*) print_arg1_4, (str) print_arg0_5,
+                    (::snk::datetime::timezone*) print_arg1_5, (str) print_arg2_4,
+                    (str) print_arg4_3, (::snk::datetime::timezone*) timezone_1, (str) print_arg6,
+                    (::snk::datetime::timezone*) timezone_2, (str) print_arg7,
+                    (::snk::datetime::timezone*) print_arg0_6,
+                    (::snk::datetime::timezone*) print_arg1_6,
+                    (::snk::datetime::timezone*) print_arg5_2);
     // L130: est = timezone(timedelta(hours=-5), "EST")
     ::snk::datetime::timedelta* timedelta_1 =
             py::init_rooted(py::make<::snk::datetime::timedelta>(),
@@ -1275,7 +1292,8 @@ void aware()
     SNK_REQUIRE(tmp_3.item(b, item_1), 135);  SNK_KEEP(item_1); SNK_DROP(b, tmp_3); SNK_GC();
     Int print_arg5 = item_1;  SNK_KEEP(print_arg5);
     py::print(print_arg0_2, print_arg1_2, py::text_of(print_arg2_2), py::text_of(print_arg3),
-            print_arg4, print_arg5);  SNK_DROP(print_arg2_2, print_arg3); SNK_CHECK_GC(135);
+            print_arg4, print_arg5);
+            SNK_DROP(print_arg2_2, print_arg3); SNK_CHECK_GC(135); SNK_KEEP(datetime_obj);
     ::snk::datetime::datetime* naive =
             py::init(datetime_obj.make(), 2024, 3, 5, 12, 0, 0, 0, nullptr, 0);  SNK_CHECK_GC(136);
     // L137: print(a == naive, a != naive)
@@ -1327,6 +1345,7 @@ void aware()
     py::print(print_arg0_3, py::text_of(print_arg1_3), py::text_of(print_arg2_3),
             py::text_of(print_arg3_2), py::text_of(print_arg4_2));
             SNK_DROP(print_arg1_3, print_arg2_3, print_arg3_2, print_arg4_2); SNK_CHECK_GC(146);
+            SNK_KEEP(datetime_obj_1);
     // L148: print(est.fromutc(datetime(2024, 1, 1, 12, tzinfo=est)))
     ::snk::datetime::datetime* datetime_1 =
             py::init(datetime_obj_1.make(), 2024, 1, 1, 12, 0, 0, 0, est, 0);  SNK_CHECK_GC(148);
@@ -1334,7 +1353,8 @@ void aware()
             SNK_KEEP(fromutc_1); SNK_CHECK(148);
     str _str_2 = fromutc_1->str_();  SNK_DROP(fromutc_1); SNK_CHECK(148);
     py::print(_str_2);  SNK_CHECK_GC(148);
-    Fixed* f = py::init_rooted(py::make<Fixed>(), 90, "F");  SNK_KEEP(f); SNK_CHECK(149);
+    Fixed* f = py::init_rooted(py::make<Fixed>(), 90, "F");
+            SNK_KEEP(f); SNK_CHECK(149); SNK_KEEP(datetime_obj_2);
     // L150: print(f.fromutc(datetime(2024, 1, 1, 12, tzinfo=f)), datetime(2024, 1, 1, 12,
     //         tzinfo=f).astimezone(UTC))
     ::snk::datetime::datetime* datetime_2 =

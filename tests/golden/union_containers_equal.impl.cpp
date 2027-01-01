@@ -144,29 +144,20 @@ SNK_SMALL bool one_shared(std::variant<A*, Int> a, std::variant<A*, str, std::mo
 void main()
 {
     SNK_DEF("main", 54, void);
-    SNK_ROOTS((py::stack<A>) a_obj, (py::stack<A>) a_obj_1, (py::stack<A>) a_obj_2,
-            (py::stack<A>) a_obj_3, (py::stack<B>) b_obj, (py::stack<A>) a_obj_4,
-            (py::stack<A>) a_obj_5, (py::stack<B>) b_obj_1, (py::stack<A>) a_obj_6,
-            (py::stack<A>) a_obj_7, (py::stack<A>) a_obj_8, (py::stack<A>) a_obj_9,
-            (Optional<dict<str, Int>>) d, (list<std::variant<A*, dict<str, Int>>>) xs,
-            (list<std::variant<A*, dict<str, Int>>>) ys,
-            (list<std::variant<dict<Int, str>, std::pair<Int, Int>>>) zs,
-            (std::variant<str, std::pair<Optional<dict<str, bool>>, Int>>) nn);
 
-    py::stack<A> a_obj;  SNK_KEEP(a_obj);
-    py::stack<A> a_obj_1;  SNK_KEEP(a_obj_1);
-    py::stack<A> a_obj_2;  SNK_KEEP(a_obj_2);
-    py::stack<A> a_obj_3;  SNK_KEEP(a_obj_3);
-    py::stack<B> b_obj;  SNK_KEEP(b_obj);
-    py::stack<A> a_obj_4;  SNK_KEEP(a_obj_4);
-    py::stack<A> a_obj_5;  SNK_KEEP(a_obj_5);
-    py::stack<B> b_obj_1;  SNK_KEEP(b_obj_1);
-    py::stack<A> a_obj_6;  SNK_KEEP(a_obj_6);
-    py::stack<A> a_obj_7;  SNK_KEEP(a_obj_7);
-    py::stack<A> a_obj_8;  SNK_KEEP(a_obj_8);
-    py::stack<A> a_obj_9;  SNK_KEEP(a_obj_9);
+    py::stack<A> a_obj;
+    py::stack<A> a_obj_1;
+    py::stack<A> a_obj_2;
+    py::stack<A> a_obj_3;
+    py::stack<B> b_obj;
+    py::stack<A> a_obj_4;
+    py::stack<A> a_obj_5;
+    py::stack<B> b_obj_1;
+    py::stack<A> a_obj_6;
+    py::stack<A> a_obj_7;
+    py::stack<A> a_obj_8;
+    py::stack<A> a_obj_9;
     Optional<dict<str, Int>> d = Optional<dict<str, Int>>{py::some, dict<str, Int>{{"a", 1}}};
-            SNK_KEEP(d);
     // L56: print(
     //          dicts({"a": 1}, {"a": 1}),
     //          dicts({"a": 1}, {"a": 2}),
@@ -184,6 +175,14 @@ void main()
             Optional<dict<str, Int>>{py::nothing});  SNK_CHECK(59);
     bool dicts_4 = union_containers_equal::dicts(Optional<dict<str, Int>>{py::nothing},
             Optional<dict<str, Int>>{py::nothing});  SNK_CHECK(60);
+            SNK_ROOTS((py::stack<A>) a_obj, (py::stack<A>) a_obj_1, (py::stack<A>) a_obj_2,
+                    (py::stack<A>) a_obj_3, (py::stack<B>) b_obj, (py::stack<A>) a_obj_4,
+                    (py::stack<A>) a_obj_5, (py::stack<B>) b_obj_1, (py::stack<A>) a_obj_6,
+                    (py::stack<A>) a_obj_7, (py::stack<A>) a_obj_8, (py::stack<A>) a_obj_9, d,
+                    (list<std::variant<A*, dict<str, Int>>>) xs,
+                    (list<std::variant<A*, dict<str, Int>>>) ys,
+                    (list<std::variant<dict<Int, str>, std::pair<Int, Int>>>) zs,
+                    (std::variant<str, std::pair<Optional<dict<str, bool>>, Int>>) nn);
     py::print(
             py::line_arg(dicts_1),
             py::line_arg(dicts_2),
@@ -235,7 +234,8 @@ void main()
             std::variant<A*, dict<str, A*>>{std::in_place_index<1>,
             dict<str, A*>{{"a", py::init_fresh(py::make<A>(), 1)}}},
             std::variant<A*, dict<str, A*>>{std::in_place_index<1>,
-            dict<str, A*>{{"a", py::init_fresh(py::make<A>(), 1)}}});  SNK_CHECK(70);
+            dict<str, A*>{{"a", py::init_fresh(py::make<A>(), 1)}}});
+            SNK_CHECK(70); SNK_KEEP(a_obj, a_obj_1);
     bool of_class_2 = union_containers_equal::of_class(
             std::variant<A*, dict<str, A*>>{std::in_place_index<0>,
             py::init_fresh(a_obj.make(), 1)},
@@ -304,18 +304,19 @@ void main()
             std::pair<Optional<dict<str, bool>>, Int>{
             Optional<dict<str, bool>>{py::some, dict<str, bool>{{"k", true}}}, 1}};  SNK_KEEP(nn);
     py::print(union_containers_equal::union_text_(d), xs, zs,
-            union_containers_equal::union_text_(nn));  SNK_DROP(d, nn, xs, zs); SNK_CHECK_GC(84);
+            union_containers_equal::union_text_(nn));
+            SNK_DROP(d, nn, xs, zs); SNK_CHECK_GC(84); SNK_KEEP(a_obj_2, a_obj_3);
     // L85: print(partial(A(1), A(1)), partial(B(1), A(1)), partial(A(1), None))
     bool partial_1 = union_containers_equal::partial(
             std::variant<A*, B*>{std::in_place_index<0>, py::init_fresh(a_obj_2.make(), 1)},
-            py::init_fresh(a_obj_3.make(), 1));  SNK_CHECK_GC(85);
+            py::init_fresh(a_obj_3.make(), 1));  SNK_CHECK_GC(85); SNK_KEEP(a_obj_4, b_obj);
     bool partial_2 = union_containers_equal::partial(
             std::variant<A*, B*>{std::in_place_index<1>, py::init_fresh(b_obj.make(), 1)},
-            py::init_fresh(a_obj_4.make(), 1));  SNK_CHECK_GC(85);
+            py::init_fresh(a_obj_4.make(), 1));  SNK_CHECK_GC(85); SNK_KEEP(a_obj_5);
     bool partial_3 = union_containers_equal::partial(
             std::variant<A*, B*>{std::in_place_index<0>, py::init_fresh(a_obj_5.make(), 1)},
             nullptr);  SNK_CHECK_GC(85);
-    py::print(partial_1, partial_2, partial_3);  SNK_GC();
+    py::print(partial_1, partial_2, partial_3);  SNK_GC(); SNK_KEEP(b_obj_1);
     // L86: print(
     //          differ(None, B(1)),
     //          differ(A(2), A(2)),
@@ -324,13 +325,14 @@ void main()
     //      )
     bool differ_1 = union_containers_equal::differ(nullptr,
             std::variant<A*, B*>{std::in_place_index<1>, py::init_fresh(b_obj_1.make(), 1)});
-            SNK_CHECK_GC(87);
+            SNK_CHECK_GC(87); SNK_KEEP(a_obj_6, a_obj_7);
     bool differ_2 = union_containers_equal::differ(py::init_fresh(a_obj_6.make(), 2),
             std::variant<A*, B*>{std::in_place_index<0>, py::init_fresh(a_obj_7.make(), 2)});
             SNK_CHECK_GC(88);
     bool one_shared_1 = union_containers_equal::one_shared(
             std::variant<A*, Int>{std::in_place_index<1>, 1},
-            std::variant<A*, str, std::monostate>{std::in_place_index<1>, "a"});  SNK_CHECK(89);
+            std::variant<A*, str, std::monostate>{std::in_place_index<1>, "a"});
+            SNK_CHECK(89); SNK_KEEP(a_obj_8, a_obj_9);
     bool one_shared_2 = union_containers_equal::one_shared(
             std::variant<A*, Int>{std::in_place_index<0>, py::init_fresh(a_obj_8.make(), 1)},
             std::variant<A*, str, std::monostate>{std::in_place_index<0>,

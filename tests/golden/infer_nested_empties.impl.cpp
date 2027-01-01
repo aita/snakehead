@@ -47,12 +47,11 @@ void G::init_()
 // L117: def add(self, a, b):
 SNK_SMALL void G::add(Int a, str b)
 {
-    SNK_DEF("add", 117, void);  SNK_ROOTS(this, a, b);
+    SNK_DEF("add", 117, void);
 
     if (!this->edges.contains(a)) {
         this->edges.set(a, list<str>::to_fill());
     }
-            SNK_GC();
     // L120: self.edges[a].append(b)
     list<str> item_1 = py::unfilled<list<str>>();
     SNK_REQUIRE(this->edges.item(a, item_1), 120);
@@ -79,8 +78,8 @@ dict<Int, list<Int>> group(list<Int> xs)
 {
     SNK_DEF("group", 15, dict<Int, list<Int>>);
 
-    dict<Int, list<Int>> d;  SNK_ROOTS(xs, d, (Int) x);
-    for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(17);
+    dict<Int, list<Int>> d;
+    for (Int x : xs) {  SNK_GC_WITH(xs, d, x); SNK_POLL(17);
         std::int64_t k = static_cast<std::int64_t>(x.low_bits() & 1ULL);
         if (!d.contains(k)) {
             d.set(k, list<Int>::to_fill());
@@ -190,20 +189,11 @@ list<list<Int>> rows(Int n)
         Int i_big_1;
         for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(m, i_range_1, i_big_1); SNK_POLL(59);
             m.append(list<Int>::to_fill());
-            // L61: for j in range(i):
-            //          m[i].append(j)
-            Int j_from_2 = Int(0);
-            Int j_to_2 = i_big_1;
-            std::int64_t j_a_1 = 0;
-            std::int64_t j_b_1 = 0;
-            bool j_cut_1 = false;
-            py::range_bounds(j_from_2, j_to_2, 1, j_a_1, j_b_1, nullptr, &j_cut_1);
-            {
-                py::RangeLoop<true> j_range_1 = py::RangeLoop<true>(j_from_2, j_to_2, 1);
-                Int j_big_1;
-                for (; j_range_1.next(j_big_1); ) {
-                            SNK_GC_WITH(m, i_range_1, i_big_1, j_range_1, j_big_1); SNK_POLL(61);
-                    m.unchecked(i_big_1.value()).append(j_big_1);
+            for (std::int64_t j = 0; j < i_big_1.value(); ) {
+                        SNK_GC_WITH(m, i_range_1, i_big_1); SNK_POLL(61);
+                const std::int64_t j_end_2 = py::range_block_end(j, i_big_1.value(), 1);
+                for (; j < j_end_2; j++) {  SNK_GC_WITH(m, i_range_1, i_big_1);
+                    m.unchecked(i_big_1.value()).append(py::small(j));
                 }
             }
         }

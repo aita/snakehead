@@ -9,7 +9,6 @@ module;
 #include <cstdint>
 #include <string>
 #include <type_traits>
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -129,8 +128,8 @@ template <class T> SNK_SMALL T Cell<T>::get()
 // L45: def swap(self, x: T) -> T | None:
 template <class T> SNK_SMALL Optional<T> Cell<T>::swap(T x)
 {
-    std::pair<Optional<T>, T> held = std::pair<Optional<T>, T>{this->v, x};
-    auto& [unpacked46, unpacked46_2] = held;
+    Optional<T> unpacked46 = this->v;
+    T unpacked46_2 = x;
     Optional<T> old = unpacked46;
     this->v = py::stored<Optional<T>>(this, py::some_of<T>(unpacked46_2));
     return old;

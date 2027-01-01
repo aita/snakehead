@@ -1,7 +1,7 @@
 # Options
 
 An option can be given on the command line, in a comment at the top of a file, or in the project file
-`snakehead.build`. The command line wins over the comment, and the comment over the project file.
+`snakehead.toml`. The command line wins over the comment, and the comment over the project file.
 [Commands](usage.md) lists the commands.
 
 ## In the source
@@ -35,7 +35,7 @@ options.py: ok
 | `int=`, `threads=racy` | the main file; an imported module that has one is an error unless the program is built that way |
 | `gc=`, `vm`, `standalone`, `target=wasm`, `c-libs=`, `static-cxx`, `separate-methods`, `cxx-modules`, `hash-seed=` | the main file only |
 
-`vm`, `standalone` and `target=wasm` are what [`build`](packaging.md) makes; `run` and `test` do not ask them. `pedantic=off` and `cxx-modules=off` take back what `snakehead.build` says.
+`vm`, `standalone` and `target=wasm` are what [`build`](packaging.md) makes; `run` and `test` do not ask them. `pedantic=off` and `cxx-modules=off` take back what `snakehead.toml` says.
 
 The build profile (`release`, `dev`, `size=`) cannot be written in a file, because one program is built both
 ways, and neither can paths or tools (`cc`, `-o`). A file that tries says so:
@@ -48,31 +48,93 @@ print("hi")
 
 <!-- from: examples/opt_release.err -->
 ```
-opt_release.py:1:14: error: release is no option of the source, as the same program is built both ways: give --release on the command line, or build(release=True) in snakehead.build
+opt_release.py:1:14: error: release is no option of the source, as the same program is built both ways: give --release on the command line, or write profile = "release" in [build] of snakehead.toml
 ```
 
-## In the project file
+## The project file
 
-`snakehead.build` sits beside your program (or above it; `--project FILE` names another). It takes calls
-with literal arguments:
+`snakehead.toml` stands beside your program, or in a directory above it (`--project FILE` names another). It is [TOML](https://toml.io):
 
-```python
-build(release=True, pedantic=True, paths=["../shared"])
+```toml
+[build]
+profile = "release"
+paths = ["../shared"]
+
+[lints]
+pedantic = true
 ```
 
-| In `build(...)` | Same as |
+- A project with a `pyproject.toml` may write the same tables there, each with `tool.snakehead.` before its name:
+  `[tool.snakehead.build]`. Where both files are in one directory, `snakehead.toml` is read and the other's table is not, with a warning.
+- The nearest directory's file is the project's; files above it are not read.
+- Paths are relative to the file.
+- An unknown table or key is an error, with its line.
+
+| Table | Says |
 |---|---|
-| `release=True` | `--release` |
-| `pedantic=True`, `dynamic=True` (or a list of modules) | `--pedantic`, `--dynamic` |
-| `open_exports=True` (or a list of modules) | `--open-exports` |
-| `int=64`, `threads="racy"`, `gc="mini"` | `--int 64`, `--threads=racy`, `--gc mini` |
-| `vm=True`, `standalone=True`, `target="wasm"`, `pack="appimage"` | the options of the same names, of `build` |
-| `static_cxx=True`, `separate_methods=True`, `cxx_modules=True`, `c_libs="source"` | the options of the same names, with `-` for `_` |
-| `hash_seed=0` | `--hash-seed 0` |
-| `paths=[...]` | more directories to find your modules in (the variable `SNAKEHEADPATH` adds some too) |
+| `[build]` | what the program is built as, and what its code means |
+| `[profile.release]` | how a release build is optimised |
+| `[bin.NAME]` | a program of the project, by a name |
+| `[lints]` | the levels of the [warnings](#warnings) |
+| `[[overrides]]` | what holds for some modules alone |
+| `[run]` | `native = true`: `snakehead run` compiles to C++, as with `--native` |
+| `[application]` | what a packed program says of itself: [Packaging](packaging.md) |
+| `[host]`, `[exports]`, `[load]` | the C++ of a host, and what it and loaded modules may reach: [Hosts](hosts.md), [Libraries](libraries.md) |
+| `[ffi]` | C libraries: [Calling C](ffi.md) |
+| `[vm]` | the register VM's own options: [Building](build.md) |
 
-`run(native=True)` makes `snakehead run` compile this program to C++, as `--native` does. `warnings(cpython_diff="off")` sets the level of one kind of warning. What a host or a C library needs in
-this file is in [Hosts](hosts.md) and [Calling C](ffi.md).
+### [build] and [profile.release]
+
+A key has the name of its option on the command line.
+
+| In `[build]` | Same as |
+|---|---|
+| `profile = "release"` | `--release` |
+| `dynamic = true`, or an array of modules | `--dynamic` |
+| `int = 64`, `threads = "racy"`, `gc = "mini"` | `--int 64`, `--threads=racy`, `--gc mini` |
+| `vm = true`, `standalone = true`, `target = "wasm"`, `pack = "appimage"` | the options of the same names, of `build` |
+| `static-cxx = true`, `cxx-modules = true`, `c-libs = "source"`, `hash-seed = 0` | the options of the same names |
+| `paths = [...]` | more directories to find your modules in (the variable `SNAKEHEADPATH` adds some too) |
+| `files = true` or `false` | whether the program has files, where it has a [host](hosts.md) |
+
+| In `[profile.release]` | Same as |
+|---|---|
+| `opt-level = "s"` | `--size=small`: size before speed. The default is `3` |
+| `cpu = "x86-64-v3"` | `--cpu` |
+| `separate-methods = true` | `--separate-methods` |
+
+### Several programs
+
+```toml
+[build]
+gc = "mini"
+
+[bin.game]
+path = "src/game.py"
+profile = "release"
+
+[bin.editor]
+path = "src/editor.py"
+int = 64
+```
+
+`snakehead run --bin game` is `snakehead run src/game.py`. A `[bin.NAME]` takes the keys of `[build]` too, and they win over
+`[build]`'s, whether the program is named by `--bin` or by its file.
+
+### Some modules alone
+
+```toml
+[[overrides]]
+module = ["legacy.*", "vendor.old"]
+dynamic = true
+lints = { cpython-diff = "off" }
+```
+
+- `legacy.*` is `legacy` and every module below it; a name without `.*` is that module.
+- Write `[[overrides]]` once for each group. The last that names a module holds, for each key.
+- `dynamic = false` takes modules out of `dynamic = true` in `[build]`.
+- A comment in the module wins over it.
+- The levels in `lints` count for the program's own modules, not for installed packages.
 
 ## Warnings
 
@@ -88,7 +150,7 @@ A warning ends with its tag, in brackets.
 | `untyped` | a name of dynamic code for which no type was found | off | error |
 | `unchecked-any` | an `Any` used before its type is tested | off | error |
 
-`--TAG-warnings=error|warn|off` sets one, whatever `--pedantic` says.
+`--TAG-warnings=error|warn|off` sets one, as does `TAG = "off"` in `[lints]` of the project file, whatever `--pedantic` says.
 
 Silence one line with `# snakehead: ignore[TAG]`:
 

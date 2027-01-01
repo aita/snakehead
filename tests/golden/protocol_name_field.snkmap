@@ -22,6 +22,6 @@ f 47 53 27 Shape_protocol
 61 36 return max(x.size for x in xs)
 f 57 76 35 big
 79 39 h = Holder(Sq(3))
-90 40 print(h.Shape.area(), h.Shape_protocol(), one(Sq(4), 1), big([Sq(5), Sq(2)]), h.Size)
-f 80 100 1 <module>
-104 39 h = Holder(Sq(3))
+89 40 print(h.Shape.area(), h.Shape_protocol(), one(Sq(4), 1), big([Sq(5), Sq(2)]), h.Size)
+f 80 99 1 <module>
+103 39 h = Holder(Sq(3))

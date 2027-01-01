@@ -129,17 +129,17 @@ void snk_h_top()
     static constinit const py::dyn::Site site_area_2{"area"};
     static constinit const py::dyn::Site site_name_1{"name"};
     static constinit const py::dyn::Site site_sides_2{"sides"};
+    py::stack<Lazy> lazy_obj;
+    py::stack<Sq> sq_obj;
+    dynamic_protocols::snk_u_Zudyncls_SqZd_sides = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_protocols::snk_h_set_Zudyncls_SqZd_sides = false;
+    dynamic_protocols::snk_u_Zudyncls_BagZd_size = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_protocols::snk_h_set_Zudyncls_BagZd_size = false;
             SNK_ROOTS((py::stack<Lazy>) lazy_obj, (py::stack<Sq>) sq_obj,
                     (py::shadow::ErasedWide) held, (Any) x_item_1, (Any) x_1, (Any) boolop,
                     (Any) x_2, (Any) tmp_3, (Any) boolop_2, (Any) x_3, (Any) held69, (Any) x_4,
                     (Any) boolop_3, (Any) x_5, (Any) tmp_7, (Any) boolop_4, (Any) x_6, (Any) tmp_9,
                     (Any) x_7, (Any) held70, (Any) held70_2, (Int) held70_3, (Int) held70_4);
-    py::stack<Lazy> lazy_obj;  SNK_KEEP(lazy_obj);
-    py::stack<Sq> sq_obj;  SNK_KEEP(sq_obj);
-    dynamic_protocols::snk_u_Zudyncls_SqZd_sides = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_protocols::snk_h_set_Zudyncls_SqZd_sides = false;
-    dynamic_protocols::snk_u_Zudyncls_BagZd_size = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_protocols::snk_h_set_Zudyncls_BagZd_size = false;
 
     py::dyn::run(py::dyn::Op(49), "protocol",
             {py::box(&HasArea::descriptor), py::box(str("area")), py::box(str("sides")),
@@ -234,10 +234,10 @@ void snk_h_top()
     //         Sq(1)).area())
     list<Any> f_1 = dynamic_protocols::f(py::box(py::init(py::make<Sq>(), 3)),
             list<Any>{py::box(py::init(py::make<Ex>()))});  SNK_CHECK(70); SNK_GC_WITH(f_1);
-    Any held70 = py::box(f_1);  SNK_KEEP(held70); SNK_GC();
+    Any held70 = py::box(f_1);  SNK_KEEP(held70); SNK_GC(); SNK_KEEP(lazy_obj);
     Any held70_2 = lazy_obj.make()->area();  SNK_KEEP(held70_2); SNK_CHECK_GC(70);
     Int held70_3 = dynamic_protocols::g(py::box(py::make<Bag>()));
-            SNK_KEEP(held70_3); SNK_CHECK_GC(70);
+            SNK_KEEP(held70_3); SNK_CHECK_GC(70); SNK_KEEP(sq_obj);
     Int held70_4 = py::init(sq_obj.make(), 1)->area();  SNK_KEEP(held70_4); SNK_GC();
     py::print_in_turn(held70, held70_2, "HasArea", held70_3, held70_4);
             SNK_DROP(held70_2, held70); SNK_CHECK_GC(70);

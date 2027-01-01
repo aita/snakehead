@@ -29,7 +29,10 @@ export namespace snk::_dyn_builtins {
 
 // L164: def kept_(f, /):
 // A function whose name is given attributes, as one object (Syntax.Function_objects)
-SNK_SMALL Any kept_(Any f);
+inline SNK_SMALL Any kept_(Any f)
+{
+    return f;
+}
 
 // L171: def give(f):
 struct give_closure_0 {

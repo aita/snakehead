@@ -787,7 +787,14 @@ Any zip_longest(tuple_of<Any> _dyn_iterables, Any fillvalue = Any());
 
 // L398: def pairwise(iterable, /):
 // Return an iterator of overlapping pairs taken from the input iterator.
-SNK_SMALL Any pairwise(Any iterable);
+inline SNK_SMALL Any pairwise(Any iterable)
+{
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), (Any) tmp_1);
+
+    // L400: return _pairs(iter(iterable))
+    Any tmp_1 = py::dyn::iterator_of(iterable);  SNK_KEEP(tmp_1); SNK_CHECK(400);
+    return py::dyn::from_generator(py::make<_dyn_itertools::_pairs>(tmp_1));
+}
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

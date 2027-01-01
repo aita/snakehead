@@ -338,36 +338,34 @@ file json._scan.impl.cpp ../../stdlib/json/_scan.py
 815 74 def _room(d: dict[str, Any], n: i64, /) -> None: ...
 822 81 def _says(text: str, pos: i64, word: str) -> bool:
 827 83 for i in range(len(word)):
-839 84 if _at(text, pos + i) != _at(word, i64(i)):
-845 85 return False
-852 84 if _at(text, pos + i) != _at(word, i64(i)):
-855 85 return False
-859 86 return True
-863 99 def _hex_digit(c: int) -> int:
-865 100 if 48 <= c <= 57:
-866 101 return c - 48
-868 102 if 97 <= c <= 102:
-869 103 return c - 87
-871 104 if 65 <= c <= 70:
-872 105 return c - 55
-874 106 return -1
-882 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
-887 68 _shared: Final[list[str]] = [""] * 4096
-888 69 _after: Final[list[i64]] = [i64(0)] * 4096
-891 78 _counts: Final[list[int]] = [0] * 4096
-896 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
-g 1010
-1011 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
-g 1014
-1015 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
-g 1017
-1018 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
-g 1021
-1022 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
-g 1025
-1026 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
-g 1028
-1029 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+831 84 if _at(text, pos + i) != _at(word, i64(i)):
+834 85 return False
+837 86 return True
+841 99 def _hex_digit(c: int) -> int:
+843 100 if 48 <= c <= 57:
+844 101 return c - 48
+846 102 if 97 <= c <= 102:
+847 103 return c - 87
+849 104 if 65 <= c <= 70:
+850 105 return c - 55
+852 106 return -1
+860 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+865 68 _shared: Final[list[str]] = [""] * 4096
+866 69 _after: Final[list[i64]] = [i64(0)] * 4096
+869 78 _counts: Final[list[int]] = [0] * 4096
+874 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+g 988
+989 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+g 992
+993 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+g 995
+996 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+g 999
+1000 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+g 1003
+1004 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+g 1006
+1007 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
 file json.decoder.cppm ../../stdlib/json/decoder.py
 48 29 class JSONDecodeError(ValueError):
 91 284 class JSONDecoder:
@@ -1072,28 +1070,28 @@ g 311
 465 112 from json.decoder import JSONDecodeError, JSONDecoder
 file json_plain_runs.cppm json_plain_runs.py
 file json_plain_runs.impl.cpp json_plain_runs.py
-29 6 def read(text: str, strict: bool = True) -> str:
-34 7 try:
-36 8 return json.dumps(json.loads(text, strict=strict), ensure_ascii=False)
-l 35 42
-44 10 return f"{e.msg} {e.pos} {e.lineno} {e.colno}"
-l 43 47
-48 7 try:
-f 30 49 6 read
-52 13 def main() -> None:
-58 14 for before in range(18):
-61 15 run = "abcdefgh !~#[]\x7fxyz"[:before]
-62 16 for end in ['"', '\\n"', '\x1f"', '\x00"', '\t"', "", "\\", 'é"', '\x20"', '😀\\u0041"', '!"', '#"', ']"', '[\\\\"']:
-67 17 for after in ["", "tail tail tail"]:
-70 18 text = '"' + run + end + after
-72 19 strict, loose = read(text), read(text, False)
-79 20 print(before, repr(end), len(after), strict, "" if loose == strict else loose)
-89 22 print(read('"' + "\xa0\xa2\xdc\u0122\u015c" * 5 + '"'))
-93 23 print(read('["' + "!#[]" * 9 + '", "' + " " * 40 + '", ""]'))
-97 24 long = read('"' + "v" * 1000 + '"')
-99 25 print(len(long), long.count("v"))
-f 53 100 13 main
-103 3 import json
-109 28 main()
-f 104 110 1 <module>
-114 3 import json
+28 6 def read(text: str, strict: bool = True) -> str:
+33 7 try:
+35 8 return json.dumps(json.loads(text, strict=strict), ensure_ascii=False)
+l 34 41
+43 10 return f"{e.msg} {e.pos} {e.lineno} {e.colno}"
+l 42 46
+47 7 try:
+f 29 48 6 read
+51 13 def main() -> None:
+57 14 for before in range(18):
+60 15 run = "abcdefgh !~#[]\x7fxyz"[:before]
+61 16 for end in ['"', '\\n"', '\x1f"', '\x00"', '\t"', "", "\\", 'é"', '\x20"', '😀\\u0041"', '!"', '#"', ']"', '[\\\\"']:
+66 17 for after in ["", "tail tail tail"]:
+69 18 text = '"' + run + end + after
+70 19 strict, loose = read(text), read(text, False)
+74 20 print(before, repr(end), len(after), strict, "" if loose == strict else loose)
+85 22 print(read('"' + "\xa0\xa2\xdc\u0122\u015c" * 5 + '"'))
+89 23 print(read('["' + "!#[]" * 9 + '", "' + " " * 40 + '", ""]'))
+93 24 long = read('"' + "v" * 1000 + '"')
+95 25 print(len(long), long.count("v"))
+f 52 96 13 main
+99 3 import json
+105 28 main()
+f 100 106 1 <module>
+110 3 import json

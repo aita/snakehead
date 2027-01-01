@@ -77,14 +77,13 @@ void main()
     SNK_DEF("main", 35, void);
 
     Never* n = py::init_fresh(py::make<Never>(), 1);
-            SNK_ROOTS(n, (py::shadow::ErasedWide) held, (Int) tmp_2, (dict<Signed*, Int>) tmp_3,
-                    (Int) item_1, (Never*) o, (Int) tmp_4);
+            SNK_ROOTS(n, (Int) tmp_2, (dict<Signed*, Int>) tmp_3, (Int) item_1, (Never*) o,
+                    (Int) tmp_4);
     py::print(py::py_eq(dict<Never*, str>{{n, "two"}}, dict<Never*, str>{{n, "two"}}),
             py::py_eq(dict<Never*, str>{{n, "two"}}, dict<Never*, str>{{n, "three"}}),
             py::py_eq(set<Never*>{n}, set<Never*>{n}));  SNK_GC();
-    auto held = std::pair<Signed*, Signed*>{py::init_fresh(py::make<Signed>(), 0.0),
-            py::init_fresh(py::make<Signed>(), -0.0)};  SNK_KEEP(held);
-    auto& [a, b] = held;
+    Signed* a = py::init_fresh(py::make<Signed>(), 0.0);
+    Signed* b = py::init_fresh(py::make<Signed>(), -0.0);
     // L39: print(len({a, b, a}), {a: 1, b: 2}[b], len({n, Never(1)}))
     set<Signed*> tmp_1 = set<Signed*>{a, b, a};  SNK_CHECK(39);
     Int tmp_2 = py::len(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(39);

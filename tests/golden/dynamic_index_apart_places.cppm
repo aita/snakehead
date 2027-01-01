@@ -82,6 +82,7 @@ SNK_SMALL Optional<str> matched(Pair* m, Int x);
 
 // L30: =p[7]:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any q);
 
     void trace_fields(py::Tracer&) const;
@@ -97,6 +98,7 @@ struct lambda_closure_1 {
 
 // L30: q=p[7]:
 struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
     Any operator()(Any _dyn_default_30_7_0);
 
     void trace_fields(py::Tracer&) const;

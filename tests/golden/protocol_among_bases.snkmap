@@ -42,10 +42,10 @@ g 88
 106 58 def get(self) -> "Late":
 108 59 return self
 112 74 def main() -> None:
-126 75 f = File()
-129 76 print(read(f), number(f), f.shown(), read(Only("o")), read(Below("b")), word(Data("q")), read(Data("r")), Data("s"))
-145 77 rs: list[Reader] = [f, Only("x"), Below("y")]
-150 78 print([r.read() for r in rs], isinstance(f, Base), isinstance(Late().get(), Late))
-f 113 157 74 main
-160 81 main()
-f 161 165 1 <module>
+121 75 f = File()
+130 76 print(read(f), number(f), f.shown(), read(Only("o")), read(Below("b")), word(Data("q")), read(Data("r")), Data("s"))
+146 77 rs: list[Reader] = [f, Only("x"), Below("y")]
+151 78 print([r.read() for r in rs], isinstance(f, Base), isinstance(Late().get(), Late))
+f 113 158 74 main
+161 81 main()
+f 162 166 1 <module>

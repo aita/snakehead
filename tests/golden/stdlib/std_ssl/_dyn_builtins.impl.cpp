@@ -17,18 +17,3 @@ module;
 module _dyn_builtins;
 
 import snakehead;
-
-namespace snk::_dyn_builtins {
-
-namespace py = snakehead;
-using py::Any;
-
-// L152: def setattr_(obj, name, value, /):
-SNK_SMALL void setattr_(Any obj, Any name, Any value)
-{
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), obj, name, value);
-
-    py::dyn::run(py::dyn::Op(49), "setattr", {obj, name, value});  SNK_CHECK(153);
-}
-
-}  // namespace snk::_dyn_builtins

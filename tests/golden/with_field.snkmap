@@ -24,12 +24,12 @@ l 60 64
 67 26 return first * 10 + old.n + self.g.n
 f 53 68 21 use
 71 29 def main() -> None:
-77 30 g = Gate()
-78 31 h = Holder(g)
-80 32 print(h.use(), g.n)
-82 33 with h.g as entered:
-85 34 print(entered, h.g.n)
-l 84 86
-88 33 with h.g as entered:
-89 35 print(h.g.n)
-f 72 90 29 main
+76 30 g = Gate()
+77 31 h = Holder(g)
+79 32 print(h.use(), g.n)
+81 33 with h.g as entered:
+84 34 print(entered, h.g.n)
+l 83 85
+87 33 with h.g as entered:
+88 35 print(h.g.n)
+f 72 89 29 main

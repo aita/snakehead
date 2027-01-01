@@ -119,6 +119,7 @@ list<Any> apply_all(list<Any> fs, Any v);
 
 // L45: lambda v, by=1:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()(Any v, Any by = py::box(Int(1)));
 
     void trace_fields(py::Tracer&) const;
@@ -126,6 +127,7 @@ struct lambda_closure_1 {
 
 // L48: lambda v:
 struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
     Any operator()(Any v);
 
     void trace_fields(py::Tracer&) const;
@@ -133,6 +135,7 @@ struct lambda_closure_2 {
 
 // L48: lambda v:
 struct lambda_closure_3 {
+    static constexpr bool made_anew = true;
     Any operator()(Any v);
 
     void trace_fields(py::Tracer&) const;
@@ -183,6 +186,7 @@ void values();
 
 // L61: lambda w:
 struct lambda_closure_9 {
+    static constexpr bool made_anew = true;
     str operator()(str w);
 
     void trace_fields(py::Tracer&) const;
@@ -190,6 +194,7 @@ struct lambda_closure_9 {
 
 // L62: lambda w:
 struct lambda_closure_10 {
+    static constexpr bool made_anew = true;
     std::pair<Int, str> operator()(str w);
 
     void trace_fields(py::Tracer&) const;
@@ -197,6 +202,7 @@ struct lambda_closure_10 {
 
 // L66: lambda v:
 struct lambda_closure_11 {
+    static constexpr bool made_anew = true;
     Int operator()(Int v);
 
     void trace_fields(py::Tracer&) const;

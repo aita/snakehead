@@ -17,7 +17,7 @@ from enum import Enum
 
 import ocaml_rt
 from ocaml_rt import Cons, SysError
-from snk_os import console_raw as _console_raw, console_read as _console_read, console_restore as _console_restore, console_signals as _console_signals, console_utf8 as _console_utf8, console_wait as _console_wait, dup2 as _dup2, executable as _executable, keep_terminal as _keep_terminal, kill as _kill, lock as _lock, next_signal as _next_signal, raw_terminal as _raw_terminal, readable as _readable, restore_terminal as _restore_terminal, set_nonblock as _set_nonblock, set_signal as _set_signal, signal_number as _signal_number, spawn as _spawn, tell_end as _tell_end, terminal_size as _terminal_size, wait as _wait, wait_any as _wait_any
+from snk_os import console_raw as _console_raw, console_read as _console_read, console_restore as _console_restore, console_signals as _console_signals, console_utf8 as _console_utf8, console_wait as _console_wait, dup2 as _dup2, executable as _executable, keep_terminal as _keep_terminal, kill as _kill, lock as _lock, next_signal as _next_signal, raw_terminal as _raw_terminal, readable as _readable, restore_terminal as _restore_terminal, set_nonblock as _set_nonblock, set_signal as _set_signal, signal_number as _signal_number, spawn as _spawn, tell_end as _tell_end, terminal_size as _terminal_size, vm_inside as _vm_inside, wait as _wait, wait_any as _wait_any
 
 
 @dataclass(slots=True, frozen=True)
@@ -398,6 +398,49 @@ def read(fd: int, b: bytearray, at: int, n: int) -> int:
     return len(got)
 
 
+# -- the program's input by lines: a signal that comes while one is waited for has its function run, as OCaml's does
+
+_typed = bytearray()   # what was read and not given yet, from _given on
+_given = ocaml_rt.Ref(0)
+
+
+def _more() -> bool:
+    """Reads what has come; False at the end"""
+    if _given.v > 0:
+        del _typed[:_given.v]
+        _given.v = 0
+    signals()
+    while True:
+        r = _readable(0, 0.25)
+        signals()
+        if r != 0:
+            break
+    got = os.read(0, 65536)
+    _typed.extend(got)
+    return len(got) > 0
+
+
+def stdin_line() -> ocaml_rt.Some[bytes] | None:
+    end = _typed.find(b"\n", _given.v)
+    while end < 0:
+        if not _more():
+            if len(_typed) == 0:
+                return None
+            _given.v = len(_typed)
+            return ocaml_rt.Some(bytes(_typed))
+        end = _typed.find(b"\n")
+    line = bytes(_typed[_given.v:end])
+    _given.v = end + 1
+    return ocaml_rt.Some(line[:-1] if ocaml_rt.sys_win32() and line.endswith(b"\r") else line)
+
+
+def stdin_all() -> bytes:
+    while _more():
+        pass
+    _given.v = len(_typed)
+    return bytes(_typed)
+
+
 def write_substring(fd: int, s: bytes, at: int, n: int) -> int:
     try:
         return os.write(fd, s[at:at + n])
@@ -480,6 +523,8 @@ class Wait_flag(Enum):
 
 
 def waitpid(flags: Cons[Wait_flag] | None, pid: int) -> tuple[int, Process_status]:
+    if pid == -1 and flags is None:
+        return wait()
     r = _checked(_wait(pid, flags is None), b"waitpid", b"")
     if r == 0:
         return (0, WEXITED(0))
@@ -509,6 +554,10 @@ def open_shell(command: bytes) -> tuple[int, int, int]:
 
 def random_bits() -> int:
     return ocaml_rt.random_bits()
+
+
+def vm_inside() -> bool:
+    return _vm_inside()
 
 
 def executable_name() -> bytes:

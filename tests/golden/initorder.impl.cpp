@@ -123,9 +123,8 @@ SNK_SMALL Int log(str what)
 void main()
 {
     SNK_DEF("main", 99, void);
-    SNK_ROOTS((py::stack<Box>) box_obj, (str) show_1, (Point*) item_1, (Int) load_1);
 
-    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
+    py::stack<Box> box_obj;  SNK_ROOTS(box_obj, (str) show_1, (Point*) item_1, (Int) load_1);
     Box* box = py::init(box_obj.make(), "field");  SNK_GC();
     // L101: print(box.show(), box.count())
     str show_1 = box->show();  SNK_KEEP(show_1); SNK_CHECK(101);

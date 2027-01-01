@@ -32,7 +32,7 @@ file dynamic_own_names.cppm dynamic_own_names.py
 63 28 class W:
 74 33 class Pt:
 110 11 run(lambda: {}["a"], KeyError)
-117 12 run(lambda: int("x"), KeyError)
+118 12 run(lambda: int("x"), KeyError)
 file dynamic_own_names.impl.cpp dynamic_own_names.py
 28 17 def __init__(self, s): self.s = s
 34 18 def __str__(self):

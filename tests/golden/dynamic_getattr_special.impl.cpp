@@ -90,6 +90,9 @@ void snk_h_top()
     static constinit const py::dyn::Site site_n_2{"n"};
     static constinit const py::dyn::Site site_m_1{"m"};
     static constinit const py::dyn::Site site_items_1{"items"};
+    py::stack<Named> named_obj;
+    py::stack<Point> point_obj;
+    static constinit const py::dyn::Site site_name_1{"__name__"};
             SNK_ROOTS((py::stack<Named>) named_obj, (py::stack<Point>) point_obj,
                     (py::shadow::ErasedWide) held, (Any) _dyn_v_19_0_item_1, (Any) tmp_1,
                     (Any) tmp_2, (Any) tmp_3, (Any) held22_2, (Any) held22_3, (Any) snk_u,
@@ -99,9 +102,6 @@ void snk_h_top()
                     (Point*) moved_1, (Point*) q_1, (str) held43, (Point*) q_2, (Any) held43_2,
                     (Point*) q_3, (Any) held43_3, (Point*) p_2, (const py::Descriptor*) tcall_type,
                     (Any) held43_4, (Point*) p_3, (Any) held43_5);
-    py::stack<Named> named_obj;  SNK_KEEP(named_obj);
-    py::stack<Point> point_obj;  SNK_KEEP(point_obj);
-    static constinit const py::dyn::Site site_name_1{"__name__"};
     ::snk::_dyn_vars::snk_h_init();  SNK_CHECK(3);
     dynamic_getattr_special::snk_u_Zudyncls_SlotsZd_ZuZuslots_Zu =
             py::stored_global<Any>(py::dyn::unbound());
@@ -192,9 +192,9 @@ void snk_h_top()
             Point* p_2 = dynamic_getattr_special::p;  SNK_KEEP(p_2);
             const py::Descriptor* tcall_type = py::type_of(p_2);  SNK_KEEP(tcall_type);
             std::int64_t tcall_arg0 = 9;
-            if (tcall_type == &Named::descriptor) {
+            if (tcall_type == &Named::descriptor) {  SNK_KEEP(named_obj);
                 tcall_value = py::init(named_obj.make(), py::box(Int(tcall_arg0)), py::box(Int(0)));
-            } else if (tcall_type == &Point::descriptor) {
+            } else if (tcall_type == &Point::descriptor) {  SNK_KEEP(point_obj);
                 tcall_value = py::init(point_obj.make(), py::box(Int(tcall_arg0)), py::box(Int(0)));
             } else {
                 SNK_RAISE(py::exception_with<TypeError>(

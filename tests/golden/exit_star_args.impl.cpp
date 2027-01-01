@@ -101,13 +101,13 @@ SNK_SMALL bool Outer::exit_(BaseException* exc_value)
 void main()
 {
     SNK_DEF("main", 46, void);
-    SNK_ROOTS((py::stack<Swallows>) swallows_obj, (py::stack<Swallows>) swallows_obj_1,
-            (py::stack<Outer>) outer_obj, (py::shadow::ErasedWide) held,
-            (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3);
 
-    py::stack<Swallows> swallows_obj;  SNK_KEEP(swallows_obj);
-    py::stack<Swallows> swallows_obj_1;  SNK_KEEP(swallows_obj_1);
-    py::stack<Outer> outer_obj;  SNK_KEEP(outer_obj);
+    py::stack<Swallows> swallows_obj;
+    py::stack<Swallows> swallows_obj_1;
+    py::stack<Outer> outer_obj;
+            SNK_ROOTS((py::stack<Swallows>) swallows_obj, (py::stack<Swallows>) swallows_obj_1,
+                    (py::stack<Outer>) outer_obj, (py::shadow::ErasedWide) held,
+                    (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3);
     {
         auto&& held = py::init(py::make<Quiet>(), "a");  SNK_KEEP(held);
         SNK_WITH(held, 47, Quiet*) {
@@ -133,7 +133,7 @@ void main()
     } SNK_EXCEPT(KeyError, e) {
         py::print("left", py::text_of_exception(e));  SNK_CHECK_GC(55);
     } SNK_END_TRY
-    {
+    {  SNK_KEEP(swallows_obj);
         auto&& held_4 = swallows_obj.make();  SNK_GC();
         SNK_WITH(held_4, 56, void) {
             // L57: raise ValueError("gone")
@@ -142,7 +142,7 @@ void main()
     }
             SNK_PASS();
     SNK_TRY {
-        {
+        {  SNK_KEEP(swallows_obj_1);
             auto&& held_5 = swallows_obj_1.make();  SNK_GC();
             SNK_WITH(held_5, 59, void) {
                 // L60: raise OSError("stays")
@@ -156,7 +156,7 @@ void main()
         py::print(tmp_1);  SNK_CHECK_GC(62);
     } SNK_END_TRY
     SNK_TRY {
-        {
+        {  SNK_KEEP(outer_obj);
             auto&& held_6 = outer_obj.make();  SNK_GC();
             SNK_WITH(held_6, 64, void) {
                 // L65: raise ValueError("v")

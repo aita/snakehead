@@ -153,100 +153,51 @@ void main()
 
     list<str> names{"a", "b"};
     Int i;
-            SNK_ROOTS(names, i, (py::shadow::ErasedWide) held, (str) s,
-                    (py::RangeLoop<true>) i_range_1, (Int) tmp_1, (Int) j_from_1, (Int) j_to_1,
-                    (py::RangeLoop<true>) j_range_1, (Int) j_big_1, (str) value_2, (str) one_1,
-                    (Int) tmp_2, (str) value_3, (list<str>) comp, (Int) k_from_2, (Int) k_to_2,
-                    (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (Int) tmp_3, (str) value_5,
-                    (str) one_4, (str) value_6, (py::RangeLoop<true>) i_range_2, (Int) tmp_6);
+            SNK_ROOTS(names, i, (py::shadow::ErasedWide) held, (str) s, (Int) tmp_1, (str) value_2,
+                    (str) one_1, (str) value_3, (list<str>) comp, (py::RangeLoop<true>) i_range_1,
+                    (Int) tmp_4);
     {
         auto&& held = names;  SNK_KEEP(held);
         for (str s : held) {  SNK_KEEP(s); SNK_GC_POLL(25);
-            Int i_from_1 = Int(0);
-            Int i_to_1 = py::len(names);
-            py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                    SNK_KEEP(i_range_1);
-            for (; i_range_1.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(26);
-                // L27: print(f"{s}/{i} {two([1])}")
-                Int tmp_1 = py::int_text(i);  SNK_KEEP(tmp_1); SNK_CHECK(27);
-                str two_1 = fstring_counter_and_call::two(list<Int>{1});  SNK_CHECK(27);
-                str value_1 = py::format(s, "/", tmp_1, " ", two_1);  SNK_CHECK(27);
-                py::print(value_1);  SNK_CHECK(27);
-                // L28: for j in range(i, len(s) + 1):
-                //          print(f"{i}{j}", one(j), f"{j} {one(i)} {i}", [f"{k}:{one(k)}" for k in
-                //         range(j)])
-                Int j_from_1 = i;
-                Int j_to_1 = Int(py::len(s).value() + 1);
-                std::int64_t j_a_1 = 0;
-                std::int64_t j_b_1 = 0;
-                bool j_cut_1 = false;
-                py::range_bounds(j_from_1, j_to_1, 1, j_a_1, j_b_1, nullptr, &j_cut_1);
-                        SNK_KEEP(j_from_1, j_to_1);
-                if (j_cut_1) {
-                    py::RangeLoop<true> j_range_1 = py::RangeLoop<true>(j_from_1, j_to_1, 1);
-                            SNK_KEEP(j_range_1);
-                    Int j_big_1;  SNK_KEEP(j_big_1);
-                    for (; j_range_1.next(j_big_1); ) {
-                                SNK_KEEP(j_big_1); SNK_KEEP_MOVED(j_range_1); SNK_GC_POLL(28);
-                        // L29: print(f"{i}{j}", one(j), f"{j} {one(i)} {i}", [f"{k}:{one(k)}" for k
-                        //         in range(j)])
-                        str value_2 = py::format(i, j_big_1);  SNK_KEEP(value_2); SNK_CHECK(29);
-                        str one_1 = fstring_counter_and_call::one(j_big_1);
-                                SNK_KEEP(one_1); SNK_CHECK(29);
-                        Int tmp_2 = py::int_text(j_big_1);  SNK_KEEP(tmp_2); SNK_CHECK(29);
-                        str one_2 = fstring_counter_and_call::one(i);  SNK_CHECK(29);
-                        str value_3 = py::format(tmp_2, " ", one_2, " ", i);
-                                SNK_KEEP(value_3); SNK_CHECK(29);
-                        list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
-                        Int k_from_2 = Int(0);
-                        Int k_to_2 = j_big_1;
-                        std::int64_t k_a_1 = 0;
-                        std::int64_t k_b_1 = 0;
-                        bool k_cut_1 = false;
-                        py::range_bounds(k_from_2, k_to_2, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
-                                SNK_KEEP(k_from_2, k_to_2);
-                        {
-                            py::RangeLoop<true> k_range_1 =
-                                    py::RangeLoop<true>(k_from_2, k_to_2, 1);  SNK_KEEP(k_range_1);
-                            Int k_big_1;  SNK_KEEP(k_big_1);
-                            for (; k_range_1.next(k_big_1); ) {
-                                        SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1);
-                                        SNK_GC_POLL(29);
-                                Int tmp_3 = py::int_text(k_big_1);  SNK_KEEP(tmp_3); SNK_CHECK(29);
-                                str one_3 = fstring_counter_and_call::one(k_big_1);  SNK_CHECK(29);
-                                str value_4 = py::format(tmp_3, ":", one_3);  SNK_CHECK(29);
-                                comp.append(value_4);
-                            }
-                        }
-                        py::print(value_2, one_1, value_3, comp);
-                                SNK_DROP(one_1, comp, value_2, value_3); SNK_CHECK(29);
-                    }
-                } else {
-                    for (std::int64_t j = j_a_1; j < j_b_1; ) {  SNK_GC_POLL(28);
-                        const std::int64_t j_end_1 = py::range_block_end(j, j_b_1, 1);
+            std::int64_t i_stop_1 = py::len(names).value();
+            for (std::int64_t i_i_1 = 0; i_i_1 < i_stop_1; ) {  SNK_GC_POLL(26);
+                const std::int64_t i_i_1_end_1 = py::range_block_end(i_i_1, i_stop_1, 1);
+                for (; i_i_1 < i_i_1_end_1; i_i_1++) {  SNK_GC();
+                    i = i_i_1;  SNK_KEEP(i);
+                    // L27: print(f"{s}/{i} {two([1])}")
+                    Int tmp_1 = py::int_text(i);  SNK_KEEP(tmp_1); SNK_CHECK(27);
+                    str two_1 = fstring_counter_and_call::two(list<Int>{1});  SNK_CHECK(27);
+                    str value_1 = py::format(s, "/", tmp_1, " ", two_1);  SNK_CHECK(27);
+                    py::print(value_1);  SNK_CHECK(27);
+                    // L28: for j in range(i, len(s) + 1):
+                    //          print(f"{i}{j}", one(j), f"{j} {one(i)} {i}", [f"{k}:{one(k)}" for k
+                    //         in range(j)])
+                    std::int64_t j_stop_1 = py::len(s).value() + 1;
+                    for (std::int64_t j = i.value(); j < j_stop_1; ) {  SNK_GC_POLL(28);
+                        const std::int64_t j_end_1 = py::range_block_end(j, j_stop_1, 1);
                         for (; j < j_end_1; j++) {  SNK_GC();
                             // L29: print(f"{i}{j}", one(j), f"{j} {one(i)} {i}", [f"{k}:{one(k)}"
                             //         for k in range(j)])
-                            str value_5 = py::format(i, j);  SNK_KEEP(value_5); SNK_CHECK(29);
-                            str one_4 = fstring_counter_and_call::one(py::small(j));
-                                    SNK_KEEP(one_4); SNK_CHECK(29);
-                            std::int64_t tmp_4 = j;
-                            str one_5 = fstring_counter_and_call::one(i);  SNK_CHECK(29);
-                            str value_6 = py::format(tmp_4, " ", one_5, " ", i);
-                                    SNK_KEEP(value_6); SNK_CHECK(29);
+                            str value_2 = py::format(i, j);  SNK_KEEP(value_2); SNK_CHECK(29);
+                            str one_1 = fstring_counter_and_call::one(py::small(j));
+                                    SNK_KEEP(one_1); SNK_CHECK(29);
+                            std::int64_t tmp_2 = j;
+                            str one_2 = fstring_counter_and_call::one(i);  SNK_CHECK(29);
+                            str value_3 = py::format(tmp_2, " ", one_2, " ", i);
+                                    SNK_KEEP(value_3); SNK_CHECK(29);
                             list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
                             for (std::int64_t k_2 = 0; k_2 < j; ) {  SNK_GC_POLL(29);
                                 const std::int64_t k_end_1 = py::range_block_end(k_2, j, 1);
                                 for (; k_2 < k_end_1; k_2++) {  SNK_GC();
-                                    std::int64_t tmp_5 = k_2;
-                                    str one_6 = fstring_counter_and_call::one(py::small(k_2));
+                                    std::int64_t tmp_3 = k_2;
+                                    str one_3 = fstring_counter_and_call::one(py::small(k_2));
                                             SNK_CHECK(29);
-                                    str value_7 = py::format(tmp_5, ":", one_6);  SNK_CHECK(29);
-                                    comp.append(value_7);
+                                    str value_4 = py::format(tmp_3, ":", one_3);  SNK_CHECK(29);
+                                    comp.append(value_4);
                                 }
                             }
-                            py::print(value_5, one_4, value_6, comp);
-                                    SNK_DROP(one_4, comp, value_5, value_6); SNK_CHECK(29);
+                            py::print(value_2, one_1, value_3, comp);
+                                    SNK_DROP(one_1, comp, value_2, value_3); SNK_CHECK(29);
                         }
                     }
                 }
@@ -264,14 +215,14 @@ void main()
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {2u, 0u, 16u}}; return py::bigint::constant_int(k); }());
-    py::RangeLoop<true> i_range_2 = py::RangeLoop<true>(i_from_2, i_to_2, 1);
-            SNK_KEEP(i_range_2); SNK_GC();
-    for (; i_range_2.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_2); SNK_GC_POLL(31);
+    py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_2, i_to_2, 1);
+            SNK_KEEP(i_range_1); SNK_GC();
+    for (; i_range_1.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(31);
         // L32: print(f"{i} {one(i)}")
-        Int tmp_6 = py::int_text(i);  SNK_KEEP(tmp_6); SNK_CHECK(32);
-        str one_7 = fstring_counter_and_call::one(i);  SNK_CHECK(32);
-        str value_8 = py::format(tmp_6, " ", one_7);  SNK_CHECK(32);
-        py::print(value_8);  SNK_CHECK(32);
+        Int tmp_4 = py::int_text(i);  SNK_KEEP(tmp_4); SNK_CHECK(32);
+        str one_4 = fstring_counter_and_call::one(i);  SNK_CHECK(32);
+        str value_5 = py::format(tmp_4, " ", one_4);  SNK_CHECK(32);
+        py::print(value_5);  SNK_CHECK(32);
     }
             SNK_GC();
 }

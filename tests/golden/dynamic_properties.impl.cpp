@@ -89,11 +89,9 @@ SNK_SMALL Int f(P* o)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<P>) p_obj, (py::stack<P>) p_obj_1, (Any) held23, (Any) held23_2,
-            (Any) held49, (Any) held49_2, (Int) held49_3, (Any) held50, (Any) held50_2);
 
-    py::stack<P> p_obj;  SNK_KEEP(p_obj);
-    py::stack<P> p_obj_1;  SNK_KEEP(p_obj_1);
+    py::stack<P> p_obj;
+    py::stack<P> p_obj_1;
     static constinit const py::dyn::Site site_double_1{"double"};
     static constinit const py::dyn::Site site_double_2{"double"};
     static constinit const py::dyn::Site site_bad_1{"bad"};
@@ -108,8 +106,11 @@ void snk_h_top()
     static constinit const py::dyn::Site site_double_7{"double"};
     dynamic_properties::p = py::stored_global<Any>(py::dyn::unbound());
     dynamic_properties::q = py::stored_global<Any>(py::dyn::unbound());
+            SNK_ROOTS(p_obj, (py::stack<P>) p_obj_1, (Any) held23, (Any) held23_2, (Any) held49,
+                    (Any) held49_2, (Int) held49_3, (Any) held50, (Any) held50_2);
 
-    py::print(dynamic_properties::f(py::init(p_obj.make(), 4)));  SNK_CHECK_GC(19);
+    py::print(dynamic_properties::f(py::init(p_obj.make(), 4)));
+            SNK_CHECK_GC(19); SNK_KEEP(p_obj_1);
     py::print(py::init(p_obj_1.make(), 2)->double_());  SNK_CHECK_GC(20);
     dynamic_properties::p = py::stored_global<Any>(py::box(py::init(py::make<P>(), 3)));  SNK_GC();
     // L22: print(getattr(p, "double"))

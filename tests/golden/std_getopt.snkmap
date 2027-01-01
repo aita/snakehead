@@ -69,50 +69,44 @@ file getopt.impl.cpp ../../stdlib/getopt.py
 245 135 possibilities = [o for o in longopts if o.startswith(opt)]
 252 136 if not possibilities:
 254 137 raise GetoptError(f"option --{opt} not recognized", opt)
-258 139 if opt in possibilities:
-259 140 return _NONE, opt
-260 141 elif opt + "=" in possibilities:
-261 142 return _ONE, opt
-262 143 elif opt + "=?" in possibilities:
-263 144 return _MAYBE, opt
-265 146 if len(possibilities) > 1:
-268 147 raise GetoptError(f"option --{opt} not a unique prefix; possible options: {', '.join(possibilities)}", opt)
-272 148 unique_match = possibilities[0]
-273 149 if unique_match.endswith("=?"):
-274 150 return _MAYBE, unique_match[:-2]
-276 151 if unique_match.endswith("="):
-277 152 return _ONE, unique_match[:-1]
-279 153 return _NONE, unique_match
-285 156 def _do_shorts(opts: list[tuple[str, str]], optstring: str, shortopts: str, args: list[str], at: int) -> int:
-290 158 while optstring != "":
-292 159 opt, optstring = optstring[0], optstring[1:]
-298 160 has_arg = _short_has_arg(opt, shortopts)
-299 161 optarg = ""
-300 162 if has_arg != _NONE:
-301 163 if optstring == "" and has_arg != _MAYBE:
-302 164 if at >= len(args):
-304 165 raise GetoptError(f"option -{opt} requires argument", opt)
-308 166 optstring = args[at]
-311 167 at += 1
-314 168 optarg, optstring = optstring, ""
-318 169 opts.append(("-" + opt, optarg))
-320 170 return at
-324 173 def _short_has_arg(opt: str, shortopts: str) -> int:
-335 174 for i in range(len(shortopts)):
-345 175 if opt == shortopts[i] and opt != ":":
-346 176 if not shortopts.startswith(":", i + 1):
-347 177 return _NONE
-349 178 if shortopts.startswith("::", i + 1):
-350 179 return _MAYBE
-352 180 return _ONE
-357 175 if opt == shortopts[i] and opt != ":":
-358 176 if not shortopts.startswith(":", i + 1):
-359 177 return _NONE
-361 178 if shortopts.startswith("::", i + 1):
-362 179 return _MAYBE
-364 180 return _ONE
-370 181 raise GetoptError(f"option -{opt} not recognized", opt)
-379 110 _NONE, _ONE, _MAYBE = 0, 1, 2
+257 139 if opt in possibilities:
+258 140 return _NONE, opt
+259 141 elif opt + "=" in possibilities:
+260 142 return _ONE, opt
+261 143 elif opt + "=?" in possibilities:
+262 144 return _MAYBE, opt
+264 146 if len(possibilities) > 1:
+267 147 raise GetoptError(f"option --{opt} not a unique prefix; possible options: {', '.join(possibilities)}", opt)
+271 148 unique_match = possibilities[0]
+272 149 if unique_match.endswith("=?"):
+273 150 return _MAYBE, unique_match[:-2]
+275 151 if unique_match.endswith("="):
+276 152 return _ONE, unique_match[:-1]
+278 153 return _NONE, unique_match
+284 156 def _do_shorts(opts: list[tuple[str, str]], optstring: str, shortopts: str, args: list[str], at: int) -> int:
+289 158 while optstring != "":
+291 159 opt, optstring = optstring[0], optstring[1:]
+297 160 has_arg = _short_has_arg(opt, shortopts)
+298 161 optarg = ""
+299 162 if has_arg != _NONE:
+300 163 if optstring == "" and has_arg != _MAYBE:
+301 164 if at >= len(args):
+303 165 raise GetoptError(f"option -{opt} requires argument", opt)
+307 166 optstring = args[at]
+310 167 at += 1
+313 168 optarg, optstring = optstring, ""
+317 169 opts.append(("-" + opt, optarg))
+319 170 return at
+323 173 def _short_has_arg(opt: str, shortopts: str) -> int:
+334 174 for i in range(len(shortopts)):
+336 175 if opt == shortopts[i] and opt != ":":
+337 176 if not shortopts.startswith(":", i + 1):
+338 177 return _NONE
+340 178 if shortopts.startswith("::", i + 1):
+341 179 return _MAYBE
+343 180 return _ONE
+348 181 raise GetoptError(f"option -{opt} not recognized", opt)
+357 110 _NONE, _ONE, _MAYBE = 0, 1, 2
 file std_getopt.cppm std_getopt.py
 file std_getopt.impl.cpp std_getopt.py
 25 11 def run(args: list[str], shortopts: str) -> None:

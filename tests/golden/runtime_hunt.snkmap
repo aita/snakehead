@@ -1,20 +1,20 @@
 snakehead-sourcemap 1
 file runtime_hunt.cppm runtime_hunt.py
-33 102 class Boom:
-49 111 class N:
-71 119 class Spelled:
+32 102 class Boom:
+48 111 class N:
+70 119 class Spelled:
 file runtime_hunt.impl.cpp runtime_hunt.py
-33 103 def __init__(self, i: int) -> None:
-35 104 self.i = i
-39 106 def __repr__(self) -> str:
-45 107 return str([1, 2][self.i])
-f 40 49 106 __repr__
-g 61
-g 80
-g 94
-g 111
-117 11 def float_pow() -> None:
-121 14 b, two, half = 10.0, 2.0, 0.5
+32 103 def __init__(self, i: int) -> None:
+34 104 self.i = i
+38 106 def __repr__(self) -> str:
+44 107 return str([1, 2][self.i])
+f 39 48 106 __repr__
+g 60
+g 79
+g 93
+g 110
+116 11 def float_pow() -> None:
+120 14 b, two, half = 10.0, 2.0, 0.5
 123 15 try:
 125 16 print(b**10000.0)
 l 124 128
@@ -37,7 +37,7 @@ l 149 153
 154 31 print("OverflowError")
 l 154 155
 157 32 print(two**1023.0, half**1074.0)
-f 118 162 11 float_pow
+f 117 162 11 float_pow
 165 35 def dict_iteration() -> None:
 169 36 d = {1: 1, 2: 2, 3: 3}
 170 37 seen: list[int] = []

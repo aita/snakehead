@@ -49,16 +49,16 @@ SNK_SMALL str told(Optional<Int> a)
 void read_back(Optional<Int> n, C* c)
 {
     SNK_DEF("read_back", 141, void);
-    SNK_ROOTS(n, c, (py::stack<Lazy<C*>>) lazy_obj, (str) told_1, (str) handed_on_1);
 
-    py::stack<Lazy<C*>> lazy_obj;  SNK_KEEP(lazy_obj);
+    py::stack<Lazy<C*>> lazy_obj;
+            SNK_ROOTS(n, c, (py::stack<Lazy<C*>>) lazy_obj, (str) told_1, (str) handed_on_1);
     // L142: print(told(through_local(n)), through_local(c) is None, told(Lazy(n).get()),
     //         Lazy(C(3)).get().n)
     str told_1 = generic_none_is_none::told(generic_none_is_none::through_local<Optional<Int>>(n));
             SNK_KEEP(told_1); SNK_CHECK(142);
     bool snk_u = generic_none_is_none::through_local<C*>(c) == none;
     Optional<Int> get_1 = py::init(py::make<Lazy<Optional<Int>>>(), n)->get();  SNK_CHECK(142);
-    str told_2 = generic_none_is_none::told(get_1);  SNK_CHECK(142);
+    str told_2 = generic_none_is_none::told(get_1);  SNK_CHECK(142); SNK_KEEP(lazy_obj);
     C* get_2 = py::init(lazy_obj.make(), py::init(py::make<C>(), 3))->get();
             SNK_CHECK(142); SNK_GC_WITH(told_2, get_2);
     Int snk_u_1 = get_2->n;

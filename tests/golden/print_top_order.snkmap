@@ -16,8 +16,8 @@ f 46 53 8 __str__
 65 32 n += 1
 67 33 return "-"
 71 18 n = 0
-90 19 d = D(1, 2)
-92 36 q = Q()
+84 19 d = D(1, 2)
+86 36 q = Q()
 94 37 print(P(), n, sep=side())
 100 38 print(n, P(), sep=side())
 106 39 print(replace(d, a=q.v), d)
@@ -26,6 +26,6 @@ f 46 53 8 __str__
 118 42 print(P(), m, n, side(), P())
 127 43 for i in range(2):
 133 44 print(P(), i, n, side())
-143 45 print(P(), n, side())
-f 72 148 1 <module>
-152 18 n = 0
+144 45 print(P(), n, side())
+f 72 149 1 <module>
+153 18 n = 0

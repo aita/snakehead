@@ -151,21 +151,21 @@ void snk_h_top()
 
     static constinit const py::dyn::Site site_z_1{"z"};
     static constinit const py::dyn::Site site_append_1{"append"};
+    py::stack<T> t_obj;
+    static constinit const py::dyn::Site site_b_1{"b"};
+    static constinit const py::dyn::Site site_a_1{"a"};
+    static constinit const py::dyn::Site site_append_2{"append"};
+    py::stack<U> u_obj;
+    static constinit const py::dyn::Site site_z_2{"z"};
+    dynamic_factory_literals::k = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_factory_literals::t = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_factory_literals::k = py::stored_global<Any>(py::box(&T::descriptor));  SNK_GC();
             SNK_ROOTS((py::stack<T>) t_obj, (py::stack<U>) u_obj, (Any) tmp_2, (Any) snk_u,
                     (Any) tmp_3, (Any) held16, (Any) held16_2, (Any) held16_3, (Any) held16_4,
                     (Any) snk_u_1, (Any) tmp_6, (Any) snk_u_2, (Any) tmp_10, (Any) tmp_11,
                     (Any) held18, (list<Any>) _snk_factory_U_a_1, (Any) _snk_factory_U_b_1,
                     (Any) _snk_factory_U_c_1, (Any) d, (list<Any>) _snk_factory_U_e_1,
                     (Any) held18_2, (Any) held23, (Any) held23_2);
-    py::stack<T> t_obj;  SNK_KEEP(t_obj);
-    static constinit const py::dyn::Site site_b_1{"b"};
-    static constinit const py::dyn::Site site_a_1{"a"};
-    static constinit const py::dyn::Site site_append_2{"append"};
-    py::stack<U> u_obj;  SNK_KEEP(u_obj);
-    static constinit const py::dyn::Site site_z_2{"z"};
-    dynamic_factory_literals::k = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_factory_literals::t = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_factory_literals::k = py::stored_global<Any>(py::box(&T::descriptor));  SNK_GC();
     // L15: t = k(); t.z.append(5)
     Any tmp_1 = py::dyn::call(dynamic_factory_literals::k, {});  SNK_CHECK(15);
     dynamic_factory_literals::t = py::stored_global<Any>(tmp_1);  SNK_CHECK(15);
@@ -187,7 +187,8 @@ void snk_h_top()
     Any held16_2 = py::dyn::call(dynamic_factory_literals::k, {});
             SNK_KEEP(held16_2); SNK_CHECK(16);
     Any held16_3 = dynamic_factory_literals::t;  SNK_KEEP(held16_3);
-    list<Any> _snk_factory_T_z_1 = dynamic_factory_literals::_snk_factory_T_z();  SNK_CHECK(16);
+    list<Any> _snk_factory_T_z_1 = dynamic_factory_literals::_snk_factory_T_z();
+            SNK_CHECK(16); SNK_KEEP(t_obj);
     Any held16_4 = py::box(py::init(t_obj.make(), _snk_factory_T_z_1));
             SNK_KEEP(held16_4); SNK_GC();
     py::print_in_turn(held16, held16_2, held16_3, held16_4);
@@ -225,7 +226,7 @@ void snk_h_top()
     list<Any> _snk_factory_U_e_1 = dynamic_factory_literals::_snk_factory_U_e();
             SNK_KEEP(_snk_factory_U_e_1); SNK_CHECK(18);
     list<Int> _snk_factory_U_f_1 = dynamic_factory_literals::_snk_factory_U_f();  SNK_CHECK(18);
-    Any tmp_12 = py::dyn::empty_dict();  SNK_CHECK(18);
+    Any tmp_12 = py::dyn::empty_dict();  SNK_CHECK(18); SNK_KEEP(u_obj);
     Any held18_2 =
             py::box(py::init(u_obj.make(), _snk_factory_U_a_1, _snk_factory_U_b_1,
             _snk_factory_U_c_1, d, _snk_factory_U_e_1, _snk_factory_U_f_1, tmp_12));

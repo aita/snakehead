@@ -385,6 +385,17 @@ struct fields_init_t {
 inline constexpr fields_init_t fields_init{};
 
 
+namespace detail {
+// For host_call, which compares what was allocated before and after (allocation_mark): the collector's own count of
+// bytes says it; the mini collector keeps none.
+SNAKEHEAD_INLINE void count_allocation()
+{
+#if defined(SNAKEHEAD_GC_MINI)
+    ctx().allocations += 1;
+#endif
+}
+}  // namespace detail
+
 // A zeroed cell of the heap (specification 5.2 A1), counted (host_call compares the count).
 // Inline: for make<T> the size is a constant, so the collector's fast path chooses the class at
 // compile time.
@@ -394,7 +405,7 @@ SNAKEHEAD_INLINE void* allocate(snakehead::gc::Heap& heap, std::size_t bytes)
     const snakehead::gc::Status status = snakehead::gc::allocate(heap, bytes, &p);
     if (status != snakehead::gc::Status::ok) [[unlikely]]
         gc_failed(status);
-    ctx().allocations += 1;
+    detail::count_allocation();
     return p;
 }
 // ... of which `size` bytes after the first `from` are not cleared: the caller writes all of them at once
@@ -416,7 +427,7 @@ SNAKEHEAD_INLINE void* allocate_headed(std::size_t bytes, std::size_t head)
     const snakehead::gc::Status status = snakehead::gc::allocate<false>(snakehead::gc::current_heap(), bytes, &p, head);
     if (status != snakehead::gc::Status::ok) [[unlikely]]
         gc_failed(status);
-    ctx().allocations += 1;
+    detail::count_allocation();
     return p;
 }
 
@@ -429,7 +440,7 @@ namespace detail {
 // which holds only while no class of T is more aligned than Object: what the assertion keeps.
 template <class T>
 inline constexpr std::size_t object_offset = [] {
-    // (16: field_align, on 64-bit targets, where a cell is 16-aligned and the header after a vtable pointer at 8 all the same)
+    // (16: field_align, on 64-bit targets, where a cell of a multiple of 16 bytes is 16-aligned and the header after a vtable pointer at 8 all the same)
     static_assert(alignof(T) == alignof(Object) || (sizeof(void*) == 8 && alignof(T) == snakehead::gc::alignment),
                   "a heap class's fields are at most 8-aligned, as its Object part is (snakehead::gc::Object)");
     return std::is_polymorphic_v<T> ? snakehead::gc::header_after_vtable : std::size_t{0};
@@ -653,10 +664,7 @@ SNAKEHEAD_INLINE void* cell_in_place(std::size_t bytes)
     snakehead::gc::Heap& heap = snakehead::gc::current_heap();
     if (bytes > snakehead::gc::small_max || snakehead::gc::detail::collecting(heap.state)) [[unlikely]]
         return nullptr;
-    void* p = snakehead::gc::detail::take_cell(heap, bytes);
-    if (p != nullptr) [[likely]]
-        ctx().allocations += 1;
-    return p;
+    return snakehead::gc::detail::take_cell(heap, bytes);
 }
 #if defined(SNAKEHEAD_SHARED_CELLS)
 template <class T>
@@ -681,7 +689,6 @@ T* make_in_place()
     void* p = snakehead::gc::detail::take_cell(heap, sizeof(T));
     if (p == nullptr) [[unlikely]]
         return make_aside<T>(heap);
-    ctx().allocations += 1;
     return write_first_values<T>(p);
 }
 #endif
@@ -1128,7 +1135,7 @@ public:
 #if defined(SNAKEHEAD_HOST_KEEPS)
         if constexpr (std::is_pointer_v<T>)
             static_assert(!requires { typename std::remove_pointer_t<T>::never_shared_; },
-                          "Handle::share() of an object that the program was built to keep on one thread: say build(host_shares=True) in its snakehead.build");
+                          "Handle::share() of an object that the program was built to keep on one thread: say shares = true in [host] in its snakehead.toml");
 #endif
         if (usable() && !anyones()) {
             detail::begin_sharing();
@@ -1207,7 +1214,7 @@ void add_module_roots(RootTracerFn fn, void* data);
 namespace detail {
 [[noreturn]] void sharing_not_declared();   // core.cpp
 }
-inline void begin_sharing() { detail::sharing_not_declared(); }   // (a program built without build(host_shares=True))
+inline void begin_sharing() { detail::sharing_not_declared(); }   // (a program built without shares = true in [host])
 #else
 inline void begin_sharing()
 {
@@ -2328,9 +2335,15 @@ public:
     {
         if (overlaps(first, last)) {
             const std::vector<T> copy(first, last);
-            assign(copy.data(), copy.data() + copy.size());
-            return;
+            assign_others(copy.data(), copy.data() + copy.size());
         }
+        else
+            assign_others(first, last);
+    }
+    // ... of elements that are not this one's own
+    template <class It>
+    void assign_others(It first, It last)
+    {
         write_size(0);
         reserve_unfilled(static_cast<std::size_t>(std::distance(first, last)));
         publish(first, last);
@@ -3162,8 +3175,9 @@ public:
     {
         using Impl = FnImpl<std::decay_t<F>, R, A...>;
 #if !defined(SNAKEHEAD_MCU)
-        // a closure that captured nothing is the same each time: one object for all, of static storage (as class_object())
-        if constexpr (std::is_empty_v<std::decay_t<F>>) {
+        // a closure that captured nothing is the same each time: one object for all, of static storage (as class_object());
+        // not in a program with dynamic code, which may ask whether two are one
+        if constexpr (std::is_empty_v<std::decay_t<F>> && !requires { std::decay_t<F>::made_anew; }) {
             if constexpr (std::is_trivially_default_constructible_v<std::decay_t<F>>) {
                 static constinit Impl object{std::decay_t<F>{}};   // (a constant: no guard to test)
                 o_ = &object;

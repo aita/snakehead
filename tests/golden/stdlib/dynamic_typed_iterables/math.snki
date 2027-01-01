@@ -11,4 +11,4 @@ def fsum(seq: Iterator[float]) -> float: may raise RecursionError, KeyboardInter
 def _gcd2(a: int, b: int) -> int: may allocate
 def gcd(integers: tuple[int, ...]) -> int: may allocate
 def $init() -> None: may raise ValueError; noalloc
-cpp-interface a18c671e29a633fbc04c13dc0046cf54
+cpp-interface 33bf6fb6b4bf194fb07168f238506de2

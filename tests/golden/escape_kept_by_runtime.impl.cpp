@@ -7,7 +7,6 @@
 module;
 
 #include <cstdint>
-#include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -227,9 +226,9 @@ str use(Int how, Int n, set<K*> s, dict<K*, Int> d, frozenset<K*> fs, list<K*> x
 // L71: def burn(n: int) -> int:
 Int burn(Int n)
 {
-    SNK_DEF_RECURSIVE("burn", 71, Int);  SNK_ROOTS(n, (py::stack<R>) r_obj, (Int) value_1);
+    SNK_DEF_RECURSIVE("burn", 71, Int);
 
-    py::stack<R> r_obj;  SNK_KEEP(r_obj);
+    py::stack<R> r_obj;  SNK_ROOTS(n, r_obj, (Int) value_1);
     R* k = py::init(r_obj.make(), n * 1000);  SNK_GC();
     // L73: return k.n if n == 0 else burn(n - 1) + k.n
     Int value_1;  SNK_KEEP(value_1);
@@ -246,46 +245,43 @@ Int burn(Int n)
 void main()
 {
     SNK_DEF("main", 76, void);
-    SNK_ROOTS((set<K*>) tmp_1, (dict<K*, Int>) tmp_2, (py::shadow::ErasedWide) held);
+    SNK_ROOTS((set<K*>) s, (dict<K*, Int>) d, (frozenset<K*>) fs, (list<K*>) xs);
 
     for (std::int64_t how = 0; how < 23; ) {  SNK_GC_POLL(77);
         const std::int64_t how_end_1 = py::range_block_end(how, 23, 1);
         for (; how < how_end_1; how++) {  SNK_GC();
-            // L78: s, d, fs, xs = {K(1), K(2)}, {K(1): 1, K(4): 2}, frozenset([K(3)]), [K(5), K(6)]
-            set<K*> tmp_1 = set<K*>{py::init(py::make<K>(), 1), py::init(py::make<K>(), 2)};
-                    SNK_KEEP(tmp_1);
-            dict<K*, Int> tmp_2 = dict<K*, Int>{{py::init(py::make<K>(), 1), 1},
-                    {py::init(py::make<K>(), 4), 2}};  SNK_KEEP(tmp_2);
-            frozenset<K*> tmp_3 = py::frozenset_of(list<K*>{py::init(py::make<K>(), 3)});
-            auto held = std::tuple<set<K*>, dict<K*, Int>, frozenset<K*>, list<K*>>{tmp_1, tmp_2,
-                    tmp_3, list<K*>{py::init(py::make<K>(), 5), py::init(py::make<K>(), 6)}};
-                    SNK_KEEP(held); SNK_DROP(tmp_1, tmp_2);
-            auto& [s, d, fs, xs] = held;
+            set<K*> s = set<K*>{py::init(py::make<K>(), 1), py::init(py::make<K>(), 2)};
+                    SNK_KEEP(s);
+            dict<K*, Int> d = dict<K*, Int>{{py::init(py::make<K>(), 1), 1},
+                    {py::init(py::make<K>(), 4), 2}};  SNK_KEEP(d);
+            frozenset<K*> fs = py::frozenset_of(list<K*>{py::init(py::make<K>(), 3)});
+                    SNK_KEEP(fs);
+            list<K*> xs{py::init(py::make<K>(), 5), py::init(py::make<K>(), 6)};  SNK_KEEP(xs);
             escape_kept_by_runtime::KEPT.clear();
             // L80: print(how, use(how, how, s, d, fs, xs))
             str use_1 = escape_kept_by_runtime::use(py::small(how), py::small(how), s, d, fs, xs);
-                    SNK_CHECK(80);
+                    SNK_DROP(d, fs, s, xs); SNK_CHECK(80);
             py::print(how, use_1);  SNK_CHECK(80);
             escape_kept_by_runtime::burn(20);  SNK_CHECK(81);
             // L82: print([k.n for k in KEPT], [r.n for r in REPR], [t.n for t in STR])
             list<Int> comp = list<Int>::with_room(py::room_of(escape_kept_by_runtime::KEPT));
             {
-                auto held_2 = escape_kept_by_runtime::KEPT;
-                for (K* k : held_2) {  SNK_GC_WITH(comp, held_2, k); SNK_POLL(82);
+                auto held = escape_kept_by_runtime::KEPT;
+                for (K* k : held) {  SNK_GC_WITH(comp, held, k); SNK_POLL(82);
                     comp.append(k->n);
                 }
             }
             list<Int> comp_2 = list<Int>::with_room(py::room_of(escape_kept_by_runtime::REPR));
             {
-                auto held_3 = escape_kept_by_runtime::REPR;
-                for (R* r : held_3) {  SNK_GC_WITH(comp, comp_2, held_3, r); SNK_POLL(82);
+                auto held_2 = escape_kept_by_runtime::REPR;
+                for (R* r : held_2) {  SNK_GC_WITH(comp, comp_2, held_2, r); SNK_POLL(82);
                     comp_2.append(r->n);
                 }
             }
             list<Int> comp_3 = list<Int>::with_room(py::room_of(escape_kept_by_runtime::STR));
             {
-                auto held_4 = escape_kept_by_runtime::STR;
-                for (T* t : held_4) {  SNK_GC_WITH(comp, comp_2, comp_3, held_4, t); SNK_POLL(82);
+                auto held_3 = escape_kept_by_runtime::STR;
+                for (T* t : held_3) {  SNK_GC_WITH(comp, comp_2, comp_3, held_3, t); SNK_POLL(82);
                     comp_3.append(t->n);
                 }
             }

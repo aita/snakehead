@@ -145,13 +145,12 @@ void frozen(double n)
 void others(double n)
 {
     SNK_DEF("others", 55, void);
-    SNK_ROOTS((py::stack<Ref>) ref_obj, (py::stack<Ref>) ref_obj_1, (Ref*) r, (dict<Vec, str>) v,
-            (str) item_1, (str) item_2, (Point*) a, (Point*) b, (Point*) c,
-            (dict<tuple_of<double>, Int>) s);
 
-    py::stack<Ref> ref_obj;  SNK_KEEP(ref_obj);
-    py::stack<Ref> ref_obj_1;  SNK_KEEP(ref_obj_1);
-    Ref* r = py::init_fresh(py::make<Ref>(), n);  SNK_KEEP(r);
+    py::stack<Ref> ref_obj;
+    py::stack<Ref> ref_obj_1;
+    Ref* r = py::init_fresh(py::make<Ref>(), n);
+            SNK_ROOTS(ref_obj, ref_obj_1, r, (dict<Vec, str>) v, (str) item_1, (str) item_2,
+                    (Point*) a, (Point*) b, (Point*) c, (dict<tuple_of<double>, Int>) s);
     py::print(r->eq_(r), py::py_contains(list<Ref*>{r}, r),
             py::init_fresh(ref_obj.make(), n)->eq_(py::init_fresh(ref_obj_1.make(), n)),
             py::py_count(list<Ref*>{r}, py::init_fresh(py::make<Ref>(), n)));

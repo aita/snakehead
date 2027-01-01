@@ -194,25 +194,26 @@ void showp(P* b)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<A>) a_obj, (py::stack<A>) a_obj_1, (py::stack<B>) b_obj,
-            (py::stack<B>) b_obj_1, (py::stack<P>) p_obj, (py::stack<P>) p_obj_1,
-            (py::stack<P>) p_obj_2, (py::stack<Q>) q_obj, (py::stack<Q>) q_obj_1, (str) _format_1);
 
-    py::stack<A> a_obj;  SNK_KEEP(a_obj);
-    py::stack<A> a_obj_1;  SNK_KEEP(a_obj_1);
-    py::stack<B> b_obj;  SNK_KEEP(b_obj);
-    py::stack<B> b_obj_1;  SNK_KEEP(b_obj_1);
-    py::stack<P> p_obj;  SNK_KEEP(p_obj);
-    py::stack<P> p_obj_1;  SNK_KEEP(p_obj_1);
-    py::stack<P> p_obj_2;  SNK_KEEP(p_obj_2);
-    py::stack<Q> q_obj;  SNK_KEEP(q_obj);
-    py::stack<Q> q_obj_1;  SNK_KEEP(q_obj_1);
+    py::stack<A> a_obj;
+    py::stack<A> a_obj_1;
+    py::stack<B> b_obj;
+    py::stack<B> b_obj_1;
+    py::stack<P> p_obj;
+    py::stack<P> p_obj_1;
+    py::stack<P> p_obj_2;
+    py::stack<Q> q_obj;
+    py::stack<Q> q_obj_1;
+            SNK_ROOTS(a_obj, (py::stack<A>) a_obj_1, (py::stack<B>) b_obj, (py::stack<B>) b_obj_1,
+                    (py::stack<P>) p_obj, (py::stack<P>) p_obj_1, (py::stack<P>) p_obj_2,
+                    (py::stack<Q>) q_obj, (py::stack<Q>) q_obj_1, (str) _format_1);
 
-    default_text_raises::show(py::init(a_obj.make(), 1));  SNK_CHECK_GC(66);
-    default_text_raises::show(py::init(a_obj_1.make(), 3));  SNK_CHECK_GC(67);
-    default_text_raises::show(py::init(b_obj.make(), 1));  SNK_CHECK_GC(68);
-    default_text_raises::show(py::init(b_obj_1.make(), 3));  SNK_CHECK_GC(69);
-    default_text_raises::showp(py::init_fresh(p_obj.make(), 1, nullptr));  SNK_CHECK_GC(70);
+    default_text_raises::show(py::init(a_obj.make(), 1));  SNK_CHECK_GC(66); SNK_KEEP(a_obj_1);
+    default_text_raises::show(py::init(a_obj_1.make(), 3));  SNK_CHECK_GC(67); SNK_KEEP(b_obj);
+    default_text_raises::show(py::init(b_obj.make(), 1));  SNK_CHECK_GC(68); SNK_KEEP(b_obj_1);
+    default_text_raises::show(py::init(b_obj_1.make(), 3));  SNK_CHECK_GC(69); SNK_KEEP(p_obj);
+    default_text_raises::showp(py::init_fresh(p_obj.make(), 1, nullptr));
+            SNK_CHECK_GC(70); SNK_KEEP(p_obj_1);
     default_text_raises::showp(py::init_fresh(p_obj_1.make(),
             (
             []() noexcept { static constexpr py::bigint::Constant<554> k{&py::bigint::Big::gc_type,
@@ -279,7 +280,8 @@ void snk_h_top()
             181248917u, 457857623u, 385649079u, 1053599508u, 721356607u, 71968355u, 333569038u,
             843087099u, 708044653u, 433115704u, 1061030611u, 984371944u, 4192955u, 85637666u,
             484544553u, 289900321u, 157745396u, 830891550u, 1038431773u, 63903303u, 1062481u,
-            817282u}}; return py::bigint::constant_int(k); }()), nullptr));  SNK_CHECK_GC(71);
+            817282u}}; return py::bigint::constant_int(k); }()), nullptr));
+            SNK_CHECK_GC(71); SNK_KEEP(p_obj_2);
     default_text_raises::showp(py::init_fresh(p_obj_2.make(), 1,
             py::init_fresh(py::make<P>(),
             (
@@ -347,8 +349,10 @@ void snk_h_top()
             181248917u, 457857623u, 385649079u, 1053599508u, 721356607u, 71968355u, 333569038u,
             843087099u, 708044653u, 433115704u, 1061030611u, 984371944u, 4192955u, 85637666u,
             484544553u, 289900321u, 157745396u, 830891550u, 1038431773u, 63903303u, 1062481u,
-            817282u}}; return py::bigint::constant_int(k); }()), nullptr)));  SNK_CHECK_GC(72);
-    default_text_raises::showp(py::init_fresh(q_obj.make(), 1, nullptr));  SNK_CHECK_GC(73);
+            817282u}}; return py::bigint::constant_int(k); }()), nullptr)));
+            SNK_CHECK_GC(72); SNK_KEEP(q_obj);
+    default_text_raises::showp(py::init_fresh(q_obj.make(), 1, nullptr));
+            SNK_CHECK_GC(73); SNK_KEEP(q_obj_1);
     default_text_raises::showp(py::init_fresh(q_obj_1.make(),
             (
             []() noexcept { static constexpr py::bigint::Constant<554> k{&py::bigint::Big::gc_type,
