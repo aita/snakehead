@@ -26,6 +26,10 @@
 #include <bit>
 #include <chrono>
 #include <csetjmp>
+#if defined(SNAKEHEAD_GC_GENERATIONAL) && defined(__GLIBC__)   /* (hold_for_stack) */
+#include <dlfcn.h>
+#include <unwind.h>
+#endif
 #include <cstdlib>
 #include <iterator>
 #include <map>

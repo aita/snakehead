@@ -94,6 +94,7 @@ bool hold_cell(const Heap &h, Generations &g, std::uintptr_t a) noexcept
     return true;
 }
 
+#if defined(__GLIBC__)   /* (where the stack ends, and whose a frame is: a means of looking for faults, SNAKEHEAD_GC_MOVE_SCAN) */
 #if defined(__clang__)
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wreserved-identifier"
@@ -174,6 +175,9 @@ void hold_for_stack(Heap &h, Records &r) noexcept
     }
     g.loose_cells += g.stay.size();
 }
+#else
+void hold_for_stack(Heap &, Records &) noexcept {}
+#endif
 
 void drain_moving(Records &r, Tracer &t) noexcept
 {
@@ -330,8 +334,10 @@ void Tracer::move_edge(void *field, const Object *o) noexcept
         bool stays = pg->kind != detail::PageKind::small || type == nullptr || type->finalize != nullptr || type->rescan || type->stays;
         if (pg->held_cells != 0 && !stays && std::binary_search(g.stay.begin(), g.stay.end(), cell)) {
             g.loose += 1;
+#if defined(__GLIBC__)
             if (holders_found().on)
                 holders_found().counts[holders_found().of_cell[cell]] += 1;
+#endif
             stays = true;
         }
         char *const room = stays ? nullptr : old_cell(h, r, pg->cell / alignment - 1);
