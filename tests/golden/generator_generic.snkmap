@@ -21,25 +21,24 @@ c 337 365 28 tagged
 389 29 try:
 c 369 398 28 tagged
 454 36 def pairs[K, V](ks: list[K], vs: list[V]) -> Iterator[tuple[K, V]]:
-504 37 for i in range(min(len(ks), len(vs))):
-512 38 yield (ks[i], vs[i])
-522 37 for i in range(min(len(ks), len(vs))):
-c 493 530 36 pairs
-578 54 def again(xs: list[int]) -> Iterator[int]:
-604 45 def each(self) -> Iterator[T]:
-646 46 for x in self.items:
-652 47 yield x
-c 637 661 45 Bag_each
-703 49 def twice(self, n: int) -> Iterator[T]:
-748 50 for _ in range(n):
-753 51 yield from self.each()
-c 739 765 49 Bag_twice
-809 42 def __init__(self, items: list[T]) -> None:
-811 43 self.items = items
-815 45 def each(self) -> Iterator[T]:
-f 816 820 45 each
-823 49 def twice(self, n: int) -> Iterator[T]:
-f 824 828 49 twice
+500 37 for i in range(min(len(ks), len(vs))):
+503 38 yield (ks[i], vs[i])
+c 489 515 36 pairs
+559 54 def again(xs: list[int]) -> Iterator[int]:
+585 45 def each(self) -> Iterator[T]:
+627 46 for x in self.items:
+633 47 yield x
+c 618 642 45 Bag_each
+684 49 def twice(self, n: int) -> Iterator[T]:
+729 50 for _ in range(n):
+734 51 yield from self.each()
+c 720 746 49 Bag_twice
+790 42 def __init__(self, items: list[T]) -> None:
+792 43 self.items = items
+796 45 def each(self) -> Iterator[T]:
+f 797 801 45 each
+804 49 def twice(self, n: int) -> Iterator[T]:
+f 805 809 49 twice
 file generator_generic.impl.cpp generator_generic.py
 0 85 main()
 g 29

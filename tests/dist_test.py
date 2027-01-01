@@ -219,7 +219,7 @@ def try_out(file: Path, no_cxx: bool, processors: int) -> None:
             return r.returncode, r.stdout, r.stderr
 
         def expect_run(what: str, got: tuple[int, str, str], out: str = PRINTS) -> None:
-            expect(got[0] == 0 and got[1] == out, what + ("" if got[0] == 0 and got[1] == out else f": exit status {got[0]}\n{got[1][-1500:]}{got[2][-1500:]}"))
+            expect(got[0] == 0 and got[1] == out, what + ("" if got[0] == 0 and got[1] == out else f": exit status {got[0]}\n{got[1][-1500:]}{got[2][:1500]}\n[...]\n{got[2][-1500:]}"))
 
         expect_run("--version", run("--version"), f"snakehead {about['version']}\n")
         got = run("check", "program.py")
@@ -231,6 +231,9 @@ def try_out(file: Path, no_cxx: bool, processors: int) -> None:
         got = run("run", "loads.py")
         expect_run("a program that loads a module, on the VM", got, "42\n")
         expect("compiling the standard library" not in got[2], "and the release has the standard modules compiled")
+        if not WINDOWS:
+            got = run("run", "program.py", env={**bare, "SNAKEHEAD_VM_JIT": "stats,1"})
+            expect(got[:2] == (0, PRINTS) and re.search(r"jit: [1-9]\d* functions", got[2]) is not None, f"the VM has its JIT: {got[2][-300:]!r}")
         got = run("repl", given="print(6 * 7)\n")
         expect(got[0] == 0 and "42" in got[1], f"repl: {got[0]} {got[1][-300:]!r} {got[2][-500:]}")
         got = run("test", "test_program.py")

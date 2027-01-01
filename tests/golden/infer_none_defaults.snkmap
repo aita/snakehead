@@ -15,12 +15,12 @@ f 40 45 22 add
 53 7 memo = {}
 55 8 if n in memo:
 57 9 return memo[n]
-63 10 memo[n] = n if n < 2 else fib(n - 1, memo) + fib(n - 2, memo)
-73 11 return memo[n]
-f 49 76 5 fib
-79 14 print(fib(20))
-88 27 t = Tree()
-91 28 t.add("a")
-92 29 print(t.kids, t.meta)
-f 80 93 1 <module>
-97 14 print(fib(20))
+62 10 memo[n] = n if n < 2 else fib(n - 1, memo) + fib(n - 2, memo)
+72 11 return memo[n]
+f 49 75 5 fib
+78 14 print(fib(20))
+87 27 t = Tree()
+90 28 t.add("a")
+91 29 print(t.kids, t.meta)
+f 79 92 1 <module>
+96 14 print(fib(20))

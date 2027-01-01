@@ -134,18 +134,18 @@ void main()
 {
     SNK_DEF("main", 52, void);
 
-    py::Cell<Any>* a = py::make<py::Cell<Any>>();
-    py::Cell<Any>* b = py::make<py::Cell<Any>>();
     Any vs = py::dyn::unbound();
+    py::Cell<Any>* a = py::make<py::Cell<Any>>();
     a->value = py::stored<Any>(a, py::dyn::unbound());
+    py::Cell<Any>* b = py::make<py::Cell<Any>>();
     b->value = py::stored<Any>(b, py::dyn::unbound());
     Any names = py::dyn::unbound();
     vs =
             py::box(list<Any>{py::box(py::make<A>()), py::box(py::make<Same>()),
             py::box(py::make<Own>()), py::box(py::make<Shy>()), py::box(py::make<Other>()),
-            py::box(Int(3))});  SNK_GC_WITH(a, b, vs, names);
+            py::box(Int(3))});  SNK_GC_WITH(vs, a, b, names);
     Any _dyn_a_54_4;
-            SNK_ROOTS(a, b, vs, names, _dyn_a_54_4, (py::dyn::Loop) loop_1, (Any) _dyn_b_55_8,
+            SNK_ROOTS(vs, a, b, names, _dyn_a_54_4, (py::dyn::Loop) loop_1, (Any) _dyn_b_55_8,
                     (py::dyn::Loop) loop_2, (str) tmp_1, (str) tmp_2, (Any) tmp_3, (Any) tmp_4,
                     (Any) tmp_5);
     // L54: for a in vs:

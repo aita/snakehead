@@ -121,13 +121,13 @@ Int many(Int n)
 void main()
 {
     SNK_DEF("main", 28, void);
-    SNK_ROOTS((py::stack<Log>) log_obj, (::snk::io::BufferedReader*) tmp_1,
-            (::snk::io::BufferedReader*) f, (::snk::io::BufferedReader*) tmp_2,
-            (::snk::io::FileIO*) raw, (Int) fd, (::snk::io::BufferedReader*) tmp_4);
 
-    py::stack<Log> log_obj;  SNK_KEEP(log_obj);
+    py::stack<Log> log_obj;
+            SNK_ROOTS((py::stack<Log>) log_obj, (::snk::io::BufferedReader*) tmp_1,
+                    (::snk::io::BufferedReader*) f, (::snk::io::BufferedReader*) tmp_2,
+                    (::snk::io::FileIO*) raw, (Int) fd, (::snk::io::BufferedReader*) tmp_4);
     io_unclosed::kept->write(py::bytes_literal<"kept\012">());  SNK_CHECK(29);
-    io_unclosed::kept->flush();  SNK_CHECK(30);
+    io_unclosed::kept->flush();  SNK_CHECK(30); SNK_KEEP(log_obj);
     Log* log = py::init_rooted(log_obj.make(), io_unclosed::path);  SNK_CHECK_GC(31);
     log->add(py::bytes_literal<"log\012">());  SNK_CHECK(32);
     log->file->flush();  SNK_CHECK(33);

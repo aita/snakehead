@@ -375,18 +375,6 @@ list<str> format_exception(BaseException* exc, Optional<Int> limit, bool chain)
     return out_;
 }
 
-// L302: def format_exc(limit: int | None = None, chain: bool = True) -> str:
-// Like print_exc() but return a string.
-SNK_SMALL str format_exc(Optional<Int> limit, bool chain)
-{
-    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), limit, (list<str>) format_exception_1);
-
-    // L304: return "".join(format_exception(sys.exception(), limit=limit, chain=chain))
-    list<str> format_exception_1 = traceback::format_exception(py::handling(), limit, chain);
-            SNK_KEEP(format_exception_1); SNK_DROP(limit); SNK_CHECK(304);
-    return str("").join(format_exception_1);
-}
-
 // ../../stdlib/traceback.py's top, which the initialisation runs.
 void snk_h_top()
 {

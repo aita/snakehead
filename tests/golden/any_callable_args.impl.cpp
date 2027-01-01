@@ -82,16 +82,16 @@ void lambda_closure_2::operator()(str s)
 void main()
 {
     SNK_DEF("main", 26, void);
-    SNK_ROOTS((py::stack<Box>) box_obj, (fn<Int(fn<Int(Int)>, Int)>) t, (fn<str(fn<void(str)>)>) m,
-            (const py::Descriptor*) b, (fn<Int(Int)>) double_, (fn<str(str)>) show,
-            (fn<void(str)>) say, (Int) result_1, (Any) tmp_1, (str) result_2, (Any) tmp_2,
-            (str) result_3, (Any) tmp_3, (py::shadow::ErasedWide) held, (Any) r, (Box*) tcall_value,
-            (const py::Descriptor*) tcall_type, (str) tcall_arg0, (Box*) x);
 
-    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
-    fn<Int(fn<Int(Int)>, Int)> t = any_callable_args::twice;  SNK_KEEP(t);
-    fn<str(fn<void(str)>)> m = any_callable_args::maybe;  SNK_KEEP(m);
-    const py::Descriptor* b = &Box::descriptor;  SNK_KEEP(b);
+    py::stack<Box> box_obj;
+    fn<Int(fn<Int(Int)>, Int)> t = any_callable_args::twice;
+    fn<str(fn<void(str)>)> m = any_callable_args::maybe;
+    const py::Descriptor* b = &Box::descriptor;
+            SNK_ROOTS((py::stack<Box>) box_obj, t, m, b, (fn<Int(Int)>) double_,
+                    (fn<str(str)>) show, (fn<void(str)>) say, (Int) result_1, (Any) tmp_1,
+                    (str) result_2, (Any) tmp_2, (str) result_3, (Any) tmp_3,
+                    (py::shadow::ErasedWide) held, (Any) r, (Box*) tcall_value,
+                    (const py::Descriptor*) tcall_type, (str) tcall_arg0, (Box*) x);
     fn<Int(Int)> double_ = fn<Int(Int)>::anew(lambda_closure_0{});  SNK_KEEP(double_); SNK_GC();
     fn<str(str)> show = fn<str(str)>::anew(lambda_closure_1{});  SNK_KEEP(show); SNK_GC();
     fn<void(str)> say = fn<void(str)>::anew(lambda_closure_2{});  SNK_KEEP(say); SNK_GC();
@@ -116,7 +116,7 @@ void main()
     // L36: x: Any = b('box')
     const py::Descriptor* tcall_type = b;  SNK_KEEP(tcall_type);
     str tcall_arg0 = "box";  SNK_KEEP(tcall_arg0);
-    if (tcall_type == &Box::descriptor) {
+    if (tcall_type == &Box::descriptor) {  SNK_KEEP(box_obj);
         tcall_value = py::init(box_obj.make(), tcall_arg0);  SNK_KEEP(tcall_value); SNK_GC();
     } else {
         SNK_RAISE(py::exception_with<TypeError>(

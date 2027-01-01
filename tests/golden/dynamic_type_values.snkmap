@@ -9,7 +9,7 @@ file dynamic_type_values.impl.cpp dynamic_type_values.py
 35 12 return t(v)
 f 30 49 11 make
 52 0 
-62 15 t = Q
+61 15 t = Q
 64 16 print(t.__name__, t)
 69 17 print(type(Q(1)) is t, t == Q, t is P)
 74 18 print(make(P, 3).x)

@@ -64,16 +64,16 @@ void fill(list<Node*> into, Int n)
 void main()
 {
     SNK_DEF("main", 15, void);
-    SNK_ROOTS((py::stack<Node>) node_obj, (py::stack<Node>) node_obj_1, (Node*) b, (list<Int>) xs,
-            (list<Int>) ys, (list<Int>) zs, (dict<str, Int>) d, (set<Int>) s, (bytearray) ba,
-            (dict<Int, str>) seen, (str) item_1, (ValueError*) err, (list<Node*>) below,
-            (list<Node*>) keep, (list<Int>) comp, (Node*) x, (list<Int>) ids, (Int) k_from_1,
-            (Int) k_to_1, (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (set<Int>) tmp_3);
 
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    py::stack<Node> node_obj_1;  SNK_KEEP(node_obj_1);
+    py::stack<Node> node_obj;
+    py::stack<Node> node_obj_1;
+            SNK_ROOTS(node_obj, (py::stack<Node>) node_obj_1, (Node*) b, (list<Int>) xs,
+                    (list<Int>) ys, (list<Int>) zs, (dict<str, Int>) d, (set<Int>) s,
+                    (bytearray) ba, (dict<Int, str>) seen, (str) item_1, (ValueError*) err,
+                    (list<Node*>) below, (list<Node*>) keep, (list<Int>) comp, (Node*) x,
+                    (list<Int>) ids, (set<Int>) tmp_2);
     Node* a = py::init(node_obj.make(), 1);  SNK_GC();
-    Node* b = a;  SNK_KEEP(b);
+    Node* b = a;  SNK_KEEP(b, node_obj_1);
     Node* c = py::init(node_obj_1.make(), 1);  SNK_GC();
     py::print(py::id_of(a) == py::id_of(b), py::id_of(a) == py::id_of(c),
             py::id_of(a) != py::id_of(c));  SNK_GC();
@@ -130,52 +130,26 @@ void main()
     // L49: for k in range(len(keep)):
     //          if id(keep[k]) != ids[k]:
     //              same = False
-    Int k_from_1 = Int(0);
-    Int k_to_1 = py::len(keep);
-    std::int64_t k_a_1 = 0;
-    std::int64_t k_b_1 = 0;
-    bool k_cut_1 = false;
-    py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
-            SNK_KEEP(k_from_1, k_to_1);
-    if (k_cut_1) {
-        py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
-                SNK_KEEP(k_range_1); SNK_GC();
-        Int k_big_1;  SNK_KEEP(k_big_1);
-        for (; k_range_1.next(k_big_1); ) {
-                    SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1); SNK_GC_POLL(49);
+    std::int64_t k_stop_1 = py::len(keep).value();
+    for (std::int64_t k = 0; k < k_stop_1; ) {  SNK_GC_POLL(49);
+        const std::int64_t k_end_1 = py::range_block_end(k, k_stop_1, 1);
+        for (; k < k_end_1; k++) {  SNK_GC();
             // L50: if id(keep[k]) != ids[k]:
             //          same = False
             Node* item_2 = nullptr;
-            SNK_REQUIRE(keep.item(k_big_1, item_2), 50);
+            SNK_REQUIRE(keep.item(k, item_2), 50);
             Int tmp_1 = py::id_of(item_2);
             Int item_3{};
-            SNK_REQUIRE(ids.item(k_big_1, item_3), 50);
+            SNK_REQUIRE(ids.item(k, item_3), 50);
             if (tmp_1 != item_3) {
                 same = false;
-            }
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t k = k_a_1; k < k_b_1; ) {  SNK_GC_POLL(49);
-            const std::int64_t k_end_1 = py::range_block_end(k, k_b_1, 1);
-            for (; k < k_end_1; k++) {  SNK_GC();
-                // L50: if id(keep[k]) != ids[k]:
-                //          same = False
-                Node* item_4 = nullptr;
-                SNK_REQUIRE(keep.item(k, item_4), 50);
-                Int tmp_2 = py::id_of(item_4);
-                Int item_5{};
-                SNK_REQUIRE(ids.item(k, item_5), 50);
-                if (tmp_2 != item_5) {
-                    same = false;
-                }
             }
         }
     }
             SNK_DROP(keep);
     // L52: print(same, total, len(set(ids)), len(below))
-    set<Int> tmp_3 = py::set_of(ids);  SNK_KEEP(tmp_3); SNK_DROP(ids); SNK_CHECK_GC(52);
-    py::print(same, total, py::len(tmp_3), py::len(below));  SNK_DROP(below, tmp_3); SNK_GC();
+    set<Int> tmp_2 = py::set_of(ids);  SNK_KEEP(tmp_2); SNK_DROP(ids); SNK_CHECK_GC(52);
+    py::print(same, total, py::len(tmp_2), py::len(below));  SNK_DROP(below, tmp_2); SNK_GC();
 }
 
 // id_identity.py's top, which the initialisation runs.

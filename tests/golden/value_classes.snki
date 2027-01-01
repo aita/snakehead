@@ -69,4 +69,4 @@ def order() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, Va
 def main() -> None: may raise RecursionError, KeyboardInterrupt, IndexError, UnicodeEncodeError, AttributeError, ValueError, OverflowError, ZeroDivisionError, TypeError, KeyError; may allocate
 def $init() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, IndexError, UnicodeEncodeError, AttributeError, OverflowError, ZeroDivisionError, TypeError, KeyError; may allocate
 def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, IndexError, UnicodeEncodeError, AttributeError, OverflowError, ZeroDivisionError, TypeError, KeyError; may allocate
-cpp-interface 69b76175af54bfe40967cb75968062ea
+cpp-interface 5c2ef6223bce008a018eb6f2f7ac0b2a

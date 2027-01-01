@@ -202,16 +202,16 @@ bool lambda_closure_1::operator()(K* left, K* right)
 void main()
 {
     SNK_DEF("main", 74, void);
-    SNK_ROOTS((py::stack<D>) d_obj, (py::stack<D>) d_obj_1, (py::stack<D>) d_obj_2, (K*) a, (K*) b,
-            (K*) c, (Int) index_1, (dict<K*, Int>) d, (set<K*>) s, (list<K*>) ks, (K*) tmp_7,
-            (K*) item_1);
 
-    py::stack<D> d_obj;  SNK_KEEP(d_obj);
-    py::stack<D> d_obj_1;  SNK_KEEP(d_obj_1);
-    py::stack<D> d_obj_2;  SNK_KEEP(d_obj_2);
-    K* a = py::init(py::make<K>(), 1, false);  SNK_KEEP(a);
-    K* b = py::init(py::make<K>(), 2, true);  SNK_KEEP(b);
-    K* c = py::init(py::make<K>(), -3, false);  SNK_KEEP(c);
+    py::stack<D> d_obj;
+    py::stack<D> d_obj_1;
+    py::stack<D> d_obj_2;
+    K* a = py::init(py::make<K>(), 1, false);
+    K* b = py::init(py::make<K>(), 2, true);
+    K* c = py::init(py::make<K>(), -3, false);
+            SNK_ROOTS((py::stack<D>) d_obj, (py::stack<D>) d_obj_1, (py::stack<D>) d_obj_2, a, b, c,
+                    (Int) index_1, (dict<K*, Int>) d, (set<K*>) s, (list<K*>) ks, (K*) tmp_7,
+                    (K*) item_1);
     SNK_TRY {
         // L79: print(a == b)
         bool eq_1 = a->eq_(b);  SNK_KEEP(b); SNK_CHECK(79);
@@ -290,6 +290,7 @@ void main()
         py::print("fstr", py::text_of_exception(e));  SNK_CHECK_GC(121);
     } SNK_END_TRY
     SNK_TRY {
+                SNK_KEEP(d_obj);
         // L123: print(D(b, 1))
         str _str_1 = py::init_fresh(d_obj.make(), b, 1)->str_();
                 SNK_CHECK(123); SNK_GC_WITH(_str_1);
@@ -307,6 +308,7 @@ void main()
         py::print("leq", py::text_of_exception(e));  SNK_CHECK_GC(129);
     } SNK_END_TRY
     SNK_TRY {
+                SNK_KEEP(d_obj_1, d_obj_2);
         // L131: print(D(a, 1) == D(b, 1))
         bool eq_2 = py::init_fresh(d_obj_1.make(), a, 1)->eq_(py::init_fresh(d_obj_2.make(), b, 1));
                 SNK_CHECK_GC(131);

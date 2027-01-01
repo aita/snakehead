@@ -27,28 +27,28 @@ f 109 116 47 shifted
 123 54 high = (a >> 8) & 0xFF
 125 55 return low * 256 + high - (low if low > high else 0)
 129 58 def main() -> None:
-137 59 for a in VALUES:
-140 60 for b in (3, -5, 2**62 - 1, -(2**63), 2**70 + 1):
-149 61 print(a, b, masked(a, b), remainders(a, b))
-154 62 print(widths(a, b), one_value(a))
-163 63 print([shifted(5, n) for n in (0, 1, 31, 32, 63, 64, 200)], shifted(-(2**70) - 1, 3))
-176 64 try:
-178 65 print(shifted(1, -1))
-l 177 180
-181 67 print("ValueError:", e)
-l 181 182
-183 68 rng = Rng(2**80 + 99)
-187 69 xs = [3, 1, 4, 1, 5]
-189 70 print(sum(xs[rng.below(len(xs))] for _ in range(1000)), rng.state)
-202 71 print([rng.below(n) for n in (1, -7, 2**40, 2**65, -(2**65))])
-219 72 try:
-220 73 rng.below(0)
-l 220 221
-222 75 print("ZeroDivisionError:", rng.state)
-l 222 223
-224 76 print((2**100 + 7) & 0xFF, -1 % 2**64, 10**30 % 2**64)
-f 130 229 58 main
-232 7 VALUES = [0, 1, -1, 7, -8, 2**31 - 1, 2**31, -(2**31), 2**32 + 1, 2**61, 2**62 - 1, 2**62, -(2**62), -(2**62) - 1,
-f 233 266 1 <module>
-289 58 def main() -> None:
-294 80 main()
+138 59 for a in VALUES:
+141 60 for b in (3, -5, 2**62 - 1, -(2**63), 2**70 + 1):
+150 61 print(a, b, masked(a, b), remainders(a, b))
+155 62 print(widths(a, b), one_value(a))
+164 63 print([shifted(5, n) for n in (0, 1, 31, 32, 63, 64, 200)], shifted(-(2**70) - 1, 3))
+177 64 try:
+179 65 print(shifted(1, -1))
+l 178 181
+182 67 print("ValueError:", e)
+l 182 183
+184 68 rng = Rng(2**80 + 99)
+188 69 xs = [3, 1, 4, 1, 5]
+190 70 print(sum(xs[rng.below(len(xs))] for _ in range(1000)), rng.state)
+203 71 print([rng.below(n) for n in (1, -7, 2**40, 2**65, -(2**65))])
+220 72 try:
+221 73 rng.below(0)
+l 221 222
+223 75 print("ZeroDivisionError:", rng.state)
+l 223 224
+225 76 print((2**100 + 7) & 0xFF, -1 % 2**64, 10**30 % 2**64)
+f 130 230 58 main
+233 7 VALUES = [0, 1, -1, 7, -8, 2**31 - 1, 2**31, -(2**31), 2**32 + 1, 2**61, 2**62 - 1, 2**62, -(2**62), -(2**62) - 1,
+f 234 267 1 <module>
+290 58 def main() -> None:
+295 80 main()

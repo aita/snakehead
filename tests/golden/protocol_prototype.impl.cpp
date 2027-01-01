@@ -50,12 +50,10 @@ SNK_SMALL str Car::label()
 SNK_SMALL void main()
 {
     SNK_DEF("main", 36, void);
-    SNK_ROOTS((py::stack<Goes_of<Car*>>) goes_of_obj, (py::stack<Named_of<Car*>>) named_of_obj,
-            (py::stack<Trip>) trip_obj);
 
-    py::stack<Goes_of<Car*>> goes_of_obj;  SNK_KEEP(goes_of_obj);
-    py::stack<Named_of<Car*>> named_of_obj;  SNK_KEEP(named_of_obj);
-    py::stack<Trip> trip_obj;  SNK_KEEP(trip_obj);
+    py::stack<Goes_of<Car*>> goes_of_obj;
+    py::stack<Named_of<Car*>> named_of_obj;
+    py::stack<Trip> trip_obj;  SNK_ROOTS(goes_of_obj, named_of_obj, trip_obj);
     Trip* t = py::init_rooted(trip_obj.make(), goes_of_obj.make(py::make<Car>()),
             named_of_obj.make(py::make<Car>()));  SNK_CHECK_GC(37);
     py::print(t->length, t->text);  SNK_CHECK_GC(38);

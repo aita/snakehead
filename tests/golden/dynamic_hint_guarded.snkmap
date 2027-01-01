@@ -107,12 +107,12 @@ f 484 501 120 reads
 518 127 return "no"
 f 505 519 124 asks
 522 0 
-533 117 word = "a"
-536 130 print(tests("a"))
-540 131 print(flag("a"), early("a"), alias("a"), guard("a"), tried("a"), caller("a"))
-555 132 print(Holder("a").go(), by_name(Holder("a"), "b"), asks())
-f 523 564 1 <module>
-568 0 
-g 619
-g 622
-g 625
+530 117 word = "a"
+537 130 print(tests("a"))
+541 131 print(flag("a"), early("a"), alias("a"), guard("a"), tried("a"), caller("a"))
+556 132 print(Holder("a").go(), by_name(Holder("a"), "b"), asks())
+f 523 565 1 <module>
+569 0 
+g 620
+g 623
+g 626

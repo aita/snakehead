@@ -11,18 +11,18 @@ file std_sets_of_lists.impl.cpp std_sets_of_lists.py
 f 28 40 5 seen
 43 14 for n in range(14):
 59 15 print(seen([i * 8 for i in range(n)]))
-85 16 print(seen([(i * i * 31 - 40) % 23 for i in range(n)]))
-114 17 print(seen([5 - i for i in range(n)] * 2))
-144 18 print(seen([-1, -2, -1, 2**61 - 1, 0, 2**70, 2**70, 32, 64]))
-153 19 words = ["a", "b", "", "a", "ab", "ba", "b", "c", "d", "e"]
-168 20 for n in range(len(words) + 1):
-175 21 s = set(words[:n])
-186 22 print(
-196 27 s == set(sorted(words[:n])),
-199 22 print(
-200 27 s == set(sorted(words[:n])),
-204 29 print(sorted(set([1.5, 2.5, 1.5])), len(set([True, False, True])))
-209 30 big = set([i * 7919 % 100003 for i in range(5000)])
-219 31 print(len(big), sum(sorted(big)), len(str(big)), str(big)[:60])
-f 44 225 1 <module>
-229 14 for n in range(14):
+70 16 print(seen([(i * i * 31 - 40) % 23 for i in range(n)]))
+82 17 print(seen([5 - i for i in range(n)] * 2))
+97 18 print(seen([-1, -2, -1, 2**61 - 1, 0, 2**70, 2**70, 32, 64]))
+106 19 words = ["a", "b", "", "a", "ab", "ba", "b", "c", "d", "e"]
+121 20 for n in range(len(words) + 1):
+128 21 s = set(words[:n])
+139 22 print(
+149 27 s == set(sorted(words[:n])),
+152 22 print(
+153 27 s == set(sorted(words[:n])),
+157 29 print(sorted(set([1.5, 2.5, 1.5])), len(set([True, False, True])))
+162 30 big = set([i * 7919 % 100003 for i in range(5000)])
+172 31 print(len(big), sum(sorted(big)), len(str(big)), str(big)[:60])
+f 44 178 1 <module>
+182 14 for n in range(14):

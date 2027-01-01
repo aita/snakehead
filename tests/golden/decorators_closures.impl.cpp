@@ -38,13 +38,14 @@ Int lambda_closure_1::operator()(Int q)
 Int w_closure_2::operator()(Int x)
 {
     SNK_DEF_RECURSIVE("w", 31, Int);
-    SNK_ROOTS((py::stack<py::fn_object<fn<Int(Int)>, inner_closure_0>>) inner_frame,
-            (py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_1>>) lambda_frame,
-            (Int) result_1);
 
-    py::stack<py::fn_object<fn<Int(Int)>, inner_closure_0>> inner_frame;  SNK_KEEP(inner_frame);
-    py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_1>> lambda_frame;  SNK_KEEP(lambda_frame);
+    py::stack<py::fn_object<fn<Int(Int)>, inner_closure_0>> inner_frame;
+    py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_1>> lambda_frame;
+            SNK_ROOTS(inner_frame,
+                    (py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_1>>) lambda_frame,
+                    (Int) result_1);
     fn<Int(Int)> inner = py::in_frame(inner_frame.make(inner_closure_0{n, f}));
+            SNK_KEEP(lambda_frame);
 
     fn<Int(Int)> g = py::in_frame(lambda_frame.make(lambda_closure_1{n}));
     // L36: return inner(x) + g(0)
@@ -130,9 +131,8 @@ Int lambda_closure_6::operator()()
 Int one(Int x)
 {
     SNK_DEF("w", 51, Int);
-    SNK_ROOTS((py::stack<py::fn_object<fn<Int()>, lambda_closure_6>>) lambda_frame);
 
-    py::stack<py::fn_object<fn<Int()>, lambda_closure_6>> lambda_frame;  SNK_KEEP(lambda_frame);
+    py::stack<py::fn_object<fn<Int()>, lambda_closure_6>> lambda_frame;  SNK_ROOTS(lambda_frame);
     fn<Int()> g = py::in_frame(lambda_frame.make(lambda_closure_6{x}));
     // L9: return g()
     Int result_1 = g();  SNK_CHECK(9); SNK_GC_WITH(result_1);
@@ -171,9 +171,8 @@ str lambda_closure_7::operator()()
 str two(str s, Int k)
 {
     SNK_DEF("w", 56, str);
-    SNK_ROOTS((py::stack<py::fn_object<fn<str()>, lambda_closure_7>>) lambda_frame);
 
-    py::stack<py::fn_object<fn<str()>, lambda_closure_7>> lambda_frame;  SNK_KEEP(lambda_frame);
+    py::stack<py::fn_object<fn<str()>, lambda_closure_7>> lambda_frame;  SNK_ROOTS(lambda_frame);
     fn<str()> g = py::in_frame(lambda_frame.make(lambda_closure_7{s, k}));
     // L9: return g()
     str result_1 = g();  SNK_CHECK(9); SNK_GC_WITH(result_1);
@@ -213,9 +212,8 @@ double lambda_closure_8::operator()()
 double bad(double x)
 {
     SNK_DEF("w", 61, double);
-    SNK_ROOTS((py::stack<py::fn_object<fn<double()>, lambda_closure_8>>) lambda_frame);
 
-    py::stack<py::fn_object<fn<double()>, lambda_closure_8>> lambda_frame;  SNK_KEEP(lambda_frame);
+    py::stack<py::fn_object<fn<double()>, lambda_closure_8>> lambda_frame;  SNK_ROOTS(lambda_frame);
     fn<double()> g = py::in_frame(lambda_frame.make(lambda_closure_8{x}));
     // L9: return g()
     double result_1 = g();  SNK_CHECK_GC(9);
@@ -247,10 +245,9 @@ void add_closure_9::operator()()
 Int three(Int x)
 {
     SNK_DEF("w", 68, Int);
-    SNK_ROOTS((py::stack<py::fn_object<fn<void()>, add_closure_9>>) add_frame, (list<Int>) xs);
 
-    py::stack<py::fn_object<fn<void()>, add_closure_9>> add_frame;  SNK_KEEP(add_frame);
-    list<Int> xs = list<Int>::to_fill();  SNK_KEEP(xs);
+    py::stack<py::fn_object<fn<void()>, add_closure_9>> add_frame;
+    list<Int> xs = list<Int>::to_fill();  SNK_ROOTS(add_frame, xs);
 
     fn<void()> add = py::in_frame(add_frame.make(add_closure_9{xs, x}));
 
@@ -292,10 +289,9 @@ void add_closure_10::operator()()
 str four(str s)
 {
     SNK_DEF("w", 73, str);
-    SNK_ROOTS((py::stack<py::fn_object<fn<void()>, add_closure_10>>) add_frame, (list<str>) xs);
 
-    py::stack<py::fn_object<fn<void()>, add_closure_10>> add_frame;  SNK_KEEP(add_frame);
-    list<str> xs = list<str>::to_fill();  SNK_KEEP(xs);
+    py::stack<py::fn_object<fn<void()>, add_closure_10>> add_frame;
+    list<str> xs = list<str>::to_fill();  SNK_ROOTS(add_frame, xs);
 
     fn<void()> add = py::in_frame(add_frame.make(add_closure_10{xs, s}));
 

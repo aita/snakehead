@@ -217,29 +217,29 @@ let run ?env ?(quiet = false) ?(silent = false) ?output ?(program = false) ?(std
    | None -> ());
   code
 
-(* Windows takes no command longer than 32,767 characters, which the objects of a program of hundreds of modules are: the arguments are
-   then in a file, [beside].rsp, which the compilers read for @FILE. clang++ and g++ read a word in quotes with \\ as an escape in it, and
-   cl takes a \\ as it is *)
-let in_a_file ~beside prog args =
+(* Windows starts no command longer than 32767 characters: the arguments of a longer one (the link of a program of hundreds of modules) are
+   given in a file, which the compilers read (@FILE). SNAKEHEAD_RESPONSE_FILES=1: of each, for the tests. *)
+let in_file prog args use =
   let length = List.fold_left (fun n a -> n + String.length a + 3) (String.length prog) args in
-  if not Sys.win32 || length < 30000 then args
+  if not (Sys.win32 && length > 30000 || Sys.getenv_opt "SNAKEHEAD_RESPONSE_FILES" = Some "1") then use args
   else begin
-    let msvc = String.lowercase_ascii (Filename.basename prog) = "cl.exe" in
+    (* (clang and GCC read a backslash as the next character's; cl, and clang-cl, only before a quotation mark) *)
+    let cl = List.mem (String.lowercase_ascii (Filename.remove_extension (Filename.basename prog))) [ "cl"; "clang-cl"; "link"; "lld-link" ] in
     let quoted a =
       let b = Buffer.create (String.length a + 2) in
       Buffer.add_char b '"';
-      String.iter (fun c -> if c = '"' || (c = '\\' && not msvc) then Buffer.add_char b '\\'; Buffer.add_char b c) a;
+      String.iter (fun c -> if c = '"' || (c = '\\' && not cl) then Buffer.add_char b '\\'; Buffer.add_char b c) a;
       Buffer.add_char b '"';
       Buffer.contents b in
-    let file = beside ^ ".rsp" in
+    let file = Filename.temp_file "snakehead" ".rsp" in
     let oc = open_out_bin file in
     output_string oc (String.concat "\n" (List.map quoted args) ^ "\n");
     close_out oc;
-    [ "@" ^ file ]
+    Fun.protect ~finally:(fun () -> Sys.remove file) (fun () -> use [ "@" ^ file ])
   end
 
 let run_exn ?env ?quiet prog args =
-  let code = run ?env ?quiet prog args in
+  let code = in_file prog args (fun args -> run ?env ?quiet prog args) in
   if code <> 0 then failwith (Printf.sprintf "%s failed (exit status %d)" (Filename.basename prog) code)
 
 (* All that [fd] gives, which is then closed *)
@@ -879,11 +879,18 @@ let link_command ?(note = false) ?cache ?(as_needed = []) ?(output = Program) t 
        runtime. lld names an entry by everything it is made from, writes it beside and renames it, and
        prunes the directory itself, at most every 20 minutes: what no link has used for 14 days, then
        the oldest past 1 GB *)
-    let cache = match cache with Some c -> c | None -> Filename.concat (Filename.dirname exe) "thinlto-cache" in
+    let beside = Filename.concat (Filename.dirname exe) "thinlto-cache" in
+    let cache = match cache with Some c -> c | None -> beside in
+    (* (lld-link reads its arguments in the system's code page and takes them for UTF-8: a directory whose name has a letter that is
+       not ASCII, as the user's own may, is another to it, and the cache's pruning then ends it. So the cache is beside the executable,
+       whose path is usually relative, or there is none) *)
+    let readable p = not Sys.win32 || String.for_all (fun c -> Char.code c < 128) p in
+    let cache = if readable cache then Some cache else if readable beside then Some beside else None in
     let policy = "prune_interval=20m:prune_after=336h:cache_size_bytes=1g" in
-    let lto_cache =
-      if Sys.win32 then [ "-Wl,/lldltocache:" ^ cache; "-Wl,/lldltocachepolicy:" ^ policy ]
-      else [ "-Wl,--thinlto-cache-dir=" ^ cache; "-Wl,--thinlto-cache-policy=" ^ policy ] in
+    let lto_cache = match cache with
+      | None -> []
+      | Some cache when Sys.win32 -> [ "-Wl,/lldltocache:" ^ cache; "-Wl,/lldltocachepolicy:" ^ policy ]
+      | Some cache -> [ "-Wl,--thinlto-cache-dir=" ^ cache; "-Wl,--thinlto-cache-policy=" ^ policy ] in
     (* (LLVM's check of its own work, a twentieth of the time) *)
     let no_verify = if Sys.win32 || not (Lazy.force elf) then [] else [ "-Wl,--disable-verify" ] in
     let lto_args = if lto t then [ "-flto=thin"; "-O3" ] @ no_verify @ lto_cache @ (if t.debug then [ no_tail_merge_lld ] else []) else [] in
@@ -981,7 +988,7 @@ let write_manifest exe =
 let link ?cache ?output t ?(libraries = []) ?(undefined = []) ?(as_needed = []) objs exe =
   (match t.kind with Msvc _ -> write_manifest exe | _ -> ());
   let prog, env, loud, args = link_command ~note:true ?cache ?output ~as_needed t ~libraries ~undefined objs exe in
-  run_exn ?env ~quiet:(not loud) prog (in_a_file ~beside:exe prog args)
+  run_exn ?env ~quiet:(not loud) prog args
 
 (* What decides how [link] links, besides the objects' own keys and the libraries' contents: the
    whole command line (every flag, the libraries as named, the symbols pulled) and the identity

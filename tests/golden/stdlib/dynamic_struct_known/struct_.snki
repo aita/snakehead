@@ -58,4 +58,4 @@ class Struct: heap
   def pack_into(buffer: bytearray, offset: Any, values: tuple[Any, ...]) -> None: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, Exception, AttributeError, IndexError, BufferError, ValueError; may allocate; escapes offset
   def $get0_size() -> int: noalloc
 def $init() -> None: may allocate
-cpp-interface f3e91222ab667fdbad68d1d3b317f394
+cpp-interface 67d1afa0c431f01f8fd4e8eb7d64711d

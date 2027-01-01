@@ -1,30 +1,30 @@
 snakehead-sourcemap 1
 file binascii.cppm ../../stdlib/binascii.py
+65 197 def a2b_qp(data: bytes, header: bool = False) -> bytes:
+67 199 return _qp_data(data, header)
+73 202 def b2a_qp(data: bytes, quotetabs: bool = False, istext: bool = True, header: bool = False) -> bytes:
+76 204 return _qp_text(data, quotetabs, istext, header)
 file binascii.impl.cpp ../../stdlib/binascii.py
 35 44 def _qp_data(data: bytes, header: bool, /) -> bytes: ...
 41 48 def _qp_text(data: bytes, quotetabs: bool, istext: bool, header: bool, /) -> bytes: ...
 48 62 def _values(alphabet: bytes) -> list[int]:
 50 64 table = [64] * 256
-53 65 for i in range(len(alphabet)):
-63 66 table[alphabet[i]] = i
-70 67 return table
-74 176 def _crc_table() -> list[int]:
-76 177 table: list[int] = []
-77 178 for n in range(256):
-78 179 c = n
-79 180 for k in range(8):
-80 181 c = 0xEDB88320 ^ (c >> 1) if c & 1 else c >> 1
-84 182 table.append(c)
-86 183 return table
-95 197 def a2b_qp(data: bytes, header: bool = False) -> bytes:
-97 199 return _qp_data(data, header)
-103 202 def b2a_qp(data: bytes, quotetabs: bool = False, istext: bool = True, header: bool = False) -> bytes:
-105 204 return _qp_text(data, quotetabs, istext, header)
-109 31 _HEX = b"0123456789abcdef"
-113 59 _BASE64 = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
-118 70 _BASE64_VALUES = _values(_BASE64)
-122 186 _CRC = _crc_table()
-128 31 _HEX = b"0123456789abcdef"
+51 65 for i in range(len(alphabet)):
+52 66 table[alphabet[i]] = i
+54 67 return table
+58 176 def _crc_table() -> list[int]:
+60 177 table: list[int] = []
+61 178 for n in range(256):
+62 179 c = n
+63 180 for k in range(8):
+64 181 c = 0xEDB88320 ^ (c >> 1) if c & 1 else c >> 1
+68 182 table.append(c)
+70 183 return table
+78 31 _HEX = b"0123456789abcdef"
+82 59 _BASE64 = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+87 70 _BASE64_VALUES = _values(_BASE64)
+91 186 _CRC = _crc_table()
+97 31 _HEX = b"0123456789abcdef"
 file quopri.cppm ../../stdlib/quopri.py
 file quopri.impl.cpp ../../stdlib/quopri.py
 33 18 def encodestring(s: bytes, quotetabs: bool = False, header: bool = False) -> bytes:

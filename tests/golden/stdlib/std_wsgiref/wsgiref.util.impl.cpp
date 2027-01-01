@@ -539,18 +539,6 @@ void setup_testing_defaults(Any environ_)
     }
 }
 
-// L160: def is_hop_by_hop(header_name: str) -> bool:
-// Return true if 'header_name' is an HTTP/1.1 "Hop-by-Hop" header
-SNK_SMALL bool is_hop_by_hop(str header_name)
-{
-    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), header_name);
-
-    // L162: return header_name.lower() in _hoppish
-    bool tmp_1 = py::dyn::is_in(py::box(header_name.lower()), py::load_global(util::_hoppish));
-            SNK_CHECK(162);
-    return tmp_1;
-}
-
 // ../../stdlib/wsgiref/util.py's top, which the initialisation runs.
 void snk_h_top()
 {

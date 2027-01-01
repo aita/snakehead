@@ -7,7 +7,6 @@ module;
 
 #include <cstdint>
 #include <string_view>
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -104,8 +103,8 @@ void snk_h_top()
             (std::variant<Int, str, std::monostate>) x, (list<bool>) three_1, (Optional<str>) x_1,
             (list<bool>) maybe_2, (list<bool>) three_2, (list<bool>) three_3,
             (list<bool>) optionals_2, (dict<str, Int>) comp, (py::shadow::ErasedWide) held_3,
-            (str) counted47_28, (py::shadow::ErasedWide) held_4, (list<Int>) comp_2,
-            (py::shadow::ErasedWide) held_5, (str) w_2, (str) same_12, (str) text_3, (str) text_4);
+            (str) counted47_28, (Int) i, (list<Int>) comp_2, (py::shadow::ErasedWide) held_4,
+            (str) w_2, (str) same_12, (str) text_3, (str) text_4);
 
     str_equal::words = py::stored_global<list<str>>(
             list<str>{"", "a", "b", "ab", "aa", "ba", "abc", "axc", "abd", "xbc",
@@ -212,8 +211,8 @@ void snk_h_top()
     {
         auto&& held_3 = str_equal::words;  SNK_KEEP(held_3);
         for (str counted47_28 : held_3) {  SNK_KEEP(counted47_28); SNK_GC_POLL(47);
-            auto held_4 = std::pair<Int, str>{count47_28, counted47_28};  SNK_KEEP(held_4);
-            auto& [i, w] = held_4;
+            Int i = py::small(count47_28);  SNK_KEEP(i);
+            str w = counted47_28;
             count47_28 += 1;
             // L47: {same(w): i for i, w in enumerate(words)}
             str same_10 = str_equal::same(w);  SNK_CHECK(47);
@@ -224,8 +223,8 @@ void snk_h_top()
     // L48: print([d[same(w)] for w in words], same("nope") in d)
     list<Int> comp_2 = list<Int>::with_room(py::room_of(str_equal::words));  SNK_KEEP(comp_2);
     {
-        auto&& held_5 = str_equal::words;  SNK_KEEP(held_5);
-        for (str w_2 : held_5) {  SNK_KEEP(w_2); SNK_GC_POLL(48);
+        auto&& held_4 = str_equal::words;  SNK_KEEP(held_4);
+        for (str w_2 : held_4) {  SNK_KEEP(w_2); SNK_GC_POLL(48);
             str same_11 = str_equal::same(w_2);  SNK_CHECK(48);
             Int item_1{};
             SNK_REQUIRE(str_equal::d.item(same_11, item_1), 48);

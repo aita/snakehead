@@ -25,7 +25,7 @@ constexpr const char* snk_file_ = "long_chain.py";
 // L5: def ints(n: int, m: int) -> int:
 Int ints(Int n, Int m)
 {
-    SNK_LARGE_FRAME(268152, Int);
+    SNK_LARGE_FRAME_DEV(268152, Int);
     SNK_DEF("ints", 5, Int);
 
     // L6: return (
@@ -655,7 +655,7 @@ Int ints(Int n, Int m)
 // L410: def mixed(n: int) -> int:
 Int mixed(Int n)
 {
-    SNK_LARGE_FRAME(448240, Int);
+    SNK_LARGE_FRAME_DEV(448240, Int);
     SNK_DEF("mixed", 410, Int);
 
     // L411: return (
@@ -1350,7 +1350,7 @@ Int mixed(Int n)
 // L816: def floats(x: float) -> float:
 double floats(double x)
 {
-    SNK_LARGE_FRAME(268144, double);
+    SNK_LARGE_FRAME_DEV(268144, double);
     SNK_DEF("floats", 816, double);
 
     return x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x +

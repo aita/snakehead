@@ -19,4 +19,4 @@ def abspath(path: PathLike | str) -> str: may raise Exception, IndexError, Runti
 def realpath(path: PathLike | str, strict: AllowMissing | bool) -> str: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, RecursionError, KeyboardInterrupt; may allocate; escapes path
 def relpath(path: PathLike | str, start: PathLike | str | None) -> str: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate; escapes path, start
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate
-cpp-interface 8de99054a83b8ce5a8e60b11a242654f
+cpp-interface 0f853e6922c80d359c7e9965525c41df

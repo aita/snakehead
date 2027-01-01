@@ -9,4 +9,4 @@ def some(d: Dice, n: int, top: int) -> list[int]: may raise ZeroDivisionError, K
 def told(a: Any, b: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes a, b
 def $init() -> None: may raise NameError, KeyboardInterrupt, RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, UnicodeEncodeError, BaseException; may allocate
 def $start() -> None: may raise NameError, KeyboardInterrupt, RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, UnicodeEncodeError, BaseException; may allocate
-cpp-interface 05ce8bf48426f0005e85cbaa76a1289d
+cpp-interface 64639816d901405cfd9214504ccf2083

@@ -782,8 +782,8 @@ void PrettyPrinter::_pprint_str(Any object, Any stream, Any indent, Any allowanc
     //                   chunks.append(repr(current))
     py::dyn::Loop loop_1 = py::dyn::loop(lines);  SNK_KEEP(loop_1); SNK_CHECK(310);
     while (loop_1.next(counted310_23)) {  SNK_KEEP(counted310_23);
-        auto held = std::pair<Any, Any>{py::box(count310_23), counted310_23};
-        auto& [_dyn_i_310_8, _dyn_line_310_8] = held;
+        Any _dyn_i_310_8 = py::box(count310_23);
+        Any _dyn_line_310_8 = counted310_23;
         count310_23 += 1;  SNK_KEEP(count310_23);
         i = _dyn_i_310_8;  SNK_KEEP(i);
         line = _dyn_line_310_8;  SNK_KEEP(line);
@@ -838,8 +838,8 @@ void PrettyPrinter::_pprint_str(Any object, Any stream, Any indent, Any allowanc
             //               current = candidate
             py::dyn::Loop loop_2 = py::dyn::loop(parts);  SNK_KEEP(loop_2); SNK_CHECK(320);
             while (loop_2.next(counted320_31)) {  SNK_KEEP(counted320_31);
-                auto held_2 = std::pair<Any, Any>{py::box(count320_31), counted320_31};
-                auto& [_dyn_j_320_16, _dyn_part_320_16] = held_2;
+                Any _dyn_j_320_16 = py::box(count320_31);
+                Any _dyn_part_320_16 = counted320_31;
                 count320_31 += 1;  SNK_KEEP(count320_31);
                 j = _dyn_j_320_16;  SNK_KEEP(j);
                 part = _dyn_part_320_16;  SNK_KEEP(part);
@@ -966,8 +966,8 @@ void PrettyPrinter::_pprint_str(Any object, Any stream, Any indent, Any allowanc
     py::dyn::Loop loop_3 = py::dyn::loop(chunks);
             SNK_KEEP(loop_3); SNK_DROP(chunks); SNK_CHECK(337);
     while (loop_3.next(counted337_22)) {  SNK_KEEP(counted337_22);
-        auto held_3 = std::pair<Any, Any>{py::box(count337_22), counted337_22};
-        auto& [_dyn_i_337_8, _dyn_rep_337_8] = held_3;
+        Any _dyn_i_337_8 = py::box(count337_22);
+        Any _dyn_rep_337_8 = counted337_22;
         count337_22 += 1;  SNK_KEEP(count337_22);
         i = _dyn_i_337_8;  SNK_KEEP(i);
         rep = _dyn_rep_337_8;  SNK_KEEP(rep);
@@ -1010,8 +1010,7 @@ void PrettyPrinter::_format_dict_items(Any items, Any stream, Any indent, Any al
             SNK_ROOTS_IN(py::ctx(), this, items, stream, indent, allowance, context, level,
                     (Any) write, (Any) delimnl, (Any) last_index, i, key, ent, last, rep,
                     (Any) snk_u, (Int) count350_29, (Any) counted350_29, (py::dyn::Loop) loop_1,
-                    (py::shadow::ErasedWide) held, (Any) _dyn_i_350_8, (Int) tmp_4, (Any) tmp_5,
-                    (Any) tmp_6);
+                    (Any) unpacked350_2, (Any) _dyn_i_350_8, (Int) tmp_4, (Any) tmp_5, (Any) tmp_6);
     write = py::dyn::getattr(site_write_1, stream);  SNK_KEEP(write); SNK_CHECK(346);
     indent = py::dyn::iadd(indent, this->_indent_per_level);  SNK_KEEP(indent); SNK_CHECK(347);
     // L348: delimnl = ',\n' + ' ' * indent
@@ -1035,11 +1034,11 @@ void PrettyPrinter::_format_dict_items(Any items, Any stream, Any indent, Any al
     //               write(delimnl)
     py::dyn::Loop loop_1 = py::dyn::loop(items);  SNK_KEEP(loop_1); SNK_DROP(items); SNK_CHECK(350);
     while (loop_1.next(counted350_29)) {  SNK_KEEP(counted350_29);
-        auto held = std::pair<Any, Any>{py::box(count350_29), counted350_29};  SNK_KEEP(held);
-        auto& [unpacked350, unpacked350_2] = held;
+        Any unpacked350 = py::box(count350_29);
+        Any unpacked350_2 = counted350_29;  SNK_KEEP(unpacked350_2);
         Any _dyn_i_350_8 = unpacked350;  SNK_KEEP(_dyn_i_350_8);
-        auto held_2 = py::dyn::as_pair(py::dyn::unpacked(unpacked350_2, 2));
-        auto& [_dyn_key_350_8, _dyn_ent_350_8] = held_2;  SNK_CHECK(350);
+        auto held = py::dyn::as_pair(py::dyn::unpacked(unpacked350_2, 2));  SNK_DROP(unpacked350_2);
+        auto& [_dyn_key_350_8, _dyn_ent_350_8] = held;  SNK_CHECK(350);
         count350_29 += 1;  SNK_KEEP(count350_29);
         i = _dyn_i_350_8;  SNK_KEEP(i); SNK_DROP(_dyn_i_350_8);
         key = _dyn_key_350_8;  SNK_KEEP(key);

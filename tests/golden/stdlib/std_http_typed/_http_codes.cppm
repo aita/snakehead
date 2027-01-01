@@ -26,7 +26,18 @@ using py::Int, py::str;
 export namespace snk::_http_codes {
 
 // L9: def member_of(code: int) -> HTTPStatus:
-SNK_SMALL ::snk::http::HTTPStatus member_of(Int code);
+inline SNK_SMALL ::snk::http::HTTPStatus member_of(Int code)
+{
+    SNK_LIB_FRAME(::snk::http::HTTPStatus);
+
+    // L10: return HTTPStatus(code)
+    int member_1 = enum_index_(::snk::http::HTTPStatus{}, code);
+    if (member_1 < 0) {
+        py::raise_kind(py::FaultKind::ValueError,
+                enum_missing_(::snk::http::HTTPStatus{}, code, 10));  SNK_CHECK(10);
+    }
+    return static_cast<::snk::http::HTTPStatus>(member_1);
+}
 
 // L13: def phrase_of(code: int) -> str:
 SNK_SMALL str phrase_of(Int code);

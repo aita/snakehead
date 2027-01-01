@@ -1527,9 +1527,8 @@ timedelta* snk_h_type_date::_sub_by_date(snk_h_type_date* other)
 snk_h_type_date* snk_h_type_date::_sub_by_timedelta(timedelta* other)
 {
     SNK_LIB_FRAME(snk_h_type_date*);
-    SNK_ROOTS_IN(py::ctx(), this, other, (py::stack<timedelta>) timedelta_obj);
 
-    py::stack<timedelta> timedelta_obj;  SNK_KEEP(timedelta_obj);
+    py::stack<timedelta> timedelta_obj;  SNK_ROOTS_IN(py::ctx(), this, other, timedelta_obj);
     // L1200: return self + timedelta(-other.days)
     timedelta* timedelta_1 = py::init_rooted(timedelta_obj.make(),
             std::variant<double, Int>{std::in_place_index<1>, -other->days()},
@@ -2748,8 +2747,8 @@ Int datetime::_cmp(datetime* other, bool allow_mixed)
         if (this->_second != other->_second) {
             return this->_second > other->_second ? Int(1) : Int(-1);
         }
-        auto held = std::pair<Int, Int>{this->_microsecond, other->_microsecond};
-        auto& [a, b] = held;
+        Int a = this->_microsecond;
+        Int b = other->_microsecond;
         return a == b ? Int(0) : a > b ? Int(1) : Int(-1);
     }
     if (myoff == none || otoff == none) {
@@ -2778,8 +2777,9 @@ datetime* datetime::operator+(timedelta* other)
     SNK_LIB_FRAME(datetime*);
 
     py::Unrooted unrooted_;
-    auto held = std::tuple<Int, Int, Int>{this->_year, this->_month, this->_day + other->_days};
-    auto& [y, m, d] = held;
+    Int y = this->_year;
+    Int m = this->_month;
+    Int d = this->_day + other->_days;
     Int rem =
             py::own::add<1>(py::own::add<1>(py::own::add<3>(this->_hour * 3600, this->_minute * 60),
             this->_second), other->_seconds);
@@ -2807,15 +2807,13 @@ datetime* datetime::operator+(timedelta* other)
         m = std::get<1>(values_1);
         d = std::get<2>(values_1);
     }
-            SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held, (Int) rem, (Int) us,
-                    (Int) hour);
-            SNK_KEEP(held, rem, us);
+            SNK_ROOTS_IN(py::ctx(), this, y, m, d, rem, us, (Int) hour);
     // L2019: hour, rem = divmod(rem, 3600)
     std::pair<Int, Int> values_2 = py::divmod_int(rem, 3600);  SNK_CHECK(2019);
     Int hour = values_2.first;  SNK_KEEP(hour);
     rem = values_2.second;  SNK_KEEP(rem);
-    auto held_2 = py::divmod_int(rem, 60);
-    auto& [minute, second] = held_2;  SNK_CHECK(2020);
+    auto held = py::divmod_int(rem, 60);
+    auto& [minute, second] = held;  SNK_CHECK(2020);
     // L2021: return datetime(y, m, d, hour, minute, second, us, self._tzinfo)
     datetime* datetime_1 = py::init(py::make<datetime>(), y, m, d, hour, minute, second, us,
             this->_tzinfo, 0);  SNK_CHECK(2021);
@@ -3313,7 +3311,7 @@ void _check_span(double us)
 // n / x rounded to the nearest int, a half to even
 Int _divided(Int n, double x)
 {
-    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), n, (py::shadow::ErasedWide) held_3);
+    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), n, (Int) d, (Int) bits);
 
     auto held = ::snk::datetime::_ratio(x);
     auto& [a, b] = held;  SNK_CHECK(233);
@@ -3333,19 +3331,17 @@ Int _divided(Int n, double x)
     if (e > 62) {
         return 0;
     }
-    // L241: d, bits = int(m * 9007199254740992.0), 53 - e
-    Int tmp_1 = py::to_int(m * 9007199254740992.0);  SNK_CHECK(241);
-    auto held_3 = std::pair<Int, Int>{tmp_1, 53 - e};  SNK_KEEP(held_3);
-    auto& [d, bits] = held_3;
+    Int d = py::to_int(m * 9007199254740992.0);  SNK_KEEP(d); SNK_CHECK(241);
+    Int bits = 53 - e;  SNK_KEEP(bits);
     if (bits < 0) {
         // L243: d, bits = d << -bits, 0
         std::pair<Int, Int> values_1 = std::pair<Int, Int>{py::lshift(d, py::small(-bits.value())),
                 0};
-        d = values_1.first;
-        bits = values_1.second;  SNK_KEEP(held_3);
+        d = values_1.first;  SNK_KEEP(d);
+        bits = values_1.second;  SNK_KEEP(bits);
     }
-    auto held_4 = py::divmod_int(py::abs_int(n), d);
-    auto& [q, r] = held_4;  SNK_CHECK(244);
+    auto held_3 = py::divmod_int(py::abs_int(n), d);
+    auto& [q, r] = held_3;  SNK_CHECK(244);
     // L245: for _ in range(bits):
     //           q, r = q * 2, r * 2
     //           if r >= d:
@@ -3413,18 +3409,18 @@ Int _scaled(Int n, double x)
     Int f = py::to_int(m * 9007199254740992.0);  SNK_CHECK(262);
     Int g = py::abs_int(n);
     Int k = 53 - e;
-    auto held_3 = std::tuple<Int, Int, Int, Int>{
-            static_cast<std::int64_t>(f.low_bits() & 134217727ULL), py::rshift(f, Int(27)),
-            static_cast<std::int64_t>(g.low_bits() & 4294967295ULL), py::rshift(g, Int(32))};
-    auto& [f0, f1, g0, g1] = held_3;
-    auto held_4 = std::pair<Int, Int>{0, f0.value() * g0.value()};
-    auto& [high, low] = held_4;
+    Int f0 = py::small(static_cast<std::int64_t>(f.low_bits() & 134217727ULL));
+    Int f1 = py::rshift(f, Int(27));
+    Int g0 = py::small(static_cast<std::int64_t>(g.low_bits() & 4294967295ULL));
+    Int g1 = py::rshift(g, Int(32));
+    Int high = 0;
+    Int low = py::small(f0.value() * g0.value());
     // L267: for part, shift in ((f1 * g0, 27), (f0 * g1, 32), (f1 * g1, 59)):
     {
-        auto&& held_5 = list<std::pair<Int, Int>>{std::pair<Int, Int>{f1 * g0, 27},
+        auto&& held_3 = list<std::pair<Int, Int>>{std::pair<Int, Int>{f1 * g0, 27},
                 std::pair<Int, Int>{f0 * g1, 32}, std::pair<Int, Int>{f1 * g1, 59}};
-        for (auto held_6 : held_5) {
-            auto& [part, shift] = held_6;
+        for (auto held_4 : held_3) {
+            auto& [part, shift] = held_4;
             // L268: low += (part & ((1 << (62 - shift)) - 1)) << shift
             Int lshift_1{};
             SNK_REQUIRE(py::lshift(Int(1), 62 - shift, lshift_1), 268);
@@ -3671,8 +3667,7 @@ str _strftime(str format, Int year, Int month, Int day, Int hour, Int minute, In
     SNK_LIB_DEF_RECURSIVE(str);
     SNK_ROOTS(format, year, month, day, hour, minute, second, (Int) ordinal, (Int) yday,
             (py::shadow::ErasedWide) held, (list<str>) out_, (str) flag, (Int) width, (str) tmp_4,
-            (str) text, (str) tmp_5, (str) tmp_6, (Int) k_from_1, (Int) k_to_1,
-            (py::RangeLoop<true>) k_range_1, (Int) k_big_1);
+            (str) text, (str) tmp_5, (str) tmp_6);
 
     Int ordinal = ::snk::datetime::_ymd2ord(year, month, day);
             SNK_KEEP(ordinal); SNK_CHECK_GC(376);
@@ -3935,27 +3930,11 @@ str _strftime(str format, Int year, Int month, Int day, Int hour, Int minute, In
         if (upper) {
             // L510: for k in range(done, len(out)):
             //           out[k] = out[k].upper()
-            Int k_from_1 = Int(done);
-            Int k_to_1 = py::len(out_);
-            std::int64_t k_a_1 = 0;
-            std::int64_t k_b_1 = 0;
-            bool k_cut_1 = false;
-            py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
-                    SNK_KEEP(k_from_1, k_to_1);
-            if (k_cut_1) {
-                py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
-                        SNK_KEEP(k_range_1);
-                Int k_big_1;  SNK_KEEP(k_big_1);
-                for (; k_range_1.next(k_big_1); ) {
-                            SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1); SNK_GC_POLL(510);
-                    out_.set_unchecked(k_big_1.value(), out_.unchecked(k_big_1.value()).upper());
-                }
-            } else {
-                for (std::int64_t k = k_a_1; k < k_b_1; ) {  SNK_GC_POLL(510);
-                    const std::int64_t k_end_1 = py::range_block_end(k, k_b_1, 1);
-                    for (; k < k_end_1; k++) {  SNK_GC();
-                        out_.set_unchecked(k, out_.unchecked(k).upper());
-                    }
+            std::int64_t k_stop_1 = py::len(out_).value();
+            for (std::int64_t k = done; k < k_stop_1; ) {  SNK_GC_POLL(510);
+                const std::int64_t k_end_1 = py::range_block_end(k, k_stop_1, 1);
+                for (; k < k_end_1; k++) {  SNK_GC();
+                    out_.set_unchecked(k, out_.unchecked(k).upper());
                 }
             }
         }
@@ -4328,8 +4307,9 @@ std::tuple<Int, Int, Int, Int, snk_h_type_tzinfo*, bool> _parse_isoformat_time(s
         // L703: raise ValueError("Invalid isoformat string")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("Invalid isoformat string"))), 703);
     }
-            SNK_ROOTS_IN(py::ctx(), tstr, (py::shadow::ErasedWide) held,
-                    (py::shadow::ErasedWide) held_2, (Int) total);
+            SNK_ROOTS_IN(py::ctx(), tstr, (py::shadow::ErasedWide) held, (Int) hour, (Int) minute,
+                    (Int) second, (Int) microsecond, (Int) th, (Int) tm, (Int) ts, (Int) tus,
+                    (Int) total);
     std::int64_t tz_pos = tstr.find("-").value() + 1;
     if (tz_pos == 0) {
         tz_pos = tstr.find("+").value() + 1;
@@ -4347,18 +4327,23 @@ std::tuple<Int, Int, Int, Int, snk_h_type_tzinfo*, bool> _parse_isoformat_time(s
     // L713: hour, minute, second, microsecond = comps[0], comps[1], comps[2], comps[3]
     Int item_1{};
     SNK_REQUIRE(comps.item(0, item_1), 713);
+    Int hour = item_1;  SNK_KEEP(hour);
+    // L713: hour, minute, second, microsecond = comps[0], comps[1], comps[2], comps[3]
     Int item_2{};
     SNK_REQUIRE(comps.item(1, item_2), 713);
+    Int minute = item_2;  SNK_KEEP(minute);
+    // L713: hour, minute, second, microsecond = comps[0], comps[1], comps[2], comps[3]
     Int item_3{};
     SNK_REQUIRE(comps.item(2, item_3), 713);
+    Int second = item_3;  SNK_KEEP(second);
+    // L713: hour, minute, second, microsecond = comps[0], comps[1], comps[2], comps[3]
     Int item_4{};
     SNK_REQUIRE(comps.item(3, item_4), 713);
-    auto held_2 = std::tuple<Int, Int, Int, Int>{item_1, item_2, item_3, item_4};  SNK_KEEP(held_2);
-    auto& [hour, minute, second, microsecond] = held_2;
+    Int microsecond = item_4;  SNK_KEEP(microsecond);
     bool next_day = false;
     if (hour == 24) {
         if (minute == 0 && second == 0 && microsecond == 0) {
-            hour = 0;  SNK_KEEP(held_2);
+            hour = 0;  SNK_KEEP(hour);
             next_day = true;
         }
     }
@@ -4407,14 +4392,19 @@ std::tuple<Int, Int, Int, Int, snk_h_type_tzinfo*, bool> _parse_isoformat_time(s
         // L732: th, tm, ts, tus = offs[0], offs[1], offs[2], offs[3]
         Int item_5{};
         SNK_REQUIRE(offs.item(0, item_5), 732);
+        Int th = item_5;  SNK_KEEP(th);
+        // L732: th, tm, ts, tus = offs[0], offs[1], offs[2], offs[3]
         Int item_6{};
         SNK_REQUIRE(offs.item(1, item_6), 732);
+        Int tm = item_6;  SNK_KEEP(tm);
+        // L732: th, tm, ts, tus = offs[0], offs[1], offs[2], offs[3]
         Int item_7{};
         SNK_REQUIRE(offs.item(2, item_7), 732);
+        Int ts = item_7;  SNK_KEEP(ts);
+        // L732: th, tm, ts, tus = offs[0], offs[1], offs[2], offs[3]
         Int item_8{};
         SNK_REQUIRE(offs.item(3, item_8), 732);
-        auto held_3 = std::tuple<Int, Int, Int, Int>{item_5, item_6, item_7, item_8};
-        auto& [th, tm, ts, tus] = held_3;
+        Int tus = item_8;  SNK_KEEP(tus);
         if (bad_hour) {
             // L734: raise ValueError(_HOUR_24)
             SNK_RAISE(py::exception_with<ValueError>(

@@ -106,12 +106,13 @@ Any lambda_closure_3::operator()(Any f)
 Any lambda_closure_4::operator()(Any f)
 {
     SNK_DEF("<lambda>", 16, Any);
-    SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (std::variant<bytes, str>) tmp_1);
 
-    py::stack<::snk::struct_::Struct> struct_obj;  SNK_KEEP(struct_obj);
+    py::stack<::snk::struct_::Struct> struct_obj;
+            SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj,
+                    (std::variant<bytes, str>) tmp_1);
     // L16: struct.Struct(f).unpack(b"abcd")
     std::variant<bytes, str> tmp_1 = py::dyn::to_union<std::variant<bytes, str>>(f, "bytes | str");
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(16); SNK_KEEP(struct_obj);
     ::snk::struct_::Struct* struct_1 = py::init_rooted(struct_obj.make(), tmp_1);
             SNK_DROP(tmp_1); SNK_CHECK_GC(16);
     tuple_of<Any> unpack_1 = struct_1->unpack(

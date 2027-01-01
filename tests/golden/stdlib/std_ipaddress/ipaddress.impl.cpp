@@ -961,20 +961,16 @@ Int _parse_hextet(str hextet)
 Int _v6_from_string(str text)
 {
     SNK_LIB_FRAME(Int);
-    SNK_ROOTS_IN(py::ctx(), text, (py::stack<IPv4Address>) ipv4address_obj, (Int) result,
-            (str) shorten, (list<str>) parts, (Int) v4, (str) tmp_1, (Int) skip, (Int) i, (Int) hi,
-            (Int) lo, (Int) value, (py::RangeLoop<true>) i_range_1, (py::RangeLoop<true>) i_range_2,
-            (str) tmp_2);
 
-    py::stack<IPv4Address> ipv4address_obj;  SNK_KEEP(ipv4address_obj);
-    Int result = 0;  SNK_KEEP(result);
+    py::stack<IPv4Address> ipv4address_obj;
+    Int result = 0;
     if (py::len(text) == 0) {
         // L304: raise AddressValueError("Address cannot be empty")
         SNK_RAISE(py::exception_with<AddressValueError>(py::box(str("Address cannot be empty"))),
                 304);
     }
     if (py::len(text) > 45) {
-        str shorten = text;  SNK_KEEP(shorten);
+        str shorten = text;  SNK_ROOTS_IN(py::ctx(), text, result, shorten);
         if (py::len(shorten) > 100) {
             // L308: shorten = f"{text[:45]}({len(text) - 90} chars elided){text[-45:]}"
             str value_1 = py::format(text.slice(0, 45), "(", py::len(text).value() - 90,
@@ -986,6 +982,10 @@ Int _v6_from_string(str text)
                 py::box(py::format("At most 45 characters expected in ", py::repr(shorten)))), 309);
     }
     std::int64_t max_parts = 9;
+            SNK_ROOTS_IN(py::ctx(), text, (py::stack<IPv4Address>) ipv4address_obj, result,
+                    (list<str>) parts, (Int) v4, (str) tmp_1, (Int) skip, (Int) i, (Int) hi,
+                    (Int) lo, (Int) value, (py::RangeLoop<true>) i_range_1,
+                    (py::RangeLoop<true>) i_range_2, (str) tmp_2);
     list<str> parts = text.split(":", max_parts);  SNK_KEEP(parts); SNK_CHECK(311);
     if (py::len(parts) < 3) {
         // L313: raise AddressValueError(f"At least 3 parts expected in {text!r}")
@@ -995,6 +995,7 @@ Int _v6_from_string(str text)
     if (parts[-1].contains(".")) {
         Int v4;  SNK_KEEP(v4);
         SNK_TRY {
+                    SNK_KEEP(ipv4address_obj);
             // L316: v4 = IPv4Address(parts.pop())._ip
             IPv4Address* ipv4address_1 = py::init_rooted(ipv4address_obj.make(),
                     std::variant<bytes, Int, str>{std::in_place_index<2>, parts.pop()});
@@ -1109,7 +1110,7 @@ Int _v6_from_string(str text)
         value = py::lshift(value, Int(16 * skipped));  SNK_KEEP(value);
         py::drop(old_1, value);
         Int i_from_3 = py::len(parts) - lo;
-        Int i_to_3 = py::len(parts);
+        Int i_to_3 = Int(py::len(parts).value());
         py::RangeLoop<true> i_range_2 = py::RangeLoop<true>(i_from_3, i_to_3, 1);
                 SNK_KEEP(i_range_2);
         for (; i_range_2.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_2);
@@ -1175,56 +1176,19 @@ str _v6_to_string(Int ip, Int count)
     std::int64_t best_len = 0;
     std::int64_t start = -1;
     std::int64_t length = 0;
-    // L372: for index in range(len(hextets)):
-    //           if hextets[index] == "0":
-    //               length += 1
-    //               if start == -1:
-    //                   start = index
-    //               if length > best_len:
-    //                   best_len = length
-    //                   best_start = start
-    //           else:
-    //               length = 0
-    //               start = -1
-    Int index_from_1 = Int(0);
-    Int index_to_1 = py::len(hextets);
-    std::int64_t index_a_1 = 0;
-    std::int64_t index_b_1 = 0;
-    bool index_cut_1 = false;
-    py::range_bounds(index_from_1, index_to_1, 1, index_a_1, index_b_1, nullptr, &index_cut_1);
-    if (index_cut_1) {
-        py::RangeLoop<true> index_range_1 = py::RangeLoop<true>(index_from_1, index_to_1, 1);
-        Int index_big_1;
-        for (; index_range_1.next(index_big_1); ) {
-            if (hextets.unchecked(index_big_1.value()) == "0") {
-                length += 1;
-                if (start == -1) {
-                    start = index_big_1.value();
-                }
-                if (length > best_len) {
-                    best_len = length;
-                    best_start = start;
-                }
-            } else {
-                length = 0;
-                start = -1;
+    for (std::int64_t index = 0; index < py::len(hextets).value(); index++) {
+        if (hextets.unchecked(index) == "0") {
+            length += 1;
+            if (start == -1) {
+                start = index;
             }
-        }
-    } else {
-        for (std::int64_t index = index_a_1; index < index_b_1; index++) {
-            if (hextets.unchecked(index) == "0") {
-                length += 1;
-                if (start == -1) {
-                    start = index;
-                }
-                if (length > best_len) {
-                    best_len = length;
-                    best_start = start;
-                }
-            } else {
-                length = 0;
-                start = -1;
+            if (length > best_len) {
+                best_len = length;
+                best_start = start;
             }
+        } else {
+            length = 0;
+            start = -1;
         }
     }
     if (best_len > 1) {

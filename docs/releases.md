@@ -99,7 +99,7 @@ python tests/dist_test.py                   # tries each, put elsewhere, first w
 
 **Decided for 0.5** (2026-12-31):
 
-- The compiler in the files is the self-hosted one on every system, Windows too, compiled to C++, with the VM in the same executable (2027-01-01). There is none that is bytecode itself. A user's own program
+- The compiler in the files is the self-hosted one on every system, Windows too, compiled to C++, with the VM in the same executable (2027-01-01). There is none that is bytecode itself. The OCaml one is for development, and no release has it. A user's own program
   is still built to bytecode with the VM by `build --vm --standalone`.
 - The `.app` is given in a zip, not a disk image.
 - Nothing is signed with a certificate, for macOS or for Windows.
@@ -115,4 +115,4 @@ SNAKEHEAD_CODESIGN_IDENTITY="Developer ID Application: NAME (TEAM)" python tools
 xcrun notarytool submit build/dist/snakehead-0.5.0-macos-arm64.app.zip --keychain-profile PROFILE --wait
 ```
 
-Then unpack it, `xcrun stapler staple Snakehead.app`, and pack it again with `ditto -c -k --keepParent`; its `.sha256` is to be made again. None of this has been run on a Mac.
+Then unpack it, `xcrun stapler staple Snakehead.app`, and pack it again with `ditto -c -k --keepParent`; its `.sha256` is to be made again. The files signed ad hoc are tried on a Mac by `dist-macos`, all but what the Finder and a Terminal do with the `.app`; a certificate and a notarization have not been tried.

@@ -139,47 +139,21 @@ void Pattern::init_(str pattern, bool fold, str sep)
         //                   self._star = -1
         //                   break
         //               self._star = k
-        Int k_from_1 = Int(0);
-        Int k_to_1 = py::len(py::load(this->_pieces));
-        std::int64_t k_a_1 = 0;
-        std::int64_t k_b_1 = 0;
-        bool k_cut_1 = false;
-        py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
-        if (k_cut_1) {
-            py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
-            Int k_big_1;
-            for (; k_range_1.next(k_big_1); ) {
-                // L133: if self._pieces[k].kind == STAR:
-                //           if self._star >= 0:
-                //               self._star = -1
-                //               break
-                //           self._star = k
-                Piece* item_1 = nullptr;
-                SNK_REQUIRE(py::load(this->_pieces).item(k_big_1, item_1), 133);
-                if (py::load(item_1->kind) == py::load_global(snakehead_pattern::STAR)) {
-                    if (py::load(this->_star) >= 0) {
-                        py::store(this, this->_star, py::stored<Int>(this, -1));
-                        break;
-                    }
-                    py::store(this, this->_star, py::stored<Int>(this, k_big_1));
+        std::int64_t k_stop_1 = py::len(py::load(this->_pieces)).value();
+        for (std::int64_t k = 0; k < k_stop_1; k++) {
+            // L133: if self._pieces[k].kind == STAR:
+            //           if self._star >= 0:
+            //               self._star = -1
+            //               break
+            //           self._star = k
+            Piece* item_1 = nullptr;
+            SNK_REQUIRE(py::load(this->_pieces).item(k, item_1), 133);
+            if (py::load(item_1->kind) == py::load_global(snakehead_pattern::STAR)) {
+                if (py::load(this->_star) >= 0) {
+                    py::store(this, this->_star, py::stored<Int>(this, -1));
+                    break;
                 }
-            }
-        } else {
-            for (std::int64_t k = k_a_1; k < k_b_1; k++) {
-                // L133: if self._pieces[k].kind == STAR:
-                //           if self._star >= 0:
-                //               self._star = -1
-                //               break
-                //           self._star = k
-                Piece* item_2 = nullptr;
-                SNK_REQUIRE(py::load(this->_pieces).item(k, item_2), 133);
-                if (py::load(item_2->kind) == py::load_global(snakehead_pattern::STAR)) {
-                    if (py::load(this->_star) >= 0) {
-                        py::store(this, this->_star, py::stored<Int>(this, -1));
-                        break;
-                    }
-                    py::store(this, this->_star, py::small(k));
-                }
+                py::store(this, this->_star, py::small(k));
             }
         }
     }
@@ -395,10 +369,9 @@ Piece* _set(str stuff)
         }
         py::ListNote chunks_own_3 = chunks.look();
         py::ListNote ranges_own_1 = ranges.look();
-        Int k_from_2 = Int(0);
-        Int k_to_2 = chunks.size_asked(chunks_own_3);
-        py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_2, k_to_2, 1);
-        for (; k_range_1.next(k); ) {
+        std::int64_t k_stop_1 = chunks.size_asked(chunks_own_3).value();
+        for (std::int64_t k_i_2 = 0; k_i_2 < k_stop_1; k_i_2++) {
+            k = k_i_2;
             str chunk = chunks.unchecked(k.value());
             std::int64_t start = (k > 0 ? Int(1) : Int(0)).value();
             std::int64_t end = k < py::small(chunks.size_asked(chunks_own_3).value() - 1)

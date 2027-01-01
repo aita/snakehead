@@ -103,11 +103,17 @@ template <class T> SNK_SMALL T xor_(T a, T b)
 
 // L106: def invert(a: int, /) -> int:
 // Same as ~a.
-SNK_SMALL Int invert(Int a);
+inline SNK_SMALL Int invert(Int a)
+{
+    return a ^ -1;
+}
 
 // L121: def index(a: int, /) -> int:
 // Same as a.__index__()
-SNK_SMALL Int index(Int a);
+inline SNK_SMALL Int index(Int a)
+{
+    return a;
+}
 
 template <class T> SNK_SMALL T abs(T a);
 

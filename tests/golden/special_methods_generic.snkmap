@@ -79,26 +79,26 @@ f 73 77 93 <lambda>
 84 99 convert: Callable[[int], str] = str
 f 85 91 99 <lambda>
 94 80 def main() -> None:
-119 81 ps = Box([P(1), P(2), P(2)])
-124 82 print(P(2) in ps, P(3) in ps, ps.index(P(2)), ps.count(P(2)), len(ps), ps[0].n, first(ps).n)
+105 81 ps = Box([P(1), P(2), P(2)])
+110 82 print(P(2) in ps, P(3) in ps, ps.index(P(2)), ps.count(P(2)), len(ps), ps[0].n, first(ps).n)
 134 83 ds = Box([D(1, "a"), D(2, "b")])
 139 84 print(ds, D(2, "b") in ds, ds.index(D(2, "b")), ds.same(Box([D(1, "a"), D(2, "b")])), [d.n for d in ds])
 159 85 print(Box(["x", "y"]), Box([Box([1]), Box([2, 3])]), Box([(1, 2.5)]))
-168 86 ns = Box([1, 2])
-169 87 ns[0] += 10
-173 88 print(ns, sum(ns), list(ns))
-196 89 fs: Table[str, Callable[[int], int]] = Table(lambda: lambda n: n + 1)
-199 90 print(fs["a"](1), len(fs.d))
-202 91 counts: Table[str, int] = Table(int)
-204 92 counts["a"] += 2
-207 93 lists: Table[str, list[int]] = Table(list)
-210 94 lists["a"].append(1)
-212 95 alias = lists["a"]
-213 96 lists["a"] += [2, 3]
-216 97 print(counts, lists, alias)
-217 98 make: Callable[[], str] = str
-218 99 convert: Callable[[int], str] = str
-220 100 print(repr(make()), convert(5))
-f 95 223 80 main
-226 103 main()
-f 227 231 1 <module>
+169 86 ns = Box([1, 2])
+170 87 ns[0] += 10
+174 88 print(ns, sum(ns), list(ns))
+197 89 fs: Table[str, Callable[[int], int]] = Table(lambda: lambda n: n + 1)
+200 90 print(fs["a"](1), len(fs.d))
+203 91 counts: Table[str, int] = Table(int)
+205 92 counts["a"] += 2
+208 93 lists: Table[str, list[int]] = Table(list)
+211 94 lists["a"].append(1)
+213 95 alias = lists["a"]
+214 96 lists["a"] += [2, 3]
+217 97 print(counts, lists, alias)
+218 98 make: Callable[[], str] = str
+219 99 convert: Callable[[int], str] = str
+221 100 print(repr(make()), convert(5))
+f 95 224 80 main
+227 103 main()
+f 228 232 1 <module>

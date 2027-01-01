@@ -280,14 +280,14 @@ Int paged(Int a, Pages* k)
 void main()
 {
     SNK_DEF("main", 121, void);
-    SNK_ROOTS((py::stack<Keep>) keep_obj, (py::stack<Keep>) keep_obj_1,
-            (py::stack<Pages>) pages_obj, (Int) e, (Int) ipow_1, (Int) products_1, (Int) ipow_2,
-            (Int) products_2, (py::shadow::ErasedWide) held, (Int) e_item_1, (Int) paged_1);
 
-    py::stack<Keep> keep_obj;  SNK_KEEP(keep_obj);
-    py::stack<Keep> keep_obj_1;  SNK_KEEP(keep_obj_1);
-    py::stack<Pages> pages_obj;  SNK_KEEP(pages_obj);
-    Int e;  SNK_KEEP(e);
+    py::stack<Keep> keep_obj;
+    py::stack<Keep> keep_obj_1;
+    py::stack<Pages> pages_obj;
+    Int e;
+            SNK_ROOTS((py::stack<Keep>) keep_obj, (py::stack<Keep>) keep_obj_1,
+                    (py::stack<Pages>) pages_obj, e, (Int) ipow_1, (Int) products_1, (Int) ipow_2,
+                    (Int) products_2, (py::shadow::ErasedWide) held, (Int) e_item_1, (Int) paged_1);
     for (std::int64_t e_i_1 = 20; e_i_1 < 81; ) {  SNK_GC_POLL(122);
         const std::int64_t e_i_1_end_1 = py::range_block_end(e_i_1, 81, 10);
         for (; e_i_1 < e_i_1_end_1; e_i_1 += 10) {  SNK_GC();
@@ -295,18 +295,19 @@ void main()
             // L123: print(e, products(2**e, Keep(False), 6) % 1000003, products(2**e, Keep(True),
             //         2) % 1000003)
             Int ipow_1{};
-            SNK_REQUIRE(py::ipow(Int(2), e, ipow_1), 123);  SNK_KEEP(ipow_1);
+            SNK_REQUIRE(py::ipow(Int(2), e, ipow_1), 123);  SNK_KEEP(ipow_1, keep_obj);
             Keep* keep_1 = py::init_rooted(keep_obj.make(), false);  SNK_CHECK(123);
             Int products_1 = released_int_slots::products(ipow_1, keep_1, 6);
                     SNK_KEEP(products_1); SNK_CHECK(123);
             Int ipow_2{};
-            SNK_REQUIRE(py::ipow(Int(2), e, ipow_2), 123);  SNK_KEEP(ipow_2);
+            SNK_REQUIRE(py::ipow(Int(2), e, ipow_2), 123);  SNK_KEEP(ipow_2, keep_obj_1);
             Keep* keep_2 = py::init_rooted(keep_obj_1.make(), true);  SNK_CHECK(123);
             Int products_2 = released_int_slots::products(ipow_2, keep_2, 2);
                     SNK_KEEP(products_2); SNK_CHECK(123);
             py::print(e, products_1 % 1000003, products_2 % 1000003);  SNK_CHECK(123);
         }
     }
+            SNK_KEEP(pages_obj);
     Pages* k = py::init_rooted(pages_obj.make());  SNK_CHECK_GC(124);
     {
         auto&& held = list<Int>{100, 300, 500, 600, 1300, 1500};  SNK_KEEP(held);

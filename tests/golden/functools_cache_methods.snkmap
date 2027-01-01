@@ -65,15 +65,15 @@ f 414 420 53 apply
 468 67 g.show()
 469 68 Grid(1, 2).show()
 470 69 a, b = Node(1), Node(1)
-474 70 print(a.total(1), b.total(1), a.runs, b.runs, a.total(2), a.total(n=2), a.runs)
-487 71 print(Leaf(7).go(), Leaf(7).go(), Node.total.cache_info())
-491 72 print(apply(a.total, 1), a.runs)
-f 424 494 57 main
-497 1 """functools.cache and lru_cache on methods: self is a part of the key."""
-501 13 @cache
-509 21 @lru_cache(maxsize=2)
-517 26 @cache
-525 42 @cache
-533 75 main()
-f 498 534 1 <module>
-538 1 """functools.cache and lru_cache on methods: self is a part of the key."""
+473 70 print(a.total(1), b.total(1), a.runs, b.runs, a.total(2), a.total(n=2), a.runs)
+486 71 print(Leaf(7).go(), Leaf(7).go(), Node.total.cache_info())
+490 72 print(apply(a.total, 1), a.runs)
+f 424 493 57 main
+496 1 """functools.cache and lru_cache on methods: self is a part of the key."""
+500 13 @cache
+508 21 @lru_cache(maxsize=2)
+516 26 @cache
+524 42 @cache
+532 75 main()
+f 497 533 1 <module>
+537 1 """functools.cache and lru_cache on methods: self is a part of the key."""

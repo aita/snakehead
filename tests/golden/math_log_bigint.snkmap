@@ -1,5 +1,13 @@
 snakehead-sourcemap 1
 file math.cppm ../../stdlib/math.py
+103 153 def log2(x: int | float, /) -> float:
+107 155 if isinstance(x, int):
+109 156 return _log_int(x, 1)
+113 157 return _log2(x)
+119 164 def log10(x: int | float, /) -> float:
+123 166 if isinstance(x, int):
+125 167 return _log_int(x, 2)
+129 168 return _log10(x)
 file math.impl.cpp ../../stdlib/math.py
 50 87 def _log(x: float, /) -> float: ...
 62 90 def _ln(x: int | float) -> float:
@@ -24,20 +32,12 @@ file math.impl.cpp ../../stdlib/math.py
 171 144 if base is None:
 173 145 return _ln(x)
 177 146 return _ln(x) / _ln(base)
-186 153 def log2(x: int | float, /) -> float:
-190 155 if isinstance(x, int):
-192 156 return _log_int(x, 1)
-196 157 return _log2(x)
-202 164 def log10(x: int | float, /) -> float:
-206 166 if isinstance(x, int):
-208 167 return _log_int(x, 2)
-212 168 return _log10(x)
-222 727 def _bit_length(n: int) -> int:
-224 729 return n.bit_length()
-232 46 inf: Final = float("inf")
-240 47 nan: Final = float("nan")
-243 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
-248 46 inf: Final = float("inf")
+190 727 def _bit_length(n: int) -> int:
+192 729 return n.bit_length()
+200 46 inf: Final = float("inf")
+208 47 nan: Final = float("nan")
+211 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+216 46 inf: Final = float("inf")
 file math_log_bigint.cppm math_log_bigint.py
 33 23 logs: list[Callable[[float], float]] = [math.log2, log10]
 file math_log_bigint.impl.cpp math_log_bigint.py

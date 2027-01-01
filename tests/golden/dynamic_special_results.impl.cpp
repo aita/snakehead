@@ -136,9 +136,9 @@ Any lambda_closure_2::operator()()
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 42, Any);  SNK_ROOTS((py::stack<A>) a_obj);
+    SNK_DEF("<lambda>", 42, Any);
 
-    py::stack<A> a_obj;  SNK_KEEP(a_obj);
+    py::stack<A> a_obj;  SNK_ROOTS(a_obj);
     // L42: len(A(True))
     A* a_1 = py::init(a_obj.make(), py::box(true));  SNK_CHECK_GC(42);
     Int _len_1 = a_1->snk_u_ZuZulen_Zu();  SNK_CHECK(42);
@@ -148,9 +148,9 @@ Any lambda_closure_3::operator()()
 
 Any lambda_closure_4::operator()()
 {
-    SNK_DEF("<lambda>", 42, Any);  SNK_ROOTS((py::stack<A>) a_obj);
+    SNK_DEF("<lambda>", 42, Any);
 
-    py::stack<A> a_obj;  SNK_KEEP(a_obj);
+    py::stack<A> a_obj;  SNK_ROOTS(a_obj);
     // L42: len(A(True))
     A* a_1 = py::init(a_obj.make(), py::box(true));  SNK_CHECK_GC(42);
     Int _len_1 = a_1->snk_u_ZuZulen_Zu();  SNK_CHECK(42);
@@ -180,9 +180,9 @@ Any lambda_closure_6::operator()()
 
 Any lambda_closure_7::operator()()
 {
-    SNK_DEF("<lambda>", 44, Any);  SNK_ROOTS((py::stack<C>) c_obj);
+    SNK_DEF("<lambda>", 44, Any);
 
-    py::stack<C> c_obj;  SNK_KEEP(c_obj);
+    py::stack<C> c_obj;  SNK_ROOTS(c_obj);
     // L44: bool(C(-1))
     Int tmp_1 = py::len_result(py::init(c_obj.make(), -1)->snk_u_ZuZulen_Zu());
             SNK_CHECK(44); SNK_GC_WITH(tmp_1);
@@ -191,9 +191,9 @@ Any lambda_closure_7::operator()()
 
 Any lambda_closure_8::operator()()
 {
-    SNK_DEF("<lambda>", 44, Any);  SNK_ROOTS((py::stack<C>) c_obj);
+    SNK_DEF("<lambda>", 44, Any);
 
-    py::stack<C> c_obj;  SNK_KEEP(c_obj);
+    py::stack<C> c_obj;  SNK_ROOTS(c_obj);
     // L44: bool(C(-1))
     Int tmp_1 = py::len_result(py::init(c_obj.make(), -1)->snk_u_ZuZulen_Zu());
             SNK_CHECK(44); SNK_GC_WITH(tmp_1);
@@ -211,9 +211,9 @@ Any lambda_closure_9::operator()()
 
 Any lambda_closure_10::operator()()
 {
-    SNK_DEF("<lambda>", 45, Any);  SNK_ROOTS((py::stack<C>) c_obj);
+    SNK_DEF("<lambda>", 45, Any);
 
-    py::stack<C> c_obj;  SNK_KEEP(c_obj);
+    py::stack<C> c_obj;  SNK_ROOTS(c_obj);
     // L45: bool(C(0))
     Int tmp_1 = py::len_result(py::init(c_obj.make(), 0)->snk_u_ZuZulen_Zu());
             SNK_CHECK(45); SNK_GC_WITH(tmp_1);
@@ -222,9 +222,9 @@ Any lambda_closure_10::operator()()
 
 Any lambda_closure_11::operator()()
 {
-    SNK_DEF("<lambda>", 45, Any);  SNK_ROOTS((py::stack<C>) c_obj);
+    SNK_DEF("<lambda>", 45, Any);
 
-    py::stack<C> c_obj;  SNK_KEEP(c_obj);
+    py::stack<C> c_obj;  SNK_ROOTS(c_obj);
     // L45: bool(C(0))
     Int tmp_1 = py::len_result(py::init(c_obj.make(), 0)->snk_u_ZuZulen_Zu());
             SNK_CHECK(45); SNK_GC_WITH(tmp_1);
@@ -274,15 +274,16 @@ Any lambda_closure_15::operator()()
 void main()
 {
     SNK_DEF("main", 39, void);
-    SNK_ROOTS((py::stack<py::fn_object<fn<Any()>, lambda_closure_2>>) lambda_frame,
-            (py::stack<py::fn_object<fn<Any()>, lambda_closure_6>>) lambda_frame_1, (A*) a);
 
-    py::stack<py::fn_object<fn<Any()>, lambda_closure_2>> lambda_frame;  SNK_KEEP(lambda_frame);
-    py::stack<py::fn_object<fn<Any()>, lambda_closure_6>> lambda_frame_1;  SNK_KEEP(lambda_frame_1);
-    A* a = py::init(py::make<A>(), py::box(Int(-1)));  SNK_KEEP(a); SNK_CHECK_GC(40);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_2>> lambda_frame;
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_6>> lambda_frame_1;
+    A* a = py::init(py::make<A>(), py::box(Int(-1)));  SNK_CHECK(40); SNK_GC_WITH(a);
+            SNK_ROOTS(lambda_frame,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_6>>) lambda_frame_1, a);
     dynamic_special_results::attempt(py::in_frame(lambda_frame.make(lambda_closure_2{a})));
             SNK_CHECK(41);
-    dynamic_special_results::attempt(fn<Any()>::anew(lambda_closure_5{}));  SNK_CHECK_GC(42);
+    dynamic_special_results::attempt(fn<Any()>::anew(lambda_closure_5{}));
+            SNK_CHECK_GC(42); SNK_KEEP(lambda_frame_1);
     dynamic_special_results::attempt(py::in_frame(lambda_frame_1.make(lambda_closure_6{a})));
             SNK_CHECK(43);
     dynamic_special_results::attempt(fn<Any()>::anew(lambda_closure_9{}));  SNK_CHECK_GC(44);

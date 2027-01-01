@@ -57,7 +57,10 @@ inline Int COMB_SMALL_{};
 //
 // On platforms that support signed zeros, copysign(1.0, -0.0)
 // returns -1.0.
-SNK_SMALL double copysign(double x, double y);
+inline SNK_SMALL double copysign(double x, double y)
+{
+    return py::math::copysign(x, y);
+}
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

@@ -27,9 +27,9 @@ constexpr const char* snk_file_ = "arcade/__main__.py";
 // L9: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 9, void);  SNK_ROOTS((py::stack<::snk::arcade::board::Board>) board_obj);
+    SNK_DEF("main", 9, void);
 
-    py::stack<::snk::arcade::board::Board> board_obj;  SNK_KEEP(board_obj);
+    py::stack<::snk::arcade::board::Board> board_obj;  SNK_ROOTS(board_obj);
     ::snk::arcade::board::Board* b = py::init_rooted(board_obj.make());  SNK_CHECK_GC(10);
     // L11: print(rules.walk(b, [Move.RIGHT, Move.DOWN, Move.DOWN, rules.Move.RIGHT]))
     Int walk_1 = ::snk::arcade::rules::walk(b,

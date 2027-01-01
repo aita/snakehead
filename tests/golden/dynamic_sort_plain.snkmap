@@ -1,12 +1,12 @@
 snakehead-sourcemap 1
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+32 69 def len_(obj, /):
+43 70 return len(obj)
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-28 69 def len_(obj, /):
-39 70 return len(obj)
 file dynamic_sort_plain.cppm dynamic_sort_plain.py
 32 7 class Key:
 56 17 given.sort(key=lambda p: p[0], reverse=reverse)
-69 41 print([k.n for k in sorted([Key(3), Key(1), Key(2)])], sorted([[2], [1, 5], [1]]), sorted([]), sorted([4]))
+70 41 print([k.n for k in sorted([Key(3), Key(1), Key(2)])], sorted([[2], [1, 5], [1]]), sorted([]), sorted([4]))
 file dynamic_sort_plain.impl.cpp dynamic_sort_plain.py
 33 8 def __init__(self, n):
 35 9 self.n = n
@@ -25,39 +25,39 @@ f 81 110 15 pairs
 113 21 def summed(given):
 117 22 total = 0
 118 23 for at, (_, i) in enumerate(given):
-133 24 total = (total * 31 + at * i) % 1000003
-174 25 return total
-f 114 175 21 summed
-177 41 print([k.n for k in sorted([Key(3), Key(1), Key(2)])], sorted([[2], [1, 5], [1]]), sorted([]), sorted([4]))
-f 178 184 41 <lambda>
-f 187 193 41 <lambda>
-f 196 202 41 <lambda>
-f 205 211 41 <lambda>
-214 0 
-222 28 ints = [(i * 7919) % 13 - 6 for i in range(200)]
-243 29 print(sorted(ints)[::20], sorted(ints, reverse=True)[::20])
-253 30 print(summed(pairs(ints)), summed(pairs(ints, True)))
-260 31 wide = [(i * 7919) % 10007 * 10**9 for i in range(100)]
-266 32 print(sorted(wide)[:3], summed(pairs(wide)), summed(pairs(wide, True)))
-279 33 print(sorted([2**62, -(2**62), 0] * 12)[::9], sorted([2**70, 3, -(2**80), 3]), sorted([True, 0, 2, False]))
-297 34 print(sorted([1.5, -0.0, 0.0, 1e300, -2.5]), sorted([3, 1.5, 2]))
-304 35 nan = float("nan")
-306 36 print(sorted([3.0, nan, 1.0, 2.0, nan, 0.5]), sorted([1.0, nan, 0.0], reverse=True))
-310 37 text = "the quick brown fox jumps over the lazy dog \u00e9t\u00e9 \U0001f600 \uffff Z"
-313 38 words = text.split(" ")
-317 39 print(sorted(words), sorted(words, key=len), sorted(words, reverse=True)[:3])
-g 325
-326 39 print(sorted(words), sorted(words, key=len), sorted(words, reverse=True)[:3])
-335 40 print(summed(pairs(words)), summed(pairs(words, True)))
-344 41 print([k.n for k in sorted([Key(3), Key(1), Key(2)])], sorted([[2], [1, 5], [1]]), sorted([]), sorted([4]))
-362 42 print(sorted(bytes([5, 3, 200, 3] * 10))[::8], sorted([b"b", b"a", b""]))
-378 43 for bad in ([1, "a"], ["a", 1], [1.5, None], [None, 1]):
-393 44 try:
-395 45 print(sorted(bad))
-l 394 399
-401 47 print(e)
-l 400 403
-f 215 406 1 <module>
-410 0 
-g 468
-g 472
+134 24 total = (total * 31 + at * i) % 1000003
+175 25 return total
+f 114 176 21 summed
+178 41 print([k.n for k in sorted([Key(3), Key(1), Key(2)])], sorted([[2], [1, 5], [1]]), sorted([]), sorted([4]))
+f 179 185 41 <lambda>
+f 188 194 41 <lambda>
+f 197 203 41 <lambda>
+f 206 212 41 <lambda>
+215 0 
+223 28 ints = [(i * 7919) % 13 - 6 for i in range(200)]
+244 29 print(sorted(ints)[::20], sorted(ints, reverse=True)[::20])
+254 30 print(summed(pairs(ints)), summed(pairs(ints, True)))
+261 31 wide = [(i * 7919) % 10007 * 10**9 for i in range(100)]
+267 32 print(sorted(wide)[:3], summed(pairs(wide)), summed(pairs(wide, True)))
+280 33 print(sorted([2**62, -(2**62), 0] * 12)[::9], sorted([2**70, 3, -(2**80), 3]), sorted([True, 0, 2, False]))
+298 34 print(sorted([1.5, -0.0, 0.0, 1e300, -2.5]), sorted([3, 1.5, 2]))
+305 35 nan = float("nan")
+307 36 print(sorted([3.0, nan, 1.0, 2.0, nan, 0.5]), sorted([1.0, nan, 0.0], reverse=True))
+311 37 text = "the quick brown fox jumps over the lazy dog \u00e9t\u00e9 \U0001f600 \uffff Z"
+314 38 words = text.split(" ")
+318 39 print(sorted(words), sorted(words, key=len), sorted(words, reverse=True)[:3])
+g 326
+327 39 print(sorted(words), sorted(words, key=len), sorted(words, reverse=True)[:3])
+336 40 print(summed(pairs(words)), summed(pairs(words, True)))
+345 41 print([k.n for k in sorted([Key(3), Key(1), Key(2)])], sorted([[2], [1, 5], [1]]), sorted([]), sorted([4]))
+363 42 print(sorted(bytes([5, 3, 200, 3] * 10))[::8], sorted([b"b", b"a", b""]))
+379 43 for bad in ([1, "a"], ["a", 1], [1.5, None], [None, 1]):
+394 44 try:
+396 45 print(sorted(bad))
+l 395 400
+402 47 print(e)
+l 401 404
+f 216 407 1 <module>
+411 0 
+g 469
+g 473

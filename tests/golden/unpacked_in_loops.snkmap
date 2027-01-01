@@ -1,48 +1,48 @@
 snakehead-sourcemap 1
 file unpacked_in_loops.cppm unpacked_in_loops.py
 0 42 main()
-26 5 class Box:
+25 5 class Box:
 file unpacked_in_loops.impl.cpp unpacked_in_loops.py
 0 42 main()
-25 6 def __init__(self, n: int) -> None:
-27 7 self.n = n
-31 10 def pick(boxes: list[Box], i: int) -> Box:
-36 11 return Box(boxes[i].n + 1)
-f 32 39 10 pick
-42 14 def run(steps: int) -> int:
-46 15 boxes = [Box(1), Box(2), Box(3)]
-48 16 sets: list[set[int]] = [{1, 2}, {2, 3}, {3, 4}]
-49 17 total = 0
-65 18 for step in range(steps):
-80 19 a, b = sets[step % 3], sets[(step + 1) % 3]
-85 20 p, q = pick(boxes, step % 3), pick(boxes, 1)
-91 21 if step % 2 == 0:
-92 22 a |= b
-93 23 p = pick(boxes, 2)
-95 25 a ^= b
-96 26 q = pick(boxes, 0)
-98 27 for k in range(step % 4):
-104 28 x, y = Box(k), Box(step)
-107 29 x = Box(x.n + y.n)
-108 30 total += x.n
-111 31 total += len(a) + p.n * q.n
-113 32 boxes[step % 3] = p
-122 19 a, b = sets[step % 3], sets[(step + 1) % 3]
-128 20 p, q = pick(boxes, step % 3), pick(boxes, 1)
-134 21 if step % 2 == 0:
-135 22 a |= b
-136 23 p = pick(boxes, 2)
-138 25 a ^= b
-139 26 q = pick(boxes, 0)
-141 27 for k in range(step % 4):
-148 28 x, y = Box(k), Box(step)
-151 29 x = Box(x.n + y.n)
-152 30 total += x.n
-155 31 total += len(a) + p.n * q.n
-157 32 boxes[step % 3] = p
-161 33 return total
-f 43 162 14 run
-165 36 def main() -> None:
-170 37 print(run(7))
-173 38 print(run(40))
-f 166 175 36 main
+24 6 def __init__(self, n: int) -> None:
+26 7 self.n = n
+30 10 def pick(boxes: list[Box], i: int) -> Box:
+35 11 return Box(boxes[i].n + 1)
+f 31 38 10 pick
+41 14 def run(steps: int) -> int:
+45 15 boxes = [Box(1), Box(2), Box(3)]
+47 16 sets: list[set[int]] = [{1, 2}, {2, 3}, {3, 4}]
+48 17 total = 0
+64 18 for step in range(steps):
+78 19 a, b = sets[step % 3], sets[(step + 1) % 3]
+81 20 p, q = pick(boxes, step % 3), pick(boxes, 1)
+83 21 if step % 2 == 0:
+84 22 a |= b
+85 23 p = pick(boxes, 2)
+87 25 a ^= b
+88 26 q = pick(boxes, 0)
+91 27 for k in range(step % 4):
+97 28 x, y = Box(k), Box(step)
+99 29 x = Box(x.n + y.n)
+100 30 total += x.n
+103 31 total += len(a) + p.n * q.n
+105 32 boxes[step % 3] = p
+112 19 a, b = sets[step % 3], sets[(step + 1) % 3]
+115 20 p, q = pick(boxes, step % 3), pick(boxes, 1)
+118 21 if step % 2 == 0:
+119 22 a |= b
+120 23 p = pick(boxes, 2)
+122 25 a ^= b
+123 26 q = pick(boxes, 0)
+126 27 for k in range(step % 4):
+133 28 x, y = Box(k), Box(step)
+135 29 x = Box(x.n + y.n)
+136 30 total += x.n
+139 31 total += len(a) + p.n * q.n
+141 32 boxes[step % 3] = p
+145 33 return total
+f 42 146 14 run
+149 36 def main() -> None:
+154 37 print(run(7))
+157 38 print(run(40))
+f 150 159 36 main

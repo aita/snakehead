@@ -117,15 +117,15 @@ void read(::snk::mmap::mmap* m, list<str> out_, Int at)
 void written(::snk::mmap::mmap* m, Int n)
 {
     SNK_DEF("written", 23, void);
-    SNK_ROOTS(m, n, (py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj,
-            (list<::snk::threading::Thread*>) comp,
-            (fn<void(::snk::snakehead_memoryview::memoryview*, Int)>) function,
-            (::snk::snakehead_memoryview::memoryview*) _part_1, (fn<void()>) _call2_1,
-            (list<::snk::threading::Thread*>) threads, (::snk::threading::Thread*) t,
-            (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
-            (list<bool>) comp_2, (::snk::snakehead_memoryview::memoryview*) self_1, (bytes) tmp_1);
 
-    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;  SNK_KEEP(memoryview_obj);
+    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;
+            SNK_ROOTS(m, n, memoryview_obj, (list<::snk::threading::Thread*>) comp,
+                    (fn<void(::snk::snakehead_memoryview::memoryview*, Int)>) function,
+                    (::snk::snakehead_memoryview::memoryview*) _part_1, (fn<void()>) _call2_1,
+                    (list<::snk::threading::Thread*>) threads, (::snk::threading::Thread*) t,
+                    (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
+                    (list<bool>) comp_2, (::snk::snakehead_memoryview::memoryview*) self_1,
+                    (bytes) tmp_1);
     ::snk::snakehead_memoryview::memoryview* whole =
             py::init_rooted(memoryview_obj.make(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,

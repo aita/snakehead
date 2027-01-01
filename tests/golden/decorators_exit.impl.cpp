@@ -174,20 +174,21 @@ SNK_SMALL bool none(Any a)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Plain>) plain_obj, (py::stack<Plain>) plain_obj_1,
-            (py::stack<Logged>) logged_obj, (py::stack<Logged>) logged_obj_1,
-            (py::stack<Typed>) typed_obj, (Int) r_1, (py::shadow::ErasedWide) held_3, (Int) r_2,
-            (Int) r_3, (Int) snk_u_1, (list<bool>) comp, (py::shadow::ErasedWide) held_7, (Any) x);
 
-    py::stack<Plain> plain_obj;  SNK_KEEP(plain_obj);
-    py::stack<Plain> plain_obj_1;  SNK_KEEP(plain_obj_1);
-    py::stack<Logged> logged_obj;  SNK_KEEP(logged_obj);
-    py::stack<Logged> logged_obj_1;  SNK_KEEP(logged_obj_1);
-    py::stack<Typed> typed_obj;  SNK_KEEP(typed_obj);
+    py::stack<Plain> plain_obj;
+    py::stack<Plain> plain_obj_1;
+    py::stack<Logged> logged_obj;
+    py::stack<Logged> logged_obj_1;
+    py::stack<Typed> typed_obj;
 
     decorators_exit::kept = py::stored_global<list<Any>>(list<Any>::to_fill());
+            SNK_ROOTS((py::stack<Plain>) plain_obj, (py::stack<Plain>) plain_obj_1,
+                    (py::stack<Logged>) logged_obj, (py::stack<Logged>) logged_obj_1,
+                    (py::stack<Typed>) typed_obj, (Int) r_1, (py::shadow::ErasedWide) held_3,
+                    (Int) r_2, (Int) r_3, (Int) snk_u_1, (list<bool>) comp,
+                    (py::shadow::ErasedWide) held_7, (Any) x);
 
-    {
+    {  SNK_KEEP(plain_obj);
         auto&& held = plain_obj.make();  SNK_GC();
 
         SNK_WITH(held, 72, Int r_1) {
@@ -203,7 +204,7 @@ void snk_h_top()
             decorators_exit::cm = cm_i_1;
             decorators_exit::snk_h_set_cm = true;
             SNK_TRY {
-                {
+                {  SNK_KEEP(plain_obj_1);
                     auto&& held_2 = plain_obj_1.make();
                     SNK_WITH(held_2, 76, Int) {
                         // L77: raise ValueError("no", cm)
@@ -228,7 +229,7 @@ void snk_h_top()
         } SNK_END_WITH
     }
             SNK_PASS();
-    {
+    {  SNK_KEEP(logged_obj);
         auto&& held_4 = logged_obj.make();  SNK_GC();
         SNK_WITH(held_4, 82, Int r_2) {
                     SNK_KEEP(r_2);
@@ -238,7 +239,7 @@ void snk_h_top()
     }
             SNK_PASS();
     SNK_TRY {
-        {
+        {  SNK_KEEP(logged_obj_1);
             auto&& held_5 = logged_obj_1.make();  SNK_GC();
             SNK_WITH(held_5, 85, Int) {
                 // L86: raise ValueError(1)
@@ -251,7 +252,7 @@ void snk_h_top()
         str tmp_2 = py::exception_str(e);  SNK_CHECK(88); SNK_GC_WITH(tmp_2);
         py::print(tmp_2);  SNK_CHECK_GC(88);
     } SNK_END_TRY
-    {
+    {  SNK_KEEP(typed_obj);
         auto&& held_6 = typed_obj.make();  SNK_GC();
         SNK_WITH(held_6, 89, Int r_3) {
                     SNK_KEEP(r_3);

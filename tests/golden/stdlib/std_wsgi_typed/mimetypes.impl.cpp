@@ -406,7 +406,8 @@ void MimeTypes::readfp(::snk::io::TextIOBase* fp, bool strict)
 {
     SNK_LIB_FRAME(void);
 
-    str line;  SNK_ROOTS_IN(py::ctx(), this, fp, line, (py::shadow::ErasedWide) held, (str) suff);
+    str line;
+            SNK_ROOTS_IN(py::ctx(), this, fp, line, (str) type_, (list<str>) suffixes, (str) suff);
     // L487: while line := fp.readline():
     //           words = line.split()
     //           for i in range(len(words)):
@@ -428,56 +429,33 @@ void MimeTypes::readfp(::snk::io::TextIOBase* fp, bool strict)
         //           if words[i][0] == '#':
         //               del words[i:]
         //               break
-        Int i_from_1 = Int(0);
-        Int i_to_1 = words.size_asked(words_own_1);
-        std::int64_t i_a_1 = 0;
-        std::int64_t i_b_1 = 0;
-        bool i_cut_1 = false;
-        py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-        if (i_cut_1) {
-            py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-            Int i_big_1;
-            for (; i_range_1.next(i_big_1); ) {
-                // L490: if words[i][0] == '#':
-                //           del words[i:]
-                //           break
-                str item_1{};
-                SNK_REQUIRE(words.item_asked(words_own_1, i_big_1, item_1), 490);
-                char32_t code_1{};
-                SNK_REQUIRE(item_1.code(0, code_1), 490);
-                if (code_1 == U'#') {
-                    words.erase_slice(i_big_1, nullptr);  SNK_CHECK(491);
-                    break;
-                }
-            }
-        } else {
-            for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-                // L490: if words[i][0] == '#':
-                //           del words[i:]
-                //           break
-                str item_2{};
-                SNK_REQUIRE(words.item_asked(words_own_1, i, item_2), 490);
-                char32_t code_2{};
-                SNK_REQUIRE(item_2.code(0, code_2), 490);
-                if (code_2 == U'#') {
-                    words.erase_slice(i, nullptr);  SNK_CHECK(491);
-                    break;
-                }
+        std::int64_t i_stop_1 = words.size_asked(words_own_1).value();
+        for (std::int64_t i = 0; i < i_stop_1; i++) {
+            // L490: if words[i][0] == '#':
+            //           del words[i:]
+            //           break
+            str item_1{};
+            SNK_REQUIRE(words.item_asked(words_own_1, i, item_1), 490);
+            char32_t code_1{};
+            SNK_REQUIRE(item_1.code(0, code_1), 490);
+            if (code_1 == U'#') {
+                words.erase_slice(i, nullptr);  SNK_CHECK(491);
+                break;
             }
         }
         if (py::len(words) == 0) {
             continue;
         }
         // L495: type, suffixes = words[0], words[1:]
-        str item_3{};
-        SNK_REQUIRE(words.item(0, item_3), 495);
-        auto held = std::pair<str, list<str>>{item_3,
-                words.slice(1, py::int_constant<std::int64_t{9223372036854775807}>())};
-                SNK_KEEP(held);
-        auto& [type_, suffixes] = held;
+        str item_2{};
+        SNK_REQUIRE(words.item(0, item_2), 495);
+        str type_ = item_2;  SNK_KEEP(type_);
+        list<str> suffixes = words.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
+                SNK_KEEP(suffixes);
         for (str suff : suffixes) {  SNK_KEEP(suff);
             add_type(type_, "." + suff, strict);  SNK_CHECK(497);
         }
+                SNK_DROP(suffixes, type_);
     }
 }
 

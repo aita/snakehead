@@ -597,6 +597,7 @@ export namespace snk::dynamic_nested_generators {
 
 // L7: def inner(m):
 struct inner_closure_0 {
+    static constexpr bool made_anew = true;
     Iterator<Int>* operator()(Int m);
 
     void trace_fields(py::Tracer&) const;
@@ -619,6 +620,7 @@ std::tuple<str, list<str>, str> captured(list<str> words, str sep);
 
 // L52: def gen(x):
 struct gen_closure_2 {
+    static constexpr bool made_anew = true;
     Iterator<std::variant<double, Int, str, std::monostate>>* operator()(
             std::variant<double, Int, str, std::monostate> x);
 
@@ -632,6 +634,7 @@ std::tuple<list<std::variant<double, Int, str, std::monostate>>,
 
 // L60: def gen():
 struct gen_closure_3 {
+    static constexpr bool made_anew = true;
     Generator<Any, Any, Any>* operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -642,6 +645,7 @@ list<str> mixed();
 
 // L69: def gen(n):
 struct gen_closure_4 {
+    static constexpr bool made_anew = true;
     Generator<Any, Any, Any>* operator()(Any n);
 
     void trace_fields(py::Tracer&) const;
@@ -663,6 +667,7 @@ std::tuple<Int, Int, std::variant<Int, str>> closed(list<Int> log);
 
 // L98: def gen():
 struct gen_closure_6 {
+    static constexpr bool made_anew = true;
     Iterator<Int>* operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -673,6 +678,7 @@ Any thrown();
 
 // L109: def gen(n):
 struct gen_closure_7 {
+    static constexpr bool made_anew = true;
     Generator<Any, Any, Any>* operator()(Int n);
 
     void trace_fields(py::Tracer&) const;
@@ -702,6 +708,7 @@ fn<Iterator<std::pair<Int, str>>*()> given_away(Int n);
 
 // L130: def gen(q):
 struct gen_closure_10 {
+    static constexpr bool made_anew = true;
     Generator<Any, Any, Any>* operator()(Any q);
 
     void trace_fields(py::Tracer&) const;
@@ -712,6 +719,7 @@ Int unused();
 
 // L138: def inner(k):
 struct inner_closure_11 {
+    static constexpr bool made_anew = true;
     Iterator<Int>* operator()(Int k);
 
     void trace_fields(py::Tracer&) const;
@@ -719,6 +727,7 @@ struct inner_closure_11 {
 
 // L137: def outer(m):
 struct outer_closure_12 {
+    static constexpr bool made_anew = true;
     Iterator<Int>* operator()(Int m);
 
     void trace_fields(py::Tracer&) const;
@@ -729,6 +738,7 @@ Int inside(Int n);
 
 // L150: def powers(k):
 struct powers_closure_13 {
+    static constexpr bool made_anew = true;
     Iterator<Int>* operator()(Int k);
 
     void trace_fields(py::Tracer&) const;

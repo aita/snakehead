@@ -34,29 +34,29 @@ constexpr const char* snk_file_ = "std_compression_big_ints.py";
 void one(Int k, Int n)
 {
     SNK_DEF("one", 8, void);
-    SNK_ROOTS(k, n, (py::stack<::snk::_lzma::LZMADecompressor>) lzmadecompressor_obj,
-            (py::stack<::snk::_lzma::LZMADecompressor>) lzmadecompressor_obj_1,
-            (py::stack<::snk::_zstd::ZstdDecompressor>) zstddecompressor_obj,
-            (py::stack<::snk::_zstd::ZstdCompressor>) zstdcompressor_obj,
-            (py::stack<::snk::_zstd::ZstdDict>) zstddict_obj, (bytes) packed, (list<bytes>) samples,
-            (::snk::_lzma::LZMADecompressor*) self_1, (bytes) decompress_1, (bytes) decompress_2);
 
-    py::stack<::snk::_lzma::LZMADecompressor> lzmadecompressor_obj;  SNK_KEEP(lzmadecompressor_obj);
+    py::stack<::snk::_lzma::LZMADecompressor> lzmadecompressor_obj;
     py::stack<::snk::_lzma::LZMADecompressor> lzmadecompressor_obj_1;
-            SNK_KEEP(lzmadecompressor_obj_1);
-    py::stack<::snk::_zstd::ZstdDecompressor> zstddecompressor_obj;  SNK_KEEP(zstddecompressor_obj);
-    py::stack<::snk::_zstd::ZstdCompressor> zstdcompressor_obj;  SNK_KEEP(zstdcompressor_obj);
-    py::stack<::snk::_zstd::ZstdDict> zstddict_obj;  SNK_KEEP(zstddict_obj);
+    py::stack<::snk::_zstd::ZstdDecompressor> zstddecompressor_obj;
+    py::stack<::snk::_zstd::ZstdCompressor> zstdcompressor_obj;
+    py::stack<::snk::_zstd::ZstdDict> zstddict_obj;
+            SNK_ROOTS(k, n, (py::stack<::snk::_lzma::LZMADecompressor>) lzmadecompressor_obj,
+                    (py::stack<::snk::_lzma::LZMADecompressor>) lzmadecompressor_obj_1,
+                    (py::stack<::snk::_zstd::ZstdDecompressor>) zstddecompressor_obj,
+                    (py::stack<::snk::_zstd::ZstdCompressor>) zstdcompressor_obj,
+                    (py::stack<::snk::_zstd::ZstdDict>) zstddict_obj, (bytes) packed,
+                    (list<bytes>) samples, (::snk::_lzma::LZMADecompressor*) self_1,
+                    (bytes) decompress_1, (bytes) decompress_2);
     bytes packed = ::snk::_zstd::compress(py::bytes_literal<"abc">() * 100,
             Optional<Int>{py::nothing}, Optional<dict<Int, Int>>{py::nothing}, Any());
             SNK_KEEP(packed); SNK_CHECK_GC(9);
     list<bytes> samples = list<bytes>{py::bytes_literal<"abc">() * 100} * 20;
             SNK_KEEP(samples); SNK_GC();
-    if (k == 0) {
+    if (k == 0) {  SNK_KEEP(lzmadecompressor_obj);
         py::init_rooted(lzmadecompressor_obj.make(),
                 ::snk::_lzma::snk_h_default_LZZMADecompressorZd_ZuZuinit_ZuZd_format,
                 Optional<Int>{py::some, n}, Optional<list<Any>>{py::nothing});  SNK_CHECK_GC(13);
-    } else if (k == 1) {
+    } else if (k == 1) {  SNK_KEEP(lzmadecompressor_obj_1);
         // L15: print(len(lzma.LZMADecompressor().decompress(lzma.compress(b"abc"), n)))
         ::snk::_lzma::LZMADecompressor* lzmadecompressor_1 =
                 py::init_rooted(lzmadecompressor_obj_1.make(),
@@ -69,7 +69,7 @@ void one(Int k, Int n)
         bytes decompress_1 = self_1->decompress(compress_1, n);
                 SNK_KEEP(decompress_1); SNK_DROP(self_1); SNK_CHECK(15);
         py::print(py::len(decompress_1));  SNK_DROP(decompress_1); SNK_GC();
-    } else if (k == 2) {
+    } else if (k == 2) {  SNK_KEEP(zstddecompressor_obj);
         // L17: print(len(zstd.ZstdDecompressor().decompress(packed, n)))
         ::snk::_zstd::ZstdDecompressor* zstddecompressor_1 =
                 py::init_rooted(zstddecompressor_obj.make(), Any(),
@@ -77,7 +77,7 @@ void one(Int k, Int n)
         bytes decompress_2 = zstddecompressor_1->decompress(packed, n);
                 SNK_KEEP(decompress_2); SNK_CHECK(17);
         py::print(py::len(decompress_2));  SNK_DROP(decompress_2); SNK_GC();
-    } else if (k == 3) {
+    } else if (k == 3) {  SNK_KEEP(zstdcompressor_obj);
         // L19: zstd.ZstdCompressor().set_pledged_input_size(n)
         ::snk::_zstd::ZstdCompressor* zstdcompressor_1 =
                 py::init_rooted(zstdcompressor_obj.make(), Optional<Int>{py::nothing},
@@ -85,7 +85,7 @@ void one(Int k, Int n)
         zstdcompressor_1->set_pledged_input_size(Optional<Int>{py::some, n});  SNK_CHECK(19);
     } else if (k == 4) {
         ::snk::_zstd::train_dict(py::iter_list(samples), n);  SNK_CHECK_GC(21);
-    } else {
+    } else {  SNK_KEEP(zstddict_obj);
         // L23: zstd.finalize_dict(zstd.ZstdDict(b"x" * 100, is_raw=True), samples, n, 1)
         ::snk::_zstd::ZstdDict* zstddict_1 =
                 py::init_rooted(zstddict_obj.make(), py::bytes_literal<"x">() * 100, true);

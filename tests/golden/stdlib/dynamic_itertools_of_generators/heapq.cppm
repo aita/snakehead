@@ -522,27 +522,8 @@ template <class T> list<T> _sorted_entries(list<Int> h, list<T> values, list<Int
         comp_2.append(tmp_1);
     }
     list<double> rank = comp_2;  SNK_KEEP(rank); SNK_DROP(comp_2);
-    // L169: for r in range(len(ranked)):
-    //           rank[ranked[r]] = float(r)
-    Int r_from_1 = Int(0);
-    Int r_to_1 = py::len(ranked);
-    std::int64_t r_a_1 = 0;
-    std::int64_t r_b_1 = 0;
-    bool r_cut_1 = false;
-    py::range_bounds(r_from_1, r_to_1, 1, r_a_1, r_b_1, nullptr, &r_cut_1);
-    if (r_cut_1) {
-        py::RangeLoop<true> r_range_1 = py::RangeLoop<true>(r_from_1, r_to_1, 1);
-        Int r_big_1;
-        for (; r_range_1.next(r_big_1); ) {
-            // L170: rank[ranked[r]] = float(r)
-            double value_1{};
-            SNK_REQUIRE(py::to_float(r_big_1, value_1), 170);
-            SNK_REQUIRE(rank.put(ranked.unchecked(r_big_1.value()), value_1), 170);
-        }
-    } else {
-        for (std::int64_t r = r_a_1; r < r_b_1; r++) {
-            SNK_REQUIRE(rank.put(ranked.unchecked(r), static_cast<double>(r)), 170);
-        }
+    for (std::int64_t r = 0; r < py::len(ranked).value(); r++) {
+        SNK_REQUIRE(rank.put(ranked.unchecked(r), static_cast<double>(r)), 170);
     }
             SNK_DROP(ranked);
     list<Int> comp_3 = list<Int>::with_room(py::room_of(h));

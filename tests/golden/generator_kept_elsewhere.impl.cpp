@@ -572,8 +572,8 @@ list<Int> by_enumerate()
     Iterator<Int>* keeper_1 = k->keeper();  SNK_CHECK(111); SNK_GC_WITH(keeper_1);
     Iterator<Int>* generator_1 = keeper_1;  SNK_KEEP(generator_1);
     while (generator_1->next(counted111_16)) {  SNK_KEEP(counted111_16); SNK_GC_POLL(111);
-        auto held = std::pair<Int, Int>{count111_16, counted111_16};
-        auto& [i, x] = held;
+        Int i = count111_16;
+        Int x = counted111_16;
         count111_16 += 1;  SNK_KEEP(count111_16);
         if (i == 1) {
             break;

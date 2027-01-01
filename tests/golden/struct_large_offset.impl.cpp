@@ -94,13 +94,13 @@ void tried(bytes b, Int o)
 void main()
 {
     SNK_DEF("main", 19, void);
-    SNK_ROOTS((py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj,
-            (py::shadow::ErasedWide) held, (Int) o, (bytes) tmp_1, (bytes) tmp_2, (bytes) tmp_3,
-            (py::shadow::ErasedWide) held_2, (bytes) b, (bytearray) data,
-            (py::shadow::ErasedWide) held_3, (str) code,
-            (::snk::snakehead_memoryview::memoryview*) v);
 
-    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;  SNK_KEEP(memoryview_obj);
+    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;
+            SNK_ROOTS((py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj,
+                    (py::shadow::ErasedWide) held, (Int) o, (bytes) tmp_1, (bytes) tmp_2,
+                    (bytes) tmp_3, (py::shadow::ErasedWide) held_2, (bytes) b, (bytearray) data,
+                    (py::shadow::ErasedWide) held_3, (str) code,
+                    (::snk::snakehead_memoryview::memoryview*) v);
     {
         auto&& held = list<Int>{2147483646, 2147483645, 2147483640, 1073741824};  SNK_KEEP(held);
         for (Int o : held) {  SNK_KEEP(o); SNK_GC_POLL(20);
@@ -120,7 +120,7 @@ void main()
     bytearray data = bytearray::of_count(16);  SNK_KEEP(data); SNK_CHECK_GC(23);
     {
         auto&& held_3 = str("bhilqBHILQ").each_char();  SNK_KEEP(held_3); SNK_GC();
-        for (str code : held_3) {  SNK_KEEP(code); SNK_GC_POLL(24);
+        for (str code : held_3) {  SNK_KEEP(code); SNK_GC_POLL(24); SNK_KEEP(memoryview_obj);
             // L25: v = memoryview(data).cast(code)
             ::snk::snakehead_memoryview::memoryview* memoryview_1 =
                     py::init_rooted(memoryview_obj.make(),

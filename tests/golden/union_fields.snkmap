@@ -37,8 +37,8 @@ f 141 160 62 deep
 163 66 print(f(A(1, "")), f(B(2, 1)), f(C(5)), pick(3).line, pick(4).line * 10)
 198 67 pl = Plain(9)
 201 68 pl.kids += [A(4, "x"), Plain(8)]
-207 69 many(A(7, ""), D("dd", None), pl)
-215 70 many(None, A(1, ""), Plain(3))
-222 71 print(deep(D("a", A(6, ""))), deep(D("a", D("in", None))), deep(D("a", None)))
-f 164 236 1 <module>
-240 66 print(f(A(1, "")), f(B(2, 1)), f(C(5)), pick(3).line, pick(4).line * 10)
+208 69 many(A(7, ""), D("dd", None), pl)
+216 70 many(None, A(1, ""), Plain(3))
+223 71 print(deep(D("a", A(6, ""))), deep(D("a", D("in", None))), deep(D("a", None)))
+f 164 237 1 <module>
+241 66 print(f(A(1, "")), f(B(2, 1)), f(C(5)), pick(3).line, pick(4).line * 10)

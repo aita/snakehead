@@ -30,18 +30,6 @@ SNK_SMALL Vec Vec::scaled(double k) const
     return {this->x * k, this->y * k};
 }
 
-// L21: def dot(a: Vec, b: Vec) -> float:
-SNK_SMALL double dot(const Vec& a, const Vec& b)
-{
-    return a.x * b.x + a.y * b.y;
-}
-
-// L25: def is_zero(v: Vec) -> bool:
-SNK_SMALL bool is_zero(const Vec& v)
-{
-    return py::abs(v.x) < EPSILON_ && py::abs(v.y) < EPSILON_;
-}
-
 // ---- The classes' tables: for the collector and for reflection ----
 
 void Vec::trace_fields(py::Tracer& t) const

@@ -308,8 +308,8 @@ void snk_h_top()
     generator_over_enum::pairs* pairs_2 = py::make<generator_over_enum::pairs>();
             SNK_KEEP(pairs_2);
     while (pairs_2->snk_h_next(counted43_17)) {  SNK_KEEP(counted43_17); SNK_GC_POLL(43);
-        auto held = std::pair<Int, std::pair<Color, Int>>{count43_17, counted43_17};
-        auto& [unpacked43, unpacked43_2] = held;
+        Int unpacked43 = count43_17;
+        std::pair<Color, Int> unpacked43_2 = counted43_17;
         generator_over_enum::i = py::stored_global<Int>(unpacked43);
         generator_over_enum::snk_h_set_i = true;
         // L43: for i, (c, n) in enumerate(pairs()):

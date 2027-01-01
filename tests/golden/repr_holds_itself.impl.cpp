@@ -9,7 +9,6 @@
 //         (...).
 module;
 
-#include <utility>
 #include "snakehead/check.hpp"
 
 module repr_holds_itself;
@@ -130,18 +129,15 @@ str InTuple::repr_()
 void main()
 {
     SNK_DEF("main", 38, void);
-    SNK_ROOTS((py::stack<InList>) inlist_obj, (InList*) inlist_1, (py::shadow::ErasedWide) held,
-            (list<InList*>) print_arg1, (list<list<InList*>>) print_arg0, (str) print_text0,
-            (InDict*) d, (dict<str, InDict*>) print_arg1_3, (Nested*) n,
-            (list<list<Nested*>>) print_arg1_4, (InTuple*) t, (tuple_of<InTuple*>) print_arg1_5);
 
-    py::stack<InList> inlist_obj;  SNK_KEEP(inlist_obj);
-    // L39: a, b = InList(1), InList(2)
-    InList* inlist_1 = py::init_rooted(py::make<InList>(), 1);  SNK_KEEP(inlist_1); SNK_CHECK(39);
-    InList* inlist_2 = py::init_rooted(py::make<InList>(), 2);  SNK_CHECK(39);
-    auto held = std::pair<InList*, InList*>{inlist_1, inlist_2};
-            SNK_KEEP(held); SNK_DROP(inlist_1);
-    auto& [a, b] = held;
+    py::stack<InList> inlist_obj;
+            SNK_ROOTS((py::stack<InList>) inlist_obj, (InList*) a, (InList*) b,
+                    (list<InList*>) print_arg1, (list<list<InList*>>) print_arg0, (str) print_text0,
+                    (InDict*) d, (dict<str, InDict*>) print_arg1_3, (Nested*) n,
+                    (list<list<Nested*>>) print_arg1_4, (InTuple*) t,
+                    (tuple_of<InTuple*>) print_arg1_5);
+    InList* a = py::init_rooted(py::make<InList>(), 1);  SNK_KEEP(a); SNK_CHECK(39);
+    InList* b = py::init_rooted(py::make<InList>(), 2);  SNK_KEEP(b); SNK_CHECK(39);
     a->items.append(a);
     a->items.append(b);
     b->items.append(a);
@@ -149,10 +145,11 @@ void main()
     list<InList*> print_arg1 = a->items;  SNK_KEEP(print_arg1);
     py::print_in_turn(py::text_of(a), print_arg1);  SNK_DROP(print_arg1); SNK_CHECK_GC(43);
     // L44: print(b)
-    str _str_1 = b->str_();  SNK_CHECK(44);
+    str _str_1 = b->str_();  SNK_DROP(b); SNK_CHECK(44);
     py::print(_str_1);  SNK_CHECK_GC(44);
     // L45: print([a.items, a.items], InList(3))
-    list<list<InList*>> print_arg0{a->items, a->items};  SNK_KEEP(print_arg0);
+    list<list<InList*>> print_arg0{a->items, a->items};
+            SNK_KEEP(print_arg0); SNK_DROP(a); SNK_KEEP(inlist_obj);
     InList* print_arg1_2 = py::init_rooted(inlist_obj.make(), 3);  SNK_CHECK_GC(45);
     // L45: print([a.items, a.items], InList(3))
     str value_1 = py::format(print_arg0);

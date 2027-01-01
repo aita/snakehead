@@ -106,6 +106,7 @@ SNK_SMALL Any bad_not(Any x, Any c);
 
 // L46: lambda object, context, maxlevels, level:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any object, Any context, Any maxlevels, Any level);
 
     void trace_fields(py::Tracer&) const;

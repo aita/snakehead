@@ -30,12 +30,12 @@ constexpr const char* snk_file_ = "std_struct_dynamic.py";
 void t0()
 {
     SNK_DEF("t0", 9, void);
-    SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (bytearray) part_struct_out,
-            (bytes) b, (Any) snk_u, (Int) attribute_value_7, (str) print_arg0, (bytearray) buf,
-            (str) print_arg0_2, (std::tuple<Int>) part_struct_struct_3, (std::tuple<Int>) x,
-            (Iterator<std::tuple<Int>>*) generator_1);
 
-    py::stack<::snk::struct_::Struct> struct_obj;  SNK_KEEP(struct_obj);
+    py::stack<::snk::struct_::Struct> struct_obj;
+            SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (bytearray) part_struct_out,
+                    (bytes) b, (Any) snk_u, (Int) attribute_value_7, (str) print_arg0,
+                    (bytearray) buf, (str) print_arg0_2, (std::tuple<Int>) part_struct_struct_3,
+                    (std::tuple<Int>) x, (Iterator<std::tuple<Int>>*) generator_1);
     SNK_TRY {
         // L11: b = struct.pack('b', 0)
         bytearray part_struct_out = bytearray::of_count(1);
@@ -51,7 +51,7 @@ void t0()
         Int part_struct_at = ::snk::struct_::_exact(py::len(part_struct_buffer), 1);  SNK_CHECK(13);
         std::tuple<Int> part_struct_struct_2 =
                 std::tuple<Int>{py::structs::read_int(part_struct_buffer, part_struct_at, 1, true)};
-        py::print(part_struct_struct_2);  SNK_CHECK_GC(13);
+        py::print(part_struct_struct_2);  SNK_CHECK_GC(13); SNK_KEEP(struct_obj);
         ::snk::struct_::Struct* s = py::init_rooted(struct_obj.make(),
                 std::variant<bytes, str>{std::in_place_index<1>, "b"});  SNK_CHECK_GC(14);
         // L15: print(s.unpack(b), s.size, struct.calcsize('b'))
@@ -187,20 +187,21 @@ void t0()
 void t1()
 {
     SNK_DEF("t1", 35, void);
-    SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (bytearray) part_struct_out,
-            (bytes) b, (bytes) part_struct_buffer, (Int) part_struct_at, (Int) tmp_1, (bytes) tmp_2,
-            (bytes) tmp_3, (Any) snk_u, (Int) attribute_value_7, (str) print_arg0, (bytearray) buf,
-            (bytearray) part_struct_buffer_2, (str) print_arg0_2, (bytearray) part_struct_buffer_3,
-            (Int) tmp_5, (bytes) tmp_6, (bytes) tmp_7,
-            (std::tuple<Int, bytes, bytes, bytes>) part_struct_struct_3,
-            (std::tuple<Int, bytes, bytes, bytes>) x, (bytes) part_struct_buffer_4,
-            (list<std::tuple<Int, bytes, bytes, bytes>>) part_struct_all,
-            (Int) part_struct_record_from_1, (Int) part_struct_record_to_1,
-            (py::RangeLoop<true>) part_struct_record_range_1, (Int) part_struct_record_big_1,
-            (Int) tmp_11, (bytes) tmp_12, (bytes) tmp_13,
-            (Iterator<std::tuple<Int, bytes, bytes, bytes>>*) generator_1);
 
-    py::stack<::snk::struct_::Struct> struct_obj;  SNK_KEEP(struct_obj);
+    py::stack<::snk::struct_::Struct> struct_obj;
+            SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (bytearray) part_struct_out,
+                    (bytes) b, (bytes) part_struct_buffer, (Int) part_struct_at, (Int) tmp_1,
+                    (bytes) tmp_2, (bytes) tmp_3, (Any) snk_u, (Int) attribute_value_7,
+                    (str) print_arg0, (bytearray) buf, (bytearray) part_struct_buffer_2,
+                    (str) print_arg0_2, (bytearray) part_struct_buffer_3, (Int) tmp_5,
+                    (bytes) tmp_6, (bytes) tmp_7,
+                    (std::tuple<Int, bytes, bytes, bytes>) part_struct_struct_3,
+                    (std::tuple<Int, bytes, bytes, bytes>) x, (bytes) part_struct_buffer_4,
+                    (list<std::tuple<Int, bytes, bytes, bytes>>) part_struct_all,
+                    (Int) part_struct_record_from_1, (Int) part_struct_record_to_1,
+                    (py::RangeLoop<true>) part_struct_record_range_1,
+                    (Int) part_struct_record_big_1, (Int) tmp_11, (bytes) tmp_12, (bytes) tmp_13,
+                    (Iterator<std::tuple<Int, bytes, bytes, bytes>>*) generator_1);
     SNK_TRY {
         // L37: b = struct.pack('<l3s 1cs', 2147483647, b'', b"a", b'XE')
         bytearray part_struct_out = bytearray::of_count(9);
@@ -230,7 +231,7 @@ void t1()
         std::tuple<Int, bytes, bytes, bytes> part_struct_struct_2 =
                 std::tuple<Int, bytes, bytes, bytes>{tmp_1, tmp_2, tmp_3, tmp_4};
                 SNK_DROP(tmp_2, tmp_3);
-        py::print(part_struct_struct_2);  SNK_CHECK_GC(39);
+        py::print(part_struct_struct_2);  SNK_CHECK_GC(39); SNK_KEEP(struct_obj);
         ::snk::struct_::Struct* s = py::init_rooted(struct_obj.make(),
                 std::variant<bytes, str>{std::in_place_index<1>, "<l3s 1cs"});  SNK_CHECK_GC(40);
         // L41: print(s.unpack(b), s.size, struct.calcsize('<l3s 1cs'))
@@ -388,17 +389,19 @@ void t1()
 void t2()
 {
     SNK_DEF("t2", 61, void);
-    SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (bytearray) part_struct_out,
-            (bytes) b, (Int) part_struct_at, (Int) tmp_1, (Int) tmp_2, (Any) snk_u,
-            (Int) attribute_value_8, (str) print_arg0, (list<Int>) comp, (bytearray) buf,
-            (bytearray) part_struct_buffer_2, (str) print_arg0_2, (Int) tmp_4, (Int) tmp_5,
-            (std::tuple<Int, Int, bytes>) part_struct_struct_4, (std::tuple<Int, Int, bytes>) x,
-            (bytes) part_struct_buffer_4, (list<std::tuple<Int, Int, bytes>>) part_struct_all,
-            (Int) part_struct_record_from_1, (Int) part_struct_record_to_1,
-            (py::RangeLoop<true>) part_struct_record_range_1, (Int) part_struct_record_big_1,
-            (Int) tmp_9, (Int) tmp_10, (Iterator<std::tuple<Int, Int, bytes>>*) generator_1);
 
-    py::stack<::snk::struct_::Struct> struct_obj;  SNK_KEEP(struct_obj);
+    py::stack<::snk::struct_::Struct> struct_obj;
+            SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (bytearray) part_struct_out,
+                    (bytes) b, (Int) part_struct_at, (Int) tmp_1, (Int) tmp_2, (Any) snk_u,
+                    (Int) attribute_value_8, (str) print_arg0, (list<Int>) comp, (bytearray) buf,
+                    (bytearray) part_struct_buffer_2, (str) print_arg0_2, (Int) tmp_4, (Int) tmp_5,
+                    (std::tuple<Int, Int, bytes>) part_struct_struct_4,
+                    (std::tuple<Int, Int, bytes>) x, (bytes) part_struct_buffer_4,
+                    (list<std::tuple<Int, Int, bytes>>) part_struct_all,
+                    (Int) part_struct_record_from_1, (Int) part_struct_record_to_1,
+                    (py::RangeLoop<true>) part_struct_record_range_1,
+                    (Int) part_struct_record_big_1, (Int) tmp_9, (Int) tmp_10,
+                    (Iterator<std::tuple<Int, Int, bytes>>*) generator_1);
     SNK_TRY {
         // L63: b = struct.pack('<1lqs0Q', -42889869, 0, b'U\x89\xf5\x9e\x9b\xd0')
         std::int64_t part_struct_value1 = -42889869;
@@ -427,7 +430,7 @@ void t2()
                 SNK_GC_WITH(tmp_3);
         std::tuple<Int, Int, bytes> part_struct_struct_2 =
                 std::tuple<Int, Int, bytes>{tmp_1, tmp_2, tmp_3};
-        py::print(part_struct_struct_2);  SNK_CHECK_GC(65);
+        py::print(part_struct_struct_2);  SNK_CHECK_GC(65); SNK_KEEP(struct_obj);
         ::snk::struct_::Struct* s = py::init_rooted(struct_obj.make(),
                 std::variant<bytes, str>{std::in_place_index<1>, "<1lqs0Q"});  SNK_CHECK_GC(66);
         // L67: print(s.unpack(b), s.size, struct.calcsize('<1lqs0Q'))
@@ -591,17 +594,19 @@ void t2()
 void t3()
 {
     SNK_DEF("t3", 87, void);
-    SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (bytearray) part_struct_out,
-            (bytes) b, (Int) part_struct_at, (Int) tmp_1, (Int) tmp_2, (Any) snk_u,
-            (Int) attribute_value_7, (str) print_arg0, (bytearray) buf,
-            (bytearray) part_struct_buffer_2, (str) print_arg0_2, (Int) tmp_4, (Int) tmp_5,
-            (std::tuple<Int, Int, bytes>) part_struct_struct_3, (std::tuple<Int, Int, bytes>) x,
-            (bytes) part_struct_buffer_4, (list<std::tuple<Int, Int, bytes>>) part_struct_all,
-            (Int) part_struct_record_from_1, (Int) part_struct_record_to_1,
-            (py::RangeLoop<true>) part_struct_record_range_1, (Int) part_struct_record_big_1,
-            (Int) tmp_9, (Int) tmp_10, (Iterator<std::tuple<Int, Int, bytes>>*) generator_1);
 
-    py::stack<::snk::struct_::Struct> struct_obj;  SNK_KEEP(struct_obj);
+    py::stack<::snk::struct_::Struct> struct_obj;
+            SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (bytearray) part_struct_out,
+                    (bytes) b, (Int) part_struct_at, (Int) tmp_1, (Int) tmp_2, (Any) snk_u,
+                    (Int) attribute_value_7, (str) print_arg0, (bytearray) buf,
+                    (bytearray) part_struct_buffer_2, (str) print_arg0_2, (Int) tmp_4, (Int) tmp_5,
+                    (std::tuple<Int, Int, bytes>) part_struct_struct_3,
+                    (std::tuple<Int, Int, bytes>) x, (bytes) part_struct_buffer_4,
+                    (list<std::tuple<Int, Int, bytes>>) part_struct_all,
+                    (Int) part_struct_record_from_1, (Int) part_struct_record_to_1,
+                    (py::RangeLoop<true>) part_struct_record_range_1,
+                    (Int) part_struct_record_big_1, (Int) tmp_9, (Int) tmp_10,
+                    (Iterator<std::tuple<Int, Int, bytes>>*) generator_1);
     SNK_TRY {
         // L89: b = struct.pack('<0q1b 1xBc', 127, 1, b"a")
         bytearray part_struct_out = bytearray::of_count(4);
@@ -628,7 +633,7 @@ void t3()
                 SNK_GC_WITH(tmp_3);
         std::tuple<Int, Int, bytes> part_struct_struct_2 =
                 std::tuple<Int, Int, bytes>{tmp_1, tmp_2, tmp_3};
-        py::print(part_struct_struct_2);  SNK_CHECK_GC(91);
+        py::print(part_struct_struct_2);  SNK_CHECK_GC(91); SNK_KEEP(struct_obj);
         ::snk::struct_::Struct* s = py::init_rooted(struct_obj.make(),
                 std::variant<bytes, str>{std::in_place_index<1>, "<0q1b 1xBc"});  SNK_CHECK_GC(92);
         // L93: print(s.unpack(b), s.size, struct.calcsize('<0q1b 1xBc'))
@@ -777,12 +782,12 @@ void t3()
 void t4()
 {
     SNK_DEF("t4", 113, void);
-    SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (bytearray) part_struct_out,
-            (bytes) b, (Any) snk_u, (Int) attribute_value_7, (str) print_arg0, (bytearray) buf,
-            (str) print_arg0_2, (std::tuple<Int>) part_struct_struct_3, (std::tuple<Int>) x,
-            (Iterator<std::tuple<Int>>*) generator_1);
 
-    py::stack<::snk::struct_::Struct> struct_obj;  SNK_KEEP(struct_obj);
+    py::stack<::snk::struct_::Struct> struct_obj;
+            SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (bytearray) part_struct_out,
+                    (bytes) b, (Any) snk_u, (Int) attribute_value_7, (str) print_arg0,
+                    (bytearray) buf, (str) print_arg0_2, (std::tuple<Int>) part_struct_struct_3,
+                    (std::tuple<Int>) x, (Iterator<std::tuple<Int>>*) generator_1);
     SNK_TRY {
         // L115: b = struct.pack('= 0e B', 255)
         bytearray part_struct_out = bytearray::of_count(1);
@@ -800,7 +805,7 @@ void t4()
         std::tuple<Int> part_struct_struct_2 =
                 std::tuple<Int>{py::structs::read_uint(part_struct_buffer, part_struct_at, 1,
                 true)};
-        py::print(part_struct_struct_2);  SNK_CHECK_GC(117);
+        py::print(part_struct_struct_2);  SNK_CHECK_GC(117); SNK_KEEP(struct_obj);
         ::snk::struct_::Struct* s = py::init_rooted(struct_obj.make(),
                 std::variant<bytes, str>{std::in_place_index<1>, "= 0e B"});  SNK_CHECK_GC(118);
         // L119: print(s.unpack(b), s.size, struct.calcsize('= 0e B'))
@@ -937,14 +942,14 @@ void t4()
 void t5()
 {
     SNK_DEF("t5", 139, void);
-    SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (Int) part_struct_value3,
-            (bytearray) part_struct_out, (bytes) b, (Any) snk_u, (Int) attribute_value_8,
-            (str) print_arg0, (bytearray) buf, (bytearray) part_struct_buffer_2,
-            (Int) part_struct_value3_2, (str) print_arg0_2,
-            (std::tuple<Int, Int, Int>) part_struct_struct_4, (std::tuple<Int, Int, Int>) x,
-            (Iterator<std::tuple<Int, Int, Int>>*) generator_1);
 
-    py::stack<::snk::struct_::Struct> struct_obj;  SNK_KEEP(struct_obj);
+    py::stack<::snk::struct_::Struct> struct_obj;
+            SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (Int) part_struct_value3,
+                    (bytearray) part_struct_out, (bytes) b, (Any) snk_u, (Int) attribute_value_8,
+                    (str) print_arg0, (bytearray) buf, (bytearray) part_struct_buffer_2,
+                    (Int) part_struct_value3_2, (str) print_arg0_2,
+                    (std::tuple<Int, Int, Int>) part_struct_struct_4, (std::tuple<Int, Int, Int>) x,
+                    (Iterator<std::tuple<Int, Int, Int>>*) generator_1);
     SNK_TRY {
         // L141: b = struct.pack('> 3Q', 669044901161695951, 0, 16639335038755257970)
         Int part_struct_value3 =
@@ -974,7 +979,7 @@ void t5()
         Int tmp_3 = py::structs::read_uint(part_struct_buffer, part_struct_at + 16, 8, false);
         std::tuple<Int, Int, Int> part_struct_struct_2 =
                 std::tuple<Int, Int, Int>{tmp_1, tmp_2, tmp_3};
-        py::print(part_struct_struct_2);  SNK_CHECK_GC(143);
+        py::print(part_struct_struct_2);  SNK_CHECK_GC(143); SNK_KEEP(struct_obj);
         ::snk::struct_::Struct* s = py::init_rooted(struct_obj.make(),
                 std::variant<bytes, str>{std::in_place_index<1>, "> 3Q"});  SNK_CHECK_GC(144);
         // L145: print(s.unpack(b), s.size, struct.calcsize('> 3Q'))
@@ -1136,13 +1141,13 @@ void t5()
 void t6()
 {
     SNK_DEF("t6", 165, void);
-    SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (bytearray) part_struct_out,
-            (bytes) b, (Any) snk_u, (Int) attribute_value_7, (str) print_arg0, (bytearray) buf,
-            (bytearray) part_struct_buffer_2, (str) print_arg0_2,
-            (std::tuple<double>) part_struct_struct_3, (std::tuple<double>) x,
-            (Iterator<std::tuple<double>>*) generator_1);
 
-    py::stack<::snk::struct_::Struct> struct_obj;  SNK_KEEP(struct_obj);
+    py::stack<::snk::struct_::Struct> struct_obj;
+            SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (bytearray) part_struct_out,
+                    (bytes) b, (Any) snk_u, (Int) attribute_value_7, (str) print_arg0,
+                    (bytearray) buf, (bytearray) part_struct_buffer_2, (str) print_arg0_2,
+                    (std::tuple<double>) part_struct_struct_3, (std::tuple<double>) x,
+                    (Iterator<std::tuple<double>>*) generator_1);
     SNK_TRY {
         // L167: b = struct.pack('@ 1f', 65504.0)
         bytearray part_struct_out = bytearray::of_count(4);
@@ -1159,7 +1164,7 @@ void t6()
         std::tuple<double> part_struct_struct_2 =
                 std::tuple<double>{py::structs::read_float(part_struct_buffer, part_struct_at, 4,
                 true)};
-        py::print(part_struct_struct_2);  SNK_GC();
+        py::print(part_struct_struct_2);  SNK_GC(); SNK_KEEP(struct_obj);
         ::snk::struct_::Struct* s = py::init_rooted(struct_obj.make(),
                 std::variant<bytes, str>{std::in_place_index<1>, "@ 1f"});  SNK_CHECK_GC(170);
         // L171: print(s.unpack(b), s.size, struct.calcsize('@ 1f'))
@@ -1298,12 +1303,13 @@ void t6()
 void t7()
 {
     SNK_DEF("t7", 191, void);
-    SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (bytearray) part_struct_out,
-            (bytes) b, (Any) snk_u, (Int) attribute_value_7, (str) print_arg0, (bytearray) buf,
-            (str) print_arg0_2, (std::pair<bool, Int>) part_struct_struct_3,
-            (std::pair<bool, Int>) x, (Iterator<std::pair<bool, Int>>*) generator_1);
 
-    py::stack<::snk::struct_::Struct> struct_obj;  SNK_KEEP(struct_obj);
+    py::stack<::snk::struct_::Struct> struct_obj;
+            SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (bytearray) part_struct_out,
+                    (bytes) b, (Any) snk_u, (Int) attribute_value_7, (str) print_arg0,
+                    (bytearray) buf, (str) print_arg0_2,
+                    (std::pair<bool, Int>) part_struct_struct_3, (std::pair<bool, Int>) x,
+                    (Iterator<std::pair<bool, Int>>*) generator_1);
     SNK_TRY {
         // L193: b = struct.pack('>1?i 0d', True, 2147483647)
         bytearray part_struct_out = bytearray::of_count(5);
@@ -1322,7 +1328,7 @@ void t7()
         bool tmp_1 = py::structs::read_bool(part_struct_buffer, part_struct_at);
         Int tmp_2 = py::structs::read_int(part_struct_buffer, part_struct_at + 1, 4, false);
         std::pair<bool, Int> part_struct_struct_2 = std::pair<bool, Int>{tmp_1, tmp_2};
-        py::print(part_struct_struct_2);  SNK_CHECK_GC(195);
+        py::print(part_struct_struct_2);  SNK_CHECK_GC(195); SNK_KEEP(struct_obj);
         ::snk::struct_::Struct* s = py::init_rooted(struct_obj.make(),
                 std::variant<bytes, str>{std::in_place_index<1>, ">1?i 0d"});  SNK_CHECK_GC(196);
         // L197: print(s.unpack(b), s.size, struct.calcsize('>1?i 0d'))
@@ -1465,13 +1471,13 @@ void t7()
 void t8()
 {
     SNK_DEF("t8", 217, void);
-    SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (bytearray) part_struct_out,
-            (bytes) b, (Any) snk_u, (Int) attribute_value_7, (str) print_arg0, (bytearray) buf,
-            (bytearray) part_struct_buffer_2, (str) print_arg0_2,
-            (std::tuple<double>) part_struct_struct_3, (std::tuple<double>) x,
-            (Iterator<std::tuple<double>>*) generator_1);
 
-    py::stack<::snk::struct_::Struct> struct_obj;  SNK_KEEP(struct_obj);
+    py::stack<::snk::struct_::Struct> struct_obj;
+            SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (bytearray) part_struct_out,
+                    (bytes) b, (Any) snk_u, (Int) attribute_value_7, (str) print_arg0,
+                    (bytearray) buf, (bytearray) part_struct_buffer_2, (str) print_arg0_2,
+                    (std::tuple<double>) part_struct_struct_3, (std::tuple<double>) x,
+                    (Iterator<std::tuple<double>>*) generator_1);
     SNK_TRY {
         // L219: b = struct.pack('<0le', 70000.0)
         bytearray part_struct_out = bytearray::of_count(2);
@@ -1488,7 +1494,7 @@ void t8()
         std::tuple<double> part_struct_struct_2 =
                 std::tuple<double>{py::structs::read_float(part_struct_buffer, part_struct_at, 2,
                 true)};
-        py::print(part_struct_struct_2);  SNK_GC();
+        py::print(part_struct_struct_2);  SNK_GC(); SNK_KEEP(struct_obj);
         ::snk::struct_::Struct* s = py::init_rooted(struct_obj.make(),
                 std::variant<bytes, str>{std::in_place_index<1>, "<0le"});  SNK_CHECK_GC(222);
         // L223: print(s.unpack(b), s.size, struct.calcsize('<0le'))
@@ -1629,15 +1635,15 @@ void t8()
 void t9()
 {
     SNK_DEF("t9", 243, void);
-    SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (Int) part_struct_value2,
-            (bytearray) part_struct_out, (bytes) b, (Any) snk_u, (Int) attribute_value_10,
-            (str) print_arg0, (bytearray) buf, (bytearray) part_struct_buffer_2,
-            (Int) part_struct_value2_2, (str) print_arg0_2,
-            (std::tuple<Int, Int, Int, bool, Int, Int>) part_struct_struct_4,
-            (std::tuple<Int, Int, Int, bool, Int, Int>) x,
-            (Iterator<std::tuple<Int, Int, Int, bool, Int, Int>>*) generator_1);
 
-    py::stack<::snk::struct_::Struct> struct_obj;  SNK_KEEP(struct_obj);
+    py::stack<::snk::struct_::Struct> struct_obj;
+            SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (Int) part_struct_value2,
+                    (bytearray) part_struct_out, (bytes) b, (Any) snk_u, (Int) attribute_value_10,
+                    (str) print_arg0, (bytearray) buf, (bytearray) part_struct_buffer_2,
+                    (Int) part_struct_value2_2, (str) print_arg0_2,
+                    (std::tuple<Int, Int, Int, bool, Int, Int>) part_struct_struct_4,
+                    (std::tuple<Int, Int, Int, bool, Int, Int>) x,
+                    (Iterator<std::tuple<Int, Int, Int, bool, Int, Int>>*) generator_1);
     SNK_TRY {
         // L245: b = struct.pack('=3i?h b', -1695548676, -1180591620717411303424, 8, False, -3, 94)
         std::int64_t part_struct_value1 = -1695548676;
@@ -1678,7 +1684,7 @@ void t9()
         Int tmp_6 = py::structs::read_int(part_struct_buffer, part_struct_at + 15, 1, true);
         std::tuple<Int, Int, Int, bool, Int, Int> part_struct_struct_2 =
                 std::tuple<Int, Int, Int, bool, Int, Int>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6};
-        py::print(part_struct_struct_2);  SNK_CHECK_GC(247);
+        py::print(part_struct_struct_2);  SNK_CHECK_GC(247); SNK_KEEP(struct_obj);
         ::snk::struct_::Struct* s = py::init_rooted(struct_obj.make(),
                 std::variant<bytes, str>{std::in_place_index<1>, "=3i?h b"});  SNK_CHECK_GC(248);
         // L249: print(s.unpack(b), s.size, struct.calcsize('=3i?h b'))
@@ -1876,19 +1882,21 @@ void t9()
 void t10()
 {
     SNK_DEF("t10", 269, void);
-    SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (bytearray) part_struct_out,
-            (bytes) b, (bytes) part_struct_buffer, (Int) part_struct_at, (Int) tmp_1, (Any) snk_u,
-            (Int) attribute_value_9, (str) print_arg0, (list<Int>) comp, (bytearray) buf,
-            (bytearray) part_struct_buffer_2, (str) print_arg0_2, (bytearray) part_struct_buffer_3,
-            (Int) tmp_8, (std::tuple<Int, bytes, Int, Int, Int, Int, double>) part_struct_struct_3,
-            (std::tuple<Int, bytes, Int, Int, Int, Int, double>) x, (bytes) part_struct_buffer_4,
-            (list<std::tuple<Int, bytes, Int, Int, Int, Int, double>>) part_struct_all,
-            (Int) part_struct_record_from_1, (Int) part_struct_record_to_1,
-            (py::RangeLoop<true>) part_struct_record_range_1, (Int) part_struct_record_big_1,
-            (Int) tmp_17,
-            (Iterator<std::tuple<Int, bytes, Int, Int, Int, Int, double>>*) generator_1);
 
-    py::stack<::snk::struct_::Struct> struct_obj;  SNK_KEEP(struct_obj);
+    py::stack<::snk::struct_::Struct> struct_obj;
+            SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (bytearray) part_struct_out,
+                    (bytes) b, (bytes) part_struct_buffer, (Int) part_struct_at, (Int) tmp_1,
+                    (Any) snk_u, (Int) attribute_value_9, (str) print_arg0, (list<Int>) comp,
+                    (bytearray) buf, (bytearray) part_struct_buffer_2, (str) print_arg0_2,
+                    (bytearray) part_struct_buffer_3, (Int) tmp_8,
+                    (std::tuple<Int, bytes, Int, Int, Int, Int, double>) part_struct_struct_3,
+                    (std::tuple<Int, bytes, Int, Int, Int, Int, double>) x,
+                    (bytes) part_struct_buffer_4,
+                    (list<std::tuple<Int, bytes, Int, Int, Int, Int, double>>) part_struct_all,
+                    (Int) part_struct_record_from_1, (Int) part_struct_record_to_1,
+                    (py::RangeLoop<true>) part_struct_record_range_1,
+                    (Int) part_struct_record_big_1, (Int) tmp_17,
+                    (Iterator<std::tuple<Int, bytes, Int, Int, Int, Int, double>>*) generator_1);
     SNK_TRY {
         // L271: b = struct.pack('<h p3B q d', -32768, b'\xf8\xedj', 0, 0, 1, -9223372036854775808,
         //         1e-7)
@@ -1931,7 +1939,7 @@ void t10()
         std::tuple<Int, bytes, Int, Int, Int, Int, double> part_struct_struct_2 =
                 std::tuple<Int, bytes, Int, Int, Int, Int, double>{tmp_1, tmp_2, tmp_3, tmp_4,
                 tmp_5, tmp_6, tmp_7};
-        py::print(part_struct_struct_2);  SNK_CHECK_GC(273);
+        py::print(part_struct_struct_2);  SNK_CHECK_GC(273); SNK_KEEP(struct_obj);
         ::snk::struct_::Struct* s = py::init_rooted(struct_obj.make(),
                 std::variant<bytes, str>{std::in_place_index<1>, "<h p3B q d"});  SNK_CHECK_GC(274);
         // L275: print(s.unpack(b), s.size, struct.calcsize('<h p3B q d'))
@@ -2113,13 +2121,13 @@ void t10()
 void t11()
 {
     SNK_DEF("t11", 295, void);
-    SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (bytearray) part_struct_out,
-            (bytes) b, (Any) snk_u, (Int) attribute_value_7, (str) print_arg0, (bytearray) buf,
-            (bytearray) part_struct_buffer_2, (str) print_arg0_2,
-            (std::tuple<Int>) part_struct_struct_3, (std::tuple<Int>) x,
-            (Iterator<std::tuple<Int>>*) generator_1);
 
-    py::stack<::snk::struct_::Struct> struct_obj;  SNK_KEEP(struct_obj);
+    py::stack<::snk::struct_::Struct> struct_obj;
+            SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (bytearray) part_struct_out,
+                    (bytes) b, (Any) snk_u, (Int) attribute_value_7, (str) print_arg0,
+                    (bytearray) buf, (bytearray) part_struct_buffer_2, (str) print_arg0_2,
+                    (std::tuple<Int>) part_struct_struct_3, (std::tuple<Int>) x,
+                    (Iterator<std::tuple<Int>>*) generator_1);
     SNK_TRY {
         // L297: b = struct.pack('!3xB', 1)
         bytearray part_struct_out = bytearray::of_count(4);
@@ -2137,7 +2145,7 @@ void t11()
         std::tuple<Int> part_struct_struct_2 =
                 std::tuple<Int>{py::structs::read_uint(part_struct_buffer, part_struct_at + 3, 1,
                 false)};
-        py::print(part_struct_struct_2);  SNK_CHECK_GC(299);
+        py::print(part_struct_struct_2);  SNK_CHECK_GC(299); SNK_KEEP(struct_obj);
         ::snk::struct_::Struct* s = py::init_rooted(struct_obj.make(),
                 std::variant<bytes, str>{std::in_place_index<1>, "!3xB"});  SNK_CHECK_GC(300);
         // L301: print(s.unpack(b), s.size, struct.calcsize('!3xB'))
@@ -2279,19 +2287,21 @@ void t11()
 void t12()
 {
     SNK_DEF("t12", 321, void);
-    SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (bytearray) part_struct_out,
-            (bytes) b, (Int) part_struct_at, (Int) tmp_1, (Int) tmp_4, (Int) tmp_5, (Any) snk_u,
-            (Int) attribute_value_8, (str) print_arg0, (bytearray) buf,
-            (bytearray) part_struct_buffer_2, (str) print_arg0_2, (Int) tmp_7, (Int) tmp_10,
-            (Int) tmp_11, (std::tuple<Int, double, double, Int, Int, bytes>) part_struct_struct_3,
-            (std::tuple<Int, double, double, Int, Int, bytes>) x, (bytes) part_struct_buffer_4,
-            (list<std::tuple<Int, double, double, Int, Int, bytes>>) part_struct_all,
-            (Int) part_struct_record_from_1, (Int) part_struct_record_to_1,
-            (py::RangeLoop<true>) part_struct_record_range_1, (Int) part_struct_record_big_1,
-            (Int) tmp_15, (Int) tmp_18, (Int) tmp_19,
-            (Iterator<std::tuple<Int, double, double, Int, Int, bytes>>*) generator_1);
 
-    py::stack<::snk::struct_::Struct> struct_obj;  SNK_KEEP(struct_obj);
+    py::stack<::snk::struct_::Struct> struct_obj;
+            SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (bytearray) part_struct_out,
+                    (bytes) b, (Int) part_struct_at, (Int) tmp_1, (Int) tmp_4, (Int) tmp_5,
+                    (Any) snk_u, (Int) attribute_value_8, (str) print_arg0, (bytearray) buf,
+                    (bytearray) part_struct_buffer_2, (str) print_arg0_2, (Int) tmp_7, (Int) tmp_10,
+                    (Int) tmp_11,
+                    (std::tuple<Int, double, double, Int, Int, bytes>) part_struct_struct_3,
+                    (std::tuple<Int, double, double, Int, Int, bytes>) x,
+                    (bytes) part_struct_buffer_4,
+                    (list<std::tuple<Int, double, double, Int, Int, bytes>>) part_struct_all,
+                    (Int) part_struct_record_from_1, (Int) part_struct_record_to_1,
+                    (py::RangeLoop<true>) part_struct_record_range_1,
+                    (Int) part_struct_record_big_1, (Int) tmp_15, (Int) tmp_18, (Int) tmp_19,
+                    (Iterator<std::tuple<Int, double, double, Int, Int, bytes>>*) generator_1);
     SNK_TRY {
         // L323: b = struct.pack('=1l2d2I3p', 0, -2.25, 65504.0, 0, 1, b'\x92')
         double part_struct_value2 = -2.25;
@@ -2328,7 +2338,7 @@ void t12()
         std::tuple<Int, double, double, Int, Int, bytes> part_struct_struct_2 =
                 std::tuple<Int, double, double, Int, Int, bytes>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5,
                 tmp_6};
-        py::print(part_struct_struct_2);  SNK_CHECK_GC(325);
+        py::print(part_struct_struct_2);  SNK_CHECK_GC(325); SNK_KEEP(struct_obj);
         ::snk::struct_::Struct* s = py::init_rooted(struct_obj.make(),
                 std::variant<bytes, str>{std::in_place_index<1>, "=1l2d2I3p"});  SNK_CHECK_GC(326);
         // L327: print(s.unpack(b), s.size, struct.calcsize('=1l2d2I3p'))
@@ -2498,14 +2508,14 @@ void t12()
 void t13()
 {
     SNK_DEF("t13", 347, void);
-    SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (bytearray) part_struct_out,
-            (bytes) b, (Any) snk_u, (Int) attribute_value_9, (str) print_arg0, (bytearray) buf,
-            (bytearray) part_struct_buffer_2, (str) print_arg0_2,
-            (std::tuple<Int, Int, Int, Int, double, double>) part_struct_struct_3,
-            (std::tuple<Int, Int, Int, Int, double, double>) x,
-            (Iterator<std::tuple<Int, Int, Int, Int, double, double>>*) generator_1);
 
-    py::stack<::snk::struct_::Struct> struct_obj;  SNK_KEEP(struct_obj);
+    py::stack<::snk::struct_::Struct> struct_obj;
+            SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (bytearray) part_struct_out,
+                    (bytes) b, (Any) snk_u, (Int) attribute_value_9, (str) print_arg0,
+                    (bytearray) buf, (bytearray) part_struct_buffer_2, (str) print_arg0_2,
+                    (std::tuple<Int, Int, Int, Int, double, double>) part_struct_struct_3,
+                    (std::tuple<Int, Int, Int, Int, double, double>) x,
+                    (Iterator<std::tuple<Int, Int, Int, Int, double, double>>*) generator_1);
     SNK_TRY {
         // L349: b = struct.pack('>B l2h2e', 1, 3, -9120, 0, -0.0, 0.1)
         std::int64_t part_struct_value3 = -9120;
@@ -2541,7 +2551,7 @@ void t13()
         std::tuple<Int, Int, Int, Int, double, double> part_struct_struct_2 =
                 std::tuple<Int, Int, Int, Int, double, double>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5,
                 tmp_6};
-        py::print(part_struct_struct_2);  SNK_CHECK_GC(351);
+        py::print(part_struct_struct_2);  SNK_CHECK_GC(351); SNK_KEEP(struct_obj);
         ::snk::struct_::Struct* s = py::init_rooted(struct_obj.make(),
                 std::variant<bytes, str>{std::in_place_index<1>, ">B l2h2e"});  SNK_CHECK_GC(352);
         // L353: print(s.unpack(b), s.size, struct.calcsize('>B l2h2e'))
@@ -2706,15 +2716,15 @@ void t13()
 void t14()
 {
     SNK_DEF("t14", 373, void);
-    SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (Int) part_struct_value5,
-            (bytearray) part_struct_out, (bytes) b, (Any) snk_u, (Int) attribute_value_12,
-            (str) print_arg0, (bytearray) buf, (bytearray) part_struct_buffer_2,
-            (Int) part_struct_value5_2, (str) print_arg0_2,
-            (std::tuple<Int, double, double, double, Int>) part_struct_struct_3,
-            (std::tuple<Int, double, double, double, Int>) x,
-            (Iterator<std::tuple<Int, double, double, double, Int>>*) generator_1);
 
-    py::stack<::snk::struct_::Struct> struct_obj;  SNK_KEEP(struct_obj);
+    py::stack<::snk::struct_::Struct> struct_obj;
+            SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (Int) part_struct_value5,
+                    (bytearray) part_struct_out, (bytes) b, (Any) snk_u, (Int) attribute_value_12,
+                    (str) print_arg0, (bytearray) buf, (bytearray) part_struct_buffer_2,
+                    (Int) part_struct_value5_2, (str) print_arg0_2,
+                    (std::tuple<Int, double, double, double, Int>) part_struct_struct_3,
+                    (std::tuple<Int, double, double, double, Int>) x,
+                    (Iterator<std::tuple<Int, double, double, double, Int>>*) generator_1);
     SNK_TRY {
         // L375: b = struct.pack('=0f1b3e1Qx', -128, -0.0, 3, -0.0, 18446744073709551615)
         std::int64_t part_struct_value1 = -128;
@@ -2754,7 +2764,7 @@ void t14()
         Int tmp_5 = py::structs::read_uint(part_struct_buffer, part_struct_at + 7, 8, true);
         std::tuple<Int, double, double, double, Int> part_struct_struct_2 =
                 std::tuple<Int, double, double, double, Int>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5};
-        py::print(part_struct_struct_2);  SNK_CHECK_GC(377);
+        py::print(part_struct_struct_2);  SNK_CHECK_GC(377); SNK_KEEP(struct_obj);
         ::snk::struct_::Struct* s = py::init_rooted(struct_obj.make(),
                 std::variant<bytes, str>{std::in_place_index<1>, "=0f1b3e1Qx"});  SNK_CHECK_GC(378);
         // L379: print(s.unpack(b), s.size, struct.calcsize('=0f1b3e1Qx'))
@@ -2921,21 +2931,22 @@ void t14()
 void t15()
 {
     SNK_DEF("t15", 399, void);
-    SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (bytearray) part_struct_out,
-            (bytes) b, (Int) part_struct_at, (Int) tmp_4, (Int) tmp_5, (Int) tmp_6, (Any) snk_u,
-            (Int) attribute_value_9, (str) print_arg0, (bytearray) buf,
-            (bytearray) part_struct_buffer_2, (str) print_arg0_2, (Int) tmp_11, (Int) tmp_12,
-            (Int) tmp_13,
-            (std::tuple<bool, double, double, Int, Int, Int, bytes>) part_struct_struct_3,
-            (std::tuple<bool, double, double, Int, Int, Int, bytes>) x,
-            (bytes) part_struct_buffer_4,
-            (list<std::tuple<bool, double, double, Int, Int, Int, bytes>>) part_struct_all,
-            (Int) part_struct_record_from_1, (Int) part_struct_record_to_1,
-            (py::RangeLoop<true>) part_struct_record_range_1, (Int) part_struct_record_big_1,
-            (Int) tmp_20, (Int) tmp_21, (Int) tmp_22,
-            (Iterator<std::tuple<bool, double, double, Int, Int, Int, bytes>>*) generator_1);
 
-    py::stack<::snk::struct_::Struct> struct_obj;  SNK_KEEP(struct_obj);
+    py::stack<::snk::struct_::Struct> struct_obj;
+            SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (bytearray) part_struct_out,
+                    (bytes) b, (Int) part_struct_at, (Int) tmp_4, (Int) tmp_5, (Int) tmp_6,
+                    (Any) snk_u, (Int) attribute_value_9, (str) print_arg0, (bytearray) buf,
+                    (bytearray) part_struct_buffer_2, (str) print_arg0_2, (Int) tmp_11,
+                    (Int) tmp_12, (Int) tmp_13,
+                    (std::tuple<bool, double, double, Int, Int, Int, bytes>) part_struct_struct_3,
+                    (std::tuple<bool, double, double, Int, Int, Int, bytes>) x,
+                    (bytes) part_struct_buffer_4,
+                    (list<std::tuple<bool, double, double, Int, Int, Int, bytes>>) part_struct_all,
+                    (Int) part_struct_record_from_1, (Int) part_struct_record_to_1,
+                    (py::RangeLoop<true>) part_struct_record_range_1,
+                    (Int) part_struct_record_big_1, (Int) tmp_20, (Int) tmp_21, (Int) tmp_22,
+                    (
+                    Iterator<std::tuple<bool, double, double, Int, Int, Int, bytes>>*) generator_1);
     SNK_TRY {
         // L401: b = struct.pack('<?2d2h b3p', False, 1e-7, float("inf"), 1, -29160, 1, b'E\x1b')
         double part_struct_value3 = py::parse_float("inf");  SNK_CHECK_GC(401);
@@ -2976,7 +2987,7 @@ void t15()
         std::tuple<bool, double, double, Int, Int, Int, bytes> part_struct_struct_2 =
                 std::tuple<bool, double, double, Int, Int, Int, bytes>{tmp_1, tmp_2, tmp_3, tmp_4,
                 tmp_5, tmp_6, tmp_7};
-        py::print(part_struct_struct_2);  SNK_CHECK_GC(403);
+        py::print(part_struct_struct_2);  SNK_CHECK_GC(403); SNK_KEEP(struct_obj);
         ::snk::struct_::Struct* s = py::init_rooted(struct_obj.make(),
                 std::variant<bytes, str>{std::in_place_index<1>, "<?2d2h b3p"});  SNK_CHECK_GC(404);
         // L405: print(s.unpack(b), s.size, struct.calcsize('<?2d2h b3p'))
@@ -3158,15 +3169,16 @@ void t15()
 void t16()
 {
     SNK_DEF("t16", 425, void);
-    SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (Int) part_struct_value6,
-            (bytearray) part_struct_out, (bytes) b, (Any) snk_u, (Int) attribute_value_8,
-            (str) print_arg0, (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_2,
-            (Int) part_struct_value6_2, (str) print_arg0_2,
-            (std::tuple<Int, Int, Int, Int, Int, Int, Int>) part_struct_struct_4,
-            (std::tuple<Int, Int, Int, Int, Int, Int, Int>) x,
-            (Iterator<std::tuple<Int, Int, Int, Int, Int, Int, Int>>*) generator_1);
 
-    py::stack<::snk::struct_::Struct> struct_obj;  SNK_KEEP(struct_obj);
+    py::stack<::snk::struct_::Struct> struct_obj;
+            SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (Int) part_struct_value6,
+                    (bytearray) part_struct_out, (bytes) b, (Any) snk_u, (Int) attribute_value_8,
+                    (str) print_arg0, (list<Int>) comp, (bytearray) buf,
+                    (bytearray) part_struct_buffer_2, (Int) part_struct_value6_2,
+                    (str) print_arg0_2,
+                    (std::tuple<Int, Int, Int, Int, Int, Int, Int>) part_struct_struct_4,
+                    (std::tuple<Int, Int, Int, Int, Int, Int, Int>) x,
+                    (Iterator<std::tuple<Int, Int, Int, Int, Int, Int, Int>>*) generator_1);
     SNK_TRY {
         // L427: b = struct.pack('< I2Lq3Q', 8, 0, 0, 9223372036854775807, 1, 18446744073709551615,
         //         1)
@@ -3210,7 +3222,7 @@ void t16()
         std::tuple<Int, Int, Int, Int, Int, Int, Int> part_struct_struct_2 =
                 std::tuple<Int, Int, Int, Int, Int, Int, Int>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5,
                 tmp_6, tmp_7};
-        py::print(part_struct_struct_2);  SNK_CHECK_GC(429);
+        py::print(part_struct_struct_2);  SNK_CHECK_GC(429); SNK_KEEP(struct_obj);
         ::snk::struct_::Struct* s = py::init_rooted(struct_obj.make(),
                 std::variant<bytes, str>{std::in_place_index<1>, "< I2Lq3Q"});  SNK_CHECK_GC(430);
         // L431: print(s.unpack(b), s.size, struct.calcsize('< I2Lq3Q'))
@@ -3418,20 +3430,21 @@ void t16()
 void t17()
 {
     SNK_DEF("t17", 451, void);
-    SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (bytearray) part_struct_out,
-            (bytes) b, (bytes) part_struct_buffer, (Int) part_struct_at, (Int) tmp_1, (Int) tmp_2,
-            (Any) snk_u, (Int) attribute_value_7, (str) print_arg0, (bytearray) buf,
-            (bytearray) part_struct_buffer_2, (str) print_arg0_2, (bytearray) part_struct_buffer_3,
-            (Int) tmp_7, (Int) tmp_8,
-            (std::tuple<Int, Int, bytes, Int, double, double>) part_struct_struct_3,
-            (std::tuple<Int, Int, bytes, Int, double, double>) x, (bytes) part_struct_buffer_4,
-            (list<std::tuple<Int, Int, bytes, Int, double, double>>) part_struct_all,
-            (Int) part_struct_record_from_1, (Int) part_struct_record_to_1,
-            (py::RangeLoop<true>) part_struct_record_range_1, (Int) part_struct_record_big_1,
-            (Int) tmp_15, (Int) tmp_16,
-            (Iterator<std::tuple<Int, Int, bytes, Int, double, double>>*) generator_1);
 
-    py::stack<::snk::struct_::Struct> struct_obj;  SNK_KEEP(struct_obj);
+    py::stack<::snk::struct_::Struct> struct_obj;
+            SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (bytearray) part_struct_out,
+                    (bytes) b, (bytes) part_struct_buffer, (Int) part_struct_at, (Int) tmp_1,
+                    (Int) tmp_2, (Any) snk_u, (Int) attribute_value_7, (str) print_arg0,
+                    (bytearray) buf, (bytearray) part_struct_buffer_2, (str) print_arg0_2,
+                    (bytearray) part_struct_buffer_3, (Int) tmp_7, (Int) tmp_8,
+                    (std::tuple<Int, Int, bytes, Int, double, double>) part_struct_struct_3,
+                    (std::tuple<Int, Int, bytes, Int, double, double>) x,
+                    (bytes) part_struct_buffer_4,
+                    (list<std::tuple<Int, Int, bytes, Int, double, double>>) part_struct_all,
+                    (Int) part_struct_record_from_1, (Int) part_struct_record_to_1,
+                    (py::RangeLoop<true>) part_struct_record_range_1,
+                    (Int) part_struct_record_big_1, (Int) tmp_15, (Int) tmp_16,
+                    (Iterator<std::tuple<Int, Int, bytes, Int, double, double>>*) generator_1);
     SNK_TRY {
         // L453: b = struct.pack('<2I0s i 2e', 4294967295, 8, b'\xcc\xaf\x8f', 3, 0.1, 65504.0)
         bytearray part_struct_out = bytearray::of_count(16);
@@ -3467,7 +3480,7 @@ void t17()
         std::tuple<Int, Int, bytes, Int, double, double> part_struct_struct_2 =
                 std::tuple<Int, Int, bytes, Int, double, double>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5,
                 tmp_6};
-        py::print(part_struct_struct_2);  SNK_CHECK_GC(455);
+        py::print(part_struct_struct_2);  SNK_CHECK_GC(455); SNK_KEEP(struct_obj);
         ::snk::struct_::Struct* s = py::init_rooted(struct_obj.make(),
                 std::variant<bytes, str>{std::in_place_index<1>, "<2I0s i 2e"});  SNK_CHECK_GC(456);
         // L457: print(s.unpack(b), s.size, struct.calcsize('<2I0s i 2e'))
@@ -3640,18 +3653,20 @@ void t17()
 void t18()
 {
     SNK_DEF("t18", 477, void);
-    SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (bytearray) part_struct_out,
-            (bytes) b, (bytes) part_struct_buffer, (Int) part_struct_at, (Any) snk_u,
-            (Int) attribute_value_7, (str) print_arg0, (bytearray) buf,
-            (bytearray) part_struct_buffer_2, (str) print_arg0_2, (bytearray) part_struct_buffer_3,
-            (std::tuple<bytes, Int, Int, Int, bool>) part_struct_struct_3,
-            (std::tuple<bytes, Int, Int, Int, bool>) x, (bytes) part_struct_buffer_4,
-            (list<std::tuple<bytes, Int, Int, Int, bool>>) part_struct_all,
-            (Int) part_struct_record_from_1, (Int) part_struct_record_to_1,
-            (py::RangeLoop<true>) part_struct_record_range_1, (Int) part_struct_record_big_1,
-            (Iterator<std::tuple<bytes, Int, Int, Int, bool>>*) generator_1);
 
-    py::stack<::snk::struct_::Struct> struct_obj;  SNK_KEEP(struct_obj);
+    py::stack<::snk::struct_::Struct> struct_obj;
+            SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (bytearray) part_struct_out,
+                    (bytes) b, (bytes) part_struct_buffer, (Int) part_struct_at, (Any) snk_u,
+                    (Int) attribute_value_7, (str) print_arg0, (bytearray) buf,
+                    (bytearray) part_struct_buffer_2, (str) print_arg0_2,
+                    (bytearray) part_struct_buffer_3,
+                    (std::tuple<bytes, Int, Int, Int, bool>) part_struct_struct_3,
+                    (std::tuple<bytes, Int, Int, Int, bool>) x, (bytes) part_struct_buffer_4,
+                    (list<std::tuple<bytes, Int, Int, Int, bool>>) part_struct_all,
+                    (Int) part_struct_record_from_1, (Int) part_struct_record_to_1,
+                    (py::RangeLoop<true>) part_struct_record_range_1,
+                    (Int) part_struct_record_big_1,
+                    (Iterator<std::tuple<bytes, Int, Int, Int, bool>>*) generator_1);
     SNK_TRY {
         // L479: b = struct.pack('=p2qh ?', b'\xdf\x04\xa4y\xc7', 0, 0, 0, False)
         bytearray part_struct_out = bytearray::of_count(20);
@@ -3682,7 +3697,7 @@ void t18()
                 SNK_DROP(part_struct_buffer);
         std::tuple<bytes, Int, Int, Int, bool> part_struct_struct_2 =
                 std::tuple<bytes, Int, Int, Int, bool>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5};
-        py::print(part_struct_struct_2);  SNK_CHECK_GC(481);
+        py::print(part_struct_struct_2);  SNK_CHECK_GC(481); SNK_KEEP(struct_obj);
         ::snk::struct_::Struct* s = py::init_rooted(struct_obj.make(),
                 std::variant<bytes, str>{std::in_place_index<1>, "=p2qh ?"});  SNK_CHECK_GC(482);
         // L483: print(s.unpack(b), s.size, struct.calcsize('=p2qh ?'))
@@ -3840,13 +3855,13 @@ void t18()
 void t19()
 {
     SNK_DEF("t19", 503, void);
-    SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (bytearray) part_struct_out,
-            (bytes) b, (Any) snk_u, (Int) attribute_value_8, (str) print_arg0, (bytearray) buf,
-            (bytearray) part_struct_buffer_2, (str) print_arg0_2,
-            (std::tuple<double>) part_struct_struct_3, (std::tuple<double>) x,
-            (Iterator<std::tuple<double>>*) generator_1);
 
-    py::stack<::snk::struct_::Struct> struct_obj;  SNK_KEEP(struct_obj);
+    py::stack<::snk::struct_::Struct> struct_obj;
+            SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (bytearray) part_struct_out,
+                    (bytes) b, (Any) snk_u, (Int) attribute_value_8, (str) print_arg0,
+                    (bytearray) buf, (bytearray) part_struct_buffer_2, (str) print_arg0_2,
+                    (std::tuple<double>) part_struct_struct_3, (std::tuple<double>) x,
+                    (Iterator<std::tuple<double>>*) generator_1);
     SNK_TRY {
         // L505: b = struct.pack('@0ef', -2.25)
         double part_struct_value1 = -2.25;
@@ -3865,7 +3880,7 @@ void t19()
         std::tuple<double> part_struct_struct_2 =
                 std::tuple<double>{py::structs::read_float(part_struct_buffer, part_struct_at, 4,
                 true)};
-        py::print(part_struct_struct_2);  SNK_GC();
+        py::print(part_struct_struct_2);  SNK_GC(); SNK_KEEP(struct_obj);
         ::snk::struct_::Struct* s = py::init_rooted(struct_obj.make(),
                 std::variant<bytes, str>{std::in_place_index<1>, "@0ef"});  SNK_CHECK_GC(508);
         // L509: print(s.unpack(b), s.size, struct.calcsize('@0ef'))
@@ -4005,13 +4020,14 @@ void t19()
 void t20()
 {
     SNK_DEF("t20", 529, void);
-    SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (bytearray) part_struct_out,
-            (bytes) b, (Any) snk_u, (Int) attribute_value_7, (str) print_arg0, (bytearray) buf,
-            (bytearray) part_struct_buffer_2, (str) print_arg0_2,
-            (std::tuple<bool, Int, Int>) part_struct_struct_4, (std::tuple<bool, Int, Int>) x,
-            (Iterator<std::tuple<bool, Int, Int>>*) generator_1);
 
-    py::stack<::snk::struct_::Struct> struct_obj;  SNK_KEEP(struct_obj);
+    py::stack<::snk::struct_::Struct> struct_obj;
+            SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (bytearray) part_struct_out,
+                    (bytes) b, (Any) snk_u, (Int) attribute_value_7, (str) print_arg0,
+                    (bytearray) buf, (bytearray) part_struct_buffer_2, (str) print_arg0_2,
+                    (std::tuple<bool, Int, Int>) part_struct_struct_4,
+                    (std::tuple<bool, Int, Int>) x,
+                    (Iterator<std::tuple<bool, Int, Int>>*) generator_1);
     SNK_TRY {
         // L531: b = struct.pack('<?BQ', False, 162, 3124932874111753020)
         bytearray part_struct_out = bytearray::of_count(10);
@@ -4035,7 +4051,7 @@ void t20()
         Int tmp_3 = py::structs::read_uint(part_struct_buffer, part_struct_at + 2, 8, true);
         std::tuple<bool, Int, Int> part_struct_struct_2 =
                 std::tuple<bool, Int, Int>{tmp_1, tmp_2, tmp_3};
-        py::print(part_struct_struct_2);  SNK_CHECK_GC(533);
+        py::print(part_struct_struct_2);  SNK_CHECK_GC(533); SNK_KEEP(struct_obj);
         ::snk::struct_::Struct* s = py::init_rooted(struct_obj.make(),
                 std::variant<bytes, str>{std::in_place_index<1>, "<?BQ"});  SNK_CHECK_GC(534);
         // L535: print(s.unpack(b), s.size, struct.calcsize('<?BQ'))
@@ -4186,18 +4202,20 @@ void t20()
 void t21()
 {
     SNK_DEF("t21", 555, void);
-    SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (bytearray) part_struct_out,
-            (bytes) b, (bytes) part_struct_buffer, (Int) part_struct_at, (Int) tmp_2, (Any) snk_u,
-            (Int) attribute_value_8, (str) print_arg0, (bytearray) buf,
-            (bytearray) part_struct_buffer_2, (str) print_arg0_2, (bytearray) part_struct_buffer_3,
-            (Int) tmp_6, (std::tuple<bool, Int, bytes, Int>) part_struct_struct_3,
-            (std::tuple<bool, Int, bytes, Int>) x, (bytes) part_struct_buffer_4,
-            (list<std::tuple<bool, Int, bytes, Int>>) part_struct_all,
-            (Int) part_struct_record_from_1, (Int) part_struct_record_to_1,
-            (py::RangeLoop<true>) part_struct_record_range_1, (Int) part_struct_record_big_1,
-            (Int) tmp_12, (Iterator<std::tuple<bool, Int, bytes, Int>>*) generator_1);
 
-    py::stack<::snk::struct_::Struct> struct_obj;  SNK_KEEP(struct_obj);
+    py::stack<::snk::struct_::Struct> struct_obj;
+            SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (bytearray) part_struct_out,
+                    (bytes) b, (bytes) part_struct_buffer, (Int) part_struct_at, (Int) tmp_2,
+                    (Any) snk_u, (Int) attribute_value_8, (str) print_arg0, (bytearray) buf,
+                    (bytearray) part_struct_buffer_2, (str) print_arg0_2,
+                    (bytearray) part_struct_buffer_3, (Int) tmp_6,
+                    (std::tuple<bool, Int, bytes, Int>) part_struct_struct_3,
+                    (std::tuple<bool, Int, bytes, Int>) x, (bytes) part_struct_buffer_4,
+                    (list<std::tuple<bool, Int, bytes, Int>>) part_struct_all,
+                    (Int) part_struct_record_from_1, (Int) part_struct_record_to_1,
+                    (py::RangeLoop<true>) part_struct_record_range_1,
+                    (Int) part_struct_record_big_1, (Int) tmp_12,
+                    (Iterator<std::tuple<bool, Int, bytes, Int>>*) generator_1);
     SNK_TRY {
         // L557: b = struct.pack('?h1si', True, 0, b'\xee\x19\xf3{!\xf6', -2017032393)
         std::int64_t part_struct_value4 = -2017032393;
@@ -4228,7 +4246,7 @@ void t21()
                 SNK_DROP(part_struct_buffer);
         std::tuple<bool, Int, bytes, Int> part_struct_struct_2 =
                 std::tuple<bool, Int, bytes, Int>{tmp_1, tmp_2, tmp_3, tmp_4};
-        py::print(part_struct_struct_2);  SNK_CHECK_GC(559);
+        py::print(part_struct_struct_2);  SNK_CHECK_GC(559); SNK_KEEP(struct_obj);
         ::snk::struct_::Struct* s = py::init_rooted(struct_obj.make(),
                 std::variant<bytes, str>{std::in_place_index<1>, "?h1si"});  SNK_CHECK_GC(560);
         // L561: print(s.unpack(b), s.size, struct.calcsize('?h1si'))
@@ -4384,13 +4402,13 @@ void t21()
 void t22()
 {
     SNK_DEF("t22", 581, void);
-    SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (bytearray) part_struct_out,
-            (bytes) b, (Any) snk_u, (Int) attribute_value_8, (str) print_arg0, (bytearray) buf,
-            (bytearray) part_struct_buffer_2, (str) print_arg0_2,
-            (std::pair<double, double>) part_struct_struct_3, (std::pair<double, double>) x,
-            (Iterator<std::pair<double, double>>*) generator_1);
 
-    py::stack<::snk::struct_::Struct> struct_obj;  SNK_KEEP(struct_obj);
+    py::stack<::snk::struct_::Struct> struct_obj;
+            SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (bytearray) part_struct_out,
+                    (bytes) b, (Any) snk_u, (Int) attribute_value_8, (str) print_arg0,
+                    (bytearray) buf, (bytearray) part_struct_buffer_2, (str) print_arg0_2,
+                    (std::pair<double, double>) part_struct_struct_3, (std::pair<double, double>) x,
+                    (Iterator<std::pair<double, double>>*) generator_1);
     SNK_TRY {
         // L583: b = struct.pack('@1x0fexe', -0.0, 1e-7)
         double part_struct_value1 = -0.0;
@@ -4410,7 +4428,7 @@ void t22()
         double tmp_1 = py::structs::read_float(part_struct_buffer, part_struct_at + 4, 2, true);
         double tmp_2 = py::structs::read_float(part_struct_buffer, part_struct_at + 8, 2, true);
         std::pair<double, double> part_struct_struct_2 = std::pair<double, double>{tmp_1, tmp_2};
-        py::print(part_struct_struct_2);  SNK_GC();
+        py::print(part_struct_struct_2);  SNK_GC(); SNK_KEEP(struct_obj);
         ::snk::struct_::Struct* s = py::init_rooted(struct_obj.make(),
                 std::variant<bytes, str>{std::in_place_index<1>, "@1x0fexe"});  SNK_CHECK_GC(586);
         // L587: print(s.unpack(b), s.size, struct.calcsize('@1x0fexe'))
@@ -4559,13 +4577,14 @@ void t22()
 void t23()
 {
     SNK_DEF("t23", 607, void);
-    SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (Int) part_struct_value1,
-            (bytearray) part_struct_out, (bytes) b, (Any) snk_u, (Int) attribute_value_8,
-            (str) print_arg0, (bytearray) buf, (bytearray) part_struct_buffer_2,
-            (Int) part_struct_value1_2, (str) print_arg0_2, (std::tuple<Int>) part_struct_struct_4,
-            (std::tuple<Int>) x, (Iterator<std::tuple<Int>>*) generator_1);
 
-    py::stack<::snk::struct_::Struct> struct_obj;  SNK_KEEP(struct_obj);
+    py::stack<::snk::struct_::Struct> struct_obj;
+            SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (Int) part_struct_value1,
+                    (bytearray) part_struct_out, (bytes) b, (Any) snk_u, (Int) attribute_value_8,
+                    (str) print_arg0, (bytearray) buf, (bytearray) part_struct_buffer_2,
+                    (Int) part_struct_value1_2, (str) print_arg0_2,
+                    (std::tuple<Int>) part_struct_struct_4, (std::tuple<Int>) x,
+                    (Iterator<std::tuple<Int>>*) generator_1);
     SNK_TRY {
         // L609: b = struct.pack('>0?B', 1180591620717411303424)
         Int part_struct_value1 =
@@ -4588,7 +4607,7 @@ void t23()
         std::tuple<Int> part_struct_struct_2 =
                 std::tuple<Int>{py::structs::read_uint(part_struct_buffer, part_struct_at, 1,
                 false)};
-        py::print(part_struct_struct_2);  SNK_CHECK_GC(611);
+        py::print(part_struct_struct_2);  SNK_CHECK_GC(611); SNK_KEEP(struct_obj);
         ::snk::struct_::Struct* s = py::init_rooted(struct_obj.make(),
                 std::variant<bytes, str>{std::in_place_index<1>, ">0?B"});  SNK_CHECK_GC(612);
         // L613: print(s.unpack(b), s.size, struct.calcsize('>0?B'))

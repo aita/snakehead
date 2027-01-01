@@ -39,7 +39,7 @@ f 76 112 41 __init__
 141 66 self.x += x
 142 67 return self.x
 146 70 def main() -> None:
-157 71 p = P(1.0, -2.0) + P(0.5, 0.5)
+154 71 p = P(1.0, -2.0) + P(0.5, 0.5)
 158 72 print(p.x, p.y, p.norm1())
 159 73 b = Box(3)
 160 74 b.items.append(Item(2))

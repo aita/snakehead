@@ -259,9 +259,8 @@ Any inner_closure_1::operator()()
 Any k(str F)
 {
     SNK_DEF("k", 19, Any);
-    SNK_ROOTS((py::stack<py::fn_object<fn<Any()>, inner_closure_1>>) inner_frame);
 
-    py::stack<py::fn_object<fn<Any()>, inner_closure_1>> inner_frame;  SNK_KEEP(inner_frame);
+    py::stack<py::fn_object<fn<Any()>, inner_closure_1>> inner_frame;  SNK_ROOTS(inner_frame);
     fn<Any()> inner = py::in_frame(inner_frame.make(inner_closure_1{F}));
     // L21: return inner()
     Any result_1 = inner();  SNK_CHECK(21); SNK_GC_WITH(result_1);
@@ -416,18 +415,18 @@ Any p()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<C>) c_obj, (py::stack<R>) r_obj, (py::stack<R>) r_obj_1,
-            (py::stack<Q>) q_obj, (Any) held10, (Any) held10_2, (Any) held42, (Any) held42_2,
-            (Any) held42_3, (Any) held42_4, (Any) held42_5, (Any) held42_6, (Any) held42_7,
-            (Any) held42_8, (Any) held42_9, (Any) held42_10, (Any) held42_11, (Any) held42_12,
-            (py::shadow::ErasedWide) held, (str) F2_item_1, (str) F2_1, (list<Any>) comp,
-            (py::shadow::ErasedWide) held_2, (str) F, (Any) held44, (Any) held44_2, (Any) held50,
-            (Any) held50_2, (W*) w_1);
 
-    py::stack<C> c_obj;  SNK_KEEP(c_obj);
-    py::stack<R> r_obj;  SNK_KEEP(r_obj);
-    py::stack<R> r_obj_1;  SNK_KEEP(r_obj_1);
-    py::stack<Q> q_obj;  SNK_KEEP(q_obj);
+    py::stack<C> c_obj;
+    py::stack<R> r_obj;
+    py::stack<R> r_obj_1;
+    py::stack<Q> q_obj;
+            SNK_ROOTS((py::stack<C>) c_obj, (py::stack<R>) r_obj, (py::stack<R>) r_obj_1,
+                    (py::stack<Q>) q_obj, (Any) held10, (Any) held10_2, (Any) held42,
+                    (Any) held42_2, (Any) held42_3, (Any) held42_4, (Any) held42_5, (Any) held42_6,
+                    (Any) held42_7, (Any) held42_8, (Any) held42_9, (Any) held42_10,
+                    (Any) held42_11, (Any) held42_12, (py::shadow::ErasedWide) held,
+                    (str) F2_item_1, (str) F2_1, (list<Any>) comp, (py::shadow::ErasedWide) held_2,
+                    (str) F, (Any) held44, (Any) held44_2, (Any) held50, (Any) held50_2, (W*) w_1);
     ::snk::struct_::snk_h_init();
     dynamic_struct_scopes::snk_u_Zudyncls_CZd_F = py::stored_global<Any>(py::dyn::unbound());
     dynamic_struct_scopes::snk_h_set_Zudyncls_CZd_F = false;
@@ -462,7 +461,8 @@ void snk_h_top()
     Any held42_8 = dynamic_struct_scopes::n(py::box(str("<i")));
             SNK_KEEP(held42_8); SNK_CHECK_GC(42);
     Any held42_9 = dynamic_struct_scopes::o();  SNK_KEEP(held42_9); SNK_CHECK(42);
-    Any held42_10 = dynamic_struct_scopes::p();  SNK_KEEP(held42_10); SNK_CHECK(42);
+    Any held42_10 = dynamic_struct_scopes::p();
+            SNK_KEEP(held42_10); SNK_CHECK(42); SNK_KEEP(c_obj);
     Any held42_11 = c_obj.make()->r("<b");  SNK_KEEP(held42_11); SNK_CHECK_GC(42);
     Any held42_12 = dynamic_struct_scopes::snk_u_Zudyncls_CZd_x;  SNK_KEEP(held42_12);
     py::print_in_turn(held42, held42_2, held42_3, held42_4, held42_5, held42_6, held42_7, held42_8,
@@ -496,13 +496,14 @@ void snk_h_top()
             py::box(dynamic_struct_scopes::F));  SNK_KEEP(held44_2); SNK_CHECK_GC(44);
     py::print_in_turn(held44, held44_2);  SNK_DROP(held44_2, held44); SNK_CHECK_GC(44);
 
-    dynamic_struct_scopes::F = py::stored_global<str>("<h");
+    dynamic_struct_scopes::F = py::stored_global<str>("<h");  SNK_KEEP(r_obj);
     // L50: print(R("<i").go(), R("<b").go())
     R* r_1 = py::init_rooted(r_obj.make(), "<i");  SNK_CHECK_GC(50);
-    Any held50 = r_1->go();  SNK_KEEP(held50); SNK_CHECK(50);
+    Any held50 = r_1->go();  SNK_KEEP(held50); SNK_CHECK(50); SNK_KEEP(r_obj_1);
     R* r_2 = py::init_rooted(r_obj_1.make(), "<b");  SNK_CHECK_GC(50);
     Any held50_2 = r_2->go();  SNK_KEEP(held50_2); SNK_CHECK(50);
-    py::print_in_turn(held50, held50_2);  SNK_DROP(held50_2, held50); SNK_CHECK_GC(50);
+    py::print_in_turn(held50, held50_2);
+            SNK_DROP(held50_2, held50); SNK_CHECK_GC(50); SNK_KEEP(q_obj);
     // L54: print(Q().go())
     Q* q_1 = py::init_rooted(q_obj.make());  SNK_CHECK_GC(54);
     Any go_1 = q_1->go();  SNK_CHECK(54);

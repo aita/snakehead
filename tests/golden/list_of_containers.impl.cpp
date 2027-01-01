@@ -110,7 +110,7 @@ void snk_h_top()
     list_of_containers::t = py::stored_global<list<std::pair<Int, str>>>(
             list<std::pair<Int, str>>{std::pair<Int, str>{1, "a"}, std::pair<Int, str>{2, "b"}});
     // L27: print((2, "b") in t, t.index((2, "b")), t.count((1, "a")))
-    bool snk_u_5 = list_of_containers::t.contains(std::pair<Int, str>{2, "b"});  SNK_GC();
+    bool snk_u_5 = list_of_containers::t.contains(std::pair<Int, str>{2, "b"});
     Int tmp_4 = list_of_containers::t.index(std::pair<Int, str>{2, "b"});
             SNK_KEEP(tmp_4); SNK_CHECK_GC(27);
     py::print(snk_u_5, tmp_4, list_of_containers::t.count(std::pair<Int, str>{1, "a"}));

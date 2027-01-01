@@ -239,14 +239,14 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     static constinit const py::dyn::Site site_area_1{"area"};
+    py::stack<Text> text_obj;
+    py::stack<Other> other_obj;
+    static constinit const py::dyn::Site site_put_1{"put"};
             SNK_ROOTS((py::stack<Text>) text_obj, (py::stack<Other>) other_obj,
                     (std::variant<double, Int>) total_1, (list<Any>) comp,
                     (py::shadow::ErasedWide) held, (Shape*) s, (Any) scale_1, (list<Any>) comp_2,
                     (py::shadow::ErasedWide) held_2, (Node*) n, (Optional<str>) value_1,
                     (Any) held76, (Int) held76_2, (str) held76_3, (Any) held76_4);
-    py::stack<Text> text_obj;  SNK_KEEP(text_obj);
-    py::stack<Other> other_obj;  SNK_KEEP(other_obj);
-    static constinit const py::dyn::Site site_put_1{"put"};
 
     py::dyn::run(py::dyn::Op(49), "abstract",
             {py::box(&Shape::descriptor),
@@ -306,8 +306,8 @@ void snk_h_top()
         }
     }
             SNK_DROP(comp, total_1);
-    Any held76 = py::box(comp_2);  SNK_KEEP(held76); SNK_DROP(comp_2); SNK_GC();
-    Int held76_2 = text_obj.make()->put(1);  SNK_KEEP(held76_2); SNK_GC();
+    Any held76 = py::box(comp_2);  SNK_KEEP(held76); SNK_DROP(comp_2); SNK_GC(); SNK_KEEP(text_obj);
+    Int held76_2 = text_obj.make()->put(1);  SNK_KEEP(held76_2); SNK_GC(); SNK_KEEP(other_obj);
     str held76_3 = other_obj.make()->put("q");  SNK_KEEP(held76_3); SNK_GC();
     Any held76_4 = py::dyn::callmethod(site_put_1, py::box(py::make<Node>()), {py::box(2.5)});
             SNK_KEEP(held76_4); SNK_CHECK_GC(76);

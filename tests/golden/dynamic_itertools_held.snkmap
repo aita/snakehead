@@ -463,6 +463,8 @@ file _dyn_itertools.cppm ../../stdlib/_dyn_itertools.py
 584 332 def _longest(its, fillvalue):
 665 365 def cycle(iterable, /):
 717 389 def _pairs(iterator):
+790 398 def pairwise(iterable, /):
+795 400 return _pairs(iter(iterable))
 file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
 36 286 def __init__(self, iterable):
 40 287 it = iter(iterable)
@@ -723,41 +725,39 @@ l 1932 1934
 2263 322 return tuple([first] + [_tee(first) for _ in range(n - 1)])
 2296 325 def zip_longest(*iterables, fillvalue=None):
 2305 329 return _zip_longest(iterables, fillvalue) or _longest([iter(it) for it in iterables], fillvalue)
-2324 398 def pairwise(iterable, /):
-2329 400 return _pairs(iter(iterable))
-2334 0 
-2341 17 _missing = object()
-2347 0 
-g 2755
-g 2759
-g 2762
-g 2765
-g 2793
-g 2796
-g 2799
-g 2824
-g 2827
-g 2850
-g 2853
-g 2856
-g 2859
+2323 0 
+2330 17 _missing = object()
+2336 0 
+g 2744
+g 2748
+g 2751
+g 2754
+g 2782
+g 2785
+g 2788
+g 2813
+g 2816
+g 2839
+g 2842
+g 2845
+g 2848
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 file _dyn_operator.cppm ../../stdlib/_dyn_operator.py
+33 54 def add(a, b, /):
+52 56 return a + b
 file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
-31 54 def add(a, b, /):
-50 56 return a + b
 file dynamic_itertools_held.cppm dynamic_itertools_held.py
 28 9 def gen(n=6):
 59 14 def endless():
 88 105 for x in (y + 1 for y in h):
 131 35 show("takewhile", h, list(itertools.takewhile(lambda x: x < 2, h)))
-138 37 for x in itertools.dropwhile(lambda x: x < 2, h):
-145 49 for x in itertools.filterfalse(lambda x: x % 2 == 0, h):
-152 81 for k, g in itertools.groupby(h, lambda x: x // 2):
-159 105 for x in (y + 1 for y in h):
-166 116 functools.reduce(lambda a, b: a // (2 - b), h)
-173 126 show("endless takewhile", h, list(itertools.takewhile(lambda x: x < 6, h)))
+139 37 for x in itertools.dropwhile(lambda x: x < 2, h):
+147 49 for x in itertools.filterfalse(lambda x: x % 2 == 0, h):
+155 81 for k, g in itertools.groupby(h, lambda x: x // 2):
+163 105 for x in (y + 1 for y in h):
+171 116 functools.reduce(lambda a, b: a // (2 - b), h)
+179 126 show("endless takewhile", h, list(itertools.takewhile(lambda x: x < 6, h)))
 file dynamic_itertools_held.impl.cpp dynamic_itertools_held.py
 47 10 for i in range(n):
 67 11 yield i

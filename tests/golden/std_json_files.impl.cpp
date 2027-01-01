@@ -29,11 +29,12 @@ constexpr const char* snk_file_ = "std_json_files.py";
 void main()
 {
     SNK_DEF("main", 8, void);
-    SNK_ROOTS((py::stack<::snk::pathlib::Path>) path_obj, (str) read_text_1, (Any) loads_1,
-            (::snk::io::BufferedReader*) tmp_1, (::snk::io::BufferedReader*) f, (list<Int>) comp,
-            (bytes) line, (::snk::io::BufferedReader_ZuZuiter_Zu*) BufferedReader_iter_1);
 
-    py::stack<::snk::pathlib::Path> path_obj;  SNK_KEEP(path_obj);
+    py::stack<::snk::pathlib::Path> path_obj;
+            SNK_ROOTS(path_obj, (str) read_text_1, (Any) loads_1,
+                    (::snk::io::BufferedReader*) tmp_1, (::snk::io::BufferedReader*) f,
+                    (list<Int>) comp, (bytes) line,
+                    (::snk::io::BufferedReader_ZuZuiter_Zu*) BufferedReader_iter_1);
     ::snk::pathlib::Path* p = py::init_rooted(path_obj.make(),
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*,
             str>>{std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, str>{

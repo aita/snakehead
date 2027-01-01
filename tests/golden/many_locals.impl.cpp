@@ -23,7 +23,7 @@ constexpr const char* snk_file_ = "many_locals.py";
 // L4: def many(n: int) -> list[str]:
 list<str> many(Int n)
 {
-    SNK_LARGE_FRAME(409376, list<str>);
+    SNK_LARGE_FRAME_DEV(409376, list<str>);
     SNK_DEF("many", 4, list<str>);
     SNK_ROOTS_GROUPS((n, (str) s0, (str) s1, (str) s2, (str) s3, (str) s4, (str) s5, (str) s6,
             (str) s7, (str) s8, (str) s9, (str) s10, (str) s11, (str) s12, (str) s13, (str) s14,

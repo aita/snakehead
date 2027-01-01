@@ -39,15 +39,16 @@ void K::init_(Any a)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<J>) j_obj, (py::stack<J>) j_obj_1, (py::stack<K>) k_obj, (str) tmp_1,
-            (str) snk_u, (str) tmp_2, (str) tmp_3, (Any) held13, (Any) held13_2, (Any) held13_3,
-            (Any) held13_4, (str) held13_5);
 
-    py::stack<J> j_obj;  SNK_KEEP(j_obj);
-    py::stack<J> j_obj_1;  SNK_KEEP(j_obj_1);
-    py::stack<K> k_obj;  SNK_KEEP(k_obj);
+    py::stack<J> j_obj;
+    py::stack<J> j_obj_1;
+    py::stack<K> k_obj;
+            SNK_ROOTS(j_obj, j_obj_1, (py::stack<K>) k_obj, (str) tmp_1, (str) snk_u, (str) tmp_2,
+                    (str) tmp_3, (Any) held13, (Any) held13_2, (Any) held13_3, (Any) held13_4,
+                    (str) held13_5);
     py::print(py::box(py::init_fresh(j_obj.make(), py::box(Int(1)))),
-            py::box(py::init_fresh(j_obj_1.make(), py::box(str("a")))));  SNK_CHECK_GC(7);
+            py::box(py::init_fresh(j_obj_1.make(), py::box(str("a")))));
+            SNK_CHECK_GC(7); SNK_KEEP(k_obj);
     py::print(py::box(py::init_fresh(k_obj.make(), py::box(Int(1)))));  SNK_CHECK_GC(11);
     // L12: print(f"{K(1)}", str(K(2)), repr(K(3)))
     str tmp_1 =

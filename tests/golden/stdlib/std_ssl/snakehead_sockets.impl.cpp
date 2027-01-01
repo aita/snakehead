@@ -471,34 +471,6 @@ void SocketIO::_end(bool drain)
     }
 }
 
-// L55: def kind_of(number: int) -> SocketKind:
-SNK_SMALL SocketKind kind_of(Int number)
-{
-    SNK_LIB_FRAME(SocketKind);
-
-    // L56: return SocketKind(number)
-    int member_1 = enum_index_(SocketKind{}, number);
-    if (member_1 < 0) {
-        py::raise_kind(py::FaultKind::ValueError, enum_missing_(SocketKind{}, number, 56));
-                SNK_CHECK(56);
-    }
-    return static_cast<SocketKind>(member_1);
-}
-
-// L59: def family_of(number: int) -> AddressFamily:
-SNK_SMALL AddressFamily family_of(Int number)
-{
-    SNK_LIB_FRAME(AddressFamily);
-
-    // L60: return AddressFamily(number)
-    int member_1 = enum_index_(AddressFamily{}, number);
-    if (member_1 < 0) {
-        py::raise_kind(py::FaultKind::ValueError, enum_missing_(AddressFamily{}, number, 60));
-                SNK_CHECK(60);
-    }
-    return static_cast<AddressFamily>(member_1);
-}
-
 }  // namespace snk::snakehead_sockets
 
 namespace snk::snakehead_sockets {
@@ -544,13 +516,6 @@ SNK_SMALL Int _wait(Int fd, bool writing, double timeout)
 }  // namespace snk::snakehead_sockets
 
 namespace snk::snakehead_sockets {
-
-// L92: def deadline(seconds: float) -> float:
-// When an operation with this timeout ends; only one that waits has an end.
-SNK_SMALL double deadline(double seconds)
-{
-    return seconds > 0.0 ? py::time::perf_counter() + seconds : 0.0;
-}
 
 // L97: def again(r: int, seconds: float, until: float) -> float:
 // After a call that failed: the time left where a signal interrupted it, or the error.

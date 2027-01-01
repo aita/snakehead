@@ -321,8 +321,8 @@ void snk_h_top()
         auto held = py::load_global(threads_iterators_shared::WORDS);
         for (str counted8_26 : held) {  SNK_GC_WITH(comp_2, held, counted8_26);
             SNK_REQUIRE(SNK_POLLED_WITH(comp_2, held, counted8_26), 8);
-            auto held_2 = std::pair<Int, str>{count8_26, counted8_26};
-            auto& [i_2, w] = held_2;
+            Int i_2 = py::small(count8_26);
+            str w = counted8_26;
             count8_26 += 1;
             comp_2.set(w, i_2, py::Asked{comp_own_1_2});
         }

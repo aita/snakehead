@@ -26,19 +26,19 @@ f 86 91 36 of
 94 36 @cache
 f 95 103 36 of
 106 7 def total(xs: list[int]) -> int:
-116 15 out: Sum = Sum()
-118 16 for x in xs:
-119 17 out = out.add(Sum(x))
-121 18 return out.n
-f 107 122 7 total
-125 36 @cache
-183 34 def squares(n: int) -> int:
-187 41 s = Square()
-190 42 return s.of(n) + s.of(n)
-f 184 196 34 squares
-199 1 """Classes defined in the functions of typed code."""
-204 36 @cache
-211 45 print(total([1, 2, 3]), squares(3))
-215 46 print(Shelf().sizes(["a", "bc"]))
-f 200 218 1 <module>
-222 1 """Classes defined in the functions of typed code."""
+115 15 out: Sum = Sum()
+117 16 for x in xs:
+118 17 out = out.add(Sum(x))
+120 18 return out.n
+f 107 121 7 total
+124 36 @cache
+182 34 def squares(n: int) -> int:
+186 41 s = Square()
+189 42 return s.of(n) + s.of(n)
+f 183 195 34 squares
+198 1 """Classes defined in the functions of typed code."""
+203 36 @cache
+210 45 print(total([1, 2, 3]), squares(3))
+214 46 print(Shelf().sizes(["a", "bc"]))
+f 199 217 1 <module>
+221 1 """Classes defined in the functions of typed code."""

@@ -75,27 +75,30 @@ SNK_SMALL Any make(Optional<Int> n, Optional<str> label, Any flag, Any other)
 void main()
 {
     SNK_DEF("main", 18, void);
-    SNK_ROOTS((py::stack<Vec>) vec_obj, (py::stack<Vec>) vec_obj_1, (py::stack<Vec>) vec_obj_2,
-            (py::stack<Vec>) vec_obj_3, (Any) fs, (Int) tmp_1, (Int) tmp_2, (Any) snk_u,
-            (Any) snk_u_1, (Int) grow_1, (Int) grow_2, (Int) grow_3, (Any) held24, (Any) held24_2,
-            (Any) held24_3, (Any) held24_4, (Any) held24_5, (Any) held24_6, (Any) held24_7,
-            (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Int) held26,
-            (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Int) held26_2, (Any) tmp_11, (Any) held26_3,
-            (Any) tmp_12, (Any) held26_4);
 
-    py::stack<Vec> vec_obj;  SNK_KEEP(vec_obj);
-    py::stack<Vec> vec_obj_1;  SNK_KEEP(vec_obj_1);
-    py::stack<Vec> vec_obj_2;  SNK_KEEP(vec_obj_2);
-    py::stack<Vec> vec_obj_3;  SNK_KEEP(vec_obj_3);
+    py::stack<Vec> vec_obj;
+    py::stack<Vec> vec_obj_1;
+    py::stack<Vec> vec_obj_2;
+    py::stack<Vec> vec_obj_3;
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_items_2{"items"};
-    Any fs = py::dyn::unbound();  SNK_KEEP(fs);
+    Any fs = py::dyn::unbound();
+            SNK_ROOTS(vec_obj, (py::stack<Vec>) vec_obj_1, (py::stack<Vec>) vec_obj_2,
+                    (py::stack<Vec>) vec_obj_3, fs, (Int) tmp_1, (Int) tmp_2, (Any) snk_u,
+                    (Any) snk_u_1, (Int) grow_1, (Int) grow_2, (Int) grow_3, (Any) held24,
+                    (Any) held24_2, (Any) held24_3, (Any) held24_4, (Any) held24_5, (Any) held24_6,
+                    (Any) held24_7, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7,
+                    (Int) held26, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Int) held26_2,
+                    (Any) tmp_11, (Any) held26_3, (Any) tmp_12, (Any) held26_4);
     Vec* a = py::init_rooted(vec_obj.make(), 0,
-            std::variant<Int, str, std::monostate>{std::in_place_index<2>});  SNK_CHECK_GC(19);
+            std::variant<Int, str, std::monostate>{std::in_place_index<2>});
+            SNK_CHECK_GC(19); SNK_KEEP(vec_obj_1);
     Vec* b = py::init_rooted(vec_obj_1.make(), 2,
-            std::variant<Int, str, std::monostate>{std::in_place_index<2>});  SNK_CHECK_GC(20);
+            std::variant<Int, str, std::monostate>{std::in_place_index<2>});
+            SNK_CHECK_GC(20); SNK_KEEP(vec_obj_2);
     Vec* c = py::init_rooted(vec_obj_2.make(), 3,
-            std::variant<Int, str, std::monostate>{std::in_place_index<1>, "x"});  SNK_CHECK_GC(21);
+            std::variant<Int, str, std::monostate>{std::in_place_index<1>, "x"});
+            SNK_CHECK_GC(21); SNK_KEEP(vec_obj_3);
     Vec* d = py::init_rooted(vec_obj_3.make(), 0,
             std::variant<Int, str, std::monostate>{std::in_place_index<0>, 1});  SNK_CHECK_GC(22);
     // L23: print(len(a.items), len(b.items), c.items, d.items, a.grow(), b.grow(1), c.grow(1, "y"),

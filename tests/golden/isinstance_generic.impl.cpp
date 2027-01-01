@@ -120,34 +120,35 @@ Int total(std::variant<Leaf<Int>*, Node<Int>*> t)
 void main()
 {
     SNK_DEF("main", 93, void);
-    SNK_ROOTS((py::stack<Box<Int>>) box_obj, (py::stack<Box<Int>>) box_obj_1,
-            (py::stack<Pair<Int, str>>) pair_obj, (py::stack<Pair<str, Int>>) pair_obj_1,
-            (py::stack<Pair<str, Int>>) pair_obj_2, (py::stack<Box<double>>) box_obj_2,
-            (py::stack<Other>) other_obj, (py::stack<Box<Int>>) box_obj_3,
-            (py::stack<Num<Int>>) num_obj, (py::stack<Num<Int>>) num_obj_1,
-            (py::stack<Num<double>>) num_obj_2, (py::stack<Num<double>>) num_obj_3,
-            (list<A*>) things, (list<str>) comp, (A*) a, (list<bool>) comp_2, (A*) a_2, (Int) snk_u,
-            (Int) snk_u_1, (str) member_1, (str) snk_u_2, (str) snk_u_3, (str) snk_u_4,
-            (str) three_1, (str) three_2, (std::variant<Leaf<Int>*, Node<Int>*>) l1,
-            (std::variant<Leaf<Int>*, Node<Int>*>) n, (Int) total_1, (Int) total_2, (Int) total_3);
 
-    py::stack<Box<Int>> box_obj;  SNK_KEEP(box_obj);
-    py::stack<Box<Int>> box_obj_1;  SNK_KEEP(box_obj_1);
-    py::stack<Pair<Int, str>> pair_obj;  SNK_KEEP(pair_obj);
-    py::stack<Pair<str, Int>> pair_obj_1;  SNK_KEEP(pair_obj_1);
-    py::stack<Pair<str, Int>> pair_obj_2;  SNK_KEEP(pair_obj_2);
-    py::stack<Box<double>> box_obj_2;  SNK_KEEP(box_obj_2);
-    py::stack<Other> other_obj;  SNK_KEEP(other_obj);
-    py::stack<Box<Int>> box_obj_3;  SNK_KEEP(box_obj_3);
-    py::stack<Num<Int>> num_obj;  SNK_KEEP(num_obj);
-    py::stack<Num<Int>> num_obj_1;  SNK_KEEP(num_obj_1);
-    py::stack<Num<double>> num_obj_2;  SNK_KEEP(num_obj_2);
-    py::stack<Num<double>> num_obj_3;  SNK_KEEP(num_obj_3);
+    py::stack<Box<Int>> box_obj;
+    py::stack<Box<Int>> box_obj_1;
+    py::stack<Pair<Int, str>> pair_obj;
+    py::stack<Pair<str, Int>> pair_obj_1;
+    py::stack<Pair<str, Int>> pair_obj_2;
+    py::stack<Box<double>> box_obj_2;
+    py::stack<Other> other_obj;
+    py::stack<Box<Int>> box_obj_3;
+    py::stack<Num<Int>> num_obj;
+    py::stack<Num<Int>> num_obj_1;
+    py::stack<Num<double>> num_obj_2;
+    py::stack<Num<double>> num_obj_3;
     list<A*> things{py::make<A>(), py::init(py::make<Box<Int>>(), 1),
             py::init(py::make<Box<str>>(), "s"), py::init(py::make<Num<Int>>(), 1),
-            py::init(py::make<Num<double>>(), 2.5), py::make<Other>()};  SNK_KEEP(things);
+            py::init(py::make<Num<double>>(), 2.5), py::make<Other>()};
     // L95: print([kind(a) for a in things], [isinstance(a, Num) for a in things])
-    list<str> comp = list<str>::with_room(py::room_of(things));  SNK_KEEP(comp);
+    list<str> comp = list<str>::with_room(py::room_of(things));
+            SNK_ROOTS((py::stack<Box<Int>>) box_obj, (py::stack<Box<Int>>) box_obj_1,
+                    (py::stack<Pair<Int, str>>) pair_obj, (py::stack<Pair<str, Int>>) pair_obj_1,
+                    (py::stack<Pair<str, Int>>) pair_obj_2, (py::stack<Box<double>>) box_obj_2,
+                    (py::stack<Other>) other_obj, (py::stack<Box<Int>>) box_obj_3,
+                    (py::stack<Num<Int>>) num_obj, (py::stack<Num<Int>>) num_obj_1,
+                    (py::stack<Num<double>>) num_obj_2, (py::stack<Num<double>>) num_obj_3, things,
+                    comp, (A*) a, (list<bool>) comp_2, (A*) a_2, (Int) snk_u, (Int) snk_u_1,
+                    (str) member_1, (str) snk_u_2, (str) snk_u_3, (str) snk_u_4, (str) three_1,
+                    (str) three_2, (std::variant<Leaf<Int>*, Node<Int>*>) l1,
+                    (std::variant<Leaf<Int>*, Node<Int>*>) n, (Int) total_1, (Int) total_2,
+                    (Int) total_3);
     for (A* a : things) {  SNK_KEEP(a); SNK_GC_POLL(95);
         str kind_1 = isinstance_generic::kind(a);  SNK_CHECK(95);
         comp.append(kind_1);
@@ -159,15 +160,16 @@ void main()
             SNK_DROP(things);
     py::print(comp, comp_2);  SNK_DROP(comp, comp_2); SNK_CHECK_GC(95);
     // L96: print(opt(None), opt(Box(4)), member(Box(5)), member("s"))
-    Int snk_u = isinstance_generic::opt(nullptr);  SNK_KEEP(snk_u);
+    Int snk_u = isinstance_generic::opt(nullptr);  SNK_KEEP(snk_u, box_obj);
     Int snk_u_1 = isinstance_generic::opt(py::init(box_obj.make(), 4));
-            SNK_KEEP(snk_u_1); SNK_GC();
+            SNK_KEEP(snk_u_1); SNK_GC(); SNK_KEEP(box_obj_1);
     str member_1 = isinstance_generic::member(
             std::variant<Box<Int>*, str>{std::in_place_index<0>, py::init(box_obj_1.make(), 5)});
             SNK_KEEP(member_1); SNK_CHECK_GC(96);
     str member_2 = isinstance_generic::member(
             std::variant<Box<Int>*, str>{std::in_place_index<1>, "s"});  SNK_CHECK(96);
-    py::print(snk_u, snk_u_1, member_1, member_2);  SNK_DROP(member_1); SNK_CHECK_GC(96);
+    py::print(snk_u, snk_u_1, member_1, member_2);
+            SNK_DROP(member_1); SNK_CHECK_GC(96); SNK_KEEP(pair_obj);
     // L97: print(
     //          either(Pair(1, "a")),
     //          either(Pair("a", 1)),
@@ -177,7 +179,7 @@ void main()
     //      )
     str snk_u_2 = isinstance_generic::either(
             std::variant<Pair<Int, str>*, Pair<str, Int>*, std::monostate>{std::in_place_index<0>,
-            py::init(pair_obj.make(), 1, "a")});  SNK_KEEP(snk_u_2); SNK_GC();
+            py::init(pair_obj.make(), 1, "a")});  SNK_KEEP(snk_u_2); SNK_GC(); SNK_KEEP(pair_obj_1);
     str snk_u_3 = isinstance_generic::either(
             std::variant<Pair<Int, str>*, Pair<str, Int>*, std::monostate>{std::in_place_index<1>,
             py::init(pair_obj_1.make(), "a", 1)});  SNK_KEEP(snk_u_3); SNK_GC();
@@ -186,7 +188,7 @@ void main()
             SNK_KEEP(snk_u_4);
     str three_1 = isinstance_generic::three(
             std::variant<Pair<Int, str>*, Pair<str, Int>*, Int>{std::in_place_index<2>, 3});
-            SNK_KEEP(three_1); SNK_CHECK(101);
+            SNK_KEEP(three_1); SNK_CHECK(101); SNK_KEEP(pair_obj_2);
     str three_2 = isinstance_generic::three(
             std::variant<Pair<Int, str>*, Pair<str, Int>*, Int>{std::in_place_index<1>,
             py::init(pair_obj_2.make(), "a", 1)});  SNK_KEEP(three_2); SNK_CHECK_GC(102);
@@ -194,12 +196,14 @@ void main()
             py::line_arg(three_1),
             py::line_arg(three_2));
             SNK_DROP(snk_u_2, snk_u_3, snk_u_4, three_1, three_2); SNK_CHECK_GC(97);
+            SNK_KEEP(box_obj_2, other_obj);
     py::print(isinstance_generic::not_box(nullptr),
             isinstance_generic::not_box(py::init(box_obj_2.make(), 2.5)),
-            isinstance_generic::not_box(other_obj.make()));  SNK_GC();
-    Box<Int>* b = py::init(box_obj_3.make(), 1);  SNK_GC();
+            isinstance_generic::not_box(other_obj.make()));  SNK_GC(); SNK_KEEP(box_obj_3);
+    Box<Int>* b = py::init(box_obj_3.make(), 1);  SNK_GC(); SNK_KEEP(num_obj, num_obj_1);
     // L106: print(isinstance(b, Box), isinstance(b, A), Num(1) == Num(1), Num(1.5) == Num(2.5))
-    bool eq_1 = py::init(num_obj.make(), 1)->eq_(py::init(num_obj_1.make(), 1));  SNK_CHECK_GC(106);
+    bool eq_1 = py::init(num_obj.make(), 1)->eq_(py::init(num_obj_1.make(), 1));
+            SNK_CHECK_GC(106); SNK_KEEP(num_obj_2, num_obj_3);
     bool eq_2 = py::init(num_obj_2.make(), 1.5)->eq_(py::init(num_obj_3.make(), 2.5));
             SNK_CHECK_GC(106);
     py::print(b != none, true, eq_1, eq_2);  SNK_GC();

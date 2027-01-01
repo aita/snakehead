@@ -89,17 +89,18 @@ str lambda_closure_0::operator()()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Totals>) totals_obj, (str) label_1, (str) label_2, (str) joined_1,
-            (str) joined_2, (str) snk_u, (list<str>) comp, (list<str>) print_arg0,
-            (list<list<Int>>) part_sum_items, (list<Int>) part_sum_of, (list<Int>) print_arg1);
 
-    py::stack<Totals> totals_obj;  SNK_KEEP(totals_obj);
+    py::stack<Totals> totals_obj;
 
     empty_constructors::snk_h_default_labelZd_name = py::stored_global<str>("");
 
     empty_constructors::snk_h_default_labelZd_n = 0;
 
     empty_constructors::snk_h_default_labelZd_on = false;
+            SNK_ROOTS((py::stack<Totals>) totals_obj, (str) label_1, (str) label_2, (str) joined_1,
+                    (str) joined_2, (str) snk_u, (list<str>) comp, (list<str>) print_arg0,
+                    (list<list<Int>>) part_sum_items, (list<Int>) part_sum_of,
+                    (list<Int>) print_arg1);
 
     py::print(py::repr(""), 0, 0.0, false, bytes(), bytearray());  SNK_GC();
     empty_constructors::xs = py::stored_global<list<Int>>(list<Int>::to_fill());
@@ -148,7 +149,7 @@ void snk_h_top()
     for (list<Int> part_sum_item : part_sum_items) {  SNK_GC_WITH(part_sum_item); SNK_POLL(49);
         part_sum_of = part_sum_of + part_sum_item;  SNK_KEEP(part_sum_of);
     }
-    list<Int> print_arg1 = part_sum_of;  SNK_KEEP(print_arg1);
+    list<Int> print_arg1 = part_sum_of;  SNK_KEEP(print_arg1, totals_obj);
     Totals* print_arg2 = py::init(totals_obj.make(), list<str>::to_fill(), 0);  SNK_GC();
     py::print(print_arg0, print_arg1, py::text_of(print_arg2));  SNK_CHECK_GC(49);
     empty_constructors::make = py::stored_global<fn<str()>>(lambda_closure_0{});

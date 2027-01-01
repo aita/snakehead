@@ -60,12 +60,12 @@ SNK_SMALL str describe(Box* b)
 void main()
 {
     SNK_DEF("main", 26, void);
-    SNK_ROOTS((py::stack<Box>) box_obj, (str) s, (py::shadow::ErasedWide) held, (str) s_item_1,
-            (py::shadow::ErasedWide) held_2, (str) s_item_2, (str) snk_u_1, (str) describe_1,
-            (str) describe_2, (Int) tmp_3, (Int) tmp_4);
 
-    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
-    str s;  SNK_KEEP(s);
+    py::stack<Box> box_obj;
+    str s;
+            SNK_ROOTS((py::stack<Box>) box_obj, s, (py::shadow::ErasedWide) held, (str) s_item_1,
+                    (py::shadow::ErasedWide) held_2, (str) s_item_2, (str) snk_u_1,
+                    (str) describe_1, (str) describe_2, (Int) tmp_3, (Int) tmp_4);
     {
         auto&& held = [] {
             static constexpr py::TextRow snk_rows_[] = {
@@ -107,7 +107,8 @@ void main()
             py::init(py::make<Box>(), 4)});  SNK_CHECK(31);
     // L32: print(describe(b), describe(None), describe(Box(-1)))
     str describe_1 = parsing::describe(b);  SNK_KEEP(describe_1); SNK_CHECK(32);
-    str describe_2 = parsing::describe(nullptr);  SNK_KEEP(describe_2); SNK_CHECK(32);
+    str describe_2 = parsing::describe(nullptr);
+            SNK_KEEP(describe_2); SNK_CHECK(32); SNK_KEEP(box_obj);
     str describe_3 = parsing::describe(py::init(box_obj.make(), -1));
             SNK_CHECK(32); SNK_GC_WITH(describe_3);
     py::print(describe_1, describe_2, describe_3);

@@ -44,6 +44,7 @@ void change(::snk::threading::Event* done);
 
 // L54: lambda d:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any d);
 
     void trace_fields(py::Tracer&) const;
@@ -51,6 +52,7 @@ struct lambda_closure_0 {
 
 // L54: lambda d:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()(Any d);
 
     void trace_fields(py::Tracer&) const;
@@ -58,6 +60,7 @@ struct lambda_closure_1 {
 
 // L54: lambda d:
 struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
     Any operator()(Any d);
 
     void trace_fields(py::Tracer&) const;

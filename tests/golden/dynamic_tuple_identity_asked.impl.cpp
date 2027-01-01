@@ -49,7 +49,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((Any) tmp_1, (Any) tmp_7, (list<Any>) comp, (Int) count22_37, (Any) counted22_37,
-            (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held, (Any) held22_2, (Any) tmp_12);
+            (py::dyn::Loop) loop_1, (Int) i, (Any) t, (Any) held22_2, (Any) tmp_12);
 
     ::snk::json::snk_h_init();  SNK_CHECK(4);
     dynamic_tuple_identity_asked::held = py::stored_global<Any>(py::dyn::unbound());
@@ -104,12 +104,12 @@ void snk_h_top()
     py::dyn::Loop loop_1 = py::dyn::loop(dynamic_tuple_identity_asked::items);
             SNK_KEEP(loop_1); SNK_CHECK_GC(22);
     while (loop_1.next(counted22_37)) {  SNK_KEEP(counted22_37); SNK_GC_POLL(22);
-        auto held = std::pair<Int, Any>{count22_37, counted22_37};  SNK_KEEP(held);
-        auto& [i, t] = held;
+        Int i = count22_37;  SNK_KEEP(i);
+        Any t = counted22_37;  SNK_KEEP(t);
         count22_37 += 1;  SNK_KEEP(count22_37);
         Any tmp_9 = py::dyn::getitem(dynamic_tuple_identity_asked::held, py::box(str("p")));
                 SNK_CHECK(22);
-        bool tmp_10 = py::dyn::is_same(t, tmp_9);  SNK_CHECK(22);
+        bool tmp_10 = py::dyn::is_same(t, tmp_9);  SNK_DROP(t); SNK_CHECK(22);
         if (tmp_10) {
             comp.append(py::box(i));  SNK_CHECK(22);
         }

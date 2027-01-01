@@ -143,11 +143,11 @@ SNK_SMALL str among(std::variant<bool, double, str> b)
 void main()
 {
     SNK_DEF("main", 85, void);
-    SNK_ROOTS((py::stack<Switch>) switch_obj, (py::shadow::ErasedWide) held, (Int) matched_1,
-            (Int) tested_1, (str) not_first_1, (Int) none_first_1, (Int) none_last_1,
-            (Int) none_first_2, (Int) none_last_2, (str) among_2);
 
-    py::stack<Switch> switch_obj;  SNK_KEEP(switch_obj);
+    py::stack<Switch> switch_obj;
+            SNK_ROOTS((py::stack<Switch>) switch_obj, (py::shadow::ErasedWide) held,
+                    (Int) matched_1, (Int) tested_1, (str) not_first_1, (Int) none_first_1,
+                    (Int) none_last_1, (Int) none_first_2, (Int) none_last_2, (str) among_2);
     {
         auto&& held = list<bool>{true, false};  SNK_KEEP(held);
         for (bool b : held) {  SNK_GC_POLL(86);
@@ -161,7 +161,8 @@ void main()
             Int none_last_1 = exhausted_bools::none_last(Optional<bool>{py::some, b});
                     SNK_KEEP(none_last_1); SNK_CHECK(87);
             str among_1 = exhausted_bools::among(
-                    std::variant<bool, double, str>{std::in_place_index<0>, b});  SNK_CHECK(87);
+                    std::variant<bool, double, str>{std::in_place_index<0>, b});
+                    SNK_CHECK(87); SNK_KEEP(switch_obj);
             str text_1 = py::init(switch_obj.make(), b)->text();  SNK_CHECK(87);
             py::print(matched_1, tested_1, not_first_1, none_first_1, none_last_1, among_1, text_1);
                     SNK_DROP(not_first_1); SNK_CHECK(87);

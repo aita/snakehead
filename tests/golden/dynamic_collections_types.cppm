@@ -70,6 +70,7 @@ bytes pairs(list<bytes> xs);
 
 // L32: lambda:
 struct lambda_closure_4 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;

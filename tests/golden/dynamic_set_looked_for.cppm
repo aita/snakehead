@@ -52,6 +52,7 @@ Any attempt(Any f, tuple_of<Any> _dyn_args);
 
 // L15: lambda:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -59,6 +60,7 @@ struct lambda_closure_0 {
 
 // L15: lambda:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -66,6 +68,7 @@ struct lambda_closure_1 {
 
 // L15: lambda:
 struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -73,6 +76,7 @@ struct lambda_closure_2 {
 
 // L15: lambda:
 struct lambda_closure_3 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;

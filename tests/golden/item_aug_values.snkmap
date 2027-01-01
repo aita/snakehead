@@ -7,54 +7,54 @@ file item_aug_values.impl.cpp item_aug_values.py
 34 8 xs: list[int] = [1, 2, 3]
 35 9 xs[0] = 10
 36 10 xs[-1] += 5
-39 11 for i in range(len(xs)):
-51 12 xs[i] *= 2
-63 13 inner = [1, 2]
-64 14 ll: list[list[int]] = [inner, [3]]
-66 15 ll[0] += [9]
-69 16 ll[1] = [7, 8]
-71 17 ll[0] *= 2
-76 18 print(xs, ll, inner)
-77 19 fs: list[float] = [1.0, 2.0]
-78 20 fs[1] /= 4.0
-79 21 d: dict[str, int] = {"a": 1}
-80 22 d["a"] += 41
-81 23 d["b"] = 2
-82 24 runs: dict[str, list[int]] = {"r": inner}
-84 25 runs["r"] += [0]
-89 26 tags: dict[str, set[str]] = {"t": {"x"}}
-91 27 alias = tags["t"]
-95 28 tags["t"] |= {"y"}
-100 29 b = bytearray(b"abc")
-101 30 b[0] = 65
-103 31 b[1] += 1
-106 32 ss: list[str] = ["x"]
-107 33 ss[0] += "y"
-108 34 print(fs, d, inner, sorted(alias), b, ss)
-109 35 try:
-110 36 fs[0] /= 0.0
-l 110 113
-114 38 print("ZeroDivisionError", e)
-l 114 115
-116 39 try:
-117 40 xs[5] = 1
-l 117 118
-119 42 print("IndexError", e)
-l 119 120
-121 43 try:
-123 44 xs[-9] += 1
-l 122 126
-127 46 print("IndexError", e)
-l 127 128
-129 47 try:
-130 48 d["zz"] += 1
-l 130 131
-132 50 print("KeyError", e)
-l 132 133
-134 51 try:
-136 52 b[2] += 300
-l 135 139
-140 54 print("ValueError", e)
-l 140 141
-142 55 print(xs, d, b)
-f 31 143 7 main
+37 11 for i in range(len(xs)):
+40 12 xs[i] *= 2
+43 13 inner = [1, 2]
+44 14 ll: list[list[int]] = [inner, [3]]
+46 15 ll[0] += [9]
+49 16 ll[1] = [7, 8]
+51 17 ll[0] *= 2
+56 18 print(xs, ll, inner)
+57 19 fs: list[float] = [1.0, 2.0]
+58 20 fs[1] /= 4.0
+59 21 d: dict[str, int] = {"a": 1}
+60 22 d["a"] += 41
+61 23 d["b"] = 2
+62 24 runs: dict[str, list[int]] = {"r": inner}
+64 25 runs["r"] += [0]
+69 26 tags: dict[str, set[str]] = {"t": {"x"}}
+71 27 alias = tags["t"]
+75 28 tags["t"] |= {"y"}
+80 29 b = bytearray(b"abc")
+81 30 b[0] = 65
+83 31 b[1] += 1
+86 32 ss: list[str] = ["x"]
+87 33 ss[0] += "y"
+88 34 print(fs, d, inner, sorted(alias), b, ss)
+89 35 try:
+90 36 fs[0] /= 0.0
+l 90 93
+94 38 print("ZeroDivisionError", e)
+l 94 95
+96 39 try:
+97 40 xs[5] = 1
+l 97 98
+99 42 print("IndexError", e)
+l 99 100
+101 43 try:
+103 44 xs[-9] += 1
+l 102 106
+107 46 print("IndexError", e)
+l 107 108
+109 47 try:
+110 48 d["zz"] += 1
+l 110 111
+112 50 print("KeyError", e)
+l 112 113
+114 51 try:
+116 52 b[2] += 300
+l 115 119
+120 54 print("ValueError", e)
+l 120 121
+122 55 print(xs, d, b)
+f 31 123 7 main

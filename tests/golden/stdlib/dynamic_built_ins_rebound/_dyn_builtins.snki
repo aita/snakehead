@@ -7,4 +7,4 @@ def min_(_dyn_args: tuple[Any, ...], _dyn_kwds: dict[str, Any]) -> Any: may rais
 def repr_(obj: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes obj
 def sorted_(iterable: Any, key: Any, reverse: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes iterable, key, reverse
 def sum_(iterable: Any, start: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes iterable, start
-cpp-interface b37822e26967aefe21be249fdda06d55
+cpp-interface 2b6f06f0c623b10b2b0c61912472a32b

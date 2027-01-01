@@ -20,12 +20,6 @@ using py::Int;
 
 constexpr const char* snk_file_ = "counter_b.py";
 
-// L7: def current() -> int:
-SNK_SMALL Int current()
-{
-    return counter_b::count;
-}
-
 // counter_b.py's top, which the initialisation runs.
 void snk_h_top()
 {

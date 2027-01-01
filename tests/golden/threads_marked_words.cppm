@@ -12,7 +12,6 @@
 // field of two words, which keeps its lock.
 module;
 
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 

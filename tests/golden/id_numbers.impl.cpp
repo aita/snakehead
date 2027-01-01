@@ -33,20 +33,21 @@ SNK_SMALL void Node::init_(Int n)
 void main()
 {
     SNK_DEF("main", 10, void);
-    SNK_ROOTS((py::stack<Node>) node_obj, (list<Node*>) xs, (list<Int>) comp, (Node*) x,
-            (list<Int>) ids, (dict<Int, Int>) d, (set<Int>) s, (list<Int>) others, (Int) snk_u,
-            (Int) snk_u_1, (set<Int>) tmp_3, (list<Node*>) from0_1_item20_29,
-            (list<Int>) from1_1_item20_29, (py::shadow::ErasedWide) held, (Int) tmp_4, (Int) item_1,
-            (Int) tmp_5, (Int) item_2, (Int) tmp_6, (Int) item_4, (Int) tmp_7, (Int) item_5);
 
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    list<Node*> xs = list<Node*>::to_fill();  SNK_KEEP(xs);
-    for (std::int64_t i = 0; i < 100; ) {  SNK_GC_POLL(12);
+    py::stack<Node> node_obj;
+    list<Node*> xs = list<Node*>::to_fill();
+    for (std::int64_t i = 0; i < 100; ) {  SNK_GC_WITH(xs); SNK_POLL(12);
         const std::int64_t i_end_1 = py::range_block_end(i, 100, 1);
-        for (; i < i_end_1; i++) {  SNK_GC();
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(xs);
             xs.append(py::init(py::make<Node>(), py::small(i)));
         }
     }
+            SNK_ROOTS(node_obj, xs, (list<Int>) comp, (Node*) x, (list<Int>) ids,
+                    (dict<Int, Int>) d, (set<Int>) s, (list<Int>) others, (Int) snk_u,
+                    (Int) snk_u_1, (set<Int>) tmp_3, (list<Node*>) from0_1_item20_29,
+                    (list<Int>) from1_1_item20_29, (py::shadow::ErasedWide) held, (Int) tmp_4,
+                    (Int) item_1, (Int) tmp_5, (Int) item_2, (Int) tmp_6, (Int) item_4, (Int) tmp_7,
+                    (Int) item_5);
     Node* local = py::init(node_obj.make(), -1);  SNK_GC();
     list<Int> comp = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp);
     for (Node* x : xs) {  SNK_KEEP(x); SNK_GC_POLL(15);

@@ -134,38 +134,16 @@ list<Int> char_kinds(str text)
     //              kinds[1] += 1
     //          elif text[i] not in {" ", "\t"}:
     //              kinds[2] += 1
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(text);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(text, kinds, i_from_1, i_to_1, i_range_1);
-        Int i_big_1;  SNK_ROOTS(text, kinds, i_from_1, i_to_1, i_range_1, i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(61);
-            if (py::in_literals(text.unchecked(i_big_1.value()), "(", ")", "[")) {
+    std::int64_t i_stop_1 = py::len(text).value();  SNK_ROOTS(text, kinds);
+    for (std::int64_t i = 0; i < i_stop_1; ) {  SNK_GC_POLL(61);
+        const std::int64_t i_end_1 = py::range_block_end(i, i_stop_1, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            if (py::in_literals(text.unchecked(i), "(", ")", "[")) {
                 kinds.set_unchecked(0, kinds.unchecked(0) + 1);
-            } else if (py::in_literals(text.unchecked(i_big_1.value()), "+", "-")) {
+            } else if (py::in_literals(text.unchecked(i), "+", "-")) {
                 kinds.set_unchecked(1, kinds.unchecked(1) + 1);
-            } else if (!py::in_literals(text.unchecked(i_big_1.value()), " ", "\t")) {
+            } else if (!py::in_literals(text.unchecked(i), " ", "\t")) {
                 kinds.set_unchecked(2, kinds.unchecked(2) + 1);
-            }
-        }
-                SNK_DROP(text); SNK_GC();
-    } else {  SNK_ROOTS(text, kinds, i_from_1, i_to_1);
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(61);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                if (py::in_literals(text.unchecked(i), "(", ")", "[")) {
-                    kinds.set_unchecked(0, kinds.unchecked(0) + 1);
-                } else if (py::in_literals(text.unchecked(i), "+", "-")) {
-                    kinds.set_unchecked(1, kinds.unchecked(1) + 1);
-                } else if (!py::in_literals(text.unchecked(i), " ", "\t")) {
-                    kinds.set_unchecked(2, kinds.unchecked(2) + 1);
-                }
             }
         }
     }

@@ -74,37 +74,39 @@ l 55 58
 179 17 _missing = object()
 185 0 
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+32 73 def max_(*args, **kwds):
+41 74 return max(*args, **kwds)
+47 97 def pow_(base, exp, mod=None):
+52 98 return pow(base, exp) if mod is None else pow(base, exp, mod)
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-28 73 def max_(*args, **kwds):
-37 74 return max(*args, **kwds)
-43 97 def pow_(base, exp, mod=None):
-48 98 return pow(base, exp) if mod is None else pow(base, exp, mod)
-64 101 def _print_texts(sep, end):
-68 102 for name, text in (("sep", sep), ("end", end)):
-80 103 if text is not None and not isinstance(text, str):
-83 104 raise TypeError(f"{name} must be None or a string, not {type(text).__name__}")
-93 105 return " " if sep is None else sep, "\n" if end is None else end
-102 109 def print_(*args, sep=" ", end="\n", file=None, flush=False):
-113 110 between, last = _print_texts(sep, end)
-127 111 first = True
-139 112 for a in args:
-142 113 if file is None:
-145 114 if not first:
-147 115 print(between, end="")
-150 116 print(str(a), end="")
-155 118 if not first:
-157 119 file.write(between)
-160 120 file.write(str(a))
-165 121 first = False
-168 122 if file is not None:
-169 123 file.write(last)
-172 124 if flush:
-174 125 file.flush()
-181 126 elif flush:
-184 127 print(last, end="", flush=True)
-188 129 print(last, end="")
+28 101 def _print_texts(sep, end):
+32 102 for name, text in (("sep", sep), ("end", end)):
+44 103 if text is not None and not isinstance(text, str):
+47 104 raise TypeError(f"{name} must be None or a string, not {type(text).__name__}")
+57 105 return " " if sep is None else sep, "\n" if end is None else end
+66 109 def print_(*args, sep=" ", end="\n", file=None, flush=False):
+77 110 between, last = _print_texts(sep, end)
+91 111 first = True
+103 112 for a in args:
+106 113 if file is None:
+109 114 if not first:
+111 115 print(between, end="")
+114 116 print(str(a), end="")
+119 118 if not first:
+121 119 file.write(between)
+124 120 file.write(str(a))
+129 121 first = False
+132 122 if file is not None:
+133 123 file.write(last)
+136 124 if flush:
+138 125 file.flush()
+145 126 elif flush:
+148 127 print(last, end="", flush=True)
+152 129 print(last, end="")
 file _dyn_operator.cppm ../../stdlib/_dyn_operator.py
 40 317 class attrgetter:
+61 64 def mul(a, b, /):
+80 66 return a * b
 file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
 31 326 def __init__(self, attr, /, *attrs):
 36 327 self._snk_attrs = (attr,) + attrs
@@ -120,19 +122,17 @@ file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
 90 338 return tuple([_resolve(obj, a) for a in self._snk_attrs])
 103 340 def __repr__(self):
 109 341 return f"operator.attrgetter({', '.join([repr(a) for a in self._snk_attrs])})"
-122 64 def mul(a, b, /):
-141 66 return a * b
-150 311 def _resolve(obj, attr):
-155 312 for name in attr.split("."):
-166 313 obj = getattr(obj, name)
-168 312 for name in attr.split("."):
-169 314 return obj
-g 205
-206 314 return obj
-g 209
-210 314 return obj
-g 212
-213 314 return obj
+125 311 def _resolve(obj, attr):
+130 312 for name in attr.split("."):
+141 313 obj = getattr(obj, name)
+143 312 for name in attr.split("."):
+144 314 return obj
+g 180
+181 314 return obj
+g 184
+185 314 return obj
+g 187
+188 314 return obj
 file string.cppm ../../stdlib/string.py
 file string.impl.cpp ../../stdlib/string.py
 file _dyn_string.cppm ../../stdlib/_dyn_string.py

@@ -86,178 +86,173 @@ file snakehead_pattern.impl.cpp ../../stdlib/snakehead_pattern.py
 128 130 self._star = -1
 129 131 if sep == "":
 136 132 for k in range(len(self._pieces)):
-146 133 if self._pieces[k].kind == STAR:
-147 134 if self._star >= 0:
-148 135 self._star = -1
-149 136 break
-151 137 self._star = k
-156 133 if self._pieces[k].kind == STAR:
-157 134 if self._star >= 0:
-158 135 self._star = -1
-159 136 break
-161 137 self._star = k
-169 139 def matches(self, name: str) -> bool:
-173 140 if self._fold:
-174 141 name = name.lower()
-176 142 if self._ends:
-177 143 return len(name) >= len(self._before) + len(self._after) and name.startswith(self._before) and name.endswith(self._after)
-181 144 pieces = self._pieces
-182 145 n = len(name)
-183 146 m = len(pieces)
-184 147 one = self._star
-186 148 if one >= 0:
-187 149 if n < m - 1:
-188 150 return False
-190 151 for k in range(m - 1, one, -1):
-194 152 if not pieces[k].takes(name[n - m + k]):
-195 153 return False
-198 154 for k in range(one):
-204 155 if not pieces[k].takes(name[k]):
-210 156 return False
-213 157 return True
-215 158 i = 0
-216 159 k = 0
-217 160 star = -1     # the last * met, and where in name what follows it is tried
-218 161 tried = 0
-219 162 while i < n:
-220 163 if k < m and pieces[k].kind == STAR:
-221 164 star = k
-222 165 tried = i
-223 166 k += 1
-224 167 elif k < m and pieces[k].takes(name[i]) and not (pieces[k].kind == ANY and name[i] == self._sep):
-228 168 i += 1
-229 169 k += 1
-237 170 elif star >= 0 and name[tried] != self._sep:
-244 171 tried += 1
-245 172 i = tried
-246 173 k = star + 1
-248 175 return False
-252 176 while k < m and pieces[k].kind == STAR:
-253 177 k += 1
-255 178 return k == m
-264 47 def _set(stuff: str) -> Piece:
-269 49 negated = stuff[:1] == "!"
-270 50 if negated:
-271 51 stuff = stuff[1:]
-273 52 chars = ""
-275 53 ranges: list[tuple[str, str]] = []
-277 54 if "-" not in stuff:
-278 55 chars = stuff
-281 58 chunks: list[str] = []
-282 59 i = 0
-283 60 n = len(stuff)
-284 61 k = stuff.find("-", 1, n)
-285 62 while k >= 0:
-286 63 chunks.append(stuff[i:k])
-287 64 i = k + 1
-288 65 k = stuff.find("-", k + 3, n)
-290 66 if i < n:
-291 67 chunks.append(stuff[i:])
-294 69 chunks[-1] += "-"
-298 71 for k in range(len(chunks) - 1, 0, -1):
-303 72 if chunks[k - 1][-1] > chunks[k][0]:
-308 73 chunks[k - 1] = chunks[k - 1][:-1] + chunks[k][1:]
-312 74 del chunks[k]
-315 75 for k in range(len(chunks)):
-319 76 chunk = chunks[k]
-320 77 start = 1 if k > 0 else 0
-321 78 end = len(chunk) - 1 if k < len(chunks) - 1 else len(chunk)
-323 79 if start < end:
-324 80 chars += chunk[start:end]
-326 81 if k > 0:
-328 82 ranges.append((chunks[k - 1][-1], chunk[0]))
-336 83 if not chars and not ranges:
-337 84 return Piece(ANY if negated else NEVER, "", ranges)
-340 85 return Piece(NOT if negated else SET, chars, ranges)
-346 223 def _set_end(pat: str, i: int) -> int:
-350 225 n = len(pat)
-351 226 j = i
-354 227 if j < n and pat[j] == "!":
-358 228 j += 1
-363 229 if j < n and pat[j] == "]":
-367 230 j += 1
-372 231 while j < n and pat[j] != "]":
-381 232 j += 1
-383 233 return j
-389 236 def _chunks(pat: str, i: int, j: int) -> list[str]:
-393 239 if "-" not in pat[i:j]:
-394 240 return [pat[i:j]]
-396 241 chunks: list[str] = []
-398 242 k = i + 2 if pat[i] == "!" else i + 1
-401 243 while True:
-402 244 k = pat.find("-", k, j)
-403 245 if k < 0:
-404 246 break
-406 247 chunks.append(pat[i:k])
-407 248 i = k + 1
-408 249 k = k + 3
-410 250 chunk = pat[i:j]
-411 251 if chunk:
-412 252 chunks.append(chunk)
-415 254 chunks[-1] += "-"
-419 256 for k in range(len(chunks) - 1, 0, -1):
-424 257 if chunks[k - 1][-1] > chunks[k][0]:
-429 258 chunks[k - 1] = chunks[k - 1][:-1] + chunks[k][1:]
-433 259 del chunks[k]
-436 260 return chunks
-444 263 def translate_part(pat: str, star: str, question_mark: str) -> tuple[list[str], list[int]]:
-448 264 res: list[str] = []
-449 265 star_indices: list[int] = []
-451 267 i = 0
-452 268 n = len(pat)
-456 269 while i < n:
-458 270 c = pat[i]
-461 271 i = i + 1
-462 272 if c == "*":
-463 274 star_indices.append(len(res))
-464 275 res.append(star)
-465 277 while i < n and pat[i] == "*":
-466 278 i += 1
-468 279 elif c == "?":
-469 280 res.append(question_mark)
-470 281 elif c == "[":
-471 282 j = _set_end(pat, i)
-472 283 if j >= n:
-473 284 res.append("\\[")
-475 286 chunks = _chunks(pat, i, j)
-478 287 if len(chunks) == 1 and "-" not in pat[i:j]:
-479 288 stuff = chunks[0].replace("\\", "\\\\")
-483 292 stuff = "-".join([s.replace("\\", "\\\\").replace("-", "\\-") for s in chunks])
-489 293 i = j + 1
-490 294 if not stuff:
-491 296 res.append("(?!)")
-492 297 elif stuff == "!":
-493 299 res.append(".")
-496 302 stuff = "".join(["\\" + s if s in "&~|" else s for s in stuff])
-508 303 if stuff[0] == "!":
-511 304 stuff = "^" + stuff[1:]
-512 305 elif stuff[0] == "^" or stuff[0] == "[":
-513 306 stuff = "\\" + stuff
-515 307 res.append(f"[{stuff}]")
-520 309 res.append("\\" + c if c in SPECIAL else c)
-524 310 return res, star_indices
-528 313 def join_translated_parts(parts: list[str], star_indices: list[int]) -> str:
-530 314 if not star_indices:
-531 315 return "(?s:" + "".join(parts) + ")\\z"
-533 316 j = star_indices[0]
-534 317 buffer = parts[:j]   # fixed pieces at the start
-535 318 i = j + 1
-538 319 for j in star_indices[1:]:
-543 327 buffer.append("(?>.*?")
-544 328 buffer.extend(parts[i:j])
-545 329 buffer.append(")")
-546 330 i = j + 1
-549 331 buffer.append(".*")
-550 332 buffer.extend(parts[i:])
-551 333 return "(?s:" + "".join(buffer) + ")\\z"
-555 14 ANY = 0       # ?
-558 15 STAR = 1      # *
-559 16 LITERAL = 2   # a character
-560 17 SET = 3       # [seq]
-561 18 NOT = 4       # [!seq]
-562 19 NEVER = 5     # [seq] with nothing in it, as [b-a]
-564 220 SPECIAL = "()[]{}?*+-|^$\\.&~# \t\n\r\v\f"
-569 14 ANY = 0       # ?
+138 133 if self._pieces[k].kind == STAR:
+139 134 if self._star >= 0:
+140 135 self._star = -1
+141 136 break
+143 137 self._star = k
+150 139 def matches(self, name: str) -> bool:
+154 140 if self._fold:
+155 141 name = name.lower()
+157 142 if self._ends:
+158 143 return len(name) >= len(self._before) + len(self._after) and name.startswith(self._before) and name.endswith(self._after)
+162 144 pieces = self._pieces
+163 145 n = len(name)
+164 146 m = len(pieces)
+165 147 one = self._star
+167 148 if one >= 0:
+168 149 if n < m - 1:
+169 150 return False
+171 151 for k in range(m - 1, one, -1):
+175 152 if not pieces[k].takes(name[n - m + k]):
+176 153 return False
+179 154 for k in range(one):
+185 155 if not pieces[k].takes(name[k]):
+191 156 return False
+194 157 return True
+196 158 i = 0
+197 159 k = 0
+198 160 star = -1     # the last * met, and where in name what follows it is tried
+199 161 tried = 0
+200 162 while i < n:
+201 163 if k < m and pieces[k].kind == STAR:
+202 164 star = k
+203 165 tried = i
+204 166 k += 1
+205 167 elif k < m and pieces[k].takes(name[i]) and not (pieces[k].kind == ANY and name[i] == self._sep):
+209 168 i += 1
+210 169 k += 1
+218 170 elif star >= 0 and name[tried] != self._sep:
+225 171 tried += 1
+226 172 i = tried
+227 173 k = star + 1
+229 175 return False
+233 176 while k < m and pieces[k].kind == STAR:
+234 177 k += 1
+236 178 return k == m
+245 47 def _set(stuff: str) -> Piece:
+250 49 negated = stuff[:1] == "!"
+251 50 if negated:
+252 51 stuff = stuff[1:]
+254 52 chars = ""
+256 53 ranges: list[tuple[str, str]] = []
+258 54 if "-" not in stuff:
+259 55 chars = stuff
+262 58 chunks: list[str] = []
+263 59 i = 0
+264 60 n = len(stuff)
+265 61 k = stuff.find("-", 1, n)
+266 62 while k >= 0:
+267 63 chunks.append(stuff[i:k])
+268 64 i = k + 1
+269 65 k = stuff.find("-", k + 3, n)
+271 66 if i < n:
+272 67 chunks.append(stuff[i:])
+275 69 chunks[-1] += "-"
+279 71 for k in range(len(chunks) - 1, 0, -1):
+284 72 if chunks[k - 1][-1] > chunks[k][0]:
+289 73 chunks[k - 1] = chunks[k - 1][:-1] + chunks[k][1:]
+293 74 del chunks[k]
+296 75 for k in range(len(chunks)):
+299 76 chunk = chunks[k]
+300 77 start = 1 if k > 0 else 0
+301 78 end = len(chunk) - 1 if k < len(chunks) - 1 else len(chunk)
+303 79 if start < end:
+304 80 chars += chunk[start:end]
+306 81 if k > 0:
+308 82 ranges.append((chunks[k - 1][-1], chunk[0]))
+316 83 if not chars and not ranges:
+317 84 return Piece(ANY if negated else NEVER, "", ranges)
+320 85 return Piece(NOT if negated else SET, chars, ranges)
+326 223 def _set_end(pat: str, i: int) -> int:
+330 225 n = len(pat)
+331 226 j = i
+334 227 if j < n and pat[j] == "!":
+338 228 j += 1
+343 229 if j < n and pat[j] == "]":
+347 230 j += 1
+352 231 while j < n and pat[j] != "]":
+361 232 j += 1
+363 233 return j
+369 236 def _chunks(pat: str, i: int, j: int) -> list[str]:
+373 239 if "-" not in pat[i:j]:
+374 240 return [pat[i:j]]
+376 241 chunks: list[str] = []
+378 242 k = i + 2 if pat[i] == "!" else i + 1
+381 243 while True:
+382 244 k = pat.find("-", k, j)
+383 245 if k < 0:
+384 246 break
+386 247 chunks.append(pat[i:k])
+387 248 i = k + 1
+388 249 k = k + 3
+390 250 chunk = pat[i:j]
+391 251 if chunk:
+392 252 chunks.append(chunk)
+395 254 chunks[-1] += "-"
+399 256 for k in range(len(chunks) - 1, 0, -1):
+404 257 if chunks[k - 1][-1] > chunks[k][0]:
+409 258 chunks[k - 1] = chunks[k - 1][:-1] + chunks[k][1:]
+413 259 del chunks[k]
+416 260 return chunks
+424 263 def translate_part(pat: str, star: str, question_mark: str) -> tuple[list[str], list[int]]:
+428 264 res: list[str] = []
+429 265 star_indices: list[int] = []
+431 267 i = 0
+432 268 n = len(pat)
+436 269 while i < n:
+438 270 c = pat[i]
+441 271 i = i + 1
+442 272 if c == "*":
+443 274 star_indices.append(len(res))
+444 275 res.append(star)
+445 277 while i < n and pat[i] == "*":
+446 278 i += 1
+448 279 elif c == "?":
+449 280 res.append(question_mark)
+450 281 elif c == "[":
+451 282 j = _set_end(pat, i)
+452 283 if j >= n:
+453 284 res.append("\\[")
+455 286 chunks = _chunks(pat, i, j)
+458 287 if len(chunks) == 1 and "-" not in pat[i:j]:
+459 288 stuff = chunks[0].replace("\\", "\\\\")
+463 292 stuff = "-".join([s.replace("\\", "\\\\").replace("-", "\\-") for s in chunks])
+469 293 i = j + 1
+470 294 if not stuff:
+471 296 res.append("(?!)")
+472 297 elif stuff == "!":
+473 299 res.append(".")
+476 302 stuff = "".join(["\\" + s if s in "&~|" else s for s in stuff])
+488 303 if stuff[0] == "!":
+491 304 stuff = "^" + stuff[1:]
+492 305 elif stuff[0] == "^" or stuff[0] == "[":
+493 306 stuff = "\\" + stuff
+495 307 res.append(f"[{stuff}]")
+500 309 res.append("\\" + c if c in SPECIAL else c)
+504 310 return res, star_indices
+508 313 def join_translated_parts(parts: list[str], star_indices: list[int]) -> str:
+510 314 if not star_indices:
+511 315 return "(?s:" + "".join(parts) + ")\\z"
+513 316 j = star_indices[0]
+514 317 buffer = parts[:j]   # fixed pieces at the start
+515 318 i = j + 1
+518 319 for j in star_indices[1:]:
+523 327 buffer.append("(?>.*?")
+524 328 buffer.extend(parts[i:j])
+525 329 buffer.append(")")
+526 330 i = j + 1
+529 331 buffer.append(".*")
+530 332 buffer.extend(parts[i:])
+531 333 return "(?s:" + "".join(buffer) + ")\\z"
+535 14 ANY = 0       # ?
+538 15 STAR = 1      # *
+539 16 LITERAL = 2   # a character
+540 17 SET = 3       # [seq]
+541 18 NOT = 4       # [!seq]
+542 19 NEVER = 5     # [seq] with nothing in it, as [b-a]
+544 220 SPECIAL = "()[]{}?*+-|^$\\.&~# \t\n\r\v\f"
+549 14 ANY = 0       # ?
 file fnmatch.cppm ../../stdlib/fnmatch.py
 file fnmatch.impl.cpp ../../stdlib/fnmatch.py
 38 24 def _normcase(s: str) -> str:
@@ -265,8 +260,8 @@ file fnmatch.impl.cpp ../../stdlib/fnmatch.py
 41 27 return s.replace("/", "\\").lower()
 43 28 return s
 47 35 def _pattern(pat: str) -> Pattern:
-52 36 pattern = _kept.get(pat)
-53 37 if pattern is None:
+51 36 pattern = _kept.get(pat)
+52 37 if pattern is None:
 54 38 pattern = Pattern(pat, False)
 56 39 if len(_kept) >= 256:
 57 40 _kept.clear()

@@ -3,4 +3,4 @@ module std_http_cookies (std_http_cookies.py)
 imports http http.cookies _dyn_enums_http
 def $init() -> None: may raise ValueError, ZeroDivisionError, OverflowError, IndexError, TypeError, AttributeError, KeyError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, http.cookies.CookieError, KeyboardInterrupt, Exception, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException; may allocate
 def $start() -> None: may raise ValueError, ZeroDivisionError, OverflowError, IndexError, TypeError, AttributeError, KeyError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, http.cookies.CookieError, KeyboardInterrupt, Exception, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException; may allocate
-cpp-interface 724db5365cd4221459ac25d67d82e427
+cpp-interface 849c93cc067648ce8cc6646da3bb0a73

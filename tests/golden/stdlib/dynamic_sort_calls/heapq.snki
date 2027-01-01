@@ -28,4 +28,4 @@ def _heappushpop_objects[T](heap: list[T], item: T, less: Callable[[T, T], bool]
 def _heapify_objects[T](heap: list[T], less: Callable[[T, T], bool]) -> None: may raise IndexError, BaseException, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 def _siftdown_objects[T](heap: list[T], startpos: int, pos: int, less: Callable[[T, T], bool]) -> None: may raise IndexError, BaseException, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 def _siftup_objects[T](heap: list[T], pos: int, less: Callable[[T, T], bool]) -> None: may raise IndexError, BaseException, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-cpp-interface f48bc96f61e6e10c32b81c2e8daea386
+cpp-interface c436cf35246a72c1172ce76f639f39b6

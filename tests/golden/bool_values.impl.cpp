@@ -121,14 +121,14 @@ str found(Named* n, Optional<str> s, Optional<Int> k)
 void main()
 {
     SNK_DEF("main", 55, void);
-    SNK_ROOTS((py::stack<Tree>) tree_obj, (py::stack<Tree>) tree_obj_1, (str) part_chosen_3,
-            (str) label_1, (str) label_2, (list<Int>) first_1, (list<Int>) first_2,
-            (Optional<list<Int>>) empty, (list<Int>) ys, (Optional<dict<str, Int>>) d, (Named*) n,
-            (Optional<str>) name, (str) text_1, (str) found_1, (str) found_2, (str) found_4,
-            (str) found_5);
 
-    py::stack<Tree> tree_obj;  SNK_KEEP(tree_obj);
-    py::stack<Tree> tree_obj_1;  SNK_KEEP(tree_obj_1);
+    py::stack<Tree> tree_obj;
+    py::stack<Tree> tree_obj_1;
+            SNK_ROOTS((py::stack<Tree>) tree_obj, (py::stack<Tree>) tree_obj_1, (str) part_chosen_3,
+                    (str) label_1, (str) label_2, (list<Int>) first_1, (list<Int>) first_2,
+                    (Optional<list<Int>>) empty, (list<Int>) ys, (Optional<dict<str, Int>>) d,
+                    (Named*) n, (Optional<str>) name, (str) text_1, (str) found_1, (str) found_2,
+                    (str) found_4, (str) found_5);
     // L56: print(said("") or said("b") or said("c"))
     str part_operand = bool_values::said("");  SNK_CHECK(56);
     str value_1;
@@ -215,9 +215,11 @@ void main()
     py::print(label_4);  SNK_CHECK_GC(72);
     Optional<str> name = n != none ? n->name : Optional<str>{py::some, "none"};
             SNK_KEEP(name); SNK_DROP(n);
-    py::print(bool_values::union_text_(name));  SNK_DROP(name); SNK_CHECK_GC(74);
+    py::print(bool_values::union_text_(name));
+            SNK_DROP(name); SNK_CHECK_GC(74); SNK_KEEP(tree_obj);
     // L75: print(Tree(None).text(), Tree(Named("oak")).text())
-    str text_1 = py::init(tree_obj.make(), nullptr)->text();  SNK_KEEP(text_1); SNK_CHECK_GC(75);
+    str text_1 = py::init(tree_obj.make(), nullptr)->text();
+            SNK_KEEP(text_1); SNK_CHECK_GC(75); SNK_KEEP(tree_obj_1);
     str text_2 = py::init(tree_obj_1.make(),
             py::init(py::make<Named>(), Optional<str>{py::some, "oak"}))->text();
             SNK_CHECK(75); SNK_GC_WITH(text_2);

@@ -20,9 +20,9 @@ l 52 56
 l 57 61
 f 39 62 15 show
 65 27 show(Sized(3))
-79 28 show(Sized(sys.maxsize))
+78 28 show(Sized(sys.maxsize))
 81 29 show(Sized(sys.maxsize + 1))
-85 30 show(Sized(-1))
-86 31 show(Sized(-sys.maxsize * 4))
-f 66 91 1 <module>
-95 27 show(Sized(3))
+86 30 show(Sized(-1))
+88 31 show(Sized(-sys.maxsize * 4))
+f 66 93 1 <module>
+97 27 show(Sized(3))

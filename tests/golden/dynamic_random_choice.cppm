@@ -54,6 +54,7 @@ void show(Any f, tuple_of<Any> _dyn_a, Optional<Int> k = Optional<Int>{py::nothi
 
 // L42: lambda xs:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any xs);
 
     void trace_fields(py::Tracer&) const;

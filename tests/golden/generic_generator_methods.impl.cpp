@@ -123,19 +123,21 @@ Int total(Box<Int>* b)
 void main()
 {
     SNK_DEF("main", 109, void);
-    SNK_ROOTS((py::stack<Largest<Item*>>) largest_obj, (Box<Int>*) b, (Box<Int>*) add_1,
-            (Box<Int>*) add_2, (list<Int>) comp, (Int) elt,
-            (generic_generator_methods::Box_walk<Int>*) Box_walk_1, (Int) total_1, (Int) count_1,
-            (Int) x, (generic_generator_methods::Box_guarded<Int>*) Box_guarded_1,
-            (generic_generator_methods::Box_guarded<Int>*) Box_guarded_2, (Named*) s,
-            (Box<str>*) add_3, (str) w, (generic_generator_methods::Named_shout*) Named_shout_1,
-            (generic_generator_methods::Box_walk<str>*) Box_walk_2, (Int) k,
-            (generic_generator_methods::Box_repeat<Int>*) Box_repeat_1, (Box<Item*>*) objs, (Int) t,
-            (Item*) o, (generic_generator_methods::Box_every<Item*>*) Box_every_1,
-            (list<Base<Int>*>) bases, (Base<Int>*) h, (Int) v, (Iterator<Int>*) generator_1,
-            (Item*) offer_1, (Int) snk_u, (Int) value_1);
 
-    py::stack<Largest<Item*>> largest_obj;  SNK_KEEP(largest_obj);
+    py::stack<Largest<Item*>> largest_obj;
+            SNK_ROOTS((py::stack<Largest<Item*>>) largest_obj, (Box<Int>*) b, (Box<Int>*) add_1,
+                    (Box<Int>*) add_2, (list<Int>) comp, (Int) elt,
+                    (generic_generator_methods::Box_walk<Int>*) Box_walk_1, (Int) total_1,
+                    (Int) count_1, (Int) x,
+                    (generic_generator_methods::Box_guarded<Int>*) Box_guarded_1,
+                    (generic_generator_methods::Box_guarded<Int>*) Box_guarded_2, (Named*) s,
+                    (Box<str>*) add_3, (str) w,
+                    (generic_generator_methods::Named_shout*) Named_shout_1,
+                    (generic_generator_methods::Box_walk<str>*) Box_walk_2, (Int) k,
+                    (generic_generator_methods::Box_repeat<Int>*) Box_repeat_1, (Box<Item*>*) objs,
+                    (Int) t, (Item*) o, (generic_generator_methods::Box_every<Item*>*) Box_every_1,
+                    (list<Base<Int>*>) bases, (Base<Int>*) h, (Int) v, (Iterator<Int>*) generator_1,
+                    (Item*) offer_1, (Int) snk_u, (Int) value_1);
     Box<Int>* b = py::init_rooted(py::make<Box<Int>>());  SNK_KEEP(b); SNK_CHECK(110);
     // L111: b.add(1).add(2).add(3)
     Box<Int>* add_1 = b->add(1);  SNK_KEEP(add_1);
@@ -243,7 +245,7 @@ void main()
             py::close_generator(generator_1);
         } SNK_END_GUARD  SNK_DROP(generator_1); SNK_CHECK(140);
     }
-            SNK_DROP(bases);
+            SNK_DROP(bases); SNK_KEEP(largest_obj);
     Largest<Item*>* big = py::init_rooted(largest_obj.make());  SNK_CHECK_GC(142);
     // L143: print(big.offer(Item(3)) is None)
     Item* offer_1 = big->offer(py::init(py::make<Item>(), 3));  SNK_KEEP(offer_1);

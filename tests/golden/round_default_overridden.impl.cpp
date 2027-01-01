@@ -85,9 +85,9 @@ SNK_SMALL Int D::snk_h_dflt_ZuZuround_Zu(Int mask, Int ndigits)
 // round_default_overridden.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::stack<B>) b_obj);
+    SNK_DEF("<module>", 1, void);
 
-    py::stack<B> b_obj;  SNK_KEEP(b_obj);
+    py::stack<B> b_obj;
 
     round_default_overridden::xs = py::stored_global<list<A*>>(
             list<A*>{py::make<A>(), py::make<B>()});
@@ -108,6 +108,7 @@ void snk_h_top()
             comp_2.append(_round_1);
         }
     }
+            SNK_ROOTS(b_obj);
     Int dflt_ZuZuround_Zu_2 = b_obj.make()->snk_h_dflt_ZuZuround_Zu(1, 7);
             SNK_CHECK(14); SNK_GC_WITH(comp, comp_2, dflt_ZuZuround_Zu_2);
     py::print(comp, comp_2, dflt_ZuZuround_Zu_2);  SNK_CHECK_GC(14);

@@ -64,4 +64,4 @@ def Purpose_oid(self: Purpose) -> str: may allocate; escapes self
 def Purpose_nid(self: Purpose) -> int: noalloc
 def Purpose_shortname(self: Purpose) -> str: noalloc
 def Purpose_longname(self: Purpose) -> str: noalloc
-cpp-interface 3483f0f635c1338e2131996a077c2b82
+cpp-interface dbbce0a6e4162761294fbf3e36778321

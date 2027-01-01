@@ -100,14 +100,14 @@ SNK_SMALL void use(A* a)
 // L41: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 41, void);  SNK_ROOTS((py::stack<B>) b_obj, (py::stack<B>) b_obj_1, (Int) p_1);
+    SNK_DEF("main", 41, void);
 
-    py::stack<B> b_obj;  SNK_KEEP(b_obj);
-    py::stack<B> b_obj_1;  SNK_KEEP(b_obj_1);
+    py::stack<B> b_obj;
+    py::stack<B> b_obj_1;  SNK_ROOTS((py::stack<B>) b_obj, (py::stack<B>) b_obj_1, (Int) p_1);
     // L42: use(B.make())
     A* make_1 = py::class_object<B>()->make();  SNK_CHECK(42); SNK_GC_WITH(make_1);
-    abstract_class_methods::use(make_1);  SNK_CHECK(42);
-    abstract_class_methods::use(py::init(b_obj.make()));  SNK_CHECK_GC(43);
+    abstract_class_methods::use(make_1);  SNK_CHECK(42); SNK_KEEP(b_obj);
+    abstract_class_methods::use(py::init(b_obj.make()));  SNK_CHECK_GC(43); SNK_KEEP(b_obj_1);
     // L44: print(B().make().p, B.s(5))
     A* make_2 = py::init(b_obj_1.make())->make();  SNK_CHECK(44); SNK_GC_WITH(make_2);
     Int p_1 = make_2->p();  SNK_KEEP(p_1); SNK_CHECK(44);

@@ -258,30 +258,30 @@ f 246 250 119 show
 252 123 d.each(lambda k, v: print(k.n, k.hits, v.y))
 f 253 257 123 <lambda>
 260 101 def chains() -> None:
-274 102 c: Chain[Point, Point] = Chain()
-275 103 d: Chain[Counted, Point] = Chain()
-276 104 e: "Chain[Number, Chain[Point, int]]" = Chain()
-277 105 p = Point(0.0, 1.0)
-278 106 for i in range(5):
-281 107 p = p.plus(Point(1.0, 2.0))
-283 108 print(c.put(p, p) is None, d.put(Counted(i % 3), p) is None, c.ends())
-290 109 inner: Chain[Point, int] = Chain()
-292 110 inner.put(p, i)
-294 111 inner.put(least(p, c.first()), -i)
-297 112 was = e.put(Number(i % 2), inner)
-299 113 if was is not None:
-301 114 print("was", was.first().x)
-308 115 old = c.put(Point(3.0, 0.0), Point(9.0, 9.0))
-309 116 if old is not None:
-310 117 print(old.x, old.y)
-314 119 def show(k: Point, v: Point) -> None:
-316 122 c.each(show)
-317 123 d.each(lambda k, v: print(k.n, k.hits, v.y))
-319 124 print(least(Number(4), Number(3))._value, least(Counted(4), Counted(5)).hits)
-324 125 try:
+273 102 c: Chain[Point, Point] = Chain()
+274 103 d: Chain[Counted, Point] = Chain()
+275 104 e: "Chain[Number, Chain[Point, int]]" = Chain()
+276 105 p = Point(0.0, 1.0)
+277 106 for i in range(5):
+280 107 p = p.plus(Point(1.0, 2.0))
+282 108 print(c.put(p, p) is None, d.put(Counted(i % 3), p) is None, c.ends())
+289 109 inner: Chain[Point, int] = Chain()
+291 110 inner.put(p, i)
+293 111 inner.put(least(p, c.first()), -i)
+296 112 was = e.put(Number(i % 2), inner)
+298 113 if was is not None:
+300 114 print("was", was.first().x)
+307 115 old = c.put(Point(3.0, 0.0), Point(9.0, 9.0))
+308 116 if old is not None:
+309 117 print(old.x, old.y)
+313 119 def show(k: Point, v: Point) -> None:
+315 122 c.each(show)
+316 123 d.each(lambda k, v: print(k.n, k.hits, v.y))
+318 124 print(least(Number(4), Number(3))._value, least(Counted(4), Counted(5)).hits)
+323 125 try:
 325 126 nothing: Chain[Number, int] = Chain()
 326 127 nothing.first()
-l 325 327
+l 324 327
 329 129 print(x)
 l 328 331
 f 261 332 101 chains
@@ -300,8 +300,8 @@ f 336 350 159 boxes
 372 206 print(move(m).n, m.n)
 f 354 375 200 objects
 378 283 def bases() -> None:
-387 284 shapes: list[Shape] = [Square(2.0), Round(1.0)]
-389 285 print(sum((s.area() for s in shapes), 0.0))
+385 284 shapes: list[Shape] = [Square(2.0), Round(1.0)]
+387 285 print(sum((s.area() for s in shapes), 0.0))
 405 286 t = Test(1)
 406 287 print(isinstance(t, Tested), t.kind())
 407 288 q = Part(5)

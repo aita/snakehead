@@ -61,8 +61,8 @@ f 143 171 53 r
 197 79 return 0
 f 175 199 70 pair
 202 65 a = X(A(3), None, 4)
-214 66 b = X(B("xy"), A(6), "abc")
-219 67 print(f(a), f(b), g(a), g(b), k(a), k(b), r(a, True), r(a, False), r(b, True))
+213 66 b = X(B("xy"), A(6), "abc")
+218 67 print(f(a), f(b), g(a), g(b), k(a), k(b), r(a, True), r(a, False), r(b, True))
 231 99 print(pair(a, a), pair(a, b), pair(b, a))
 239 100 print(Y(a).go(), Y(b).go())
 f 203 244 1 <module>

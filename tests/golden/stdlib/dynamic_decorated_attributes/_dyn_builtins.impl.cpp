@@ -17,17 +17,3 @@ module;
 module _dyn_builtins;
 
 import snakehead;
-
-namespace snk::_dyn_builtins {
-
-namespace py = snakehead;
-using py::Any;
-
-// L164: def kept_(f, /):
-// A function whose name is given attributes, as one object (Syntax.Function_objects)
-SNK_SMALL Any kept_(Any f)
-{
-    return f;
-}
-
-}  // namespace snk::_dyn_builtins

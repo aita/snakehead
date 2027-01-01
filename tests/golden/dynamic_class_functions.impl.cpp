@@ -254,13 +254,7 @@ void snk_h_top()
     static constinit const py::dyn::Site site_add_2{"add"};
     static constinit const py::dyn::Site site_add_3{"add"};
     static constinit const py::dyn::Site site_add_4{"add"};
-            SNK_ROOTS((py::stack<B>) b_obj, (Any) tmp_1, (Any) tmp_2, (Any) held47, (Any) tmp_3,
-                    (Any) tmp_4, (Any) held47_2, (Any) tmp_5, (Any) tmp_6, (Any) held47_3,
-                    (Any) held47_4, (Int) held47_5, (Any) snk_u, (Any) tmp_7, (Any) held48,
-                    (Any) tmp_8, (Any) held48_2, (Any) tmp_9, (Any) held48_3,
-                    (py::shadow::ErasedWide) held, (Any) item69_4, (Any) tmp_10, (list<Any>) comp,
-                    (dict<str, Any>) table_1, (py::shadow::ErasedWide) held_2, (Any) f_2);
-    py::stack<B> b_obj;  SNK_KEEP(b_obj);
+    py::stack<B> b_obj;
     static constinit const py::dyn::Site site_twice_1{"twice"};
     static constinit const py::dyn::Site site_twice_2{"twice"};
     static constinit const py::dyn::Site site_twice_3{"twice"};
@@ -282,6 +276,12 @@ void snk_h_top()
             py::box(list<Any>{py::box(py::init(py::make<A>(), py::box(Int(3)))),
             py::box(py::init(py::make<A>(), py::box(Int(1)))),
             py::box(py::init(py::make<B>(), py::box(Int(2))))}));  SNK_GC();
+            SNK_ROOTS((py::stack<B>) b_obj, (Any) tmp_1, (Any) tmp_2, (Any) held47, (Any) tmp_3,
+                    (Any) tmp_4, (Any) held47_2, (Any) tmp_5, (Any) tmp_6, (Any) held47_3,
+                    (Any) held47_4, (Int) held47_5, (Any) snk_u, (Any) tmp_7, (Any) held48,
+                    (Any) tmp_8, (Any) held48_2, (Any) tmp_9, (Any) held48_3,
+                    (py::shadow::ErasedWide) held, (Any) item69_4, (Any) tmp_10, (list<Any>) comp,
+                    (dict<str, Any>) table_1, (py::shadow::ErasedWide) held_2, (Any) f_2);
     // L47: print(min(xs, key=A.m).v, A.add(xs[0]), A.add(xs[2], 4), B(7).m(), A.s(4))
     Any tmp_1 = py::dyn::getattr(site_m_1, py::box(&A::descriptor));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(47);
@@ -301,7 +301,7 @@ void snk_h_top()
     Any tmp_6 = py::dyn::getitem(dynamic_class_functions::xs, py::box(Int(2)));
             SNK_KEEP(tmp_6); SNK_CHECK_GC(47);
     Any held47_3 = py::dyn::callmethod(site_add_4, tmp_5, {tmp_6, py::box(Int(4))});
-            SNK_KEEP(held47_3); SNK_CHECK_GC(47);
+            SNK_KEEP(held47_3); SNK_CHECK_GC(47); SNK_KEEP(b_obj);
     Any held47_4 = py::init(b_obj.make(), py::box(Int(7)))->m();
             SNK_KEEP(held47_4); SNK_CHECK_GC(47);
     Int held47_5 = A::s(4);  SNK_KEEP(held47_5);

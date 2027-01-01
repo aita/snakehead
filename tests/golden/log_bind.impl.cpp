@@ -457,9 +457,10 @@ void tested()
 void main()
 {
     SNK_DEF("main", 78, void);
-    SNK_ROOTS((py::stack<Server>) server_obj, (fn<void(::snk::_snakehead_log::Record*)>) Json_1);
 
-    py::stack<Server> server_obj;  SNK_KEEP(server_obj);
+    py::stack<Server> server_obj;
+            SNK_ROOTS((py::stack<Server>) server_obj,
+                    (fn<void(::snk::_snakehead_log::Record*)>) Json_1);
     // L79: log.configure(sink=log.Json(Out()), levels={"quiet": log.ERROR}, values={"service":
     //         "shop", "x": 0})
     fn<void(::snk::_snakehead_log::Record*)> Json_1 =
@@ -471,7 +472,7 @@ void main()
             Optional<list<str>>{py::nothing},
             Optional<dict<str, Any>>{py::some,
             dict<str, Any>{{"service", py::box(str("shop"))}, {"x", py::box(Int(0))}}});
-            SNK_DROP(Json_1); SNK_CHECK_GC(79);
+            SNK_DROP(Json_1); SNK_CHECK_GC(79); SNK_KEEP(server_obj);
     // L80: Server("one").serve(1)
     Server* server_1 = py::init_rooted(server_obj.make(), "one");  SNK_CHECK_GC(80);
     server_1->serve(1);  SNK_CHECK(80);

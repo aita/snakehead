@@ -202,10 +202,9 @@ Int pair(X* x, X* y)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Y>) y_obj, (py::stack<Y>) y_obj_1, (Int) go_1);
 
-    py::stack<Y> y_obj;  SNK_KEEP(y_obj);
-    py::stack<Y> y_obj_1;  SNK_KEEP(y_obj_1);
+    py::stack<Y> y_obj;
+    py::stack<Y> y_obj_1;
 
     match_subject_field::a = py::stored_global<X*>(
             py::init_fresh(py::make<X>(), std::variant<A*, B*>{std::in_place_index<0>,
@@ -225,6 +224,7 @@ void snk_h_top()
     Int r_1 = match_subject_field::r(match_subject_field::a, true);  SNK_CHECK(67);
     Int r_2 = match_subject_field::r(match_subject_field::a, false);  SNK_CHECK(67);
     Int r_3 = match_subject_field::r(match_subject_field::b, true);  SNK_CHECK(67);
+            SNK_ROOTS((py::stack<Y>) y_obj, (py::stack<Y>) y_obj_1, (Int) go_1);
     py::print(f_1, f_2, g_1, g_2, k_1, k_2, r_1, r_2, r_3);  SNK_CHECK_GC(67);
 
     // L99: print(pair(a, a), pair(a, b), pair(b, a))
@@ -234,10 +234,10 @@ void snk_h_top()
             SNK_CHECK(99);
     Int pair_3 = match_subject_field::pair(match_subject_field::b, match_subject_field::a);
             SNK_CHECK(99);
-    py::print(pair_1, pair_2, pair_3);  SNK_CHECK_GC(99);
+    py::print(pair_1, pair_2, pair_3);  SNK_CHECK_GC(99); SNK_KEEP(y_obj);
     // L100: print(Y(a).go(), Y(b).go())
     Int go_1 = py::init(y_obj.make(), match_subject_field::a)->go();
-            SNK_KEEP(go_1); SNK_CHECK_GC(100);
+            SNK_KEEP(go_1); SNK_CHECK_GC(100); SNK_KEEP(y_obj_1);
     Int go_2 = py::init(y_obj_1.make(), match_subject_field::b)->go();
             SNK_CHECK(100); SNK_GC_WITH(go_2);
     py::print(go_1, go_2);  SNK_CHECK_GC(100);

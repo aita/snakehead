@@ -231,13 +231,14 @@ PurePath* PurePath::with_segments(
 
     str path = "";
     std::int64_t count142_26 = 0;
-            SNK_ROOTS_IN(py::ctx(), this, pathsegments, path, (py::shadow::ErasedWide) held,
+            SNK_ROOTS_IN(py::ctx(), this, pathsegments, path, (Int) i,
+                    (std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>) segment,
                     (str) piece);
     for (std::variant<::snk::snakehead_files::PathLike*, PurePath*, str> counted142_26
             : pathsegments) {
-        auto held = std::pair<Int, std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>>{
-                count142_26, counted142_26};  SNK_KEEP(held);
-        auto& [i, segment] = held;
+        Int i = py::small(count142_26);  SNK_KEEP(i);
+        std::variant<::snk::snakehead_files::PathLike*, PurePath*, str> segment = counted142_26;
+                SNK_KEEP(segment);
         count142_26 += 1;
         str piece = pathlib::_text_of(segment, this->_windows);  SNK_KEEP(piece);
         // L144: path = piece if i == 0 else ntpath.join(path, piece) if self._windows else
@@ -867,15 +868,14 @@ bool PurePath::match(std::variant<::snk::snakehead_files::PathLike*, PurePath*, 
         Optional<bool> case_sensitive)
 {
     SNK_LIB_FRAME(bool);
-    SNK_ROOTS_IN(py::ctx(), this, path_pattern,
-            (py::stack<::snk::snakehead_pattern::Pattern>) pattern_obj, (PurePath*) given,
-            (list<str>) path_parts, (list<str>) pattern_parts, (Int) i_from_1, (Int) i_to_1,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
-    py::stack<::snk::snakehead_pattern::Pattern> pattern_obj;  SNK_KEEP(pattern_obj);
+    py::stack<::snk::snakehead_pattern::Pattern> pattern_obj;
     // L394: given: PurePath = path_pattern if isinstance(path_pattern, PurePath) else
     //         self.with_segments(path_pattern)
-    PurePath* value_1;
+    PurePath* value_1 = nullptr;
+            SNK_ROOTS_IN(py::ctx(), this, path_pattern,
+                    (py::stack<::snk::snakehead_pattern::Pattern>) pattern_obj, (PurePath*) given,
+                    (list<str>) path_parts, (list<str>) pattern_parts);
     if (path_pattern.index() == 1) {
         value_1 = *std::get_if<1>(&path_pattern);
     } else {
@@ -901,42 +901,17 @@ bool PurePath::match(std::variant<::snk::snakehead_files::PathLike*, PurePath*, 
     //           if not Pattern(pattern_parts[i], fold, "\\" if self._windows else
     //         "/").matches(path_parts[extra + i]):
     //               return False
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(pattern_parts);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1);
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
-            // L404: if not Pattern(pattern_parts[i], fold, "\\" if self._windows else
-            //         "/").matches(path_parts[extra + i]):
-            //           return False
-            ::snk::snakehead_pattern::Pattern* pattern_1 =
-                    py::init_rooted(pattern_obj.make(), pattern_parts.unchecked(i_big_1.value()),
-                    fold, this->_windows ? str("\\") : str("/"));  SNK_CHECK(404);
-            bool matches_1 = pattern_1->matches(path_parts.unchecked(extra + i_big_1.value()));
-                    SNK_CHECK(404);
-            if (!matches_1) {
-                return false;
-            }
-        }
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            // L404: if not Pattern(pattern_parts[i], fold, "\\" if self._windows else
-            //         "/").matches(path_parts[extra + i]):
-            //           return False
-            ::snk::snakehead_pattern::Pattern* pattern_2 =
-                    py::init_rooted(pattern_obj.make(), pattern_parts.unchecked(i), fold,
-                    this->_windows ? str("\\") : str("/"));  SNK_CHECK(404);
-            bool matches_2 = pattern_2->matches(path_parts.unchecked(extra + i));  SNK_CHECK(404);
-            if (!matches_2) {
-                return false;
-            }
+    std::int64_t i_stop_1 = py::len(pattern_parts).value();
+    for (std::int64_t i = 0; i < i_stop_1; i++) {  SNK_KEEP(pattern_obj);
+        // L404: if not Pattern(pattern_parts[i], fold, "\\" if self._windows else
+        //         "/").matches(path_parts[extra + i]):
+        //           return False
+        ::snk::snakehead_pattern::Pattern* pattern_1 =
+                py::init_rooted(pattern_obj.make(), pattern_parts.unchecked(i), fold,
+                this->_windows ? str("\\") : str("/"));  SNK_CHECK(404);
+        bool matches_1 = pattern_1->matches(path_parts.unchecked(extra + i));  SNK_CHECK(404);
+        if (!matches_1) {
+            return false;
         }
     }
     return true;

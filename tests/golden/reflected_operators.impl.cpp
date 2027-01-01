@@ -94,10 +94,10 @@ SNK_SMALL Money* made(Int n)
 void main()
 {
     SNK_DEF("main", 35, void);
-    SNK_ROOTS((py::stack<Money>) money_obj, (Int) snk_u, (Int) snk_u_1, (Int) snk_u_2, (Int) said_1,
-            (Money*) made_1, (Int) snk_u_3, (Int) said_2);
 
-    py::stack<Money> money_obj;  SNK_KEEP(money_obj);
+    py::stack<Money> money_obj;
+            SNK_ROOTS(money_obj, (Int) snk_u, (Int) snk_u_1, (Int) snk_u_2, (Int) said_1,
+                    (Money*) made_1, (Int) snk_u_3, (Int) said_2);
     Money* m = py::init(money_obj.make(), 5);  SNK_GC();
     // L37: print((1 + m).cents, (m + 1).cents, 20 - m, "a" / m, 1.5 * m)
     Money* _radd_1 = m->snk_u_ZuZuradd_Zu(1);  SNK_CHECK(37);

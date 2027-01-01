@@ -10,7 +10,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -180,21 +179,21 @@ void make(list<Iterator<Int>*> box, list<Iterator<Int>*> back, Holder* h,
 void main()
 {
     SNK_DEF("main", 40, void);
-    SNK_ROOTS((py::stack<Holder>) holder_obj, (list<Iterator<Int>*>) box,
-            (list<Iterator<Int>*>) back, (Holder*) h, (list<Int>) out_,
-            (py::shadow::ErasedWide) held, (fn<void()>) _call6_1, (::snk::threading::Thread*) t,
-            (list<Iterator<Int>*>) comp, (list<Iterator<Int>*>) mine, (Iterator<Int>*) local);
 
-    py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
-    list<Iterator<Int>*> box = list<Iterator<Int>*>::to_fill();  SNK_KEEP(box);
-    list<Iterator<Int>*> back = list<Iterator<Int>*>::to_fill();  SNK_KEEP(back);
-    Holder* h = py::init(py::make<Holder>());  SNK_KEEP(h);
+    py::stack<Holder> holder_obj;
+    list<Iterator<Int>*> box = list<Iterator<Int>*>::to_fill();
+    list<Iterator<Int>*> back = list<Iterator<Int>*>::to_fill();
+    Holder* h = py::init(py::make<Holder>());
+            SNK_ROOTS(holder_obj, box, back, h, (list<Int>) out_, (::snk::threading::Event*) made,
+                    (::snk::threading::Event*) taken, (fn<void()>) _call6_1,
+                    (::snk::threading::Thread*) t, (list<Iterator<Int>*>) comp,
+                    (list<Iterator<Int>*>) mine, (Iterator<Int>*) local);
     Holder* h2 = py::init(holder_obj.make());  SNK_GC();
     list<Int> out_ = list<Int>::to_fill();  SNK_KEEP(out_);
-    auto held = std::pair<::snk::threading::Event*, ::snk::threading::Event*>{
-            py::init_rooted(py::make<::snk::threading::Event>()),
-            py::init_rooted(py::make<::snk::threading::Event>())};  SNK_KEEP(held);
-    auto& [made, taken] = held;
+    ::snk::threading::Event* made = py::init_rooted(py::make<::snk::threading::Event>());
+            SNK_KEEP(made);
+    ::snk::threading::Event* taken = py::init_rooted(py::make<::snk::threading::Event>());
+            SNK_KEEP(taken);
     // L47: t = Thread(target=make, args=(box, back, h, made, taken, out))
     fn<void()> _call6_1 =
             ::snk::threading::_call6<list<Iterator<Int>*>, list<Iterator<Int>*>, Holder*,
@@ -204,7 +203,7 @@ void main()
     ::snk::threading::Thread* t = py::init_rooted(py::make<::snk::threading::Thread>(), _call6_1,
             Optional<str>{py::nothing}, "make");  SNK_KEEP(t); SNK_DROP(_call6_1); SNK_CHECK(47);
     t->start();  SNK_CHECK(48);
-    made->wait(Optional<double>{py::nothing});  SNK_CHECK(49);
+    made->wait(Optional<double>{py::nothing});  SNK_DROP(made); SNK_CHECK(49);
     list<Iterator<Int>*> comp = list<Iterator<Int>*>::to_fill();  SNK_KEEP(comp);
     py::ListNote comp_own_1 = comp.look();
     py::ListNote box_own_1 = box.look();
@@ -224,7 +223,7 @@ void main()
     mine.clear();  SNK_DROP(mine); SNK_GC();
     box.clear();  SNK_DROP(box); SNK_GC();
     threads_generators::churn(100000);  SNK_CHECK(58);
-    taken->set();  SNK_CHECK(59);
+    taken->set();  SNK_DROP(taken); SNK_CHECK(59);
     threads_generators::churn(100000);  SNK_CHECK(60);
     t->join(Optional<double>{py::nothing});  SNK_DROP(t); SNK_CHECK(61);
     py::print(out_, py::len(back), py::load(h2->held) != none);

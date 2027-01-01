@@ -293,30 +293,6 @@ Any _reduced(Any x, Any how)
 
 namespace snk::copy {
 
-// L127: def deepcopy(x: Any, memo: Any = None) -> Any:
-// Deep copy operation on arbitrary Python objects.
-//
-// See the module's __doc__ string for more info.
-SNK_SMALL Any deepcopy(Any x, Any memo)
-{
-    SNK_LIB_FRAME(Any);
-
-    // L132: return _deepcopy(x, {} if memo is None else memo)
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), x, memo);
-    if (memo.is_none()) {
-        Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(132);
-        value_1 = tmp_1;
-    } else {
-        value_1 = memo;
-    }
-    Any _deepcopy_1 = copy::_deepcopy(x, value_1);  SNK_CHECK(132);
-    return _deepcopy_1;
-}
-
-}  // namespace snk::copy
-
-namespace snk::copy {
-
 // L142: def _deepcopy(x, memo):
 Any _deepcopy(Any x, Any memo)
 {

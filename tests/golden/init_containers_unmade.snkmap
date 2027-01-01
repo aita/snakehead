@@ -43,19 +43,19 @@ f 66 80 24 show
 f 84 92 9 f
 95 29 def make(n: int) -> None:
 100 30 try:
-101 31 A(n)
-l 101 102
-103 33 print("ValueError", e)
-l 103 104
-f 96 105 29 make
-108 34 def main() -> None:
-114 35 make(1)
-115 36 make(-1)
-116 37 gc.collect()
-118 38 C(2).show()
-121 39 C(1).show()
-f 109 123 34 main
-126 2 import gc
-130 40 main()
-f 127 131 1 <module>
-135 2 import gc
+102 31 A(n)
+l 101 103
+104 33 print("ValueError", e)
+l 104 105
+f 96 106 29 make
+109 34 def main() -> None:
+115 35 make(1)
+116 36 make(-1)
+117 37 gc.collect()
+119 38 C(2).show()
+122 39 C(1).show()
+f 110 124 34 main
+127 2 import gc
+131 40 main()
+f 128 132 1 <module>
+136 2 import gc

@@ -33,12 +33,12 @@ constexpr const char* snk_file_ = "std_hashlib_small_ints.py";
 void main()
 {
     SNK_DEF("main", 7, void);
-    SNK_ROOTS((py::stack<::snk::_zstd::ZstdCompressor>) zstdcompressor_obj,
-            (::snk::hashlib::Hash_*) sha256_1, (py::shadow::ErasedWide) held, (Int) offset,
-            (::snk::hashlib::Hash_*) blake2b_1, (bytes) data, (bytes) compress_1, (bytes) out_,
-            (Optional<Int>) snk_u_1);
 
-    py::stack<::snk::_zstd::ZstdCompressor> zstdcompressor_obj;  SNK_KEEP(zstdcompressor_obj);
+    py::stack<::snk::_zstd::ZstdCompressor> zstdcompressor_obj;
+            SNK_ROOTS((py::stack<::snk::_zstd::ZstdCompressor>) zstdcompressor_obj,
+                    (::snk::hashlib::Hash_*) sha256_1, (py::shadow::ErasedWide) held, (Int) offset,
+                    (::snk::hashlib::Hash_*) blake2b_1, (bytes) data, (bytes) compress_1,
+                    (bytes) out_, (Optional<Int>) snk_u_1);
     // L8: print(hashlib.sha256(b"abc").hexdigest())
     ::snk::hashlib::Hash_* sha256_1 = ::snk::hashlib::sha256(py::bytes_literal<"abc">(), true);
             SNK_KEEP(sha256_1); SNK_CHECK(8);
@@ -66,7 +66,8 @@ void main()
     } SNK_EXCEPT(OverflowError) {
         py::print("node_offset is too large");  SNK_GC();
     } SNK_END_TRY
-    bytes data = py::bytes_literal<"abc">() * 100;  SNK_KEEP(data); SNK_GC();
+    bytes data = py::bytes_literal<"abc">() * 100;
+            SNK_KEEP(data); SNK_GC(); SNK_KEEP(zstdcompressor_obj);
     ::snk::_zstd::ZstdCompressor* z =
             py::init_rooted(zstdcompressor_obj.make(), Optional<Int>{py::nothing},
             Optional<dict<Int, Int>>{py::nothing}, Any());  SNK_CHECK_GC(16);

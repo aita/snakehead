@@ -1,33 +1,33 @@
 snakehead-sourcemap 1
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
+510 48 def check_signals() -> None:
+519 53 def taken(n: int) -> bytes:
+524 55 return ffi.buffer(lib.sys_data(), n)[:]
+556 91 def decode_name(name: bytes) -> str:
+562 93 if lib.sys_is_windows():
+567 94 return name.decode("utf-8", "surrogatepass")
+571 95 return name.decode("utf-8", "surrogateescape")
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1594 34 def fspath(path: StrPath) -> str:
 1596 42 if isinstance(path, str):
 1597 43 return path
 1599 44 return path.__fspath__()
-1604 48 def check_signals() -> None:
-1613 53 def taken(n: int) -> bytes:
-1618 55 return ffi.buffer(lib.sys_data(), n)[:]
-1630 58 def _text(code: int) -> str:
-1635 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
-1649 62 def os_error(code: int) -> OSError:
-1653 64 if code <= -65536:
-1655 65 return OSError(0, _text(code), None, -code - 65536)
-1662 66 return OSError(-code, _text(code))
-1669 69 def path_error(code: int, path: str) -> OSError:
-1673 70 if code <= -65536:
-1675 71 return OSError(0, _text(code), path, -code - 65536)
-1682 72 return OSError(-code, _text(code), path)
-1691 81 def encode_path(path: str) -> bytes:
-1695 84 if "\0" in path:
-1698 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
-1706 86 if lib.sys_is_windows():
-1711 87 return path.encode("utf-8", "surrogatepass")
-1715 88 return path.encode("utf-8", "surrogateescape")
-1721 91 def decode_name(name: bytes) -> str:
-1727 93 if lib.sys_is_windows():
-1732 94 return name.decode("utf-8", "surrogatepass")
-1736 95 return name.decode("utf-8", "surrogateescape")
+1607 58 def _text(code: int) -> str:
+1612 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
+1626 62 def os_error(code: int) -> OSError:
+1630 64 if code <= -65536:
+1632 65 return OSError(0, _text(code), None, -code - 65536)
+1639 66 return OSError(-code, _text(code))
+1646 69 def path_error(code: int, path: str) -> OSError:
+1650 70 if code <= -65536:
+1652 71 return OSError(0, _text(code), path, -code - 65536)
+1659 72 return OSError(-code, _text(code), path)
+1668 81 def encode_path(path: str) -> bytes:
+1672 84 if "\0" in path:
+1675 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
+1683 86 if lib.sys_is_windows():
+1688 87 return path.encode("utf-8", "surrogatepass")
+1692 88 return path.encode("utf-8", "surrogateescape")
 file io.cppm ../../stdlib/io.py
 513 55 class UnsupportedOperation(OSError):
 526 115 class IOBase:
@@ -54,6 +54,8 @@ file io.cppm ../../stdlib/io.py
 1614 1821 def __next__(self) -> str:
 1640 2288 def __iter__(self) -> Iterator[str]:
 1668 2308 def __next__(self) -> str:
+1822 2915 def open_dynamic(file: str, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+1833 2918 return open_as(file, mode, buffering, encoding, errors, newline, True)
 file io.impl.cpp ../../stdlib/io.py
 1612 126 def __init__(self) -> None:
 1614 127 self._closed = False
@@ -1714,51 +1716,49 @@ l 6755 6759
 6792 2879 for i, c in enumerate(mode):
 6802 2880 if c not in "rwxabt+" or c in mode[:i]:
 6804 2881 raise ValueError(f"invalid mode: {mode!r}")
-6809 2882 binary = "b" in mode
-6810 2883 if binary and "t" in mode:
-6812 2884 raise ValueError("can't have text and binary mode at once")
-6817 2885 if len([c for c in mode if c in "rwxa"]) > 1:
-6828 2886 raise ValueError("must have exactly one of create/read/write/append mode")
-6831 2887 if binary and encoding is not None:
-6833 2888 raise ValueError("binary mode doesn't take an encoding argument")
-6836 2889 if binary and errors is not None:
-6838 2890 raise ValueError("binary mode doesn't take an errors argument")
-6841 2891 if binary and newline is not None:
-6843 2892 raise ValueError("binary mode doesn't take a newline argument")
-6846 2893 if buffering == 0 and not binary:
-6848 2894 raise ValueError("can't have unbuffered text I/O")
-6851 2895 raw = FileIO(file, mode.replace("t", ""), closefd)
-6853 2896 if buffering == 0:
-6854 2897 return raw
-6857 2898 if not binary:
-6860 2899 line_buffering = buffering == 1 or (buffering < 0 and raw._waits != 0 and raw.isatty())
-6874 2900 try:
-6877 2901 f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline, line_buffering)
-l 6875 6883
-6884 2903 raw.close()
-6886 2904 raise
-l 6884 6887
-6888 2905 f.mode = mode
-6889 2906 return f
-6893 2907 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
-6895 2908 if "+" in mode:
-6897 2909 return BufferedRandom(raw, size)
-6902 2910 if "r" in mode:
-6904 2911 return BufferedReader(raw, size)
-6910 2912 return BufferedWriter(raw, size)
-6920 2915 def open_dynamic(file: str, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
-6929 2918 return open_as(file, mode, buffering, encoding, errors, newline, True)
-6959 2942 def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
-6968 2965 if closefd and isinstance(file, str):
-6971 2966 return open_dynamic(file, mode, buffering, encoding, errors, newline)
-6979 2967 return open_as(file, mode, buffering, encoding, errors, newline, closefd)
-6986 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-6988 2721 _stdin: TextIOWrapper | None = None
-6989 2722 _stdout: TextIOWrapper | None = None
-6990 2723 _stderr: TextIOWrapper | None = None
-6992 2774 _stdout_now: TextIOBase | None = None
-6993 2775 _stderr_now: TextIOBase | None = None
-6998 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+6810 2882 binary = "b" in mode
+6811 2883 if binary and "t" in mode:
+6813 2884 raise ValueError("can't have text and binary mode at once")
+6818 2885 if len([c for c in mode if c in "rwxa"]) > 1:
+6829 2886 raise ValueError("must have exactly one of create/read/write/append mode")
+6832 2887 if binary and encoding is not None:
+6834 2888 raise ValueError("binary mode doesn't take an encoding argument")
+6837 2889 if binary and errors is not None:
+6839 2890 raise ValueError("binary mode doesn't take an errors argument")
+6842 2891 if binary and newline is not None:
+6844 2892 raise ValueError("binary mode doesn't take a newline argument")
+6847 2893 if buffering == 0 and not binary:
+6849 2894 raise ValueError("can't have unbuffered text I/O")
+6852 2895 raw = FileIO(file, mode.replace("t", ""), closefd)
+6854 2896 if buffering == 0:
+6855 2897 return raw
+6858 2898 if not binary:
+6861 2899 line_buffering = buffering == 1 or (buffering < 0 and raw._waits != 0 and raw.isatty())
+6875 2900 try:
+6878 2901 f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline, line_buffering)
+l 6876 6884
+6885 2903 raw.close()
+6887 2904 raise
+l 6885 6888
+6889 2905 f.mode = mode
+6890 2906 return f
+6894 2907 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
+6896 2908 if "+" in mode:
+6898 2909 return BufferedRandom(raw, size)
+6903 2910 if "r" in mode:
+6905 2911 return BufferedReader(raw, size)
+6911 2912 return BufferedWriter(raw, size)
+6940 2942 def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+6949 2965 if closefd and isinstance(file, str):
+6952 2966 return open_dynamic(file, mode, buffering, encoding, errors, newline)
+6960 2967 return open_as(file, mode, buffering, encoding, errors, newline, closefd)
+6967 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+6969 2721 _stdin: TextIOWrapper | None = None
+6970 2722 _stdout: TextIOWrapper | None = None
+6971 2723 _stderr: TextIOWrapper | None = None
+6973 2774 _stdout_now: TextIOBase | None = None
+6974 2775 _stderr_now: TextIOBase | None = None
+6979 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file snakehead_sys.cppm ../../stdlib/snakehead_sys.py
 40 29 class float_info:
 file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
@@ -1788,6 +1788,8 @@ file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
 file snakehead_pattern.cppm ../../stdlib/snakehead_pattern.py
 38 22 class Piece:
 58 88 class Pattern:
+97 181 def has_magic(s: str) -> bool:
+99 182 return "*" in s or "?" in s or "[" in s
 file snakehead_pattern.impl.cpp ../../stdlib/snakehead_pattern.py
 35 25 def __init__(self, kind: int, chars: str, ranges: list[tuple[str, str]]) -> None:
 37 26 self.kind = kind
@@ -1846,180 +1848,173 @@ file snakehead_pattern.impl.cpp ../../stdlib/snakehead_pattern.py
 128 130 self._star = -1
 129 131 if sep == "":
 136 132 for k in range(len(self._pieces)):
-146 133 if self._pieces[k].kind == STAR:
-147 134 if self._star >= 0:
-148 135 self._star = -1
-149 136 break
-151 137 self._star = k
-156 133 if self._pieces[k].kind == STAR:
-157 134 if self._star >= 0:
-158 135 self._star = -1
-159 136 break
-161 137 self._star = k
-169 139 def matches(self, name: str) -> bool:
-173 140 if self._fold:
-174 141 name = name.lower()
-176 142 if self._ends:
-177 143 return len(name) >= len(self._before) + len(self._after) and name.startswith(self._before) and name.endswith(self._after)
-181 144 pieces = self._pieces
-182 145 n = len(name)
-183 146 m = len(pieces)
-184 147 one = self._star
-186 148 if one >= 0:
-187 149 if n < m - 1:
-188 150 return False
-190 151 for k in range(m - 1, one, -1):
-194 152 if not pieces[k].takes(name[n - m + k]):
-195 153 return False
-198 154 for k in range(one):
-204 155 if not pieces[k].takes(name[k]):
-210 156 return False
-213 157 return True
-215 158 i = 0
-216 159 k = 0
-217 160 star = -1     # the last * met, and where in name what follows it is tried
-218 161 tried = 0
-219 162 while i < n:
-220 163 if k < m and pieces[k].kind == STAR:
-221 164 star = k
-222 165 tried = i
-223 166 k += 1
-224 167 elif k < m and pieces[k].takes(name[i]) and not (pieces[k].kind == ANY and name[i] == self._sep):
-228 168 i += 1
-229 169 k += 1
-237 170 elif star >= 0 and name[tried] != self._sep:
-244 171 tried += 1
-245 172 i = tried
-246 173 k = star + 1
-248 175 return False
-252 176 while k < m and pieces[k].kind == STAR:
-253 177 k += 1
-255 178 return k == m
-264 47 def _set(stuff: str) -> Piece:
-269 49 negated = stuff[:1] == "!"
-270 50 if negated:
-271 51 stuff = stuff[1:]
-273 52 chars = ""
-275 53 ranges: list[tuple[str, str]] = []
-277 54 if "-" not in stuff:
-278 55 chars = stuff
-281 58 chunks: list[str] = []
-282 59 i = 0
-283 60 n = len(stuff)
-284 61 k = stuff.find("-", 1, n)
-285 62 while k >= 0:
-286 63 chunks.append(stuff[i:k])
-287 64 i = k + 1
-288 65 k = stuff.find("-", k + 3, n)
-290 66 if i < n:
-291 67 chunks.append(stuff[i:])
-294 69 chunks[-1] += "-"
-298 71 for k in range(len(chunks) - 1, 0, -1):
-303 72 if chunks[k - 1][-1] > chunks[k][0]:
-308 73 chunks[k - 1] = chunks[k - 1][:-1] + chunks[k][1:]
-312 74 del chunks[k]
-315 75 for k in range(len(chunks)):
-319 76 chunk = chunks[k]
-320 77 start = 1 if k > 0 else 0
-321 78 end = len(chunk) - 1 if k < len(chunks) - 1 else len(chunk)
-323 79 if start < end:
-324 80 chars += chunk[start:end]
-326 81 if k > 0:
-328 82 ranges.append((chunks[k - 1][-1], chunk[0]))
-336 83 if not chars and not ranges:
-337 84 return Piece(ANY if negated else NEVER, "", ranges)
-340 85 return Piece(NOT if negated else SET, chars, ranges)
-349 181 def has_magic(s: str) -> bool:
-351 182 return "*" in s or "?" in s or "[" in s
-360 223 def _set_end(pat: str, i: int) -> int:
-364 225 n = len(pat)
-365 226 j = i
-368 227 if j < n and pat[j] == "!":
-372 228 j += 1
-377 229 if j < n and pat[j] == "]":
-381 230 j += 1
-386 231 while j < n and pat[j] != "]":
-395 232 j += 1
-397 233 return j
-403 236 def _chunks(pat: str, i: int, j: int) -> list[str]:
-407 239 if "-" not in pat[i:j]:
-408 240 return [pat[i:j]]
-410 241 chunks: list[str] = []
-412 242 k = i + 2 if pat[i] == "!" else i + 1
-415 243 while True:
-416 244 k = pat.find("-", k, j)
-417 245 if k < 0:
-418 246 break
-420 247 chunks.append(pat[i:k])
-421 248 i = k + 1
-422 249 k = k + 3
-424 250 chunk = pat[i:j]
-425 251 if chunk:
-426 252 chunks.append(chunk)
-429 254 chunks[-1] += "-"
-433 256 for k in range(len(chunks) - 1, 0, -1):
-438 257 if chunks[k - 1][-1] > chunks[k][0]:
-443 258 chunks[k - 1] = chunks[k - 1][:-1] + chunks[k][1:]
-447 259 del chunks[k]
-450 260 return chunks
-458 263 def translate_part(pat: str, star: str, question_mark: str) -> tuple[list[str], list[int]]:
-462 264 res: list[str] = []
-463 265 star_indices: list[int] = []
-465 267 i = 0
-466 268 n = len(pat)
-470 269 while i < n:
-472 270 c = pat[i]
-475 271 i = i + 1
-476 272 if c == "*":
-477 274 star_indices.append(len(res))
-478 275 res.append(star)
-479 277 while i < n and pat[i] == "*":
-480 278 i += 1
-482 279 elif c == "?":
-483 280 res.append(question_mark)
-484 281 elif c == "[":
-485 282 j = _set_end(pat, i)
-486 283 if j >= n:
-487 284 res.append("\\[")
-489 286 chunks = _chunks(pat, i, j)
-492 287 if len(chunks) == 1 and "-" not in pat[i:j]:
-493 288 stuff = chunks[0].replace("\\", "\\\\")
-497 292 stuff = "-".join([s.replace("\\", "\\\\").replace("-", "\\-") for s in chunks])
-503 293 i = j + 1
-504 294 if not stuff:
-505 296 res.append("(?!)")
-506 297 elif stuff == "!":
-507 299 res.append(".")
-510 302 stuff = "".join(["\\" + s if s in "&~|" else s for s in stuff])
-522 303 if stuff[0] == "!":
-525 304 stuff = "^" + stuff[1:]
-526 305 elif stuff[0] == "^" or stuff[0] == "[":
-527 306 stuff = "\\" + stuff
-529 307 res.append(f"[{stuff}]")
-534 309 res.append("\\" + c if c in SPECIAL else c)
-538 310 return res, star_indices
-542 313 def join_translated_parts(parts: list[str], star_indices: list[int]) -> str:
-544 314 if not star_indices:
-545 315 return "(?s:" + "".join(parts) + ")\\z"
-547 316 j = star_indices[0]
-548 317 buffer = parts[:j]   # fixed pieces at the start
-549 318 i = j + 1
-552 319 for j in star_indices[1:]:
-557 327 buffer.append("(?>.*?")
-558 328 buffer.extend(parts[i:j])
-559 329 buffer.append(")")
-560 330 i = j + 1
-563 331 buffer.append(".*")
-564 332 buffer.extend(parts[i:])
-565 333 return "(?s:" + "".join(buffer) + ")\\z"
-569 14 ANY = 0       # ?
-572 15 STAR = 1      # *
-573 16 LITERAL = 2   # a character
-574 17 SET = 3       # [seq]
-575 18 NOT = 4       # [!seq]
-576 19 NEVER = 5     # [seq] with nothing in it, as [b-a]
-578 220 SPECIAL = "()[]{}?*+-|^$\\.&~# \t\n\r\v\f"
-583 14 ANY = 0       # ?
+138 133 if self._pieces[k].kind == STAR:
+139 134 if self._star >= 0:
+140 135 self._star = -1
+141 136 break
+143 137 self._star = k
+150 139 def matches(self, name: str) -> bool:
+154 140 if self._fold:
+155 141 name = name.lower()
+157 142 if self._ends:
+158 143 return len(name) >= len(self._before) + len(self._after) and name.startswith(self._before) and name.endswith(self._after)
+162 144 pieces = self._pieces
+163 145 n = len(name)
+164 146 m = len(pieces)
+165 147 one = self._star
+167 148 if one >= 0:
+168 149 if n < m - 1:
+169 150 return False
+171 151 for k in range(m - 1, one, -1):
+175 152 if not pieces[k].takes(name[n - m + k]):
+176 153 return False
+179 154 for k in range(one):
+185 155 if not pieces[k].takes(name[k]):
+191 156 return False
+194 157 return True
+196 158 i = 0
+197 159 k = 0
+198 160 star = -1     # the last * met, and where in name what follows it is tried
+199 161 tried = 0
+200 162 while i < n:
+201 163 if k < m and pieces[k].kind == STAR:
+202 164 star = k
+203 165 tried = i
+204 166 k += 1
+205 167 elif k < m and pieces[k].takes(name[i]) and not (pieces[k].kind == ANY and name[i] == self._sep):
+209 168 i += 1
+210 169 k += 1
+218 170 elif star >= 0 and name[tried] != self._sep:
+225 171 tried += 1
+226 172 i = tried
+227 173 k = star + 1
+229 175 return False
+233 176 while k < m and pieces[k].kind == STAR:
+234 177 k += 1
+236 178 return k == m
+245 47 def _set(stuff: str) -> Piece:
+250 49 negated = stuff[:1] == "!"
+251 50 if negated:
+252 51 stuff = stuff[1:]
+254 52 chars = ""
+256 53 ranges: list[tuple[str, str]] = []
+258 54 if "-" not in stuff:
+259 55 chars = stuff
+262 58 chunks: list[str] = []
+263 59 i = 0
+264 60 n = len(stuff)
+265 61 k = stuff.find("-", 1, n)
+266 62 while k >= 0:
+267 63 chunks.append(stuff[i:k])
+268 64 i = k + 1
+269 65 k = stuff.find("-", k + 3, n)
+271 66 if i < n:
+272 67 chunks.append(stuff[i:])
+275 69 chunks[-1] += "-"
+279 71 for k in range(len(chunks) - 1, 0, -1):
+284 72 if chunks[k - 1][-1] > chunks[k][0]:
+289 73 chunks[k - 1] = chunks[k - 1][:-1] + chunks[k][1:]
+293 74 del chunks[k]
+296 75 for k in range(len(chunks)):
+299 76 chunk = chunks[k]
+300 77 start = 1 if k > 0 else 0
+301 78 end = len(chunk) - 1 if k < len(chunks) - 1 else len(chunk)
+303 79 if start < end:
+304 80 chars += chunk[start:end]
+306 81 if k > 0:
+308 82 ranges.append((chunks[k - 1][-1], chunk[0]))
+316 83 if not chars and not ranges:
+317 84 return Piece(ANY if negated else NEVER, "", ranges)
+320 85 return Piece(NOT if negated else SET, chars, ranges)
+330 223 def _set_end(pat: str, i: int) -> int:
+334 225 n = len(pat)
+335 226 j = i
+338 227 if j < n and pat[j] == "!":
+342 228 j += 1
+347 229 if j < n and pat[j] == "]":
+351 230 j += 1
+356 231 while j < n and pat[j] != "]":
+365 232 j += 1
+367 233 return j
+373 236 def _chunks(pat: str, i: int, j: int) -> list[str]:
+377 239 if "-" not in pat[i:j]:
+378 240 return [pat[i:j]]
+380 241 chunks: list[str] = []
+382 242 k = i + 2 if pat[i] == "!" else i + 1
+385 243 while True:
+386 244 k = pat.find("-", k, j)
+387 245 if k < 0:
+388 246 break
+390 247 chunks.append(pat[i:k])
+391 248 i = k + 1
+392 249 k = k + 3
+394 250 chunk = pat[i:j]
+395 251 if chunk:
+396 252 chunks.append(chunk)
+399 254 chunks[-1] += "-"
+403 256 for k in range(len(chunks) - 1, 0, -1):
+408 257 if chunks[k - 1][-1] > chunks[k][0]:
+413 258 chunks[k - 1] = chunks[k - 1][:-1] + chunks[k][1:]
+417 259 del chunks[k]
+420 260 return chunks
+428 263 def translate_part(pat: str, star: str, question_mark: str) -> tuple[list[str], list[int]]:
+432 264 res: list[str] = []
+433 265 star_indices: list[int] = []
+435 267 i = 0
+436 268 n = len(pat)
+440 269 while i < n:
+442 270 c = pat[i]
+445 271 i = i + 1
+446 272 if c == "*":
+447 274 star_indices.append(len(res))
+448 275 res.append(star)
+449 277 while i < n and pat[i] == "*":
+450 278 i += 1
+452 279 elif c == "?":
+453 280 res.append(question_mark)
+454 281 elif c == "[":
+455 282 j = _set_end(pat, i)
+456 283 if j >= n:
+457 284 res.append("\\[")
+459 286 chunks = _chunks(pat, i, j)
+462 287 if len(chunks) == 1 and "-" not in pat[i:j]:
+463 288 stuff = chunks[0].replace("\\", "\\\\")
+467 292 stuff = "-".join([s.replace("\\", "\\\\").replace("-", "\\-") for s in chunks])
+473 293 i = j + 1
+474 294 if not stuff:
+475 296 res.append("(?!)")
+476 297 elif stuff == "!":
+477 299 res.append(".")
+480 302 stuff = "".join(["\\" + s if s in "&~|" else s for s in stuff])
+492 303 if stuff[0] == "!":
+495 304 stuff = "^" + stuff[1:]
+496 305 elif stuff[0] == "^" or stuff[0] == "[":
+497 306 stuff = "\\" + stuff
+499 307 res.append(f"[{stuff}]")
+504 309 res.append("\\" + c if c in SPECIAL else c)
+508 310 return res, star_indices
+512 313 def join_translated_parts(parts: list[str], star_indices: list[int]) -> str:
+514 314 if not star_indices:
+515 315 return "(?s:" + "".join(parts) + ")\\z"
+517 316 j = star_indices[0]
+518 317 buffer = parts[:j]   # fixed pieces at the start
+519 318 i = j + 1
+522 319 for j in star_indices[1:]:
+527 327 buffer.append("(?>.*?")
+528 328 buffer.extend(parts[i:j])
+529 329 buffer.append(")")
+530 330 i = j + 1
+533 331 buffer.append(".*")
+534 332 buffer.extend(parts[i:])
+535 333 return "(?s:" + "".join(buffer) + ")\\z"
+539 14 ANY = 0       # ?
+542 15 STAR = 1      # *
+543 16 LITERAL = 2   # a character
+544 17 SET = 3       # [seq]
+545 18 NOT = 4       # [!seq]
+546 19 NEVER = 5     # [seq] with nothing in it, as [b-a]
+548 220 SPECIAL = "()[]{}?*+-|^$\\.&~# \t\n\r\v\f"
+553 14 ANY = 0       # ?
 file fnmatch.cppm ../../stdlib/fnmatch.py
 file fnmatch.impl.cpp ../../stdlib/fnmatch.py
 38 24 def _normcase(s: str) -> str:
@@ -2027,8 +2022,8 @@ file fnmatch.impl.cpp ../../stdlib/fnmatch.py
 41 27 return s.replace("/", "\\").lower()
 43 28 return s
 47 35 def _pattern(pat: str) -> Pattern:
-52 36 pattern = _kept.get(pat)
-53 37 if pattern is None:
+51 36 pattern = _kept.get(pat)
+52 37 if pattern is None:
 54 38 pattern = Pattern(pat, False)
 56 39 if len(_kept) >= 256:
 57 40 _kept.clear()
@@ -2053,78 +2048,78 @@ file fnmatch.impl.cpp ../../stdlib/fnmatch.py
 187 2 """Filename matching with shell patterns.
 file errno_.cppm ../../stdlib/errno.py
 file errno_.impl.cpp ../../stdlib/errno.py
-1594 21 EPERM = lib.sys_errno(0)
-1606 22 ENOENT = lib.sys_errno(1)
-1610 23 ESRCH = lib.sys_errno(2)
-1614 24 EINTR = lib.sys_errno(3)
-1618 25 EIO = lib.sys_errno(4)
-1622 26 ENXIO = lib.sys_errno(5)
-1626 27 E2BIG = lib.sys_errno(6)
-1630 28 ENOEXEC = lib.sys_errno(7)
-1634 29 EBADF = lib.sys_errno(8)
-1638 30 ECHILD = lib.sys_errno(9)
-1642 31 EAGAIN = lib.sys_errno(10)
-1646 32 ENOMEM = lib.sys_errno(11)
-1650 33 EACCES = lib.sys_errno(12)
-1654 34 EFAULT = lib.sys_errno(13)
-1658 35 EBUSY = lib.sys_errno(14)
-1662 36 EEXIST = lib.sys_errno(15)
-1666 37 EXDEV = lib.sys_errno(16)
-1670 38 ENODEV = lib.sys_errno(17)
-1674 39 ENOTDIR = lib.sys_errno(18)
-1678 40 EISDIR = lib.sys_errno(19)
-1682 41 EINVAL = lib.sys_errno(20)
-1686 42 ENFILE = lib.sys_errno(21)
-1690 43 EMFILE = lib.sys_errno(22)
-1694 44 ENOTTY = lib.sys_errno(23)
-1698 45 EFBIG = lib.sys_errno(24)
-1702 46 ENOSPC = lib.sys_errno(25)
-1706 47 ESPIPE = lib.sys_errno(26)
-1710 48 EROFS = lib.sys_errno(27)
-1714 49 EMLINK = lib.sys_errno(28)
-1718 50 EPIPE = lib.sys_errno(29)
-1722 51 EDOM = lib.sys_errno(30)
-1726 52 ERANGE = lib.sys_errno(31)
-1730 53 EDEADLK = lib.sys_errno(32)
-1734 54 ENAMETOOLONG = lib.sys_errno(33)
-1738 55 ENOLCK = lib.sys_errno(34)
-1742 56 ENOSYS = lib.sys_errno(35)
-1746 57 ENOTEMPTY = lib.sys_errno(36)
-1750 58 EILSEQ = lib.sys_errno(37)
-1754 59 EWOULDBLOCK = lib.sys_errno(38)
-1758 60 EINPROGRESS = lib.sys_errno(39)
-1762 61 EALREADY = lib.sys_errno(40)
-1766 62 ENOTSOCK = lib.sys_errno(41)
-1770 63 EDESTADDRREQ = lib.sys_errno(42)
-1774 64 EMSGSIZE = lib.sys_errno(43)
-1778 65 EPROTOTYPE = lib.sys_errno(44)
-1782 66 ENOPROTOOPT = lib.sys_errno(45)
-1786 67 EPROTONOSUPPORT = lib.sys_errno(46)
-1790 68 EOPNOTSUPP = lib.sys_errno(47)
-1794 69 EAFNOSUPPORT = lib.sys_errno(48)
-1798 70 EADDRINUSE = lib.sys_errno(49)
-1802 71 EADDRNOTAVAIL = lib.sys_errno(50)
-1806 72 ENETDOWN = lib.sys_errno(51)
-1810 73 ENETUNREACH = lib.sys_errno(52)
-1814 74 ENETRESET = lib.sys_errno(53)
-1818 75 ECONNABORTED = lib.sys_errno(54)
-1822 76 ECONNRESET = lib.sys_errno(55)
-1826 77 ENOBUFS = lib.sys_errno(56)
-1830 78 EISCONN = lib.sys_errno(57)
-1834 79 ENOTCONN = lib.sys_errno(58)
-1838 80 ETIMEDOUT = lib.sys_errno(59)
-1842 81 ECONNREFUSED = lib.sys_errno(60)
-1846 82 ELOOP = lib.sys_errno(61)
-1850 83 EHOSTUNREACH = lib.sys_errno(62)
-1854 84 ECANCELED = lib.sys_errno(63)
-1858 85 EOVERFLOW = lib.sys_errno(64)
-1862 86 ENOTSUP = lib.sys_errno(65)
-1866 87 EPROTO = lib.sys_errno(66)
-1870 88 EIDRM = lib.sys_errno(67)
-1874 89 ENOMSG = lib.sys_errno(68)
-1878 91 _names = """EPERM ENOENT ESRCH EINTR EIO ENXIO E2BIG ENOEXEC
-1883 101 errorcode = {lib.sys_errno(i): name for i, name in enumerate(_names)}
-1908 21 EPERM = lib.sys_errno(0)
+1593 21 EPERM = lib.sys_errno(0)
+1605 22 ENOENT = lib.sys_errno(1)
+1609 23 ESRCH = lib.sys_errno(2)
+1613 24 EINTR = lib.sys_errno(3)
+1617 25 EIO = lib.sys_errno(4)
+1621 26 ENXIO = lib.sys_errno(5)
+1625 27 E2BIG = lib.sys_errno(6)
+1629 28 ENOEXEC = lib.sys_errno(7)
+1633 29 EBADF = lib.sys_errno(8)
+1637 30 ECHILD = lib.sys_errno(9)
+1641 31 EAGAIN = lib.sys_errno(10)
+1645 32 ENOMEM = lib.sys_errno(11)
+1649 33 EACCES = lib.sys_errno(12)
+1653 34 EFAULT = lib.sys_errno(13)
+1657 35 EBUSY = lib.sys_errno(14)
+1661 36 EEXIST = lib.sys_errno(15)
+1665 37 EXDEV = lib.sys_errno(16)
+1669 38 ENODEV = lib.sys_errno(17)
+1673 39 ENOTDIR = lib.sys_errno(18)
+1677 40 EISDIR = lib.sys_errno(19)
+1681 41 EINVAL = lib.sys_errno(20)
+1685 42 ENFILE = lib.sys_errno(21)
+1689 43 EMFILE = lib.sys_errno(22)
+1693 44 ENOTTY = lib.sys_errno(23)
+1697 45 EFBIG = lib.sys_errno(24)
+1701 46 ENOSPC = lib.sys_errno(25)
+1705 47 ESPIPE = lib.sys_errno(26)
+1709 48 EROFS = lib.sys_errno(27)
+1713 49 EMLINK = lib.sys_errno(28)
+1717 50 EPIPE = lib.sys_errno(29)
+1721 51 EDOM = lib.sys_errno(30)
+1725 52 ERANGE = lib.sys_errno(31)
+1729 53 EDEADLK = lib.sys_errno(32)
+1733 54 ENAMETOOLONG = lib.sys_errno(33)
+1737 55 ENOLCK = lib.sys_errno(34)
+1741 56 ENOSYS = lib.sys_errno(35)
+1745 57 ENOTEMPTY = lib.sys_errno(36)
+1749 58 EILSEQ = lib.sys_errno(37)
+1753 59 EWOULDBLOCK = lib.sys_errno(38)
+1757 60 EINPROGRESS = lib.sys_errno(39)
+1761 61 EALREADY = lib.sys_errno(40)
+1765 62 ENOTSOCK = lib.sys_errno(41)
+1769 63 EDESTADDRREQ = lib.sys_errno(42)
+1773 64 EMSGSIZE = lib.sys_errno(43)
+1777 65 EPROTOTYPE = lib.sys_errno(44)
+1781 66 ENOPROTOOPT = lib.sys_errno(45)
+1785 67 EPROTONOSUPPORT = lib.sys_errno(46)
+1789 68 EOPNOTSUPP = lib.sys_errno(47)
+1793 69 EAFNOSUPPORT = lib.sys_errno(48)
+1797 70 EADDRINUSE = lib.sys_errno(49)
+1801 71 EADDRNOTAVAIL = lib.sys_errno(50)
+1805 72 ENETDOWN = lib.sys_errno(51)
+1809 73 ENETUNREACH = lib.sys_errno(52)
+1813 74 ENETRESET = lib.sys_errno(53)
+1817 75 ECONNABORTED = lib.sys_errno(54)
+1821 76 ECONNRESET = lib.sys_errno(55)
+1825 77 ENOBUFS = lib.sys_errno(56)
+1829 78 EISCONN = lib.sys_errno(57)
+1833 79 ENOTCONN = lib.sys_errno(58)
+1837 80 ETIMEDOUT = lib.sys_errno(59)
+1841 81 ECONNREFUSED = lib.sys_errno(60)
+1845 82 ELOOP = lib.sys_errno(61)
+1849 83 EHOSTUNREACH = lib.sys_errno(62)
+1853 84 ECANCELED = lib.sys_errno(63)
+1857 85 EOVERFLOW = lib.sys_errno(64)
+1861 86 ENOTSUP = lib.sys_errno(65)
+1865 87 EPROTO = lib.sys_errno(66)
+1869 88 EIDRM = lib.sys_errno(67)
+1873 89 ENOMSG = lib.sys_errno(68)
+1877 91 _names = """EPERM ENOENT ESRCH EINTR EIO ENXIO E2BIG ENOEXEC
+1882 101 errorcode = {lib.sys_errno(i): name for i, name in enumerate(_names)}
+1907 21 EPERM = lib.sys_errno(0)
 file snakehead_osbase.cppm ../../stdlib/snakehead_osbase.py
 468 22 class AllowMissing:
 480 40 class stat_result:
@@ -2269,6 +2264,11 @@ file snakehead_osbase.impl.cpp ../../stdlib/snakehead_osbase.py
 2144 237 environ = Environ()
 2150 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
 file ntpath.cppm ../../stdlib/ntpath.py
+475 82 def splitdrive(p: StrPath) -> tuple[str, str]:
+480 85 drive, root, tail = splitroot(p)
+482 86 return drive, root + tail
+500 155 def dirname(p: StrPath) -> str:
+504 157 return split(p)[0]
 file ntpath.impl.cpp ../../stdlib/ntpath.py
 1597 37 def normcase(s: StrPath) -> str:
 1601 41 return fspath(s).replace("/", "\\").lower()
@@ -2295,52 +2295,47 @@ file ntpath.impl.cpp ../../stdlib/ntpath.py
 1640 77 if tail and not root and drive and drive[-1] not in ":\\/":
 1642 78 return drive + "\\" + tail
 1644 79 return drive + root + tail
-1650 82 def splitdrive(p: StrPath) -> tuple[str, str]:
-1654 85 drive, root, tail = splitroot(p)
-1656 86 return drive, root + tail
-1663 89 def splitroot(p: StrPath) -> tuple[str, str, str]:
-1665 93 name = fspath(p)
-1667 94 norm = name.replace("/", "\\")
-1668 95 if norm.startswith("\\"):
-1669 96 if norm.startswith("\\\\"):
-1670 99 start = 8 if norm[:8].upper() == "\\\\?\\UNC\\" else 2
-1672 100 index = norm.find("\\", start)
-1673 101 if index == -1:
-1674 102 return name, "", ""
-1676 103 index2 = norm.find("\\", index + 1)
-1677 104 if index2 == -1:
-1678 105 return name, "", ""
-1680 106 return name[:index2], name[index2 : index2 + 1], name[index2 + 1 :]
-1683 108 return "", name[:1], name[1:]
-1685 109 if norm[1:2] == ":":
-1686 110 if norm[2:3] == "\\":
-1687 112 return name[:2], name[2:3], name[3:]
-1689 114 return name[:2], "", name[2:]
-1691 116 return "", "", name
-1699 119 def split(p: StrPath) -> tuple[str, str]:
-1703 124 drive, root, tail = splitroot(p)
-1705 126 i = len(tail)
-1706 127 while i > 0 and tail[i - 1] not in "\\/":
-1707 128 i -= 1
-1709 129 return drive + root + tail[:i].rstrip("\\/"), tail[i:]
-1714 155 def dirname(p: StrPath) -> str:
-1718 157 return split(p)[0]
-1722 12 from errno import ENOENT
-1730 15 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
-1732 27 curdir = "."
-1733 28 pardir = ".."
-1734 29 extsep = "."
-1735 30 sep = "\\"
-1736 31 pathsep = ";"
-1737 32 defpath = ".;C:\\bin"
-1738 33 altsep: str | None = "/"
-1739 34 devnull = "nul"
-1744 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
-1745 170 + [f"COM{c}" for c in "123456789\xb9\xb2\xb3"] + [f"LPT{c}" for c in "123456789\xb9\xb2\xb3"])
-1752 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
-1753 170 + [f"COM{c}" for c in "123456789\xb9\xb2\xb3"] + [f"LPT{c}" for c in "123456789\xb9\xb2\xb3"])
-1760 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
-1765 12 from errno import ENOENT
+1651 89 def splitroot(p: StrPath) -> tuple[str, str, str]:
+1653 93 name = fspath(p)
+1655 94 norm = name.replace("/", "\\")
+1656 95 if norm.startswith("\\"):
+1657 96 if norm.startswith("\\\\"):
+1658 99 start = 8 if norm[:8].upper() == "\\\\?\\UNC\\" else 2
+1660 100 index = norm.find("\\", start)
+1661 101 if index == -1:
+1662 102 return name, "", ""
+1664 103 index2 = norm.find("\\", index + 1)
+1665 104 if index2 == -1:
+1666 105 return name, "", ""
+1668 106 return name[:index2], name[index2 : index2 + 1], name[index2 + 1 :]
+1671 108 return "", name[:1], name[1:]
+1673 109 if norm[1:2] == ":":
+1674 110 if norm[2:3] == "\\":
+1675 112 return name[:2], name[2:3], name[3:]
+1677 114 return name[:2], "", name[2:]
+1679 116 return "", "", name
+1687 119 def split(p: StrPath) -> tuple[str, str]:
+1691 124 drive, root, tail = splitroot(p)
+1693 126 i = len(tail)
+1694 127 while i > 0 and tail[i - 1] not in "\\/":
+1695 128 i -= 1
+1697 129 return drive + root + tail[:i].rstrip("\\/"), tail[i:]
+1701 12 from errno import ENOENT
+1709 15 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
+1711 27 curdir = "."
+1712 28 pardir = ".."
+1713 29 extsep = "."
+1714 30 sep = "\\"
+1715 31 pathsep = ";"
+1716 32 defpath = ".;C:\\bin"
+1717 33 altsep: str | None = "/"
+1718 34 devnull = "nul"
+1723 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
+1724 170 + [f"COM{c}" for c in "123456789\xb9\xb2\xb3"] + [f"LPT{c}" for c in "123456789\xb9\xb2\xb3"])
+1731 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
+1732 170 + [f"COM{c}" for c in "123456789\xb9\xb2\xb3"] + [f"LPT{c}" for c in "123456789\xb9\xb2\xb3"])
+1739 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
+1744 12 from errno import ENOENT
 file posixpath.cppm ../../stdlib/posixpath.py
 file posixpath.impl.cpp ../../stdlib/posixpath.py
 37 36 def normcase(s: StrPath) -> str:
@@ -2451,6 +2446,8 @@ file os.cppm ../../stdlib/os/__init__.py
 549 272 class _Place:
 620 280 def walk(top: StrPath, topdown: bool = True, onerror: Callable[[OSError], None] | None = None,
 684 242 def __next__(self) -> DirEntry:
+760 377 def remove(path: StrPath) -> None:
+764 379 unlink(path)
 file os.impl.cpp ../../stdlib/os/__init__.py
 1606 184 def __init__(self, directory: str, name: str, kind: str) -> None:
 1608 185 self.name = name
@@ -2587,34 +2584,32 @@ l 2218 2224
 l 2225 2226
 2227 226 try:
 2242 258 def scandir(path: StrPath | None = None) -> ScandirIterator:
-2249 267 p = "." if path is None else fspath(path)
-2253 268 kinds, names = _entries(p)
-2256 269 return ScandirIterator([DirEntry(p, names[i], kinds[i]) for i in range(len(names))])
-2289 369 def unlink(path: StrPath) -> None:
-2293 371 p = fspath(path)
-2296 372 r = lib.sys_unlink(encode_path(p))
-2302 373 if r < 0:
-2304 374 raise path_error(r, p)
-2311 377 def remove(path: StrPath) -> None:
-2315 379 unlink(path)
-2319 19 from io import open as fdopen
-2324 20 from os import path as path
-2325 32 from snakehead_osbase import environ as environ
-2327 53 name = "nt" if on_windows else "posix"
-2329 54 linesep = "\r\n" if on_windows else "\n"
-2333 66 O_RDONLY = lib.sys_open_flag(0)
-2337 67 O_WRONLY = lib.sys_open_flag(1)
-2341 68 O_RDWR = lib.sys_open_flag(2)
-2345 69 O_APPEND = lib.sys_open_flag(3)
-2349 70 O_CREAT = lib.sys_open_flag(4)
-2353 71 O_EXCL = lib.sys_open_flag(5)
-2357 72 O_TRUNC = lib.sys_open_flag(6)
-2362 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
-2366 74 O_CLOEXEC = lib.sys_open_flag(8)
-2370 75 O_NOFOLLOW = lib.sys_open_flag(9)
-2374 76 O_DIRECTORY = lib.sys_open_flag(10)
-2378 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
-2385 19 from io import open as fdopen
+2248 267 p = "." if path is None else fspath(path)
+2252 268 kinds, names = _entries(p)
+2255 269 return ScandirIterator([DirEntry(p, names[i], kinds[i]) for i in range(len(names))])
+2269 369 def unlink(path: StrPath) -> None:
+2273 371 p = fspath(path)
+2276 372 r = lib.sys_unlink(encode_path(p))
+2282 373 if r < 0:
+2284 374 raise path_error(r, p)
+2290 19 from io import open as fdopen
+2295 20 from os import path as path
+2296 32 from snakehead_osbase import environ as environ
+2298 53 name = "nt" if on_windows else "posix"
+2300 54 linesep = "\r\n" if on_windows else "\n"
+2304 66 O_RDONLY = lib.sys_open_flag(0)
+2308 67 O_WRONLY = lib.sys_open_flag(1)
+2312 68 O_RDWR = lib.sys_open_flag(2)
+2316 69 O_APPEND = lib.sys_open_flag(3)
+2320 70 O_CREAT = lib.sys_open_flag(4)
+2324 71 O_EXCL = lib.sys_open_flag(5)
+2328 72 O_TRUNC = lib.sys_open_flag(6)
+2333 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
+2337 74 O_CLOEXEC = lib.sys_open_flag(8)
+2341 75 O_NOFOLLOW = lib.sys_open_flag(9)
+2345 76 O_DIRECTORY = lib.sys_open_flag(10)
+2349 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
+2356 19 from io import open as fdopen
 file glob.cppm ../../stdlib/glob.py
 38 82 def _iglob(pathname: str, root_dir: str, recursive: bool, dironly: bool, include_hidden: bool) -> Iterator[str]:
 109 48 def iglob(pathname: str, *, root_dir: StrPath | None = None, recursive: bool = False,
@@ -2648,80 +2643,80 @@ file glob.impl.cpp ../../stdlib/glob.py
 278 21 def glob(pathname: str, *, root_dir: StrPath | None = None, recursive: bool = False,
 286 45 return list(iglob(pathname, root_dir=root_dir, recursive=recursive, include_hidden=include_hidden))
 304 108 def _glob_in(dirname: str, basename: str, recursive: bool, dironly: bool, include_hidden: bool) -> list[str]:
-312 110 if not has_magic(basename):
-315 113 there = os.path.lexists(_join(dirname, basename)) if basename else os.path.isdir(dirname)
-328 114 return [basename] if there else []
-330 115 if recursive and basename == "**":
-331 116 found: list[str] = []
-334 117 if not dirname or os.path.isdir(dirname):
-342 118 found.append("")
-344 119 _below(found, dirname, "", dironly, include_hidden)
-345 120 return found
-348 121 hidden = include_hidden or basename[0] == "."
-355 122 pattern = Pattern(os.path.normcase(basename), False)
-359 123 return [name for name in _names(dirname, dironly)
-369 124 if (hidden or name[0] != ".") and pattern.matches(os.path.normcase(name))]
-373 123 return [name for name in _names(dirname, dironly)
-374 124 if (hidden or name[0] != ".") and pattern.matches(os.path.normcase(name))]
-379 123 return [name for name in _names(dirname, dironly)
-388 127 def _names(dirname: str, dironly: bool) -> list[str]:
-395 129 try:
-396 130 return [entry.name for entry in os.scandir(dirname if dirname else os.curdir) if not dironly or entry.is_dir()]
-l 396 422
-423 132 return []
-l 423 424
-425 129 try:
-431 135 def _below(found: list[str], dirname: str, prefix: str, dironly: bool, include_hidden: bool) -> None:
-441 137 for name in _names(dirname, dironly):
-447 138 if include_hidden or name[0] != ".":
-454 139 path = _join(prefix, name)
-455 140 found.append(path)
-456 141 _below(found, _join(dirname, name), path, dironly, include_hidden)
-463 144 def _join(dirname: str, basename: str) -> str:
-465 146 if not dirname:
-466 147 return basename
-468 148 if not basename:
-469 149 return dirname
-472 150 return os.path.join(dirname, basename)
-485 153 def escape(pathname: str) -> str:
-490 158 drive, rest = os.path.splitdrive(pathname)
-495 159 return drive + "".join([f"[{c}]" if c in "*?[" else c for c in rest])
-518 162 def translate(pat: str, *, recursive: bool = False, include_hidden: bool = False, seps: str | None = None) -> str:
-523 175 used = [os.sep] if seps is None else [c for c in seps]
-544 176 altsep = os.altsep
-545 177 if seps is None and altsep is not None:
-546 178 used.append(altsep)
-549 179 escaped_seps = "".join(["\\" + s if s in SPECIAL else s for s in used])
-554 180 any_sep = f"[{escaped_seps}]" if len(used) > 1 else escaped_seps
-556 181 not_sep = f"[^{escaped_seps}]"
-561 182 if include_hidden:
-562 183 one_last_segment = f"{not_sep}+"
-563 184 one_segment = f"{one_last_segment}{any_sep}"
-564 185 any_segments = f"(?:.+{any_sep})?"
-565 186 any_last_segments = ".*"
-567 188 one_last_segment = f"[^{escaped_seps}.]{not_sep}*"
-569 189 one_segment = f"{one_last_segment}{any_sep}"
-570 190 any_segments = f"(?:{one_segment})*"
-571 191 any_last_segments = f"{any_segments}(?:{one_last_segment})?"
-575 193 results: list[str] = []
-576 194 for s in used[1:]:
-580 195 pat = pat.replace(s, used[0])
-584 196 parts = pat.split(used[0])
-587 197 last_part_idx = len(parts) - 1
-588 198 for idx, part in enumerate(parts):
-593 199 if part == "*":
-594 200 results.append(one_segment if idx < last_part_idx else one_last_segment)
-595 201 elif recursive and part == "**":
-596 202 if idx < last_part_idx:
-599 203 if parts[idx + 1] != "**":
-602 204 results.append(any_segments)
-605 206 results.append(any_last_segments)
-608 208 if part:
-609 209 if not include_hidden and part[0] in "*?":
-610 210 results.append(r"(?!\.)")
-613 211 results.extend(translate_part(part, f"{not_sep}*", not_sep)[0])
-618 212 if idx < last_part_idx:
-619 213 results.append(any_sep)
+309 110 if not has_magic(basename):
+312 113 there = os.path.lexists(_join(dirname, basename)) if basename else os.path.isdir(dirname)
+325 114 return [basename] if there else []
+327 115 if recursive and basename == "**":
+328 116 found: list[str] = []
+331 117 if not dirname or os.path.isdir(dirname):
+339 118 found.append("")
+341 119 _below(found, dirname, "", dironly, include_hidden)
+342 120 return found
+345 121 hidden = include_hidden or basename[0] == "."
+354 122 pattern = Pattern(os.path.normcase(basename), False)
+358 123 return [name for name in _names(dirname, dironly)
+368 124 if (hidden or name[0] != ".") and pattern.matches(os.path.normcase(name))]
+372 123 return [name for name in _names(dirname, dironly)
+373 124 if (hidden or name[0] != ".") and pattern.matches(os.path.normcase(name))]
+378 123 return [name for name in _names(dirname, dironly)
+387 127 def _names(dirname: str, dironly: bool) -> list[str]:
+394 129 try:
+395 130 return [entry.name for entry in os.scandir(dirname if dirname else os.curdir) if not dironly or entry.is_dir()]
+l 395 421
+422 132 return []
+l 422 423
+424 129 try:
+430 135 def _below(found: list[str], dirname: str, prefix: str, dironly: bool, include_hidden: bool) -> None:
+440 137 for name in _names(dirname, dironly):
+446 138 if include_hidden or name[0] != ".":
+453 139 path = _join(prefix, name)
+454 140 found.append(path)
+455 141 _below(found, _join(dirname, name), path, dironly, include_hidden)
+462 144 def _join(dirname: str, basename: str) -> str:
+464 146 if not dirname:
+465 147 return basename
+467 148 if not basename:
+468 149 return dirname
+471 150 return os.path.join(dirname, basename)
+484 153 def escape(pathname: str) -> str:
+489 158 drive, rest = os.path.splitdrive(pathname)
+494 159 return drive + "".join([f"[{c}]" if c in "*?[" else c for c in rest])
+517 162 def translate(pat: str, *, recursive: bool = False, include_hidden: bool = False, seps: str | None = None) -> str:
+522 175 used = [os.sep] if seps is None else [c for c in seps]
+543 176 altsep = os.altsep
+544 177 if seps is None and altsep is not None:
+545 178 used.append(altsep)
+548 179 escaped_seps = "".join(["\\" + s if s in SPECIAL else s for s in used])
+553 180 any_sep = f"[{escaped_seps}]" if len(used) > 1 else escaped_seps
+555 181 not_sep = f"[^{escaped_seps}]"
+560 182 if include_hidden:
+561 183 one_last_segment = f"{not_sep}+"
+562 184 one_segment = f"{one_last_segment}{any_sep}"
+563 185 any_segments = f"(?:.+{any_sep})?"
+564 186 any_last_segments = ".*"
+566 188 one_last_segment = f"[^{escaped_seps}.]{not_sep}*"
+568 189 one_segment = f"{one_last_segment}{any_sep}"
+569 190 any_segments = f"(?:{one_segment})*"
+570 191 any_last_segments = f"{any_segments}(?:{one_last_segment})?"
+574 193 results: list[str] = []
+575 194 for s in used[1:]:
+579 195 pat = pat.replace(s, used[0])
+583 196 parts = pat.split(used[0])
+586 197 last_part_idx = len(parts) - 1
+587 198 for idx, part in enumerate(parts):
+592 199 if part == "*":
+593 200 results.append(one_segment if idx < last_part_idx else one_last_segment)
+594 201 elif recursive and part == "**":
+595 202 if idx < last_part_idx:
+598 203 if parts[idx + 1] != "**":
+601 204 results.append(any_segments)
+604 206 results.append(any_last_segments)
+607 208 if part:
+608 209 if not include_hidden and part[0] in "*?":
+609 210 results.append(r"(?!\.)")
+612 211 results.extend(translate_part(part, f"{not_sep}*", not_sep)[0])
+617 212 if idx < last_part_idx:
+618 213 results.append(any_sep)
 623 214 res = "".join(results)
 624 215 return f"(?s:{res})\\z"
 628 10 import os

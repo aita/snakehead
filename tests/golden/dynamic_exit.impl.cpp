@@ -418,22 +418,22 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     static constinit const py::dyn::Site site_exit_1{"__exit__"};
-            SNK_ROOTS((py::stack<Mixed>) mixed_obj, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-                    (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8,
-                    (py::shadow::ErasedWide) held, (Any) r_item_1, (Any) r_1, (Any) r_2,
-                    (Any) noexc_2, (list<Int>) comp, (Int) elt, (dynamic_exit::gen*) gen_1,
-                    (list<Int>) comp_2, (Int) elt_2, (dynamic_exit::gen*) gen_2, (str) tmp_9,
-                    (Any) held85, (Any) held85_2, (Int) three_1, (py::shadow::ErasedWide) held_3,
-                    (py::shadow::ErasedWide) held_4, (py::shadow::ErasedWide) held_5);
-    py::stack<Mixed> mixed_obj;  SNK_KEEP(mixed_obj);
+    py::stack<Mixed> mixed_obj;
     dynamic_exit::w = py::stored_global<Any>(py::dyn::unbound());
 
     // L66: for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
     //          go(W(r))
     //          go(V(r))
-    Any tmp_1 = py::box(py::make<T>());  SNK_KEEP(tmp_1); SNK_GC();
-    Any tmp_2 = py::box(Int(1));  SNK_KEEP(tmp_2); SNK_GC();
-    Any tmp_3 = py::box(Int(0));  SNK_KEEP(tmp_3); SNK_GC();
+    Any tmp_1 = py::box(py::make<T>());  SNK_GC_WITH(tmp_1);
+    Any tmp_2 = py::box(Int(1));  SNK_GC_WITH(tmp_1, tmp_2);
+    Any tmp_3 = py::box(Int(0));  SNK_GC_WITH(tmp_1, tmp_2, tmp_3);
+            SNK_ROOTS((py::stack<Mixed>) mixed_obj, tmp_1, tmp_2, tmp_3, (Any) tmp_4, (Any) tmp_5,
+                    (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (py::shadow::ErasedWide) held,
+                    (Any) r_item_1, (Any) r_1, (Any) r_2, (Any) noexc_2, (list<Int>) comp,
+                    (Int) elt, (dynamic_exit::gen*) gen_1, (list<Int>) comp_2, (Int) elt_2,
+                    (dynamic_exit::gen*) gen_2, (str) tmp_9, (Any) held85, (Any) held85_2,
+                    (Int) three_1, (py::shadow::ErasedWide) held_3, (py::shadow::ErasedWide) held_4,
+                    (py::shadow::ErasedWide) held_5);
     Any tmp_4 = Any();  SNK_KEEP(tmp_4); SNK_GC();
     Any tmp_5 = py::box(str(""));  SNK_KEEP(tmp_5); SNK_GC();
     Any tmp_6 = py::box(str("a"));  SNK_KEEP(tmp_6); SNK_GC();
@@ -521,7 +521,7 @@ void snk_h_top()
 
     py::print_in_turn(held85, held85_2);  SNK_DROP(held85_2, held85); SNK_CHECK_GC(85);
 
-    {
+    {  SNK_KEEP(mixed_obj);
         auto&& held_2 = mixed_obj.make();  SNK_GC();
 
         SNK_WITH(held_2, 116, Int three_1) {

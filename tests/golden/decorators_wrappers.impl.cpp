@@ -220,19 +220,17 @@ Int lambda_closure_2::operator()(Int k)
 Int total(list<Int> xs, Int start)
 {
     SNK_DEF("wrapper", 41, Int);
-    SNK_ROOTS(xs, start, (py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_2>>) lambda_frame,
-            (Int) result);
 
-    py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_2>> lambda_frame;  SNK_KEEP(lambda_frame);
-    Int result = 0;  SNK_KEEP(result);
+    py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_2>> lambda_frame;
+    Int result = 0;
     list<str> comp = list<str>::to_fill();
     {
         auto held = list<str>{"a", "b"};
-        for (str n : held) {  SNK_GC_WITH(comp, held, n); SNK_POLL(31);
+        for (str n : held) {  SNK_GC_WITH(xs, start, result, comp, held, n); SNK_POLL(31);
             comp.append(n);
         }
     }
-    list<str> names = comp;
+    list<str> names = comp;  SNK_ROOTS(lambda_frame, result);
     fn<Int(Int)> g = py::in_frame(lambda_frame.make(lambda_closure_2{names}));
     SNK_TRY {
         // L34: return f(*args, **kwargs)
@@ -293,19 +291,18 @@ Int lambda_closure_3::operator()(Int k)
 list<Int> squares(Int n)
 {
     SNK_DEF("wrapper", 46, list<Int>);
-    SNK_ROOTS(n, (py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_3>>) lambda_frame,
-            (list<Int>) result);
 
-    py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_3>> lambda_frame;  SNK_KEEP(lambda_frame);
-    list<Int> result = {};  SNK_KEEP(result);
+    py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_3>> lambda_frame;
+    list<Int> result = {};
     list<str> comp = list<str>::to_fill();
     {
         auto held = list<str>{"a", "b"};
-        for (str Zudecorated_n : held) {  SNK_GC_WITH(comp, held, Zudecorated_n); SNK_POLL(31);
+        for (str Zudecorated_n : held) {
+                    SNK_GC_WITH(n, result, comp, held, Zudecorated_n); SNK_POLL(31);
             comp.append(Zudecorated_n);
         }
     }
-    list<str> names = comp;
+    list<str> names = comp;  SNK_ROOTS(lambda_frame, result);
     fn<Int(Int)> g = py::in_frame(lambda_frame.make(lambda_closure_3{names}));
     SNK_TRY {
         // L34: return f(*args, **kwargs)
@@ -388,19 +385,18 @@ Int lambda_closure_5::operator()(Int _decorated_k)
 str clash(list<Int> args, str names, Int k, Int g, Int f)
 {
     SNK_DEF("wrapper", 71, str);
-    SNK_ROOTS(args, names, k, g, f,
-            (py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_5>>) lambda_frame, (str) result);
 
-    py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_5>> lambda_frame;  SNK_KEEP(lambda_frame);
-    str result = {};  SNK_KEEP(result);
+    py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_5>> lambda_frame;
+    str result = {};
     list<str> comp = list<str>::to_fill();
     {
         auto held = list<str>{"a", "b"};
-        for (str n : held) {  SNK_GC_WITH(comp, held, n); SNK_POLL(31);
+        for (str n : held) {
+                    SNK_GC_WITH(args, names, k, g, f, result, comp, held, n); SNK_POLL(31);
             comp.append(n);
         }
     }
-    list<str> _decorated_names = comp;
+    list<str> _decorated_names = comp;  SNK_ROOTS(lambda_frame, result);
     fn<Int(Int)> _decorated_g = py::in_frame(lambda_frame.make(lambda_closure_5{_decorated_names}));
     SNK_TRY {
         // L34: return f(*args, **kwargs)

@@ -59,13 +59,13 @@ SNK_SMALL void nothing(dict<Int, py::NoneType> x, Int k)
 void main()
 {
     SNK_DEF("main", 20, void);
-    SNK_ROOTS((py::stack<Seen>) seen_obj, (py::shadow::ErasedWide) held, (str) n, (list<str>) comp,
-            (str) elt, (Iterator<str>*) generator_1, (dict<str, dict<Int, py::NoneType>>) d,
-            (dict<Int, py::NoneType>) item_6, (py::shadow::ErasedWide) held_2,
-            (py::shadow::ErasedWide) held_3, (dict<std::pair<Int, str>, py::NoneType>) c,
-            (Int) snk_u_3, (std::pair<Int, str>) item_7);
 
-    py::stack<Seen> seen_obj;  SNK_KEEP(seen_obj);
+    py::stack<Seen> seen_obj;
+            SNK_ROOTS(seen_obj, (py::shadow::ErasedWide) held, (str) n, (list<str>) comp, (str) elt,
+                    (Iterator<str>*) generator_1, (dict<str, dict<Int, py::NoneType>>) d,
+                    (dict<Int, py::NoneType>) item_6, (py::shadow::ErasedWide) held_2,
+                    (py::shadow::ErasedWide) held_3, (dict<std::pair<Int, str>, py::NoneType>) c,
+                    (Int) snk_u_3, (std::pair<Int, str>) item_7);
     Seen* s = py::init_rooted(seen_obj.make());  SNK_CHECK_GC(21);
     {
         auto&& held = list<str>{"b", "a", "b"};  SNK_KEEP(held);
@@ -135,7 +135,7 @@ void main()
             dict<std::pair<Int, str>, py::NoneType>{{std::pair<Int, str>{1, "a"}, nullptr},
             {std::pair<Int, str>{2, "b"}, nullptr}};  SNK_KEEP(c);
     // L36: print((1, "a") in c, len(c), list(c)[0])
-    bool snk_u_2 = c.contains(std::pair<Int, str>{1, "a"});  SNK_GC();
+    bool snk_u_2 = c.contains(std::pair<Int, str>{1, "a"});
     Int snk_u_3 = py::len(c);  SNK_KEEP(snk_u_3);
     std::pair<Int, str> item_7{};
     SNK_REQUIRE(c.keys_view().list().item(0, item_7), 36);  SNK_KEEP(item_7); SNK_DROP(c); SNK_GC();

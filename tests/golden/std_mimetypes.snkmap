@@ -1,33 +1,33 @@
 snakehead-sourcemap 1
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
+510 48 def check_signals() -> None:
+519 53 def taken(n: int) -> bytes:
+524 55 return ffi.buffer(lib.sys_data(), n)[:]
+556 91 def decode_name(name: bytes) -> str:
+562 93 if lib.sys_is_windows():
+567 94 return name.decode("utf-8", "surrogatepass")
+571 95 return name.decode("utf-8", "surrogateescape")
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1594 34 def fspath(path: StrPath) -> str:
 1596 42 if isinstance(path, str):
 1597 43 return path
 1599 44 return path.__fspath__()
-1604 48 def check_signals() -> None:
-1613 53 def taken(n: int) -> bytes:
-1618 55 return ffi.buffer(lib.sys_data(), n)[:]
-1630 58 def _text(code: int) -> str:
-1635 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
-1649 62 def os_error(code: int) -> OSError:
-1653 64 if code <= -65536:
-1655 65 return OSError(0, _text(code), None, -code - 65536)
-1662 66 return OSError(-code, _text(code))
-1669 69 def path_error(code: int, path: str) -> OSError:
-1673 70 if code <= -65536:
-1675 71 return OSError(0, _text(code), path, -code - 65536)
-1682 72 return OSError(-code, _text(code), path)
-1691 81 def encode_path(path: str) -> bytes:
-1695 84 if "\0" in path:
-1698 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
-1706 86 if lib.sys_is_windows():
-1711 87 return path.encode("utf-8", "surrogatepass")
-1715 88 return path.encode("utf-8", "surrogateescape")
-1721 91 def decode_name(name: bytes) -> str:
-1727 93 if lib.sys_is_windows():
-1732 94 return name.decode("utf-8", "surrogatepass")
-1736 95 return name.decode("utf-8", "surrogateescape")
+1607 58 def _text(code: int) -> str:
+1612 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
+1626 62 def os_error(code: int) -> OSError:
+1630 64 if code <= -65536:
+1632 65 return OSError(0, _text(code), None, -code - 65536)
+1639 66 return OSError(-code, _text(code))
+1646 69 def path_error(code: int, path: str) -> OSError:
+1650 70 if code <= -65536:
+1652 71 return OSError(0, _text(code), path, -code - 65536)
+1659 72 return OSError(-code, _text(code), path)
+1668 81 def encode_path(path: str) -> bytes:
+1672 84 if "\0" in path:
+1675 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
+1683 86 if lib.sys_is_windows():
+1688 87 return path.encode("utf-8", "surrogatepass")
+1692 88 return path.encode("utf-8", "surrogateescape")
 file io.cppm ../../stdlib/io.py
 513 55 class UnsupportedOperation(OSError):
 526 115 class IOBase:
@@ -54,6 +54,8 @@ file io.cppm ../../stdlib/io.py
 1614 1821 def __next__(self) -> str:
 1640 2288 def __iter__(self) -> Iterator[str]:
 1668 2308 def __next__(self) -> str:
+1822 2915 def open_dynamic(file: str, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+1833 2918 return open_as(file, mode, buffering, encoding, errors, newline, True)
 file io.impl.cpp ../../stdlib/io.py
 1612 126 def __init__(self) -> None:
 1614 127 self._closed = False
@@ -1714,51 +1716,49 @@ l 6755 6759
 6792 2879 for i, c in enumerate(mode):
 6802 2880 if c not in "rwxabt+" or c in mode[:i]:
 6804 2881 raise ValueError(f"invalid mode: {mode!r}")
-6809 2882 binary = "b" in mode
-6810 2883 if binary and "t" in mode:
-6812 2884 raise ValueError("can't have text and binary mode at once")
-6817 2885 if len([c for c in mode if c in "rwxa"]) > 1:
-6828 2886 raise ValueError("must have exactly one of create/read/write/append mode")
-6831 2887 if binary and encoding is not None:
-6833 2888 raise ValueError("binary mode doesn't take an encoding argument")
-6836 2889 if binary and errors is not None:
-6838 2890 raise ValueError("binary mode doesn't take an errors argument")
-6841 2891 if binary and newline is not None:
-6843 2892 raise ValueError("binary mode doesn't take a newline argument")
-6846 2893 if buffering == 0 and not binary:
-6848 2894 raise ValueError("can't have unbuffered text I/O")
-6851 2895 raw = FileIO(file, mode.replace("t", ""), closefd)
-6853 2896 if buffering == 0:
-6854 2897 return raw
-6857 2898 if not binary:
-6860 2899 line_buffering = buffering == 1 or (buffering < 0 and raw._waits != 0 and raw.isatty())
-6874 2900 try:
-6877 2901 f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline, line_buffering)
-l 6875 6883
-6884 2903 raw.close()
-6886 2904 raise
-l 6884 6887
-6888 2905 f.mode = mode
-6889 2906 return f
-6893 2907 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
-6895 2908 if "+" in mode:
-6897 2909 return BufferedRandom(raw, size)
-6902 2910 if "r" in mode:
-6904 2911 return BufferedReader(raw, size)
-6910 2912 return BufferedWriter(raw, size)
-6920 2915 def open_dynamic(file: str, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
-6929 2918 return open_as(file, mode, buffering, encoding, errors, newline, True)
-6959 2942 def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
-6968 2965 if closefd and isinstance(file, str):
-6971 2966 return open_dynamic(file, mode, buffering, encoding, errors, newline)
-6979 2967 return open_as(file, mode, buffering, encoding, errors, newline, closefd)
-6986 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-6988 2721 _stdin: TextIOWrapper | None = None
-6989 2722 _stdout: TextIOWrapper | None = None
-6990 2723 _stderr: TextIOWrapper | None = None
-6992 2774 _stdout_now: TextIOBase | None = None
-6993 2775 _stderr_now: TextIOBase | None = None
-6998 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+6810 2882 binary = "b" in mode
+6811 2883 if binary and "t" in mode:
+6813 2884 raise ValueError("can't have text and binary mode at once")
+6818 2885 if len([c for c in mode if c in "rwxa"]) > 1:
+6829 2886 raise ValueError("must have exactly one of create/read/write/append mode")
+6832 2887 if binary and encoding is not None:
+6834 2888 raise ValueError("binary mode doesn't take an encoding argument")
+6837 2889 if binary and errors is not None:
+6839 2890 raise ValueError("binary mode doesn't take an errors argument")
+6842 2891 if binary and newline is not None:
+6844 2892 raise ValueError("binary mode doesn't take a newline argument")
+6847 2893 if buffering == 0 and not binary:
+6849 2894 raise ValueError("can't have unbuffered text I/O")
+6852 2895 raw = FileIO(file, mode.replace("t", ""), closefd)
+6854 2896 if buffering == 0:
+6855 2897 return raw
+6858 2898 if not binary:
+6861 2899 line_buffering = buffering == 1 or (buffering < 0 and raw._waits != 0 and raw.isatty())
+6875 2900 try:
+6878 2901 f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline, line_buffering)
+l 6876 6884
+6885 2903 raw.close()
+6887 2904 raise
+l 6885 6888
+6889 2905 f.mode = mode
+6890 2906 return f
+6894 2907 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
+6896 2908 if "+" in mode:
+6898 2909 return BufferedRandom(raw, size)
+6903 2910 if "r" in mode:
+6905 2911 return BufferedReader(raw, size)
+6911 2912 return BufferedWriter(raw, size)
+6940 2942 def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+6949 2965 if closefd and isinstance(file, str):
+6952 2966 return open_dynamic(file, mode, buffering, encoding, errors, newline)
+6960 2967 return open_as(file, mode, buffering, encoding, errors, newline, closefd)
+6967 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+6969 2721 _stdin: TextIOWrapper | None = None
+6970 2722 _stdout: TextIOWrapper | None = None
+6971 2723 _stderr: TextIOWrapper | None = None
+6973 2774 _stdout_now: TextIOBase | None = None
+6974 2775 _stderr_now: TextIOBase | None = None
+6979 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file snakehead_sys.cppm ../../stdlib/snakehead_sys.py
 40 29 class float_info:
 file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
@@ -1787,78 +1787,78 @@ file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
 96 24 _sys_platform: str = _platform()
 file errno_.cppm ../../stdlib/errno.py
 file errno_.impl.cpp ../../stdlib/errno.py
-1594 21 EPERM = lib.sys_errno(0)
-1606 22 ENOENT = lib.sys_errno(1)
-1610 23 ESRCH = lib.sys_errno(2)
-1614 24 EINTR = lib.sys_errno(3)
-1618 25 EIO = lib.sys_errno(4)
-1622 26 ENXIO = lib.sys_errno(5)
-1626 27 E2BIG = lib.sys_errno(6)
-1630 28 ENOEXEC = lib.sys_errno(7)
-1634 29 EBADF = lib.sys_errno(8)
-1638 30 ECHILD = lib.sys_errno(9)
-1642 31 EAGAIN = lib.sys_errno(10)
-1646 32 ENOMEM = lib.sys_errno(11)
-1650 33 EACCES = lib.sys_errno(12)
-1654 34 EFAULT = lib.sys_errno(13)
-1658 35 EBUSY = lib.sys_errno(14)
-1662 36 EEXIST = lib.sys_errno(15)
-1666 37 EXDEV = lib.sys_errno(16)
-1670 38 ENODEV = lib.sys_errno(17)
-1674 39 ENOTDIR = lib.sys_errno(18)
-1678 40 EISDIR = lib.sys_errno(19)
-1682 41 EINVAL = lib.sys_errno(20)
-1686 42 ENFILE = lib.sys_errno(21)
-1690 43 EMFILE = lib.sys_errno(22)
-1694 44 ENOTTY = lib.sys_errno(23)
-1698 45 EFBIG = lib.sys_errno(24)
-1702 46 ENOSPC = lib.sys_errno(25)
-1706 47 ESPIPE = lib.sys_errno(26)
-1710 48 EROFS = lib.sys_errno(27)
-1714 49 EMLINK = lib.sys_errno(28)
-1718 50 EPIPE = lib.sys_errno(29)
-1722 51 EDOM = lib.sys_errno(30)
-1726 52 ERANGE = lib.sys_errno(31)
-1730 53 EDEADLK = lib.sys_errno(32)
-1734 54 ENAMETOOLONG = lib.sys_errno(33)
-1738 55 ENOLCK = lib.sys_errno(34)
-1742 56 ENOSYS = lib.sys_errno(35)
-1746 57 ENOTEMPTY = lib.sys_errno(36)
-1750 58 EILSEQ = lib.sys_errno(37)
-1754 59 EWOULDBLOCK = lib.sys_errno(38)
-1758 60 EINPROGRESS = lib.sys_errno(39)
-1762 61 EALREADY = lib.sys_errno(40)
-1766 62 ENOTSOCK = lib.sys_errno(41)
-1770 63 EDESTADDRREQ = lib.sys_errno(42)
-1774 64 EMSGSIZE = lib.sys_errno(43)
-1778 65 EPROTOTYPE = lib.sys_errno(44)
-1782 66 ENOPROTOOPT = lib.sys_errno(45)
-1786 67 EPROTONOSUPPORT = lib.sys_errno(46)
-1790 68 EOPNOTSUPP = lib.sys_errno(47)
-1794 69 EAFNOSUPPORT = lib.sys_errno(48)
-1798 70 EADDRINUSE = lib.sys_errno(49)
-1802 71 EADDRNOTAVAIL = lib.sys_errno(50)
-1806 72 ENETDOWN = lib.sys_errno(51)
-1810 73 ENETUNREACH = lib.sys_errno(52)
-1814 74 ENETRESET = lib.sys_errno(53)
-1818 75 ECONNABORTED = lib.sys_errno(54)
-1822 76 ECONNRESET = lib.sys_errno(55)
-1826 77 ENOBUFS = lib.sys_errno(56)
-1830 78 EISCONN = lib.sys_errno(57)
-1834 79 ENOTCONN = lib.sys_errno(58)
-1838 80 ETIMEDOUT = lib.sys_errno(59)
-1842 81 ECONNREFUSED = lib.sys_errno(60)
-1846 82 ELOOP = lib.sys_errno(61)
-1850 83 EHOSTUNREACH = lib.sys_errno(62)
-1854 84 ECANCELED = lib.sys_errno(63)
-1858 85 EOVERFLOW = lib.sys_errno(64)
-1862 86 ENOTSUP = lib.sys_errno(65)
-1866 87 EPROTO = lib.sys_errno(66)
-1870 88 EIDRM = lib.sys_errno(67)
-1874 89 ENOMSG = lib.sys_errno(68)
-1878 91 _names = """EPERM ENOENT ESRCH EINTR EIO ENXIO E2BIG ENOEXEC
-1883 101 errorcode = {lib.sys_errno(i): name for i, name in enumerate(_names)}
-1908 21 EPERM = lib.sys_errno(0)
+1593 21 EPERM = lib.sys_errno(0)
+1605 22 ENOENT = lib.sys_errno(1)
+1609 23 ESRCH = lib.sys_errno(2)
+1613 24 EINTR = lib.sys_errno(3)
+1617 25 EIO = lib.sys_errno(4)
+1621 26 ENXIO = lib.sys_errno(5)
+1625 27 E2BIG = lib.sys_errno(6)
+1629 28 ENOEXEC = lib.sys_errno(7)
+1633 29 EBADF = lib.sys_errno(8)
+1637 30 ECHILD = lib.sys_errno(9)
+1641 31 EAGAIN = lib.sys_errno(10)
+1645 32 ENOMEM = lib.sys_errno(11)
+1649 33 EACCES = lib.sys_errno(12)
+1653 34 EFAULT = lib.sys_errno(13)
+1657 35 EBUSY = lib.sys_errno(14)
+1661 36 EEXIST = lib.sys_errno(15)
+1665 37 EXDEV = lib.sys_errno(16)
+1669 38 ENODEV = lib.sys_errno(17)
+1673 39 ENOTDIR = lib.sys_errno(18)
+1677 40 EISDIR = lib.sys_errno(19)
+1681 41 EINVAL = lib.sys_errno(20)
+1685 42 ENFILE = lib.sys_errno(21)
+1689 43 EMFILE = lib.sys_errno(22)
+1693 44 ENOTTY = lib.sys_errno(23)
+1697 45 EFBIG = lib.sys_errno(24)
+1701 46 ENOSPC = lib.sys_errno(25)
+1705 47 ESPIPE = lib.sys_errno(26)
+1709 48 EROFS = lib.sys_errno(27)
+1713 49 EMLINK = lib.sys_errno(28)
+1717 50 EPIPE = lib.sys_errno(29)
+1721 51 EDOM = lib.sys_errno(30)
+1725 52 ERANGE = lib.sys_errno(31)
+1729 53 EDEADLK = lib.sys_errno(32)
+1733 54 ENAMETOOLONG = lib.sys_errno(33)
+1737 55 ENOLCK = lib.sys_errno(34)
+1741 56 ENOSYS = lib.sys_errno(35)
+1745 57 ENOTEMPTY = lib.sys_errno(36)
+1749 58 EILSEQ = lib.sys_errno(37)
+1753 59 EWOULDBLOCK = lib.sys_errno(38)
+1757 60 EINPROGRESS = lib.sys_errno(39)
+1761 61 EALREADY = lib.sys_errno(40)
+1765 62 ENOTSOCK = lib.sys_errno(41)
+1769 63 EDESTADDRREQ = lib.sys_errno(42)
+1773 64 EMSGSIZE = lib.sys_errno(43)
+1777 65 EPROTOTYPE = lib.sys_errno(44)
+1781 66 ENOPROTOOPT = lib.sys_errno(45)
+1785 67 EPROTONOSUPPORT = lib.sys_errno(46)
+1789 68 EOPNOTSUPP = lib.sys_errno(47)
+1793 69 EAFNOSUPPORT = lib.sys_errno(48)
+1797 70 EADDRINUSE = lib.sys_errno(49)
+1801 71 EADDRNOTAVAIL = lib.sys_errno(50)
+1805 72 ENETDOWN = lib.sys_errno(51)
+1809 73 ENETUNREACH = lib.sys_errno(52)
+1813 74 ENETRESET = lib.sys_errno(53)
+1817 75 ECONNABORTED = lib.sys_errno(54)
+1821 76 ECONNRESET = lib.sys_errno(55)
+1825 77 ENOBUFS = lib.sys_errno(56)
+1829 78 EISCONN = lib.sys_errno(57)
+1833 79 ENOTCONN = lib.sys_errno(58)
+1837 80 ETIMEDOUT = lib.sys_errno(59)
+1841 81 ECONNREFUSED = lib.sys_errno(60)
+1845 82 ELOOP = lib.sys_errno(61)
+1849 83 EHOSTUNREACH = lib.sys_errno(62)
+1853 84 ECANCELED = lib.sys_errno(63)
+1857 85 EOVERFLOW = lib.sys_errno(64)
+1861 86 ENOTSUP = lib.sys_errno(65)
+1865 87 EPROTO = lib.sys_errno(66)
+1869 88 EIDRM = lib.sys_errno(67)
+1873 89 ENOMSG = lib.sys_errno(68)
+1877 91 _names = """EPERM ENOENT ESRCH EINTR EIO ENXIO E2BIG ENOEXEC
+1882 101 errorcode = {lib.sys_errno(i): name for i, name in enumerate(_names)}
+1907 21 EPERM = lib.sys_errno(0)
 file snakehead_osbase.cppm ../../stdlib/snakehead_osbase.py
 468 22 class AllowMissing:
 480 40 class stat_result:
@@ -1999,62 +1999,62 @@ file snakehead_osbase.impl.cpp ../../stdlib/snakehead_osbase.py
 2114 237 environ = Environ()
 2120 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
 file ntpath.cppm ../../stdlib/ntpath.py
+464 82 def splitdrive(p: StrPath) -> tuple[str, str]:
+469 85 drive, root, tail = splitroot(p)
+471 86 return drive, root + tail
 file ntpath.impl.cpp ../../stdlib/ntpath.py
-1596 82 def splitdrive(p: StrPath) -> tuple[str, str]:
-1600 85 drive, root, tail = splitroot(p)
-1602 86 return drive, root + tail
-1609 89 def splitroot(p: StrPath) -> tuple[str, str, str]:
-1611 93 name = fspath(p)
-1613 94 norm = name.replace("/", "\\")
-1614 95 if norm.startswith("\\"):
-1615 96 if norm.startswith("\\\\"):
-1616 99 start = 8 if norm[:8].upper() == "\\\\?\\UNC\\" else 2
-1618 100 index = norm.find("\\", start)
-1619 101 if index == -1:
-1620 102 return name, "", ""
-1622 103 index2 = norm.find("\\", index + 1)
-1623 104 if index2 == -1:
-1624 105 return name, "", ""
-1626 106 return name[:index2], name[index2 : index2 + 1], name[index2 + 1 :]
-1629 108 return "", name[:1], name[1:]
-1631 109 if norm[1:2] == ":":
-1632 110 if norm[2:3] == "\\":
-1633 112 return name[:2], name[2:3], name[3:]
-1635 114 return name[:2], "", name[2:]
-1637 116 return "", "", name
-1645 119 def split(p: StrPath) -> tuple[str, str]:
-1649 124 drive, root, tail = splitroot(p)
-1651 126 i = len(tail)
-1652 127 while i > 0 and tail[i - 1] not in "\\/":
-1653 128 i -= 1
-1655 129 return drive + root + tail[:i].rstrip("\\/"), tail[i:]
-1663 132 def splitext(p: StrPath) -> tuple[str, str]:
-1667 137 name = fspath(p)
-1668 138 start = max(name.rfind("/"), name.rfind("\\")) + 1
-1669 139 dot = name.rfind(".")
-1670 140 if dot >= start:
-1671 142 i = start
-1672 143 while i < dot:
-1675 144 if name[i] != ".":
-1678 145 return name[:dot], name[dot:]
-1680 146 i += 1
-1683 147 return name, ""
-1687 12 from errno import ENOENT
-1695 15 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
-1697 27 curdir = "."
-1698 28 pardir = ".."
-1699 29 extsep = "."
-1700 30 sep = "\\"
-1701 31 pathsep = ";"
-1702 32 defpath = ".;C:\\bin"
-1703 33 altsep: str | None = "/"
-1704 34 devnull = "nul"
-1709 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
-1710 170 + [f"COM{c}" for c in "123456789\xb9\xb2\xb3"] + [f"LPT{c}" for c in "123456789\xb9\xb2\xb3"])
-1717 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
-1718 170 + [f"COM{c}" for c in "123456789\xb9\xb2\xb3"] + [f"LPT{c}" for c in "123456789\xb9\xb2\xb3"])
-1725 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
-1730 12 from errno import ENOENT
+1597 89 def splitroot(p: StrPath) -> tuple[str, str, str]:
+1599 93 name = fspath(p)
+1601 94 norm = name.replace("/", "\\")
+1602 95 if norm.startswith("\\"):
+1603 96 if norm.startswith("\\\\"):
+1604 99 start = 8 if norm[:8].upper() == "\\\\?\\UNC\\" else 2
+1606 100 index = norm.find("\\", start)
+1607 101 if index == -1:
+1608 102 return name, "", ""
+1610 103 index2 = norm.find("\\", index + 1)
+1611 104 if index2 == -1:
+1612 105 return name, "", ""
+1614 106 return name[:index2], name[index2 : index2 + 1], name[index2 + 1 :]
+1617 108 return "", name[:1], name[1:]
+1619 109 if norm[1:2] == ":":
+1620 110 if norm[2:3] == "\\":
+1621 112 return name[:2], name[2:3], name[3:]
+1623 114 return name[:2], "", name[2:]
+1625 116 return "", "", name
+1633 119 def split(p: StrPath) -> tuple[str, str]:
+1637 124 drive, root, tail = splitroot(p)
+1639 126 i = len(tail)
+1640 127 while i > 0 and tail[i - 1] not in "\\/":
+1641 128 i -= 1
+1643 129 return drive + root + tail[:i].rstrip("\\/"), tail[i:]
+1651 132 def splitext(p: StrPath) -> tuple[str, str]:
+1655 137 name = fspath(p)
+1656 138 start = max(name.rfind("/"), name.rfind("\\")) + 1
+1657 139 dot = name.rfind(".")
+1658 140 if dot >= start:
+1659 142 i = start
+1660 143 while i < dot:
+1663 144 if name[i] != ".":
+1666 145 return name[:dot], name[dot:]
+1668 146 i += 1
+1671 147 return name, ""
+1675 12 from errno import ENOENT
+1683 15 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
+1685 27 curdir = "."
+1686 28 pardir = ".."
+1687 29 extsep = "."
+1688 30 sep = "\\"
+1689 31 pathsep = ";"
+1690 32 defpath = ".;C:\\bin"
+1691 33 altsep: str | None = "/"
+1692 34 devnull = "nul"
+1697 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
+1698 170 + [f"COM{c}" for c in "123456789\xb9\xb2\xb3"] + [f"LPT{c}" for c in "123456789\xb9\xb2\xb3"])
+1705 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
+1706 170 + [f"COM{c}" for c in "123456789\xb9\xb2\xb3"] + [f"LPT{c}" for c in "123456789\xb9\xb2\xb3"])
+1713 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
+1718 12 from errno import ENOENT
 file posixpath.cppm ../../stdlib/posixpath.py
 file posixpath.impl.cpp ../../stdlib/posixpath.py
 38 63 def split(p: StrPath) -> tuple[str, str]:
@@ -2136,6 +2136,8 @@ file os.path.impl.cpp ../../stdlib/os/path.py
 110 42 devnull = "nul" if on_windows else "/dev/null"
 116 2 """os.path: posixpath, or on Windows ntpath.
 file os.cppm ../../stdlib/os/__init__.py
+490 377 def remove(path: StrPath) -> None:
+494 379 unlink(path)
 file os.impl.cpp ../../stdlib/os/__init__.py
 1602 91 def mkdir(path: StrPath, mode: int = 0o777) -> None:
 1606 93 p = fspath(path)
@@ -2165,26 +2167,24 @@ l 1675 1688
 1700 372 r = lib.sys_unlink(encode_path(p))
 1706 373 if r < 0:
 1708 374 raise path_error(r, p)
-1715 377 def remove(path: StrPath) -> None:
-1719 379 unlink(path)
-1723 19 from io import open as fdopen
-1728 20 from os import path as path
-1729 32 from snakehead_osbase import environ as environ
-1731 53 name = "nt" if on_windows else "posix"
-1733 54 linesep = "\r\n" if on_windows else "\n"
-1737 66 O_RDONLY = lib.sys_open_flag(0)
-1741 67 O_WRONLY = lib.sys_open_flag(1)
-1745 68 O_RDWR = lib.sys_open_flag(2)
-1749 69 O_APPEND = lib.sys_open_flag(3)
-1753 70 O_CREAT = lib.sys_open_flag(4)
-1757 71 O_EXCL = lib.sys_open_flag(5)
-1761 72 O_TRUNC = lib.sys_open_flag(6)
-1766 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
-1770 74 O_CLOEXEC = lib.sys_open_flag(8)
-1774 75 O_NOFOLLOW = lib.sys_open_flag(9)
-1778 76 O_DIRECTORY = lib.sys_open_flag(10)
-1782 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
-1789 19 from io import open as fdopen
+1714 19 from io import open as fdopen
+1719 20 from os import path as path
+1720 32 from snakehead_osbase import environ as environ
+1722 53 name = "nt" if on_windows else "posix"
+1724 54 linesep = "\r\n" if on_windows else "\n"
+1728 66 O_RDONLY = lib.sys_open_flag(0)
+1732 67 O_WRONLY = lib.sys_open_flag(1)
+1736 68 O_RDWR = lib.sys_open_flag(2)
+1740 69 O_APPEND = lib.sys_open_flag(3)
+1744 70 O_CREAT = lib.sys_open_flag(4)
+1748 71 O_EXCL = lib.sys_open_flag(5)
+1752 72 O_TRUNC = lib.sys_open_flag(6)
+1757 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
+1761 74 O_CLOEXEC = lib.sys_open_flag(8)
+1765 75 O_NOFOLLOW = lib.sys_open_flag(9)
+1769 76 O_DIRECTORY = lib.sys_open_flag(10)
+1773 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
+1780 19 from io import open as fdopen
 file urllib.cppm ../../stdlib/urllib/__init__.py
 file urllib.impl.cpp ../../stdlib/urllib/__init__.py
 file urllib.parse.cppm ../../stdlib/urllib/parse.py
@@ -2429,181 +2429,178 @@ file mimetypes.impl.cpp ../../stdlib/mimetypes.py
 135 348 which = 1 if strict else 0
 137 349 self.types_map[which][ext] = type
 141 350 exts = self.types_map_inv[which].setdefault(type, [])
-146 351 if ext not in exts:
-147 352 exts.append(ext)
-169 354 def guess_type(self, url: str, strict: bool = True) -> tuple[str | None, str | None]:
-174 373 p = urllib.parse.urlparse(url)
-177 374 if p.scheme and len(p.scheme) > 1:
-178 375 scheme = p.scheme
-179 376 url = p.path
-182 378 return self.guess_file_type(url, strict=strict)
-186 379 if scheme == 'data':
-187 386 comma = url.find(',')
-188 387 if comma < 0:
-189 389 return None, None
-191 390 semi = url.find(';', 0, comma)
-193 391 if semi >= 0:
-194 392 type = url[:semi]
-196 394 type = url[:comma]
-198 395 if '=' in type or '/' not in type:
-199 396 type = 'text/plain'
-201 397 return type, None           # never compressed, so encoding is None
-205 399 return self._guess_file_type(url, strict, lambda p: posixpath.splitext(p))
-215 401 def guess_file_type(self, path: str, *, strict: bool = True) -> tuple[str | None, str | None]:
-219 406 path = os.path.splitdrive(path)[1]
-223 407 return self._guess_file_type(path, strict, lambda p: os.path.splitext(p))
-230 409 def _guess_file_type(self, path: str, strict: bool,
-238 411 base, ext = splitext(path)
-244 412 while (ext_lower := ext.lower()) in self.suffix_map:
-249 413 base, ext = splitext(base + self.suffix_map[ext_lower])
-257 415 encoding: str | None = None
-258 416 if ext in self.encodings_map:
-260 417 encoding = self.encodings_map[ext]
-264 418 base, ext = splitext(base)
-269 419 ext = ext.lower()
-271 420 types_map = self.types_map[1]
-274 421 if ext in types_map:
-276 422 return types_map[ext], encoding
-279 423 elif strict:
-280 424 return None, encoding
-282 425 types_map = self.types_map[0]
-283 426 if ext in types_map:
-285 427 return types_map[ext], encoding
-289 429 return None, encoding
-303 431 def guess_all_extensions(self, type: str, strict: bool = True) -> list[str]:
-309 442 type = type.lower()
-311 443 extensions = list(self.types_map_inv[1].get(type, []))
-315 444 if not strict:
-316 445 for ext in self.types_map_inv[0].get(type, []):
-320 446 if ext not in extensions:
-321 447 extensions.append(ext)
-326 448 return extensions
-341 450 def guess_extension(self, type: str, strict: bool = True) -> str | None:
-345 463 extensions = self.guess_all_extensions(type, strict)
-346 464 if not extensions:
-347 465 return None
-349 466 return extensions[0]
-358 468 def read(self, filename: str, strict: bool = True) -> None:
-366 476 with open(filename, encoding='utf-8') as fp:
-378 477 self.readfp(fp, strict)
-l 376 379
-388 479 def readfp(self, fp: TextIO, strict: bool = True) -> None:
-404 487 while line := fp.readline():
-408 488 words = line.split()
-413 489 for i in range(len(words)):
-426 490 if words[i][0] == '#':
-429 491 del words[i:]
-430 492 break
-438 490 if words[i][0] == '#':
-441 491 del words[i:]
-442 492 break
-446 493 if not words:
-447 494 continue
-449 495 type, suffixes = words[0], words[1:]
-453 496 for suff in suffixes:
-454 497 self.add_type(type, '.' + suff, strict)
-460 399 return self._guess_file_type(url, strict, lambda p: posixpath.splitext(p))
-473 407 return self._guess_file_type(path, strict, lambda p: os.path.splitext(p))
-501 503 def guess_type(url: str, strict: bool = True) -> tuple[str | None, str | None]:
-507 521 return _database().guess_type(url, strict)
-517 524 def guess_file_type(path: str, *, strict: bool = True) -> tuple[str | None, str | None]:
-523 529 return _database().guess_file_type(path, strict=strict)
-541 532 def guess_all_extensions(type: str, strict: bool = True) -> list[str]:
-546 545 return _database().guess_all_extensions(type, strict)
-563 547 def guess_extension(type: str, strict: bool = True) -> str | None:
-568 559 return _database().guess_extension(type, strict)
-584 561 def add_type(type: str, ext: str, strict: bool = True) -> None:
-589 573 _database().add_type(type, ext, strict)
-594 576 def init(files: list[str] | None = None) -> None:
-598 579 inited = True    # so that MimeTypes.__init__() doesn't call us again
-600 581 found = _db
-603 582 if files is None or found is None:
-604 583 db = MimeTypes()
-607 585 if files is None:
-608 586 files = knownfiles
-610 588 files = knownfiles + files
-614 590 db = found
-617 592 for file in files:
-624 593 if os.path.isfile(file):
-628 594 db.read(file)
-632 595 encodings_map = db.encodings_map
-633 596 suffix_map = db.suffix_map
-635 597 types_map = db.types_map[1]
-638 598 common_types = db.types_map[0]
-639 600 _db = db
-647 603 def _database() -> MimeTypes:
-651 604 if _db is None:
-652 605 init()
-654 606 db = _db
-655 607 assert db is not None
-658 608 return db
-666 611 def read_mime_types(file: str) -> dict[str, str] | None:
-677 612 try:
-679 613 f = open(file, encoding='utf-8')
-l 678 690
-691 615 return None
-l 691 693
-694 612 try:
-696 616 with f:
-699 617 db = MimeTypes()
-701 618 db.readfp(f, True)
-703 619 return db.types_map[1]
-l 698 706
-708 616 with f:
-713 2 """Guess the MIME type of a file.
-719 34 import os
-720 35 import os.path
-721 36 import posixpath
-722 37 import urllib.parse
-724 48 knownfiles: list[str] = [
-739 60 inited: bool = False
-741 62 _suffix_map_default: dict[str, str] = {
-746 71 suffix_map: dict[str, str] = _suffix_map_default
-748 73 _encodings_map_default: dict[str, str] = {
-753 81 encodings_map: dict[str, str] = _encodings_map_default
-755 90 _types_map_default: dict[str, str] = {
-959 291 types_map: dict[str, str] = _types_map_default
-961 295 _common_types_default: dict[str, str] = {
-976 307 common_types: dict[str, str] = _common_types_default
-978 500 _db: MimeTypes | None = None
-983 2 """Guess the MIME type of a file.
+145 351 if ext not in exts:
+146 352 exts.append(ext)
+168 354 def guess_type(self, url: str, strict: bool = True) -> tuple[str | None, str | None]:
+173 373 p = urllib.parse.urlparse(url)
+176 374 if p.scheme and len(p.scheme) > 1:
+177 375 scheme = p.scheme
+178 376 url = p.path
+181 378 return self.guess_file_type(url, strict=strict)
+185 379 if scheme == 'data':
+186 386 comma = url.find(',')
+187 387 if comma < 0:
+188 389 return None, None
+190 390 semi = url.find(';', 0, comma)
+192 391 if semi >= 0:
+193 392 type = url[:semi]
+195 394 type = url[:comma]
+197 395 if '=' in type or '/' not in type:
+198 396 type = 'text/plain'
+200 397 return type, None           # never compressed, so encoding is None
+204 399 return self._guess_file_type(url, strict, lambda p: posixpath.splitext(p))
+214 401 def guess_file_type(self, path: str, *, strict: bool = True) -> tuple[str | None, str | None]:
+218 406 path = os.path.splitdrive(path)[1]
+222 407 return self._guess_file_type(path, strict, lambda p: os.path.splitext(p))
+229 409 def _guess_file_type(self, path: str, strict: bool,
+237 411 base, ext = splitext(path)
+243 412 while (ext_lower := ext.lower()) in self.suffix_map:
+248 413 base, ext = splitext(base + self.suffix_map[ext_lower])
+256 415 encoding: str | None = None
+257 416 if ext in self.encodings_map:
+259 417 encoding = self.encodings_map[ext]
+263 418 base, ext = splitext(base)
+268 419 ext = ext.lower()
+270 420 types_map = self.types_map[1]
+273 421 if ext in types_map:
+275 422 return types_map[ext], encoding
+278 423 elif strict:
+279 424 return None, encoding
+281 425 types_map = self.types_map[0]
+282 426 if ext in types_map:
+284 427 return types_map[ext], encoding
+288 429 return None, encoding
+302 431 def guess_all_extensions(self, type: str, strict: bool = True) -> list[str]:
+307 442 type = type.lower()
+309 443 extensions = list(self.types_map_inv[1].get(type, []))
+313 444 if not strict:
+314 445 for ext in self.types_map_inv[0].get(type, []):
+317 446 if ext not in extensions:
+318 447 extensions.append(ext)
+323 448 return extensions
+338 450 def guess_extension(self, type: str, strict: bool = True) -> str | None:
+342 463 extensions = self.guess_all_extensions(type, strict)
+343 464 if not extensions:
+344 465 return None
+346 466 return extensions[0]
+355 468 def read(self, filename: str, strict: bool = True) -> None:
+363 476 with open(filename, encoding='utf-8') as fp:
+375 477 self.readfp(fp, strict)
+l 373 376
+385 479 def readfp(self, fp: TextIO, strict: bool = True) -> None:
+402 487 while line := fp.readline():
+406 488 words = line.split()
+411 489 for i in range(len(words)):
+416 490 if words[i][0] == '#':
+419 491 del words[i:]
+420 492 break
+423 493 if not words:
+424 494 continue
+426 495 type, suffixes = words[0], words[1:]
+429 496 for suff in suffixes:
+430 497 self.add_type(type, '.' + suff, strict)
+437 399 return self._guess_file_type(url, strict, lambda p: posixpath.splitext(p))
+450 407 return self._guess_file_type(path, strict, lambda p: os.path.splitext(p))
+478 503 def guess_type(url: str, strict: bool = True) -> tuple[str | None, str | None]:
+484 521 return _database().guess_type(url, strict)
+494 524 def guess_file_type(path: str, *, strict: bool = True) -> tuple[str | None, str | None]:
+500 529 return _database().guess_file_type(path, strict=strict)
+518 532 def guess_all_extensions(type: str, strict: bool = True) -> list[str]:
+523 545 return _database().guess_all_extensions(type, strict)
+540 547 def guess_extension(type: str, strict: bool = True) -> str | None:
+545 559 return _database().guess_extension(type, strict)
+561 561 def add_type(type: str, ext: str, strict: bool = True) -> None:
+566 573 _database().add_type(type, ext, strict)
+571 576 def init(files: list[str] | None = None) -> None:
+575 579 inited = True    # so that MimeTypes.__init__() doesn't call us again
+577 581 found = _db
+580 582 if files is None or found is None:
+581 583 db = MimeTypes()
+584 585 if files is None:
+585 586 files = knownfiles
+587 588 files = knownfiles + files
+591 590 db = found
+594 592 for file in files:
+601 593 if os.path.isfile(file):
+605 594 db.read(file)
+609 595 encodings_map = db.encodings_map
+610 596 suffix_map = db.suffix_map
+612 597 types_map = db.types_map[1]
+615 598 common_types = db.types_map[0]
+616 600 _db = db
+624 603 def _database() -> MimeTypes:
+628 604 if _db is None:
+629 605 init()
+631 606 db = _db
+632 607 assert db is not None
+635 608 return db
+643 611 def read_mime_types(file: str) -> dict[str, str] | None:
+653 612 try:
+655 613 f = open(file, encoding='utf-8')
+l 654 666
+667 615 return None
+l 667 669
+670 612 try:
+672 616 with f:
+676 617 db = MimeTypes()
+678 618 db.readfp(f, True)
+680 619 return db.types_map[1]
+l 674 683
+685 616 with f:
+690 2 """Guess the MIME type of a file.
+696 34 import os
+697 35 import os.path
+698 36 import posixpath
+699 37 import urllib.parse
+701 48 knownfiles: list[str] = [
+716 60 inited: bool = False
+718 62 _suffix_map_default: dict[str, str] = {
+723 71 suffix_map: dict[str, str] = _suffix_map_default
+725 73 _encodings_map_default: dict[str, str] = {
+730 81 encodings_map: dict[str, str] = _encodings_map_default
+732 90 _types_map_default: dict[str, str] = {
+936 291 types_map: dict[str, str] = _types_map_default
+938 295 _common_types_default: dict[str, str] = {
+953 307 common_types: dict[str, str] = _common_types_default
+955 500 _db: MimeTypes | None = None
+960 2 """Guess the MIME type of a file.
 file std_mimetypes.cppm std_mimetypes.py
 file std_mimetypes.impl.cpp std_mimetypes.py
 33 7 def main() -> None:
-56 8 urls = ["a.html", "a.HTML", "x.tar.gz", "x.tgz", "x.TGZ", "a.svgz", "noext", ".bashrc", "http://e.com/p/a.js?q=1#f",
-86 12 types = mimetypes.MimeTypes()
-89 13 for url in urls:
-92 14 print(url, types.guess_type(url), types.guess_type(url, False), types.guess_file_type(url))
-102 15 for t in ["text/html", "TEXT/PLAIN", "image/jpg", "application/octet-stream", "nope/nope", "text/javascript"]:
-108 16 print(t, sorted(types.guess_all_extensions(t)), types.guess_extension(t), types.guess_extension(t, False))
-119 17 mimetypes.add_type("application/x-mine", ".mine")
-123 18 print(mimetypes.guess_type("f.mine"), mimetypes.guess_extension("application/x-mine"),
-127 19 mimetypes.guess_type("f.mine", False), mimetypes.guess_file_type("a/f.mine"), mimetypes.guess_all_extensions("application/x-mine"))
-135 18 print(mimetypes.guess_type("f.mine"), mimetypes.guess_extension("application/x-mine"),
-136 19 mimetypes.guess_type("f.mine", False), mimetypes.guess_file_type("a/f.mine"), mimetypes.guess_all_extensions("application/x-mine"))
-141 20 os.makedirs("build", exist_ok=True)
-145 21 with open("build/std_mimetypes.types", "w") as f:
-157 22 f.write("# comment\ntext/x-foo foo bar  # trailing\nempty/type\n\n")
-l 155 158
-159 23 db = mimetypes.MimeTypes()
-163 24 print(db.guess_type("a.foo"))
-166 25 db.read("build/std_mimetypes.types")
-169 26 print(db.guess_type("a.foo"), db.guess_type("a.bar"), sorted(db.guess_all_extensions("text/x-foo")))
-177 27 made = mimetypes.read_mime_types("build/std_mimetypes.types")
-179 28 if made is not None:
-181 29 print(made[".foo"], made[".html"])
-188 30 print(mimetypes.read_mime_types("does-not-exist"))
-195 31 print(mimetypes.MimeTypes(["build/std_mimetypes.types"], strict=False).guess_type("a.bar", strict=False))
-202 32 mimetypes.init()
-206 33 print(mimetypes.inited, ".py" in mimetypes.types_map, mimetypes.encodings_map[".gz"], mimetypes.suffix_map[".tgz"],
-212 34 mimetypes.common_types[".pic"], len(mimetypes.knownfiles))
-214 33 print(mimetypes.inited, ".py" in mimetypes.types_map, mimetypes.encodings_map[".gz"], mimetypes.suffix_map[".tgz"],
-215 34 mimetypes.common_types[".pic"], len(mimetypes.knownfiles))
-218 36 os.remove("build/std_mimetypes.types")
-f 34 220 7 main
-223 1 """mimetypes: the guesses, both ways, and files of the mime.types form."""
-229 3 import mimetypes
-230 4 import os
-232 39 main()
-f 224 233 1 <module>
-237 1 """mimetypes: the guesses, both ways, and files of the mime.types form."""
+40 8 urls = ["a.html", "a.HTML", "x.tar.gz", "x.tgz", "x.TGZ", "a.svgz", "noext", ".bashrc", "http://e.com/p/a.js?q=1#f",
+87 12 types = mimetypes.MimeTypes()
+90 13 for url in urls:
+93 14 print(url, types.guess_type(url), types.guess_type(url, False), types.guess_file_type(url))
+103 15 for t in ["text/html", "TEXT/PLAIN", "image/jpg", "application/octet-stream", "nope/nope", "text/javascript"]:
+109 16 print(t, sorted(types.guess_all_extensions(t)), types.guess_extension(t), types.guess_extension(t, False))
+120 17 mimetypes.add_type("application/x-mine", ".mine")
+124 18 print(mimetypes.guess_type("f.mine"), mimetypes.guess_extension("application/x-mine"),
+128 19 mimetypes.guess_type("f.mine", False), mimetypes.guess_file_type("a/f.mine"), mimetypes.guess_all_extensions("application/x-mine"))
+136 18 print(mimetypes.guess_type("f.mine"), mimetypes.guess_extension("application/x-mine"),
+137 19 mimetypes.guess_type("f.mine", False), mimetypes.guess_file_type("a/f.mine"), mimetypes.guess_all_extensions("application/x-mine"))
+142 20 os.makedirs("build", exist_ok=True)
+146 21 with open("build/std_mimetypes.types", "w") as f:
+158 22 f.write("# comment\ntext/x-foo foo bar  # trailing\nempty/type\n\n")
+l 156 159
+160 23 db = mimetypes.MimeTypes()
+164 24 print(db.guess_type("a.foo"))
+167 25 db.read("build/std_mimetypes.types")
+170 26 print(db.guess_type("a.foo"), db.guess_type("a.bar"), sorted(db.guess_all_extensions("text/x-foo")))
+178 27 made = mimetypes.read_mime_types("build/std_mimetypes.types")
+180 28 if made is not None:
+182 29 print(made[".foo"], made[".html"])
+189 30 print(mimetypes.read_mime_types("does-not-exist"))
+196 31 print(mimetypes.MimeTypes(["build/std_mimetypes.types"], strict=False).guess_type("a.bar", strict=False))
+203 32 mimetypes.init()
+207 33 print(mimetypes.inited, ".py" in mimetypes.types_map, mimetypes.encodings_map[".gz"], mimetypes.suffix_map[".tgz"],
+213 34 mimetypes.common_types[".pic"], len(mimetypes.knownfiles))
+215 33 print(mimetypes.inited, ".py" in mimetypes.types_map, mimetypes.encodings_map[".gz"], mimetypes.suffix_map[".tgz"],
+216 34 mimetypes.common_types[".pic"], len(mimetypes.knownfiles))
+219 36 os.remove("build/std_mimetypes.types")
+f 34 221 7 main
+224 1 """mimetypes: the guesses, both ways, and files of the mime.types form."""
+230 3 import mimetypes
+231 4 import os
+233 39 main()
+f 225 234 1 <module>
+238 1 """mimetypes: the guesses, both ways, and files of the mime.types form."""

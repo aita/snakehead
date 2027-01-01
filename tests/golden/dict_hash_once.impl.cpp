@@ -77,23 +77,23 @@ SNK_SMALL str shown(list<str> log)
 void main()
 {
     SNK_DEF("main", 32, void);
-    SNK_ROOTS((py::stack<Sum>) sum_obj, (py::stack<Key>) key_obj, (py::stack<Key>) key_obj_1,
-            (list<str>) log, (dict<Key*, Int>) d, (Key*) k, (Int) old_1, (Int) item_1, (Int) snk_u,
-            (Int) item_2, (Int) item_3, (Int) item_4, (Int) tmp_3, (Int) tmp_4, (Int) tmp_5,
-            (Int) tmp_6, (Int) tmp_7, (Int) tmp_8, (dict<std::pair<Int, str>, Int>) comp,
-            (dict<std::pair<Int, str>, Int>) pairs, (Int) item_5, (Int) tmp_9,
-            (dict<Key*, Int>) none);
 
-    py::stack<Sum> sum_obj;  SNK_KEEP(sum_obj);
-    py::stack<Key> key_obj;  SNK_KEEP(key_obj);
-    py::stack<Key> key_obj_1;  SNK_KEEP(key_obj_1);
-    list<str> log = list<str>::to_fill();  SNK_KEEP(log);
-    dict<Key*, Int> d;  SNK_KEEP(d);
-    Key* k = py::init(py::make<Key>(), 3, log);  SNK_KEEP(k);
+    py::stack<Sum> sum_obj;
+    py::stack<Key> key_obj;
+    py::stack<Key> key_obj_1;
+    list<str> log = list<str>::to_fill();
+    dict<Key*, Int> d;
+    Key* k = py::init(py::make<Key>(), 3, log);
     d.set(k, 1);  SNK_CHECK(36);
+            SNK_ROOTS((py::stack<Sum>) sum_obj, (py::stack<Key>) key_obj,
+                    (py::stack<Key>) key_obj_1, log, d, k, (Int) old_1, (Int) item_1, (Int) snk_u,
+                    (Int) item_2, (Int) item_3, (Int) item_4, (Int) tmp_3, (Int) tmp_4, (Int) tmp_5,
+                    (Int) tmp_6, (Int) tmp_7, (Int) tmp_8, (dict<std::pair<Int, str>, Int>) comp,
+                    (dict<std::pair<Int, str>, Int>) pairs, (Int) item_5, (Int) tmp_9,
+                    (dict<Key*, Int>) none);
     // L37: print("store", shown(log))
     str shown_1 = dict_hash_once::shown(log);  SNK_CHECK(37);
-    py::print("store", shown_1);  SNK_CHECK_GC(37);
+    py::print("store", shown_1);  SNK_CHECK_GC(37); SNK_KEEP(sum_obj);
     Sum* s = py::init(sum_obj.make());  SNK_GC();
     // L39: s.total += d[k]
     Int old_1 = s->total;  SNK_KEEP(old_1);
@@ -117,11 +117,11 @@ void main()
     Int item_4{};
     SNK_REQUIRE(d.item(py::init(py::make<Key>(), 3, log), item_4), 43);  SNK_KEEP(item_4); SNK_GC();
     str shown_4 = dict_hash_once::shown(log);  SNK_CHECK(43);
-    py::print("equal key", item_4, shown_4);  SNK_CHECK_GC(43);
+    py::print("equal key", item_4, shown_4);  SNK_CHECK_GC(43); SNK_KEEP(key_obj);
     // L44: print("same hash", Key(103, log) in d, shown(log))
     bool tmp_1 = d.contains(py::init(key_obj.make(), 103, log));  SNK_CHECK_GC(44);
     str shown_5 = dict_hash_once::shown(log);  SNK_CHECK(44);
-    py::print("same hash", tmp_1, shown_5);  SNK_CHECK_GC(44);
+    py::print("same hash", tmp_1, shown_5);  SNK_CHECK_GC(44); SNK_KEEP(key_obj_1);
     // L45: print("other hash", Key(11, log) in d, shown(log))
     bool tmp_2 = d.contains(py::init(key_obj_1.make(), 11, log));  SNK_CHECK_GC(45);
     str shown_6 = dict_hash_once::shown(log);  SNK_CHECK(45);
@@ -161,7 +161,7 @@ void main()
     // L54: print(pairs[(7, "7")], (7, "8") in pairs, pairs.pop((3, "3")), len(pairs))
     Int item_5{};
     SNK_REQUIRE(pairs.item(std::pair<Int, str>{7, "7"}, item_5), 54);  SNK_KEEP(item_5);
-    bool snk_u_1 = pairs.contains(std::pair<Int, str>{7, "8"});  SNK_GC();
+    bool snk_u_1 = pairs.contains(std::pair<Int, str>{7, "8"});
     Int tmp_9 = pairs.pop(std::pair<Int, str>{3, "3"});  SNK_KEEP(tmp_9); SNK_CHECK_GC(54);
     py::print(item_5, snk_u_1, tmp_9, py::len(pairs));  SNK_DROP(pairs); SNK_CHECK_GC(54);
     dict<Key*, Int> none;  SNK_KEEP(none);

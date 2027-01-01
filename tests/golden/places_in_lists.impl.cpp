@@ -101,7 +101,7 @@ Int near_(list<Int> xs, Int i, dict<Int, Int> d)
     //          n += 10
     if (i < py::small(py::len(xs).value() - 1)) {
         Int item_2{};
-        SNK_REQUIRE(xs.item(i + 1, item_2), 31);  SNK_ROOTS(xs, i, d, item_2);
+        SNK_REQUIRE(xs.item(i + 1, item_2), 31);
         if (item_2 == 0 && d.contains(i)) {
             Int item_3{};
             SNK_REQUIRE(d.item(i, item_3), 31);
@@ -109,7 +109,6 @@ Int near_(list<Int> xs, Int i, dict<Int, Int> d)
                 n += 10;
             }
         }
-                SNK_DROP(d); SNK_GC();
     }
     // L33: if xs[i] == 0 and i >= 0 and xs[-i] == 0:
     //          n += 100
@@ -139,8 +138,7 @@ void main()
     list<list<Int>> lists{list<Int>::to_fill(), list<Int>{5}, list<Int>{5, 6, 7}};
             SNK_ROOTS(lists, (list<Int>) xs, (py::shadow::ErasedWide) held, (Int) i, (str) at_1,
                     (str) put_1, (list<std::pair<Int, str>>) comp, (Int) x, (list<Int>) ys,
-                    (list<Int>) comp_2, (Int) i_from_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+                    (list<Int>) comp_2);
     for (list<Int> xs : lists) {  SNK_KEEP(xs); SNK_GC_POLL(43);
         {
             auto&& held = list<Int>{0, 1, 2, 3, -1, -2, -3, -4, far_, -far_, -far_ - 1,
@@ -181,32 +179,13 @@ void main()
     list<Int> ys{0, 1, 0, 0, 3, 0};  SNK_KEEP(ys);
     // L50: print([near(ys, i, {2: 2, 4: 1, 1: 7}) for i in range(len(ys))])
     list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(ys);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(50);
-            Int near_1 = places_in_lists::near_(ys, i_big_1,
+    std::int64_t i_stop_1 = py::len(ys).value();
+    for (std::int64_t i_2 = 0; i_2 < i_stop_1; ) {  SNK_GC_POLL(50);
+        const std::int64_t i_end_1 = py::range_block_end(i_2, i_stop_1, 1);
+        for (; i_2 < i_end_1; i_2++) {  SNK_GC();
+            Int near_1 = places_in_lists::near_(ys, py::small(i_2),
                     dict<Int, Int>{{2, 2}, {4, 1}, {1, 7}});  SNK_CHECK(50);
             comp_2.append(near_1);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i_2 = i_a_1; i_2 < i_b_1; ) {  SNK_GC_POLL(50);
-            const std::int64_t i_end_1 = py::range_block_end(i_2, i_b_1, 1);
-            for (; i_2 < i_end_1; i_2++) {  SNK_GC();
-                Int near_2 = places_in_lists::near_(ys, py::small(i_2),
-                        dict<Int, Int>{{2, 2}, {4, 1}, {1, 7}});  SNK_CHECK(50);
-                comp_2.append(near_2);
-            }
         }
     }
     py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(50);

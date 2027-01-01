@@ -34,7 +34,7 @@ Any key_value_rule(Any src, Any pos, Any out_, Any header, Any parse_float);
 Any parse_key_value_pair(Any src, Any pos, Any parse_float);
 Any parse_key(Any src, Any pos);
 Any parse_key_part(Any src, Any pos);
-Any parse_one_line_basic_str(Any src, Any pos);
+inline Any parse_one_line_basic_str(Any src, Any pos);
 Any parse_hex_char(Any src, Any pos, Any hex_len);
 Any parse_literal_str(Any src, Any pos);
 Any parse_basic_str(Any src, Any pos, Any multiline);
@@ -226,6 +226,7 @@ Any create_list_rule(Any src, Any pos, Any out_);
 
 // L379: (header + key[:i] for i in range(1, len(key))) for cont_key in relative_path_cont_keys:
 struct _genexpr_379_30_closure_0 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter, Any header, fn<Any()> _gen_read_key);
 
     void trace_fields(py::Tracer&) const;
@@ -252,7 +253,15 @@ Any parse_key(Any src, Any pos);
 Any parse_key_part(Any src, Any pos);
 
 // L460: def parse_one_line_basic_str(src, pos):
-SNK_SMALL Any parse_one_line_basic_str(Any src, Any pos);
+inline SNK_SMALL Any parse_one_line_basic_str(Any src, Any pos)
+{
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), src, pos);
+
+    pos = py::dyn::iadd(pos, py::box(Int(1)));  SNK_KEEP(pos); SNK_CHECK(461);
+    // L462: return parse_basic_str(src, pos, multiline=False)
+    Any parse_basic_str_1 = _parser::parse_basic_str(src, pos, py::box(false));  SNK_CHECK(462);
+    return parse_basic_str_1;
+}
 
 // L465: def parse_array(src, pos, parse_float):
 Any parse_array(Any src, Any pos, Any parse_float);
@@ -264,7 +273,15 @@ Any parse_inline_table(Any src, Any pos, Any parse_float);
 Any parse_basic_str_escape(Any src, Any pos, Any multiline = py::box(false));
 
 // L550: def parse_basic_str_escape_multiline(src, pos):
-SNK_SMALL Any parse_basic_str_escape_multiline(Any src, Any pos);
+inline SNK_SMALL Any parse_basic_str_escape_multiline(Any src, Any pos)
+{
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), src, pos);
+
+    // L551: return parse_basic_str_escape(src, pos, multiline=True)
+    Any parse_basic_str_escape_1 = _parser::parse_basic_str_escape(src, pos, py::box(true));
+            SNK_CHECK(551);
+    return parse_basic_str_escape_1;
+}
 
 // L554: def parse_hex_char(src, pos, hex_len):
 Any parse_hex_char(Any src, Any pos, Any hex_len);

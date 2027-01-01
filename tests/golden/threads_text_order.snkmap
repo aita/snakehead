@@ -2,11 +2,12 @@ snakehead-sourcemap 1
 file threading.cppm ../../stdlib/threading.py
 56 92 class Lock:
 96 577 class Thread:
-197 652 def run() -> None:
-209 653 function()
-218 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
-220 652 def run() -> None:
-221 654 return run
+156 34 def get_ident() -> int:
+200 652 def run() -> None:
+212 653 function()
+221 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
+223 652 def run() -> None:
+224 654 return run
 file threading.impl.cpp ../../stdlib/threading.py
 48 97 def __init__(self) -> None:
 50 98 self._state: int = 0
@@ -47,38 +48,37 @@ file threading.impl.cpp ../../stdlib/threading.py
 194 640 return ident if ident != 0 else None
 199 642 def is_alive(self) -> bool:
 201 644 return self._started != 0 and not _thread_done(self)
-207 34 def get_ident() -> int:
-217 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-227 49 def _lock_release(lock: Lock) -> None: ...
-235 53 def _lock_locked(lock: Lock) -> bool: ...
-241 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-249 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-259 70 def _thread_done(thread: Thread) -> bool: ...
-265 74 def _isnan(x: float) -> bool: ...
-271 77 def _check_range(timeout: float) -> None:
-275 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-277 79 raise ValueError("Invalid value NaN (not a number)")
-280 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-283 81 raise OverflowError("timestamp out of range for platform time_t")
-289 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-293 85 _check_range(timeout)
-294 86 if not blocking and timeout != -1.0:
-296 87 raise ValueError("can't specify a timeout for a non-blocking call")
-299 88 if timeout < 0 and timeout != -1.0:
-301 89 raise ValueError("timeout value must be a non-negative number")
-307 567 def _newname(target: str) -> str:
+209 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+219 49 def _lock_release(lock: Lock) -> None: ...
+227 53 def _lock_locked(lock: Lock) -> bool: ...
+233 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+241 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+251 70 def _thread_done(thread: Thread) -> bool: ...
+257 74 def _isnan(x: float) -> bool: ...
+263 77 def _check_range(timeout: float) -> None:
+267 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+269 79 raise ValueError("Invalid value NaN (not a number)")
+272 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+275 81 raise OverflowError("timestamp out of range for platform time_t")
+281 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+285 85 _check_range(timeout)
+286 86 if not blocking and timeout != -1.0:
+288 87 raise ValueError("can't specify a timeout for a non-blocking call")
+291 88 if timeout < 0 and timeout != -1.0:
+293 89 raise ValueError("timeout value must be a non-negative number")
+299 567 def _newname(target: str) -> str:
+304 569 with _counter_lock:
+307 570 _counter += 1
+309 571 n = _counter
+l 306 310
 312 569 with _counter_lock:
-315 570 _counter += 1
-317 571 n = _counter
-l 314 318
-320 569 with _counter_lock:
-321 572 if target != "":
-323 573 return f"Thread-{n} ({target})"
-328 574 return f"Thread-{n}"
-337 30 TIMEOUT_MAX: float = 9223372036.0
-341 400 _counter_lock = Lock()
-343 401 _counter: int = 0
-348 30 TIMEOUT_MAX: float = 9223372036.0
+313 572 if target != "":
+315 573 return f"Thread-{n} ({target})"
+320 574 return f"Thread-{n}"
+329 30 TIMEOUT_MAX: float = 9223372036.0
+333 400 _counter_lock = Lock()
+335 401 _counter: int = 0
+340 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_text_order.cppm threads_text_order.py
 55 7 class Shown:
 78 24 class Pair:
@@ -127,29 +127,29 @@ f 142 153 19 text
 169 81 print(1)
 f 166 170 80 go
 173 3 import threading
-190 49 shown = Shown(1)
-192 50 count = 0
-194 51 print(f"{shown} {shown}")
-201 52 print(f"{shown} {count} {count + 1} {count!r}")
-207 53 print(f"{shown!s} {shown!r} {str(shown):>5} {shown}")
-218 54 print("%s %s %d" % (shown, shown, count))
-228 55 print("{} {} {}".format(shown, shown, count))
-238 56 print([shown, shown], shown, shown)
-248 57 h = Holder()
-251 58 w = Swap(h)
-255 59 print(f"{w} {h.s} {h.n} {h.n + 1} {h.o} {h.u}")
-269 60 print(f"{h.s} {h.n} {w} {h.s} {h.n} {h.n * 2}")
-283 61 h = Holder()
-286 62 w = Swap(h)
-290 63 print(f"{h.o} {h.u} {w} {h.o} {h.u}")
-306 64 print(f"{[shown]} {(shown, 1)} {shown} {[{1: shown}]} {count}")
-323 65 print(f"{Pair(shown, count)} {count} {Pair(shown, count)}")
-335 66 print(shown.text())
-338 67 print(f"{shown}" + f"{shown} {count}")
-345 68 xs = [1, 2]
-347 77 p = Pop()
-349 78 print(f"{p} {len(xs)} {xs[-1]} {xs} {p} {xs} {xs[len(xs) - 1]}")
-368 84 t = threading.Thread(target=go)
-375 85 t.start(); t.join()
-f 174 377 1 <module>
-381 3 import threading
+191 49 shown = Shown(1)
+193 50 count = 0
+195 51 print(f"{shown} {shown}")
+202 52 print(f"{shown} {count} {count + 1} {count!r}")
+208 53 print(f"{shown!s} {shown!r} {str(shown):>5} {shown}")
+219 54 print("%s %s %d" % (shown, shown, count))
+229 55 print("{} {} {}".format(shown, shown, count))
+239 56 print([shown, shown], shown, shown)
+249 57 h = Holder()
+252 58 w = Swap(h)
+256 59 print(f"{w} {h.s} {h.n} {h.n + 1} {h.o} {h.u}")
+270 60 print(f"{h.s} {h.n} {w} {h.s} {h.n} {h.n * 2}")
+284 61 h = Holder()
+287 62 w = Swap(h)
+291 63 print(f"{h.o} {h.u} {w} {h.o} {h.u}")
+307 64 print(f"{[shown]} {(shown, 1)} {shown} {[{1: shown}]} {count}")
+324 65 print(f"{Pair(shown, count)} {count} {Pair(shown, count)}")
+336 66 print(shown.text())
+339 67 print(f"{shown}" + f"{shown} {count}")
+346 68 xs = [1, 2]
+348 77 p = Pop()
+350 78 print(f"{p} {len(xs)} {xs[-1]} {xs} {p} {xs} {xs[len(xs) - 1]}")
+369 84 t = threading.Thread(target=go)
+376 85 t.start(); t.join()
+f 174 378 1 <module>
+382 3 import threading

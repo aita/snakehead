@@ -69,15 +69,15 @@ void Body::step()
 // L33: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 33, void);  SNK_ROOTS((py::stack<Body>) body_obj);
+    SNK_DEF("main", 33, void);
 
-    py::stack<Body> body_obj;  SNK_KEEP(body_obj);
+    py::stack<Body> body_obj;
     Vec a{1.0, 2.0};
     Vec same = a;
     a = a.operator+(Vec{3.0, 4.0});
     a = a.operator-(Vec{0.5, 0.5});
-    a = a.operator*(2.0);
-    py::print(a, same);  SNK_CHECK_GC(39);
+    a = a.operator*(2.0);  SNK_ROOTS((py::stack<Body>) body_obj);
+    py::print(a, same);  SNK_CHECK_GC(39); SNK_KEEP(body_obj);
     Body* b = py::init(body_obj.make());  SNK_GC();
     for (std::int64_t _ = 0; _ < 3; ) {  SNK_POLL(41);
         const std::int64_t _end_1 = py::range_block_end(_, 3, 1);

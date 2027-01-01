@@ -282,19 +282,19 @@ SNK_SMALL Int number_tested(Optional<Int> a)
 void main()
 {
     SNK_DEF("main", 188, void);
-    SNK_ROOTS((py::stack<Pair>) pair_obj, (py::stack<Box<Int>>) box_obj, (Circle*) c, (Rect*) r,
-            (str) keywords_1, (list<std::variant<Circle*, Rect*, std::monostate>>) subjects,
-            (list<str>) comp, (std::variant<Circle*, Rect*, std::monostate>) s, (str) values_1,
-            (str) values_2, (str) values_3, (str) containers_1, (str) containers_2, (str) colors_1,
-            (str) colors_2, (str) text_1, (str) text_2);
 
-    py::stack<Pair> pair_obj;  SNK_KEEP(pair_obj);
-    py::stack<Box<Int>> box_obj;  SNK_KEEP(box_obj);
-    Circle* c = py::init_fresh(py::make<Circle>(), 2.0);  SNK_KEEP(c);
-    Rect* r = py::init_fresh(py::make<Rect>(), 3.0, 4.0);  SNK_KEEP(r);
+    py::stack<Pair> pair_obj;
+    py::stack<Box<Int>> box_obj;
+    Circle* c = py::init_fresh(py::make<Circle>(), 2.0);
+    Rect* r = py::init_fresh(py::make<Rect>(), 3.0, 4.0);
     // L191: print(area(c), area(r), keywords(c), keywords(r))
     double snk_u = exhausted_cases::area(std::variant<Circle*, Rect*>{std::in_place_index<0>, c});
     double snk_u_1 = exhausted_cases::area(std::variant<Circle*, Rect*>{std::in_place_index<1>, r});
+            SNK_ROOTS((py::stack<Pair>) pair_obj, (py::stack<Box<Int>>) box_obj, c, r,
+                    (str) keywords_1, (list<std::variant<Circle*, Rect*, std::monostate>>) subjects,
+                    (list<str>) comp, (std::variant<Circle*, Rect*, std::monostate>) s,
+                    (str) values_1, (str) values_2, (str) values_3, (str) containers_1,
+                    (str) containers_2, (str) colors_1, (str) colors_2, (str) text_1, (str) text_2);
     str keywords_1 = exhausted_cases::keywords(
             std::variant<Circle*, Rect*>{std::in_place_index<0>, c});
             SNK_KEEP(keywords_1); SNK_CHECK(191);
@@ -324,7 +324,7 @@ void main()
     // L194: print(values(Dot(1, 2)), values(Pair(3, "p")), values(4), values("five"))
     str values_1 = exhausted_cases::values(
             std::variant<Dot, Pair*, Int, str>{std::in_place_index<0>, Dot{1, 2}});
-            SNK_KEEP(values_1); SNK_CHECK(194);
+            SNK_KEEP(values_1); SNK_CHECK(194); SNK_KEEP(pair_obj);
     str values_2 = exhausted_cases::values(
             std::variant<Dot, Pair*, Int, str>{std::in_place_index<1>,
             py::init_fresh(pair_obj.make(), 3, "p")});  SNK_KEEP(values_2); SNK_CHECK_GC(194);
@@ -341,7 +341,7 @@ void main()
             list<Int>{1, 2}});  SNK_KEEP(containers_1); SNK_CHECK(195);
     str containers_2 = exhausted_cases::containers(
             std::variant<Box<Int>*, dict<str, Int>, list<Int>>{std::in_place_index<1>,
-            dict<str, Int>{{"a", 1}}});  SNK_KEEP(containers_2); SNK_CHECK(195);
+            dict<str, Int>{{"a", 1}}});  SNK_KEEP(containers_2); SNK_CHECK(195); SNK_KEEP(box_obj);
     str containers_3 = exhausted_cases::containers(
             std::variant<Box<Int>*, dict<str, Int>, list<Int>>{std::in_place_index<0>,
             py::init(box_obj.make(), 3)});  SNK_CHECK(195); SNK_GC_WITH(containers_3);

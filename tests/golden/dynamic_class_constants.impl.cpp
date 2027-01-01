@@ -165,13 +165,7 @@ void snk_h_top()
 
     static constinit const py::dyn::Site site_rate_1{"rate"};
     static constinit const py::dyn::Site site_rate_2{"rate"};
-            SNK_ROOTS((py::stack<Counted>) counted_obj, (Any) snk_u, (Any) tmp_2, (Any) snk_u_1,
-                    (Any) tmp_4, (list<Any>) comp, (Any) snk_u_2, (str) text_1,
-                    (std::variant<double, Int>) twice_1, (std::variant<double, Int>) twice_2,
-                    (std::variant<double, Int>) twice_3, (Int) get_1, (Int) count_1,
-                    (Counted*) counted_2, (Int) count_2, (Int) spend_1, (Int) spend_2, (Int) tmp_9,
-                    (std::variant<Int, str>) show_1, (std::variant<Int, str>) show_2);
-    py::stack<Counted> counted_obj;  SNK_KEEP(counted_obj);
+    py::stack<Counted> counted_obj;
     static constinit const py::dyn::Site site_mark_1{"mark"};
     dynamic_class_constants::snk_u_Zudyncls_DrawZd_BITS =
             py::stored_global<Any>(py::dyn::unbound());
@@ -195,7 +189,13 @@ void snk_h_top()
     dynamic_class_constants::snk_u_Zudyncls_DrawZd_BITS = py::stored_global<Any>(py::box(Int(32)));
             SNK_GC();
     // L8: top = (1 << (BITS - 2)) + ((1 << (BITS - 2)) - 1)
-    Any snk_u = py::box(Int(1));  SNK_KEEP(snk_u); SNK_GC();
+    Any snk_u = py::box(Int(1));  SNK_GC_WITH(snk_u);
+            SNK_ROOTS((py::stack<Counted>) counted_obj, snk_u, (Any) tmp_2, (Any) snk_u_1,
+                    (Any) tmp_4, (list<Any>) comp, (Any) snk_u_2, (str) text_1,
+                    (std::variant<double, Int>) twice_1, (std::variant<double, Int>) twice_2,
+                    (std::variant<double, Int>) twice_3, (Int) get_1, (Int) count_1,
+                    (Counted*) counted_2, (Int) count_2, (Int) spend_1, (Int) spend_2, (Int) tmp_9,
+                    (std::variant<Int, str>) show_1, (std::variant<Int, str>) show_2);
     Any tmp_1 = py::dyn::sub(dynamic_class_constants::snk_u_Zudyncls_DrawZd_BITS, py::box(Int(2)));
             SNK_CHECK(8); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::lshift(snk_u, tmp_1);  SNK_KEEP(tmp_2); SNK_DROP(snk_u); SNK_CHECK(8);
@@ -274,7 +274,7 @@ void snk_h_top()
     Int get_3 = dynamic_class_constants::b->get();  SNK_CHECK(64);
     py::print(get_3);  SNK_CHECK_GC(64);
     dynamic_class_constants::snk_u_Zudyncls_CountedZd_made =
-            py::stored_global<Any>(py::box(Int(0)));  SNK_GC();
+            py::stored_global<Any>(py::box(Int(0)));  SNK_GC(); SNK_KEEP(counted_obj);
 
     py::init_rooted(counted_obj.make());  SNK_CHECK_GC(77);
     // L78: c = Counted()

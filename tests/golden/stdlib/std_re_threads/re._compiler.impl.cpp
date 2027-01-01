@@ -460,22 +460,6 @@ void Dis_::dis(Int start, Int end)
 
 namespace snk::re::_compiler {
 
-// L34: def unicode_tolower(c: int, /) -> int:
-SNK_SMALL Int unicode_tolower(Int c)
-{
-    return py::re::lower(c);
-}
-
-// L38: def unicode_iscased(c: int, /) -> bool:
-SNK_SMALL bool unicode_iscased(Int c)
-{
-    return py::re::iscased(c);
-}
-
-}  // namespace snk::re::_compiler
-
-namespace snk::re::_compiler {
-
 // L41: def _tolower(mode: int, c: int) -> int:
 SNK_SMALL Int snk_u_Zutolower(Int mode, Int c)
 {
@@ -1219,42 +1203,19 @@ list<Int> _mk_bitmap(bytearray bits)
     //               if bits[i + j] != 0:
     //                   word |= 1 << j
     //           data.append(word)
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(bits);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 32, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 32);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {
-            Int word = 0;
-            for (std::int64_t j = 0; j < 32; j++) {
-                // L478: if bits[i + j] != 0:
-                //           word |= 1 << j
-                Int item_1{};
-                SNK_REQUIRE(bits.item(i_big_1.value() + j, item_1), 478);
-                if (item_1 != 0) {
-                    word = word | Int(py::lshift64(1, j));
-                }
+    std::int64_t i_stop_1 = py::len(bits).value();
+    for (std::int64_t i = 0; i < i_stop_1; i += 32) {
+        Int word = 0;
+        for (std::int64_t j = 0; j < 32; j++) {
+            // L478: if bits[i + j] != 0:
+            //           word |= 1 << j
+            Int item_1{};
+            SNK_REQUIRE(bits.item(i + j, item_1), 478);
+            if (item_1 != 0) {
+                word = word | Int(py::lshift64(1, j));
             }
-            data.append(word, py::Asked{data_own_1});
         }
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; i += 32) {
-            Int word = 0;
-            for (std::int64_t j = 0; j < 32; j++) {
-                // L478: if bits[i + j] != 0:
-                //           word |= 1 << j
-                Int item_2{};
-                SNK_REQUIRE(bits.item(i + j, item_2), 478);
-                if (item_2 != 0) {
-                    word = word | Int(py::lshift64(1, j));
-                }
-            }
-            data.append(word, py::Asked{data_own_1});
-        }
+        data.append(word, py::Asked{data_own_1});
     }
     return data;
 }
@@ -1302,93 +1263,38 @@ list<Int> _generate_overlap_table(list<Int> prefix)
     list<Int> table = value_1;
     py::ListNote prefix_own_1 = prefix.look();
     py::ListNote table_own_1 = table.look();
-    // L505: for i in range(1, len(prefix)):
-    //           idx = table[i - 1]
-    //           while prefix[i] != prefix[idx]:
-    //               if idx == 0:
-    //                   table[i] = 0
-    //                   break
-    //               idx = table[idx - 1]
-    //           else:
-    //               table[i] = idx + 1
-    Int i_from_1 = Int(1);
-    Int i_to_1 = prefix.size_asked(prefix_own_1);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {
-            // L506: idx = table[i - 1]
-            Int item_1{};
-            SNK_REQUIRE(table.item_asked(table_own_1, i_big_1.value() - 1, item_1), 506);
-            Int idx = item_1;
-            bool broke507_8 = false;
-            // L507: while prefix[i] != prefix[idx]:
-            //           if idx == 0:
-            //               table[i] = 0
-            //               break
-            //           idx = table[idx - 1]
-            //       else:
-            //           table[i] = idx + 1
-            while (true) {
-                Int item_2{};
-                SNK_REQUIRE(prefix.item_proven(prefix_own_1, i_big_1.value(), item_2), 507);
-                Int item_3{};
-                SNK_REQUIRE(prefix.item_asked(prefix_own_1, idx, item_3), 507);
-                if (!(item_2 != item_3))
-                    break;
-                if (idx == 0) {
-                    SNK_REQUIRE(table.put(i_big_1, 0, py::Asked{table_own_1}), 509);
-                    broke507_8 = true;
-                    break;
-                }
-                // L511: idx = table[idx - 1]
-                Int item_4{};
-                SNK_REQUIRE(table.item_asked(table_own_1, idx.value() - 1, item_4), 511);
-                idx = item_4;
+    for (std::int64_t i = 1; i < prefix.size_asked(prefix_own_1).value(); i++) {
+        // L506: idx = table[i - 1]
+        Int item_1{};
+        SNK_REQUIRE(table.item_asked(table_own_1, i - 1, item_1), 506);
+        Int idx = item_1;
+        bool broke507_8 = false;
+        // L507: while prefix[i] != prefix[idx]:
+        //           if idx == 0:
+        //               table[i] = 0
+        //               break
+        //           idx = table[idx - 1]
+        //       else:
+        //           table[i] = idx + 1
+        while (true) {
+            Int item_2{};
+            SNK_REQUIRE(prefix.item_proven(prefix_own_1, i, item_2), 507);
+            Int item_3{};
+            SNK_REQUIRE(prefix.item_asked(prefix_own_1, idx, item_3), 507);
+            if (!(item_2 != item_3))
+                break;
+            if (idx == 0) {
+                SNK_REQUIRE(table.put(i, 0, py::Asked{table_own_1}), 509);
+                broke507_8 = true;
+                break;
             }
-            if (!broke507_8) {
-                SNK_REQUIRE(table.put(i_big_1, py::small(idx.value() + 1), py::Asked{table_own_1}),
-                        513);
-            }
+            // L511: idx = table[idx - 1]
+            Int item_4{};
+            SNK_REQUIRE(table.item_asked(table_own_1, idx.value() - 1, item_4), 511);
+            idx = item_4;
         }
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            // L506: idx = table[i - 1]
-            Int item_5{};
-            SNK_REQUIRE(table.item_asked(table_own_1, i - 1, item_5), 506);
-            Int idx = item_5;
-            bool broke507_8 = false;
-            // L507: while prefix[i] != prefix[idx]:
-            //           if idx == 0:
-            //               table[i] = 0
-            //               break
-            //           idx = table[idx - 1]
-            //       else:
-            //           table[i] = idx + 1
-            while (true) {
-                Int item_6{};
-                SNK_REQUIRE(prefix.item_proven(prefix_own_1, i, item_6), 507);
-                Int item_7{};
-                SNK_REQUIRE(prefix.item_asked(prefix_own_1, idx, item_7), 507);
-                if (!(item_6 != item_7))
-                    break;
-                if (idx == 0) {
-                    SNK_REQUIRE(table.put(i, 0, py::Asked{table_own_1}), 509);
-                    broke507_8 = true;
-                    break;
-                }
-                // L511: idx = table[idx - 1]
-                Int item_8{};
-                SNK_REQUIRE(table.item_asked(table_own_1, idx.value() - 1, item_8), 511);
-                idx = item_8;
-            }
-            if (!broke507_8) {
-                SNK_REQUIRE(table.put(i, py::small(idx.value() + 1), py::Asked{table_own_1}), 513);
-            }
+        if (!broke507_8) {
+            SNK_REQUIRE(table.put(i, py::small(idx.value() + 1), py::Asked{table_own_1}), 513);
         }
     }
     return table;
@@ -1559,12 +1465,12 @@ Optional<list<::snk::re::_parser::Item*>> _get_charset_prefix(
 void _compile_info(list<Int> code, ::snk::re::_parser::SubPattern* pattern, Int flags)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), code, pattern, flags, (py::stack<Prefix_>) _prefix_obj,
-            (py::shadow::ErasedWide) held, (Prefix_*) found,
-            (list<::snk::re::_parser::Item*>) charset,
-            (Optional<list<::snk::re::_parser::Item*>>) first, (list<Int>) prefix);
 
-    py::stack<Prefix_> _prefix_obj;  SNK_KEEP(_prefix_obj);
+    py::stack<Prefix_> _prefix_obj;
+            SNK_ROOTS_IN(py::ctx(), code, pattern, flags, (py::stack<Prefix_>) _prefix_obj,
+                    (py::shadow::ErasedWide) held, (Prefix_*) found,
+                    (list<::snk::re::_parser::Item*>) charset,
+                    (Optional<list<::snk::re::_parser::Item*>>) first, (list<Int>) prefix);
     auto held = pattern->getwidth();  SNK_KEEP(held);
     auto& [lo, hi] = held;  SNK_CHECK(611);
     if (hi > ::snk::re::_constants::MAXCODE) {
@@ -1574,6 +1480,7 @@ void _compile_info(list<Int> code, ::snk::re::_parser::SubPattern* pattern, Int 
         code.extend(list<Int>{::snk::re::_constants::INFO, 4, 0, lo, hi});
         return;
     }
+            SNK_KEEP(_prefix_obj);
     Prefix_* found = py::init_rooted(_prefix_obj.make());
     list<::snk::re::_parser::Item*> charset = list<::snk::re::_parser::Item*>::to_fill();
             SNK_KEEP(charset);
@@ -1697,9 +1604,9 @@ namespace snk::re::_compiler {
 // L823: def dis(code: list[int]) -> None:
 SNK_SMALL void dis(list<Int> code)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), code, (py::stack<Dis_>) _dis_obj);
+    SNK_LIB_FRAME(void);
 
-    py::stack<Dis_> _dis_obj;  SNK_KEEP(_dis_obj);
+    py::stack<Dis_> _dis_obj;  SNK_ROOTS_IN(py::ctx(), code, _dis_obj);
     py::init_rooted(_dis_obj.make(), code)->dis(0, py::len(code));  SNK_CHECK(824);
 }
 

@@ -32,10 +32,9 @@ SNK_SMALL void Base::init_()
 Int Base::go()
 {
     SNK_DEF("go", 9, Int);
-    SNK_ROOTS((py::stack<py::fn_object<fn<Int(Int, Int)>, num_closure_0>>) num_frame, (Int) tmp_1,
-            (Int) tmp_2);
 
-    py::stack<py::fn_object<fn<Int(Int, Int)>, num_closure_0>> num_frame;  SNK_KEEP(num_frame);
+    py::stack<py::fn_object<fn<Int(Int, Int)>, num_closure_0>> num_frame;
+            SNK_ROOTS(num_frame, (Int) tmp_1, (Int) tmp_2);
     fn<Int(Int, Int)> num = py::in_frame(num_frame.make(num_closure_0{this}));
 
     // L13: return num(12) + num(1, 2) + num(1, yellow=3)
@@ -48,13 +47,9 @@ Int Base::go()
 str Base::texts(str extra)
 {
     SNK_DEF("texts", 15, str);
-    SNK_ROOTS(
-            (
-            py::stack<py::fn_object<fn<str(Int, str, str, double, Optional<Int>)>,
-            show_closure_1>>) show_frame, (str) result_1, (str) result_2);
 
     py::stack<py::fn_object<fn<str(Int, str, str, double, Optional<Int>)>,
-            show_closure_1>> show_frame;  SNK_KEEP(show_frame);
+            show_closure_1>> show_frame;  SNK_ROOTS(show_frame, (str) result_1, (str) result_2);
     fn<str(Int, str, str, double, Optional<Int>)> show =
             py::in_frame(show_frame.make(show_closure_1{this, extra}));
 
@@ -72,10 +67,9 @@ str Base::texts(str extra)
 Int Base::made()
 {
     SNK_DEF("made", 22, Int);
-    SNK_ROOTS((py::stack<py::fn_object<fn<Int(Int)>, outer_closure_3>>) outer_frame,
-            (Int) result_1);
 
-    py::stack<py::fn_object<fn<Int(Int)>, outer_closure_3>> outer_frame;  SNK_KEEP(outer_frame);
+    py::stack<py::fn_object<fn<Int(Int)>, outer_closure_3>> outer_frame;
+            SNK_ROOTS(outer_frame, (Int) result_1);
     fn<Int(Int)> outer = py::in_frame(outer_frame.make(outer_closure_3{this}));
 
     // L29: return outer() + outer(5)
@@ -88,9 +82,9 @@ Int Base::made()
 Int Base::cm(Int q)
 {
     SNK_DEF("cm", 32, Int);
-    SNK_ROOTS((py::stack<py::fn_object<fn<Int(Int)>, h_closure_4>>) h_frame, (Int) result_1);
 
-    py::stack<py::fn_object<fn<Int(Int)>, h_closure_4>> h_frame;  SNK_KEEP(h_frame);
+    py::stack<py::fn_object<fn<Int(Int)>, h_closure_4>> h_frame;
+            SNK_ROOTS(h_frame, (Int) result_1);
     fn<Int(Int)> h = py::in_frame(h_frame.make(h_closure_4{q}));
 
     // L36: return h() + h(1)
@@ -129,10 +123,9 @@ Int inner_closure_2::operator()(Int b)
 Int outer_closure_3::operator()(Int a)
 {
     SNK_DEF("outer", 23, Int);
-    SNK_ROOTS((py::stack<py::fn_object<fn<Int(Int)>, inner_closure_2>>) inner_frame,
-            (Int) result_1);
 
-    py::stack<py::fn_object<fn<Int(Int)>, inner_closure_2>> inner_frame;  SNK_KEEP(inner_frame);
+    py::stack<py::fn_object<fn<Int(Int)>, inner_closure_2>> inner_frame;
+            SNK_ROOTS(inner_frame, (Int) result_1);
     fn<Int(Int)> inner = py::in_frame(inner_frame.make(inner_closure_2{self_, a}));
 
     // L27: return inner() + inner(4)

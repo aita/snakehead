@@ -8,32 +8,32 @@ file functools_cache_full.impl.cpp functools_cache_full.py
 29 6 @lru_cache(maxsize=10000)
 31 8 return x
 39 6 @lru_cache(maxsize=10000)
-f 87 93 6 f
-114 17 def queue() -> None:
-118 18 d = {i: i for i in range(50000)}
-126 19 k = -1
-127 20 while len(d) > 10:
-128 21 for k in d:
-130 22 break
-132 23 del d[k]
-134 24 d[k] = -1
-135 25 print(k, d)
-136 26 del d[49995]
-137 27 del d[49990]
-138 28 d.popitem()
-139 29 for k in d:
-141 30 print(k, end=" ")
-143 31 d.clear()
-144 32 d[1] = 2
-145 33 print(d)
-f 115 146 17 queue
-149 1 """A full lru_cache, and a dict used as a queue: the oldest entry is found at once."""
-153 6 @lru_cache(maxsize=10000)
-161 11 s = 0
-162 12 for i in range(80000):
-168 13 s += f(i)
-174 14 print(s, f.cache_info())
-176 15 print(f(79999), f(70000), f(69999), f.cache_info())
-185 36 queue()
-f 150 186 1 <module>
-190 1 """A full lru_cache, and a dict used as a queue: the oldest entry is found at once."""
+f 90 96 6 f
+117 17 def queue() -> None:
+121 18 d = {i: i for i in range(50000)}
+129 19 k = -1
+130 20 while len(d) > 10:
+131 21 for k in d:
+133 22 break
+135 23 del d[k]
+137 24 d[k] = -1
+138 25 print(k, d)
+139 26 del d[49995]
+140 27 del d[49990]
+141 28 d.popitem()
+142 29 for k in d:
+144 30 print(k, end=" ")
+146 31 d.clear()
+147 32 d[1] = 2
+148 33 print(d)
+f 118 149 17 queue
+152 1 """A full lru_cache, and a dict used as a queue: the oldest entry is found at once."""
+156 6 @lru_cache(maxsize=10000)
+164 11 s = 0
+165 12 for i in range(80000):
+171 13 s += f(i)
+177 14 print(s, f.cache_info())
+179 15 print(f(79999), f(70000), f(69999), f.cache_info())
+188 36 queue()
+f 153 189 1 <module>
+193 1 """A full lru_cache, and a dict used as a queue: the oldest entry is found at once."""

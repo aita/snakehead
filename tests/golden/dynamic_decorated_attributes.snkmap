@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+32 164 def kept_(f, /):
+34 166 return f
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-28 164 def kept_(f, /):
-30 166 return f
 file functools.cppm ../../stdlib/functools.py
 file functools.impl.cpp ../../stdlib/functools.py
 file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
@@ -29,21 +29,21 @@ g 99
 128 0 
 file dynamic_decorated_attributes.cppm dynamic_decorated_attributes.py
 28 29 def loc(): pass
-34 32 def n(self): return lambda *a: 1
-40 35 def q(): pass
-46 26 class K:
-67 45 class L:
-105 8 def d(f):
-116 14 def in1(): pass
-123 15 return in1, lambda: 0, lambda *a: a
-140 21 def deep(): pass
-147 20 def two(x):
-157 27 @reg
-167 31 @note(b=2)
-177 37 @functools.wraps(reg)
-187 46 @reg
-197 48 @reg
-207 40 for call in (lambda: K().m(), lambda: f()(), lambda: top(1), lambda: K().n(2), lambda: f()(1)(2)):
+35 32 def n(self): return lambda *a: 1
+42 35 def q(): pass
+49 26 class K:
+70 45 class L:
+108 8 def d(f):
+119 14 def in1(): pass
+127 15 return in1, lambda: 0, lambda *a: a
+146 21 def deep(): pass
+154 20 def two(x):
+165 27 @reg
+176 31 @note(b=2)
+187 37 @functools.wraps(reg)
+198 46 @reg
+209 48 @reg
+220 40 for call in (lambda: K().m(), lambda: f()(), lambda: top(1), lambda: K().n(2), lambda: f()(1)(2)):
 file dynamic_decorated_attributes.impl.cpp dynamic_decorated_attributes.py
 28 28 def m(self, x):
 32 29 def loc(): pass

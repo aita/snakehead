@@ -46,34 +46,6 @@ namespace snk::math {
 namespace py = snakehead;
 using py::Int, py::Iterator, py::OverflowError, py::ValueError, py::list, py::str;
 
-// L438: def fabs(x: float, /) -> float:
-// Return the absolute value of the float x.
-SNK_SMALL double fabs(double x)
-{
-    return py::math::fabs(x);
-}
-
-// L552: def isnan(x: float, /) -> bool:
-// Return True if x is a NaN (not a number), and False otherwise.
-SNK_SMALL bool isnan(double x)
-{
-    return py::math::isnan(x);
-}
-
-// L558: def isinf(x: float, /) -> bool:
-// Return True if x is a positive or negative infinity, and False otherwise.
-SNK_SMALL bool isinf(double x)
-{
-    return py::math::isinf(x);
-}
-
-// L564: def isfinite(x: float, /) -> bool:
-// Return True if x is neither an infinity nor a NaN, and False otherwise.
-SNK_SMALL bool isfinite(double x)
-{
-    return py::math::isfinite(x);
-}
-
 // L612: def fsum(seq: Iterable[float], /) -> float:
 // Return an accurate floating-point sum of values in the iterable seq.
 //
@@ -131,61 +103,22 @@ double fsum(Iterator<double>* seq)
         double xsave = x;
         std::int64_t i = 0;
         py::ListNote partials_own_1 = partials.look();
-        // L624: for j in range(len(partials)):
-        //           y = partials[j]
-        //           if fabs(x) < fabs(y):
-        //               x, y = y, x
-        //           hi = x + y
-        //           yr = hi - x
-        //           lo = y - yr
-        //           if lo != 0.0:
-        //               partials[i] = lo
-        //               i += 1
-        //           x = hi
-        Int j_from_1 = Int(0);
-        Int j_to_1 = partials.size_asked(partials_own_1);
-        std::int64_t j_a_1 = 0;
-        std::int64_t j_b_1 = 0;
-        bool j_cut_1 = false;
-        py::range_bounds(j_from_1, j_to_1, 1, j_a_1, j_b_1, nullptr, &j_cut_1);
-        if (j_cut_1) {
-            py::RangeLoop<true> j_range_1 = py::RangeLoop<true>(j_from_1, j_to_1, 1);
-            Int j_big_1;
-            for (; j_range_1.next(j_big_1); ) {
-                y = partials.unchecked(j_big_1.value());
-                if (py::math::fabs(x) < py::math::fabs(y)) {
-                    // L627: x, y = y, x
-                    std::pair<double, double> values_2 = std::pair<double, double>{y, x};
-                    x = values_2.first;
-                    y = values_2.second;
-                }
-                hi = x + y;
-                yr = hi - x;
-                lo = y - yr;
-                if (lo != 0.0) {
-                    partials.set_asked(partials_own_1, i, lo);
-                    i += 1;
-                }
-                x = hi;
+        for (std::int64_t j = 0; j < partials.size_asked(partials_own_1).value(); j++) {
+            y = partials.unchecked(j);
+            if (py::math::fabs(x) < py::math::fabs(y)) {
+                // L627: x, y = y, x
+                std::pair<double, double> values_1 = std::pair<double, double>{y, x};
+                x = values_1.first;
+                y = values_1.second;
             }
-        } else {
-            for (std::int64_t j = j_a_1; j < j_b_1; j++) {
-                y = partials.unchecked(j);
-                if (py::math::fabs(x) < py::math::fabs(y)) {
-                    // L627: x, y = y, x
-                    std::pair<double, double> values_1 = std::pair<double, double>{y, x};
-                    x = values_1.first;
-                    y = values_1.second;
-                }
-                hi = x + y;
-                yr = hi - x;
-                lo = y - yr;
-                if (lo != 0.0) {
-                    partials.set_asked(partials_own_1, i, lo);
-                    i += 1;
-                }
-                x = hi;
+            hi = x + y;
+            yr = hi - x;
+            lo = y - yr;
+            if (lo != 0.0) {
+                partials.set_asked(partials_own_1, i, lo);
+                i += 1;
             }
+            x = hi;
         }
         n = i;
         if (x != 0.0) {

@@ -141,6 +141,7 @@ namespace snk::dynamic_enum_mixed_values {
 
 // L26: oud def text(self):
 struct text_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k);
 
     void trace_fields(py::Tracer&) const;

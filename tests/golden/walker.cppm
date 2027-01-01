@@ -54,9 +54,15 @@ Int walk(Node* node, Int depth);
 Int countdown(Int n);
 
 // L32: def leaf(n: int) -> int:
-SNK_SMALL Int leaf(Int n);
+inline SNK_SMALL Int leaf(Int n)
+{
+    return n + 1;
+}
 
 // L36: def twice(n: int) -> int:
-SNK_SMALL Int twice(Int n);
+inline SNK_SMALL Int twice(Int n)
+{
+    return walker::leaf(walker::leaf(n));
+}
 
 }  // namespace snk::walker

@@ -75,15 +75,15 @@ SNK_SMALL Int counted()
 void main()
 {
     SNK_DEF("main", 47, void);
-    SNK_ROOTS((py::stack<Walker>) walker_obj, (str) where_1, (str) snk_u, (str) snk_u_1,
-            (Int) counted_1);
 
-    py::stack<Walker> walker_obj;  SNK_KEEP(walker_obj);
+    py::stack<Walker> walker_obj;
+            SNK_ROOTS((py::stack<Walker>) walker_obj, (str) where_1, (str) snk_u, (str) snk_u_1,
+                    (Int) counted_1);
     py::print(::snk::registry::EVENTS);  SNK_CHECK_GC(48);
     ::snk::registry::items.append(3);
     ::snk::registry::bump();  SNK_CHECK(50);
     py::print(::snk::registry::items, py::len(::snk::registry::items), ::snk::registry::LEVELS);
-            SNK_CHECK_GC(51);
+            SNK_CHECK_GC(51); SNK_KEEP(walker_obj);
     // L52: print(Walker().where(), HERO.name, Player("z").name, len(registry.REGISTRY))
     str where_1 = py::init(walker_obj.make())->where();  SNK_KEEP(where_1); SNK_CHECK_GC(52);
     str snk_u = ::snk::registry::HERO->name;  SNK_KEEP(snk_u);

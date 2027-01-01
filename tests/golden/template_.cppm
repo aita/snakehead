@@ -21,6 +21,9 @@ using py::Int;
 export namespace snk::template_ {
 
 // L1: def number() -> int:
-SNK_SMALL Int number();
+inline SNK_SMALL Int number()
+{
+    return 17;
+}
 
 }  // namespace snk::template_

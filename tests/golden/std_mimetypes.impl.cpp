@@ -33,26 +33,10 @@ constexpr const char* snk_file_ = "std_mimetypes.py";
 void main()
 {
     SNK_DEF("main", 7, void);
-    SNK_ROOTS((py::stack<::snk::mimetypes::MimeTypes>) mimetypes_obj,
-            (py::stack<::snk::mimetypes::MimeTypes>) mimetypes_obj_1,
-            (py::stack<::snk::mimetypes::MimeTypes>) mimetypes_obj_2, (list<str>) urls, (str) url,
-            (std::pair<Optional<str>, Optional<str>>) guess_type_1,
-            (std::pair<Optional<str>, Optional<str>>) guess_type_2, (py::shadow::ErasedWide) held,
-            (str) t, (list<str>) snk_u, (Optional<str>) guess_extension_1,
-            (Optional<str>) guess_extension_2,
-            (std::pair<Optional<str>, Optional<str>>) guess_type_3,
-            (Optional<str>) guess_extension_3,
-            (std::pair<Optional<str>, Optional<str>>) guess_type_4,
-            (std::pair<Optional<str>, Optional<str>>) guess_file_type_2,
-            (list<str>) guess_all_extensions_2, (::snk::io::TextIOWrapper*) tmp_1,
-            (::snk::io::TextIOWrapper*) f, (std::pair<Optional<str>, Optional<str>>) guess_type_6,
-            (std::pair<Optional<str>, Optional<str>>) guess_type_7,
-            (list<str>) guess_all_extensions_3, (Optional<dict<str, str>>) read_mime_types_1,
-            (str) item_3, (str) item_4, (str) item_5);
 
-    py::stack<::snk::mimetypes::MimeTypes> mimetypes_obj;  SNK_KEEP(mimetypes_obj);
-    py::stack<::snk::mimetypes::MimeTypes> mimetypes_obj_1;  SNK_KEEP(mimetypes_obj_1);
-    py::stack<::snk::mimetypes::MimeTypes> mimetypes_obj_2;  SNK_KEEP(mimetypes_obj_2);
+    py::stack<::snk::mimetypes::MimeTypes> mimetypes_obj;
+    py::stack<::snk::mimetypes::MimeTypes> mimetypes_obj_1;
+    py::stack<::snk::mimetypes::MimeTypes> mimetypes_obj_2;
     list<str> urls = [] {
         static constexpr py::TextRow snk_rows_[] = {
             "a.html",
@@ -82,7 +66,24 @@ void main()
             "mailto:x@y.z",
         };
         return py::of_rows<list<str>>(snk_rows_);
-    }();  SNK_KEEP(urls);
+    }();
+            SNK_ROOTS(mimetypes_obj, (py::stack<::snk::mimetypes::MimeTypes>) mimetypes_obj_1,
+                    (py::stack<::snk::mimetypes::MimeTypes>) mimetypes_obj_2, urls, (str) url,
+                    (std::pair<Optional<str>, Optional<str>>) guess_type_1,
+                    (std::pair<Optional<str>, Optional<str>>) guess_type_2,
+                    (py::shadow::ErasedWide) held, (str) t, (list<str>) snk_u,
+                    (Optional<str>) guess_extension_1, (Optional<str>) guess_extension_2,
+                    (std::pair<Optional<str>, Optional<str>>) guess_type_3,
+                    (Optional<str>) guess_extension_3,
+                    (std::pair<Optional<str>, Optional<str>>) guess_type_4,
+                    (std::pair<Optional<str>, Optional<str>>) guess_file_type_2,
+                    (list<str>) guess_all_extensions_2, (::snk::io::TextIOWrapper*) tmp_1,
+                    (::snk::io::TextIOWrapper*) f,
+                    (std::pair<Optional<str>, Optional<str>>) guess_type_6,
+                    (std::pair<Optional<str>, Optional<str>>) guess_type_7,
+                    (list<str>) guess_all_extensions_3,
+                    (Optional<dict<str, str>>) read_mime_types_1, (str) item_3, (str) item_4,
+                    (str) item_5);
     ::snk::mimetypes::MimeTypes* types =
             py::init_rooted(mimetypes_obj.make(), Optional<list<str>>{py::nothing}, true);
             SNK_CHECK_GC(12);
@@ -155,7 +156,7 @@ void main()
     SNK_WITH(tmp_1, 21, ::snk::io::TextIOWrapper* f) {
                 SNK_KEEP(f);
         f->write("# comment\ntext/x-foo foo bar  # trailing\nempty/type\n\n");  SNK_CHECK(22);
-    } SNK_END_WITH  SNK_PASS();
+    } SNK_END_WITH  SNK_PASS(); SNK_KEEP(mimetypes_obj_1);
     ::snk::mimetypes::MimeTypes* db =
             py::init_rooted(mimetypes_obj_1.make(), Optional<list<str>>{py::nothing}, true);
             SNK_CHECK_GC(23);
@@ -189,7 +190,7 @@ void main()
             ::snk::mimetypes::read_mime_types("does-not-exist");
             SNK_KEEP(read_mime_types_1); SNK_CHECK(30);
     py::print(std_mimetypes::union_text_(read_mime_types_1));
-            SNK_DROP(read_mime_types_1); SNK_CHECK_GC(30);
+            SNK_DROP(read_mime_types_1); SNK_CHECK_GC(30); SNK_KEEP(mimetypes_obj_2);
     // L31: print(mimetypes.MimeTypes(["build/std_mimetypes.types"],
     //         strict=False).guess_type("a.bar", strict=False))
     ::snk::mimetypes::MimeTypes* mimetypes_1 =
@@ -204,7 +205,7 @@ void main()
     //         mimetypes.suffix_map[".tgz"],
     //            mimetypes.common_types[".pic"], len(mimetypes.knownfiles))
     bool snk_u_1 = ::snk::mimetypes::inited;
-    bool snk_u_2 = ::snk::mimetypes::types_map.contains(".py");  SNK_GC();
+    bool snk_u_2 = ::snk::mimetypes::types_map.contains(".py");
     str item_3{};
     SNK_REQUIRE(::snk::mimetypes::encodings_map.item(".gz", item_3), 33);  SNK_KEEP(item_3);
     str item_4{};

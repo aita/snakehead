@@ -143,28 +143,29 @@ Int over(list<V*> xs, V* first)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<V>) v_obj, (py::stack<V>) v_obj_1, (py::stack<Num>) num_obj,
-            (py::stack<V>) v_obj_2, (py::stack<Strict>) strict_obj, (py::stack<V>) v_obj_3,
-            (list<V*>) part_sum_items, (V*) part_sum_of, (V*) part_sum_item,
-            (list<V*>) part_sum_items_2, (V*) part_sum_of_2, (V*) part_sum_item_2,
-            (list<V*>) part_sum_items_3, (V*) part_sum_of_3, (V*) part_sum_item_3, (Int) snk_u,
-            (list<V*>) part_sum_items_4, (V*) part_sum_of_4, (V*) part_sum_item_4,
-            (list<Num*>) part_sum_items_5, (Num*) part_sum_of_5, (Num*) part_sum_item_5,
-            (Int) snk_u_2, (list<V*>) part_sum_items_6, (V*) part_sum_of_6, (V*) part_sum_item_6,
-            (P) part_sum_of_7, (list<Int>) part_sum_of_8, (list<double>) part_sum_of_9);
 
-    py::stack<V> v_obj;  SNK_KEEP(v_obj);
-    py::stack<V> v_obj_1;  SNK_KEEP(v_obj_1);
-    py::stack<Num> num_obj;  SNK_KEEP(num_obj);
-    py::stack<V> v_obj_2;  SNK_KEEP(v_obj_2);
-    py::stack<Strict> strict_obj;  SNK_KEEP(strict_obj);
-    py::stack<V> v_obj_3;  SNK_KEEP(v_obj_3);
+    py::stack<V> v_obj;
+    py::stack<V> v_obj_1;
+    py::stack<Num> num_obj;
+    py::stack<V> v_obj_2;
+    py::stack<Strict> strict_obj;
+    py::stack<V> v_obj_3;
 
     sum_objects::vs = py::stored_global<list<V*>>(
             list<V*>{py::init(py::make<V>(), 1), py::init(py::make<V>(), 2),
             py::init(py::make<V>(), 3)});
     // L47: print(sum(vs, V(10)).n)
-    list<V*> part_sum_items = sum_objects::vs;  SNK_KEEP(part_sum_items);
+    list<V*> part_sum_items = sum_objects::vs;
+            SNK_ROOTS(v_obj, (py::stack<V>) v_obj_1, (py::stack<Num>) num_obj,
+                    (py::stack<V>) v_obj_2, (py::stack<Strict>) strict_obj, (py::stack<V>) v_obj_3,
+                    part_sum_items, (V*) part_sum_of, (V*) part_sum_item,
+                    (list<V*>) part_sum_items_2, (V*) part_sum_of_2, (V*) part_sum_item_2,
+                    (list<V*>) part_sum_items_3, (V*) part_sum_of_3, (V*) part_sum_item_3,
+                    (Int) snk_u, (list<V*>) part_sum_items_4, (V*) part_sum_of_4,
+                    (V*) part_sum_item_4, (list<Num*>) part_sum_items_5, (Num*) part_sum_of_5,
+                    (Num*) part_sum_item_5, (Int) snk_u_2, (list<V*>) part_sum_items_6,
+                    (V*) part_sum_of_6, (V*) part_sum_item_6, (P) part_sum_of_7,
+                    (list<Int>) part_sum_of_8, (list<double>) part_sum_of_9);
     V* part_sum_of = py::init(v_obj.make(), 10);  SNK_KEEP(part_sum_of); SNK_GC();
     for (V* part_sum_item : part_sum_items) {  SNK_KEEP(part_sum_item); SNK_GC_POLL(47);
         part_sum_of = part_sum_of->operator+(part_sum_item);  SNK_KEEP(part_sum_of); SNK_CHECK(47);
@@ -216,7 +217,8 @@ void snk_h_top()
     // L51: print("none", none.n if isinstance(none, V) else none, sum(vs[:0], V(7)).n)
     Int snk_u = sum_objects::none.index() == 0 ? (*std::get_if<0>(&sum_objects::none))->n
             : *std::get_if<1>(&sum_objects::none);  SNK_KEEP(snk_u);
-    list<V*> part_sum_items_4 = sum_objects::vs.slice(0, 0);  SNK_KEEP(part_sum_items_4); SNK_GC();
+    list<V*> part_sum_items_4 = sum_objects::vs.slice(0, 0);
+            SNK_KEEP(part_sum_items_4); SNK_GC(); SNK_KEEP(v_obj_1);
     V* part_sum_of_4 = py::init(v_obj_1.make(), 7);  SNK_KEEP(part_sum_of_4); SNK_GC();
     for (V* part_sum_item_4 : part_sum_items_4) {  SNK_KEEP(part_sum_item_4); SNK_GC_POLL(51);
         part_sum_of_4 = part_sum_of_4->operator+(part_sum_item_4);
@@ -236,7 +238,7 @@ void snk_h_top()
             comp.append(py::init(py::make<Num>(), py::small(x)));
         }
     }
-    list<Num*> part_sum_items_5 = comp;  SNK_KEEP(part_sum_items_5);
+    list<Num*> part_sum_items_5 = comp;  SNK_KEEP(part_sum_items_5, num_obj);
     Num* part_sum_of_5 = py::init(num_obj.make(), 0);  SNK_KEEP(part_sum_of_5); SNK_GC();
     for (Num* part_sum_item_5 : part_sum_items_5) {  SNK_KEEP(part_sum_item_5); SNK_GC_POLL(53);
         part_sum_of_5 = part_sum_of_5->operator+(
@@ -253,7 +255,7 @@ void snk_h_top()
             comp_2.append(py::init(py::make<V>(), py::small(x_2)));
         }
     }
-    list<V*> part_sum_items_6 = comp_2;  SNK_KEEP(part_sum_items_6);
+    list<V*> part_sum_items_6 = comp_2;  SNK_KEEP(part_sum_items_6, v_obj_2);
     V* part_sum_of_6 = py::init(v_obj_2.make(), 0);  SNK_KEEP(part_sum_of_6); SNK_GC();
     for (V* part_sum_item_6 : part_sum_items_6) {  SNK_KEEP(part_sum_item_6); SNK_GC_POLL(54);
         part_sum_of_6 = part_sum_of_6->operator+(part_sum_item_6);
@@ -289,7 +291,7 @@ void snk_h_top()
             SNK_DROP(part_sum_of_7, part_sum_of_8, part_sum_of_9); SNK_CHECK_GC(56);
     SNK_TRY {
         // L62: sum([Strict()], Strict())
-        list<Strict*> part_sum_items_10{py::make<Strict>()};
+        list<Strict*> part_sum_items_10{py::make<Strict>()};  SNK_KEEP(strict_obj);
         Strict* part_sum_of_10 = strict_obj.make();  SNK_GC_WITH(part_sum_items_10, part_sum_of_10);
         for (Strict* part_sum_item_10 : part_sum_items_10) {  SNK_POLL(62);
             // L62: sum([Strict()], Strict())
@@ -300,9 +302,9 @@ void snk_h_top()
         // L64: print(e)
         str tmp_1 = py::exception_str(e);  SNK_CHECK(64); SNK_GC_WITH(tmp_1);
         py::print(tmp_1);  SNK_CHECK_GC(64);
-    } SNK_END_TRY
-
+    } SNK_END_TRY  SNK_KEEP(v_obj_3);
     // L74: print(over(vs, V(0)))
+
     Int over_1 = sum_objects::over(sum_objects::vs, py::init(v_obj_3.make(), 0));
             SNK_CHECK(74); SNK_GC_WITH(over_1);
     py::print(over_1);  SNK_CHECK_GC(74);

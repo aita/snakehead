@@ -28,21 +28,20 @@ constexpr const char* snk_file_ = "std_hmac.py";
 void main()
 {
     SNK_DEF("main", 7, void);
-    SNK_ROOTS((py::stack<::snk::hmac::HMAC>) hmac_obj, (list<bytes>) keys,
-            (py::shadow::ErasedWide) held, (str) name, (bytes) key, (::snk::hmac::HMAC*) h,
-            (str) snk_u, (Int) snk_u_1, (Int) snk_u_2, (::snk::hmac::HMAC*) other,
-            (str) hexdigest_2, (bytes) digest_1, (bytes) digest_2, (::snk::hmac::HMAC*) new_1,
-            (bytes) digest_3, (bytes) key_1, (Any) tmp_1, (::snk::hmac::HMAC*) new_2,
-            (str) hexdigest_3, (bytes) key_2, (Optional<bytes>) msg, (Any) tmp_2,
-            (::snk::hmac::HMAC*) new_3, (bytes) digest_4, (bytes) digest_5, (bytes) key_3,
-            (Optional<bytes>) msg_1, (::snk::hmac::HMAC*) new_4, (str) snk_u_4, (bytes) digest_6,
-            (str) print_arg0);
 
-    py::stack<::snk::hmac::HMAC> hmac_obj;  SNK_KEEP(hmac_obj);
+    py::stack<::snk::hmac::HMAC> hmac_obj;
     list<bytes> keys{py::bytes_literal<"">(), py::bytes_literal<"key">(),
             py::bytes_literal<"k">() * 64, py::bytes_literal<"k">() * 65,
             py::bytes_literal<"k">() * 128, py::bytes_literal<"k">() * 129,
-            py::bytes_literal<"k">() * 300};  SNK_KEEP(keys); SNK_GC();
+            py::bytes_literal<"k">() * 300};  SNK_GC_WITH(keys);
+            SNK_ROOTS((py::stack<::snk::hmac::HMAC>) hmac_obj, keys, (py::shadow::ErasedWide) held,
+                    (str) name, (bytes) key, (::snk::hmac::HMAC*) h, (str) snk_u, (Int) snk_u_1,
+                    (Int) snk_u_2, (::snk::hmac::HMAC*) other, (str) hexdigest_2, (bytes) digest_1,
+                    (bytes) digest_2, (::snk::hmac::HMAC*) new_1, (bytes) digest_3, (bytes) key_1,
+                    (Any) tmp_1, (::snk::hmac::HMAC*) new_2, (str) hexdigest_3, (bytes) key_2,
+                    (Optional<bytes>) msg, (Any) tmp_2, (::snk::hmac::HMAC*) new_3,
+                    (bytes) digest_4, (bytes) digest_5, (bytes) key_3, (Optional<bytes>) msg_1,
+                    (::snk::hmac::HMAC*) new_4, (str) snk_u_4, (bytes) digest_6, (str) print_arg0);
     {
         auto&& held = [] {
             static constexpr py::TextRow snk_rows_[] = {
@@ -160,7 +159,7 @@ void main()
             SNK_DROP(new_3, tmp_1, tmp_2); SNK_CHECK(18); SNK_GC_WITH(tmp_3);
     ::snk::hmac::HMAC* new_4 = ::snk::hmac::new_(key_3, msg_1, tmp_3);
             SNK_KEEP(new_4); SNK_DROP(key_3, msg_1); SNK_CHECK(18);
-    str snk_u_4 = new_4->name();  SNK_KEEP(snk_u_4); SNK_DROP(new_4);
+    str snk_u_4 = new_4->name();  SNK_KEEP(snk_u_4); SNK_DROP(new_4); SNK_KEEP(hmac_obj);
     ::snk::hmac::HMAC* hmac_1 = py::init_rooted(hmac_obj.make(), py::bytes_literal<"key">(),
             Optional<bytes>{py::nothing}, py::box(str("md5")));  SNK_CHECK_GC(18);
     str hexdigest_4 = hmac_1->hexdigest();  SNK_CHECK(18);

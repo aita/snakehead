@@ -1128,24 +1128,26 @@ Any swapped(Any q)
     static constinit const py::dyn::Site site_xs_2{"xs"};
     static constinit const py::dyn::Site site_xs_3{"xs"};
     static constinit const py::dyn::Site site_xs_4{"xs"};
-            SNK_ROOTS(q, (Any) tmp_1, (py::shadow::ErasedWide) held, (Any) tmp_3, (Any) tmp_4);
+            SNK_ROOTS(q, (Any) tmp_1, (Any) unpacked123, (Any) unpacked123_2, (Any) tmp_3,
+                    (Any) tmp_4);
     // L123: q.xs[0], q.xs[1] = at(q.xs[1]), at(8)
     Any tmp_1 = py::dyn::is_exactly<S>(q) ? py::dyn::as_a<S>(q)->xs
             : py::dyn::getattr(site_xs_1, q);  SNK_KEEP(tmp_1); SNK_CHECK_GC(123);
     Any tmp_2 = py::dyn::getitem(tmp_1, py::box(Int(1)));
             SNK_DROP(tmp_1); SNK_CHECK(123); SNK_GC_WITH(tmp_2);
-    Any at_4 = dynamic_none_operands::at(tmp_2);
-    auto held = std::pair<Any, Any>{at_4, dynamic_none_operands::at(py::box(Int(8)))};
-            SNK_KEEP(held); SNK_GC();
-    auto& [unpacked123, unpacked123_2] = held;
+    Any unpacked123 = dynamic_none_operands::at(tmp_2);  SNK_KEEP(unpacked123);
+    Any unpacked123_2 = dynamic_none_operands::at(py::box(Int(8)));
+            SNK_KEEP(unpacked123_2); SNK_GC();
     // L123: q.xs[0], q.xs[1] = at(q.xs[1]), at(8)
     Any tmp_3 = py::dyn::is_exactly<S>(q) ? py::dyn::as_a<S>(q)->xs
             : py::dyn::getattr(site_xs_2, q);  SNK_KEEP(tmp_3); SNK_CHECK(123);
-    py::dyn::setitem(tmp_3, py::box(Int(0)), unpacked123);  SNK_DROP(tmp_3); SNK_CHECK_GC(123);
+    py::dyn::setitem(tmp_3, py::box(Int(0)), unpacked123);
+            SNK_DROP(unpacked123, tmp_3); SNK_CHECK_GC(123);
     // L123: q.xs[0], q.xs[1] = at(q.xs[1]), at(8)
     Any tmp_4 = py::dyn::is_exactly<S>(q) ? py::dyn::as_a<S>(q)->xs
             : py::dyn::getattr(site_xs_3, q);  SNK_KEEP(tmp_4); SNK_CHECK(123);
-    py::dyn::setitem(tmp_4, py::box(Int(1)), unpacked123_2);  SNK_DROP(tmp_4); SNK_CHECK_GC(123);
+    py::dyn::setitem(tmp_4, py::box(Int(1)), unpacked123_2);
+            SNK_DROP(unpacked123_2, tmp_4); SNK_CHECK_GC(123);
     // L124: return q.xs
     Any tmp_5 = py::dyn::is_exactly<S>(q) ? py::dyn::as_a<S>(q)->xs
             : py::dyn::getattr(site_xs_4, q);  SNK_CHECK(124);

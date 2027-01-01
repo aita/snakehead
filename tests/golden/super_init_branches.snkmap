@@ -140,11 +140,11 @@ f 249 339 138 churn
 375 163 print(h.n, h.on)
 377 164 h.label = "late"
 379 165 print(show(h), Half(False).label)
-385 166 print(show(Matched("one")), Matched("two").n)
-392 167 print(show(Tried(4)), Tried(4).ok, Tried(-3).n, Tried(-3).ok)
-403 168 print(show(Within(3)), Within(3).extra)
-408 169 print(Holder("a", True).n, len(Holder(1, False).items), Holder[int](2, True).label)
-418 170 print(C(True).a, C(False).a, D().d, B().a)
-430 171 churn(30000)
-432 172 print(Half(True).label)
-f 343 436 161 main
+386 166 print(show(Matched("one")), Matched("two").n)
+394 167 print(show(Tried(4)), Tried(4).ok, Tried(-3).n, Tried(-3).ok)
+408 168 print(show(Within(3)), Within(3).extra)
+414 169 print(Holder("a", True).n, len(Holder(1, False).items), Holder[int](2, True).label)
+425 170 print(C(True).a, C(False).a, D().d, B().a)
+437 171 churn(30000)
+439 172 print(Half(True).label)
+f 343 443 161 main

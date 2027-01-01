@@ -149,6 +149,7 @@ struct lambda_closure_4 {
 
 // L50: lambda:
 struct lambda_closure_5 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -156,6 +157,7 @@ struct lambda_closure_5 {
 
 // L51: lambda:
 struct lambda_closure_6 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -179,6 +181,7 @@ struct lambda_closure_8 {
 
 // L54: lambda:
 struct lambda_closure_9 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;

@@ -188,26 +188,26 @@ f 503 509 54 push
 517 55 return self.speed.scale(self.mass)
 f 513 520 54 push
 523 70 a, b = Vec(1, 2), Vec(1.5, 2.5)
-546 71 c = Vec(i8(100), i8(-100))
-561 73 a + a,
-563 74 b - b,
-565 75 -a,
-567 76 a.scale(3),
-568 77 b.dot(b),
-569 78 a.twice(),
-570 79 a == a,
-571 80 a == Vec(1, 3),
-572 81 a.x,
-573 82 b.longer(b.twice()),
-575 72 print(
-580 84 print(c + c, c.twice(), c.dot(c), -c)
-590 85 p = Body(Vec(0.0, 0.0), Vec(1.0, 0.5), 2.0)
-593 86 p.step()
-594 87 p.step()
-596 88 print(p.at, p.push(), p)
-601 89 q = Body(Vec(i32(2**31 - 1), i32(0)), Vec(i32(1), i32(1)), i32(3))
-607 90 q.step()
-609 91 print(q.at, q.push().dot(q.at), Grid().cells[0].twice())
-620 92 print(total([a, a.twice()], Vec(0, 0)), total([b], b), Vec(10**20, 1).twice())
-f 524 633 1 <module>
-637 70 a, b = Vec(1, 2), Vec(1.5, 2.5)
+537 71 c = Vec(i8(100), i8(-100))
+562 73 a + a,
+564 74 b - b,
+566 75 -a,
+568 76 a.scale(3),
+569 77 b.dot(b),
+570 78 a.twice(),
+571 79 a == a,
+572 80 a == Vec(1, 3),
+573 81 a.x,
+574 82 b.longer(b.twice()),
+576 72 print(
+581 84 print(c + c, c.twice(), c.dot(c), -c)
+591 85 p = Body(Vec(0.0, 0.0), Vec(1.0, 0.5), 2.0)
+594 86 p.step()
+595 87 p.step()
+597 88 print(p.at, p.push(), p)
+602 89 q = Body(Vec(i32(2**31 - 1), i32(0)), Vec(i32(1), i32(1)), i32(3))
+608 90 q.step()
+610 91 print(q.at, q.push().dot(q.at), Grid().cells[0].twice())
+622 92 print(total([a, a.twice()], Vec(0, 0)), total([b], b), Vec(10**20, 1).twice())
+f 524 635 1 <module>
+639 70 a, b = Vec(1, 2), Vec(1.5, 2.5)

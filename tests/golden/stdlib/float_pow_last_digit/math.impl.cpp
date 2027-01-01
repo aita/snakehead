@@ -45,19 +45,6 @@ namespace snk::math {
 namespace py = snakehead;
 using py::Int;
 
-// L181: def pow(x: float, y: float, /) -> float:
-// Return x**y (x to the power of y).
-SNK_SMALL double pow(double x, double y)
-{
-    SNK_LIB_FRAME(double);
-
-    // L181: def pow(x: float, y: float, /) -> float:
-    //           """Return x**y (x to the power of y)."""
-    //           ...
-    double tmp_1 = py::math::pow(x, y);  SNK_CHECK(181);
-    return tmp_1;
-}
-
 // ../../stdlib/math.py's top, which the initialisation runs.
 void snk_h_top()
 {

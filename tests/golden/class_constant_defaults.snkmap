@@ -14,6 +14,6 @@ f 38 45 13 last
 f 49 56 16 scale
 59 24 w = Walk()
 68 25 print(w.pick(["a", "b", "c"]), w.pick(["a", "b", "c"], Walk.LAST), w.last(["a", "b", "c"]), w.scale(3.0))
-75 26 print(Below().pick(["a", "b"]), Below.FIRST)
-f 60 78 1 <module>
-82 24 w = Walk()
+76 26 print(Below().pick(["a", "b"]), Below.FIRST)
+f 60 79 1 <module>
+83 24 w = Walk()

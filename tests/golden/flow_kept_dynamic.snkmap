@@ -15,29 +15,29 @@ f 30 43 8 __init__
 46 16 def get(self, k):
 52 17 if k not in self.cache:
 55 18 self.cache[k] = self.parts[k]
-64 19 return self.cache[k]
-f 47 69 16 get
-71 23 def key(x):
-75 24 if len(xs) < 6:
-76 25 xs.append(100)
-79 26 return -x
-f 72 80 23 key
-83 22 def grow(xs):
-87 23 def key(x):
-89 28 return key
-f 84 90 22 grow
-92 32 def key(x):
-94 33 return x
-98 31 def plain(xs):
-102 32 def key(x):
-104 35 return key
-f 99 105 31 plain
-108 38 def main():
-119 39 t = Sheets({"A": "a", "B": "b"})
-122 40 print(t.get("A"), t.cache, hasattr(t, "cache"), hasattr(t, "other"))
-132 41 try:
+63 19 return self.cache[k]
+f 47 68 16 get
+70 23 def key(x):
+74 24 if len(xs) < 6:
+75 25 xs.append(100)
+78 26 return -x
+f 71 79 23 key
+82 22 def grow(xs):
+86 23 def key(x):
+88 28 return key
+f 83 89 22 grow
+91 32 def key(x):
+93 33 return x
+97 31 def plain(xs):
+101 32 def key(x):
+103 35 return key
+f 98 104 31 plain
+107 38 def main():
+118 39 t = Sheets({"A": "a", "B": "b"})
+121 40 print(t.get("A"), t.cache, hasattr(t, "cache"), hasattr(t, "other"))
+131 41 try:
 133 42 Sheets({"A": "a", "B": "b"}, True)
-l 133 135
+l 132 135
 137 44 print(e)
 l 136 139
 140 45 for make in [grow, plain]:
@@ -48,7 +48,7 @@ l 136 139
 l 146 150
 152 51 print(e, xs)
 l 151 154
-f 109 157 38 main
+f 108 157 38 main
 160 54 main()
 f 161 165 1 <module>
 g 240

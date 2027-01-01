@@ -112,49 +112,49 @@ f 91 95 62 shout
 119 99 return t
 f 99 120 94 total
 123 109 def main() -> None:
-139 110 b: Box[int] = Box()
-141 111 b.add(1).add(2).add(3)
-144 112 b.swap(0, 2)
-146 113 print(list(b.walk()), total(b), b.count(), lengths(b))
-159 114 for x in b.guarded():
-163 115 print(x)
-164 116 if x == 2:
-165 117 break
-l 162 169
-l 170 171
-172 118 try:
-173 119 for x in b.guarded():
-178 120 raise ValueError(x)
-l 176 181
-l 182 183
-l 173 184
-185 122 print("raised", e)
-l 185 186
-187 123 s = Named()
-189 124 s.add("a").add("b")
-192 125 for w in s.shout():
-195 126 print(w)
-198 127 for w in s.walk():
-202 128 print(w)
-206 129 for k in Box.repeat(7, 2):
-209 130 print(k)
-212 131 objs: Box[Item] = Box()
-213 132 for i in range(200):
-216 133 objs.add(Item(i))
-219 134 t = 0
-221 135 for o in objs.every(3):
-225 136 t += o.n
-228 137 print(t)
-229 138 bases: list[Base[int]] = [Base(1), Below(2)]
-231 139 for h in bases:
-235 140 for v in h.walk():
-239 141 print(v)
-l 238 242
-l 243 244
-247 142 big: Largest[Item] = Largest()
-249 143 print(big.offer(Item(3)) is None)
-251 144 old = big.offer(Item(5))
-254 145 print(old.n if old is not None else 0, big.best.n if big.best is not None else 0, len(big.seen))
-f 124 263 109 main
-266 148 main()
-f 267 271 1 <module>
+141 110 b: Box[int] = Box()
+143 111 b.add(1).add(2).add(3)
+146 112 b.swap(0, 2)
+148 113 print(list(b.walk()), total(b), b.count(), lengths(b))
+161 114 for x in b.guarded():
+165 115 print(x)
+166 116 if x == 2:
+167 117 break
+l 164 171
+l 172 173
+174 118 try:
+175 119 for x in b.guarded():
+180 120 raise ValueError(x)
+l 178 183
+l 184 185
+l 175 186
+187 122 print("raised", e)
+l 187 188
+189 123 s = Named()
+191 124 s.add("a").add("b")
+194 125 for w in s.shout():
+197 126 print(w)
+200 127 for w in s.walk():
+204 128 print(w)
+208 129 for k in Box.repeat(7, 2):
+211 130 print(k)
+214 131 objs: Box[Item] = Box()
+215 132 for i in range(200):
+218 133 objs.add(Item(i))
+221 134 t = 0
+223 135 for o in objs.every(3):
+227 136 t += o.n
+230 137 print(t)
+231 138 bases: list[Base[int]] = [Base(1), Below(2)]
+233 139 for h in bases:
+237 140 for v in h.walk():
+241 141 print(v)
+l 240 244
+l 245 246
+249 142 big: Largest[Item] = Largest()
+251 143 print(big.offer(Item(3)) is None)
+253 144 old = big.offer(Item(5))
+256 145 print(old.n if old is not None else 0, big.best.n if big.best is not None else 0, len(big.seen))
+f 124 265 109 main
+268 148 main()
+f 269 273 1 <module>

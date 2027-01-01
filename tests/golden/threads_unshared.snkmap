@@ -2,16 +2,17 @@ snakehead-sourcemap 1
 file threading.cppm ../../stdlib/threading.py
 56 92 class Lock:
 96 577 class Thread:
-197 652 def run() -> None:
-209 653 function()
-218 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
-220 652 def run() -> None:
-221 654 return run
-225 689 def run() -> None:
-244 690 function(a, b, c, d, e, f)
-261 687 def _call6[A, B, C, D, E, F](function: Callable[[A, B, C, D, E, F], None], a: A, b: B, c: C, d: D, e: E,
-265 689 def run() -> None:
-266 691 return run
+156 34 def get_ident() -> int:
+200 652 def run() -> None:
+212 653 function()
+221 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
+223 652 def run() -> None:
+224 654 return run
+228 689 def run() -> None:
+247 690 function(a, b, c, d, e, f)
+264 687 def _call6[A, B, C, D, E, F](function: Callable[[A, B, C, D, E, F], None], a: A, b: B, c: C, d: D, e: E,
+268 689 def run() -> None:
+269 691 return run
 file threading.impl.cpp ../../stdlib/threading.py
 48 97 def __init__(self) -> None:
 50 98 self._state: int = 0
@@ -52,38 +53,37 @@ file threading.impl.cpp ../../stdlib/threading.py
 194 640 return ident if ident != 0 else None
 199 642 def is_alive(self) -> bool:
 201 644 return self._started != 0 and not _thread_done(self)
-207 34 def get_ident() -> int:
-217 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-227 49 def _lock_release(lock: Lock) -> None: ...
-235 53 def _lock_locked(lock: Lock) -> bool: ...
-241 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-249 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-259 70 def _thread_done(thread: Thread) -> bool: ...
-265 74 def _isnan(x: float) -> bool: ...
-271 77 def _check_range(timeout: float) -> None:
-275 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-277 79 raise ValueError("Invalid value NaN (not a number)")
-280 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-283 81 raise OverflowError("timestamp out of range for platform time_t")
-289 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-293 85 _check_range(timeout)
-294 86 if not blocking and timeout != -1.0:
-296 87 raise ValueError("can't specify a timeout for a non-blocking call")
-299 88 if timeout < 0 and timeout != -1.0:
-301 89 raise ValueError("timeout value must be a non-negative number")
-307 567 def _newname(target: str) -> str:
+209 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+219 49 def _lock_release(lock: Lock) -> None: ...
+227 53 def _lock_locked(lock: Lock) -> bool: ...
+233 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+241 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+251 70 def _thread_done(thread: Thread) -> bool: ...
+257 74 def _isnan(x: float) -> bool: ...
+263 77 def _check_range(timeout: float) -> None:
+267 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+269 79 raise ValueError("Invalid value NaN (not a number)")
+272 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+275 81 raise OverflowError("timestamp out of range for platform time_t")
+281 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+285 85 _check_range(timeout)
+286 86 if not blocking and timeout != -1.0:
+288 87 raise ValueError("can't specify a timeout for a non-blocking call")
+291 88 if timeout < 0 and timeout != -1.0:
+293 89 raise ValueError("timeout value must be a non-negative number")
+299 567 def _newname(target: str) -> str:
+304 569 with _counter_lock:
+307 570 _counter += 1
+309 571 n = _counter
+l 306 310
 312 569 with _counter_lock:
-315 570 _counter += 1
-317 571 n = _counter
-l 314 318
-320 569 with _counter_lock:
-321 572 if target != "":
-323 573 return f"Thread-{n} ({target})"
-328 574 return f"Thread-{n}"
-337 30 TIMEOUT_MAX: float = 9223372036.0
-341 400 _counter_lock = Lock()
-343 401 _counter: int = 0
-348 30 TIMEOUT_MAX: float = 9223372036.0
+313 572 if target != "":
+315 573 return f"Thread-{n} ({target})"
+320 574 return f"Thread-{n}"
+329 30 TIMEOUT_MAX: float = 9223372036.0
+333 400 _counter_lock = Lock()
+335 401 _counter: int = 0
+340 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_unshared.cppm threads_unshared.py
 36 10 class Own:
 52 21 class OwnBelow(Own):
@@ -187,69 +187,69 @@ f 179 191 124 run
 236 151 at = at.next
 239 152 data = OwnData(n, "b")
 240 153 data.a += 1
-241 154 return total + data.a + (1 if data == OwnData(n + 1, "b") else 0)
-f 195 243 134 own_work
-247 157 def work(
-253 160 total = own_work(3)
-254 161 with lock:
-257 162 g.n += 1
-258 163 h.field.n += 1
-261 164 table["a"][0].n += 1
-266 165 if isinstance(b, Below):
-267 166 b.inner.n += 1
-271 167 box.item.n += 1
-273 168 then = later.then
-274 169 if then is not None:
-275 170 total += then()
-277 171 made.append(MadeThere(g.n))
-279 172 out.append(total)
-l 256 280
-282 161 with lock:
-f 248 283 157 work
-285 184 later.then = lambda: held.n
-290 190 def with_captured() -> None:
-294 191 with lock:
-298 192 c.n += 1
-l 297 299
-301 191 with lock:
-f 291 302 190 with_captured
-305 175 def main() -> None:
-309 176 table["a"] = [InGlobal(0)]
-311 177 g = Given(0)
-320 178 h = Holds(0)
-321 179 b_made = Below(0)
-322 180 b: Base = b_made
-323 181 box = Box(InBox(0))
-325 182 later = Later()
-326 183 held = CapturedLater(5)
-327 184 later.then = lambda: held.n
-328 185 c = Captured(0)
-329 186 bound = Bound(0)
-330 187 arg = RunsArgument(0)
-331 188 out: list[int] = []
-333 190 def with_captured() -> None:
-335 194 threads: list[Thread] = [Thread(target=with_captured) for _ in range(2)]
-357 195 threads += [Thread(target=bound.go) for _ in range(2)]
-371 196 for _ in range(2):
-375 197 threads.append(Runs(arg))
-380 198 threads += [Thread(target=work, args=(g, h, b, box, later, out)) for _ in range(3)]
-398 199 for t in threads:
-400 200 t.start()
-402 201 mine = own_work(3)
-403 202 for t in threads:
-405 203 t.join()
-411 204 print(
-412 205 g.n, h.field.n, table["a"][0].n, b_made.inner.n, box.item.n, c.n, bound.n, arg.n
-413 204 print(
-414 205 g.n, h.field.n, table["a"][0].n, b_made.inner.n, box.item.n, c.n, bound.n, arg.n
-419 204 print(
-420 205 g.n, h.field.n, table["a"][0].n, b_made.inner.n, box.item.n, c.n, bound.n, arg.n
-428 207 print(sorted(m.n for m in made), out == [mine + 5] * 3)
-f 306 441 175 main
-444 1 """Classes whose objects another thread comes to, each by its own way, and some that none comes to (Thread_types).
-450 129 lock = Lock()
-453 130 table: dict[str, list[InGlobal]] = {}
-455 131 made: list[MadeThere] = []
-458 210 main()
-f 445 459 1 <module>
-463 1 """Classes whose objects another thread comes to, each by its own way, and some that none comes to (Thread_types).
+242 154 return total + data.a + (1 if data == OwnData(n + 1, "b") else 0)
+f 195 244 134 own_work
+248 157 def work(
+254 160 total = own_work(3)
+255 161 with lock:
+258 162 g.n += 1
+259 163 h.field.n += 1
+262 164 table["a"][0].n += 1
+267 165 if isinstance(b, Below):
+268 166 b.inner.n += 1
+272 167 box.item.n += 1
+274 168 then = later.then
+275 169 if then is not None:
+276 170 total += then()
+278 171 made.append(MadeThere(g.n))
+280 172 out.append(total)
+l 257 281
+283 161 with lock:
+f 249 284 157 work
+286 184 later.then = lambda: held.n
+291 190 def with_captured() -> None:
+295 191 with lock:
+299 192 c.n += 1
+l 298 300
+302 191 with lock:
+f 292 303 190 with_captured
+306 175 def main() -> None:
+310 176 table["a"] = [InGlobal(0)]
+312 177 g = Given(0)
+321 178 h = Holds(0)
+322 179 b_made = Below(0)
+323 180 b: Base = b_made
+324 181 box = Box(InBox(0))
+326 182 later = Later()
+327 183 held = CapturedLater(5)
+328 184 later.then = lambda: held.n
+329 185 c = Captured(0)
+330 186 bound = Bound(0)
+331 187 arg = RunsArgument(0)
+332 188 out: list[int] = []
+334 190 def with_captured() -> None:
+336 194 threads: list[Thread] = [Thread(target=with_captured) for _ in range(2)]
+358 195 threads += [Thread(target=bound.go) for _ in range(2)]
+372 196 for _ in range(2):
+376 197 threads.append(Runs(arg))
+381 198 threads += [Thread(target=work, args=(g, h, b, box, later, out)) for _ in range(3)]
+399 199 for t in threads:
+401 200 t.start()
+403 201 mine = own_work(3)
+404 202 for t in threads:
+406 203 t.join()
+412 204 print(
+413 205 g.n, h.field.n, table["a"][0].n, b_made.inner.n, box.item.n, c.n, bound.n, arg.n
+414 204 print(
+415 205 g.n, h.field.n, table["a"][0].n, b_made.inner.n, box.item.n, c.n, bound.n, arg.n
+420 204 print(
+421 205 g.n, h.field.n, table["a"][0].n, b_made.inner.n, box.item.n, c.n, bound.n, arg.n
+429 207 print(sorted(m.n for m in made), out == [mine + 5] * 3)
+f 307 442 175 main
+445 1 """Classes whose objects another thread comes to, each by its own way, and some that none comes to (Thread_types).
+451 129 lock = Lock()
+454 130 table: dict[str, list[InGlobal]] = {}
+456 131 made: list[MadeThere] = []
+459 210 main()
+f 446 460 1 <module>
+464 1 """Classes whose objects another thread comes to, each by its own way, and some that none comes to (Thread_types).

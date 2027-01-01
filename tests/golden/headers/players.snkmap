@@ -201,35 +201,35 @@ l 2748 2749
 f 2157 2761 151 others
 2765 183 def claimed() -> None:
 2769 185 names, seats = Names(), Seats()
-2778 186 for i in (2, 3, -4):
-2781 187 try:
-2783 188 print(names[i], end=" ")
-2792 189 print(seats[i] is None)
-l 2782 2798
-2799 191 print("IndexError:", e)
-l 2799 2800
-2804 192 print([n for n in names], len(seats))
-f 2766 2857 183 claimed
-2860 195 def squads() -> None:
-2864 196 a, b = Squad(), Squad()
-2873 197 a.plug(Pad(1))
-2878 198 print(a.len(), a.at(3), a.eq(b), a.hash(), len(a), a[0].id, [p.id for p in a], len(b))
-2938 199 print([a] == [b], [a] == [a], (a, 1) == (b, 1), b in [a], [b, a].index(a), [a, b].count(b))
-f 2861 2945 195 squads
-2948 202 def main() -> None:
-2958 203 basics()
-2959 204 changing()
-2960 205 as_iterable()
-2961 206 made_as_asked()
-2962 207 others()
-2963 208 team = Team("red")
-2965 209 print(len(team), bool(team))
-2973 210 team.plug(Pad(4))
-2978 211 team.plug(Pad(5))
-2983 212 print(team.name, len(team), team.ids(), team[-1].id, team.total(), sum_x(team))
-2996 213 claimed()
-2997 214 squads()
-2999 215 print(Room().swap(), garbage(5))
-3004 216 print([Deck(n).last() for n in range(1, 4)], len(Deck()))
-3021 217 print(ports(2)[2].id)   # IndexError, uncaught
-f 2949 3029 202 main
+2775 186 for i in (2, 3, -4):
+2778 187 try:
+2780 188 print(names[i], end=" ")
+2789 189 print(seats[i] is None)
+l 2779 2795
+2796 191 print("IndexError:", e)
+l 2796 2797
+2801 192 print([n for n in names], len(seats))
+f 2766 2854 183 claimed
+2857 195 def squads() -> None:
+2861 196 a, b = Squad(), Squad()
+2869 197 a.plug(Pad(1))
+2874 198 print(a.len(), a.at(3), a.eq(b), a.hash(), len(a), a[0].id, [p.id for p in a], len(b))
+2934 199 print([a] == [b], [a] == [a], (a, 1) == (b, 1), b in [a], [b, a].index(a), [a, b].count(b))
+f 2858 2941 195 squads
+2944 202 def main() -> None:
+2954 203 basics()
+2955 204 changing()
+2956 205 as_iterable()
+2957 206 made_as_asked()
+2958 207 others()
+2959 208 team = Team("red")
+2961 209 print(len(team), bool(team))
+2969 210 team.plug(Pad(4))
+2974 211 team.plug(Pad(5))
+2979 212 print(team.name, len(team), team.ids(), team[-1].id, team.total(), sum_x(team))
+2992 213 claimed()
+2993 214 squads()
+2995 215 print(Room().swap(), garbage(5))
+3000 216 print([Deck(n).last() for n in range(1, 4)], len(Deck()))
+3017 217 print(ports(2)[2].id)   # IndexError, uncaught
+f 2945 3025 202 main

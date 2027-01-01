@@ -41,14 +41,14 @@ void describe_all(list<std::variant<Int, str>> xs)
 {
     SNK_DEF("describe_all", 6, void);
 
-    py::Cell<Int>* n = py::make<py::Cell<Int>>();
     py::Cell<str>* s = py::make<py::Cell<str>>();
+    py::Cell<Int>* n = py::make<py::Cell<Int>>();
     list<fn<str()>> fs = list<fn<str()>>::to_fill();
     for (std::variant<Int, str> x : xs) {  SNK_POLL(8);
-        if (x.index() == 0) {  SNK_GC_WITH(xs, n, s, fs, x);
+        if (x.index() == 0) {  SNK_GC_WITH(xs, s, n, fs, x);
             n->value = py::stored<Int>(n, *std::get_if<0>(&x));
             fs.append(lambda_closure_0{n});  SNK_CHECK(11);
-        } else {  SNK_GC_WITH(xs, n, s, fs, x);
+        } else {  SNK_GC_WITH(xs, s, n, fs, x);
             s->value = py::stored<str>(s, *std::get_if<1>(&x));
             fs.append(lambda_closure_1{s});  SNK_CHECK(13);
         }

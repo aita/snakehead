@@ -26,4 +26,4 @@ def isfinite(x: float) -> bool: noalloc
 def prod[T](iterable: Iterator[T], start: T) -> T: may raise OverflowError, IndexError, ValueError, MemoryError, RuntimeError, KeyboardInterrupt, RecursionError, Exception, KeyError, TypeError, AttributeError, ZeroDivisionError, AssertionError, NameError, NotImplementedError, re.PatternError; may allocate; escapes start
 def _bit_length(n: int) -> int: noalloc; escapes n
 def $init() -> None: may raise ValueError; noalloc
-cpp-interface e619cb76a17a170b10ff8a1f73d146ea
+cpp-interface b39c1df5e0bc0f7501f036f0b03a2a49

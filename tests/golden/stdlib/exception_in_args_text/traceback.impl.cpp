@@ -68,35 +68,6 @@ SNK_SMALL str _safe_str(BaseException* exc)
 
 namespace snk::traceback {
 
-// L209: def format_exception_only(exc: BaseException | None, /) -> list[str]:
-// Format the exception part of a traceback.
-//
-// The return value is a list of strings, each ending in a newline.
-//
-// The list contains the exception's message, which is
-// normally a single string; however, for :exc:`SyntaxError` exceptions, it
-// contains several lines that (when printed) display detailed information
-// about where the syntax error occurred. Following the message, the list
-// contains the exception's ``__notes__``.
-//
-// When *show_group* is ``True``, and the exception is an instance of
-// :exc:`BaseExceptionGroup`, the nested exceptions are included as
-// well, recursively, with indentation relative to their nesting depth.
-//
-// Snakehead: an exception, not its class; no show_group, and no SyntaxError details.
-SNK_SMALL list<str> format_exception_only(BaseException* exc)
-{
-    SNK_LIB_FRAME(list<str>);
-
-    // L228: return _exception_only(exc)
-    list<str> _exception_only_1 = traceback::_exception_only(exc);  SNK_CHECK(228);
-    return _exception_only_1;
-}
-
-}  // namespace snk::traceback
-
-namespace snk::traceback {
-
 // L231: def _exception_only(exc: BaseException | None) -> list[str]:
 // TracebackException.format_exception_only: the last line, then the notes, a line each.
 list<str> _exception_only(BaseException* exc)

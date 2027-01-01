@@ -154,7 +154,7 @@ struct Context {
     // address here: every count then looks at the limit (detail::count_slow()).
     snakehead::gc::detail::ThreadAtomic<std::uintptr_t> stack_low;
     Fatal stopped;         // a fatal error stopped script code (until restart())
-    std::uint64_t allocations;   // objects allocated so far (host_call compares it)
+    std::uint64_t allocations;   // objects allocated so far, with the mini collector (detail::allocation_mark())
     // Host functions under way, called from script code (host_call): a raise inside one, with no host
     // entry of its own, has nothing that tests for it, and a fatal error does not jump over its frames.
     std::uint64_t host_calls;
@@ -507,16 +507,28 @@ SNAKEHEAD_INLINE decltype(auto) host_call_allocating(F&& f, A&&... a)
     }
 }
 
+namespace detail {
+// A number that an allocation changes: how many objects or bytes there were so far.
+SNAKEHEAD_INLINE std::uint64_t allocation_mark()
+{
+#if defined(SNAKEHEAD_GC_MINI)
+    return ctx().allocations;
+#else
+    return snakehead::gc::detail::allocated(snakehead::gc::current_heap().state);
+#endif
+}
+}  // namespace detail
+
 template <class F, class... A>
 SNAKEHEAD_INLINE decltype(auto) host_call(F&& f, A&&... a)
 {
     Context& c = ctx();
-    const std::uint64_t allocations = c.allocations;
+    const std::uint64_t allocations = detail::allocation_mark();
     ++c.host_calls;
     if constexpr (std::is_void_v<std::invoke_result_t<F, A...>>) {
         if (!c.host_fault) [[likely]]
             f(std::forward<A>(a)...);
-        if (c.allocations != allocations && !c.host_fault) [[unlikely]]
+        if (detail::allocation_mark() != allocations && !c.host_fault) [[unlikely]]
             detail::host_allocated();
         detail::host_returned(c);
     } else if constexpr (!std::is_reference_v<std::invoke_result_t<F, A...>>) {
@@ -525,13 +537,13 @@ SNAKEHEAD_INLINE decltype(auto) host_call(F&& f, A&&... a)
             return std::invoke_result_t<F, A...>{};
         }
         auto result = f(std::forward<A>(a)...);
-        if (c.allocations != allocations && !c.host_fault) [[unlikely]]
+        if (detail::allocation_mark() != allocations && !c.host_fault) [[unlikely]]
             detail::host_allocated();
         detail::host_returned(c);
         return result;
     } else {
         decltype(auto) result = f(std::forward<A>(a)...);
-        if (c.allocations != allocations && !c.host_fault) [[unlikely]]
+        if (detail::allocation_mark() != allocations && !c.host_fault) [[unlikely]]
             detail::host_allocated();
         detail::host_returned(c);
         return result;

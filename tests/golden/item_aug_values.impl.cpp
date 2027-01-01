@@ -34,42 +34,22 @@ void main()
     list<Int> xs{1, 2, 3};
     xs.set_unchecked(0, 10);
     xs.set(-1, xs[-1] + 5);
-    // L11: for i in range(len(xs)):
-    //          xs[i] *= 2
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(xs);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(xs, i_from_1, i_to_1, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_GC_WITH(xs, i_from_1, i_to_1, i_range_1, i_big_1); SNK_POLL(11);
-            xs.set_unchecked(i_big_1.value(), xs.unchecked(i_big_1.value()) * 2);
-        }
-                SNK_GC_WITH(xs, i_from_1, i_to_1);
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {
-                    SNK_GC_WITH(xs, i_from_1, i_to_1); SNK_POLL(11);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC_WITH(xs, i_from_1, i_to_1);
-                xs.set_unchecked(i, xs.unchecked(i) * 2);
-            }
+    for (std::int64_t i = 0; i < py::len(xs).value(); ) {  SNK_GC_WITH(xs); SNK_POLL(11);
+        const std::int64_t i_end_1 = py::range_block_end(i, py::len(xs).value(), 1);
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(xs);
+            xs.set_unchecked(i, xs.unchecked(i) * 2);
         }
     }
     list<Int> inner{1, 2};
     list<list<Int>> ll{inner, list<Int>{3}};
     // L15: ll[0] += [9]
     list<Int> old_1 = ll.unchecked(0);
-    old_1 += list<Int>{9};  SNK_GC_WITH(xs, i_from_1, i_to_1, inner, ll, old_1);
+    old_1 += list<Int>{9};  SNK_GC_WITH(xs, inner, ll, old_1);
     ll.set_unchecked(0, old_1);
     SNK_REQUIRE(ll.put(1, list<Int>{7, 8}), 16);
     // L17: ll[0] *= 2
     list<Int> old_2 = ll.unchecked(0);
-    old_2 *= 2;  SNK_CHECK(17); SNK_GC_WITH(xs, i_from_1, i_to_1, inner, ll, old_1, old_2);
+    old_2 *= 2;  SNK_CHECK(17); SNK_GC_WITH(xs, inner, ll, old_1, old_2);
     ll.set_unchecked(0, old_2);
             SNK_ROOTS(xs, inner, (list<double>) fs, (dict<str, Int>) d, (dict<str, set<str>>) tags,
                     (set<str>) alias, (set<str>) old_4, (bytearray) b, (list<str>) ss);

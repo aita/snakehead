@@ -187,8 +187,8 @@ void main()
     bool snk_u_8 = py::py_eq(xs, list<double>{nan_9, 1.0});  SNK_GC();
     bool snk_u_9 = py::py_eq(list<double>{1.0, 2.0}, list<double>{1.0, 2.0});  SNK_GC();
     double nan_10 = nan_tuples_by_value::nan();  SNK_CHECK(34);
-    bool snk_u_10 = xs.contains(nan_10);  SNK_GC();
-    bool snk_u_11 = xs.contains(1.0);  SNK_GC();
+    bool snk_u_10 = xs.contains(nan_10);
+    bool snk_u_11 = xs.contains(1.0);
     double nan_11 = nan_tuples_by_value::nan();  SNK_CHECK(34);
     py::print(snk_u_8, snk_u_9, snk_u_10, snk_u_11, xs.count(nan_11));
             SNK_DROP(xs); SNK_CHECK_GC(34);

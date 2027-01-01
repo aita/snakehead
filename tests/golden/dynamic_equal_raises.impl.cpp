@@ -368,7 +368,7 @@ void main()
                     (Any) tmp_4, (Any) held48, (Any) tmp_5, (Any) held49, (Any) tmp_6, (Any) held50,
                     (Any) tmp_7, (Any) held53, (Any) tmp_8, (Any) held54, (Any) tmp_9, (Any) held55,
                     (Any) tmp_10, (Any) held56, (Any) tmp_11, (Any) held58_2, (Any) tmp_12,
-                    (Any) tried_1, (Any) tmp_13, (Any) tried_2, (py::shadow::ErasedWide) held);
+                    (Any) tried_1, (Any) tmp_13, (Any) in_set, (Any) in_dict);
     // L45: print(
     //          tried(lambda: a.index(e)),
     //          tried(lambda: a.count(e)),
@@ -474,7 +474,8 @@ void main()
             return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_13); SNK_CHECK_GC(62);
-    Any tried_2 = dynamic_equal_raises::tried(tmp_13);  SNK_KEEP(tried_2); SNK_CHECK(62);
+    Any in_set = dynamic_equal_raises::tried(tmp_13);  SNK_KEEP(in_set); SNK_CHECK(62);
+    // L62: in_set, in_dict = tried(lambda: len({deep})), tried(lambda: len({deep: 1}))
     Any tmp_14 = py::dyn::function(fn<Any()>(lambda_closure_16{deep}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0};
@@ -484,9 +485,7 @@ void main()
             SNK_DROP(held53, held54, held55, held56, held58_2, tmp_1, tmp_10, tmp_11);
             SNK_DROP(tmp_12, tmp_13, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7);
             SNK_DROP(tmp_8, tmp_9, tried_1); SNK_CHECK(62); SNK_GC_WITH(tmp_14);
-    Any tried_3 = dynamic_equal_raises::tried(tmp_14);  SNK_CHECK(62);
-    auto held = std::pair<Any, Any>{tried_2, tried_3};  SNK_KEEP(held); SNK_DROP(tried_2);
-    auto& [in_set, in_dict] = held;
+    Any in_dict = dynamic_equal_raises::tried(tmp_14);  SNK_KEEP(in_dict); SNK_CHECK(62);
     // L63: print(
     //          in_set == 1 or in_set == "RecursionError",
     //          in_dict == 1 or in_dict == "RecursionError",
@@ -499,6 +498,7 @@ void main()
         or_1 =
                 tmp_16;
     }
+            SNK_DROP(in_set);
     bool tmp_17 = py::dyn::eq(in_dict, py::box(Int(1)));  SNK_CHECK_GC(65);
     bool or_2 =
             tmp_17;
@@ -507,6 +507,7 @@ void main()
         or_2 =
                 tmp_18;
     }
+            SNK_DROP(in_dict);
     py::print(or_1, or_2);  SNK_GC();
 }
 

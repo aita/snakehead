@@ -28,26 +28,26 @@ file dynamic_iterator_any.cppm dynamic_iterator_any.py
 1257 123 print([first_or(x) for x in [iter([1, 2]), iter("ab"), zip([1], [2])]])
 1293 125 print([first_or(k) for _ in range(6)])
 1350 23 print(total(iter([1])))
-1357 24 print(total(iter([1, 2])), first(iter("ab")), first(iter((1, "x"))))
-1378 26 print(first(a), first(a), next(a))
-1392 29 first(reversed([1, 2])),
-1399 30 first(iter({1: 2})),
-1406 31 first(map(str, [1])),
-1420 32 first(zip([1], "a")),
-1427 55 r = Reader(g)
-1434 57 print(some(iter([1, 2])), some())
-1441 60 print(x, first(b))
-1448 61 print(first(b) if False else list(b))
-1455 63 first(iter([0][:0]))
-1462 73 print(next(back(c)), next(c), list(back(c)))
-1504 112 print(first_or(u), u.n, two(u), u.n, first_or(u))
-1525 113 print(two(None), two(iter([])), two(iter({1, 2})))
-1539 115 print(first_or(b))
-1546 117 first_or(b)
-1553 120 print(first_or(b))
-1560 122 print([two(x) for x in xs])
-1567 123 print([first_or(x) for x in [iter([1, 2]), iter("ab"), zip([1], [2])]])
-1574 125 print([first_or(k) for _ in range(6)])
+1358 24 print(total(iter([1, 2])), first(iter("ab")), first(iter((1, "x"))))
+1382 26 print(first(a), first(a), next(a))
+1398 29 first(reversed([1, 2])),
+1406 30 first(iter({1: 2})),
+1414 31 first(map(str, [1])),
+1430 32 first(zip([1], "a")),
+1438 55 r = Reader(g)
+1446 57 print(some(iter([1, 2])), some())
+1454 60 print(x, first(b))
+1462 61 print(first(b) if False else list(b))
+1470 63 first(iter([0][:0]))
+1478 73 print(next(back(c)), next(c), list(back(c)))
+1526 112 print(first_or(u), u.n, two(u), u.n, first_or(u))
+1550 113 print(two(None), two(iter([])), two(iter({1, 2})))
+1566 115 print(first_or(b))
+1574 117 first_or(b)
+1582 120 print(first_or(b))
+1590 122 print([two(x) for x in xs])
+1598 123 print([first_or(x) for x in [iter([1, 2]), iter("ab"), zip([1], [2])]])
+1606 125 print([first_or(k) for _ in range(6)])
 file dynamic_iterator_any.impl.cpp dynamic_iterator_any.py
 26 41 def __init__(self, lines: Iterator[Any]) -> None:
 30 42 self.lines = lines

@@ -243,18 +243,20 @@ void lambda_closure_0::operator()(Int v)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Button>) button_obj, (Int) snk_u, (Int) apply_1, (list<Int>) comp,
-            (fn<Int(Int)>) made1_elt, (list<Int>) from2_elt, (Int) now1_elt, (Int) asked1_elt,
-            (Int) use_1, (Int) use_2, (list<Int>) tmp_1, (Int) tmp_2, (list<Int>) tmp_3,
-            (list<Int>) from3_reduced, (Int) value_1, (Int) total3_reduced,
-            (fn<Int(Int, Int)>) step4_reduced, (list<Int>) from5_reduced, (Int) total4_reduced,
-            (Int) now4_reduced, (list<Int>) comp_2, (fn<bool(Int)>) test6_elt,
-            (list<Int>) from7_elt, (Int) now6_elt, (list<Int>) comp_3, (fn<bool(Int)>) test8_elt,
-            (list<Int>) from9_elt, (Int) now8_elt, (list<Int>) comp_4, (list<Int>) from11_elt,
-            (Int) total10_elt, (Bus*) bus_1, (Log*) log_1, (fn<Int(Int)>) item_1, (Int) snk_u_1,
-            (fn<Int(Int)>) item_2, (Int) snk_u_2, (Int) once_1);
 
-    py::stack<Button> button_obj;  SNK_KEEP(button_obj);
+    py::stack<Button> button_obj;
+            SNK_ROOTS((py::stack<Button>) button_obj, (Int) snk_u, (Int) apply_1, (list<Int>) comp,
+                    (fn<Int(Int)>) made1_elt, (list<Int>) from2_elt, (Int) now1_elt,
+                    (Int) asked1_elt, (Int) use_1, (Int) use_2, (list<Int>) tmp_1, (Int) tmp_2,
+                    (list<Int>) tmp_3, (list<Int>) from3_reduced, (Int) value_1,
+                    (Int) total3_reduced, (fn<Int(Int, Int)>) step4_reduced,
+                    (list<Int>) from5_reduced, (Int) total4_reduced, (Int) now4_reduced,
+                    (list<Int>) comp_2, (fn<bool(Int)>) test6_elt, (list<Int>) from7_elt,
+                    (Int) now6_elt, (list<Int>) comp_3, (fn<bool(Int)>) test8_elt,
+                    (list<Int>) from9_elt, (Int) now8_elt, (list<Int>) comp_4,
+                    (list<Int>) from11_elt, (Int) total10_elt, (Bus*) bus_1, (Log*) log_1,
+                    (fn<Int(Int)>) item_1, (Int) snk_u_1, (fn<Int(Int)>) item_2, (Int) snk_u_2,
+                    (Int) once_1);
 
     infer_method_values::f = py::stored_global<fn<Int(Int)>>(
             py::bind_method(py::init(py::make<Scale>(), 2), &Scale::by));  SNK_GC();
@@ -412,7 +414,7 @@ void snk_h_top()
 
     infer_method_values::b = py::stored_global<Button*>(
             py::init(py::make<Button>(), infer_method_values::one));
-    infer_method_values::b->click(1);  SNK_CHECK(116);
+    infer_method_values::b->click(1);  SNK_CHECK(116); SNK_KEEP(button_obj);
     py::init(button_obj.make(), nullptr)->click(2);  SNK_CHECK_GC(117);
     infer_method_values::b->hook = py::stored<fn<void(Int)>>(infer_method_values::b,
             infer_method_values::two);

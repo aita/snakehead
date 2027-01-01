@@ -1,13 +1,13 @@
 snakehead-sourcemap 1
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+31 144 def repr_(obj, /):
+36 145 return repr(obj)
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-27 144 def repr_(obj, /):
-32 145 return repr(obj)
 file dynamic_early_reads.cppm dynamic_early_reads.py
 25 14 class K:
 61 33 tried(lambda: GIVEN)
-82 35 tried(lambda a: a + a, k)
-89 45 tried(lambda a: a + a, k)
+85 35 tried(lambda a: a + a, k)
+93 45 tried(lambda a: a + a, k)
 file dynamic_early_reads.impl.cpp dynamic_early_reads.py
 24 15 def __init__(self, x):
 26 16 self.x = x
