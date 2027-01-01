@@ -270,7 +270,7 @@ def corpus(snakehead: Path, shvm: Path, out: Path, names: set[str] | None = None
         if "/hosts/" in build or (wanted is not None and sys.version_info[:2] < wanted):
             return 0, 0, 0, said
         image = out / ("corpus_" + name + ".shbc")
-        if "__file__" in src.read_text(encoding="utf-8"):   # (a file beside the image, to a program that was built to be moved)
+        if src.is_file() and "__file__" in src.read_text(encoding="utf-8"):   # (a file beside the image, to a program that was built to be moved)
             shutil.copyfile(src, out / src.name)
         c = subprocess.run([str(snakehead), "build", "--vm", src.name, "-o", str(image)], capture_output=True, text=True,
                            timeout=300, cwd=src.parent)
