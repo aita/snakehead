@@ -571,3 +571,18 @@ That tree has `claude/05-originals-speed` in it, so the images are this branch's
 **The mean is 2.01 of PyPy, and none is behind it.** `chaos` had 5.2 ms right after the merge: the compiler asks for the number of what goes to `math.sqrt` now (`real`), which MIR's JIT refused. A `shvm` whose own part is built by GCC 13 is within 2% on four of them and 7 to 12% slower on `nqueens` and `fannkuch` (one run each).
 
 **are-we-fast-yet** without hints on the same tree, the fastest of three runs, PyPy / MIR: Richards 1.41, DeltaBlue 3.10, Json 1.47, CD 5.41, Havlak 2.45, Bounce 1.14, List 17.9, Permute 10.2, Queens 5.44, Sieve 1.93, Storage 2.04, Towers 20.1, Mandelbrot 1.08, NBody 7.15; the mean 3.59. **None is behind PyPy.** With hints three programs do not compile (`Richards`, `Havlak`, `CD`: lists of typed objects given to dynamic code); the other nine are at 4.40.
+
+## 19. With the inference of `claude/05-infer-reach` (2027-01-01; a trial merge of `060e04891`, not pushed)
+
+The originals, the fastest of four runs by turns; the machine was some 15 to 20% slower than for section 18, PyPy too, so only the columns here compare:
+
+| | this branch | with that inference | PyPy | PyPy / this | PyPy / with it |
+|---|---:|---:|---:|---:|---:|
+| richards | 0.582 | 0.504 | 1.097 | 1.89 | 2.18 |
+| nqueens | 15.185 | 15.215 | 36.137 | 2.38 | 2.38 |
+| fannkuch | 32.033 | 28.967 | 78.185 | 2.44 | 2.70 |
+| nbody | 5.567 | 5.661 | 7.789 | 1.40 | 1.38 |
+| chaos | 2.905 | 1.738 | 7.859 | 2.71 | 4.52 |
+| deltablue | 0.190 | 0.176 | 0.324 | 1.70 | 1.84 |
+
+**The mean is 2.33 of PyPy, where it was 2.03.** `are-we-fast-yet` without hints: 3.77, the least `Mandelbrot` with 1.06 and `Bounce` with 1.08; with hints `Mandelbrot` has 1.02 (two runs). `tests/vm_mir_test.py` passes on that tree.
