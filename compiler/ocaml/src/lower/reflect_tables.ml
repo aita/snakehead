@@ -362,7 +362,7 @@ let class_decls (c : cls) : C.decl list =
     let annotated = if List.exists (fun (k : cls) -> k.dataclass) (c :: strict_ancestors c) then List.map (fun (f : field) -> f.fname) (dc_fields (Option.get (List.find_opt (fun (k : cls) -> k.dataclass) (c :: strict_ancestors c)))) else [] in
     let fields_n, fields_decl = arr "snakehead::MemberRef" (Semantic.Names.join p "fields_") (refs annotated) in
     (* (vars() has none of a standard module's own private fields) *)
-    let shown n = not (Hir.has_ours c n || String.starts_with ~prefix:"_snk_" n) in
+    let shown n = not (Hir.has_ours c n || (String.starts_with ~prefix:"_snk_" n && not (String.starts_with ~prefix:Syntax.Descriptors.cached_prefix n))) in
     let order = List.filter shown (vars_order c) in
     let rec all_fields (k : cls) = (match k.base with Some b when has_table b -> all_fields b | _ -> []) @ List.map (fun (f : field) -> f.fname) k.fields in
     let ordered = List.sort compare order = List.sort compare (List.filter shown (all_fields c)) && List.length (refs order) = List.length order in

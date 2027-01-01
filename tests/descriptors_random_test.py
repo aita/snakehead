@@ -71,6 +71,7 @@ def program(seed: int) -> str:
             if r.random() < 0.3:
                 out += ["        try:", f"            self.{r.choice(NAMES)} = {r.choice(VALUES)}", "        except AttributeError as e:", "            print(e)"]
         out += ["", ""]
+    asks_order = r.random() < 0.3
     asks_dict, deletes = r.random() < 0.5, r.random() < 0.5
     n = lambda: r.choice(NAMES)  # noqa: E731
     fs = []
@@ -78,7 +79,7 @@ def program(seed: int) -> str:
         ops = []
         for _ in range(r.randint(2, 6)):
             x = n()
-            kinds = ["read", "read", "store", "store", "has", "get", "set", "get_named", "set_named"] + ["dict", "in_dict"] * asks_dict + ["delete", "del_named"] * deletes
+            kinds = ["read", "read", "store", "store", "has", "get", "set", "get_named", "set_named"] + ["dict"] * asks_order + ["in_dict", "in_dict"] * asks_dict + ["delete", "del_named"] * deletes
             ops += {
                 "read": [f"    print(tries(lambda: o.{x}))"],
                 "store": ["    try:", f"        o.{x} = {r.choice(VALUES)}", "    except AttributeError as e:", "        print(e)"],

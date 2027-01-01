@@ -822,7 +822,21 @@ others (`dyn_attr_fast` in `runtime/vm/dynamic.inc`; `setattr_of`, `hasattr_of` 
 
 `bench/descriptors/measure.py`, the ns of one turn of a loop, the loop's own included (the best of five runs; x86-64, clang 18, CPython 3.14.6, PyPy 7.3.23):
 
-TABLE
+| | CPython | VM before | VM | C++ before | C++ | PyPy |
+|---|---:|---:|---:|---:|---:|---:|
+| empty loop | 14.3 | 2.0 | 2.0 | 0.9 | 1.0 | 0.5 |
+| read plain | 15.3 | 2.4 | 2.4 | 1.3 | 1.3 | 0.5 |
+| read property | 23.4 | 42.4 | 28.5 | 4.6 | 5.2 | 0.5 |
+| read data | 43.0 | 296.7 | 48.9 | 24.9 | 7.4 | 0.5 |
+| read data, named | 61.1 | 496.6 | 81.4 | 94.6 | 32.6 | 0.5 |
+| read non-data | 42.2 | 808.1 | 50.1 | 139.9 | 6.2 | 0.6 |
+| read non-data, value stored by `__get__` | 22.6 | 653.9 | 32.8 | 176.3 | 6.3 | 0.6 |
+| read non-data, value stored by `obj.x = v` | 22.7 | 674.9 | 33.1 | 164.2 | 5.6 | 0.5 |
+| write plain | 9.6 | 2.2 | 2.2 | 0.9 | 0.9 | 0.5 |
+| write property | 34.1 | 56.4 | 30.5 | 30.2 | 4.0 | 0.5 |
+| write data | 37.0 | 143.3 | 35.2 | 45.8 | 5.0 | 0.5 |
+| write data, named | 66.3 | 291.6 | 68.8 | 110.3 | 49.4 | 0.5 |
+| write non-data | 17.1 | 555.1 | 31.1 | 123.1 | 4.5 | 0.5 |
 
 Still to gain: `self.name` and `getattr(obj, self.name)` of a descriptor that is told its name by `__set_name__`, which is the same for each use
 of the descriptor and so could be a field that is known when compiled; and the flow of types ([flow-types.md](flow-types.md)), which follows no class with a descriptor's
