@@ -426,7 +426,7 @@ let any_box (x : expr) = match base_ty x.ty with
   | TAny when not (!shared_dicts && is_adict x.ty) -> x
   | TList (TTuple _ | TTupleOf _) when not !shared_dicts -> Semantic.Builtin_facts.call (Dyn as_it_is) TAny x.loc [ x ]
   (* (dynamic code that finds it in a dict has the list itself, and changes it by the types of its items) *)
-  | _ when !shared_dicts && (is_adict x.ty || (match base_ty x.ty with TList _ -> true | _ -> false)) -> Semantic.Builtin_facts.call (Dyn "reflist") TAny x.loc [ x ]
+  | _ when !shared_dicts && is_adict x.ty || (!shared_dicts || Hashtbl.length Semantic.Types.dynamic_mods > 0) && (match base_ty x.ty with TList _ -> true | _ -> false) -> Semantic.Builtin_facts.call (Dyn "reflist") TAny x.loc [ x ]
   | _ -> Semantic.Builtin_facts.call AnyBox TAny x.loc [ x ]
 
 (* The key of an operation on a dict of dynamic code where that is a tuple of typed code, of 8 items at most, and the native
