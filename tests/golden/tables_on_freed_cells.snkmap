@@ -8,38 +8,53 @@ file gc.impl.cpp ../../stdlib/gc.py
 53 61 _collect()
 file tables_on_freed_cells.cppm tables_on_freed_cells.py
 file tables_on_freed_cells.impl.cpp tables_on_freed_cells.py
-29 7 def fill(n: int) -> int:
-33 8 total = 0
-34 9 for i in range(n):
-37 10 junk = [7 + i + k for k in range(4 + i % 60)]
-45 11 total += len(junk)
-48 12 return total
-f 30 49 7 fill
-52 15 def tables(n: int) -> tuple[int, int, int]:
-56 16 found = 0
-57 17 held = 0
-58 18 looked = 0
-63 19 for i in range(n):
-66 20 some = {i, i + 1, i + 2}
-67 21 names = {str(i), "x"}
-68 22 by: dict[int, str] = {i: "a", i + 5: "b"}
-70 23 more = set(range(i % 40))
-78 24 found += (i + 1 in some) + ("x" in names) + (i + 5 in by) + (i + 9 in some) + (i + 9 in by)
-81 25 held += len(some) + len(names) + len(by) + len(more)
-85 26 for held_one in (more, some, set(by)):
-91 27 looked += sum([k for k in sorted(held_one)])
-103 28 return found, held, looked
-f 53 104 15 tables
-107 31 def zeros(n: int) -> int:
-112 32 return sum(sum([b for b in bytearray(k)]) for k in range(n))
-f 108 126 31 zeros
-129 35 def main() -> None:
-133 36 for _ in range(3):
-137 37 print(fill(3000))
-139 38 gc.collect()
-141 39 print(tables(300), zeros(300))
-f 130 147 35 main
-150 4 import gc
-154 42 main()
-f 151 155 1 <module>
-159 4 import gc
+31 8 def fill(n: int) -> int:
+35 9 total = 0
+36 10 for i in range(n):
+39 11 junk = [7 + i + k for k in range(4 + i % 60)]
+47 12 total += len(junk)
+50 13 return total
+f 32 51 8 fill
+54 16 def tables(n: int) -> tuple[int, int, int]:
+58 17 found = 0
+59 18 held = 0
+60 19 looked = 0
+65 20 for i in range(n):
+68 21 some = {i, i + 1, i + 2}
+69 22 names = {str(i), "x"}
+70 23 by: dict[int, str] = {i: "a", i + 5: "b"}
+72 24 more = set(range(i % 40))
+80 25 found += (i + 1 in some) + ("x" in names) + (i + 5 in by) + (i + 9 in some) + (i + 9 in by)
+83 26 held += len(some) + len(names) + len(by) + len(more)
+87 27 for held_one in (more, some, set(by)):
+93 28 looked += sum([k for k in sorted(held_one)])
+105 29 return found, held, looked
+f 55 106 16 tables
+109 32 def zeros(n: int) -> int:
+114 33 return sum(sum([b for b in bytearray(k)]) for k in range(n))
+f 110 128 32 zeros
+131 36 def zero_lists(n: int) -> tuple[int, float, int]:
+135 37 ints = 0
+136 38 floats = 0.0
+137 39 nones = 0
+138 40 for i in range(n):
+141 41 size = 60 + i % 180
+142 42 junk = [7 + i + k for k in range(size)]
+151 43 ints += sum([0] * size) + len(junk)
+154 44 floats += sum([0.0] * size, 0.0)
+157 45 none: list[str | None] = [None] * size
+161 46 nones += sum([1 for x in none if x is None])
+170 47 return ints, floats, nones
+f 132 171 36 zero_lists
+174 50 def main() -> None:
+178 51 for _ in range(3):
+182 52 print(fill(3000))
+184 53 gc.collect()
+186 54 print(tables(300), zeros(300))
+191 55 print(zero_lists(600))
+194 56 gc.collect()
+f 175 197 50 main
+200 5 import gc
+204 59 main()
+f 201 205 1 <module>
+209 5 import gc

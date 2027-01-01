@@ -6,11 +6,13 @@
 // does not read like the Python.
 //
 // Sets and dicts made on the cells that dropped lists filled: a new table's unused places are empty
-//         all the same.
+//         all the same, and a
+// list of zeros holds zeros.
 module;
 
 #include <cstdint>
 #include <tuple>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module tables_on_freed_cells;
@@ -26,16 +28,19 @@ using py::Int;
 
 export namespace snk::tables_on_freed_cells {
 
-// L7: def fill(n: int) -> int:
+// L8: def fill(n: int) -> int:
 std::int64_t fill(std::int64_t n);
 
-// L15: def tables(n: int) -> tuple[int, int, int]:
+// L16: def tables(n: int) -> tuple[int, int, int]:
 std::tuple<Int, Int, Int> tables(std::int64_t n);
 
-// L31: def zeros(n: int) -> int:
+// L32: def zeros(n: int) -> int:
 Int zeros(std::int64_t n);
 
-// L35: def main() -> None:
+// L36: def zero_lists(n: int) -> tuple[int, float, int]:
+std::tuple<Int, double, Int> zero_lists(std::int64_t n);
+
+// L50: def main() -> None:
 void main();
 
 // tables_on_freed_cells.py's top, which the initialisation runs.
@@ -45,7 +50,7 @@ void snk_h_top();
 //         of the module (again after one that raised).
 void snk_h_init();
 
-// L4: import gc def fill(n: int) -> int:
+// L5: import gc def fill(n: int) -> int:
 void snk_h_start();
 
 }  // namespace snk::tables_on_freed_cells

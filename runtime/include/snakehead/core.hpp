@@ -426,7 +426,7 @@ namespace detail {
 template <class T>
 inline constexpr std::size_t object_offset = [] {
     // (16: field_align, on 64-bit targets, where a cell is 16-aligned and the header after a vtable pointer at 8 all the same)
-    static_assert(alignof(T) == alignof(Object) || (sizeof(void*) == 8 && alignof(T) == snakehead::gc::alignment),
+    static_assert(alignof(T) == alignof(Object) || (sizeof(void*) == 8 && alignof(T) == 16),
                   "a heap class's fields are at most 8-aligned, as its Object part is (snakehead::gc::Object)");
     return std::is_polymorphic_v<T> ? snakehead::gc::header_after_vtable : std::size_t{0};
 }();
@@ -1389,12 +1389,10 @@ SNAKEHEAD_INLINE void quick_store(H* holder, Place& place, const T& v)
             detail::shade_place<Place>(place);
 #endif
 }
-
-// ... of an object that a field holds
 template <class T, class H, class Place>
-SNAKEHEAD_INLINE void quick_store(const snakehead::gc::Ref<H>& holder, Place& place, const T& v)
+SNAKEHEAD_INLINE void quick_store(const snakehead::gc::Ref<H>& holder, Place& place, const T& v)   // (as stored(), below)
 {
-    quick_store<T>(holder.get(), place, v);
+    quick_store<T>(static_cast<H*>(holder), place, v);
 }
 
 // (the holder read from a field that is a member<H>, which converts to the pointer: match self.x.e, a case of
@@ -2107,10 +2105,10 @@ public:
     T& in_place(std::size_t i) { return data_[i]; }
     T& back() { return data_[size() - 1]; }
 
-    void reserve(std::size_t n)
+    void reserve(std::size_t n, bool zeroed = false)
     {
         if (n > capacity())
-            grow(n);
+            grow(n, zeroed);
     }
     // ... for elements that assign() or push_back() writes: what is past them is not 0, as assign_zero() has it
     void reserve_unfilled(std::size_t n)
@@ -2280,18 +2278,13 @@ public:
         write_size(n);
     }
 
-    // n elements v of a list just made with room for them (list<T>::with_room): their place in its own cell is all 0, a block of
-    // their own what its memory was before
+    // n elements v of a list just made with room for them (list<T>::with_room(n, true)), whose place is all 0
     SNAKEHEAD_INLINE void fill_new(std::size_t n, const T& v)
     {
         if constexpr (std::is_trivially_copyable_v<T> && (sizeof(T) == 8 || sizeof(T) == 16)) {
             std::uint64_t words[sizeof(T) / 8];
             std::memcpy(words, static_cast<const void*>(&v), sizeof(T));
             if ((words[0] | words[sizeof(T) / 8 - 1]) == 0) {
-#if !defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_GC_STORE_ENTRY)
-                if (buffer_ != nullptr)
-                    std::memset(static_cast<void*>(data_), 0, n * sizeof(T));
-#endif
                 write_size(n);
                 return;
             }

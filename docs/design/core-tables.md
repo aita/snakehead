@@ -87,6 +87,8 @@ entries, `front`), which pays for the 16 bytes:
 | 32-bit | 56 | 56 | 64, then 64 (steps of 16) | the same |
 | Cortex-M0+, M4 (the mini collector) | 56 | 56 | 56, then 56 (steps of 8) | the same |
 
+(Measured with cells in steps of 16; they are in steps of 8 now, [short-lived.md](short-lived.md), 14.)
+
 So an empty dict on a board pays nothing for the first index. Without the first index it could be 40 bytes there, and a dict that is not empty would take a block of 32 bytes or more besides: one form for every target is
 kept. (These are sizes the compilers give for the layout; the trial's own object had wider counts.)
 

@@ -189,7 +189,7 @@ TEST(gc_allocates_zeroed_aligned_cells)
         CHECK(zero);
         std::memset(cells[i], 0xab, sizes[i]);  /* dirty it: a reused cell must come back zeroed */
         /* (a small object counts as its cell) */
-        total += sizes[i] <= snakehead::gc::small_max ? (sizes[i] + snakehead::gc::alignment - 1) / snakehead::gc::alignment * snakehead::gc::alignment : sizes[i];
+        total += sizes[i] <= snakehead::gc::small_max ? (snakehead::gc::class_of(sizes[i]) + 1) * snakehead::gc::alignment : sizes[i];
     }
     CHECK_EQ(snakehead::gc::allocated_bytes() - before, total);
     for (std::size_t i = 0; i < sizeof sizes / sizeof sizes[0]; ++i)
@@ -684,15 +684,15 @@ const Type Dropped::info{sizeof(Dropped), &trace_dropped, &count_dropped, true, 
 constexpr std::size_t many_dropped = 10000;
 
 /* many_dropped dropped generators, each holding a node, then garbage enough for a mark to be
- * due (at least 1 MiB allocated). */
+ * due (a small heap waits for 8 MiB). */
 void drop_many() noexcept
 {
+    const std::uint64_t before = snakehead::gc::allocated_bytes();
     for (std::size_t i = 0; i < many_dropped; ++i) {
         Dropped *d = make<Dropped>();
         d->held = make<Node>();
     }
-    /* (more than 8 MiB, which a small heap waits for before a mark) */
-    for (std::size_t i = 0; i < 300000; ++i)
+    while (snakehead::gc::allocated_bytes() - before < (std::uint64_t{9} << 20))
         (void)make<Node>();
 }
 

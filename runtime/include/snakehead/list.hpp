@@ -383,7 +383,8 @@ public:
             o_->items.push_back_unshared(x);
     }
     // A new list with room for n items, which a short one has in its own cell (HeapVec::start_inside)
-    static list with_room(std::size_t n)
+    // (`zeroed`: the place of the items is all 0, for fill_new())
+    static list with_room(std::size_t n, [[maybe_unused]] bool zeroed = false)
     {
 #if defined(SNAKEHEAD_ITEMS_INSIDE)
         using Item = typename Slot::type;
@@ -395,7 +396,7 @@ public:
             }
 #endif
         list out;
-        out.o_->items.reserve(n);
+        out.o_->items.reserve(n, zeroed);
         return out;
     }
 
@@ -1642,7 +1643,7 @@ public:
         std::uint64_t count;
         if (!checked_repeat(1, n, times, count)) [[unlikely]]
             return unfilled<list>();
-        list out = with_room(static_cast<std::size_t>(count));
+        list out = with_room(static_cast<std::size_t>(count), true);
         if (count != 0)
             out.o_->items.fill_new(static_cast<std::size_t>(count), x);
         return out;
@@ -1664,7 +1665,7 @@ public:
         const std::int64_t count = n.is_small() ? std::min(n.value(), most) : Int(0) < n ? most : 0;
         if (count <= 0)
             return list();
-        list out = with_room(static_cast<std::size_t>(count));
+        list out = with_room(static_cast<std::size_t>(count), true);
         out.o_->items.fill_new(static_cast<std::size_t>(count), x);
         return out;
     }

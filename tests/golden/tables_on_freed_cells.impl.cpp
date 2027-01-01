@@ -6,11 +6,13 @@
 // does not read like the Python.
 //
 // Sets and dicts made on the cells that dropped lists filled: a new table's unused places are empty
-//         all the same.
+//         all the same, and a
+// list of zeros holds zeros.
 module;
 
 #include <cstdint>
 #include <tuple>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module tables_on_freed_cells;
@@ -21,21 +23,21 @@ import gc;
 namespace snk::tables_on_freed_cells {
 
 namespace py = snakehead;
-using py::Int, py::bytearray, py::dict, py::list, py::set, py::str;
+using py::Int, py::Optional, py::bytearray, py::dict, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "tables_on_freed_cells.py";
 
-// L7: def fill(n: int) -> int:
+// L8: def fill(n: int) -> int:
 std::int64_t fill(std::int64_t n)
 {
-    SNK_DEF("fill", 7, std::int64_t);
+    SNK_DEF("fill", 8, std::int64_t);
 
     std::int64_t total = 0;
-    for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(9);
+    for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(10);
         const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             list<Int> comp = list<Int>::to_fill();
-            for (std::int64_t k = 0; k < 4 + py::mod64(i, 60); ) {  SNK_GC_WITH(comp); SNK_POLL(10);
+            for (std::int64_t k = 0; k < 4 + py::mod64(i, 60); ) {  SNK_GC_WITH(comp); SNK_POLL(11);
                 const std::int64_t k_end_1 = py::range_block_end(k, 4 + py::mod64(i, 60), 1);
                 for (; k < k_end_1; k++) {  SNK_GC_WITH(comp);
                     comp.append(py::small(7 + i + k));
@@ -48,10 +50,10 @@ std::int64_t fill(std::int64_t n)
     return total;
 }
 
-// L15: def tables(n: int) -> tuple[int, int, int]:
+// L16: def tables(n: int) -> tuple[int, int, int]:
 std::tuple<Int, Int, Int> tables(std::int64_t n)
 {
-    SNK_DEF("tables", 15, std::tuple<Int, Int, Int>);
+    SNK_DEF("tables", 16, std::tuple<Int, Int, Int>);
 
     std::int64_t found = 0;
     std::int64_t held = 0;
@@ -60,15 +62,15 @@ std::tuple<Int, Int, Int> tables(std::int64_t n)
                     (set<Int>) comp, (set<Int>) more, (set<Int>) tmp_1,
                     (py::shadow::ErasedWide) held_2, (set<Int>) held_one, (Int) sum_of_comp,
                     (py::shadow::ErasedWide) held_3, (Int) k);
-    for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(19);
+    for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(20);
         const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             set<Int> some = set<Int>{i, i + 1, i + 2};  SNK_KEEP(some);
             set<str> names = set<str>{py::to_str(Int(i)), "x"};  SNK_KEEP(names);
             dict<Int, str> by = dict<Int, str>{{i, "a"}, {i + 5, "b"}};  SNK_KEEP(by);
-            // L23: more = set(range(i % 40))
+            // L24: more = set(range(i % 40))
             set<Int> comp;  SNK_KEEP(comp);
-            for (std::int64_t elt = 0; elt < py::mod64(i, 40); ) {  SNK_GC_POLL(23);
+            for (std::int64_t elt = 0; elt < py::mod64(i, 40); ) {  SNK_GC_POLL(24);
                 const std::int64_t elt_end_1 = py::range_block_end(elt, py::mod64(i, 40), 1);
                 for (; elt < elt_end_1; elt++) {  SNK_GC();
                     comp.add(elt);
@@ -80,18 +82,18 @@ std::tuple<Int, Int, Int> tables(std::int64_t n)
                     Int(by.contains(i + 9)).value();
             held += py::len(some).value() + py::len(names).value() + py::len(by).value() +
                     py::len(more).value();  SNK_DROP(names);
-            // L26: for held_one in (more, some, set(by)):
+            // L27: for held_one in (more, some, set(by)):
             //          looked += sum([k for k in sorted(held_one)])
             set<Int> tmp_1 = py::set_of_keys(by.keys_view().list());
-                    SNK_KEEP(tmp_1); SNK_DROP(by); SNK_CHECK(26);
+                    SNK_KEEP(tmp_1); SNK_DROP(by); SNK_CHECK(27);
             {
                 auto&& held_2 = list<set<Int>>{more, some, tmp_1};  SNK_KEEP(held_2);
-                for (set<Int> held_one : held_2) {  SNK_KEEP(held_one); SNK_GC_POLL(26);
-                    // L27: looked += sum([k for k in sorted(held_one)])
+                for (set<Int> held_one : held_2) {  SNK_KEEP(held_one); SNK_GC_POLL(27);
+                    // L28: looked += sum([k for k in sorted(held_one)])
                     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
                     {
                         auto&& held_3 = held_one.sorted();  SNK_KEEP(held_3);
-                        for (Int k : held_3) {  SNK_KEEP(k); SNK_GC_POLL(27);
+                        for (Int k : held_3) {  SNK_KEEP(k); SNK_GC_POLL(28);
                             sum_of_comp = py::own::add<1>(sum_of_comp, k);  SNK_KEEP(sum_of_comp);
                         }
                     }
@@ -103,19 +105,19 @@ std::tuple<Int, Int, Int> tables(std::int64_t n)
     return {found, held, looked};
 }
 
-// L31: def zeros(n: int) -> int:
+// L32: def zeros(n: int) -> int:
 Int zeros(std::int64_t n)
 {
-    SNK_DEF("zeros", 31, Int);
+    SNK_DEF("zeros", 32, Int);
 
-    // L32: return sum(sum([b for b in bytearray(k)]) for k in range(n))
+    // L33: return sum(sum([b for b in bytearray(k)]) for k in range(n))
     Int sum_of_comp = 0;  SNK_ROOTS(sum_of_comp, (Int) sum_of_comp_2, (bytearray) tmp_1, (Int) b);
-    for (std::int64_t k = 0; k < n; ) {  SNK_GC_POLL(32);
+    for (std::int64_t k = 0; k < n; ) {  SNK_GC_POLL(33);
         const std::int64_t k_end_1 = py::range_block_end(k, n, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
             Int sum_of_comp_2 = 0;  SNK_KEEP(sum_of_comp_2);
-            bytearray tmp_1 = bytearray::of_count(k);  SNK_KEEP(tmp_1); SNK_CHECK(32);
-            for (Int b : tmp_1) {  SNK_KEEP(b); SNK_GC_POLL(32);
+            bytearray tmp_1 = bytearray::of_count(k);  SNK_KEEP(tmp_1); SNK_CHECK(33);
+            for (Int b : tmp_1) {  SNK_KEEP(b); SNK_GC_POLL(33);
                 sum_of_comp_2 = py::own::add<1>(sum_of_comp_2, b);  SNK_KEEP(sum_of_comp_2);
             }
                     SNK_DROP(tmp_1);
@@ -125,23 +127,71 @@ Int zeros(std::int64_t n)
     return sum_of_comp;
 }
 
-// L35: def main() -> None:
+// L36: def zero_lists(n: int) -> tuple[int, float, int]:
+std::tuple<Int, double, Int> zero_lists(std::int64_t n)
+{
+    SNK_DEF("zero_lists", 36, std::tuple<Int, double, Int>);
+
+    Int ints = 0;
+    double floats = 0.0;
+    Int nones = 0;  SNK_ROOTS(ints, nones, (list<Int>) comp, (list<Int>) junk, (list<Int>) value_1);
+    for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(40);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            std::int64_t size = 60 + py::mod64(i, 180);
+            list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
+            for (std::int64_t k = 0; k < size; ) {  SNK_GC_POLL(42);
+                const std::int64_t k_end_1 = py::range_block_end(k, size, 1);
+                for (; k < k_end_1; k++) {  SNK_GC();
+                    comp.append(py::small(7 + i + k));
+                }
+            }
+            list<Int> junk = comp;  SNK_KEEP(junk); SNK_DROP(comp);
+            // L43: ints += sum([0] * size) + len(junk)
+            list<Int> value_1 = list<Int>::filled(size, 0);  SNK_KEEP(value_1); SNK_CHECK(43);
+            ints += py::list_sum(value_1) + py::len(junk);  SNK_KEEP(ints); SNK_DROP(junk, value_1);
+            // L44: floats += sum([0.0] * size, 0.0)
+            list<double> value_2 = list<double>::filled(size, 0.0);  SNK_CHECK(44);
+            floats += py::list_fsum(value_2, 0.0);
+            // L45: none: list[str | None] = [None] * size
+            list<Optional<str>> value_3 = list<Optional<str>>::filled(size,
+                    Optional<str>{py::nothing});  SNK_CHECK(45);
+            list<Optional<str>> none = value_3;
+            // L46: nones += sum([1 for x in none if x is None])
+            std::int64_t sum_of_comp = 0;
+            for (Optional<str> x : none) {  SNK_POLL(46);
+                if (x == py::none) {
+                    sum_of_comp += 1;
+                }
+            }
+            nones += sum_of_comp;  SNK_KEEP(nones);
+        }
+    }
+    return {ints, floats, nones};
+}
+
+// L50: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 35, void);  SNK_ROOTS((std::tuple<Int, Int, Int>) tables_1);
+    SNK_DEF("main", 50, void);  SNK_ROOTS((std::tuple<Int, Int, Int>) tables_1);
 
-    for (std::int64_t _ = 0; _ < 3; ) {  SNK_GC_POLL(36);
+    for (std::int64_t _ = 0; _ < 3; ) {  SNK_GC_POLL(51);
         const std::int64_t _end_1 = py::range_block_end(_, 3, 1);
         for (; _ < _end_1; _++) {  SNK_GC();
-            // L37: print(fill(3000))
-            std::int64_t fill_1 = tables_on_freed_cells::fill(3000);  SNK_CHECK(37);
-            py::print(fill_1);  SNK_CHECK(37);
-            ::snk::gc::collect(2);  SNK_CHECK(38);
-            // L39: print(tables(300), zeros(300))
+            // L52: print(fill(3000))
+            std::int64_t fill_1 = tables_on_freed_cells::fill(3000);  SNK_CHECK(52);
+            py::print(fill_1);  SNK_CHECK(52);
+            ::snk::gc::collect(2);  SNK_CHECK(53);
+            // L54: print(tables(300), zeros(300))
             std::tuple<Int, Int, Int> tables_1 = tables_on_freed_cells::tables(300);
-                    SNK_KEEP(tables_1); SNK_CHECK(39);
-            Int zeros_1 = tables_on_freed_cells::zeros(300);  SNK_CHECK(39);
-            py::print(tables_1, zeros_1);  SNK_DROP(tables_1); SNK_CHECK(39);
+                    SNK_KEEP(tables_1); SNK_CHECK(54);
+            Int zeros_1 = tables_on_freed_cells::zeros(300);  SNK_CHECK(54);
+            py::print(tables_1, zeros_1);  SNK_DROP(tables_1); SNK_CHECK(54);
+            // L55: print(zero_lists(600))
+            std::tuple<Int, double, Int> zero_lists_1 = tables_on_freed_cells::zero_lists(600);
+                    SNK_CHECK(55);
+            py::print(zero_lists_1);  SNK_CHECK(55);
+            ::snk::gc::collect(2);  SNK_CHECK(56);
         }
     }
 }
@@ -151,7 +201,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    tables_on_freed_cells::main();  SNK_CHECK_GC(42);
+    tables_on_freed_cells::main();  SNK_CHECK_GC(59);
 }
 
 // The module's initialisation (tables_on_freed_cells.py's top): it runs once, at the first import
@@ -169,12 +219,12 @@ void snk_h_init()
     }
 }
 
-// L4: import gc def fill(n: int) -> int:
+// L5: import gc def fill(n: int) -> int:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    tables_on_freed_cells::snk_h_init();  SNK_CHECK(4);
+    tables_on_freed_cells::snk_h_init();  SNK_CHECK(5);
 }
 
 }  // namespace snk::tables_on_freed_cells
