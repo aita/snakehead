@@ -17,10 +17,26 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 |---|---|---|
 | `snakehead check`、`build`、`run` | 命令 | 結果が人の読む文。道具は文を読み解くことになる |
 | `snakehead.build` | 作り方を書く Python のファイル | 命令が読むもので、外から呼べない |
-| [hir-json.md](hir-json.md) | 型付きの木を全部 | コンパイラと一緒に変わる |
-| [plugins.md](plugins.md) (提案) | 検査と書き換えを足す | コンパイラが利用者のコードを呼ぶ、逆の向き |
+| [hir-json.md](hir-json.md) (`snakehead emit hir`) | 型付きの木を全部 | コンパイラと一緒に変わる |
+| [plugins.md](plugins.md) | 検査と書き換えを足す。検査は `claude/05-check-plugins` で実装済み | コンパイラが利用者のコードを呼ぶ、逆の向き |
 | `backend.md` の B (`claude/exp-mir`) | MIR を文、C、Python の API で受ける計画 (B1、B3) | 文とコマンドの試作だけがある |
 | `embedded-repl.md` の R1 **[決定]** (`claude/05-embed-repl-design`) | フロントエンドは別プロセスの `snakehead` | REPL のためだけのやり取り |
+
+### プラグインと HIR の JSON との関係
+
+三つは置き換えではなく、向きと約束が違う。
+
+| | 誰が誰を呼ぶか | 見えるもの | 約束 |
+|---|---|---|---|
+| **検査プラグイン** (`snakehead.plugin`) | コンパイラが、プロジェクトのコードを呼ぶ | モジュール一つの木と型 | 木に版がある (今は 1) |
+| **コンパイラの API** (この文書) | プログラムが、コンパイラを呼ぶ | 診断、型、作ったもの、同じ木 | API に版を付ける |
+| **HIR の JSON** | 外の道具が、文を読む | 検査した後のプログラム全部 | 版は一つの番号で、どんな変更でも上がる。コンパイラが読むのは自分の版だけ |
+
+- **木は新しく作らない。** `s.tree("app.py")` は、プラグインの `plugin.Module` と同じものを返す。名前は CPython の `ast` と同じ。検査プラグインとして書いた関数を、API の側からもそのまま呼べる。
+- **診断も一つの形にする。** プラグインの報告 (場所、文、タグ) は、`check()` の `diagnostics` に、コンパイラ自身のものと並んで入る。`# snakehead: ignore[...]` も同じに効く。
+- **プラグインは、`Session` に名前を渡したときだけ動く** (`Session(plugins=[...])`)。プラグインは利用者の権限で動くプログラムなので、ソースのコメントからは動き出さない、という今の規則のまま。
+- **HIR は API の型にしない。** `emit("hir")` は、`snakehead emit hir` と同じ文をそのまま渡すだけ。木で足りないもの (外の後段、解析の結果) が要る道具のためで、版を自分で確かめてもらう。外から HIR を入れること (`-X from-hir`) は API に入れない。型の合わない木が GC を壊しうるため ([dialects-plan.md](dialects-plan.md) 6 節)。
+- **プロセスとのやり取り**: プラグインは「コンパイラが親で、プラグインが子」、`snakehead server` は「道具が親で、コンパイラが子」。同じ JSON の書き方と木の形を使い、二つ目の書式は作らない。
 
 ## 3. `snakehead.compiler` (Python)
 
@@ -46,7 +62,8 @@ with compiler.Session(mode="snakehead") as s:
 | `check()` | 診断の一覧。位置、種類、タグ、直し方 | 編集ツール、CI |
 | `build()` | 実行ファイル、VM のイメージ、ライブラリ | ビルドの道具 |
 | `type_at()`、`definition_of()` | 型と定義の場所 | 言語サーバー |
-| `emit("cpp" \| "hir" \| "mir")` | 中の形を文で出す。**中身は約束しない** | 調べる道具 |
+| `tree(path)` | 型の付いた構文木。検査プラグインと同じもの | 調べる道具、変換の道具 |
+| `emit("cpp" \| "hir" \| "mir")` | 中の形を文で出す。**中身は約束しない** | 調べる道具、外の後段 |
 
 - **ソースの間違いは例外にしない。** `diagnostics` に入れて返す。例外は、ファイルがない、コンパイラが壊れた、など。
 - CPython からも、Snakehead で作ったプログラムからも使える。どちらも、その機械に `snakehead` があることが要る。
@@ -101,7 +118,7 @@ program.run("blur", (h, w), source, target)
 | **2** | 最初は別プロセスか | (a) はい、(b) コンパイラが Python になるのを待つ | **(a)**。API の形は同じで、後から替えられる |
 | **3** | 製品の中で使えるか | (a) kernel だけ、書いたときに、(b) 全部、(c) 使えない | **(a)** |
 | **4** | 互換の約束 | (a) 1.0 までは変わってよい。版の番号を付ける、(b) 最初から約束 | **(a)**。[dialects-plan.md](dialects-plan.md) の H1 と同じ |
-| **5** | 版 | (a) A1 を 0.7 か後、ほかは kernel と一緒、(b) 0.6 | **(a)**。0.6 は一杯 |
+| **5** | 版 | (a) A1 を 0.7 か後、ほかは kernel と一緒、(b) 0.6 | **(a)**。0.6 は一杯。版の計画 (`claude/05-language-modes`) の担当と合わせてから決める |
 
 ## 8. 確かめていないこと
 
