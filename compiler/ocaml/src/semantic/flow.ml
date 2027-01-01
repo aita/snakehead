@@ -4328,6 +4328,8 @@ and class_def ctx (st : A.stmt) (c : A.classdef) =
     k.mro <- [ cid ];
     Hashtbl.iter (fun _ m -> open_fn ~self:true m) k.methods;
     Hashtbl.iter (fun _ m -> open_fn ~self:true m) k.setters;
+    (* (a special method that the class body gives as a value: `__setattr__ = refuse`) *)
+    Hashtbl.iter (fun n () -> if special n then dict_shows cid n) k.binds;
     read_computed cid
   end;
   (* (the objects of a class that is not followed run the methods of the classes above it) *)
