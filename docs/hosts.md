@@ -833,7 +833,8 @@ implemented and tested.
   `--cc clang` too, and Xcode's clang will do. A module interface is read as plain C++, with `SNAKEHEAD_NO_MODULES`
   defined and the runtime's header in place of `import snakehead;`, so that no clang has to build C++ modules;
   only one that imports another module of yours is read as a module, with what `clang_args=` says of where that one is
-  (`-fmodule-file=...`):
+  (`-fmodule-file=...`). That takes the runtime's own module, which clang 20 does not build with MSVC's headers and
+  Xcode's clang cannot read, so stubgen is not expected to read such an interface on Windows or macOS (not tried):
 
   ```python
   # host.snkstub
