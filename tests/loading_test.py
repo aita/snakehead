@@ -683,7 +683,7 @@ class Suite:
         if self.compiled is not None:
             self.refuses = True
             self.programs.pop("caller")
-            self.expect("native = false in [load]", self.call(d, "loud", "f"), f"ModuleNotFoundError No module named 'loud' ({d}/libloud.so is there, but this program loads no modules compiled to C++: native = false in [load] in its snakehead.toml, or a build that has none")
+            self.expect("native = false in [load]", self.call(d, "loud", "f"), f"ModuleNotFoundError No module named 'loud' ({d}/libloud.so is there, but this program loads no modules compiled to C++: native = false in [load] of its snakehead.toml, or a build that has none, as a release's own VM: native = true there builds one that has; bytecode is made with `snakehead build --lib --vm`")
             self.refuses = False
             self.programs.pop("caller")
         for wrong, says in ((["--static-cxx"], "need the C++ standard library that the program shares with them: not with --static-cxx"), (["--cxx-modules"], "are not built as C++ modules")):

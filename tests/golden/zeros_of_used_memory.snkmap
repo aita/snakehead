@@ -8,7 +8,7 @@ file zeros_of_used_memory.impl.cpp zeros_of_used_memory.py
 38 11 wrong = 0
 39 12 total = 0
 40 13 kept: list[list[Node]] = []
-45 14 for turn in range(40):
+45 14 for turn in range(16):
 48 15 for n in (70, 100, 200):
 52 16 for k in range(60):
 55 17 nodes = [Node(k + j) for j in range(n)]
@@ -32,7 +32,7 @@ file zeros_of_used_memory.impl.cpp zeros_of_used_memory.py
 125 35 for x in again:
 127 36 if x is not None:
 128 37 wrong += 1
-136 38 if turn % 8 == 7:
+136 38 if turn % 4 == 3:
 137 39 kept = kept[::3]
 141 40 print(total, wrong, len(kept))
 f 35 142 10 main

@@ -730,6 +730,8 @@ struct FileIO : RawIOBase {
     Int _left{};
     py::member<py::ffi::CData> _file{};
     Int _fd{};
+    virtual void snk_h_vtable_() const {}  
+            // (the header after the vtable pointer, in the classes below as here)
 
     // L476: def __init__(self, file: str | PathLike | int, mode: str = "r", closefd: bool = True)
     //         -> None:
