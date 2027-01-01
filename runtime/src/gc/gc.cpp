@@ -2938,7 +2938,7 @@ void begin_mark(Heap &h, Records &r) noexcept
     r.keep_snapshot = r.keep_final_done = false;
     r.keep_cursor = 0;
     r.unreached.clear();
-    s.marking = true;
+    detail::set_marking(h, true);
     s.mark_asked = false;
     Tracer t = marker(h);
     mark_roots(h, r, t);

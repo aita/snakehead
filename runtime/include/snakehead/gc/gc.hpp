@@ -668,8 +668,13 @@ SNAKEHEAD_GC_INLINE void set_marking(Heap &h, bool marking) noexcept
 #if !defined(SNAKEHEAD_GC_MINI)
     if (marking && !h.state.marking)
         heaps_marking.fetch_add(1, std::memory_order_relaxed);
-    else if (!marking && h.state.marking)
-        heaps_marking.fetch_sub(1, std::memory_order_relaxed);
+    else if (!marking && h.state.marking) {
+        [[maybe_unused]] const std::uint32_t before = heaps_marking.fetch_sub(1, std::memory_order_relaxed);
+#if defined(SNAKEHEAD_DEBUG) || defined(SNAKEHEAD_GC_STRESS)
+        if (before == 0) [[unlikely]]   /* (its mark began with a write past this function: the stores were not told) */
+            mark_not_counted();
+#endif
+    }
 #endif
     h.state.marking = marking;
 }
