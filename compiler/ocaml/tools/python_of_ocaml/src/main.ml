@@ -67,55 +67,16 @@ let import_names m used =
       Hashtbl.replace module_aliases n a;
       taken := SS.add a !taken) used
 
-(* The generated parser makes a list anew for each item put before it, and a loop's list for each item taken off it: a
-   dict display of some thousand entries took their square. In the copy an action puts the item into the list it was
-   given, which nothing else has, and such a loop (_fn_each_N(xs, []), _fn_flat) counts through its list. And its _i64
-   writes no number past 64 bits, which a program whose ints have 64 (--int 64) cannot. *)
-let grown_in_place text =
-  let find s p from =
-    let n = String.length s and k = String.length p in
-    let rec go i = if i + k > n then None else if String.sub s i k = p then Some i else go (i + 1) in
-    go from in
-  let replace p q s =
-    let b = Buffer.create (String.length s) and k = String.length p in
-    let rec go i = match find s p i with
-      | Some j -> Buffer.add_string b (String.sub s i (j - i)); Buffer.add_string b q; go (j + k)
-      | None -> Buffer.add_string b (String.sub s i (String.length s - i)) in
-    go 0;
-    Buffer.contents b in
-  let each = ref false and flat = ref false in
-  replace "((x + 0x8000000000000000) & 0xFFFFFFFFFFFFFFFF) - 0x8000000000000000" "(x & 0x7FFFFFFFFFFFFFFF) - ((x >> 63 & 1) << 63)" text
-  |> String.split_on_char '\n'
-  |> List.map (fun l ->
-      let starts p = String.starts_with ~prefix:p l in
-      if starts "def " then begin
-        each := starts "def _fn_each_" && String.ends_with ~suffix:":" l;
-        flat := starts "def _fn_flat(";
-        if !each then l ^ "\n    at = 0" else l
-      end
-      else if !each then
-        (if l = "            return done" then "            done.reverse()\n            return done"
-         else if String.trim l = "xs = xs[1:]" then replace "xs = xs[1:]" "at += 1" l
-         else
-           let l = replace "len(xs) == 0" "at == len(xs)" (replace "len(xs) > 0" "at < len(xs)" (replace "xs[0]" "xs[at]" l)) in
-           match find l "done = [" 0 with
-           | Some i when String.ends_with ~suffix:", *done]" l ->
-             String.sub l 0 i ^ "done.append(" ^ String.sub l (i + 8) (String.length l - i - 8 - 8) ^ ")"
-           | _ -> l)
-      else if !flat then
-        (if l = "        acc = [*rev[0], *acc]" then "        acc.extend([x for x in reversed(rev[at])])"
-         else if l = "        rev = rev[1:]" then "        at += 1"
-         else if l = "        if len(rev) == 0:" then "        if at == len(rev):"
-         else if l = "            return acc" then "            acc.reverse()\n            return acc"
-         else if l = "    while True:" then "    acc.reverse()\n    at = 0\n    while True:"
-         else l)
-      else
-        match find l "([" 0, find l ", *_p_get_list_" 0 with
-        | Some i, Some j when starts "    return V_list_" && String.ends_with ~suffix:")])" l ->
-          let rest = String.sub l (j + 3) (String.length l - j - 3 - 2) in
-          strf "    rest = %s\n    rest.insert(0, %s)\n    return %s(rest)" rest (String.sub l (i + 2) (j - i - 2)) (String.sub l 11 (i - 11))
-        | _ -> l)
-  |> String.concat "\n"
+(* The generated parser's _i64 writes numbers past 64 bits, which a program whose ints have 64 (--int 64) cannot. *)
+let in_64_bits text =
+  let from = "((x + 0x8000000000000000) & 0xFFFFFFFFFFFFFFFF) - 0x8000000000000000" in
+  let k = String.length from in
+  let rec go i =
+    if i + k > String.length text then text
+    else if String.sub text i k = from then
+      String.sub text 0 i ^ "(x & 0x7FFFFFFFFFFFFFFF) - ((x >> 63 & 1) << 63)" ^ String.sub text (i + k) (String.length text - i - k)
+    else go (i + 1) in
+  go 0
 
 let rec module_ ?names m : string =
   out_mod := m; current := Some m;
@@ -274,6 +235,6 @@ let () =
   List.iter make (List.rev !mods);
   write (Filename.concat !out "poly.py") (poly_module ());
   write (Filename.concat !out "ocaml_rt.py") src;
-  List.iter (fun (path, file) -> write (Filename.concat !out path) (String.concat "\n\n" (List.map (fun f -> grown_in_place (In_channel.with_open_bin f In_channel.input_all)) (String.split_on_char '+' file)))) !copies;
+  List.iter (fun (path, file) -> write (Filename.concat !out path) (String.concat "\n\n" (List.map (fun f -> in_64_bits (In_channel.with_open_bin f In_channel.input_all)) (String.split_on_char '+' file)))) !copies;
   List.iter (fun ((l : Location.t), s) -> Printf.printf "%s:%d: not translated: %s\n" l.loc_start.pos_fname l.loc_start.pos_lnum s) (List.sort_uniq compare !todos);
   exit (if !todos = [] then 0 else 1)
