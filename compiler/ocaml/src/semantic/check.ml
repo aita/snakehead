@@ -18740,7 +18740,17 @@ let rec runs_nothing (s : stmt) =
   | If (c, a, b) -> quiet c && List.for_all runs_nothing (a @ b)
   | _ -> false
 
-let check_init_order ?(cyclic = false) ~read_later ~(defs_at : (string, int) Hashtbl.t) ~(tops : loc list) ~mod_name ?init (stmts : stmt list) (vars : var list) =
+(* A function value that the code followed has made: the modules its maker's imports had run ([ran]), and which one it is of all *)
+type taken_value = { at : int; value : func; ran : string list }
+(* What a call of a function value of one type may run: the values ([runs]) among the first [values] of the program, which are of the types [like]
+   of its first [types] *)
+type called_type = { mutable types : int; mutable like : taken_value list ref list; mutable values : int; mutable runs : taken_value list }
+
+(* ... and how far a statement has followed them: all of [entered] but those [left] *)
+type followed = { mutable entered : taken_value list; mutable left : taken_value list }
+
+(* [own_code]: whether the module has a function, a method or a lambda of its own *)
+let check_init_order ?(cyclic = false) ~own_code ~read_later ~(defs_at : (string, int) Hashtbl.t) ~(tops : loc list) ~mod_name ?init (stmts : stmt list) (vars : var list) =
   (* the statement of the module's top a statement of the initialisation comes from (one of a
      main block's): the scope its uses are recorded under *)
   let top_of (l : loc) = List.fold_left (fun acc (t : loc) -> if t.line <= l.line then t else acc) l tops in
@@ -18768,6 +18778,13 @@ let check_init_order ?(cyclic = false) ~read_later ~(defs_at : (string, int) Has
     end in
   (* whether the module's top has run, or there is nothing in it to run, so that none of its variables waits for it *)
   let has_run md = Hashtbl.mem inited md || not (Hashtbl.mem mod_inits md) in
+  (* whether code of another module can do nothing that matters here: each module has run, and this one has no code for it to come to *)
+  let all_run =
+    let all = ref false in
+    fun () ->
+      not cyclic && Hashtbl.length dynamic_mods + Hashtbl.length mixed_mods = 0
+      && (!all || (all := Hashtbl.fold (fun md _ all -> all && (md = mod_name || has_run md)) mod_inits true; !all)) in
+  let others_harmless () = not own_code && all_run () in
   (* the modules an import inside a function runs: its own, and those its top imports; not one whose top has run (nor have those
      that it imports to be asked for then), so that the code that a statement runs is followed again only for modules that matter *)
   let rec imported_by acc (f : func) =
@@ -18775,23 +18792,41 @@ let check_init_order ?(cyclic = false) ~read_later ~(defs_at : (string, int) Has
     else List.fold_left (fun acc s -> match import_of s with Some g -> imported_by acc g | None -> acc) (f.fmod :: acc) f.body in
   (* the function values made so far: their types, and the modules their makers' imports had run
      (as local_inited), which have run whenever one is called *)
-  let taken : (ty * func * string list) list ref = ref [] in
-  (* ... those of each function; and those that a call of a type may run, with the list they were looked for in, which only
-     grows at its front *)
+  (* ... those of each type, the last first, with their place among all; the types have a number each, as there are many values of few types *)
+  let made_values = ref 0 in
+  let taken_types : (int, ty * int) Hashtbl.t = Hashtbl.create 64 and type_count = ref 0 in
+  let taken : (int, ty * taken_value list ref) Hashtbl.t = Hashtbl.create 64 in
+  let take_value (t : ty) f ran =
+    let key = Types.shape 3 t in
+    let n = match List.find_opt (fun (u, _) -> equal_ty u t) (Hashtbl.find_all taken_types key) with
+      | Some (_, n) -> n
+      | None ->
+        let n = !type_count in
+        incr type_count;
+        Hashtbl.add taken_types key (t, n); Hashtbl.replace taken n (t, ref []);
+        n in
+    let _, l = Hashtbl.find taken n in
+    incr made_values;
+    l := { at = !made_values; value = f; ran } :: !l in
+  (* ... those of each function; and those that a call of a type may run, the last first: of how many types and values they are looked for *)
   let taken_of : (string, ty * func * string list) Hashtbl.t = Hashtbl.create 64 in
-  let matching : (int, ty * ((ty * func * string list) list * (ty * func * string list) list) ref) Hashtbl.t = Hashtbl.create 64 in
+  let matching : (int, ty * called_type) Hashtbl.t = Hashtbl.create 64 in
   let taken_as (t : ty) =
     let key = Types.shape 3 t in
-    let kept = match List.find_opt (fun (u, _) -> equal_ty u t) (Hashtbl.find_all matching key) with
-      | Some (_, k) -> k
-      | None -> let k = ref ([], []) in Hashtbl.add matching key (t, k); k in
-    let upto, found = !kept in
-    let rec fresh l = if l == upto then found else match l with
-        | ((t', _, _) as x) :: rest -> let more = fresh rest in if ty_match t t' then x :: more else more
-        | [] -> found in
-    let found = fresh !taken in
-    kept := (!taken, found);
-    found in
+    let c = match List.find_opt (fun (u, _) -> equal_ty u t) (Hashtbl.find_all matching key) with
+      | Some (_, c) -> c
+      | None -> let c = { types = 0; like = []; values = 0; runs = [] } in Hashtbl.add matching key (t, c); c in
+    while c.types < !type_count do
+      (let t', l = Hashtbl.find taken c.types in if ty_match t t' then c.like <- l :: c.like);
+      c.types <- c.types + 1
+    done;
+    if c.values < !made_values then begin
+      let rec later = function x :: rest when x.at > c.values -> x :: later rest | _ -> [] in
+      let found = List.concat_map (fun l -> later !l) c.like in
+      if found <> [] then c.runs <- List.sort (fun x y -> Int.compare y.at x.at) found @ c.runs;
+      c.values <- !made_values
+    end;
+    c.runs in
   (* the module of the code being followed *)
   let reader = ref mod_name in
   List.iter (fun (s : stmt) ->
@@ -18805,6 +18840,8 @@ let check_init_order ?(cyclic = false) ~read_later ~(defs_at : (string, int) Has
          the ones that what it does rested on ([relied]): followed again where one of them is missing *)
       let seen : (string, string list list) Hashtbl.t = Hashtbl.create 32 in
       let relied = ref [] in
+      (* the values that calls of each type have been followed to *)
+      let followed_of : (int, ty * followed) Hashtbl.t = Hashtbl.create 32 in
       let rely mds = List.iter (fun md -> if not (List.mem md !relied) then relied := md :: !relied) mds in
       let visit key follow =
         let now = !local_inited in
@@ -18862,7 +18899,21 @@ let check_init_order ?(cyclic = false) ~read_later ~(defs_at : (string, int) Has
       and value_call (t : ty) =
         rely !local_inited;   (* (what it calls is followed with all of them) *)
         if not (List.exists (equal_ty t) !calls_here) then calls_here := t :: !calls_here;
-        List.iter (fun (_, f, ran) -> after ran (fun () -> func f)) (taken_as t)
+        let runs = taken_as t in
+        let follow_value x = after x.ran (fun () -> func x.value) in
+        if not (all_run () && !local_inited = []) then List.iter follow_value runs
+        else begin
+          (* (where every module has run, a function is followed once for this statement: a call of the type goes on with the values that none
+             has come to, the newest first, and then where the call that it is inside left off) *)
+          let key = Types.shape 3 t in
+          let p = match List.find_opt (fun (u, _) -> equal_ty u t) (Hashtbl.find_all followed_of key) with
+            | Some (_, p) -> p
+            | None -> let p = { entered = []; left = [] } in Hashtbl.add followed_of key (t, p); p in
+          let rec newer l = if l == p.entered then p.left else match l with x :: rest -> x :: newer rest | [] -> [] in
+          if runs != p.entered then begin p.left <- newer runs; p.entered <- runs end;
+          let rec go () = match p.left with x :: rest -> p.left <- rest; follow_value x; go () | [] -> () in
+          go ()
+        end
       and after ran follow =
         let saved = !local_inited in
         local_inited := List.filter (fun md -> not (has_run md || List.mem md saved)) ran @ saved;
@@ -18873,8 +18924,7 @@ let check_init_order ?(cyclic = false) ~read_later ~(defs_at : (string, int) Has
         rely !local_inited;
         let key = func_key f in
         if not (List.exists (fun (t', f', ran) -> f' == f && equal_ty t t' && ran = !local_inited) (Hashtbl.find_all taken_of key)) then begin
-          let made = (t, f, !local_inited) in
-          taken := made :: !taken; Hashtbl.add taken_of key made
+          take_value t f !local_inited; Hashtbl.add taken_of key (t, f, !local_inited)
         end;
         if List.exists (fun t' -> ty_match t' t) !calls_here then func f
       (* one of the things that the code does, as Init_facts found them *)
@@ -18938,14 +18988,14 @@ let check_init_order ?(cyclic = false) ~read_later ~(defs_at : (string, int) Has
         reader := saved;
         local_inited := ran
       and func (f : func) =
-        if (match init with Some i -> f != i | None -> true) then let key = func_key f in visit key @@ fun () ->
+        if (match init with Some i -> f != i | None -> true) && not (f.fmod <> mod_name && others_harmless ()) then let key = func_key f in visit key @@ fun () ->
           let who = if f.name = "lambda" then "a lambda" else f.name ^ "()" in
           uses who f.fmod f.floc_;
           Unchanged.ask f.fmod f.name f.floc_;
           follow who key f.fmod f.body
       and meth (m : meth) =
         let key = meth_key m in
-        visit key @@ fun () ->
+        if not (m.mcls.cmod <> mod_name && others_harmless ()) then visit key @@ fun () ->
           let who = m.mcls.cname ^ "." ^ m.mname ^ "()" in
           uses who m.mcls.cmod m.mloc;
           Unchanged.ask m.mcls.cmod (m.mcls.cname ^ "." ^ m.mname) m.mloc;
@@ -19341,7 +19391,11 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
     let typed = !Implicit.active && Hashtbl.length Types.mixed_mods = 0 && Hashtbl.length Types.marked_mods = 0 in
     if order_stmts <> [] && in_order && not (Unchanged.leaves_order ~typed) then
       Runtime_calls.keeping_classes (fun () ->
-          check_init_order ~cyclic ~read_later:(Early_reads.may_read ~beside m.body) ~defs_at ~tops:(List.map (fun (s : A.stmt) -> s.sloc) m.body) ~mod_name ?init:init_fn order_stmts init_vars);
+          let rec has_code (s : A.stmt) = match s.s with
+            | A.FunctionDef _ | A.ClassDef _ -> true
+            | _ -> List.exists (W.exists_expr (fun e -> match e.desc with A.Lambda _ -> true | _ -> false)) (W.stmt_exprs s) || List.exists (List.exists has_code) (W.blocks s) in
+          let own_code = List.exists has_code m.body || init_closures <> [] in
+          check_init_order ~cyclic ~own_code ~read_later:(Early_reads.may_read ~beside m.body) ~defs_at ~tops:(List.map (fun (s : A.stmt) -> s.sloc) m.body) ~mod_name ?init:init_fn order_stmts init_vars);
     Option.iter (fun (i : func) -> if List.exists (fun (v : var) -> v.vmaybe) init_vars then i.body <- set_flags i.body) init_fn;
     (* a function that rebinds such a variable (`global x`) sets its flag too *)
     let flag_functions = List.exists (fun (v : var) -> v.vmaybe && is_rebound v) init_vars in
