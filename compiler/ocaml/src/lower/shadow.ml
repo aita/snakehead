@@ -920,7 +920,9 @@ let mentioned v m = m.any || Names.mem v m.names
 
 let mentions_in (es : C.expr list) =
   let any = ref false and names = ref Names.empty in
+  let parts_bound = Hashtbl.length whole_of > 0 in
   let word s =
+    if not parts_bound && String.for_all Syntax.Lexer.is_ident_char s then (if s <> "" then names := Names.add s !names) else   (* (most are a name) *)
     let n = String.length s in
     let rec from i =
       if i < n then begin
@@ -945,9 +947,20 @@ let mentions_in (es : C.expr list) =
   { any = !any; names = !names }
 let rec mentions_of (x : C.stmt) = both (mentions_in (own_exprs x)) (mentions_all (sub_stmts x))
 and mentions_all xs = List.fold_left (fun m x -> both m (mentions_of x)) nothing xs
+(* A statement with what it mentions, and those in its blocks (sub_stmts), each so: a walk that asks at every block need not go through
+   what is in it again *)
+type noted = { stmt : C.stmt; says : mentions; inside : noted list }
+let says_all xs = List.fold_left (fun m x -> both m x.says) nothing xs
+let rec noted (x : C.stmt) =
+  let inside = List.map noted (sub_stmts x) in
+  { stmt = x; says = both (mentions_in (own_exprs x)) (says_all inside); inside }
 (* each statement with what those after it mention *)
 let with_rest xs =
-  snd (List.fold_left (fun (m, out) x -> (both (mentions_of x) m, (x, m) :: out)) (nothing, []) (List.rev xs))
+  snd (List.fold_left (fun (m, out) x -> (both x.says m, (x, m) :: out)) (nothing, []) (List.rev xs))
+(* [xs], and the rest of [l]: as many of its first as [xs] has *)
+let rec taken_for xs l = match xs, l with
+  | _ :: xs, y :: l -> let first, rest = taken_for xs l in (y :: first, rest)
+  | _ -> ([], l)
 
 (* The frame of a block as it is made: SNK_ROOTS(context, T0, ...), each type with the number of its slot *)
 let is_roots (x : C.stmt) = match x.st with C.ExprS (C.Call (C.Id "SNK_ROOTS", _)) -> true | _ -> false
@@ -991,7 +1004,7 @@ let points_given ~candidate ~always ~rooted ~bare ~null ~(params : string list) 
         let later = both s.rest later in
         go (both s.around later) (List.filter (fun v -> always v || mentioned v later) (List.rev s.declared) @ acc) out in
     go nothing [] scopes in
-  let rec block ?(around = nothing) ?(after = nothing) ?(names = []) scopes held (xs : C.stmt list) =
+  let rec block ?(around = nothing) ?(after = nothing) ?(names = []) scopes held (xs : noted list) =
     let s = { declared = []; rest = nothing; around } in
     let scopes = s :: { declared = []; rest = after; around = nothing } :: scopes in
     let declare v =
@@ -999,14 +1012,16 @@ let points_given ~candidate ~always ~rooted ~bare ~null ~(params : string list) 
       s.declared <- v :: s.declared in
     List.iter declare names;
     let held = ref held in
-    List.map (fun ((x : C.stmt), rest) ->
+    List.map (fun (n, rest) ->
         s.rest <- rest;
-        let x' = one scopes !held x in
+        let x = n.stmt in
+        let x' = one scopes !held n in
         (match x.st with
          | C.Decl (_, v, _) when candidate v -> declare v
          | _ -> if is_roots x then held := rooted x @ !held);
         x') (with_rest xs)
-  and one scopes held (x : C.stmt) =
+  and one scopes held (n : noted) =
+    let x = n.stmt in
     match x.st with
     | C.Test (C.TSafepoint l) when !Syntax.Threads.on ->
       let vs = List.filter (fun v -> not (List.mem v held)) (live scopes) in
@@ -1025,26 +1040,31 @@ let points_given ~candidate ~always ~rooted ~bare ~null ~(params : string list) 
       end
     | _ ->
       let sub ?after b = block ?after scopes held b in
-      let loop ?names a = block ~around:(mentions_of x) ?names scopes held a in
+      let loop ?names () = block ~around:n.says ?names scopes held n.inside in
       { x with st = (match x.st with
-          | C.If (c, a, d) -> C.If (c, sub a, sub d)
-          | C.Check (c, s) -> C.Check (c, one scopes held s)
-          | C.While (c, a) -> C.While (c, loop a)
-          | C.For (h, a) -> C.For (h, loop a)
-          | C.ForEach (t, v, r, a) -> C.ForEach (t, v, r, loop ~names:(if candidate v then [ v ] else []) a)
-          | C.Block a -> C.Block (sub a)
+          | C.If (c, a, _) -> let a, d = taken_for a n.inside in C.If (c, sub a, sub d)
+          | C.Check (c, _) -> C.Check (c, one scopes held (List.hd n.inside))
+          | C.While (c, _) -> C.While (c, loop ())
+          | C.For (h, _) -> C.For (h, loop ())
+          | C.ForEach (t, v, r, _) -> C.ForEach (t, v, r, loop ~names:(if candidate v then [ v ] else []) ())
+          | C.Block _ -> C.Block (sub n.inside)
           | C.TryGuard (a, hs, o, fin) ->
-            let last = Option.fold ~none:nothing ~some:mentions_all fin in
-            let after = List.fold_left (fun m (_, _, h) -> both m (mentions_all h)) (both last (Option.fold ~none:nothing ~some:mentions_all o)) hs in
+            let a, rest = taken_for a n.inside in
+            let rest, hs = List.fold_left (fun (rest, hs) (t, v, h) -> let h, rest = taken_for h rest in (rest, (t, v, h) :: hs)) (rest, []) hs in
+            let hs = List.rev hs in
+            let in_else, in_finally = taken_for (Option.value o ~default:[]) rest in
+            let last = says_all in_finally in
+            let after = List.fold_left (fun m (_, _, h) -> both m (says_all h)) (both last (says_all in_else)) hs in
             C.TryGuard (sub ~after a,
                         List.map (fun (t, v, h) -> if Option.fold ~none:false ~some:candidate v then raise Framed; (t, v, sub ~after:last h)) hs,
-                        Option.map (sub ~after:last) o, Option.map (fun b -> sub b) fin)
-          | C.WithGuard (m, t, v, a, c, l) ->
+                        Option.map (fun _ -> sub ~after:last in_else) o, Option.map (fun _ -> sub in_finally) fin)
+          | C.WithGuard (m, t, v, a, _, l) ->
             if Option.fold ~none:false ~some:candidate v then raise Framed;
-            C.WithGuard (m, t, v, sub ~after:(mentions_all c) a, sub c, l)
+            let a, c = taken_for a n.inside in
+            C.WithGuard (m, t, v, sub ~after:(says_all c) a, sub c, l)
           | C.Switch _ | C.Case _ -> raise Framed
           | st -> st) } in
-  let body = block ~names:params [] [] body in
+  let body = block ~names:params [] [] (List.map noted body) in
   let rec valued (x : C.stmt) = { x with C.st = (match x.C.st with
       (* (what a for walks, itself and not the place it was read from, which its body may bind again) *)
       | C.Decl ("auto&&", v, (C.Eq _ as i)) when is_held v && Hashtbl.mem given v -> C.Decl ("auto", v, i)
