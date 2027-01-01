@@ -63,25 +63,28 @@ struct Own : ::snk::_enum::Enum {
 
 inline Any snk_u_Zudyncls_ColorZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_ColorZd_ZuZumembers_Zu{};
-inline Any snk_u_Zudyncls_ColorZd_RED{};
-inline bool snk_h_set_Zudyncls_ColorZd_RED{};
-inline Any snk_u_Zudyncls_ColorZd_BLUE{};
-inline bool snk_h_set_Zudyncls_ColorZd_BLUE{};
 inline Any snk_u_Zudyncls_LevelZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_LevelZd_ZuZumembers_Zu{};
-inline Any snk_u_Zudyncls_LevelZd_LOW{};
-inline bool snk_h_set_Zudyncls_LevelZd_LOW{};
 inline Any snk_u_Zudyncls_KindZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_KindZd_ZuZumembers_Zu{};
-inline Any snk_u_Zudyncls_KindZd_A{};
-inline bool snk_h_set_Zudyncls_KindZd_A{};
 inline Any snk_u_Zudyncls_OwnZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_OwnZd_ZuZumembers_Zu{};
-inline Any snk_u_Zudyncls_OwnZd_X{};
+inline Color* snk_u_Zudyncls_ColorZd_RED{};
+inline bool snk_h_set_Zudyncls_ColorZd_RED{};
+inline Color* snk_u_Zudyncls_ColorZd_BLUE{};
+inline bool snk_h_set_Zudyncls_ColorZd_BLUE{};
+inline Level* snk_u_Zudyncls_LevelZd_LOW{};
+inline bool snk_h_set_Zudyncls_LevelZd_LOW{};
+inline Kind* snk_u_Zudyncls_KindZd_A{};
+inline bool snk_h_set_Zudyncls_KindZd_A{};
+inline Own* snk_u_Zudyncls_OwnZd_X{};
 inline bool snk_h_set_Zudyncls_OwnZd_X{};
 
 // L33: def same(x):
-SNK_SMALL Any same(Any x);
+template <class T> SNK_SMALL T same(T x)
+{
+    return x;
+}
 
 // L37: def main():
 void main();
@@ -90,13 +93,13 @@ void main();
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, snk_u_Zudyncls_ColorZd_ZuZumembers_Zu);
+    py::trace(tracer, snk_u_Zudyncls_LevelZd_ZuZumembers_Zu);
+    py::trace(tracer, snk_u_Zudyncls_KindZd_ZuZumembers_Zu);
+    py::trace(tracer, snk_u_Zudyncls_OwnZd_ZuZumembers_Zu);
     py::trace(tracer, snk_u_Zudyncls_ColorZd_RED);
     py::trace(tracer, snk_u_Zudyncls_ColorZd_BLUE);
-    py::trace(tracer, snk_u_Zudyncls_LevelZd_ZuZumembers_Zu);
     py::trace(tracer, snk_u_Zudyncls_LevelZd_LOW);
-    py::trace(tracer, snk_u_Zudyncls_KindZd_ZuZumembers_Zu);
     py::trace(tracer, snk_u_Zudyncls_KindZd_A);
-    py::trace(tracer, snk_u_Zudyncls_OwnZd_ZuZumembers_Zu);
     py::trace(tracer, snk_u_Zudyncls_OwnZd_X);
 }
 

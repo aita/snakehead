@@ -110,7 +110,7 @@ type unit_ = {
 let builtin_modules = [ "sys"; "typing"; "dataclasses"; "collections"; "enum"; "types"; "concurrent"; "array"; "snakehead" ]
 
 type state = { root_dir : string; root_py : string  (** the first module's Python name *); dirs : string list;
-               stubs : Project.stubspec list; dynamic : Project.dynamic;
+               stubs : Project.stubspec list; dialects : Project.dialects;
  units : (string, unit_) Hashtbl.t;
                mutable order : unit_ list; mutable stack : string list;
                mutable hoisted : A.stmt list  (** imports of built-in modules made inside functions *);
@@ -645,20 +645,23 @@ let given_or_made path =
   | Some m -> Some m
   | None -> Option.map (fun (src, tree) -> (src, Some tree)) (!given path)
 
-(* Whether a module, by its source and its tree, is dynamic code: one that says so, the REPL's, and one
+(* What a module is written in, by its source, its tree and the options: dynamic code is one that says so, the REPL's, and one
    without hints that the REPL's prompt imports (what its functions take would be inferred from the calls
    typed so far, another thing at each chunk); and one of the program's that imports importlib: what
    import_module gives has no type, and its names are read as dynamic code reads them *)
-let is_dynamic path src (tree : A.module_) =
+let dialect_of (ds : Project.dialects) ~name path src (tree : A.module_) =
   let rec imports (s : A.stmt) = (match s.s with
       | A.Import names -> List.exists (fun (a : A.alias) -> a.aname = "importlib") names
       | A.ImportFrom (Some "importlib", _, 0) -> true
       | A.FunctionDef f -> List.exists imports f.body
       | A.ClassDef c -> List.exists imports c.cbody
       | _ -> false) || List.exists (List.exists imports) (W.blocks s) in
-  (not (Stdmods.in_dir path) && List.exists imports tree.body) ||
-  Dynamic.is_dynamic_source src || List.mem path !Dynamic.forced
-  || (!Dynamic.late_names && not (Stdmods.in_dir path) && Dynamic.lacks_hints tree.body)
+  if (not (Stdmods.in_dir path) && List.exists imports tree.body) || List.mem path !Dynamic.forced
+     || (!Dynamic.late_names && not (Stdmods.in_dir path) && Dynamic.lacks_hints tree.body) then Syntax.Dialect.Python
+  else match Syntax.Options.dialect src, Project.dialect_of ds ~name ~path with
+    | Some d, _ | None, Some d -> d
+    | None, None -> Syntax.Dialect.default
+let is_dynamic ds ~name path src tree = dialect_of ds ~name path src tree = Syntax.Dialect.Python
 
 (* The files as they are parsed, for the loads of one program (forget_sources) *)
 let read_trees : (string, string * A.module_) Hashtbl.t = Hashtbl.create 8
@@ -685,7 +688,7 @@ let enum_twin st m =
         let src, tree = match !given path with
           | Some given -> given
           | None -> read_tree path in
-        if Enum_twins.enums_of tree = [] || is_dynamic path src tree || Project.takes_as_dynamic st.dynamic ~name:m ~path then None
+        if Enum_twins.enums_of tree = [] || is_dynamic st.dialects ~name:m path src tree then None
         else begin
           let twin = Enum_twins.make m ~cname:(cpp_module_name m) tree in
           (* (not in the library's directory: dynamic code as a program's) *)
@@ -1068,7 +1071,7 @@ and take_kept st (u : unit_) (k : kept) =
      | None -> Class_consts.note_assignments ~standard:true k.constants
      | Some trees ->
        Anys.everything u.path;
-       Hashtbl.replace Types.dynamic_mods u.cname ();
+       Hashtbl.replace Types.dynamic_mods u.cname (); Hashtbl.replace Types.dialects u.cname Syntax.Dialect.Python;
        Dynamic.own_kinds := [ "Enum" ];
        Dynamic.tell_again ~path:u.path trees);
     Class_consts.tell k.told;
@@ -1142,6 +1145,7 @@ and load_unit_anew ~again ~may st (u : unit_) =
           | Some (src, Some tree) -> (src, tree)
           | Some (src, None) -> (src, Syntax.Parse.module_ src)
           | None -> read_tree u.path in
+        if not (is_dynamic st.dialects ~name:u.pyname u.path src parsed) then Syntax.Type_comments.refuse src;
         (* what CPython 3.14 warns of when it compiles the tree: always an error here *)
         Syntax.Cpython_warnings.check parsed;
         if Project.own_module u.path then Syntax.Diag.override ~file:u.display ~name:u.pyname else Hashtbl.remove Syntax.Diag.overridden u.display;
@@ -1156,7 +1160,7 @@ and load_unit_anew ~again ~may st (u : unit_) =
         let parsed = if u.pyname <> "io" && u.pyname <> "snakehead_sys" then Syntax.Implicit_import.files ~allowed:!Stdmods.files_allowed parsed else parsed in
         let parsed = if Stdmods.in_dir u.path || in_loaded u.path then parsed else Syntax.Implicit_import.on_some_systems (Syntax.Network_names.module_ parsed) in
         let parsed = if Stdmods.in_dir u.path then parsed else
-            let dynamic = is_dynamic u.path src parsed || Project.takes_as_dynamic st.dynamic ~name:u.pyname ~path:u.path in
+            let dynamic = is_dynamic st.dialects ~name:u.pyname u.path src parsed in
             Syntax.Complex_forms.module_ ~dynamic ~loaded:(in_loaded u.path) (Syntax.Except_star.module_ ~dynamic parsed) in
         let parsed = if Stdmods.in_dir u.path then parsed else Syntax.Place.expand ~pyname:u.pyname ~path:u.path parsed in
         (* (dataclasses' functions copy() values: the program's copy) *)
@@ -1164,20 +1168,20 @@ and load_unit_anew ~again ~may st (u : unit_) =
             Syntax.Loaded.module_ ~file:u.path ~twins:(in_loaded u.path && not !Syntax.Loaded.native) ~own:own_of_loaded ~standard:Stdmods.has ~given:Given_std.has ~absolute:(from_module u) (Syntax.Bare_locals.module_ ~dynamic:true (Syntax.Singledispatch.module_ parsed)) else parsed in   (* (it leaves hints out) *)
         let parsed = decided_imports st u parsed in
         if not (Stdmods.in_dir u.path) then Stdmods.check_any_size parsed.body;
-        let parsed = if not (Stdmods.in_dir u.path) && (is_dynamic u.path src parsed || Project.takes_as_dynamic st.dynamic ~name:u.pyname ~path:u.path)
+        let parsed = if not (Stdmods.in_dir u.path) && (is_dynamic st.dialects ~name:u.pyname u.path src parsed)
           then Syntax.Coroutines.module_ parsed else parsed in
         let ast = Syntax.Suspend.module_ parsed in
         let ast = { A.body = strip_future ast.body } in
         let ast = { A.body = heap_imports ast.body } in
         (* the functions and classes defined more than once (Syntax.Redefined); the REPL names its definitions itself *)
         let ast = if not (Stdmods.in_dir u.path) && not (List.mem u.path !Dynamic.forced)
-                     && (is_dynamic u.path src parsed || Project.takes_as_dynamic st.dynamic ~name:u.pyname ~path:u.path)
+                     && (is_dynamic st.dialects ~name:u.pyname u.path src parsed)
           then begin
             Syntax.Local_classes.marks := true;
             Syntax.Cells.module_ (Syntax.Class_scopes.module_ (Syntax.Redefined.module_ ast))
           end else ast in
         (* the classes defined inside functions (Syntax.Local_classes), and inside classes (Syntax.Nested) *)
-        Syntax.Local_classes.marks := not (Stdmods.in_dir u.path) && (is_dynamic u.path src parsed || Project.takes_as_dynamic st.dynamic ~name:u.pyname ~path:u.path);
+        Syntax.Local_classes.marks := not (Stdmods.in_dir u.path) && (is_dynamic st.dialects ~name:u.pyname u.path src parsed);
         let ast = Syntax.Nested.module_ (Syntax.Local_classes.module_ ast) in
         if not (Stdmods.in_dir u.path) && not (Pools.own_package (fun m -> find_file st m)) then begin
           (try Pools.check ~dynamic:true ast.body with Syntax.Diag.Error (l, why) -> Hashtbl.replace pool_errors u.path (l, why));
@@ -1194,7 +1198,9 @@ and load_unit_anew ~again ~may st (u : unit_) =
         | None -> let m = source () in Hashtbl.replace parsed_files u.path m; m in
       (* the program's own decorators (Syntax.Decorate) *)
       let forced = List.mem u.path !Dynamic.forced in
-      let marked = is_dynamic u.path src ast || Project.takes_as_dynamic st.dynamic ~name:u.pyname ~path:u.path in
+      let dialect = dialect_of st.dialects ~name:u.pyname u.path src ast in
+      Hashtbl.replace Types.dialects u.cname dialect;
+      let marked = dialect = Syntax.Dialect.Python in
       (* (at the REPL's prompt nothing is inferred: what a function takes would be told from the calls typed so
          far, another thing at each chunk) *)
       if forced || (marked && (Stdmods.in_dir u.path || Enum_twins.is_twin u.pyname || !Dynamic.late_names
@@ -2382,7 +2388,7 @@ let is_open display = Hashtbl.fold (fun _ (u : unit_) found -> found || (u.displ
 (* The typed module of the program's own that errors name [display] *)
 let typed_module (project : Project.t) display =
   Hashtbl.fold (fun _ (u : unit_) found ->
-      if found = None && u.display = display && Project.own_module u.path && not (Project.takes_as_dynamic project.dynamic ~name:u.pyname ~path:u.path) then Some u.pyname else found) !all_units None
+      if found = None && u.display = display && Project.own_module u.path && Project.dialect_of project.dialects ~name:u.pyname ~path:u.path <> Some Syntax.Dialect.Python then Some u.pyname else found) !all_units None
 (* Whether one of them imports what loads modules, as far as the load came *)
 let may_load () = List.exists (Hashtbl.mem !all_units) [ "importlib"; "_snakehead_path" ]
 
@@ -4087,7 +4093,7 @@ and load_program_once ~first ~again ~project source : program =
   incr Syntax.Check_counts.loads;
   Passes.given := None;   (* (an earlier load's program is not the one that an error of this is about) *)
   Dynamic.forget_stored (); Whose.reset ();
-  Bare_hints.reset (); Hashtbl.reset Types.dynamic_mods; Hashtbl.reset Types.mixed_mods; Hashtbl.reset Anys.trees; Hashtbl.reset Types.marked_mods; Hashtbl.reset Anys.marked; Hashtbl.reset Types.inferred_anns;
+  Bare_hints.reset (); Hashtbl.reset Types.dynamic_mods; Hashtbl.reset Types.dialects; Hashtbl.reset Types.mixed_mods; Hashtbl.reset Anys.trees; Hashtbl.reset Types.marked_mods; Hashtbl.reset Anys.marked; Hashtbl.reset Types.inferred_anns;
   Class_consts.reset ~again ~first; Dynamic.hooks_found := false;
   Def_defaults.reset ~again ~standard:(fun file -> not first && Stdmods.in_dir file);
   Hashtbl.reset mod_files;
@@ -4139,7 +4145,7 @@ and load_program_once ~first ~again ~project source : program =
   ne_defaults := [];
   Type_args.reset (); Numeric_args.reset (); Decl.protocol_calls := []; Eq_object.reset (); Closed_world.reset ();
   let path, root_dir, pyname, package, prog_name, rel = root_of source in
-  let st = { root_dir; root_py = pyname; dirs = search_dirs ~project source; stubs = project.stubs; dynamic = project.dynamic; units = Hashtbl.create 8;
+  let st = { root_dir; root_py = pyname; dirs = search_dirs ~project source; stubs = project.stubs; dialects = project.dialects; units = Hashtbl.create 8;
              order = []; stack = []; hoisted = []; provisional = Hashtbl.create 8; incomplete = Hashtbl.create 8; strict = false } in
   all_units := st.units;
   let cname = if package = None then top_level (module_name source) else cpp_module_name pyname in
@@ -4157,7 +4163,7 @@ and load_program_once ~first ~again ~project source : program =
                                (String.concat ", " (List.filter_map (fun (u : unit_) -> if Project.own_module u.path then Some u.pyname else None) st.order)))) ns
     | Ruled (d, _) -> named d   (* (its patterns are of a project that may have several programs) *)
     | Marked | Every -> () in
-  named project.dynamic;
+  List.iter (fun (_, ms) -> named ms) project.dialects;
   (* a program that imports threading (T7): how its units are lowered and built *)
   Syntax.Threads.on := !Syntax.Threads.always || Hashtbl.mem st.units "threading";
   Syntax.Threads.alone := false;

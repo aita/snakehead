@@ -192,20 +192,20 @@ inline Any snk_u_Zudecorated_namedZd_2{};
 inline bool snk_h_set_Zudecorated_namedZd_2{};
 inline Any named{};
 inline Any snk_u_Zudyncls_OuterZpEZd_ZuZumembers_Zu{};
-inline Any snk_u_Zudyncls_OuterZpEZd_A{};
-inline bool snk_h_set_Zudyncls_OuterZpEZd_A{};
 inline Any snk_u_Zudyncls_OuterZd_P{};
 inline bool snk_h_set_Zudyncls_OuterZd_P{};
 inline Any snk_u_Zudyncls_OuterZd_E{};
 inline Any snk_u_Zudyncls_MZd_ZuZumatch_args_Zu{};
 inline Any snk_u_Zudyncls_E2Zd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_E2Zd_ZuZumembers_Zu{};
-inline Any snk_u_Zudyncls_E2Zd_ONE{};
-inline bool snk_h_set_Zudyncls_E2Zd_ONE{};
 inline ::snk::io::StringIO* buf{};
+inline snk_u_OuterZpE* snk_u_Zudyncls_OuterZpEZd_A{};
+inline bool snk_h_set_Zudyncls_OuterZpEZd_A{};
 inline ::snk::_dyn_itertools::takewhile* tw{};
 inline CC* c{};
 inline bool snk_h_set_c{};
+inline E2* snk_u_Zudyncls_E2Zd_ONE{};
+inline bool snk_h_set_Zudyncls_E2Zd_ONE{};
 
 // L9: def len(x):
 SNK_SMALL Any len(Any x);
@@ -282,15 +282,15 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_u_Zudecorated_namedZd_2);
     py::trace(tracer, named);
     py::trace(tracer, snk_u_Zudyncls_OuterZpEZd_ZuZumembers_Zu);
-    py::trace(tracer, snk_u_Zudyncls_OuterZpEZd_A);
     py::trace(tracer, snk_u_Zudyncls_OuterZd_P);
     py::trace(tracer, snk_u_Zudyncls_OuterZd_E);
     py::trace(tracer, snk_u_Zudyncls_MZd_ZuZumatch_args_Zu);
     py::trace(tracer, snk_u_Zudyncls_E2Zd_ZuZumembers_Zu);
-    py::trace(tracer, snk_u_Zudyncls_E2Zd_ONE);
     py::trace(tracer, buf);
+    py::trace(tracer, snk_u_Zudyncls_OuterZpEZd_A);
     py::trace(tracer, tw);
     py::trace(tracer, c);
+    py::trace(tracer, snk_u_Zudyncls_E2Zd_ONE);
 }
 
 // dynamic_shadowed_builtins.py's top, which the initialisation runs.

@@ -22,9 +22,9 @@ class AsyncGeneratorContextManager:
         self.gen = func(*args, **kwds)
 
     def __aenter__(self):
-        return coroutine(self._enter(), "_AsyncGeneratorContextManager.__aenter__")
+        return coroutine(self._snk_enter(), "_AsyncGeneratorContextManager.__aenter__")
 
-    def _enter(self) -> Generator[Any, Any, Any]:
+    def _snk_enter(self) -> Generator[Any, Any, Any]:
         try:
             return (yield from awaited(self.gen.__anext__()))
         except StopAsyncIteration:
@@ -32,10 +32,10 @@ class AsyncGeneratorContextManager:
 
     def __aexit__(self, typ, value, traceback):
         return coroutine(
-            self._exit(typ, value), "_AsyncGeneratorContextManager.__aexit__"
+            self._snk_exit(typ, value), "_AsyncGeneratorContextManager.__aexit__"
         )
 
-    def _exit(self, typ, value) -> Generator[Any, Any, Any]:
+    def _snk_exit(self, typ, value) -> Generator[Any, Any, Any]:
         if typ is None:
             try:
                 yield from awaited(self.gen.__anext__())
@@ -82,15 +82,15 @@ class aclosing:
         self.thing = thing
 
     def __aenter__(self):
-        return coroutine(self._enter(), "aclosing.__aenter__")
+        return coroutine(self._snk_enter(), "aclosing.__aenter__")
 
-    def _enter(self) -> Generator[Any, Any, Any]:
+    def _snk_enter(self) -> Generator[Any, Any, Any]:
         if False:
             yield
         return self.thing
 
     def __aexit__(self, *exc_info):
-        return coroutine(self._exit(), "aclosing.__aexit__")
+        return coroutine(self._snk_exit(), "aclosing.__aexit__")
 
-    def _exit(self) -> Generator[Any, Any, Any]:
+    def _snk_exit(self) -> Generator[Any, Any, Any]:
         yield from awaited(self.thing.aclose())

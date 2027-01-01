@@ -757,22 +757,22 @@ f 80 90 22 s
 f 142 146 44 e
 149 3 """A member of an IntEnum is an int and one of a StrEnum a str for isinstance(), where the values are a union of them too."""
 153 0 
-166 8 class S(StrEnum):
-177 9 A = "a"
-189 12 class I(int, Enum):
-195 13 A = 1
-206 48 print(i(4), i("s"), i(3))
-211 49 print(i(I.A))
+162 8 class S(StrEnum):
+174 9 A = "a"
+187 12 class I(int, Enum):
+193 13 A = 1
+205 48 print(i(4), i("s"), i(3))
+210 49 print(i(I.A))
 214 50 print(s("q"), s(1), s("x"))
 218 51 print(s(S.A))
-222 52 print(l([]), l(1), l([1]))
-226 53 print(d({}), d(1), d({1: 2}))
-236 54 print(f(2.0), f(1), f(1.0))
-240 55 print(b(True), b("x"), b(1))
-245 56 print(e(S.A), e(I.A), e(1.5), e(1))
-f 150 252 1 <module>
-256 3 """A member of an IntEnum is an int and one of a StrEnum a str for isinstance(), where the values are a union of them too."""
-g 331
-332 3 """A member of an IntEnum is an int and one of a StrEnum a str for isinstance(), where the values are a union of them too."""
-g 334
-335 3 """A member of an IntEnum is an int and one of a StrEnum a str for isinstance(), where the values are a union of them too."""
+223 52 print(l([]), l(1), l([1]))
+227 53 print(d({}), d(1), d({1: 2}))
+238 54 print(f(2.0), f(1), f(1.0))
+242 55 print(b(True), b("x"), b(1))
+247 56 print(e(S.A), e(I.A), e(1.5), e(1))
+f 150 256 1 <module>
+260 3 """A member of an IntEnum is an int and one of a StrEnum a str for isinstance(), where the values are a union of them too."""
+g 335
+336 3 """A member of an IntEnum is an int and one of a StrEnum a str for isinstance(), where the values are a union of them too."""
+g 338
+339 3 """A member of an IntEnum is an int and one of a StrEnum a str for isinstance(), where the values are a union of them too."""

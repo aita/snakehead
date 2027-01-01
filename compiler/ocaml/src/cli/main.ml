@@ -51,8 +51,8 @@ type opts = {
   mutable libs : string option;  (** --c-libs=...; the project's c-libs in [build] otherwise *)
   mutable int_size : Syntax.Int_mode.size option;  (** --int; the project's int in [build] otherwise *)
   mutable threads : bool;  (** whether --threads or the comment says how threads are compiled *)
-  mutable open_exports : Semantic.Project.dynamic option;  (** --open-exports; the project's open in [exports] otherwise *)
-  mutable dynamic : Semantic.Project.dynamic option;  (** --dynamic; the project's dynamic in [build] otherwise *)
+  mutable open_exports : Semantic.Project.modules option;  (** --open-exports; the project's open in [exports] otherwise *)
+  mutable dynamic : Semantic.Project.modules option;  (** --dynamic; the project's dynamic in [build] otherwise *)
   mutable from_hir : bool;  (** -X from-hir *)
   mutable analyse : bool;  (** emit hir -X from-hir -X analyse *)
   mutable check : bool;  (** fmt, annotate, stubgen --check *)
@@ -836,7 +836,7 @@ let of_program cmd o =
   (* (what emit writes is for a build of the user's own, whose size is that of a release: a board's) *)
   let project = if cmd = "cpp" && project.profile = None then { project with small = (Semantic.Project.choose_profile project "release").small } else project in
   if o.pgo && not project.release then failwith (Printf.sprintf "--pgo measures an optimised build, and the profile %s does not optimise" (fst project.built));
-  let project = match o.dynamic with Some d -> { project with dynamic = d } | None -> project in
+  let project = match o.dynamic with Some d -> { project with dialects = Semantic.Project.with_dialect Syntax.Dialect.Python d project.dialects } | None -> project in
   let project = match o.open_exports with Some d -> { project with open_exports = d } | None -> project in
   Semantic.Project.set_lints project;
   if program = None then begin

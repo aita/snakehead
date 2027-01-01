@@ -3099,14 +3099,6 @@ void snk_h_top()
     _flags::snk_u_Zudyncls_FlagBoundaryZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
     _flags::snk_h_set_Zudyncls_FlagBoundaryZd_ZuZumembers_Zu = false;
-    _flags::snk_u_Zudyncls_FlagBoundaryZd_STRICT = py::stored_global<Any>(py::dyn::unbound());
-    _flags::snk_h_set_Zudyncls_FlagBoundaryZd_STRICT = false;
-    _flags::snk_u_Zudyncls_FlagBoundaryZd_CONFORM = py::stored_global<Any>(py::dyn::unbound());
-    _flags::snk_h_set_Zudyncls_FlagBoundaryZd_CONFORM = false;
-    _flags::snk_u_Zudyncls_FlagBoundaryZd_EJECT = py::stored_global<Any>(py::dyn::unbound());
-    _flags::snk_h_set_Zudyncls_FlagBoundaryZd_EJECT = false;
-    _flags::snk_u_Zudyncls_FlagBoundaryZd_KEEP = py::stored_global<Any>(py::dyn::unbound());
-    _flags::snk_h_set_Zudyncls_FlagBoundaryZd_KEEP = false;
     _flags::STRICT_ = py::stored_global<Any>(py::dyn::unbound());
     _flags::CONFORM = py::stored_global<Any>(py::dyn::unbound());
     _flags::EJECT = py::stored_global<Any>(py::dyn::unbound());
@@ -3117,12 +3109,6 @@ void snk_h_top()
     _flags::snk_h_set_Zudyncls_IntFlagZd_ZuZumembers_Zu = false;
     _flags::snk_u_Zudyncls_EnumCheckZd_ZuZumembers_Zu = py::stored_global<Any>(py::dyn::unbound());
     _flags::snk_h_set_Zudyncls_EnumCheckZd_ZuZumembers_Zu = false;
-    _flags::snk_u_Zudyncls_EnumCheckZd_CONTINUOUS = py::stored_global<Any>(py::dyn::unbound());
-    _flags::snk_h_set_Zudyncls_EnumCheckZd_CONTINUOUS = false;
-    _flags::snk_u_Zudyncls_EnumCheckZd_NAMED_FLAGS = py::stored_global<Any>(py::dyn::unbound());
-    _flags::snk_h_set_Zudyncls_EnumCheckZd_NAMED_FLAGS = false;
-    _flags::snk_u_Zudyncls_EnumCheckZd_UNIQUE = py::stored_global<Any>(py::dyn::unbound());
-    _flags::snk_h_set_Zudyncls_EnumCheckZd_UNIQUE = false;
     _flags::CONTINUOUS = py::stored_global<Any>(py::dyn::unbound());
     _flags::NAMED_FLAGS = py::stored_global<Any>(py::dyn::unbound());
     _flags::UNIQUE = py::stored_global<Any>(py::dyn::unbound());
@@ -3156,7 +3142,9 @@ void snk_h_top()
     Any tmp_2 = py::box(flagboundary_1);  SNK_CHECK(21);
     Any _add_1 = FlagBoundary::_add_(_dyncls_FlagBoundary_members_1, tmp_2);
             SNK_DROP(_dyncls_FlagBoundary_members_1); SNK_CHECK(21);
-    _flags::snk_u_Zudyncls_FlagBoundaryZd_STRICT = py::stored_global<Any>(_add_1);  SNK_CHECK(21);
+    FlagBoundary* tmp_3 = py::dyn::to_object<FlagBoundary>(_add_1, false);  SNK_CHECK(21);
+    _flags::snk_u_Zudyncls_FlagBoundaryZd_STRICT = py::stored_global<FlagBoundary*>(tmp_3);
+            SNK_CHECK(21);
 
     _flags::snk_h_set_Zudyncls_FlagBoundaryZd_STRICT = true;
     // L22: CONFORM = "conform"
@@ -3165,10 +3153,12 @@ void snk_h_top()
             SNK_KEEP(_dyncls_FlagBoundary_members_2);
     FlagBoundary* flagboundary_2 = py::init_rooted(py::make<FlagBoundary>(),
             py::box(str("CONFORM")), py::box(str("conform")));  SNK_CHECK(22);
-    Any tmp_3 = py::box(flagboundary_2);  SNK_CHECK(22);
-    Any _add_2 = FlagBoundary::_add_(_dyncls_FlagBoundary_members_2, tmp_3);
+    Any tmp_4 = py::box(flagboundary_2);  SNK_CHECK(22);
+    Any _add_2 = FlagBoundary::_add_(_dyncls_FlagBoundary_members_2, tmp_4);
             SNK_DROP(_dyncls_FlagBoundary_members_2); SNK_CHECK(22);
-    _flags::snk_u_Zudyncls_FlagBoundaryZd_CONFORM = py::stored_global<Any>(_add_2);  SNK_CHECK(22);
+    FlagBoundary* tmp_5 = py::dyn::to_object<FlagBoundary>(_add_2, false);  SNK_CHECK(22);
+    _flags::snk_u_Zudyncls_FlagBoundaryZd_CONFORM = py::stored_global<FlagBoundary*>(tmp_5);
+            SNK_CHECK(22);
     _flags::snk_h_set_Zudyncls_FlagBoundaryZd_CONFORM = true;
     // L23: EJECT = "eject"
     FlagBoundary* self_3 = py::class_object<FlagBoundary>();
@@ -3176,10 +3166,12 @@ void snk_h_top()
             SNK_KEEP(_dyncls_FlagBoundary_members_3);
     FlagBoundary* flagboundary_3 = py::init_rooted(py::make<FlagBoundary>(), py::box(str("EJECT")),
             py::box(str("eject")));  SNK_CHECK(23);
-    Any tmp_4 = py::box(flagboundary_3);  SNK_CHECK(23);
-    Any _add_3 = FlagBoundary::_add_(_dyncls_FlagBoundary_members_3, tmp_4);
+    Any tmp_6 = py::box(flagboundary_3);  SNK_CHECK(23);
+    Any _add_3 = FlagBoundary::_add_(_dyncls_FlagBoundary_members_3, tmp_6);
             SNK_DROP(_dyncls_FlagBoundary_members_3); SNK_CHECK(23);
-    _flags::snk_u_Zudyncls_FlagBoundaryZd_EJECT = py::stored_global<Any>(_add_3);  SNK_CHECK(23);
+    FlagBoundary* tmp_7 = py::dyn::to_object<FlagBoundary>(_add_3, false);  SNK_CHECK(23);
+    _flags::snk_u_Zudyncls_FlagBoundaryZd_EJECT = py::stored_global<FlagBoundary*>(tmp_7);
+            SNK_CHECK(23);
     _flags::snk_h_set_Zudyncls_FlagBoundaryZd_EJECT = true;
     // L24: KEEP = "keep"
     FlagBoundary* self_4 = py::class_object<FlagBoundary>();
@@ -3187,24 +3179,30 @@ void snk_h_top()
             SNK_KEEP(_dyncls_FlagBoundary_members_4);
     FlagBoundary* flagboundary_4 = py::init_rooted(py::make<FlagBoundary>(), py::box(str("KEEP")),
             py::box(str("keep")));  SNK_CHECK(24);
-    Any tmp_5 = py::box(flagboundary_4);  SNK_CHECK(24);
-    Any _add_4 = FlagBoundary::_add_(_dyncls_FlagBoundary_members_4, tmp_5);
+    Any tmp_8 = py::box(flagboundary_4);  SNK_CHECK(24);
+    Any _add_4 = FlagBoundary::_add_(_dyncls_FlagBoundary_members_4, tmp_8);
             SNK_DROP(_dyncls_FlagBoundary_members_4); SNK_CHECK(24);
-    _flags::snk_u_Zudyncls_FlagBoundaryZd_KEEP = py::stored_global<Any>(_add_4);  SNK_CHECK(24);
+    FlagBoundary* tmp_9 = py::dyn::to_object<FlagBoundary>(_add_4, false);  SNK_CHECK(24);
+    _flags::snk_u_Zudyncls_FlagBoundaryZd_KEEP = py::stored_global<FlagBoundary*>(tmp_9);
+            SNK_CHECK(24);
     _flags::snk_h_set_Zudyncls_FlagBoundaryZd_KEEP = true;
 
     // L30: STRICT = FlagBoundary.STRICT
-    Any _dyncls_FlagBoundary_STRICT_1 = _flags::snk_u_Zudyncls_FlagBoundaryZd_STRICT;
-    _flags::STRICT_ = py::stored_global<Any>(_dyncls_FlagBoundary_STRICT_1);
+    FlagBoundary* _dyncls_FlagBoundary_STRICT_1 = _flags::snk_u_Zudyncls_FlagBoundaryZd_STRICT;
+    Any tmp_10 = py::box(_dyncls_FlagBoundary_STRICT_1);  SNK_CHECK(30);
+    _flags::STRICT_ = py::stored_global<Any>(tmp_10);  SNK_CHECK(30);
     // L31: CONFORM = FlagBoundary.CONFORM
-    Any _dyncls_FlagBoundary_CONFORM_1 = _flags::snk_u_Zudyncls_FlagBoundaryZd_CONFORM;
-    _flags::CONFORM = py::stored_global<Any>(_dyncls_FlagBoundary_CONFORM_1);
+    FlagBoundary* _dyncls_FlagBoundary_CONFORM_1 = _flags::snk_u_Zudyncls_FlagBoundaryZd_CONFORM;
+    Any tmp_11 = py::box(_dyncls_FlagBoundary_CONFORM_1);  SNK_CHECK(31);
+    _flags::CONFORM = py::stored_global<Any>(tmp_11);  SNK_CHECK(31);
     // L32: EJECT = FlagBoundary.EJECT
-    Any _dyncls_FlagBoundary_EJECT_1 = _flags::snk_u_Zudyncls_FlagBoundaryZd_EJECT;
-    _flags::EJECT = py::stored_global<Any>(_dyncls_FlagBoundary_EJECT_1);
+    FlagBoundary* _dyncls_FlagBoundary_EJECT_1 = _flags::snk_u_Zudyncls_FlagBoundaryZd_EJECT;
+    Any tmp_12 = py::box(_dyncls_FlagBoundary_EJECT_1);  SNK_CHECK(32);
+    _flags::EJECT = py::stored_global<Any>(tmp_12);  SNK_CHECK(32);
     // L33: KEEP = FlagBoundary.KEEP
-    Any _dyncls_FlagBoundary_KEEP_1 = _flags::snk_u_Zudyncls_FlagBoundaryZd_KEEP;
-    _flags::KEEP = py::stored_global<Any>(_dyncls_FlagBoundary_KEEP_1);
+    FlagBoundary* _dyncls_FlagBoundary_KEEP_1 = _flags::snk_u_Zudyncls_FlagBoundaryZd_KEEP;
+    Any tmp_13 = py::box(_dyncls_FlagBoundary_KEEP_1);  SNK_CHECK(33);
+    _flags::KEEP = py::stored_global<Any>(tmp_13);  SNK_CHECK(33);
 
     // L65: class Flag(Enum):
     //          @property
@@ -3433,8 +3431,8 @@ void snk_h_top()
     //              if flags.boundary in (EJECT, KEEP):
     //                  return type(self)._of_(~self._value_)
     //              return type(self)._of_(flags.singles & ~self._value_)
-    Any tmp_6 = py::dyn::empty_dict();  SNK_CHECK(65);
-    _flags::snk_u_Zudyncls_FlagZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_6);  SNK_CHECK(65);
+    Any tmp_14 = py::dyn::empty_dict();  SNK_CHECK(65);
+    _flags::snk_u_Zudyncls_FlagZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_14);  SNK_CHECK(65);
 
     _flags::snk_h_set_Zudyncls_FlagZd_ZuZumembers_Zu = true;
 
@@ -3615,8 +3613,8 @@ void snk_h_top()
     //
     //           def to_bytes(self, *args, **kwds):
     //               return self._value_.to_bytes(*args, **kwds)
-    Any tmp_7 = py::dyn::empty_dict();  SNK_CHECK(289);
-    _flags::snk_u_Zudyncls_IntFlagZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_7);
+    Any tmp_15 = py::dyn::empty_dict();  SNK_CHECK(289);
+    _flags::snk_u_Zudyncls_IntFlagZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_15);
             SNK_CHECK(289);
 
     _flags::snk_h_set_Zudyncls_IntFlagZd_ZuZumembers_Zu = true;
@@ -3625,8 +3623,8 @@ void snk_h_top()
     //           CONTINUOUS = "no skipped integer values"
     //           NAMED_FLAGS = "multi-flag aliases may not contain unnamed flags"
     //           UNIQUE = "one name per value"
-    Any tmp_8 = py::dyn::empty_dict();  SNK_CHECK(467);
-    _flags::snk_u_Zudyncls_EnumCheckZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_8);
+    Any tmp_16 = py::dyn::empty_dict();  SNK_CHECK(467);
+    _flags::snk_u_Zudyncls_EnumCheckZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_16);
             SNK_CHECK(467);
 
     _flags::snk_h_set_Zudyncls_EnumCheckZd_ZuZumembers_Zu = true;
@@ -3636,10 +3634,12 @@ void snk_h_top()
             SNK_KEEP(_dyncls_EnumCheck_members_1);
     EnumCheck* enumcheck_1 = py::init_rooted(py::make<EnumCheck>(), py::box(str("CONTINUOUS")),
             py::box(str("no skipped integer values")));  SNK_CHECK(468);
-    Any tmp_9 = py::box(enumcheck_1);  SNK_CHECK(468);
-    Any _add_5 = EnumCheck::_add_(_dyncls_EnumCheck_members_1, tmp_9);
+    Any tmp_17 = py::box(enumcheck_1);  SNK_CHECK(468);
+    Any _add_5 = EnumCheck::_add_(_dyncls_EnumCheck_members_1, tmp_17);
             SNK_DROP(_dyncls_EnumCheck_members_1); SNK_CHECK(468);
-    _flags::snk_u_Zudyncls_EnumCheckZd_CONTINUOUS = py::stored_global<Any>(_add_5);  SNK_CHECK(468);
+    EnumCheck* tmp_18 = py::dyn::to_object<EnumCheck>(_add_5, false);  SNK_CHECK(468);
+    _flags::snk_u_Zudyncls_EnumCheckZd_CONTINUOUS = py::stored_global<EnumCheck*>(tmp_18);
+            SNK_CHECK(468);
     _flags::snk_h_set_Zudyncls_EnumCheckZd_CONTINUOUS = true;
     // L469: NAMED_FLAGS = "multi-flag aliases may not contain unnamed flags"
     EnumCheck* self_6 = py::class_object<EnumCheck>();
@@ -3647,10 +3647,11 @@ void snk_h_top()
             SNK_KEEP(_dyncls_EnumCheck_members_2);
     EnumCheck* enumcheck_2 = py::init_rooted(py::make<EnumCheck>(), py::box(str("NAMED_FLAGS")),
             py::box(str("multi-flag aliases may not contain unnamed flags")));  SNK_CHECK(469);
-    Any tmp_10 = py::box(enumcheck_2);  SNK_CHECK(469);
-    Any _add_6 = EnumCheck::_add_(_dyncls_EnumCheck_members_2, tmp_10);
+    Any tmp_19 = py::box(enumcheck_2);  SNK_CHECK(469);
+    Any _add_6 = EnumCheck::_add_(_dyncls_EnumCheck_members_2, tmp_19);
             SNK_DROP(_dyncls_EnumCheck_members_2); SNK_CHECK(469);
-    _flags::snk_u_Zudyncls_EnumCheckZd_NAMED_FLAGS = py::stored_global<Any>(_add_6);
+    EnumCheck* tmp_20 = py::dyn::to_object<EnumCheck>(_add_6, false);  SNK_CHECK(469);
+    _flags::snk_u_Zudyncls_EnumCheckZd_NAMED_FLAGS = py::stored_global<EnumCheck*>(tmp_20);
             SNK_CHECK(469);
     _flags::snk_h_set_Zudyncls_EnumCheckZd_NAMED_FLAGS = true;
     // L470: UNIQUE = "one name per value"
@@ -3659,20 +3660,26 @@ void snk_h_top()
             SNK_KEEP(_dyncls_EnumCheck_members_3);
     EnumCheck* enumcheck_3 = py::init_rooted(py::make<EnumCheck>(), py::box(str("UNIQUE")),
             py::box(str("one name per value")));  SNK_CHECK(470);
-    Any tmp_11 = py::box(enumcheck_3);  SNK_CHECK(470);
-    Any _add_7 = EnumCheck::_add_(_dyncls_EnumCheck_members_3, tmp_11);  SNK_CHECK(470);
-    _flags::snk_u_Zudyncls_EnumCheckZd_UNIQUE = py::stored_global<Any>(_add_7);  SNK_CHECK(470);
+    Any tmp_21 = py::box(enumcheck_3);  SNK_CHECK(470);
+    Any _add_7 = EnumCheck::_add_(_dyncls_EnumCheck_members_3, tmp_21);
+            SNK_DROP(_dyncls_EnumCheck_members_3); SNK_CHECK(470);
+    EnumCheck* tmp_22 = py::dyn::to_object<EnumCheck>(_add_7, false);  SNK_CHECK(470);
+    _flags::snk_u_Zudyncls_EnumCheckZd_UNIQUE = py::stored_global<EnumCheck*>(tmp_22);
+            SNK_CHECK(470);
     _flags::snk_h_set_Zudyncls_EnumCheckZd_UNIQUE = true;
 
     // L473: CONTINUOUS = EnumCheck.CONTINUOUS
-    Any _dyncls_EnumCheck_CONTINUOUS_1 = _flags::snk_u_Zudyncls_EnumCheckZd_CONTINUOUS;
-    _flags::CONTINUOUS = py::stored_global<Any>(_dyncls_EnumCheck_CONTINUOUS_1);
+    EnumCheck* _dyncls_EnumCheck_CONTINUOUS_1 = _flags::snk_u_Zudyncls_EnumCheckZd_CONTINUOUS;
+    Any tmp_23 = py::box(_dyncls_EnumCheck_CONTINUOUS_1);  SNK_CHECK(473);
+    _flags::CONTINUOUS = py::stored_global<Any>(tmp_23);  SNK_CHECK(473);
     // L474: NAMED_FLAGS = EnumCheck.NAMED_FLAGS
-    Any _dyncls_EnumCheck_NAMED_FLAGS_1 = _flags::snk_u_Zudyncls_EnumCheckZd_NAMED_FLAGS;
-    _flags::NAMED_FLAGS = py::stored_global<Any>(_dyncls_EnumCheck_NAMED_FLAGS_1);
+    EnumCheck* _dyncls_EnumCheck_NAMED_FLAGS_1 = _flags::snk_u_Zudyncls_EnumCheckZd_NAMED_FLAGS;
+    Any tmp_24 = py::box(_dyncls_EnumCheck_NAMED_FLAGS_1);  SNK_CHECK(474);
+    _flags::NAMED_FLAGS = py::stored_global<Any>(tmp_24);  SNK_CHECK(474);
     // L475: UNIQUE = EnumCheck.UNIQUE
-    Any _dyncls_EnumCheck_UNIQUE_1 = _flags::snk_u_Zudyncls_EnumCheckZd_UNIQUE;
-    _flags::UNIQUE = py::stored_global<Any>(_dyncls_EnumCheck_UNIQUE_1);
+    EnumCheck* _dyncls_EnumCheck_UNIQUE_1 = _flags::snk_u_Zudyncls_EnumCheckZd_UNIQUE;
+    Any tmp_25 = py::box(_dyncls_EnumCheck_UNIQUE_1);  SNK_CHECK(475);
+    _flags::UNIQUE = py::stored_global<Any>(tmp_25);  SNK_CHECK(475);
 }
 
 // The module's initialisation (../../stdlib/_flags.py's top): it runs once, at the first import of
@@ -3800,22 +3807,22 @@ static const py::dyn::Field snk_dyn_FlagBoundary_attrs_[] = {
         [](Object* , const Any& v) { _flags::snk_u_Zudyncls_FlagBoundaryZd_ZuZumembers_Zu =
         py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
         &_flags::snk_u_Zudyncls_FlagBoundaryZd_ZuZumembers_Zu},
-    {"STRICT", [](Object* ) -> Any { return _flags::snk_u_Zudyncls_FlagBoundaryZd_STRICT; },
-        [](Object* , const Any& v) { _flags::snk_u_Zudyncls_FlagBoundaryZd_STRICT =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &_flags::snk_u_Zudyncls_FlagBoundaryZd_STRICT},
-    {"CONFORM", [](Object* ) -> Any { return _flags::snk_u_Zudyncls_FlagBoundaryZd_CONFORM; },
-        [](Object* , const Any& v) { _flags::snk_u_Zudyncls_FlagBoundaryZd_CONFORM =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &_flags::snk_u_Zudyncls_FlagBoundaryZd_CONFORM},
-    {"EJECT", [](Object* ) -> Any { return _flags::snk_u_Zudyncls_FlagBoundaryZd_EJECT; },
-        [](Object* , const Any& v) { _flags::snk_u_Zudyncls_FlagBoundaryZd_EJECT =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &_flags::snk_u_Zudyncls_FlagBoundaryZd_EJECT},
-    {"KEEP", [](Object* ) -> Any { return _flags::snk_u_Zudyncls_FlagBoundaryZd_KEEP; },
-        [](Object* , const Any& v) { _flags::snk_u_Zudyncls_FlagBoundaryZd_KEEP =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &_flags::snk_u_Zudyncls_FlagBoundaryZd_KEEP},
+    {"STRICT",
+        [](Object* ) -> Any { return py::box(
+        static_cast<FlagBoundary*>(_flags::snk_u_Zudyncls_FlagBoundaryZd_STRICT)); },
+        [](Object*, const Any&) { py::dyn::over_member("STRICT"); }},
+    {"CONFORM",
+        [](Object* ) -> Any { return py::box(
+        static_cast<FlagBoundary*>(_flags::snk_u_Zudyncls_FlagBoundaryZd_CONFORM)); },
+        [](Object*, const Any&) { py::dyn::over_member("CONFORM"); }},
+    {"EJECT",
+        [](Object* ) -> Any { return py::box(
+        static_cast<FlagBoundary*>(_flags::snk_u_Zudyncls_FlagBoundaryZd_EJECT)); },
+        [](Object*, const Any&) { py::dyn::over_member("EJECT"); }},
+    {"KEEP",
+        [](Object* ) -> Any { return py::box(
+        static_cast<FlagBoundary*>(_flags::snk_u_Zudyncls_FlagBoundaryZd_KEEP)); },
+        [](Object*, const Any&) { py::dyn::over_member("KEEP"); }},
 };
 static const py::dyn::Param snk_dyn_FlagBoundary_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};
@@ -4194,18 +4201,18 @@ static const py::dyn::Field snk_dyn_EnumCheck_attrs_[] = {
         [](Object* , const Any& v) { _flags::snk_u_Zudyncls_EnumCheckZd_ZuZumembers_Zu =
         py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
         &_flags::snk_u_Zudyncls_EnumCheckZd_ZuZumembers_Zu},
-    {"CONTINUOUS", [](Object* ) -> Any { return _flags::snk_u_Zudyncls_EnumCheckZd_CONTINUOUS; },
-        [](Object* , const Any& v) { _flags::snk_u_Zudyncls_EnumCheckZd_CONTINUOUS =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &_flags::snk_u_Zudyncls_EnumCheckZd_CONTINUOUS},
-    {"NAMED_FLAGS", [](Object* ) -> Any { return _flags::snk_u_Zudyncls_EnumCheckZd_NAMED_FLAGS; },
-        [](Object* , const Any& v) { _flags::snk_u_Zudyncls_EnumCheckZd_NAMED_FLAGS =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &_flags::snk_u_Zudyncls_EnumCheckZd_NAMED_FLAGS},
-    {"UNIQUE", [](Object* ) -> Any { return _flags::snk_u_Zudyncls_EnumCheckZd_UNIQUE; },
-        [](Object* , const Any& v) { _flags::snk_u_Zudyncls_EnumCheckZd_UNIQUE =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &_flags::snk_u_Zudyncls_EnumCheckZd_UNIQUE},
+    {"CONTINUOUS",
+        [](Object* ) -> Any { return py::box(
+        static_cast<EnumCheck*>(_flags::snk_u_Zudyncls_EnumCheckZd_CONTINUOUS)); },
+        [](Object*, const Any&) { py::dyn::over_member("CONTINUOUS"); }},
+    {"NAMED_FLAGS",
+        [](Object* ) -> Any { return py::box(
+        static_cast<EnumCheck*>(_flags::snk_u_Zudyncls_EnumCheckZd_NAMED_FLAGS)); },
+        [](Object*, const Any&) { py::dyn::over_member("NAMED_FLAGS"); }},
+    {"UNIQUE",
+        [](Object* ) -> Any { return py::box(
+        static_cast<EnumCheck*>(_flags::snk_u_Zudyncls_EnumCheckZd_UNIQUE)); },
+        [](Object*, const Any&) { py::dyn::over_member("UNIQUE"); }},
 };
 static const py::dyn::Param snk_dyn_EnumCheck_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};

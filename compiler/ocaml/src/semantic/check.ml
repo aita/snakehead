@@ -8415,16 +8415,11 @@ and instance_of fs loc (x : expr) (c : cls) (t : A.expr) =
    parameter, which takes an int since but keeps it an int in CPython); a list, a tuple or a
    str for an Iterable[T] parameter is its iterator, as for a generic one (infer_generic), a list
    of ints or bools for an Iterable[float] one a copy of its items as floats. *)
-and is_complex (c : cls) = c.cname = "complex" && c.cmod = Syntax.Complex_forms.module_name && Stdmods.is_std_module c.cmod
-
 and std_float fs target (x : expr) =
   match (target, x.ty) with
   | TFloat, TInt -> to_float x
   (* a real number where cmath takes a complex one *)
-  | TClass c, (TInt | TFloat | TBool) when is_complex c -> (
-    match Option.bind (Hashtbl.find_opt pctx.module_globals c.cmod) (fun g -> Hashtbl.find_opt g "snk_real_complex") with
-    | Some (GFunc g) -> mk (Call (Func g, [ std_float fs TFloat x ], [ 0 ])) target x.loc
-    | _ -> x)
+  | TClass c, (TInt | TFloat | TBool) when is_complex c -> Option.value (as_complex target x) ~default:x
   | (TOptional (TClass c as t) | TUnion [ (TClass c as t); TNone ]), (TInt | TFloat | TBool) when is_complex c -> std_float fs t x
   (* a bool where an int or a float is taken (math.floor(True)): 1 or 0, as CPython's C code
      reads it *)

@@ -565,6 +565,7 @@ let module_ w
     | HostModule n -> node "module" [ ("name", str n) ] in
   obj [ ("name", str mod_name); ("python_name", opt str (Hashtbl.find_opt mod_pynames mod_name)); ("file", str file);
            ("path", opt str (Hashtbl.find_opt mod_files mod_name));
+           ("mode", str (Syntax.Dialect.name (Semantic.Types.dialect_of mod_name)));
            ("dynamic", bool (Hashtbl.mem Semantic.Types.dynamic_mods mod_name)); ("doc", opt str doc); ("imports", list str imports);
            ("host_imports", list host host_imports); ("private_names", list str private_names); ("items", list item items);
            ("main", opt (func w) main); ("init", opt (func w) (Hashtbl.find_opt Semantic.Context.mod_inits mod_name));

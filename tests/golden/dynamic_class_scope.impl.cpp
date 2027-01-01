@@ -430,17 +430,11 @@ static const py::dyn::Field snk_dyn_E_attrs_[] = {
         py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
         &dynamic_class_scope::snk_u_Zudyncls_EZd_Zuraw_},
     {"A", [](Object* ) -> Any { return dynamic_class_scope::snk_u_Zudyncls_EZd_A; },
-        [](Object* , const Any& v) { dynamic_class_scope::snk_u_Zudyncls_EZd_A =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &dynamic_class_scope::snk_u_Zudyncls_EZd_A},
+        [](Object*, const Any&) { py::dyn::over_member("A"); }},
     {"B", [](Object* ) -> Any { return dynamic_class_scope::snk_u_Zudyncls_EZd_B; },
-        [](Object* , const Any& v) { dynamic_class_scope::snk_u_Zudyncls_EZd_B =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &dynamic_class_scope::snk_u_Zudyncls_EZd_B},
+        [](Object*, const Any&) { py::dyn::over_member("B"); }},
     {"D", [](Object* ) -> Any { return dynamic_class_scope::snk_u_Zudyncls_EZd_D; },
-        [](Object* , const Any& v) { dynamic_class_scope::snk_u_Zudyncls_EZd_D =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &dynamic_class_scope::snk_u_Zudyncls_EZd_D},
+        [](Object*, const Any&) { py::dyn::over_member("D"); }},
 };
 static const py::dyn::Param snk_dyn_E_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};

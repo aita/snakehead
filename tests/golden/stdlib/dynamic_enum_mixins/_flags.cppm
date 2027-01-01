@@ -265,14 +265,6 @@ struct EnumCheck : ::snk::_enum::Enum {
 
 inline Any snk_u_Zudyncls_FlagBoundaryZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_FlagBoundaryZd_ZuZumembers_Zu{};
-inline Any snk_u_Zudyncls_FlagBoundaryZd_STRICT{};
-inline bool snk_h_set_Zudyncls_FlagBoundaryZd_STRICT{};
-inline Any snk_u_Zudyncls_FlagBoundaryZd_CONFORM{};
-inline bool snk_h_set_Zudyncls_FlagBoundaryZd_CONFORM{};
-inline Any snk_u_Zudyncls_FlagBoundaryZd_EJECT{};
-inline bool snk_h_set_Zudyncls_FlagBoundaryZd_EJECT{};
-inline Any snk_u_Zudyncls_FlagBoundaryZd_KEEP{};
-inline bool snk_h_set_Zudyncls_FlagBoundaryZd_KEEP{};
 inline Any STRICT_{};
 inline Any CONFORM{};
 inline Any EJECT{};
@@ -283,15 +275,23 @@ inline Any snk_u_Zudyncls_IntFlagZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_IntFlagZd_ZuZumembers_Zu{};
 inline Any snk_u_Zudyncls_EnumCheckZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_EnumCheckZd_ZuZumembers_Zu{};
-inline Any snk_u_Zudyncls_EnumCheckZd_CONTINUOUS{};
-inline bool snk_h_set_Zudyncls_EnumCheckZd_CONTINUOUS{};
-inline Any snk_u_Zudyncls_EnumCheckZd_NAMED_FLAGS{};
-inline bool snk_h_set_Zudyncls_EnumCheckZd_NAMED_FLAGS{};
-inline Any snk_u_Zudyncls_EnumCheckZd_UNIQUE{};
-inline bool snk_h_set_Zudyncls_EnumCheckZd_UNIQUE{};
 inline Any CONTINUOUS{};
 inline Any NAMED_FLAGS{};
 inline Any UNIQUE{};
+inline FlagBoundary* snk_u_Zudyncls_FlagBoundaryZd_STRICT{};
+inline bool snk_h_set_Zudyncls_FlagBoundaryZd_STRICT{};
+inline FlagBoundary* snk_u_Zudyncls_FlagBoundaryZd_CONFORM{};
+inline bool snk_h_set_Zudyncls_FlagBoundaryZd_CONFORM{};
+inline FlagBoundary* snk_u_Zudyncls_FlagBoundaryZd_EJECT{};
+inline bool snk_h_set_Zudyncls_FlagBoundaryZd_EJECT{};
+inline FlagBoundary* snk_u_Zudyncls_FlagBoundaryZd_KEEP{};
+inline bool snk_h_set_Zudyncls_FlagBoundaryZd_KEEP{};
+inline EnumCheck* snk_u_Zudyncls_EnumCheckZd_CONTINUOUS{};
+inline bool snk_h_set_Zudyncls_EnumCheckZd_CONTINUOUS{};
+inline EnumCheck* snk_u_Zudyncls_EnumCheckZd_NAMED_FLAGS{};
+inline bool snk_h_set_Zudyncls_EnumCheckZd_NAMED_FLAGS{};
+inline EnumCheck* snk_u_Zudyncls_EnumCheckZd_UNIQUE{};
+inline bool snk_h_set_Zudyncls_EnumCheckZd_UNIQUE{};
 
 // L51: def bits_of(value):
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -334,10 +334,6 @@ Any text_of(Any value, Any digits);
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, snk_u_Zudyncls_FlagBoundaryZd_ZuZumembers_Zu);
-    py::trace(tracer, snk_u_Zudyncls_FlagBoundaryZd_STRICT);
-    py::trace(tracer, snk_u_Zudyncls_FlagBoundaryZd_CONFORM);
-    py::trace(tracer, snk_u_Zudyncls_FlagBoundaryZd_EJECT);
-    py::trace(tracer, snk_u_Zudyncls_FlagBoundaryZd_KEEP);
     py::trace(tracer, STRICT_);
     py::trace(tracer, CONFORM);
     py::trace(tracer, EJECT);
@@ -345,12 +341,16 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_u_Zudyncls_FlagZd_ZuZumembers_Zu);
     py::trace(tracer, snk_u_Zudyncls_IntFlagZd_ZuZumembers_Zu);
     py::trace(tracer, snk_u_Zudyncls_EnumCheckZd_ZuZumembers_Zu);
-    py::trace(tracer, snk_u_Zudyncls_EnumCheckZd_CONTINUOUS);
-    py::trace(tracer, snk_u_Zudyncls_EnumCheckZd_NAMED_FLAGS);
-    py::trace(tracer, snk_u_Zudyncls_EnumCheckZd_UNIQUE);
     py::trace(tracer, CONTINUOUS);
     py::trace(tracer, NAMED_FLAGS);
     py::trace(tracer, UNIQUE);
+    py::trace(tracer, snk_u_Zudyncls_FlagBoundaryZd_STRICT);
+    py::trace(tracer, snk_u_Zudyncls_FlagBoundaryZd_CONFORM);
+    py::trace(tracer, snk_u_Zudyncls_FlagBoundaryZd_EJECT);
+    py::trace(tracer, snk_u_Zudyncls_FlagBoundaryZd_KEEP);
+    py::trace(tracer, snk_u_Zudyncls_EnumCheckZd_CONTINUOUS);
+    py::trace(tracer, snk_u_Zudyncls_EnumCheckZd_NAMED_FLAGS);
+    py::trace(tracer, snk_u_Zudyncls_EnumCheckZd_UNIQUE);
 }
 
 // ../../stdlib/_flags.py's top, which the initialisation runs.

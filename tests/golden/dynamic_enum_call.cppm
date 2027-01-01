@@ -150,18 +150,8 @@ inline Any snk_u_Zudyncls_WordZd_No{};
 inline bool snk_h_set_Zudyncls_WordZd_No{};
 inline Any snk_u_Zudyncls_PairZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_PairZd_ZuZumembers_Zu{};
-inline Any snk_u_Zudyncls_PairZd_a{};
-inline bool snk_h_set_Zudyncls_PairZd_a{};
-inline Any snk_u_Zudyncls_PairZd_b{};
-inline bool snk_h_set_Zudyncls_PairZd_b{};
-inline Any snk_u_Zudyncls_PairZd_c{};
-inline bool snk_h_set_Zudyncls_PairZd_c{};
 inline Any snk_u_Zudyncls_MappedZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_MappedZd_ZuZumembers_Zu{};
-inline Any snk_u_Zudyncls_MappedZd_x{};
-inline bool snk_h_set_Zudyncls_MappedZd_x{};
-inline Any snk_u_Zudyncls_MappedZd_y{};
-inline bool snk_h_set_Zudyncls_MappedZd_y{};
 inline Any snk_u_Zudyncls_NamedZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_NamedZd_ZuZumembers_Zu{};
 inline Any snk_u_Zudyncls_NamedZd_Zuraw_{};
@@ -188,6 +178,16 @@ inline Any snk_u_Zudyncls_TagZd_second{};
 inline bool snk_h_set_Zudyncls_TagZd_second{};
 inline Any snk_u_Zudyncls_TagZd_THIRD{};
 inline bool snk_h_set_Zudyncls_TagZd_THIRD{};
+inline Pair* snk_u_Zudyncls_PairZd_a{};
+inline bool snk_h_set_Zudyncls_PairZd_a{};
+inline Pair* snk_u_Zudyncls_PairZd_b{};
+inline bool snk_h_set_Zudyncls_PairZd_b{};
+inline Pair* snk_u_Zudyncls_PairZd_c{};
+inline bool snk_h_set_Zudyncls_PairZd_c{};
+inline Mapped* snk_u_Zudyncls_MappedZd_x{};
+inline bool snk_h_set_Zudyncls_MappedZd_x{};
+inline Mapped* snk_u_Zudyncls_MappedZd_y{};
+inline bool snk_h_set_Zudyncls_MappedZd_y{};
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
@@ -207,12 +207,7 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_u_Zudyncls_WordZd_Yes);
     py::trace(tracer, snk_u_Zudyncls_WordZd_No);
     py::trace(tracer, snk_u_Zudyncls_PairZd_ZuZumembers_Zu);
-    py::trace(tracer, snk_u_Zudyncls_PairZd_a);
-    py::trace(tracer, snk_u_Zudyncls_PairZd_b);
-    py::trace(tracer, snk_u_Zudyncls_PairZd_c);
     py::trace(tracer, snk_u_Zudyncls_MappedZd_ZuZumembers_Zu);
-    py::trace(tracer, snk_u_Zudyncls_MappedZd_x);
-    py::trace(tracer, snk_u_Zudyncls_MappedZd_y);
     py::trace(tracer, snk_u_Zudyncls_NamedZd_ZuZumembers_Zu);
     py::trace(tracer, snk_u_Zudyncls_NamedZd_Zuraw_);
     py::trace(tracer, snk_u_Zudyncls_NamedZd_one);
@@ -226,6 +221,11 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_u_Zudyncls_TagZd_First);
     py::trace(tracer, snk_u_Zudyncls_TagZd_second);
     py::trace(tracer, snk_u_Zudyncls_TagZd_THIRD);
+    py::trace(tracer, snk_u_Zudyncls_PairZd_a);
+    py::trace(tracer, snk_u_Zudyncls_PairZd_b);
+    py::trace(tracer, snk_u_Zudyncls_PairZd_c);
+    py::trace(tracer, snk_u_Zudyncls_MappedZd_x);
+    py::trace(tracer, snk_u_Zudyncls_MappedZd_y);
 }
 
 // dynamic_enum_call.py's top, which the initialisation runs.

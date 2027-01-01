@@ -1056,175 +1056,175 @@ l 541 544
 3087 62 return f"0b{int(value < 0)} {text}"
 3095 11 from enum import Enum
 3099 0 
-3140 18 class FlagBoundary(Enum):
-3151 21 STRICT = "strict"
-3163 22 CONFORM = "conform"
-3174 23 EJECT = "eject"
-3185 24 KEEP = "keep"
-3197 30 STRICT = FlagBoundary.STRICT
-3200 31 CONFORM = FlagBoundary.CONFORM
-3203 32 EJECT = FlagBoundary.EJECT
-3206 33 KEEP = FlagBoundary.KEEP
-3436 65 class Flag(Enum):
-3618 289 class IntFlag(Flag):
-3628 467 class EnumCheck(Enum):
-3634 468 CONTINUOUS = "no skipped integer values"
+3126 18 class FlagBoundary(Enum):
+3137 21 STRICT = "strict"
+3151 22 CONFORM = "conform"
+3164 23 EJECT = "eject"
+3177 24 KEEP = "keep"
+3191 30 STRICT = FlagBoundary.STRICT
+3195 31 CONFORM = FlagBoundary.CONFORM
+3199 32 EJECT = FlagBoundary.EJECT
+3203 33 KEEP = FlagBoundary.KEEP
+3434 65 class Flag(Enum):
+3616 289 class IntFlag(Flag):
+3626 467 class EnumCheck(Enum):
+3632 468 CONTINUOUS = "no skipped integer values"
 3645 469 NAMED_FLAGS = "multi-flag aliases may not contain unnamed flags"
-3657 470 UNIQUE = "one name per value"
-3668 473 CONTINUOUS = EnumCheck.CONTINUOUS
-3671 474 NAMED_FLAGS = EnumCheck.NAMED_FLAGS
-3674 475 UNIQUE = EnumCheck.UNIQUE
-3680 11 from enum import Enum
-g 3794
-3795 11 from enum import Enum
-g 3847
-3848 11 from enum import Enum
-g 3881
-3882 11 from enum import Enum
-g 3884
-3885 11 from enum import Enum
-g 3887
-3888 11 from enum import Enum
-g 3890
-3891 11 from enum import Enum
-g 3893
-3894 11 from enum import Enum
-g 3896
-3897 11 from enum import Enum
-g 3899
-3900 11 from enum import Enum
-g 3902
-3903 11 from enum import Enum
-g 3905
-3906 11 from enum import Enum
-g 3908
-3909 11 from enum import Enum
-g 3911
-3912 11 from enum import Enum
-g 3914
-3915 11 from enum import Enum
-g 3917
-3918 11 from enum import Enum
-g 3920
-3921 11 from enum import Enum
-g 3923
-3924 11 from enum import Enum
-g 3926
-3927 11 from enum import Enum
-g 3929
-3930 11 from enum import Enum
-g 3932
-3933 11 from enum import Enum
-g 3935
-3936 11 from enum import Enum
-g 3938
-3939 11 from enum import Enum
-g 3941
-3942 11 from enum import Enum
-g 3944
-3945 11 from enum import Enum
-g 3947
-3948 11 from enum import Enum
-g 4008
-4009 11 from enum import Enum
-g 4011
-4012 11 from enum import Enum
+3658 470 UNIQUE = "one name per value"
+3672 473 CONTINUOUS = EnumCheck.CONTINUOUS
+3676 474 NAMED_FLAGS = EnumCheck.NAMED_FLAGS
+3680 475 UNIQUE = EnumCheck.UNIQUE
+3687 11 from enum import Enum
+g 3801
+3802 11 from enum import Enum
+g 3854
+3855 11 from enum import Enum
+g 3888
+3889 11 from enum import Enum
+g 3891
+3892 11 from enum import Enum
+g 3894
+3895 11 from enum import Enum
+g 3897
+3898 11 from enum import Enum
+g 3900
+3901 11 from enum import Enum
+g 3903
+3904 11 from enum import Enum
+g 3906
+3907 11 from enum import Enum
+g 3909
+3910 11 from enum import Enum
+g 3912
+3913 11 from enum import Enum
+g 3915
+3916 11 from enum import Enum
+g 3918
+3919 11 from enum import Enum
+g 3921
+3922 11 from enum import Enum
+g 3924
+3925 11 from enum import Enum
+g 3927
+3928 11 from enum import Enum
+g 3930
+3931 11 from enum import Enum
+g 3933
+3934 11 from enum import Enum
+g 3936
+3937 11 from enum import Enum
+g 3939
+3940 11 from enum import Enum
+g 3942
+3943 11 from enum import Enum
+g 3945
+3946 11 from enum import Enum
+g 3948
+3949 11 from enum import Enum
+g 3951
+3952 11 from enum import Enum
+g 3954
+3955 11 from enum import Enum
 g 4015
 4016 11 from enum import Enum
-g 4019
-4020 11 from enum import Enum
+g 4018
+4019 11 from enum import Enum
 g 4022
 4023 11 from enum import Enum
-g 4025
-4026 11 from enum import Enum
-g 4028
-4029 11 from enum import Enum
+g 4026
+4027 11 from enum import Enum
+g 4029
+4030 11 from enum import Enum
 g 4032
 4033 11 from enum import Enum
 g 4035
 4036 11 from enum import Enum
-g 4038
-4039 11 from enum import Enum
-g 4041
-4042 11 from enum import Enum
-g 4044
-4045 11 from enum import Enum
-g 4047
-4048 11 from enum import Enum
-g 4050
-4051 11 from enum import Enum
-g 4053
-4054 11 from enum import Enum
-g 4056
-4057 11 from enum import Enum
-g 4059
-4060 11 from enum import Enum
-g 4062
-4063 11 from enum import Enum
-g 4067
-4068 11 from enum import Enum
-g 4070
-4071 11 from enum import Enum
-g 4073
-4074 11 from enum import Enum
-g 4076
-4077 11 from enum import Enum
-g 4079
-4080 11 from enum import Enum
-g 4082
-4083 11 from enum import Enum
-g 4085
-4086 11 from enum import Enum
-g 4088
-4089 11 from enum import Enum
-g 4091
-4092 11 from enum import Enum
-g 4094
-4095 11 from enum import Enum
-g 4097
-4098 11 from enum import Enum
-g 4100
-4101 11 from enum import Enum
-g 4103
-4104 11 from enum import Enum
-g 4106
-4107 11 from enum import Enum
-g 4109
-4110 11 from enum import Enum
-g 4112
-4113 11 from enum import Enum
-g 4115
-4116 11 from enum import Enum
-g 4118
-4119 11 from enum import Enum
-g 4121
-4122 11 from enum import Enum
-g 4124
-4125 11 from enum import Enum
-g 4127
-4128 11 from enum import Enum
-g 4130
-4131 11 from enum import Enum
-g 4133
-4134 11 from enum import Enum
-g 4136
-4137 11 from enum import Enum
-g 4139
-4140 11 from enum import Enum
-g 4142
-4143 11 from enum import Enum
-g 4145
-4146 11 from enum import Enum
-g 4148
-4149 11 from enum import Enum
-g 4151
-4152 11 from enum import Enum
-g 4154
-4155 11 from enum import Enum
-g 4157
-4158 11 from enum import Enum
-g 4160
-4161 11 from enum import Enum
+g 4039
+4040 11 from enum import Enum
+g 4042
+4043 11 from enum import Enum
+g 4045
+4046 11 from enum import Enum
+g 4048
+4049 11 from enum import Enum
+g 4051
+4052 11 from enum import Enum
+g 4054
+4055 11 from enum import Enum
+g 4057
+4058 11 from enum import Enum
+g 4060
+4061 11 from enum import Enum
+g 4063
+4064 11 from enum import Enum
+g 4066
+4067 11 from enum import Enum
+g 4069
+4070 11 from enum import Enum
+g 4074
+4075 11 from enum import Enum
+g 4077
+4078 11 from enum import Enum
+g 4080
+4081 11 from enum import Enum
+g 4083
+4084 11 from enum import Enum
+g 4086
+4087 11 from enum import Enum
+g 4089
+4090 11 from enum import Enum
+g 4092
+4093 11 from enum import Enum
+g 4095
+4096 11 from enum import Enum
+g 4098
+4099 11 from enum import Enum
+g 4101
+4102 11 from enum import Enum
+g 4104
+4105 11 from enum import Enum
+g 4107
+4108 11 from enum import Enum
+g 4110
+4111 11 from enum import Enum
+g 4113
+4114 11 from enum import Enum
+g 4116
+4117 11 from enum import Enum
+g 4119
+4120 11 from enum import Enum
+g 4122
+4123 11 from enum import Enum
+g 4125
+4126 11 from enum import Enum
+g 4128
+4129 11 from enum import Enum
+g 4131
+4132 11 from enum import Enum
+g 4134
+4135 11 from enum import Enum
+g 4137
+4138 11 from enum import Enum
+g 4140
+4141 11 from enum import Enum
+g 4143
+4144 11 from enum import Enum
+g 4146
+4147 11 from enum import Enum
+g 4149
+4150 11 from enum import Enum
+g 4152
+4153 11 from enum import Enum
+g 4155
+4156 11 from enum import Enum
+g 4158
+4159 11 from enum import Enum
+g 4161
+4162 11 from enum import Enum
+g 4164
+4165 11 from enum import Enum
+g 4167
+4168 11 from enum import Enum
 file json._scan.cppm ../../stdlib/json/_scan.py
 43 89 class ScanError(Exception):
 60 109 class Scanner:
@@ -2333,28 +2333,28 @@ f 109 119 18 hex
 122 20 def parse(cls, s): return cls[s.upper()]
 f 123 132 20 parse
 135 3 from enum import Enum
-180 4 import enum, json
-181 0 
-217 5 class S(str, Enum):
-222 6 OK = "ok"; BAD = "bad"
-242 7 class N(int, enum.Enum):
-247 8 ONE = 1; TWO = 2
-268 9 print(S.OK, repr(S.OK), S.OK == "ok", S("bad").name, f"{S.OK}|{S.OK!r}|{S.OK:>8}", S.OK.value, S.OK.upper(), "%s" % S.OK, isinstance(S.OK, str), {"ok": 1}[S.OK], json.dumps({"s": S.OK, "n": N.TWO}), "-".join(["a", S.BAD]))
-316 10 print(N.ONE, N.TWO + 1, N(2), [N.ONE], N.ONE < N.TWO, f"{N.TWO}", [10, 20, 30][N.ONE], sorted([N.TWO, N.ONE]), list(S), len(N), N["ONE"] is N.ONE, str(N.TWO), int(N.TWO))
-372 11 class P(enum.IntFlag): R = 4; W = 2; X = 1
-424 12 print(P.R | P.X, P.R in (P.R | P.W), bool(P.R & P.W), P(6))
-446 15 class Color(enum.Enum):
-452 16 RED = 1; GREEN = 2; BLUE = 3
-484 21 print(Color.RED, Color.parse("blue").hex, list(Color), Color(2).name, Color.RED in Color, len(Color))
-f 136 525 1 <module>
-529 3 from enum import Enum
-g 610
-611 3 from enum import Enum
-g 613
-614 3 from enum import Enum
-g 645
-646 3 from enum import Enum
-g 648
-649 3 from enum import Enum
-g 715
-716 3 from enum import Enum
+189 4 import enum, json
+190 0 
+206 5 class S(str, Enum):
+211 6 OK = "ok"; BAD = "bad"
+233 7 class N(int, enum.Enum):
+238 8 ONE = 1; TWO = 2
+261 9 print(S.OK, repr(S.OK), S.OK == "ok", S("bad").name, f"{S.OK}|{S.OK!r}|{S.OK:>8}", S.OK.value, S.OK.upper(), "%s" % S.OK, isinstance(S.OK, str), {"ok": 1}[S.OK], json.dumps({"s": S.OK, "n": N.TWO}), "-".join(["a", S.BAD]))
+317 10 print(N.ONE, N.TWO + 1, N(2), [N.ONE], N.ONE < N.TWO, f"{N.TWO}", [10, 20, 30][N.ONE], sorted([N.TWO, N.ONE]), list(S), len(N), N["ONE"] is N.ONE, str(N.TWO), int(N.TWO))
+377 11 class P(enum.IntFlag): R = 4; W = 2; X = 1
+432 12 print(P.R | P.X, P.R in (P.R | P.W), bool(P.R & P.W), P(6))
+461 15 class Color(enum.Enum):
+467 16 RED = 1; GREEN = 2; BLUE = 3
+502 21 print(Color.RED, Color.parse("blue").hex, list(Color), Color(2).name, Color.RED in Color, len(Color))
+f 136 550 1 <module>
+554 3 from enum import Enum
+g 635
+636 3 from enum import Enum
+g 638
+639 3 from enum import Enum
+g 670
+671 3 from enum import Enum
+g 673
+674 3 from enum import Enum
+g 740
+741 3 from enum import Enum

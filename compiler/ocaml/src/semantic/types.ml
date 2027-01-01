@@ -568,11 +568,6 @@ let is_numeric ts = ts == !numeric   (* (the list itself: a program's own list o
 let bound_only loc n =
   error loc "%s is a bound, not a type of its own: write def f[T: %s](x: T)" n n
 
-(* The modules written as dynamic code (`# snakehead: dynamic`, or a REPL chunk): their
-   unannotated names are Anys (Dynamic.module_), and an Any is used there without narrowing,
-   each use a dynamic operation (Dyn) that only the register VM runs. *)
-let dynamic_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
-
 (* The generic types an annotation may name, with the form that gives their arguments. *)
 let bare_generics =
   [ ("list", "list[T]"); ("dict", "dict[K, V]"); ("set", "set[T]"); ("tuple", "tuple[A, B]");
@@ -647,6 +642,10 @@ let rec type_is_of menv (r : A.expr) = match r.desc with
    unannotated names are Anys (Dynamic.module_), and an Any is used there without narrowing,
    each use a dynamic operation (Dyn) that only the register VM runs. *)
 let dynamic_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
+(* What each module is written in (Syntax.Dialect): one of dynamic code whose types are all known is no dynamic_mods'. None said: the default.
+   Lifetime: one load *)
+let dialects : (string, Syntax.Dialect.t) Hashtbl.t = Hashtbl.create 4
+let dialect_of m = Option.value (Hashtbl.find_opt dialects m) ~default:Syntax.Dialect.default
 
 (* The keys of TypedDicts that are ReadOnly[...]: the class's module and name, the key. Lifetime: one program *)
 let read_only : (string * string * string, unit) Hashtbl.t = Hashtbl.create 8
@@ -1958,6 +1957,35 @@ let int_as_float (e : expr) =
   warn_int_as_float ~hint e.loc;
   mk (ToFloat e) TFloat e.loc
 
+(* A real number where a complex one is expected (the promotion of int and float to complex): snakehead_complex's for it, and a warning,
+   since CPython keeps what it is given. None where [target] is no complex number or the program has none *)
+let is_complex (c : cls) = c.cname = "complex" && c.cmod = Syntax.Complex_forms.module_name && Stdmods.is_std_module c.cmod
+let as_complex target (e : expr) =
+  match target, e.ty with
+  | TClass c, (TInt | TFloat | TBool) when is_complex c ->
+    Option.bind (Hashtbl.find_opt pctx.module_globals c.cmod) (fun g ->
+        match Hashtbl.find_opt g "snk_real_complex" with
+        | Some (GFunc g) ->
+          let x = match e.ty with
+            | TFloat -> e
+            | TBool -> mk (IfExp (e, mk (Float (1.0, "1.0")) TFloat e.loc, mk (Float (0.0, "0.0")) TFloat e.loc)) TFloat e.loc
+            | _ -> mk (ToFloat e) TFloat e.loc in
+          Some (mk (Call (Func g, [ x ], [ 0 ])) target e.loc)
+        | _ -> None)
+  | _ -> None
+let real_as_complex target (e : expr) =
+  let r = as_complex target e in
+  if r <> None then begin
+    if !into_hinted <> Hinted && (Hashtbl.mem marked_mods !cur_mod || !typed_only || mixed_now ()) && not (as_typed ()) then begin
+      suspect ();
+      error e.loc "a real number where only complex ones were seen: CPython keeps it as it is"
+    end;
+    Syntax.Diag.warn Syntax.Diag.Diff e.loc ~hint:"write complex(x) where it becomes one"
+      "%s where a complex is expected is converted to a complex number, which prints as one ((2+0j) where CPython keeps what it is given and prints 2)"
+      (match e.ty with TFloat -> "a float" | TBool -> "a bool" | _ -> "an int")
+  end;
+  r
+
 (* A bool where an int is expected (mypy accepts it, bool deriving from int): an int cannot
    hold a bool, which CPython keeps (it prints True), so it is rejected, saying how to write it. *)
 let bool_as_int_hint (target : ty) (t : ty) =
@@ -2399,7 +2427,12 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
       (* an int where float | ... is expected: converted, as below *)
       let k = Option.get (List.find_index (fun t -> t = TFloat) ts) in
       mk (ToUnion (k, int_as_float e)) target e.loc
+    | None when List.exists (fun t -> as_complex t e <> None) ts ->
+      let k = Option.get (List.find_index (fun t -> as_complex t e <> None) ts) in
+      mk (ToUnion (k, Option.get (real_as_complex (List.nth ts k) e))) target e.loc
     | None -> error loc "expected %s, got %s%s" (ty_name target) (ty_name e.ty) (bool_as_int_hint target e.ty))
+  | TClass _, _ when as_complex target e <> None -> Option.get (real_as_complex target e)
+  | TOptional t, _ when as_complex t e <> None -> expect_ty loc ~target (Option.get (real_as_complex t e))
   | _ ->
     if not (assignable ~target e.ty) then begin
       match target with

@@ -52,7 +52,7 @@ let rec lacks_hints (body : A.stmt list) =
       | _ -> false) body
 
 (* `dynamic` in the comment at the file's top *)
-let is_dynamic_source = Options.is_dynamic
+let is_dynamic_source src = Options.dialect src = Some Syntax.Dialect.Python
 
 let any_ann loc = A.mk (A.Name "Any") loc
 let none loc = A.mk (A.Constant A.None_) loc
@@ -1093,7 +1093,10 @@ let enum_class ~info_of ~functions ~of_enum (s : A.stmt) (c : A.classdef) (i : e
       let k = !count in
       incr count;
       given := (n, raw k) :: !given;
-      let add made = assign n l (hook (if is_flags i.root then "_add_flag_" else "_add_") l ([ var members l ] @ (if is_flags i.root then [ var "_flags_" l ] else []) @ [ made ])) in
+      (* (the member is an object of the class, which nothing else gives the variable: _add_ gives an Any) *)
+      let to_member v = if uses_raw || i.new_of <> None || i.init_of <> None then assign n l v
+        else { A.s = A.AnnAssign (var n l, mk (A.Name c.cname) l, Some v, true); sloc = l } in
+      let add made = to_member (hook (if is_flags i.root then "_add_flag_" else "_add_") l ([ var members l ] @ (if is_flags i.root then [ var "_flags_" l ] else []) @ [ made ])) in
       let own = i.new_of <> None || i.init_of <> None in
       let held = if uses_raw then var n l else v in
       let first = if not uses_raw then [] else

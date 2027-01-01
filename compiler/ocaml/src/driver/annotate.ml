@@ -182,7 +182,7 @@ let run ?project ?dynamic ?(prepare = fun _ _ -> ()) ~check ~diff (files : strin
   let changed = ref 0 in
   List.iter (fun file ->
       let project = Semantic.Project.load ?project file in
-      let project = match dynamic with Some d -> { project with dynamic = d } | None -> project in
+      let project = match dynamic with Some d -> { project with dialects = Semantic.Project.with_dialect Syntax.Dialect.Python d project.dialects } | None -> project in
       prepare project file;
       ignore (Semantic.Front.load_program ~project file);
       match !I.last with

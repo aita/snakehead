@@ -962,7 +962,12 @@ class EnumClass:
         args = [self.var(m, MEMBERS), member]
         if self.info.is_flags():
             args.insert(1, self.var(m, "_flags_"))
-        out.append(m.assign(var, self.hook(m, "_add_flag_" if self.info.is_flags() else "_add_", args)))
+        added = self.hook(m, "_add_flag_" if self.info.is_flags() else "_add_", args)
+        if raw or self.info.new_of is not None or self.info.init_of is not None:
+            out.append(m.assign(var, added))
+        else:
+            # (the member is an object of the class, which nothing else gives the variable: _add_ gives an Any)
+            out.append(m.s(AnnAssign(m.name(var), m.name(self.name), added, True)))
         return out
 
     def of_class(self, m: At, prefix: str, cname: str | None) -> Expr:

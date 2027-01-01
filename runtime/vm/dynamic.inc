@@ -5327,12 +5327,12 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
         return;
     if (is_typebox(v)) {   // C.n = x: C's own variable, and that of its copies
         const Descriptor* const own = reinterpret_cast<const Descriptor*>(fields_of(v.p)[0].p);
-        // (an Enum's member that is an Any: its class says which there are)
-        if (Word members; enum_members(v, &members) && dyn_contains(members, of_str(str(name))))
-            return snakehead::dyn::over_member(name);
-        if (raised())
-            return;
         bool there = false;
+        const auto is_member = [&](const VClass* c) {   // (of an Enum: what its __members__ have)
+            const int all = name == "__members__" ? -1 : class_attr_place(c, "__members__", nullptr, true);
+            const Word made = all < 0 ? wp(nullptr) : *linker.globals[static_cast<std::size_t>(all)].second;
+            return any_kind(made) == A_OBJ && made.p != nullptr && dyn_contains(made, of_str(str(name)));
+        };
         for (const Descriptor* d = own; d != nullptr; d = snakehead::dyn::next_copy(own, d == own ? nullptr : d))
             for (auto& [n, c] : linker.classes)
                 if (c->descp == d)
@@ -5340,7 +5340,7 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
                         if (find_method(c, "_snk_compute_" + std::string(name)) != nullptr)
                             return snakehead::dyn::over_cached(d, name);
                         Word* const slot = linker.globals[static_cast<std::size_t>(g)].second;
-                        if (std::ranges::find(linker.members, slot) != linker.members.end())
+                        if (std::ranges::find(linker.members, slot) != linker.members.end() || is_member(c))
                             return snakehead::dyn::over_member(name);
                         *slot = x;
                         shade_word(x);

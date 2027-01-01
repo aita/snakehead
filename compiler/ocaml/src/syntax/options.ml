@@ -371,11 +371,11 @@ let comments = Parse.once @@ fun src ->
 (* The options that a file's top has *)
 let in_source src = of_words (List.concat (fst (comments src)))
 
-(* Whether it is dynamic code, by its top; an error there is said where the module is read (note) *)
-let is_dynamic src =
+(* What its top says that it is written in, if anything; an error there is said where the module is read (note) *)
+let dialect src =
   match fst (comments src) with
-  | words -> List.exists (List.exists (fun (_, w) -> w = "dynamic")) words
-  | exception Diag.Error _ -> false
+  | words -> if List.exists (List.exists (fun (_, w) -> w = "dynamic")) words then Some Dialect.Python else None
+  | exception Diag.Error _ -> None
 
 (* What a word sets of the warnings, in a place's settings *)
 let set_warnings (s : Diag.settings) o value =
