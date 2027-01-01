@@ -93,7 +93,7 @@ WASM = Tools(LINUX, ("emsdk", "pip"))
 MSVC = Tools(WINDOWS, ("pip",))
 BOARDS = Tools(LINUX, ("arm",))                     # GCC for ARM, FreeRTOS's kernel
 ARM64 = Tools(ARM, ("llvm", "pip"))
-APPLE = Tools(MAC, ("pip",))                        # (Xcode's clang)
+APPLE = Tools(MAC, ("pip", "stencils"))            # Xcode's clang, and Homebrew's LLVM for the JIT's stencils, which Xcode's refuses
 DIST = {LINUX: Tools(LINUX, ("llvm", "squashfs", "dist")), ARM: Tools(ARM, ("llvm", "squashfs", "dist")), WINDOWS: Tools(WINDOWS, ("dist",)), MAC: Tools(MAC, ("dist",))}   # (dist: what is in build/dist is kept, for release.sh)
 ROCQ = Tools(LINUX, ("rocq",))                      # Rocq (ci.yml pins it) and its dune, in an opam switch
 
@@ -405,7 +405,7 @@ JOBS = [
     Job("arm64", NIGHT, ARM64, [
         py("tests/runtime_test.py"),
         py("runtime/tests/gc/build.py"),
-        py("tests/vm_jit_test.py"),
+        py("tests/vm_jit_test.py", SNAKEHEAD_SHVM_JIT="1"),
         py("tests/vm_test.py", "--corpus", SNAKEHEAD_VM_JIT="1"),
         py("tests/loading_test.py", "--compiled", "--fuzz", "300", "--corpus", "12", SNAKEHEAD_VM_JIT="1"),
         py("tests/corpus_test.py", "--cc", "clang", "--threads", sharded=True),
@@ -415,8 +415,9 @@ JOBS = [
     # macOS: in no set, as GitHub does not always give a Mac, for which a release would wait. night.sh starts it on Sundays, a run of its own
     Job("macos", BY_HAND, APPLE, [
         py("runtime/tests/gc/build.py"),
-        py("tests/vm_jit_test.py"),
-        py("tests/vm_test.py"),
+        # (SNAKEHEAD_SHVM_JIT: no JIT is an error, not a note; not for vm_test, which builds VMs that have none)
+        py("tests/vm_jit_test.py", SNAKEHEAD_SHVM_JIT="1"),
+        py("tests/vm_test.py", SNAKEHEAD_VM_JIT="1"),
         py("tests/corpus_test.py", "--cc", "clang", "--threads", sharded=True),
         py("tests/corpus_test.py", "--cc", "clang", "--only", "std_", sharded=True),
     ], 2),
