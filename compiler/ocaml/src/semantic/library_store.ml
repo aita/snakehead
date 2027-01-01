@@ -87,8 +87,8 @@ let start ~files ~ordinary =
 
 (* -- what a module's loading tells --------------------------------------------------------------------------- *)
 
-(* Whose entries of a table are the module's: by its file, by its C++ name, or by the names that its tree has *)
-type who = { file : string; cname : string; names : (string, unit) Hashtbl.t }
+(* Whose entries of a table are the module's: by its file, by its C++ name, or by the names that its tree has ([defs]: those of its defs) *)
+type who = { file : string; cname : string; names : (string, unit) Hashtbl.t; defs : (string, unit) Hashtbl.t }
 type table = Table : { table : ('k, 'v) Hashtbl.t; mine : who -> 'k -> bool } -> table
 
 (* The tables that a load fills as it rewrites a module, and that no pass fills again from the tree that it left. Those that Front.take_kept
@@ -98,7 +98,7 @@ let tables =
   Syntax.[ Table { table = Diag.ignores; mine = (fun w f -> f = w.file) };
            Table { table = Diag.own; mine = (fun w f -> f = w.file) };
            Table { table = Options.modules; mine = (fun w f -> f = w.file) };
-           Table { table = Diag.shown_names; mine = (fun w n -> by_name w n && not (List.mem_assoc n (List.map (fun (a, b) -> (b, a)) Attribute_hooks.methods))) };   (* (those are of the program's classes, which stdlib/_dyn_attributes.py asks for them) *)
+           Table { table = Diag.shown_names; mine = (fun w n -> by_name w n && not (String.starts_with ~prefix:"_snk_" n && (not (Hashtbl.mem w.defs n) || List.exists (fun (_, h) -> h = n) Attribute_hooks.(late :: methods)))) };   (* (one that the module only asks for, or has for objects of a class without it, is of the program's classes: stdlib/_dyn_attributes.py, _dyn_descriptors.py) *)
            Table { table = Class_consts.constant_of; mine = by_name };
            Table { table = Overloads.of_methods; mine = by_module };
            Table { table = Overloads.none_params; mine = by_file };
@@ -119,7 +119,7 @@ let tables =
 (* What a module told: the entries of each of [tables], the attributes without an order (Dynamic.not_in_order), whether it has a := *)
 type told = { entries : (Obj.t * Obj.t) list list; unordered : (string * string list) list; walrus : bool }
 
-let names_of (m : A.module_) =
+let names_of ~defs (m : A.module_) =
   let t = Hashtbl.create 256 in
   let add n = Hashtbl.replace t n () in
   let expr (e : A.expr) = (match e.desc with
@@ -131,7 +131,7 @@ let names_of (m : A.module_) =
   let rec stmt (s : A.stmt) =
     ignore (Syntax.Ctxmgr.map_stmt expr s);
     match s.s with
-    | A.FunctionDef f -> add f.fname; arguments f.fargs; List.iter stmt f.body
+    | A.FunctionDef f -> add f.fname; Hashtbl.replace defs f.fname (); arguments f.fargs; List.iter stmt f.body
     | A.ClassDef c -> add c.cname; List.iter stmt c.cbody
     | A.Import l | A.ImportFrom (_, l, _) -> List.iter (fun (a : A.alias) -> add a.aname; Option.iter add a.asname) l
     | _ -> List.iter (List.iter stmt) (W.blocks s) in
@@ -144,9 +144,9 @@ let has_walrus (m : A.module_) =
   !found
 
 let told ~file ~cname ~unordered (trees : A.module_ list) : told =
-  let names = Hashtbl.create 256 in
-  List.iter (fun t -> Hashtbl.iter (Hashtbl.replace names) (names_of t)) trees;
-  let who = { file; cname; names } in
+  let names = Hashtbl.create 256 and defs = Hashtbl.create 64 in
+  List.iter (fun t -> Hashtbl.iter (Hashtbl.replace names) (names_of ~defs t)) trees;
+  let who = { file; cname; names; defs } in
   { entries = List.map (fun (Table t) -> Hashtbl.fold (fun k v l -> if t.mine who k then (Obj.repr k, Obj.repr v) :: l else l) t.table []) tables;
     unordered;
     walrus = List.exists has_walrus trees }
