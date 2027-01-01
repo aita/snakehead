@@ -67,7 +67,7 @@ Each works where it is put, and nothing is written there. In all of them:
 | `runtime/`, `stdlib/`, `cpython-compat/` | as in the repository, without the runtime's tests, its benchmarks and the boards' firmware (`runtime/mcu`) |
 | `lib/standard.shbc` | the standard modules compiled for modules loaded while a program runs, which would take a minute or two at the first use |
 | `lib/library-checked/`, `lib/library-cpp/` | what the compiler makes of the standard modules at their first use, made beforehand ([build.md](build.md#the-build-cache)) |
-| `LICENSE`, `THIRD-PARTY-NOTICES.txt` | the notices of the runtime and the standard modules (CPython, Unicode and others), of HACL* in `shvm`, and of what is linked into the compiler: OCaml and Yojson, and on Windows MinGW-w64 and FlexDLL. `runtime/` and `stdlib/` have their `LICENSE-CPYTHON` |
+| `LICENSE`, `THIRD-PARTY-NOTICES.txt` | the notices of the runtime and the standard modules (CPython, Unicode and others), of HACL* in `shvm`, and of what is in the compiler: OCaml's library, after which the translated one's is written, and on Windows OCaml's runtime, MinGW-w64 and FlexDLL. `runtime/` and `stdlib/` have their `LICENSE-CPYTHON` |
 | `README.md` | how to install it, and what that system needs |
 | `snakehead-release.txt` | the version, the system, the commit. By this file the compiler knows that it is a release: it takes `bin/shvm`, and builds any other VM in the user's cache |
 
@@ -87,10 +87,11 @@ python tests/dist_test.py                   # tries each, put elsewhere, first w
 ```
 
 - **Which compiler is in it**: `FRONTS` in `tools/dist.py`, one entry for each that can be packed, with how it is built, where its executable is
-  and whose licences that has; `RELEASED` names those that a release has. The rest asks of a compiler only that it is one executable,
+  and whose licences that has; `RELEASED` names those that a release has on each system. The rest asks of a compiler only that it is one executable,
   answers `--version`, and finds `runtime/` and `stdlib/` upward from itself.
-- **Compiled to C++, or bytecode with the VM**: a compiler written in Python can be either (`snakehead build --release`, or `--vm --standalone`). An entry with `on_vm` is the second, and
-  its files are named `snakehead-vm`. The one in OCaml has no such form, so that no release has it yet.
+- **The compiler of a release is the self-hosted one** (`self-host`; [design/self-hosting-front.md](design/self-hosting-front.md)): translated from the OCaml and compiled by Snakehead. On Windows it is
+  the OCaml one until the other has run there.
+- **Compiled to C++, or bytecode with the VM**: `self-host-vm` is the same compiler as bytecode, in one file with the VM; the files of an entry with `on_vm` are named `snakehead-vm`. `RELEASED` does not have it.
 - **The CI makes them** in the jobs `dist-linux`, `dist-arm64` and `dist-windows`, which are of the week's set and so of a release's run: a commit
   whose files do not work gets no tag. `.github/ci/release.sh` takes what these jobs left, by the tagged commit, and builds nothing
   again: what is published is what was tried. It is kept for 30 days. `dist-macos` is in no set, as `macos` is not.

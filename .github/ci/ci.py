@@ -510,6 +510,7 @@ def matrix() -> int:
                "sample": json.dumps(any(j.set == SAMPLE for j in jobs)),
                "carry": json.dumps(bool(set(words.split()) & set(CARRYING)) and repeat == 1),
                "whole": json.dumps(whole),
+               "dist": json.dumps(any("dist" in j.tools.names for j in jobs)),   # (the compilers' jobs translate the compiler for these)
                **{f"{stage}_parallel": str(AT_NIGHT[i] if set(words.split()) & set(TURN) else 256) for i, stage in enumerate(("test", "windows"))}}
     write_outputs(outputs)
     print("\n".join([*(str(e["title"]) for e in entries(first)), *(f"{e['title']} (later)" for e in later)]))

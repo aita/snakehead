@@ -57,10 +57,14 @@ class Front:
 
 
 FRONTS = {
+    # translated from the OCaml and compiled by Snakehead (docs/design/self-hosting-front.md); and as bytecode with the VM in one file
+    "self-host": Front((("python", "tools/self_host.py"),), "build/self-host/snakehead", ("NOTICES-SELF-HOST.txt",)),
+    "self-host-vm": Front((("python", "tools/self_host.py", "--standalone", "--out", "build/self-host-vm"),), "build/self-host-vm/snakehead", ("NOTICES-SELF-HOST.txt",), on_vm=True),
     "ocaml": Front((("dune", "build", "compiler/ocaml/src/cli/main.exe"),), "_build/default/compiler/ocaml/src/cli/main.exe",
                    ("NOTICES-OCAML.txt",), ("NOTICES-OCAML-WINDOWS.txt",)),
 }
-RELEASED = ("ocaml",)   # those that a release has: its files are of each
+# those that a release has on each system: its files are of each. (Windows: the translated one's calls of the system have not been run there yet)
+RELEASED = {"linux": ("self-host",), "macos": ("self-host",), "windows": ("ocaml",)}
 
 
 @dataclass(frozen=True)
@@ -407,8 +411,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("-o", "--out", type=Path, default=ROOT / "build" / "dist", metavar="DIR")
     ap.add_argument("--format", action="append", choices=("archive", "deb", "appimage", "app"), help="what to make (default: all that the system has)")
-    ap.add_argument("--front", action="append", choices=sorted(FRONTS), help=f"the compiler to pack (default: {', '.join(RELEASED)})")
-    ap.add_argument("--build", action="store_true", help="build that compiler first")
+    ap.add_argument("--front", action="append", choices=sorted(FRONTS), help="the compiler to pack (default: what a release has on this system, RELEASED)")
+    ap.add_argument("--build", action="store_true", help="build that compiler first, where it is built already too")
     ap.add_argument("--compiler", type=Path, metavar="EXE", help="its executable, where it is not where its build puts it (with one --front)")
     ap.add_argument("--shvm", type=Path, metavar="EXE", help="the VM, built already (runtime/vm/build.py --ship --loading)")
     a = ap.parse_args()
@@ -418,7 +422,7 @@ def main() -> int:
     formats = a.format or has
     if set(formats) - set(has):
         ap.error(f"{target} has {', '.join(has)}")
-    fronts = a.front or list(RELEASED)
+    fronts = a.front or list(RELEASED[os_name])
     if a.compiler and len(fronts) != 1:
         ap.error("--compiler is the executable of one --front")
     out: Path = a.out.resolve()
@@ -427,13 +431,13 @@ def main() -> int:
     when = int(out_of("git", "log", "-1", "--format=%ct"))
     compilers = {}
     for front in fronts:
-        for command in FRONTS[front].build if a.build else ():
-            print(f"dist.py: {' '.join(command)}", file=sys.stderr, flush=True)
-            if subprocess.run(command, cwd=ROOT, stdout=sys.stderr).returncode != 0:
-                fail(f"{' '.join(command)} failed")
         compilers[front] = a.compiler or ROOT / FRONTS[front].exe
+        for command in FRONTS[front].build if a.build or not compilers[front].is_file() else ():
+            print(f"dist.py: {' '.join(command)}", file=sys.stderr, flush=True)
+            if subprocess.run([sys.executable if c == "python" else c for c in command], cwd=ROOT, stdout=sys.stderr).returncode != 0:
+                fail(f"{' '.join(command)} failed")
         if not compilers[front].is_file():
-            fail(f"{compilers[front]} is not there: --build builds it")
+            fail(f"{compilers[front]} is not there")
     version = {version_of(c) for c in compilers.values()}.pop()   # (each is snakehead.opam's)
     # (both take their minute, the VM on every processor and the other on one)
     with ThreadPoolExecutor(2) as pool:

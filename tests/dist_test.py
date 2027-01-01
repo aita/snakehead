@@ -194,7 +194,7 @@ def try_out(file: Path, no_cxx: bool, processors: int) -> None:
         expect(re.search(r"\{\w*\}", readme) is None, "README.md is filled in")
         notices = (next((top / "unpacked/usr/share/doc").glob("*/copyright")) if placed.form == "deb" else home / "THIRD-PARTY-NOTICES.txt").read_text(encoding="utf-8")
         about = dict(line.split(" ", 1) for line in (home / "snakehead-release.txt").read_text(encoding="utf-8").splitlines())
-        wanted = ["CPython", "Unicode Character Database", "HACL*", *(["OCaml", "Yojson"] if about["front"] == "ocaml" else [])]
+        wanted = ["CPython", "Unicode Character Database", "HACL*", *(["OCaml"] if about["front"] == "ocaml" else ["OCaml's standard library"])]
         expect(all(f"{'=' * 78}\n{w}" in notices for w in wanted), f"the notices of {', '.join(wanted)}")
 
         work = top / "work"

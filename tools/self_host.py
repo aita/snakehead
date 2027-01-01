@@ -6,6 +6,7 @@
     python tools/self_host.py --cc gcc
     python tools/self_host.py --kind bundle        # the register VM and its image in one file
     python tools/self_host.py --translate          # the Python alone, in build/self-host/python
+    python tools/self_host.py --translated         # from the Python that is there, without OCaml: with the compiler as it is built
     python tools/self_host.py --check              # and Snakehead's check of it
 
 The steps: dune builds the OCaml compiler and the translator; the translator writes the Python (half a minute); the
@@ -73,9 +74,12 @@ def main() -> None:
     p.add_argument("--size", choices=("normal", "small"), default="normal")
     p.add_argument("--lto", action="store_true", help="link-time optimisation (clang): it needs more memory")
     p.add_argument("--translate", action="store_true", help="only the Python")
+    p.add_argument("--translated", type=Path, nargs="?", const=ROOT / "build" / "self-host" / "python", metavar="DIR", help="build what --translate wrote, into DIR")
     p.add_argument("--check", action="store_true", help="the Python, and Snakehead's check of it")
     p.add_argument("-j", "--jobs", type=int, default=os.cpu_count() or 1)
     o = p.parse_args()
+    if o.translated is None and os.environ.get("SNAKEHEAD_TRANSLATED"):   # (the CI's machines that have no OCaml)
+        o.translated = Path(os.environ["SNAKEHEAD_TRANSLATED"])
     out: Path = o.out.resolve()
     seconds: dict[str, float] = {}
 
@@ -86,9 +90,12 @@ def main() -> None:
         f()
         seconds[name] = round(time.monotonic() - start, 1)
 
-    program = out / "python" / "snakehead.py"
-    step("the OCaml compiler", lambda: run(["dune", "build", "./compiler/ocaml/src/cli/main.exe", "./compiler/ocaml/tools"]))
-    step("translate", lambda: translate(program.parent))
+    program = (o.translated.resolve() if o.translated else out / "python") / "snakehead.py"
+    if o.translated and not program.is_file():
+        sys.exit(f"{program} is not there: --translate writes it")
+    if not o.translated:
+        step("the OCaml compiler", lambda: run(["dune", "build", "./compiler/ocaml/src/cli/main.exe", "./compiler/ocaml/tools"]))
+        step("translate", lambda: translate(program.parent))
     if o.check:
         step("check", lambda: run([OCAML, "check", "--cpython-may-diff-warnings=off", "-X", "no-ast-compare", program]))
     if o.translate or o.check:
