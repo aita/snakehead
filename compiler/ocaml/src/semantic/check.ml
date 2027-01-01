@@ -12212,7 +12212,7 @@ and assign_var fs (loc : A.loc) name (value : expr) : var * expr =
 (* Whether an assignment gives the local [v] of dynamic code, a T without a hint, a `T | None` or None *)
 and later_none (v : var) (value : expr) =
   (Hashtbl.mem marked_mods !cur_mod || mixed_now ()) && not (hinted_var v) && v.vglobal = None && not (takes_none v.vty)
-  && not (Implicit.mentions_placeholder v.vty)
+  && not (Implicit.mentions_placeholder v.vty) && not (maybe_none value)   (* (a `T | Any` is a T wherever one is wanted) *)
   && (value.ty = TNone || (match but_none value.ty with Some t -> assignable ~target:v.vty t | None -> false))
 
 and declare_var fs (loc : A.loc) name ty =
