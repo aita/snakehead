@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 """A release build links and runs, whichever way it is linked: with link-time optimisation (clang with lld), without the debug
-information (whose flags go to the linker too), and without link-time optimisation.
+information (whose flags go to the linker too), and without link-time optimisation; and in directories whose names have a space, or
+a letter that is not ASCII, which the linker is given in its flags as well (the cache of the optimisation).
 
     python tests/release_link_test.py [--cc clang] [--snakehead PATH]
 
@@ -30,8 +31,14 @@ def main() -> None:
 main()
 '''
 PRINTS = '{"n": 14} 304e39e5 1267650600228229401496703205376\n'
-WAYS: list[tuple[str, list[str], dict[str, str]]] = [
-    ("as it is", [], {}), ("without debug information", ["--debug=none"], {}), ("without link-time optimisation", [], {"SNAKEHEAD_LTO": "0"})]
+# (what, the options, the environment, the directory of the program and its build, the cache's)
+WAYS: list[tuple[str, list[str], dict[str, str], str, str]] = [
+    ("as it is", [], {}, "a", "cache"),
+    ("without debug information", ["--debug=none"], {}, "b", "cache"),
+    ("without link-time optimisation", [], {"SNAKEHEAD_LTO": "0"}, "c", "cache"),
+    ("in a directory with a space", [], {}, "d d", "cache d"),
+    ("in a directory with a letter that is not ASCII", [], {}, "\xe9", "cache"),
+    ("with such a directory for the cache", [], {}, "f", "cache \xe9")]
 
 
 def ends(text: str, most: int = 3000) -> str:
@@ -46,12 +53,13 @@ def main() -> int:
     a = ap.parse_args()
     failed = 0
     with tempfile.TemporaryDirectory(prefix="snk_link_", ignore_cleanup_errors=True) as tmp:
-        program = Path(tmp, "program.py")
-        program.write_text(PROGRAM, encoding="utf-8")
-        for i, (what, options, more) in enumerate(WAYS):
-            env = {**os.environ, **more, "SNAKEHEAD_CACHE_DIR": str(Path(tmp, "cache"))}
-            r = subprocess.run([str(a.snakehead), "run", str(program), "--native", "--release", "--cc", a.cc, *options, "--build-dir", str(Path(tmp, f"build{i}"))],
-                               cwd=tmp, env=env, capture_output=True, encoding="utf-8", errors="replace")
+        for what, options, more, place, cache in WAYS:
+            directory = Path(tmp, place)
+            directory.mkdir()
+            (directory / "program.py").write_text(PROGRAM, encoding="utf-8")
+            env = {**os.environ, **more, "SNAKEHEAD_CACHE_DIR": str(Path(tmp, cache))}
+            r = subprocess.run([str(a.snakehead), "run", "program.py", "--native", "--release", "--cc", a.cc, *options, "--build-dir", "build"],
+                               cwd=directory, env=env, capture_output=True, encoding="utf-8", errors="replace")
             ok = r.returncode == 0 and r.stdout == PRINTS
             failed += not ok
             print(f"{'ok  ' if ok else 'FAIL'} a release by {a.cc} {what}" + ("" if ok else f": exit status {r.returncode}\n{r.stdout[-500:]}{ends(r.stderr)}"), flush=True)
