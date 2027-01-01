@@ -592,9 +592,9 @@ def main() -> int:
                 work += [pool.submit(t.program, ROOT / "tests" / "vm" / "cases" / f"{c}.py", [], tmp / "cases" / c, ["bytecode"]) for c in VM_CASES]
             for f in work:
                 f.result()
-        if on_vm:
+        if here := [k for k in ("bundle", "bytecode") if k in kinds]:
             (tmp / "memory.py").write_text(MEMORY, encoding="utf-8")
-            t.program(tmp / "memory.py", [], tmp / "memory", [next(k for k in ("bundle", "bytecode") if k in kinds)])
+            t.program(tmp / "memory.py", [], tmp / "memory", here[:1])
         t.warnings(tmp)
         t.data(tmp)
         if "wasm" in kinds:

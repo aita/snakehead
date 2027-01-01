@@ -62,6 +62,8 @@ struct WSGIServer : ::snk::http::server::HTTPServer {
     static const py::Descriptor descriptor;
     SNK_FIELD(Any) application{};
     SNK_FIELD(Any) base_environ{};
+    virtual void snk_h_vtable_() const {}  
+            // (the header after the vtable pointer, in the classes below as here)
 
     // L49: def __init__(self, server_address: Any, RequestHandlerClass: Any, bind_and_activate:
     //         bool = True) -> None:

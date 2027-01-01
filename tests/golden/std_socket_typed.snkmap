@@ -163,23 +163,23 @@ file io.cppm ../../stdlib/io.py
 671 382 class RawIOBase(_BinaryBase):
 688 390 class BufferedIOBase(_BinaryBase):
 722 464 class FileIO(RawIOBase):
-898 863 class BufferedFile(BufferedIOBase):
-972 957 class BufferedReader(BufferedFile):
-1025 1221 class BufferedWriter(BufferedFile):
-1069 1738 class TextIOBase(IOBase):
-1145 1924 class TextIOWrapper(TextIOBase):
-1264 2687 class _Standard(BufferedIOBase):
-1305 305 def __iter__(self) -> Iterator[bytes]:
-1331 321 def _snk_then_close_first(self) -> Iterator[bytes]:
-1356 335 def _snk_then_close_iterate(self) -> Iterator[bytes]:
-1394 313 def __next__(self) -> bytes:
-1420 978 def __iter__(self) -> Iterator[bytes]:
-1447 1813 def __iter__(self) -> Iterator[str]:
-1473 1829 def _snk_then_close_first(self) -> Iterator[str]:
-1498 1843 def _snk_then_close_iterate(self) -> Iterator[str]:
-1536 1821 def __next__(self) -> str:
-1562 2288 def __iter__(self) -> Iterator[str]:
-1590 2308 def __next__(self) -> str:
+900 863 class BufferedFile(BufferedIOBase):
+974 957 class BufferedReader(BufferedFile):
+1027 1221 class BufferedWriter(BufferedFile):
+1071 1738 class TextIOBase(IOBase):
+1147 1924 class TextIOWrapper(TextIOBase):
+1266 2687 class _Standard(BufferedIOBase):
+1307 305 def __iter__(self) -> Iterator[bytes]:
+1333 321 def _snk_then_close_first(self) -> Iterator[bytes]:
+1358 335 def _snk_then_close_iterate(self) -> Iterator[bytes]:
+1396 313 def __next__(self) -> bytes:
+1422 978 def __iter__(self) -> Iterator[bytes]:
+1449 1813 def __iter__(self) -> Iterator[str]:
+1475 1829 def _snk_then_close_first(self) -> Iterator[str]:
+1500 1843 def _snk_then_close_iterate(self) -> Iterator[str]:
+1538 1821 def __next__(self) -> str:
+1564 2288 def __iter__(self) -> Iterator[str]:
+1592 2308 def __next__(self) -> str:
 file io.impl.cpp ../../stdlib/io.py
 1665 126 def __init__(self) -> None:
 1667 127 self._closed = False
@@ -2046,12 +2046,12 @@ file _snakehead_pickle.cppm ../../stdlib/_snakehead_pickle.py
 file _snakehead_pickle.impl.cpp ../../stdlib/_snakehead_pickle.py
 file _enum.cppm ../../stdlib/_enum.py
 40 14 class Enum:
-106 198 class IntEnum(Enum):
-302 398 class StrEnum(Enum):
-527 189 def plain(v):
-533 191 return v._value_ if isinstance(v, (IntEnum, StrEnum)) else v
-544 194 def number(v) -> bool:
-546 195 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+108 198 class IntEnum(Enum):
+304 398 class StrEnum(Enum):
+529 189 def plain(v):
+535 191 return v._value_ if isinstance(v, (IntEnum, StrEnum)) else v
+546 194 def number(v) -> bool:
+548 195 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
 file _enum.impl.cpp ../../stdlib/_enum.py
 g 34
 40 203 def _as_(value):

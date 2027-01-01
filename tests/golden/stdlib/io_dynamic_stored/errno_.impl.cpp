@@ -1594,7 +1594,7 @@ void snk_h_top()
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS_IN(py::ctx(), (dict<Int, str>) comp, (py::shadow::ErasedWide) held, (Int) i,
-            (str) name);
+            (str) name, (Int) sys_errno_70);
 
     // L21: EPERM = lib.sys_errno(0)
 
@@ -1881,21 +1881,29 @@ void snk_h_top()
 
     dict<Int, str> comp;  SNK_KEEP(comp);
 
-    std::int64_t count101_51 = 0;
+    std::int64_t count104_19 = 0;
 
     {
         auto&& held = errno_::_names;  SNK_KEEP(held);
 
-        for (str counted101_51 : held) {
-            Int i = py::small(count101_51);  SNK_KEEP(i);
-            str name = counted101_51;  SNK_KEEP(name);
+        for (str counted104_19 : held) {
+            Int i = py::small(count104_19);  SNK_KEEP(i);
+            str name = counted104_19;  SNK_KEEP(name);
 
-            count101_51 += 1;
-
-            // L101: {lib.sys_errno(i): name for i, name in enumerate(_names)}
+            count104_19 += 1;
+            // L102: {
+            //       lib.sys_errno(i): "WSA" + name if lib.sys_errno(i) > 10000 else name
+            //       for i, name in enumerate(_names)
+            //       }
             Int sys_errno_70 = py::ffi::int_result(
-                    py::host_call(ffi_fn_snakehead_system_sys_errno_, i));  SNK_CHECK(101);
-            comp.set(sys_errno_70, name);  SNK_DROP(name);
+                    py::host_call(ffi_fn_snakehead_system_sys_errno_, i));
+                    SNK_KEEP(sys_errno_70); SNK_CHECK(103);
+            Int sys_errno_71 = py::ffi::int_result(
+                    py::host_call(ffi_fn_snakehead_system_sys_errno_, i));  SNK_CHECK(103);
+
+            comp.set(
+                    py::line_arg(sys_errno_70),
+                    sys_errno_71 > 10000 ? "WSA" + name : name);  SNK_DROP(name);
         }
     }
 

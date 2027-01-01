@@ -247,6 +247,8 @@ struct HTTPConnection : Object {
     Int port{};
     SNK_FIELD(Any) _create_connection{};
     Any dyn_attrs_{};
+    virtual void snk_h_vtable_() const {}  
+            // (the header after the vtable pointer, in the classes below as here)
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     SNK_SMALL static Any _is_textIO(Any stream);

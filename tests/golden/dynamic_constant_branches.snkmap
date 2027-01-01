@@ -87,48 +87,48 @@ file struct_.impl.cpp ../../stdlib/struct.py
 246 308 def calcsize(format: str | bytes, /) -> int:
 251 310 return _groups(_text(format))[1]
 262 316 def _items(format: str, buffer: bytes, start: int) -> list[Any]:
-270 317 little = not format.startswith((">", "!"))
-271 318 out: list[Any] = []
-290 319 for code, count, offset, size in _groups(format)[0]:
-296 320 at = start + offset
-297 321 if code == "s":
-298 322 out.append(_read_bytes(buffer, at, count))
-299 323 elif code == "p":
-300 324 out.append(_read_pascal(buffer, at, count))
-301 325 elif code != "x":
-313 326 for k in range(count):
-325 327 if code == "c":
-326 328 out.append(_read_bytes(buffer, at + k, 1))
-328 329 elif code == "?":
-329 330 out.append(_read_bool(buffer, at + k))
-331 331 elif code in "efd":
-332 332 out.append(_read_float(buffer, at + k * size, size, little))
-336 333 elif code in "bhilqn":
-337 334 out.append(_read_int(buffer, at + k * size, size, little))
-342 336 out.append(_read_uint(buffer, at + k * size, size, little))
-350 327 if code == "c":
-351 328 out.append(_read_bytes(buffer, at + k, 1))
-353 329 elif code == "?":
-354 330 out.append(_read_bool(buffer, at + k))
-356 331 elif code in "efd":
-357 332 out.append(_read_float(buffer, at + k * size, size, little))
-361 333 elif code in "bhilqn":
-362 334 out.append(_read_int(buffer, at + k * size, size, little))
-367 336 out.append(_read_uint(buffer, at + k * size, size, little))
-377 337 return out
-381 452 def _held(buffer: bytes | bytearray) -> bytes:
-385 453 return buffer if isinstance(buffer, bytes) else bytes(_snapshot(buffer))
-395 456 def unpack(format: str | bytes, buffer: bytes | bytearray, /) -> tuple[Any, ...]:
-399 458 text = _text(format)
-401 459 size = _groups(text)[1]
-404 460 b = _held(buffer)
-406 461 return tuple(_items(text, b, _exact(len(b), size)))
-412 115 _AS_INT = 0  # its __index__()
-415 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
-416 117 _AS_BOOL = 2  # bool() of it, and of any value
-417 118 _TYPE_NAME = 3  # the name of any value's type
-419 241 _known: dict[str, tuple[list[tuple[str, int, int, int]], int]] = {}
-426 115 _AS_INT = 0  # its __index__()
+269 317 little = not format.startswith((">", "!"))
+270 318 out: list[Any] = []
+289 319 for code, count, offset, size in _groups(format)[0]:
+295 320 at = start + offset
+296 321 if code == "s":
+297 322 out.append(_read_bytes(buffer, at, count))
+298 323 elif code == "p":
+299 324 out.append(_read_pascal(buffer, at, count))
+300 325 elif code != "x":
+312 326 for k in range(count):
+324 327 if code == "c":
+325 328 out.append(_read_bytes(buffer, at + k, 1))
+327 329 elif code == "?":
+328 330 out.append(_read_bool(buffer, at + k))
+330 331 elif code in "efd":
+331 332 out.append(_read_float(buffer, at + k * size, size, little))
+335 333 elif code in "bhilqn":
+336 334 out.append(_read_int(buffer, at + k * size, size, little))
+341 336 out.append(_read_uint(buffer, at + k * size, size, little))
+349 327 if code == "c":
+350 328 out.append(_read_bytes(buffer, at + k, 1))
+352 329 elif code == "?":
+353 330 out.append(_read_bool(buffer, at + k))
+355 331 elif code in "efd":
+356 332 out.append(_read_float(buffer, at + k * size, size, little))
+360 333 elif code in "bhilqn":
+361 334 out.append(_read_int(buffer, at + k * size, size, little))
+366 336 out.append(_read_uint(buffer, at + k * size, size, little))
+376 337 return out
+380 452 def _held(buffer: bytes | bytearray) -> bytes:
+384 453 return buffer if isinstance(buffer, bytes) else bytes(_snapshot(buffer))
+394 456 def unpack(format: str | bytes, buffer: bytes | bytearray, /) -> tuple[Any, ...]:
+398 458 text = _text(format)
+400 459 size = _groups(text)[1]
+403 460 b = _held(buffer)
+405 461 return tuple(_items(text, b, _exact(len(b), size)))
+411 115 _AS_INT = 0  # its __index__()
+414 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
+415 117 _AS_BOOL = 2  # bool() of it, and of any value
+416 118 _TYPE_NAME = 3  # the name of any value's type
+418 241 _known: dict[str, tuple[list[tuple[str, int, int, int]], int]] = {}
+425 115 _AS_INT = 0  # its __index__()
 file dynamic_constant_branches.cppm dynamic_constant_branches.py
 29 4 class P:
 41 45 class C:
