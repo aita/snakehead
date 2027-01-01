@@ -112,7 +112,7 @@ There is no event loop (`asyncio`): a program drives its coroutines and async ge
 ## Packages from PyPI
 
 30 packages of pure Python, as they are, each with a small program that uses it, run as dynamic code on the register VM against CPython (2027-01-01):
-**4 give CPython's output** (`inflection`, `mdurl`, `termcolor`, `tomli_w`), where 2 did before hints said nothing. The others, by what stops each first now;
+**5 give CPython's output** (`inflection`, `mdurl`, `slugify`, `termcolor`, `tomli_w`), where 2 did before hints said nothing. The others, by what stops each first now;
 most have more behind it:
 
 | Stops at | Packages | Size |
@@ -126,7 +126,6 @@ most have more behind it:
 | a module's `__dir__` and `__getattr__` (PEP 562); a submodule of the name of a module's own name | `packaging`, `toolz` | medium |
 | a TypedDict as a value; a base `module.Class` among several; a tuple's subclass with `__init__`; a method given another value in the class's body | `pluggy`, `zipp`, `pygments`, `sortedcontainers` | medium each |
 | a function of more than 256 registers (the register VM) | `idna` | medium |
-| its output differs | `slugify` | not looked at |
 | the test program's own `\S` in a text, a SyntaxWarning of CPython's | `docopt` | none |
 
 ## To be supported later
