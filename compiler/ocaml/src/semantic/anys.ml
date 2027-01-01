@@ -52,6 +52,9 @@ type bound = Name_of of string * string | Module of string
 let bound : (string * string, bound) Hashtbl.t = Hashtbl.create 32
 
 let reached : (reach, unit) Hashtbl.t = Hashtbl.create 64
+(* Whether getattr() and setattr() of a computed name may be given an object of the class, by its module's path and its name: in a program
+   whose flow of types is known (Flow.by_computed_name), only the standard modules have any such call, for what the program gives them *)
+let computed_reaches : (string -> string -> bool) ref = ref (fun _ _ -> true)
 let new_ : reach list ref = ref []   (* (those of the questions under way) *)
 let reach r = if not (Hashtbl.mem reached r) then (Hashtbl.replace reached r (); new_ := r :: !new_)
 
@@ -955,7 +958,7 @@ let close () =
          | Set n -> add [ Field n ]
          | Result_of n -> add (List.concat_map result (methods n))
          | Value n -> add (given (List.filter (fun fn -> fn.f.fname = n || (fn.f.fname = "__init__" && fn.cls = Some n)) all))
-         | Any_read -> add (given (List.filter (fun fn -> fn.cls <> None) all))
+         | Any_read -> add (given (List.filter (fun fn -> match fn.cls with Some c -> !computed_reaches fn.path c | None -> false) all))
          | Any_set -> false (* (Front.dynamic_copies names the fields) *))
         || acc) reached false
   end
