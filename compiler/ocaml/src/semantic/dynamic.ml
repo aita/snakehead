@@ -2292,7 +2292,9 @@ let bound_once ~cls n =
 (* argparse sets its results by computed names, on the object the caller gives it if one is given *)
 let own_namespace = ref false
 let computed_std = ref false
-let forget_stored () = List.iter Hashtbl.reset [ any_own; loose; dynamic_classes; getters ]; Hashtbl.reset bases; Hashtbl.reset class_values; Hashtbl.reset own_values; Hashtbl.reset store_places; Hashtbl.reset stored; Hashtbl.reset class_stored; any_stored := false; any_own_stored := false; own_namespace := false; computed_std := false
+let gets_any = ref false         (* the program reads attributes by names that it computes *)
+let imports_parser = ref false   (* ... and has argparse *)
+let forget_stored () = List.iter Hashtbl.reset [ any_own; loose; dynamic_classes; getters ]; Hashtbl.reset bases; Hashtbl.reset class_values; Hashtbl.reset own_values; Hashtbl.reset store_places; Hashtbl.reset stored; Hashtbl.reset class_stored; any_stored := false; any_own_stored := false; own_namespace := false; computed_std := false; gets_any := false; imports_parser := false
 
 (* Whether the module being read has the classes below the program's for those of loaded modules (Driver.Adapters): the attributes that an
    object of theirs is given are none that typed code asks for *)
@@ -2306,6 +2308,8 @@ let note_stores ~std (body : A.stmt list) =
   let computed () =
     if std then computed_std := true else any_stored := true;
     if !computed_std && !own_namespace then any_stored := true in
+  let fills () = own_namespace := true; if !computed_std then any_stored := true in
+  let parses n = List.mem n [ "parse_args"; "parse_known_args"; "parse_intermixed_args"; "parse_known_intermixed_args" ] in
   let own = ref None in      (* the class whose body or method is read *)
   let itself = ref false in  (* whether `self` is an object of it there *)
   let of_self (o : A.expr) = if o.desc = A.Name "self" && !itself then !own else None in
@@ -2326,18 +2330,29 @@ let note_stores ~std (body : A.stmt list) =
     | A.Name "setattr" | A.Attribute (_, "__setattr__") -> computed ()   (* (a value, called elsewhere) *)
     | A.Call ({ desc = A.Attribute (_, ("parse_args" | "parse_known_args" | "parse_intermixed_args" | "parse_known_intermixed_args")); _ }, args, kws)
       when not std && List.length args + List.length kws > 1 ->
-      own_namespace := true;
-      if !computed_std then any_stored := true;
+      fills ();
       List.iter expr (Ast_walk.children e)
+    (* (or a parser's method as a value, by its name or by one that is computed) *)
+    | A.Call ({ desc = A.Attribute (o, n); _ }, args, kws) when not std && parses n && not (List.exists (fun (a : A.expr) -> match a.desc with A.Starred _ -> true | _ -> false) args)
+                                                                && List.for_all (fun (k : A.keyword) -> k.arg = Some "args") kws ->
+      List.iter expr (o :: args); List.iter (fun (k : A.keyword) -> expr k.value) kws
+    | A.Attribute (_, n) | A.Constant (A.Str n) when not std && parses n -> fills (); List.iter expr (Ast_walk.children e)
+    | A.Call ({ desc = A.Name "getattr"; _ } as f, ((_ :: { desc = A.Constant _; _ } :: _) as args), kws) -> ignore f; List.iter expr args; List.iter (fun (k : A.keyword) -> expr k.value) kws
+    | A.Name "getattr" when not std -> gets_any := true; if !imports_parser then fills ()
     | A.ListComp (_, cs) | A.SetComp (_, cs) | A.GeneratorExp (_, cs) | A.DictComp (_, _, cs) ->
       List.iter (fun (c : A.comprehension) -> target c.target) cs;
       List.iter expr (Ast_walk.children e)
     | _ -> List.iter expr (Ast_walk.children e) in
+  let of_parser (s : A.stmt) = match s.s with
+    | A.Import names -> List.exists (fun (a : A.alias) -> a.aname = "argparse") names
+    | A.ImportFrom (Some "argparse", _, _) -> true
+    | _ -> false in
   let rec stmt ~in_class (s : A.stmt) =
     at := Some s.sloc;
     let in_body ?(of_ = !own) n = store n; give of_ n; Hashtbl.replace class_stored n () in
     let bind (t : A.expr) = target t; if in_class then List.iter in_body (Ast_walk.target_names t) in
     (match s.s with
+     | A.Import _ | A.ImportFrom _ when not std && of_parser s -> imports_parser := true; if !gets_any then fills ()
      | A.Assign (ts, _) -> List.iter bind ts
      | A.AugAssign (t, _, _) | A.For (t, _, _, _) -> bind t
      | A.AnnAssign (t, _, _, _) -> bind t   (* (without a value too: a dataclass's field) *)

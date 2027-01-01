@@ -66,7 +66,8 @@ type key =
   | Names of int   (** no values: who passes the whole dict on, and is looked at again when a call gives another name *)
   | Paired of int * string   (** what a parameter holds in the calls that make this tuple of `*args` *)
   | Foreign of string * string   (** no values: anything, once other code than the module's own body binds the variable *)
-  | Parsed of string   (** what the results of argparse hold under the name, in the whole program; "*": anything, as the program does to a parser what is not followed *)
+  | Parsed of string   (** what the results of argparse hold under the name, in the whole program; "*": anything, as the program does to a parser what is not followed. "=n": what argparse itself puts under the name n into an object of the
+                           program's; "=*": anything happens to that object, "=": no values, who reads which names there are *)
   | Ctxs of int | Sites of int   (** no values: who read a field of whichever object of a class, the items of whichever list of a place *)
 
 type place = { mutable v : v; readers : (int, unit) Hashtbl.t }
@@ -125,6 +126,8 @@ type uses = { reads : (string, unit) Hashtbl.t; stores : (string, unit) Hashtbl.
               holds : bool   (** it keeps what it is given in variables of a module's *) }
 (* What went somewhere, for what may be reached from there (reach_of): the values, and whether anything is among them *)
 type gone = { mutable what : S.t; mutable any : bool }
+(* A name that argparse stores (each with what those before it do): as it is; one more than what is there (`count`); a copy of what is there, with more in it (`append`) *)
+type dest_kind = Put | One_more | Longer
 
 type state = {
   units : (string, unit_in) Hashtbl.t;   (** by Python name *)
@@ -188,6 +191,9 @@ type state = {
   outs : (string, unit) Hashtbl.t;   (** the standard modules of which the program has an object that is not followed *)
   (* Whether what may be anything may be a result of argparse, and a parser of its or an action; the modules that are given a result ("": such an object) *)
   mutable parsed_out : bool; mutable parser_out : bool; parsed_to : (string, unit) Hashtbl.t;
+  dests : (string, dest_kind) Hashtbl.t;   (** the names that argparse stores into what parse_args() fills, and how *)
+  mutable parse_out : bool;   (** a parser's parse_args is a value that may be anything: what it is called with is not seen *)
+  filled : (int, unit) Hashtbl.t;   (** the classes of the program of which an object is given to parse_args() to be filled. -1: what may be anything *)
   to_any : gone;   (** what the program gives such an object, or puts into it *)
   to_named : (string, gone) Hashtbl.t;   (** ... gives a method of this name, or stores under it *)
   raised : gone;
@@ -347,6 +353,15 @@ let only_read : (string * A.loc, unit) Hashtbl.t = Hashtbl.create 8
 let deep_copied = "copy.deepcopy"
 let list_names = [ "append"; "extend"; "insert"; "remove"; "pop"; "clear"; "index"; "count"; "sort"; "reverse"; "copy" ]
 
+(* What a computed name begins with; one that is known whole among them is written with a mark at its end (exactly) *)
+let exactly n = n ^ "\000"
+let whole_name p = let l = String.length p in if l > 0 && p.[l - 1] = '\000' then Some (String.sub p 0 (l - 1)) else None
+let begins_with prefix n = match whole_name prefix with Some m -> m = n | None -> String.starts_with ~prefix n
+(* Whether a name may begin with both *)
+let meet p q = match whole_name p, whole_name q with
+  | Some m, _ -> begins_with q m | _, Some m -> begins_with p m
+  | None, None -> String.starts_with ~prefix:p q || String.starts_with ~prefix:q p
+
 let nested b n =
   let k = cls_of b in
   let q = k.cdef.cname ^ "." ^ n in
@@ -455,11 +470,11 @@ and in_any c =
   let s = s () in
   let k = cls_of c in
   k.opaque || k.any_makes || Hashtbl.mem s.left c || Hashtbl.mem s.mixed c || Hashtbl.mem s.strange c
-and begins_so n prefixes = List.exists (fun prefix -> String.starts_with ~prefix n) prefixes
+and begins_so n prefixes = List.exists (fun prefix -> begins_with prefix n) prefixes
 (* What is done by a computed name to what is surely of a class is done to [c]: where [only] is that class, or one above [c] *)
 and is_only c only = only = "" || (let own = Syntax.Nested.own_name (cls_of c).cdef.cname in only = own || Dynamic.derives own only)
 and asked_by_any () = (s ()).any_reads <> [] || (s ()).only_reads <> []
-and read_so c n = begins_so n (s ()).any_reads || List.exists (fun (only, p) -> String.starts_with ~prefix:p n && is_only c only) (s ()).only_reads
+and read_so c n = begins_so n (s ()).any_reads || List.exists (fun (only, p) -> begins_with p n && is_only c only) (s ()).only_reads
 
 (* An object of the class [c] may be anything's now: what the program does with such by names that it computes *)
 and read_computed c =
@@ -477,7 +492,7 @@ and read_computed c =
   end;
   List.iter (fun (only, p) -> if is_only c only then begin
       star c p Top;
-      List.iter (fun b -> Hashtbl.iter (fun n m -> if String.starts_with ~prefix:p n then open_fn ~self:true m) (cls_of b).setters) (cls_of c).mro end) s.only_stores;
+      List.iter (fun b -> Hashtbl.iter (fun n m -> if begins_with p n then open_fn ~self:true m) (cls_of b).setters) (cls_of c).mro end) s.only_stores;
   if List.exists (is_only c) s.only_dicts then begin
     dict_read c;
     (* (the class itself, whose dict nothing is stored into) *)
@@ -534,8 +549,13 @@ and leave_atom = function
     if not (Hashtbl.mem s.left c) then (Hashtbl.replace s.left c (); if (cls_of c).below_list then leave_atom (as_list (Obj (c, 0))); lib_uses c; read_computed c; operated c; if s.any_called then made_by_any c)
   | Std ("argparse", "Namespace") -> (s ()).parsed_out <- true
   | Std (m, _) -> put_out m
-  | Meth (a, _) -> leave_atom a
+  | Meth (a, _) -> (match a with Std ("argparse", _) -> parse_goes () | _ -> ()); leave_atom a
   | Int | Float | Bool | Str | Bytes | Barr | Arr _ | None_ | Range | Exc _ | Not_impl -> ()
+
+(* A parser's parse_args is where it is not followed: what it is called with may be anything, and is filled *)
+and parse_goes () =
+  let s = s () in
+  if not s.parse_out then begin s.parse_out <- true; touch (Parsed "=out") end
 
 (* The program has an object of the standard module [m] that is not followed: what it does with one that may be anything may give it to that module *)
 and put_out m =
@@ -728,7 +748,7 @@ and star c prefix v =
 and named_later c n =
   let s = s () in
   let of_ c key = match ignore (get1 (key "*")); Hashtbl.find_opt s.stars c with
-    | Some prefixes -> joins (List.filter_map (fun p -> if String.starts_with ~prefix:p n then Some (get (key p)) else None) prefixes)
+    | Some prefixes -> joins (List.filter_map (fun p -> if begins_with p n then Some (get (key p)) else None) prefixes)
     | None -> none in
   join (of_ c (fun p -> Field (c, 0, "*" ^ p)))
     (match of_ (-1) (fun p -> Wild ("*" ^ p)) with Of x when S.is_empty x -> none | v -> if List.exists in_any (cls_of c).mro || in_any c then v else none)
@@ -1591,7 +1611,10 @@ and attribute v n =
       | None_ when not (special n) -> none   (* (an AttributeError) *)
       | Std (m, c) ->
         (match (match get (Wild n) with
-             | Of w when S.is_empty w -> if (m, c) = ("argparse", "Namespace") && not (special n) then parsed n else std_member ~called:false m c n
+             | Of w when S.is_empty w ->
+               if (m, c) = ("argparse", "Namespace") && not (special n) then parsed n
+               else if m = "argparse" && parses n then one (Meth (Std (m, c), n))
+               else std_member ~called:false m c n
              | _ -> Top) with
          | Top -> if not (List.mem (m, c) only_holds) then put_out m; Top
          | v -> v)
@@ -1680,7 +1703,7 @@ and dict_of ctx (e : A.expr) (o : A.expr) (v : v) =
   | Top -> if not (List.mem only s.only_dicts) then (s.only_dicts <- only :: s.only_dicts; all_computed ())
   | Of l -> S.iter (function
       | Obj (c, _) -> ignore (get (Shape c)); dict_read c
-      | Std ("argparse", "Namespace") as a -> if not (Hashtbl.mem only_read ((fn_of ctx.f).u.cname, e.loc)) then (unparsed (); leave_atom a)
+      | Std ("argparse", "Namespace") as a -> if not (Hashtbl.mem only_read ((fn_of ctx.f).u.cname, e.loc)) then (unparsed ~known:true (); leave_atom a)
       (* (which nothing stores into) *)
       | Cls c when not (cls_of c).opaque ->
         ignore (get (Shape c));
@@ -1696,7 +1719,9 @@ and dict_of ctx (e : A.expr) (o : A.expr) (v : v) =
    (Parsed). Where the program does something else to a parser or an action, every name holds anything (unparsed); what the parsers' text says of
    that is asked at the start (plain_parsers), what becomes of them at the end (parsers_astray). Numbers, texts, bools and None alone are told: a
    list that argparse makes is one of dynamic code's. *)
-and unparsed () =
+and unparsed ?(known = false) () =
+  (* (an action that is not followed has what parse_args() fills; [known]: only a name or a value is not known) *)
+  if not known then add (Parsed "=*") Top;
   if !why && empty (get (Parsed "*")) then prerr_endline (Printf.sprintf "flow: what argparse gives is not known (at %s)" (if (s ()).cur < 0 then "-" else Printf.sprintf "%s:%d" (Filename.basename (fn_of (s ()).cur).u.path) !at_line));
   add (Parsed "*") Top
 and as_parsed v = match v with
@@ -1707,6 +1732,64 @@ and parsed n =
   ignore (get1 (Wild "*"));
   let later = match Hashtbl.find_opt s.stars (-1) with Some ps -> begins_so n ps | None -> false in
   if later || not (empty (get (Parsed "*"))) then Top else get (Parsed n)
+
+(* argparse puts [v] under the name [n] into what parse_args() fills *)
+and puts ?(kind = Put) n v =
+  let s = s () in
+  (match Hashtbl.find_opt s.dests n with
+   | Some k when k >= kind -> ()
+   | _ -> Hashtbl.replace s.dests n kind; touch (Parsed "="));
+  add (Parsed ("=" ^ n)) v
+
+(* parse_args() stores into [v], an object that the program gives it, each of those names. It asks first whether the object has one *)
+and fills v =
+  let s = s () in
+  let apart = match v with Top -> v | Of x -> Of (S.filter (function None_ | Std ("argparse", "Namespace") -> false | _ -> true) x) in
+  (* (one of argparse's own that the program made: what the first defaults are, as a wrong command line leaves them) *)
+  (match v with
+   | Of x when S.mem (Std ("argparse", "Namespace")) x ->
+     ignore (get1 (Parsed "="));
+     Hashtbl.iter (fun n _ -> add (Parsed n) (get (Parsed ("=" ^ n)))) (Hashtbl.copy s.dests)
+   | _ -> ());
+  if not (empty apart) then begin
+    ignore (get1 (Wild "*")); ignore (get1 (Parsed "="));
+    List.iter (fun c -> if not (Hashtbl.mem s.filled c) then Hashtbl.replace s.filled c ())
+      (match apart with Top -> [ -1 ] | Of x -> List.filter_map (function Obj (c, _) | Cls c -> Some c | _ -> Some (-1)) (S.elements x));
+    if not (empty (get (Parsed "=*"))) then (leave apart; store_named apart "" [ "" ] Top)
+    else if not (empty (get (Parsed "*"))) then store_named apart "" [ "" ] Top
+    else
+      Hashtbl.iter (fun n kind ->
+          let old = match kind with Put -> ignore (attribute apart n); none | One_more | Longer -> attribute apart n in
+          let more = match kind, old with
+            | Put, _ -> none
+            | One_more, Of x when S.for_all (function Int | Bool | None_ -> true | _ -> false) x -> if S.is_empty x then none else one Int
+            | One_more, Of x when S.for_all (function Int | Bool | None_ | Float -> true | _ -> false) x -> Of (S.of_list [ Int; Float ])
+            | _ -> leave old; Top in
+          Hashtbl.replace s.by_name n ();
+          let v = join more (get (Parsed ("=" ^ n))) in
+          store apart n v;
+          store_named apart "" [ exactly n ] v) (Hashtbl.copy s.dests)
+  end
+
+(* A call of a parser's parse_args() and the like: what it gives is the object that it fills, its own where the program gives none *)
+and parses n = List.mem n [ "parse_args"; "parse_known_args"; "parse_intermixed_args"; "parse_known_intermixed_args" ]
+and parse_called ctx (e : A.expr) n (pos : v list) (kw : (string * v) list) =
+  let u = (fn_of ctx.f).u in
+  let line = match pos with x :: _ -> Some x | [] -> List.assoc_opt "args" kw in
+  Option.iter (fun v -> given_to "argparse" v; goes ~star:false [ v ]) line;
+  let given = match pos with _ :: x :: _ -> Some x | _ -> List.assoc_opt "namespace" kw in
+  Option.iter fills given;
+  let own = std_object "argparse" "Namespace" in
+  let result = match given with
+    | None -> own
+    | Some Top -> Top
+    | Some (Of x) when S.mem None_ x -> join own (Of (S.remove None_ x))
+    | Some v -> v in
+  if List.mem n [ "parse_known_args"; "parse_known_intermixed_args" ] then begin
+    let t = site u e.loc 0 and l = site u e.loc 1 in
+    add (Elem l) (one Str); add (Item (t, 0)) result; add (Item (t, 1)) (one (Lst l));
+    one (Tup (t, 2))
+  end else result
 
 (* argparse's own name that the expression is: SUPPRESS *)
 and of_argparse ctx (e : A.expr) = match e.desc with
@@ -1735,10 +1818,13 @@ and adds_argument ctx (args : A.expr list) (kws : A.keyword list) =
     | None when not optional -> (match names with [ n ] -> Some (Some n) | _ -> None)
     | None -> let long = List.filter (String.starts_with ~prefix:"--") names in
       Some (Some (bare (match long with n :: _ -> n | [] -> List.hd names))) in
-  if List.length names <> List.length args || List.exists (fun (k : A.keyword) -> k.arg = None) kws then unparsed ()
+  if List.length names <> List.length args || List.exists (fun (k : A.keyword) -> k.arg = None) kws then
+    unparsed ~known:(action <> None && List.for_all (fun (k : A.keyword) -> k.arg <> None) kws
+                     && List.for_all (fun (x : A.expr) -> match x.desc with A.Starred _ -> false | _ -> true) args) ()
   else match action, dest with
     | Some ("help" | "version"), _ | _, Some None -> ()
-    | None, _ | _, None -> unparsed ()
+    | None, _ -> unparsed ()
+    | _, None -> unparsed ~known:true ()
     | Some action, Some (Some dest) ->
       let ev e = eval ctx e in
       let typed = lazy (match kw "type" with
@@ -1774,6 +1860,12 @@ and adds_argument ctx (args : A.expr list) (kws : A.keyword list) =
             | _ -> Top)
         | _ -> Top in
       add (Parsed dest) v;
+      (* (the default is there first as it is written, whatever follows, and stays where the command line is wrong) *)
+      let first = match kw "default" with
+        | Some e when suppressed e -> none
+        | Some e -> as_parsed (ev e)
+        | None -> if action = "store_true" || action = "store_false" then one Bool else one None_ in
+      puts ~kind:(match action with "count" -> One_more | "append" | "append_const" | "extend" -> Longer | _ -> Put) dest (join first v);
       if not (List.mem action [ "store"; "store_true"; "store_false"; "optional"; "store_const"; "count"; "append"; "append_const"; "extend" ]) then unparsed ()
 
 (* What is called of a parser, a group of its or the like, or of what may be one *)
@@ -1782,14 +1874,15 @@ and parser_called ctx n (args : A.expr list) (kws : A.keyword list) =
   | "add_argument" -> adds_argument ctx args kws
   | "set_defaults" ->
     List.iter (fun (k : A.keyword) -> match k.arg with
-        | Some n -> add (Parsed n) (as_parsed (eval ctx k.value))
-        | None -> unparsed ()) kws
+        | Some n -> let v = as_parsed (eval ctx k.value) in add (Parsed n) v; puts n v
+        | None -> unparsed ~known:true ()) kws
   | "add_subparsers" ->
     (match List.find_opt (fun (k : A.keyword) -> k.arg = Some "dest") kws with
      | None when args = [] && List.for_all (fun (k : A.keyword) -> k.arg <> None && k.arg <> Some "action") kws -> ()
      | Some { value = { desc = A.Constant (A.Str d); _ }; _ } when args = [] && List.for_all (fun (k : A.keyword) -> k.arg <> None && k.arg <> Some "action") kws ->
        let required = List.exists (fun (k : A.keyword) -> k.arg = Some "required" && k.value.desc = A.Constant (A.Bool true)) kws in
-       add (Parsed d) (if required then one Str else Of (S.of_list [ Str; None_ ]))
+       add (Parsed d) (if required then one Str else Of (S.of_list [ Str; None_ ]));
+       puts d (Of (S.of_list [ Str; None_ ]))
      | _ -> unparsed ())
   | "register" -> unparsed ()
   | _ -> ()
@@ -1838,7 +1931,7 @@ and read_named v only prefixes =
                   Hashtbl.iter (fun n _ -> note n) k.methods; Hashtbl.iter (fun n () -> note n) k.binds) k.mro;
       Hashtbl.iter (fun n keys -> match keys with Field (d, _, _) when d = c -> note n | _ -> ()) s.named;
       let star = Option.value (Hashtbl.find_opt s.stars c) ~default:[] in
-      let stored = joins (List.map (fun p -> if begins_so p prefixes || List.exists (fun q -> String.starts_with ~prefix:p q) prefixes then get (Field (c, 0, "*" ^ p)) else none) star) in
+      let stored = joins (List.map (fun p -> if List.exists (meet p) prefixes then get (Field (c, 0, "*" ^ p)) else none) star) in
       joins (stored :: (if k.outside then Top else none) :: Hashtbl.fold (fun n () l -> if String.starts_with ~prefix:"*" n then l else attribute (one a) n :: l) names [])
     | None_ when not every -> none
     | Std (m, c) -> if not (List.mem (m, c) only_holds) then put_out m; Top
@@ -1888,7 +1981,7 @@ and store_named v only prefixes x =
         List.iter (fun m -> ignore (call_fn (inst m o) [ one (Obj (c, o)); x ] [] ~star:false)) (setters c);
         List.iter (fun p -> star c p x) prefixes
       | Obj _ -> List.iter (fun p -> star (-1) p x) prefixes; to_any x; goes ~star:false [ x ]
-      | Std (m, _) -> if m = "argparse" then unparsed (); given_to m x; leave x
+      | Std (m, c) -> if m = "argparse" then unparsed ~known:(c = "Namespace") (); given_to m x; leave x
       | a when !doubt || (match a with Cls _ -> false | _ -> true) -> leave x; leave_atom a
       | _ -> raise (Unreached.Open (Printf.sprintf "%s:%d: setattr() of a name that is computed, on a class" (Filename.basename (fn_of s.cur).u.path) !at_line))) os
 
@@ -2075,7 +2168,11 @@ and call_value ?at ?way v pos kw ~star =
          | _ -> Top)
       | Std (m, _) -> List.iter (given_to m) (pos @ List.map snd kw); put_out m; goes ~star (pos @ List.map snd kw); Top
       (* (called where its place is not known: map(out.append, xs); a call that is written is call_with's) *)
-      | Meth (a, _) -> leave_atom a; goes ~star (pos @ List.map snd kw); Top
+      | Meth (Std ("argparse", _), n) when parses n && not star ->
+        (* (where the call is not known: what it gives is anything) *)
+        Option.iter fills (match pos with _ :: x :: _ -> Some x | _ -> List.assoc_opt "namespace" kw);
+        List.iter (given_to "argparse") (match pos with x :: _ -> [ x ] | [] -> []); put_out "argparse"; goes ~star pos; Top
+      | Meth (a, _) as m -> leave_atom m; leave_atom a; goes ~star (pos @ List.map snd kw); Top
       | _ -> none) (atoms v))
 
 (* A method of a list, dict, set, tuple or str, called *)
@@ -2091,6 +2188,9 @@ and method_call ctx (e : A.expr) a n (pos : v list) kw =
       if (match k with Of s -> S.mem None_ s | Top -> true) then ordered (items_ ());
       ordered (call_value k [ items_ () ] [] ~star:false) in
   match a, n with
+  | Std ("argparse", _), _ when parses n -> parse_called ctx e n pos kw
+  (* (a call that spreads what is not known) *)
+  | Std ("argparse", _), _ -> fills Top; List.iter leave pos; List.iter (fun (_, x) -> leave x) kw; put_out "argparse"; Top
   (* (an int | list[int] whose list is appended to: the int has no such method, so that call is an AttributeError and takes nothing) *)
   | (Int | Float | Bool | None_), _ when not (List.mem n number_methods || String.starts_with ~prefix:"__" n) -> none
   | (Str | Bytes), ("append" | "extend" | "insert" | "remove" | "pop" | "clear" | "sort" | "reverse" | "copy" | "add" | "update" | "keys" | "values" | "items" | "get") -> none
@@ -3035,7 +3135,7 @@ and call_with ctx (e : A.expr) (f : A.expr) (args : A.expr list) (kws : A.keywor
          | _ -> ())
      | _ -> ());
     (match v with
-     | Of x when S.mem (Std ("argparse", "Namespace")) x -> if args <> [] then unparsed (); List.iter (fun (n, v) -> add (Parsed n) (as_parsed v)) kw
+     | Of x when S.mem (Std ("argparse", "Namespace")) x -> if args <> [] then unparsed ~known:true (); List.iter (fun (n, v) -> add (Parsed n) (as_parsed v)) kw
      | _ -> ());
     goes_on pos kw; v
   | None ->
@@ -3130,7 +3230,9 @@ and call_with ctx (e : A.expr) (f : A.expr) (args : A.expr list) (kws : A.keywor
     if List.mem n [ "add_argument"; "set_defaults"; "add_subparsers"; "register" ] && Hashtbl.mem (s ()).uses "argparse"
        && (match ov with Top -> true | Of s -> S.exists (function Std ("argparse", c) -> c <> "Namespace" | _ -> false) s) then parser_called ctx n args kws;
     (match ov with
-     | Top -> List.iter (to_named n) (pos @ List.map snd kw); goes_on pos kw; wild_read n; Top
+     | Top ->
+       if parses n && Hashtbl.mem (s ()).uses "argparse" then fills (if star || starred then Top else joins (pos @ List.map snd kw));
+       List.iter (to_named n) (pos @ List.map snd kw); goes_on pos kw; wild_read n; Top
      | Of s -> joins (List.map (fun a -> match a with
          | Obj (c, x) when (cls_of c).below_list && List.mem n list_names && not (cls_of c).opaque ->
            (* (a value of its own may be there from a store on: before it the list's method is called) *)
@@ -3138,7 +3240,9 @@ and call_with ctx (e : A.expr) (f : A.expr) (args : A.expr list) (kws : A.keywor
            let own = method_call ctx e (as_list a) (if star || starred then "" else n) pos kw in
            if empty r then own else join own (call_value ~at:(site ~here:false u e.loc 7) ~way r pos kw ~star)
          | Obj _ | Cls _ -> call_value ~at:(site ~here:false u e.loc 7) ~way (attribute (one a) n) pos kw ~star
+         | Std ("argparse", c) when parses n && c <> "Namespace" && not (star || starred) && empty (get (Wild n)) -> parse_called ctx e n pos kw
          | Std (m, c) ->
+           if m = "argparse" && parses n then (if star || starred then fills Top else Option.iter fills (match pos with _ :: x :: _ -> Some x | _ -> List.assoc_opt "namespace" kw));
            if not (List.mem (m, c) only_holds) then given_all (given_to m) pos kw;
            goes_on pos kw;
            (match get (Wild n) with
@@ -4037,14 +4141,12 @@ let names_computed (units : unit_in list) =
   Hashtbl.reset by_value;
   let source = !Syntax.Diag.file in
   Fun.protect ~finally:(fun () -> Syntax.Diag.file := source) @@ fun () ->
-  let parser_ = List.exists (fun (u : unit_in) -> u.std && u.py = "argparse") units in
   try
     why_open := None;
     List.iter (fun (u : unit_in) ->
         Syntax.Diag.file := u.display;
         if u.std && List.mem u.py Types.own_names then ()
         else begin
-          if parser_ && not u.std && gives_namespace u.ast then raise (Unreached.Open (Filename.basename u.display ^ ": argparse is given an object to write the values to, or an action of its own"));
           (* (snakehead.reflect finds methods and fields by names that may be computed) *)
           let use n = if not u.std && (n = "reflect" || String.starts_with ~prefix:"reflect." n || String.ends_with ~suffix:".reflect" n) then raise (Unreached.Open (Filename.basename u.display ^ ": snakehead.reflect")) in
           (* (getattr(o, n), hasattr(o, n) and setattr(o, n, v) are followed: read_named, store_named. What a standard module does so, it does
@@ -4327,6 +4429,12 @@ let plain_parsers (units : unit_in list) =
       !ok end) units
 let parsers_astray () =
   let s = s () in
+  if Hashtbl.mem s.uses "argparse" then begin
+    (* (argparse's own code is no function that is followed here: what it fills then is an object that is in a place that holds anything) *)
+    let named p = List.exists (fun n -> p n) [ "parse_args"; "parse_known_args"; "parse_intermixed_args"; "parse_known_intermixed_args" ] in
+    if s.parse_out || s.parser_out && (named (Hashtbl.mem s.wild_read) || named (fun n -> begins_so n s.any_reads || List.exists (fun (_, p) -> begins_with p n) s.only_reads)
+                                       || Hashtbl.fold (fun m (x : uses) any -> any || m <> "argparse" && named (Hashtbl.mem x.reads)) s.uses false) then fills Top;
+  end;
   if Hashtbl.mem s.uses "argparse" && empty (place (Parsed "*")).v then begin
     let holds n = match Hashtbl.find_opt s.places (Wild n) with Some p -> not (empty p.v) | None -> false in
     (* what stores into a parser or an action that may be anything, or takes a part of one *)
@@ -4345,7 +4453,7 @@ let parsers_astray () =
           if s.parser_out && Hashtbl.mem x.reads "add_argument" && List.exists any feeders then unparsed ()
         end) s.uses;
     (* a name that no statement seen gives a value *)
-    let none_ = Hashtbl.fold (fun k (p : place) l -> match k with Parsed n when n <> "*" && empty p.v -> k :: l | _ -> l) s.places [] in
+    let none_ = Hashtbl.fold (fun k (p : place) l -> match k with Parsed n when n <> "*" && not (String.starts_with ~prefix:"=" n) && empty p.v -> k :: l | _ -> l) s.places [] in
     List.iter (fun k -> add k Top) none_
   end
 let wake () =
@@ -4378,7 +4486,7 @@ let solve1 ?(limit = max_int) (units : unit_in list) =
   let uses = Hashtbl.create 16 in
   List.iter (fun (u : unit_in) -> if u.std then Hashtbl.replace uses u.py (uses_once u)) units;
   let lib_reads = Hashtbl.create 64 and lib_stores = Hashtbl.create 16 in
-  let s = { uses; feeders = feeders units uses; given = Hashtbl.create 8; outs = Hashtbl.create 8; parsed_out = false; parser_out = false; parsed_to = Hashtbl.create 4; to_any = { what = S.empty; any = false }; to_named = Hashtbl.create 32; raised = { what = S.empty; any = false }; put = Hashtbl.create 64; aliased = Hashtbl.create 16;
+  let s = { uses; feeders = feeders units uses; given = Hashtbl.create 8; outs = Hashtbl.create 8; parsed_out = false; parser_out = false; parsed_to = Hashtbl.create 4; dests = Hashtbl.create 8; parse_out = false; filled = Hashtbl.create 2; to_any = { what = S.empty; any = false }; to_named = Hashtbl.create 32; raised = { what = S.empty; any = false }; put = Hashtbl.create 64; aliased = Hashtbl.create 16;
             active = Hashtbl.create 8; lib_read_any = false; lib_store_any = false; inert = Hashtbl.create 32; stars = Hashtbl.create 4; named_reads = Hashtbl.create 4; computed_at = Hashtbl.create 4; any_reads = []; any_dict = Hashtbl.create 4; only_reads = []; only_stores = []; only_dicts = []; globals_out = Hashtbl.create 2; catches = false;
             deep_copies = false; copied = false; lib_reads; lib_stores; copies_plainly = not (List.exists (fun (u : unit_in) -> not u.std && says_copies u) units); units = Hashtbl.create 16; by_cname = Hashtbl.create 16; tops = Hashtbl.create 16; places = Hashtbl.create 1024;
             fns = [||]; nfns = 0; fn_at = Hashtbl.create 256; classes = [||]; ncls = 0; cls_at = Hashtbl.create 64;
@@ -5078,7 +5186,10 @@ let may_reach ~origin ~computed path name =
       let table = match !reach_known with Some (t, table) when t == s -> table | _ -> let t = Hashtbl.create 8 in reach_known := Some (s, t); t in
       let py = match Hashtbl.find_opt s.by_cname origin with Some u -> u.py | None -> origin in
       let found = match Hashtbl.find_opt table py with Some f -> f | None -> let f = reach_of py in Hashtbl.replace table py f; f in
-      if computed <> None && py = "argparse" then some (fun k -> List.exists (fun m -> m = "argparse" || m = "*") k.above_std)
+      (* (what it reads so of an object that it fills, it compares and copies: no method of it is called) *)
+      if computed <> None && py = "argparse" then
+        some (fun k -> List.exists (fun m -> m = "argparse" || m = "*") k.above_std
+                       || computed = Some `Stores && (Hashtbl.mem s.filled k.cid || Hashtbl.mem s.filled (-1) && anywhere k))
       else match found with
         (* (what is copied has not left by that) *)
         | None when origin = deep_copied ->
@@ -5088,6 +5199,13 @@ let may_reach ~origin ~computed path name =
         | Some found -> some (fun k -> Hashtbl.mem found k.cid)
     end
   | _ -> origin = "" || may_come (if origin = deep_copied then "copy" else origin)
+(* Whether the names by which the code of [origin] stores into the objects of that class are known as those that the program computes are
+   (Dynamic.stores_so, holds_only): the program's own, and argparse's into an object that it fills *)
+let names_known ~origin path name = origin = "" || match !full_state with
+  | Some s when !solved ->
+    (match Hashtbl.find_opt s.by_cname origin with Some u -> u.py = "argparse" | None -> false)
+    && not (List.exists (fun (k : cls) -> k.cu.path = path && k.cdef.cname = name && k.above_std <> []) (List.init s.ncls (fun i -> s.classes.(i))))
+  | _ -> false
 let () = Anys.held_as_any := (fun path name -> match !full_state with
     (* (only what is called makes an object, and `type(x).__name__` asks for no class) *)
     | Some s when !solved && not (s.any_types && s.any_called) -> false

@@ -4110,14 +4110,15 @@ and dynamic_copies () =
         (* (by a name that is computed) *)
         let by r = Anys.reached_of r (path_of c.cmod) c.cname in
         let set_by_any = List.filter (fun origin -> Anys.reaches_by ~origin Anys.Any_set (path_of c.cmod) c.cname) (Anys.from Anys.Any_set) in
-        let set_any n = List.exists (fun origin -> origin <> "" || !Dynamic.stores_so ~cname:(Syntax.Nested.own_name c.cname) n) set_by_any in
+        let known origin = Flow.names_known ~origin (path_of c.cmod) c.cname in
+        let set_any n = List.exists (fun origin -> not (known origin) || !Dynamic.stores_so ~cname:(Syntax.Nested.own_name c.cname) n) set_by_any in
         let read_any = by Anys.Any_read in
         let reached n = by (Anys.Called n) || by (Anys.Read n) in
         let stored_by_std n = List.exists (fun o -> o <> "" && Anys.reaches_by ~origin:o (Anys.Set n) (path_of c.cmod) c.cname) (Anys.from (Anys.Set n)) in
         (* (copy.deepcopy stores lists and dicts of its own making into the copy: a typed list made of one would refuse a change) *)
         let deep_copied = !Anys.reaches ~origin:Flow.deep_copied ~computed:None (path_of c.cmod) c.cname in
         (* (a field with a hint keeps its type: a list goes by reference) *)
-        List.iter (fun (f : field) -> if not (Types.hinted_field c f) && (set_any f.fname && not (List.for_all (fun o -> o = "") set_by_any && Flow.holds_only (path_of c.cmod) c.cname f.fname f.fty) || stored_by_std f.fname || hidden f.fty && (read_any || deep_copied || reached f.fname)) then
+        List.iter (fun (f : field) -> if not (Types.hinted_field c f) && (set_any f.fname && not (List.for_all known set_by_any && Flow.holds_only (path_of c.cmod) c.cname f.fname f.fty) || stored_by_std f.fname || hidden f.fty && (read_any || deep_copied || reached f.fname)) then
                       begin
                         (* (and `o.t is o.t`, where the program asks, would say False: its hint goes too) *)
                         if tuple f.fty then (if !Types.identity_asked then Hashtbl.replace Anys.remade f.fname () else Types.tuples_made := true);
