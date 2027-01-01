@@ -2929,6 +2929,8 @@ and stdcall ?result ~params env n f args : block * pe =
     two (fun a b -> binary ">>" 9 (binary "&" 8 a (atom "0x7FFFFFFFFFFFFFFF")) b)
   | "asr", _ -> two (fun a b -> call ~k:Const (rt "int_asr") [ a; b ])
   | "lsr", _ -> two (fun a b -> call ~k:Const (rt "int_lsr") [ a; b ])
+  | "/.", [ _; b ] when not (match b.exp_desc with Texp_constant (Const_float f) -> float_of_string f <> 0. | _ -> false) ->
+    two (fun a b -> call ~k:Const (rt "float_div") [ a; b ])   (* (Python's raises ZeroDivisionError) *)
   | ("+." | "-." | "*." | "/."), _ -> two (binary (String.sub n 0 1) (if n = "+." || n = "-." then 10 else 11))
   | "~-", _ -> one (fun a -> call ~k:Const (rt "int_neg") [ a ])
   | "lnot", _ -> one (fun a -> { a with t = "~" ^ paren 12 a; p = 12 })

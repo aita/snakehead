@@ -2616,11 +2616,11 @@ def string_fold_left[A](a: A, s: bytes, f: Callable[[A, int], A]) -> A:
 
 
 def ldexp(x: float, n: int) -> float:
-    return math.ldexp(x, n)
+    return float_ldexp(x, n)
 
 
 def power(x: float, y: float) -> float:
-    return math.pow(x, y)
+    return float_pow(x, y)
 
 
 def int64_to_int32(n: int) -> int:
@@ -2809,7 +2809,18 @@ def ocaml_hash(x: int | float | bytes | bytearray | None) -> int:
     return 0
 
 
+# The arithmetic of floats in OCaml is C's: an infinity or a nan where Python's raises OverflowError, ValueError or ZeroDivisionError.
+def float_div(x: float, y: float) -> float:
+    if y != 0.0:
+        return x / y
+    if x == 0.0 or math.isnan(x):
+        return float("nan")
+    return float("inf") if math.copysign(1.0, x) == math.copysign(1.0, y) else float("-inf")
+
+
 def float_rem(x: float, y: float) -> float:
+    if y == 0.0 or math.isinf(x):
+        return float("nan")
     return math.fmod(x, y)
 
 
@@ -2822,7 +2833,15 @@ def float_floor(x: float) -> float:
 
 
 def float_pow(x: float, y: float) -> float:
-    return math.pow(x, y)
+    try:
+        return math.pow(x, y)
+    except OverflowError:
+        pass
+    except ValueError:
+        if x != 0.0:
+            return float("nan")
+    # (too large, or 0.0 to a negative power; its sign is x's where y is an odd integer)
+    return float("-inf") if math.copysign(1.0, x) < 0.0 and math.fabs(math.fmod(y, 2.0)) == 1.0 else float("inf")
 
 
 def int64_pred(n: int) -> int:
@@ -3137,7 +3156,10 @@ def float_is_finite(x: float) -> bool:
 
 
 def float_ldexp(x: float, n: int) -> float:
-    return math.ldexp(x, n)
+    try:
+        return math.ldexp(x, n)
+    except OverflowError:
+        return math.copysign(float("inf"), x)
 
 
 def int32_float_of_bits(n: int) -> float:
@@ -4978,10 +5000,12 @@ def prerr_newline() -> None:
 
 
 def float_round(x: float) -> float:
+    if not abs(x) < 4503599627370496.0:
+        return x
     r = float(math.floor(abs(x)))
     if abs(x) - r >= 0.5:
         r += 1.0
-    return r if x >= 0 else -r
+    return math.copysign(r, x)
 
 
 def float_max(a: float, b: float) -> float:
