@@ -316,8 +316,8 @@ jobs:
       max-parallel: ${{ fromJSON(needs.plan.outputs.test_parallel) }}
       matrix: ${{ fromJSON(needs.compiler.outputs.carried == 'success' && needs.compiler.outputs.test || needs.plan.outputs.test) }}
     runs-on: ${{ matrix.os }}
-    # (by the compiler of a release, which takes half as long again, and where it is a test's own subject twice as long: an hour was too short)
-    timeout-minutes: ${{ matrix.repeat > 1 && 350 || needs.plan.outputs.compiler == 'self-host' && 120 || 60 }}
+    # (selfhost_test took 58 minutes alone on 2027-01-01, by the OCaml compiler; that of a release takes up to twice as long)
+    timeout-minutes: ${{ matrix.repeat > 1 && 350 || needs.plan.outputs.compiler == 'self-host' && 180 || 90 }}
     defaults:
       run:
         shell: bash
@@ -631,7 +631,7 @@ jobs:
       max-parallel: ${{ fromJSON(needs.plan.outputs.windows_parallel) }}
       matrix: ${{ fromJSON(needs.compiler.outputs.carried == 'success' && needs.compiler.outputs.windows || needs.plan.outputs.windows) }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: ${{ matrix.repeat > 1 && 350 || needs.plan.outputs.compiler == 'self-host' && 120 || 60 }}
+    timeout-minutes: ${{ matrix.repeat > 1 && 350 || needs.plan.outputs.compiler == 'self-host' && 180 || 90 }}
     defaults:
       run:
         shell: bash
@@ -647,7 +647,7 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.compiler.outputs.carried == 'success' && needs.compiler.outputs.arm || needs.plan.outputs.arm) }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: ${{ matrix.repeat > 1 && 350 || needs.plan.outputs.compiler == 'self-host' && 120 || 60 }}
+    timeout-minutes: ${{ matrix.repeat > 1 && 350 || needs.plan.outputs.compiler == 'self-host' && 180 || 90 }}
     defaults:
       run:
         shell: bash
@@ -663,7 +663,7 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.compiler.outputs.carried == 'success' && needs.compiler.outputs.mac || needs.plan.outputs.mac) }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: ${{ matrix.repeat > 1 && 350 || needs.plan.outputs.compiler == 'self-host' && 120 || 60 }}
+    timeout-minutes: ${{ matrix.repeat > 1 && 350 || needs.plan.outputs.compiler == 'self-host' && 180 || 90 }}
     defaults:
       run:
         shell: bash
@@ -765,7 +765,7 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.compiler.outputs.carried == 'success' && needs.compiler.outputs.later || needs.plan.outputs.later) }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: ${{ needs.plan.outputs.compiler == 'self-host' && 120 || 60 }}
+    timeout-minutes: ${{ needs.plan.outputs.compiler == 'self-host' && 180 || 90 }}
     defaults:
       run:
         shell: bash
