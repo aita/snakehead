@@ -688,6 +688,9 @@ bool bytes_call(const Any& self, std::string_view name, const Any* args, std::si
         if (raised())
             return true;
         std::int64_t i = 0;
+        for (Int at(0); at < items.size(); at = at + Int(1))
+            if (Any x; held_value(items[at], "bytes", x))   // (an object of a class below bytes)
+                items.set(at, x);
         for (const Any& x : items) {
             if (!is_buffer(x))
                 return bad_type("sequence item " + std::to_string(i) + ": expected a bytes-like object, " + tp_name(x) + " found"), true;

@@ -14,7 +14,7 @@ import snakehead;
 namespace snk::dynamic_inplace {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list;
+using py::Int, py::Object, py::list;
 
 }  // namespace snk::dynamic_inplace
 
@@ -29,7 +29,6 @@ struct Holder : Object {
     py::set<Int> s = py::unfilled<py::set<Int>>();
     list<Int> xs = py::unfilled<list<Int>>();
     list<Int> first = py::unfilled<list<Int>>();
-    Any dyn_attrs_{};
 
     // L56: def __init__(self):
     SNK_SMALL void init_();
@@ -42,7 +41,6 @@ struct V : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int x{};
-    Any dyn_attrs_{};
 
     // L63: def __init__(self, x):
     SNK_SMALL void init_(Int x);

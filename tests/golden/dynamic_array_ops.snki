@@ -1,6 +1,6 @@
 snakehead-interface 1
 module dynamic_array_ops (dynamic_array_ops.py)
-imports copy json _dyn_vars
+imports _dyn_docs copy json _dyn_vars
 def A(c: Any, _dyn_r: tuple[Any, ...]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate; escapes c, _dyn_r
 class I: heap
   def __index__() -> int: noalloc
@@ -17,6 +17,6 @@ class E: heap
   def __hash__() -> int: noalloc
 def _genexpr_188_24_gen(_gen_iter: Any) -> Iterator[Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, KeyboardInterrupt; may allocate; escapes _gen_iter
 def g_gen() -> Generator[Any, Any, Any]: generator; may raise KeyError, RecursionError; noalloc
-def $init() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, BaseException, KeyboardInterrupt, UnicodeEncodeError, Exception; may allocate
-def $start() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, BaseException, KeyboardInterrupt, UnicodeEncodeError, Exception; may allocate
-cpp-interface e0beade3fe75578eaf82217f4c639ca8
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, BaseException, KeyboardInterrupt, UnicodeEncodeError, Exception; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, BaseException, KeyboardInterrupt, UnicodeEncodeError, Exception; may allocate
+cpp-interface 7c00fab57ea95096f136e7ff6a006ad0

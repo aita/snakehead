@@ -59,33 +59,33 @@ void attempt(str what, fn<Any()> call)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 40, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 40, Any);
 
     // L40: open_(path, "rb", encoding="utf-8")
     Any tmp_1 = py::dyn::run(py::dyn::Op(37), "/encoding",
             {open_->value, py::box(path), py::box(str("rb")), py::box(str("utf-8"))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(40);
+            SNK_CHECK(40); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 41, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 41, Any);
 
     // L41: open_(path, "rb", newline="")
     Any tmp_1 = py::dyn::run(py::dyn::Op(37), "/newline",
             {open_->value, py::box(path), py::box(str("rb")), py::box(str(""))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(41);
+            SNK_CHECK(41); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 42, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 42, Any);
 
     // L42: open_(path, "wbt")
     Any tmp_1 = py::dyn::call(open_->value, {py::box(path), py::box(str("wbt"))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(42);
+            SNK_CHECK(42); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

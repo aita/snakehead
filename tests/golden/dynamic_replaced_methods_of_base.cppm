@@ -62,7 +62,6 @@ struct Flat : Object {
     Int width{};
     Int height{};
     list<py::array<double>> data = py::unfilled<list<py::array<double>>>();
-    Any dyn_attrs_{};
 
     SNK_SMALL void init_(Any w, Any h);
 
@@ -108,7 +107,6 @@ struct Shape : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    Any dyn_attrs_{};
 
     // L54: def __init__(self, n):
     SNK_SMALL void init_(Int n);
@@ -168,7 +166,6 @@ struct Low : Middle {
 struct Kept : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L89: def value(self):
     virtual Int value();
@@ -176,7 +173,7 @@ struct Kept : Object {
     // L92: def other(self):
     SNK_SMALL Int other();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L96: class Half(Kept):

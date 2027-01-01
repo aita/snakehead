@@ -66,51 +66,50 @@ void main()
     Leaf* leaf = py::init(py::make<Leaf>(), "x");  SNK_KEEP(leaf);
     leaf->parent = a;
     // L31: print(a is b, a is not b, a == b)
-    bool tmp_1 = py::same_object(a, b);  SNK_CHECK(31);
-    bool tmp_2 = py::same_object(a, b);  SNK_CHECK(31);
+    bool snk_u = py::same_object(a, b);
+    bool snk_u_1 = !py::same_object(a, b);
     bool eq_1 = py::reflected(a, b, [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
             SNK_CHECK_GC(31);
-    py::print(tmp_1, !tmp_2, eq_1);  SNK_GC();
+    py::print(snk_u, snk_u_1, eq_1);  SNK_GC();
     // L32: print(a is a, root_of(leaf) is a, root_of(a) is a)
-    bool tmp_3 = py::same_object(a, a);  SNK_CHECK(32);
+    bool snk_u_2 = py::same_object(a, a);
     Node* root_of_1 = identity::root_of(leaf);  SNK_CHECK(32);
-    bool tmp_4 = py::same_object(root_of_1, a);  SNK_CHECK(32);
+    bool snk_u_3 = py::same_object(root_of_1, a);
     Node* root_of_2 = identity::root_of(a);  SNK_CHECK(32);
-    bool tmp_5 = py::same_object(root_of_2, a);  SNK_CHECK(32);
-    py::print(tmp_3, tmp_4, tmp_5);  SNK_GC();
+    bool snk_u_4 = py::same_object(root_of_2, a);
+    py::print(snk_u_2, snk_u_3, snk_u_4);  SNK_GC();
     Node* base = leaf;
     // L34: print(base is leaf, leaf is base, leaf is not a)
-    bool tmp_6 = py::same_object(base, leaf);  SNK_CHECK(34);
-    bool tmp_7 = py::same_object(leaf, base);  SNK_CHECK(34);
-    bool tmp_8 = py::same_object(leaf, a);  SNK_CHECK(34);
-    py::print(tmp_6, tmp_7, !tmp_8);  SNK_GC();
+    bool snk_u_5 = py::same_object(base, leaf);
+    bool snk_u_6 = py::same_object(leaf, base);
+    bool snk_u_7 = !py::same_object(leaf, a);
+    py::print(snk_u_5, snk_u_6, snk_u_7);  SNK_GC();
     // L35: print(leaf.parent is a, a.parent is leaf, b.parent is a)
     SNK_REQUIRE(py::not_none_ok(leaf->parent, "field 'parent' of 'Leaf'", "Node"), 35);  SNK_GC();
-    bool tmp_9 = py::same_object(py::not_none(leaf->parent), a);  SNK_CHECK(35);
-    bool tmp_10 = py::same_object(a->parent, leaf);  SNK_DROP(leaf); SNK_CHECK(35);
-    bool tmp_11 = py::same_object(b->parent, a);  SNK_CHECK(35);
-    py::print(tmp_9, tmp_10, tmp_11);  SNK_GC();
+    bool snk_u_8 = py::same_object(py::not_none(leaf->parent), a);
+    bool snk_u_9 = py::same_object(a->parent, leaf);  SNK_DROP(leaf);
+    bool snk_u_10 = py::same_object(b->parent, a);
+    py::print(snk_u_8, snk_u_9, snk_u_10);  SNK_GC();
     list<Node*> seen{a, b};  SNK_KEEP(seen);
     // L37: print([n.name for n in seen if n is b])
     list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     for (Node* n : seen) {  SNK_KEEP(n); SNK_POLL(37);
-        bool tmp_12 = py::same_object(n, b);  SNK_CHECK(37);
-        if (tmp_12) {  SNK_GC();
+        if (py::same_object(n, b)) {  SNK_GC();
             comp.append(n->name);
         }
     }
             SNK_DROP(b);
     py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(37);
-    bool same = py::same_object(seen.unchecked(0), a);  SNK_DROP(a, seen); SNK_CHECK(38);
+    bool same = py::same_object(seen.unchecked(0), a);  SNK_DROP(a, seen);
     py::print(same);  SNK_GC();
     Node* p = py::init(node_obj.make(), "p");  SNK_KEEP(p); SNK_GC();
     Node* q = p;  SNK_KEEP(q);
     Leaf* r = py::init(leaf_obj.make(), "r");  SNK_KEEP(r); SNK_GC();
     // L44: print(p is q, p is r, r is not q)
-    bool tmp_13 = py::same_object(p, q);  SNK_CHECK(44);
-    bool tmp_14 = py::same_object(p, r);  SNK_DROP(p); SNK_CHECK(44);
-    bool tmp_15 = py::same_object(r, q);  SNK_DROP(q, r); SNK_CHECK(44);
-    py::print(tmp_13, tmp_14, !tmp_15);  SNK_GC();
+    bool snk_u_11 = py::same_object(p, q);
+    bool snk_u_12 = py::same_object(p, r);  SNK_DROP(p);
+    bool snk_u_13 = !py::same_object(r, q);  SNK_DROP(q, r);
+    py::print(snk_u_11, snk_u_12, snk_u_13);  SNK_GC();
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

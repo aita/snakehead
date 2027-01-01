@@ -10,6 +10,7 @@
 // and the class found is constructed by calling it.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module reflect_find_type;
@@ -29,10 +30,10 @@ export namespace snk::reflect_find_type {
 struct Plugin : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L8: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L11: def run(self) -> str:
     virtual str run();
@@ -62,7 +63,7 @@ struct Other : Object {
 inline Int LIMIT{};
 
 // L27: def helper() -> int:
-SNK_SMALL Int helper();
+SNK_SMALL std::int64_t helper();
 
 // L31: def load(name: str) -> None:
 void load(str name);

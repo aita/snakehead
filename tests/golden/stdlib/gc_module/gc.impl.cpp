@@ -77,13 +77,12 @@ SNK_SMALL bool isenabled()
 // A whole collection, whichever generation is named: the collector has none.
 void collect(Int generation)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), generation);
+    SNK_LIB_FRAME(void);
 
     if (generation < 0 || generation > 2) {
         // L60: raise ValueError("invalid generation")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("invalid generation"))), 60);
     }
-            SNK_DROP(generation);
     py::heap::collect();  SNK_CHECK(61);
 }
 

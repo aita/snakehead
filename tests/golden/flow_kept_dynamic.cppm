@@ -33,7 +33,6 @@ struct Sheets : Object {
     dict<str, str> parts{};
     list<Any> names{};
     dict<str, str> cache{};
-    Any dyn_attrs_{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L8: def __init__(self, parts, early=False):

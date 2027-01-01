@@ -16,4 +16,4 @@ def Tree___iter__(self: Tree) -> Iterator[int]: generator; may raise TypeError, 
 def Loud___iter__(self: Loud) -> Iterator[int]: generator; may raise RecursionError, KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, UnicodeEncodeError; may allocate; escapes self
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError, BaseException; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError, BaseException; may allocate
-cpp-interface 9f6acdae52eabd673f89f7c7d336450a
+cpp-interface 33b0803ee7ca2d18ee36f686d13e64d9

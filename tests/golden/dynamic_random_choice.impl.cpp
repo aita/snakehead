@@ -474,12 +474,12 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Tens::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Tens::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Tens, "Tens", "__main__");
+const py::GcType Tens::gc_type{sizeof(Tens), nullptr, nullptr, false, 0, &Tens::descriptor};
+const py::Descriptor Tens::descriptor{"Tens", nullptr, &Tens::gc_type, "__main__",
+        py::type_id("__main__", "Tens"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Tens>};
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
@@ -494,8 +494,7 @@ static const py::dyn::Method snk_dyn_Tens_methods_[] = {
          return static_cast<Tens*>(o)->snk_u_ZuZugetitem_Zu(a[0]); }},
 };
 static const py::dyn::ClassTable snk_dyn_Tens_{&Tens::descriptor, nullptr, 0, snk_dyn_Tens_methods_,
-        2, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Tens*>(o)->dyn_attrs_; },
-        nullptr, 0,
+        2, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Tens>())); }, "Tens", 0, nullptr, 0,
         &py::dyn::clone_object<Tens>};

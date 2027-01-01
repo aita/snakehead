@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -192,14 +193,14 @@ Int boom(Int n)
 }
 
 // L11: def a(x: int | str, n: int) -> str:
-str a(std::variant<Int, str> x, Int n)
+str a(std::variant<Int, str> x, std::int64_t n)
 {
     SNK_DEF("a", 11, str);  SNK_ROOTS(x, (str) tmp_1);
 
     if (x.index() == 0) {
         SNK_TRY {
             x = std::variant<Int, str>{std::in_place_index<1>, "s"};  SNK_KEEP(x);
-            with_reraising_manager::boom(n);  SNK_CHECK(15);
+            with_reraising_manager::boom(py::small(n));  SNK_CHECK(15);
             x = std::variant<Int, str>{std::in_place_index<0>, 3};  SNK_KEEP(x);
         } SNK_EXCEPT(ValueError) {
         } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
@@ -217,19 +218,20 @@ str a(std::variant<Int, str> x, Int n)
 }
 
 // L21: def b(x: int | None, n: int) -> int:
-Int b(Optional<Int> x, Int n)
+Int b(Optional<Int> x, std::int64_t n)
 {
-    SNK_DEF("b", 21, Int);  SNK_ROOTS(x, n, (Int) boom_1);
+    SNK_DEF("b", 21, Int);  SNK_ROOTS(x, (Int) boom_1);
 
     if (x != none) {
         SNK_TRY {
             // L24: x += boom(n)
-            Int boom_1 = with_reraising_manager::boom(n);  SNK_KEEP(boom_1); SNK_CHECK(24);
+            Int boom_1 = with_reraising_manager::boom(py::small(n));
+                    SNK_KEEP(boom_1); SNK_CHECK(24);
             x = Optional<Int>{py::some, *x + boom_1};  SNK_KEEP(x); SNK_GC();
             if (n == 0) {
                 x = Optional<Int>{py::some, 100};  SNK_KEEP(x);
             }
-            with_reraising_manager::boom(n + 1);  SNK_CHECK(27);
+            with_reraising_manager::boom(py::small(n + 1));  SNK_CHECK(27);
         } SNK_EXCEPT(ValueError) {
         } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
         return *x + 1;
@@ -303,10 +305,11 @@ void snk_h_top()
             (py::shadow::ErasedWide) held, (fn<Int(Int)>) f_item_1, (fn<Int(Int)>) f_1,
             (str) tmp_1);
 
-    // L56: print(a(1, 1), a(1, 2), a("t", 0), b(5, 0), b(5, 1), b(5, 2), b(None, 0))
+    ::snk::contextlib::snk_h_init();  SNK_GC();
 
+    // L56: print(a(1, 1), a(1, 2), a("t", 0), b(5, 0), b(5, 1), b(5, 2), b(None, 0))
     str a_1 = with_reraising_manager::a(std::variant<Int, str>{std::in_place_index<0>, 1}, 1);
-            SNK_KEEP(a_1); SNK_CHECK_GC(56);
+            SNK_KEEP(a_1); SNK_CHECK(56);
     str a_2 = with_reraising_manager::a(std::variant<Int, str>{std::in_place_index<0>, 1}, 2);
             SNK_KEEP(a_2); SNK_CHECK(56);
     str a_3 = with_reraising_manager::a(std::variant<Int, str>{std::in_place_index<1>, "t"}, 0);

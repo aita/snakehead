@@ -201,7 +201,7 @@ inline constexpr py::TypeTable SL_table_{reflect_pool_, SL_members_, SL_by_name_
 struct Child : SL {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any c{};
+    Int c{};
 
     // L28: def __init__(self):
     SNK_SMALL void init_();
@@ -213,7 +213,7 @@ struct Child : SL {
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
-inline constexpr py::FieldType Child_types_[] = {{py::Kind::Any, 0, false, 0, nullptr, nullptr}};
+inline constexpr py::FieldType Child_types_[] = {{py::Kind::Int, 0, false, 0, nullptr, nullptr}};
 inline constexpr py::Member Child_members_[] =
         {{21, py::MemberKind::Field, 1038, &Child_types_[0],
         static_cast<std::uint32_t>(offsetof(Child, c) - py::object_offset_of<Child>), 0, 0, 0, 0,

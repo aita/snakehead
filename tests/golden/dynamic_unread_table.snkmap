@@ -2,7 +2,7 @@ snakehead-sourcemap 1
 file dynamic_unread_table.cppm dynamic_unread_table.py
 0 56 main()
 57 6 class Grid:
-75 16 class Named(Grid):
+74 16 class Named(Grid):
 file dynamic_unread_table.impl.cpp dynamic_unread_table.py
 0 56 main()
 32 7 def __init__(self, w, h):
@@ -57,11 +57,11 @@ f 325 352 1 <module>
 356 0 
 375 50 def main():
 380 56 main()
-g 430
-431 56 main()
-g 434
-435 56 main()
-g 457
-458 56 main()
-g 460
-461 56 main()
+g 429
+430 56 main()
+g 433
+434 56 main()
+g 455
+456 56 main()
+g 458
+459 56 main()

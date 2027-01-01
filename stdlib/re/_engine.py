@@ -1055,6 +1055,10 @@ class State:
         self.start = self.ptr
         self.reset()
 
+    def mark(self, k: int) -> i64:
+        """Where group k // 2 starts, or for an odd k ends; -1: it took no part."""
+        return self.marks[k]
+
     def match(self) -> bool:
         self.ptr = self.start
         return _match(self, self.program.node, True)

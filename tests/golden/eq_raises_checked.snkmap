@@ -1,42 +1,42 @@
 snakehead-sourcemap 1
 file eq_raises_checked.cppm eq_raises_checked.py
-29 7 class Strict:
+30 7 class Strict:
 file eq_raises_checked.impl.cpp eq_raises_checked.py
-27 8 def __init__(self, v: int) -> None:
-29 9 self.v = v
-33 11 def __eq__(self, other: object) -> bool:
-37 14 if other.v < 0:
-39 15 raise ValueError("negative")
-41 16 return self.v == other.v
-f 34 42 11 __eq__
-45 18 def __ne__(self, other: Any) -> bool:
-51 19 if isinstance(other, Strict) and other.v == 0:
-55 20 raise KeyError("zero")
-59 21 return not isinstance(other, Strict) or self.v != other.v
-f 46 67 18 __ne__
-70 24 def check(a: Strict, b: Strict) -> bool:
-75 25 return a == b
-f 71 77 24 check
-80 28 def main() -> None:
-96 29 a = Strict(1)
-97 30 try:
-99 31 print(a == Strict(-1))
-l 98 101
-102 33 print("caught", e)
-l 102 103
-104 34 try:
-106 35 r = a != Strict(0)
-108 36 print("no", r)
-l 105 109
-110 38 print("caught", e)
-l 110 111
-113 39 print(a == Strict(1), a != Strict(2))
-116 40 try:
-118 41 print(check(a, Strict(1)), check(a, Strict(-5)))
-l 117 123
-124 43 print("caught in call", e)
-l 124 125
-127 44 print(a == Strict(-2) or True)
-f 81 129 28 main
-132 47 main()
-f 133 137 1 <module>
+28 8 def __init__(self, v: int) -> None:
+30 9 self.v = v
+34 11 def __eq__(self, other: object) -> bool:
+38 14 if other.v < 0:
+40 15 raise ValueError("negative")
+42 16 return self.v == other.v
+f 35 43 11 __eq__
+46 18 def __ne__(self, other: Any) -> bool:
+52 19 if isinstance(other, Strict) and other.v == 0:
+56 20 raise KeyError("zero")
+60 21 return not isinstance(other, Strict) or self.v != other.v
+f 47 68 18 __ne__
+71 24 def check(a: Strict, b: Strict) -> bool:
+76 25 return a == b
+f 72 78 24 check
+81 28 def main() -> None:
+97 29 a = Strict(1)
+98 30 try:
+100 31 print(a == Strict(-1))
+l 99 102
+103 33 print("caught", e)
+l 103 104
+105 34 try:
+107 35 r = a != Strict(0)
+109 36 print("no", r)
+l 106 110
+111 38 print("caught", e)
+l 111 112
+114 39 print(a == Strict(1), a != Strict(2))
+117 40 try:
+119 41 print(check(a, Strict(1)), check(a, Strict(-5)))
+l 118 124
+125 43 print("caught in call", e)
+l 125 126
+128 44 print(a == Strict(-2) or True)
+f 82 130 28 main
+133 47 main()
+f 134 138 1 <module>

@@ -25,9 +25,9 @@ using py::BaseException, py::Generator, py::Int, py::Iterator, py::StopIteration
 constexpr const char* snk_file_ = "dynamic_iterator_classes.py";
 
 // L43: def __init__(self, n):
-SNK_SMALL void Bag::init_(Int n)
+SNK_SMALL void Bag::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L46: def __iter__(self):
@@ -39,9 +39,9 @@ SNK_SMALL R* Bag::snk_u_ZuZuiter_Zu()
 }
 
 // L75: def __init__(self, n):
-SNK_SMALL void M::init_(Int n)
+SNK_SMALL void M::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L77: def __enter__(self):
@@ -60,9 +60,9 @@ bool M::exit_(const py::Descriptor* a, BaseException* b, py::Traceback*)
 
     py::Unrooted unrooted_;
     // L81: print("out", self.n, a is None, b)
-    Int print_arg1 = this->n;
+    std::int64_t print_arg1 = this->n;
     bool print_arg2 = a == none;  SNK_ROOTS(this, (str) print_text3);
-    py::print_with(" ", " ", "out", print_arg1, print_arg2);  SNK_CHECK_GC(81);
+    py::print_with(" ", " ", "out", print_arg1, print_arg2);  SNK_GC();
     str print_text3 = py::exception_str_or_none(b);  SNK_KEEP(print_text3); SNK_CHECK_GC(81);
     py::print(print_text3);  SNK_DROP(print_text3); SNK_CHECK_GC(81);
     this->n = 0;
@@ -80,18 +80,18 @@ bool Swallow::exit_(BaseException* value)
 {
     SNK_DEF("__exit__", 88, bool);
 
-    py::Unrooted unrooted_;  SNK_ROOTS((str) print_text1);
+    py::Unrooted unrooted_;
     // L89: print("swallows", value)
     py::print_with(" ", " ", "swallows");  SNK_GC();
-    str print_text1 = py::exception_str_or_none(value);  SNK_KEEP(print_text1); SNK_CHECK_GC(89);
-    py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(89);
+    str print_text1 = py::exception_str_or_none(value);  SNK_CHECK(89); SNK_GC_WITH(print_text1);
+    py::print(print_text1);  SNK_CHECK_GC(89);
     return true;
 }
 
 // L112: def __init__(self, n):
-SNK_SMALL void Base::init_(Int n)
+SNK_SMALL void Base::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = py::small(n);
 }
 
 // L115: def grow(self, k):
@@ -108,12 +108,12 @@ str Base::name()
 }
 
 // L124: def __init__(self, n, m):
-SNK_SMALL void Above::init_(Int n, Int m)
+SNK_SMALL void Above::init_(std::int64_t n, std::int64_t m)
 {
     SNK_DEF("__init__", 124, void);
 
     Base::init_(n);
-    this->m = py::stored<Int>(this, m);
+    this->m = m;
 }
 
 // L128: def grow(self, k):
@@ -353,10 +353,10 @@ bool Even_Zusnk_iterate::next(Int& out)
 }
 
 // L5: def __init__(self, n):
-void R::init_(Int n)
+void R::init_(std::int64_t n)
 {
     this->i = 0;
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L9: def __iter__(self):
@@ -370,11 +370,11 @@ Int R::snk_u_ZuZunext_Zu()
 {
     SNK_DEF_LEAF("__next__", 12, Int);
 
-    if (py::small(this->i) >= this->n) {
+    if (this->i >= this->n) {
         // L14: raise StopIteration
         SNK_RAISE(py::exception_with<StopIteration>(), 14);
     }
-    this->i = py::counted(this->i, 1, "R.i");
+    this->i += 1;
     return py::small(this->i);
 }
 
@@ -427,11 +427,11 @@ Iterator<std::pair<Int, str>>* Pairs::_snk_iterate()
 // L35: def __next__(self):
 Int Even::snk_u_ZuZunext_Zu()
 {
-    SNK_DEF("__next__", 35, Int);  SNK_ROOTS(this, (Int) k);
+    SNK_DEF("__next__", 35, Int);
 
-    Int k = R::snk_u_ZuZunext_Zu();  SNK_KEEP(k); SNK_CHECK_GC(36);
-    while (static_cast<std::int64_t>(k.low_bits() & 1ULL) != 0) {  SNK_GC_POLL(37);
-        k = R::snk_u_ZuZunext_Zu();  SNK_KEEP(k); SNK_CHECK(38);
+    Int k = R::snk_u_ZuZunext_Zu();  SNK_CHECK(36);
+    while (static_cast<std::int64_t>(k.low_bits() & 1ULL) != 0) {  SNK_POLL(37);
+        k = R::snk_u_ZuZunext_Zu();  SNK_CHECK(38);
     }
     return k;
 }
@@ -445,18 +445,18 @@ Iterator<Int>* Even::_snk_iterate()
 }
 
 // L50: def total(n):
-Int total(Int n)
+Int total(std::int64_t n)
 {
     SNK_DEF("total", 50, Int);
 
     Int t = 0;
-    Int x;  SNK_ROOTS(n, t, x, (Iterator<Int>*) _snk_iterate_1, (Iterator<Int>*) generator_1);
+    Int x;  SNK_ROOTS(t, x, (Iterator<Int>*) _snk_iterate_1, (Iterator<Int>*) generator_1);
     // L52: for x in R(n):
     //          if x == 7:
     //              break
     //          t += x
     Iterator<Int>* _snk_iterate_1 = py::init(py::make<R>(), n)->snk_u_ZuZuiter_Zu()->_snk_iterate();
-            SNK_KEEP(_snk_iterate_1); SNK_DROP(n); SNK_CHECK_GC(52);
+            SNK_KEEP(_snk_iterate_1); SNK_CHECK_GC(52);
     Iterator<Int>* generator_1 = _snk_iterate_1;  SNK_KEEP(generator_1); SNK_DROP(_snk_iterate_1);
     SNK_TRY {
         while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(52);
@@ -473,15 +473,15 @@ Int total(Int n)
 }
 
 // L97: def f():
-Int f()
+std::int64_t f()
 {
-    SNK_DEF("f", 97, Int);
+    SNK_DEF("f", 97, std::int64_t);
 
-    Int result = 0;
+    std::int64_t result = 0;
     {
         auto&& held = py::init(py::make<M>(), 3);
         SNK_WITH(held, 98, M* m) {
-            Int v = m->n;
+            std::int64_t v = m->n;
             result = v + 1;
         } SNK_END_WITH
     }
@@ -647,7 +647,7 @@ void snk_h_top()
     py::print(tmp_2);  SNK_CHECK_GC(71);
 
     // L103: print(f())
-    Int f_1 = dynamic_iterator_classes::f();  SNK_CHECK(103);
+    std::int64_t f_1 = dynamic_iterator_classes::f();  SNK_CHECK(103);
     py::print(f_1);  SNK_CHECK_GC(103);
     {
         auto&& held = swallow_obj.make();  SNK_KEEP(held); SNK_GC();
@@ -670,8 +670,8 @@ void snk_h_top()
                 SNK_WITH(held_3, 107, Int z_1) {
                             SNK_KEEP(z_1);
                     dynamic_iterator_classes::z = py::stored_global<Int>(z_1);
-                    py::print(dynamic_iterator_classes::s->n + dynamic_iterator_classes::z);
-                            SNK_CHECK_GC(108);
+                    py::print(py::small(dynamic_iterator_classes::s->n) +
+                            dynamic_iterator_classes::z);  SNK_CHECK_GC(108);
                 } SNK_END_WITH
             }
                     SNK_PASS();

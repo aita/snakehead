@@ -27,7 +27,6 @@ struct V : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any x{};
-    Any dyn_attrs_{};
 
     // L12: def __init__(self, x):
     SNK_SMALL void init_(Any x);
@@ -43,7 +42,6 @@ struct S : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any x{};
-    Any dyn_attrs_{};
 
     // L20: def __init__(self, x):
     SNK_SMALL void init_(Any x);
@@ -59,7 +57,6 @@ struct N : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any x{};
-    Any dyn_attrs_{};
 
     // L28: def __init__(self, x):
     SNK_SMALL void init_(Any x);
@@ -75,7 +72,6 @@ struct snk_h_type_R : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any x{};
-    Any dyn_attrs_{};
 
     // L36: def __init__(self, x):
     SNK_SMALL void init_(Any x);
@@ -94,7 +90,6 @@ struct snk_h_type_T : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any x{};
-    Any dyn_attrs_{};
 
     // L47: def __init__(self, x):
     SNK_SMALL void init_(Any x);
@@ -110,7 +105,6 @@ struct D : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any x{};
-    Any dyn_attrs_{};
 
     // L55: def __init__(self, x):
     SNK_SMALL void init_(Any x);
@@ -126,7 +120,6 @@ struct L : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any x{};
-    Any dyn_attrs_{};
 
     // L63: def __init__(self, x):
     SNK_SMALL void init_(Any x);
@@ -142,7 +135,6 @@ struct snk_h_type_A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any x{};
-    Any dyn_attrs_{};
 
     // L71: def __init__(self, x):
     SNK_SMALL void init_(Any x);
@@ -158,7 +150,6 @@ struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any xs{};
-    Any dyn_attrs_{};
 
     // L79: def __init__(self, xs):
     SNK_SMALL void init_(Any xs);
@@ -171,7 +162,6 @@ struct Kept : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any x{};
-    Any dyn_attrs_{};
 
     // L113: def __init__(self, x):
     SNK_SMALL void init_(Any x);
@@ -186,12 +176,11 @@ struct Kept : Object {
 struct Dropper : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L121: def __delitem__(self, k):
     SNK_SMALL void snk_u_ZuZudelitem_Zu(Any k);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L125: class Own(Exception):

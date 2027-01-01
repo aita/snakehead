@@ -25,12 +25,12 @@ constexpr const char* snk_file_ = "except_name_closure.py";
 
 str g_closure_0::operator()()
 {
-    SNK_DEF("g", 10, str);  SNK_ROOTS((KeyError*) tmp_1, (str) tmp_2);
+    SNK_DEF("g", 10, str);
 
     // L11: return repr(e)
     KeyError* tmp_1 = py::free_var(e->value, snk_h_clause_e->value, "e");
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
-    str tmp_2 = py::exception_repr(tmp_1);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(11);
+            SNK_CHECK(11); SNK_GC_WITH(tmp_1);
+    str tmp_2 = py::exception_repr(tmp_1);  SNK_CHECK(11); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -67,12 +67,12 @@ fn<str()> ret_closure()
 
 str lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 23, str);  SNK_ROOTS((ValueError*) tmp_1, (str) tmp_2);
+    SNK_DEF("<lambda>", 23, str);
 
     // L23: str(e)
     ValueError* tmp_1 = py::free_var(e->value, snk_h_clause_e->value, "e");
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
-    str tmp_2 = py::exception_str(tmp_1);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(23);
+            SNK_CHECK(23); SNK_GC_WITH(tmp_1);
+    str tmp_2 = py::exception_str(tmp_1);  SNK_CHECK(23); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -123,12 +123,12 @@ list<str> lam()
 
 str g_closure_2::operator()()
 {
-    SNK_DEF("g", 38, str);  SNK_ROOTS((ValueError*) tmp_1, (str) tmp_2);
+    SNK_DEF("g", 38, str);
 
     // L39: return str(e) + s
     ValueError* tmp_1 = py::free_var(e->value, snk_h_clause_e->value, "e");
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(39);
-    str tmp_2 = py::exception_str(tmp_1);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(39);
+            SNK_CHECK(39); SNK_GC_WITH(tmp_1);
+    str tmp_2 = py::exception_str(tmp_1);  SNK_CHECK(39); SNK_GC_WITH(tmp_2);
     return tmp_2 + s;
 }
 

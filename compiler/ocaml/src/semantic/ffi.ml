@@ -10,7 +10,7 @@
      """)
      ffibuilder.set_source("_tiny", '#include "tiny.h"', libraries=["tiny"], include_dirs=["."])
 
-   is named by snakehead.build's cffi_modules("tiny_build.py"); a module of the program imports
+   is named by snakehead.toml's cffi_modules("tiny_build.py"); a module of the program imports
    what it generates, `from _tiny import ffi, lib`, and calls `lib.tiny_add(1, 2)`.
 
    [read_build_file] reads the build file with literals only (the compiler runs no Python);
@@ -30,8 +30,8 @@ let error = Syntax.Diag.error
 
 (* -- a build file ------------------------------------------------------------------ *)
 
-(* A library of set_source's libraries=, for the build's target: snakehead.build's
-   ffi_library(key, ...) entry. *)
+(* A library of set_source's libraries=, for the build's target: snakehead.toml's
+   [ffi.libraries] entry. *)
 type lib = {
   key : string;
   path : string;  (** a file of the project's (absolute), or a name the system's loader finds *)
@@ -52,12 +52,12 @@ type cmod = {
   enums : Cdef.enum_ list;
   env : Cdef.env;  (** the cdef's names, which the C types the program writes are read with *)
   csource : string option;  (** set_source's C source; None: cffi's ABI mode, whose program opens a library with ffi.dlopen *)
-  keys : (string * A.loc) list;  (** set_source's libraries=: keys of snakehead.build's ffi_library *)
+  keys : (string * A.loc) list;  (** set_source's libraries=: keys of [ffi.libraries] of snakehead.toml *)
   include_dirs : string list;  (** set_source's include_dirs=, absolute (against the build file's directory) *)
   sloc : A.loc;  (** the set_source call *)
 }
 
-(* Whether an entry of ffi_library is a file (Project.ffi_library_path made it absolute) *)
+(* Whether an entry of [ffi.libraries] is a file (Project.ffi_library_path made it absolute) *)
 let is_file p = String.contains p '/' || String.contains p (Char.chr 92)
 
 (* set_source's keywords this step reads, and the ones of cffi's it does not yet (with why). *)
@@ -66,7 +66,7 @@ let set_source_later = [
   ("define_macros", "define_macros comes later: write #define in the source string");
   ("undef_macros", "undef_macros comes later");
   ("extra_compile_args", "extra_compile_args comes later");
-  ("extra_objects", "extra_objects comes later: name the library in snakehead.build's ffi_library");
+  ("extra_objects", "extra_objects comes later: name the library in [ffi.libraries] of snakehead.toml");
   ("source_extension", "the source is compiled as C");
   ("py_limited_api", "py_limited_api is CPython's");
 ]
@@ -156,7 +156,7 @@ let read_build_file path : cmod =
               ignore (lit_strs "library_dirs=" k.value)
             | Some "runtime_library_dirs" ->
               (* where CPython's extension looks its libraries up when it runs: the program has
-                 them next to its executable, or by the names of ffi_library *)
+                 them next to its executable, or by the names of [ffi.libraries] *)
               ignore (lit_strs "runtime_library_dirs=" k.value)
             | Some "extra_link_args" ->
               (* the same, as the linker's option; another option would change what is linked *)
@@ -207,8 +207,8 @@ let read_build_file path : cmod =
 
 (* -- the program's modules ------------------------------------------------------------ *)
 
-(* The generated modules of the program's project (snakehead.build's cffi_modules), by name;
-   the ffi_library resolution for the build's target; which of them each module of the program
+(* The generated modules of the program's project (build-files in [ffi] of snakehead.toml), by name;
+   the [ffi.libraries] resolution for the build's target; which of them each module of the program
    imports (by its C++ module name), in order. Lifetime: one program (Front.load_program sets
    them). *)
 let modules : (string, cmod) Hashtbl.t = Hashtbl.create 4
@@ -245,7 +245,7 @@ let on_reset (l : 'a list ref) = resets := (fun () -> l := []) :: !resets; l
 let reset () = Hashtbl.reset modules; Hashtbl.reset imports; Hashtbl.reset types_made; defined := []; read_called_by_c := None; read_in_use := false; List.iter (fun f -> f ()) !resets
 
 (* The standard library's own build file for the generated module of a name (Stdmods.build_file):
-   read when a module imports it, not named in snakehead.build. *)
+   read when a module imports it, not named in snakehead.toml. *)
 let std_build_file : (string -> string option) ref = ref (fun _ -> None)
 (* Whether a module of stdlib/ is being loaded or checked: no other sees that build file's module *)
 let of_std : (unit -> bool) ref = ref (fun () -> false)
@@ -277,7 +277,7 @@ let std_files () = List.filter_map (fun m -> if !std_build_file m.mname = Some m
    whose C keeps no pointer it is given. *)
 let program_uses () = List.exists (fun m -> !std_build_file m.mname <> Some m.build_file) (used ())
 
-(* [m]'s libraries for the target: each key's ffi_library entry. *)
+(* [m]'s libraries for the target: each key's [ffi.libraries] entry. *)
 let libs (m : cmod) =
   let saved = !Syntax.Diag.file in
   Syntax.Diag.file := m.build_file;
@@ -285,9 +285,9 @@ let libs (m : cmod) =
       match !library_of k with
       | Some (Some l) -> l
       | Some None ->
-        error loc "snakehead.build's ffi_library(%S, ...) names no library for %s" k (if !web then "web" else Project.ffi_system ())
+        error loc "[ffi.libraries] of snakehead.toml names no library for %s on %s" k (if !web then "web" else Project.ffi_system ())
       | None ->
-        error loc "the library %S is not in snakehead.build for %s: add ffi_library(%S, \"path or name\") (the library is a build input; its key is the name set_source's libraries= gives)"
+        error loc "the library %S is not in snakehead.toml for %s: add %s = \"path or name\" to [ffi.libraries] (the library is a build input; its key is the name set_source's libraries= gives)"
           k (if !web then "web" else Project.ffi_system ()) k) m.keys in
   Syntax.Diag.file := saved;
   ls
@@ -327,15 +327,15 @@ let scan ~cname (body : A.stmt list) =
        List.iter (fun (a : A.alias) ->
            if is_module a.aname then error a.alias_loc "import %s: write `from %s import ffi, lib`" a.aname a.aname;
            if a.aname = "snakehead.ffi" then
-             error a.alias_loc "snakehead.ffi is the feature's name, not a module: write a cffi build file (cdef and set_source), name it in snakehead.build's cffi_modules(...), and import the module it generates (D6)";
+             error a.alias_loc "snakehead.ffi is the feature's name, not a module: write a cffi build file (cdef and set_source), name it in build-files in [ffi] of snakehead.toml, and import the module it generates (D6)";
            if a.aname = "cffi" then
-             error a.alias_loc "cffi is imported by a build file (snakehead.build's cffi_modules), which the compiler reads; the program imports the module it generates") names
+             error a.alias_loc "cffi is imported by a build file (build-files in [ffi] of snakehead.toml), which the compiler reads; the program imports the module it generates") names
      | A.ImportFrom (Some "snakehead.ffi", _, 0) ->
-       error s.sloc "snakehead.ffi follows cffi's API mode (D6): write a build file with cdef and set_source, name it in snakehead.build's cffi_modules(...), and import the module it generates, `from _mod import ffi, lib`"
+       error s.sloc "snakehead.ffi follows cffi's API mode (D6): write a build file with cdef and set_source, name it in build-files in [ffi] of snakehead.toml, and import the module it generates, `from _mod import ffi, lib`"
      | A.ImportFrom (Some "snakehead", names, 0) when List.exists (fun (a : A.alias) -> a.aname = "ffi") names ->
-       error s.sloc "snakehead.ffi is the feature's name, not a module: write a cffi build file (cdef and set_source), name it in snakehead.build's cffi_modules(...), and import the module it generates (D6)"
+       error s.sloc "snakehead.ffi is the feature's name, not a module: write a cffi build file (cdef and set_source), name it in build-files in [ffi] of snakehead.toml, and import the module it generates (D6)"
      | A.ImportFrom (Some "cffi", _, 0) ->
-       error s.sloc "cffi's FFI is used in a build file (snakehead.build's cffi_modules), which the compiler reads; the program imports the module it generates, `from _mod import ffi, lib` (for ffi.dlopen: set_source(\"_mod\", None) there)"
+       error s.sloc "cffi's FFI is used in a build file (build-files in [ffi] of snakehead.toml), which the compiler reads; the program imports the module it generates, `from _mod import ffi, lib` (for ffi.dlopen: set_source(\"_mod\", None) there)"
      | _ -> ());
     List.iter (List.iter (stmt false)) (W.blocks s);
     match s.s with

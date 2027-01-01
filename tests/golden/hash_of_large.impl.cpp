@@ -21,10 +21,10 @@ using py::Int, py::dict, py::list, py::set;
 constexpr const char* snk_file_ = "hash_of_large.py";
 
 // L3: def __init__(self, a: int, b: int) -> None:
-SNK_SMALL void U::init_(Int a, Int b)
+SNK_SMALL void U::init_(std::int64_t a, std::int64_t b)
 {
-    this->a = py::stored<Int>(this, a);
-    this->b = py::stored<Int>(this, b);
+    this->a = a;
+    this->b = b;
 }
 
 // L7: def __hash__(self) -> int:

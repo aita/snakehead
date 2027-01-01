@@ -54,11 +54,22 @@ export namespace snk::dynamic_tuple_boxes {
 struct Place : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any pos{};
-    Any dyn_attrs_{};
+    std::pair<Int, Int> pos{};
 
     // L5: def __init__(self, pos):
-    SNK_SMALL void init_(Any pos);
+    SNK_SMALL void init_(std::pair<Int, Int> pos);
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L4: class Place:
+struct snk_u_PlaceZd901 : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str pos{};
+
+    // L5: def __init__(self, pos):
+    SNK_SMALL void init_(str pos);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -67,7 +78,7 @@ inline Any xs{};
 inline Any ys{};
 inline std::pair<Int, Int> p{};
 inline Place* b{};
-inline Place* c{};
+inline snk_u_PlaceZd901* c{};
 inline std::pair<double, Int> nan{};
 
 // L9: def pick(k, a, b):

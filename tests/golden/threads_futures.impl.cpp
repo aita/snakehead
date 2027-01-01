@@ -26,9 +26,9 @@ using py::IndexError, py::Int, py::Optional, py::ValueError, py::fn, py::list, p
 constexpr const char* snk_file_ = "threads_futures.py";
 
 // L8: def __init__(self, n: int, next: Node | None) -> None:
-SNK_SMALL void Node::init_(Int n, Node* next)
+SNK_SMALL void Node::init_(std::int64_t n, Node* next)
 {
-    py::store(this, this->n, py::stored<Int>(this, n));
+    py::store(this->n, n);
     py::store(this, this->next, next);
 }
 
@@ -192,13 +192,13 @@ void churn(list<Int> out_)
             for (std::int64_t i = 0; i < 200; ) {  SNK_GC_POLL(63);
                 const std::int64_t i_end_1 = py::range_block_end(i, 200, 1);
                 for (; i < i_end_1; i++) {  SNK_GC();
-                    head = py::init(py::make<Node>(), py::small(i), head);  SNK_KEEP(head);
+                    head = py::init(py::make<Node>(), i, head);  SNK_KEEP(head);
                 }
             }
             if (!(head != none)) {
                 py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(65);
             }
-            out_.append(py::load(head->n));  SNK_DROP(head);
+            out_.append(py::small(py::load(head->n)));  SNK_DROP(head);
         }
     }
 }

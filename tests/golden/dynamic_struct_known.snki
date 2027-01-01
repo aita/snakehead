@@ -31,4 +31,4 @@ class K(H): heap
   def f2(d: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, UnicodeEncodeError; may allocate; escapes self, d
 def $init() -> None: may raise ValueError, UnicodeEncodeError, struct.error, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, BaseException; may allocate
 def $start() -> None: may raise ValueError, UnicodeEncodeError, struct.error, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, BaseException; may allocate
-cpp-interface ac36faf1f41ca149e0f4405720943613
+cpp-interface 67039000b80bb1c682913293202a480b

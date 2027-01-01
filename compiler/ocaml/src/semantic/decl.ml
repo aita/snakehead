@@ -384,6 +384,10 @@ and plain_signature ~const ?(loc = A.no_loc) ?(none_params = false) menv (f : A.
       | (x, _) :: _ -> error x.aloc "a class method's first parameter must be cls"
       | [] -> error loc "a class method needs cls") else if is_method then (match positional with
       | ({ name = "self"; _ }, _) :: rest -> rest
+      | (x, _) :: _ when f.fname = "__new__" ->   (* (Syntax.New_method has taken those that it can) *)
+        if dynamic_now () then
+          error x.aloc "__new__ here is not supported yet: only in classes of a module's top without a decorator or an argument of the class statement, whose bases are of the same module"
+        else error x.aloc "__new__ is not supported in typed code"
       | (x, _) :: _ -> error x.aloc "a method's first parameter must be self"
       | [] -> error loc "a method needs self") else positional in
   let ndefaults = List.length a.defaults in
@@ -787,6 +791,7 @@ let enum_decl menv ~check_value (c : A.classdef) (s : A.stmt) : enum_ * (A.stmt 
       | A.Pass -> ()
       | A.Assign ([ { desc = A.Name (n, _); loc } ], v) ->
         if n <> "" && n.[0] = '_' then error loc "Enum members starting with _ are not supported";
+        if n = "mro" then error loc "invalid enum member name(s) 'mro' (CPython raises ValueError)";
         let rec flag_value (e : A.expr) =
           (* R | W of earlier members, or ints *)
           match e.desc with
@@ -1123,6 +1128,11 @@ let class_header menv (cls, (c : A.classdef), (s : A.stmt)) =
          error loc "the generic class %s needs its type arguments here: %s[%s]" b b (String.concat ", " (List.map (fun (p : S.type_param) -> p.tname) bc.tparams));
        if Hashtbl.mem Types.dynamic_mods cls.cmod && cls.cmod <> Dynamic.enum_module && cls.cmod <> Syntax.Module_stores.re_flags && Dynamic.is_enum_base bc && not (Hashtbl.mem Dynamic.own_enums (!Syntax.Diag.file, cls.cname)) then
          error loc "an Enum derived from another module's (%s) is not supported in dynamic code yet: derive it from Enum" b;
+       (* (by the names: a method that nothing is known to call is not declared) *)
+       if not (Hashtbl.mem Types.dynamic_mods cls.cmod) then
+         List.iter (fun (h, _) -> if Syntax.Attribute_hooks.above h bc.cname then
+             error loc "a class of typed code below %s, which has a %s, is not supported yet: mark the module as dynamic code (# snakehead: dynamic)" b h)
+           Syntax.Attribute_hooks.methods;
        cls.base <- Some bc
      | _ -> error loc "unknown base class %s" b)
    | [ ({ desc = S.Subscript _; loc } as b) ] -> generic_base menv cls loc b
@@ -1229,10 +1239,14 @@ let check_special_method cls (s : A.stmt) (f : A.funcdef) (msig : signature) =
   if f.fname = "__format__" && ((match msig.params with [ p ] -> p.pty <> TStr || p.pkind = KwOnly | _ -> true) || msig.ret <> TStr) then
     error s.sloc "__format__ must be `def __format__(self, spec: str) -> str`";
   if f.fname = "__post_init__" && not cls.dataclass then error s.sloc "__post_init__ outside a dataclass is never called";
+  (* (Syntax.New_method knows the classes of one module) *)
+  if f.fname = "__init__" && Option.bind cls.base (fun b -> find_method b Syntax.New_method.make) <> None then
+    error s.sloc "__init__ of a class below %s, which has a __new__ and is another module's, is not supported yet"
+      (Syntax.Made.written_name (Option.fold ~none:"" ~some:(fun (b : cls) -> b.cname) cls.base));
   (* its parameters are the InitVars, checked once the fields are known (dc_fields_of) *)
   if f.fname = "__post_init__" && msig.ret <> TNone then
     error s.sloc "__post_init__ must be annotated -> None";
-  if f.fname = "__post_init__" && cls.frozen then error s.sloc "__post_init__ in a frozen dataclass is not supported yet";
+  if f.fname = "__post_init__" && cls.frozen && not (dynamic_now ()) then error s.sloc "__post_init__ in a frozen dataclass is not supported yet";
   if f.fname = "__eq__" && (List.length msig.params <> 1 || (msig.ret <> TBool && not (Syntax.Diag.is_own_class cls.cname))) then
     error s.sloc "__eq__ must be `def __eq__(self, other: object) -> bool`";
   if f.fname = "__hash__" && (msig.params <> [] || msig.ret <> TInt) then
@@ -1334,7 +1348,8 @@ let overload_signature menv ~const ~is_method (s : A.stmt) (f : A.funcdef) (impl
                    | TOptional t -> equal_ty t sg.ret
                    (* an implementation giving Any: its box read as the overload's type,
                       its tag checked (a TypeError if it holds another) *)
-                   | TAny -> any_reads_as sg.ret || (Hashtbl.mem Types.dynamic_mods !cur_mod && dyn_reads_as sg.ret)
+                   | TAny -> any_reads_as sg.ret || (match sg.ret with TOptional t -> any_reads_as t | TUnion ts -> List.for_all (fun t -> t = TNone || any_reads_as t) ts | _ -> false)
+                     || (Hashtbl.mem Types.dynamic_mods !cur_mod && dyn_reads_as sg.ret)
                    | _ -> false) in
   if not ok_ret && impl.ret = TAny then
     error s.sloc "this overload gives a %s, which an Any the implementation returns cannot be read back as (int, float, bool, str, list[Any], dict[str, Any], a class or Any can)" (ty_name sg.ret);
@@ -2025,6 +2040,11 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
         if not cls.dataclass then begin
           (* `x: T` alone: a field that __init__, a subclass or some other code gives its value; until
              then a read of it is CPython's AttributeError (Unset.late_fields) *)
+          if d <> None && cls.ckind = CKPlain && dynamic_now () && not (Stdmods.in_std_module ()) && not (Hashtbl.mem Class_consts.stored_hinted (cls.cname, f)) then begin
+            let t = match ann_ty menv ann with (TInt | TFloat | TBool | TStr) as t -> Some t | _ -> None | exception Syntax.Diag.Error _ -> None in
+            Hashtbl.replace Class_consts.stored_hinted (cls.cname, f) t;
+            raise Class_consts.Load_again
+          end;
           if d <> None || cls.ckind <> CKPlain then error s.sloc "a class-level field with a value is not supported here";
           let late = Late_attributes.is_mark ann in
           let fty = if late then !late_attribute menv s.sloc cls f else ann_ty menv ann in
@@ -2106,7 +2126,7 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
       cls.dhash <- false
     end;
     if List.memq cls !dc_unsafe_hash && not cls.deq then error cls.cloc "@dataclass(unsafe_hash=True, eq=False) is not supported yet";
-    if cls.frozen && List.exists (fun (f : field) -> f.fopts.finitvar) cls.dfields then
+    if cls.frozen && not (dynamic_now ()) && List.exists (fun (f : field) -> f.fopts.finitvar) cls.dfields then
       error cls.cloc "an InitVar in a frozen dataclass is not supported yet (it has no __post_init__ to take it)";
     (* @dataclass generates __repr__ and __eq__ even where a base class wrote its own, which
        the C++ would not override yet *)

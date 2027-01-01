@@ -726,20 +726,7 @@ class Lexer:
         while self.i < self.stop and self.newline_at(0) == 0:
             self.i += 1
         text = self.src[start : self.i]
-        self.type_comment(line, col, text)
         self.comments.append(Comment(line, col, self.line, self.i - self.bol, text))
-
-    def type_comment(self, line: int, col: int, text: bytes) -> None:
-        """A comment mypy reads (`# type: ignore`, `# type: list[int]`), which Snakehead would not: refused."""
-        at = text.find(b"type:")
-        while at >= 0:
-            if text[:at].rstrip(b" \t").endswith(b"#"):
-                if text[at + 5 :].lstrip(b" \t").startswith(b"ignore"):
-                    why = "Snakehead checks every line, and mypy --strict reports an ignore it does not need"
-                    raise self.error(line, col, f"`# type: ignore` is not supported: {why}")
-                why = "write an annotation (mypy reads `# type:` comments; Snakehead does not)"
-                raise self.error(line, col, f"type comments are not supported: {why}")
-            at = text.find(b"type:", at + 1)
 
     # -- lines --
 

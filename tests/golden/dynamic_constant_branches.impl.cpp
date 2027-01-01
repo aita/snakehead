@@ -86,27 +86,22 @@ Any text2(Any fmt)
 }
 
 // L19: def items(fmt):
-SNK_SMALL Any items(Any fmt)
+SNK_SMALL Any items(str fmt)
 {
     SNK_DEF("items", 19, Any);
 
     static constinit const py::dyn::Site site_items_1{"items"};
-            SNK_ROOTS(fmt, (Any) tmp_2, (Any) tmp_3);
-    // L20: if isinstance(fmt, dict): return list(fmt.items())
-    bool or_1 = py::any_is_dict(fmt);  SNK_GC();
-    if (!or_1) {
-        bool tmp_1 =
-                py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-                {fmt, py::box(str("dict"))}));  SNK_CHECK_GC(20);
-        or_1 = tmp_1;
+            SNK_ROOTS(fmt, (Any) tmp_1, (Any) tmp_2);
+    if (py::any_is_dict(py::box(fmt))) {
+        // L20: return list(fmt.items())
+        Any tmp_1 = py::dyn::callmethod(site_items_1, py::box(fmt), {});
+                SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {tmp_1});
+                SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(20);
+        return tmp_2;
     }
-    if (or_1) {
-        Any tmp_2 = py::dyn::callmethod(site_items_1, fmt, {});  SNK_KEEP(tmp_2); SNK_CHECK(20);
-        Any tmp_3 = py::dyn::run(py::dyn::Op(49), "list", {tmp_2});
-                SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(20);
-        return tmp_3;
-    }
-    return fmt;
+            SNK_GC();
+    return py::box(fmt);
 }
 
 // L23: def order(fmt):
@@ -470,8 +465,7 @@ void snk_h_top()
             SNK_KEEP(text2_1); SNK_CHECK_GC(18);
     py::print(text2_1);  SNK_CHECK_GC(18);
     // L22: print(items("a"))
-    Any items_1 = dynamic_constant_branches::items(py::box(str("a")));
-            SNK_KEEP(items_1); SNK_CHECK_GC(22);
+    Any items_1 = dynamic_constant_branches::items("a");  SNK_KEEP(items_1); SNK_CHECK(22);
     py::print(items_1);  SNK_CHECK_GC(22);
     // L26: print(order("<h"))
     Any order_1 = dynamic_constant_branches::order(py::box(str("<h")));
@@ -570,17 +564,16 @@ void snk_h_start()
 void P::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->v);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(P, "P", "__main__");
 
-void C::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void C::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(C, "C", "__main__");
+const py::GcType C::gc_type{sizeof(C), nullptr, nullptr, false, 0, &C::descriptor};
+const py::Descriptor C::descriptor{"C", nullptr, &C::gc_type, "__main__",
+        py::type_id("__main__", "C"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<C>};
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
@@ -594,8 +587,7 @@ static const py::dyn::Method snk_dyn_P_methods_[] = {
         return Any(); }},
 };
 static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 1,
-        snk_dyn_P_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<P*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_P_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<P>()))); },
         "P.__init__", 0, nullptr, 0, &py::dyn::clone_object<P>};
@@ -612,8 +604,7 @@ static const py::dyn::Field snk_dyn_C_attrs_[] = {
         &dynamic_constant_branches::snk_u_Zudyncls_CZd_Zuy},
 };
 static const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, nullptr, 0, nullptr, 0,
-        snk_dyn_C_attrs_, 2, [](Object* o) -> Any* { return &static_cast<C*>(o)->dyn_attrs_; },
-        nullptr, 0,
+        snk_dyn_C_attrs_, 2, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<C>())); }, "C", 0, nullptr, 0,
         &py::dyn::clone_object<C>};

@@ -1,13 +1,13 @@
 snakehead-sourcemap 1
 file dynamic_generator_attributes.cppm dynamic_generator_attributes.py
 32 34 class It:
-48 6 def plain():
-72 60 def values():
-96 38 def __next__(self):
-126 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
-162 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
-210 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
-217 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
+47 6 def plain():
+71 60 def values():
+95 38 def __next__(self):
+125 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
+161 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
+209 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
+216 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
 file dynamic_generator_attributes.impl.cpp dynamic_generator_attributes.py
 41 7 n = 0
 42 8 while n < 3:

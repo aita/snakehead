@@ -1,19 +1,22 @@
 snakehead-interface 1
 module _dyn_itertools (../../stdlib/_dyn_itertools.py)
 imports 
-class _Groups: heap
-  field it: Any
-  field key: Any
-  field value: Any
-  field fresh: Any
-  field now: Any
-  field target: Any
-  field same: Any
-  field id: Any
-  def __init__(it: Any, key: Any) -> None: noalloc; escapes it, key
-  def advance() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-  def in_group() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-def _grouper(g: Any, id: Any) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes g, id
-def groupby(iterable: Any, key: Any) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes iterable, key
+class groupby: heap
+  field _snk_it: Any
+  field _snk_key: Any
+  field _snk_target: Any
+  field _snk_now: Any
+  field _snk_value: Any
+  field _snk_group: Any
+  def __init__(iterable: Any, key: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes iterable, key
+  def __iter__() -> Any: noalloc; escapes self
+  def _snk_step() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+  def __next__() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self
+class _grouper: heap
+  field _snk_parent: Any
+  field _snk_target: Any
+  def __init__(parent: Any, target: Any) -> None: noalloc; escapes parent, target
+  def __iter__() -> Any: noalloc; escapes self
+  def __next__() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-cpp-interface ab77fc879f0c72dedc47dce245320baf
+cpp-interface 26773d4bf441ad176a3b39846b39d576

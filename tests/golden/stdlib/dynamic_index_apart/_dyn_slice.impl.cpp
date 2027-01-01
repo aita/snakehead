@@ -377,7 +377,7 @@ void slice::trace_fields(py::Tracer& t) const
 
 const py::GcType slice::gc_type{sizeof(slice), &py::trace_object<slice>, nullptr, false, 0,
         &slice::descriptor};
-const py::Descriptor slice::descriptor{"builtins.slice", nullptr, &slice::gc_type, "builtins",
+const py::Descriptor slice::descriptor{"slice", nullptr, &slice::gc_type, "builtins",
         py::type_id("builtins", "slice"), py::Kind::Class, 0, py::object_offset_of<slice>};
 static const bool slice_repr_registered_ =
         py::register_object_repr(&slice::descriptor,

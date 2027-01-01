@@ -15,7 +15,7 @@ import snakehead;
 namespace snk::dynamic_narrower_override {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list;
+using py::Int, py::Object, py::list;
 
 }  // namespace snk::dynamic_narrower_override
 
@@ -27,7 +27,6 @@ struct Task : Object {
     static const py::Descriptor descriptor;
     Int n{};
     py::member<Task> link{};
-    Any dyn_attrs_{};
 
     // L5: def __init__(self, n):
     SNK_SMALL void init_(Int n);

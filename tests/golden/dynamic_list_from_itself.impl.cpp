@@ -607,7 +607,6 @@ void Widget::trace_fields(py::Tracer& t) const
     py::trace(t, this->number);
     py::trace(t, this->before);
     py::trace(t, this->parts);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType Widget::gc_type{sizeof(Widget), &py::trace_object<Widget>, nullptr, false, 0,
@@ -619,7 +618,6 @@ void Node::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->name);
     py::trace(t, this->seen);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Node, "Node", "__main__");
@@ -638,7 +636,6 @@ const py::Descriptor Leaf::descriptor{"Leaf", &Node::descriptor, &Leaf::gc_type,
 void Counter::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->items);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Counter, "Counter", "__main__");
@@ -678,8 +675,7 @@ static const py::dyn::DataField snk_dyn_Widget_data_[] = {
     {"parts", 15},
 };
 static const py::dyn::ClassTable snk_dyn_Widget_{&Widget::descriptor, snk_dyn_Widget_fields_, 3,
-        nullptr, 0, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Widget*>(o)->dyn_attrs_;
-        }, snk_dyn_Widget_init_, 3,
+        nullptr, 0, nullptr, 0, nullptr, snk_dyn_Widget_init_, 3,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = py::dyn::given<py::dyn::Given::Keep>(a[1],
         [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
@@ -708,8 +704,7 @@ static const py::dyn::Method snk_dyn_Node_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Node_init_[] = {{"name", 0, false}, {"seen", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Node_{&Node::descriptor, snk_dyn_Node_fields_, 2,
-        snk_dyn_Node_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Node*>(o)->dyn_attrs_; }, snk_dyn_Node_init_, 2,
+        snk_dyn_Node_methods_, 1, nullptr, 0, nullptr, snk_dyn_Node_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Node>(), a0_, a[1]))); },
@@ -745,8 +740,7 @@ static const py::dyn::Method snk_dyn_Counter_methods_[] = {
         return Any(); }},
 };
 static const py::dyn::ClassTable snk_dyn_Counter_{&Counter::descriptor, snk_dyn_Counter_fields_, 1,
-        snk_dyn_Counter_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Counter*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Counter_methods_, 2, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Counter>()))); },
         "Counter.__init__", 0, nullptr, 0, &py::dyn::clone_object<Counter>};

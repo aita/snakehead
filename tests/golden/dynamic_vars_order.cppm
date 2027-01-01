@@ -39,7 +39,7 @@ struct Base : Object {
     Any dyn_attrs_{};
 
     // L4: def __init__(self, k):
-    SNK_SMALL void init_(Any k);
+    SNK_SMALL void init_(Int k);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -70,7 +70,7 @@ struct D : Base {
     py::FieldOrder<2> fields_order_;   // the order of first assignments, for vars()
 
     // L8: def __init__(self, k):
-    SNK_SMALL void init_(Any k);
+    SNK_SMALL void init_(Int k);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -165,7 +165,7 @@ struct Lazy : Object {
     Any dyn_attrs_{};
 
     // L20: def __init__(self, k):
-    SNK_SMALL void init_(Any k);
+    SNK_SMALL void init_(Int k);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -198,7 +198,7 @@ struct N : Object {
     Any dyn_attrs_{};
 
     // L27: def __init__(self, k):
-    void init_(Any k);
+    void init_(Int k);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -237,7 +237,7 @@ struct D2 : N {
     Any last{};
 
     // L40: def __init__(self, k):
-    SNK_SMALL void init_(Any k);
+    SNK_SMALL void init_(Int k);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -305,7 +305,7 @@ struct Few : Object {
     Any dyn_attrs_{};
 
     // L52: def __init__(self, k):
-    SNK_SMALL void init_(Any k);
+    SNK_SMALL void init_(Int k);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -329,7 +329,7 @@ struct More : Few {
     py::FieldOrder<1> fields_order_;   // the order of first assignments, for vars()
 
     // L55: def __init__(self, k):
-    SNK_SMALL void init_(Any k);
+    SNK_SMALL void init_(Int k);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -355,14 +355,14 @@ inline constexpr py::TypeTable More_table_{reflect_pool_, More_members_, More_by
 #endif
 
 inline Any snk_u_Zudyncls_LazyZd_x{};
-inline Any m{};
-inline bool snk_h_set_m{};
 inline Any o{};
 inline bool snk_h_set_o{};
 inline Int k{};
 inline bool snk_h_set_k{};
 inline D2* d{};
 inline bool snk_h_set_d{};
+inline More* m{};
+inline bool snk_h_set_m{};
 
 // L23: def show(o):
 void show(Any o);
@@ -374,10 +374,10 @@ Any names(Any o);
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, snk_u_Zudyncls_LazyZd_x);
-    py::trace(tracer, m);
     py::trace(tracer, o);
     py::trace(tracer, k);
     py::trace(tracer, d);
+    py::trace(tracer, m);
 }
 
 // dynamic_vars_order.py's top, which the initialisation runs.

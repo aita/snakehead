@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file dynamic_lists_common_base.cppm dynamic_lists_common_base.py
 26 5 class Item:
-42 13 class Special(Item):
-53 18 class Other(Item):
-64 23 class Apart:
+41 13 class Special(Item):
+52 18 class Other(Item):
+63 23 class Apart:
 file dynamic_lists_common_base.impl.cpp dynamic_lists_common_base.py
 25 6 def __init__(self, n):
 27 7 self.n = n
@@ -59,15 +59,15 @@ f 269 285 54 siblings
 f 289 320 62 unrelated
 323 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
 f 324 346 1 <module>
-g 418
-419 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
-g 421
-422 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
-g 436
-437 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
-g 450
-451 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
+g 416
+417 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
+g 419
+420 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
+g 433
+434 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
+g 447
+448 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
+g 465
+466 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
 g 468
 469 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
-g 471
-472 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))

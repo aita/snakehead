@@ -373,7 +373,6 @@ void snk_h_start()
 void Item::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Item, "Item", "__main__");
@@ -403,7 +402,6 @@ const py::Descriptor Other::descriptor{"Other", &Item::descriptor, &Other::gc_ty
 void Apart::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Apart, "Apart", "__main__");
@@ -423,8 +421,7 @@ static const py::dyn::Method snk_dyn_Item_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Item_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Item_{&Item::descriptor, snk_dyn_Item_fields_, 1,
-        snk_dyn_Item_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Item*>(o)->dyn_attrs_; }, snk_dyn_Item_init_, 1,
+        snk_dyn_Item_methods_, 2, nullptr, 0, nullptr, snk_dyn_Item_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Item>(), a[0]))); },
         "Item.__init__", 0, nullptr, 0, &py::dyn::clone_object<Item>};
@@ -473,9 +470,7 @@ static const py::dyn::Method snk_dyn_Apart_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Apart_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Apart_{&Apart::descriptor, snk_dyn_Apart_fields_, 1,
-        snk_dyn_Apart_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Apart*>(o)->dyn_attrs_; }, snk_dyn_Apart_init_,
-        1,
+        snk_dyn_Apart_methods_, 2, nullptr, 0, nullptr, snk_dyn_Apart_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Apart>(), a[0]))); },
         "Apart.__init__", 0, nullptr, 0, &py::dyn::clone_object<Apart>};

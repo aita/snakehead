@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -21,9 +22,9 @@ using py::Int, py::dict, py::list, py::str;
 constexpr const char* snk_file_ = "print_starred_order.py";
 
 // L14: def __init__(self, n: int) -> None:
-SNK_SMALL void C::init_(Int n)
+SNK_SMALL void C::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L15: def __str__(self) -> str:
@@ -61,7 +62,7 @@ SNK_SMALL list<str> inc(C* c)
 {
     SNK_DEF("inc", 16, list<str>);
 
-    c->n += 1;
+    c->n = py::counted(c->n, 1, "C.n");
     return list<str>{"z"};
 }
 

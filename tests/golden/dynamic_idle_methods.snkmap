@@ -65,197 +65,223 @@ g 417
 g 420
 g 423
 file dynamic_idle_methods.cppm dynamic_idle_methods.py
-63 8 class Flat:
-90 45 class Rows(Flat):
-118 128 class Late:
-134 139 class Maker:
-166 36 def indexes(self):
+62 8 class Flat:
+88 45 class Rows(Flat):
+116 128 class Late:
+131 139 class Maker:
+192 36 def indexes(self):
 file dynamic_idle_methods.impl.cpp dynamic_idle_methods.py
-37 46 def __init__(self, w, h, data=None):
-41 47 self.width = w
-42 48 self.height = h
-43 49 self.data = [array("d", [0]) * w for y in range(h)]
-83 50 if data is not None:
-84 51 self.setup(data)
-f 38 87 46 __init__
-90 53 def __getitem__(self, idx):
-95 55 return self.data[idx[1]][idx[0]]
-f 91 102 53 __getitem__
-105 53 def __getitem__(self, idx):
-110 57 return self.data[idx]
-f 106 114 53 __getitem__
-117 59 def __setitem__(self, idx, val):
-122 61 self.data[idx[1]][idx[0]] = val
-f 118 128 59 __setitem__
-131 59 def __setitem__(self, idx, val):
-135 63 self.data[idx] = val
-f 132 136 59 __setitem__
-139 65 def copy_data_from(self, other):
-148 66 for l1, l2 in zip(self.data, other.data):
-154 67 l1[:] = l2
-f 140 159 65 copy_data_from
-162 131 def __init__(self):
-164 132 self.a = 1
-168 134 def fill(self, x):
-173 135 self.b = x
-f 169 174 134 fill
-177 140 def __init__(self, x=None):
-181 141 self.x = None
-184 142 if x is None:
-185 143 self.x = "none given"
-188 145 self.fill(x)
-f 178 190 140 __init__
-193 147 def fill(self, x):
-197 148 self.x = [x] * 2
-f 194 200 147 fill
-215 37 for y in range(self.height):
-238 38 for x in range(self.width):
-249 39 yield x, y
-c 206 259 36 Flat_indexes
-286 9 def __init__(self, w, h, data=None):
-290 10 self.width = w
-291 11 self.height = h
-295 12 self.data = array("d", [0]) * (w * h)
-303 13 if data is not None:
-304 14 self.setup(data)
-f 287 307 9 __init__
-310 16 def _idx(self, x, y):
-318 17 if 0 <= x < self.width and 0 <= y < self.height:
-404 18 return y * self.width + x
-447 19 raise IndexError
-f 311 448 16 _idx
-451 21 def __getitem__(self, x_y):
-455 22 (x, y) = x_y
-458 23 return self.data[self._idx(x, y)]
-f 452 466 21 __getitem__
-469 25 def __setitem__(self, x_y, val):
-473 26 (x, y) = x_y
-476 27 self.data[self._idx(x, y)] = val
-f 470 482 25 __setitem__
-486 29 def setup(self, data):
-493 31 for y in range(self.height):
-f 487 494 29 setup
-497 36 def indexes(self):
-f 498 502 36 indexes
-505 41 def copy_data_from(self, other):
-510 42 self.data[:] = other.data[:]
-f 506 511 41 copy_data_from
-514 70 def relax(omega, G, cycles):
-523 71 for p in range(cycles):
-542 72 for y in range(1, G.height - 1):
-564 73 for x in range(1, G.width - 1):
-586 74 G[x, y] = omega * 0.25 * (G[x, y - 1] + G[x, y + 1] + G[x - 1, y] + G[x + 1, y]) + (1.0 - omega) * G[x, y]
-f 515 608 70 relax
-611 77 def grid(loops, n, cycles, Array):
-615 78 total = 0.0
-621 79 for _ in range(loops):
-635 80 G = Array(n, n)
-637 81 G[1, 1] = 1.5
-638 82 relax(1.25, G, cycles)
-640 83 total += G[2, 2]
-650 80 G = Array(n, n)
-652 81 G[1, 1] = 1.5
-653 82 relax(1.25, G, cycles)
-655 83 total += G[2, 2]
-662 84 return total
-f 612 663 77 grid
-666 87 def factor(A):
-671 88 n = min(A.height, A.width)
-691 89 for j in range(n):
-705 90 if A[j][j] == 0:
-711 91 raise ValueError("zero pivot")
-714 92 recp = 1.0 / A[j][j]
-721 93 for k in range(j + 1, n):
-730 94 A[k][j] *= recp
-738 95 for i in range(j + 1, n):
-746 96 for m in range(j + 1, n):
-755 97 A[i][m] -= A[i][j] * A[j][m]
-f 667 776 87 factor
-779 100 def rows(loops, n):
-787 101 A = Rows(n, n)
-790 102 for x, y in A.indexes():
-796 103 A[x, y] = 1.0 / (1 + x + y) + (2.0 if x == y else 0.0)
-804 104 lu = Rows(n, n)
-809 105 for _ in range(loops):
-821 106 lu.copy_data_from(A)
-822 107 factor(lu)
-829 106 lu.copy_data_from(A)
-830 107 factor(lu)
-835 108 lu[0], lu[1] = lu[1], lu[0]
-840 109 return lu[n - 1, n - 1] + lu[0][1]
-f 780 846 100 rows
-849 112 def words(loops, text):
-854 113 return text * loops
-f 850 856 112 words
-859 119 def once(name, func, *args):
-867 120 return name, func(2, *args)
-f 860 875 119 once
-878 123 def named(name):
-884 124 func, *args = TABLE[name]
-892 125 return func(3, *args)
-f 879 906 123 named
-909 151 def by_text(o, n):
-916 152 return getattr(o, "fill")(n)
-f 910 921 151 by_text
-924 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
-940 0 
-945 116 TABLE = {"grid": (grid, 9, 3, Flat), "rows": (rows, 8), "words": (words, "ab")}
-g 953
-954 116 TABLE = {"grid": (grid, 9, 3, Flat), "rows": (rows, 8), "words": (words, "ab")}
-g 967
-968 116 TABLE = {"grid": (grid, 9, 3, Flat), "rows": (rows, 8), "words": (words, "ab")}
+36 46 def __init__(self, w, h, data=None):
+40 47 self.width = w
+41 48 self.height = h
+42 49 self.data = [array("d", [0]) * w for y in range(h)]
+82 50 if data is not None:
+83 51 self.setup(data)
+f 37 86 46 __init__
+89 53 def __getitem__(self, idx):
+94 55 return self.data[idx[1]][idx[0]]
+f 90 101 53 __getitem__
+104 53 def __getitem__(self, idx):
+109 57 return self.data[idx]
+f 105 113 53 __getitem__
+116 59 def __setitem__(self, idx, val):
+121 61 self.data[idx[1]][idx[0]] = val
+f 117 127 59 __setitem__
+130 59 def __setitem__(self, idx, val):
+134 63 self.data[idx] = val
+f 131 135 59 __setitem__
+138 65 def copy_data_from(self, other):
+147 66 for l1, l2 in zip(self.data, other.data):
+153 67 l1[:] = l2
+f 139 158 65 copy_data_from
+161 131 def __init__(self):
+163 132 self.a = 1
+167 134 def fill(self, x):
+172 135 self.b = x
+f 168 173 134 fill
+176 140 def __init__(self, x=None):
+191 141 self.x = None
+192 142 if x is None:
+193 143 self.x = "none given"
+195 145 self.fill(x)
+f 177 197 140 __init__
+200 147 def fill(self, x):
+205 148 self.x = [x] * 2
+f 201 206 147 fill
+209 140 def __init__(self, x=None):
+213 141 self.x = None
+214 142 if x is None:
+215 143 self.x = "none given"
+217 145 self.fill(x)
+f 210 220 140 __init__
+223 147 def fill(self, x):
+228 148 self.x = [x] * 2
+f 224 231 147 fill
+234 140 def __init__(self, x=None):
+249 141 self.x = None
+250 142 if x is None:
+251 143 self.x = "none given"
+254 145 self.fill(x)
+f 235 258 140 __init__
+261 147 def fill(self, x):
+266 148 self.x = [x] * 2
+f 262 269 147 fill
+284 37 for y in range(self.height):
+307 38 for x in range(self.width):
+318 39 yield x, y
+c 275 328 36 Flat_indexes
+355 9 def __init__(self, w, h, data=None):
+360 10 self.width = w
+362 11 self.height = h
+365 12 self.data = array("d", [0]) * (w * h)
+371 13 if data is not None:
+372 14 self.setup(data)
+f 356 375 9 __init__
+378 16 def _idx(self, x, y):
+432 17 if 0 <= x < self.width and 0 <= y < self.height:
+458 18 return y * self.width + x
+472 19 raise IndexError
+f 379 473 16 _idx
+476 21 def __getitem__(self, x_y):
+480 22 (x, y) = x_y
+483 23 return self.data[self._idx(x, y)]
+f 477 491 21 __getitem__
+494 25 def __setitem__(self, x_y, val):
+498 26 (x, y) = x_y
+501 27 self.data[self._idx(x, y)] = val
+f 495 507 25 __setitem__
+511 29 def setup(self, data):
+518 31 for y in range(self.height):
+f 512 519 29 setup
+522 36 def indexes(self):
+f 523 527 36 indexes
+530 41 def copy_data_from(self, other):
+535 42 self.data[:] = other.data[:]
+f 531 536 41 copy_data_from
+539 70 def relax(omega, G, cycles):
+548 71 for p in range(cycles):
+567 72 for y in range(1, G.height - 1):
+589 73 for x in range(1, G.width - 1):
+611 74 G[x, y] = omega * 0.25 * (G[x, y - 1] + G[x, y + 1] + G[x - 1, y] + G[x + 1, y]) + (1.0 - omega) * G[x, y]
+f 540 633 70 relax
+636 77 def grid(loops, n, cycles, Array):
+640 78 total = 0.0
+646 79 for _ in range(loops):
+660 80 G = Array(n, n)
+662 81 G[1, 1] = 1.5
+663 82 relax(1.25, G, cycles)
+665 83 total += G[2, 2]
+675 80 G = Array(n, n)
+677 81 G[1, 1] = 1.5
+678 82 relax(1.25, G, cycles)
+680 83 total += G[2, 2]
+687 84 return total
+f 637 688 77 grid
+691 87 def factor(A):
+696 88 n = min(A.height, A.width)
+716 89 for j in range(n):
+730 90 if A[j][j] == 0:
+736 91 raise ValueError("zero pivot")
+739 92 recp = 1.0 / A[j][j]
+746 93 for k in range(j + 1, n):
+755 94 A[k][j] *= recp
+763 95 for i in range(j + 1, n):
+771 96 for m in range(j + 1, n):
+780 97 A[i][m] -= A[i][j] * A[j][m]
+f 692 801 87 factor
+804 100 def rows(loops, n):
+812 101 A = Rows(n, n)
+815 102 for x, y in A.indexes():
+821 103 A[x, y] = 1.0 / (1 + x + y) + (2.0 if x == y else 0.0)
+829 104 lu = Rows(n, n)
+834 105 for _ in range(loops):
+846 106 lu.copy_data_from(A)
+847 107 factor(lu)
+854 106 lu.copy_data_from(A)
+855 107 factor(lu)
+860 108 lu[0], lu[1] = lu[1], lu[0]
+865 109 return lu[n - 1, n - 1] + lu[0][1]
+f 805 871 100 rows
+874 112 def words(loops, text):
+879 113 return text * loops
+f 875 881 112 words
+884 119 def once(name, func, *args):
+892 120 return name, func(2, *args)
+f 885 900 119 once
+903 123 def named(name):
+909 124 func, *args = TABLE[name]
+917 125 return func(3, *args)
+f 904 931 123 named
+934 151 def by_text(o, n):
+941 152 return getattr(o, "fill")(n)
+f 935 946 151 by_text
+949 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
+967 0 
+972 116 TABLE = {"grid": (grid, 9, 3, Flat), "rows": (rows, 8), "words": (words, "ab")}
 g 980
 981 116 TABLE = {"grid": (grid, 9, 3, Flat), "rows": (rows, 8), "words": (words, "ab")}
-992 155 print(grid(1, 9, 3, Flat))
-996 156 print(rows(2, 8))
-998 157 for key in ("grid", "rows", "words"):
-1009 158 print(once(key, *TABLE[key]), named(key))
-g 1018
-1019 158 print(once(key, *TABLE[key]), named(key))
-1039 159 late = Late()
-1040 160 try:
-1042 161 print(late.a, late.b)
-l 1041 1046
-1047 163 print("AttributeError:", e)
-l 1047 1048
-1050 164 print(Maker().x, Maker(3).x)
-1059 165 m = Maker()
-1064 166 by_text(m, 4)
-1067 167 print(m.x)
-1069 170 func, *args = TABLE["grid"]
-1078 171 n = 1
-1083 172 while n < 3:
-1088 173 print(func(n, *args))
-1099 174 n += 1
-f 925 1105 1 <module>
-1109 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
-g 1225
-1226 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
-g 1230
-1231 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
-g 1234
-1235 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
-g 1241
-1242 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
-g 1248
-1249 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
-g 1251
-1252 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
-g 1254
-1255 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
-g 1283
-1284 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
-g 1288
-1289 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
-g 1295
-1296 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
-g 1302
-1303 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
-g 1324
-1325 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
-g 1327
-1328 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
-g 1349
-1350 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
-g 1355
-1356 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
+g 994
+995 116 TABLE = {"grid": (grid, 9, 3, Flat), "rows": (rows, 8), "words": (words, "ab")}
+g 1007
+1008 116 TABLE = {"grid": (grid, 9, 3, Flat), "rows": (rows, 8), "words": (words, "ab")}
+1019 155 print(grid(1, 9, 3, Flat))
+1023 156 print(rows(2, 8))
+1025 157 for key in ("grid", "rows", "words"):
+1036 158 print(once(key, *TABLE[key]), named(key))
+g 1045
+1046 158 print(once(key, *TABLE[key]), named(key))
+1066 159 late = Late()
+1067 160 try:
+1069 161 print(late.a, late.b)
+l 1068 1073
+1074 163 print("AttributeError:", e)
+l 1074 1075
+1077 164 print(Maker().x, Maker(3).x)
+1084 165 m = Maker()
+1089 166 by_text(m, 4)
+1092 167 print(m.x)
+1094 170 func, *args = TABLE["grid"]
+1103 171 n = 1
+1108 172 while n < 3:
+1113 173 print(func(n, *args))
+1124 174 n += 1
+f 950 1130 1 <module>
+1134 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
+g 1269
+1270 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
+g 1275
+1276 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
+g 1279
+1280 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
+g 1286
+1287 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
+g 1293
+1294 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
+g 1296
+1297 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
+g 1299
+1300 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
+g 1328
+1329 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
+g 1333
+1334 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
+g 1340
+1341 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
+g 1347
+1348 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
+g 1369
+1370 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
+g 1372
+1373 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
+g 1389
+1390 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
+g 1393
+1394 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
+g 1414
+1415 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
+g 1418
+1419 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
+g 1442
+1443 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
+g 1447
+1448 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with

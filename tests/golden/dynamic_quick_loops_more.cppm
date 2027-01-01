@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::dynamic_quick_loops_more {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list;
+using py::Int, py::Object, py::list;
 
 }  // namespace snk::dynamic_quick_loops_more
 
@@ -31,7 +31,6 @@ struct Rows : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     list<py::array<double>> data = py::unfilled<list<py::array<double>>>();
-    Any dyn_attrs_{};
 
     // L8: def __init__(self, n):
     void init_(Int n);

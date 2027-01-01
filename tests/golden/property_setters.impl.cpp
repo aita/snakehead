@@ -157,9 +157,9 @@ SNK_SMALL Account* note(str s, Account* a)
 }
 
 // L75: def five() -> int:
-SNK_SMALL Int five()
+SNK_SMALL std::int64_t five()
 {
-    SNK_DEF("five", 75, Int);
+    SNK_DEF("five", 75, std::int64_t);
 
     py::print("five");
     return 5;
@@ -216,21 +216,23 @@ void main()
     py::print(celsius_6, raw_1);  SNK_GC();
     Account* a = py::init_rooted(py::make<Account>(), "ann", 0);  SNK_KEEP(a); SNK_GC();
     // L100: a.euros = five()
-    Int five_1 = property_setters::five();  SNK_CHECK(100);
-    a->snk_h_set_euros(five_1);
+    std::int64_t five_1 = property_setters::five();  SNK_CHECK(100);
+    a->snk_h_set_euros(py::small(five_1));
     a->snk_h_set_euros(a->euros() + 2);
     // L102: print(a, a.euros)
     Int print_arg1 = a->euros();  SNK_KEEP(print_arg1);
     py::print(py::text_of(a), print_arg1);  SNK_CHECK_GC(102);
-    Int value103_30 = property_setters::five();  SNK_CHECK(103);
+    // L103: note("target", a).euros = five()
+    std::int64_t five_2 = property_setters::five();  SNK_CHECK(103);
+    std::int64_t value103_30 = five_2;
     // L103: note("target", a).euros = five()
     Account* note_1 = property_setters::note("target", a);  SNK_CHECK(103);
-    note_1->snk_h_set_euros(value103_30);
+    note_1->snk_h_set_euros(py::small(value103_30));
     Account* object104_4 = property_setters::note("aug", a);  SNK_CHECK(104);
     // L104: note("aug", a).euros -= five()
     Int euros_1 = object104_4->euros();
-    Int five_2 = property_setters::five();  SNK_CHECK(104);
-    object104_4->snk_h_set_euros(euros_1 - five_2);
+    std::int64_t five_3 = property_setters::five();  SNK_CHECK(104);
+    object104_4->snk_h_set_euros(euros_1 - py::small(five_3));
     // L105: a.tags = a.tags + ["bob"]
     list<str> tags_1 = a->tags();  SNK_KEEP(tags_1); SNK_CHECK(105);
     a->snk_h_set_tags(tags_1 + list<str>{"bob"});  SNK_DROP(tags_1); SNK_CHECK_GC(105);

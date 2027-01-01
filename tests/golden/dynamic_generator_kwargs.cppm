@@ -30,7 +30,6 @@ struct T;
 struct S : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L6: def g(self, a, *xs, b=1, **kw):
     Generator<Any, Any, Any>* g(Any a, tuple_of<Any> _dyn_xs, Any b, dict<str, Any> _dyn_kw);
@@ -47,7 +46,7 @@ struct S : Object {
     // L23: def c(cls, *a, **kw):
     SNK_SMALL Generator<Any, Any, Any>* c(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_kw);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L27: class T(S):

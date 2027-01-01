@@ -7,6 +7,7 @@
 // A module of the program's own, there when it is imported in a try.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module fast;
@@ -16,12 +17,11 @@ import snakehead;
 namespace snk::fast {
 
 namespace py = snakehead;
-using py::Int;
 
 constexpr const char* snk_file_ = "fast.py";
 
 // L6: def twice(n: int) -> int:
-SNK_SMALL Int twice(Int n)
+SNK_SMALL std::int64_t twice(std::int64_t n)
 {
     return n * 2;
 }

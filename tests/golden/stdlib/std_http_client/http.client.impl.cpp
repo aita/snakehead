@@ -4214,7 +4214,7 @@ void snk_h_top()
             (::snk::http::HTTPStatus) member_of_62, (::snk::http::HTTPStatus) member_of_63,
             (::snk::http::HTTPStatus) member_of_64),
             ((::snk::http::HTTPStatus) member_of_65, (::snk::http::HTTPStatus) member_of_66,
-            (Any) tmp_1, (py::shadow::ErasedWide) held, (Int) _dyn_code_191_0_1));
+            (Any) tmp_1, (py::shadow::ErasedWide) held, (Int) _dyn_code_191_0_1, (Any) _code_1));
 
     ::snk::io::snk_h_init();
     ::snk::socket::snk_h_init();  SNK_CHECK(82);
@@ -4692,9 +4692,10 @@ void snk_h_top()
             py::store_global(client::_code, py::stored_global<Any>(py::box(_dyn_code_191_0_1)));
             py::store_global(client::snk_h_set_Zucode, true);
             // L192: responses[_code] = phrase_of(_code)
-            Any _code_1 = py::load_global(client::_code);
-            Int tmp_2 = py::dyn::to_int(_code_1);  SNK_CHECK(192);
-            str phrase_of_1 = ::snk::_http_codes::phrase_of(tmp_2);  SNK_CHECK(192);
+            Any _code_1 = py::load_global(client::_code);  SNK_KEEP(_code_1);
+            Any tmp_2 = py::box(py::dyn::index_value(_code_1));  SNK_DROP(_code_1); SNK_CHECK(192);
+            Int tmp_3 = py::dyn::to_int(tmp_2);  SNK_CHECK(192);
+            str phrase_of_1 = ::snk::_http_codes::phrase_of(tmp_3);  SNK_CHECK(192);
             Any snk_u = py::box(phrase_of_1);
             Any _code_2 = py::load_global(client::_code);
             py::dyn::setitem(py::load_global(client::responses), _code_2, snk_u);  SNK_CHECK(192);
@@ -4707,7 +4708,7 @@ void snk_h_top()
     py::store_global(client::MIN_READ_BUF_SIZE_, py::stored_global<Any>(py::box(Int(1048576))));
 
     // L267: _METHODS_EXPECTING_BODY = {'PATCH', 'POST', 'PUT'}
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "set_ofc",
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "set_ofc",
             {py::box(str("PATCH")), py::box(str("POST")), py::box(str("PUT"))});
             SNK_DROP(member_of_1, member_of_10, member_of_11, member_of_12, member_of_13);
             SNK_DROP(member_of_14, member_of_15, member_of_16, member_of_17, member_of_18);
@@ -4723,7 +4724,7 @@ void snk_h_top()
             SNK_DROP(member_of_6, member_of_60, member_of_61, member_of_62, member_of_63);
             SNK_DROP(member_of_64, member_of_65, member_of_66, member_of_7, member_of_8);
             SNK_DROP(member_of_9, tmp_1); SNK_CHECK(267);
-    py::store_global(client::METHODS_EXPECTING_BODY_, py::stored_global<Any>(tmp_3));
+    py::store_global(client::METHODS_EXPECTING_BODY_, py::stored_global<Any>(tmp_4));
             SNK_CHECK(267);
 
     py::store_global(client::snk_u_Zudyndef_Zuparse_header_linesZd_Zuclass,

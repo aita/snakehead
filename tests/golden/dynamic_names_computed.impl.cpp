@@ -48,11 +48,10 @@ SNK_SMALL std::variant<Int, str, std::monostate> Board::do_name(Any arg)
     SNK_DEF("do_name", 13, std::variant<Int, str, std::monostate>);
 
     this->name = py::stored<Any>(this, arg);
-            SNK_ROOTS((std::variant<Int, str, std::monostate>) tmp_1);
     // L15: return arg
     std::variant<Int, str, std::monostate> tmp_1 =
             py::dyn::to_union<std::variant<Int, str, std::monostate>>(arg, "int | str | None");
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
+            SNK_CHECK(15); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

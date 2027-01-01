@@ -651,37 +651,35 @@ void snk_h_start()
 void I::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->v);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(I, "I", "__main__");
 
-void F::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void F::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(F, "F", "__main__");
+const py::GcType F::gc_type{sizeof(F), nullptr, nullptr, false, 0, &F::descriptor};
+const py::Descriptor F::descriptor{"F", nullptr, &F::gc_type, "__main__",
+        py::type_id("__main__", "F"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<F>};
 
-void B::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void B::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(B, "B", "__main__");
+const py::GcType B::gc_type{sizeof(B), nullptr, nullptr, false, 0, &B::descriptor};
+const py::Descriptor B::descriptor{"B", nullptr, &B::gc_type, "__main__",
+        py::type_id("__main__", "B"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<B>};
 
-void Raises::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Raises::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Raises, "Raises", "__main__");
+const py::GcType Raises::gc_type{sizeof(Raises), nullptr, nullptr, false, 0, &Raises::descriptor};
+const py::Descriptor Raises::descriptor{"Raises", nullptr, &Raises::gc_type, "__main__",
+        py::type_id("__main__", "Raises"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Raises>};
 
 void Grow::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->b);
     py::trace(t, this->grow);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Grow, "Grow", "__main__");
@@ -700,8 +698,7 @@ static const py::dyn::Method snk_dyn_I_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_I_init_[] = {{"v", 0, false}};
 static const py::dyn::ClassTable snk_dyn_I_{&I::descriptor, snk_dyn_I_fields_, 1,
-        snk_dyn_I_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<I*>(o)->dyn_attrs_; }, snk_dyn_I_init_, 1,
+        snk_dyn_I_methods_, 2, nullptr, 0, nullptr, snk_dyn_I_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<I>(), a[0]))); },
         "I.__init__", 0, nullptr, 0, &py::dyn::clone_object<I>};
@@ -713,7 +710,7 @@ static const py::dyn::Method snk_dyn_F_methods_[] = {
          return py::box(static_cast<F*>(o)->snk_u_ZuZufloat_Zu()); }},
 };
 static const py::dyn::ClassTable snk_dyn_F_{&F::descriptor, nullptr, 0, snk_dyn_F_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<F*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<F>())); }, "F", 0, nullptr, 0,
         &py::dyn::clone_object<F>};
@@ -725,7 +722,7 @@ static const py::dyn::Method snk_dyn_B_methods_[] = {
          return py::box(static_cast<B*>(o)->snk_u_ZuZubool_Zu()); }},
 };
 static const py::dyn::ClassTable snk_dyn_B_{&B::descriptor, nullptr, 0, snk_dyn_B_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<B*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<B>())); }, "B", 0, nullptr, 0,
         &py::dyn::clone_object<B>};
@@ -737,8 +734,7 @@ static const py::dyn::Method snk_dyn_Raises_methods_[] = {
          return py::box(static_cast<Raises*>(o)->snk_u_ZuZuindex_Zu()); }},
 };
 static const py::dyn::ClassTable snk_dyn_Raises_{&Raises::descriptor, nullptr, 0,
-        snk_dyn_Raises_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Raises*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Raises_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Raises>())); }, "Raises", 0, nullptr, 0,
         &py::dyn::clone_object<Raises>};
@@ -759,8 +755,7 @@ static const py::dyn::Method snk_dyn_Grow_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Grow_init_[] = {{"b", 0, false}, {"grow", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Grow_{&Grow::descriptor, snk_dyn_Grow_fields_, 2,
-        snk_dyn_Grow_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Grow*>(o)->dyn_attrs_; }, snk_dyn_Grow_init_, 2,
+        snk_dyn_Grow_methods_, 2, nullptr, 0, nullptr, snk_dyn_Grow_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Grow>(), a[0], a[1])));
         }, "Grow.__init__", 0, nullptr, 0, &py::dyn::clone_object<Grow>};

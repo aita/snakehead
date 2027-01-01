@@ -10,6 +10,7 @@
 // after the loop, by a handler around it, of a module variable.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -37,7 +38,7 @@ inline Int k{};
 inline bool snk_h_set_k{};
 
 // L10: def through(xs, n):
-std::pair<Int, Int> through(list<Int> xs, Int n);
+std::pair<Int, Int> through(list<Int> xs, std::int64_t n);
 
 // L24: def after(n, k):
 std::tuple<Int, Int, Int> after(Int n, Int k);
@@ -58,10 +59,11 @@ std::pair<Int, Int> drain(list<Int> xs, Int k);
 // L78: def made(n, d):
 // An int made in a round, tested there: past the bound the round is done again by the loop as
 //         written.
-std::pair<Int, Int> made(Int n, double d);
+std::pair<Int, Int> made(std::int64_t n, double d);
 
 // L90: def pixels(buf, tex, y, end, v, dv, w, x, sh):
-Int pixels(bytearray buf, bytes tex, Int y, Int end, Int v, Int dv, Int w, Int x, Int sh);
+Int pixels(bytearray buf, bytes tex, Int y, std::int64_t end, Int v, std::int64_t dv,
+        std::int64_t w, std::int64_t x, std::int64_t sh);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

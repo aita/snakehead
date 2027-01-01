@@ -69,12 +69,11 @@ struct R : Exception {
 struct Ob : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L45: def __repr__(self):
     SNK_SMALL str repr_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L55: class MyOs(OSError):

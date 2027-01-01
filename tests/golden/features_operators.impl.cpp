@@ -27,11 +27,11 @@ using py::Int, py::dict, py::fn, py::list, py::none, py::str;
 constexpr const char* snk_file_ = "features_operators.py";
 
 // L8: def noisy(x: int) -> int:
-SNK_SMALL Int noisy(Int x)
+SNK_SMALL std::int64_t noisy(std::int64_t x)
 {
-    SNK_DEF("noisy", 8, Int);
+    SNK_DEF("noisy", 8, std::int64_t);
 
-    py::print("noisy", x);  SNK_CHECK(9);
+    py::print("noisy", x);
     return x;
 }
 
@@ -81,8 +81,8 @@ void comparisons()
     py::print(1 < 2 && 3 < 4, 1 > 2 || 3 < 4, !(1 > 2));
     // L35: print(1 < noisy(2) < 3, 1 < 5 < 3, 4 > 3 > 2 > 1)
     bool chain_1 = false;
-    Int noisy_1 = features_operators::noisy(2);  SNK_CHECK(35);
-    Int tmp_1 = noisy_1;
+    std::int64_t noisy_1 = features_operators::noisy(2);  SNK_CHECK(35);
+    std::int64_t tmp_1 = noisy_1;
     chain_1 = 1 < tmp_1;
     if (chain_1) {
         chain_1 = tmp_1 < 3;

@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -27,10 +28,10 @@ inline ::snk::io::StringIO* both{};
 inline ::snk::io::StringIO* same{};
 
 // L7: def report(n: int) -> int:
-SNK_SMALL Int report(Int n);
+SNK_SMALL std::int64_t report(std::int64_t n);
 
 // L13: def captured(n: int) -> tuple[int, str, str]:
-std::tuple<Int, str, str> captured(Int n);
+std::tuple<Int, str, str> captured(std::int64_t n);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

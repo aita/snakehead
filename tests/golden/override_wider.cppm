@@ -9,6 +9,7 @@
 // one member of the base's union, parameters of wider types, and more parameters with defaults.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -144,7 +145,7 @@ struct Tile : Square {
     SNK_SMALL Int snk_h_own_4_find_Square(Int k) override;
 
     // L61: def find(self, k: int, more: int = 5) -> int:
-    SNK_SMALL Int snk_h_own_4_find_Tile(Int k, Int more = 5);
+    SNK_SMALL Int snk_h_own_4_find_Tile(Int k, std::int64_t more = 5);
 
     // L64: def label(self, sep: str = "~", end: str = "!") -> str:
     SNK_SMALL str label(str sep = "~") override;

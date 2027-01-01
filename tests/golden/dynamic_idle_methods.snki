@@ -5,7 +5,7 @@ class Flat: heap
   field width: Any
   field height: Any
   field data: array[float]
-  def __init__(w: Any, h: Any, data: Any) -> None: may raise IndexError, OverflowError, ValueError, TypeError, MemoryError, AttributeError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes w, h
+  def __init__(w: int, h: int, data: Any) -> None: may raise MemoryError, IndexError, OverflowError, ValueError, TypeError, NotImplementedError, RecursionError; may allocate; escapes w, h
   def _idx(x: int, y: int) -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x, y
   def __getitem__(x_y: tuple[int, int]) -> float: virtual; may raise IndexError, AttributeError, TypeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x_y; overridden in dynamic_idle_methods.Rows
   def __setitem__(x_y: tuple[int, int], val: float) -> None: virtual; may raise IndexError, OverflowError, AttributeError, TypeError, ValueError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x_y, val; overridden in dynamic_idle_methods.Rows
@@ -32,11 +32,19 @@ class Late: heap
   def __init__() -> None: noalloc
   def fill(x: Any) -> None: may raise NotImplementedError; noalloc
 class Maker: heap
-  field x: list[int] | str | None
-  def __init__(x: int | None) -> None: may raise RecursionError; may allocate; escapes x
-  def fill(x: int) -> None: may raise RecursionError; may allocate; escapes x
-def by_text(o: Maker, n: int) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes o, n
+  field x: Any
+  def __init__(x: Any) -> None: may raise NotImplementedError, RecursionError; noalloc
+  def fill(x: Any) -> None: may raise NotImplementedError; noalloc
+class Maker$901: heap
+  field x: Any
+  def __init__(x: int) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
+  def fill(x: int) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
+class Maker$902: heap
+  field x: Any
+  def __init__(x: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
+  def fill(x: int) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
+def by_text(o: Maker$902, n: int) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes o, n
 def Flat_indexes(self: Flat) -> Iterator[tuple[int, int]]: generator; may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes self
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt, MemoryError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt, MemoryError, UnicodeEncodeError; may allocate
-cpp-interface 79a53ad960c343fafc339ec93afcc6f6
+cpp-interface c694f5d65f50e0f15515751d146279a6

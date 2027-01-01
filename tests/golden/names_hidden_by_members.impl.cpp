@@ -107,15 +107,15 @@ str A::go(Color c, V* v)
 }
 
 // L46: def total(self) -> int:
-SNK_SMALL Int A::total()
+SNK_SMALL std::int64_t A::total()
 {
-    return py::small(this->repr_text_ + this->to_text_ + this->snk_u_enum_name_ +
-            this->snk_u_enum_value_ + this->str_text + this->free +
+    return this->repr_text_ + this->to_text_ + this->snk_u_enum_name_ + this->snk_u_enum_value_ +
+            this->str_text + this->free +
             this->format +
             this->py_eq +
             this->fmod +
             this->floor +
-            this->move);
+            this->move;
 }
 
 // L50: def lam(self) -> list[int]:
@@ -125,8 +125,8 @@ list<Int> A::lam()
 
     // L51: return sorted([3, 20, 1], key=lambda n: abs(n - LIMIT))
     list<Int> snk_u = list<Int>{3, 20, 1};
-    fn<Int(Int)> snk_u_1 = lambda_closure_0{};  SNK_ROOTS((list<Int>) tmp_1);
-    list<Int> tmp_1 = py::sorted_by(snk_u, snk_u_1, false);  SNK_KEEP(tmp_1); SNK_CHECK_GC(51);
+    fn<Int(Int)> snk_u_1 = lambda_closure_0{};
+    list<Int> tmp_1 = py::sorted_by(snk_u, snk_u_1, false);  SNK_CHECK(51); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -137,7 +137,7 @@ Int lambda_closure_0::operator()(Int n)
 }
 
 // L21: def free(n: int) -> int:
-SNK_SMALL Int free(Int n)
+SNK_SMALL std::int64_t free(std::int64_t n)
 {
     return n + 1;
 }
@@ -147,7 +147,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<V>) v_obj, (py::stack<A>) a_obj, (py::stack<A>) a_obj_1,
-            (py::stack<A>) a_obj_2, (str) go_1, (Int) snk_u, (list<Int>) lam_1);
+            (py::stack<A>) a_obj_2, (str) go_1, (list<Int>) lam_1);
 
     py::stack<V> v_obj;  SNK_KEEP(v_obj);
     py::stack<A> a_obj;  SNK_KEEP(a_obj);
@@ -159,7 +159,7 @@ void snk_h_top()
             SNK_KEEP(go_1); SNK_CHECK_GC(54);
     py::print(go_1);  SNK_DROP(go_1); SNK_CHECK_GC(54);
     // L55: print(A().total(), A().lam())
-    Int snk_u = py::init(a_obj_1.make())->total();  SNK_KEEP(snk_u); SNK_GC();
+    std::int64_t snk_u = py::init(a_obj_1.make())->total();  SNK_GC();
     list<Int> lam_1 = py::init(a_obj_2.make())->lam();  SNK_KEEP(lam_1); SNK_CHECK_GC(55);
     py::print(snk_u, lam_1);  SNK_DROP(lam_1); SNK_CHECK_GC(55);
 }

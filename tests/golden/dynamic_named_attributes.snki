@@ -12,9 +12,9 @@ class F: heap dataclass frozen
   dataclass eq hash repr; init(x: int)
 class S: heap
   field x: Any
-  def __init__(x: Any) -> None: noalloc; escapes x
+  def __init__(x: int) -> None: may raise RecursionError; noalloc; escapes x
 def tried(f: Callable[[], Any]) -> Any: may raise BaseException, NameError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, Exception, TypeError, AttributeError; may allocate
 def look(o: Any) -> Any: may raise BaseException, NameError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, Exception, TypeError, AttributeError; may allocate; escapes o
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, BaseException, Exception, KeyboardInterrupt, MemoryError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, BaseException, Exception, KeyboardInterrupt, MemoryError; may allocate
-cpp-interface 2969ff7f520af98f9cc404191864865e
+cpp-interface 36f7eea31ee2998e87ad6edfbc60cb9a

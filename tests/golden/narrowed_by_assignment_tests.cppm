@@ -8,6 +8,7 @@
 // Tests of a local that its last assignment narrowed: truth, isinstance(), match, ==, loops, try.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -28,10 +29,10 @@ export namespace snk::narrowed_by_assignment_tests {
 struct P : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int v{};
+    std::int64_t v{};
 
     // L6: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(Int v);
+    SNK_SMALL void init_(std::int64_t v);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -40,10 +41,10 @@ struct P : Object {
 struct T : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int v{};
+    std::int64_t v{};
 
     // L11: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(Int v);
+    SNK_SMALL void init_(std::int64_t v);
 
     // L14: def __bool__(self) -> bool:
     SNK_SMALL bool snk_u_ZuZubool_Zu();
@@ -52,10 +53,10 @@ struct T : Object {
 };
 
 // L18: def truth(p: P | None) -> int:
-SNK_SMALL Int truth(P* p);
+SNK_SMALL std::int64_t truth(P* p);
 
 // L25: def truth2(p: T | None) -> int:
-SNK_SMALL Int truth2(T* p);
+SNK_SMALL std::int64_t truth2(T* p);
 
 // L32: def inst(v: int | str) -> int:
 SNK_SMALL Int inst(std::variant<Int, str> v);
@@ -64,19 +65,19 @@ SNK_SMALL Int inst(std::variant<Int, str> v);
 SNK_SMALL Int inst2(std::variant<double, Int, str> v);
 
 // L46: def mat(v: int | str | None) -> int:
-SNK_SMALL Int mat(std::variant<Int, str, std::monostate> v);
+SNK_SMALL std::int64_t mat(std::variant<Int, str, std::monostate> v);
 
 // L57: def eq(v: int | str, p: P | None) -> int:
 SNK_SMALL Int eq(std::variant<Int, str> v, P* p);
 
 // L67: def tr(x: P | None) -> int:
-Int tr(P* x);
+std::int64_t tr(P* x);
 
 // L81: def loop() -> int:
 Int loop();
 
 // L95: def lam() -> int:
-SNK_SMALL Int lam();
+SNK_SMALL std::int64_t lam();
 
 // L116: def k(v: int | str | None) -> int:
 SNK_SMALL Int k(std::variant<Int, str, std::monostate> v);
@@ -85,7 +86,7 @@ SNK_SMALL Int k(std::variant<Int, str, std::monostate> v);
 SNK_SMALL Int m(Optional<Int> v);
 
 // L132: def n(v: int | None) -> int:
-Int n(Optional<Int> v);
+std::int64_t n(Optional<Int> v);
 
 // narrowed_by_assignment_tests.py's top, which the initialisation runs.
 void snk_h_top();

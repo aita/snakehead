@@ -145,10 +145,10 @@ Any Asked::snk_u_ZuZugetattr_Zu(Any name)
 // L140: lambda memo:
 Any lambda_closure_1::operator()(Any memo)
 {
-    SNK_DEF("<lambda>", 140, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 140, Any);
 
     // L140: "asked for " + name
-    Any tmp_1 = py::dyn::add(py::box(str("asked for ")), name);  SNK_KEEP(tmp_1); SNK_CHECK_GC(140);
+    Any tmp_1 = py::dyn::add(py::box(str("asked for ")), name);  SNK_CHECK(140); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -404,7 +404,7 @@ void circles()
     Any tmp_15 = py::dyn::getitem(tmp_14, py::box(Int(0)));
             SNK_KEEP(tmp_15); SNK_DROP(tmp_14); SNK_CHECK_GC(86);
     bool tmp_16 = py::dyn::is_same(tmp_15, q);  SNK_DROP(tmp_15); SNK_CHECK_GC(86);
-    py::print(tmp_16, py::any_is(q, py::box(p)));  SNK_DROP(p, q); SNK_GC();
+    py::print(tmp_16, py::same_object(q, p));  SNK_DROP(p, q); SNK_GC();
 }
 
 // L89: def objects():
@@ -506,11 +506,11 @@ void objects()
     // L97: print(copy.deepcopy(i) is i, copy.deepcopy([i])[0] is i)
     Any deepcopy_5 = ::snk::copy::deepcopy(py::box(i), Any());
             SNK_KEEP(deepcopy_5); SNK_CHECK_GC(97);
-    bool snk_u = py::any_is(deepcopy_5, py::box(i));  SNK_GC();
+    bool snk_u = py::same_object(deepcopy_5, i);
     Any deepcopy_6 = ::snk::copy::deepcopy(py::box(list<Any>{py::box(i)}), Any());
             SNK_KEEP(deepcopy_6); SNK_CHECK_GC(97);
     Any tmp_16 = py::dyn::getitem(deepcopy_6, py::box(Int(0)));  SNK_KEEP(tmp_16); SNK_CHECK_GC(97);
-    bool snk_u_1 = py::any_is(tmp_16, py::box(i));  SNK_GC();
+    bool snk_u_1 = py::same_object(tmp_16, i);
     py::print(snk_u, snk_u_1);  SNK_GC();
     p = py::box(py::init(py::make<Plain>(), py::box(list<Any>{py::box(Int(1))})));
             SNK_KEEP(p); SNK_GC();

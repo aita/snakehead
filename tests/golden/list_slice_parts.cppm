@@ -10,6 +10,7 @@
 // strs and objects, of short parts and long ones, and where the length changes.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include "snakehead/check.hpp"
 
@@ -30,22 +31,22 @@ export namespace snk::list_slice_parts {
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L7: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L11: def turned(xs: list[int], k: int) -> list[int]:
-SNK_SMALL list<Int> turned(list<Int> xs, Int k);
+SNK_SMALL list<Int> turned(list<Int> xs, std::int64_t k);
 
 // L16: def parts(xs: list[int], ys: list[int], a: int, b: int, c: int, d: int) -> list[int]:
 list<Int> parts(list<Int> xs, list<Int> ys, Int a, Int b, Int c, Int d);
 
 // L25: def nodes(xs: list[Node], k: int) -> list[int]:
-list<Int> nodes(list<Node*> xs, Int k);
+list<Int> nodes(list<Node*> xs, std::int64_t k);
 
 // L36: def main() -> None:
 void main();

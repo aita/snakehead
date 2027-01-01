@@ -9,12 +9,12 @@ file functools_cache.impl.cpp functools_cache.py
 34 9 return n if n < 2 else fib(n - 1) + fib(n - 2)
 f 30 44 7 fib
 51 7 @cache
-f 89 97 7 fib
-122 12 @lru_cache(maxsize=2)
-126 14 print("small", x, y, z)
-128 15 return f"{x}{y}{z}"
-f 123 130 12 small
-137 12 @lru_cache(maxsize=2)
+f 89 96 7 fib
+121 12 @lru_cache(maxsize=2)
+125 14 print("small", x, y, z)
+127 15 return f"{x}{y}{z}"
+f 122 129 12 small
+136 12 @lru_cache(maxsize=2)
 f 186 194 12 small
 219 18 @functools.lru_cache
 223 20 print("say", s)

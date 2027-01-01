@@ -22,10 +22,10 @@ file math.impl.cpp ../../stdlib/math.py
 148 46 inf: Final = float("inf")
 file dynamic_math_floor.cppm dynamic_math_floor.py
 31 7 class Half:
-47 15 class Index:
-59 20 class Own:
-77 31 class Plain:
-89 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
+46 15 class Index:
+57 20 class Own:
+74 31 class Plain:
+85 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
 file dynamic_math_floor.impl.cpp dynamic_math_floor.py
 27 8 def __init__(self, v):
 29 9 self.v = v
@@ -85,12 +85,12 @@ f 140 255 42 main
 302 53 main()
 f 297 303 1 <module>
 307 4 import math
-g 380
-381 4 import math
-g 384
-385 4 import math
-g 399
-400 4 import math
+g 382
+383 4 import math
+g 386
+387 4 import math
+g 400
+401 4 import math
 g 412
 413 4 import math
 g 415

@@ -161,10 +161,10 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 59, Any);
 
-    static constinit const py::dyn::Site site_zz_1{"zz"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_zz_1{"zz"};
     // L59: c.zz
     Any tmp_1 = py::dyn::getattr(site_zz_1, py::box(dynamic_slots_followed::c));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(59);
+            SNK_CHECK(59); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

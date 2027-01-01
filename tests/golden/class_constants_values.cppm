@@ -34,10 +34,10 @@ struct Dog : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr std::int64_t legs = 4;
-    Int n{};
+    std::int64_t n{};
 
     // L17: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -83,7 +83,7 @@ struct Calls : Object {
 
     SNK_SMALL Int through();
 
-    Int make();
+    std::int64_t make();
 
     void trace_fields(py::Tracer&) const;
 };

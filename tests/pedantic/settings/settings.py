@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # pedantic_test: --cpython-diff-warnings=warn
 # pedantic_test: --cpython-diff-warnings=off --cpython-may-diff-warnings=warn --always-raises-warnings=error
-# warnings(...) in the project file: a tag's own mode there wins over --pedantic too, and the command line over it
+# [lints] of the project file: a tag's own mode there wins over --pedantic too, and the command line over it
 
 
 def depth(n: int) -> int:

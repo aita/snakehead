@@ -10,6 +10,7 @@
 // changes, so mypy takes it, and the items are what they were.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include <variant>
@@ -117,13 +118,13 @@ list<str> sounds(tuple_of<Animal*> pack);
 SNK_SMALL str first(std::pair<Animal*, Any> pair);
 
 // L58: def ints(t: tuple[int | str, ...]) -> int:
-Int ints(tuple_of<std::variant<Int, str>> t);
+std::int64_t ints(tuple_of<std::variant<Int, str>> t);
 
 // L62: def some(t: tuple[int | None, ...] | None) -> int:
-Int some(Optional<tuple_of<Optional<Int>>> t);
+std::int64_t some(Optional<tuple_of<Optional<Int>>> t);
 
 // L71: def wide(n: int) -> tuple[object, ...]:
-SNK_SMALL tuple_of<Any> wide(Int n);
+SNK_SMALL tuple_of<Any> wide(std::int64_t n);
 
 // L76: def made() -> tuple[int, int]:
 SNK_SMALL std::pair<Int, Int> made();

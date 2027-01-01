@@ -116,7 +116,7 @@ struct S : Object {
     Any x{};
 
     // L34: def __init__(self, x):
-    SNK_SMALL void init_(Any x);
+    SNK_SMALL void init_(Int x);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -139,13 +139,13 @@ inline constexpr py::TypeTable S_table_{reflect_pool_, S_members_, S_by_name_, 1
 
 inline Any snk_u_Zudyncls_PZd_kind{};
 inline Any snk_u_Zudyncls_SZd_ZuZuslots_Zu{};
-inline Any p{};
 inline Any xs{};
 inline bool snk_h_set_xs{};
 inline Int turn{};
 inline bool snk_h_set_turn{};
 inline Any o{};
 inline bool snk_h_set_o{};
+inline P* p{};
 inline Int i{};
 inline bool snk_h_set_i{};
 
@@ -231,10 +231,10 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, snk_u_Zudyncls_PZd_kind);
     py::trace(tracer, snk_u_Zudyncls_SZd_ZuZuslots_Zu);
-    py::trace(tracer, p);
     py::trace(tracer, xs);
     py::trace(tracer, turn);
     py::trace(tracer, o);
+    py::trace(tracer, p);
     py::trace(tracer, i);
 }
 

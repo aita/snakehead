@@ -712,37 +712,35 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void R::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void R::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(R, "R", "__main__");
+const py::GcType R::gc_type{sizeof(R), nullptr, nullptr, false, 0, &R::descriptor};
+const py::Descriptor R::descriptor{"R", nullptr, &R::gc_type, "__main__",
+        py::type_id("__main__", "R"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<R>};
 
 void Reader::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->s);
     py::trace(t, this->two);
     py::trace(t, this->at);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Reader, "Reader", "__main__");
 
-void H::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void H::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(H, "H", "__main__");
+const py::GcType H::gc_type{sizeof(H), nullptr, nullptr, false, 0, &H::descriptor};
+const py::Descriptor H::descriptor{"H", nullptr, &H::gc_type, "__main__",
+        py::type_id("__main__", "H"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<H>};
 
 void K::trace_fields(py::Tracer& t) const
 {
     H::trace_fields(t);
 }
 
-const py::GcType K::gc_type{sizeof(K), &py::trace_object<K>, H::gc_type.finalize, false, 0,
-        &K::descriptor};
+const py::GcType K::gc_type{sizeof(K), nullptr, H::gc_type.finalize, false, 0, &K::descriptor};
 const py::Descriptor K::descriptor{"K", &H::descriptor, &K::gc_type, "__main__",
         py::type_id("__main__", "K"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<K>, 1, py::ancestors<H>};
@@ -761,8 +759,7 @@ static const py::dyn::Field snk_dyn_R_attrs_[] = {
         &dynamic_struct_known::snk_u_Zudyncls_RZd_F},
 };
 static const py::dyn::ClassTable snk_dyn_R_{&R::descriptor, nullptr, 0, snk_dyn_R_methods_, 1,
-        snk_dyn_R_attrs_, 1, [](Object* o) -> Any* { return &static_cast<R*>(o)->dyn_attrs_; },
-        nullptr, 0,
+        snk_dyn_R_attrs_, 1, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<R>())); }, "R", 0, nullptr, 0,
         &py::dyn::clone_object<R>};
@@ -815,9 +812,7 @@ static const py::dyn::Field snk_dyn_Reader_attrs_[] = {
 };
 static const py::dyn::Param snk_dyn_Reader_init_[] = {{"big", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Reader_{&Reader::descriptor, snk_dyn_Reader_fields_, 3,
-        snk_dyn_Reader_methods_, 4, snk_dyn_Reader_attrs_, 1,
-        [](Object* o) -> Any* { return &static_cast<Reader*>(o)->dyn_attrs_; },
-        snk_dyn_Reader_init_, 1,
+        snk_dyn_Reader_methods_, 4, snk_dyn_Reader_attrs_, 1, nullptr, snk_dyn_Reader_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_bool(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Reader>(), a0_))); },
@@ -850,8 +845,7 @@ static const py::dyn::Field snk_dyn_H_attrs_[] = {
         &dynamic_struct_known::snk_u_Zudyncls_HZd_FMT},
 };
 static const py::dyn::ClassTable snk_dyn_H_{&H::descriptor, nullptr, 0, snk_dyn_H_methods_, 4,
-        snk_dyn_H_attrs_, 1, [](Object* o) -> Any* { return &static_cast<H*>(o)->dyn_attrs_; },
-        nullptr, 0,
+        snk_dyn_H_attrs_, 1, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<H>())); }, "H", 0, nullptr, 0,
         &py::dyn::clone_object<H>, false, &py::dyn::class_itself<H>};

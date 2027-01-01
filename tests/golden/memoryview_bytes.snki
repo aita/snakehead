@@ -13,4 +13,4 @@ def ended() -> None: may raise TypeError, ValueError, ZeroDivisionError, IndexEr
 def main() -> None: may raise TypeError, ValueError, ZeroDivisionError, IndexError, Exception, KeyboardInterrupt, RecursionError, UnicodeEncodeError, NotImplementedError, KeyError, UnicodeDecodeError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
 def $start() -> None: may raise RecursionError, TypeError, ValueError, ZeroDivisionError, IndexError, Exception, KeyboardInterrupt, UnicodeEncodeError, NotImplementedError, KeyError, UnicodeDecodeError; may allocate
-cpp-interface a102d9e6d188d0b9ec71e50b265eea2f
+cpp-interface b986e795d9e7aaff7c4b451397b5a7a6

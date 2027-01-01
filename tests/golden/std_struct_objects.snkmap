@@ -374,10 +374,10 @@ g 1503
 1504 115 _AS_INT = 0  # its __index__()
 file std_struct_objects.cppm std_struct_objects.py
 28 8 class I:
-44 16 class F:
-56 21 class B:
-68 26 class Raises:
-80 74 class Grow:
+43 16 class F:
+54 21 class B:
+65 26 class Raises:
+76 74 class Grow:
 file std_struct_objects.impl.cpp std_struct_objects.py
 29 9 def __init__(self, v):
 31 10 self.v = v
@@ -489,17 +489,17 @@ f 557 610 102 made_again
 623 113 made_again()
 f 614 624 1 <module>
 628 5 import struct
-g 695
-696 5 import struct
-g 698
-699 5 import struct
-g 712
-713 5 import struct
-g 724
-725 5 import struct
-g 736
-737 5 import struct
-g 754
-755 5 import struct
-g 757
-758 5 import struct
+g 693
+694 5 import struct
+g 696
+697 5 import struct
+g 709
+710 5 import struct
+g 721
+722 5 import struct
+g 733
+734 5 import struct
+g 750
+751 5 import struct
+g 753
+754 5 import struct

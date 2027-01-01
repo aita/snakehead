@@ -910,11 +910,12 @@ void HTTPDefaultErrorHandler::http_error_default(Any req, Any fp, Any code, Any 
     SNK_LIB_FRAME(void);
 
     static constinit const py::dyn::Site site_full_url_1{"full_url"};
-            SNK_ROOTS_IN(py::ctx(), req, fp, code, msg, hdrs, (str) tmp_1, (Int) tmp_2);
+            SNK_ROOTS_IN(py::ctx(), req, fp, code, msg, hdrs, (str) tmp_1, (Int) tmp_3);
     // L526: raise HTTPError(req.full_url, code, msg, hdrs, fp)
     str tmp_1 = py::dyn::attr_as<str>(site_full_url_1, req);  SNK_KEEP(tmp_1); SNK_CHECK(526);
-    Int tmp_2 = py::dyn::to_int(code);  SNK_KEEP(tmp_2); SNK_CHECK(526);
-    SNK_RAISE(py::init_rooted(py::make<::snk::urllib::error::HTTPError>(), tmp_1, tmp_2, msg, hdrs,
+    Any tmp_2 = py::box(py::dyn::index_value(code));  SNK_CHECK(526);
+    Int tmp_3 = py::dyn::to_int(tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(526);
+    SNK_RAISE(py::init_rooted(py::make<::snk::urllib::error::HTTPError>(), tmp_1, tmp_3, msg, hdrs,
             fp), 526);
 }
 
@@ -936,9 +937,9 @@ Any HTTPRedirectHandler::redirect_request(Any req, Any fp, Any code, Any msg, An
     Any k = py::dyn::unbound();
     Any v = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), req, fp, code, msg, headers, newurl, m, newheaders, k, v,
-                    (str) tmp_12, (Int) tmp_13, (Any) item567_12, (py::dyn::Loop) loop_1,
-                    (py::shadow::ErasedWide) held, (Any) tmp_16, (str) tmp_18, (Any) data,
-                    (Any) tmp_19, (Any) method);
+                    (str) tmp_12, (Int) tmp_14, (Any) item567_12, (py::dyn::Loop) loop_1,
+                    (py::shadow::ErasedWide) held, (Any) tmp_17, (str) tmp_19, (Any) data,
+                    (Any) tmp_20, (Any) method);
     m = py::dyn::callmethod(site_get_method_1, req, {});  SNK_KEEP(m); SNK_CHECK(551);
     // L552: if not ((code in (301, 302, 303, 307, 308) and m in ("GET", "HEAD")) or (code in (301,
     //         302, 303) and m == "POST")):
@@ -993,8 +994,9 @@ Any HTTPRedirectHandler::redirect_request(Any req, Any fp, Any code, Any msg, An
     if (!or_3) {
         // L553: raise HTTPError(req.full_url, code, msg, headers, fp)
         str tmp_12 = py::dyn::attr_as<str>(site_full_url_1, req);  SNK_KEEP(tmp_12); SNK_CHECK(553);
-        Int tmp_13 = py::dyn::to_int(code);  SNK_KEEP(tmp_13); SNK_CHECK(553);
-        SNK_RAISE(py::init_rooted(py::make<::snk::urllib::error::HTTPError>(), tmp_12, tmp_13, msg,
+        Any tmp_13 = py::box(py::dyn::index_value(code));  SNK_CHECK(553);
+        Int tmp_14 = py::dyn::to_int(tmp_13);  SNK_KEEP(tmp_14); SNK_CHECK(553);
+        SNK_RAISE(py::init_rooted(py::make<::snk::urllib::error::HTTPError>(), tmp_12, tmp_14, msg,
                 headers, fp), 553);
     }
 
@@ -1006,9 +1008,9 @@ Any HTTPRedirectHandler::redirect_request(Any req, Any fp, Any code, Any msg, An
     // L567: for k, v in req.headers.items():
     //           if k.lower() not in ("content-length", "content-type"):
     //               newheaders[k] = v
-    Any tmp_14 = py::dyn::getattr(site_headers_1, req);  SNK_CHECK(567);
-    Any tmp_15 = py::dyn::callmethod(site_items_1, tmp_14, {});  SNK_CHECK(567);
-    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_15);  SNK_KEEP(loop_1); SNK_CHECK(567);
+    Any tmp_15 = py::dyn::getattr(site_headers_1, req);  SNK_CHECK(567);
+    Any tmp_16 = py::dyn::callmethod(site_items_1, tmp_15, {});  SNK_CHECK(567);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_16);  SNK_KEEP(loop_1); SNK_CHECK(567);
     while (loop_1.next(item567_12)) {  SNK_KEEP(item567_12);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item567_12, 2));  SNK_KEEP(held);
         auto& [_dyn_k_567_8, _dyn_v_567_8] = held;  SNK_CHECK(567);
@@ -1016,24 +1018,24 @@ Any HTTPRedirectHandler::redirect_request(Any req, Any fp, Any code, Any msg, An
         v = _dyn_v_567_8;  SNK_KEEP(v);
         // L568: if k.lower() not in ("content-length", "content-type"):
         //           newheaders[k] = v
-        Any tmp_16 = py::dyn::callmethod(site_lower_1, k, {});  SNK_KEEP(tmp_16); SNK_CHECK(568);
-        bool tmp_17 = py::dyn::is_not_in(tmp_16,
+        Any tmp_17 = py::dyn::callmethod(site_lower_1, k, {});  SNK_KEEP(tmp_17); SNK_CHECK(568);
+        bool tmp_18 = py::dyn::is_not_in(tmp_17,
                 py::box(std::pair<Any, Any>{py::box(str("content-length")),
-                py::box(str("content-type"))}));  SNK_DROP(tmp_16); SNK_CHECK(568);
-        if (tmp_17) {
+                py::box(str("content-type"))}));  SNK_DROP(tmp_17); SNK_CHECK(568);
+        if (tmp_18) {
             py::dyn::setitem(newheaders, k, v);  SNK_CHECK(569);
         }
     }
             SNK_DROP(loop_1, item567_12); SNK_CHECK(567);
     // L570: return Request(newurl, None, newheaders, req.origin_req_host, True, "HEAD" if m ==
     //         "HEAD" else "GET")
-    str tmp_18 = py::dyn::to_str(newurl);  SNK_KEEP(tmp_18); SNK_CHECK(570);
+    str tmp_19 = py::dyn::to_str(newurl);  SNK_KEEP(tmp_19); SNK_CHECK(570);
     Any data = Any();  SNK_KEEP(data);
-    Any tmp_19 = py::dyn::getattr(site_origin_req_host_1, req);  SNK_KEEP(tmp_19); SNK_CHECK(570);
-    bool tmp_20 = py::dyn::eq(m, py::box(str("HEAD")));  SNK_CHECK(570);
-    Any method = py::box(tmp_20 ? str("HEAD") : str("GET"));  SNK_KEEP(method);
-    Request* request_1 = py::init_rooted(py::make<Request>(), tmp_18, data, newheaders, tmp_19,
-            true, method);  SNK_DROP(data, method, tmp_18, tmp_19); SNK_CHECK(570);
+    Any tmp_20 = py::dyn::getattr(site_origin_req_host_1, req);  SNK_KEEP(tmp_20); SNK_CHECK(570);
+    bool tmp_21 = py::dyn::eq(m, py::box(str("HEAD")));  SNK_CHECK(570);
+    Any method = py::box(tmp_21 ? str("HEAD") : str("GET"));  SNK_KEEP(method);
+    Request* request_1 = py::init_rooted(py::make<Request>(), tmp_19, data, newheaders, tmp_20,
+            true, method);  SNK_DROP(data, method, tmp_19, tmp_20); SNK_CHECK(570);
     return py::box(request_1);
 }
 
@@ -1075,11 +1077,11 @@ Any HTTPRedirectHandler::http_error_302(Any req, Any fp, Any code, Any msg, Any 
     Any visited = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, req, fp, code, msg, headers, newurl, parts, end, new_,
                     visited, (str) tmp_3, (::snk::urllib::parse::ParseResult*) urlparse_1,
-                    (Any) tmp_4, (Any) tmp_6, (Any) tmp_8, (Any) tmp_10, (str) tmp_12, (Int) tmp_13,
-                    (str) tmp_14, (str) tmp_15, (Any) tmp_16, (Any) tmp_20, (Any) tmp_22,
-                    (Int) tmp_24, (Any) tmp_25, (Any) tmp_26, (str) tmp_28, (Any) tmp_29,
-                    (Any) tmp_32, (Any) tmp_33, (str) tmp_36, (Int) tmp_37, (Any) tmp_39,
-                    (Any) tmp_40, (Any) tmp_43, (Any) snk_u);
+                    (Any) tmp_4, (Any) tmp_6, (Any) tmp_8, (Any) tmp_10, (str) tmp_12, (Int) tmp_14,
+                    (str) tmp_15, (str) tmp_16, (Any) tmp_17, (Any) tmp_21, (Any) tmp_23,
+                    (Int) tmp_25, (Any) tmp_26, (Any) tmp_27, (str) tmp_29, (Any) tmp_30,
+                    (Any) tmp_33, (Any) tmp_34, (str) tmp_37, (Int) tmp_39, (Any) tmp_41,
+                    (Any) tmp_42, (Any) tmp_45, (Any) snk_u);
     // L579: if "location" in headers:
     //           newurl = headers["location"]
     //       elif "uri" in headers:
@@ -1130,14 +1132,15 @@ Any HTTPRedirectHandler::http_error_302(Any req, Any fp, Any code, Any msg, Any 
                     // L592: raise HTTPError(newurl, code, "%s - Redirection to url '%s' is not
                     //         allowed" % (msg, newurl), headers, fp)
                     str tmp_12 = py::dyn::to_str(newurl);  SNK_KEEP(tmp_12); SNK_CHECK(592);
-                    Int tmp_13 = py::dyn::to_int(code);  SNK_KEEP(tmp_13); SNK_CHECK(592);
-                    str tmp_14 = py::dyn::as_str(py::dyn::str_text(msg));
-                            SNK_KEEP(tmp_14); SNK_CHECK(592);
-                    str tmp_15 = py::dyn::as_str(py::dyn::str_text(newurl));
+                    Any tmp_13 = py::box(py::dyn::index_value(code));  SNK_CHECK(592);
+                    Int tmp_14 = py::dyn::to_int(tmp_13);  SNK_KEEP(tmp_14); SNK_CHECK(592);
+                    str tmp_15 = py::dyn::as_str(py::dyn::str_text(msg));
                             SNK_KEEP(tmp_15); SNK_CHECK(592);
+                    str tmp_16 = py::dyn::as_str(py::dyn::str_text(newurl));
+                            SNK_KEEP(tmp_16); SNK_CHECK(592);
                     SNK_RAISE(py::init_rooted(py::make<::snk::urllib::error::HTTPError>(), tmp_12,
-                            tmp_13,
-                            py::box(py::format(tmp_14, " - Redirection to url '", tmp_15,
+                            tmp_14,
+                            py::box(py::format(tmp_15, " - Redirection to url '", tmp_16,
                             "' is not allowed")), headers, fp), 592);
                 }
             }
@@ -1147,46 +1150,46 @@ Any HTTPRedirectHandler::http_error_302(Any req, Any fp, Any code, Any msg, Any 
     // L594: if not parts.path and parts.netloc:
     //           end = newurl.index(parts.netloc) + len(parts.netloc)
     //           newurl = newurl[:end] + "/" + newurl[end:]
-    Any tmp_16 = py::dyn::getattr(site_path_1, parts);  SNK_KEEP(tmp_16); SNK_CHECK(594);
-    bool tmp_17 = py::dyn::truth(tmp_16);  SNK_CHECK(594);
-    if (!tmp_17) {
-        Any tmp_18 = py::dyn::getattr(site_netloc_1, parts);  SNK_CHECK(594);
-        bool tmp_19 = py::dyn::truth(tmp_18);  SNK_CHECK(594);
-        if (tmp_19) {
+    Any tmp_17 = py::dyn::getattr(site_path_1, parts);  SNK_KEEP(tmp_17); SNK_CHECK(594);
+    bool tmp_18 = py::dyn::truth(tmp_17);  SNK_CHECK(594);
+    if (!tmp_18) {
+        Any tmp_19 = py::dyn::getattr(site_netloc_1, parts);  SNK_CHECK(594);
+        bool tmp_20 = py::dyn::truth(tmp_19);  SNK_CHECK(594);
+        if (tmp_20) {
             // L595: end = newurl.index(parts.netloc) + len(parts.netloc)
-            Any tmp_20 = py::dyn::method_there(site_index_1, newurl);
-                    SNK_KEEP(tmp_20); SNK_CHECK(595);
-            Any tmp_21 = py::dyn::getattr(site_netloc_2, parts);  SNK_CHECK(595);
-            Any tmp_22 = py::dyn::callmethod(site_index_2, tmp_20, {tmp_21});
-                    SNK_KEEP(tmp_22); SNK_DROP(tmp_20); SNK_CHECK(595);
-            Any tmp_23 = py::dyn::getattr(site_netloc_3, parts);  SNK_CHECK(595);
-            Int tmp_24 = py::dyn::len(tmp_23);  SNK_KEEP(tmp_24); SNK_CHECK(595);
-            end = py::dyn::add(tmp_22, py::box(tmp_24));
-                    SNK_KEEP(end); SNK_DROP(tmp_22); SNK_CHECK(595);
+            Any tmp_21 = py::dyn::method_there(site_index_1, newurl);
+                    SNK_KEEP(tmp_21); SNK_CHECK(595);
+            Any tmp_22 = py::dyn::getattr(site_netloc_2, parts);  SNK_CHECK(595);
+            Any tmp_23 = py::dyn::callmethod(site_index_2, tmp_21, {tmp_22});
+                    SNK_KEEP(tmp_23); SNK_DROP(tmp_21); SNK_CHECK(595);
+            Any tmp_24 = py::dyn::getattr(site_netloc_3, parts);  SNK_CHECK(595);
+            Int tmp_25 = py::dyn::len(tmp_24);  SNK_KEEP(tmp_25); SNK_CHECK(595);
+            end = py::dyn::add(tmp_23, py::box(tmp_25));
+                    SNK_KEEP(end); SNK_DROP(tmp_23); SNK_CHECK(595);
             // L596: newurl = newurl[:end] + "/" + newurl[end:]
-            Any tmp_25 = py::dyn::getslice(newurl, Any(), end, Any());
-                    SNK_KEEP(tmp_25); SNK_CHECK(596);
-            Any tmp_26 = py::dyn::add(tmp_25, py::box(str("/")));
-                    SNK_KEEP(tmp_26); SNK_DROP(tmp_25); SNK_CHECK(596);
-            Any tmp_27 = py::dyn::getslice(newurl, end, Any(), Any());  SNK_CHECK(596);
-            newurl = py::dyn::add(tmp_26, tmp_27);
-                    SNK_KEEP(newurl); SNK_DROP(tmp_26); SNK_CHECK(596);
+            Any tmp_26 = py::dyn::getslice(newurl, Any(), end, Any());
+                    SNK_KEEP(tmp_26); SNK_CHECK(596);
+            Any tmp_27 = py::dyn::add(tmp_26, py::box(str("/")));
+                    SNK_KEEP(tmp_27); SNK_DROP(tmp_26); SNK_CHECK(596);
+            Any tmp_28 = py::dyn::getslice(newurl, end, Any(), Any());  SNK_CHECK(596);
+            newurl = py::dyn::add(tmp_27, tmp_28);
+                    SNK_KEEP(newurl); SNK_DROP(tmp_27); SNK_CHECK(596);
         }
     }
 
     // L601: newurl = quote(str(newurl), "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~", "iso-8859-1")
-    str tmp_28 = py::dyn::as_str(py::dyn::str_text(newurl));  SNK_KEEP(tmp_28); SNK_CHECK(601);
+    str tmp_29 = py::dyn::as_str(py::dyn::str_text(newurl));  SNK_KEEP(tmp_29); SNK_CHECK(601);
     str quote_1 = ::snk::urllib::parse::quote(
-            std::variant<bytes, str>{std::in_place_index<1>, tmp_28},
+            std::variant<bytes, str>{std::in_place_index<1>, tmp_29},
             "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~", Optional<str>{py::some, "iso-8859-1"},
             Optional<str>{py::nothing});
-            SNK_DROP(tmp_16, tmp_28, tmp_3, tmp_4, urlparse_1); SNK_CHECK(601);
+            SNK_DROP(tmp_17, tmp_29, tmp_3, tmp_4, urlparse_1); SNK_CHECK(601);
     newurl = py::box(quote_1);  SNK_KEEP(newurl);
     // L602: newurl = urljoin(str(req.full_url), newurl)
-    Any tmp_29 = py::dyn::getattr(site_full_url_1, req);  SNK_KEEP(tmp_29); SNK_CHECK(602);
-    str tmp_30 = py::dyn::as_str(py::dyn::str_text(tmp_29));  SNK_DROP(tmp_29); SNK_CHECK(602);
-    str tmp_31 = py::dyn::to_str(newurl);  SNK_CHECK(602);
-    str urljoin_1 = ::snk::urllib::parse::urljoin(tmp_30, tmp_31, true);  SNK_CHECK(602);
+    Any tmp_30 = py::dyn::getattr(site_full_url_1, req);  SNK_KEEP(tmp_30); SNK_CHECK(602);
+    str tmp_31 = py::dyn::as_str(py::dyn::str_text(tmp_30));  SNK_DROP(tmp_30); SNK_CHECK(602);
+    str tmp_32 = py::dyn::to_str(newurl);  SNK_CHECK(602);
+    str urljoin_1 = ::snk::urllib::parse::urljoin(tmp_31, tmp_32, true);  SNK_CHECK(602);
     newurl = py::box(urljoin_1);  SNK_KEEP(newurl);
 
     new_ = redirect_request(req, fp, code, msg, headers, newurl);  SNK_KEEP(new_); SNK_CHECK(607);
@@ -1204,53 +1207,54 @@ Any HTTPRedirectHandler::http_error_302(Any req, Any fp, Any code, Any msg, Any 
     //           visited = {}
     //           req.redirect_dict = visited
     //           new.redirect_dict = visited
-    Any tmp_32 = py::dyn::getattr(site_redirect_dict_1, req);  SNK_KEEP(tmp_32); SNK_CHECK(613);
-    if (!tmp_32.is_none()) {
+    Any tmp_33 = py::dyn::getattr(site_redirect_dict_1, req);  SNK_KEEP(tmp_33); SNK_CHECK(613);
+    if (!tmp_33.is_none()) {
         visited = py::dyn::getattr(site_redirect_dict_2, req);  SNK_KEEP(visited); SNK_CHECK(614);
         py::dyn::setattr(site_redirect_dict_3, new_, visited);  SNK_CHECK(615);
         // L616: if visited.get(newurl, 0) >= self.max_repeats or len(visited) >=
         //         self.max_redirections:
         //           raise HTTPError(req.full_url, code, self.inf_msg + msg, headers, fp)
-        Any tmp_33 = py::dyn::callmethod(site_get_1, visited, {newurl, py::box(Int(0))});
-                SNK_KEEP(tmp_33); SNK_CHECK(616);
-        bool tmp_34 = py::dyn::ge(tmp_33, py::box(Int(4)));  SNK_DROP(tmp_33); SNK_CHECK(616);
-        bool or_1 = tmp_34;
+        Any tmp_34 = py::dyn::callmethod(site_get_1, visited, {newurl, py::box(Int(0))});
+                SNK_KEEP(tmp_34); SNK_CHECK(616);
+        bool tmp_35 = py::dyn::ge(tmp_34, py::box(Int(4)));  SNK_DROP(tmp_34); SNK_CHECK(616);
+        bool or_1 = tmp_35;
         if (!or_1) {
-            Int tmp_35 = py::dyn::len(visited);  SNK_CHECK(616);
-            or_1 = tmp_35 >= 10;
+            Int tmp_36 = py::dyn::len(visited);  SNK_CHECK(616);
+            or_1 = tmp_36 >= 10;
         }
         if (or_1) {
             // L617: raise HTTPError(req.full_url, code, self.inf_msg + msg, headers, fp)
-            str tmp_36 = py::dyn::attr_as<str>(site_full_url_2, req);
-                    SNK_KEEP(tmp_36); SNK_CHECK(617);
-            Int tmp_37 = py::dyn::to_int(code);  SNK_KEEP(tmp_37); SNK_CHECK(617);
-            Any tmp_38 = py::dyn::getattr(site_inf_msg_1, py::box(this));  SNK_CHECK(617);
-            Any tmp_39 = py::dyn::add(tmp_38, msg);  SNK_KEEP(tmp_39); SNK_CHECK(617);
-            SNK_RAISE(py::init_rooted(py::make<::snk::urllib::error::HTTPError>(), tmp_36, tmp_37,
-                    tmp_39, headers, fp), 617);
+            str tmp_37 = py::dyn::attr_as<str>(site_full_url_2, req);
+                    SNK_KEEP(tmp_37); SNK_CHECK(617);
+            Any tmp_38 = py::box(py::dyn::index_value(code));  SNK_CHECK(617);
+            Int tmp_39 = py::dyn::to_int(tmp_38);  SNK_KEEP(tmp_39); SNK_CHECK(617);
+            Any tmp_40 = py::dyn::getattr(site_inf_msg_1, py::box(this));  SNK_CHECK(617);
+            Any tmp_41 = py::dyn::add(tmp_40, msg);  SNK_KEEP(tmp_41); SNK_CHECK(617);
+            SNK_RAISE(py::init_rooted(py::make<::snk::urllib::error::HTTPError>(), tmp_37, tmp_39,
+                    tmp_41, headers, fp), 617);
         }
     } else {
         visited = py::dyn::empty_dict();  SNK_KEEP(visited); SNK_CHECK(619);
         py::dyn::setattr(site_redirect_dict_4, req, visited);  SNK_CHECK(620);
         py::dyn::setattr(site_redirect_dict_5, new_, visited);  SNK_CHECK(621);
     }
-            SNK_DROP(tmp_32);
+            SNK_DROP(tmp_33);
     // L622: visited[newurl] = visited.get(newurl, 0) + 1
-    Any tmp_40 = py::dyn::callmethod(site_get_2, visited, {newurl, py::box(Int(0))});
-            SNK_KEEP(tmp_40); SNK_CHECK(622);
-    Any tmp_41 = py::dyn::add(tmp_40, py::box(Int(1)));  SNK_DROP(tmp_40); SNK_CHECK(622);
-    py::dyn::setitem(visited, newurl, tmp_41);  SNK_CHECK(622);
+    Any tmp_42 = py::dyn::callmethod(site_get_2, visited, {newurl, py::box(Int(0))});
+            SNK_KEEP(tmp_42); SNK_CHECK(622);
+    Any tmp_43 = py::dyn::add(tmp_42, py::box(Int(1)));  SNK_DROP(tmp_42); SNK_CHECK(622);
+    py::dyn::setitem(visited, newurl, tmp_43);  SNK_CHECK(622);
 
     py::dyn::callmethod(site_read_1, fp, {});  SNK_CHECK(626);
     py::dyn::callmethod(site_close_1, fp, {});  SNK_CHECK(627);
 
     // L629: return self.parent.open(new, None, req.timeout)
-    Any tmp_42 = py::dyn::getattr(site_parent_1, py::box(this));  SNK_CHECK(629);
-    Any tmp_43 = py::dyn::method_there(site_open_1, tmp_42);  SNK_KEEP(tmp_43); SNK_CHECK(629);
+    Any tmp_44 = py::dyn::getattr(site_parent_1, py::box(this));  SNK_CHECK(629);
+    Any tmp_45 = py::dyn::method_there(site_open_1, tmp_44);  SNK_KEEP(tmp_45); SNK_CHECK(629);
     Any snk_u = Any();  SNK_KEEP(snk_u);
-    Any tmp_44 = py::dyn::getattr(site_timeout_1, req);  SNK_CHECK(629);
-    Any tmp_45 = py::dyn::callmethod(site_open_2, tmp_43, {new_, snk_u, tmp_44});  SNK_CHECK(629);
-    return tmp_45;
+    Any tmp_46 = py::dyn::getattr(site_timeout_1, req);  SNK_CHECK(629);
+    Any tmp_47 = py::dyn::callmethod(site_open_2, tmp_45, {new_, snk_u, tmp_46});  SNK_CHECK(629);
+    return tmp_47;
 }
 
 // L631: def http_error_301(self, req, fp, code, msg, headers):
@@ -3041,9 +3045,9 @@ std::pair<str, Any> urlretrieve(str url, Any filename, Any reporthook, Any data)
             SNK_ROOTS_IN(py::ctx(), url, filename, reporthook, data, result, url_type, path, fp,
                     headers, fd, name, bs, size, read, blocknum, tfp, block, (Any) _splittype_1,
                     (std::pair<Any, Any>) values_1, (Any) tmp_1, (str) tmp_5,
-                    (std::pair<Int, str>) mkstemp_1, (Any) tmp_8, (str) tmp_9, (str) tmp_15,
-                    (::snk::io::BufferedWriter*) tmp_16,
-                    (::snk::io::BufferedWriter*) _dyn_as_169_33, (Int) tmp_19, (str) tmp_26);
+                    (std::pair<Int, str>) mkstemp_1, (Any) tmp_9, (str) tmp_10, (str) tmp_16,
+                    (::snk::io::BufferedWriter*) tmp_17,
+                    (::snk::io::BufferedWriter*) _dyn_as_169_33, (Int) tmp_20, (str) tmp_27);
     // L147: url_type, path = _splittype(url)
     Any _splittype_1 = request::_splittype(py::box(url));  SNK_KEEP(_splittype_1); SNK_CHECK(147);
     std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(_splittype_1, 2));
@@ -3091,36 +3095,37 @@ std::pair<str, Any> urlretrieve(str url, Any filename, Any reporthook, Any data)
             fd = values_2.first;  SNK_KEEP(fd);
             filename = values_2.second;  SNK_KEEP(filename);
             // L158: os.close(fd)
-            Int tmp_7 = py::dyn::to_int(fd);  SNK_CHECK(158);
-            ::snk::os::close(tmp_7);  SNK_CHECK(158);
+            Any tmp_7 = py::box(py::dyn::index_value(fd));  SNK_CHECK(158);
+            Int tmp_8 = py::dyn::to_int(tmp_7);  SNK_CHECK(158);
+            ::snk::os::close(tmp_8);  SNK_CHECK(158);
             py::dyn::callmethod(site_append_1, py::load_global(request::_url_tempfiles),
                     {filename});  SNK_CHECK(159);
         }
         // L160: name = os.fspath(filename)
-        Any tmp_8 = py::dyn::run(py::dyn::Op(49), "fspath", {filename});
-                SNK_KEEP(tmp_8); SNK_CHECK(160);
-        str tmp_9 = py::dyn::to_str(tmp_8);  SNK_KEEP(tmp_9); SNK_CHECK(160);
+        Any tmp_9 = py::dyn::run(py::dyn::Op(49), "fspath", {filename});
+                SNK_KEEP(tmp_9); SNK_CHECK(160);
+        str tmp_10 = py::dyn::to_str(tmp_9);  SNK_KEEP(tmp_10); SNK_CHECK(160);
         name =
                 py::box(::snk::snakehead_files::fspath(
                 std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-                tmp_9}));  SNK_KEEP(name);
+                tmp_10}));  SNK_KEEP(name);
         bs = py::box(Int(1024 * 8));  SNK_KEEP(bs);
         size = py::box(Int(-1));  SNK_KEEP(size);
         read = py::box(Int(0));  SNK_KEEP(read);
         blocknum = py::box(Int(0));  SNK_KEEP(blocknum);
         // L165: if "content-length" in headers:
         //           size = int(headers["Content-Length"])
-        bool tmp_10 = py::dyn::is_in(py::box(str("content-length")), headers);  SNK_CHECK(165);
-        if (tmp_10) {
+        bool tmp_11 = py::dyn::is_in(py::box(str("content-length")), headers);  SNK_CHECK(165);
+        if (tmp_11) {
             // L166: size = int(headers["Content-Length"])
-            Any tmp_11 = py::dyn::getitem(headers, py::box(str("Content-Length")));  SNK_CHECK(166);
-            Int tmp_12 = py::dyn::whole_of(tmp_11);  SNK_CHECK(166);
-            size = py::box(tmp_12);  SNK_KEEP(size);
+            Any tmp_12 = py::dyn::getitem(headers, py::box(str("Content-Length")));  SNK_CHECK(166);
+            Int tmp_13 = py::dyn::whole_of(tmp_12);  SNK_CHECK(166);
+            size = py::box(tmp_13);  SNK_KEEP(size);
         }
         // L167: if reporthook:
         //           reporthook(blocknum, bs, size)
-        bool tmp_13 = py::dyn::truth(reporthook);  SNK_CHECK(167);
-        if (tmp_13) {
+        bool tmp_14 = py::dyn::truth(reporthook);  SNK_CHECK(167);
+        if (tmp_14) {
             py::dyn::call(reporthook, {blocknum, bs, size});  SNK_CHECK(168);
         }
         // L169: with open(name, "wb") as tfp:
@@ -3133,45 +3138,45 @@ std::pair<str, Any> urlretrieve(str url, Any filename, Any reporthook, Any data)
         //               blocknum += 1
         //               if reporthook:
         //                   reporthook(blocknum, bs, size)
-        Any tmp_14 = py::dyn::run(py::dyn::Op(49), "fspath", {name});
-                SNK_DROP(tmp_1, tmp_8, tmp_9); SNK_CHECK(169);
-        str tmp_15 = py::dyn::to_str(tmp_14);  SNK_KEEP(tmp_15); SNK_CHECK(169);
+        Any tmp_15 = py::dyn::run(py::dyn::Op(49), "fspath", {name});
+                SNK_DROP(tmp_1, tmp_10, tmp_9); SNK_CHECK(169);
+        str tmp_16 = py::dyn::to_str(tmp_15);  SNK_KEEP(tmp_16); SNK_CHECK(169);
         std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
                 ::snk::io::BufferedWriter*, ::snk::io::FileIO*,
                 ::snk::io::TextIOWrapper*> open_1 =
                 ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
-                std::in_place_index<2>, tmp_15}, "wb", -1, Optional<str>{py::nothing},
+                std::in_place_index<2>, tmp_16}, "wb", -1, Optional<str>{py::nothing},
                 Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);
-                SNK_DROP(tmp_15); SNK_CHECK(169);
-        ::snk::io::BufferedWriter* tmp_16 =
+                SNK_DROP(tmp_16); SNK_CHECK(169);
+        ::snk::io::BufferedWriter* tmp_17 =
                 py::overload_member<2>(open_1, "open", "BufferedWriter",
                 "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-                SNK_KEEP(tmp_16); SNK_CHECK(169);
-        SNK_WITH(tmp_16, 169, ::snk::io::BufferedWriter* _dyn_as_169_33) {
+                SNK_KEEP(tmp_17); SNK_CHECK(169);
+        SNK_WITH(tmp_17, 169, ::snk::io::BufferedWriter* _dyn_as_169_33) {
                     SNK_KEEP(_dyn_as_169_33);
             tfp = py::box(_dyn_as_169_33);  SNK_KEEP(tfp);
             while (true) {
                 // L171: block = fp.read(bs)
-                Any tmp_17 = py::dyn::callmethod(site_read_1, fp, {bs});  SNK_CHECK(171);
-                block = tmp_17;  SNK_KEEP(block);
+                Any tmp_18 = py::dyn::callmethod(site_read_1, fp, {bs});  SNK_CHECK(171);
+                block = tmp_18;  SNK_KEEP(block);
                 // L172: if not block:
                 //           break
-                bool tmp_18 = py::dyn::truth(block);  SNK_CHECK(172);
-                if (!tmp_18) {
+                bool tmp_19 = py::dyn::truth(block);  SNK_CHECK(172);
+                if (!tmp_19) {
                     break;
                 }
                 // L174: read += len(block)
-                Int tmp_19 = py::dyn::len(block);  SNK_KEEP(tmp_19); SNK_CHECK(174);
-                Any tmp_20 = py::dyn::iadd(read, py::box(tmp_19));  SNK_CHECK(174);
-                read = tmp_20;  SNK_KEEP(read);
+                Int tmp_20 = py::dyn::len(block);  SNK_KEEP(tmp_20); SNK_CHECK(174);
+                Any tmp_21 = py::dyn::iadd(read, py::box(tmp_20));  SNK_CHECK(174);
+                read = tmp_21;  SNK_KEEP(read);
                 py::dyn::callmethod(site_write_1, tfp, {block});  SNK_CHECK(175);
                 // L176: blocknum += 1
-                Any tmp_21 = py::dyn::iadd(blocknum, py::box(Int(1)));  SNK_CHECK(176);
-                blocknum = tmp_21;  SNK_KEEP(blocknum);
+                Any tmp_22 = py::dyn::iadd(blocknum, py::box(Int(1)));  SNK_CHECK(176);
+                blocknum = tmp_22;  SNK_KEEP(blocknum);
                 // L177: if reporthook:
                 //           reporthook(blocknum, bs, size)
-                bool tmp_22 = py::dyn::truth(reporthook);  SNK_CHECK(177);
-                if (tmp_22) {
+                bool tmp_23 = py::dyn::truth(reporthook);  SNK_CHECK(177);
+                if (tmp_23) {
                     py::dyn::call(reporthook, {blocknum, bs, size});  SNK_CHECK(178);
                 }
             }
@@ -3184,23 +3189,23 @@ std::pair<str, Any> urlretrieve(str url, Any filename, Any reporthook, Any data)
     // L181: if size >= 0 and read < size:
     //           raise ContentTooShortError("retrieval incomplete: got only %i out of %i bytes" %
     //         (read, size), (name, headers))
-    bool tmp_23 = py::dyn::ge(size, py::box(Int(0)));  SNK_CHECK(181);
-    if (tmp_23) {
-        bool tmp_24 = py::dyn::lt(read, size);  SNK_CHECK(181);
-        if (tmp_24) {
+    bool tmp_24 = py::dyn::ge(size, py::box(Int(0)));  SNK_CHECK(181);
+    if (tmp_24) {
+        bool tmp_25 = py::dyn::lt(read, size);  SNK_CHECK(181);
+        if (tmp_25) {
             // L182: raise ContentTooShortError("retrieval incomplete: got only %i out of %i bytes"
             //         % (read, size), (name, headers))
-            Any tmp_25 =
+            Any tmp_26 =
                     py::dyn::mod(py::box(str("retrieval incomplete: got only %i out of %i bytes")),
                     py::box(std::pair<Any, Any>{read, size}));  SNK_CHECK(182);
-            str tmp_26 = py::dyn::to_str(tmp_25);  SNK_KEEP(tmp_26); SNK_CHECK(182);
+            str tmp_27 = py::dyn::to_str(tmp_26);  SNK_KEEP(tmp_27); SNK_CHECK(182);
             SNK_RAISE(py::init_rooted(py::make<::snk::urllib::error::ContentTooShortError>(),
-                    tmp_26, py::box(std::pair<Any, Any>{name, headers})), 182);
+                    tmp_27, py::box(std::pair<Any, Any>{name, headers})), 182);
         }
     }
     // L183: return name, headers
-    str tmp_27 = py::dyn::to_str(name);  SNK_CHECK(183);
-    return {tmp_27, headers};
+    str tmp_28 = py::dyn::to_str(name);  SNK_CHECK(183);
+    return {tmp_28, headers};
 }
 
 // L186: def urlcleanup() -> None:

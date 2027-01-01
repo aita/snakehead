@@ -445,14 +445,18 @@ template <class K, class V> str ChainMap<K, V>::repr_()
     py::Unrooted unrooted_;
     std::uint64_t text_room = 0;
     text_room = 0;
-    str text = "";  SNK_ROOTS_IN(py::ctx(), this, text, (dict<K, V>) m);
-    for (dict<K, V> m : this->maps) {  SNK_KEEP(m);
-        if (py::len(text) != 0) {
-            text = py::own::append(text, text_room, ", ");  SNK_KEEP(text);
+    str text = "";
+            SNK_ROOTS_IN(py::ctx(), this, text, (py::shadow::ErasedWide) held, (dict<K, V>) m);
+    {
+        auto&& held = this->maps;  SNK_KEEP(held);
+        for (dict<K, V> m : held) {  SNK_KEEP(m);
+            if (py::len(text) != 0) {
+                text = py::own::append(text, text_room, ", ");  SNK_KEEP(text);
+            }
+            // L1160: text += repr(m)
+            str tmp_1 = str(repr_text(m));  SNK_CHECK(1160);
+            text = py::own::append(text, text_room, tmp_1);  SNK_KEEP(text);
         }
-        // L1160: text += repr(m)
-        str tmp_1 = str(repr_text(m));  SNK_CHECK(1160);
-        text = py::own::append(text, text_room, tmp_1);  SNK_KEEP(text);
     }
     return py::format("ChainMap(", text, ")");
 }

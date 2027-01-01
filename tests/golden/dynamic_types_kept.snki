@@ -1,0 +1,36 @@
+snakehead-interface 1
+module dynamic_types_kept (dynamic_types_kept.py)
+imports _dyn_snakehead_complex
+def $ov200_clamp(low: int, x: int, high: int) -> int: may raise RecursionError; noalloc; escapes low, x, high
+def $ov250_clamp(low: float, x: float, high: float) -> float: may raise RecursionError; noalloc; escapes low, x, high
+def smaller[T, U](a: T, b: U) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes a, b
+def total(row: Any) -> float | int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, MemoryError, KeyboardInterrupt; may allocate; escapes row
+def $ov200_scaled(x: int, by: float, times: int) -> float: may raise OverflowError; noalloc
+def $ov250_scaled(x: int, by: int, times: int) -> int: may allocate
+def $ov300_scaled(x: float, by: int, times: int) -> float: may raise OverflowError; noalloc
+def same(t: Any) -> Any: noalloc; escapes t
+def grown(xs: list[int]) -> list[int]: may raise TypeError; may allocate; escapes xs
+class Box: heap
+  field w: int
+  field h: float
+  field cells: list[int]
+  def __init__(w: int, h: float) -> None: may raise RecursionError; may allocate; escapes w, h
+class Box$901: heap
+  field w: int
+  field h: int
+  field cells: list[int]
+  def __init__(w: int, h: float | int) -> None: may raise TypeError, AttributeError, RecursionError; may allocate; escapes w, h
+class Box$902: heap
+  field w: float
+  field h: float
+  field cells: list[float]
+  def __init__(w: float, h: float) -> None: may raise RecursionError; may allocate; escapes w, h
+class Box$903: heap
+  field w: bool
+  field h: float
+  field cells: list[int]
+  def __init__(w: bool, h: float) -> None: may raise RecursionError; may allocate; escapes w, h
+def in_turn(items: Any) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, MemoryError, KeyboardInterrupt; may allocate; escapes items
+def $init() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, MemoryError; may allocate
+def $start() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, MemoryError; may allocate
+cpp-interface ff563209335e5db5c5457c70d86646f5

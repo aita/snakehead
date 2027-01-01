@@ -661,7 +661,6 @@ void Template::trace_fields(py::Tracer& t) const
     py::trace(t, this->tokens);
     py::trace(t, this->pos);
     py::trace(t, this->root);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Template, "Template", "__main__");
@@ -712,8 +711,7 @@ static const py::dyn::Field snk_dyn_Template_attrs_[] = {
 };
 static const py::dyn::Param snk_dyn_Template_init_[] = {{"src", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Template_{&Template::descriptor, snk_dyn_Template_fields_,
-        3, snk_dyn_Template_methods_, 4, snk_dyn_Template_attrs_, 1,
-        [](Object* o) -> Any* { return &static_cast<Template*>(o)->dyn_attrs_; },
+        3, snk_dyn_Template_methods_, 4, snk_dyn_Template_attrs_, 1, nullptr,
         snk_dyn_Template_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         if (py::raised()) return Any();

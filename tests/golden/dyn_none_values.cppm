@@ -54,7 +54,6 @@ void show(Optional<Int> x);
 struct B : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L5: def bench(self):
     virtual void bench();
@@ -65,7 +64,7 @@ struct B : Object {
     // L11: def loop(self, n):
     bool loop(Int n);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L18: class S(B):

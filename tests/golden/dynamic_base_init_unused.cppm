@@ -31,7 +31,6 @@ struct Grid : Object {
     Int w{};
     Int h{};
     py::array<double> data{};
-    Any dyn_attrs_{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L8: def __init__(self, w, h):
@@ -76,7 +75,6 @@ struct Shape : Object {
     static const py::Descriptor descriptor;
     Int n{};
     str name{};
-    Any dyn_attrs_{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L58: def __init__(self, n):

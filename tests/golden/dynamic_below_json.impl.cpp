@@ -48,14 +48,13 @@ SNK_SMALL Any D::items()
 // L8: class D(dict):
 SNK_SMALL ::snk::_dyn_bases::DictObject* D::snk_h_new_1_DictObject_0()
 {
-    SNK_LIB_DEF(::snk::_dyn_bases::DictObject*);  SNK_ROOTS((D*) d_1);
+    SNK_LIB_DEF(::snk::_dyn_bases::DictObject*);
 
     // L8: class D(dict):
     //         def __len__(self): return 0
     //         def items(self): return [("own", 1)]
-
     D* d_1 = py::init_rooted(py::make<D>(), tuple_of<Any>(), dict<str, Any>());
-            SNK_KEEP(d_1); SNK_CHECK_GC(8);
+            SNK_CHECK(8); SNK_GC_WITH(d_1);
     return d_1;
 }
 
@@ -80,12 +79,12 @@ SNK_SMALL bool E::snk_u_ZuZubool_Zu()
 // L15: class E(dict):
 SNK_SMALL ::snk::_dyn_bases::DictObject* E::snk_h_new_1_DictObject_0()
 {
-    SNK_LIB_DEF(::snk::_dyn_bases::DictObject*);  SNK_ROOTS((E*) e_1);
+    SNK_LIB_DEF(::snk::_dyn_bases::DictObject*);
 
     // L15: class E(dict):
     //          def __bool__(self): return False
     E* e_1 = py::init_rooted(py::make<E>(), tuple_of<Any>(), dict<str, Any>());
-            SNK_KEEP(e_1); SNK_CHECK_GC(15);
+            SNK_CHECK(15); SNK_GC_WITH(e_1);
     return e_1;
 }
 
@@ -100,12 +99,12 @@ SNK_SMALL Any G::snk_u_ZuZugetitem_Zu(Any k)
 // L17: class G(dict):
 SNK_SMALL ::snk::_dyn_bases::DictObject* G::snk_h_new_1_DictObject_0()
 {
-    SNK_LIB_DEF(::snk::_dyn_bases::DictObject*);  SNK_ROOTS((G*) g_1);
+    SNK_LIB_DEF(::snk::_dyn_bases::DictObject*);
 
     // L17: class G(dict):
     //          def __getitem__(self, k): return "g"
     G* g_1 = py::init_rooted(py::make<G>(), tuple_of<Any>(), dict<str, Any>());
-            SNK_KEEP(g_1); SNK_CHECK_GC(17);
+            SNK_CHECK(17); SNK_GC_WITH(g_1);
     return g_1;
 }
 
@@ -229,7 +228,7 @@ void snk_h_top()
                     (Any) object_dict_4, (Any) held29_4, (Any) tmp_25, (Any) tmp_26,
                     (Any) object_dict_5, (Any) held29_5, (Any) object_dict_6, (Any) tmp_27,
                     (Any) tmp_28, (Any) held30, (Any) held30_2, (Any) object_dict_7, (str) tmp_29);
-    ::snk::_dyn_bases::snk_h_init();  SNK_GC();
+    ::snk::_dyn_bases::snk_h_init();  SNK_CHECK_GC(3);
     ::snk::io::snk_h_init();
     ::snk::json::snk_h_init();  SNK_CHECK(5);
     ::snk::_dyn_vars::snk_h_init();  SNK_CHECK(0);

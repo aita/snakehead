@@ -205,11 +205,11 @@ Any q(str s, tuple_of<Any> p)
 // L19: def many(*a):
 SNK_SMALL Any many(tuple_of<Any> _dyn_a)
 {
-    SNK_DEF("many", 19, Any);  SNK_ROOTS((Any) a);
+    SNK_DEF("many", 19, Any);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(a);
     // L19: return len(a)
-    Int tmp_1 = py::dyn::len(a);  SNK_DROP(a); SNK_CHECK(19);
+    Int tmp_1 = py::dyn::len(a);  SNK_CHECK(19);
     return py::box(tmp_1);
 }
 
@@ -442,11 +442,11 @@ Any lambda_closure_2::operator()()
 
 Any lambda_closure_3::operator()(Any x)
 {
-    SNK_DEF("<lambda>", 67, Any);  SNK_ROOTS((Any) part_none);
+    SNK_DEF("<lambda>", 67, Any);
 
     // L67: print("log", x)
     py::print("log", x);  SNK_CHECK_GC(67);
-    Any part_none = Any();  SNK_KEEP(part_none); SNK_GC();
+    Any part_none = Any();  SNK_GC_WITH(part_none);
     return part_none;
 }
 
@@ -476,7 +476,6 @@ Any lambda_closure_5::operator()()
     SNK_DEF("<lambda>", 74, Any);
 
     static constinit const py::dyn::Site site_create_aggregate_1{"create_aggregate"};
-            SNK_ROOTS((Any) tmp_1);
     // L74: con.create_aggregate("x", 1, S)
     Any tmp_1 = py::dyn::is_exactly_plainly<::snk::sqlite3::Connection>(std_sqlite3_functions::con)
             ? (py::dyn::as_a<::snk::sqlite3::Connection>(
@@ -484,7 +483,7 @@ Any lambda_closure_5::operator()()
             py::box(&S::descriptor)) , Any())
             : py::dyn::callmethod(site_create_aggregate_1, std_sqlite3_functions::con,
             {py::box(str("x")), py::box(Int(1)), py::box(&S::descriptor)});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(74);
+            SNK_CHECK(74); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

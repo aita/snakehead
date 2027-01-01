@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module print_argument_line;
@@ -15,7 +16,7 @@ import snakehead;
 namespace snk::print_argument_line {
 
 namespace py = snakehead;
-using py::Int, py::ValueError, py::str;
+using py::ValueError, py::str;
 
 constexpr const char* snk_file_ = "print_argument_line.py";
 
@@ -26,9 +27,9 @@ str R::str_()
 }
 
 // L4: def __init__(self, n):
-SNK_SMALL void R::init_(Int n)
+SNK_SMALL void R::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L7: def __repr__(self):
@@ -43,7 +44,7 @@ SNK_SMALL str R::repr_()
 }
 
 // L11: def bad(n):
-R* bad(Int n)
+R* bad(std::int64_t n)
 {
     SNK_DEF("bad", 11, R*);
 

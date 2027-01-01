@@ -165,7 +165,7 @@ struct Pair : Object {
 struct Base : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int kept{};
+    std::int64_t kept{};
     Int shared{};
     Int own{};
 
@@ -240,7 +240,7 @@ struct Late : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     std::int64_t first{};
-    Int late{};
+    std::int64_t late{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L227: def __init__(self, early: bool) -> None:
@@ -288,7 +288,7 @@ struct add_closure_0 {
 fn<Int(Int)> adder(Pair* b);
 
 // L253: def attempt(h: Halfway, what: int) -> None:
-void attempt(Halfway* h, Int what);
+void attempt(Halfway* h, std::int64_t what);
 
 // L265: def swapped(e: Edges) -> None:
 SNK_SMALL void swapped(Edges* e);

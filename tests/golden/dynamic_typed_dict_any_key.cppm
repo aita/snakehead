@@ -36,7 +36,6 @@ struct Same : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str name{};
-    Any dyn_attrs_{};
 
     // L8: def __init__(self, name):
     SNK_SMALL void init_(str name);

@@ -855,7 +855,6 @@ void Node::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->name);
     py::trace(t, this->items);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Node, "Node", "__main__");
@@ -863,7 +862,6 @@ SNK_CLASS_TABLES(Node, "Node", "__main__");
 void Holder::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->f);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Holder, "Holder", "__main__");
@@ -938,8 +936,7 @@ static const py::dyn::Method snk_dyn_Node_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Node_init_[] = {{"name", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Node_{&Node::descriptor, snk_dyn_Node_fields_, 2,
-        snk_dyn_Node_methods_, 6, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Node*>(o)->dyn_attrs_; }, snk_dyn_Node_init_, 1,
+        snk_dyn_Node_methods_, 6, nullptr, 0, nullptr, snk_dyn_Node_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Node>(), a0_))); },
@@ -965,8 +962,7 @@ static const py::dyn::Method snk_dyn_Holder_methods_[] = {
          return py::box(static_cast<Holder*>(o)->fire()); }},
 };
 static const py::dyn::ClassTable snk_dyn_Holder_{&Holder::descriptor, snk_dyn_Holder_fields_, 1,
-        snk_dyn_Holder_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Holder*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Holder_methods_, 3, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Holder>()))); },
         "Holder.__init__", 0, nullptr, 0, &py::dyn::clone_object<Holder>};

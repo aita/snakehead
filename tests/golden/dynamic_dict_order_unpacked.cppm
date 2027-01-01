@@ -10,6 +10,7 @@ module;
 #include <cstdint>
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_dict_order_unpacked;
@@ -19,7 +20,7 @@ import snakehead;
 namespace snk::dynamic_dict_order_unpacked {
 
 namespace py = snakehead;
-using py::Any, py::Object, py::str, py::tuple_of;
+using py::Any, py::Int, py::Object, py::Optional, py::str, py::tuple_of;
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] = "w\000h\000z\000k\000y\000b\000a\000rest\000";
@@ -42,7 +43,7 @@ struct R : Object {
     str str_();
 
     // L5: def __init__(self, w, h=None):
-    void init_(Any w, Any h = Any());
+    void init_(Int w, Optional<Int> h = Optional<Int>{py::nothing});
 
     // L12: def __repr__(self):
     str repr_();

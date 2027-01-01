@@ -30,7 +30,6 @@ struct P : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     std::int64_t v{};
-    Any dyn_attrs_{};
 
     // L5: def __init__(self):
     SNK_SMALL void init_();
@@ -42,9 +41,8 @@ struct P : Object {
 struct C : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 inline Any snk_u_Zudyncls_CZd_x{};
@@ -62,7 +60,7 @@ SNK_SMALL str text(Any fmt);
 Any text2(Any fmt);
 
 // L19: def items(fmt):
-SNK_SMALL Any items(Any fmt);
+SNK_SMALL Any items(str fmt);
 
 // L23: def order(fmt):
 Any order(Any fmt);

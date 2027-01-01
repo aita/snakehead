@@ -8,6 +8,7 @@
 //         Windows has not).
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <utility>
 #include <variant>
@@ -32,16 +33,17 @@ export namespace snk::std_mmap {
 void error(str what, fn<Any()> f);
 
 // L18: def put(m: mmap.mmap, i: int, x: int) -> int:
-SNK_SMALL Int put(::snk::mmap::mmap* m, Int i, Int x);
+SNK_SMALL std::int64_t put(::snk::mmap::mmap* m, std::int64_t i, std::int64_t x);
 
 // L23: def put_part(m: mmap.mmap, a: int, b: int, x: bytes) -> int:
-SNK_SMALL Int put_part(::snk::mmap::mmap* m, Int a, Int b, bytes x);
+SNK_SMALL std::int64_t put_part(::snk::mmap::mmap* m, std::int64_t a, std::int64_t b, bytes x);
 
 // L28: def put_view(v: memoryview, i: int, x: int) -> int:
-SNK_SMALL Int put_view(::snk::snakehead_memoryview::memoryview* v, Int i, Int x);
+SNK_SMALL std::int64_t put_view(::snk::snakehead_memoryview::memoryview* v, std::int64_t i,
+        std::int64_t x);
 
 // L33: def nothing(f: Callable[[], None]) -> int:
-SNK_SMALL Int nothing(fn<void()> f);
+SNK_SMALL std::int64_t nothing(fn<void()> f);
 
 // L41: lambda:
 struct lambda_closure_0 {

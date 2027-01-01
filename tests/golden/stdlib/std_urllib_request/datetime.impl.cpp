@@ -1772,7 +1772,6 @@ Optional<str> snk_h_type_time::tzname()
     if (tz == none) {
         return Optional<str>{py::nothing};
     }
-            SNK_ROOTS_IN(py::ctx(), tz);
     // L1518: return tz.tzname(None)
     Optional<str> tzname_1 = tz->tzname(nullptr);  SNK_CHECK(1518);
     return tzname_1;
@@ -2427,7 +2426,7 @@ datetime* datetime::astimezone(snk_h_type_tzinfo* tz)
         }
         myoffset = mytz->utcoffset(this);  SNK_CHECK(1834);
     }
-            SNK_ROOTS_IN(py::ctx(), this, tz, myoffset, (datetime*) utc, (datetime*) replace_1,
+            SNK_ROOTS_IN(py::ctx(), this, tz, (datetime*) utc, (datetime*) replace_1,
                     (timezone*) local);
     datetime* utc;
     if (myoffset == none) {
@@ -2440,7 +2439,6 @@ datetime* datetime::astimezone(snk_h_type_tzinfo* tz)
         timedelta* _neg_1 = myoffset->snk_u_ZuZuneg_Zu();  SNK_CHECK(1841);
         utc = operator+(_neg_1);  SNK_KEEP(utc); SNK_CHECK(1841);
     }
-            SNK_DROP(myoffset);
     if (tz == none) {
         // L1843: local = utc.replace(tzinfo=timezone.utc)._local_timezone()
         datetime* replace_1 = utc->replace(Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
@@ -2734,7 +2732,6 @@ Optional<str> datetime::tzname()
     if (tz == none) {
         return Optional<str>{py::nothing};
     }
-            SNK_ROOTS_IN(py::ctx(), tz);
     // L1933: return tz.tzname(self)
     Optional<str> tzname_1 = tz->tzname(this);  SNK_CHECK(1933);
     return tzname_1;
@@ -2984,10 +2981,10 @@ std::variant<datetime*, timedelta*> datetime::operator-(std::variant<datetime*, 
 // L2036: def _sub_by_timedelta(self, other: timedelta) -> datetime:
 datetime* datetime::_sub_by_timedelta(timedelta* other)
 {
-    SNK_LIB_FRAME(datetime*);  SNK_ROOTS_IN(py::ctx(), this, other);
+    SNK_LIB_FRAME(datetime*);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L2037: return self + -other
-    timedelta* _neg_1 = other->snk_u_ZuZuneg_Zu();  SNK_DROP(other); SNK_CHECK(2037);
+    timedelta* _neg_1 = other->snk_u_ZuZuneg_Zu();  SNK_CHECK(2037);
     datetime* _add_1 = operator+(_neg_1);  SNK_CHECK(2037);
     return _add_1;
 }

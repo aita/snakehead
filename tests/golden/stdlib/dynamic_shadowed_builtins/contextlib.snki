@@ -1,4 +1,5 @@
 snakehead-interface 1
 module contextlib (../../stdlib/contextlib.py)
-imports 
-cpp-interface 0e5acff0ce66b4502741593e6630793b
+imports snakehead_group_parts
+def $init() -> None: may allocate
+cpp-interface c6bc98d4b7cd16f1d24b7ee7b75dd549

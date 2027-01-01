@@ -8,6 +8,7 @@
 // Decorated methods: ParamSpec ones, ones with arguments, a stack, properties, overrides.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -29,9 +30,9 @@ export namespace snk::decorators_methods {
 struct C : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int k{};
+    std::int64_t k{};
 
-    SNK_SMALL void init_(Int k);
+    SNK_SMALL void init_(std::int64_t k);
 
     SNK_SMALL Int _decorated_decorators_methods_1_C_add(Int x, Int y = 2, Int z = 3);
 
@@ -39,21 +40,21 @@ struct C : Object {
 
     SNK_SMALL Int _decorated_decorators_methods_1_C_m(Int x);
 
-    Int m(Int x);
+    Int m(std::int64_t x);
 
     SNK_SMALL Int _decorated_decorators_methods_1_C_both(Int x);
 
-    Int snk_u_Zudecorated_decorators_methods_1_C_bothZd_2(Int x);
+    Int snk_u_Zudecorated_decorators_methods_1_C_bothZd_2(std::int64_t x);
 
-    SNK_SMALL Int both(Int x);
+    SNK_SMALL Int both(std::int64_t x);
 
     SNK_SMALL str _decorated_decorators_methods_1_C_name();
 
     SNK_SMALL str name();
 
-    SNK_SMALL Int _decorated_decorators_methods_1_C_more(Int x, Int y, tuple_of<Int> rest);
+    SNK_SMALL Int _decorated_decorators_methods_1_C_more(Int x, std::int64_t y, tuple_of<Int> rest);
 
-    Int more(Int x);
+    Int more(std::int64_t x);
 
     SNK_SMALL str _decorated_decorators_methods_1_C_plain();
 
@@ -97,7 +98,7 @@ struct A : ::snk::abc::ABC {
     static const py::Descriptor descriptor;
 
     // L98: @abstractmethod @log def go(self) -> int:
-    SNK_SMALL Int _decorated_decorators_methods_1_A_go();
+    SNK_SMALL std::int64_t _decorated_decorators_methods_1_A_go();
 
     // L99: log def go(self) -> int:
     virtual Int go();
@@ -127,7 +128,7 @@ inline Optional<str> snk_u_Zudecorated_CZd_plainZd_n = Optional<str>{std::monost
 
 // L21: def inner(c: "C", x: int) -> int:
 struct inner_closure_5 {
-    Int n;
+    std::int64_t n;
     fn<Int(C*, Int)> f;
     Int operator()(C* c, Int x);
 
@@ -136,14 +137,14 @@ struct inner_closure_5 {
 
 // L20: def deco(f: Callable[["C", int], int]) -> Callable[["C", int], int]:
 struct deco_closure_6 {
-    Int n;
+    std::int64_t n;
     fn<Int(C*, Int)> operator()(fn<Int(C*, Int)> f);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L19: def times(n: int) -> Callable[[Callable[["C", int], int]], Callable[["C", int], int]]:
-fn<fn<Int(C*, Int)>(fn<Int(C*, Int)>)> times(Int n);
+fn<fn<Int(C*, Int)>(fn<Int(C*, Int)>)> times(std::int64_t n);
 
 // L34: def inner(self: "C") -> str:
 struct inner_closure_7 {

@@ -32,10 +32,10 @@ export namespace snk::eq_same_object_in_fields {
 struct Never : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
+    std::int64_t x{};
 
     // L10: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     // L13: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Never* other);
@@ -182,10 +182,10 @@ struct Maybe : Object {
 struct Declines : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
+    std::int64_t x{};
 
     // L64: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     // L67: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Declines* other);

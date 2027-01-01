@@ -8,8 +8,8 @@ class Point: heap
   field x: int
   def __init__(x: int) -> None: noalloc; escapes x
   def __str__() -> str: may raise ValueError, RecursionError; may allocate
-def use(n: int, name: str) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception; may allocate; escapes n, name
-def through(one: Logger) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception; may allocate; escapes one
-def $init() -> None: may raise ValueError, ZeroDivisionError, OverflowError, IndexError, TypeError, AttributeError, KeyError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception, UnicodeEncodeError, KeyboardInterrupt; may allocate
-def $start() -> None: may raise ValueError, ZeroDivisionError, OverflowError, IndexError, TypeError, AttributeError, KeyError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface 2d68ee8bc37f57b3b4aeec05219ba31c
+def use(n: int, name: str) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, MemoryError, Exception; may allocate; escapes n, name
+def through(one: Logger) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, MemoryError, Exception; may allocate; escapes one
+def $init() -> None: may raise ValueError, ZeroDivisionError, OverflowError, IndexError, TypeError, AttributeError, KeyError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, MemoryError, Exception, UnicodeEncodeError; may allocate
+def $start() -> None: may raise ValueError, ZeroDivisionError, OverflowError, IndexError, TypeError, AttributeError, KeyError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, MemoryError, Exception, UnicodeEncodeError; may allocate
+cpp-interface 0b4bcb925e6102f238e2e73277adb4f4

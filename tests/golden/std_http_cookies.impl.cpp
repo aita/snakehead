@@ -24,54 +24,54 @@ constexpr const char* snk_file_ = "std_http_cookies.py";
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 40, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 40, Any);
 
     // L40: m.set("path", 1, 1)
     std_http_cookies::m->set("path", py::box(Int(1)), py::box(Int(1)));  SNK_CHECK_GC(40);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 40, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 40, Any);
 
     // L40: m.set("a b", 1, 1)
     std_http_cookies::m->set("a b", py::box(Int(1)), py::box(Int(1)));  SNK_CHECK_GC(40);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 40, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 40, Any);
 
     // L40: m.set("a", "x\r", "x\r")
     std_http_cookies::m->set("a", py::box(str("x\r")), py::box(str("x\r")));  SNK_CHECK_GC(40);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 40, Any);  SNK_ROOTS((Any) tmp_1, (Any) shorter_value);
+    SNK_DEF("<lambda>", 40, Any);
 
     // L40: m.update({"nope": 1})
     // L40: m.update({"nope": 1})
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("nope")), py::box(Int(1))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(40);
-    std_http_cookies::m->update(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(40);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+            SNK_CHECK(40); SNK_GC_WITH(tmp_1);
+    std_http_cookies::m->update(tmp_1);  SNK_CHECK(40);
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_4::operator()()
 {
-    SNK_DEF("<lambda>", 40, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 40, Any);
 
     // L40: b.load("a=b; path=/\x01")
     std_http_cookies::b->load(py::box(str("a=b; path=/\001")));  SNK_CHECK_GC(40);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 

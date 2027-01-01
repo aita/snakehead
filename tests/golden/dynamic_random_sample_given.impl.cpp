@@ -132,19 +132,19 @@ void g()
 
 str lambda_closure_0::operator()(Int key)
 {
-    SNK_DEF("<lambda>", 26, str);  SNK_ROOTS((str) tmp_1);
+    SNK_DEF("<lambda>", 26, str);
 
     // L26: str
-    str tmp_1 = py::to_str(key);  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
+    str tmp_1 = py::to_str(key);  SNK_CHECK(26); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 str lambda_closure_1::operator()(Int key)
 {
-    SNK_DEF("<lambda>", 26, str);  SNK_ROOTS((str) tmp_1);
+    SNK_DEF("<lambda>", 26, str);
 
     // L26: str
-    str tmp_1 = py::to_str(key);  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
+    str tmp_1 = py::to_str(key);  SNK_CHECK(26); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

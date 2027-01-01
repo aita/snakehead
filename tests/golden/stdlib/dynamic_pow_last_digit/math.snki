@@ -1,6 +1,24 @@
 snakehead-interface 1
 module math (../../stdlib/math.py)
 imports 
+const e: float
+def exp(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def _log(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def _ln(x: float | int) -> float: may raise ValueError, OverflowError, ZeroDivisionError; may allocate; escapes x
+def _log2(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def _log10(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def _log_by(x: float, which: int) -> float: may raise ValueError, OverflowError; noalloc
+def _log_int(x: int, which: int) -> float: may raise ValueError, OverflowError, ZeroDivisionError; may allocate; escapes x
+def log(x: float | int, base: float | int | None) -> float: may raise ValueError, OverflowError, ZeroDivisionError; may allocate; escapes x, base
 def pow(x: float, y: float) -> float: may raise ValueError, OverflowError; noalloc
+def sin(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def cos(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def atan2(y: float, x: float) -> float: noalloc
+def _floor(x: float) -> int: may raise ValueError, OverflowError; may allocate
+def floor(x: float | int) -> int: may raise ValueError, OverflowError; may allocate; escapes x
+def copysign(x: float, y: float) -> float: noalloc
+def isinf(x: float) -> bool: noalloc
+def isfinite(x: float) -> bool: noalloc
+def _bit_length(n: int) -> int: noalloc; escapes n
 def $init() -> None: may raise ValueError; noalloc
-cpp-interface 0ef81038f765b8c6ffcb118f11a99462
+cpp-interface 1842fd41a50e735ff87df3631931deec

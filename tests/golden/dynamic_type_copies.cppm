@@ -63,6 +63,9 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::dynamic_type_copies {
 
+Any snk_h_ov200_deep(Int x);
+Any snk_h_ov250_deep(Any x);
+
 // L25: class Node:
 struct Node : Object {
     static const py::GcType gc_type;
@@ -74,7 +77,7 @@ struct Node : Object {
     SNK_SMALL void init_(std::variant<Int, str> v);
 
     // L25: class Node:
-    SNK_SMALL str repr_();
+    str repr_();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -111,12 +114,19 @@ struct Box : Object {
 };
 
 inline Any snk_u_Zudyndef_gathersZd_into{};
+inline bool snk_h_set_Zudyndef_gathersZd_into{};
 inline str only{};
+inline bool snk_h_set_only{};
 inline Int snk_u_Zudyn_attr_countedZdcalls{};
+inline bool snk_h_set_Zudyn_attr_countedZdcalls{};
 inline fn<std::variant<Int, str>(std::variant<Int, str>)> twice{};
+inline bool snk_h_set_twice{};
 inline std::pair<std::variant<Int, str>, std::variant<Int, str>> first{};
+inline bool snk_h_set_first{};
 inline Any cached{};
+inline bool snk_h_set_cached{};
 inline Int total{};
+inline bool snk_h_set_total{};
 
 // L131: def yields(x):
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -149,6 +159,9 @@ struct yields final : Generator<Int, py::NoneType, py::NoneType> {
 //         call's argument has.""" import functools import traceback def size(x, k):
 Any snk_u_Zudyn_attr_countedZdcallsZdof(Any other = Any(), Any has_other = py::box(false),
         Any there = py::box(false));
+
+// L7: def size(x, k):
+Any size(Any x, Any k);
 
 // L7: def size(x, k):
 Int snk_h_ov200_size(Int x, Int k);
@@ -323,10 +336,16 @@ Any binds(Int x);
 str snk_h_ov200_binds(str x);
 
 // L73: def assigns(x):
+SNK_SMALL Any assigns(Any x);
+
+// L73: def assigns(x):
 str snk_h_ov200_assigns(std::variant<Int, str> x);
 
 // L73: def assigns(x):
 str snk_h_ov250_assigns(str x);
+
+// L80: def named(x="none", sep="-"):
+SNK_SMALL Any named(Any x = py::box(str("none")), Any sep = py::box(str("-")));
 
 // L80: def named(x="none", sep="-"):
 str snk_h_ov200_named(Int x = 0, str sep = "-");
@@ -367,6 +386,9 @@ fn<std::variant<Int, str>(Int)> closes(std::variant<Int, str> x);
 SNK_SMALL Int adds(std::variant<Int, str> x);
 
 // L162: def pair(a, b, *, last=0):
+Any pair(Any a, Any b, Any last = py::box(Int(0)));
+
+// L162: def pair(a, b, *, last=0):
 Int snk_h_ov200_pair(Int a, Int b, Int last = 0);
 
 // L162: def pair(a, b, *, last=0):
@@ -376,16 +398,22 @@ str snk_h_ov250_pair(str a, Int b, Int last = 0);
 Any snk_h_ov300_pair(Int a, str b, Int last = 0);
 
 // L169: def fails(x):
+SNK_SMALL Any fails(Any x);
+
+// L169: def fails(x):
 Int snk_h_ov200_fails(Int x);
 
 // L169: def fails(x):
 Int snk_h_ov250_fails(str x);
 
 // L175: def deep(x):
+SNK_SMALL Any deep(Any x);
+
+// L175: def deep(x):
 Any snk_h_ov200_deep(Int x);
 
 // L175: def deep(x):
-Any snk_h_ov250_deep(str x);
+Any snk_h_ov250_deep(Any x);
 
 // L181: def main():
 void main();
@@ -409,7 +437,8 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L3: import functools import traceback def size(x, k):
+// L2: """A function that some calls give an int and others a str: a copy for each type that a
+//         call's argument has.""" import functools import traceback def size(x, k):
 void snk_h_start();
 
 }  // namespace snk::dynamic_type_copies

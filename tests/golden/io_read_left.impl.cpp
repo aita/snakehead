@@ -86,10 +86,10 @@ void fill(str path, Int n, str how)
 }
 
 // L13: def look(path: str, size: int, first: int, change: int, step: int) -> str:
-str look(str path, Int size, Int first, Int change, Int step)
+str look(str path, Int size, Int first, Int change, std::int64_t step)
 {
     SNK_DEF("look", 13, str);
-    SNK_ROOTS(path, first, change, step, (list<Int>) out_, (::snk::io::BufferedReader*) tmp_1,
+    SNK_ROOTS(path, first, change, (list<Int>) out_, (::snk::io::BufferedReader*) tmp_1,
             (::snk::io::BufferedReader*) f, (bytes) rest, (py::RangeLoop<true>) i_range_1,
             (Int) i_big_1, (Int) tmp_2, (str) value_1);
 
@@ -176,7 +176,7 @@ str look(str path, Int size, Int first, Int change, Int step)
         // L32: out.append(len(f.read()))
         bytes read_3 = f->read(Optional<Int>{py::some, -1});  SNK_CHECK(32);
         out_.append(py::len(read_3));
-    } SNK_END_WITH  SNK_DROP(change, first, path, step); SNK_PASS();
+    } SNK_END_WITH  SNK_DROP(change, first, path); SNK_PASS();
     // L33: return f"{sum(out[:-5])} {out[-5:]}"
     Int tmp_2 = py::int_text(py::list_sum(out_.slice(0, -5)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(33);
     str value_1 = py::format(tmp_2, " ",

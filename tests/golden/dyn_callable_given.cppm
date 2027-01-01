@@ -25,12 +25,11 @@ export namespace snk::dyn_callable_given {
 struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L46: def m(self, n: int) -> int:
     SNK_SMALL Int m(Int n);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L50: class Adder:
@@ -38,7 +37,6 @@ struct Adder : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int k{};
-    Any dyn_attrs_{};
 
     // L51: def __init__(self, k):
     SNK_SMALL void init_(Int k);

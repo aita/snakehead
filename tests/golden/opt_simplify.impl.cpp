@@ -186,9 +186,9 @@ str conditions(Int n)
     if (said_5) {
         n += 80;
     }
-    str word = "yes";  SNK_ROOTS((str) value_1);
+    str word = "yes";
     // L31: return f"{word} {n}"
-    str value_1 = py::format(word, " ", n);  SNK_KEEP(value_1); SNK_CHECK_GC(31);
+    str value_1 = py::format(word, " ", n);  SNK_CHECK(31); SNK_GC_WITH(value_1);
     return value_1;
 }
 

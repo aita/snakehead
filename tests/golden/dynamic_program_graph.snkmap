@@ -884,102 +884,116 @@ file _dyn_heapq.impl.cpp ../../stdlib/_dyn_heapq.py
 141 49 return lastelt
 149 103 def _siftdown(heap, startpos, pos):
 153 104 if _heap_down(heap, startpos, pos, False):
-164 105 return
-167 106 size = len(heap)
-171 107 if pos >= size:
-174 108 raise IndexError("index out of range")
-185 109 while pos > startpos:
-189 110 parentpos = (pos - 1) >> 1
-211 111 before = heap[pos] < heap[parentpos]
-250 112 if len(heap) != size:
-254 113 raise RuntimeError("list changed size during iteration")
-259 114 if not before:
-261 115 break
-264 116 heap[parentpos], heap[pos] = heap[pos], heap[parentpos]
-270 117 pos = parentpos
-275 120 def _siftup(heap, pos):
-279 121 if _heap_up(heap, pos, False):
-290 122 return
-293 123 endpos = len(heap)
-295 124 startpos = pos
-298 125 if pos >= endpos:
-301 126 raise IndexError("index out of range")
-303 127 while pos < endpos >> 1:
-318 129 childpos = 2 * pos + 1
-319 130 if childpos + 1 < endpos:
-320 131 if not heap[childpos] < heap[childpos + 1]:
-361 132 childpos += 1
-365 133 if len(heap) != endpos:
-368 134 raise RuntimeError("list changed size during iteration")
-373 135 heap[childpos], heap[pos] = heap[pos], heap[childpos]
-380 136 pos = childpos
-382 127 while pos < endpos >> 1:
-402 129 childpos = 2 * pos + 1
-432 130 if childpos + 1 < endpos:
-465 131 if not heap[childpos] < heap[childpos + 1]:
-509 132 childpos += 1
-514 133 if len(heap) != endpos:
-518 134 raise RuntimeError("list changed size during iteration")
-523 135 heap[childpos], heap[pos] = heap[pos], heap[childpos]
-529 136 pos = childpos
-533 137 _siftdown(heap, startpos, pos)
-541 0 
-548 352 _done = object()
-554 0 
+167 105 return
+170 106 size = len(heap)
+174 107 if pos >= size:
+177 108 raise IndexError("index out of range")
+188 109 while pos > startpos:
+192 110 parentpos = (pos - 1) >> 1
+214 111 before = heap[pos] < heap[parentpos]
+253 112 if len(heap) != size:
+257 113 raise RuntimeError("list changed size during iteration")
+262 114 if not before:
+264 115 break
+267 116 heap[parentpos], heap[pos] = heap[pos], heap[parentpos]
+273 117 pos = parentpos
+278 120 def _siftup(heap, pos):
+282 121 if _heap_up(heap, pos, False):
+294 122 return
+297 123 endpos = len(heap)
+299 124 startpos = pos
+302 125 if pos >= endpos:
+305 126 raise IndexError("index out of range")
+307 127 while pos < endpos >> 1:
+322 129 childpos = 2 * pos + 1
+323 130 if childpos + 1 < endpos:
+324 131 if not heap[childpos] < heap[childpos + 1]:
+365 132 childpos += 1
+369 133 if len(heap) != endpos:
+372 134 raise RuntimeError("list changed size during iteration")
+377 135 heap[childpos], heap[pos] = heap[pos], heap[childpos]
+384 136 pos = childpos
+386 127 while pos < endpos >> 1:
+406 129 childpos = 2 * pos + 1
+436 130 if childpos + 1 < endpos:
+469 131 if not heap[childpos] < heap[childpos + 1]:
+513 132 childpos += 1
+518 133 if len(heap) != endpos:
+522 134 raise RuntimeError("list changed size during iteration")
+527 135 heap[childpos], heap[pos] = heap[pos], heap[childpos]
+533 136 pos = childpos
+537 137 _siftdown(heap, startpos, pos)
+545 0 
+552 352 _done = object()
+558 0 
+file _dyn_class_parts.cppm ../../stdlib/_dyn_class_parts.py
+file _dyn_class_parts.impl.cpp ../../stdlib/_dyn_class_parts.py
+file _dyn_docs.cppm ../../stdlib/_dyn_docs.py
+file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
+27 6 from _dyn_class_parts import attributes
+31 0 
+34 8 _noted = {}
+40 6 from _dyn_class_parts import attributes
 file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
-44 128 class partial:
+44 132 class partial:
 file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
-38 133 def __init__(self, func, /, *args, **keywords):
-52 134 if not callable(func):
-59 135 raise TypeError("the first argument must be callable")
-62 136 if isinstance(func, partial):
-64 137 args = func.args + args
-68 138 merged = dict(func.keywords)
-72 139 merged.update(keywords)
-73 140 keywords = merged
-74 141 func = func.func
-77 142 self.func = func
-78 143 self.args = args
-79 144 self.keywords = keywords
-83 146 def __call__(self, /, *args, **keywords):
-96 147 if not self.keywords:
-106 148 func = self.func
-108 149 given = self.args + args if args else self.args
-119 150 if not keywords:
-122 151 return func(*given)
-129 152 return func(*given, **keywords)
-133 153 given = dict(self.keywords)
-135 154 given.update(keywords)
-137 155 return self.func(*self.args, *args, **given)
-147 157 def __repr__(self):
-158 158 args = [repr(self.func)]
-168 159 args.extend([repr(x) for x in self.args])
-181 160 args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
-200 161 return f"functools.partial({', '.join(args)})"
-206 18 def reduce(function, iterable, initial=_missing, /):
-210 19 """Apply a function of two arguments cumulatively to the items of an iterable, from left to right."""
-217 18 def reduce(function, iterable, initial=_missing, /):
-221 20 try:
-223 21 it = iter(iterable)
-l 222 225
-227 23 raise TypeError("reduce() arg 2 must support iteration") from None
-l 226 230
-237 24 if initial is _missing:
-239 25 value = next(it, _missing)
-243 26 if value is _missing:
-246 27 raise TypeError("reduce() of empty iterable with no initial value")
-250 29 value = initial
-256 30 for element in it:
-259 31 value = function(value, element)
-262 32 return value
-266 0 
-276 15 _missing = object()
-279 18 def reduce(function, iterable, initial=_missing, /):
-283 35 _kwd_mark = (object(),)
-290 0 
-g 339
-g 344
-g 349
+40 137 def __init__(self, func, /, *args, **keywords):
+54 138 if not callable(func):
+61 139 raise TypeError("the first argument must be callable")
+64 140 if isinstance(func, partial):
+66 141 args = func.args + args
+70 142 merged = dict(func.keywords)
+74 143 merged.update(keywords)
+75 144 keywords = merged
+76 145 func = func.func
+79 146 self.func = func
+80 147 self.args = args
+81 148 self.keywords = keywords
+85 150 def __call__(self, /, *args, **keywords):
+98 151 if not self.keywords:
+108 152 func = self.func
+110 153 given = self.args + args if args else self.args
+121 154 if not keywords:
+124 155 return func(*given)
+131 156 return func(*given, **keywords)
+135 157 given = dict(self.keywords)
+137 158 given.update(keywords)
+139 159 return self.func(*self.args, *args, **given)
+149 161 def __repr__(self):
+160 162 args = [repr(self.func)]
+170 163 args.extend([repr(x) for x in self.args])
+183 164 args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
+202 165 return f"functools.partial({', '.join(args)})"
+208 21 def reduce(function, iterable, initial=_missing, /):
+212 22 """Apply a function of two arguments cumulatively to the items of an iterable, from left to right."""
+219 21 def reduce(function, iterable, initial=_missing, /):
+223 23 try:
+225 24 it = iter(iterable)
+l 224 227
+229 26 raise TypeError("reduce() arg 2 must support iteration") from None
+l 228 232
+239 27 if initial is _missing:
+241 28 value = next(it, _missing)
+245 29 if value is _missing:
+248 30 raise TypeError("reduce() of empty iterable with no initial value")
+252 32 value = initial
+258 33 for element in it:
+261 34 value = function(value, element)
+264 35 return value
+268 15 from _dyn_class_parts import attributes as _attributes
+272 16 from _dyn_docs import doc_of as _doc_of
+273 0 
+279 18 _missing = object()
+282 21 def reduce(function, iterable, initial=_missing, /):
+286 38 _kwd_mark = (object(),)
+291 283 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
+298 15 from _dyn_class_parts import attributes as _attributes
+g 347
+348 15 from _dyn_class_parts import attributes as _attributes
+g 352
+353 15 from _dyn_class_parts import attributes as _attributes
+g 357
+358 15 from _dyn_class_parts import attributes as _attributes
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 file _dyn_operator.cppm ../../stdlib/_dyn_operator.py

@@ -22,11 +22,11 @@ constexpr const char* snk_file_ = "decolib.py";
 
 Int wrapper_closure_0::operator()(Int x)
 {
-    SNK_DEF_RECURSIVE("wrapper", 10, Int);  SNK_ROOTS((Int) result_1, (Int) result_2);
+    SNK_DEF_RECURSIVE("wrapper", 10, Int);
 
     // L11: return f(f(x))
-    Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(11);
-    Int result_2 = f(result_1);  SNK_KEEP(result_2); SNK_CHECK_GC(11);
+    Int result_1 = f(x);  SNK_CHECK(11); SNK_GC_WITH(result_1);
+    Int result_2 = f(result_1);  SNK_CHECK(11); SNK_GC_WITH(result_2);
     return result_2;
 }
 
@@ -62,11 +62,10 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     decolib::log = py::stored_global<list<str>>(list<str>::to_fill());
-            SNK_ROOTS((fn<Int(Int)>) twice_1);
-    // L16: twice
 
+    // L16: twice
     fn<Int(Int)> twice_1 = decolib::twice(decolib::_decorated_inc);
-            SNK_KEEP(twice_1); SNK_CHECK_GC(16);
+            SNK_CHECK(16); SNK_GC_WITH(twice_1);
     decolib::inc = py::stored_global<fn<Int(Int)>>(twice_1);  SNK_CHECK(16);
 }
 

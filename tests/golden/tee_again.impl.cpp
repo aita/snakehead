@@ -81,8 +81,7 @@ bool again::snk_h_step(Int& out)
     SNK_PART_OF("again", 13);
 
     const int resume = state;
-    state = py::running_state;
-            SNK_ROOTS_IN(py::ctx(), this, out, (Iterator<Int>*) item_1, (Int) tmp_1, (str) tmp_2);
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out, (Int) tmp_1, (str) tmp_2);
     switch (resume) {
     case py::running_state:
         return py::detail::already_running();
@@ -100,12 +99,11 @@ bool again::snk_h_step(Int& out)
         SNK_TRY {
             {
                 // L16: print(next(held[0], 0))
-                Iterator<Int>* item_1 = nullptr;  SNK_KEEP(item_1);
-                if (!held.item(0, item_1)) {  SNK_KEEP(item_1);
+                Iterator<Int>* item_1 = nullptr;
+                if (!held.item(0, item_1)) {
                     py::tb_here(&fn_, 16);  SNK_GC();
                     return;
                 }
-                        SNK_KEEP(item_1);
                 Int tmp_1 = py::next_or(item_1, 0);  SNK_KEEP(tmp_1); SNK_GC();
                 if (py::raised()) {
                     py::tb_here(&fn_, 16);  SNK_GC();

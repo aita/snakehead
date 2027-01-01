@@ -68,7 +68,7 @@ struct gen final : Generator<Int, py::NoneType, py::NoneType> {
 };
 
 // L18: def churn(k: int) -> int:
-Int churn(Int k);
+std::int64_t churn(std::int64_t k);
 
 // L27: def make(box: list[Iterator[int]], back: list[Iterator[int]], h: Holder, made: Event, taken:
 //         Event, out: list[int]) -> None:

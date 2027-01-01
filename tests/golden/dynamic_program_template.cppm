@@ -31,7 +31,6 @@ struct Template : Object {
     Any tokens{};
     std::int64_t pos{};
     Any root{};
-    Any dyn_attrs_{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L6: def __init__(self, src):

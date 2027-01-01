@@ -5,7 +5,7 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 32 48 return hash(obj)
 file dyn_identity_meets_ints.cppm dyn_identity_meets_ints.py
 26 4 class Node:
-39 9 class Same(Node):
+38 9 class Same(Node):
 file dyn_identity_meets_ints.impl.cpp dyn_identity_meets_ints.py
 25 5 def __init__(self, n):
 27 6 self.n = n
@@ -36,6 +36,6 @@ g 242
 243 25 print(all(hash(x) == hash(x) and hash(x) >= 0 for x in nodes), len({hash(x) for x in nodes}), min(map(hash, nodes)) > 100000)
 f 74 253 1 <module>
 257 0 
-g 312
-g 329
-g 332
+g 311
+g 327
+g 330

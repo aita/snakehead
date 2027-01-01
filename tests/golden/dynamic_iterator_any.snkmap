@@ -1,53 +1,53 @@
 snakehead-sourcemap 1
 file dynamic_iterator_any.cppm dynamic_iterator_any.py
 30 40 class Reader:
-46 92 class Up:
-76 18 def gen():
-99 48 def ints():
-123 106 def bad():
-147 99 def __next__(self):
-177 23 print(total(iter([1])))
-213 24 print(total(iter([1, 2])), first(iter("ab")), first(iter((1, "x"))))
-321 26 print(first(a), first(a), next(a))
-393 29 first(reversed([1, 2])),
-429 30 first(iter({1: 2})),
-465 31 first(map(str, [1])),
-501 32 first(zip([1], "a")),
-537 55 r = Reader(g)
-573 57 print(some(iter([1, 2])), some())
-609 60 print(x, first(b))
-645 61 print(first(b) if False else list(b))
-681 63 first(iter([0][:0]))
-717 73 print(next(back(c)), next(c), list(back(c)))
-933 112 print(first_or(u), u.n, two(u), u.n, first_or(u))
-1041 113 print(two(None), two(iter([])), two(iter({1, 2})))
-1113 115 print(first_or(b))
-1149 117 first_or(b)
-1185 120 print(first_or(b))
-1221 122 print([two(x) for x in xs])
-1257 123 print([first_or(x) for x in [iter([1, 2]), iter("ab"), zip([1], [2])]])
-1293 125 print([first_or(k) for _ in range(6)])
-1350 23 print(total(iter([1])))
-1357 24 print(total(iter([1, 2])), first(iter("ab")), first(iter((1, "x"))))
-1378 26 print(first(a), first(a), next(a))
-1392 29 first(reversed([1, 2])),
-1399 30 first(iter({1: 2})),
-1406 31 first(map(str, [1])),
-1420 32 first(zip([1], "a")),
-1427 55 r = Reader(g)
-1434 57 print(some(iter([1, 2])), some())
-1441 60 print(x, first(b))
-1448 61 print(first(b) if False else list(b))
-1455 63 first(iter([0][:0]))
-1462 73 print(next(back(c)), next(c), list(back(c)))
-1504 112 print(first_or(u), u.n, two(u), u.n, first_or(u))
-1525 113 print(two(None), two(iter([])), two(iter({1, 2})))
-1539 115 print(first_or(b))
-1546 117 first_or(b)
-1553 120 print(first_or(b))
-1560 122 print([two(x) for x in xs])
-1567 123 print([first_or(x) for x in [iter([1, 2]), iter("ab"), zip([1], [2])]])
-1574 125 print([first_or(k) for _ in range(6)])
+45 92 class Up:
+74 18 def gen():
+97 48 def ints():
+121 106 def bad():
+145 99 def __next__(self):
+175 23 print(total(iter([1])))
+211 24 print(total(iter([1, 2])), first(iter("ab")), first(iter((1, "x"))))
+319 26 print(first(a), first(a), next(a))
+391 29 first(reversed([1, 2])),
+427 30 first(iter({1: 2})),
+463 31 first(map(str, [1])),
+499 32 first(zip([1], "a")),
+535 55 r = Reader(g)
+571 57 print(some(iter([1, 2])), some())
+607 60 print(x, first(b))
+643 61 print(first(b) if False else list(b))
+679 63 first(iter([0][:0]))
+715 73 print(next(back(c)), next(c), list(back(c)))
+931 112 print(first_or(u), u.n, two(u), u.n, first_or(u))
+1039 113 print(two(None), two(iter([])), two(iter({1, 2})))
+1111 115 print(first_or(b))
+1147 117 first_or(b)
+1183 120 print(first_or(b))
+1219 122 print([two(x) for x in xs])
+1255 123 print([first_or(x) for x in [iter([1, 2]), iter("ab"), zip([1], [2])]])
+1291 125 print([first_or(k) for _ in range(6)])
+1348 23 print(total(iter([1])))
+1355 24 print(total(iter([1, 2])), first(iter("ab")), first(iter((1, "x"))))
+1376 26 print(first(a), first(a), next(a))
+1390 29 first(reversed([1, 2])),
+1397 30 first(iter({1: 2})),
+1404 31 first(map(str, [1])),
+1418 32 first(zip([1], "a")),
+1425 55 r = Reader(g)
+1432 57 print(some(iter([1, 2])), some())
+1439 60 print(x, first(b))
+1446 61 print(first(b) if False else list(b))
+1453 63 first(iter([0][:0]))
+1460 73 print(next(back(c)), next(c), list(back(c)))
+1502 112 print(first_or(u), u.n, two(u), u.n, first_or(u))
+1523 113 print(two(None), two(iter([])), two(iter({1, 2})))
+1537 115 print(first_or(b))
+1544 117 first_or(b)
+1551 120 print(first_or(b))
+1558 122 print([two(x) for x in xs])
+1565 123 print([first_or(x) for x in [iter([1, 2]), iter("ab"), zip([1], [2])]])
+1572 125 print([first_or(k) for _ in range(6)])
 file dynamic_iterator_any.impl.cpp dynamic_iterator_any.py
 26 41 def __init__(self, lines: Iterator[Any]) -> None:
 28 42 self.lines = lines
@@ -294,8 +294,8 @@ l 4680 4683
 4800 125 print([first_or(k) for _ in range(6)])
 f 3929 4873 1 <module>
 4877 0 
-g 5606
+g 5604
+g 5619
 g 5623
-g 5627
-g 5630
-g 5633
+g 5626
+g 5629

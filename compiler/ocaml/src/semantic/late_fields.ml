@@ -26,6 +26,10 @@ let stored : (key, ty list) Hashtbl.t = Hashtbl.create 16
 let seen : (key, kept list) Hashtbl.t = Hashtbl.create 16
 let given : (key, kept) Hashtbl.t = Hashtbl.create 16
 let rejected : (string, unit) Hashtbl.t = Hashtbl.create 16
+
+(* The attributes that some module deletes (del o.x, delattr(o, "x")), and whether one is deleted by a computed name: no field *)
+let deleted : (string, unit) Hashtbl.t = Hashtbl.create 4
+let any_deleted = ref false
 let enabled = Sys.getenv_opt "SNAKEHEAD_LATE_FIELDS" <> Some "0"
 
 let why = Sys.getenv_opt "SNAKEHEAD_DYNAMIC_WHY" <> None
@@ -83,7 +87,12 @@ let set_by_family trees : string -> string -> bool =
       end in
     sets name
 
-let reset () = shown := false; Hashtbl.reset stored; Hashtbl.reset seen; Hashtbl.reset given; Hashtbl.reset rejected
+(* What is known of them now, to be known again in another program with the same classes (Front.go_on_from) *)
+let kept () =
+  let again t = let old = Hashtbl.copy t in fun () -> Hashtbl.reset t; Hashtbl.iter (Hashtbl.replace t) old in
+  let seen = again seen and given = again given and rejected = again rejected and was = !shown in
+  fun () -> seen (); given (); rejected (); shown := was
+let reset () = shown := false; Hashtbl.reset stored; Hashtbl.reset seen; Hashtbl.reset given; Hashtbl.reset rejected; Hashtbl.reset deleted; any_deleted := false
 let start_run () = Hashtbl.reset stored
 
 (* What is put into the container in the attribute: a type of its own, so that it is joined with what is stored *)
@@ -94,7 +103,7 @@ let items_of = function
 
 (* A value of type [t] stored into the attribute [f] of an object of [c], which has no such field *)
 let note (c : cls) f (t : ty) =
-  if enabled && t <> TAny && not (Hashtbl.mem rejected f) then begin
+  if enabled && t <> TAny && not (!any_deleted || Hashtbl.mem deleted f) && not (Hashtbl.mem rejected f) then begin
     let k = (c.cmod, c.cname, f) in
     let ts = Option.value (Hashtbl.find_opt stored k) ~default:[] in
     if not (List.exists (Hir.equal_ty t) ts) then Hashtbl.replace stored k (t :: ts)

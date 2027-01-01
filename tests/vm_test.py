@@ -35,7 +35,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import shard
-from corpus_test import KNOWN_STDOUT, PROGRAMS, SEARCH_PATHS, needs_python, program_env, python_command
+from corpus_test import KNOWN_STDOUT, PROGRAMS, SEARCH_PATHS, fused_output_known, needs_python, program_env, python_command
 from native_vm import shvm_with
 from oracle import require_oracle
 
@@ -121,7 +121,7 @@ HOST_PROGRAMS = [("tests/hosts/counter/tally.py",) * 2, ("tests/vm/hosts/gauge/m
                  ("tests/hosts/tables/run.py", "tests/hosts/tables/ledger.py"),
                  ("tests/hosts/reentry/run.py", "tests/hosts/reentry/reentry.py")]
 HOST_REFUSED = [("tests/hosts/vectors/cells.py", "not supported by the VM yet: Vec, whose objects a host's __eq__ compares"),
-                ("tests/hosts/troupe/troupe.py", "not supported by the VM yet: register= in snakehead.build"),
+                ("tests/hosts/troupe/troupe.py", "not supported by the VM yet: modules in [exports] of snakehead.toml"),
                 ("tests/ffi/tiny.py", "the VM has no snakehead.ffi")]
 
 
@@ -294,14 +294,14 @@ def corpus(snakehead: Path, shvm: Path, out: Path, names: set[str] | None = None
             vm_out, vm_rc = vm.stdout, vm.returncode
         except subprocess.TimeoutExpired:
             vm_out, vm_rc = "", "timeout"
-        # (snakehead.build's paths= of a program: on CPython's PYTHONPATH, as corpus_test's)
+        # (paths in [build] of snakehead.toml of a program: on CPython's PYTHONPATH, as corpus_test's)
         py_env = {**run_env, "PYTHONPATH": os.pathsep.join([env["PYTHONPATH"], *(str(ROOT / d) for d in SEARCH_PATHS.get(name, []))])}
         # (a package: compiled as its directory, which CPython runs as `python -m package`)
         cmd, cwd, _ = python_command(py_file)
         py = subprocess.run([*cmd, *args], capture_output=True, text=True, cwd=cwd, env=py_env, timeout=300)
         pinned = KNOWN_STDOUT.get(name)
         same = 0
-        if (vm_out == py.stdout or (pinned is not None and (vm_out, py.stdout) == pinned)) and vm_rc == py.returncode:
+        if (vm_out == py.stdout or fused_output_known(name, vm_out, py.stdout) or (pinned is not None and (vm_out, py.stdout) == pinned)) and vm_rc == py.returncode:
             same = 1
             if name in CORPUS_KNOWN:
                 said.append(f"note corpus {name}: now the same as CPython (drop it from CORPUS_KNOWN)")
@@ -665,12 +665,18 @@ def twins() -> int:
     each defined in stdlib/_dyn_MODULE.py, and all it defines listed."""
     table = (ROOT / "compiler" / "ocaml" / "src" / "syntax" / "twins.ml").read_text(encoding="utf-8")
     listed = {m.group(1): set(re.findall(r'"(\w+)"', m.group(2))) for m in re.finditer(r'\("(\w+)", \[(.*?)\]\)', table, re.S)}
+    listed = {name: names for name, names in listed.items() if not name.startswith("_dyn_")}   # (second_part's)
     bad = 0
     for name, names in listed.items():
-        tree = ast.parse((ROOT / "stdlib" / f"_dyn_{name}.py").read_text(encoding="utf-8"))
+        parts = [ROOT / "stdlib" / f"_dyn_{name}.py", ROOT / "stdlib" / f"_dyn_{name}_async.py"]
+        tree = ast.parse("\n".join(p.read_text(encoding="utf-8") for p in parts if p.exists()))
         defined = {n.name for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef)) and not n.name.startswith("_")}
+        if name == "types":   # (whose names are types that the module finds, too)
+            defined |= {t.id for n in tree.body if isinstance(n, ast.Assign) for t in n.targets if isinstance(t, ast.Name)}
         defined -= {"CacheInfo", "DictBase"}   # (functools._CacheInfo; the base the runtime knows)
         defined -= {"KeysView", "ValuesView", "ItemsView", "odict_keys", "odict_values", "odict_items"}   # (what keys() and the others give)
+        if name == "snakehead_complex":
+            defined -= {"number"}   # (for _dyn_cmath.py, not a name of the program's)
         defined -= {"mappingproxy"}   # (what Pattern.groupindex gives)
         if defined != names:
             print(f"FAIL twins: {name}: {sorted(defined ^ names)}")
@@ -786,7 +792,7 @@ def main() -> int:
         py = subprocess.run([sys.executable, str(case)], capture_output=True, text=True, cwd=CASES, timeout=300,
                             env=dict(os.environ, PYTHONPATH=str(ROOT / "cpython-compat")))
         problems = []
-        if vm.stdout != py.stdout:
+        if vm.stdout != py.stdout and not fused_output_known("vm_" + case.stem, vm.stdout, py.stdout):
             problems.append("stdout differs")
         if vm.returncode != py.returncode:
             problems.append(f"exit status {vm.returncode}, CPython {py.returncode}")

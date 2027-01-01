@@ -40,31 +40,28 @@ Task* Task::fn(Int p)
 SNK_SMALL Task* Task::run()
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1)) {
-        while (true) {
-            std::int64_t n_1 = 0;
-            if (!py::quick_int(this->n, n_1))
-                break;
-            const py::Descriptor* type_1 = py::type_of(this);
-            if (type_1 == &Task::descriptor) {
-                break;
-            }
-            if (type_1 == &A::descriptor) {
-                if (n_1 == 1) {
-                    return static_cast<A*>(this);
-                }
-                Task* const link_1 = static_cast<A*>(this)->link;
-                return link_1;
-            }
-            if (type_1 == &B::descriptor) {
-                return static_cast<B*>(this);
-            }
+    while (true) {
+        std::int64_t n_1 = 0;
+        if (!py::quick_int(this->n, n_1))
+            break;
+        const py::Descriptor* type_1 = py::type_of(this);
+        if (type_1 == &Task::descriptor) {
             break;
         }
+        if (type_1 == &A::descriptor) {
+            if (n_1 == 1) {
+                return static_cast<A*>(this);
+            }
+            Task* const link_1 = static_cast<A*>(this)->link;
+            return link_1;
+        }
+        if (type_1 == &B::descriptor) {
+            return static_cast<B*>(this);
+        }
+        break;
     }
     static constexpr py::Function fn_{"run", snk_file_, 12};
     SNK_FRAME(Task*);
-    SNK_ENTER();
     // L13: return self.fn(self.n)
     Task* fn_1 = fn(this->n);  SNK_CHECK(13);
     return fn_1;
@@ -134,7 +131,6 @@ void snk_h_top()
     dynamic_narrower_override::t = py::stored_global<Task*>(
             dynamic_narrower_override::ts.unchecked(0));
     dynamic_narrower_override::n = 0;
-            SNK_ROOTS((list<bool>) comp, (py::shadow::ErasedWide) held, (Task*) x);
     while (dynamic_narrower_override::t != none && dynamic_narrower_override::n < 5) {
                 SNK_POLL(35);
         // L36: t = t.run()
@@ -145,16 +141,15 @@ void snk_h_top()
     }
     // L38: print(n, t is None, [x.run() is x for x in ts])
     list<bool> comp = list<bool>::with_room(py::room_of(dynamic_narrower_override::ts));
-            SNK_KEEP(comp);
     {
-        auto&& held = dynamic_narrower_override::ts;  SNK_KEEP(held);
-        for (Task* x : held) {  SNK_KEEP(x); SNK_GC_POLL(38);
+        auto held = dynamic_narrower_override::ts;
+        for (Task* x : held) {  SNK_GC_WITH(comp, held, x); SNK_POLL(38);
             Task* run_2 = x->run();  SNK_CHECK(38);
             comp.append(py::same_object(run_2, x));
         }
     }
     py::print(dynamic_narrower_override::n, dynamic_narrower_override::t == none, comp);
-            SNK_DROP(comp); SNK_CHECK_GC(38);
+            SNK_CHECK_GC(38);
 }
 
 // The module's initialisation (dynamic_narrower_override.py's top): it runs once, at the first
@@ -191,7 +186,6 @@ void Task::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
     py::trace(t, this->link);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Task, "Task", "__main__");
@@ -246,8 +240,7 @@ static const py::dyn::Method snk_dyn_Task_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Task_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Task_{&Task::descriptor, snk_dyn_Task_fields_, 2,
-        snk_dyn_Task_methods_, 4, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Task*>(o)->dyn_attrs_; }, snk_dyn_Task_init_, 1,
+        snk_dyn_Task_methods_, 4, nullptr, 0, nullptr, snk_dyn_Task_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Task>(), a0_))); },

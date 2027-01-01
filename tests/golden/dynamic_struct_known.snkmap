@@ -372,9 +372,9 @@ g 1482
 1483 115 _AS_INT = 0  # its __index__()
 file dynamic_struct_known.cppm dynamic_struct_known.py
 33 46 class R:
-45 68 class Reader:
-69 100 class H:
-96 118 class K(H):
+44 68 class Reader:
+67 100 class H:
+93 118 class K(H):
 file dynamic_struct_known.impl.cpp dynamic_struct_known.py
 33 49 def go(self, d):
 40 50 return struct.unpack(self.F, d)
@@ -491,23 +491,23 @@ l 635 638
 677 127 print(m("FMT"), n(d, "<bbhi"))
 f 528 683 1 <module>
 687 5 import struct
-g 753
-754 5 import struct
-g 794
-795 5 import struct
-g 798
-799 5 import struct
-g 802
-803 5 import struct
-g 806
-807 5 import struct
-g 833
-834 5 import struct
-g 836
-837 5 import struct
-g 839
-840 5 import struct
-g 843
-844 5 import struct
-g 863
-864 5 import struct
+g 751
+752 5 import struct
+g 791
+792 5 import struct
+g 795
+796 5 import struct
+g 799
+800 5 import struct
+g 803
+804 5 import struct
+g 828
+829 5 import struct
+g 831
+832 5 import struct
+g 834
+835 5 import struct
+g 838
+839 5 import struct
+g 857
+858 5 import struct

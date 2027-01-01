@@ -1,73 +1,73 @@
 snakehead-sourcemap 1
 file infer_below_one_base.cppm infer_below_one_base.py
-30 5 class Shape:
-45 13 class Circle(Shape):
-56 18 class Square(Shape):
-67 23 class Big(Square):
-75 46 class A:
-86 51 class B(A):
-97 56 class C(A):
-105 69 class Scene:
+31 5 class Shape:
+46 13 class Circle(Shape):
+57 18 class Square(Shape):
+68 23 class Big(Square):
+76 46 class A:
+87 51 class B(A):
+98 56 class C(A):
+106 69 class Scene:
 file infer_below_one_base.impl.cpp infer_below_one_base.py
-28 6 def __init__(self, n):
-30 7 self.n = n
-34 9 def area(self):
-36 10 return 0
-40 14 def area(self):
-42 15 return self.n * 3
-46 19 def area(self):
-48 20 return self.n * self.n
-52 47 def go(self):
-54 48 return 1
-58 52 def go(self):
-60 53 return 2
-64 70 def __init__(self):
-68 71 self.items = []
-69 72 self.names = {}
-f 65 70 70 __init__
-73 74 def add(self, x):
-75 75 self.items.append(x)
-79 77 def name(self, k, x):
-83 78 self.names[k] = x
-f 80 84 77 name
-87 27 def pick(c, n):
-93 28 s = Circle(n) if c else Square(n)
-95 29 return s.area()
-f 88 96 27 pick
-99 32 def ret(c):
-103 33 return Square(1) if c else Big(2)
-f 100 104 32 ret
-107 60 def mixed(n):
-111 61 ys = []
-112 62 ys.append(B())
-113 63 ys.append(C())
-114 64 if n:
-115 65 ys.append(A())
-118 66 return sum([y.go() for y in ys])
-f 108 124 60 mixed
-127 81 def opt(xs):
-131 82 out = []
-132 83 for x in xs:
-133 84 if x > 1:
-134 85 out.append(x)
-136 87 out.append(None)
-139 88 return out
-f 128 140 81 opt
-143 36 table = {"c": Circle(2), "s": Square(2), "b": Big(9)}
-150 37 nums = {"a": 0.5, "b": 2.5}
-153 38 print(pick(True, 2), pick(False, 5), ret(True).area(), ret(False).area())
-163 39 for k, v in table.items():
-173 40 print(k, v.area())
-179 39 for k, v in table.items():
-181 43 print(nums)
-184 91 s = Scene()
-186 92 s.add(B())
-187 93 s.add(C())
-188 94 s.name("b", B())
-189 95 s.name("c", C())
-190 96 d = {}
-191 97 d["x"] = B()
-192 98 d["y"] = C()
-195 99 print(mixed(1), len(s.items), [i.go() for i in s.items], len(s.names), len(d), opt([1, 2]))
-f 144 209 1 <module>
-213 36 table = {"c": Circle(2), "s": Square(2), "b": Big(9)}
+29 6 def __init__(self, n):
+31 7 self.n = n
+35 9 def area(self):
+37 10 return 0
+41 14 def area(self):
+43 15 return self.n * 3
+47 19 def area(self):
+49 20 return self.n * self.n
+53 47 def go(self):
+55 48 return 1
+59 52 def go(self):
+61 53 return 2
+65 70 def __init__(self):
+69 71 self.items = []
+70 72 self.names = {}
+f 66 71 70 __init__
+74 74 def add(self, x):
+76 75 self.items.append(x)
+80 77 def name(self, k, x):
+84 78 self.names[k] = x
+f 81 85 77 name
+88 27 def pick(c, n):
+94 28 s = Circle(n) if c else Square(n)
+96 29 return s.area()
+f 89 97 27 pick
+100 32 def ret(c):
+104 33 return Square(1) if c else Big(2)
+f 101 105 32 ret
+108 60 def mixed(n):
+112 61 ys = []
+113 62 ys.append(B())
+114 63 ys.append(C())
+115 64 if n:
+116 65 ys.append(A())
+119 66 return sum([y.go() for y in ys])
+f 109 125 60 mixed
+128 81 def opt(xs):
+132 82 out = []
+133 83 for x in xs:
+134 84 if x > 1:
+135 85 out.append(x)
+137 87 out.append(None)
+140 88 return out
+f 129 141 81 opt
+144 36 table = {"c": Circle(2), "s": Square(2), "b": Big(9)}
+151 37 nums = {"a": 0.5, "b": 2.5}
+154 38 print(pick(True, 2), pick(False, 5), ret(True).area(), ret(False).area())
+164 39 for k, v in table.items():
+174 40 print(k, v.area())
+180 39 for k, v in table.items():
+182 43 print(nums)
+185 91 s = Scene()
+187 92 s.add(B())
+188 93 s.add(C())
+189 94 s.name("b", B())
+190 95 s.name("c", C())
+191 96 d = {}
+192 97 d["x"] = B()
+193 98 d["y"] = C()
+196 99 print(mixed(1), len(s.items), [i.go() for i in s.items], len(s.names), len(d), opt([1, 2]))
+f 145 210 1 <module>
+214 36 table = {"c": Circle(2), "s": Square(2), "b": Big(9)}

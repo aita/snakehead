@@ -36,8 +36,40 @@ struct K : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
+// L7: class K:
+struct snk_u_KZd901 : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any a{};
+    Any dyn_attrs_{};
+
+    // L8: def __init__(self, a):
+    SNK_SMALL void init_(Int a);
+
+    void trace_fields(py::Tracer& t) const;
+};
+
 // L12: class T:
 struct T : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any ints{};
+    Any lists{};
+    Any objects{};
+    Any inner{};
+    Any pair{};
+    py::set<Int> some = py::unfilled<py::set<Int>>();
+    list<Int> plain = py::unfilled<list<Int>>();
+    Any dyn_attrs_{};
+
+    // L13: def __init__(self):
+    void init_();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L12: class T:
+struct snk_u_TZd901 : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any ints{};

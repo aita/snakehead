@@ -44,10 +44,10 @@ struct Animal : Object {
 struct Dog : Animal {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int tricks{};
+    std::int64_t tricks{};
 
     // L16: def __init__(self, name: str, tricks: int) -> None:
-    SNK_SMALL void init_(str name, Int tricks);
+    SNK_SMALL void init_(str name, std::int64_t tricks);
 
     // L20: def sound(self) -> str:
     SNK_SMALL str sound() override;
@@ -126,7 +126,7 @@ inline bool key_equal(const Spot& a,
         const Spot& b) { return py::key_equal(as_tuple_(a), as_tuple_(b)); }
 
 // L46: def tricks_of(a: Animal) -> int:
-SNK_SMALL Int tricks_of(Animal* a);
+SNK_SMALL std::int64_t tricks_of(Animal* a);
 
 // L53: def kind(a: Animal) -> str:
 SNK_SMALL str kind(Animal* a);

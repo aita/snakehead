@@ -36,10 +36,10 @@ SNK_SMALL bool Guard::exit_(const py::Descriptor*, BaseException*, py::Traceback
 {
     SNK_DEF("__exit__", 30, bool);
 
-    py::Unrooted unrooted_;  SNK_ROOTS((list<Int>) lines_1);
+    py::Unrooted unrooted_;
     // L31: print("exit", lines(tb), tb is None)
-    list<Int> lines_1 = std_traceback_generators::lines(tb);  SNK_KEEP(lines_1); SNK_CHECK_GC(31);
-    py::print("exit", lines_1, tb == none);  SNK_DROP(lines_1); SNK_CHECK_GC(31);
+    list<Int> lines_1 = std_traceback_generators::lines(tb);  SNK_CHECK(31); SNK_GC_WITH(lines_1);
+    py::print("exit", lines_1, tb == none);  SNK_CHECK_GC(31);
     return false;
 }
 

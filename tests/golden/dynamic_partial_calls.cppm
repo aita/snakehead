@@ -84,7 +84,8 @@ void snk_h_top();
 //         of the module (again after one that raised).
 void snk_h_init();
 
-// L5: import functools def show(*args, **kwargs):
+// L3: """functools.partial: what a call gives its function, by position and by keyword, and the
+//         errors of one that takes something else.""" import functools def show(*args, **kwargs):
 void snk_h_start();
 
 }  // namespace snk::dynamic_partial_calls

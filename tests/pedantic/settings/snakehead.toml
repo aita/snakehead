@@ -1,0 +1,4 @@
+[lints]
+always-raises = "warn"
+cpython-diff = "error"
+cpython-may-diff = "off"

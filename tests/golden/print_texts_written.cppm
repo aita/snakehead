@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::print_texts_written {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list, py::str;
+using py::Int, py::Object, py::list, py::str;
 
 }  // namespace snk::print_texts_written
 
@@ -28,7 +28,6 @@ struct R : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    Any dyn_attrs_{};
 
     // (object.__str__: its __repr__)
     virtual str str_();

@@ -56,7 +56,7 @@ struct Tree : Object {
     std::int64_t count{};
     py::member<Node> root{};
 
-    SNK_SMALL void init_(Int root_value);
+    SNK_SMALL void init_(std::int64_t root_value);
 
     SNK_SMALL void grew();
 

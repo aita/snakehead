@@ -185,13 +185,11 @@ Any Vec::snk_u_ZuZuabs_Zu()
     SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
 
     // L13: return (self.x ** 2 + self.y ** 2) ** .5
-    Any tmp_1 = py::dyn::arith(py::dyn::Op(7), this->x, py::box(Int(2)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
-    Any tmp_2 = py::dyn::arith(py::dyn::Op(7), this->y, py::box(Int(2)));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(13);
-    Any tmp_3 = py::dyn::add(tmp_1, tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(13);
-    Any tmp_4 = py::dyn::arith(py::dyn::Op(7), tmp_3, py::box(.5));
-            SNK_KEEP(tmp_4); SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(13);
+    Any tmp_1 = py::dyn::power(this->x, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
+    Any tmp_2 = py::dyn::power(this->y, py::box(Int(2)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(13);
+    Any tmp_3 = py::dyn::add(tmp_1, tmp_2);  SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK(13);
+    Any tmp_4 = py::dyn::power(tmp_3, py::box(.5));
+            SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(13);
     return tmp_4;
 }
 
@@ -261,9 +259,8 @@ Any Vec::operator+(Any a0)
 
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_snk_special_add_1{"_snk_special___add__"};
-            SNK_ROOTS(a0, (Any) tmp_1);
     // L11: __add__ = lambda s, o: Vec(*map(operator.add, s, o))
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
+    Any tmp_1 = py::box(this);  SNK_CHECK(11); SNK_GC_WITH(a0, tmp_1);
     Any tmp_2 = py::dyn::callmethod(site_snk_special_add_1, tmp_1, {a0});  SNK_CHECK(11);
     return tmp_2;
 }
@@ -350,7 +347,7 @@ void snk_h_top()
     Vec* print_arg4 = dynamic_program_vector::v->snk_u_ZuZuinvert_Zu();
             SNK_KEEP(print_arg4); SNK_CHECK(19);
     bool print_arg5 = py::same_object(dynamic_program_vector::v->snk_u_ZuZupos_Zu(),
-            dynamic_program_vector::v);  SNK_CHECK(19);
+            dynamic_program_vector::v);
     Any tmp_7 = py::box(dynamic_program_vector::v);  SNK_KEEP(tmp_7); SNK_CHECK_GC(19);
     bool print_arg6 = py::dyn::eq(tmp_7,
             py::box(std::pair<Any, Any>{py::box(Int(3)), py::box(Int(4))}));  SNK_CHECK_GC(19);

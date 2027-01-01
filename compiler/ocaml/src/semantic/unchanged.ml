@@ -48,13 +48,6 @@ let so_far : (string * int) list ref = ref []
 (* The stamps of the modules whose bodies' passes a file has ([known_bodies]), by the path and the state. Lifetime: one program *)
 let from_store : (string * bool list, int) Hashtbl.t = Hashtbl.create 16
 
-(* The order of the modules' tops (Check.check_init_order), which reads the bodies that those call and so has them checked again: a run of the
-   inference in typed code leaves it to the check that counts. A run that ends in an error is done once more with it, as what
-   the order is wrong in may come first ([order_too], Infer.run). *)
-let order_too = ref false
-let order_left_out = ref false
-let leaves_order ~typed = Lazy.force enabled && not (Lazy.force verified) && typed && not !order_too && (order_left_out := true; true)
-
 let start_check () = so_far := []; Hashtbl.reset stamps; Hashtbl.reset waiting
 let reset () = start_check (); Hashtbl.reset known; Hashtbl.reset passed; Hashtbl.reset from_store
 

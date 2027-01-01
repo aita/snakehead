@@ -25,7 +25,6 @@ export namespace snk::dynamic_operator_order {
 struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L6: def __add__(self, other):
     SNK_SMALL Any operator+(Any other);
@@ -36,7 +35,7 @@ struct A : Object {
     // L14: def __sub__(self, other):
     SNK_SMALL Any operator-(Any other);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L18: class Same(A):
@@ -79,12 +78,11 @@ struct Shy : A {
 struct Other : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L41: def __radd__(self, other):
     SNK_SMALL Any snk_u_ZuZuradd_Zu(Any other);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L45: def tried(what, f):

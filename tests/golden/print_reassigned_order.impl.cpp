@@ -11,6 +11,7 @@
 // same).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module print_reassigned_order;
@@ -25,9 +26,9 @@ using py::Int, py::str;
 constexpr const char* snk_file_ = "print_reassigned_order.py";
 
 // L8: def __init__(self, n: int) -> None:
-SNK_SMALL void P::init_(Int n)
+SNK_SMALL void P::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L11: def __str__(self) -> str:
@@ -47,7 +48,8 @@ SNK_SMALL P* bump()
     SNK_DEF("bump", 19, P*);
 
     print_reassigned_order::p = py::stored_global<P*>(
-            py::init(py::make<P>(), print_reassigned_order::p->n + 1));
+            py::init(py::make<P>(), py::counted_to(print_reassigned_order::p->n + 1,
+            "P.__init__(n)")));  SNK_GC();
     print_reassigned_order::n = py::stored_global<Int>(print_reassigned_order::n + 1);
     return print_reassigned_order::p;
 }

@@ -1,6 +1,6 @@
 snakehead-sourcemap 1
 file str_walks.cppm str_walks.py
-46 95 ys.sort(key=lambda v: -v)
+47 95 ys.sort(key=lambda v: -v)
 file str_walks.impl.cpp str_walks.py
 30 7 def places() -> None:
 36 8 unit = "ab€é漢😀z\ud800q "
@@ -66,50 +66,45 @@ f 342 353 50 pieces
 f 357 373 57 spin
 376 65 def grows(n: int) -> int:
 381 66 s = "é"
-389 67 for i in range(n):
-403 68 s += "漢"
-404 69 for c in s:
-407 70 if c == "é":
-408 71 s += c
-409 72 break
-419 68 s += "漢"
-420 69 for c in s:
-423 70 if c == "é":
-424 71 s += c
-425 72 break
-432 73 return len(s)
-f 377 433 65 grows
-436 76 def walked() -> None:
-442 77 print(pieces("ab", "漢字"), spin("漢字😀" * 1000), grows(3000))
-446 78 total = 0
-447 79 for i in range(2000):
-450 80 for c in "é" + str(i) + "漢" * 50:
-454 81 total += ord(c)
-460 82 print(total)
-f 437 461 76 walked
-463 95 ys.sort(key=lambda v: -v)
-469 85 def lists() -> None:
-473 86 kept: list[list[int]] = []
-474 87 pairs: list[tuple[int, str]] = []
-478 88 for i in range(3000):
-481 89 xs: list[int] = []
-482 90 for k in range(i % 11):
-485 91 xs.append(i * k)
-488 92 ys = [i, i + 1, i + 2][: i % 4]
-489 93 ys.extend(xs)
-490 94 ys.insert(0, -i)
-491 95 ys.sort(key=lambda v: -v)
-492 96 kept.append(ys)
-493 97 pairs.append((i, str(i) + "é"))
-494 98 one = [str(i)]
-496 99 one += [c for c in "漢字"]
-504 100 xs[:0] = [1, 2, 3, 4, 5]
-505 101 xs.reverse()
-506 102 assert len(one) == 3 and len(xs) == 5 + i % 11
-513 103 print(sum(sum(ys) for ys in kept), sum(len(p[1]) + p[0] for p in pairs))
-f 470 524 85 lists
-527 106 places()
-532 107 walked()
-533 108 lists()
-f 528 534 1 <module>
-538 106 places()
+383 67 for i in range(n):
+386 68 s += "漢"
+387 69 for c in s:
+390 70 if c == "é":
+391 71 s += c
+392 72 break
+398 73 return len(s)
+f 377 399 65 grows
+402 76 def walked() -> None:
+408 77 print(pieces("ab", "漢字"), spin("漢字😀" * 1000), grows(3000))
+412 78 total = 0
+413 79 for i in range(2000):
+416 80 for c in "é" + str(i) + "漢" * 50:
+420 81 total += ord(c)
+426 82 print(total)
+f 403 427 76 walked
+429 95 ys.sort(key=lambda v: -v)
+435 85 def lists() -> None:
+439 86 kept: list[list[int]] = []
+440 87 pairs: list[tuple[int, str]] = []
+444 88 for i in range(3000):
+447 89 xs: list[int] = []
+448 90 for k in range(i % 11):
+451 91 xs.append(i * k)
+454 92 ys = [i, i + 1, i + 2][: i % 4]
+455 93 ys.extend(xs)
+456 94 ys.insert(0, -i)
+457 95 ys.sort(key=lambda v: -v)
+458 96 kept.append(ys)
+459 97 pairs.append((i, str(i) + "é"))
+460 98 one = [str(i)]
+462 99 one += [c for c in "漢字"]
+470 100 xs[:0] = [1, 2, 3, 4, 5]
+471 101 xs.reverse()
+472 102 assert len(one) == 3 and len(xs) == 5 + i % 11
+479 103 print(sum(sum(ys) for ys in kept), sum(len(p[1]) + p[0] for p in pairs))
+f 436 490 85 lists
+493 106 places()
+498 107 walked()
+499 108 lists()
+f 494 500 1 <module>
+504 106 places()

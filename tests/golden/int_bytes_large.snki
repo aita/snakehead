@@ -7,4 +7,4 @@ def edges() -> None: may raise ValueError, OverflowError, MemoryError, UnicodeEn
 def main() -> None: may raise ValueError, OverflowError, MemoryError, UnicodeEncodeError, KeyboardInterrupt, RecursionError, IndexError; may allocate
 def $init() -> None: may raise ValueError, OverflowError, MemoryError, UnicodeEncodeError, KeyboardInterrupt, RecursionError, IndexError; may allocate
 def $start() -> None: may raise ValueError, OverflowError, MemoryError, UnicodeEncodeError, KeyboardInterrupt, RecursionError, IndexError; may allocate
-cpp-interface a7818ef170a1fe17fdeb381d0f52d75f
+cpp-interface 2bb98399cb539f5e555d730a662e4a01

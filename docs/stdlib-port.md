@@ -42,7 +42,6 @@ Of the modules that need neither `re` nor files:
 
 | Module | Why not |
 |---|---|
-| `cmath` | there is no complex type |
 | `numbers` | it is abstract classes to register against, which the type system does not take |
 | `secrets` | left out on purpose: it promises a cryptographic random source |
 | `ipaddress`'s networks and interfaces | objects ordered and compared across classes, reflected operators (the addresses are ported) |
@@ -120,7 +119,7 @@ Which parts of CPython's standard library Snakehead supports is decided. A
 supported module is Snakehead source shipped with the compiler in `stdlib/` (`Stdmods`):
 
 - **Found as the program's own modules are.** `stdlib/` is the last directory of the search
-  path (after the program's directory, snakehead.build's `paths=` and `SNAKEHEADPATH`), found upward
+  path (after the program's directory, `paths` in `[build]` of snakehead.toml and `SNAKEHEADPATH`), found upward
   from the executable (or the current directory) as the runtime is, or given by
   `SNAKEHEAD_STDLIB`. A module of the program named like a standard module comes first, as it does
   for CPython (its script directory is first on `sys.path`). Its C++ is generated and compiled

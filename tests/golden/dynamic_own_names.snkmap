@@ -27,12 +27,12 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 152 129 print(last, end="")
 file dynamic_own_names.cppm dynamic_own_names.py
 27 5 class BaseException: pass
-36 16 class Bad:
-52 25 class T:
-63 28 class W:
-74 33 class Pt:
-107 11 run(lambda: {}["a"], KeyError)
-114 12 run(lambda: int("x"), KeyError)
+35 16 class Bad:
+50 25 class T:
+60 28 class W:
+70 33 class Pt:
+102 11 run(lambda: {}["a"], KeyError)
+109 12 run(lambda: int("x"), KeyError)
 file dynamic_own_names.impl.cpp dynamic_own_names.py
 28 17 def __init__(self, s): self.s = s
 34 18 def __str__(self):
@@ -98,8 +98,8 @@ l 329 332
 336 41 print(m(Pt(1)), m(Pt(5)), m(3))
 f 276 343 1 <module>
 347 0 
-g 439
-g 443
-g 459
-g 472
-g 490
+g 437
+g 441
+g 456
+g 469
+g 487

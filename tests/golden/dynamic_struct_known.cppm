@@ -33,12 +33,11 @@ export namespace snk::dynamic_struct_known {
 struct R : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L49: def go(self, d):
     Any go(bytes d);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L68: class Reader:
@@ -48,7 +47,6 @@ struct Reader : Object {
     py::member<::snk::struct_::Struct> s{};
     py::member<::snk::struct_::Struct> two{};
     Int at{};
-    Any dyn_attrs_{};
 
     // L71: def __init__(self, big):
     SNK_SMALL void init_(bool big);
@@ -69,7 +67,6 @@ struct Reader : Object {
 struct H : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     Any f(Any d);
 
@@ -89,7 +86,7 @@ struct H : Object {
 
     SNK_SMALL Any snk_h_ov200_named(Any name);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L118: class K(H):

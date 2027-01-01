@@ -2,7 +2,7 @@
 """Compile-time warnings: each tests/warnings/NAME.py checked prints, on stderr, exactly what
 tests/warnings/NAME.expected holds (Syntax.Diag's warnings of code that differs, or may differ,
 from CPython, and the checker's other warnings), and so does tests/warnings/DIR/NAME.py, a case
-with its own snakehead.build (a host API) or its own modules (a package beside it); then the
+with its own snakehead.toml (a host API) or its own modules (a package beside it); then the
 options that switch them off or make them errors.
 
     python tests/warnings_test.py [--snakehead PATH] [--update]

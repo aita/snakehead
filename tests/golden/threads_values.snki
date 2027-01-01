@@ -33,7 +33,7 @@ class Body(Base): heap
   field mixed: int | str
   field big: tuple[int, int]
   def __init__() -> None: may raise RecursionError; may allocate
-  def turn() -> None: may allocate
+  def turn() -> None: noalloc
 def write(sign: int, rounds: int) -> None: may raise IndexError, OverflowError, ValueError, KeyboardInterrupt, RecursionError; may allocate
 def read() -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
 def main() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError, RecursionError, UnicodeEncodeError, Exception; may allocate

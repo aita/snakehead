@@ -204,7 +204,6 @@ void snk_h_start()
 void Num::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Num, "Num", "__main__");
@@ -233,8 +232,7 @@ static const py::dyn::Method snk_dyn_Num_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Num_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Num_{&Num::descriptor, snk_dyn_Num_fields_, 1,
-        snk_dyn_Num_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Num*>(o)->dyn_attrs_; }, snk_dyn_Num_init_, 1,
+        snk_dyn_Num_methods_, 2, nullptr, 0, nullptr, snk_dyn_Num_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Num>(), a[0]))); },
         "Num.__init__", 0, nullptr, 0, &py::dyn::clone_object<Num>};

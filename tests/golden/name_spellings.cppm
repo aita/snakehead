@@ -167,21 +167,21 @@ struct inner_closure_0 {
 void nested();
 
 // L55: def params(__a: int, a__: int) -> int:
-SNK_SMALL Int params(Int snk_u_ZuZua, Int snk_u_a_Zu);
+SNK_SMALL std::int64_t params(std::int64_t snk_u_ZuZua, std::int64_t snk_u_a_Zu);
 
 }  // namespace snk::name_spellings
 
 namespace snk::name_spellings {
 
 // L59: def _Foo() -> int:
-SNK_SMALL Int Foo_();
+SNK_SMALL std::int64_t Foo_();
 
 }  // namespace snk::name_spellings
 
 export namespace snk::name_spellings {
 
 // L63: def Foo_() -> int:
-SNK_SMALL Int snk_u_Foo_();
+SNK_SMALL std::int64_t snk_u_Foo_();
 
 // L67: def escapes() -> None:
 SNK_SMALL void escapes();

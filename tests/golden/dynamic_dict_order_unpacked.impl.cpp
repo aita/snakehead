@@ -10,6 +10,7 @@ module;
 #include <cstdint>
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_dict_order_unpacked;
@@ -20,8 +21,9 @@ import _dyn_vars;
 namespace snk::dynamic_dict_order_unpacked {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::RuntimeError, py::StopIteration, py::list, py::str,
-        py::tuple_of;
+using py::Any, py::Int, py::Object, py::Optional, py::RuntimeError, py::StopIteration, py::list,
+        py::none, py::str, py::tuple_of;
+using py::operator*;
 
 constexpr const char* snk_file_ = "dynamic_dict_order_unpacked.py";
 
@@ -32,39 +34,24 @@ str R::str_()
 }
 
 // L5: def __init__(self, w, h=None):
-void R::init_(Any w, Any h)
+void R::init_(Int w, Optional<Int> h)
 {
     SNK_DEF("__init__", 5, void);
-    SNK_ROOTS(this, w, h, (Any) boolop, (py::shadow::ErasedWide) held,
-            (py::shadow::ErasedWide) held_2);
 
-    this->w = py::stored<Any>(this, Any());  SNK_GC();
-    this->h = py::stored<Any>(this, Any());  SNK_GC();
-    // L6: self.w, self.h = w, h or w
-    Any boolop = h;  SNK_KEEP(boolop); SNK_DROP(h);
-    bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK(6);
-    if (!tmp_1) {
-        boolop = w;  SNK_KEEP(boolop);
-    }
-    auto held = std::pair<Any, Any>{w, boolop};  SNK_KEEP(held); SNK_DROP(boolop);
-    auto& [unpacked6, unpacked6_2] = held;
-    this->w = py::stored<Any>(this, unpacked6);
-    this->h = py::stored<Any>(this, unpacked6_2);
-    this->z = py::stored<Any>(this, Any());  SNK_GC();
-    this->k = py::stored<Any>(this, Any());  SNK_GC();
-    // L7: if w:
-    //         self.z = self.k = 1
-    //     else:
-    //         self.z, self.k = 2, 3
-    bool tmp_2 = py::dyn::truth(w);  SNK_DROP(w); SNK_CHECK(7);
-    if (tmp_2) {
-        this->z = py::stored<Any>(this, py::box(Int(1)));  SNK_GC();
-        this->k = py::stored<Any>(this, py::box(Int(1)));  SNK_GC();
+    this->w = py::stored<Any>(this, Any());
+    this->h = py::stored<Any>(this, Any());
+    auto [unpacked6, unpacked6_2] = std::pair<Int, Int>{w, py::truthy(h) ? *h : w};
+    this->w = py::stored<Any>(this, py::box(unpacked6));
+    this->h = py::stored<Any>(this, py::box(unpacked6_2));
+    this->z = py::stored<Any>(this, Any());
+    this->k = py::stored<Any>(this, Any());
+    if (w != 0) {
+        this->z = py::stored<Any>(this, py::box(Int(1)));
+        this->k = py::stored<Any>(this, py::box(Int(1)));
     } else {
-        auto held_2 = std::pair<Int, Int>{2, 3};  SNK_KEEP(held_2);
-        auto& [unpacked10, unpacked10_2] = held_2;
-        this->z = py::stored<Any>(this, py::box(unpacked10));  SNK_GC();
-        this->k = py::stored<Any>(this, py::box(unpacked10_2));  SNK_GC();
+        auto [unpacked10, unpacked10_2] = std::pair<Int, Int>{2, 3};
+        this->z = py::stored<Any>(this, py::box(unpacked10));
+        this->k = py::stored<Any>(this, py::box(unpacked10_2));
     }
 }
 
@@ -137,7 +124,7 @@ void S::init_(tuple_of<Any> _dyn_a)
     this->b = py::stored<Any>(this, unpacked18_4);
     this->a = py::stored<Any>(this, unpacked18_5);
     this->rest = py::stored<Any>(this, unpacked18_3);  SNK_DROP(unpacked18_3);
-    R::init_(py::box(Int(1)), Any());  SNK_CHECK_GC(19);
+    R::init_(1, Optional<Int>{py::nothing});  SNK_CHECK_GC(19);
 }
 
 // dynamic_dict_order_unpacked.py's top, which the initialisation runs.
@@ -150,11 +137,11 @@ void snk_h_top()
     ::snk::_dyn_vars::snk_h_init();  SNK_CHECK_GC(0);
 
     // L22: print(R(1, 2), "|", R(0), "|", S(1, (2, 3), 4, 5))
-    R* print_arg0 = py::init_rooted(py::make<R>(), py::box(Int(1)), py::box(Int(2)));
-            SNK_KEEP(print_arg0); SNK_CHECK_GC(22);
+    R* print_arg0 = py::init(py::make<R>(), 1, Optional<Int>{py::some, 2});
+            SNK_KEEP(print_arg0); SNK_CHECK(22);
 
-    R* print_arg2 = py::init_rooted(py::make<R>(), py::box(Int(0)), Any());
-            SNK_KEEP(print_arg2); SNK_CHECK_GC(22);
+    R* print_arg2 = py::init(py::make<R>(), 0, Optional<Int>{py::nothing});
+            SNK_KEEP(print_arg2); SNK_CHECK(22);
 
     S* print_arg4 = py::init_rooted(py::make<S>(),
             tuple_of<Any>{py::box(Int(1)),
@@ -175,8 +162,7 @@ void snk_h_top()
     py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(23);
     // L24: for k in vars(R(5)):
     //          print(k)
-    R* r_1 = py::init_rooted(py::make<R>(), py::box(Int(5)), Any());
-            SNK_KEEP(r_1); SNK_CHECK_GC(24);
+    R* r_1 = py::init(py::make<R>(), 5, Optional<Int>{py::nothing});  SNK_KEEP(r_1); SNK_CHECK(24);
     Any object_dict_2 = ::snk::_dyn_vars::object_dict(py::box(r_1));
             SNK_KEEP(object_dict_2); SNK_DROP(r_1); SNK_CHECK_GC(24);
     py::dyn::Loop loop_1 = py::dyn::loop(object_dict_2);
@@ -264,8 +250,11 @@ static const py::dyn::Param snk_dyn_R_params0_[] = {{"w", 0, false}, {"h", 0, tr
 static const py::dyn::Method snk_dyn_R_methods_[] = {
     {"__init__", snk_dyn_R_params0_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
-        if (py::raised()) return Any(); static_cast<R*>(o)->init_(a[0], a1_); return Any(); }},
+         const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[1], "int | None")); if (py::raised()) return Any();
+        static_cast<R*>(o)->init_(a0_, a1_); return Any(); }},
     {"__repr__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<R*>(o)->repr_()); }},
@@ -274,10 +263,11 @@ static const py::dyn::Param snk_dyn_R_init_[] = {{"w", 0, false}, {"h", 0, true}
 static const py::dyn::ClassTable snk_dyn_R_{&R::descriptor, snk_dyn_R_fields_, 4,
         snk_dyn_R_methods_, 2, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<R*>(o)->dyn_attrs_; }, snk_dyn_R_init_, 2,
-        []([[maybe_unused]] const Any* a) -> Any {
-         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<R>(), a[0], a1_))); },
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[1], "int | None")); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<R>(), a0_, a1_))); },
         "R.__init__", 0, nullptr, 0, &py::dyn::clone_object<R>};
 static const bool snk_dyn_R_registered_ = py::dyn::register_class(&snk_dyn_R_);
 // the names of class S for dynamic code (snakehead::dyn::ClassTable)

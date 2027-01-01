@@ -35,7 +35,7 @@ Any _given(Any x);
 
 export namespace snk::_dyn_bases {
 
-// L94: class ListObject:
+// L95: class ListObject:
 struct ListObject : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -127,19 +127,23 @@ struct ListObject : Object {
 
 inline Any EMPTY_{};
 inline Any snk_u_Zudyndef_ListObjectZd_ZuZuinit_ZuZd_iterable{};
+inline Any snk_u_Zudyndef_SetObjectZd_ZuZuinit_ZuZd_iterable{};
+inline Any snk_u_Zudyndef_FrozenSetObjectZd_ZuZuinit_ZuZd_iterable{};
+inline Any snk_u_Zudyndef_FrozenSetObjectZd_Zusnk_startZd_iterable{};
+inline Any _shown{};
 
 }  // namespace snk::_dyn_bases
 
 namespace snk::_dyn_bases {
 
-// L74: def _items(x):
+// L75: def _items(x):
 // The list that x is or holds, or None
 SNK_SMALL Any _items(Any x);
 
-// L84: def _extend(items: Any, iterable):
+// L85: def _extend(items: Any, iterable):
 void _extend(Any items, Any iterable);
 
-// L88: def _given(x):
+// L89: def _given(x):
 Any _given(Any x);
 
 }  // namespace snk::_dyn_bases
@@ -151,6 +155,10 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, EMPTY_);
     py::trace(tracer, snk_u_Zudyndef_ListObjectZd_ZuZuinit_ZuZd_iterable);
+    py::trace(tracer, snk_u_Zudyndef_SetObjectZd_ZuZuinit_ZuZd_iterable);
+    py::trace(tracer, snk_u_Zudyndef_FrozenSetObjectZd_ZuZuinit_ZuZd_iterable);
+    py::trace(tracer, snk_u_Zudyndef_FrozenSetObjectZd_Zusnk_startZd_iterable);
+    py::trace(tracer, _shown);
 }
 
 // ../../stdlib/_dyn_bases.py's top, which the initialisation runs.

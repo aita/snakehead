@@ -7,6 +7,7 @@
 // A dict comprehension evaluates an item's key before its value; `d[k] = v` its value first.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module dict_comp_order;
@@ -16,14 +17,14 @@ import snakehead;
 namespace snk::dict_comp_order {
 
 namespace py = snakehead;
-using py::Int, py::str;
+using py::str;
 
 }  // namespace snk::dict_comp_order
 
 export namespace snk::dict_comp_order {
 
 // L5: def f(s: str, x: int) -> int:
-SNK_SMALL Int f(str s, Int x);
+SNK_SMALL std::int64_t f(str s, std::int64_t x);
 
 // L10: def main() -> None:
 void main();

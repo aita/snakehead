@@ -27,13 +27,12 @@ struct State : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any pending{};
-    Any dyn_attrs_{};
 
     // L6: def __init__(self):
     SNK_SMALL void init_();
 
     // L9: def is_pending(self):
-    SNK_SMALL Any is_pending();
+    SNK_SMALL bool is_pending();
 
     // L12: def with_pending(self):
     SNK_SMALL State* with_pending();
@@ -41,8 +40,38 @@ struct State : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
+// L5: class State:
+struct snk_u_StateZd901 : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any pending{};
+
+    // L6: def __init__(self):
+    SNK_SMALL void init_();
+
+    // L9: def is_pending(self):
+    SNK_SMALL void is_pending();
+
+    // L12: def with_pending(self):
+    SNK_SMALL void with_pending();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
 // L17: class Block(State):
 struct Block : State {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any link{};
+
+    // L18: def __init__(self, link, initial, given):
+    SNK_SMALL void init_(Any link, State* initial, Any given);
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L17: class Block(State):
+struct snk_u_BlockZd901 : snk_u_StateZd901 {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     py::member<Block> link{};
@@ -56,7 +85,7 @@ struct Block : State {
 inline list<std::variant<Int, str, std::monostate>> x =
         list<std::variant<Int, str, std::monostate>>::of_object(nullptr);
 inline Block* b{};
-inline Block* c{};
+inline snk_u_BlockZd901* c{};
 
 // L25: def check(given: int) -> bool:
 SNK_SMALL bool check(Int given);

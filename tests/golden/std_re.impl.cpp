@@ -266,8 +266,7 @@ str double_closure_0::operator()(::snk::re::Match<str>* m)
     // L41: return m.re.pattern + str(m.end())
     str tmp_1 = m->re->pattern;
     Int end_1 = m->end(std::variant<Int, str>{std::in_place_index<0>, 0});  SNK_CHECK(41);
-            SNK_ROOTS((str) value_1);
-    str value_1 = py::format(tmp_1, end_1);  SNK_KEEP(value_1); SNK_CHECK_GC(41);
+    str value_1 = py::format(tmp_1, end_1);  SNK_CHECK(41); SNK_GC_WITH(value_1);
     return value_1;
 }
 

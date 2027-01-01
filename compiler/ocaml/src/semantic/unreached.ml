@@ -36,6 +36,8 @@ let by_name = [ "getattr"; "setattr"; "hasattr"; "delattr"; "attrgetter"; "metho
 let called_by_runtime = [ "keys"; "write"; "flush"; "close"; "read"; "readline"; "readlines"; "fileno"; "send"; "throw"; "run"; "mro" ]
 
 let special n = String.length n > 2 && n.[0] = '_' && n.[String.length n - 1] = '_'
+(* ... and those that a call of the class and `del o.x` run without a name of them in the module (Syntax.New_method, Small_forms) *)
+let unnamed n = special n || n = Syntax.New_method.make || n = Syntax.Small_forms.hash_marker || String.starts_with ~prefix:Syntax.Small_forms.deleter_prefix n
 
 let words s =
   let word w = w <> "" && not (w.[0] >= '0' && w.[0] <= '9')
@@ -216,11 +218,11 @@ let find ?(never_run = fun _ _ -> false) (units : unit_in list) : (string * A.lo
         end) units;
     (* (a special method is its class's: called without its name) *)
     let by = Hashtbl.create 64 in
-    List.iter (fun fn -> Hashtbl.add by (match fn.cls with Some c when special fn.name -> c | _ -> fn.name) fn) !fns;
+    List.iter (fun fn -> Hashtbl.add by (match fn.cls with Some c when unnamed fn.name -> c | _ -> fn.name) fn) !fns;
     (* (a method that only a standard module names: what is given to one says whether any calls it, where that is known) *)
     let by_lib fn = (!any_method || Hashtbl.mem live_lib fn.name) && not fn.std && not (never_run (fst fn.place) (snd fn.place)) in
-    let lives fn = fn.cls <> None && not (special fn.name) && by_lib fn || List.exists (fun prefix -> String.starts_with ~prefix fn.name) !prefixes || match fn.cls with
-      | Some c when special fn.name -> Hashtbl.mem live c || fn.std && Hashtbl.mem live_std c
+    let lives fn = fn.cls <> None && not (unnamed fn.name) && by_lib fn || List.exists (fun prefix -> String.starts_with ~prefix fn.name) !prefixes || match fn.cls with
+      | Some c when unnamed fn.name -> Hashtbl.mem live c || fn.std && Hashtbl.mem live_std c
       | None when not fn.std -> Hashtbl.mem live fn.name
       | _ -> Hashtbl.mem live fn.name || fn.std && Hashtbl.mem live_std fn.name in
     let looked = Hashtbl.create 64 in

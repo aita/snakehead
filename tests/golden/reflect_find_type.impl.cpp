@@ -20,14 +20,14 @@ import snakehead;
 namespace snk::reflect_find_type {
 
 namespace py = snakehead;
-using py::Int, py::TypeError, py::list, py::none, py::str;
+using py::TypeError, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "reflect_find_type.py";
 
 // L8: def __init__(self, n: int) -> None:
-SNK_SMALL void Plugin::init_(Int n)
+SNK_SMALL void Plugin::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L11: def run(self) -> str:
@@ -51,7 +51,7 @@ SNK_SMALL str Echo::run()
 }
 
 // L27: def helper() -> int:
-SNK_SMALL Int helper()
+SNK_SMALL std::int64_t helper()
 {
     return 1;
 }
@@ -155,11 +155,9 @@ void load(str name)
         const py::Descriptor* tcall_type = t;  SNK_KEEP(tcall_type);
         std::int64_t tcall_arg0 = 7;
         if (tcall_type == &Echo::descriptor) {
-            tcall_value = py::init(echo_obj.make(), py::small(tcall_arg0));
-                    SNK_KEEP(tcall_value); SNK_GC();
+            tcall_value = py::init(echo_obj.make(), tcall_arg0);  SNK_KEEP(tcall_value); SNK_GC();
         } else if (tcall_type == &Plugin::descriptor) {
-            tcall_value = py::init(plugin_obj.make(), py::small(tcall_arg0));
-                    SNK_KEEP(tcall_value); SNK_GC();
+            tcall_value = py::init(plugin_obj.make(), tcall_arg0);  SNK_KEEP(tcall_value); SNK_GC();
         } else {
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(

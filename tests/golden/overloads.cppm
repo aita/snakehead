@@ -11,6 +11,7 @@
 // arguments and an overload's `...` defaults (the implementation's are used).
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -79,7 +80,7 @@ SNK_SMALL std::variant<Int, str> double_(std::variant<Int, str> x);
 SNK_SMALL Box* find(str name, bool missing_ok = false);
 
 // L39: def scale(x: int | float, by: int = 3) -> int | float:
-SNK_SMALL std::variant<double, Int> scale(std::variant<double, Int> x, Int by = 3);
+SNK_SMALL std::variant<double, Int> scale(std::variant<double, Int> x, std::int64_t by = 3);
 
 // L49: def parse(text: str | int, as_int: bool = True) -> int | str | float:
 SNK_SMALL std::variant<double, Int, str> parse(std::variant<Int, str> text, bool as_int = true);

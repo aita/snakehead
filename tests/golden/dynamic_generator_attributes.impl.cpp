@@ -673,12 +673,12 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void It::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void It::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(It, "It", "__main__");
+const py::GcType It::gc_type{sizeof(It), nullptr, nullptr, false, 0, &It::descriptor};
+const py::Descriptor It::descriptor{"It", nullptr, &It::gc_type, "__main__",
+        py::type_id("__main__", "It"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<It>};
 
 void plain::trace_fields(py::Tracer& t) const
 {
@@ -759,7 +759,7 @@ static const py::dyn::Method snk_dyn_It_methods_[] = {
          return py::dyn::from_iterator(static_cast<It*>(o)->_snk_iterate()); }},
 };
 static const py::dyn::ClassTable snk_dyn_It_{&It::descriptor, nullptr, 0, snk_dyn_It_methods_, 3,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<It*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<It>())); }, "It", 0, nullptr, 0,
         &py::dyn::clone_object<It>};

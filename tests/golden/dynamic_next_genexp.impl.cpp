@@ -1012,10 +1012,10 @@ Iterator<Any>* _genexpr_11_12_closure_1::operator()(Any _gen_iter, Any x)
 
 Any lambda_closure_2::operator()(Any _value)
 {
-    SNK_DEF("<lambda>", 13, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 13, Any);
 
     // L13: iter
-    Any tmp_1 = py::dyn::iterator_of(_value);  SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
+    Any tmp_1 = py::dyn::iterator_of(_value);  SNK_CHECK(13); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -1201,7 +1201,6 @@ void _genexpr_6_32_closure_7::trace_fields(py::Tracer&) const {}
 void T::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->xs);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(T, "T", "__main__");
@@ -1382,8 +1381,7 @@ static const py::dyn::Method snk_dyn_T_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_T_init_[] = {{"xs", 0, false}};
 static const py::dyn::ClassTable snk_dyn_T_{&T::descriptor, snk_dyn_T_fields_, 1,
-        snk_dyn_T_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<T*>(o)->dyn_attrs_; }, snk_dyn_T_init_, 1,
+        snk_dyn_T_methods_, 3, nullptr, 0, nullptr, snk_dyn_T_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_list(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<T>(), a0_))); },

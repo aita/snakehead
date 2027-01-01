@@ -64,23 +64,21 @@ SNK_SMALL Any in_a_block(Int n)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 25, Any);  SNK_ROOTS((Any) on_one_path_1);
+    SNK_DEF("<lambda>", 25, Any);
 
     // L25: on_one_path(0)
-
     Any on_one_path_1 = dynamic_declared_only::on_one_path(0);
-            SNK_KEEP(on_one_path_1); SNK_CHECK_GC(25);
+            SNK_CHECK(25); SNK_GC_WITH(on_one_path_1);
     return on_one_path_1;
 }
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 25, Any);  SNK_ROOTS((Any) in_a_block_1);
+    SNK_DEF("<lambda>", 25, Any);
 
     // L25: in_a_block(1)
-
     Any in_a_block_1 = dynamic_declared_only::in_a_block(1);
-            SNK_KEEP(in_a_block_1); SNK_CHECK_GC(25);
+            SNK_CHECK(25); SNK_GC_WITH(in_a_block_1);
     return in_a_block_1;
 }
 

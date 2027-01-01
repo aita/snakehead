@@ -127,10 +127,10 @@ void load(str name)
     const py::Descriptor* tcall_type = t;  SNK_KEEP(tcall_type);
     std::int64_t tcall_arg0 = 3;
     if (tcall_type == &::snk::addons::Upper::descriptor) {
-        tcall_value = py::init(py::make<::snk::addons::Upper>(), py::small(tcall_arg0));
+        tcall_value = py::init(py::make<::snk::addons::Upper>(), tcall_arg0);
                 SNK_KEEP(tcall_value);
     } else if (tcall_type == &::snk::addons::Plugin::descriptor) {
-        tcall_value = py::init(py::make<::snk::addons::Plugin>(), py::small(tcall_arg0));
+        tcall_value = py::init(py::make<::snk::addons::Plugin>(), tcall_arg0);
                 SNK_KEEP(tcall_value);
     } else {
         SNK_RAISE(py::exception_with<TypeError>(

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""A program whose loaded modules put things of other types into its containers, whatever their hints say (open_all.build)."""
+"""A program whose loaded modules put things of other types into its containers, whatever their hints say (open_all.toml)."""
 import importlib
 import sys
 

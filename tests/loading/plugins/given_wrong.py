@@ -35,7 +35,8 @@ def main():
     attempt("update", lambda: s.stock.update(z="no"))
     attempt("setdefault", lambda: s.stock.setdefault("z", None))
     s.show()
-    s.tags["a"] = ["b"]
+    mine = ["b"]
+    s.tags["a"] = mine
     attempt("append", lambda: s.tags["a"].append(5))
     attempt("changed inside", lambda: s.change_tags({"a": ["b"]}))
     m = {"a": 1}

@@ -8,6 +8,7 @@
 // Closures in the wrappers of a decorator on several functions: each function has its own.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module decorators_closures;
@@ -28,7 +29,7 @@ inline Int snk_u_Zudecorated_bZd_n{};
 
 // L32: def inner(y: int) -> int:
 struct inner_closure_0 {
-    Int n;
+    std::int64_t n;
     fn<Int(Int)> f;
     Int operator()(Int y);
 
@@ -37,7 +38,7 @@ struct inner_closure_0 {
 
 // L35: lambda q:
 struct lambda_closure_1 {
-    Int n;
+    std::int64_t n;
     Int operator()(Int q);
 
     void trace_fields(py::Tracer& t) const;
@@ -45,7 +46,7 @@ struct lambda_closure_1 {
 
 // L31: def w(x: int) -> int:
 struct w_closure_2 {
-    Int n;
+    std::int64_t n;
     fn<Int(Int)> f;
     Int operator()(Int x);
 
@@ -54,14 +55,14 @@ struct w_closure_2 {
 
 // L30: def deco(f: Callable[[int], int]) -> Callable[[int], int]:
 struct deco_closure_3 {
-    Int n;
+    std::int64_t n;
     fn<Int(Int)> operator()(fn<Int(Int)> f);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L29: def scaled(n: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
-fn<fn<Int(Int)>(fn<Int(Int)>)> scaled(Int n);
+fn<fn<Int(Int)>(fn<Int(Int)>)> scaled(std::int64_t n);
 
 // L45: lambda q:
 struct lambda_closure_4 {
@@ -95,14 +96,14 @@ export namespace snk::decorators_closures {
 
 // L8: lambda:
 struct lambda_closure_6 {
-    Int x;
+    std::int64_t x;
     Int operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L51: wrap def one(x: int) -> int:
-Int one(Int x);
+Int one(std::int64_t x);
 
 }  // namespace snk::decorators_closures
 
@@ -118,14 +119,14 @@ export namespace snk::decorators_closures {
 // L8: lambda:
 struct lambda_closure_7 {
     str s;
-    Int k;
+    std::int64_t k;
     str operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L56: wrap def two(s: str, k: int = 3) -> str:
-str two(str s, Int k = 3);
+str two(str s, std::int64_t k = 3);
 
 }  // namespace snk::decorators_closures
 
@@ -163,14 +164,14 @@ export namespace snk::decorators_closures {
 // L18: def add() -> None:
 struct add_closure_9 {
     list<Int> xs;
-    Int x;
+    std::int64_t x;
     void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L68: kept def three(x: int) -> int:
-Int three(Int x);
+Int three(std::int64_t x);
 
 }  // namespace snk::decorators_closures
 
@@ -221,7 +222,7 @@ struct lambda_closure_12 {
 };
 
 // L78: scaled(1) def a(x: int) -> int:
-Int a(Int x);
+Int a(std::int64_t x);
 
 }  // namespace snk::decorators_closures
 
@@ -249,7 +250,7 @@ struct lambda_closure_14 {
 };
 
 // L83: scaled(100) def b(x: int) -> int:
-Int b(Int x);
+Int b(std::int64_t x);
 
 }  // namespace snk::decorators_closures
 
@@ -270,7 +271,7 @@ struct lambda_closure_15 {
 };
 
 // L88: ordered def up(x: int) -> int:
-Int up(Int x);
+Int up(std::int64_t x);
 
 }  // namespace snk::decorators_closures
 
@@ -291,7 +292,7 @@ struct lambda_closure_16 {
 };
 
 // L93: ordered def down(x: int) -> int:
-Int down(Int x);
+Int down(std::int64_t x);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

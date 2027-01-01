@@ -51,10 +51,10 @@ SNK_SMALL bool R::eq_(Any o)
 // L14: def __ne__(self, o):
 SNK_SMALL bool R::ne_(Any o)
 {
-    SNK_DEF("__ne__", 14, bool);  SNK_ROOTS(o, (Any) tmp_1);
+    SNK_DEF("__ne__", 14, bool);
 
     // L15: return not self == o
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
+    Any tmp_1 = py::box(this);  SNK_CHECK(15); SNK_GC_WITH(o, tmp_1);
     bool tmp_2 = py::dyn::eq(tmp_1, o);  SNK_CHECK(15);
     return !tmp_2;
 }
@@ -97,19 +97,19 @@ void show(fn<Any()> f)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 43, Any);
 
     // L43: r[2]
-    Any tmp_1 = py::dyn::getitem(r, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
+    Any tmp_1 = py::dyn::getitem(r, py::box(Int(2)));  SNK_CHECK(43); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 44, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 44, Any);
 
     // L44: mk()
-    Any tmp_1 = py::dyn::call(mk, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(44);
+    Any tmp_1 = py::dyn::call(mk, {});  SNK_CHECK(44); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

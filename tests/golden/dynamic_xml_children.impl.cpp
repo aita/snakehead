@@ -242,56 +242,56 @@ Any lambda_closure_1::operator()()
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS((Any) _getitem_1);
+    SNK_DEF("<lambda>", 43, Any);
 
     // L43: a[0]
     SNK_REQUIRE(py::var_is_set(dynamic_xml_children::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 43);  SNK_GC();
     Any _getitem_1 = dynamic_xml_children::a->snk_u_ZuZugetitem_Zu(py::box(Int(0)));
-            SNK_KEEP(_getitem_1); SNK_CHECK_GC(43);
+            SNK_CHECK(43); SNK_GC_WITH(_getitem_1);
     return _getitem_1;
 }
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS((Any) _getitem_1);
+    SNK_DEF("<lambda>", 43, Any);
 
     // L43: a[-1]
     SNK_REQUIRE(py::var_is_set(dynamic_xml_children::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 43);  SNK_GC();
     Any _getitem_1 = dynamic_xml_children::a->snk_u_ZuZugetitem_Zu(py::box(Int(-1)));
-            SNK_KEEP(_getitem_1); SNK_CHECK_GC(43);
+            SNK_CHECK(43); SNK_GC_WITH(_getitem_1);
     return _getitem_1;
 }
 
 Any lambda_closure_4::operator()()
 {
-    SNK_DEF("<lambda>", 75, Any);  SNK_ROOTS((Any) tostring_1);
+    SNK_DEF("<lambda>", 75, Any);
 
     // L75: ET.tostring(rows, default_namespace="http://a.example/ns")
     Any tostring_1 = ::snk::xml::etree::ElementTree::tostring(py::box(dynamic_xml_children::rows),
             Any(), Any(), Any(), py::box(str("http://a.example/ns")), py::box(true));
-            SNK_KEEP(tostring_1); SNK_CHECK_GC(75);
+            SNK_CHECK(75); SNK_GC_WITH(tostring_1);
     return tostring_1;
 }
 
 Any lambda_closure_5::operator()()
 {
-    SNK_DEF("<lambda>", 90, Any);  SNK_ROOTS((Any) _getitem_1);
+    SNK_DEF("<lambda>", 90, Any);
 
     // L90: low[0]
     Any _getitem_1 = dynamic_xml_children::low->snk_u_ZuZugetitem_Zu(py::box(Int(0)));
-            SNK_KEEP(_getitem_1); SNK_CHECK_GC(90);
+            SNK_CHECK(90); SNK_GC_WITH(_getitem_1);
     return _getitem_1;
 }
 
 Any lambda_closure_6::operator()()
 {
-    SNK_DEF("<lambda>", 96, Any);  SNK_ROOTS((Any) _getitem_1);
+    SNK_DEF("<lambda>", 96, Any);
 
     // L96: low[1]
     Any _getitem_1 = dynamic_xml_children::low->snk_u_ZuZugetitem_Zu(py::box(Int(1)));
-            SNK_KEEP(_getitem_1); SNK_CHECK_GC(96);
+            SNK_CHECK(96); SNK_GC_WITH(_getitem_1);
     return _getitem_1;
 }
 

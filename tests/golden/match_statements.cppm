@@ -137,11 +137,11 @@ struct Circle : Object {
 struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int w{};
-    Int h{};
+    std::int64_t w{};
+    std::int64_t h{};
 
     // L35: def __init__(self, w: int, h: int) -> None:
-    SNK_SMALL void init_(Int w, Int h);
+    SNK_SMALL void init_(std::int64_t w, std::int64_t h);
 
     void trace_fields(py::Tracer& t) const;
 };

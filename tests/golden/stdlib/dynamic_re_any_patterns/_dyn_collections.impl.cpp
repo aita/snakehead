@@ -1034,10 +1034,10 @@ void Counter::subtract(Any iterable, dict<str, Any> _dyn_kwds)
 // Return a shallow copy.
 Any Counter::copy()
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, (Any) cls);
+    SNK_LIB_FRAME(Any);
 
     // L498: return _new(type(self), self)
-    Any cls = py::box(py::type_of(this));  SNK_KEEP(cls);
+    Any cls = py::box(py::type_of(this));
     Any tmp_1 = py::box(this);  SNK_CHECK(498);
     tuple_of<Any> _dyn_args = tuple_of<Any>{tmp_1};
     Any _new_1 = _dyn_collections::_new(cls, _dyn_args);  SNK_CHECK(498);
@@ -2076,19 +2076,15 @@ void deque::extend(Any iterable)
 
     Any x = py::dyn::unbound();
     Any _dyn_x_980_8;
-            SNK_ROOTS_IN(py::ctx(), this, iterable, x, _dyn_x_980_8, (Any) tmp_1,
-                    (py::dyn::Loop) loop_1);
     // L980: for x in self._snk_items() if iterable is self else iterable:
     //           self.append(x)
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK(980);
-    Any value_1;
-    if (py::any_is(iterable, tmp_1)) {
+    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, x, _dyn_x_980_8, (py::dyn::Loop) loop_1);
+    if (py::same_object(iterable, this)) {
         Any _snk_items_1 = _snk_items();  SNK_CHECK(980);
         value_1 = _snk_items_1;
     } else {
         value_1 = iterable;
     }
-            SNK_DROP(iterable, tmp_1);
     py::dyn::Loop loop_1 = py::dyn::loop(value_1);  SNK_KEEP(loop_1); SNK_CHECK(980);
     while (loop_1.next(_dyn_x_980_8)) {  SNK_KEEP(_dyn_x_980_8);
         x = _dyn_x_980_8;  SNK_KEEP(x);
@@ -2104,19 +2100,15 @@ void deque::extendleft(Any iterable)
 
     Any x = py::dyn::unbound();
     Any _dyn_x_985_8;
-            SNK_ROOTS_IN(py::ctx(), this, iterable, x, _dyn_x_985_8, (Any) tmp_1,
-                    (py::dyn::Loop) loop_1);
     // L985: for x in self._snk_items() if iterable is self else iterable:
     //           self.appendleft(x)
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK(985);
-    Any value_1;
-    if (py::any_is(iterable, tmp_1)) {
+    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, x, _dyn_x_985_8, (py::dyn::Loop) loop_1);
+    if (py::same_object(iterable, this)) {
         Any _snk_items_1 = _snk_items();  SNK_CHECK(985);
         value_1 = _snk_items_1;
     } else {
         value_1 = iterable;
     }
-            SNK_DROP(iterable, tmp_1);
     py::dyn::Loop loop_1 = py::dyn::loop(value_1);  SNK_KEEP(loop_1); SNK_CHECK(985);
     while (loop_1.next(_dyn_x_985_8)) {  SNK_KEEP(_dyn_x_985_8);
         x = _dyn_x_985_8;  SNK_KEEP(x);
@@ -3311,7 +3303,7 @@ Any deque::operator*(Any value)
 // L1185: def __rmul__(self, value, /):
 Any deque::snk_u_ZuZurmul_Zu(Any value)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), value);
+    SNK_LIB_FRAME(Any);
 
     // L1186: return self * value
     Any tmp_1 = py::box(this);  SNK_CHECK(1186);

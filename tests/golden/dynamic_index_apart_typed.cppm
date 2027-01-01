@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::dynamic_index_apart_typed {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list, py::str;
+using py::Int, py::Object, py::list, py::str;
 
 }  // namespace snk::dynamic_index_apart_typed
 
@@ -32,7 +32,6 @@ struct Flat : Object {
     Int width{};
     Int height{};
     py::array<double> data{};
-    Any dyn_attrs_{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L9: def __init__(self, w, h):
@@ -95,7 +94,6 @@ struct Early : Object {
     static const py::Descriptor descriptor;
     std::int64_t pairs{};
     std::int64_t ones{};
-    Any dyn_attrs_{};
 
     // L57: def __init__(self):
     SNK_SMALL void init_();

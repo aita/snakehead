@@ -52,7 +52,7 @@ import system  # noqa: E402 (runtime/vm/system.py)
 
 def newest_header() -> float:
     files = list((RUNTIME / "include").rglob("*.hpp")) + list((RUNTIME / "include").rglob("*.h"))
-    files += [RUNTIME / "native" / "vm_natives.hpp", HERE / "vm.hpp", HERE / "image_format.hpp", HERE / "vm_host.hpp", HERE / "attached.hpp", HERE / "opcodes.def", HERE / "dynamic.inc", HERE / "loading.inc", HERE / "derived.inc", HERE / "threads.inc", HERE / "record.inc", HERE / "verify.hpp"]
+    files += [RUNTIME / "native" / "vm_natives.hpp", HERE / "vm.hpp", HERE / "image_format.hpp", HERE / "vm_host.hpp", HERE / "std_so.hpp", HERE / "attached.hpp", HERE / "opcodes.def", HERE / "dynamic.inc", HERE / "loading.inc", HERE / "derived.inc", HERE / "pickle.inc", HERE / "threads.inc", HERE / "record.inc", HERE / "verify.hpp"]
     files += list((RUNTIME / "src").rglob("*.inc")) + list((RUNTIME / "modules").iterdir())
     return max(f.stat().st_mtime for f in files)
 
@@ -69,6 +69,10 @@ def alone(out: pathlib.Path) -> object:
     return held
 
 
+# Where Homebrew puts LLVM's own clang: Xcode's has refused the stencils (`failed to perform tail call elimination`), LLVM's 16 to 20 take them
+HOMEBREW = [f"/opt/homebrew/opt/llvm{v}/bin/clang++" for v in ("", "@20", "@19", "@18", "@17", "@16")]
+
+
 def jit_stencils(a: argparse.Namespace, vm_options: dict[str, str], out: pathlib.Path) -> tuple[pathlib.Path | None, str]:
     """The header of the JIT's stencils, made in DIR, or None and why shvm is built without the JIT. Where
     only a clang is wanting (or one that can compile them), that is said, once for DIR."""
@@ -82,7 +86,7 @@ def jit_stencils(a: argparse.Namespace, vm_options: dict[str, str], out: pathlib
         return None, "the JIT is for the desktop profile, with the image in RAM and computed goto"
     said = out / "shvm.nojit"
     why = "no clang to compile its stencils with"
-    for cxx in [a.jit_cxx] if a.jit_cxx else [a.cxx, "clang++"]:
+    for cxx in [a.jit_cxx] if a.jit_cxx else [a.cxx, "clang++", *(HOMEBREW if sys.platform == "darwin" else [])]:
         try:
             version = subprocess.run([cxx, "--version"], capture_output=True, text=True).stdout
         except OSError:
@@ -146,17 +150,19 @@ def main() -> int:
     ap.add_argument("--jit", action=argparse.BooleanOptionalAction, default={"1": True, "0": False}.get(os.environ.get("SNAKEHEAD_SHVM_JIT", "")),
                     help="the JIT (docs/design/jit.md; x86-64 Linux, arm64 Linux and macOS, the desktop profile), which is built in where it can be unless "
                     "--no-jit is given; --jit: an error where it cannot; SNAKEHEAD_VM_JIT=off turns it off in a run")
-    ap.add_argument("--jit-cxx", metavar="CLANG", help="the clang that compiles the JIT's stencils (--cxx, or the clang++ on the PATH)")
+    ap.add_argument("--jit-cxx", metavar="CLANG", help="the clang that compiles the JIT's stencils (--cxx, or the clang++ on the PATH; on macOS then Homebrew's llvm)")
     ap.add_argument("--loading", action="store_true", help="for a program that loads modules (importlib.import_module; docs/design/loading.md): "
                     "the import and the check of what it loads")
     ap.add_argument("--native-key", metavar="FILE", help="with --loading, Linux: modules compiled to C++ too (libNAME.so, `snakehead build --lib`): the C++ unit with the key that "
                     "they must have, which the compiler writes (compiler/ocaml/src/driver/loadable.ml)")
+    ap.add_argument("--std-key", metavar="FILE", help="Linux: standard modules compiled to C++ (docs/design/stdlib-so.md): the C++ unit with the key that their library "
+                    "must have, which the compiler writes (compiler/ocaml/src/driver/std_library.ml); default: DIR/std_key.cpp, where the compiler has put one")
     ap.add_argument("--host-glue", help="a program's host glue (snakehead build --vm -X host-glue writes IMAGE.host.cpp)")
     ap.add_argument("--host-source", action="append", default=[], help="a host's C++ source or module interface")
     ap.add_argument("--include", action="append", default=[], help="an include directory of the hosts")
     ap.add_argument("--define", action="append", default=[], help="a macro the hosts are compiled with")
     ap.add_argument("--modules", action="store_true", help="the runtime as the C++ module snakehead (hosts that are modules)")
-    ap.add_argument("--host-main", help="the host's own driver, with main() (build(main=...)), in place of shvm's; "
+    ap.add_argument("--host-main", help="the host's own driver, with main() (main in [host]), in place of shvm's; "
                     "the glue then links the program's image in")
     ap.add_argument("--uses", help="a VM with the instructions and natives of one image only (the header `snakehead build --vm -X uses` "
                     "writes), as a board's firmware for a program is built: a check of it on this machine, shvm-one")
@@ -222,6 +228,10 @@ def main() -> int:
         flags.append("-DSNAKEHEAD_VM_THREADS=1")
     if a.native_key:   # (the VM with the border that a program compiled to C++ has: docs/design/vm-in-programs.md, 3)
         flags.append("-DSNAKEHEAD_VM_BORDER=1")
+    if a.std_key is None and not a.loading and not a.ship and (out / "std_key.cpp").exists() and a.gc == "incremental" and not (a.host_glue or a.target or a.sanitize or a.gc_stress or a.modules):
+        a.std_key = str(out / "std_key.cpp")
+    if a.std_key:
+        flags.append("-DSNAKEHEAD_VM_STD=1")
     headers = newest_header()
     # the objects of each set of flags in their own directory: a changed flag rebuilds them
     # (with a host glue or a C library, the runtime's objects are shared with every such build, in build/vm, and
@@ -246,6 +256,12 @@ def main() -> int:
 
     def run(cmd: list[str], src: pathlib.Path) -> str:
         r = subprocess.run(cmd, capture_output=True, text=True)
+        # (Windows: a scanner may have the file just written open as the compiler gives it its name)
+        for _ in range(4 if os.name == "nt" else 0):
+            if r.returncode == 0 or "permission denied" not in r.stderr:
+                break
+            time.sleep(1)
+            r = subprocess.run(cmd, capture_output=True, text=True)
         return f"{src}:\n{r.stderr}" if r.returncode != 0 else ""
 
     def compile_one(src: pathlib.Path, extra: list[str] = [], newest: float = 0.0, where: pathlib.Path = objdir) -> tuple[pathlib.Path, str]:
@@ -334,6 +350,8 @@ def main() -> int:
         if a.native_key:
             own_key = pathlib.Path(a.native_key)
             beside += [ex.submit(compile_one, HERE / "native.cpp", [f"-I{HERE}"]), ex.submit(compile_one, own_key, [], 0.0, hostdir)]
+        if a.std_key:
+            beside += [ex.submit(compile_one, HERE / "std_so.cpp", [f"-I{HERE}"]), ex.submit(compile_one, pathlib.Path(a.std_key), [], 0.0, hostdir)]
         glue_time = pathlib.Path(a.host_glue).stat().st_mtime if a.host_glue else 0.0
         beside.append(ex.submit(compile_one, HERE / "linked.cpp", own + linked_flags, max(newest_bmi, glue_time), hostdir))
         if not a.host_main:
@@ -376,7 +394,7 @@ def main() -> int:
     elif a.ship and not windows and sys.platform != "darwin":
         libraries += ["-s", "-static-libstdc++", "-static-libgcc"]
     # (MSVC's linker writes notes on stdout, whose one line is shvm's path)
-    r = subprocess.run([a.cxx, *flags, *(["-rdynamic"] if a.native_key else []), "-o", str(linked), *[str(o) for o, _ in results], *natives, *libraries], stdout=sys.stderr)
+    r = subprocess.run([a.cxx, *flags, *(["-rdynamic"] if a.native_key or a.std_key else []), "-o", str(linked), *[str(o) for o, _ in results], *natives, *libraries], stdout=sys.stderr)
     if r.returncode != 0:
         return 1
     put_in_place(linked, exe)

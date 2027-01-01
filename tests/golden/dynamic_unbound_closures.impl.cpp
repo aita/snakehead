@@ -54,13 +54,14 @@ list<Int> f()
     return r;
 }
 
-Any lambda_closure_1::operator()()
+Int lambda_closure_1::operator()()
 {
-    SNK_DEF_LEAF("<lambda>", 19, Any);
+    SNK_DEF_LEAF("<lambda>", 19, Int);
 
     // L19: n
     Any tmp_1 = py::dyn::free(n->value, "n");  SNK_CHECK(19);
-    return tmp_1;
+    Int tmp_2 = py::unbox_int(tmp_1, nullptr);  SNK_CHECK(19);
+    return tmp_2;
 }
 
 // L18: def g(q):
@@ -70,16 +71,14 @@ Int g(Int q)
 
     py::Cell<Any>* n = py::make<py::Cell<Any>>();
     n->value = py::stored<Any>(n, py::dyn::unbound());
-    py::fn<Any()> k = lambda_closure_1{n};  SNK_ROOTS(n, k, (Any) result_1, (Int) tmp_1);
+    py::fn<Int()> k = lambda_closure_1{n};  SNK_ROOTS(n, k, (Int) result_1);
     if (q != 0) {
         n->value = py::stored<Any>(n, py::box(Int(2)));  SNK_GC();
     }
             SNK_DROP(n);
     // L22: return k()
-    Any result_1 = k();  SNK_KEEP(result_1); SNK_DROP(k); SNK_CHECK_GC(22);
-    Int tmp_1 = py::unbox_int(result_1, nullptr);
-            SNK_KEEP(tmp_1); SNK_DROP(result_1); SNK_CHECK_GC(22);
-    return tmp_1;
+    Int result_1 = k();  SNK_KEEP(result_1); SNK_DROP(k); SNK_CHECK_GC(22);
+    return result_1;
 }
 
 Any lambda_closure_2::operator()()
@@ -88,8 +87,8 @@ Any lambda_closure_2::operator()()
 
     // L26: len(z)
     Any tmp_1 = py::dyn::free(len->value, "len");  SNK_CHECK(26);
-    Any tmp_2 = py::dyn::free(z->value, "z");  SNK_CHECK(26);  SNK_ROOTS((Any) tmp_3);
-    Any tmp_3 = py::dyn::call(tmp_1, {tmp_2});  SNK_KEEP(tmp_3); SNK_CHECK_GC(26);
+    Any tmp_2 = py::dyn::free(z->value, "z");  SNK_CHECK(26);
+    Any tmp_3 = py::dyn::call(tmp_1, {tmp_2});  SNK_CHECK(26); SNK_GC_WITH(tmp_3);
     return tmp_3;
 }
 
@@ -311,11 +310,11 @@ std::pair<Int, Int> loop(Any xs)
 {
     SNK_DEF("loop", 82, std::pair<Int, Int>);
 
-    Int t;
-    bool is_set_t = false;
     Int u;
     bool is_set_u = false;
-    Any v;  SNK_ROOTS(t, u, v, (py::dyn::Loop) loop_1);
+    Int t;
+    bool is_set_t = false;
+    Any v;  SNK_ROOTS(u, t, v, (py::dyn::Loop) loop_1);
     // L83: for v in xs:
     //          t: int = v * 2
     //          if t > 4:

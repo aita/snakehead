@@ -184,10 +184,10 @@ SNK_SMALL Int last(list<Int> xs)
 
 Any lambda_closure_0::operator()(Any key)
 {
-    SNK_DEF("<lambda>", 88, Any);  SNK_ROOTS((Any) key_1);
+    SNK_DEF("<lambda>", 88, Any);
 
     // L88: t.key
-    Any key_1 = dynamic_named_only::t->key(key);  SNK_KEEP(key_1); SNK_CHECK_GC(88);
+    Any key_1 = dynamic_named_only::t->key(key);  SNK_CHECK(88); SNK_GC_WITH(key_1);
     return key_1;
 }
 

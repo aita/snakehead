@@ -34,7 +34,7 @@ struct Grid : Object {
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L11: def __init__(self, w: int, h: int) -> None:
-    SNK_SMALL void init_(Int w, Int h);
+    SNK_SMALL void init_(std::int64_t w, std::int64_t h);
 
     // L16: def _idx(self, x: int, y: int) -> int:
     SNK_SMALL Int _idx(Int x, Int y);
@@ -65,7 +65,7 @@ struct Late : Grid {
     static const py::Descriptor descriptor;
 
     // L39: def __init__(self, w: int, h: int) -> None:
-    SNK_SMALL void init_(Int w, Int h);
+    SNK_SMALL void init_(std::int64_t w, std::int64_t h);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -75,12 +75,12 @@ struct Late : Grid {
 struct Checked : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     double scale{};
     py::array<double> items{};
 
     // L47: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L52: def put(self, i: int, v: float) -> None:
     void put(Int i, double v);
@@ -132,16 +132,16 @@ struct lambda_closure_3 {
 void relaxed(double omega, Grid* g, Int x0, Int x1, Int y0, Int y1);
 
 // L119: def along(xs: array[float], ys: array[float], k: float, n: int) -> None:
-void along(py::array<double> xs, py::array<double> ys, double k, Int n);
+void along(py::array<double> xs, py::array<double> ys, double k, std::int64_t n);
 
 // L124: def carried(xs: array[float], k: float, a: int, b: int) -> None:
-void carried(py::array<double> xs, double k, Int a, Int b);
+void carried(py::array<double> xs, double k, std::int64_t a, std::int64_t b);
 
 // L129: def beside(xs: array[float], ys: array[float], b: int) -> None:
-void beside(py::array<double> xs, py::array<double> ys, Int b);
+void beside(py::array<double> xs, py::array<double> ys, std::int64_t b);
 
 // L134: def onto_one(xs: array[float], ys: array[float], j: int, b: int) -> None:
-void onto_one(py::array<double> xs, py::array<double> ys, Int j, Int b);
+void onto_one(py::array<double> xs, py::array<double> ys, std::int64_t j, std::int64_t b);
 
 // L139: def put_two(c: Checked, a: int, b: int) -> None:
 void put_two(Checked* c, Int a, Int b);
@@ -160,7 +160,7 @@ struct lambda_closure_4 {
 void put_all(Int a, Int b);
 
 // L185: def deep(n: int, g: Grid) -> int:
-Int deep(Int n, Grid* g);
+std::int64_t deep(Int n, Grid* g);
 
 // L192: def deepest() -> bool:
 bool deepest();

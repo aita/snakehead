@@ -1,18 +1,18 @@
 snakehead-sourcemap 1
 file any_features.cppm any_features.py
 0 159 main()
-31 12 class Event:
-44 17 class Node:
-63 61 class Holder[T]:
-79 62 def __init__(self, v: T) -> None:
-81 63 self.v = v
-85 65 def get(self) -> T:
-87 66 return self.v
-103 51 def values() -> Iterator[Any]:
-128 57 def keep[T](x: T) -> T:
-130 58 return x
-141 104 g: Callable[[Any], str] = lambda x: "num" if isinstance(x, (int, float)) else kind_of(x)
-148 109 def note(v: Any) -> None:
+32 12 class Event:
+45 17 class Node:
+64 61 class Holder[T]:
+80 62 def __init__(self, v: T) -> None:
+82 63 self.v = v
+86 65 def get(self) -> T:
+88 66 return self.v
+104 51 def values() -> Iterator[Any]:
+129 57 def keep[T](x: T) -> T:
+131 58 return x
+142 104 g: Callable[[Any], str] = lambda x: "num" if isinstance(x, (int, float)) else kind_of(x)
+149 109 def note(v: Any) -> None:
 file any_features.impl.cpp any_features.py
 0 159 main()
 36 18 def __init__(self, label: str) -> None:

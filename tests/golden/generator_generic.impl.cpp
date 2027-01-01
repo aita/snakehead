@@ -32,9 +32,9 @@ str Point::str_()
 }
 
 // L10: def __init__(self, x: int) -> None:
-SNK_SMALL void Point::init_(Int x)
+SNK_SMALL void Point::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = x;
 }
 
 // L13: def __repr__(self) -> str:
@@ -129,7 +129,7 @@ void main()
     generator_generic::each<Int>* each_1 =
             py::make<generator_generic::each<Int>>(list<Int>{1, 2, 3});
             SNK_ROOTS(n, each_1, (str) s, (generator_generic::each<str>*) each_2, (Point*) p,
-                    (generator_generic::each<Point*>*) each_3, (Int) print_arg1, (Int) v,
+                    (generator_generic::each<Point*>*) each_3, (Int) v,
                     (generator_generic::again*) again_1, (Int) t,
                     (generator_generic::tagged<Int>*) tagged_1, (std::pair<str, double>) item73_8,
                     (generator_generic::pairs<str, double>*) pairs_1, (py::shadow::ErasedWide) held,
@@ -154,7 +154,7 @@ void main()
             SNK_KEEP(each_3);
     while (each_3->snk_h_next(p)) {  SNK_KEEP(p); SNK_GC_POLL(65);
         // L66: print(p, p.x)
-        Int print_arg1 = p->x;  SNK_KEEP(print_arg1);
+        std::int64_t print_arg1 = p->x;
         py::print(py::text_of(p), print_arg1);  SNK_CHECK(66);
     }
             SNK_KEEP(p); SNK_DROP(each_3); SNK_CHECK(65);

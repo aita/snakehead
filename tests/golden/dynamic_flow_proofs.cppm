@@ -50,7 +50,6 @@ struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any v{};
-    Any dyn_attrs_{};
 
     // L18: def __init__(self, v):
     SNK_SMALL void init_(Any v);
@@ -63,7 +62,6 @@ struct Other : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     std::variant<Int, str, std::monostate> v{};
-    Any dyn_attrs_{};
 
     // L23: def __init__(self, v):
     SNK_SMALL void init_(std::variant<Int, str, std::monostate> v);
@@ -77,13 +75,12 @@ struct N : Object {
     static const py::Descriptor descriptor;
     Int v{};
     py::member<N> nx{};
-    Any dyn_attrs_{};
 
     // L28: def __init__(self, v, nx):
     SNK_SMALL void init_(Int v, N* nx);
 
     // L27: class N:
-    SNK_SMALL str repr_();
+    str repr_();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -94,7 +91,6 @@ struct Sink : Object {
     static const py::Descriptor descriptor;
     Any text{};
     Any flushed{};
-    Any dyn_attrs_{};
 
     // L34: def __init__(self):
     SNK_SMALL void init_();
@@ -113,7 +109,6 @@ struct Asked : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any times{};
-    Any dyn_attrs_{};
 
     // L46: def __init__(self):
     SNK_SMALL void init_();
@@ -196,7 +191,11 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L6: from enum import IntEnum
+// L3: """What built-ins and operators give is of the type of what they are given: a start, a
+//         default, a sentinel's callable, the digits of round(), an Enum's member. A value that
+//         goes through a field of several types to a name of one type is read as that type where
+//         that is proved (docs/design/flow-types.md, 10), and keeps its own type and value.""" from
+//         enum import IntEnum
 void snk_h_start();
 
 }  // namespace snk::dynamic_flow_proofs

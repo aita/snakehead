@@ -8,6 +8,7 @@
 // goes back into one of its operands.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -76,7 +77,7 @@ SNK_SMALL str second(Node* n);
 SNK_SMALL str text(Optional<str> s);
 
 // L35: def size(s: str | None) -> int:
-SNK_SMALL Int size(Optional<str> s);
+SNK_SMALL std::int64_t size(Optional<str> s);
 
 // L39: def early(s: str | None, k: int | None) -> int:
 SNK_SMALL Int early(Optional<str> s, Optional<Int> k);

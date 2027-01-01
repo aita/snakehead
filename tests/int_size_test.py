@@ -259,7 +259,7 @@ namespace wide {
 inline std::optional<std::int64_t> twice(std::int64_t n) noexcept { return n < 0 ? std::nullopt : std::optional<std::int64_t>(n * 2); }
 }
 """,
-    "snakehead.build": 'stubgen_files("wide.snkstub")\n',
+    "snakehead.toml": '[host]\nstubs = ["wide.snkstub"]\n',
     "wide.pyi": '''from typing import Final
 
 from snakehead.pragma import cpp

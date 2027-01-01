@@ -372,39 +372,38 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void BaseException::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void BaseException::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(BaseException, "BaseException", "__main__");
+const py::GcType BaseException::gc_type{sizeof(BaseException), nullptr, nullptr, false, 0,
+        &BaseException::descriptor};
+const py::Descriptor BaseException::descriptor{"BaseException", nullptr, &BaseException::gc_type,
+        "__main__", py::type_id("__main__", "BaseException"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<BaseException>};
 
 void Bad::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->s);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Bad, "Bad", "__main__");
 
-void T::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void T::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(T, "T", "__main__");
+const py::GcType T::gc_type{sizeof(T), nullptr, nullptr, false, 0, &T::descriptor};
+const py::Descriptor T::descriptor{"T", nullptr, &T::gc_type, "__main__",
+        py::type_id("__main__", "T"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<T>};
 
-void W::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void W::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(W, "W", "__main__");
+const py::GcType W::gc_type{sizeof(W), nullptr, nullptr, false, 0, &W::descriptor};
+const py::Descriptor W::descriptor{"W", nullptr, &W::gc_type, "__main__",
+        py::type_id("__main__", "W"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<W>};
 
 void Pt::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->x);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Pt, "Pt", "__main__");
@@ -419,8 +418,7 @@ void lambda_closure_3::trace_fields(py::Tracer&) const {}
 
 // the names of class BaseException for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::ClassTable snk_dyn_BaseException_{&BaseException::descriptor, nullptr, 0,
-        nullptr, 0, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<BaseException*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<BaseException>())); }, "BaseException",
         0, nullptr, 0, &py::dyn::clone_object<BaseException>};
@@ -445,8 +443,7 @@ static const py::dyn::Method snk_dyn_Bad_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Bad_init_[] = {{"s", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Bad_{&Bad::descriptor, snk_dyn_Bad_fields_, 1,
-        snk_dyn_Bad_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Bad*>(o)->dyn_attrs_; }, snk_dyn_Bad_init_, 1,
+        snk_dyn_Bad_methods_, 2, nullptr, 0, nullptr, snk_dyn_Bad_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_union<Optional<py::str>>(a[0], "str | None");
         if (py::raised()) return Any();
@@ -460,7 +457,7 @@ static const py::dyn::Method snk_dyn_T_methods_[] = {
          return py::box(static_cast<T*>(o)->str_()); }},
 };
 static const py::dyn::ClassTable snk_dyn_T_{&T::descriptor, nullptr, 0, snk_dyn_T_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<T*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<T>())); }, "T", 0, nullptr, 0,
         &py::dyn::clone_object<T>};
@@ -473,7 +470,7 @@ static const py::dyn::Method snk_dyn_W_methods_[] = {
         return Any(); }},
 };
 static const py::dyn::ClassTable snk_dyn_W_{&W::descriptor, nullptr, 0, snk_dyn_W_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<W*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<W>())); }, "W", 0, nullptr, 0,
         &py::dyn::clone_object<W>};
@@ -500,8 +497,7 @@ static const py::dyn::Field snk_dyn_Pt_attrs_[] = {
 };
 static const py::dyn::Param snk_dyn_Pt_init_[] = {{"x", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Pt_{&Pt::descriptor, snk_dyn_Pt_fields_, 1,
-        snk_dyn_Pt_methods_, 1, snk_dyn_Pt_attrs_, 1,
-        [](Object* o) -> Any* { return &static_cast<Pt*>(o)->dyn_attrs_; }, snk_dyn_Pt_init_, 1,
+        snk_dyn_Pt_methods_, 1, snk_dyn_Pt_attrs_, 1, nullptr, snk_dyn_Pt_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Pt>(), a0_))); },

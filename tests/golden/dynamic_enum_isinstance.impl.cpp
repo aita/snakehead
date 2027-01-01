@@ -22,22 +22,27 @@ namespace py = snakehead;
 using py::Any, py::Int, py::Object, py::list, py::str;
 
 // L12: class I(int, Enum):
-SNK_SMALL str I::str_()
+str I::str_()
 {
     SNK_DEF("__str__", 12, str);
 
     py::Unrooted unrooted_;
-    static constinit const py::dyn::Site site_name_1{"_name_"};
-            SNK_ROOTS(this, (Any) snk_u, (Any) tmp_1);
+    static constinit const py::dyn::Site site_name_1{"__name__"};
+    static constinit const py::dyn::Site site_name_2{"_name_"};
+            SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_3, (Any) snk_u, (Any) tmp_4);
     // L12: class I(int, Enum):
     //          A = 1
 
-    Any snk_u = py::box(str("I."));  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
-    Any tmp_2 = py::dyn::getattr(site_name_1, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(12);
-    Any tmp_3 = py::dyn::add(snk_u, tmp_2);  SNK_CHECK(12);
-    str tmp_4 = py::dyn::to_str(tmp_3);  SNK_CHECK(12);
-    return tmp_4;
+    Any tmp_2 = py::dyn::type_of(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(12);
+    Any tmp_3 = py::dyn::getattr(site_name_1, tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(12);
+    Any snk_u = py::box(str("."));  SNK_KEEP(snk_u); SNK_GC();
+    Any tmp_4 = py::box(this);  SNK_KEEP(tmp_4); SNK_CHECK_GC(12);
+    Any tmp_5 = py::dyn::getattr(site_name_2, tmp_4);  SNK_DROP(tmp_4); SNK_CHECK(12);
+    Any tmp_6 = py::dyn::add(snk_u, tmp_5);  SNK_DROP(snk_u); SNK_CHECK(12);
+    Any tmp_7 = py::dyn::add(tmp_3, tmp_6);  SNK_CHECK(12);
+    str tmp_8 = py::dyn::to_str(tmp_7);  SNK_CHECK(12);
+    return tmp_8;
 }
 
 // L12: class I(int, Enum):

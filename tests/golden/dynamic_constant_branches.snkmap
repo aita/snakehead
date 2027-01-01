@@ -131,8 +131,8 @@ file struct_.impl.cpp ../../stdlib/struct.py
 473 115 _AS_INT = 0  # its __index__()
 file dynamic_constant_branches.cppm dynamic_constant_branches.py
 29 4 class P:
-42 45 class C:
-107 9 print(get(P(), "v"), get(P(), lambda p: p.v + 1))
+41 45 class C:
+105 9 print(get(P(), "v"), get(P(), lambda p: p.v + 1))
 file dynamic_constant_branches.impl.cpp dynamic_constant_branches.py
 29 5 def __init__(self): self.v = 7
 35 6 def get(o, key):
@@ -150,84 +150,84 @@ l 84 84
 85 17 return fmt
 f 75 86 14 text2
 89 19 def items(fmt):
-96 20 if isinstance(fmt, dict): return list(fmt.items())
-109 21 return fmt
-f 90 110 19 items
-113 23 def order(fmt):
-117 24 if isinstance(fmt, str): return fmt[0] in "<>"
-126 25 return fmt[0] in b"<>"
-f 114 131 23 order
-134 29 def read(data, fmt):
-142 30 if isinstance(fmt, bytes): fmt = fmt.decode()
-149 31 return struct.unpack(fmt, data)
-f 135 162 29 read
-165 29 def read(data, fmt):
-172 30 if isinstance(fmt, bytes): fmt = fmt.decode()
-179 31 return struct.unpack(fmt, data)
-f 166 186 29 read
-189 29 def read(data, fmt):
-193 30 if isinstance(fmt, bytes): fmt = fmt.decode()
-200 31 return struct.unpack(fmt, data)
-f 190 204 29 read
-207 33 def bad(data, fmt):
-214 34 return struct.unpack(fmt, data)
-f 208 227 33 bad
-230 33 def bad(data, fmt):
-235 34 return struct.unpack(fmt, data)
-f 231 240 33 bad
-243 37 def size(fmt):
-248 38 if fmt[0] in "<>": return struct.calcsize(fmt)
-257 39 return struct.calcsize("<" + fmt)
-f 244 261 37 size
-264 41 def pick(o, name):
-280 42 if name is None: return o
-285 43 if name.startswith("_"): return "private"
-292 44 return getattr(o, name)
-f 265 295 41 pick
-298 41 def pick(o, name):
-303 42 if name is None: return o
-307 43 if name.startswith("_"): return "private"
-312 44 return getattr(o, name)
-f 299 316 41 pick
-319 41 def pick(o, name):
-324 42 if name is None: return o
-328 43 if name.startswith("_"): return "private"
-333 44 return getattr(o, name)
-f 320 337 41 pick
-340 49 def conv(v, how):
-366 50 if how == "int": return int(v)
-371 51 if how: return how(v)
-377 52 return v
-f 341 378 49 conv
-381 53 def rd(d, f, how=None):
-389 54 a, = struct.unpack(f, d)
-404 55 return conv(a, how)
-f 382 407 53 rd
-410 53 def rd(d, f, how=None):
-415 54 a, = struct.unpack(f, d)
-422 55 return conv(a, how)
-f 411 424 53 rd
-426 9 print(get(P(), "v"), get(P(), lambda p: p.v + 1))
-f 427 435 9 <lambda>
-438 0 
-453 9 print(get(P(), "v"), get(P(), lambda p: p.v + 1))
-g 460
-461 9 print(get(P(), "v"), get(P(), lambda p: p.v + 1))
-465 13 print(text("a"))
-469 18 print(text2("a"))
-473 22 print(items("a"))
-477 26 print(order("<h"))
-480 27 import struct
-482 32 print(read(b"\1\0\2\0", "<hh"), read(b"\1\0", b"<h"))
-489 35 try: bad(b"\1", "<q")
-l 490 492
-494 36 except struct.error as e: print(e)
-l 493 496
-498 40 print(size("<hh"), size("q"), read(b"\1", "b"))
-503 46 x = 1
-506 47 _y = 2
-510 48 print(pick(C(), "x"), pick(C(), "_y"), pick(3, None))
-524 56 print(rd(b"\1", "b", "int"), rd(b"\1", "b", str), rd(b"\1", "b"))
-f 439 538 1 <module>
-542 0 
-g 593
+95 20 if isinstance(fmt, dict): return list(fmt.items())
+104 21 return fmt
+f 90 105 19 items
+108 23 def order(fmt):
+112 24 if isinstance(fmt, str): return fmt[0] in "<>"
+121 25 return fmt[0] in b"<>"
+f 109 126 23 order
+129 29 def read(data, fmt):
+137 30 if isinstance(fmt, bytes): fmt = fmt.decode()
+144 31 return struct.unpack(fmt, data)
+f 130 157 29 read
+160 29 def read(data, fmt):
+167 30 if isinstance(fmt, bytes): fmt = fmt.decode()
+174 31 return struct.unpack(fmt, data)
+f 161 181 29 read
+184 29 def read(data, fmt):
+188 30 if isinstance(fmt, bytes): fmt = fmt.decode()
+195 31 return struct.unpack(fmt, data)
+f 185 199 29 read
+202 33 def bad(data, fmt):
+209 34 return struct.unpack(fmt, data)
+f 203 222 33 bad
+225 33 def bad(data, fmt):
+230 34 return struct.unpack(fmt, data)
+f 226 235 33 bad
+238 37 def size(fmt):
+243 38 if fmt[0] in "<>": return struct.calcsize(fmt)
+252 39 return struct.calcsize("<" + fmt)
+f 239 256 37 size
+259 41 def pick(o, name):
+275 42 if name is None: return o
+280 43 if name.startswith("_"): return "private"
+287 44 return getattr(o, name)
+f 260 290 41 pick
+293 41 def pick(o, name):
+298 42 if name is None: return o
+302 43 if name.startswith("_"): return "private"
+307 44 return getattr(o, name)
+f 294 311 41 pick
+314 41 def pick(o, name):
+319 42 if name is None: return o
+323 43 if name.startswith("_"): return "private"
+328 44 return getattr(o, name)
+f 315 332 41 pick
+335 49 def conv(v, how):
+361 50 if how == "int": return int(v)
+366 51 if how: return how(v)
+372 52 return v
+f 336 373 49 conv
+376 53 def rd(d, f, how=None):
+384 54 a, = struct.unpack(f, d)
+399 55 return conv(a, how)
+f 377 402 53 rd
+405 53 def rd(d, f, how=None):
+410 54 a, = struct.unpack(f, d)
+417 55 return conv(a, how)
+f 406 419 53 rd
+421 9 print(get(P(), "v"), get(P(), lambda p: p.v + 1))
+f 422 430 9 <lambda>
+433 0 
+448 9 print(get(P(), "v"), get(P(), lambda p: p.v + 1))
+g 455
+456 9 print(get(P(), "v"), get(P(), lambda p: p.v + 1))
+460 13 print(text("a"))
+464 18 print(text2("a"))
+468 22 print(items("a"))
+471 26 print(order("<h"))
+474 27 import struct
+476 32 print(read(b"\1\0\2\0", "<hh"), read(b"\1\0", b"<h"))
+483 35 try: bad(b"\1", "<q")
+l 484 486
+488 36 except struct.error as e: print(e)
+l 487 490
+492 40 print(size("<hh"), size("q"), read(b"\1", "b"))
+497 46 x = 1
+500 47 _y = 2
+504 48 print(pick(C(), "x"), pick(C(), "_y"), pick(3, None))
+518 56 print(rd(b"\1", "b", "int"), rd(b"\1", "b", str), rd(b"\1", "b"))
+f 434 532 1 <module>
+536 0 
+g 586

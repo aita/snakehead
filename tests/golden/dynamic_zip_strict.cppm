@@ -30,12 +30,11 @@ export namespace snk::dynamic_zip_strict {
 struct Yes : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L38: def __bool__(self):
     SNK_SMALL bool snk_u_ZuZubool_Zu();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 inline Any sizes{};

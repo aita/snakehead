@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -23,13 +24,13 @@ using py::Int, py::list;
 export namespace snk::range_counter_division {
 
 // L7: def halves(n: int) -> list[float]:
-list<double> halves(Int n);
+list<double> halves(std::int64_t n);
 
 // L11: def pairs(n: int) -> list[tuple[float, bool]]:
-list<std::pair<double, bool>> pairs(Int n);
+list<std::pair<double, bool>> pairs(std::int64_t n);
 
 // L15: def loop(n: int) -> float:
-double loop(Int n);
+double loop(std::int64_t n);
 
 // L24: def past(a: int, b: int) -> list[float]:
 list<double> past(Int a, Int b);

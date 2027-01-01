@@ -61,7 +61,6 @@ struct Same : Object {
     static const py::Descriptor descriptor;
     Int n{};
     Any items{};
-    Any dyn_attrs_{};
 
     // L43: def __init__(self, n, items):
     SNK_SMALL void init_(Int n, Any items);

@@ -107,9 +107,7 @@ SNK_SMALL Any Bare::snk_u_ZuZureduce_Zu()
 // L39: def __init__(self):
 SNK_SMALL void Slotted::init_()
 {
-    SNK_DEF("__init__", 39, void);
-
-    this->x = py::stored<Any>(this, py::box(Int(1)));
+    this->x = 1;
 }
 
 // L43: def main():
@@ -197,7 +195,7 @@ void main()
             Any object_dict_2 = ::snk::_dyn_vars::object_dict(py::box(f));  SNK_CHECK(52);
             bool held52_4 = py::dyn::eq(object_dict_1, object_dict_2);
                     SNK_DROP(object_dict_1); SNK_CHECK(52);
-            bool held52_5 = py::any_is(g, py::box(f));  SNK_DROP(g);
+            bool held52_5 = py::same_object(g, f);  SNK_DROP(g);
             py::print_in_turn(held52, held52_2, held52_3, held52_4, held52_5);
                     SNK_DROP(held52, held52_2, held52_3); SNK_CHECK(52);
         }
@@ -209,7 +207,7 @@ void main()
             : py::dyn::is_exactly<Flat>(c) ? py::dyn::as_a<Flat>(c)->a
             : py::dyn::getattr(site_a_3, c);  SNK_KEEP(tmp_11); SNK_CHECK(55);
     bool tmp_12 = py::dyn::is_same(tmp_11, c);  SNK_CHECK_GC(55);
-    py::print(tmp_12, py::any_is(c, py::box(k)));  SNK_GC();
+    py::print(tmp_12, py::same_object(c, k));  SNK_GC();
     // L56: print(copy.deepcopy(Bare()).n, copy.copy(Flat(7)).__dict__)
     Bare* bare_1 = py::init(py::make<Bare>());  SNK_KEEP(bare_1); SNK_CHECK(56);
     Any deepcopy_1 = ::snk::copy::deepcopy(py::box(bare_1), Any());
@@ -434,7 +432,9 @@ static const py::dyn::ClassTable snk_dyn_Bare_{&Bare::descriptor, snk_dyn_Bare_f
 static const bool snk_dyn_Bare_registered_ = py::dyn::register_class(&snk_dyn_Bare_);
 // the names of class Slotted for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Slotted_fields_[] = {
-    py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<Slotted*>(o)->x; }),
+    {"x", [](Object* o) -> Any { return py::box(static_cast<Slotted*>(o)->x); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Slotted*>(o)->x = py::stored<Int>(o, x); }, true},
 };
 static const py::dyn::Method snk_dyn_Slotted_methods_[] = {
     {"__init__", nullptr, 0,

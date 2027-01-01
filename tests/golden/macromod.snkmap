@@ -1,6 +1,6 @@
 snakehead-sourcemap 1
 file EDOM_.cppm EDOM.py
-24 5 class Err:
+25 5 class Err:
 file EDOM_.impl.cpp EDOM.py
 20 6 def __init__(self, n: int) -> None:
 22 7 self.n = n

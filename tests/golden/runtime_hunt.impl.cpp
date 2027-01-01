@@ -30,9 +30,9 @@ using py::IndexError, py::Int, py::Iterator, py::OverflowError, py::RuntimeError
 constexpr const char* snk_file_ = "runtime_hunt.py";
 
 // L103: def __init__(self, i: int) -> None:
-SNK_SMALL void Boom::init_(Int i)
+SNK_SMALL void Boom::init_(std::int64_t i)
 {
-    this->i = py::stored<Int>(this, i);
+    this->i = i;
 }
 
 // L106: def __repr__(self) -> str:
@@ -43,8 +43,8 @@ SNK_SMALL str Boom::repr_()
     py::Unrooted unrooted_;
     // L107: return str([1, 2][self.i])
     Int item_1{};
-    SNK_REQUIRE((list<Int>{1, 2}.item(this->i, item_1)), 107);  SNK_ROOTS((str) tmp_1);
-    str tmp_1 = py::to_str(item_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(107);
+    SNK_REQUIRE((list<Int>{1, 2}.item(this->i, item_1)), 107);
+    str tmp_1 = py::to_str(item_1);  SNK_CHECK(107); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

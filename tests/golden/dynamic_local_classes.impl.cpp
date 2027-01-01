@@ -10,8 +10,11 @@ module;
 
 #include <cstddef>
 #include <cstdint>
+#include <string>
 #include <tuple>
+#include <type_traits>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_local_classes;
@@ -180,7 +183,12 @@ SNK_SMALL void snk_u_raisesZpZflocalsZgZpWrong::init_(Any what)
 // L84: def __init__(self, v):
 SNK_SMALL void snk_u_OuterZpmakeZpZflocalsZgZpItem::init_(Any v)
 {
-    this->v = py::stored<Any>(this, v);
+    SNK_DEF("__init__", 84, void);  SNK_ROOTS(this, (std::variant<Int, str>) tmp_1);
+
+    // L85: self.v = v
+    std::variant<Int, str> tmp_1 = py::dyn::to_union<std::variant<Int, str>>(v, "int | str");
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(85);
+    this->v = py::stored<std::variant<Int, str>>(this, tmp_1);
 }
 
 // L87: def __repr__(self):
@@ -188,10 +196,11 @@ SNK_SMALL str snk_u_OuterZpmakeZpZflocalsZgZpItem::repr_()
 {
     SNK_DEF("__repr__", 87, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
     // L88: return f"Item({self.v})"
-    str tmp_1 = py::dyn::as_str(py::dyn::plain_text(this->v));  SNK_KEEP(tmp_1); SNK_CHECK_GC(88);
-    return py::format("Item(", tmp_1, ")");
+    str value_1 = py::format("Item(", dynamic_local_classes::union_text_(this->v), ")");
+            SNK_KEEP(value_1); SNK_CHECK_GC(88);
+    return value_1;
 }
 
 // (the __init__ @dataclass generates)
@@ -211,15 +220,18 @@ Any Outer::make(Any xs)
     list<Any> comp = list<Any>::to_fill();
 
     Any x;
-            SNK_ROOTS(comp, x, (py::dyn::Loop) loop_1, (Any) tmp_1, (fn<Any(Any)>) tmp_2,
-                    (Any) result_1);
+            SNK_ROOTS(comp, x, (py::dyn::Loop) loop_1,
+                    (snk_u_OuterZpmakeZpZflocalsZgZpItem*) item_1, (Any) tmp_1,
+                    (fn<Any(Any)>) tmp_2, (Any) result_1);
 
     py::dyn::Loop loop_1 = py::dyn::loop(xs);  SNK_KEEP(loop_1); SNK_CHECK_GC(90);
     while (loop_1.next(x)) {  SNK_KEEP(x); SNK_GC_POLL(90);
 
 
-        comp.append(py::box(py::init(py::make<snk_u_OuterZpmakeZpZflocalsZgZpItem>(), x)));
-                SNK_CHECK(90);
+        snk_u_OuterZpmakeZpZflocalsZgZpItem* item_1 =
+                py::init_rooted(py::make<snk_u_OuterZpmakeZpZflocalsZgZpItem>(), x);
+                SNK_KEEP(item_1); SNK_CHECK(90);
+        comp.append(py::box(item_1));  SNK_DROP(item_1); SNK_CHECK(90);
     }
             SNK_DROP(loop_1, x); SNK_CHECK_GC(90);
     Any tmp_1 = py::box(comp);  SNK_KEEP(tmp_1); SNK_DROP(comp); SNK_GC();
@@ -232,14 +244,14 @@ Any Outer::make(Any xs)
 // L93: def points():
 Any Outer::points()
 {
-    SNK_DEF("points", 93, Any);  SNK_ROOTS((py::shadow::ErasedWide) held);
+    SNK_DEF("points", 93, Any);
 
     auto held = std::pair<snk_u_OuterZppointsZpZflocalsZgZpP*, snk_u_OuterZppointsZpZflocalsZgZpP*>{
             py::init_rooted(py::make<snk_u_OuterZppointsZpZflocalsZgZpP>(), 1, list<Any>::to_fill(),
             3), py::init_rooted(py::make<snk_u_OuterZppointsZpZflocalsZgZpP>(), 2,
-            list<Any>::to_fill(), 3)};  SNK_KEEP(held); SNK_GC();
+            list<Any>::to_fill(), 3)};  SNK_GC_WITH(held);
     auto& [p, q] = held;
-    p->tags.append(py::box(str("p")));  SNK_CHECK_GC(101);
+    p->tags.append(py::box(str("p")));  SNK_CHECK(101); SNK_GC_WITH(held);
     return py::box(std::pair<Any, Any>{py::box(p), py::box(q)});
 }
 
@@ -304,9 +316,9 @@ bool snk_u_walkZpZflocalsZgZpNode_ZuZuiter_Zu::snk_h_step(Any& out)
         while (!node.is_none()) {  SNK_GC(); SNK_LEAVE_POLL();
             // L134: yield node.v
             tmp_1 = py::dyn::is_exactly<snk_u_OuterZpmakeZpZflocalsZgZpItem>(node)
-                    ? py::dyn::as_a<snk_u_OuterZpmakeZpZflocalsZgZpItem>(node)->v
+                    ? py::dyn::boxed(py::dyn::as_a<snk_u_OuterZpmakeZpZflocalsZgZpItem>(node)->v)
                     : py::dyn::is_exactly<snk_u_walkZpZflocalsZgZpNode>(node)
-                    ? py::dyn::as_a<snk_u_walkZpZflocalsZgZpNode>(node)->v
+                    ? py::box(py::dyn::as_a<snk_u_walkZpZflocalsZgZpNode>(node)->v)
                     : py::dyn::getattr(site_v_1, node);  SNK_LEAVE_CHECK(134);
             out = tmp_1;  SNK_KEEP(out);
             state = 1;
@@ -352,15 +364,33 @@ bool snk_u_walkZpZflocalsZgZpNode_ZuZuiter_Zu::next(Any& out)
 // L90: lambda x:
 Any lambda_closure_1::operator()(Any x)
 {
-    SNK_DEF("<lambda>", 90, Any);
+    SNK_DEF("<lambda>", 90, Any);  SNK_ROOTS(x, (snk_u_OuterZpmakeZpZflocalsZgZpItem*) item_1);
 
-    return py::box(py::init(py::make<snk_u_OuterZpmakeZpZflocalsZgZpItem>(), x));
+    // L90: Item(x)
+
+    snk_u_OuterZpmakeZpZflocalsZgZpItem* item_1 =
+            py::init_rooted(py::make<snk_u_OuterZpmakeZpZflocalsZgZpItem>(), x);
+            SNK_KEEP(item_1); SNK_DROP(x); SNK_CHECK_GC(90);
+    return py::box(item_1);
 }
 
 // L127: def __init__(self, v, below=None):
 void snk_u_walkZpZflocalsZgZpNode::init_(Any v, Any below)
 {
-    this->v = py::stored<Any>(this, v);
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        std::int64_t n_1 = 0;
+        if (!py::dyn::quick_small(v, n_1))
+            break;
+        py::quick_store<Int>(this, this->v, Int(n_1));
+        py::quick_store<Any>(this, this->below, below);
+        return;
+    }
+    static constexpr py::Function fn_{"__init__", snk_file_, 127};
+    SNK_FRAME(void);
+    // L128: self.v = v
+    Int tmp_1 = py::unbox_int(v, nullptr);  SNK_CHECK(128);
+    this->v = py::stored<Int>(this, tmp_1);
     this->below = py::stored<Any>(this, below);
 }
 
@@ -408,7 +438,9 @@ Any reduces()
     static constinit const py::dyn::Site site_b_3{"b"};
 
     Any c = py::dyn::unbound();
-            SNK_ROOTS(c, (snk_u_reducesZpZflocalsZgZpC*) c_1, (Any) d, (Any) tmp_1, (Any) tmp_2,
+
+    Any d = py::dyn::unbound();
+            SNK_ROOTS(c, d, (snk_u_reducesZpZflocalsZgZpC*) c_1, (Any) tmp_1, (Any) tmp_2,
                     (Any) tmp_3, (Any) tmp_6, (Any) tmp_7, (Any) tmp_9);
     // L48: c = C()
 
@@ -422,7 +454,7 @@ Any reduces()
             ? static_cast<void>(py::dyn::as_a<snk_u_reducesZpZflocalsZgZpC>(c)->a =
             py::stored<Any>(py::dyn::as_a<snk_u_reducesZpZflocalsZgZpC>(c), py::box(Int(7))))
             : py::dyn::setattr(site_a_1, c, py::box(Int(7))));  SNK_CHECK_GC(49);
-    Any d = ::snk::copy::deepcopy(c, Any());  SNK_KEEP(d); SNK_CHECK_GC(50);
+    d = ::snk::copy::deepcopy(c, Any());  SNK_KEEP(d); SNK_CHECK_GC(50);
     // L51: return d.a, d.b, d.b is c.b, type(d) is C
     Any tmp_1 = py::dyn::is_exactly<snk_u_simpleZpZflocalsZgZpC>(d)
             ? py::dyn::as_a<snk_u_simpleZpZflocalsZgZpC>(d)->a
@@ -554,7 +586,7 @@ Any walk(Int n)
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(138);
             top = py::init(py::make<snk_u_walkZpZflocalsZgZpNode>(), py::box(i_big_1),
-                    py::box(top));  SNK_KEEP(top);
+                    py::box(top));  SNK_KEEP(top); SNK_CHECK(139);
         }
                 SNK_GC();
     } else {
@@ -562,7 +594,7 @@ Any walk(Int n)
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
                 top = py::init(py::make<snk_u_walkZpZflocalsZgZpNode>(), py::box(Int(i)),
-                        py::box(top));  SNK_KEEP(top);
+                        py::box(top));  SNK_KEEP(top); SNK_CHECK(139);
             }
         }
     }
@@ -1054,8 +1086,13 @@ static const bool snk_dyn_snk_u_raisesZpZflocalsZgZpWorse_registered_ =
         py::dyn::register_class(&snk_dyn_snk_u_raisesZpZflocalsZgZpWorse_);
 // the names of class Outer.make.<locals>.Item for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_snk_u_OuterZpmakeZpZflocalsZgZpItem_fields_[] = {
-    py::dyn::any_field("v",
-        [](Object* o) -> Any* { return &static_cast<snk_u_OuterZpmakeZpZflocalsZgZpItem*>(o)->v; }),
+    {"v",
+        [](Object* o) -> Any { return py::dyn::boxed(
+        static_cast<snk_u_OuterZpmakeZpZflocalsZgZpItem*>(o)->v); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<std::variant<Int, str>>(v, "int | str"); if (py::raised()) return;
+        static_cast<snk_u_OuterZpmakeZpZflocalsZgZpItem*>(o)->v =
+        py::stored<std::variant<Int, str>>(o, x); }, true},
 };
 static const py::dyn::Param snk_dyn_snk_u_OuterZpmakeZpZflocalsZgZpItem_params0_[] =
         {{"v", 0, false}};
@@ -1179,8 +1216,10 @@ static const bool snk_dyn_snk_u_outerZpZflocalsZgZpinnerZpZflocalsZgZpDeep_regis
         py::dyn::register_class(&snk_dyn_snk_u_outerZpZflocalsZgZpinnerZpZflocalsZgZpDeep_);
 // the names of class walk.<locals>.Node for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_snk_u_walkZpZflocalsZgZpNode_fields_[] = {
-    py::dyn::any_field("v",
-        [](Object* o) -> Any* { return &static_cast<snk_u_walkZpZflocalsZgZpNode*>(o)->v; }),
+    {"v", [](Object* o) -> Any { return py::box(static_cast<snk_u_walkZpZflocalsZgZpNode*>(o)->v);
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v);
+        if (py::raised()) return; static_cast<snk_u_walkZpZflocalsZgZpNode*>(o)->v =
+        py::stored<Int>(o, x); }, true},
     py::dyn::any_field("below",
         [](Object* o) -> Any* { return &static_cast<snk_u_walkZpZflocalsZgZpNode*>(o)->below; }),
 };

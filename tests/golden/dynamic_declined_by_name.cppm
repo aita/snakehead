@@ -54,7 +54,6 @@ struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    Any dyn_attrs_{};
     static constexpr bool snk_eq_declines_ = true;  
             // (snakehead::py_eq: a __eq__ may return NotImplemented)
 
@@ -65,10 +64,10 @@ struct A : Object {
     SNK_SMALL bool eq_(Any o);
 
     // L14: def __truediv__(self, o) -> int:
-    SNK_SMALL Int operator/(Any o);
+    SNK_SMALL Int operator/(std::variant<A*, Int> o);
 
     // L19: def __add__(self, o) -> bool:
-    SNK_SMALL bool operator+(Any o);
+    SNK_SMALL bool operator+(Int o);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -77,7 +76,6 @@ struct A : Object {
 struct T : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
     static constexpr bool snk_eq_declines_ = true;  
             // (snakehead::py_eq: a __eq__ may return NotImplemented)
 
@@ -85,9 +83,9 @@ struct T : Object {
     SNK_SMALL bool eq_(Any o);
 
     // L29: def __lt__(self, o) -> bool:
-    SNK_SMALL bool snk_u_ZuZult_Zu(Any o);
+    SNK_SMALL bool snk_u_ZuZult_Zu(T* o);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L55: class M:
@@ -95,7 +93,6 @@ struct M : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    Any dyn_attrs_{};
     static constexpr bool snk_eq_declines_ = true;  
             // (snakehead::py_eq: a __eq__ may return NotImplemented)
 
@@ -112,19 +109,17 @@ struct M : Object {
     SNK_SMALL bool ne_(Any o);
 
     // L74: def __le__(self, o) -> bool:
-    SNK_SMALL bool snk_u_ZuZule_Zu(Any o);
+    SNK_SMALL bool snk_u_ZuZule_Zu(std::variant<M*, Int> o);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any x{};
-inline bool snk_h_set_x{};
 inline Any f{};
 inline bool snk_h_set_f{};
 inline A* a{};
 inline bool snk_h_set_a{};
-inline Any _dyn_x_86_0{};
-inline bool snk_h_set_Zudyn_x_86_0{};
+inline Any x{};
+inline bool snk_h_set_x{};
 inline M* o{};
 inline bool snk_h_set_o{};
 
@@ -141,10 +136,10 @@ SNK_SMALL bool add(A* a, Int b);
 SNK_SMALL bool less(T* a, T* b);
 
 // L82: def eq(a, b):
-SNK_SMALL Any eq(Any a, Any b);
+Any eq(M* a, std::variant<M*, Int> b);
 
 // L90: def le(a, b):
-SNK_SMALL Any le(Any a, Any b);
+SNK_SMALL bool le(M* a, Int b);
 
 // L94: def lt(a, b):
 std::variant<bool, str> lt(M* a, M* b);
@@ -155,10 +150,9 @@ SNK_SMALL Any taken(Any o);
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, x);
     py::trace(tracer, f);
     py::trace(tracer, a);
-    py::trace(tracer, _dyn_x_86_0);
+    py::trace(tracer, x);
     py::trace(tracer, o);
 }
 

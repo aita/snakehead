@@ -761,7 +761,8 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L5: import copy import json def A(c, *r):
+// L2: """Every operation of an array.array whose type is known only as the program runs, on values
+//         of every kind.""" import array import copy import json def A(c, *r):
 void snk_h_start();
 
 }  // namespace snk::dynamic_array_ops

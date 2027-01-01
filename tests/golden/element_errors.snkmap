@@ -18,69 +18,69 @@ f 59 63 17 daug
 f 67 76 21 daug2
 79 25 def text(s: str, i: int) -> bool:
 84 26 return s[i] == "(" or s[i] in "ab" or s[i] == s[0]
-f 80 87 25 text
-90 29 def key(d: dict[tuple[int, float], str], k: int, f: float) -> str:
-95 30 return d[k, f]
-f 91 98 29 key
-101 33 def tup(t: tuple[int, ...], i: int) -> int:
-106 34 return t[i]
-f 102 109 33 tup
-112 37 def by(b: bytearray, i: int, v: int) -> int:
-116 38 b[i] = v
-117 39 b[i] += 1
-118 40 return b[i]
-f 113 119 37 by
-123 43 def one(
-127 51 none: dict[tuple[int, float], str] = {}
-128 53 case 1:
-129 54 get(xs, 5)
-130 55 case 2:
-131 56 get(xs, big)
-132 57 case 3:
-133 58 put(xs, -9, 1)
-134 59 case 4:
-135 60 aug(xs, 3, 1)
-136 61 case 5:
-137 62 daug(d, "z")
-138 63 case 6:
-139 64 daug2(e, "y")
-140 65 case 7:
-141 66 text("a", 4)
-142 67 case 8:
-143 68 key(none, 1, 2.0)
-144 69 case 9:
-146 70 key(none, 1, float("inf"))
-148 71 case 10:
-149 72 tup((1, 2), 2)
-150 73 case 11:
-151 74 by(b, 0, 256)
-152 75 case 12:
-153 76 by(b, 3, 2)
-154 77 case 13:
-155 78 by(b, 0, 255)
-158 80 print(b"a"[xs[1]])
-f 124 165 43 one
-168 83 def main() -> None:
-172 84 xs = [1, 2, 3]
-173 85 big = 10**30
-178 86 print(get(xs, -1))
-182 87 aug(xs, 1, 5)
-183 88 put(xs, 0, 9)
-184 89 print(xs)
-185 90 d = {"a": 1}
-186 91 daug(d, "a")
-188 92 print(d, text("xa", 1))
-190 93 e = {"k": [0]}
-191 94 daug2(e, "k")
-192 95 print(e)
-193 96 b = bytearray(b"abc")
-195 97 print(by(b, 0, 7))
-197 98 for n in range(1, 15):
-200 99 try:
-201 100 one(n, xs, big, d, e, b)
-l 201 202
-204 102 print(n, type(x).__name__, x, repr(x))
-l 203 208
-f 169 211 83 main
-214 105 main()
-f 215 219 1 <module>
+f 80 88 25 text
+91 29 def key(d: dict[tuple[int, float], str], k: int, f: float) -> str:
+96 30 return d[k, f]
+f 92 99 29 key
+102 33 def tup(t: tuple[int, ...], i: int) -> int:
+107 34 return t[i]
+f 103 110 33 tup
+113 37 def by(b: bytearray, i: int, v: int) -> int:
+117 38 b[i] = v
+118 39 b[i] += 1
+119 40 return b[i]
+f 114 120 37 by
+124 43 def one(
+129 51 none: dict[tuple[int, float], str] = {}
+130 53 case 1:
+131 54 get(xs, 5)
+132 55 case 2:
+133 56 get(xs, big)
+134 57 case 3:
+135 58 put(xs, -9, 1)
+136 59 case 4:
+137 60 aug(xs, 3, 1)
+138 61 case 5:
+139 62 daug(d, "z")
+140 63 case 6:
+141 64 daug2(e, "y")
+142 65 case 7:
+143 66 text("a", 4)
+144 67 case 8:
+145 68 key(none, 1, 2.0)
+146 69 case 9:
+148 70 key(none, 1, float("inf"))
+150 71 case 10:
+151 72 tup((1, 2), 2)
+152 73 case 11:
+153 74 by(b, 0, 256)
+154 75 case 12:
+155 76 by(b, 3, 2)
+156 77 case 13:
+157 78 by(b, 0, 255)
+160 80 print(b"a"[xs[1]])
+f 126 167 43 one
+170 83 def main() -> None:
+174 84 xs = [1, 2, 3]
+175 85 big = 10**30
+180 86 print(get(xs, -1))
+184 87 aug(xs, 1, 5)
+185 88 put(xs, 0, 9)
+186 89 print(xs)
+187 90 d = {"a": 1}
+188 91 daug(d, "a")
+190 92 print(d, text("xa", 1))
+192 93 e = {"k": [0]}
+193 94 daug2(e, "k")
+194 95 print(e)
+195 96 b = bytearray(b"abc")
+197 97 print(by(b, 0, 7))
+199 98 for n in range(1, 15):
+202 99 try:
+203 100 one(n, xs, big, d, e, b)
+l 203 204
+206 102 print(n, type(x).__name__, x, repr(x))
+l 205 210
+f 171 213 83 main
+216 105 main()
+f 217 221 1 <module>

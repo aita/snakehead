@@ -1,0 +1,6 @@
+snakehead-interface 1
+module _dyn_docs (../../stdlib/_dyn_docs.py)
+imports _dyn_class_parts
+def doc_of(x: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes x
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+cpp-interface 494d48ed0f4f16a64307ffda2dd63813

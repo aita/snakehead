@@ -1,18 +1,18 @@
 snakehead-sourcemap 1
 file dynamic_dataclass_super_init.cppm dynamic_dataclass_super_init.py
 32 9 class Counted:
-42 14 class Post:
-60 21 class Below(Post):
-71 26 class Twice(Post):
-88 39 class Pair:
-128 33 def same(self, other):
-132 34 self.nothing()
-133 35 return self == other
-f 129 134 33 same
-136 33 def same(self, other):
-150 34 self.nothing()
-151 35 return self == other
-f 137 152 33 same
+41 14 class Post:
+58 21 class Below(Post):
+69 26 class Twice(Post):
+86 39 class Pair:
+125 33 def same(self, other):
+129 34 self.nothing()
+130 35 return self == other
+f 126 131 33 same
+133 33 def same(self, other):
+147 34 self.nothing()
+148 35 return self == other
+f 134 149 33 same
 file dynamic_dataclass_super_init.impl.cpp dynamic_dataclass_super_init.py
 g 33
 39 22 def __init__(self, k):
@@ -43,8 +43,8 @@ f 152 160 17 __post_init__
 231 50 print(Pair(2).first(Pair(1, "z")), Pair(1, "a").first(Pair(1)))
 f 164 239 1 <module>
 243 0 
-g 347
-g 366
-g 382
-g 386
-g 409
+g 345
+g 363
+g 379
+g 383
+g 406

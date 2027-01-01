@@ -26,9 +26,9 @@ using py::Int, py::bytearray;
 constexpr const char* snk_file_ = "bytearray_alias_grow.py";
 
 // L8: def grow(ba: bytearray) -> int:
-Int grow(bytearray ba)
+std::int64_t grow(bytearray ba)
 {
-    SNK_DEF("grow", 8, Int);
+    SNK_DEF("grow", 8, std::int64_t);
 
     bytearray other = ba;
     std::int64_t n = 0;
@@ -67,19 +67,18 @@ Int grow(bytearray ba)
             }
         }
     }
-    return py::small(n);
+    return n;
 }
 
 // L17: def main() -> None:
 void main()
 {
     SNK_DEF("main", 17, void);
-    SNK_ROOTS((bytearray) ba, (Int) grow_1, (bytearray) other, (py::RangeLoop<true>) _range_1,
-            (Int) _big_1, (Int) grow_2);
+    SNK_ROOTS((bytearray) ba, (bytearray) other, (py::RangeLoop<true>) _range_1, (Int) _big_1);
 
     bytearray ba = bytearray::of_view(py::bytes_literal<"abc">());  SNK_KEEP(ba); SNK_GC();
     // L19: print(grow(ba), ba, len(ba))
-    Int grow_1 = bytearray_alias_grow::grow(ba);  SNK_KEEP(grow_1); SNK_CHECK(19);
+    std::int64_t grow_1 = bytearray_alias_grow::grow(ba);  SNK_CHECK(19);
     py::print(grow_1, ba, py::len(ba));  SNK_CHECK_GC(19);
     bytearray other = ba;  SNK_KEEP(other);
     // L21: for _ in range(len(ba)):
@@ -114,8 +113,7 @@ void main()
     py::print(ba);  SNK_DROP(ba); SNK_GC();
     bytearray_alias_grow::BUFFER.extend(py::bytes_literal<"zz">());  SNK_GC();
     // L26: print(grow(BUFFER), len(BUFFER), BUFFER)
-    Int grow_2 = bytearray_alias_grow::grow(bytearray_alias_grow::BUFFER);
-            SNK_KEEP(grow_2); SNK_CHECK(26);
+    std::int64_t grow_2 = bytearray_alias_grow::grow(bytearray_alias_grow::BUFFER);  SNK_CHECK(26);
     py::print(grow_2, py::len(bytearray_alias_grow::BUFFER), bytearray_alias_grow::BUFFER);
             SNK_CHECK_GC(26);
 }
@@ -123,11 +121,10 @@ void main()
 // bytearray_alias_grow.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((bytearray) tmp_1);
+    SNK_DEF("<module>", 1, void);
 
     // L5: BUFFER = bytearray(2)
-
-    bytearray tmp_1 = bytearray::of_count(2);  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
+    bytearray tmp_1 = bytearray::of_count(2);  SNK_CHECK(5); SNK_GC_WITH(tmp_1);
     bytearray_alias_grow::BUFFER = py::stored_global<bytearray>(tmp_1);  SNK_CHECK(5);
 }
 

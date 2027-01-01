@@ -37,7 +37,7 @@ struct V : Object {
     Any dyn_attrs_{};
 
     // L7: def __init__(self, n):
-    SNK_SMALL void init_(Any n);
+    SNK_SMALL void init_(Int n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -92,11 +92,11 @@ inline constexpr py::TypeTable Slots_table_{reflect_pool_, Slots_members_, Slots
 struct Point : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any x{};
-    Any y{};
+    Int x{};
+    Int y{};
     Any dyn_attrs_{};
 
-    SNK_SMALL void init_(Any x, Any y = py::box(Int(0)));
+    SNK_SMALL void init_(Int x, Int y = 0);
 
     Point* moved(Int by);
 
@@ -108,8 +108,8 @@ struct Point : Object {
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
 inline constexpr py::FieldType Point_types_[] =
-        {{py::Kind::Any, 0, false, 0, nullptr, nullptr},
-        {py::Kind::Any, 0, false, 0, nullptr, nullptr}};
+        {{py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr}};
 inline constexpr py::Member Point_members_[] =
         {{4, py::MemberKind::Field, 1038, &Point_types_[0],
         static_cast<std::uint32_t>(offsetof(Point, x) - py::object_offset_of<Point>), 0, 0, 0, 0,

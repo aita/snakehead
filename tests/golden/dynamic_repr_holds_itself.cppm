@@ -32,7 +32,6 @@ struct InList : Object {
     static const py::Descriptor descriptor;
     Int n{};
     list<InList*> items = py::unfilled<list<InList*>>();
-    Any dyn_attrs_{};
 
     // (object.__str__: its __repr__)
     str str_();
@@ -51,7 +50,6 @@ struct InDict : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     dict<str, InDict*> by_name = py::unfilled<dict<str, InDict*>>();
-    Any dyn_attrs_{};
 
     // (object.__str__: its __repr__)
     str str_();
@@ -71,7 +69,6 @@ struct InSet : Object {
     static const py::Descriptor descriptor;
     Any all{};
     Any kept{};
-    Any dyn_attrs_{};
 
     // (object.__str__: its __repr__)
     str str_();
@@ -94,7 +91,6 @@ struct Nested : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     list<list<Nested*>> rows = py::unfilled<list<list<Nested*>>>();
-    Any dyn_attrs_{};
 
     // (object.__str__: its __repr__)
     str str_();
@@ -113,7 +109,6 @@ struct InTuple : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any args{};
-    Any dyn_attrs_{};
 
     // (object.__str__: its __repr__)
     str str_();

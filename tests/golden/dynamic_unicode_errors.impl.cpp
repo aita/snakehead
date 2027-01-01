@@ -24,55 +24,55 @@ using py::Any, py::Int, py::OSError, py::UnicodeDecodeError, py::UnicodeEncodeEr
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 41, Any);  SNK_ROOTS((str) tmp_1);
+    SNK_DEF("<lambda>", 41, Any);
 
     // L41: b"a\xff".decode("ascii")
-    str tmp_1 = py::bytes_literal<"a\377">().decode_ascii();  SNK_KEEP(tmp_1); SNK_CHECK_GC(41);
+    str tmp_1 = py::bytes_literal<"a\377">().decode_ascii();  SNK_CHECK(41); SNK_GC_WITH(tmp_1);
     return py::box(tmp_1);
 }
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 42, Any);  SNK_ROOTS((bytes) tmp_1);
+    SNK_DEF("<lambda>", 42, Any);
 
     // L42: "a\xe9".encode("ascii")
-    bytes tmp_1 = py::encode_ascii("aé");  SNK_KEEP(tmp_1); SNK_CHECK_GC(42);
+    bytes tmp_1 = py::encode_ascii("aé");  SNK_CHECK(42); SNK_GC_WITH(tmp_1);
     return py::box(tmp_1);
 }
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS((str) tmp_1);
+    SNK_DEF("<lambda>", 43, Any);
 
     // L43: b"\xe9\xe9".decode("utf-8")
-    str tmp_1 = py::bytes_literal<"\351\351">().decode_utf8();  SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
+    str tmp_1 = py::bytes_literal<"\351\351">().decode_utf8();  SNK_CHECK(43); SNK_GC_WITH(tmp_1);
     return py::box(tmp_1);
 }
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 41, Any);  SNK_ROOTS((str) tmp_1);
+    SNK_DEF("<lambda>", 41, Any);
 
     // L41: b"a\xff".decode("ascii")
-    str tmp_1 = py::bytes_literal<"a\377">().decode_ascii();  SNK_KEEP(tmp_1); SNK_CHECK_GC(41);
+    str tmp_1 = py::bytes_literal<"a\377">().decode_ascii();  SNK_CHECK(41); SNK_GC_WITH(tmp_1);
     return py::box(tmp_1);
 }
 
 Any lambda_closure_4::operator()()
 {
-    SNK_DEF("<lambda>", 42, Any);  SNK_ROOTS((bytes) tmp_1);
+    SNK_DEF("<lambda>", 42, Any);
 
     // L42: "a\xe9".encode("ascii")
-    bytes tmp_1 = py::encode_ascii("aé");  SNK_KEEP(tmp_1); SNK_CHECK_GC(42);
+    bytes tmp_1 = py::encode_ascii("aé");  SNK_CHECK(42); SNK_GC_WITH(tmp_1);
     return py::box(tmp_1);
 }
 
 Any lambda_closure_5::operator()()
 {
-    SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS((str) tmp_1);
+    SNK_DEF("<lambda>", 43, Any);
 
     // L43: b"\xe9\xe9".decode("utf-8")
-    str tmp_1 = py::bytes_literal<"\351\351">().decode_utf8();  SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
+    str tmp_1 = py::bytes_literal<"\351\351">().decode_utf8();  SNK_CHECK(43); SNK_GC_WITH(tmp_1);
     return py::box(tmp_1);
 }
 

@@ -29,7 +29,6 @@ struct U : Object {
     static const py::Descriptor descriptor;
     Int a{};
     Int b{};
-    Any dyn_attrs_{};
 
     // L4: def __init__(self, a, b):
     SNK_SMALL void init_(Int a, Int b);
@@ -50,7 +49,6 @@ struct W : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int h{};
-    Any dyn_attrs_{};
 
     // L16: def __init__(self, h):
     SNK_SMALL void init_(Int h);

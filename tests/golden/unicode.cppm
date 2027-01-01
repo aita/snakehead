@@ -32,13 +32,13 @@ export namespace snk::unicode {
 constexpr std::int64_t MODULUS = 1000000007;
 
 // L14: def mix(h: int, s: str) -> int:
-Int mix(Int h, str s);
+std::int64_t mix(Int h, str s);
 
 // L20: def flags(s: str) -> int:
 Int flags(str s);
 
 // L29: def block(start: int, stop: int) -> int:
-Int block(Int start, Int stop);
+std::int64_t block(Int start, Int stop);
 
 // L44: def main() -> None:
 void main();

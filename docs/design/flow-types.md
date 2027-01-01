@@ -88,9 +88,10 @@ Where the solver stops following, it must take everything as possible:
 | a generator | what `yield` gives inside it (what `send` was given) is anything, what it returns leaves. An iterator that has left gives its items away; nothing can be put into it |
 | a function with a decorator the compiler does not know | called with anything, its name holds anything |
 | a written hint | `Any`, `object`, a class of the program, such a class or `None` (`C \| None`, `Optional[C]`), `Callable`: the place holds what comes. In quotes it says what it says without them. A built-in type: that too, beside what comes (an int given where `float` is written is a float in the compiled program). `list[T]`, `set[T]`, `dict[K, V]`, `tuple[A, B]`, `Iterator[T]`: a container of its own with such items, in the program's code only where T is a built-in type. Any other: anything |
-| `getattr(o, n)`, `hasattr(o, n)`, `setattr(o, n, v)` of a name that is computed | followed: the attributes of the classes that `o` may be of (section 20) |
-| the program lists the names of an object (`vars()`, `dir()`, `__dict__`, `globals()`), takes one by `delattr`, `attrgetter` or `setattr` on a class, uses `snakehead.reflect`, has a host, `register=`, or loads modules | **nothing is solved** (the conditions of `Unreached`); `check --report=types` says which, and where |
-| a standard module computes a name | that of an object that the program gives it (section 20). A program that gives `argparse` a namespace of its own, calls an action itself, or names such a method in a str is not solved |
+| `getattr(o, n)`, `hasattr(o, n)`, `setattr(o, n, v)` of a name that is computed | followed: the attributes of the classes that `o` may be of (section 22) |
+| `vars(o)`, `o.__dict__` | the fields of those classes hold anything, and leave |
+| the program lists names in another way (`dir()`, `globals()`, `vars()` of nothing or of a class), takes one by `delattr`, `attrgetter` or `setattr` on a class, uses `setattr` as a value or `snakehead.reflect`, has a host, `modules` in `[exports]`, or loads modules | **nothing is solved** (the conditions of `Unreached`); `check --report=types` says which, and where |
+| a standard module computes a name | that of an object that the program gives it (section 22). A program that gives `argparse` a namespace of its own, calls an action itself, or names such a method in a str is not solved |
 
 An Enum's members are objects of its class. Their `name` is a str, and their `value` has a type where the class's body writes each as a constant of
 one type; anything else that `Enum` itself gives them is anything. An
@@ -391,7 +392,7 @@ solver costs. Giving `Vector._storage` and `Dictionary._buckets` the hint `list[
    field that every member has with one type read through the base, at most four versions of what follows a
    test. A set over the cap is an `Any`, as today. Classes used as containers are not split into generic ones:
    measured, that was slower.
-4. Fields in a program that imports `argparse`: done, section 19.
+4. Fields in a program that imports `argparse`: done, section 21.
 5. **For 0.5: a starred target that takes values of many kinds.** `tests/vm/cases/dynamic_star_objects.py` loses every type since `f, *args = t`
    is followed into `f(*args)`: 43 of its 44 names without hints are `Any`s, 27 before, for the error "25:5: an Any value where only int was seen"
    (`Loud.__getitem__`, which overrides `Seq`'s and gives a tuple). Its results are right; it is only slower. The program gives lists, tuples, a str,
@@ -453,7 +454,7 @@ hinted one, "an Any value where only T was seen", and the hints go in waves, one
 **What could go, and when.** Nothing before item 1: `Anys` is what makes a program pass that the checker refuses, and
 the turned order used it on every program but the simplest. After items 1 and 2 the tries of section 4 (`typed_more`, the
 blame and the second chance) have no work left. `Infer` itself can only go when every program is solved, those with
-a host, `register=` and loaded modules too, for which the solver has no whole program to look at; it also serves
+a host, `modules` in `[exports]` and loaded modules too, for which the solver has no whole program to look at; it also serves
 code without the marker. That is not near.
 
 ## 10. An `Any` that the solver knows
@@ -857,7 +858,26 @@ What is left is mostly not one type: a display of several kinds of values, a fun
 
 Tests: `tests/flow/shape_records.py`, whose sets are written in it, and `tests/cases/dynamic_tagged_records.py`.
 
-## 19. A program that runs under `argparse`
+## 20. A container's class for each kind of contents
+
+The solver keeps the objects of a class apart by the place that makes them (7), but a class has one type for each of its fields. A `Vector` written in Python, which a program fills with
+constraints in one place and with variables in another, gave an `Any` for all that came out of it. So such a class has a copy for each kind of contents (`Class_copies`): the places whose objects hold
+the same kinds of things are put together, and each group but the first gets the class again under another name (`Vector$901`), with the classes above it and the functions that make its objects or
+give them back. The program so written is solved and checked from the start; where it does not pass, the copies are given up.
+
+A copy does what the class does, so a group too large or too small costs speed or code and never a result. What could tell copies apart is the class as a value: a class whose name is used for more than to
+call it, to derive from it and to import it has none, and none has one in a program that asks an object for its class (`type`, `__class__`). At most 10 kinds (`Ast.most_class_copies`). Off with
+`SNAKEHEAD_CLASS_COPIES=0`; `SNAKEHEAD_DYNAMIC_WHY=1` says what was copied and what was given up.
+
+With it came: `[None] * n` where the place holds `list[T] | None`; `is` between two objects, or an object and an `Any`, which makes no `Any`; a default that is the name of a constant is its value; a lambda or a nested
+`def` given to a method that only calls it (`for_each(fn)`), whose parameter has the types of its calls.
+
+Two things that need the whole program are found with it. A class whose objects never get an attribute of their own has no place for one, 16 bytes less an object (`Extras`). In optimised builds a method's parameter that it only
+calls is a template's argument, so that the C++ compiler sees the function in the loop that calls it (`Direct_fns`; off with `SNAKEHEAD_DIRECT_FNS=0`).
+
+Tests: `tests/checks/inferred/dynamic_none.txt`, `dynamic_types_kept.txt`, and are-we-fast-yet's DeltaBlue, CD, Havlak and Json.
+
+## 21. A program that runs under `argparse`
 
 pyperformance's programs, run as they are, go through `pyperf`'s `Runner` and `argparse`. They were 2 to 4 times as slow as the same functions called by a loop of
 ours (bench/ORIGINALS.md). The call through a value was not it: the solver follows `func(*args)`. Four other things were:
@@ -866,7 +886,7 @@ ours (bench/ORIGINALS.md). The call through a value was not it: the solver follo
   solver had its turn, so the program had no set at all. It is noted now, as a name that a module has not is (section 11, duum), and the load ends after the solver (`Front.let_through`).
 - **Names that are computed.** `setattr(namespace, self.dest, v)` in `argparse` may reach any field, as far as the checker knows, so every parameter of every
   method and every field of the program was an `Any`. The modules that the solver knows for it (`Types.own_names`) do so to objects that they are given: where no object of a class
-  has left, and `copy` is given nothing, they reach none of that class. (Since then each module reaches what it is given, and the program's own names what they are asked of: section 20.)
+  has left, and `copy` is given nothing, they reach none of that class. (Since then each module reaches what it is given, and the program's own names what they are asked of: section 22.)
 - **`table[key]` of a `dict[str, T]` or `dict[int, T]` and an `Any`** was an error that made the table an `Any`, and what was made of it. It looks up the key's equal now, and has the type `T`
   (`Check.equal_key`): a str goes to the typed dict as it is, anything else is asked of a dict of dynamic code with the same keys, which gives CPython's answer (`1` for `1.0`, a `KeyError`, a `TypeError` of a list).
 - **Two fields of one name** (`Apart`): a standard module that names the attribute stands in the way only where an object of one of the classes has left.
@@ -879,7 +899,7 @@ the solver did not count the first as a name that is computed.
 
 Tests: `tests/corpus/dynamic_argparse_classes.py`, `tests/cases/dynamic_typed_dict_any_key.py`, `dynamic_held_items.py`, `dynamic_dict_by_name.py`, `tests/modules/dynamic_through_imports`.
 
-## 20. What a computed name reaches
+## 22. What a computed name reaches
 
 An import that gives a program nothing took types away from it: the code of `argparse` stores attributes by names that it computes, and reads and calls a
 hundred more by theirs, and each was taken as done to any object of the program. And one `getattr(self, "visit_" + n)` of the program's own ended the solving. Now both reach the objects that
@@ -889,6 +909,8 @@ may come there.
 methods; a store puts `v` under each name of that class that it may be (`star`). Of an `o` that may be anything, those of the classes of which an object is in such a place, now or later
 (`in_any`). What the names can be is asked of the expression (`names_of`): constants, also through a name that one statement binds or a loop over a display of them binds, are `o.x` itself;
 `"visit_" + x`, `f"visit_{x}"` and `"visit_%s" % x` are the names that begin so. Any name may be `__class__` or `__init__` too, so its result is anything.
+`vars(o)` and `o.__dict__` (`dict_of`) store and read any field of those classes. Where `o` is anything but surely of a class (a parameter with a class as its hint, `self`, a local made once by a call of a class),
+all this is done to that class and those below it (`class_of_object`).
 
 **What a standard module does** (`Flow.reach_of`). The solver notes what the program gives each of them: the arguments of its functions, of its classes and of the methods of
 its objects, what is stored into one of those and into its variables, and what it is a decorator or a base class of. From there it goes through what containers hold, what fields hold and what functions
@@ -933,5 +955,5 @@ Names of the program that are `Any`s, before and after:
 | richards | 134 | 7 | 2 |
 | the 40 programs of pyperformance of one file that compile | 3,035 | 931 | 669 |
 
-Tests: `tests/import_types_test.py` checks that programs have the types with an import of `argparse`, `copy`, `functools` and others that they have without; `tests/computed_names_random_test.py` writes programs that read and store by computed names
-and compares them with CPython; `tests/cases/dynamic_computed_reach.py`, `dynamic_slots_followed.py`, `dynamic_narrower_override.py`, `dynamic_class_of_any.py`, `tests/corpus/dynamic_argparse_given.py`, `tests/vm/cases/dynamic_argparse_action.py`.
+Tests: `tests/import_types_test.py` checks that programs have the types with an import of `argparse`, `copy`, `functools` and others that they have without; `tests/computed_reach_random_test.py` and `computed_names_random_test.py` write programs that read and store by computed names
+and compare them with CPython; `tests/cases/dynamic_computed_reach.py`, `dynamic_slots_followed.py`, `dynamic_narrower_override.py`, `dynamic_class_of_any.py`, `tests/corpus/dynamic_argparse_given.py`, `tests/vm/cases/dynamic_argparse_action.py`.
