@@ -24,7 +24,19 @@ let expr_input = Pygram.parse_expr_input_tokens ~max_errors:1 ~max_depth ?report
 let rec expr_of_string src start stop line bol =
   run expr_input (Lexer.tokenize_expr ~parse_expr:expr_of_string src ~start ~stop ~line ~bol)
 
-let module_ (src : string) : Ast.module_ = { body = run file_input (Lexer.tokenize ~parse_expr:expr_of_string src) }
+(* The tree of a module and its comments. Those of the text read last are kept: what reads the comments comes right after the parse
+   (Options.note, Ignores.note) *)
+let last : (string * (Ast.module_ * Lexer.comment list)) option ref = ref None
+let module_and_comments (src : string) : Ast.module_ * Lexer.comment list =
+  match !last with
+  | Some (s, read) when s == src -> read
+  | _ ->
+    let toks, comments = Lexer.tokenize_with_trivia ~parse_expr:expr_of_string src in
+    let read = ({ Ast.body = run file_input toks }, comments) in
+    last := Some (src, read);
+    read
+
+let module_ (src : string) : Ast.module_ = fst (module_and_comments src)
 
 (* What [f] makes of a text and of nothing else, made once: a program with dynamic code is loaded many times *)
 let once f =

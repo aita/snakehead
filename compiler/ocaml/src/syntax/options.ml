@@ -343,7 +343,7 @@ let comments = Parse.once @@ fun src ->
       (* (what most have: no need to read the file for it) *)
       (List.rev_map (fun (line, col) -> Option.get (words_of ~line ~col plain)) marked, [])
     else
-      let tree, _, comments = Parse.module_with_trivia src in
+      let tree, comments = Parse.module_and_comments src in
       let statement = match tree.body with
         | { s = Ast.Expr { desc = Ast.Constant (Ast.Str _); _ }; _ } :: rest -> List.nth_opt rest 0
         | body -> List.nth_opt body 0 in

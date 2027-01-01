@@ -552,14 +552,17 @@ let kept_value_raises : ((ty * cls list) list * (int, ty * cls list) Hashtbl.t) 
 let fn_types : ty array ref = ref [||]
 let fn_numbers : ((ty * cls list) list * int list) ref = ref ([], [])
 let fn_matches : (int, ty * bool array) Hashtbl.t = Hashtbl.create 64
+(* (of each of [fn_types]) *)
+let matches_of (t : ty) =
+  let key = Types.shape 3 t in
+  match List.find_opt (fun (u, _) -> u == t || equal_ty u t) (Hashtbl.find_all fn_matches key) with
+  | Some (_, m) -> m
+  | None -> let m = Array.map (fun t' -> ty_match t t') !fn_types in Hashtbl.add fn_matches key (t, m); m
 let raises_of_matching (t : ty) =
   if !fn_raises = [] || fst !fn_numbers != !fn_raises then
     List.fold_left (fun acc (t', rs) -> if ty_match t t' then union acc rs else acc) [] !fn_raises
   else begin
-    let key = Types.shape 3 t in
-    let matches = match List.find_opt (fun (u, _) -> u == t || equal_ty u t) (Hashtbl.find_all fn_matches key) with
-      | Some (_, m) -> m
-      | None -> let m = Array.map (fun t' -> ty_match t t') !fn_types in Hashtbl.add fn_matches key (t, m); m in
+    let matches = matches_of t in
     List.fold_left2 (fun acc (_, rs) n -> if matches.(n) then union acc rs else acc) [] !fn_raises (snd !fn_numbers)
   end
 let value_raises (t : ty) =
@@ -2336,9 +2339,10 @@ let calls_of ?(logged = true) ?(direct = fun (_ : var) -> None) ?lends ?group ~(
    look at, a method with its overrides (as a virtual call: Callgraph.dispatch; a superset is
    safe, it only evaluates a body again); and
    whether they read the program's shared sets, any_generator_raises and fn_raises (resuming
-   a generator, a coroutine or a host awaitable, a generator operation, a call of a value). *)
-let reads_of body =
-  let acc = ref [] and shared = ref false in
+   a generator, a coroutine or a host awaitable, a generator operation), and, of the second alone, the types of the function values that
+   they call. *)
+let all_reads_of body =
+  let acc = ref [] and shared = ref false and values = ref [] in
   (* a default __format__'s __str__ too, and what a default __str__ runs, its __repr__ *)
   let rec runs m =
     Callgraph.V m :: List.concat_map (function Callgraph.V r when r != m -> runs r | n -> [ n ]) (default_runs m)
@@ -2358,11 +2362,12 @@ let reads_of body =
      | Call ((Method m | GenericMethod (m, _)), _, _) | Operator (_, _, m, _, _) -> meth m
      | Call (Super m, _, _) -> acc := Callgraph.M m :: !acc
      | Call (Ctor (c, _), _, _) -> Option.iter meth (ctor_meth c)
-     | Call (Builtin { bk = GenOp _ | JobOp _; _ }, _, _) | CallValue _ -> shared := true
+     | Call (Builtin { bk = GenOp _ | JobOp _; _ }, _, _) -> shared := true
+     | CallValue (c, _, _) -> values := c.ty :: !values
      | Call (Builtin b, xs, _) when Builtin_facts.shows b -> List.iter (dunders ~repr:(b.bk = ReprOf) text_dunders) xs; List.iter meth (logged_texts b xs)
      | Call (Builtin _, _, _) when exception_texts x <> [] -> List.iter meth (exception_texts x)
      | Call (Builtin _, xs, _) ->
-       List.iter (fun (y : expr) -> dunders key_dunders y; match y.ty with TFunc _ -> shared := true | _ -> ()) xs
+       List.iter (fun (y : expr) -> dunders key_dunders y; match y.ty with TFunc _ -> values := y.ty :: !values | _ -> ()) xs
      | Format ps -> List.iter (function FValue y | FFixed (y, _) -> dunders text_dunders y | FLit _ -> ()) ps
      | Compare (op, a, _) -> dunders (compare_dunders op a) a
      | Chain (xs, ops) -> List.iter (dunders (chain_dunders ops)) xs
@@ -2383,7 +2388,8 @@ let reads_of body =
     List.iter (List.iter st) (sub_blocks s)
   in
   List.iter st body;
-  (!acc, !shared)
+  (!acc, !shared, !values)
+let reads_of body = let reads, _, _ = all_reads_of body in reads
 
 (* What the program's functions and methods may raise (the errors of their operations among
    them, by class), which are recursive, and which classes are made in two phases. Before the escape analysis, which reads
@@ -2565,11 +2571,19 @@ let raises_and_fails (p : program) =
      function's inputs: what its body reads (reads_of), and the shared sets when it reads
      them. A set is replaced when its length changes (or the flag does), as rounds over
      every function would. *)
-  let reads = Array.of_list (List.map (fun n -> reads_of (body_of n)) roots) in
-  let deps = Callgraph.dispatch roots (fun i _ -> fst reads.(i)) in
+  let reads = Array.of_list (List.map (fun n -> all_reads_of (body_of n)) roots) in
+  let deps = Callgraph.dispatch roots (fun i _ -> let r, _, _ = reads.(i) in r) in
   let readers = Callgraph.readers deps in
   let nroots = deps.roots in
-  let shared_readers = List.filter (fun i -> snd reads.(i)) (List.init nroots Fun.id) in
+  let shared_readers = List.filter (fun i -> let _, shared, _ = reads.(i) in shared) (List.init nroots Fun.id) in
+  (* the functions that call values of a type, which read the sets of the types that it matches alone: by the type *)
+  let value_readers : (int, ty * int list ref) Hashtbl.t = Hashtbl.create 64 in
+  Array.iteri (fun i (_, _, values) ->
+      List.iter (fun (t : ty) ->
+          let key = Types.shape 3 t in
+          match List.find_opt (fun (u, _) -> u == t || equal_ty u t) (Hashtbl.find_all value_readers key) with
+          | Some (_, l) -> if (match !l with j :: _ -> j <> i | [] -> true) then l := i :: !l
+          | None -> Hashtbl.add value_readers key (t, ref [ i ])) values) reads;
   Hashtbl.reset polling_loops;
   List.iter (fun (f : func) -> if counts_func f then mark_polling_loops f.body) funcs;
   List.iter (fun (me : meth) -> if counts_meth me then mark_polling_loops me.mbody) meths;
@@ -2584,6 +2598,7 @@ let raises_and_fails (p : program) =
   List.iter (fun (f : func) -> List.iter (fun i -> feeds.(i) <- true) (Callgraph.find deps (F f))) !job_fns;
   let w = Callgraph.Worklist.create nroots in
   let shared_stale = ref true in
+  let had : cls list array = Array.make !types [] in   (* the sets of the types of values, as their readers were last evaluated with them *)
   let same_fn_raises a b =
     List.length a = List.length b
     && List.for_all2 (fun (t, rs) (t', rs') -> equal_ty t t' && List.length rs = List.length rs' && List.for_all2 ( == ) rs rs') a b in
@@ -2603,12 +2618,22 @@ let raises_and_fails (p : program) =
       let numbers = update_values () in
       let fn_changed = not (same_fn_raises before !fn_raises) in
       if not fn_changed then fn_raises := before;   (* (what value_raises keeps is of the list) *)
-      if fn_changed then fn_numbers := (!fn_raises, numbers);
+      let grown = Array.make !types false in
+      if fn_changed then begin
+        fn_numbers := (!fn_raises, numbers);
+        List.iter2 (fun (_, rs) n -> if List.compare_lengths rs had.(n) <> 0 then (had.(n) <- rs; grown.(n) <- true)) !fn_raises numbers
+      end;
       (* the next round's generators' set reads the function values' *)
       if fn_changed then shared_stale := true;
       if List.map (fun (_, rs) -> List.length rs) !fn_raises <> List.map (fun (_, rs) -> List.length rs) before then
         Callgraph.Worklist.again w;
-      if gr_changed || fn_changed then List.iter (Callgraph.Worklist.dirty w) shared_readers
+      if gr_changed || fn_changed then List.iter (Callgraph.Worklist.dirty w) shared_readers;
+      if fn_changed then begin
+        let grown = List.filter (fun n -> grown.(n)) (List.init !types Fun.id) in
+        Hashtbl.iter (fun _ (t, l) ->
+            let m = matches_of t in
+            if List.exists (fun n -> m.(n)) grown then List.iter (Callgraph.Worklist.dirty w) !l) value_readers
+      end
     end in
   let changed i =
     readers i (Callgraph.Worklist.dirty w);
@@ -2948,7 +2973,7 @@ let claims_and_rules (p : program) =
      (reads_of looks at no method's overrides: with_overrides, and its cache, are for
      raises_and_fails) *)
   let roots = List.map (fun f -> Callgraph.F f) funcs @ List.map (fun m -> Callgraph.M m) meths in
-  let deps = Callgraph.dispatch roots (fun _ n -> fst (reads_of (body_of n))) in
+  let deps = Callgraph.dispatch roots (fun _ n -> reads_of (body_of n)) in
   let readers = Callgraph.readers deps in
   let w = Callgraph.Worklist.create deps.roots in
   let found i = readers i (Callgraph.Worklist.dirty w) in
@@ -3113,8 +3138,8 @@ let find_stops funcs meths =
        __hash__, a str's __str__) *)
     let calls = function Callgraph.F f -> func f | Callgraph.V m -> meth m | Callgraph.M m -> meth m | Callgraph.S _ -> false in
     let body b callees = List.exists (exists_stmt stmt) b || List.exists calls callees in
-    let funcs = List.filter_map (fun (f : func) -> if f.extern = None then Some (f, fst (reads_of f.body)) else None) funcs
-    and meths = List.map (fun (m : meth) -> (m, fst (reads_of m.mbody))) meths in
+    let funcs = List.filter_map (fun (f : func) -> if f.extern = None then Some (f, reads_of f.body) else None) funcs
+    and meths = List.map (fun (m : meth) -> (m, reads_of m.mbody)) meths in
     let again = ref true in
     while !again do
       again := false;

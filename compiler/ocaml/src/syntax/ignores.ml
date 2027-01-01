@@ -76,7 +76,7 @@ let note ~file ~own src =
   if not own then Hashtbl.remove Diag.own file
   else if not (Hashtbl.mem Diag.own file) then Hashtbl.replace Diag.own file { Diag.modes = []; pedantic = None };
   let found = if Options.mentions src = [] then [] else
-      let tree, _, comments = Parse.module_with_trivia src in
+      let tree, comments = Parse.module_and_comments src in
       List.concat_map (fun (c : Lexer.comment) ->
           let loc = Lexer.loc_of c.cs c.ce in
           if own then Option.iter (Diag.remark ~file loc) (malformed c.ctext);

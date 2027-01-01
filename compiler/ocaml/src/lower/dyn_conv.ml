@@ -267,11 +267,14 @@ let thunk_lines (text : string) =
     let rec qualifier i = if i < len && (line.[i] = ':' || (line.[i] >= 'a' && line.[i] <= 'z')) then qualifier (i + 1) else i in
     let start = ", [[maybe_unused]] const " and middle = "Any* a) -> " in
     let rec at i =
-      i < len
-      && ((is_at i start
-           && (let m = qualifier (i + String.length start) in
-               is_at m middle && is_at (qualifier (m + String.length middle)) "Any {"))
-          || at (i + 1)) in
+      match String.index_from_opt line i '[' with
+      | None -> false
+      | Some k ->
+        let i = k - 2 in   (* (where [start] would begin) *)
+        (i >= 0 && is_at i start
+         && (let m = qualifier (i + String.length start) in
+             is_at m middle && is_at (qualifier (m + String.length middle)) "Any {"))
+        || at (k + 1) in
     at 0 in
   List.filter_map Fun.id (List.mapi (fun i line -> if holds line then Some (i + 1) else None) (String.split_on_char '\n' text))
 
