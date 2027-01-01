@@ -181,10 +181,12 @@ def talk(s, c, name="localhost", inside=None, outside=None):
             with s.wrap_socket(conn, server_side=True) as t:
                 if inside is not None:
                     inside(t, out)
-        except ssl.SSLError as e:
-            out.append((type(e).__name__, text(e)))
         except OSError as e:
-            out.append(type(e).__name__)
+            # (on Windows a client that refuses closes with what it has not read, and the reset may come before its alert is read: in CPython too)
+            if os.name == "nt" and isinstance(e, (ssl.SSLError, ConnectionResetError, ConnectionAbortedError)):
+                out.append("refused")
+            else:
+                out.append((type(e).__name__, text(e)) if isinstance(e, ssl.SSLError) else type(e).__name__)
 
     t = threading.Thread(target=serve)
     t.start()
