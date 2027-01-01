@@ -645,7 +645,7 @@ let library o ~libs ~(project : Semantic.Project.t) (form : Kinds.form) file =
     else Vm_cmd.vm_module ~project ~for_tests:o.for_tests ~against:o.against ~out:o.out file
   | Native | Wasm when file = Driver.Std_library.name ->
     let build_dir = build_dir_of o in
-    let t = program_toolchain o ~wasm:false ~release:true ~static_cxx:false project ~build_dir in
+    let t = toolchain { (Semantic.Project.choose_profile project "release") with static_cxx = false } o ~build_dir in
     print_endline (Vm_cmd.vm_library ?runtime:o.runtime ?jobs:o.jobs ~build_dir ~out:(Option.get o.out) { t with checks = false })
   | Native | Wasm ->
     let build_dir = build_dir_of o in
@@ -860,7 +860,7 @@ let of_program cmd o =
   let inline = (project.release || cmd = "test") && not small && form <> Wasm in
   Opt.configure ~inline ~small ~command:o.no_opt ~project:project.opt;
   Lowering.Quick.enabled := Opt.quick_loops ();
-  Semantic.Direct_fns.on := (Option.value o.release ~default:false || o.pgo || project.release || cmd = "test") && not small && form <> Image
+  Semantic.Direct_fns.on := (project.release || cmd = "test") && not small && form <> Image
                             && Sys.getenv_opt "SNAKEHEAD_DIRECT_FNS" <> Some "0";
   Semantic.Quiet.on := Opt.branches ();
   let libs = Option.value (Option.bind (match o.libs with Some _ -> o.libs | None -> project.libs) Driver.Native.mode_of) ~default:Driver.Native.Auto in
