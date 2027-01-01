@@ -1077,7 +1077,7 @@ void mir_step(Word* R, std::uint32_t ins, std::uint32_t how, Cell* cell)
     else if (iterates && (how & 0x7f) != M_DROP) {
         Word x;
         x.u = 0;
-        const bool more = dyn_step(static_cast<DynIter*>(o), &x);
+        const bool more = (how & 0x200) != 0 ? step_apart(static_cast<DynIter*>(o), &x) : dyn_step(static_cast<DynIter*>(o), &x);
         if (raised())
             return;
         R[a].u = more ? x.u : 0;

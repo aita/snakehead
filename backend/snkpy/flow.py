@@ -127,7 +127,8 @@ class Flow(Code):
             return self.typed(word)
         if op == TGET:
             t = self.get(b)
-            return self.typed(t[1 + c]) if t[0] == im.TUPLE and 1 + c < len(t) else UNKNOWN
+            # (what was taken apart is a tuple of Anys)
+            return T_ANY if t == T_ANY else self.typed(t[1 + c]) if t[0] == im.TUPLE and 1 + c < len(t) else UNKNOWN
         if op == LFIND:
             return T_NONE if word >> 30 == 2 else T_INT
         if op in [FUNC, BIND, BINDV]:

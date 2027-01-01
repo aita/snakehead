@@ -14,6 +14,7 @@ python backend/vm/test.py ... cases     # methods of a few classes that go in, `
 python backend/vm/test.py ... entries   # loops over dicts that change or not, and strs that grow in place
 python backend/vm/test.py ... random [--seeds 200] [--first 0]  # random loops over ints and floats
     python backend/vm/test.py ... lose [--seeds 60]                 # an exit without one register must be noticed
+    python backend/vm/test.py ... apart                             # `a, b = x` of all kinds of values, and loops that do it
     python backend/vm/test.py ... memory                            # what was let go of is free: the peak of a program that makes graphs
     python backend/vm/test.py ... corpus                            # the repository's own programs
 """
@@ -3734,6 +3735,151 @@ def one_program(t: Runner, d: Path, name: str, text: str, *more: str) -> int:
     return bad
 
 
+APART = '''
+class Point:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+
+    def __iter__(self):
+        yield self.x
+        yield self.y
+
+
+def pairs(rows, n):
+    s = 0
+    for i in range(n):
+        for a, b in rows:
+            s += a * i - b
+    return s
+
+
+def nested(rows, n):
+    t = 0.0
+    for i in range(n):
+        for ([x, y, z], v, m), (k, name) in rows:
+            d = x - y * z
+            v[0] += d * m
+            v[1] -= k
+            t += v[0] + len(name)
+    return t
+
+
+def steps(it, n):
+    # (an iterator gives each value once, whatever is left between)
+    out = []
+    for i in range(n):
+        a, b = it
+        out.append((a, b, i))
+    return out
+
+
+def counted():
+    k = 0
+    while True:
+        k += 1
+        yield k if k % 7 else str(k)
+
+
+class Two:
+    def __init__(self):
+        self.g = counted()
+
+    def __iter__(self):
+        return iter([next(self.g), next(self.g)])
+
+
+def swapped(a, b, n):
+    for i in range(n):
+        a, b = b, a
+        if i % 5 == 0:
+            a, b = (b, i)
+    return a, b
+
+
+def same(a, n):
+    for i in range(n):
+        a, a = a
+        a = (a, i)
+    return a
+
+
+def fields(p, rows):
+    for r in rows:
+        p.x, p.y = r
+        p.x, q = p.y, r
+    return p.x, p.y, q
+
+
+def caught(rows):
+    out = []
+    for r in rows:
+        try:
+            a, b, c = r
+            out.append(a + b + c)
+        except (TypeError, ValueError) as e:
+            out.append(type(e).__name__ + ": " + str(e))
+    return out
+
+
+def starred(rows):
+    s = 0
+    for r in rows:
+        a, *b = r
+        s += a + len(b)
+    return s
+
+
+def grows(rows, n):
+    # (a list that is taken apart has other lengths and kinds of items as it goes)
+    out = []
+    for i in range(n):
+        for r in rows:
+            try:
+                a, b = r
+                if i % 3 == 1:
+                    r.append(a)
+                elif i % 3 == 2:
+                    r.pop()
+                    r[0], r[1] = b, a
+                out.append(a)
+            except ValueError:
+                r.pop()
+    return len(out), rows
+
+
+def zipped(xs, ys, n):
+    s = 0
+    for _ in range(n):
+        for a, b in zip(xs, ys):
+            s += a * b
+        for i, (a, b) in enumerate(zip(ys, xs)):
+            s -= i * a + b
+        for k, v in dict(zip(xs, ys)).items():
+            s ^= k + int(v)
+    return s
+
+
+def main():
+    rows = [(1, 2), (3, 4), [5, 6], (7, 8)]
+    print(pairs(rows, 40), pairs(rows + [(1.5, 2)], 40), pairs([(True, 1 << 70), (2 ** 47, -(2 ** 47))], 30))
+    bodies = [(([1.0, 2.0, 3.0], [0.5, 1], 2.0), (i, "n" * i)) for i in range(4)]
+    print(nested(bodies, 50), bodies)
+    bodies = [(([i, 2, 3], [0, 1], 2), (i, "n" * i)) for i in range(4)]
+    print(nested(bodies, 50), bodies)
+    print(steps(Two(), 60))
+    print(steps(Point(1, "b"), 3), steps("xy", 3), steps({1: 2, 3: 4}, 3), steps(range(2), 30))
+    print(swapped(1, "b", 77), swapped(1.5, 2, 30), same((1, 2), 30))
+    print(fields(Point(0, 0), [(1, 2), [3.5, 4], ("a", None)] * 12))
+    print(caught([(1, 2, 3), [1.5, 2, 3], "abc", (1, 2), [1, 2, 3, 4], 5, None, (1, "x", 2), {1, 2, 3}, Point(1, 2), [[1], [2], [3]]] * 6))
+    print(starred([(1, 2, 3), [4], "5" and (5, 6)] * 20))
+    print(grows([[1, 2], ["a", "b"], [1.5, None]], 30))
+    print(zipped([1, 2, 3, 4], [5, 6, 7.5, 8], 1 + 0 * 30) if False else zipped([1, 2, 3, 4], [5, 6, 7, 8], 30))
+
+
+main()
+'''
+
 GRAPHS = '''
 from __future__ import annotations
 
@@ -3887,7 +4033,7 @@ def corpus(t: Runner, d: Path, images: Path | None) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["two", "same", "functions", "methods", "values", "anys", "makes", "slices", "generators", "mixed", "cases", "entries", "memory", "random", "lose", "corpus"])
+    ap.add_argument("what", choices=["two", "same", "functions", "methods", "values", "anys", "makes", "slices", "generators", "mixed", "cases", "entries", "apart", "memory", "random", "lose", "corpus"])
     ap.add_argument("--shvm", required=True)
     ap.add_argument("--snakehead", required=True)
     ap.add_argument("--seeds", type=int, default=100)
@@ -3921,6 +4067,8 @@ def main() -> int:
                 bad += one_program(t, d, "entries_anys", ENTRIES_ANYS, "--dynamic")
             if a.what == "cases":
                 bad += one_program(t, d, "cases_anys", CASES_ANYS, "--dynamic") + one_program(t, d, "cases_named", CASES_NAMED, "--dynamic")
+        elif a.what == "apart":
+            bad = one_program(t, d, "apart_anys", APART, "--dynamic")
         elif a.what == "memory":
             bad = memory(t, d)
         elif a.what == "corpus":

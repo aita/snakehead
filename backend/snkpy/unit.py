@@ -59,6 +59,7 @@ for number in [DLEN, DGET, DSET, DIN, LIN, ISINST, POWI, POWF, FDIVF, MODF, PARS
 
 # dynamic operations (runtime/include/snakehead/dynamic.hpp, Op)
 D_IS, D_ISNOT, D_NEG, D_TRUTH, D_GETATTR, D_SETATTR, D_METHOD, D_CALL, D_SETITEM = 21, 22, 23, 27, 34, 35, 36, 37, 39
+D_UNPACK = 48
 D_IN, D_NOTIN, D_INT, D_FLOAT, D_POW = 19, 20, 31, 32, 7
 D_ITER = 43
 OF_VM = [3, *range(7, 13), D_IN, D_NOTIN, 23, 24, 25, 26, 29, 30, D_INT, D_FLOAT, 33, 40, 42, 43, 44, 45, 46, 47]  # @, ** .. ^, in, not in, -x, +x, ~x, abs, str, repr, int, float, format, a list of, next, iter, slices, del
@@ -151,6 +152,9 @@ class Unit(Front):
         self.body: list[bool] = []  # by pc: a block of the loop begins there
         self.stop: list[str] = [""] * len(func.code)  # why it is not taken: the unit is left before it
         self.stopped: dict[str, bool] = {}  # ... and with what in the registers that it reads: with something else it may be
+        self.apart_to = -1  # the last instruction that takes a value of what was taken apart (unpack),
+        self.apart_items: list[int] = []  # ... the values,
+        self.apart_ways: dict[int, Way] = {}  # ... and by instruction where a guard on one leaves
         self.dirty = 0  # the VM's registers that are written on the way: what they held at first is not there any more
         self.touched = 0  # the registers that the loop reads or writes
         self.loaded = [-1] * func.nregs  # what they held at first
@@ -414,7 +418,7 @@ class Unit(Front):
             if WRITES[op]:
                 self.set(a, self.given(pc))
         elif op == TGET:
-            self.regs[a] = self.given(pc)
+            self.regs[a] = K_ANY if self.get(b) == K_ANY else self.given(pc)
         elif op == UNBOX and self.opens(pc):
             self.set(a, self.k.of([im.CLASS, self.f.code[pc + 1]]) if c & 1 else self.k.at(self.f.code[pc + 1]))
             return
@@ -649,6 +653,8 @@ class Unit(Front):
                 if have > K_ANY and self.k.mir[have] != self.k.ref:
                     return UNSET
             return K_ANY
+        if op == DYN and what == D_UNPACK:
+            return K_ANY if first == K_ANY and self.header == 16 and self.parts_of(pc) > 0 else UNSET
         if what == D_GETATTR or what == D_SETATTR:
             return K_ANY if first == K_ANY or self.k.mir[first] == self.k.ref else UNSET
         if what in [D_IS, D_ISNOT]:
@@ -725,6 +731,9 @@ class Unit(Front):
             there = name == "method_there"
         if op == DYN and what in [D_METHOD, D_CALL]:
             self.call_any(pc)
+            return
+        if op == DYN and what == D_UNPACK:
+            self.unpack(pc)
             return
         if op == BOX:
             of = self.image.types[self.f.code[pc + 1]]
@@ -832,11 +841,8 @@ class Unit(Front):
                     m.enter([other] if other >= 0 else no, no, 0)
                     other, same = m.branch(self.core("is set", [held, self.core("word of", [self.need(TUPLE_TYPE, 0)])]), -1, no, -1, no)
                     m.enter([same] if same >= 0 else no, no, 0)
-                    # (its number of items, and 1 << 32 for that all are Anys)
+                    # (its number of items, and how they are traced; of one that is an Any all are Anys)
                     head, k = self.core("load word in fixed", [self.offset(x, 8)]), self.core("lshr", [index, m.number(T_I64, 1)])
-                    left, same = m.branch(self.core("is set", [self.core("lshr", [head, m.number(T_I64, 32)]), m.number(T_I64, 1)]), -1, no, -1, no)
-                    slow.append(left)
-                    m.enter([same] if same >= 0 else no, no, 0)
                     left, same = m.branch(self.core("not under", [k, self.core("and", [head, m.number(T_I64, 0xFFFFFFFF)])]), -1, no, -1, no)
                     slow.append(left)
                     m.enter([same] if same >= 0 else no, no, 0)
@@ -965,6 +971,103 @@ class Unit(Front):
             if exact >= 0:
                 out = m.enter([e for e in [exact, m.go(-1, [out])] if e >= 0], [self.passed(self.regs_after[a])], 1)[0]
         self.env[a] = out
+
+    def parts_of(self, pc: int) -> int:
+        """How many values an assignment takes apart; 0: more than nine, or some go into a list."""
+        name = str(self.image.constants[(self.f.code[pc + 1] >> 8) - 1])
+        return int(name) if len(name) == 1 and name.isdigit() else 0
+
+    def taken(self, pc: int, n: int) -> tuple[int, list[tuple[int, int]]]:
+        """Where the values that were taken apart are all in their variables, and by value its instruction (TGET) and its variable. -1: somebody else
+        reads the tuple, or something else is done between."""
+        _, a, _, _ = self.parts(pc)
+        none: list[tuple[int, int]] = []
+        out: list[tuple[int, int]] = []
+        gone = 1 << a
+        at = self.at[pc]
+        whole = a
+        if self.is_start[at]:
+            return -1, none
+        if self.f.code[at] & 255 == MOV and self.f.code[at] >> 16 & 255 == a:
+            whole = self.f.code[at] >> 8 & 255
+            gone |= 1 << whole
+            at = self.at[at]
+        for k in range(n):
+            if at >= len(self.at) or self.at[at] < 0 or self.is_start[at]:
+                return -1, none
+            op, r, b, c = self.parts(at)
+            if op != TGET or b != whole or c != k or r == whole:
+                return -1, none
+            tget = at
+            at = self.at[at]
+            if at < len(self.at) and not self.is_start[at] and self.f.code[at] & 255 == MOV and self.f.code[at] >> 16 & 255 == r:
+                gone |= 1 << r
+                r = self.f.code[at] >> 8 & 255
+                at = self.at[at]
+            if gone >> r & 1:
+                return -1, none
+            out.append((tget, r))
+        if at >= len(self.at) or self.live[at] & gone:
+            return -1, none
+        return at, out
+
+    def unpack(self, pc: int) -> None:
+        """An Any is taken apart (`a, b = x`). A tuple of so many Anys is read, and a list of them, with no tuple made; the VM does the rest, and has a tuple
+        then. A guard on what the values are leaves where all are in their variables: nothing is taken twice from an iterator."""
+        m = self.b
+        no: list[int] = []
+        slow: list[int] = []
+        _, a, b, _ = self.parts(pc)
+        n = self.parts_of(pc)
+        end, into = self.taken(pc, n)
+        apart = end >= 0
+        self.fails()
+        x = self.have(b)
+        types = [T_I64] * (n if apart else 1)
+        ways: list[int] = []
+        left, on = m.branch(self.core("not under", [self.core("add", [x, m.number(T_I64, -8)]), m.number(T_I64, 0xFFFFFFFFFFF8)]), -1, no, -1, no)
+        slow.append(left)
+        m.enter([on] if on >= 0 else no, no, 0)
+        held = self.core("load word in fixed", [x])
+        other, same = m.branch(self.core("is set", [held, self.core("word of", [self.need(TUPLE_TYPE, 0)])]), -1, no, -1, no)
+        m.enter([same] if same >= 0 else no, no, 0)
+        # (how many it has: whatever it was made as, one that is an Any has Anys)
+        far, on = m.branch(self.core("is set", [self.core("and", [self.core("load word in fixed", [self.offset(x, 8)]), m.number(T_I64, 0xFFFFFFFF)]), m.number(T_I64, n)]), -1, no, -1, no)
+        slow.append(far)
+        m.enter([on] if on >= 0 else no, no, 0)
+        ways.append(m.go(-1, [self.core("load word in fixed", [self.offset(x, 16 + 8 * k)]) for k in range(n)] if apart else [x]))
+        if apart:
+            m.enter([other] if other >= 0 else no, no, 0)
+            far, same = m.branch(self.core("is set", [held, self.core("load word in fixed", [self.place(WORDS)])]), -1, no, -1, no)
+            slow.append(far)
+            m.enter([same] if same >= 0 else no, no, 0)
+            far, on = m.branch(self.core("is set", [self.core("load word in size", [self.offset(x, 16)]), m.number(T_I64, n)]), -1, no, -1, no)
+            slow.append(far)
+            m.enter([on] if on >= 0 else no, no, 0)
+            ways.append(m.go(-1, [self.op("py::list::get<any>", [x, m.number(T_I64, k)])[0] for k in range(n)]))
+        else:
+            slow.append(other)
+        m.enter([e for e in slow if e >= 0], no, 0)
+        self.dynamic_slow(pc)
+        y = self.core("load word in vm", [self.offset(self.file, 8 * a)])
+        ways.append(m.go(-1, [self.core("load word in fixed", [self.offset(y, 16 + 8 * k)]) for k in range(n)] if apart else [y]))
+        out = m.enter([e for e in ways if e >= 0], types, len(types))
+        self.env[a] = out[0]
+        if not apart:
+            return
+        # (the register of the tuple itself is read by these instructions alone, which have the values)
+        self.apart_items = out
+        self.apart_to = into[-1][0]
+        self.apart_ways = {}
+        for pc_k, _ in into:
+            way = self.leaves(end, self.regs, True)
+            for r in range(len(way.env)):
+                if not self.live[end] >> r & 1:
+                    way.env[r], way.kinds[r] = -1, UNSET
+            for k in range(n):
+                way.env[into[k][1]], way.kinds[into[k][1]] = out[k], K_ANY
+            way.last = pc_k
+            self.apart_ways[pc_k] = way
 
     def iterates(self, x: int, slow: list[int]) -> list[int]:
         """The ways with an iterator of the Any x: of a range or a list of Anys a new one (dynamic.inc, DynIter), of an iterator itself."""
@@ -1782,6 +1885,9 @@ class Unit(Front):
             if op == GETFC:
                 self.guard(self.unset(p, c))
             self.env[a] = self.loaded_from(pc, self.offset(p, self.header + 8 * c), self.field(b, c), gives, "field")
+        elif op == TGET and self.get(b) == K_ANY:  # (what was taken apart: unpack)
+            x = self.apart_items[c] if pc <= self.apart_to else self.core("load word in fixed", [self.offset(self.core("ref of", [self.have(b)]), 16 + 8 * c)])
+            self.env[a] = self.recorded_as(pc, x, gives)
         elif op == TGET:
             self.env[a] = self.loaded_from(pc, self.offset(self.read(b, self.k.ref), self.header + 8 * c), self.given(pc), gives, "fixed")
         elif op == GETG:
@@ -2059,7 +2165,8 @@ class Unit(Front):
         _, a, b, c = self.parts(pc)
         mode = self.f.code[pc + 1] & 127
         gen = self.type_of(b)[0] == 11
-        if self.get(b) != K_ANY and not gen or mode not in [1, 5, 6] or self.f.code[pc + 1] >> 7 or mode != 5 and self.known[pc][c] != K_NONE:
+        # (4: that what it gives is taken apart at once, which is the VM's matter: mir_step)
+        if self.get(b) != K_ANY and not gen or mode not in [1, 5, 6] or self.f.code[pc + 1] >> 7 & ~4 or mode != 5 and self.known[pc][c] != K_NONE:
             raise Refused("a generator")
         if mode == 5:
             return K_NONE
@@ -3499,7 +3606,7 @@ class Unit(Front):
 
     def fill(self, s: int) -> None:
         pcs = self.block(s)
-        self.redo_to = -1
+        self.redo_to = self.apart_to = -1
         if self.loops[s]:
             self.pc = s
             self.poll(s)
@@ -3509,7 +3616,7 @@ class Unit(Front):
                 self.held_from(pc, pcs)
                 if self.redo_to > pc:
                     self.redo = self.leaves(pc, self.regs, True)
-            self.failed = self.redo if pc <= self.redo_to else None
+            self.failed = self.redo if pc <= self.redo_to else self.apart_ways.get(pc) if pc <= self.apart_to else None
             if self.stops(pc):
                 # (it counts as a guard does: code that is left all the time is slower than none)
                 # (but for one that is about to raise: that is seldom, and slow anyway)
