@@ -192,7 +192,7 @@ let generate ?program ?(loadable = false) ?(project = Semantic.Project.empty) ?(
   Lowering.Shadow.note_finalized !Hir.all_classes;
   Lowering.By_type.start ~whole:(!Semantic.Value_classes.enabled && !Semantic.Value_classes.off = None) ~func_variants:Lowering.Lexpr.func_variants ~meth_variants:Lowering.Lexpr.meth_variants p;
   Lowering.Known_classes.start ~vars_of:(fun m -> fst (Lowering.Decls.module_vars m)) p;
-  let lowered = List.map (fun (m : Hir.module_) ->
+  let lower_all () = List.map (fun (m : Hir.module_) ->
       let root = m == p.root in
       if root && project.main = None then Semantic.Restrictions.entry_point ~has_entry:(project.entry <> None) m;
       let out = Syntax.Timing.phase ~m:m.mod_name "lower" (fun () ->
@@ -207,6 +207,17 @@ let generate ?program ?(loadable = false) ?(project = Semantic.Project.empty) ?(
       let out = { out with cppm = { out.cppm with imports = List.filter (fun i -> not (left i)) out.cppm.imports } } in
       let imports = List.filter (fun i -> List.mem i names && i <> m.mod_name) out.cppm.imports in
       (m, out, imports)) p.modules in
+  (* (twice where callers keep the arguments, an experiment: the first time for what each function needs kept, Lowering.Shadow.solve) *)
+  Lowering.Borrowed.start ~func_variants:Lowering.Lexpr.func_variants ~meth_variants:Lowering.Lexpr.meth_variants p
+    ~whole:(not (Semantic.Project.has_host project || loadable || project.register <> Reg_none || project.entry <> None || project.main <> None || project.runner <> None)
+            && not (List.exists (fun (m : Hir.module_) -> List.mem m.mod_name [ "importlib"; "_snakehead_path" ]) p.modules));
+  if !Lowering.Shadow.lending then begin
+    Lowering.Shadow.recording := true;
+    Lowering.Shadow.all_facts := [];
+    Fun.protect ~finally:(fun () -> Lowering.Shadow.recording := false) (fun () -> ignore (lower_all ()));
+    Lowering.Shadow.solve ()
+  end;
+  let lowered = lower_all () in
   let module_imports = List.map (fun ((m : Hir.module_), _, imports) -> (m.mod_name, imports)) lowered in
   (* the units: each module's, each cycle's after its members' imports from outside it (where
      its last module is, in the program's order) and its members' forwarding units after it *)

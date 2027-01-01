@@ -401,6 +401,30 @@ void shadow::unset_local(const char* function, int line) noexcept
 }
 #endif
 
+#if defined(SNAKEHEAD_GC_STRESS)
+void shadow::expect_lent_object(const gc::Object* o, const char* function, const char* name) noexcept
+{
+    if (o == nullptr || gc::detail::entry_of(o) == 0)   // (an object in a frame, or of the program's data)
+        return;
+    struct Look {
+        const gc::Object* o;
+        bool found;
+    } look{o, false};
+    Tracer t(+[](const gc::Object* held, void* data) noexcept {
+        if (held == static_cast<Look*>(data)->o)
+            static_cast<Look*>(data)->found = true;
+    }, &look);
+    for (const auto* f = static_cast<const Frame*>(ctx().shadow_frames); f != nullptr && !look.found; f = f->prev)
+        if (!NoStep::is(f))
+            f->trace(f, t);
+    if (!look.found) {
+        static char text[256];
+        detail::message(text, "no caller keeps the argument ", name, " of ", function, " in a slot (Lowering.Shadow, relied)");
+        fatal(Fatal::host_contract, text);
+    }
+}
+#endif
+
 // A safe point's step (snakehead/gc/shadow.hpp): taken only where every frame under way is
 // rooted. The unrooted frames are set to 0 for it, as the collector refuses otherwise, and put
 // back. Nothing here runs script code: the generators it finds dropped are closed at an idle

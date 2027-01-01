@@ -412,9 +412,150 @@ let rec stmt_collects (x : C.stmt) =
 let holds_value (a : C.stmt list) = List.exists (fun x -> stmt_collects x || stmt_allocates x) a
 let rec stmt_uses v (x : C.stmt) = List.exists (uses v) (own_exprs x) || List.exists (stmt_uses v) (sub_stmts x)
 
+(* -- the caller keeps the arguments (SNAKEHEAD_CALLER_ROOTS, an experiment: docs/design/caller-roots.md) ------------
+
+   A function that only direct calls of compiled code reach (Borrowed.closed) may rely on its caller for a parameter: the
+   caller holds the argument in a slot of its own, or is itself lent it, until the call has returned, and the function has
+   no slot for it. Which ones do is found by lowering the program twice: the first time each function says what it needs
+   (note_facts), [solve] finds what relies on what, and the second time the frames are made by it.
+
+   The lowering puts a mark on each argument of such a call (Lexpr): the callee, the parameter's place and the C++ type. *)
+type lender = { callee : string; place : int; ctype : string; func : bool (* a function value: converted before it is kept *) }
+type policy = Never | Always | Frameless  (* ... only where the callee then has no frame at all *)
+let policy = lazy (match Sys.getenv_opt "SNAKEHEAD_CALLER_ROOTS" with
+    | Some ("1" | "on" | "frameless") -> Frameless
+    | Some "always" -> Always
+    | _ -> Never)
+let lending = ref false      (* this program is compiled so (start_lending) *)
+let recording = ref false    (* the first lowering *)
+let lenders : (int, lender) Hashtbl.t = Hashtbl.create 64
+let lender_ids : (lender, int) Hashtbl.t = Hashtbl.create 64
+let lender_base = 1000
+let lender_mark l =
+  match Hashtbl.find_opt lender_ids l with
+  | Some n -> n
+  | None ->
+    let n = - lender_base - Hashtbl.length lender_ids in
+    Hashtbl.replace lender_ids l n; Hashtbl.replace lenders n l; n
+let lender k = if k <= - lender_base then Hashtbl.find_opt lenders k else None
+let relied : (string * int, unit) Hashtbl.t = Hashtbl.create 64
+let relies (l : lender) = Hashtbl.mem relied (l.callee, l.place)
+(* whether anything of the callee does: then its C++ name says so, so that whatever else names it does not compile *)
+let relying : (string, unit) Hashtbl.t = Hashtbl.create 64
+let lent_suffix key = if !lending && not !recording && Hashtbl.mem relying key then "_lent" else ""
+
+(* What a function said of itself: the parameters it needs kept (by place), those it needs kept only if a callee relies on them, the
+   callee's that would give it a slot of its own, and whether it has one anyway. *)
+type facts = { key : string; needs : int list; passes : (int * (string * int)) list; would : (string * int) list; framed : bool }
+let all_facts : facts list ref = ref []
+let note_facts f = all_facts := f :: !all_facts
+
+let solve () =
+  let facts = Array.of_list !all_facts in
+  let framed = Array.map (fun f -> f.framed) facts in
+  let frameless = Lazy.force policy = Frameless in
+  let again = ref true in
+  while !again do
+    again := false;
+    Hashtbl.reset relied;
+    let more = ref true in
+    while !more do
+      more := false;
+      Array.iteri (fun n f ->
+          if not (frameless && framed.(n)) then
+            let add i = if not (Hashtbl.mem relied (f.key, i)) then (Hashtbl.replace relied (f.key, i) (); more := true) in
+            List.iter add f.needs;
+            List.iter (fun (i, g) -> if Hashtbl.mem relied g then add i) f.passes) facts
+    done;
+    if frameless then
+      Array.iteri (fun n f -> if not framed.(n) && List.exists (Hashtbl.mem relied) f.would then (framed.(n) <- true; again := true)) facts
+  done;
+  Hashtbl.iter (fun (k, _) () -> Hashtbl.replace relying k ()) relied;
+  if Sys.getenv_opt "SNAKEHEAD_CALLER_ROOTS_WHY" <> None then begin
+    Printf.eprintf "caller roots: %d functions, %d lent to, %d parameters\n" (Array.length facts) (Hashtbl.length relying) (Hashtbl.length relied)
+  end
+
+(* The marks on [v] given as an argument, or as a receiver ([this]: on the target itself), in the expression *)
+let marks_on v (e : C.expr) =
+  let acc = ref [] in
+  let rec bare (e : C.expr) = match e with C.Lined (_, e) -> bare e | e -> e in
+  let rec go (e : C.expr) = match e with
+    | C.Lined (k, a) ->
+      (match lender k with
+       | Some l -> if (match bare a with C.Id s -> s = v || (v = "this" && of_this s) | _ -> false) then acc := l :: !acc
+       | None -> ());
+      go a
+    | C.Call (g, xs) -> go g; List.iter go xs
+    | C.Bin (_, a, b) | C.Index (a, b) -> go a; go b
+    | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) -> go a
+    | C.Cond (a, b, c) -> go a; go b; go c
+    | C.Braced (_, xs) -> List.iter go xs
+    | C.Id _ | C.Line _ | C.Rows _ -> () in
+  go e;
+  !acc
+let stmt_marks_on v (x : C.stmt) = if !lending then List.concat_map (marks_on v) (own_exprs x) else []
+
+(* Every expression of the statements, rewritten: [f] gives what takes the place of a mark's [k, a], or None to go on below it *)
+let map_exprs (f : int -> C.expr -> C.expr option) (xs : C.stmt list) : C.stmt list =
+  let rec ex (e : C.expr) : C.expr = match e with
+    | C.Lined (k, a) -> (match f k a with Some e -> ex_below e | None -> C.Lined (k, ex a))
+    | _ -> ex_below e
+  and ex_below e = match e with
+    | C.Lined (k, a) -> C.Lined (k, ex a)
+    | C.Id _ | C.Line _ | C.Rows _ -> e
+    | C.Call (g, xs) -> C.Call (ex g, List.map ex xs)
+    | C.Bin (op, a, b) -> C.Bin (op, ex a, ex b)
+    | C.Un (op, a) -> C.Un (op, ex a)
+    | C.Dot (a, m) -> C.Dot (ex a, m)
+    | C.Arrow (a, m) -> C.Arrow (ex a, m)
+    | C.Index (a, b) -> C.Index (ex a, ex b)
+    | C.Cond (a, b, c) -> C.Cond (ex a, ex b, ex c)
+    | C.Braced (t, xs) -> C.Braced (t, List.map ex xs)
+    | C.Post (op, a) -> C.Post (op, ex a) in
+  let init = function C.NoInit -> C.NoInit | C.Eq e -> C.Eq (ex e) | C.Brace es -> C.Brace (List.map ex es) in
+  let rec st (x : C.stmt) = { x with C.st = (match x.C.st with
+      | C.Decl (t, n, i) -> C.Decl (t, n, init i)
+      | C.ExprS e -> C.ExprS (ex e)
+      | C.Return e -> C.Return (Option.map ex e)
+      | C.If (c, a, d) -> C.If (ex c, go a, go d)
+      | C.Check (c, s) -> C.Check (ex c, st s)
+      | C.While (c, a) -> C.While (ex c, go a)
+      | C.Switch (c, a) -> C.Switch (ex c, go a)
+      | C.Test (C.TRequire (e, l)) -> C.Test (C.TRequire (ex e, l))
+      | C.Test (C.TMissed (e, l)) -> C.Test (C.TMissed (ex e, l))
+      | C.Test (C.TRaise (e, l)) -> C.Test (C.TRaise (ex e, l))
+      | C.For (h, a) -> C.For ({ h with fstart = ex h.fstart; fcond = ex h.fcond; fstep = ex h.fstep }, go a)
+      | C.ForEach (t, n, r, a) -> C.ForEach (t, n, ex r, go a)
+      | C.Block a -> C.Block (go a)
+      | C.TryGuard (a, hs, o, fin) ->
+        C.TryGuard (go a, List.map (fun (t, v, h) -> (t, v, go h)) hs, Option.map go o, Option.map go fin)
+      | C.WithGuard (m, t, v, a, c, l) -> C.WithGuard (ex m, t, v, go a, go c, l)
+      | st -> st) }
+  and go xs = List.map st xs in
+  go xs
+
+(* The marks taken off. What a callee relies on must have been seen to by then. *)
+let unmarked ?(seen = false) body =
+  if not !lending then body
+  else map_exprs (fun k a -> match lender k with
+      | Some l when relies l && not seen && not !recording ->
+        failwith (Printf.sprintf "caller roots: an argument of %s (%d) in a body without a frame is not kept" l.callee l.place)
+      | Some _ -> Some a
+      | None when k <= - 1_000_000_000 -> failwith "caller roots: an argument's slot has no store"
+      | None -> None) body
+
+(* an argument kept in a slot of the caller's for the call alone: the marks' numbers of those slots' names *)
+let arg_prefix = "snk_arg_"
+let is_arg n = starts arg_prefix n
+let arg_base = 1_000_000_000
+let arg_names : (int, string * lender) Hashtbl.t = Hashtbl.create 16
+let arg_mark k = k <= - arg_base
+
 (* A statement that uses [v] once, as an argument of its only call: the callee keeps its
-   parameter itself, so [v] need not be kept across that call. *)
-let passed_only v (x : C.stmt) =
+   parameter itself, so [v] need not be kept across that call. (Not if it relies on the caller for it.) *)
+let rec passed_only v (x : C.stmt) =
+  passed_once v x && not (List.exists relies (stmt_marks_on v x))
+and passed_once v (x : C.stmt) =
   sub_stmts x = []
   && (let rec ncalls (e : C.expr) = match e with
       | C.Call (C.Id f, xs) when is_root_fn f || is_access f -> List.fold_left (fun n e -> n + ncalls e) 0 xs
@@ -437,7 +578,7 @@ let passed_only v (x : C.stmt) =
           List.exists (function C.Id s -> s = v | _ -> false) args || List.exists direct args
         (* (a call of a method of `this`: its receiver, which the method keeps as an argument) *)
         | C.Call (C.Id m, _) when v = "this" && of_this m -> true
-        | C.Call (_, xs) -> List.exists (function C.Id s -> s = v | _ -> false) xs || List.exists direct xs
+        | C.Call (_, xs) -> List.exists (function C.Id s -> s = v | C.Lined (k, C.Id s) when lender k <> None -> s = v | _ -> false) xs || List.exists direct xs
         | C.Bin (_, a, b) -> direct a || direct b
         | C.Un (_, a) | C.Lined (_, a) -> direct a
         | _ -> false in
@@ -503,7 +644,7 @@ module Names = Set.Make (String)
    does, as an exception leaves them anywhere. Not for a generator's machine, whose labels enter its blocks. *)
 type flow = { leave : Names.t; brk : Names.t; cont : Names.t }  (* what is read after a return or an exception, a break, a continue *)
 
-let live_needed ~(params : string list) ~(names : string -> bool) (body : C.stmt list) =
+let live_needed ?(passing = fun (_ : string) (_ : lender) -> ()) ~(params : string list) ~(names : string -> bool) (body : C.stmt list) =
   let need = ref Names.empty in
   let is_word c = match c with 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '_' -> true | _ -> false in
   let split s =
@@ -558,6 +699,11 @@ let live_needed ~(params : string list) ~(names : string -> bool) (body : C.stmt
     List.fold_left (fun acc s -> let found, unknown = read_by s in Names.union acc (if unknown then Names.union scope found else found)) Names.empty (texts [] e) in
   let all_reads scope es = List.fold_left (fun acc e -> Names.union acc (reads scope e)) Names.empty es in
   let keep s = need := Names.union !need s in
+  (* (what the statement's call is given, and nothing reads later: kept by the callee, or here if that relies on it) *)
+  let keep_used x r = keep (Names.filter (fun v ->
+      let passed = passed_only v x in
+      if passed then List.iter (passing v) (stmt_marks_on v x);
+      not passed) r) in
   (* (a name declared where one outside has it already is another: what is read may be that one) *)
   let kill scope n s =
     List.fold_left (fun s n -> if Names.mem n scope then s else Names.remove n s) s (if n <> "" && n.[0] = '[' then binding n else [ n ]) in
@@ -581,7 +727,7 @@ let live_needed ~(params : string list) ~(names : string -> bool) (body : C.stmt
       let r = all_reads scope es in
       if List.exists collects es then begin
         keep held;
-        keep (Names.filter (fun v -> not (passed_only v x)) r)
+        keep_used x r
       end;
       Names.union held r in
     let head es held =
@@ -598,7 +744,7 @@ let live_needed ~(params : string list) ~(names : string -> bool) (body : C.stmt
       (* (an exception between the call and the assignment leaves the old value: [leave] has it if a handler reads it) *)
       let held = Names.union (Names.remove n after) f.leave in
       let u = reads scope r in
-      if collects r then (keep held; keep (Names.filter (fun v -> not (passed_only v x)) u));
+      if collects r then (keep held; keep_used x u);
       Names.union held u
     | C.ExprS _ -> own (Names.union after f.leave)
     | C.Return _ | C.Test (C.TRaise _) -> own f.leave
@@ -1050,14 +1196,16 @@ let tested_checks (body : C.stmt list) : C.stmt list =
     go ~last:true body
   end
 
-let rec frame ?context ?always ?owned ?recursive ~allocates ~enter ~params body =
-  let out = frame_ ?context ?always ?owned ?recursive ~allocates ~enter ~params body in
+(* [key]: the function, where its callers may be relied on, and [places]: its parameters' places in the callers' marks;
+   [assigned]: those the program assigns *)
+let rec frame ?context ?always ?owned ?recursive ?key ?places ?assigned ~allocates ~enter ~params body =
+  let out = frame_ ?context ?always ?owned ?recursive ?key ?places ?assigned ~allocates ~enter ~params body in
   if Lazy.force checked then tested_checks (quiet_checks out) else out
-and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~allocates ~enter ~(params : (string * string) list) (body : C.stmt list) : C.stmt list =
+and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ?key ?(places = []) ?(assigned = []) ~allocates ~enter ~(params : (string * string) list) (body : C.stmt list) : C.stmt list =
   let m = Lazy.force mode in
   on_cycle := recursive;
-  if m = Off then body
-  else if m <> All && not allocates then no_step body
+  if m = Off then unmarked body
+  else if m <> All && not allocates then no_step (unmarked body)
   else begin
     (* Safe points only where the function counts its depth: every call of such a function may
        raise RecursionError, so the lowering makes each its own statement, tested after it, and
@@ -1066,7 +1214,7 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
        temporary; it has no safe point of its own, and what it calls of the program's code is a
        call that may raise, hoisted in its body as in any other. *)
     let body = if allocates && enter then with_safe_points body else if List.exists stmt_collects body then hoist_all body else body in
-    if m = Live && not (List.exists stmt_collects body) then no_step body  (* no collection runs under it *)
+    if m = Live && not (List.exists stmt_collects body) then no_step (unmarked body)  (* no collection runs under it *)
     else
     (* each slot: its index in order of first sight, and its C++ type *)
     let slots : (string, int * string) Hashtbl.t = Hashtbl.create 16 and n = ref 0 in
@@ -1106,6 +1254,111 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
             decls a; decls c
           | _ -> ()) xs in
     decls body;
+    (* the arguments that a callee relies on: a local is kept by its slot, and a parameter lent to this function by its caller; anything
+       else (a field, an element, a new value) gets a slot for the call *)
+    let would = ref [] in
+    let body = if not !lending then body else begin
+        let hidden = Hashtbl.create 4 in
+        let ids = Hashtbl.create 4 in   (* (the C++ type, and which of its slots: one for each argument of a statement) *)
+        let count = Hashtbl.create 4 in
+        let rec bare (e : C.expr) = match e with C.Lined (_, e) -> bare e | e -> e in
+        let constant (e : C.expr) = match e with
+          | C.Id ("nullptr" | "snakehead::none") -> true
+          | C.Id s -> s <> "" && (match s.[0] with '0' .. '9' | '"' | '-' -> true | _ -> false)
+          | C.Call (C.Id "snakehead::Int", ([] | [ C.Id _ ] as xs)) -> List.for_all (function C.Id s -> s <> "" && (match s.[0] with '0' .. '9' | '-' -> true | _ -> false) | _ -> false) xs
+          | _ -> false in
+        let one k a = match lender k with
+          | None -> None
+          | Some l when not (!recording || relies l) -> Some a
+          | Some l ->
+            match bare a with
+            | C.Id s when Hashtbl.mem slots s && not (Hashtbl.mem hidden s) -> None
+            | C.Id s when of_this s && Hashtbl.mem slots "this" -> None
+            | e when constant e -> Some a
+            | _ ->
+              would := (l.callee, l.place) :: !would;
+              if !recording then None
+              else begin
+                let i = Option.value (Hashtbl.find_opt count l.ctype) ~default:0 in
+                Hashtbl.replace count l.ctype (i + 1);
+                let id = match Hashtbl.find_opt ids (l.ctype, i) with
+                  | Some id -> id
+                  | None ->
+                    let id = Hashtbl.length arg_names in
+                    let name = Printf.sprintf "%s%d" arg_prefix (Hashtbl.length ids + 1) in
+                    Hashtbl.replace arg_names (- arg_base - id) (name, l);
+                    Hashtbl.replace ids (l.ctype, i) (- arg_base - id);
+                    slot name l.ctype;
+                    - arg_base - id in
+                Some (C.Lined (id, a))
+              end in
+        (* statement by statement, as the names that an except clause or a with binds are its own *)
+        let rec go xs = List.map st xs
+        and own (x : C.stmt) =
+          Hashtbl.reset count;
+          match x.st with
+          | C.If (c, _, _) -> (match (List.hd (map_exprs one [ C.s (C.ExprS c) ])).C.st with C.ExprS c -> c | _ -> c)
+          | C.While (c, _) | C.Switch (c, _) | C.Check (c, _) | C.ForEach (_, _, c, _) | C.WithGuard (c, _, _, _, _, _) ->
+            (match (List.hd (map_exprs one [ C.s (C.ExprS c) ])).C.st with C.ExprS c -> c | _ -> c)
+          | _ -> C.Id ""
+        and hiding v f = match v with
+          | None -> f ()
+          | Some v -> Hashtbl.add hidden v (); let r = f () in Hashtbl.remove hidden v; r
+        and st (x : C.stmt) : C.stmt =
+          match x.st with
+          | C.If (_, a, d) -> let c = own x in { x with st = C.If (c, go a, go d) }
+          | C.While (_, a) -> let c = own x in { x with st = C.While (c, go a) }
+          | C.Switch (_, a) -> let c = own x in { x with st = C.Switch (c, go a) }
+          | C.Check (_, s) -> let c = own x in { x with st = C.Check (c, st s) }
+          | C.ForEach (t, n, _, a) -> let c = own x in { x with st = C.ForEach (t, n, c, go a) }
+          | C.WithGuard (_, t, v, a, c, l) -> let m = own x in
+            let y = { x with C.st = C.WithGuard (m, t, v, hiding v (fun () -> go a), go c, l) } in
+            as_keys := List.map (fun (z, k) -> ((if z == x then y else z), k)) !as_keys;   (* (found by the statement itself) *)
+            y
+          | C.Block a -> { x with st = C.Block (go a) }
+          | C.TryGuard (a, hs, o, fin) ->
+            { x with st = C.TryGuard (go a, List.map (fun (t, v, h) -> (t, v, hiding v (fun () -> go h))) hs, Option.map go o, Option.map go fin) }
+          | C.For (h, a) ->
+            Hashtbl.reset count;
+            (match (List.hd (map_exprs one [ { x with st = C.For (h, []) } ])).C.st with
+             | C.For (h, _) -> { x with st = C.For (h, go a) }
+             | _ -> x)
+          | _ -> Hashtbl.reset count; List.hd (map_exprs one [ x ]) in
+        go body
+      end in
+    (* the parameters lent: no slot of this function's, whatever it needs *)
+    let written_here = Hashtbl.create 4 in
+    if !lending then begin
+      List.iter (fun p -> Hashtbl.replace written_here p ()) assigned;
+      let note p = Hashtbl.replace written_here p () in
+      let rec go (e : C.expr) = match e with
+        | C.Bin (op, l, r) when assigns op -> (match l with C.Id n -> note n | l -> go l); go r
+        | C.Un (("&" | "++" | "--"), C.Id n) | C.Post (_, C.Id n) -> note n
+        | C.Call (g, xs) ->
+          (match g with
+           | C.Id f when Hashtbl.mem result_last (bare f) || Hashtbl.mem writes_args (bare f) || f = "snakehead::drop" || reads_item f ->
+             List.iter (function C.Id n -> note n | _ -> ()) xs
+           | C.Dot (_, ("item" | "item_asked" | "item_proven" | "found" | "next")) | C.Arrow _ -> List.iter (function C.Id n -> note n | _ -> ()) xs
+           | _ -> ());
+          go g; List.iter go xs
+        | C.Bin (_, a, b) | C.Index (a, b) -> go a; go b
+        | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) | C.Lined (_, a) -> go a
+        | C.Cond (a, b, c) -> go a; go b; go c
+        | C.Braced (_, xs) -> List.iter go xs
+        | C.Id _ | C.Line _ | C.Rows _ -> () in
+      let rec all (xs : C.stmt list) = List.iter (fun x -> List.iter go (own_exprs x); all (sub_stmts x)) xs in
+      all body
+    end;
+    let place p = match key with
+      | Some _ when context = "" && List.mem_assoc p params && not (Hashtbl.mem written_here p) -> List.assoc_opt p places
+      | _ -> None in
+    let lent p = !lending && not !recording && (match key, place p with Some k, Some i -> Hashtbl.mem relied (k, i) | _ -> false) in
+    (* (SNAKEHEAD_SHADOW_STACK=check: each parameter lent is looked for in the callers' slots) *)
+    let expect_lent body =
+      if not (Lazy.force checked) then body
+      else List.filter_map (fun (p, _) -> if lent p then Some (C.s (C.ExprS (C.Call (C.Id "snakehead::shadow::expect_lent", [ C.Id p; C.Id "__func__"; C.Id ("\"" ^ p ^ "\"") ])))) else None) params @ body in
+    let passes = ref [] in
+    let passing v (l : lender) = passes := (v, (l.callee, l.place)) :: !passes in
     let slots, n =
       if m <> Live then (slots, !n)
       else begin
@@ -1117,16 +1370,27 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
         let keeps name _ = Hashtbl.mem kept_whole name in
         let need =
           let params = List.map fst params in
-          if context <> "" then needed ~params body else live_needed ~params ~names:(Hashtbl.mem slots) body in
+          if context <> "" then needed ~params body else live_needed ~passing ~params ~names:(Hashtbl.mem slots) body in
         let kept = Hashtbl.create 16 and n' = ref 0 in
         let names = Hashtbl.fold (fun name (k, t) acc -> (k, name, t) :: acc) slots [] |> List.sort compare in
         List.iter (fun (_, name, t) ->
             (* a bound value: what the names bound to its parts read, or the range a loop runs over *)
-            if all || keeps name t || Hashtbl.mem need name || Hashtbl.mem stacks name || is_held name || is_as name || List.mem name always then (Hashtbl.replace kept name (!n', t); incr n')) names;
+            if not (lent name) && (all || keeps name t || Hashtbl.mem need name || Hashtbl.mem stacks name || is_held name || is_as name || is_arg name || List.mem name always) then (Hashtbl.replace kept name (!n', t); incr n')) names;
         (kept, !n')
       end in
+    (* what the function says of itself, in the first lowering *)
+    let say ~framed = match key with
+      | Some key when !recording && context = "" ->
+        let mine = Hashtbl.fold (fun name _ acc -> name :: acc) slots [] in
+        let needs = List.filter_map place mine in
+        let other = List.exists (fun v -> place v = None) mine in
+        if framed then
+          note_facts { key; needs; framed = other;
+                       passes = List.filter_map (fun (v, g) -> Option.map (fun i -> (i, g)) (place v)) !passes;
+                       would = !would @ List.filter_map (fun (v, g) -> if place v = None then Some g else None) !passes }
+      | _ -> () in
     let params = List.filter (fun (p, _) -> Hashtbl.mem slots p) params in
-    if n = 0 then body
+    if n = 0 then (say ~framed:true; expect_lent (unmarked ~seen:true body))
     else begin
       (* the names an except clause's or a with's lambda binds: inside it, not the local *)
       let hidden : (string, unit) Hashtbl.t = Hashtbl.create 4 in
@@ -1180,6 +1444,11 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
         match e with
         | C.Bin (op, (C.Id name as l), r) when assigns op && slotted name -> root (index name) (C.Bin (op, l, ex r))
         | C.Id _ | C.Line _ | C.Rows _ -> e
+        | C.Lined (k, a) when arg_mark k ->
+          let name, l = Hashtbl.find arg_names k in
+          let a = ex a in
+          root (index name) (if l.func then C.Call (C.Id l.ctype, [ a ]) else match a with C.Braced (None, xs) -> C.Braced (Some l.ctype, xs) | _ -> a)
+        | C.Lined (k, a) when lender k <> None -> ex a
         | C.Call (g, xs) ->
           (* (the check mode: the C++ compiler refuses a call that writes an argument not among them) *)
           (* (a character's code, put into its last argument, is a small int: no root) *)
@@ -1310,8 +1579,9 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
       let plain = not !Syntax.Threads.on && clears && always = [] && Hashtbl.length kept_whole = 0 && Hashtbl.length stacks = 0 in
       match (if plain then without_frame ~slotted ~pointer ~in_place ~params:(List.map fst params) body
                  ~kept:(fun v -> v = "this" || is_held v || Hashtbl.mem referred v) else None) with
-      | Some body -> no_step body
+      | Some body -> expect_lent (no_step (unmarked body))
       | None ->
+      say ~framed:true;
       let clearable name =
         slotted name && not (Hashtbl.mem referred name) && not (Hashtbl.mem stacks name) && not (is_held name)
         && not (Hashtbl.mem kept_whole name) && not (is_as name) && not (List.mem name always) && not (in_place name)
@@ -1334,6 +1604,17 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
           Array.iteri (fun i (x : C.stmt) -> match x.st with
               | C.Decl (_, name, _) when clearable name -> ended i name
               | _ -> ()) arr;
+          if !lending then
+            Array.iteri (fun i (x : C.stmt) ->
+                let rec args (e : C.expr) = match e with
+                  | C.Lined (k, a) -> (if arg_mark k then let v, _ = Hashtbl.find arg_names k in gone.(i) <- v :: gone.(i)); args a
+                  | C.Call (g, xs) -> args g; List.iter args xs
+                  | C.Bin (_, a, b) | C.Index (a, b) -> args a; args b
+                  | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) -> args a
+                  | C.Cond (a, b, c) -> args a; args b; args c
+                  | C.Braced (_, xs) -> List.iter args xs
+                  | C.Id _ | C.Line _ | C.Rows _ -> () in
+                if runs.(i + 1) && not (leaves [ x ]) then List.iter args (own_exprs x)) arr;
           List.mapi (fun i x -> (x, List.sort_uniq compare gone.(i))) xs
         end in
       let rec blk ?held ~later (xs : C.stmt list) =
@@ -1432,6 +1713,7 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
             | C.Decl (_, name, _) when slotted name -> Some name
             | _ -> None) before in
         List.map valued before @ head @ List.map store held @ blk ~held:(List.map fst params @ held) ~later:false rest
+        |> unmarked ~seen:true |> expect_lent
       end
     end
   end

@@ -2978,6 +2978,27 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
           | TFunc _, _ when By_type.takes callee (i - first) -> (C.Call (C.Id (cty x.ty), [ c ]), k)
           | _ -> (c, k)) (List.combine args kargs) in
   let cargs = List.map fst kargs in
+  (* what the callee may rely on this function to keep (Borrowed, Shadow): each argument that is a reference, the receiver too *)
+  let lend =
+    if not (Borrowed.is_closed callee) then fun _ (c : C.expr) -> c
+    else
+      let key = Option.get (Borrowed.key_of callee) in
+      let params, first = match callee with
+        | Func f | Generic (f, _) -> (f.fsig.params, 0)
+        | Method m | GenericMethod (m, _) | Super m -> (m.msig.params, 1)
+        | _ -> ([], 0) in
+      fun i c ->
+        if i < first then C.Lined (Shadow.lender_mark { callee = key; place = 0; ctype = cty (List.hd args).ty; func = false }, c)
+        else
+          match List.nth_opt params (i - first), List.nth_opt args i with
+          | Some q, Some (x : expr) when holds_references q.pty && not q.pvar.boxed && not (By_type.takes callee (i - first)) ->
+            C.Lined (Shadow.lender_mark { callee = key; place = i; ctype = cty x.ty; func = (match x.ty with TFunc _ -> true | _ -> false) }, c)
+          | _ -> c in
+  let cargs = match callee with
+    | Func _ | Generic _ -> List.mapi lend cargs
+    | Method _ | GenericMethod _ | Super _ -> List.mapi (fun i c -> if i = 0 then c else lend i c) cargs
+    | _ -> cargs in
+  let lent_name = Borrowed.suffix callee in
   let mark = call_mark callee in
   let ce =
     match callee with
@@ -2985,12 +3006,12 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
     | Func f ->
       let n = func_cpp f in
       if f.generator <> None then C.Call (C.Id ("snakehead::make<" ^ n ^ ">"), cargs)
-      else C.Call (mark (C.Id n), cargs)
+      else C.Call (mark (C.Id (n ^ lent_name)), cargs)
     | Generic (f, tys) when f.generator <> None ->
       C.Call (C.Id ("snakehead::make<" ^ func_cpp f ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">>"), cargs)
     | Generic (f, tys) ->
       (* the type arguments are given: deduction would take an int literal as int, not snakehead::Int *)
-      C.Call (mark (C.Id (func_cpp f ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">")), cargs)
+      C.Call (mark (C.Id (func_cpp f ^ lent_name ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">")), cargs)
     | Method _ | GenericMethod _ ->
       let m, targs = match callee with
         | GenericMethod (m, tys) -> (m, "<" ^ String.concat ", " (List.map cty tys) ^ ">")
@@ -3000,12 +3021,12 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
       (match m.mhost with
        | Some x -> host_method_call m x (match r.e with Self -> self_expr fx | _ -> cr) (List.tl args) (List.tl kargs)
        | None ->
-         let name = method_cpp_name m ^ targs in
+         let name = method_cpp_name m ^ lent_name ^ targs in
          let target = match r.e with
            (* a static method no subclass overrides is a static member *)
            | Call (Builtin { bk = ClassObject c; _ }, [], _) when static_member m -> C.Id (cls_cpp c ^ "::" ^ name)
-           | Self -> self_member fx name
-           | _ -> (match r.ty with TClass c when c.value -> C.Dot (cr, name) | _ -> C.Arrow (cr, name))
+           | Self -> lend 0 (self_member fx name)
+           | _ -> (match r.ty with TClass c when c.value -> C.Dot (cr, name) | _ -> C.Arrow (lend 0 cr, name))
          in
          if is_protocol m.mcls && is_property m then
            (* a Protocol's property: the class's property or its field (Protocol_cpp) *)
@@ -3017,7 +3038,7 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
     | Super m ->
       (* the base's own method, named with its class: a call no override takes *)
       let r, cr = Option.get recv in
-      let name = cls_cpp (seen_by r m.mcls) ^ "::" ^ method_cpp_name m in
+      let name = cls_cpp (seen_by r m.mcls) ^ "::" ^ method_cpp_name m ^ lent_name in
       let cargs = if m.mname <> "__exit__" || Semantic.Cpp_shape.exit_takes_anys m then cargs else
           List.hd cargs :: List.mapi (fun i ((x : expr), c) -> match Semantic.Cpp_shape.exit_argument i x with
               | Some (Given v) when (List.nth m.msig.params i).pty = TAny -> C.Id (Semantic.Cpp_shape.exit_given v)
@@ -3031,7 +3052,7 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
           [ self; if unused = [] then b
                     else C.Call (C.Id "", [ List.fold_right (fun u rest -> C.Bin (",", u, rest)) unused b ]) ]   (* (a parenthesis) *)
         | _ -> cargs in
-      C.Call (mark (match r.e with Self -> self_member fx name | _ -> C.Arrow (cr, name)), List.tl cargs)
+      C.Call (mark (match r.e with Self -> lend 0 (self_member fx name) | _ -> C.Arrow (lend 0 cr, name)), List.tl cargs)
     | Ctor (c, site) when is_typeddict c -> ctor_call fx c site (Structural.td_ctor_args c order cargs)
     (* a host class's constructor takes its arguments as a host function does (a str as
        std::string_view), also as the constructor of a script class that has no __init__ of its own *)

@@ -250,6 +250,27 @@ void refuse_unset(const T& v, const char* function, int line) noexcept
 }
 #endif
 
+#if defined(SNAKEHEAD_GC_STRESS)
+// A parameter that its function has no slot for, as its callers keep what they give it (Lowering.Shadow: relied): in the code
+// SNAKEHEAD_SHADOW_STACK=check makes, each object of the heap's that it refers to is looked for in the slots of the frames under
+// way, themselves and not what they refer to, and the program ends where none has it.
+void expect_lent_object(const gc::Object* o, const char* function, const char* name) noexcept;   // core.cpp
+template <class T>
+void expect_lent(const T& v, const char* function, const char* name) noexcept
+{
+    if constexpr (rooted<T> && !is_stack<T>::value) {
+        struct Where {
+            const char* function;
+            const char* name;
+        } where{function, name};
+        Tracer t(+[](const gc::Object* o, void* data) noexcept {
+            expect_lent_object(o, static_cast<const Where*>(data)->function, static_cast<const Where*>(data)->name);
+        }, &where);
+        trace(t, v);
+    }
+}
+#endif
+
 // The store of a local into its slot k; gives the value back. (Of the frame, its slot alone: a
 // function of the frame's type would have the whole list in its name.)
 template <std::size_t K, class S, class T>
