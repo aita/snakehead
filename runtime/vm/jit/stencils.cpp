@@ -474,7 +474,11 @@ STENCIL(WHOLE_HOT)
     J_return_count++;
     J_nframes--;
     t = R[0].i;
+#if defined(__aarch64__)
+    __asm__("" : "=w"(f));
+#else
     __asm__("" : "=x"(f));
+#endif
     const auto back = reinterpret_cast<Code>(fr->jret);
     const u64 ret = fr->ret;
     fr--;

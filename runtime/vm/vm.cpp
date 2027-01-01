@@ -59,7 +59,9 @@
 #endif
 #if SNAKEHEAD_VM_JIT
 // (jit/jit.inc's, here before the module form's import)
+#if defined(__x86_64__)   // (jit/mir.inc)
 #include <emmintrin.h>
+#endif
 #include <sys/mman.h>
 #include <time.h>
 #include <unistd.h>

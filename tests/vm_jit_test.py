@@ -1074,7 +1074,9 @@ def redefined(snakehead: Path, shvm: Path) -> int:
         tops = [int(m) for m in re.findall(r"the cache used up to (\d+)", r.stderr)]
         # (what the first ten definitions needed is enough for the others, but for what no longer fits a hole: MIR's code takes one of 2.7 KB later, and none after it)
         ok = r.returncode == 0 and outs[how] == outs["off"] and str(sum(i + 59 for i in range(300))) in r.stdout
-        ok = ok and (how == "off" or (len(tops) >= 60 and tops[-1] <= max(tops[:12]) + (4096 if os.environ.get("SNAKEHEAD_VM_MIR") else 512)))
+        ok = ok and (how == "off" or (len(tops) >= 60 and tops[-1] <= max(tops[:12]) + (4096 if os.environ.get("SNAKEHEAD_VM_MIR") else 2048)))
+        # (a free place may be a little too small for a later one, but that ends: with 400 definitions it is the same number as with 60)
+        ok = ok and (how == "off" or tops[-1] == tops[len(tops) * 2 // 3])
         failures += not ok
         print(f"{'ok  ' if ok else 'FAIL'} functions defined anew, {how}" + (f": {tops[-1]} bytes of the cache used" if tops else ""))
     return failures
