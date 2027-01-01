@@ -48,52 +48,52 @@ file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
 246 84 def setdefault(self, key, default=None):
 253 85 return self._snk_d.setdefault(key, default)
 261 87 def pop(self, key, *default):
-272 88 if default:
-275 89 return self._snk_d.pop(key, default[0])
-284 90 return self._snk_d.pop(key)
-289 92 def popitem(self):
-295 93 return self._snk_d.popitem()
-302 95 def clear(self):
-307 96 self._snk_d.clear()
-313 98 def update(self, /, *args, **kwds):
-320 99 self._snk_merge(self._snk_d, "update", args, kwds)
-324 101 def _snk_merge(self, d, what, args, kwds):
-328 102 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
-335 103 if len(args) > 1:
-338 104 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
-348 105 for other in args:
-351 106 _fill(d, other)
-357 107 for key in kwds:
-361 108 d[key] = kwds[key]
-373 111 def _fill(d, other):
-380 113 if isinstance(other, DictBase):
-382 114 d.update(other._snk_held())
-390 116 d.update(other)
-399 0 
-405 28 _nothing = _Nothing()   # (what no dict of the program's holds)
-407 826 def update(self, other=(), /, **kwds):
-413 0 
-g 488
-g 491
-g 494
-g 497
-g 500
-g 503
-g 506
-g 509
-g 512
-g 515
-g 518
-g 521
-g 524
-g 527
-g 530
-g 535
-g 540
-g 544
-g 547
-g 550
-g 555
+273 88 if default:
+276 89 return self._snk_d.pop(key, default[0])
+286 90 return self._snk_d.pop(key)
+291 92 def popitem(self):
+297 93 return self._snk_d.popitem()
+304 95 def clear(self):
+309 96 self._snk_d.clear()
+315 98 def update(self, /, *args, **kwds):
+322 99 self._snk_merge(self._snk_d, "update", args, kwds)
+326 101 def _snk_merge(self, d, what, args, kwds):
+330 102 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
+337 103 if len(args) > 1:
+340 104 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
+350 105 for other in args:
+353 106 _fill(d, other)
+359 107 for key in kwds:
+363 108 d[key] = kwds[key]
+375 111 def _fill(d, other):
+382 113 if isinstance(other, DictBase):
+384 114 d.update(other._snk_held())
+392 116 d.update(other)
+401 0 
+407 28 _nothing = _Nothing()   # (what no dict of the program's holds)
+409 826 def update(self, other=(), /, **kwds):
+415 0 
+g 490
+g 493
+g 496
+g 499
+g 502
+g 505
+g 508
+g 511
+g 514
+g 517
+g 520
+g 523
+g 526
+g 529
+g 532
+g 537
+g 542
+g 546
+g 549
+g 552
+g 557
 file _dyn_vars.cppm ../../stdlib/_dyn_vars.py
 39 40 class ObjectDict(DictBase):
 file _dyn_vars.impl.cpp ../../stdlib/_dyn_vars.py

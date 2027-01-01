@@ -156,12 +156,12 @@ SNK_SMALL void D2::init_(Int k)
 }
 
 // L46: def __init__(self, code):
-SNK_SMALL void E::init_(Int code)
+SNK_SMALL void E::init_(Any code)
 {
     SNK_DEF("__init__", 46, void);  SNK_ROOTS(this, code);
 
-    py::set_exception_args(this, py::box(code));  SNK_GC();
-    this->code = py::stored<Any>(this, py::box(code));  SNK_DROP(code); SNK_GC();
+    py::set_exception_args(this, code);  SNK_GC();
+    this->code = py::stored<Any>(this, code);  SNK_DROP(code);
     this->extra = py::stored<Any>(this, py::box(Int(1)));  SNK_GC();
 }
 
@@ -305,12 +305,10 @@ void snk_h_top()
             SNK_ROOTS((D*) d_1, (Any) tmp_1, (Base*) base_1, (Any) tmp_2, (Any) tmp_3,
                     (Lazy*) lazy_1, (Any) tmp_4, (Lazy*) lazy_2, (Any) tmp_5,
                     (py::shadow::ErasedWide) held, (Any) o_item_1, (N*) n_1, (D2*) d_2, (D2*) d_3,
-                    (E*) e_1, (More*) more_1, (Any) m_1, (Any) held62, (More*) more_2,
-                    (Any) held62_2);
+                    (E*) e_1, (More*) more_1, (More*) m_1, (More*) m_2, (Any) held62,
+                    (More*) more_2, (Any) held62_2);
     ::snk::_dyn_vars::snk_h_init();  SNK_CHECK_GC(0);
     dynamic_vars_order::snk_u_Zudyncls_LazyZd_x = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_vars_order::m = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_vars_order::snk_h_set_m = false;
     dynamic_vars_order::snk_u_Zudyncls_LazyZd_x = py::stored_global<Any>(py::box(Int(5)));
             SNK_GC();
     // L25: for o in [D(0), Base(1), Mid(), Lazy(0), Lazy(1)]: show(o)
@@ -353,18 +351,19 @@ void snk_h_top()
     D2* d_3 = dynamic_vars_order::d;  SNK_KEEP(d_3);
     dynamic_vars_order::show(py::box(d_3));  SNK_DROP(d_3); SNK_CHECK_GC(44);
     // L50: show(E(1))
-    E* e_1 = py::init_rooted(py::make<E>(), 1);  SNK_KEEP(e_1); SNK_CHECK_GC(50);
+    E* e_1 = py::init_rooted(py::make<E>(), py::box(Int(1)));  SNK_KEEP(e_1); SNK_CHECK_GC(50);
     dynamic_vars_order::show(py::box(e_1));  SNK_DROP(e_1); SNK_CHECK_GC(50);
     // L58: m = More(1)
     More* more_1 = py::init_rooted(py::make<More>(), 1);  SNK_KEEP(more_1); SNK_CHECK_GC(58);
-    dynamic_vars_order::m = py::stored_global<Any>(py::box(more_1));  SNK_DROP(more_1); SNK_GC();
+    dynamic_vars_order::m = py::stored_global<More*>(more_1);  SNK_DROP(more_1); SNK_CHECK(58);
     dynamic_vars_order::snk_h_set_m = true;
     // L59: m.late = 3
-    Any m_1 = dynamic_vars_order::m;  SNK_KEEP(m_1);
-    py::dyn::setattr(site_late_1, m_1, py::box(Int(3)));  SNK_DROP(m_1); SNK_CHECK_GC(59);
+    More* m_1 = dynamic_vars_order::m;  SNK_KEEP(m_1);
+    py::dyn::setattr(site_late_1, py::box(m_1), py::box(Int(3)));  SNK_DROP(m_1); SNK_CHECK_GC(59);
     // L62: print(names(m), names(More(0)))
-    Any m_2 = dynamic_vars_order::m;
-    Any held62 = dynamic_vars_order::names(m_2);  SNK_KEEP(held62); SNK_CHECK(62);
+    More* m_2 = dynamic_vars_order::m;  SNK_KEEP(m_2);
+    Any held62 = dynamic_vars_order::names(py::box(m_2));
+            SNK_KEEP(held62); SNK_DROP(m_2); SNK_CHECK_GC(62);
     More* more_2 = py::init_rooted(py::make<More>(), 0);  SNK_KEEP(more_2); SNK_CHECK_GC(62);
     Any held62_2 = dynamic_vars_order::names(py::box(more_2));
             SNK_KEEP(held62_2); SNK_DROP(more_2); SNK_CHECK_GC(62);
@@ -686,9 +685,8 @@ static const py::dyn::Param snk_dyn_E_init_[] = {{"code", 0, false}};
 static const py::dyn::ClassTable snk_dyn_E_{&E::descriptor, snk_dyn_E_fields_, 2, nullptr, 0,
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<E*>(o)->dyn_attrs_; },
         snk_dyn_E_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<E>(), a0_))); },
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<E>(), a[0]))); },
         "E.__init__", 0, nullptr, 0, &py::dyn::clone_object<E>};
 static const bool snk_dyn_E_registered_ = py::dyn::register_class(&snk_dyn_E_);
 // the names of class Few for dynamic code (snakehead::dyn::ClassTable)

@@ -88,7 +88,11 @@ Where the solver stops following, it must take everything as possible:
 | a generator | what `yield` gives inside it (what `send` was given) is anything, what it returns leaves. An iterator that has left gives its items away; nothing can be put into it |
 | a function with a decorator the compiler does not know | called with anything, its name holds anything |
 | a written hint | `Any`, `object`, a class of the program, such a class or `None` (`C \| None`, `Optional[C]`), `Callable`: the place holds what comes. In quotes it says what it says without them. A built-in type: that too, beside what comes (an int given where `float` is written is a float in the compiled program). `list[T]`, `set[T]`, `dict[K, V]`, `tuple[A, B]`, `Iterator[T]`: a container of its own with such items, in the program's code only where T is a built-in type. Any other: anything |
-| the program computes a name (`getattr(o, n)`, `vars()`, `__dict__`, `snakehead.reflect`), has a host, `modules` in `[exports]`, or loads modules | **nothing is solved** (the conditions of `Unreached`) |
+| `setattr(o, n, v)`, `n` computed | each attribute of the classes that `o` may be of holds `v`, and `v` leaves. An `o` that may be anything: of every class of which an object is in a place that holds anything, or has left, now or later (`Flow.met`) |
+| `getattr(o, n)`, `n` computed | such an object has left, its attributes and methods too; the result is anything. `hasattr(o, n)`: its properties run |
+| `vars(o)`, `o.__dict__` | its fields hold anything, and leave |
+| ... where `o` is anything but a parameter with a class as its hint, `self`, or a local made once by a call of a class | the same, of that class and those below it (`Flow.class_of_object`) |
+| the program computes a name in another way (`setattr(C, n, v)` of a class, `setattr` as a value, `delattr`, `vars()`, `globals()`, `snakehead.reflect`), has a host, `modules` in `[exports]`, or loads modules | **nothing is solved** (the conditions of `Unreached`) |
 | `argparse`, `copy`, `dataclasses` compute names too | for objects that are theirs or are not followed anyway (section 9, item 2), so the program is solved. Not one that gives `argparse` a namespace of its own, calls an action itself, or names such a method in a str |
 
 An Enum's members are objects of its class. Their `name` is a str, and their `value` has a type where the class's body writes each as a constant of

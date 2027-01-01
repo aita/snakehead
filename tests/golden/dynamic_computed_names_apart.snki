@@ -1,0 +1,35 @@
+snakehead-interface 1
+module dynamic_computed_names_apart (dynamic_computed_names_apart.py)
+imports _dyn_vars
+class Options: heap
+  field jobs: Any
+  field title: Any
+  def __init__() -> None: may raise RecursionError; noalloc
+  def describe() -> Any: may raise RecursionError; may allocate
+  def apply(changes: Any) -> Options: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes self, changes
+class Point: heap dataclass
+  field x: Any
+  field y: Any
+  dataclass eq repr; init(x: Any = call(1), y: Any = call(2))
+class Node: heap
+  field value: int
+  field kids: list[Node]
+  def __init__(value: int) -> None: may raise RecursionError; may allocate; escapes value
+  def add(kid: Node) -> Node: may raise TypeError, RecursionError; may allocate; escapes self, kid
+  def weigh(scale: Scale) -> int: virtual; may raise RecursionError, KeyboardInterrupt; may allocate; overridden in dynamic_computed_names_apart.Leaf
+class Leaf(Node): heap
+  def weigh(scale: Scale) -> int: may allocate
+class Scale: heap
+  field seen: int
+  def __init__() -> None: noalloc
+  def of_node(node: Node) -> int: may raise RecursionError, KeyboardInterrupt; may allocate
+  def of_leaf(leaf: Leaf) -> int: may allocate
+class Command: heap
+  field name: Any
+  def __init__(name: Any) -> None: noalloc; escapes name
+  def do_first(n: Any) -> Any: may raise RecursionError; may allocate; escapes n
+  def do_second(n: Any) -> Any: may raise RecursionError; may allocate; escapes n
+def flags(p: Point, names: list[str]) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes p
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, Exception; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, Exception; may allocate
+cpp-interface 2c4bbfe14e4b5512f7cea50351dc10ac

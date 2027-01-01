@@ -722,7 +722,7 @@ and reads_any_ fs (e : A.expr) =
       (* (rng.sample(range(10 ** 9), 3): an ordinary module makes a list of it) *)
       | A.Call ({ desc = A.Attribute (_, ("sample" | "choice" | "choices")); _ }, { desc = A.Call ({ desc = A.Name ("range", _); _ }, _, _); _ } :: _, _) -> true
       | A.Attribute ({ desc = A.Name (("copy" | "pickle" | "dataclasses" as m), _); _ }, _) when lookup_local fs m = None && Stdmods.is_std_module m -> true
-      | A.Attribute (_, x) -> Dynamic.is_class_stored x || !Dynamic.any_stored || !Dynamic.any_own_stored || (Dynamic.is_stored x && List.mem x [ "add_note"; "with_traceback"; "args" ])   (* (an exception's own) *)
+      | A.Attribute (_, x) -> Dynamic.is_class_stored x || Dynamic.any_name_stored () || (Dynamic.is_stored x && List.mem x [ "add_note"; "with_traceback"; "args" ])   (* (an exception's own) *)
                               || (Dynamic.is_stored x && List.exists (fun (c : cls) -> not (Stdmods.is_std_module c.cmod) && List.exists (fun (m : meth) -> m.mname = x) c.methods) !all_classes)
       | _ -> Anys.is_display !Syntax.Diag.file (A.written_there e.loc)) e
 
@@ -9282,7 +9282,12 @@ and kept_in_any (t : ty) = match t with
    may have it with a value of another kind *)
 and whose (b : expr) attr : cls list =
   let above = match b.ty with TClass c -> Some (generic_of c) | _ -> None in
-  if !Dynamic.any_stored || !Dynamic.any_own_stored || !Dynamic.late_names || !Whose.by_dict || Hashtbl.mem Anys.reached Anys.Any_set
+  (* (a computed name may be this one, of the objects that it is stored to) *)
+  let by_a_name = match !Anys.named_known, above with
+    | Some _, Some c when Dynamic.known_alone () -> Anys.may_be_set (Syntax.Nested.own_name c.cname)
+    | Some _, None when Dynamic.known_alone () -> !stored_to_by_names !cur_mod b.loc
+    | _ -> Dynamic.any_name_stored () || !Whose.by_dict in
+  if by_a_name || !Dynamic.late_names || Hashtbl.mem Anys.reached Anys.Any_set
      || (match above with None -> Whose.is_built_in attr | Some c -> String.starts_with ~prefix:"__" attr || subclass c Exceptions.base_exc) then []
   else
     let names = Hashtbl.find_all Whose.definers attr in
@@ -9332,7 +9337,7 @@ and unread_number attr (t : expr) = match t.e with
    as a constant: of constants, of such attributes before it and of float() of them. None for any other value *)
 and class_number fs var loc : A.expr option =
   let rec value var = match Syntax.Made.parts var with
-    | Some (kind, [ cls; n ]) when kind = Syntax.Made.class_attr && Dynamic.bound_once n ->
+    | Some (kind, [ cls; n ]) when kind = Syntax.Made.class_attr && Dynamic.bound_once ~cls n ->
       Option.bind (Hashtbl.find_opt Dynamic.attr_values (!Syntax.Diag.file, cls, n)) (fun v -> W.const_value (constants (Lower.of_syntax v)))
     | _ -> None
   and constants (e : A.expr) = match e.desc with
@@ -9366,7 +9371,7 @@ and read_by_name fs loc (b : expr) attr =
         | Some var ->
           (* (not where it may be a function, or an object with a __get__: self.f binds those) *)
           let unbound (t : ty) = match t with TInt | TFloat | TBool | TStr | TBytes | TNone | TList _ | TTuple _ | TTupleOf _ | TDict _ | TSet _ | TFrozenSet _ | TArray _ | TEnum _ -> true | _ -> false in
-          let x = if b.e = Self && Dynamic.bound_once attr && not !Whose.by_dict && find_method c "__getattribute__" = None then begin
+          let x = if b.e = Self && Dynamic.bound_once ~cls:c.cname attr && not !Whose.by_dict && find_method c "__getattribute__" = None then begin
               let read = check_expr fs (match class_number fs var loc with Some n -> n | None -> A.mk (A.Name (var, A.Made)) loc) in
               if unbound read.ty then read
               else match read_as_number read with Some y -> y | None -> x

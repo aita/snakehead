@@ -279,13 +279,17 @@ bool PrettyPrinter::isrecursive(Any object)
     SNK_LIB_FRAME(bool);
 
     static constinit const py::dyn::Site site_format_1{"format"};
+    static constinit const py::dyn::Site site_format_2{"format"};
             SNK_ROOTS_IN(py::ctx(), this, object, (Any) attribute_of_1, (Any) tmp_1,
                     (Any) attribute_value_1);
     // L227: return self.format(object, {}, 0, 0)[2]
-    Any attribute_of_1 = py::dyn::getattr(site_format_1, py::box(this));
+    Any attribute_of_1 = py::dyn::is_a_plainly<PrettyPrinter>(py::box(this)) ? py::box(this)
+            : py::dyn::method_kept(site_format_1, py::box(this));
             SNK_KEEP(attribute_of_1); SNK_CHECK(227);
     Any tmp_1 = py::dyn::empty_dict();  SNK_KEEP(tmp_1); SNK_CHECK(227);
-    Any attribute_value_1 = py::dyn::call(attribute_of_1,
+    Any attribute_value_1 = py::dyn::is_a<PrettyPrinter>(attribute_of_1)
+            ? py::dyn::as_a<PrettyPrinter>(attribute_of_1)->format(object, tmp_1, py::box(Int(0)),
+            py::box(Int(0))) : py::dyn::call_kept(site_format_2, attribute_of_1,
             {object, tmp_1, py::box(Int(0)), py::box(Int(0))});
             SNK_KEEP(attribute_value_1); SNK_DROP(object, attribute_of_1, tmp_1); SNK_CHECK(227);
     Any tmp_2 = py::dyn::getitem(attribute_value_1, py::box(Int(2)));  SNK_CHECK(227);
@@ -299,6 +303,7 @@ bool PrettyPrinter::isreadable(Any object)
     SNK_LIB_FRAME(bool);
 
     static constinit const py::dyn::Site site_format_1{"format"};
+    static constinit const py::dyn::Site site_format_2{"format"};
     Any s = py::dyn::unbound();
     Any readable = py::dyn::unbound();
     Any recursive = py::dyn::unbound();
@@ -306,12 +311,15 @@ bool PrettyPrinter::isreadable(Any object)
                     (Any) tmp_1, (Any) attribute_value_4, (std::tuple<Any, Any, Any>) values_1,
                     (Any) boolop);
     // L230: s, readable, recursive = self.format(object, {}, 0, 0)
-    Any attribute_of_4 = py::dyn::getattr(site_format_1, py::box(this));
+    Any attribute_of_4 = py::dyn::is_a_plainly<PrettyPrinter>(py::box(this)) ? py::box(this)
+            : py::dyn::method_kept(site_format_1, py::box(this));
             SNK_KEEP(attribute_of_4); SNK_CHECK(230);
     Any tmp_1 = py::dyn::empty_dict();  SNK_KEEP(tmp_1); SNK_CHECK(230);
-    Any attribute_value_4 = py::dyn::call(attribute_of_4,
+    Any attribute_value_4 = py::dyn::is_a<PrettyPrinter>(attribute_of_4)
+            ? py::dyn::as_a<PrettyPrinter>(attribute_of_4)->format(object, tmp_1, py::box(Int(0)),
+            py::box(Int(0))) : py::dyn::call_kept(site_format_2, attribute_of_4,
             {object, tmp_1, py::box(Int(0)), py::box(Int(0))});
-            SNK_KEEP(attribute_value_4); SNK_CHECK(230);
+            SNK_KEEP(attribute_value_4, object, tmp_1); SNK_CHECK(230);
     std::tuple<Any, Any, Any> values_1 =
             [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
             py::dyn::item(t, 1), py::dyn::item(t, 2)}; }(py::dyn::unpacked(attribute_value_4, 3));

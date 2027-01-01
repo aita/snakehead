@@ -319,22 +319,22 @@ l 266 277
 l 278 284
 f 216 296 60 names
 299 0 
-314 19 x = 5
-317 25 for o in [D(0), Base(1), Mid(), Lazy(0), Lazy(1)]: show(o)
-336 38 for k in range(3): show(N(k))
-348 44 d = D2(1); d.more = 5; show(d)
-356 50 show(E(1))
-359 58 m = More(1)
-363 59 m.late = 3
-366 62 print(names(m), names(More(0)))
-f 300 372 1 <module>
-376 0 
-g 544
-g 567
-g 585
-g 602
-g 618
-g 647
-g 668
-g 698
-g 722
+312 19 x = 5
+315 25 for o in [D(0), Base(1), Mid(), Lazy(0), Lazy(1)]: show(o)
+334 38 for k in range(3): show(N(k))
+346 44 d = D2(1); d.more = 5; show(d)
+354 50 show(E(1))
+357 58 m = More(1)
+361 59 m.late = 3
+364 62 print(names(m), names(More(0)))
+f 300 371 1 <module>
+375 0 
+g 543
+g 566
+g 584
+g 601
+g 617
+g 646
+g 667
+g 696
+g 720

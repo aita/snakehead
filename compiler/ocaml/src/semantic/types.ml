@@ -1628,6 +1628,8 @@ let note_reach op (args : expr list) =
         Some (List.hd (String.split_on_char '/' n))
       else None in
     let note r = Anys.reach r; Anys.reach (Called "__getattr__") in   (* (asked where the object has no such attribute) *)
+    (* (a standard module's own, but for the dict that vars(o) is, is of what the program gave it) *)
+    let known () = !Anys.named_known <> None && (not (Stdmods.in_std_module ()) || !Hir.cur_mod = "_dyn_vars") in
     match (after "getattr:", after "setattr:", after "callmethod:") with
     | Some n, _, _ -> note (Read n)
     | _, Some n, _ -> note (Set n)
@@ -1637,8 +1639,8 @@ let note_reach op (args : expr list) =
       | ("builtin:getattr" | "builtin:method_held"), _ :: { e = Str n; _ } :: _ -> note (Read n)
       | "builtin:method_there", _ -> ()   (* (the call itself is noted) *)
       | "builtin:setattr", _ :: { e = Str n; _ } :: _ -> note (Set n)
-      | ("getattr" | "builtin:getattr"), _ -> note Any_read
-      | ("setattr" | "builtin:setattr"), _ -> note Any_set
+      | ("getattr" | "builtin:getattr"), _ -> note (if known () then Read_known else Any_read)
+      | ("setattr" | "builtin:setattr"), _ -> note (if known () then Set_known else Any_set)
       | _ -> ())
   end
 
@@ -2142,6 +2144,9 @@ let spreads_as t u =
    where only the type was seen, in place of making an Any of the name it goes to. *)
 let proved : (string -> A.loc -> ty -> bool) ref = ref (fun _ _ _ -> false)
 let converted = ref 0
+(* Whether the expression at a place of a module may be an object that a computed name is stored to (setattr(o, n, v), vars(o)), as the flow of
+   types has it *)
+let stored_to_by_names : (string -> A.loc -> bool) ref = ref (fun _ _ -> true)
 (* What the solver says of a class below list: whether no class of its line, nor one below it, has another method of the name *)
 let lists_own : (string -> string -> string -> bool) ref = ref (fun _ _ _ -> false)
 (* The classes, each by its module and its name, that a local is ever an object of, and whether it is None too: by the place

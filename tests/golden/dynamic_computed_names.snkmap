@@ -26,7 +26,7 @@ f 91 104 19 call
 115 20 return getattr(o, n)(*a)
 f 108 121 19 call
 124 19 def call(o, n, *a):
-131 20 return getattr(o, n)(*a)
+132 20 return getattr(o, n)(*a)
 f 125 138 19 call
 141 21 def fib(n):
 146 22 return n if n < 2 else fib(n - 1) + fib(n - 2)

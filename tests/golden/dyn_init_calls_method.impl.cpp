@@ -37,8 +37,7 @@ SNK_SMALL void Store::init_(str name)
     // L11: self.count = len(self.parts)
     SNK_REQUIRE(py::field_set_ok(this, &Store::fields_set_, 1, "parts"), 11);
     py::set_field(this, &Store::count, &Store::fields_set_, 2) =
-            py::stored<Int>(this,
-            py::len(py::get_field(this, &Store::parts, &Store::fields_set_, 1, "parts")));
+            py::len(py::get_field(this, &Store::parts, &Store::fields_set_, 1, "parts")).value();
 }
 
 // L13: def _place(self, name):
@@ -99,8 +98,7 @@ SNK_SMALL void Sheets::_read(str data)
     // L32: self.names.append(data)
     SNK_REQUIRE(py::field_set_ok(this, &Sheets::fields_set_, 2, "names"), 32);
     py::get_field(this, &Sheets::names, &Sheets::fields_set_, 2, "names").append(data);
-    py::set_field(this, &Sheets::width, &Sheets::fields_set_, 0) =
-            py::stored<Int>(this, py::len(data));
+    py::set_field(this, &Sheets::width, &Sheets::fields_set_, 0) = py::len(data).value();
 }
 
 // L35: def get(self, k):
@@ -359,12 +357,11 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<Sheets>) sheets_obj, (py::stack<A>) a_obj, (py::stack<A>) a_obj_1,
-            (py::stack<B>) b_obj, (Store*) store_1, (Sheets*) sheets_1, (str) snk_u, (Int) snk_u_1,
-            (list<str>) snk_u_2, (Int) snk_u_3, (str) get_1, (str) tmp_1, (Any) held48,
-            (Any) held48_2, (Sub*) sub_1, (std::variant<Int, str>) held95, (Int) held95_2,
-            (Any) held95_3, (Int) tmp_2, (Any) tmp_3, (Num*) num_1, (Any) result_1, (C*) c_1,
-            (Any) held127, (C*) c_2, (C*) c_3, (Any) tmp_4, (str) tmp_5, (A*) a_1, (Int) snk_u_4,
-            (A*) a_2, (str) tmp_6);
+            (py::stack<B>) b_obj, (Store*) store_1, (Sheets*) sheets_1, (str) snk_u,
+            (list<str>) snk_u_2, (str) get_1, (str) tmp_1, (Any) held48, (Any) held48_2,
+            (Sub*) sub_1, (std::variant<Int, str>) held95, (Any) held95_3, (Int) tmp_2, (Any) tmp_3,
+            (Num*) num_1, (Any) result_1, (C*) c_1, (Any) held127, (C*) c_2, (C*) c_3, (Any) tmp_4,
+            (str) tmp_5, (A*) a_1, (Int) snk_u_4, (A*) a_2, (str) tmp_6);
 
     py::stack<Sheets> sheets_obj;  SNK_KEEP(sheets_obj);
     static constinit const py::dyn::Site site_cache_1{"cache"};
@@ -392,14 +389,14 @@ void snk_h_top()
     str snk_u = py::get_field(dyn_init_calls_method::w, &Store::root, &Store::fields_set_, 0,
             "root");  SNK_KEEP(snk_u);
     SNK_REQUIRE(py::field_set_ok(dyn_init_calls_method::w, &Store::fields_set_, 2, "count"), 43);
-    Int snk_u_1 = py::get_field(dyn_init_calls_method::w, &Store::count, &Store::fields_set_, 2,
-            "count");  SNK_KEEP(snk_u_1);
+    std::int64_t snk_u_1 = py::get_field(dyn_init_calls_method::w, &Store::count,
+            &Store::fields_set_, 2, "count");
     SNK_REQUIRE(py::field_set_ok(dyn_init_calls_method::t, &Sheets::fields_set_, 2, "names"), 43);
     list<str> snk_u_2 = py::get_field(dyn_init_calls_method::t, &Sheets::names,
             &Sheets::fields_set_, 2, "names");  SNK_KEEP(snk_u_2);
     SNK_REQUIRE(py::field_set_ok(dyn_init_calls_method::t, &Sheets::fields_set_, 0, "width"), 43);
-    Int snk_u_3 = py::get_field(dyn_init_calls_method::t, &Sheets::width, &Sheets::fields_set_, 0,
-            "width");  SNK_KEEP(snk_u_3);
+    std::int64_t snk_u_3 = py::get_field(dyn_init_calls_method::t, &Sheets::width,
+            &Sheets::fields_set_, 0, "width");
     str get_1 = dyn_init_calls_method::t->get("A");  SNK_KEEP(get_1); SNK_CHECK(43);
     SNK_REQUIRE(py::field_set_ok(dyn_init_calls_method::t, &Sheets::fields_set_, 3, "cache"), 43);
     py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, get_1,
@@ -429,8 +426,8 @@ void snk_h_top()
     std::variant<Int, str> held95 = py::get_field(dyn_init_calls_method::s, &Sub::extra,
             &Sub::fields_set_, 0, "extra");  SNK_KEEP(held95);
     SNK_REQUIRE(py::field_set_ok(dyn_init_calls_method::s, &Reg::fields_set_, 0, "count"), 95);
-    Int held95_2 = py::get_field(dyn_init_calls_method::s, &Reg::count, &Reg::fields_set_, 0,
-            "count");  SNK_KEEP(held95_2);
+    std::int64_t held95_2 = py::get_field(dyn_init_calls_method::s, &Reg::count, &Reg::fields_set_,
+            0, "count");
     Any held95_3 = py::dyn::getattr(site_items_1, py::box(dyn_init_calls_method::s));
             SNK_KEEP(held95_3); SNK_CHECK_GC(95);
     py::print_with(" ", " ", dyn_init_calls_method::union_text_(held95), held95_2);
@@ -624,10 +621,8 @@ static const py::dyn::Field snk_dyn_Store_fields_[] = {
         py::stored<dict<str, str>>(o, x); }, false, nullptr,
         [](Object* o) -> bool { return py::field_is_set(static_cast<Store*>(o), &Store::fields_set_,
         1); }},
-    {"count", [](Object* o) -> Any { return py::box(static_cast<Store*>(o)->count); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        py::set_field(static_cast<Store*>(o), &Store::count, &Store::fields_set_, 2) =
-        py::stored<Int>(o, x); }, true, nullptr,
+    {"count", [](Object* o) -> Any { return py::box(Int(static_cast<Store*>(o)->count)); }, nullptr,
+        true, nullptr,
         [](Object* o) -> bool { return py::field_is_set(static_cast<Store*>(o), &Store::fields_set_,
         2); }},
 };
@@ -657,10 +652,8 @@ static const py::dyn::ClassTable snk_dyn_Store_{&Store::descriptor, snk_dyn_Stor
 static const bool snk_dyn_Store_registered_ = py::dyn::register_class(&snk_dyn_Store_);
 // the names of class Sheets for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Sheets_fields_[] = {
-    {"width", [](Object* o) -> Any { return py::box(static_cast<Sheets*>(o)->width); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        py::set_field(static_cast<Sheets*>(o), &Sheets::width, &Sheets::fields_set_, 0) =
-        py::stored<Int>(o, x); }, true, nullptr,
+    {"width", [](Object* o) -> Any { return py::box(Int(static_cast<Sheets*>(o)->width)); },
+        nullptr, true, nullptr,
         [](Object* o) -> bool { return py::field_is_set(static_cast<Sheets*>(o),
         &Sheets::fields_set_, 0); }},
     {"store",
@@ -725,10 +718,8 @@ static const py::dyn::ClassTable snk_dyn_Sheets_{&Sheets::descriptor, snk_dyn_Sh
 static const bool snk_dyn_Sheets_registered_ = py::dyn::register_class(&snk_dyn_Sheets_);
 // the names of class Reg for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Reg_fields_[] = {
-    {"count", [](Object* o) -> Any { return py::box(static_cast<Reg*>(o)->count); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        py::set_field(static_cast<Reg*>(o), &Reg::count, &Reg::fields_set_, 0) =
-        py::stored<Int>(o, x); }, true, nullptr,
+    {"count", [](Object* o) -> Any { return py::box(Int(static_cast<Reg*>(o)->count)); }, nullptr,
+        true, nullptr,
         [](Object* o) -> bool { return py::field_is_set(static_cast<Reg*>(o), &Reg::fields_set_, 0);
         }},
     {"n", [](Object* o) -> Any { return py::box(static_cast<Reg*>(o)->n); },
@@ -781,10 +772,8 @@ static const py::dyn::Field snk_dyn_Sub_fields_[] = {
         py::stored<std::variant<Int, str>>(o, x); }, true, nullptr,
         [](Object* o) -> bool { return py::field_is_set(static_cast<Sub*>(o), &Sub::fields_set_, 0);
         }},
-    {"more", [](Object* o) -> Any { return py::box(static_cast<Sub*>(o)->more); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        py::set_field(static_cast<Sub*>(o), &Sub::more, &Sub::fields_set_, 1) =
-        py::stored<Int>(o, x); }, true, nullptr,
+    {"more", [](Object* o) -> Any { return py::box(Int(static_cast<Sub*>(o)->more)); }, nullptr,
+        true, nullptr,
         [](Object* o) -> bool { return py::field_is_set(static_cast<Sub*>(o), &Sub::fields_set_, 1);
         }},
 };
@@ -915,10 +904,8 @@ static const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, snk_dyn_A_fields_, 3
 static const bool snk_dyn_A_registered_ = py::dyn::register_class(&snk_dyn_A_);
 // the names of class B for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_B_fields_[] = {
-    {"y", [](Object* o) -> Any { return py::box(static_cast<B*>(o)->y); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        py::set_field(static_cast<B*>(o), &B::y, &B::fields_set_, 0) = py::stored<Int>(o, x); },
-        true, nullptr,
+    {"y", [](Object* o) -> Any { return py::box(Int(static_cast<B*>(o)->y)); }, nullptr, true,
+        nullptr,
         [](Object* o) -> bool { return py::field_is_set(static_cast<B*>(o), &B::fields_set_, 0); }},
 };
 static const py::dyn::Method snk_dyn_B_methods_[] = {

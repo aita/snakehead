@@ -70,7 +70,7 @@ inline constexpr py::TypeTable C_table_{reflect_pool_, C_members_, C_by_name_, 2
 #pragma GCC diagnostic pop
 #endif
 
-inline Any c{};
+inline C* c{};
 inline Any d{};
 inline bool snk_h_set_d{};
 inline Any e{};
