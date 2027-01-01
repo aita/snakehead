@@ -1,0 +1,132 @@
+snakehead-sourcemap 1
+file descriptors.cppm descriptors.py
+33 12 class Bounded:
+51 33 class Box:
+68 41 class Sub(Box):
+76 45 class Field(Generic[T]):
+107 63 class Model:
+136 72 class Positive(Bounded):
+150 81 class Other(Box):
+164 85 class Twice:
+175 90 class Reads(Box):
+186 117 class cached(Generic[T]):
+215 135 class Doc:
+235 154 class Told:
+250 164 class Tells:
+276 46 def __init__(self, default: T) -> None:
+280 47 self.default = default
+281 48 self.values: dict[int, T] = {}
+f 277 282 46 __init__
+285 54 def __get__(self, obj: Model | None, owner: type[Any]) -> Field[T] | T:
+289 57 return self.values.get(obj.key, self.default)
+f 286 290 54 __get__
+293 54 def __get__(self, obj: Model | None, owner: type[Any]) -> Field[T] | T:
+295 56 return self
+299 59 def __set__(self, obj: Model, value: T) -> None:
+303 60 self.values[obj.key] = value
+f 300 304 59 __set__
+307 120 def __init__(self, func: Callable[[Any], T]) -> None:
+311 121 self.func = func
+312 122 self.held: dict[int, T] = {}
+f 308 313 120 __init__
+316 127 def __get__(self, obj: Doc | None, owner: type[Any]) -> cached[T] | T:
+320 130 if obj.key not in self.held:
+322 131 self.held[obj.key] = self.func(obj)
+327 132 return self.held[obj.key]
+f 317 330 127 __get__
+333 127 def __get__(self, obj: Doc | None, owner: type[Any]) -> cached[T] | T:
+335 129 return self
+file descriptors.impl.cpp descriptors.py
+22 73 def __init__(self) -> None:
+26 74 super().__init__(1)
+f 23 27 73 __init__
+30 76 def __set__(self, obj: Box, value: int) -> None:
+34 77 print("set", value)
+35 78 super().__set__(obj, value)
+f 31 36 76 __set__
+39 86 def __get__(self, obj: Box, owner: type[Any]) -> int:
+41 87 return obj.raw * 2
+45 157 def __init__(self) -> None:
+47 158 self.name = ""
+51 160 def __set_name__(self, owner: type[Any], name: str) -> None:
+55 161 self.name = owner.__name__ + "." + name
+f 52 57 160 __set_name__
+60 15 def __init__(self, low: int) -> None:
+62 16 self.low = low
+63 17 self.name = ""
+67 19 def __set_name__(self, owner: type[Any], name: str) -> None:
+69 20 self.name = name
+73 22 def __get__(self, obj: Box | None, owner: type[Box] | None = None) -> int:
+75 23 if obj is None:
+76 24 return -1
+78 25 return obj.raw
+82 27 def __set__(self, obj: Box, value: int) -> None:
+86 28 if value < self.low:
+88 29 raise ValueError(f"{self.name}: {value}")
+91 30 obj.raw = value
+f 83 92 27 __set__
+95 34 width = Bounded(2)
+119 36 def __init__(self, n: int) -> None:
+123 37 self.raw = 0
+124 38 self.width = n
+f 120 125 36 __init__
+128 64 count = Field[int](3)
+155 65 title: Field[str] = Field("none")
+182 66 rate = Field(0.5)
+209 68 def __init__(self, key: int) -> None:
+211 69 self.key = key
+215 82 height = Positive()
+239 91 twice = Twice()
+247 137 def __init__(self, key: int) -> None:
+249 138 self.key = key
+253 143 return f"p{self.key}"
+273 147 return self.key * 2
+293 164 class Tells:
+299 94 def total(b: Box, n: int) -> int:
+303 95 t = 0
+304 96 for _ in range(n):
+308 97 t += b.width
+312 98 return t
+f 300 313 94 total
+320 141 def name(self) -> str:
+324 142 print("computed", self.key)
+326 143 return f"p{self.key}"
+f 321 328 141 name
+331 141 def name(self) -> str:
+f 332 347 141 <descriptor>
+350 146 def twice(self) -> int:
+352 147 return self.key * 2
+356 146 def twice(self) -> int:
+f 357 367 146 <descriptor>
+374 34 width = Bounded(2)
+391 38 self.width = n
+393 64 count = Field[int](3)
+398 65 title: Field[str] = Field("none")
+403 66 rate = Field(0.5)
+408 82 height = Positive()
+412 91 twice = Twice()
+415 101 b = Sub(3)
+418 102 b.width += 2
+421 103 print(b.width, Box.width, Sub.width, total(b, 10))
+428 104 try:
+429 105 b.width = 1
+l 429 430
+432 107 print(e)
+l 431 434
+436 108 m, n = Model(1), Model(2)
+442 109 m.count += 1
+445 110 m.title = m.title.upper() + "!"
+449 111 print(m.count, n.count, m.title, n.title, m.rate + 1, Model.count.default, Model.title.default.upper())
+463 112 o = Other(5)
+465 113 o.height = 7
+467 114 print(o.height, o.width, Other.height, Reads(4).twice)
+477 141 def name(self) -> str:
+483 146 def twice(self) -> int:
+488 150 p = Doc(3)
+490 151 print(p.name.upper(), p.name, p.twice + 1, Doc.name.held, Doc(4).name)
+501 165 one = Told()
+502 166 two = Told()
+508 169 print(Tells.one.name, Tells().two.name)
+510 170 b.width = -5
+f 375 511 1 <module>
+515 34 width = Bounded(2)

@@ -1236,6 +1236,7 @@ and load_unit_anew ~again ~may st (u : unit_) =
             (Syntax.Module_stores.settable ~md:u.pyname ~apart:false (Syntax.Coroutines.by_name ~names:(Syntax.Module_stores.of_module u.pyname) ast)) in
       if not dynamic then Syntax.Final_names.module_ ast;
       let ast = Syntax.New_types.module_ (if dynamic then ast else Syntax.Old_generics.module_ ast) in
+      let ast = if dynamic || marked || Stdmods.in_dir u.path then ast else Syntax.Typed_descriptors.module_ ast in
       let ast = Syntax.Typing_forms.module_ ~dynamic ast in
       let ast = if Stdmods.in_dir u.path then ast else Syntax.Split_empties.module_ ~dynamic ast in
       let ast = if (marked || dynamic) && not (Stdmods.in_dir u.path) then Syntax.Held_ranges.module_ (Syntax.Seen_dels.module_ ast) else ast in
@@ -3699,7 +3700,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     ~ordinary:(!loaded = None && not !Dynamic.late_names && !Dynamic.forced = [] && !Syntax.Open_containers.files = [] && !Context.test_names = None
                && not !Class_consts.all_plain && not !Class_consts.open_ended && not !Library_apart.building && !Library_apart.whole = []);
   forget_sources (); Unchanged.reset (); Hashtbl.reset kept_units; last_reach := None; last_unreached := None; Hashtbl.reset Types.hinted_sites;
-  Hashtbl.reset Syntax.Own_member.names; Hashtbl.reset Syntax.Own_member.sought; Hashtbl.reset Syntax.Several_bases.exported; Syntax.Class_facts.asked := false; Syntax.Class_facts.at_prompt := !Dynamic.late_names; Syntax.Descriptors.forget (); Syntax.Attribute_hooks.forget (); Hashtbl.reset Syntax.Descriptors.stored; Hashtbl.reset Syntax.Several_bases.unions;
+  Hashtbl.reset Syntax.Own_member.names; Hashtbl.reset Syntax.Own_member.sought; Hashtbl.reset Syntax.Several_bases.exported; Syntax.Class_facts.asked := false; Syntax.Class_facts.at_prompt := !Dynamic.late_names; Syntax.Descriptors.forget (); Syntax.Typed_descriptors.forget (); Syntax.Attribute_hooks.forget (); Hashtbl.reset Syntax.Descriptors.stored; Hashtbl.reset Syntax.Several_bases.unions;
   let runs = ref 0 and late_known = ref false and turned_order = ref false and fell_back = ref false in
   (* (the first load is that of an ordinary program: one that passes is the same with the marker as without, SPEC.md 3.2.
      Where it does not, the solver's hints come into the next) *)

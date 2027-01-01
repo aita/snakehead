@@ -245,7 +245,8 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - `g.__doc__` of a function that several modules define by one name, with other docstrings, is a TypeError where `g` is a variable.
 - Dynamic code has descriptors (`tests/vm/cases/dynamic_descriptors.py`), known by the class that the class's body calls (`x = Typed(int)`) or that decorates a
   method (`@Lazy`). One in a class under a decorator, and a name that the body gives another value too, are compile-time errors, as one that is put into a
-  class later (`C.x = Typed(int)`). How they are compiled: [design/dynamic-speed.md](design/dynamic-speed.md), section 11.
+  class later (`C.x = Typed(int)`). Typed code has them too ([classes.md](classes.md)); a class-level value whose hint is a base class without
+  `__get__`, of an object whose own class has one, is that object, where CPython calls `__get__`. How they are compiled: [design/dynamic-speed.md](design/dynamic-speed.md), section 11.
 - `__getattr__`, `__getattribute__`, `__setattr__` and `__delattr__` in a class are compile-time
   errors: attributes are read and set directly, so CPython would call them and compiled code would
   not (`tests/rejects/getattr_method.py`, `setattr_method.py`; a host API stub may declare them,

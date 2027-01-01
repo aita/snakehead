@@ -4821,7 +4821,9 @@ bool type_getattr(Word v, std::string_view name, Word* out)
             if (Word* slot = is_property(c, name) ? class_attr(c, "_snk_descr_" + std::string(name)) : nullptr) {
                 Word asked[3] = {*slot, wp(nullptr), v}, get;
                 *out = *slot;
-                if (try_getattr(asked[0], "_snk_descr_get", &get))
+                if (Word one[2] = {*slot, v}; try_getattr(asked[0], "_snk_descr_class", &get))   // (typed code's: Syntax.Typed_descriptors)
+                    *out = dyn_callmethod_kw(one, 2, "_snk_descr_class", {});
+                else if (try_getattr(asked[0], "_snk_descr_get", &get))
                     *out = dyn_callmethod_kw(asked, 3, "_snk_descr_get", {});
                 return true;
             }

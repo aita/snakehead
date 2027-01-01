@@ -12360,6 +12360,12 @@ and mk_stmt s (loc : A.loc) =
   { s; id; sloc = loc }
 
 and assign_var fs (loc : A.loc) name (value : expr) : var * expr =
+  (* (what the text says to be one is a property by now: Syntax.Typed_descriptors) *)
+  (match value.ty, Hashtbl.find_opt Class_consts.constant_of name with
+   | (TClass c | TOptional (TClass c)), Some (owner, x) when not (Hashtbl.mem Types.dynamic_mods !cur_mod) && List.exists (fun (w, n) ->
+       find_method c n <> None && not (w = "__set_name__" && Hashtbl.mem Syntax.Typed_descriptors.told (owner, x))) Syntax.Descriptors.methods ->
+     error loc "%s.%s is a descriptor here, a %s whose methods would not be called: in typed code it is made in the class's body by a call of its class, or of a function of the program whose result has that class as its hint" owner x c.cname
+   | _ -> ());
   match lookup_local fs name with
   | _ when fs.comp_state <> None && List.mem name !comp_pairs && not (List.mem_assoc name fs.scoped) ->
     (* a comprehension's own variable: not the function's of that name *)

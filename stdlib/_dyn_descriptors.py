@@ -58,6 +58,8 @@ def set_name(d, cls, name):
 
 def of_class(d, cls):
     """C.x"""
+    if hasattr(d, "_snk_descr_class"):  # (of typed code, with a form of __get__ for it)
+        return d._snk_descr_class(cls)
     return d._snk_descr_get(None, cls) if hasattr(d, "_snk_descr_get") else d
 
 

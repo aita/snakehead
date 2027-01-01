@@ -2946,7 +2946,7 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
         }
         if (Any d, get; !name.starts_with("_snk_") && !name.starts_with("__") && object_getattr(v, "_snk_descr_" + std::string(name), d)) {
             // C.x of a descriptor (compiler/ocaml/src/syntax/descriptors.ml)
-            out = object_getattr(d, "_snk_descr_get", get) ? eval(Op::CallMethod, "_snk_descr_get", {d, Any(), v}) : d;
+            out = object_getattr(d, "_snk_descr_class", get) ? eval(Op::CallMethod, "_snk_descr_class", {d, v}) : object_getattr(d, "_snk_descr_get", get) ? eval(Op::CallMethod, "_snk_descr_get", {d, Any(), v}) : d;
             return true;
         }
         const ClassTable* tuple = name == "_fields" || name == "_make" ? namedtuple_of(v.type_value()) : nullptr;

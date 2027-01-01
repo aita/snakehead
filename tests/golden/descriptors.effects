@@ -1,0 +1,47 @@
+Bounded.__init__: noraise; noalloc
+Bounded._snk_descr_name: noraise; noalloc
+Bounded._snk_descr_get: noraise; noalloc
+Bounded._snk_descr_set: may raise ValueError; noalloc
+Box.width: noraise; noalloc
+Box.$set_width: may raise ValueError; noalloc
+Box._snk_class_width: noraise; noalloc
+Box.__init__: may raise ValueError; noalloc
+Field.__init__: noraise; may allocate: line 48 allocates a dict
+Field._snk_descr_get: noraise; noalloc
+Field._snk_descr_class: noraise; noalloc
+Field._snk_descr_set: noraise; may allocate: line 60 stores into a dict, which can allocate
+Model.count: noraise; noalloc
+Model.$set_count: noraise; may allocate: line 64 calls Field._snk_descr_set, which stores into a dict, which can allocate (line 60)
+Model._snk_class_count: noraise; noalloc
+Model.title: noraise; noalloc
+Model.$set_title: noraise; may allocate: line 65 calls Field._snk_descr_set, which stores into a dict, which can allocate (line 60)
+Model._snk_class_title: noraise; noalloc
+Model.rate: noraise; noalloc
+Model.$set_rate: noraise; may allocate: line 66 calls Field._snk_descr_set, which stores into a dict, which can allocate (line 60)
+Model._snk_class_rate: noraise; noalloc
+Model.__init__: noraise; noalloc
+Positive.__init__: noraise; noalloc
+Positive._snk_descr_set: may raise ValueError; noalloc
+Other.height: noraise; noalloc
+Other.$set_height: may raise ValueError; noalloc
+Other._snk_class_height: noraise; noalloc
+Twice._snk_descr_get: noraise; may allocate: line 87 makes an int that has no range (`obj.raw` is a field of plain int), which may be a big int, which allocates
+Reads.twice: noraise; may allocate: line 91 calls Twice._snk_descr_get, which makes an int that has no range (`obj.raw` is a field of plain int), which may be a big int, which allocates (line 87)
+total: noraise; may allocate: line 97 makes an int that has no range (`t` has no range), which may be a big int, which allocates
+cached.__init__: noraise; may allocate: line 122 allocates a dict
+cached._snk_descr_get: may raise AssertionError, TypeError, AttributeError, KeyError; may allocate: line 131 calls a function value, which may do anything
+cached._snk_descr_class: noraise; noalloc
+_snk_descr_function_Doc_name: noraise; may allocate: line 143 allocates a str
+_snk_descr_function_Doc_name_any: may raise AssertionError, TypeError, AttributeError; may allocate: line 141 calls _snk_descr_function_Doc_name, which allocates a str (line 143)
+_snk_descr_function_Doc_twice: noraise; may allocate: line 147 makes an int that has no range (`self.key` is a field of plain int), which may be a big int, which allocates
+_snk_descr_function_Doc_twice_any: may raise AssertionError, TypeError, AttributeError; may allocate: line 146 calls _snk_descr_function_Doc_twice, which makes an int that has no range (`self.key` is a field of plain int), which may be a big int, which allocates (line 147)
+Doc.__init__: noraise; noalloc
+Doc.name: may raise AssertionError, TypeError, AttributeError, KeyError; may allocate: line 143 calls cached._snk_descr_get, which calls a function value, which may do anything (line 131)
+Doc._snk_class_name: noraise; noalloc
+Doc.twice: may raise AssertionError, TypeError, AttributeError, KeyError; may allocate: line 147 calls cached._snk_descr_get, which calls a function value, which may do anything (line 131)
+Doc._snk_class_twice: noraise; noalloc
+Told.__init__: noraise; noalloc
+Told._snk_descr_name: noraise; may allocate: line 161 allocates a str
+Tells.$get0_two: noraise; noalloc
+$init: may raise ValueError, AssertionError, TypeError, AttributeError, KeyError; may allocate: line 34 allocates a Bounded object (it escapes: stored in a module variable at line 34)
+$start: may raise ValueError, AssertionError, TypeError, AttributeError, KeyError; may allocate: line 34 calls $init, which allocates a Bounded object (it escapes: stored in a module variable at line 34) (line 34)
