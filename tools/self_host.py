@@ -5,6 +5,7 @@
     python tools/self_host.py                      # build/self-host/snakehead, by clang
     python tools/self_host.py --cc gcc
     python tools/self_host.py --translate          # the Python alone, in build/self-host/python
+    python tools/self_host.py --translated         # from the Python that is there, without OCaml: with the compiler as it is built
     python tools/self_host.py --check              # and Snakehead's check of it
 
 The steps: dune builds the OCaml compiler and the translator; the translator writes the Python (half a minute); the
@@ -15,7 +16,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import resource
 import shutil
 import subprocess
 import sys
@@ -35,13 +35,18 @@ STACK = 1 << 30
 
 def large_stack() -> None:
     """The compilers call themselves as deep as a program is nested, and this one's is large"""
+    import resource
     _, most = resource.getrlimit(resource.RLIMIT_STACK)
-    resource.setrlimit(resource.RLIMIT_STACK, (STACK if most == resource.RLIM_INFINITY else min(STACK, most), most))
+    try:
+        resource.setrlimit(resource.RLIMIT_STACK, (STACK if most == resource.RLIM_INFINITY else min(STACK, most), most))
+    except (ValueError, OSError):   # (macOS allows 64 MB at most. OCaml's own stack does not go by it)
+        pass
 
 
 def run(command: list[str | Path], *, cwd: Path = ROOT, more: dict[str, str] | None = None, quiet: bool = False) -> None:
     env = {**os.environ, "SNAKEHEAD_STDLIB": str(ROOT / "stdlib"), **(more or {})}
-    r = subprocess.run([str(c) for c in command], cwd=cwd, env=env, preexec_fn=large_stack, stdout=subprocess.PIPE if quiet else None, check=False)
+    r = subprocess.run([str(c) for c in command], cwd=cwd, env=env, preexec_fn=None if os.name == "nt" else large_stack,   # (Windows: an executable's own says it)
+                       stdout=subprocess.PIPE if quiet else None, check=False)
     if r.returncode != 0:
         if quiet:
             sys.stdout.buffer.write(r.stdout)
@@ -82,6 +87,7 @@ def main() -> None:
     p.add_argument("--lto", action="store_true", help="link-time optimisation (clang): it needs more memory")
     p.add_argument("--no-vm", action="store_true", help="without the register VM in the executable: run, test and repl build one apart")
     p.add_argument("--translate", action="store_true", help="only the Python")
+    p.add_argument("--translated", type=Path, nargs="?", const=ROOT / "build" / "self-host" / "python", metavar="DIR", help="build what --translate wrote, into DIR")
     p.add_argument("--check", action="store_true", help="the Python, and Snakehead's check of it")
     p.add_argument("-j", "--jobs", type=int, default=os.cpu_count() or 1)
     o = p.parse_args()
@@ -95,9 +101,12 @@ def main() -> None:
         f()
         seconds[name] = round(time.monotonic() - start, 1)
 
-    program = out / "python" / "snakehead.py"
-    step("the OCaml compiler", lambda: run(["dune", "build", "./compiler/ocaml/src/cli/main.exe", "./compiler/ocaml/tools"]))
-    step("translate", lambda: translate(program.parent))
+    program = (o.translated.resolve() if o.translated else out / "python") / "snakehead.py"
+    if o.translated and not program.is_file():
+        sys.exit(f"{program} is not there: --translate writes it")
+    if not o.translated:
+        step("the OCaml compiler", lambda: run(["dune", "build", "./compiler/ocaml/src/cli/main.exe", "./compiler/ocaml/tools"]))
+        step("translate", lambda: translate(program.parent))
     if o.check:
         step("check", lambda: run([OCAML, "check", "--cpython-may-diff-warnings=off", "-X", "no-ast-compare", program]))
     if o.translate or o.check:
@@ -109,10 +118,10 @@ def main() -> None:
     step("build", lambda: run([OCAML, "build", program, *compiled, "--build-dir", out / "build"], more={} if o.lto else {"SNAKEHEAD_LTO": "0"}))
     # (the newest that the build wrote: DIR/<toolchain>-<profile>/)
     made = max((f for f in (out / "build").glob("*/snakehead*") if f.suffix in ("", ".exe")), key=lambda f: f.stat().st_mtime)
-    final = out / "snakehead"
+    final = out / ("snakehead.exe" if os.name == "nt" else "snakehead")
     shutil.copy(made, final)
     sizes = {"as built": made.stat().st_size}
-    if shutil.which("strip"):
+    if os.name != "nt" and shutil.which("strip"):
         run(["strip", final])
     sizes["distributed"] = final.stat().st_size
     (out / "times.json").write_text(json.dumps({"seconds": seconds, "bytes": sizes}, indent=1) + "\n", encoding="utf-8")

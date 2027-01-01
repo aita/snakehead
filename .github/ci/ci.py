@@ -25,6 +25,7 @@ by a pattern, and how many times to repeat them; so does a line of the last comm
     CI-Jobs: corpus-clang-stress runtime-* x20   # by name (on the branches of RELEASE_BRANCHES a set alone)
 
 night-1, night-2 and night-3 are the night set with a third of the jobs of TURN (.github/ci/night.sh takes the next one).
+`by-self-host` beside them has the tests run by the compiler of a release (CI-Jobs: release by-self-host).
 A repeated job runs its commands that many times on each of its machines, and fails if one run
 does; its log says how many did.
 """
@@ -65,6 +66,11 @@ TURN = ("night-1", "night-2", "night-3")   # one of these a night, beside NIGHT:
 WEEK = "week"                    # with the full set alone, on Sundays, and for a release: what never found a fault that no other job did
 BY_HAND = "by hand"              # in no set: runs only where its name is asked for
 FULL, RELEASE = "full", "release"          # all but BY_HAND: at once, or PUSH first
+# The compiler of a release is the self-hosted one (tools/self_host.py), and the tests' is the OCaml one. BY_SELF_HOST among the words: the tests of
+# the run have the one of a release, built first, which takes an hour or more.
+# RELEASE_BY_SELF_HOST: so has every `release` and `full`, and nothing else may be tagged (decided 2027-01-01)
+BY_SELF_HOST = "by-self-host"
+RELEASE_BY_SELF_HOST = True
 AT_NIGHT = (10, 5)               # machines a night takes of the 20 that GitHub gives at once: Linux, Windows
 
 LINUX, WINDOWS, ARM, MAC = "ubuntu-24.04", "windows-2022", "ubuntu-24.04-arm", "macos-15"
@@ -94,6 +100,8 @@ MSVC = Tools(WINDOWS, ("pip",))
 BOARDS = Tools(LINUX, ("arm",))                     # GCC for ARM, FreeRTOS's kernel
 ARM64 = Tools(ARM, ("llvm", "pip"))
 APPLE = Tools(MAC, ("pip",))                        # (Xcode's clang)
+SELF_HOSTED = (LINUX, WINDOWS, ARM, MAC)
+BOTH = Tools(LINUX, ("llvm", "both"))               # (both: the self-hosted compiler beside the OCaml one, never in its place)
 DIST = {LINUX: Tools(LINUX, ("llvm", "squashfs", "dist")), ARM: Tools(ARM, ("llvm", "squashfs", "dist")), WINDOWS: Tools(WINDOWS, ("dist",)), MAC: Tools(MAC, ("dist",))}   # (dist: what is in build/dist is kept, for release.sh)
 ROCQ = Tools(LINUX, ("rocq",))                      # Rocq (ci.yml pins it) and its dune, in an opam switch
 
@@ -436,6 +444,8 @@ JOBS = [
         some("--cc", "clang", "--modules", turn=(1,)),
         some("--cc", "clang", "--store-entry", "--assert-ranges", turn=(1,)),
     ], 3),
+    # the self-hosted compiler gives what the OCaml one gives (docs/design/self-hosting-front.md)
+    Job("self-host", WEEK, BOTH, [py("tests/self_host_test.py", sharded=True)], 4),
     # the files of a release (docs/releases.md): each made on its system, and tried by itself. What a release's run leaves is what
     # release.sh puts on GitHub, so these are never carried. macOS's is in no set, as `macos`: by hand, for the commit of the release
     *(Job(f"dist-{name}", BY_HAND if system == MAC else WEEK, DIST[system], [py("tests/dist_test.py")])
@@ -474,8 +484,9 @@ def requested() -> str:
         return f"{os.environ['CI_INPUT_JOBS']} x{int(os.environ['CI_INPUT_REPEAT'])}"
     trailer = re.search(r"^CI-Jobs:(.+)$", os.environ.get("CI_MESSAGE", ""), re.MULTILINE)
     words = trailer.group(1).strip() if trailer else PUSH
+    sets = " ".join(w for w in words.split() if w != BY_SELF_HOST)
     # (a branch merged into a release branch may end with a CI-Jobs commit of its own: there it can ask for a set, not for less)
-    return words if os.environ.get("CI_BRANCH", "") not in RELEASE_BRANCHES or words in SETS else PUSH
+    return words if os.environ.get("CI_BRANCH", "") not in RELEASE_BRANCHES or sets in SETS else PUSH
 
 
 # a push has more jobs than GitHub runs at once: those of many minutes are started first, those of a few last
@@ -489,7 +500,9 @@ def matrix_text(entries: list[dict[str, Any]]) -> str:
 
 
 def matrix() -> int:
-    words = requested()
+    asked = requested().split()
+    by_self_host = BY_SELF_HOST in asked or RELEASE_BY_SELF_HOST and bool({RELEASE, FULL} & set(asked))
+    words = " ".join(w for w in asked if w != BY_SELF_HOST)
     jobs, repeat = select(words)
 
     def entries(jobs: list[Job]) -> list[dict[str, object]]:
@@ -503,13 +516,16 @@ def matrix() -> int:
     first = sorted((j for j in jobs if not staged or j.set == PUSH), key=lambda j: (j.name not in LONG, j.name in SHORT))
     later = entries([j for j in jobs if staged and j.set != PUSH])
     # whether a commit that passes this run may be tagged: every job of every set is in it
-    whole = {j.name for j in jobs} >= {j.name for j in select(FULL)[0]}
+    whole = {j.name for j in jobs} >= {j.name for j in select(FULL)[0]} and (by_self_host or not RELEASE_BY_SELF_HOST)
+    self_hosted = [s for s in SELF_HOSTED if any(j.tools.os == s and (by_self_host or {"dist", "both"} & set(j.tools.names)) for j in jobs)]
     outputs = {"systems": json.dumps(sorted({j.tools.os for j in jobs})),
                **{stage: matrix_text(entries([j for j in first if j.tools.os == system])) for system, (_, stage) in SYSTEMS.items()},
                "later": matrix_text(later),
                "sample": json.dumps(any(j.set == SAMPLE for j in jobs)),
                "carry": json.dumps(bool(set(words.split()) & set(CARRYING)) and repeat == 1),
                "whole": json.dumps(whole),
+               "self_host": json.dumps(self_hosted) if self_hosted else "",
+               "compiler": "self-host" if by_self_host else "ocaml",
                **{f"{stage}_parallel": str(AT_NIGHT[i] if set(words.split()) & set(TURN) else 256) for i, stage in enumerate(("test", "windows"))}}
     write_outputs(outputs)
     print("\n".join([*(str(e["title"]) for e in entries(first)), *(f"{e['title']} (later)" for e in later)]))
@@ -542,7 +558,7 @@ UNSEEN_BY_PROGRAMS = re.compile(
     r"compiler/(python|polypact)/|compiler/ocaml/(tests|formal)/|compiler/ocaml/src/(syntax|h1|hir|hirjson|semantic|opt|lower|cpp|fmt|term|formal)/"
     r"|stdlib/(?!.*_build\.py$).*\.py$|tests/|tools/|mypy\.ini$|snakehead-formal\.opam$")
 FETCHES = ("programs-clang", "build-msvc", "ship-linux", "suites", "suites-cpp",   # (from the network: never carried)
-           "dist-linux", "dist-arm64", "dist-windows", "dist-macos")   # (and what leaves a file that is asked for by its commit)
+           "dist-linux", "dist-arm64", "dist-windows", "dist-macos", "self-host")   # (and what leaves a file that is asked for by its commit)
 
 
 @cache
@@ -579,8 +595,13 @@ def seen(job: Job, by_programs: bool) -> list[str]:
             if all(any(fnmatch.fnmatchcase(job.name, j) for j in UNSEEN[i][1]) for i in group[0]) and not (by_programs and group[1])]
 
 
+def tested_by(job: Job) -> str:
+    """A result is of the compiler that gave it."""
+    return "self-host" if os.environ.get("CI_COMPILER") == "self-host" and job.tools.os in SELF_HOSTED and "both" not in job.tools.names else "1"
+
+
 def key(job: Job, part: str, image: str) -> str:
-    return digest(["1", job.name, part, image, *(str(c) for c in job.commands), *seen(job, False)])
+    return digest([tested_by(job), job.name, part, image, *(str(c) for c in job.commands), *seen(job, False)])
 
 
 @cache
@@ -602,7 +623,7 @@ def programs_key(job: Job, image: str) -> str:
     """The key of what a corpus job's programs have in common."""
     mine = local_imports("tests/corpus_test.py")
     # (the commands: what they give a program as it runs is in no program's own key)
-    return digest(["1", job.name, image, *(str(c) for c in job.commands), *seen(job, True), *(f"{p} {what}" for p, what in tree() if p in mine)])
+    return digest([tested_by(job), job.name, image, *(str(c) for c in job.commands), *seen(job, True), *(f"{p} {what}" for p, what in tree() if p in mine)])
 
 
 def image() -> str:
@@ -678,6 +699,12 @@ def green(needs: dict[str, dict[str, Any]]) -> bool:
     for system, (compiler, _) in SYSTEMS.items():
         if needs[compiler]["result"] != ("success" if system in json.loads(plan["outputs"]["systems"]) else "skipped"):
             print(f"{compiler}: {needs[compiler]['result']}")
+            return False
+    wanted = json.loads(plan["outputs"].get("self_host") or "[]")
+    for system, (compiler, _) in SYSTEMS.items():
+        job = compiler.replace("compiler", "self-host")
+        if (built := needs.get(job, {"result": "skipped"})["result"]) != ("success" if system in wanted else "skipped"):
+            print(f"{job}: {built}")
             return False
     for stage in STAGES:
         planned = plan["outputs"].get(stage, "")

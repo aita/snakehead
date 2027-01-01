@@ -7,7 +7,7 @@ run-name: ${{ github.event_name == 'workflow_dispatch' && format('{0} of {1}', i
 
 on:
   push:
-    branches: ["**"]      # 0.2, 0.3 and 0.4: the push set; any other: what a CI-Jobs line asks for
+    branches: ["**"]      # 0.2 to 0.5: the push set; any other: what a CI-Jobs line asks for
   workflow_dispatch:      # (by hand, and by night.yml)
     inputs:
       jobs:
@@ -25,7 +25,7 @@ permissions:
 # A new push stops the run of the one before it, except on the branches whose every run counts:
 # those are groups of their own (in one group GitHub drops all but the newest of the waiting runs)
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name == 'push' && github.ref_name != '0.2' && github.ref_name != '0.3' && github.ref_name != '0.4' && github.ref || github.run_id }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'push' && github.ref_name != '0.2' && github.ref_name != '0.3' && github.ref_name != '0.4' && github.ref_name != '0.5' && github.ref || github.run_id }}
   cancel-in-progress: true
 
 env:
@@ -41,7 +41,7 @@ env:
 jobs:
   plan:
     name: Plan
-    if: github.event_name != 'push' || github.ref_name == '0.2' || github.ref_name == '0.3' || github.ref_name == '0.4' || contains(github.event.head_commit.message, 'CI-Jobs:')
+    if: github.event_name != 'push' || github.ref_name == '0.2' || github.ref_name == '0.3' || github.ref_name == '0.4' || github.ref_name == '0.5' || contains(github.event.head_commit.message, 'CI-Jobs:')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
@@ -52,6 +52,8 @@ jobs:
       mac: ${{ steps.matrix.outputs.mac }}
       later: ${{ steps.matrix.outputs.later }}
       whole: ${{ steps.matrix.outputs.whole }}
+      self_host: ${{ steps.matrix.outputs.self_host }}
+      compiler: ${{ steps.matrix.outputs.compiler }}
       carry: ${{ steps.matrix.outputs.carry }}
       test_parallel: ${{ steps.matrix.outputs.test_parallel }}
       windows_parallel: ${{ steps.matrix.outputs.windows_parallel }}
@@ -183,6 +185,18 @@ jobs:
           path: _build/default/compiler/ocaml/src/cli/main.exe
           if-no-files-found: error
           retention-days: 1
+      # the compiler as Python, of which the job self-host builds a release's compiler, without OCaml (docs/design/self-hosting-front.md)
+      - name: The compiler, translated
+        if: contains(needs.plan.outputs.self_host, format('"{0}"', env.SYSTEM))
+        shell: bash
+        run: ${DUNE%dune}${{ runner.os == 'Windows' && 'python' || 'python3' }} tools/self_host.py --translate   # (in opam's environment where DUNE has it)
+      - if: contains(needs.plan.outputs.self_host, format('"{0}"', env.SYSTEM))
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: translated-${{ env.SYSTEM }}
+          path: build/self-host/python
+          if-no-files-found: error
+          retention-days: 3
       - run: ${{ env.DUNE }} test
       # the checks extracted from the proofs (formal/README.md): for the jobs with the tool `formal`
       - name: zarith, from the formal switch
@@ -233,6 +247,7 @@ jobs:
           CI_ARM: ${{ needs.plan.outputs.arm }}
           CI_MAC: ${{ needs.plan.outputs.mac }}
           CI_LATER: ${{ needs.plan.outputs.later }}
+          CI_COMPILER: ${{ needs.plan.outputs.compiler }}
           GH_TOKEN: ${{ github.token }}
 
   # (a job of its own, for which the Linux jobs do not wait)
@@ -271,9 +286,9 @@ jobs:
 
   test:
     name: ${{ matrix.title }}
-    needs: [plan, compiler]
+    needs: [plan, compiler, self-host]
     if: >-
-      ${{ !cancelled() && needs.compiler.result == 'success' && needs.plan.outputs.test != ''
+      ${{ !cancelled() && (needs.self-host.result == 'success' || needs.self-host.result == 'skipped') && needs.compiler.result == 'success' && needs.plan.outputs.test != ''
           && (needs.compiler.outputs.carried != 'success' || needs.compiler.outputs.test != '') }}
     strategy:
       fail-fast: false
@@ -302,6 +317,16 @@ jobs:
         with:
           name: formal-${{ matrix.os }}
           path: _build/default/compiler/ocaml
+      # the compiler of a release: in its place for the release's files, beside the OCaml one to compare them, or instead of it for all tests
+      - if: contains(matrix.tools, 'dist') || contains(matrix.tools, 'both') || needs.plan.outputs.compiler == 'self-host'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: self-host-${{ matrix.os }}
+          path: build/self-host
+      - if: contains(matrix.tools, 'dist') || contains(matrix.tools, 'both') || needs.plan.outputs.compiler == 'self-host'
+        run: chmod +x build/self-host/snakehead*
+      - if: needs.plan.outputs.compiler == 'self-host' && !contains(matrix.tools, 'both')
+        run: cp build/self-host/snakehead* _build/default/compiler/ocaml/src/cli/main.exe
       - if: runner.os != 'Windows'
         run: find _build/default/compiler/ocaml -name '*.exe' -exec chmod +x {} +
 
@@ -327,7 +352,8 @@ jobs:
           else python -m pip install --disable-pip-version-check -r .github/ci/requirements.txt; fi
 
       # clang 18 first on the PATH, with its own lld and llvm-symbolizer
-      - name: LLVM 18
+      - &llvm
+        name: LLVM 18
         if: contains(matrix.tools, 'llvm')
         run: |
           bin=/usr/lib/llvm-18/bin
@@ -460,6 +486,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           JOB: ${{ matrix.job }}
+          CI_COMPILER: ${{ needs.plan.outputs.compiler }}
           SHARD: ${{ matrix.shard }}
           REPEAT: ${{ matrix.repeat }}
       # (a suite is kept only once all of it is there)
@@ -528,9 +555,9 @@ jobs:
 
   windows:
     name: ${{ matrix.title }}
-    needs: [plan, compiler, compiler-windows]
+    needs: [plan, compiler, compiler-windows, self-host-windows]
     if: >-
-      ${{ !cancelled() && needs.compiler-windows.result == 'success' && needs.plan.outputs.windows != ''
+      ${{ !cancelled() && (needs.self-host-windows.result == 'success' || needs.self-host-windows.result == 'skipped') && needs.compiler-windows.result == 'success' && needs.plan.outputs.windows != ''
           && (needs.compiler.outputs.carried != 'success' || needs.compiler.outputs.windows != '') }}
     strategy:
       fail-fast: false
@@ -545,9 +572,9 @@ jobs:
 
   arm:
     name: ${{ matrix.title }}
-    needs: [plan, compiler, compiler-arm]
+    needs: [plan, compiler, compiler-arm, self-host-arm]
     if: >-
-      ${{ !cancelled() && needs.compiler-arm.result == 'success' && needs.plan.outputs.arm != ''
+      ${{ !cancelled() && (needs.self-host-arm.result == 'success' || needs.self-host-arm.result == 'skipped') && needs.compiler-arm.result == 'success' && needs.plan.outputs.arm != ''
           && (needs.compiler.outputs.carried != 'success' || needs.compiler.outputs.arm != '') }}
     strategy:
       fail-fast: false
@@ -561,9 +588,9 @@ jobs:
 
   mac:
     name: ${{ matrix.title }}
-    needs: [plan, compiler, compiler-mac]
+    needs: [plan, compiler, compiler-mac, self-host-mac]
     if: >-
-      ${{ !cancelled() && needs.compiler-mac.result == 'success' && needs.plan.outputs.mac != ''
+      ${{ !cancelled() && (needs.self-host-mac.result == 'success' || needs.self-host-mac.result == 'skipped') && needs.compiler-mac.result == 'success' && needs.plan.outputs.mac != ''
           && (needs.compiler.outputs.carried != 'success' || needs.compiler.outputs.mac != '') }}
     strategy:
       fail-fast: false
@@ -575,13 +602,93 @@ jobs:
         shell: bash
     steps: *tests
 
+  # The compiler of a release, compiled by the OCaml one: 11 GB of memory, and on four processors an hour (docs/design/self-hosting-front.md)
+  self-host:
+    name: Self-hosted compiler (Linux)
+    needs: [plan, compiler]
+    if: ${{ needs.plan.outputs.self_host != '' && contains(needs.plan.outputs.self_host, '"ubuntu-24.04"') }}
+    strategy:
+      matrix:
+        include: [{os: ubuntu-24.04, tools: "llvm"}]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    defaults:
+      run:
+        shell: bash
+    steps: &self-host
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: compiler-${{ matrix.os }}
+          path: _build/default/compiler/ocaml/src/cli
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: translated-${{ matrix.os }}
+          path: build/self-host/python
+      - run: chmod +x _build/default/compiler/ocaml/src/cli/main.exe
+      - *llvm
+      - run: $(command -v python3 || command -v python) tools/self_host.py --translated
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: self-host-${{ matrix.os }}
+          path: |
+            build/self-host/snakehead*
+            build/self-host/times.json
+          if-no-files-found: error
+          retention-days: 30
+
+  self-host-windows:
+    name: Self-hosted compiler (Windows)
+    needs: [plan, compiler-windows]
+    if: ${{ needs.plan.outputs.self_host != '' && contains(needs.plan.outputs.self_host, '"windows-2022"') }}
+    strategy:
+      matrix:
+        include: [{os: windows-2022, tools: ""}]
+    runs-on: windows-2022
+    timeout-minutes: 350
+    defaults:
+      run:
+        shell: bash
+    steps: *self-host
+
+  self-host-arm:
+    name: Self-hosted compiler (Linux, arm64)
+    needs: [plan, compiler-arm]
+    if: ${{ needs.plan.outputs.self_host != '' && contains(needs.plan.outputs.self_host, '"ubuntu-24.04-arm"') }}
+    strategy:
+      matrix:
+        include: [{os: ubuntu-24.04-arm, tools: "llvm"}]
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 350
+    defaults:
+      run:
+        shell: bash
+    steps: *self-host
+
+  self-host-mac:
+    name: Self-hosted compiler (macOS)
+    needs: [plan, compiler-mac]
+    if: ${{ needs.plan.outputs.self_host != '' && contains(needs.plan.outputs.self_host, '"macos-15"') }}
+    strategy:
+      matrix:
+        include: [{os: macos-15, tools: ""}]
+    runs-on: macos-15
+    timeout-minutes: 350
+    defaults:
+      run:
+        shell: bash
+    steps: *self-host
+
   # A release's other jobs, once the push set is green (ci.py, matrix)
   later:
     name: ${{ matrix.title }}
-    needs: [plan, compiler, compiler-windows, compiler-arm, test, windows]
+    needs: [plan, compiler, compiler-windows, compiler-arm, self-host, self-host-windows, self-host-arm, test, windows]
     # (the push set green, or all of it carried)
     if: >-
-      ${{ !cancelled() && needs.plan.outputs.later != '' && (needs.compiler.outputs.carried != 'success' || needs.compiler.outputs.later != '')
+      ${{ !cancelled() && (needs.self-host.result == 'success' || needs.self-host.result == 'skipped')
+          && (needs.self-host-windows.result == 'success' || needs.self-host-windows.result == 'skipped') && (needs.self-host-arm.result == 'success' || needs.self-host-arm.result == 'skipped') && needs.plan.outputs.later != '' && (needs.compiler.outputs.carried != 'success' || needs.compiler.outputs.later != '')
           && needs.compiler.result == 'success' && needs.compiler-windows.result == 'success' && needs.compiler-arm.result == 'success'
           && (needs.test.result == 'success' || (needs.compiler.outputs.carried == 'success' && needs.compiler.outputs.test == '')) }}
     strategy:
@@ -597,7 +704,7 @@ jobs:
   # One status for the whole run, and one list of what failed
   result:
     name: CI result
-    needs: [plan, compiler, compiler-windows, compiler-arm, compiler-mac, test, windows, arm, mac, later]
+    needs: [plan, compiler, compiler-windows, compiler-arm, compiler-mac, self-host, self-host-windows, self-host-arm, self-host-mac, test, windows, arm, mac, later]
     if: always() && needs.plan.result != 'skipped'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
