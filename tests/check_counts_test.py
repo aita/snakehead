@@ -35,11 +35,13 @@ SNAKEHEAD = ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" /
 # (re and collections are typed code's until an Any comes to them, which is a load more where one does: Semantic.Std_uses.)
 BOUNDS = {
     "tests/cases/dynamic_field_of_base_joined.py": (13, 244, 0),   # (7 and 125 without the copies of its two classes: Class_copies)
-    "tests/cases/dynamic_paths_files.py": (18, 1265, 133407),
+    # (it lost the types of every name for one error and was done sooner: 18 loads. Now that error leaves its own statement: 14 Anys, not 17)
+    "tests/cases/dynamic_paths_files.py": (22, 1614, 189274),
     "tests/cases/dynamic_csv_writer.py": (9, 426, 35201),
     "tests/cases/dynamic_program_parser.py": (6, 641, 42815),
     "tests/cases/dynamic_re_lexer.py": (10, 434, 59320),
-    "tests/cases/dynamic_sort_calls.py": (10, 3109, 12976),
+    # (one function\'s result loses the solver\'s hint to an Any, and is tried again at the end: three loads more than without)
+    "tests/cases/dynamic_sort_calls.py": (13, 5242, 20503),
     "tests/cases/dynamic_list_of_tuples.py": (34, 3603, 0),
     "tests/vm/cases/dynamic_range_past_memory.py": (18, 2902, 0),
     "tests/vm/cases/dynamic_cycles.py": (7, 924, 0),

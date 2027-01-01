@@ -110,7 +110,7 @@ def program(seed: int) -> str:
                 f"print(tries(lambda: sorted([3, 1, 2], key={f})))", f"print(tries(lambda: [g({value()}) for g in [{f}, one]]))",
                 f"print(tries(lambda: {f}()), callable({f}))", f"print(tries(lambda: {f}(1, 2)))"]
         if r.random() < 0.1:
-            uses = [f"print(tries(lambda: {f}.args), tries(lambda: {f}.func({value()}, {value()})))", *uses[:2]]
+            uses = [f"print(tries(lambda: {f}.args), tries(lambda: {f}.func({value()})))", *uses[:2]]
         out += [u + "\n" for u in r.sample(uses, min(len(uses), r.randint(2, 4)))]
     uses = [f"print(tries(lambda: one({value()})))", f"print(tries(lambda: other({value()})))", f"print(tries(lambda: c.go({value()})) != 0, c.n)", f"print(tries(lambda: c.up({value()})) != 0)",
             f"a = tries(lambda: one({value()}))\nb = tries(lambda: other({value()}))\nprint(a, b)", "print(one.__name__, other.__name__)"]

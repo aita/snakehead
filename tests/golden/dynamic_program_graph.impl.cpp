@@ -8,7 +8,9 @@
 // Shortest paths and the containers of collections without hints.
 module;
 
+#include <string>
 #include <tuple>
+#include <type_traits>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -199,10 +201,10 @@ Any Graph::path(str s, str t)
 }
 
 // (the __init__ @dataclass generates)
-void P::init_(Any x, Any y)
+void P::init_(Int x, std::variant<Int, str> y)
 {
-    this->x = py::stored<Any>(this, x);
-    this->y = py::stored<Any>(this, y);
+    this->x = py::stored<Int>(this, x);
+    this->y = py::stored<std::variant<Int, str>>(this, y);
 }
 
 // L26: P = collections.namedtuple("P", "x y"); p = P(1, y="b"); print(p, p._asdict(),
@@ -227,12 +229,15 @@ SNK_SMALL str P::repr_()
 {
     SNK_DEF("__repr__", 26, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) tmp_3);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (Int) tmp_2, (str) tmp_3, (str) value_1);
     // L26: P
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
-    str tmp_2 = py::dyn::as_str(py::dyn::repr_text(this->x));  SNK_KEEP(tmp_2); SNK_CHECK(26);
-    str tmp_3 = py::dyn::as_str(py::dyn::repr_text(this->y));  SNK_KEEP(tmp_3); SNK_CHECK(26);
-    return py::format(tmp_1, "(x=", tmp_2, ", y=", tmp_3, ")");
+    Int tmp_2 = py::int_text(this->x);  SNK_KEEP(tmp_2); SNK_CHECK_GC(26);
+    str tmp_3 = str(dynamic_program_graph::union_repr_(this->y));
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(26);
+    str value_1 = py::format(tmp_1, "(x=", tmp_2, ", y=", tmp_3, ")");
+            SNK_KEEP(value_1); SNK_DROP(tmp_1, tmp_3); SNK_CHECK_GC(26);
+    return value_1;
 }
 
 // dynamic_program_graph.py's top, which the initialisation runs.
@@ -241,9 +246,9 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     static constinit const py::dyn::Site site_asdict_1{"_asdict"};
-            SNK_ROOTS((py::stack<P>) p_obj, (Graph*) graph_1, (std::pair<Any, Any>) dijkstra_1,
-                    (Any) held22, (Any) held22_2, (::snk::_dyn_collections::Counter*) counter_1,
-                    (Any) held23, (Any) held23_2, (Any) values_1, (Any) held23_3, (Any) tmp_1,
+            SNK_ROOTS((Graph*) graph_1, (std::pair<Any, Any>) dijkstra_1, (Any) held22,
+                    (Any) held22_2, (::snk::_dyn_collections::Counter*) counter_1, (Any) held23,
+                    (Any) held23_2, (Any) values_1, (Any) held23_3, (Any) tmp_1,
                     (::snk::_dyn_collections::Counter*) counter_2, (Any) tmp_2, (Any) held23_4,
                     (Generator<Any, Any, Any>*) elements_1, (Any) tmp_3, (Any) held23_5,
                     (Any) tmp_4, (Any) held24, (Any) tmp_5,
@@ -253,8 +258,7 @@ void snk_h_top()
                     (::snk::_dyn_collections::OrderedDict*) ordereddict_1,
                     (::snk::_dyn_collections::OrderedDict*) print_arg0, (Any) tmp_9,
                     (Any) print_arg1, (Any) tmp_10, (Any) tmp_11, (P*) held26, (Any) held26_2,
-                    (P*) held26_3, (Any) held26_4, (Any) held26_5, (Any) held26_6);
-    py::stack<P> p_obj;  SNK_KEEP(p_obj);
+                    (P*) held26_3, (Int) held26_4, (Any) held26_5, (Any) held26_6);
     ::snk::_dyn_collections::snk_h_init();  SNK_GC();
     ::snk::_dyn_heapq::snk_h_init();  SNK_CHECK(3);
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(3);
@@ -368,20 +372,21 @@ void snk_h_top()
             py::stored_global<Any>(py::box(
             std::pair<Any, Any>{py::box(str("x")), py::box(str("y"))}));  SNK_GC();
     dynamic_program_graph::p = py::stored_global<P*>(
-            py::init_rooted(py::make<P>(), py::box(Int(1)), py::box(str("b"))));  SNK_GC();
+            py::init_rooted(py::make<P>(), 1, std::variant<Int, str>{std::in_place_index<1>, "b"}));
+            SNK_GC();
     // L26: print(p, p._asdict(), p._replace(x=5), p[0], P._fields, P._make([3, 4]))
     P* held26 = dynamic_program_graph::p;  SNK_KEEP(held26);
     Any held26_2 = py::dyn::callmethod(site_asdict_1, py::box(dynamic_program_graph::p), {});
             SNK_KEEP(held26_2); SNK_CHECK_GC(26);
-    P* held26_3 = py::init_rooted(p_obj.make(), py::box(Int(5)), dynamic_program_graph::p->y);
+    P* held26_3 = py::init_rooted(py::make<P>(), 5, dynamic_program_graph::p->y);
             SNK_KEEP(held26_3); SNK_GC();
-    Any held26_4 = dynamic_program_graph::p->x;  SNK_KEEP(held26_4);
+    Int held26_4 = dynamic_program_graph::p->x;  SNK_KEEP(held26_4);
     Any held26_5 = dynamic_program_graph::snk_u_Zudyncls_PZd_Zufields;  SNK_KEEP(held26_5);
     Any held26_6 = py::class_object<P>()->_make(
             py::box(list<Any>{py::box(Int(3)), py::box(Int(4))}));
             SNK_KEEP(held26_6); SNK_CHECK_GC(26);
     py::print_in_turn(held26, held26_2, held26_3, held26_4, held26_5, held26_6);
-            SNK_DROP(held26_5, held26_6, held26, held26_2, held26_3, held26_4); SNK_CHECK_GC(26);
+            SNK_DROP(held26_5, held26_6, held26, held26_2, held26_3); SNK_CHECK_GC(26);
 }
 
 // The module's initialisation (dynamic_program_graph.py's top): it runs once, at the first import
@@ -487,8 +492,13 @@ static const py::dyn::ClassTable snk_dyn_Graph_{&Graph::descriptor, snk_dyn_Grap
 static const bool snk_dyn_Graph_registered_ = py::dyn::register_class(&snk_dyn_Graph_);
 // the names of class P for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_P_fields_[] = {
-    py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<P*>(o)->x; }),
-    py::dyn::any_field("y", [](Object* o) -> Any* { return &static_cast<P*>(o)->y; }),
+    {"x", [](Object* o) -> Any { return py::box(static_cast<P*>(o)->x); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<P*>(o)->x = py::stored<Int>(o, x); }, true},
+    {"y", [](Object* o) -> Any { return py::dyn::boxed(static_cast<P*>(o)->y); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<std::variant<Int, str>>(v, "int | str"); if (py::raised()) return;
+        static_cast<P*>(o)->y = py::stored<std::variant<Int, str>>(o, x); }, true},
 };
 static const py::dyn::Param snk_dyn_P_params0_[] = {{"iterable", 0, false}};
 static const py::dyn::Method snk_dyn_P_methods_[] = {
@@ -512,8 +522,10 @@ static const py::dyn::DataField snk_dyn_P_data_[] = {
 };
 static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 2,
         snk_dyn_P_methods_, 2, snk_dyn_P_attrs_, 1, nullptr, snk_dyn_P_init_, 2,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<P>(), a[0], a[1]))); },
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = py::dyn::to_union<std::variant<Int, str>>(a[1], "int | str");
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<P>(), a0_, a1_))); },
         "P.__new__", 51, snk_dyn_P_data_, 2, &py::dyn::clone_object<P>, false,
         &py::dyn::class_itself<P>, &py::dyn::hash_kept<P>};
 static const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);

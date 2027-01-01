@@ -144,8 +144,6 @@ void snk_h_top()
 
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
-    dynamic_zip_pairs::a = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_zip_pairs::snk_h_set_a = false;
     dynamic_zip_pairs::xs = py::stored_global<Any>(py::dyn::unbound());
     dynamic_zip_pairs::snk_u_Zudyncls_TwoZd_Zufields = py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS((Any) held17, (Any) held17_2, (Any) held17_3, (Any) tmp_1, (Any) tmp_2,
@@ -287,13 +285,10 @@ void snk_h_top()
             // L20: for a, b in ((5, [1]), ([1], None)):
             std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(item20_4, 2));
                     SNK_CHECK(20);
-            dynamic_zip_pairs::_dyn_a_20_0 = py::stored_global<Any>(values_1.first);
+            dynamic_zip_pairs::a = py::stored_global<Any>(values_1.first);
             dynamic_zip_pairs::b = py::stored_global<Any>(values_1.second);
-            dynamic_zip_pairs::snk_h_set_Zudyn_a_20_0 = true;
-            dynamic_zip_pairs::snk_h_set_b = true;
-            Any _dyn_a_20_0_1 = dynamic_zip_pairs::_dyn_a_20_0;
-            dynamic_zip_pairs::a = py::stored_global<Any>(_dyn_a_20_0_1);
             dynamic_zip_pairs::snk_h_set_a = true;
+            dynamic_zip_pairs::snk_h_set_b = true;
             SNK_TRY {
                 // L22: print(pairs(a, b))
                 Any a_1 = dynamic_zip_pairs::a;
@@ -350,13 +345,10 @@ void snk_h_top()
         // L34: for a, b in zip(xs, xs):
         std::pair<Any, Any> values_2 = py::dyn::as_pair(py::dyn::unpacked(item34_4, 2));
                 SNK_CHECK(34);
-        dynamic_zip_pairs::_dyn_a_34_0 = py::stored_global<Any>(values_2.first);
+        dynamic_zip_pairs::a = py::stored_global<Any>(values_2.first);
         dynamic_zip_pairs::b = py::stored_global<Any>(values_2.second);
-        dynamic_zip_pairs::snk_h_set_Zudyn_a_34_0 = true;
-        dynamic_zip_pairs::snk_h_set_b = true;
-        Any _dyn_a_34_0_1 = dynamic_zip_pairs::_dyn_a_34_0;
-        dynamic_zip_pairs::a = py::stored_global<Any>(_dyn_a_34_0_1);
         dynamic_zip_pairs::snk_h_set_a = true;
+        dynamic_zip_pairs::snk_h_set_b = true;
         // L35: if len(xs) < 6:
         //          xs.append(a * 10)
         Int tmp_13 = py::dyn::len(dynamic_zip_pairs::xs);  SNK_CHECK(35);

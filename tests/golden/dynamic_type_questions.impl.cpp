@@ -8,6 +8,7 @@
 // isinstance(x, T), type(x) and built-in types as values, of every kind of x.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <tuple>
 #include <utility>
@@ -51,24 +52,10 @@ SNK_SMALL str Two::repr_()
 }
 
 // (the __init__ @dataclass generates)
-void Point::init_(Any x, Any y)
+void Point::init_(Int x, Int y)
 {
-    this->x = py::stored<Any>(this, x);
-    this->y = py::stored<Any>(this, y);
-}
-
-// L31: Point = collections.namedtuple("Point", "x y") def values():
-SNK_SMALL str Point::repr_()
-{
-    SNK_DEF("__repr__", 31, str);
-
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) tmp_3);
-    // L31: Point
-
-    str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
-    str tmp_2 = py::dyn::as_str(py::dyn::repr_text(this->x));  SNK_KEEP(tmp_2); SNK_CHECK(31);
-    str tmp_3 = py::dyn::as_str(py::dyn::repr_text(this->y));  SNK_KEEP(tmp_3); SNK_CHECK(31);
-    return py::format(tmp_1, "(x=", tmp_2, ", y=", tmp_3, ")");
+    this->x = py::stored<Int>(this, x);
+    this->y = py::stored<Int>(this, y);
 }
 
 values::values() {}
@@ -169,8 +156,7 @@ bool values::snk_h_step(Any& out)
                 SNK_GC();
         tmp_24 = py::box(py::init_rooted(py::make<Below>(), py::box(Int(3)), py::box(Int(4))));
                 SNK_GC();
-        tmp_25 = py::box(py::init_rooted(py::make<Point>(), py::box(Int(5)), py::box(Int(6))));
-                SNK_GC();
+        tmp_25 = py::box(py::init_rooted(py::make<Point>(), 5, 6));  SNK_GC();
         if (!py::var_is_set(dynamic_type_questions::snk_h_set_Zudyncls_ColourZd_RED,
                 py::FaultKind::NameError, "name '_dyncls_Colour$_RED' is not defined")) {
             py::tb_here(&fn_, 36);  SNK_GC();
@@ -920,9 +906,6 @@ const py::GcType Point::gc_type{sizeof(Point), &py::trace_object<Point>, nullptr
 const py::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__main__",
         py::type_id("__main__", "Point"), py::Kind::Class, 0, py::object_offset_of<Point>, 0,
         nullptr, nullptr, &py::detail::namedtuple_items<Point>};
-static const bool Point_repr_registered_ =
-        py::register_object_repr(&Point::descriptor,
-        [](Object* o) -> str { return static_cast<Point*>(o)->repr_(); });
 
 void values::trace_fields(py::Tracer& t) const
 {
@@ -1104,13 +1087,12 @@ static const py::dyn::ClassTable snk_dyn_Word_{&Word::descriptor, nullptr, 0, nu
 static const bool snk_dyn_Word_registered_ = py::dyn::register_class(&snk_dyn_Word_);
 // the names of class Point for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Point_fields_[] = {
-    py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<Point*>(o)->x; }),
-    py::dyn::any_field("y", [](Object* o) -> Any* { return &static_cast<Point*>(o)->y; }),
-};
-static const py::dyn::Method snk_dyn_Point_methods_[] = {
-    {"__repr__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Point*>(o)->repr_()); }},
+    {"x", [](Object* o) -> Any { return py::box(static_cast<Point*>(o)->x); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Point*>(o)->x = py::stored<Int>(o, x); }, true},
+    {"y", [](Object* o) -> Any { return py::box(static_cast<Point*>(o)->y); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Point*>(o)->y = py::stored<Int>(o, x); }, true},
 };
 static const py::dyn::Field snk_dyn_Point_attrs_[] = {
     {"_fields",
@@ -1125,11 +1107,12 @@ static const py::dyn::DataField snk_dyn_Point_data_[] = {
     {"y", 15},
 };
 static const py::dyn::ClassTable snk_dyn_Point_{&Point::descriptor, snk_dyn_Point_fields_, 2,
-        snk_dyn_Point_methods_, 1, snk_dyn_Point_attrs_, 1, nullptr, snk_dyn_Point_init_, 2,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Point>(), a[0], a[1])));
-        }, "Point.__new__", 51, snk_dyn_Point_data_, 2, &py::dyn::clone_object<Point>, false,
-        nullptr, &py::dyn::hash_kept<Point>};
+        nullptr, 0, snk_dyn_Point_attrs_, 1, nullptr, snk_dyn_Point_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Point>(), a0_, a1_))); },
+        "Point.__new__", 51, snk_dyn_Point_data_, 2, &py::dyn::clone_object<Point>, false, nullptr,
+        &py::dyn::hash_kept<Point>};
 static const bool snk_dyn_Point_registered_ = py::dyn::register_class(&snk_dyn_Point_);
 
 }  // namespace snk::dynamic_type_questions

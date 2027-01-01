@@ -8,7 +8,9 @@
 // Shortest paths and the containers of collections without hints.
 module;
 
+#include <string>
 #include <tuple>
+#include <type_traits>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -22,6 +24,30 @@ namespace snk::dynamic_program_graph {
 
 namespace py = snakehead;
 using py::Any, py::Int, py::Object, py::list, py::str;
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
 
 }  // namespace snk::dynamic_program_graph
 
@@ -50,12 +76,12 @@ struct Graph : Object {
 struct P : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any x{};
-    Any y{};
+    Int x{};
+    std::variant<Int, str> y{};
     py::dyn::KeptHash hash_kept_{};   // its hash, once it is asked for
 
     // (the __init__ @dataclass generates)
-    void init_(Any x, Any y);
+    void init_(Int x, std::variant<Int, str> y);
 
     // L26: P = collections.namedtuple("P", "x y"); p = P(1, y="b"); print(p, p._asdict(),
     //         p._replace(x=5), p[0], P._fields, P._make([3, 4]))
@@ -67,7 +93,7 @@ struct P : Object {
 
     void trace_fields(py::Tracer& t) const;
 };
-inline std::pair<Any, Any> as_tuple_(const P* o) { return {o->x, o->y}; }
+inline std::pair<Int, std::variant<Int, str>> as_tuple_(const P* o) { return {o->x, o->y}; }
 
 inline Any snk_u_Zudyncls_PZd_Zufields{};
 inline Graph* g{};

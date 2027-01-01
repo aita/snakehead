@@ -18,13 +18,13 @@ $init: noraise; may allocate: line 140 allocates a _Nothing object (it escapes: 
 [dynamic_namedtuple_hash_kept.py]
 Point.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 7 allocates a str
 Other.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 8 allocates a str
-Counted.__init__: noraise; noalloc
+Counted.__init__: may raise TypeError, AttributeError; noalloc
 Counted.__hash__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 22 runs a dynamic operation, which may do anything
 Counted.__eq__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 26 runs a dynamic operation, which may do anything
-Key.__init__: noraise; noalloc
-Key.__hash__: may raise TypeError; noalloc
+Key.__init__: may raise TypeError, AttributeError; noalloc
+Key.__hash__: noraise; noalloc
 Key.__eq__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 37 runs a dynamic operation, which may do anything
-Key.__deepcopy__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 40 runs a dynamic operation, which may do anything
+Key.__deepcopy__: may raise TypeError, AttributeError; may allocate: line 40 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
 Late.__hash__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 47 runs a dynamic operation, which may do anything
 main: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, BaseException; may allocate: line 53 allocates a Counted object (it escapes: passed to Point(), which keeps it at line 53)
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, BaseException; may allocate: line 5 calls $init, which allocates a _Nothing object (it escapes: stored in a module variable at line 140) (line 140)

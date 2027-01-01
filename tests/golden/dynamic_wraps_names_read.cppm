@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_wraps_names_read {
 
 namespace py = snakehead;
-using py::Any, py::Object, py::dict, py::str, py::tuple_of;
+using py::Any, py::Int, py::Object, py::dict, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_wraps_names_read
 
@@ -56,7 +56,7 @@ struct _decorated_w_closure_1 {
 Any pr(Any f);
 
 // L16: @pr def one(x):
-SNK_SMALL Any _decorated_one(Any x);
+SNK_SMALL Int _decorated_one(Int x);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

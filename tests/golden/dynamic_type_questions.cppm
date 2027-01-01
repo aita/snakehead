@@ -8,6 +8,7 @@
 // isinstance(x, T), type(x) and built-in types as values, of every kind of x.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <tuple>
 #include <utility>
@@ -22,7 +23,8 @@ import _enum;
 namespace snk::dynamic_type_questions {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Generator, py::Iterator, py::Object, py::list, py::str;
+using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::Object, py::list,
+        py::str;
 
 }  // namespace snk::dynamic_type_questions
 
@@ -90,19 +92,19 @@ struct Word : ::snk::_enum::StrEnum {
 struct Point : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any x{};
-    Any y{};
+    Int x{};
+    Int y{};
     py::dyn::KeptHash hash_kept_{};   // its hash, once it is asked for
 
     // (the __init__ @dataclass generates)
-    void init_(Any x, Any y);
-
-    // L31: Point = collections.namedtuple("Point", "x y") def values():
-    SNK_SMALL str repr_();
+    void init_(Int x, Int y);
 
     void trace_fields(py::Tracer& t) const;
 };
-inline std::pair<Any, Any> as_tuple_(const Point* o) { return {o->x, o->y}; }
+inline std::pair<Int, Int> as_tuple_(const Point* o) { return {o->x, o->y}; }
+inline std::uint64_t hash_key(const Point* o) { return py::hash_key(as_tuple_(o)); }
+inline bool key_equal(const Point* a,
+        const Point* b) { return py::key_equal(as_tuple_(a), as_tuple_(b)); }
 
 inline Any snk_u_Zudyncls_TwoZd_Zufields{};
 inline Any snk_u_Zudyncls_ColourZd_ZuZumembers_Zu{};

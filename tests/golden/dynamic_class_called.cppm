@@ -33,7 +33,7 @@ Int churn(Int n);
 struct N : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any n{};
+    Int n{};
     Any dyn_attrs_{};
 
     SNK_SMALL void init_(Any n);
@@ -186,7 +186,6 @@ struct Stored : Object {
 
 inline Any snk_u_Zudyncls_PairZd_Zufields{};
 inline K* K0{};
-inline bool snk_h_set_K0{};
 
 // L10: def churn(n):
 Int churn(Int n);

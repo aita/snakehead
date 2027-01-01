@@ -98,7 +98,7 @@ Any pr(Any f)
 }
 
 // L16: @pr def one(x):
-SNK_SMALL Any _decorated_one(Any x)
+SNK_SMALL Int _decorated_one(Int x)
 {
     return x;
 }
@@ -118,12 +118,13 @@ void snk_h_top()
     // L16: pr
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_wraps_names_read::_decorated_one>,
-            fn<Any(Any)>>(dynamic_wraps_names_read::_decorated_one,
+            fn<Int(Int)>>(dynamic_wraps_names_read::_decorated_one,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"one", ps, 1}; return &info; }(),
-            [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
+            [](const fn<Int(Int)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+            return py::box(f(a0_)); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
     Any pr_1 = dynamic_wraps_names_read::pr(tmp_1);  SNK_KEEP(pr_1); SNK_CHECK(16);
     dynamic_wraps_names_read::one = py::stored_global<Any>(pr_1);  SNK_CHECK(16);
     // L18: print(one(1), C.__name__, type(one(2)).__name__, log.__name__, [c.__name__ for c in (C,

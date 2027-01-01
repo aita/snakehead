@@ -3,12 +3,12 @@ module dynamic_class_called (dynamic_class_called.py)
 imports copy gc
 def churn(n: int) -> int: may raise KeyboardInterrupt, ValueError, RecursionError; may allocate
 class N: heap
-  field n: Any
-  def __init__(n: Any) -> None: noalloc; escapes n
-  def m() -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Failed, Quiet, KeyboardInterrupt; may allocate
+  field n: int
+  def __init__(n: Any) -> None: may raise TypeError, AttributeError; noalloc; escapes n
+  def m() -> int: may raise TypeError, AttributeError, RecursionError, KeyboardInterrupt; may allocate
 class K: heap
   field x: Any
-  def __init__(x: N | None) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Failed, Quiet, KeyboardInterrupt; may allocate; escapes x
+  def __init__(x: N | None) -> None: may raise TypeError, AttributeError, RecursionError, KeyboardInterrupt; may allocate; escapes x
 class Late: heap
   field x: Any
   def __init__(x: int, _dyn_more: tuple[Any, ...], key: Any) -> None: may raise KeyboardInterrupt, ValueError, RecursionError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, copy.Error, Failed, Quiet; may allocate; escapes x, _dyn_more, key
@@ -39,7 +39,7 @@ class Stored: heap
   def __init__(x: Any) -> None: may raise KeyboardInterrupt, ValueError, RecursionError; may allocate; escapes x
   def __copy__() -> Stored: may raise KeyboardInterrupt, ValueError, RecursionError, TypeError; may allocate
   def __deepcopy__(memo: Any) -> Stored: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Failed, Quiet, KeyboardInterrupt, BaseException; may allocate; escapes memo
-def main() -> None: may raise UnicodeEncodeError, NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, copy.Error, Failed, Quiet, KeyboardInterrupt, BaseException; may allocate
-def $init() -> None: may raise UnicodeEncodeError, NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, copy.Error, Failed, Quiet, KeyboardInterrupt, BaseException; may allocate
-def $start() -> None: may raise UnicodeEncodeError, NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, copy.Error, Failed, Quiet, KeyboardInterrupt, BaseException; may allocate
-cpp-interface 5e6e9e029e050ea94062ec9d92c7e383
+def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Failed, Quiet, KeyboardInterrupt, UnicodeEncodeError, BaseException; may allocate
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Failed, Quiet, KeyboardInterrupt, UnicodeEncodeError, BaseException; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Failed, Quiet, KeyboardInterrupt, UnicodeEncodeError, BaseException; may allocate
+cpp-interface 4273d38c3520b45c6109e48648cd30b4

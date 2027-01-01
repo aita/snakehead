@@ -78,7 +78,7 @@ struct Below : Point {
 struct Counted : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any n{};
+    Int n{};
     Any dyn_attrs_{};
 
     SNK_SMALL void init_(Any n);
@@ -96,7 +96,7 @@ inline bool key_equal(Counted* a, Counted* b) { return py::py_eq(a, b); }
 struct Key : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any n{};
+    Int n{};
     Any dyn_attrs_{};
 
     // L30: def __init__(self, n):

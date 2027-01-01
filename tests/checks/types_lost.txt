@@ -1,13 +1,3 @@
 0 programs lose every type
-11 programs whose types are not followed from place to place
-dynamic_argparse_changed: argparse is given an object to write the values to, or an action of its own
-dynamic_enum_set_member: setattr() of a name that is computed, on a class
-dynamic_flow_namespace_by_name: argparse is given an object to write the values to, or an action of its own
+1 programs whose types are not followed from place to place
 vm_attribute_reader: the program is not seen whole
-vm_dynamic_getattribute: __getattribute__
-vm_dynamic_locals: locals, which names what an object or a module has
-vm_dynamic_setattr_below: __setattr__
-vm_dynamic_setattr_forms: __setattr__
-vm_dynamic_setattr_kinds: __setattr__
-vm_dynamic_setattr_targets: __setattr__
-vm_dynamic_stored_computed_std: argparse is given an object to write the values to, or an action of its own
