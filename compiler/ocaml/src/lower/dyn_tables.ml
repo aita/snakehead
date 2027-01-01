@@ -241,8 +241,11 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
                 | _ -> None in
               entry n msig.ret (match default_of (Some v) with Some x -> Some x | None -> held v)
             | _ -> entry n TNone None) c.moved
-        (* (a class with __slots__ has that name, and a descriptor for each: refused) *)
-        @ List.map (fun n -> entry n TNone None) (Semantic.Decl.slot_names c) in
+        (* (a class with __slots__ has that name, and a descriptor for each: refused, of the class; an object comes here where it has no
+           value for the slot yet) *)
+        @ List.map (fun n ->
+            Printf.sprintf "    {%s, [](snakehead::Object* o) -> snakehead::Any { if (o != nullptr) return snakehead::dyn::attribute_error(snakehead::box(o), %s), snakehead::Any(); return %s, snakehead::Any(); }, nullptr}," (c_string n) (c_string n)
+              (not_yet (Printf.sprintf "reading '%s' of the class '%s'" n (Syntax.Nested.own_name c.cname)))) (Semantic.Decl.slot_names c) in
     (* what the class itself has of a dataclass's defaults: an object finds its field first *)
     let defaults = if purpose <> Dynamic_code || Semantic.Stdmods.is_std_module c.cmod || not c.dataclass || is_namedtuple c then [] else
         List.filter_map (fun (f : field) -> match (f.fdefault, Hir.computed_default f) with
