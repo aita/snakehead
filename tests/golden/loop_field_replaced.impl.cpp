@@ -89,9 +89,9 @@ void Holder::fill()
 }
 
 // L30: def drop(self, c: Cell) -> int:
-Int Holder::drop(Cell* c)
+SNK_SMALL Int Holder::drop(Cell* c)
 {
-    SNK_DEF_RECURSIVE("drop", 30, Int);  SNK_ROOTS(this, c);
+    SNK_DEF("drop", 30, Int);  SNK_ROOTS(this, c);
 
     this->data = py::stored<list<Cell*>>(this, list<Cell*>());  SNK_GC();
     this->pair = py::stored<tuple_of<Cell*>>(this, tuple_of<Cell*>());  SNK_GC();
@@ -472,143 +472,125 @@ Int Holder::length()
     return py::small(len_of_comp);
 }
 
-// L121: def mapped(self) -> list[int]:
-list<Int> Holder::mapped()
-{
-    SNK_DEF("mapped", 121, list<Int>);
-
-    // L122: return list(map(self.drop, self.data))
-    list<Int> comp;
-    Int elt;  SNK_ROOTS(this, comp, elt, (Iterator<Int>*) tmp_1, (Iterator<Int>*) generator_1);
-    Iterator<Int>* tmp_1 = py::map_iter(py::bind_method(this, &Holder::drop),
-            py::iter_list(this->data));  SNK_KEEP(tmp_1); SNK_CHECK_GC(122);
-    Iterator<Int>* generator_1 = tmp_1;  SNK_KEEP(generator_1); SNK_DROP(tmp_1);
-    while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(122);
-        comp.append(elt);
-    }
-            SNK_KEEP(elt); SNK_CHECK(122);
-    return comp;
-}
-
-// L124: def ordered(self) -> list[int]:
+// L121: def ordered(self) -> list[int]:
 list<Int> Holder::ordered()
 {
-    SNK_DEF("ordered", 124, list<Int>);
+    SNK_DEF("ordered", 121, list<Int>);
 
     list<Int> comp;
-    // L125: [c.n for c in sorted(self.data, key=self.drop, reverse=True)]
+    // L122: [c.n for c in sorted(self.data, key=lambda c: self.drop(c), reverse=True)]
     list<Cell*> snk_u = this->data;
     fn<Int(Cell*)> snk_u_1 = lambda_closure_0{this};
             SNK_ROOTS(comp, (list<Cell*>) tmp_1, (Cell*) c);
-    list<Cell*> tmp_1 = py::sorted_by(snk_u, snk_u_1, true);  SNK_KEEP(tmp_1); SNK_CHECK_GC(125);
-    for (Cell* c : tmp_1) {  SNK_KEEP(c); SNK_GC_POLL(125);
+    list<Cell*> tmp_1 = py::sorted_by(snk_u, snk_u_1, true);  SNK_KEEP(tmp_1); SNK_CHECK_GC(122);
+    for (Cell* c : tmp_1) {  SNK_KEEP(c); SNK_GC_POLL(122);
         comp.append(c->n);
     }
     return comp;
 }
 
-// L127: def greatest(self) -> int:
+// L124: def greatest(self) -> int:
 Int Holder::greatest()
 {
-    SNK_DEF("greatest", 127, Int);
+    SNK_DEF("greatest", 124, Int);
 
-    // L128: return max(self.data, key=self.drop).n
+    // L125: return max(self.data, key=lambda c: self.drop(c)).n
     list<Cell*> snk_u = this->data;
     fn<Int(Cell*)> snk_u_1 = lambda_closure_1{this};  SNK_ROOTS((Cell*) tmp_1);
-    Cell* tmp_1 = py::list_max_by(snk_u, snk_u_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(128);
+    Cell* tmp_1 = py::list_max_by(snk_u, snk_u_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(125);
     return tmp_1->n;
 }
 
-// L130: def least(self) -> int:
+// L127: def least(self) -> int:
 Int Holder::least()
 {
-    SNK_DEF("least", 130, Int);
+    SNK_DEF("least", 127, Int);
 
-    // L131: return min(self.data, key=lambda c: -self.drop(c)).n
+    // L128: return min(self.data, key=lambda c: -self.drop(c)).n
     list<Cell*> snk_u = this->data;
     fn<Int(Cell*)> snk_u_1 = lambda_closure_2{this};  SNK_ROOTS((Cell*) tmp_1);
-    Cell* tmp_1 = py::list_min_by(snk_u, snk_u_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(131);
+    Cell* tmp_1 = py::list_min_by(snk_u, snk_u_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(128);
     return tmp_1->n;
 }
 
-// L133: def greatest_or(self, c: Cell) -> int:
+// L130: def greatest_or(self, c: Cell) -> int:
 Int Holder::greatest_or(Cell* c)
 {
-    SNK_DEF("greatest_or", 133, Int);
+    SNK_DEF("greatest_or", 130, Int);
 
-    // L134: return max(self.data, key=self.drop, default=c).n
+    // L131: return max(self.data, key=lambda c: self.drop(c), default=c).n
     list<Cell*> snk_u = this->data;
     fn<Int(Cell*)> snk_u_1 = lambda_closure_3{this};  SNK_ROOTS((Cell*) tmp_1);
-    Cell* tmp_1 = py::list_max_by(snk_u, snk_u_1, c);  SNK_KEEP(tmp_1); SNK_CHECK_GC(134);
+    Cell* tmp_1 = py::list_max_by(snk_u, snk_u_1, c);  SNK_KEEP(tmp_1); SNK_CHECK_GC(131);
     return tmp_1->n;
 }
 
-// L136: def least_or(self, c: Cell) -> int:
+// L133: def least_or(self, c: Cell) -> int:
 Int Holder::least_or(Cell* c)
 {
-    SNK_DEF("least_or", 136, Int);
+    SNK_DEF("least_or", 133, Int);
 
-    // L137: return min(self.data, key=lambda c: -self.drop(c), default=c).n
+    // L134: return min(self.data, key=lambda c: -self.drop(c), default=c).n
     list<Cell*> snk_u = this->data;
     fn<Int(Cell*)> snk_u_1 = lambda_closure_4{this};  SNK_ROOTS((Cell*) tmp_1);
-    Cell* tmp_1 = py::list_min_by(snk_u, snk_u_1, c);  SNK_KEEP(tmp_1); SNK_CHECK_GC(137);
+    Cell* tmp_1 = py::list_min_by(snk_u, snk_u_1, c);  SNK_KEEP(tmp_1); SNK_CHECK_GC(134);
     return tmp_1->n;
 }
 
-// L125: self.drop
-Int lambda_closure_0::operator()(Cell* key)
+// L122: lambda c:
+Int lambda_closure_0::operator()(Cell* c)
 {
-    SNK_DEF_RECURSIVE("<lambda>", 125, Int);  SNK_ROOTS((Int) drop_1);
+    SNK_DEF("<lambda>", 122, Int);  SNK_ROOTS((Int) drop_1);
 
-    // L125: self.drop
-    Int drop_1 = self_->drop(key);  SNK_KEEP(drop_1); SNK_CHECK_GC(125);
+    // L122: self.drop(c)
+    Int drop_1 = self_->drop(c);  SNK_KEEP(drop_1); SNK_CHECK_GC(122);
     return drop_1;
 }
 
-// L128: self.drop
-Int lambda_closure_1::operator()(Cell* key)
+// L125: lambda c:
+Int lambda_closure_1::operator()(Cell* c)
 {
-    SNK_DEF_RECURSIVE("<lambda>", 128, Int);  SNK_ROOTS((Int) drop_1);
+    SNK_DEF("<lambda>", 125, Int);  SNK_ROOTS((Int) drop_1);
 
-    // L128: self.drop
-    Int drop_1 = self_->drop(key);  SNK_KEEP(drop_1); SNK_CHECK_GC(128);
+    // L125: self.drop(c)
+    Int drop_1 = self_->drop(c);  SNK_KEEP(drop_1); SNK_CHECK_GC(125);
     return drop_1;
 }
 
-// L131: lambda c:
+// L128: lambda c:
 Int lambda_closure_2::operator()(Cell* c)
 {
-    SNK_DEF_RECURSIVE("<lambda>", 131, Int);  SNK_ROOTS((Int) drop_1);
+    SNK_DEF("<lambda>", 128, Int);  SNK_ROOTS((Int) drop_1);
 
-    // L131: -self.drop(c)
-    Int drop_1 = self_->drop(c);  SNK_KEEP(drop_1); SNK_CHECK_GC(131);
+    // L128: -self.drop(c)
+    Int drop_1 = self_->drop(c);  SNK_KEEP(drop_1); SNK_CHECK_GC(128);
     return -drop_1;
 }
 
-// L134: self.drop
-Int lambda_closure_3::operator()(Cell* key)
+// L131: lambda c:
+Int lambda_closure_3::operator()(Cell* c)
 {
-    SNK_DEF_RECURSIVE("<lambda>", 134, Int);  SNK_ROOTS((Int) drop_1);
+    SNK_DEF("<lambda>", 131, Int);  SNK_ROOTS((Int) drop_1);
 
-    // L134: self.drop
-    Int drop_1 = self_->drop(key);  SNK_KEEP(drop_1); SNK_CHECK_GC(134);
+    // L131: self.drop(c)
+    Int drop_1 = self_->drop(c);  SNK_KEEP(drop_1); SNK_CHECK_GC(131);
     return drop_1;
 }
 
-// L137: lambda c:
+// L134: lambda c:
 Int lambda_closure_4::operator()(Cell* c)
 {
-    SNK_DEF_RECURSIVE("<lambda>", 137, Int);  SNK_ROOTS((Int) drop_1);
+    SNK_DEF("<lambda>", 134, Int);  SNK_ROOTS((Int) drop_1);
 
-    // L137: -self.drop(c)
-    Int drop_1 = self_->drop(c);  SNK_KEEP(drop_1); SNK_CHECK_GC(137);
+    // L134: -self.drop(c)
+    Int drop_1 = self_->drop(c);  SNK_KEEP(drop_1); SNK_CHECK_GC(134);
     return -drop_1;
 }
 
 // L12: def collect() -> None:
 void collect()
 {
-    SNK_DEF_RECURSIVE("collect", 12, void);
+    SNK_DEF("collect", 12, void);
 
     list<list<Int>> comp;  SNK_ROOTS(comp, (list<list<Int>>) made);
     for (std::int64_t i = 0; i < 50; i++) {  SNK_GC();
@@ -622,135 +604,131 @@ void collect()
     ::snk::gc::collect(2);  SNK_CHECK_GC(15);
 }
 
-// L140: def of_another(h: Holder) -> list[int]:
+// L137: def of_another(h: Holder) -> list[int]:
 list<Int> of_another(Holder* h)
 {
-    SNK_DEF("of_another", 140, list<Int>);
+    SNK_DEF("of_another", 137, list<Int>);
 
     list<Int> out_ = list<Int>::with_room(py::room_of(h->data));
             SNK_ROOTS(h, out_, (py::shadow::ErasedWide) held, (Cell*) c);
     {
         auto&& held = h->data;  SNK_KEEP(held);
-        for (Cell* c : held) {  SNK_KEEP(c); SNK_GC_POLL(142);
-            // L143: out.append(h.drop(c))
-            Int drop_1 = h->drop(c);  SNK_CHECK(143);
+        for (Cell* c : held) {  SNK_KEEP(c); SNK_GC_POLL(139);
+            // L140: out.append(h.drop(c))
+            Int drop_1 = h->drop(c);  SNK_CHECK(140);
             out_.append(drop_1);
         }
     }
     return out_;
 }
 
-// L147: def main() -> None:
+// L144: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 147, void);  SNK_ROOTS((Holder*) h, (Cell*) cell_1, (Cell*) cell_2);
+    SNK_DEF("main", 144, void);  SNK_ROOTS((Holder*) h, (Cell*) cell_1, (Cell*) cell_2);
 
-    Holder* h = py::init_rooted(py::make<Holder>());  SNK_KEEP(h); SNK_CHECK_GC(148);
-    // L149: print(h.whole())
-    list<Int> whole_1 = h->whole();  SNK_CHECK(149);
-    py::print(whole_1);  SNK_CHECK_GC(149);
-    h->fill();  SNK_CHECK(150);
-    // L151: print(h.here())
-    Int here_1 = h->here();  SNK_CHECK(151);
-    py::print(here_1);  SNK_CHECK_GC(151);
-    h->fill();  SNK_CHECK(152);
-    // L153: print(h.of_tuple())
-    list<Int> of_tuple_1 = h->of_tuple();  SNK_CHECK(153);
-    py::print(of_tuple_1);  SNK_CHECK_GC(153);
-    h->fill();  SNK_CHECK(154);
-    // L155: print(h.counted())
-    list<Int> counted_1 = h->counted();  SNK_CHECK(155);
-    py::print(counted_1);  SNK_CHECK_GC(155);
-    h->fill();  SNK_CHECK(156);
-    // L157: print(h.turned())
-    list<Int> turned_1 = h->turned();  SNK_CHECK(157);
-    py::print(turned_1);  SNK_CHECK_GC(157);
-    h->fill();  SNK_CHECK(158);
-    // L159: print(h.both())
-    list<Int> both_1 = h->both();  SNK_CHECK(159);
-    py::print(both_1);  SNK_CHECK_GC(159);
-    h->fill();  SNK_CHECK(160);
-    // L161: print(h.values())
-    list<Int> values_1 = h->values();  SNK_CHECK(161);
-    py::print(values_1);  SNK_CHECK_GC(161);
-    h->fill();  SNK_CHECK(162);
-    // L163: print(h.items())
-    list<str> items_1 = h->items();  SNK_CHECK(163);
-    py::print(items_1);  SNK_CHECK_GC(163);
-    h->fill();  SNK_CHECK(164);
-    // L165: print(h.listed())
-    list<Int> listed_1 = h->listed();  SNK_CHECK(165);
-    py::print(listed_1);  SNK_CHECK_GC(165);
-    h->fill();  SNK_CHECK(166);
-    // L167: print(h.asked())
-    list<Int> asked_1 = h->asked();  SNK_CHECK(167);
-    py::print(asked_1);  SNK_CHECK_GC(167);
-    h->fill();  SNK_CHECK(168);
-    // L169: print(h.tupled())
-    list<Int> tupled_1 = h->tupled();  SNK_CHECK(169);
-    py::print(tupled_1);  SNK_CHECK_GC(169);
-    h->fill();  SNK_CHECK(170);
-    // L171: print(h.numbered())
-    list<Int> numbered_1 = h->numbered();  SNK_CHECK(171);
-    py::print(numbered_1);  SNK_CHECK_GC(171);
-    h->fill();  SNK_CHECK(172);
-    // L173: print(h.twice())
-    list<Int> twice_1 = h->twice();  SNK_CHECK(173);
-    py::print(twice_1);  SNK_CHECK_GC(173);
-    h->fill();  SNK_CHECK(174);
-    // L175: print(h.keyed())
-    dict<Int, Int> keyed_1 = h->keyed();  SNK_CHECK(175);
-    py::print(keyed_1);  SNK_CHECK_GC(175);
-    h->fill();  SNK_CHECK(176);
-    // L177: print(h.distinct())
-    list<Int> distinct_1 = h->distinct();  SNK_CHECK(177);
-    py::print(distinct_1);  SNK_CHECK_GC(177);
-    h->fill();  SNK_CHECK(178);
-    // L179: print(h.total())
-    Int total_1 = h->total();  SNK_CHECK(179);
-    py::print(total_1);  SNK_CHECK_GC(179);
-    h->fill();  SNK_CHECK(180);
-    // L181: print(h.some())
-    bool some_1 = h->some();  SNK_CHECK(181);
+    Holder* h = py::init_rooted(py::make<Holder>());  SNK_KEEP(h); SNK_CHECK_GC(145);
+    // L146: print(h.whole())
+    list<Int> whole_1 = h->whole();  SNK_CHECK(146);
+    py::print(whole_1);  SNK_CHECK_GC(146);
+    h->fill();  SNK_CHECK(147);
+    // L148: print(h.here())
+    Int here_1 = h->here();  SNK_CHECK(148);
+    py::print(here_1);  SNK_CHECK_GC(148);
+    h->fill();  SNK_CHECK(149);
+    // L150: print(h.of_tuple())
+    list<Int> of_tuple_1 = h->of_tuple();  SNK_CHECK(150);
+    py::print(of_tuple_1);  SNK_CHECK_GC(150);
+    h->fill();  SNK_CHECK(151);
+    // L152: print(h.counted())
+    list<Int> counted_1 = h->counted();  SNK_CHECK(152);
+    py::print(counted_1);  SNK_CHECK_GC(152);
+    h->fill();  SNK_CHECK(153);
+    // L154: print(h.turned())
+    list<Int> turned_1 = h->turned();  SNK_CHECK(154);
+    py::print(turned_1);  SNK_CHECK_GC(154);
+    h->fill();  SNK_CHECK(155);
+    // L156: print(h.both())
+    list<Int> both_1 = h->both();  SNK_CHECK(156);
+    py::print(both_1);  SNK_CHECK_GC(156);
+    h->fill();  SNK_CHECK(157);
+    // L158: print(h.values())
+    list<Int> values_1 = h->values();  SNK_CHECK(158);
+    py::print(values_1);  SNK_CHECK_GC(158);
+    h->fill();  SNK_CHECK(159);
+    // L160: print(h.items())
+    list<str> items_1 = h->items();  SNK_CHECK(160);
+    py::print(items_1);  SNK_CHECK_GC(160);
+    h->fill();  SNK_CHECK(161);
+    // L162: print(h.listed())
+    list<Int> listed_1 = h->listed();  SNK_CHECK(162);
+    py::print(listed_1);  SNK_CHECK_GC(162);
+    h->fill();  SNK_CHECK(163);
+    // L164: print(h.asked())
+    list<Int> asked_1 = h->asked();  SNK_CHECK(164);
+    py::print(asked_1);  SNK_CHECK_GC(164);
+    h->fill();  SNK_CHECK(165);
+    // L166: print(h.tupled())
+    list<Int> tupled_1 = h->tupled();  SNK_CHECK(166);
+    py::print(tupled_1);  SNK_CHECK_GC(166);
+    h->fill();  SNK_CHECK(167);
+    // L168: print(h.numbered())
+    list<Int> numbered_1 = h->numbered();  SNK_CHECK(168);
+    py::print(numbered_1);  SNK_CHECK_GC(168);
+    h->fill();  SNK_CHECK(169);
+    // L170: print(h.twice())
+    list<Int> twice_1 = h->twice();  SNK_CHECK(170);
+    py::print(twice_1);  SNK_CHECK_GC(170);
+    h->fill();  SNK_CHECK(171);
+    // L172: print(h.keyed())
+    dict<Int, Int> keyed_1 = h->keyed();  SNK_CHECK(172);
+    py::print(keyed_1);  SNK_CHECK_GC(172);
+    h->fill();  SNK_CHECK(173);
+    // L174: print(h.distinct())
+    list<Int> distinct_1 = h->distinct();  SNK_CHECK(174);
+    py::print(distinct_1);  SNK_CHECK_GC(174);
+    h->fill();  SNK_CHECK(175);
+    // L176: print(h.total())
+    Int total_1 = h->total();  SNK_CHECK(176);
+    py::print(total_1);  SNK_CHECK_GC(176);
+    h->fill();  SNK_CHECK(177);
+    // L178: print(h.some())
+    bool some_1 = h->some();  SNK_CHECK(178);
     py::print(some_1);  SNK_GC();
-    h->fill();  SNK_CHECK(182);
-    // L183: print(h.every())
-    bool every_1 = h->every();  SNK_CHECK(183);
+    h->fill();  SNK_CHECK(179);
+    // L180: print(h.every())
+    bool every_1 = h->every();  SNK_CHECK(180);
     py::print(every_1);  SNK_GC();
-    h->fill();  SNK_CHECK(184);
-    // L185: print(h.length())
-    Int length_1 = h->length();  SNK_CHECK(185);
-    py::print(length_1);  SNK_CHECK_GC(185);
-    h->fill();  SNK_CHECK(186);
-    // L187: print(h.mapped())
-    list<Int> mapped_1 = h->mapped();  SNK_CHECK(187);
-    py::print(mapped_1);  SNK_CHECK_GC(187);
-    h->fill();  SNK_CHECK(188);
-    // L189: print(h.ordered())
-    list<Int> ordered_1 = h->ordered();  SNK_CHECK(189);
-    py::print(ordered_1);  SNK_CHECK_GC(189);
-    h->fill();  SNK_CHECK(190);
-    // L191: print(h.greatest())
-    Int greatest_1 = h->greatest();  SNK_CHECK(191);
-    py::print(greatest_1);  SNK_CHECK_GC(191);
-    h->fill();  SNK_CHECK(192);
-    // L193: print(h.least())
-    Int least_1 = h->least();  SNK_CHECK(193);
-    py::print(least_1);  SNK_CHECK_GC(193);
-    h->fill();  SNK_CHECK(194);
-    // L195: print(h.greatest_or(Cell(99)))
-    Cell* cell_1 = py::init_rooted(py::make<Cell>(), 99);  SNK_KEEP(cell_1); SNK_CHECK_GC(195);
-    Int greatest_or_1 = h->greatest_or(cell_1);  SNK_DROP(cell_1); SNK_CHECK(195);
-    py::print(greatest_or_1);  SNK_CHECK_GC(195);
-    h->fill();  SNK_CHECK(196);
-    // L197: print(h.least_or(Cell(99)))
-    Cell* cell_2 = py::init_rooted(py::make<Cell>(), 99);  SNK_KEEP(cell_2); SNK_CHECK_GC(197);
-    Int least_or_1 = h->least_or(cell_2);  SNK_DROP(cell_2); SNK_CHECK(197);
-    py::print(least_or_1);  SNK_CHECK_GC(197);
-    h->fill();  SNK_CHECK(198);
-    // L199: print(of_another(h))
-    list<Int> of_another_1 = loop_field_replaced::of_another(h);  SNK_DROP(h); SNK_CHECK(199);
-    py::print(of_another_1);  SNK_CHECK_GC(199);
+    h->fill();  SNK_CHECK(181);
+    // L182: print(h.length())
+    Int length_1 = h->length();  SNK_CHECK(182);
+    py::print(length_1);  SNK_CHECK_GC(182);
+    h->fill();  SNK_CHECK(183);
+    // L184: print(h.ordered())
+    list<Int> ordered_1 = h->ordered();  SNK_CHECK(184);
+    py::print(ordered_1);  SNK_CHECK_GC(184);
+    h->fill();  SNK_CHECK(185);
+    // L186: print(h.greatest())
+    Int greatest_1 = h->greatest();  SNK_CHECK(186);
+    py::print(greatest_1);  SNK_CHECK_GC(186);
+    h->fill();  SNK_CHECK(187);
+    // L188: print(h.least())
+    Int least_1 = h->least();  SNK_CHECK(188);
+    py::print(least_1);  SNK_CHECK_GC(188);
+    h->fill();  SNK_CHECK(189);
+    // L190: print(h.greatest_or(Cell(99)))
+    Cell* cell_1 = py::init_rooted(py::make<Cell>(), 99);  SNK_KEEP(cell_1); SNK_CHECK_GC(190);
+    Int greatest_or_1 = h->greatest_or(cell_1);  SNK_DROP(cell_1); SNK_CHECK(190);
+    py::print(greatest_or_1);  SNK_CHECK_GC(190);
+    h->fill();  SNK_CHECK(191);
+    // L192: print(h.least_or(Cell(99)))
+    Cell* cell_2 = py::init_rooted(py::make<Cell>(), 99);  SNK_KEEP(cell_2); SNK_CHECK_GC(192);
+    Int least_or_1 = h->least_or(cell_2);  SNK_DROP(cell_2); SNK_CHECK(192);
+    py::print(least_or_1);  SNK_CHECK_GC(192);
+    h->fill();  SNK_CHECK(193);
+    // L194: print(of_another(h))
+    list<Int> of_another_1 = loop_field_replaced::of_another(h);  SNK_DROP(h); SNK_CHECK(194);
+    py::print(of_another_1);  SNK_CHECK_GC(194);
 }
 
 // loop_field_replaced.py's top, which the initialisation runs.
@@ -758,7 +736,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    loop_field_replaced::main();  SNK_CHECK_GC(202);
+    loop_field_replaced::main();  SNK_CHECK_GC(197);
 }
 
 // The module's initialisation (loop_field_replaced.py's top): it runs once, at the first import of

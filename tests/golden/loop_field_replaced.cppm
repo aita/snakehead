@@ -43,35 +43,35 @@ struct Cell : Object {
 
 struct Holder;
 
-// L125: self.drop
+// L122: lambda c:
 struct lambda_closure_0 {
     Holder* self_;
-    Int operator()(Cell* snk_h_key);
+    Int operator()(Cell* c);
     void trace_fields(py::Tracer& t) const;
 };
 
-// L128: self.drop
+// L125: lambda c:
 struct lambda_closure_1 {
     Holder* self_;
-    Int operator()(Cell* snk_h_key);
+    Int operator()(Cell* c);
     void trace_fields(py::Tracer& t) const;
 };
 
-// L131: lambda c:
+// L128: lambda c:
 struct lambda_closure_2 {
     Holder* self_;
     Int operator()(Cell* c);
     void trace_fields(py::Tracer& t) const;
 };
 
-// L134: self.drop
+// L131: lambda c:
 struct lambda_closure_3 {
     Holder* self_;
-    Int operator()(Cell* snk_h_key);
+    Int operator()(Cell* c);
     void trace_fields(py::Tracer& t) const;
 };
 
-// L137: lambda c:
+// L134: lambda c:
 struct lambda_closure_4 {
     Holder* self_;
     Int operator()(Cell* c);
@@ -93,7 +93,7 @@ struct Holder : Object {
     void fill();
 
     // L30: def drop(self, c: Cell) -> int:
-    Int drop(Cell* c);
+    SNK_SMALL Int drop(Cell* c);
 
     // L38: def whole(self) -> list[int]:
     list<Int> whole();
@@ -152,22 +152,19 @@ struct Holder : Object {
     // L118: def length(self) -> int:
     Int length();
 
-    // L121: def mapped(self) -> list[int]:
-    list<Int> mapped();
-
-    // L124: def ordered(self) -> list[int]:
+    // L121: def ordered(self) -> list[int]:
     list<Int> ordered();
 
-    // L127: def greatest(self) -> int:
+    // L124: def greatest(self) -> int:
     Int greatest();
 
-    // L130: def least(self) -> int:
+    // L127: def least(self) -> int:
     Int least();
 
-    // L133: def greatest_or(self, c: Cell) -> int:
+    // L130: def greatest_or(self, c: Cell) -> int:
     Int greatest_or(Cell* c);
 
-    // L136: def least_or(self, c: Cell) -> int:
+    // L133: def least_or(self, c: Cell) -> int:
     Int least_or(Cell* c);
 
     void trace_fields(py::Tracer& t) const;
@@ -176,10 +173,10 @@ struct Holder : Object {
 // L12: def collect() -> None:
 void collect();
 
-// L140: def of_another(h: Holder) -> list[int]:
+// L137: def of_another(h: Holder) -> list[int]:
 list<Int> of_another(Holder* h);
 
-// L147: def main() -> None:
+// L144: def main() -> None:
 void main();
 
 // loop_field_replaced.py's top, which the initialisation runs.

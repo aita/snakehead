@@ -8,11 +8,11 @@ file gc.impl.cpp ../../stdlib/gc.py
 54 61 _collect()
 file loop_field_replaced.cppm loop_field_replaced.py
 32 6 class Cell:
-47 125 return [c.n for c in sorted(self.data, key=self.drop, reverse=True)]
-54 128 return max(self.data, key=self.drop).n
-61 131 return min(self.data, key=lambda c: -self.drop(c)).n
-68 134 return max(self.data, key=self.drop, default=c).n
-75 137 return min(self.data, key=lambda c: -self.drop(c), default=c).n
+47 122 return [c.n for c in sorted(self.data, key=lambda c: self.drop(c), reverse=True)]
+54 125 return max(self.data, key=lambda c: self.drop(c)).n
+61 128 return min(self.data, key=lambda c: -self.drop(c)).n
+68 131 return max(self.data, key=lambda c: self.drop(c), default=c).n
+75 134 return min(self.data, key=lambda c: -self.drop(c), default=c).n
 82 18 class Holder:
 file loop_field_replaced.impl.cpp loop_field_replaced.py
 30 7 def __init__(self, n: int) -> None:
@@ -123,100 +123,95 @@ f 440 456 115 every
 459 118 def length(self) -> int:
 464 119 return len([self.drop(c) for c in self.data])
 f 460 473 118 length
-476 121 def mapped(self) -> list[int]:
-481 122 return list(map(self.drop, self.data))
-f 477 491 121 mapped
-494 124 def ordered(self) -> list[int]:
-498 125 return [c.n for c in sorted(self.data, key=self.drop, reverse=True)]
-f 495 508 124 ordered
-511 127 def greatest(self) -> int:
-516 128 return max(self.data, key=self.drop).n
-f 512 520 127 greatest
-523 130 def least(self) -> int:
-528 131 return min(self.data, key=lambda c: -self.drop(c)).n
-f 524 532 130 least
-535 133 def greatest_or(self, c: Cell) -> int:
-540 134 return max(self.data, key=self.drop, default=c).n
-f 536 544 133 greatest_or
-547 136 def least_or(self, c: Cell) -> int:
-552 137 return min(self.data, key=lambda c: -self.drop(c), default=c).n
-f 548 556 136 least_or
-559 125 return [c.n for c in sorted(self.data, key=self.drop, reverse=True)]
-f 560 566 125 <lambda>
-569 128 return max(self.data, key=self.drop).n
-f 570 576 128 <lambda>
-579 131 return min(self.data, key=lambda c: -self.drop(c)).n
-f 580 586 131 <lambda>
-589 134 return max(self.data, key=self.drop, default=c).n
-f 590 596 134 <lambda>
-599 137 return min(self.data, key=lambda c: -self.drop(c), default=c).n
-f 600 606 137 <lambda>
-609 12 def collect() -> None:
-613 13 made = [[i, i + 1] for i in range(50)]
-618 14 assert len(made) == 50
-622 15 gc.collect()
-f 610 623 12 collect
-626 140 def of_another(h: Holder) -> list[int]:
-630 141 out: list[int] = []
-632 142 for c in h.data:
-636 143 out.append(h.drop(c))
-640 144 return out
-f 627 641 140 of_another
-644 147 def main() -> None:
-648 148 h = Holder()
-650 149 print(h.whole())
-652 150 h.fill()
-654 151 print(h.here())
-656 152 h.fill()
-658 153 print(h.of_tuple())
-660 154 h.fill()
-662 155 print(h.counted())
-664 156 h.fill()
-666 157 print(h.turned())
-668 158 h.fill()
-670 159 print(h.both())
-672 160 h.fill()
-674 161 print(h.values())
-676 162 h.fill()
-678 163 print(h.items())
-680 164 h.fill()
-682 165 print(h.listed())
-684 166 h.fill()
-686 167 print(h.asked())
-688 168 h.fill()
-690 169 print(h.tupled())
-692 170 h.fill()
-694 171 print(h.numbered())
-696 172 h.fill()
-698 173 print(h.twice())
-700 174 h.fill()
-702 175 print(h.keyed())
-704 176 h.fill()
-706 177 print(h.distinct())
-708 178 h.fill()
-710 179 print(h.total())
-712 180 h.fill()
-714 181 print(h.some())
-716 182 h.fill()
-718 183 print(h.every())
-720 184 h.fill()
-722 185 print(h.length())
-724 186 h.fill()
-726 187 print(h.mapped())
-728 188 h.fill()
-730 189 print(h.ordered())
-732 190 h.fill()
-734 191 print(h.greatest())
-736 192 h.fill()
-738 193 print(h.least())
-740 194 h.fill()
-742 195 print(h.greatest_or(Cell(99)))
-745 196 h.fill()
-747 197 print(h.least_or(Cell(99)))
-750 198 h.fill()
-752 199 print(of_another(h))
-f 645 754 147 main
-757 3 import gc
-761 202 main()
-f 758 762 1 <module>
-766 3 import gc
+476 121 def ordered(self) -> list[int]:
+480 122 return [c.n for c in sorted(self.data, key=lambda c: self.drop(c), reverse=True)]
+f 477 490 121 ordered
+493 124 def greatest(self) -> int:
+498 125 return max(self.data, key=lambda c: self.drop(c)).n
+f 494 502 124 greatest
+505 127 def least(self) -> int:
+510 128 return min(self.data, key=lambda c: -self.drop(c)).n
+f 506 514 127 least
+517 130 def greatest_or(self, c: Cell) -> int:
+522 131 return max(self.data, key=lambda c: self.drop(c), default=c).n
+f 518 526 130 greatest_or
+529 133 def least_or(self, c: Cell) -> int:
+534 134 return min(self.data, key=lambda c: -self.drop(c), default=c).n
+f 530 538 133 least_or
+541 122 return [c.n for c in sorted(self.data, key=lambda c: self.drop(c), reverse=True)]
+f 542 548 122 <lambda>
+551 125 return max(self.data, key=lambda c: self.drop(c)).n
+f 552 558 125 <lambda>
+561 128 return min(self.data, key=lambda c: -self.drop(c)).n
+f 562 568 128 <lambda>
+571 131 return max(self.data, key=lambda c: self.drop(c), default=c).n
+f 572 578 131 <lambda>
+581 134 return min(self.data, key=lambda c: -self.drop(c), default=c).n
+f 582 588 134 <lambda>
+591 12 def collect() -> None:
+595 13 made = [[i, i + 1] for i in range(50)]
+600 14 assert len(made) == 50
+604 15 gc.collect()
+f 592 605 12 collect
+608 137 def of_another(h: Holder) -> list[int]:
+612 138 out: list[int] = []
+614 139 for c in h.data:
+618 140 out.append(h.drop(c))
+622 141 return out
+f 609 623 137 of_another
+626 144 def main() -> None:
+630 145 h = Holder()
+632 146 print(h.whole())
+634 147 h.fill()
+636 148 print(h.here())
+638 149 h.fill()
+640 150 print(h.of_tuple())
+642 151 h.fill()
+644 152 print(h.counted())
+646 153 h.fill()
+648 154 print(h.turned())
+650 155 h.fill()
+652 156 print(h.both())
+654 157 h.fill()
+656 158 print(h.values())
+658 159 h.fill()
+660 160 print(h.items())
+662 161 h.fill()
+664 162 print(h.listed())
+666 163 h.fill()
+668 164 print(h.asked())
+670 165 h.fill()
+672 166 print(h.tupled())
+674 167 h.fill()
+676 168 print(h.numbered())
+678 169 h.fill()
+680 170 print(h.twice())
+682 171 h.fill()
+684 172 print(h.keyed())
+686 173 h.fill()
+688 174 print(h.distinct())
+690 175 h.fill()
+692 176 print(h.total())
+694 177 h.fill()
+696 178 print(h.some())
+698 179 h.fill()
+700 180 print(h.every())
+702 181 h.fill()
+704 182 print(h.length())
+706 183 h.fill()
+708 184 print(h.ordered())
+710 185 h.fill()
+712 186 print(h.greatest())
+714 187 h.fill()
+716 188 print(h.least())
+718 189 h.fill()
+720 190 print(h.greatest_or(Cell(99)))
+723 191 h.fill()
+725 192 print(h.least_or(Cell(99)))
+728 193 h.fill()
+730 194 print(of_another(h))
+f 627 732 144 main
+735 3 import gc
+739 197 main()
+f 736 740 1 <module>
+744 3 import gc

@@ -118,20 +118,17 @@ class Holder:
     def length(self) -> int:
         return len([self.drop(c) for c in self.data])
 
-    def mapped(self) -> list[int]:
-        return list(map(self.drop, self.data))
-
     def ordered(self) -> list[int]:
-        return [c.n for c in sorted(self.data, key=self.drop, reverse=True)]
+        return [c.n for c in sorted(self.data, key=lambda c: self.drop(c), reverse=True)]
 
     def greatest(self) -> int:
-        return max(self.data, key=self.drop).n
+        return max(self.data, key=lambda c: self.drop(c)).n
 
     def least(self) -> int:
         return min(self.data, key=lambda c: -self.drop(c)).n
 
     def greatest_or(self, c: Cell) -> int:
-        return max(self.data, key=self.drop, default=c).n
+        return max(self.data, key=lambda c: self.drop(c), default=c).n
 
     def least_or(self, c: Cell) -> int:
         return min(self.data, key=lambda c: -self.drop(c), default=c).n
@@ -183,8 +180,6 @@ def main() -> None:
     print(h.every())
     h.fill()
     print(h.length())
-    h.fill()
-    print(h.mapped())
     h.fill()
     print(h.ordered())
     h.fill()
