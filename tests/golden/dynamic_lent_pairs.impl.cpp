@@ -55,8 +55,7 @@ Any Odd::snk_u_ZuZumissing_Zu(Any key)
     py::get_field(this, &Odd::lost, &Odd::fields_set_, 1, "lost").append(key);  SNK_CHECK(34);
     // L35: self.items_.append(9)
     SNK_REQUIRE(py::field_set_ok(this, &Odd::fields_set_, 0, "items_"), 35);
-            SNK_ROOTS(this, (Any) snk_u, (Any) tmp_1, (::snk::_dyn_collections::Counter*) count_1,
-                    (Any) _getitem_1);
+            SNK_ROOTS(this, (Any) snk_u, (Any) tmp_1, (Any) count_1, (Any) tmp_2);
     py::dyn::callmethod(site_append_1,
             py::get_field(this, &Odd::items_, &Odd::fields_set_, 0, "items_"), {py::box(Int(9))});
             SNK_CHECK_GC(35);
@@ -69,15 +68,15 @@ Any Odd::snk_u_ZuZumissing_Zu(Any key)
     SNK_REQUIRE(py::field_set_ok(this, &Odd::fields_set_, 0, "items_"), 37);
     Any tmp_1 = py::dyn::getslice(py::get_field(this, &Odd::items_, &Odd::fields_set_, 0, "items_"),
             Any(), py::box(Int(3)), Any());  SNK_KEEP(tmp_1); SNK_CHECK_GC(37);
-    ::snk::_dyn_collections::Counter* count_1 =
-            dynamic_lent_pairs::count(py::box(
+    Any count_1 = dynamic_lent_pairs::count(
+            py::box(
             list<Any>{tmp_1,
             py::box(list<Any>{py::box(Int(7)), py::box(Int(8)), py::box(Int(7)),
             py::box(Int(8))})}));  SNK_KEEP(count_1); SNK_DROP(tmp_1); SNK_CHECK_GC(37);
-    Any _getitem_1 = count_1->snk_u_ZuZugetitem_Zu(
+    Any tmp_2 = py::dyn::getitem(count_1,
             py::box(std::pair<Any, Any>{py::box(Int(7)), py::box(Int(8))}));
-            SNK_KEEP(_getitem_1); SNK_DROP(count_1); SNK_CHECK_GC(37);
-    return _getitem_1;
+            SNK_KEEP(tmp_2); SNK_DROP(count_1); SNK_CHECK_GC(37);
+    return tmp_2;
 }
 
 // L27: class Odd(dict):
@@ -183,11 +182,11 @@ SNK_SMALL ::snk::_dyn_bases::DictObject* Grows::snk_h_new_1_DictObject_0()
 }
 
 // L9: def count(words):
-::snk::_dyn_collections::Counter* count(Any words)
+Any count(Any words)
 {
-    SNK_DEF("count", 9, ::snk::_dyn_collections::Counter*);
+    SNK_DEF("count", 9, Any);
     SNK_ROOTS(words, (::snk::_dyn_collections::Counter*) stats, (Any) piece, (py::dyn::Loop) loop_1,
-            (Any) pair, (py::dyn::Loop) loop_2, (Any) tmp_2);
+            (Any) pair, (py::dyn::Loop) loop_2, (Any) tmp_2, (Any) tmp_3);
 
     ::snk::_dyn_collections::Counter* stats =
             py::init_rooted(py::make<::snk::_dyn_collections::Counter>(), Any(), dict<str, Any>());
@@ -214,7 +213,9 @@ SNK_SMALL ::snk::_dyn_bases::DictObject* Grows::snk_h_new_1_DictObject_0()
                 SNK_DROP(loop_2, pair); SNK_CHECK(12);
     }
             SNK_DROP(loop_1, piece, words); SNK_CHECK_GC(11);
-    return stats;
+    // L14: return stats
+    Any tmp_3 = py::box(stats);  SNK_KEEP(tmp_3); SNK_DROP(stats); SNK_CHECK_GC(14);
+    return tmp_3;
 }
 
 // L17: def twice(words):
@@ -592,13 +593,11 @@ void snk_h_top()
     // L128: attempt(count, [b"hello", "abcab", [1, 2, 1, 2], (1, 2), [], [5]])
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_lent_pairs::count>,
-            fn<::snk::_dyn_collections::Counter*(Any)>>(dynamic_lent_pairs::count,
+            fn<Any(Any)>>(dynamic_lent_pairs::count,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"words", 0, false}};
             static constexpr py::dyn::FuncInfo info{"count", ps, 1}; return &info; }(),
-            [](
-            const fn<::snk::_dyn_collections::Counter*(
-            Any)>& f, [[maybe_unused]] const Any* a) -> Any { return py::box(f(a[0])); });
+            [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
             SNK_KEEP(tmp_1); SNK_CHECK_GC(128);
     dynamic_lent_pairs::attempt(tmp_1,
             tuple_of<Any>{
@@ -610,13 +609,11 @@ void snk_h_top()
     // L129: attempt(count, [[[], []]])
     Any tmp_2 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_lent_pairs::count>,
-            fn<::snk::_dyn_collections::Counter*(Any)>>(dynamic_lent_pairs::count,
+            fn<Any(Any)>>(dynamic_lent_pairs::count,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"words", 0, false}};
             static constexpr py::dyn::FuncInfo info{"count", ps, 1}; return &info; }(),
-            [](
-            const fn<::snk::_dyn_collections::Counter*(
-            Any)>& f, [[maybe_unused]] const Any* a) -> Any { return py::box(f(a[0])); });
+            [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
             SNK_KEEP(tmp_2); SNK_CHECK_GC(129);
     dynamic_lent_pairs::attempt(tmp_2,
             tuple_of<Any>{
@@ -627,13 +624,11 @@ void snk_h_top()
     // L130: attempt(count, [3])
     Any tmp_3 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_lent_pairs::count>,
-            fn<::snk::_dyn_collections::Counter*(Any)>>(dynamic_lent_pairs::count,
+            fn<Any(Any)>>(dynamic_lent_pairs::count,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"words", 0, false}};
             static constexpr py::dyn::FuncInfo info{"count", ps, 1}; return &info; }(),
-            [](
-            const fn<::snk::_dyn_collections::Counter*(
-            Any)>& f, [[maybe_unused]] const Any* a) -> Any { return py::box(f(a[0])); });
+            [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
             SNK_KEEP(tmp_3); SNK_CHECK_GC(130);
     dynamic_lent_pairs::attempt(tmp_3, tuple_of<Any>{py::box(list<Any>{py::box(Int(3))})});
             SNK_CHECK_GC(130);

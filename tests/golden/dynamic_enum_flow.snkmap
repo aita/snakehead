@@ -716,7 +716,7 @@ file dynamic_enum_flow.cppm dynamic_enum_flow.py
 54 33 Animal = Loud("Animal", "ant bee")
 62 34 Plant = Loud("Plant", names=["oak"])
 94 7 def inner(self, *more):
-109 16 @twice
+105 16 @twice
 file dynamic_enum_flow.impl.cpp dynamic_enum_flow.py
 28 17 def text(self, end="."):
 57 18 return self.value + end
@@ -726,43 +726,43 @@ f 29 60 17 text
 f 64 70 20 plain
 73 29 def shout(self, more=""):
 78 30 return self.name.upper() + more
-f 74 82 29 shout
-84 7 def inner(self, *more):
-91 8 return f(self, *more) * 2
-f 85 100 7 inner
-103 6 def twice(f):
-107 7 def inner(self, *more):
-109 9 return inner
-g 114
-115 9 return inner
-f 104 118 6 twice
-124 16 @twice
-f 125 144 16 text
-g 162
-163 16 @twice
-f 148 167 16 <class>Kind
-174 24 def show(k):
-180 25 return k.text()
-f 175 182 24 show
-185 37 def heard(x):
-191 38 return x.shout("!")
-f 186 195 37 heard
-198 3 import enum
-208 0 
-255 16 @twice
-272 12 class Kind(enum.Enum):
-278 13 A = "a"
-289 14 B = "b"
-303 28 class Loud(enum.Enum):
-310 33 Animal = Loud("Animal", "ant bee")
-383 34 Plant = Loud("Plant", names=["oak"])
-416 41 print(show(Kind.A), Kind("b").text("?"), [k.text() for k in Kind], Kind.B.plain())
-450 42 print(heard(Animal.bee), heard(Plant.oak), Animal["ant"].shout(), [a.shout() for a in Animal])
-f 199 489 1 <module>
-493 3 import enum
-g 576
-577 3 import enum
-g 581
-582 3 import enum
-g 616
-617 3 import enum
+f 74 80 29 shout
+82 7 def inner(self, *more):
+89 8 return f(self, *more) * 2
+f 83 98 7 inner
+101 6 def twice(f):
+105 7 def inner(self, *more):
+107 9 return inner
+g 112
+113 9 return inner
+f 102 116 6 twice
+118 16 @twice
+f 119 138 16 text
+g 156
+157 16 @twice
+f 142 161 16 <class>Kind
+164 24 def show(k):
+170 25 return k.text()
+f 165 173 24 show
+176 37 def heard(x):
+182 38 return x.shout("!")
+f 177 187 37 heard
+190 3 import enum
+200 0 
+247 16 @twice
+264 12 class Kind(enum.Enum):
+270 13 A = "a"
+281 14 B = "b"
+295 28 class Loud(enum.Enum):
+302 33 Animal = Loud("Animal", "ant bee")
+375 34 Plant = Loud("Plant", names=["oak"])
+408 41 print(show(Kind.A), Kind("b").text("?"), [k.text() for k in Kind], Kind.B.plain())
+441 42 print(heard(Animal.bee), heard(Plant.oak), Animal["ant"].shout(), [a.shout() for a in Animal])
+f 191 480 1 <module>
+484 3 import enum
+g 567
+568 3 import enum
+g 572
+573 3 import enum
+g 607
+608 3 import enum

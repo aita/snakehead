@@ -412,14 +412,12 @@ inline constexpr py::TypeTable snk_u_localZpZflocalsZgZpLocal_table_{reflect_poo
 inline Any snk_u_Zudyncls_OuterZd_Inner{};
 inline Any snk_u_Zudyncls_NamedZd_Zufields{};
 inline Any shared{};
-inline Any make{};
-inline bool snk_h_set_make{};
 inline Node* loop{};
 inline Node* chain{};
 inline Int i{};
 inline bool snk_h_set_i{};
-inline Any _dyn_make_134_0{};
-inline bool snk_h_set_Zudyn_make_134_0{};
+inline Any make{};
+inline bool snk_h_set_make{};
 
 }  // namespace snk::dynamic_pickle_objects
 
@@ -494,11 +492,10 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_u_Zudyncls_OuterZd_Inner);
     py::trace(tracer, snk_u_Zudyncls_NamedZd_Zufields);
     py::trace(tracer, shared);
-    py::trace(tracer, make);
     py::trace(tracer, loop);
     py::trace(tracer, chain);
     py::trace(tracer, i);
-    py::trace(tracer, _dyn_make_134_0);
+    py::trace(tracer, make);
 }
 
 // dynamic_pickle_objects.py's top, which the initialisation runs.

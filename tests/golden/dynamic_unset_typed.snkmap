@@ -1617,8 +1617,8 @@ g 7013
 g 7017
 7018 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file dynamic_unset_typed.cppm dynamic_unset_typed.py
-41 65 def gen(n):
-74 23 def g():
+39 65 def gen(n):
+72 23 def g():
 file dynamic_unset_typed.impl.cpp dynamic_unset_typed.py
 41 66 if n:
 51 67 q = 1
@@ -1692,35 +1692,34 @@ f 380 421 59 many
 441 77 s = "e"
 443 78 return s, r
 f 425 446 72 wh
-449 0 
-476 81 for f, args in [(loop, (3, 0)), (walrus, ([1, 5], [1], [])), (closed, (1, 0)), (with_, (True, False)), (aug, (2, 0)), (many, (1, 0)), (gen, (1, 0)), (wh, (2, 0))]:
-g 482
-483 81 for f, args in [(loop, (3, 0)), (walrus, ([1, 5], [1], [])), (closed, (1, 0)), (with_, (True, False)), (aug, (2, 0)), (many, (1, 0)), (gen, (1, 0)), (wh, (2, 0))]:
-g 493
-494 81 for f, args in [(loop, (3, 0)), (walrus, ([1, 5], [1], [])), (closed, (1, 0)), (with_, (True, False)), (aug, (2, 0)), (many, (1, 0)), (gen, (1, 0)), (wh, (2, 0))]:
-g 505
-506 81 for f, args in [(loop, (3, 0)), (walrus, ([1, 5], [1], [])), (closed, (1, 0)), (with_, (True, False)), (aug, (2, 0)), (many, (1, 0)), (gen, (1, 0)), (wh, (2, 0))]:
-g 516
-517 81 for f, args in [(loop, (3, 0)), (walrus, ([1, 5], [1], [])), (closed, (1, 0)), (with_, (True, False)), (aug, (2, 0)), (many, (1, 0)), (gen, (1, 0)), (wh, (2, 0))]:
-g 527
-528 81 for f, args in [(loop, (3, 0)), (walrus, ([1, 5], [1], [])), (closed, (1, 0)), (with_, (True, False)), (aug, (2, 0)), (many, (1, 0)), (gen, (1, 0)), (wh, (2, 0))]:
-g 538
-539 81 for f, args in [(loop, (3, 0)), (walrus, ([1, 5], [1], [])), (closed, (1, 0)), (with_, (True, False)), (aug, (2, 0)), (many, (1, 0)), (gen, (1, 0)), (wh, (2, 0))]:
-g 550
-551 81 for f, args in [(loop, (3, 0)), (walrus, ([1, 5], [1], [])), (closed, (1, 0)), (with_, (True, False)), (aug, (2, 0)), (many, (1, 0)), (gen, (1, 0)), (wh, (2, 0))]:
-g 561
-562 81 for f, args in [(loop, (3, 0)), (walrus, ([1, 5], [1], [])), (closed, (1, 0)), (with_, (True, False)), (aug, (2, 0)), (many, (1, 0)), (gen, (1, 0)), (wh, (2, 0))]:
-594 82 for a in args:
-598 83 try:
-600 84 r = f(a)
-606 85 print(list(r) if f is gen else r if f is not closed else "g")
-g 618
-619 85 print(list(r) if f is gen else r if f is not closed else "g")
-g 637
-638 85 print(list(r) if f is gen else r if f is not closed else "g")
-l 599 652
-654 87 print(type(e).__name__, e)
-l 653 657
-664 88 print(loop(4) + 1, aug(5) + 1)
-f 450 667 1 <module>
-671 0 
+449 81 for f, args in [(loop, (3, 0)), (walrus, ([1, 5], [1], [])), (closed, (1, 0)), (with_, (True, False)), (aug, (2, 0)), (many, (1, 0)), (gen, (1, 0)), (wh, (2, 0))]:
+g 476
+477 81 for f, args in [(loop, (3, 0)), (walrus, ([1, 5], [1], [])), (closed, (1, 0)), (with_, (True, False)), (aug, (2, 0)), (many, (1, 0)), (gen, (1, 0)), (wh, (2, 0))]:
+g 487
+488 81 for f, args in [(loop, (3, 0)), (walrus, ([1, 5], [1], [])), (closed, (1, 0)), (with_, (True, False)), (aug, (2, 0)), (many, (1, 0)), (gen, (1, 0)), (wh, (2, 0))]:
+g 499
+500 81 for f, args in [(loop, (3, 0)), (walrus, ([1, 5], [1], [])), (closed, (1, 0)), (with_, (True, False)), (aug, (2, 0)), (many, (1, 0)), (gen, (1, 0)), (wh, (2, 0))]:
+g 510
+511 81 for f, args in [(loop, (3, 0)), (walrus, ([1, 5], [1], [])), (closed, (1, 0)), (with_, (True, False)), (aug, (2, 0)), (many, (1, 0)), (gen, (1, 0)), (wh, (2, 0))]:
+g 521
+522 81 for f, args in [(loop, (3, 0)), (walrus, ([1, 5], [1], [])), (closed, (1, 0)), (with_, (True, False)), (aug, (2, 0)), (many, (1, 0)), (gen, (1, 0)), (wh, (2, 0))]:
+g 532
+533 81 for f, args in [(loop, (3, 0)), (walrus, ([1, 5], [1], [])), (closed, (1, 0)), (with_, (True, False)), (aug, (2, 0)), (many, (1, 0)), (gen, (1, 0)), (wh, (2, 0))]:
+g 544
+545 81 for f, args in [(loop, (3, 0)), (walrus, ([1, 5], [1], [])), (closed, (1, 0)), (with_, (True, False)), (aug, (2, 0)), (many, (1, 0)), (gen, (1, 0)), (wh, (2, 0))]:
+g 555
+556 81 for f, args in [(loop, (3, 0)), (walrus, ([1, 5], [1], [])), (closed, (1, 0)), (with_, (True, False)), (aug, (2, 0)), (many, (1, 0)), (gen, (1, 0)), (wh, (2, 0))]:
+583 82 for a in args:
+587 83 try:
+589 84 r = f(a)
+595 85 print(list(r) if f is gen else r if f is not closed else "g")
+g 607
+608 85 print(list(r) if f is gen else r if f is not closed else "g")
+g 626
+627 85 print(list(r) if f is gen else r if f is not closed else "g")
+l 588 641
+643 87 print(type(e).__name__, e)
+l 642 646
+653 88 print(loop(4) + 1, aug(5) + 1)
+f 450 656 1 <module>
+660 81 for f, args in [(loop, (3, 0)), (walrus, ([1, 5], [1], [])), (closed, (1, 0)), (with_, (True, False)), (aug, (2, 0)), (many, (1, 0)), (gen, (1, 0)), (wh, (2, 0))]:

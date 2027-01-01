@@ -6707,7 +6707,7 @@ void _ignored(str file, OSError* e)
     TextIOWrapper* _sys_stderr_1 = io::_sys_stderr();  SNK_CHECK(2729);
     TextIOWrapper* self_1 = _sys_stderr_1;  SNK_KEEP(self_1);
     str tmp_1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(tmp_1);
-    str tmp_2 = py::exception_own_str(e);  SNK_KEEP(tmp_2); SNK_DROP(e); SNK_CHECK(2729);
+    str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_DROP(e); SNK_CHECK(2729);
     self_1->write(py::format("Exception ignored while finalizing file ", file, ":\n", tmp_1, ": ",
             tmp_2, "\n"));  SNK_CHECK(2729);
 }
@@ -7097,9 +7097,6 @@ const py::GcType FileIO::gc_type{sizeof(FileIO), &py::trace_object<FileIO>,
 const py::Descriptor FileIO::descriptor{"io.FileIO", &RawIOBase::descriptor, &FileIO::gc_type, "io",
         py::type_id("io", "FileIO"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<FileIO>, 3, py::ancestors<IOBase, BinaryBase_, RawIOBase>};
-static const bool FileIO_repr_registered_ =
-        py::register_object_repr(&FileIO::descriptor,
-        [](Object* o) -> str { return static_cast<FileIO*>(o)->repr_(); });
 
 void BufferedFile::trace_fields(py::Tracer& t) const
 {
@@ -7129,9 +7126,6 @@ const py::Descriptor BufferedReader::descriptor{"io.BufferedReader", &BufferedFi
         &BufferedReader::gc_type, "io", py::type_id("io", "BufferedReader"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<BufferedReader>, 4,
         py::ancestors<IOBase, BinaryBase_, BufferedIOBase, BufferedFile>};
-static const bool BufferedReader_repr_registered_ =
-        py::register_object_repr(&BufferedReader::descriptor,
-        [](Object* o) -> str { return static_cast<BufferedReader*>(o)->repr_(); });
 
 void BufferedWriter::trace_fields(py::Tracer& t) const
 {
@@ -7144,9 +7138,6 @@ const py::Descriptor BufferedWriter::descriptor{"io.BufferedWriter", &BufferedFi
         &BufferedWriter::gc_type, "io", py::type_id("io", "BufferedWriter"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<BufferedWriter>, 4,
         py::ancestors<IOBase, BinaryBase_, BufferedIOBase, BufferedFile>};
-static const bool BufferedWriter_repr_registered_ =
-        py::register_object_repr(&BufferedWriter::descriptor,
-        [](Object* o) -> str { return static_cast<BufferedWriter*>(o)->repr_(); });
 
 void BufferedRandom::trace_fields(py::Tracer& t) const
 {
@@ -7159,9 +7150,6 @@ const py::Descriptor BufferedRandom::descriptor{"io.BufferedRandom", &BufferedFi
         &BufferedRandom::gc_type, "io", py::type_id("io", "BufferedRandom"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<BufferedRandom>, 4,
         py::ancestors<IOBase, BinaryBase_, BufferedIOBase, BufferedFile>};
-static const bool BufferedRandom_repr_registered_ =
-        py::register_object_repr(&BufferedRandom::descriptor,
-        [](Object* o) -> str { return static_cast<BufferedRandom*>(o)->repr_(); });
 
 void TextIOBase::trace_fields(py::Tracer& t) const
 {
@@ -7209,9 +7197,6 @@ const py::Descriptor TextIOWrapper::descriptor{"io.TextIOWrapper", &TextIOBase::
         &TextIOWrapper::gc_type, "io", py::type_id("io", "TextIOWrapper"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<TextIOWrapper>, 2,
         py::ancestors<IOBase, TextIOBase>};
-static const bool TextIOWrapper_repr_registered_ =
-        py::register_object_repr(&TextIOWrapper::descriptor,
-        [](Object* o) -> str { return static_cast<TextIOWrapper*>(o)->repr_(); });
 
 void Standard_::trace_fields(py::Tracer& t) const
 {

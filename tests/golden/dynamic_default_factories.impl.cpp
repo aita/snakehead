@@ -44,10 +44,6 @@ void U::init_(Int a, Any b, Any c, Any d, str e, Any f, Any g)
     this->g = py::stored<Any>(this, g);
 }
 
-}  // namespace snk::dynamic_default_factories
-
-namespace snk::dynamic_default_factories {
-
 // L6: ass T:
 SNK_SMALL Any _snk_factory_T_c()
 {
@@ -75,10 +71,6 @@ SNK_SMALL Any _snk_factory_T_d()
     Any tmp_2 = py::box(defaultdict_1);  SNK_KEEP(tmp_2); SNK_DROP(defaultdict_1); SNK_CHECK_GC(10);
     return tmp_2;
 }
-
-}  // namespace snk::dynamic_default_factories
-
-namespace snk::dynamic_default_factories {
 
 // L21: def make(cls, **k):
 SNK_SMALL Any make(Any cls, dict<str, Any> _dyn_k)
@@ -124,7 +116,6 @@ void snk_h_top()
     static constinit const py::dyn::Site site_g_2{"g"};
     static constinit const py::dyn::Site site_b_2{"b"};
     ::snk::_dyn_collections::snk_h_init();  SNK_GC();
-    dynamic_default_factories::d = py::stored_global<Any>(py::dyn::unbound());
     dynamic_default_factories::x = py::stored_global<Any>(py::dyn::unbound());
     dynamic_default_factories::y = py::stored_global<Any>(py::dyn::unbound());
     dynamic_default_factories::u = py::stored_global<Any>(py::dyn::unbound());

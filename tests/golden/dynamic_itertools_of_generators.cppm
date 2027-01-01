@@ -8,6 +8,7 @@ module;
 
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_itertools_of_generators;
@@ -17,7 +18,7 @@ import snakehead;
 namespace snk::dynamic_itertools_of_generators {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator;
+using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::str;
 
 }  // namespace snk::dynamic_itertools_of_generators
 
@@ -25,56 +26,52 @@ export namespace snk::dynamic_itertools_of_generators {
 
 // L8: def gen(n=6):
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct gen final : Generator<Any, Any, Any> {
+struct gen final : Generator<Int, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    Any n;
-    Any i;
-    Int _dyn_i_9_4;
-    Int _dyn_i_9_4_from_1;
-    Any tmp_1;
-    Int tmp_2;
-    Int _dyn_i_9_4_to_1;
-    py::RangeLoop<true> _dyn_i_9_4_range_1;
+    Int n;
+    Int i;
+    Int i_from_1;
+    Int i_to_1;
+    py::RangeLoop<true> i_range_1;
 
-    explicit gen(Any n = py::box(Int(6)));
+    explicit gen(Int n = 6);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Any& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(Any& out) override;
+    bool next(Int& out) override;
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L13: def endless():
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct endless final : Generator<Any, Any, Any> {
+struct endless final : Generator<Int, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    Any i;
-    Any tmp_1;
+    Int i;
 
     endless();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Any& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(Any& out) override;
+    bool next(Int& out) override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -125,7 +122,7 @@ struct _genexpr_104_13_gen final : Generator<Any, py::NoneType, py::NoneType> {
 export namespace snk::dynamic_itertools_of_generators {
 
 // L20: def show(name, h, got):
-void show(Any name, Any h, Any got);
+void show(str name, Any h, Any got);
 
 // L34: lambda x:
 struct lambda_closure_0 {
@@ -134,50 +131,134 @@ struct lambda_closure_0 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L36: lambda x:
+// L34: lambda x:
 struct lambda_closure_1 {
     Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L48: lambda x:
+// L34: lambda x:
 struct lambda_closure_2 {
     Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L80: lambda x:
+// L34: lambda x:
 struct lambda_closure_3 {
     Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L104: (y + 1 for y in h):
-struct _genexpr_104_13_closure_4 {
-    Iterator<Any>* operator()(Any _gen_iter);
+// L34: lambda x:
+struct lambda_closure_4 {
+    Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L115: lambda a, b:
+// L36: lambda x:
 struct lambda_closure_5 {
-    Any operator()(Any a, Any b);
+    Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L123: lambda x:
+// L48: lambda x:
 struct lambda_closure_6 {
     Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L126: lambda x:
+// L80: lambda x:
 struct lambda_closure_7 {
+    Any operator()(Any x);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L104: (y + 1 for y in h):
+struct _genexpr_104_13_closure_8 {
+    Iterator<Any>* operator()(Any _gen_iter);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L115: lambda a, b:
+struct lambda_closure_9 {
+    Any operator()(Any a, Any b);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L123: lambda x:
+struct lambda_closure_10 {
+    Any operator()(Any x);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L123: lambda x:
+struct lambda_closure_11 {
+    Any operator()(Any x);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L123: lambda x:
+struct lambda_closure_12 {
+    Any operator()(Any x);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L123: lambda x:
+struct lambda_closure_13 {
+    Any operator()(Any x);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L123: lambda x:
+struct lambda_closure_14 {
+    Any operator()(Any x);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L126: lambda x:
+struct lambda_closure_15 {
+    Any operator()(Any x);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L126: lambda x:
+struct lambda_closure_16 {
+    Any operator()(Any x);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L126: lambda x:
+struct lambda_closure_17 {
+    Any operator()(Any x);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L126: lambda x:
+struct lambda_closure_18 {
+    Any operator()(Any x);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L126: lambda x:
+struct lambda_closure_19 {
     Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;

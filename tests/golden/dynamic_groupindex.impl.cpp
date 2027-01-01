@@ -154,7 +154,6 @@ void snk_h_top()
                     (py::dyn::Loop) loop_3), ((py::shadow::ErasedWide) held));
     ::snk::re::snk_h_init();  SNK_GC();
     ::snk::_dyn_re::snk_h_init();  SNK_CHECK(3);
-    dynamic_groupindex::g = py::stored_global<Any>(py::dyn::unbound());
     // L4: p = re.compile(r'(?P<a>x)(?P<b>y)(z)')
     Any compile_1 = ::snk::_dyn_re::compile(py::box(str("(?P<a>x)(?P<b>y)(z)")), 0);
             SNK_KEEP(compile_1); SNK_CHECK_GC(4);

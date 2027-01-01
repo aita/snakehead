@@ -244,53 +244,59 @@ void snk_h_top()
     static constinit const py::dyn::Site site_m_2{"m"};
     static constinit const py::dyn::Site site_substitute_1{"substitute"};
             SNK_ROOTS_GROUPS(((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) held41, (Any) tmp_4,
-                    (Any) tmp_5, (Any) tmp_6, (Any) held41_2, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,
-                    (Any) held41_3, (Any) held41_4, (Any) held41_5, (Any) tmp_10, (Any) tmp_11,
-                    (Any) held41_6, (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (Any) held41_7,
-                    (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (Any) held41_8, (Any) tmp_18,
-                    (Any) tmp_19, (Any) tmp_20, (Any) tmp_21, (Any) held41_9, (Any) tmp_22,
-                    (fn<Iterator<Any>*(Any)>) _genexpr_41_106, (Any) tmp_23,
-                    (Iterator<Any>*) result_1, (Any) genexpr_41_106, (Any) tmp_24, (Any) tmp_25,
-                    (Any) held41_10, (Any) tmp_26, (Any) tmp_27, (Any) tmp_28, (Any) held42,
-                    (Any) tmp_29, (Any) tmp_30, (Any) tmp_31, (Any) held42_2, (Any) tmp_32,
-                    (Any) tmp_33, (Any) held42_3, (Any) tmp_34, (Any) tmp_35, (Any) tmp_36,
-                    (Any) held42_4, (Any) tmp_37, (Any) tmp_38, (Any) tmp_39, (Any) held43,
-                    (Any) held43_2, (Any) tmp_40, (Any) tmp_41, (Any) tmp_42, (Any) tmp_43,
-                    (Any) tmp_44, (Int) tmp_45),
-                    ((Any) snk_u, (Any) tmp_46, (Any) tmp_47, (Any) tmp_48, (Any) tmp_49,
-                    (Any) tmp_50, (Any) tmp_51, (Any) held46, (Any) tmp_52, (Any) tmp_53,
-                    (Any) tmp_54, (Any) tmp_55, (Any) held46_2, (Any) tmp_56, (Any) tmp_57,
-                    (Any) held47, (Any) tmp_58, (Any) tmp_59, (Any) held47_2, (Any) tmp_60,
-                    (Any) tmp_61, (Any) tmp_62, (Any) held47_3, (Any) part_none, (Any) tmp_63,
-                    (Any) tmp_64, (Any) tmp_65, (Any) tmp_66, (Any) tmp_67, (Any) tmp_68,
-                    (py::shadow::ErasedWide) held, (Optional<Int>) bad_item_1, (Any) tmp_69,
-                    (Optional<Int>) bad_1, (Any) tmp_70, (Any) tmp_72,
+                    (std::pair<Int, Int>) taken41_17, (list<Int>) taken_items41_17, (Any) tmp_5,
+                    (Any) tmp_6, (Any) tmp_7, (Any) held41_2, (Any) tmp_8,
+                    (std::pair<Int, Int>) taken41_29, (list<Int>) taken_items41_29, (Any) tmp_9,
+                    (Any) tmp_10, (Any) tmp_11, (Any) held41_3, (Any) held41_4, (Any) held41_5,
+                    (Any) tmp_12, (Any) tmp_13, (Any) held41_6, (Any) tmp_14,
+                    (std::pair<Int, Int>) taken41_65, (list<Int>) taken_items41_65, (Any) tmp_15,
+                    (Any) tmp_16, (Any) tmp_17, (Any) tmp_18, (Any) held41_7, (Any) tmp_19,
+                    (Any) tmp_20, (Any) tmp_21, (Any) held41_8, (Any) tmp_22, (Any) tmp_23,
+                    (Any) tmp_24, (Any) tmp_25, (Any) held41_9, (Any) tmp_26,
+                    (fn<Iterator<Any>*(Any)>) _genexpr_41_106, (Any) tmp_27,
+                    (Iterator<Any>*) result_1, (Any) genexpr_41_106, (Any) tmp_28, (Any) tmp_29,
+                    (Any) held41_10, (Any) tmp_30, (Any) tmp_31, (Any) tmp_32, (Any) held42,
+                    (Any) tmp_33, (std::pair<Int, Int>) taken42_17, (list<Int>) taken_items42_17,
+                    (Any) tmp_34, (Any) tmp_35, (Any) tmp_36, (Any) held42_2, (Any) tmp_37,
+                    (std::pair<Int, Int>) taken42_24, (list<Int>) taken_items42_24, (Any) tmp_38,
+                    (Any) tmp_39), ((Any) tmp_40, (Any) held42_3, (Any) tmp_41, (Any) snk_u,
+                    (std::pair<Int, Int>) taken42_39, (list<Int>) taken_items42_39, (Any) tmp_42,
+                    (Any) tmp_43, (Any) tmp_44, (Any) held42_4, (Any) tmp_45, (Any) tmp_46,
+                    (Any) tmp_47, (Any) held43, (Any) held43_2, (Any) tmp_48, (Any) tmp_49,
+                    (Any) tmp_50, (Any) tmp_51, (Any) tmp_52, (Int) tmp_53, (Any) tmp_54,
+                    (std::pair<Int, Int>) taken46_15, (list<Int>) taken_items46_15, (Any) tmp_55,
+                    (Any) tmp_56, (Any) tmp_57, (Any) held46, (Any) tmp_58, (Any) tmp_59,
+                    (Any) tmp_60, (Any) tmp_61, (Any) held46_2, (std::pair<Int, Int>) taken47_11,
+                    (list<Int>) taken_items47_11, (Any) tmp_62, (Any) tmp_63, (Any) tmp_64,
+                    (Any) held47, (Any) tmp_65, (Any) tmp_66, (Any) held47_2,
+                    (tuple_of<Any>) tmp_67, (Any) shorter_value, (Any) part_none, (Any) tmp_68,
+                    (Any) tmp_69, (Any) tmp_70, (Any) tmp_71, (std::pair<Int, Int>) taken51_10,
+                    (list<Int>) taken_items51_10, (Any) tmp_72, (Any) tmp_73, (Any) tmp_74,
+                    (py::shadow::ErasedWide) held, (Optional<Int>) bad_item_1, (Any) tmp_75,
+                    (Optional<Int>) bad_1, (Any) tmp_76, (Any) tmp_78,
                     (::snk::_dyn_functools::partial*) partial_1, (Any) held58, (Any) held58_2,
-                    (Any) held58_3, (Any) tmp_73, (::snk::_dyn_functools::partial*) partial_2,
-                    (Any) held58_4, (Any) tmp_74, (::snk::_dyn_functools::partial*) partial_3,
+                    (Any) held58_3), ((Any) tmp_79, (::snk::_dyn_functools::partial*) partial_2,
+                    (Any) held58_4, (Any) tmp_80, (::snk::_dyn_functools::partial*) partial_3,
                     (Any) snk_u_1, (Any) held58_5, (::snk::_dyn_functools::partial*) partial_4,
-                    (Any) held58_6, (Any) tmp_75, (::snk::_dyn_itertools::starmap*) starmap_1,
-                    (Any) held59, (Any) tmp_76, (::snk::_dyn_itertools::starmap*) starmap_2,
-                    (Any) held59_2, (Any) tmp_77, (::snk::_dyn_itertools::starmap*) starmap_3,
-                    (Any) tmp_78, (::snk::_dyn_operator::attrgetter*) attrgetter_1, (Any) snk_u_2,
+                    (Any) held58_6, (Any) tmp_81, (::snk::_dyn_itertools::starmap*) starmap_1,
+                    (Any) held59, (Any) tmp_82, (::snk::_dyn_itertools::starmap*) starmap_2,
+                    (Any) held59_2, (Any) tmp_83, (::snk::_dyn_itertools::starmap*) starmap_3,
+                    (Any) tmp_84, (::snk::_dyn_operator::attrgetter*) attrgetter_1, (Any) snk_u_2,
                     (Any) held61, (::snk::_dyn_operator::attrgetter*) attrgetter_2, (Any) snk_u_3,
-                    (Any) held61_2), ((::snk::_dyn_operator::attrgetter*) attrgetter_3,
-                    (Any) snk_u_4, (Any) held61_3, (::snk::_dyn_operator::attrgetter*) attrgetter_4,
-                    (Any) h, (::snk::_dyn_string::Template*) template_1, (Any) held64, (Any) tmp_79,
+                    (Any) held61_2, (::snk::_dyn_operator::attrgetter*) attrgetter_3, (Any) snk_u_4,
+                    (Any) held61_3, (::snk::_dyn_operator::attrgetter*) attrgetter_4, (Any) h,
+                    (::snk::_dyn_string::Template*) template_1, (Any) held64, (Any) tmp_85,
                     (Any) held64_2, (Any) held64_3, (Any) held64_4, (Any) held64_5, (Any) held66,
-                    (Any) held66_2, (Any) tmp_80));
+                    (Any) held66_2, (Any) tmp_86));
     ::snk::_dyn_snakehead_complex::snk_h_init();  SNK_CHECK_GC(3);
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(4);
     ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK(5);
     ::snk::_dyn_string::snk_h_init();  SNK_CHECK(7);
     dynamic_star_calls::xs = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_star_calls::t = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_star_calls::ys = py::stored_global<Any>(py::dyn::unbound());
 
     dynamic_star_calls::xs = py::stored_global<Any>(
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}));  SNK_GC();
-    dynamic_star_calls::t = py::stored_global<Any>(
-            py::box(std::pair<Any, Any>{py::box(Int(4)), py::box(Int(5))}));  SNK_GC();
+    dynamic_star_calls::t = py::stored_global<std::pair<Int, Int>>(std::pair<Int, Int>{4, 5});
     // L41: print(f(*xs), f(*t), f(*xs, *t), f(*()), f(*[]), f(*xs, k=1), f(*t, **{"z": 2}),
     //         f(*"ab"), f(*{7: 1}), f(*(i for i in t)))
     Any tmp_1 =
@@ -318,10 +324,14 @@ void snk_h_top()
              const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
             if (py::raised()) return Any(); return f(a0_, a1_); });
             SNK_KEEP(tmp_4); SNK_CHECK_GC(41);
-    Any tmp_5 = py::dyn::positional_of(dynamic_star_calls::t);  SNK_KEEP(tmp_5); SNK_CHECK(41);
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_6); SNK_CHECK_GC(41);
-    Any held41_2 = py::dyn::call_spread(tmp_4, tmp_5, tmp_6);  SNK_KEEP(held41_2); SNK_CHECK(41);
-    Any tmp_7 =
+    std::pair<Int, Int> taken41_17 = dynamic_star_calls::t;  SNK_KEEP(taken41_17);
+    list<Int> taken_items41_17{std::get<0>(taken41_17), std::get<1>(taken41_17)};
+            SNK_KEEP(taken_items41_17); SNK_GC();
+    Any tmp_5 = py::dyn::box_copy(taken_items41_17);  SNK_KEEP(tmp_5); SNK_CHECK_GC(41);
+    Any tmp_6 = py::dyn::positional_of(tmp_5);  SNK_KEEP(tmp_6); SNK_CHECK(41);
+    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_7); SNK_CHECK_GC(41);
+    Any held41_2 = py::dyn::call_spread(tmp_4, tmp_6, tmp_7);  SNK_KEEP(held41_2); SNK_CHECK(41);
+    Any tmp_8 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_star_calls::f>,
             fn<Any(tuple_of<Any>, dict<str, Any>)>>(dynamic_star_calls::f,
             []() -> const py::dyn::FuncInfo* {
@@ -331,30 +341,19 @@ void snk_h_top()
             const fn<Any(tuple_of<Any>, dict<str, Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
             if (py::raised()) return Any(); return f(a0_, a1_); });
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(41);
-    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "list*11",
-            {dynamic_star_calls::xs, dynamic_star_calls::t});  SNK_KEEP(tmp_8); SNK_CHECK_GC(41);
-    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_9); SNK_CHECK_GC(41);
-    Any held41_3 = py::dyn::call_spread(tmp_7, tmp_8, tmp_9);  SNK_KEEP(held41_3); SNK_CHECK(41);
+            SNK_KEEP(tmp_8); SNK_CHECK_GC(41);
+    std::pair<Int, Int> taken41_29 = dynamic_star_calls::t;  SNK_KEEP(taken41_29);
+    list<Int> taken_items41_29{std::get<0>(taken41_29), std::get<1>(taken41_29)};
+            SNK_KEEP(taken_items41_29); SNK_GC();
+    Any tmp_9 = py::dyn::box_copy(taken_items41_29);  SNK_KEEP(tmp_9); SNK_CHECK_GC(41);
+    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "list*11", {dynamic_star_calls::xs, tmp_9});
+            SNK_KEEP(tmp_10); SNK_CHECK_GC(41);
+    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_11); SNK_CHECK_GC(41);
+    Any held41_3 = py::dyn::call_spread(tmp_8, tmp_10, tmp_11);  SNK_KEEP(held41_3); SNK_CHECK(41);
     Any held41_4 = dynamic_star_calls::f(tuple_of<Any>(), dict<str, Any>());
             SNK_KEEP(held41_4); SNK_CHECK_GC(41);
     Any held41_5 = dynamic_star_calls::f(tuple_of<Any>(), dict<str, Any>());
             SNK_KEEP(held41_5); SNK_CHECK_GC(41);
-    Any tmp_10 =
-            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_star_calls::f>,
-            fn<Any(tuple_of<Any>, dict<str, Any>)>>(dynamic_star_calls::f,
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::Param ps[] = {{"_dyn_a", 3, false}, {"_dyn_k", 4, false}};
-            static constexpr py::dyn::FuncInfo info{"f", ps, 2}; return &info; }(),
-            [](
-            const fn<Any(tuple_of<Any>, dict<str, Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
-            if (py::raised()) return Any(); return f(a0_, a1_); });
-            SNK_KEEP(tmp_10); SNK_CHECK_GC(41);
-    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "kwargs*0", {py::box(str("k")), py::box(Int(1))});
-            SNK_KEEP(tmp_11); SNK_CHECK_GC(41);
-    Any held41_6 = py::dyn::call_spread(tmp_10, dynamic_star_calls::xs, tmp_11);
-            SNK_KEEP(held41_6); SNK_CHECK(41);
     Any tmp_12 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_star_calls::f>,
             fn<Any(tuple_of<Any>, dict<str, Any>)>>(dynamic_star_calls::f,
@@ -366,12 +365,11 @@ void snk_h_top()
              const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
             if (py::raised()) return Any(); return f(a0_, a1_); });
             SNK_KEEP(tmp_12); SNK_CHECK_GC(41);
-    Any tmp_13 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("z")), py::box(Int(2))});
+    Any tmp_13 = py::dyn::run(py::dyn::Op(49), "kwargs*0", {py::box(str("k")), py::box(Int(1))});
             SNK_KEEP(tmp_13); SNK_CHECK_GC(41);
-    Any tmp_14 = py::dyn::keywords_of(tmp_13);  SNK_KEEP(tmp_14); SNK_CHECK(41);
-    Any held41_7 = py::dyn::call_spread(tmp_12, dynamic_star_calls::t, tmp_14);
-            SNK_KEEP(held41_7); SNK_CHECK(41);
-    Any tmp_15 =
+    Any held41_6 = py::dyn::call_spread(tmp_12, dynamic_star_calls::xs, tmp_13);
+            SNK_KEEP(held41_6); SNK_CHECK(41);
+    Any tmp_14 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_star_calls::f>,
             fn<Any(tuple_of<Any>, dict<str, Any>)>>(dynamic_star_calls::f,
             []() -> const py::dyn::FuncInfo* {
@@ -381,11 +379,17 @@ void snk_h_top()
             const fn<Any(tuple_of<Any>, dict<str, Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
             if (py::raised()) return Any(); return f(a0_, a1_); });
-            SNK_KEEP(tmp_15); SNK_CHECK_GC(41);
-    Any tmp_16 = py::dyn::positional_of(py::box(str("ab")));  SNK_KEEP(tmp_16); SNK_CHECK_GC(41);
-    Any tmp_17 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_17); SNK_CHECK_GC(41);
-    Any held41_8 = py::dyn::call_spread(tmp_15, tmp_16, tmp_17);  SNK_KEEP(held41_8); SNK_CHECK(41);
-    Any tmp_18 =
+            SNK_KEEP(tmp_14); SNK_CHECK_GC(41);
+    std::pair<Int, Int> taken41_65 = dynamic_star_calls::t;  SNK_KEEP(taken41_65);
+    list<Int> taken_items41_65{std::get<0>(taken41_65), std::get<1>(taken41_65)};
+            SNK_KEEP(taken_items41_65); SNK_GC();
+    Any tmp_15 = py::dyn::box_copy(taken_items41_65);  SNK_KEEP(tmp_15); SNK_CHECK_GC(41);
+    Any tmp_16 = py::dyn::positional_of(tmp_15);  SNK_KEEP(tmp_16); SNK_CHECK(41);
+    Any tmp_17 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("z")), py::box(Int(2))});
+            SNK_KEEP(tmp_17); SNK_CHECK_GC(41);
+    Any tmp_18 = py::dyn::keywords_of(tmp_17);  SNK_KEEP(tmp_18); SNK_CHECK(41);
+    Any held41_7 = py::dyn::call_spread(tmp_14, tmp_16, tmp_18);  SNK_KEEP(held41_7); SNK_CHECK(41);
+    Any tmp_19 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_star_calls::f>,
             fn<Any(tuple_of<Any>, dict<str, Any>)>>(dynamic_star_calls::f,
             []() -> const py::dyn::FuncInfo* {
@@ -395,12 +399,10 @@ void snk_h_top()
             const fn<Any(tuple_of<Any>, dict<str, Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
             if (py::raised()) return Any(); return f(a0_, a1_); });
-            SNK_KEEP(tmp_18); SNK_CHECK_GC(41);
-    Any tmp_19 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(Int(7)), py::box(Int(1))});
             SNK_KEEP(tmp_19); SNK_CHECK_GC(41);
-    Any tmp_20 = py::dyn::positional_of(tmp_19);  SNK_KEEP(tmp_20); SNK_CHECK(41);
+    Any tmp_20 = py::dyn::positional_of(py::box(str("ab")));  SNK_KEEP(tmp_20); SNK_CHECK_GC(41);
     Any tmp_21 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_21); SNK_CHECK_GC(41);
-    Any held41_9 = py::dyn::call_spread(tmp_18, tmp_20, tmp_21);  SNK_KEEP(held41_9); SNK_CHECK(41);
+    Any held41_8 = py::dyn::call_spread(tmp_19, tmp_20, tmp_21);  SNK_KEEP(held41_8); SNK_CHECK(41);
     Any tmp_22 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_star_calls::f>,
             fn<Any(tuple_of<Any>, dict<str, Any>)>>(dynamic_star_calls::f,
@@ -412,19 +414,36 @@ void snk_h_top()
              const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
             if (py::raised()) return Any(); return f(a0_, a1_); });
             SNK_KEEP(tmp_22); SNK_CHECK_GC(41);
+    Any tmp_23 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(Int(7)), py::box(Int(1))});
+            SNK_KEEP(tmp_23); SNK_CHECK_GC(41);
+    Any tmp_24 = py::dyn::positional_of(tmp_23);  SNK_KEEP(tmp_24); SNK_CHECK(41);
+    Any tmp_25 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_25); SNK_CHECK_GC(41);
+    Any held41_9 = py::dyn::call_spread(tmp_22, tmp_24, tmp_25);  SNK_KEEP(held41_9); SNK_CHECK(41);
+    Any tmp_26 =
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_star_calls::f>,
+            fn<Any(tuple_of<Any>, dict<str, Any>)>>(dynamic_star_calls::f,
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] = {{"_dyn_a", 3, false}, {"_dyn_k", 4, false}};
+            static constexpr py::dyn::FuncInfo info{"f", ps, 2}; return &info; }(),
+            [](
+            const fn<Any(tuple_of<Any>, dict<str, Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
+            if (py::raised()) return Any(); return f(a0_, a1_); });
+            SNK_KEEP(tmp_26); SNK_CHECK_GC(41);
     fn<Iterator<Any>*(Any)> _genexpr_41_106 = _genexpr_41_106_closure_0{};
             SNK_KEEP(_genexpr_41_106);
-    Any tmp_23 = py::dyn::iterator_of(dynamic_star_calls::t);  SNK_KEEP(tmp_23); SNK_CHECK_GC(41);
-    Iterator<Any>* result_1 = _genexpr_41_106(tmp_23);  SNK_KEEP(result_1); SNK_CHECK_GC(41);
+    Any tmp_27 = py::dyn::iterator_of(py::box(dynamic_star_calls::t));
+            SNK_KEEP(tmp_27); SNK_CHECK_GC(41);
+    Iterator<Any>* result_1 = _genexpr_41_106(tmp_27);  SNK_KEEP(result_1); SNK_CHECK_GC(41);
     Any genexpr_41_106 = py::dyn::from_iterator(result_1);  SNK_KEEP(genexpr_41_106); SNK_GC();
-    Any tmp_24 = py::dyn::positional_of(genexpr_41_106);  SNK_KEEP(tmp_24); SNK_CHECK(41);
-    Any tmp_25 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_25); SNK_CHECK_GC(41);
-    Any held41_10 = py::dyn::call_spread(tmp_22, tmp_24, tmp_25);
+    Any tmp_28 = py::dyn::positional_of(genexpr_41_106);  SNK_KEEP(tmp_28); SNK_CHECK(41);
+    Any tmp_29 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_29); SNK_CHECK_GC(41);
+    Any held41_10 = py::dyn::call_spread(tmp_26, tmp_28, tmp_29);
             SNK_KEEP(held41_10); SNK_CHECK(41);
     py::print_in_turn(held41, held41_2, held41_3, held41_4, held41_5, held41_6, held41_7, held41_8,
             held41_9, held41_10);  SNK_CHECK_GC(41);
     // L42: print(g(*xs), g(*t), g(*t, d=1), g(1, *t))
-    Any tmp_26 =
+    Any tmp_30 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_star_calls::g>,
             fn<Any(Any, Any, tuple_of<Any>, Any)>>(dynamic_star_calls::g,
             []() -> const py::dyn::FuncInfo* {
@@ -437,11 +456,11 @@ void snk_h_top()
             const auto a2_ = py::dyn::to_tuple(a[2]);
             const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(py::box(Int(4))) : a[3]);
             if (py::raised()) return Any(); return f(a[0], a1_, a2_, a3_); });
-            SNK_KEEP(tmp_26); SNK_CHECK_GC(42);
-    Any tmp_27 = py::dyn::positional_of(dynamic_star_calls::xs);  SNK_KEEP(tmp_27); SNK_CHECK(42);
-    Any tmp_28 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_28); SNK_CHECK_GC(42);
-    Any held42 = py::dyn::call_spread(tmp_26, tmp_27, tmp_28);  SNK_KEEP(held42); SNK_CHECK(42);
-    Any tmp_29 =
+            SNK_KEEP(tmp_30); SNK_CHECK_GC(42);
+    Any tmp_31 = py::dyn::positional_of(dynamic_star_calls::xs);  SNK_KEEP(tmp_31); SNK_CHECK(42);
+    Any tmp_32 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_32); SNK_CHECK_GC(42);
+    Any held42 = py::dyn::call_spread(tmp_30, tmp_31, tmp_32);  SNK_KEEP(held42); SNK_CHECK(42);
+    Any tmp_33 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_star_calls::g>,
             fn<Any(Any, Any, tuple_of<Any>, Any)>>(dynamic_star_calls::g,
             []() -> const py::dyn::FuncInfo* {
@@ -454,29 +473,15 @@ void snk_h_top()
             const auto a2_ = py::dyn::to_tuple(a[2]);
             const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(py::box(Int(4))) : a[3]);
             if (py::raised()) return Any(); return f(a[0], a1_, a2_, a3_); });
-            SNK_KEEP(tmp_29); SNK_CHECK_GC(42);
-    Any tmp_30 = py::dyn::positional_of(dynamic_star_calls::t);  SNK_KEEP(tmp_30); SNK_CHECK(42);
-    Any tmp_31 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_31); SNK_CHECK_GC(42);
-    Any held42_2 = py::dyn::call_spread(tmp_29, tmp_30, tmp_31);  SNK_KEEP(held42_2); SNK_CHECK(42);
-    Any tmp_32 =
-            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_star_calls::g>,
-            fn<Any(Any, Any, tuple_of<Any>, Any)>>(dynamic_star_calls::g,
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::Param ps[] =
-            {{"a", 0, false}, {"b", 0, true}, {"_dyn_c", 3, false}, {"d", 2, true}};
-            static constexpr py::dyn::FuncInfo info{"g", ps, 4}; return &info; }(),
-            [](
-            const fn<Any(Any, Any, tuple_of<Any>, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(Int(2))) : a[1]);
-            const auto a2_ = py::dyn::to_tuple(a[2]);
-            const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(py::box(Int(4))) : a[3]);
-            if (py::raised()) return Any(); return f(a[0], a1_, a2_, a3_); });
-            SNK_KEEP(tmp_32); SNK_CHECK_GC(42);
-    Any tmp_33 = py::dyn::run(py::dyn::Op(49), "kwargs*0", {py::box(str("d")), py::box(Int(1))});
             SNK_KEEP(tmp_33); SNK_CHECK_GC(42);
-    Any held42_3 = py::dyn::call_spread(tmp_32, dynamic_star_calls::t, tmp_33);
-            SNK_KEEP(held42_3); SNK_CHECK(42);
-    Any tmp_34 =
+    std::pair<Int, Int> taken42_17 = dynamic_star_calls::t;  SNK_KEEP(taken42_17);
+    list<Int> taken_items42_17{std::get<0>(taken42_17), std::get<1>(taken42_17)};
+            SNK_KEEP(taken_items42_17); SNK_GC();
+    Any tmp_34 = py::dyn::box_copy(taken_items42_17);  SNK_KEEP(tmp_34); SNK_CHECK_GC(42);
+    Any tmp_35 = py::dyn::positional_of(tmp_34);  SNK_KEEP(tmp_35); SNK_CHECK(42);
+    Any tmp_36 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_36); SNK_CHECK_GC(42);
+    Any held42_2 = py::dyn::call_spread(tmp_33, tmp_35, tmp_36);  SNK_KEEP(held42_2); SNK_CHECK(42);
+    Any tmp_37 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_star_calls::g>,
             fn<Any(Any, Any, tuple_of<Any>, Any)>>(dynamic_star_calls::g,
             []() -> const py::dyn::FuncInfo* {
@@ -489,14 +494,41 @@ void snk_h_top()
             const auto a2_ = py::dyn::to_tuple(a[2]);
             const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(py::box(Int(4))) : a[3]);
             if (py::raised()) return Any(); return f(a[0], a1_, a2_, a3_); });
-            SNK_KEEP(tmp_34); SNK_CHECK_GC(42);
-    Any tmp_35 = py::dyn::run(py::dyn::Op(49), "list*01", {py::box(Int(1)), dynamic_star_calls::t});
-            SNK_KEEP(tmp_35); SNK_CHECK_GC(42);
-    Any tmp_36 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_36); SNK_CHECK_GC(42);
-    Any held42_4 = py::dyn::call_spread(tmp_34, tmp_35, tmp_36);  SNK_KEEP(held42_4); SNK_CHECK(42);
+            SNK_KEEP(tmp_37); SNK_CHECK_GC(42);
+    std::pair<Int, Int> taken42_24 = dynamic_star_calls::t;  SNK_KEEP(taken42_24);
+    list<Int> taken_items42_24{std::get<0>(taken42_24), std::get<1>(taken42_24)};
+            SNK_KEEP(taken_items42_24); SNK_GC();
+    Any tmp_38 = py::dyn::box_copy(taken_items42_24);  SNK_KEEP(tmp_38); SNK_CHECK_GC(42);
+    Any tmp_39 = py::dyn::positional_of(tmp_38);  SNK_KEEP(tmp_39); SNK_CHECK(42);
+    Any tmp_40 = py::dyn::run(py::dyn::Op(49), "kwargs*0", {py::box(str("d")), py::box(Int(1))});
+            SNK_KEEP(tmp_40); SNK_CHECK_GC(42);
+    Any held42_3 = py::dyn::call_spread(tmp_37, tmp_39, tmp_40);  SNK_KEEP(held42_3); SNK_CHECK(42);
+    Any tmp_41 =
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_star_calls::g>,
+            fn<Any(Any, Any, tuple_of<Any>, Any)>>(dynamic_star_calls::g,
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] =
+            {{"a", 0, false}, {"b", 0, true}, {"_dyn_c", 3, false}, {"d", 2, true}};
+            static constexpr py::dyn::FuncInfo info{"g", ps, 4}; return &info; }(),
+            [](
+            const fn<Any(Any, Any, tuple_of<Any>, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(Int(2))) : a[1]);
+            const auto a2_ = py::dyn::to_tuple(a[2]);
+            const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(py::box(Int(4))) : a[3]);
+            if (py::raised()) return Any(); return f(a[0], a1_, a2_, a3_); });
+            SNK_KEEP(tmp_41); SNK_CHECK_GC(42);
+    Any snk_u = py::box(Int(1));  SNK_KEEP(snk_u); SNK_GC();
+    std::pair<Int, Int> taken42_39 = dynamic_star_calls::t;  SNK_KEEP(taken42_39);
+    list<Int> taken_items42_39{std::get<0>(taken42_39), std::get<1>(taken42_39)};
+            SNK_KEEP(taken_items42_39); SNK_GC();
+    Any tmp_42 = py::dyn::box_copy(taken_items42_39);  SNK_KEEP(tmp_42); SNK_CHECK_GC(42);
+    Any tmp_43 = py::dyn::run(py::dyn::Op(49), "list*01", {snk_u, tmp_42});
+            SNK_KEEP(tmp_43); SNK_CHECK_GC(42);
+    Any tmp_44 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_44); SNK_CHECK_GC(42);
+    Any held42_4 = py::dyn::call_spread(tmp_41, tmp_43, tmp_44);  SNK_KEEP(held42_4); SNK_CHECK(42);
     py::print_in_turn(held42, held42_2, held42_3, held42_4);  SNK_CHECK_GC(42);
     // L43: print(grows(xs, *xs), xs)
-    Any tmp_37 =
+    Any tmp_45 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_star_calls::grows>,
             fn<Any(Any, tuple_of<Any>)>>(dynamic_star_calls::grows,
             []() -> const py::dyn::FuncInfo* {
@@ -504,17 +536,17 @@ void snk_h_top()
             static constexpr py::dyn::FuncInfo info{"grows", ps, 2}; return &info; }(),
             [](const fn<Any(Any, tuple_of<Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a1_ = py::dyn::to_tuple(a[1]); if (py::raised()) return Any();
-            return f(a[0], a1_); });  SNK_KEEP(tmp_37); SNK_CHECK_GC(43);
-    Any tmp_38 = py::dyn::run(py::dyn::Op(49), "list*01",
-            {dynamic_star_calls::xs, dynamic_star_calls::xs});  SNK_KEEP(tmp_38); SNK_CHECK_GC(43);
-    Any tmp_39 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_39); SNK_CHECK_GC(43);
-    Any held43 = py::dyn::call_spread(tmp_37, tmp_38, tmp_39);  SNK_KEEP(held43); SNK_CHECK(43);
+            return f(a[0], a1_); });  SNK_KEEP(tmp_45); SNK_CHECK_GC(43);
+    Any tmp_46 = py::dyn::run(py::dyn::Op(49), "list*01",
+            {dynamic_star_calls::xs, dynamic_star_calls::xs});  SNK_KEEP(tmp_46); SNK_CHECK_GC(43);
+    Any tmp_47 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_47); SNK_CHECK_GC(43);
+    Any held43 = py::dyn::call_spread(tmp_45, tmp_46, tmp_47);  SNK_KEEP(held43); SNK_CHECK(43);
     Any held43_2 = dynamic_star_calls::xs;  SNK_KEEP(held43_2);
     py::print_in_turn(held43, held43_2);  SNK_CHECK_GC(43);
-    dynamic_star_calls::ys = py::stored_global<Any>(
-            py::box(list<Any>{dynamic_star_calls::xs, py::box(Int(1))}));  SNK_GC();
+    dynamic_star_calls::ys = py::stored_global<list<Any>>(
+            list<Any>{dynamic_star_calls::xs, py::box(Int(1))});  SNK_GC();
     // L45: print(grows(*ys)[0], len(xs))
-    Any tmp_40 =
+    Any tmp_48 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_star_calls::grows>,
             fn<Any(Any, tuple_of<Any>)>>(dynamic_star_calls::grows,
             []() -> const py::dyn::FuncInfo* {
@@ -522,69 +554,60 @@ void snk_h_top()
             static constexpr py::dyn::FuncInfo info{"grows", ps, 2}; return &info; }(),
             [](const fn<Any(Any, tuple_of<Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a1_ = py::dyn::to_tuple(a[1]); if (py::raised()) return Any();
-            return f(a[0], a1_); });  SNK_KEEP(tmp_40); SNK_CHECK_GC(45);
-    Any tmp_41 = py::dyn::positional_of(dynamic_star_calls::ys);  SNK_KEEP(tmp_41); SNK_CHECK(45);
-    Any tmp_42 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_42); SNK_CHECK_GC(45);
-    Any tmp_43 = py::dyn::call_spread(tmp_40, tmp_41, tmp_42);  SNK_KEEP(tmp_43); SNK_CHECK(45);
-    Any tmp_44 = py::dyn::getitem(tmp_43, py::box(Int(0)));  SNK_KEEP(tmp_44); SNK_CHECK_GC(45);
-    Int tmp_45 = py::dyn::len(dynamic_star_calls::xs);  SNK_KEEP(tmp_45); SNK_CHECK(45);
-    py::print(tmp_44, tmp_45);  SNK_CHECK_GC(45);
+            return f(a[0], a1_); });  SNK_KEEP(tmp_48); SNK_CHECK_GC(45);
+    Any tmp_49 = py::dyn::positional_of(py::box(dynamic_star_calls::ys));
+            SNK_KEEP(tmp_49); SNK_CHECK_GC(45);
+    Any tmp_50 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_50); SNK_CHECK_GC(45);
+    Any tmp_51 = py::dyn::call_spread(tmp_48, tmp_49, tmp_50);  SNK_KEEP(tmp_51); SNK_CHECK(45);
+    Any tmp_52 = py::dyn::getitem(tmp_51, py::box(Int(0)));  SNK_KEEP(tmp_52); SNK_CHECK_GC(45);
+    Int tmp_53 = py::dyn::len(dynamic_star_calls::xs);  SNK_KEEP(tmp_53); SNK_CHECK(45);
+    py::print(tmp_52, tmp_53);  SNK_CHECK_GC(45);
     // L46: print(C(*t).m(*t), C(*[1]).m(*xs[:2]))
-    Any snk_u = py::box(&C::descriptor);  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_46 = py::dyn::positional_of(dynamic_star_calls::t);  SNK_KEEP(tmp_46); SNK_CHECK(46);
-    Any tmp_47 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_47); SNK_CHECK_GC(46);
-    Any tmp_48 = py::dyn::call_spread(snk_u, tmp_46, tmp_47);  SNK_KEEP(tmp_48); SNK_CHECK(46);
-    Any tmp_49 = py::dyn::method_there(site_m_1, tmp_48);  SNK_KEEP(tmp_49); SNK_CHECK(46);
-    Any tmp_50 = py::dyn::positional_of(dynamic_star_calls::t);  SNK_KEEP(tmp_50); SNK_CHECK(46);
-    Any tmp_51 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_51); SNK_CHECK_GC(46);
-    Any held46 = py::dyn::run(py::dyn::Op(36), "m/*", {tmp_49, tmp_50, tmp_51});
+    Any tmp_54 = py::dyn::method_there(site_m_1,
+            py::box(py::init(py::make<C>(), py::box(std::get<0>(dynamic_star_calls::t)),
+            py::box(std::get<1>(dynamic_star_calls::t)))));  SNK_KEEP(tmp_54); SNK_CHECK_GC(46);
+    std::pair<Int, Int> taken46_15 = dynamic_star_calls::t;  SNK_KEEP(taken46_15);
+    list<Int> taken_items46_15{std::get<0>(taken46_15), std::get<1>(taken46_15)};
+            SNK_KEEP(taken_items46_15); SNK_GC();
+    Any tmp_55 = py::dyn::box_copy(taken_items46_15);  SNK_KEEP(tmp_55); SNK_CHECK_GC(46);
+    Any tmp_56 = py::dyn::positional_of(tmp_55);  SNK_KEEP(tmp_56); SNK_CHECK(46);
+    Any tmp_57 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_57); SNK_CHECK_GC(46);
+    Any held46 = py::dyn::run(py::dyn::Op(36), "m/*", {tmp_54, tmp_56, tmp_57});
             SNK_KEEP(held46); SNK_CHECK_GC(46);
-    Any tmp_52 = py::dyn::method_there(site_m_2,
+    Any tmp_58 = py::dyn::method_there(site_m_2,
             py::box(py::init(py::make<C>(), py::box(Int(1)), py::box(Int(1)))));
-            SNK_KEEP(tmp_52); SNK_CHECK_GC(46);
-    Any tmp_53 = py::dyn::getslice(dynamic_star_calls::xs, Any(), py::box(Int(2)), Any());
-            SNK_KEEP(tmp_53); SNK_CHECK_GC(46);
-    Any tmp_54 = py::dyn::positional_of(tmp_53);  SNK_KEEP(tmp_54); SNK_CHECK(46);
-    Any tmp_55 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_55); SNK_CHECK_GC(46);
-    Any held46_2 = py::dyn::run(py::dyn::Op(36), "m/*", {tmp_52, tmp_54, tmp_55});
+            SNK_KEEP(tmp_58); SNK_CHECK_GC(46);
+    Any tmp_59 = py::dyn::getslice(dynamic_star_calls::xs, Any(), py::box(Int(2)), Any());
+            SNK_KEEP(tmp_59); SNK_CHECK_GC(46);
+    Any tmp_60 = py::dyn::positional_of(tmp_59);  SNK_KEEP(tmp_60); SNK_CHECK(46);
+    Any tmp_61 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_61); SNK_CHECK_GC(46);
+    Any held46_2 = py::dyn::run(py::dyn::Op(36), "m/*", {tmp_58, tmp_60, tmp_61});
             SNK_KEEP(held46_2); SNK_CHECK_GC(46);
     py::print_in_turn(held46, held46_2);  SNK_CHECK_GC(46);
     // L47: print(max(*t), min(*xs), print(*t), pow(*(2, 3)), [].append(*[1]))
-    Any tmp_56 = py::dyn::positional_of(dynamic_star_calls::t);  SNK_KEEP(tmp_56); SNK_CHECK(47);
-    Any tmp_57 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_57); SNK_CHECK_GC(47);
-    Any held47 = py::dyn::run(py::dyn::Op(49), "max/*", {tmp_56, tmp_57});
+    std::pair<Int, Int> taken47_11 = dynamic_star_calls::t;  SNK_KEEP(taken47_11);
+    list<Int> taken_items47_11{std::get<0>(taken47_11), std::get<1>(taken47_11)};
+            SNK_KEEP(taken_items47_11); SNK_GC();
+    Any tmp_62 = py::dyn::box_copy(taken_items47_11);  SNK_KEEP(tmp_62); SNK_CHECK_GC(47);
+    Any tmp_63 = py::dyn::positional_of(tmp_62);  SNK_KEEP(tmp_63); SNK_CHECK(47);
+    Any tmp_64 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_64); SNK_CHECK_GC(47);
+    Any held47 = py::dyn::run(py::dyn::Op(49), "max/*", {tmp_63, tmp_64});
             SNK_KEEP(held47); SNK_CHECK_GC(47);
-    Any tmp_58 = py::dyn::positional_of(dynamic_star_calls::xs);  SNK_KEEP(tmp_58); SNK_CHECK(47);
-    Any tmp_59 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_59); SNK_CHECK_GC(47);
-    Any held47_2 = py::dyn::run(py::dyn::Op(49), "min/*", {tmp_58, tmp_59});
+    Any tmp_65 = py::dyn::positional_of(dynamic_star_calls::xs);  SNK_KEEP(tmp_65); SNK_CHECK(47);
+    Any tmp_66 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_66); SNK_CHECK_GC(47);
+    Any held47_2 = py::dyn::run(py::dyn::Op(49), "min/*", {tmp_65, tmp_66});
             SNK_KEEP(held47_2); SNK_CHECK_GC(47);
-    Any tmp_60 =
-            py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::print_>,
-            fn<void(tuple_of<Any>, Any, Any, Any, Any)>>(::snk::_dyn_builtins::print_,
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::Param ps[] =
-            {{"_dyn_args", 3, false}, {"sep", 2, true}, {"end", 2, true}, {"file", 2, true},
-            {"flush", 2, true}}; static constexpr py::dyn::FuncInfo info{"<built-in>print", ps, 5};
-            return &info; }(),
-            [](
-            const fn<void(tuple_of<Any>, Any, Any, Any,
-            Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_tuple(a[0]);
-            const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str(" "))) : a[1]);
-            const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(py::box(str("\n"))) : a[2]);
-            const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(Any()) : a[3]);
-            const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<Any>(py::box(false)) : a[4]);
-            if (py::raised()) return Any(); f(a0_, a1_, a2_, a3_, a4_); return Any(); });
-            SNK_KEEP(tmp_60); SNK_CHECK_GC(47);
-    Any tmp_61 = py::dyn::positional_of(dynamic_star_calls::t);  SNK_KEEP(tmp_61); SNK_CHECK(47);
-    Any tmp_62 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_62); SNK_CHECK_GC(47);
-    Any held47_3 = py::dyn::call_spread(tmp_60, tmp_61, tmp_62);  SNK_KEEP(held47_3); SNK_CHECK(47);
-    std::int64_t held47_4 = 8;
+    tuple_of<Any> tmp_67 = py::dyn::to_tuple(py::box(dynamic_star_calls::t));
+            SNK_KEEP(tmp_67); SNK_CHECK_GC(47);
+    ::snk::_dyn_builtins::print_(tmp_67, py::box(str(" ")), py::box(str("\n")), Any(),
+            py::box(false));  SNK_CHECK_GC(47);
+    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    std::int64_t held47_3 = 8;
     list<Any>::to_fill().append(py::box(Int(1)));  SNK_CHECK_GC(47);
     Any part_none = Any();  SNK_KEEP(part_none); SNK_GC();
-    py::print_in_turn(held47, held47_2, held47_3, held47_4, part_none);  SNK_CHECK_GC(47);
+    py::print_in_turn(held47, held47_2, shorter_value, held47_3, part_none);  SNK_CHECK_GC(47);
     // L48: tries(g)
-    Any tmp_63 =
+    Any tmp_68 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_star_calls::g>,
             fn<Any(Any, Any, tuple_of<Any>, Any)>>(dynamic_star_calls::g,
             []() -> const py::dyn::FuncInfo* {
@@ -597,10 +620,10 @@ void snk_h_top()
             const auto a2_ = py::dyn::to_tuple(a[2]);
             const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(py::box(Int(4))) : a[3]);
             if (py::raised()) return Any(); return f(a[0], a1_, a2_, a3_); });
-            SNK_KEEP(tmp_63); SNK_CHECK_GC(48);
-    dynamic_star_calls::tries(tmp_63, tuple_of<Any>(), dict<str, Any>());  SNK_CHECK_GC(48);
+            SNK_KEEP(tmp_68); SNK_CHECK_GC(48);
+    dynamic_star_calls::tries(tmp_68, tuple_of<Any>(), dict<str, Any>());  SNK_CHECK_GC(48);
     // L49: tries(g, *())
-    Any tmp_64 =
+    Any tmp_69 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_star_calls::g>,
             fn<Any(Any, Any, tuple_of<Any>, Any)>>(dynamic_star_calls::g,
             []() -> const py::dyn::FuncInfo* {
@@ -613,13 +636,13 @@ void snk_h_top()
             const auto a2_ = py::dyn::to_tuple(a[2]);
             const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(py::box(Int(4))) : a[3]);
             if (py::raised()) return Any(); return f(a[0], a1_, a2_, a3_); });
-            SNK_KEEP(tmp_64); SNK_CHECK_GC(49);
-    dynamic_star_calls::tries(tmp_64, tuple_of<Any>(), dict<str, Any>());  SNK_CHECK_GC(49);
+            SNK_KEEP(tmp_69); SNK_CHECK_GC(49);
+    dynamic_star_calls::tries(tmp_69, tuple_of<Any>(), dict<str, Any>());  SNK_CHECK_GC(49);
     dynamic_star_calls::tries(py::box(&C::descriptor),
             tuple_of<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}, dict<str, Any>());
             SNK_CHECK_GC(50);
     // L51: tries(f, *t, q=1)
-    Any tmp_65 =
+    Any tmp_70 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_star_calls::tries>,
             fn<void(Any, tuple_of<Any>, dict<str, Any>)>>(dynamic_star_calls::tries,
             []() -> const py::dyn::FuncInfo* {
@@ -631,8 +654,8 @@ void snk_h_top()
             dict<str, Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a1_ = py::dyn::to_tuple(a[1]); const auto a2_ = py::dyn::to_dict(a[2]);
             if (py::raised()) return Any(); f(a[0], a1_, a2_); return Any(); });
-            SNK_KEEP(tmp_65); SNK_CHECK_GC(51);
-    Any tmp_66 =
+            SNK_KEEP(tmp_70); SNK_CHECK_GC(51);
+    Any tmp_71 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_star_calls::f>,
             fn<Any(tuple_of<Any>, dict<str, Any>)>>(dynamic_star_calls::f,
             []() -> const py::dyn::FuncInfo* {
@@ -642,12 +665,16 @@ void snk_h_top()
             const fn<Any(tuple_of<Any>, dict<str, Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
             if (py::raised()) return Any(); return f(a0_, a1_); });
-            SNK_KEEP(tmp_66); SNK_CHECK_GC(51);
-    Any tmp_67 = py::dyn::run(py::dyn::Op(49), "list*01", {tmp_66, dynamic_star_calls::t});
-            SNK_KEEP(tmp_67); SNK_CHECK_GC(51);
-    Any tmp_68 = py::dyn::run(py::dyn::Op(49), "kwargs*0", {py::box(str("q")), py::box(Int(1))});
-            SNK_KEEP(tmp_68); SNK_CHECK_GC(51);
-    py::dyn::call_spread(tmp_65, tmp_67, tmp_68);  SNK_CHECK(51);
+            SNK_KEEP(tmp_71); SNK_CHECK_GC(51);
+    std::pair<Int, Int> taken51_10 = dynamic_star_calls::t;  SNK_KEEP(taken51_10);
+    list<Int> taken_items51_10{std::get<0>(taken51_10), std::get<1>(taken51_10)};
+            SNK_KEEP(taken_items51_10); SNK_GC();
+    Any tmp_72 = py::dyn::box_copy(taken_items51_10);  SNK_KEEP(tmp_72); SNK_CHECK_GC(51);
+    Any tmp_73 = py::dyn::run(py::dyn::Op(49), "list*01", {tmp_71, tmp_72});
+            SNK_KEEP(tmp_73); SNK_CHECK_GC(51);
+    Any tmp_74 = py::dyn::run(py::dyn::Op(49), "kwargs*0", {py::box(str("q")), py::box(Int(1))});
+            SNK_KEEP(tmp_74); SNK_CHECK_GC(51);
+    py::dyn::call_spread(tmp_70, tmp_73, tmp_74);  SNK_CHECK(51);
     {
         auto&& held = list<Optional<Int>>{Optional<Int>{py::some, 5}, Optional<Int>{py::nothing}};
                 SNK_KEEP(held);
@@ -656,7 +683,7 @@ void snk_h_top()
             dynamic_star_calls::snk_h_set_bad = true;
             SNK_TRY {
                 // L54: f(*bad)
-                Any tmp_69 =
+                Any tmp_75 =
                         py::dyn::module_function<py::dyn::FunctionTag<&dynamic_star_calls::f>,
                         fn<Any(tuple_of<Any>, dict<str, Any>)>>(dynamic_star_calls::f,
                         []() -> const py::dyn::FuncInfo* {
@@ -668,22 +695,22 @@ void snk_h_top()
                         dict<str, Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
                          const auto a0_ = py::dyn::to_tuple(a[0]);
                         const auto a1_ = py::dyn::to_dict(a[1]); if (py::raised()) return Any();
-                        return f(a0_, a1_); });  SNK_KEEP(tmp_69); SNK_CHECK(54);
+                        return f(a0_, a1_); });  SNK_KEEP(tmp_75); SNK_CHECK(54);
                 Optional<Int> bad_1 = dynamic_star_calls::bad;  SNK_KEEP(bad_1);
-                Any tmp_70 = py::dyn::positional_of(
+                Any tmp_76 = py::dyn::positional_of(
                         std::visit([](const auto& v) { return py::box(v); }, bad_1));
-                        SNK_KEEP(tmp_70); SNK_CHECK(54);
-                Any tmp_71 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+                        SNK_KEEP(tmp_76); SNK_CHECK(54);
+                Any tmp_77 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                         SNK_DROP(bad_1); SNK_CHECK(54);
-                py::dyn::call_spread(tmp_69, tmp_70, tmp_71);
-                        SNK_DROP(tmp_69, tmp_70); SNK_CHECK(54);
+                py::dyn::call_spread(tmp_75, tmp_76, tmp_77);
+                        SNK_DROP(tmp_75, tmp_76); SNK_CHECK(54);
             } SNK_EXCEPT(TypeError) {
                 py::print("TypeError");
             } SNK_END_TRY
         }
     }
     // L57: p = functools.partial(g, 1, d=7)
-    Any tmp_72 =
+    Any tmp_78 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_star_calls::g>,
             fn<Any(Any, Any, tuple_of<Any>, Any)>>(dynamic_star_calls::g,
             []() -> const py::dyn::FuncInfo* {
@@ -696,9 +723,9 @@ void snk_h_top()
             const auto a2_ = py::dyn::to_tuple(a[2]);
             const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(py::box(Int(4))) : a[3]);
             if (py::raised()) return Any(); return f(a[0], a1_, a2_, a3_); });
-            SNK_KEEP(tmp_72); SNK_CHECK_GC(57);
+            SNK_KEEP(tmp_78); SNK_CHECK_GC(57);
     ::snk::_dyn_functools::partial* partial_1 =
-            py::init_rooted(py::make<::snk::_dyn_functools::partial>(), tmp_72,
+            py::init_rooted(py::make<::snk::_dyn_functools::partial>(), tmp_78,
             tuple_of<Any>{py::box(Int(1))}, dict<str, Any>{{"d", py::box(Int(7))}});
             SNK_KEEP(partial_1); SNK_CHECK_GC(57);
     dynamic_star_calls::p = py::stored_global<::snk::_dyn_functools::partial*>(partial_1);
@@ -712,7 +739,7 @@ void snk_h_top()
     Any held58_3 = py::dyn::run(py::dyn::Op(37), "/d",
             {py::box(dynamic_star_calls::p), py::box(Int(3)), py::box(Int(4)), py::box(Int(8))});
             SNK_KEEP(held58_3); SNK_CHECK_GC(58);
-    Any tmp_73 =
+    Any tmp_79 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_star_calls::g>,
             fn<Any(Any, Any, tuple_of<Any>, Any)>>(dynamic_star_calls::g,
             []() -> const py::dyn::FuncInfo* {
@@ -725,13 +752,13 @@ void snk_h_top()
             const auto a2_ = py::dyn::to_tuple(a[2]);
             const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(py::box(Int(4))) : a[3]);
             if (py::raised()) return Any(); return f(a[0], a1_, a2_, a3_); });
-            SNK_KEEP(tmp_73); SNK_CHECK_GC(58);
+            SNK_KEEP(tmp_79); SNK_CHECK_GC(58);
     ::snk::_dyn_functools::partial* partial_2 =
-            py::init_rooted(py::make<::snk::_dyn_functools::partial>(), tmp_73,
+            py::init_rooted(py::make<::snk::_dyn_functools::partial>(), tmp_79,
             tuple_of<Any>{py::box(Int(1))}, dict<str, Any>());
             SNK_KEEP(partial_2); SNK_CHECK_GC(58);
     Any held58_4 = py::dyn::call(py::box(partial_2), {});  SNK_KEEP(held58_4); SNK_CHECK_GC(58);
-    Any tmp_74 =
+    Any tmp_80 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_star_calls::g>,
             fn<Any(Any, Any, tuple_of<Any>, Any)>>(dynamic_star_calls::g,
             []() -> const py::dyn::FuncInfo* {
@@ -744,9 +771,9 @@ void snk_h_top()
             const auto a2_ = py::dyn::to_tuple(a[2]);
             const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(py::box(Int(4))) : a[3]);
             if (py::raised()) return Any(); return f(a[0], a1_, a2_, a3_); });
-            SNK_KEEP(tmp_74); SNK_CHECK_GC(58);
+            SNK_KEEP(tmp_80); SNK_CHECK_GC(58);
     ::snk::_dyn_functools::partial* partial_3 =
-            py::init_rooted(py::make<::snk::_dyn_functools::partial>(), tmp_74, tuple_of<Any>(),
+            py::init_rooted(py::make<::snk::_dyn_functools::partial>(), tmp_80, tuple_of<Any>(),
             dict<str, Any>());  SNK_KEEP(partial_3); SNK_CHECK_GC(58);
     Any snk_u_1 = py::box(partial_3);  SNK_KEEP(snk_u_1); SNK_GC();
     Any held58_5 = py::dyn::run(py::dyn::Op(37), "/d", {snk_u_1, py::box(Int(1)), py::box(Int(3))});
@@ -759,22 +786,22 @@ void snk_h_top()
     py::print_in_turn(held58, held58_2, held58_3, held58_4, held58_5, held58_6);  SNK_CHECK_GC(58);
     // L59: print(list(itertools.starmap(operator.mul, [(1, 2), (3, 4)])),
     //         list(itertools.starmap(max, [[1, 2], (3, 4)])))
-    Any tmp_75 =
+    Any tmp_81 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_operator::mul>,
             fn<Any(Any, Any)>>(::snk::_dyn_operator::mul,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"a", 1, false}, {"b", 1, false}};
             static constexpr py::dyn::FuncInfo info{"mul", ps, 2}; return &info; }(),
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             return f(a[0], a[1]); });  SNK_KEEP(tmp_75); SNK_CHECK_GC(59);
+             return f(a[0], a[1]); });  SNK_KEEP(tmp_81); SNK_CHECK_GC(59);
     ::snk::_dyn_itertools::starmap* starmap_1 =
-            py::init_rooted(py::make<::snk::_dyn_itertools::starmap>(), tmp_75,
+            py::init_rooted(py::make<::snk::_dyn_itertools::starmap>(), tmp_81,
             py::box(list<Any>{py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}),
             py::box(std::pair<Any, Any>{py::box(Int(3)), py::box(Int(4))})}));
             SNK_KEEP(starmap_1); SNK_CHECK_GC(59);
     Any held59 = py::dyn::run(py::dyn::Op(49), "list", {py::box(starmap_1)});
             SNK_KEEP(held59); SNK_CHECK_GC(59);
-    Any tmp_76 =
+    Any tmp_82 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::max_>,
             fn<Any(tuple_of<Any>, dict<str, Any>)>>(::snk::_dyn_builtins::max_,
             []() -> const py::dyn::FuncInfo* {
@@ -785,9 +812,9 @@ void snk_h_top()
             const fn<Any(tuple_of<Any>, dict<str, Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
             if (py::raised()) return Any(); return f(a0_, a1_); });
-            SNK_KEEP(tmp_76); SNK_CHECK_GC(59);
+            SNK_KEEP(tmp_82); SNK_CHECK_GC(59);
     ::snk::_dyn_itertools::starmap* starmap_2 =
-            py::init_rooted(py::make<::snk::_dyn_itertools::starmap>(), tmp_76,
+            py::init_rooted(py::make<::snk::_dyn_itertools::starmap>(), tmp_82,
             py::box(list<Any>{py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}),
             py::box(std::pair<Any, Any>{py::box(Int(3)), py::box(Int(4))})}));
             SNK_KEEP(starmap_2); SNK_CHECK_GC(59);
@@ -795,7 +822,7 @@ void snk_h_top()
             SNK_KEEP(held59_2); SNK_CHECK_GC(59);
     py::print_in_turn(held59, held59_2);  SNK_CHECK_GC(59);
     // L60: print(list(itertools.starmap(pow, [(2, 3), (3, 2, 5)])))
-    Any tmp_77 =
+    Any tmp_83 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::pow_>,
             fn<Any(Any, Any, Any)>>(::snk::_dyn_builtins::pow_,
             []() -> const py::dyn::FuncInfo* {
@@ -805,15 +832,15 @@ void snk_h_top()
             [](const fn<Any(Any, Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(Any()) : a[2]);
             if (py::raised()) return Any(); return f(a[0], a[1], a2_); });
-            SNK_KEEP(tmp_77); SNK_CHECK_GC(60);
+            SNK_KEEP(tmp_83); SNK_CHECK_GC(60);
     ::snk::_dyn_itertools::starmap* starmap_3 =
-            py::init_rooted(py::make<::snk::_dyn_itertools::starmap>(), tmp_77,
+            py::init_rooted(py::make<::snk::_dyn_itertools::starmap>(), tmp_83,
             py::box(list<Any>{py::box(std::pair<Any, Any>{py::box(Int(2)), py::box(Int(3))}),
             py::box(std::tuple<Any, Any, Any>{py::box(Int(3)), py::box(Int(2)),
             py::box(Int(5))})}));  SNK_KEEP(starmap_3); SNK_CHECK_GC(60);
-    Any tmp_78 = py::dyn::run(py::dyn::Op(49), "list", {py::box(starmap_3)});
-            SNK_KEEP(tmp_78); SNK_CHECK_GC(60);
-    py::print(tmp_78);  SNK_CHECK_GC(60);
+    Any tmp_84 = py::dyn::run(py::dyn::Op(49), "list", {py::box(starmap_3)});
+            SNK_KEEP(tmp_84); SNK_CHECK_GC(60);
+    py::print(tmp_84);  SNK_CHECK_GC(60);
     // L61: print(operator.attrgetter("x")(C(5)), operator.attrgetter("x", "y")(C(5)),
     //         operator.attrgetter("x.real")(C(5)))
     ::snk::_dyn_operator::attrgetter* attrgetter_1 =
@@ -857,28 +884,33 @@ void snk_h_top()
     Any held64 = dynamic_star_calls::w->substitute(py::dyn::omitted_value(),
             dict<str, Any>{{"a", py::box(Int(1))}, {"b", py::box(Int(2))}});
             SNK_KEEP(held64); SNK_CHECK_GC(64);
-    Any tmp_79 = py::dyn::run(py::dyn::Op(49), "dict_of",
+    Any tmp_85 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("a")), py::box(Int(3)), py::box(str("b")), py::box(Int(4))});
-            SNK_KEEP(tmp_79);
+            SNK_KEEP(tmp_85);
             SNK_DROP(_genexpr_41_106, attrgetter_1, attrgetter_2, attrgetter_3, attrgetter_4);
             SNK_DROP(genexpr_41_106, h, partial_1, partial_2, partial_3, partial_4, result_1);
             SNK_DROP(held41_10, held41_2, held41_3, held41_4, held41_5, held41_6, held41_7, held41);
             SNK_DROP(held41_8, held41_9, held42_2, held42_3, held42_4, held42, held43_2, held43);
-            SNK_DROP(held46_2, held46, held47_2, held47_3, held47, held58_2, held58_3, held58_4);
-            SNK_DROP(held58_5, held58, held58_6, held59_2, held59, held61_2, held61, held61_3);
-            SNK_DROP(part_none, snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, starmap_1, starmap_2);
-            SNK_DROP(starmap_3, template_1, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14);
-            SNK_DROP(tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_2, tmp_20, tmp_21);
-            SNK_DROP(tmp_22, tmp_23, tmp_24, tmp_25, tmp_26, tmp_27, tmp_28, tmp_29);
-            SNK_DROP(tmp_3, tmp_30, tmp_31, tmp_32, tmp_33, tmp_34, tmp_35, tmp_36);
-            SNK_DROP(tmp_37, tmp_38, tmp_39, tmp_4, tmp_40, tmp_41, tmp_42, tmp_43);
-            SNK_DROP(tmp_44, tmp_46, tmp_47, tmp_48, tmp_49, tmp_5, tmp_50, tmp_51);
-            SNK_DROP(tmp_52, tmp_53, tmp_54, tmp_55, tmp_56, tmp_57, tmp_58, tmp_59);
-            SNK_DROP(tmp_6, tmp_60, tmp_61, tmp_62, tmp_63, tmp_64, tmp_65, tmp_66);
-            SNK_DROP(tmp_67, tmp_68, tmp_7, tmp_72, tmp_73, tmp_74, tmp_75, tmp_76);
-            SNK_DROP(tmp_77, tmp_78, tmp_8, tmp_9); SNK_CHECK_GC(64);
-    Any held64_2 = dynamic_star_calls::w->substitute(tmp_79, dict<str, Any>());
-            SNK_KEEP(held64_2); SNK_DROP(tmp_79); SNK_CHECK_GC(64);
+            SNK_DROP(held46_2, held46, held47_2, held47, held58_2, held58_3, held58_4, held58_5);
+            SNK_DROP(held58, held58_6, held59_2, held59, held61_2, held61, held61_3, part_none);
+            SNK_DROP(shorter_value, taken41_17, taken41_29, taken41_65, taken42_17, taken42_24);
+            SNK_DROP(taken42_39, taken46_15, taken47_11, taken51_10, taken_items41_17);
+            SNK_DROP(taken_items41_29, taken_items41_65, taken_items42_17, taken_items42_24);
+            SNK_DROP(taken_items42_39, taken_items46_15, taken_items47_11, taken_items51_10, snk_u);
+            SNK_DROP(snk_u_1, snk_u_2, snk_u_3, snk_u_4, starmap_1, starmap_2, starmap_3);
+            SNK_DROP(template_1, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15);
+            SNK_DROP(tmp_16, tmp_17, tmp_18, tmp_19, tmp_2, tmp_20, tmp_21, tmp_22);
+            SNK_DROP(tmp_23, tmp_24, tmp_25, tmp_26, tmp_27, tmp_28, tmp_29, tmp_3);
+            SNK_DROP(tmp_30, tmp_31, tmp_32, tmp_33, tmp_34, tmp_35, tmp_36, tmp_37);
+            SNK_DROP(tmp_38, tmp_39, tmp_4, tmp_40, tmp_41, tmp_42, tmp_43, tmp_44);
+            SNK_DROP(tmp_45, tmp_46, tmp_47, tmp_48, tmp_49, tmp_5, tmp_50, tmp_51);
+            SNK_DROP(tmp_52, tmp_54, tmp_55, tmp_56, tmp_57, tmp_58, tmp_59, tmp_6);
+            SNK_DROP(tmp_60, tmp_61, tmp_62, tmp_63, tmp_64, tmp_65, tmp_66, tmp_67);
+            SNK_DROP(tmp_68, tmp_69, tmp_7, tmp_70, tmp_71, tmp_72, tmp_73, tmp_74);
+            SNK_DROP(tmp_78, tmp_79, tmp_8, tmp_80, tmp_81, tmp_82, tmp_83, tmp_84);
+            SNK_DROP(tmp_9); SNK_CHECK_GC(64);
+    Any held64_2 = dynamic_star_calls::w->substitute(tmp_85, dict<str, Any>());
+            SNK_KEEP(held64_2); SNK_DROP(tmp_85); SNK_CHECK_GC(64);
     Any held64_3 = dynamic_star_calls::w->safe_substitute(py::dyn::omitted_value(),
             dict<str, Any>{{"a", py::box(Int(1))}});  SNK_KEEP(held64_3); SNK_CHECK_GC(64);
     Any held64_4 = dynamic_star_calls::w->get_identifiers();  SNK_KEEP(held64_4); SNK_CHECK(64);
@@ -894,10 +926,10 @@ void snk_h_top()
             dict<str, Any>{{"b", py::box(Int(5))}});  SNK_KEEP(held66_2); SNK_CHECK_GC(66);
     py::print_in_turn(held66, held66_2);  SNK_DROP(held66_2, held66); SNK_CHECK_GC(66);
     // L67: tries(w.substitute, b=5)
-    Any tmp_80 = py::dyn::getattr(site_substitute_1, py::box(dynamic_star_calls::w));
-            SNK_KEEP(tmp_80); SNK_CHECK_GC(67);
-    dynamic_star_calls::tries(tmp_80, tuple_of<Any>(), dict<str, Any>{{"b", py::box(Int(5))}});
-            SNK_DROP(tmp_80); SNK_CHECK_GC(67);
+    Any tmp_86 = py::dyn::getattr(site_substitute_1, py::box(dynamic_star_calls::w));
+            SNK_KEEP(tmp_86); SNK_CHECK_GC(67);
+    dynamic_star_calls::tries(tmp_86, tuple_of<Any>(), dict<str, Any>{{"b", py::box(Int(5))}});
+            SNK_DROP(tmp_86); SNK_CHECK_GC(67);
 }
 
 // The module's initialisation (dynamic_star_calls.py's top): it runs once, at the first import of

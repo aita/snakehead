@@ -203,8 +203,18 @@ let started : (string, unit) Hashtbl.t = Hashtbl.create 4
 let from_start : (key, unit) Hashtbl.t = Hashtbl.create 4
 let not_at_start : (key, unit) Hashtbl.t = Hashtbl.create 4
 
+(* The places whose error is left: what every name an Any would do there is done there alone. A typed value made into an Any with no
+   name left to be one (a standard module's or the compiler's own functions give it) is copied then, as where the whole program is Anys.
+   By the error's text too: with another type there (a load that tries a name without its Any) it is another error *)
+let left : (string * (int * int) * string, unit) Hashtbl.t = Hashtbl.create 4
+
+(* The statements checked as where every name is an Any, no name of theirs being left to be one: an error there is about values that
+   have types all the same, of hints, of standard modules and of what the compiler writes. An Any that goes to a name of one type is an error
+   there too: that type may be a wrong guess, and the conversion a TypeError that CPython does not have. By the places of the statement and of
+   the error; with the names that the error is about: while one of them is tried with a type again, the statement is checked as any other *)
+let left_stmts : (string * (int * int), key list) Hashtbl.t = Hashtbl.create 4
 let flow_of = ref (-1)   (* of how many trees find_flow knows the flow *)
-let reset_names () = flow_of := -1; trial := false; coarse := false; Hashtbl.reset bound_names; List.iter Hashtbl.reset [ some; whole; started ]; List.iter Hashtbl.reset [ names; from_start; not_at_start ]; Hashtbl.reset causes; whole_for := ""; Hashtbl.reset trees; Hashtbl.reset bound; Hashtbl.reset reached; Hashtbl.reset origins; failures := []
+let reset_names () = Hashtbl.reset left; Hashtbl.reset left_stmts; flow_of := -1; trial := false; coarse := false; Hashtbl.reset bound_names; List.iter Hashtbl.reset [ some; whole; started ]; List.iter Hashtbl.reset [ names; from_start; not_at_start ]; Hashtbl.reset causes; whole_for := ""; Hashtbl.reset trees; Hashtbl.reset bound; Hashtbl.reset reached; Hashtbl.reset origins; failures := []
 
 (* A class that a type of a marked module names and that the module does not import (a parameter whose
    objects another module makes): imported for its types alone, by a name of ours, as `if TYPE_CHECKING:`
@@ -257,6 +267,7 @@ let reset () = reset_names (); Hashtbl.reset remade; Hashtbl.reset type_imports;
 
 let at (l : A.loc) = (l.line, l.col)
 let is_display file l = Hashtbl.length names > 0 && Hashtbl.mem names (Display (file, at l))
+let is_left file l msg = Hashtbl.length left > 0 && Hashtbl.mem left (file, at (A.written_there l), msg)
 let is path k = Hashtbl.mem whole path || Hashtbl.mem names k
 
 (* The attributes that the trees assign or declare: another's name (a method's, a module's) is no field *)
@@ -356,6 +367,9 @@ let flow_untyped : (key -> bool) ref = ref (fun _ -> false)
 let flow_operand : (key -> string -> bool) ref = ref (fun _ _ -> false)   (* (whether the solver gives the parameter of the operator's method a hint) *)
 let flow_plain : (key -> bool) ref = ref (fun _ -> false)
 let upgrading = ref false
+let stmt_left file l = Hashtbl.length left_stmts > 0 && match Hashtbl.find_opt left_stmts (file, at (A.written_there l)) with
+    | Some names -> not (!upgrading && List.exists (fun k -> !flow_live k) names)
+    | None -> false
 (* (the solver comes first: its hints are there from the first load, and names are added beside them) *)
 (* The parameters whose default no call of the program takes and whose hint it does not fit (`x=0` of an x that every call
    gives a float): by the module's C++ name and the place. They are written without it, so a call that would take it is
@@ -430,6 +444,11 @@ let holds (l : A.loc) (s : A.stmt) = at l >= at s.sloc && (A.constant_copy l = A
 
 (* The innermost statement of [body] that holds [l], and the functions around it, the innermost first *)
 let rec find path cls fns (body : A.stmt list) l =
+  (* (a function that the compiler makes of an expression, a lambda of Dynamic.starred_lambdas, stands before the statement, in whose
+     place it is: of what is there only its body is its own) *)
+  let holds l (s : A.stmt) = holds l s && match s.s with
+    | A.FunctionDef f when String.starts_with ~prefix:"_snk_lambda_" f.fname -> at l = at s.sloc || List.exists (fun (b : A.stmt) -> holds l b && at l >= at b.sloc) f.body
+    | _ -> true in
   (* (the last to start: a function's place holds that of its decorators, which are applied in statements after it) *)
   match List.fold_left (fun last (s : A.stmt) -> if not (holds l s) then last else match last with
       | Some (t : A.stmt) when at t.sloc >= at s.sloc -> last
@@ -651,8 +670,8 @@ let displays ?(inner = false) file es =
     | _ -> below () in
   List.concat_map outer es
 
-(* The functions around [fn] in the program: those it names, those that name it and those of its class, then theirs *)
-let around all fn =
+(* The functions around [fns] in the program: those they name, those that name it and those of its class, then theirs *)
+let around all fns =
   let named = Hashtbl.create 64 in
   let mentions f = match Hashtbl.find_opt named f.f.fname with
     | Some (g, ns) when g == f.f -> ns
@@ -666,7 +685,7 @@ let around all fn =
   let rec grow seen last () =
     let next = List.filter (fun g -> not (List.exists (fun f -> f.f == g.f) seen) && List.exists (fun f -> near f g) last) all in
     if next = [] then Seq.Nil else Seq.Cons (next, grow (next @ seen) next) in
-  grow [ fn ] [ fn ]
+  grow fns fns
 
 (* Whether a key names something that has no hint: what a hint gives stays *)
 let unhinted path fns = function
@@ -778,7 +797,16 @@ and widen_at (file, (l : A.loc), (msg : string)) =
           List.filter_map (fun ((p : A.arg), d) -> match d with
               | Some (d : A.expr) when at d.loc = at l && p.annotation = None -> Some (Local (path, at fn.sloc, p.name))
               | _ -> None) own) all in
-    let steps = of_default :: match find path None [] m.body l with
+    (* (the functions that the text names, by how the inference writes one: ?fn:MODULE.NAME) *)
+    let of_text = List.concat_map (fun w -> match String.rindex_opt w '.' with
+        | Some i when String.starts_with ~prefix:"?fn:" w ->
+          let n = String.sub w (i + 1) (String.length w - i - 1) in
+          List.concat_map (fun fn -> if fn.f.fname = n then params fn @ result fn else []) all
+        | Some _ when has ".<locals>." ->   (* (type[f.<locals>.C]: of the function f) *)
+          let parts = List.filter (( <> ) "") (String.split_on_char '.' (String.map (function '[' | ']' -> '.' | c -> c) w)) in
+          List.concat_map (fun fn -> if List.mem fn.f.fname parts then function_names fn else []) (if List.mem "<locals>" parts then all else [])
+        | _ -> []) (List.sort_uniq compare (String.split_on_char ' ' msg)) in
+    let steps = of_default :: of_text :: match find path None [] m.body l with
       (* "cannot infer the result of f", which has no place *)
       | None when at l = at A.no_loc && String.starts_with ~prefix:no_result msg ->
         let after = String.length no_result in
@@ -797,8 +825,16 @@ and widen_at (file, (l : A.loc), (msg : string)) =
           let overridden = List.filter (fun g -> match g.cls with
               | Some c -> g.f.fname = fn.f.fname && has (" overrides " ^ c ^ "." ^ g.f.fname ^ " with a different signature")
               | None -> false) all in
-          [ params fn @ result fn; List.concat_map (fun g -> params g @ result g) overridden; function_names fn ]
-      | Some ({ s = A.ClassDef _; _ }, _) -> []
+          [ params fn @ result fn; List.concat_map (fun g -> params g @ result g) overridden; function_names fn;
+            (* (the methods of its name: one of the classes around it gives the type) *)
+            (if fn.cls = None then [] else List.concat_map (fun g -> if g.cls <> None && g.f.fname = fn.f.fname then params g @ result g else []) all) ]
+      | Some (({ s = A.ClassDef c; _ } as s), fns) ->
+        (* (the functions that the class names at the place: a decorator, a field's default_factory) *)
+        let here = List.filter (fun (e : A.expr) -> at e.loc = at l) (List.concat_map sub (W.own_exprs s @ c.cdecorators @ c.bases @ List.map (fun (k : A.keyword) -> k.value) c.keywords @ List.concat_map W.own_exprs c.cbody)) in
+        let named = List.filter (fun fn -> fn.cls = None && List.exists (fun (e : A.expr) -> e.desc = A.Name fn.f.fname) here) all in
+        (* (and its own name, where that is a variable too) *)
+        let own = match fns with fn :: _ when bound_in fn.f c.cname || has_param fn.f c.cname -> [ Local (fn.path, at fn.sloc, c.cname) ] | _ -> [] in
+        [ List.concat_map result named; List.concat_map function_names named; displays ~inner:true file here; own ]
       | Some (s, fns) ->
         let es = W.own_exprs s in
         let given = match s.s with
@@ -829,14 +865,65 @@ and widen_at (file, (l : A.loc), (msg : string)) =
     let builtin = function Global (p, n) -> (match Hashtbl.find_opt trees p with Some (_, m) -> not (variable p m n) | None -> true) | _ -> false in
     let no_field = function Field x -> not (is_field x) | _ -> false in
     let clean ks = List.filter (fun k -> keep k && not (builtin k) && not (no_field k) && not (has_hint k)) ks in
-    (* every name of the functions around it, the nearest first, before every name in the program *)
-    let wider () = match find path None [] m.body l with
-      | Some (_, fn :: _) -> Seq.exists (fun fns -> add (clean (List.concat_map function_names fns))) (around all fn)
-      | _ -> false in
+    (* (not a function that a value gives: what its parameters are called, which is a *args and what their defaults are is known where it is
+       made alone; nor one whose parameters have types, which is called with anything from then on. A def's own name in it, `w.calls += 1`
+       where w has star parameters, is left) *)
+    let leave () =
+      let typed_function = has "a Callable[" || has "a function of Callable[" && not (List.exists (fun ps -> has ("a function of Callable[[" ^ ps ^ "], "))
+          [ ""; "tuple[Any, ...]"; "dict[str, Any]"; "tuple[Any, ...], dict[str, Any]" ]) in
+      let once = (file, at l, msg) in
+      (has " made into an Any" || has " may be unbound here") && not typed_function && not (Hashtbl.mem left once) && begin
+        if why then prerr_endline (Printf.sprintf "%s:%d:%d: left as it is: %s" file l.line (l.col + 1) msg);
+        Hashtbl.replace left once (); true
+      end in
+    let leave_stmt () =
+      let key = (file, at l) in
+      let about = List.sort_uniq compare (List.concat_map clean steps) in
+      l <> A.written_there A.no_loc && not (Hashtbl.mem left_stmts key || has "where only ") && begin
+        if why then prerr_endline (Printf.sprintf "%s:%d:%d: the statement left as it is: %s" file l.line (l.col + 1) msg);
+        Hashtbl.replace left_stmts key about;
+        (match find path None [] m.body l with
+         | Some (s, _) -> Hashtbl.replace left_stmts (file, at (A.written_there s.sloc)) about
+         | None -> ());
+        true
+      end in
+    (* every name of the functions around it, the nearest first, before every name in the program; what is made in them too *)
+    let wider () =
+      let rec exprs (s : A.stmt) = W.own_exprs s @ List.concat_map exprs (match s.s with
+          | A.FunctionDef f -> List.map (fun (d : A.expr) -> { s with s = A.Expr d }) (f.decorators @ f.fargs.defaults) @ f.body
+          | A.ClassDef c -> c.cbody
+          | _ -> List.concat (W.blocks s)) in
+      let made s = displays ~inner:true file (exprs s) in
+      let of_fn fn = function_names fn @ List.concat_map made fn.f.body in
+      let grown fns = add (clean (List.concat_map of_fn fns)) || Seq.exists (fun fns -> add (clean (List.concat_map of_fn fns))) (around all fns) in
+      add (clean [ Display (file, at l) ])
+      || match find path None [] m.body l with
+      | Some ({ s = A.ClassDef _; _ } as s, fns) ->
+        (* (what a class statement does may be of any of its methods, and of the values of its body) *)
+        let own = List.filter (fun fn -> fn.path = path && at fn.sloc >= at s.sloc && at fn.sloc <= (s.sloc.end_line, s.sloc.end_col)) all in
+        let fields = List.concat_map (fun fn -> List.concat_map (fun s -> List.concat_map (fun (e : A.expr) -> match e.desc with
+            | A.Attribute ({ desc = A.Name "self"; _ }, x) -> [ Field x ] | _ -> []) (List.concat_map sub (exprs s))) fn.f.body) own in
+        add (clean (made s)) || add (clean (List.concat_map function_names own)) || add (clean fields) || grown (own @ (match fns with fn :: _ -> [ fn ] | [] -> []))
+      | Some (_, fn :: _) -> Seq.exists (fun fns -> add (clean (List.concat_map function_names fns))) (around all [ fn ]) || grown [ fn ]
+      | Some (s, []) ->
+        (* (a statement of the module's own: what it reads and makes, then the functions that it names) *)
+        let es = List.concat_map sub (exprs s) in
+        let names = List.filter_map (fun (e : A.expr) -> match e.desc with A.Name n | A.Attribute (_, n) -> Some n | _ -> None) es in
+        add (clean (made s)) || grown (List.filter (fun fn -> List.mem fn.f.fname names || (match fn.cls with Some c -> List.mem c names | None -> false)) all)
+      | None -> false in
+    (* (the function whose def is there, where another statement has the place too: one that the compiler puts before it) *)
+    let steps = steps @ List.map function_names (List.filter (fun fn -> fn.path = path && at fn.sloc = at l) all) in
+    (* (and the other statements there: a decorator's function and the call that gives it to the decorator have one place) *)
+    let steps =
+      let rec there (b : A.stmt list) = List.concat_map (fun (s : A.stmt) ->
+          if not (holds l s) then [] else
+            W.own_exprs s @ there (match s.s with A.FunctionDef f -> f.body | A.ClassDef c -> c.cbody | _ -> List.concat (W.blocks s))) b in
+      let es = there m.body in
+      steps @ [ callees ~only_results:true all es; callees all es ] in
     List.exists (fun ks -> add (clean ks)) steps
     (* (a step may be of an Any and of names with the solver's hint: they lose it, or the error comes again in every load) *)
     || (!flow_first && !asked = None && (hints_too := true; Fun.protect ~finally:(fun () -> hints_too := false) (fun () -> List.exists (fun ks -> add (clean ks)) steps)))
-    || !asked = None && not !upgrading && not (!running || !went_on) && (std_error ~every:true path m l msg || !hint_back file l || wider () || all_of_them (Printf.sprintf "%s:%d:%d: %s" file l.line (l.col + 1) msg))
+    || !asked = None && not !upgrading && not (!running || !went_on) && (std_error ~every:true path m l msg || !hint_back file l || leave () || leave_stmt () || wider () || all_of_them (Printf.sprintf "%s:%d:%d: %s" file l.line (l.col + 1) msg))
 
 (* The names that an error is about, the nearest first: what widen would add for it, step after step, with none
    added; then what the calls of its statement take and give, the parameters and results of the functions,

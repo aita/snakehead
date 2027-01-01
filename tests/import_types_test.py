@@ -93,7 +93,9 @@ print(_use_base.loads("3").n)
 # anything. So they are asked for by --use alone
 SHARE = ("pickle", "dataclasses")
 # (the order in which names become Anys: with the import the functions that list(map(f, ...)) is given lose a hint one load later, and a class's with them)
-KNOWN = {("collected_beneath_dynamic.py", "argparse")}
+# (the first load ends with an error before the flow of types is asked, a decorator without hints and functools.partial, so that the flow never is:
+# a computed name of the module's may reach any method then)
+KNOWN = {("collected_beneath_dynamic.py", "argparse"), ("dynamic_enum_flow.py", "argparse"), ("dynamic_program_graph.py", "argparse")}
 
 
 def types(path: Path, lines: int) -> tuple[bool, list[str]]:
@@ -105,6 +107,8 @@ def types(path: Path, lines: int) -> tuple[bool, list[str]]:
         return False, ["more than 300 s"]
     out = []
     for line in r.stdout.splitlines():
+        # (a class of the module by the last name that the program has for it)
+        line = re.sub(r"\b_use_(?=\w+\.[A-Z])", "", line)
         m = re.match(re.escape(path.name) + r":(\d+): (.*)", line)
         if m and int(m[1]) <= lines and "_use_" not in line and "computes a name" not in line:
             out.append(f"{m[1]}: {m[2]}")

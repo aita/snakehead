@@ -31,102 +31,102 @@ f 144 155 41 __repr__
 f 159 216 46 __init__
 219 50 def at(self, t):
 224 51 return self.way.scale(t)
-f 220 226 50 at
-229 50 def at(self, t):
-282 51 return self.way.scale(t)
-f 230 285 50 at
-288 50 def at(self, t):
-312 51 return self.way.scale(t)
-f 289 315 50 at
-318 57 def is_point(self):
-334 58 return self.x > 1
-f 319 336 57 is_point
-339 64 def __init__(self, x, y):
-343 65 super().__init__(x, y)
-346 66 self.is_point = lambda: True
-g 350
-351 66 self.is_point = lambda: True
-f 340 353 64 __init__
-356 8 def __init__(self, x, y):
-358 9 self.x = x
-359 10 self.y = y
-363 12 def __sub__(self, o):
-369 13 if o.is_point():
-397 14 raise TypeError("a point from a vector")
-399 15 return Vec(self.x - o.x, self.y - o.y)
-f 364 507 12 __sub__
-510 17 def is_point(self):
-512 18 return False
-516 20 def scale(self, k):
-522 21 return Vec(k * self.x, k * self.y)
-f 517 531 20 scale
-534 20 def scale(self, k):
-585 21 return Vec(k * self.x, k * self.y)
-f 535 588 20 scale
-591 20 def scale(self, k):
-614 21 return Vec(k * self.x, k * self.y)
-f 592 620 20 scale
-623 23 def __repr__(self):
-629 24 return "Vec(%s, %s)" % (self.x, self.y)
-f 624 634 23 __repr__
-637 66 self.is_point = lambda: True
-f 638 642 66 <lambda>
-645 73 def kind(a):
-663 74 if not a.is_point():
-674 75 return "vector"
-676 76 return "point"
-f 646 677 73 kind
-681 79 def first_time(ts):
-689 81 for t in ts:
-691 82 if t is not None:
-693 83 return t
-702 84 return None
-f 682 703 79 first_time
-706 87 def tried(f):
-710 88 try:
-712 89 print(f())
-l 711 715
-717 91 print(type(e).__name__, e)
-l 716 719
-f 707 720 87 tried
-722 96 tried(lambda: r.at(first_time([None])))
-f 723 731 96 <lambda>
-733 98 tried(lambda: Vec(1, 2) - Point(1, 2))
-f 734 744 98 <lambda>
-746 99 tried(lambda: Point(1, 2) - None)
-f 747 755 99 <lambda>
-758 94 r = Ray(Point(1, 2.5), Point(4, 8))
-774 95 print(r.way, r.at(2), r.at(0.5), r.at(first_time([None, 1.5])))
-786 96 tried(lambda: r.at(first_time([None])))
-788 97 print(Vec(1, 2) - Vec(0.5, 1))
-795 98 tried(lambda: Vec(1, 2) - Point(1, 2))
-796 99 tried(lambda: Point(1, 2) - None)
-799 100 print([kind(a) for a in (Vec(1, 1), Point(1, 1), Odd(1, 1), Odd(2, 1), Own(1, 1), Below(3, 3))])
-f 759 828 1 <module>
-832 94 r = Ray(Point(1, 2.5), Point(4, 8))
-g 945
-946 94 r = Ray(Point(1, 2.5), Point(4, 8))
-g 950
-951 94 r = Ray(Point(1, 2.5), Point(4, 8))
-g 954
-955 94 r = Ray(Point(1, 2.5), Point(4, 8))
-g 957
-958 94 r = Ray(Point(1, 2.5), Point(4, 8))
-g 961
-962 94 r = Ray(Point(1, 2.5), Point(4, 8))
-g 988
-989 94 r = Ray(Point(1, 2.5), Point(4, 8))
-g 993
-994 94 r = Ray(Point(1, 2.5), Point(4, 8))
-g 997
-998 94 r = Ray(Point(1, 2.5), Point(4, 8))
-g 1000
-1001 94 r = Ray(Point(1, 2.5), Point(4, 8))
-g 1026
-1027 94 r = Ray(Point(1, 2.5), Point(4, 8))
-g 1031
-1032 94 r = Ray(Point(1, 2.5), Point(4, 8))
-g 1047
-1048 94 r = Ray(Point(1, 2.5), Point(4, 8))
-g 1068
-1069 94 r = Ray(Point(1, 2.5), Point(4, 8))
+f 220 227 50 at
+230 50 def at(self, t):
+235 51 return self.way.scale(t)
+f 231 238 50 at
+241 50 def at(self, t):
+265 51 return self.way.scale(t)
+f 242 268 50 at
+271 57 def is_point(self):
+287 58 return self.x > 1
+f 272 289 57 is_point
+292 64 def __init__(self, x, y):
+296 65 super().__init__(x, y)
+299 66 self.is_point = lambda: True
+g 303
+304 66 self.is_point = lambda: True
+f 293 306 64 __init__
+309 8 def __init__(self, x, y):
+311 9 self.x = x
+312 10 self.y = y
+316 12 def __sub__(self, o):
+322 13 if o.is_point():
+350 14 raise TypeError("a point from a vector")
+352 15 return Vec(self.x - o.x, self.y - o.y)
+f 317 460 12 __sub__
+463 17 def is_point(self):
+465 18 return False
+469 20 def scale(self, k):
+475 21 return Vec(k * self.x, k * self.y)
+f 470 482 20 scale
+485 20 def scale(self, k):
+491 21 return Vec(k * self.x, k * self.y)
+f 486 498 20 scale
+501 20 def scale(self, k):
+524 21 return Vec(k * self.x, k * self.y)
+f 502 530 20 scale
+533 23 def __repr__(self):
+539 24 return "Vec(%s, %s)" % (self.x, self.y)
+f 534 544 23 __repr__
+547 66 self.is_point = lambda: True
+f 548 552 66 <lambda>
+555 73 def kind(a):
+573 74 if not a.is_point():
+584 75 return "vector"
+586 76 return "point"
+f 556 587 73 kind
+591 79 def first_time(ts):
+599 81 for t in ts:
+601 82 if t is not None:
+603 83 return t
+612 84 return None
+f 592 613 79 first_time
+616 87 def tried(f):
+620 88 try:
+622 89 print(f())
+l 621 625
+627 91 print(type(e).__name__, e)
+l 626 629
+f 617 630 87 tried
+632 96 tried(lambda: r.at(first_time([None])))
+f 633 641 96 <lambda>
+643 98 tried(lambda: Vec(1, 2) - Point(1, 2))
+f 644 654 98 <lambda>
+656 99 tried(lambda: Point(1, 2) - None)
+f 657 665 99 <lambda>
+668 94 r = Ray(Point(1, 2.5), Point(4, 8))
+684 95 print(r.way, r.at(2), r.at(0.5), r.at(first_time([None, 1.5])))
+696 96 tried(lambda: r.at(first_time([None])))
+698 97 print(Vec(1, 2) - Vec(0.5, 1))
+705 98 tried(lambda: Vec(1, 2) - Point(1, 2))
+706 99 tried(lambda: Point(1, 2) - None)
+709 100 print([kind(a) for a in (Vec(1, 1), Point(1, 1), Odd(1, 1), Odd(2, 1), Own(1, 1), Below(3, 3))])
+f 669 738 1 <module>
+742 94 r = Ray(Point(1, 2.5), Point(4, 8))
+g 855
+856 94 r = Ray(Point(1, 2.5), Point(4, 8))
+g 860
+861 94 r = Ray(Point(1, 2.5), Point(4, 8))
+g 864
+865 94 r = Ray(Point(1, 2.5), Point(4, 8))
+g 867
+868 94 r = Ray(Point(1, 2.5), Point(4, 8))
+g 870
+871 94 r = Ray(Point(1, 2.5), Point(4, 8))
+g 897
+898 94 r = Ray(Point(1, 2.5), Point(4, 8))
+g 902
+903 94 r = Ray(Point(1, 2.5), Point(4, 8))
+g 906
+907 94 r = Ray(Point(1, 2.5), Point(4, 8))
+g 909
+910 94 r = Ray(Point(1, 2.5), Point(4, 8))
+g 935
+936 94 r = Ray(Point(1, 2.5), Point(4, 8))
+g 940
+941 94 r = Ray(Point(1, 2.5), Point(4, 8))
+g 956
+957 94 r = Ray(Point(1, 2.5), Point(4, 8))
+g 977
+978 94 r = Ray(Point(1, 2.5), Point(4, 8))

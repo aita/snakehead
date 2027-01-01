@@ -63,40 +63,40 @@ f 364 370 75 <lambda>
 f 373 381 75 <lambda>
 f 384 393 75 <lambda>
 396 0 
-426 63 d = hide({"a": 1, (2, "b"): [3], 4.5: None, 7: {"x": 1}})
-442 64 print(shared(d))
-446 65 print(whole(d))
-450 66 print(pairs(d))
-453 67 print(list(steps(d)))
-458 68 print(torn(d), torn({}))
-464 69 for how in (0, 1, 2):
-470 70 print(changed(hide({"a": 1, "b": 2, "c": 3}), how))
-481 71 print([k for k, v in enumerate(d.items())], [(i, k) for i, (k, v) in enumerate(d.items())])
-514 72 t = hide({(i % 5, "x" * i): i for i in range(12)})
-525 73 print(t[(1, "x")], t.get((1, "x")), t.get((1, "y")), t.get((1, "y"), 5), (True, "x") in t, (1.0, "x") in t, (1, "x", 1) in t, (0, "") in t)
-554 74 for bad in ((1, [2]), [1], ({},)):
-570 75 for f in (lambda k: t[k], lambda k: t.get(k), lambda k: k in t, lambda k: t.pop(k, 0), lambda k: t.setdefault(k, 1)):
-g 574
-575 75 for f in (lambda k: t[k], lambda k: t.get(k), lambda k: k in t, lambda k: t.pop(k, 0), lambda k: t.setdefault(k, 1)):
-g 580
-581 75 for f in (lambda k: t[k], lambda k: t.get(k), lambda k: k in t, lambda k: t.pop(k, 0), lambda k: t.setdefault(k, 1)):
-g 586
-587 75 for f in (lambda k: t[k], lambda k: t.get(k), lambda k: k in t, lambda k: t.pop(k, 0), lambda k: t.setdefault(k, 1)):
-g 592
-593 75 for f in (lambda k: t[k], lambda k: t.get(k), lambda k: k in t, lambda k: t.pop(k, 0), lambda k: t.setdefault(k, 1)):
-g 598
-599 75 for f in (lambda k: t[k], lambda k: t.get(k), lambda k: k in t, lambda k: t.pop(k, 0), lambda k: t.setdefault(k, 1)):
-606 76 try:
-608 77 print(f(bad))
-l 607 612
-614 79 print(e)
-l 613 616
-621 80 try:
-622 81 del t[(9, 9)]
-l 622 624
-626 83 print("KeyError", e, e.args)
-l 625 630
-631 84 del t[(1, "x")]
-634 85 print(t.pop((2, "xx")), t.pop((2, "xx"), "gone"), len(t), list(t)[:3])
-f 397 652 1 <module>
-656 0 
+427 63 d = hide({"a": 1, (2, "b"): [3], 4.5: None, 7: {"x": 1}})
+443 64 print(shared(d))
+447 65 print(whole(d))
+451 66 print(pairs(d))
+454 67 print(list(steps(d)))
+459 68 print(torn(d), torn({}))
+465 69 for how in (0, 1, 2):
+471 70 print(changed(hide({"a": 1, "b": 2, "c": 3}), how))
+482 71 print([k for k, v in enumerate(d.items())], [(i, k) for i, (k, v) in enumerate(d.items())])
+515 72 t = hide({(i % 5, "x" * i): i for i in range(12)})
+526 73 print(t[(1, "x")], t.get((1, "x")), t.get((1, "y")), t.get((1, "y"), 5), (True, "x") in t, (1.0, "x") in t, (1, "x", 1) in t, (0, "") in t)
+555 74 for bad in ((1, [2]), [1], ({},)):
+572 75 for f in (lambda k: t[k], lambda k: t.get(k), lambda k: k in t, lambda k: t.pop(k, 0), lambda k: t.setdefault(k, 1)):
+g 576
+577 75 for f in (lambda k: t[k], lambda k: t.get(k), lambda k: k in t, lambda k: t.pop(k, 0), lambda k: t.setdefault(k, 1)):
+g 582
+583 75 for f in (lambda k: t[k], lambda k: t.get(k), lambda k: k in t, lambda k: t.pop(k, 0), lambda k: t.setdefault(k, 1)):
+g 588
+589 75 for f in (lambda k: t[k], lambda k: t.get(k), lambda k: k in t, lambda k: t.pop(k, 0), lambda k: t.setdefault(k, 1)):
+g 594
+595 75 for f in (lambda k: t[k], lambda k: t.get(k), lambda k: k in t, lambda k: t.pop(k, 0), lambda k: t.setdefault(k, 1)):
+g 600
+601 75 for f in (lambda k: t[k], lambda k: t.get(k), lambda k: k in t, lambda k: t.pop(k, 0), lambda k: t.setdefault(k, 1)):
+608 76 try:
+610 77 print(f(bad))
+l 609 614
+616 79 print(e)
+l 615 618
+623 80 try:
+624 81 del t[(9, 9)]
+l 624 626
+628 83 print("KeyError", e, e.args)
+l 627 632
+633 84 del t[(1, "x")]
+636 85 print(t.pop((2, "xx")), t.pop((2, "xx"), "gone"), len(t), list(t)[:3])
+f 397 654 1 <module>
+658 0 

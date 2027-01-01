@@ -132,7 +132,7 @@ Any log(Any f);
 
 // L17: def w(*a, **k):
 struct w_closure_1 {
-    Any n;
+    Int n;
     Any f;
     Any operator()(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k);
 
@@ -141,14 +141,14 @@ struct w_closure_1 {
 
 // L16: def deco(f):
 struct deco_closure_2 {
-    Any n;
+    Int n;
     Any operator()(Any f);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L15: def times(n):
-Any times(Any n);
+Any times(Int n);
 
 // L30: og def go(self, x, y=2):
 struct go_closure_3 {

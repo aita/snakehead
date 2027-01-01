@@ -29,7 +29,7 @@ struct C;
 //         len(a)):
 struct _snk_lambda_22_29_closure_3 {
     C* self_;
-    Any a;
+    tuple_of<Int> a;
     Any operator()(tuple_of<Any> _dyn_b);
     void trace_fields(py::Tracer& t) const;
 };
@@ -40,7 +40,7 @@ struct C : Object {
     static const py::Descriptor descriptor;
 
     // L22: def m(self, *a):
-    Any m(tuple_of<Any> _dyn_a);
+    std::tuple<Int, std::tuple<Int>, std::tuple<Int>> m(tuple_of<Int> a);
 
     void trace_fields(py::Tracer&) const;
 };
@@ -48,20 +48,14 @@ struct C : Object {
 inline Any f{};
 inline Any g{};
 inline Any fs{};
-inline Any i{};
-inline bool snk_h_set_i{};
-inline Any d{};
 inline Any snk_u_Zudyncls_CZd_n{};
 inline bool snk_h_set_Zudyncls_CZd_n{};
 inline Any snk_u_Zudyndef_dfltZd_cb{};
-inline Int _dyn_i_12_0{};
-inline bool snk_h_set_Zudyn_i_12_0{};
+inline Int i{};
+inline bool snk_h_set_i{};
 inline fn<Any(tuple_of<Any>)> _snk_lambda_12_29{};
 inline bool snk_h_set_Zusnk_lambda_12_29{};
-
-}  // namespace snk::dynamic_starred_lambdas
-
-namespace snk::dynamic_starred_lambdas {
+inline Any d{};
 
 // L3: lambda *a:
 SNK_SMALL Any _snk_lambda_3_4(tuple_of<Any> _dyn_a);
@@ -70,26 +64,18 @@ SNK_SMALL Any _snk_lambda_3_4(tuple_of<Any> _dyn_a);
 SNK_SMALL Any _snk_lambda_4_4(Any x, tuple_of<Any> _dyn_a, Any k, dict<str, Any> _dyn_kw);
 
 // L5: nt(f(1, 2), g(1), g(1, 2, 3, k=4, z=5), (lambda **k: k)(a=1), f.__name__) def mk(n):
-SNK_SMALL Any _snk_lambda_5_44(dict<str, Any> _dyn_k);
-
-}  // namespace snk::dynamic_starred_lambdas
-
-export namespace snk::dynamic_starred_lambdas {
+SNK_SMALL dict<str, Int> _snk_lambda_5_44(dict<str, Int> k);
 
 // L7: lambda *a:
 struct _snk_lambda_7_8_closure_2 {
-    py::Cell<Any>* n;
+    py::Cell<Int>* n;
     Any operator()(tuple_of<Any> _dyn_a);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L6: def mk(n):
-Any mk(Any n_arg);
-
-}  // namespace snk::dynamic_starred_lambdas
-
-namespace snk::dynamic_starred_lambdas {
+Any mk(Int n_arg);
 
 // L10: nt(mk(1)(1, 2), sorted([3, 1], key=lambda *a: -a[0])) fs = [] for i in range(3):
 SNK_SMALL Any _snk_lambda_10_38(tuple_of<Any> _dyn_a);
@@ -99,17 +85,13 @@ SNK_SMALL Any _snk_lambda_10_38(tuple_of<Any> _dyn_a);
 SNK_SMALL Any _snk_lambda_14_10(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k);
 
 // L16: (lambda *a: a)():
-SNK_SMALL Any _snk_lambda_16_4(tuple_of<Any> _dyn_a);
+SNK_SMALL tuple_of<Any> _snk_lambda_16_4(tuple_of<Any> a);
 
 // L19: le (lambda *a: i < 2)():
-SNK_SMALL Any _snk_lambda_19_7(tuple_of<Any> _dyn_a);
+SNK_SMALL bool _snk_lambda_19_7(tuple_of<Any> a);
 
 // L25: dflt(cb=lambda *a: "d%d" % len(a)):
 SNK_SMALL Any _snk_lambda_25_12(tuple_of<Any> _dyn_a);
-
-}  // namespace snk::dynamic_starred_lambdas
-
-export namespace snk::dynamic_starred_lambdas {
 
 // L25: def dflt(cb=lambda *a: "d%d" % len(a)):
 SNK_SMALL Any dflt(Any cb = Any::of_type(&py::dyn::omitted));
@@ -135,12 +117,11 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, f);
     py::trace(tracer, g);
     py::trace(tracer, fs);
-    py::trace(tracer, i);
-    py::trace(tracer, d);
     py::trace(tracer, snk_u_Zudyncls_CZd_n);
     py::trace(tracer, snk_u_Zudyndef_dfltZd_cb);
-    py::trace(tracer, _dyn_i_12_0);
+    py::trace(tracer, i);
     py::trace(tracer, _snk_lambda_12_29);
+    py::trace(tracer, d);
 }
 
 // dynamic_starred_lambdas.py's top, which the initialisation runs.

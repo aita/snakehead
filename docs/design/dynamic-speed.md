@@ -164,8 +164,17 @@ A typed tuple made into an Any is a new object each time, which only `x is y` of
 tell. A program that asks neither (`Types.note_identity`) lets a tuple of plain values go into one; where the first
 such question is met after that, the program is loaded again with every tuple held as one object.
 
+An error may also be about a value whose type comes from no name without a hint: a standard module's function, a hint, or code that the compiler
+writes (a namedtuple's `_make`, the function that makes an object of a class below `int`). No name is left to add there, and the place is left
+instead (`Anys.left`, `Anys.left_stmts`): what the last step would do there is done in that statement alone, and the other names keep their types. First a typed value that
+becomes an `Any` is copied there, as where every name is one; then the whole statement is checked as dynamic code. Three errors are never left so: a
+function whose parameters have types as an `Any`, since what calls it from dynamic code gives it anything; a function that a value gives, whose `*args`
+and defaults are known only where it is made; and an `Any` that goes to a name of one type,
+since the type may be a wrong guess and the conversion a TypeError that CPython does not have. There the names of the functions around the place, ring by ring, are
+added before all of the program's.
+
 The last step is the old mode, so whatever compiled still does, and the runs end: each adds at least one of
-finitely many names. Of 444 programs of the tests without hints, it is reached by 14 (`tests/types_lost.py`). A name that only a
+finitely many names or places. Of 952 programs of the tests without hints, none reaches it (`tests/types_lost.py`); 50 did before places were left. A name that only a
 def, a class or an import binds, a comprehension's variable and an attribute that no code assigns are never added.
 
 A function that is called with several types has its hints in several forms (`Infer.forms_of`: a type parameter, then one with

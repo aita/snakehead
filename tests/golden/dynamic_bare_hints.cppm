@@ -66,9 +66,6 @@ struct Point : Object {
     void init_(tuple_of<Any> at, list<Any> tags);
 
     // L29: NamedTuple
-    SNK_SMALL Any _make(Any iterable);
-
-    // L29: NamedTuple
     SNK_SMALL str repr_();
 
     void trace_fields(py::Tracer& t) const;
@@ -88,13 +85,13 @@ inline Any snk_u_Zudyncls_ShapeZd_known{};
 inline Any snk_u_Zudyncls_ShapeZd_weights{};
 inline Any snk_u_Zudyncls_ShapeZd_order{};
 inline Any b{};
-inline Any r{};
 inline tuple_of<Any> snk_u_Zudyndef_RowZd_where = tuple_of<Any>(list<Any>::of_object(nullptr));
 inline list<Any> xs = list<Any>::of_object(nullptr);
 inline bool snk_h_set_xs{};
+inline Row* r{};
 
 // L40: def collect(*args: int) -> tuple:
-SNK_SMALL tuple_of<Any> collect(tuple_of<Int> args);
+SNK_SMALL tuple_of<Int> collect(tuple_of<Int> args);
 
 // L44: def total(xs: list) -> int:
 Int total(list<Any> xs);
@@ -112,9 +109,6 @@ SNK_SMALL tuple_of<Any> pairs(list<tuple_of<Any>> xs, dict<str, list<Any>> more)
 // L65: def numbered(s: set, t: "tuple") -> dict:
 Any numbered(Any s, tuple_of<Any> t);
 
-// L73: def never_called(xs: list, d: dict) -> list:
-SNK_SMALL list<Any> never_called(list<Any> xs, Any d);
-
 // L98: def shown(x: dict | int | None, y: list | str = "") -> str:
 str shown(Any x, std::variant<list<Any>, str> y =
         std::variant<list<Any>, str>{std::in_place_index<1>, ""});
@@ -127,9 +121,9 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_u_Zudyncls_ShapeZd_weights);
     py::trace(tracer, snk_u_Zudyncls_ShapeZd_order);
     py::trace(tracer, b);
-    py::trace(tracer, r);
     py::trace(tracer, snk_u_Zudyndef_RowZd_where);
     py::trace(tracer, xs);
+    py::trace(tracer, r);
 }
 
 // dynamic_bare_hints.py's top, which the initialisation runs.

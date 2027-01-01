@@ -82,21 +82,15 @@ inline constexpr py::TypeTable Other_table_{reflect_pool_, nullptr, nullptr, 0, 
 #endif
 
 inline Any loop{};
-inline Any f{};
-inline bool snk_h_set_f{};
-inline Any a{};
-inline bool snk_h_set_a{};
-inline Any c{};
-inline bool snk_h_set_c{};
 inline Any data{};
 inline ::snk::pprint::PrettyPrinter* p{};
 inline dict<Int, Int> x = dict<Int, Int>::of_object(nullptr);
-inline Any _dyn_f_37_0{};
-inline Any _dyn_a_37_0{};
-inline Any _dyn_c_37_0{};
-inline bool snk_h_set_Zudyn_f_37_0{};
-inline bool snk_h_set_Zudyn_a_37_0{};
-inline bool snk_h_set_Zudyn_c_37_0{};
+inline Any f{};
+inline Any a{};
+inline Any c{};
+inline bool snk_h_set_f{};
+inline bool snk_h_set_a{};
+inline bool snk_h_set_c{};
 
 // L29: def bad(x, c):
 SNK_SMALL bool bad(Any x, Any c);
@@ -115,15 +109,12 @@ struct lambda_closure_0 {
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, loop);
-    py::trace(tracer, f);
-    py::trace(tracer, a);
-    py::trace(tracer, c);
     py::trace(tracer, data);
     py::trace(tracer, p);
     py::trace(tracer, x);
-    py::trace(tracer, _dyn_f_37_0);
-    py::trace(tracer, _dyn_a_37_0);
-    py::trace(tracer, _dyn_c_37_0);
+    py::trace(tracer, f);
+    py::trace(tracer, a);
+    py::trace(tracer, c);
 }
 
 // dynamic_pprint_formats.py's top, which the initialisation runs.

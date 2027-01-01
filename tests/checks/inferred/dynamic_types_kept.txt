@@ -1,3 +1,6 @@
+most types are lost here, 3 of the 13 Anys: dynamic_types_kept.py:111: a tuple of items of different types is indexed only by a constant here (parameter items of in_turn, order in in_turn, left in in_turn)
+then here, 2 of the 13 Anys: dynamic_types_kept.py:86: v already has the type int (PAIR, v)
+then here, 2 of the 13 Anys: dynamic_types_kept.py:20: cannot infer one signature for total: it is called with (tuple[int, int]); (tuple[int, int, int]); (tuple[int, float]); (list[bool]), and no type parameters express them (parameter row of total, v in total)
 dynamic_types_kept.py:6: COUNT: int
 dynamic_types_kept.py:7: RATE: float
 dynamic_types_kept.py:9: SHARED: list[int]

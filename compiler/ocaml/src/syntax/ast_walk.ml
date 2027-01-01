@@ -286,6 +286,18 @@ let expr_of_text ?(made = false) s =
         | first :: rest -> List.fold_left (fun m n -> { A.desc = A.Attribute (m, n); loc = l }) (name first) rest in
     replace_names (fun n l -> Option.map (named l) (List.assoc_opt n !kept)) e
 
+(* A hint's text, read as an expression, at the place [l] *)
+let rec relocate (l : A.loc) (e : A.expr) : A.expr =
+  let r = relocate l in
+  let desc = match e.desc with
+    | A.Subscript (a, b) -> A.Subscript (r a, r b)
+    | A.Attribute (a, x) -> A.Attribute (r a, x)
+    | A.Tuple xs -> A.Tuple (List.map r xs)
+    | A.List xs -> A.List (List.map r xs)
+    | A.BinOp (a, op, b) -> A.BinOp (r a, op, r b)
+    | d -> d in
+  { A.desc; loc = l }
+
 (* A string annotation ("Node"), parsed as the expression it holds. (Each text once: every str of a module is tried as one, in each
    load of the program.) *)
 let parse_string_annotation : A.loc -> string -> A.expr =

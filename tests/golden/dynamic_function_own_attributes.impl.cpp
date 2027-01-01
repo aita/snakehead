@@ -499,7 +499,6 @@ void snk_h_top()
     dynamic_function_own_attributes::a = py::stored_global<Any>(py::dyn::unbound());
     dynamic_function_own_attributes::snk_h_set_a = false;
     dynamic_function_own_attributes::b = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_function_own_attributes::g = py::stored_global<Any>(py::dyn::unbound());
     dynamic_function_own_attributes::h1 = py::stored_global<Any>(py::dyn::unbound());
     dynamic_function_own_attributes::h2 = py::stored_global<Any>(py::dyn::unbound());
     dynamic_function_own_attributes::q = py::stored_global<Any>(py::dyn::unbound());

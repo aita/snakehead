@@ -62,7 +62,7 @@ inline std::tuple<str, str, str, str, str, str, str, str, str, str, str, str, st
 
 // L19: def numbers():
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct numbers final : Generator<Int, py::NoneType, py::NoneType> {
+struct numbers final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -71,14 +71,14 @@ struct numbers final : Generator<Int, py::NoneType, py::NoneType> {
     numbers();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Int& out);
+    bool snk_h_step(Any& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(Int& out) override;
+    bool next(Any& out) override;
 
     void trace_fields(py::Tracer& t) const;
 };

@@ -271,48 +271,44 @@ void snk_h_top()
     dynamic_short_lists::snk_u_Zudyncls_CZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_short_lists::snk_h_set_Zudyncls_CZd_ZuZumembers_Zu = false;
-    dynamic_short_lists::o = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_short_lists::snk_h_set_o = false;
             SNK_ROOTS_GROUPS(((Any) tmp_1, (C*) self_1, (Any) _dyncls_C_members_1, (C*) c_1,
                     (Any) tmp_2, (Any) _add_1, (C*) tmp_3, (py::shadow::ErasedWide) held,
                     (Int) r_item_1, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8,
                     (Any) tmp_9, (C*) _dyncls_C_R_1, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12,
                     (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16,
-                    (py::shadow::ErasedWide) held_2, (Any) _dyn_o_78_4_item_1, (Any) _dyn_o_78_4_1,
-                    (Any) o_1, (Any) look_2, (Any) look_3, (Any) held97, (Any) held97_2,
-                    (py::shadow::ErasedWide) held_3, (std::variant<B*, Int>) elt,
-                    (py::shadow::ErasedWide) held_4, (Any) elt_2, (py::shadow::ErasedWide) held_5,
-                    (Int) elt_3, (py::shadow::ErasedWide) held_6, (Any) elt_4,
-                    (py::shadow::ErasedWide) held_7, (Any) elt_5, (py::shadow::ErasedWide) held_8,
-                    (Any) elt_6, (Any) tmp_25, (Any) tmp_26, (Int) held148, (Any) held148_2,
-                    (str) tmp_27, (py::shadow::ErasedWide) held_9, (Int) n_item_1,
-                    (list<Int>) comp_7, (Int) i_from_1, (Int) n_1, (Int) i_to_1,
+                    (py::shadow::ErasedWide) held_2, (Any) o_item_1, (Any) o_1, (Any) look_2,
+                    (Any) look_3, (Any) held97, (Any) held97_2, (py::shadow::ErasedWide) held_3,
+                    (std::variant<B*, Int>) elt, (py::shadow::ErasedWide) held_4, (Any) elt_2,
+                    (py::shadow::ErasedWide) held_5, (Int) elt_3, (py::shadow::ErasedWide) held_6,
+                    (Any) elt_4, (py::shadow::ErasedWide) held_7, (Any) elt_5,
+                    (py::shadow::ErasedWide) held_8, (Any) elt_6, (Any) tmp_25, (Any) tmp_26,
+                    (Int) held148, (Any) held148_2, (str) tmp_27, (py::shadow::ErasedWide) held_9,
+                    (Int) n_item_1, (list<Int>) comp_7, (Int) i_from_1, (Int) n_1, (Int) i_to_1,
                     (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (py::set<Int>) tmp_28,
                     (Any) tmp_29, (Any) tmp_30, (list<str>) comp_8, (Int) i_from_1_2, (Int) n_2,
-                    (Int) i_to_1_2, (py::RangeLoop<true>) i_range_1_2),
-                    ((Int) i_big_1_2, (Any) tmp_31, (Any) tmp_32, (list<str>) comp_9,
-                    (Int) i_from_1_3, (Int) n_3, (Int) i_to_1_3, (py::RangeLoop<true>) i_range_1_3,
-                    (Int) i_big_1_3, (py::set<str>) tmp_33, (Any) tmp_34, (Any) tmp_35,
-                    (Any) tmp_37, (Any) tmp_38, (list<Int>) held164, (list<Int>) held165,
-                    (Any) held166, (list<Int>) held167, (Any) held168, (Any) held169, (Any) held170,
-                    (list<Int>) comp_10, (list<Int>) held171, (bytes) held178, (Any) held178_2,
-                    (list<Int>) comp_11, (bytes) held178_3, (Any) tmp_40, (Any) tmp_41,
-                    (Any) tmp_42, (Any) tmp_43, (py::shadow::ErasedWide) held_10, (Any) bad_item_1,
-                    (Any) bad_1, (str) print_arg0, (Any) comp_12, (py::shadow::ErasedWide) held_11,
-                    (Int) k_2, (Any) comp_13, (py::shadow::ErasedWide) held_12, (str) k_3,
-                    (Any) held185, (list<Int>) comp_14, (Int) i_from_1_4, (Int) n_4, (Int) i_to_1_4,
+                    (Int) i_to_1_2, (py::RangeLoop<true>) i_range_1_2, (Int) i_big_1_2),
+                    ((Any) tmp_31, (Any) tmp_32, (list<str>) comp_9, (Int) i_from_1_3, (Int) n_3,
+                    (Int) i_to_1_3, (py::RangeLoop<true>) i_range_1_3, (Int) i_big_1_3,
+                    (py::set<str>) tmp_33, (Any) tmp_34, (Any) tmp_35, (Any) tmp_37, (Any) tmp_38,
+                    (list<Int>) held164, (list<Int>) held165, (Any) held166, (list<Int>) held167,
+                    (Any) held168, (Any) held169, (Any) held170, (list<Int>) comp_10,
+                    (list<Int>) held171, (bytes) held178, (Any) held178_2, (list<Int>) comp_11,
+                    (bytes) held178_3, (Any) tmp_40, (Any) tmp_41, (Any) tmp_42, (Any) tmp_43,
+                    (py::shadow::ErasedWide) held_10, (Any) bad_item_1, (Any) bad_1,
+                    (str) print_arg0, (Any) comp_12, (py::shadow::ErasedWide) held_11, (Int) k_2,
+                    (Any) comp_13, (py::shadow::ErasedWide) held_12, (str) k_3, (Any) held185,
+                    (list<Int>) comp_14, (Int) i_from_1_4, (Int) n_4, (Int) i_to_1_4,
                     (py::RangeLoop<true>) i_range_1_4, (Int) i_big_1_4, (list<Int>) ys_1,
                     (py::set<Int>) tmp_44, (Any) tmp_45, (Any) held188, (list<Int>) ys_2,
                     (list<Int>) ys_3, (Any) tmp_46, (Any) held188_2, (list<Int>) ys_4,
                     (Int) held188_3, (Int) n_5, (str) held188_4, (Int) n_6, (str) held188_5,
-                    (Int) n_7, (str) held188_6),
-                    ((list<Int>) comp_15, (list<Int>) ys_5, (Int) y, (py::set<Int>) tmp_47,
-                    (Any) tmp_48, (Any) tmp_49, (tuple_of<Int>) tmp_50, (list<Int>) ys_9,
-                    (Int) held190, (Any) held190_2, (Any) held190_3, (str) held190_4,
-                    (str) held190_5, (str) held190_6, (list<str>) comp_18,
-                    (py::shadow::ErasedWide) held_13, (Int) v_2, (list<Any>) comp_19,
-                    (py::shadow::ErasedWide) held_14, (Int) n, (bytes) tmp_51, (Any) held192,
-                    (Any) held192_2, (Any) comp_21, (py::shadow::ErasedWide) held_15,
+                    (Int) n_7, (str) held188_6, (list<Int>) comp_15),
+                    ((list<Int>) ys_5, (Int) y, (py::set<Int>) tmp_47, (Any) tmp_48, (Any) tmp_49,
+                    (tuple_of<Int>) tmp_50, (list<Int>) ys_9, (Int) held190, (Any) held190_2,
+                    (Any) held190_3, (str) held190_4, (str) held190_5, (str) held190_6,
+                    (list<str>) comp_18, (py::shadow::ErasedWide) held_13, (Int) v_2,
+                    (list<Any>) comp_19, (py::shadow::ErasedWide) held_14, (Int) n, (bytes) tmp_51,
+                    (Any) held192, (Any) held192_2, (Any) comp_21, (py::shadow::ErasedWide) held_15,
                     (Any) item193_16, (py::shadow::ErasedWide) held_16, (Any) comp_22,
                     (Any) comp_23, (py::shadow::ErasedWide) held_17, (list<Int>) k_5, (Any) tmp_52,
                     (str) tmp_53));
@@ -392,11 +388,8 @@ void snk_h_top()
                         tmp_12,
                         tmp_13, tmp_14,
                         tmp_15, tmp_16};  SNK_KEEP(held_2);
-                for (Any _dyn_o_78_4_item_1 : held_2) {  SNK_KEEP(_dyn_o_78_4_item_1); SNK_GC();
-                    dynamic_short_lists::_dyn_o_78_4 = _dyn_o_78_4_item_1;  SNK_POLL(78);
-                    dynamic_short_lists::snk_h_set_Zudyn_o_78_4 = true;
-                    Any _dyn_o_78_4_1 = dynamic_short_lists::_dyn_o_78_4;  SNK_KEEP(_dyn_o_78_4_1);
-                    dynamic_short_lists::o = py::stored_global<Any>(_dyn_o_78_4_1);
+                for (Any o_item_1 : held_2) {  SNK_KEEP(o_item_1); SNK_GC();
+                    dynamic_short_lists::o = o_item_1;  SNK_POLL(78);
                     dynamic_short_lists::snk_h_set_o = true;
                     // L93: print(look(o) if o is not look else look(o)[1:])
                     Any o_1 = dynamic_short_lists::o;  SNK_KEEP(o_1);
@@ -408,7 +401,7 @@ void snk_h_top()
                             static constexpr py::dyn::FuncInfo info{"look", ps, 1}; return &info;
                             }(),
                             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                             return f(a[0]); });  SNK_DROP(_dyn_o_78_4_1); SNK_CHECK(93);
+                             return f(a[0]); });  SNK_CHECK(93);
                     bool tmp_18 = py::dyn::is_not_same(o_1, tmp_17);  SNK_DROP(o_1); SNK_CHECK(93);
                     Any value_1;
                     if (tmp_18) {

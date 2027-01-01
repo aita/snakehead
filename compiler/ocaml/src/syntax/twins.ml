@@ -117,7 +117,12 @@ let module_ ?(twin = of_std) ?(note = fun _ _ -> ()) ?(absolute = fun ~level m -
   let rec stmt (s : A.stmt) : A.stmt list =
     match s.s with
     | A.ImportFrom (Some from, aliases, 0) when stays from ->
-      List.iter (fun (a : A.alias) -> Hashtbl.replace typed_names (Option.value a.asname ~default:a.aname) from) aliases; [ s ]
+      let star = match aliases with [ { aname = "*"; _ } ] -> true | _ -> false in
+      if star then (match of_std from with
+          | Some (_, ns) -> List.iter (fun n -> if not (Implicit_import.binds n m.body) then Hashtbl.replace typed_names n from) ns
+          | None -> ())
+      else List.iter (fun (a : A.alias) -> Hashtbl.replace typed_names (Option.value a.asname ~default:a.aname) from) aliases;
+      [ s ]
     | A.ImportFrom (src, aliases, level) when absolute ~level src <> None ->
       let from = Option.get (absolute ~level src) in
       let aliases = if from <> "operator" then aliases else List.map (fun (a : A.alias) ->

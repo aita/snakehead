@@ -66,9 +66,9 @@ struct Vec : Object {
 
     virtual bool is_point();
 
-    Vec* scale(Optional<double> k);
+    Vec* scale(Any k);
 
-    Vec* snk_h_ov200_scale(Int k);
+    Vec* snk_h_ov200_scale(Any k);
 
     SNK_SMALL Vec* snk_h_ov250_scale(double k);
 
@@ -165,7 +165,7 @@ struct Below : Vec {
 inline Ray* r{};
 
 // L73: def kind(a):
-SNK_SMALL str kind(std::variant<Point*, Vec*> a);
+SNK_SMALL Any kind(std::variant<Point*, Vec*> a);
 
 // L79: def first_time(ts):
 // None where there is none: what a scale() is then given.

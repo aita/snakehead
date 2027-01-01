@@ -23,6 +23,8 @@ using py::Any, py::Int, py::Optional, py::str;
 
 export namespace snk::dynamic_and_or_mixed {
 
+inline constexpr const char* snk_file_ = "dynamic_and_or_mixed.py";
+
 inline Any a{};
 inline bool snk_h_set_a{};
 inline Any b{};
@@ -37,7 +39,13 @@ inline Any _dyn_c_32_8{};
 inline bool snk_h_set_Zudyn_c_32_8{};
 
 // L6: def told(name, v):
-SNK_SMALL Any told(str name, Any v);
+template <class T> SNK_SMALL T told(str name, T v)
+{
+    SNK_DEF("told", 6, T);
+
+    py::print_with(" ", " ", name);  SNK_CHECK(7);
+    return v;
+}
 
 // L11: def both(a, b, c):
 Any both(std::variant<Int, str> a, Optional<double> b, Any c);

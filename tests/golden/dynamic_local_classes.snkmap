@@ -475,150 +475,148 @@ g 837
 g 840
 841 9 from _dyn_class_parts import attributes
 file dynamic_local_classes.cppm dynamic_local_classes.py
-63 8 class Base:
-89 14 class C(object):
-128 37 class C:
-171 58 class Wrong(ValueError):
-203 63 class Worse(Wrong):
-222 81 class Item(Base):
-257 95 class P:
-305 90 return [Item(x) for x in xs], (lambda x: Item(x))(0), Item
-311 79 class Outer:
-340 113 class Deep:
-367 126 class Node:
-423 131 def __iter__(self):
-460 112 def inner():
+37 8 class Base:
+63 14 class C(object):
+102 37 class C:
+145 58 class Wrong(ValueError):
+177 63 class Worse(Wrong):
+196 81 class Item(Base):
+231 95 class P:
+279 90 return [Item(x) for x in xs], (lambda x: Item(x))(0), Item
+285 79 class Outer:
+314 113 class Deep:
+341 126 class Node:
+397 131 def __iter__(self):
+434 112 def inner():
 file dynamic_local_classes.impl.cpp dynamic_local_classes.py
-35 9 def name(self):
-39 10 return "base of " + type(self).__name__
-f 36 40 9 name
-43 19 def __init__(self, a=1):
-45 20 self.a = a
-49 22 def twice(self) -> "C":
-75 23 return C(self.a * 2)
-f 50 77 22 twice
-80 25 def __eq__(self, other):
-123 26 return isinstance(other, C) and self.a == other.a
-f 81 135 25 __eq__
-138 38 def __init__(self):
-142 39 self.a = 1
-143 40 self.b = [2]
-f 139 144 38 __init__
-147 42 def __reduce__(self):
-152 43 return (C, (), self.__dict__)
-f 148 157 42 __reduce__
-160 45 def __setstate__(self, state):
-167 46 self.__dict__.update(state)
-f 161 170 45 __setstate__
-173 59 def __init__(self, what):
-178 60 super().__init__(f"wrong: {what}")
-180 61 self.what = what
-f 174 181 59 __init__
-184 84 def __init__(self, v):
-189 85 self.v = v
-f 185 192 84 __init__
-195 87 def __repr__(self):
-201 88 return f"Item({self.v})"
-f 196 204 87 __repr__
-215 80 def make(self, xs):
-220 90 return [Item(x) for x in xs], (lambda x: Item(x))(0), Item
-f 216 242 80 make
-245 93 def points():
-249 100 p, q = P(1), P(2)
-254 101 p.tags.append("p")
-255 102 return p, q
-f 246 256 93 points
-259 114 def get(self, k=2):
-264 115 return k + sum(i for i in range(k))
-f 260 295 114 get
-314 132 node = self
-316 133 while node is not None:
-318 134 yield node.v
-329 135 node = node.below
-c 305 338 131 walk.<locals>.Node___iter__
-365 90 return [Item(x) for x in xs], (lambda x: Item(x))(0), Item
-f 366 375 90 <lambda>
-378 127 def __init__(self, v, below=None):
-392 128 self.v = v
-394 129 self.below = below
-f 379 395 127 __init__
-398 131 def __iter__(self):
-f 399 403 131 __iter__
-406 13 def simple(n):
-414 28 c = C(n)
-417 29 return c, c.twice().a, C.kind, C.__name__, C.__qualname__, c == C(n), C(1) == 1
-f 407 427 13 simple
-430 36 def reduces():
-440 48 c = C()
-450 49 c.a = 7
-457 50 d = copy.deepcopy(c)
-459 51 return d.a, d.b, d.b is c.b, type(d) is C
-f 431 480 36 reduces
-483 57 def raises(v):
-494 66 try:
-495 67 if v:
-497 68 raise Worse(v)
-503 69 raise Wrong(v)
-l 495 507
-509 71 return "worse", e.what, str(e), repr(e)
-l 508 518
-520 73 return "wrong", e.what, str(e), repr(e)
-l 519 529
-530 66 try:
-f 484 534 57 raises
-536 112 def inner():
-538 117 return Deep()
-542 111 def outer(k):
-547 112 def inner():
-553 119 return inner().get(k), inner().__class__.__qualname__
-f 543 564 111 outer
-567 125 def walk(n):
-571 137 top = None
-574 138 for i in range(n):
-588 139 top = Node(i, top)
-602 140 return list(top)
-f 568 606 125 walk
-609 4 import copy
-631 0 
-641 17 kind = "c"
-644 32 c, *rest = simple(5)
-669 33 print(rest, type(c).__qualname__, type(c).__name__, repr(type(c)))
-681 54 print(reduces())
-685 76 print(raises(0), raises(3))
-690 82 __slots__ = ("v",)
-695 105 items, zero, cls = Outer().make("ab")
-711 106 print(items, zero, cls.__qualname__, items[0].name(), isinstance(zero, cls), issubclass(cls, Base))
-737 107 p, q = Outer.points()
-745 108 print(p, q)
-750 122 print(outer(4))
-754 143 print(walk(4))
-f 610 756 1 <module>
-760 4 import copy
-g 971
-972 4 import copy
-g 990
-991 4 import copy
-g 995
-996 4 import copy
-g 998
-999 4 import copy
-g 1035
-1036 4 import copy
-g 1038
-1039 4 import copy
-g 1041
-1042 4 import copy
-g 1101
-1102 4 import copy
-g 1104
-1105 4 import copy
-g 1181
-1182 4 import copy
-g 1184
-1185 4 import copy
-g 1199
-1200 4 import copy
-g 1230
-1231 4 import copy
-g 1235
-1236 4 import copy
+32 9 def name(self):
+36 10 return "base of " + type(self).__name__
+f 33 37 9 name
+40 19 def __init__(self, a=1):
+42 20 self.a = a
+46 22 def twice(self) -> "C":
+72 23 return C(self.a * 2)
+f 47 74 22 twice
+77 25 def __eq__(self, other):
+120 26 return isinstance(other, C) and self.a == other.a
+f 78 132 25 __eq__
+135 38 def __init__(self):
+139 39 self.a = 1
+140 40 self.b = [2]
+f 136 141 38 __init__
+144 42 def __reduce__(self):
+149 43 return (C, (), self.__dict__)
+f 145 154 42 __reduce__
+157 45 def __setstate__(self, state):
+164 46 self.__dict__.update(state)
+f 158 167 45 __setstate__
+170 59 def __init__(self, what):
+175 60 super().__init__(f"wrong: {what}")
+177 61 self.what = what
+f 171 178 59 __init__
+181 84 def __init__(self, v):
+183 85 self.v = v
+187 87 def __repr__(self):
+193 88 return f"Item({self.v})"
+f 188 195 87 __repr__
+206 80 def make(self, xs):
+211 90 return [Item(x) for x in xs], (lambda x: Item(x))(0), Item
+f 207 230 80 make
+233 93 def points():
+237 100 p, q = P(1), P(2)
+242 101 p.tags.append("p")
+243 102 return p, q
+f 234 244 93 points
+247 114 def get(self, k=2):
+252 115 return k + sum(i for i in range(k))
+f 248 283 114 get
+302 132 node = self
+304 133 while node is not None:
+306 134 yield node.v
+317 135 node = node.below
+c 293 326 131 walk.<locals>.Node___iter__
+353 90 return [Item(x) for x in xs], (lambda x: Item(x))(0), Item
+f 354 358 90 <lambda>
+361 127 def __init__(self, v, below=None):
+363 128 self.v = v
+364 129 self.below = below
+368 131 def __iter__(self):
+f 369 373 131 __iter__
+376 13 def simple(n):
+384 28 c = C(n)
+387 29 return c, c.twice().a, C.kind, C.__name__, C.__qualname__, c == C(n), C(1) == 1
+f 377 397 13 simple
+400 36 def reduces():
+410 48 c = C()
+420 49 c.a = 7
+427 50 d = copy.deepcopy(c)
+429 51 return d.a, d.b, d.b is c.b, type(d) is C
+f 401 450 36 reduces
+453 57 def raises(v):
+464 66 try:
+465 67 if v:
+467 68 raise Worse(v)
+473 69 raise Wrong(v)
+l 465 477
+479 71 return "worse", e.what, str(e), repr(e)
+l 478 488
+490 73 return "wrong", e.what, str(e), repr(e)
+l 489 499
+500 66 try:
+f 454 504 57 raises
+506 112 def inner():
+508 117 return Deep()
+512 111 def outer(k):
+517 112 def inner():
+523 119 return inner().get(k), inner().__class__.__qualname__
+f 513 534 111 outer
+537 125 def walk(n):
+541 137 top = None
+548 138 for i in range(n):
+561 139 top = Node(i, top)
+577 140 return list(top)
+f 538 580 125 walk
+583 4 import copy
+605 0 
+615 17 kind = "c"
+618 32 c, *rest = simple(5)
+643 33 print(rest, type(c).__qualname__, type(c).__name__, repr(type(c)))
+655 54 print(reduces())
+659 76 print(raises(0), raises(3))
+664 82 __slots__ = ("v",)
+669 105 items, zero, cls = Outer().make("ab")
+685 106 print(items, zero, cls.__qualname__, items[0].name(), isinstance(zero, cls), issubclass(cls, Base))
+711 107 p, q = Outer.points()
+719 108 print(p, q)
+724 122 print(outer(4))
+728 143 print(walk(4))
+f 584 730 1 <module>
+734 4 import copy
+g 945
+946 4 import copy
+g 964
+965 4 import copy
+g 969
+970 4 import copy
+g 972
+973 4 import copy
+g 1009
+1010 4 import copy
+g 1012
+1013 4 import copy
+g 1015
+1016 4 import copy
+g 1070
+1071 4 import copy
+g 1073
+1074 4 import copy
+g 1150
+1151 4 import copy
+g 1153
+1154 4 import copy
+g 1168
+1169 4 import copy
+g 1197
+1198 4 import copy
+g 1202
+1203 4 import copy

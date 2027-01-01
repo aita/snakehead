@@ -17,22 +17,22 @@ import snakehead;
 namespace snk::dynamic_decorated_names {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::dict, py::str, py::tuple_of;
+using py::Any, py::Int, py::dict, py::list, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_decorated_names
 
 export namespace snk::dynamic_decorated_names {
 
-inline Any log{};
 inline Any registry{};
 inline Any add{};
 inline Any neg{};
 inline Any one{};
+inline list<Any> log = list<Any>::of_object(nullptr);
 
 // L10: def inner(*a, **k):
 struct inner_closure_0 {
-    Any times;
-    Any prefix;
+    Int times;
+    str prefix;
     Any f;
     Any operator()(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k);
 
@@ -41,22 +41,18 @@ struct inner_closure_0 {
 
 // L9: def deco(f):
 struct deco_closure_1 {
-    Any times;
-    Any prefix;
+    Int times;
+    str prefix;
     Any operator()(Any f);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L8: def logged(prefix="", *, times=1):
-Any logged(Any prefix = py::box(str("")), Any times = py::box(Int(1)));
+Any logged(str prefix = "", Int times = 1);
 
 // L23: def register(f):
 SNK_SMALL Any register_(Any f);
-
-}  // namespace snk::dynamic_decorated_names
-
-namespace snk::dynamic_decorated_names {
 
 // L29: @logged("> ") def add(a, b=2, *c, d=1):
 SNK_SMALL Any _decorated_add(Any a, Any b, tuple_of<Any> _dyn_c, Any d = py::box(Int(1)));
@@ -67,18 +63,14 @@ SNK_SMALL Any _decorated_neg(Any a);
 // L39: @register def one():
 SNK_SMALL Any _decorated_one();
 
-}  // namespace snk::dynamic_decorated_names
-
-export namespace snk::dynamic_decorated_names {
-
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, log);
     py::trace(tracer, registry);
     py::trace(tracer, add);
     py::trace(tracer, neg);
     py::trace(tracer, one);
+    py::trace(tracer, log);
 }
 
 // dynamic_decorated_names.py's top, which the initialisation runs.

@@ -780,12 +780,12 @@ g 348
 file functools.cppm ../../stdlib/functools.py
 file functools.impl.cpp ../../stdlib/functools.py
 file dynamic_import_names.cppm dynamic_import_names.py
-27 9 class In:
-41 7 class Out:
-51 13 class In:
-64 26 class V:
-92 31 class S(str, enum.Enum):
-109 34 class N(int, enum.Enum):
+28 9 class In:
+42 7 class Out:
+52 13 class In:
+65 26 class V:
+93 31 class S(str, enum.Enum):
+110 34 class N(int, enum.Enum):
 file dynamic_import_names.impl.cpp dynamic_import_names.py
 40 27 def __init__(self, v): self.v = v
 46 28 def __eq__(self, o): return self.v == o.v
@@ -823,31 +823,33 @@ f 376 380 20 show2
 387 23 def _(x: str): return "str"
 f 384 388 22 _
 391 3 import enum
-398 0 
-420 5 from functools import singledispatch as sd, total_ordering as to
-421 11 n: int = 0
-424 15 print(Out.In(), In(), Out.In(n=3))
-438 16 @sd
-g 444
-445 16 @sd
-451 18 @show.register
-g 461
-462 18 @show.register
-467 20 @ft.singledispatch
-g 473
-474 20 @ft.singledispatch
-480 22 @show2.register
-g 490
-491 22 @show2.register
-500 24 print(show(1), show("a"), show2("a"), show2(1))
-511 30 print(V(1) >= V(1), V(2) > V(1))
-525 31 class S(str, enum.Enum):
-530 32 A = "a"
-544 34 class N(int, enum.Enum):
-549 35 ONE = 1
-562 36 print(S.A.up(), S.A == "a", N.ONE + 1, str(S.A), f"{N.ONE}")
-f 392 584 1 <module>
-588 3 import enum
+396 0 
+415 5 from functools import singledispatch as sd, total_ordering as to
+416 11 n: int = 0
+419 15 print(Out.In(), In(), Out.In(n=3))
+433 16 @sd
+g 439
+440 16 @sd
+447 18 @show.register
+g 457
+458 18 @show.register
+463 20 @ft.singledispatch
+g 469
+470 20 @ft.singledispatch
+477 22 @show2.register
+g 487
+488 22 @show2.register
+497 24 print(show(1), show("a"), show2("a"), show2(1))
+508 30 print(V(1) >= V(1), V(2) > V(1))
+522 31 class S(str, enum.Enum):
+527 32 A = "a"
+541 34 class N(int, enum.Enum):
+546 35 ONE = 1
+559 36 print(S.A.up(), S.A == "a", N.ONE + 1, str(S.A), f"{N.ONE}")
+f 392 581 1 <module>
+585 3 import enum
+g 752
+753 3 import enum
 g 755
 756 3 import enum
 g 758
@@ -858,15 +860,13 @@ g 764
 765 3 import enum
 g 767
 768 3 import enum
-g 770
-771 3 import enum
-g 785
-786 3 import enum
+g 782
+783 3 import enum
+g 784
+785 3 import enum
 g 787
 788 3 import enum
-g 790
-791 3 import enum
+g 815
+816 3 import enum
 g 818
 819 3 import enum
-g 821
-822 3 import enum

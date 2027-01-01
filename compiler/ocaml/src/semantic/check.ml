@@ -8429,7 +8429,8 @@ and instance_of fs loc (x : expr) (c : cls) (t : A.expr) =
     | A.Name (n, _) -> (
       match global_of fs n with
       | Some (GClass d) when lookup_local fs n = None -> d
-      | _ -> error t.A.loc "isinstance() of a %s with %s: a class is expected" (ty_name x.ty) n)
+      (* (at the call: the class may be a member of a union that a name stands for, written elsewhere) *)
+      | _ -> error (if mixed_mod () then loc else t.A.loc) "isinstance() of a %s with %s: a class is expected" (ty_name x.ty) n)
     | _ -> error t.A.loc "isinstance() of a %s takes a class (or a tuple of classes) here" (ty_name x.ty) in
   (* (an Exception that is a BaseExceptionGroup is an ExceptionGroup, or of a class below it) *)
   let d = if is_base_group d && List.exists is_exception (c :: strict_ancestors c) then List.find is_group d.subclasses
@@ -12272,7 +12273,8 @@ and deep_fields fs loc (t : ty) =
 and factory_value (c : cls) ty (fx : A.expr) =
   let menv = { globals = Hashtbl.find pctx.module_globals (generic_of c).cmod } in
   let fs = make_scope menv ~self_cls:None ~ret:TNone ~in_init:false ~gen_elt:None [] [] in
-  expect_ty fx.loc ~target:ty (check_expr fs ~expected:ty fx)
+  let x = check_expr fs ~expected:ty fx in
+  into true (fun () -> expect_ty fx.loc ~target:ty x)   (* (a dataclass's field has a hint) *)
 
 (* -- fields of ordinary classes, inferred from __init__ --------------------------- *)
 
@@ -13419,7 +13421,9 @@ and check_unit_ fs (st : A.stmt) : stmt list =
   let any_around = !any_display and typed_around = !typed_only in
   any_display := false;
   if fs.comp_state = None then typed_only := false;   (* (another function's body) *)
-  Fun.protect ~finally:(fun () -> any_display := any_around; typed_only := typed_around) @@ fun () ->
+  let left_around = !left_now in
+  left_now := Anys.stmt_left !Syntax.Diag.file st.sloc || fs.comp_state <> None && left_around;
+  Fun.protect ~finally:(fun () -> any_display := any_around; typed_only := typed_around; left_now := left_around) @@ fun () ->
   let saved = !current_unit in
   current_unit := (match head with Some h -> h | None -> W.stmt_exprs st);
   ended := [];
@@ -13462,7 +13466,7 @@ and all_bound (es : A.expr list) (ss : stmt list) =
     (List.concat_map find es)
 
 and check_stmt_counted fs (st : A.stmt) : stmt list =
-  if not (mixed_now () && fs.comp_state = None) || !Anys.trying then check_stmt_settled fs st
+  if not (mixed_mod () && fs.comp_state = None) || !Anys.trying then check_stmt_settled fs st
   else
     (* a dynamic module with types inferred: the error makes one of the names Anys in the next run (Anys),
        and this one goes on without the statement, to find others *)
@@ -15313,7 +15317,20 @@ and for_iterate fs (iter : A.expr) loop (it : expr) =
   | t -> error iter.loc "iterating a %s is not supported yet" (ty_name t)
 
 (* return, of what the function gives (a generator's return type, an async def's result) *)
-and hinted_ret fs = match fs.body_ast with st :: _ -> Hashtbl.mem hinted_rets (!cur_mod, st.sloc) | [] -> false
+and hinted_ret fs = (match fs.body_ast with st :: _ -> Hashtbl.mem hinted_rets (!cur_mod, st.sloc) | [] -> false)
+  || (* (a method without a hint whose result's type is that of an ordinary module's class above: the compiler's own, as a bridge
+        (Decl.make_bridge) or what makes an object of a class below int (stdlib/_dyn_values.py)) *)
+  (mixed_mod () && fs.outer = None && match fctx.meth with
+   | Some m when Decl.trampoline_of_name m.mname -> true
+   | Some { mast = { returns = Some r; _ }; _ } when written_ann r -> true   (* (Dynamic's Generator[Any, Any, Any]) *)
+   | Some ({ mast = { returns = None; _ }; _ } as m) ->
+     let rec above (c : cls) = match c.base with
+       | Some b -> (match List.find_opt (fun (x : meth) -> x.mname = m.mname) b.methods with
+           | Some x -> not (Hashtbl.mem mixed_mods b.cmod) && equal_ty x.msig.ret fs.ret
+           | None -> above b)
+       | None -> false in
+     above m.mcls
+   | _ -> false)
 and check_return fs loc (v : A.expr option) =
   match (v, fctx.meth) with
   | Some { desc = A.Name ("NotImplemented", _); _ }, Some m
@@ -16494,12 +16511,17 @@ and nested_def fs loc (f : A.funcdef) =
               match (x.annotation, List.nth_opt tys k) with
               | None, Some t ->
                 let text = ty_name t in
-                { x with annotation = Some (try Syntax.Ast_walk.expr_of_text ~made:true text with _ -> S.mk (S.Name text) loc) }
+                { x with annotation = Some (try Syntax.Ast_walk.relocate x.aloc (Syntax.Ast_walk.expr_of_text ~made:true text) with _ -> S.mk (S.Name text) loc) }
               | _ -> x) f.fargs.args in
           let f' = { f with fname = f.fname ^ "'" ^ string_of_int !count; fargs = { f.fargs with args };
                             returns = (match f.returns with Some r -> Some r | None -> Some (S.mk (S.Name (match retv with TVar n -> n | _ -> "?")) loc)) } in
           (* (of a generator the body alone is checked, for what it yields: the def with its hints is made when they are known) *)
-          ignore (if is_gen then nested_generator ~yields:retv fs loc { f' with returns = f.returns } else nested_def fs loc f');
+          (* (the types are written as hints are, whose Callable and Generator the module may not import) *)
+          let g = fs.menv.globals in
+          let lent = List.filter (fun n -> not (Hashtbl.mem g n)) [ "Callable"; "Iterator"; "Generator" ] in
+          List.iter (fun n -> Hashtbl.replace g n (GTyping n)) lent;
+          Fun.protect ~finally:(fun () -> List.iter (Hashtbl.remove g) lent) (fun () ->
+              ignore (if is_gen then nested_generator ~yields:retv fs loc { f' with returns = f.returns } else nested_def fs loc f'));
           match f.returns with
           | Some r -> ann_ty fs.menv r
           | None when is_gen -> (match i.yields with

@@ -22,7 +22,7 @@ import _enum;
 namespace snk::dynamic_type_questions {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Generator, py::Iterator, py::Object, py::str;
+using py::Any, py::BaseException, py::Generator, py::Iterator, py::Object, py::list, py::str;
 
 }  // namespace snk::dynamic_type_questions
 
@@ -47,9 +47,6 @@ struct Two : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any a, Any b);
-
-    // L12: Two = collections.namedtuple("Two", ["a", "b"]) class Pair(Two):
-    SNK_SMALL Any _make(Any iterable);
 
     // L12: Two = collections.namedtuple("Two", ["a", "b"]) class Pair(Two):
     SNK_SMALL str repr_();
@@ -103,9 +100,6 @@ struct Point : Object {
     void init_(Any x, Any y);
 
     // L31: Point = collections.namedtuple("Point", "x y") def values():
-    SNK_SMALL Any _make(Any iterable);
-
-    // L31: Point = collections.namedtuple("Point", "x y") def values():
     SNK_SMALL str repr_();
 
     void trace_fields(py::Tracer& t) const;
@@ -125,14 +119,16 @@ inline bool snk_h_set_Zudyncls_WordZd_YES{};
 
 // L34: def values():
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct values final : Generator<Any, Any, Any> {
+struct values final : Generator<Any, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    void close_dropped() override { py::close_generator(this); }
     static inline constinit const py::dyn::Site site_keys_1{"keys"};
-    Any snk_h_from_it;
+    Any _dyn_from_35_4;
+    Any _dyn_from_36_4;
+    Any _dyn_from_37_4;
+    Any _dyn_from_38_4;
     Any tmp_4;
     Any tmp_5;
     Any tmp_6;
@@ -148,45 +144,41 @@ struct values final : Generator<Any, Any, Any> {
     Any tmp_1;
     Any tmp_2;
     Any tmp_3;
+    list<Any> _dyn_from_35_4_seq_1;
+    py::iterator_of<list<Any>> _dyn_from_35_4_it_1;
     Any tmp_16;
-    bool tmp_17;
+    Any tmp_17;
     Any tmp_18;
     Any tmp_19;
-    Any tmp_20;
-    Any tmp_21;
-    Any tmp_24;
-    Any tmp_25;
-    Any tmp_26;
-    Any tmp_27;
     Any tmp_22;
     Any tmp_23;
-    Any tmp_28;
-    bool tmp_29;
+    Any tmp_24;
+    Any tmp_25;
+    Any tmp_20;
+    Any tmp_21;
+    list<Any> _dyn_from_36_4_seq_1;
+    py::iterator_of<list<Any>> _dyn_from_36_4_it_1;
     ::snk::_dyn_collections::OrderedDict* ordereddict_1 = nullptr;
-    Any tmp_30;
-    Any tmp_31;
+    Any tmp_26;
+    Any tmp_27;
     ::snk::_dyn_collections::defaultdict* defaultdict_1 = nullptr;
-    Any tmp_32;
+    Any tmp_28;
     ::snk::_dyn_collections::Counter* counter_1 = nullptr;
-    Any tmp_33;
+    Any tmp_29;
     ::snk::_dyn_collections::deque* deque_1 = nullptr;
+    Any tmp_30;
+    list<Any> _dyn_from_37_4_seq_1;
+    py::iterator_of<list<Any>> _dyn_from_37_4_it_1;
+    Any tmp_31;
+    Any tmp_32;
+    Any tmp_36;
+    Any tmp_37;
+    Any tmp_33;
+    Any tmp_38;
     Any tmp_34;
     Any tmp_35;
-    bool tmp_36;
-    Any tmp_37;
-    Any tmp_38;
-    Any tmp_42;
-    Any tmp_43;
-    Any tmp_39;
-    Any tmp_44;
-    Any tmp_40;
-    Any tmp_41;
-    Any tmp_45;
-    bool tmp_46;
-    Generator<Any, Any, Any>* inner_1 = nullptr;
-    Generator<Any, Any, Any>* inner_2 = nullptr;
-    Generator<Any, Any, Any>* inner_3 = nullptr;
-    Generator<Any, Any, Any>* inner_4 = nullptr;
+    list<Any> _dyn_from_38_4_seq_1;
+    py::iterator_of<list<Any>> _dyn_from_38_4_it_1;
 
     values();
 
@@ -251,7 +243,7 @@ struct _genexpr_60_8_gen final : Generator<Any, py::NoneType, py::NoneType> {
 export namespace snk::dynamic_type_questions {
 
 // L41: def asked(x):
-Any asked(Any x);
+str asked(Any x);
 
 // L48: def exactly(x):
 Any exactly(Any x);

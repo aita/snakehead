@@ -331,21 +331,19 @@ Any log(Any f)
 Any w_closure_1::operator()(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
     SNK_DEF("w", 17, Any);
-    SNK_ROOTS(_dyn_k, (Any) a, (Any) k, (list<Any>) comp, (Int) i_from_1, (Any) tmp_1,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+    SNK_ROOTS(_dyn_k, (Any) a, (Any) k, (list<Any>) comp, (py::RangeLoop<true>) i_range_1,
+            (Int) i_big_1);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_DROP(_dyn_k); SNK_GC();
     list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     // L18: [f(*a, **k) for i in range(n)]
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Any tmp_1 = py::box(py::dyn::index_value(n));  SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
-    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(18);
-    Int i_to_1 = tmp_2;
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);  SNK_KEEP(i_from_1);
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -353,9 +351,9 @@ Any w_closure_1::operator()(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(18);
             // L18: [f(*a, **k) for i in range(n)]
-            Any tmp_3 = py::dyn::keywords_of(k);  SNK_CHECK(18);
-            Any tmp_4 = py::dyn::call_spread(f, a, tmp_3);  SNK_CHECK(18);
-            comp.append(tmp_4);  SNK_CHECK(18);
+            Any tmp_1 = py::dyn::keywords_of(k);  SNK_CHECK(18);
+            Any tmp_2 = py::dyn::call_spread(f, a, tmp_1);  SNK_CHECK(18);
+            comp.append(tmp_2);  SNK_CHECK(18);
         }
                 SNK_GC();
     } else {
@@ -363,9 +361,9 @@ Any w_closure_1::operator()(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
                 // L18: [f(*a, **k) for i in range(n)]
-                Any tmp_5 = py::dyn::keywords_of(k);  SNK_CHECK(18);
-                Any tmp_6 = py::dyn::call_spread(f, a, tmp_5);  SNK_CHECK(18);
-                comp.append(tmp_6);  SNK_CHECK(18);
+                Any tmp_3 = py::dyn::keywords_of(k);  SNK_CHECK(18);
+                Any tmp_4 = py::dyn::call_spread(f, a, tmp_3);  SNK_CHECK(18);
+                comp.append(tmp_4);  SNK_CHECK(18);
             }
         }
     }
@@ -394,7 +392,7 @@ Any deco_closure_2::operator()(Any f)
 }
 
 // L15: def times(n):
-Any times(Any n)
+Any times(Int n)
 {
     SNK_DEF("times", 15, Any);
 
@@ -656,24 +654,15 @@ Any f(Any o)
 // L83: def swap(s):
 SNK_SMALL Any swap(Any s)
 {
-    // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1) && !py::shadow::step_due()) {
-        while (true) {
-            std::int64_t size_1 = 0;
-            if (!py::dyn::quick_length(s, size_1))
-                break;
-            if (size_1 != 2)
-                break;
-            const Any part_1 = py::dyn::quick_part(s, 0);
-            const Any part_2 = py::dyn::quick_part(s, 1);
-            return py::box(std::pair<Any, Any>{part_2, part_1});
-        }
-    }
-    static constexpr py::Function fn_{"swap", snk_file_, 83};
-    SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(s, (py::shadow::ErasedWide) held);
-    auto held = py::dyn::as_pair(py::dyn::unpacked(s, 2));  SNK_KEEP(held); SNK_DROP(s); SNK_GC();
-    auto& [x, y] = held;  SNK_CHECK(84);
+    SNK_DEF("swap", 83, Any);
+
+    Any x = py::dyn::unbound();
+    Any y = py::dyn::unbound();  SNK_ROOTS(s, x, y, (std::pair<Any, Any>) values_1);
+    // L84: x, y = s
+    std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(s, 2));
+            SNK_KEEP(values_1); SNK_DROP(s); SNK_CHECK_GC(84);
+    x = values_1.first;  SNK_KEEP(x);
+    y = values_1.second;  SNK_KEEP(y); SNK_DROP(values_1);
     return py::box(std::pair<Any, Any>{y, x});
 }
 
@@ -734,8 +723,7 @@ void snk_h_top()
     dynamic_decorated_methods::snk_h_set_Zudyncls_MZd_go = true;
 
     // L35: times(2)
-    Any times_1 = dynamic_decorated_methods::times(py::box(Int(2)));
-            SNK_KEEP(times_1); SNK_CHECK_GC(35);
+    Any times_1 = dynamic_decorated_methods::times(2);  SNK_KEEP(times_1); SNK_CHECK(35);
     Any _snk_function_dynamic_decorated_methods_M_snk_as_twice_1 =
             dynamic_decorated_methods::_snk_function_dynamic_decorated_methods_M_snk_as_twice();
             SNK_KEEP(_snk_function_dynamic_decorated_methods_M_snk_as_twice_1); SNK_CHECK(35);

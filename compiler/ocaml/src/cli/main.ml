@@ -503,7 +503,9 @@ let check o ~(project : Semantic.Project.t) file =
   Semantic.Value_classes.enabled := has "values";
   (* (the certificates are those of what is built) *)
   if !Semantic.Certificates.file = None then Semantic.Typed_loops.enabled := false;
+  if has "types" then Semantic.Untyped.asked := true;
   let p = Semantic.Front.load_program ~project file in
+  if has "types" then List.iter print_endline !Semantic.Untyped.worst;
   let several = List.length p.modules > 1 in
   (match !Semantic.Infer.last with
    | Some r ->

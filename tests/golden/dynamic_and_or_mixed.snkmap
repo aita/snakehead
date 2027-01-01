@@ -1,32 +1,32 @@
 snakehead-sourcemap 1
 file dynamic_and_or_mixed.cppm dynamic_and_or_mixed.py
+42 6 def told(name, v):
+46 7 print(name, end=" ")
+47 8 return v
+f 43 48 6 told
 file dynamic_and_or_mixed.impl.cpp dynamic_and_or_mixed.py
-25 6 def told(name, v):
-29 7 print(name, end=" ")
-30 8 return v
-f 26 31 6 told
-34 11 def both(a, b, c):
-39 12 return told("a", a) and told("b", b) or told("c", c)
-f 35 55 11 both
-58 15 def either(a, b, c):
-63 16 return (told("a", a) or told("b", b)) and told("c", c)
-f 59 79 15 either
-82 19 def nested(a, b, c, d):
-91 20 x = a and b or c and d
-110 21 y = (a or b) and (c or d) or not a
-136 22 z = [a and b or c, (a and b or c) and d or a][1]
-175 23 return x, y, z
-f 83 176 19 nested
-179 26 def kind(o):
-184 27 return callable(o) and not isinstance(o, int) or isinstance(o, str)
-f 180 196 26 kind
-199 0 
-220 30 for a in [0, "x"]:
-234 31 for b in [None, 2.5]:
-247 32 for c in ["", [1]]:
-260 33 print(both(a, b, c), either(a, b, c), nested(a, b, c, 7))
-316 34 print(kind("a"), kind(1), kind(kind))
-g 325
-326 34 print(kind("a"), kind(1), kind(kind))
-f 200 331 1 <module>
-335 0 
+23 11 def both(a, b, c):
+28 12 return told("a", a) and told("b", b) or told("c", c)
+f 24 47 11 both
+50 15 def either(a, b, c):
+55 16 return (told("a", a) or told("b", b)) and told("c", c)
+f 51 74 15 either
+77 19 def nested(a, b, c, d):
+86 20 x = a and b or c and d
+105 21 y = (a or b) and (c or d) or not a
+131 22 z = [a and b or c, (a and b or c) and d or a][1]
+170 23 return x, y, z
+f 78 171 19 nested
+174 26 def kind(o):
+179 27 return callable(o) and not isinstance(o, int) or isinstance(o, str)
+f 175 191 26 kind
+194 0 
+215 30 for a in [0, "x"]:
+229 31 for b in [None, 2.5]:
+242 32 for c in ["", [1]]:
+255 33 print(both(a, b, c), either(a, b, c), nested(a, b, c, 7))
+311 34 print(kind("a"), kind(1), kind(kind))
+g 320
+321 34 print(kind("a"), kind(1), kind(kind))
+f 195 326 1 <module>
+330 0 

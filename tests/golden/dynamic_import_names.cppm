@@ -11,6 +11,7 @@ module;
 export module dynamic_import_names;
 
 import snakehead;
+import _dyn_functools;
 import _enum;
 
 namespace snk::dynamic_import_names {
@@ -120,13 +121,13 @@ struct N : ::snk::_enum::IntEnum {
 };
 
 inline Any snk_u_Zudyncls_OutZd_In{};
-inline Any show{};
-inline Any _{};
-inline Any show2{};
 inline Any snk_u_Zudyncls_SZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_SZd_ZuZumembers_Zu{};
 inline Any snk_u_Zudyncls_NZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_NZd_ZuZumembers_Zu{};
+inline ::snk::_dyn_functools::singledispatch* show{};
+inline Any _{};
+inline ::snk::_dyn_functools::singledispatch* show2{};
 inline S* snk_u_Zudyncls_SZd_A{};
 inline bool snk_h_set_Zudyncls_SZd_A{};
 inline N* snk_u_Zudyncls_NZd_ONE{};
@@ -154,11 +155,11 @@ SNK_SMALL Any snk_u_Zudecorated_ZuZd_2(str x);
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, snk_u_Zudyncls_OutZd_In);
+    py::trace(tracer, snk_u_Zudyncls_SZd_ZuZumembers_Zu);
+    py::trace(tracer, snk_u_Zudyncls_NZd_ZuZumembers_Zu);
     py::trace(tracer, show);
     py::trace(tracer, _);
     py::trace(tracer, show2);
-    py::trace(tracer, snk_u_Zudyncls_SZd_ZuZumembers_Zu);
-    py::trace(tracer, snk_u_Zudyncls_NZd_ZuZumembers_Zu);
     py::trace(tracer, snk_u_Zudyncls_SZd_A);
     py::trace(tracer, snk_u_Zudyncls_NZd_ONE);
 }

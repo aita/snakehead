@@ -1,3 +1,5 @@
+most types are lost here, 2 of the 8 Anys: dynamic_computed_names_apart.py:16: apply is called where the compiler does not see what it is given (parameter changes of apply, key in apply)
+then here, 2 of the 8 Anys: dynamic_computed_names_apart.py:62: on line 18, `setattr(self, key, changes[key])` may be of any method, so what calls it is not known (parameter name of __init__, field name of Command)
 dynamic_computed_names_apart.py:9: def Options.__init__(self: Options) -> None
 dynamic_computed_names_apart.py:13: def Options.describe(self: Options) -> Any
 dynamic_computed_names_apart.py:16: def Options.apply(self: Options, changes: Any) -> Options

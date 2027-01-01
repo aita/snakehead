@@ -98,26 +98,26 @@ l 789 795
 796 87 return out
 f 755 797 78 anything
 800 90 def main():
-804 91 for a, b in [(0, 10), (10, 0), (0, 0), (-5, 6), (3, 4)]:
-821 92 for step in [1, 2, 3, 7, 100, -1, -2, -3, -100]:
-838 93 print(a, b, step, walk(a, b, step), back(a, b, step))
-847 94 print(doubled(12), leaves(20, 2), leaves(5, 2), leaves(0, 3), changed(7, 3), order([]))
-859 95 big = 1 << 62
-862 96 print(walk(big, big + 5, 2), walk(big * 4, big * 4 - 5, -2), walk(0, big * 8, big * 3), back(-big * 2, big * 2, big))
-873 97 print(list(given(7, 3)), [i for i in range(0, 9, len("abc"))], sum(i * i for i in range(9, 0, -len("ab"))))
-923 98 try:
-924 99 walk(0, 5, len(""))
+813 91 for a, b in [(0, 10), (10, 0), (0, 0), (-5, 6), (3, 4)]:
+819 92 for step in [1, 2, 3, 7, 100, -1, -2, -3, -100]:
+836 93 print(a, b, step, walk(a, b, step), back(a, b, step))
+845 94 print(doubled(12), leaves(20, 2), leaves(5, 2), leaves(0, 3), changed(7, 3), order([]))
+857 95 big = 1 << 62
+860 96 print(walk(big, big + 5, 2), walk(big * 4, big * 4 - 5, -2), walk(0, big * 8, big * 3), back(-big * 2, big * 2, big))
+871 97 print(list(given(7, 3)), [i for i in range(0, 9, len("abc"))], sum(i * i for i in range(9, 0, -len("ab"))))
+921 98 try:
+922 99 walk(0, 5, len(""))
+l 922 923
+924 101 print("ValueError:", e)
 l 924 925
-926 101 print("ValueError:", e)
-l 926 927
-928 102 for args in [(0, 9, Index(4)), (Index(1), 5, 2), (0, 9, 2.0), ("a", 9, 1), (0, 9, True), (0, None, 1), (0, 5, 0)]:
-945 103 print(anything(*args))
-g 955
-956 103 print(anything(*args))
-f 801 968 90 main
-971 106 main()
-f 972 976 1 <module>
-g 1043
-1044 106 main()
-g 1047
-1048 106 main()
+926 102 for args in [(0, 9, Index(4)), (Index(1), 5, 2), (0, 9, 2.0), ("a", 9, 1), (0, 9, True), (0, None, 1), (0, 5, 0)]:
+942 103 print(anything(*args))
+g 952
+953 103 print(anything(*args))
+f 801 965 90 main
+968 106 main()
+f 969 973 1 <module>
+g 1040
+1041 106 main()
+g 1044
+1045 106 main()

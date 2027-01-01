@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_generator_kwargs {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Object, py::StopIteration, py::dict, py::list, py::str,
+using py::Any, py::Generator, py::Int, py::Object, py::StopIteration, py::dict, py::list, py::str,
         py::tuple_of;
 
 }  // namespace snk::dynamic_generator_kwargs
@@ -60,7 +60,7 @@ struct T : S {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any s{};
+inline S* s{};
 
 // L6: def g(self, a, *xs, b=1, **kw):
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -130,13 +130,13 @@ struct S_where final : Generator<Any, Any, Any> {
     dict<str, Any> _dyn_kw;
     Any kw;
     Any it;
-    Any _dyn_it_14_8;
+    Int _dyn_it_14_8;
     Any snk_h_v_v_15_15;
     bool snk_h_comp_15_15;
     StopIteration* snk_h_part_stop_15_15 = nullptr;
     bool snk_h_part_running_15_15;
-    list<Any> _dyn_it_14_8_seq_1;
-    py::iterator_of<list<Any>> _dyn_it_14_8_it_1;
+    list<Int> _dyn_it_14_8_seq_1;
+    py::iterator_of<list<Int>> _dyn_it_14_8_it_1;
 
     S_where(S* self, dict<str, Any> _dyn_kw);
 
@@ -225,7 +225,7 @@ struct T_g final : Generator<Any, Any, Any> {
     Any _super_args_30_19;
     Any snk_h_part_none_30_19;
     Any snk_h_from_it;
-    tuple_of<Any> snk_h_held30_19_5;
+    tuple_of<Any> snk_h_held30_19_31;
     Any name;
     Any names;
     Any kinds;
@@ -264,7 +264,7 @@ struct T_g final : Generator<Any, Any, Any> {
 };
 
 // L33: def go(o):
-void go(Any o);
+void go(S* o);
 
 // L38: lambda x:
 struct lambda_closure_0 {
@@ -275,6 +275,62 @@ struct lambda_closure_0 {
 
 // L38: lambda x:
 struct lambda_closure_1 {
+    Any operator()(Any x);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L38: lambda x:
+struct lambda_closure_2 {
+    Any operator()(Any x);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L38: lambda x:
+struct lambda_closure_3 {
+    Any operator()(Any x);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L38: lambda x:
+struct lambda_closure_4 {
+    Any operator()(Any x);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L38: lambda x:
+struct lambda_closure_5 {
+    Any operator()(Any x);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L38: lambda x:
+struct lambda_closure_6 {
+    Any operator()(Any x);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L38: lambda x:
+struct lambda_closure_7 {
+    Any operator()(Any x);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L38: lambda x:
+struct lambda_closure_8 {
+    Any operator()(Any x);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L38: lambda x:
+struct lambda_closure_9 {
     Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;

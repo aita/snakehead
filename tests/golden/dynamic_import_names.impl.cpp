@@ -392,13 +392,8 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    static constinit const py::dyn::Site site_register_1{"register"};
-    static constinit const py::dyn::Site site_register_2{"register"};
     static constinit const py::dyn::Site site_up_1{"up"};
     dynamic_import_names::snk_u_Zudyncls_OutZd_In = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_import_names::show = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_import_names::_ = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_import_names::show2 = py::stored_global<Any>(py::dyn::unbound());
     dynamic_import_names::snk_u_Zudyncls_SZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_import_names::snk_h_set_Zudyncls_SZd_ZuZumembers_Zu = false;
@@ -409,14 +404,14 @@ void snk_h_top()
                     (list<Any>) _snk_factory_In_xs_1, (Any) held15_2,
                     (list<Any>) _snk_factory_Out_In_xs_2, (Any) held15_3, (Any) tmp_1,
                     (::snk::_dyn_functools::singledispatch*) singledispatch_1, (Any) tmp_2,
-                    (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
-                    (::snk::_dyn_functools::singledispatch*) singledispatch_2, (Any) tmp_7,
-                    (Any) tmp_8, (Any) tmp_9, (Any) held24, (Any) held24_2, (Any) held24_3,
-                    (Any) held24_4, (Any) tmp_11, (Any) tmp_12, (Any) tmp_14, (Any) tmp_15,
-                    (Any) _dyncls_S_members_1, (S*) s_1, (Any) tmp_18, (S*) tmp_19,
-                    (Any) _dyncls_N_members_1, (N*) n_1, (Any) tmp_21, (N*) tmp_22, (Any) tmp_23,
-                    (Any) held36, (Any) tmp_24, (Any) tmp_25, (Any) held36_3, (Any) tmp_26,
-                    (str) held36_4, (Any) tmp_27, (str) held36_5);
+                    (Any) register_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
+                    (::snk::_dyn_functools::singledispatch*) singledispatch_2, (Any) tmp_6,
+                    (Any) register_2, (Any) tmp_7, (Any) held24, (Any) held24_2, (Any) held24_3,
+                    (Any) held24_4, (Any) tmp_9, (Any) tmp_10, (Any) tmp_12, (Any) tmp_13,
+                    (Any) _dyncls_S_members_1, (S*) s_1, (Any) tmp_16, (S*) tmp_17,
+                    (Any) _dyncls_N_members_1, (N*) n_1, (Any) tmp_19, (N*) tmp_20, (Any) tmp_21,
+                    (Any) held36, (Any) tmp_22, (Any) tmp_23, (Any) held36_3, (Any) tmp_24,
+                    (str) held36_4, (Any) tmp_25, (str) held36_5);
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK_GC(5);
     dynamic_import_names::snk_u_Zudyncls_OutZd_In =
             py::stored_global<Any>(py::box(&snk_u_OutZpIn::descriptor));  SNK_GC();
@@ -446,13 +441,14 @@ void snk_h_top()
     ::snk::_dyn_functools::singledispatch* singledispatch_1 =
             py::init_rooted(py::make<::snk::_dyn_functools::singledispatch>(), tmp_1);
             SNK_KEEP(singledispatch_1); SNK_CHECK_GC(16);
-    dynamic_import_names::show = py::stored_global<Any>(py::box(singledispatch_1));  SNK_GC();
+    dynamic_import_names::show = py::stored_global<::snk::_dyn_functools::singledispatch*>(
+            singledispatch_1);  SNK_CHECK(16);
     // L18: show.register
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(18);
-    Any tmp_3 = py::dyn::callmethod(site_register_1, dynamic_import_names::show, {tmp_2});
-            SNK_KEEP(tmp_3); SNK_CHECK(18);
-    Any tmp_4 =
+    Any register_1 = dynamic_import_names::show->register_(tmp_2, Any());
+            SNK_KEEP(register_1); SNK_CHECK_GC(18);
+    Any tmp_3 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_import_names::snk_u_Zudecorated_Zu>,
             fn<Any(Int)>>(dynamic_import_names::snk_u_Zudecorated_Zu,
             []() -> const py::dyn::FuncInfo* {
@@ -460,28 +456,29 @@ void snk_h_top()
             static constexpr py::dyn::FuncInfo info{"_", ps, 1}; return &info; }(),
             [](const fn<Any(Int)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any(); return f(a0_);
-            });  SNK_KEEP(tmp_4); SNK_CHECK_GC(18);
-    Any tmp_5 = py::dyn::call(tmp_3, {tmp_4});  SNK_KEEP(tmp_5); SNK_CHECK(18);
-    dynamic_import_names::_ = py::stored_global<Any>(tmp_5);  SNK_CHECK(18);
+            });  SNK_KEEP(tmp_3); SNK_CHECK_GC(18);
+    Any tmp_4 = py::dyn::call(register_1, {tmp_3});  SNK_KEEP(tmp_4); SNK_CHECK(18);
+    dynamic_import_names::_ = py::stored_global<Any>(tmp_4);  SNK_CHECK(18);
     // L20: ft.singledispatch
-    Any tmp_6 =
+    Any tmp_5 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_import_names::_decorated_show2>,
             fn<Any(Any)>>(dynamic_import_names::_decorated_show2,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"show2", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(20);
+            SNK_KEEP(tmp_5); SNK_CHECK_GC(20);
     ::snk::_dyn_functools::singledispatch* singledispatch_2 =
-            py::init_rooted(py::make<::snk::_dyn_functools::singledispatch>(), tmp_6);
+            py::init_rooted(py::make<::snk::_dyn_functools::singledispatch>(), tmp_5);
             SNK_KEEP(singledispatch_2); SNK_CHECK_GC(20);
-    dynamic_import_names::show2 = py::stored_global<Any>(py::box(singledispatch_2));  SNK_GC();
+    dynamic_import_names::show2 = py::stored_global<::snk::_dyn_functools::singledispatch*>(
+            singledispatch_2);  SNK_CHECK(20);
     // L22: show2.register
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("str"))});
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(22);
-    Any tmp_8 = py::dyn::callmethod(site_register_2, dynamic_import_names::show2, {tmp_7});
-            SNK_KEEP(tmp_8); SNK_CHECK(22);
-    Any tmp_9 =
+    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("str"))});
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(22);
+    Any register_2 = dynamic_import_names::show2->register_(tmp_6, Any());
+            SNK_KEEP(register_2); SNK_CHECK_GC(22);
+    Any tmp_7 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_import_names::snk_u_Zudecorated_ZuZd_2>,
             fn<Any(str)>>(dynamic_import_names::snk_u_Zudecorated_ZuZd_2,
             []() -> const py::dyn::FuncInfo* {
@@ -490,40 +487,40 @@ void snk_h_top()
             [](const fn<Any(str)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any(); return f(a0_);
             });
-            SNK_KEEP(tmp_9);
+            SNK_KEEP(tmp_7);
             SNK_DROP(_snk_factory_In_xs_1, _snk_factory_Out_In_xs_1, _snk_factory_Out_In_xs_2);
-            SNK_DROP(singledispatch_1, singledispatch_2, held15_2, held15_3, held15, tmp_1, tmp_2);
-            SNK_DROP(tmp_3, tmp_4, tmp_5, tmp_6, tmp_7); SNK_CHECK_GC(22);
-    Any tmp_10 = py::dyn::call(tmp_8, {tmp_9});  SNK_DROP(tmp_8, tmp_9); SNK_CHECK(22);
-    dynamic_import_names::_ = py::stored_global<Any>(tmp_10);  SNK_CHECK(22);
+            SNK_DROP(register_1, singledispatch_1, singledispatch_2, held15_2, held15_3, held15);
+            SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6); SNK_CHECK_GC(22);
+    Any tmp_8 = py::dyn::call(register_2, {tmp_7});  SNK_DROP(register_2, tmp_7); SNK_CHECK(22);
+    dynamic_import_names::_ = py::stored_global<Any>(tmp_8);  SNK_CHECK(22);
     // L24: print(show(1), show("a"), show2("a"), show2(1))
-    Any held24 = py::dyn::call(dynamic_import_names::show, {py::box(Int(1))});
+    Any held24 = py::dyn::call(py::box(dynamic_import_names::show), {py::box(Int(1))});
             SNK_KEEP(held24); SNK_CHECK_GC(24);
-    Any held24_2 = py::dyn::call(dynamic_import_names::show, {py::box(str("a"))});
+    Any held24_2 = py::dyn::call(py::box(dynamic_import_names::show), {py::box(str("a"))});
             SNK_KEEP(held24_2); SNK_CHECK_GC(24);
-    Any held24_3 = py::dyn::call(dynamic_import_names::show2, {py::box(str("a"))});
+    Any held24_3 = py::dyn::call(py::box(dynamic_import_names::show2), {py::box(str("a"))});
             SNK_KEEP(held24_3); SNK_CHECK_GC(24);
-    Any held24_4 = py::dyn::call(dynamic_import_names::show2, {py::box(Int(1))});
+    Any held24_4 = py::dyn::call(py::box(dynamic_import_names::show2), {py::box(Int(1))});
             SNK_KEEP(held24_4); SNK_CHECK_GC(24);
     py::print_in_turn(held24, held24_2, held24_3, held24_4);
             SNK_DROP(held24_2, held24_3, held24_4, held24); SNK_CHECK_GC(24);
     // L30: print(V(1) >= V(1), V(2) > V(1))
-    Any tmp_11 = py::box(py::init(py::make<V>(), py::box(Int(1))));
-            SNK_KEEP(tmp_11); SNK_CHECK_GC(30);
-    Any tmp_12 = py::box(py::init(py::make<V>(), py::box(Int(1))));
+    Any tmp_9 = py::box(py::init(py::make<V>(), py::box(Int(1))));
+            SNK_KEEP(tmp_9); SNK_CHECK_GC(30);
+    Any tmp_10 = py::box(py::init(py::make<V>(), py::box(Int(1))));
+            SNK_KEEP(tmp_10); SNK_CHECK_GC(30);
+    bool tmp_11 = py::dyn::ge(tmp_9, tmp_10);  SNK_DROP(tmp_10, tmp_9); SNK_CHECK(30);
+    Any tmp_12 = py::box(py::init(py::make<V>(), py::box(Int(2))));
             SNK_KEEP(tmp_12); SNK_CHECK_GC(30);
-    bool tmp_13 = py::dyn::ge(tmp_11, tmp_12);  SNK_DROP(tmp_11, tmp_12); SNK_CHECK(30);
-    Any tmp_14 = py::box(py::init(py::make<V>(), py::box(Int(2))));
-            SNK_KEEP(tmp_14); SNK_CHECK_GC(30);
-    Any tmp_15 = py::box(py::init(py::make<V>(), py::box(Int(1))));
-            SNK_KEEP(tmp_15); SNK_CHECK_GC(30);
-    bool tmp_16 = py::dyn::gt(tmp_14, tmp_15);  SNK_DROP(tmp_14, tmp_15); SNK_CHECK(30);
-    py::print(tmp_13, tmp_16);  SNK_GC();
+    Any tmp_13 = py::box(py::init(py::make<V>(), py::box(Int(1))));
+            SNK_KEEP(tmp_13); SNK_CHECK_GC(30);
+    bool tmp_14 = py::dyn::gt(tmp_12, tmp_13);  SNK_DROP(tmp_12, tmp_13); SNK_CHECK(30);
+    py::print(tmp_11, tmp_14);  SNK_GC();
     // L31: class S(str, enum.Enum):
     //          A = "a"
     //          def up(self): return self.value.upper()
-    Any tmp_17 = py::dyn::empty_dict();  SNK_CHECK(31);
-    dynamic_import_names::snk_u_Zudyncls_SZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_17);
+    Any tmp_15 = py::dyn::empty_dict();  SNK_CHECK(31);
+    dynamic_import_names::snk_u_Zudyncls_SZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_15);
             SNK_CHECK(31);
     dynamic_import_names::snk_h_set_Zudyncls_SZd_ZuZumembers_Zu = true;
     // L32: A = "a"
@@ -532,17 +529,17 @@ void snk_h_top()
             SNK_KEEP(_dyncls_S_members_1);
     S* s_1 = py::init_rooted(py::make<S>(), py::box(str("A")), py::box(str("a")));
             SNK_KEEP(s_1); SNK_CHECK_GC(32);
-    Any tmp_18 = py::box(s_1);  SNK_KEEP(tmp_18); SNK_DROP(s_1); SNK_CHECK_GC(32);
-    Any _add_1 = S::_add_(_dyncls_S_members_1, tmp_18);
-            SNK_DROP(_dyncls_S_members_1, tmp_18); SNK_CHECK(32);
-    S* tmp_19 = py::dyn::to_object<S>(_add_1, false);  SNK_KEEP(tmp_19); SNK_CHECK_GC(32);
-    dynamic_import_names::snk_u_Zudyncls_SZd_A = py::stored_global<S*>(tmp_19);
-            SNK_DROP(tmp_19); SNK_CHECK(32);
+    Any tmp_16 = py::box(s_1);  SNK_KEEP(tmp_16); SNK_DROP(s_1); SNK_CHECK_GC(32);
+    Any _add_1 = S::_add_(_dyncls_S_members_1, tmp_16);
+            SNK_DROP(_dyncls_S_members_1, tmp_16); SNK_CHECK(32);
+    S* tmp_17 = py::dyn::to_object<S>(_add_1, false);  SNK_KEEP(tmp_17); SNK_CHECK_GC(32);
+    dynamic_import_names::snk_u_Zudyncls_SZd_A = py::stored_global<S*>(tmp_17);
+            SNK_DROP(tmp_17); SNK_CHECK(32);
     dynamic_import_names::snk_h_set_Zudyncls_SZd_A = true;
     // L34: class N(int, enum.Enum):
     //          ONE = 1
-    Any tmp_20 = py::dyn::empty_dict();  SNK_CHECK(34);
-    dynamic_import_names::snk_u_Zudyncls_NZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_20);
+    Any tmp_18 = py::dyn::empty_dict();  SNK_CHECK(34);
+    dynamic_import_names::snk_u_Zudyncls_NZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_18);
             SNK_CHECK(34);
     dynamic_import_names::snk_h_set_Zudyncls_NZd_ZuZumembers_Zu = true;
     // L35: ONE = 1
@@ -551,34 +548,34 @@ void snk_h_top()
             SNK_KEEP(_dyncls_N_members_1);
     N* n_1 = py::init_rooted(py::make<N>(), py::box(str("ONE")), py::box(Int(1)));
             SNK_KEEP(n_1); SNK_CHECK_GC(35);
-    Any tmp_21 = py::box(n_1);  SNK_KEEP(tmp_21); SNK_DROP(n_1); SNK_CHECK_GC(35);
-    Any _add_2 = N::_add_(_dyncls_N_members_1, tmp_21);
-            SNK_DROP(_dyncls_N_members_1, tmp_21); SNK_CHECK(35);
-    N* tmp_22 = py::dyn::to_object<N>(_add_2, false);  SNK_KEEP(tmp_22); SNK_CHECK_GC(35);
-    dynamic_import_names::snk_u_Zudyncls_NZd_ONE = py::stored_global<N*>(tmp_22);
-            SNK_DROP(tmp_22); SNK_CHECK(35);
+    Any tmp_19 = py::box(n_1);  SNK_KEEP(tmp_19); SNK_DROP(n_1); SNK_CHECK_GC(35);
+    Any _add_2 = N::_add_(_dyncls_N_members_1, tmp_19);
+            SNK_DROP(_dyncls_N_members_1, tmp_19); SNK_CHECK(35);
+    N* tmp_20 = py::dyn::to_object<N>(_add_2, false);  SNK_KEEP(tmp_20); SNK_CHECK_GC(35);
+    dynamic_import_names::snk_u_Zudyncls_NZd_ONE = py::stored_global<N*>(tmp_20);
+            SNK_DROP(tmp_20); SNK_CHECK(35);
     dynamic_import_names::snk_h_set_Zudyncls_NZd_ONE = true;
     // L36: print(S.A.up(), S.A == "a", N.ONE + 1, str(S.A), f"{N.ONE}")
     S* _dyncls_S_A_1 = dynamic_import_names::snk_u_Zudyncls_SZd_A;
-    Any tmp_23 = py::box(_dyncls_S_A_1);  SNK_KEEP(tmp_23); SNK_CHECK_GC(36);
-    Any held36 = py::dyn::is_exactly_plainly<S>(tmp_23) ? py::dyn::as_a<S>(tmp_23)->up()
-            : py::dyn::callmethod(site_up_1, tmp_23, {});
-            SNK_KEEP(held36); SNK_DROP(tmp_23); SNK_CHECK(36);
+    Any tmp_21 = py::box(_dyncls_S_A_1);  SNK_KEEP(tmp_21); SNK_CHECK_GC(36);
+    Any held36 = py::dyn::is_exactly_plainly<S>(tmp_21) ? py::dyn::as_a<S>(tmp_21)->up()
+            : py::dyn::callmethod(site_up_1, tmp_21, {});
+            SNK_KEEP(held36); SNK_DROP(tmp_21); SNK_CHECK(36);
     S* _dyncls_S_A_2 = dynamic_import_names::snk_u_Zudyncls_SZd_A;
-    Any tmp_24 = py::box(_dyncls_S_A_2);  SNK_KEEP(tmp_24); SNK_CHECK_GC(36);
-    bool held36_2 = py::dyn::eq(tmp_24, py::box(str("a")));  SNK_DROP(tmp_24); SNK_CHECK_GC(36);
+    Any tmp_22 = py::box(_dyncls_S_A_2);  SNK_KEEP(tmp_22); SNK_CHECK_GC(36);
+    bool held36_2 = py::dyn::eq(tmp_22, py::box(str("a")));  SNK_DROP(tmp_22); SNK_CHECK_GC(36);
     N* _dyncls_N_ONE_1 = dynamic_import_names::snk_u_Zudyncls_NZd_ONE;
-    Any tmp_25 = py::box(_dyncls_N_ONE_1);  SNK_KEEP(tmp_25); SNK_CHECK_GC(36);
-    Any held36_3 = py::dyn::add(tmp_25, py::box(Int(1)));
-            SNK_KEEP(held36_3); SNK_DROP(tmp_25); SNK_CHECK_GC(36);
+    Any tmp_23 = py::box(_dyncls_N_ONE_1);  SNK_KEEP(tmp_23); SNK_CHECK_GC(36);
+    Any held36_3 = py::dyn::add(tmp_23, py::box(Int(1)));
+            SNK_KEEP(held36_3); SNK_DROP(tmp_23); SNK_CHECK_GC(36);
     S* _dyncls_S_A_3 = dynamic_import_names::snk_u_Zudyncls_SZd_A;
-    Any tmp_26 = py::box(_dyncls_S_A_3);  SNK_KEEP(tmp_26); SNK_CHECK_GC(36);
-    str held36_4 = py::dyn::as_str(py::dyn::str_text(tmp_26));
-            SNK_KEEP(held36_4); SNK_DROP(tmp_26); SNK_CHECK(36);
+    Any tmp_24 = py::box(_dyncls_S_A_3);  SNK_KEEP(tmp_24); SNK_CHECK_GC(36);
+    str held36_4 = py::dyn::as_str(py::dyn::str_text(tmp_24));
+            SNK_KEEP(held36_4); SNK_DROP(tmp_24); SNK_CHECK(36);
     N* _dyncls_N_ONE_2 = dynamic_import_names::snk_u_Zudyncls_NZd_ONE;
-    Any tmp_27 = py::box(_dyncls_N_ONE_2);  SNK_KEEP(tmp_27); SNK_CHECK_GC(36);
-    str tmp_28 = py::dyn::as_str(py::dyn::plain_text(tmp_27));  SNK_DROP(tmp_27); SNK_CHECK(36);
-    str held36_5 = py::format(tmp_28);  SNK_KEEP(held36_5); SNK_GC();
+    Any tmp_25 = py::box(_dyncls_N_ONE_2);  SNK_KEEP(tmp_25); SNK_CHECK_GC(36);
+    str tmp_26 = py::dyn::as_str(py::dyn::plain_text(tmp_25));  SNK_DROP(tmp_25); SNK_CHECK(36);
+    str held36_5 = py::format(tmp_26);  SNK_KEEP(held36_5); SNK_GC();
     py::print_in_turn(held36, held36_2, held36_3, held36_4, held36_5);
             SNK_DROP(held36_3, held36_4, held36_5, held36); SNK_CHECK_GC(36);
 }

@@ -54,12 +54,8 @@ struct C : Object {
 inline Any snk_u_Zudyncls_PZd_Zufields{};
 inline Any v{};
 inline bool snk_h_set_v{};
-inline Any _dyn_v_19_0{};
-inline bool snk_h_set_Zudyn_v_19_0{};
 inline Any k{};
 inline bool snk_h_set_k{};
-inline Any _dyn_v_31_0{};
-inline bool snk_h_set_Zudyn_v_31_0{};
 
 // L15: def drop(o, k):
 SNK_SMALL void drop(Any o, Any k);
@@ -72,9 +68,7 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, snk_u_Zudyncls_PZd_Zufields);
     py::trace(tracer, v);
-    py::trace(tracer, _dyn_v_19_0);
     py::trace(tracer, k);
-    py::trace(tracer, _dyn_v_31_0);
 }
 
 // dynamic_delete_refused.py's top, which the initialisation runs.

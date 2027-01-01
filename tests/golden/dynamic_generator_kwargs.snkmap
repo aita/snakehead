@@ -117,42 +117,50 @@ c 255 280 6 S_g
 c 310 341 9 S_h
 382 13 def where(self, **kw):
 383 14 for it in [1, 2, 3]:
-393 15 if all(it == v if not callable(v) else v(it) for v in kw.values()):
-l 396 452
-l 453 461
-464 16 yield it
-c 371 475 13 S_where
-514 19 def s(**kw):
-516 20 yield kw
-c 505 529 19 S_s
-573 23 def c(cls, *a, **kw):
-576 24 yield cls.__name__, a, kw
-c 564 595 23 S_c
-640 28 def g(self, a, *xs, **kw):
-643 29 yield a
-654 30 yield from super().g(a, *xs, x=1, **kw)
-c 631 775 28 T_g
-802 33 def go(o):
-813 34 print(list(o.g(1, 2, 3, b=4, c=5)), list(o.h(q=2)), [*o.g(*[1, 2], **{"b": 3, "u": 4})], list(o.g(1)))
-f 803 840 33 go
-842 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
-f 843 849 38 <lambda>
-f 852 858 38 <lambda>
-861 0 
-872 37 s = S()
-875 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
-g 892
-893 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
-g 898
-899 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
-905 39 go(s)
-906 40 go(T())
-908 41 print(list(S.s(w=1)), list(S.c(1, w=2)), list(T.c(k=3)), next(s.where(p=9), "none"))
-f 862 928 1 <module>
+392 15 if all(it == v if not callable(v) else v(it) for v in kw.values()):
+l 395 451
+l 452 460
+463 16 yield it
+c 371 474 13 S_where
+513 19 def s(**kw):
+515 20 yield kw
+c 504 528 19 S_s
+572 23 def c(cls, *a, **kw):
+575 24 yield cls.__name__, a, kw
+c 563 594 23 S_c
+639 28 def g(self, a, *xs, **kw):
+642 29 yield a
+653 30 yield from super().g(a, *xs, x=1, **kw)
+c 630 774 28 T_g
+801 33 def go(o):
+812 34 print(list(o.g(1, 2, 3, b=4, c=5)), list(o.h(q=2)), [*o.g(*[1, 2], **{"b": 3, "u": 4})], list(o.g(1)))
+f 802 839 33 go
+841 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
+f 842 848 38 <lambda>
+f 851 857 38 <lambda>
+f 860 866 38 <lambda>
+f 869 875 38 <lambda>
+f 878 884 38 <lambda>
+f 887 893 38 <lambda>
+f 896 902 38 <lambda>
+f 905 911 38 <lambda>
+f 914 920 38 <lambda>
+f 923 929 38 <lambda>
 932 0 
-g 1095
-g 1101
-g 1105
-g 1109
-g 1113
-g 1129
+936 37 s = S()
+945 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
+g 963
+964 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
+g 969
+970 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
+977 39 go(s)
+978 40 go(T())
+980 41 print(list(S.s(w=1)), list(S.c(1, w=2)), list(T.c(k=3)), next(s.where(p=9), "none"))
+f 933 1000 1 <module>
+1004 0 
+g 1183
+g 1189
+g 1193
+g 1197
+g 1201
+g 1217

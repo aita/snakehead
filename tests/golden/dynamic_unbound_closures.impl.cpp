@@ -310,11 +310,11 @@ std::pair<Int, Int> loop(Any xs)
 {
     SNK_DEF("loop", 82, std::pair<Int, Int>);
 
-    Int u;
-    bool is_set_u = false;
     Int t;
     bool is_set_t = false;
-    Any v;  SNK_ROOTS(u, t, v, (py::dyn::Loop) loop_1);
+    Int u;
+    bool is_set_u = false;
+    Any v;  SNK_ROOTS(t, u, v, (py::dyn::Loop) loop_1);
     // L83: for v in xs:
     //          t: int = v * 2
     //          if t > 4:

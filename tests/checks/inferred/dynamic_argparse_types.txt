@@ -1,3 +1,6 @@
+most types are lost here, 5 of the 10 Anys: dynamic_argparse_types.py:60: a list[str] made into an Any would be copied (parameter args of told, result of run, parameter argv of run, ...)
+then here, 2 of the 10 Anys: dynamic_argparse_types.py:8: positive is called where the compiler does not see what it is given (result of positive, parameter text of positive)
+then here, 2 of the 10 Anys: dynamic_argparse_types.py:75: what `p.parse_args(argv)` gives has no type known when compiling (parameter argv of commands, args in commands)
 dynamic_argparse_types.py:15: def work(count: int, scale: float, name: str, loud: bool, limit: int | None) -> tuple[str, float]
 dynamic_argparse_types.py:16: total: float
 dynamic_argparse_types.py:24: def levels(verbose: int, mode: str, colour: bool) -> tuple[int, str, str]

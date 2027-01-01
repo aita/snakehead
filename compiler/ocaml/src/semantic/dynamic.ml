@@ -433,11 +433,13 @@ let rec func ~at ~is_method ?(cname = "") ?(looked_up = true) ?(may_lack = true)
      name, and the others give an Any for it) *)
   let more = (Hashtbl.mem gives_more (!path, Anys.at at) || (!Class_consts.open_ended && not looked_up && not (returns_value f.body)))
              && (match f.returns with None | Some { desc = A.Constant A.None_; _ } -> true | _ -> false) in
+  let setter = is_method && List.exists (fun (d : A.expr) -> match d.desc with A.Attribute (_, "setter") -> true | _ -> false) f.decorators in
   let returns = match f.returns with
     | Some r when not more -> Some r
+    | None when setter && not (returns_value f.body) -> Some (none { A.no_loc with line = 0; col = 1 })   (* (Decl.declare_setter) *)
     | None when not more && not (is_any (Anys.Result (!path, Anys.at at)) || (is_method && dunder_ret f.fname <> None)) -> None
     | _ ->
-      let loc = { A.no_loc with line = 0 } in
+      let loc = { A.no_loc with line = 0; col = 1 } in   (* (no place of a hint that inference writes: Types.written_ann) *)
       (* (a generic function's hints are gone, those of its overloads too, whose bodies say nothing of the result) *)
       let of_overload = List.exists (fun (d : A.expr) -> match d.desc with A.Name "overload" | A.Attribute (_, "overload") -> true | _ -> false) f.decorators in
       let t = match (if is_method then dunder_ret f.fname else None) with
@@ -2008,21 +2010,23 @@ let except_names (body : A.stmt list) =
       List.iter (List.iter binds) (Ast_walk.blocks s)
     and target line t = List.iter (fun n -> if not (Hashtbl.mem bound n) then Hashtbl.replace bound n line) (Ast_walk.target_names t) in
     List.iter binds body;
-    let rec stmt (s : A.stmt) = match s.s with
+    (* ([inside]: the names of the clauses around it that are given so) *)
+    let rec stmt ?(inside = []) (s : A.stmt) = match s.s with
       | A.FunctionDef f -> { s with s = A.FunctionDef { f with body = scope (params_of f.fargs) f.body } }
-      | A.ClassDef c -> { s with s = A.ClassDef { c with cbody = List.map stmt c.cbody } }
+      | A.ClassDef c -> { s with s = A.ClassDef { c with cbody = List.map (fun s -> stmt s) c.cbody } }
       | A.Try (b, hs, o, f) ->
-        let blocks = List.map stmt in
+        let blocks ?(inside = inside) b = List.map (stmt ~inside) b in
         let handler (h : A.handler) = match h.hname with
-          (* (in a function, the checker does the same for a name bound before the clause, and not again in it) *)
-          | Some n when Hashtbl.mem bound n && (top || Hashtbl.find bound n > h.hloc.line || Hashtbl.mem (Ast_walk.assigned_names h.hbody) n) ->
+          (* (in a function, the checker does the same for a name bound before the clause, and not again in it, by a clause there neither) *)
+          | Some n when Hashtbl.mem bound n && (top || Hashtbl.find bound n > h.hloc.line || Hashtbl.mem (Ast_walk.assigned_names h.hbody) n
+                                                || Hashtbl.mem (Ast_walk.handler_names h.hbody) n || List.mem n inside) ->
             let own = Printf.sprintf "_snk_except_%d_%d" h.hloc.line h.hloc.col in
             let at = match h.hbody with s :: _ -> { s.sloc with A.end_line = s.sloc.line; end_col = s.sloc.col } | [] -> h.hloc in
-            { h with hname = Some own; hbody = clause_name ~top n own at (blocks h.hbody) }
+            { h with hname = Some own; hbody = clause_name ~top n own at (blocks ~inside:(n :: inside) h.hbody) }
           | _ -> { h with hbody = blocks h.hbody } in
         { s with s = A.Try (blocks b, List.map handler hs, blocks o, blocks f) }
-      | _ -> Ast_walk.map_blocks (List.map stmt) s in
-    List.map stmt body
+      | _ -> Ast_walk.map_blocks (List.map (stmt ~inside)) s in
+    List.map (fun s -> stmt s) body
   and params_of (a : A.arguments) =
     List.map (fun (x : A.arg) -> x.name) (a.posonlyargs @ a.args @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg) in
   scope ~top:true [] body
@@ -2094,6 +2098,8 @@ let named_factories (body : A.stmt list) =
   (* (a list, a dict or a set written out is one of the field's items, not of those that it has) *)
   let of_field (hint : A.expr) (e : A.expr) = match e.desc, (match hint.desc with A.Subscript (b, _) -> b | _ -> hint).desc with
     | (A.List _ | A.ListComp _), A.Name "list" | (A.Dict _ | A.DictComp _), A.Name "dict" | (A.Set _ | A.SetComp _), A.Name "set" -> Some hint
+    (* (what a field of any value is given is an Any at once, as a class's table can write it: Dyn_tables) *)
+    | _, A.Name ("object" | "Any") -> Some (any_ann e.loc)
     | _ -> None in
   List.concat_map (fun (s : A.stmt) -> match s.s with
       | A.ClassDef c ->
@@ -2101,7 +2107,8 @@ let named_factories (body : A.stmt list) =
         let factory n hint (k : A.keyword) = match k.arg, k.value.desc with
           | Some "default_factory", A.Lambda ({ posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kwarg = None; _ } as fargs, e) ->
             let fname = Printf.sprintf "_snk_factory_%s_%s" (word c.cname) n in
-            let at = { s.sloc with A.col = s.sloc.col + 2 + List.length !made } in   (* (before the class for who asks by line) *)
+            let col = s.sloc.col + 2 + List.length !made in
+            let at = { s.sloc with A.col; end_line = s.sloc.line; end_col = col } in   (* (before the class for who asks by line; what is in the class is not in it) *)
             made := { A.sloc = at; s = A.FunctionDef { A.fname; fargs; body = [ { A.sloc = e.loc; s = A.Return (Some e) } ]; decorators = []; returns = of_field hint e;
                                                                 type_params = []; is_async = false } } :: !made;
             Ctxmgr.name_source fname at.line "<lambda>";

@@ -163,13 +163,13 @@ void snk_h_top()
                     (Any) held32, (Any) held32_2, (Any) held32_3, (Any) held32_4,
                     (list<list<Int>>) comp_3, (Any) a_2, (py::dyn::Loop) loop_5, (list<Int>) comp_4,
                     (Any) b, (py::dyn::Loop) loop_6, (Int) item_1),
-                    ((Any) tmp_46, (Any) tmp_47, (Any) tmp_48, (Any) tmp_49,
-                    (py::shadow::ErasedWide) held, (Any) bad_item_1, (Int) held43_3, (Any) held43_4,
-                    (Any) tmp_51, (Any) tmp_52, (Any) held43_5, (list<Any>) comp_5, (bytes) tmp_53,
-                    (Any) tmp_54, (Any) tmp_55, (Any) tmp_56,
-                    (::snk::_dyn_collections::Counter*) counter_2, (Any) items_1, (Any) tmp_57,
-                    (Any) held45, (::snk::_dyn_collections::Counter*) counter_3, (Any) tmp_58,
-                    (Any) tmp_59, (Any) held45_2));
+                    ((Any) tmp_46, (Any) tmp_47, (Any) tmp_48, (Any) tmp_49, (Any) tmp_50,
+                    (Any) tmp_51, (py::shadow::ErasedWide) held, (Any) bad_item_1, (Int) held43_3,
+                    (Any) held43_4, (Any) tmp_53, (Any) tmp_54, (Any) held43_5, (list<Any>) comp_5,
+                    (bytes) tmp_55, (Any) tmp_56, (Any) tmp_57, (Any) tmp_58,
+                    (::snk::_dyn_collections::Counter*) counter_2, (Any) items_1, (Any) tmp_59,
+                    (Any) held45, (::snk::_dyn_collections::Counter*) counter_3, (Any) tmp_60,
+                    (Any) tmp_61, (Any) held45_2));
     ::snk::_dyn_collections::snk_h_init();  SNK_GC();
 
     dynamic_plain_keys::snk_u_Zudyncls_PointZd_Zufields =
@@ -421,13 +421,14 @@ void snk_h_top()
     //              d[bad]
     //          except TypeError as e:
     //              print(e)
-    Any tmp_46 = py::dyn::boxed(std::pair<Int, list<Int>>{1, list<Int>{2}});
-            SNK_KEEP(tmp_46); SNK_GC();
-    Any tmp_47 = py::box(std::tuple<list<Any>>{list<Any>::to_fill()});  SNK_KEEP(tmp_47); SNK_GC();
-    Any tmp_48 = py::dyn::empty_dict();  SNK_KEEP(tmp_48); SNK_CHECK(37);
-    Any tmp_49 = py::box(std::pair<Any, Int>{tmp_48, 1});  SNK_KEEP(tmp_49); SNK_GC();
+    Any tmp_46 = py::box(Int(1));  SNK_KEEP(tmp_46); SNK_GC();
+    Any tmp_47 = py::dyn::box_copy(list<Int>{2});  SNK_KEEP(tmp_47); SNK_CHECK_GC(37);
+    Any tmp_48 = py::box(std::pair<Any, Any>{tmp_46, tmp_47});  SNK_KEEP(tmp_48); SNK_GC();
+    Any tmp_49 = py::box(std::tuple<list<Any>>{list<Any>::to_fill()});  SNK_KEEP(tmp_49); SNK_GC();
+    Any tmp_50 = py::dyn::empty_dict();  SNK_KEEP(tmp_50); SNK_CHECK(37);
+    Any tmp_51 = py::box(std::pair<Any, Int>{tmp_50, 1});  SNK_KEEP(tmp_51); SNK_GC();
     {
-        auto&& held = list<Any>{tmp_46, tmp_47, tmp_49,
+        auto&& held = list<Any>{tmp_48, tmp_49, tmp_51,
                 py::box(bytearray::of_view(py::bytes_literal<"a">()))};  SNK_KEEP(held); SNK_GC();
         for (Any bad_item_1 : held) {  SNK_KEEP(bad_item_1); SNK_GC();
             dynamic_plain_keys::bad = bad_item_1;  SNK_POLL(37);
@@ -438,8 +439,8 @@ void snk_h_top()
                 py::dyn::getitem(dynamic_plain_keys::d, bad_1);  SNK_CHECK(39);
             } SNK_EXCEPT(TypeError, e) {
                 // L41: print(e)
-                str tmp_50 = py::exception_own_str(e);  SNK_CHECK(41);
-                py::print(tmp_50);  SNK_CHECK(41);
+                str tmp_52 = py::exception_own_str(e);  SNK_CHECK(41);
+                py::print(tmp_52);  SNK_CHECK(41);
             } SNK_END_TRY
         }
     }
@@ -456,49 +457,49 @@ void snk_h_top()
     Any held43_4 = py::dyn::callmethod(site_pop_1, dynamic_plain_keys::d,
             {py::box(std::pair<Any, Any>{py::box(py::bytes_literal<"1">()), py::box(Int(2))})});
             SNK_KEEP(held43_4); SNK_CHECK_GC(43);
-    Any tmp_51 = py::dyn::run(py::dyn::Op(49), "set_of",
+    Any tmp_53 = py::dyn::run(py::dyn::Op(49), "set_of",
             {py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(py::bytes_literal<"a">())})});
-            SNK_KEEP(tmp_51); SNK_CHECK_GC(43);
-    Any tmp_52 = py::dyn::run(py::dyn::Op(49), "set_of",
+            SNK_KEEP(tmp_53); SNK_CHECK_GC(43);
+    Any tmp_54 = py::dyn::run(py::dyn::Op(49), "set_of",
             {py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(py::bytes_literal<"a">())}),
             py::box(std::pair<Any, Any>{py::box(Int(2)), py::box(py::bytes_literal<"a">())})});
-            SNK_KEEP(tmp_52); SNK_CHECK_GC(43);
-    Any held43_5 = py::dyn::bit_and(tmp_51, tmp_52);  SNK_KEEP(held43_5); SNK_CHECK(43);
+            SNK_KEEP(tmp_54); SNK_CHECK_GC(43);
+    Any held43_5 = py::dyn::bit_and(tmp_53, tmp_54);  SNK_KEEP(held43_5); SNK_CHECK(43);
     py::print_in_turn(held43, held43_2, held43_3, held43_4, held43_5);  SNK_CHECK_GC(43);
     list<Any> comp_5 = list<Any>::to_fill();  SNK_KEEP(comp_5);
     for (std::int64_t i = 0; i < 100; i++) {  SNK_GC();
         // L44: [bytes([i % 7, i % 5]) for i in range(100)]
-        bytes tmp_53 = bytes::of_ints(list<Int>{py::mod64(i, 7), py::mod64(i, 5)});
-                SNK_KEEP(tmp_53); SNK_CHECK(44);
-        comp_5.append(py::box(tmp_53));  SNK_DROP(tmp_53); SNK_CHECK(44);
+        bytes tmp_55 = bytes::of_ints(list<Int>{py::mod64(i, 7), py::mod64(i, 5)});
+                SNK_KEEP(tmp_55); SNK_CHECK(44);
+        comp_5.append(py::box(tmp_55));  SNK_DROP(tmp_55); SNK_CHECK(44);
     }
     dynamic_plain_keys::words = py::stored_global<Any>(py::box(comp_5));  SNK_GC();
     // L45: print(sorted(Counter(zip(words[:-1], words[1:])).items())[:3], max(Counter(words),
     //         key=lambda w: (words.count(w), w)))
-    Any tmp_54 = py::dyn::getslice(dynamic_plain_keys::words, Any(), py::box(Int(-1)), Any());
-            SNK_KEEP(tmp_54); SNK_CHECK_GC(45);
-    Any tmp_55 = py::dyn::getslice(dynamic_plain_keys::words, py::box(Int(1)), Any(), Any());
-            SNK_KEEP(tmp_55); SNK_CHECK_GC(45);
-    Any tmp_56 = py::dyn::zip_of(tmp_54, tmp_55);  SNK_KEEP(tmp_56); SNK_CHECK(45);
+    Any tmp_56 = py::dyn::getslice(dynamic_plain_keys::words, Any(), py::box(Int(-1)), Any());
+            SNK_KEEP(tmp_56); SNK_CHECK_GC(45);
+    Any tmp_57 = py::dyn::getslice(dynamic_plain_keys::words, py::box(Int(1)), Any(), Any());
+            SNK_KEEP(tmp_57); SNK_CHECK_GC(45);
+    Any tmp_58 = py::dyn::zip_of(tmp_56, tmp_57);  SNK_KEEP(tmp_58); SNK_CHECK(45);
     ::snk::_dyn_collections::Counter* counter_2 =
-            py::init_rooted(py::make<::snk::_dyn_collections::Counter>(), tmp_56, dict<str, Any>());
+            py::init_rooted(py::make<::snk::_dyn_collections::Counter>(), tmp_58, dict<str, Any>());
             SNK_KEEP(counter_2); SNK_CHECK_GC(45);
     Any items_1 = counter_2->items();  SNK_KEEP(items_1); SNK_CHECK(45);
-    Any tmp_57 = py::dyn::run(py::dyn::Op(49), "sorted", {items_1});
-            SNK_KEEP(tmp_57); SNK_CHECK_GC(45);
-    Any held45 = py::dyn::getslice(tmp_57, Any(), py::box(Int(3)), Any());
+    Any tmp_59 = py::dyn::run(py::dyn::Op(49), "sorted", {items_1});
+            SNK_KEEP(tmp_59); SNK_CHECK_GC(45);
+    Any held45 = py::dyn::getslice(tmp_59, Any(), py::box(Int(3)), Any());
             SNK_KEEP(held45); SNK_CHECK_GC(45);
     ::snk::_dyn_collections::Counter* counter_3 =
             py::init_rooted(py::make<::snk::_dyn_collections::Counter>(), dynamic_plain_keys::words,
             dict<str, Any>());  SNK_KEEP(counter_3); SNK_CHECK_GC(45);
-    Any tmp_58 = py::box(counter_3);  SNK_KEEP(tmp_58); SNK_CHECK_GC(45);
-    Any tmp_59 = py::dyn::function(fn<Any(Any)>(lambda_closure_1{}),
+    Any tmp_60 = py::box(counter_3);  SNK_KEEP(tmp_60); SNK_CHECK_GC(45);
+    Any tmp_61 = py::dyn::function(fn<Any(Any)>(lambda_closure_1{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"w", 0, false}};
             static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_59); SNK_CHECK_GC(45);
-    Any held45_2 = py::dyn::run(py::dyn::Op(49), "max/key", {tmp_58, tmp_59});
+            SNK_KEEP(tmp_61); SNK_CHECK_GC(45);
+    Any held45_2 = py::dyn::run(py::dyn::Op(49), "max/key", {tmp_60, tmp_61});
             SNK_KEEP(held45_2);
             SNK_DROP(counter_1, counter_2, counter_3, items_1, loop_1, loop_2, loop_3, loop_4);
             SNK_DROP(loop_5, comp_2, comp, comp_3, comp_5, counted25_12, held28_2, held28);
@@ -506,9 +507,9 @@ void snk_h_top()
             SNK_DROP(k_4, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15);
             SNK_DROP(tmp_16, tmp_17, tmp_18, tmp_19, tmp_2, tmp_20, tmp_21, tmp_22);
             SNK_DROP(tmp_23, tmp_24, tmp_25, tmp_26, tmp_27, tmp_28, tmp_29, tmp_3);
-            SNK_DROP(tmp_30, tmp_31, tmp_34, tmp_35, tmp_38, tmp_4, tmp_48, tmp_5);
-            SNK_DROP(tmp_51, tmp_52, tmp_54, tmp_55, tmp_56, tmp_57, tmp_58, tmp_59);
-            SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9, values_2); SNK_CHECK_GC(45);
+            SNK_DROP(tmp_30, tmp_31, tmp_34, tmp_35, tmp_38, tmp_4, tmp_46, tmp_47);
+            SNK_DROP(tmp_5, tmp_50, tmp_53, tmp_54, tmp_56, tmp_57, tmp_58, tmp_59);
+            SNK_DROP(tmp_6, tmp_60, tmp_61, tmp_7, tmp_8, tmp_9, values_2); SNK_CHECK_GC(45);
     py::print_in_turn(held45, held45_2);  SNK_DROP(held45_2, held45); SNK_CHECK_GC(45);
 }
 

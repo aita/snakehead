@@ -1,3 +1,4 @@
+most types are lost here, 15 of the 16 Anys: dynamic_lists_common_base.py:6: on line 32, `getattr(o, name)` may be of any method, so what calls it is not known (parameter n of __init__, field n of Item, result of step, ...)
 dynamic_lists_common_base.py:9: def Item.step(self, n: Any) -> Any
 dynamic_lists_common_base.py:14: def Special.step(self, n: Any) -> Any
 dynamic_lists_common_base.py:19: def Other.step(self, n: Any) -> Any

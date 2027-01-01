@@ -15,11 +15,12 @@ module;
 export module dynamic_program_graph;
 
 import snakehead;
+import _dyn_collections;
 
 namespace snk::dynamic_program_graph {
 
 namespace py = snakehead;
-using py::Any, py::Object, py::str;
+using py::Any, py::Object, py::list, py::str;
 
 }  // namespace snk::dynamic_program_graph
 
@@ -29,17 +30,17 @@ export namespace snk::dynamic_program_graph {
 struct Graph : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any adj{};
+    py::member<::snk::_dyn_collections::defaultdict> adj{};
     Any dyn_attrs_{};
 
     // L5: def __init__(self, edges):
-    void init_(Any edges);
+    void init_(list<Any> edges);
 
     // L8: def dijkstra(self, s):
-    Any dijkstra(Any s);
+    std::pair<Any, Any> dijkstra(Any s);
 
     // L17: def path(self, s, t):
-    Any path(Any s, Any t);
+    Any path(str s, str t);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -68,19 +69,19 @@ struct P : Object {
 };
 inline std::pair<Any, Any> as_tuple_(const P* o) { return {o->x, o->y}; }
 
-inline Any g{};
-inline Any c{};
-inline Any od{};
 inline Any snk_u_Zudyncls_PZd_Zufields{};
-inline Any p{};
+inline Graph* g{};
+inline ::snk::_dyn_collections::Counter* c{};
+inline ::snk::_dyn_collections::OrderedDict* od{};
+inline P* p{};
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
+    py::trace(tracer, snk_u_Zudyncls_PZd_Zufields);
     py::trace(tracer, g);
     py::trace(tracer, c);
     py::trace(tracer, od);
-    py::trace(tracer, snk_u_Zudyncls_PZd_Zufields);
     py::trace(tracer, p);
 }
 

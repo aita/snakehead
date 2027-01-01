@@ -21,7 +21,6 @@ export module dynamic_lent_pairs;
 
 import snakehead;
 import _dyn_bases;
-import _dyn_collections;
 
 namespace snk::dynamic_lent_pairs {
 
@@ -32,7 +31,7 @@ using py::Any, py::Int, py::Object, py::list, py::str, py::tuple_of;
 
 export namespace snk::dynamic_lent_pairs {
 
-::snk::_dyn_collections::Counter* count(Any words);
+Any count(Any words);
 
 // L27: class Odd(dict):
 struct Odd : ::snk::_dyn_bases::DictObject {
@@ -94,7 +93,7 @@ struct Grows : ::snk::_dyn_bases::DictObject {
 };
 
 // L9: def count(words):
-::snk::_dyn_collections::Counter* count(Any words);
+Any count(Any words);
 
 // L17: def twice(words):
 Any twice(Any words);

@@ -133,12 +133,6 @@ void snk_h_top()
 
     ::snk::pprint::snk_h_init();  SNK_GC();
     dynamic_pprint_formats::loop = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_pprint_formats::f = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_pprint_formats::snk_h_set_f = false;
-    dynamic_pprint_formats::a = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_pprint_formats::snk_h_set_a = false;
-    dynamic_pprint_formats::c = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_pprint_formats::snk_h_set_c = false;
 
     // L20: data = {"b": [1, 2.5, None, True, ("x",), (), [], {}], "a": {3: "z", 1: "y", "k": b"q"},
     //         7: {1.5: 2, 0.5: 3}, "s": {3, 1, 2}}
@@ -371,29 +365,14 @@ void snk_h_top()
             // L37: for f, a, c in ((bad, 1, 5), (bad, [], {}), (bad, 1, "a"), (bad_not, 1, None),
             //         (bad_not, [], {1}), (bad, 1, [1]), (bad_not, 1, {1: 2})):
             std::tuple<Any, Any, Any> values_1 = item37_4;  SNK_KEEP(values_1);
-            dynamic_pprint_formats::_dyn_f_37_0 = py::stored_global<Any>(std::get<0>(values_1));
-            dynamic_pprint_formats::_dyn_a_37_0 = py::stored_global<Any>(std::get<1>(values_1));
-            dynamic_pprint_formats::_dyn_c_37_0 = py::stored_global<Any>(std::get<2>(values_1));
+            dynamic_pprint_formats::f = py::stored_global<Any>(std::get<0>(values_1));
+            dynamic_pprint_formats::a = py::stored_global<Any>(std::get<1>(values_1));
+            dynamic_pprint_formats::c = py::stored_global<Any>(std::get<2>(values_1));
                     SNK_DROP(values_1);
-
-            dynamic_pprint_formats::snk_h_set_Zudyn_f_37_0 = true;
-
-            dynamic_pprint_formats::snk_h_set_Zudyn_a_37_0 = true;
-
-            dynamic_pprint_formats::snk_h_set_Zudyn_c_37_0 = true;
-
-            Any _dyn_f_37_0_1 = dynamic_pprint_formats::_dyn_f_37_0;
-            dynamic_pprint_formats::f = py::stored_global<Any>(_dyn_f_37_0_1);
 
             dynamic_pprint_formats::snk_h_set_f = true;
 
-            Any _dyn_a_37_0_1 = dynamic_pprint_formats::_dyn_a_37_0;
-            dynamic_pprint_formats::a = py::stored_global<Any>(_dyn_a_37_0_1);
-
             dynamic_pprint_formats::snk_h_set_a = true;
-
-            Any _dyn_c_37_0_1 = dynamic_pprint_formats::_dyn_c_37_0;
-            dynamic_pprint_formats::c = py::stored_global<Any>(_dyn_c_37_0_1);
 
             dynamic_pprint_formats::snk_h_set_c = true;
             SNK_TRY {

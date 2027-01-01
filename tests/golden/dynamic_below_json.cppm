@@ -200,10 +200,6 @@ inline Any k{};
 inline bool snk_h_set_k{};
 inline Any o{};
 inline bool snk_h_set_o{};
-inline Any _dyn_k_23_0{};
-inline bool snk_h_set_Zudyn_k_23_0{};
-inline Any _dyn_o_24_4{};
-inline bool snk_h_set_Zudyn_o_24_4{};
 inline A* a{};
 
 // L19: def go(o, **k):
@@ -214,8 +210,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, k);
     py::trace(tracer, o);
-    py::trace(tracer, _dyn_k_23_0);
-    py::trace(tracer, _dyn_o_24_4);
     py::trace(tracer, a);
 }
 

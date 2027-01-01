@@ -12300,85 +12300,83 @@ f 65 76 11 <lambda>
 f 79 92 12 <lambda>
 f 95 111 12 <lambda>
 113 15 t("size", lambda: os.path.getsize(q)); t("glob", lambda: len(glob.glob(q)))
-f 114 129 15 <lambda>
-f 132 141 15 <lambda>
-143 16 t("walk", lambda: [(len(a), b, c) for a, b, c in os.walk(p)])
-f 144 171 16 <lambda>
-173 17 t("copy", lambda: os.path.basename(shutil.copy(q, os.path.join(p, "b.txt"))))
-f 174 202 17 <lambda>
-204 18 t("stat", lambda: os.stat(p).st_size > 0); t("scandir", lambda: sorted(e.name for e in os.scandir(p)))
-f 205 221 18 <lambda>
-l 234 255
-l 256 264
-f 224 268 18 <lambda>
-270 19 t("rename", lambda: os.rename(q, os.path.join(p, "c.txt"))); t("rm", lambda: os.remove(os.path.join(p, "c.txt")))
-f 271 297 19 <lambda>
-f 300 317 19 <lambda>
-319 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
-f 320 331 20 <lambda>
-f 334 357 20 <lambda>
-f 360 370 20 <lambda>
-f 373 385 20 <lambda>
-387 21 t("rmtree", lambda: shutil.rmtree(p)); t("ex", lambda: os.path.exists(p))
-f 388 399 21 <lambda>
-f 402 415 21 <lambda>
-418 5 def g(p):
-425 6 out = []
-444 7 def t(n, f):
-446 11 t("mk", lambda: os.makedirs(p))
-g 451
-452 11 t("mk", lambda: os.makedirs(p))
-455 12 t("isdir", lambda: os.path.isdir(p)); t("list", lambda: os.listdir(p))
-g 460
-461 12 t("isdir", lambda: os.path.isdir(p)); t("list", lambda: os.listdir(p))
-g 468
-469 12 t("isdir", lambda: os.path.isdir(p)); t("list", lambda: os.listdir(p))
-472 13 q = os.path.join(p, "a.txt")
-483 14 with open(q, "w") as f: f.write("k=1\n")
-l 496 502
-504 15 t("size", lambda: os.path.getsize(q)); t("glob", lambda: len(glob.glob(q)))
-g 509
-510 15 t("size", lambda: os.path.getsize(q)); t("glob", lambda: len(glob.glob(q)))
-g 517
-518 15 t("size", lambda: os.path.getsize(q)); t("glob", lambda: len(glob.glob(q)))
-521 16 t("walk", lambda: [(len(a), b, c) for a, b, c in os.walk(p)])
-g 526
-527 16 t("walk", lambda: [(len(a), b, c) for a, b, c in os.walk(p)])
-530 17 t("copy", lambda: os.path.basename(shutil.copy(q, os.path.join(p, "b.txt"))))
-g 535
-536 17 t("copy", lambda: os.path.basename(shutil.copy(q, os.path.join(p, "b.txt"))))
-540 18 t("stat", lambda: os.stat(p).st_size > 0); t("scandir", lambda: sorted(e.name for e in os.scandir(p)))
-g 545
-546 18 t("stat", lambda: os.stat(p).st_size > 0); t("scandir", lambda: sorted(e.name for e in os.scandir(p)))
-g 553
-554 18 t("stat", lambda: os.stat(p).st_size > 0); t("scandir", lambda: sorted(e.name for e in os.scandir(p)))
-558 19 t("rename", lambda: os.rename(q, os.path.join(p, "c.txt"))); t("rm", lambda: os.remove(os.path.join(p, "c.txt")))
+f 114 122 15 <lambda>
+f 125 133 15 <lambda>
+135 16 t("walk", lambda: [(len(a), b, c) for a, b, c in os.walk(p)])
+f 136 163 16 <lambda>
+165 17 t("copy", lambda: os.path.basename(shutil.copy(q, os.path.join(p, "b.txt"))))
+f 166 186 17 <lambda>
+188 18 t("stat", lambda: os.stat(p).st_size > 0); t("scandir", lambda: sorted(e.name for e in os.scandir(p)))
+f 189 205 18 <lambda>
+l 218 239
+l 240 248
+f 208 252 18 <lambda>
+254 19 t("rename", lambda: os.rename(q, os.path.join(p, "c.txt"))); t("rm", lambda: os.remove(os.path.join(p, "c.txt")))
+f 255 273 19 <lambda>
+f 276 293 19 <lambda>
+295 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
+f 296 307 20 <lambda>
+f 310 321 20 <lambda>
+f 324 334 20 <lambda>
+f 337 349 20 <lambda>
+351 21 t("rmtree", lambda: shutil.rmtree(p)); t("ex", lambda: os.path.exists(p))
+f 352 363 21 <lambda>
+f 366 379 21 <lambda>
+382 5 def g(p):
+388 6 out = []
+405 7 def t(n, f):
+407 11 t("mk", lambda: os.makedirs(p))
+g 412
+413 11 t("mk", lambda: os.makedirs(p))
+416 12 t("isdir", lambda: os.path.isdir(p)); t("list", lambda: os.listdir(p))
+g 421
+422 12 t("isdir", lambda: os.path.isdir(p)); t("list", lambda: os.listdir(p))
+g 429
+430 12 t("isdir", lambda: os.path.isdir(p)); t("list", lambda: os.listdir(p))
+433 13 q = os.path.join(p, "a.txt")
+443 14 with open(q, "w") as f: f.write("k=1\n")
+l 453 459
+461 15 t("size", lambda: os.path.getsize(q)); t("glob", lambda: len(glob.glob(q)))
+g 466
+467 15 t("size", lambda: os.path.getsize(q)); t("glob", lambda: len(glob.glob(q)))
+g 474
+475 15 t("size", lambda: os.path.getsize(q)); t("glob", lambda: len(glob.glob(q)))
+478 16 t("walk", lambda: [(len(a), b, c) for a, b, c in os.walk(p)])
+g 483
+484 16 t("walk", lambda: [(len(a), b, c) for a, b, c in os.walk(p)])
+487 17 t("copy", lambda: os.path.basename(shutil.copy(q, os.path.join(p, "b.txt"))))
+g 492
+493 17 t("copy", lambda: os.path.basename(shutil.copy(q, os.path.join(p, "b.txt"))))
+497 18 t("stat", lambda: os.stat(p).st_size > 0); t("scandir", lambda: sorted(e.name for e in os.scandir(p)))
+g 502
+503 18 t("stat", lambda: os.stat(p).st_size > 0); t("scandir", lambda: sorted(e.name for e in os.scandir(p)))
+g 510
+511 18 t("stat", lambda: os.stat(p).st_size > 0); t("scandir", lambda: sorted(e.name for e in os.scandir(p)))
+515 19 t("rename", lambda: os.rename(q, os.path.join(p, "c.txt"))); t("rm", lambda: os.remove(os.path.join(p, "c.txt")))
+g 520
+521 19 t("rename", lambda: os.rename(q, os.path.join(p, "c.txt"))); t("rm", lambda: os.remove(os.path.join(p, "c.txt")))
+g 528
+529 19 t("rename", lambda: os.rename(q, os.path.join(p, "c.txt"))); t("rm", lambda: os.remove(os.path.join(p, "c.txt")))
+534 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
+g 539
+540 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
+g 547
+548 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
+g 555
+556 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
 g 563
-564 19 t("rename", lambda: os.rename(q, os.path.join(p, "c.txt"))); t("rm", lambda: os.remove(os.path.join(p, "c.txt")))
-g 571
-572 19 t("rename", lambda: os.rename(q, os.path.join(p, "c.txt"))); t("rm", lambda: os.remove(os.path.join(p, "c.txt")))
-577 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
-g 582
-583 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
-g 590
-591 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
-g 598
-599 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
-g 606
-607 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
-610 21 t("rmtree", lambda: shutil.rmtree(p)); t("ex", lambda: os.path.exists(p))
-g 615
-616 21 t("rmtree", lambda: shutil.rmtree(p)); t("ex", lambda: os.path.exists(p))
-g 623
-624 21 t("rmtree", lambda: shutil.rmtree(p)); t("ex", lambda: os.path.exists(p))
-630 22 return out
-f 419 631 5 g
-634 2 """Files and directories by paths of no known type."""
-645 3 import os, pathlib, shutil, tempfile, glob, json, csv, configparser, logging, subprocess, sys, gzip, zlib, stat
-656 0 
-657 3 import os, pathlib, shutil, tempfile, glob, json, csv, configparser, logging, subprocess, sys, gzip, zlib, stat
-659 4 d = tempfile.mkdtemp()
-664 23 print(g(os.path.join(d, "x"))); print(g(pathlib.Path(d) / "y"))
-693 24 os.rmdir(d)
-f 635 699 1 <module>
-703 2 """Files and directories by paths of no known type."""
+564 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
+567 21 t("rmtree", lambda: shutil.rmtree(p)); t("ex", lambda: os.path.exists(p))
+g 572
+573 21 t("rmtree", lambda: shutil.rmtree(p)); t("ex", lambda: os.path.exists(p))
+g 580
+581 21 t("rmtree", lambda: shutil.rmtree(p)); t("ex", lambda: os.path.exists(p))
+587 22 return out
+f 383 588 5 g
+591 2 """Files and directories by paths of no known type."""
+598 3 import os, pathlib, shutil, tempfile, glob, json, csv, configparser, logging, subprocess, sys, gzip, zlib, stat
+611 4 d = tempfile.mkdtemp()
+616 23 print(g(os.path.join(d, "x"))); print(g(pathlib.Path(d) / "y"))
+634 24 os.rmdir(d)
+f 592 636 1 <module>
+640 2 """Files and directories by paths of no known type."""
