@@ -961,6 +961,8 @@ def main() -> int:
     if a.native and a.vm and shvm is None:   # (the one that the compiler has built, which has the key of its modules)
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / "loads.py").write_text("import importlib\n\nprint(importlib.import_module('math').sqrt(4))\n", encoding="utf-8")
+            # (a compiler that has a VM in itself builds this one where the project asks for it)
+            (Path(tmp) / "snakehead.toml").write_text("[load]\nnative = true\n", encoding="utf-8")
             r = subprocess.run([str(a.snakehead.resolve()), "run", "loads.py"], cwd=tmp, stdout=subprocess.PIPE, text=True)
         if r.returncode != 0 or r.stdout != "2.0\n":
             return 1
