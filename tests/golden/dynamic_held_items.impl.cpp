@@ -96,9 +96,9 @@ SNK_SMALL list<std::variant<double, Int>> Holder::snk_h_ov200_row(Int i)
 
     // L17: return self.rows[i]
     SNK_REQUIRE(py::not_none_or(this->rows, "'NoneType' object is not subscriptable"), 17);
-    list<std::variant<double, Int>> item_1 = py::unfilled<list<std::variant<double, Int>>>();
-    SNK_REQUIRE(py::not_none(this->rows).item(i, item_1), 17);
-    return item_1;
+    list<std::variant<double, Int>> item_4 = py::unfilled<list<std::variant<double, Int>>>();
+    SNK_REQUIRE(py::not_none(this->rows).item(i, item_4), 17);
+    return item_4;
 }
 
 // L19: def name(self, k):
@@ -148,13 +148,11 @@ SNK_SMALL list<std::variant<double, Int>> either(Holder* h, bool which, std::var
 
     // L24: return h.row(k) if which else h.name(k)
     list<std::variant<double, Int>> value_2 = py::unset<list<std::variant<double, Int>>>();
-            SNK_ROOTS(h, (list<std::variant<double, Int>>) row_1,
-                    (list<std::variant<double, Int>>) name_1);
     if (which) {
-        list<std::variant<double, Int>> row_1 = h->row(k);  SNK_KEEP(row_1); SNK_CHECK_GC(24);
+        list<std::variant<double, Int>> row_1 = h->row(k);  SNK_CHECK(24); SNK_GC_WITH(row_1);
         value_2 = row_1;
     } else {
-        list<std::variant<double, Int>> name_1 = h->name(k);  SNK_KEEP(name_1); SNK_CHECK_GC(24);
+        list<std::variant<double, Int>> name_1 = h->name(k);  SNK_CHECK(24); SNK_GC_WITH(name_1);
         value_2 = name_1;
     }
     return value_2;
@@ -252,7 +250,6 @@ void Holder::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->rows);
     py::trace(t, this->names);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Holder, "Holder", "__main__");
@@ -310,8 +307,7 @@ static const py::dyn::Method snk_dyn_Holder_methods_[] = {
         return py::dyn::box_list(static_cast<Holder*>(o)->name(a0_), "list[float | int]"); }},
 };
 static const py::dyn::ClassTable snk_dyn_Holder_{&Holder::descriptor, snk_dyn_Holder_fields_, 2,
-        snk_dyn_Holder_methods_, 4, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Holder*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Holder_methods_, 4, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Holder>()))); },
         "Holder.__init__", 0, nullptr, 0, &py::dyn::clone_object<Holder>};

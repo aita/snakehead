@@ -23,7 +23,7 @@ import snakehead;
 namespace snk::dynamic_held_items {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::Optional, py::dict, py::list, py::str;
+using py::Int, py::Object, py::Optional, py::dict, py::list, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -59,7 +59,6 @@ struct Holder : Object {
     static const py::Descriptor descriptor;
     Optional<list<list<std::variant<double, Int>>>> rows{};
     Optional<dict<str, list<std::variant<double, Int>>>> names{};
-    Any dyn_attrs_{};
 
     // L8: def __init__(self):
     SNK_SMALL void init_();

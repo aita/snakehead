@@ -172,10 +172,10 @@ SNK_SMALL Any row_of(Any key)
     }
     static constexpr py::Function fn_{"row_of", snk_file_, 34};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS((Any) tmp_1);
+    SNK_ENTER();
     // L35: return GRID[key]
     Any tmp_1 = py::dyn::getitem(dynamic_typed_dict_any_key::GRID, key);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
+            SNK_CHECK(35); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -199,9 +199,10 @@ void tried(fn<Any(Any)> f, Any key)
 // L45: def made(log):
 SNK_SMALL dict<str, list<std::variant<double, Int>>> made(list<str> log)
 {
-    SNK_DEF("made", 45, dict<str, list<std::variant<double, Int>>>);  SNK_ROOTS(log);
+    SNK_DEF_LEAF("made", 45, dict<str, list<std::variant<double, Int>>>);
+    SNK_ROOTS_IN(py::ctx(), log);
 
-    py::dyn::own_list(log);  SNK_CHECK_GC(46);
+    py::dyn::own_list(log);  SNK_CHECK(46);
     log.append("dict");
     return dynamic_typed_dict_any_key::NAMES;
 }
@@ -209,9 +210,9 @@ SNK_SMALL dict<str, list<std::variant<double, Int>>> made(list<str> log)
 // L50: def key(log):
 SNK_SMALL str key(list<str> log)
 {
-    SNK_DEF("key", 50, str);  SNK_ROOTS(log);
+    SNK_DEF_LEAF("key", 50, str);  SNK_ROOTS_IN(py::ctx(), log);
 
-    py::dyn::own_list(log);  SNK_CHECK_GC(51);
+    py::dyn::own_list(log);  SNK_CHECK(51);
     log.append("key");
     return "none";
 }
@@ -487,16 +488,15 @@ void snk_h_top()
             (
             []() noexcept { static constexpr py::bigint::Constant<4> k{&py::bigint::Big::gc_type, 4,
             4, {0u, 433305513u, 852086020u, 807u}}; return py::bigint::constant_int(k); }()),
-            "big"}});  SNK_ROOTS((Any) tmp_1);
+            "big"}});
     // L23: GRID = {(0, 1): [1, 2], (1, 1): [3, 4]}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(std::pair<Any, Any>{py::box(Int(0)), py::box(Int(1))}),
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}),
             py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(1))}),
             py::box(list<Any>{py::box(Int(3)), py::box(Int(4))})});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
-    dynamic_typed_dict_any_key::GRID = py::stored_global<Any>(tmp_1);
-            SNK_DROP(tmp_1); SNK_CHECK(23);
+            SNK_CHECK(23); SNK_GC_WITH(tmp_1);
+    dynamic_typed_dict_any_key::GRID = py::stored_global<Any>(tmp_1);  SNK_CHECK(23);
 
     dynamic_typed_dict_any_key::main();  SNK_CHECK(85);
 }
@@ -535,7 +535,6 @@ void snk_h_start()
 void Same::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->name);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType Same::gc_type{sizeof(Same), &py::trace_object<Same>, nullptr, false, 0,
@@ -567,8 +566,7 @@ static const py::dyn::Method snk_dyn_Same_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Same_init_[] = {{"name", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Same_{&Same::descriptor, snk_dyn_Same_fields_, 1,
-        snk_dyn_Same_methods_, 4, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Same*>(o)->dyn_attrs_; }, snk_dyn_Same_init_, 1,
+        snk_dyn_Same_methods_, 4, nullptr, 0, nullptr, snk_dyn_Same_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Same>(), a0_))); },
