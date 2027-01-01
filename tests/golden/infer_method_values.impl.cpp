@@ -92,10 +92,14 @@ SNK_SMALL void Bus::on(fn<void(str)> listener)
 // L66: def emit(self, text):
 void Bus::emit(str text)
 {
-    SNK_DEF("emit", 66, void);  SNK_ROOTS(this, text, (fn<void(str)>) listener);
+    SNK_DEF("emit", 66, void);
+    SNK_ROOTS(this, text, (py::shadow::ErasedWide) held, (fn<void(str)>) listener);
 
-    for (fn<void(str)> listener : this->listeners) {  SNK_KEEP(listener); SNK_GC_POLL(67);
-        listener(text);  SNK_CHECK(68);
+    {
+        auto&& held = this->listeners;  SNK_KEEP(held);
+        for (fn<void(str)> listener : held) {  SNK_KEEP(listener); SNK_GC_POLL(67);
+            listener(text);  SNK_CHECK(68);
+        }
     }
 }
 

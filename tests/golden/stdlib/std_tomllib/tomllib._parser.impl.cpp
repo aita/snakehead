@@ -102,14 +102,17 @@ void Flags::finalize_pending()
 
     Any key = py::dyn::unbound();
     Any flag = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, key, flag, (Any) item196_12,
-                    (py::shadow::ErasedWide) held);
-    for (Any item196_12 : this->_pending_flags) {  SNK_KEEP(item196_12);
-        auto held = py::dyn::as_pair(py::dyn::unpacked(item196_12, 2));  SNK_KEEP(held);
-        auto& [_dyn_key_196_8, _dyn_flag_196_8] = held;  SNK_CHECK(196);
-        key = _dyn_key_196_8;  SNK_KEEP(key);
-        flag = _dyn_flag_196_8;  SNK_KEEP(flag);
-        set(key, flag, py::box(false));  SNK_CHECK(197);
+            SNK_ROOTS_IN(py::ctx(), this, key, flag, (py::shadow::ErasedWide) held,
+                    (Any) item196_12, (py::shadow::ErasedWide) held_2);
+    {
+        auto&& held = this->_pending_flags;  SNK_KEEP(held);
+        for (Any item196_12 : held) {  SNK_KEEP(item196_12);
+            auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item196_12, 2));  SNK_KEEP(held_2);
+            auto& [_dyn_key_196_8, _dyn_flag_196_8] = held_2;  SNK_CHECK(196);
+            key = _dyn_key_196_8;  SNK_KEEP(key);
+            flag = _dyn_flag_196_8;  SNK_KEEP(flag);
+            set(key, flag, py::box(false));  SNK_CHECK(197);
+        }
     }
             SNK_DROP(flag, key);
     this->_pending_flags.clear();  SNK_CHECK(198);

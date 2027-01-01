@@ -183,10 +183,13 @@ Bag* Bag::snk_u_ZuZuand_Zu(Bag* other)
 
     // L39: return Bag([x for x in self.xs if x in other])
     list<Int> comp;
-    for (Int x : this->xs) {  SNK_POLL(39);
-        bool _contains_1 = other->snk_u_ZuZucontains_Zu(x);  SNK_CHECK(39);
-        if (_contains_1) {  SNK_GC_WITH(this, other, comp, x);
-            comp.append(x);
+    {
+        auto held = this->xs;
+        for (Int x : held) {  SNK_POLL(39);
+            bool _contains_1 = other->snk_u_ZuZucontains_Zu(x);  SNK_CHECK(39);
+            if (_contains_1) {  SNK_GC_WITH(this, other, comp, held, x);
+                comp.append(x);
+            }
         }
     }
     return py::init(py::make<Bag>(), comp);

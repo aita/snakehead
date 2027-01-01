@@ -55,39 +55,39 @@ f 163 183 66 blend
 186 72 def total(self):
 190 73 s = 0
 191 74 for b in self.buf:
-192 75 s += b
-194 76 return s
-f 187 195 72 total
-198 79 def main():
-206 80 c = Canvas()
-210 81 tex = bytes((i * 7) & 255 for i in range(256))
-215 82 c.clear((1, 2, 3))
-221 83 for x in range(c.w):
-235 84 dist = 1.0 + x / 16.0
-239 85 half = 20.0 / dist
-243 86 c.column(x, 20.0 - half, 20.0 + half, tex, x & 15, 1.0 / dist)
-248 87 c.depth[x] = dist
-253 88 c.rect(-2, 30, 10, 60, (9, 8, 7))
-254 89 c.blend(3, 3, (200, 100, 50), 0.5)
-256 90 print(label, c.total(), c.w, c.h, len(c.buf), c.buf[300], c.depth[5])
-f 199 266 79 main
-269 5 W = 64
-274 6 H = 40
-275 7 label = 0
-277 8 label = "canvas"
-279 12 def __init__(self, w=W, h=H):
-284 93 main()
-f 270 285 1 <module>
-289 5 W = 64
-g 358
-359 5 W = 64
-g 367
-368 5 W = 64
-g 374
-375 5 W = 64
-g 381
-382 5 W = 64
-g 390
-391 5 W = 64
-g 399
-400 5 W = 64
+194 75 s += b
+197 76 return s
+f 187 198 72 total
+201 79 def main():
+209 80 c = Canvas()
+213 81 tex = bytes((i * 7) & 255 for i in range(256))
+218 82 c.clear((1, 2, 3))
+224 83 for x in range(c.w):
+238 84 dist = 1.0 + x / 16.0
+242 85 half = 20.0 / dist
+246 86 c.column(x, 20.0 - half, 20.0 + half, tex, x & 15, 1.0 / dist)
+251 87 c.depth[x] = dist
+256 88 c.rect(-2, 30, 10, 60, (9, 8, 7))
+257 89 c.blend(3, 3, (200, 100, 50), 0.5)
+259 90 print(label, c.total(), c.w, c.h, len(c.buf), c.buf[300], c.depth[5])
+f 202 269 79 main
+272 5 W = 64
+277 6 H = 40
+278 7 label = 0
+280 8 label = "canvas"
+282 12 def __init__(self, w=W, h=H):
+287 93 main()
+f 273 288 1 <module>
+292 5 W = 64
+g 361
+362 5 W = 64
+g 370
+371 5 W = 64
+g 377
+378 5 W = 64
+g 384
+385 5 W = 64
+g 393
+394 5 W = 64
+g 402
+403 5 W = 64

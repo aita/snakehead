@@ -1276,11 +1276,15 @@ Int put_closure_34::operator()()
 
 Int enter_closure_35::operator()()
 {
-    SNK_DEF("enter", 162, Int);
+    SNK_DEF("enter", 162, Int);  SNK_ROOTS((py::shadow::ErasedWide) held);
 
-    SNK_WITH(v, 163, ::snk::snakehead_memoryview::memoryview*) {
-        py::print("entered");  SNK_GC();
-    } SNK_END_WITH  SNK_PASS();
+    {
+        auto&& held = v;  SNK_KEEP(held);
+        SNK_WITH(held, 163, ::snk::snakehead_memoryview::memoryview*) {
+            py::print("entered");  SNK_GC();
+        } SNK_END_WITH
+    }
+            SNK_PASS();
     return 0;
 }
 

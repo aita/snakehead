@@ -240,14 +240,17 @@ void Connection::_snk_give_back(Statement_* statement)
     SNK_LIB_FRAME(void);
 
     Any oldest = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, statement, oldest, (str) _dyn_oldest_866_16,
-                    (dict<str, Any>) snk_u, (str) tmp_2);
+            SNK_ROOTS_IN(py::ctx(), this, statement, oldest, (py::shadow::ErasedWide) held,
+                    (str) _dyn_oldest_866_16, (dict<str, Any>) snk_u, (str) tmp_2);
     if (this->_snk_cache_size > 0 && this->_snk_is_open) {
         this->_snk_cache.pop(statement->sql, Any());
         if (py::len(this->_snk_cache) >= this->_snk_cache_size) {
-            for (str _dyn_oldest_866_16 : this->_snk_cache) {  SNK_KEEP(_dyn_oldest_866_16);
-                oldest = py::box(_dyn_oldest_866_16);  SNK_KEEP(oldest);
-                break;
+            {
+                auto&& held = this->_snk_cache;  SNK_KEEP(held);
+                for (str _dyn_oldest_866_16 : held) {  SNK_KEEP(_dyn_oldest_866_16);
+                    oldest = py::box(_dyn_oldest_866_16);  SNK_KEEP(oldest);
+                    break;
+                }
             }
             // L868: self._snk_cache.pop(oldest, None)
             dict<str, Any> snk_u = this->_snk_cache;  SNK_KEEP(snk_u);
@@ -1020,8 +1023,8 @@ Any Row::snk_u_ZuZugetitem_Zu(Any key)
     Any i = py::dyn::unbound();
     Any name = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, key, i, name, (Int) tmp_1, (Int) tmp_3,
-                    (str) _dyn_name_515_12, (str) tmp_9, (Any) tmp_10, (str) tmp_11, (str) value_2,
-                    (str) tmp_14);
+                    (py::shadow::ErasedWide) held, (str) _dyn_name_515_12, (str) tmp_9,
+                    (Any) tmp_10, (str) tmp_11, (str) value_2, (str) tmp_14);
     if (py::any_is_int(key)) {
         // L510: if key >= len(self._snk_data) or key < -len(self._snk_data):
         //           raise IndexError("tuple index out of range")
@@ -1044,50 +1047,55 @@ Any Row::snk_u_ZuZugetitem_Zu(Any key)
     }
     if (py::any_is_str(key)) {
         i = py::box(Int(0));  SNK_KEEP(i);
-        for (str _dyn_name_515_12 : this->_snk_names) {  SNK_KEEP(_dyn_name_515_12);
-            name = py::box(_dyn_name_515_12);  SNK_KEEP(name);
-            bool value_1;
-            bool quick_1 = false;
-            while (!quick_1) {
-                bool is_1 = false;
-                if (!py::dyn::quick_eq(name, key, is_1))
-                    break;
-                if (is_1) {
-                    value_1 = true;
-                    quick_1 = true;
+        {
+            auto&& held = this->_snk_names;  SNK_KEEP(held);
+            for (str _dyn_name_515_12 : held) {  SNK_KEEP(_dyn_name_515_12);
+                name = py::box(_dyn_name_515_12);  SNK_KEEP(name);
+                bool value_1;
+                bool quick_1 = false;
+                while (!quick_1) {
+                    bool is_1 = false;
+                    if (!py::dyn::quick_eq(name, key, is_1))
+                        break;
+                    if (is_1) {
+                        value_1 = true;
+                        quick_1 = true;
+                        break;
+                    }
                     break;
                 }
-                break;
-            }
-            if (!quick_1) {
-                bool tmp_6 = py::dyn::eq(name, key);  SNK_CHECK(516);
-                bool or_2 = tmp_6;
-                if (!or_2) {
-                    Any tmp_7 = py::dyn::callmethod(site_isascii_1, name, {});  SNK_CHECK(516);
-                    bool tmp_8 = py::dyn::truth(tmp_7);  SNK_CHECK(516);
-                    bool and_1 = tmp_8;
-                    if (and_1) {
-                        str tmp_9 = py::unbox_str(key, nullptr);  SNK_KEEP(tmp_9); SNK_CHECK(516);
-                        and_1 = tmp_9.isascii_();  SNK_DROP(tmp_9);
+                if (!quick_1) {
+                    bool tmp_6 = py::dyn::eq(name, key);  SNK_CHECK(516);
+                    bool or_2 = tmp_6;
+                    if (!or_2) {
+                        Any tmp_7 = py::dyn::callmethod(site_isascii_1, name, {});  SNK_CHECK(516);
+                        bool tmp_8 = py::dyn::truth(tmp_7);  SNK_CHECK(516);
+                        bool and_1 = tmp_8;
+                        if (and_1) {
+                            str tmp_9 = py::unbox_str(key, nullptr);
+                                    SNK_KEEP(tmp_9); SNK_CHECK(516);
+                            and_1 = tmp_9.isascii_();  SNK_DROP(tmp_9);
+                        }
+                        if (and_1) {
+                            Any tmp_10 = py::dyn::callmethod(site_lower_1, name, {});
+                                    SNK_KEEP(tmp_10); SNK_CHECK(516);
+                            str tmp_11 = py::unbox_str(key, nullptr);
+                                    SNK_KEEP(tmp_11); SNK_CHECK(516);
+                            bool tmp_12 = py::dyn::eq(tmp_10, py::box(tmp_11.lower()));
+                                    SNK_DROP(tmp_10, tmp_11); SNK_CHECK(516);
+                            and_1 = tmp_12;
+                        }
+                        or_2 = and_1;
                     }
-                    if (and_1) {
-                        Any tmp_10 = py::dyn::callmethod(site_lower_1, name, {});
-                                SNK_KEEP(tmp_10); SNK_CHECK(516);
-                        str tmp_11 = py::unbox_str(key, nullptr);  SNK_KEEP(tmp_11); SNK_CHECK(516);
-                        bool tmp_12 = py::dyn::eq(tmp_10, py::box(tmp_11.lower()));
-                                SNK_DROP(tmp_10, tmp_11); SNK_CHECK(516);
-                        and_1 = tmp_12;
-                    }
-                    or_2 = and_1;
+                    value_1 = or_2;
                 }
-                value_1 = or_2;
+                if (value_1) {
+                    // L517: return self._snk_data[i]
+                    Any tmp_13 = py::dyn::getitem(this->_snk_data, i);  SNK_CHECK(517);
+                    return tmp_13;
+                }
+                i = py::dyn::iadd(i, py::box(Int(1)));  SNK_KEEP(i); SNK_CHECK(518);
             }
-            if (value_1) {
-                // L517: return self._snk_data[i]
-                Any tmp_13 = py::dyn::getitem(this->_snk_data, i);  SNK_CHECK(517);
-                return tmp_13;
-            }
-            i = py::dyn::iadd(i, py::box(Int(1)));  SNK_KEEP(i); SNK_CHECK(518);
         }
         // L519: raise IndexError("No item with that key" if self._snk_names else f"No item with key
         //         {key!r}")

@@ -179,9 +179,12 @@ list<Int> lambda_closure_0::operator()(Int n)
 
     // L79: [x for x in ws if x > n]
     list<Int> comp;
-    for (Int x : ws) {  SNK_POLL(79);
-        if (x > n) {  SNK_GC_WITH(n, comp, x);
-            comp.append(x);
+    {
+        auto held = ws;
+        for (Int x : held) {  SNK_POLL(79);
+            if (x > n) {  SNK_GC_WITH(n, comp, held, x);
+                comp.append(x);
+            }
         }
     }
     return comp;

@@ -42,16 +42,21 @@ Int Grid::total()
 
     Int t = 0;
     std::int64_t count21_22 = 0;
-    for (list<Int> counted21_22 : this->rows) {  SNK_GC_WITH(this, t, counted21_22); SNK_POLL(21);
-        auto held = std::pair<Int, list<Int>>{count21_22, counted21_22};
-        auto& [y, row] = held;
-        count21_22 += 1;
-        std::int64_t count22_24 = 1;
-        for (Int counted22_24 : row) {  SNK_GC_WITH(this, t, held, counted22_24); SNK_POLL(22);
-            auto held_2 = std::pair<Int, Int>{count22_24, counted22_24};
-            auto& [x, v] = held_2;
-            count22_24 += 1;
-            t = py::own::add<3>(t, py::own::mul<1>(x * y, v));
+    {
+        auto held = this->rows;
+        for (list<Int> counted21_22 : held) {
+                    SNK_GC_WITH(this, t, held, counted21_22); SNK_POLL(21);
+            auto held_2 = std::pair<Int, list<Int>>{count21_22, counted21_22};
+            auto& [y, row] = held_2;
+            count21_22 += 1;
+            std::int64_t count22_24 = 1;
+            for (Int counted22_24 : row) {
+                        SNK_GC_WITH(this, t, held, held_2, counted22_24); SNK_POLL(22);
+                auto held_3 = std::pair<Int, Int>{count22_24, counted22_24};
+                auto& [x, v] = held_3;
+                count22_24 += 1;
+                t = py::own::add<3>(t, py::own::mul<1>(x * y, v));
+            }
         }
     }
     return t;

@@ -48,15 +48,18 @@ Int Row::widest()
 
     // L113: return max([len(str(c)) for c in self.cells], default=0)
     std::int64_t max_of_comp = 0;
-    bool seen_of_comp = false;  SNK_ROOTS(this, (Int) c);
-    for (Int c : this->cells) {  SNK_KEEP(c); SNK_GC_POLL(113);
-        str tmp_1 = py::to_str(c);  SNK_CHECK(113);
-        std::int64_t item_of_comp = py::len(tmp_1).value();
-        if (!seen_of_comp) {
-            max_of_comp = item_of_comp;
-            seen_of_comp = true;
-        } else if (max_of_comp < item_of_comp) {
-            max_of_comp = item_of_comp;
+    bool seen_of_comp = false;  SNK_ROOTS(this, (py::shadow::ErasedWide) held, (Int) c);
+    {
+        auto&& held = this->cells;  SNK_KEEP(held);
+        for (Int c : held) {  SNK_KEEP(c); SNK_GC_POLL(113);
+            str tmp_1 = py::to_str(c);  SNK_CHECK(113);
+            std::int64_t item_of_comp = py::len(tmp_1).value();
+            if (!seen_of_comp) {
+                max_of_comp = item_of_comp;
+                seen_of_comp = true;
+            } else if (max_of_comp < item_of_comp) {
+                max_of_comp = item_of_comp;
+            }
         }
     }
     if (!seen_of_comp) {

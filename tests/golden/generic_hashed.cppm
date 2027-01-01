@@ -219,9 +219,12 @@ template <class E> Int Bag<E>::add(E x)
 
     this->xs.append(x);
     // L73: return len({y for y in self.xs})
-    set<E> comp;  SNK_ROOTS(this, comp, (E) y);
-    for (E y : this->xs) {  SNK_KEEP(y); SNK_GC_POLL(73);
-        comp.add(y);
+    set<E> comp;  SNK_ROOTS(this, comp, (py::shadow::ErasedWide) held, (E) y);
+    {
+        auto&& held = this->xs;  SNK_KEEP(held);
+        for (E y : held) {  SNK_KEEP(y); SNK_GC_POLL(73);
+            comp.add(y);
+        }
     }
     return py::len(comp);
 }

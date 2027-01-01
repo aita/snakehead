@@ -88,9 +88,13 @@ Int DictWriter::writeheader()
     SNK_LIB_FRAME(Int);
 
     dict<str, str> header;
-    for (str name : this->fieldnames) {
-        header.set(name, name);
+    {
+        auto&& held = this->fieldnames;
+        for (str name : held) {
+            header.set(name, name);
+        }
     }
+            SNK_ROOTS_IN(py::ctx(), (py::shadow::ErasedWide) slot_0);
     // L341: return self.writerow(header)
     Int writerow_1 = writerow<str>(header);  SNK_CHECK(341);
     return writerow_1;
@@ -1234,8 +1238,8 @@ std::pair<str, bool> Sniffer::_guess_delimiter(str data, Optional<str> delimiter
                     (list<std::pair<Int, Int>>) items, (Int) i_from_1, (Int) i_to_1,
                     (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (py::shadow::ErasedWide) held_3,
                     (std::pair<str, std::pair<Int, Int>>) item533_20, (str) item_3, (str) item_4,
-                    (str) d, (str) item_5, (std::pair<Int, Int>) most,
-                    (py::shadow::ErasedWide) held_4,
+                    (py::shadow::ErasedWide) held_4, (str) d, (str) item_5,
+                    (std::pair<Int, Int>) most, (py::shadow::ErasedWide) held_5,
                     (std::pair<str, std::pair<Int, Int>>) item560_12, (str) item_6);
     // L489: [line for line in data.split("\n") if line]
     list<str> tmp_1 = data.split("\n");  SNK_DROP(data); SNK_CHECK(489);
@@ -1391,12 +1395,15 @@ std::pair<str, bool> Sniffer::_guess_delimiter(str data, Optional<str> delimiter
     }
 
     if (py::len(delims) > 1) {
-        for (str d : this->preferred) {  SNK_KEEP(d);
-            if (delims.contains(d)) {
-                // L554: return (d, lines[0].count(d) == lines[0].count(d + " "))
-                str item_5{};
-                SNK_REQUIRE(lines.item(0, item_5), 554);  SNK_KEEP(item_5);
-                return {d, item_5.count(d) == lines.unchecked(0).count(d + " ")};
+        {
+            auto&& held_4 = this->preferred;  SNK_KEEP(held_4);
+            for (str d : held_4) {  SNK_KEEP(d);
+                if (delims.contains(d)) {
+                    // L554: return (d, lines[0].count(d) == lines[0].count(d + " "))
+                    str item_5{};
+                    SNK_REQUIRE(lines.item(0, item_5), 554);  SNK_KEEP(item_5);
+                    return {d, item_5.count(d) == lines.unchecked(0).count(d + " ")};
+                }
             }
         }
     }
@@ -1404,8 +1411,8 @@ std::pair<str, bool> Sniffer::_guess_delimiter(str data, Optional<str> delimiter
     delim = "";  SNK_KEEP(delim);
     std::pair<Int, Int> most = std::pair<Int, Int>{0, 0};  SNK_KEEP(most);
     {
-        auto&& held_4 = delims.items();  SNK_KEEP(held_4);
-        for (std::pair<str, std::pair<Int, Int>> item560_12 : held_4) {  SNK_KEEP(item560_12);
+        auto&& held_5 = delims.items();  SNK_KEEP(held_5);
+        for (std::pair<str, std::pair<Int, Int>> item560_12 : held_5) {  SNK_KEEP(item560_12);
             // L560: for k, v in delims.items():
             std::pair<str, std::pair<Int, Int>> values_2 = item560_12;
             k = values_2.first;  SNK_KEEP(k);

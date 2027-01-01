@@ -191,17 +191,21 @@ SNK_SMALL void Tee_::init_(tuple_of<std::pair<Int, fn<void(Record*)>>> sinks)
 // L293: def write(self, r: Record) -> None:
 void Tee_::write(Record* r)
 {
-    SNK_LIB_DEF_RECURSIVE(void);  SNK_ROOTS(this, r, (py::shadow::ErasedWide) held);
+    SNK_LIB_DEF_RECURSIVE(void);
+    SNK_ROOTS(this, r, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
 
     // L294: for level, sink in self.sinks:
-    for (auto held : this->sinks) {  SNK_KEEP(held);
-        auto& [level, sink] = held;  SNK_POLL(294);
-        if (_snakehead_log::_level(r->level) >= _snakehead_log::_level(level)) {  SNK_GC();
-            SNK_TRY {
-                sink(r);  SNK_CHECK(297);
-            } SNK_EXCEPT(Exception, e) {
-                _snakehead_log::_sink_raised(e);
-            } SNK_END_TRY
+    {
+        auto&& held = this->sinks;  SNK_KEEP(held);
+        for (auto held_2 : held) {  SNK_KEEP(held_2);
+            auto& [level, sink] = held_2;  SNK_POLL(294);
+            if (_snakehead_log::_level(r->level) >= _snakehead_log::_level(level)) {  SNK_GC();
+                SNK_TRY {
+                    sink(r);  SNK_CHECK(297);
+                } SNK_EXCEPT(Exception, e) {
+                    _snakehead_log::_sink_raised(e);
+                } SNK_END_TRY
+            }
         }
     }
 }

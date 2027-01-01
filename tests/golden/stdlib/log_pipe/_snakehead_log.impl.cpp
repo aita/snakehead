@@ -194,27 +194,32 @@ void Pipe_::write(Record* r)
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
-    bool returning = false;  SNK_ROOTS(this, r, (fn<Record*(Record*)>) f, (Record*) changed);
-    for (fn<Record*(Record*)> f : this->fs) {  SNK_KEEP(f); SNK_GC_POLL(322);
-        Record* changed;
-        SNK_TRY {
-            // L324: changed = f(r)
-            Record* result_1 = f(r);  SNK_CHECK(324);
-            changed = result_1;  SNK_KEEP(changed);
-        } SNK_EXCEPT(Exception, e) {
-            py::log::complain(3, py::format("a function of log.pipe() raised ",
-                    _snakehead_log::_said(e),
-                    "; the record is not written, and later errors of such functions are not shown"));
-            returning = true;
-        } SNK_END_GUARD  py::expect_none_left();
-        if (returning)
-            return;
-        if (changed == none) {
-            return;
+    bool returning = false;
+            SNK_ROOTS(this, r, (py::shadow::ErasedWide) held, (fn<Record*(Record*)>) f,
+                    (Record*) changed);
+    {
+        auto&& held = this->fs;  SNK_KEEP(held);
+        for (fn<Record*(Record*)> f : held) {  SNK_KEEP(f); SNK_GC_POLL(322);
+            Record* changed;
+            SNK_TRY {
+                // L324: changed = f(r)
+                Record* result_1 = f(r);  SNK_CHECK(324);
+                changed = result_1;  SNK_KEEP(changed);
+            } SNK_EXCEPT(Exception, e) {
+                py::log::complain(3, py::format("a function of log.pipe() raised ",
+                        _snakehead_log::_said(e),
+                        "; the record is not written, and later errors of such functions are not shown"));
+                returning = true;
+            } SNK_END_GUARD  py::expect_none_left();
+            if (returning)
+                return;
+            if (changed == none) {
+                return;
+            }
+            // L330: r = changed._holding(_clean(changed.values))
+            dict<str, Any> tmp_1 = py::log::clean(changed->values);  SNK_CHECK(330);
+            r = changed->_holding(tmp_1);  SNK_KEEP(r); SNK_DROP(changed);
         }
-        // L330: r = changed._holding(_clean(changed.values))
-        dict<str, Any> tmp_1 = py::log::clean(changed->values);  SNK_CHECK(330);
-        r = changed->_holding(tmp_1);  SNK_KEEP(r); SNK_DROP(changed);
     }
     this->sink(r);  SNK_DROP(r); SNK_CHECK_GC(331);
 }

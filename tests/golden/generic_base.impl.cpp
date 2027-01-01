@@ -68,8 +68,11 @@ Int ItemBox::weight()
     // L125: return self.item.w + sum([i.w for i in self.log])
     Int tmp_1 = this->item->w;
     Int sum_of_comp = 0;
-    for (Item* i : this->log) {  SNK_GC_WITH(this, tmp_1, sum_of_comp, i); SNK_POLL(125);
-        sum_of_comp = py::own::add<1>(sum_of_comp, i->w);
+    {
+        auto held = this->log;
+        for (Item* i : held) {  SNK_GC_WITH(this, tmp_1, sum_of_comp, held, i); SNK_POLL(125);
+            sum_of_comp = py::own::add<1>(sum_of_comp, i->w);
+        }
     }
     return tmp_1 + sum_of_comp;
 }

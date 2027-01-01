@@ -47,74 +47,74 @@ f 164 168 32 __reversed__
 f 172 177 35 __add__
 180 38 def __and__(self, other: "Bag") -> "Bag":
 185 39 return Bag([x for x in self.xs if x in other])
-f 181 193 38 __and__
-196 41 def __iadd__(self, other: "Bag") -> "Bag":
-200 42 self.xs += other.xs
-201 43 return self
-f 197 202 41 __iadd__
-205 45 def __lt__(self, other: "Bag") -> bool:
-209 46 return self.xs < other.xs
-f 206 210 45 __lt__
-213 67 def key(i: int) -> int:
-217 68 print("key", i)
-218 69 return i
-f 214 219 67 key
-222 72 def val(i: int) -> int:
-226 73 print("val", i)
-227 74 return i
-f 223 228 72 val
-231 77 def bag(b: Bag) -> Bag:
-235 78 print("bag")
-236 79 return b
-f 232 237 77 bag
-240 82 def maybe(b: Bag | None) -> str:
-246 83 if b:
-250 84 return f"some {len(b)}"
-257 85 if not b:
-263 86 return "none or empty"
-265 87 return "?"
-f 241 266 82 maybe
-268 101 print(list(map(str, b)), list(zip(b, b)), any(x > 3 for x in b), max(b))
-f 269 275 101 <lambda>
-278 90 def main() -> None:
-317 91 b = Bag([3, 1, 2])
-319 92 print(len(b), b[0], b[-1], 1 in b, 7 in b, 7 not in b)
-327 93 b[1] = 10
-329 94 bag(b)[key(2)] = val(5)
-333 95 b[0] += 4
-336 96 bag(b)[key(0)] *= val(3)
-343 97 del b[1]
-345 98 for x in b:
-348 99 print(x)
-352 100 print(list(b), sorted(b), sum(b), list(reversed(b)), [x * 2 for x in b])
-l 389 393
-l 394 395
-407 101 print(list(map(str, b)), list(zip(b, b)), any(x > 3 for x in b), max(b))
-l 415 419
-l 420 421
-l 429 433
-l 434 435
-465 102 for i, x in enumerate(b):
-475 103 print(i, x)
-478 104 c = b + Bag([1])
-479 105 d = c
-480 106 c += Bag([9])
-483 107 print(list(c), list(d), c is d, list(c & Bag([9, 1])), b < c, c < b)
-525 108 h = Holder()
-526 109 h.bag += Bag([4])
-531 110 print(list(h.bag))
-545 111 print(maybe(None), maybe(Bag([])), maybe(b))
-551 112 print(bool(Bag([])), bool(b), not b, bool(Flag(True)), "x" if Flag(False) else "y")
-561 113 while c:
-565 114 del c[0]
-568 115 print(len(c))
-571 116 e = iter(b)
-573 117 print(next(e))
-575 118 try:
-577 119 print(len(Neg()))
-l 576 580
-581 121 print("ValueError", err)
-l 581 582
-f 279 583 90 main
-586 124 main()
-f 587 591 1 <module>
+f 181 196 38 __and__
+199 41 def __iadd__(self, other: "Bag") -> "Bag":
+203 42 self.xs += other.xs
+204 43 return self
+f 200 205 41 __iadd__
+208 45 def __lt__(self, other: "Bag") -> bool:
+212 46 return self.xs < other.xs
+f 209 213 45 __lt__
+216 67 def key(i: int) -> int:
+220 68 print("key", i)
+221 69 return i
+f 217 222 67 key
+225 72 def val(i: int) -> int:
+229 73 print("val", i)
+230 74 return i
+f 226 231 72 val
+234 77 def bag(b: Bag) -> Bag:
+238 78 print("bag")
+239 79 return b
+f 235 240 77 bag
+243 82 def maybe(b: Bag | None) -> str:
+249 83 if b:
+253 84 return f"some {len(b)}"
+260 85 if not b:
+266 86 return "none or empty"
+268 87 return "?"
+f 244 269 82 maybe
+271 101 print(list(map(str, b)), list(zip(b, b)), any(x > 3 for x in b), max(b))
+f 272 278 101 <lambda>
+281 90 def main() -> None:
+320 91 b = Bag([3, 1, 2])
+322 92 print(len(b), b[0], b[-1], 1 in b, 7 in b, 7 not in b)
+330 93 b[1] = 10
+332 94 bag(b)[key(2)] = val(5)
+336 95 b[0] += 4
+339 96 bag(b)[key(0)] *= val(3)
+346 97 del b[1]
+348 98 for x in b:
+351 99 print(x)
+355 100 print(list(b), sorted(b), sum(b), list(reversed(b)), [x * 2 for x in b])
+l 392 396
+l 397 398
+410 101 print(list(map(str, b)), list(zip(b, b)), any(x > 3 for x in b), max(b))
+l 418 422
+l 423 424
+l 432 436
+l 437 438
+468 102 for i, x in enumerate(b):
+478 103 print(i, x)
+481 104 c = b + Bag([1])
+482 105 d = c
+483 106 c += Bag([9])
+486 107 print(list(c), list(d), c is d, list(c & Bag([9, 1])), b < c, c < b)
+528 108 h = Holder()
+529 109 h.bag += Bag([4])
+534 110 print(list(h.bag))
+548 111 print(maybe(None), maybe(Bag([])), maybe(b))
+554 112 print(bool(Bag([])), bool(b), not b, bool(Flag(True)), "x" if Flag(False) else "y")
+564 113 while c:
+568 114 del c[0]
+571 115 print(len(c))
+574 116 e = iter(b)
+576 117 print(next(e))
+578 118 try:
+580 119 print(len(Neg()))
+l 579 583
+584 121 print("ValueError", err)
+l 584 585
+f 282 586 90 main
+589 124 main()
+f 590 594 1 <module>

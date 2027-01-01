@@ -1232,7 +1232,7 @@ void RawConfigParser::init_(Optional<dict<str, str>> defaults, bool allow_no_val
     }());
             SNK_ROOTS_IN(py::ctx(), this, defaults, delimiters, comment_prefixes,
                     inline_comment_prefixes, default_section, interpolation, (list<str>) comp,
-                    (str) delim, (list<str>) comp_2, (str) d_2,
+                    (str) delim, (list<str>) comp_2, (py::shadow::ErasedWide) held, (str) d_2,
                     (::snk::re::Pattern<str>*) compile_1, (::snk::re::Pattern<str>*) compile_2,
                     (list<str>) patterns, (str) prefix, (str) prefix_item_1, (str) escape_2,
                     (str) prefix_item_2, (str) escape_3);
@@ -1248,9 +1248,12 @@ void RawConfigParser::init_(Optional<dict<str, str>> defaults, bool allow_no_val
     if (!py::py_eq(this->_delimiters, list<str>{"=", ":"})) {
         // L479: delim = "|".join([re.escape(d) for d in self._delimiters])
         list<str> comp_2 = list<str>::with_room(py::room_of(this->_delimiters));  SNK_KEEP(comp_2);
-        for (str d_2 : this->_delimiters) {  SNK_KEEP(d_2);
-            str escape_1 = ::snk::re::escape<str>(d_2);  SNK_CHECK(479);
-            comp_2.append(escape_1);
+        {
+            auto&& held = this->_delimiters;  SNK_KEEP(held);
+            for (str d_2 : held) {  SNK_KEEP(d_2);
+                str escape_1 = ::snk::re::escape<str>(d_2);  SNK_CHECK(479);
+                comp_2.append(escape_1);
+            }
         }
         delim = str("|").join(comp_2);  SNK_KEEP(delim); SNK_DROP(comp_2);
     }
@@ -2401,7 +2404,8 @@ bool RawConfigParser::_convert_to_boolean(str value)
 void RawConfigParser::_validate_key_contents(str key)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), this, key, (::snk::re::Match<str>*) match_1, (str) delim);
+    SNK_ROOTS_IN(py::ctx(), this, key, (::snk::re::Match<str>*) match_1,
+            (py::shadow::ErasedWide) held, (str) delim);
 
     // L930: if self.SECTCRE.match(key) is not None:
     //           raise InvalidWriteError(f"Cannot write key {key}; begins with section pattern")
@@ -2414,11 +2418,15 @@ void RawConfigParser::_validate_key_contents(str key)
                 py::format("Cannot write key ", key, "; begins with section pattern")), 931);
     }
             SNK_DROP(match_1);
-    for (str delim : this->_delimiters) {  SNK_KEEP(delim);
-        if (key.contains(delim)) {
-            // L934: raise InvalidWriteError(f"Cannot write key {key}; contains delimiter {delim}")
-            SNK_RAISE(py::init_rooted(py::make<InvalidWriteError>(),
-                    py::format("Cannot write key ", key, "; contains delimiter ", delim)), 934);
+    {
+        auto&& held = this->_delimiters;  SNK_KEEP(held);
+        for (str delim : held) {  SNK_KEEP(delim);
+            if (key.contains(delim)) {
+                // L934: raise InvalidWriteError(f"Cannot write key {key}; contains delimiter
+                //         {delim}")
+                SNK_RAISE(py::init_rooted(py::make<InvalidWriteError>(),
+                        py::format("Cannot write key ", key, "; contains delimiter ", delim)), 934);
+            }
         }
     }
 }
