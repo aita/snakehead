@@ -118,7 +118,7 @@ debug = "none"
 | Key | Values | In `dev` | In `release` |
 |---|---|---|---|
 | `opt-level` | `0`: quick to compile; `3`: for speed; `"s"`: for size | `0` | `3` |
-| `debug` | `"full"`, or `"none"`: no debug information | `"full"` | `"full"` |
+| `debug` | `"full"`, `"lines"`: the lines alone (what a large release build has unless told otherwise), or `"none"`: no debug information | `"full"` | `"full"` |
 | `debug-checks` | `true`, `false`: the runtime's own checks | `true` | `false` |
 | `cpu` | a processor whose instructions may all be used (`"x86-64-v3"`, `"native"`) | | any of the target's |
 | `separate-methods` | `true`: a release without link-time optimisation compiles each method once | | `false` |

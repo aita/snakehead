@@ -1508,6 +1508,13 @@ SNAKEHEAD_INLINE void quick_store(H* holder, Place& place, const T& v)
 #endif
 }
 
+// ... of an object that a field holds
+template <class T, class H, class Place>
+SNAKEHEAD_INLINE void quick_store(const snakehead::gc::Ref<H>& holder, Place& place, const T& v)
+{
+    quick_store<T>(holder.get(), place, v);
+}
+
 // (the holder read from a field that is a member<H>, which converts to the pointer: match self.x.e, a case of
 // which stores into the field)
 template <class T, class H>
