@@ -872,7 +872,6 @@ init_dispatch
 init_dispatch_more
 init_dispatch_special
 init_fields_in_branches
-init_late_fields
 init_names_later
 init_raises_midway
 init_self_link
@@ -953,7 +952,6 @@ keyerror_enum_key
 keyerror_tuple_key
 keys
 keys_of_tuples
-kinds
 large_frame_results
 large_tuple_list
 launch
@@ -1212,7 +1210,6 @@ reraise_nothing
 reraise_uncaught
 reservednames
 round_default_overridden
-rtti
 runtime_called_raises
 runtime_calls_order
 runtime_errors_caught
