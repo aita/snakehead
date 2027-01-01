@@ -117,7 +117,6 @@ extern "C" [[gnu::visibility("default")]] long snkmir_loop(long image, const cha
             said[k] = 0;
         }
     });
-    snakehead::collect_step();   // (this heap's: nothing else would collect it)
     if (kept() != nullptr) {
         for (const std::int64_t x : {std::int64_t{2}, raised ? 0 : std::int64_t{n}, now() - began})
             keep(x);
@@ -128,4 +127,17 @@ extern "C" [[gnu::visibility("default")]] long snkmir_loop(long image, const cha
         return 0;
     }
     return n;
+}
+
+// Called once an answer was given. What a unit took is garbage then (some MB, up to 35), and nothing else collects this heap: all of it at once, each
+// `tidy_after` bytes, as nobody waits for this thread now. Steps did not keep up: the heap grew to 170 MB, of which 5 were in use
+static constexpr std::uint64_t tidy_after = std::uint64_t{24} << 20;
+extern "C" [[gnu::visibility("default")]] void snkmir_tidy()
+{
+    static std::uint64_t before = 0;
+    const std::uint64_t allocated = snakehead::gc::allocated_bytes();
+    if (allocated - before < tidy_after)
+        return;
+    before = allocated;
+    snakehead::collect();
 }

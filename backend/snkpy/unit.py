@@ -1654,6 +1654,11 @@ class Unit(Front):
             else:
                 out = self.runtime(f"vm {Q_APPEND}", [*texts, self.read(b, self.k.ref)], [T_PTR, T_PTR, T_PTR], [T_PTR, T_PTR], ["writes(vm)"])
                 self.env[a], self.env[room] = out, out + 1
+                # (where it grew, the object before is free already, and the collector looks at what the VM's register holds, or the generator's)
+                self.core("store word in vm", [out, self.offset(self.file, 8 * a)])
+                self.dirty |= 1 << a
+                if self.gen and a < self.image.functions[self.f.name].nregs:
+                    self.core("store word in vm", [out, self.offset(self.registers(), 8 * a)])
             return
         if op == CALLN and self.f.code[pc + 1] == self.walk:
             self.walks(pc)
@@ -3182,7 +3187,8 @@ class Unit(Front):
         no: list[int] = []
         due, on = m.branch(self.core("not below", [self.core("load word", [self.place(TO_STEP)]), m.number(T_I64, 0)]), -1, no, -1, no)
         m.enter([due] if due >= 0 else no, no, 0)
-        self.runtime(f"!vm {Q_STEP}", [m.number(T_I64, 0)], [T_I64], [], ["writes(vm)"])
+        # (where its registers end: what the VM has above is of calls that returned, and keeps nothing)
+        self.runtime(f"!vm {Q_STEP}", [self.core("word of", [self.offset(self.file, 8 * len(self.env))])], [T_I64], [], ["writes(vm)"])
         m.enter([e for e in [m.go(-1, no), on] if e >= 0], no, 0)
 
     def load(self, r: int, t: int, where: int = -1) -> int:

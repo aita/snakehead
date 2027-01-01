@@ -141,3 +141,27 @@ It is about the optimiser made of MIR ([mir-routes.md](mir-routes.md), section 2
 **[Proposed] next**: the old unit goes on while the new one is made, until it has failed as often once more. It matters for the 29% of units that are made again ([mir-functions.md](mir-functions.md), 21).
 
 **Not done, not measured**: ThreadSanitizer on the C++ part; a program with threads of its own and much to compile (the one tried has three units), nor the stress collector with one; what the thread takes from the program where all processors are busy; which request goes first.
+
+## 7. Why `Havlak` held so much memory (2027-01-01, on `claude/05-mir-objects`)
+
+Two things held it, none of them the thread. The peak of a process, 15 inner iterations, six rounds, MB:
+
+| | the baseline | MIR before | MIR now | of it the program's heap | the compiler's |
+|---|---:|---:|---:|---:|---:|
+| without hints | 99 | 433 to 519 | 205 to 214 | 107 | 93 |
+| with hints | 100 | 328 to 453 | 176 to 180 | 104 | 58 |
+
+1. **VM registers of frames that had ended.** All that were ever used are looked at by the collector, above the top frame too. The baseline writes over them all the time. A unit keeps its values in the processor's registers, so what lay there stayed, and a node of an old
+   graph keeps the whole graph: a mark of a heap with 10 MB in use found 40 to 90. Now a unit says with each step where its registers end (`mir_step_gc`, `step_end` in `vm.cpp`), and what is above becomes 0 when the roots are looked at. The registers of units further out stay roots: a way out does not write
+   what did not change, so a VM register may be the only one that has a value.
+2. **The compiler's own heap.** It was given one step of the collector after each unit, which never caught up: 76 to 174 MB, of which 5 were in use. Once an answer was given the compiler's thread now collects all of it, each 24 MB (`snkmir_tidy`, 3 ms; nobody waits for it).
+   What is left is much the garbage of one large unit (up to 35 MB), and pages that are kept for reuse.
+
+`Havlak` is faster for it: 502 to 353 ms without hints (by turns, the fastest of four runs); with hints and the thread 598 to 428. So what section 6 says of it is no more. `CD` has 100 MB where it had 148, `DeltaBlue` 217 and 284. The other programs are as fast as before, within the noise.
+
+**An error found on the way, from section 20 of [mir-functions.md](mir-functions.md)**: where `s += t` made a larger object, the one before is free at once, but the register of a loop's frame still named it. The next mark ended the program: "a register of the VM holds a value of another type than its variable's".
+Any loop that made a long str and much else could meet it. The register is written now, and the generator's. The stress collector had shown it (`test.py cases`, 30 of 158 ways), and nobody had run that.
+
+**Tests**: `test.py memory` is new (a program of graphs: 118 to 128 MB, 267 to 361 before); `entries` has two functions more, of which 113 of 158 ways failed before. The stress collector on `makes`, `generators`, `mixed`, `cases` and `entries`: none differs.
+
+**Left**: what a unit's frame on the C stack did not write yet may name old objects (with hints up to twice what is in use; the heap's size hardly changes by it).

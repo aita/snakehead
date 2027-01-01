@@ -12,7 +12,7 @@ dicts, natives). **Next**, by what stops loops now:
   `Bounce` are level with PyPy (1.07 to 1.16). `pyperformance`: 1.93 (richards 1.65, nqueens 2.15, fannkuch 1.76, nbody 1.45, chaos 3.45, deltablue 1.64). **The goal is reached on the first in the mean, on the second nearly, and there by two of six if each is asked for.**
 - **Next**: 1. `pyperformance`: `nbody`, `deltablue`, `richards`, `fannkuch`: the ends of sections 17 and 18 say where the time of the first three is. `Bounce` and `Mandelbrot` are one loop of code that is as good as PyPy's: only another form of it (several at once, less memory) would gain. 2. the compiler's time: large functions take
   10 to 150 ms (`re`: 1 to 2 s in all), on the program's own thread (`deltablue` 0.4 s, `DeltaBlue` 0.75 s in all). 3. the key types of new dicts, more natives. 4. the back end: stages 0 to 3 of `backend-structure.md` (on `claude/05-backend-design`) are done (`mir-x64.md`, 5a); 4 (`.s` with `.cfi_*` and `.loc`) and 5 (allocators that can be exchanged, `copy`) are for 0.6.
-- **The compiler has its own thread** (`mir-thread.md`, 6): the first round takes 0.35 of the time. `,wait` is as before, for tests. **Next**: 1. why `Havlak` holds two to six times the baseline's memory (and is 1.35 times slower with hints and the thread); 2. the old unit goes on while the new one is made;
+- **The compiler has its own thread** (`mir-thread.md`, 6): the first round takes 0.35 of the time. `,wait` is as before, for tests. `Havlak`'s memory is found and mended (7). **Next**: 1. `Bounce`, see below; 2. the old unit goes on while the new one is made;
   3. no new unit where nothing useful was learnt, and the baseline's notes of what fields, items, globals and calls give (`mir-functions.md`, 21: 39% of the compiler's time), if the owner wants it.
 - **Merged with `claude/05-next` at `b7c09f5c0`** (2026-12-31; its CI had not run): `mir-functions.md`, 19; what that had made slower or left out is done (20): `Json`, `Bounce`, `Towers`, loops over dicts, `s += t`. `tests/golden` of `barrier_moves` and `std_http_server` is older than these programs there.
 - **The optimising JIT, in this order** (the owner: P2 is not waited for; the coordinating session took the order): 1. *measure* whether the record of `runtime/vm/record.inc` (P0), given to the first compile, saves compiles; now a unit learns by itself (`Session.shared`, `mir.inc: seen`).
@@ -35,7 +35,7 @@ dicts, natives). **Next**, by what stops loops now:
 - A name `vm N` has one signature: with a second it is `vm N_2`, which `mir_place` reads as another number.
 - A list's kind is `Unit.list_kind(r)`: that of an image's type is 0 where only the items' type is known.
 - `SNAKEHEAD_VM_MIR=1000,code` prints where each piece of code lies: a profiler can name it, and its instructions.
-- The stress collector (a build with `SNAKEHEAD_GC_STRESS`) runs units too; with them, `test.py makes`, `generators`, `mixed` and `cases` are the ones to run: `python runtime/vm/build.py -o DIR3 --jit --gc-stress --native-link=DIR/mir.o`.
+- The stress collector (a build with `SNAKEHEAD_GC_STRESS`) runs units too; with them, `test.py makes`, `generators`, `mixed`, `cases` and `entries` are the ones to run: `python runtime/vm/build.py -o DIR3 --jit --gc-stress --native-link=DIR/mir.o`.
 - `bench/vm_jit/rivals.py` wants `luajit` (`apt-get install luajit`). LuaJIT's times have two values by the process: more than three runs.
 - The same code is up to 20% faster or slower by where it lies.
 - The benchmarks find what the test programs do not: they have more types, classes and functions. Run them (`bench/vm_jit/rivals.py`) before anything is said to be right.
@@ -48,6 +48,7 @@ dicts, natives). **Next**, by what stops loops now:
 - An instruction's result may go to an operand's register: what it asks of the operands' types it asks before (`checks`).
 - A write by the runtime's streams gives up the turn of a program's thread: nothing in `mir.inc` writes so while it is at work (`mir_say`).
 - **To look at a unit**: `SNAKEHEAD_VM_MIR_KEEP=FILE`, then `replay.py FILE --at N --places`. Two runs of `vm_jit_test.py` at once write into one directory: one after the other. After a change to `runtime/`, run `EXE run` of anything once before the tests: it makes its VM anew, which takes longer than they wait.
+- What the runtime frees at once (`gc::release`: a str that grew) must be in no register of the VM any more, though no one reads it: the collector does.
 - An instruction's guards come before anything it stores, and before the call of the VM.
 - Where a register's type is not known (`UNSET`, `K_CLASH`) but it is live, its value is written all the same.
 - An int from a list, a call or a field may be a large one: `K_INT`, not `K_SMALL`.
@@ -66,7 +67,7 @@ dicts, natives). **Next**, by what stops loops now:
 python backend/vm/build.py --snakehead EXE -o DIR                      # 75 s, then 4 to 30 s: it compiles what changed
 mypy --strict -p snkbe -p snkgen -p snkpy -p snkx64                        # in backend/
 snakehead check mir_lib.py                                             # beside copies of snkbe, snkgen, snkpy, snkx64: the subset (the build says it too)
-python backend/vm/test.py --shvm DIR/shvm --snakehead EXE two|same|functions|methods|values|anys|makes|slices|generators|mixed|cases|entries|random|lose     # random also with --lists, --dynamic, --objects, --calls (these two are the widest)
+python backend/vm/test.py --shvm DIR/shvm --snakehead EXE two|same|functions|methods|values|anys|makes|slices|generators|mixed|cases|entries|memory|random|lose     # random also with --lists, --dynamic, --objects, --calls (these two are the widest)
 python backend/vm/test.py ... corpus --images DIR2                     # 70 s, then 30 s: the images are kept (of one EXE)
 python backend/tests/py_test.py; x64_test.py --seeds 0:300; conformance.py --backend x64; insts_test.py; alloc_test.py IMAGES
 python3.14 tests/vm_jit_test.py --shvm DIR/shvm --snakehead EXE        # with SNAKEHEAD_VM_MIR=1 as well, which also tests a VM without the compiler

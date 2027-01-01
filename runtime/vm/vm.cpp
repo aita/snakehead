@@ -1777,9 +1777,13 @@ SNAKEHEAD_COLD void step_now()
     snakehead::gc::mini::set_roots_known(false);
 }
 #elif !defined(SNAKEHEAD_GC_MINI)
-// (`beneath`: machine code is under way that holds references in its registers and on the C stack: jit/mir.inc)
-SNAKEHEAD_COLD void step_now(bool beneath = false)
+// Where the registers in use end, for a step that knows it: what is above was left by frames that ended. Code that keeps its values in the
+// processor's registers writes little over it, so it stays for long, and a list or a node of a graph there keeps all that it leads to
+Word* step_end = nullptr;
+// (`units_end`: machine code is under way that holds references in its registers and on the C stack, and its VM registers end there: jit/mir.inc)
+SNAKEHEAD_COLD void step_now(Word* units_end = nullptr)
 {
+    const bool beneath = units_end != nullptr;
     if (!may_collect()) {
         snakehead::gc::postpone_step();
         return;
@@ -1788,11 +1792,11 @@ SNAKEHEAD_COLD void step_now(bool beneath = false)
         snakehead::gc::postpone_step();
         return;
     }
+    const struct Ends {
+        explicit Ends(Word* units) { step_end = nframes > 0 ? std::max(units, frames[nframes - 1].base + frames[nframes - 1].fn->nregs) : nullptr; }
+        ~Ends() { step_end = nullptr; }
+    } ends{units_end};
 #if defined(SNAKEHEAD_GC_STRESS)
-    // (what the dead registers above the top frame still name is no root: a store that was missed shows)
-    if (nframes > 0 && !beneath)
-        for (Word* w = frames[nframes - 1].base + frames[nframes - 1].fn->nregs; w < regs_used; w++)
-            w->u = 0;
     static const bool whole = std::getenv("SNAKEHEAD_VM_GC_STEPS") == nullptr;   // (else a step of test mode at each)
     if (whole)
         return collect_now(false, beneath);
@@ -1870,6 +1874,10 @@ void trace_register_file(Tracer& t, void*) noexcept
 {
     if (omitted_box.p != nullptr)
         t.edge(omitted_box.p);
+#if !defined(SNAKEHEAD_GC_MINI)
+    if (step_end != nullptr && step_end < regs_used)   // (0, not passed over: a later frame finds them in its own registers)
+        std::memset(static_cast<void*>(step_end), 0, static_cast<std::size_t>(regs_used - step_end) * sizeof(Word));
+#endif
     trace_frames(t, regs, static_cast<std::uint32_t>(regs_used - regs), frames, nframes);
 #if defined(SNAKEHEAD_GC_MINI)
     snakehead::gc::mini::mark_maybe(reinterpret_cast<std::uintptr_t>(vm_handling));

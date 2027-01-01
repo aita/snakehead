@@ -11,6 +11,8 @@ extern "C" [[gnu::weak]] long snkmir_open(const unsigned char* bytes, std::size_
 extern "C" [[gnu::weak]] long snkmir_loop(long image, const char* name, std::size_t length, long head, const std::int64_t* held, std::size_t nregs, long fail,
                                           long every, long regs, long lose, long layout, const std::int64_t* seen, std::size_t nseen,
                                           std::int64_t* out, std::size_t room, char* said, std::size_t said_room);
+// Nobody waits for the compiler: it may clear up what it left
+extern "C" [[gnu::weak]] void snkmir_tidy();
 
 constexpr std::size_t mir_room = std::size_t{1} << 20;
 constexpr std::int64_t mir_fails = 200 * 64;   // the guards of a loop's code that may fail before it is given up, 64 each (and each word that it records)
@@ -842,13 +844,13 @@ extern "C" [[gnu::naked]] void mir_taken()
     )");
 }
 // A step of the collector that is due, at a loop's head or a function's entry: the code goes on behind it with every register as it was. What it
-// holds is on the C stack then, which is scanned
-extern "C" [[gnu::used]] void mir_step_now()
+// holds is on the C stack then, which is scanned. `end`: of its registers, the last that are in use
+extern "C" [[gnu::used]] void mir_step_now([[maybe_unused]] Word* end)
 {
 #if defined(SNAKEHEAD_GC_MINI)
     gc_point();
 #else
-    step_now(true);
+    step_now(end);
 #endif
 }
 extern "C" [[gnu::naked]] void mir_step_gc()
@@ -880,6 +882,7 @@ extern "C" [[gnu::naked]] void mir_step_gc()
         movups %xmm11, 176(%rsp)
         movups %xmm12, 192(%rsp)
         movups %xmm13, 208(%rsp)
+        movq %rax, %rdi
         call mir_step_now
         movups (%rsp), %xmm0
         movups 16(%rsp), %xmm1
@@ -1534,6 +1537,10 @@ struct MirWorker {
             held.lock();
             a->done.store(true, std::memory_order_release);
             w.answered.notify_all();
+            held.unlock();
+            if (snkmir_tidy != nullptr)
+                snkmir_tidy();
+            held.lock();
         }
         return nullptr;
     }

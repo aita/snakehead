@@ -14,6 +14,7 @@ python backend/vm/test.py ... cases     # methods of a few classes that go in, `
 python backend/vm/test.py ... entries   # loops over dicts that change or not, and strs that grow in place
 python backend/vm/test.py ... random [--seeds 200] [--first 0]  # random loops over ints and floats
     python backend/vm/test.py ... lose [--seeds 60]                 # an exit without one register must be noticed
+    python backend/vm/test.py ... memory                            # what was let go of is free: the peak of a program that makes graphs
     python backend/vm/test.py ... corpus                            # the repository's own programs
 """
 
@@ -3215,6 +3216,8 @@ main()
 ENTRIES = '''
 from __future__ import annotations
 
+from collections.abc import Iterator
+
 
 class Box:
     def __init__(self, v: int) -> None:
@@ -3361,7 +3364,27 @@ def wide(n: int) -> str:
     return s
 
 
+def collected(n: int) -> int:  # (the str before one that grew is free when the collector comes by, in a loop and in a generator)
+    s = ""
+    some: list[list[int]] = []
+    for i in range(n):
+        s += "abcdefgh"
+        some = [[i] * 100]
+    return len(s) + len(some)
+
+
+def texts(n: int) -> Iterator[int]:
+    s = ""
+    some: list[list[int]] = []
+    for i in range(n):
+        for k in range(9):
+            s += "abcdefgh"
+            some = [[i] * 100]
+        yield len(s) + len(some)
+
+
 def main() -> None:
+    print(collected(3500), sum(texts(300)))
     small = {"a": 1, "bb": 5, "ccc": 7}
     large = {str(i): i for i in range(120)}
     boxes = {c: Box(ord(c)) for c in "pqrs"}
@@ -3711,6 +3734,79 @@ def one_program(t: Runner, d: Path, name: str, text: str, *more: str) -> int:
     return bad
 
 
+GRAPHS = '''
+from __future__ import annotations
+
+
+class Node:
+    def __init__(self, v: int, before: Node | None) -> None:
+        self.v = v
+        self.before = before
+        self.after: Node | None = None
+        self.near: list[Node] = []
+
+
+def made(n: int) -> Node:
+    first = Node(0, None)
+    at = first
+    for i in range(1, n):
+        x = Node(i, at)
+        at.after = x
+        x.near.append(at)
+        at = x
+    return first
+
+
+def deep(x: Node | None, d: int) -> int:
+    if x is None or d == 0:
+        return 0
+    return x.v + deep(x.after, d - 1) + len(x.near)
+
+
+def walked(x: Node | None) -> int:
+    s = 0
+    while x is not None:
+        s += x.v + len(x.near)
+        x = x.after
+    return s
+
+
+def round_(k: int) -> int:
+    first = made(200000)
+    s = deep(first, 5 + k % 3 * 300)
+    for i in range(3):
+        s += walked(first)
+    return s
+
+
+def main() -> None:
+    s = 0
+    for k in range(30):
+        s += round_(k)
+    print(s)
+
+
+main()
+'''
+
+
+def memory(t: Runner, d: Path) -> int:
+    """Each round makes a graph and lets go of it: 125 MB at the most with units, and 290 where old registers of frames that ended kept rounds alive."""
+    src = d / "graphs.py"
+    src.write_text(GRAPHS)
+    image = t.image(src)
+    assert image is not None
+    bad = 0
+    for mode in ["1000", "1000,wait", "1"]:
+        p = subprocess.Popen([t.shvm, str(image)], env=dict(os.environ, SNAKEHEAD_VM_MIR=mode), stdout=subprocess.DEVNULL, cwd=d)
+        _, status, used = os.wait4(p.pid, 0)
+        p.returncode = os.waitstatus_to_exitcode(status)
+        peak = used.ru_maxrss // 1024
+        print(f"memory: {mode}: exit {p.returncode}, {peak} MB")
+        bad += p.returncode != 0 or peak > 200
+    return bad
+
+
 MODES = ["1", "1,late=0", "1,late=1,fail=-2,every=8", "2,regs=2", "1,regs=4", "1,fail=-2,every=4", "1,fail=-2,every=16,regs=3", "20,fail=-2,every=8"]
 
 
@@ -3791,7 +3887,7 @@ def corpus(t: Runner, d: Path, images: Path | None) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["two", "same", "functions", "methods", "values", "anys", "makes", "slices", "generators", "mixed", "cases", "entries", "random", "lose", "corpus"])
+    ap.add_argument("what", choices=["two", "same", "functions", "methods", "values", "anys", "makes", "slices", "generators", "mixed", "cases", "entries", "memory", "random", "lose", "corpus"])
     ap.add_argument("--shvm", required=True)
     ap.add_argument("--snakehead", required=True)
     ap.add_argument("--seeds", type=int, default=100)
@@ -3825,6 +3921,8 @@ def main() -> int:
                 bad += one_program(t, d, "entries_anys", ENTRIES_ANYS, "--dynamic")
             if a.what == "cases":
                 bad += one_program(t, d, "cases_anys", CASES_ANYS, "--dynamic") + one_program(t, d, "cases_named", CASES_NAMED, "--dynamic")
+        elif a.what == "memory":
+            bad = memory(t, d)
         elif a.what == "corpus":
             bad = corpus(t, d, a.images)
         else:
