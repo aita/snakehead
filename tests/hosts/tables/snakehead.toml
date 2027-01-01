@@ -1,0 +1,6 @@
+# How the tables test is built: the script, its host module (tables) and the driver.
+
+[host]
+main = "tables_run.cpp"
+sources = ["tables.cppm"]
+stubs = ["tables.snkstub"]

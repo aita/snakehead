@@ -23,12 +23,15 @@ if __name__ == "__main__":
     ffibuilder.compile(verbose=True)
 ```
 
-`snakehead.build` names that file and says where the library is (here Linux's maths library):
+`snakehead.toml` names that file and says where the library is (here Linux's maths library):
 
-<!-- from: examples/ffi/snakehead.build -->
-```python
-cffi_modules("m_build.py")
-ffi_library("m", linux="libm.so.6")
+<!-- from: examples/ffi/snakehead.toml -->
+```toml
+[ffi]
+build-files = ["m_build.py"]
+
+[ffi.libraries]
+m = { linux = "libm.so.6" }
 ```
 
 `main.py` is the program:
@@ -97,15 +100,22 @@ print(lib.tiny_add(1, 2))
 - **The project file names the build files**, as setuptools' `cffi_modules=` does
   (`"x_build.py:ffibuilder"` is read too), and the libraries their `libraries=` give by key:
 
-  ```python
-  cffi_modules("tiny_build.py")
-  ffi_library("tiny", windows="../../build/ffi/tiny.dll", linux="../../build/ffi/libtiny.so",
-              web="../../build/ffi/wasm/libtiny.a")
-  ffi_library("m", linux="libm.so.6")   # a name the system's loader finds
+  ```toml
+  [ffi]
+  build-files = ["tiny_build.py"]
+
+  [ffi.libraries]
+  # a name the system's loader finds
+  m = { linux = "libm.so.6" }
+
+  [ffi.libraries.tiny]
+  windows = "../../build/ffi/tiny.dll"
+  linux = "../../build/ffi/libtiny.so"
+  web = "../../build/ffi/wasm/libtiny.a"
   ```
 
   A key is the name `set_source(libraries=[...])` gives, which is also the name CPython's
-  linker reads (`tiny.lib`, `libtiny.so`), so one build file serves both. `ffi_library` takes a
+  linker reads (`tiny.lib`, `libtiny.so`), so one build file serves both. `[ffi.libraries]` takes a
   positional entry for every desktop system and `windows=`, `linux=`, `macos=` for one; `web=`
   is the static library a WebAssembly build links (only `web=` is read there). A key the
   project does not have for the target is a compile error at `libraries=` in the build file.
@@ -120,7 +130,7 @@ print(lib.tiny_add(1, 2))
   a shared library outside the system's folders CPython also needs to be told where it is when
   the program runs (else `LD_LIBRARY_PATH`): `runtime_library_dirs=["/opt/tiny/lib"]`, or
   `extra_link_args=["-Wl,-rpath,/opt/tiny/lib"]` (`$ORIGIN` for the extension's own folder).
-  Both are accepted and not read here, where `ffi_library` says where the library is; any
+  Both are accepted and not read here, where `[ffi.libraries]` says where the library is; any
   other `extra_link_args` is an error. A
   `cdef(open(...).read())` file, `sources=`, `define_macros=` and the other options of
   `set_source` are errors that say they come later.
@@ -372,7 +382,7 @@ print(lib.tiny_add(1, 2))
   the register VM), `from cffi import ...` and `import cffi` (a build file's), `from snakehead.ffi import ...` and `from snakehead import
   ffi`, `import _mod`, names other than `ffi` and `lib`, an import inside a function, a C
   function called with keywords or `*args` or the wrong number of arguments, used as a value,
-  or not in the cdef, `lib` as a value, what "cdata" above lists, and a key `snakehead.build` lacks; in
+  or not in the cdef, `lib` as a value, what "cdata" above lists, and a key `snakehead.toml` lacks; in
   a build file and a cdef, what the two lists above give.
 - **Planned** (order): global variables,
   `ffi.errno`, calls of a

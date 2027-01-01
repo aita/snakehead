@@ -1,1 +1,0 @@
-build(register=["std_api"], refuse=["xml", "shlex"])

@@ -121,7 +121,7 @@ HOST_PROGRAMS = [("tests/hosts/counter/tally.py",) * 2, ("tests/vm/hosts/gauge/m
                  ("tests/hosts/tables/run.py", "tests/hosts/tables/ledger.py"),
                  ("tests/hosts/reentry/run.py", "tests/hosts/reentry/reentry.py")]
 HOST_REFUSED = [("tests/hosts/vectors/cells.py", "not supported by the VM yet: Vec, whose objects a host's __eq__ compares"),
-                ("tests/hosts/troupe/troupe.py", "not supported by the VM yet: register= in snakehead.build"),
+                ("tests/hosts/troupe/troupe.py", "not supported by the VM yet: modules in [exports] of snakehead.toml"),
                 ("tests/ffi/tiny.py", "the VM has no snakehead.ffi")]
 
 
@@ -294,7 +294,7 @@ def corpus(snakehead: Path, shvm: Path, out: Path, names: set[str] | None = None
             vm_out, vm_rc = vm.stdout, vm.returncode
         except subprocess.TimeoutExpired:
             vm_out, vm_rc = "", "timeout"
-        # (snakehead.build's paths= of a program: on CPython's PYTHONPATH, as corpus_test's)
+        # (paths in [build] of snakehead.toml of a program: on CPython's PYTHONPATH, as corpus_test's)
         py_env = {**run_env, "PYTHONPATH": os.pathsep.join([env["PYTHONPATH"], *(str(ROOT / d) for d in SEARCH_PATHS.get(name, []))])}
         # (a package: compiled as its directory, which CPython runs as `python -m package`)
         cmd, cwd, _ = python_command(py_file)

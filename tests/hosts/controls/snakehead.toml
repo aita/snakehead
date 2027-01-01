@@ -1,0 +1,4 @@
+# The controls test (tests/corpus_test.py, tests/vm_test.py): *args and keyword-only parameters.
+
+[host]
+stubs = ["controls.snkstub"]

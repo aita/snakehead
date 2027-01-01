@@ -335,11 +335,11 @@ let module_ (m : module_) =
 let program (p : program) = List.iter module_ p.modules
 
 (* The first module of a program built with a generated main: it needs an entry point (its
-   main guard, or build(entry=...)), unless snakehead.build names a hand-written main. *)
+   main guard, or entry in [host]), unless snakehead.toml names a hand-written main. *)
 let entry_point ~has_entry (m : module_) =
   let start = List.exists (function IFunc f -> f.name = Names.hidden "start" | _ -> false) m.items in
   if (not has_entry) && m.main = None && not start then begin
     enter_mod m.mod_name;
     error Syntax.Ast.no_loc
-      "no entry point: add `if __name__ == \"__main__\": main()`, or build(entry=...) or build(main=...) in snakehead.build"
+      "no entry point: add `if __name__ == \"__main__\": main()`, or entry or main in [host] of snakehead.toml"
   end

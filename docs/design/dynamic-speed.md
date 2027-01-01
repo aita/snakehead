@@ -103,7 +103,7 @@ before types are looked for, as an ordinary module leaves out a function without
 (`Unreached`). A name is mentioned as a name, an attribute, an import, in a class pattern, or by a str that is it
 (`getattr(o, "x")`); what a function mentions counts once the function itself is mentioned; a special method is its
 class's. Every function is kept where a name may be computed (`getattr(o, n)`, `vars()`, `dir()`, `__dict__`), and in a
-program with a host, `register=`, or modules that it loads.
+program with a host, `modules` in `[exports]`, or modules that it loads.
 
 **A record met again in the same run** (an empty list, dict or set, or a `None`, that a later statement fills). Since a run of
 dynamic code goes on past what it records, it may come to a second use of the same place with another class:

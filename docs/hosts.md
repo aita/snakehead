@@ -38,7 +38,7 @@ class Ball(Node):
 | `arena.snkstub` | you | what the C++ does not say: which functions allocate, which methods are properties |
 | `arena.pyi`, `arena_trace.cpp` | `snakehead stubgen` | the API as Python sees it, and the collector's tables; checked in, not edited |
 | `arena.py` | you | the same API in Python, so that a script also runs under CPython |
-| `snakehead.build` | you | how the program is built |
+| `snakehead.toml` | you | how the program is built |
 
 ### A class with operators
 
@@ -264,7 +264,7 @@ inline void run_frames(int frames)
     }
 }
 
-// The program's main: the script's, then the frames (snakehead.build: runner=).
+// The program's main: the script's, then the frames (runner in [host] of snakehead.toml).
 inline int run_program(void (*entry)(), int argc, char** argv, const char*) noexcept
 {
     const int status = snakehead::run_main(entry, argc, argv);
@@ -292,12 +292,17 @@ inline int run_program(void (*entry)(), int argc, char** argv, const char*) noex
 ### A host that finds its script classes by name
 
 An application that loads whatever scripts its user wrote knows none of their classes: a scene file says
-`acts.Juggler`, and the host makes one. `register=` in the project file has the compiler write a record of the
+`acts.Juggler`, and the host makes one. `modules` in `[exports]` in the project file has the compiler write a record of the
 program's functions and classes, which the host reads (`tests/hosts/troupe` and `tests/hosts/roster` are such hosts):
 
-```python
-# snakehead.build
-build(main="troupe_run.cpp", register=True)
+```toml
+# snakehead.toml
+
+[exports]
+modules = true
+
+[host]
+main = "troupe_run.cpp"
 ```
 
 ```cpp
@@ -325,7 +330,7 @@ void run()
 }
 ```
 
-- **What is listed.** `register=True`: every module of the program; `register=["acts", "kit.tools"]`: those, by their
+- **What is listed.** `modules = true`: every module of the program; `modules = ["acts", "kit.tools"]`: those, by their
   Python names (a name that is no module of the program is an error). Of a module, its public functions and classes:
   those of its `__all__`, or without one those whose name has no leading underscore. Of a class, its own public
   fields, methods (`__str__` and the like too) and properties; `call_method`, `get` and `set` look in the classes
@@ -356,15 +361,17 @@ void run()
 - **A record of another version.** `p.misfit()` is empty, or says why this host cannot read the record: its version,
   or the size of one of its structs, is not the host's. Ask it first where the program is not built together with the
   host.
-- The C++ path only: the VM refuses `register=`. A program without it is generated as before, and a host that
+- The C++ path only: the VM refuses `modules` in `[exports]`. A program without it is generated as before, and a host that
   calls `snakehead::program()` does not link then (`snakehead_program`).
 
 ### Building it, and the CPython twin
 
-```python
-# snakehead.build
-build(runner="arena::run_program")
-stubgen_files("arena.snkstub")
+```toml
+# snakehead.toml
+
+[host]
+runner = "arena::run_program"
+stubs = ["arena.snkstub"]
 ```
 
 ```
@@ -372,7 +379,7 @@ snakehead stubgen arena.snkstub
 snakehead run bounce.py
 ```
 
-`runner=` names the host's function that the generated `main` calls. A host with a `main` of its own uses `main=`, and
+`runner` names the host's function that the generated `main` calls. A host with a `main` of its own uses `main`, and
 one that is a library links it with `libraries=` (below).
 
 `arena.py` is the same API as ordinary Python classes, with `__add__`, `__len__` and the rest written out. Under CPython
@@ -459,7 +466,7 @@ implemented and tested.
   members), clang 21 and later (which with libstdc++ 15 fails to merge the standard headers'
   functions) and MSVC (not measured), `snakehead build --cxx-modules` builds it in the header form,
   with a note, as it does for `--cc gcc`; `snakehead emit cpp --cxx-modules` reports it
-  (`tests/corpus_test.py`, RUNTIME_HEADER_HOSTS). A program whose host has `main` (`runner=` or `main=`) is
+  (`tests/corpus_test.py`, RUNTIME_HEADER_HOSTS). A program whose host has `main` (`runner` or `main` in `[host]`) is
   built so with every compiler: its `main` is in no module, where clang 19 does not merge the two (`tests/hosts/arena`).
 - **An `int` at the boundary** is the host's `std::int64_t`. An argument is converted where the
   call stands, after every argument is evaluated and before the host function is entered
@@ -494,7 +501,7 @@ implemented and tested.
   it allocates). The host keeps a list or a function only through a `snakehead::Handle`, a root
   tracer or a traced field (below; in a program with threads a Handle is read on the thread that made
   it, or on any after its `share()`: SPEC.md 5.3 T6; a host whose own second thread is to run script code
-  calls `snakehead::begin_sharing()` first, on the thread that ran it until then; both take `build(host_shares=True)`, below), and calls a function it kept later inside a host entry
+  calls `snakehead::begin_sharing()` first, on the thread that ran it until then; both take `shares = true` in `[host]`, below), and calls a function it kept later inside a host entry
   (`tree::on_link` and `tree::dispatch` in tests/hosts/tree). A host function that makes a list,
   or grows one, is `@allocates` (B7). After any host call a container may have changed
   (B9): the compiler assumes it already, since a loop's `len()` stays inline only when its body
@@ -850,50 +857,63 @@ implemented and tested.
   starting with `_` are not (dunder names such as `__init__` are protocol, not private).
   `__all__`, where present, decides instead. Members starting with `_` stay ordinary C++
   members (other classes of the module may use them) but are not offered to the host.
-- **The project file `snakehead.build`**, found upward from the source, says how a program is
+- **The project file `snakehead.toml`**, found upward from the source, says how a program is
   built; it and the `.snkstub` files are Python syntax with literals and a few known calls only,
   never executed:
 
-  ```python
-  build(main="reentry_run.cpp")          # or build(entry="game::main")
-  sources("host.cppm")
-  stubgen_files("host.snkstub")
-  notices("THIRD-PARTY-NOTICES.txt")   # the host's notices, appended to the program's
-  cffi_modules("tiny_build.py")        # snakehead.ffi's cffi build files (below)
-  ffi_library("tiny", windows="tiny.dll", linux="libtiny.so")   # the library their libraries=["tiny"] names
+  ```toml
+  # or entry = "game::main" in [host]
+
+  [host]
+  main = "reentry_run.cpp"
+  sources = ["host.cppm"]
+  stubs = ["host.snkstub"]
+  # the host's notices, appended to the program's
+  notices = ["THIRD-PARTY-NOTICES.txt"]
+
+  [ffi]
+  # snakehead.ffi's cffi build files (below)
+  build-files = ["tiny_build.py"]
+
+  [ffi.libraries]
+  # the library their libraries=["tiny"] names
+  tiny = { windows = "tiny.dll", linux = "libtiny.so" }
   ```
 
-  `build(...)` also takes the C++ options of a host that is more than a few sources (all lists
+  `[build]` also takes the C++ options of a host that is more than a few sources (all lists
   of strings; paths are relative to the project file):
 
-  ```python
-  build(main="core_run.cpp",
-        include_dirs=["../../.."],           # -I (/I): where the host's headers are included from
-        defines=["HOST_USES_GC", "LEVEL=2"],     # -D (/D): NAME or NAME=VALUE
-        libraries=["../../build/host_core.a"])   # linked after the objects (MSVC, clang, gcc, em++)
+  ```toml
+  # linked after the objects (MSVC, clang, gcc, em++)
+
+  [host]
+  main = "core_run.cpp"
+  include-dirs = ["../../.."]
+  defines = ["HOST_USES_GC", "LEVEL=2"]
+  libraries = ["../../build/host_core.a"]
   ```
 
-  `build(c_libs="system")` is another matter: where the C libraries of standard modules (`zlib`, `sqlite3`) come from
+  `c-libs = "system"` in `[build]` is another matter: where the C libraries of standard modules (`zlib`, `sqlite3`) come from
   ([build.md](build.md#build-profiles)).
 
-  `build(host_threads=True)` (`-X host-threads`) says that threads of the host's run the program's code, so
+  `threads = true` in `[host]` (`-X host-threads`) says that threads of the host's run the program's code, so
   the compiler proves nothing of an object another thread may change (an index into a list in a field
   or a parameter keeps its bounds check; docs/design/relations.md, section 3). It is for
   the proofs only and does not make the runtime safe for threads: that takes one thread at a time
   (SPEC.md 9.3 rule 1) in a program that does not import `threading`.
 
-  `build(host_shares=True)` (`-X host-shares`) says that the host shares objects of a program with threads with
+  `shares = true` in `[host]` (`-X host-shares`) says that the host shares objects of a program with threads with
   threads of its own: it calls `snakehead::Handle::share()` or `snakehead::begin_sharing()` (SPEC.md 9.3 rule 1). Without it the
   compiler keeps the objects that the program itself gives to no thread out of what sharing costs, and refuses
   the two: `share()` of such an object does not compile, and `begin_sharing()` is a fatal error, each with a text that names
-  this option. `host_threads=True` includes it. A program that starts threads itself needs neither: the compiler sees what it gives them.
+  this option. `threads = true` includes it. A program that starts threads itself needs neither: the compiler sees what it gives them.
   tests/hosts/shares is an example.
   A library of the host's that includes the runtime's headers is compiled with the same macros as the program (`snakehead
   build` gives them to each source that it compiles itself): one compiled for another `--threads`, for a program without `threading`, or for
   another `host_shares` does not link, and the name that the linker misses says which (`snakehead_option_threads_racy`,
   `snakehead_build_with_host_shares`).
 
-  `build(host_enters=True)` (`-X host-enters`) says that the host uses the objects of a program with threads only inside its entries
+  `enters = true` in `[host]` (`-X host-enters`) says that the host uses the objects of a program with threads only inside its entries
   (`guarded_call`, `enter`) and by Handles, on its main thread too: no call of the program's functions, and no look into a list or an object, between
   two entries. Lists that threads share then cost about as much as others, as long as their length stays (docs/design/threads-gc.md, section 17): a frame of
   `bench/host_frames`' `tiles` takes less than half the time. Without it nothing changes, and the main thread may use the objects outside its entries as before. Two things to know:
@@ -916,21 +936,21 @@ implemented and tested.
     `Lock` that it held: they take it over, and find what it guarded as the stopped thread left it. A fatal error in a thread that the program started ends
     the process. Nothing waits for the program's threads when a host's `main` returns: a host that needs their work has the program join them.
 
-  `build(register=True)`, or a list of modules, writes a record of the program's public functions and classes, which
+  `modules = true` in `[exports]`, or a list of modules, writes a record of the program's public functions and classes, which
   a host finds by name ("A host that finds its script classes by name").
 
-  `build(opt=False)` turns off the compiler's rewrites of the checked program, `build(opt=["fuse"])` all
+  `opt = false` in `[build]` turns off the compiler's rewrites of the checked program, `opt = ["fuse"]` in `[build]` all
   but those named ([usage.md](usage.md)).
 
-  `build(runner="ns::run_program")` makes a host own main (SPEC.md 9.3 rule 2): the generated
+  `runner = "ns::run_program"` in `[host]` makes a host own main (SPEC.md 9.3 rule 2): the generated
   main returns `ns::run_program(entry, argc, argv, program)` instead of `snakehead::run_main(entry,
   argc, argv)`; the function comes from a host module the first module imports. `program` is
-  `nullptr`, or with `source_path=True` (a development build) the first module's source file
+  `nullptr`, or with `source-path = true` (a development build) the first module's source file
   (absolute, forward slashes), where the host finds the program's files as CPython finds them next
   to the script: a build without it keeps no path of the build machine in the executable. The
   host runs the entry (with `snakehead::run_main`), then its own loop at script depth 0, where the
-  collector may run (tests/hosts/attrs is a small runner; runner= with main=, and
-  source_path= without runner=, are rejected).
+  collector may run (tests/hosts/attrs is a small runner; `runner` with `main`, and
+  `source-path` without `runner`, are rejected).
 
   They apply to the program's own translation units (its modules, the host's sources and the
   hand-written main), not to the runtime, which is built once per toolchain and reused. A change
@@ -946,16 +966,16 @@ implemented and tested.
   does not build it: a project that builds with several is generated for each.
 
   **`snakehead stubgen` with explicit `.snkstub` files reads no project**: `snakehead stubgen
-  host.snkstub` takes the files' own `stubgen(...)` calls and none of a `snakehead.build`'s
+  host.snkstub` takes the files' own `stubgen(...)` calls and none of a `snakehead.toml`'s
   `include_dirs`, so a header the C++ includes by a path relative to a directory such as the
   checkout's root is not found. Such a host is generated with `snakehead stubgen --project FILE`,
-  or with no file named, from the `snakehead.build` found upward (its `stubgen_files(...)` and
-  `build(include_dirs=...)`).
+  or with no file named, from the `snakehead.toml` found upward (its `stubs` in `[host]` and
+  `include-dirs` in `[host]`).
 
   Linking a host's C++ library is the use this was made for: build it as a static library (with
   MSVC or clang on Windows with the static C runtime, `-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded`
-  in CMake, which Snakehead's toolchains link), and write `include_dirs=` its headers' root,
-  its `defines=` and `libraries=` that file. `snakehead_gc` is not listed: the collector is
+  in CMake, which Snakehead's toolchains link), and write `include-dirs` its headers' root,
+  its `defines` and `libraries` that file. `snakehead_gc` is not listed: the collector is
   in Snakehead's runtime. A library that uses the collector is a release build, without `SNAKEHEAD_GC_DEBUG` (Snakehead's dev builds, and `--debug-checks`, define it with
   `SNAKEHEAD_DEBUG`) and, with MSVC, without `/D_HAS_EXCEPTIONS=0`; neither changes what the
   headers declare.

@@ -44,7 +44,7 @@ def main() -> int:
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
     args = ap.parse_args()
     failed = 0
-    # rejects/*/ hold rejects that need a project (a host API's stub in their snakehead.build)
+    # rejects/*/ hold rejects that need a project (a host API's stub in their snakehead.toml)
     files = sorted((ROOT / "tests" / "rejects").glob("*.py")) + sorted((ROOT / "tests" / "rejects").glob("*/*.py"))
     with tempfile.TemporaryDirectory() as tmp:
         for f in files:

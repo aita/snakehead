@@ -1,0 +1,5 @@
+# The load churn and its host.
+
+[host]
+enters = true
+main = "churn_run.cpp"

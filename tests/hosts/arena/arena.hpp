@@ -106,7 +106,7 @@ inline void run_frames(int frames)
     }
 }
 
-// The program's main: the script's, then the frames (snakehead.build: runner=).
+// The program's main: the script's, then the frames (runner in [host] of snakehead.toml).
 inline int run_program(void (*entry)(), int argc, char** argv, const char*) noexcept
 {
     const int status = snakehead::run_main(entry, argc, argv);

@@ -1,0 +1,5 @@
+[ffi]
+build-files = ["m_build.py"]
+
+[ffi.libraries]
+m = { linux = "libm.so.6" }

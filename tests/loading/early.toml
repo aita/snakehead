@@ -1,0 +1,4 @@
+# The program of tests/loading/early_app.py.
+
+[exports]
+modules = ["early_api", "early_lazy", "early_bad"]

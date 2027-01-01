@@ -1,0 +1,6 @@
+# How the boundary test is built: the script, its host module (gate) and the driver.
+
+[host]
+main = "boundary_run.cpp"
+sources = ["gate.cppm"]
+stubs = ["gate.snkstub"]

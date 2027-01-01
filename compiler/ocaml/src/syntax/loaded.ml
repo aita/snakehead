@@ -520,7 +520,7 @@ let module_ ~file ~twins:(wanted : bool) ~(own : string -> bool) ~(standard : st
   let within body f = let outer = !scope in scope := body; Fun.protect ~finally:(fun () -> scope := outer) f in
   let outside at m =
     if standard m && not (given m) then
-      Diag.error at "import of %s: a module that is loaded while the program runs cannot have it yet; the program can give it functions in a module of its own (build(register=...))" m in
+      Diag.error at "import of %s: a module that is loaded while the program runs cannot have it yet; the program can give it functions in a module of its own (modules in [exports])" m in
   let bare (a : A.arg) = { a with A.annotation = None } in
   let arguments (a : A.arguments) =
     { a with posonlyargs = List.map bare a.posonlyargs; args = List.map bare a.args; vararg = Option.map bare a.vararg;

@@ -41,7 +41,7 @@ def main() -> int:
     snakehead = str(args.snakehead.resolve())
     with tempfile.TemporaryDirectory() as tmp:
         image = str(Path(tmp) / "plugin.img")
-        # (from a directory of its own: the program's snakehead.build is not the plugin's)
+        # (from a directory of its own: the program's snakehead.toml is not the plugin's)
         run([snakehead, "build", "--vm", "--cpython-may-diff-warnings=off", "plugins/plugin.py", "-o", image])
         built = run([snakehead, "build", *(["--release"] if args.release else []), "app.py", "--build-dir", str(Path(tmp) / "build")],
                     SNAKEHEAD_CLANG_FLAGS=FLAGS + (" -DSNAKEHEAD_GC_STRESS=1 -DSNAKEHEAD_GC_POISON=1" if args.stress else ""))

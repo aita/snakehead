@@ -1,4 +1,4 @@
-// The host's main (run.py is its CPython twin): the modules snakehead.build's register= names, and no others.
+// The host's main (run.py is its CPython twin): the modules snakehead.toml's register= names, and no others.
 #include <cstdint>
 #include <initializer_list>
 #include <string>

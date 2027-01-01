@@ -31,7 +31,7 @@ whole, so its keys must hold every fact that came from elsewhere. Here a unit's 
 Two things exist already that this builds on:
 
 - **The open world.** A program that loads modules while it runs is compiled for callers and classes nobody has seen: `Effects.loads` (a function value
-  may raise anything), `Class_consts.open_ended`, `Hold.unseen_classes`, `Early_reads.open_to_loaded`, `build(register=)`. They cover dynamic code and what is registered; a unit needs the same for all that is public.
+  may raise anything), `Class_consts.open_ended`, `Hold.unseen_classes`, `Early_reads.open_to_loaded`, `modules` in `[exports]`. They cover dynamic code and what is registered; a unit needs the same for all that is public.
 - **`std/<module>-<key>/`** in the shared cache: a standard module's object, shared by programs whose C++ of it is the same ([build.md](../build.md)). The front end still
   runs over it each time, and its text still depends on what the program reaches.
 
@@ -111,7 +111,7 @@ The rule: **a unit's result may rest only on what is in its sources, its imports
 | what a type parameter's values run (`Type_args`); `Numeric`'s types, which hold `Decimal` only where it is loaded | gives its own class | facts of a generic function name its parameters ("raises what `T.__eq__` raises") and are filled in at the use; the body is S |
 | what a function value or a generator may raise, by type (`fn_raises`, `any_generator_raises`); what is recursive | makes such a function; closes a cycle through an override or a callback | O: raises `BaseException`, counts its depth, may collect |
 | a name's type from its callers; a function nothing calls is not compiled | calls it with another type | S, section 6 |
-| which names of dynamic code are `Any`s. A field is keyed by its name in **every** class (`Anys.Field`); `o.x = v` on an `Any` makes each `x` one | does so to a field of the unit's | O: the types stay, and the class's table converts at the border, as `register=` does. A list whose copy would show is a difference to look at (section 12) |
+| which names of dynamic code are `Any`s. A field is keyed by its name in **every** class (`Anys.Field`); `o.x = v` on an `Any` makes each `x` one | does so to a field of the unit's | O: the types stay, and the class's table converts at the border, as `modules` in `[exports]` does. A list whose copy would show is a difference to look at (section 12) |
 | an attribute that one class alone has tells the object's class (`Whose`) | has a class with that attribute | O: a proof of private names alone; else the test of the class at the use |
 | copies of functions for constants and for types (`Const_params`, `Type_copies`) | passes another constant, another type | S |
 | value classes, ranges of fields, classes and variables of one thread, lists lent (`Value_classes`, `Field_ranges`, `Thread_types`, `Thread_vars`, `Given`) | anything | dev: only for what is private to the unit; release: whole, as today |
@@ -142,7 +142,7 @@ are whole there.
 
 | step today | then |
 |---|---|
-| `reach`, `Unreached`, before the checker | a **final pass** over the edges in the facts, from the main guard, module tops, `register=`, C's callbacks and what is found by name. A reached function that is in `failed` gives its stored error. The linker drops the rest (`--gc-sections`, and archives for the units). It grows with the program, but reads edges and no bodies |
+| `reach`, `Unreached`, before the checker | a **final pass** over the edges in the facts, from the main guard, module tops, `modules` in `[exports]`, C's callbacks and what is found by name. A reached function that is in `failed` gives its stored error. The linker drops the rest (`--gc-sections`, and archives for the units). It grows with the program, but reads edges and no bodies |
 | claims `@noalloc`, `@noraise` | judged in the final pass on exact facts, over the overrides the program has. A body under a claim is compiled with the facts of what it calls (its frame objects depend on them), and its unit's key then holds those facts |
 | raises, recursion, safe points | dev: **a call into another unit reads no fact**: it may raise, allocate, collect, keep its arguments and change what it can reach. The caller has one more test after the call. Release: exact |
 | escape | dev: an argument given to another unit escapes. Release: exact |

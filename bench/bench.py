@@ -57,7 +57,7 @@ class Program:
     cpp: Path | None                 # the hand-written C++
     small: list[str]
     large: list[str]
-    project: Path | None = None      # a snakehead.build (a host-driven program)
+    project: Path | None = None      # a snakehead.toml (a host-driven program)
     cwd: Path | None = None          # where CPython runs it (for a driver importing its module)
     snakehead_src: Path | None = None   # what Snakehead compiles, when not `py`
     exes: dict[str, Path] = field(default_factory=dict)
@@ -72,7 +72,7 @@ PROGRAMS = [
             LANGS / "snakehead" / "bintrees.py", LANGS / "cpp" / "bintrees.cpp", ["12"], ["18"]),
     Program("bintrees, collector", "the same work driven by a host, a collector step after every tree",
             BENCH / "bintrees_gc" / "run.py", LANGS / "cpp" / "bintrees.cpp", ["12"], ["18"],
-            project=BENCH / "bintrees_gc" / "snakehead.build", cwd=BENCH / "bintrees_gc",
+            project=BENCH / "bintrees_gc" / "snakehead.toml", cwd=BENCH / "bintrees_gc",
             snakehead_src=BENCH / "bintrees_gc" / "bintrees.py"),
 ]
 

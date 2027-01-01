@@ -18120,7 +18120,7 @@ let import_module menv ~stub_for (names : A.alias list) =
           error a.alias_loc "import %s: No module named '%s'; 'sys' is not a package (CPython's ModuleNotFoundError)" n n
         | n ->
           if stub_for n <> None then error a.alias_loc "import %s: write `from %s import name` for a host API" n n
-          else error a.alias_loc "import %s: there is no such module: neither a standard one Snakehead has (docs/stdlib.md), nor a host API (stubs in snakehead.build), nor one of the program's own (no %s.py beside it)" n n in
+          else error a.alias_loc "import %s: there is no such module: neither a standard one Snakehead has (docs/stdlib.md), nor a host API (stubs in snakehead.toml), nor one of the program's own (no %s.py beside it)" n n in
       Hashtbl.replace menv.globals (Option.value a.asname ~default:a.aname) (GModule r)) names
 
 (* `from m import x` of a host API's stub: its names, and where its C++ comes from. *)
@@ -18142,7 +18142,7 @@ let import_cffi menv mod_name modname (names : A.alias list) =
   let m = Ffi.find modname in
   (* those a program calls through a library that ffi.dlopen opened: one for each type of function *)
   let fns = if Ffi.by_dlopen m then List.map (fun f -> { (Ffi.with_callee f) with name = f.Cdef.name }) (Ffi.callers m) else m.fns in
-  (* its libraries' keys are in snakehead.build (an error in the build file otherwise) *)
+  (* its libraries' keys are in snakehead.toml (an error in the build file otherwise) *)
   ignore (Ffi.libs m);
   if not (Hashtbl.fold (fun (md, mn, _) _ acc -> acc || (md = mod_name && mn = modname)) cffi_funcs false) then
     List.iter (fun (f : Cdef.fn) ->
@@ -18210,7 +18210,7 @@ let import_names menv modname (names : A.alias list) =
           error a.alias_loc "from %s import %s as %s is not supported yet: import %s by its own name" modname a.aname (Option.get a.asname) a.aname
         else if modname = "snakehead" || modname = "snakehead.pragma" then
           if List.mem a.aname [ "cpp"; "virtual"; "reenters"; "allocates"; "not_overridable" ] then
-            error a.alias_loc "from %s import %s: %s is for a standard module's own code only (a program's host functions come from snakehead.build)" modname a.aname a.aname
+            error a.alias_loc "from %s import %s: %s is for a standard module's own code only (a program's host functions come from snakehead.toml)" modname a.aname a.aname
           else if modname = "snakehead" then error a.alias_loc "from snakehead import %s: the support package has no %s" a.aname a.aname
           else error a.alias_loc "from snakehead.pragma import %s: the module has no %s (it has noalloc and noraise)" a.aname a.aname
         else if modname = "snakehead.types" && not ok then
@@ -18231,8 +18231,8 @@ let import_names menv modname (names : A.alias list) =
               | "ContextManager" -> ": write the class of the objects, or a base class of theirs with __enter__ and __exit__"
               | "get_origin" | "get_args" | "GenericAlias" | "UnionType" | "FunctionType" | "MethodType" | "BuiltinFunctionType" | "ModuleType" -> ": types are read when compiling, and are no values of the program"
               | _ -> "")
-        else if builtin then error a.alias_loc "from %s import %s is not supported (a host API needs its stub in snakehead.build)" modname a.aname
-        else error a.alias_loc "from %s import %s: no module %s beside the program, and no host API stub for it in snakehead.build" modname a.aname modname
+        else if builtin then error a.alias_loc "from %s import %s is not supported (a host API needs its stub in snakehead.toml)" modname a.aname
+        else error a.alias_loc "from %s import %s: no module %s beside the program, and no host API stub for it in snakehead.toml" modname a.aname modname
       end;
       if modname = "dataclasses" && a.aname = "FrozenInstanceError" then
         Hashtbl.replace menv.globals a.aname (GClass Exceptions.frozen_instance_error)
