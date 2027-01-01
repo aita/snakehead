@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -40,8 +41,26 @@ SNK_SMALL void Holder::init_(Any v)
 // L101: def go(self):
 Any Holder::go()
 {
-    SNK_DEF("go", 101, Any);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const bool ok_1 = this->ok;
+            if (ok_1) {
+                const Any v_1 = this->v;
+                if (!(v_1.is_none() || v_1.type() == &py::int_type))
+                    break;
+                if (!(v_1.is_none() || v_1.type() == &py::int_type))
+                    break;
+                if (!(v_1.is_none() || v_1.type() == &py::int_type))
+                    break;
+                return v_1;
+            }
+            return py::box(str("no"));
+        }
+    }
+    static constexpr py::Function fn_{"go", snk_file_, 101};
+    SNK_FRAME(Any);
+    SNK_ENTER();
     if (this->ok) {  SNK_ROOTS(this, (Optional<Int>) tmp_1);
         // L103: return f(self.v)
         Optional<Int> tmp_1 = py::dyn::to_union<Optional<Int>>(this->v, "int | None");
@@ -443,8 +462,22 @@ Any tried(Any v)
 // L83: def inner(x):
 SNK_SMALL Optional<Int> inner(Any x)
 {
-    SNK_DEF("inner", 83, Optional<Int>);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            if (!(x.is_none() || x.type() == &py::int_type))
+                break;
+            if (!(x.is_none() || x.type() == &py::int_type))
+                break;
+            if (!(x.is_none() || x.type() == &py::int_type))
+                break;
+            return x.is_none() ? Optional<Int>{py::nothing}
+                    : Optional<Int>{py::some, x.int_value()};
+        }
+    }
+    static constexpr py::Function fn_{"inner", snk_file_, 83};
+    SNK_FRAME(Optional<Int>);
+    SNK_ENTER();
     // L84: return f(x)
     Optional<Int> tmp_1 = py::dyn::to_union<Optional<Int>>(x, "int | None");
             SNK_CHECK(84); SNK_GC_WITH(tmp_1);
@@ -494,8 +527,23 @@ SNK_SMALL std::variant<Int, str> by_name(Holder* o, Any v)
 // L120: def reads():
 SNK_SMALL Optional<Int> reads()
 {
-    SNK_DEF("reads", 120, Optional<Int>);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any word_1 = dynamic_hint_guarded::word;
+            if (!(word_1.is_none() || word_1.type() == &py::int_type))
+                break;
+            if (!(word_1.is_none() || word_1.type() == &py::int_type))
+                break;
+            if (!(word_1.is_none() || word_1.type() == &py::int_type))
+                break;
+            return word_1.is_none() ? Optional<Int>{py::nothing}
+                    : Optional<Int>{py::some, word_1.int_value()};
+        }
+    }
+    static constexpr py::Function fn_{"reads", snk_file_, 120};
+    SNK_FRAME(Optional<Int>);
+    SNK_ENTER();
     // L121: return f(word)
     Optional<Int> tmp_1 = py::dyn::to_union<Optional<Int>>(dynamic_hint_guarded::word,
             "int | None");  SNK_CHECK(121); SNK_GC_WITH(tmp_1);

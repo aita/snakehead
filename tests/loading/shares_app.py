@@ -459,12 +459,59 @@ def typed(m: Any) -> None:
     m.drop()
 
 
+class Nones:
+    """Lists whose hints say nothing of the None that a module puts there: it passes as in CPython."""
+
+    def __init__(self) -> None:
+        self.ints: list[int] = [1, 2]
+        self.floats: list[float] = [0.5]
+        self.strs: list[str] = ["a"]
+        self.bools: list[bool] = [True]
+
+    def int_at(self, i: int) -> int:
+        return self.ints[i]
+
+    def last_int(self) -> int:
+        return self.ints.pop()
+
+    def float_at(self, i: int) -> float:
+        return self.floats[i]
+
+    def str_at(self, i: int) -> str:
+        return self.strs[i]
+
+    def bool_at(self, i: int) -> bool:
+        return self.bools[i]
+
+
+def nones(m: Any) -> None:
+    o = Nones()
+    t = 0
+    for i in range(2):
+        t += o.int_at(i)
+    print(t, o.float_at(0), o.str_at(0), o.bool_at(0))
+    for xs in (o.ints, o.floats, o.strs, o.bools):
+        m.hold(xs)
+        m.push(None)
+        m.drop()
+    print(o.int_at(0), o.int_at(-1), o.float_at(-1), o.str_at(-1), o.bool_at(-1))
+    try:
+        t += o.int_at(2)
+    except TypeError as e:
+        print(t, e)
+    try:
+        print(o.str_at(1) + "b")
+    except TypeError as e:
+        print(e)
+    print(o.last_int(), o.last_int(), o.ints)
+
+
 def main() -> None:
     m: Any = importlib.import_module("shares")
     fs: list[Callable[[Any], None]] = [var_in_dict, any_var, any_dict, inner, inner_kept, attr, module_gives, callback, appends, dict_of_module]
     for f in fs:
         f(m)
-    for f in (own, marked, hooks, others, singles, misfits, typed):
+    for f in (own, marked, hooks, others, singles, misfits, typed, nones):
         f(m)
     print(shares_api.store.xs)
 

@@ -533,7 +533,7 @@ let fn_raises : (ty * cls list) list ref = ref []
 (* Whether the program loads modules while it runs (importlib.import_module): a function value may then be a module's,
    and an operation on an Any may run a module's code, which raises whatever it likes (docs/design/vm-in-programs.md, 3).
    Set by Front. Lifetime: one program. *)
-let loads = Types.loads
+let loads = ref false
 (* Whether objects of classes that this compilation does not see come here: of the modules it loads, or, in one of those, of the program *)
 let is_loaded : (unit -> bool) ref = ref (fun () -> false)   (* (Front.loaded) *)
 let meets_others () = !loads || !is_loaded ()

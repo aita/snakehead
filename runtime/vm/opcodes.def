@@ -142,7 +142,7 @@ OP(DYN2)     /* W: R[A] = op(R[B], R[C]), as DYN with its two operands where the
 OP(QDYN)     /* W slot: a DYN the VM quickened in place (SNAKEHEAD_VM_QUICKEN): its operation and
                 cache in the image's slot W (never in an image: the loader refuses it) */
 OP(LGETV)    /* W kind: R[A] = R[B][R[C]], a fixed-width type's list; its kind (K_I8 to K_F32) is a hint for the JIT, which
-                asks the object as well: the VM finds it from there (image version 34). With bit 31 a type, int or float: R[B] is
+                asks the object as well: the VM finds it from there (image version 34). With bit 31 a type, int, float or `int | None`: R[B] is
                 an Any, and R[A] the item as one of that type (GetItem and DYNTO; image version 37) */
 OP(LSETV)    /* W kind: R[A][R[B]] = R[C], the same (with bit 31: R[A] is an Any, and R[C] of that type) */
 OP(LAPPENDV) /* W kind: R[A].append(R[B]), the same */
