@@ -583,7 +583,8 @@ let touched (known : place Keys.t) ((params : param list), (b : stmt list)) =
    that does not run, and is as if it were given zero: every body is looked at in the end *)
 let solve ?(steps = Named.empty) ?(awaited = Named.empty) ~follow (first : place Keys.t) all : place Keys.t =
   let zero = { settled = R.point B.zero; held = R.point B.zero } in
-  let writers = List.filter_map (fun body -> match touched (Named.fold (fun k known -> Keys.add k zero known) awaited first) body with [], _ -> None | stores, reads -> Some (body, stores @ reads)) all in
+  let named = Named.fold (fun k known -> Keys.add k zero known) awaited first in
+  let writers = List.filter_map (fun body -> match touched named body with [], _ -> None | stores, reads -> Some (body, stores @ reads)) all in
   (* each body's stores, as long as the places that it names say what they did *)
   let last = List.map (fun (((params, _) as body), names) ->
       (body, names, List.filter (fun k -> Named.mem k awaited) (List.filter_map (fun (p : param) -> owner p.pvar) params), ref None)) writers in

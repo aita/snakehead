@@ -1482,18 +1482,19 @@ and load_unit_anew ~again ~may st (u : unit_) =
      have run by then. *)
   let twins (s : A.stmt) =
     (* (a standard module of dynamic code that holds such a member in an Any: socket, http.server) *)
-    if (!std_importer && not (Hashtbl.mem Types.dynamic_mods u.cname && List.exists (fun n -> List.mem n std_twins) u.deps)) || Enum_twins.is_twin u.pyname then []
+    if Hashtbl.length Types.dynamic_mods = 0 || (!std_importer && not (Hashtbl.mem Types.dynamic_mods u.cname && List.exists (fun n -> List.mem n std_twins) u.deps)) || Enum_twins.is_twin u.pyname then []
     else begin
       let seen = Hashtbl.create 8 in
-      let rec visit acc n =
-        if Hashtbl.mem seen n then acc
-        else begin
+      let found = ref [] in
+      let rec visit n =
+        if not (Hashtbl.mem seen n) then begin
           Hashtbl.replace seen n ();
           match Hashtbl.find_opt st.units n with
-          | Some v when (not (Stdmods.in_dir v.path) || List.mem n std_twins) && not (Enum_twins.is_twin n) -> List.fold_left visit (acc @ [ v ]) v.deps
-          | _ -> acc
+          | Some v when (not (Stdmods.in_dir v.path) || List.mem n std_twins) && not (Enum_twins.is_twin n) -> found := v :: !found; List.iter visit v.deps
+          | _ -> ()
         end in
-      let loaded = List.fold_left visit [] u.deps in
+      List.iter visit u.deps;
+      let loaded = List.rev !found in
       let dynamic (v : unit_) = Hashtbl.mem Types.dynamic_mods v.cname in
       if not (List.exists dynamic (u :: loaded)) then []
       else List.filter_map (fun (v : unit_) ->
