@@ -93,7 +93,18 @@ larger bound (every second of the 174 programs that take the OCaml more than 0.3
 
 (Decided, 2027-01-01: no program of these is to take a gigabyte.) Where the rest of the time goes: [checker-speed.md](checker-speed.md).
 
-The build (four processors, 16 GB): 13 to 17 minutes; 56 MB by clang 18, 69 by GCC 13 (of an earlier state). The OCaml compiler is 32 MB.
+With the files of the standard modules there (the 493 programs that every sixth of those is, the OCaml without the files being 1):
+
+| | `check` | `emit cpp` | `check`, the programs that take the OCaml 0.1 to 0.5 s |
+|---|---:|---:|---:|
+| OCaml with them | 0.94 | 0.96 | 0.85 |
+| translated, without | 1.24 | 1.31 | 1.31 |
+| translated, with them | 1.14 | 1.23 | 1.08 |
+
+Where they are not there yet they are made on the spot, which costs the first program that imports such modules twice to three times its
+time, by either compiler: so a release brings them.
+
+The build (four processors, 16 GB): 12 to 20 minutes; 59 MB by clang 18, 69 by GCC 13 (of an earlier state). The OCaml compiler is 32 MB.
 
 ## What is not done
 
