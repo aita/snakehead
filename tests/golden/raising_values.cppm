@@ -10,6 +10,7 @@
 // main uncaught at the end (Stop).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module raising_values;
@@ -51,10 +52,10 @@ struct Retry : Exception {
 struct Gate : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int limit{};
+    std::int64_t limit{};
 
     // L55: def __init__(self, limit: int) -> None:
-    SNK_SMALL void init_(Int limit);
+    SNK_SMALL void init_(std::int64_t limit);
 
     // L58: def pass_(self, x: int) -> int:
     Int pass_(Int x);
@@ -66,10 +67,10 @@ struct Gate : Object {
 Int check_positive(Int x);
 
 // L24: def apply(f: Callable[[int], int], x: int) -> int:
-SNK_SMALL Int apply(fn<Int(Int)> f, Int x);
+SNK_SMALL Int apply(fn<Int(Int)> f, std::int64_t x);
 
 // L28: def apply_all(fs: list[Callable[[int], int]], x: int) -> list[int]:
-list<Int> apply_all(list<fn<Int(Int)>> fs, Int x);
+list<Int> apply_all(list<fn<Int(Int)>> fs, std::int64_t x);
 
 // L39: def run(action: Callable[[], None]) -> str:
 str run(fn<void()> action);

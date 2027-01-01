@@ -2114,6 +2114,17 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/dyn_typed_none.py::Zoo.__init__:self.ints": DYNAMIC_MODULE,
     "tests/cases/dynamic_import_names.py::_": DYNAMIC_MODULE,
     "tests/cases/dynamic_singledispatch.py::_": DYNAMIC_MODULE,
+    "tests/cases/dynamic_same_items.py::typed": DYNAMIC_MODULE,
+    "tests/cases/none_times_n.py::Slots.__init__": GENERIC_CLASSES,
+    "tests/cases/none_times_n.py::Slots.add": GENERIC_CLASSES,
+    "tests/cases/none_times_n.py::either": 'a list of None is not supported',
+    "tests/cases/none_times_n.py::tree": BY_DESIGN_ANY,
+    "tests/cases/param_ranges.py::Answers.ask": PROTOCOL_CONFORMANCE,
+    "tests/cases/param_ranges.py::ask": BY_DESIGN_PROTOCOL,
+    "tests/cases/param_ranges.py::Ring.__init__": GENERIC_CLASSES,
+    "tests/cases/param_ranges.py::Ring.put": GENERIC_CLASSES,
+    "tests/cases/param_ranges.py::Ring.back": GENERIC_CLASSES,
+    "tests/cases/param_ranges.py::Shelf.key": GENERIC_CLASSES,
 }
 
 # the calls that leave a local's type partial, settled by its first use (COMPILER.md, Inference)

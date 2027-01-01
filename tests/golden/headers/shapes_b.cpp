@@ -13,15 +13,15 @@ namespace snk::shapes_b {
 constexpr const char* snk_file_ = "shapes_b.py";
 
 // L10: def __init__(self, side: int) -> None:
-SNK_SMALL void Square::init_(Int side)
+SNK_SMALL void Square::init_(std::int64_t side)
 {
-    this->side = py::stored<Int>(this, side);
+    this->side = side;
 }
 
 // L13: def area(self) -> int:
 SNK_SMALL Int Square::area()
 {
-    return this->side * this->side;
+    return py::small(this->side * this->side);
 }
 
 // L17: def label(s: Shape) -> str:

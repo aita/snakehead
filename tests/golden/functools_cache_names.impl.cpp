@@ -8,6 +8,7 @@
 // Names of functools and of the built-ins that a cached function's module uses for its own.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include <variant>
@@ -26,9 +27,9 @@ using py::Int, py::Optional, py::dict, py::list, py::str;
 constexpr const char* snk_file_ = "functools_cache_names.py";
 
 // L32: def __init__(self, cache: int) -> None:
-SNK_SMALL void C::init_(Int cache)
+SNK_SMALL void C::init_(std::int64_t cache)
 {
-    this->cache = py::stored<Int>(this, cache);
+    this->cache = cache;
 }
 
 }  // namespace snk::functools_cache_names
@@ -36,7 +37,7 @@ SNK_SMALL void C::init_(Int cache)
 namespace snk::functools_cache_names {
 
 // L7: @lru_cache(maxsize=2) def f(len: int, int_: str = "a") -> int:
-SNK_SMALL Int _decorated_f(Int len, str snk_u_int_)
+SNK_SMALL std::int64_t _decorated_f(std::int64_t len, str snk_u_int_)
 {
     return len * 2;
 }
@@ -46,12 +47,12 @@ SNK_SMALL Int _decorated_f(Int len, str snk_u_int_)
 namespace snk::functools_cache_names {
 
 // L7: cache(maxsize=2) def f(len: int, int_: str = "a") -> int:
-Int snk_h_cached_f(Int how, Int len, str snk_u_int_)
+Int snk_h_cached_f(std::int64_t how, std::int64_t len, str snk_u_int_)
 {
     SNK_LIB_FRAME(Int);
 
     std::tuple<Int, Int, str> key = std::tuple<Int, Int, str>{how, len, snk_u_int_};
-    Int result;  SNK_ROOTS_IN(py::ctx(), len, snk_u_int_, key, result);
+    Int result;  SNK_ROOTS_IN(py::ctx(), snk_u_int_, key, result);
 
     if (functools_cache_names::snk_h_cache_f.contains(key)) {
         functools_cache_names::snk_h_hits_f += 1;
@@ -69,7 +70,7 @@ Int snk_h_cached_f(Int how, Int len, str snk_u_int_)
     functools_cache_names::snk_h_misses_f =
             py::stored_global<Int>(functools_cache_names::snk_h_misses_f);
 
-    result = functools_cache_names::_decorated_f(len, snk_u_int_);
+    result = py::small(functools_cache_names::_decorated_f(len, snk_u_int_));
             SNK_KEEP(result); SNK_DROP(snk_u_int_);
 
     if (!functools_cache_names::snk_h_cache_f.contains(key)) {
@@ -84,7 +85,7 @@ Int snk_h_cached_f(Int how, Int len, str snk_u_int_)
 }
 
 // L7: ache(maxsize=2) def f(len: int, int_: str = "a") -> int:
-Int snk_h_value_f(Int len, str snk_u_int_)
+Int snk_h_value_f(std::int64_t len, str snk_u_int_)
 {
     SNK_LIB_FRAME(Int);
 
@@ -94,7 +95,7 @@ Int snk_h_value_f(Int len, str snk_u_int_)
 }
 
 // L7: che(maxsize=2) def f(len: int, int_: str = "a") -> int:
-SNK_SMALL Int f(Int len, str snk_u_int_)
+SNK_SMALL Int f(std::int64_t len, str snk_u_int_)
 {
     SNK_DEF("f", 7, Int);
 
@@ -127,7 +128,7 @@ void snk_h_clear_f()
 namespace snk::functools_cache_names {
 
 // L12: @cache def h(x: str) -> int:
-SNK_SMALL Int _decorated_h(str x)
+SNK_SMALL std::int64_t _decorated_h(str x)
 {
     return functools_cache_names::len(x);
 }
@@ -137,7 +138,7 @@ SNK_SMALL Int _decorated_h(str x)
 namespace snk::functools_cache_names {
 
 // L12: e def h(x: str) -> int:
-Int snk_h_cached_h(Int how, str x)
+Int snk_h_cached_h(std::int64_t how, str x)
 {
     SNK_LIB_FRAME(Int);
 
@@ -158,11 +159,11 @@ Int snk_h_cached_h(Int how, str x)
     functools_cache_names::snk_h_misses_h =
             py::stored_global<Int>(functools_cache_names::snk_h_misses_h);
 
-    Int result = functools_cache_names::_decorated_h(x);
+    std::int64_t result = functools_cache_names::_decorated_h(x);
 
     functools_cache_names::snk_h_cache_h.set(key, result);
 
-    return result;
+    return py::small(result);
 }
 
 // L12: def h(x: str) -> int:
@@ -205,13 +206,13 @@ void snk_h_clear_h()
 }
 
 // L17: def len(x: str) -> int:
-SNK_SMALL Int len(str x)
+SNK_SMALL std::int64_t len(str x)
 {
     return -1;
 }
 
 // L21: def g(cache: dict[int, int], k: int) -> int:
-SNK_SMALL Int g(dict<Int, Int> cache, Int k)
+SNK_SMALL Int g(dict<Int, Int> cache, std::int64_t k)
 {
     SNK_DEF("g", 21, Int);
 
@@ -245,8 +246,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<C>) c_obj, (Int) cached_f_1, (Int) cached_f_2, (Int) cached_f_3,
-            (Int) cached_f_4, (::snk::functools::CacheInfo*) snk_u, (Int) cached_h_1, (Int) g_1,
-            (Int) snk_u_1);
+            (Int) cached_f_4, (::snk::functools::CacheInfo*) snk_u, (Int) cached_h_1, (Int) g_1);
 
     py::stack<C> c_obj;  SNK_KEEP(c_obj);
 
@@ -283,7 +283,7 @@ void snk_h_top()
             SNK_DROP(snk_u); SNK_CHECK_GC(36);
     // L37: print(g({1: 5}, 1), C(4).cache, local())
     Int g_1 = functools_cache_names::g(dict<Int, Int>{{1, 5}}, 1);  SNK_KEEP(g_1); SNK_CHECK(37);
-    Int snk_u_1 = py::init(c_obj.make(), 4)->cache;  SNK_KEEP(snk_u_1); SNK_GC();
+    std::int64_t snk_u_1 = py::init(c_obj.make(), 4)->cache;  SNK_GC();
     Int local_1 = functools_cache_names::local();  SNK_CHECK(37);
     py::print(g_1, snk_u_1, local_1);  SNK_CHECK_GC(37);
     py::print(functools_cache_names::snk_h_info_f()->currsize);  SNK_CHECK_GC(38);

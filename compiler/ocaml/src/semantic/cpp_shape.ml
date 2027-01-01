@@ -401,7 +401,7 @@ let place ?(raw = true) ?(generator = false) (body : stmt list) ~(params : var l
     Hashtbl.iter (fun vid (v : var) ->
         Option.iter (fun id -> Hashtbl.replace occ vid ((v, [ (id, 0) ]) :: Hashtbl.find occ vid)) (List.assoc_opt (Names.set_flag v.vname) flagged)) vars;
   let decisions = Hashtbl.create 32 and raw_loops = Hashtbl.create 8 in
-  let ranges = lazy (if raw then Ranges.analyse ~fields:Field_ranges.range ~params body else Ranges.analyse ~params body) in
+  let ranges = lazy (if raw then Ranges.analyse ~fields:Field_ranges.range ~given:Field_ranges.param ~result:Field_ranges.result ~params body else Ranges.analyse ~params body) in
   Hashtbl.iter (fun vid occs ->
       let v = Hashtbl.find vars vid in
       let paths = List.map snd occs in

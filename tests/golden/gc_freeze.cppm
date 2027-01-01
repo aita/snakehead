@@ -7,6 +7,7 @@
 // gc.freeze(): what is alive stays, and what the program changes of it keeps what it refers to.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -28,14 +29,14 @@ export namespace snk::gc_freeze {
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     py::member<Node> next{};
     str name{};
     list<str> tags = py::unfilled<list<str>>();
     Int size{};
 
     // L11: def __init__(self, n: int, next: Node | None = None) -> None:
-    SNK_SMALL void init_(Int n, Node* next = nullptr);
+    SNK_SMALL void init_(std::int64_t n, Node* next = nullptr);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -71,7 +72,7 @@ list<str> names(Node* node);
 
 // L27: def churn() -> int:
 // Garbage that takes the place of what was freed, and a collection.
-Int churn();
+std::int64_t churn();
 
 // L45: def step() -> Node:
 struct step_closure_0 {

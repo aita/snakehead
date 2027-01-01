@@ -9,6 +9,7 @@
 // any function made an instance of the base.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module inherited_field_top;
@@ -18,14 +19,14 @@ import snakehead;
 namespace snk::inherited_field_top {
 
 namespace py = snakehead;
-using py::Int, py::str;
+using py::str;
 
 constexpr const char* snk_file_ = "inherited_field_top.py";
 
 // L4: def __init__(self, n: int) -> None:
-SNK_SMALL void B::init_(Int n)
+SNK_SMALL void B::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L13: def label(self) -> str:
@@ -44,11 +45,10 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     inherited_field_top::c = py::stored_global<C*>(py::init(py::make<C>(), 5));
-            SNK_ROOTS((Int) snk_u);
     py::print(inherited_field_top::c->n);  SNK_CHECK_GC(18);
     inherited_field_top::d = py::stored_global<D*>(py::init(py::make<D>(), 7));
     // L20: print(d.n, d.label())
-    Int snk_u = inherited_field_top::d->n;  SNK_KEEP(snk_u);
+    std::int64_t snk_u = inherited_field_top::d->n;
     str label_1 = inherited_field_top::d->label();  SNK_CHECK(20);
     py::print(snk_u, label_1);  SNK_CHECK_GC(20);
 }

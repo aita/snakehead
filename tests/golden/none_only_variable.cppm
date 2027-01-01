@@ -9,6 +9,7 @@
 //         result, a comparison.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module none_only_variable;
@@ -18,7 +19,7 @@ import snakehead;
 namespace snk::none_only_variable {
 
 namespace py = snakehead;
-using py::Int, py::Object;
+using py::Object;
 
 }  // namespace snk::none_only_variable
 
@@ -28,11 +29,11 @@ export namespace snk::none_only_variable {
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     py::member<Node> link{};
 
     // L8: def __init__(self, n: int, link: 'Node | None') -> None:
-    SNK_SMALL void init_(Int n, Node* link);
+    SNK_SMALL void init_(std::int64_t n, Node* link);
 
     void trace_fields(py::Tracer& t) const;
 };

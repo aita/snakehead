@@ -9,6 +9,7 @@
 // self-recursive function that raises, and functions on no cycle.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module walker;
@@ -23,15 +24,15 @@ using py::BaseException, py::Exception, py::Int;
 constexpr const char* snk_file_ = "walker.py";
 
 // L11: def __init__(self, n: int) -> None:
-SNK_SMALL void Node::init_(Int n)
+SNK_SMALL void Node::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L14: def visit(self, depth: int) -> int:
 Int Node::visit(Int depth)
 {
-    return depth + this->n;
+    return depth + py::small(this->n);
 }
 
 // L18: def walk(node: Node, depth: int) -> int:
@@ -49,9 +50,9 @@ Int walk(Node* node, Int depth)
 }
 
 // L24: def countdown(n: int) -> int:
-Int countdown(Int n)
+std::int64_t countdown(Int n)
 {
-    SNK_DEF_RECURSIVE("countdown", 24, Int);
+    SNK_DEF_RECURSIVE("countdown", 24, std::int64_t);
 
     if (n < 0) {
         // L26: raise Bad()
@@ -60,10 +61,9 @@ Int countdown(Int n)
     if (n == 0) {
         return 0;
     }
-            SNK_ROOTS(n, (Int) countdown_1);
+            SNK_ROOTS(n);
     // L29: return countdown(n - 1)
-    Int countdown_1 = walker::countdown(n - 1);
-            SNK_KEEP(countdown_1); SNK_DROP(n); SNK_CHECK_GC(29);
+    std::int64_t countdown_1 = walker::countdown(n - 1);  SNK_DROP(n); SNK_CHECK_GC(29);
     return countdown_1;
 }
 
@@ -74,9 +74,9 @@ SNK_SMALL Int leaf(Int n)
 }
 
 // L36: def twice(n: int) -> int:
-SNK_SMALL Int twice(Int n)
+SNK_SMALL Int twice(std::int64_t n)
 {
-    return walker::leaf(walker::leaf(n));
+    return walker::leaf(walker::leaf(py::small(n)));
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

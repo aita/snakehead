@@ -9,6 +9,7 @@
 // self-recursive function that raises, and functions on no cycle.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module walker;
@@ -36,10 +37,10 @@ struct Bad : Exception {
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L11: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L14: def visit(self, depth: int) -> int:
     virtual Int visit(Int depth);
@@ -51,12 +52,12 @@ struct Node : Object {
 Int walk(Node* node, Int depth);
 
 // L24: def countdown(n: int) -> int:
-Int countdown(Int n);
+std::int64_t countdown(Int n);
 
 // L32: def leaf(n: int) -> int:
 SNK_SMALL Int leaf(Int n);
 
 // L36: def twice(n: int) -> int:
-SNK_SMALL Int twice(Int n);
+SNK_SMALL Int twice(std::int64_t n);
 
 }  // namespace snk::walker

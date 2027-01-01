@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module fault_continuation_line;
@@ -22,7 +23,7 @@ using py::Int, py::list;
 export namespace snk::fault_continuation_line {
 
 // L6: def pick(xs: list[int], i: int) -> int:
-SNK_SMALL Int pick(list<Int> xs, Int i);
+SNK_SMALL Int pick(list<Int> xs, std::int64_t i);
 
 // L12: def main() -> None:
 void main();

@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module closure_forward_reference;
@@ -45,10 +46,10 @@ struct Holder : Object {
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int value{};
+    std::int64_t value{};
 
     // L160: def __init__(self, value: int) -> None:
-    SNK_SMALL void init_(Int value);
+    SNK_SMALL void init_(std::int64_t value);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -147,7 +148,7 @@ struct is_odd_closure_7 {
 };
 
 // L51: def mutual(n: int) -> bool:
-bool mutual(Int n);
+bool mutual(std::int64_t n);
 
 // L63: def inner_fn() -> int:
 struct inner_fn_closure_8 {

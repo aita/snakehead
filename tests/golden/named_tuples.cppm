@@ -144,7 +144,7 @@ inline std::int64_t tuple_hash(const Marked& o) { return py::detail::hash_of_fie
 inline bool key_equal(const Marked& a, const Marked& b) { return py::py_eq(a, b); }
 
 // L35: def shift(p: Point, dx: int) -> Point:
-SNK_SMALL Point shift(const Point& p, Int dx);
+SNK_SMALL Point shift(const Point& p, std::int64_t dx);
 
 // L39: def main() -> None:
 void main();

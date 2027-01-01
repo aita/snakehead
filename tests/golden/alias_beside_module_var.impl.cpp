@@ -11,6 +11,7 @@
 // function is not supported yet: tests/rejects/global_in_function.py).
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -21,7 +22,7 @@ import snakehead;
 namespace snk::alias_beside_module_var {
 
 namespace py = snakehead;
-using py::Int, py::list;
+using py::list;
 
 constexpr const char* snk_file_ = "alias_beside_module_var.py";
 
@@ -38,9 +39,9 @@ SNK_SMALL std::pair<double, double> grow(std::pair<double, double> v)
 }
 
 // L20: def count(xs: list[Vec]) -> Score:
-SNK_SMALL Int count(list<std::pair<double, double>> xs)
+SNK_SMALL std::int64_t count(list<std::pair<double, double>> xs)
 {
-    return py::len(xs);
+    return py::len(xs).value();
 }
 
 // L24: def main() -> None:

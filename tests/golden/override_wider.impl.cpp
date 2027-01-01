@@ -210,9 +210,9 @@ SNK_SMALL Int Tile::snk_h_own_4_find_Square(Int k)
 }
 
 // L61: def find(self, k: int, more: int = 5) -> int:
-SNK_SMALL Int Tile::snk_h_own_4_find_Tile(Int k, Int more)
+SNK_SMALL Int Tile::snk_h_own_4_find_Tile(Int k, std::int64_t more)
 {
-    return k + more;
+    return k + py::small(more);
 }
 
 // L64: def label(self, sep: str = "~", end: str = "!") -> str:

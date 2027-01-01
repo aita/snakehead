@@ -23,9 +23,9 @@ using py::Generator, py::Int, py::Iterator, py::fn, py::list;
 constexpr const char* snk_file_ = "generator_in_method.py";
 
 // L7: def __init__(self, n: int) -> None:
-SNK_SMALL void Box::init_(Int n)
+SNK_SMALL void Box::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L10: def items(self) -> list[int]:
@@ -174,7 +174,7 @@ bool g_gen2::snk_h_step(Int& out)
         return py::detail::already_running();
     case 0:
         i_from_1 = start;
-        i_to_1 = _gen_self->n;
+        i_to_1 = Int(_gen_self->n);
         i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 2);  SNK_GC();
         for (; i_range_1.next(i); ) {  SNK_GC(); SNK_LEAVE_POLL();
             // L18: yield i
@@ -184,7 +184,7 @@ bool g_gen2::snk_h_step(Int& out)
         case 1:;  SNK_LEAVE_CHECK(18);
         }
                 SNK_GC();
-        _gen_self->n += 1;
+        _gen_self->n = py::counted(_gen_self->n, 1, "Box.n");
     }
     state = -1;
     return false;

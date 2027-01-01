@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module quick_loops_names;
@@ -15,7 +16,7 @@ import snakehead;
 namespace snk::quick_loops_names {
 
 namespace py = snakehead;
-using py::Int, py::Object;
+using py::Object;
 
 }  // namespace snk::quick_loops_names
 
@@ -40,14 +41,16 @@ inline py::array<double> xs = py::array<double>::of_object(nullptr);
 inline Held* h{};
 
 // L6: def scaled(xs: array[float], items_1_len: float, xs_len_1: float, n: int) -> None:
-void scaled(py::array<double> xs, double items_1_len, double xs_len_1, Int n);
+void scaled(py::array<double> xs, double items_1_len, double xs_len_1, std::int64_t n);
 
 // L11: def moved(xs: array[float], items_1_len: int, items_len_1: int, n: int) -> None:
-void moved(py::array<double> xs, Int items_1_len, Int items_len_1, Int n);
+void moved(py::array<double> xs, std::int64_t items_1_len, std::int64_t items_len_1,
+        std::int64_t n);
 
 // L16: def summed(xs: array[float], last_1_at: float, last_at_1: float, last_1: float, n: int) ->
 //         None:
-void summed(py::array<double> xs, double last_1_at, double last_at_1, double last_1, Int n);
+void summed(py::array<double> xs, double last_1_at, double last_at_1, double last_1,
+        std::int64_t n);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

@@ -37,9 +37,9 @@ str A::format_(str)
 }
 
 // L8: def __init__(self, n: int) -> None:
-SNK_SMALL void A::init_(Int n)
+SNK_SMALL void A::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L11: def __repr__(self) -> str:

@@ -21,21 +21,21 @@ f 41 45 17 __hash__
 66 12 return self.n == other
 70 13 if isinstance(other, float):
 72 14 return float(self.n) == other
-77 15 return NotImplemented
-f 49 78 7 __eq__
-81 21 v = V(1)
-100 23 v == 1,
-121 24 1 == v,
-130 25 v != 1,
-139 26 2 != v,
-148 27 v == 1.5,
-156 28 1.0 == v,
-164 29 v == True,
-172 30 True == v,
-180 31 v == "a",
-189 32 "a" == v,
-199 33 v != "a",
-209 34 v == None,
-217 22 print(
-f 82 221 1 <module>
-225 21 v = V(1)
+76 15 return NotImplemented
+f 49 77 7 __eq__
+80 21 v = V(1)
+99 23 v == 1,
+120 24 1 == v,
+129 25 v != 1,
+138 26 2 != v,
+147 27 v == 1.5,
+155 28 1.0 == v,
+163 29 v == True,
+171 30 True == v,
+179 31 v == "a",
+188 32 "a" == v,
+198 33 v != "a",
+208 34 v == None,
+216 22 print(
+f 81 220 1 <module>
+224 21 v = V(1)

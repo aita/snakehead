@@ -215,7 +215,7 @@ std::int64_t big_to_i64(bigint::word w)
 
 void counted_out(const char* field)
 {
-    fatal(Fatal::value, (std::string("the field ") + field + " only counts, and passed 62 bits (docs/differences.md)").c_str());
+    fatal(Fatal::value, (std::string(field) + " only counts, and passed 61 bits (docs/differences.md)").c_str());
 }
 
 bool big_to_float(bigint::word w, double& out)

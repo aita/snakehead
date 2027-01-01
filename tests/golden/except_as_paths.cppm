@@ -9,6 +9,7 @@
 // holds on after a with statement whose __exit__ swallows nothing.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module except_as_paths;
@@ -18,7 +19,7 @@ import snakehead;
 namespace snk::except_as_paths {
 
 namespace py = snakehead;
-using py::BaseException, py::Int, py::Object, py::list, py::str;
+using py::BaseException, py::Object, py::list, py::str;
 
 }  // namespace snk::except_as_paths
 
@@ -56,10 +57,10 @@ struct Swallow : Object {
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int v{};
+    std::int64_t v{};
 
     // L23: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(Int v);
+    SNK_SMALL void init_(std::int64_t v);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -68,10 +69,10 @@ struct Node : Object {
 void assigned_each_pass(list<str> words);
 
 // L37: def quiet(n: Node | None) -> int:
-Int quiet(Node* n);
+std::int64_t quiet(Node* n);
 
 // L43: def swallowed(n: Node | None) -> int:
-Int swallowed(Node* n);
+std::int64_t swallowed(Node* n);
 
 // except_as_paths.py's top, which the initialisation runs.
 void snk_h_top();

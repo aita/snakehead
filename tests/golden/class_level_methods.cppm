@@ -9,6 +9,7 @@
 // `cls`, on type(x) and through super(); overridden; inherited; as values; generators.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module class_level_methods;
@@ -70,10 +71,10 @@ struct Temperature : Object {
 struct Reading : Temperature {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int scale{};
+    std::int64_t scale{};
 
     // L43: def __init__(self, degrees: float, label: str = "r", scale: int = 2) -> None:
-    SNK_SMALL void init_(double degrees, str label = "r", Int scale = 2);
+    SNK_SMALL void init_(double degrees, str label = "r", std::int64_t scale = 2);
 
     // L48: def names(n: int, sep: str = ",") -> str:
     SNK_SMALL str names(Int n, str sep = ",") override;
@@ -93,10 +94,10 @@ struct Reading : Temperature {
 struct Strict : Temperature {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int extra{};
+    std::int64_t extra{};
 
     // L55: def __init__(self, degrees: float, label: str, extra: int) -> None:
-    SNK_SMALL void init_(double degrees, str label, Int extra);
+    SNK_SMALL void init_(double degrees, str label, std::int64_t extra);
 
     // L52: class Strict(Temperature):
     Temperature* snk_h_new_0_Temperature_1_label(double snk_h_maker_arg0,
@@ -267,7 +268,7 @@ struct Counter : Object {
 
     SNK_SMALL Int default_step();
 
-    SNK_SMALL static Iterator<Int>* upto(Int n);
+    SNK_SMALL static Iterator<Int>* upto(std::int64_t n);
 
     SNK_SMALL Iterator<str>* named(Int n);
 
@@ -376,7 +377,7 @@ struct Counter_named final : Generator<str, py::NoneType, py::NoneType> {
 };
 
 // L178: def apply(f: Callable[[int], int], n: int) -> int:
-SNK_SMALL Int apply(fn<Int(Int)> f, Int n);
+SNK_SMALL Int apply(fn<Int(Int)> f, std::int64_t n);
 
 // L182: def attempt(make: Callable[[], Temperature]) -> None:
 void attempt(fn<Temperature*()> make);

@@ -174,6 +174,10 @@ let generate ?program ?(loadable = false) ?(project = Semantic.Project.empty) ?(
   ignore (Opt.run p);
   Syntax.Timing.phase "field ranges" (fun () ->
       Semantic.Field_ranges.program ~unseen:(Semantic.Project.has_host project || project.register <> Reg_none) p);
+  (* (an index that is proven with what holds at the calls raises nothing: what may raise is found again) *)
+  if Syntax.Timing.phase "entry facts" (fun () -> Semantic.Entry_facts.program p) then
+    Syntax.Timing.phase "analyses" (fun () -> Semantic.Passes.analyse_again p);
+  Syntax.Timing.phase "field ranges" (fun () -> Semantic.Field_ranges.allocations p);
   if not modules then check_no_module_hosts project p else if not header_hosts || project.runner <> None || project.main <> None then check_header_hosts_in_modules p;
   let names = List.map (fun (m : Hir.module_) -> m.mod_name) p.modules in
   if not modules && List.mem (p.name ^ "_main") names then

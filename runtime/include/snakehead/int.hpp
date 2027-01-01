@@ -719,14 +719,27 @@ template <unsigned M> SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int mod(Int a, Int b)
 }
 }  // namespace own
 
+// The ends of what only counts: 61 bits, so that a little more or less, or a sum of two, is a small int with no test.
+inline constexpr std::int64_t counted_least = -(std::int64_t{1} << 61);
+inline constexpr std::int64_t counted_most = (std::int64_t{1} << 61) - 1;
+
 // n + by, a counter's next value: a field into which the program stores constants, and which it changes by constants
 // alone, is held as a small int without a proof that it stays one (docs/design/program-ranges.md), so the program stops
 // where it would not. By is a constant of the program, of at most 256.
 SNAKEHEAD_INLINE std::int64_t counted(std::int64_t n, std::int64_t by, const char* field)
 {
-    if (by >= 0 ? n > bigint::small_max - by : n < bigint::small_min - by) [[unlikely]]
+    if (by >= 0 ? n > counted_most - by : n < counted_least - by) [[unlikely]]
         detail::counted_out(field);
     return n + by;
+}
+
+// n, a step already made in 64 bits from a value that is a small int, where it goes to a parameter, a result or a field that
+// is held as one: tested at both ends
+SNAKEHEAD_INLINE std::int64_t counted_to(std::int64_t n, const char* place)
+{
+    if (n > counted_most || n < counted_least) [[unlikely]]
+        detail::counted_out(place);
+    return n;
 }
 
 // + - * of two machine integers whose result may leave 64 bits but not 128 (I2 proved that:

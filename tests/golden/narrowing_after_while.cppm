@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -52,11 +53,11 @@ export namespace snk::narrowing_after_while {
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     py::member<Node> next{};
 
     // L7: def __init__(self, n: int, next: "Node | None" = None) -> None:
-    SNK_SMALL void init_(Int n, Node* next = nullptr);
+    SNK_SMALL void init_(std::int64_t n, Node* next = nullptr);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -86,7 +87,7 @@ str last(std::variant<Int, str> v);
 str told(std::variant<Int, str> v);
 
 // L38: def first_big(n: Node | None) -> int:
-Int first_big(Node* n);
+std::int64_t first_big(Node* n);
 
 // L44: def length(n: Node | None) -> int:
 Int length(Node* n);

@@ -1266,7 +1266,7 @@ public:
         // such a loop runs on big integers throughout (a few values at most)
         const bool fast_step = step >= -(std::int64_t{1} << 61) && step <= (std::int64_t{1} << 61);
         if (!from.is_small() || !fast_step) {
-            slow_ = true;
+            past_ = Past::slow;
             nxt_ = from;
             return;
         }
@@ -1276,39 +1276,36 @@ public:
         else if (Up ? to.sign() > 0 : to.sign() < 0) {
             // the stop past the small range: the counter runs to its edge, more() goes on
             lim_ = Up ? bigint::small_max + 1 : bigint::small_min - 1;
-            pending_ = true;
+            past_ = Past::pending;
         }
         else
             lim_ = cur_;   // past it the other way: empty
     }
+    // (more() works on a copy and gives the value beside it: neither the loop nor the variable has its address taken, so both
+    // stay in registers over the calls of the body)
     SNAKEHEAD_INLINE bool next(Int& i)
     {
         if (Up ? cur_ < lim_ : cur_ > lim_) [[likely]] {
+            if (past_ == Past::slow)
+                snakehead::unreachable();   // (its counter is at the limit from then on: past_small() need not ask)
             i = Int::of_word(bigint::from_small(cur_));
             cur_ += step_;
             return true;
         }
-        return more(i);
-    }
-    SNAKEHEAD_COLD bool more(Int& i)
-    {
-        if (pending_) {
-            // the counter left the small range: the next value is cur_ (at most 2**62 + 2**61)
-            pending_ = false;
-            slow_ = true;
-            nxt_ = Int(cur_);
-        }
-        if (!slow_)
+        if (past_ == Past::none) [[likely]]
             return false;
-        if (Up ? nxt_ < stop_ : stop_ < nxt_) {
-            i = nxt_;
-            nxt_ = nxt_ + Int(step_);
-            return true;
-        }
-        slow_ = false;
-        return false;
+        const Step s = more(*this);
+        *this = s.at;
+        if (s.given)
+            i = s.value;
+        return s.given;
     }
-    SNAKEHEAD_INLINE bool past_small() const { return slow_; }
+    SNAKEHEAD_INLINE bool past_small() const { return past_ == Past::slow; }
+    // What a frame of the shadow stack keeps of the loop
+    struct Words {
+        Int next, stop;
+    };
+    SNAKEHEAD_INLINE Words words() const { return {nxt_, stop_}; }
     void trace_words(Tracer& t) const
     {
         trace(t, nxt_);
@@ -1316,10 +1313,48 @@ public:
     }
 
 private:
+    // none: the counter's end is the loop's. pending: the loop goes on past the small range. slow: it is there
+    enum class Past : unsigned char { none, pending, slow };
+    struct Step;
+    SNAKEHEAD_COLD static Step more(RangeLoop r)
+    {
+        if (r.past_ == Past::pending) {
+            // the counter left the small range: the next value is cur_ (at most 2**62 + 2**61)
+            r.past_ = Past::slow;
+            r.nxt_ = Int(r.cur_);
+        }
+        if (Up ? r.nxt_ < r.stop_ : r.stop_ < r.nxt_) {
+            const Int value = r.nxt_;
+            r.nxt_ = r.nxt_ + Int(r.step_);
+            return {r, value, true};
+        }
+        r.past_ = Past::none;
+        return {r, Int(), false};
+    }
     std::int64_t cur_ = 0, lim_ = 0, step_ = 1;
-    bool pending_ = false, slow_ = false;
+    Past past_ = Past::none;
     Int nxt_, stop_;
 };
+template <bool Up>
+struct RangeLoop<Up>::Step {
+    RangeLoop at;
+    Int value;
+    bool given;
+};
+namespace shadow {
+// A range() loop's slot: the ints that may be big, and not its counter, which moves
+template <bool Up>
+struct Slot<RangeLoop<Up>> {
+    typename RangeLoop<Up>::Words words{};
+    SNAKEHEAD_INLINE void set(const RangeLoop<Up>& r) noexcept { words = r.words(); }
+    SNAKEHEAD_INLINE void clear() noexcept { words = {}; }
+    SNAKEHEAD_INLINE void trace_slot(Tracer& t) const noexcept
+    {
+        trace(t, words.next);
+        trace(t, words.stop);
+    }
+};
+}  // namespace shadow
 template <bool Up>
 SNAKEHEAD_INLINE void trace(Tracer& t, const RangeLoop<Up>& r) { r.trace_words(t); }
 

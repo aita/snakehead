@@ -36,12 +36,12 @@ str Animal::sound()
 }
 
 // L16: def __init__(self, name: str, tricks: int) -> None:
-SNK_SMALL void Dog::init_(str name, Int tricks)
+SNK_SMALL void Dog::init_(str name, std::int64_t tricks)
 {
     SNK_DEF("__init__", 16, void);
 
     Animal::init_(name);
-    this->tricks = py::stored<Int>(this, tricks);
+    this->tricks = tricks;
 }
 
 // L20: def sound(self) -> str:
@@ -111,7 +111,7 @@ str Spot::repr_() const
 }
 
 // L46: def tricks_of(a: Animal) -> int:
-SNK_SMALL Int tricks_of(Animal* a)
+SNK_SMALL std::int64_t tricks_of(Animal* a)
 {
     if (py::is<Dog>(a)) {
         return static_cast<Dog*>(a)->tricks;

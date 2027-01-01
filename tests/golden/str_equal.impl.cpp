@@ -74,13 +74,13 @@ SNK_SMALL list<bool> optionals(Optional<str> x, Optional<str> y)
 }
 
 // L26: def text(n: int) -> str:
-SNK_SMALL str text(Int n)
+SNK_SMALL str text(std::int64_t n)
 {
-    SNK_DEF("text", 26, str);  SNK_ROOTS(n, (str) value_1);
+    SNK_DEF("text", 26, str);  SNK_ROOTS((str) value_1);
 
-    py::print("text", n);  SNK_CHECK_GC(27);
+    py::print("text", n);  SNK_GC();
     // L28: return "a" * n
-    str value_1 = str("a") * n;  SNK_KEEP(value_1); SNK_DROP(n); SNK_CHECK_GC(28);
+    str value_1 = str("a") * n;  SNK_KEEP(value_1); SNK_CHECK_GC(28);
     return value_1;
 }
 

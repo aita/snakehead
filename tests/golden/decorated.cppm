@@ -7,6 +7,7 @@
 // Functions and a class decorated by another module's decorators, and a function decorated there.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module decorated;
@@ -26,7 +27,7 @@ struct K;
 
 // L21: @twice def local(x: int) -> int:
 struct _decorated_local_closure_0 {
-    Int k;
+    std::int64_t k;
     Int operator()(Int x);
     void trace_fields(py::Tracer& t) const;
 };
@@ -37,7 +38,7 @@ struct K : Object {
     static const py::Descriptor descriptor;
 
     // L20: def m(self, k: int) -> int:
-    Int m(Int k);
+    Int m(std::int64_t k);
 
     void trace_fields(py::Tracer&) const;
 };

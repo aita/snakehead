@@ -7,6 +7,7 @@
 // A class with decorated methods, for a class of the same name elsewhere.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module methlib;
@@ -34,10 +35,10 @@ struct C : Object {
     virtual Int m(Int x);
 
     // L19: @log def n(self, x: int) -> int:
-    SNK_SMALL Int _decorated_methlib_1_C_n(Int x);
+    SNK_SMALL Int _decorated_methlib_1_C_n(std::int64_t x);
 
     // L19: log def n(self, x: int) -> int:
-    SNK_SMALL Int n(Int x);
+    SNK_SMALL Int n(std::int64_t x);
 
     void trace_fields(py::Tracer&) const;
 };

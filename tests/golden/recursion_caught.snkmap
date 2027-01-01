@@ -18,10 +18,10 @@ f 38 45 32 walk
 50 113 self.n = n
 54 115 def __repr__(self) -> str:
 60 116 return "Deep" + str(down(0) if self.n == 2 else self.n)
-f 55 69 115 __repr__
-72 118 def __eq__(self, other: object) -> bool:
+f 55 70 115 __repr__
+73 118 def __eq__(self, other: object) -> bool:
 78 119 return isinstance(other, Deep) and down(0) == other.n
-f 73 80 118 __eq__
+f 74 80 118 __eq__
 83 121 def __hash__(self) -> int:
 85 122 return 7
 102 86 yield n

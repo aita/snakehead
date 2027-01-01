@@ -27,10 +27,9 @@ using py::Exception, py::Int, py::Optional, py::OverflowError, py::TypeError, py
 constexpr const char* snk_file_ = "std_datetime.py";
 
 // L8: def __init__(self, minutes: int, name: str) -> None:
-SNK_SMALL void Fixed::init_(Int minutes, str name)
+SNK_SMALL void Fixed::init_(std::int64_t minutes, str name)
 {
-    SNK_DEF("__init__", 8, void);
-    SNK_ROOTS(this, minutes, name, (::snk::datetime::timedelta*) timedelta_1);
+    SNK_DEF("__init__", 8, void);  SNK_ROOTS(this, name, (::snk::datetime::timedelta*) timedelta_1);
 
     // L9: self._offset = timedelta(minutes=minutes)
     ::snk::datetime::timedelta* timedelta_1 =
@@ -42,7 +41,7 @@ SNK_SMALL void Fixed::init_(Int minutes, str name)
             std::variant<double, Int>{std::in_place_index<1>, minutes},
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0});
-            SNK_KEEP(timedelta_1); SNK_DROP(minutes); SNK_CHECK_GC(9);
+            SNK_KEEP(timedelta_1); SNK_CHECK_GC(9);
     this->_offset = timedelta_1;
     this->_label = py::stored<str>(this, name);
 }

@@ -306,8 +306,8 @@ l 181 182
 file contextlib.impl.cpp ../../stdlib/contextlib.py
 file threads_globals.cppm threads_globals.py
 0 80 main()
-30 7 class Box:
-58 44 @contextmanager
+31 7 class Box:
+59 44 @contextmanager
 file threads_globals.impl.cpp threads_globals.py
 0 80 main()
 29 8 def __init__(self, n: int) -> None:

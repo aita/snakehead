@@ -998,7 +998,7 @@ SNK_SMALL Int larger(Int a, Int b)
 }
 
 // L76: def range_list(n: int) -> list[int]:
-list<Int> range_list(Int n)
+list<Int> range_list(std::int64_t n)
 {
     SNK_DEF("range_list", 76, list<Int>);
 

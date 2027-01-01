@@ -7,6 +7,7 @@
 // A function with more locals that hold references than clang nests expressions (256).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module many_locals;
@@ -21,354 +22,353 @@ using py::Int, py::list, py::str;
 constexpr const char* snk_file_ = "many_locals.py";
 
 // L4: def many(n: int) -> list[str]:
-list<str> many(Int n)
+list<str> many(std::int64_t n)
 {
     SNK_LARGE_FRAME(409376, list<str>);
     SNK_DEF("many", 4, list<str>);
-    SNK_ROOTS_GROUPS((n, (str) s0, (str) s1, (str) s2, (str) s3, (str) s4, (str) s5, (str) s6,
+    SNK_ROOTS_GROUPS(((str) s0, (str) s1, (str) s2, (str) s3, (str) s4, (str) s5, (str) s6,
             (str) s7, (str) s8, (str) s9, (str) s10, (str) s11, (str) s12, (str) s13, (str) s14,
             (str) s15, (str) s16, (str) s17, (str) s18, (str) s19, (str) s20, (str) s21, (str) s22,
             (str) s23, (str) s24, (str) s25, (str) s26, (str) s27, (str) s28, (str) s29, (str) s30,
             (str) s31, (str) s32, (str) s33, (str) s34, (str) s35, (str) s36, (str) s37, (str) s38,
             (str) s39, (str) s40, (str) s41, (str) s42, (str) s43, (str) s44, (str) s45, (str) s46,
             (str) s47, (str) s48, (str) s49, (str) s50, (str) s51, (str) s52, (str) s53, (str) s54,
-            (str) s55, (str) s56, (str) s57, (str) s58, (str) s59, (str) s60, (str) s61, (str) s62),
-            ((str) s63, (str) s64, (str) s65, (str) s66, (str) s67, (str) s68, (str) s69, (str) s70,
-            (str) s71, (str) s72, (str) s73, (str) s74, (str) s75, (str) s76, (str) s77, (str) s78,
-            (str) s79, (str) s80, (str) s81, (str) s82, (str) s83, (str) s84, (str) s85, (str) s86,
-            (str) s87, (str) s88, (str) s89, (str) s90, (str) s91, (str) s92, (str) s93, (str) s94,
-            (str) s95, (str) s96, (str) s97, (str) s98, (str) s99, (str) s100, (str) s101,
-            (str) s102, (str) s103, (str) s104, (str) s105, (str) s106, (str) s107, (str) s108,
-            (str) s109, (str) s110, (str) s111, (str) s112, (str) s113, (str) s114, (str) s115,
-            (str) s116, (str) s117, (str) s118, (str) s119, (str) s120, (str) s121, (str) s122,
-            (str) s123, (str) s124, (str) s125, (str) s126),
-            ((str) s127, (str) s128, (str) s129, (str) s130, (str) s131, (str) s132, (str) s133,
-            (str) s134, (str) s135, (str) s136, (str) s137, (str) s138, (str) s139, (str) s140,
-            (str) s141, (str) s142, (str) s143, (str) s144, (str) s145, (str) s146, (str) s147,
-            (str) s148, (str) s149, (str) s150, (str) s151, (str) s152, (str) s153, (str) s154,
-            (str) s155, (str) s156, (str) s157, (str) s158, (str) s159, (str) s160, (str) s161,
-            (str) s162, (str) s163, (str) s164, (str) s165, (str) s166, (str) s167, (str) s168,
-            (str) s169, (str) s170, (str) s171, (str) s172, (str) s173, (str) s174, (str) s175,
-            (str) s176, (str) s177, (str) s178, (str) s179, (str) s180, (str) s181, (str) s182,
-            (str) s183, (str) s184, (str) s185, (str) s186, (str) s187, (str) s188, (str) s189,
-            (str) s190), ((str) s191, (str) s192, (str) s193, (str) s194, (str) s195, (str) s196,
-            (str) s197, (str) s198, (str) s199, (str) s200, (str) s201, (str) s202, (str) s203,
-            (str) s204, (str) s205, (str) s206, (str) s207, (str) s208, (str) s209, (str) s210,
-            (str) s211, (str) s212, (str) s213, (str) s214, (str) s215, (str) s216, (str) s217,
-            (str) s218, (str) s219, (str) s220, (str) s221, (str) s222, (str) s223, (str) s224,
-            (str) s225, (str) s226, (str) s227, (str) s228, (str) s229, (str) s230, (str) s231,
-            (str) s232, (str) s233, (str) s234, (str) s235, (str) s236, (str) s237, (str) s238,
-            (str) s239, (str) s240, (str) s241, (str) s242, (str) s243, (str) s244, (str) s245,
-            (str) s246, (str) s247, (str) s248, (str) s249, (str) s250, (str) s251, (str) s252,
-            (str) s253, (str) s254), ((str) s255, (str) s256, (str) s257, (str) s258, (str) s259,
-            (str) s260, (str) s261, (str) s262, (str) s263, (str) s264, (str) s265, (str) s266,
-            (str) s267, (str) s268, (str) s269, (str) s270, (str) s271, (str) s272, (str) s273,
-            (str) s274, (str) s275, (str) s276, (str) s277, (str) s278, (str) s279, (str) s280,
-            (str) s281, (str) s282, (str) s283, (str) s284, (str) s285, (str) s286, (str) s287,
-            (str) s288, (str) s289, (str) s290, (str) s291, (str) s292, (str) s293, (str) s294,
-            (str) s295, (str) s296, (str) s297, (str) s298, (str) s299, (list<str>) big,
-            (list<str>) tmp_1));
+            (str) s55, (str) s56, (str) s57, (str) s58, (str) s59, (str) s60, (str) s61, (str) s62,
+            (str) s63), ((str) s64, (str) s65, (str) s66, (str) s67, (str) s68, (str) s69,
+            (str) s70, (str) s71, (str) s72, (str) s73, (str) s74, (str) s75, (str) s76, (str) s77,
+            (str) s78, (str) s79, (str) s80, (str) s81, (str) s82, (str) s83, (str) s84, (str) s85,
+            (str) s86, (str) s87, (str) s88, (str) s89, (str) s90, (str) s91, (str) s92, (str) s93,
+            (str) s94, (str) s95, (str) s96, (str) s97, (str) s98, (str) s99, (str) s100,
+            (str) s101, (str) s102, (str) s103, (str) s104, (str) s105, (str) s106, (str) s107,
+            (str) s108, (str) s109, (str) s110, (str) s111, (str) s112, (str) s113, (str) s114,
+            (str) s115, (str) s116, (str) s117, (str) s118, (str) s119, (str) s120, (str) s121,
+            (str) s122, (str) s123, (str) s124, (str) s125, (str) s126, (str) s127),
+            ((str) s128, (str) s129, (str) s130, (str) s131, (str) s132, (str) s133, (str) s134,
+            (str) s135, (str) s136, (str) s137, (str) s138, (str) s139, (str) s140, (str) s141,
+            (str) s142, (str) s143, (str) s144, (str) s145, (str) s146, (str) s147, (str) s148,
+            (str) s149, (str) s150, (str) s151, (str) s152, (str) s153, (str) s154, (str) s155,
+            (str) s156, (str) s157, (str) s158, (str) s159, (str) s160, (str) s161, (str) s162,
+            (str) s163, (str) s164, (str) s165, (str) s166, (str) s167, (str) s168, (str) s169,
+            (str) s170, (str) s171, (str) s172, (str) s173, (str) s174, (str) s175, (str) s176,
+            (str) s177, (str) s178, (str) s179, (str) s180, (str) s181, (str) s182, (str) s183,
+            (str) s184, (str) s185, (str) s186, (str) s187, (str) s188, (str) s189, (str) s190,
+            (str) s191), ((str) s192, (str) s193, (str) s194, (str) s195, (str) s196, (str) s197,
+            (str) s198, (str) s199, (str) s200, (str) s201, (str) s202, (str) s203, (str) s204,
+            (str) s205, (str) s206, (str) s207, (str) s208, (str) s209, (str) s210, (str) s211,
+            (str) s212, (str) s213, (str) s214, (str) s215, (str) s216, (str) s217, (str) s218,
+            (str) s219, (str) s220, (str) s221, (str) s222, (str) s223, (str) s224, (str) s225,
+            (str) s226, (str) s227, (str) s228, (str) s229, (str) s230, (str) s231, (str) s232,
+            (str) s233, (str) s234, (str) s235, (str) s236, (str) s237, (str) s238, (str) s239,
+            (str) s240, (str) s241, (str) s242, (str) s243, (str) s244, (str) s245, (str) s246,
+            (str) s247, (str) s248, (str) s249, (str) s250, (str) s251, (str) s252, (str) s253,
+            (str) s254, (str) s255), ((str) s256, (str) s257, (str) s258, (str) s259, (str) s260,
+            (str) s261, (str) s262, (str) s263, (str) s264, (str) s265, (str) s266, (str) s267,
+            (str) s268, (str) s269, (str) s270, (str) s271, (str) s272, (str) s273, (str) s274,
+            (str) s275, (str) s276, (str) s277, (str) s278, (str) s279, (str) s280, (str) s281,
+            (str) s282, (str) s283, (str) s284, (str) s285, (str) s286, (str) s287, (str) s288,
+            (str) s289, (str) s290, (str) s291, (str) s292, (str) s293, (str) s294, (str) s295,
+            (str) s296, (str) s297, (str) s298, (str) s299, (list<str>) big, (list<str>) tmp_1));
 
-    str s0 = py::to_str(n + 0);  SNK_KEEP(s0); SNK_CHECK_GC(5);
-    str s1 = py::to_str(n + 1);  SNK_KEEP(s1); SNK_CHECK_GC(6);
-    str s2 = py::to_str(n + 2);  SNK_KEEP(s2); SNK_CHECK_GC(7);
-    str s3 = py::to_str(n + 3);  SNK_KEEP(s3); SNK_CHECK_GC(8);
-    str s4 = py::to_str(n + 4);  SNK_KEEP(s4); SNK_CHECK_GC(9);
-    str s5 = py::to_str(n + 5);  SNK_KEEP(s5); SNK_CHECK_GC(10);
-    str s6 = py::to_str(n + 6);  SNK_KEEP(s6); SNK_CHECK_GC(11);
-    str s7 = py::to_str(n + 7);  SNK_KEEP(s7); SNK_CHECK_GC(12);
-    str s8 = py::to_str(n + 8);  SNK_KEEP(s8); SNK_CHECK_GC(13);
-    str s9 = py::to_str(n + 9);  SNK_KEEP(s9); SNK_CHECK_GC(14);
-    str s10 = py::to_str(n + 10);  SNK_KEEP(s10); SNK_CHECK_GC(15);
-    str s11 = py::to_str(n + 11);  SNK_KEEP(s11); SNK_CHECK_GC(16);
-    str s12 = py::to_str(n + 12);  SNK_KEEP(s12); SNK_CHECK_GC(17);
-    str s13 = py::to_str(n + 13);  SNK_KEEP(s13); SNK_CHECK_GC(18);
-    str s14 = py::to_str(n + 14);  SNK_KEEP(s14); SNK_CHECK_GC(19);
-    str s15 = py::to_str(n + 15);  SNK_KEEP(s15); SNK_CHECK_GC(20);
-    str s16 = py::to_str(n + 16);  SNK_KEEP(s16); SNK_CHECK_GC(21);
-    str s17 = py::to_str(n + 17);  SNK_KEEP(s17); SNK_CHECK_GC(22);
-    str s18 = py::to_str(n + 18);  SNK_KEEP(s18); SNK_CHECK_GC(23);
-    str s19 = py::to_str(n + 19);  SNK_KEEP(s19); SNK_CHECK_GC(24);
-    str s20 = py::to_str(n + 20);  SNK_KEEP(s20); SNK_CHECK_GC(25);
-    str s21 = py::to_str(n + 21);  SNK_KEEP(s21); SNK_CHECK_GC(26);
-    str s22 = py::to_str(n + 22);  SNK_KEEP(s22); SNK_CHECK_GC(27);
-    str s23 = py::to_str(n + 23);  SNK_KEEP(s23); SNK_CHECK_GC(28);
-    str s24 = py::to_str(n + 24);  SNK_KEEP(s24); SNK_CHECK_GC(29);
-    str s25 = py::to_str(n + 25);  SNK_KEEP(s25); SNK_CHECK_GC(30);
-    str s26 = py::to_str(n + 26);  SNK_KEEP(s26); SNK_CHECK_GC(31);
-    str s27 = py::to_str(n + 27);  SNK_KEEP(s27); SNK_CHECK_GC(32);
-    str s28 = py::to_str(n + 28);  SNK_KEEP(s28); SNK_CHECK_GC(33);
-    str s29 = py::to_str(n + 29);  SNK_KEEP(s29); SNK_CHECK_GC(34);
-    str s30 = py::to_str(n + 30);  SNK_KEEP(s30); SNK_CHECK_GC(35);
-    str s31 = py::to_str(n + 31);  SNK_KEEP(s31); SNK_CHECK_GC(36);
-    str s32 = py::to_str(n + 32);  SNK_KEEP(s32); SNK_CHECK_GC(37);
-    str s33 = py::to_str(n + 33);  SNK_KEEP(s33); SNK_CHECK_GC(38);
-    str s34 = py::to_str(n + 34);  SNK_KEEP(s34); SNK_CHECK_GC(39);
-    str s35 = py::to_str(n + 35);  SNK_KEEP(s35); SNK_CHECK_GC(40);
-    str s36 = py::to_str(n + 36);  SNK_KEEP(s36); SNK_CHECK_GC(41);
-    str s37 = py::to_str(n + 37);  SNK_KEEP(s37); SNK_CHECK_GC(42);
-    str s38 = py::to_str(n + 38);  SNK_KEEP(s38); SNK_CHECK_GC(43);
-    str s39 = py::to_str(n + 39);  SNK_KEEP(s39); SNK_CHECK_GC(44);
-    str s40 = py::to_str(n + 40);  SNK_KEEP(s40); SNK_CHECK_GC(45);
-    str s41 = py::to_str(n + 41);  SNK_KEEP(s41); SNK_CHECK_GC(46);
-    str s42 = py::to_str(n + 42);  SNK_KEEP(s42); SNK_CHECK_GC(47);
-    str s43 = py::to_str(n + 43);  SNK_KEEP(s43); SNK_CHECK_GC(48);
-    str s44 = py::to_str(n + 44);  SNK_KEEP(s44); SNK_CHECK_GC(49);
-    str s45 = py::to_str(n + 45);  SNK_KEEP(s45); SNK_CHECK_GC(50);
-    str s46 = py::to_str(n + 46);  SNK_KEEP(s46); SNK_CHECK_GC(51);
-    str s47 = py::to_str(n + 47);  SNK_KEEP(s47); SNK_CHECK_GC(52);
-    str s48 = py::to_str(n + 48);  SNK_KEEP(s48); SNK_CHECK_GC(53);
-    str s49 = py::to_str(n + 49);  SNK_KEEP(s49); SNK_CHECK_GC(54);
-    str s50 = py::to_str(n + 50);  SNK_KEEP(s50); SNK_CHECK_GC(55);
-    str s51 = py::to_str(n + 51);  SNK_KEEP(s51); SNK_CHECK_GC(56);
-    str s52 = py::to_str(n + 52);  SNK_KEEP(s52); SNK_CHECK_GC(57);
-    str s53 = py::to_str(n + 53);  SNK_KEEP(s53); SNK_CHECK_GC(58);
-    str s54 = py::to_str(n + 54);  SNK_KEEP(s54); SNK_CHECK_GC(59);
-    str s55 = py::to_str(n + 55);  SNK_KEEP(s55); SNK_CHECK_GC(60);
-    str s56 = py::to_str(n + 56);  SNK_KEEP(s56); SNK_CHECK_GC(61);
-    str s57 = py::to_str(n + 57);  SNK_KEEP(s57); SNK_CHECK_GC(62);
-    str s58 = py::to_str(n + 58);  SNK_KEEP(s58); SNK_CHECK_GC(63);
-    str s59 = py::to_str(n + 59);  SNK_KEEP(s59); SNK_CHECK_GC(64);
-    str s60 = py::to_str(n + 60);  SNK_KEEP(s60); SNK_CHECK_GC(65);
-    str s61 = py::to_str(n + 61);  SNK_KEEP(s61); SNK_CHECK_GC(66);
-    str s62 = py::to_str(n + 62);  SNK_KEEP(s62); SNK_CHECK_GC(67);
-    str s63 = py::to_str(n + 63);  SNK_KEEP(s63); SNK_CHECK_GC(68);
-    str s64 = py::to_str(n + 64);  SNK_KEEP(s64); SNK_CHECK_GC(69);
-    str s65 = py::to_str(n + 65);  SNK_KEEP(s65); SNK_CHECK_GC(70);
-    str s66 = py::to_str(n + 66);  SNK_KEEP(s66); SNK_CHECK_GC(71);
-    str s67 = py::to_str(n + 67);  SNK_KEEP(s67); SNK_CHECK_GC(72);
-    str s68 = py::to_str(n + 68);  SNK_KEEP(s68); SNK_CHECK_GC(73);
-    str s69 = py::to_str(n + 69);  SNK_KEEP(s69); SNK_CHECK_GC(74);
-    str s70 = py::to_str(n + 70);  SNK_KEEP(s70); SNK_CHECK_GC(75);
-    str s71 = py::to_str(n + 71);  SNK_KEEP(s71); SNK_CHECK_GC(76);
-    str s72 = py::to_str(n + 72);  SNK_KEEP(s72); SNK_CHECK_GC(77);
-    str s73 = py::to_str(n + 73);  SNK_KEEP(s73); SNK_CHECK_GC(78);
-    str s74 = py::to_str(n + 74);  SNK_KEEP(s74); SNK_CHECK_GC(79);
-    str s75 = py::to_str(n + 75);  SNK_KEEP(s75); SNK_CHECK_GC(80);
-    str s76 = py::to_str(n + 76);  SNK_KEEP(s76); SNK_CHECK_GC(81);
-    str s77 = py::to_str(n + 77);  SNK_KEEP(s77); SNK_CHECK_GC(82);
-    str s78 = py::to_str(n + 78);  SNK_KEEP(s78); SNK_CHECK_GC(83);
-    str s79 = py::to_str(n + 79);  SNK_KEEP(s79); SNK_CHECK_GC(84);
-    str s80 = py::to_str(n + 80);  SNK_KEEP(s80); SNK_CHECK_GC(85);
-    str s81 = py::to_str(n + 81);  SNK_KEEP(s81); SNK_CHECK_GC(86);
-    str s82 = py::to_str(n + 82);  SNK_KEEP(s82); SNK_CHECK_GC(87);
-    str s83 = py::to_str(n + 83);  SNK_KEEP(s83); SNK_CHECK_GC(88);
-    str s84 = py::to_str(n + 84);  SNK_KEEP(s84); SNK_CHECK_GC(89);
-    str s85 = py::to_str(n + 85);  SNK_KEEP(s85); SNK_CHECK_GC(90);
-    str s86 = py::to_str(n + 86);  SNK_KEEP(s86); SNK_CHECK_GC(91);
-    str s87 = py::to_str(n + 87);  SNK_KEEP(s87); SNK_CHECK_GC(92);
-    str s88 = py::to_str(n + 88);  SNK_KEEP(s88); SNK_CHECK_GC(93);
-    str s89 = py::to_str(n + 89);  SNK_KEEP(s89); SNK_CHECK_GC(94);
-    str s90 = py::to_str(n + 90);  SNK_KEEP(s90); SNK_CHECK_GC(95);
-    str s91 = py::to_str(n + 91);  SNK_KEEP(s91); SNK_CHECK_GC(96);
-    str s92 = py::to_str(n + 92);  SNK_KEEP(s92); SNK_CHECK_GC(97);
-    str s93 = py::to_str(n + 93);  SNK_KEEP(s93); SNK_CHECK_GC(98);
-    str s94 = py::to_str(n + 94);  SNK_KEEP(s94); SNK_CHECK_GC(99);
-    str s95 = py::to_str(n + 95);  SNK_KEEP(s95); SNK_CHECK_GC(100);
-    str s96 = py::to_str(n + 96);  SNK_KEEP(s96); SNK_CHECK_GC(101);
-    str s97 = py::to_str(n + 97);  SNK_KEEP(s97); SNK_CHECK_GC(102);
-    str s98 = py::to_str(n + 98);  SNK_KEEP(s98); SNK_CHECK_GC(103);
-    str s99 = py::to_str(n + 99);  SNK_KEEP(s99); SNK_CHECK_GC(104);
-    str s100 = py::to_str(n + 100);  SNK_KEEP(s100); SNK_CHECK_GC(105);
-    str s101 = py::to_str(n + 101);  SNK_KEEP(s101); SNK_CHECK_GC(106);
-    str s102 = py::to_str(n + 102);  SNK_KEEP(s102); SNK_CHECK_GC(107);
-    str s103 = py::to_str(n + 103);  SNK_KEEP(s103); SNK_CHECK_GC(108);
-    str s104 = py::to_str(n + 104);  SNK_KEEP(s104); SNK_CHECK_GC(109);
-    str s105 = py::to_str(n + 105);  SNK_KEEP(s105); SNK_CHECK_GC(110);
-    str s106 = py::to_str(n + 106);  SNK_KEEP(s106); SNK_CHECK_GC(111);
-    str s107 = py::to_str(n + 107);  SNK_KEEP(s107); SNK_CHECK_GC(112);
-    str s108 = py::to_str(n + 108);  SNK_KEEP(s108); SNK_CHECK_GC(113);
-    str s109 = py::to_str(n + 109);  SNK_KEEP(s109); SNK_CHECK_GC(114);
-    str s110 = py::to_str(n + 110);  SNK_KEEP(s110); SNK_CHECK_GC(115);
-    str s111 = py::to_str(n + 111);  SNK_KEEP(s111); SNK_CHECK_GC(116);
-    str s112 = py::to_str(n + 112);  SNK_KEEP(s112); SNK_CHECK_GC(117);
-    str s113 = py::to_str(n + 113);  SNK_KEEP(s113); SNK_CHECK_GC(118);
-    str s114 = py::to_str(n + 114);  SNK_KEEP(s114); SNK_CHECK_GC(119);
-    str s115 = py::to_str(n + 115);  SNK_KEEP(s115); SNK_CHECK_GC(120);
-    str s116 = py::to_str(n + 116);  SNK_KEEP(s116); SNK_CHECK_GC(121);
-    str s117 = py::to_str(n + 117);  SNK_KEEP(s117); SNK_CHECK_GC(122);
-    str s118 = py::to_str(n + 118);  SNK_KEEP(s118); SNK_CHECK_GC(123);
-    str s119 = py::to_str(n + 119);  SNK_KEEP(s119); SNK_CHECK_GC(124);
-    str s120 = py::to_str(n + 120);  SNK_KEEP(s120); SNK_CHECK_GC(125);
-    str s121 = py::to_str(n + 121);  SNK_KEEP(s121); SNK_CHECK_GC(126);
-    str s122 = py::to_str(n + 122);  SNK_KEEP(s122); SNK_CHECK_GC(127);
-    str s123 = py::to_str(n + 123);  SNK_KEEP(s123); SNK_CHECK_GC(128);
-    str s124 = py::to_str(n + 124);  SNK_KEEP(s124); SNK_CHECK_GC(129);
-    str s125 = py::to_str(n + 125);  SNK_KEEP(s125); SNK_CHECK_GC(130);
-    str s126 = py::to_str(n + 126);  SNK_KEEP(s126); SNK_CHECK_GC(131);
-    str s127 = py::to_str(n + 127);  SNK_KEEP(s127); SNK_CHECK_GC(132);
-    str s128 = py::to_str(n + 128);  SNK_KEEP(s128); SNK_CHECK_GC(133);
-    str s129 = py::to_str(n + 129);  SNK_KEEP(s129); SNK_CHECK_GC(134);
-    str s130 = py::to_str(n + 130);  SNK_KEEP(s130); SNK_CHECK_GC(135);
-    str s131 = py::to_str(n + 131);  SNK_KEEP(s131); SNK_CHECK_GC(136);
-    str s132 = py::to_str(n + 132);  SNK_KEEP(s132); SNK_CHECK_GC(137);
-    str s133 = py::to_str(n + 133);  SNK_KEEP(s133); SNK_CHECK_GC(138);
-    str s134 = py::to_str(n + 134);  SNK_KEEP(s134); SNK_CHECK_GC(139);
-    str s135 = py::to_str(n + 135);  SNK_KEEP(s135); SNK_CHECK_GC(140);
-    str s136 = py::to_str(n + 136);  SNK_KEEP(s136); SNK_CHECK_GC(141);
-    str s137 = py::to_str(n + 137);  SNK_KEEP(s137); SNK_CHECK_GC(142);
-    str s138 = py::to_str(n + 138);  SNK_KEEP(s138); SNK_CHECK_GC(143);
-    str s139 = py::to_str(n + 139);  SNK_KEEP(s139); SNK_CHECK_GC(144);
-    str s140 = py::to_str(n + 140);  SNK_KEEP(s140); SNK_CHECK_GC(145);
-    str s141 = py::to_str(n + 141);  SNK_KEEP(s141); SNK_CHECK_GC(146);
-    str s142 = py::to_str(n + 142);  SNK_KEEP(s142); SNK_CHECK_GC(147);
-    str s143 = py::to_str(n + 143);  SNK_KEEP(s143); SNK_CHECK_GC(148);
-    str s144 = py::to_str(n + 144);  SNK_KEEP(s144); SNK_CHECK_GC(149);
-    str s145 = py::to_str(n + 145);  SNK_KEEP(s145); SNK_CHECK_GC(150);
-    str s146 = py::to_str(n + 146);  SNK_KEEP(s146); SNK_CHECK_GC(151);
-    str s147 = py::to_str(n + 147);  SNK_KEEP(s147); SNK_CHECK_GC(152);
-    str s148 = py::to_str(n + 148);  SNK_KEEP(s148); SNK_CHECK_GC(153);
-    str s149 = py::to_str(n + 149);  SNK_KEEP(s149); SNK_CHECK_GC(154);
-    str s150 = py::to_str(n + 150);  SNK_KEEP(s150); SNK_CHECK_GC(155);
-    str s151 = py::to_str(n + 151);  SNK_KEEP(s151); SNK_CHECK_GC(156);
-    str s152 = py::to_str(n + 152);  SNK_KEEP(s152); SNK_CHECK_GC(157);
-    str s153 = py::to_str(n + 153);  SNK_KEEP(s153); SNK_CHECK_GC(158);
-    str s154 = py::to_str(n + 154);  SNK_KEEP(s154); SNK_CHECK_GC(159);
-    str s155 = py::to_str(n + 155);  SNK_KEEP(s155); SNK_CHECK_GC(160);
-    str s156 = py::to_str(n + 156);  SNK_KEEP(s156); SNK_CHECK_GC(161);
-    str s157 = py::to_str(n + 157);  SNK_KEEP(s157); SNK_CHECK_GC(162);
-    str s158 = py::to_str(n + 158);  SNK_KEEP(s158); SNK_CHECK_GC(163);
-    str s159 = py::to_str(n + 159);  SNK_KEEP(s159); SNK_CHECK_GC(164);
-    str s160 = py::to_str(n + 160);  SNK_KEEP(s160); SNK_CHECK_GC(165);
-    str s161 = py::to_str(n + 161);  SNK_KEEP(s161); SNK_CHECK_GC(166);
-    str s162 = py::to_str(n + 162);  SNK_KEEP(s162); SNK_CHECK_GC(167);
-    str s163 = py::to_str(n + 163);  SNK_KEEP(s163); SNK_CHECK_GC(168);
-    str s164 = py::to_str(n + 164);  SNK_KEEP(s164); SNK_CHECK_GC(169);
-    str s165 = py::to_str(n + 165);  SNK_KEEP(s165); SNK_CHECK_GC(170);
-    str s166 = py::to_str(n + 166);  SNK_KEEP(s166); SNK_CHECK_GC(171);
-    str s167 = py::to_str(n + 167);  SNK_KEEP(s167); SNK_CHECK_GC(172);
-    str s168 = py::to_str(n + 168);  SNK_KEEP(s168); SNK_CHECK_GC(173);
-    str s169 = py::to_str(n + 169);  SNK_KEEP(s169); SNK_CHECK_GC(174);
-    str s170 = py::to_str(n + 170);  SNK_KEEP(s170); SNK_CHECK_GC(175);
-    str s171 = py::to_str(n + 171);  SNK_KEEP(s171); SNK_CHECK_GC(176);
-    str s172 = py::to_str(n + 172);  SNK_KEEP(s172); SNK_CHECK_GC(177);
-    str s173 = py::to_str(n + 173);  SNK_KEEP(s173); SNK_CHECK_GC(178);
-    str s174 = py::to_str(n + 174);  SNK_KEEP(s174); SNK_CHECK_GC(179);
-    str s175 = py::to_str(n + 175);  SNK_KEEP(s175); SNK_CHECK_GC(180);
-    str s176 = py::to_str(n + 176);  SNK_KEEP(s176); SNK_CHECK_GC(181);
-    str s177 = py::to_str(n + 177);  SNK_KEEP(s177); SNK_CHECK_GC(182);
-    str s178 = py::to_str(n + 178);  SNK_KEEP(s178); SNK_CHECK_GC(183);
-    str s179 = py::to_str(n + 179);  SNK_KEEP(s179); SNK_CHECK_GC(184);
-    str s180 = py::to_str(n + 180);  SNK_KEEP(s180); SNK_CHECK_GC(185);
-    str s181 = py::to_str(n + 181);  SNK_KEEP(s181); SNK_CHECK_GC(186);
-    str s182 = py::to_str(n + 182);  SNK_KEEP(s182); SNK_CHECK_GC(187);
-    str s183 = py::to_str(n + 183);  SNK_KEEP(s183); SNK_CHECK_GC(188);
-    str s184 = py::to_str(n + 184);  SNK_KEEP(s184); SNK_CHECK_GC(189);
-    str s185 = py::to_str(n + 185);  SNK_KEEP(s185); SNK_CHECK_GC(190);
-    str s186 = py::to_str(n + 186);  SNK_KEEP(s186); SNK_CHECK_GC(191);
-    str s187 = py::to_str(n + 187);  SNK_KEEP(s187); SNK_CHECK_GC(192);
-    str s188 = py::to_str(n + 188);  SNK_KEEP(s188); SNK_CHECK_GC(193);
-    str s189 = py::to_str(n + 189);  SNK_KEEP(s189); SNK_CHECK_GC(194);
-    str s190 = py::to_str(n + 190);  SNK_KEEP(s190); SNK_CHECK_GC(195);
-    str s191 = py::to_str(n + 191);  SNK_KEEP(s191); SNK_CHECK_GC(196);
-    str s192 = py::to_str(n + 192);  SNK_KEEP(s192); SNK_CHECK_GC(197);
-    str s193 = py::to_str(n + 193);  SNK_KEEP(s193); SNK_CHECK_GC(198);
-    str s194 = py::to_str(n + 194);  SNK_KEEP(s194); SNK_CHECK_GC(199);
-    str s195 = py::to_str(n + 195);  SNK_KEEP(s195); SNK_CHECK_GC(200);
-    str s196 = py::to_str(n + 196);  SNK_KEEP(s196); SNK_CHECK_GC(201);
-    str s197 = py::to_str(n + 197);  SNK_KEEP(s197); SNK_CHECK_GC(202);
-    str s198 = py::to_str(n + 198);  SNK_KEEP(s198); SNK_CHECK_GC(203);
-    str s199 = py::to_str(n + 199);  SNK_KEEP(s199); SNK_CHECK_GC(204);
-    str s200 = py::to_str(n + 200);  SNK_KEEP(s200); SNK_CHECK_GC(205);
-    str s201 = py::to_str(n + 201);  SNK_KEEP(s201); SNK_CHECK_GC(206);
-    str s202 = py::to_str(n + 202);  SNK_KEEP(s202); SNK_CHECK_GC(207);
-    str s203 = py::to_str(n + 203);  SNK_KEEP(s203); SNK_CHECK_GC(208);
-    str s204 = py::to_str(n + 204);  SNK_KEEP(s204); SNK_CHECK_GC(209);
-    str s205 = py::to_str(n + 205);  SNK_KEEP(s205); SNK_CHECK_GC(210);
-    str s206 = py::to_str(n + 206);  SNK_KEEP(s206); SNK_CHECK_GC(211);
-    str s207 = py::to_str(n + 207);  SNK_KEEP(s207); SNK_CHECK_GC(212);
-    str s208 = py::to_str(n + 208);  SNK_KEEP(s208); SNK_CHECK_GC(213);
-    str s209 = py::to_str(n + 209);  SNK_KEEP(s209); SNK_CHECK_GC(214);
-    str s210 = py::to_str(n + 210);  SNK_KEEP(s210); SNK_CHECK_GC(215);
-    str s211 = py::to_str(n + 211);  SNK_KEEP(s211); SNK_CHECK_GC(216);
-    str s212 = py::to_str(n + 212);  SNK_KEEP(s212); SNK_CHECK_GC(217);
-    str s213 = py::to_str(n + 213);  SNK_KEEP(s213); SNK_CHECK_GC(218);
-    str s214 = py::to_str(n + 214);  SNK_KEEP(s214); SNK_CHECK_GC(219);
-    str s215 = py::to_str(n + 215);  SNK_KEEP(s215); SNK_CHECK_GC(220);
-    str s216 = py::to_str(n + 216);  SNK_KEEP(s216); SNK_CHECK_GC(221);
-    str s217 = py::to_str(n + 217);  SNK_KEEP(s217); SNK_CHECK_GC(222);
-    str s218 = py::to_str(n + 218);  SNK_KEEP(s218); SNK_CHECK_GC(223);
-    str s219 = py::to_str(n + 219);  SNK_KEEP(s219); SNK_CHECK_GC(224);
-    str s220 = py::to_str(n + 220);  SNK_KEEP(s220); SNK_CHECK_GC(225);
-    str s221 = py::to_str(n + 221);  SNK_KEEP(s221); SNK_CHECK_GC(226);
-    str s222 = py::to_str(n + 222);  SNK_KEEP(s222); SNK_CHECK_GC(227);
-    str s223 = py::to_str(n + 223);  SNK_KEEP(s223); SNK_CHECK_GC(228);
-    str s224 = py::to_str(n + 224);  SNK_KEEP(s224); SNK_CHECK_GC(229);
-    str s225 = py::to_str(n + 225);  SNK_KEEP(s225); SNK_CHECK_GC(230);
-    str s226 = py::to_str(n + 226);  SNK_KEEP(s226); SNK_CHECK_GC(231);
-    str s227 = py::to_str(n + 227);  SNK_KEEP(s227); SNK_CHECK_GC(232);
-    str s228 = py::to_str(n + 228);  SNK_KEEP(s228); SNK_CHECK_GC(233);
-    str s229 = py::to_str(n + 229);  SNK_KEEP(s229); SNK_CHECK_GC(234);
-    str s230 = py::to_str(n + 230);  SNK_KEEP(s230); SNK_CHECK_GC(235);
-    str s231 = py::to_str(n + 231);  SNK_KEEP(s231); SNK_CHECK_GC(236);
-    str s232 = py::to_str(n + 232);  SNK_KEEP(s232); SNK_CHECK_GC(237);
-    str s233 = py::to_str(n + 233);  SNK_KEEP(s233); SNK_CHECK_GC(238);
-    str s234 = py::to_str(n + 234);  SNK_KEEP(s234); SNK_CHECK_GC(239);
-    str s235 = py::to_str(n + 235);  SNK_KEEP(s235); SNK_CHECK_GC(240);
-    str s236 = py::to_str(n + 236);  SNK_KEEP(s236); SNK_CHECK_GC(241);
-    str s237 = py::to_str(n + 237);  SNK_KEEP(s237); SNK_CHECK_GC(242);
-    str s238 = py::to_str(n + 238);  SNK_KEEP(s238); SNK_CHECK_GC(243);
-    str s239 = py::to_str(n + 239);  SNK_KEEP(s239); SNK_CHECK_GC(244);
-    str s240 = py::to_str(n + 240);  SNK_KEEP(s240); SNK_CHECK_GC(245);
-    str s241 = py::to_str(n + 241);  SNK_KEEP(s241); SNK_CHECK_GC(246);
-    str s242 = py::to_str(n + 242);  SNK_KEEP(s242); SNK_CHECK_GC(247);
-    str s243 = py::to_str(n + 243);  SNK_KEEP(s243); SNK_CHECK_GC(248);
-    str s244 = py::to_str(n + 244);  SNK_KEEP(s244); SNK_CHECK_GC(249);
-    str s245 = py::to_str(n + 245);  SNK_KEEP(s245); SNK_CHECK_GC(250);
-    str s246 = py::to_str(n + 246);  SNK_KEEP(s246); SNK_CHECK_GC(251);
-    str s247 = py::to_str(n + 247);  SNK_KEEP(s247); SNK_CHECK_GC(252);
-    str s248 = py::to_str(n + 248);  SNK_KEEP(s248); SNK_CHECK_GC(253);
-    str s249 = py::to_str(n + 249);  SNK_KEEP(s249); SNK_CHECK_GC(254);
-    str s250 = py::to_str(n + 250);  SNK_KEEP(s250); SNK_CHECK_GC(255);
-    str s251 = py::to_str(n + 251);  SNK_KEEP(s251); SNK_CHECK_GC(256);
-    str s252 = py::to_str(n + 252);  SNK_KEEP(s252); SNK_CHECK_GC(257);
-    str s253 = py::to_str(n + 253);  SNK_KEEP(s253); SNK_CHECK_GC(258);
-    str s254 = py::to_str(n + 254);  SNK_KEEP(s254); SNK_CHECK_GC(259);
-    str s255 = py::to_str(n + 255);  SNK_KEEP(s255); SNK_CHECK_GC(260);
-    str s256 = py::to_str(n + 256);  SNK_KEEP(s256); SNK_CHECK_GC(261);
-    str s257 = py::to_str(n + 257);  SNK_KEEP(s257); SNK_CHECK_GC(262);
-    str s258 = py::to_str(n + 258);  SNK_KEEP(s258); SNK_CHECK_GC(263);
-    str s259 = py::to_str(n + 259);  SNK_KEEP(s259); SNK_CHECK_GC(264);
-    str s260 = py::to_str(n + 260);  SNK_KEEP(s260); SNK_CHECK_GC(265);
-    str s261 = py::to_str(n + 261);  SNK_KEEP(s261); SNK_CHECK_GC(266);
-    str s262 = py::to_str(n + 262);  SNK_KEEP(s262); SNK_CHECK_GC(267);
-    str s263 = py::to_str(n + 263);  SNK_KEEP(s263); SNK_CHECK_GC(268);
-    str s264 = py::to_str(n + 264);  SNK_KEEP(s264); SNK_CHECK_GC(269);
-    str s265 = py::to_str(n + 265);  SNK_KEEP(s265); SNK_CHECK_GC(270);
-    str s266 = py::to_str(n + 266);  SNK_KEEP(s266); SNK_CHECK_GC(271);
-    str s267 = py::to_str(n + 267);  SNK_KEEP(s267); SNK_CHECK_GC(272);
-    str s268 = py::to_str(n + 268);  SNK_KEEP(s268); SNK_CHECK_GC(273);
-    str s269 = py::to_str(n + 269);  SNK_KEEP(s269); SNK_CHECK_GC(274);
-    str s270 = py::to_str(n + 270);  SNK_KEEP(s270); SNK_CHECK_GC(275);
-    str s271 = py::to_str(n + 271);  SNK_KEEP(s271); SNK_CHECK_GC(276);
-    str s272 = py::to_str(n + 272);  SNK_KEEP(s272); SNK_CHECK_GC(277);
-    str s273 = py::to_str(n + 273);  SNK_KEEP(s273); SNK_CHECK_GC(278);
-    str s274 = py::to_str(n + 274);  SNK_KEEP(s274); SNK_CHECK_GC(279);
-    str s275 = py::to_str(n + 275);  SNK_KEEP(s275); SNK_CHECK_GC(280);
-    str s276 = py::to_str(n + 276);  SNK_KEEP(s276); SNK_CHECK_GC(281);
-    str s277 = py::to_str(n + 277);  SNK_KEEP(s277); SNK_CHECK_GC(282);
-    str s278 = py::to_str(n + 278);  SNK_KEEP(s278); SNK_CHECK_GC(283);
-    str s279 = py::to_str(n + 279);  SNK_KEEP(s279); SNK_CHECK_GC(284);
-    str s280 = py::to_str(n + 280);  SNK_KEEP(s280); SNK_CHECK_GC(285);
-    str s281 = py::to_str(n + 281);  SNK_KEEP(s281); SNK_CHECK_GC(286);
-    str s282 = py::to_str(n + 282);  SNK_KEEP(s282); SNK_CHECK_GC(287);
-    str s283 = py::to_str(n + 283);  SNK_KEEP(s283); SNK_CHECK_GC(288);
-    str s284 = py::to_str(n + 284);  SNK_KEEP(s284); SNK_CHECK_GC(289);
-    str s285 = py::to_str(n + 285);  SNK_KEEP(s285); SNK_CHECK_GC(290);
-    str s286 = py::to_str(n + 286);  SNK_KEEP(s286); SNK_CHECK_GC(291);
-    str s287 = py::to_str(n + 287);  SNK_KEEP(s287); SNK_CHECK_GC(292);
-    str s288 = py::to_str(n + 288);  SNK_KEEP(s288); SNK_CHECK_GC(293);
-    str s289 = py::to_str(n + 289);  SNK_KEEP(s289); SNK_CHECK_GC(294);
-    str s290 = py::to_str(n + 290);  SNK_KEEP(s290); SNK_CHECK_GC(295);
-    str s291 = py::to_str(n + 291);  SNK_KEEP(s291); SNK_CHECK_GC(296);
-    str s292 = py::to_str(n + 292);  SNK_KEEP(s292); SNK_CHECK_GC(297);
-    str s293 = py::to_str(n + 293);  SNK_KEEP(s293); SNK_CHECK_GC(298);
-    str s294 = py::to_str(n + 294);  SNK_KEEP(s294); SNK_CHECK_GC(299);
-    str s295 = py::to_str(n + 295);  SNK_KEEP(s295); SNK_CHECK_GC(300);
-    str s296 = py::to_str(n + 296);  SNK_KEEP(s296); SNK_CHECK_GC(301);
-    str s297 = py::to_str(n + 297);  SNK_KEEP(s297); SNK_CHECK_GC(302);
-    str s298 = py::to_str(n + 298);  SNK_KEEP(s298); SNK_CHECK_GC(303);
-    str s299 = py::to_str(n + 299);  SNK_KEEP(s299); SNK_DROP(n); SNK_CHECK_GC(304);
+    str s0 = py::to_str(Int(n + 0));  SNK_KEEP(s0); SNK_GC();
+    str s1 = py::to_str(Int(n + 1));  SNK_KEEP(s1); SNK_GC();
+    str s2 = py::to_str(Int(n + 2));  SNK_KEEP(s2); SNK_GC();
+    str s3 = py::to_str(Int(n + 3));  SNK_KEEP(s3); SNK_GC();
+    str s4 = py::to_str(Int(n + 4));  SNK_KEEP(s4); SNK_GC();
+    str s5 = py::to_str(Int(n + 5));  SNK_KEEP(s5); SNK_GC();
+    str s6 = py::to_str(Int(n + 6));  SNK_KEEP(s6); SNK_GC();
+    str s7 = py::to_str(Int(n + 7));  SNK_KEEP(s7); SNK_GC();
+    str s8 = py::to_str(Int(n + 8));  SNK_KEEP(s8); SNK_GC();
+    str s9 = py::to_str(Int(n + 9));  SNK_KEEP(s9); SNK_GC();
+    str s10 = py::to_str(Int(n + 10));  SNK_KEEP(s10); SNK_GC();
+    str s11 = py::to_str(Int(n + 11));  SNK_KEEP(s11); SNK_GC();
+    str s12 = py::to_str(Int(n + 12));  SNK_KEEP(s12); SNK_GC();
+    str s13 = py::to_str(Int(n + 13));  SNK_KEEP(s13); SNK_GC();
+    str s14 = py::to_str(Int(n + 14));  SNK_KEEP(s14); SNK_GC();
+    str s15 = py::to_str(Int(n + 15));  SNK_KEEP(s15); SNK_GC();
+    str s16 = py::to_str(Int(n + 16));  SNK_KEEP(s16); SNK_GC();
+    str s17 = py::to_str(Int(n + 17));  SNK_KEEP(s17); SNK_GC();
+    str s18 = py::to_str(Int(n + 18));  SNK_KEEP(s18); SNK_GC();
+    str s19 = py::to_str(Int(n + 19));  SNK_KEEP(s19); SNK_GC();
+    str s20 = py::to_str(Int(n + 20));  SNK_KEEP(s20); SNK_GC();
+    str s21 = py::to_str(Int(n + 21));  SNK_KEEP(s21); SNK_GC();
+    str s22 = py::to_str(Int(n + 22));  SNK_KEEP(s22); SNK_GC();
+    str s23 = py::to_str(Int(n + 23));  SNK_KEEP(s23); SNK_GC();
+    str s24 = py::to_str(Int(n + 24));  SNK_KEEP(s24); SNK_GC();
+    str s25 = py::to_str(Int(n + 25));  SNK_KEEP(s25); SNK_GC();
+    str s26 = py::to_str(Int(n + 26));  SNK_KEEP(s26); SNK_GC();
+    str s27 = py::to_str(Int(n + 27));  SNK_KEEP(s27); SNK_GC();
+    str s28 = py::to_str(Int(n + 28));  SNK_KEEP(s28); SNK_GC();
+    str s29 = py::to_str(Int(n + 29));  SNK_KEEP(s29); SNK_GC();
+    str s30 = py::to_str(Int(n + 30));  SNK_KEEP(s30); SNK_GC();
+    str s31 = py::to_str(Int(n + 31));  SNK_KEEP(s31); SNK_GC();
+    str s32 = py::to_str(Int(n + 32));  SNK_KEEP(s32); SNK_GC();
+    str s33 = py::to_str(Int(n + 33));  SNK_KEEP(s33); SNK_GC();
+    str s34 = py::to_str(Int(n + 34));  SNK_KEEP(s34); SNK_GC();
+    str s35 = py::to_str(Int(n + 35));  SNK_KEEP(s35); SNK_GC();
+    str s36 = py::to_str(Int(n + 36));  SNK_KEEP(s36); SNK_GC();
+    str s37 = py::to_str(Int(n + 37));  SNK_KEEP(s37); SNK_GC();
+    str s38 = py::to_str(Int(n + 38));  SNK_KEEP(s38); SNK_GC();
+    str s39 = py::to_str(Int(n + 39));  SNK_KEEP(s39); SNK_GC();
+    str s40 = py::to_str(Int(n + 40));  SNK_KEEP(s40); SNK_GC();
+    str s41 = py::to_str(Int(n + 41));  SNK_KEEP(s41); SNK_GC();
+    str s42 = py::to_str(Int(n + 42));  SNK_KEEP(s42); SNK_GC();
+    str s43 = py::to_str(Int(n + 43));  SNK_KEEP(s43); SNK_GC();
+    str s44 = py::to_str(Int(n + 44));  SNK_KEEP(s44); SNK_GC();
+    str s45 = py::to_str(Int(n + 45));  SNK_KEEP(s45); SNK_GC();
+    str s46 = py::to_str(Int(n + 46));  SNK_KEEP(s46); SNK_GC();
+    str s47 = py::to_str(Int(n + 47));  SNK_KEEP(s47); SNK_GC();
+    str s48 = py::to_str(Int(n + 48));  SNK_KEEP(s48); SNK_GC();
+    str s49 = py::to_str(Int(n + 49));  SNK_KEEP(s49); SNK_GC();
+    str s50 = py::to_str(Int(n + 50));  SNK_KEEP(s50); SNK_GC();
+    str s51 = py::to_str(Int(n + 51));  SNK_KEEP(s51); SNK_GC();
+    str s52 = py::to_str(Int(n + 52));  SNK_KEEP(s52); SNK_GC();
+    str s53 = py::to_str(Int(n + 53));  SNK_KEEP(s53); SNK_GC();
+    str s54 = py::to_str(Int(n + 54));  SNK_KEEP(s54); SNK_GC();
+    str s55 = py::to_str(Int(n + 55));  SNK_KEEP(s55); SNK_GC();
+    str s56 = py::to_str(Int(n + 56));  SNK_KEEP(s56); SNK_GC();
+    str s57 = py::to_str(Int(n + 57));  SNK_KEEP(s57); SNK_GC();
+    str s58 = py::to_str(Int(n + 58));  SNK_KEEP(s58); SNK_GC();
+    str s59 = py::to_str(Int(n + 59));  SNK_KEEP(s59); SNK_GC();
+    str s60 = py::to_str(Int(n + 60));  SNK_KEEP(s60); SNK_GC();
+    str s61 = py::to_str(Int(n + 61));  SNK_KEEP(s61); SNK_GC();
+    str s62 = py::to_str(Int(n + 62));  SNK_KEEP(s62); SNK_GC();
+    str s63 = py::to_str(Int(n + 63));  SNK_KEEP(s63); SNK_GC();
+    str s64 = py::to_str(Int(n + 64));  SNK_KEEP(s64); SNK_GC();
+    str s65 = py::to_str(Int(n + 65));  SNK_KEEP(s65); SNK_GC();
+    str s66 = py::to_str(Int(n + 66));  SNK_KEEP(s66); SNK_GC();
+    str s67 = py::to_str(Int(n + 67));  SNK_KEEP(s67); SNK_GC();
+    str s68 = py::to_str(Int(n + 68));  SNK_KEEP(s68); SNK_GC();
+    str s69 = py::to_str(Int(n + 69));  SNK_KEEP(s69); SNK_GC();
+    str s70 = py::to_str(Int(n + 70));  SNK_KEEP(s70); SNK_GC();
+    str s71 = py::to_str(Int(n + 71));  SNK_KEEP(s71); SNK_GC();
+    str s72 = py::to_str(Int(n + 72));  SNK_KEEP(s72); SNK_GC();
+    str s73 = py::to_str(Int(n + 73));  SNK_KEEP(s73); SNK_GC();
+    str s74 = py::to_str(Int(n + 74));  SNK_KEEP(s74); SNK_GC();
+    str s75 = py::to_str(Int(n + 75));  SNK_KEEP(s75); SNK_GC();
+    str s76 = py::to_str(Int(n + 76));  SNK_KEEP(s76); SNK_GC();
+    str s77 = py::to_str(Int(n + 77));  SNK_KEEP(s77); SNK_GC();
+    str s78 = py::to_str(Int(n + 78));  SNK_KEEP(s78); SNK_GC();
+    str s79 = py::to_str(Int(n + 79));  SNK_KEEP(s79); SNK_GC();
+    str s80 = py::to_str(Int(n + 80));  SNK_KEEP(s80); SNK_GC();
+    str s81 = py::to_str(Int(n + 81));  SNK_KEEP(s81); SNK_GC();
+    str s82 = py::to_str(Int(n + 82));  SNK_KEEP(s82); SNK_GC();
+    str s83 = py::to_str(Int(n + 83));  SNK_KEEP(s83); SNK_GC();
+    str s84 = py::to_str(Int(n + 84));  SNK_KEEP(s84); SNK_GC();
+    str s85 = py::to_str(Int(n + 85));  SNK_KEEP(s85); SNK_GC();
+    str s86 = py::to_str(Int(n + 86));  SNK_KEEP(s86); SNK_GC();
+    str s87 = py::to_str(Int(n + 87));  SNK_KEEP(s87); SNK_GC();
+    str s88 = py::to_str(Int(n + 88));  SNK_KEEP(s88); SNK_GC();
+    str s89 = py::to_str(Int(n + 89));  SNK_KEEP(s89); SNK_GC();
+    str s90 = py::to_str(Int(n + 90));  SNK_KEEP(s90); SNK_GC();
+    str s91 = py::to_str(Int(n + 91));  SNK_KEEP(s91); SNK_GC();
+    str s92 = py::to_str(Int(n + 92));  SNK_KEEP(s92); SNK_GC();
+    str s93 = py::to_str(Int(n + 93));  SNK_KEEP(s93); SNK_GC();
+    str s94 = py::to_str(Int(n + 94));  SNK_KEEP(s94); SNK_GC();
+    str s95 = py::to_str(Int(n + 95));  SNK_KEEP(s95); SNK_GC();
+    str s96 = py::to_str(Int(n + 96));  SNK_KEEP(s96); SNK_GC();
+    str s97 = py::to_str(Int(n + 97));  SNK_KEEP(s97); SNK_GC();
+    str s98 = py::to_str(Int(n + 98));  SNK_KEEP(s98); SNK_GC();
+    str s99 = py::to_str(Int(n + 99));  SNK_KEEP(s99); SNK_GC();
+    str s100 = py::to_str(Int(n + 100));  SNK_KEEP(s100); SNK_GC();
+    str s101 = py::to_str(Int(n + 101));  SNK_KEEP(s101); SNK_GC();
+    str s102 = py::to_str(Int(n + 102));  SNK_KEEP(s102); SNK_GC();
+    str s103 = py::to_str(Int(n + 103));  SNK_KEEP(s103); SNK_GC();
+    str s104 = py::to_str(Int(n + 104));  SNK_KEEP(s104); SNK_GC();
+    str s105 = py::to_str(Int(n + 105));  SNK_KEEP(s105); SNK_GC();
+    str s106 = py::to_str(Int(n + 106));  SNK_KEEP(s106); SNK_GC();
+    str s107 = py::to_str(Int(n + 107));  SNK_KEEP(s107); SNK_GC();
+    str s108 = py::to_str(Int(n + 108));  SNK_KEEP(s108); SNK_GC();
+    str s109 = py::to_str(Int(n + 109));  SNK_KEEP(s109); SNK_GC();
+    str s110 = py::to_str(Int(n + 110));  SNK_KEEP(s110); SNK_GC();
+    str s111 = py::to_str(Int(n + 111));  SNK_KEEP(s111); SNK_GC();
+    str s112 = py::to_str(Int(n + 112));  SNK_KEEP(s112); SNK_GC();
+    str s113 = py::to_str(Int(n + 113));  SNK_KEEP(s113); SNK_GC();
+    str s114 = py::to_str(Int(n + 114));  SNK_KEEP(s114); SNK_GC();
+    str s115 = py::to_str(Int(n + 115));  SNK_KEEP(s115); SNK_GC();
+    str s116 = py::to_str(Int(n + 116));  SNK_KEEP(s116); SNK_GC();
+    str s117 = py::to_str(Int(n + 117));  SNK_KEEP(s117); SNK_GC();
+    str s118 = py::to_str(Int(n + 118));  SNK_KEEP(s118); SNK_GC();
+    str s119 = py::to_str(Int(n + 119));  SNK_KEEP(s119); SNK_GC();
+    str s120 = py::to_str(Int(n + 120));  SNK_KEEP(s120); SNK_GC();
+    str s121 = py::to_str(Int(n + 121));  SNK_KEEP(s121); SNK_GC();
+    str s122 = py::to_str(Int(n + 122));  SNK_KEEP(s122); SNK_GC();
+    str s123 = py::to_str(Int(n + 123));  SNK_KEEP(s123); SNK_GC();
+    str s124 = py::to_str(Int(n + 124));  SNK_KEEP(s124); SNK_GC();
+    str s125 = py::to_str(Int(n + 125));  SNK_KEEP(s125); SNK_GC();
+    str s126 = py::to_str(Int(n + 126));  SNK_KEEP(s126); SNK_GC();
+    str s127 = py::to_str(Int(n + 127));  SNK_KEEP(s127); SNK_GC();
+    str s128 = py::to_str(Int(n + 128));  SNK_KEEP(s128); SNK_GC();
+    str s129 = py::to_str(Int(n + 129));  SNK_KEEP(s129); SNK_GC();
+    str s130 = py::to_str(Int(n + 130));  SNK_KEEP(s130); SNK_GC();
+    str s131 = py::to_str(Int(n + 131));  SNK_KEEP(s131); SNK_GC();
+    str s132 = py::to_str(Int(n + 132));  SNK_KEEP(s132); SNK_GC();
+    str s133 = py::to_str(Int(n + 133));  SNK_KEEP(s133); SNK_GC();
+    str s134 = py::to_str(Int(n + 134));  SNK_KEEP(s134); SNK_GC();
+    str s135 = py::to_str(Int(n + 135));  SNK_KEEP(s135); SNK_GC();
+    str s136 = py::to_str(Int(n + 136));  SNK_KEEP(s136); SNK_GC();
+    str s137 = py::to_str(Int(n + 137));  SNK_KEEP(s137); SNK_GC();
+    str s138 = py::to_str(Int(n + 138));  SNK_KEEP(s138); SNK_GC();
+    str s139 = py::to_str(Int(n + 139));  SNK_KEEP(s139); SNK_GC();
+    str s140 = py::to_str(Int(n + 140));  SNK_KEEP(s140); SNK_GC();
+    str s141 = py::to_str(Int(n + 141));  SNK_KEEP(s141); SNK_GC();
+    str s142 = py::to_str(Int(n + 142));  SNK_KEEP(s142); SNK_GC();
+    str s143 = py::to_str(Int(n + 143));  SNK_KEEP(s143); SNK_GC();
+    str s144 = py::to_str(Int(n + 144));  SNK_KEEP(s144); SNK_GC();
+    str s145 = py::to_str(Int(n + 145));  SNK_KEEP(s145); SNK_GC();
+    str s146 = py::to_str(Int(n + 146));  SNK_KEEP(s146); SNK_GC();
+    str s147 = py::to_str(Int(n + 147));  SNK_KEEP(s147); SNK_GC();
+    str s148 = py::to_str(Int(n + 148));  SNK_KEEP(s148); SNK_GC();
+    str s149 = py::to_str(Int(n + 149));  SNK_KEEP(s149); SNK_GC();
+    str s150 = py::to_str(Int(n + 150));  SNK_KEEP(s150); SNK_GC();
+    str s151 = py::to_str(Int(n + 151));  SNK_KEEP(s151); SNK_GC();
+    str s152 = py::to_str(Int(n + 152));  SNK_KEEP(s152); SNK_GC();
+    str s153 = py::to_str(Int(n + 153));  SNK_KEEP(s153); SNK_GC();
+    str s154 = py::to_str(Int(n + 154));  SNK_KEEP(s154); SNK_GC();
+    str s155 = py::to_str(Int(n + 155));  SNK_KEEP(s155); SNK_GC();
+    str s156 = py::to_str(Int(n + 156));  SNK_KEEP(s156); SNK_GC();
+    str s157 = py::to_str(Int(n + 157));  SNK_KEEP(s157); SNK_GC();
+    str s158 = py::to_str(Int(n + 158));  SNK_KEEP(s158); SNK_GC();
+    str s159 = py::to_str(Int(n + 159));  SNK_KEEP(s159); SNK_GC();
+    str s160 = py::to_str(Int(n + 160));  SNK_KEEP(s160); SNK_GC();
+    str s161 = py::to_str(Int(n + 161));  SNK_KEEP(s161); SNK_GC();
+    str s162 = py::to_str(Int(n + 162));  SNK_KEEP(s162); SNK_GC();
+    str s163 = py::to_str(Int(n + 163));  SNK_KEEP(s163); SNK_GC();
+    str s164 = py::to_str(Int(n + 164));  SNK_KEEP(s164); SNK_GC();
+    str s165 = py::to_str(Int(n + 165));  SNK_KEEP(s165); SNK_GC();
+    str s166 = py::to_str(Int(n + 166));  SNK_KEEP(s166); SNK_GC();
+    str s167 = py::to_str(Int(n + 167));  SNK_KEEP(s167); SNK_GC();
+    str s168 = py::to_str(Int(n + 168));  SNK_KEEP(s168); SNK_GC();
+    str s169 = py::to_str(Int(n + 169));  SNK_KEEP(s169); SNK_GC();
+    str s170 = py::to_str(Int(n + 170));  SNK_KEEP(s170); SNK_GC();
+    str s171 = py::to_str(Int(n + 171));  SNK_KEEP(s171); SNK_GC();
+    str s172 = py::to_str(Int(n + 172));  SNK_KEEP(s172); SNK_GC();
+    str s173 = py::to_str(Int(n + 173));  SNK_KEEP(s173); SNK_GC();
+    str s174 = py::to_str(Int(n + 174));  SNK_KEEP(s174); SNK_GC();
+    str s175 = py::to_str(Int(n + 175));  SNK_KEEP(s175); SNK_GC();
+    str s176 = py::to_str(Int(n + 176));  SNK_KEEP(s176); SNK_GC();
+    str s177 = py::to_str(Int(n + 177));  SNK_KEEP(s177); SNK_GC();
+    str s178 = py::to_str(Int(n + 178));  SNK_KEEP(s178); SNK_GC();
+    str s179 = py::to_str(Int(n + 179));  SNK_KEEP(s179); SNK_GC();
+    str s180 = py::to_str(Int(n + 180));  SNK_KEEP(s180); SNK_GC();
+    str s181 = py::to_str(Int(n + 181));  SNK_KEEP(s181); SNK_GC();
+    str s182 = py::to_str(Int(n + 182));  SNK_KEEP(s182); SNK_GC();
+    str s183 = py::to_str(Int(n + 183));  SNK_KEEP(s183); SNK_GC();
+    str s184 = py::to_str(Int(n + 184));  SNK_KEEP(s184); SNK_GC();
+    str s185 = py::to_str(Int(n + 185));  SNK_KEEP(s185); SNK_GC();
+    str s186 = py::to_str(Int(n + 186));  SNK_KEEP(s186); SNK_GC();
+    str s187 = py::to_str(Int(n + 187));  SNK_KEEP(s187); SNK_GC();
+    str s188 = py::to_str(Int(n + 188));  SNK_KEEP(s188); SNK_GC();
+    str s189 = py::to_str(Int(n + 189));  SNK_KEEP(s189); SNK_GC();
+    str s190 = py::to_str(Int(n + 190));  SNK_KEEP(s190); SNK_GC();
+    str s191 = py::to_str(Int(n + 191));  SNK_KEEP(s191); SNK_GC();
+    str s192 = py::to_str(Int(n + 192));  SNK_KEEP(s192); SNK_GC();
+    str s193 = py::to_str(Int(n + 193));  SNK_KEEP(s193); SNK_GC();
+    str s194 = py::to_str(Int(n + 194));  SNK_KEEP(s194); SNK_GC();
+    str s195 = py::to_str(Int(n + 195));  SNK_KEEP(s195); SNK_GC();
+    str s196 = py::to_str(Int(n + 196));  SNK_KEEP(s196); SNK_GC();
+    str s197 = py::to_str(Int(n + 197));  SNK_KEEP(s197); SNK_GC();
+    str s198 = py::to_str(Int(n + 198));  SNK_KEEP(s198); SNK_GC();
+    str s199 = py::to_str(Int(n + 199));  SNK_KEEP(s199); SNK_GC();
+    str s200 = py::to_str(Int(n + 200));  SNK_KEEP(s200); SNK_GC();
+    str s201 = py::to_str(Int(n + 201));  SNK_KEEP(s201); SNK_GC();
+    str s202 = py::to_str(Int(n + 202));  SNK_KEEP(s202); SNK_GC();
+    str s203 = py::to_str(Int(n + 203));  SNK_KEEP(s203); SNK_GC();
+    str s204 = py::to_str(Int(n + 204));  SNK_KEEP(s204); SNK_GC();
+    str s205 = py::to_str(Int(n + 205));  SNK_KEEP(s205); SNK_GC();
+    str s206 = py::to_str(Int(n + 206));  SNK_KEEP(s206); SNK_GC();
+    str s207 = py::to_str(Int(n + 207));  SNK_KEEP(s207); SNK_GC();
+    str s208 = py::to_str(Int(n + 208));  SNK_KEEP(s208); SNK_GC();
+    str s209 = py::to_str(Int(n + 209));  SNK_KEEP(s209); SNK_GC();
+    str s210 = py::to_str(Int(n + 210));  SNK_KEEP(s210); SNK_GC();
+    str s211 = py::to_str(Int(n + 211));  SNK_KEEP(s211); SNK_GC();
+    str s212 = py::to_str(Int(n + 212));  SNK_KEEP(s212); SNK_GC();
+    str s213 = py::to_str(Int(n + 213));  SNK_KEEP(s213); SNK_GC();
+    str s214 = py::to_str(Int(n + 214));  SNK_KEEP(s214); SNK_GC();
+    str s215 = py::to_str(Int(n + 215));  SNK_KEEP(s215); SNK_GC();
+    str s216 = py::to_str(Int(n + 216));  SNK_KEEP(s216); SNK_GC();
+    str s217 = py::to_str(Int(n + 217));  SNK_KEEP(s217); SNK_GC();
+    str s218 = py::to_str(Int(n + 218));  SNK_KEEP(s218); SNK_GC();
+    str s219 = py::to_str(Int(n + 219));  SNK_KEEP(s219); SNK_GC();
+    str s220 = py::to_str(Int(n + 220));  SNK_KEEP(s220); SNK_GC();
+    str s221 = py::to_str(Int(n + 221));  SNK_KEEP(s221); SNK_GC();
+    str s222 = py::to_str(Int(n + 222));  SNK_KEEP(s222); SNK_GC();
+    str s223 = py::to_str(Int(n + 223));  SNK_KEEP(s223); SNK_GC();
+    str s224 = py::to_str(Int(n + 224));  SNK_KEEP(s224); SNK_GC();
+    str s225 = py::to_str(Int(n + 225));  SNK_KEEP(s225); SNK_GC();
+    str s226 = py::to_str(Int(n + 226));  SNK_KEEP(s226); SNK_GC();
+    str s227 = py::to_str(Int(n + 227));  SNK_KEEP(s227); SNK_GC();
+    str s228 = py::to_str(Int(n + 228));  SNK_KEEP(s228); SNK_GC();
+    str s229 = py::to_str(Int(n + 229));  SNK_KEEP(s229); SNK_GC();
+    str s230 = py::to_str(Int(n + 230));  SNK_KEEP(s230); SNK_GC();
+    str s231 = py::to_str(Int(n + 231));  SNK_KEEP(s231); SNK_GC();
+    str s232 = py::to_str(Int(n + 232));  SNK_KEEP(s232); SNK_GC();
+    str s233 = py::to_str(Int(n + 233));  SNK_KEEP(s233); SNK_GC();
+    str s234 = py::to_str(Int(n + 234));  SNK_KEEP(s234); SNK_GC();
+    str s235 = py::to_str(Int(n + 235));  SNK_KEEP(s235); SNK_GC();
+    str s236 = py::to_str(Int(n + 236));  SNK_KEEP(s236); SNK_GC();
+    str s237 = py::to_str(Int(n + 237));  SNK_KEEP(s237); SNK_GC();
+    str s238 = py::to_str(Int(n + 238));  SNK_KEEP(s238); SNK_GC();
+    str s239 = py::to_str(Int(n + 239));  SNK_KEEP(s239); SNK_GC();
+    str s240 = py::to_str(Int(n + 240));  SNK_KEEP(s240); SNK_GC();
+    str s241 = py::to_str(Int(n + 241));  SNK_KEEP(s241); SNK_GC();
+    str s242 = py::to_str(Int(n + 242));  SNK_KEEP(s242); SNK_GC();
+    str s243 = py::to_str(Int(n + 243));  SNK_KEEP(s243); SNK_GC();
+    str s244 = py::to_str(Int(n + 244));  SNK_KEEP(s244); SNK_GC();
+    str s245 = py::to_str(Int(n + 245));  SNK_KEEP(s245); SNK_GC();
+    str s246 = py::to_str(Int(n + 246));  SNK_KEEP(s246); SNK_GC();
+    str s247 = py::to_str(Int(n + 247));  SNK_KEEP(s247); SNK_GC();
+    str s248 = py::to_str(Int(n + 248));  SNK_KEEP(s248); SNK_GC();
+    str s249 = py::to_str(Int(n + 249));  SNK_KEEP(s249); SNK_GC();
+    str s250 = py::to_str(Int(n + 250));  SNK_KEEP(s250); SNK_GC();
+    str s251 = py::to_str(Int(n + 251));  SNK_KEEP(s251); SNK_GC();
+    str s252 = py::to_str(Int(n + 252));  SNK_KEEP(s252); SNK_GC();
+    str s253 = py::to_str(Int(n + 253));  SNK_KEEP(s253); SNK_GC();
+    str s254 = py::to_str(Int(n + 254));  SNK_KEEP(s254); SNK_GC();
+    str s255 = py::to_str(Int(n + 255));  SNK_KEEP(s255); SNK_GC();
+    str s256 = py::to_str(Int(n + 256));  SNK_KEEP(s256); SNK_GC();
+    str s257 = py::to_str(Int(n + 257));  SNK_KEEP(s257); SNK_GC();
+    str s258 = py::to_str(Int(n + 258));  SNK_KEEP(s258); SNK_GC();
+    str s259 = py::to_str(Int(n + 259));  SNK_KEEP(s259); SNK_GC();
+    str s260 = py::to_str(Int(n + 260));  SNK_KEEP(s260); SNK_GC();
+    str s261 = py::to_str(Int(n + 261));  SNK_KEEP(s261); SNK_GC();
+    str s262 = py::to_str(Int(n + 262));  SNK_KEEP(s262); SNK_GC();
+    str s263 = py::to_str(Int(n + 263));  SNK_KEEP(s263); SNK_GC();
+    str s264 = py::to_str(Int(n + 264));  SNK_KEEP(s264); SNK_GC();
+    str s265 = py::to_str(Int(n + 265));  SNK_KEEP(s265); SNK_GC();
+    str s266 = py::to_str(Int(n + 266));  SNK_KEEP(s266); SNK_GC();
+    str s267 = py::to_str(Int(n + 267));  SNK_KEEP(s267); SNK_GC();
+    str s268 = py::to_str(Int(n + 268));  SNK_KEEP(s268); SNK_GC();
+    str s269 = py::to_str(Int(n + 269));  SNK_KEEP(s269); SNK_GC();
+    str s270 = py::to_str(Int(n + 270));  SNK_KEEP(s270); SNK_GC();
+    str s271 = py::to_str(Int(n + 271));  SNK_KEEP(s271); SNK_GC();
+    str s272 = py::to_str(Int(n + 272));  SNK_KEEP(s272); SNK_GC();
+    str s273 = py::to_str(Int(n + 273));  SNK_KEEP(s273); SNK_GC();
+    str s274 = py::to_str(Int(n + 274));  SNK_KEEP(s274); SNK_GC();
+    str s275 = py::to_str(Int(n + 275));  SNK_KEEP(s275); SNK_GC();
+    str s276 = py::to_str(Int(n + 276));  SNK_KEEP(s276); SNK_GC();
+    str s277 = py::to_str(Int(n + 277));  SNK_KEEP(s277); SNK_GC();
+    str s278 = py::to_str(Int(n + 278));  SNK_KEEP(s278); SNK_GC();
+    str s279 = py::to_str(Int(n + 279));  SNK_KEEP(s279); SNK_GC();
+    str s280 = py::to_str(Int(n + 280));  SNK_KEEP(s280); SNK_GC();
+    str s281 = py::to_str(Int(n + 281));  SNK_KEEP(s281); SNK_GC();
+    str s282 = py::to_str(Int(n + 282));  SNK_KEEP(s282); SNK_GC();
+    str s283 = py::to_str(Int(n + 283));  SNK_KEEP(s283); SNK_GC();
+    str s284 = py::to_str(Int(n + 284));  SNK_KEEP(s284); SNK_GC();
+    str s285 = py::to_str(Int(n + 285));  SNK_KEEP(s285); SNK_GC();
+    str s286 = py::to_str(Int(n + 286));  SNK_KEEP(s286); SNK_GC();
+    str s287 = py::to_str(Int(n + 287));  SNK_KEEP(s287); SNK_GC();
+    str s288 = py::to_str(Int(n + 288));  SNK_KEEP(s288); SNK_GC();
+    str s289 = py::to_str(Int(n + 289));  SNK_KEEP(s289); SNK_GC();
+    str s290 = py::to_str(Int(n + 290));  SNK_KEEP(s290); SNK_GC();
+    str s291 = py::to_str(Int(n + 291));  SNK_KEEP(s291); SNK_GC();
+    str s292 = py::to_str(Int(n + 292));  SNK_KEEP(s292); SNK_GC();
+    str s293 = py::to_str(Int(n + 293));  SNK_KEEP(s293); SNK_GC();
+    str s294 = py::to_str(Int(n + 294));  SNK_KEEP(s294); SNK_GC();
+    str s295 = py::to_str(Int(n + 295));  SNK_KEEP(s295); SNK_GC();
+    str s296 = py::to_str(Int(n + 296));  SNK_KEEP(s296); SNK_GC();
+    str s297 = py::to_str(Int(n + 297));  SNK_KEEP(s297); SNK_GC();
+    str s298 = py::to_str(Int(n + 298));  SNK_KEEP(s298); SNK_GC();
+    str s299 = py::to_str(Int(n + 299));  SNK_KEEP(s299); SNK_GC();
     list<str> big{s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, s15, s16, s17,
             s18, s19, s20, s21, s22, s23, s24, s25, s26, s27, s28, s29, s30, s31, s32, s33, s34,
             s35, s36, s37, s38, s39, s40, s41, s42, s43, s44, s45, s46, s47, s48, s49, s50, s51,

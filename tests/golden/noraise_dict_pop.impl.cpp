@@ -9,6 +9,7 @@
 //         no OverflowError.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module noraise_dict_pop;
@@ -42,11 +43,11 @@ SNK_SMALL Int added(set<Int> s, Int k)
 }
 
 // L18: def at(xs: list[int], i: int) -> int:
-Int at(list<Int> xs, Int i)
+Int at(list<Int> xs, std::int64_t i)
 {
     SNK_DEF("at", 18, Int);
 
-    Int result = 0;  SNK_ROOTS(xs, i, result, (Int) tmp_1);
+    Int result = 0;  SNK_ROOTS(xs, result, (Int) tmp_1);
     SNK_TRY {
         // L20: return xs.pop(i)
         Int tmp_1 = xs.pop(i);  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);

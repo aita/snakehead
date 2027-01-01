@@ -7,6 +7,7 @@
 // Module variables assigned by unpacking, by loops and by `with`, read by other threads (T7).
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -89,7 +90,7 @@ void swap();
 void loops();
 
 // L45: def box(n: int) -> Iterator[Box]:
-SNK_SMALL ::snk::contextlib::GeneratorContextManager_<Box*>* box(Int n);
+SNK_SMALL ::snk::contextlib::GeneratorContextManager_<Box*>* box(std::int64_t n);
 
 // L49: def withs() -> None:
 void withs();

@@ -42,7 +42,7 @@ SNK_SMALL Int Box::size()
 }
 
 // L24: def make(n: int) -> list[Node | None]:
-list<Node*> make(Int n)
+list<Node*> make(std::int64_t n)
 {
     SNK_DEF("make", 24, list<Node*>);
 
@@ -51,9 +51,9 @@ list<Node*> make(Int n)
 }
 
 // L28: def count(xs: list[Node | None]) -> int:
-Int count(list<Node*> xs)
+std::int64_t count(list<Node*> xs)
 {
-    SNK_DEF("count", 28, Int);
+    SNK_DEF("count", 28, std::int64_t);
 
     // L29: return len([x for x in xs if x is not None])
     std::int64_t len_of_comp = 0;
@@ -62,7 +62,7 @@ Int count(list<Node*> xs)
             len_of_comp += 1;
         }
     }
-    return py::small(len_of_comp);
+    return len_of_comp;
 }
 
 // L32: def twice(x: int) -> int:
@@ -75,19 +75,19 @@ SNK_SMALL Int twice(Int x)
 void main()
 {
     SNK_DEF("main", 36, void);
-    SNK_ROOTS((list<Node*>) slots, (Int) count_1, (Int) count_2, (list<list<Node*>>) comp,
-            (list<list<Node*>>) grid, (dict<str, Node*>) comp_3, (py::shadow::ErasedWide) held,
-            (str) name, (dict<str, Node*>) by_name, (list<Sized*>) comp_4, (list<Sized*>) boxes,
+    SNK_ROOTS((list<Node*>) slots, (list<list<Node*>>) comp, (list<list<Node*>>) grid,
+            (dict<str, Node*>) comp_3, (py::shadow::ErasedWide) held, (str) name,
+            (dict<str, Node*>) by_name, (list<Sized*>) comp_4, (list<Sized*>) boxes,
             (list<Int>) comp_5, (Sized*) b, (list<fn<Int(Int)>>) comp_6, (list<fn<Int(Int)>>) calls,
             (fn<Int(Int)>) f, (list<Node*>) comp_7, (list<Node*>) comp_8);
 
     list<Node*> slots = comprehension_none::make(3);  SNK_KEEP(slots); SNK_CHECK_GC(37);
     // L38: print(slots, count(slots))
-    Int count_1 = comprehension_none::count(slots);  SNK_KEEP(count_1); SNK_CHECK(38);
+    std::int64_t count_1 = comprehension_none::count(slots);  SNK_CHECK(38);
     py::print(slots, count_1);  SNK_CHECK(38);
     SNK_REQUIRE(slots.put(1, py::init_rooted(py::make<Node>(), 5)), 39);  SNK_GC(); SNK_GC();
     // L40: print(slots, count(slots))
-    Int count_2 = comprehension_none::count(slots);  SNK_KEEP(count_2); SNK_CHECK(40);
+    std::int64_t count_2 = comprehension_none::count(slots);  SNK_CHECK(40);
     py::print(slots, count_2);  SNK_CHECK_GC(40);
 
     list<list<Node*>> comp = list<list<Node*>>::to_fill();  SNK_KEEP(comp);
@@ -168,7 +168,7 @@ void main()
     py::print(mixed);  SNK_CHECK_GC(60);
     // L61: print(count([None for _ in range(4)]))
     list<Node*> comp_8 = list<Node*>::same(4, none);  SNK_KEEP(comp_8); SNK_GC();
-    Int count_3 = comprehension_none::count(comp_8);  SNK_DROP(comp_8); SNK_CHECK(61);
+    std::int64_t count_3 = comprehension_none::count(comp_8);  SNK_DROP(comp_8); SNK_CHECK(61);
     py::print(count_3);  SNK_CHECK_GC(61);
 }
 

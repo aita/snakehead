@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -61,7 +62,7 @@ inline Any named{};
 inline bool snk_h_set_named{};
 
 // L28: def use(n: int, name: str) -> None:
-void use(Int n, str name);
+void use(std::int64_t n, str name);
 
 // L71: def through(one: logging.Logger) -> None:
 void through(::snk::logging::Logger* one);

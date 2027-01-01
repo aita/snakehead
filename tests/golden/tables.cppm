@@ -11,6 +11,7 @@
 // imports once, a module imported only inside a function at the first call reaching the import).
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -62,7 +63,7 @@ inline Int START{};
 SNK_SMALL Int area();
 
 // L41: def counted() -> int:
-SNK_SMALL Int counted();
+SNK_SMALL std::int64_t counted();
 
 // L47: def main() -> None:
 void main();

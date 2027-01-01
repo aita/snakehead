@@ -25,18 +25,13 @@ using py::AttributeError, py::Int, py::list, py::none, py::str;
 constexpr const char* snk_file_ = "class_attributes.py";
 
 // L15: def __init__(self, n: int) -> None:
-void Counter::init_(Int n)
+void Counter::init_(std::int64_t n)
 {
-    SNK_DEF_LEAF("__init__", 15, void);
-
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
     class_attributes::snk_h_class_CounterZd_made += 1;
     class_attributes::snk_h_class_CounterZd_made =
             py::stored_global<Int>(class_attributes::snk_h_class_CounterZd_made);
-    // L18: Counter.total += n
-    double value_1{};
-    SNK_REQUIRE(py::to_float(n, value_1), 18);
-    class_attributes::snk_h_class_CounterZd_total += value_1;
+    class_attributes::snk_h_class_CounterZd_total += static_cast<double>(n);
     class_attributes::snk_h_class_CounterZd_last = py::stored_global<Counter*>(this);
 }
 
@@ -121,7 +116,8 @@ str kept()
             // L88: text = str(Counter.last.n)
             SNK_REQUIRE(py::not_none_attr_ok(class_attributes::snk_h_class_CounterZd_last, "n"),
                     88);
-            str tmp_1 = py::to_str(py::not_none(class_attributes::snk_h_class_CounterZd_last)->n);
+            str tmp_1 =
+                    py::to_str(Int(py::not_none(class_attributes::snk_h_class_CounterZd_last)->n));
                     SNK_KEEP(tmp_1); SNK_CHECK_GC(88);
             text = tmp_1;  SNK_KEEP(text);
         } SNK_EXCEPT(AttributeError, e) {

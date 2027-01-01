@@ -57,7 +57,7 @@ export namespace snk::eq_any_dunder {
 struct Key : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int v{};
+    std::int64_t v{};
     static constexpr bool snk_reflects_eq_ = true;  
             // (snakehead::py_eq: CPython's reflected operand)
 
@@ -65,7 +65,7 @@ struct Key : Object {
     virtual bool ne_(Any other);
 
     // L10: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(Int v);
+    SNK_SMALL void init_(std::int64_t v);
 
     // L13: def __hash__(self) -> int:
     SNK_SMALL Int hash_();

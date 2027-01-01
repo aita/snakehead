@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file union_methods.cppm union_methods.py
-54 5 class A:
-76 20 class B:
-99 36 class C:
-114 110 class Pair:
+55 5 class A:
+77 20 class B:
+100 36 class C:
+115 110 class Pair:
 file union_methods.impl.cpp union_methods.py
 29 6 def __init__(self) -> None:
 31 7 self.n = 1
@@ -79,16 +79,16 @@ f 368 381 86 last
 389 93 x.n = 3
 398 94 return x.n + x.m(1)
 403 97 print(f(A()), f(B()))
-426 98 make(True).show(noisy(1), noisy(2))
-446 99 print(make(False).m(noisy(3)))
-459 100 make(True).n = noisy(9)
-474 101 kinds([A(), B(), C(9)])
-481 102 print(text("abc"), text(b"b"), both(" ab c "), both(b" x "), emptied({"a": 1}), emptied([1, 2]), emptied({1, 2, 3}))
-503 103 top: A | B = make(True)
-505 104 top.n += 5
-516 105 print(top.n, top.kind())
-524 106 print(last({0: "d"}), last(["l", "m"]))
-532 107 print(one(None), one(A()), one(B()))
-543 120 print(Pair(A()).step(), Pair(B()).step())
-f 404 550 1 <module>
-554 97 print(f(A()), f(B()))
+425 98 make(True).show(noisy(1), noisy(2))
+445 99 print(make(False).m(noisy(3)))
+461 100 make(True).n = noisy(9)
+475 101 kinds([A(), B(), C(9)])
+482 102 print(text("abc"), text(b"b"), both(" ab c "), both(b" x "), emptied({"a": 1}), emptied([1, 2]), emptied({1, 2, 3}))
+504 103 top: A | B = make(True)
+506 104 top.n += 5
+517 105 print(top.n, top.kind())
+525 106 print(last({0: "d"}), last(["l", "m"]))
+533 107 print(one(None), one(A()), one(B()))
+544 120 print(Pair(A()).step(), Pair(B()).step())
+f 404 551 1 <module>
+555 97 print(f(A()), f(B()))

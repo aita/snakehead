@@ -7,6 +7,7 @@
 // Functions and a class decorated by another module's decorators, and a function decorated there.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module decorated;
@@ -23,7 +24,7 @@ using py::Int, py::fn;
 constexpr const char* snk_file_ = "decorated.py";
 
 // L20: def m(self, k: int) -> int:
-Int K::m(Int k)
+Int K::m(std::int64_t k)
 {
     SNK_DEF("m", 20, Int);
 
@@ -40,7 +41,7 @@ Int K::m(Int k)
 // L21: @twice def local(x: int) -> int:
 Int _decorated_local_closure_0::operator()(Int x)
 {
-    return x + k;
+    return x + py::small(k);
 }
 
 }  // namespace snk::decorated

@@ -9,6 +9,7 @@
 // record has, and a __repr__ that ends the program.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -53,7 +54,7 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::log_limits {
 
-ValueError* made(ValueError* cause, Int i);
+ValueError* made(ValueError* cause, std::int64_t i);
 
 // L10: class Out:
 struct Out : Object {
@@ -144,7 +145,7 @@ struct lambda_closure_6 {
 void deep();
 
 // L70: def made(cause: ValueError, i: int) -> ValueError:
-ValueError* made(ValueError* cause, Int i);
+ValueError* made(ValueError* cause, std::int64_t i);
 
 // L77: def own(r: log.Record) -> log.Record | None:
 ::snk::_snakehead_log::Record* own(::snk::_snakehead_log::Record* r);

@@ -32,9 +32,9 @@ bool P::eq_(const P& other) const
 }
 
 // L15: def __init__(self, n: int) -> None:
-SNK_SMALL void Same::init_(Int n)
+SNK_SMALL void Same::init_(std::int64_t n)
 {
-    py::store(this, this->n, py::stored<Int>(this, n));
+    py::store(this->n, n);
 }
 
 // L18: def __eq__(self, other: object) -> bool:
@@ -100,7 +100,8 @@ void snk_h_top()
     for (std::int64_t i_2 = 0; i_2 < 1000; ) {  SNK_GC_POLL(23);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 1000, 1);
         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
-            comp_2.append(py::init(py::make<Same>(), py::mod64(i_2, 50) != 0 ? Int(1) : Int(0)));
+            comp_2.append(py::init(py::make<Same>(),
+                    (py::mod64(i_2, 50) != 0 ? Int(1) : Int(0)).value()));
         }
     }
     py::store_global(threads_remove_equal::SS, py::stored_global<list<Same*>>(comp_2));
@@ -187,7 +188,7 @@ void snk_h_top()
     {
         auto held_3 = py::load_global(threads_remove_equal::SS);  SNK_KEEP(held_3);
         for (Same* s : held_3) {  SNK_KEEP(s); SNK_GC_POLL(43);
-            comp_6.append(py::load(s->n), py::Asked{comp_own_1_4});
+            comp_6.append(py::small(py::load(s->n)), py::Asked{comp_own_1_4});
         }
     }
     Int snk_u_3 = comp_6.count(0);  SNK_KEEP(snk_u_3); SNK_DROP(comp_6); SNK_GC();

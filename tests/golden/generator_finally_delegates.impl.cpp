@@ -10,6 +10,7 @@
 // after a normal end.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module generator_finally_delegates;
@@ -390,11 +391,11 @@ void outer::snk_h_release()
 }
 
 // L43: def run(i: int) -> None:
-void run(Int i)
+void run(std::int64_t i)
 {
     SNK_DEF("run", 43, void);
 
-    Iterator<Int>* g = py::make<generator_finally_delegates::outer>(list<Int>{1, 2}, i);
+    Iterator<Int>* g = py::make<generator_finally_delegates::outer>(list<Int>{1, 2}, py::small(i));
             SNK_ROOTS(g, (Int) v, (Iterator<Int>*) generator_1);
     SNK_TRY {
         Int v;  SNK_KEEP(v);

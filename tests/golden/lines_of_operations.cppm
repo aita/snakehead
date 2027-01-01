@@ -9,6 +9,7 @@
 //         operation's.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -55,7 +56,7 @@ inline Int k{};
 inline bool snk_h_set_k{};
 
 // L6: def fails(k: int, big: int, zero: int, xs: list[int], s: str) -> None:
-void fails(Int k, Int big, Int zero, list<Int> xs, str s);
+void fails(Int k, Int big, std::int64_t zero, list<Int> xs, str s);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

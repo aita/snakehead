@@ -62,7 +62,7 @@ struct Child : Base {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     std::int64_t early{};
-    Int late{};
+    std::int64_t late{};
     list<Int> items{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
@@ -73,7 +73,7 @@ struct Child : Base {
     void describe() override;
 
     // L41: def grow(self, k: int) -> None:
-    SNK_SMALL void grow(Int k);
+    SNK_SMALL void grow(std::int64_t k);
 
     void trace_fields(py::Tracer& t) const;
 };

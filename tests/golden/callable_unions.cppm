@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -28,17 +29,17 @@ str hexa(Int n);
 struct Adder : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int by{};
+    std::int64_t by{};
     std::variant<fn<str(Int)>, str> show{};
 
     // L25: def __init__(self, by: int) -> None:
-    SNK_SMALL void init_(Int by);
+    SNK_SMALL void init_(std::int64_t by);
 
     // L29: def text(self, n: int) -> str:
     SNK_SMALL str text(Int n);
 
     // L32: def shown(self, n: int) -> str:
-    SNK_SMALL str shown(Int n);
+    SNK_SMALL str shown(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -80,7 +81,7 @@ template <> str Holder<str>::put(std::variant<fn<str(Holder<str>*)>, str> r);
 template <> bytes Holder<bytes>::put(std::variant<fn<bytes(Holder<bytes>*)>, bytes> r);
 
 // L6: def sub(repl: str | Callable[[int], str], n: int) -> str:
-SNK_SMALL str sub(std::variant<fn<str(Int)>, str> repl, Int n);
+SNK_SMALL str sub(std::variant<fn<str(Int)>, str> repl, std::int64_t n);
 
 // L12: def opt(f: str | Callable[[int], str] | None = None) -> str:
 SNK_SMALL str opt(std::variant<fn<str(Int)>, str, std::monostate> f =

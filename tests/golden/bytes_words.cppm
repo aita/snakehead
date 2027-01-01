@@ -34,7 +34,7 @@ struct Order : Object {
     void init_();
 
     // L71: def step(self) -> int:
-    Int step();
+    std::int64_t step();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -49,7 +49,7 @@ Int past_the_end(bytes data);
 void at(bytes data, Int i);
 
 // L40: def add(out: bytearray, n: int) -> None:
-void add(bytearray out_, Int n);
+void add(bytearray out_, std::int64_t n);
 
 // L45: def put(out: bytearray, i: int, v: int) -> None:
 void put(bytearray out_, Int i, Int v);

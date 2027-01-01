@@ -32,15 +32,13 @@ bool A::eq_(const A* other) const
 }
 
 // L13: def get(k: int) -> A | None:
-SNK_SMALL A* get(Int k)
+SNK_SMALL A* get(std::int64_t k)
 {
-    SNK_ROOTS_IN(py::ctx(), k);
-
     return k != 0 ? py::init_rooted(py::make<A>(), 1) : nullptr;
 }
 
 // L17: def getp(k: int) -> P | None:
-SNK_SMALL P* getp(Int k)
+SNK_SMALL P* getp(std::int64_t k)
 {
     return k != 0 ? py::make<P>() : nullptr;
 }
@@ -57,8 +55,8 @@ void main()
     for (std::int64_t k = 0; k < 2; ) {  SNK_GC_POLL(24);
         const std::int64_t k_end_1 = py::range_block_end(k, 2, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
-            A* o = eq_with_none::get(py::small(k));  SNK_KEEP(o);
-            P* q = eq_with_none::getp(py::small(k));  SNK_KEEP(q);
+            A* o = eq_with_none::get(k);  SNK_KEEP(o);
+            P* q = eq_with_none::getp(k);  SNK_KEEP(q);
             py::print(py::objects_eq(a, o), py::py_eq(o, a), o == none, o != none, o == none,
                     !py::objects_eq(a, o), py::py_eq(o, o));
             py::print(p == q, py::py_eq(q, p), q == none, q != none);  SNK_DROP(q);

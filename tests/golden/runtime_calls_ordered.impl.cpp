@@ -22,9 +22,9 @@ using py::Int, py::dict, py::list, py::set;
 constexpr const char* snk_file_ = "runtime_calls_ordered.py";
 
 // L7: def __init__(self, x: int) -> None:
-void K::init_(Int x)
+void K::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = x;
 }
 
 // L10: def __eq__(self, other: object) -> bool:
@@ -48,7 +48,7 @@ Int K::hash_()
     Int item_1{};
     SNK_REQUIRE(runtime_calls_ordered::LOG.item(0, item_1), 15);
     runtime_calls_ordered::LOG.set_unchecked(0, py::own::add<1>(item_1 * 5, Int(2)));
-    return py::small(static_cast<std::int64_t>(this->x.low_bits() & 1ULL));
+    return py::small(py::mod64(this->x, 2));
 }
 
 // L19: def both(a: int, b: bool) -> int:

@@ -7,6 +7,7 @@
 // list.sort(key=) on a list that other threads use, or that its key function makes shared.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -28,11 +29,11 @@ export namespace snk::threads_sort {
 struct Item : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     str word{};
 
     // L6: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -65,10 +66,10 @@ void sorts(list<Item*> xs, Int rounds);
 void reads(list<Item*> xs, Int rounds, ::snk::threading::Lock* lock, list<Int> out_);
 
 // L37: def publishes(shelf: Shelf, xs: list[Item], x: Item) -> int:
-SNK_SMALL Int publishes(Shelf* shelf, list<Item*> xs, Item* x);
+SNK_SMALL std::int64_t publishes(Shelf* shelf, list<Item*> xs, Item* x);
 
 // L43: def churn(rounds: int) -> int:
-Int churn(Int rounds);
+std::int64_t churn(std::int64_t rounds);
 
 // L56: lambda x:
 struct lambda_closure_1 {

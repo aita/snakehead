@@ -7,6 +7,7 @@
 // with of a class whose __enter__ and __exit__ have no hints: the statement says what they take.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module with_no_hints;
@@ -21,9 +22,9 @@ using py::BaseException, py::Int, py::ValueError, py::none, py::str;
 constexpr const char* snk_file_ = "with_no_hints.py";
 
 // L6: def __init__(self, n):
-SNK_SMALL void M::init_(Int n)
+SNK_SMALL void M::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L8: def __enter__(self):
@@ -42,9 +43,9 @@ bool M::exit_(const py::Descriptor* a, BaseException* b, py::Traceback*)
 
     py::Unrooted unrooted_;
     // L12: print("out", self.n, a is None, b)
-    Int print_arg1 = this->n;
+    std::int64_t print_arg1 = this->n;
     bool print_arg2 = a == none;  SNK_ROOTS(this, (str) print_text3);
-    py::print_with(" ", " ", "out", print_arg1, print_arg2);  SNK_CHECK_GC(12);
+    py::print_with(" ", " ", "out", print_arg1, print_arg2);  SNK_GC();
     str print_text3 = py::exception_str_or_none(b);  SNK_KEEP(print_text3); SNK_CHECK_GC(12);
     py::print(print_text3);  SNK_DROP(print_text3); SNK_CHECK_GC(12);
     this->n = 0;
@@ -71,15 +72,15 @@ bool Swallow::exit_(BaseException* value)
 }
 
 // L28: def f():
-Int f()
+std::int64_t f()
 {
-    SNK_DEF("f", 28, Int);
+    SNK_DEF("f", 28, std::int64_t);
 
-    Int result = 0;
+    std::int64_t result = 0;
     {
         auto&& held = py::init(py::make<M>(), 3);
         SNK_WITH(held, 29, M* m) {
-            Int v = m->n;
+            std::int64_t v = m->n;
             result = v + 1;
         } SNK_END_WITH
     }
@@ -91,7 +92,7 @@ Int f()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Swallow>) swallow_obj, (py::stack<Swallow>) swallow_obj_1, (Int) f_1,
+    SNK_ROOTS((py::stack<Swallow>) swallow_obj, (py::stack<Swallow>) swallow_obj_1,
             (py::shadow::ErasedWide) held, (Int) k_1, (py::shadow::ErasedWide) held_2, (M*) s_1,
             (py::shadow::ErasedWide) held_3, (Int) z_1);
 
@@ -99,7 +100,7 @@ void snk_h_top()
     py::stack<Swallow> swallow_obj_1;  SNK_KEEP(swallow_obj_1);
 
     // L34: print(f())
-    Int f_1 = with_no_hints::f();  SNK_KEEP(f_1); SNK_CHECK_GC(34);
+    std::int64_t f_1 = with_no_hints::f();  SNK_CHECK_GC(34);
     py::print(f_1);  SNK_CHECK_GC(34);
     {
         auto&& held = swallow_obj.make();  SNK_KEEP(held); SNK_GC();
@@ -122,7 +123,7 @@ void snk_h_top()
                 SNK_WITH(held_3, 38, Int z_1) {
                             SNK_KEEP(z_1);
                     with_no_hints::z = py::stored_global<Int>(z_1);
-                    py::print(with_no_hints::s->n + with_no_hints::z);  SNK_CHECK_GC(39);
+                    py::print(py::small(with_no_hints::s->n) + with_no_hints::z);  SNK_CHECK_GC(39);
                 } SNK_END_WITH
             }
                     SNK_PASS();

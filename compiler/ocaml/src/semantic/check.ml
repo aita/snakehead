@@ -1249,12 +1249,13 @@ and check_binop_expr fs ?expected loc (a : A.expr) op (b : A.expr) =
   (* each operand checked once (checking makes closures, and a chain of | would take
      exponential time), then the operator chosen by their types; the right one first, as
      before (the order a closure lists its captures in) *)
-  (* ([0] * n where a list[int] is expected: dynamic code's display is else one of Anys; [None] * n where a list[T | None] is) *)
-  let expected = match expected with
+  (* ([0] * n where a list[int] is expected: dynamic code's display is else one of Anys; [None] * n where a list[T | None] or a list[Any]
+     is, or a union of one such list and others) *)
+  let wanted = match expected with
+    | Some (TOptional (TList _ as l)) -> Some l
     | Some (TUnion ts) when op = A.Mult -> (match List.filter (function TList _ -> true | _ -> false) ts with [ l ] -> Some l | _ -> expected)
-    | Some (TOptional (TList _ as l)) when op = A.Mult -> Some l
     | _ -> expected in
-  let held e = match expected with Some (TList t) when op = A.Mult && t <> TAny && list_display e && (dynamic_now () || takes_none t) -> expected | _ -> None in
+  let held e = match wanted with Some (TList t) when op = A.Mult && list_display e && (if t = TAny then not (dynamic_now ()) else dynamic_now () || takes_none t) -> wanted | _ -> None in
   let y = check_expr fs ?expected:(held b) b in
   let x = check_expr fs ?expected:(held a) a in
   let y = beside_any fs x b y in

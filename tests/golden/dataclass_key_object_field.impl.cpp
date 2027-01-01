@@ -47,9 +47,9 @@ bool G::eq_(const G* other) const
 }
 
 // L10: def __init__(self, n: int) -> None:
-void K::init_(Int n)
+void K::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L13: def __eq__(self, other: object) -> bool:

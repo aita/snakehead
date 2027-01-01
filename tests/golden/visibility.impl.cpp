@@ -18,24 +18,23 @@ import snakehead;
 namespace snk::visibility {
 
 namespace py = snakehead;
-using py::Int;
 
 constexpr const char* snk_file_ = "visibility.py";
 
 // L10: def __init__(self, base: int) -> None:
-SNK_SMALL void Helper_::init_(Int base)
+SNK_SMALL void Helper_::init_(std::int64_t base)
 {
-    this->base = py::stored<Int>(this, base);
+    this->base = base;
 }
 
 // L13: def apply(self, x: int) -> int:
-SNK_SMALL Int Helper_::apply(Int x)
+SNK_SMALL std::int64_t Helper_::apply(std::int64_t x)
 {
-    return py::own::add<2>(this->base, x * Int(SCALE));
+    return this->base + x * SCALE;
 }
 
 // L17: def _shifted(x: int) -> int:
-SNK_SMALL Int _shifted(Int x)
+SNK_SMALL std::int64_t _shifted(std::int64_t x)
 {
     return x + OFFSET_;
 }
@@ -45,9 +44,9 @@ SNK_SMALL Int _shifted(Int x)
 namespace snk::visibility {
 
 // L21: def compute(x: int) -> int:
-SNK_SMALL Int compute(Int x)
+SNK_SMALL std::int64_t compute(std::int64_t x)
 {
-    SNK_DEF("compute", 21, Int);
+    SNK_DEF("compute", 21, std::int64_t);
 
     py::stack<Helper_> _helper_obj;
     return py::init(_helper_obj.make(), visibility::_shifted(x))->apply(x);
@@ -59,8 +58,8 @@ void main()
     SNK_DEF("main", 25, void);
 
     // L26: print(compute(2), compute(-1))
-    Int compute_1 = visibility::compute(2);  SNK_CHECK(26);
-    Int compute_2 = visibility::compute(-1);  SNK_CHECK(26);
+    std::int64_t compute_1 = visibility::compute(2);  SNK_CHECK(26);
+    std::int64_t compute_2 = visibility::compute(-1);  SNK_CHECK(26);
     py::print(compute_1, compute_2);  SNK_CHECK(26);
 }
 

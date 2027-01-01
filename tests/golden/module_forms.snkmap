@@ -315,20 +315,19 @@ f 108 116 53 apply
 123 54 return [f(t) for t in xs]
 f 120 132 53 apply
 135 57 def shadow(t: list[int], field: int) -> int:
-140 58 enum = t[0] + field
-143 59 return enum
-f 136 144 57 shadow
-146 92 print(Q(1, None), first([3, 4]), apply(lambda x: x + 1, [1, 2]), shadow([4], 5), go(C(), UserId(3), "t.a"))
-157 87 def main() -> None:
-173 88 d = collections.deque([1, 2])
-176 89 e: deque[int] = d
-177 90 p = P([1, 2])
-179 91 print(d, e, p, dc.replace(p, xs=[5]), Color.RED, Color.BLUE.value)
-187 92 print(Q(1, None), first([3, 4]), apply(lambda x: x + 1, [1, 2]), shadow([4], 5), go(C(), UserId(3), "t.a"))
-196 93 k = Clock(4)
-197 94 print(k.t, Noted().note, Named.enum, Named.double)
-199 95 with C() as c:
-203 96 print(c.run())
-l 201 204
-206 95 with C() as c:
-f 158 207 87 main
+137 58 enum = t[0] + field
+138 59 return enum
+141 92 print(Q(1, None), first([3, 4]), apply(lambda x: x + 1, [1, 2]), shadow([4], 5), go(C(), UserId(3), "t.a"))
+152 87 def main() -> None:
+168 88 d = collections.deque([1, 2])
+171 89 e: deque[int] = d
+172 90 p = P([1, 2])
+174 91 print(d, e, p, dc.replace(p, xs=[5]), Color.RED, Color.BLUE.value)
+182 92 print(Q(1, None), first([3, 4]), apply(lambda x: x + 1, [1, 2]), shadow([4], 5), go(C(), UserId(3), "t.a"))
+191 93 k = Clock(4)
+192 94 print(k.t, Noted().note, Named.enum, Named.double)
+194 95 with C() as c:
+198 96 print(c.run())
+l 196 199
+201 95 with C() as c:
+f 153 202 87 main

@@ -22,11 +22,11 @@ using py::Int, py::bytes, py::fn, py::list, py::none, py::str;
 constexpr const char* snk_file_ = "callable_unions.py";
 
 // L25: def __init__(self, by: int) -> None:
-SNK_SMALL void Adder::init_(Int by)
+SNK_SMALL void Adder::init_(std::int64_t by)
 {
     SNK_DEF("__init__", 25, void);
 
-    this->by = py::stored<Int>(this, by);
+    this->by = by;
     this->show = py::stored<std::variant<fn<str(Int)>, str>>(this,
             std::variant<fn<str(Int)>, str>{std::in_place_index<0>, callable_unions::hexa});
 }
@@ -37,22 +37,23 @@ SNK_SMALL str Adder::text(Int n)
     SNK_DEF("text", 29, str);  SNK_ROOTS(this, n, (str) value_1);
 
     // L30: return "m" + str(n + self.by)
-    str value_1 = py::format("m", n + this->by);  SNK_KEEP(value_1); SNK_DROP(n); SNK_CHECK_GC(30);
+    str value_1 = py::format("m", n + py::small(this->by));
+            SNK_KEEP(value_1); SNK_DROP(n); SNK_CHECK_GC(30);
     return value_1;
 }
 
 // L32: def shown(self, n: int) -> str:
-SNK_SMALL str Adder::shown(Int n)
+SNK_SMALL str Adder::shown(std::int64_t n)
 {
     SNK_DEF("shown", 32, str);
 
     std::variant<fn<str(Int)>, str> show = this->show;
     // L34: return show + "!" if isinstance(show, str) else show(n)
-    str value_1;  SNK_ROOTS(this, n, show, value_1, (str) result_1);
+    str value_1;  SNK_ROOTS(this, show, value_1, (str) result_1);
     if (show.index() == 1) {
         value_1 = *std::get_if<1>(&show) + "!";  SNK_KEEP(value_1); SNK_GC();
     } else {
-        str result_1 = (*std::get_if<0>(&show))(n);  SNK_KEEP(result_1); SNK_CHECK_GC(34);
+        str result_1 = (*std::get_if<0>(&show))(Int(n));  SNK_KEEP(result_1); SNK_CHECK_GC(34);
         value_1 = result_1;  SNK_KEEP(value_1);
     }
     return value_1;
@@ -83,16 +84,16 @@ template <> bytes Holder<bytes>::put(std::variant<fn<bytes(Holder<bytes>*)>, byt
 }
 
 // L6: def sub(repl: str | Callable[[int], str], n: int) -> str:
-SNK_SMALL str sub(std::variant<fn<str(Int)>, str> repl, Int n)
+SNK_SMALL str sub(std::variant<fn<str(Int)>, str> repl, std::int64_t n)
 {
-    SNK_DEF("sub", 6, str);  SNK_ROOTS(repl, n, (str) result_1);
+    SNK_DEF("sub", 6, str);  SNK_ROOTS(repl, (str) result_1);
 
     if (repl.index() == 1) {
         return *std::get_if<1>(&repl);
     }
     // L9: return repl(n)
-    str result_1 = (*std::get_if<0>(&repl))(n);
-            SNK_KEEP(result_1); SNK_DROP(n, repl); SNK_CHECK_GC(9);
+    str result_1 = (*std::get_if<0>(&repl))(Int(n));
+            SNK_KEEP(result_1); SNK_DROP(repl); SNK_CHECK_GC(9);
     return result_1;
 }
 

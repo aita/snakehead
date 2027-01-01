@@ -204,7 +204,7 @@ void enums(dict<Color, Int> d, dict<Level, Int> e);
 SNK_SMALL Int spots(dict<Spot*, Int> d);
 
 // L52: def deeper(n: int) -> int:
-Int deeper(Int n);
+Int deeper(std::int64_t n);
 
 // L57: def objects() -> None:
 void objects();

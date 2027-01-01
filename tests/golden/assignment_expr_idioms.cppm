@@ -30,11 +30,11 @@ export namespace snk::assignment_expr_idioms {
 struct P : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int v{};
+    std::int64_t v{};
     py::member<P> nxt{};
 
     // L6: def __init__(self, v: int, nxt: "P | None" = None) -> None:
-    SNK_SMALL void init_(Int v, P* nxt = nullptr);
+    SNK_SMALL void init_(std::int64_t v, P* nxt = nullptr);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -57,22 +57,22 @@ struct Lexer : Object {
     list<str> all();
 
     // L55: def load(self, k: int) -> int:
-    Int load(Int k);
+    std::int64_t load(std::int64_t k);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L11: def mk(k: int) -> P | None:
-SNK_SMALL P* mk(Int k);
+SNK_SMALL P* mk(std::int64_t k);
 
 // L15: def early(k: int) -> int:
-Int early(Int k);
+std::int64_t early(std::int64_t k);
 
 // L21: def find(d: dict[str, int], k: str) -> int:
 Int find(dict<str, Int> d, str k);
 
 // L29: def attr(p: P | None) -> int:
-Int attr(P* p);
+std::int64_t attr(P* p);
 
 // L61: def main() -> None:
 void main();

@@ -1,13 +1,13 @@
 snakehead-sourcemap 1
 file aug_reflected.cppm aug_reflected.py
-29 7 class More:
-47 18 class Tail:
-62 30 class Many:
-72 35 class Plain:
-84 40 class Adds:
-95 45 class Holder:
-112 26 def __iter__(self) -> Iterator[int]:
-136 31 def __iter__(self) -> Iterator[int]:
+30 7 class More:
+48 18 class Tail:
+63 30 class Many:
+73 35 class Plain:
+85 40 class Adds:
+96 45 class Holder:
+113 26 def __iter__(self) -> Iterator[int]:
+137 31 def __iter__(self) -> Iterator[int]:
 file aug_reflected.impl.cpp aug_reflected.py
 25 8 def __init__(self, n: int) -> None:
 27 9 self.n = n

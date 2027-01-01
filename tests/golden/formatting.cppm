@@ -12,6 +12,7 @@
 // runs that CPython rejects (ValueError).
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -23,14 +24,13 @@ import snakehead;
 namespace snk::formatting {
 
 namespace py = snakehead;
-using py::Int;
 
 }  // namespace snk::formatting
 
 export namespace snk::formatting {
 
 // L10: def noisy(x: int) -> int:
-SNK_SMALL Int noisy(Int x);
+SNK_SMALL std::int64_t noisy(std::int64_t x);
 
 // L15: def main() -> None:
 void main();

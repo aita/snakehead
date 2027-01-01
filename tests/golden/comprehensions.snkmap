@@ -1,11 +1,11 @@
 snakehead-sourcemap 1
 file comprehensions.cppm comprehensions.py
 0 88 main()
-29 8 class Bad(Exception):
-38 13 class P:
-50 34 class Box:
-69 28 def gen(xs: list[int]) -> Iterator[int]:
-109 79 f: Callable[[int], list[int]] = lambda n: [x for x in ws if x > n]
+30 8 class Bad(Exception):
+39 13 class P:
+51 34 class Box:
+70 28 def gen(xs: list[int]) -> Iterator[int]:
+110 79 f: Callable[[int], list[int]] = lambda n: [x for x in ws if x > n]
 file comprehensions.impl.cpp comprehensions.py
 0 88 main()
 35 35 def __init__(self, xs: list[int]) -> None:

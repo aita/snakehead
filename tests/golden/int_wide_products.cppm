@@ -21,7 +21,6 @@ import snakehead;
 namespace snk::int_wide_products {
 
 namespace py = snakehead;
-using py::Int;
 
 }  // namespace snk::int_wide_products
 
@@ -30,7 +29,7 @@ export namespace snk::int_wide_products {
 constexpr std::int64_t GOLDEN = std::int64_t{2654435761};
 
 // L12: def mix(seed: int) -> int:
-SNK_SMALL Int mix(Int seed);
+SNK_SMALL std::int64_t mix(std::int64_t seed);
 
 // L16: def main() -> None:
 void main();

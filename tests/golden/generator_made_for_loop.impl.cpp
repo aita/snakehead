@@ -252,19 +252,19 @@ Iterator<Int>* A::items()
 }
 
 // L14: def plain(n: int) -> Iterator[int]:
-SNK_SMALL Iterator<Int>* plain(Int n)
+SNK_SMALL Iterator<Int>* plain(std::int64_t n)
 {
     SNK_DEF("plain", 14, Iterator<Int>*);
 
-    return py::make<generator_made_for_loop::gen>(n);
+    return py::make<generator_made_for_loop::gen>(py::small(n));
 }
 
 // L18: def primed(n: int) -> Iterator[int]:
-SNK_SMALL Iterator<Int>* primed(Int n)
+SNK_SMALL Iterator<Int>* primed(std::int64_t n)
 {
     SNK_DEF("primed", 18, Iterator<Int>*);
 
-    Iterator<Int>* g = py::make<generator_made_for_loop::gen>(n);  SNK_ROOTS(g);
+    Iterator<Int>* g = py::make<generator_made_for_loop::gen>(py::small(n));  SNK_ROOTS(g);
     py::next_or_stop(g);  SNK_CHECK_GC(20);
     return g;
 }
@@ -275,13 +275,13 @@ Int lambda_closure_0::operator()(Int x)
 }
 
 // L24: def mapped(n: int) -> Iterator[int]:
-Iterator<Int>* mapped(Int n)
+Iterator<Int>* mapped(std::int64_t n)
 {
     SNK_DEF("mapped", 24, Iterator<Int>*);
 
     // L25: return map(lambda x: x + 1, gen(n))
     fn<Int(Int)> snk_u = lambda_closure_0{};
-    Iterator<Int>* snk_u_1 = py::make<generator_made_for_loop::gen>(n);
+    Iterator<Int>* snk_u_1 = py::make<generator_made_for_loop::gen>(py::small(n));
     return py::map_iter(snk_u, snk_u_1);
 }
 

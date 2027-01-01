@@ -26,12 +26,12 @@ export namespace snk::exception_args_objects {
 struct K : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     static constexpr bool snk_reflects_eq_ = true;  
             // (snakehead::py_eq: CPython's reflected operand)
 
     // L8: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L11: def __repr__(self) -> str:
     virtual str repr_();
@@ -105,9 +105,9 @@ struct MyErr : Exception {
 struct Bad : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     str repr_();
 
@@ -140,7 +140,7 @@ struct Own : Exception {
 inline list<Bad*> KEPT = list<Bad*>::of_object(nullptr);
 
 // L71: def bad(n: int, how: int) -> str:
-str bad(Int n, Int how);
+str bad(std::int64_t n, std::int64_t how);
 
 // L85: def maybe(k: K | None) -> Exception:
 SNK_SMALL Exception* maybe(K* k);

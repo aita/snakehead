@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -16,7 +17,7 @@ import snakehead;
 namespace snk::any_bytes {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::bytes, py::list, py::str, py::tuple_of;
+using py::Any, py::Object, py::bytes, py::list, py::str, py::tuple_of;
 
 }  // namespace snk::any_bytes
 
@@ -42,7 +43,7 @@ struct Sq : Shape {
 };
 
 // L8: def row(n: int) -> tuple[Any, ...]:
-SNK_SMALL tuple_of<Any> row(Int n);
+SNK_SMALL tuple_of<Any> row(std::int64_t n);
 
 // L12: def execute(sql: str, params: list[Any]) -> list[tuple[Any, ...]]:
 list<tuple_of<Any>> execute(str sql, list<Any> params);
@@ -51,7 +52,7 @@ list<tuple_of<Any>> execute(str sql, list<Any> params);
 void main();
 
 // L70: def more(n: int) -> None:
-void more(Int n);
+void more(std::int64_t n);
 
 // L83: def f(b: bytes) -> None:
 SNK_SMALL void f(bytes b);

@@ -119,7 +119,7 @@ struct Repo : Object {
     SNK_SMALL void init_();
 
     // L50: def put(self, k: K, v: V) -> int:
-    SNK_SMALL Int put(K k, V v);
+    SNK_SMALL std::int64_t put(K k, V v);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -133,12 +133,12 @@ template <class K, class V> SNK_SMALL void Repo<K, V>::init_()
 }
 
 // L50: def put(self, k: K, v: V) -> int:
-template <class K, class V> SNK_SMALL Int Repo<K, V>::put(K k, V v)
+template <class K, class V> SNK_SMALL std::int64_t Repo<K, V>::put(K k, V v)
 {
-    SNK_DEF("put", 50, Int);
+    SNK_DEF("put", 50, std::int64_t);
 
     this->d.set(k, v);
-    return py::len(this->d);
+    return py::len(this->d).value();
 }
 
 template <class K, class V> void Repo<K, V>::trace_fields(py::Tracer& t) const
@@ -199,7 +199,7 @@ struct Bag : Object {
     SNK_SMALL void init_();
 
     // L71: def add(self, x: E) -> int:
-    Int add(E x);
+    std::int64_t add(E x);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -213,9 +213,9 @@ template <class E> SNK_SMALL void Bag<E>::init_()
 }
 
 // L71: def add(self, x: E) -> int:
-template <class E> Int Bag<E>::add(E x)
+template <class E> std::int64_t Bag<E>::add(E x)
 {
-    SNK_DEF("add", 71, Int);
+    SNK_DEF("add", 71, std::int64_t);
 
     this->xs.append(x);
     // L73: return len({y for y in self.xs})
@@ -223,7 +223,7 @@ template <class E> Int Bag<E>::add(E x)
     for (E y : this->xs) {  SNK_KEEP(y); SNK_GC_POLL(73);
         comp.add(y);
     }
-    return py::len(comp);
+    return py::len(comp).value();
 }
 
 template <class E> void Bag<E>::trace_fields(py::Tracer& t) const

@@ -7,6 +7,7 @@
 // A function with more locals that hold references than clang nests expressions (256).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module many_locals;
@@ -16,14 +17,14 @@ import snakehead;
 namespace snk::many_locals {
 
 namespace py = snakehead;
-using py::Int, py::list, py::str;
+using py::list, py::str;
 
 }  // namespace snk::many_locals
 
 export namespace snk::many_locals {
 
 // L4: def many(n: int) -> list[str]:
-list<str> many(Int n);
+list<str> many(std::int64_t n);
 
 // many_locals.py's top, which the initialisation runs.
 void snk_h_top();
