@@ -54,18 +54,21 @@ struct T;
 
 // L5: (x for x in self.xs if x == k)
 struct _genexpr_5_43_closure_4 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter, Any k);
     void trace_fields(py::Tracer&) const;
 };
 
 // L5: (x for x in self.xs if x == k)
 struct _genexpr_5_20000043_closure_5 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter, Any k);
     void trace_fields(py::Tracer&) const;
 };
 
 // L5: (x for x in self.xs if x == k)
 struct _genexpr_5_25000043_closure_6 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter, Any k);
     void trace_fields(py::Tracer&) const;
 };
@@ -73,6 +76,7 @@ struct _genexpr_5_25000043_closure_6 {
 // L6: (x * 2 for x in self.xs) t = T([3, "a", 2.5]) print(t.find("a"), t.find(9), t.find(9, "no"),
 //         t.first(), next((i for i, x in enumerate(t.xs) if x == 2.5), -1)) try:
 struct _genexpr_6_32_closure_7 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
     void trace_fields(py::Tracer&) const;
 };
@@ -386,6 +390,7 @@ export namespace snk::dynamic_next_genexp {
 
 // L17: (x for x in xs if x > k) return next(it, None) print(f([1, 2, 3], 1), f([], 1))
 struct _genexpr_17_9_closure_3 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter, Any k);
 
     void trace_fields(py::Tracer&) const;
@@ -396,6 +401,7 @@ Optional<Int> f(list<Int> xs, Int k);
 
 // L8: (i for i, x in enumerate(t.xs) if x == 2.5)
 struct _genexpr_8_63_closure_0 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
@@ -403,6 +409,7 @@ struct _genexpr_8_63_closure_0 {
 
 // L11: (y for y in t.xs if type(y) is type(x))
 struct _genexpr_11_12_closure_1 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter, Any x);
 
     void trace_fields(py::Tracer&) const;
@@ -410,6 +417,7 @@ struct _genexpr_11_12_closure_1 {
 
 // L13: iter(d)
 struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
     Any operator()(Any _value);
 
     void trace_fields(py::Tracer&) const;

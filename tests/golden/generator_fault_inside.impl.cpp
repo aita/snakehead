@@ -376,7 +376,7 @@ void main()
             while (middle_1->snk_h_next(m)) {  SNK_KEEP(m); SNK_GC_POLL(44);
                 py::print("got", m);  SNK_CHECK(45);
             }
-                    SNK_KEEP(m); SNK_CHECK_GC(44);
+                    SNK_KEEP(m); SNK_CHECK(44);
         } SNK_FINALLY {
             py::close_generator(middle_1);  SNK_GC();
         } SNK_END_TRY

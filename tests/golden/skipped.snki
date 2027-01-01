@@ -7,5 +7,5 @@ class Maybe(parts.Part): heap
   def describe() -> str: may raise ValueError, AttributeError, RecursionError; may allocate
 class Own(parts.Part): heap
   def __init__() -> None: noalloc
-def main() -> None: may raise UnicodeEncodeError, ValueError, AttributeError, RecursionError; may allocate
+def main() -> None: may raise UnicodeEncodeError, AttributeError, ValueError, RecursionError; may allocate
 cpp-interface 799f6dde6c8f72abc83e8a357a7afbc7

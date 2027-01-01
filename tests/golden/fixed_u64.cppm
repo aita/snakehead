@@ -35,6 +35,12 @@ struct Counter : Object {
 
     // (the __init__ @dataclass generates)
     void init_(std::uint64_t hits, std::uint64_t misses = static_cast<std::uint64_t>(0));
+    inline void init_fresh_(std::uint64_t hits,
+            std::uint64_t misses = static_cast<std::uint64_t>(0))
+    {
+        this->hits = hits;
+        this->misses = misses;
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

@@ -44,9 +44,9 @@ SNK_SMALL str Job::repr_()
 {
     SNK_DEF("__repr__", 15, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L16: return f"{self.name}@{self.at}"
-    str value_1 = py::format(this->name, "@", this->at);  SNK_KEEP(value_1); SNK_CHECK_GC(16);
+    str value_1 = py::format(this->name, "@", this->at);  SNK_CHECK(16); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -325,17 +325,16 @@ bool lambda_closure_13::operator()(Task* left, Task* right)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Queue*) queue_1, (Int) i_1, (Int) i_2, (str) tmp_1, (list<Job*>) comp,
-            (list<Job*>) comp_2, (Job*) print_arg0, (Job*) print_arg1, (Job*) print_arg2,
-            (Job*) print_arg0_2, (list<Job*>) comp_3, (py::shadow::ErasedWide) held, (Int) n,
-            (list<Job*>) tmp_2, (Int) _bisect_right_objects_1, (Int) _bisect_left_objects_1,
-            (Int) _bisect_right_objects_2, (Int) _bisect_left_objects_2, (Job*) x,
-            (py::shadow::ErasedWide) held_2, (Task*) t_item_1);
+    SNK_ROOTS((Int) i_1, (str) tmp_1, (list<Job*>) comp, (list<Job*>) comp_2, (Job*) print_arg0,
+            (Job*) print_arg1, (Job*) print_arg2, (Job*) print_arg0_2,
+            (Int) _bisect_right_objects_1, (Int) _bisect_left_objects_1,
+            (Int) _bisect_right_objects_2, (Int) _bisect_left_objects_2,
+            (py::shadow::ErasedWide) held_2);
 
     // L41: q = Queue()
 
-    Queue* queue_1 = py::init_rooted(py::make<Queue>());  SNK_KEEP(queue_1); SNK_CHECK_GC(41);
-    std_heapq_objects::q = py::stored_global<Queue*>(queue_1);  SNK_DROP(queue_1); SNK_CHECK(41);
+    Queue* queue_1 = py::init_rooted(py::make<Queue>());  SNK_CHECK(41);
+    std_heapq_objects::q = py::stored_global<Queue*>(queue_1);  SNK_CHECK(41);
     for (std::int64_t i_i_1 = 0; i_i_1 < 12; ) {  SNK_GC_POLL(42);
         const std::int64_t i_i_1_end_1 = py::range_block_end(i_i_1, 12, 1);
         for (; i_i_1 < i_i_1_end_1; i_i_1++) {  SNK_GC();
@@ -343,7 +342,7 @@ void snk_h_top()
             std_heapq_objects::snk_h_set_i = true;
             // L43: q.push(Job(i * 7 % 5, chr(97 + i)))
             Int i_1 = std_heapq_objects::i;  SNK_KEEP(i_1);
-            Int i_2 = std_heapq_objects::i;  SNK_KEEP(i_2);
+            Int i_2 = std_heapq_objects::i;
             str tmp_1 = py::chr(97 + i_2.value());  SNK_KEEP(tmp_1); SNK_CHECK(43);
             std_heapq_objects::q->push(py::init(py::make<Job>(),
                     py::small(py::mod64(i_1.value() * 7, 5)), tmp_1));
@@ -410,16 +409,16 @@ void snk_h_top()
         py::print(py::text_of_exception(e), print_arg1_3);  SNK_CHECK_GC(58);
     } SNK_END_TRY
     // L59: xs = sorted([Job(n, "x") for n in [1, 3, 3, 5]])
-    list<Job*> comp_3 = list<Job*>::to_fill();  SNK_KEEP(comp_3);
+    list<Job*> comp_3 = list<Job*>::to_fill();
     {
-        auto&& held = list<Int>{1, 3, 3, 5};  SNK_KEEP(held);
-        for (Int n : held) {  SNK_KEEP(n); SNK_GC_POLL(59);
+        auto held = list<Int>{1, 3, 3, 5};
+        for (Int n : held) {  SNK_GC_WITH(comp_3, held, n); SNK_POLL(59);
             comp_3.append(py::init(py::make<Job>(), n, "x"));
         }
     }
     list<Job*> tmp_2 = py::sorted_less(comp_3, lambda_closure_5{}, false);
-            SNK_KEEP(tmp_2); SNK_DROP(comp_3); SNK_CHECK_GC(59);
-    std_heapq_objects::xs = py::stored_global<list<Job*>>(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(59);
+            SNK_CHECK(59); SNK_GC_WITH(tmp_2);
+    std_heapq_objects::xs = py::stored_global<list<Job*>>(tmp_2);  SNK_CHECK(59);
     std_heapq_objects::j = py::stored_global<Job*>(py::init(py::make<Job>(), 3, "new"));
     // L61: print(
     //          bisect(xs, j),
@@ -447,17 +446,17 @@ void snk_h_top()
     ::snk::bisect::_insort_right_objects<Job*>(std_heapq_objects::xs, std_heapq_objects::j, 0,
             Optional<Int>{py::nothing}, lambda_closure_10{});  SNK_CHECK(67);
     // L68: insort_left(xs, Job(3, "first"))
-    Job* x = py::init(py::make<Job>(), 3, "first");  SNK_KEEP(x);
+    Job* x = py::init(py::make<Job>(), 3, "first");
     fn<bool(Job*, Job*)> less_4 = lambda_closure_11{};
     ::snk::bisect::_insort_left_objects<Job*>(std_heapq_objects::xs, x, 0,
-            Optional<Int>{py::nothing}, less_4);  SNK_DROP(x); SNK_CHECK(68);
+            Optional<Int>{py::nothing}, less_4);  SNK_CHECK(68);
     py::print(std_heapq_objects::xs);  SNK_CHECK_GC(69);
     std_heapq_objects::tasks = py::stored_global<list<Task*>>(list<Task*>::to_fill());
     {
-        auto&& held_2 = list<Task*>{py::init_rooted(py::make<Task>(), 3, "c"),
-                py::init_rooted(py::make<Task>(), 1, "b"),
-                py::init_rooted(py::make<Task>(), 1, "a")};  SNK_KEEP(held_2); SNK_GC();
-        for (Task* t_item_1 : held_2) {  SNK_KEEP(t_item_1); SNK_GC();
+        auto&& held_2 = list<Task*>{py::init_fresh(py::make<Task>(), 3, "c"),
+                py::init_fresh(py::make<Task>(), 1, "b"), py::init_fresh(py::make<Task>(), 1, "a")};
+                SNK_KEEP(held_2);
+        for (Task* t_item_1 : held_2) {  SNK_GC_WITH(t_item_1);
             std_heapq_objects::t = t_item_1;  SNK_POLL(71);
             std_heapq_objects::snk_h_set_t = true;
             // L72: heapq.heappush(tasks, t)

@@ -9,7 +9,4 @@
   lowering
   vmgen
   formatter
-  unix
-  str
-  yojson
-  threads.posix))
+  host))

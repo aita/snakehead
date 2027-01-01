@@ -63,13 +63,13 @@ SNK_SMALL bool W::eq_(W* o)
 void main()
 {
     SNK_DEF("main", 25, void);
-    SNK_ROOTS((py::stack<U>) u_obj, (py::stack<W>) w_obj, (py::stack<W>) w_obj_1, (Int) _hash_1,
-            (py::shadow::ErasedWide) held, (Int) h, (dict<W*, Int>) comp, (Int) ipow_1,
-            (dict<W*, Int>) d, (Int) item_1, (Int) item_2);
 
-    py::stack<U> u_obj;  SNK_KEEP(u_obj);
-    py::stack<W> w_obj;  SNK_KEEP(w_obj);
-    py::stack<W> w_obj_1;  SNK_KEEP(w_obj_1);
+    py::stack<U> u_obj;
+    py::stack<W> w_obj;
+    py::stack<W> w_obj_1;
+            SNK_ROOTS(u_obj, (py::stack<W>) w_obj, (py::stack<W>) w_obj_1, (Int) _hash_1,
+                    (py::shadow::ErasedWide) held, (Int) h, (dict<W*, Int>) d, (Int) item_1,
+                    (Int) item_2);
     // L26: print(hash(U(1, 2)))
     Int _hash_1 = py::init(u_obj.make(), 1, 2)->hash_();  SNK_KEEP(_hash_1); SNK_CHECK_GC(26);
     py::print(py::hash_result(_hash_1));  SNK_CHECK_GC(26);
@@ -90,26 +90,26 @@ void main()
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, -3, {0u, 0u, 32u}};
                 return py::bigint::constant_int(k); }()), -1, -2};  SNK_KEEP(held);
-        for (Int h : held) {  SNK_KEEP(h); SNK_GC_POLL(27);
+        for (Int h : held) {  SNK_KEEP(h); SNK_GC_POLL(27); SNK_KEEP(w_obj);
             py::print(py::hash_result(py::init(w_obj.make(), h)->hash_()));  SNK_CHECK(28);
         }
     }
 
-    dict<W*, Int> comp;  SNK_KEEP(comp);
+    dict<W*, Int> comp;
 
-    for (std::int64_t i = 50; i < 80; ) {  SNK_GC_POLL(30);
+    for (std::int64_t i = 50; i < 80; ) {  SNK_GC_WITH(comp); SNK_POLL(30);
 
         const std::int64_t i_end_1 = py::range_block_end(i, 80, 1);
-        for (; i < i_end_1; i++) {  SNK_GC();
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(comp);
 
             // L30: {W(2**i): i for i in range(50, 80)}
             Int ipow_1{};
-            SNK_REQUIRE(py::ipow(Int(2), py::small(i), ipow_1), 30);  SNK_KEEP(ipow_1);
+            SNK_REQUIRE(py::ipow(Int(2), py::small(i), ipow_1), 30);
             comp.set(py::init(py::make<W>(), ipow_1), i);
         }
     }
 
-    dict<W*, Int> d = comp;  SNK_KEEP(d); SNK_DROP(comp);
+    dict<W*, Int> d = comp;  SNK_KEEP(d);
     // L31: print(d[W(2**70)], d[W(2**63)], W(2**62) in d, len({W(-1), W(2**64)}), len({U(1, 2),
     //         U(1, 2)}))
     Int item_1{};
@@ -125,7 +125,7 @@ void main()
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 8u}}; return py::bigint::constant_int(k); }())), item_2), 31);
-            SNK_KEEP(item_2); SNK_GC();
+            SNK_KEEP(item_2); SNK_GC(); SNK_KEEP(w_obj_1);
     bool snk_u =
             d.contains(py::init(w_obj_1.make(),
             py::int_constant<std::int64_t{4611686018427387904}>()));  SNK_DROP(d); SNK_GC();
@@ -146,7 +146,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    hash_of_large::main();  SNK_CHECK_GC(34);
+    hash_of_large::main();  SNK_CHECK(34);
 }
 
 // The module's initialisation (hash_of_large.py's top): it runs once, at the first import of the

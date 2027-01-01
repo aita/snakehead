@@ -27,17 +27,16 @@ constexpr const char* snk_file_ = "std_tomllib.py";
 void run(str doc)
 {
     SNK_DEF("run", 22, void);
-    SNK_ROOTS(doc, (dict<str, Any>) loads_1, (str) tmp_1, (Int) print_arg2, (Int) print_arg3,
-            (Int) print_arg4);
+    SNK_ROOTS((dict<str, Any>) loads_1, (Int) print_arg2, (Int) print_arg3, (Int) print_arg4);
 
     SNK_TRY {
         // L24: print(repr(tomllib.loads(doc)))
         dict<str, Any> loads_1 = ::snk::tomllib::_parser::loads(doc,
                 ::snk::tomllib::_parser::snk_h_default_loadsZd_parse_float);
-                SNK_KEEP(loads_1); SNK_CHECK_GC(24);
+                SNK_KEEP(loads_1); SNK_CHECK(24);
         str tmp_1 = py::dyn::as_str(py::dyn::repr_text(py::box(loads_1)));
-                SNK_KEEP(tmp_1); SNK_DROP(loads_1); SNK_CHECK_GC(24);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(24);
+                SNK_DROP(loads_1); SNK_CHECK(24); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(24);
     } SNK_EXCEPT(::snk::tomllib::_parser::TOMLDecodeError, e) {
         // L26: print("error", e, e.pos, e.lineno, e.colno)
         Int print_arg2 = e->pos;  SNK_KEEP(print_arg2);
@@ -53,10 +52,9 @@ void run(str doc)
 // std_tomllib.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (str) doc_item_1, (Int) n_1, (Int) n_2, (str) doc_2);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::shadow::ErasedWide) held, (str) doc_2);
 
-    ::snk::tomllib::snk_h_init();  SNK_CHECK_GC(4);
+    ::snk::tomllib::snk_h_init();  SNK_CHECK(4);
 
     std_tomllib::DOCS = py::stored_global<list<str>>([] {
         static constexpr py::TextRow snk_rows_[] = {
@@ -162,7 +160,7 @@ void snk_h_top()
     {
         auto&& held = std_tomllib::DOCS;  SNK_KEEP(held);
 
-        for (str doc_item_1 : held) {  SNK_KEEP(doc_item_1); SNK_GC();
+        for (str doc_item_1 : held) {  SNK_GC_WITH(doc_item_1);
             std_tomllib::doc = doc_item_1;  SNK_POLL(31);
 
 
@@ -179,16 +177,16 @@ void snk_h_top()
             std_tomllib::n = n_i_1;
             std_tomllib::snk_h_set_n = true;
             // L35: doc = "a = " if n % 3 == 0 else ""
-            Int n_1 = std_tomllib::n;  SNK_KEEP(n_1);
+            Int n_1 = std_tomllib::n;
             std_tomllib::doc = py::stored_global<str>(py::mod64(n_1.value(), 3) == 0 ? str("a = ")
                     : str(""));
             std_tomllib::snk_h_set_doc = true;
-            Int n_2 = std_tomllib::n;  SNK_KEEP(n_2);
+            Int n_2 = std_tomllib::n;
             for (std::int64_t k_i_1 = 0; k_i_1 < py::mod64(n_2.value(), 13) + 1; ) {
-                        SNK_GC_POLL(36);
+                        SNK_GC_WITH(n_2); SNK_POLL(36);
                 const std::int64_t k_i_1_end_1 =
                         py::range_block_end(k_i_1, py::mod64(n_2.value(), 13) + 1, 1);
-                for (; k_i_1 < k_i_1_end_1; k_i_1++) {  SNK_GC();
+                for (; k_i_1 < k_i_1_end_1; k_i_1++) {  SNK_GC_WITH(n_2);
                     std_tomllib::k = k_i_1;
                     std_tomllib::snk_h_set_k = true;
                     std_tomllib::state_ = py::stored_global<Int>(

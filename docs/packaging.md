@@ -34,7 +34,7 @@ The first is the fastest and supports the most. The register VM covers less of t
   (`runtime/vm/build.py --ship --native zlib`), or the build refuses it. So must the shvm that runs a `.shbc`.
 - A bundle takes every argument as the program's, and checks its image at each start: a file that was cut, stripped (`strip`
   drops the image) or changed says that it is damaged and ends with status 2.
-- **A bundle for macOS has not been run on a Mac**, nor has shvm been built there. The build signs it ad hoc with `codesign`;
+- **A bundle for macOS** runs on an Apple silicon Mac (macOS 15), where the CI tries one before a release. The build signs it ad hoc with `codesign`;
   made on another system it is not signed, and the build says the command to run on a Mac.
 
 ## What to give to someone else
@@ -112,7 +112,7 @@ directory. The program finds them as under CPython, `Path(__file__).parent / "im
   `Contents/Resources`. The program finds it from its own file, wherever that was moved. Ship the data with it: without
   it, opening a file is a FileNotFoundError that names the place. An executable in a `bin/` looks in `../share/<program>` first, where
   there is one, as an installed program does.
-- The path on the build machine is not in what is built to be moved, but for an executable's debug information: `--no-debug` leaves
+- The path on the build machine is not in what is built to be moved, but for an executable's debug information: `--debug=none` leaves
   that out.
 - `wasm` in a browser: `__file__` is in the root of Emscripten's own file system, and the build puts no data there.
 
@@ -124,7 +124,7 @@ directory. The program finds them as under CPython, `Path(__file__).parent / "im
 | Windows, MSVC | tested in CI |
 | Windows, clang | supported |
 | WebAssembly (`--target=wasm`, needs Emscripten; run by node) | tested in CI |
-| macOS | **not tested**: no build has run on a Mac |
+| macOS 15, Apple silicon, Xcode's clang | the files of a release are tried in CI, with some programs; the whole test suite has not run there |
 | Microcontrollers and game consoles | experiments, on the register VM or cross-compiled ([Commands](usage.md#the-register-vm-and-the-repl)) |
 
 Cross-compiling an executable from C++ from one desktop system to another is not provided. A bundle can be

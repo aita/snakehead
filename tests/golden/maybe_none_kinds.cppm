@@ -132,6 +132,11 @@ struct P : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int x, Optional<str> tag);
+    inline void init_fresh_(Int x, Optional<str> tag)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+        this->tag = py::stored_fresh<Optional<str>>(this, tag);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

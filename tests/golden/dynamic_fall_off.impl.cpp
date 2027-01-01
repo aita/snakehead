@@ -54,30 +54,11 @@ Optional<Int> find(list<Int> xs, std::int64_t y)
 {
     SNK_DEF("find", 12, Optional<Int>);
 
-    // L13: for i in range(len(xs)):
-    //          if xs[i] == y:
-    //              return i
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(xs);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_POLL(13);
-            if (xs.unchecked(i_big_1.value()) == py::small(y)) {
-                return Optional<Int>{py::some, i_big_1};
-            }
-        }
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_POLL(13);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {
-                if (xs.unchecked(i) == py::small(y)) {
-                    return Optional<Int>{py::some, i};
-                }
+    for (std::int64_t i = 0; i < py::len(xs).value(); ) {  SNK_POLL(13);
+        const std::int64_t i_end_1 = py::range_block_end(i, py::len(xs).value(), 1);
+        for (; i < i_end_1; i++) {
+            if (xs.unchecked(i) == py::small(y)) {
+                return Optional<Int>{py::some, i};
             }
         }
     }
@@ -90,10 +71,10 @@ Optional<Int> tried(str s)
     SNK_DEF("tried", 18, Optional<Int>);
 
     Optional<Int> result = {};
-    bool returning = false;  SNK_ROOTS(s, result, (Int) tmp_1);
+    bool returning = false;  SNK_ROOTS(s, result);
     SNK_TRY {
         // L20: return int(s)
-        Int tmp_1 = py::parse_int(s);  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
+        Int tmp_1 = py::parse_int(s);  SNK_CHECK(20); SNK_GC_WITH(tmp_1);
         result = Optional<Int>{py::some, tmp_1};  SNK_KEEP(result);
         returning = true;
     } SNK_EXCEPT(ValueError) {
@@ -118,12 +99,13 @@ list<Optional<Int>> outer(std::int64_t n)
 {
     SNK_DEF("outer", 34, list<Optional<Int>>);
 
-    fn<Optional<Int>(Int)> inner = inner_closure_0{n};
-            SNK_ROOTS(inner, (Optional<Int>) tmp_1, (Optional<Int>) tmp_2);
-    // L39: return [inner(0), inner(1)]
+    py::stack<py::fn_object<fn<Optional<Int>(Int)>, inner_closure_0>> inner_frame;
+            SNK_ROOTS(inner_frame, (Optional<Int>) tmp_1);
+    fn<Optional<Int>(Int)> inner = py::in_frame(inner_frame.make(inner_closure_0{n}));
 
+    // L39: return [inner(0), inner(1)]
     Optional<Int> tmp_1 = inner(Int(0));  SNK_KEEP(tmp_1); SNK_GC();
-    Optional<Int> tmp_2 = inner(Int(1));  SNK_KEEP(tmp_2); SNK_DROP(inner); SNK_GC();
+    Optional<Int> tmp_2 = inner(Int(1));  SNK_GC_WITH(tmp_2);
     return list<Optional<Int>>{tmp_1, tmp_2};
 }
 
@@ -131,12 +113,12 @@ list<Optional<Int>> outer(std::int64_t n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Box>) box_obj, (py::stack<Box>) box_obj_1, (Optional<Int>) find_1,
-            (Optional<Int>) find_2, (Optional<Int>) tried_1, (Optional<Int>) tried_2,
-            (Optional<Int>) snk_u, (Optional<Int>) snk_u_1, (list<Optional<Int>>) outer_1);
 
-    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
-    py::stack<Box> box_obj_1;  SNK_KEEP(box_obj_1);
+    py::stack<Box> box_obj;
+    py::stack<Box> box_obj_1;
+            SNK_ROOTS((py::stack<Box>) box_obj, (py::stack<Box>) box_obj_1, (Optional<Int>) find_1,
+                    (Optional<Int>) find_2, (Optional<Int>) tried_1, (Optional<Int>) tried_2,
+                    (Optional<Int>) snk_u, (Optional<Int>) snk_u_1, (list<Optional<Int>>) outer_1);
 
     py::print(dynamic_fall_off::union_text_(dynamic_fall_off::sign(2)),
             dynamic_fall_off::union_text_(dynamic_fall_off::sign(-1)),
@@ -152,9 +134,10 @@ void snk_h_top()
     Optional<Int> tried_1 = dynamic_fall_off::tried("12");  SNK_KEEP(tried_1); SNK_CHECK(44);
     Optional<Int> tried_2 = dynamic_fall_off::tried("x");  SNK_KEEP(tried_2); SNK_CHECK(44);
     py::print(dynamic_fall_off::union_text_(tried_1), dynamic_fall_off::union_text_(tried_2));
-            SNK_DROP(tried_1, tried_2); SNK_CHECK_GC(44);
+            SNK_DROP(tried_1, tried_2); SNK_CHECK_GC(44); SNK_KEEP(box_obj);
     // L45: print(Box(5).get(1), Box(5).get(0), outer(3))
-    Optional<Int> snk_u = py::init(box_obj.make(), 5)->get(1);  SNK_KEEP(snk_u); SNK_GC();
+    Optional<Int> snk_u = py::init(box_obj.make(), 5)->get(1);
+            SNK_KEEP(snk_u); SNK_GC(); SNK_KEEP(box_obj_1);
     Optional<Int> snk_u_1 = py::init(box_obj_1.make(), 5)->get(0);  SNK_KEEP(snk_u_1); SNK_GC();
     list<Optional<Int>> outer_1 = dynamic_fall_off::outer(3);  SNK_KEEP(outer_1); SNK_CHECK(45);
     py::print(dynamic_fall_off::union_text_(snk_u), dynamic_fall_off::union_text_(snk_u_1),

@@ -68,15 +68,15 @@ void grow()
 // L19: def start() -> None:
 SNK_SMALL void start()
 {
-    SNK_DEF("start", 19, void);  SNK_ROOTS((fn<void()>) _call0_1, (::snk::threading::Thread*) t);
+    SNK_DEF("start", 19, void);
 
     if (py::len(py::load_global(threads_first_start_hash::STARTED)) == 0) {
+                SNK_ROOTS((fn<void()>) _call0_1);
         // L21: t = Thread(target=grow)
         fn<void()> _call0_1 = ::snk::threading::_call0<bool>(threads_first_start_hash::grow, false);
-                SNK_KEEP(_call0_1); SNK_GC();
+                SNK_KEEP(_call0_1);
         ::snk::threading::Thread* t = py::init_rooted(py::make<::snk::threading::Thread>(),
-                _call0_1, Optional<str>{py::nothing}, "grow");
-                SNK_KEEP(t); SNK_DROP(_call0_1); SNK_CHECK_GC(21);
+                _call0_1, Optional<str>{py::nothing}, "grow");  SNK_DROP(_call0_1); SNK_CHECK(21);
         py::load_global(threads_first_start_hash::STARTED).append(t);
         t->start();  SNK_CHECK(23);
     }
@@ -119,16 +119,15 @@ void main()
 {
     SNK_DEF("main", 47, void);
 
-    W* w = py::init(py::make<W>(), 1);
-            SNK_ROOTS(w, (py::shadow::ErasedWide) held, (::snk::threading::Thread*) t);
+    W* w = py::init(py::make<W>(), 1);  SNK_ROOTS(w, (py::shadow::ErasedWide) held);
     // L49: print(work([w]))
-    std::int64_t work_1 = threads_first_start_hash::work(list<W*>{w});
-            SNK_DROP(w); SNK_CHECK_GC(49);
+    std::int64_t work_1 = threads_first_start_hash::work(list<W*>{w});  SNK_DROP(w); SNK_CHECK(49);
     py::print(work_1);  SNK_CHECK(49);
     SNK_REQUIRE(py::load_global(threads_first_start_hash::STOP).put(0, true), 50);  SNK_GC();
     {
         auto held = py::load_global(threads_first_start_hash::STARTED);  SNK_KEEP(held);
-        for (::snk::threading::Thread* t : held) {  SNK_KEEP(t); SNK_GC_POLL(51);
+        for (::snk::threading::Thread* t : held) {  SNK_GC_WITH(t);
+            SNK_REQUIRE(SNK_POLLED_WITH(t), 51);
             t->join(Optional<double>{py::nothing});  SNK_CHECK(52);
         }
     }
@@ -140,7 +139,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     py::store_global(threads_first_start_hash::TABLE,
             py::stored_global<list<Int>>(list<Int>::filled(8, 0)));  SNK_GC();

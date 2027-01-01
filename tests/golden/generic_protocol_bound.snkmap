@@ -20,7 +20,7 @@ file generic_protocol_bound.impl.cpp generic_protocol_bound.py
 33 19 def close(self) -> None:
 35 20 self.closed = True
 43 39 def main() -> None:
-50 40 r = _Resource("a")
+48 40 r = _Resource("a")
 51 41 with closing(r) as same:
 55 42 print(same.name, same is r)
 l 53 56

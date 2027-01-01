@@ -66,4 +66,4 @@ def pairwise(iterable: Any) -> Any: may raise TypeError, AttributeError, ValueEr
 def _products(pools: Any) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, BaseException; may allocate; escapes pools
 def product(_dyn_iterables: tuple[Any, ...], repeat: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, BaseException; may allocate; escapes _dyn_iterables, repeat
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-cpp-interface 566e7389f09ab3756e9649a63eee55e7
+cpp-interface 013948e7e5d9363fdedf67e8bff67c33

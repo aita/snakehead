@@ -37,10 +37,10 @@ SNK_SMALL void Node::init_(std::int64_t n)
 // L15: def __enter__(self) -> "Node":
 SNK_SMALL Node* Node::enter_()
 {
-    SNK_DEF("__enter__", 15, Node*);  SNK_ROOTS((Node*) node_1);
+    SNK_DEF("__enter__", 15, Node*);
 
     // L16: return Node(100)
-    Node* node_1 = py::init_rooted(py::make<Node>(), 100);  SNK_KEEP(node_1); SNK_CHECK_GC(16);
+    Node* node_1 = py::init_rooted(py::make<Node>(), 100);  SNK_CHECK(16); SNK_GC_WITH(node_1);
     return node_1;
 }
 
@@ -69,12 +69,12 @@ std::int64_t churn(std::int64_t n)
 // L30: def seen() -> str:
 SNK_SMALL str seen()
 {
-    SNK_DEF("seen", 30, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("seen", 30, str);
 
     // L31: return node.text + " " + str(number) + " " + word
     str value_1 = py::format(py::load(py::load_own_global(threads_top_targets::node)->text), " ",
             py::load_own_global(threads_top_targets::number), " ",
-            py::load_own_global(threads_top_targets::word));  SNK_KEEP(value_1); SNK_CHECK_GC(31);
+            py::load_own_global(threads_top_targets::word));  SNK_CHECK(31); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -82,17 +82,15 @@ SNK_SMALL str seen()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Node>) node_obj, (Node*) node_1, (Node*) node_value, (Node*) node_2,
-            (Node*) node_3, (Node*) node_4, (py::shadow::ErasedWide) held,
-            (Node*) node_value_item_1, (Int) number_value,
-            (py::RangeLoop<true>) number_value_range_1, (Node*) node_5, (Node*) node_6,
-            (py::shadow::ErasedWide) held_2, (Node*) counted43_20, (Node*) node_7, (str) value_1,
-            (str) word_value, (Node*) node_8, (Node*) node_value_1, (Node*) node_9, (str) snk_u,
-            (list<str>) comp, (str) word_value_item_1);
 
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
+    py::stack<Node> node_obj;
+            SNK_ROOTS((py::stack<Node>) node_obj, (Node*) node_value, (Node*) node_2,
+                    (Node*) node_3, (py::shadow::ErasedWide) held, (Int) number_value,
+                    (py::RangeLoop<true>) number_value_range_1, (Node*) node_5,
+                    (py::shadow::ErasedWide) held_2, (Node*) node_7, (Node*) node_value_1,
+                    (str) snk_u, (list<str>) comp);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     py::store_global(threads_top_targets::KINDS,
             py::stored_own_global<tuple_of<str>>(tuple_of<str>{"a", str("b") * 3}));  SNK_GC();
@@ -102,19 +100,19 @@ void snk_h_top()
     py::store_global(threads_top_targets::number, 0);
     py::store_global(threads_top_targets::word, py::stored_own_global<str>(""));
     // L36: node = Node(0)
-    Node* node_1 = py::init_rooted(py::make<Node>(), 0);  SNK_KEEP(node_1); SNK_CHECK_GC(36);
+    Node* node_1 = py::init_rooted(py::make<Node>(), 0);  SNK_CHECK(36);
     py::store_global(threads_top_targets::node, py::stored_own_global<Node*>(node_1));
-            SNK_DROP(node_1); SNK_CHECK(36);
+            SNK_CHECK(36);
     Node* node_value;
     // L37: for node in [Node(1), Node(2), Node(3)]:
     //          churn(400)
     //          print(node.text)
-    Node* node_2 = py::init_rooted(py::make<Node>(), 1);  SNK_KEEP(node_2); SNK_CHECK_GC(37);
-    Node* node_3 = py::init_rooted(py::make<Node>(), 2);  SNK_KEEP(node_3); SNK_CHECK_GC(37);
-    Node* node_4 = py::init_rooted(py::make<Node>(), 3);  SNK_KEEP(node_4); SNK_CHECK_GC(37);
+    Node* node_2 = py::init_rooted(py::make<Node>(), 1);  SNK_KEEP(node_2); SNK_CHECK(37);
+    Node* node_3 = py::init_rooted(py::make<Node>(), 2);  SNK_KEEP(node_3); SNK_CHECK(37);
+    Node* node_4 = py::init_rooted(py::make<Node>(), 3);  SNK_CHECK(37);
     {
         auto held = list<Node*>{node_2, node_3, node_4};  SNK_KEEP(held);
-        for (Node* node_value_item_1 : held) {  SNK_KEEP(node_value_item_1); SNK_GC();
+        for (Node* node_value_item_1 : held) {  SNK_GC_WITH(node_value_item_1);
             node_value = node_value_item_1;  SNK_KEEP(node_value); SNK_POLL(37);
             py::store_global(threads_top_targets::node, py::stored_own_global<Node*>(node_value));
             threads_top_targets::churn(400);  SNK_CHECK(38);
@@ -122,7 +120,7 @@ void snk_h_top()
                     SNK_CHECK(39);
         }
     }
-            SNK_DROP(node_2, node_3, node_4);
+            SNK_DROP(node_2, node_3);
     Int number_value;  SNK_KEEP(number_value);
     Int number_value_from_1 =
             (
@@ -146,11 +144,12 @@ void snk_h_top()
     // L43: for number, node in enumerate([Node(4), Node(5)]):
     //          churn(400)
     //          print(seen())
-    Node* node_5 = py::init_rooted(py::make<Node>(), 4);  SNK_KEEP(node_5); SNK_CHECK_GC(43);
-    Node* node_6 = py::init_rooted(py::make<Node>(), 5);  SNK_KEEP(node_6); SNK_CHECK_GC(43);
+    Node* node_5 = py::init_rooted(py::make<Node>(), 4);  SNK_KEEP(node_5); SNK_CHECK(43);
+    Node* node_6 = py::init_rooted(py::make<Node>(), 5);  SNK_CHECK(43);
     {
         auto held_2 = list<Node*>{node_5, node_6};  SNK_KEEP(held_2);
-        for (Node* counted43_20 : held_2) {  SNK_KEEP(counted43_20); SNK_GC_POLL(43);
+        for (Node* counted43_20 : held_2) {  SNK_GC_WITH(counted43_20);
+            SNK_REQUIRE(SNK_POLLED_WITH(counted43_20), 43);
             // L43: for number, node in enumerate([Node(4), Node(5)]):
             std::pair<Int, Node*> values_1 = std::pair<Int, Node*>{count43_20, counted43_20};
             number_value = values_1.first;  SNK_KEEP(number_value);
@@ -164,37 +163,36 @@ void snk_h_top()
             py::print(seen_1);  SNK_CHECK(45);
         }
     }
-            SNK_DROP(node_5, node_6);
+            SNK_DROP(node_5);
     // L46: node, word = Node(6), "w" + str(number)
-    Node* node_7 = py::init_rooted(py::make<Node>(), 6);  SNK_KEEP(node_7); SNK_CHECK_GC(46);
+    Node* node_7 = py::init_rooted(py::make<Node>(), 6);  SNK_KEEP(node_7); SNK_CHECK(46);
     str value_1 = py::format("w", py::load_own_global(threads_top_targets::number));
-            SNK_KEEP(value_1); SNK_CHECK_GC(46);
-    std::pair<Node*, str> values_2 = std::pair<Node*, str>{node_7, value_1};
-            SNK_DROP(node_7, value_1);
-    node_value = values_2.first;  SNK_KEEP(node_value);
-    str word_value = values_2.second;  SNK_KEEP(word_value);
+            SNK_CHECK(46); SNK_GC_WITH(value_1);
+    std::pair<Node*, str> values_2 = std::pair<Node*, str>{node_7, value_1};  SNK_DROP(node_7);
+    node_value = values_2.first;
+    str word_value = values_2.second;
     py::store_global(threads_top_targets::node, py::stored_own_global<Node*>(node_value));
     py::store_global(threads_top_targets::word, py::stored_own_global<str>(word_value));
     threads_top_targets::churn(400);  SNK_CHECK(47);
     // L48: print(seen())
     str seen_2 = threads_top_targets::seen();  SNK_CHECK(48);
-    py::print(seen_2);  SNK_CHECK_GC(48);
+    py::print(seen_2);  SNK_CHECK_GC(48); SNK_KEEP(node_obj);
     // L49: with Node(7) as node:
     //          churn(400)
     //          print(node.text)
-    Node* node_8 = py::init_rooted(node_obj.make(), 7);  SNK_KEEP(node_8); SNK_CHECK_GC(49);
+    Node* node_8 = py::init_rooted(node_obj.make(), 7);  SNK_CHECK_GC(49);
     SNK_WITH(node_8, 49, Node* node_value_1) {
                 SNK_KEEP(node_value_1);
-        node_value = node_value_1;  SNK_KEEP(node_value);
+        node_value = node_value_1;
         py::store_global(threads_top_targets::node, py::stored_own_global<Node*>(node_value));
         threads_top_targets::churn(400);  SNK_CHECK(50);
         py::print(py::load(py::load_own_global(threads_top_targets::node)->text));
                 SNK_CHECK_GC(51);
     } SNK_END_WITH  SNK_DROP(node_value); SNK_PASS();
     // L52: node.next = Node(8)
-    Node* node_9 = py::init_rooted(py::make<Node>(), 8);  SNK_KEEP(node_9); SNK_CHECK_GC(52);
+    Node* node_9 = py::init_rooted(py::make<Node>(), 8);  SNK_CHECK(52);
     py::store_set_field(node_9, py::load_own_global(threads_top_targets::node), &Node::next,
-            &Node::fields_set_, 0);  SNK_DROP(node_9);
+            &Node::fields_set_, 0);
     threads_top_targets::churn(400);  SNK_CHECK(53);
     // L54: print(node.next.text, KINDS, threading.get_ident() > 0)
     Node* attribute_value_7;
@@ -219,8 +217,9 @@ void snk_h_top()
     for (std::int64_t k_2 = 0; k_2 < 3; k_2++) {  SNK_GC();
         comp.append(py::format("x", k_2), py::Asked{comp_own_1});
     }
-    for (str word_value_item_1 : comp) {  SNK_KEEP(word_value_item_1); SNK_GC();
-        word_value = word_value_item_1;  SNK_KEEP(word_value); SNK_POLL(55);
+    for (str word_value_item_1 : comp) {  SNK_GC_WITH(word_value_item_1);
+        word_value = word_value_item_1;
+        SNK_REQUIRE(SNK_POLLED_WITH(word_value), 55);
         py::store_global(threads_top_targets::word, py::stored_own_global<str>(word_value));
         threads_top_targets::churn(400);  SNK_CHECK(56);
         // L57: print(seen())

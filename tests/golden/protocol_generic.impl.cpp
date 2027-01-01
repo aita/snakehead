@@ -106,38 +106,36 @@ SNK_SMALL Int Kennel::put(Dog* x, Int times)
 void main()
 {
     SNK_DEF("main", 83, void);
-    SNK_ROOTS((py::stack<Ints>) ints_obj, (py::stack<Kennel>) kennel_obj,
-            (py::stack<Kennel>) kennel_obj_1, (py::stack<Box<Int>>) box_obj,
-            (py::stack<Source_of_str_<Box<str>*>>) source_of_str_obj,
-            (py::stack<Box<Dog*>>) box_obj_1, (Ints*) ints_1, (Int) total_1, (Kennel*) kennel_1,
-            (str) dog_1, (Kennel*) kennel_2, (Ints*) ints_2, (list<Source_int_*>) xs,
-            (list<Int>) comp, (Source_int_*) s_2, (list<Int>) comp_2, (Source_int_*) s_3,
-            (Int) total_2, (Int) total_3, (Source_str_*) s, (str) get_2, (str) dog_2);
 
-    py::stack<Ints> ints_obj;  SNK_KEEP(ints_obj);
-    py::stack<Kennel> kennel_obj;  SNK_KEEP(kennel_obj);
-    py::stack<Kennel> kennel_obj_1;  SNK_KEEP(kennel_obj_1);
-    py::stack<Box<Int>> box_obj;  SNK_KEEP(box_obj);
-    py::stack<Source_of_str_<Box<str>*>> source_of_str_obj;  SNK_KEEP(source_of_str_obj);
-    py::stack<Box<Dog*>> box_obj_1;  SNK_KEEP(box_obj_1);
+    py::stack<Ints> ints_obj;
+    py::stack<Kennel> kennel_obj;
+    py::stack<Kennel> kennel_obj_1;
+    py::stack<Box<Int>> box_obj;
+    py::stack<Source_of_str_<Box<str>*>> source_of_str_obj;
+    py::stack<Box<Dog*>> box_obj_1;
+            SNK_ROOTS(ints_obj, (py::stack<Kennel>) kennel_obj, (py::stack<Kennel>) kennel_obj_1,
+                    (py::stack<Box<Int>>) box_obj,
+                    (py::stack<Source_of_str_<Box<str>*>>) source_of_str_obj,
+                    (py::stack<Box<Dog*>>) box_obj_1, (Int) total_1, (str) dog_1,
+                    (list<Source_int_*>) xs, (list<Int>) comp, (list<Int>) comp_2,
+                    (Source_int_*) s_3, (Int) total_2, (Source_str_*) s);
     // L84: print(total(Ints(), 7), dog(Kennel()), named(Kennel()))
-    Ints* ints_1 = py::init_rooted(ints_obj.make());  SNK_KEEP(ints_1); SNK_CHECK_GC(84);
+    Ints* ints_1 = py::init_rooted(ints_obj.make());  SNK_CHECK_GC(84);
     Int total_1 = protocol_generic::total<Ints*>(ints_1, 7);
-            SNK_KEEP(total_1); SNK_DROP(ints_1); SNK_CHECK(84);
-    Kennel* kennel_1 = py::init_rooted(kennel_obj.make());  SNK_KEEP(kennel_1); SNK_CHECK_GC(84);
+            SNK_KEEP(total_1); SNK_CHECK(84); SNK_KEEP(kennel_obj);
+    Kennel* kennel_1 = py::init_rooted(kennel_obj.make());  SNK_CHECK_GC(84);
     str dog_1 = protocol_generic::dog<Kennel*>(kennel_1);
-            SNK_KEEP(dog_1); SNK_DROP(kennel_1); SNK_CHECK(84);
-    Kennel* kennel_2 = py::init_rooted(kennel_obj_1.make());  SNK_KEEP(kennel_2); SNK_CHECK_GC(84);
-    str named_1 = protocol_generic::named<Kennel*>(kennel_2);  SNK_DROP(kennel_2); SNK_CHECK(84);
+            SNK_KEEP(dog_1); SNK_CHECK(84); SNK_KEEP(kennel_obj_1);
+    Kennel* kennel_2 = py::init_rooted(kennel_obj_1.make());  SNK_CHECK_GC(84);
+    str named_1 = protocol_generic::named<Kennel*>(kennel_2);  SNK_CHECK(84);
     py::print(total_1, dog_1, named_1);  SNK_DROP(dog_1); SNK_CHECK_GC(84);
     // L85: xs: list[Source[int]] = [Ints(), Box(3)]
-    Ints* ints_2 = py::init_rooted(py::make<Ints>());  SNK_KEEP(ints_2); SNK_CHECK_GC(85);
+    Ints* ints_2 = py::init_rooted(py::make<Ints>());  SNK_CHECK(85);
     list<Source_int_*> xs{py::make<Source_of_int_<Ints*>>(ints_2),
-            py::make<Source_of_int_<Box<Int>*>>(py::init(py::make<Box<Int>>(), 3))};
-            SNK_KEEP(xs); SNK_DROP(ints_2);
+            py::make<Source_of_int_<Box<Int>*>>(py::init(py::make<Box<Int>>(), 3))};  SNK_KEEP(xs);
     // L86: print([s.get() for s in xs], [s.put(4) for s in xs], total(xs[1], 9), total(Box(1), 2))
     list<Int> comp = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp);
-    for (Source_int_* s_2 : xs) {  SNK_KEEP(s_2); SNK_GC_POLL(86);
+    for (Source_int_* s_2 : xs) {  SNK_GC_WITH(s_2); SNK_POLL(86);
         Int get_1 = s_2->get();  SNK_CHECK(86);
         comp.append(get_1);
     }
@@ -147,20 +145,20 @@ void main()
         comp_2.append(put_1);
     }
     Int total_2 = protocol_generic::total<Source_int_*>(xs.unchecked(1), 9);
-            SNK_KEEP(total_2); SNK_DROP(xs); SNK_CHECK(86);
+            SNK_KEEP(total_2); SNK_DROP(xs); SNK_CHECK(86); SNK_KEEP(box_obj);
     Int total_3 = protocol_generic::total<Box<Int>*>(py::init(box_obj.make(), 1), 2);
-            SNK_KEEP(total_3); SNK_CHECK_GC(86);
+            SNK_CHECK(86); SNK_GC_WITH(total_3);
     py::print(comp, comp_2, total_2, total_3);  SNK_DROP(comp, comp_2); SNK_CHECK_GC(86);
     Source_str_* s = nullptr;  SNK_KEEP(s);
-    py::print(s == none);  SNK_GC();
+    py::print(s == none);  SNK_GC(); SNK_KEEP(source_of_str_obj);
     s = source_of_str_obj.make(py::init(py::make<Box<str>>(), "a"));  SNK_KEEP(s); SNK_GC();
     s->put("b", 1);  SNK_CHECK(90);
     // L91: print(s.get(), dog(Box(Dog("Fido"))))
-    str get_2 = s->get();  SNK_KEEP(get_2); SNK_DROP(s); SNK_CHECK(91);
+    str get_2 = s->get();  SNK_DROP(s); SNK_CHECK(91); SNK_KEEP(box_obj_1);
     str dog_2 = protocol_generic::dog<Box<Dog*>*>(
             py::init(box_obj_1.make(), py::init(py::make<Dog>(), "Fido")));
-            SNK_KEEP(dog_2); SNK_CHECK_GC(91);
-    py::print(get_2, dog_2);  SNK_DROP(dog_2, get_2); SNK_CHECK_GC(91);
+            SNK_CHECK(91); SNK_GC_WITH(get_2, dog_2);
+    py::print(get_2, dog_2);  SNK_CHECK_GC(91);
 }
 
 // protocol_generic.py's top, which the initialisation runs.
@@ -168,7 +166,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    protocol_generic::main();  SNK_CHECK_GC(94);
+    protocol_generic::main();  SNK_CHECK(94);
 }
 
 // The module's initialisation (protocol_generic.py's top): it runs once, at the first import of the

@@ -24,10 +24,10 @@ f 49 58 16 __eq__
 73 29 return out
 f 68 74 26 shown
 77 32 def main() -> None:
-90 33 log: list[str] = []
-91 34 d: dict[Key, int] = {}
-92 35 k = Key(3, log)
-93 36 d[k] = 1
+84 33 log: list[str] = []
+85 34 d: dict[Key, int] = {}
+86 35 k = Key(3, log)
+87 36 d[k] = 1
 95 37 print("store", shown(log))
 97 38 s = Sum()
 99 39 s.total += d[k]

@@ -48,6 +48,11 @@ struct Item : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str name, list<str> tags);
+    inline void init_fresh_(str name, list<str> tags)
+    {
+        this->name = py::stored_fresh<str>(this, name);
+        this->tags = py::stored_fresh<list<str>>(this, tags);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

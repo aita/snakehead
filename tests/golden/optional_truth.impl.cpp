@@ -81,7 +81,6 @@ SNK_SMALL str text(Optional<str> s)
     if (!py::truthy(s)) {
         py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK_GC(31);
     }
-            SNK_GC();
     return (*s).upper();
 }
 
@@ -106,8 +105,8 @@ list<str> picked(list<Optional<str>> xs)
     SNK_DEF("picked", 45, list<str>);
 
     list<str> comp = list<str>::to_fill();  SNK_ROOTS(xs, comp, (Optional<str>) x);
-    for (Optional<str> x : xs) {  SNK_KEEP(x); SNK_GC_POLL(46);
-        if (py::truthy(x)) {
+    for (Optional<str> x : xs) {  SNK_KEEP(x); SNK_POLL(46);
+        if (py::truthy(x)) {  SNK_GC();
             comp.append((*x).upper());
         }
     }
@@ -118,19 +117,15 @@ list<str> picked(list<Optional<str>> xs)
 void main()
 {
     SNK_DEF("main", 49, void);
-    SNK_ROOTS((py::stack<Node>) node_obj, (Node*) n, (list<str>) names_1, (str) text_1, (str) r,
-            (Optional<str>) part_operand, (str) part_chosen, (Optional<str>) part_operand_2,
-            (str) part_chosen_2, (Optional<str>) last, (Optional<str>) value_1,
-            (Optional<str>) give_1);
 
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    Node* n = py::init(node_obj.make(), "a", py::init(py::make<Node>(), "b", nullptr));
-            SNK_KEEP(n); SNK_GC();
+    py::stack<Node> node_obj;
+            SNK_ROOTS(node_obj, (list<str>) names_1, (str) text_1, (str) r, (Optional<str>) last);
+    Node* n = py::init(node_obj.make(), "a", py::init(py::make<Node>(), "b", nullptr));  SNK_GC();
     // L51: print(names(n), names(None), second(n), second(n.next), second(None))
     list<str> names_1 = optional_truth::names(n);  SNK_KEEP(names_1); SNK_CHECK(51);
     list<str> names_2 = optional_truth::names(nullptr);  SNK_CHECK(51);
     str second_1 = optional_truth::second(n);  SNK_CHECK(51);
-    str second_2 = optional_truth::second(n->next);  SNK_DROP(n); SNK_CHECK(51);
+    str second_2 = optional_truth::second(n->next);  SNK_CHECK(51);
     str second_3 = optional_truth::second(nullptr);  SNK_CHECK(51);
     py::print(names_1, names_2, second_1, second_2, second_3);  SNK_DROP(names_1); SNK_CHECK_GC(51);
     // L52: print(text("x"), size("abc"), size(None), size(""), early("ab", 3), early("", 3),
@@ -156,17 +151,14 @@ void main()
     py::print(picked_1);  SNK_CHECK_GC(57);
     str r = "old";  SNK_KEEP(r);
     // L59: r = give(None) or r
-    Optional<str> part_operand = optional_truth::give(Optional<str>{py::nothing});
-            SNK_KEEP(part_operand); SNK_CHECK(59);
+    Optional<str> part_operand = optional_truth::give(Optional<str>{py::nothing});  SNK_CHECK(59);
     str part_chosen = py::truthy(part_operand) ? *part_operand : r;
-            SNK_KEEP(part_chosen); SNK_DROP(part_operand); SNK_GC();
-    r = part_chosen;  SNK_KEEP(r); SNK_DROP(part_chosen);
+    r = part_chosen;  SNK_KEEP(r);
     // L60: r = give("new") or r
     Optional<str> part_operand_2 = optional_truth::give(Optional<str>{py::some, "new"});
-            SNK_KEEP(part_operand_2); SNK_CHECK(60);
+            SNK_CHECK(60);
     str part_chosen_2 = py::truthy(part_operand_2) ? *part_operand_2 : r;
-            SNK_KEEP(part_chosen_2); SNK_DROP(part_operand_2); SNK_GC();
-    r = part_chosen_2;  SNK_KEEP(r); SNK_DROP(part_chosen_2);
+    r = part_chosen_2;
     py::print(r);  SNK_DROP(r); SNK_CHECK_GC(61);
     Int k = 3;
     k = k != 0 ? k - 1 : k;
@@ -174,16 +166,15 @@ void main()
     py::print(k);  SNK_CHECK_GC(65);
     Optional<str> last = Optional<str>{py::some, "z"};  SNK_KEEP(last);
     // L67: last = last and give(last + "!")
-    Optional<str> value_1;  SNK_KEEP(value_1);
+    Optional<str> value_1;
     if (py::truthy(last)) {
         Optional<str> give_1 = optional_truth::give(Optional<str>{py::some, *last + "!"});
-                SNK_KEEP(give_1); SNK_CHECK_GC(67);
-        value_1 = give_1;  SNK_KEEP(value_1); SNK_DROP(give_1);
+                SNK_CHECK(67); SNK_GC_WITH(give_1);
+        value_1 = give_1;
     } else {
-        value_1 = last;  SNK_KEEP(value_1);
+        value_1 = last;
     }
-            SNK_GC();
-    last = value_1;  SNK_KEEP(last); SNK_DROP(value_1);
+    last = value_1;  SNK_KEEP(last);
     py::print(optional_truth::union_text_(last));  SNK_DROP(last); SNK_CHECK_GC(68);
 }
 

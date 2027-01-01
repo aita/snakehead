@@ -42,10 +42,10 @@ SNK_SMALL str timedelta::repr_()
 {
     SNK_DEF("__repr__", 13, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L14: return f"timedelta({self.days}, {self.seconds})"
     str value_1 = py::format("timedelta(", this->days, ", ", this->seconds, ")");
-            SNK_KEEP(value_1); SNK_CHECK_GC(14);
+            SNK_CHECK(14); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -62,10 +62,10 @@ SNK_SMALL timedelta* timedelta::operator+(timedelta* other)
 // L21: def __radd__(self, other: "timedelta") -> "timedelta":
 SNK_SMALL timedelta* timedelta::snk_u_ZuZuradd_Zu(timedelta* other)
 {
-    SNK_DEF("__radd__", 21, timedelta*);  SNK_ROOTS(this, (timedelta*) _add_1);
+    SNK_DEF("__radd__", 21, timedelta*);  SNK_ROOTS(this);
 
     // L22: return self + other
-    timedelta* _add_1 = operator+(other);  SNK_KEEP(_add_1); SNK_CHECK_GC(22);
+    timedelta* _add_1 = operator+(other);  SNK_CHECK(22); SNK_GC_WITH(_add_1);
     return _add_1;
 }
 
@@ -74,9 +74,9 @@ SNK_SMALL timedelta* timedelta::operator-(timedelta* other)
 {
     SNK_DEF("__sub__", 24, timedelta*);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (timedelta*) _neg_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L26: return self + -other
-    timedelta* _neg_1 = other->snk_u_ZuZuneg_Zu();  SNK_KEEP(_neg_1); SNK_CHECK_GC(26);
+    timedelta* _neg_1 = other->snk_u_ZuZuneg_Zu();  SNK_CHECK(26); SNK_GC_WITH(_neg_1);
     timedelta* _add_1 = operator+(_neg_1);  SNK_CHECK(26);
     return _add_1;
 }
@@ -104,13 +104,12 @@ SNK_SMALL timedelta* timedelta::snk_u_ZuZuneg_Zu()
 std::variant<Int, timedelta*> timedelta::snk_u_ZuZufloordiv_Zu(std::variant<Int, timedelta*> other)
 {
     SNK_DEF("__floordiv__", 41, std::variant<Int, timedelta*>);
-    SNK_ROOTS(this, other, (str) part_operand_0, (str) part_operand_1, (Int) us, (Int) floordiv_1,
-            (Int) floordiv_2);
 
     if (!(other.index() == 0 || other.index() == 1)) {
+                SNK_ROOTS(this, other, (str) part_operand_0, (str) part_operand_1);
         str part_operand_0 = py::type_attr_name(py::type_of(this));
                 SNK_KEEP(part_operand_0); SNK_GC();
-        str part_operand_1;  SNK_KEEP(part_operand_1);
+        str part_operand_1;
         if (other.index() == 0) {
             part_operand_1 = "int";  SNK_KEEP(part_operand_1);
         } else {
@@ -122,20 +121,18 @@ std::variant<Int, timedelta*> timedelta::snk_u_ZuZufloordiv_Zu(std::variant<Int,
                 py::box(py::format("unsupported operand type(s) for //: '", part_operand_0,
                 "' and '", part_operand_1, "'"))), 43);
     }
-    Int us = py::own::add<1>(this->days * 86400, py::small(this->seconds));  SNK_KEEP(us);
+    Int us = py::own::add<1>(this->days * 86400, py::small(this->seconds));
     if (other.index() == 1) {
         // L46: return us // (other.days * 86400 + other.seconds)
         Int floordiv_1{};
         SNK_REQUIRE(py::own::floordiv<2>(us,
                 py::own::add<1>((*std::get_if<1>(&other))->days * 86400,
                 py::small((*std::get_if<1>(&other))->seconds)), floordiv_1), 46);
-                SNK_KEEP(floordiv_1); SNK_GC();
         return std::variant<Int, timedelta*>{std::in_place_index<0>, floordiv_1};
     }
     // L47: return timedelta(0, us // other)
     Int floordiv_2{};
     SNK_REQUIRE(py::floordiv(us, *std::get_if<0>(&other), floordiv_2), 47);
-            SNK_KEEP(floordiv_2); SNK_DROP(other); SNK_GC();
     return std::variant<Int, timedelta*>{std::in_place_index<1>,
             py::init(py::make<timedelta>(), 0, floordiv_2)};
 }
@@ -154,14 +151,13 @@ SNK_SMALL std::variant<double, timedelta*> timedelta::operator/(
         SNK_REQUIRE(
                 py::truediv(us, py::own::add<1>((*std::get_if<1>(&other))->days * 86400,
                 py::small((*std::get_if<1>(&other))->seconds)), truediv_1), 56);
-                SNK_GC_WITH(other, us);
         return std::variant<double, timedelta*>{std::in_place_index<0>, truediv_1};
     }
     // L57: return timedelta(0, int(us / other))
     double value_1{};
     SNK_REQUIRE(py::to_float(us, value_1), 57);
     double div_1{};
-    SNK_REQUIRE(py::div(value_1, *std::get_if<0>(&other), div_1), 57);  SNK_GC();
+    SNK_REQUIRE(py::div(value_1, *std::get_if<0>(&other), div_1), 57);
     Int tmp_1 = py::to_int(div_1);  SNK_CHECK(57);
     return std::variant<double, timedelta*>{std::in_place_index<1>,
             py::init(py::make<timedelta>(), 0, tmp_1)};
@@ -181,8 +177,7 @@ SNK_SMALL timedelta* timedelta::operator*(std::variant<double, Int> other)
     double value_1{};
     SNK_REQUIRE(py::to_float(py::own::add<1>(this->days * 86400, py::small(this->seconds)),
             value_1), 63);
-    Int tmp_1 = py::to_int(value_1 * *std::get_if<0>(&other));
-            SNK_CHECK(63); SNK_GC_WITH(this, tmp_1);
+    Int tmp_1 = py::to_int(value_1 * *std::get_if<0>(&other));  SNK_CHECK(63);
     return py::init(py::make<timedelta>(), 0, tmp_1);
 }
 
@@ -199,8 +194,7 @@ SNK_SMALL timedelta* timedelta::snk_u_ZuZurmul_Zu(std::variant<double, Int> othe
     double value_1{};
     SNK_REQUIRE(py::to_float(py::own::add<1>(this->days * 86400, py::small(this->seconds)),
             value_1), 63);
-    Int tmp_1 = py::to_int(value_1 * *std::get_if<0>(&other));
-            SNK_CHECK(63); SNK_GC_WITH(this, tmp_1);
+    Int tmp_1 = py::to_int(value_1 * *std::get_if<0>(&other));  SNK_CHECK(63);
     return py::init(py::make<timedelta>(), 0, tmp_1);
 }
 
@@ -230,9 +224,9 @@ SNK_SMALL str date::repr_()
 {
     SNK_DEF("__repr__", 78, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L79: return f"date({self.n})"
-    str value_1 = py::format("date(", this->n, ")");  SNK_KEEP(value_1); SNK_CHECK_GC(79);
+    str value_1 = py::format("date(", this->n, ")");  SNK_CHECK(79); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -259,13 +253,12 @@ SNK_SMALL std::variant<date*, timedelta*> date::operator-(std::variant<date*, ti
     SNK_DEF("__sub__", 92, std::variant<date*, timedelta*>);
 
     py::Unrooted unrooted_;
-            SNK_ROOTS(this, other, (py::stack<timedelta>) timedelta_obj, (date*) _add_1);
-    py::stack<timedelta> timedelta_obj;  SNK_KEEP(timedelta_obj);
-    if (other.index() == 1) {
+    py::stack<timedelta> timedelta_obj;
+    if (other.index() == 1) {  SNK_ROOTS(this, other, timedelta_obj);
         // L94: return self + timedelta(-other.days)
         date* _add_1 =
                 operator+(py::init(timedelta_obj.make(), -(*std::get_if<1>(&other))->days, 0));
-                SNK_KEEP(_add_1); SNK_CHECK_GC(94);
+                SNK_CHECK(94); SNK_GC_WITH(_add_1);
         return std::variant<date*, timedelta*>{std::in_place_index<0>, _add_1};
     }
     return std::variant<date*, timedelta*>{std::in_place_index<1>,
@@ -276,22 +269,21 @@ SNK_SMALL std::variant<date*, timedelta*> date::operator-(std::variant<date*, ti
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<date>) date_obj, (py::stack<date>) date_obj_1, (timedelta*) print_arg0,
-            (timedelta*) print_arg1, (timedelta*) print_arg2, (timedelta*) print_arg3,
-            (Int) print_arg4, (timedelta*) print_arg5, (timedelta*) print_arg7,
-            (date*) print_arg0_2, (date*) print_arg1_2, (date*) print_arg2_2,
-            (std::variant<date*, timedelta*>) _sub_2, (timedelta*) print_arg3_2,
-            (std::variant<date*, timedelta*>) _sub_3, (timedelta*) tmp_1, (Int) print_arg4_2,
-            (timedelta*) print_arg0_3, (timedelta*) _add_2, (timedelta*) print_arg1_3, (str) tmp_2);
 
-    py::stack<date> date_obj;  SNK_KEEP(date_obj);
-    py::stack<date> date_obj_1;  SNK_KEEP(date_obj_1);
+    py::stack<date> date_obj;
+    py::stack<date> date_obj_1;
 
     operators_dates::t = py::stored_global<timedelta*>(py::init(py::make<timedelta>(), 1, 30));
     operators_dates::d = py::stored_global<date*>(py::init(py::make<date>(), 5));
+            SNK_ROOTS((py::stack<date>) date_obj, (py::stack<date>) date_obj_1,
+                    (timedelta*) print_arg0, (timedelta*) print_arg1, (timedelta*) print_arg2,
+                    (timedelta*) print_arg3, (Int) print_arg4, (timedelta*) print_arg5,
+                    (timedelta*) print_arg7, (date*) print_arg0_2, (date*) print_arg1_2,
+                    (date*) print_arg2_2, (timedelta*) print_arg3_2, (Int) print_arg4_2,
+                    (timedelta*) print_arg0_3, (timedelta*) _add_2, (timedelta*) print_arg1_3);
     // L102: print(t + t, t - t, 2 * t, t * 1.5, t // t, t // 2, t / t, t / 2, t < t + t)
     timedelta* print_arg0 = operators_dates::t->operator+(operators_dates::t);
-            SNK_KEEP(print_arg0); SNK_CHECK_GC(102);
+            SNK_KEEP(print_arg0); SNK_CHECK(102);
     timedelta* print_arg1 = operators_dates::t->operator-(operators_dates::t);
             SNK_KEEP(print_arg1); SNK_CHECK(102);
     timedelta* print_arg2 = operators_dates::t->snk_u_ZuZurmul_Zu(
@@ -339,20 +331,20 @@ void snk_h_top()
             std::variant<date*, timedelta*>{std::in_place_index<1>, operators_dates::t});
             SNK_CHECK(103);
     date* print_arg2_2 = py::overload_member<0>(_sub_1, "date.__sub__", "date", "date|timedelta");
-            SNK_KEEP(print_arg2_2); SNK_CHECK_GC(103);
+            SNK_KEEP(print_arg2_2); SNK_CHECK_GC(103); SNK_KEEP(date_obj);
     std::variant<date*, timedelta*> _sub_2 =
             operators_dates::d->operator-(
             std::variant<date*, timedelta*>{std::in_place_index<0>, py::init(date_obj.make(), 1)});
-            SNK_KEEP(_sub_2); SNK_CHECK_GC(103);
+            SNK_CHECK(103); SNK_GC_WITH(_sub_2);
     timedelta* print_arg3_2 = py::overload_member<1>(_sub_2, "date.__sub__", "timedelta",
-            "date|timedelta");  SNK_KEEP(print_arg3_2); SNK_DROP(_sub_2); SNK_CHECK_GC(103);
+            "date|timedelta");  SNK_KEEP(print_arg3_2); SNK_CHECK_GC(103); SNK_KEEP(date_obj_1);
     std::variant<date*, timedelta*> _sub_3 =
             operators_dates::d->operator-(
             std::variant<date*, timedelta*>{std::in_place_index<0>,
-            py::init(date_obj_1.make(), 1)});  SNK_KEEP(_sub_3); SNK_CHECK_GC(103);
+            py::init(date_obj_1.make(), 1)});  SNK_CHECK(103); SNK_GC_WITH(_sub_3);
     timedelta* tmp_1 = py::overload_member<1>(_sub_3, "date.__sub__", "timedelta",
-            "date|timedelta");  SNK_KEEP(tmp_1); SNK_DROP(_sub_3); SNK_CHECK_GC(103);
-    Int print_arg4_2 = tmp_1->days;  SNK_KEEP(print_arg4_2); SNK_DROP(tmp_1);
+            "date|timedelta");  SNK_CHECK(103); SNK_GC_WITH(tmp_1);
+    Int print_arg4_2 = tmp_1->days;  SNK_KEEP(print_arg4_2);
     py::print(py::text_of(print_arg0_2), py::text_of(print_arg1_2), py::text_of(print_arg2_2),
             py::text_of(print_arg3_2), print_arg4_2);
             SNK_DROP(print_arg0_2, print_arg1_2, print_arg2_2, print_arg3_2); SNK_CHECK_GC(103);
@@ -370,8 +362,8 @@ void snk_h_top()
                 SNK_DROP(print_arg0_3, print_arg1_3); SNK_CHECK_GC(105);
     } SNK_EXCEPT(TypeError, e) {
         // L107: print(e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(107);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(107);
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(107); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2);  SNK_CHECK_GC(107);
     } SNK_END_TRY
 }
 

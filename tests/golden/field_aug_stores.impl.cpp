@@ -11,7 +11,6 @@
 module;
 
 #include <string_view>
-#include <utility>
 #include "snakehead/check.hpp"
 
 module field_aug_stores;
@@ -31,9 +30,9 @@ SNK_SMALL void Box::init_()
 {
     SNK_DEF("__init__", 7, void);
 
-    this->s = py::stored<str>(this, "a");  SNK_ROOTS(this);
-    this->b = py::stored<bytes>(this, py::bytes_literal<"x">());  SNK_GC();
-    this->t = py::stored<tuple_of<Int>>(this, tuple_of<Int>{1});
+    this->s = py::stored<str>(this, "a");
+    this->b = py::stored<bytes>(this, py::bytes_literal<"x">());
+    this->t = py::stored<tuple_of<Int>>(this, tuple_of<Int>{1});  SNK_ROOTS(this);
     this->fs = py::stored<frozenset<Int>>(this, py::frozenset_of(set<Int>{1}));  SNK_GC();
     this->ba = py::stored<bytearray>(this, bytearray::of_view(py::bytes_literal<"q">()));  SNK_GC();
     this->l = py::stored<list<Int>>(this, list<Int>{1});
@@ -52,35 +51,37 @@ void main()
 {
     SNK_DEF("main", 20, void);
 
-    py::Cell<str>* text = py::make<py::Cell<str>>();
-    py::Cell<bytearray>* data = py::make<py::Cell<bytearray>>();
-            SNK_ROOTS(text, data, (py::stack<Box>) box_obj, (Box*) box,
-                    (py::shadow::ErasedWide) held, (bytearray) alias, (fn<void()>) grow);
-    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
-    Box* box = py::init_rooted(box_obj.make());  SNK_KEEP(box); SNK_CHECK_GC(21);
-    auto held = std::pair<bytearray, list<Int>>{box->ba, box->l};  SNK_KEEP(held);
-    auto& [ba, l] = held;
+    py::stack<Box> box_obj;
+    py::stack<py::fn_object<fn<void()>, grow_closure_0>> grow_frame;
+            SNK_ROOTS(box_obj, (py::stack<py::fn_object<fn<void()>, grow_closure_0>>) grow_frame,
+                    (bytearray) ba, (list<Int>) l, (py::Cell<str>*) text,
+                    (py::Cell<bytearray>*) data, (bytearray) alias);
+    Box* box = py::init_rooted(box_obj.make());  SNK_CHECK_GC(21);
+    bytearray ba = box->ba;  SNK_KEEP(ba);
+    list<Int> l = box->l;  SNK_KEEP(l);
     box->s = py::stored<str>(box, box->s + str("b") * 2);  SNK_GC();
     box->b = py::stored<bytes>(box, box->b + py::bytes_literal<"y">());  SNK_GC();
     box->t = py::stored<tuple_of<Int>>(box, box->t + tuple_of<Int>{2, 3});  SNK_GC();
     box->fs = py::stored<frozenset<Int>>(box, box->fs | py::frozenset_of(set<Int>{2}));  SNK_GC();
     box->ba += py::bytes_literal<"r">();  SNK_GC();
     box->l += list<Int>{2};  SNK_GC();
-    py::print(box->s, box->b, box->t, box->fs.sorted());  SNK_DROP(box); SNK_CHECK_GC(29);
-    py::print(ba, l);  SNK_CHECK_GC(30);
+    py::print(box->s, box->b, box->t, box->fs.sorted());  SNK_CHECK_GC(29);
+    py::print(ba, l);  SNK_DROP(ba, l); SNK_CHECK_GC(30);
     field_aug_stores::name += "n";
     field_aug_stores::name = py::stored_global<str>(field_aug_stores::name);
     field_aug_stores::parts.append(field_aug_stores::name);
     py::print(field_aug_stores::name, field_aug_stores::parts);  SNK_CHECK_GC(34);
+    py::Cell<str>* text = py::make<py::Cell<str>>();  SNK_KEEP(text);
     text->value = py::stored<str>(text, "c");
+    py::Cell<bytearray>* data = py::make<py::Cell<bytearray>>();  SNK_KEEP(data);
     data->value = py::stored<bytearray>(data, bytearray::of_view(py::bytes_literal<"d">()));
             SNK_GC();
-    bytearray alias = data->value;  SNK_KEEP(alias);
+    bytearray alias = data->value;  SNK_KEEP(alias, grow_frame);
 
-    fn<void()> grow = grow_closure_0{text, data};  SNK_KEEP(grow);
+    fn<void()> grow = py::in_frame(grow_frame.make(grow_closure_0{text, data}));
 
     grow();  SNK_CHECK_GC(44);
-    grow();  SNK_DROP(grow); SNK_CHECK_GC(45);
+    grow();  SNK_CHECK_GC(45);
     py::print(text->value, data->value, alias);  SNK_DROP(alias, data, text); SNK_CHECK_GC(46);
 }
 
@@ -92,7 +93,7 @@ void snk_h_top()
     field_aug_stores::name = py::stored_global<str>("m");
     field_aug_stores::parts = py::stored_global<list<str>>(list<str>::to_fill());
 
-    field_aug_stores::main();  SNK_CHECK_GC(49);
+    field_aug_stores::main();  SNK_CHECK(49);
 }
 
 // The module's initialisation (field_aug_stores.py's top): it runs once, at the first import of the

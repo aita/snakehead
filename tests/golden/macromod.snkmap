@@ -1,11 +1,11 @@
 snakehead-sourcemap 1
 file EDOM_.cppm EDOM.py
 25 5 class Err:
+37 1 def code() -> int:
+39 2 return 2
 file EDOM_.impl.cpp EDOM.py
 20 6 def __init__(self, n: int) -> None:
 22 7 self.n = n
-26 1 def code() -> int:
-28 2 return 2
 file macromod.cppm macromod.py
 file macromod.impl.cpp macromod.py
 25 3 import EDOM

@@ -10,7 +10,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include "snakehead/check.hpp"
 
 export module property_setters;
@@ -79,6 +78,11 @@ struct Account : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str owner, Int cents = 0);
+    inline void init_fresh_(str owner, Int cents = 0)
+    {
+        this->owner = py::stored_fresh<str>(this, owner);
+        this->cents = py::stored_fresh<Int>(this, cents);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

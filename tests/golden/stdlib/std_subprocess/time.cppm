@@ -37,6 +37,9 @@ export namespace snk::time {
 // monotonic() -> float
 //
 // Monotonic clock, cannot go backward.
-SNK_SMALL double monotonic();
+inline SNK_SMALL double monotonic()
+{
+    return py::time::perf_counter();
+}
 
 }  // namespace snk::time

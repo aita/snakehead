@@ -60,10 +60,10 @@ SNK_SMALL Int G::hash_()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<E>) e_obj, (Int) _hash_1, (str) tmp_3, (py::shadow::ErasedWide) held,
-            (H*) h_item_1, (Int) _hash_2);
 
-    py::stack<E> e_obj;  SNK_KEEP(e_obj);
+    py::stack<E> e_obj;
+            SNK_ROOTS((py::stack<E>) e_obj, (Int) _hash_1, (py::shadow::ErasedWide) held,
+                    (Int) _hash_2);
 
     SNK_TRY {
         // L19: print(len({E(): 1}))
@@ -74,20 +74,21 @@ void snk_h_top()
         py::print("no key");  SNK_GC();
     } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
     SNK_TRY {
+                SNK_KEEP(e_obj);
         // L23: print(hash(E()))
         Int _hash_1 = e_obj.make()->hash_();  SNK_KEEP(_hash_1); SNK_CHECK_GC(23);
         py::print(py::hash_result(_hash_1));  SNK_CHECK_GC(23);
     } SNK_EXCEPT(TypeError, e) {
         // L25: print(e)
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(25);
-        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(25);
+        str tmp_3 = py::exception_str(e);  SNK_CHECK(25); SNK_GC_WITH(tmp_3);
+        py::print(tmp_3);  SNK_CHECK_GC(25);
     } SNK_END_TRY
 
     unhashable_below_hashed::hs = py::stored_global<list<H*>>(
             list<H*>{py::make<H>(), py::make<E>(), py::make<F>(), py::make<G>()});
     {
         auto&& held = unhashable_below_hashed::hs;  SNK_KEEP(held);
-        for (H* h_item_1 : held) {  SNK_KEEP(h_item_1); SNK_GC();
+        for (H* h_item_1 : held) {  SNK_GC_WITH(h_item_1);
             unhashable_below_hashed::h = h_item_1;  SNK_POLL(38);
             unhashable_below_hashed::snk_h_set_h = true;
             SNK_TRY {

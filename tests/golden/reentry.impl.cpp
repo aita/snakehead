@@ -45,9 +45,9 @@ void Mover::update(double dt)
     SNK_DEF_RECURSIVE("update", 21, void);
 
     this->x += this->vx * dt;
-    this->y += this->vy * dt;  SNK_ROOTS(this);
+    this->y += this->vy * dt;
     if (this->x < 0.0 || this->x > 100.0) {
-        this->vx = -this->vx;
+        this->vx = -this->vx;  SNK_ROOTS(this);
         // L26: emit(self)
         if (py::host_call_allocating(host::emit, this))
             py::reentry_failed();  SNK_CHECK_GC(26);

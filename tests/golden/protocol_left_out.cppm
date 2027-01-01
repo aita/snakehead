@@ -7,7 +7,6 @@
 module;
 
 #include <type_traits>
-#include <utility>
 #include "snakehead/check.hpp"
 
 export module protocol_left_out;

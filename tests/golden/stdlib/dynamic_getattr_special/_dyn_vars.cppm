@@ -159,7 +159,23 @@ Any object_dict(Any of);
 
 // L193: def object_dict_or(of, default, /):
 // getattr(of, "__dict__", default)
-SNK_SMALL Any object_dict_or(Any of, Any default_);
+inline SNK_SMALL Any object_dict_or(Any of, Any default_)
+{
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), of, default_);
+
+    // L195: return object_dict(of) if hasattr(of, "__dict__") else default
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hasattr", {of, py::box(str("__dict__"))});
+            SNK_CHECK(195);
+    bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(195);
+    Any value_1;
+    if (tmp_2) {
+        Any object_dict_1 = _dyn_vars::object_dict(of);  SNK_CHECK(195);
+        value_1 = object_dict_1;
+    } else {
+        value_1 = default_;
+    }
+    return value_1;
+}
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

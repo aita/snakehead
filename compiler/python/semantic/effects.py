@@ -142,6 +142,7 @@ from hir.hir import (
 from hir.type_ops import Types
 from semantic.defassign import unbound_reads
 from semantic.leaves import Leaves
+from semantic.lending import Lending
 from semantic.range_walk import Analysis
 from semantic.ranges import WORD, Range, Ranges
 from semantic.texts import Texts, holds_any, is_log_call
@@ -586,6 +587,8 @@ class Effects:
         self.generated_nodes: dict[str, int] = {}
         self.generated_of: list[tuple[Cls, str]] = []
         self.leaves = Leaves(p, self.funcs, self.meths).keys
+        self.lending = Lending(p, self.funcs, self.meths).ids
+        self.given_out = True  # calls_of finds what a function value given to a function runs where it is given (lent)
         self.recursive: dict[str, bool] = {}
         self.script_recursive: dict[str, bool] = {}  # not only by what a host may call back
         self.polling: dict[int, bool] = {}
@@ -1841,6 +1844,8 @@ class Effects:
             case Call(CFunc(f) | CGeneric(f, _), _):
                 if not f.host:
                     out.append(NFunc(f))
+                    for y in children(x):
+                        self.lent(y, out)
                 elif f.reenters:
                     out.append(NSet(HOST_REENTRY))
             case Call(CMethod(m) | CGenericMethod(m), _) | Operator(m, _, _):
@@ -1894,13 +1899,48 @@ class Effects:
                 self.runs_on(KEY_DUNDERS, k, out)
             case Arith(_, Expr(ty=TSet() | TFrozenSet() | TDict()) as a, _):
                 self.runs_on(KEY_DUNDERS, a, out)
-            case CallValue(value, _):
+            case CallValue(value, args):
                 named = self.direct(value)
-                out.append(self.value(value.ty) if named is None else NFunc(named))
+                if named is not None:
+                    out.append(NFunc(named))
+                elif not (isinstance(value.e, Local) and self.lends(value.e.var)):
+                    out.append(self.value(value.ty))
+                for y in args:
+                    self.lent(y, out)
             case _:
                 pass
         for y in children(x):
             self.expr_calls(y, out)
+
+    def lends(self, v: Var) -> bool:
+        """Whether a call of the parameter v is one of whoever gave it. (A function value the host has may come back as an
+        argument of a function's, from no call of the program's.)"""
+        return self.given_out and len(self.sites.host_fns) == 0 and v.id in self.lending and not v.boxed and v.id not in self.sites.assigned
+
+    def lent(self, x: Expr, out: list[Node]) -> None:
+        """A function value given to a function that calls it through its parameter: what that call runs, as an edge from here,
+        where a call of the parameter adds none."""
+        if not self.given_out:
+            return
+        if isinstance(x.e, Widen):
+            self.lent(x.e.value, out)
+            return
+        t = x.ty.item if isinstance(x.ty, TOptional) else x.ty
+        if not isinstance(t, TFunc):
+            return
+        match x.e:
+            case Closure(f) | FuncRef(f) | GenericRef(f, _):
+                out.append(NFunc(f))
+            case BoundMethod(_, m):
+                out.append(NVirtual(m))
+            case Local(v):
+                if not self.lends(v):
+                    named = self.direct(x)
+                    out.append(self.value(t) if named is None else NFunc(named))
+            case Leaf("none") if isinstance(x.ty, TOptional):
+                pass
+            case _:
+                out.append(self.value(t))
 
     def callees(self, n: Node) -> list[Node]:
         out: list[Node] = []

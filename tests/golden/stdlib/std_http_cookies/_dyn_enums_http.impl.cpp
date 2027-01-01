@@ -785,7 +785,8 @@ SNK_SMALL str HTTPMethod::repr_()
 {
     SNK_DEF("__repr__", 274, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS((Any) tmp_1, (::snk::http::HTTPMethod) _own_HTTPMethod_1);
+    py::Unrooted unrooted_;
+
     // L261:
     //
     //
@@ -805,10 +806,9 @@ SNK_SMALL str HTTPMethod::repr_()
     //
     //
     //
-
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(261);
+    Any tmp_1 = py::box(this);  SNK_CHECK(261); SNK_GC_WITH(this, tmp_1);
     ::snk::http::HTTPMethod _own_HTTPMethod_1 = _dyn_enums_http::_own_HTTPMethod(tmp_1);
-            SNK_KEEP(_own_HTTPMethod_1); SNK_DROP(tmp_1); SNK_CHECK(261);
+            SNK_CHECK(261);  SNK_ROOTS(_own_HTTPMethod_1);
     return str(repr_text(_own_HTTPMethod_1));
 }
 

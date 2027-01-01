@@ -27,14 +27,14 @@ file protocol_either.impl.cpp protocol_either.py
 58 38 return s
 f 53 59 36 pick
 62 50 def main() -> None:
-69 51 h = H(1)
-71 52 print(pick(True).next(), pick(False).next())
-77 53 print(one(G(), h, True), one(G(), h, False), h.n)
-82 54 print(two(G(), h, True).next(), two(G(), h, False).next(), h.n)
-87 55 held = Held(G())
-90 56 print(held.other(h, True).next(), held.other(h, False).next(), h.n)
-93 57 xs: list[S] = [G() if h.n > 4 else h, h if h.n > 4 else G()]
-98 58 print([x.next() for x in xs])
-f 63 105 50 main
-108 61 main()
-f 109 113 1 <module>
+67 51 h = H(1)
+70 52 print(pick(True).next(), pick(False).next())
+76 53 print(one(G(), h, True), one(G(), h, False), h.n)
+81 54 print(two(G(), h, True).next(), two(G(), h, False).next(), h.n)
+86 55 held = Held(G())
+88 56 print(held.other(h, True).next(), held.other(h, False).next(), h.n)
+91 57 xs: list[S] = [G() if h.n > 4 else h, h if h.n > 4 else G()]
+96 58 print([x.next() for x in xs])
+f 63 102 50 main
+105 61 main()
+f 106 110 1 <module>

@@ -2,4 +2,4 @@ snakehead-interface 1
 module snk_u_a_Zub (a__b.py)
 imports 
 def twice(x: int) -> int: noalloc
-cpp-interface a7be8796761b14741b095bad4c88230f
+cpp-interface 15107d2a392ecfc2a9dfba83c8cd60c9

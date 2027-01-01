@@ -8,4 +8,4 @@ class _GeneratorContextManager: heap
   def __exit__(typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> bool: may raise ValueError, RuntimeError, BaseException, RecursionError; may allocate; escapes value, traceback
   def _finish() -> bool: may raise RecursionError, ValueError, RuntimeError; may allocate
 def $init() -> None: may allocate
-cpp-interface 2b290ef1f47629db8080b0c33bd89a46
+cpp-interface 023d606fcf263425da1aed52792a6b0c

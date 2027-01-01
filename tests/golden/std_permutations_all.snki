@@ -3,4 +3,4 @@ module std_permutations_all (std_permutations_all.py)
 imports itertools
 def $init() -> None: may raise NameError, KeyboardInterrupt, OverflowError, IndexError, ValueError, Exception, RecursionError; may allocate
 def $start() -> None: may raise NameError, KeyboardInterrupt, OverflowError, IndexError, ValueError, Exception, RecursionError; may allocate
-cpp-interface f4be8ae512ba22b68cc8a4fb97ae6924
+cpp-interface 7eb995dce9002f8fc5e1cc733d679927

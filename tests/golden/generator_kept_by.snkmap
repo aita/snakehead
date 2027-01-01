@@ -45,28 +45,29 @@ file itertools.cppm ../../stdlib/itertools.py
 492 449 taken += 1
 577 377 def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
 581 392 count = len(args)
-584 393 if count < 1:
-586 394 raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
-589 395 if count > 3:
-591 396 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
-594 397 start: int | None = None if count == 1 else args[0]
-595 398 stop: int | None = args[0] if count == 1 else args[1]
-596 399 step: int | None = None if count < 3 else args[2]
-597 400 if stop is not None and (stop < 0 or not _fits(stop)):
-598 402 if stop == -1 or not _fits(stop):
-601 403 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+582 393 if count < 1:
+584 394 raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
+587 395 if count > 3:
+589 396 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
+592 397 start: int | None = None if count == 1 else args[0]
+593 398 stop: int | None = args[0] if count == 1 else args[1]
+594 399 step: int | None = None if count < 3 else args[2]
+595 400 if stop is not None and (stop < 0 or not _fits(stop)):
+596 402 if stop == -1 or not _fits(stop):
+600 403 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
 609 404 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
 614 405 first = 0 if start is None else start
 615 406 by = 1 if step is None else step
 616 407 if first < 0 or not _fits(first):
-619 408 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-624 409 if by < 1 or not _fits(by):
-626 410 raise ValueError("Step for islice() must be a positive integer or None.")
-630 411 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
-638 452 def _advance[T](it: Iterator[T]) -> bool:
-645 453 for _ in it:
-647 454 return True
-650 455 return False
+620 408 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+625 409 if by < 1 or not _fits(by):
+628 410 raise ValueError("Step for islice() must be a positive integer or None.")
+631 411 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
+639 452 def _advance[T](it: Iterator[T]) -> bool:
+646 453 for _ in it:
+648 454 return True
+650 453 for _ in it:
+651 455 return False
 file itertools.impl.cpp ../../stdlib/itertools.py
 65 71 n = start
 66 72 while True:
@@ -84,6 +85,7 @@ file generator_kept_by.cppm generator_kept_by.py
 203 47 def use(s: Source) -> None:
 210 48 for x in s.source():
 213 49 break
+215 48 for x in s.source():
 f 204 216 47 use
 222 91 def step() -> int:
 233 100 def step() -> int:
@@ -116,7 +118,7 @@ f 141 145 119 __init__
 162 10 return iter([n, n + 1, n + 2])
 f 159 163 8 cached
 170 8 @cache
-f 210 217 8 cached
+f 211 217 8 cached
 238 65 def same(g: Iterator[int]) -> Iterator[int]:
 240 66 return g
 243 91 def step() -> int:
@@ -137,55 +139,55 @@ f 265 271 100 step
 283 104 return g
 f 275 284 97 both
 287 2 from collections.abc import Callable, Iterator
-306 8 @cache
-316 13 for x in cached(1):
-323 14 break
-325 13 for x in cached(1):
-327 15 print(list(cached(1)))
-339 52 p = P()
-343 53 for x in p.items:
-346 54 break
-348 53 for x in p.items:
-350 55 print(list(p.g))
-359 56 p = P()
-363 57 for x in p:
-366 58 break
-368 57 for x in p:
-370 59 print(list(p.g))
-379 60 q = Q()
-381 61 use(q)
-383 62 print(list(q.g))
-392 69 g = numbers()
-396 70 for x in same(g):
-400 71 break
-402 70 for x in same(g):
-404 72 print(list(g))
-412 73 g = numbers()
-414 74 for x in chain(same(g), [9]):
-421 75 break
-l 419 424
-l 425 426
-428 76 print(list(g))
-436 77 g = numbers()
-440 78 for x in islice(same(g), 2):
-448 79 break
-l 446 450
-l 451 452
-454 80 print(list(g))
-462 81 stack = [numbers()]
-464 82 last = stack[0]
-468 83 for x in stack.pop():
-471 84 break
-473 83 for x in stack.pop():
-475 85 print(list(last))
-484 107 steps: list[Callable[[], int]] = []
-492 108 for x in both():
-496 109 break
-500 110 print(steps[0]())
-506 130 h = Below()
-508 131 b: Base = h
-511 132 for x in b.items():
-515 133 break
-519 134 print(list(h.g))
-f 288 527 1 <module>
-531 2 from collections.abc import Callable, Iterator
+305 8 @cache
+315 13 for x in cached(1):
+322 14 break
+324 13 for x in cached(1):
+326 15 print(list(cached(1)))
+338 52 p = P()
+342 53 for x in p.items:
+345 54 break
+347 53 for x in p.items:
+349 55 print(list(p.g))
+358 56 p = P()
+362 57 for x in p:
+365 58 break
+367 57 for x in p:
+369 59 print(list(p.g))
+378 60 q = Q()
+380 61 use(q)
+382 62 print(list(q.g))
+391 69 g = numbers()
+395 70 for x in same(g):
+399 71 break
+401 70 for x in same(g):
+403 72 print(list(g))
+411 73 g = numbers()
+413 74 for x in chain(same(g), [9]):
+420 75 break
+l 418 423
+l 424 425
+427 76 print(list(g))
+435 77 g = numbers()
+439 78 for x in islice(same(g), 2):
+447 79 break
+l 445 449
+l 450 451
+453 80 print(list(g))
+461 81 stack = [numbers()]
+463 82 last = stack[0]
+467 83 for x in stack.pop():
+470 84 break
+472 83 for x in stack.pop():
+474 85 print(list(last))
+483 107 steps: list[Callable[[], int]] = []
+491 108 for x in both():
+495 109 break
+499 110 print(steps[0]())
+505 130 h = Below()
+507 131 b: Base = h
+510 132 for x in b.items():
+514 133 break
+518 134 print(list(h.g))
+f 288 526 1 <module>
+530 2 from collections.abc import Callable, Iterator

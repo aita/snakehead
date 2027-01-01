@@ -290,6 +290,13 @@ struct snk_u_TreeZpNode : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int value, snk_u_TreeZpNode* left = nullptr, snk_u_TreeZpNode* right = nullptr);
+    inline void init_fresh_(Int value, snk_u_TreeZpNode* left = nullptr,
+            snk_u_TreeZpNode* right = nullptr)
+    {
+        this->value = py::stored_fresh<Int>(this, value);
+        this->left.fresh(left);
+        this->right.fresh(right);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -524,6 +531,11 @@ struct snk_u_ConfZpDb : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str host = "h", Int port = 1);
+    inline void init_fresh_(str host = "h", Int port = 1)
+    {
+        this->host = py::stored_fresh<str>(this, host);
+        this->port = py::stored_fresh<Int>(this, port);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -594,10 +606,10 @@ struct Tree_values final : Generator<Int, py::NoneType, py::NoneType> {
 template <snk_u_ShapeZpNamed_protocol snk_u_ShapeZpNamed_x> SNK_SMALL str label(
         snk_u_ShapeZpNamed_x x)
 {
-    SNK_DEF("label", 127, str);  SNK_ROOTS(x, (str) label_1);
+    SNK_DEF("label", 127, str);  SNK_ROOTS(x);
 
     // L128: return x.label()
-    str label_1 = x->label();  SNK_KEEP(label_1); SNK_DROP(x); SNK_CHECK_GC(128);
+    str label_1 = x->label();  SNK_CHECK(128);
     return label_1;
 }
 

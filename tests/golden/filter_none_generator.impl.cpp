@@ -192,7 +192,6 @@ void snk_h_top()
         while (generator_3->next(elt_3)) {  SNK_KEEP(elt_3); SNK_GC_POLL(14);
             comp_3.append(elt_3);
         }
-                SNK_KEEP(elt_3);
     } SNK_FINALLY {
         py::close_generator(generator_3);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_3, elt_3); SNK_CHECK(14);

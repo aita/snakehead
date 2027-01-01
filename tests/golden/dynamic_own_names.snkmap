@@ -7,7 +7,7 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 47 104 raise TypeError(f"{name} must be None or a string, not {type(text).__name__}")
 57 105 return " " if sep is None else sep, "\n" if end is None else end
 66 109 def print_(*args, sep=" ", end="\n", file=None, flush=False):
-80 110 between, last = _print_texts(sep, end)
+77 110 between, last = _print_texts(sep, end)
 91 111 first = True
 103 112 for a in args:
 106 113 if file is None:
@@ -32,7 +32,7 @@ file dynamic_own_names.cppm dynamic_own_names.py
 60 28 class W:
 70 33 class Pt:
 105 11 run(lambda: {}["a"], KeyError)
-112 12 run(lambda: int("x"), KeyError)
+113 12 run(lambda: int("x"), KeyError)
 file dynamic_own_names.impl.cpp dynamic_own_names.py
 28 17 def __init__(self, s): self.s = s
 34 18 def __str__(self):
@@ -62,27 +62,27 @@ l 134 135
 l 103 141
 f 95 142 6 run
 145 14 def p(*a, sep=None, end=None): print(*a, sep=sep, end=end)
-g 161
-162 14 def p(*a, sep=None, end=None): print(*a, sep=sep, end=end)
-f 146 177 14 p
-180 24 def f(x): log.append(x); return x
-f 181 189 24 f
-192 36 def m(v):
-200 37 match v:
-202 38 case Pt(1): return "one"
-220 39 case Pt(x=y): return y
-236 40 case _: return "no"
-240 37 match v:
-f 193 242 36 m
-244 11 run(lambda: {}["a"], KeyError)
-f 245 253 11 <lambda>
-255 12 run(lambda: int("x"), KeyError)
-f 256 262 12 <lambda>
-f 265 271 12 <lambda>
-f 274 280 12 <lambda>
-283 0 
-292 11 run(lambda: {}["a"], KeyError)
-293 12 run(lambda: int("x"), KeyError)
+g 160
+161 14 def p(*a, sep=None, end=None): print(*a, sep=sep, end=end)
+f 146 176 14 p
+179 24 def f(x): log.append(x); return x
+f 180 188 24 f
+191 36 def m(v):
+199 37 match v:
+200 38 case Pt(1): return "one"
+218 39 case Pt(x=y): return y
+234 40 case _: return "no"
+238 37 match v:
+f 192 240 36 m
+242 11 run(lambda: {}["a"], KeyError)
+f 243 251 11 <lambda>
+253 12 run(lambda: int("x"), KeyError)
+f 254 260 12 <lambda>
+f 263 269 12 <lambda>
+f 272 278 12 <lambda>
+281 0 
+290 11 run(lambda: {}["a"], KeyError)
+292 12 run(lambda: int("x"), KeyError)
 294 13 print(*[1, 2], sep="-")
 297 15 p(1, 2); p(3, sep=", "); p(4, 5, sep=", ", end="!\n")
 303 21 try: print(*[Bad("a"), Bad(None)], 3)
@@ -98,7 +98,7 @@ l 334 336
 l 337 340
 341 34 __match_args__ = ("x",)
 344 41 print(m(Pt(1)), m(Pt(5)), m(3))
-f 284 351 1 <module>
+f 282 351 1 <module>
 355 0 
 g 445
 g 449

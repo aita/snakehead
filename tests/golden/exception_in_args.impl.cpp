@@ -35,13 +35,13 @@ SNK_SMALL str A::repr_()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((str) print_arg0, (str) print_arg1, (str) tmp_1, (str) tmp_2, (str) print_arg0_2,
-            (KeyError*) print_arg1_2, (str) print_arg2);
 
     exception_in_args::e = py::stored_global<A*>(py::exception_with<A>(py::box(str("x"))));
             SNK_GC();
     exception_in_args::b = py::stored_global<B*>(
             py::exception_with<B>(py::box(exception_in_args::e)));  SNK_GC();
+            SNK_ROOTS((str) print_arg0, (str) print_arg1, (str) tmp_1, (str) print_arg0_2,
+                    (KeyError*) print_arg1_2, (str) print_arg2);
     // L15: print(str(b), repr(b), b)
     str print_arg0 = py::exception_own_str(exception_in_args::b);
             SNK_KEEP(print_arg0); SNK_CHECK_GC(15);
@@ -53,8 +53,8 @@ void snk_h_top()
             py::exception_with<B>(py::box(exception_in_args::e), py::box(Int(1))));  SNK_GC();
     // L17: print(str(c), repr(c))
     str tmp_1 = py::exception_own_str(exception_in_args::c);  SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
-    str tmp_2 = py::exception_own_repr(exception_in_args::c);  SNK_KEEP(tmp_2); SNK_CHECK_GC(17);
-    py::print(tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(17);
+    str tmp_2 = py::exception_own_repr(exception_in_args::c);  SNK_CHECK(17); SNK_GC_WITH(tmp_2);
+    py::print(tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK_GC(17);
     // L18: print(repr(B([e])), KeyError(e), repr(B(KeyError(e))))
     str print_arg0_2 = py::exception_own_repr(
             py::exception_with<B>(py::box(list<Any>{py::box(exception_in_args::e)})));

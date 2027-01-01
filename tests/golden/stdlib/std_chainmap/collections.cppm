@@ -529,11 +529,11 @@ template <class K,
 {
     SNK_LIB_FRAME(ChainMap<K, V>*);
 
-    dict<K, V> first;  SNK_ROOTS_IN(py::ctx(), this, m, first);
+    dict<K, V> first;
     if (m != none) {
-        first = *m;  SNK_KEEP(first);
+        first = *m;
     }
-            SNK_DROP(m);
+            SNK_ROOTS_IN(py::ctx(), this, first);
     // L1194: return self._with([first] + self.maps)
     ChainMap<K, V>* _with_1 = _with(list<dict<K, V>>{first} + this->maps);  SNK_CHECK(1194);
     return _with_1;
@@ -543,7 +543,7 @@ template <class K,
 // New ChainMap from maps[1:].
 template <class K, class V> SNK_SMALL ChainMap<K, V>* ChainMap<K, V>::parents()
 {
-    SNK_LIB_FRAME(ChainMap<K, V>*);  SNK_ROOTS_IN(py::ctx(), this);
+    SNK_LIB_FRAME(ChainMap<K, V>*);
 
     list<dict<K, V>> rest = this->maps.slice(1,
             py::int_constant<std::int64_t{9223372036854775807}>());
@@ -551,6 +551,7 @@ template <class K, class V> SNK_SMALL ChainMap<K, V>* ChainMap<K, V>::parents()
         dict<K, V> empty;
         rest.append(empty);
     }
+            SNK_ROOTS_IN(py::ctx(), this);
     // L1203: return self._with(rest)
     ChainMap<K, V>* _with_1 = _with(rest);  SNK_CHECK(1203);
     return _with_1;
@@ -1159,9 +1160,10 @@ template <class K, class V> bool chainmap_items<K, V>::snk_u_ZuZucontains_Zu(std
     auto& [key, value] = held;
     // L1086: return key in self._cm and value in [self._cm[key]]
     bool and_1 = this->_cm->snk_u_ZuZucontains_Zu(key);
-            SNK_ROOTS_IN(py::ctx(), (py::shadow::ErasedWide) held, (V) _getitem_1); SNK_KEEP(held);
     if (and_1) {
-        V _getitem_1 = this->_cm->snk_u_ZuZugetitem_Zu(key);  SNK_KEEP(_getitem_1); SNK_CHECK(1086);
+        V _getitem_1 = this->_cm->snk_u_ZuZugetitem_Zu(key);  SNK_CHECK(1086);
+                SNK_ROOTS_IN(py::ctx(), (py::shadow::ErasedWide) held, (V) _getitem_1);
+                SNK_KEEP(held, _getitem_1);
         and_1 = py::py_contains(list<V>{_getitem_1}, value);
     }
     return and_1;

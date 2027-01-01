@@ -169,14 +169,4 @@ Any bisect_right(Any a, Any x, Any lo, Any hi, Any key)
     return lo;
 }
 
-// L119: def bisect(a, x, lo=0, hi=None, *, key=None):
-SNK_SMALL Any bisect(Any a, Any x, Any lo, Any hi, Any key)
-{
-    SNK_LIB_FRAME(Any);
-
-    // L120: return bisect_right(a, x, lo, hi, key=key)
-    Any bisect_right_1 = _dyn_bisect::bisect_right(a, x, lo, hi, key);  SNK_CHECK(120);
-    return bisect_right_1;
-}
-
 }  // namespace snk::_dyn_bisect

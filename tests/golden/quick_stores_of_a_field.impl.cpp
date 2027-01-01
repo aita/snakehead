@@ -50,17 +50,16 @@ SNK_SMALL Name* result_of(State* s, str text)
 {
     SNK_DEF("result_of", 39, Name*);
 
-    Some<Name*>* t = s->result->v;  SNK_ROOTS(s, (Name*) r);
+    Some<Name*>* t = s->result->v;
     Name* r;
     Name* name;
     if (t != none) {
-        r = t->v;  SNK_KEEP(r);
+        r = t->v;
         name = r;
     } else {
-        r = py::init(py::make<Name>(), text);  SNK_KEEP(r);
+        r = py::init(py::make<Name>(), text);
         s->result->v = py::stored<Some<Name*>*>(s->result,
-                quick_stores_of_a_field::same(py::init_rooted(py::make<Some<Name*>>(), r)));
-                SNK_GC();
+                quick_stores_of_a_field::same(py::init_fresh(py::make<Some<Name*>>(), r)));
         name = r;
     }
     s->names.append(name);
@@ -71,11 +70,10 @@ SNK_SMALL Name* result_of(State* s, str text)
 void main()
 {
     SNK_DEF("main", 52, void);
-    SNK_ROOTS((py::stack<State>) state_obj, (State*) s, (Name*) result_of_1, (str) snk_u);
 
-    py::stack<State> state_obj;  SNK_KEEP(state_obj);
+    py::stack<State> state_obj;  SNK_ROOTS(state_obj, (Name*) result_of_1, (str) snk_u);
     State* s = py::init_rooted(state_obj.make(), py::init(py::make<Ref<Some<Name*>*>>(), nullptr));
-            SNK_KEEP(s); SNK_CHECK_GC(53);
+            SNK_CHECK_GC(53);
     for (std::int64_t i = 0; i < 5; ) {  SNK_GC_POLL(54);
         const std::int64_t i_end_1 = py::range_block_end(i, 5, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -89,7 +87,7 @@ void main()
     // L57: print(result_of(s, "last").text, len(s.names))
     Name* result_of_2 = quick_stores_of_a_field::result_of(s, "last");  SNK_CHECK(57);
     str snk_u = result_of_2->text;  SNK_KEEP(snk_u);
-    py::print(snk_u, py::len(s->names));  SNK_DROP(s, snk_u); SNK_CHECK_GC(57);
+    py::print(snk_u, py::len(s->names));  SNK_DROP(snk_u); SNK_CHECK_GC(57);
 }
 
 // quick_stores_of_a_field.py's top, which the initialisation runs.
@@ -97,7 +95,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    quick_stores_of_a_field::main();  SNK_CHECK_GC(60);
+    quick_stores_of_a_field::main();  SNK_CHECK(60);
 }
 
 // The module's initialisation (quick_stores_of_a_field.py's top): it runs once, at the first import

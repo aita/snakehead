@@ -2,8 +2,8 @@ snakehead-sourcemap 1
 file union_operations.cppm union_operations.py
 0 90 main()
 125 14 class Tagged:
-141 19 class Node:
-154 25 class Counter:
+147 19 class Node:
+160 25 class Counter:
 file union_operations.impl.cpp union_operations.py
 0 90 main()
 g 39
@@ -46,24 +46,24 @@ f 118 122 51 same
 f 126 139 55 describe
 142 65 def main() -> None:
 147 66 print(same(1, 1), same(1, "1"), same("a", "a"), same("a", "b"), same(2, 3))
-161 67 keys: list[int | str | None] = [None, 0, "zero", 1, "1", 5]
-169 68 print([describe(k) for k in keys])
-176 69 shade: Color | int = Color.RED
-178 70 print(shade == Color.RED, shade == Color.BLUE, shade == 1)
-182 71 flag: bool | str = True
-184 72 print(flag == True, flag == "True", flag != "x")   # noqa: E712
-186 73 c = Counter()
-187 74 c.bump()
-188 75 c.bump()
-189 76 print(c.count)
-190 77 c.relabel()
-191 78 print(c.label)
-192 79 c.label = "x"
-194 80 c.relabel()
-195 81 c.relabel()
-197 82 print(c.label)
-199 83 c.head = Node("a", Node("b", None))
-201 84 print(c.drop_first(), c.drop_first(), c.drop_first())
-205 85 a = Tagged(1, [1, "x"])
-209 86 print(a == Tagged(1, [1, "x"]), a == Tagged("1", [1, "x"]), a == Tagged(1, ["1", "x"]), a != Tagged(None, []))
-f 143 225 65 main
+160 67 keys: list[int | str | None] = [None, 0, "zero", 1, "1", 5]
+168 68 print([describe(k) for k in keys])
+175 69 shade: Color | int = Color.RED
+177 70 print(shade == Color.RED, shade == Color.BLUE, shade == 1)
+181 71 flag: bool | str = True
+183 72 print(flag == True, flag == "True", flag != "x")   # noqa: E712
+185 73 c = Counter()
+186 74 c.bump()
+187 75 c.bump()
+188 76 print(c.count)
+189 77 c.relabel()
+190 78 print(c.label)
+191 79 c.label = "x"
+193 80 c.relabel()
+194 81 c.relabel()
+196 82 print(c.label)
+198 83 c.head = Node("a", Node("b", None))
+200 84 print(c.drop_first(), c.drop_first(), c.drop_first())
+204 85 a = Tagged(1, [1, "x"])
+208 86 print(a == Tagged(1, [1, "x"]), a == Tagged("1", [1, "x"]), a == Tagged(1, ["1", "x"]), a != Tagged(None, []))
+f 143 224 65 main

@@ -18,4 +18,4 @@ def _keep_alive(x: Any, memo: Any) -> None: may raise TypeError, AttributeError,
 def _reconstruct(x: Any, memo: Any, func: Any, args: Any, state: Any, listiter: Any, dictiter: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, KeyboardInterrupt, BaseException; may allocate; escapes x, memo, func, args, state, listiter, dictiter
 def replace(obj: Any, changes: dict[str, Any]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate; escapes obj, changes
 def $init() -> None: may allocate
-cpp-interface fdbd28230e78bc24140cfc3a476a3f97
+cpp-interface b3d4a26efeb0f5270f625dd6a36499ca

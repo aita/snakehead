@@ -69,8 +69,8 @@ SNK_SMALL Any Adder::add(Any x, Any times)
     SNK_FRAME(Any);
     SNK_ENTER();
     // L51: return self.n + x * times
-    Any snk_u = this->n;  SNK_ROOTS(this, snk_u, (Any) tmp_1);
-    Any tmp_1 = py::dyn::mul(x, times);  SNK_KEEP(tmp_1); SNK_CHECK_GC(51);
+    Any snk_u = this->n;  SNK_ROOTS(this, snk_u);
+    Any tmp_1 = py::dyn::mul(x, times);  SNK_CHECK(51); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::add(snk_u, tmp_1);  SNK_CHECK(51);
     return tmp_2;
 }
@@ -99,9 +99,9 @@ SNK_SMALL Any Adder::snk_u_ZuZucall_Zu(Any x)
     }
     static constexpr py::Function fn_{"__call__", snk_file_, 53};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_ENTER();  SNK_ROOTS(this);
     // L54: return self.n - x
-    Any tmp_1 = py::dyn::sub(this->n, x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(54);
+    Any tmp_1 = py::dyn::sub(this->n, x);  SNK_CHECK(54); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -111,15 +111,15 @@ SNK_SMALL Any show(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwargs)
     SNK_DEF("show", 8, Any);
 
     static constinit const py::dyn::Site site_items_1{"items"};
-            SNK_ROOTS(_dyn_args, _dyn_kwargs, (Any) args, (Any) kwargs, (Any) tmp_1, (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
+    Any args = py::box(_dyn_args);  SNK_GC_WITH(_dyn_args, _dyn_kwargs, args);
 
-    Any kwargs = py::box(_dyn_kwargs);  SNK_KEEP(kwargs); SNK_GC();
+    Any kwargs = py::box(_dyn_kwargs);  SNK_GC_WITH(_dyn_args, _dyn_kwargs, args, kwargs);
+            SNK_ROOTS(_dyn_args, _dyn_kwargs, args, kwargs, (Any) tmp_1);
     // L9: return args, list(kwargs.items())
     Any tmp_1 = py::dyn::callmethod(site_items_1, kwargs, {});  SNK_KEEP(tmp_1); SNK_CHECK(9);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {tmp_1});
-            SNK_KEEP(tmp_2); SNK_DROP(_dyn_args, _dyn_kwargs, kwargs, tmp_1); SNK_CHECK_GC(9);
+            SNK_DROP(_dyn_args, _dyn_kwargs, kwargs, tmp_1); SNK_CHECK(9); SNK_GC_WITH(tmp_2);
     return py::box(std::pair<Any, Any>{args, tmp_2});
 }
 
@@ -138,9 +138,8 @@ Any recursive(Any n, Any again)
 
     Any value_1;
     bool quick_1 = false;
-            SNK_ROOTS(n, again, value_1, (Any) value_2, (Any) tmp_2, (Any) tmp_3,
-                    (tuple_of<Any>) _dyn_args, (::snk::_dyn_functools::partial*) partial_1,
-                    (Any) tmp_4);
+            SNK_ROOTS(n, again, (Any) value_1, (Any) value_2, (Any) tmp_2,
+                    (tuple_of<Any>) _dyn_args, (::snk::_dyn_functools::partial*) partial_1);
     while (!quick_1) {
         bool is_1 = false;
         if (!py::dyn::quick_gt(n, py::box(Int(50)), is_1))
@@ -157,7 +156,7 @@ Any recursive(Any n, Any again)
         bool tmp_1 = py::dyn::gt(n, py::box(Int(50)));  SNK_CHECK_GC(69);
         Any value_2;  SNK_KEEP(value_2);
         if (tmp_1) {
-            value_2 = n;  SNK_KEEP(value_2);
+            value_2 = n;
         } else {
             Any tmp_2 =
                     py::dyn::module_function<py::dyn::FunctionTag<&dynamic_partial_calls::recursive>,
@@ -169,17 +168,17 @@ Any recursive(Any n, Any again)
                      const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
                     if (py::raised()) return Any(); return f(a[0], a1_); });
                     SNK_KEEP(tmp_2); SNK_CHECK_GC(69);
-            Any tmp_3 = py::dyn::add(n, py::box(Int(1)));  SNK_KEEP(tmp_3); SNK_CHECK_GC(69);
-            tuple_of<Any> _dyn_args = tuple_of<Any>{tmp_3};  SNK_KEEP(_dyn_args); SNK_DROP(tmp_3);
+            Any tmp_3 = py::dyn::add(n, py::box(Int(1)));  SNK_CHECK(69); SNK_GC_WITH(tmp_3);
+            tuple_of<Any> _dyn_args = tuple_of<Any>{tmp_3};  SNK_KEEP(_dyn_args);
             ::snk::_dyn_functools::partial* partial_1 =
                     py::init_rooted(py::make<::snk::_dyn_functools::partial>(), tmp_2, _dyn_args,
                     dict<str, Any>());
                     SNK_KEEP(partial_1); SNK_DROP(_dyn_args, tmp_2); SNK_CHECK_GC(69);
             Any tmp_4 = py::dyn::call(py::box(partial_1), {});
-                    SNK_KEEP(tmp_4); SNK_DROP(partial_1); SNK_CHECK_GC(69);
-            value_2 = tmp_4;  SNK_KEEP(value_2);
+                    SNK_DROP(partial_1); SNK_CHECK(69); SNK_GC_WITH(tmp_4);
+            value_2 = tmp_4;
         }
-        value_1 = value_2;  SNK_KEEP(value_1);
+        value_1 = value_2;
     }
     return value_1;
 }
@@ -214,15 +213,15 @@ void snk_h_top()
                     (Any) tmp_34, (Any) tmp_35, (Any) tmp_36,
                     (::snk::_dyn_functools::partial*) partial_12, (Any) tmp_37, (Any) tmp_38,
                     (Any) tmp_39, (Any) tmp_40, (py::shadow::ErasedWide) held, (Any) item34_4,
-                    (std::tuple<Any, Any, Any>) values_1, (Any) f_1, (Any) args_1, (Adder*) a_1,
-                    (Any) tmp_44, (::snk::_dyn_functools::partial*) partial_13, (Any) snk_u_8,
-                    (Any) held59, (Adder*) a_2, (::snk::_dyn_functools::partial*) partial_14,
-                    (Any) snk_u_9, (Any) held60, (::snk::_dyn_functools::partial*) partial_15,
-                    (Any) tmp_45, (Any) held61, (Any) tmp_46,
-                    (::snk::_dyn_functools::partial*) partial_16, (Any) held65, (Any) held65_2,
-                    (Any) held65_3, (Any) tmp_47, (::snk::_dyn_functools::partial*) partial_17,
-                    (Any) snk_u_10, (Any) tmp_48, (Any) held65_4, (Any) recursive_1));
-    ::snk::_dyn_snakehead_complex::snk_h_init();  SNK_CHECK_GC(3);
+                    (Any) f_1, (Any) args_1, (Adder*) a_1, (Any) tmp_44,
+                    (::snk::_dyn_functools::partial*) partial_13, (Any) snk_u_8, (Any) held59,
+                    (Adder*) a_2, (::snk::_dyn_functools::partial*) partial_14, (Any) snk_u_9,
+                    (Any) held60, (::snk::_dyn_functools::partial*) partial_15, (Any) tmp_45,
+                    (Any) held61, (Any) tmp_46, (::snk::_dyn_functools::partial*) partial_16,
+                    (Any) held65, (Any) held65_2, (Any) held65_3, (Any) tmp_47,
+                    (::snk::_dyn_functools::partial*) partial_17, (Any) snk_u_10, (Any) tmp_48,
+                    (Any) held65_4));
+    ::snk::_dyn_snakehead_complex::snk_h_init();  SNK_CHECK(3);
 
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(5);
 
@@ -426,7 +425,7 @@ void snk_h_top()
     dict<str, Any> _dyn_keywords = dict<str, Any>{{"key", tmp_20}};  SNK_KEEP(_dyn_keywords);
     ::snk::_dyn_functools::partial* partial_8 =
             py::init_rooted(py::make<::snk::_dyn_functools::partial>(), tmp_19, _dyn_args,
-            _dyn_keywords);  SNK_KEEP(partial_8); SNK_CHECK_GC(32);
+            _dyn_keywords);  SNK_KEEP(partial_8); SNK_CHECK(32);
     Any snk_u_7 = py::box(partial_8);  SNK_KEEP(snk_u_7); SNK_GC();
     Any held32 = py::dyn::call(snk_u_7, {py::box(Int(-5))});  SNK_KEEP(held32); SNK_CHECK_GC(32);
     py::print_in_turn(held30, held31, held32);  SNK_CHECK_GC(29);
@@ -536,11 +535,10 @@ void snk_h_top()
             std::tuple<Any, Any, Any> values_1 =
                     [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
                     py::dyn::item(t, 1), py::dyn::item(t, 2)}; }(py::dyn::unpacked(item34_4, 3));
-                    SNK_KEEP(values_1); SNK_CHECK(34);
+                    SNK_CHECK(34);
             dynamic_partial_calls::f = py::stored_global<Any>(std::get<0>(values_1));
             dynamic_partial_calls::args = py::stored_global<Any>(std::get<1>(values_1));
             dynamic_partial_calls::kwargs = py::stored_global<Any>(std::get<2>(values_1));
-                    SNK_DROP(values_1);
             dynamic_partial_calls::snk_h_set_f = true;
             dynamic_partial_calls::snk_h_set_args = true;
             dynamic_partial_calls::snk_h_set_kwargs = true;
@@ -655,8 +653,8 @@ void snk_h_top()
 
     // L72: print(recursive(0))
     Any recursive_1 = dynamic_partial_calls::recursive(py::box(Int(0)), Any());
-            SNK_KEEP(recursive_1); SNK_CHECK_GC(72);
-    py::print(recursive_1);  SNK_DROP(recursive_1); SNK_CHECK_GC(72);
+            SNK_CHECK(72); SNK_GC_WITH(recursive_1);
+    py::print(recursive_1);  SNK_CHECK_GC(72);
 }
 
 // The module's initialisation (dynamic_partial_calls.py's top): it runs once, at the first import

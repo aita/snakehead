@@ -17,7 +17,7 @@ file class_slots.cppm class_slots.py
 169 74 self.value = value
 170 75 self.next = next
 187 79 class D:
-209 85 class Err(Exception):
+214 85 class Err(Exception):
 file class_slots.impl.cpp class_slots.py
 g 30
 36 9 def __init__(self, x: int, y: int) -> None:
@@ -57,19 +57,19 @@ g 134
 148 91 self.extra = code + 1
 f 141 149 88 __init__
 152 94 def main() -> None:
-175 95 p = P(1, 2)
-176 96 p.x += 4
-178 97 print(p, Q().z, Q().tell(), Free().more, One().only, Empty().f(), Square(4).area())
+174 95 p = P(1, 2)
+175 96 p.x += 4
+177 97 print(p, Q().z, Q().tell(), Free().more, One().only, Empty().f(), Square(4).area())
 190 98 n = Node(1, Node(2))
 193 99 print(n.value, n.next.value if n.next is not None else None)
 204 100 print(D(1, "b"), D(1, "b") == D(1, "b"))
-208 101 try:
-210 102 raise Err(4)
-l 209 212
-214 104 print(e, e.code, e.extra)
-l 213 217
-f 153 218 94 main
-221 2 from abc import ABC, abstractmethod
-225 107 main()
-f 222 226 1 <module>
-230 2 from abc import ABC, abstractmethod
+209 101 try:
+211 102 raise Err(4)
+l 210 213
+215 104 print(e, e.code, e.extra)
+l 214 218
+f 153 219 94 main
+222 2 from abc import ABC, abstractmethod
+226 107 main()
+f 223 227 1 <module>
+231 2 from abc import ABC, abstractmethod

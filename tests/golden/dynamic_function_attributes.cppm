@@ -102,6 +102,7 @@ Any count();
 
 // L46: def start(at):
 struct start_closure_0 {
+    static constexpr bool made_anew = true;
     void operator()(Any at);
 
     void trace_fields(py::Tracer&) const;

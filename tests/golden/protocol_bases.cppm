@@ -413,10 +413,10 @@ inline bool snk_h_set_c{};
 // L66: def head(f: Reader) -> str:
 template <Reader_protocol Reader_f> SNK_SMALL str head(Reader_f f)
 {
-    SNK_DEF("head", 66, str);  SNK_ROOTS(f, (str) read_1);
+    SNK_DEF("head", 66, str);  SNK_ROOTS(f);
 
     // L67: return f.read(2)
-    str read_1 = f->read(2);  SNK_KEEP(read_1); SNK_DROP(f); SNK_CHECK_GC(67);
+    str read_1 = f->read(2);  SNK_CHECK(67);
     return read_1;
 }
 
@@ -426,7 +426,7 @@ template <ReadSeeker_protocol ReadSeeker_f> SNK_SMALL str twice(ReadSeeker_f f)
     SNK_DEF("twice", 70, str);
 
     Int at = f->tell();  SNK_CHECK(71);  SNK_ROOTS(f, at, (str) a);
-    str a = protocol_bases::head<ReadSeeker_f>(f);  SNK_KEEP(a); SNK_CHECK_GC(72);
+    str a = protocol_bases::head<ReadSeeker_f>(f);  SNK_KEEP(a); SNK_CHECK(72);
     f->seek(at);  SNK_CHECK(73);
     // L74: return a + f.read(3) + f.name
     str read_1 = f->read(3);  SNK_CHECK(74);

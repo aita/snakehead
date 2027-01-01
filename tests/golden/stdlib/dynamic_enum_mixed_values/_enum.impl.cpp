@@ -44,15 +44,15 @@ SNK_SMALL Any IntEnum::_as_(Any value)
 
     // L204: return int(*value) if isinstance(value, tuple) else int(value)
     bool tmp_1 = py::dyn::is_tuple_value(value);  SNK_CHECK(204);
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, value, value_1, (Any) tmp_2, (Any) tmp_3);
-    if (tmp_1) {
+    Any value_1;
+    if (tmp_1) {  SNK_ROOTS_IN(py::ctx(), this, value, value_1, (Any) tmp_2, (Any) tmp_3);
         Any tmp_2 = py::dyn::positional_of(value);  SNK_KEEP(tmp_2); SNK_CHECK(204);
         Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_3); SNK_CHECK(204);
         Any tmp_4 = py::dyn::run(py::dyn::Op(49), "int/*", {tmp_2, tmp_3});  SNK_CHECK(204);
-        value_1 = tmp_4;  SNK_KEEP(value_1);
-    } else {
+        value_1 = tmp_4;
+    } else {  SNK_ROOTS_IN(py::ctx(), this);
         Int tmp_5 = py::dyn::whole_of(value);  SNK_CHECK(204);
-        value_1 = py::box(tmp_5);  SNK_KEEP(value_1);
+        value_1 = py::box(tmp_5);
     }
     return value_1;
 }
@@ -63,10 +63,9 @@ Any IntEnum::_blank_(tuple_of<Any> _dyn_args)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_held_1{"_held_"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, (Any) args, (Any) made, (Any) tmp_1,
-                    (Any) tmp_2);
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
-    Any made = py::dyn::unbound();  SNK_KEEP(made);
+    Any args = py::box(_dyn_args);
+    Any made = py::dyn::unbound();
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, args, (Any) made, (Any) tmp_1, (Any) tmp_2);
     made = py::pickle::blank(py::box(py::type_of(this)));  SNK_KEEP(made);
     // L209: made._held_ = int(*args)
     Any tmp_1 = py::dyn::positional_of(args);  SNK_KEEP(tmp_1); SNK_CHECK(209);
@@ -83,9 +82,8 @@ SNK_SMALL Any IntEnum::_new_plain_(tuple_of<Any> _dyn_args)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_blank_1{"_blank_"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, (Any) args, (Any) tmp_1, (Any) tmp_2,
-                    (Any) tmp_3);
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, args, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L214: return cls._blank_(*args)
     Any tmp_1 = py::dyn::method_there(site_blank_1, py::box(py::type_of(this)));
             SNK_KEEP(tmp_1); SNK_CHECK(214);
@@ -128,17 +126,18 @@ str IntEnum::format_(str spec)
 
     py::Unrooted unrooted_;
     // L224: return str(self) if spec == "" else format(self._value_, spec)
-    str value_1;  SNK_ROOTS_IN(py::ctx(), this, spec, value_1);
-    if (spec == "") {
+    str value_1;
+    if (spec == "") {  SNK_ROOTS_IN(py::ctx(), this);
         str _str_1 = str_();  SNK_CHECK(224);
-        value_1 = _str_1;  SNK_KEEP(value_1);
+        value_1 = _str_1;
     } else {
         SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 224);
+                SNK_ROOTS_IN(py::ctx(), this, spec, value_1);
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "format",
                 {py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"),
                 py::box(spec)});  SNK_CHECK(224);
         str tmp_2 = py::dyn::to_str(tmp_1);  SNK_CHECK(224);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
+        value_1 = tmp_2;
     }
     return value_1;
 }
@@ -415,15 +414,15 @@ bool IntEnum::snk_u_ZuZult_Zu(Any other)
 
     py::Unrooted unrooted_;
     // L272: return self._value_ < plain(other) if number(other) else NotImplemented
-    bool value_2;  SNK_ROOTS_IN(py::ctx(), this, other, (Any) snk_u);
+    bool value_2;
     if (_enum::number(other)) {
         SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 272);
         Any snk_u = py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_");
-                SNK_KEEP(snk_u);
+                SNK_ROOTS_IN(py::ctx(), snk_u);
         Any plain_1 = _enum::plain(other);  SNK_CHECK(272);
         bool tmp_1 = py::dyn::lt(snk_u, plain_1);  SNK_CHECK(272);
         value_2 = tmp_1;
-    } else {
+    } else {  SNK_ROOTS_IN(py::ctx(), this, other);
         bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
                 SNK_CHECK(272);
         value_2 = tmp_2;
@@ -437,15 +436,15 @@ bool IntEnum::snk_u_ZuZule_Zu(Any other)
     SNK_LIB_FRAME(bool);
 
     // L275: return self._value_ <= plain(other) if number(other) else NotImplemented
-    bool value_2;  SNK_ROOTS_IN(py::ctx(), this, other, (Any) snk_u);
+    bool value_2;
     if (_enum::number(other)) {
         SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 275);
         Any snk_u = py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_");
-                SNK_KEEP(snk_u);
+                SNK_ROOTS_IN(py::ctx(), snk_u);
         Any plain_1 = _enum::plain(other);  SNK_CHECK(275);
         bool tmp_1 = py::dyn::le(snk_u, plain_1);  SNK_CHECK(275);
         value_2 = tmp_1;
-    } else {
+    } else {  SNK_ROOTS_IN(py::ctx(), this, other);
         bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
                 SNK_CHECK(275);
         value_2 = tmp_2;
@@ -459,15 +458,15 @@ bool IntEnum::snk_u_ZuZugt_Zu(Any other)
     SNK_LIB_FRAME(bool);
 
     // L278: return self._value_ > plain(other) if number(other) else NotImplemented
-    bool value_2;  SNK_ROOTS_IN(py::ctx(), this, other, (Any) snk_u);
+    bool value_2;
     if (_enum::number(other)) {
         SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 278);
         Any snk_u = py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_");
-                SNK_KEEP(snk_u);
+                SNK_ROOTS_IN(py::ctx(), snk_u);
         Any plain_1 = _enum::plain(other);  SNK_CHECK(278);
         bool tmp_1 = py::dyn::gt(snk_u, plain_1);  SNK_CHECK(278);
         value_2 = tmp_1;
-    } else {
+    } else {  SNK_ROOTS_IN(py::ctx(), this, other);
         bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
                 SNK_CHECK(278);
         value_2 = tmp_2;
@@ -481,15 +480,15 @@ bool IntEnum::snk_u_ZuZuge_Zu(Any other)
     SNK_LIB_FRAME(bool);
 
     // L281: return self._value_ >= plain(other) if number(other) else NotImplemented
-    bool value_2;  SNK_ROOTS_IN(py::ctx(), this, other, (Any) snk_u);
+    bool value_2;
     if (_enum::number(other)) {
         SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 281);
         Any snk_u = py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_");
-                SNK_KEEP(snk_u);
+                SNK_ROOTS_IN(py::ctx(), snk_u);
         Any plain_1 = _enum::plain(other);  SNK_CHECK(281);
         bool tmp_1 = py::dyn::ge(snk_u, plain_1);  SNK_CHECK(281);
         value_2 = tmp_1;
-    } else {
+    } else {  SNK_ROOTS_IN(py::ctx(), this, other);
         bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
                 SNK_CHECK(281);
         value_2 = tmp_2;
@@ -504,17 +503,17 @@ Any IntEnum::operator+(Any other)
 
     py::Unrooted unrooted_;
     // L284: return self._value_ + plain(other) if number(other) else NotImplemented
-    Any value_2;  SNK_ROOTS_IN(py::ctx(), this, other, value_2, (Any) snk_u);
+    Any value_2;
     if (_enum::number(other)) {
         SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 284);
         Any snk_u = py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_");
-                SNK_KEEP(snk_u);
+                SNK_ROOTS_IN(py::ctx(), snk_u);
         Any plain_1 = _enum::plain(other);  SNK_CHECK(284);
         Any tmp_1 = py::dyn::add(snk_u, plain_1);  SNK_CHECK(284);
-        value_2 = tmp_1;  SNK_KEEP(value_2);
-    } else {
+        value_2 = tmp_1;
+    } else {  SNK_ROOTS_IN(py::ctx(), this, other, value_2);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(284);
-        value_2 = tmp_2;  SNK_KEEP(value_2);
+        value_2 = tmp_2;
     }
     return value_2;
 }
@@ -551,16 +550,17 @@ SNK_SMALL Any IntEnum::snk_u_ZuZuradd_Zu(Any other)
     }
     SNK_LIB_FRAME(Any);
     // L287: return other + self._value_ if number(other) else NotImplemented
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1);
+    Any value_1;
     if (_enum::number(other)) {
         SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 287);
+                SNK_ROOTS_IN(py::ctx(), this, other);
         Any tmp_1 = py::dyn::add(other,
                 py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
                 SNK_CHECK(287);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
-    } else {
+        value_1 = tmp_1;
+    } else {  SNK_ROOTS_IN(py::ctx(), this, other, value_1);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(287);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
+        value_1 = tmp_2;
     }
     return value_1;
 }
@@ -572,17 +572,17 @@ Any IntEnum::operator-(Any other)
 
     py::Unrooted unrooted_;
     // L290: return self._value_ - plain(other) if number(other) else NotImplemented
-    Any value_2;  SNK_ROOTS_IN(py::ctx(), this, other, value_2, (Any) snk_u);
+    Any value_2;
     if (_enum::number(other)) {
         SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 290);
         Any snk_u = py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_");
-                SNK_KEEP(snk_u);
+                SNK_ROOTS_IN(py::ctx(), snk_u);
         Any plain_1 = _enum::plain(other);  SNK_CHECK(290);
         Any tmp_1 = py::dyn::sub(snk_u, plain_1);  SNK_CHECK(290);
-        value_2 = tmp_1;  SNK_KEEP(value_2);
-    } else {
+        value_2 = tmp_1;
+    } else {  SNK_ROOTS_IN(py::ctx(), this, other, value_2);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(290);
-        value_2 = tmp_2;  SNK_KEEP(value_2);
+        value_2 = tmp_2;
     }
     return value_2;
 }
@@ -619,16 +619,17 @@ SNK_SMALL Any IntEnum::snk_u_ZuZursub_Zu(Any other)
     }
     SNK_LIB_FRAME(Any);
     // L293: return other - self._value_ if number(other) else NotImplemented
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1);
+    Any value_1;
     if (_enum::number(other)) {
         SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 293);
+                SNK_ROOTS_IN(py::ctx(), this, other);
         Any tmp_1 = py::dyn::sub(other,
                 py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
                 SNK_CHECK(293);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
-    } else {
+        value_1 = tmp_1;
+    } else {  SNK_ROOTS_IN(py::ctx(), this, other, value_1);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(293);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
+        value_1 = tmp_2;
     }
     return value_1;
 }
@@ -746,17 +747,17 @@ Any IntEnum::operator/(Any other)
 
     py::Unrooted unrooted_;
     // L304: return self._value_ / plain(other) if number(other) else NotImplemented
-    Any value_2;  SNK_ROOTS_IN(py::ctx(), this, other, value_2, (Any) snk_u);
+    Any value_2;
     if (_enum::number(other)) {
         SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 304);
         Any snk_u = py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_");
-                SNK_KEEP(snk_u);
+                SNK_ROOTS_IN(py::ctx(), snk_u);
         Any plain_1 = _enum::plain(other);  SNK_CHECK(304);
         Any tmp_1 = py::dyn::truediv(snk_u, plain_1);  SNK_CHECK(304);
-        value_2 = tmp_1;  SNK_KEEP(value_2);
-    } else {
+        value_2 = tmp_1;
+    } else {  SNK_ROOTS_IN(py::ctx(), this, other, value_2);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(304);
-        value_2 = tmp_2;  SNK_KEEP(value_2);
+        value_2 = tmp_2;
     }
     return value_2;
 }
@@ -785,16 +786,17 @@ SNK_SMALL Any IntEnum::snk_u_ZuZurtruediv_Zu(Any other)
     }
     SNK_LIB_FRAME(Any);
     // L307: return other / self._value_ if number(other) else NotImplemented
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1);
+    Any value_1;
     if (_enum::number(other)) {
         SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 307);
+                SNK_ROOTS_IN(py::ctx(), this, other);
         Any tmp_1 = py::dyn::truediv(other,
                 py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
                 SNK_CHECK(307);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
-    } else {
+        value_1 = tmp_1;
+    } else {  SNK_ROOTS_IN(py::ctx(), this, other, value_1);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(307);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
+        value_1 = tmp_2;
     }
     return value_1;
 }
@@ -805,17 +807,17 @@ Any IntEnum::snk_u_ZuZufloordiv_Zu(Any other)
     SNK_LIB_FRAME(Any);
 
     // L310: return self._value_ // plain(other) if number(other) else NotImplemented
-    Any value_2;  SNK_ROOTS_IN(py::ctx(), this, other, value_2, (Any) snk_u);
+    Any value_2;
     if (_enum::number(other)) {
         SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 310);
         Any snk_u = py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_");
-                SNK_KEEP(snk_u);
+                SNK_ROOTS_IN(py::ctx(), snk_u);
         Any plain_1 = _enum::plain(other);  SNK_CHECK(310);
         Any tmp_1 = py::dyn::floordiv(snk_u, plain_1);  SNK_CHECK(310);
-        value_2 = tmp_1;  SNK_KEEP(value_2);
-    } else {
+        value_2 = tmp_1;
+    } else {  SNK_ROOTS_IN(py::ctx(), this, other, value_2);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(310);
-        value_2 = tmp_2;  SNK_KEEP(value_2);
+        value_2 = tmp_2;
     }
     return value_2;
 }
@@ -844,16 +846,17 @@ SNK_SMALL Any IntEnum::snk_u_ZuZurfloordiv_Zu(Any other)
     }
     SNK_LIB_FRAME(Any);
     // L313: return other // self._value_ if number(other) else NotImplemented
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1);
+    Any value_1;
     if (_enum::number(other)) {
         SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 313);
+                SNK_ROOTS_IN(py::ctx(), this, other);
         Any tmp_1 = py::dyn::floordiv(other,
                 py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
                 SNK_CHECK(313);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
-    } else {
+        value_1 = tmp_1;
+    } else {  SNK_ROOTS_IN(py::ctx(), this, other, value_1);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(313);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
+        value_1 = tmp_2;
     }
     return value_1;
 }
@@ -864,17 +867,17 @@ Any IntEnum::snk_u_ZuZumod_Zu(Any other)
     SNK_LIB_FRAME(Any);
 
     // L316: return self._value_ % plain(other) if number(other) else NotImplemented
-    Any value_2;  SNK_ROOTS_IN(py::ctx(), this, other, value_2, (Any) snk_u);
+    Any value_2;
     if (_enum::number(other)) {
         SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 316);
         Any snk_u = py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_");
-                SNK_KEEP(snk_u);
+                SNK_ROOTS_IN(py::ctx(), snk_u);
         Any plain_1 = _enum::plain(other);  SNK_CHECK(316);
         Any tmp_1 = py::dyn::mod(snk_u, plain_1);  SNK_CHECK(316);
-        value_2 = tmp_1;  SNK_KEEP(value_2);
-    } else {
+        value_2 = tmp_1;
+    } else {  SNK_ROOTS_IN(py::ctx(), this, other, value_2);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(316);
-        value_2 = tmp_2;  SNK_KEEP(value_2);
+        value_2 = tmp_2;
     }
     return value_2;
 }
@@ -903,16 +906,17 @@ SNK_SMALL Any IntEnum::snk_u_ZuZurmod_Zu(Any other)
     }
     SNK_LIB_FRAME(Any);
     // L319: return other % self._value_ if number(other) else NotImplemented
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1);
+    Any value_1;
     if (_enum::number(other)) {
         SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 319);
+                SNK_ROOTS_IN(py::ctx(), this, other);
         Any tmp_1 = py::dyn::mod(other,
                 py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
                 SNK_CHECK(319);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
-    } else {
+        value_1 = tmp_1;
+    } else {  SNK_ROOTS_IN(py::ctx(), this, other, value_1);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(319);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
+        value_1 = tmp_2;
     }
     return value_1;
 }
@@ -923,17 +927,17 @@ Any IntEnum::snk_u_ZuZupow_Zu(Any other)
     SNK_LIB_FRAME(Any);
 
     // L322: return self._value_ ** plain(other) if number(other) else NotImplemented
-    Any value_2;  SNK_ROOTS_IN(py::ctx(), this, other, value_2, (Any) snk_u);
+    Any value_2;
     if (_enum::number(other)) {
         SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 322);
         Any snk_u = py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_");
-                SNK_KEEP(snk_u);
+                SNK_ROOTS_IN(py::ctx(), snk_u);
         Any plain_1 = _enum::plain(other);  SNK_CHECK(322);
         Any tmp_1 = py::dyn::power(snk_u, plain_1);  SNK_CHECK(322);
-        value_2 = tmp_1;  SNK_KEEP(value_2);
-    } else {
+        value_2 = tmp_1;
+    } else {  SNK_ROOTS_IN(py::ctx(), this, other, value_2);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(322);
-        value_2 = tmp_2;  SNK_KEEP(value_2);
+        value_2 = tmp_2;
     }
     return value_2;
 }
@@ -944,16 +948,17 @@ SNK_SMALL Any IntEnum::snk_u_ZuZurpow_Zu(Any other)
     SNK_LIB_FRAME(Any);
 
     // L325: return other**self._value_ if number(other) else NotImplemented
-    Any value_2;  SNK_ROOTS_IN(py::ctx(), this, other, value_2);
+    Any value_2;
     if (_enum::number(other)) {
         SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 325);
+                SNK_ROOTS_IN(py::ctx(), this, other);
         Any tmp_1 = py::dyn::power(other,
                 py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
                 SNK_CHECK(325);
-        value_2 = tmp_1;  SNK_KEEP(value_2);
-    } else {
+        value_2 = tmp_1;
+    } else {  SNK_ROOTS_IN(py::ctx(), this, other, value_2);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(325);
-        value_2 = tmp_2;  SNK_KEEP(value_2);
+        value_2 = tmp_2;
     }
     return value_2;
 }
@@ -964,17 +969,17 @@ Any IntEnum::snk_u_ZuZulshift_Zu(Any other)
     SNK_LIB_FRAME(Any);
 
     // L328: return self._value_ << plain(other) if number(other) else NotImplemented
-    Any value_2;  SNK_ROOTS_IN(py::ctx(), this, other, value_2, (Any) snk_u);
+    Any value_2;
     if (_enum::number(other)) {
         SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 328);
         Any snk_u = py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_");
-                SNK_KEEP(snk_u);
+                SNK_ROOTS_IN(py::ctx(), snk_u);
         Any plain_1 = _enum::plain(other);  SNK_CHECK(328);
         Any tmp_1 = py::dyn::lshift(snk_u, plain_1);  SNK_CHECK(328);
-        value_2 = tmp_1;  SNK_KEEP(value_2);
-    } else {
+        value_2 = tmp_1;
+    } else {  SNK_ROOTS_IN(py::ctx(), this, other, value_2);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(328);
-        value_2 = tmp_2;  SNK_KEEP(value_2);
+        value_2 = tmp_2;
     }
     return value_2;
 }
@@ -1003,16 +1008,17 @@ SNK_SMALL Any IntEnum::snk_u_ZuZurlshift_Zu(Any other)
     }
     SNK_LIB_FRAME(Any);
     // L331: return other << self._value_ if number(other) else NotImplemented
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1);
+    Any value_1;
     if (_enum::number(other)) {
         SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 331);
+                SNK_ROOTS_IN(py::ctx(), this, other);
         Any tmp_1 = py::dyn::lshift(other,
                 py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
                 SNK_CHECK(331);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
-    } else {
+        value_1 = tmp_1;
+    } else {  SNK_ROOTS_IN(py::ctx(), this, other, value_1);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(331);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
+        value_1 = tmp_2;
     }
     return value_1;
 }
@@ -1023,17 +1029,17 @@ Any IntEnum::snk_u_ZuZurshift_Zu(Any other)
     SNK_LIB_FRAME(Any);
 
     // L334: return self._value_ >> plain(other) if number(other) else NotImplemented
-    Any value_2;  SNK_ROOTS_IN(py::ctx(), this, other, value_2, (Any) snk_u);
+    Any value_2;
     if (_enum::number(other)) {
         SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 334);
         Any snk_u = py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_");
-                SNK_KEEP(snk_u);
+                SNK_ROOTS_IN(py::ctx(), snk_u);
         Any plain_1 = _enum::plain(other);  SNK_CHECK(334);
         Any tmp_1 = py::dyn::rshift(snk_u, plain_1);  SNK_CHECK(334);
-        value_2 = tmp_1;  SNK_KEEP(value_2);
-    } else {
+        value_2 = tmp_1;
+    } else {  SNK_ROOTS_IN(py::ctx(), this, other, value_2);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(334);
-        value_2 = tmp_2;  SNK_KEEP(value_2);
+        value_2 = tmp_2;
     }
     return value_2;
 }
@@ -1062,16 +1068,17 @@ SNK_SMALL Any IntEnum::snk_u_ZuZurrshift_Zu(Any other)
     }
     SNK_LIB_FRAME(Any);
     // L337: return other >> self._value_ if number(other) else NotImplemented
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1);
+    Any value_1;
     if (_enum::number(other)) {
         SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 337);
+                SNK_ROOTS_IN(py::ctx(), this, other);
         Any tmp_1 = py::dyn::rshift(other,
                 py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
                 SNK_CHECK(337);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
-    } else {
+        value_1 = tmp_1;
+    } else {  SNK_ROOTS_IN(py::ctx(), this, other, value_1);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(337);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
+        value_1 = tmp_2;
     }
     return value_1;
 }
@@ -1082,17 +1089,17 @@ Any IntEnum::snk_u_ZuZuand_Zu(Any other)
     SNK_LIB_FRAME(Any);
 
     // L340: return self._value_ & plain(other) if number(other) else NotImplemented
-    Any value_2;  SNK_ROOTS_IN(py::ctx(), this, other, value_2, (Any) snk_u);
+    Any value_2;
     if (_enum::number(other)) {
         SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 340);
         Any snk_u = py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_");
-                SNK_KEEP(snk_u);
+                SNK_ROOTS_IN(py::ctx(), snk_u);
         Any plain_1 = _enum::plain(other);  SNK_CHECK(340);
         Any tmp_1 = py::dyn::bit_and(snk_u, plain_1);  SNK_CHECK(340);
-        value_2 = tmp_1;  SNK_KEEP(value_2);
-    } else {
+        value_2 = tmp_1;
+    } else {  SNK_ROOTS_IN(py::ctx(), this, other, value_2);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(340);
-        value_2 = tmp_2;  SNK_KEEP(value_2);
+        value_2 = tmp_2;
     }
     return value_2;
 }
@@ -1119,16 +1126,17 @@ SNK_SMALL Any IntEnum::snk_u_ZuZurand_Zu(Any other)
     }
     SNK_LIB_FRAME(Any);
     // L343: return other & self._value_ if number(other) else NotImplemented
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1);
+    Any value_1;
     if (_enum::number(other)) {
         SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 343);
+                SNK_ROOTS_IN(py::ctx(), this, other);
         Any tmp_1 = py::dyn::bit_and(other,
                 py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
                 SNK_CHECK(343);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
-    } else {
+        value_1 = tmp_1;
+    } else {  SNK_ROOTS_IN(py::ctx(), this, other, value_1);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(343);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
+        value_1 = tmp_2;
     }
     return value_1;
 }
@@ -1139,17 +1147,17 @@ Any IntEnum::snk_u_ZuZuor_Zu(Any other)
     SNK_LIB_FRAME(Any);
 
     // L346: return self._value_ | plain(other) if number(other) else NotImplemented
-    Any value_2;  SNK_ROOTS_IN(py::ctx(), this, other, value_2, (Any) snk_u);
+    Any value_2;
     if (_enum::number(other)) {
         SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 346);
         Any snk_u = py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_");
-                SNK_KEEP(snk_u);
+                SNK_ROOTS_IN(py::ctx(), snk_u);
         Any plain_1 = _enum::plain(other);  SNK_CHECK(346);
         Any tmp_1 = py::dyn::bit_or(snk_u, plain_1);  SNK_CHECK(346);
-        value_2 = tmp_1;  SNK_KEEP(value_2);
-    } else {
+        value_2 = tmp_1;
+    } else {  SNK_ROOTS_IN(py::ctx(), this, other, value_2);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(346);
-        value_2 = tmp_2;  SNK_KEEP(value_2);
+        value_2 = tmp_2;
     }
     return value_2;
 }
@@ -1176,16 +1184,17 @@ SNK_SMALL Any IntEnum::snk_u_ZuZuror_Zu(Any other)
     }
     SNK_LIB_FRAME(Any);
     // L349: return other | self._value_ if number(other) else NotImplemented
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1);
+    Any value_1;
     if (_enum::number(other)) {
         SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 349);
+                SNK_ROOTS_IN(py::ctx(), this, other);
         Any tmp_1 = py::dyn::bit_or(other,
                 py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
                 SNK_CHECK(349);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
-    } else {
+        value_1 = tmp_1;
+    } else {  SNK_ROOTS_IN(py::ctx(), this, other, value_1);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(349);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
+        value_1 = tmp_2;
     }
     return value_1;
 }
@@ -1196,17 +1205,17 @@ Any IntEnum::snk_u_ZuZuxor_Zu(Any other)
     SNK_LIB_FRAME(Any);
 
     // L352: return self._value_ ^ plain(other) if number(other) else NotImplemented
-    Any value_2;  SNK_ROOTS_IN(py::ctx(), this, other, value_2, (Any) snk_u);
+    Any value_2;
     if (_enum::number(other)) {
         SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 352);
         Any snk_u = py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_");
-                SNK_KEEP(snk_u);
+                SNK_ROOTS_IN(py::ctx(), snk_u);
         Any plain_1 = _enum::plain(other);  SNK_CHECK(352);
         Any tmp_1 = py::dyn::bit_xor(snk_u, plain_1);  SNK_CHECK(352);
-        value_2 = tmp_1;  SNK_KEEP(value_2);
-    } else {
+        value_2 = tmp_1;
+    } else {  SNK_ROOTS_IN(py::ctx(), this, other, value_2);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(352);
-        value_2 = tmp_2;  SNK_KEEP(value_2);
+        value_2 = tmp_2;
     }
     return value_2;
 }
@@ -1233,16 +1242,17 @@ SNK_SMALL Any IntEnum::snk_u_ZuZurxor_Zu(Any other)
     }
     SNK_LIB_FRAME(Any);
     // L355: return other ^ self._value_ if number(other) else NotImplemented
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1);
+    Any value_1;
     if (_enum::number(other)) {
         SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 355);
+                SNK_ROOTS_IN(py::ctx(), this, other);
         Any tmp_1 = py::dyn::bit_xor(other,
                 py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
                 SNK_CHECK(355);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
-    } else {
+        value_1 = tmp_1;
+    } else {  SNK_ROOTS_IN(py::ctx(), this, other, value_1);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(355);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
+        value_1 = tmp_2;
     }
     return value_1;
 }
@@ -1388,14 +1398,14 @@ SNK_SMALL Any IntEnum::to_bytes(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwd
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_to_bytes_1{"to_bytes"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L395: return self._value_.to_bytes(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 395);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_to_bytes_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(395);
@@ -1412,9 +1422,9 @@ Any StrEnum::_as_(Any value)
     Any args = py::dyn::unbound();
     // L403: args = value if isinstance(value, tuple) else (value,)
     bool tmp_1 = py::dyn::is_tuple_value(value);  SNK_CHECK(403);
+    args = tmp_1 ? value : py::box(std::tuple<Any>{value});
             SNK_ROOTS_IN(py::ctx(), this, value, args, (Int) tmp_2, (str) tmp_3, (Int) tmp_4,
-                    (Any) tmp_5, (Any) tmp_6, (str) tmp_7, (Any) tmp_8, (Any) tmp_9);
-    args = tmp_1 ? value : py::box(std::tuple<Any>{value});  SNK_KEEP(args);
+                    (Any) tmp_6, (str) tmp_7, (Any) tmp_8, (Any) tmp_9);
     // L404: if len(args) > 3:
     //           raise TypeError(f"too many arguments for str(): {args!r}")
     Int tmp_2 = py::dyn::len(args);  SNK_KEEP(tmp_2); SNK_CHECK(404);
@@ -1428,7 +1438,7 @@ Any StrEnum::_as_(Any value)
     //           raise TypeError(f"{args[0]!r} is not a string")
     Int tmp_4 = py::dyn::len(args);  SNK_KEEP(tmp_4); SNK_CHECK(406);
     if (tmp_4 == 1) {
-        Any tmp_5 = py::dyn::getitem(args, py::box(Int(0)));  SNK_KEEP(tmp_5); SNK_CHECK(406);
+        Any tmp_5 = py::dyn::getitem(args, py::box(Int(0)));  SNK_CHECK(406);
         if (!py::dyn::is_str(tmp_5)) {
             // L407: raise TypeError(f"{args[0]!r} is not a string")
             Any tmp_6 = py::dyn::getitem(args, py::box(Int(0)));  SNK_KEEP(tmp_6); SNK_CHECK(407);
@@ -1437,7 +1447,6 @@ Any StrEnum::_as_(Any value)
             SNK_RAISE(py::exception_with<TypeError>(py::box(py::format(tmp_7, " is not a string"))),
                     407);
         }
-                SNK_DROP(tmp_5);
     }
     // L408: return str(*args)
     Any tmp_8 = py::dyn::positional_of(args);  SNK_KEEP(tmp_8); SNK_CHECK(408);
@@ -1452,10 +1461,9 @@ Any StrEnum::_blank_(tuple_of<Any> _dyn_args)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_held_1{"_held_"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, (Any) args, (Any) made, (Any) tmp_1,
-                    (Any) tmp_2);
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
-    Any made = py::dyn::unbound();  SNK_KEEP(made);
+    Any args = py::box(_dyn_args);
+    Any made = py::dyn::unbound();
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, args, (Any) made, (Any) tmp_1, (Any) tmp_2);
     made = py::pickle::blank(py::box(py::type_of(this)));  SNK_KEEP(made);
     // L413: made._held_ = str(*args)
     Any tmp_1 = py::dyn::positional_of(args);  SNK_KEEP(tmp_1); SNK_CHECK(413);
@@ -1472,9 +1480,8 @@ SNK_SMALL Any StrEnum::_new_plain_(tuple_of<Any> _dyn_args)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_blank_1{"_blank_"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, (Any) args, (Any) tmp_1, (Any) tmp_2,
-                    (Any) tmp_3);
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, args, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L418: return cls._blank_(*args)
     Any tmp_1 = py::dyn::method_there(site_blank_1, py::box(py::type_of(this)));
             SNK_KEEP(tmp_1); SNK_CHECK(418);
@@ -1492,15 +1499,15 @@ SNK_SMALL Any StrEnum::_as_any_(Any value)
 
     // L423: return str(*value) if isinstance(value, tuple) else str(value)
     bool tmp_1 = py::dyn::is_tuple_value(value);  SNK_CHECK(423);
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), value, value_1, (Any) tmp_2, (Any) tmp_3);
-    if (tmp_1) {
+    Any value_1;
+    if (tmp_1) {  SNK_ROOTS_IN(py::ctx(), value, value_1, (Any) tmp_2, (Any) tmp_3);
         Any tmp_2 = py::dyn::positional_of(value);  SNK_KEEP(tmp_2); SNK_CHECK(423);
         Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_3); SNK_CHECK(423);
         Any tmp_4 = py::dyn::run(py::dyn::Op(49), "str/*", {tmp_2, tmp_3});  SNK_CHECK(423);
-        value_1 = tmp_4;  SNK_KEEP(value_1);
-    } else {
+        value_1 = tmp_4;
+    } else {  SNK_ROOTS_IN(py::ctx(), value);
         str tmp_5 = py::dyn::as_str(py::dyn::str_text(value));  SNK_CHECK(423);
-        value_1 = py::box(tmp_5);  SNK_KEEP(value_1);
+        value_1 = py::box(tmp_5);
     }
     return value_1;
 }
@@ -1537,17 +1544,18 @@ str StrEnum::format_(str spec)
 
     py::Unrooted unrooted_;
     // L434: return str(self) if spec == "" else format(self._value_, spec)
-    str value_1;  SNK_ROOTS_IN(py::ctx(), this, spec, value_1);
-    if (spec == "") {
+    str value_1;
+    if (spec == "") {  SNK_ROOTS_IN(py::ctx(), this);
         str _str_1 = str_();  SNK_CHECK(434);
-        value_1 = _str_1;  SNK_KEEP(value_1);
+        value_1 = _str_1;
     } else {
         SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 434);
+                SNK_ROOTS_IN(py::ctx(), this, spec, value_1);
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "format",
                 {py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"),
                 py::box(spec)});  SNK_CHECK(434);
         str tmp_2 = py::dyn::to_str(tmp_1);  SNK_CHECK(434);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
+        value_1 = tmp_2;
     }
     return value_1;
 }
@@ -1889,10 +1897,10 @@ SNK_SMALL Any StrEnum::snk_u_ZuZuradd_Zu(Any other)
         Any tmp_1 = py::dyn::add(other,
                 py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
                 SNK_CHECK(479);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        value_1 = tmp_1;
     } else {
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(479);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
+        value_1 = tmp_2;
     }
     return value_1;
 }
@@ -2020,14 +2028,14 @@ SNK_SMALL Any StrEnum::capitalize(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_k
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_capitalize_1{"capitalize"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L493: return self._value_.capitalize(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 493);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_capitalize_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(493);
@@ -2043,14 +2051,14 @@ SNK_SMALL Any StrEnum::casefold(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwd
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_casefold_1{"casefold"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L496: return self._value_.casefold(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 496);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_casefold_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(496);
@@ -2065,14 +2073,14 @@ SNK_SMALL Any StrEnum::center(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_center_1{"center"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L499: return self._value_.center(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 499);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_center_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(499);
@@ -2087,14 +2095,14 @@ SNK_SMALL Any StrEnum::count(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_count_1{"count"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L502: return self._value_.count(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 502);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_count_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(502);
@@ -2109,14 +2117,14 @@ SNK_SMALL Any StrEnum::encode(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_encode_1{"encode"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L505: return self._value_.encode(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 505);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_encode_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(505);
@@ -2131,14 +2139,14 @@ SNK_SMALL Any StrEnum::endswith(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwd
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_endswith_1{"endswith"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L508: return self._value_.endswith(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 508);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_endswith_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(508);
@@ -2153,14 +2161,14 @@ SNK_SMALL Any StrEnum::expandtabs(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_k
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_expandtabs_1{"expandtabs"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L511: return self._value_.expandtabs(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 511);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_expandtabs_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(511);
@@ -2176,14 +2184,14 @@ SNK_SMALL Any StrEnum::find(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_find_1{"find"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L514: return self._value_.find(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 514);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_find_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(514);
@@ -2198,14 +2206,14 @@ SNK_SMALL Any StrEnum::format(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_format_1{"format"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L517: return self._value_.format(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 517);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_format_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(517);
@@ -2220,14 +2228,14 @@ SNK_SMALL Any StrEnum::format_map(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_k
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_format_map_1{"format_map"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L520: return self._value_.format_map(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 520);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_format_map_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(520);
@@ -2243,14 +2251,14 @@ SNK_SMALL Any StrEnum::index(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_index_1{"index"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L523: return self._value_.index(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 523);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_index_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(523);
@@ -2265,14 +2273,14 @@ SNK_SMALL Any StrEnum::isalnum(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_isalnum_1{"isalnum"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L526: return self._value_.isalnum(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 526);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_isalnum_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(526);
@@ -2287,14 +2295,14 @@ SNK_SMALL Any StrEnum::isalpha(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_isalpha_1{"isalpha"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L529: return self._value_.isalpha(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 529);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_isalpha_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(529);
@@ -2309,14 +2317,14 @@ SNK_SMALL Any StrEnum::isascii_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwd
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_isascii_1{"isascii"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L532: return self._value_.isascii(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 532);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_isascii_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(532);
@@ -2331,14 +2339,14 @@ SNK_SMALL Any StrEnum::isdecimal(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kw
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_isdecimal_1{"isdecimal"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L535: return self._value_.isdecimal(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 535);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_isdecimal_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(535);
@@ -2353,14 +2361,14 @@ SNK_SMALL Any StrEnum::isdigit(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_isdigit_1{"isdigit"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L538: return self._value_.isdigit(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 538);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_isdigit_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(538);
@@ -2375,14 +2383,14 @@ SNK_SMALL Any StrEnum::isidentifier(tuple_of<Any> _dyn_args, dict<str, Any> _dyn
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_isidentifier_1{"isidentifier"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L541: return self._value_.isidentifier(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 541);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_isidentifier_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(541);
@@ -2398,14 +2406,14 @@ SNK_SMALL Any StrEnum::islower(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_islower_1{"islower"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L544: return self._value_.islower(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 544);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_islower_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(544);
@@ -2420,14 +2428,14 @@ SNK_SMALL Any StrEnum::isnumeric(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kw
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_isnumeric_1{"isnumeric"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L547: return self._value_.isnumeric(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 547);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_isnumeric_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(547);
@@ -2442,14 +2450,14 @@ SNK_SMALL Any StrEnum::isprintable(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_isprintable_1{"isprintable"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L550: return self._value_.isprintable(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 550);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_isprintable_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(550);
@@ -2465,14 +2473,14 @@ SNK_SMALL Any StrEnum::isspace(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_isspace_1{"isspace"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L553: return self._value_.isspace(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 553);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_isspace_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(553);
@@ -2487,14 +2495,14 @@ SNK_SMALL Any StrEnum::istitle(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_istitle_1{"istitle"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L556: return self._value_.istitle(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 556);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_istitle_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(556);
@@ -2509,14 +2517,14 @@ SNK_SMALL Any StrEnum::isupper(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_isupper_1{"isupper"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L559: return self._value_.isupper(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 559);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_isupper_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(559);
@@ -2531,14 +2539,14 @@ SNK_SMALL Any StrEnum::join(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_join_1{"join"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L562: return self._value_.join(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 562);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_join_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(562);
@@ -2553,14 +2561,14 @@ SNK_SMALL Any StrEnum::ljust(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_ljust_1{"ljust"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L565: return self._value_.ljust(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 565);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_ljust_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(565);
@@ -2575,14 +2583,14 @@ SNK_SMALL Any StrEnum::lower(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_lower_1{"lower"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L568: return self._value_.lower(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 568);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_lower_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(568);
@@ -2597,14 +2605,14 @@ SNK_SMALL Any StrEnum::lstrip(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_lstrip_1{"lstrip"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L571: return self._value_.lstrip(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 571);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_lstrip_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(571);
@@ -2619,14 +2627,14 @@ SNK_SMALL Any StrEnum::partition(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kw
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_partition_1{"partition"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L574: return self._value_.partition(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 574);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_partition_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(574);
@@ -2641,14 +2649,14 @@ SNK_SMALL Any StrEnum::removeprefix(tuple_of<Any> _dyn_args, dict<str, Any> _dyn
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_removeprefix_1{"removeprefix"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L577: return self._value_.removeprefix(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 577);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_removeprefix_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(577);
@@ -2664,14 +2672,14 @@ SNK_SMALL Any StrEnum::removesuffix(tuple_of<Any> _dyn_args, dict<str, Any> _dyn
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_removesuffix_1{"removesuffix"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L580: return self._value_.removesuffix(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 580);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_removesuffix_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(580);
@@ -2687,14 +2695,14 @@ SNK_SMALL Any StrEnum::replace(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_replace_1{"replace"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L583: return self._value_.replace(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 583);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_replace_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(583);
@@ -2709,14 +2717,14 @@ SNK_SMALL Any StrEnum::rfind(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_rfind_1{"rfind"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L586: return self._value_.rfind(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 586);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_rfind_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(586);
@@ -2731,14 +2739,14 @@ SNK_SMALL Any StrEnum::rindex(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_rindex_1{"rindex"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L589: return self._value_.rindex(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 589);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_rindex_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(589);
@@ -2753,14 +2761,14 @@ SNK_SMALL Any StrEnum::rjust(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_rjust_1{"rjust"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L592: return self._value_.rjust(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 592);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_rjust_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(592);
@@ -2775,14 +2783,14 @@ SNK_SMALL Any StrEnum::rpartition(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_k
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_rpartition_1{"rpartition"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L595: return self._value_.rpartition(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 595);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_rpartition_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(595);
@@ -2798,14 +2806,14 @@ SNK_SMALL Any StrEnum::rsplit(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_rsplit_1{"rsplit"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L598: return self._value_.rsplit(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 598);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_rsplit_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(598);
@@ -2820,14 +2828,14 @@ SNK_SMALL Any StrEnum::rstrip(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_rstrip_1{"rstrip"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L601: return self._value_.rstrip(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 601);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_rstrip_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(601);
@@ -2842,14 +2850,14 @@ SNK_SMALL Any StrEnum::split(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_split_1{"split"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L604: return self._value_.split(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 604);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_split_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(604);
@@ -2864,14 +2872,14 @@ SNK_SMALL Any StrEnum::splitlines(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_k
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_splitlines_1{"splitlines"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L607: return self._value_.splitlines(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 607);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_splitlines_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(607);
@@ -2887,14 +2895,14 @@ SNK_SMALL Any StrEnum::startswith(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_k
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_startswith_1{"startswith"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L610: return self._value_.startswith(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 610);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_startswith_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(610);
@@ -2910,14 +2918,14 @@ SNK_SMALL Any StrEnum::strip(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_strip_1{"strip"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L613: return self._value_.strip(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 613);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_strip_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(613);
@@ -2932,14 +2940,14 @@ SNK_SMALL Any StrEnum::swapcase(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwd
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_swapcase_1{"swapcase"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L616: return self._value_.swapcase(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 616);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_swapcase_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(616);
@@ -2954,14 +2962,14 @@ SNK_SMALL Any StrEnum::title(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_title_1{"title"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L619: return self._value_.title(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 619);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_title_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(619);
@@ -2976,14 +2984,14 @@ SNK_SMALL Any StrEnum::translate(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kw
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_translate_1{"translate"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L622: return self._value_.translate(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 622);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_translate_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(622);
@@ -2998,14 +3006,14 @@ SNK_SMALL Any StrEnum::upper(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_upper_1{"upper"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L625: return self._value_.upper(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 625);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_upper_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(625);
@@ -3020,14 +3028,14 @@ SNK_SMALL Any StrEnum::zfill(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_zfill_1{"zfill"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
-                    (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
     // L628: return self._value_.zfill(*args, **kwds)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 628);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::method_there(site_zfill_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(628);
@@ -3061,9 +3069,8 @@ void Enum::init_(Any member_name_, Any member_value_)
                 17);
     }
     py::set_field(this, &Enum::_name_, &Enum::fields_set_, 0) = py::stored<Any>(this, member_name_);
-            SNK_DROP(member_name_);
     py::set_field(this, &Enum::_value_, &Enum::fields_set_, 1) =
-            py::stored<Any>(this, member_value_);  SNK_DROP(member_value_);
+            py::stored<Any>(this, member_value_);
     py::set_field(this, &Enum::_sort_order_, &Enum::fields_set_, 2) =
             py::stored<Any>(this, py::box(Int(0)));
 }
@@ -3282,9 +3289,9 @@ Any Enum::_as_(Any value)
 // L84: def _blank_(cls, *args):
 Any Enum::_blank_(tuple_of<Any> _dyn_args)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, _dyn_args, (Any) args);
+    SNK_LIB_FRAME(Any);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);  SNK_ROOTS_IN(py::ctx(), this, _dyn_args, args);
     // L86: if args:
     //          raise TypeError(
     //              "object.__new__() takes exactly one argument (the type to instantiate)"
@@ -3305,9 +3312,9 @@ Any Enum::_blank_(tuple_of<Any> _dyn_args)
 // L93: def _new_plain_(cls, *args):
 Any Enum::_new_plain_(tuple_of<Any> _dyn_args)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this);
+    SNK_LIB_FRAME(Any);
 
-    Any args = py::box(_dyn_args);
+    Any args = py::box(_dyn_args);  SNK_ROOTS_IN(py::ctx(), this);
     // L94: return cls._blank_()
     Any _blank_1 = _blank_(tuple_of<Any>());  SNK_CHECK(94);
     return _blank_1;
@@ -3338,10 +3345,10 @@ Any Enum::_made_(Any name, Any value, Any new_, Any init)
     Any member = py::dyn::unbound();
     // L102: args = value if isinstance(value, tuple) else (value,)
     bool tmp_1 = py::dyn::is_tuple_value(value);  SNK_CHECK(102);
+    args = tmp_1 ? value : py::box(std::tuple<Any>{value});
             SNK_ROOTS_IN(py::ctx(), this, name, value, new_, init, args, member, (Any) tmp_2,
                     (Any) tmp_3, (Any) tmp_4, (Any) tmp_11, (Any) tmp_14, (str) tmp_15,
                     (str) tmp_16, (Any) tmp_17);
-    args = tmp_1 ? value : py::box(std::tuple<Any>{value});  SNK_KEEP(args);
     // L103: member = new(*args)
     Any tmp_2 = py::dyn::positional_of(args);  SNK_KEEP(tmp_2); SNK_CHECK(103);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_3); SNK_CHECK(103);
@@ -3487,8 +3494,8 @@ Any Enum::_checked_(Any value)
 Any Enum::_items_(Any values, Any n)
 {
     SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), values, n, (Int) tmp_1, (str) tmp_3, (Int) tmp_4, (str) value_1,
-            (Int) tmp_5, (str) tmp_7);
+    SNK_ROOTS_IN(py::ctx(), values, n, (Int) tmp_1, (str) tmp_3, (Int) tmp_4, (Int) tmp_5,
+            (str) tmp_7);
 
     values = py::dyn::run(py::dyn::Op(49), "list", {values});  SNK_KEEP(values); SNK_CHECK(128);
     // L129: if len(values) < n:
@@ -3505,7 +3512,7 @@ Any Enum::_items_(Any values, Any n)
         Int tmp_4 = py::dyn::len(values);  SNK_KEEP(tmp_4); SNK_CHECK(131);
         str value_1 = py::format("not enough values to unpack (expected ",
                 py::line_arg(tmp_3), ", got ",
-                py::line_arg(tmp_4), ")");  SNK_KEEP(value_1); SNK_DROP(tmp_3); SNK_CHECK(130);
+                py::line_arg(tmp_4), ")");  SNK_CHECK(130);
         SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 130);
     }
     // L133: if len(values) > n:
@@ -3538,8 +3545,8 @@ Any Enum::_missed_(Any value)
     Any error = py::dyn::unbound();
     Any found = py::dyn::unbound();
     Any wrong = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, value, error, found, wrong, (str) tmp_1, (Any) tmp_2,
-                    (str) tmp_3, (Any) tmp_6, (str) tmp_7, (str) tmp_8);
+            SNK_ROOTS_IN(py::ctx(), this, value, (Any) error, found, (Any) wrong, (str) tmp_1,
+                    (Any) tmp_2, (str) tmp_3, (Any) tmp_6, (str) tmp_7, (str) tmp_8);
     // L144: error = ValueError(f"{value!r} is not a valid {cls.__qualname__}")
     str tmp_1 = py::dyn::as_str(py::dyn::repr_text(value));  SNK_KEEP(tmp_1); SNK_CHECK(144);
     Any tmp_2 = py::dyn::getattr(site_qualname_1, py::box(py::type_of(this)));
@@ -3599,7 +3606,7 @@ Any Enum::_is_member_(Any found)
     // L162: return isinstance(found, cls)
     bool tmp_1 =
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance",
-            {found, py::box(py::type_of(this))}));  SNK_DROP(found); SNK_CHECK(162);
+            {found, py::box(py::type_of(this))}));  SNK_CHECK(162);
     return py::box(tmp_1);
 }
 
@@ -3619,7 +3626,7 @@ void Enum::_in_order_(Any members, Any order)
     static constinit const py::dyn::Site site_name_1{"_name_"};
     static constinit const py::dyn::Site site_sort_order_1{"_sort_order_"};
     Any names = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), members, order, names, (str) tmp_1, (list<Any>) comp,
+            SNK_ROOTS_IN(py::ctx(), members, order, (Any) names, (str) tmp_1, (list<Any>) comp,
                     (Any) item174_23, (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held,
                     (Any) tmp_5, (list<Any>) comp_2, (Any) n_2, (py::dyn::Loop) loop_2,
                     (str) tmp_11, (str) tmp_12);
@@ -3744,39 +3751,7 @@ Any own(Any x)
         }
         and_1 = !or_1;
     }
-            SNK_DROP(x);
     return py::box(and_1);
-}
-
-// L189: def plain(v):
-// An IntEnum's or a StrEnum's member as the int or the str it is, another value as it is.
-SNK_SMALL Any plain(Any v)
-{
-    // The quick way, which leaves for the body below where a value is not what it takes.
-    while (true) {
-        if (py::dyn::is_a<IntEnum>(v))
-            break;
-        if (py::dyn::is_a<StrEnum>(v))
-            break;
-        return v;
-    }
-    SNK_LIB_FRAME(Any);
-    static constinit const py::dyn::Site site_value_1{"_value_"};
-    // L191: return v._value_ if isinstance(v, (IntEnum, StrEnum)) else v
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), v);
-    if (py::any_is_object<IntEnum>(v) || py::any_is_object<StrEnum>(v)) {
-        Any tmp_1 = py::dyn::getattr(site_value_1, v);  SNK_CHECK(191);
-        value_1 = tmp_1;
-    } else {
-        value_1 = v;
-    }
-    return value_1;
-}
-
-// L194: def number(v) -> bool:
-SNK_SMALL bool number(Any v)
-{
-    return py::any_is_object<IntEnum>(v) || py::dyn::is_int(v) || py::any_is_float(v);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

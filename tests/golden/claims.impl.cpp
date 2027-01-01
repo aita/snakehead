@@ -171,8 +171,8 @@ Int count_safe(dict<str, Int> d, list<str> keys)
 {
     SNK_DEF("count_safe", 90, Int);
 
-    Int found = 0;  SNK_ROOTS(d, keys, found, (str) k);
-    for (str k : keys) {  SNK_KEEP(k); SNK_GC_POLL(92);
+    Int found = 0;  SNK_ROOTS(d, keys, found);
+    for (str k : keys) {  SNK_GC_WITH(k); SNK_POLL(92);
         bool missed = false;
         SNK_TRY {
             // L94: found += d[k]
@@ -209,12 +209,11 @@ Int at(list<Int> xs, Int i)
 void main()
 {
     SNK_DEF("main", 108, void);
-    SNK_ROOTS((py::stack<Body>) body_obj, (py::stack<Rock>) rock_obj, (Body*) b, (Int) at_1,
-            (Rock*) r, (list<Int>) xs);
 
-    py::stack<Body> body_obj;  SNK_KEEP(body_obj);
-    py::stack<Rock> rock_obj;  SNK_KEEP(rock_obj);
-    Body* b = py::init(body_obj.make(), Vec{0.0, 0.0}, Vec{1.5, -0.5});  SNK_KEEP(b); SNK_GC();
+    py::stack<Body> body_obj;
+    py::stack<Rock> rock_obj;
+            SNK_ROOTS(body_obj, (py::stack<Rock>) rock_obj, (Int) at_1, (list<Int>) xs);
+    Body* b = py::init(body_obj.make(), Vec{0.0, 0.0}, Vec{1.5, -0.5});  SNK_GC();
     for (std::int64_t _ = 0; _ < 4; ) {  SNK_POLL(110);
         const std::int64_t _end_1 = py::range_block_end(_, 4, 1);
         for (; _ < _end_1; _++) {
@@ -238,12 +237,12 @@ void main()
     // L117: print(at([1, 2], 3), at([1, 2], 2))
     Int at_1 = claims::at(list<Int>{1, 2}, 3);  SNK_KEEP(at_1); SNK_CHECK(117);
     Int at_2 = claims::at(list<Int>{1, 2}, 2);  SNK_CHECK(117);
-    py::print(at_1, at_2);  SNK_CHECK_GC(117);
-    Rock* r = py::init(rock_obj.make(), Vec{1.0, 1.0}, Vec{-2.0, 0.5});  SNK_KEEP(r); SNK_GC();
+    py::print(at_1, at_2);  SNK_CHECK_GC(117); SNK_KEEP(rock_obj);
+    Rock* r = py::init(rock_obj.make(), Vec{1.0, 1.0}, Vec{-2.0, 0.5});  SNK_GC();
     // L119: print(r.label(), r.speed(), b.label())
     str snk_u = r->label();
-    double snk_u_1 = r->speed();  SNK_DROP(r);
-    str label_1 = b->label();  SNK_DROP(b);
+    double snk_u_1 = r->speed();
+    str label_1 = b->label();
     py::print(snk_u, snk_u_1, label_1);  SNK_CHECK_GC(119);
     list<Int> xs{1, 2, 3};  SNK_KEEP(xs);
     // L121: print(peak(xs, 3))

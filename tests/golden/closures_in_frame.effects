@@ -1,0 +1,43 @@
+Node.__init__: noraise; noalloc
+chain: noraise; may allocate: line 16 allocates a Node object (it escapes: passed to Node(), which keeps it at line 16)
+total: noraise; may allocate: line 23 makes an int that has no range (`t` has no range), which may be a big int, which allocates
+each: noraise; may allocate: line 30 calls a function value, which may do anything
+mapped: noraise; may allocate: line 34 allocates a list
+keep: noraise; may allocate: line 43 appends to a list, which can allocate
+keep_far: noraise; may allocate: line 49 calls keep, which appends to a list, which can allocate (line 43)
+twice: noraise; may allocate: line 55 calls a function value, which may do anything
+lent: noraise; may allocate: line 60 calls chain, which allocates a Node object (it escapes: passed to Node(), which keeps it at line 16) (line 16)
+returned: noraise; may allocate: line 75 calls chain, which allocates a Node object (it escapes: passed to Node(), which keeps it at line 16) (line 16)
+given_far: noraise; may allocate: line 82 calls chain, which allocates a Node object (it escapes: passed to Node(), which keeps it at line 16) (line 16)
+in_a_loop: noraise; may allocate: line 87 allocates a list
+in_a_while: noraise; may allocate: line 106 makes a function value, which allocates
+grown: noraise; may allocate: line 117 makes a function value, which allocates
+added: noraise; may allocate: line 124 makes a function value, which allocates
+counted: noraise; may allocate: line 130 makes a function value, which allocates
+yielding: noraise; may allocate: line 138 is a generator, whose call allocates its frame
+nested: noraise; may allocate: line 146 calls a function value, which may do anything
+Holder.__init__: noraise; may allocate: line 154 makes a function value, which allocates
+Holder.sums: noraise; may allocate: line 157 makes a function value, which allocates
+Holder.hold: noraise; may allocate: line 160 makes a function value, which allocates
+test_all: noraise; may allocate: line 165 allocates a list
+$init: noraise; may allocate: line 39 allocates a list
+$start: noraise; may allocate: line 164 calls $init, which allocates a list (line 39)
+lambda (line 35): noraise; may allocate: line 35 calls a function value, which may do anything
+add (line 62): noraise; may allocate: line 63 calls chain, which allocates a Node object (it escapes: passed to Node(), which keeps it at line 16) (line 16)
+more (line 68): noraise; may allocate: line 69 calls a function value, which may do anything
+lambda (line 76): noraise; may allocate: line 76 calls total, which makes an int that has no range (`t` has no range), which may be a big int, which allocates (line 23)
+lambda (line 83): noraise; may allocate: line 83 calls total, which makes an int that has no range (`t` has no range), which may be a big int, which allocates (line 23)
+f (line 92): noraise; may allocate: line 93 calls total, which makes an int that has no range (`t` has no range), which may be a big int, which allocates (line 23)
+lambda (line 98): noraise; may allocate: line 98 calls a function value, which may do anything
+lambda (line 100): noraise; may allocate: line 100 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+lambda (line 106): noraise; noalloc
+lambda (line 110): noraise; may allocate: line 110 makes an int that has no range (`m` is shared with a closure that assigns it), which may be a big int, which allocates
+lambda (line 117): noraise; noalloc
+lambda (line 124): noraise; may allocate: line 124 calls a function value, which may do anything
+see (line 130): noraise; may allocate: line 132 makes an int that has no range (`n` is shared with a closure that assigns it), which may be a big int, which allocates
+lambda (line 139): noraise; may allocate: line 139 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+lambda (line 148): noraise; may allocate: line 148 calls a function value, which may do anything
+lambda (line 171): noraise; noalloc
+lambda (line 154): noraise; noalloc
+lambda (line 157): noraise; may allocate: line 157 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+lambda (line 160): noraise; may allocate: line 160 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates

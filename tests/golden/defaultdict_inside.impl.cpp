@@ -42,17 +42,16 @@ void snk_h_top()
 
     defaultdict_inside::seen = py::stored_global<list<::snk::collections::defaultdict<str, Int>*>>(
             list<::snk::collections::defaultdict<str, Int>*>::to_fill());
-            SNK_ROOTS((::snk::collections::defaultdict<str, Int>*) defaultdict_1, (Int) _getitem_1,
-                    (Int) _getitem_2, (Int) _getitem_3,
+            SNK_ROOTS((Int) _getitem_1, (Int) _getitem_2, (Int) _getitem_3,
                     (::snk::collections::defaultdict<str, Int>*) object15_0);
     // L12: d: defaultdict[str, int] = defaultdict(factory)
 
     ::snk::collections::defaultdict<str, Int>* defaultdict_1 =
             py::init_rooted(py::make<::snk::collections::defaultdict<str, Int>>(),
             defaultdict_inside::factory, nullptr, Optional<dict<str, Int>>{py::nothing},
-            "<function>");  SNK_KEEP(defaultdict_1); SNK_CHECK_GC(12);
+            "<function>");  SNK_CHECK(12);
     defaultdict_inside::d = py::stored_global<::snk::collections::defaultdict<str, Int>*>(
-            defaultdict_1);  SNK_DROP(defaultdict_1); SNK_CHECK(12);
+            defaultdict_1);  SNK_CHECK(12);
     defaultdict_inside::seen.append(defaultdict_inside::d);
     // L14: print(d["k"], d["other"], d["k"], dict(d))
     Int _getitem_1 = defaultdict_inside::d->snk_u_ZuZugetitem_Zu("k");

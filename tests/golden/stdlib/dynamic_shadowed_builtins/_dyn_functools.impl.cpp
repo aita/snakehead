@@ -165,7 +165,7 @@ Any update_wrapper(Any wrapper, Any wrapped, Any assigned, Any updated)
             py::dyn::callmethod(site_update_2, tmp_10, {tmp_12});  SNK_DROP(tmp_10); SNK_CHECK(271);
         }
     }
-            SNK_KEEP(_dyn_attr_267_4); SNK_CHECK(267);
+            SNK_CHECK(267);
     return wrapper;
 }
 
@@ -195,7 +195,7 @@ void _copy_attributes(Any wrapper, Any wrapped)
             py::dyn::run(py::dyn::Op(49), "setattr", {wrapper, name, tmp_1});
                     SNK_DROP(tmp_1); SNK_CHECK(280);
         }
-                SNK_KEEP(_dyn_name_279_8); SNK_CHECK(279);
+                SNK_CHECK(279);
     }
 }
 
@@ -232,7 +232,7 @@ Any wraps(Any wrapped, Any assigned, Any updated)
 // ../../stdlib/_dyn_functools.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), (Any) tmp_1);
 
     ::snk::_dyn_docs::snk_h_init();  SNK_CHECK(16);
     _dyn_functools::_missing = py::stored_global<Any>(py::dyn::unbound());
@@ -248,10 +248,8 @@ void snk_h_top()
             py::stored_global<Any>(_dyn_functools::_missing);
 
     // L38: _kwd_mark = (object(),)
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "object", {});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(38);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_CHECK(38);
     _dyn_functools::_kwd_mark = py::stored_global<Any>(py::box(std::tuple<Any>{tmp_2}));
-            SNK_DROP(tmp_2);
 
     _dyn_functools::ASSIGNED_ = py::stored_global<Any>(
             py::box(std::tuple<Any, Any, Any>{py::box(str("__name__")),

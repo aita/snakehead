@@ -27,18 +27,17 @@ constexpr const char* snk_file_ = "std_posixpath.py";
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (str) p_item_1, (str) snk_u, (str) p_2,
-            (std::pair<str, str>) split_1, (str) p_3, (std::pair<str, str>) splitext_1, (str) p_4,
+    SNK_ROOTS((py::shadow::ErasedWide) held, (str) snk_u, (str) p_2, (std::pair<str, str>) split_1,
+            (str) p_3, (std::pair<str, str>) splitext_1, (str) p_4,
             (std::tuple<str, str, str>) snk_u_1, (str) p_5, (str) p_6, (str) snk_u_2, (str) p_7,
             (str) snk_u_3, (str) p_8, (str) snk_u_4, (str) p_10, (py::shadow::ErasedWide) held_2,
-            (str) p_item_2, (py::shadow::ErasedWide) held_3, (str) q_item_1, (str) p_11, (str) q_1,
-            (str) snk_u_7, (str) p_12, (str) q_2, (str) snk_u_8, (str) q_3, (str) p_13,
-            (str) snk_u_9, (str) p_14, (py::shadow::ErasedWide) held_4, (list<str>) paths_item_1,
-            (list<str>) paths_1, (str) snk_u_10, (list<str>) paths_2,
-            (py::shadow::ErasedWide) held_5, (list<str>) bad_item_1, (list<str>) bad_1,
+            (py::shadow::ErasedWide) held_3, (str) p_11, (str) q_1, (str) snk_u_7, (str) p_12,
+            (str) q_2, (str) snk_u_8, (str) q_3, (str) p_13, (str) snk_u_9, (str) p_14,
+            (py::shadow::ErasedWide) held_4, (list<str>) paths_1, (str) snk_u_10,
+            (list<str>) paths_2, (py::shadow::ErasedWide) held_5, (list<str>) bad_1,
             (str) commonprefix_2);
 
-    ::snk::posixpath::snk_h_init();  SNK_CHECK_GC(2);
+    ::snk::posixpath::snk_h_init();  SNK_CHECK(2);
 
     std_posixpath::PATHS = py::stored_global<list<str>>([] {
         static constexpr py::TextRow snk_rows_[] = {
@@ -78,7 +77,7 @@ void snk_h_top()
     }());
     {
         auto&& held = std_posixpath::PATHS;  SNK_KEEP(held);
-        for (str p_item_1 : held) {  SNK_KEEP(p_item_1); SNK_GC();
+        for (str p_item_1 : held) {  SNK_GC_WITH(p_item_1);
             std_posixpath::p = p_item_1;  SNK_POLL(8);
             std_posixpath::snk_h_set_p = true;
             // L9: print(repr(p), posixpath.split(p), posixpath.splitext(p), posixpath.splitroot(p),
@@ -137,12 +136,12 @@ void snk_h_top()
     }
     {
         auto&& held_2 = std_posixpath::PATHS.slice(0, 12);  SNK_KEEP(held_2); SNK_GC();
-        for (str p_item_2 : held_2) {  SNK_KEEP(p_item_2); SNK_GC();
+        for (str p_item_2 : held_2) {  SNK_GC_WITH(p_item_2);
             std_posixpath::p = p_item_2;  SNK_POLL(12);
             std_posixpath::snk_h_set_p = true;
             {
                 auto&& held_3 = list<str>{"", "x", "/x", "x/"};  SNK_KEEP(held_3);
-                for (str q_item_1 : held_3) {  SNK_KEEP(q_item_1); SNK_GC();
+                for (str q_item_1 : held_3) {  SNK_GC_WITH(q_item_1);
                     std_posixpath::q = q_item_1;  SNK_POLL(13);
                     std_posixpath::snk_h_set_q = true;
                     // L14: print(repr(join(p, q)), repr(posixpath.join(p, q, "y")), repr(join(q,
@@ -195,7 +194,7 @@ void snk_h_top()
                 list<str>{"a/b", "a/b/c"}, list<str>{"a", "b"}, list<str>{"/a", "/a/"},
                 list<str>{"./a/b", "a/c"}, list<str>{"//a/b", "/a"}, list<str>{"abc", "abd"},
                 list<str>{"", ""}};  SNK_KEEP(held_4);
-        for (list<str> paths_item_1 : held_4) {  SNK_KEEP(paths_item_1); SNK_GC();
+        for (list<str> paths_item_1 : held_4) {  SNK_GC_WITH(paths_item_1);
             std_posixpath::paths = paths_item_1;  SNK_POLL(15);
             std_posixpath::snk_h_set_paths = true;
             // L17: print(repr(posixpath.commonpath(paths)), repr(posixpath.commonprefix(paths)))
@@ -213,7 +212,7 @@ void snk_h_top()
     {
         auto&& held_5 = list<list<str>>{list<str>{"/a", "a"}, list<str>::to_fill()};
                 SNK_KEEP(held_5);
-        for (list<str> bad_item_1 : held_5) {  SNK_KEEP(bad_item_1); SNK_GC();
+        for (list<str> bad_item_1 : held_5) {  SNK_GC_WITH(bad_item_1);
             std_posixpath::bad = bad_item_1;  SNK_POLL(18);
             std_posixpath::snk_h_set_bad = true;
             SNK_TRY {

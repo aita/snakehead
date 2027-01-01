@@ -40,11 +40,11 @@ SNK_SMALL void nothing()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<A>) a_obj, (py::stack<A>) a_obj_1, (Any) shorter_value,
-            (Any) shorter_value_2, (Any) shorter_value_3, (Any) shorter_value_4, (str) tmp_1);
 
-    py::stack<A> a_obj;  SNK_KEEP(a_obj);
-    py::stack<A> a_obj_1;  SNK_KEEP(a_obj_1);
+    py::stack<A> a_obj;
+    py::stack<A> a_obj_1;
+            SNK_ROOTS(a_obj, (py::stack<A>) a_obj_1, (Any) shorter_value, (Any) shorter_value_2,
+                    (Any) shorter_value_3, (Any) shorter_value_4);
     // L11: print(A().hook(), nothing())
     a_obj.make()->hook();  SNK_GC();
     Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
@@ -53,6 +53,7 @@ void snk_h_top()
     py::print_in_turn(shorter_value, shorter_value_2);
             SNK_DROP(shorter_value_2, shorter_value); SNK_CHECK_GC(11);
     SNK_TRY {
+                SNK_KEEP(a_obj_1);
         // L13: print(A().value(), todo())
         a_obj_1.make()->value();  SNK_GC();
         Any shorter_value_3 = Any();  SNK_KEEP(shorter_value_3); SNK_GC();
@@ -62,8 +63,8 @@ void snk_h_top()
                 SNK_DROP(shorter_value_3, shorter_value_4); SNK_CHECK_GC(13);
     } SNK_EXCEPT(Exception, e) {
         // L15: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(15);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(15); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(15);
     } SNK_END_TRY
 }
 

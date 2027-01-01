@@ -11,18 +11,26 @@
 
 open Hir
 
-module S = Set.Make (Int)
+module S = Id_set
 
 (* The paths reaching a point: for each valuation of the match flags known on them (flag
    variable id -> value, sorted), the locals assigned on all of them. [] when the point is
    unreachable (after return, raise, break...). *)
 type state = (S.t * (int * bool) list) list
 
-let normalise (st : state) : state =
-  let keys = List.sort_uniq compare (List.map snd st) in
-  List.map (fun k ->
-      let sets = List.filter_map (fun (s, k') -> if k' = k then Some s else None) st in
-      (List.fold_left S.inter (List.hd sets) (List.tl sets), k)) keys
+let normalise (st : state) : state = match st with
+  | [] | [ _ ] -> st
+  | (s, []) :: rest when List.for_all (function (_, []) -> true | _ -> false) rest -> [ (List.fold_left (fun a (b, _) -> if a == b then a else S.inter a b) s rest, []) ]
+  | _ ->
+    (* (a function of many matches has thousands) *)
+    let rec order a b = match a, b with
+      | [], [] -> 0 | [], _ -> -1 | _, [] -> 1
+      | (v, x) :: a', (w, y) :: b' -> if a == b then 0 else if v <> w then Int.compare v w else if x <> y then (if x then 1 else -1) else order a' b' in
+    let rec merged = function
+      | (s, k) :: (s', k') :: rest when order k k' = 0 -> merged (((if s == s' then s else S.inter s s'), k) :: rest)
+      | x :: rest -> x :: merged rest
+      | [] -> [] in
+    merged (List.stable_sort (fun (_, k) (_, k') -> order k k') st)
 
 let join (a : state) (b : state) = normalise (a @ b)
 

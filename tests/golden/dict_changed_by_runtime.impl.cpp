@@ -430,13 +430,13 @@ void by_text(dict<Int, str> d, Writer* w)
 {
     SNK_DEF("by_text", 116, void);
 
-    Int t = 0;
-    for (Int k : d) {  SNK_GC_WITH(d, w, t); SNK_POLL(118);
+    Int t = 0;  SNK_ROOTS(d, w, t);
+    for (Int k : d) {  SNK_GC_POLL(118);
         // L119: t += len(str(w))
         str _str_1 = w->str_();  SNK_CHECK(119);
-        t += py::len(_str_1);
+        t += py::len(_str_1);  SNK_KEEP(t);
     }
-            SNK_CHECK(118);
+            SNK_DROP(d, w); SNK_CHECK(118);
     py::print("after text", t);  SNK_CHECK_GC(120);
 }
 
@@ -689,7 +689,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dict_changed_by_runtime::main();  SNK_CHECK_GC(244);
+    dict_changed_by_runtime::main();  SNK_CHECK(244);
 }
 
 // The module's initialisation (dict_changed_by_runtime.py's top): it runs once, at the first import

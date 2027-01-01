@@ -94,18 +94,18 @@ void snk_h_top()
             (::snk::http::cookies::Morsel*) own_11_ZuZugetitem_ZuZuBaseCookie_10, (Any) _getitem_2,
             (str) tmp_1, (::snk::http::cookies::Morsel*) own_11_ZuZugetitem_ZuZuBaseCookie_11,
             (str) tmp_2, (::snk::http::cookies::Morsel*) own_11_ZuZugetitem_ZuZuBaseCookie_12,
-            (str) OutputString_1, (str) js_output_1, (py::shadow::ErasedWide) held, (str) t_item_1,
-            (str) t_1, (str) held29, (str) held29_2, (list<Any>) comp,
+            (str) OutputString_1, (str) js_output_1, (py::shadow::ErasedWide) held, (str) t_1,
+            (str) held29, (str) held29_2, (list<Any>) comp,
             (list<::snk::http::cookies::Morsel*>) values_1, (::snk::http::cookies::Morsel*) m,
-            (str) OutputString_2, (Any) held29_3, (str) print_arg0, (Any) tmp_3,
+            (Any) held29_3, (str) print_arg0, (Any) tmp_3,
             (::snk::http::cookies::BaseCookie*) basecookie_1,
             (::snk::http::cookies::BaseCookie*) print_arg0_2, (str) print_arg1,
             (::snk::http::cookies::Morsel*) own_11_ZuZugetitem_ZuZuBaseCookie_13, (Any) print_arg2,
             (::snk::http::cookies::Morsel*) morsel_1, (::snk::http::cookies::Morsel*) copy_1,
             (str) print_text3, (Any) held39_2, (Any) held39_3, (Any) tmp_4, (Any) tmp_5,
-            (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (py::shadow::ErasedWide) held_2, (Any) f_item_1);
+            (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (py::shadow::ErasedWide) held_2);
 
-    ::snk::http::snk_h_init();  SNK_GC();
+    ::snk::http::snk_h_init();
     ::snk::http::cookies::snk_h_init();  SNK_CHECK(3);
     ::snk::_dyn_enums_http::snk_h_init();  SNK_CHECK(3);
 
@@ -244,7 +244,7 @@ void snk_h_top()
     }());
     {
         auto&& held = std_http_cookies::texts;  SNK_KEEP(held);
-        for (str t_item_1 : held) {  SNK_KEEP(t_item_1); SNK_GC();
+        for (str t_item_1 : held) {  SNK_GC_WITH(t_item_1);
             std_http_cookies::t = t_item_1;  SNK_POLL(25);
             std_http_cookies::snk_h_set_t = true;
             // L26: c = cookies.SimpleCookie()
@@ -266,9 +266,8 @@ void snk_h_top()
                 list<::snk::http::cookies::Morsel*> values_1 = std_http_cookies::c->values();
                         SNK_KEEP(values_1); SNK_CHECK(29);
                 for (::snk::http::cookies::Morsel* m : values_1) {  SNK_KEEP(m); SNK_GC_POLL(29);
-                    str OutputString_2 = m->OutputString(Any());
-                            SNK_KEEP(OutputString_2); SNK_CHECK(29);
-                    comp.append(py::box(OutputString_2));  SNK_DROP(OutputString_2); SNK_CHECK(29);
+                    str OutputString_2 = m->OutputString(Any());  SNK_CHECK(29);
+                    comp.append(py::box(OutputString_2));  SNK_CHECK(29);
                 }
                         SNK_DROP(values_1);
                 Any held29_3 = py::box(comp);  SNK_KEEP(held29_3); SNK_DROP(comp);
@@ -288,7 +287,7 @@ void snk_h_top()
             SNK_KEEP(tmp_3); SNK_CHECK_GC(32);
     ::snk::http::cookies::BaseCookie* basecookie_1 =
             py::init_rooted(py::make<::snk::http::cookies::BaseCookie>(), tmp_3);
-            SNK_KEEP(basecookie_1); SNK_CHECK_GC(32);
+            SNK_KEEP(basecookie_1); SNK_CHECK(32);
     std_http_cookies::b = py::stored_global<::snk::http::cookies::BaseCookie*>(basecookie_1);
             SNK_CHECK(32);
     // L33: print(b, repr(b), b["k"].coded_value)
@@ -302,7 +301,7 @@ void snk_h_top()
     // L34: m = cookies.Morsel()
     ::snk::http::cookies::Morsel* morsel_1 =
             py::init_rooted(py::make<::snk::http::cookies::Morsel>());
-            SNK_KEEP(morsel_1); SNK_CHECK_GC(34);
+            SNK_KEEP(morsel_1); SNK_CHECK(34);
     std_http_cookies::m = py::stored_global<::snk::http::cookies::Morsel*>(morsel_1);
             SNK_CHECK(34);
     std_http_cookies::m->set("k", py::box(str("v")), py::box(str("coded")));  SNK_CHECK_GC(35);
@@ -333,27 +332,27 @@ void snk_h_top()
     //              print(f())
     //          except cookies.CookieError as e:
     //              print(e)
-    Any tmp_4 = py::dyn::function(fn<Any()>(lambda_closure_0{}),
+    Any tmp_4 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_0{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_4); SNK_CHECK_GC(40);
-    Any tmp_5 = py::dyn::function(fn<Any()>(lambda_closure_1{}),
+    Any tmp_5 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_1{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_5); SNK_CHECK_GC(40);
-    Any tmp_6 = py::dyn::function(fn<Any()>(lambda_closure_2{}),
+    Any tmp_6 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_2{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_6); SNK_CHECK_GC(40);
-    Any tmp_7 = py::dyn::function(fn<Any()>(lambda_closure_3{}),
+    Any tmp_7 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_3{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_7); SNK_CHECK_GC(40);
-    Any tmp_8 = py::dyn::function(fn<Any()>(lambda_closure_4{}),
+    Any tmp_8 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_4{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
@@ -372,7 +371,7 @@ void snk_h_top()
             SNK_CHECK_GC(40);
     {
         auto&& held_2 = list<Any>{tmp_4, tmp_5, tmp_6, tmp_7, tmp_8};  SNK_KEEP(held_2);
-        for (Any f_item_1 : held_2) {  SNK_KEEP(f_item_1); SNK_GC();
+        for (Any f_item_1 : held_2) {  SNK_GC_WITH(f_item_1);
             std_http_cookies::f = f_item_1;  SNK_POLL(40);
             std_http_cookies::snk_h_set_f = true;
             SNK_TRY {

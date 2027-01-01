@@ -1812,8 +1812,9 @@ struct Compiler {
     {
         Piece& p = emit(id, pc);
 #if !defined(SNAKEHEAD_GC_MINI)
-        const std::size_t pairs = (bytes - 1) / snakehead::gc::alignment, cell = (pairs + 1) * snakehead::gc::alignment;
-        p.v[H_P] = reinterpret_cast<std::uint64_t>(&snakehead::gc::current_heap().state.classes[pairs]);
+        // (the stencils clear it two words at a time: a cell of whole pairs, though there are smaller ones, in steps of cell_step)
+        const std::size_t cell = (bytes + snakehead::gc::alignment - 1) / snakehead::gc::alignment * snakehead::gc::alignment;
+        p.v[H_P] = reinterpret_cast<std::uint64_t>(&snakehead::gc::current_heap().state.classes[snakehead::gc::small_class(cell)]);
         p.v[H_CLS] = reinterpret_cast<std::uint64_t>(c);
         p.v[H_N] = cell;
         p.v[H_M] = bytes;

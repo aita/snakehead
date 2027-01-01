@@ -54,7 +54,10 @@ let inner t =
 (* The struct of a function in a function (f_closure_0), which that one's body makes: numbered among those that the program reaches *)
 let is_closure name =
   let last = match String.rindex_opt name ' ' with Some k -> String.sub name (k + 1) (String.length name - k - 1) | None -> name in
-  try ignore (Str.search_forward (Str.regexp "_closure_[0-9]+$") last 0); true with Not_found -> false
+  match String.rindex_opt last '_' with
+  | Some k -> k + 1 < String.length last && String.for_all (fun c -> c >= '0' && c <= '9') (String.sub last (k + 1) (String.length last - k - 1))
+              && String.ends_with ~suffix:"_closure" (String.sub last 0 k)
+  | None -> false
 
 let of_file (f : file) : string list =
   let out = ref [] in

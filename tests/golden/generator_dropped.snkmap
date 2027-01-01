@@ -71,35 +71,35 @@ c 704 722 76 fragile
 751 77 try:
 c 726 760 76 fragile
 796 87 def main() -> None:
-806 88 print(next(first))
-808 89 h = holder("holder")
-810 90 print(next(h))
-812 91 unstarted = counted("unstarted")
-814 92 done = counted("done")
-818 93 for _ in done:
-822 95 print("made", len([unstarted]))
-823 96 a = counted("a")
-825 97 print(next(a), next(a))
-828 98 s = scoped("s")
-830 99 print(next(s))
-832 100 o = outer("o")
-834 101 print(next(o))
-836 102 lp = looping("lp")
-838 103 print(next(lp))
-840 104 c = caught("c")
-842 105 print(next(c))
-844 106 f = fragile()
-846 107 print(next(f))
-848 108 g = counted("loop value")
-849 109 last = -1
-855 110 for x in g:
-857 111 last = x
-858 112 if x == 2:
-859 113 break
-863 114 print("left the loop at", last)
-864 115 print("main ends")
-f 797 865 87 main
-868 84 first = counted("global first")
-f 869 874 1 <module>
-897 87 def main() -> None:
-902 119 main()
+803 88 print(next(first))
+805 89 h = holder("holder")
+807 90 print(next(h))
+809 91 unstarted = counted("unstarted")
+811 92 done = counted("done")
+815 93 for _ in done:
+819 95 print("made", len([unstarted]))
+820 96 a = counted("a")
+822 97 print(next(a), next(a))
+825 98 s = scoped("s")
+827 99 print(next(s))
+829 100 o = outer("o")
+831 101 print(next(o))
+833 102 lp = looping("lp")
+835 103 print(next(lp))
+837 104 c = caught("c")
+839 105 print(next(c))
+841 106 f = fragile()
+843 107 print(next(f))
+845 108 g = counted("loop value")
+846 109 last = -1
+852 110 for x in g:
+854 111 last = x
+855 112 if x == 2:
+856 113 break
+860 114 print("left the loop at", last)
+861 115 print("main ends")
+f 797 862 87 main
+865 84 first = counted("global first")
+f 866 871 1 <module>
+894 87 def main() -> None:
+899 119 main()

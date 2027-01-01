@@ -71,6 +71,7 @@ void collect(list<Exception*> errors);
 
 // L16: Bad as e:
 struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
     Any operator()(Any _snk_x_1);
 
     void trace_fields(py::Tracer&) const;
@@ -78,6 +79,7 @@ struct lambda_closure_2 {
 
 // L20: (ValueError, TypeError) as e:
 struct lambda_closure_3 {
+    static constexpr bool made_anew = true;
     Any operator()(Any _snk_x_1);
 
     void trace_fields(py::Tracer&) const;
@@ -94,6 +96,7 @@ SNK_SMALL std::int64_t h(::snk::snakehead_groups::ExceptionGroup* x);
 
 // L33: lambda e:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any e);
 
     void trace_fields(py::Tracer&) const;
@@ -101,6 +104,7 @@ struct lambda_closure_0 {
 
 // L45: Stop as s:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()(Any _snk_x_2);
 
     void trace_fields(py::Tracer&) const;

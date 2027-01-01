@@ -16,9 +16,9 @@ def tick(label: str, n: int) -> int: may raise UnicodeEncodeError, RecursionErro
 def make(n: int, weight: float, tag: int) -> Item: may allocate; escapes n, weight, tag
 def chain(n: int) -> Node: may raise KeyboardInterrupt, RecursionError; may allocate
 def length(node: Node | None) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
-def minmax(xs: list[int]) -> tuple[int, int]: may raise KeyboardInterrupt, RecursionError; noalloc
+def minmax(xs: list[int]) -> tuple[int, int]: may raise IndexError, KeyboardInterrupt, RecursionError; noalloc
 def evens(n: int) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; may allocate; escapes n
 def main() -> None: may raise ValueError, UnicodeEncodeError, RecursionError, KeyboardInterrupt, IndexError; may allocate
 def $init() -> None: may raise ValueError, IndexError, RecursionError; may allocate
 def $start() -> None: may raise ValueError, RecursionError, UnicodeEncodeError, KeyboardInterrupt, IndexError; may allocate
-cpp-interface 735088637da0129d3f029e42a3c1d2c8
+cpp-interface 3020f530036e89b3b4f8c9a20cb4b691

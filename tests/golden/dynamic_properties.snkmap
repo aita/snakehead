@@ -18,7 +18,7 @@ f 46 61 40 __init__
 70 15 def f(o):
 85 16 return o.double + 1
 89 0 
-113 19 print(f(P(4)))
+112 19 print(f(P(4)))
 114 20 print(P(2).double)
 115 21 p = P(3)
 117 22 print(getattr(p, "double"))

@@ -24,19 +24,3 @@ module;
 module time;
 
 import snakehead;
-
-namespace snk::time {
-
-namespace py = snakehead;
-
-// L59: def time() -> float:
-// time() -> floating-point number
-//
-// Return the current time in seconds since the Epoch.
-// Fractions of a second may be present if the system clock provides them.
-SNK_SMALL double time()
-{
-    return py::time::time();
-}
-
-}  // namespace snk::time

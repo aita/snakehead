@@ -166,9 +166,9 @@ void changed()
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     Any xs = py::dyn::unbound();
-            SNK_ROOTS(xs, (Int) tmp_1, (list<Any>) out_, (Any) x, (Any) islice_1,
-                    (py::dyn::Loop) loop_1, (Any) tmp_3);
-    xs = py::box(list<Any>{py::box(Int(1)), py::box(Int(2))});  SNK_KEEP(xs); SNK_GC();
+    xs = py::box(list<Any>{py::box(Int(1)), py::box(Int(2))});  SNK_GC_WITH(xs);
+            SNK_ROOTS(xs, (Int) tmp_1, (list<Any>) out_, (Any) x, (py::dyn::Loop) loop_1,
+                    (Any) tmp_3);
     // L33: xs = xs if len(xs) else None
     Int tmp_1 = py::dyn::len(xs);  SNK_KEEP(tmp_1); SNK_CHECK(33);
     xs = tmp_1 != 0 ? xs : Any();  SNK_KEEP(xs); SNK_GC();
@@ -179,9 +179,8 @@ void changed()
     //          if len(xs) < 5:
     //              xs.append(x * 10)
     Any islice_1 = ::snk::_dyn_itertools::islice(xs, tuple_of<Any>{py::box(Int(6))});
-            SNK_KEEP(islice_1); SNK_CHECK_GC(35);
-    py::dyn::Loop loop_1 = py::dyn::loop(islice_1);
-            SNK_KEEP(loop_1); SNK_DROP(islice_1); SNK_CHECK_GC(35);
+            SNK_CHECK(35); SNK_GC_WITH(islice_1);
+    py::dyn::Loop loop_1 = py::dyn::loop(islice_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(35);
     while (loop_1.next(x)) {  SNK_KEEP(x); SNK_GC_POLL(35);
         out_.append(x);  SNK_CHECK(36);
         // L37: if len(xs) < 5:
@@ -216,7 +215,7 @@ void raising(Any g)
         Any x;  SNK_KEEP(x);
         // L52: for x in itertools.takewhile(lambda x: True, g):
         //          print(x)
-        Any tmp_1 = py::dyn::function(fn<Any(Any)>(lambda_closure_0{}),
+        Any tmp_1 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_0{})),
                 []() -> const py::dyn::FuncInfo* {
                  static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
                 static constexpr py::dyn::FuncInfo info{"raising.<locals>.<lambda>", ps, 1};
@@ -225,7 +224,7 @@ void raising(Any g)
                 });  SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
         ::snk::_dyn_itertools::takewhile* takewhile_1 =
                 py::init_rooted(py::make<::snk::_dyn_itertools::takewhile>(), tmp_1, g);
-                SNK_KEEP(takewhile_1); SNK_DROP(tmp_1); SNK_CHECK_GC(52);
+                SNK_KEEP(takewhile_1); SNK_DROP(tmp_1); SNK_CHECK(52);
         py::dyn::Loop loop_1 = py::dyn::loop(py::box(takewhile_1));
                 SNK_KEEP(loop_1); SNK_DROP(takewhile_1); SNK_CHECK_GC(52);
         while (loop_1.next(x)) {  SNK_KEEP(x); SNK_GC_POLL(52);
@@ -242,9 +241,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-            (py::shadow::ErasedWide) held, (Any) v_item_1);
+            (py::shadow::ErasedWide) held);
 
-    ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK_GC(2);
+    ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK(2);
 
     // L27: for v in [[1, 2, 3], (4, 5), "abc", {"a": 1, "b": 2}, range(4), Bag([7, 8]), Row(), 5,
     //         None, 1.5]:
@@ -264,7 +263,7 @@ void snk_h_top()
                 py::box(py::init(py::make<Bag>(), list<Int>{7, 8})), py::box(py::make<Row>()),
                 py::box(Int(5)), Any(), py::box(1.5)};  SNK_KEEP(held); SNK_GC();
 
-        for (Any v_item_1 : held) {  SNK_KEEP(v_item_1); SNK_GC();
+        for (Any v_item_1 : held) {  SNK_GC_WITH(v_item_1);
             dynamic_itertools_given::v = v_item_1;  SNK_POLL(27);
 
 

@@ -152,6 +152,8 @@ experiment (made to measure, not a part of a release); dropped.
 | Self-hosting: what is ported, and what the pilot found | built in part | [docs/design/self-hosting.md](docs/design/self-hosting.md) |
 | Self-hosting: porting the VM's generator | built in part | [docs/design/self-hosting-vm.md](docs/design/self-hosting-vm.md) |
 | Self-hosting: porting the checker | built in part | [docs/design/self-hosting-checker.md](docs/design/self-hosting-checker.md) |
+| The speed of the checker translated from the OCaml: where the time goes, and what is next (in Japanese) | in progress | [docs/design/checker-speed.md](docs/design/checker-speed.md) |
+| Self-hosting: the distributed compiler, translated from its OCaml | being built | [docs/design/self-hosting-front.md](docs/design/self-hosting-front.md) |
 | Self-hosting: the files a part of the checker is tested with | built | [docs/design/checker-replay.md](docs/design/checker-replay.md) |
 | Checking types on the HIR in place of the syntax tree | the checker of bodies reads it, for 0.5 | [docs/design/hir-check.md](docs/design/hir-check.md) |
 | One grammar for two parsers: polypact | built | [docs/design/parser-generator.md](docs/design/parser-generator.md) |

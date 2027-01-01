@@ -396,7 +396,7 @@ void run(std::int64_t i)
     SNK_DEF("run", 43, void);
 
     Iterator<Int>* g = py::make<generator_finally_delegates::outer>(list<Int>{1, 2}, py::small(i));
-            SNK_ROOTS(g, (Int) v, (Iterator<Int>*) generator_1);
+            SNK_ROOTS((Int) v, (Iterator<Int>*) generator_1);
     SNK_TRY {
         Int v;  SNK_KEEP(v);
         // L46: for v in g:
@@ -405,10 +405,10 @@ void run(std::int64_t i)
         while (generator_1->next(v)) {  SNK_KEEP(v); SNK_GC_POLL(46);
             py::print(v);  SNK_CHECK(47);
         }
-                SNK_KEEP(v); SNK_DROP(generator_1); SNK_CHECK_GC(46);
+                SNK_KEEP(v); SNK_DROP(generator_1); SNK_CHECK(46);
     } SNK_EXCEPT(IndexError, e) {
         py::print("IndexError", py::text_of_exception(e));  SNK_CHECK_GC(49);
-    } SNK_END_GUARD  SNK_DROP(g); SNK_PASS();
+    } SNK_END_TRY
     py::print("--");  SNK_GC();
 }
 
@@ -416,15 +416,14 @@ void run(std::int64_t i)
 void main()
 {
     SNK_DEF("main", 53, void);
-    SNK_ROOTS((dict<str, Int>) d, (Iterator<Int>*) g, (Int) tmp_1, (Int) v,
-            (Iterator<Int>*) generator_1);
+    SNK_ROOTS((dict<str, Int>) d, (Iterator<Int>*) g, (Int) v, (Iterator<Int>*) generator_1);
 
-    generator_finally_delegates::run(0);  SNK_CHECK_GC(54);
+    generator_finally_delegates::run(0);  SNK_CHECK(54);
     generator_finally_delegates::run(5);  SNK_CHECK(55);
     dict<str, Int> d = dict<str, Int>{{"a", 1}};  SNK_KEEP(d);
     Iterator<Int>* g = py::make<generator_finally_delegates::outer>(list<Int>{1}, 0);  SNK_KEEP(g);
     // L58: print(next(g))
-    Int tmp_1 = py::next_or_stop(g);  SNK_KEEP(tmp_1); SNK_CHECK_GC(58);
+    Int tmp_1 = py::next_or_stop(g);  SNK_CHECK(58); SNK_GC_WITH(tmp_1);
     py::print(tmp_1);  SNK_CHECK_GC(58);
     SNK_TRY {
         // L60: print(d["b"])
@@ -441,7 +440,7 @@ void main()
     while (generator_1->next(v)) {  SNK_KEEP(v); SNK_GC_POLL(63);
         py::print(v);  SNK_CHECK(64);
     }
-            SNK_KEEP(v); SNK_CHECK(63);
+            SNK_CHECK(63);
 }
 
 // generator_finally_delegates.py's top, which the initialisation runs.
@@ -449,7 +448,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    generator_finally_delegates::main();  SNK_CHECK_GC(67);
+    generator_finally_delegates::main();  SNK_CHECK(67);
 }
 
 // The module's initialisation (generator_finally_delegates.py's top): it runs once, at the first

@@ -15,33 +15,33 @@ f 25 78 3 up
 81 13 def down(a: int, b: int, c: int) -> list[int]:
 85 14 out: list[int] = []
 95 15 for i in reversed(range(a, a + 2)):
-111 16 for j in range(b, b - 3, -1):
-119 17 if j % 5 == 4:
-120 18 continue
-126 19 for k in reversed(range(c, c + 3)):
-137 20 if k % 3 == 0:
-138 21 break
-140 22 out.append(i - j + k)
-145 23 out.append(i)
-155 16 for j in range(b, b - 3, -1):
-163 17 if j % 5 == 4:
-164 18 continue
-170 19 for k in reversed(range(c, c + 3)):
-182 20 if k % 3 == 0:
-183 21 break
-185 22 out.append(i - j + k)
-191 20 if k % 3 == 0:
-192 21 break
-194 22 out.append(i - j + k)
-199 23 out.append(i)
-204 24 return out
-f 82 205 13 down
-208 27 def main() -> None:
-212 28 values = [0, 5, 2**63 - 2, 2**63, -(2**63) - 1, 10**30]
-224 29 for a in values:
-225 30 for b in values:
-226 31 for c in values:
-228 32 print(sum(up(a, b, c)), down(a, b, c)[:4], len(down(a, b, c)))
-f 209 239 27 main
-242 35 main()
-f 243 247 1 <module>
+110 16 for j in range(b, b - 3, -1):
+118 17 if j % 5 == 4:
+119 18 continue
+125 19 for k in reversed(range(c, c + 3)):
+136 20 if k % 3 == 0:
+137 21 break
+139 22 out.append(i - j + k)
+144 23 out.append(i)
+154 16 for j in range(b, b - 3, -1):
+162 17 if j % 5 == 4:
+163 18 continue
+169 19 for k in reversed(range(c, c + 3)):
+180 20 if k % 3 == 0:
+181 21 break
+183 22 out.append(i - j + k)
+189 20 if k % 3 == 0:
+190 21 break
+192 22 out.append(i - j + k)
+197 23 out.append(i)
+202 24 return out
+f 82 203 13 down
+206 27 def main() -> None:
+210 28 values = [0, 5, 2**63 - 2, 2**63, -(2**63) - 1, 10**30]
+221 29 for a in values:
+222 30 for b in values:
+223 31 for c in values:
+225 32 print(sum(up(a, b, c)), down(a, b, c)[:4], len(down(a, b, c)))
+f 207 235 27 main
+238 35 main()
+f 239 243 1 <module>

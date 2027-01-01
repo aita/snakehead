@@ -37,8 +37,8 @@ SNK_SMALL void make(Int n)
 {
     SNK_DEF("make", 15, void);
 
-    Key* k = py::init(py::make<Key>(), n);  SNK_ROOTS(k, (Int) before);
-    Int before = py::id_of(k);  SNK_KEEP(before); SNK_GC();
+    Key* k = py::init(py::make<Key>(), n);  SNK_ROOTS(k);
+    Int before = py::id_of(k);  SNK_GC_WITH(before);
     py::load_global(threads_identity::KEYS).append(k);
     py::load_global(threads_identity::IDS).append(before);
 }
@@ -51,7 +51,7 @@ void main()
     list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
             SNK_ROOTS(comp, (fn<void()>) _call1_1, (list<::snk::threading::Thread*>) ts,
                     (::snk::threading::Thread*) t, (list<Int>) comp_2,
-                    (py::shadow::ErasedWide) held, (Key*) k, (set<Int>) tmp_1);
+                    (py::shadow::ErasedWide) held, (Key*) k);
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(23);
         const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -82,8 +82,8 @@ void main()
     bool snk_u = py::py_eq(comp_2, py::load_global(threads_identity::IDS));
             SNK_DROP(comp_2); SNK_GC();
     set<Int> tmp_1 = py::set_of(py::load_global(threads_identity::IDS));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
-    Int snk_u_1 = py::len(tmp_1);  SNK_DROP(tmp_1);
+            SNK_CHECK(27); SNK_GC_WITH(tmp_1);
+    Int snk_u_1 = py::len(tmp_1);
     py::print(snk_u, snk_u_1);  SNK_GC();
 }
 
@@ -92,7 +92,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     py::store_global(threads_identity::IDS, py::stored_global<list<Int>>(list<Int>::to_fill()));
     py::store_global(threads_identity::KEYS, py::stored_global<list<Key*>>(list<Key*>::to_fill()));

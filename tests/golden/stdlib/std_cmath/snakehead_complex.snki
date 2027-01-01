@@ -42,4 +42,4 @@ def _formatted(z: complex, spec: str) -> str: may raise IndexError, KeyboardInte
 def _no_zero(s: str, point: bool) -> str: may allocate; escapes s
 def pair(real: complex | float | int, imag: complex | float | int) -> complex: may raise OverflowError; may allocate; escapes real, imag
 def $init() -> None: may raise ValueError; noalloc
-cpp-interface e0274e5b7bc54abdd6563d8822d77386
+cpp-interface 7b6a853f448664b9e2159ffee5bc945b

@@ -528,7 +528,7 @@ using LockedPairWrite = LockedPair;
 // How the program is built with threads, for the linker: names that say it, as of the int's size (int.hpp), which
 // the runtime defines (core.cpp) and each object of the header form refers to. A host's library
 // compiled another way would lay out a list, or take an object's lock, as the rest of the program does not.
-// (the texts hold no comma: a linker option's value on Windows, which link.exe refuses with one)
+// (the texts hold no comma and no '=': a linker option's value on Windows, which link.exe refuses with one, and MSVC ignores with the other)
 #if defined(SNAKEHEAD_NO_MODULES) && !defined(SNAKEHEAD_MCU)
 #if !defined(SNAKEHEAD_THREADS)
 #define SNAKEHEAD_THREADS_NAME snakehead_program_does_not_import_threading
@@ -538,10 +538,10 @@ using LockedPairWrite = LockedPair;
 #define SNAKEHEAD_THREADS_TEXT "threading is imported but no thread started"
 #elif defined(SNAKEHEAD_THREADS_RACY)
 #define SNAKEHEAD_THREADS_NAME snakehead_option_threads_racy
-#define SNAKEHEAD_THREADS_TEXT "--threads=racy"
+#define SNAKEHEAD_THREADS_TEXT "--threads racy"
 #else
 #define SNAKEHEAD_THREADS_NAME snakehead_option_threads_atomic
-#define SNAKEHEAD_THREADS_TEXT "--threads=atomic"
+#define SNAKEHEAD_THREADS_TEXT "--threads atomic"
 #endif
 #if defined(SNAKEHEAD_HOST_KEEPS)
 #define SNAKEHEAD_SHARES_NAME snakehead_build_without_host_shares
@@ -555,9 +555,16 @@ extern "C" const char SNAKEHEAD_THREADS_NAME;
 extern "C" const char SNAKEHEAD_SHARES_NAME;
 #endif
 #if defined(_MSC_VER)
-#pragma detect_mismatch("snakehead --threads", SNAKEHEAD_THREADS_TEXT)
+#if defined(SNAKEHEAD_VM_EMBEDDED)   // (as the int's: int.hpp)
+#define SNAKEHEAD_THREADS_CHECK "snakehead_vm --threads"
+#define SNAKEHEAD_SHARES_CHECK "snakehead_vm shares in [host]"
+#else
+#define SNAKEHEAD_THREADS_CHECK "snakehead --threads"
+#define SNAKEHEAD_SHARES_CHECK "snakehead shares in [host]"
+#endif
+#pragma detect_mismatch(SNAKEHEAD_THREADS_CHECK, SNAKEHEAD_THREADS_TEXT)
 #if defined(SNAKEHEAD_THREADS)
-#pragma detect_mismatch("snakehead shares in [host]", SNAKEHEAD_SHARES_TEXT)
+#pragma detect_mismatch(SNAKEHEAD_SHARES_CHECK, SNAKEHEAD_SHARES_TEXT)
 #endif
 #else
 #if defined(__ELF__) && defined(__has_attribute)

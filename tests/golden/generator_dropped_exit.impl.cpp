@@ -235,13 +235,12 @@ void main()
     SNK_DEF("main", 35, void);
 
     Iterator<Int>* s = py::make<generator_dropped_exit::scoped>();
-            SNK_ROOTS((Int) tmp_1, (Int) tmp_2);
     // L37: print(next(s))
-    Int tmp_1 = py::next_or_stop(s);  SNK_KEEP(tmp_1); SNK_CHECK_GC(37);
+    Int tmp_1 = py::next_or_stop(s);  SNK_CHECK(37); SNK_GC_WITH(tmp_1);
     py::print(tmp_1);  SNK_CHECK_GC(37);
     Iterator<Int>* c = py::make<generator_dropped_exit::catching>();
     // L39: print(next(c))
-    Int tmp_2 = py::next_or_stop(c);  SNK_KEEP(tmp_2); SNK_CHECK_GC(39);
+    Int tmp_2 = py::next_or_stop(c);  SNK_CHECK(39); SNK_GC_WITH(tmp_2);
     py::print(tmp_2);  SNK_CHECK_GC(39);
     SNK_TRY {
         // L41: sys.exit(3)

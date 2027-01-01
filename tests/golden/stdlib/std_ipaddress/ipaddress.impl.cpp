@@ -165,10 +165,10 @@ void BaseAddress_::_order(BaseAddress_* other)
     //           raise TypeError(f"{self} and {other} are not of the same version")
     Int version_1 = version();  SNK_CHECK(138);
     Int version_2 = other->version();  SNK_CHECK(138);
-    if (version_1 != version_2) {
+    if (version_1 != version_2) {  SNK_ROOTS_IN(py::ctx(), other, (str) _format_1, (str) _format_2);
         // L139: raise TypeError(f"{self} and {other} are not of the same version")
-        str _format_1 = format_("");  SNK_CHECK(139);
-        str _format_2 = other->format_("");  SNK_CHECK(139);
+        str _format_1 = format_("");  SNK_KEEP(_format_1); SNK_CHECK(139);
+        str _format_2 = other->format_("");  SNK_KEEP(_format_2); SNK_DROP(other); SNK_CHECK(139);
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(py::format(_format_1, " and ", _format_2, " are not of the same version"))),
                 139);
@@ -180,6 +180,7 @@ SNK_SMALL bool BaseAddress_::snk_u_ZuZult_Zu(BaseAddress_* other)
 {
     SNK_LIB_FRAME(bool);
 
+    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, other);
     _order(other);  SNK_CHECK(142);
     return this->_ip < other->_ip;
 }
@@ -187,7 +188,7 @@ SNK_SMALL bool BaseAddress_::snk_u_ZuZult_Zu(BaseAddress_* other)
 // L145: def __le__(self, other: "_BaseAddress") -> bool:
 SNK_SMALL bool BaseAddress_::snk_u_ZuZule_Zu(BaseAddress_* other)
 {
-    SNK_LIB_FRAME(bool);
+    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this, other);
 
     _order(other);  SNK_CHECK(146);
     // L147: return self._ip < other._ip or self == other
@@ -203,7 +204,7 @@ SNK_SMALL bool BaseAddress_::snk_u_ZuZule_Zu(BaseAddress_* other)
 // L149: def __gt__(self, other: "_BaseAddress") -> bool:
 SNK_SMALL bool BaseAddress_::snk_u_ZuZugt_Zu(BaseAddress_* other)
 {
-    SNK_LIB_FRAME(bool);
+    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this, other);
 
     _order(other);  SNK_CHECK(150);
     return this->_ip > other->_ip;
@@ -212,7 +213,7 @@ SNK_SMALL bool BaseAddress_::snk_u_ZuZugt_Zu(BaseAddress_* other)
 // L153: def __ge__(self, other: "_BaseAddress") -> bool:
 SNK_SMALL bool BaseAddress_::snk_u_ZuZuge_Zu(BaseAddress_* other)
 {
-    SNK_LIB_FRAME(bool);
+    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this, other);
 
     _order(other);  SNK_CHECK(154);
     // L155: return self._ip > other._ip or self == other
@@ -361,23 +362,21 @@ str IPv4Address::repr_()
 {
     SNK_LIB_FRAME(str);
 
-    py::Unrooted unrooted_;
+    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, (str) _format_1);
     // L247: return f"IPv4Address('{self}')"
-    str _format_1 = format_("");  SNK_CHECK(247);  SNK_ROOTS_IN(py::ctx(), this, _format_1);
+    str _format_1 = format_("");  SNK_KEEP(_format_1); SNK_CHECK(247);
     return py::format("IPv4Address('", _format_1, "')");
 }
 
 // L250: def reverse_pointer(self) -> str:
 str IPv4Address::reverse_pointer()
 {
-    SNK_LIB_FRAME(str);
-    SNK_ROOTS_IN(py::ctx(), this, (str) _str_1, (list<str>) tmp_1, (list<str>) tmp_2);
+    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), this, (str) _str_1, (list<str>) tmp_2);
 
     // L251: return ".".join(str(self).split(".")[::-1]) + ".in-addr.arpa"
     str _str_1 = str_();  SNK_KEEP(_str_1); SNK_CHECK(251);
-    list<str> tmp_1 = _str_1.split(".");  SNK_KEEP(tmp_1); SNK_DROP(_str_1); SNK_CHECK(251);
-    list<str> tmp_2 = tmp_1.slice(nullptr, nullptr, -1);
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(251);
+    list<str> tmp_1 = _str_1.split(".");  SNK_DROP(_str_1); SNK_CHECK(251);
+    list<str> tmp_2 = tmp_1.slice(nullptr, nullptr, -1);  SNK_KEEP(tmp_2); SNK_CHECK(251);
     return str(".").join(tmp_2) + ".in-addr.arpa";
 }
 
@@ -413,8 +412,8 @@ bool IPv4Address::is_global()
     SNK_LIB_FRAME(bool);
 
     // L267: return self._ip >> 22 != 0x64400000 >> 22 and not self.is_private
-    bool and_1 = py::rshift(this->_ip, Int(22)) != 401;  SNK_ROOTS_IN(py::ctx(), this);
-    if (and_1) {
+    bool and_1 = py::rshift(this->_ip, Int(22)) != 401;
+    if (and_1) {  SNK_ROOTS_IN(py::ctx(), this);
         bool is_private_1 = is_private();  SNK_CHECK(267);
         and_1 = !is_private_1;
     }
@@ -448,10 +447,10 @@ bool IPv4Address::is_link_local()
 // L286: def ipv6_mapped(self) -> "IPv6Address":
 IPv6Address* IPv4Address::ipv6_mapped()
 {
-    SNK_LIB_FRAME(IPv6Address*);
+    SNK_LIB_FRAME(IPv6Address*);  SNK_ROOTS_IN(py::ctx(), (str) _format_1);
 
     // L287: return IPv6Address(f"::ffff:{self}")
-    str _format_1 = format_("");  SNK_CHECK(287);  SNK_ROOTS_IN(py::ctx(), _format_1);
+    str _format_1 = format_("");  SNK_KEEP(_format_1); SNK_CHECK(287);
     IPv6Address* ipv6address_1 = py::init_rooted(py::make<IPv6Address>(),
             std::variant<bytes, Int, str>{std::in_place_index<2>,
             py::format("::ffff:", _format_1)});  SNK_CHECK(287);
@@ -530,7 +529,8 @@ str IPv6Address::str_()
     SNK_LIB_FRAME(str);
 
     py::Unrooted unrooted_;
-    str text;  SNK_ROOTS_IN(py::ctx(), this, text, (str) _v6_to_string_1, (Optional<str>) zone);
+    str text;
+            SNK_ROOTS_IN(py::ctx(), this, (str) text, (str) _v6_to_string_1, (Optional<str>) zone);
     if (py::rshift(this->_ip, Int(32)) != 65535) {
         text = ipaddress::_v6_to_string(this->_ip, 8);  SNK_KEEP(text);
     } else {
@@ -552,9 +552,9 @@ str IPv6Address::repr_()
 {
     SNK_LIB_FRAME(str);
 
-    py::Unrooted unrooted_;
+    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, (str) _format_1);
     // L441: return f"IPv6Address('{self}')"
-    str _format_1 = format_("");  SNK_CHECK(441);  SNK_ROOTS_IN(py::ctx(), this, _format_1);
+    str _format_1 = format_("");  SNK_KEEP(_format_1); SNK_CHECK(441);
     return py::format("IPv6Address('", _format_1, "')");
 }
 
@@ -579,7 +579,7 @@ Int IPv6Address::hash_()
 // L446: def _full(self) -> str:
 str IPv6Address::_full()
 {
-    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), this, (str) hex_str, (list<str>) comp);
+    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), this, (list<str>) comp);
 
     if (this->scope_id != none) {
         // L448: _v6_from_string(str(self))  # CPython reads str(self) again, where a zone is an
@@ -587,20 +587,19 @@ str IPv6Address::_full()
         str _str_1 = str_();  SNK_CHECK(448);
         ipaddress::_v6_from_string(_str_1);  SNK_CHECK(448);
     }
-    str hex_str = py::format_int(this->_ip, "032x");  SNK_KEEP(hex_str);
+    str hex_str = py::format_int(this->_ip, "032x");
     // L450: return ":".join([hex_str[x * 4:x * 4 + 4] for x in range(8)])
     list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t x = 0; x < 8; x++) {
         comp.append(hex_str.slice(x * 4, x * 4 + 4));
     }
-            SNK_DROP(hex_str);
     return str(":").join(comp);
 }
 
 // L453: def exploded(self) -> str:
 str IPv6Address::exploded()
 {
-    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), this, (IPv4Address*) mapped, (str) _full_2);
+    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), this, (IPv4Address*) mapped, (str) tmp_1);
 
     IPv4Address* mapped = ipv4_mapped();  SNK_KEEP(mapped); SNK_CHECK(454);
     if (mapped == none) {
@@ -609,8 +608,8 @@ str IPv6Address::exploded()
         return _full_1;
     }
     // L457: return f"{self._full()[:30]}{mapped}"
-    str _full_2 = _full();  SNK_KEEP(_full_2); SNK_CHECK(457);
-    str tmp_1 = _full_2.slice(0, 30);  SNK_DROP(_full_2);
+    str _full_2 = _full();  SNK_CHECK(457);
+    str tmp_1 = _full_2.slice(0, 30);  SNK_KEEP(tmp_1);
     str _format_1 = mapped->format_("");  SNK_DROP(mapped); SNK_CHECK(457);
     return py::format(tmp_1, _format_1);
 }
@@ -619,26 +618,25 @@ str IPv6Address::exploded()
 str IPv6Address::reverse_pointer()
 {
     SNK_LIB_FRAME(str);
-    SNK_ROOTS_IN(py::ctx(), this, (IPv4Address*) mapped, (str) text, (str) _full_1, (str) tmp_1,
-            (list<str>) comp, (str) tmp_2, (py::shadow::ErasedWide) held);
+    SNK_ROOTS_IN(py::ctx(), this, (IPv4Address*) mapped, (str) tmp_1, (list<str>) comp,
+            (str) tmp_2);
 
     IPv4Address* mapped = ipv4_mapped();  SNK_KEEP(mapped); SNK_CHECK(461);
-    str text;  SNK_KEEP(text);
+    str text;
     if (mapped == none) {
-        text = exploded();  SNK_KEEP(text); SNK_CHECK(463);
+        text = exploded();  SNK_CHECK(463);
     } else {
         // L465: text = f"{self._full()[:30]}{mapped._ip:008x}"
-        str _full_1 = _full();  SNK_KEEP(_full_1); SNK_CHECK(465);
-        str tmp_1 = _full_1.slice(0, 30);  SNK_KEEP(tmp_1); SNK_DROP(_full_1);
-        text = py::format(tmp_1, py::format_int(mapped->_ip, "008x"));
-                SNK_KEEP(text); SNK_DROP(tmp_1);
+        str _full_1 = _full();  SNK_CHECK(465);
+        str tmp_1 = _full_1.slice(0, 30);  SNK_KEEP(tmp_1);
+        text = py::format(tmp_1, py::format_int(mapped->_ip, "008x"));  SNK_DROP(tmp_1);
     }
             SNK_DROP(mapped);
     // L466: return ".".join([c for c in text[::-1] if c != ":"]) + ".ip6.arpa"
     list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
-    str tmp_2 = text.slice(nullptr, nullptr, -1);  SNK_KEEP(tmp_2); SNK_DROP(text); SNK_CHECK(466);
+    str tmp_2 = text.slice(nullptr, nullptr, -1);  SNK_KEEP(tmp_2); SNK_CHECK(466);
     {
-        auto&& held = tmp_2.each_char();  SNK_KEEP(held);
+        auto&& held = tmp_2.each_char();
         for (str c : held) {
             if (c != ":") {
                 comp.append(c);
@@ -850,12 +848,13 @@ bool _inside(Int ip, list<std::pair<Int, Int>> networks, Int bits)
 // L182: def _parse_octet(octet: str) -> int:
 Int _parse_octet(str octet)
 {
-    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), octet, (Int) value, (str) value_1);
+    SNK_LIB_FRAME(Int);
 
     if (py::len(octet) == 0) {
         // L184: raise ValueError("Empty octet not permitted")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("Empty octet not permitted"))), 184);
     }
+            SNK_ROOTS_IN(py::ctx(), octet, (Int) value);
     if (!(octet.isascii_() && octet.isdigit_())) {
         // L186: raise ValueError(f"Only decimal digits permitted in {octet!r}")
         SNK_RAISE(py::exception_with<ValueError>(
@@ -874,8 +873,7 @@ Int _parse_octet(str octet)
     Int value = py::parse_int(octet);  SNK_KEEP(value); SNK_CHECK(191);
     if (value > 255) {
         // L193: raise ValueError(f"Octet {value} (> 255) not permitted")
-        str value_1 = py::format("Octet ", value, " (> 255) not permitted");
-                SNK_KEEP(value_1); SNK_CHECK(193);
+        str value_1 = py::format("Octet ", value, " (> 255) not permitted");  SNK_CHECK(193);
         SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 193);
     }
     return value;
@@ -885,13 +883,13 @@ Int _parse_octet(str octet)
 Int _v4_from_string(str text)
 {
     SNK_LIB_FRAME(Int);
-    SNK_ROOTS_IN(py::ctx(), text, (list<str>) octets, (Int) value, (str) octet, (str) tmp_1);
 
     if (py::len(text) == 0) {
         // L199: raise AddressValueError("Address cannot be empty")
         SNK_RAISE(py::exception_with<AddressValueError>(py::box(str("Address cannot be empty"))),
                 199);
     }
+            SNK_ROOTS_IN(py::ctx(), text, (list<str>) octets, (Int) value, (str) tmp_1);
     list<str> octets = text.split(".");  SNK_KEEP(octets); SNK_CHECK(200);
     if (py::len(octets) != 4) {
         // L202: raise AddressValueError(f"Expected 4 octets in {text!r}")
@@ -899,7 +897,7 @@ Int _v4_from_string(str text)
                 py::box(py::format("Expected 4 octets in ", py::repr(text)))), 202);
     }
     Int value = 0;  SNK_KEEP(value);
-    for (str octet : octets) {  SNK_KEEP(octet);
+    for (str octet : octets) {
         SNK_TRY {
             // L206: value = value << 8 | _parse_octet(octet)
             Int _parse_octet_1 = ipaddress::_parse_octet(octet);  SNK_CHECK(206);
@@ -934,11 +932,11 @@ SNK_SMALL str _v4_to_string(Int ip)
 // L293: def _parse_hextet(hextet: str) -> int:
 Int _parse_hextet(str hextet)
 {
-    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), hextet, (py::shadow::ErasedWide) held, (str) c);
+    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), hextet, (py::shadow::ErasedWide) held);
 
     {
         auto&& held = hextet.each_char();  SNK_KEEP(held);
-        for (str c : held) {  SNK_KEEP(c);
+        for (str c : held) {
             if (!ipaddress::HEX_DIGITS_.contains(c)) {
                 // L296: raise ValueError(f"Only hex digits permitted in {hextet!r}")
                 SNK_RAISE(py::exception_with<ValueError>(
@@ -961,20 +959,16 @@ Int _parse_hextet(str hextet)
 Int _v6_from_string(str text)
 {
     SNK_LIB_FRAME(Int);
-    SNK_ROOTS_IN(py::ctx(), text, (py::stack<IPv4Address>) ipv4address_obj, (Int) result,
-            (str) shorten, (list<str>) parts, (Int) v4, (str) tmp_1, (str) value_2, (Int) i,
-            (Int) hi, (Int) lo, (Int) value, (py::RangeLoop<true>) i_range_1,
-            (py::RangeLoop<true>) i_range_2, (str) tmp_2);
 
-    py::stack<IPv4Address> ipv4address_obj;  SNK_KEEP(ipv4address_obj);
-    Int result = 0;  SNK_KEEP(result);
+    py::stack<IPv4Address> ipv4address_obj;
+    Int result = 0;
     if (py::len(text) == 0) {
         // L304: raise AddressValueError("Address cannot be empty")
         SNK_RAISE(py::exception_with<AddressValueError>(py::box(str("Address cannot be empty"))),
                 304);
     }
     if (py::len(text) > 45) {
-        str shorten = text;  SNK_KEEP(shorten);
+        str shorten = text;  SNK_ROOTS_IN(py::ctx(), text, result, shorten);
         if (py::len(shorten) > 100) {
             // L308: shorten = f"{text[:45]}({len(text) - 90} chars elided){text[-45:]}"
             str value_1 = py::format(text.slice(0, 45), "(", py::len(text).value() - 90,
@@ -986,6 +980,10 @@ Int _v6_from_string(str text)
                 py::box(py::format("At most 45 characters expected in ", py::repr(shorten)))), 309);
     }
     std::int64_t max_parts = 9;
+            SNK_ROOTS_IN(py::ctx(), text, (py::stack<IPv4Address>) ipv4address_obj, result,
+                    (list<str>) parts, (Int) v4, (str) tmp_1, (Int) i, (Int) hi, (Int) lo,
+                    (Int) value, (py::RangeLoop<true>) i_range_1, (py::RangeLoop<true>) i_range_2,
+                    (str) tmp_2);
     list<str> parts = text.split(":", max_parts);  SNK_KEEP(parts); SNK_CHECK(311);
     if (py::len(parts) < 3) {
         // L313: raise AddressValueError(f"At least 3 parts expected in {text!r}")
@@ -995,6 +993,7 @@ Int _v6_from_string(str text)
     if (parts[-1].contains(".")) {
         Int v4;  SNK_KEEP(v4);
         SNK_TRY {
+                    SNK_KEEP(ipv4address_obj);
             // L316: v4 = IPv4Address(parts.pop())._ip
             IPv4Address* ipv4address_1 = py::init_rooted(ipv4address_obj.make(),
                     std::variant<bytes, Int, str>{std::in_place_index<2>, parts.pop()});
@@ -1015,7 +1014,7 @@ Int _v6_from_string(str text)
     if (py::len(parts) > py::small(max_parts)) {
         // L322: raise AddressValueError(f"At most {max_parts - 1} colons permitted in {text!r}")
         str value_2 = py::format("At most ", max_parts - 1, " colons permitted in ",
-                py::repr(text));  SNK_KEEP(value_2); SNK_CHECK(322);
+                py::repr(text));  SNK_CHECK(322);
         SNK_RAISE(py::exception_with<AddressValueError>(py::box(value_2)), 322);
     }
     Int skip = -1;
@@ -1109,7 +1108,7 @@ Int _v6_from_string(str text)
         value = py::lshift(value, Int(16 * skipped));  SNK_KEEP(value);
         py::drop(old_1, value);
         Int i_from_3 = py::len(parts) - lo;
-        Int i_to_3 = py::len(parts);
+        Int i_to_3 = Int(py::len(parts).value());
         py::RangeLoop<true> i_range_2 = py::RangeLoop<true>(i_from_3, i_to_3, 1);
                 SNK_KEEP(i_range_2);
         for (; i_range_2.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_2);
@@ -1135,9 +1134,6 @@ Int _v6_from_string(str text)
 str _v6_to_string(Int ip, Int count)
 {
     list<str> comp = list<str>::to_fill();
-            SNK_ROOTS_IN(py::ctx(), ip, count, comp, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (list<str>) hextets, (py::RangeLoop<true>) index_range_1, (Int) index_big_1,
-                    (list<str>) head, (list<str>) tail);
     // ints within these bounds: the loop in 64 bits; any other: the loop as written
     if (py::within<58>(ip) && py::within<58>(count)) {
         std::int64_t ip_2 = ip.value();
@@ -1155,9 +1151,8 @@ str _v6_to_string(Int ip, Int count)
         py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
         if (i_cut_1) {
             py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                    SNK_KEEP(i_range_1);
-            Int i_big_1;  SNK_KEEP(i_big_1);
-            for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
+            Int i_big_1;
+            for (; i_range_1.next(i_big_1); ) {
                 comp.append(
                         py::format_int(static_cast<std::int64_t>(
                         py::own::low_bits(py::rshift(ip,
@@ -1174,79 +1169,39 @@ str _v6_to_string(Int ip, Int count)
             }
         }
     }
-            SNK_DROP(count, ip);
-    list<str> hextets = comp;  SNK_KEEP(hextets); SNK_DROP(comp);
+    list<str> hextets = comp;
     std::int64_t best_start = -1;
     std::int64_t best_len = 0;
     std::int64_t start = -1;
     std::int64_t length = 0;
-    // L372: for index in range(len(hextets)):
-    //           if hextets[index] == "0":
-    //               length += 1
-    //               if start == -1:
-    //                   start = index
-    //               if length > best_len:
-    //                   best_len = length
-    //                   best_start = start
-    //           else:
-    //               length = 0
-    //               start = -1
-    Int index_from_1 = Int(0);
-    Int index_to_1 = py::len(hextets);
-    std::int64_t index_a_1 = 0;
-    std::int64_t index_b_1 = 0;
-    bool index_cut_1 = false;
-    py::range_bounds(index_from_1, index_to_1, 1, index_a_1, index_b_1, nullptr, &index_cut_1);
-    if (index_cut_1) {
-        py::RangeLoop<true> index_range_1 = py::RangeLoop<true>(index_from_1, index_to_1, 1);
-                SNK_KEEP(index_range_1);
-        Int index_big_1;  SNK_KEEP(index_big_1);
-        for (; index_range_1.next(index_big_1); ) {
-                    SNK_KEEP(index_big_1); SNK_KEEP_MOVED(index_range_1);
-            if (hextets.unchecked(index_big_1.value()) == "0") {
-                length += 1;
-                if (start == -1) {
-                    start = index_big_1.value();
-                }
-                if (length > best_len) {
-                    best_len = length;
-                    best_start = start;
-                }
-            } else {
-                length = 0;
-                start = -1;
+    for (std::int64_t index = 0; index < py::len(hextets).value(); index++) {
+        if (hextets.unchecked(index) == "0") {
+            length += 1;
+            if (start == -1) {
+                start = index;
             }
-        }
-    } else {
-        for (std::int64_t index = index_a_1; index < index_b_1; index++) {
-            if (hextets.unchecked(index) == "0") {
-                length += 1;
-                if (start == -1) {
-                    start = index;
-                }
-                if (length > best_len) {
-                    best_len = length;
-                    best_start = start;
-                }
-            } else {
-                length = 0;
-                start = -1;
+            if (length > best_len) {
+                best_len = length;
+                best_start = start;
             }
+        } else {
+            length = 0;
+            start = -1;
         }
     }
     if (best_len > 1) {
         std::int64_t end = best_start + best_len;
-        list<str> head = hextets.slice(0, best_start);  SNK_KEEP(head);
+        list<str> head = hextets.slice(0, best_start);
         list<str> tail = hextets.slice(end, py::int_constant<std::int64_t{9223372036854775807}>());
-                SNK_KEEP(tail);
         if (py::len(tail) == 0) {
-            tail = list<str>{""};  SNK_KEEP(tail);
+            tail = list<str>{""};
         }
         if (py::len(head) == 0) {
-            head = list<str>{""};  SNK_KEEP(head);
+            head = list<str>{""};
         }
-        hextets = head + list<str>{""} + tail;  SNK_KEEP(hextets); SNK_DROP(head, tail);
+        hextets = head + list<str>{""} + tail;
     }
+            SNK_ROOTS_IN(py::ctx(), hextets);
     return str(":").join(hextets);
 }
 
@@ -1273,7 +1228,7 @@ std::variant<IPv4Address*, IPv6Address*> ip_address(std::variant<bytes, Int, str
     SNK_LIB_FRAME(std::variant<IPv4Address*, IPv6Address*>);
 
     std::variant<IPv4Address*, IPv6Address*> result = {};
-    bool returning = false;  SNK_ROOTS_IN(py::ctx(), address, result, (str) value_1);
+    bool returning = false;  SNK_ROOTS_IN(py::ctx(), address, result);
     SNK_TRY {
         // L559: return IPv4Address(address)
         IPv4Address* ipv4address_1 = py::init_rooted(py::make<IPv4Address>(), address);
@@ -1291,7 +1246,6 @@ std::variant<IPv4Address*, IPv6Address*> ip_address(std::variant<bytes, Int, str
         IPv6Address* ipv6address_1 = py::init_rooted(py::make<IPv6Address>(), address);
                 SNK_CHECK(563);
         result = std::variant<IPv4Address*, IPv6Address*>{std::in_place_index<1>, ipv6address_1};
-                SNK_KEEP(result);
         returning = true;
     } SNK_EXCEPT_OF(ValueError, (AddressValueError, NetmaskValueError)) {
         returning = false;
@@ -1307,8 +1261,7 @@ std::variant<IPv4Address*, IPv6Address*> ip_address(std::variant<bytes, Int, str
     if (address.index() == 1) {
         // L569: raise ValueError(f"{address!r} does not appear to be an IPv4 or IPv6 address")
         str value_1 = py::format(*std::get_if<1>(&address),
-                " does not appear to be an IPv4 or IPv6 address");
-                SNK_KEEP(value_1); SNK_CHECK(569);
+                " does not appear to be an IPv4 or IPv6 address");  SNK_CHECK(569);
         SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 569);
     }
     // L570: raise ValueError(f"{address!r} does not appear to be an IPv4 or IPv6 address")

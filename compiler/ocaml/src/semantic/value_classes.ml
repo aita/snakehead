@@ -400,9 +400,11 @@ let only_as_itself (c : A.classdef) base =
         not (bound "isinstance") && not (bound c.cname) && not (List.exists bound (of_base base f))
       | _ -> true) c.cbody
 
+(* A class that generic code is given to and that cannot be copied for it: why, and where *)
+exception Not_copied of (string * string) * string * (string * A.loc) option
+
 (* The copies of generic code that the classes [its] need, by what is given for its bounded parameters; or a class for which one cannot be made *)
 let copies_needed ~(units : unit_ list) ~single ~tparams ~base_of ~uses its =
-  let exception No of (string * string) * string * (string * A.loc) option in
   let class_of m n = List.find_opt (fun ((((k : string), c), _) : (string * string) * (cls * string)) -> k = m && c = n) its in
   let bound (t : template) p = Option.bind (Option.bind (Hashtbl.find_opt tparams t) (List.find_opt (fun (q : A.type_param) -> q.tname = p))) (fun (q : A.type_param) -> Option.bind q.tbound written_type) in
   let made = Hashtbl.create 8 and count = ref 0 and params = Hashtbl.create 8 in
@@ -424,9 +426,9 @@ let copies_needed ~(units : unit_ list) ~single ~tparams ~base_of ~uses its =
         let f = List.filter (fun (_, c) -> class_of m c <> None) f in
         if f <> [] && not (Hashtbl.mem made (t, f)) then begin
           let k = fst (Option.get (class_of m (snd (List.hd f)))) in
-          let no why = raise (No (k, why, Some at)) in
+          let no why = raise (Not_copied (k, why, Some at)) in
           List.iter (fun (p, c) -> if bound t p <> Hashtbl.find_opt base_of (m, c) then no "it is given for a type parameter of another bound than its base") f;
-          (match Hashtbl.find_opt single t with Some (why, at) -> raise (No (k, "generic code that it is given to cannot be copied: " ^ why, at)) | None -> ());
+          (match Hashtbl.find_opt single t with Some (why, at) -> raise (Not_copied (k, "generic code that it is given to cannot be copied: " ^ why, at)) | None -> ());
           if not (plain_def t) then no "generic code that it is given to cannot be copied";
           if !count >= 100 then no "too much generic code would be copied";
           Hashtbl.replace made (t, f) !count; incr count;
@@ -439,12 +441,12 @@ let copies_needed ~(units : unit_ list) ~single ~tparams ~base_of ~uses its =
     (* (a call in another module than the class's does not name its copy) *)
     Hashtbl.iter (fun (o, (m, _, _), given) ((at, _) as l) -> List.iter (function
         | _, Its c when List.mem_assoc (at, c) its && (m <> at || (match o with Some (om, _, _) -> om <> at | None -> false)) ->
-          raise (No ((at, c), "it is given to generic code of another module", Some l))
+          raise (Not_copied ((at, c), "it is given to generic code of another module", Some l))
         | _ -> ()) given) uses;
     Hashtbl.iter (fun (o, _, _) _ -> from o []) uses
   with
   | () -> Ok (List.of_seq (Hashtbl.to_seq made), List.of_seq (Hashtbl.to_seq params))
-  | exception No (k, why, at) -> Error (k, why, at)
+  | exception Not_copied (k, why, at) -> Error (k, why, at)
 
 let choose ?(based = true) (p : program) (units : unit_ list) : plan =
   report := [];

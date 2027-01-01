@@ -87,7 +87,7 @@ Any takewhile::snk_u_ZuZunext_Zu()
             this->_snk_stop = py::stored<Any>(this, py::box(true));
             break;
         }
-                SNK_KEEP(_dyn_element_199_12); SNK_DROP(loop_1); SNK_CHECK(199);
+                SNK_CHECK(199);
     }
     // L204: raise StopIteration
     SNK_RAISE(py::exception_with<StopIteration>(), 204);

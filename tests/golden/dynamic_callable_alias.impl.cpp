@@ -26,21 +26,21 @@ constexpr const char* snk_file_ = "dynamic_callable_alias.py";
 // L10: def over(s, x):
 SNK_SMALL Int over(fn<Int(Int)> s, Int x)
 {
-    SNK_DEF("over", 10, Int);  SNK_ROOTS(s, (Int) result_1);
+    SNK_DEF("over", 10, Int);  SNK_ROOTS(s);
 
     // L11: return s(x)
-    Int result_1 = s(x);  SNK_KEEP(result_1); SNK_DROP(s); SNK_CHECK_GC(11);
+    Int result_1 = s(x);  SNK_DROP(s); SNK_CHECK(11); SNK_GC_WITH(result_1);
     return result_1;
 }
 
 // L14: def twice(f: Step, x):
 SNK_SMALL Int twice(fn<Int(Int)> f, Int x)
 {
-    SNK_DEF("twice", 14, Int);  SNK_ROOTS(f, (Int) result_1, (Int) result_2);
+    SNK_DEF("twice", 14, Int);  SNK_ROOTS(f);
 
     // L15: return f(f(x))
-    Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(15);
-    Int result_2 = f(result_1);  SNK_KEEP(result_2); SNK_DROP(f); SNK_CHECK_GC(15);
+    Int result_1 = f(x);  SNK_CHECK(15); SNK_GC_WITH(result_1);
+    Int result_2 = f(result_1);  SNK_DROP(f); SNK_CHECK(15); SNK_GC_WITH(result_2);
     return result_2;
 }
 
@@ -86,13 +86,13 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);  SNK_ROOTS((Int) over_1, (Int) twice_1, (str) ov200_kind_1);
 
-    ::snk::_dyn_abc::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::_dyn_abc::snk_h_init();  SNK_CHECK(3);
 
     // L22: print(over(lambda x: x + 1, 3), twice(lambda x: x * 3, 2), kind([1]), kind(2))
-    Int over_1 = dynamic_callable_alias::over(lambda_closure_0{}, 3);
-            SNK_KEEP(over_1); SNK_CHECK(22);
-    Int twice_1 = dynamic_callable_alias::twice(lambda_closure_1{}, 2);
-            SNK_KEEP(twice_1); SNK_CHECK(22);
+    Int over_1 = dynamic_callable_alias::over(fn<Int(Int)>::anew(lambda_closure_0{}), 3);
+            SNK_KEEP(over_1); SNK_CHECK_GC(22);
+    Int twice_1 = dynamic_callable_alias::twice(fn<Int(Int)>::anew(lambda_closure_1{}), 2);
+            SNK_KEEP(twice_1); SNK_CHECK_GC(22);
     str ov200_kind_1 = dynamic_callable_alias::snk_h_ov200_kind(list<Int>{1});
             SNK_KEEP(ov200_kind_1); SNK_CHECK(22);
     str ov250_kind_1 = dynamic_callable_alias::snk_h_ov250_kind(2);  SNK_CHECK(22);

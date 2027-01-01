@@ -103,35 +103,31 @@ str Box::str_()
 void show(std::int64_t k)
 {
     SNK_DEF("show", 33, void);
-    SNK_ROOTS((py::stack<Bad>) bad_obj, (py::stack<Box>) box_obj, (list<Bad*>) held36,
-            (dict<Int, Bad*>) held38, (str) tmp_1, (str) _format_1, (str) _str_1,
-            (dict<Odd*, Int>) tmp_3, (Int) item_1, (Int) tmp_6, (Int) tmp_7, (str) tmp_8,
-            (str) tmp_11);
 
-    py::stack<Bad> bad_obj;  SNK_KEEP(bad_obj);
-    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
+    py::stack<Bad> bad_obj;
+    py::stack<Box> box_obj;
     if (k == 0) {
         // L36: print("x", [Bad()], 2)
-        list<Bad*> held36{py::make<Bad>()};  SNK_KEEP(held36);
+        list<Bad*> held36{py::make<Bad>()};  SNK_ROOTS(held36);
         py::print_in_turn("x", held36, 2);  SNK_DROP(held36); SNK_CHECK_GC(36);
     } else if (k == 1) {
         // L38: print("x", {1: Bad()})
-        dict<Int, Bad*> held38 = dict<Int, Bad*>{{1, py::make<Bad>()}};  SNK_KEEP(held38);
+        dict<Int, Bad*> held38 = dict<Int, Bad*>{{1, py::make<Bad>()}};  SNK_ROOTS(held38);
         py::print_in_turn("x", held38);  SNK_DROP(held38); SNK_CHECK_GC(38);
     } else if (k == 2) {
         // L40: print(str((1, Bad())))
         str tmp_1 = str(py::repr_text(std::pair<Int, Bad*>{1, py::make<Bad>()}));
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(40);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(40);
-    } else if (k == 3) {
+                SNK_CHECK(40); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(40);
+    } else if (k == 3) {  SNK_ROOTS(bad_obj, (str) _format_1);
         // L42: print(f"a{Bad()}b{k}")
         str _format_1 = bad_obj.make()->format_("");  SNK_KEEP(_format_1); SNK_CHECK_GC(42);
         py::print(py::format("a", _format_1, "b", k));  SNK_DROP(_format_1); SNK_CHECK_GC(42);
-    } else if (k == 4) {
+    } else if (k == 4) {  SNK_ROOTS(box_obj);
         // L44: print(Box(Bad(), 1))
-        str _str_1 = py::init_rooted(box_obj.make(), py::make<Bad>(), 1)->str_();
-                SNK_KEEP(_str_1); SNK_CHECK_GC(44);
-        py::print(_str_1);  SNK_DROP(_str_1); SNK_CHECK_GC(44);
+        str _str_1 = py::init_fresh(box_obj.make(), py::make<Bad>(), 1)->str_();
+                SNK_CHECK(44); SNK_GC_WITH(_str_1);
+        py::print(_str_1);  SNK_CHECK_GC(44);
     } else if (k == 5) {
         // L46: print([Odd(3)] == [Odd(3)])
         bool value_1 = py::py_eq(list<Odd*>{py::init(py::make<Odd>(), 3)},
@@ -144,9 +140,8 @@ void show(std::int64_t k)
         py::print(tmp_2);  SNK_GC();
     } else if (k == 7) {
         // L50: print({Odd(3): 1}[Odd(1)])
-        dict<Odd*, Int> tmp_3 = dict<Odd*, Int>{{py::init(py::make<Odd>(), 3), 1}};
-                SNK_KEEP(tmp_3); SNK_CHECK(50);
-        Int item_1{};
+        dict<Odd*, Int> tmp_3 = dict<Odd*, Int>{{py::init(py::make<Odd>(), 3), 1}};  SNK_CHECK(50);
+        Int item_1{};  SNK_ROOTS(tmp_3, item_1);
         SNK_REQUIRE(tmp_3.item(py::init(py::make<Odd>(), 1), item_1), 50);
                 SNK_KEEP(item_1); SNK_DROP(tmp_3); SNK_GC();
         py::print(item_1);  SNK_CHECK_GC(50);
@@ -158,7 +153,7 @@ void show(std::int64_t k)
     } else if (k == 9) {
         // L54: print([Odd(3)].index(Odd(2)))
         Int tmp_6 = py::py_index(list<Odd*>{py::init(py::make<Odd>(), 3)},
-                py::init(py::make<Odd>(), 2));  SNK_KEEP(tmp_6); SNK_CHECK_GC(54);
+                py::init(py::make<Odd>(), 2));  SNK_CHECK(54); SNK_GC_WITH(tmp_6);
         py::print(tmp_6);  SNK_CHECK_GC(54);
     } else if (k == 10) {
         py::py_remove(list<Odd*>{py::init(py::make<Odd>(), 3)}, py::init(py::make<Odd>(), 2));
@@ -167,14 +162,14 @@ void show(std::int64_t k)
         // L58: print([Odd(2), Odd(3)].count(Odd(1)))
         Int tmp_7 =
                 py::py_count(list<Odd*>{py::init(py::make<Odd>(), 2), py::init(py::make<Odd>(), 3)},
-                py::init(py::make<Odd>(), 1));  SNK_KEEP(tmp_7); SNK_CHECK_GC(58);
+                py::init(py::make<Odd>(), 1));  SNK_CHECK(58); SNK_GC_WITH(tmp_7);
         py::print(tmp_7);  SNK_CHECK_GC(58);
     } else if (k == 12) {
         py::print("a\355\240\200", "b");  SNK_CHECK_GC(60);
     } else if (k == 13) {
         // L62: print("b", chr(0xD801))
-        str tmp_8 = py::chr(55297);  SNK_KEEP(tmp_8); SNK_CHECK_GC(62);
-        py::print("b", tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(62);
+        str tmp_8 = py::chr(55297);  SNK_CHECK(62);
+        py::print("b", tmp_8);  SNK_CHECK_GC(62);
     } else if (k == 14) {
         // L64: print(len({Odd(1), Odd(4)}))
         set<Odd*> tmp_9 = set<Odd*>{py::init(py::make<Odd>(), 1), py::init(py::make<Odd>(), 4)};
@@ -184,8 +179,8 @@ void show(std::int64_t k)
     } else if (k == 15) {
         // L66: print(repr([[Bad()]]), "after")
         str tmp_11 = str(repr_text(list<list<Bad*>>{list<Bad*>{py::make<Bad>()}}));
-                SNK_KEEP(tmp_11); SNK_CHECK_GC(66);
-        py::print(tmp_11, "after");  SNK_DROP(tmp_11); SNK_CHECK_GC(66);
+                SNK_CHECK(66); SNK_GC_WITH(tmp_11);
+        py::print(tmp_11, "after");  SNK_CHECK_GC(66);
     } else {
         py::print("end");  SNK_GC();
     }
@@ -217,7 +212,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    text_dunders_raise_caught::main();  SNK_CHECK_GC(80);
+    text_dunders_raise_caught::main();  SNK_CHECK(80);
 }
 
 // The module's initialisation (text_dunders_raise_caught.py's top): it runs once, at the first

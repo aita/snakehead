@@ -7,32 +7,32 @@ file traceback.impl.cpp ../../stdlib/traceback.py
 75 117 self.lineno = lineno
 76 118 self.name = name
 77 121 text: str | None = None
-79 122 if line is not None:
-81 123 text = line.split("\n", 1)[0].strip()
-83 124 elif lineno is not None:
-84 125 text = ""
-86 126 self.line = text
-92 128 def __eq__(self, other: object) -> bool:
-94 133 return self.filename == other.filename and self.lineno == other.lineno and self.name == other.name
-99 135 def __repr__(self) -> str:
-105 136 return f"<FrameSummary file {self.filename}, line {self.lineno} in {self.name}>"
-116 49 def _tb_name(tb: TracebackType, /) -> str:
-123 55 def _tb_filename(tb: TracebackType, /) -> str:
-130 61 def _tb_source(tb: TracebackType, /) -> str:
-152 139 def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
-156 155 frames: list[FrameSummary] = []
-159 156 while tb is not None:
-162 157 frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb), line=_tb_source(tb)))
-169 158 tb = tb.tb_next
-172 159 if limit is not None:
-173 160 frames = frames[:limit] if limit >= 0 else frames[limit:]
-177 161 return frames
-181 45 _RECURSIVE_CUTOFF = 3
-185 259 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
-187 260 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
-190 264 _GROUP_WIDTH = 15
-191 265 _GROUP_DEPTH = 10
-196 45 _RECURSIVE_CUTOFF = 3
+78 122 if line is not None:
+80 123 text = line.split("\n", 1)[0].strip()
+82 124 elif lineno is not None:
+83 125 text = ""
+85 126 self.line = text
+91 128 def __eq__(self, other: object) -> bool:
+93 133 return self.filename == other.filename and self.lineno == other.lineno and self.name == other.name
+98 135 def __repr__(self) -> str:
+104 136 return f"<FrameSummary file {self.filename}, line {self.lineno} in {self.name}>"
+115 49 def _tb_name(tb: TracebackType, /) -> str:
+122 55 def _tb_filename(tb: TracebackType, /) -> str:
+129 61 def _tb_source(tb: TracebackType, /) -> str:
+151 139 def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
+155 155 frames: list[FrameSummary] = []
+158 156 while tb is not None:
+161 157 frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb), line=_tb_source(tb)))
+168 158 tb = tb.tb_next
+170 159 if limit is not None:
+171 160 frames = frames[:limit] if limit >= 0 else frames[limit:]
+174 161 return frames
+178 45 _RECURSIVE_CUTOFF = 3
+182 259 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
+184 260 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
+187 264 _GROUP_WIDTH = 15
+188 265 _GROUP_DEPTH = 10
+193 45 _RECURSIVE_CUTOFF = 3
 file traceback_field.cppm traceback_field.py
 28 7 class Report:
 41 13 class Late(Report):
@@ -68,16 +68,16 @@ f 54 82 23 report
 f 86 100 33 churn
 103 42 def names(tb: TracebackType) -> list[str]:
 107 43 return [frame.name for frame in traceback.extract_tb(tb)]
-f 104 118 42 names
-121 46 def main() -> None:
-125 47 reports = [report(i) for i in range(50)]
-138 48 print(churn(200000))
-140 49 for r in reports:
-142 50 r.tb = reports[(int(r.at * 2) + 1) % 50].tb
-148 51 print(churn(200000))
-152 52 print(sum((r.at for r in reports), 0.0), sorted({" ".join(names(r.tb)) for r in reports}))
-f 122 174 46 main
-177 3 import traceback
-183 55 main()
-f 178 184 1 <module>
-188 3 import traceback
+f 104 116 42 names
+119 46 def main() -> None:
+123 47 reports = [report(i) for i in range(50)]
+136 48 print(churn(200000))
+138 49 for r in reports:
+140 50 r.tb = reports[(int(r.at * 2) + 1) % 50].tb
+146 51 print(churn(200000))
+150 52 print(sum((r.at for r in reports), 0.0), sorted({" ".join(names(r.tb)) for r in reports}))
+f 120 172 46 main
+175 3 import traceback
+181 55 main()
+f 176 182 1 <module>
+186 3 import traceback

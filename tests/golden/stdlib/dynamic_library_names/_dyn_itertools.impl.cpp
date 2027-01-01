@@ -118,9 +118,9 @@ SNK_SMALL str snk_h_type_count::repr_()
 // L82: def __init__(self, *iterables):
 void chain::init_(tuple_of<Any> _dyn_iterables)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, (Any) iterables);
+    SNK_LIB_FRAME(void);
 
-    Any iterables = py::box(_dyn_iterables);  SNK_KEEP(iterables);
+    Any iterables = py::box(_dyn_iterables);  SNK_ROOTS_IN(py::ctx(), this, iterables);
     // L83: self._snk_items = _chain(iterables)
     Any tmp_1 = py::dyn::chain_of(iterables);  SNK_CHECK(83);
     this->_snk_items = py::stored<Any>(this, tmp_1);
@@ -146,7 +146,7 @@ Any chain::from_iterable(Any iterable)
     static constinit const py::dyn::Site site_snk_items_2{"_snk_items"};
     static constinit const py::dyn::Site site_snk_source_1{"_snk_source"};
     Any c = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), iterable, c, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+            SNK_ROOTS_IN(py::ctx(), iterable, (Any) c, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L90: c = chain()
     chain* chain_1 = py::init_rooted(py::make<chain>(), tuple_of<Any>());  SNK_CHECK(90);
     c = py::box(chain_1);  SNK_KEEP(c);
@@ -208,8 +208,8 @@ Any chain::snk_u_ZuZunext_Zu()
         // L109: for element in active:
         //           return element
         py::dyn::Loop loop_1 = py::dyn::loop(active);  SNK_KEEP(loop_1); SNK_CHECK(109);
-        while (loop_1.next(_dyn_element_109_12)) {  SNK_KEEP(_dyn_element_109_12);
-            element = _dyn_element_109_12;  SNK_KEEP(element);
+        while (loop_1.next(_dyn_element_109_12)) {
+            element = _dyn_element_109_12;
             return element;
         }
                 SNK_DROP(_dyn_element_109_12, loop_1); SNK_CHECK(109);
@@ -359,8 +359,8 @@ Int _size(Any x)
 
     static constinit const py::dyn::Site site_index_1{"__index__"};
     Int result = 0;
-    bool returning = false;  SNK_ROOTS_IN(py::ctx(), x, result);
-    if (!py::any_is_int(x)) {
+    bool returning = false;
+    if (!py::any_is_int(x)) {  SNK_ROOTS_IN(py::ctx(), x, result);
         // L39: if not hasattr(x, "__index__"):
         //          return -1
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hasattr", {x, py::box(str("__index__"))});
@@ -438,7 +438,6 @@ Any _number(Any x)
         }
         or_1 = or_2;
     }
-            SNK_DROP(x);
     return py::box(!or_1);
 }
 
@@ -450,17 +449,17 @@ namespace snk::_dyn_itertools {
 Any islice(Any iterable, tuple_of<Any> _dyn_args)
 {
     SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), iterable, _dyn_args, (Any) args, (Any) count, (Any) first, (Any) last,
-            (Any) stop, (Any) step, (Int) tmp_1, (Any) tmp_4, (str) tmp_5, (Any) value_1,
-            (Any) tmp_7, (Any) value_3, (Int) value_5, (Any) value_7, (Any) tmp_16, (Any) tmp_19,
-            (Int) tmp_21, (Int) tmp_23, (Int) tmp_25);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
-    Any count = py::dyn::unbound();  SNK_KEEP(count);
-    Any first = py::dyn::unbound();  SNK_KEEP(first);
-    Any last = py::dyn::unbound();  SNK_KEEP(last);
-    Any stop = py::dyn::unbound();  SNK_KEEP(stop);
-    Any step = py::dyn::unbound();  SNK_KEEP(step);
+    Any args = py::box(_dyn_args);
+    Any count = py::dyn::unbound();
+    Any first = py::dyn::unbound();
+    Any last = py::dyn::unbound();
+    Any stop = py::dyn::unbound();
+    Any step = py::dyn::unbound();
+            SNK_ROOTS_IN(py::ctx(), iterable, _dyn_args, args, (Any) count, (Any) first, (Any) last,
+                    (Any) stop, step, (Int) tmp_1, (Any) tmp_4, (str) tmp_5, (Any) value_1,
+                    (Any) tmp_7, (Any) value_3, (Int) value_5, (Any) value_7, (Any) tmp_16,
+                    (Any) tmp_19, (Int) tmp_21, (Int) tmp_23, (Int) tmp_25);
     // L294: count = len(args)
     Int tmp_1 = py::dyn::len(args);  SNK_KEEP(tmp_1); SNK_CHECK(294);
     count = py::box(tmp_1);  SNK_KEEP(count);
@@ -483,7 +482,7 @@ Any islice(Any iterable, tuple_of<Any> _dyn_args)
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(py::format("islice expected at most 4 arguments, got ", tmp_5))), 298);
     }
-    Any value_1;  SNK_KEEP(value_1);
+    Any value_1;
     bool quick_1 = false;
     while (!quick_1) {
         bool is_1 = false;
@@ -527,7 +526,7 @@ Any islice(Any iterable, tuple_of<Any> _dyn_args)
         value_1 = py::box(value_2);  SNK_KEEP(value_1);
     }
     first = value_1;  SNK_KEEP(first);
-    Any value_3;  SNK_KEEP(value_3);
+    Any value_3;
     bool quick_2 = false;
     while (!quick_2) {
         bool is_2 = false;
@@ -635,7 +634,7 @@ Any islice(Any iterable, tuple_of<Any> _dyn_args)
                 str("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize."))),
                 305);
     }
-    Any value_7;  SNK_KEEP(value_7);
+    Any value_7;
     bool quick_4 = false;
     while (!quick_4) {
         bool is_5 = false;

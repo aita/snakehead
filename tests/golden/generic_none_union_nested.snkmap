@@ -37,4 +37,4 @@ f 42 49 35 mk
 107 46 n, k = pair(mk(2), 5)
 110 47 print(n.v if n is not None else 0, k)
 113 48 print([x is None for x in each(mk(4), lambda x: 0 if x is None else x.v)], [x is None for x in each(mk(1), lambda x: 0 if x is None else x.v)])
-f 63 130 41 main
+f 63 128 41 main

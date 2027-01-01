@@ -724,7 +724,6 @@ void main()
                     (generator_kinds::animals*) animals_1, (std::variant<Int, str>) m,
                     (generator_kinds::mixed*) mixed_1, (std::variant<Int, str, std::monostate>) v,
                     (generator_kinds::maybe*) maybe_1, (Generator<str, Dog*, py::NoneType>*) dg,
-                    (str) tmp_3, (str) tmp_4, (str) tmp_5,
                     (Generator<Animal*, py::NoneType, py::NoneType>*) wr, (Animal*) tmp_6);
     Optional<Int> a = py::next_or(g, Optional<Int>{py::nothing});  SNK_KEEP(a); SNK_CHECK_GC(78);
     Optional<Int> b = py::next_or(g, Optional<Int>{py::nothing});  SNK_KEEP(b); SNK_CHECK_GC(79);
@@ -774,15 +773,15 @@ void main()
     Generator<str, Dog*, py::NoneType>* dg = py::make<generator_kinds::dog_greeter>();
             SNK_KEEP(dg);
     // L95: print(next(dg))
-    str tmp_3 = py::next_or_stop(dg);  SNK_KEEP(tmp_3); SNK_CHECK_GC(95);
-    py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(95);
+    str tmp_3 = py::next_or_stop(dg);  SNK_CHECK(95); SNK_GC_WITH(tmp_3);
+    py::print(tmp_3);  SNK_CHECK_GC(95);
     // L96: print(dg.send(Dog("rex")))
-    str tmp_4 = py::send(dg, py::init(py::make<Dog>(), "rex"));  SNK_KEEP(tmp_4); SNK_CHECK_GC(96);
-    py::print(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(96);
+    str tmp_4 = py::send(dg, py::init(py::make<Dog>(), "rex"));  SNK_CHECK(96); SNK_GC_WITH(tmp_4);
+    py::print(tmp_4);  SNK_CHECK_GC(96);
     // L97: print(dg.send(Dog("max")))
     str tmp_5 = py::send(dg, py::init(py::make<Dog>(), "max"));
-            SNK_KEEP(tmp_5); SNK_DROP(dg); SNK_CHECK_GC(97);
-    py::print(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(97);
+            SNK_DROP(dg); SNK_CHECK(97); SNK_GC_WITH(tmp_5);
+    py::print(tmp_5);  SNK_CHECK_GC(97);
     Generator<Animal*, py::NoneType, py::NoneType>* wr = py::make<generator_kinds::wrapper>();
             SNK_KEEP(wr);
     // L99: print(next(wr).name)

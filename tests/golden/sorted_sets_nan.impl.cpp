@@ -53,11 +53,10 @@ list<double> numbers(Int n, Int every)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(every, out_, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(n, every, out_, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;  SNK_ROOTS(every, out_, i_range_1, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(14);
             // L15: out.append(float("nan") if i % every == 0 else float((i * 7919) % 101 - 50))
@@ -73,8 +72,8 @@ list<double> numbers(Int n, Int every)
             }
             out_.append(value_1);
         }
-                SNK_GC();
-    } else {
+                SNK_DROP(every); SNK_GC();
+    } else {  SNK_ROOTS(every, out_);
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(14);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
@@ -100,10 +99,9 @@ list<double> numbers(Int n, Int every)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (std::pair<Int, Int>) item19_4, (list<double>) xs_2,
-            (set<double>) s_1, (frozenset<double>) f_1, (list<double>) comp_2, (list<double>) a_3,
-            (set<double>) comp_3, (list<double>) xs_3, (str) shown_1, (str) shown_2,
-            (set<std::pair<double, Int>>) comp_4);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (list<double>) xs_2, (set<double>) s_1,
+            (frozenset<double>) f_1, (list<double>) comp_2, (set<double>) comp_3,
+            (list<double>) xs_3, (str) shown_1, (set<std::pair<double, Int>>) comp_4);
 
     // L5: NAN = float("nan")
 
@@ -115,7 +113,7 @@ void snk_h_top()
                 std::pair<Int, Int>{10, 3}, std::pair<Int, Int>{70, 2},
                 std::pair<Int, Int>{300, 5}};  SNK_KEEP(held);
 
-        for (std::pair<Int, Int> item19_4 : held) {  SNK_KEEP(item19_4); SNK_GC_POLL(19);
+        for (std::pair<Int, Int> item19_4 : held) {  SNK_GC_WITH(item19_4); SNK_POLL(19);
 
 
             // L19: for n, every in ((3, 2), (10, 3), (70, 2), (300, 5)):
@@ -170,13 +168,12 @@ void snk_h_top()
             py::print(snk_u, snk_u_1, comp);
             // L27: print(sorted(x for x in a if x == x) == sorted({x for x in xs if x == x}))
             list<double> comp_2 = list<double>::to_fill();  SNK_KEEP(comp_2);
-            list<double> a_3 = sorted_sets_nan::a;  SNK_KEEP(a_3);
+            list<double> a_3 = sorted_sets_nan::a;
             for (double x_2 : a_3) {  SNK_POLL(27);
-                if (x_2 == x_2) {  SNK_GC();
+                if (x_2 == x_2) {  SNK_GC_WITH(a_3);
                     comp_2.append(x_2);
                 }
             }
-                    SNK_DROP(a_3);
             comp_2.sort(false);
             set<double> comp_3;  SNK_KEEP(comp_3);
             list<double> xs_3 = sorted_sets_nan::xs;  SNK_KEEP(xs_3);
@@ -193,8 +190,8 @@ void snk_h_top()
     str shown_1 = sorted_sets_nan::shown(py::set_constant<double>({3.5, -1.0, 2.25, 0.0}).sorted());
             SNK_KEEP(shown_1); SNK_CHECK_GC(28);
     str shown_2 = sorted_sets_nan::shown(py::frozenset_of(list<double>{2.0, 1.0}).sorted());
-            SNK_KEEP(shown_2); SNK_CHECK_GC(28);
-    py::print(shown_1, shown_2);  SNK_DROP(shown_1, shown_2); SNK_CHECK_GC(28);
+            SNK_CHECK(28); SNK_GC_WITH(shown_2);
+    py::print(shown_1, shown_2);  SNK_DROP(shown_1); SNK_CHECK_GC(28);
     set<std::pair<double, Int>> comp_4;  SNK_KEEP(comp_4);
     for (std::int64_t i = 0; i < 90; i++) {  SNK_GC();
         // L29: {(float("nan") if i % 3 == 0 else i / 2, i) for i in range(90)}

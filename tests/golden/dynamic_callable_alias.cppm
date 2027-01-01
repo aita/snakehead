@@ -38,6 +38,7 @@ str snk_h_ov250_kind(Int x);
 
 // L22: lambda x:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Int operator()(Int x);
 
     void trace_fields(py::Tracer&) const;
@@ -45,6 +46,7 @@ struct lambda_closure_0 {
 
 // L22: lambda x:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Int operator()(Int x);
 
     void trace_fields(py::Tracer&) const;

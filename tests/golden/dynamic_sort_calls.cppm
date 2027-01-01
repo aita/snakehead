@@ -150,6 +150,7 @@ SNK_SMALL Int key(std::pair<Int, Int> x);
 
 // L73: eapq.heappush(jobs, Job("new", 1)) except ValueError as e:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     bool operator()(Job* snk_h_left, Job* snk_h_right);
 
     void trace_fields(py::Tracer&) const;
@@ -157,6 +158,7 @@ struct lambda_closure_0 {
 
 // L77: eapq.heappop(jobs) except ValueError as e:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     bool operator()(Job* snk_h_left, Job* snk_h_right);
 
     void trace_fields(py::Tracer&) const;
@@ -164,6 +166,7 @@ struct lambda_closure_1 {
 
 // L96: eapq.heappush(held, Grows(1)) except RuntimeError as e:
 struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
     bool operator()(Grows* snk_h_left, Grows* snk_h_right);
 
     void trace_fields(py::Tracer&) const;
@@ -171,6 +174,7 @@ struct lambda_closure_2 {
 
 // L113: lambda x:
 struct lambda_closure_3 {
+    static constexpr bool made_anew = true;
     Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;
@@ -178,6 +182,7 @@ struct lambda_closure_3 {
 
 // L132: str
 struct lambda_closure_4 {
+    static constexpr bool made_anew = true;
     str operator()(Int snk_h_key);
 
     void trace_fields(py::Tracer&) const;
@@ -185,6 +190,7 @@ struct lambda_closure_4 {
 
 // L147: orted([C(z) for z in zs])
 struct lambda_closure_5 {
+    static constexpr bool made_anew = true;
     bool operator()(C* snk_h_left, C* snk_h_right);
 
     void trace_fields(py::Tracer&) const;
@@ -192,6 +198,7 @@ struct lambda_closure_5 {
 
 // L149: orted([C(77), C(995), C(3)]) except ValueError as e:
 struct lambda_closure_6 {
+    static constexpr bool made_anew = true;
     bool operator()(C* snk_h_left, C* snk_h_right);
 
     void trace_fields(py::Tracer&) const;
@@ -200,6 +207,7 @@ struct lambda_closure_6 {
 // L157: s.sort(reverse=True) print([w.n for w in ws][:10], count) ws.sort(key=lambda w: w.n % 10)
 //         print([w.n for w in ws][:10], count)
 struct lambda_closure_7 {
+    static constexpr bool made_anew = true;
     bool operator()(C* snk_h_left, C* snk_h_right);
 
     void trace_fields(py::Tracer&) const;
@@ -207,6 +215,7 @@ struct lambda_closure_7 {
 
 // L159: lambda w:
 struct lambda_closure_8 {
+    static constexpr bool made_anew = true;
     Int operator()(C* w);
 
     void trace_fields(py::Tracer&) const;

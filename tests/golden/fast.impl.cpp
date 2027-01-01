@@ -20,12 +20,6 @@ namespace py = snakehead;
 
 constexpr const char* snk_file_ = "fast.py";
 
-// L6: def twice(n: int) -> int:
-SNK_SMALL std::int64_t twice(std::int64_t n)
-{
-    return n * 2;
-}
-
 // fast.py's top, which the initialisation runs.
 void snk_h_top()
 {

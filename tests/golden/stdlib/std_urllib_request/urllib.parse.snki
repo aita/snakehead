@@ -49,4 +49,4 @@ def urlsplit(url: str, scheme: str, allow_fragments: bool) -> SplitResult: may r
 def urlparse(url: str, scheme: str, allow_fragments: bool) -> ParseResult: may raise IndexError, ValueError, KeyError; may allocate; escapes url, scheme
 def urljoin(base: str, url: str, allow_fragments: bool) -> str: may raise IndexError, ValueError, KeyError; may allocate; escapes base, url
 def $init() -> None: noalloc
-cpp-interface 7dba9745867161db7b77263fa8c2d07b
+cpp-interface 0c5e9bcc4c8f6045f4cc507a618700c6

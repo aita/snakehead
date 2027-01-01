@@ -49,6 +49,7 @@ void show(Any f, tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwargs);
 
 // L153: lambda:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -84,6 +85,7 @@ void speak(Any t);
 
 // L245: lambda t:
 struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
     Any operator()(Any t);
 
     void trace_fields(py::Tracer&) const;
@@ -91,6 +93,7 @@ struct lambda_closure_2 {
 
 // L246: lambda t:
 struct lambda_closure_3 {
+    static constexpr bool made_anew = true;
     Any operator()(Any t);
 
     void trace_fields(py::Tracer&) const;
@@ -98,6 +101,7 @@ struct lambda_closure_3 {
 
 // L264: def unknown(t):
 struct unknown_closure_4 {
+    static constexpr bool made_anew = true;
     void operator()(Any t);
 
     void trace_fields(py::Tracer&) const;
@@ -105,6 +109,7 @@ struct unknown_closure_4 {
 
 // L276: def who(t, out):
 struct who_closure_5 {
+    static constexpr bool made_anew = true;
     void operator()(Any t, Any out_);
 
     void trace_fields(py::Tracer&) const;
@@ -112,6 +117,7 @@ struct who_closure_5 {
 
 // L280: lambda t:
 struct lambda_closure_6 {
+    static constexpr bool made_anew = true;
     Any operator()(Any t);
 
     void trace_fields(py::Tracer&) const;
@@ -119,6 +125,7 @@ struct lambda_closure_6 {
 
 // L288: def plain(t, out):
 struct plain_closure_7 {
+    static constexpr bool made_anew = true;
     void operator()(Any t, Any out_);
 
     void trace_fields(py::Tracer&) const;
@@ -126,6 +133,7 @@ struct plain_closure_7 {
 
 // L293: def ends(t):
 struct ends_closure_8 {
+    static constexpr bool made_anew = true;
     void operator()(Any t);
 
     void trace_fields(py::Tracer&) const;
@@ -142,6 +150,7 @@ struct reads_closure_9 {
 
 // L302: def both(t):
 struct both_closure_10 {
+    static constexpr bool made_anew = true;
     void operator()(Any t);
 
     void trace_fields(py::Tracer&) const;
@@ -173,6 +182,7 @@ struct once_closure_13 {
 
 // L348: lambda t, out:
 struct lambda_closure_14 {
+    static constexpr bool made_anew = true;
     Any operator()(Any t, Any out_);
 
     void trace_fields(py::Tracer&) const;

@@ -73,29 +73,4 @@ void collect(Int generation)
     py::heap::collect();  SNK_CHECK(61);
 }
 
-// L64: def freeze() -> None:
-// What is alive now stays until unfreeze(): with the mini collector no collection looks at it
-//         again,
-// but for what the program changes of it (docs/design/freeze.md).
-SNK_SMALL void freeze()
-{
-    SNK_LIB_FRAME(void);
-
-    py::heap::freeze();  SNK_CHECK(67);
-}
-
-// L70: def unfreeze() -> None:
-// What freeze() kept is collected as all else again.
-SNK_SMALL void unfreeze()
-{
-    py::heap::unfreeze();
-}
-
-// L75: def get_freeze_count() -> int:
-// How many objects are frozen.
-SNK_SMALL Int get_freeze_count()
-{
-    return py::heap::frozen();
-}
-
 }  // namespace snk::gc

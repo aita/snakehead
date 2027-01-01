@@ -31,18 +31,17 @@ Any expanded(Any s, Any size)
     SNK_DEF("expanded", 6, Any);
 
     static constinit const py::dyn::Site site_expandtabs_1{"expandtabs"};
-    Any result = {};  SNK_ROOTS(s, size, result, (Any) tmp_1, (Any) tmp_2, (str) tmp_3);
+    Any result = {};  SNK_ROOTS(result, (Any) tmp_2);
     SNK_TRY {
         // L8: return s.expandtabs(size)
-        Any tmp_1 = py::dyn::callmethod(site_expandtabs_1, s, {size});
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
+        Any tmp_1 = py::dyn::callmethod(site_expandtabs_1, s, {size});  SNK_CHECK(8);
         result = tmp_1;  SNK_KEEP(result);
     } SNK_EXCEPT_OF(Exception, (OverflowError, TypeError), e) {
         // L10: return type(e).__name__, str(e)
         Any tmp_2 = py::box(py::type_attr_name(py::type_of(e)));  SNK_KEEP(tmp_2); SNK_GC();
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(10);
+        str tmp_3 = py::exception_str(e);  SNK_CHECK(10); SNK_GC_WITH(tmp_3);
         result = py::box(std::pair<Any, Any>{tmp_2, py::box(tmp_3)});
-                SNK_KEEP(result); SNK_DROP(tmp_2, tmp_3); SNK_GC();
+                SNK_KEEP(result); SNK_DROP(tmp_2); SNK_GC();
     } SNK_END_TRY
     return result;
 }
@@ -51,15 +50,13 @@ Any expanded(Any s, Any size)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (Any) text_item_1, (py::shadow::ErasedWide) held_2,
-            (Any) size_item_1);
 
-    {
+    {  SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
         auto&& held = list<Any>{py::box(str("a\tb")), py::box(py::bytes_literal<"a\011b">()),
                 py::box(bytearray::of_view(py::bytes_literal<"a\011b">()))};
                 SNK_KEEP(held); SNK_GC();
 
-        for (Any text_item_1 : held) {  SNK_KEEP(text_item_1); SNK_GC();
+        for (Any text_item_1 : held) {  SNK_GC_WITH(text_item_1);
             dynamic_expandtabs::text = text_item_1;  SNK_POLL(13);
 
 
@@ -80,7 +77,7 @@ void snk_h_top()
                         py::box(Int(std::int64_t{1099511627776})), py::box(Int(-5)),
                         py::box(Int(3)), py::box(true), py::box(str("a")), Any()};
                         SNK_KEEP(held_2);
-                for (Any size_item_1 : held_2) {  SNK_KEEP(size_item_1); SNK_GC();
+                for (Any size_item_1 : held_2) {  SNK_GC_WITH(size_item_1);
                     dynamic_expandtabs::size = size_item_1;  SNK_POLL(14);
                     dynamic_expandtabs::snk_h_set_size = true;
                     // L15: print(expanded(text, size))

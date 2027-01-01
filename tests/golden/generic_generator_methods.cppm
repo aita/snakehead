@@ -1118,7 +1118,7 @@ template <class T> Int lengths(Box<T>* b)
     while (Box_twice_1->snk_h_next(_)) {  SNK_KEEP(_); SNK_GC_POLL(104);
         n = py::own::add<1>(n, Int(1));  SNK_KEEP(n);
     }
-            SNK_DROP(Box_twice_1, _); SNK_CHECK_GC(104);
+            SNK_CHECK(104);
     return n;
 }
 

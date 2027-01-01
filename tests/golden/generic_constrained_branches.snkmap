@@ -53,9 +53,9 @@ f 24 33 16 code
 f 37 45 16 code
 48 52 def main() -> None:
 65 53 print(Text("abc").plain(), Text(b"abc").plain(), Text("abc").part(1), Text(b"abc").part(2))
-74 54 print(Text("abc").code(1), Text(b"abc").code(1))
-79 55 print(ends("hello"), ends(b"hello"), encoded("", "xé"), encoded(b"", "xé"))
-89 56 print(kind("a"), kind(b"a"))
-f 49 93 52 main
-96 59 main()
-f 97 101 1 <module>
+76 54 print(Text("abc").code(1), Text(b"abc").code(1))
+82 55 print(ends("hello"), ends(b"hello"), encoded("", "xé"), encoded(b"", "xé"))
+92 56 print(kind("a"), kind(b"a"))
+f 49 96 52 main
+99 59 main()
+f 100 104 1 <module>

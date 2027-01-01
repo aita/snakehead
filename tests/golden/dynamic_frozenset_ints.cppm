@@ -74,6 +74,7 @@ Any told(Any a, Any b);
 
 // L55: min(f)
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any _value);
 
     void trace_fields(py::Tracer&) const;
@@ -81,6 +82,7 @@ struct lambda_closure_0 {
 
 // L55: min(s)
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()(Any _value);
 
     void trace_fields(py::Tracer&) const;
@@ -88,6 +90,7 @@ struct lambda_closure_1 {
 
 // L59: min(f - f)
 struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
     Any operator()(Any _value);
 
     void trace_fields(py::Tracer&) const;

@@ -57,7 +57,7 @@ export namespace snk::bisect {
 template <class T> Int bisect_left(list<T> a, T x, Int lo = 0,
         Optional<Int> hi = Optional<Int>{py::nothing})
 {
-    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), a, x, lo, hi);
+    SNK_LIB_FRAME(Int);
 
     if (lo < 0) {
         // L65: raise ValueError("lo must be non-negative")
@@ -73,7 +73,7 @@ template <class T> Int bisect_left(list<T> a, T x, Int lo = 0,
         T item_1 = py::unfilled<T>();
         SNK_REQUIRE(a.item(mid, item_1), 69);
         if (py::py_lt<T>(item_1, x)) {
-            lo = py::small(mid.value() + 1);  SNK_KEEP(lo);
+            lo = py::small(mid.value() + 1);
         } else {
             end = mid;
         }

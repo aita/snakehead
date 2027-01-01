@@ -38,26 +38,22 @@ SNK_SMALL list<Any> snk_u_Zusnk_factory_nested_Zulocals_ZuT_z()
 Any nested()
 {
     SNK_DEF("nested", 4, Any);
-    SNK_ROOTS((py::stack<snk_u_nestedZpZflocalsZgZpT>) t_obj,
-            (py::stack<snk_u_nestedZpZflocalsZgZpT>) t_obj_1,
-            (list<Any>) _snk_factory_nested_locals_T_z_1, (snk_u_nestedZpZflocalsZgZpT*) a,
-            (list<Any>) _snk_factory_nested_locals_T_z_2, (snk_u_nestedZpZflocalsZgZpT*) b);
 
-    py::stack<snk_u_nestedZpZflocalsZgZpT> t_obj;  SNK_KEEP(t_obj);
-    py::stack<snk_u_nestedZpZflocalsZgZpT> t_obj_1;  SNK_KEEP(t_obj_1);
+    py::stack<snk_u_nestedZpZflocalsZgZpT> t_obj;
+    py::stack<snk_u_nestedZpZflocalsZgZpT> t_obj_1;
+            SNK_ROOTS((py::stack<snk_u_nestedZpZflocalsZgZpT>) t_obj,
+                    (py::stack<snk_u_nestedZpZflocalsZgZpT>) t_obj_1);
     // L8: a = T(); b = T(); a.z.append(3)
     list<Any> _snk_factory_nested_locals_T_z_1 =
             dynamic_factory_in_function::snk_u_Zusnk_factory_nested_Zulocals_ZuT_z();
-            SNK_KEEP(_snk_factory_nested_locals_T_z_1); SNK_CHECK_GC(8);
-    snk_u_nestedZpZflocalsZgZpT* a =
-            py::init_rooted(t_obj.make(), _snk_factory_nested_locals_T_z_1);
-            SNK_KEEP(a); SNK_DROP(_snk_factory_nested_locals_T_z_1); SNK_GC();
+            SNK_CHECK(8); SNK_KEEP(t_obj);
+    snk_u_nestedZpZflocalsZgZpT* a = py::init(t_obj.make(), _snk_factory_nested_locals_T_z_1);
+            SNK_GC();
     list<Any> _snk_factory_nested_locals_T_z_2 =
             dynamic_factory_in_function::snk_u_Zusnk_factory_nested_Zulocals_ZuT_z();
-            SNK_KEEP(_snk_factory_nested_locals_T_z_2); SNK_CHECK(8);
-    snk_u_nestedZpZflocalsZgZpT* b =
-            py::init_rooted(t_obj_1.make(), _snk_factory_nested_locals_T_z_2);
-            SNK_KEEP(b); SNK_DROP(_snk_factory_nested_locals_T_z_2); SNK_GC();
+            SNK_CHECK(8); SNK_KEEP(t_obj_1);
+    snk_u_nestedZpZflocalsZgZpT* b = py::init(t_obj_1.make(), _snk_factory_nested_locals_T_z_2);
+            SNK_GC();
     a->z.append(py::box(Int(3)));  SNK_CHECK_GC(8);
     return py::box(std::pair<Any, Any>{py::box(a->z), py::box(b->z)});
 }
@@ -68,7 +64,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     // L10: print(nested())
-    Any nested_1 = dynamic_factory_in_function::nested();  SNK_CHECK(10); SNK_GC_WITH(nested_1);
+    Any nested_1 = dynamic_factory_in_function::nested();  SNK_CHECK(10);
     py::print(nested_1);  SNK_CHECK_GC(10);
 }
 

@@ -69,11 +69,11 @@ SNK_SMALL void Text::init_(str text)
 // L21: def __init__(self, items):
 SNK_SMALL void snk_u_RecordZd901::init_(dict<str, Record*> items)
 {
-    SNK_DEF("__init__", 21, void);  SNK_ROOTS(this, items, (Any) tmp_1);
+    SNK_DEF("__init__", 21, void);  SNK_ROOTS(this, items);
 
     snk_u_ValueZd901::init_();  SNK_CHECK_GC(22);
     // L23: self.items = items
-    Any tmp_1 = py::dyn::boxed(items);  SNK_KEEP(tmp_1); SNK_DROP(items); SNK_CHECK_GC(23);
+    Any tmp_1 = py::dyn::boxed(items);  SNK_DROP(items); SNK_CHECK(23); SNK_GC_WITH(tmp_1);
     this->items = py::stored<Any>(this, tmp_1);
 }
 
@@ -98,11 +98,11 @@ SNK_SMALL void snk_u_RecordZd901::other()
 // L31: def names(self):
 SNK_SMALL Any snk_u_RecordZd901::names()
 {
-    SNK_DEF("names", 31, Any);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF("names", 31, Any);  SNK_ROOTS(this);
 
     // L32: return sorted(self.items)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sorted", {this->items});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(32);
+            SNK_CHECK(32); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -161,23 +161,23 @@ Record* Record::as_object()
 // L28: def other(self):
 Any Record::other()
 {
-    SNK_DEF("other", 28, Any);  SNK_ROOTS(this, (snk_u_RecordZd901*) record901_1);
+    SNK_DEF("other", 28, Any);  SNK_ROOTS(this);
 
     // L29: return Record({"other": self})
     snk_u_RecordZd901* record901_1 =
             py::init_rooted(py::make<snk_u_RecordZd901>(), dict<str, Record*>{{"other", this}});
-            SNK_KEEP(record901_1); SNK_CHECK_GC(29);
+            SNK_CHECK(29); SNK_GC_WITH(record901_1);
     return py::box(record901_1);
 }
 
 // L31: def names(self):
 Any Record::names()
 {
-    SNK_DEF("names", 31, Any);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF("names", 31, Any);  SNK_ROOTS(this);
 
     // L32: return sorted(self.items)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sorted", {this->items});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(32);
+            SNK_CHECK(32); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -190,9 +190,8 @@ void show(dict<str, std::variant<Value*, Int>> kept, str k)
     static constinit const py::dyn::Site site_names_1{"names"};
     static constinit const py::dyn::Site site_other_1{"other"};
     static constinit const py::dyn::Site site_names_2{"names"};
-            SNK_ROOTS(kept, k, (std::variant<Value*, Int, std::monostate>) o, (Any) tmp_1,
-                    (Any) tmp_3);
-    std::variant<Value*, Int, std::monostate> o = kept.get_or_none(k);  SNK_KEEP(o); SNK_GC();
+    std::variant<Value*, Int, std::monostate> o = kept.get_or_none(k);
+            SNK_ROOTS(kept, k, o, (Any) tmp_1, (Any) tmp_3);
     SNK_TRY {
         // L38: print(o.as_object().names())
         Any tmp_1 = py::dyn::callmethod(site_as_object_1,
@@ -226,14 +225,13 @@ void snk_h_top()
     // L44: found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
     Text* text_1 = py::init(py::make<Text>(), "a");  SNK_CHECK(44);
     std::variant<Value*, Int> snk_u_1 = std::variant<Value*, Int>{std::in_place_index<0>, text_1};
-            SNK_ROOTS(text_1, snk_u_1, (Any) snk_u, (Text*) text_2, (Any) tmp_1,
-                    (py::shadow::ErasedWide) held, (str) k_item_1);
-    Any snk_u = py::box(str("b"));  SNK_KEEP(snk_u); SNK_GC();
-    Text* text_2 = py::init(py::make<Text>(), "c");  SNK_KEEP(text_2); SNK_CHECK(44);
+    Any snk_u = py::box(str("b"));  SNK_GC_WITH(text_1, snk_u_1, snk_u);
+    Text* text_2 = py::init(py::make<Text>(), "c");  SNK_CHECK(44);
+            SNK_ROOTS(text_1, snk_u_1, snk_u, text_2, (py::shadow::ErasedWide) held);
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {snk_u, py::box(text_2), py::box(str("a")), py::box(Int(1))});
-            SNK_KEEP(tmp_1); SNK_DROP(snk_u, text_1, text_2); SNK_CHECK_GC(44);
-    Record* record_1 = py::init(py::make<Record>(), tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(44);
+            SNK_DROP(snk_u, text_1, text_2); SNK_CHECK(44); SNK_GC_WITH(tmp_1);
+    Record* record_1 = py::init(py::make<Record>(), tmp_1);  SNK_CHECK(44);
     std::variant<Value*, Int> snk_u_2 = std::variant<Value*, Int>{std::in_place_index<0>, record_1};
     dynamic_methods_give_family::found =
             py::stored_global<dict<str, std::variant<Value*, Int>>>(
@@ -241,7 +239,7 @@ void snk_h_top()
             {"n", std::variant<Value*, Int>{std::in_place_index<1>, 5}}});  SNK_DROP(snk_u_1);
     {
         auto&& held = list<str>{"t", "r"};  SNK_KEEP(held);
-        for (str k_item_1 : held) {  SNK_KEEP(k_item_1); SNK_GC();
+        for (str k_item_1 : held) {  SNK_GC_WITH(k_item_1);
             dynamic_methods_give_family::k = k_item_1;  SNK_POLL(45);
             dynamic_methods_give_family::snk_h_set_k = true;
             // L46: show(found, k)

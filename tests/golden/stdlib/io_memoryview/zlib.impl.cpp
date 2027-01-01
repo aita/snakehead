@@ -195,29 +195,17 @@ bytes decompress(bytes data, Int wbits, Int bufsize)
     // L378: if _c_ssize_t(bufsize) < 0:
     //           raise ValueError("bufsize must be non-negative")
     Int _c_ssize_t_1 = zlib::_c_ssize_t(bufsize);  SNK_CHECK(378);
-            SNK_ROOTS_IN(py::ctx(), data, bufsize, (Any) reply);
     if (_c_ssize_t_1 < 0) {
         // L379: raise ValueError("bufsize must be non-negative")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("bufsize must be non-negative"))),
                 379);
     }
-    Any reply = py::zlib::decompress(data, wbits, bufsize);  SNK_KEEP(reply); SNK_DROP(bufsize);
+            SNK_ROOTS_IN(py::ctx(), data, (Any) reply);
+    Any reply = py::zlib::decompress(data, wbits, bufsize);  SNK_KEEP(reply);
     zlib::_check(reply);  SNK_CHECK(381);
     // L382: return _data(reply)
     bytes tmp_1 = py::zlib::data(reply);  SNK_CHECK(382);
     return tmp_1;
-}
-
-// L432: def crc32(data: bytes, value: int = 0, /) -> int:
-// Compute a CRC-32 checksum of data.
-//
-// value
-// Starting value of the checksum.
-//
-// The returned checksum is an integer.
-SNK_SMALL Int crc32(bytes data, Int value)
-{
-    return py::zlib::crc32(data, static_cast<std::int64_t>(value.low_bits() & 4294967295ULL));
 }
 
 // ../../stdlib/zlib.py's top, which the initialisation runs.

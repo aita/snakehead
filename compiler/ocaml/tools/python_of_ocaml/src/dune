@@ -1,0 +1,7 @@
+; OCaml's typed trees (.cmt) to Python in Snakehead's subset (README.md)
+
+(executable
+ (name main)
+ ; (the typed trees are of the compiler that wrote them)
+ (enabled_if (and (>= %{ocaml_version} 5.3) (< %{ocaml_version} 5.4)))
+ (libraries compiler-libs.common))

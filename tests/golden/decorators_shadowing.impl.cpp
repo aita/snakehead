@@ -33,11 +33,11 @@ Int inner_closure_1::operator()(Int x)
 {
     SNK_DEF_RECURSIVE("inner", 8, Int);
 
-    fn<Int(Int)> helper = helper_closure_0{};  SNK_ROOTS(helper, (Int) result_1, (Int) result_2);
+    fn<Int(Int)> helper = helper_closure_0{};  SNK_ROOTS(helper, (Int) result_1);
     // L12: return f(x) + helper(10)
 
     Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(12);
-    Int result_2 = helper(Int(10));  SNK_KEEP(result_2); SNK_DROP(helper); SNK_CHECK_GC(12);
+    Int result_2 = helper(Int(10));  SNK_DROP(helper); SNK_CHECK(12); SNK_GC_WITH(result_2);
     return result_1 + result_2;
 }
 
@@ -69,10 +69,10 @@ Int inner_closure_4::operator()(Int x)
 {
     SNK_DEF_RECURSIVE("inner", 21, Int);
 
-    fn<Int(Int)> g = lambda_closure_3{};  SNK_ROOTS(g, (Int) result_1, (Int) result_2);
+    fn<Int(Int)> g = lambda_closure_3{};  SNK_ROOTS(g, (Int) result_1);
     // L23: return f(x) + g(10) + n
     Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(23);
-    Int result_2 = g(Int(10));  SNK_KEEP(result_2); SNK_DROP(g); SNK_CHECK_GC(23);
+    Int result_2 = g(Int(10));  SNK_DROP(g); SNK_CHECK(23); SNK_GC_WITH(result_2);
     return py::own::add<1>(result_1 + result_2, py::small(n));
 }
 
@@ -132,16 +132,16 @@ str risky_closure_8::operator()(str s)
 {
     SNK_DEF("risky", 43, str);
 
-    str result = {};  SNK_ROOTS(s, result, (Int) tmp_1, (str) tmp_2, (str) tmp_3);
+    str result = {};  SNK_ROOTS(result);
     SNK_TRY {
         // L45: return str(int(s))
-        Int tmp_1 = py::parse_int(s);  SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
-        str tmp_2 = py::to_str(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(45);
+        Int tmp_1 = py::parse_int(s);  SNK_CHECK(45); SNK_GC_WITH(tmp_1);
+        str tmp_2 = py::to_str(tmp_1);  SNK_CHECK(45); SNK_GC_WITH(tmp_2);
         result = tmp_2;  SNK_KEEP(result);
     } SNK_EXCEPT(ValueError, n) {
         // L47: return str(n)
-        str tmp_3 = py::exception_str(n);  SNK_KEEP(tmp_3); SNK_CHECK_GC(47);
-        result = tmp_3;  SNK_KEEP(result);
+        str tmp_3 = py::exception_str(n);  SNK_CHECK(47); SNK_GC_WITH(tmp_3);
+        result = tmp_3;
     } SNK_END_TRY
     return result;
 }
@@ -150,13 +150,13 @@ Int inner_closure_9::operator()(Int x)
 {
     SNK_DEF_RECURSIVE("inner", 42, Int);
 
-    fn<str(str)> risky = risky_closure_8{};  SNK_ROOTS(x, risky, (str) result_1, (Int) result_2);
+    fn<str(str)> risky = risky_closure_8{};  SNK_ROOTS(x, risky);
     // L49: print(risky("q"), n)
 
-    str result_1 = risky("q");  SNK_KEEP(result_1); SNK_DROP(risky); SNK_CHECK_GC(49);
-    py::print(result_1, n);  SNK_DROP(result_1); SNK_CHECK_GC(49);
+    str result_1 = risky("q");  SNK_DROP(risky); SNK_CHECK(49); SNK_GC_WITH(result_1);
+    py::print(result_1, n);  SNK_CHECK_GC(49);
     // L50: return f(x) + n
-    Int result_2 = f(x);  SNK_KEEP(result_2); SNK_DROP(x); SNK_CHECK_GC(50);
+    Int result_2 = f(x);  SNK_DROP(x); SNK_CHECK(50); SNK_GC_WITH(result_2);
     return result_2 + py::small(n);
 }
 
@@ -188,11 +188,11 @@ Int inner_closure_12::operator()(Int x)
 {
     SNK_DEF_RECURSIVE("inner", 58, Int);
 
-    fn<Int(Int)> helper = helper_closure_11{};  SNK_ROOTS(helper, (Int) result_1, (Int) result_2);
+    fn<Int(Int)> helper = helper_closure_11{};  SNK_ROOTS(helper, (Int) result_1);
     // L62: return f(x) + helper(3)
 
     Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(62);
-    Int result_2 = helper(Int(3));  SNK_KEEP(result_2); SNK_DROP(helper); SNK_CHECK_GC(62);
+    Int result_2 = helper(Int(3));  SNK_DROP(helper); SNK_CHECK(62); SNK_GC_WITH(result_2);
     return result_1 + result_2;
 }
 
@@ -208,13 +208,13 @@ fn<Int(Int)> shadow(fn<Int(Int)> f)
 
 Int inner_closure_13::operator()(Int x)
 {
-    SNK_DEF_RECURSIVE("inner", 69, Int);  SNK_ROOTS(x, (Int) result_1);
+    SNK_DEF_RECURSIVE("inner", 69, Int);  SNK_ROOTS(x);
 
     if (pre != none) {
         py::print((*pre).upper());  SNK_CHECK_GC(71);
     }
     // L72: return f(x)
-    Int result_1 = f(x);  SNK_KEEP(result_1); SNK_DROP(x); SNK_CHECK_GC(72);
+    Int result_1 = f(x);  SNK_DROP(x); SNK_CHECK(72); SNK_GC_WITH(result_1);
     return result_1;
 }
 
@@ -320,9 +320,9 @@ SNK_SMALL std::int64_t snk_u_Zudecorated_eZd_2(std::int64_t x)
     SNK_DEF("inner", 149, std::int64_t);
 
     Optional<str> snk_u_Zudecorated_eZd_preZd_2 = decorators_shadowing::snk_u_Zudecorated_eZd_pre;
-            SNK_ROOTS(snk_u_Zudecorated_eZd_preZd_2);
-    if (snk_u_Zudecorated_eZd_preZd_2 != none) {
-        py::print((*snk_u_Zudecorated_eZd_preZd_2).upper());  SNK_CHECK_GC(71);
+    if (snk_u_Zudecorated_eZd_preZd_2 != none) {  SNK_ROOTS(snk_u_Zudecorated_eZd_preZd_2);
+        py::print((*snk_u_Zudecorated_eZd_preZd_2).upper());
+                SNK_DROP(snk_u_Zudecorated_eZd_preZd_2); SNK_CHECK_GC(71);
     }
     return decorators_shadowing::_decorated_e(x);
 }
@@ -345,7 +345,7 @@ SNK_SMALL std::int64_t e(std::int64_t x)
             SNK_DROP(snk_u_Zudecorated_eZd_preZd_4);
     // L72: return f(x)
     std::int64_t _decorated_e_2_1 = decorators_shadowing::snk_u_Zudecorated_eZd_2(x);
-            SNK_CHECK_GC(72);
+            SNK_CHECK(72);
     return _decorated_e_2_1;
 }
 
@@ -462,10 +462,10 @@ namespace snk::decorators_shadowing {
 // L169: quiet def two(s: str) -> str:
 SNK_SMALL str two(str s)
 {
-    SNK_DEF("wrapper", 169, str);  SNK_ROOTS((str) r, (str) last);
+    SNK_DEF("wrapper", 169, str);  SNK_ROOTS((str) last);
 
-    str r = decorators_shadowing::_decorated_two(s);  SNK_KEEP(r); SNK_CHECK_GC(95);
-    str out_ = r;  SNK_DROP(r);
+    str r = decorators_shadowing::_decorated_two(s);  SNK_CHECK(95);
+    str out_ = r;
     str last = out_;  SNK_KEEP(last);
     py::print("done", last);  SNK_CHECK_GC(98);
     return last;
@@ -524,14 +524,13 @@ void snk_h_top()
     SNK_ROOTS((fn<fn<Int(Int)>(fn<Int(Int)>)>) times_1, (fn<Int(Int)>) result_1,
             (fn<fn<Int(Int)>(fn<Int(Int)>)>) lam_1, (fn<Int(Int)>) result_2,
             (fn<fn<Int(Int)>(fn<Int(Int)>)>) comp_1, (fn<Int(Int)>) result_3,
-            (fn<Int(Int)>) shadow_1, (fn<fn<Int(Int)>(fn<Int(Int)>)>) caught_1,
-            (fn<Int(Int)>) result_4, (Int) result_5, (Int) result_6, (Int) result_7, (Int) result_8,
-            (Int) g_1, (Int) h_1);
+            (fn<Int(Int)>) shadow_1, (fn<fn<Int(Int)>(fn<Int(Int)>)>) caught_1, (Int) result_5,
+            (Int) result_6, (Int) result_7, (Int) result_8, (Int) g_1, (Int) h_1);
 
     // L123: times(5)
 
     fn<fn<Int(Int)>(fn<Int(Int)>)> times_1 = decorators_shadowing::times(5);
-            SNK_KEEP(times_1); SNK_CHECK_GC(123);
+            SNK_KEEP(times_1); SNK_CHECK(123);
     fn<Int(Int)> result_1 = times_1(decorators_shadowing::_decorated_a);
             SNK_KEEP(result_1); SNK_CHECK_GC(123);
     decorators_shadowing::a = py::stored_global<fn<Int(Int)>>(result_1);
@@ -559,10 +558,9 @@ void snk_h_top()
     fn<fn<Int(Int)>(fn<Int(Int)>)> caught_1 = decorators_shadowing::caught(3);
             SNK_KEEP(caught_1); SNK_CHECK(143);
     fn<Int(Int)> result_4 = caught_1(decorators_shadowing::_decorated_caught_one);
-            SNK_KEEP(result_4); SNK_CHECK_GC(143);
+            SNK_CHECK(143); SNK_GC_WITH(result_4);
     decorators_shadowing::caught_one = py::stored_global<fn<Int(Int)>>(result_4);
-            SNK_DROP(caught_1, comp_1, lam_1, result_1, result_2, result_3, result_4, shadow_1);
-            SNK_DROP(times_1);
+            SNK_DROP(caught_1, comp_1, lam_1, result_1, result_2, result_3, shadow_1, times_1);
     decorators_shadowing::snk_u_Zudecorated_eZd_pre =
             py::stored_global<Optional<str>>(Optional<str>{py::nothing});
 

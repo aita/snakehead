@@ -29,12 +29,12 @@ constexpr const char* snk_file_ = "bytes_codec_names.py";
 // L7: def encode(s: str, enc: str, errors: str = "strict") -> None:
 void encode(str s, str enc, str errors)
 {
-    SNK_DEF("encode", 7, void);  SNK_ROOTS(s, enc, errors, (bytes) tmp_1);
+    SNK_DEF("encode", 7, void);  SNK_ROOTS(enc);
 
     SNK_TRY {
         // L9: print(enc, s.encode(enc, errors))
-        bytes tmp_1 = py::encode_named(s, enc, errors);  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
-        py::print(enc, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(9);
+        bytes tmp_1 = py::encode_named(s, enc, errors);  SNK_CHECK(9); SNK_GC_WITH(tmp_1);
+        py::print(enc, tmp_1);  SNK_CHECK_GC(9);
     } SNK_EXCEPT(LookupError, e) {
         py::print(py::type_attr_name(py::type_of(e)));  SNK_CHECK_GC(11);
     } SNK_EXCEPT(UnicodeEncodeError, e) {
@@ -47,14 +47,14 @@ void encode(str s, str enc, str errors)
 // L18: def decode(b: bytes, enc: str, errors: str = "strict") -> None:
 void decode(bytes b, str enc, str errors)
 {
-    SNK_DEF("decode", 18, void);  SNK_ROOTS(b, enc, errors, (str) tmp_1, (str) tmp_2);
+    SNK_DEF("decode", 18, void);  SNK_ROOTS(b, enc, errors, (str) tmp_1);
 
     SNK_TRY {
         // L20: print(enc, b.decode(enc, errors), bytearray(b).decode(encoding=enc, errors=errors))
         str tmp_1 = b.decode_named(enc, errors);  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
         str tmp_2 = bytearray::of_view(b).decode_named(enc, errors);
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(20);
-        py::print(enc, tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(20);
+                SNK_CHECK(20); SNK_GC_WITH(tmp_2);
+        py::print(enc, tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK_GC(20);
     } SNK_EXCEPT(LookupError, e) {
         py::print(py::type_attr_name(py::type_of(e)));  SNK_CHECK_GC(22);
     } SNK_EXCEPT(UnicodeDecodeError, e) {
@@ -98,10 +98,9 @@ void main()
         return py::of_rows<list<str>>(snk_rows_);
     }();
     str enc;
-            SNK_ROOTS(names, enc, (str) enc_item_1, (py::shadow::ErasedWide) held, (str) enc_item_2,
-                    (bytes) tmp_1, (bytes) tmp_2, (bytearray) snk_u, (bytes) tmp_3, (bytes) tmp_4,
-                    (str) errs, (bytes) tmp_5, (str) tmp_6);
-    for (str enc_item_1 : names) {  SNK_KEEP(enc_item_1); SNK_GC();
+            SNK_ROOTS(names, enc, (py::shadow::ErasedWide) held, (bytes) tmp_1, (bytearray) snk_u,
+                    (str) errs, (bytes) tmp_5);
+    for (str enc_item_1 : names) {  SNK_GC_WITH(enc_item_1);
         enc = enc_item_1;  SNK_KEEP(enc); SNK_POLL(33);
         bytes_codec_names::encode("café", enc, "strict");  SNK_CHECK(34);
         bytes_codec_names::decode(py::bytes_literal<"caf\303\251">(), enc, "strict");
@@ -110,15 +109,15 @@ void main()
             SNK_DROP(names);
     {
         auto&& held = list<str>{"ascii", "latin-1"};  SNK_KEEP(held);
-        for (str enc_item_2 : held) {  SNK_KEEP(enc_item_2); SNK_GC();
+        for (str enc_item_2 : held) {  SNK_GC_WITH(enc_item_2);
             enc = enc_item_2;  SNK_KEEP(enc); SNK_POLL(36);
             bytes_codec_names::encode("caf€", enc, "strict");  SNK_CHECK(37);
         }
     }
-    bytes_codec_names::encode("abc", "ascii", "bogus");  SNK_CHECK_GC(38);
+    bytes_codec_names::encode("abc", "ascii", "bogus");  SNK_CHECK(38);
     bytes_codec_names::encode("café", "ascii", "bogus");  SNK_CHECK(39);
-    bytes_codec_names::decode(py::bytes_literal<"\377">(), "utf-8", "bogus");  SNK_CHECK_GC(40);
-    bytes_codec_names::decode(py::bytes_literal<"\377">(), "latin-1", "bogus");  SNK_CHECK_GC(41);
+    bytes_codec_names::decode(py::bytes_literal<"\377">(), "utf-8", "bogus");  SNK_CHECK(40);
+    bytes_codec_names::decode(py::bytes_literal<"\377">(), "latin-1", "bogus");  SNK_CHECK(41);
     bytes_codec_names::encode("abc", str(std::string_view("utf\0008", 5)), "strict");
             SNK_CHECK_GC(42);
     bytes_codec_names::encode("abc", "utf-8", str(std::string_view("str\000ict", 7)));
@@ -128,14 +127,14 @@ void main()
         // L46: print(bytes("caf\xe9", enc), bytearray("caf\xe9", enc, "strict"), bytes("x",
         //         encoding=enc, errors="strict"))
         bytes tmp_1 = py::encode_named("café", enc, "strict");  SNK_KEEP(tmp_1); SNK_CHECK_GC(46);
-        bytes tmp_2 = py::encode_named("café", enc, "strict");  SNK_KEEP(tmp_2); SNK_CHECK_GC(46);
-        bytearray snk_u = bytearray::of_view(tmp_2);  SNK_KEEP(snk_u); SNK_DROP(tmp_2); SNK_GC();
-        bytes tmp_3 = py::encode_named("x", enc, "strict");  SNK_KEEP(tmp_3); SNK_CHECK_GC(46);
-        py::print(tmp_1, snk_u, tmp_3);  SNK_DROP(snk_u, tmp_1, tmp_3); SNK_GC();
+        bytes tmp_2 = py::encode_named("café", enc, "strict");  SNK_CHECK(46); SNK_GC_WITH(tmp_2);
+        bytearray snk_u = bytearray::of_view(tmp_2);  SNK_KEEP(snk_u); SNK_GC();
+        bytes tmp_3 = py::encode_named("x", enc, "strict");  SNK_CHECK(46); SNK_GC_WITH(tmp_3);
+        py::print(tmp_1, snk_u, tmp_3);  SNK_DROP(snk_u, tmp_1); SNK_GC();
         str bad = "nope";
         // L48: print(bytes("caf\xe9", bad))
-        bytes tmp_4 = py::encode_named("café", bad, "strict");  SNK_KEEP(tmp_4); SNK_CHECK_GC(48);
-        py::print(tmp_4);  SNK_DROP(tmp_4); SNK_GC();
+        bytes tmp_4 = py::encode_named("café", bad, "strict");  SNK_CHECK(48); SNK_GC_WITH(tmp_4);
+        py::print(tmp_4);  SNK_GC();
     } SNK_EXCEPT(LookupError, e) {
         py::print(py::type_attr_name(py::type_of(e)));  SNK_CHECK_GC(50);
     } SNK_END_GUARD  SNK_DROP(enc); SNK_PASS();
@@ -143,8 +142,8 @@ void main()
     // L52: print("caf\xe9".encode("utf-8", errs), b"caf\xe9".decode("latin-1", errs))
     bytes tmp_5 = py::encode_named("café", "utf-8", errs);  SNK_KEEP(tmp_5); SNK_CHECK_GC(52);
     str tmp_6 = py::bytes_literal<"caf\351">().decode_named("latin-1", errs);
-            SNK_KEEP(tmp_6); SNK_DROP(errs); SNK_CHECK_GC(52);
-    py::print(tmp_5, tmp_6);  SNK_DROP(tmp_5, tmp_6); SNK_CHECK_GC(52);
+            SNK_DROP(errs); SNK_CHECK(52); SNK_GC_WITH(tmp_6);
+    py::print(tmp_5, tmp_6);  SNK_DROP(tmp_5); SNK_CHECK_GC(52);
 }
 
 }  // namespace snk::bytes_codec_names

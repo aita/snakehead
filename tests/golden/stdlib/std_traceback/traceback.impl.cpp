@@ -77,10 +77,9 @@ SNK_SMALL void FrameSummary::init_(str filename, Optional<Int> lineno, str name,
     this->lineno = py::stored<Optional<Int>>(this, lineno);
     this->name = py::stored<str>(this, name);
     Optional<str> text = Optional<str>{py::nothing};
-            SNK_ROOTS_IN(py::ctx(), this, line, (list<str>) tmp_1);
-    if (line != none) {
+    if (line != none) {  SNK_ROOTS_IN(py::ctx(), this, line, (list<str>) tmp_1);
         // L123: text = line.split("\n", 1)[0].strip()
-        list<str> tmp_1 = (*line).split("\n", 1);  SNK_KEEP(tmp_1); SNK_CHECK(123);
+        list<str> tmp_1 = (*line).split("\n", 1);  SNK_KEEP(tmp_1); SNK_DROP(line); SNK_CHECK(123);
         text = Optional<str>{py::some, tmp_1.unchecked(0).strip()};
     } else if (lineno != none) {
         text = Optional<str>{py::some, ""};
@@ -140,23 +139,23 @@ void Text_::init_(Optional<Int> limit, bool chain)
 void Text_::emit(list<str> texts, str margin)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), this, texts, margin, (str) before, (str) text, (list<str>) snk_u,
-            (list<str>) comp, (py::shadow::ErasedWide) held, (str) line);
 
-    if (this->depth == 0) {
+    if (this->depth == 0) {  SNK_ROOTS_IN(py::ctx(), this);
         this->out_.extend(texts);
         return;
     }
     // L320: before = " " * (2 * self.depth) + margin + " "
     str value_1 = str(" ") * (2 * this->depth);  SNK_CHECK(320);
-    str before = py::format(value_1, margin, " ");  SNK_KEEP(before); SNK_DROP(margin);
+            SNK_ROOTS_IN(py::ctx(), this, texts, (str) before, (str) text, (list<str>) snk_u,
+                    (list<str>) comp);
+    str before = py::format(value_1, margin, " ");  SNK_KEEP(before);
     for (str text : texts) {  SNK_KEEP(text);
         // L322: self.out.append("".join([before + line for line in text.splitlines(True)]))
         list<str> snk_u = this->out_;  SNK_KEEP(snk_u);
         list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
         {
-            auto&& held = text.splitlines(true);  SNK_KEEP(held);
-            for (str line : held) {  SNK_KEEP(line);
+            auto&& held = text.splitlines(true);
+            for (str line : held) {
                 comp.append(before + line);
             }
         }
@@ -174,11 +173,9 @@ void Text_::group(Shown_* s, list<str> frames)
     if (top) {
         this->depth = 1;
     }
-            SNK_ROOTS(this, s, frames, (list<str>) _exception_only_1, (Int) n,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (str) title,
-                    (list<str>) snk_u_1, (str) value_2, (str) value_3, (list<str>) snk_u_2,
-                    (str) value_4, (list<str>) snk_u, (str) value_5, (str) value_6,
-                    (list<str>) snk_u_3, (str) value_7);
+            SNK_ROOTS(this, s, frames, (Int) n, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (str) title, (list<str>) snk_u_1, (str) value_2, (str) value_3,
+                    (list<str>) snk_u, (str) value_5, (str) value_6);
     if (py::len(frames) != 0) {
         emit(list<str>{"Exception Group Traceback (most recent call last):\n"},
                 top ? str("+") : str("|"));  SNK_CHECK_GC(329);
@@ -187,8 +184,8 @@ void Text_::group(Shown_* s, list<str> frames)
             SNK_DROP(frames);
     // L331: self.emit(_exception_only(s.exc))
     list<str> _exception_only_1 = traceback::_exception_only(s->exc);
-            SNK_KEEP(_exception_only_1); SNK_CHECK_GC(331);
-    emit(_exception_only_1, "|");  SNK_DROP(_exception_only_1); SNK_CHECK(331);
+            SNK_CHECK(331); SNK_GC_WITH(_exception_only_1);
+    emit(_exception_only_1, "|");  SNK_CHECK(331);
     std::int64_t count = py::len(s->below).value();
     Int n = py::min_of<Int>(count, traceback::GROUP_WIDTH_ + 1);  SNK_KEEP(n);
     this->need_close = false;
@@ -257,10 +254,9 @@ void Text_::group(Shown_* s, list<str> frames)
             if (i_big_1 == py::small(n.value() - 1) && this->need_close) {
                 // L347: self.out.append(" " * (2 * self.depth) +
                 //         "+------------------------------------\n")
-                list<str> snk_u_2 = this->out_;  SNK_KEEP(snk_u_2);
-                str value_4 = str(" ") * (2 * this->depth);  SNK_KEEP(value_4); SNK_CHECK(347);
+                list<str> snk_u_2 = this->out_;
+                str value_4 = str(" ") * (2 * this->depth);  SNK_CHECK(347);
                 snk_u_2.append(value_4 + "+------------------------------------\n");
-                        SNK_DROP(snk_u_2, value_4);
                 this->need_close = false;
             }
             this->depth -= 1;
@@ -298,10 +294,9 @@ void Text_::group(Shown_* s, list<str> frames)
                 if (i == n.value() - 1 && this->need_close) {
                     // L347: self.out.append(" " * (2 * self.depth) +
                     //         "+------------------------------------\n")
-                    list<str> snk_u_3 = this->out_;  SNK_KEEP(snk_u_3);
-                    str value_7 = str(" ") * (2 * this->depth);  SNK_KEEP(value_7); SNK_CHECK(347);
+                    list<str> snk_u_3 = this->out_;
+                    str value_7 = str(" ") * (2 * this->depth);  SNK_CHECK(347);
                     snk_u_3.append(value_7 + "+------------------------------------\n");
-                            SNK_DROP(snk_u_3, value_7);
                     this->need_close = false;
                 }
                 this->depth -= 1;
@@ -465,11 +460,9 @@ list<FrameSummary*> extract_tb(py::Traceback* tb, Optional<Int> limit)
         frames.append(framesummary_1);
         tb = py::traceback_next(tb);  SNK_KEEP(tb);
     }
-            SNK_DROP(tb);
     if (limit != none) {
         frames = *limit >= 0 ? frames.slice(0, *limit)
                 : frames.slice(*limit, py::int_constant<std::int64_t{9223372036854775807}>());
-                SNK_KEEP(frames);
     }
     return frames;
 }
@@ -493,7 +486,6 @@ SNK_SMALL str _format_frame(FrameSummary* frame)
     Optional<str> line = frame->line;  SNK_KEEP(line); SNK_DROP(frame);
     if (line != none && (*line).strip() != "") {
         row = py::own::append(row, row_room, py::format("    ", (*line).strip(), "\n"));
-                SNK_KEEP(row);
     }
     return py::own::share(row, row_room);
 }
@@ -503,9 +495,9 @@ SNK_SMALL str _repeated(Int count)
 {
     SNK_LIB_FRAME(str);
 
-    count -= traceback::RECURSIVE_CUTOFF_;  SNK_ROOTS_IN(py::ctx(), count);
+    count -= traceback::RECURSIVE_CUTOFF_;
     // L175: return f"  [Previous line repeated {count} more time{'s' if count > 1 else ''}]\n"
-    Int tmp_1 = py::int_text(count);  SNK_CHECK(175);
+    Int tmp_1 = py::int_text(count);  SNK_CHECK(175);  SNK_ROOTS_IN(py::ctx(), count);
     str value_1 = py::format("  [Previous line repeated ", tmp_1, " more time",
             count > 1 ? "s" : "", "]\n");  SNK_CHECK(175);
     return value_1;
@@ -553,69 +545,6 @@ list<str> _format_frames(list<FrameSummary*> frames)
 
 namespace snk::traceback {
 
-// L199: def format_tb(tb: TracebackType | None, limit: int | None = None) -> list[str]:
-// A shorthand for 'format_list(extract_tb(tb, limit))'.
-SNK_SMALL list<str> format_tb(py::Traceback* tb, Optional<Int> limit)
-{
-    SNK_LIB_FRAME(list<str>);
-
-    // L201: return _format_frames(extract_tb(tb, limit))
-    list<FrameSummary*> extract_tb_1 = traceback::extract_tb(tb, limit);  SNK_CHECK(201);
-    list<str> _format_frames_1 = traceback::_format_frames(extract_tb_1);  SNK_CHECK(201);
-    return _format_frames_1;
-}
-
-// L204: def format_list(extracted_list: list[FrameSummary], /) -> list[str]:
-// Format a list of tuples or FrameSummary objects for printing.
-//
-// Given a list of tuples or FrameSummary objects as returned by
-// extract_tb() or extract_stack(), return a list of strings ready
-// for printing.
-//
-// Each string in the resulting list corresponds to the item with the
-// same index in the argument list.  Each string ends in a newline;
-// the strings may contain internal newlines as well, for those items
-// whose source text line is not None.
-//
-// Snakehead: a list of FrameSummary objects, as extract_tb gives.
-SNK_SMALL list<str> format_list(list<FrameSummary*> extracted_list)
-{
-    SNK_LIB_FRAME(list<str>);
-
-    // L218: return _format_frames(extracted_list)
-    list<str> _format_frames_1 = traceback::_format_frames(extracted_list);  SNK_CHECK(218);
-    return _format_frames_1;
-}
-
-// L221: def format_exception_only(exc: BaseException | None, /) -> list[str]:
-// Format the exception part of a traceback.
-//
-// The return value is a list of strings, each ending in a newline.
-//
-// The list contains the exception's message, which is
-// normally a single string; however, for :exc:`SyntaxError` exceptions, it
-// contains several lines that (when printed) display detailed information
-// about where the syntax error occurred. Following the message, the list
-// contains the exception's ``__notes__``.
-//
-// When *show_group* is ``True``, and the exception is an instance of
-// :exc:`BaseExceptionGroup`, the nested exceptions are included as
-// well, recursively, with indentation relative to their nesting depth.
-//
-// Snakehead: an exception, not its class; no show_group, and no SyntaxError details.
-SNK_SMALL list<str> format_exception_only(BaseException* exc)
-{
-    SNK_LIB_FRAME(list<str>);
-
-    // L240: return _exception_only(exc)
-    list<str> _exception_only_1 = traceback::_exception_only(exc);  SNK_CHECK(240);
-    return _exception_only_1;
-}
-
-}  // namespace snk::traceback
-
-namespace snk::traceback {
-
 // L243: def _exception_only(exc: BaseException | None) -> list[str]:
 // TracebackException.format_exception_only: the last line, then the notes, a line each.
 list<str> _exception_only(BaseException* exc)
@@ -626,7 +555,7 @@ list<str> _exception_only(BaseException* exc)
         return list<str>{"NoneType: None\n"};
     }
             SNK_ROOTS_IN(py::ctx(), exc, (str) text, (list<str>) lines, (list<str>) notes,
-                    (str) note, (list<str>) tmp_2, (str) part);
+                    (str) note);
     str text = py::exception_report_str(exc);  SNK_KEEP(text);
     list<str> lines{text != "" ? py::format(py::exception_type_name(exc), ": ", text, "\n")
             : py::format(py::exception_type_name(exc), "\n")};  SNK_KEEP(lines); SNK_DROP(text);
@@ -641,11 +570,10 @@ list<str> _exception_only(BaseException* exc)
     for (str note : notes) {  SNK_KEEP(note);
         // L254: for part in note.split("\n"):
         //           lines.append(part + "\n")
-        list<str> tmp_2 = note.split("\n");  SNK_KEEP(tmp_2); SNK_CHECK(254);
-        for (str part : tmp_2) {  SNK_KEEP(part);
+        list<str> tmp_2 = note.split("\n");  SNK_CHECK(254);
+        for (str part : tmp_2) {
             lines.append(part + "\n");
         }
-                SNK_DROP(tmp_2);
     }
     return lines;
 }
@@ -745,18 +673,6 @@ SNK_SMALL list<str> format_exception(BaseException* exc, Optional<Int> limit, bo
     Shown_* _shown_1 = traceback::_shown(exc);  SNK_DROP(exc); SNK_CHECK(396);
     text->exception(_shown_1);  SNK_CHECK(396);
     return text->out_;
-}
-
-// L400: def format_exc(limit: int | None = None, chain: bool = True) -> str:
-// Like print_exc() but return a string.
-SNK_SMALL str format_exc(Optional<Int> limit, bool chain)
-{
-    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), limit, (list<str>) format_exception_1);
-
-    // L402: return "".join(format_exception(sys.exception(), limit=limit, chain=chain))
-    list<str> format_exception_1 = traceback::format_exception(py::handling(), limit, chain);
-            SNK_KEEP(format_exception_1); SNK_DROP(limit); SNK_CHECK(402);
-    return str("").join(format_exception_1);
 }
 
 // ../../stdlib/traceback.py's top, which the initialisation runs.

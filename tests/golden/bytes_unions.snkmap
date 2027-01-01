@@ -55,13 +55,13 @@ f 77 81 85 starts
 96 16 def kind(x: int | str | bytes | bytearray | None) -> str:
 100 17 if x is None:
 101 18 return "None"
-104 19 if isinstance(x, bytes):
-105 20 return f"bytes {x!r} {len(x)}"
-107 21 if isinstance(x, bytearray):
-108 22 x.append(33)
-109 23 return f"bytearray {x!r}"
-111 24 if isinstance(x, str):
-112 25 return "str " + x
+103 19 if isinstance(x, bytes):
+104 20 return f"bytes {x!r} {len(x)}"
+106 21 if isinstance(x, bytearray):
+107 22 x.append(33)
+108 23 return f"bytearray {x!r}"
+110 24 if isinstance(x, str):
+111 25 return "str " + x
 115 26 return f"int {x + 1}"
 f 97 118 16 kind
 121 29 def either(x: str | bytes) -> bool:
@@ -69,23 +69,23 @@ f 97 118 16 kind
 127 33 def flip(x: str | bytes) -> str | bytes:
 131 34 if isinstance(x, str):
 133 35 return x.encode()
-137 36 return x.decode()
-f 128 140 33 flip
-143 39 def matched(x: int | bytes | bytearray | str) -> str:
-147 41 case bytes():
-148 42 return "b" + x.hex()
-149 43 case bytearray(b):
-151 44 return f"ba{len(b)}"
-152 45 case str(s):
-154 46 return s
-156 48 return "i"
-f 144 158 39 matched
-161 51 def default(x: bytes | None = None) -> int:
-163 52 return -1 if x is None else len(x)
-167 55 def optional(n: int) -> bytes | None:
-172 56 return None if n == 0 else bytes([64 + n])
-f 168 180 55 optional
-183 92 def main() -> None:
+138 36 return x.decode()
+f 128 141 33 flip
+144 39 def matched(x: int | bytes | bytearray | str) -> str:
+148 41 case bytes():
+149 42 return "b" + x.hex()
+150 43 case bytearray(b):
+152 44 return f"ba{len(b)}"
+153 45 case str(s):
+155 46 return s
+157 48 return "i"
+f 145 159 39 matched
+162 51 def default(x: bytes | None = None) -> int:
+164 52 return -1 if x is None else len(x)
+168 55 def optional(n: int) -> bytes | None:
+173 56 return None if n == 0 else bytes([64 + n])
+f 169 181 55 optional
+184 92 def main() -> None:
 200 93 ba = bytearray(b"xy")
 203 94 for x in (kind(1), kind("a"), kind(b"a\x00"), kind(b""), kind(ba), kind(None)):
 224 95 print(x)
@@ -102,12 +102,12 @@ f 168 180 55 optional
 290 106 print(matched(b"az"), matched(bytearray(b"az")), matched("s"), matched(3))
 304 107 print(default(), default(b""), default(b"abc"))
 309 108 print(join("a", "b"), join(b"a", b"b"), first("hello", 2), first(b"hello", 2))
-318 109 print(same("a", "a"), same(b"a", b"b"), shown("a"), shown(b"a"))
-325 110 t = Text("abc")
-326 111 b = Text(b"abc")
-330 112 print(t.cut(1, 3), b.cut(1, 3), len(t.twice()), b.twice().s, t.starts("ab"), b.starts(b"b"))
-341 113 d: dict[str, str | bytes] = {"s": "x", "b": b"x"}
-347 114 print(d, d["b"])
-f 184 350 92 main
-353 117 main()
-f 354 358 1 <module>
+317 109 print(same("a", "a"), same(b"a", b"b"), shown("a"), shown(b"a"))
+323 110 t = Text("abc")
+324 111 b = Text(b"abc")
+327 112 print(t.cut(1, 3), b.cut(1, 3), len(t.twice()), b.twice().s, t.starts("ab"), b.starts(b"b"))
+338 113 d: dict[str, str | bytes] = {"s": "x", "b": b"x"}
+344 114 print(d, d["b"])
+f 185 347 92 main
+350 117 main()
+f 351 355 1 <module>

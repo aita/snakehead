@@ -57,34 +57,34 @@ file toplevel.impl.cpp toplevel.py
 46 40 print(stage.OPENED_AT, stage.lights.BRIGHT)
 f 33 47 36 main
 50 4 import counts
-56 5 import guarded
-57 6 import stage.lights
-60 9 print("top starts")
-61 10 TOTAL = 0
-62 11 for i in range(4):
-66 12 TOTAL += i
-70 13 NAMES: list[str] = []
-71 14 for w in ["a", "bb", "ccc"]:
-77 15 NAMES.append(w)
-82 16 A, B = 1, "two"
-85 17 C = D = [0]
-88 18 WORDS = "x"
-89 19 WORDS += "yz"
-91 20 k = 0
-92 21 while k < 3:
-93 22 k += 1
-96 23 if TOTAL > 3:
-97 24 MODE = "big"
-99 26 MODE = "small"
-101 27 try:
-103 28 VAL = int("12")
-l 102 105
-106 30 print("finally")
-l 106 107
-108 31 COUNTS.append(TOTAL)
-109 32 C.append(1)
-110 33 assert TOTAL == 6
-113 44 print("guard")
-114 45 main()
-f 51 115 1 <module>
-119 4 import counts
+55 5 import guarded
+56 6 import stage.lights
+59 9 print("top starts")
+60 10 TOTAL = 0
+61 11 for i in range(4):
+65 12 TOTAL += i
+69 13 NAMES: list[str] = []
+70 14 for w in ["a", "bb", "ccc"]:
+76 15 NAMES.append(w)
+81 16 A, B = 1, "two"
+84 17 C = D = [0]
+87 18 WORDS = "x"
+88 19 WORDS += "yz"
+90 20 k = 0
+91 21 while k < 3:
+92 22 k += 1
+95 23 if TOTAL > 3:
+96 24 MODE = "big"
+98 26 MODE = "small"
+100 27 try:
+102 28 VAL = int("12")
+l 101 104
+105 30 print("finally")
+l 105 106
+107 31 COUNTS.append(TOTAL)
+108 32 C.append(1)
+109 33 assert TOTAL == 6
+112 44 print("guard")
+113 45 main()
+f 51 114 1 <module>
+118 4 import counts

@@ -56,7 +56,8 @@ Any module_of(Any name, Any get, Any session)
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_snk_get_1{"_snk_get"};
     Any found = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), name, get, session, found, (snk_h_type_module*) chained28_8);
+            SNK_ROOTS_IN(py::ctx(), name, get, session, (Any) found,
+                    (snk_h_type_module*) chained28_8);
     found = py::dyn::callmethod(site_get_1, _dyn_modules::_made, {name});
             SNK_KEEP(found); SNK_CHECK(26);
     if (found.is_none()) {

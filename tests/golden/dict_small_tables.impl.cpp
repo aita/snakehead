@@ -33,18 +33,17 @@ SNK_SMALL void Model::init_()
 // L7: def set(self, k: str, v: int) -> None:
 SNK_SMALL void Model::set(str k, Int v)
 {
-    SNK_DEF("set", 7, void);  SNK_ROOTS(this, k, v, (list<Int>) tmp_1);
+    SNK_DEF("set", 7, void);
 
     if (this->keys.contains(k)) {
         // L9: self.values[self.keys.index(k)] = v
-        list<Int> tmp_1 = this->values;  SNK_KEEP(tmp_1);
+        list<Int> tmp_1 = this->values;  SNK_ROOTS(this, v, tmp_1);
         Int tmp_2 = this->keys.index(k);  SNK_CHECK(9);
-        SNK_REQUIRE(tmp_1.put(tmp_2, v), 9);  SNK_DROP(tmp_1); SNK_GC();
+        SNK_REQUIRE(tmp_1.put(tmp_2, v), 9);  SNK_DROP(tmp_1, v); SNK_GC();
     } else {
         this->keys.append(k);
         this->values.append(v);
     }
-            SNK_DROP(k, v); SNK_GC();
 }
 
 // L14: def drop(self, k: str) -> None:
@@ -60,9 +59,7 @@ SNK_SMALL void Model::drop(str k)
 // L20: def check(d: dict[str, int], m: Model) -> None:
 void check(dict<str, Int> d, Model* m)
 {
-    SNK_DEF("check", 20, void);
-    SNK_ROOTS(d, m, (py::shadow::ErasedWide) held, (str) counted22_16,
-            (py::shadow::ErasedWide) held_2, (Int) item_1, (Int) item_2);
+    SNK_DEF("check", 20, void);  SNK_ROOTS(d, m, (py::shadow::ErasedWide) held);
 
     if (!(py::py_eq(d.keys_view().list(), m->keys) &&
             py::py_eq(d.values_view().list(), m->values) && py::len(d) == py::len(m->keys))) {
@@ -72,16 +69,16 @@ void check(dict<str, Int> d, Model* m)
     std::int64_t count22_16 = 0;
     {
         auto&& held = m->keys;  SNK_KEEP(held);
-        for (str counted22_16 : held) {  SNK_KEEP(counted22_16); SNK_GC_POLL(22);
-            auto held_2 = std::pair<Int, str>{count22_16, counted22_16};  SNK_KEEP(held_2);
-            auto& [i, k] = held_2;
+        for (str counted22_16 : held) {  SNK_POLL(22);
+            Int i = py::small(count22_16);
+            str k = counted22_16;
             count22_16 += 1;
             // L23: assert d[k] == m.values[i] and k in d
             Int item_1{};
-            SNK_REQUIRE(d.item(k, item_1), 23);  SNK_KEEP(item_1);
+            SNK_REQUIRE(d.item(k, item_1), 23);
             Int item_2{};
-            SNK_REQUIRE(m->values.item(i, item_2), 23);  SNK_KEEP(item_2);
-            if (!(item_1 == item_2 && d.contains(k))) {
+            SNK_REQUIRE(m->values.item(i, item_2), 23);
+            if (!(item_1 == item_2 && d.contains(k))) {  SNK_GC();
                 py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(23);
             }
         }
@@ -92,12 +89,12 @@ void check(dict<str, Int> d, Model* m)
 Int random_ops(Int seed, Int names, std::int64_t steps)
 {
     SNK_DEF("random_ops", 26, Int);
-    SNK_ROOTS(seed, names, (py::stack<Model>) model_obj, (py::stack<Model>) model_obj_1,
-            (dict<str, Int>) d, (Model*) m, (Int) x, (Int) total, (str) k);
 
-    py::stack<Model> model_obj;  SNK_KEEP(model_obj);
-    py::stack<Model> model_obj_1;  SNK_KEEP(model_obj_1);
-    dict<str, Int> d;  SNK_KEEP(d);
+    py::stack<Model> model_obj;
+    py::stack<Model> model_obj_1;
+    dict<str, Int> d;
+            SNK_ROOTS(seed, names, model_obj, (py::stack<Model>) model_obj_1, d, (Model*) m,
+                    (Int) x, (Int) total, (str) k);
     Model* m = py::init_rooted(model_obj.make());  SNK_KEEP(m); SNK_CHECK_GC(28);
     Int x = seed;  SNK_KEEP(x); SNK_DROP(seed);
     Int total = 0;  SNK_KEEP(total);
@@ -154,7 +151,7 @@ Int random_ops(Int seed, Int names, std::int64_t steps)
                         m->set(k, py::small(step));  SNK_CHECK(53);
                     }
                 } else if (py::mod64(step, 97) == 0) {
-                    d.clear();
+                    d.clear();  SNK_KEEP(model_obj_1);
                     m = py::init_rooted(model_obj_1.make());  SNK_KEEP(m); SNK_CHECK(56);
                 } else if (py::mod64(step, 7) == 0) {
                     d = d.copy();  SNK_KEEP(d);
@@ -177,8 +174,7 @@ Int random_ops(Int seed, Int names, std::int64_t steps)
 void literals(std::int64_t i, str s)
 {
     SNK_DEF("literals", 66, void);
-    SNK_ROOTS(s, (dict<str, Int>) d, (dict<str, double>) small,
-            (dict<std::pair<Int, Int>, str>) pairs, (str) item_3, (list<dict<str, Int>>) comp);
+    SNK_ROOTS(s, (dict<str, double>) small, (dict<std::pair<Int, Int>, str>) pairs, (str) item_3);
 
     py::print(dict<Int, Int>{{i, 1}}, dict<Int, Int>{{i, 1}, {2, 2}},
             dict<str, Int>{{"a", i}, {"b", 2}}, dict<str, Int>{{s, 1}, {"a", 2}, {s + "", 3}});
@@ -190,12 +186,12 @@ void literals(std::int64_t i, str s)
             {10, 10}, {11, 11}});  SNK_CHECK_GC(70);
     dict<str, Int> d = dict<str, Int>{{"a", 1}, {"b", 2}, {"c", 3}, {"d", 4}, {"e", 5}, {"f", 6},
             {"g", 7}, {"h", 8}, {"i", 9}, {"j", 10}, {"k", 11}, {"l", 12}, {"m", 13}, {"n", 14},
-            {s, 15}};  SNK_KEEP(d);
+            {s, 15}};
     // L72: print(d, len(d), d[s])
     Int snk_u = py::len(d);
     Int item_1{};
     SNK_REQUIRE(d.item(s, item_1), 72);
-    py::print(d, snk_u, item_1);  SNK_DROP(d); SNK_CHECK_GC(72);
+    py::print(d, snk_u, item_1);  SNK_CHECK_GC(72);
     dict<str, double> small = dict<str, double>{{"a", 1.5}, {s, 2.5}};  SNK_KEEP(small);
     for (std::int64_t k = 0; k < 20; k++) {  SNK_GC();
         small.set(py::to_str(Int(k)), py::truediv(k, 2));
@@ -219,12 +215,12 @@ void literals(std::int64_t i, str s)
     dict<double, Int> floats = dict<double, Int>{{0.0, 1}, {-0.0, 2}, {1.0, 3},
             {static_cast<double>(i), 4}};
     py::print(floats);  SNK_CHECK_GC(81);
-    list<dict<str, Int>> comp = list<dict<str, Int>>::to_fill();  SNK_KEEP(comp);
-    for (std::int64_t j = 0; j < 4; j++) {  SNK_GC();
+    list<dict<str, Int>> comp = list<dict<str, Int>>::to_fill();
+    for (std::int64_t j = 0; j < 4; j++) {  SNK_GC_WITH(comp);
         comp.append(dict<str, Int>{{"n", j}, {s, j * j}});
     }
             SNK_DROP(s);
-    list<dict<str, Int>> several = comp;  SNK_DROP(comp);
+    list<dict<str, Int>> several = comp;
     several.unchecked(1).set("n", 7);
     several.unchecked(2).set("new", 8);
     py::print(several);  SNK_CHECK_GC(85);
@@ -234,17 +230,17 @@ void literals(std::int64_t i, str s)
 void while_iterating()
 {
     SNK_DEF("while_iterating", 88, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) start, (dict<Int, Int>) comp,
-            (py::RangeLoop<true>) j_range_1, (Int) j_big_1, (dict<Int, Int>) d, (list<Int>) seen,
-            (Int) k);
 
     {
-        auto&& held = list<Int>{3, 4, 5, 6, 10, 11};  SNK_KEEP(held);
+        auto&& held = list<Int>{3, 4, 5, 6, 10, 11};
+                SNK_ROOTS((py::shadow::ErasedWide) held, (Int) start, (dict<Int, Int>) d,
+                        (list<Int>) seen, (Int) k);
+                SNK_KEEP(held);
         for (Int start : held) {  SNK_KEEP(start); SNK_GC_POLL(90);
             for (std::int64_t changes = 1; changes < 9; ) {  SNK_GC_POLL(91);
                 const std::int64_t changes_end_1 = py::range_block_end(changes, 9, 1);
                 for (; changes < changes_end_1; changes++) {  SNK_GC();
-                    dict<Int, Int> comp;  SNK_KEEP(comp);
+                    dict<Int, Int> comp;
                     // L92: {j: j for j in range(start)}
                     Int j_from_1 = Int(0);
                     Int j_to_1 = start;
@@ -254,21 +250,21 @@ void while_iterating()
                     py::range_bounds(j_from_1, j_to_1, 1, j_a_1, j_b_1, nullptr, &j_cut_1);
                     if (j_cut_1) {
                         py::RangeLoop<true> j_range_1 = py::RangeLoop<true>(j_from_1, j_to_1, 1);
-                                SNK_KEEP(j_range_1);
-                        Int j_big_1;  SNK_KEEP(j_big_1);
+                        Int j_big_1;
                         for (; j_range_1.next(j_big_1); ) {
-                                    SNK_KEEP(j_big_1); SNK_KEEP_MOVED(j_range_1); SNK_GC_POLL(92);
+                                    SNK_GC_WITH(comp, j_range_1, j_big_1); SNK_POLL(92);
                             comp.set(j_big_1, j_big_1);
                         }
                     } else {
-                        for (std::int64_t j = j_a_1; j < j_b_1; ) {  SNK_GC_POLL(92);
+                        for (std::int64_t j = j_a_1; j < j_b_1; ) {
+                                    SNK_GC_WITH(comp); SNK_POLL(92);
                             const std::int64_t j_end_1 = py::range_block_end(j, j_b_1, 1);
-                            for (; j < j_end_1; j++) {  SNK_GC();
+                            for (; j < j_end_1; j++) {  SNK_GC_WITH(comp);
                                 comp.set(j, j);
                             }
                         }
                     }
-                    dict<Int, Int> d = comp;  SNK_KEEP(d); SNK_DROP(comp);
+                    dict<Int, Int> d = comp;  SNK_KEEP(d);
                     list<Int> seen = list<Int>::to_fill();  SNK_KEEP(seen);
                     SNK_TRY {
                         for (Int k : d) {  SNK_KEEP(k); SNK_GC_POLL(95);
@@ -296,12 +292,12 @@ Int same_key_again()
 {
     SNK_DEF("same_key_again", 107, Int);
 
-    dict<Int, Int> comp;  SNK_ROOTS(comp, (dict<Int, Int>) d);
-    for (std::int64_t j_2 = 0; j_2 < 200; j_2++) {  SNK_GC();
+    dict<Int, Int> comp;
+    for (std::int64_t j_2 = 0; j_2 < 200; j_2++) {  SNK_GC_WITH(comp);
         comp.set(j_2, j_2);
     }
-    dict<Int, Int> d = comp;  SNK_KEEP(d); SNK_DROP(comp);
-    std::int64_t j;
+    dict<Int, Int> d = comp;
+    std::int64_t j;  SNK_ROOTS(d);
     for (std::int64_t j = 0; j < 200000; ) {  SNK_GC_POLL(109);
         const std::int64_t j_end_1 = py::range_block_end(j, 200000, 1);
         for (; j < j_end_1; j++) {  SNK_GC();

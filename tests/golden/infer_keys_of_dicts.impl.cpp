@@ -42,14 +42,13 @@ SNK_SMALL Int KeysA::score(Int x)
 // L59: def best(self, xs):
 std::pair<list<Int>, Int> KeysA::best(list<Int> xs)
 {
-    SNK_DEF("best", 59, std::pair<list<Int>, Int>);
-    SNK_ROOTS(this, xs, (list<Int>) tmp_1, (Int) tmp_2);
+    SNK_DEF("best", 59, std::pair<list<Int>, Int>);  SNK_ROOTS(this, xs, (list<Int>) tmp_1);
 
     // L60: return sorted(xs, key=self.score), max(xs, key=self.score)
     list<Int> tmp_1 = py::sorted_by(xs, lambda_closure_13{this}, false);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(60);
     Int tmp_2 = py::list_max_by(xs, lambda_closure_14{this});
-            SNK_KEEP(tmp_2); SNK_DROP(xs); SNK_CHECK_GC(60);
+            SNK_DROP(xs); SNK_CHECK(60); SNK_GC_WITH(tmp_2);
     return {tmp_1, tmp_2};
 }
 
@@ -75,10 +74,10 @@ SNK_SMALL str text_f(str s)
     SNK_DEF("text_f", 6, str);
 
     // L7: return s.translate({ord("a"): None, 98: None})
-    Int tmp_1 = py::ord("a");  SNK_CHECK(7);  SNK_ROOTS(tmp_1, (str) tmp_2);
+    Int tmp_1 = py::ord("a");  SNK_CHECK(7);  SNK_ROOTS(tmp_1);
     str tmp_2 = py::str_translate(s,
             dict<Int, Optional<Int>>{{tmp_1, Optional<Int>{py::nothing}},
-            {98, Optional<Int>{py::nothing}}});  SNK_KEEP(tmp_2); SNK_CHECK_GC(7);
+            {98, Optional<Int>{py::nothing}}});  SNK_CHECK(7); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -108,20 +107,17 @@ str lambda_closure_2::operator()(str key)
 std::tuple<list<str>, list<str>, list<str>> text_g(str w)
 {
     SNK_DEF("text_g", 14, std::tuple<list<str>, list<str>, list<str>>);
-    SNK_ROOTS(w, (list<str>) tmp_1, (list<str>) snk_u, (list<str>) tmp_2, (list<str>) snk_u_2,
-            (list<str>) tmp_3);
+    SNK_ROOTS(w, (list<str>) tmp_1, (list<str>) tmp_2);
 
     // L15: return sorted(w, reverse=True), sorted(w, key=lambda c: c.lower()), sorted(w,
     //         key=str.lower, reverse=True)
     list<str> tmp_1 = py::sorted(w.chars(), true);  SNK_KEEP(tmp_1); SNK_GC();
-    list<str> snk_u = w.chars();  SNK_KEEP(snk_u); SNK_GC();
+    list<str> snk_u = w.chars();  SNK_GC_WITH(snk_u);
     fn<str(str)> snk_u_1 = lambda_closure_1{};
-    list<str> tmp_2 = py::sorted_by(snk_u, snk_u_1, false);
-            SNK_KEEP(tmp_2); SNK_DROP(snk_u); SNK_CHECK_GC(15);
-    list<str> snk_u_2 = w.chars();  SNK_KEEP(snk_u_2); SNK_DROP(w); SNK_GC();
+    list<str> tmp_2 = py::sorted_by(snk_u, snk_u_1, false);  SNK_KEEP(tmp_2); SNK_CHECK_GC(15);
+    list<str> snk_u_2 = w.chars();  SNK_DROP(w); SNK_GC_WITH(snk_u_2);
     fn<str(str)> snk_u_3 = lambda_closure_2{};
-    list<str> tmp_3 = py::sorted_by(snk_u_2, snk_u_3, true);
-            SNK_KEEP(tmp_3); SNK_DROP(snk_u_2); SNK_CHECK_GC(15);
+    list<str> tmp_3 = py::sorted_by(snk_u_2, snk_u_3, true);  SNK_CHECK(15); SNK_GC_WITH(tmp_3);
     return {tmp_1, tmp_2, tmp_3};
 }
 
@@ -147,13 +143,12 @@ Int lambda_closure_3::operator()(str k)
 // L28: def keys_f(c):
 str keys_f(dict<str, Int> c)
 {
-    SNK_DEF("keys_f", 28, str);  SNK_ROOTS(c, (list<str>) snk_u, (str) tmp_1);
+    SNK_DEF("keys_f", 28, str);  SNK_ROOTS(c);
 
     // L29: return max(c, key=lambda k: c[k])
-    list<str> snk_u = c.keys_view().list();  SNK_KEEP(snk_u); SNK_GC();
+    list<str> snk_u = c.keys_view().list();  SNK_GC_WITH(snk_u);
     fn<Int(str)> snk_u_1 = lambda_closure_3{c};  SNK_DROP(c);
-    str tmp_1 = py::list_max_by(snk_u, snk_u_1);
-            SNK_KEEP(tmp_1); SNK_DROP(snk_u); SNK_CHECK_GC(29);
+    str tmp_1 = py::list_max_by(snk_u, snk_u_1);  SNK_CHECK(29); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -180,18 +175,15 @@ Int lambda_closure_5::operator()(str k)
 // L32: def keys_g(c):
 std::pair<str, str> keys_g(dict<str, Int> c)
 {
-    SNK_DEF("keys_g", 32, std::pair<str, str>);
-    SNK_ROOTS(c, (list<str>) snk_u, (str) tmp_1, (list<str>) snk_u_2, (str) tmp_2);
+    SNK_DEF("keys_g", 32, std::pair<str, str>);  SNK_ROOTS(c, (str) tmp_1);
 
     // L33: return max(c, key=lambda k: c[k]), min(c, key=lambda k: c[k])
-    list<str> snk_u = c.keys_view().list();  SNK_KEEP(snk_u); SNK_GC();
+    list<str> snk_u = c.keys_view().list();  SNK_GC_WITH(snk_u);
     fn<Int(str)> snk_u_1 = lambda_closure_4{c};
-    str tmp_1 = py::list_max_by(snk_u, snk_u_1);
-            SNK_KEEP(tmp_1); SNK_DROP(snk_u); SNK_CHECK_GC(33);
-    list<str> snk_u_2 = c.keys_view().list();  SNK_KEEP(snk_u_2); SNK_GC();
+    str tmp_1 = py::list_max_by(snk_u, snk_u_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
+    list<str> snk_u_2 = c.keys_view().list();  SNK_GC_WITH(snk_u_2);
     fn<Int(str)> snk_u_3 = lambda_closure_5{c};  SNK_DROP(c);
-    str tmp_2 = py::list_min_by(snk_u_2, snk_u_3);
-            SNK_KEEP(tmp_2); SNK_DROP(snk_u_2); SNK_CHECK_GC(33);
+    str tmp_2 = py::list_min_by(snk_u_2, snk_u_3);  SNK_CHECK(33); SNK_GC_WITH(tmp_2);
     return {tmp_1, tmp_2};
 }
 
@@ -216,21 +208,19 @@ Int lambda_closure_7::operator()(std::pair<str, Int> kv)
 std::tuple<str, std::pair<str, Int>, Int> keys_h(dict<str, Int> c)
 {
     SNK_DEF("keys_h", 36, std::tuple<str, std::pair<str, Int>, Int>);
-    SNK_ROOTS(c, (list<str>) snk_u, (str) tmp_1, (list<std::pair<str, Int>>) snk_u_2,
-            (std::pair<str, Int>) tmp_2, (Int) tmp_3);
+    SNK_ROOTS(c, (str) tmp_1, (std::pair<str, Int>) tmp_2);
 
     // L37: return max(c.keys(), key=lambda k: c[k]), max(c.items(), key=lambda kv: kv[1]),
     //         max(c.values())
-    list<str> snk_u = c.keys_view().list();  SNK_KEEP(snk_u); SNK_GC();
+    list<str> snk_u = c.keys_view().list();  SNK_GC_WITH(snk_u);
     fn<Int(str)> snk_u_1 = lambda_closure_6{c};
-    str tmp_1 = py::list_max_by(snk_u, snk_u_1);
-            SNK_KEEP(tmp_1); SNK_DROP(snk_u); SNK_CHECK_GC(37);
-    list<std::pair<str, Int>> snk_u_2 = c.items_view().list();  SNK_KEEP(snk_u_2); SNK_GC();
+    str tmp_1 = py::list_max_by(snk_u, snk_u_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(37);
+    list<std::pair<str, Int>> snk_u_2 = c.items_view().list();  SNK_GC_WITH(snk_u_2);
     fn<Int(std::pair<str, Int>)> snk_u_3 = lambda_closure_7{};
     std::pair<str, Int> tmp_2 = py::list_max_by(snk_u_2, snk_u_3);
-            SNK_KEEP(tmp_2); SNK_DROP(snk_u_2); SNK_CHECK_GC(37);
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(37);
     Int tmp_3 = py::list_max(c.values_view().list());
-            SNK_KEEP(tmp_3); SNK_DROP(c); SNK_CHECK_GC(37);
+            SNK_DROP(c); SNK_CHECK(37); SNK_GC_WITH(tmp_3);
     return {tmp_1, tmp_2, tmp_3};
 }
 
@@ -254,21 +244,18 @@ Int lambda_closure_9::operator()(str key)
 std::tuple<str, str, str, str> keys_i(str s)
 {
     SNK_DEF("keys_i", 40, std::tuple<str, str, str, str>);
-    SNK_ROOTS(s, (str) tmp_1, (str) tmp_2, (list<str>) snk_u, (str) tmp_3, (set<str>) tmp_4,
-            (list<str>) snk_u_2, (str) tmp_5);
+    SNK_ROOTS(s, (str) tmp_1, (str) tmp_2, (str) tmp_3, (set<str>) tmp_4);
 
     // L41: return max(s), min(s), max(s, key=lambda x: -ord(x)), max(sorted(set(s)), key=s.count)
     str tmp_1 = py::list_max(s.chars());  SNK_KEEP(tmp_1); SNK_CHECK_GC(41);
     str tmp_2 = py::list_min(s.chars());  SNK_KEEP(tmp_2); SNK_CHECK_GC(41);
-    list<str> snk_u = s.chars();  SNK_KEEP(snk_u); SNK_GC();
+    list<str> snk_u = s.chars();  SNK_GC_WITH(snk_u);
     fn<Int(str)> snk_u_1 = lambda_closure_8{};
-    str tmp_3 = py::list_max_by(snk_u, snk_u_1);
-            SNK_KEEP(tmp_3); SNK_DROP(snk_u); SNK_CHECK_GC(41);
+    str tmp_3 = py::list_max_by(snk_u, snk_u_1);  SNK_KEEP(tmp_3); SNK_CHECK_GC(41);
     set<str> tmp_4 = py::set_of(s.chars());  SNK_KEEP(tmp_4); SNK_CHECK_GC(41);
-    list<str> snk_u_2 = tmp_4.sorted();  SNK_KEEP(snk_u_2); SNK_DROP(tmp_4); SNK_GC();
+    list<str> snk_u_2 = tmp_4.sorted();  SNK_DROP(tmp_4); SNK_GC_WITH(snk_u_2);
     fn<Int(str)> snk_u_3 = lambda_closure_9{s};  SNK_DROP(s);
-    str tmp_5 = py::list_max_by(snk_u_2, snk_u_3);
-            SNK_KEEP(tmp_5); SNK_DROP(snk_u_2); SNK_CHECK_GC(41);
+    str tmp_5 = py::list_max_by(snk_u_2, snk_u_3);  SNK_CHECK(41); SNK_GC_WITH(tmp_5);
     return {tmp_1, tmp_2, tmp_3, tmp_5};
 }
 
@@ -295,21 +282,17 @@ Int lambda_closure_11::operator()(str k)
 // L44: def keys_j(c):
 std::tuple<str, str, list<str>> keys_j(dict<str, Int> c)
 {
-    SNK_DEF("keys_j", 44, std::tuple<str, str, list<str>>);
-    SNK_ROOTS(c, (list<str>) snk_u, (str) tmp_1, (str) tmp_2, (list<str>) snk_u_2,
-            (list<str>) tmp_3);
+    SNK_DEF("keys_j", 44, std::tuple<str, str, list<str>>);  SNK_ROOTS(c, (str) tmp_1, (str) tmp_2);
 
     // L45: return max(c, key=lambda k: c[k], default="none"), max(c, default="z"), sorted(c,
     //         key=lambda k: c[k], reverse=True)
-    list<str> snk_u = c.keys_view().list();  SNK_KEEP(snk_u); SNK_GC();
+    list<str> snk_u = c.keys_view().list();  SNK_GC_WITH(snk_u);
     fn<Int(str)> snk_u_1 = lambda_closure_10{c};
-    str tmp_1 = py::list_max_by(snk_u, snk_u_1, "none");
-            SNK_KEEP(tmp_1); SNK_DROP(snk_u); SNK_CHECK_GC(45);
+    str tmp_1 = py::list_max_by(snk_u, snk_u_1, "none");  SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
     str tmp_2 = py::list_max_or(c.keys_view().list(), "z");  SNK_KEEP(tmp_2); SNK_GC();
-    list<str> snk_u_2 = c.keys_view().list();  SNK_KEEP(snk_u_2); SNK_GC();
+    list<str> snk_u_2 = c.keys_view().list();  SNK_GC_WITH(snk_u_2);
     fn<Int(str)> snk_u_3 = lambda_closure_11{c};  SNK_DROP(c);
-    list<str> tmp_3 = py::sorted_by(snk_u_2, snk_u_3, true);
-            SNK_KEEP(tmp_3); SNK_DROP(snk_u_2); SNK_CHECK_GC(45);
+    list<str> tmp_3 = py::sorted_by(snk_u_2, snk_u_3, true);  SNK_CHECK(45); SNK_GC_WITH(tmp_3);
     return {tmp_1, tmp_2, tmp_3};
 }
 
@@ -328,16 +311,15 @@ list<str> keys_m(list<str> ws)
 {
     SNK_DEF("keys_m", 67, list<str>);
 
-    dict<str, Int> freq;  SNK_ROOTS(ws, freq, (str) w, (list<str>) snk_u, (list<str>) tmp_1);
-    for (str w : ws) {  SNK_KEEP(w); SNK_GC_POLL(69);
+    dict<str, Int> freq;  SNK_ROOTS(ws, freq);
+    for (str w : ws) {  SNK_GC_WITH(w); SNK_POLL(69);
         freq.add_or(w, 0, 1);
     }
             SNK_DROP(ws);
     // L71: return sorted(freq, key=lambda k: freq[k], reverse=True)[:2]
-    list<str> snk_u = freq.keys_view().list();  SNK_KEEP(snk_u); SNK_GC();
+    list<str> snk_u = freq.keys_view().list();  SNK_GC_WITH(snk_u);
     fn<Int(str)> snk_u_1 = lambda_closure_12{freq};  SNK_DROP(freq);
-    list<str> tmp_1 = py::sorted_by(snk_u, snk_u_1, true);
-            SNK_KEEP(tmp_1); SNK_DROP(snk_u); SNK_CHECK_GC(71);
+    list<str> tmp_1 = py::sorted_by(snk_u, snk_u_1, true);  SNK_CHECK(71); SNK_GC_WITH(tmp_1);
     return tmp_1.slice(0, 2);
 }
 
@@ -354,12 +336,11 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((str) text_f_1, (str) text_k_1, (str) keys_f_1, (std::pair<str, str>) keys_g_1,
             (std::tuple<str, std::pair<str, Int>, Int>) keys_h_1,
-            (std::tuple<str, str, str, str>) keys_i_1, (std::pair<list<Int>, Int>) best_1,
-            (list<Int>) tmp_1, (list<str>) keys_m_1);
+            (std::tuple<str, str, str, str>) keys_i_1, (std::pair<list<Int>, Int>) best_1);
 
     // L23: print(text_f("abcab"), text_k("hello"), sorted("añb"), sorted(""))
 
-    str text_f_1 = infer_keys_of_dicts::text_f("abcab");  SNK_KEEP(text_f_1); SNK_CHECK_GC(23);
+    str text_f_1 = infer_keys_of_dicts::text_f("abcab");  SNK_KEEP(text_f_1); SNK_CHECK(23);
     str text_k_1 = infer_keys_of_dicts::text_k("hello");  SNK_KEEP(text_k_1); SNK_CHECK(23);
     py::print(text_f_1, text_k_1, py::sorted(str("añb").chars(), false),
             py::sorted(str("").chars(), false));  SNK_DROP(text_f_1, text_k_1); SNK_CHECK_GC(23);
@@ -395,13 +376,13 @@ void snk_h_top()
             SNK_KEEP(best_1); SNK_CHECK(64);
     list<Int> snk_u = list<Int>{1, 3};
     fn<Int(Int)> snk_u_1 = lambda_closure_0{};
-    list<Int> tmp_1 = py::sorted_by(snk_u, snk_u_1, false);  SNK_KEEP(tmp_1); SNK_CHECK_GC(64);
-    py::print(best_1, tmp_1);  SNK_DROP(best_1, tmp_1); SNK_CHECK_GC(64);
+    list<Int> tmp_1 = py::sorted_by(snk_u, snk_u_1, false);  SNK_CHECK(64); SNK_GC_WITH(tmp_1);
+    py::print(best_1, tmp_1);  SNK_DROP(best_1); SNK_CHECK_GC(64);
 
     // L74: print(keys_m("a b b c c c".split()))
     list<str> keys_m_1 = infer_keys_of_dicts::keys_m(str("a b b c c c").split());
-            SNK_KEEP(keys_m_1); SNK_CHECK_GC(74);
-    py::print(keys_m_1);  SNK_DROP(keys_m_1); SNK_CHECK_GC(74);
+            SNK_CHECK(74); SNK_GC_WITH(keys_m_1);
+    py::print(keys_m_1);  SNK_CHECK_GC(74);
 }
 
 // The module's initialisation (infer_keys_of_dicts.py's top): it runs once, at the first import of

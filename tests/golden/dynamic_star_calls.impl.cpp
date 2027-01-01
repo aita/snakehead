@@ -47,12 +47,12 @@ SNK_SMALL void C::init_(Any x, Any y)
 // L23: def m(self, *a):
 SNK_SMALL Any C::m(tuple_of<Any> _dyn_a)
 {
-    SNK_DEF("m", 23, Any);  SNK_ROOTS(this, (Any) a, (Any) tmp_1);
+    SNK_DEF("m", 23, Any);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(this, _dyn_a, a);  SNK_ROOTS(this, a);
     // L24: return (self.x, self.y) + a
     Any tmp_1 = py::dyn::add(py::box(std::pair<Any, Any>{this->x, this->y}), a);
-            SNK_KEEP(tmp_1); SNK_DROP(a); SNK_CHECK_GC(24);
+            SNK_DROP(a); SNK_CHECK(24); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -171,15 +171,15 @@ SNK_SMALL Any f(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
     SNK_DEF("f", 10, Any);
 
     static constinit const py::dyn::Site site_items_1{"items"};
-            SNK_ROOTS(_dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, _dyn_k, a);
 
-    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
+    Any k = py::box(_dyn_k);  SNK_GC_WITH(_dyn_a, _dyn_k, a, k);
+            SNK_ROOTS(_dyn_a, _dyn_k, a, k, (Any) tmp_1);
     // L11: return a, sorted(k.items())
     Any tmp_1 = py::dyn::callmethod(site_items_1, k, {});  SNK_KEEP(tmp_1); SNK_CHECK(11);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_1});
-            SNK_KEEP(tmp_2); SNK_DROP(_dyn_a, _dyn_k, k, tmp_1); SNK_CHECK_GC(11);
+            SNK_DROP(_dyn_a, _dyn_k, k, tmp_1); SNK_CHECK(11); SNK_GC_WITH(tmp_2);
     return py::box(std::pair<Any, Any>{a, tmp_2});
 }
 
@@ -198,23 +198,23 @@ SNK_SMALL Any grows(Any xs, tuple_of<Any> _dyn_a)
     SNK_DEF("grows", 27, Any);
 
     static constinit const py::dyn::Site site_append_1{"append"};
-            SNK_ROOTS(xs, (Any) a, (Int) tmp_1);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(xs, _dyn_a, a);  SNK_ROOTS(xs, a);
     py::dyn::callmethod(site_append_1, xs, {py::box(Int(9))});  SNK_CHECK_GC(28);
     // L29: return len(xs), a
-    Int tmp_1 = py::dyn::len(xs);  SNK_KEEP(tmp_1); SNK_DROP(xs); SNK_CHECK(29);
+    Int tmp_1 = py::dyn::len(xs);  SNK_CHECK(29);
     return py::box(std::pair<Any, Any>{py::box(tmp_1), a});
 }
 
 // L32: def tries(h, *a, **k):
 void tries(Any h, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
-    SNK_DEF("tries", 32, void);  SNK_ROOTS(h, _dyn_k, (Any) a, (Any) k, (str) print_arg0);
+    SNK_DEF("tries", 32, void);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(h, _dyn_a, _dyn_k, a);
 
-    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_DROP(_dyn_k); SNK_GC();
+    Any k = py::box(_dyn_k);  SNK_GC_WITH(h, _dyn_a, _dyn_k, a, k);
+            SNK_ROOTS(h, a, (str) print_arg0);
     SNK_TRY {
         // L34: print(h(*a, **k))
         Any tmp_1 = py::dyn::keywords_of(k);  SNK_CHECK(34);
@@ -279,7 +279,7 @@ void snk_h_top()
                     (Any) h, (::snk::_dyn_string::Template*) template_1, (Any) held64, (Any) tmp_79,
                     (Any) held64_2, (Any) held64_3, (Any) held64_4, (Any) held64_5, (Any) held66,
                     (Any) held66_2, (Any) tmp_80));
-    ::snk::_dyn_snakehead_complex::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::_dyn_snakehead_complex::snk_h_init();  SNK_CHECK(3);
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(4);
     ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK(5);
     ::snk::_dyn_string::snk_h_init();  SNK_CHECK(7);

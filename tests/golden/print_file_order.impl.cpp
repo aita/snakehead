@@ -57,16 +57,16 @@ SNK_SMALL str v(str s)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<W>) w_obj, (::snk::io::TextIOWrapper*) tmp_1,
-            (::snk::io::TextIOWrapper*) f_1, (::snk::io::TextIOWrapper*) tmp_2,
-            (str) _snk_then_close_read_1, (str) part_printed, (::snk::io::TextIOWrapper*) tmp_3,
-            (::snk::io::TextIOWrapper*) tmp_4, (str) part_printed_2, (str) part_printed_3,
-            (W*) w_1);
 
-    py::stack<W> w_obj;  SNK_KEEP(w_obj);
+    py::stack<W> w_obj;
     ::snk::io::snk_h_init();
+            SNK_ROOTS((py::stack<W>) w_obj, (::snk::io::TextIOWrapper*) tmp_1,
+                    (::snk::io::TextIOWrapper*) f_1, (::snk::io::TextIOWrapper*) tmp_2,
+                    (str) _snk_then_close_read_1, (str) part_printed,
+                    (::snk::io::TextIOWrapper*) tmp_3, (::snk::io::TextIOWrapper*) tmp_4,
+                    (str) part_printed_2, (str) part_printed_3);
 
-    ::snk::os::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::os::snk_h_init();  SNK_CHECK(3);
 
     ::snk::os::makedirs(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             "build"}, 511, true);  SNK_CHECK(20);
@@ -129,11 +129,12 @@ void snk_h_top()
     py::print(_snk_then_close_read_2);  SNK_CHECK_GC(25);
     // L26: print(v("a"), v("b"), sep="-", file=W("w"))
     str part_printed_2 = print_file_order::v("a");  SNK_KEEP(part_printed_2); SNK_CHECK(26);
-    str part_printed_3 = print_file_order::v("b");  SNK_KEEP(part_printed_3); SNK_CHECK(26);
+    str part_printed_3 = print_file_order::v("b");
+            SNK_KEEP(part_printed_3); SNK_CHECK(26); SNK_KEEP(w_obj);
     // L26: print(v("a"), v("b"), sep="-", file=W("w"))
-    W* w_1 = py::init(w_obj.make(), "w");  SNK_KEEP(w_1); SNK_CHECK_GC(26);
+    W* w_1 = py::init(w_obj.make(), "w");  SNK_CHECK_GC(26);
     std::int64_t write_1 = w_1->write(py::format(part_printed_2, "-", part_printed_3, "\n"));
-            SNK_DROP(part_printed_3, part_printed_2, w_1); SNK_CHECK_GC(26);
+            SNK_DROP(part_printed_3, part_printed_2); SNK_CHECK_GC(26);
     std::int64_t part_wrote_2 = write_1;
     ::snk::os::remove(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             print_file_order::p});  SNK_CHECK(27);

@@ -147,15 +147,14 @@ void snk_h_top()
     type_statement::type_ = py::stored_global<Int>(type_statement::type_);
             SNK_ROOTS((Int) twice_1, (str) first_1);
     py::print(type_statement::type_);  SNK_CHECK_GC(71);
-    type_statement::c = py::stored_global<Circle*>(py::init_rooted(py::make<Circle>(), 1.0));
-            SNK_GC();
+    type_statement::c = py::stored_global<Circle*>(py::init_fresh(py::make<Circle>(), 1.0));
     // L73: print(total([c, Rect(2.0, 3.0)]), speed("fast"), twice(lambda x: x * 3, 2), first(),
     //         first(c))
     double total_1 = type_statement::total(
             list<std::variant<Circle*, Rect*>>{
             std::variant<Circle*, Rect*>{std::in_place_index<0>, type_statement::c},
             std::variant<Circle*, Rect*>{std::in_place_index<1>,
-            py::init_rooted(py::make<Rect>(), 2.0, 3.0)}});  SNK_CHECK_GC(73);
+            py::init_fresh(py::make<Rect>(), 2.0, 3.0)}});  SNK_CHECK(73);
     std::int64_t snk_u = type_statement::speed("fast");
     Int twice_1 = type_statement::twice(lambda_closure_0{}, 2);  SNK_KEEP(twice_1); SNK_CHECK(73);
     str first_1 = type_statement::first(

@@ -57,6 +57,14 @@ struct SplitResult : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str scheme, str netloc, str path, str query, str fragment);
+    inline void init_fresh_(str scheme, str netloc, str path, str query, str fragment)
+    {
+        this->scheme = py::stored_fresh<str>(this, scheme);
+        this->netloc = py::stored_fresh<str>(this, netloc);
+        this->path = py::stored_fresh<str>(this, path);
+        this->query = py::stored_fresh<str>(this, query);
+        this->fragment = py::stored_fresh<str>(this, fragment);
+    }
 
     // L301: def username(self) -> str | None:
     SNK_SMALL Optional<str> username();

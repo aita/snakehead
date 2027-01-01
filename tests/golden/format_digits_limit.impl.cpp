@@ -42,7 +42,7 @@ void main()
 {
     SNK_DEF("main", 13, void);
 
-    format_digits_limit::show(1.5, "8.2f");  SNK_CHECK_GC(14);
+    format_digits_limit::show(1.5, "8.2f");  SNK_CHECK(14);
     format_digits_limit::show(1.5, "9999999999999999999");  SNK_CHECK(15);
     format_digits_limit::show(1.5, ".99999999999999999999f");  SNK_CHECK(16);
     format_digits_limit::show(1.5, "9223372036854775808");  SNK_CHECK(17);
@@ -58,7 +58,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    format_digits_limit::main();  SNK_CHECK_GC(24);
+    format_digits_limit::main();  SNK_CHECK(24);
 }
 
 // The module's initialisation (format_digits_limit.py's top): it runs once, at the first import of

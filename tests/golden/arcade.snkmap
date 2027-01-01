@@ -37,8 +37,8 @@ file arcade.snk_u_main.cppm arcade/__main__.py
 file arcade.snk_u_main.impl.cpp arcade/__main__.py
 0 17 main()
 28 9 def main() -> None:
-34 10 b = Board()
-37 11 print(rules.walk(b, [Move.RIGHT, Move.DOWN, Move.DOWN, rules.Move.RIGHT]))
-43 12 print(b.get(0, 1), b.get(2, 2), b.score())
-48 13 print(b.get(4, 0))
-f 29 50 9 main
+33 10 b = Board()
+35 11 print(rules.walk(b, [Move.RIGHT, Move.DOWN, Move.DOWN, rules.Move.RIGHT]))
+41 12 print(b.get(0, 1), b.get(2, 2), b.score())
+46 13 print(b.get(4, 0))
+f 29 48 9 main

@@ -203,7 +203,7 @@ void main()
     while (steps_1->snk_h_next(s)) {  SNK_KEEP(s); SNK_GC_POLL(22);
         py::print(s);  SNK_CHECK(23);
     }
-            SNK_DROP(s, steps_1); SNK_CHECK_GC(22);
+            SNK_CHECK(22);
 }
 
 // generator_local_rename_collision.py's top, which the initialisation runs.
@@ -211,7 +211,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    generator_local_rename_collision::main();  SNK_CHECK_GC(26);
+    generator_local_rename_collision::main();  SNK_CHECK(26);
 }
 
 // The module's initialisation (generator_local_rename_collision.py's top): it runs once, at the

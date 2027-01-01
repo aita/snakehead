@@ -42,4 +42,4 @@ def _whole_pow(x: complex, n: int) -> complex: may allocate; escapes x
 def _formatted(z: complex, spec: str) -> str: may raise IndexError, KeyboardInterrupt, ValueError, MemoryError, OverflowError, RecursionError; may allocate; escapes spec
 def _no_zero(s: str, point: bool) -> str: may allocate; escapes s
 def $init() -> None: may raise ValueError; noalloc
-cpp-interface 8c27b0988a374d798fd33f4ee15bd0d0
+cpp-interface bcc60ea1dac22f8c7c9a1b21fb21a434

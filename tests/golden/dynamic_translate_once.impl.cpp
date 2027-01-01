@@ -65,8 +65,7 @@ void snk_h_top()
             SNK_ROOTS((str) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) held19, (Any) tmp_4, (Any) tmp_5,
                     (Any) held19_2, (str) held19_3, (dict<Int, Optional<Int>>) tmp_6, (str) tmp_7,
                     (str) tmp_8, (str) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12,
-                    (py::shadow::ErasedWide) held, (Any) bad_item_1, (str) print_arg0,
-                    (Counting*) counting_1, (Any) tmp_14);
+                    (py::shadow::ErasedWide) held, (str) print_arg0, (Any) tmp_14);
 
     dynamic_translate_once::text = py::stored_global<str>(
             str(std::string_view("abcabcabc é€a\000b", 18)));  SNK_GC();
@@ -121,7 +120,7 @@ void snk_h_top()
             SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(22);
     {
         auto&& held = list<Any>{tmp_10, tmp_11, tmp_12};  SNK_KEEP(held);
-        for (Any bad_item_1 : held) {  SNK_KEEP(bad_item_1); SNK_GC();
+        for (Any bad_item_1 : held) {  SNK_GC_WITH(bad_item_1);
             dynamic_translate_once::bad = bad_item_1;  SNK_POLL(22);
             dynamic_translate_once::snk_h_set_bad = true;
             SNK_TRY {
@@ -139,10 +138,8 @@ void snk_h_top()
         }
     }
     // L27: c = Counting()
-    Counting* counting_1 = py::init_rooted(py::make<Counting>());
-            SNK_KEEP(counting_1); SNK_CHECK_GC(27);
-    dynamic_translate_once::c = py::stored_global<Counting*>(counting_1);
-            SNK_DROP(counting_1); SNK_CHECK(27);
+    Counting* counting_1 = py::init_rooted(py::make<Counting>());  SNK_CHECK(27);
+    dynamic_translate_once::c = py::stored_global<Counting*>(counting_1);  SNK_CHECK(27);
     // L28: print("aacaé".translate(c), c.asked)
     Any tmp_14 = py::dyn::callmethod(site_translate_6, py::box(str("aacaé")),
             {py::box(dynamic_translate_once::c)});  SNK_KEEP(tmp_14); SNK_CHECK_GC(28);

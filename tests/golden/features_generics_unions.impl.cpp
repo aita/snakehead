@@ -62,14 +62,15 @@ SNK_SMALL double norm(std::pair<double, double> p)
 // L60: def show(v: Score) -> str:
 SNK_SMALL str show(std::variant<Int, str> v)
 {
-    SNK_DEF("show", 60, str);  SNK_ROOTS(v, (str) value_1);
+    SNK_DEF("show", 60, str);
 
-    if (v.index() == 0) {
+    if (v.index() == 0) {  SNK_ROOTS(v);
         // L62: return "int " + str(v + 1)
         str value_1 = py::format("int ", *std::get_if<0>(&v) + 1);
-                SNK_KEEP(value_1); SNK_CHECK_GC(62);
+                SNK_CHECK(62); SNK_GC_WITH(value_1);
         return value_1;
     }
+            SNK_ROOTS(v);
     return "str " + (*std::get_if<1>(&v)).upper();
 }
 
@@ -90,11 +91,10 @@ SNK_SMALL str kind(std::variant<Int, str, std::monostate> v)
     if (v == none) {
         return "none";
     }
-            SNK_ROOTS(v, (str) value_1);
-    if (v.index() == 0) {
+    if (v.index() == 0) {  SNK_ROOTS(v);
         // L76: return "int " + str(v * 2)
         str value_1 = py::format("int ", *std::get_if<0>(&v) * 2);
-                SNK_KEEP(value_1); SNK_CHECK_GC(76);
+                SNK_CHECK(76); SNK_GC_WITH(value_1);
         return value_1;
     }
     return "str " + *std::get_if<1>(&v);
@@ -115,39 +115,36 @@ SNK_SMALL str lookup(dict<std::variant<Int, str>, str> d, std::variant<Int, str>
 void main()
 {
     SNK_DEF("main", 84, void);
-    SNK_ROOTS((py::stack<Box<Int>>) box_obj, (py::stack<Box<str>>) box_obj_1,
-            (py::stack<Box<double>>) box_obj_2, (py::stack<Square>) square_obj,
-            (py::stack<Square>) square_obj_1, (py::stack<Shape>) shape_obj, (Int) first_1,
-            (str) first_2, (Box<Int>*) b1, (Box<str>*) b2, (Box<double>*) b3, (Int) double_1,
-            (Square*) square_1, (str) show_1, (Square*) square_2, (str) kind_1, (str) kind_2,
-            (list<std::variant<Int, str>>) vals, (std::variant<Int, str>) v, (fn<Int(list<Int>)>) f,
-            (Int) result_1, (std::variant<Int, str>) u);
 
-    py::stack<Box<Int>> box_obj;  SNK_KEEP(box_obj);
-    py::stack<Box<str>> box_obj_1;  SNK_KEEP(box_obj_1);
-    py::stack<Box<double>> box_obj_2;  SNK_KEEP(box_obj_2);
-    py::stack<Square> square_obj;  SNK_KEEP(square_obj);
-    py::stack<Square> square_obj_1;  SNK_KEEP(square_obj_1);
-    py::stack<Shape> shape_obj;  SNK_KEEP(shape_obj);
+    py::stack<Box<Int>> box_obj;
+    py::stack<Box<str>> box_obj_1;
+    py::stack<Box<double>> box_obj_2;
+    py::stack<Square> square_obj;
+    py::stack<Square> square_obj_1;
+    py::stack<Shape> shape_obj;
     // L85: print(first([1, 2, 3]), first(["a", "b"]), pair(1, "x"), pair(2.5, True))
-    Int first_1 = features_generics_unions::first<Int>(list<Int>{1, 2, 3});
-            SNK_KEEP(first_1); SNK_CHECK(85);
-    str first_2 = features_generics_unions::first<str>(list<str>{"a", "b"});
-            SNK_KEEP(first_2); SNK_CHECK(85);
+    Int first_1 = features_generics_unions::first<Int>(list<Int>{1, 2, 3});  SNK_CHECK(85);
+    str first_2 = features_generics_unions::first<str>(list<str>{"a", "b"});  SNK_CHECK(85);
+            SNK_ROOTS((py::stack<Box<Int>>) box_obj, (py::stack<Box<str>>) box_obj_1,
+                    (py::stack<Box<double>>) box_obj_2, (py::stack<Square>) square_obj,
+                    (py::stack<Square>) square_obj_1, (py::stack<Shape>) shape_obj, first_1,
+                    first_2, (Int) double_1, (str) show_1, (str) kind_1, (str) kind_2,
+                    (list<std::variant<Int, str>>) vals, (std::variant<Int, str>) v,
+                    (fn<Int(list<Int>)>) f, (std::variant<Int, str>) u);
     py::print(first_1, first_2, features_generics_unions::pair<Int, str>(1, "x"),
             features_generics_unions::pair<double, bool>(2.5, true));
-            SNK_DROP(first_2); SNK_CHECK_GC(85);
-    Box<Int>* b1 = py::init(box_obj.make(), 10);  SNK_KEEP(b1); SNK_GC();
-    Box<str>* b2 = py::init(box_obj_1.make(), "text");  SNK_KEEP(b2); SNK_GC();
-    py::print(b1->get() + 1, b2->get().upper());  SNK_DROP(b1, b2); SNK_CHECK_GC(88);
-    Box<double>* b3 = py::init(box_obj_2.make(), 1.5);  SNK_KEEP(b3); SNK_GC();
-    py::print(b3->get() * 2.0);  SNK_DROP(b3); SNK_GC();
+            SNK_DROP(first_2); SNK_CHECK_GC(85); SNK_KEEP(box_obj);
+    Box<Int>* b1 = py::init(box_obj.make(), 10);  SNK_GC(); SNK_KEEP(box_obj_1);
+    Box<str>* b2 = py::init(box_obj_1.make(), "text");  SNK_GC();
+    py::print(b1->get() + 1, b2->get().upper());  SNK_CHECK_GC(88); SNK_KEEP(box_obj_2);
+    Box<double>* b3 = py::init(box_obj_2.make(), 1.5);  SNK_GC();
+    py::print(b3->get() * 2.0);  SNK_GC();
     // L91: print(double(3), double(2.5), describe(Square(3.0)))
     Int double_1 = features_generics_unions::double_<Int>(3);  SNK_KEEP(double_1); SNK_CHECK(91);
-    double double_2 = features_generics_unions::double_<double>(2.5);  SNK_CHECK(91);
-    Square* square_1 = py::init(square_obj.make(), 3.0);  SNK_KEEP(square_1); SNK_CHECK_GC(91);
-    str describe_1 = features_generics_unions::describe<Square*>(square_1);
-            SNK_DROP(square_1); SNK_CHECK(91);
+    double double_2 = features_generics_unions::double_<double>(2.5);
+            SNK_CHECK(91); SNK_KEEP(square_obj);
+    Square* square_1 = py::init(square_obj.make(), 3.0);  SNK_CHECK_GC(91);
+    str describe_1 = features_generics_unions::describe<Square*>(square_1);  SNK_CHECK(91);
     py::print(double_1, double_2, describe_1);  SNK_CHECK_GC(91);
 
     list<std::pair<double, double>> p{std::pair<double, double>{1.0, 2.0},
@@ -163,9 +160,9 @@ void main()
             std::variant<Int, str>{std::in_place_index<1>, "hi"});  SNK_CHECK(95);
     py::print(show_1, show_2);  SNK_DROP(show_1); SNK_CHECK_GC(95);
     // L96: print(maybe_area(None), maybe_area(Square(2.0)), maybe_area(Shape("base")))
-    double maybe_area_1 = features_generics_unions::maybe_area(nullptr);
-    Square* square_2 = py::init(square_obj_1.make(), 2.0);  SNK_KEEP(square_2); SNK_CHECK_GC(96);
-    double maybe_area_2 = features_generics_unions::maybe_area(square_2);  SNK_DROP(square_2);
+    double maybe_area_1 = features_generics_unions::maybe_area(nullptr);  SNK_KEEP(square_obj_1);
+    Square* square_2 = py::init(square_obj_1.make(), 2.0);  SNK_CHECK_GC(96);
+    double maybe_area_2 = features_generics_unions::maybe_area(square_2);  SNK_KEEP(shape_obj);
     double maybe_area_3 = features_generics_unions::maybe_area(py::init(shape_obj.make(), "base"));
             SNK_GC();
     py::print(maybe_area_1, maybe_area_2, maybe_area_3);  SNK_GC();
@@ -205,7 +202,7 @@ void main()
 
     fn<Int(list<Int>)> f = features_generics_unions::first<Int>;  SNK_KEEP(f);
     // L110: print(f([7, 8]))
-    Int result_1 = f(list<Int>{7, 8});  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(110);
+    Int result_1 = f(list<Int>{7, 8});  SNK_DROP(f); SNK_CHECK(110); SNK_GC_WITH(result_1);
     py::print(result_1);  SNK_CHECK_GC(110);
     std::variant<Int, str> u = std::variant<Int, str>{std::in_place_index<0>, 5};  SNK_KEEP(u);
     py::print(u.index() == 0 || u.index() == 1, u.index() == 0, u.index() == 1);
@@ -217,7 +214,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    features_generics_unions::main();  SNK_CHECK_GC(115);
+    features_generics_unions::main();  SNK_CHECK(115);
 }
 
 // The module's initialisation (features_generics_unions.py's top): it runs once, at the first

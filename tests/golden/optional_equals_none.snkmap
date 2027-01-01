@@ -3,7 +3,7 @@ file optional_equals_none.cppm optional_equals_none.py
 30 8 class C:
 42 13 class Below(C):
 51 18 class Data:
-68 24 class Value:
+73 24 class Value:
 file optional_equals_none.impl.cpp optional_equals_none.py
 28 9 def __init__(self) -> None:
 30 10 self.n = 1
@@ -28,9 +28,9 @@ f 68 73 35 side
 97 53 print(sys.exception() == None, side(c) == None, None != side(c))
 f 79 103 40 f
 106 56 f(None, None, None, None, None, None)
-117 57 f(C(), 0, "", [], (0, None), 0.0)
-121 58 f(Below(), 1, "a", [1], (0, C()), 1.5)
-125 59 classes(None, None)
+116 57 f(C(), 0, "", [], (0, None), 0.0)
+120 58 f(Below(), 1, "a", [1], (0, C()), 1.5)
+124 59 classes(None, None)
 126 60 classes(Data(1), Value(0))
 128 61 classes(Data(1, Below()), Value(1))
 f 107 130 1 <module>

@@ -63,12 +63,10 @@ SNK_SMALL Int fed(Any o, Any data)
 {
     SNK_DEF("fed", 25, Int);
 
-    static constinit const py::dyn::Site site_compress_1{"compress"};
-            SNK_ROOTS(o, data, (Any) tmp_1);
+    static constinit const py::dyn::Site site_compress_1{"compress"};  SNK_ROOTS(o, data);
     // L26: return len(o.compress(data))
     Any tmp_1 = py::dyn::is_exactly_plainly<Other>(o) ? py::dyn::as_a<Other>(o)->compress(data)
-            : py::dyn::callmethod(site_compress_1, o, {data});
-            SNK_KEEP(tmp_1); SNK_DROP(data, o); SNK_CHECK_GC(26);
+            : py::dyn::callmethod(site_compress_1, o, {data});  SNK_DROP(data, o); SNK_CHECK(26);
     Int tmp_2 = py::dyn::len(tmp_1);  SNK_CHECK(26);
     return tmp_2;
 }
@@ -80,26 +78,26 @@ namespace snk::dynamic_bytes_like {
 // L41: zlib.crc32
 Any snk_h_called_crc32_of_zlib(Any data, Any value)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), data, value, (bytes) tmp_2, (Int) tmp_4);
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), data, value, (bytes) tmp_2);
 
     // L41: zlib.crc32
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytes_like", {data});  SNK_DROP(data); SNK_CHECK(41);
     bytes tmp_2 = py::dyn::to_bytes(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(41);
-    Any tmp_3 = py::box(py::dyn::index_value(value));  SNK_DROP(value); SNK_CHECK(41);
-    Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(41);
+    Any tmp_3 = py::box(py::dyn::index_value(value));  SNK_CHECK(41);
+    Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_CHECK(41);
     return py::box(::snk::zlib::crc32(tmp_2, tmp_4));
 }
 
 // L41: zlib.adler32
 Any snk_h_called_adler32_of_zlib(Any data, Any value)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), data, value, (bytes) tmp_2, (Int) tmp_4);
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), data, value, (bytes) tmp_2);
 
     // L41: zlib.adler32
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytes_like", {data});  SNK_DROP(data); SNK_CHECK(41);
     bytes tmp_2 = py::dyn::to_bytes(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(41);
-    Any tmp_3 = py::box(py::dyn::index_value(value));  SNK_DROP(value); SNK_CHECK(41);
-    Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(41);
+    Any tmp_3 = py::box(py::dyn::index_value(value));  SNK_CHECK(41);
+    Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_CHECK(41);
     return py::box(::snk::zlib::adler32(tmp_2, tmp_4));
 }
 
@@ -135,14 +133,14 @@ void snk_h_top()
                     (::snk::zlib::Decompress_*) x_item_1, (::snk::zlib::Decompress_*) x_1,
                     (bytes) whole_1, (bytes) decompress_1, (Any) snk_u, (Any) d_4,
                     (::snk::zlib::Decompress_*) x_2, (Any) tmp_20, (Any) tmp_21, (Any) tmp_22,
-                    (py::shadow::ErasedWide) held_5, (Any) f_item_1, (Any) f_1,
+                    (py::shadow::ErasedWide) held_5, (Any) f_1,
                     (::snk::zlib::Compress_*) compressobj_3, (Any) tmp_24,
                     (::snk::hashlib::Hash_*) sha256_2, (Any) tmp_25,
-                    (py::shadow::ErasedWide) held_6, (Any) o_item_2, (Any) tmp_26),
-                    ((Any) tmp_27, (Any) tmp_28, (Any) tmp_29, (py::shadow::ErasedWide) held_7,
-                    (Any) bad_item_1, (Any) o_3, (Any) tmp_30, (Any) value_2, (Any) o_4,
-                    (Any) bad_1, (Any) o_5, (Any) bad_2));
-    ::snk::hashlib::snk_h_init();  SNK_CHECK_GC(4);
+                    (py::shadow::ErasedWide) held_6, (Any) o_item_2, (Any) tmp_26, (Any) tmp_27),
+                    ((Any) tmp_28, (Any) tmp_29, (py::shadow::ErasedWide) held_7, (Any) bad_item_1,
+                    (Any) o_3, (Any) tmp_30, (Any) value_2, (Any) o_4, (Any) bad_1, (Any) o_5,
+                    (Any) bad_2));
+    ::snk::hashlib::snk_h_init();  SNK_CHECK(4);
     ::snk::zlib::snk_h_init();
 
     // L29: for d in (b"abc" * 40, bytearray(b"abc" * 40), array("B", [1, 2, 3, 4] * 9)):
@@ -333,7 +331,7 @@ void snk_h_top()
             SNK_KEEP(tmp_22); SNK_CHECK_GC(41);
     {
         auto&& held_5 = list<Any>{tmp_20, tmp_21, tmp_22};  SNK_KEEP(held_5);
-        for (Any f_item_1 : held_5) {  SNK_KEEP(f_item_1); SNK_GC();
+        for (Any f_item_1 : held_5) {  SNK_GC_WITH(f_item_1);
             dynamic_bytes_like::f = f_item_1;  SNK_POLL(41);
             dynamic_bytes_like::snk_h_set_f = true;
             // L42: print(f(held))
@@ -351,10 +349,10 @@ void snk_h_top()
     //                  print(type(e).__name__)
     ::snk::zlib::Compress_* compressobj_3 =
             ::snk::zlib::compressobj(-1, 8, 15, 8, 0, py::bytes_literal<"">());
-            SNK_KEEP(compressobj_3); SNK_CHECK_GC(43);
+            SNK_KEEP(compressobj_3); SNK_CHECK(43);
     Any tmp_24 = py::box(compressobj_3);  SNK_KEEP(tmp_24); SNK_GC();
     ::snk::hashlib::Hash_* sha256_2 = ::snk::hashlib::sha256(py::bytes_literal<"">(), true);
-            SNK_KEEP(sha256_2); SNK_CHECK_GC(43);
+            SNK_KEEP(sha256_2); SNK_CHECK(43);
     Any tmp_25 = py::box(sha256_2);  SNK_KEEP(tmp_25); SNK_GC();
     {
         auto&& held_6 = list<Any>{tmp_24, tmp_25};  SNK_KEEP(held_6);
@@ -389,7 +387,7 @@ void snk_h_top()
                                     ? py::dyn::as_a<Other>(o_4)->compress(bad_1)
                                     : py::dyn::callmethod(site_compress_2, o_4, {bad_1});
                                     SNK_DROP(bad_1, o_4); SNK_CHECK(46);
-                            value_2 = tmp_32;  SNK_KEEP(value_2);
+                            value_2 = tmp_32;
                         } else {
                             Any o_5 = dynamic_bytes_like::o;  SNK_KEEP(o_5);
                             Any bad_2 = dynamic_bytes_like::bad;  SNK_KEEP(bad_2);
@@ -397,7 +395,7 @@ void snk_h_top()
                                     ? (py::dyn::as_a<Other>(o_5)->update(bad_2) , Any())
                                     : py::dyn::callmethod(site_update_2, o_5, {bad_2});
                                     SNK_DROP(bad_2, o_5); SNK_CHECK(46);
-                            value_2 = tmp_33;  SNK_KEEP(value_2);
+                            value_2 = tmp_33;
                         }
                                 SNK_DROP(o_3, tmp_30, value_2);
                     } SNK_EXCEPT(TypeError, e) {

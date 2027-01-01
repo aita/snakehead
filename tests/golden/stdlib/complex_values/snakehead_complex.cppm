@@ -75,6 +75,11 @@ struct complex : Object {
 
     // (the __init__ @dataclass generates)
     void init_(double real, double imag);
+    inline void init_fresh_(double real, double imag)
+    {
+        this->real = real;
+        this->imag = imag;
+    }
 
     str repr_();
 
@@ -126,7 +131,10 @@ inline double snk_u_ZuNAN{};
 
 // L24: def c_hypot(x: float, y: float, /) -> float:
 // C's hypot(), which is not math.hypot()'s sum
-SNK_SMALL double c_hypot(double x, double y);
+inline SNK_SMALL double c_hypot(double x, double y)
+{
+    return py::math::c_hypot(x, y);
+}
 
 // L29: def snk_real_complex(x: float) -> complex:
 // What cmath's functions are given for a real number (Check.std_float)

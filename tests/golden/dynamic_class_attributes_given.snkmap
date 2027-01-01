@@ -13,15 +13,15 @@ file dynamic_class_attributes_given.cppm dynamic_class_attributes_given.py
 125 36 class R1_3(Reg_3): pass
 133 37 class R2_3(Reg_3): total = 100
 143 53 cls.make = lambda self, x: (type(self).__name__, x)
-149 48 class Model_4:
-161 55 class U_4(Model_4): a = 1
-169 56 class V_4(Model_4): a = 1; b = 2
-177 60 class P_5:
-189 67 class P_6:
-198 69 class A_6(P_6): pass
-206 74 class P_7:
-215 81 class P_8:
-227 87 class P_9:
+150 48 class Model_4:
+162 55 class U_4(Model_4): a = 1
+170 56 class V_4(Model_4): a = 1; b = 2
+178 60 class P_5:
+190 67 class P_6:
+199 69 class A_6(P_6): pass
+207 74 class P_7:
+216 81 class P_8:
+228 87 class P_9:
 file dynamic_class_attributes_given.impl.cpp dynamic_class_attributes_given.py
 24 6 def inc(cls): cls.count += 1; return cls.count
 f 25 43 6 inc
@@ -51,9 +51,9 @@ f 219 231 44 each
 234 77 def f(c): c.n = 9
 f 235 240 77 f
 243 0 
-338 4 count = 0
-340 7 class A_0(P_0): pass
-343 8 class B_0(P_0): pass
+322 4 count = 0
+324 7 class A_0(P_0): pass
+327 8 class B_0(P_0): pass
 347 9 print(A_0.inc(), A_0.inc(), B_0.inc(), P_0.count, A_0.count, B_0.count, P_0.inc())
 359 14 def setup(cls, v): cls.value = v
 362 15 class A_1(P_1): pass

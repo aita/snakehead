@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file functools.cppm ../../stdlib/functools.py
 53 33 def reduce[T](function: Callable[[T, T], T], iterable: Iterable[T], /, *args: T) -> T:
-59 47 if len(args) > 1:
-61 48 raise TypeError(f"reduce() takes at most 3 arguments ({len(args) + 2} given)")
-65 49 it = iter(iterable)
+57 47 if len(args) > 1:
+59 48 raise TypeError(f"reduce() takes at most 3 arguments ({len(args) + 2} given)")
+63 49 it = iter(iterable)
 67 50 if len(args) == 1:
 68 51 value = args[0]
 70 53 first = _take(it)
@@ -12,10 +12,12 @@ file functools.cppm ../../stdlib/functools.py
 76 56 value = first[0]
 82 57 for element in it:
 85 58 value = function(value, element)
+88 57 for element in it:
 89 59 return value
 97 62 def _take[T](it: Iterable[T]) -> list[T]:
 104 63 for x in it:
 106 64 return [x]
+108 63 for x in it:
 109 65 return []
 file functools.impl.cpp ../../stdlib/functools.py
 file itertools.cppm ../../stdlib/itertools.py
@@ -61,28 +63,29 @@ file itertools.cppm ../../stdlib/itertools.py
 492 449 taken += 1
 577 377 def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
 581 392 count = len(args)
-584 393 if count < 1:
-586 394 raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
-589 395 if count > 3:
-591 396 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
-594 397 start: int | None = None if count == 1 else args[0]
-595 398 stop: int | None = args[0] if count == 1 else args[1]
-596 399 step: int | None = None if count < 3 else args[2]
-597 400 if stop is not None and (stop < 0 or not _fits(stop)):
-598 402 if stop == -1 or not _fits(stop):
-601 403 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+582 393 if count < 1:
+584 394 raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
+587 395 if count > 3:
+589 396 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
+592 397 start: int | None = None if count == 1 else args[0]
+593 398 stop: int | None = args[0] if count == 1 else args[1]
+594 399 step: int | None = None if count < 3 else args[2]
+595 400 if stop is not None and (stop < 0 or not _fits(stop)):
+596 402 if stop == -1 or not _fits(stop):
+600 403 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
 609 404 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
 614 405 first = 0 if start is None else start
 615 406 by = 1 if step is None else step
 616 407 if first < 0 or not _fits(first):
-619 408 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-624 409 if by < 1 or not _fits(by):
-626 410 raise ValueError("Step for islice() must be a positive integer or None.")
-630 411 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
-638 452 def _advance[T](it: Iterator[T]) -> bool:
-645 453 for _ in it:
-647 454 return True
-650 455 return False
+620 408 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+625 409 if by < 1 or not _fits(by):
+628 410 raise ValueError("Step for islice() must be a positive integer or None.")
+631 411 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
+639 452 def _advance[T](it: Iterator[T]) -> bool:
+646 453 for _ in it:
+648 454 return True
+650 453 for _ in it:
+651 455 return False
 file itertools.impl.cpp ../../stdlib/itertools.py
 65 71 n = start
 66 72 while True:
@@ -169,43 +172,43 @@ l 377 379
 384 46 return n if -sys.maxsize <= n <= sys.maxsize else -1
 389 117 def _number(x):
 395 118 return not (x is None or isinstance(x, (str, bytes, bytearray, list, tuple, dict, set, frozenset)))
-450 283 def islice(iterable, /, *args):
-459 284 """islice(iterable, stop) --> islice object
-465 294 count = len(args)
-469 295 if count < 1:
-472 296 raise TypeError("islice expected at least 2 arguments, got 1")
-477 297 if count > 3:
-480 298 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
-486 299 first = 0 if count == 1 or args[0] is None else _size(args[0])
-530 300 last = args[0] if count == 1 else args[1]
-574 301 stop = -1 if last is None else _size(last)
-585 302 if stop == -1 and last is not None:
-589 303 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-595 304 if first < 0 or stop < -1:
-633 305 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-638 306 step = 1 if count < 3 or args[2] is None else _size(args[2])
-684 307 if step < 1:
-687 308 raise ValueError("Step for islice() must be a positive integer or None.")
-692 309 return _islice(iter(iterable), first, stop, step)
-705 0 
-713 20 _missing = object()
-717 114 _nothing = iter(())
-723 0 
-g 808
-g 812
-g 815
-g 818
-g 841
-g 847
-g 850
-g 853
+449 283 def islice(iterable, /, *args):
+454 284 """islice(iterable, stop) --> islice object
+464 294 count = len(args)
+468 295 if count < 1:
+471 296 raise TypeError("islice expected at least 2 arguments, got 1")
+476 297 if count > 3:
+479 298 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
+485 299 first = 0 if count == 1 or args[0] is None else _size(args[0])
+529 300 last = args[0] if count == 1 else args[1]
+573 301 stop = -1 if last is None else _size(last)
+584 302 if stop == -1 and last is not None:
+588 303 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+594 304 if first < 0 or stop < -1:
+632 305 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+637 306 step = 1 if count < 3 or args[2] is None else _size(args[2])
+683 307 if step < 1:
+686 308 raise ValueError("Step for islice() must be a positive integer or None.")
+691 309 return _islice(iter(iterable), first, stop, step)
+704 0 
+712 20 _missing = object()
+716 114 _nothing = iter(())
+722 0 
+g 807
+g 811
+g 814
+g 817
+g 840
+g 846
+g 849
+g 852
 file math.cppm ../../stdlib/math.py
+57 54 def sqrt(x: float, /) -> float:
 file math.impl.cpp ../../stdlib/math.py
-50 54 def sqrt(x: float, /) -> float:
-62 46 inf: Final = float("inf")
-70 47 nan: Final = float("nan")
-73 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
-78 46 inf: Final = float("inf")
+49 46 inf: Final = float("inf")
+57 47 nan: Final = float("nan")
+60 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+65 46 inf: Final = float("inf")
 file _dyn_class_parts.cppm ../../stdlib/_dyn_class_parts.py
 file _dyn_class_parts.impl.cpp ../../stdlib/_dyn_class_parts.py
 file _dyn_docs.cppm ../../stdlib/_dyn_docs.py
@@ -231,6 +234,7 @@ l 59 63
 83 32 value = initial
 89 33 for element in it:
 92 34 value = function(value, element)
+94 33 for element in it:
 95 35 return value
 99 15 from _dyn_class_parts import attributes as _attributes
 103 16 from _dyn_docs import doc_of as _doc_of
@@ -238,8 +242,8 @@ l 59 63
 110 18 _missing = object()
 113 21 def reduce(function, iterable, initial=_missing, /):
 117 38 _kwd_mark = (object(),)
-122 283 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
-129 15 from _dyn_class_parts import attributes as _attributes
+120 283 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
+127 15 from _dyn_class_parts import attributes as _attributes
 file dynamic_library_names.cppm dynamic_library_names.py
 43 19 print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
 file dynamic_library_names.impl.cpp dynamic_library_names.py
@@ -249,15 +253,15 @@ f 32 47 14 first
 54 11 root = math.sqrt
 69 19 print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
 75 0 
-85 4 import itertools
-86 5 import math
-87 10 fold = functools.reduce
-88 0 
-90 11 root = math.sqrt
-g 96
-97 11 root = math.sqrt
-101 18 print(first(4), list(islice([1, 2, 3, 4, 5], 1, None, 2)), list(islice("abcdef", 2)))
-136 19 print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
+84 4 import itertools
+85 5 import math
+86 10 fold = functools.reduce
+87 0 
+89 11 root = math.sqrt
+g 95
+96 11 root = math.sqrt
+100 18 print(first(4), list(islice([1, 2, 3, 4, 5], 1, None, 2)), list(islice("abcdef", 2)))
+135 19 print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
 167 20 print(list(itertools.islice(itertools.count(1), 2)))
 f 76 178 1 <module>
 182 0 

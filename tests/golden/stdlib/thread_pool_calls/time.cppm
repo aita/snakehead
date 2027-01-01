@@ -39,13 +39,21 @@ export namespace snk::time {
 // monotonic() -> float
 //
 // Monotonic clock, cannot go backward.
-SNK_SMALL double monotonic();
+inline SNK_SMALL double monotonic()
+{
+    return py::time::perf_counter();
+}
 
 // L78: def sleep(secs: int | float, /) -> None:
 // sleep(seconds)
 //
 // Delay execution for a given number of seconds.  The argument may be
 // a floating-point number for subsecond precision.
-SNK_SMALL void sleep(std::variant<double, Int> secs);
+inline SNK_SMALL void sleep(std::variant<double, Int> secs)
+{
+    SNK_LIB_FRAME(void);
+
+    py::time::sleep(secs);  SNK_CHECK(78);
+}
 
 }  // namespace snk::time

@@ -11,15 +11,3 @@ module;
 module delete_.errno_;
 
 import snakehead;
-
-namespace snk::delete_::errno_ {
-
-namespace py = snakehead;
-
-// L1: def code() -> int:
-SNK_SMALL std::int64_t code()
-{
-    return 5;
-}
-
-}  // namespace snk::delete_::errno_

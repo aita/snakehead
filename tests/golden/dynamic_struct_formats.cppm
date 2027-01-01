@@ -64,15 +64,14 @@ template <> inline bytes join<std::pair<Int, Int>>(list<std::pair<Int, Int>> poi
         list<list<Int>> lines)
 {
     SNK_DEF("join", 66, bytes);
-    SNK_ROOTS(points, lines, (bytes) snk_u, (list<bytes>) comp, (std::pair<Int, Int>) p,
-            (bytes) tmp_2, (bytes) snk_u_1, (list<bytes>) comp_2, (list<Int>) l, (list<Any>) tmp_4,
-            (bytes) tmp_5);
 
     // L67: return b"".join(struct.pack("<hh", *p) for p in points) + b"".join(
     //          [struct.pack("<HH", *l) for l in lines]
     //      )
-    bytes snk_u = py::bytes_literal<"">();  SNK_KEEP(snk_u); SNK_GC();
-    list<bytes> comp = list<bytes>::to_fill();  SNK_KEEP(comp);
+    bytes snk_u = py::bytes_literal<"">();
+    list<bytes> comp = list<bytes>::to_fill();
+            SNK_ROOTS(points, lines, snk_u, comp, (std::pair<Int, Int>) p, (bytes) tmp_2,
+                    (bytes) snk_u_1, (list<bytes>) comp_2, (list<Any>) tmp_4);
     SNK_TRY {
         for (std::pair<Int, Int> p : points) {  SNK_KEEP(p); SNK_GC_POLL(67);
             tuple_of<Any> tmp_1 = py::dyn::to_tuple(py::box(p));  SNK_CHECK(67);
@@ -86,9 +85,9 @@ template <> inline bytes join<std::pair<Int, Int>>(list<std::pair<Int, Int>> poi
                 py::box(str("generator raised StopIteration"))), part_stop), 67);
     } SNK_END_GUARD  SNK_DROP(points); SNK_PASS();
     bytes tmp_2 = snk_u.join(comp);  SNK_KEEP(tmp_2); SNK_DROP(comp, snk_u); SNK_GC();
-    bytes snk_u_1 = py::bytes_literal<"">();  SNK_KEEP(snk_u_1); SNK_GC();
+    bytes snk_u_1 = py::bytes_literal<"">();  SNK_KEEP(snk_u_1);
     list<bytes> comp_2 = list<bytes>::with_room(py::room_of(lines));  SNK_KEEP(comp_2);
-    for (list<Int> l : lines) {  SNK_KEEP(l); SNK_GC_POLL(68);
+    for (list<Int> l : lines) {  SNK_GC_WITH(l); SNK_POLL(68);
         // L68: [struct.pack("<HH", *l) for l in lines]
         Any tmp_3 = py::dyn::box_copy(l);  SNK_CHECK(68);
         list<Any> tmp_4 = py::dyn::to_list(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(68);
@@ -97,7 +96,7 @@ template <> inline bytes join<std::pair<Int, Int>>(list<std::pair<Int, Int>> poi
         comp_2.append(pack_2);
     }
             SNK_DROP(lines);
-    bytes tmp_5 = snk_u_1.join(comp_2);  SNK_KEEP(tmp_5); SNK_DROP(comp_2, snk_u_1); SNK_GC();
+    bytes tmp_5 = snk_u_1.join(comp_2);  SNK_DROP(comp_2, snk_u_1); SNK_GC_WITH(tmp_5);
     return tmp_2 + tmp_5;
 }
 
@@ -105,15 +104,14 @@ template <> inline bytes join<std::tuple<Int, Int, Int>>(list<std::tuple<Int, In
         list<list<Int>> lines)
 {
     SNK_DEF("join", 66, bytes);
-    SNK_ROOTS(points, lines, (bytes) snk_u, (list<bytes>) comp, (std::tuple<Int, Int, Int>) p,
-            (bytes) tmp_2, (bytes) snk_u_1, (list<bytes>) comp_2, (list<Int>) l, (list<Any>) tmp_4,
-            (bytes) tmp_5);
 
     // L67: return b"".join(struct.pack("<hh", *p) for p in points) + b"".join(
     //          [struct.pack("<HH", *l) for l in lines]
     //      )
-    bytes snk_u = py::bytes_literal<"">();  SNK_KEEP(snk_u); SNK_GC();
-    list<bytes> comp = list<bytes>::to_fill();  SNK_KEEP(comp);
+    bytes snk_u = py::bytes_literal<"">();
+    list<bytes> comp = list<bytes>::to_fill();
+            SNK_ROOTS(points, lines, snk_u, comp, (std::tuple<Int, Int, Int>) p, (bytes) tmp_2,
+                    (bytes) snk_u_1, (list<bytes>) comp_2, (list<Any>) tmp_4);
     SNK_TRY {
         for (std::tuple<Int, Int, Int> p : points) {  SNK_KEEP(p); SNK_GC_POLL(67);
             tuple_of<Any> tmp_1 = py::dyn::to_tuple(py::box(p));  SNK_CHECK(67);
@@ -127,9 +125,9 @@ template <> inline bytes join<std::tuple<Int, Int, Int>>(list<std::tuple<Int, In
                 py::box(str("generator raised StopIteration"))), part_stop), 67);
     } SNK_END_GUARD  SNK_DROP(points); SNK_PASS();
     bytes tmp_2 = snk_u.join(comp);  SNK_KEEP(tmp_2); SNK_DROP(comp, snk_u); SNK_GC();
-    bytes snk_u_1 = py::bytes_literal<"">();  SNK_KEEP(snk_u_1); SNK_GC();
+    bytes snk_u_1 = py::bytes_literal<"">();  SNK_KEEP(snk_u_1);
     list<bytes> comp_2 = list<bytes>::with_room(py::room_of(lines));  SNK_KEEP(comp_2);
-    for (list<Int> l : lines) {  SNK_KEEP(l); SNK_GC_POLL(68);
+    for (list<Int> l : lines) {  SNK_GC_WITH(l); SNK_POLL(68);
         // L68: [struct.pack("<HH", *l) for l in lines]
         Any tmp_3 = py::dyn::box_copy(l);  SNK_CHECK(68);
         list<Any> tmp_4 = py::dyn::to_list(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(68);
@@ -138,7 +136,7 @@ template <> inline bytes join<std::tuple<Int, Int, Int>>(list<std::tuple<Int, In
         comp_2.append(pack_2);
     }
             SNK_DROP(lines);
-    bytes tmp_5 = snk_u_1.join(comp_2);  SNK_KEEP(tmp_5); SNK_DROP(comp_2, snk_u_1); SNK_GC();
+    bytes tmp_5 = snk_u_1.join(comp_2);  SNK_DROP(comp_2, snk_u_1); SNK_GC_WITH(tmp_5);
     return tmp_2 + tmp_5;
 }
 
@@ -147,6 +145,7 @@ bytes packed(Any xs);
 
 // L55: lambda:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -154,6 +153,7 @@ struct lambda_closure_0 {
 
 // L56: lambda:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -161,6 +161,7 @@ struct lambda_closure_1 {
 
 // L57: lambda:
 struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -168,6 +169,7 @@ struct lambda_closure_2 {
 
 // L58: lambda:
 struct lambda_closure_3 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;

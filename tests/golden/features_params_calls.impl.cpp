@@ -87,24 +87,23 @@ str tag(str name, tuple_of<str> values, str sep, str prefix, str end)
 
     // L31: return prefix + name + sep + sep.join([v for v in values]) + end
     list<str> comp = list<str>::with_room(py::room_of(values));
-            SNK_ROOTS(name, values, sep, prefix, end, comp, (str) v);
-    for (str v : values) {  SNK_KEEP(v); SNK_GC_POLL(31);
+    for (str v : values) {  SNK_GC_WITH(name, values, sep, prefix, end, comp, v); SNK_POLL(31);
         comp.append(v);
     }
-            SNK_DROP(values);
+            SNK_ROOTS(name, sep, prefix, end, comp);
     return py::format(prefix, name, sep, sep.join(comp), end);
 }
 
 // L34: def divide(a: int, b: int, /, mode: str = "text") -> str:
 SNK_SMALL str divide(std::int64_t a, std::int64_t b, str mode)
 {
-    SNK_DEF("divide", 34, str);  SNK_ROOTS(mode, (py::shadow::ErasedWide) held, (str) value_1);
+    SNK_DEF("divide", 34, str);  SNK_ROOTS(mode, (py::shadow::ErasedWide) held);
 
     auto held = py::divmod_int(a, b);  SNK_KEEP(held); SNK_GC();
     auto& [q, r] = held;  SNK_CHECK(35);
     if (mode == "text") {
         // L37: return str(q) + "r" + str(r)
-        str value_1 = py::format(q, "r", r);  SNK_KEEP(value_1); SNK_CHECK_GC(37);
+        str value_1 = py::format(q, "r", r);  SNK_CHECK(37); SNK_GC_WITH(value_1);
         return value_1;
     }
             SNK_DROP(mode);
@@ -175,16 +174,16 @@ Int outer(std::int64_t n)
 {
     SNK_DEF("outer", 60, Int);
 
+    py::stack<py::fn_object<fn<Int(Int)>, inner_closure_3>> inner_frame;
     py::Cell<Int>* acc = py::make<py::Cell<Int>>();
-    acc->value = 0;
+    acc->value = 0;  SNK_ROOTS(inner_frame, acc, (py::shadow::ErasedWide) held);
 
-    fn<Int(Int)> inner = inner_closure_3{acc, n};
-            SNK_ROOTS(acc, inner, (py::shadow::ErasedWide) held, (Int) i);
+    fn<Int(Int)> inner = py::in_frame(inner_frame.make(inner_closure_3{acc, n}));
 
     {
         auto&& held = list<Int>{1, 2, 3};  SNK_KEEP(held);
 
-        for (Int i : held) {  SNK_KEEP(i); SNK_GC_POLL(68);
+        for (Int i : held) {  SNK_GC_WITH(i); SNK_POLL(68);
 
             inner(i);  SNK_CHECK(69);
         }
@@ -199,10 +198,10 @@ Int go_closure_4::operator()(Int k, Int acc)
     if (k <= 1) {
         return acc;
     }
-            SNK_ROOTS(k, acc, (Int) result_1);
+            SNK_ROOTS(k, acc);
     // L77: return go(k - 1, acc * k)
     Int result_1 = go->value(k - 1, acc * k);
-            SNK_KEEP(result_1); SNK_DROP(acc, k); SNK_CHECK_GC(77);
+            SNK_DROP(acc, k); SNK_CHECK(77); SNK_GC_WITH(result_1);
     return result_1;
 }
 
@@ -212,9 +211,9 @@ Int fact(std::int64_t n)
     SNK_DEF("fact", 73, Int);
 
     py::Cell<fn<Int(Int, Int)>>* go = py::make<py::Cell<fn<Int(Int, Int)>>>();
-    go->value = py::stored<fn<Int(Int, Int)>>(go, go_closure_4{go});  SNK_ROOTS(go, (Int) result_1);
+    go->value = py::stored<fn<Int(Int, Int)>>(go, go_closure_4{go});  SNK_ROOTS(go);
     // L78: return go(n)
-    Int result_1 = go->value(Int(n), Int(1));  SNK_KEEP(result_1); SNK_DROP(go); SNK_CHECK_GC(78);
+    Int result_1 = go->value(Int(n), Int(1));  SNK_CHECK(78);
     return result_1;
 }
 
@@ -229,8 +228,8 @@ list<Int> apply(fn<Int(Int)> f, list<Int> xs)
 {
     SNK_DEF("apply", 102, list<Int>);
 
-    list<Int> comp = list<Int>::with_room(py::room_of(xs));  SNK_ROOTS(f, xs, comp, (Int) x);
-    for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(103);
+    list<Int> comp = list<Int>::with_room(py::room_of(xs));  SNK_ROOTS(f, xs, comp);
+    for (Int x : xs) {  SNK_GC_WITH(x); SNK_POLL(103);
         // L103: [f(x) for x in xs]
         Int result_1 = f(x);  SNK_CHECK(103);
         comp.append(result_1);
@@ -261,9 +260,10 @@ Int nested_closure_7::operator()(Int x)
 {
     SNK_DEF("nested", 132, Int);
 
-    fn<Int(Int)> deep = deep_closure_6{x};  SNK_ROOTS(deep, (Int) result_1);
+    py::stack<py::fn_object<fn<Int(Int)>, deep_closure_6>> deep_frame;  SNK_ROOTS(deep_frame);
+    fn<Int(Int)> deep = py::in_frame(deep_frame.make(deep_closure_6{x}));
     // L135: return deep(10)
-    Int result_1 = deep(Int(10));  SNK_KEEP(result_1); SNK_DROP(deep); SNK_CHECK_GC(135);
+    Int result_1 = deep(Int(10));  SNK_CHECK(135); SNK_GC_WITH(result_1);
     return result_1;
 }
 
@@ -281,21 +281,21 @@ Int lambda_closure_9::operator()(Int a, Int b)
 void main()
 {
     SNK_DEF("main", 111, void);
-    SNK_ROOTS((py::stack<Greeter>) greeter_obj, (Int) sum_all_1, (Int) sum_all_2, (Int) sum_all_3,
-            (Int) sum_all_4, (str) tag_1, (str) tag_2, (str) tag_3, (str) divide_1, (str) divide_2,
-            (fn<Int(Int)>) c, (Int) result_1, (Int) result_2, (Int) result_3,
-            (fn<Int(Int)>) make_counter_1, (Int) result_4, (fn<Int(Int)>) add5, (Int) result_5,
-            (fn<Int(Int)>) compose_1, (Int) result_6, (Int) outer_1, (Int) fact_1, (Greeter*) g,
-            (str) greet_1, (Plain*) p, (fn<Int(Int)>) method, (Int) result_7, (list<Int>) apply_1,
-            (fn<Int(Int)>) nested, (Int) result_8, (fn<Int(Int)>) f, (fn<Int(Int, Int)>) mul,
-            (Int) result_9, (Int) result_10);
 
-    py::stack<Greeter> greeter_obj;  SNK_KEEP(greeter_obj);
+    py::stack<Greeter> greeter_obj;
     // L112: print(bump(), bump(2), COUNTER, bump())
     Int bump_1 = features_params_calls::bump(1);
     Int bump_2 = features_params_calls::bump(2);
     Int snk_u = features_params_calls::COUNTER;
     Int bump_3 = features_params_calls::bump(1);
+            SNK_ROOTS((py::stack<Greeter>) greeter_obj, (Int) sum_all_1, (Int) sum_all_2,
+                    (Int) sum_all_3, (Int) sum_all_4, (str) tag_1, (str) tag_2, (str) tag_3,
+                    (str) divide_1, (str) divide_2, (fn<Int(Int)>) c, (Int) result_1,
+                    (Int) result_2, (Int) result_3, (fn<Int(Int)>) make_counter_1,
+                    (fn<Int(Int)>) add5, (Int) result_5, (fn<Int(Int)>) compose_1, (Int) outer_1,
+                    (Int) fact_1, (str) greet_1, (Plain*) p, (fn<Int(Int)>) method, (Int) result_7,
+                    (list<Int>) apply_1, (fn<Int(Int)>) nested, (fn<Int(Int)>) f,
+                    (fn<Int(Int, Int)>) mul, (Int) result_9);
     py::print(bump_1, bump_2, snk_u, bump_3);  SNK_CHECK_GC(112);
     // L113: print(set_label("new"), LABEL)
     str set_label_1 = features_params_calls::set_label("new");
@@ -338,7 +338,7 @@ void main()
     fn<Int(Int)> make_counter_1 = features_params_calls::make_counter(0);
             SNK_KEEP(make_counter_1); SNK_CHECK(118);
     Int result_4 = make_counter_1(Int(3));
-            SNK_KEEP(result_4); SNK_DROP(make_counter_1); SNK_CHECK_GC(118);
+            SNK_DROP(make_counter_1); SNK_CHECK(118); SNK_GC_WITH(result_4);
     py::print(result_1, result_2, result_3, result_4);  SNK_CHECK_GC(118);
     fn<Int(Int)> add5 = features_params_calls::make_adder(5);  SNK_KEEP(add5); SNK_CHECK(119);
     // L120: print(add5(1), compose(add5, make_adder(2))(10))
@@ -346,18 +346,18 @@ void main()
     fn<Int(Int)> make_adder_1 = features_params_calls::make_adder(2);  SNK_CHECK(120);
     fn<Int(Int)> compose_1 = features_params_calls::compose(add5, make_adder_1);
             SNK_KEEP(compose_1); SNK_CHECK(120);
-    Int result_6 = compose_1(Int(10));  SNK_KEEP(result_6); SNK_DROP(compose_1); SNK_CHECK_GC(120);
+    Int result_6 = compose_1(Int(10));  SNK_DROP(compose_1); SNK_CHECK(120); SNK_GC_WITH(result_6);
     py::print(result_5, result_6);  SNK_CHECK_GC(120);
     // L121: print(outer(2), fact(5), defaults(3), defaults(3, offset=0), defaults(3, 2))
     Int outer_1 = features_params_calls::outer(2);  SNK_KEEP(outer_1); SNK_CHECK(121);
     Int fact_1 = features_params_calls::fact(5);  SNK_KEEP(fact_1); SNK_CHECK(121);
     py::print(outer_1, fact_1, features_params_calls::defaults(3, 10, -1),
             features_params_calls::defaults(3, 10, 0), features_params_calls::defaults(3, 2, -1));
-            SNK_CHECK_GC(121);
-    Greeter* g = py::init(greeter_obj.make(), "hello");  SNK_KEEP(g); SNK_GC();
+            SNK_CHECK_GC(121); SNK_KEEP(greeter_obj);
+    Greeter* g = py::init(greeter_obj.make(), "hello");  SNK_GC();
     // L123: print(g.greet("bob"), g.greet("bo", loud=True))
     str greet_1 = g->greet("bob", false);  SNK_KEEP(greet_1); SNK_CHECK(123);
-    str greet_2 = g->greet("bo", true);  SNK_DROP(g); SNK_CHECK(123);
+    str greet_2 = g->greet("bo", true);  SNK_CHECK(123);
     py::print(greet_1, greet_2);  SNK_DROP(greet_1); SNK_CHECK_GC(123);
     Plain* p = py::init(py::make<Plain>(), 5);  SNK_KEEP(p);
     fn<Int(Int)> method = py::bind_method(p, &Plain::add);  SNK_KEEP(method); SNK_GC();
@@ -379,13 +379,13 @@ void main()
     fn<Int(Int)> nested = nested_closure_7{};  SNK_KEEP(nested);
 
     // L137: print(nested(5))
-    Int result_8 = nested(Int(5));  SNK_KEEP(result_8); SNK_DROP(nested); SNK_CHECK_GC(137);
+    Int result_8 = nested(Int(5));  SNK_DROP(nested); SNK_CHECK(137); SNK_GC_WITH(result_8);
     py::print(result_8);  SNK_CHECK_GC(137);
     fn<Int(Int)> f = lambda_closure_8{};  SNK_KEEP(f);
     fn<Int(Int, Int)> mul = lambda_closure_9{};  SNK_KEEP(mul);
     // L140: print(f(1), mul(3, 4))
     Int result_9 = f(Int(1));  SNK_KEEP(result_9); SNK_DROP(f); SNK_CHECK_GC(140);
-    Int result_10 = mul(Int(3), Int(4));  SNK_KEEP(result_10); SNK_DROP(mul); SNK_CHECK_GC(140);
+    Int result_10 = mul(Int(3), Int(4));  SNK_DROP(mul); SNK_CHECK(140); SNK_GC_WITH(result_10);
     py::print(result_9, result_10);  SNK_CHECK_GC(140);
 }
 
@@ -397,7 +397,7 @@ void snk_h_top()
     features_params_calls::COUNTER = 0;
     features_params_calls::LABEL = py::stored_global<str>("start");
 
-    features_params_calls::main();  SNK_CHECK_GC(143);
+    features_params_calls::main();  SNK_CHECK(143);
 }
 
 // The module's initialisation (features_params_calls.py's top): it runs once, at the first import

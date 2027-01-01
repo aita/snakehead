@@ -40,13 +40,13 @@ c 324 367 40 walk_item
 404 48 print(x)
 407 49 leaf = Group("leaf", [Item("a", []), Item("b", [])])
 410 50 root = Group("root", [Item("c", [leaf]), Item("d", [])])
-415 51 for line in walk_group(root, 0):
-419 52 print(line)
-l 418 422
-l 423 424
-425 53 for line in walk_group(root, 0):
-429 54 print("first only:", line)
-430 55 break
-l 428 433
-l 434 435
-f 395 436 46 main
+414 51 for line in walk_group(root, 0):
+418 52 print(line)
+l 417 421
+l 422 423
+424 53 for line in walk_group(root, 0):
+428 54 print("first only:", line)
+429 55 break
+l 427 432
+l 433 434
+f 395 435 46 main

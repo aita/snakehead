@@ -12,39 +12,39 @@ f 35 40 10 three
 45 16 return 1, 2, 3
 49 25 def locals_() -> None:
 53 26 a, b, a = ints()
-58 27 print(a, b)
-60 28 a, b, a = b, a, a + 10
-65 29 print(a, b)
-66 30 _, name, _ = three(4)
-68 31 print(name, _)
-69 32 q, q = 7, 8
-71 33 print(q)
-f 50 72 25 locals_
-75 36 def loops() -> None:
-79 37 total = 0
-90 38 for a, _, _ in [ints(), (4, 5, 6)]:
-99 39 total += a + _
-102 40 print(total)
-103 41 for i, (n, _, _) in enumerate([ints(), (4, 5, 6)]):
-119 42 print(i, n, _)
-123 43 print([m for _, m, _ in [ints(), (4, 5, 6)]])
-134 44 print({k: k for _, _, k in [ints(), (4, 5, 6)]})
-145 45 print(sum(m for _, m, _ in [ints()]))
-156 46 for w, w in {"a": "b", "c": "d"}.items():
-161 47 print(w)
-f 76 164 36 loops
-167 50 def nested() -> None:
-171 51 k, (k, m), k = 1, (2, 3), 4
-181 52 print(k, m)
-182 53 o, o = Noisy("one"), Noisy("two")
-185 54 print(o.name)
-f 168 186 50 nested
-189 19 _, x, _ = ints()
-199 20 print(x, _)
-201 21 first, first = "a", "b"
-204 22 print(first)
-206 57 locals_()
-207 58 loops()
-208 59 nested()
-f 190 209 1 <module>
-213 19 _, x, _ = ints()
+57 27 print(a, b)
+59 28 a, b, a = b, a, a + 10
+63 29 print(a, b)
+64 30 _, name, _ = three(4)
+66 31 print(name, _)
+67 32 q, q = 7, 8
+69 33 print(q)
+f 50 70 25 locals_
+73 36 def loops() -> None:
+77 37 total = 0
+79 38 for a, _, _ in [ints(), (4, 5, 6)]:
+89 39 total += a + _
+94 40 print(total)
+95 41 for i, (n, _, _) in enumerate([ints(), (4, 5, 6)]):
+110 42 print(i, n, _)
+114 43 print([m for _, m, _ in [ints(), (4, 5, 6)]])
+125 44 print({k: k for _, _, k in [ints(), (4, 5, 6)]})
+136 45 print(sum(m for _, m, _ in [ints()]))
+146 46 for w, w in {"a": "b", "c": "d"}.items():
+150 47 print(w)
+f 74 153 36 loops
+156 50 def nested() -> None:
+160 51 k, (k, m), k = 1, (2, 3), 4
+169 52 print(k, m)
+170 53 o, o = Noisy("one"), Noisy("two")
+172 54 print(o.name)
+f 157 173 50 nested
+176 19 _, x, _ = ints()
+185 20 print(x, _)
+187 21 first, first = "a", "b"
+190 22 print(first)
+192 57 locals_()
+193 58 loops()
+194 59 nested()
+f 177 195 1 <module>
+199 19 _, x, _ = ints()

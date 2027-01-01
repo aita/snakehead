@@ -30,17 +30,17 @@ void main()
     Int snk_u =
             xs.unchecked(1);
     list<Int> comp = list<Int>::with_room(py::room_of(xs));
-            SNK_ROOTS(xs, snk_u, comp, (Int) x, (str) s, (list<Int>) comp_2, (Int) x_2);
-    for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(9);
+    for (Int x : xs) {  SNK_GC_WITH(xs, snk_u, comp, x); SNK_POLL(9);
         comp.append(x * 2);
     }
-    py::print("a\001b", snk_u, comp);  SNK_DROP(comp); SNK_CHECK_GC(8);
+            SNK_ROOTS(xs, (str) s, (list<Int>) comp_2);
+    py::print("a\001b", snk_u, comp);  SNK_CHECK_GC(8);
     str s = "q\001\002r";  SNK_KEEP(s);
     py::print(py::len(s));  SNK_DROP(s); SNK_GC();
     // L12: print("a\x011\x02b", [x * 2 for x in xs],
     //            xs[1])
     list<Int> comp_2 = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp_2);
-    for (Int x_2 : xs) {  SNK_KEEP(x_2); SNK_GC_POLL(12);
+    for (Int x_2 : xs) {  SNK_GC_WITH(x_2); SNK_POLL(12);
         comp_2.append(x_2 * 2);
     }
     py::print("a\0011\002b", comp_2,

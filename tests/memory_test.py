@@ -190,7 +190,7 @@ def main() -> int:
         for stem, text, ways in (("ways", program(), WAYS), ("dynamic_ways", DYNAMIC_PROGRAM, DYNAMIC)):
             src = Path(tmp) / f"{stem}.py"
             src.write_text(text, encoding="utf-8")
-            r = subprocess.run([str(args.snakehead), "build", str(src), "--cc", args.cc, "--release", "--no-debug", "--runtime", str(ROOT / "runtime"),
+            r = subprocess.run([str(args.snakehead), "build", str(src), "--cc", args.cc, "--release", "--debug=none", "--runtime", str(ROOT / "runtime"),
                                 "--build-dir", str(Path(tmp) / "out")], capture_output=True, text=True, cwd=ROOT)
             if r.returncode:
                 print((r.stdout + r.stderr)[-3000:])

@@ -101,6 +101,7 @@ let modules ~constants =
 (* The program just loaded, loaded anew with the trees that have the setters: without the constants' where it does not compile with
    those, a `case` that names one, and as it was where it does not with any. [prepared chosen] reads what it needs of the program as it
    is now, and gives what loads it *)
+type 'a load = { load : unit -> 'a }
 let loading prepared =
   let before = !Front.given in
   let ready chosen =
@@ -109,7 +110,7 @@ let loading prepared =
       Fun.protect ~finally:(fun () -> Front.given := before) @@ fun () ->
       let trees = List.map (fun c -> (c.file, (c.source, with_setters c.tree c.settable))) chosen in
       Front.given := (fun f -> match List.assoc_opt f trees with Some made -> Some made | None -> before f);
-      again () in
+      again.load () in
   let all = modules ~constants:true and variables = modules ~constants:false in
   let first = ready all and second = ready variables and last = ready [] in
   match first () with

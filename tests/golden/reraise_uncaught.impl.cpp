@@ -53,8 +53,7 @@ void main()
     SNK_DEF("main", 15, void);
 
     // L16: print(check(1))
-    std::int64_t check_1 = reraise_uncaught::check(1);  SNK_CHECK(16);
-            SNK_ROOTS((str) tmp_1, (str) tmp_2);
+    std::int64_t check_1 = reraise_uncaught::check(1);  SNK_CHECK(16);  SNK_ROOTS((str) tmp_1);
     py::print(check_1);  SNK_CHECK_GC(16);
     SNK_TRY {
         reraise_uncaught::check(5);  SNK_CHECK(18);
@@ -62,8 +61,8 @@ void main()
         // L20: print("seen", repr(e), repr(e.__cause__))
         str tmp_1 = py::exception_repr(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
         str tmp_2 = py::exception_repr_or_none(py::exception_cause(e));
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(20);
-        py::print("seen", tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(20);
+                SNK_CHECK(20); SNK_GC_WITH(tmp_2);
+        py::print("seen", tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK_GC(20);
         reraise_uncaught::rethrow();  SNK_CHECK(21);
     } SNK_END_TRY
 }
@@ -73,7 +72,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    reraise_uncaught::main();  SNK_CHECK_GC(24);
+    reraise_uncaught::main();  SNK_CHECK(24);
 }
 
 // The module's initialisation (reraise_uncaught.py's top): it runs once, at the first import of the

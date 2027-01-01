@@ -146,10 +146,10 @@ template <> inline Int countdown<Int>(Int x)
     if (x <= 0) {
         return 0;
     }
-            SNK_ROOTS(x, (Int) countdown_1);
+            SNK_ROOTS(x);
     // L37: return 1 + countdown(x - 1)
     Int countdown_1 = generic_constrained_mono::countdown<Int>(x - 1);
-            SNK_KEEP(countdown_1); SNK_DROP(x); SNK_CHECK_GC(37);
+            SNK_DROP(x); SNK_CHECK(37); SNK_GC_WITH(countdown_1);
     return 1 + countdown_1;
 }
 

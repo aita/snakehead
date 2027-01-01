@@ -22,11 +22,11 @@ constexpr const char* snk_file_ = "format_fraction_separators.py";
 // L3: def show(x: float, spec: str) -> str:
 SNK_SMALL str show(double x, str spec)
 {
-    SNK_DEF("show", 3, str);  SNK_ROOTS(spec, (str) tmp_1);
+    SNK_DEF("show", 3, str);  SNK_ROOTS(spec);
 
     // L4: return f"{x:{spec}}"
     str tmp_1 = py::format_float(x, py::format(spec));
-            SNK_KEEP(tmp_1); SNK_DROP(spec); SNK_CHECK_GC(4);
+            SNK_DROP(spec); SNK_CHECK(4); SNK_GC_WITH(tmp_1);
     return py::format(tmp_1);
 }
 
@@ -76,7 +76,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    format_fraction_separators::main();  SNK_CHECK_GC(15);
+    format_fraction_separators::main();  SNK_CHECK(15);
 }
 
 // The module's initialisation (format_fraction_separators.py's top): it runs once, at the first

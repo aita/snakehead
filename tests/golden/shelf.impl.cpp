@@ -90,10 +90,12 @@ Int nested(std::int64_t n)
 {
     SNK_DEF("nested", 46, Int);
 
-    fn<Int(Int)> inner = inner_closure_0{n};  SNK_ROOTS(inner, (Int) result_1);
-    // L52: return inner(1)
+    py::stack<py::fn_object<fn<Int(Int)>, inner_closure_0>> inner_frame;  SNK_ROOTS(inner_frame);
 
-    Int result_1 = inner(Int(1));  SNK_KEEP(result_1); SNK_DROP(inner); SNK_CHECK_GC(52);
+    fn<Int(Int)> inner = py::in_frame(inner_frame.make(inner_closure_0{n}));
+
+    // L52: return inner(1)
+    Int result_1 = inner(Int(1));  SNK_CHECK(52); SNK_GC_WITH(result_1);
     return result_1;
 }
 
@@ -101,17 +103,17 @@ Int nested(std::int64_t n)
 void main()
 {
     SNK_DEF("main", 55, void);
-    SNK_ROOTS((py::stack<::snk::tools::Counter>) counter_obj, (Int) count_items_1, (list<Int>) comp,
-            (list<str>) comp_2, (py::shadow::ErasedWide) held, (str) measures);
 
-    py::stack<::snk::tools::Counter> counter_obj;  SNK_KEEP(counter_obj);
+    py::stack<::snk::tools::Counter> counter_obj;
+            SNK_ROOTS((py::stack<::snk::tools::Counter>) counter_obj, (Int) count_items_1,
+                    (list<Int>) comp, (list<str>) comp_2);
     py::print(::snk::colors::RED, ::snk::colors::GREEN,
             ::snk::colors::mix(::snk::colors::RED, ::snk::colors::GREEN),
             ::snk::colors::Shade::DARK, enum_value_(::snk::colors::Shade::LIGHT));
             SNK_CHECK_GC(56);
     // L57: print(double(4), triple(2), Counter(3).bump(), tools.double(5))
     std::int64_t snk_u = ::snk::tools::double_(4);
-    std::int64_t snk_u_1 = ::snk::tools::triple(2);
+    std::int64_t snk_u_1 = ::snk::tools::triple(2);  SNK_KEEP(counter_obj);
     std::int64_t bump_1 = py::init(counter_obj.make(), 3)->bump();  SNK_GC();
     py::print(snk_u, snk_u_1, bump_1, ::snk::tools::double_(5));  SNK_CHECK_GC(57);
     // L58: print(count_items([1, 2, 3]), shadowed(), lazy_area(2.0, 3.5), lazy_root(16.0),
@@ -132,8 +134,8 @@ void main()
     }
     list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     {
-        auto&& held = str("ab").each_char();  SNK_KEEP(held); SNK_GC();
-        for (str measures : held) {  SNK_KEEP(measures); SNK_GC_POLL(59);
+        auto held = str("ab").each_char();  SNK_GC_WITH(held);
+        for (str measures : held) {  SNK_GC_WITH(held, measures); SNK_POLL(59);
             comp_2.append(measures);
         }
     }

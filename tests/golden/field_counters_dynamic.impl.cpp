@@ -46,8 +46,7 @@ str Hits::repr_()
     SNK_DEF("__repr__", 8, str);
 
     py::Unrooted unrooted_;
-            SNK_ROOTS(this, (Any) snk_u, (Any) module_of_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-                    (Any) tmp_4, (Any) tmp_5, (Any) tmp_6);
+
     // L8: class Hits:
     //         def __init__(self):
     //             self.seen: int = 0
@@ -60,12 +59,11 @@ str Hits::repr_()
     //             self.left -= 256
     //             self.poked += 1
     //             self.named += 1
-
-    Any snk_u = py::box(str("<"));  SNK_KEEP(snk_u); SNK_GC();
+    Any snk_u = py::box(str("<"));  SNK_GC_WITH(this, snk_u);
+            SNK_ROOTS(this, snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
     Any module_of_1 = ::snk::_dyn_docs::module_of(py::box(py::type_of(this)));
-            SNK_KEEP(module_of_1); SNK_CHECK_GC(8);
-    Any tmp_1 = py::dyn::add(snk_u, module_of_1);
-            SNK_KEEP(tmp_1); SNK_DROP(module_of_1, snk_u); SNK_CHECK(8);
+            SNK_CHECK(8); SNK_GC_WITH(module_of_1);
+    Any tmp_1 = py::dyn::add(snk_u, module_of_1);  SNK_KEEP(tmp_1); SNK_DROP(snk_u); SNK_CHECK(8);
     Any tmp_2 = py::dyn::add(tmp_1, py::box(str(".")));
             SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(8);
     Any tmp_3 = py::dyn::add(tmp_2, py::box(py::type_attr_name(py::type_of(this))));
@@ -75,7 +73,7 @@ str Hits::repr_()
     Any tmp_5 = py::dyn::add(tmp_4, py::box(py::format_int(py::id_of(this), "#x")));
             SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(8);
     Any tmp_6 = py::dyn::add(tmp_5, py::box(str(">")));
-            SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK_GC(8);
+            SNK_DROP(tmp_5); SNK_CHECK(8); SNK_GC_WITH(tmp_6);
     str tmp_7 = py::dyn::to_str(tmp_6);  SNK_CHECK(8);
     return tmp_7;
 }
@@ -163,14 +161,14 @@ SNK_SMALL void poke(Hits* o)
 void main()
 {
     SNK_DEF("main", 40, void);
-    SNK_ROOTS((py::stack<Row>) row_obj, (py::stack<Row>) row_obj_1, (Hits*) h, (Any) copy_1,
-            (Hits*) a, (Any) deepcopy_1, (Hits*) b, (Row*) r, (list<Any>) boxes, (Any) aug_item59_4,
-            (Any) item_1, (Any) held61);
 
-    py::stack<Row> row_obj;  SNK_KEEP(row_obj);
-    py::stack<Row> row_obj_1;  SNK_KEEP(row_obj_1);
+    py::stack<Row> row_obj;
+    py::stack<Row> row_obj_1;
     static constinit const py::dyn::Site site_hit_1{"hit"};
-    Hits* h = py::init(py::make<Hits>());  SNK_KEEP(h);
+    Hits* h = py::init(py::make<Hits>());
+            SNK_ROOTS((py::stack<Row>) row_obj, (py::stack<Row>) row_obj_1, h, (Any) copy_1,
+                    (Hits*) a, (Any) deepcopy_1, (Hits*) b, (Row*) r, (list<Any>) boxes,
+                    (Any) aug_item59_4, (Any) item_1);
     for (std::int64_t _ = 0; _ < 3; ) {  SNK_GC_POLL(42);
         const std::int64_t _end_1 = py::range_block_end(_, 3, 1);
         for (; _ < _end_1; _++) {  SNK_GC();
@@ -212,7 +210,7 @@ void main()
             }
         }
     }
-    field_counters_dynamic::read(h);  SNK_CHECK_GC(44);
+    field_counters_dynamic::read(h);  SNK_CHECK(44);
     field_counters_dynamic::poke(h);
     h->hit();
     py::print(h->seen, h->poked, h->named);  SNK_CHECK_GC(47);
@@ -226,13 +224,14 @@ void main()
     a->hit();
     b->seen = std::int64_t{1099511627776};
     b->hit();
-    py::print(h->seen, a->seen, b->seen, a->left, b->left, a->poked, b->named);  SNK_CHECK_GC(53);
-    Row* r = py::init_rooted(row_obj.make(), std::int64_t{4611686018427387903});
+    py::print(h->seen, a->seen, b->seen, a->left, b->left, a->poked, b->named);
+            SNK_CHECK_GC(53); SNK_KEEP(row_obj);
+    Row* r = py::init_fresh(row_obj.make(), std::int64_t{4611686018427387903});
             SNK_KEEP(r); SNK_GC();
     r->add();
-    r->add();
+    r->add();  SNK_KEEP(row_obj_1);
     // L57: print(r, Row() == r)
-    bool print_arg1 = py::init_rooted(row_obj_1.make(), 0)->eq_(r);  SNK_KEEP(r); SNK_GC();
+    bool print_arg1 = py::init_fresh(row_obj_1.make(), 0)->eq_(r);  SNK_KEEP(r); SNK_GC();
     py::print(py::text_of(r), print_arg1);  SNK_CHECK_GC(57);
     list<Any> boxes{py::box(Int(h->seen)), py::box(Int(h->left)), py::box(h)};
             SNK_KEEP(boxes); SNK_GC();
@@ -248,17 +247,17 @@ void main()
             : py::dyn::callmethod(site_hit_1, item_1, {}));
             SNK_DROP(a, b, copy_1, deepcopy_1, item_1, r, aug_item59_4); SNK_CHECK_GC(60);
     // L61: print(boxes[:2], h.seen)
-    Any held61 = py::box(boxes.slice(0, 2));  SNK_KEEP(held61); SNK_DROP(boxes); SNK_GC();
+    Any held61 = py::box(boxes.slice(0, 2));  SNK_DROP(boxes); SNK_GC_WITH(held61);
     std::int64_t held61_2 = h->seen;  SNK_DROP(h);
-    py::print(held61, held61_2);  SNK_DROP(held61); SNK_CHECK_GC(61);
+    py::print(held61, held61_2);  SNK_CHECK_GC(61);
 }
 
 // field_counters_dynamic.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Any) module_1, (Any) tmp_1);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Any) module_1);
 
-    ::snk::_dyn_docs::snk_h_init();  SNK_CHECK_GC(4);
+    ::snk::_dyn_docs::snk_h_init();  SNK_CHECK(4);
     ::snk::copy::snk_h_init();
     // L4: import copy
     Any module_1 = py::box(str("__main__"));  SNK_KEEP(module_1); SNK_GC();
@@ -266,8 +265,8 @@ void snk_h_top()
             {py::box(str("Hits")), Any(), py::box(str("Hits.__init__")), Any(),
             py::box(str("Hits.__repr__")), Any(), py::box(str("Hits.hit")), Any(),
             py::box(str("Row.add")), Any(), py::box(str("main")), Any(), py::box(str("poke")),
-            Any(), py::box(str("read")), Any()});  SNK_KEEP(tmp_1); SNK_CHECK_GC(4);
-    ::snk::_dyn_docs::note(module_1, tmp_1);  SNK_DROP(module_1, tmp_1); SNK_CHECK(4);
+            Any(), py::box(str("read")), Any()});  SNK_CHECK(4); SNK_GC_WITH(tmp_1);
+    ::snk::_dyn_docs::note(module_1, tmp_1);  SNK_DROP(module_1); SNK_CHECK(4);
 
     field_counters_dynamic::main();  SNK_CHECK(64);
 }

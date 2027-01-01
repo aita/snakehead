@@ -34,11 +34,11 @@ constexpr const char* snk_file_ = "infer_nested_empties.py";
 // L112: def __init__(self):
 void G::init_()
 {
-    SNK_DEF("__init__", 112, void);  SNK_ROOTS(this, (list<list<str>>) comp);
+    SNK_DEF("__init__", 112, void);  SNK_ROOTS(this);
 
     this->edges = py::stored<dict<Int, list<str>>>(this, dict<Int, list<str>>());  SNK_GC();
-    list<list<str>> comp = list<list<str>>::to_fill();  SNK_KEEP(comp);
-    for (std::int64_t ZuZu115_12 = 0; ZuZu115_12 < 3; ZuZu115_12++) {  SNK_GC();
+    list<list<str>> comp = list<list<str>>::to_fill();
+    for (std::int64_t ZuZu115_12 = 0; ZuZu115_12 < 3; ZuZu115_12++) {  SNK_GC_WITH(comp);
         comp.append(list<str>::to_fill());
     }
     this->grid = py::stored<list<list<str>>>(this, comp);
@@ -47,12 +47,11 @@ void G::init_()
 // L117: def add(self, a, b):
 SNK_SMALL void G::add(std::int64_t a, str b)
 {
-    SNK_DEF("add", 117, void);  SNK_ROOTS(this, b);
+    SNK_DEF("add", 117, void);
 
     if (!this->edges.contains(a)) {
         this->edges.set(a, list<str>::to_fill());
     }
-            SNK_GC();
     // L120: self.edges[a].append(b)
     list<str> item_1 = py::unfilled<list<str>>();
     SNK_REQUIRE(this->edges.item(a, item_1), 120);
@@ -79,8 +78,8 @@ dict<Int, list<Int>> group(list<Int> xs)
 {
     SNK_DEF("group", 15, dict<Int, list<Int>>);
 
-    dict<Int, list<Int>> d;  SNK_ROOTS(xs, d, (Int) x);
-    for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(17);
+    dict<Int, list<Int>> d;
+    for (Int x : xs) {  SNK_GC_WITH(xs, d, x); SNK_POLL(17);
         std::int64_t k = static_cast<std::int64_t>(x.low_bits() & 1ULL);
         if (!d.contains(k)) {
             d.set(k, list<Int>::to_fill());
@@ -172,9 +171,9 @@ list<Int> countdown(std::int64_t n)
         return list<Int>::to_fill();
     }
     // L72: return [n] + countdown(n - 1)
-    list<Int> tmp_1 = list<Int>{n};  SNK_ROOTS(tmp_1, (list<Int>) countdown_1);
+    list<Int> tmp_1 = list<Int>{n};  SNK_ROOTS(tmp_1);
     list<Int> countdown_1 = infer_nested_empties::countdown(n - 1);
-            SNK_KEEP(countdown_1); SNK_CHECK_GC(72);
+            SNK_CHECK(72); SNK_GC_WITH(countdown_1);
     return tmp_1 + countdown_1;
 }
 
@@ -255,20 +254,19 @@ std::pair<dict<Int, list<str>>, dict<Int, set<double>>> comp(std::int64_t n)
     SNK_DEF("comp", 129, std::pair<dict<Int, list<str>>, dict<Int, set<double>>>);
 
     dict<Int, list<str>> comp_2;
-            SNK_ROOTS(comp_2, (dict<Int, list<str>>) d, (dict<Int, set<double>>) comp_3,
-                    (dict<Int, set<double>>) e, (set<double>) item_2);
-    for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(131);
+    for (std::int64_t i = 0; i < n; ) {  SNK_GC_WITH(comp_2); SNK_POLL(131);
         const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
-        for (; i < i_end_1; i++) {  SNK_GC();
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(comp_2);
             comp_2.set(i, list<str>::to_fill());
         }
     }
-    dict<Int, list<str>> d = comp_2;  SNK_KEEP(d); SNK_DROP(comp_2);
+    dict<Int, list<str>> d = comp_2;
     // L132: d[0].append("s")
     list<str> item_1 = py::unfilled<list<str>>();
     SNK_REQUIRE(d.item(0, item_1), 132);
     item_1.append("s");
-    dict<Int, set<double>> comp_3;  SNK_KEEP(comp_3);
+    dict<Int, set<double>> comp_3;
+            SNK_ROOTS(d, comp_3, (dict<Int, set<double>>) e, (set<double>) item_2);
     for (std::int64_t i_2 = 0; i_2 < n; ) {  SNK_GC_POLL(134);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, n, 1);
         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
@@ -308,12 +306,12 @@ void snk_h_top()
     SNK_ROOTS((list<Int>) f_1, (dict<str, dict<str, double>>) graph_1, (list<Int>) countdown_1,
             (std::pair<Int, list<str>>) pair_1, (std::pair<Int, list<str>>) pair_2,
             (dict<Int, str>) table_1, (Optional<list<Int>>) h_1, (Optional<list<Int>>) h_2,
-            (dict<Int, list<Int>>) adj_1, (G*) g_1,
+            (dict<Int, list<Int>>) adj_1,
             (std::pair<dict<Int, list<str>>, dict<Int, set<double>>>) comp_1);
 
     // L12: print(f(3), f(0))
 
-    list<Int> f_1 = infer_nested_empties::f(3);  SNK_KEEP(f_1); SNK_CHECK_GC(12);
+    list<Int> f_1 = infer_nested_empties::f(3);  SNK_KEEP(f_1); SNK_CHECK(12);
     list<Int> f_2 = infer_nested_empties::f(0);  SNK_CHECK(12);
     py::print(f_1, f_2);  SNK_DROP(f_1); SNK_CHECK_GC(12);
 
@@ -362,8 +360,8 @@ void snk_h_top()
             adj_1);  SNK_DROP(adj_1, h_1, h_2); SNK_CHECK_GC(108);
 
     // L124: g = G()
-    G* g_1 = py::init_rooted(py::make<G>());  SNK_KEEP(g_1); SNK_CHECK_GC(124);
-    infer_nested_empties::g = py::stored_global<G*>(g_1);  SNK_DROP(g_1); SNK_CHECK(124);
+    G* g_1 = py::init_rooted(py::make<G>());  SNK_CHECK(124);
+    infer_nested_empties::g = py::stored_global<G*>(g_1);  SNK_CHECK(124);
     infer_nested_empties::g->add(1, "x");  SNK_CHECK(125);
     py::print(infer_nested_empties::g->edges, infer_nested_empties::g->grid);  SNK_CHECK_GC(126);
 

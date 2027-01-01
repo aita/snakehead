@@ -191,7 +191,7 @@ bool plain::next(Int& out)
 // L21: def show(v: Any) -> str:
 SNK_SMALL str show(Any v)
 {
-    SNK_DEF("show", 21, str);  SNK_ROOTS(v, (Int) tmp_1, (str) value_1, (str) tmp_2);
+    SNK_DEF("show", 21, str);  SNK_ROOTS(v);
 
     if (v.is_none()) {
         return "None";
@@ -199,14 +199,13 @@ SNK_SMALL str show(Any v)
             SNK_GC();
     if (py::any_is_int(v)) {
         // L25: return f"int {v}"
-        Int tmp_1 = py::unbox_int(v, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
-        str value_1 = py::format("int ", tmp_1);  SNK_KEEP(value_1); SNK_CHECK_GC(25);
+        Int tmp_1 = py::unbox_int(v, nullptr);  SNK_CHECK(25); SNK_GC_WITH(tmp_1);
+        str value_1 = py::format("int ", tmp_1);  SNK_CHECK(25); SNK_GC_WITH(value_1);
         return value_1;
     }
-            SNK_GC();
     if (py::any_is_str(v)) {
         // L27: return f"str {v}"
-        str tmp_2 = py::unbox_str(v, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(27);
+        str tmp_2 = py::unbox_str(v, nullptr);  SNK_CHECK(27); SNK_GC_WITH(tmp_2);
         return py::format("str ", tmp_2);
     }
             SNK_DROP(v); SNK_GC();
@@ -238,9 +237,8 @@ void drain(Iterator<Int>* g)
 void main()
 {
     SNK_DEF("main", 40, void);
-    SNK_ROOTS((str) show_1, (str) show_2, (str) show_3, (Generator<Int, py::NoneType, Int>*) g,
-            (str) show_4, (Generator<Int, py::NoneType, Int>*) h, (str) show_5,
-            (Generator<Int, py::NoneType, Int>*) k, (Int) tmp_1, (str) show_6);
+    SNK_ROOTS((str) show_1, (str) show_3, (Generator<Int, py::NoneType, Int>*) g,
+            (Generator<Int, py::NoneType, Int>*) k);
 
     SNK_TRY {
         // L42: raise StopIteration(5)
@@ -257,8 +255,8 @@ void main()
     } SNK_EXCEPT(StopIteration, e) {
         // L48: print(show(e.value))
         str show_2 = stop_iteration_value::show(py::exception_value(e));
-                SNK_KEEP(show_2); SNK_CHECK_GC(48);
-        py::print(show_2);  SNK_DROP(show_2); SNK_CHECK_GC(48);
+                SNK_CHECK(48); SNK_GC_WITH(show_2);
+        py::print(show_2);  SNK_CHECK_GC(48);
     } SNK_END_TRY
     SNK_TRY {
         // L50: raise StopIteration("a", "b")
@@ -270,37 +268,37 @@ void main()
         py::print(show_3, py::len(py::exception_args(e)));  SNK_DROP(show_3); SNK_CHECK_GC(52);
     } SNK_END_TRY
     Generator<Int, py::NoneType, Int>* g = py::make<stop_iteration_value::counted>(2);  SNK_KEEP(g);
-    stop_iteration_value::drain(g);  SNK_CHECK_GC(54);
+    stop_iteration_value::drain(g);  SNK_CHECK(54);
     SNK_TRY {
         py::next_or_stop(g);  SNK_CHECK_GC(56);
     } SNK_EXCEPT(StopIteration, e) {
         // L58: print("again", show(e.value))
         str show_4 = stop_iteration_value::show(py::exception_value(e));
-                SNK_KEEP(show_4); SNK_CHECK_GC(58);
-        py::print("again", show_4);  SNK_DROP(show_4); SNK_CHECK_GC(58);
+                SNK_CHECK(58); SNK_GC_WITH(show_4);
+        py::print("again", show_4);  SNK_CHECK_GC(58);
     } SNK_END_GUARD  SNK_DROP(g); SNK_PASS();
     stop_iteration_value::drain(py::make<stop_iteration_value::named>());  SNK_CHECK(59);
     stop_iteration_value::drain(py::make<stop_iteration_value::plain>());  SNK_CHECK(60);
-    Generator<Int, py::NoneType, Int>* h = py::make<stop_iteration_value::counted>(0);  SNK_KEEP(h);
+    Generator<Int, py::NoneType, Int>* h = py::make<stop_iteration_value::counted>(0);
     SNK_TRY {
         py::next_or_stop(h);  SNK_CHECK_GC(63);
     } SNK_EXCEPT(StopIteration, e) {
         // L65: print("empty", show(e.value))
         str show_5 = stop_iteration_value::show(py::exception_value(e));
-                SNK_KEEP(show_5); SNK_CHECK_GC(65);
-        py::print("empty", show_5);  SNK_DROP(show_5); SNK_CHECK_GC(65);
-    } SNK_END_GUARD  SNK_DROP(h); SNK_PASS();
+                SNK_CHECK(65); SNK_GC_WITH(show_5);
+        py::print("empty", show_5);  SNK_CHECK_GC(65);
+    } SNK_END_TRY
     Generator<Int, py::NoneType, Int>* k = py::make<stop_iteration_value::counted>(1);  SNK_KEEP(k);
     // L67: print(next(k))
-    Int tmp_1 = py::next_or_stop(k);  SNK_KEEP(tmp_1); SNK_CHECK_GC(67);
+    Int tmp_1 = py::next_or_stop(k);  SNK_CHECK(67); SNK_GC_WITH(tmp_1);
     py::print(tmp_1);  SNK_CHECK_GC(67);
     SNK_TRY {
         py::send(k, nullptr);  SNK_CHECK_GC(69);
     } SNK_EXCEPT(StopIteration, e) {
         // L71: print("send", show(e.value))
         str show_6 = stop_iteration_value::show(py::exception_value(e));
-                SNK_KEEP(show_6); SNK_CHECK_GC(71);
-        py::print("send", show_6);  SNK_DROP(show_6); SNK_CHECK_GC(71);
+                SNK_CHECK(71); SNK_GC_WITH(show_6);
+        py::print("send", show_6);  SNK_CHECK_GC(71);
     } SNK_END_TRY
 }
 
@@ -309,7 +307,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    stop_iteration_value::main();  SNK_CHECK_GC(74);
+    stop_iteration_value::main();  SNK_CHECK(74);
 }
 
 // The module's initialisation (stop_iteration_value.py's top): it runs once, at the first import of

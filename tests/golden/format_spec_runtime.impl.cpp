@@ -184,7 +184,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    format_spec_runtime::main();  SNK_CHECK_GC(49);
+    format_spec_runtime::main();  SNK_CHECK(49);
 }
 
 // The module's initialisation (format_spec_runtime.py's top): it runs once, at the first import of

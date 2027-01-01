@@ -25,15 +25,15 @@ Any prod(Any iterable, Any start)
     SNK_LIB_FRAME(Any);
 
     Any x = py::dyn::unbound();
-    Any _dyn_x_14_4;  SNK_ROOTS_IN(py::ctx(), start, x, _dyn_x_14_4, (py::dyn::Loop) loop_1);
+    Any _dyn_x_14_4;  SNK_ROOTS_IN(py::ctx(), start, _dyn_x_14_4, (py::dyn::Loop) loop_1);
     // L14: for x in iterable:
     //          start = start * x
     py::dyn::Loop loop_1 = py::dyn::loop(iterable);  SNK_KEEP(loop_1); SNK_CHECK(14);
     while (loop_1.next(_dyn_x_14_4)) {  SNK_KEEP(_dyn_x_14_4);
-        x = _dyn_x_14_4;  SNK_KEEP(x);
+        x = _dyn_x_14_4;
         start = py::dyn::mul(start, x);  SNK_KEEP(start); SNK_CHECK(15);
     }
-            SNK_KEEP(_dyn_x_14_4); SNK_CHECK(14);
+            SNK_CHECK(14);
     return start;
 }
 

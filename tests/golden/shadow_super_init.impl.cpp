@@ -86,10 +86,10 @@ void Checked::init_(std::int64_t k)
 {
     SNK_DEF("__init__", 69, void);
 
-    this->k = k;  SNK_ROOTS(this, (str) text_1);
-    if (k < 0) {
+    this->k = k;
+    if (k < 0) {  SNK_ROOTS(this);
         // L72: raise ValueError(text(k))
-        str text_1 = shadow_super_init::text(k);  SNK_KEEP(text_1); SNK_CHECK_GC(72);
+        str text_1 = shadow_super_init::text(k);  SNK_CHECK(72); SNK_GC_WITH(text_1);
         SNK_RAISE(py::exception_with<ValueError>(py::box(text_1)), 72);
     }
 }
@@ -108,19 +108,19 @@ void Base::init_(std::int64_t k)
 {
     SNK_DEF("__init__", 21, void);
 
-    this->k = k;
+    this->k = k;  SNK_ROOTS(this);
     py::with_(shadow_super_init::quiet, [&](void) {
-    });  SNK_ROOTS(this); py::expect_none_left(); SNK_GC();
+    });  py::expect_none_left(); SNK_GC();
     py::print("base", k);  SNK_GC();
 }
 
 // L48: def __post_init__(self) -> None:
 void Point::post_init_()
 {
-    SNK_DEF("__post_init__", 48, void);
+    SNK_DEF("__post_init__", 48, void);  SNK_ROOTS(this);
 
     py::with_(shadow_super_init::quiet, [&](void) {
-    });  SNK_ROOTS(this); py::expect_none_left(); SNK_GC();
+    });  py::expect_none_left(); SNK_GC();
     py::print("point", this->x);  SNK_CHECK_GC(51);
 }
 
@@ -140,11 +140,7 @@ void main()
     list<Derived*> made = list<Derived*>::to_fill();
     list<Below*> below = list<Below*>::to_fill();
     list<Point*> points = list<Point*>::to_fill();
-    std::int64_t i;
-            SNK_ROOTS(made, below, points, (list<Int>) comp, (Derived*) d,
-                    (list<std::pair<Int, Int>>) comp_2, (Below*) b,
-                    (list<std::pair<Int, Int>>) comp_3, (Point*) p, (list<Strict*>) kept,
-                    (str) tmp_1, (list<std::pair<Int, Int>>) comp_4, (Strict*) s);
+    std::int64_t i;  SNK_ROOTS(made, below, points, (list<Strict*>) kept, (str) tmp_1);
     for (std::int64_t i = 0; i < 5; ) {  SNK_GC_POLL(85);
         const std::int64_t i_end_1 = py::range_block_end(i, 5, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -164,28 +160,26 @@ void main()
         }
     }
     // L90: print([d.k for d in made])
-    list<Int> comp = list<Int>::with_room(py::room_of(made));  SNK_KEEP(comp);
-    for (Derived* d : made) {  SNK_KEEP(d); SNK_GC_POLL(90);
+    list<Int> comp = list<Int>::with_room(py::room_of(made));
+    for (Derived* d : made) {  SNK_GC_WITH(comp, d); SNK_POLL(90);
         comp.append(py::small(d->k));
     }
             SNK_DROP(made);
-    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(90);
+    py::print(comp);  SNK_CHECK_GC(90);
     // L91: print([(b.k, b.twice) for b in below])
     list<std::pair<Int, Int>> comp_2 = list<std::pair<Int, Int>>::with_room(py::room_of(below));
-            SNK_KEEP(comp_2);
-    for (Below* b : below) {  SNK_KEEP(b); SNK_GC_POLL(91);
+    for (Below* b : below) {  SNK_GC_WITH(comp_2, b); SNK_POLL(91);
         comp_2.append(std::pair<Int, Int>{b->k, b->twice});
     }
             SNK_DROP(below);
-    py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(91);
+    py::print(comp_2);  SNK_CHECK_GC(91);
     // L92: print([(p.x, p.y) for p in points])
     list<std::pair<Int, Int>> comp_3 = list<std::pair<Int, Int>>::with_room(py::room_of(points));
-            SNK_KEEP(comp_3);
-    for (Point* p : points) {  SNK_KEEP(p); SNK_GC_POLL(92);
+    for (Point* p : points) {  SNK_GC_WITH(comp_3, p); SNK_POLL(92);
         comp_3.append(std::pair<Int, Int>{p->x, p->y});
     }
             SNK_DROP(points);
-    py::print(comp_3);  SNK_DROP(comp_3); SNK_CHECK_GC(92);
+    py::print(comp_3);  SNK_CHECK_GC(92);
     list<Strict*> kept = list<Strict*>::to_fill();  SNK_KEEP(kept);
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(94);
         const std::int64_t i_end_2 = py::range_block_end(i, 4, 1);
@@ -203,12 +197,11 @@ void main()
     }
     // L99: print([(s.k, s.tag) for s in kept])
     list<std::pair<Int, Int>> comp_4 = list<std::pair<Int, Int>>::with_room(py::room_of(kept));
-            SNK_KEEP(comp_4);
-    for (Strict* s : kept) {  SNK_KEEP(s); SNK_GC_POLL(99);
+    for (Strict* s : kept) {  SNK_GC_WITH(comp_4, s); SNK_POLL(99);
         comp_4.append(std::pair<Int, Int>{s->k, s->tag});
     }
             SNK_DROP(kept);
-    py::print(comp_4);  SNK_DROP(comp_4); SNK_CHECK_GC(99);
+    py::print(comp_4);  SNK_CHECK_GC(99);
 }
 
 // shadow_super_init.py's top, which the initialisation runs.

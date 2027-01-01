@@ -24,7 +24,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::stage::snk_h_init();  SNK_CHECK_GC(1);
+    ::snk::stage::snk_h_init();  SNK_CHECK(1);
 
     ::snk::stage::OPENED_AT.append("lights");
     lights::BRIGHT = py::stored_global<Int>(py::len(::snk::stage::OPENED_AT));

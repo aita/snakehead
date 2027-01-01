@@ -67,12 +67,12 @@ f 144 153 80 looked_up
 158 89 q = 3.0
 159 90 return q + 1
 163 93 print(
-181 96 joined("a"),
-184 93 print(
-185 96 joined("a"),
-192 93 print(
-194 101 print(compared(None, None), subclass(None, 1), floats(None))
-201 102 displays("a")
-204 103 print(looked_up({1: 5}, 1), looked_up({}, 2))
-f 164 209 1 <module>
-213 93 print(
+180 96 joined("a"),
+183 93 print(
+184 96 joined("a"),
+191 93 print(
+193 101 print(compared(None, None), subclass(None, 1), floats(None))
+200 102 displays("a")
+203 103 print(looked_up({1: 5}, 1), looked_up({}, 2))
+f 164 208 1 <module>
+212 93 print(

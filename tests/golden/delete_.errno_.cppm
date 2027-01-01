@@ -21,6 +21,9 @@ namespace py = snakehead;
 export namespace snk::delete_::errno_ {
 
 // L1: def code() -> int:
-SNK_SMALL std::int64_t code();
+inline SNK_SMALL std::int64_t code()
+{
+    return 5;
+}
 
 }  // namespace snk::delete_::errno_

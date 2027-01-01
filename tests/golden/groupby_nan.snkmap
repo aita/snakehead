@@ -62,6 +62,7 @@ file itertools.cppm ../../stdlib/itertools.py
 709 258 self.currkey.append(now)
 711 259 self.same = False
 712 260 return True
+714 247 for v in self.it:
 715 261 return False
 720 263 def same_key(self) -> bool:
 722 265 return self.same or self.tgtkey == self.currkey  # (of one item each: compared as a container does, a nan by its bits)
@@ -94,6 +95,7 @@ file itertools.cppm ../../stdlib/itertools.py
 824 458 def _take[T](it: Iterator[T]) -> list[T]:
 831 459 for x in it:
 833 460 return [x]
+835 459 for x in it:
 836 461 return []
 file itertools.impl.cpp ../../stdlib/itertools.py
 file groupby_nan.cppm groupby_nan.py
@@ -101,21 +103,21 @@ file groupby_nan.cppm groupby_nan.py
 file groupby_nan.impl.cpp groupby_nan.py
 26 7 def sizes(xs: list[float]) -> list[int]:
 30 8 return [len(list(g)) for _, g in itertools.groupby(xs)]
-l 44 58
-l 59 60
-f 27 62 7 sizes
-64 12 print([(k, list(g)) for k, g in itertools.groupby([1.5, nan, nan, 2.0], lambda x: x)])
-75 3 import itertools
-100 10 nan = float("nan")
-103 11 print(sizes([nan, nan]), sizes([1.0, nan, nan, 1.0, 1.0, nan]), sizes([nan]))
-111 12 print([(k, list(g)) for k, g in itertools.groupby([1.5, nan, nan, 2.0], lambda x: x)])
-l 122 135
-l 136 137
-140 13 print([len(list(g)) for _, g in itertools.groupby([(nan, 1), (nan, 1), (nan, 2)])])
-l 151 164
-l 165 166
-169 14 print([k for k, _ in itertools.groupby([nan, nan, 2.0])])
-l 178 184
-l 185 186
-f 76 188 1 <module>
-192 3 import itertools
+l 41 54
+l 55 56
+f 27 58 7 sizes
+60 12 print([(k, list(g)) for k, g in itertools.groupby([1.5, nan, nan, 2.0], lambda x: x)])
+71 3 import itertools
+90 10 nan = float("nan")
+93 11 print(sizes([nan, nan]), sizes([1.0, nan, nan, 1.0, 1.0, nan]), sizes([nan]))
+101 12 print([(k, list(g)) for k, g in itertools.groupby([1.5, nan, nan, 2.0], lambda x: x)])
+l 111 123
+l 124 125
+128 13 print([len(list(g)) for _, g in itertools.groupby([(nan, 1), (nan, 1), (nan, 2)])])
+l 139 151
+l 152 153
+156 14 print([k for k, _ in itertools.groupby([nan, nan, 2.0])])
+l 164 169
+l 170 171
+f 72 173 1 <module>
+177 3 import itertools

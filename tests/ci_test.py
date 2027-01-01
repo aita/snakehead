@@ -67,12 +67,18 @@ def sets(tmp: Path) -> None:
     nights = [first(plan(tmp, "0.4", "", f"night-{k}")) for k in (1, 2, 3)]
     week = {j.name for j in ci.JOBS if j.set == ci.WEEK}
     expect(first(push) - part | nights[0] | nights[1] | nights[2] == every - week and week <= every, "the pushes and three nights have every job but the week's, and the full set those too")
-    expect(week == {"boards", "dist-linux", "dist-arm64", "dist-windows", "corpus-clang-assert-wrapping", "corpus-clang-no-opt", "corpus-clang-one-thread"}, "what waits for the week is known: a new one needs its reason in docs/design/ci.md")
+    expect(week == {"boards", "self-host", "dist-linux", "dist-arm64", "dist-windows", "corpus-clang-assert-wrapping", "corpus-clang-no-opt", "corpus-clang-one-thread"}, "what waits for the week is known: a new one needs its reason in docs/design/ci.md")
     expect(plan(tmp, "0.4", "", "night-1")["carry"] == push["carry"] == "true" and full["carry"] == "false", "nights and pushes carry results, the full set does not")
     expect(names(plan(tmp, "0.4", "", "night-1")["arm"]) == {"arm64", "corpus-arm64"} and names(release["later"]) >= {"arm64", "corpus-arm64"}, "arm64 Linux is of the nights and of a release")
     mac = plan(tmp, "0.4", "", "macos")
     expect("macos" not in every and names(mac["mac"]) == {"macos"} and mac["systems"] == '["macos-15"]', "macOS is in no set, and runs where it is asked for")
     expect("dist-macos" not in every and {f"dist-{s}" for s in ("linux", "arm64", "windows", "macos")} <= set(ci.FETCHES), "a release's archives are never carried, and macOS's is made by hand")
+    expect("translated" in first(push) and push["translate"] == "true" and plan(tmp, "work", "x\n\nCI-Jobs: docs")["translate"] == "false", "every push to a release branch translates the compiler")
+    both = plan(tmp, "0.4", "x\n\nCI-Jobs: release by-self-host")
+    expect(both["compiler"] == "self-host" and both["test"] == release["test"] and both["later"] == release["later"] and push["compiler"] == "ocaml", "a release by the self-hosted compiler has the same jobs")
+    expect(set(json.loads(both["self_host"])) == {"ubuntu-24.04", "ubuntu-24.04-arm", "windows-2022"} and push["self_host"] == "", "which is built where its tests run, and not on a push")
+    expect(release["self_host"] != "" and json.loads(plan(tmp, "work", "x\n\nCI-Jobs: dist-macos")["self_host"]) == ["macos-15"], "and for a release's files")
+    expect(release["whole"] == ("true" if not ci.RELEASE_BY_SELF_HOST or release["compiler"] == "self-host" else "false") and both["whole"] == "true", "what may be tagged")
     every_but_one = plan(tmp, "0.4", "", " ".join(sorted(every - {"docs"})))
     expect(every_but_one["whole"] == "false", "a run without one job may not be tagged")
     expect(plan(tmp, "work", "x\n\nCI-Jobs: no-such-job") == {}, "a job that is not there is an error")
@@ -182,9 +188,9 @@ def release(tmp: Path) -> None:
     three = {"dist-linux", "dist-arm64", "dist-windows"}
     draft, published = [{"id": 5, "tag_name": "0.9.1", "draft": True}], [{"id": 5, "tag_name": "0.9.1", "draft": False}]
     cases: list[tuple[str, set[str], list[dict[str, Any]], int | None, dict[str, Any]]] = [
-            ("all four", {*systems}, [], 8, {}), ("no Mac", three, [], 7, {}), ("no Windows", {"dist-linux", "dist-arm64", "dist-macos"}, [], None, {}),
+            ("all four", {*systems}, [], 7, {}), ("no Mac", three, [], 6, {}), ("no Windows", {"dist-linux", "dist-arm64", "dist-macos"}, [], None, {}),
             ("another commit's", {*systems}, [], None, {"sha": "0" * 40}), ("another version's", {*systems}, [], None, {"version": "0.9.1-dev"}),
-            ("a damaged one", {*systems}, [], None, {"damaged": True}), ("published already", {*systems}, published, 0, {}), ("a draft without a Mac", {*systems}, draft, 8, {}),
+            ("a damaged one", {*systems}, [], None, {"damaged": True}), ("published already", {*systems}, published, 0, {}), ("a draft without a Mac", {*systems}, draft, 7, {}),
             ("a dry run", {*systems}, [], 0, {"dry": True})]
     for what, jobs, releases, uploads, options in cases:
         answers: dict[str, str] = {}
@@ -194,7 +200,7 @@ def release(tmp: Path) -> None:
             with zipfile.ZipFile(tmp / f"{job}.zip", "w") as z:
                 z.writestr(name, data + (b"x" if options.get("damaged") else b""))
                 z.writestr(f"{name}.sha256", f"{hashlib.sha256(data).hexdigest()}  {name}\n")
-                for other in ("snakehead_0.9.1_amd64.deb", "snakehead-0.9.1-x86_64.AppImage", "snakehead-vm-0.9.1-linux-x86_64.tar.gz") if job == "dist-linux" else ():
+                for other in ("snakehead_0.9.1_amd64.deb", "snakehead-0.9.1-x86_64.AppImage") if job == "dist-linux" else ():
                     z.writestr(other, data)
                     z.writestr(f"{other}.sha256", f"{hashlib.sha256(data).hexdigest()}  {other}\n")
             files[f"artifacts/{number}/zip"] = tmp / f"{job}.zip"
@@ -371,7 +377,12 @@ def carried(tmp: Path) -> None:
                 **{job: {"result": result, "outputs": {"carried": looked, **{s: "some" if s in left.split() else "" for s in ci.STAGES}} if job == "compiler" else {}}
                    for job, result in run.items()}}
 
+    def self_host(how: str, run: dict[str, dict[str, object]]) -> dict[str, dict[str, object]]:
+        run["plan"]["outputs"]["self_host"] = linux   # type: ignore[index]
+        return {**run, "self-host": {"result": how, "outputs": {}}}
+
     for what, run, green in [
+            ("a self-hosted compiler", self_host("success", needs("test", "s-s--")), True), ("one that was not built", self_host("failure", needs("test", "s-s--")), False),
             ("a push", needs("test windows", "ssss-"), True), ("one that fails", needs("test windows", "ssfs-"), False), ("one that fails on Windows", needs("test windows", "sssf-"), False),
             ("one stopped", needs("test windows", "sscs-"), False), ("tests that did not run", needs("test windows", "ss-s-"), False), ("Linux alone", needs("test", "s-s--"), True),
             ("no compiler", needs("test windows", "fs-s-"), False), ("no compiler on Windows", needs("test windows", "sfs--"), False),

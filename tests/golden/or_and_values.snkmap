@@ -38,26 +38,26 @@ f 108 113 55 name_len
 121 61 return (a or b).n
 f 117 123 60 sized
 126 64 def main() -> None:
-141 65 print(text(None), text(""), text("x"), text(None, "q"))
-145 66 print(num(None), num(0), num(3))
-148 67 k = C(1)
-150 68 print(node(None).n, node(k) is k)
-154 69 print(first("", "", "c"), first("", "b", "c"), first("a", "b", "c"), repr(first("", "", "")))
-157 70 print(last("a", "b", "c"), repr(last("a", "", "c")), repr(last("", "b", "c")))
-159 71 print(both([], [1]), both([1], [2]), both([1], []))
-162 72 print(boolean(1, 2), boolean(0, 0))
-164 73 print(name_len(None), name_len(k), name_len(C(1, C(5))))
-171 74 print(sized(Sized(0), Sized(2)), sized(Sized(3), Sized(2)))
-177 75 print(get([]) or [8], get([4]) or get([5]), calls)
-192 76 xs = get([]) or []
-195 77 xs.append(1)
-196 78 print(xs, calls)
-197 79 d: dict[str, int] = {}
-198 80 e = d or {"a": 1}
-199 81 e["b"] = 2
-200 82 print(e, d, (0.0 or 1.5), (2 and 3), (0 and 3))
-203 83 k.tags = k.tags or ["t"]
-207 84 k.tags += k.tags and ["u"]
+140 65 print(text(None), text(""), text("x"), text(None, "q"))
+144 66 print(num(None), num(0), num(3))
+147 67 k = C(1)
+149 68 print(node(None).n, node(k) is k)
+153 69 print(first("", "", "c"), first("", "b", "c"), first("a", "b", "c"), repr(first("", "", "")))
+156 70 print(last("a", "b", "c"), repr(last("a", "", "c")), repr(last("", "b", "c")))
+158 71 print(both([], [1]), both([1], [2]), both([1], []))
+161 72 print(boolean(1, 2), boolean(0, 0))
+163 73 print(name_len(None), name_len(k), name_len(C(1, C(5))))
+172 74 print(sized(Sized(0), Sized(2)), sized(Sized(3), Sized(2)))
+178 75 print(get([]) or [8], get([4]) or get([5]), calls)
+193 76 xs = get([]) or []
+196 77 xs.append(1)
+197 78 print(xs, calls)
+198 79 d: dict[str, int] = {}
+199 80 e = d or {"a": 1}
+200 81 e["b"] = 2
+201 82 print(e, d, (0.0 or 1.5), (2 and 3), (0 and 3))
+204 83 k.tags = k.tags or ["t"]
+208 84 k.tags += k.tags and ["u"]
 214 85 print(k.tags, [x or -1 for x in [0, 1, 2]], {n: (n or "none") for n in ["", "z"]})
 230 86 t = (1, 2) if k.tags or d else (3, 4)
 232 87 print(t)

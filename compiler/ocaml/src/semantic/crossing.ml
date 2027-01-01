@@ -8,21 +8,35 @@ open Hir
 open Context
 module A = H1.Tree
 
-(* A question, and in its type what answers it. *)
-type _ asked =
-  | Expr : A.expr * ty option -> expr asked   (* the type expected *)
-  | Cond : A.expr -> expr asked
-  | Call : A.loc * A.expr * A.expr list * A.keyword list * ty option -> expr asked
-  | Block : A.stmt list -> stmt list asked
-  | Stmt : A.stmt -> stmt list asked
-  | Match : A.loc * A.expr * A.match_case list -> stmt list asked
-  | Fields : cls -> unit asked   (* a class's fields, from its __init__ *)
+(* A question *)
+type asked =
+  | Expr of A.expr * ty option   (* the type expected *)
+  | Cond of A.expr
+  | Call of A.loc * A.expr * A.expr list * A.keyword list * ty option
+  | Block of A.stmt list
+  | Stmt of A.stmt
+  | Match of A.loc * A.expr * A.match_case list
+  | Fields of cls   (* a class's fields, from its __init__ *)
 
-type listener = { hear : 'a. fscope -> 'a asked -> (unit -> 'a) -> 'a }
+(* ... and what answered it *)
+type gave = An_expr of expr | Stmts of stmt list | Nothing
+
+let an_expr e = An_expr e
+let stmts l = Stmts l
+let nothing (_ : bool) = Nothing
+
+(* What hears a question works its answer out, once *)
+type listener = { hear : fscope -> asked -> (unit -> gave) -> unit }
 
 let listener : listener option ref = ref None
 
-let ask (type a) fs (what : a asked) (answer : unit -> a) : a =
+let ask fs (what : asked) (gave : 'a -> gave) (answer : unit -> 'a) : 'a =
   match !listener with
   | None -> answer ()
-  | Some l -> l.hear fs what answer
+  | Some l ->
+    let worked_out = ref None in
+    l.hear fs what (fun () ->
+        let v = answer () in
+        worked_out := Some v;
+        gave v);
+    (match !worked_out with Some v -> v | None -> failwith "a question was heard, and not answered")

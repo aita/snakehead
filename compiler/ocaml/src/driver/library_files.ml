@@ -2,6 +2,8 @@
 (* The C++ of the standard modules that all development builds share (docs/design/check-cache.md, 7), as files: four texts, each made
    once by this compiler (Shared_library.make) and kept in the user's cache, or shipped beside the compiler. *)
 
+module Unix = Host_unix
+
 (* Of a program with dynamic code, whose classes have tables for it, and of one that imports threading, whose shared objects have a lock *)
 type kind = { dynamic : bool; threads : bool }
 
@@ -10,7 +12,7 @@ let kind_name k = (if k.dynamic then "dynamic" else "typed") ^ if k.threads then
 let kind_of_name n = List.find_opt (fun k -> kind_name k = n) kinds
 
 (* What the text is made of: the compiler, stdlib/ and the system it is for (Syntax.Implicit_import.target; the sources read sys.platform) *)
-let key = lazy (Standard.key () ^ "-" ^ String.lowercase_ascii Sys.os_type)
+let key = lazy (Standard.key () ^ "-" ^ (if Sys.win32 then "win32" else "unix"))
 
 type t = {
   dir : string;

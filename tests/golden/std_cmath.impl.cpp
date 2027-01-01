@@ -29,11 +29,13 @@ constexpr const char* snk_file_ = "std_cmath.py";
 void show(str name, fn<::snk::snakehead_complex::complex*(::snk::snakehead_complex::complex*)> f)
 {
     SNK_DEF("show", 9, void);
-    SNK_ROOTS(name, f, (py::shadow::ErasedWide) held, (list<str>) row,
-            (py::shadow::ErasedWide) held_2, (::snk::snakehead_complex::complex*) result_1);
 
     {
-        auto&& held = std_cmath::VALUES;  SNK_KEEP(held);
+        auto&& held = std_cmath::VALUES;
+                SNK_ROOTS(name, f, (py::shadow::ErasedWide) held, (list<str>) row,
+                        (py::shadow::ErasedWide) held_2,
+                        (::snk::snakehead_complex::complex*) result_1);
+                SNK_KEEP(held);
         for (double x : held) {  SNK_GC_POLL(10);
             list<str> row = list<str>::to_fill();  SNK_KEEP(row);
             {
@@ -276,8 +278,7 @@ void show(str name, fn<::snk::snakehead_complex::complex*(::snk::snakehead_compl
 
     // L38: z ** (0.5 + 1j) if z else z
     ::snk::snakehead_complex::complex* value_1;
-            SNK_ROOTS(z, (::snk::snakehead_complex::complex*) _radd_1);
-    if (z->snk_u_ZuZubool_Zu()) {
+    if (z->snk_u_ZuZubool_Zu()) {  SNK_ROOTS(z, (::snk::snakehead_complex::complex*) _radd_1);
         ::snk::snakehead_complex::complex* _radd_1 =
                 ::snk::snakehead_complex::imaginary(1.0)->snk_u_ZuZuradd_Zu(
                 std::variant<double, Int>{std::in_place_index<0>, 0.5});
@@ -309,7 +310,7 @@ void snk_h_top()
                     (::snk::snakehead_complex::complex*) held41_12,
                     (::snk::snakehead_complex::complex*) held41_14,
                     (::snk::snakehead_complex::complex*) held41_15);
-    ::snk::cmath::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::cmath::snk_h_init();  SNK_CHECK(3);
 
     std_cmath::VALUES = py::stored_global<list<double>>([] {
         static constexpr double snk_rows_[] = {

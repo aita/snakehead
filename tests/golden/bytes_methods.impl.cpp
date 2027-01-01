@@ -33,34 +33,33 @@ SNK_SMALL str describe(bytes data)
 void main()
 {
     SNK_DEF("main", 8, void);
-    SNK_ROOTS((bytes) raw, (str) tmp_1, (str) tmp_2, (str) tmp_3, (str) tmp_4, (bytes) tmp_5,
-            (str) snk_u, (str) tmp_6, (bytes) tmp_7, (str) describe_1, (bytes) tmp_8, (bytes) tmp_9,
-            (bytearray) tmp_10, (bytes) tmp_11, (bytes) s, (Int) snk_u_1, (Int) snk_u_2,
-            (Int) snk_u_3, (Int) snk_u_4, (Int) tmp_12, (Int) tmp_13, (Int) tmp_14, (Int) snk_u_5,
-            (Int) snk_u_6, (Int) tmp_15, (list<bytes>) snk_u_7, (list<bytes>) tmp_16,
-            (list<bytes>) tmp_17, (list<bytes>) tmp_18, (list<bytes>) snk_u_8,
-            (list<bytes>) snk_u_9, (list<bytes>) tmp_19, (bytearray) ba, (Int) snk_u_10,
-            (Int) snk_u_11, (bytearray) snk_u_12, (bytearray) snk_u_13, (list<bytearray>) tmp_20,
-            (bytearray) snk_u_16, (str) snk_u_17, (str) tmp_21, (Int) tmp_23, (bytearray) snk_u_20,
-            (bytearray) tmp_24, (list<bytes>) pieces, (list<bytes>) tmp_25, (bytes) part,
-            (list<bytes>) kv, (list<Int>) comp, (bytes) tmp_26, (list<Int>) comp_2,
-            (bytearray) tmp_27);
 
-    bytes raw = py::encode_utf8("naïve café ☕");  SNK_KEEP(raw); SNK_CHECK_GC(9);
+    bytes raw = py::encode_utf8("naïve café ☕");  SNK_CHECK(9); SNK_GC_WITH(raw);
+            SNK_ROOTS(raw, (str) tmp_1, (str) tmp_2, (str) tmp_4, (str) snk_u, (str) tmp_6,
+                    (bytes) tmp_7, (str) describe_1, (bytes) tmp_8, (bytes) tmp_9, (bytes) tmp_11,
+                    (bytes) s, (Int) snk_u_1, (Int) snk_u_2, (Int) snk_u_3, (Int) snk_u_4,
+                    (Int) tmp_12, (Int) tmp_13, (Int) tmp_14, (Int) snk_u_5, (Int) snk_u_6,
+                    (Int) tmp_15, (list<bytes>) snk_u_7, (list<bytes>) tmp_16, (list<bytes>) tmp_17,
+                    (list<bytes>) tmp_18, (list<bytes>) snk_u_8, (list<bytes>) snk_u_9,
+                    (list<bytes>) tmp_19, (bytearray) ba, (Int) snk_u_10, (Int) snk_u_11,
+                    (bytearray) snk_u_12, (bytearray) snk_u_13, (list<bytearray>) tmp_20,
+                    (bytearray) snk_u_16, (str) snk_u_17, (str) tmp_21, (bytearray) snk_u_20,
+                    (bytearray) tmp_24, (list<bytes>) pieces, (list<bytes>) tmp_25, (bytes) part,
+                    (bytes) tmp_26);
     // L10: print(raw, raw.decode(), raw.decode("utf-8"), raw.decode(encoding="UTF8"))
     str tmp_1 = raw.decode_utf8();  SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
     str tmp_2 = raw.decode_utf8();  SNK_KEEP(tmp_2); SNK_CHECK_GC(10);
-    str tmp_3 = raw.decode_utf8();  SNK_KEEP(tmp_3); SNK_CHECK_GC(10);
-    py::print(raw, tmp_1, tmp_2, tmp_3);  SNK_DROP(raw, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(10);
+    str tmp_3 = raw.decode_utf8();  SNK_CHECK(10); SNK_GC_WITH(tmp_3);
+    py::print(raw, tmp_1, tmp_2, tmp_3);  SNK_DROP(raw, tmp_1, tmp_2); SNK_CHECK_GC(10);
     // L11: print(
     //          b"plain".decode("ascii"),
     //          bytes([233, 255]).decode("latin_1"),
     //          b"x".decode("utf_8", "strict"),
     //      )
     str tmp_4 = py::bytes_literal<"plain">().decode_ascii();  SNK_KEEP(tmp_4); SNK_CHECK_GC(12);
-    bytes tmp_5 = bytes::of_ints(list<Int>{233, 255});  SNK_KEEP(tmp_5); SNK_CHECK_GC(13);
+    bytes tmp_5 = bytes::of_ints(list<Int>{233, 255});  SNK_CHECK(13); SNK_GC_WITH(tmp_5);
     str snk_u =
-            tmp_5.decode_latin1();  SNK_KEEP(snk_u); SNK_DROP(tmp_5); SNK_GC();
+            tmp_5.decode_latin1();  SNK_KEEP(snk_u); SNK_GC();
     str tmp_6 = py::bytes_literal<"x">().decode_utf8();  SNK_KEEP(tmp_6); SNK_CHECK_GC(14);
     py::print(
             py::line_arg(tmp_4), snk_u,
@@ -70,19 +69,19 @@ void main()
     py::print(py::own::spent(tmp_7, tmp_7.decode_latin1()));  SNK_DROP(tmp_7); SNK_CHECK_GC(16);
     // L17: print(describe(b"\x00\x10\xab\xff"), b"".hex())
     str describe_1 = bytes_methods::describe(py::bytes_literal<"\000\020\253\377">());
-            SNK_KEEP(describe_1); SNK_CHECK_GC(17);
+            SNK_KEEP(describe_1); SNK_CHECK(17);
     py::print(describe_1, py::bytes_literal<"">().hex());  SNK_DROP(describe_1); SNK_CHECK_GC(17);
     // L18: print(bytes.fromhex("de ad BE EF"), bytes.fromhex(""), bytearray.fromhex(" 01 02 "))
     bytes tmp_8 = bytes::fromhex("de ad BE EF");  SNK_KEEP(tmp_8); SNK_CHECK_GC(18);
     bytes tmp_9 = bytes::fromhex("");  SNK_KEEP(tmp_9); SNK_CHECK_GC(18);
-    bytearray tmp_10 = bytearray::fromhex(" 01 02 ");  SNK_KEEP(tmp_10); SNK_CHECK_GC(18);
-    py::print(tmp_8, tmp_9, tmp_10);  SNK_DROP(tmp_10, tmp_8, tmp_9); SNK_GC();
+    bytearray tmp_10 = bytearray::fromhex(" 01 02 ");  SNK_CHECK(18); SNK_GC_WITH(tmp_10);
+    py::print(tmp_8, tmp_9, tmp_10);  SNK_DROP(tmp_8, tmp_9); SNK_GC();
     // L19: print(bytes.fromhex(b"\x01\xfe".hex()) == b"\x01\xfe")
     bytes tmp_11 = bytes::fromhex(py::bytes_literal<"\001\376">().hex());
             SNK_KEEP(tmp_11); SNK_CHECK_GC(19);
     py::print(tmp_11 == py::bytes_literal<"\001\376">());  SNK_DROP(tmp_11); SNK_GC();
 
-    bytes s = py::bytes_literal<"the cat sat on the mat">();  SNK_KEEP(s); SNK_GC();
+    bytes s = py::bytes_literal<"the cat sat on the mat">();  SNK_KEEP(s);
     // L22: print(
     //          s.find(b"at"),
     //          s.find(b"at", 6),
@@ -192,7 +191,7 @@ void main()
     bool snk_u_18 = ba.contains(py::bytes_literal<"o">());  SNK_GC();
     bool tmp_22 = ba.contains(87);  SNK_CHECK_GC(75);
     bool snk_u_19 = ba.contains(bytearray::of_view(py::bytes_literal<"or">()));  SNK_GC();
-    Int tmp_23 = ba.index(py::bytes_literal<"W">());  SNK_KEEP(tmp_23); SNK_CHECK_GC(75);
+    Int tmp_23 = ba.index(py::bytes_literal<"W">());  SNK_CHECK(75); SNK_GC_WITH(tmp_23);
     py::print(snk_u_18, tmp_22, snk_u_19, tmp_23);  SNK_CHECK_GC(75);
     // L76: print(ba[2:5].upper(), bytes(ba[::-1]))
     bytearray snk_u_20 = ba.slice(2, 5).upper();  SNK_KEEP(snk_u_20); SNK_GC();
@@ -208,21 +207,19 @@ void main()
     list<bytes> tmp_25 = py::bytes_literal<"k1=v1;k2=v2;k3">().split(py::bytes_literal<";">());
             SNK_KEEP(tmp_25); SNK_CHECK_GC(79);
     for (bytes part : tmp_25) {  SNK_KEEP(part); SNK_GC_POLL(79);
-        list<bytes> kv = part.split(py::bytes_literal<"=">());  SNK_KEEP(kv); SNK_CHECK(80);
+        list<bytes> kv = part.split(py::bytes_literal<"=">());  SNK_CHECK(80);
         if (py::len(kv) == 2) {
             pieces.append(kv.unchecked(1) + py::bytes_literal<":">() + kv.unchecked(0));
         }
-                SNK_DROP(kv);
     }
             SNK_DROP(tmp_25);
     py::print(pieces, py::bytes_literal<"|">().join(pieces));  SNK_DROP(pieces); SNK_CHECK_GC(83);
     // L84: print(bytes(range(5)), bytearray(range(250, 256)))
-    list<Int> comp = py::range_list(0, 5, 1);  SNK_KEEP(comp); SNK_GC();
-    bytes tmp_26 = bytes::of_ints(comp);  SNK_KEEP(tmp_26); SNK_DROP(comp); SNK_CHECK_GC(84);
-    list<Int> comp_2 = py::range_list(250, 256, 1);  SNK_KEEP(comp_2); SNK_GC();
-    bytearray tmp_27 = bytearray::of_ints(comp_2);
-            SNK_KEEP(tmp_27); SNK_DROP(comp_2); SNK_CHECK_GC(84);
-    py::print(tmp_26, tmp_27);  SNK_DROP(tmp_26, tmp_27); SNK_GC();
+    list<Int> comp = py::range_list(0, 5, 1);  SNK_GC_WITH(comp);
+    bytes tmp_26 = bytes::of_ints(comp);  SNK_KEEP(tmp_26); SNK_CHECK_GC(84);
+    list<Int> comp_2 = py::range_list(250, 256, 1);  SNK_GC_WITH(comp_2);
+    bytearray tmp_27 = bytearray::of_ints(comp_2);  SNK_CHECK(84); SNK_GC_WITH(tmp_27);
+    py::print(tmp_26, tmp_27);  SNK_DROP(tmp_26); SNK_GC();
 }
 
 }  // namespace snk::bytes_methods

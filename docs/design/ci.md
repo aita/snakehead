@@ -37,6 +37,7 @@ takes 4 seconds, `snakehead-formal` 14: a job of their own would save nothing.)
   and each push has a part of it;
 - `--assert-wrapping`, `-X no-opt` and `--one-thread` (28, 22 and 11) run in the week's set alone: "The clang variants";
 - `boards` (3) too: programs built for the microcontroller boards change seldom, but in no set nobody saw that the smallest had grown by a third;
+- `self-host` too: it needs the self-hosted compiler, which takes an hour to build;
 - `dist-linux`, `dist-arm64` and `dist-windows` too: they make and try a release's files, which are asked for at a release, and what they are made of
   the other jobs test each night;
 - `front-end-slow` is divided between two machines, and `tests/cpython_lib_test.py`, which takes every processor, has one of its own (`cpython-lib`).

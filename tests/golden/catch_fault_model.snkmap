@@ -129,7 +129,7 @@ l 294 295
 296 121 print(v is None)
 f 285 297 116 attribute
 300 124 def main() -> None:
-309 125 empty = [4]
+306 125 empty = [4]
 310 126 empty.clear()
 312 127 print(first(empty), first([4]))
 316 128 double({1: 1})

@@ -54,6 +54,7 @@ inline Row* empty{};
 
 // L24: lambda t:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any t);
 
     void trace_fields(py::Tracer&) const;
@@ -61,6 +62,7 @@ struct lambda_closure_0 {
 
 // L24: lambda t:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()(Any t);
 
     void trace_fields(py::Tracer&) const;

@@ -24,7 +24,7 @@ constexpr const char* snk_file_ = "<http.py> (its Enums in dynamic code)";
 // L233: 
 SNK_SMALL Any HTTPStatus::phrase()
 {
-    SNK_DEF("phrase", 233, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("phrase", 233, Any);
 
     // L162:
     //
@@ -123,10 +123,9 @@ SNK_SMALL Any HTTPStatus::phrase()
     //
     //
     //
-
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(162);
+    Any tmp_1 = py::box(this);  SNK_CHECK(162); SNK_GC_WITH(this, tmp_1);
     ::snk::http::HTTPStatus _own_HTTPStatus_1 = _dyn_enums_http::_own_HTTPStatus(tmp_1);
-            SNK_DROP(tmp_1); SNK_CHECK(162);
+            SNK_CHECK(162);
     str HTTPStatus_phrase_1 = ::snk::http::HTTPStatus_phrase(_own_HTTPStatus_1);  SNK_CHECK(162);
     return py::box(HTTPStatus_phrase_1);
 }
@@ -134,7 +133,7 @@ SNK_SMALL Any HTTPStatus::phrase()
 // L237: 
 SNK_SMALL Any HTTPStatus::description()
 {
-    SNK_DEF("description", 237, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("description", 237, Any);
 
     // L162:
     //
@@ -233,10 +232,9 @@ SNK_SMALL Any HTTPStatus::description()
     //
     //
     //
-
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(162);
+    Any tmp_1 = py::box(this);  SNK_CHECK(162); SNK_GC_WITH(this, tmp_1);
     ::snk::http::HTTPStatus _own_HTTPStatus_1 = _dyn_enums_http::_own_HTTPStatus(tmp_1);
-            SNK_DROP(tmp_1); SNK_CHECK(162);
+            SNK_CHECK(162);
     str HTTPStatus_description_1 = ::snk::http::HTTPStatus_description(_own_HTTPStatus_1);
             SNK_CHECK(162);
     return py::box(HTTPStatus_description_1);
@@ -246,7 +244,6 @@ SNK_SMALL Any HTTPStatus::description()
 SNK_SMALL Any HTTPStatus::is_informational()
 {
     SNK_DEF("is_informational", 241, Any);
-    SNK_ROOTS((Any) tmp_1, (::snk::http::HTTPStatus) _own_HTTPStatus_1);
 
     // L162:
     //
@@ -345,10 +342,9 @@ SNK_SMALL Any HTTPStatus::is_informational()
     //
     //
     //
-
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(162);
+    Any tmp_1 = py::box(this);  SNK_CHECK(162); SNK_GC_WITH(this, tmp_1);
     ::snk::http::HTTPStatus _own_HTTPStatus_1 = _dyn_enums_http::_own_HTTPStatus(tmp_1);
-            SNK_KEEP(_own_HTTPStatus_1); SNK_DROP(tmp_1); SNK_CHECK(162);
+            SNK_CHECK(162);
     return py::box(::snk::http::HTTPStatus_is_informational(_own_HTTPStatus_1));
 }
 
@@ -356,7 +352,6 @@ SNK_SMALL Any HTTPStatus::is_informational()
 SNK_SMALL Any HTTPStatus::is_success()
 {
     SNK_DEF("is_success", 245, Any);
-    SNK_ROOTS((Any) tmp_1, (::snk::http::HTTPStatus) _own_HTTPStatus_1);
 
     // L162:
     //
@@ -455,10 +450,9 @@ SNK_SMALL Any HTTPStatus::is_success()
     //
     //
     //
-
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(162);
+    Any tmp_1 = py::box(this);  SNK_CHECK(162); SNK_GC_WITH(this, tmp_1);
     ::snk::http::HTTPStatus _own_HTTPStatus_1 = _dyn_enums_http::_own_HTTPStatus(tmp_1);
-            SNK_KEEP(_own_HTTPStatus_1); SNK_DROP(tmp_1); SNK_CHECK(162);
+            SNK_CHECK(162);
     return py::box(::snk::http::HTTPStatus_is_success(_own_HTTPStatus_1));
 }
 
@@ -466,7 +460,6 @@ SNK_SMALL Any HTTPStatus::is_success()
 SNK_SMALL Any HTTPStatus::is_redirection()
 {
     SNK_DEF("is_redirection", 249, Any);
-    SNK_ROOTS((Any) tmp_1, (::snk::http::HTTPStatus) _own_HTTPStatus_1);
 
     // L162:
     //
@@ -565,10 +558,9 @@ SNK_SMALL Any HTTPStatus::is_redirection()
     //
     //
     //
-
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(162);
+    Any tmp_1 = py::box(this);  SNK_CHECK(162); SNK_GC_WITH(this, tmp_1);
     ::snk::http::HTTPStatus _own_HTTPStatus_1 = _dyn_enums_http::_own_HTTPStatus(tmp_1);
-            SNK_KEEP(_own_HTTPStatus_1); SNK_DROP(tmp_1); SNK_CHECK(162);
+            SNK_CHECK(162);
     return py::box(::snk::http::HTTPStatus_is_redirection(_own_HTTPStatus_1));
 }
 
@@ -576,7 +568,6 @@ SNK_SMALL Any HTTPStatus::is_redirection()
 SNK_SMALL Any HTTPStatus::is_client_error()
 {
     SNK_DEF("is_client_error", 253, Any);
-    SNK_ROOTS((Any) tmp_1, (::snk::http::HTTPStatus) _own_HTTPStatus_1);
 
     // L162:
     //
@@ -675,10 +666,9 @@ SNK_SMALL Any HTTPStatus::is_client_error()
     //
     //
     //
-
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(162);
+    Any tmp_1 = py::box(this);  SNK_CHECK(162); SNK_GC_WITH(this, tmp_1);
     ::snk::http::HTTPStatus _own_HTTPStatus_1 = _dyn_enums_http::_own_HTTPStatus(tmp_1);
-            SNK_KEEP(_own_HTTPStatus_1); SNK_DROP(tmp_1); SNK_CHECK(162);
+            SNK_CHECK(162);
     return py::box(::snk::http::HTTPStatus_is_client_error(_own_HTTPStatus_1));
 }
 
@@ -686,7 +676,6 @@ SNK_SMALL Any HTTPStatus::is_client_error()
 SNK_SMALL Any HTTPStatus::is_server_error()
 {
     SNK_DEF("is_server_error", 257, Any);
-    SNK_ROOTS((Any) tmp_1, (::snk::http::HTTPStatus) _own_HTTPStatus_1);
 
     // L162:
     //
@@ -785,10 +774,9 @@ SNK_SMALL Any HTTPStatus::is_server_error()
     //
     //
     //
-
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(162);
+    Any tmp_1 = py::box(this);  SNK_CHECK(162); SNK_GC_WITH(this, tmp_1);
     ::snk::http::HTTPStatus _own_HTTPStatus_1 = _dyn_enums_http::_own_HTTPStatus(tmp_1);
-            SNK_KEEP(_own_HTTPStatus_1); SNK_DROP(tmp_1); SNK_CHECK(162);
+            SNK_CHECK(162);
     return py::box(::snk::http::HTTPStatus_is_server_error(_own_HTTPStatus_1));
 }
 
@@ -797,7 +785,8 @@ SNK_SMALL str HTTPMethod::repr_()
 {
     SNK_DEF("__repr__", 274, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS((Any) tmp_1, (::snk::http::HTTPMethod) _own_HTTPMethod_1);
+    py::Unrooted unrooted_;
+
     // L261:
     //
     //
@@ -817,17 +806,16 @@ SNK_SMALL str HTTPMethod::repr_()
     //
     //
     //
-
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(261);
+    Any tmp_1 = py::box(this);  SNK_CHECK(261); SNK_GC_WITH(this, tmp_1);
     ::snk::http::HTTPMethod _own_HTTPMethod_1 = _dyn_enums_http::_own_HTTPMethod(tmp_1);
-            SNK_KEEP(_own_HTTPMethod_1); SNK_DROP(tmp_1); SNK_CHECK(261);
+            SNK_CHECK(261);  SNK_ROOTS(_own_HTTPMethod_1);
     return str(repr_text(_own_HTTPMethod_1));
 }
 
 // L278: 
 SNK_SMALL Any HTTPMethod::description()
 {
-    SNK_DEF("description", 278, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("description", 278, Any);
 
     // L261:
     //
@@ -848,10 +836,9 @@ SNK_SMALL Any HTTPMethod::description()
     //
     //
     //
-
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(261);
+    Any tmp_1 = py::box(this);  SNK_CHECK(261); SNK_GC_WITH(tmp_1);
     ::snk::http::HTTPMethod _own_HTTPMethod_1 = _dyn_enums_http::_own_HTTPMethod(tmp_1);
-            SNK_DROP(tmp_1); SNK_CHECK(261);
+            SNK_CHECK(261);
     str HTTPMethod_description_1 = ::snk::http::HTTPMethod_description(_own_HTTPMethod_1);
             SNK_CHECK(261);
     return py::box(HTTPMethod_description_1);

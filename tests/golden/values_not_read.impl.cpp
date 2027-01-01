@@ -48,14 +48,13 @@ void f(std::int64_t a, std::int64_t b, std::pair<Int, str> t, P* p, list<Int> xs
     static_cast<void>(-a);
     static_cast<void>(!(a != 0));
     static_cast<void>(a < b && b < 3);
-            SNK_ROOTS(t, p, xs, q, d, ys, (Int) ipow_1, (str) slot_7, (char32_t) code_1);
     // L19: p.v
-    static_cast<void>(std::get<0>(t));  SNK_DROP(t); SNK_GC();
+    static_cast<void>(std::get<0>(t));
     // L21: t
     static_cast<void>(list<Int>{a, b});
     static_cast<void>(std::pair<Int, Int>{a, b});
     static_cast<void>(dict<Int, Int>{{a, b}});
-    static_cast<void>(set<Int>{a, b});
+    static_cast<void>(set<Int>{a, b});  SNK_ROOTS(p, xs, q, d, ys);
     // L27: 5
     py::format(a);  SNK_GC();
     static_cast<void>(a != 0 ? py::small(b) : py::small(a));
@@ -76,7 +75,7 @@ void f(std::int64_t a, std::int64_t b, std::pair<Int, str> t, P* p, list<Int> xs
     // L40: d["a"]
     P* item_3 = nullptr;
     SNK_REQUIRE(d.item("a", item_3), 40);  SNK_DROP(d);
-    static_cast<void>(std::get<0>(ys.unchecked(0)));  SNK_GC();
+    static_cast<void>(std::get<0>(ys.unchecked(0)));
     // L42: ys[0][1].v
     P* item_4 = nullptr;
     SNK_REQUIRE(py::item_part<1>(ys, 0, item_4), 42);  SNK_DROP(ys);
@@ -90,11 +89,11 @@ void f(std::int64_t a, std::int64_t b, std::pair<Int, str> t, P* p, list<Int> xs
     }
             SNK_DROP(p);
     if (q.index() == 0) {
-        static_cast<void>(*std::get_if<0>(&q));  SNK_GC();
-        static_cast<void>(*std::get_if<0>(&q) + 1);  SNK_GC();
+        static_cast<void>(*std::get_if<0>(&q));
+        static_cast<void>(*std::get_if<0>(&q) + 1);
     }
             SNK_DROP(q);
-    xs.contains(a);  SNK_GC();
+    xs.contains(a);
     // L50: None
     py::parse_int("3");  SNK_CHECK_GC(51);
     static_cast<void>(static_cast<double>(a));
@@ -104,18 +103,18 @@ void f(std::int64_t a, std::int64_t b, std::pair<Int, str> t, P* p, list<Int> xs
     py::max_of<Int>(a, b);
     // L57: a**b
     Int ipow_1{};
-    SNK_REQUIRE(py::ipow(py::small(a), py::small(b), ipow_1), 57);  SNK_KEEP(ipow_1); SNK_GC();
+    SNK_REQUIRE(py::ipow(py::small(a), py::small(b), ipow_1), 57);  SNK_GC();
     py::lshift64(a, b);
     // L59: "x" * a
     str value_1 = str("x") * a;  SNK_CHECK_GC(59);
     static_cast<void>(str("a") + str("b"));  SNK_GC();
     // L61: "abc"[a]
     str item_5{};
-    SNK_REQUIRE(str("abc").item(a, item_5), 61);  SNK_DROP(slot_7); SNK_GC();
+    SNK_REQUIRE(str("abc").item(a, item_5), 61);  SNK_GC();
     // L62: "abc"[a] == "b"
-    char32_t code_1{};  SNK_KEEP(code_1);
-    SNK_REQUIRE(str("abc").code(a, code_1), 62);  SNK_GC();
-    static_cast<void>(code_1 == U'b');  SNK_DROP(code_1);
+    char32_t code_1{};
+    SNK_REQUIRE(str("abc").code(a, code_1), 62);  SNK_GC_WITH(code_1);
+    static_cast<void>(code_1 == U'b');
     static_cast<void>(a != 0);
     py::round_float(fl);  SNK_CHECK_GC(64);
     py::py_eq(xs, list<Int>{1});  SNK_DROP(xs); SNK_GC();
@@ -126,7 +125,7 @@ void f(std::int64_t a, std::int64_t b, std::pair<Int, str> t, P* p, list<Int> xs
 void failing(std::int64_t k, std::int64_t z, str s, list<Int> xs, dict<str, Int> d,
         list<std::pair<Int, str>> ys)
 {
-    SNK_DEF("failing", 69, void);  SNK_ROOTS(ys, (std::pair<Int, str>) item_4, (Int) mod_1);
+    SNK_DEF("failing", 69, void);
 
     if (k == 0) {
         // L71: d["b"]
@@ -147,8 +146,8 @@ void failing(std::int64_t k, std::int64_t z, str s, list<Int> xs, dict<str, Int>
     } else if (k == 4) {
         // L79: ys[4][1]
         std::pair<Int, str> item_4{};
-        SNK_REQUIRE(ys.item(4, item_4), 79);  SNK_KEEP(item_4);
-        static_cast<void>(std::get<1>(item_4));  SNK_DROP(item_4); SNK_GC();
+        SNK_REQUIRE(ys.item(4, item_4), 79);
+        static_cast<void>(std::get<1>(item_4));
     } else if (k == 5) {
         // L81: s[9] == "b"
         char32_t code_1{};
@@ -158,7 +157,6 @@ void failing(std::int64_t k, std::int64_t z, str s, list<Int> xs, dict<str, Int>
         // L83: ys[0][0] % z
         Int mod_1{};
         SNK_REQUIRE(py::mod(std::get<0>(ys.unchecked(0)), py::small(z), mod_1), 83);
-                SNK_KEEP(mod_1); SNK_GC();
     }
 }
 
@@ -167,7 +165,7 @@ void main()
 {
     SNK_DEF("main", 86, void);
     SNK_ROOTS((str) print_arg1, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
-            (bytearray) b, (str) print_arg0);
+            (str) print_arg0);
 
     for (std::int64_t k = 0; k < 7; ) {  SNK_GC_POLL(87);
         const std::int64_t k_end_1 = py::range_block_end(k, 7, 1);
@@ -191,7 +189,7 @@ void main()
                 std::pair<Int, Int>{300, -3}, std::pair<Int, Int>{65, -1}};  SNK_KEEP(held);
         for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
             auto& [v, w] = held_2;  SNK_POLL(92);
-            bytearray b = bytearray::of_view(py::bytes_literal<"ab">());  SNK_KEEP(b);
+            bytearray b = bytearray::of_view(py::bytes_literal<"ab">());
             SNK_TRY {
                 SNK_REQUIRE(b.put(w, v), 95);
                 py::print(b);
@@ -200,14 +198,14 @@ void main()
                 str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0);
                 py::print(print_arg0, py::text_of_exception(e));
                         SNK_DROP(print_arg0); SNK_CHECK(98);
-            } SNK_END_GUARD  SNK_DROP(b); SNK_PASS();
+            } SNK_END_TRY
         }
     }
     P* p = py::init(py::make<P>(), 3);
     p->o = p;
     values_not_read::f(1, 2, std::pair<Int, str>{1, "a"}, p, list<Int>{1, 2},
             std::variant<Int, str>{std::in_place_index<0>, 3}, 2.5, dict<str, P*>{{"a", p}},
-            list<std::pair<Int, P*>>{std::pair<Int, P*>{1, p}});  SNK_CHECK_GC(101);
+            list<std::pair<Int, P*>>{std::pair<Int, P*>{1, p}});  SNK_CHECK(101);
     py::print("done");  SNK_GC();
 }
 
@@ -216,7 +214,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    values_not_read::main();  SNK_CHECK_GC(105);
+    values_not_read::main();  SNK_CHECK(105);
 }
 
 // The module's initialisation (values_not_read.py's top): it runs once, at the first import of the

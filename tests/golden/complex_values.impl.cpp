@@ -26,15 +26,12 @@ constexpr const char* snk_file_ = "complex_values.py";
 // L10: def mandel(c: complex) -> int:
 std::int64_t mandel(::snk::snakehead_complex::complex* c)
 {
-    SNK_DEF("mandel", 10, std::int64_t);
-    SNK_ROOTS(c, (::snk::snakehead_complex::complex*) z,
-            (::snk::snakehead_complex::complex*) _mul_1);
+    SNK_DEF("mandel", 10, std::int64_t);  SNK_ROOTS(c, (::snk::snakehead_complex::complex*) _mul_1);
 
     ::snk::snakehead_complex::complex* z = ::snk::snakehead_complex::imaginary(0.0);
-            SNK_KEEP(z); SNK_GC();
-    for (std::int64_t i = 0; i < 200; ) {  SNK_GC_POLL(12);
+    for (std::int64_t i = 0; i < 200; ) {  SNK_GC_WITH(z); SNK_POLL(12);
         const std::int64_t i_end_1 = py::range_block_end(i, 200, 1);
-        for (; i < i_end_1; i++) {  SNK_GC();
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(z);
             // L13: if abs(z) > 2:
             //          return i
             double _abs_1 = z->snk_u_ZuZuabs_Zu();  SNK_CHECK(13);
@@ -47,7 +44,7 @@ std::int64_t mandel(::snk::snakehead_complex::complex* c)
                     std::in_place_index<0>, z});  SNK_KEEP(_mul_1); SNK_CHECK(15);
             z =
                     _mul_1->operator+(std::variant<::snk::snakehead_complex::complex*, double, Int>{
-                    std::in_place_index<0>, c});  SNK_KEEP(z); SNK_DROP(_mul_1); SNK_CHECK(15);
+                    std::in_place_index<0>, c});  SNK_DROP(_mul_1); SNK_CHECK(15);
         }
     }
     return 200;
@@ -80,8 +77,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     ::snk::snakehead_complex::snk_h_init();  SNK_CHECK(2);
-            SNK_ROOTS((::snk::snakehead_complex::complex*) _rsub_1,
-                    (::snk::snakehead_complex::complex*) held6,
+            SNK_ROOTS((::snk::snakehead_complex::complex*) held6,
                     (::snk::snakehead_complex::complex*) held6_2,
                     (::snk::snakehead_complex::complex*) held6_3,
                     (::snk::snakehead_complex::complex*) held6_4,
@@ -106,10 +102,9 @@ void snk_h_top()
     // L3: a = 1.5 - 2j
     ::snk::snakehead_complex::complex* _rsub_1 =
             ::snk::snakehead_complex::imaginary(2.0)->snk_u_ZuZursub_Zu(
-            std::variant<double, Int>{std::in_place_index<0>, 1.5});
-            SNK_KEEP(_rsub_1); SNK_CHECK_GC(3);
+            std::variant<double, Int>{std::in_place_index<0>, 1.5});  SNK_CHECK(3);
     complex_values::a = py::stored_global<::snk::snakehead_complex::complex*>(_rsub_1);
-            SNK_DROP(_rsub_1); SNK_CHECK(3);
+            SNK_CHECK(3);
     // L4: b: complex = complex(0.25, 3)
     ::snk::snakehead_complex::complex* pair_1 =
             ::snk::snakehead_complex::pair(

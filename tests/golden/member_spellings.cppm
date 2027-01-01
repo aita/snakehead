@@ -101,6 +101,12 @@ struct P : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int snk_u_eq_, Int snk_u_hash_, str snk_u_lt_ = "a");
+    inline void init_fresh_(Int snk_u_eq_, Int snk_u_hash_, str snk_u_lt_ = "a")
+    {
+        this->snk_u_eq_ = py::stored_fresh<Int>(this, snk_u_eq_);
+        this->snk_u_hash_ = py::stored_fresh<Int>(this, snk_u_hash_);
+        this->snk_u_lt_ = py::stored_fresh<str>(this, snk_u_lt_);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

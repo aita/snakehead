@@ -56,6 +56,11 @@ struct Data : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int n, C* next = nullptr);
+    inline void init_fresh_(Int n, C* next = nullptr)
+    {
+        this->n = py::stored_fresh<Int>(this, n);
+        this->next.fresh(next);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Data* snk_h_other) const;

@@ -178,41 +178,40 @@ Int three(std::variant<Leaf*, Neg*, Test*, std::monostate> e)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((list<Int>) comp, (py::shadow::ErasedWide) held, (std::variant<Leaf*, Neg*, Test*>) e,
-            (list<Int>) comp_2, (py::shadow::ErasedWide) held_2,
-            (std::variant<Leaf*, Neg*, Test*>) e_2, (list<Int>) comp_3,
-            (py::shadow::ErasedWide) held_3, (std::variant<Leaf*, Neg*, Test*>) e_3);
 
     match_or_tested::nodes = py::stored_global<list<std::variant<Leaf*, Neg*, Test*>>>(
             list<std::variant<Leaf*, Neg*, Test*>>{
             std::variant<Leaf*, Neg*, Test*>{std::in_place_index<1>,
-            py::init_rooted(py::make<Neg>(), 1)},
+            py::init_fresh(py::make<Neg>(), 1)},
             std::variant<Leaf*, Neg*, Test*>{std::in_place_index<2>,
-            py::init_rooted(py::make<Test>(), "none", 2)},
+            py::init_fresh(py::make<Test>(), "none", 2)},
             std::variant<Leaf*, Neg*, Test*>{std::in_place_index<2>,
-            py::init_rooted(py::make<Test>(), "leaf", 3)},
+            py::init_fresh(py::make<Test>(), "leaf", 3)},
             std::variant<Leaf*, Neg*, Test*>{std::in_place_index<0>,
-            py::init_rooted(py::make<Leaf>(), 4)},
+            py::init_fresh(py::make<Leaf>(), 4)},
             std::variant<Leaf*, Neg*, Test*>{std::in_place_index<2>,
-            py::init_rooted(py::make<Test>(), "y", 5)},
+            py::init_fresh(py::make<Test>(), "y", 5)},
             std::variant<Leaf*, Neg*, Test*>{std::in_place_index<2>,
-            py::init_rooted(py::make<Test>(), "z", 6)}});  SNK_GC();
+            py::init_fresh(py::make<Test>(), "z", 6)}});
     // L61: print([last(Holder(e)) for e in nodes])
-    list<Int> comp = list<Int>::with_room(py::room_of(match_or_tested::nodes));  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(match_or_tested::nodes));
     {
-        auto&& held = match_or_tested::nodes;  SNK_KEEP(held);
-        for (std::variant<Leaf*, Neg*, Test*> e : held) {  SNK_KEEP(e); SNK_GC_POLL(61);
-            Int last_1 = match_or_tested::last(py::init_rooted(py::make<Holder>(), e));
+        auto held = match_or_tested::nodes;
+        for (std::variant<Leaf*, Neg*, Test*> e : held) {  SNK_GC_WITH(comp, held, e); SNK_POLL(61);
+            Int last_1 = match_or_tested::last(py::init_fresh(py::make<Holder>(), e));
                     SNK_CHECK(61);
             comp.append(last_1);
         }
     }
+            SNK_ROOTS(comp, (list<Int>) comp_2, (list<Int>) comp_3, (py::shadow::ErasedWide) held_3,
+                    (std::variant<Leaf*, Neg*, Test*>) e_3);
     py::print(comp);  SNK_CHECK_GC(61);
     // L62: print([first(e) for e in nodes])
     list<Int> comp_2 = list<Int>::with_room(py::room_of(match_or_tested::nodes));  SNK_KEEP(comp_2);
     {
-        auto&& held_2 = match_or_tested::nodes;  SNK_KEEP(held_2);
-        for (std::variant<Leaf*, Neg*, Test*> e_2 : held_2) {  SNK_KEEP(e_2); SNK_GC_POLL(62);
+        auto held_2 = match_or_tested::nodes;
+        for (std::variant<Leaf*, Neg*, Test*> e_2 : held_2) {
+                    SNK_GC_WITH(held_2, e_2); SNK_POLL(62);
             Int first_1 = match_or_tested::first(e_2);  SNK_CHECK(62);
             comp_2.append(first_1);
         }

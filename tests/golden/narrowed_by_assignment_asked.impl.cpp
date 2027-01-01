@@ -176,11 +176,10 @@ void snk_h_top()
             std::variant<Int, str>{std::in_place_index<1>, "a"});
     Int snk_u_1 = narrowed_by_assignment_asked::after(
             std::variant<Int, str>{std::in_place_index<1>, "a"});
-            SNK_ROOTS(snk_u, snk_u_1, (Int) joined_1, (Int) compared_1, (Int) looked_up_1,
-                    (Int) looked_up_2);
+            SNK_ROOTS(snk_u, snk_u_1, (Int) joined_1, (Int) compared_1, (Int) looked_up_1);
     Int joined_1 = narrowed_by_assignment_asked::joined(
             std::variant<Int, str>{std::in_place_index<1>, "a"});
-            SNK_KEEP(joined_1); SNK_CHECK_GC(96);
+            SNK_KEEP(joined_1); SNK_CHECK(96);
     py::print(snk_u, snk_u_1,
             py::line_arg(joined_1),
                     narrowed_by_assignment_asked::conditional(
@@ -204,7 +203,7 @@ void snk_h_top()
     Int looked_up_1 = narrowed_by_assignment_asked::looked_up(dict<Int, Int>{{1, 5}}, 1);
             SNK_KEEP(looked_up_1); SNK_CHECK(103);
     Int looked_up_2 = narrowed_by_assignment_asked::looked_up(dict<Int, Int>(), 2);
-            SNK_KEEP(looked_up_2); SNK_CHECK_GC(103);
+            SNK_CHECK(103); SNK_GC_WITH(looked_up_2);
     py::print(looked_up_1, looked_up_2);  SNK_CHECK_GC(103);
 }
 

@@ -31,12 +31,12 @@ SNK_SMALL void Grid::init_(std::int64_t w, std::int64_t h)
 
     py::set_field(this, &Grid::width, &Grid::fields_set_, 0) = py::small(w);
     py::set_field(this, &Grid::height, &Grid::fields_set_, 1) = py::small(h);
-            SNK_ROOTS(this, (py::array<double>) tmp_1, (py::array<double>) value_1);
+            SNK_ROOTS(this, (py::array<double>) tmp_1);
     // L14: self.data = array("d", [0.0]) * (w * h)
     py::array<double> tmp_1 = py::array_of_list<double, 'd'>(list<double>{0.0});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
     py::array<double> value_1 = tmp_1 * (w * h);
-            SNK_KEEP(value_1); SNK_DROP(tmp_1); SNK_CHECK_GC(14);
+            SNK_DROP(tmp_1); SNK_CHECK(14); SNK_GC_WITH(value_1);
     py::set_field(this, &Grid::data, &Grid::fields_set_, 2) =
             py::stored<py::array<double>>(this, value_1);
 }
@@ -122,12 +122,12 @@ SNK_SMALL void Late::init_(std::int64_t w, std::int64_t h)
     SNK_DEF("__init__", 39, void);
 
     py::set_field(this, &Grid::width, &Grid::fields_set_, 0) = py::small(w);
-            SNK_ROOTS(this, (py::array<double>) tmp_1, (py::array<double>) value_1);
+            SNK_ROOTS(this, (py::array<double>) tmp_1);
     // L41: self.data = array("d", [1.5]) * (w * h)
     py::array<double> tmp_1 = py::array_of_list<double, 'd'>(list<double>{1.5});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(41);
     py::array<double> value_1 = tmp_1 * (w * h);
-            SNK_KEEP(value_1); SNK_DROP(tmp_1); SNK_CHECK_GC(41);
+            SNK_DROP(tmp_1); SNK_CHECK(41); SNK_GC_WITH(value_1);
     py::set_field(this, &Grid::data, &Grid::fields_set_, 2) =
             py::stored<py::array<double>>(this, value_1);
 }
@@ -138,11 +138,11 @@ SNK_SMALL void Checked::init_(std::int64_t n)
     SNK_DEF("__init__", 47, void);
 
     this->n = n;
-    this->scale = 0.5;  SNK_ROOTS(this, (py::array<double>) tmp_1, (py::array<double>) value_1);
+    this->scale = 0.5;  SNK_ROOTS(this, (py::array<double>) tmp_1);
     // L50: self.items = array("d", [1.0]) * n
     py::array<double> tmp_1 = py::array_of_list<double, 'd'>(list<double>{1.0});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(50);
-    py::array<double> value_1 = tmp_1 * n;  SNK_KEEP(value_1); SNK_DROP(tmp_1); SNK_CHECK_GC(50);
+    py::array<double> value_1 = tmp_1 * n;  SNK_DROP(tmp_1); SNK_CHECK(50); SNK_GC_WITH(value_1);
     this->items = py::stored<py::array<double>>(this, value_1);
 }
 
@@ -170,34 +170,16 @@ Grid* fill(Grid* g)
 
     // L62: for i in range(len(g.data)):
     //          g.data[i] = float(i * i % 7) - 2.5
-    Int i_from_1 = Int(0);
     SNK_REQUIRE(py::field_set_ok(g, &Grid::fields_set_, 2, "data"), 62);
-    Int i_to_1 = py::len(py::get_field(g, &Grid::data, &Grid::fields_set_, 2, "data"));
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(g, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(g, i_range_1, i_big_1); SNK_POLL(62);
+    std::int64_t i_stop_1 = py::len(
+            py::get_field(g, &Grid::data, &Grid::fields_set_, 2, "data")).value();
+    for (std::int64_t i = 0; i < i_stop_1; ) {  SNK_GC_WITH(g); SNK_POLL(62);
+        const std::int64_t i_end_1 = py::range_block_end(i, i_stop_1, 1);
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(g);
             // L63: g.data[i] = float(i * i % 7) - 2.5
             SNK_REQUIRE(py::field_set_ok(g, &Grid::fields_set_, 2, "data"), 63);
-            SNK_REQUIRE(py::get_field(g, &Grid::data, &Grid::fields_set_, 2, "data").put(i_big_1,
-                    static_cast<double>(py::mod64(py::Wide(i_big_1.value()) * i_big_1.value(), 7)) -
-                    2.5), 63);
-        }
-                SNK_GC_WITH(g);
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(g); SNK_POLL(62);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC_WITH(g);
-                // L63: g.data[i] = float(i * i % 7) - 2.5
-                SNK_REQUIRE(py::field_set_ok(g, &Grid::fields_set_, 2, "data"), 63);
-                SNK_REQUIRE(py::get_field(g, &Grid::data, &Grid::fields_set_, 2, "data").put(i,
-                        static_cast<double>(py::mod64(py::Wide(i) * i, 7)) - 2.5), 63);
-            }
+            SNK_REQUIRE(py::get_field(g, &Grid::data, &Grid::fields_set_, 2, "data").put(i,
+                    static_cast<double>(py::mod64(py::Wide(i) * i, 7)) - 2.5), 63);
         }
     }
     return g;
@@ -352,8 +334,7 @@ void raised(fn<void()> f)
 {
     SNK_DEF("raised", 77, void);
     SNK_ROOTS(f, (str) print_arg0, (list<std::pair<str, Optional<Int>>>) comp,
-            (list<::snk::traceback::FrameSummary*>) extract_tb_1,
-            (::snk::traceback::FrameSummary*) t, (list<std::pair<str, Optional<Int>>>) print_arg2);
+            (list<std::pair<str, Optional<Int>>>) print_arg2);
 
     SNK_TRY {
         f();  SNK_CHECK_GC(79);
@@ -365,11 +346,11 @@ void raised(fn<void()> f)
                 SNK_KEEP(comp);
         list<::snk::traceback::FrameSummary*> extract_tb_1 =
                 ::snk::traceback::extract_tb(py::exception_traceback_read(e),
-                Optional<Int>{py::nothing});  SNK_KEEP(extract_tb_1); SNK_CHECK_GC(81);
-        for (::snk::traceback::FrameSummary* t : extract_tb_1) {  SNK_KEEP(t); SNK_GC_POLL(81);
+                Optional<Int>{py::nothing});  SNK_CHECK(81); SNK_GC_WITH(extract_tb_1);
+        for (::snk::traceback::FrameSummary* t : extract_tb_1) {
+                    SNK_GC_WITH(extract_tb_1, t); SNK_POLL(81);
             comp.append(std::pair<str, Optional<Int>>{t->name, t->lineno});
         }
-                SNK_DROP(extract_tb_1);
         list<std::pair<str, Optional<Int>>> print_arg2 =
                 comp.slice(2, py::int_constant<std::int64_t{9223372036854775807}>());
                 SNK_KEEP(print_arg2); SNK_DROP(comp); SNK_GC();
@@ -388,10 +369,13 @@ void lambda_closure_3::operator()()
 // L84: def relaxed(omega: float, g: Grid, x0: int, x1: int, y0: int, y1: int) -> None:
 void relaxed(double omega, Grid* g, Int x0, Int x1, Int y0, Int y1)
 {
-    SNK_DEF("relaxed", 84, void);  SNK_ROOTS(g, x0, x1, y0, y1);
+    SNK_DEF("relaxed", 84, void);
 
-    quick_loops::raised(lambda_closure_3{omega, g, x0, x1, y0, y1});
-            SNK_DROP(x0, x1, y0, y1); SNK_CHECK_GC(85);
+    py::stack<py::fn_object<fn<void()>, lambda_closure_3>> lambda_frame;
+            SNK_ROOTS(g, x0, x1, y0, y1, lambda_frame);
+    quick_loops::raised(py::in_frame(
+            lambda_frame.make(lambda_closure_3{omega, g, x0, x1, y0, y1})));
+            SNK_DROP(x0, x1, y0, y1); SNK_CHECK(85);
     // L86: print(shown(g.data))
     SNK_REQUIRE(py::field_set_ok(g, &Grid::fields_set_, 2, "data"), 86);
     list<double> shown_1 = quick_loops::shown(
@@ -679,24 +663,28 @@ void lambda_closure_4::operator()()
 // L144: def put_all(a: int, b: int) -> None:
 void put_all(Int a, Int b)
 {
-    SNK_DEF("put_all", 144, void);  SNK_ROOTS(a, b, (Checked*) kept);
+    SNK_DEF("put_all", 144, void);
 
-    Checked* kept = py::init_rooted(py::make<Checked>(), 8);  SNK_KEEP(kept); SNK_CHECK_GC(145);
-    quick_loops::raised(lambda_closure_4{kept, a, b});  SNK_DROP(a, b); SNK_CHECK(146);
+    py::stack<py::fn_object<fn<void()>, lambda_closure_4>> lambda_frame;
+            SNK_ROOTS(a, b, (py::stack<py::fn_object<fn<void()>, lambda_closure_4>>) lambda_frame,
+                    (Checked*) kept);
+    Checked* kept = py::init_rooted(py::make<Checked>(), 8);
+            SNK_KEEP(kept); SNK_CHECK(145); SNK_KEEP(lambda_frame);
+    quick_loops::raised(py::in_frame(lambda_frame.make(lambda_closure_4{kept, a, b})));
+            SNK_DROP(a, b); SNK_CHECK(146);
     py::print(py::array_tolist(kept->items));  SNK_DROP(kept); SNK_GC();
 }
 
 // L185: def deep(n: int, g: Grid) -> int:
 std::int64_t deep(Int n, Grid* g)
 {
-    SNK_DEF_RECURSIVE("deep", 185, std::int64_t);  SNK_ROOTS(n);
+    SNK_DEF_RECURSIVE("deep", 185, std::int64_t);
 
-    if (n > 0) {
+    if (n > 0) {  SNK_ROOTS(n);
         // L187: return deep(n - 1, g)
-        std::int64_t deep_1 = quick_loops::deep(n - 1, g);  SNK_CHECK_GC(187);
+        std::int64_t deep_1 = quick_loops::deep(n - 1, g);  SNK_DROP(n); SNK_CHECK_GC(187);
         return deep_1;
     }
-            SNK_DROP(n);
     quick_loops::relax(1.0, g, 1, 5, 1, 4);  SNK_CHECK_GC(188);
     return 0;
 }
@@ -723,7 +711,7 @@ bool deepest()
             return result;
         n += 1;  SNK_KEEP(n);
     }
-    py::unreachable();  SNK_GC();
+    py::unreachable();
 }
 
 void lambda_closure_0::operator()()
@@ -756,20 +744,13 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     ::snk::traceback::snk_h_init();
-            SNK_ROOTS((Grid*) grid_1, (py::shadow::ErasedWide) held,
-                    (std::tuple<Int, Int, Int, Int>) item91_4,
-                    (std::tuple<Int, Int, Int, Int>) values_1, (py::shadow::ErasedWide) held_2,
-                    (std::tuple<Int, Int, Int, Int>) item96_4,
-                    (std::tuple<Int, Int, Int, Int>) values_2, (Grid*) grid_4, (Loud*) loud_1,
-                    (Late*) late_1, (Grid*) grid_5, (py::array<double>) tmp_3, (list<str>) comp,
-                    (py::shadow::ErasedWide) held_3, (py::array<double>) tmp_4,
-                    (py::array<double>) tmp_5, (py::array<double>) tmp_6,
-                    (py::shadow::ErasedWide) held_4, (std::pair<Int, Int>) item175_4,
-                    (py::array<double>) tmp_7, (py::array<double>) value_1);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
+                    (list<str>) comp, (py::shadow::ErasedWide) held_3,
+                    (py::shadow::ErasedWide) held_4, (py::array<double>) tmp_7);
     // L89: relaxed(1.25, fill(Grid(6, 5)), 1, 5, 1, 4)
 
-    Grid* grid_1 = py::init_rooted(py::make<Grid>(), 6, 5);  SNK_KEEP(grid_1); SNK_CHECK_GC(89);
-    Grid* fill_1 = quick_loops::fill(grid_1);  SNK_DROP(grid_1); SNK_CHECK(89);
+    Grid* grid_1 = py::init_rooted(py::make<Grid>(), 6, 5);  SNK_CHECK(89);
+    Grid* fill_1 = quick_loops::fill(grid_1);  SNK_CHECK(89);
     quick_loops::relaxed(1.25, fill_1, 1, 5, 1, 4);  SNK_CHECK(89);
     {
         auto&& held = list<std::tuple<Int, Int, Int, Int>>{
@@ -780,14 +761,14 @@ void snk_h_top()
                 std::tuple<Int, Int, Int, Int>{1, 5, 0, 3},
                 std::tuple<Int, Int, Int, Int>{1, 5, -3, 3},
                 std::tuple<Int, Int, Int, Int>{5, 1, 1, 4}};  SNK_KEEP(held);
-        for (std::tuple<Int, Int, Int, Int> item91_4 : held) {  SNK_KEEP(item91_4); SNK_GC_POLL(91);
+        for (std::tuple<Int, Int, Int, Int> item91_4 : held) {  SNK_GC_WITH(item91_4); SNK_POLL(91);
             // L91: for a, b, c, d in ((1, 9, 1, 4), (-2, 4, 1, 4), (0, 3, 1, 2), (1, 5, 1, 9), (1,
             //         5, 0, 3), (1, 5, -3, 3), (5, 1, 1, 4)):
-            std::tuple<Int, Int, Int, Int> values_1 = item91_4;  SNK_KEEP(values_1);
+            std::tuple<Int, Int, Int, Int> values_1 = item91_4;
             quick_loops::a = py::stored_global<Int>(std::get<0>(values_1));
             quick_loops::b = py::stored_global<Int>(std::get<1>(values_1));
             quick_loops::c = py::stored_global<Int>(std::get<2>(values_1));
-            quick_loops::d = py::stored_global<Int>(std::get<3>(values_1));  SNK_DROP(values_1);
+            quick_loops::d = py::stored_global<Int>(std::get<3>(values_1));
             quick_loops::snk_h_set_a = true;
             quick_loops::snk_h_set_b = true;
             quick_loops::snk_h_set_c = true;
@@ -816,14 +797,14 @@ void snk_h_top()
                 std::tuple<Int, Int, Int, Int>{std::int64_t{4611686018427387903},
                 py::int_constant<std::int64_t{4611686018427387905}>(), 1, 2}};  SNK_KEEP(held_2);
         for (std::tuple<Int, Int, Int, Int> item96_4 : held_2) {
-                    SNK_KEEP(item96_4); SNK_GC_POLL(96);
+                    SNK_GC_WITH(item96_4); SNK_POLL(96);
             // L96: for a, b, c, d in ((1, big, 1, 4), (big, big + 2, 1, 4), (-big, 3, 1, 4), (1, 5,
             //         big, big + 1), (2 ** 62 - 1, 2 ** 62 + 1, 1, 2)):
-            std::tuple<Int, Int, Int, Int> values_2 = item96_4;  SNK_KEEP(values_2);
+            std::tuple<Int, Int, Int, Int> values_2 = item96_4;
             quick_loops::a = py::stored_global<Int>(std::get<0>(values_2));
             quick_loops::b = py::stored_global<Int>(std::get<1>(values_2));
             quick_loops::c = py::stored_global<Int>(std::get<2>(values_2));
-            quick_loops::d = py::stored_global<Int>(std::get<3>(values_2));  SNK_DROP(values_2);
+            quick_loops::d = py::stored_global<Int>(std::get<3>(values_2));
             quick_loops::snk_h_set_a = true;
             quick_loops::snk_h_set_b = true;
             quick_loops::snk_h_set_c = true;
@@ -840,8 +821,8 @@ void snk_h_top()
     }
 
     // L100: g = fill(Grid(6, 5))
-    Grid* grid_4 = py::init_rooted(py::make<Grid>(), 6, 5);  SNK_KEEP(grid_4); SNK_CHECK_GC(100);
-    Grid* fill_4 = quick_loops::fill(grid_4);  SNK_DROP(grid_4); SNK_CHECK(100);
+    Grid* grid_4 = py::init_rooted(py::make<Grid>(), 6, 5);  SNK_CHECK(100);
+    Grid* fill_4 = quick_loops::fill(grid_4);  SNK_CHECK(100);
     quick_loops::g = py::stored_global<Grid*>(fill_4);  SNK_CHECK(100);
     py::set_field(quick_loops::g, &Grid::width, &Grid::fields_set_, 0) =
             py::stored<Int>(quick_loops::g, std::int64_t{1099511627776});
@@ -858,22 +839,22 @@ void snk_h_top()
     quick_loops::relaxed(0.5, quick_loops::g, 1, 5, 1, 4);  SNK_CHECK(108);
 
     // L111: relaxed(1.25, fill(Loud(6, 5)), 1, 5, 1, 4)
-    Loud* loud_1 = py::init_rooted(py::make<Loud>(), 6, 5);  SNK_KEEP(loud_1); SNK_CHECK_GC(111);
-    Grid* fill_5 = quick_loops::fill(loud_1);  SNK_DROP(loud_1); SNK_CHECK(111);
+    Loud* loud_1 = py::init_rooted(py::make<Loud>(), 6, 5);  SNK_CHECK(111);
+    Grid* fill_5 = quick_loops::fill(loud_1);  SNK_CHECK(111);
     quick_loops::relaxed(1.25, fill_5, 1, 5, 1, 4);  SNK_CHECK(111);
     // L112: relaxed(1.25, Late(6, 5), 1, 5, 1, 4)
-    Late* late_1 = py::init_rooted(py::make<Late>(), 6, 5);  SNK_KEEP(late_1); SNK_CHECK_GC(112);
-    quick_loops::relaxed(1.25, late_1, 1, 5, 1, 4);  SNK_DROP(late_1); SNK_CHECK(112);
+    Late* late_1 = py::init_rooted(py::make<Late>(), 6, 5);  SNK_CHECK(112);
+    quick_loops::relaxed(1.25, late_1, 1, 5, 1, 4);  SNK_CHECK(112);
     // L113: g = Grid(4, 4)
-    Grid* grid_5 = py::init_rooted(py::make<Grid>(), 4, 4);  SNK_KEEP(grid_5); SNK_CHECK_GC(113);
-    quick_loops::g = py::stored_global<Grid*>(grid_5);  SNK_DROP(grid_5); SNK_CHECK(113);
+    Grid* grid_5 = py::init_rooted(py::make<Grid>(), 4, 4);  SNK_CHECK(113);
+    quick_loops::g = py::stored_global<Grid*>(grid_5);  SNK_CHECK(113);
     // L114: g.data = array("d", [float("inf"), 1.0, -0.0, float("nan")] * 4)
     double tmp_1 = py::parse_float("inf");  SNK_CHECK_GC(114);
     double tmp_2 = py::parse_float("nan");  SNK_CHECK_GC(114);
     py::array<double> tmp_3 = py::array_of_list<double, 'd'>(list<double>{tmp_1, 1.0, -0.0, tmp_2} *
-            4);  SNK_KEEP(tmp_3); SNK_CHECK_GC(114);
+            4);  SNK_CHECK(114); SNK_GC_WITH(tmp_3);
     py::set_field(quick_loops::g, &Grid::data, &Grid::fields_set_, 2) =
-            py::stored<py::array<double>>(quick_loops::g, tmp_3);  SNK_DROP(tmp_3);
+            py::stored<py::array<double>>(quick_loops::g, tmp_3);
     quick_loops::relax(1.0, quick_loops::g, 1, 3, 1, 3);  SNK_CHECK(115);
     // L116: print([str(v) for v in g.data])
     list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
@@ -889,12 +870,12 @@ void snk_h_top()
 
     // L151: xs = array("d", [1.0, 2.0, 3.0, 4.0])
     py::array<double> tmp_4 = py::array_of_list<double, 'd'>(list<double>{1.0, 2.0, 3.0, 4.0});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(151);
-    quick_loops::xs = py::stored_global<py::array<double>>(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK(151);
+            SNK_CHECK(151); SNK_GC_WITH(tmp_4);
+    quick_loops::xs = py::stored_global<py::array<double>>(tmp_4);  SNK_CHECK(151);
     // L152: ys = array("d", [0.5, 0.25, 0.125, 0.0])
     py::array<double> tmp_5 = py::array_of_list<double, 'd'>(list<double>{0.5, 0.25, 0.125, 0.0});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(152);
-    quick_loops::ys = py::stored_global<py::array<double>>(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK(152);
+            SNK_CHECK(152); SNK_GC_WITH(tmp_5);
+    quick_loops::ys = py::stored_global<py::array<double>>(tmp_5);  SNK_CHECK(152);
     quick_loops::along(quick_loops::xs, quick_loops::ys, 2.0, 4);  SNK_CHECK(153);
     py::print(py::array_tolist(quick_loops::xs), py::array_tolist(quick_loops::ys));  SNK_GC();
     quick_loops::along(quick_loops::xs, quick_loops::xs, 0.5, 4);  SNK_CHECK(155);
@@ -914,9 +895,8 @@ void snk_h_top()
     quick_loops::raised(lambda_closure_2{});  SNK_CHECK(169);
     // L170: small = array("f", [0.1, 0.2, 0.3, 0.4])
     py::array<double> tmp_6 = py::array_of_list<double, 'f'>(list<double>{0.1, 0.2, 0.3, 0.4});
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(170);
-    quick_loops::small = py::stored_global<py::array<double>>(tmp_6);
-            SNK_DROP(tmp_6); SNK_CHECK(170);
+            SNK_CHECK(170); SNK_GC_WITH(tmp_6);
+    quick_loops::small = py::stored_global<py::array<double>>(tmp_6);  SNK_CHECK(170);
     quick_loops::carried(quick_loops::small, 0.1, 1, 4);  SNK_CHECK(171);
     quick_loops::along(quick_loops::xs, quick_loops::small, 0.1, 4);  SNK_CHECK(172);
     quick_loops::along(quick_loops::small, quick_loops::ys, 0.1, 4);  SNK_CHECK(173);
@@ -925,7 +905,7 @@ void snk_h_top()
         auto&& held_4 = list<std::pair<Int, Int>>{std::pair<Int, Int>{0, 3},
                 std::pair<Int, Int>{4, 8}, std::pair<Int, Int>{4, 7}, std::pair<Int, Int>{-1, 2}};
                 SNK_KEEP(held_4);
-        for (std::pair<Int, Int> item175_4 : held_4) {  SNK_KEEP(item175_4); SNK_GC_POLL(175);
+        for (std::pair<Int, Int> item175_4 : held_4) {  SNK_GC_WITH(item175_4); SNK_POLL(175);
             // L175: for a, b in ((0, 3), (4, 8), (4, 7), (-1, 2)):
             std::pair<Int, Int> values_3 = item175_4;
             quick_loops::a = py::stored_global<Int>(values_3.first);
@@ -943,8 +923,8 @@ void snk_h_top()
     py::array<double> tmp_7 = py::array_of_list<double, 'd'>(list<double>{1.0});
             SNK_KEEP(tmp_7); SNK_CHECK_GC(179);
     py::array<double> value_1 = tmp_7 * 9000;
-            SNK_KEEP(value_1); SNK_DROP(tmp_7); SNK_CHECK_GC(179);
-    quick_loops::long_ = py::stored_global<py::array<double>>(value_1);  SNK_DROP(value_1);
+            SNK_DROP(tmp_7); SNK_CHECK(179); SNK_GC_WITH(value_1);
+    quick_loops::long_ = py::stored_global<py::array<double>>(value_1);
     quick_loops::carried(quick_loops::long_, 0.999, 1, py::len(quick_loops::long_).value());
             SNK_CHECK(180);
     // L181: print(long[1], long[4095], long[4096], long[4097], long[8999])

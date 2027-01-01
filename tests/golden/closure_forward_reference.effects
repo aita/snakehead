@@ -1,5 +1,5 @@
 outer: may raise NameError, TypeError; may allocate: line 5 makes a function value, which allocates
-outer2: may raise NameError, TypeError; may allocate: line 15 makes an int that has no range (`base` is shared with a closure that assigns it), which may be a big int, which allocates
+outer2: may raise NameError, TypeError; may allocate: line 16 allocates a list
 outer4: may raise NameError, TypeError; may allocate: line 23 makes a function value, which allocates
 outer5: may raise NameError, TypeError; may allocate: line 34 allocates a list
 annotated: may raise NameError; may allocate: line 43 makes a function value, which allocates
@@ -17,7 +17,7 @@ narrowed: may raise TypeError, NameError; may allocate: line 165 makes a functio
 $init: may raise TypeError, NameError, IndexError; may allocate: line 117 allocates a list
 $start: may raise TypeError, NameError, IndexError; may allocate: line 117 calls $init, which allocates a list (line 117)
 g (line 5): may raise NameError; noalloc
-lambda (line 17): may raise NameError; may allocate: line 17 makes an int that has no range (`base` is shared with a closure that assigns it), which may be a big int, which allocates
+lambda (line 17): may raise NameError; may allocate: line 17 makes an int that has no range (`base` is a local of the enclosing function), which may be a big int, which allocates
 a (line 23): may raise NameError, TypeError; may allocate: line 24 calls a function value, which may do anything
 b (line 26): may raise NameError; noalloc
 lambda (line 37): may raise NameError; may allocate: line 37 makes an int that has no range (`k` is shared with a closure that assigns it), which may be a big int, which allocates

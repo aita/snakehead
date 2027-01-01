@@ -27,7 +27,7 @@ constexpr const char* snk_file_ = "dynamic_print_starred.py";
 void f(Any p, Any q)
 {
     SNK_DEF("f", 12, void);
-    SNK_ROOTS(p, q, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6);
+    SNK_ROOTS(p, q, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
 
     // L12: print(p, *q); print(*p, *q, sep="|")
 
@@ -75,7 +75,7 @@ void f(Any p, Any q)
     Any tmp_5 = py::dyn::run(py::dyn::Op(49), "list*11", {p, q});
             SNK_KEEP(tmp_5); SNK_CHECK_GC(12);
     Any tmp_6 = py::dyn::run(py::dyn::Op(49), "kwargs*0", {py::box(str("sep")), py::box(str("|"))});
-            SNK_KEEP(tmp_6); SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(12);
+            SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK(12); SNK_GC_WITH(tmp_6);
     py::dyn::call_spread(tmp_4, tmp_5, tmp_6);  SNK_CHECK(12);
 }
 
@@ -85,13 +85,13 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     dynamic_print_starred::xs = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_print_starred::xs = py::stored_global<Any>(
+            py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}));  SNK_GC();
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
                     (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12,
                     (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17,
                     (::snk::io::StringIO*) stringio_1, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20,
-                    (Any) tmp_21, (Any) tmp_22, (str) getvalue_1);
-    dynamic_print_starred::xs = py::stored_global<Any>(
-            py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}));  SNK_GC();
+                    (Any) tmp_21, (str) getvalue_1);
     // L4: print(*xs)
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::print_>,
@@ -228,7 +228,7 @@ void snk_h_top()
     // L19: b = io.StringIO(); xs = [1, 2]
     ::snk::io::StringIO* stringio_1 =
             py::init_rooted(py::make<::snk::io::StringIO>(), Optional<str>{py::some, ""},
-            Optional<str>{py::some, "\n"});  SNK_KEEP(stringio_1); SNK_CHECK_GC(19);
+            Optional<str>{py::some, "\n"});  SNK_KEEP(stringio_1); SNK_CHECK(19);
     dynamic_print_starred::b = py::stored_global<::snk::io::StringIO*>(stringio_1);  SNK_CHECK(19);
     dynamic_print_starred::xs = py::stored_global<Any>(
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));  SNK_GC();
@@ -278,12 +278,11 @@ void snk_h_top()
     Any tmp_22 = py::dyn::run(py::dyn::Op(49), "kwargs*00",
             {py::box(str("sep")), py::box(str(":")), py::box(str("file")),
             py::box(dynamic_print_starred::b)});
-            SNK_KEEP(tmp_22);
             SNK_DROP(stringio_1, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15);
             SNK_DROP(tmp_16, tmp_17, tmp_18, tmp_19, tmp_2, tmp_20, tmp_3, tmp_4);
-            SNK_DROP(tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(20);
+            SNK_DROP(tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK(20); SNK_GC_WITH(tmp_22);
     py::dyn::call_spread(tmp_21, dynamic_print_starred::xs, tmp_22);
-            SNK_DROP(tmp_21, tmp_22); SNK_CHECK(20);
+            SNK_DROP(tmp_21); SNK_CHECK(20);
     str getvalue_1 = dynamic_print_starred::b->getvalue();  SNK_KEEP(getvalue_1); SNK_CHECK(20);
     py::print(py::repr(getvalue_1));  SNK_DROP(getvalue_1); SNK_CHECK_GC(20);
 }

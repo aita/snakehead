@@ -54,15 +54,24 @@ inline Int COMB_SMALL_{};
 
 // L552: def isnan(x: float, /) -> bool:
 // Return True if x is a NaN (not a number), and False otherwise.
-SNK_SMALL bool isnan(double x);
+inline SNK_SMALL bool isnan(double x)
+{
+    return py::math::isnan(x);
+}
 
 // L558: def isinf(x: float, /) -> bool:
 // Return True if x is a positive or negative infinity, and False otherwise.
-SNK_SMALL bool isinf(double x);
+inline SNK_SMALL bool isinf(double x)
+{
+    return py::math::isinf(x);
+}
 
 // L564: def isfinite(x: float, /) -> bool:
 // Return True if x is neither an infinity nor a NaN, and False otherwise.
-SNK_SMALL bool isfinite(double x);
+inline SNK_SMALL bool isfinite(double x)
+{
+    return py::math::isfinite(x);
+}
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

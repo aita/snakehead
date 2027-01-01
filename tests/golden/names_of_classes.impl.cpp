@@ -50,16 +50,14 @@ SNK_SMALL void snk_h_type_A::init_()
 std::int64_t snk_h_type_A::go()
 {
     SNK_DEF("go", 37, std::int64_t);
-    SNK_ROOTS(this, (py::stack<snk_h_type_B>) b_obj, (snk_h_type_B*) b, (Int) snk_u_1,
-            (str) value_1, (snk_h_type_B*) c);
 
-    py::stack<snk_h_type_B> b_obj;  SNK_KEEP(b_obj);
-    snk_h_type_B* b = py::init(b_obj.make());  SNK_KEEP(b); SNK_GC();
+    py::stack<snk_h_type_B> b_obj;  SNK_ROOTS(this, b_obj, (Int) snk_u_1, (snk_h_type_B*) c);
+    snk_h_type_B* b = py::init(b_obj.make());  SNK_GC();
     // L39: print(self.print, len("abc"), f"{self.std}")
     std::int64_t snk_u = this->print;
     Int snk_u_1 = py::len("abc");  SNK_KEEP(snk_u_1);
-    str value_1 = py::format(this->std_);  SNK_KEEP(value_1); SNK_CHECK_GC(39);
-    py::print(snk_u, snk_u_1, value_1);  SNK_DROP(value_1); SNK_CHECK_GC(39);
+    str value_1 = py::format(this->std_);  SNK_CHECK(39); SNK_GC_WITH(value_1);
+    py::print(snk_u, snk_u_1, value_1);  SNK_CHECK_GC(39);
     snk_h_type_B* c = this->b;  SNK_KEEP(c);
     if (!(c != none)) {
         py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK_GC(41);
@@ -164,7 +162,7 @@ SNK_SMALL std::int64_t f(std::int64_t B)
 {
     SNK_DEF("f", 73, std::int64_t);
 
-    snk_h_type_B* x = names_of_classes::make();  SNK_CHECK(74); SNK_GC_WITH(x);
+    snk_h_type_B* x = names_of_classes::make();  SNK_CHECK(74);
     return x->v + B;
 }
 
@@ -175,7 +173,7 @@ SNK_SMALL std::int64_t g()
 
     std::int64_t B = 3;
     // L80: xs = [make()]
-    snk_h_type_B* make_1 = names_of_classes::make();  SNK_CHECK(80); SNK_GC_WITH(make_1);
+    snk_h_type_B* make_1 = names_of_classes::make();  SNK_CHECK(80);
     list<snk_h_type_B*> xs{make_1};
     snk_h_type_B* y = xs.unchecked(0);
     return y->v + B;
@@ -185,17 +183,16 @@ SNK_SMALL std::int64_t g()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<snk_h_type_Fib>) fib_obj, (py::stack<snk_h_type_Fib>) fib_obj_1,
-            (py::stack<snk_h_type_S>) s_obj, (snk_h_type_A*) a_1, (Int) snk_u_1,
-            (fn<snk_h_type_B*()>) cb_1, (snk_h_type_B*) result_1);
 
-    py::stack<snk_h_type_Fib> fib_obj;  SNK_KEEP(fib_obj);
-    py::stack<snk_h_type_Fib> fib_obj_1;  SNK_KEEP(fib_obj_1);
-    py::stack<snk_h_type_S> s_obj;  SNK_KEEP(s_obj);
-
+    py::stack<snk_h_type_Fib> fib_obj;
+    py::stack<snk_h_type_Fib> fib_obj_1;
+    py::stack<snk_h_type_S> s_obj;
+            SNK_ROOTS((py::stack<snk_h_type_Fib>) fib_obj, (py::stack<snk_h_type_Fib>) fib_obj_1,
+                    (py::stack<snk_h_type_S>) s_obj, (Int) snk_u_1, (fn<snk_h_type_B*()>) cb_1);
     // L62: a = A()
-    snk_h_type_A* a_1 = py::init_rooted(py::make<snk_h_type_A>());  SNK_KEEP(a_1); SNK_CHECK_GC(62);
-    names_of_classes::a = py::stored_global<snk_h_type_A*>(a_1);  SNK_DROP(a_1); SNK_CHECK(62);
+
+    snk_h_type_A* a_1 = py::init_rooted(py::make<snk_h_type_A>());  SNK_CHECK(62);
+    names_of_classes::a = py::stored_global<snk_h_type_A*>(a_1);  SNK_CHECK(62);
     // L63: print(a.go(), a.make().B, len(a.B_()), a.cb()().v)
     std::int64_t go_1 = names_of_classes::a->go();  SNK_CHECK(63);
     snk_h_type_A* make_1 = names_of_classes::a->make();  SNK_CHECK(63);
@@ -203,22 +200,22 @@ void snk_h_top()
     list<snk_h_type_B*> B_1 = names_of_classes::a->snk_u_B_();  SNK_CHECK(63);
     Int snk_u_1 = py::len(B_1);  SNK_KEEP(snk_u_1);
     fn<snk_h_type_B*()> cb_1 = names_of_classes::a->cb();  SNK_KEEP(cb_1); SNK_CHECK(63);
-    snk_h_type_B* result_1 = cb_1();  SNK_KEEP(result_1); SNK_DROP(cb_1); SNK_CHECK_GC(63);
-    std::int64_t snk_u_2 = result_1->v;  SNK_DROP(result_1);
+    snk_h_type_B* result_1 = cb_1();  SNK_DROP(cb_1); SNK_CHECK(63); SNK_GC_WITH(result_1);
+    std::int64_t snk_u_2 = result_1->v;
     py::print(go_1, snk_u, snk_u_1, snk_u_2);  SNK_CHECK_GC(63);
-    names_of_classes::d = py::stored_global<D*>(py::init_rooted(py::make<D>(), 3, "x"));  SNK_GC();
+    names_of_classes::d = py::stored_global<D*>(py::init_fresh(py::make<D>(), 3, "x"));
     py::print(names_of_classes::d->A, names_of_classes::d->helper);  SNK_CHECK_GC(65);
     py::print(snk_h_type_Color::Color, enum_value_(snk_h_type_Color::RED));  SNK_CHECK_GC(66);
 
     // L85: print(f(1), g())
     std::int64_t f_1 = names_of_classes::f(1);  SNK_CHECK(85);
     std::int64_t g_1 = names_of_classes::g();  SNK_CHECK(85);
-    py::print(f_1, g_1);  SNK_CHECK_GC(85);
+    py::print(f_1, g_1);  SNK_CHECK_GC(85); SNK_KEEP(fib_obj, fib_obj_1);
 
     py::print(py::init(fib_obj.make(), 1)->Fib(), py::init(fib_obj_1.make(), 2)->int_());
-            SNK_CHECK_GC(99);
-
+            SNK_CHECK_GC(99); SNK_KEEP(s_obj);
     // L110: print(S().again())
+
     std::int64_t again_1 = py::init(s_obj.make())->again();  SNK_CHECK_GC(110);
     py::print(again_1);  SNK_CHECK_GC(110);
 }

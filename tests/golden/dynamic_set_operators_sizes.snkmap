@@ -19,46 +19,46 @@ f 70 93 27 __eq__
 f 97 103 8 mixed
 106 32 def make(kind, n, start, step, holes):
 119 33 out = set()
-127 34 if kind == "all":
-128 35 for x in (None, 1.5, (1, "a"), 2 ** 70, True):
-138 36 out.add(x)
-142 37 for i in range(n):
-152 38 x = start + i * step
-153 39 if kind == "str" or (kind == "all" and i % 5 == 4):
-155 40 out.add(f"w{x}")
-159 41 elif kind == "class" and i % 4 == 1:
-161 42 out.add(K(x))
-166 44 out.add(x)
-170 45 if holes:
-174 46 for x in list(out)[::3]:
-182 47 out.discard(x)
-185 48 out.add(-1)
-186 49 out.add(-2)
-188 50 return out
-f 107 189 32 make
-192 53 def main():
-201 54 for kind in ("int", "str", "all", "class"):
-213 55 sizes = SIZES[:9] if kind == "class" else SIZES
-215 56 for n in sizes:
-216 57 total = 0
-217 58 for k, m in enumerate(sizes):
-222 59 start, step = ((n // 2, 1), (4096, 1), (3, 64))[(k + n) % 3]
-228 60 holes = (k + n // 3) % 4
-230 61 a = make(kind, n, 0, 1, holes & 1)
-232 62 b = make(kind, m, start, step, holes & 2)
-237 63 total = mixed(f"{a | b}{a & b}{a - b}{a ^ b}{b & a}{b - a}{a.union(b)}{a.union(b, [1, 7])}{a.intersection(b)}{a.difference(b)}", total)
-275 64 a |= b
-281 65 total = mixed(f"{a}", total)
-287 66 print(kind, n, total, len(LOG))
-289 67 LOG.clear()
-f 193 295 53 main
-298 0 
-304 12 SIZES = [0, 1, 2, 4, 5, 6, 18, 19, 20, 51, 76, 77, 78, 307]
-324 14 LOG = []
-327 70 main()
-f 299 328 1 <module>
-332 0 
-g 376
-g 379
-g 382
-g 385
+126 34 if kind == "all":
+127 35 for x in (None, 1.5, (1, "a"), 2 ** 70, True):
+137 36 out.add(x)
+141 37 for i in range(n):
+151 38 x = start + i * step
+152 39 if kind == "str" or (kind == "all" and i % 5 == 4):
+154 40 out.add(f"w{x}")
+158 41 elif kind == "class" and i % 4 == 1:
+160 42 out.add(K(x))
+165 44 out.add(x)
+169 45 if holes:
+173 46 for x in list(out)[::3]:
+180 47 out.discard(x)
+183 48 out.add(-1)
+184 49 out.add(-2)
+186 50 return out
+f 107 187 32 make
+190 53 def main():
+199 54 for kind in ("int", "str", "all", "class"):
+212 55 sizes = SIZES[:9] if kind == "class" else SIZES
+214 56 for n in sizes:
+215 57 total = 0
+216 58 for k, m in enumerate(sizes):
+221 59 start, step = ((n // 2, 1), (4096, 1), (3, 64))[(k + n) % 3]
+227 60 holes = (k + n // 3) % 4
+229 61 a = make(kind, n, 0, 1, holes & 1)
+231 62 b = make(kind, m, start, step, holes & 2)
+236 63 total = mixed(f"{a | b}{a & b}{a - b}{a ^ b}{b & a}{b - a}{a.union(b)}{a.union(b, [1, 7])}{a.intersection(b)}{a.difference(b)}", total)
+274 64 a |= b
+280 65 total = mixed(f"{a}", total)
+286 66 print(kind, n, total, len(LOG))
+288 67 LOG.clear()
+f 191 294 53 main
+297 0 
+303 12 SIZES = [0, 1, 2, 4, 5, 6, 18, 19, 20, 51, 76, 77, 78, 307]
+323 14 LOG = []
+326 70 main()
+f 298 327 1 <module>
+331 0 
+g 375
+g 378
+g 381
+g 384

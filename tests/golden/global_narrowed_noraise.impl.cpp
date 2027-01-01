@@ -53,7 +53,7 @@ void snk_h_top()
 
     global_narrowed_noraise::cur = py::stored_global<N*>(nullptr);
 
-    global_narrowed_noraise::set_cur();  SNK_CHECK_GC(27);
+    global_narrowed_noraise::set_cur();  SNK_CHECK(27);
     py::print(global_narrowed_noraise::f());  SNK_CHECK_GC(28);
 }
 

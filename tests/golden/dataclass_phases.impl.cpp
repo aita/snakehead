@@ -153,15 +153,15 @@ bool Spot::eq_(const Spot& other) const
 void make(str name, double value)
 {
     SNK_DEF("make", 61, void);
-    SNK_ROOTS(name, (py::stack<Gauge>) gauge_obj, (Gauge*) g, (list<double>) print_arg1);
 
-    py::stack<Gauge> gauge_obj;  SNK_KEEP(gauge_obj);
+    py::stack<Gauge> gauge_obj;
+            SNK_ROOTS(name, (py::stack<Gauge>) gauge_obj, (list<double>) print_arg1);
     SNK_TRY {
-        Gauge* g = py::init_rooted(gauge_obj.make(), name, value, "V");
-                SNK_KEEP(g); SNK_CHECK_GC(63);
+                SNK_KEEP(gauge_obj);
+        Gauge* g = py::init_rooted(gauge_obj.make(), name, value, "V");  SNK_CHECK_GC(63);
         // L64: print(g, g.history)
         list<double> print_arg1 = g->history;  SNK_KEEP(print_arg1);
-        py::print(py::text_of(g), print_arg1);  SNK_DROP(g, print_arg1); SNK_CHECK_GC(64);
+        py::print(py::text_of(g), print_arg1);  SNK_DROP(print_arg1); SNK_CHECK_GC(64);
     } SNK_EXCEPT(BadValue, e) {
         py::print("error:", e->what);  SNK_CHECK_GC(66);
     } SNK_END_TRY
@@ -171,26 +171,27 @@ void make(str name, double value)
 void main()
 {
     SNK_DEF("main", 69, void);
-    SNK_ROOTS((py::stack<Dial>) dial_obj, (py::stack<Panel>) panel_obj,
-            (py::stack<Panel>) panel_obj_1, (Dial*) d, (list<double>) print_arg1, (Panel*) p,
-            (str) print_arg1_2, (list<double>) print_arg2, (Box) b, (Spot) s);
 
-    py::stack<Dial> dial_obj;  SNK_KEEP(dial_obj);
-    py::stack<Panel> panel_obj;  SNK_KEEP(panel_obj);
-    py::stack<Panel> panel_obj_1;  SNK_KEEP(panel_obj_1);
-    dataclass_phases::make("v", 1.5);  SNK_CHECK_GC(70);
-    dataclass_phases::make("w", -1.0);  SNK_CHECK(71);
-    Dial* d = py::init_rooted(dial_obj.make(), "d", -5.0, 3);  SNK_KEEP(d); SNK_CHECK_GC(72);
+    py::stack<Dial> dial_obj;
+    py::stack<Panel> panel_obj;
+    py::stack<Panel> panel_obj_1;
+            SNK_ROOTS((py::stack<Dial>) dial_obj, (py::stack<Panel>) panel_obj,
+                    (py::stack<Panel>) panel_obj_1, (list<double>) print_arg1, (str) print_arg1_2,
+                    (list<double>) print_arg2, (Box) b, (Spot) s);
+    dataclass_phases::make("v", 1.5);  SNK_CHECK(70);
+    dataclass_phases::make("w", -1.0);  SNK_CHECK(71); SNK_KEEP(dial_obj);
+    Dial* d = py::init_rooted(dial_obj.make(), "d", -5.0, 3);  SNK_CHECK_GC(72);
     // L73: print(d, d.history)
     list<double> print_arg1 = d->history;  SNK_KEEP(print_arg1);
-    py::print(py::text_of(d), print_arg1);  SNK_DROP(d, print_arg1); SNK_CHECK_GC(73);
+    py::print(py::text_of(d), print_arg1);  SNK_DROP(print_arg1); SNK_CHECK_GC(73);
     SNK_TRY {
-        Panel* p = py::init_rooted(panel_obj.make(), "p", 2.0);  SNK_KEEP(p); SNK_CHECK_GC(75);
+                SNK_KEEP(panel_obj);
+        Panel* p = py::init_rooted(panel_obj.make(), "p", 2.0);  SNK_CHECK_GC(75);
         // L76: print(p, p.label, p.history)
         str print_arg1_2 = p->label;  SNK_KEEP(print_arg1_2);
         list<double> print_arg2 = p->history;  SNK_KEEP(print_arg2);
         py::print(py::text_of(p), print_arg1_2, print_arg2);
-                SNK_DROP(p, print_arg1_2, print_arg2); SNK_CHECK_GC(76);
+                SNK_DROP(print_arg1_2, print_arg2); SNK_CHECK_GC(76); SNK_KEEP(panel_obj_1);
         py::init_rooted(panel_obj_1.make(), "q", -2.0);  SNK_CHECK_GC(77);
     } SNK_EXCEPT(BadValue, e) {
         py::print("error:", e->what);  SNK_CHECK_GC(79);

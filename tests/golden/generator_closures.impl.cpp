@@ -169,11 +169,11 @@ void main()
     Int t;
     generator_closures::counter* counter_1 = py::make<generator_closures::counter>(4);
             SNK_ROOTS(t, counter_1, (list<fn<Int()>>) peeks, (fn<Int()>) p,
-                    (generator_closures::watcher*) watcher_1, (fn<Int()>) p_item_1);
+                    (generator_closures::watcher*) watcher_1);
     while (counter_1->snk_h_next(t)) {  SNK_KEEP(t); SNK_GC_POLL(29);
         py::print("total", t);  SNK_CHECK(30);
     }
-            SNK_KEEP(t); SNK_CHECK_GC(29);
+            SNK_KEEP(t); SNK_CHECK(29);
     list<fn<Int()>> peeks = list<fn<Int()>>::to_fill();  SNK_KEEP(peeks); SNK_DROP(counter_1);
     fn<Int()> p;  SNK_KEEP(p);
     generator_closures::watcher* watcher_1 = py::make<generator_closures::watcher>();
@@ -183,7 +183,7 @@ void main()
         peeks.append(p);
     }
             SNK_KEEP(p); SNK_DROP(watcher_1); SNK_CHECK(32);
-    for (fn<Int()> p_item_1 : peeks) {  SNK_KEEP(p_item_1); SNK_GC();
+    for (fn<Int()> p_item_1 : peeks) {  SNK_GC_WITH(p_item_1);
         p = p_item_1;  SNK_KEEP(p); SNK_POLL(35);
         py::print("peek after", p());  SNK_CHECK(36);
     }

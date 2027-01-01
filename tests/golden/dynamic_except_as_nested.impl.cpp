@@ -28,8 +28,8 @@ void f(Int n)
 
     static constinit const py::dyn::Site site_args_1{"args"};
     Any e = py::dyn::unbound();
-            SNK_ROOTS(n, e, (str) held6, (Any) tmp_1, (Any) held6_2, (str) held6_3, (str) tmp_2,
-                    (str) tmp_3, (Any) tmp_4);
+            SNK_ROOTS(n, (Any) e, (str) held6, (Any) tmp_1, (Any) held6_2, (str) held6_3,
+                    (str) tmp_2, (Any) tmp_4);
     SNK_TRY {
         // L4: raise ValueError("outer")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("outer"))), 4);
@@ -56,8 +56,8 @@ void f(Int n)
                     // L11: print(repr(e), repr(e.__context__))
                     str tmp_2 = py::exception_repr(e_3);  SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
                     str tmp_3 = py::exception_repr_or_none(py::exception_context(e_3));
-                            SNK_KEEP(tmp_3); SNK_CHECK_GC(11);
-                    py::print(tmp_2, tmp_3);  SNK_DROP(tmp_2, tmp_3); SNK_CHECK_GC(11);
+                            SNK_CHECK(11); SNK_GC_WITH(tmp_3);
+                    py::print(tmp_2, tmp_3);  SNK_DROP(tmp_2); SNK_CHECK_GC(11);
                 } SNK_FINALLY {
                     e = py::dyn::unbound();  SNK_KEEP(e);
                 } SNK_END_TRY
@@ -72,7 +72,7 @@ void f(Int n)
                 py::print("unbound", py::text_of_exception(x));  SNK_CHECK_GC(15);
             } SNK_END_TRY
         } SNK_FINALLY {
-            e = py::dyn::unbound();  SNK_KEEP(e);
+            e = py::dyn::unbound();
         } SNK_END_TRY
     } SNK_END_GUARD  SNK_DROP(n); SNK_PASS();
     SNK_TRY {
@@ -112,31 +112,31 @@ void h()
 {
     SNK_DEF("h", 34, void);
 
-    Any e = py::dyn::unbound();  SNK_ROOTS(e, (str) tmp_1);
+    Any e = py::dyn::unbound();
     SNK_TRY {
         // L36: raise ValueError("a")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("a"))), 36);
     } SNK_EXCEPT(ValueError, e_2) {
         SNK_TRY {
-            e = py::box(e_2);  SNK_KEEP(e); SNK_GC();
+            e = py::box(e_2);  SNK_GC();
             SNK_TRY {
                 // L39: raise KeyError("b") from e
                 SNK_RAISE(py::with_cause(py::exception_with<KeyError>(py::box(str("b"))), e_2), 39);
             } SNK_EXCEPT(KeyError, e_3) {
                 SNK_TRY {
-                    e = py::box(e_3);  SNK_KEEP(e); SNK_GC();
+                    e = py::box(e_3);  SNK_GC();
                     // L41: print(repr(e.__cause__))
                     str tmp_1 = py::exception_repr_or_none(py::exception_cause(e_3));
-                            SNK_KEEP(tmp_1); SNK_CHECK_GC(41);
-                    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(41);
+                            SNK_CHECK(41); SNK_GC_WITH(tmp_1);
+                    py::print(tmp_1);  SNK_CHECK_GC(41);
                 } SNK_FINALLY {
-                    e = py::dyn::unbound();  SNK_KEEP(e);
+                    e = py::dyn::unbound();
                 } SNK_END_TRY
             } SNK_END_TRY
             // L42: raise
             py::raise(e_2);  SNK_PASS(); SNK_GC();
         } SNK_FINALLY {
-            e = py::dyn::unbound();  SNK_KEEP(e);
+            e = py::dyn::unbound();
         } SNK_END_TRY
     } SNK_END_TRY
 }
@@ -147,9 +147,7 @@ void k(Int n)
     SNK_DEF("k", 54, void);
 
     static constinit const py::dyn::Site site_args_1{"args"};
-    Any e = py::dyn::unbound();
-            SNK_ROOTS(n, e, (Any) tmp_1, (Any) tmp_2, (str) tmp_3, (str) tmp_4, (Any) tmp_6,
-                    (str) tmp_8);
+    Any e = py::dyn::unbound();  SNK_ROOTS(n, (Any) e, (Any) tmp_1, (str) tmp_3, (Any) tmp_6);
     SNK_TRY {
         // L56: raise ValueError("a")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("a"))), 56);
@@ -161,8 +159,8 @@ void k(Int n)
                 Any tmp_1 = py::dyn::getattr(site_args_1, py::box(e_2));
                         SNK_KEEP(tmp_1); SNK_CHECK_GC(59);
                 Any tmp_2 = py::dyn::getitem(tmp_1, py::box(Int(0)));
-                        SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(59);
-                py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(59);
+                        SNK_DROP(tmp_1); SNK_CHECK(59); SNK_GC_WITH(tmp_2);
+                py::print(tmp_2);  SNK_CHECK_GC(59);
                 // L60: raise KeyError("m")
                 SNK_RAISE(py::exception_with<KeyError>(py::box(str("m"))), 60);
             } SNK_EXCEPT(KeyError, m) {
@@ -175,10 +173,10 @@ void k(Int n)
                             e = py::box(e_3);  SNK_KEEP(e); SNK_GC();
                             // L66: print(repr(e), repr(m))
                             str tmp_3 = py::exception_repr(e_3);  SNK_KEEP(tmp_3); SNK_CHECK_GC(66);
-                            str tmp_4 = py::exception_repr(m);  SNK_KEEP(tmp_4); SNK_CHECK_GC(66);
-                            py::print(tmp_3, tmp_4);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(66);
+                            str tmp_4 = py::exception_repr(m);  SNK_CHECK(66); SNK_GC_WITH(tmp_4);
+                            py::print(tmp_3, tmp_4);  SNK_DROP(tmp_3); SNK_CHECK_GC(66);
                         } SNK_FINALLY {
-                            e = py::dyn::unbound();  SNK_KEEP(e);
+                            e = py::dyn::unbound();
                         } SNK_END_TRY
                     } SNK_END_TRY
                 } else {
@@ -195,11 +193,11 @@ void k(Int n)
                 py::print(tmp_7);  SNK_CHECK_GC(70);
             } SNK_EXCEPT(NameError, x) {
                 // L72: print(x)
-                str tmp_8 = py::exception_str(x);  SNK_KEEP(tmp_8); SNK_CHECK_GC(72);
-                py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(72);
+                str tmp_8 = py::exception_str(x);  SNK_CHECK(72); SNK_GC_WITH(tmp_8);
+                py::print(tmp_8);  SNK_CHECK_GC(72);
             } SNK_END_TRY
         } SNK_FINALLY {
-            e = py::dyn::unbound();  SNK_KEEP(e);
+            e = py::dyn::unbound();
         } SNK_END_TRY
     } SNK_END_TRY
 }
@@ -209,7 +207,7 @@ void m()
 {
     SNK_DEF("m", 77, void);
 
-    Any e = py::dyn::unbound();  SNK_ROOTS(e, (str) tmp_1);
+    Any e = py::dyn::unbound();  SNK_ROOTS((Any) e);
     SNK_TRY {
         // L79: raise ValueError("outer")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("outer"))), 79);
@@ -223,10 +221,10 @@ void m()
                 SNK_TRY {
                     e = py::box(e_3);  SNK_KEEP(e); SNK_GC();
                     // L84: print(repr(e))
-                    str tmp_1 = py::exception_repr(e_3);  SNK_KEEP(tmp_1); SNK_CHECK_GC(84);
-                    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(84);
+                    str tmp_1 = py::exception_repr(e_3);  SNK_CHECK(84); SNK_GC_WITH(tmp_1);
+                    py::print(tmp_1);  SNK_CHECK_GC(84);
                 } SNK_FINALLY {
-                    e = py::dyn::unbound();  SNK_KEEP(e);
+                    e = py::dyn::unbound();
                 } SNK_END_TRY
             } SNK_END_TRY
             SNK_TRY {
@@ -237,7 +235,7 @@ void m()
                 py::print("unbound", py::text_of_exception(x));  SNK_CHECK_GC(88);
             } SNK_END_TRY
         } SNK_FINALLY {
-            e = py::dyn::unbound();  SNK_KEEP(e);
+            e = py::dyn::unbound();
         } SNK_END_TRY
     } SNK_END_GUARD  SNK_DROP(e); SNK_PASS();
     py::print("end");  SNK_GC();
@@ -246,17 +244,17 @@ void m()
 // dynamic_except_as_nested.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((str) tmp_1);
+    SNK_DEF("<module>", 1, void);
 
-    dynamic_except_as_nested::f(1);  SNK_CHECK_GC(45);
+    dynamic_except_as_nested::f(1);  SNK_CHECK(45);
     dynamic_except_as_nested::f(0);  SNK_CHECK(46);
     dynamic_except_as_nested::g();  SNK_CHECK(47);
     SNK_TRY {
         dynamic_except_as_nested::h();  SNK_CHECK(49);
     } SNK_EXCEPT(ValueError, e) {
         // L51: print(repr(e))
-        str tmp_1 = py::exception_repr(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(51);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(51);
+        str tmp_1 = py::exception_repr(e);  SNK_CHECK(51); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(51);
     } SNK_END_TRY
 
     dynamic_except_as_nested::k(0);  SNK_CHECK(75);

@@ -86,14 +86,14 @@ void Child::announce()
 void main()
 {
     SNK_DEF("main", 30, void);
-    SNK_ROOTS((Child*) c, (dict<str, Any>) tmp_1, (py::shadow::ErasedWide) held,
+    SNK_ROOTS((dict<str, Any>) tmp_1, (py::shadow::ErasedWide) held,
             (py::shadow::ErasedWide) held_2);
 
-    py::init_rooted(py::make<Base>());  SNK_CHECK_GC(31);
-    Child* c = py::init_rooted(py::make<Child>());  SNK_KEEP(c); SNK_CHECK_GC(32);
+    py::init_rooted(py::make<Base>());  SNK_CHECK(31);
+    Child* c = py::init_rooted(py::make<Child>());  SNK_CHECK(32);
     // L33: for k, v in vars(c).items():
     //          print(k)
-    dict<str, Any> tmp_1 = py::reflect::vars(c);  SNK_KEEP(tmp_1); SNK_DROP(c); SNK_CHECK_GC(33);
+    dict<str, Any> tmp_1 = py::reflect::vars(c);  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
     {
         auto&& held = tmp_1.items();  SNK_KEEP(held); SNK_GC();
         for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();

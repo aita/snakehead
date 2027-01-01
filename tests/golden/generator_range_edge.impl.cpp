@@ -203,7 +203,7 @@ void main()
     while (cut_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(25);
         comp.append(elt);
     }
-            SNK_KEEP(elt); SNK_DROP(cut_1); SNK_CHECK_GC(25);
+            SNK_KEEP(elt); SNK_DROP(cut_1); SNK_CHECK(25);
     py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(25);
     // L26: print(list(cut(2**70)))
     list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
@@ -257,7 +257,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    generator_range_edge::main();  SNK_CHECK_GC(38);
+    generator_range_edge::main();  SNK_CHECK(38);
 }
 
 // The module's initialisation (generator_range_edge.py's top): it runs once, at the first import of

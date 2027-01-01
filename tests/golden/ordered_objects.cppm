@@ -109,6 +109,11 @@ struct Card : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int rank, str suit);
+    inline void init_fresh_(Int rank, str suit)
+    {
+        this->rank = py::stored_fresh<Int>(this, rank);
+        this->suit = py::stored_fresh<str>(this, suit);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -332,8 +337,7 @@ template <class T> T smallest(list<T> xs)
     SNK_DEF("smallest", 88, T);
 
     // L89: return largest_by(xs, lambda a, b: a > b)
-    T largest_by_1 = ordered_objects::largest_by<T>(xs, lambda_closure_0<T>{});
-            SNK_CHECK(89); SNK_GC_WITH(largest_by_1);
+    T largest_by_1 = ordered_objects::largest_by<T>(xs, lambda_closure_0<T>{});  SNK_CHECK(89);
     return largest_by_1;
 }
 
@@ -345,10 +349,11 @@ template <class T> T largest_by(list<T> xs, fn<bool(T, T)> before)
     // L93: best = xs[0]
     T item_1 = py::unfilled<T>();
     SNK_REQUIRE(xs.item(0, item_1), 93);
-    T best = item_1;  SNK_ROOTS(xs, before, best, (py::shadow::ErasedWide) held, (T) x);
+    T best = item_1;
     {
-        auto&& held = xs.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
-                SNK_KEEP(held); SNK_GC();
+        auto held = xs.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
+                SNK_GC_WITH(xs, before, item_1, best, held);
+                SNK_ROOTS(xs, before, best, (py::shadow::ErasedWide) held, (T) x); SNK_KEEP(held);
         for (T x : held) {  SNK_KEEP(x); SNK_GC_POLL(94);
             // L95: if before(best, x):
             //          best = x

@@ -9,76 +9,76 @@ f 30 38 3 bad
 41 9 def ops(p: bool, q: bool, n: int, s: str) -> None:
 45 10 a = p
 46 11 a = q and a
-49 12 print(a)
-50 13 a = p
-51 14 a = q or a
-52 15 print(a)
-53 16 a = p
-54 17 a = not q and (a or q)
-55 18 print(a)
-56 19 a = p
-57 20 try:
-59 21 a = not a and bad(not a)
-l 58 65
-l 66 66
-67 24 print(a)
-68 25 a = p
-69 26 try:
-71 27 a = q or bad(not q)
-l 70 77
-l 78 78
-79 30 print(a)
-80 31 a = p
-81 32 a = (q and a) if n > 1 else (q or a)
-82 33 print(a)
-83 34 m = n
-84 35 m = 7 if m < 0 else m * m
-85 36 print(m)
-86 37 c = p
-87 38 try:
-89 39 c = n < 5 < 10 // (n - 1)
-l 88 97
-l 98 98
-99 42 print(c)
-100 43 c = p
-101 44 c = n < 5 < (10 if c else 3)
-102 45 print(c)
-103 46 c = p
-104 47 c = n in [1, 2] and n in [2, 3] and c
-105 48 print(c)
-106 49 xs = [1, 2]
-107 50 xs = [len(xs), len(xs)] + xs
-108 51 print(xs)
-109 52 u = (1, n)
-110 53 u = (u[1], u[0])
-111 54 print(u)
-112 55 o: int | None = n
-113 56 o = None if o is None else o + 1
-115 57 print(o)
-116 58 for a in [q and a, a]:
-120 59 print(a)
-f 42 123 9 ops
-126 68 def divided(p: bool, zero: int) -> None:
-130 69 q = p
-131 70 try:
-133 71 p = 0 / p >= 0
-136 72 print(p)
-l 132 137
-139 74 print(e, p)
-l 138 141
-142 75 p = q
-143 76 try:
-145 77 p = zero != 1 > 0 % p
-153 78 print(p)
-l 144 154
-156 80 print(e, p)
-l 155 158
-f 127 159 68 divided
-162 62 for p in [False, True]:
-176 63 for q in [False, True]:
-181 64 for n in [1, 2]:
-187 65 ops(p, q, n, "s")
-198 83 divided(False, 0)
-199 84 divided(True, 0)
-f 163 200 1 <module>
-204 62 for p in [False, True]:
+47 12 print(a)
+48 13 a = p
+49 14 a = q or a
+50 15 print(a)
+51 16 a = p
+52 17 a = not q and (a or q)
+53 18 print(a)
+54 19 a = p
+55 20 try:
+57 21 a = not a and bad(not a)
+l 56 63
+l 64 64
+65 24 print(a)
+66 25 a = p
+67 26 try:
+69 27 a = q or bad(not q)
+l 68 75
+l 76 76
+77 30 print(a)
+78 31 a = p
+79 32 a = (q and a) if n > 1 else (q or a)
+80 33 print(a)
+81 34 m = n
+82 35 m = 7 if m < 0 else m * m
+83 36 print(m)
+84 37 c = p
+85 38 try:
+87 39 c = n < 5 < 10 // (n - 1)
+l 86 95
+l 96 96
+97 42 print(c)
+98 43 c = p
+99 44 c = n < 5 < (10 if c else 3)
+100 45 print(c)
+101 46 c = p
+102 47 c = n in [1, 2] and n in [2, 3] and c
+103 48 print(c)
+104 49 xs = [1, 2]
+105 50 xs = [len(xs), len(xs)] + xs
+106 51 print(xs)
+107 52 u = (1, n)
+108 53 u = (u[1], u[0])
+109 54 print(u)
+110 55 o: int | None = n
+111 56 o = None if o is None else o + 1
+112 57 print(o)
+113 58 for a in [q and a, a]:
+117 59 print(a)
+f 42 120 9 ops
+123 68 def divided(p: bool, zero: int) -> None:
+127 69 q = p
+128 70 try:
+130 71 p = 0 / p >= 0
+133 72 print(p)
+l 129 134
+136 74 print(e, p)
+l 135 138
+139 75 p = q
+140 76 try:
+142 77 p = zero != 1 > 0 % p
+150 78 print(p)
+l 141 151
+153 80 print(e, p)
+l 152 155
+f 124 156 68 divided
+159 62 for p in [False, True]:
+173 63 for q in [False, True]:
+178 64 for n in [1, 2]:
+184 65 ops(p, q, n, "s")
+195 83 divided(False, 0)
+196 84 divided(True, 0)
+f 160 197 1 <module>
+201 62 for p in [False, True]:

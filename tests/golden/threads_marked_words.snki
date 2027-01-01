@@ -25,4 +25,4 @@ def check(leaf: Leaf | None) -> None: may raise ValueError, RecursionError; may 
 def move(w: World, me: int, rounds: int) -> None: may raise IndexError, ValueError, RecursionError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, NameError, IndexError, ValueError, OverflowError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, NameError, IndexError, ValueError, OverflowError, UnicodeEncodeError; may allocate
-cpp-interface 51b55e94132eb5a5e78216ff5b17567c
+cpp-interface 7ed0db9f3390726654522cb0a7a46b14

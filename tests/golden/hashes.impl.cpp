@@ -96,10 +96,10 @@ void numbers()
 void texts()
 {
     SNK_DEF("texts", 20, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (str) unit, (py::shadow::ErasedWide) held_2, (Int) n,
-            (str) s, (Int) snk_u, (bytes) tmp_1);
 
     {
+                SNK_ROOTS((py::shadow::ErasedWide) held, (str) unit,
+                        (py::shadow::ErasedWide) held_2, (str) s, (Int) snk_u, (bytes) tmp_1);
         auto&& held = list<str>{"a", "é", "aé", "漢", "a漢", "😀", "aé漢😀", "ÿ", "Ā",
                 "￿", "𐀀", str(std::string_view("\000", 1)), "\177"};  SNK_KEEP(held); SNK_GC();
         for (str unit : held) {  SNK_KEEP(unit); SNK_GC_POLL(22);
@@ -122,7 +122,7 @@ void texts()
                     };
                     return py::of_rows<list<Int>>(snk_rows_);
                 }();  SNK_KEEP(held_2);
-                for (Int n : held_2) {  SNK_KEEP(n); SNK_GC_POLL(23);
+                for (Int n : held_2) {  SNK_GC_WITH(n); SNK_POLL(23);
                     // L24: s = unit * n
                     str value_1 = unit * n;  SNK_CHECK(24);
                     str s = value_1;  SNK_KEEP(s);
@@ -171,7 +171,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    hashes::numbers();  SNK_CHECK_GC(35);
+    hashes::numbers();  SNK_CHECK(35);
     hashes::texts();  SNK_CHECK(36);
     hashes::groups();  SNK_CHECK(37);
 }

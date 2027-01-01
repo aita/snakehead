@@ -44,4 +44,4 @@ def isnan(z: complex) -> bool: noalloc
 def isinf(z: complex) -> bool: noalloc
 def isclose(a: complex, b: complex, rel_tol: float, abs_tol: float) -> bool: may raise ValueError; noalloc
 def $init() -> None: may raise ValueError; may allocate
-cpp-interface a1027d620dee14ef974ee3fa3d159f66
+cpp-interface d3fdfdf0bcc1da79358e747721d4737d

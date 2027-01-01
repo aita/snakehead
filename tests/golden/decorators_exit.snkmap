@@ -58,39 +58,39 @@ f 138 165 29 __exit__
 168 18 def none(a: object) -> bool:
 170 19 return a is None
 174 22 kept: list[object] = []
-193 72 with Plain() as r:
-199 73 print(r)
-l 196 200
-202 72 with Plain() as r:
-203 74 for cm in range(2):
-208 75 try:
-209 76 with Plain():
-213 77 raise ValueError("no", cm)
-l 211 216
-218 76 with Plain():
-l 209 219
-221 79 print(e)
-l 220 223
-226 80 with One():
-230 81 raise KeyError("k")
-l 228 231
-233 80 with One():
-234 82 with Logged() as r:
-239 83 print(r)
-l 236 240
-242 82 with Logged() as r:
-243 84 try:
-244 85 with Logged():
-248 86 raise ValueError(1)
-l 246 249
-251 85 with Logged():
-l 244 252
-254 88 print(e)
-l 253 256
-257 89 with Typed() as r:
-263 90 raise ValueError(r)
-l 259 264
-266 89 with Typed() as r:
-268 91 print(len(kept), [x is None for x in kept])
-f 175 277 1 <module>
-281 22 kept: list[object] = []
+191 72 with Plain() as r:
+197 73 print(r)
+l 194 198
+200 72 with Plain() as r:
+201 74 for cm in range(2):
+206 75 try:
+207 76 with Plain():
+211 77 raise ValueError("no", cm)
+l 209 214
+216 76 with Plain():
+l 207 217
+219 79 print(e)
+l 218 221
+224 80 with One():
+228 81 raise KeyError("k")
+l 226 229
+231 80 with One():
+232 82 with Logged() as r:
+237 83 print(r)
+l 234 238
+240 82 with Logged() as r:
+241 84 try:
+242 85 with Logged():
+246 86 raise ValueError(1)
+l 244 247
+249 85 with Logged():
+l 242 250
+252 88 print(e)
+l 251 254
+255 89 with Typed() as r:
+261 90 raise ValueError(r)
+l 257 262
+264 89 with Typed() as r:
+266 91 print(len(kept), [x is None for x in kept])
+f 175 275 1 <module>
+279 22 kept: list[object] = []

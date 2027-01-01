@@ -62,6 +62,14 @@ struct Cell : Object {
     // (the __init__ @dataclass generates)
     void init_(std::variant<Int, str, std::monostate> value, std::pair<str, Int> pair, str text,
             Cell* link = nullptr);
+    inline void init_fresh_(std::variant<Int, str, std::monostate> value, std::pair<str, Int> pair,
+            str text, Cell* link = nullptr)
+    {
+        this->value = py::stored_fresh<std::variant<Int, str, std::monostate>>(this, value);
+        this->pair = py::stored_fresh<std::pair<str, Int>>(this, pair);
+        this->text = py::stored_fresh<str>(this, text);
+        this->link.fresh(link);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

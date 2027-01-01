@@ -8,7 +8,7 @@ file exception_in_args.impl.cpp exception_in_args.py
 29 5 def __repr__(self) -> str:
 31 6 return "<A>"
 35 13 e = A("x")
-43 14 b = B(e)
+41 14 b = B(e)
 46 15 print(str(b), repr(b), b)
 52 16 c = B(e, 1)
 55 17 print(str(c), repr(c))

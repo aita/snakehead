@@ -61,11 +61,29 @@ constexpr double e = 2.718281828459045;
 
 // L54: def sqrt(x: float, /) -> float:
 // Return the square root of x.
-SNK_SMALL double sqrt(double x);
+inline SNK_SMALL double sqrt(double x)
+{
+    SNK_LIB_FRAME(double);
+
+    // L54: def sqrt(x: float, /) -> float:
+    //          """Return the square root of x."""
+    //          ...
+    double tmp_1 = py::math::sqrt(x);  SNK_CHECK(54);
+    return tmp_1;
+}
 
 // L66: def exp(x: float, /) -> float:
 // Return e raised to the power of x.
-SNK_SMALL double exp(double x);
+inline SNK_SMALL double exp(double x)
+{
+    SNK_LIB_FRAME(double);
+
+    // L66: def exp(x: float, /) -> float:
+    //          """Return e raised to the power of x."""
+    //          ...
+    double tmp_1 = py::math::exp(x);  SNK_CHECK(66);
+    return tmp_1;
+}
 
 }  // namespace snk::math
 
@@ -109,7 +127,16 @@ double log(std::variant<double, Int> x,
 
 // L181: def pow(x: float, y: float, /) -> float:
 // Return x**y (x to the power of y).
-SNK_SMALL double pow(double x, double y);
+inline SNK_SMALL double pow(double x, double y)
+{
+    SNK_LIB_FRAME(double);
+
+    // L181: def pow(x: float, y: float, /) -> float:
+    //           """Return x**y (x to the power of y)."""
+    //           ...
+    double tmp_1 = py::math::pow(x, y);  SNK_CHECK(181);
+    return tmp_1;
+}
 
 // L294: def hypot(*coordinates: float) -> float:
 // Multidimensional Euclidean distance from the origin to a point.
@@ -144,35 +171,81 @@ export namespace snk::math {
 // Return the floor of x as an Integral.
 //
 // This is the largest integer <= x.
-SNK_SMALL Int floor(std::variant<double, Int> x);
+inline SNK_SMALL Int floor(std::variant<double, Int> x)
+{
+    SNK_LIB_FRAME(Int);
+
+    if (x.index() == 1) {
+        return *std::get_if<1>(&x);
+    }
+    // L406: return _floor(x)
+    Int tmp_1 = py::math::floor(*std::get_if<0>(&x));  SNK_CHECK(406);
+    return tmp_1;
+}
 
 // L438: def fabs(x: float, /) -> float:
 // Return the absolute value of the float x.
-SNK_SMALL double fabs(double x);
+inline SNK_SMALL double fabs(double x)
+{
+    return py::math::fabs(x);
+}
 
 // L454: def fmod(x: float, y: float, /) -> float:
 // Return fmod(x, y), according to platform C.
 //
 // x % y may differ.
-SNK_SMALL double fmod(double x, double y);
+inline SNK_SMALL double fmod(double x, double y)
+{
+    SNK_LIB_FRAME(double);
+
+    // L454: def fmod(x: float, y: float, /) -> float:
+    //           """Return fmod(x, y), according to platform C.
+    //
+    //           x % y may differ.
+    //           """
+    //           ...
+    double tmp_1 = py::math::fmod(x, y);  SNK_CHECK(454);
+    return tmp_1;
+}
 
 // L483: def ldexp(x: float, i: int, /) -> float:
 // Return x * (2**i).
 //
 // This is essentially the inverse of frexp().
-SNK_SMALL double ldexp(double x, Int i);
+inline SNK_SMALL double ldexp(double x, Int i)
+{
+    SNK_LIB_FRAME(double);
+
+    // L483: def ldexp(x: float, i: int, /) -> float:
+    //           """Return x * (2**i).
+    //
+    //           This is essentially the inverse of frexp().
+    //           """
+    //           ...
+    double tmp_1 = py::math::ldexp(x, i);  SNK_CHECK(483);
+    return tmp_1;
+}
 
 // L552: def isnan(x: float, /) -> bool:
 // Return True if x is a NaN (not a number), and False otherwise.
-SNK_SMALL bool isnan(double x);
+inline SNK_SMALL bool isnan(double x)
+{
+    return py::math::isnan(x);
+}
 
 // L558: def isinf(x: float, /) -> bool:
 // Return True if x is a positive or negative infinity, and False otherwise.
-SNK_SMALL bool isinf(double x);
+inline SNK_SMALL bool isinf(double x)
+{
+    return py::math::isinf(x);
+}
 
 // L564: def isfinite(x: float, /) -> bool:
 // Return True if x is neither an infinity nor a NaN, and False otherwise.
-SNK_SMALL bool isfinite(double x);
+inline SNK_SMALL bool isfinite(double x)
+{
+    return py::math::isfinite(x);
+}
 
 // L612: def fsum(seq: Iterable[float], /) -> float:
 // Return an accurate floating-point sum of values in the iterable seq.

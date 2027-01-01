@@ -46,4 +46,4 @@ def _no_zero(s: str, point: bool) -> str: may allocate; escapes s
 def make(real: complex | float | int | str) -> complex: may raise ValueError, IndexError, OverflowError; may allocate; escapes real
 def pair(real: complex | float | int, imag: complex | float | int) -> complex: may raise OverflowError; may allocate; escapes real, imag
 def $init() -> None: may raise ValueError; noalloc
-cpp-interface 5abbf8433ccc4d7c18376f060bde7f1c
+cpp-interface 7f86f0af2d7995578d0d5086c46fd924

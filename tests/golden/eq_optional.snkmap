@@ -17,38 +17,38 @@ f 34 39 11 __eq__
 50 32 self.t = t
 54 34 def same(self, other: "Holder") -> bool:
 59 35 return self.t == other.t
-f 55 71 34 same
-74 38 def make(n: int) -> T | None:
-78 39 print("make", n)
-79 40 if n < 0:
-80 41 return None
-82 42 return T(n)
-f 75 83 38 make
-86 45 def compare(x: T | None, y: T | None, u: U | None) -> None:
-100 46 print(x == T(), T() == x, x != T(1), x == y, x != y)
+f 55 72 34 same
+75 38 def make(n: int) -> T | None:
+79 39 print("make", n)
+80 40 if n < 0:
+81 41 return None
+83 42 return T(n)
+f 76 84 38 make
+87 45 def compare(x: T | None, y: T | None, u: U | None) -> None:
+95 46 print(x == T(), T() == x, x != T(1), x == y, x != y)
 158 47 print(x == u, u == y)
-f 87 185 45 compare
-188 64 def values(a: V | None, b: V | None) -> None:
-193 65 print(a == b, a != b, a == V(12), a == None)
-f 189 216 64 values
-219 50 compare(T(), T(), None)
-250 51 compare(None, T(), None)
-251 52 compare(T(1), None, None)
-252 53 compare(None, None, None)
-253 54 compare(T(1), T(1), None)
-255 55 compare(T(2), None, U(2))
-258 56 print(make(1) == make(1), make(-1) != make(2), make(-1) == make(-1))
+f 88 184 45 compare
+187 64 def values(a: V | None, b: V | None) -> None:
+192 65 print(a == b, a != b, a == V(12), a == None)
+f 188 215 64 values
+218 50 compare(T(), T(), None)
+248 51 compare(None, T(), None)
+250 52 compare(T(1), None, None)
+251 53 compare(None, None, None)
+252 54 compare(T(1), T(1), None)
+254 55 compare(T(2), None, U(2))
+257 56 print(make(1) == make(1), make(-1) != make(2), make(-1) == make(-1))
 297 58 Holder(None).same(Holder(None)),
-299 59 Holder(T(3)).same(Holder(T(3))),
-302 60 Holder(T(3)).same(Holder(None)),
-305 57 print(
-306 58 Holder(None).same(Holder(None)),
-307 59 Holder(T(3)).same(Holder(T(3))),
-308 60 Holder(T(3)).same(Holder(None)),
-310 68 values(V(2), V(12))
-311 69 values(None, V(2))
-312 70 values(None, None)
-315 71 if make(5) == T(5) and make(-1) == None:
-332 72 print("done")
-f 220 335 1 <module>
-339 50 compare(T(), T(), None)
+300 59 Holder(T(3)).same(Holder(T(3))),
+304 60 Holder(T(3)).same(Holder(None)),
+307 57 print(
+308 58 Holder(None).same(Holder(None)),
+309 59 Holder(T(3)).same(Holder(T(3))),
+310 60 Holder(T(3)).same(Holder(None)),
+312 68 values(V(2), V(12))
+313 69 values(None, V(2))
+314 70 values(None, None)
+317 71 if make(5) == T(5) and make(-1) == None:
+335 72 print("done")
+f 219 338 1 <module>
+342 50 compare(T(), T(), None)

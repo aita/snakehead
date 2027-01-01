@@ -13,4 +13,4 @@ def getenv(key: str, default: str | None) -> str | None: may allocate; escapes k
 def getpid() -> int: may raise Exception; may allocate
 def urandom(size: int) -> bytes: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate; escapes size
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate
-cpp-interface 20e55526f71281e35bce494a2d7b95e8
+cpp-interface a768a546a90e6ba135febfadbd0e0333

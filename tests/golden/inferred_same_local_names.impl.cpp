@@ -28,8 +28,8 @@ dict<str, str> notes(list<str> lines)
 {
     SNK_DEF("notes", 5, dict<str, str>);
 
-    dict<str, str> out_;  SNK_ROOTS(lines, out_, (str) line);
-    for (str line : lines) {  SNK_KEEP(line); SNK_GC_POLL(7);
+    dict<str, str> out_;
+    for (str line : lines) {  SNK_GC_WITH(lines, out_, line); SNK_POLL(7);
         out_.set(line.slice(0, 1), line);
     }
     return out_;
@@ -40,8 +40,8 @@ dict<str, Optional<str>> marks(list<str> lines)
 {
     SNK_DEF("marks", 12, dict<str, Optional<str>>);
 
-    dict<str, Optional<str>> out_;  SNK_ROOTS(lines, out_, (str) line);
-    for (str line : lines) {  SNK_KEEP(line); SNK_GC_POLL(14);
+    dict<str, Optional<str>> out_;
+    for (str line : lines) {  SNK_GC_WITH(lines, out_, line); SNK_POLL(14);
         out_.set(line.slice(0, 1), line > "b" ? Optional<str>{py::some, line}
                 : Optional<str>{py::nothing});
         out_.set(line.slice(1, 2), Optional<str>{py::nothing});
@@ -95,7 +95,7 @@ void main()
 
     // L43: print(notes(["one", "two"]), marks(["ab", "cd"]), parts(2), counts(3))
     dict<str, str> notes_1 = inferred_same_local_names::notes(list<str>{"one", "two"});
-            SNK_KEEP(notes_1); SNK_CHECK_GC(43);
+            SNK_KEEP(notes_1); SNK_CHECK(43);
     dict<str, Optional<str>> marks_1 = inferred_same_local_names::marks(list<str>{"ab", "cd"});
             SNK_KEEP(marks_1); SNK_CHECK(43);
     list<Optional<Int>> parts_1 = inferred_same_local_names::parts(2);
@@ -114,7 +114,7 @@ void snk_h_top()
 
     inferred_same_local_names::seen = py::stored_global<list<str>>(list<str>::to_fill());
 
-    inferred_same_local_names::main();  SNK_CHECK_GC(48);
+    inferred_same_local_names::main();  SNK_CHECK(48);
 }
 
 // The module's initialisation (inferred_same_local_names.py's top): it runs once, at the first

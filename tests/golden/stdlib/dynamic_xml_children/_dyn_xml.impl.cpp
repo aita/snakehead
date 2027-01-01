@@ -44,8 +44,7 @@ SNK_SMALL void Events::append(Any event)
             SNK_ROOTS_IN(py::ctx(), this, event);
     static_cast<void>(py::dyn::is_exactly_plainly<Events>(this->items)
             ? (py::dyn::as_a<Events>(this->items)->append(event) , Any())
-            : py::dyn::callmethod(site_append_1, this->items, {event}));
-            SNK_KEEP(event); SNK_CHECK(22);
+            : py::dyn::callmethod(site_append_1, this->items, {event}));  SNK_CHECK(22);
 }
 
 // L24: def more(self):
@@ -68,7 +67,7 @@ SNK_SMALL Any Events::more()
     Any snk_u = this->at;  SNK_ROOTS_IN(py::ctx(), this, snk_u);
     Int tmp_1 = py::dyn::len(this->items);  SNK_CHECK(25);
     Any snk_u_1 = py::box(tmp_1);
-    bool tmp_2 = py::dyn::lt(snk_u, snk_u_1);  SNK_DROP(snk_u); SNK_CHECK(25);
+    bool tmp_2 = py::dyn::lt(snk_u, snk_u_1);  SNK_CHECK(25);
     return py::box(tmp_2);
 }
 

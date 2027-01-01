@@ -33,8 +33,8 @@ void main()
             SNK_ROOTS(h, (list<Int>) out_, (Int) heapreplace_max_1, (Int) heappushpop_max_1,
                     (list<Int>) empty, (list<str>) words, (list<double>) fs,
                     (list<std::pair<Int, str>>) tasks, (py::shadow::ErasedWide) held,
-                    (std::pair<Int, str>) t, (list<std::pair<Int, str>>) comp);
-    ::snk::heapq::heapify_max<Int>(h);  SNK_CHECK_GC(10);
+                    (list<std::pair<Int, str>>) comp);
+    ::snk::heapq::heapify_max<Int>(h);  SNK_CHECK(10);
     py::print(h);  SNK_CHECK_GC(11);
     ::snk::heapq::heappush_max<Int>(h, 6);  SNK_CHECK(12);
     ::snk::heapq::heappush_max<Int>(h, 10);  SNK_CHECK(13);
@@ -76,7 +76,7 @@ void main()
         auto&& held = list<std::pair<Int, str>>{std::pair<Int, str>{3, "write"},
                 std::pair<Int, str>{1, "plan"}, std::pair<Int, str>{3, "test"},
                 std::pair<Int, str>{2, "eat"}};  SNK_KEEP(held);
-        for (std::pair<Int, str> t : held) {  SNK_KEEP(t); SNK_GC_POLL(31);
+        for (std::pair<Int, str> t : held) {  SNK_GC_WITH(t); SNK_POLL(31);
             ::snk::heapq::heappush_max<std::pair<Int, str>>(tasks, t);  SNK_CHECK(32);
         }
     }

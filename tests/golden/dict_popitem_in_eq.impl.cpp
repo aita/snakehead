@@ -34,9 +34,9 @@ Int K::hash_()
 {
     SNK_DEF("__hash__", 14, Int);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L15: LOG.append(f"hash {self.n}")
-    str value_1 = py::format("hash ", this->n);  SNK_KEEP(value_1); SNK_CHECK_GC(15);
+    str value_1 = py::format("hash ", this->n);  SNK_CHECK(15); SNK_GC_WITH(value_1);
     dict_popitem_in_eq::LOG.append(value_1);
     return this->h;
 }
@@ -46,18 +46,17 @@ bool K::eq_(K* other)
 {
     SNK_DEF_RECURSIVE("__eq__", 18, bool);
 
-    py::Unrooted unrooted_;
-            SNK_ROOTS(this, other, (str) value_1, (py::shadow::ErasedWide) held, (str) value_2);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, other, (py::shadow::ErasedWide) held);
     // L21: LOG.append(f"{self.n} == {other.n}")
-    str value_1 = py::format(this->n, " == ", other->n);  SNK_KEEP(value_1); SNK_CHECK_GC(21);
-    dict_popitem_in_eq::LOG.append(value_1);  SNK_DROP(value_1);
+    str value_1 = py::format(this->n, " == ", other->n);  SNK_CHECK(21); SNK_GC_WITH(value_1);
+    dict_popitem_in_eq::LOG.append(value_1);
     if (this->pops > 0) {
         this->pops -= 1;
         auto held = dict_popitem_in_eq::D.popitem();  SNK_KEEP(held); SNK_GC();
         auto& [key, value] = held;  SNK_CHECK(24);
         // L25: LOG.append(f"popped {key.n} {value}")
         str value_2 = py::format("popped ", key->n, " ", value);
-                SNK_KEEP(value_2); SNK_CHECK_GC(25);
+                SNK_CHECK(25); SNK_GC_WITH(value_2);
         dict_popitem_in_eq::LOG.append(value_2);
     }
     return this->n == other->n;
@@ -89,8 +88,7 @@ void main()
 {
     SNK_DEF("main", 38, void);
     SNK_ROOTS((py::shadow::ErasedWide) held, (Int) wanted, (list<Int>) comp,
-            (py::shadow::ErasedWide) held_2, (K*) k, (dict<std::pair<str, Int>, Int>) e,
-            (std::pair<std::pair<str, Int>, Int>) tmp_3);
+            (dict<std::pair<str, Int>, Int>) e, (std::pair<std::pair<str, Int>, Int>) tmp_3);
 
     for (std::int64_t pops = 0; pops < 4; ) {  SNK_GC_POLL(39);
         const std::int64_t pops_end_1 = py::range_block_end(pops, 4, 1);
@@ -111,8 +109,8 @@ void main()
                     // L46: print([k.n for k in D], list(D.values()), LOG)
                     list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
                     {
-                        auto&& held_2 = dict_popitem_in_eq::D;  SNK_KEEP(held_2);
-                        for (K* k : held_2) {  SNK_KEEP(k); SNK_GC_POLL(46);
+                        auto held_2 = dict_popitem_in_eq::D;
+                        for (K* k : held_2) {  SNK_GC_WITH(held_2, k); SNK_POLL(46);
                             comp.append(k->n);
                         }
                     }

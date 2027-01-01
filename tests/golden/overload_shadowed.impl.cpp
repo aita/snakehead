@@ -7,7 +7,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -26,8 +25,7 @@ SNK_SMALL void main()
     SNK_DEF("main", 23, void);
 
     // L24: print(count([1, 2], 3))
-    Int count_1 = overload_shadowed::count<Int>(list<Int>{1, 2}, 3);
-            SNK_CHECK(24); SNK_GC_WITH(count_1);
+    Int count_1 = overload_shadowed::count<Int>(list<Int>{1, 2}, 3);  SNK_CHECK(24);
     py::print(count_1);  SNK_CHECK_GC(24);
     // L25: print(count({"a": 1}, 4))
     Int ov1_count_1 = overload_shadowed::snk_h_ov1_count<Int>(dict<str, Int>{{"a", 1}}, 4);
@@ -40,7 +38,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    overload_shadowed::main();  SNK_CHECK_GC(28);
+    overload_shadowed::main();  SNK_CHECK(28);
 }
 
 // The module's initialisation (overload_shadowed.py's top): it runs once, at the first import of

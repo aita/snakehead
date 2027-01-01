@@ -18,4 +18,4 @@ class Vec: heap
 def Vec___iter__(self: Vec) -> Generator[Any, Any, Any]: generator; may raise RecursionError; noalloc; escapes self
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, BaseException, KeyboardInterrupt, UnicodeEncodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, BaseException, KeyboardInterrupt, UnicodeEncodeError; may allocate
-cpp-interface 352d064cc7d003ca2c7d9e8a911326e5
+cpp-interface bee8a6ce5de8f5173f3773a6ca3dd31f

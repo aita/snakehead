@@ -36,8 +36,6 @@ SNK_SMALL void Out::init_()
 // L10: def write(self, s: str, /) -> int:
 SNK_SMALL Int Out::write(str s)
 {
-    SNK_ROOTS_IN(py::ctx(), s);
-
     this->text = py::stored<str>(this, this->text + s);
     return py::len(s);
 }
@@ -47,26 +45,21 @@ void main()
 {
     SNK_DEF("main", 18, void);
 
-    auto held = std::pair<Out*, Out*>{py::init(py::make<Out>()), py::init(py::make<Out>())};
-    auto& [text, json] = held;
-            SNK_ROOTS((py::shadow::ErasedWide) held,
-                    (fn<void(::snk::_snakehead_log::Record*)>) Text_1,
-                    (std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>) tmp_1,
+    Out* text = py::init(py::make<Out>());
+    Out* json = py::init(py::make<Out>());
+            SNK_ROOTS(text, json, (std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>) tmp_1,
                     (std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>) tmp_2,
-                    (py::shadow::ErasedWide) held_2, (str) s,
-                    (Optional<dict<str, Any>>) made_22_34_,
+                    (py::shadow::ErasedWide) held, (str) s, (Optional<dict<str, Any>>) made_22_34_,
                     (::snk::_snakehead_log::Logger*) logger_23_31_,
                     (Optional<dict<str, Any>>) made_23_31_, (Optional<dict<str, Any>>) made_27_35_,
-                    (list<str>) lines, (str) line_2, (list<str>) tmp_3, (str) line,
-                    (str) line_item_1, (list<str>) tmp_4, (str) line_item_2, (Int) tmp_5);
-            SNK_KEEP(held);
+                    (list<str>) lines, (list<str>) tmp_3, (str) line, (list<str>) tmp_4,
+                    (Int) tmp_5);
     // L20: log.configure(sink=log.tee((0, log.Text(text, time=False)), (0, log.Json(json))))
     fn<void(::snk::_snakehead_log::Record*)> Text_1 =
             ::snk::_snakehead_log::Text(py::make<::snk::_snakehead_log::SupportsWrite_of<Out*>>(
-            text), false, false);  SNK_KEEP(Text_1); SNK_CHECK_GC(20);
+            text), false, false);  SNK_CHECK(20);
     std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>> tmp_1 =
-            std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>{0, Text_1};
-            SNK_KEEP(tmp_1); SNK_DROP(Text_1);
+            std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>{0, Text_1};  SNK_KEEP(tmp_1);
     fn<void(::snk::_snakehead_log::Record*)> Json_1 =
             ::snk::_snakehead_log::Json(py::make<::snk::_snakehead_log::SupportsWrite_of<Out*>>(
             json));  SNK_CHECK(20);
@@ -80,8 +73,8 @@ void main()
             Optional<dict<str, Int>>{py::nothing}, tee_1, Optional<list<str>>{py::nothing},
             Optional<dict<str, Any>>{py::nothing});  SNK_CHECK(20);
     {
-        auto&& held_2 = log_inject::BAD;  SNK_KEEP(held_2);
-        for (str s : held_2) {  SNK_KEEP(s); SNK_GC_POLL(21);
+        auto&& held = log_inject::BAD;  SNK_KEEP(held);
+        for (str s : held) {  SNK_KEEP(s); SNK_GC_POLL(21);
             if (py::log::on<"log_inject", 20>()) {
                 Optional<dict<str, Any>> made_22_34_ =
                         py::log::emit("log_inject", 20, s, "v d", "log_inject.py", 22, "main", s,
@@ -126,10 +119,10 @@ void main()
     }
     list<str> lines = text->text.split("\n");  SNK_KEEP(lines); SNK_CHECK_GC(28);
     py::print(py::len(lines).value() - 1, py::len(log_inject::BAD).value() * 5,
-            py::len(text->text.splitlines()), text->text.isascii_());  SNK_GC();
+            py::len(text->text.splitlines()), text->text.isascii_());  SNK_DROP(text); SNK_GC();
     // L31: print(sum([1 for line in lines if line.startswith("  ")]), len(BAD) * 2)
     std::int64_t sum_of_comp = 0;
-    for (str line_2 : lines) {  SNK_KEEP(line_2); SNK_GC_POLL(31);
+    for (str line_2 : lines) {  SNK_GC_WITH(line_2); SNK_POLL(31);
         if (line_2.startswith("  ")) {
             sum_of_comp += 1;
         }
@@ -140,7 +133,7 @@ void main()
     py::print(py::len(tmp_3).value() - 1, py::len(log_inject::BAD).value() * 3);
             SNK_DROP(tmp_3); SNK_GC();
     str line;  SNK_KEEP(line);
-    for (str line_item_1 : lines) {  SNK_KEEP(line_item_1); SNK_GC();
+    for (str line_item_1 : lines) {  SNK_GC_WITH(line_item_1);
         line = line_item_1;  SNK_KEEP(line); SNK_POLL(33);
         py::print(line);  SNK_CHECK(34);
     }
@@ -148,8 +141,8 @@ void main()
     // L35: for line in json.text.split("\n"):
     //          if line:
     //              print(ascii_only(line[line.index(",") + 1:]))
-    list<str> tmp_4 = json->text.split("\n");  SNK_KEEP(tmp_4); SNK_CHECK_GC(35);
-    for (str line_item_2 : tmp_4) {  SNK_KEEP(line_item_2); SNK_GC();
+    list<str> tmp_4 = json->text.split("\n");  SNK_KEEP(tmp_4); SNK_DROP(json); SNK_CHECK_GC(35);
+    for (str line_item_2 : tmp_4) {  SNK_GC_WITH(line_item_2);
         line = line_item_2;  SNK_KEEP(line); SNK_POLL(35);
         if (py::len(line) != 0) {
             // L37: print(ascii_only(line[line.index(",") + 1:]))
@@ -171,17 +164,17 @@ void short_texts()
     SNK_DEF("short_texts", 41, void);
 
     Out* out_ = py::init(py::make<Out>());
-            SNK_ROOTS(out_, (fn<void(::snk::_snakehead_log::Record*)>) Json_1, (str) whole,
-                    (Optional<dict<str, Any>>) made_47_32_, (py::shadow::ErasedWide) held, (str) c,
-                    (str) s, (Optional<dict<str, Any>>) made_51_34_, (list<str>) tmp_1, (str) line,
+            SNK_ROOTS(out_, (str) whole, (Optional<dict<str, Any>>) made_47_32_,
+                    (py::shadow::ErasedWide) held, (str) c, (str) s,
+                    (Optional<dict<str, Any>>) made_51_34_, (list<str>) tmp_1, (str) line,
                     (Int) tmp_2, (Int) tmp_3);
     // L44: log.configure(sink=log.Json(out))
     fn<void(::snk::_snakehead_log::Record*)> Json_1 =
             ::snk::_snakehead_log::Json(py::make<::snk::_snakehead_log::SupportsWrite_of<Out*>>(
-            out_));  SNK_KEEP(Json_1); SNK_CHECK_GC(44);
+            out_));  SNK_CHECK(44);
     ::snk::_snakehead_log::configure(Optional<Int>{py::nothing},
             Optional<dict<str, Int>>{py::nothing}, Json_1, Optional<list<str>>{py::nothing},
-            Optional<dict<str, Any>>{py::nothing});  SNK_DROP(Json_1); SNK_CHECK(44);
+            Optional<dict<str, Any>>{py::nothing});  SNK_CHECK(44);
     for (std::int64_t n = 0; n < 19; ) {  SNK_GC_POLL(45);
         const std::int64_t n_end_1 = py::range_block_end(n, 19, 1);
         for (; n < n_end_1; n++) {  SNK_GC();
@@ -246,10 +239,10 @@ str ascii_only(str s)
 
     // L58: return "".join([c if " " <= c <= "~" else f"<{ord(c):x}>" for c in s])
     list<str> comp = list<str>::to_fill();
-            SNK_ROOTS(s, comp, (py::shadow::ErasedWide) held, (str) c, (Int) tmp_1);
+            SNK_ROOTS(s, comp, (py::shadow::ErasedWide) held, (Int) tmp_1);
     {
         auto&& held = s.each_char();  SNK_KEEP(held); SNK_GC();
-        for (str c : held) {  SNK_KEEP(c); SNK_GC_POLL(58);
+        for (str c : held) {  SNK_GC_WITH(c); SNK_POLL(58);
             str value_1;
             if (" " <= c && c <= "~") {
                 value_1 = c;
@@ -268,11 +261,11 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);  SNK_ROOTS((str) tmp_1);
 
-    ::snk::_snakehead_log::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::_snakehead_log::snk_h_init();  SNK_CHECK(3);
 
     // L15: BAD = ["a\nb", "\x1b[2J", "\r", "x\u2028y\u2029z", "\u0085", "\x00", "\x7f", "\u202e",
     //         chr(0xDC80), "\\n", "\ufeff", "a\u00a0b", "plain"]
-    str tmp_1 = py::chr(56448);  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
+    str tmp_1 = py::chr(56448);  SNK_KEEP(tmp_1); SNK_CHECK(15);
     log_inject::BAD = py::stored_global<list<str>>(
             list<str>{"a\nb", "\033[2J", "\r", "x y z", "", str(std::string_view("\000", 1)),
             "\177", "‮", tmp_1, "\\n", "﻿", "a b", "plain"});  SNK_DROP(tmp_1); SNK_GC();

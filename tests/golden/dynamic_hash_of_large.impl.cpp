@@ -109,11 +109,12 @@ SNK_SMALL Int W::hash_()
 void main()
 {
     SNK_DEF("main", 23, void);
-    SNK_ROOTS((py::stack<U>) u_obj, (py::stack<W>) w_obj, (Int) _hash_1, (Int) held24, (Any) tmp_1,
-            (Any) held24_2, (py::shadow::ErasedWide) held, (Int) h, (Int) held26, (Any) held26_2);
 
-    py::stack<U> u_obj;  SNK_KEEP(u_obj);
-    py::stack<W> w_obj;  SNK_KEEP(w_obj);
+    py::stack<U> u_obj;
+    py::stack<W> w_obj;
+            SNK_ROOTS(u_obj, (py::stack<W>) w_obj, (Int) _hash_1, (Int) held24, (Any) tmp_1,
+                    (Any) held24_2, (py::shadow::ErasedWide) held, (Int) h, (Int) held26,
+                    (Any) held26_2);
     // L24: print(hash(U(1, 2)), hash((U(1, 2), 3)))
     Int _hash_1 = py::init(u_obj.make(), 1, 2)->hash_();  SNK_KEEP(_hash_1); SNK_CHECK_GC(24);
     Int held24 = py::hash_result(_hash_1);  SNK_KEEP(held24); SNK_GC();
@@ -139,7 +140,7 @@ void main()
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, -3, {0u, 0u, 32u}};
                 return py::bigint::constant_int(k); }()), -1, -2};  SNK_KEEP(held);
-        for (Int h : held) {  SNK_KEEP(h); SNK_GC_POLL(25);
+        for (Int h : held) {  SNK_KEEP(h); SNK_GC_POLL(25); SNK_KEEP(w_obj);
             // L26: print(hash(W(h)), hash((W(h), 1)))
             Int held26 = py::hash_result(py::init(w_obj.make(), h)->hash_());  SNK_KEEP(held26);
             Any held26_2 = py::dyn::run(py::dyn::Op(49), "hash",
@@ -156,7 +157,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_hash_of_large::main();  SNK_CHECK_GC(29);
+    dynamic_hash_of_large::main();  SNK_CHECK(29);
 }
 
 // The module's initialisation (dynamic_hash_of_large.py's top): it runs once, at the first import
