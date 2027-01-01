@@ -867,6 +867,15 @@ let rec nonzero (e : expr) =
   | Neg x | ToFloat x | Widen x -> nonzero x
   | _ -> false
 
+(* A constant 2, as an exponent: what the square is for *)
+let rec two (e : expr) =
+  match e.e with
+  | Float (f, _) -> f = 2.0
+  | Int n -> n = 2L
+  | Const { kvalue; _ } -> two kvalue
+  | ToFloat x | Widen x -> two x
+  | _ -> false
+
 (* A divisor that is not zero: a constant, or a value relations prove (docs/design/relations.md) *)
 let nonzero (e : expr) = nonzero e || Relations.nonzero e
 

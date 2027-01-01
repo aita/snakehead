@@ -1,0 +1,110 @@
+#![mir(1)]
+// Ops and a type of a language, known nowhere but here: the tests read this module into their table.
+module demo;
+use sat;
+
+extern "C" { fn out_i64(n: i64); }
+
+struct Pair { low: i32, high: i64 }
+
+const weights: [i32; 4] = [5, -6, 7, 8];
+const pairs: [Pair; 2] = [{ low: 3, high: 4 }, { low: -5, high: 6 }];
+
+// an integer times two, or anything else's bits with the last one set
+pub type any: i64;
+
+fn slow(a: demo::any, b: demo::any) -> demo::any {
+    x: i64 = reinterpret(a);
+    y: i64 = reinterpret(b);
+    call out_i64(x);
+    r: demo::any = reinterpret(or(xor(x, y), 1));
+    return r;
+}
+
+#[pure]
+fn half(n: i64) -> i64 { return ashr(n, 1); }
+
+#[pure]
+pub op of_int(n: i64) -> demo::any {
+    r: demo::any = reinterpret(shl(n, 1));
+    r
+}
+
+// what is an integer is added as one; the rest is the runtime's
+pub op add(a: demo::any, b: demo::any) -> demo::any {
+    x: i64 = reinterpret(a);
+    y: i64 = reinterpret(b);
+    if eq(and(or(x, y), 1), 0) {
+        r, over = add_ovf(x, y);
+        if over { br 'slow; }
+        sum: demo::any = reinterpret(r);
+        return sum;
+    }
+    br 'slow;
+    'slow { return call slow(a, b); }
+}
+
+#[pure]
+pub op show(a: demo::any) -> i64 {
+    call half(reinterpret::<i64>(a))
+}
+
+// a loop
+#[pure]
+pub op gcd<T: Int>(a: T, b: T) -> T {
+    br 'head(a, b);
+    'head(x: T, y: T) {
+        if eq(y, 0) { return x; }
+        br 'head(y, urem(x, y));
+    }
+}
+
+// two results, one way out, and names its users have too
+#[pure]
+pub op divmod<T: Int>(a: T, b: T) -> (T, T) {
+    if eq(b, 0) { return 0, a; }
+    return udiv(a, b), urem(a, b);
+}
+
+#[pure]
+pub op round_up<const N: i64>(n: i64) -> i64 {
+    and(add(n, sub(N, 1)), xor(sub(N, 1), -1))
+}
+
+// memory of its own, written before it is read each time
+pub op through<T: Scalar>(v1: T) -> T {
+    cell = slot::<[T; 2]>();
+    at = addr::<[T; 2]>(cell[1i32]);
+    store(v1, at);
+    v2: T = load(at);
+    v2
+}
+
+// the module's own constants, and a struct
+pub op weigh(n: i32) -> i64 {
+    i = and(n, 3);
+    w: i32 = load(addr::<[i32; 4]>(&weights[i]));
+    p = addr::<[Pair; 2]>(&pairs[and(n, 1)]);
+    low: i32 = load(addr::<Pair>(p.low));
+    high: i64 = load(addr::<Pair>(p.high));
+    add(high, sext::<i64>(mul(w, low)))
+}
+
+// ops in ops, in a loop, and of another module
+#[pure]
+pub op total<T: Int>(n: T) -> T {
+    m = and(n, 15);
+    br 'loop(0, 0);
+    'loop(i: T, sum: T) {
+        if ge_s(i, m) { br 'out; }
+        q, r = demo::divmod(sum, 3);
+        br 'loop(add(i, 1), sat::add(sat::add(q, demo::gcd(i, 6)), r));
+        'out { return sum; }
+    }
+}
+
+// no result
+pub op tell<T: Int>(n: T) {
+    if lt_s(n, 0) { return; }
+    call out_i64(1);
+}

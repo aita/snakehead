@@ -6,6 +6,7 @@ Requires nothing. Guarantees, of a module it finds nothing wrong with:
 - a block ends with its one terminator, and the entry has no parameters and no predecessor;
 - a value is written once, on every path to its uses, and *above* them in the function too, so
   one walk down the blocks meets each value before its uses;
+- every block is reached, and a function that says `pure` does nothing beside its results;
 - `slot` is only in the entry block, so a call's frame has one size.
 """
 
@@ -36,7 +37,7 @@ from snkbe.ir import (
 )
 from snkbe.layout import Array, Layout, Layouts, Leaf, MirError, Named, show_layout
 from snkbe.printer import Printer, arg_kind
-from snkbe.table import Arg, Effect, Part, Table, in_class
+from snkbe.table import Arg, Effect, Op, Part, Table, bind, bindings, declared, effect_word, effects_of, in_class
 from snkbe.ty import CODE, FNPTR, I8, Type, is_int, is_ptr, is_type, ptr, show_type
 
 
@@ -56,6 +57,28 @@ class Verifier:
 
     def run(self) -> list[str]:
         m = self.module
+        if not self.declarations():
+            return self.errors
+        for g in m.globals:
+            self.where = f"{g.name}"
+            try:
+                self.global_(g)
+            except MirError as e:
+                self.wrong(str(e))
+        for f in m.functions:
+            self.where = f"{f.name}"
+            self.function(f)
+        return self.errors
+
+    def body(self, fn: Function) -> list[str]:
+        """What is wrong with an op's body alone, in the module at hand."""
+        if self.declarations():
+            self.where = fn.name
+            self.function(fn)
+        return self.errors
+
+    def declarations(self) -> bool:
+        m = self.module
         self.where = "the module"
         names: list[str] = []
         for s in m.structs:
@@ -66,26 +89,17 @@ class Verifier:
             self.layouts = m.layouts()
         except MirError as e:
             self.wrong(str(e))
-            return self.errors
+            return False
         for g in m.globals:
             self.declare(g.name, ptr(g.space))
         for f in m.functions:
             self.declare(f.name, FNPTR)
             self.sigs[f.name] = f.sig()
-        for g in m.globals:
-            self.where = f"${g.name}"
-            try:
-                self.global_(g)
-            except MirError as e:
-                self.wrong(str(e))
-        for f in m.functions:
-            self.where = f"${f.name}"
-            self.function(f)
-        return self.errors
+        return True
 
     def declare(self, name: str, t: Type) -> None:
         if name in self.symbols:
-            self.wrong(f"${name} is declared twice")
+            self.wrong(f"{name} is declared twice")
         self.symbols[name] = t
 
     # ---- globals
@@ -106,7 +120,7 @@ class Verifier:
                 pass
             case Text(data):
                 unit = isinstance(lay, Array) and isinstance(lay.element, Leaf)
-                if not unit or show_layout(lay) != f"[{len(data)} x i8]":
+                if not unit or show_layout(lay) != f"[i8; {len(data)}]":
                     self.wrong(f"a string of {len(data)} bytes for {show_layout(lay)}")
             case Group(items):
                 inner: list[Layout] = []
@@ -131,7 +145,7 @@ class Verifier:
         if fn.conv not in CONVENTIONS:
             self.wrong(f"no calling convention '{fn.conv}'")
         for a in fn.attrs:
-            if a not in ATTRIBUTES:
+            if a not in ATTRIBUTES and not effect_word(a):
                 self.wrong(f"no attribute '{a}'")
         for t in [p.type for p in fn.params] + fn.results:
             self.known(t)
@@ -144,38 +158,43 @@ class Verifier:
         blocks: dict[str, Block] = {}
         for b in fn.blocks:
             if b.name in blocks:
-                self.wrong(f"@{b.name} is written twice")
+                self.wrong(f"'{b.name} is written twice")
             blocks[b.name] = b
             for i in range(len(b.insts)):
                 name = b.insts[i].op
                 if name not in self.table.defs:
-                    self.wrong(f"@{b.name}: no instruction '{name}'")
+                    self.wrong(f"'{b.name}: no instruction '{name}'")
                 elif (self.table.defs[name].effect == Effect.END) != (i == len(b.insts) - 1):
-                    self.wrong(f"@{b.name}: a block has one terminator, its last instruction")
+                    self.wrong(f"'{b.name}: a block has one terminator, its last instruction")
             if not b.insts:
-                self.wrong(f"@{b.name} is empty")
+                self.wrong(f"'{b.name} is empty")
         for b in fn.blocks:
             for to in b.insts[-1].targets if b.insts else []:
                 if to.block not in blocks:
-                    self.wrong(f"@{b.name}: no block @{to.block}")
+                    self.wrong(f"'{b.name}: no block '{to.block}")
                 elif to.block == fn.blocks[0].name:
-                    self.wrong(f"@{b.name}: a branch to the entry")
+                    self.wrong(f"'{b.name}: a branch to the entry")
         if fn.blocks[0].params:
             self.wrong("the entry's parameters are the function's")
         if len(self.errors) > before:
             return
         cfg = Cfg(fn)
+        for i in range(len(fn.blocks)):
+            if cfg.rank[i] < 0:
+                self.wrong(f"nothing reaches '{fn.blocks[i].name}")
+                return
+        said = declared(fn)
         home: dict[str, int] = {}  # a value's block
         types: dict[str, Type] = {}
         for p in fn.params:
             self.define(p, 0, home, types)
         for i in range(len(fn.blocks)):
             b = fn.blocks[i]
-            self.where = f"${fn.name} @{b.name}"
+            self.where = f"{fn.name} '{b.name}"
             for p in b.params:
                 self.define(p, i, home, types)
             for inst in b.insts:
-                self.where = f"${fn.name} @{b.name}: {inst.op}"
+                self.where = f"{fn.name} '{b.name}: {inst.op}"
                 uses = list(inst.args)
                 for to in inst.targets:
                     uses.extend(to.args)
@@ -186,6 +205,10 @@ class Verifier:
                 if len(self.errors) == before:
                     try:
                         self.inst(fn, i, inst, blocks)
+                        if said is not None:
+                            done = effects_of(self.table, self.module, inst)
+                            if not said.covers(done):
+                                self.wrong(f"the function says '{said.show()}', and this may do '{done.show()}'")
                     except MirError as e:
                         self.wrong(str(e))
                 if len(self.errors) > before:
@@ -209,7 +232,7 @@ class Verifier:
 
     def define(self, v: Value, block: int, home: dict[str, int], types: dict[str, Type]) -> None:
         if v.name in home:
-            self.wrong(f"%{v.name} is defined twice")
+            self.wrong(f"{v.name} is defined twice")
         self.known(v.type)
         home[v.name] = block
         types[v.name] = v.type
@@ -218,27 +241,27 @@ class Verifier:
         self, v: Value, block: int, cfg: Cfg, home: dict[str, int], types: dict[str, Type]
     ) -> None:
         if v.name not in home:
-            self.wrong(f"%{v.name} is used above its definition, or has none")
+            self.wrong(f"{v.name} is used above its definition, or has none")
         elif types[v.name] != v.type:
-            self.wrong(f"%{v.name} is {show_type(types[v.name])}, used as {show_type(v.type)}")
-        elif cfg.rank[block] >= 0 and not (
-            cfg.rank[home[v.name]] >= 0 and cfg.dominates(home[v.name], block)
-        ):
-            self.wrong(f"%{v.name} is not defined on every path here")
+            self.wrong(f"{v.name} is {show_type(types[v.name])}, used as {show_type(v.type)}")
+        elif not cfg.dominates(home[v.name], block):
+            self.wrong(f"{v.name} is not defined on every path here")
 
     def operand(self, o: Operand) -> None:
         match o:
             case IntConst(t, n):
                 if is_int(t):
+                    if t.lang:
+                        self.wrong(f"a number is no {show_type(t)}: `reinterpret` makes one")
                     if not is_signed(n, t.bits):
                         self.wrong(f"{n} is no signed {show_type(t)}")
                 elif not is_ptr(t) or n != 0:
                     self.wrong(f"{n} is no {show_type(t)}")
             case Sym(name, t):
                 if name not in self.symbols:
-                    self.wrong(f"${name} is not declared")
+                    self.wrong(f"{name} is not declared")
                 elif self.symbols[name] != t:
-                    self.wrong(f"${name} is {show_type(self.symbols[name])}")
+                    self.wrong(f"{name} is {show_type(self.symbols[name])}")
             case _:
                 pass
 
@@ -247,6 +270,12 @@ class Verifier:
     def inst(self, fn: Function, block: int, inst: Inst, blocks: dict[str, Block]) -> None:
         d = self.table.get(inst.op)
         t = inst.type
+        for word in inst.settings:
+            if word not in d.settings:
+                self.wrong(f"it has no setting '{word}'")
+        if d.op is not None:
+            self.op(d.op, inst)
+            return
         if d.of is None:
             if t is not None:
                 self.wrong("it has no type of its own")
@@ -270,7 +299,7 @@ class Verifier:
             results.append(I8 if r == Arg.COND or t is None else t)
         if Part.CALLEE in d.syntax:
             if inst.callee not in self.sigs:
-                self.wrong(f"${inst.callee} is no function")
+                self.wrong(f"{inst.callee} is no function")
                 return
             self.match(types, self.sigs[inst.callee].params, "operand")
             results = self.sigs[inst.callee].results
@@ -300,9 +329,23 @@ class Verifier:
             if said:
                 self.wrong(said)
 
+    def op(self, op: Op, inst: Inst) -> None:
+        if len(inst.generics) != len(op.bounds):
+            self.wrong(f"{len(inst.generics)} generics, not {len(op.bounds)}")
+            return
+        for i in range(len(op.bounds)):
+            b, g = op.bounds[i], inst.generics[i]
+            if b.of is not None and not (isinstance(g, Type) and in_class(g, b.of)):
+                self.wrong(f"{b.name} has to be {b.of.value}")
+            if b.number is not None and not (isinstance(g, int) and is_signed(g, b.number.bits)):
+                self.wrong(f"{b.name} has to be a number of {show_type(b.number)}")
+        env = bindings(op, inst)
+        self.match([type_of(a) for a in inst.args], [bind(p.type, env) for p in op.params], "operand")
+        self.match([r.type for r in inst.results], [bind(r, env) for r in op.results], "result")
+
     def target(self, target: Target, blocks: dict[str, Block]) -> None:
         params = [p.type for p in blocks[target.block].params]
-        self.match([type_of(a) for a in target.args], params, f"argument of @{target.block}")
+        self.match([type_of(a) for a in target.args], params, f"argument of '{target.block}")
 
     def match(self, have: list[Type], want: list[Type], what: str) -> None:
         if len(have) != len(want):
@@ -321,11 +364,11 @@ class Verifier:
             case Arg.COND:
                 fits = have == I8
             case Arg.PTR:
-                fits = is_ptr(have) and have.name != CODE
+                fits = is_ptr(have) and have.name != CODE and not have.lang
             case Arg.FNPTR:
                 fits = have == FNPTR
             case Arg.INT:
-                fits = is_int(have)
+                fits = is_int(have) and not have.lang
         if not fits:
             wanted = show_type(t) if kind == Arg.T and t is not None else kind.value
             self.wrong(f"an operand is {show_type(have)}, not {wanted}")

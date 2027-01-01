@@ -1,6 +1,5 @@
-; wrong: a block has one terminator, its last instruction
-fn $f() {
-@entry:
-    ret
-    ret
+// wrong: an exit is a body's last
+fn f() {
+    return;
+    return;
 }

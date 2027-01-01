@@ -1018,6 +1018,7 @@ and aug fx sx ?read ?(read_first = false) ?write ?write_stmt (s : stmt) (target 
     | Syntax.Ast.FloorDiv -> C.Call (C.Id "snakehead::floordiv", [ a; C.Call (C.Id "snakehead::Int", [ b ]) ])
     | Mod when float -> C.Call (C.Id "snakehead::mod", [ a; b ])
     | Mod -> C.Bin ("%", a, b)
+    | Pow when float && Semantic.Effects.two x -> C.Call (C.Id "snakehead::fsquare", [ a ])
     | Pow when float -> C.Call (C.Id "snakehead::fpow", [ a; b ])
     | Pow -> C.Call (C.Id "snakehead::ipow", [ a; b ])
     | LShift -> C.Call (C.Id "snakehead::lshift", [ a; C.Call (C.Id "snakehead::Int", [ b ]) ])

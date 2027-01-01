@@ -355,11 +355,11 @@ class Writer:
         # the local is needed even where only the flag is used
         self.op_u(w.LOCAL_SET, self.plan.local[r.name])
         result = self.plan.local[r.name]
-        if inst.op == "sub.ovfu":
+        if inst.op == "sub_ovfu":
             self.operand(a)
             self.operand(b)
             self.op(w.ICMP["ult"] + (w.ICMP_STEP if kind == w.I64 else 0))
-        elif inst.op == "add.ovfu":
+        elif inst.op == "add_ovfu":
             self.op_u(w.LOCAL_GET, result)
             self.operand(a)
             self.op(w.ICMP["ult"] + (w.ICMP_STEP if kind == w.I64 else 0))
@@ -380,7 +380,7 @@ class Writer:
 
     def product(self, inst: Inst, t: Type, result: int) -> None:
         """Whether a product up to 32 bits wide is another at 64."""
-        signed = inst.op == "mul.ovf"
+        signed = inst.op == "mul_ovf"
         for o in inst.args:
             self.operand(o)
             self.widen(t, signed)
@@ -551,7 +551,7 @@ class Writer:
                     put_u(self.out, 0)
                 for r in reversed(inst.results):
                     self.set(r)
-            case "add.ovf" | "sub.ovf" | "mul.ovf" | "add.ovfu" | "sub.ovfu" | "mul.ovfu":
+            case "add_ovf" | "sub_ovf" | "mul_ovf" | "add_ovfu" | "sub_ovfu" | "mul_ovfu":
                 assert inst.type is not None
                 self.repeated = True
                 self.overflow(inst, inst.type)
@@ -739,13 +739,13 @@ class Writer:
 
 def native(inst: Inst) -> bool:
     """The instructions this writer knows."""
-    if inst.op in ["mul.ovf", "mul.ovfu"]:
+    if inst.op in ["mul_ovf", "mul_ovfu"]:
         return inst.type is not None and inst.type.bits < 64
     known = [
         "icmp", "fcmp", "select", "load", "store", "slot", "addr", "ptradd", "memcpy", "memmove",
         "memset", "call", "call_indirect", "br", "brif", "switch", "ret", "trap", "unreachable",
         "sext", "zext", "trunc", "fext", "fround", "stof", "utof", "ftos", "ftou", "bitsf",
-        "fbits", "ptoi", "itop", "add.ovf", "sub.ovf", "add.ovfu", "sub.ovfu",
+        "fbits", "ptoi", "itop", "add_ovf", "sub_ovf", "add_ovfu", "sub_ovfu",
     ]  # fmt: skip
     return inst.op in w.INT_BINARY or inst.op in w.INT_UNARY or inst.op in w.FLOAT or inst.op in known
 
