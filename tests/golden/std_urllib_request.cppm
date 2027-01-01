@@ -109,7 +109,7 @@ inline str SERVER{};
 inline ::snk::threading::Thread* t{};
 
 // L109: def folder_text(text, folder):
-SNK_SMALL Any folder_text(str text, Any folder);
+Any folder_text(str text, Any folder);
 
 // L113: def show(url, data=None, **kwargs):
 void show(Any url, Optional<bytes> data, dict<str, Any> kwargs);
