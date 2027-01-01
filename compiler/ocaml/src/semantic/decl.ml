@@ -2270,7 +2270,7 @@ let default_exprs (f : A.funcdef) =
    union). [dynamic]: [m] is a method of dynamic code, whose Any parameters take what can be boxed
    and whose Any result is read as [b]'s when it comes back (Types.dyn_to); [stars]: [m]'s *args has a hint (one without
    has no type while types are looked for, and a method that nothing gives one is made no function) *)
-let widens ?(dynamic = false) ?(stars = true) (b : signature) (m : signature) =
+let widens ?(dynamic = false) ?(library = false) ?(stars = true) (b : signature) (m : signature) =
   (* (a list or a dict that the caller, which is typed code, gives a parameter of dynamic code: one of Anys made of it, as of any such value) *)
   let rec container = function
     | TList t | TSet t -> held t | TDict (k, v) -> held k && held v | _ -> false
@@ -2288,10 +2288,13 @@ let widens ?(dynamic = false) ?(stars = true) (b : signature) (m : signature) =
   let rest (x : param) (y : param) = match x.pkind, x.pty, y.pkind, y.pty with
     | VarArgs, TTupleOf x, VarArgs, TTupleOf y -> fits ~target:y x
     | _ -> false in
+  (* (def handle_charref(self, data) for the library's handle_charref(self, name), as where the types are the same: not a name that the other gives another
+     parameter, which a call by keyword would mix up) *)
+  let renamed (y : param) = not (List.exists (fun (p : param) -> p.pname = y.pname) b.params) in
   List.length m.params >= n
   && List.for_all (fun (p : param) -> plain p || (p.pkind = VarArgs && List.length m.params = n && p == List.nth b.params (n - 1))) b.params
   && List.for_all2 (fun (x : param) (y : param) ->
-      rest x y || plain x && plain y && (x.pkind = PosOnly || (y.pkind = Positional && x.pname = y.pname)) && (fits ~target:y.pty x.pty || (dynamic && y.pty = TAny && container x.pty)))
+      rest x y || plain x && plain y && (x.pkind = PosOnly || (y.pkind = Positional && (x.pname = y.pname || (library && dynamic && renamed y)))) && (fits ~target:y.pty x.pty || (dynamic && y.pty = TAny && container x.pty)))
     b.params (List.filteri (fun i _ -> i < n) m.params)
   && List.for_all (fun (p : param) -> p.pdefault <> None || (p.pkind = VarArgs && stars && not dynamic)) (List.filteri (fun i _ -> i >= n) m.params)
   && (if dynamic && b.ret = TAny && (match m.ret with TGen _ | TIter _ -> true | _ -> false) then true   (* (boxed as it is) *)
@@ -2503,6 +2506,7 @@ let overrides classes =
                   if fits then m
                   else if (not (is_class_level m)) && m.mast.type_params = [] && not (signature_names_self bm.msig || signature_names_self m.msig)
                           && not (Hashtbl.mem overloads (meth_key bm)) && cls.tparams = [] && widens ~dynamic:(Hashtbl.mem dynamic_mods cls.cmod)
+                            ~library:(match Hashtbl.find_opt mod_files bm.mcls.cmod with Some f -> Stdmods.in_dir f | None -> false)
                                 ~stars:(match m.mast.fargs.vararg with Some x -> x.annotation <> None | None -> true) seen m.msig then make_bridge cls seen m
                   else if seen.ret = TFloat && m.msig.ret = TInt && overrides_signature { seen with ret = TInt } m.msig then
                     error m.mloc "%s overrides %s.%s, which gives a float, with one that gives an int: not supported, as CPython keeps the int where the call through %s has a float here; write -> float, and float(...) of what it returns"
