@@ -127,7 +127,7 @@ void snk_h_top()
             SNK_ROOTS((Any) tmp_1, (Any) held_1, (Any) held23, (Any) held_2, (Any) held23_2,
                     (Any) snk_u, (Any) held_3, (Any) snk_u_1, (Any) held_4, (Int) snk_u_2,
                     (Cell*) item_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7,
-                    (Any) tmp_8, (py::shadow::ErasedWide) held, (Any) f_item_1);
+                    (Any) tmp_8, (py::shadow::ErasedWide) held);
 
     dynamic_dict_other_keys::a = py::stored_global<dict<Int, Cell*>>(dict<Int, Cell*>());  SNK_GC();
 
@@ -206,7 +206,7 @@ void snk_h_top()
             SNK_DROP(snk_u_1); SNK_CHECK_GC(29);
     {
         auto&& held = list<Any>{tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8};  SNK_KEEP(held);
-        for (Any f_item_1 : held) {  SNK_KEEP(f_item_1); SNK_GC();
+        for (Any f_item_1 : held) {  SNK_GC_WITH(f_item_1);
             dynamic_dict_other_keys::f = f_item_1;  SNK_POLL(29);
             dynamic_dict_other_keys::snk_h_set_f = true;
             SNK_TRY {
@@ -254,7 +254,6 @@ void snk_h_start()
 void Cell::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Cell, "Cell", "__main__");
@@ -286,8 +285,7 @@ static const py::dyn::Method snk_dyn_Cell_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Cell_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Cell_{&Cell::descriptor, snk_dyn_Cell_fields_, 1,
-        snk_dyn_Cell_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Cell*>(o)->dyn_attrs_; }, snk_dyn_Cell_init_, 1,
+        snk_dyn_Cell_methods_, 1, nullptr, 0, nullptr, snk_dyn_Cell_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Cell>(), a0_))); },

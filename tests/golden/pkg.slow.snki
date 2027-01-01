@@ -2,5 +2,5 @@ snakehead-interface 1
 module pkg.slow (pkg/slow.py)
 imports 
 def fill(n: int) -> list[int]: may raise MemoryError, RecursionError; may allocate; escapes n
-def thrice(n: int) -> int: may allocate
-cpp-interface baf32810e093795fba31de3bf77d9bbb
+def thrice(n: int) -> int: noalloc
+cpp-interface 49c319b8005f53d130a0f5b7e98341e4

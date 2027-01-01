@@ -1,11 +1,11 @@
 snakehead-sourcemap 1
 file dynamic_index_apart_scopes.cppm dynamic_index_apart_scopes.py
 29 9 class Binds(object):
-41 18 class Stores(object):
-52 28 class Yields(object):
-70 29 def __getitem__(self, i):
-98 43 tried(lambda: binds[1, 2])
-106 44 tried(lambda: binds[1])
+40 18 class Stores(object):
+50 28 class Yields(object):
+67 29 def __getitem__(self, i):
+95 43 tried(lambda: binds[1, 2])
+103 44 tried(lambda: binds[1])
 file dynamic_index_apart_scopes.impl.cpp dynamic_index_apart_scopes.py
 26 10 def __getitem__(self, i):
 32 11 if isinstance(i, tuple):
@@ -50,7 +50,7 @@ f 187 224 1 <module>
 228 5 n = "the module's"
 g 295
 296 5 n = "the module's"
-g 309
-310 5 n = "the module's"
-g 323
-324 5 n = "the module's"
+g 308
+309 5 n = "the module's"
+g 321
+322 5 n = "the module's"

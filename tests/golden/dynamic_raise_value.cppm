@@ -41,7 +41,6 @@ struct E : Exception {
 struct P : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L10: def error(self, m):
     SNK_SMALL E* error(str m);
@@ -49,7 +48,7 @@ struct P : Object {
     // L13: def go(self, x):
     void go(Int x);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 inline Int i{};

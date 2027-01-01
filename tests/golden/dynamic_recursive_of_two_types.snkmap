@@ -1,96 +1,96 @@
 snakehead-sourcemap 1
 file dynamic_recursive_of_two_types.cppm dynamic_recursive_of_two_types.py
 36 6 class Num:
-74 35 def product(n, m):
-89 36 if n > m:
-92 37 return product(m, n)
-94 38 elif m == 0:
-95 39 return 1
-101 40 elif n == m:
-105 41 return n
-109 43 return product(n, (n + m) // 2) * product((n + m) // 2 + 1, m)
-125 36 if n > m:
-f 75 126 35 product
-128 35 def product(n, m):
-141 36 if n > m:
-147 37 return product(m, n)
-156 38 elif m == 0:
-159 39 return 1
-165 40 elif n == m:
-168 41 return n
-172 43 return product(n, (n + m) // 2) * product((n + m) // 2 + 1, m)
-191 36 if n > m:
-f 129 192 35 product
-194 35 def product(n, m):
-199 36 if n > m:
-201 37 return product(m, n)
-204 38 elif m == 0:
-205 39 return 1
-206 40 elif n == m:
-207 41 return n
-210 43 return product(n, (n + m) // 2) * product((n + m) // 2 + 1, m)
-218 36 if n > m:
-f 195 219 35 product
-221 35 def product(n, m):
-236 36 if n > m:
-239 37 return product(m, n)
-248 38 elif m == 0:
-251 39 return 1
-257 40 elif n == m:
-261 41 return n
-264 43 return product(n, (n + m) // 2) * product((n + m) // 2 + 1, m)
-283 36 if n > m:
-f 222 284 35 product
+73 35 def product(n, m):
+88 36 if n > m:
+91 37 return product(m, n)
+93 38 elif m == 0:
+94 39 return 1
+100 40 elif n == m:
+104 41 return n
+108 43 return product(n, (n + m) // 2) * product((n + m) // 2 + 1, m)
+124 36 if n > m:
+f 74 125 35 product
+127 35 def product(n, m):
+140 36 if n > m:
+146 37 return product(m, n)
+155 38 elif m == 0:
+158 39 return 1
+164 40 elif n == m:
+167 41 return n
+171 43 return product(n, (n + m) // 2) * product((n + m) // 2 + 1, m)
+190 36 if n > m:
+f 128 191 35 product
+193 35 def product(n, m):
+198 36 if n > m:
+200 37 return product(m, n)
+203 38 elif m == 0:
+204 39 return 1
+205 40 elif n == m:
+206 41 return n
+209 43 return product(n, (n + m) // 2) * product((n + m) // 2 + 1, m)
+217 36 if n > m:
+f 194 218 35 product
+220 35 def product(n, m):
+235 36 if n > m:
+238 37 return product(m, n)
+247 38 elif m == 0:
+250 39 return 1
+256 40 elif n == m:
+260 41 return n
+263 43 return product(n, (n + m) // 2) * product((n + m) // 2 + 1, m)
+282 36 if n > m:
+f 221 283 35 product
 file dynamic_recursive_of_two_types.impl.cpp dynamic_recursive_of_two_types.py
 24 7 def __init__(self, n):
 26 8 self.n = n
 30 10 def __gt__(self, other):
 57 11 return self.n > (other.n if isinstance(other, Num) else other)
-f 31 68 10 __gt__
-71 13 def __lt__(self, other):
-99 14 return self.n < (other.n if isinstance(other, Num) else other)
-f 72 110 13 __lt__
-113 16 def __eq__(self, other):
-141 17 return self.n == (other.n if isinstance(other, Num) else other)
-f 114 152 16 __eq__
-155 19 def __add__(self, other):
-204 20 return Num(self.n + (other.n if isinstance(other, Num) else other))
-f 156 215 19 __add__
-218 22 def __radd__(self, other):
-244 23 return Num(self.n + other)
-f 219 246 22 __radd__
-249 25 def __floordiv__(self, other):
-288 26 return Num(self.n // (other.n if isinstance(other, Num) else other))
-f 250 299 25 __floordiv__
-302 28 def __mul__(self, other):
-351 29 return Num(self.n * (other.n if isinstance(other, Num) else other))
-f 303 362 28 __mul__
-365 31 def __rmul__(self, other):
-391 32 return Num(self.n * other)
-f 366 393 31 __rmul__
-396 46 def main():
-400 47 for n in (1, 10, 25):
-409 48 for r in (product(Num(n), 1), product(1, n), product(Num(1), n), product(1, Num(n))):
-423 49 print(r.n if isinstance(r, Num) else r, end=" ")
-433 50 print()
-f 397 436 46 main
-439 53 main()
-f 440 444 1 <module>
-g 496
-497 53 main()
-g 499
-500 53 main()
-g 502
-503 53 main()
-g 505
-506 53 main()
-g 508
-509 53 main()
-g 511
-512 53 main()
-g 514
-515 53 main()
-g 517
-518 53 main()
-g 520
-521 53 main()
+f 31 69 10 __gt__
+72 13 def __lt__(self, other):
+100 14 return self.n < (other.n if isinstance(other, Num) else other)
+f 73 112 13 __lt__
+115 16 def __eq__(self, other):
+143 17 return self.n == (other.n if isinstance(other, Num) else other)
+f 116 155 16 __eq__
+158 19 def __add__(self, other):
+207 20 return Num(self.n + (other.n if isinstance(other, Num) else other))
+f 159 219 19 __add__
+222 22 def __radd__(self, other):
+248 23 return Num(self.n + other)
+f 223 250 22 __radd__
+253 25 def __floordiv__(self, other):
+292 26 return Num(self.n // (other.n if isinstance(other, Num) else other))
+f 254 304 25 __floordiv__
+307 28 def __mul__(self, other):
+356 29 return Num(self.n * (other.n if isinstance(other, Num) else other))
+f 308 368 28 __mul__
+371 31 def __rmul__(self, other):
+397 32 return Num(self.n * other)
+f 372 399 31 __rmul__
+402 46 def main():
+406 47 for n in (1, 10, 25):
+415 48 for r in (product(Num(n), 1), product(1, n), product(Num(1), n), product(1, Num(n))):
+429 49 print(r.n if isinstance(r, Num) else r, end=" ")
+439 50 print()
+f 403 442 46 main
+445 53 main()
+f 446 450 1 <module>
+g 501
+502 53 main()
+g 504
+505 53 main()
+g 507
+508 53 main()
+g 510
+511 53 main()
+g 513
+514 53 main()
+g 516
+517 53 main()
+g 519
+520 53 main()
+g 522
+523 53 main()
+g 525
+526 53 main()

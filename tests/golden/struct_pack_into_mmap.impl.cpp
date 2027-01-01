@@ -32,7 +32,7 @@ constexpr const char* snk_file_ = "struct_pack_into_mmap.py";
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) n_item_1,
+    SNK_ROOTS((py::shadow::ErasedWide) held,
             (::snk::snakehead_memoryview::memoryview*) part_struct_buffer, (Int) part_struct_value2,
             (bytearray) part_struct_data, (Int) part_struct_from, (bytes) _bytes_1,
             (bytearray) part_struct_buffer_2);
@@ -68,7 +68,7 @@ void snk_h_top()
             memoryview_1);  SNK_CHECK(8);
     {
         auto&& held = list<Int>{300, 5};  SNK_KEEP(held);
-        for (Int n_item_1 : held) {  SNK_KEEP(n_item_1); SNK_GC();
+        for (Int n_item_1 : held) {  SNK_GC_WITH(n_item_1);
             struct_pack_into_mmap::n = n_item_1;  SNK_POLL(9);
             struct_pack_into_mmap::snk_h_set_n = true;
             SNK_TRY {

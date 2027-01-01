@@ -42,16 +42,21 @@ Int Grid::total()
 
     Int t = 0;
     std::int64_t count21_22 = 0;
-    for (list<Int> counted21_22 : this->rows) {  SNK_GC_WITH(this, t, counted21_22); SNK_POLL(21);
-        Int y = py::small(count21_22);
-        list<Int> row = counted21_22;
-        count21_22 += 1;
-        std::int64_t count22_24 = 1;
-        for (Int counted22_24 : row) {  SNK_GC_WITH(this, t, y, row, counted22_24); SNK_POLL(22);
-            Int x = py::small(count22_24);
-            Int v = counted22_24;
-            count22_24 += 1;
-            t = py::own::add<3>(t, py::own::mul<1>(x * y, v));
+    {
+        auto held = this->rows;
+        for (list<Int> counted21_22 : held) {
+                    SNK_GC_WITH(this, t, held, counted21_22); SNK_POLL(21);
+            Int y = py::small(count21_22);
+            list<Int> row = counted21_22;
+            count21_22 += 1;
+            std::int64_t count22_24 = 1;
+            for (Int counted22_24 : row) {
+                        SNK_GC_WITH(this, t, held, y, row, counted22_24); SNK_POLL(22);
+                Int x = py::small(count22_24);
+                Int v = counted22_24;
+                count22_24 += 1;
+                t = py::own::add<3>(t, py::own::mul<1>(x * y, v));
+            }
         }
     }
     return t;
@@ -321,36 +326,34 @@ void main()
     std::int64_t count67_19 = 0;
     Int i;
     str name;
-            SNK_ROOTS((py::stack<Grid>) grid_obj, names, scores, i, name, (str) counted67_19,
-                    (str) counted69_19, (py::shadow::ErasedWide) held, (str) counted73_16,
-                    (list<str>) from0_1_item75_8, (list<double>) from1_1_item75_8,
-                    (list<str>) from0_2_item77_8, (list<double>) from1_2_item77_8,
-                    (list<str>) from2_2_item77_8, (py::shadow::ErasedWide) held_2,
-                    (list<str>) from0_3_counted79_17, (list<double>) from1_3_counted79_17, (Int) k,
-                    (std::pair<str, double>) ns, (dict<str, Int>) d, (str) counted82_18,
-                    (py::shadow::ErasedWide) held_3, (std::pair<str, Int>) counted84_17,
-                    (Int) count86_16, (Int) counted86_16, (Int) n,
-                    (enumerate_zip::countdown*) countdown_1, (std::pair<Int, str>) item90_8,
-                    (Iterator<Int>*) snk_u, (Iterator<std::pair<Int, str>>*) generator_1,
-                    (set<std::pair<Int, Int>>) comp_7, (list<Int>) from0_7_elt,
-                    (list<Int>) from1_7_elt, (Iterator<std::pair<str, double>>*) it,
-                    (std::pair<str, double>) tmp_1, (std::pair<str, double>) rest,
-                    (Iterator<std::pair<str, double>>*) generator_2,
+            SNK_ROOTS((py::stack<Grid>) grid_obj, names, scores, name,
+                    (py::shadow::ErasedWide) held, (list<str>) from0_1_item75_8,
+                    (list<double>) from1_1_item75_8, (list<str>) from0_2_item77_8,
+                    (list<double>) from1_2_item77_8, (list<str>) from2_2_item77_8,
+                    (py::shadow::ErasedWide) held_2, (list<str>) from0_3_counted79_17,
+                    (list<double>) from1_3_counted79_17, (Int) k, (std::pair<str, double>) ns,
+                    (dict<str, Int>) d, (py::shadow::ErasedWide) held_3, (Int) count86_16,
+                    (Int) counted86_16, (Int) n, (enumerate_zip::countdown*) countdown_1,
+                    (std::pair<Int, str>) item90_8, (Iterator<Int>*) snk_u,
+                    (Iterator<std::pair<Int, str>>*) generator_1, (set<std::pair<Int, Int>>) comp_7,
+                    (list<Int>) from0_7_elt, (list<Int>) from1_7_elt,
+                    (Iterator<std::pair<str, double>>*) it, (std::pair<str, double>) tmp_1,
+                    (std::pair<str, double>) rest, (Iterator<std::pair<str, double>>*) generator_2,
                     (Iterator<std::pair<Int, str>>*) e, (list<std::pair<Int, str>>) comp_8,
                     (std::pair<Int, str>) elt_4, (Iterator<std::pair<Int, str>>*) generator_3);
-    for (str counted67_19 : names) {  SNK_KEEP(counted67_19); SNK_GC_POLL(67);
+    for (str counted67_19 : names) {  SNK_GC_WITH(i, counted67_19); SNK_POLL(67);
         // L67: for i, name in enumerate(names):
         std::pair<Int, str> values_1 = std::pair<Int, str>{count67_19, counted67_19};
-        i = values_1.first;  SNK_KEEP(i);
+        i = values_1.first;
         name = values_1.second;  SNK_KEEP(name);
         count67_19 += 1;
         py::print(i, name);  SNK_CHECK(68);
     }
     std::int64_t count69_19 = 10;
-    for (str counted69_19 : names) {  SNK_KEEP(counted69_19); SNK_GC_POLL(69);
+    for (str counted69_19 : names) {  SNK_GC_WITH(i, counted69_19); SNK_POLL(69);
         // L69: for i, name in enumerate(names, start=10):
         std::pair<Int, str> values_2 = std::pair<Int, str>{count69_19, counted69_19};
-        i = values_2.first;  SNK_KEEP(i);
+        i = values_2.first;
         name = values_2.second;  SNK_KEEP(name);
         count69_19 += 1;
         if (i == 11) {
@@ -360,8 +363,8 @@ void main()
     }
     std::int64_t count73_16 = 0;
     {
-        auto&& held = str("ab").each_char();  SNK_KEEP(held); SNK_GC();
-        for (str counted73_16 : held) {  SNK_KEEP(counted73_16); SNK_GC_POLL(73);
+        auto&& held = str("ab").each_char();  SNK_KEEP(held); SNK_GC_WITH(i);
+        for (str counted73_16 : held) {  SNK_GC_WITH(i, counted73_16); SNK_POLL(73);
             std::pair<Int, str> pair = std::pair<Int, str>{count73_16, counted73_16};
             count73_16 += 1;
             py::print(pair);  SNK_CHECK(74);
@@ -370,7 +373,7 @@ void main()
     list<str> from0_1_item75_8 = names;  SNK_KEEP(from0_1_item75_8);
     list<double> from1_1_item75_8 = scores;  SNK_KEEP(from1_1_item75_8);
     for (std::int64_t k1_item75_8 = 0; k1_item75_8 < std::int64_t{1152921504606846975};
-            k1_item75_8++) {  SNK_GC_POLL(75);
+            k1_item75_8++) {  SNK_GC_WITH(i); SNK_POLL(75);
         if (py::small(k1_item75_8) >= py::len(from0_1_item75_8)) {
             break;
         }
@@ -389,9 +392,9 @@ void main()
             SNK_DROP(from0_1_item75_8, from1_1_item75_8);
     list<str> from0_2_item77_8 = names;  SNK_KEEP(from0_2_item77_8);
     list<double> from1_2_item77_8 = scores;  SNK_KEEP(from1_2_item77_8);
-    list<str> from2_2_item77_8 = str("xyzw").chars();  SNK_KEEP(from2_2_item77_8); SNK_GC();
+    list<str> from2_2_item77_8 = str("xyzw").chars();  SNK_KEEP(from2_2_item77_8); SNK_GC_WITH(i);
     for (std::int64_t k2_item77_8 = 0; k2_item77_8 < std::int64_t{1152921504606846975};
-            k2_item77_8++) {  SNK_GC_POLL(77);
+            k2_item77_8++) {  SNK_GC_WITH(i); SNK_POLL(77);
         if (py::small(k2_item77_8) >= py::len(from0_2_item77_8)) {
             break;
         }
@@ -415,7 +418,7 @@ void main()
     list<str> from0_3_counted79_17 = names;  SNK_KEEP(from0_3_counted79_17);
     list<double> from1_3_counted79_17 = scores;  SNK_KEEP(from1_3_counted79_17);
     for (std::int64_t k3_counted79_17 = 0; k3_counted79_17 < std::int64_t{1152921504606846975};
-            k3_counted79_17++) {  SNK_GC_POLL(79);
+            k3_counted79_17++) {  SNK_GC_WITH(i); SNK_POLL(79);
         if (py::small(k3_counted79_17) >= py::len(from0_3_counted79_17)) {
             break;
         }
@@ -434,22 +437,23 @@ void main()
             SNK_DROP(from0_3_counted79_17, from1_3_counted79_17);
     dict<str, Int> d = dict<str, Int>{{"x", 1}, {"y", 2}};  SNK_KEEP(d);
     std::int64_t count82_18 = 0;
-    for (str counted82_18 : d) {  SNK_KEEP(counted82_18); SNK_GC_POLL(82);
+    for (str counted82_18 : d) {  SNK_GC_WITH(i, counted82_18); SNK_POLL(82);
         // L82: for i, key in enumerate(d):
         std::pair<Int, str> values_4 = std::pair<Int, str>{count82_18, counted82_18};
-        i = values_4.first;  SNK_KEEP(i);
+        i = values_4.first;
         str key = values_4.second;
         count82_18 += 1;
         py::print(i, key);  SNK_CHECK(83);
     }
     std::int64_t count84_17 = 0;
     {
-        auto&& held_3 = d.items();  SNK_KEEP(held_3); SNK_GC();
-        for (std::pair<str, Int> counted84_17 : held_3) {  SNK_KEEP(counted84_17); SNK_GC_POLL(84);
+        auto&& held_3 = d.items();  SNK_KEEP(held_3); SNK_GC_WITH(i);
+        for (std::pair<str, Int> counted84_17 : held_3) {
+                    SNK_GC_WITH(i, counted84_17); SNK_POLL(84);
             // L84: for i, kv in enumerate(d.items()):
             std::pair<Int, std::pair<str, Int>> values_5 =
                     std::pair<Int, std::pair<str, Int>>{count84_17, counted84_17};
-            i = values_5.first;  SNK_KEEP(i);
+            i = values_5.first;
             std::pair<str, Int> kv = values_5.second;
             count84_17 += 1;
             py::print(i, kv);  SNK_CHECK(85);
@@ -460,10 +464,11 @@ void main()
     Int n;  SNK_KEEP(n);
     enumerate_zip::countdown* countdown_1 = py::make<enumerate_zip::countdown>(3);
             SNK_KEEP(countdown_1);
-    while (countdown_1->snk_h_next(counted86_16)) {  SNK_KEEP(counted86_16); SNK_GC_POLL(86);
+    while (countdown_1->snk_h_next(counted86_16)) {
+                SNK_KEEP(counted86_16); SNK_GC_WITH(i); SNK_POLL(86);
         // L86: for i, n in enumerate(countdown(3)):
         std::pair<Int, Int> values_6 = std::pair<Int, Int>{count86_16, counted86_16};
-        i = values_6.first;  SNK_KEEP(i);
+        i = values_6.first;
         n = values_6.second;  SNK_KEEP(n);
         count86_16 += 1;  SNK_KEEP(count86_16);
         py::print("got", i, n);  SNK_CHECK(87);

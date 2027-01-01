@@ -465,7 +465,7 @@ void snk_h_top()
             py::box(Int(2))}, list<Any>{py::box(Int(3)), py::box(Int(1)), py::box(1.25),
             py::box(false)}, list<Any>{py::box(Int(9)), py::box(8.5), py::box(Int(1)),
             py::box(Int(0))}});  SNK_GC();
-            SNK_ROOTS((py::shadow::ErasedWide) held, (Grid*) o_item_1, (list<double>) print_arg2);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (list<double>) print_arg2);
     // L69: g = Grid(4, 4, rows)
     Grid* grid_1 = py::init_rooted(py::make<Grid>(), 4, 4,
             Optional<list<list<Any>>>{py::some, dynamic_quick_loops::rows});  SNK_CHECK(69);
@@ -484,7 +484,7 @@ void snk_h_top()
     py::print(shown_2, dynamic_quick_loops::r->stores);  SNK_CHECK_GC(74);
     {
         auto&& held = list<Grid*>{dynamic_quick_loops::g, dynamic_quick_loops::r};  SNK_KEEP(held);
-        for (Grid* o_item_1 : held) {  SNK_KEEP(o_item_1); SNK_GC();
+        for (Grid* o_item_1 : held) {  SNK_GC_WITH(o_item_1);
             dynamic_quick_loops::o = o_item_1;  SNK_POLL(75);
             dynamic_quick_loops::snk_h_set_o = true;
             SNK_TRY {
@@ -548,7 +548,6 @@ void Grid::trace_fields(py::Tracer& t) const
     py::trace(t, this->width);
     py::trace(t, this->height);
     py::trace(t, this->data);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Grid, "Grid", "__main__");
@@ -622,8 +621,7 @@ static const py::dyn::Method snk_dyn_Grid_methods_[] = {
 static const py::dyn::Param snk_dyn_Grid_init_[] =
         {{"w", 0, false}, {"h", 0, false}, {"data", 0, true}};
 static const py::dyn::ClassTable snk_dyn_Grid_{&Grid::descriptor, snk_dyn_Grid_fields_, 3,
-        snk_dyn_Grid_methods_, 5, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Grid*>(o)->dyn_attrs_; }, snk_dyn_Grid_init_, 3,
+        snk_dyn_Grid_methods_, 5, nullptr, 0, nullptr, snk_dyn_Grid_init_, 3,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = py::dyn::to_int(a[1]);
         const auto a2_ = (py::dyn::missing(a[2])

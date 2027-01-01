@@ -399,8 +399,6 @@ SUITES: dict[str, Suite] = {
             "copy_list_subclass", "copy_tuple_subclass", "deepcopy_tuple_subclass")},
         **{f"TestCopy.test_{t}": "weak references" for t in (
             "copy_weakref", "deepcopy_weakref", "copy_weakkeydict", "copy_weakvaluedict", "deepcopy_weakkeydict", "deepcopy_weakvaluedict")},
-        **{f"TestCopy.test_{t}": "reads an object's __dict__" for t in ("reduce_6tuple",)},
-        **{f"TestCopy.test_{t}": "a class whose methods read a local of the test" for t in ("copy_reduce_ex", "copy_reduce", "deepcopy_reduce_ex", "deepcopy_reduce")},
         **{f"TestCopy.test_{t}": "defines __getattribute__" for t in ("copy_cant", "deepcopy_cant")},
         "TestCopy.test_deepcopy_bound_method": "copies a bound method with its object",
         "TestCopy.test_exceptions": "a module as a value", "MiscTestCase.test__all__": "a module as a value",
@@ -431,7 +429,7 @@ SUITES: dict[str, Suite] = {
         **{f"FractionTest.{t}": "uses the numbers module's classes" for t in (
             "testMixedMultiplication", "testMixedDivision", "testMixedIntegerDivision", "testMixedPower", "testComparisonsDummyRational",
             "testComparisonsDummyFloat")},
-        **{f"FractionTest.{t}": "needs complex" for t in ("testArithmetic", "testBigComplexComparisons", "test_complex_handling")},
+        **{f"FractionTest.{t}": "needs complex" for t in ("testArithmetic", "testBigComplexComparisons")},
         **{f"FractionTest.{t}": "derives a class from int, or a Fraction with class methods" for t in (
             "test_int_subclass", "testIntGuaranteesIntReturn", "testBoolGuarateesBoolReturn", "test_copy_deepcopy_pickle", "testFromNumber",
             "testFromNumber_subclass")},
@@ -453,7 +451,6 @@ SUITES: dict[str, Suite] = {
         # (two tests call another with other arguments: that one's body as a method they share)
         (r"def test_(decompinc|decompressmaxlen)\(self, (.*)\):", r"def test_\1(self):\n        self.\1()\n\n    def \1(self, \2):"),
         (r"\bself\.test_(decompinc|decompressmaxlen)\(", r"self.\1("), (r"(?m)^        del data$", "        data = None")], rewrite=inlined, not_run={
-        "CompressTestCase.test_keywords": "a call that is an error when compiling",
         **{f"{t}": "an object with __index__ as an int" for t in (
             "CompressTestCase.test_custom_bufsize", "CompressObjectTestCase.test_maxlen_custom", "CompressObjectTestCase.test_flush_custom_length")},
         **{f"{t}": PICKLE for t in (
@@ -480,12 +477,12 @@ SUITES: dict[str, Suite] = {
             "BinaryConverterTests.*", "DateTimeTests.*", "ConstructorTests.*", "RegressionTests.test_type_map_usage",
             "RegressionTests.test_register_adapter", "RegressionTests.test_convert_timestamp_microsecond_padding", "RecursiveUseOfCursors.*")},
         "RowTests.test_row_is_a_sequence": "collections.abc.Sequence", "RowFactoryTests.test_sqlite_row_as_sequence": "collections.abc.Sequence",
-        "RowFactoryTests.test_sqlite_row_slice": "a slice of an object of a class", "RowFactoryTests.test_sqlite_row_index": "complex",
+        "RowFactoryTests.test_sqlite_row_slice": "a slice of an object of a class",
         **{f"{t}": "needs text_factory" for t in (
             "TextFactoryTests.test_string", "TextFactoryTests.test_custom", "TextFactoryTestsWithEmbeddedZeroBytes.test_bytes",
             "TextFactoryTestsWithEmbeddedZeroBytes.test_bytearray", "TextFactoryTestsWithEmbeddedZeroBytes.test_custom", "ConnectionTests.test_connection_reinit")},
         **{f"{t}": "needs factory=, or a class of the test's derived from Connection or Cursor" for t in (
-            "ConnectionFactoryTests.*", "CursorFactoryTests.test_is_instance", "RowFactoryTestsBackwardsCompat.*", "RowFactoryTests.test_fake_cursor_class")},
+            "ConnectionFactoryTests.*", "CursorFactoryTests.test_is_instance", "RowFactoryTestsBackwardsCompat.*")},
         "BlobTests.*": "needs blobopen()", "SerializeTests.*": "needs serialize()",
         **{f"AutocommitAttribute.test_autocommit_{t}": "needs autocommit=" for t in (
             "setget", "setget_invalid", "disabled", "disabled_implicit_rollback", "enabled", "enabled_txn_ctl", "disabled_then_enabled",
@@ -513,8 +510,7 @@ SUITES: dict[str, Suite] = {
         "CursorTests.test_execute_named_param_and_sequence": RE,
         **{f"{t}": "functools.partial" for t in ("CursorTests.test_invalid_array_size", "RegressionTests.test_bpo37347")},
         **{f"{t}": "del of a name or an attribute" for t in (
-            "RowFactoryTests.test_delete_connection_row_factory", "RowFactoryTests.test_delete_connection_text_factory",
-            "RollbackTests.test_no_duplicate_rows_after_rollback_del_cursor", "RegressionTests.test_del_isolation_level_segfault")},
+            "RowFactoryTests.test_delete_connection_row_factory",)},
         **{f"SqliteTypeTests.{t}": "makes a str or a bytes of 2 GiB" for t in ("test_too_large_string", "test_too_large_blob")},
         "SqliteTypeTests.test_blob": "memoryview",
         **{f"RegressionTests.{t}": "a form of the test's own code: a nested class, a class of str, a weak reference" for t in (
@@ -538,7 +534,6 @@ SUITES: dict[str, Suite] = {
         "TestGzip.test_non_seekable_file": "a class whose seek(*args) overrides BytesIO's",
         "TestGzip.test_fileobj_from_fdopen": FD_NAME,
         "TestGzip.test_bytes_filename": BYTES_NAME,
-        "TestGzip.test_fileobj_and_filename": "a with statement in parentheses",
         "TestOpen.test_bad_params": WRONG_TYPE,
         "TestOpen.test_encoding": UTF16,
         "TestCommandLine.*": "the command line",
@@ -712,7 +707,6 @@ class Pieces:
             "TestArgumentAndSubparserSuggestions.test_suggestions_choices_mixed_types",
         ], "reads what argparse writes to stderr"),
         **dict.fromkeys([
-            "TestAddSubparsers.test_parse_args_failures",
             "TestAddSubparsers.test_parse_args_failures_details",
             "TestAddSubparsers.test_parse_args_failures_details_custom_usage",
             "TestAddSubparsers.test_parse_args",
@@ -721,25 +715,10 @@ class Pieces:
             "TestAddSubparsers.test_abbreviation",
             "TestAddSubparsers.test_parse_known_args_with_single_dash_option",
             "TestAddSubparsers.test_dest",
-            "TestAddSubparsers.test_required_subparsers_via_attribute",
-            "TestAddSubparsers.test_required_subparsers_via_kwarg",
-            "TestAddSubparsers.test_required_subparsers_default",
             "TestAddSubparsers.test_required_subparsers_no_destination_error",
-            "TestAddSubparsers.test_optional_subparsers",
-            "TestAddSubparsers.test_help",
-            "TestAddSubparsers.test_help_extra_prefix_chars",
-            "TestAddSubparsers.test_help_non_breaking_spaces",
-            "TestAddSubparsers.test_help_blank",
-            "TestAddSubparsers.test_help_alternate_prefix_chars",
-            "TestAddSubparsers.test_parser_command_help",
-            "TestAddSubparsers.test_invalid_subparsers_help",
-            "TestAddSubparsers.test_invalid_subparser_help",
-            "TestAddSubparsers.test_subparser_title_help",
             "TestAddSubparsers.test_subparser1_help",
             "TestAddSubparsers.test_subparser2_help",
             "TestAddSubparsers.test_alias_invocation",
-            "TestAddSubparsers.test_error_alias_invocation",
-            "TestAddSubparsers.test_alias_help",
         ], "complex numbers"),
         **dict.fromkeys([
             "TestPositionalsGroups.test_nongroup_first",
@@ -868,7 +847,7 @@ class Pieces:
         **dict.fromkeys(["ExplicitConstructionTest.test_explicit_from_list", "Coverage.test_create_decimal"], "Decimal() of a list"),
         **dict.fromkeys(["ExplicitConstructionTest.test_explicit_from_float", "FormatTest.test_wide_char_separator_decimal_point", "PythonAPItests.test_small_ints", "ContextFlags.test_float_operation"], "a test decorator of CPython's test support"),
         **dict.fromkeys(["ExplicitConstructionTest.test_explicit_context_create_decimal", "ExplicitConstructionTest.test_explicit_context_create_from_float", "UsabilityTest.test_comparison_operators", "UsabilityTest.test_copy_and_deepcopy_methods"], "the file's imports of copy and random"),
-        **dict.fromkeys(["ExplicitConstructionTest.test_from_number", "ExplicitConstructionTest.test_from_number_subclass", "UsabilityTest.test_decimal_complex_comparison", "PythonAPItests.test_complex"], "complex numbers"),
+        **dict.fromkeys(["ExplicitConstructionTest.test_from_number_subclass", "UsabilityTest.test_decimal_complex_comparison"], "complex numbers"),
         **dict.fromkeys(["ImplicitConstructionTest.test_implicit_from_None", "ImplicitConstructionTest.test_implicit_from_string", "ImplicitConstructionTest.test_implicit_from_float", "UsabilityTest.test_eval_round_trip"], "eval()"),
         **dict.fromkeys(["ImplicitConstructionTest.test_implicit_from_int", "UsabilityTest.test_nan_to_float"], "dynamic code's == of a Decimal and another type"),
         **dict.fromkeys(["ImplicitConstructionTest.test_rop", "Coverage.test_rop"], "assertTrue of a str"),
@@ -876,11 +855,10 @@ class Pieces:
         "FormatTest.test_n_format": "an import inside a with",
         **dict.fromkeys(["FormatTest.test_deprecated_N_format", "UsabilityTest.test_decimal_fraction_comparison", "PythonAPItests.test_pickle", "ContextFlags.test_flags_irrelevant", "Coverage.test_context_repr", "Coverage.test_implicit_context"], "the module as a value"),
         "ArithmeticOperatorsTest.test_nan_comparisons": "a generic function of operator as a value",
-        **dict.fromkeys(["UsabilityTest.test_hash_method", "ContextFlags.test_flag_comparisons", "ContextFlags.test_float_comparison"], "dynamic code cannot pass a signal class to a typed parameter"),
+        **dict.fromkeys(["ContextFlags.test_flag_comparisons", "ContextFlags.test_float_comparison"], "dynamic code cannot pass a signal class to a typed parameter"),
         **dict.fromkeys(["UsabilityTest.test_hash_method_nan", "UsabilityTest.test_subclassing", "PythonAPItests.test_from_float", "ContextSubclassing.test_context_subclassing"], "a class made in a method"),
         "UsabilityTest.test_tonum_methods": "math.floor as a value",
         **dict.fromkeys(["PythonAPItests.test_abc", "PythonAPItests.test_exception_hierarchy"], "assertIsSubclass"),
-        "PythonAPItests.test_trunc": "math.trunc",
         **dict.fromkeys(["PythonAPItests.test_named_parameters"], "dynamic code cannot set a typed property (ctx.prec)"),
         **dict.fromkeys(["ContextWithStatement.test_nested_with_statements"], "del of a name"),
         "ContextInputValidation.test_invalid_context": "setattr()",
@@ -1097,14 +1075,7 @@ class Pieces:
         "TestDialectValidity.test_invalid_chars": "a class in a class",
         **dict.fromkeys([
             "TestSniffer.test_issue43625",
-            "TestSniffer.test_has_header_strings",
-            "TestSniffer.test_has_header",
-            "TestSniffer.test_has_header_regex_special_delimiter",
             "TestSniffer.test_has_header_checks_20_rows",
-            "TestSniffer.test_guess_quote_and_delimiter",
-            "TestSniffer.test_sniff",
-            "TestSniffer.test_delimiters",
-            "TestSniffer.test_doublequote",
         ], "a class body with more than definitions"),
         **dict.fromkeys([
             "TestLeaks.test_create_read",
@@ -1177,7 +1148,7 @@ class Pieces:
             "MersenneTwister_TestBasicOps.test_randint",
         ), "tests _random, getstate(), seed()'s version or __index__"),
         **dict.fromkeys((
-            "MersenneTwister_TestBasicOps.test_bug_31478", "MersenneTwister_TestBasicOps.test_bug_31482",
+            "MersenneTwister_TestBasicOps.test_bug_31482",
             "MersenneTwister_TestBasicOps.test_getrandbits_4G_bits", "MersenneTwister_TestBasicOps.test_randbytes_256M",
             "MersenneTwister_TestBasicOps.test_autoseed", "MersenneTwister_TestBasicOps.test_seedargs",
             "MersenneTwister_TestBasicOps.test_seed_no_mutate_bug_44018",
@@ -1261,7 +1232,7 @@ class Pieces:
             "*.test_pickling_subclass_datetime", "*.test_pickling_subclass_time", "TestLocalTimeDisambiguation.test_pickle_fold",
         ), "uses the pickle protocol"),
         **dict.fromkeys((
-            "TestTZInfo.test_issue23600", "TestTimeZone.test_cannot_subclass", "TestTimeDelta.test_issue31293", "TestDate.test_subclass_date",
+            "TestTimeZone.test_cannot_subclass", "TestTimeDelta.test_issue31293", "TestDate.test_subclass_date",
             "*.test_subclass_alternate_constructors", "*.test_strftime_with_bad_tzname_replace", "TestDateTime.test_subclass_datetime",
             "*.test_subclass_alternate_constructors_datetime", "*.test_subclass_now", "TestDateTime.test_subclass_date",
             "TestSubclassDateTime.test_subclass_datetime", "TestSubclassDateTime.test_subclass_date", "*.test_subclass_time", "TestTimeTZ.test_zones",
@@ -1278,8 +1249,7 @@ class Pieces:
             "TestLocalTimeDisambiguation.test_mixed_compare_gap", "TestLocalTimeDisambiguation.test_hash_aware",
         ), "a form of the test's own code Snakehead does not take"),
         **dict.fromkeys((
-            "TestTimeZone.test_constructor", "TestTimeZone.test_fromutc", "*.test_fromtimestamp_with_none_arg", "*.test_today", "*.test_astimezone",
-            "TestLocalTimeDisambiguation.test_constructors",
+            "TestTimeZone.test_constructor", "TestTimeZone.test_fromutc", "*.test_fromtimestamp_with_none_arg", "TestDateTime.test_today", "TestDateTimeTZ.test_today", "TestSubclassDateTime.test_today", "*.test_astimezone",
         ), "a call that is an error when compiling (a wrong type on purpose, or an argument left out here)"),
         **dict.fromkeys((
             "TestTimeZone.test_copy", "TestTimeZone.test_deepcopy", "TestDate.test_replace", "TestDateTime.test_replace",
@@ -1324,10 +1294,10 @@ class Pieces:
         **{f"QueryTestCase.test_{t}": "types.SimpleNamespace" for t in (
             "empty_simple_namespace", "small_simple_namespace", "simple_namespace", "simple_namespace_subclass")},
         **{f"QueryTestCase.test_{t}": "derives a class from a built-in type" for t in (
-            "container_repr_override_called", "basic_line_wrap", "integer", "set_reprs", "sort_unorderable_values", "width")},
+            "basic_line_wrap", "integer", "set_reprs", "sort_unorderable_values", "width")},
         "QueryTestCase.test_bytes_wrap": BYTES, "QueryTestCase.test_bytearray_wrap": BYTES,
-        "QueryTestCase.test_lazy_import": "starts CPython as a process", "QueryTestCase.test_same_as_repr": "a module as a value",
-        "QueryTestCase.test_stdout_is_None": "needs contextlib.redirect_stdout()", "QueryTestCase.test_init": "a call that is an error when compiling",
+        "QueryTestCase.test_lazy_import": "starts CPython as a process",
+        "QueryTestCase.test_stdout_is_None": "needs contextlib.redirect_stdout()",
     }),
     "shlex": Suite(["test_shlex.py"], changes=[(r"\bio\.StringIO\b", "unittest.StringIO"),
                                                 (r"(?ms)^if not getattr\(shlex.*(?=^if __name__)", "")], not_run={
@@ -1348,11 +1318,9 @@ class Pieces:
             "TestDecode.test_object_pairs_hook": COLLECTIONS,
             "TestDecode.test_invalid_input_type": "loads() takes a str: the TypeError is Snakehead's (expected str, got int)",
             "TestDecode.test_limit_int": "sets sys.set_int_max_str_digits()",
-            "TestDefault.test_bad_default": COLLECTIONS,
             "TestDump.test_encode_evil_dict": "derives a class from dict",
             **{f"TestEnum.test_{name}": "Enums of floats, and members whose values are computed" for name in ("floats", "weird_floats", "dict_keys", "dict_values", "list")},
             "TestFail.test_not_serializable": "takes a module as a value",
-            "TestRecursion.test_endless_recursion": "encodes a complex",
             "TestUnicode.test_bytes_decode": BYTES,
             "TestUnicode.test_object_pairs_hook_with_unicode": COLLECTIONS,
         }),
@@ -1453,9 +1421,6 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
         ).split()},
     },
     "pathlib.posix": {
-        **{f"PurePosixPathTest.test_{t}": "derives a class from a built-in type" for t in (
-            "str_subclass_common"
-        ).split()},
         **{f"PurePosixPathTest.test_{t}": "compares classes with `is`" for t in (
             "concrete_class"
         ).split()},
@@ -1489,9 +1454,6 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
         ).split()},
     },
     "pathlib.windows": {
-        **{f"PureWindowsPathTest.test_{t}": "derives a class from a built-in type" for t in (
-            "str_subclass_common str_subclass_windows"
-        ).split()},
         **{f"PureWindowsPathTest.test_{t}": "compares classes with `is`" for t in (
             "concrete_class"
         ).split()},
@@ -1566,23 +1528,14 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
         **{f"PathTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
             "glob_pathlike rglob_pathlike"
         ).split()},
-        **{f"PathWalkTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
-            "walk_bad_dir"
-        ).split()},
         **{f"PathTest.test_{t}": "dir_fd=, follow_symlinks= or onerror=" for t in (
             "chmod_follow_symlinks_true owner_no_follow_symlinks group_no_follow_symlinks"
         ).split()},
         **{f"PathTest.test_{t}": "Path.info" for t in (
             "info_exists_caching info_is_dir_caching info_is_file_caching info_is_symlink_caching glob_posix"
         ).split()},
-        **{f"PathTest.test_{t}": "a call that is an error when compiling" for t in (
-            "passing_kwargs_errors"
-        ).split()},
         **{f"PathTest.test_{t}": "needs urllib" for t in (
             "from_uri_pathname2url_posix"
-        ).split()},
-        **{f"PathTest.test_{t}": "derives a class from a built-in type" for t in (
-            "str_subclass_common"
         ).split()},
         **{f"PathTest.test_{t}": PICKLE for t in (
             "pickling_common unpicking_3_13"

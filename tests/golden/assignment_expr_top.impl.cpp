@@ -43,8 +43,7 @@ void snk_h_top()
     //         print("long", n)
     assignment_expr_top::n = py::stored_global<Int>(py::len(assignment_expr_top::data));
     Int bound_value5 = assignment_expr_top::n;
-            SNK_ROOTS(bound_value5, (Int) held_read7_6, (Int) bound_value7, (Int) tmp_2,
-                    (Int) use_2);
+            SNK_ROOTS((Int) held_read7_6, (Int) bound_value7, (Int) tmp_2, (Int) use_2);
     if (bound_value5 > 2) {
         py::print("long", assignment_expr_top::n);  SNK_CHECK_GC(6);
     }

@@ -96,27 +96,35 @@ void clean()
     ::snk::os::walk* walk_1 = py::make<::snk::os::walk>(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             std_glob::ROOT}, false, nullptr, false);
-            SNK_ROOTS(item27_8, walk_1, (py::shadow::ErasedWide) held, (str) f, (str) d);
+            SNK_ROOTS(item27_8, walk_1, (py::shadow::ErasedWide) held,
+                    (py::shadow::ErasedWide) held_2, (str) f, (py::shadow::ErasedWide) held_3,
+                    (str) d);
     while (walk_1->snk_h_next(item27_8)) {  SNK_KEEP(item27_8); SNK_GC_POLL(27);
         auto held = item27_8;  SNK_KEEP(held);
         auto& [top, dirs, files] = held;
-        for (str f : files) {  SNK_KEEP(f); SNK_GC_POLL(28);
-            ::snk::os::remove(std::variant<::snk::snakehead_files::PathLike*, str>{
-                    std::in_place_index<1>,
-                    ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*, str>{
-                    std::in_place_index<1>, top},
-                    tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
-                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-                    f}})});  SNK_CHECK(29);
+        {
+            auto&& held_2 = files;  SNK_KEEP(held_2);
+            for (str f : held_2) {  SNK_KEEP(f); SNK_GC_POLL(28);
+                ::snk::os::remove(std::variant<::snk::snakehead_files::PathLike*, str>{
+                        std::in_place_index<1>,
+                        ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*, str>{
+                        std::in_place_index<1>, top},
+                        tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
+                        std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                        f}})});  SNK_CHECK(29);
+            }
         }
-        for (str d : dirs) {  SNK_KEEP(d); SNK_GC_POLL(30);
-            ::snk::os::rmdir(std::variant<::snk::snakehead_files::PathLike*, str>{
-                    std::in_place_index<1>,
-                    ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*, str>{
-                    std::in_place_index<1>, top},
-                    tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
-                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-                    d}})});  SNK_CHECK(31);
+        {
+            auto&& held_3 = dirs;  SNK_KEEP(held_3);
+            for (str d : held_3) {  SNK_KEEP(d); SNK_GC_POLL(30);
+                ::snk::os::rmdir(std::variant<::snk::snakehead_files::PathLike*, str>{
+                        std::in_place_index<1>,
+                        ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*, str>{
+                        std::in_place_index<1>, top},
+                        tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
+                        std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                        d}})});  SNK_CHECK(31);
+            }
         }
     }
             SNK_DROP(item27_8, walk_1); SNK_CHECK(27);
@@ -137,18 +145,17 @@ void main()
     SNK_DEF("main", 36, void);
 
     str pat;
-            SNK_ROOTS(pat, (py::shadow::ErasedWide) held, (str) pat_item_1, (str) snk_u,
-                    (list<str>) comp, (py::shadow::ErasedWide) held_2, (str) n,
-                    (list<str>) filter_1, (list<str>) filterfalse_1,
-                    (py::shadow::ErasedWide) held_3, (str) name, (py::shadow::ErasedWide) held_4,
-                    (str) pattern, (py::shadow::ErasedWide) held_5,
+            SNK_ROOTS(pat, (py::shadow::ErasedWide) held, (str) snk_u, (list<str>) comp,
+                    (py::shadow::ErasedWide) held_2, (str) n, (list<str>) filter_1,
+                    (list<str>) filterfalse_1, (py::shadow::ErasedWide) held_3, (str) name,
+                    (py::shadow::ErasedWide) held_4, (str) pattern, (py::shadow::ErasedWide) held_5,
                     (std::variant<::snk::snakehead_files::PathLike*, str>) a,
-                    (py::shadow::ErasedWide) held_6, (str) pat_item_2, (str) translate_1,
-                    (str) translate_2, (str) translate_3, (str) translate_4, (str) escape_2,
-                    (Iterator<str>*) it, (str) tmp_1);
+                    (py::shadow::ErasedWide) held_6, (str) translate_1, (str) translate_2,
+                    (str) translate_3, (str) translate_4, (str) escape_2, (Iterator<str>*) it,
+                    (str) tmp_1);
     {
         auto&& held = std_glob::PATTERNS;  SNK_KEEP(held);
-        for (str pat_item_1 : held) {  SNK_KEEP(pat_item_1); SNK_GC();
+        for (str pat_item_1 : held) {  SNK_GC_WITH(pat_item_1);
             pat = pat_item_1;  SNK_KEEP(pat); SNK_POLL(37);
             // L38: print(repr(pat), [n for n in NAMES if fnmatch.fnmatchcase(n, pat)])
             str snk_u = py::repr(pat);  SNK_KEEP(snk_u);
@@ -269,7 +276,7 @@ void main()
             };
             return py::of_rows<list<str>>(snk_rows_);
         }();  SNK_KEEP(held_6);
-        for (str pat_item_2 : held_6) {  SNK_KEEP(pat_item_2); SNK_GC();
+        for (str pat_item_2 : held_6) {  SNK_GC_WITH(pat_item_2);
             pat = pat_item_2;  SNK_KEEP(pat); SNK_POLL(52);
             // L53: print(fnmatch.translate(pat), glob.translate(pat, seps="/"), glob.translate(pat,
             //         recursive=True, seps="/\\"),

@@ -83,8 +83,8 @@ SNK_SMALL Q* Q::snk_u_ZuZuiadd_Zu(Any o)
     SNK_FRAME(Q*);
     SNK_ENTER();
     const py::call_level level_;
-    Any aug_item19_8 = this->items;  SNK_ROOTS(this, (Any) aug_item19_8);
-    aug_item19_8 = py::dyn::iadd(aug_item19_8, o);  SNK_KEEP(aug_item19_8); SNK_CHECK_GC(19);
+    Any aug_item19_8 = this->items;  SNK_ROOTS(this);
+    aug_item19_8 = py::dyn::iadd(aug_item19_8, o);  SNK_CHECK(19); SNK_GC_WITH(aug_item19_8);
     this->items = py::stored<Any>(this, aug_item19_8);
     return this;
 }
@@ -324,8 +324,8 @@ void main()
                     (Any) held74_2, (Any) tmp_62, (Any) held74_3, (Any) tmp_63, (Any) held74_4,
                     (Any) tmp_64, (Any) tmp_65, (Any) tmp_66, (Any) held74_5, (Any) tmp_67,
                     (py::shadow::ErasedWide) held_4, (Any) tmp_68, (Any) tmp_69,
-                    (py::shadow::ErasedWide) held_5, (Any) counted76_21, (Any) unpacked76_2,
-                    (Int) i, (py::shadow::ErasedWide) held_6));
+                    (py::shadow::ErasedWide) held_5, (Any) unpacked76_2, (Int) i,
+                    (py::shadow::ErasedWide) held_6));
     auto held =
             py::dyn::as_pair(py::dyn::unpacked(
             py::box(list<Any>{py::box(&P::descriptor), py::box(&Q::descriptor)}), 2));
@@ -646,7 +646,7 @@ void main()
             SNK_KEEP(tmp_69); SNK_CHECK_GC(76);
     {
         auto&& held_5 = list<Any>{tmp_68, tmp_69};  SNK_KEEP(held_5);
-        for (Any counted76_21 : held_5) {  SNK_KEEP(counted76_21); SNK_GC_POLL(76);
+        for (Any counted76_21 : held_5) {  SNK_GC_WITH(counted76_21); SNK_POLL(76);
             Int unpacked76 = py::small(count76_21);
             Any unpacked76_2 = counted76_21;  SNK_KEEP(unpacked76_2);
             Int i = unpacked76;  SNK_KEEP(i);
@@ -723,7 +723,6 @@ void Q::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->k);
     py::trace(t, this->items);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType Q::gc_type{sizeof(Q), &py::trace_object<Q>, nullptr, false, 0, &Q::descriptor};
@@ -834,8 +833,7 @@ static const py::dyn::DataField snk_dyn_Q_data_[] = {
     {"items", 9},
 };
 static const py::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, snk_dyn_Q_fields_, 2,
-        snk_dyn_Q_methods_, 4, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Q*>(o)->dyn_attrs_; }, snk_dyn_Q_init_, 2,
+        snk_dyn_Q_methods_, 4, nullptr, 0, nullptr, snk_dyn_Q_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const py::Unrooted unrooted_;
         const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(list<Any>::to_fill()))

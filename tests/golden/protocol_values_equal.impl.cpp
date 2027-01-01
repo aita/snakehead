@@ -26,15 +26,15 @@ SNK_SMALL Int K::get()
 }
 
 // L17: def __init__(self, n: int) -> None:
-SNK_SMALL void V::init_(Int n)
+SNK_SMALL void V::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L20: def get(self) -> int:
 SNK_SMALL Int V::get()
 {
-    return this->n;
+    return py::small(this->n);
 }
 
 // L23: def __eq__(self, other: object) -> bool:
@@ -46,7 +46,7 @@ bool V::eq_(V* other)
 // L26: def __hash__(self) -> int:
 Int V::hash_()
 {
-    return this->n;
+    return py::small(this->n);
 }
 
 // L31: def __eq__(self, other: object) -> bool:

@@ -69,11 +69,10 @@ SNK_SMALL str Sheets::get(str k)
 
 Int key_closure_0::operator()(Int x)
 {
-    SNK_DEF("key", 23, Int);
+    SNK_DEF_LEAF("key", 23, Int);
 
-    const py::call_level level_;
-    if (py::len(xs) < 6) {  SNK_ROOTS(x);
-        py::dyn::own_list(xs);  SNK_CHECK_GC(25);
+    if (py::len(xs) < 6) {  SNK_ROOTS_IN(py::ctx(), x);
+        py::dyn::own_list(xs);  SNK_CHECK(25);
         xs.append(100);
     }
     return -x;
@@ -196,7 +195,6 @@ void Sheets::trace_fields(py::Tracer& t) const
     py::trace(t, this->parts);
     py::trace(t, this->names);
     py::trace(t, this->cache);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Sheets, "Sheets", "__main__");
@@ -253,9 +251,7 @@ static const py::dyn::Method snk_dyn_Sheets_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Sheets_init_[] = {{"parts", 0, false}, {"early", 0, true}};
 static const py::dyn::ClassTable snk_dyn_Sheets_{&Sheets::descriptor, snk_dyn_Sheets_fields_, 3,
-        snk_dyn_Sheets_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Sheets*>(o)->dyn_attrs_; },
-        snk_dyn_Sheets_init_, 2,
+        snk_dyn_Sheets_methods_, 2, nullptr, 0, nullptr, snk_dyn_Sheets_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_dict_by<str, str>(a[0], "dict[str, str]",
         py::dyn::Given::Keep, [](const Any& x) -> str { return py::dyn::to_str(x); },

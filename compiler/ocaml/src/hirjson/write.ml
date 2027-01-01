@@ -243,10 +243,10 @@ and enum_row w { ename; eloc; members; edoc; ekind; emod; emethods; ealiases; es
 and cls w c : json = entry w w.classes cls_row c
 
 and cls_row w
-    { cname; cloc; cbuiltin; chost; base; dataclass; frozen; value; fields; methods; fields_done; decorators; doc; printed;
+    ({ cname; cloc; cbuiltin; chost; base; dataclass; frozen; value; fields; methods; fields_done; decorators; doc; printed;
       compared; host_export; cmod; two_phase; init_skipped; skips_base_init; maybe_unset; tparams; targs; origin; deq; dorder;
       dhash; drepr; dfields; classvars; subclasses; dinit; dnoinit; ordered; hashed; ckind; dslots; dstr; dstr_used; dfmt;
-      dfmt_used; cself; selfty; moved; finals } : json =
+      dfmt_used; cself; selfty; moved; finals; mark = _ } as c) : json =
   let kind = match ckind with
     | CKPlain -> node "plain" []
     | CKNamedTuple -> node "named_tuple" []
@@ -269,7 +269,9 @@ and cls_row w
            ("is_self", bool cself); ("self_type", opt (cls w) selfty);
            ("class_values", list (fun (n, v) -> obj [ ("name", str n); ("variable", str v) ]) moved); ("final_names", list str finals);
            ("object_values", list str (List.filter_map (fun (f : field) ->
-                if Hashtbl.mem instance_attributes (cmod, cname, f.fname) then Some f.fname else None) fields)) ]
+                if Hashtbl.mem instance_attributes (cmod, cname, f.fname) then Some f.fname else None) fields));
+           ("only_its_attributes", bool (Hashtbl.mem Semantic.Extras.without (cmod, cname)));
+           ("enum_members", list (fun (n, of_) -> obj [ ("name", str n); ("member", str of_) ]) (Option.value (Semantic.Dynamic.enum_members c) ~default:[])) ]
 
 and field w f : json = entry w w.fields field_row f
 
@@ -328,7 +330,7 @@ and func w f : json = entry w w.functions func_row f
 
 and func_row w
     ({ name; fsig; body; floc_; fdoc; fast; generator; raises; fails; extern = host; noalloc; noraise; unsafe = why; captures;
-      captures_self; fmod; fcname; mono } as self) : json =
+      captures_self; fmod; fcname; mono; keyed = _ } as self) : json =
   obj ([ ("name", str name); ("module", str fmod); ("cpp_name", opt str fcname); ("loc", loc floc_) ] @ signature w (fun () -> Semantic.Given.func_lents self) fsig
           @ [ ("yields", opt (ty w) generator); ("doc", opt str fdoc) ] @ definition fast
           @ [ ("traceback_name", opt str (Syntax.Ctxmgr.source_name ?file:(Hashtbl.find_opt mod_files fmod) name floc_.line));
@@ -567,6 +569,7 @@ let module_ w
     | HostModule n -> node "module" [ ("name", str n) ] in
   obj [ ("name", str mod_name); ("python_name", opt str (Hashtbl.find_opt mod_pynames mod_name)); ("file", str file);
            ("path", opt str (Hashtbl.find_opt mod_files mod_name));
+           ("mode", str (Syntax.Dialect.name (Semantic.Types.dialect_of mod_name)));
            ("dynamic", bool (Hashtbl.mem Semantic.Types.dynamic_mods mod_name)); ("doc", opt str doc); ("imports", list str imports);
            ("host_imports", list host host_imports); ("private_names", list str private_names); ("items", list item items);
            ("main", opt (func w) main); ("init", opt (func w) (Hashtbl.find_opt Semantic.Context.mod_inits mod_name));

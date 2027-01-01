@@ -1,0 +1,5 @@
+# The load entities and its host.
+
+[host]
+enters = true
+main = "entities_run.cpp"

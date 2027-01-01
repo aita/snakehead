@@ -242,7 +242,7 @@ bytes DecompressReader::read(Int size)
     list<bytes> value_1 = py::unset<list<bytes>>();
             SNK_ROOTS(this, size, have, (list<bytes>) parts);
     if (have != 0) {
-        bytes _next_1 = _next(have);  SNK_GC_WITH(_next_1);
+        bytes _next_1 = _next(have);  SNK_GC_WITH(value_1, _next_1);
         value_1 = list<bytes>{_next_1};
     } else {
         value_1 = list<bytes>::to_fill();
@@ -301,12 +301,12 @@ bytes DecompressReader::readline(Int limit)
     SNK_LIB_FRAME(bytes);
 
     list<bytes> parts = list<bytes>::to_fill();
-    Int left = limit;  SNK_ROOTS_IN(py::ctx(), this, limit, parts, left, (Int) stop, (bytes) part);
+    Int left = limit;  SNK_ROOTS_IN(py::ctx(), this, limit, parts, left, (bytes) part);
     while (true) {
         std::int64_t end = this->_data.find(py::bytes_literal<"\012">(), this->_at).value() + 1;
-        Int stop = end > 0 ? py::small(end) : py::len(this->_data);  SNK_KEEP(stop);
+        Int stop = end > 0 ? py::small(end) : py::len(this->_data);
         if (limit >= 0) {
-            stop = py::min_of<Int>(stop, this->_at + left);  SNK_KEEP(stop);
+            stop = py::min_of<Int>(stop, this->_at + left);
         }
         bytes part = this->_data.slice(this->_at, stop);  SNK_KEEP(part);
         this->_at = py::stored<Int>(this, stop);

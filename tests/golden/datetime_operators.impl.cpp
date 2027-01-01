@@ -33,10 +33,10 @@ bool lambda_closure_0::operator()(::snk::datetime::snk_h_type_date* left,
 
 bool lambda_closure_1::operator()(::snk::datetime::datetime* left, ::snk::datetime::datetime* right)
 {
-    SNK_DEF("<lambda>", 34, bool);  SNK_ROOTS(left);
+    SNK_DEF("<lambda>", 34, bool);
 
     // L34: min(t, t - H)
-    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_DROP(left); SNK_CHECK_GC(34);
+    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK_GC(34);
     return _lt_1;
 }
 
@@ -109,8 +109,6 @@ void snk_h_top()
                     (::snk::datetime::timedelta*) print_arg2_4,
                     (::snk::datetime::timedelta*) print_arg3_4,
                     (list<::snk::datetime::timedelta*>) part_sum_items,
-                    (::snk::datetime::timedelta*) part_sum_of,
-                    (::snk::datetime::timedelta*) part_sum_item,
                     (::snk::datetime::timedelta*) print_arg4_3, (str) print_text0,
                     (::snk::datetime::snk_h_type_date*) print_arg0_5,
                     (::snk::datetime::datetime*) print_arg1_5,
@@ -324,14 +322,13 @@ void snk_h_top()
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0});
-            SNK_KEEP(part_sum_of); SNK_CHECK_GC(8);
+            SNK_CHECK(8); SNK_GC_WITH(part_sum_of);
     for (::snk::datetime::timedelta* part_sum_item : part_sum_items) {
-                SNK_KEEP(part_sum_item); SNK_GC_POLL(8);
-        part_sum_of = part_sum_of->operator+(part_sum_item);  SNK_KEEP(part_sum_of); SNK_CHECK(8);
+                SNK_GC_WITH(part_sum_of, part_sum_item); SNK_POLL(8);
+        part_sum_of = part_sum_of->operator+(part_sum_item);  SNK_CHECK(8);
     }
             SNK_DROP(part_sum_items);
-    ::snk::datetime::timedelta* print_arg4_3 = part_sum_of;
-            SNK_KEEP(print_arg4_3); SNK_DROP(part_sum_of);
+    ::snk::datetime::timedelta* print_arg4_3 = part_sum_of;  SNK_KEEP(print_arg4_3);
     // L8: print(divmod(H, timedelta(minutes=7)), abs(-H), +H, -H, sum([H, H], timedelta()))
     str value_1 = py::format(print_arg0_4);
             SNK_DROP(print_arg0_4); SNK_CHECK(8); SNK_GC_WITH(value_1);

@@ -75,7 +75,7 @@ SNK_SMALL Int _decorated_square(Int x, str name)
 namespace snk::cachelib {
 
 // L7: e def square(x: int, name: str = "n") -> int:
-Int snk_h_cached_square(Int how, Int x, str name)
+Int snk_h_cached_square(std::int64_t how, Int x, str name)
 {
     SNK_LIB_FRAME(Int);
 
@@ -102,12 +102,13 @@ Int snk_h_cached_square(Int how, Int x, str name)
 }
 
 // L7: def square(x: int, name: str = "n") -> int:
-Int snk_h_value_square(Int x, str name)
+Int snk_h_value_square(std::int64_t x, str name)
 {
-    SNK_LIB_FRAME(Int);
+    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), name);
 
     // L7: cache
-    Int cached_square_1 = cachelib::snk_h_cached_square(3, x, name);  SNK_CHECK(7);
+
+    Int cached_square_1 = cachelib::snk_h_cached_square(3, py::small(x), name);  SNK_CHECK(7);
     return cached_square_1;
 }
 
@@ -147,7 +148,7 @@ SNK_SMALL Int snk_u_Zudecorated_Zuprivate(Int x)
 namespace snk::cachelib {
 
 // L13: cache(maxsize=1) def _private(x: int) -> int:
-Int snk_h_cached_Zuprivate(Int how, Int x)
+Int snk_h_cached_Zuprivate(std::int64_t how, Int x)
 {
     SNK_LIB_FRAME(Int);
 
@@ -184,12 +185,12 @@ Int snk_h_cached_Zuprivate(Int how, Int x)
 }
 
 // L13: ache(maxsize=1) def _private(x: int) -> int:
-Int snk_h_value_Zuprivate(Int x)
+Int snk_h_value_Zuprivate(std::int64_t x)
 {
     SNK_LIB_FRAME(Int);
 
     // L13: lru_cache(maxsize=1)
-    Int cached_Zuprivate_1 = cachelib::snk_h_cached_Zuprivate(2, x);  SNK_CHECK(13);
+    Int cached_Zuprivate_1 = cachelib::snk_h_cached_Zuprivate(2, py::small(x));  SNK_CHECK(13);
     return cached_Zuprivate_1;
 }
 
@@ -198,12 +199,12 @@ Int snk_h_value_Zuprivate(Int x)
 namespace snk::cachelib {
 
 // L13: che(maxsize=1) def _private(x: int) -> int:
-SNK_SMALL Int _private(Int x)
+SNK_SMALL Int _private(std::int64_t x)
 {
     SNK_DEF("_private", 13, Int);
 
     // L13: lru_cache(maxsize=1)
-    Int cached_Zuprivate_1 = cachelib::snk_h_cached_Zuprivate(2, x);  SNK_CHECK(13);
+    Int cached_Zuprivate_1 = cachelib::snk_h_cached_Zuprivate(2, py::small(x));  SNK_CHECK(13);
     return cached_Zuprivate_1;
 }
 
@@ -230,7 +231,7 @@ void snk_h_clear_Zuprivate()
 }
 
 // L27: e def area(self, k: int = 1) -> int:
-Int snk_h_cached_ShapeZd_area(Int how, const Shape& self, Int k)
+Int snk_h_cached_ShapeZd_area(std::int64_t how, const Shape& self, Int k)
 {
     SNK_LIB_FRAME(Int);
 
@@ -260,12 +261,14 @@ Int snk_h_cached_ShapeZd_area(Int how, const Shape& self, Int k)
 }
 
 // L27: def area(self, k: int = 1) -> int:
-Int snk_h_value_ShapeZd_area(const Shape& self, Int k)
+Int snk_h_value_ShapeZd_area(const Shape& self, std::int64_t k)
 {
-    SNK_LIB_FRAME(Int);
+    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), self);
 
     // L27: cache
-    Int cached_ShapeZd_area_1 = cachelib::snk_h_cached_ShapeZd_area(3, self, k);  SNK_CHECK(27);
+
+    Int cached_ShapeZd_area_1 = cachelib::snk_h_cached_ShapeZd_area(3, self, py::small(k));
+            SNK_CHECK(27);
     return cached_ShapeZd_area_1;
 }
 

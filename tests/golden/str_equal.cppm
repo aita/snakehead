@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -46,7 +47,7 @@ SNK_SMALL list<bool> three(std::variant<Int, str, std::monostate> x, str y);
 SNK_SMALL list<bool> optionals(Optional<str> x, Optional<str> y);
 
 // L26: def text(n: int) -> str:
-SNK_SMALL str text(Int n);
+SNK_SMALL str text(std::int64_t n);
 
 // L31: def literal(s: str) -> list[bool]:
 SNK_SMALL list<bool> literal(str s);

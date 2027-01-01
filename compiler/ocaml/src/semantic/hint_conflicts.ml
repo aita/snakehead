@@ -77,6 +77,11 @@ let receivers (o : expr) =
   let found = List.filter_map (fun (m, n) -> List.find_opt (fun (c : cls) -> c.cmod = m && c.cname = n && c.tparams = []) !all_classes) ks in
   if List.compare_lengths found ks = 0 then found else []   (* (all that it can be, or nothing is said) *)
 
+(* The hint of `x: int = 1` in the body of the class, or of one above, where the program stores x *)
+let rec class_value (c : cls) name = match Hashtbl.find_opt Class_consts.stored_hinted (c.cname, name) with
+  | Some t -> t
+  | None -> Option.bind c.base (fun b -> class_value b name)
+
 let by_name op (args : expr list) =
   match String.index_opt op ':', args with
   | Some i, o :: xs when !cur_mod <> "" -> (
@@ -94,7 +99,9 @@ let by_name op (args : expr list) =
     | "setattr", [ x ] ->
       (* (a setter, or the class's __setattr__, takes the value itself) *)
       let plain (c : cls) = find_method c name = None && find_method c "__setattr__" = None in
-      let field (c : cls) = Option.bind (if plain c then find_field c name else None) (fun (f : field) -> if Types.hinted_field c f then Some f.fty else None) in
+      let field (c : cls) = match (if plain c then find_field c name else None) with
+        | Some f -> if Types.hinted_field c f then Some f.fty else None
+        | None -> if plain c then class_value c name else None in
       (match List.map field (receivers o) with
        | Some t :: _ as ts when List.for_all (function Some t -> Flow.misfits !cur_mod (bare x).loc t <> None | None -> false) ts -> refuse (bare x) t
        | _ -> ())
@@ -121,6 +128,15 @@ let stmt ~ret (s : stmt) =
   List.iter (iter_expr expr) (stmt_exprs s);
   match s.s with
   | Assign (v, x) when Types.hinted_var v -> into v.vty x
+  | Assign (v, x) when v.vglobal <> None && Hashtbl.length Class_consts.stored_hinted > 0 && (bare x).ty <> TNone ->
+    (match Syntax.Made.parts v.vname with
+     | Some (k, [ c; n ]) when k = Syntax.Made.class_attr ->
+       Option.iter (fun t -> match (t, (bare x).ty) with
+           | TInt, TBool | TFloat, (TInt | TBool) -> ()
+           | (TInt | TFloat | TBool | TStr), ((TInt | TFloat | TBool | TStr) as got) ->
+             if not (equal_ty got t) then Syntax.Diag.error x.loc "expected %s, got %s" (ty_name t) (ty_name got)
+           | _ -> refuse (bare x) t) (Option.join (Hashtbl.find_opt Class_consts.stored_hinted (c, n)))
+     | _ -> ())
   | SetField (_, c, f, x) when Types.hinted_field c f -> into f.fty x
   | Return (Some x) -> Option.iter (fun t -> into t x) ret
   | _ -> ()

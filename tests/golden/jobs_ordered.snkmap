@@ -9,36 +9,36 @@ file jobs_ordered.impl.cpp jobs_ordered.py
 34 12 self.n = n
 f 30 35 10 __init__
 38 15 def count(name: str, n: int) -> list[int]:
-44 16 print(name, "starts", end="; ")
-45 17 out: list[int] = []
-49 18 for i in range(n):
-62 19 print(i, end=" " if i < n - 1 else "\n")
-63 20 out.append(i * i)
-70 19 print(i, end=" " if i < n - 1 else "\n")
-71 20 out.append(i * i)
-75 21 return out
-f 39 76 15 count
-79 24 def check(n: int) -> int:
-83 25 print("check", n)
-84 26 if n % 2 == 1:
-86 27 raise Odd(n)
-89 28 return n // 2
-f 80 90 24 check
-93 31 def main() -> None:
-102 32 ex = InterpreterPoolExecutor()
-103 33 print("main", end=": ")
-104 34 a = ex.submit(count, "a", 3)
-107 35 print("submitted a", a.done())
-108 36 bs = [ex.submit(count, f"b{k}", k + 1) for k in range(3)]
-117 37 cs = [ex.submit(check, n) for n in [4, 7, 10]]
-129 38 print("all submitted")
-130 39 for c in reversed(cs):
-138 40 try:
-140 41 print("half", c.result())
-l 139 142
-143 43 print("odd", err.n)
-l 143 144
-147 44 for b in bs:
-149 45 print(sum(b.result()))
-154 46 print(a.result())
-f 94 156 31 main
+43 16 print(name, "starts", end="; ")
+44 17 out: list[int] = []
+48 18 for i in range(n):
+60 19 print(i, end=" " if i < n - 1 else "\n")
+61 20 out.append(i * i)
+68 19 print(i, end=" " if i < n - 1 else "\n")
+69 20 out.append(i * i)
+73 21 return out
+f 39 74 15 count
+77 24 def check(n: int) -> int:
+81 25 print("check", n)
+82 26 if n % 2 == 1:
+84 27 raise Odd(n)
+87 28 return n // 2
+f 78 88 24 check
+91 31 def main() -> None:
+100 32 ex = InterpreterPoolExecutor()
+101 33 print("main", end=": ")
+102 34 a = ex.submit(count, "a", 3)
+105 35 print("submitted a", a.done())
+106 36 bs = [ex.submit(count, f"b{k}", k + 1) for k in range(3)]
+115 37 cs = [ex.submit(check, n) for n in [4, 7, 10]]
+127 38 print("all submitted")
+128 39 for c in reversed(cs):
+136 40 try:
+138 41 print("half", c.result())
+l 137 140
+141 43 print("odd", err.n)
+l 141 142
+145 44 for b in bs:
+147 45 print(sum(b.result()))
+152 46 print(a.result())
+f 92 154 31 main

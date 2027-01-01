@@ -66,7 +66,7 @@ str V::repr_() const
 }
 
 // L27: def color(k: int) -> Color | Any:
-SNK_SMALL Optional<Color> color(Int k)
+SNK_SMALL Optional<Color> color(std::int64_t k)
 {
     SNK_DEF("color", 27, Optional<Color>);
 
@@ -74,15 +74,15 @@ SNK_SMALL Optional<Color> color(Int k)
 }
 
 // L31: def val(k: int) -> V | Any:
-SNK_SMALL Optional<V> val(Int k)
+SNK_SMALL Optional<V> val(std::int64_t k)
 {
     SNK_DEF("val", 31, Optional<V>);
 
-    return k != 0 ? Optional<V>{py::some, V{k, 1.5}} : Optional<V>{py::nothing};
+    return k != 0 ? Optional<V>{py::some, V{py::small(k), 1.5}} : Optional<V>{py::nothing};
 }
 
 // L35: def pair(k: int) -> tuple[int, str] | Any:
-SNK_SMALL Optional<std::pair<Int, str>> pair(Int k)
+SNK_SMALL Optional<std::pair<Int, str>> pair(std::int64_t k)
 {
     SNK_DEF("pair", 35, Optional<std::pair<Int, str>>);
 
@@ -91,7 +91,7 @@ SNK_SMALL Optional<std::pair<Int, str>> pair(Int k)
 }
 
 // L39: def fl(k: int) -> float | Any:
-SNK_SMALL Optional<double> fl(Int k)
+SNK_SMALL Optional<double> fl(std::int64_t k)
 {
     SNK_DEF("fl", 39, Optional<double>);
 
@@ -99,7 +99,7 @@ SNK_SMALL Optional<double> fl(Int k)
 }
 
 // L43: def boolean(k: int) -> bool | Any:
-SNK_SMALL Optional<bool> boolean(Int k)
+SNK_SMALL Optional<bool> boolean(std::int64_t k)
 {
     SNK_DEF("boolean", 43, Optional<bool>);
 
@@ -108,13 +108,13 @@ SNK_SMALL Optional<bool> boolean(Int k)
 
 Int lambda_closure_0::operator()(Int x)
 {
-    return x + k;
+    return x + py::small(k);
 }
 
 // L47: def fn(k: int) -> Callable[[int], int] | Any:
-py::fn<Int(Int)> fn(Int k)
+py::fn<Int(Int)> fn(std::int64_t k)
 {
-    SNK_DEF("fn", 47, py::fn<Int(Int)>);  SNK_ROOTS(k);
+    SNK_DEF("fn", 47, py::fn<Int(Int)>);
 
     return k != 0 ? py::fn<Int(Int)>(lambda_closure_0{k}) : nullptr;
 }
@@ -128,11 +128,11 @@ SNK_SMALL Optional<str> text(Int k)
 }
 
 // L55: def kind(k: int) -> str:
-SNK_SMALL str kind(Int k)
+SNK_SMALL str kind(std::int64_t k)
 {
     SNK_DEF("kind", 55, str);
 
-    Optional<str> subject = maybe_none_kinds::text(k);  SNK_CHECK(56);
+    Optional<str> subject = maybe_none_kinds::text(py::small(k));  SNK_CHECK(56);
     if (subject == none) {
         return "none";
     } else {
@@ -143,9 +143,9 @@ SNK_SMALL str kind(Int k)
 }
 
 // L64: def many(*xs: str | Any) -> int:
-Int many(tuple_of<Optional<str>> xs)
+std::int64_t many(tuple_of<Optional<str>> xs)
 {
-    SNK_DEF("many", 64, Int);
+    SNK_DEF("many", 64, std::int64_t);
 
     // L65: return sum(1 for x in xs if x is None)
     std::int64_t sum_of_comp = 0;
@@ -154,7 +154,7 @@ Int many(tuple_of<Optional<str>> xs)
             sum_of_comp += 1;
         }
     }
-    return py::small(sum_of_comp);
+    return sum_of_comp;
 }
 
 // L68: def kwargs(a: str | Any = None, b: int | Any = 3) -> str:
@@ -193,20 +193,20 @@ Optional<str> lambda_closure_2::operator()(Int q)
 }
 
 // L72: def run(k: int) -> None:
-void run(Int k)
+void run(std::int64_t k)
 {
     SNK_DEF("run", 72, void);
 
     py::stack<py::fn_object<py::fn<str()>, inner_closure_1>> inner_frame;
-            SNK_ROOTS(k, (py::stack<py::fn_object<py::fn<str()>, inner_closure_1>>) inner_frame,
+            SNK_ROOTS((py::stack<py::fn_object<py::fn<str()>, inner_closure_1>>) inner_frame,
                     (Optional<Color>) color_1, (Optional<Color>) color_3, (Optional<Color>) color_4,
                     (str) snk_u_1, (Optional<Color>) color_5, (Optional<V>) val_1, (Int) snk_u_2,
                     (Optional<V>) val_3, (Optional<std::pair<Int, str>>) pair_1,
                     (py::shadow::ErasedWide) held, (Optional<std::pair<Int, str>>) pair_2,
                     (py::Cell<Optional<str>>*) t, (Optional<double>) fl_1, (Optional<double>) fl_2,
                     (Optional<double>) fl_3, (py::fn<Int(Int)>) f, (str) result_1, (str) kind_1,
-                    (Int) many_1, (str) kwargs_1, (str) kwargs_2, (P*) print_arg0,
-                    (str) part_chosen, (list<str>) print_arg2, (py::fn<Optional<str>(Int)>) g,
+                    (str) kwargs_1, (str) kwargs_2, (P*) print_arg0, (str) part_chosen,
+                    (list<str>) print_arg2, (py::fn<Optional<str>(Int)>) g,
                     (Optional<str>) result_2, (list<Optional<str>>) comp, (list<Optional<str>>) xs,
                     (Optional<str>) value_1, (str) snk_u_5, (std::pair<Optional<str>, Int>) tup,
                     (set<Optional<str>>) s, (list<Optional<str>>) q, (Optional<str>) item);
@@ -307,7 +307,7 @@ void run(Int k)
         py::print("true");  SNK_GC();
     }
     // L98: t = text(k)
-    Optional<str> text_1 = maybe_none_kinds::text(k);  SNK_CHECK(98);
+    Optional<str> text_1 = maybe_none_kinds::text(py::small(k));  SNK_CHECK(98);
     t->value = py::stored<Optional<str>>(t, text_1);  SNK_CHECK(98); SNK_KEEP(inner_frame);
 
     py::fn<str()> inner = py::in_frame(inner_frame.make(inner_closure_1{t}));
@@ -315,9 +315,9 @@ void run(Int k)
     // L103: print(inner(), kind(k), many(t, "a", t), kwargs(), kwargs(t, None), kwargs(b=k))
     str result_1 = inner();  SNK_KEEP(result_1); SNK_CHECK_GC(103);
     str kind_1 = maybe_none_kinds::kind(k);  SNK_KEEP(kind_1); SNK_CHECK(103);
-    Int many_1 = maybe_none_kinds::many(
+    std::int64_t many_1 = maybe_none_kinds::many(
             tuple_of<Optional<str>>{t->value, Optional<str>{py::some, "a"}, t->value});
-            SNK_KEEP(many_1); SNK_CHECK(103);
+            SNK_CHECK(103);
     str kwargs_1 = maybe_none_kinds::kwargs(Optional<str>{py::nothing}, Optional<Int>{py::some, 3});
             SNK_KEEP(kwargs_1); SNK_CHECK(103);
     str kwargs_2 = maybe_none_kinds::kwargs(t->value, Optional<Int>{py::nothing});
@@ -338,7 +338,7 @@ void run(Int k)
             SNK_DROP(print_arg0, print_arg2); SNK_CHECK_GC(104);
     py::fn<Optional<str>(Int)> g = lambda_closure_2{};  SNK_KEEP(g);
     // L106: print(g(k), [y for y in map(text, [0, 1, k])])
-    Optional<str> result_2 = g(k);  SNK_KEEP(result_2); SNK_DROP(g); SNK_CHECK_GC(106);
+    Optional<str> result_2 = g(Int(k));  SNK_KEEP(result_2); SNK_DROP(g); SNK_CHECK_GC(106);
     list<Optional<str>> comp = list<Optional<str>>::to_fill();  SNK_KEEP(comp);
     list<Int> from2_y{0, 1, k};
     for (Int now1_y : from2_y) {  SNK_GC_WITH(from2_y, now1_y); SNK_POLL(106);
@@ -376,7 +376,7 @@ void run(Int k)
             SNK_KEEP(tup); SNK_DROP(t);
     py::print(tup, std::get<0>(tup) == none);  SNK_DROP(tup); SNK_CHECK_GC(116);
     // L117: s = {text(k), "u"}
-    Optional<str> text_2 = maybe_none_kinds::text(k);  SNK_DROP(k); SNK_CHECK(117);
+    Optional<str> text_2 = maybe_none_kinds::text(py::small(k));  SNK_CHECK(117);
     set<Optional<str>> s = set<Optional<str>>{text_2, Optional<str>{py::some, "u"}};  SNK_KEEP(s);
     py::print(py::len(s));  SNK_DROP(s); SNK_GC();
     list<Optional<str>> comp_2 = list<Optional<str>>::to_fill();

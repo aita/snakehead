@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file dynamic_item_equality.cppm dynamic_item_equality.py
 28 6 class K:
-52 20 class Never:
-73 32 class D:
+51 20 class Never:
+71 32 class D:
 file dynamic_item_equality.impl.cpp dynamic_item_equality.py
 26 7 def __init__(self, x):
 28 8 self.x = x
@@ -68,17 +68,17 @@ g 353
 f 131 365 44 main
 368 60 main()
 f 369 373 1 <module>
+g 431
+432 60 main()
+g 434
+435 60 main()
 g 437
 438 60 main()
 g 440
 441 60 main()
-g 443
-444 60 main()
-g 446
-447 60 main()
-g 462
-463 60 main()
-g 465
-466 60 main()
-g 468
-469 60 main()
+g 455
+456 60 main()
+g 458
+459 60 main()
+g 461
+462 60 main()

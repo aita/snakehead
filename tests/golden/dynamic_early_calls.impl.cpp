@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module dynamic_early_calls;
@@ -24,8 +25,32 @@ constexpr const char* snk_file_ = "dynamic_early_calls.py";
 // L12: def go(self):
 SNK_SMALL Int Base::go()
 {
-    SNK_DEF("go", 12, Int);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            if (!py::dyn::quick_plain(this))
+                break;
+            const py::Descriptor* type_1 = py::type_of(this);
+            if (type_1 == &Deep::descriptor) {
+                if (!dynamic_early_calls::snk_h_set_V1)
+                    break;
+                std::int64_t V1_1 = 0;
+                if (!py::quick_int(dynamic_early_calls::V1, V1_1))
+                    break;
+                std::int64_t n_1 = 0;
+                if (!py::quick_add(1, V1_1, n_1))
+                    break;
+                std::int64_t n_2 = 0;
+                if (!py::quick_add(n_1, 1, n_2))
+                    break;
+                return Int(n_2);
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"go", snk_file_, 12};
+    SNK_FRAME(Int);
+    SNK_ENTER();
     const py::call_level level_;
     static constinit const py::dyn::Site site_step_1{"step"};  SNK_ROOTS(this);
     // L13: return self.step() + 1
@@ -40,8 +65,20 @@ SNK_SMALL Int Base::go()
 // L17: def step(self):
 SNK_SMALL Int Deep::step()
 {
-    SNK_DEF_LEAF("step", 17, Int);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        if (!dynamic_early_calls::snk_h_set_V1)
+            break;
+        std::int64_t V1_1 = 0;
+        if (!py::quick_int(dynamic_early_calls::V1, V1_1))
+            break;
+        std::int64_t n_1 = 0;
+        if (!py::quick_add(1, V1_1, n_1))
+            break;
+        return Int(n_1);
+    }
+    static constexpr py::Function fn_{"step", snk_file_, 17};
+    SNK_FRAME(Int);
     // L18: return helper(1)
     Int helper_1 = dynamic_early_calls::helper(1);  SNK_CHECK(18);
     return helper_1;
@@ -305,8 +342,35 @@ SNK_SMALL Int helper(Int x)
 // L25: def through(o):
 SNK_SMALL Any through(Any o)
 {
-    SNK_DEF("through", 25, Any);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(2)) {
+        while (true) {
+            const py::Descriptor* type_1 = o.type();
+            if (type_1 == &Deep::descriptor) {
+                Deep* const object_2 = py::dyn::as_a<Deep>(o);
+                if (!py::dyn::quick_plain(object_2))
+                    break;
+                if (!py::dyn::quick_plain(object_2))
+                    break;
+                if (!dynamic_early_calls::snk_h_set_V1)
+                    break;
+                std::int64_t V1_1 = 0;
+                if (!py::quick_int(dynamic_early_calls::V1, V1_1))
+                    break;
+                std::int64_t n_1 = 0;
+                if (!py::quick_add(1, V1_1, n_1))
+                    break;
+                std::int64_t n_2 = 0;
+                if (!py::quick_add(n_1, 1, n_2))
+                    break;
+                return py::box(Int(n_2));
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"through", snk_file_, 25};
+    SNK_FRAME(Any);
+    SNK_ENTER();
     const py::call_level level_;
     static constinit const py::dyn::Site site_go_1{"go"};  SNK_ROOTS(o);
     // L26: return o.go()

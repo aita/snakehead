@@ -110,12 +110,12 @@ bool gen::next(str& out)
 }
 
 // L17: def t(i: int) -> T10:
-SNK_SMALL std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int> t(Int i)
+SNK_SMALL std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int> t(std::int64_t i)
 {
-    SNK_DEF("t", 17, std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>);  SNK_ROOTS(i);
+    SNK_DEF("t", 17, std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>);
 
     // L18: return (str(i), "b" * i, "c", "d", "e", i, i + 1, i + 2, i + 3, i + 4)
-    str tmp_1 = py::to_str(i);  SNK_CHECK(18); SNK_GC_WITH(tmp_1);
+    str tmp_1 = py::to_str(Int(i));  SNK_GC_WITH(tmp_1);
     str value_1 = str("b") * i;  SNK_CHECK(18); SNK_GC_WITH(tmp_1, value_1);
     return {tmp_1, value_1, "c", "d", "e", i, i + 1, i + 2, i + 3, i + 4};
 }
@@ -138,20 +138,14 @@ list<str> with_ctx(dict<str, std::tuple<str, str, str, str, str, Int, Int, Int, 
     list<str> out_ = list<str>::to_fill();
     str k;
             SNK_ROOTS(d, out_, k, (py::shadow::ErasedWide) held,
-                    (
-                    std::pair<str,
-                    std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>>) item32_8,
                     (std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>) v, (str) tmp_1,
                     (str) s_1, (py::shadow::ErasedWide) held_2,
-                    (
-                    std::pair<str,
-                    std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>>) held_3,
                     (std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>) held_4,
                     (str) s_2);
     {
         auto&& held = d.items();  SNK_KEEP(held); SNK_GC();
         for (std::pair<str, std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>> item32_8
-                : held) {  SNK_KEEP(item32_8); SNK_GC_POLL(32);
+                : held) {  SNK_GC_WITH(item32_8); SNK_POLL(32);
             // L32: for k, v in d.items():
             std::pair<str, std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>> values_1 =
                     item32_8;
@@ -170,7 +164,7 @@ list<str> with_ctx(dict<str, std::tuple<str, str, str, str, str, Int, Int, Int, 
     {
         auto&& held_2 = d.items();  SNK_KEEP(held_2); SNK_GC();
         for (std::pair<str, std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>> held_3
-                : held_2) {  SNK_KEEP(held_3); SNK_GC();
+                : held_2) {  SNK_GC_WITH(held_3);
             auto& [unpacked34, unpacked34_2] = held_3;  SNK_POLL(34);
             k = unpacked34;  SNK_KEEP(k);
             std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int> held_4 = unpacked34_2;
@@ -199,24 +193,21 @@ void snk_h_top()
 
     list<std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>> comp =
             list<std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>>::to_fill();
-            SNK_ROOTS(comp, (py::shadow::ErasedWide) held,
-                    (std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>) item40_4,
-                    (list<str>) comp_2, (py::shadow::ErasedWide) held_2,
+            SNK_ROOTS(comp, (py::shadow::ErasedWide) held, (list<str>) comp_2,
+                    (py::shadow::ErasedWide) held_2,
                     (std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>) held_3,
                     (str) s_2, (dict<str, str>) comp_3, (py::shadow::ErasedWide) held_4,
                     (std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>) held_5,
-                    (py::shadow::ErasedWide) held_6,
-                    (std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>) counted44_41,
-                    (Int) n_1,
+                    (py::shadow::ErasedWide) held_6, (Int) n_1,
                     (
                     list<std::tuple<str, str, str, str, str, Int, Int, Int, Int,
                     Int>>) from0_1_item46_4, (list<str>) from1_1_item46_4, (list<str>) comp_4,
                     (str) elt, (unpack_wide_loops::gen*) gen_1,
                     (
                     dict<str, std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>>) comp_5,
-                    (str) snk_u, (py::shadow::ErasedWide) held_8, (Row*) item50_4, (str) p_1,
-                    (str) s_6, (py::shadow::ErasedWide) held_9, (Row*) counted52_14, (Int) m_1,
-                    (Row*) row_1, (list<str>) from0_2_item54_4, (list<str>) from1_2_item54_4,
+                    (str) snk_u, (py::shadow::ErasedWide) held_8, (str) p_1, (str) s_6,
+                    (py::shadow::ErasedWide) held_9, (Int) m_1, (Row*) row_1,
+                    (list<str>) from0_2_item54_4, (list<str>) from1_2_item54_4,
                     (list<str>) from2_2_item54_4, (list<str>) from3_2_item54_4,
                     (list<str>) from4_2_item54_4, (str) x1_1, (str) x5_1, (str) s_10,
                     (str) snk_u_1);
@@ -228,7 +219,7 @@ void snk_h_top()
 
             // L39: [t(i) for i in range(4)]
             std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int> t_1 =
-                    unpack_wide_loops::t(py::small(i));  SNK_CHECK(39);
+                    unpack_wide_loops::t(i);  SNK_CHECK(39);
             comp.append(t_1);
         }
     }
@@ -239,7 +230,7 @@ void snk_h_top()
     {
         auto&& held = unpack_wide_loops::xs;  SNK_KEEP(held);
         for (std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int> item40_4 : held) {
-                    SNK_KEEP(item40_4); SNK_GC_POLL(40);
+                    SNK_GC_WITH(item40_4); SNK_POLL(40);
             // L40: for a, b, c, d, e, f, g, h, i, j in xs:
             std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int> values_1 = item40_4;
             unpack_wide_loops::a = py::stored_global<str>(std::get<0>(values_1));
@@ -288,7 +279,7 @@ void snk_h_top()
     {
         auto&& held_6 = unpack_wide_loops::xs;  SNK_KEEP(held_6);
         for (std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int> counted44_41 : held_6) {
-                    SNK_KEEP(counted44_41); SNK_GC_POLL(44);
+                    SNK_GC_WITH(counted44_41); SNK_POLL(44);
             Int unpacked44 = py::small(count44_41);
             std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int> unpacked44_2 =
                     counted44_41;
@@ -369,7 +360,7 @@ void snk_h_top()
         for (; i_4 < i_end_1_2; i_4++) {  SNK_GC();
             str snk_u = py::to_str(Int(i_4));  SNK_KEEP(snk_u);
             std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int> t_2 =
-                    unpack_wide_loops::t(py::small(i_4));  SNK_CHECK(48);
+                    unpack_wide_loops::t(i_4);  SNK_CHECK(48);
             comp_5.set(snk_u, t_2);  SNK_DROP(snk_u);
         }
     }
@@ -380,7 +371,7 @@ void snk_h_top()
             py::init_fresh(py::make<Row>(), "1", "2", "3", "4", "5", "6")});
     {
         auto&& held_8 = unpack_wide_loops::rows;  SNK_KEEP(held_8);
-        for (Row* item50_4 : held_8) {  SNK_KEEP(item50_4); SNK_GC_POLL(50);
+        for (Row* item50_4 : held_8) {  SNK_GC_WITH(item50_4); SNK_POLL(50);
             // L50: for p, q, r, u, v, w in rows:
             std::tuple<str, str, str, str, str, str> values_4 = as_tuple_(item50_4);
             unpack_wide_loops::p = py::stored_global<str>(std::get<0>(values_4));
@@ -405,7 +396,7 @@ void snk_h_top()
     std::int64_t count52_14 = 0;
     {
         auto&& held_9 = unpack_wide_loops::rows;  SNK_KEEP(held_9);
-        for (Row* counted52_14 : held_9) {  SNK_KEEP(counted52_14); SNK_GC_POLL(52);
+        for (Row* counted52_14 : held_9) {  SNK_GC_WITH(counted52_14); SNK_POLL(52);
             // L52: for m, row in enumerate(rows):
             std::pair<Int, Row*> values_5 = std::pair<Int, Row*>{count52_14, counted52_14};
             unpack_wide_loops::m = py::stored_global<Int>(values_5.first);

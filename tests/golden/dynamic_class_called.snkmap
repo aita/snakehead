@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file copy.cppm ../../stdlib/copy.py
 95 72 class Error(Exception):
-108 135 class _Nothing:
-154 127 def deepcopy(x: Any, memo: Any = None) -> Any:
-159 132 return _deepcopy(x, {} if memo is None else memo)
+108 136 class _Nothing:
+154 128 def deepcopy(x: Any, memo: Any = None) -> Any:
+159 133 return _deepcopy(x, {} if memo is None else memo)
 file copy.impl.cpp ../../stdlib/copy.py
 82 69 def _module_is(cls: Any, name: str, /) -> bool: ...
 92 79 def copy(x: Any) -> Any:
@@ -30,176 +30,177 @@ file copy.impl.cpp ../../stdlib/copy.py
 g 183
 184 105 return _reconstruct(x, None, *rv)
 202 108 def _reduced(x, how):
-213 109 """What x's own __reduce_ex__ or __reduce__ gives, None without one"""
-218 110 reductor = getattr(x, "__reduce_ex__", None)
-219 111 if reductor is not None:
-221 112 return reductor(4)
-224 113 reductor = getattr(x, "__reduce__", None)
-225 114 if reductor is not None:
-227 115 return reductor()
-236 117 name = ("__getstate__" if getattr(x, "__getstate__", None) is not None
-241 118 else "__setstate__" if getattr(x, "__setstate__", None) is not None
-248 119 else "__getnewargs__" if getattr(x, "__getnewargs__", None) is not None
-255 120 else "__getnewargs_ex__" if getattr(x, "__getnewargs_ex__", None) is not None
-262 121 else "__getinitargs__" if getattr(x, "__getinitargs__", None) is not None else None)
-277 117 name = ("__getstate__" if getattr(x, "__getstate__", None) is not None
-278 122 if name is not None:
-281 123 raise Error("un(%s)copyable object of type %s: it defines %s()" % (how, type(x), name))
-290 124 return None
-298 142 def _deepcopy(x, memo):
-304 143 cls = type(x)
-314 145 if cls is int or cls is str or cls is float or cls is bool or cls is type or x is None:
-337 146 return x
-340 148 d = id(x)
-341 149 y = memo.get(d, _nil)
-344 150 if y is not _nil:
-346 151 return y
-361 153 if cls is list:
-364 154 y = _deepcopy_list(x, memo)
-376 155 elif cls is dict:
-379 156 y = _deepcopy_dict(x, memo)
-389 157 elif cls is tuple:
-392 158 y = _deepcopy_tuple(x, memo)
-400 159 elif cls is set:
-404 160 y = set([_deepcopy(a, memo) for a in x])
-419 161 elif cls is frozenset:
-424 162 y = frozenset([_deepcopy(a, memo) for a in x])
-436 164 y = _deepcopy_other(x, cls, memo)
-451 167 if y is not x:
-453 168 memo[d] = y
-454 169 _keep_alive(x, memo) # Make sure x lives at least as long as d
-456 170 return y
-460 173 def _deepcopy_other(x, cls, memo):
-467 174 if isinstance(x, BaseException):
-474 175 raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
-481 176 if _module_is(cls, "builtins"):   # a range, a function ...: itself
-483 177 return __clone__(x)
-488 178 if _module_is(cls, "_dyn_vars"):   # z.__dict__: a dict of its own, no longer z's attributes
-490 179 return _deepcopy_dict(x, memo)
-494 180 copier = getattr(x, "__deepcopy__", None)
-495 181 if copier is not None:
-497 182 return copier(memo)
-501 183 rv = _reduced(x, "deep")
-502 184 if rv is None:
-504 185 return _deepcopy_object(x, memo)
-508 186 if isinstance(rv, str):
-509 187 return x
-514 188 if type(rv) is tuple and len(rv) == 3:   # (a call that takes no tuple apart)
-521 189 return _reconstruct(x, memo, rv[0], rv[1], rv[2])
-530 190 return _reconstruct(x, memo, *rv)
-g 540
-541 190 return _reconstruct(x, memo, *rv)
-555 193 def _deepcopy_list(x, memo):
-560 194 y: list = []
-564 195 memo[id(x)] = y
-574 196 for a in x:
-577 197 cls = type(a)
-580 199 y.append(a if cls is int or cls is str or cls is float or cls is bool or a is None else _deepcopy(a, memo))
-608 200 return y
-612 203 def _deepcopy_tuple(x, memo):
-617 204 for a in x:
-637 205 cls = type(a)
-640 206 if not (cls is int or cls is str or cls is float or cls is bool or a is None):
-659 207 break
-664 204 for a in x:
-665 209 return x
-667 210 y = [_deepcopy(a, memo) for a in x]
-680 213 if id(x) in memo:
-684 214 return memo[id(x)]
-692 215 for k, j in zip(x, y):
-701 216 if k is not j:
-704 217 return tuple(y)
-710 218 return x
-714 221 def _deepcopy_dict(x, memo):
-720 222 y = {}
-727 223 memo[id(x)] = y
-732 224 for key, value in x.items():
-740 225 y[_deepcopy(key, memo)] = _deepcopy(value, memo)
-745 226 return y
-749 229 def _deepcopy_object(x, memo):
-755 230 y = __clone__(x)
-766 231 memo[id(x)] = y
-787 232 for name in __fields__(y):
-809 233 if hasattr(y, name):
-813 234 held = getattr(y, name)
-830 235 if type(held) is list and __alias__(y, name, y, name):
-842 238 key = ("field", id(held))
-845 239 first = memo.get(key)
-847 240 if first is None:
-848 241 __put__(y, name, [])
-850 242 memo[key] = (y, name)
-853 243 __fill__(y, name, [_deepcopy(value, memo) for value in held])
-865 245 __alias__(y, name, first[0], first[1])
-875 247 __put__(y, name, _deepcopy(held, memo))
-885 248 return y
-889 251 def _flat_attributes(x):
-895 252 """The dict of an x.__dict__ whose values are all their own copies; else None. (Such a dict is made for each read of
-903 254 if getattr(x, "_snk_of", None) is None:
-905 255 return None
-908 256 held = x._snk_held()
-916 257 for key in held:
-919 258 a = held[key]
-920 259 cls = type(a)
-923 260 if not (cls is int or cls is str or cls is float or cls is bool or a is None):
-942 261 return None
-945 257 for key in held:
-946 262 return held
-950 265 def _keep_alive(x, memo):
-957 266 """Keeps a reference to the object x in the memo.
-960 275 kept = memo.get(id(memo), _nil)
-969 276 if kept is not _nil:
-971 277 kept.append(x)
-974 280 memo[id(memo)]=[x]
-981 283 def _reconstruct(x, memo, func, args,
-992 285 deep = memo is not None
-1015 286 if type(args) is tuple and len(args) == 0:
-1024 287 y = func()
-1028 289 if deep and args:
-1032 290 args = [_deepcopy(arg, memo) for arg in args]
-1044 291 y = func(*args)
-1051 292 if deep:
-1054 293 memo[id(x)] = y
-1058 295 if state is not None:
-1062 296 if deep:
-1064 297 flat = _flat_attributes(state)
-1066 298 state = flat if flat is not None else _deepcopy(state, memo)
-1089 299 if hasattr(y, '__setstate__'):
-1093 300 y.__setstate__(state)
-1099 302 if isinstance(state, tuple) and len(state) == 2:
-1107 303 state, slotstate = state
-1112 305 slotstate = None
-1114 306 if state is not None:
-1118 307 for key, value in state.items():
-1127 308 __put__(y, key, value)
-1132 309 if slotstate is not None:
-1136 310 for key, value in slotstate.items():
-1146 311 __put__(y, key, value)
-1156 313 if listiter is not None:
-1164 314 if deep:
-1170 315 for item in listiter:
-1173 316 item = _deepcopy(item, memo)
-1174 317 y.append(item)
-1181 319 for item in listiter:
-1184 320 y.append(item)
-1190 321 if dictiter is not None:
-1199 322 if deep:
-1206 323 for key, value in dictiter:
-1213 324 key = _deepcopy(key, memo)
-1214 325 value = _deepcopy(value, memo)
-1215 326 y[key] = value
-1222 328 for key, value in dictiter:
-1229 329 y[key] = value
-1235 330 return y
-1243 333 def replace(obj: Any, /, **changes: Any) -> Any:
-1247 334 """Return a new object replacing specified fields with new values.
-1249 339 func = getattr(obj, '__replace__', None)
-1251 340 if func is None:
-1253 341 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
-1260 342 return func(**changes)
-1267 0 
-1273 74 error = Error   # backward compatibility
-1275 139 _nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
-1280 0 
+214 109 """What x's own __reduce_ex__ or __reduce__ gives, None without one"""
+219 110 reductor = getattr(x, "__reduce_ex__", None)
+220 111 if reductor is not None:
+222 112 return reductor(4)
+225 113 reductor = getattr(x, "__reduce__", None)
+226 114 if reductor is not None:
+228 115 return reductor()
+238 117 name = ("__getstate__" if getattr(x, "__getstate__", None) is not None
+243 118 else "__setstate__" if getattr(x, "__setstate__", None) is not None
+250 119 else "__getnewargs__" if getattr(x, "__getnewargs__", None) is not None
+257 120 else "__getnewargs_ex__" if getattr(x, "__getnewargs_ex__", None) is not None
+264 121 else "__getinitargs__" if getattr(x, "__getinitargs__", None) is not None
+271 122 else "__new__" if getattr(x, "_snk_new", None) is not None else None)   # (which CPython's copy calls: Syntax.New_method)
+288 117 name = ("__getstate__" if getattr(x, "__getstate__", None) is not None
+289 123 if name is not None:
+292 124 raise Error("un(%s)copyable object of type %s: it defines %s()" % (how, type(x), name))
+301 125 return None
+309 143 def _deepcopy(x, memo):
+315 144 cls = type(x)
+325 146 if cls is int or cls is str or cls is float or cls is bool or cls is type or x is None:
+348 147 return x
+351 149 d = id(x)
+352 150 y = memo.get(d, _nil)
+355 151 if y is not _nil:
+357 152 return y
+372 154 if cls is list:
+375 155 y = _deepcopy_list(x, memo)
+387 156 elif cls is dict:
+390 157 y = _deepcopy_dict(x, memo)
+400 158 elif cls is tuple:
+403 159 y = _deepcopy_tuple(x, memo)
+411 160 elif cls is set:
+415 161 y = set([_deepcopy(a, memo) for a in x])
+430 162 elif cls is frozenset:
+435 163 y = frozenset([_deepcopy(a, memo) for a in x])
+447 165 y = _deepcopy_other(x, cls, memo)
+462 168 if y is not x:
+464 169 memo[d] = y
+465 170 _keep_alive(x, memo) # Make sure x lives at least as long as d
+467 171 return y
+471 174 def _deepcopy_other(x, cls, memo):
+478 175 if isinstance(x, BaseException):
+485 176 raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
+492 177 if _module_is(cls, "builtins"):   # a range, a function ...: itself
+494 178 return __clone__(x)
+499 179 if _module_is(cls, "_dyn_vars"):   # z.__dict__: a dict of its own, no longer z's attributes
+501 180 return _deepcopy_dict(x, memo)
+505 181 copier = getattr(x, "__deepcopy__", None)
+506 182 if copier is not None:
+508 183 return copier(memo)
+512 184 rv = _reduced(x, "deep")
+513 185 if rv is None:
+515 186 return _deepcopy_object(x, memo)
+519 187 if isinstance(rv, str):
+520 188 return x
+525 189 if type(rv) is tuple and len(rv) == 3:   # (a call that takes no tuple apart)
+532 190 return _reconstruct(x, memo, rv[0], rv[1], rv[2])
+541 191 return _reconstruct(x, memo, *rv)
+g 551
+552 191 return _reconstruct(x, memo, *rv)
+566 194 def _deepcopy_list(x, memo):
+571 195 y: list = []
+575 196 memo[id(x)] = y
+585 197 for a in x:
+588 198 cls = type(a)
+591 200 y.append(a if cls is int or cls is str or cls is float or cls is bool or a is None else _deepcopy(a, memo))
+619 201 return y
+623 204 def _deepcopy_tuple(x, memo):
+628 205 for a in x:
+648 206 cls = type(a)
+651 207 if not (cls is int or cls is str or cls is float or cls is bool or a is None):
+670 208 break
+675 205 for a in x:
+676 210 return x
+678 211 y = [_deepcopy(a, memo) for a in x]
+691 214 if id(x) in memo:
+695 215 return memo[id(x)]
+703 216 for k, j in zip(x, y):
+712 217 if k is not j:
+715 218 return tuple(y)
+721 219 return x
+725 222 def _deepcopy_dict(x, memo):
+731 223 y = {}
+737 224 memo[id(x)] = y
+742 225 for key, value in x.items():
+751 226 y[_deepcopy(key, memo)] = _deepcopy(value, memo)
+756 227 return y
+760 230 def _deepcopy_object(x, memo):
+766 231 y = __clone__(x)
+777 232 memo[id(x)] = y
+798 233 for name in __fields__(y):
+820 234 if hasattr(y, name):
+824 235 held = getattr(y, name)
+841 236 if type(held) is list and __alias__(y, name, y, name):
+853 239 key = ("field", id(held))
+856 240 first = memo.get(key)
+858 241 if first is None:
+859 242 __put__(y, name, [])
+861 243 memo[key] = (y, name)
+864 244 __fill__(y, name, [_deepcopy(value, memo) for value in held])
+876 246 __alias__(y, name, first[0], first[1])
+886 248 __put__(y, name, _deepcopy(held, memo))
+896 249 return y
+900 252 def _flat_attributes(x):
+906 253 """The dict of an x.__dict__ whose values are all their own copies; else None. (Such a dict is made for each read of
+914 255 if getattr(x, "_snk_of", None) is None:
+916 256 return None
+919 257 held = x._snk_held()
+927 258 for key in held:
+930 259 a = held[key]
+931 260 cls = type(a)
+934 261 if not (cls is int or cls is str or cls is float or cls is bool or a is None):
+953 262 return None
+956 258 for key in held:
+957 263 return held
+961 266 def _keep_alive(x, memo):
+968 267 """Keeps a reference to the object x in the memo.
+971 276 kept = memo.get(id(memo), _nil)
+980 277 if kept is not _nil:
+982 278 kept.append(x)
+985 281 memo[id(memo)]=[x]
+992 284 def _reconstruct(x, memo, func, args,
+1003 286 deep = memo is not None
+1025 287 if type(args) is tuple and len(args) == 0:
+1034 288 y = func()
+1038 290 if deep and args:
+1042 291 args = [_deepcopy(arg, memo) for arg in args]
+1054 292 y = func(*args)
+1061 293 if deep:
+1064 294 memo[id(x)] = y
+1068 296 if state is not None:
+1072 297 if deep:
+1074 298 flat = _flat_attributes(state)
+1076 299 state = flat if flat is not None else _deepcopy(state, memo)
+1099 300 if hasattr(y, '__setstate__'):
+1103 301 y.__setstate__(state)
+1109 303 if isinstance(state, tuple) and len(state) == 2:
+1117 304 state, slotstate = state
+1122 306 slotstate = None
+1124 307 if state is not None:
+1128 308 for key, value in state.items():
+1137 309 __put__(y, key, value)
+1142 310 if slotstate is not None:
+1146 311 for key, value in slotstate.items():
+1156 312 __put__(y, key, value)
+1166 314 if listiter is not None:
+1174 315 if deep:
+1180 316 for item in listiter:
+1183 317 item = _deepcopy(item, memo)
+1184 318 y.append(item)
+1191 320 for item in listiter:
+1194 321 y.append(item)
+1200 322 if dictiter is not None:
+1209 323 if deep:
+1216 324 for key, value in dictiter:
+1223 325 key = _deepcopy(key, memo)
+1224 326 value = _deepcopy(value, memo)
+1225 327 y[key] = value
+1232 329 for key, value in dictiter:
+1239 330 y[key] = value
+1245 331 return y
+1253 334 def replace(obj: Any, /, **changes: Any) -> Any:
+1257 335 """Return a new object replacing specified fields with new values.
+1259 340 func = getattr(obj, '__replace__', None)
+1261 341 if func is None:
+1263 342 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
+1270 343 return func(**changes)
+1277 0 
+1283 74 error = Error   # backward compatibility
+1285 140 _nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
+1290 0 
 file gc.cppm ../../stdlib/gc.py
 file gc.impl.cpp ../../stdlib/gc.py
 32 19 def _collect() -> None: ...
@@ -289,65 +290,65 @@ f 297 335 22 m
 338 10 def churn(n):
 343 11 t = 0
 346 12 for i in range(n):
-364 13 t += len([i, str(i)])
-381 14 gc.collect()
-382 15 return t
-f 339 383 10 churn
-386 109 def main():
-419 110 print(type(K0)([N(9)][0]).x.n)
-429 111 for make in [Late, Below, Copied, First, Stored]:
-434 112 made = make(7)
-435 113 churn(20)
-437 114 print(type(made).__name__, made.x)
+362 13 t += len([i, str(i)])
+379 14 gc.collect()
+380 15 return t
+f 339 381 10 churn
+384 109 def main():
+418 110 print(type(K0)([N(9)][0]).x.n)
+428 111 for make in [Late, Below, Copied, First, Stored]:
+433 112 made = make(7)
+434 113 churn(20)
+436 114 print(type(made).__name__, made.x)
 444 115 late = [Late][0](1, 2, 3, key=[4])
-449 116 print(late.x)
-453 117 failed = [Failed][0]("no")
-468 118 print(failed, failed.what, failed.args)
-475 119 bare = [Bare][0](30)
-489 120 other = [str(i) for i in range(200)]
-494 121 print(type(bare).__name__, len(other), isinstance(bare, Bare))
-497 122 quiet = [Quiet][0]("no")
-511 123 churn(20)
-513 124 print(quiet, quiet.args)
-516 125 s = Stored("s")
-519 126 print(copy.copy(s).x, copy.deepcopy(s).x, copy.copy([Stored][0](1)).x)
-543 127 pair = [Pair][0]([1], str(2))
-563 128 churn(20)
-565 129 print(pair, pair._replace(b=[3]))
-569 130 print(copy.deepcopy(Copied("z")).x)
-f 387 576 109 main
-579 5 import copy
-585 0 
-590 60 Pair = namedtuple("Pair", "a b")
-595 106 K0 = K(None)
-600 133 main()
-f 580 601 1 <module>
-605 5 import copy
-g 744
-745 5 import copy
-g 747
-748 5 import copy
-g 765
-766 5 import copy
-g 784
-785 5 import copy
-g 811
-812 5 import copy
-g 841
-842 5 import copy
-g 844
-845 5 import copy
-g 874
-875 5 import copy
-g 877
-878 5 import copy
-g 896
-897 5 import copy
-g 912
-913 5 import copy
-g 940
-941 5 import copy
-g 943
-944 5 import copy
-g 946
-947 5 import copy
+453 116 print(late.x)
+457 117 failed = [Failed][0]("no")
+472 118 print(failed, failed.what, failed.args)
+479 119 bare = [Bare][0](30)
+493 120 other = [str(i) for i in range(200)]
+498 121 print(type(bare).__name__, len(other), isinstance(bare, Bare))
+501 122 quiet = [Quiet][0]("no")
+515 123 churn(20)
+517 124 print(quiet, quiet.args)
+520 125 s = Stored("s")
+523 126 print(copy.copy(s).x, copy.deepcopy(s).x, copy.copy([Stored][0](1)).x)
+547 127 pair = [Pair][0]([1], str(2))
+568 128 churn(20)
+570 129 print(pair, pair._replace(b=[3]))
+574 130 print(copy.deepcopy(Copied("z")).x)
+f 385 581 109 main
+584 5 import copy
+590 0 
+595 60 Pair = namedtuple("Pair", "a b")
+600 106 K0 = K(None)
+605 133 main()
+f 585 606 1 <module>
+610 5 import copy
+g 749
+750 5 import copy
+g 752
+753 5 import copy
+g 770
+771 5 import copy
+g 789
+790 5 import copy
+g 816
+817 5 import copy
+g 846
+847 5 import copy
+g 849
+850 5 import copy
+g 879
+880 5 import copy
+g 882
+883 5 import copy
+g 901
+902 5 import copy
+g 917
+918 5 import copy
+g 945
+946 5 import copy
+g 948
+949 5 import copy
+g 951
+952 5 import copy

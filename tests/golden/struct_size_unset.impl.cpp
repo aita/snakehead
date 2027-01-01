@@ -38,7 +38,7 @@ void S::init_(str x)
     } else {
         attribute_value_1 = ::snk::struct_::snk_h_class_StructZd_size;
     }
-            SNK_ROOTS(this, x, (Int) attribute_value_2);
+            SNK_ROOTS(this, x);
     py::print(attribute_value_1);  SNK_CHECK_GC(8);
     ::snk::struct_::Struct::init_(std::variant<bytes, str>{std::in_place_index<1>, x});
             SNK_DROP(x); SNK_CHECK(9);
@@ -47,9 +47,9 @@ void S::init_(str x)
     if (py::field_is_set(this, &::snk::struct_::Struct::fields_set_, 0)) {
         SNK_REQUIRE(py::field_set_ok(this, &::snk::struct_::Struct::fields_set_, 0, "size"), 10);
         attribute_value_2 = py::get_field(this, &::snk::struct_::Struct::size,
-                &::snk::struct_::Struct::fields_set_, 0, "size");  SNK_KEEP(attribute_value_2);
+                &::snk::struct_::Struct::fields_set_, 0, "size");
     } else {
-        attribute_value_2 = ::snk::struct_::snk_h_class_StructZd_size;  SNK_KEEP(attribute_value_2);
+        attribute_value_2 = ::snk::struct_::snk_h_class_StructZd_size;
     }
     py::print(attribute_value_2);  SNK_CHECK_GC(10);
 }
@@ -62,7 +62,7 @@ void main()
     py::stack<S> s_obj;
     py::stack<::snk::struct_::Struct> struct_obj;
             SNK_ROOTS(s_obj, (py::stack<::snk::struct_::Struct>) struct_obj,
-                    (Int) attribute_value_1, (bytes) pack_1, (Int) attribute_value_2);
+                    (Int) attribute_value_1, (bytes) pack_1);
     S* s = py::init_rooted(s_obj.make(), "ih");  SNK_CHECK_GC(14);
     // L15: print(s.size, s.pack(1, 2), struct.Struct("i").size)
     Int attribute_value_1;
@@ -83,9 +83,9 @@ void main()
         SNK_REQUIRE(py::field_set_ok(attribute_of_2, &::snk::struct_::Struct::fields_set_, 0,
                 "size"), 15);
         attribute_value_2 = py::get_field(attribute_of_2, &::snk::struct_::Struct::size,
-                &::snk::struct_::Struct::fields_set_, 0, "size");  SNK_KEEP(attribute_value_2);
+                &::snk::struct_::Struct::fields_set_, 0, "size");
     } else {
-        attribute_value_2 = ::snk::struct_::snk_h_class_StructZd_size;  SNK_KEEP(attribute_value_2);
+        attribute_value_2 = ::snk::struct_::snk_h_class_StructZd_size;
     }
     py::print(attribute_value_1, pack_1, attribute_value_2);  SNK_DROP(pack_1); SNK_CHECK_GC(15);
 }

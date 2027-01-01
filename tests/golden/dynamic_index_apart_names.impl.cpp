@@ -90,7 +90,7 @@ Any which(Any o)
         Any part_object = o;  SNK_KEEP(part_object);
         // L37: B(v=x)
         Any tmp_1 = py::box(py::dyn::hasattr_of(site_v_1, part_object));
-                SNK_CHECK(37); SNK_GC_WITH(tmp_1);
+                SNK_CHECK(37); SNK_GC_WITH(x, tmp_1);
         bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(37);
         if (tmp_2) {
             x = py::dyn::is_a<A>(part_object) ? py::dyn::as_a<A>(part_object)->v

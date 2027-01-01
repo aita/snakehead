@@ -39,7 +39,7 @@ struct Hits : Object {
     SNK_SMALL void hit();
 
     // L8: class Hits:
-    SNK_SMALL str repr_();
+    str repr_();
 
     void trace_fields(py::Tracer& t) const;
 };

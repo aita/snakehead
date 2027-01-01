@@ -107,10 +107,9 @@ void snk_h_top()
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return py::bigint::constant_int(k);
                 }())), py::box(py::int_constant<std::int64_t{9223372036854775807}>())};
-                SNK_GC_WITH(held);
-                SNK_ROOTS((py::shadow::ErasedWide) held, (Any) n_item_1); SNK_KEEP(held);
+                SNK_GC_WITH(held);  SNK_ROOTS((py::shadow::ErasedWide) held); SNK_KEEP(held);
 
-        for (Any n_item_1 : held) {  SNK_KEEP(n_item_1); SNK_GC();
+        for (Any n_item_1 : held) {  SNK_GC_WITH(n_item_1);
             dynamic_len_large::n = n_item_1;  SNK_POLL(24);
 
 
@@ -156,7 +155,6 @@ void snk_h_start()
 void C::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(C, "C", "__main__");
@@ -178,8 +176,7 @@ static const py::dyn::Method snk_dyn_C_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_C_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, snk_dyn_C_fields_, 1,
-        snk_dyn_C_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<C*>(o)->dyn_attrs_; }, snk_dyn_C_init_, 1,
+        snk_dyn_C_methods_, 3, nullptr, 0, nullptr, snk_dyn_C_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<C>(), a[0]))); },
         "C.__init__", 0, nullptr, 0, &py::dyn::clone_object<C>};

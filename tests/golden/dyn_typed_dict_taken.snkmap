@@ -2,8 +2,8 @@ snakehead-sourcemap 1
 file dyn_typed_dict_taken.cppm dyn_typed_dict_taken.py
 0 137 main()
 58 8 class Names:
-121 105 steps = iter(e)
-129 132 walk = iter(u)
+120 105 steps = iter(e)
+128 132 walk = iter(u)
 file dyn_typed_dict_taken.impl.cpp dyn_typed_dict_taken.py
 0 137 main()
 34 9 def __init__(self, names: dict[str, int], tags: set[int]) -> None:
@@ -119,9 +119,9 @@ g 418
 469 132 walk = iter(u)
 472 133 print(next(walk) in n.tags, sorted(walk)[-1])
 f 296 485 85 main
-g 520
-521 133 print(next(walk) in n.tags, sorted(walk)[-1])
-g 528
-529 133 print(next(walk) in n.tags, sorted(walk)[-1])
-g 532
-533 133 print(next(walk) in n.tags, sorted(walk)[-1])
+g 519
+520 133 print(next(walk) in n.tags, sorted(walk)[-1])
+g 527
+528 133 print(next(walk) in n.tags, sorted(walk)[-1])
+g 531
+532 133 print(next(walk) in n.tags, sorted(walk)[-1])

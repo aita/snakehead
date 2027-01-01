@@ -30,7 +30,6 @@ struct Widget : Object {
     Int number{};
     list<Int> before{};
     list<Widget*> parts{};
-    Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
     void init_(Int number, list<Int> before, list<Widget*> parts);
@@ -50,7 +49,6 @@ struct Node : Object {
     static const py::Descriptor descriptor;
     Int name{};
     Any seen{};
-    Any dyn_attrs_{};
 
     // L23: def __init__(self, name, seen):
     SNK_SMALL void init_(Int name, Any seen);
@@ -71,7 +69,6 @@ struct Counter : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     list<Int> items = py::unfilled<list<Int>>();
-    Any dyn_attrs_{};
 
     // L41: def __init__(self):
     SNK_SMALL void init_();

@@ -341,7 +341,6 @@ void snk_h_start()
 void K::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->kept);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(K, "K", "__main__");
@@ -377,8 +376,7 @@ static const py::dyn::Method snk_dyn_K_methods_[] = {
          return py::dyn::from_iterator(static_cast<K*>(o)->keeper()); }},
 };
 static const py::dyn::ClassTable snk_dyn_K_{&K::descriptor, snk_dyn_K_fields_, 1,
-        snk_dyn_K_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<K*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_K_methods_, 3, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<K>()))); },
         "K.__init__", 0, nullptr, 0, &py::dyn::clone_object<K>};

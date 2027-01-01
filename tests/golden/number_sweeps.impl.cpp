@@ -99,8 +99,8 @@ void main()
     }
     {
         auto&& held_5 = number_sweeps::INTS;
-                SNK_ROOTS(a, (py::shadow::ErasedWide) held_5, (Int) a_item_2); SNK_KEEP(held_5);
-        for (Int a_item_2 : held_5) {  SNK_KEEP(a_item_2); SNK_GC();
+                SNK_ROOTS(a, (py::shadow::ErasedWide) held_5); SNK_KEEP(held_5);
+        for (Int a_item_2 : held_5) {  SNK_GC_WITH(a_item_2);
             a = a_item_2;  SNK_KEEP(a); SNK_POLL(42);
             // L43: f = float(a)
             double value_1{};

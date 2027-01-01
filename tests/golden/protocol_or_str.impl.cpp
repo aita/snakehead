@@ -64,10 +64,10 @@ SNK_SMALL str second(str a, std::variant<PathLike*, str, std::monostate> p)
     str value_1;
     if (p == none) {
         value_1 = a;
-    } else {  SNK_ROOTS(a, p, (str) value_1);
+    } else {  SNK_ROOTS(a, p);
         str path_of_1 = protocol_or_str::path_of(py::union_cast<std::variant<PathLike*, str>>(p));
-                SNK_DROP(p); SNK_CHECK(30); SNK_GC_WITH(path_of_1);
-        value_1 = a + path_of_1;  SNK_KEEP(value_1); SNK_DROP(a); SNK_GC();
+                SNK_DROP(p); SNK_CHECK(30); SNK_GC_WITH(value_1, path_of_1);
+        value_1 = a + path_of_1;  SNK_DROP(a); SNK_GC_WITH(value_1);
     }
     return value_1;
 }
@@ -84,7 +84,7 @@ void main()
             std::variant<PathLike*, str>{std::in_place_index<0>,
             py::make<PathLike_of<There*>>(py::init(py::make<There>(), "list"))}};
             SNK_ROOTS(kept, (str) path_of_1, (str) path_of_2, (str) path_of_3, (str) second_1,
-                    (std::variant<PathLike*, str>) p, (PathLike*) like, (str) _fspath_1);
+                    (PathLike*) like, (str) _fspath_1);
     // L35: print(path_of("a"), path_of(Here("b")), path_of(There("c")), second("d"), second("e",
     //         Here("f")))
     str path_of_1 = protocol_or_str::path_of(
@@ -106,7 +106,7 @@ void main()
             py::make<PathLike_of<Here*>>(py::init(py::make<Here>(), "f"))});  SNK_CHECK(35);
     py::print(path_of_1, path_of_2, path_of_3, second_1, second_2);
             SNK_DROP(path_of_1, path_of_2, path_of_3, second_1); SNK_CHECK_GC(35);
-    for (std::variant<PathLike*, str> p : kept) {  SNK_KEEP(p); SNK_GC_POLL(36);
+    for (std::variant<PathLike*, str> p : kept) {  SNK_GC_WITH(p); SNK_POLL(36);
         // L37: print(path_of(p))
         str path_of_4 = protocol_or_str::path_of(p);  SNK_CHECK(37);
         py::print(path_of_4);  SNK_CHECK(37);

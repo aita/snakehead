@@ -7,6 +7,7 @@
 // Imported first by tables.py, and by rules.py (a diamond: initialised once).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module registry;
@@ -36,7 +37,7 @@ void snk_h_top()
     registry::items = py::stored_global<list<Int>>(list<Int>{1, 2});
     registry::HERO = py::stored_global<Player*>(py::init_rooted(py::make<Player>(), "hero"));
     // L20: FIRST = log("registry")
-    Int log_1 = registry::log("registry");
+    std::int64_t log_1 = registry::log("registry");
     registry::FIRST = py::stored_global<Int>(log_1);
 }
 

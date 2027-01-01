@@ -181,9 +181,7 @@ void main()
     SNK_DEF("main", 28, void);
     SNK_ROOTS((bytearray) buf, (list<Int>) bad, (::snk::threading::Lock*) lock,
             (list<::snk::threading::Thread*>) comp, (fn<void()>) _call3_1,
-            (list<::snk::threading::Thread*>) ts, (fn<void()>) _call1_1,
-            (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
-            (::snk::threading::Thread*) t_item_2, (Int) snk_u);
+            (list<::snk::threading::Thread*>) ts, (fn<void()>) _call1_1, (Int) snk_u);
 
     bytearray buf = bytearray::of_view(py::bytes_literal<"\007">() * 64);  SNK_KEEP(buf); SNK_GC();
     list<Int> bad = list<Int>::to_fill();  SNK_KEEP(bad);
@@ -212,16 +210,18 @@ void main()
             py::init_rooted(py::make<::snk::threading::Thread>(), _call1_1,
             Optional<str>{py::nothing}, "resizer");  SNK_DROP(_call1_1); SNK_CHECK(33);
     ts.append(thread_2);
-    ::snk::threading::Thread* t;
-    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_KEEP(t_item_1); SNK_GC();
-        t = t_item_1;  SNK_KEEP(t); SNK_POLL(34);
+    ::snk::threading::Thread* t = nullptr;
+    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_GC_WITH(t, t_item_1);
+        t = t_item_1;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 34);
         t->start();  SNK_CHECK(35);
     }
-    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
-        t = t_item_2;  SNK_KEEP(t); SNK_POLL(36);
+    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_GC_WITH(t, t_item_2);
+        t = t_item_2;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 36);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(37);
     }
-            SNK_DROP(t, ts);
+            SNK_DROP(ts);
     // L38: print(len(buf), bad, REC.unpack_from(buf))
     Int snk_u = py::len(buf);  SNK_KEEP(snk_u);
     bytearray part_struct_buffer = py::structs::snapshot(buf);

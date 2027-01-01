@@ -27,77 +27,36 @@ using py::operator*;
 constexpr const char* snk_file_ = "threads_alone.py";
 
 // L14: def __init__(self, n: int) -> None:
-SNK_SMALL void Item::init_(Int n)
+SNK_SMALL void Item::init_(std::int64_t n)
 {
-    py::store(this, this->n, py::stored<Int>(this, n));
+    py::store(this->n, n);
     py::store(this, this->next, nullptr);
 }
 
 // L19: def fill(n: int) -> int:
-Int fill(Int n)
+Int fill(std::int64_t n)
 {
     SNK_DEF("fill", 19, Int);
 
-    Item* kept = nullptr;
-    // L22: for i in range(n):
-    //          with LOCK:
-    //              row = TABLE.setdefault(i % 10, [])
-    //              row.append(i)
-    //              LAST = row
-    //          item = Item(i)
-    //          item.next = kept if i % 50 else None
-    //          kept = item
-    Int i_from_1 = Int(0);
-    Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(kept, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Int) total);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(22);
+    Item* kept = nullptr;  SNK_ROOTS(kept, (py::shadow::ErasedWide) held, (Int) total);
+    for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(22);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
             {
                 auto held = py::load_own_global(threads_alone::LOCK);  SNK_KEEP(held);
                 SNK_WITH(held, 23, bool) {
                     list<Int> row = py::load_own_global(threads_alone::TABLE).setdefault(
-                            i_big_1 % 10, list<Int>::to_fill());
-                    row.append(i_big_1);
+                            py::mod64(i, 10), list<Int>::to_fill());
+                    row.append(py::small(i));
                     py::store_global(threads_alone::LAST,
                             py::stored_own_global<Optional<list<Int>>>(
                             Optional<list<Int>>{py::some, row}));
                 } SNK_END_WITH
             }
                     SNK_PASS();
-            Item* item = py::init(py::make<Item>(), i_big_1);
-            py::store(item, item->next, i_big_1 % 50 != 0 ? kept : nullptr);
+            Item* item = py::init(py::make<Item>(), i);
+            py::store(item, item->next, py::mod64(i, 50) != 0 ? kept : nullptr);
             kept = item;  SNK_KEEP(kept);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(22);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                {
-                    auto held_2 = py::load_own_global(threads_alone::LOCK);  SNK_KEEP(held_2);
-                    SNK_WITH(held_2, 23, bool) {
-                        list<Int> row = py::load_own_global(threads_alone::TABLE).setdefault(
-                                py::small(py::mod64(i, 10)), list<Int>::to_fill());
-                        row.append(i);
-                        py::store_global(threads_alone::LAST,
-                                py::stored_own_global<Optional<list<Int>>>(
-                                Optional<list<Int>>{py::some, row}));
-                    } SNK_END_WITH
-                }
-                        SNK_PASS();
-                Item* item = py::init(py::make<Item>(), i);
-                py::store(item, item->next, py::small(py::mod64(i, 50)) != 0 ? kept : nullptr);
-                kept = item;  SNK_KEEP(kept);
-            }
         }
     }
     Int total = 0;  SNK_KEEP(total);
@@ -197,8 +156,8 @@ Int queued()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Int) fill_1, (Int) sum_of_comp, (py::shadow::ErasedWide) held, (list<Int>) row,
-            (list<bool>) waits_1, (Int) queued_1, (Int) tmp_1, (Int) tmp_2);
+    SNK_ROOTS((Int) fill_1, (Int) sum_of_comp, (py::shadow::ErasedWide) held, (list<bool>) waits_1,
+            (Int) queued_1, (Int) tmp_1, (Int) tmp_2);
 
     ::snk::queue::snk_h_init();
     ::snk::threading::snk_h_init();
@@ -219,8 +178,8 @@ void snk_h_top()
     {
         auto held = py::load_own_global(threads_alone::TABLE).values();  SNK_KEEP(held); SNK_GC();
 
-        for (list<Int> row : held) {  SNK_KEEP(row); SNK_POLL(73);
-
+        for (list<Int> row : held) {
+            SNK_REQUIRE(SNK_POLLED_WITH(row), 73);
 
             sum_of_comp += py::len(row);  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
         }

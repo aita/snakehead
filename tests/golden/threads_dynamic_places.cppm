@@ -30,7 +30,6 @@ struct snk_h_type_A : Object {
     SNK_FIELD(Any) pad{};
     SNK_FIELD(Any) n{};
     SNK_FIELD(Any) k{};
-    Any dyn_attrs_{};
 
     // L9: def __init__(self, n):
     SNK_SMALL void init_(Any n);
@@ -53,7 +52,6 @@ struct snk_h_type_B : Object {
     static const py::Descriptor descriptor;
     SNK_FIELD(Any) k{};
     SNK_FIELD(Any) n{};
-    Any dyn_attrs_{};
 
     // L25: def __init__(self, n):
     SNK_SMALL void init_(Any n);
@@ -78,7 +76,6 @@ struct snk_h_type_C : Object {
     std::int64_t two{};
     std::int64_t three{};
     SNK_FIELD(Any) n{};
-    Any dyn_attrs_{};
 
     // L42: def __init__(self, n):
     SNK_SMALL void init_(Any n);

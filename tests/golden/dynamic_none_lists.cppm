@@ -60,7 +60,6 @@ struct D : Object {
     static const py::Descriptor descriptor;
     Int n{};
     py::member<D> next{};
-    Any dyn_attrs_{};
 
     // L5: def __init__(self, n):
     SNK_SMALL void init_(Int n);
@@ -74,7 +73,6 @@ struct Piles : Object {
     static const py::Descriptor descriptor;
     Optional<list<D*>> piles{};
     std::int64_t count{};
-    Any dyn_attrs_{};
 
     // L7: def __init__(self):
     SNK_SMALL void init_();
@@ -96,7 +94,6 @@ struct Late : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Optional<list<Int>> v{};
-    Any dyn_attrs_{};
 
     // L26: def __init__(self):
     SNK_SMALL void init_();
@@ -113,7 +110,6 @@ struct Cells : Object {
     static const py::Descriptor descriptor;
     list<Optional<Int>> cells = py::unfilled<list<Optional<Int>>>();
     Optional<dict<str, list<Int>>> rows{};
-    Any dyn_attrs_{};
 
     // L33: def __init__(self, n):
     void init_(Int n);

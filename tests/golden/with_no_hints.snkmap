@@ -1,42 +1,42 @@
 snakehead-sourcemap 1
 file with_no_hints.cppm with_no_hints.py
-26 5 class M:
-44 16 class Swallow:
-58 24 class Sub(M):
+27 5 class M:
+45 16 class Swallow:
+59 24 class Sub(M):
 file with_no_hints.impl.cpp with_no_hints.py
-24 6 def __init__(self, n):
-26 7 self.n = n
-30 8 def __enter__(self):
-34 9 print("in", self.n)
-35 10 return self
-f 31 36 8 __enter__
-39 11 def __exit__(self, a, b, c):
-45 12 print("out", self.n, a is None, b)
-50 13 self.n = 0
-f 40 52 11 __exit__
-55 17 def __enter__(self):
-57 18 return 5
-61 19 def __exit__(self, kind, value, tb):
-67 20 print("swallows", value)
-70 21 return True
-f 62 71 19 __exit__
-74 28 def f():
-79 29 with M(3) as m:
-84 30 v = m.n
-85 31 return v + 1
-l 82 86
-88 29 with M(3) as m:
-f 75 90 28 f
-93 34 print(f())
-105 35 with Swallow() as k:
-110 36 print(k + 1)
-112 37 raise ValueError("x")
-l 107 113
-115 35 with Swallow() as k:
-116 38 with Sub(4) as s, Swallow() as z:
-126 39 print(s.n + z)
-l 123 127
-129 38 with Sub(4) as s, Swallow() as z:
-l 118 130
-f 94 133 1 <module>
-137 34 print(f())
+25 6 def __init__(self, n):
+27 7 self.n = n
+31 8 def __enter__(self):
+35 9 print("in", self.n)
+36 10 return self
+f 32 37 8 __enter__
+40 11 def __exit__(self, a, b, c):
+46 12 print("out", self.n, a is None, b)
+51 13 self.n = 0
+f 41 53 11 __exit__
+56 17 def __enter__(self):
+58 18 return 5
+62 19 def __exit__(self, kind, value, tb):
+68 20 print("swallows", value)
+71 21 return True
+f 63 72 19 __exit__
+75 28 def f():
+80 29 with M(3) as m:
+85 30 v = m.n
+86 31 return v + 1
+l 83 87
+89 29 with M(3) as m:
+f 76 91 28 f
+94 34 print(f())
+106 35 with Swallow() as k:
+111 36 print(k + 1)
+113 37 raise ValueError("x")
+l 108 114
+116 35 with Swallow() as k:
+117 38 with Sub(4) as s, Swallow() as z:
+127 39 print(s.n + z)
+l 124 128
+130 38 with Sub(4) as s, Swallow() as z:
+l 119 131
+f 95 134 1 <module>
+138 34 print(f())

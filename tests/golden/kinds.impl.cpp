@@ -12,6 +12,7 @@
 // ClassVar as an attribute, and a NamedTuple's type.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module kinds;
@@ -27,12 +28,12 @@ using py::Int, py::list, py::str;
 constexpr const char* snk_file_ = "kinds.py";
 
 // L14: def __init__(self, name: str, lives: int) -> None:
-SNK_SMALL void Cat::init_(str name, Int lives)
+SNK_SMALL void Cat::init_(str name, std::int64_t lives)
 {
     SNK_DEF("__init__", 14, void);
 
     ::snk::creatures::Animal::init_(name);
-    this->lives = py::stored<Int>(this, lives);
+    this->lives = lives;
 }
 
 // L18: def sound(self) -> str:
@@ -123,16 +124,16 @@ void attributes(::snk::creatures::Animal* a)
     if (py::is<::snk::creatures::Dog>(a)) {
         SNK_REQUIRE((py::attr_ok<::snk::creatures::Dog, ::snk::creatures::Animal>(a, "tricks")),
                 46);  SNK_GC();
-        value_1 = py::narrowed_cast<::snk::creatures::Dog, ::snk::creatures::Animal>(a)->tricks;
-                SNK_KEEP(value_1);
+        value_1 =
+                py::small(py::narrowed_cast<::snk::creatures::Dog, ::snk::creatures::Animal>(
+                a)->tricks);  SNK_KEEP(value_1);
     } else {
         value_1 = Int(-1);  SNK_KEEP(value_1);
     }
     py::print("tricks:", value_1, py::is<Lion>(a), py::is<::snk::creatures::Puppy>(a));
             SNK_CHECK_GC(46);
     if (py::is<Cat>(a)) {
-        static_cast<Cat*>(a)->lives = py::stored<Int>(static_cast<Cat*>(a),
-                static_cast<Cat*>(a)->lives - 1);
+        static_cast<Cat*>(a)->lives = py::counted_to(static_cast<Cat*>(a)->lives - 1, "Cat.lives");
         py::print("now", static_cast<Cat*>(a)->lives);  SNK_CHECK_GC(49);
     }
     a->name = py::stored<str>(a, a->name.upper());  SNK_DROP(a); SNK_GC();
@@ -208,13 +209,13 @@ void main()
     list<::snk::creatures::Animal*> zoo{dog_1, puppy_1, cat_1, lion_1,
             py::init(py::make<::snk::creatures::Animal>(), "blob")};
             SNK_ROOTS(zoo, (::snk::creatures::Animal*) a, (str) describe_1, (str) sound_1,
-                    (Int) snk_u, (const py::Descriptor*) print_arg0, (str) print_arg1,
+                    (const py::Descriptor*) print_arg0, (str) print_arg1,
                     (::snk::creatures::Animal*) leo);
     for (::snk::creatures::Animal* a : zoo) {  SNK_KEEP(a); SNK_GC_POLL(73);
         // L74: print(describe(a), "|", a.sound(), "|", tricks_of(a), "|", kind(a))
         str describe_1 = kinds::describe(a);  SNK_KEEP(describe_1); SNK_CHECK(74);
         str sound_1 = a->sound();  SNK_KEEP(sound_1);
-        Int snk_u = ::snk::creatures::tricks_of(a);  SNK_KEEP(snk_u);
+        std::int64_t snk_u = ::snk::creatures::tricks_of(a);
         str kind_1 = ::snk::creatures::kind(a);  SNK_CHECK(74);
         py::print(describe_1, "|", sound_1, "|", snk_u, "|", kind_1);
                 SNK_DROP(describe_1, sound_1); SNK_CHECK(74);

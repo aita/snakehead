@@ -24,27 +24,27 @@ using py::IndexError, py::Int, py::Optional, py::RecursionError, py::list, py::s
 constexpr const char* snk_file_ = "small_functions_depth.py";
 
 // L9: def __init__(self, w: int, h: int) -> None:
-SNK_SMALL void Table::init_(Int w, Int h)
+SNK_SMALL void Table::init_(std::int64_t w, std::int64_t h)
 {
     SNK_DEF("__init__", 9, void);
 
-    this->w = py::stored<Int>(this, w);
-    this->h = py::stored<Int>(this, h);  SNK_ROOTS(this, w, h, (py::array<double>) tmp_1);
+    this->w = w;
+    this->h = h;  SNK_ROOTS(this, (py::array<double>) tmp_1);
     // L12: self.data = array("d", [0.0]) * (w * h)
     py::array<double> tmp_1 = py::array_of_list<double, 'd'>(list<double>{0.0});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
     py::array<double> value_1 = tmp_1 * (w * h);
-            SNK_DROP(h, tmp_1, w); SNK_CHECK(12); SNK_GC_WITH(value_1);
+            SNK_DROP(tmp_1); SNK_CHECK(12); SNK_GC_WITH(value_1);
     this->data = py::stored<py::array<double>>(this, value_1);
 }
 
 // L14: def index(self, x: int, y: int) -> int:
-Int Table::index(Int x, Int y)
+std::int64_t Table::index(Int x, Int y)
 {
-    SNK_DEF_LEAF("index", 14, Int);
+    SNK_DEF_LEAF("index", 14, std::int64_t);
 
     if (0 <= x && x < this->w && (0 <= y && y < this->h)) {
-        return py::own::add<1>(y * this->w, x);
+        return y.value() * this->w + x.value();
     }
     // L17: raise IndexError("outside")
     SNK_RAISE(py::exception_with<IndexError>(py::box(str("outside"))), 17);
@@ -58,25 +58,25 @@ SNK_SMALL double Table::get(std::pair<Int, Int> xy)
     auto [x, y] = xy;
     // L21: return self.data[self.index(x, y)]
     py::array<double> tmp_1 = this->data;
-    Int index_1 = index(x, y);  SNK_CHECK(21);
+    std::int64_t index_1 = index(x, y);  SNK_CHECK(21);
     double item_1{};
     SNK_REQUIRE(tmp_1.item(index_1, item_1), 21);
     return item_1;
 }
 
 // L23: def put(self, x: int, y: int, v: float) -> None:
-SNK_SMALL void Table::put(Int x, Int y, double v)
+SNK_SMALL void Table::put(std::int64_t x, std::int64_t y, double v)
 {
     SNK_DEF_LEAF("put", 23, void);
 
     // L24: self.data[self.index(x, y)] = v
     py::array<double> tmp_1 = this->data;
-    Int index_1 = index(x, y);  SNK_CHECK(24);
+    std::int64_t index_1 = index(py::small(x), py::small(y));  SNK_CHECK(24);
     SNK_REQUIRE(tmp_1.put(index_1, v), 24);
 }
 
 // L26: def add(self, x: int, y: int, v: float) -> float:
-double Table::add(Int x, Int y, double v)
+double Table::add(std::int64_t x, std::int64_t y, double v)
 {
     SNK_DEF_LEAF("add", 26, double);
 
@@ -89,7 +89,7 @@ double Table::add(Int x, Int y, double v)
 }
 
 // L31: def even(n: int) -> bool:
-bool even(Int n)
+bool even(std::int64_t n)
 {
     SNK_DEF_RECURSIVE("even", 31, bool);
 
@@ -97,15 +97,15 @@ bool even(Int n)
     bool value_1;
     if (n == 0) {
         value_1 = true;
-    } else {  SNK_ROOTS(n);
-        bool odd_1 = small_functions_depth::odd(n - 1);  SNK_DROP(n); SNK_CHECK_GC(32);
+    } else {
+        bool odd_1 = small_functions_depth::odd(py::counted_to(n - 1, "odd(n)"));  SNK_CHECK(32);
         value_1 = odd_1;
     }
     return value_1;
 }
 
 // L35: def odd(n: int) -> bool:
-bool odd(Int n)
+bool odd(std::int64_t n)
 {
     SNK_DEF_RECURSIVE("odd", 35, bool);
 
@@ -113,49 +113,45 @@ bool odd(Int n)
     bool value_1;
     if (n == 0) {
         value_1 = false;
-    } else {  SNK_ROOTS(n);
-        bool even_1 = small_functions_depth::even(n - 1);  SNK_DROP(n); SNK_CHECK_GC(36);
+    } else {
+        bool even_1 = small_functions_depth::even(py::counted_to(n - 1, "even(n)"));  SNK_CHECK(36);
         value_1 = even_1;
     }
     return value_1;
 }
 
 // L39: def one(n: int) -> int:
-SNK_SMALL Int one(Int n)
+SNK_SMALL std::int64_t one(std::int64_t n)
 {
-    return n + 1;
+    return py::counted_to(n + 1, "one(return)");
 }
 
 // L43: def two(n: int) -> int:
-SNK_SMALL Int two(Int n)
+SNK_SMALL std::int64_t two(std::int64_t n)
 {
     return small_functions_depth::one(small_functions_depth::one(n));
 }
 
 // L47: def four(n: int) -> int:
-SNK_SMALL Int four(Int n)
+SNK_SMALL std::int64_t four(std::int64_t n)
 {
     return small_functions_depth::two(small_functions_depth::two(n));
 }
 
 // L51: def down(n: int, t: Table) -> float:
-double down(Int n, Table* t)
+double down(std::int64_t n, Table* t)
 {
     SNK_DEF_RECURSIVE("down", 51, double);
 
-    if (n == 0) {  SNK_ROOTS(t);
+    if (n == 0) {
         // L53: return t.add(1, 1, 0.5)
-        double add_1 = t->add(1, 1, 0.5);  SNK_CHECK_GC(53);
+        double add_1 = t->add(1, 1, 0.5);  SNK_CHECK(53);
         return add_1;
     }
-            SNK_ROOTS(n);
     // L54: return down(n - 1, t) + four(n) - n
-    double down_1 = small_functions_depth::down(n - 1, t);  SNK_CHECK_GC(54);
-    double value_1{};
-    SNK_REQUIRE(py::to_float(small_functions_depth::four(n), value_1), 54);
-    double value_2{};
-    SNK_REQUIRE(py::to_float(n, value_2), 54);
-    return down_1 + value_1 - value_2;
+    double down_1 = small_functions_depth::down(n - 1, t);  SNK_CHECK(54);
+    double value_1 = static_cast<double>(small_functions_depth::four(n));
+    return down_1 + value_1 - static_cast<double>(n);
 }
 
 // small_functions_depth.py's top, which the initialisation runs.
@@ -164,15 +160,13 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     ::snk::traceback::snk_h_init();
-            SNK_ROOTS((Int) snk_u, (list<str>) comp, (list<str>) print_arg1,
-                    (py::array<double>) tmp_1, (py::array<double>) tmp_2,
-                    (py::shadow::ErasedWide) held, (py::array<double>) a_item_1,
+            SNK_ROOTS((list<str>) comp, (list<str>) print_arg1, (py::array<double>) tmp_1,
+                    (py::array<double>) tmp_2, (py::shadow::ErasedWide) held,
                     (py::array<Int>) tmp_3, (py::array<Int>) tmp_4, (py::array<Int>) tmp_5,
                     (py::array<Int>) tmp_6, (py::array<Int>) tmp_7, (py::array<Int>) tmp_8,
                     (py::array<Int>) tmp_9, (py::array<Int>) tmp_10, (py::array<Int>) tmp_11,
-                    (py::array<Int>) tmp_12, (py::shadow::ErasedWide) held_2,
-                    (py::array<Int>) whole_item_1, (str) snk_u_2, (Int) item_4, (Int) item_5,
-                    (py::array<Int>) whole_5);
+                    (py::array<Int>) tmp_12, (py::shadow::ErasedWide) held_2, (str) snk_u_2,
+                    (Int) item_4, (Int) item_5, (py::array<Int>) whole_5);
     // L57: t = Table(3, 2)
 
     Table* table_1 = py::init_rooted(py::make<Table>(), 3, 2);  SNK_CHECK(57);
@@ -181,7 +175,7 @@ void snk_h_top()
     // L59: print(t.add(2, 1, 1.5), t.get((0, 0)), four(3), down(100, t), even(10), odd(7))
     double add_1 = small_functions_depth::t->add(2, 1, 1.5);  SNK_CHECK(59);
     double get_1 = small_functions_depth::t->get(std::pair<Int, Int>{0, 0});  SNK_CHECK(59);
-    Int snk_u = small_functions_depth::four(3);  SNK_KEEP(snk_u);
+    std::int64_t snk_u = small_functions_depth::four(3);
     double down_1 = small_functions_depth::down(100, small_functions_depth::t);  SNK_CHECK(59);
     bool even_1 = small_functions_depth::even(10);  SNK_CHECK(59);
     bool odd_1 = small_functions_depth::odd(7);  SNK_CHECK(59);
@@ -229,7 +223,7 @@ void snk_h_top()
             SNK_KEEP(tmp_2); SNK_CHECK_GC(77);
     {
         auto&& held = list<py::array<double>>{tmp_1, tmp_2};  SNK_KEEP(held);
-        for (py::array<double> a_item_1 : held) {  SNK_KEEP(a_item_1); SNK_GC();
+        for (py::array<double> a_item_1 : held) {  SNK_GC_WITH(a_item_1);
             small_functions_depth::a = a_item_1;  SNK_POLL(77);
             small_functions_depth::snk_h_set_a = true;
             // L78: a[-1] = 0.1
@@ -296,7 +290,7 @@ void snk_h_top()
                 tmp_10,
                 tmp_11,
                 tmp_12};  SNK_KEEP(held_2);
-        for (py::array<Int> whole_item_1 : held_2) {  SNK_KEEP(whole_item_1); SNK_GC();
+        for (py::array<Int> whole_item_1 : held_2) {  SNK_GC_WITH(whole_item_1);
             small_functions_depth::whole = whole_item_1;  SNK_POLL(80);
             small_functions_depth::snk_h_set_whole = true;
             // L83: whole[1] = 77

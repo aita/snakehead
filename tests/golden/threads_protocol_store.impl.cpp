@@ -30,26 +30,22 @@ constexpr const char* snk_file_ = "threads_protocol_store.py";
 Named::Named(str& unit, list<Int>& parts) : unit(unit), parts(parts) {}
 
 // L14: def __init__(self, n: int) -> None:
-SNK_SMALL void Bag::init_(Int n)
+SNK_SMALL void Bag::init_(std::int64_t n)
 {
-    SNK_DEF("__init__", 14, void);  SNK_ROOTS(this, n);
+    SNK_DEF("__init__", 14, void);  SNK_ROOTS(this);
 
-    // L15: self.unit = f"bag {n}"
-    str value_1 = py::format("bag ", n);  SNK_CHECK(15); SNK_GC_WITH(value_1);
-    py::store(this, this->unit, py::stored<str>(this, value_1));
+    py::store(this, this->unit, py::stored<str>(this, py::format("bag ", n)));  SNK_GC();
     py::store(this, this->parts, py::stored<list<Int>>(this, list<Int>{n}));
 }
 
 // L20: def __init__(self, n: int) -> None:
-SNK_SMALL void Rope::init_(Int n)
+SNK_SMALL void Rope::init_(std::int64_t n)
 {
     SNK_DEF("__init__", 20, void);
 
-    py::store(this, this->pad, py::stored<Int>(this, n));
+    py::store(this->pad, n);
     py::store(this, this->parts, py::stored<list<Int>>(this, list<Int>{n, n}));  SNK_ROOTS(this);
-    // L23: self.unit = f"rope {n}"
-    str value_1 = py::format("rope ", n);  SNK_CHECK(23); SNK_GC_WITH(value_1);
-    py::store(this, this->unit, py::stored<str>(this, value_1));
+    py::store(this, this->unit, py::stored<str>(this, py::format("rope ", n)));  SNK_GC();
 }
 
 // L30: def rename(xs: list[Named], turn: int) -> None:
@@ -58,9 +54,9 @@ void rename(list<Named*> xs, Int turn)
     SNK_DEF("rename", 30, void);
 
     std::int64_t count31_16 = 0;
-    py::ListNote xs_own_1 = xs.look();
-            SNK_ROOTS(xs, turn, (Named*) counted31_16, (Int) i, (Named*) x);
-    for (Named* counted31_16 : xs.each_asked(xs_own_1)) {  SNK_KEEP(counted31_16); SNK_GC_POLL(31);
+    py::ListNote xs_own_1 = xs.look();  SNK_ROOTS(xs, turn, (Int) i, (Named*) x);
+    for (Named* counted31_16 : xs.each_asked(xs_own_1)) {  SNK_GC_WITH(counted31_16);
+        SNK_REQUIRE(SNK_POLLED_WITH(counted31_16), 31);
         Int i = py::small(count31_16);  SNK_KEEP(i);
         Named* x = counted31_16;  SNK_KEEP(x);
         count31_16 += 1;
@@ -178,7 +174,7 @@ void snk_h_top()
         for (; i < i_end_1; i++) {  SNK_GC();
 
             // L26: [Bag(i) for i in range(5)]
-            Bag* bag_1 = py::init_rooted(py::make<Bag>(), py::small(i));  SNK_CHECK(26);
+            Bag* bag_1 = py::init_rooted(py::make<Bag>(), i);  SNK_CHECK(26);
             comp.append(bag_1);
         }
     }
@@ -190,7 +186,7 @@ void snk_h_top()
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 5, 1);
         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
             // L27: [Rope(i) for i in range(5)]
-            Rope* rope_1 = py::init_rooted(py::make<Rope>(), py::small(i_2));  SNK_CHECK(27);
+            Rope* rope_1 = py::init_rooted(py::make<Rope>(), i_2);  SNK_CHECK(27);
             comp_2.append(rope_1);
         }
     }

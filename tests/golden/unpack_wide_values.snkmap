@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file unpack_wide_values.cppm unpack_wide_values.py
-31 8 class Four:
-43 16 class Nine:
-60 29 class Pair:
-69 34 class Node:
+32 8 class Four:
+44 16 class Nine:
+61 29 class Pair:
+70 34 class Node:
 file unpack_wide_values.impl.cpp unpack_wide_values.py
 29 35 def __init__(self, n: int) -> None:
 31 36 self.n = n
@@ -16,33 +16,33 @@ f 44 50 47 nested
 53 51 def main() -> None:
 64 52 node = Node(1)
 65 53 a, b = node, NINE
-77 54 c = Node(2)
-78 55 print(a.n, b.i, c.n)
-79 56 d, e = make(3)
-81 57 f = [Node(i) for i in range(3)]
-89 58 print(d.n, e.h, len(f))
-90 59 g, (h, i) = nested(4)
-95 60 j = Node(6)
-96 61 print(g.n, h.n, i.p.c, i.q.d, j.n)
-97 62 pairs = [(Node(7), NINE), (Node(8), NINE)]
-101 63 for k, (m, n) in enumerate(pairs):
-109 64 o = Node(k)
-110 65 print(k, m.n, n.a, o.n)
-112 66 q = {1: (Node(9), Pair(NINE, FOUR))}
-117 67 for r, (s, t) in q.items():
-124 68 u = Node(r)
-125 69 print(r, s.n, t.p.b, u.n)
-128 67 for r, (s, t) in q.items():
-129 70 v, w, x, y = Node(1), FOUR, FOUR, "s" + str(c.n)
-135 71 z = Node(2)
-136 72 print(v.n, w.a, x.b, y, z.n)
-138 73 print([(m.n, n.i, Node(5).n) for m, n in pairs])
-147 74 whole = (Node(3), NINE)
-149 75 held = Node(4)
-150 76 print(whole[0].n, whole[1].b, held.n)
-f 54 152 51 main
-155 39 NINE = Nine(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0)
-160 40 FOUR = Four(1.0, 2.0, 3.0, 4.0)
-162 79 main()
-f 156 163 1 <module>
-167 39 NINE = Nine(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0)
+75 54 c = Node(2)
+76 55 print(a.n, b.i, c.n)
+77 56 d, e = make(3)
+79 57 f = [Node(i) for i in range(3)]
+87 58 print(d.n, e.h, len(f))
+88 59 g, (h, i) = nested(4)
+93 60 j = Node(6)
+94 61 print(g.n, h.n, i.p.c, i.q.d, j.n)
+95 62 pairs = [(Node(7), NINE), (Node(8), NINE)]
+99 63 for k, (m, n) in enumerate(pairs):
+107 64 o = Node(k)
+108 65 print(k, m.n, n.a, o.n)
+110 66 q = {1: (Node(9), Pair(NINE, FOUR))}
+115 67 for r, (s, t) in q.items():
+122 68 u = Node(r)
+123 69 print(r, s.n, t.p.b, u.n)
+126 67 for r, (s, t) in q.items():
+127 70 v, w, x, y = Node(1), FOUR, FOUR, "s" + str(c.n)
+133 71 z = Node(2)
+134 72 print(v.n, w.a, x.b, y, z.n)
+136 73 print([(m.n, n.i, Node(5).n) for m, n in pairs])
+145 74 whole = (Node(3), NINE)
+147 75 held = Node(4)
+148 76 print(whole[0].n, whole[1].b, held.n)
+f 54 150 51 main
+153 39 NINE = Nine(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0)
+158 40 FOUR = Four(1.0, 2.0, 3.0, 4.0)
+160 79 main()
+f 154 161 1 <module>
+165 39 NINE = Nine(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0)

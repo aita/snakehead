@@ -25,9 +25,9 @@ using py::Int, py::Optional, py::dict, py::list, py::none, py::str;
 constexpr const char* snk_file_ = "dict_get_union.py";
 
 // L6: def __init__(self, n: int) -> None:
-SNK_SMALL void P::init_(Int n)
+SNK_SMALL void P::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L13: def show(v: Value | None) -> str:
@@ -78,10 +78,10 @@ void main()
                     (std::variant<P*, Int, list<Int>, str, std::monostate>) v,
                     (std::variant<P*, Int, list<Int>, str, std::monostate>) w, (str) show_5,
                     (std::variant<P*, Int, list<Int>, str, std::monostate>) part_typed,
-                    (str) part_type_name, (str) show_6, (str) show_7, (dict<Int, Optional<Int>>) e,
-                    (Optional<Int>) snk_u, (Optional<Int>) snk_u_1, (Optional<Int>) snk_u_2,
-                    (Optional<Int>) snk_u_3, (Optional<Int>) snk_u_4, (Optional<Int>) snk_u_5,
-                    (Optional<Int>) snk_u_6, (dict<Int, std::variant<Int, str, std::monostate>>) f,
+                    (str) show_6, (str) show_7, (dict<Int, Optional<Int>>) e, (Optional<Int>) snk_u,
+                    (Optional<Int>) snk_u_1, (Optional<Int>) snk_u_2, (Optional<Int>) snk_u_3,
+                    (Optional<Int>) snk_u_4, (Optional<Int>) snk_u_5, (Optional<Int>) snk_u_6,
+                    (dict<Int, std::variant<Int, str, std::monostate>>) f,
                     (list<std::variant<Int, str, std::monostate>>) comp_2,
                     (dict<Int, Optional<list<Int>>>) g, (dict<Int, P*>) h, (P*) p);
     {
@@ -121,7 +121,7 @@ void main()
     str part_type_name;
     if (part_typed.index() == 0) {
         part_type_name = py::type_attr_name(py::type_of(*std::get_if<0>(&part_typed)));
-                SNK_KEEP(part_type_name); SNK_GC();
+                SNK_GC_WITH(part_type_name);
     } else if (part_typed.index() == 1) {
         part_type_name = "int";
     } else if (part_typed.index() == 2) {
@@ -132,7 +132,7 @@ void main()
         part_type_name = "NoneType";
     }
             SNK_DROP(part_typed);
-    py::print(show_5, part_type_name);  SNK_DROP(show_5, part_type_name); SNK_CHECK_GC(34);
+    py::print(show_5, part_type_name);  SNK_DROP(show_5); SNK_CHECK_GC(34);
     // L35: print(show(d.pop("b", None)), show(d.pop("b", None)), len(d))
     str show_6 = dict_get_union::show(d.pop_or_none("b"));  SNK_KEEP(show_6); SNK_CHECK_GC(35);
     str show_7 = dict_get_union::show(d.pop_or_none("b"));  SNK_KEEP(show_7); SNK_CHECK_GC(35);
@@ -175,8 +175,8 @@ void main()
             SNK_DROP(g); SNK_CHECK_GC(41);
     dict<Int, P*> h = dict<Int, P*>{{1, py::init(py::make<P>(), 6)}, {2, nullptr}};  SNK_KEEP(h);
     P* p = h.get_or_none(1);  SNK_KEEP(p);
-    py::print(p != none ? p->n : Int(0), h.get_or_none(2) == none, h.get_or_none(3) == none);
-            SNK_DROP(h, p); SNK_CHECK_GC(44);
+    py::print(p != none ? py::small(p->n) : Int(0), h.get_or_none(2) == none,
+            h.get_or_none(3) == none);  SNK_DROP(h, p); SNK_CHECK_GC(44);
 }
 
 // dict_get_union.py's top, which the initialisation runs.

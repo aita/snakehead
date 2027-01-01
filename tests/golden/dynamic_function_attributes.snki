@@ -20,4 +20,4 @@ def by_class() -> Any: noalloc
 def $called_floor_of_math(x: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, NameError, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, NameError, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
-cpp-interface 80f999dbc454ca410255df5d8e0d021b
+cpp-interface 8f3bcc439179b9beb6ba5b7cd19772dc

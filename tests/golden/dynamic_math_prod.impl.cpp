@@ -41,8 +41,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     ::snk::math::snk_h_init();  SNK_CHECK(0);
-            SNK_ROOTS((Any) held5, (Any) held5_2, (Any) held5_3, (Int) total1_product,
-                    (Int) held5_4, (Int) held5_6);
+            SNK_ROOTS((Any) held5, (Any) held5_2, (Any) held5_3, (Int) held5_4, (Int) held5_6);
     // L5: print(p([1, 2.5]), p([]), p([2, 3]), math.prod([1, 2, 3]), math.prod([2.0], start=3),
     //         math.perm(5, 2), math.dist([0, 0], [3, 4]), math.fsum([.1] * 10))
     Any held5 = dynamic_math_prod::p(py::box(list<Any>{py::box(Int(1)), py::box(2.5)}));
@@ -53,10 +52,10 @@ void snk_h_top()
             SNK_KEEP(held5_3); SNK_CHECK_GC(5);
     list<Int> from2_product{1, 2, 3};
 
-    Int total1_product = 1;  SNK_KEEP(total1_product);
+    Int total1_product = 1;
     for (Int now1_product : from2_product) {  SNK_POLL(5);
         total1_product = total1_product * now1_product;
-                SNK_KEEP(total1_product); SNK_GC_BIG_WITH(total1_product, from2_product);
+                SNK_GC_BIG_WITH(total1_product, from2_product, total1_product);
     }
     Int held5_4 = total1_product;  SNK_KEEP(held5_4);
     list<double> from4_product{2.0};

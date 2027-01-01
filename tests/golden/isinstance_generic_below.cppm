@@ -8,6 +8,7 @@
 // isinstance() and a class pattern of a generic class below another generic one.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module isinstance_generic_below;
@@ -36,7 +37,7 @@ struct Base : Object {
     SNK_SMALL void init_(T t);
 
     // L10: def look(self) -> int:
-    SNK_SMALL Int look();
+    SNK_SMALL std::int64_t look();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -48,7 +49,7 @@ template <class T> SNK_SMALL void Base<T>::init_(T t)
 }
 
 // L10: def look(self) -> int:
-template <class T> SNK_SMALL Int Base<T>::look()
+template <class T> SNK_SMALL std::int64_t Base<T>::look()
 {
     return 7;
 }

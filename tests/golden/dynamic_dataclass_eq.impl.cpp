@@ -159,14 +159,13 @@ void snk_h_top()
             std::variant<Int, str>{std::in_place_index<0>, 1});
     dynamic_dataclass_eq::x = py::stored_global<std::variant<Int, str>>(
             std::variant<Int, str>{std::in_place_index<1>, "a"});
-            SNK_ROOTS((py::shadow::ErasedWide) held, (Any) _dyn_C_23_0_item_1, (Any) snk_u,
-                    (V*) v_2, (Any) snk_u_1, (V*) v_4, (Any) snk_u_2, (V*) v_6, (Any) snk_u_3,
-                    (V*) v_8, (Any) snk_u_10, (V*) v_10, (Any) snk_u_11, (V*) v_12, (Any) tmp_29,
-                    (Any) v_15, (V*) v_16, (Any) snk_u_12);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (Any) snk_u, (V*) v_2, (Any) snk_u_1, (V*) v_4,
+                    (Any) snk_u_2, (V*) v_6, (Any) snk_u_3, (V*) v_8, (Any) snk_u_10, (V*) v_10,
+                    (Any) snk_u_11, (V*) v_12, (Any) tmp_29, (Any) v_15, (V*) v_16, (Any) snk_u_12);
     {
         auto&& held = list<Any>{py::box(&P::descriptor), py::box(&Q::descriptor)};
                 SNK_KEEP(held); SNK_GC();
-        for (Any _dyn_C_23_0_item_1 : held) {  SNK_KEEP(_dyn_C_23_0_item_1); SNK_GC();
+        for (Any _dyn_C_23_0_item_1 : held) {  SNK_GC_WITH(_dyn_C_23_0_item_1);
             dynamic_dataclass_eq::_dyn_C_23_0 = _dyn_C_23_0_item_1;  SNK_POLL(23);
             dynamic_dataclass_eq::snk_h_set_Zudyn_C_23_0 = true;
             // L23: C
@@ -389,7 +388,6 @@ void snk_h_start()
 void V::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->x);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType V::gc_type{sizeof(V), &py::trace_object<V>, nullptr, false, 0, &V::descriptor};
@@ -410,7 +408,6 @@ void Q::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->v);
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType Q::gc_type{sizeof(Q), &py::trace_object<Q>, nullptr, false, 0, &Q::descriptor};
@@ -420,7 +417,6 @@ const py::Descriptor Q::descriptor{"Q", nullptr, &Q::gc_type, "__main__",
 void L::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType L::gc_type{sizeof(L), &py::trace_object<L>, nullptr, false, 0, &L::descriptor};
@@ -459,8 +455,7 @@ static const py::dyn::Method snk_dyn_V_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_V_init_[] = {{"x", 0, false}};
 static const py::dyn::ClassTable snk_dyn_V_{&V::descriptor, snk_dyn_V_fields_, 1,
-        snk_dyn_V_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<V*>(o)->dyn_attrs_; }, snk_dyn_V_init_, 1,
+        snk_dyn_V_methods_, 3, nullptr, 0, nullptr, snk_dyn_V_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<V>(), a0_))); },
@@ -493,8 +488,7 @@ static const py::dyn::DataField snk_dyn_Q_data_[] = {
     {"n", 15},
 };
 static const py::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, snk_dyn_Q_fields_, 2, nullptr, 0,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Q*>(o)->dyn_attrs_; },
-        snk_dyn_Q_init_, 2,
+        nullptr, 0, nullptr, snk_dyn_Q_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Q>(), a[0], a[1]))); },
         "Q.__init__", 131, snk_dyn_Q_data_, 2, &py::dyn::clone_object<Q>};
@@ -518,8 +512,7 @@ static const py::dyn::Method snk_dyn_L_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_L_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_L_{&L::descriptor, snk_dyn_L_fields_, 1,
-        snk_dyn_L_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<L*>(o)->dyn_attrs_; }, snk_dyn_L_init_, 1,
+        snk_dyn_L_methods_, 2, nullptr, 0, nullptr, snk_dyn_L_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<L>(), a0_))); },

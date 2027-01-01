@@ -196,10 +196,8 @@ void main()
             (list<::snk::threading::Thread*>) comp, (fn<void()>) _call1_1,
             (list<::snk::threading::Thread*>) ts, (list<::snk::threading::Thread*>) comp_2,
             (fn<void()>) _call1_2, (list<::snk::threading::Thread*>) comp_3, (fn<void()>) _call0_1,
-            (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
-            (::snk::threading::Thread*) t_item_2, (list<str>) comp_4, (str) elt,
-            (Iterator<str>*) generator_1, (list<str>) comp_5, (str) elt_2,
-            (Iterator<str>*) generator_2, (list<str>) comp_6, (str) elt_3,
+            (list<str>) comp_4, (str) elt, (Iterator<str>*) generator_1, (list<str>) comp_5,
+            (str) elt_2, (Iterator<str>*) generator_2, (list<str>) comp_6, (str) elt_3,
             (Iterator<str>*) generator_3);
 
     Held* held = py::init_rooted(py::make<Held>(),
@@ -260,16 +258,18 @@ void main()
     }
             SNK_DROP(rest);
     ts += comp_3;  SNK_KEEP(ts); SNK_DROP(comp_3); SNK_GC();
-    ::snk::threading::Thread* t;
-    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_KEEP(t_item_1); SNK_GC();
-        t = t_item_1;  SNK_KEEP(t); SNK_POLL(61);
+    ::snk::threading::Thread* t = nullptr;
+    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_GC_WITH(t, t_item_1);
+        t = t_item_1;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 61);
         t->start();  SNK_CHECK(62);
     }
-    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
-        t = t_item_2;  SNK_KEEP(t); SNK_POLL(63);
+    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_GC_WITH(t, t_item_2);
+        t = t_item_2;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 63);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(64);
     }
-            SNK_DROP(t, ts);
+            SNK_DROP(ts);
     // L65: print(bad, list(FORWARD), list(held.words), list(last))
     list<str> comp_4 = list<str>::to_fill();  SNK_KEEP(comp_4);
     str elt;  SNK_KEEP(elt);

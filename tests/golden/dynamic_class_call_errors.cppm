@@ -28,7 +28,6 @@ struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any x{};
-    Any dyn_attrs_{};
 
     // L10: def __init__(self, x, *, k=1):
     SNK_SMALL void init_(Any x, Any k = py::box(Int(1)));
@@ -68,9 +67,8 @@ struct D : C {
 struct E : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L32: class F(E):
@@ -88,7 +86,6 @@ struct G : Object {
     static const py::Descriptor descriptor;
     Int a{};
     Int b{};
-    Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
     void init_(Int a, Int b = 2);

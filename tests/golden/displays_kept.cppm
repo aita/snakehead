@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module displays_kept;
@@ -32,10 +33,10 @@ inline list<list<Int>> more = list<list<Int>>::of_object(nullptr);
 inline bool snk_h_set_more{};
 
 // L3: def make(n: int) -> list[dict[str, int]]:
-list<dict<str, Int>> make(Int n);
+list<dict<str, Int>> make(std::int64_t n);
 
 // L13: def make_lists(n: int) -> list[list[int]]:
-list<list<Int>> make_lists(Int n);
+list<list<Int>> make_lists(std::int64_t n);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

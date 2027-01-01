@@ -11,6 +11,7 @@
 // near the 64-bit wrap (4 * 2**62 is 0 modulo 2**64) are refused, not wrapped.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include "snakehead/check.hpp"
 
@@ -35,13 +36,13 @@ SNK_SMALL Int small_repeats();
 SNK_SMALL void show(str what, Exception* e);
 
 // L20: def lists(n: int) -> None:
-void lists(Int n);
+void lists(std::int64_t n);
 
 // L48: def strs(n: int) -> None:
-void strs(Int n);
+void strs(std::int64_t n);
 
 // L81: def byte_seqs(n: int) -> None:
-void byte_seqs(Int n);
+void byte_seqs(std::int64_t n);
 
 // L114: def main() -> None:
 void main();

@@ -53,118 +53,130 @@ g 35
 398 99 self._snk_merge(self._snk_d, "update", args, kwds)
 405 101 def _snk_merge(self, d, what, args, kwds):
 409 102 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
-416 103 if len(args) > 1:
-419 104 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
-429 105 for other in args:
-432 106 _fill(d, other)
-438 107 for key in kwds:
-442 108 d[key] = kwds[key]
-445 107 for key in kwds:
-454 111 def _fill(d, other):
-462 113 if isinstance(other, DictBase):
-464 114 d.update(other._snk_held())
-469 116 d.update(other)
-478 0 
-484 28 _nothing = _Nothing()   # (what no dict of the program's holds)
-486 826 def update(self, other=(), /, **kwds):
-492 0 
-g 568
-g 571
-g 574
-g 577
-g 580
-g 583
-g 586
-g 589
-g 592
-g 595
-g 598
-g 601
-g 604
-g 607
-g 610
-g 615
-g 619
-g 623
-g 626
-g 629
-g 634
+415 103 if len(args) > 1:
+418 104 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
+428 105 for other in args:
+431 106 _fill(d, other)
+437 107 for key in kwds:
+441 108 d[key] = kwds[key]
+444 107 for key in kwds:
+453 111 def _fill(d, other):
+461 113 if isinstance(other, DictBase):
+463 114 d.update(other._snk_held())
+468 116 d.update(other)
+477 0 
+483 28 _nothing = _Nothing()   # (what no dict of the program's holds)
+485 826 def update(self, other=(), /, **kwds):
+491 0 
+g 567
+g 570
+g 573
+g 576
+g 579
+g 582
+g 585
+g 588
+g 591
+g 594
+g 597
+g 600
+g 603
+g 606
+g 609
+g 614
+g 618
+g 622
+g 625
+g 628
+g 633
+file _dyn_slice.cppm ../../stdlib/_dyn_slice.py
+file _dyn_slice.impl.cpp ../../stdlib/_dyn_slice.py
+29 0 
+41 8 _none_given = object()
+44 14 def __init__(self, first=_none_given, second=_none_given, step=None, /, *more):
+49 12 __slots__ = ("start", "stop", "step")
+57 0 
 file _dyn_bases.cppm ../../stdlib/_dyn_bases.py
-35 13 class DictObject(DictBase):
+35 14 class DictObject(DictBase):
 file _dyn_bases.impl.cpp ../../stdlib/_dyn_bases.py
-32 14 def __init__(self, /, *args, **kwds):
-39 16 self._snk_d: dict = self._snk_own()
-43 17 self._snk_merge(self._snk_d, "dict", args, kwds)   # (not self.update(), as in CPython)
-52 19 def _snk_own(self) -> dict:
-57 21 return self._snk_d if hasattr(self, "_snk_d") else {}
-71 23 def _snk_start(self):
-76 24 self._snk_d = self._snk_own()
-83 26 def _snk_raw(self):
-88 28 return self._snk_d
-95 30 def __repr__(self):
-101 31 return repr(self._snk_d)
-111 33 def __copy__(self):
-117 34 raise TypeError(f"copy.copy() of a {type(self).__name__!r}, a class below dict, is not supported in dynamic code yet")
-124 36 def copy(self):
-129 38 return dict(self._snk_d)
-138 41 def fromkeys(cls, iterable, value=None, /):
-142 42 """Create a new dictionary with keys from iterable and values set to value."""
-147 43 made = cls()
-152 44 for key in iterable:
-156 45 made[key] = value
-158 44 for key in iterable:
-159 46 return made
-163 48 def __or__(self, other):
-168 49 if not isinstance(other, dict):
-180 50 return NotImplemented
-184 51 made = dict(self._snk_d)
-190 52 made.update(other)
-191 53 return made
-195 55 def __ror__(self, other):
-201 56 if not isinstance(other, dict):
-213 57 return NotImplemented
-216 58 made = dict(other)
-219 59 made.update(self._snk_d)
-225 60 return made
-229 62 def __ior__(self, other):
-234 63 self._snk_merge(self._snk_d, "update", (other,), {})
-243 64 return self
-248 66 def __ne__(self, other):   # (dict's own, whatever __eq__ the class has)
-271 67 if isinstance(other, DictBase):
-273 68 return self._snk_d != other._snk_held()
-285 69 if isinstance(other, dict):
-294 70 return self._snk_d != other
-303 71 return NotImplemented
-308 41 def fromkeys(cls, iterable, value=None, /):
-324 10 from _dyn_collections import DictBase
-327 0 
-331 81 _EMPTY = ()   # (what list() is given where nothing is)
-332 95 def __init__(self, iterable=_EMPTY, /):
-338 10 from _dyn_collections import DictBase
-g 383
-384 10 from _dyn_collections import DictBase
-g 388
-389 10 from _dyn_collections import DictBase
-g 391
-392 10 from _dyn_collections import DictBase
-g 394
-395 10 from _dyn_collections import DictBase
-g 397
-398 10 from _dyn_collections import DictBase
-g 400
-401 10 from _dyn_collections import DictBase
-g 403
-404 10 from _dyn_collections import DictBase
-g 406
-407 10 from _dyn_collections import DictBase
-g 411
-412 10 from _dyn_collections import DictBase
-g 414
-415 10 from _dyn_collections import DictBase
-g 417
-418 10 from _dyn_collections import DictBase
-g 420
-421 10 from _dyn_collections import DictBase
+33 15 def __init__(self, /, *args, **kwds):
+40 17 self._snk_d: dict = self._snk_own()
+44 18 self._snk_merge(self._snk_d, "dict", args, kwds)   # (not self.update(), as in CPython)
+53 20 def _snk_own(self) -> dict:
+58 22 return self._snk_d if hasattr(self, "_snk_d") else {}
+72 24 def _snk_start(self):
+77 25 self._snk_d = self._snk_own()
+84 27 def _snk_raw(self):
+89 29 return self._snk_d
+96 31 def __repr__(self):
+102 32 return repr(self._snk_d)
+112 34 def __copy__(self):
+118 35 raise TypeError(f"copy.copy() of a {type(self).__name__!r}, a class below dict, is not supported in dynamic code yet")
+125 37 def copy(self):
+130 39 return dict(self._snk_d)
+139 42 def fromkeys(cls, iterable, value=None, /):
+143 43 """Create a new dictionary with keys from iterable and values set to value."""
+148 44 made = cls()
+153 45 for key in iterable:
+157 46 made[key] = value
+159 45 for key in iterable:
+160 47 return made
+164 49 def __or__(self, other):
+169 50 if not isinstance(other, dict):
+181 51 return NotImplemented
+185 52 made = dict(self._snk_d)
+191 53 made.update(other)
+192 54 return made
+196 56 def __ror__(self, other):
+202 57 if not isinstance(other, dict):
+214 58 return NotImplemented
+217 59 made = dict(other)
+220 60 made.update(self._snk_d)
+226 61 return made
+230 63 def __ior__(self, other):
+235 64 self._snk_merge(self._snk_d, "update", (other,), {})
+244 65 return self
+249 67 def __ne__(self, other):   # (dict's own, whatever __eq__ the class has)
+272 68 if isinstance(other, DictBase):
+274 69 return self._snk_d != other._snk_held()
+286 70 if isinstance(other, dict):
+295 71 return self._snk_d != other
+304 72 return NotImplemented
+309 42 def fromkeys(cls, iterable, value=None, /):
+325 10 from _dyn_collections import DictBase
+330 11 from _dyn_slice import slice
+331 0 
+341 82 _EMPTY = ()   # (what list() is given where nothing is)
+342 96 def __init__(self, iterable=_EMPTY, /):
+345 269 _shown: Any = []   # (the sets whose repr() is being made)
+346 394 def __init__(self, iterable=_EMPTY, /):
+348 486 def __init__(self, iterable=_EMPTY, /):
+351 489 def _snk_start(self, iterable=_EMPTY, /):
+357 10 from _dyn_collections import DictBase
+g 402
+403 10 from _dyn_collections import DictBase
+g 407
+408 10 from _dyn_collections import DictBase
+g 410
+411 10 from _dyn_collections import DictBase
+g 413
+414 10 from _dyn_collections import DictBase
+g 416
+417 10 from _dyn_collections import DictBase
+g 419
+420 10 from _dyn_collections import DictBase
+g 422
+423 10 from _dyn_collections import DictBase
+g 425
+426 10 from _dyn_collections import DictBase
+g 430
+431 10 from _dyn_collections import DictBase
+g 433
+434 10 from _dyn_collections import DictBase
+g 436
+437 10 from _dyn_collections import DictBase
+g 439
+440 10 from _dyn_collections import DictBase
 file dynamic_below_dict_raw.cppm dynamic_below_dict_raw.py
 30 4 class D(dict):
 44 6 class Ks(dict):

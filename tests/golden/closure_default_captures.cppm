@@ -131,7 +131,7 @@ template <class T> struct Box;
 template <class T>
 struct rep_closure_5 {
     Box<T>* self_;
-    Int n;
+    std::int64_t n;
     list<T> operator()(Int m = 2);
     void trace_fields(py::Tracer& t) const;
 };
@@ -153,7 +153,7 @@ struct Box : Object {
     SNK_SMALL void init_(T v);
 
     // L43: def get(self, n: int) -> list[T]:
-    list<T> get(Int n);
+    list<T> get(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -165,7 +165,7 @@ template <class T> SNK_SMALL void Box<T>::init_(T v)
 }
 
 // L43: def get(self, n: int) -> list[T]:
-template <class T> list<T> Box<T>::get(Int n)
+template <class T> list<T> Box<T>::get(std::int64_t n)
 {
     SNK_DEF("get", 43, list<T>);
 
@@ -197,7 +197,7 @@ template <class T> list<T> rep_closure_5<T>::operator()(Int m)
     SNK_DEF("rep", 44, list<T>);
 
     // L45: return [self.v] * (m + n)
-    list<T> value_1 = list<T>{self_->v} * (m + n);  SNK_CHECK(45); SNK_GC_WITH(value_1);
+    list<T> value_1 = list<T>{self_->v} * (m + py::small(n));  SNK_CHECK(45); SNK_GC_WITH(value_1);
     return value_1;
 }
 

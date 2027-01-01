@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file dynamic_range_steps.cppm dynamic_range_steps.py
 31 70 class Index:
-48 64 def given(n, step):
-98 55 def say(x):
+47 64 def given(n, step):
+97 55 def say(x):
 file dynamic_range_steps.impl.cpp dynamic_range_steps.py
 30 71 def __init__(self, n):
 32 72 self.n = n
@@ -74,50 +74,50 @@ f 348 562 33 leaves
 639 51 return out, i, n
 f 566 647 45 changed
 649 55 def say(x):
-654 56 log.append(x)
-656 57 return x
-f 650 657 55 say
-660 54 def order(log):
-669 55 def say(x):
-673 59 for i in range(say(1), say(9), say(3)):
-724 60 log.append(-i)
-735 59 for i in range(say(1), say(9), say(3)):
-737 60 log.append(-i)
-741 61 return log
-f 661 742 54 order
-745 78 def anything(a, b, step):
-753 79 out = []
-757 80 try:
-763 81 for i in range(a, b, step):
-770 82 out.append(i)
-773 83 if len(out) > 4:
-775 84 break
-l 758 779
-781 86 out.append(f"{type(e).__name__}: {e}")
-l 780 786
-787 87 return out
-f 746 788 78 anything
-791 90 def main():
-796 91 for a, b in [(0, 10), (10, 0), (0, 0), (-5, 6), (3, 4)]:
-813 92 for step in [1, 2, 3, 7, 100, -1, -2, -3, -100]:
-830 93 print(a, b, step, walk(a, b, step), back(a, b, step))
-839 94 print(doubled(12), leaves(20, 2), leaves(5, 2), leaves(0, 3), changed(7, 3), order([]))
-851 95 big = 1 << 62
-854 96 print(walk(big, big + 5, 2), walk(big * 4, big * 4 - 5, -2), walk(0, big * 8, big * 3), back(-big * 2, big * 2, big))
-865 97 print(list(given(7, 3)), [i for i in range(0, 9, len("abc"))], sum(i * i for i in range(9, 0, -len("ab"))))
-915 98 try:
-916 99 walk(0, 5, len(""))
-l 916 917
-918 101 print("ValueError:", e)
-l 918 919
-920 102 for args in [(0, 9, Index(4)), (Index(1), 5, 2), (0, 9, 2.0), ("a", 9, 1), (0, 9, True), (0, None, 1), (0, 5, 0)]:
-937 103 print(anything(*args))
-g 947
-948 103 print(anything(*args))
-f 792 960 90 main
-963 106 main()
-f 964 968 1 <module>
-g 1036
-1037 106 main()
-g 1040
-1041 106 main()
+653 56 log.append(x)
+655 57 return x
+f 650 656 55 say
+659 54 def order(log):
+668 55 def say(x):
+672 59 for i in range(say(1), say(9), say(3)):
+723 60 log.append(-i)
+734 59 for i in range(say(1), say(9), say(3)):
+736 60 log.append(-i)
+740 61 return log
+f 660 741 54 order
+744 78 def anything(a, b, step):
+752 79 out = []
+756 80 try:
+762 81 for i in range(a, b, step):
+769 82 out.append(i)
+772 83 if len(out) > 4:
+774 84 break
+l 757 778
+780 86 out.append(f"{type(e).__name__}: {e}")
+l 779 785
+786 87 return out
+f 745 787 78 anything
+790 90 def main():
+795 91 for a, b in [(0, 10), (10, 0), (0, 0), (-5, 6), (3, 4)]:
+812 92 for step in [1, 2, 3, 7, 100, -1, -2, -3, -100]:
+829 93 print(a, b, step, walk(a, b, step), back(a, b, step))
+838 94 print(doubled(12), leaves(20, 2), leaves(5, 2), leaves(0, 3), changed(7, 3), order([]))
+850 95 big = 1 << 62
+853 96 print(walk(big, big + 5, 2), walk(big * 4, big * 4 - 5, -2), walk(0, big * 8, big * 3), back(-big * 2, big * 2, big))
+864 97 print(list(given(7, 3)), [i for i in range(0, 9, len("abc"))], sum(i * i for i in range(9, 0, -len("ab"))))
+914 98 try:
+915 99 walk(0, 5, len(""))
+l 915 916
+917 101 print("ValueError:", e)
+l 917 918
+919 102 for args in [(0, 9, Index(4)), (Index(1), 5, 2), (0, 9, 2.0), ("a", 9, 1), (0, 9, True), (0, None, 1), (0, 5, 0)]:
+936 103 print(anything(*args))
+g 946
+947 103 print(anything(*args))
+f 791 959 90 main
+962 106 main()
+f 963 967 1 <module>
+g 1034
+1035 106 main()
+g 1038
+1039 106 main()

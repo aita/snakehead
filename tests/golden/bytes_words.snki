@@ -13,7 +13,7 @@ class Order: heap
   def step() -> int: may raise ValueError, RecursionError; may allocate
 def rebound() -> None: may raise struct.error, ValueError, RecursionError; may allocate
 def by_steps(stop: int) -> list[int]: may raise KeyboardInterrupt, RecursionError; may allocate
-def main() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, struct.error, IndexError, Exception; may allocate
-def $init() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, struct.error, IndexError, Exception; may allocate
-def $start() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, struct.error, IndexError, Exception; may allocate
-cpp-interface 70cd6568f66f0ae1b6f23df11128550f
+def main() -> None: may raise ValueError, struct.error, KeyboardInterrupt, RecursionError, UnicodeEncodeError, IndexError, Exception; may allocate
+def $init() -> None: may raise ValueError, struct.error, KeyboardInterrupt, RecursionError, UnicodeEncodeError, IndexError, Exception; may allocate
+def $start() -> None: may raise ValueError, struct.error, KeyboardInterrupt, RecursionError, UnicodeEncodeError, IndexError, Exception; may allocate
+cpp-interface 94c25d2f349ae1dac45f8b2591e9addf

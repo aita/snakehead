@@ -25,9 +25,9 @@ using py::Int, py::Optional, py::dict, py::fn, py::list, py::none, py::str;
 using py::operator*;
 
 // L9: def __init__(self, v: int) -> None:
-SNK_SMALL void Obj::init_(Int v)
+SNK_SMALL void Obj::init_(std::int64_t v)
 {
-    this->v = py::stored<Int>(this, v);
+    this->v = v;
     this->peer = nullptr;
 }
 
@@ -43,9 +43,9 @@ SNK_SMALL str Obj::repr_()
 }
 
 // L18: def __init__(self, v: int) -> None:
-SNK_SMALL void Eq::init_(Int v)
+SNK_SMALL void Eq::init_(std::int64_t v)
 {
-    this->v = py::stored<Int>(this, v);
+    this->v = v;
 }
 
 // L21: def __eq__(self, other: object) -> bool:
@@ -92,7 +92,7 @@ SNK_SMALL Int negated(Int n)
 }
 
 // L234: def maybe_int(n: int) -> int | None:
-SNK_SMALL Optional<Int> maybe_int(Int n)
+SNK_SMALL Optional<Int> maybe_int(std::int64_t n)
 {
     return n != 0 ? Optional<Int>{py::some, n} : Optional<Int>{py::nothing};
 }
@@ -102,38 +102,35 @@ void garbage()
 {
     SNK_DEF("garbage", 238, void);
 
-    py::stack<Vector<Obj*>> vector_obj;  SNK_ROOTS(vector_obj, (list<Held<Eq*>*>) held, (Obj*) o);
+    py::stack<Vector<Obj*>> vector_obj;  SNK_ROOTS(vector_obj, (list<Held<Eq*>*>) held);
     Vector<Obj*>* v = py::init_rooted(vector_obj.make(), 2);  SNK_CHECK_GC(240);
     list<Held<Eq*>*> held = list<Held<Eq*>*>::to_fill();  SNK_KEEP(held);
-    Obj* o;
-    for (std::int64_t i = 0; i < 300; ) {  SNK_GC_POLL(242);
+    Obj* o = nullptr;
+    for (std::int64_t i = 0; i < 300; ) {  SNK_GC_WITH(o); SNK_POLL(242);
         const std::int64_t i_end_1 = py::range_block_end(i, 300, 1);
-        for (; i < i_end_1; i++) {  SNK_GC();
-            v->append(py::init(py::make<Obj>(), py::small(i)));  SNK_CHECK(243);
-            o = v->at(py::small(i));  SNK_KEEP(o); SNK_CHECK(244);
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(o);
+            v->append(py::init(py::make<Obj>(), i));  SNK_CHECK(243);
+            o = v->at(i);  SNK_CHECK(244);
             if (o != none) {
                 // L246: o.peer = first_or([Obj(-i)])
                 Obj* first_or_1 = generic_optional::first_or<Obj*>(
-                        list<Obj*>{py::init(py::make<Obj>(), py::small(-i))}, nullptr);
-                        SNK_CHECK(246);
+                        list<Obj*>{py::init(py::make<Obj>(), -i)}, nullptr);  SNK_CHECK(246);
                 o->peer = first_or_1;
             }
-            held.append(py::init(py::make<Held<Eq*>>(), py::init(py::make<Eq>(), py::small(i)),
-                    std::pair<Eq*, Int>{py::init(py::make<Eq>(), py::small(i + 1)), i},
-                    list<Eq*>{py::init(py::make<Eq>(), py::small(i + 2)), nullptr}));
-                    SNK_CHECK(247);
+            held.append(py::init(py::make<Held<Eq*>>(), py::init(py::make<Eq>(), i),
+                    std::pair<Eq*, Int>{py::init(py::make<Eq>(), i + 1), i},
+                    list<Eq*>{py::init(py::make<Eq>(), i + 2), nullptr}));  SNK_CHECK(247);
         }
     }
     Int t = 0;
-    while (true) {  SNK_GC_WITH(t); SNK_POLL(249);
-        o = v->remove_first();  SNK_KEEP(o); SNK_CHECK(250);
+    while (true) {  SNK_GC_WITH(o, t); SNK_POLL(249);
+        o = v->remove_first();  SNK_CHECK(250);
         if (o == none) {
             break;
         }
         Obj* p = o->peer;
-        t += o->v - (p != none ? p->v : Int(0));
+        t += o->v - (p != none ? p->v : Int(0).value());
     }
-            SNK_DROP(o);
     for (Held<Eq*>* h : held) {  SNK_POLL(255);
         auto held_2 = h->pair;
         auto& [a, b] = held_2;
@@ -144,7 +141,7 @@ void garbage()
         if (h->value != none && a != none && c != none) {  SNK_GC_WITH(t, h, held_2, c);
             // L259: t += h.value.v + a.v + c.v + b
             SNK_REQUIRE(py::not_none_attr_ok(h->value, "v"), 259);
-            t += py::own::add<1>(py::own::add<1>(py::not_none(h->value)->v + a->v, c->v), b);
+            t += py::small(py::not_none(h->value)->v + a->v + c->v) + b;
         }
     }
             SNK_DROP(held);
@@ -275,7 +272,8 @@ str lambda_closure_16::operator()(Eq* x)
     if (x == none) {
         value_1 = "none";
     } else {  SNK_ROOTS(x);
-        str tmp_1 = py::to_str(x->v);  SNK_DROP(x); SNK_CHECK(282); SNK_GC_WITH(tmp_1);
+        str tmp_1 = py::to_str(Int(x->v));
+                SNK_DROP(x); SNK_CHECK(282); SNK_GC_WITH(value_1, tmp_1);
         value_1 = tmp_1;
     }
     return value_1;
@@ -290,7 +288,7 @@ str lambda_closure_17::operator()(Optional<Int> x)
     if (x == none) {
         value_1 = "none";
     } else {  SNK_ROOTS(x);
-        str tmp_1 = py::to_str(*x);  SNK_DROP(x); SNK_CHECK(282); SNK_GC_WITH(tmp_1);
+        str tmp_1 = py::to_str(*x);  SNK_DROP(x); SNK_CHECK(282); SNK_GC_WITH(value_1, tmp_1);
         value_1 = tmp_1;
     }
     return value_1;

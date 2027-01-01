@@ -2,13 +2,13 @@ snakehead-interface 1
 module dynamic_type_copies (dynamic_type_copies.py)
 imports functools _dyn_functools traceback _dyn_builtins
 def _dyn_attr_counted$calls$of(other: Any, has_other: Any, there: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, NameError; may allocate; escapes other, has_other, there
+def size(x: Any, k: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes x, k
 def $ov200_size(x: int, k: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
 def $ov250_size(x: str, k: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
 def poly[T](x: T, n: int) -> float | int: may raise TypeError, OverflowError, KeyboardInterrupt, RecursionError; may allocate; escapes x
 class Node: heap
-  field v: int | str
-  def __init__(v: int | str) -> None: noalloc; escapes v
-  def __repr__() -> str: may raise RecursionError; may allocate
+  field v: Any
+  def __init__(v: int | str) -> None: may raise RecursionError; noalloc; escapes v
 def kind(x: Any) -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes x
 def $ov200_kind(x: int) -> str: may raise ValueError, RecursionError; may allocate
 def $ov250_kind(x: str) -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes x
@@ -16,12 +16,14 @@ def $ov300_kind(x: float) -> str: may raise RecursionError; may allocate
 def $ov350_kind(x: bool) -> str: may raise RecursionError; may allocate
 def outer(x: Any, n: int) -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes x
 def flat(x: Any) -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt; may allocate; escapes x
-def $ov200_flat(x: Any) -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt; may allocate; escapes x
+def $ov200_flat(x: list[Any]) -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt; may allocate
 def $ov250_flat(x: int) -> int: noalloc; escapes x
 def binds(x: int) -> Any: may raise RecursionError; noalloc; escapes x
 def $ov200_binds(x: str) -> str: may raise RecursionError; noalloc; escapes x
+def assigns(x: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
 def $ov200_assigns(x: int | str) -> str: may raise ValueError, RecursionError; may allocate
 def $ov250_assigns(x: str) -> str: may raise RecursionError; may allocate
+def named(x: Any, sep: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x, sep
 def $ov200_named(x: int, sep: str) -> str: may raise MemoryError, OverflowError; may allocate
 def $ov250_named(x: str, sep: str) -> str: may allocate
 def gathers(x: int | str, into: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x, into
@@ -34,22 +36,25 @@ def closes(x: int | str) -> Callable[[int], int | str]: may raise RecursionError
 def yields(x: int | list[int]) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; noalloc; escapes x
 def adds(x: int | str) -> int: may allocate; escapes x
 class Box: heap
-  field n: int
-  def __init__() -> None: noalloc
+  field n: Any
+  def __init__() -> None: may raise RecursionError; noalloc
   def put(x: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, x
-  def $ov200_put(x: str) -> Box: may allocate; escapes self
-  def $ov250_put(x: int) -> Box: may allocate; escapes self, x
+  def $ov200_put(x: str) -> Box: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self
+  def $ov250_put(x: int) -> Box: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, x
   def shown(x: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
   def $ov200_shown(x: int) -> int: may allocate
   def $ov250_shown(x: str) -> str: may allocate
+def pair(a: Any, b: Any, last: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes a, b, last
 def $ov200_pair(a: int, b: int, last: int) -> int: may allocate
 def $ov250_pair(a: str, b: int, last: int) -> str: may raise ValueError, RecursionError; may allocate
 def $ov300_pair(a: int, b: str, last: int) -> Any: may raise ValueError, RecursionError; may allocate
+def fails(x: Any) -> Any: may raise ZeroDivisionError, TypeError, AttributeError, ValueError, IndexError, KeyError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
 def $ov200_fails(x: int) -> int: may raise ZeroDivisionError; noalloc
 def $ov250_fails(x: str) -> int: may raise ValueError, RecursionError; may allocate; escapes x
+def deep(x: Any) -> Any: may raise TypeError, AttributeError, RecursionError, KeyboardInterrupt; may allocate
 def $ov200_deep(x: int) -> Any: may raise RecursionError, KeyboardInterrupt; may allocate
-def $ov250_deep(x: str) -> Any: may raise RecursionError, KeyboardInterrupt; noalloc
+def $ov250_deep(x: Any) -> Any: may raise RecursionError, KeyboardInterrupt; noalloc
 def main() -> None: may raise KeyboardInterrupt, RecursionError, TypeError, OverflowError, UnicodeEncodeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError, BaseException; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt, UnicodeEncodeError, MemoryError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt, UnicodeEncodeError, MemoryError; may allocate
-cpp-interface fb6a424feeaba5b8478b4aab39d51e98
+cpp-interface 16ab9a7c43b2bee4a92fdd05391b1fb7

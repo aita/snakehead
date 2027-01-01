@@ -57,13 +57,14 @@ list<Int> f()
     return r;
 }
 
-Any lambda_closure_1::operator()()
+Int lambda_closure_1::operator()()
 {
-    SNK_DEF_LEAF("<lambda>", 19, Any);
+    SNK_DEF_LEAF("<lambda>", 19, Int);
 
     // L19: n
     Any tmp_1 = py::dyn::free(n->value, "n");  SNK_CHECK(19);
-    return tmp_1;
+    Int tmp_2 = py::unbox_int(tmp_1, nullptr);  SNK_CHECK(19);
+    return tmp_2;
 }
 
 // L18: def g(q):
@@ -72,17 +73,16 @@ Int g(Int q)
     SNK_DEF("g", 18, Int);
 
     const py::call_level level_;
-    py::stack<py::fn_object<py::fn<Any()>, lambda_closure_1>> lambda_frame;
+    py::stack<py::fn_object<py::fn<Int()>, lambda_closure_1>> lambda_frame;
     py::Cell<Any>* n = py::make<py::Cell<Any>>();
     n->value = py::stored<Any>(n, py::dyn::unbound());  SNK_ROOTS(lambda_frame);
-    py::fn<Any()> k = py::in_frame(lambda_frame.make(lambda_closure_1{n}));
+    py::fn<Int()> k = py::in_frame(lambda_frame.make(lambda_closure_1{n}));
     if (q != 0) {
         n->value = py::stored<Any>(n, py::box(Int(2)));  SNK_GC();
     }
     // L22: return k()
-    Any result_1 = k();  SNK_CHECK(22); SNK_GC_WITH(result_1);
-    Int tmp_1 = py::unbox_int(result_1, nullptr);  SNK_CHECK(22); SNK_GC_WITH(tmp_1);
-    return tmp_1;
+    Int result_1 = k();  SNK_CHECK(22); SNK_GC_WITH(result_1);
+    return result_1;
 }
 
 Any lambda_closure_2::operator()()
@@ -323,11 +323,11 @@ std::pair<Int, Int> loop(Any xs)
     SNK_DEF("loop", 82, std::pair<Int, Int>);
 
     const py::call_level level_;
-    Int t;
-    bool is_set_t = false;
     Int u;
     bool is_set_u = false;
-    Any v;  SNK_ROOTS(t, u, v, (py::dyn::Loop) loop_1);
+    Int t;
+    bool is_set_t = false;
+    Any v;  SNK_ROOTS(u, t, v, (py::dyn::Loop) loop_1);
     // L83: for v in xs:
     //          t: int = v * 2
     //          if t > 4:
@@ -436,12 +436,11 @@ void snk_h_top()
     dynamic_unbound_closures::n = 7;
             SNK_ROOTS((list<Int>) held45, (str) held45_2,
                     (std::pair<list<Int>, list<Int>>) held45_3, (Any) held45_4,
-                    (py::shadow::ErasedWide) held, (Int) q_item_1, (str) print_arg0,
+                    (py::shadow::ErasedWide) held, (str) print_arg0,
                     (py::shadow::ErasedWide) held_2, (Int) a_item_1, (Any) tmp_1, (Any) tmp_2,
                     (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
-                    (py::shadow::ErasedWide) held_3, (Any) fn_item_1, (Any) fn_1, (Int) a_1,
-                    (str) print_arg0_2, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
-                    (py::shadow::ErasedWide) held_4, (Any) xs_item_1);
+                    (py::shadow::ErasedWide) held_3, (Any) fn_1, (Int) a_1, (str) print_arg0_2,
+                    (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (py::shadow::ErasedWide) held_4);
     // L45: print(f(), nested(), comp(), h())
 
     list<Int> held45 = dynamic_unbound_closures::f();  SNK_KEEP(held45); SNK_CHECK(45);
@@ -456,7 +455,7 @@ void snk_h_top()
     py::print_in_turn(held45, held45_2, held45_3, held45_4);  SNK_CHECK_GC(45);
     {
         auto&& held = list<Int>{1, 0};  SNK_KEEP(held);
-        for (Int q_item_1 : held) {  SNK_KEEP(q_item_1); SNK_GC();
+        for (Int q_item_1 : held) {  SNK_GC_WITH(q_item_1);
             dynamic_unbound_closures::q = q_item_1;  SNK_POLL(46);
             dynamic_unbound_closures::snk_h_set_q = true;
             SNK_TRY {
@@ -545,7 +544,7 @@ void snk_h_top()
             {
                 auto&& held_3 = list<Any>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6};
                         SNK_KEEP(held_3);
-                for (Any fn_item_1 : held_3) {  SNK_KEEP(fn_item_1); SNK_GC();
+                for (Any fn_item_1 : held_3) {  SNK_GC_WITH(fn_item_1);
                     dynamic_unbound_closures::fn = fn_item_1;  SNK_POLL(113);
                     dynamic_unbound_closures::snk_h_set_fn = true;
                     SNK_TRY {
@@ -581,7 +580,7 @@ void snk_h_top()
     Any tmp_11 = py::dyn::box_copy(list<Int>{3, 4});  SNK_KEEP(tmp_11); SNK_CHECK_GC(120);
     {
         auto&& held_4 = list<Any>{tmp_9, tmp_10, tmp_11};  SNK_KEEP(held_4);
-        for (Any xs_item_1 : held_4) {  SNK_KEEP(xs_item_1); SNK_GC();
+        for (Any xs_item_1 : held_4) {  SNK_GC_WITH(xs_item_1);
             dynamic_unbound_closures::xs = xs_item_1;  SNK_POLL(120);
             dynamic_unbound_closures::snk_h_set_xs = true;
             SNK_TRY {

@@ -108,7 +108,7 @@ every heap class
 - The debug checks of the collector's inline code (`SNAKEHEAD_GC_DEBUG`) are on with `SNAKEHEAD_DEBUG`
   (the dev profile, and `--release --debug-checks`).
 
-- A mark starts once twice as much was allocated as is live, and at least 2 MiB ("When a mark starts", below), and advances a part
+- A mark starts once twice as much was allocated as is live, and at least 8 MiB ("When a mark starts", below), and advances a part
   per step, paced by what was allocated since the last one. Meanwhile the script runs between
   steps: a reference stored into the heap is shaded (Dijkstra's insertion barrier: generated
   stores write `snakehead::shaded(x)`, `member<T>` fields and the containers' own stores shade
@@ -255,7 +255,7 @@ code and the runtime have nothing of what follows. How the threads' side works:
   that region's mark starts, all of them at a shared cycle's first stop. A thread's end promotes what
   its handles hold and moves their cells to the shared space's roots. A handle notes the thread that
   made it, and `get()` compares: on another it is a RuntimeError, pending beside an empty value,
-  until `share()` promoted what it holds. (A host that calls it says `build(host_shares=True)`: SPEC.md 9.3 rule 1.)
+  until `share()` promoted what it holds. (A host that calls it says `shares = true` in `[host]`: SPEC.md 9.3 rule 1.)
   `tests/runtime/threads_handles.cpp`.
 - **A mode where each operation is atomic** (SPEC.md 5.3 T7, decided: the default for a program
   that starts threads). A thread is a region of `shared.hpp` (T1), and a program with threads
@@ -375,7 +375,7 @@ inner loop without its safe points takes the same time.
 
 **What threads cost the work of one thread** (clang 18, Linux, 4 cores; the least of several runs, which move by several per cent). A
 stand-alone program that imports `threading` and makes no `Thread` is built as one of one thread. Here a thread that
-does nothing was started and ended first, and shares nothing (`--release --no-debug`):
+does nothing was started and ended first, and shares nothing (`--release --debug=none`):
 
 | program | default (T7) | `--threads=racy` |
 |---|---|---|
@@ -861,7 +861,7 @@ what is live from one collection's end to the next, whatever the clock says
 (`tests/runtime/steps_in_pieces.cpp`); in practice the peak is two to two and a half times what is live
 (`tests/memory_rounds_test.py`).
 
-Measured on a virtual machine of 4 cores, clang 18, `--release --no-debug`: a list of N nodes of which one
+Measured on a virtual machine of 4 cores, clang 18, `--release --debug=none`: a list of N nodes of which one
 after another is replaced (three runs or more), then other programs (one run). Longest step in ms
 of CPU time, before and after:
 
@@ -888,7 +888,9 @@ host that calls `collect_step()` are the same within the noise.
 **When a mark starts.** The incremental collector starts one once twice as much was allocated as was live after the last: the
 heap grows to three times what lives, and a program that keeps much has fewer marks of it. While little is live in the program's own
 heap it waits longer, for eight times what is live but no more than 64 MiB (from 32 MiB live on that is the twice above): so the wait
-adds less than 64 MiB, whatever the program. A heap with next to nothing in it waits for 2 MiB; a
+adds less than 64 MiB, whatever the program. (`snakehead::gc::Settings::small_heap_wait`: a host may say
+more before the program runs, as the compiler compiled by itself does.) A heap with next to nothing in it waits for 8 MiB (2 MiB until 0.4:
+are-we-fast-yet's Storage takes 13% less time with 8, its DeltaBlue 7%, and a process a few MB more); a
 thread's or a job's own for twice what is live and at least 1 MiB, as there may be many. (The threads' shared heap has a pace of its own, design/threads-gc.md.)
 `SNAKEHEAD_GC_PACE=1`, an environment variable the program reads when it starts, gives the pace of 0.3 back: a mark after as
 much as is live, at least 1 MiB. It takes any number from 0.25 to 16, the times what is live and the MiB of a small heap; less

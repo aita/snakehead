@@ -144,6 +144,27 @@ let map_blocks (f : A.stmt list -> A.stmt list) (s : A.stmt) : A.stmt =
   | A.Match (x, cases) -> { s with s = A.Match (x, List.map (fun (c : A.match_case) -> { c with mbody = f c.mbody }) cases) }
   | _ -> s
 
+(* [s] with [f] of each whole expression of its own and of its blocks', targets too (not a def's or a class's) *)
+let rec map_own_exprs (f : A.expr -> A.expr) (s : A.stmt) : A.stmt =
+  let b = List.map (map_own_exprs f) and fo = Option.map f in
+  let d = match s.s with
+    | A.Return v -> A.Return (fo v)
+    | A.Delete ts -> A.Delete (List.map f ts)
+    | A.Assign (ts, v) -> A.Assign (List.map f ts, f v)
+    | A.AugAssign (t, o, v) -> A.AugAssign (f t, o, f v)
+    | A.AnnAssign (t, a, v, _) -> (match v with Some v -> A.Assign ([ f t ], f v) | None -> A.AnnAssign (t, a, None, false))
+    | A.For (t, it, x, y) -> A.For (f t, f it, b x, b y)
+    | A.While (c, x, y) -> A.While (f c, b x, b y)
+    | A.If (c, x, y) -> A.If (f c, b x, b y)
+    | A.With (items, x) -> A.With (List.map (fun (i : A.withitem) -> { A.context_expr = f i.context_expr; optional_vars = fo i.optional_vars }) items, b x)
+    | A.Raise (x, y) -> A.Raise (fo x, fo y)
+    | A.Try (x, hs, o, fin) -> A.Try (b x, List.map (fun (h : A.handler) -> { h with htype = fo h.htype; hbody = b h.hbody }) hs, b o, b fin)
+    | A.Assert (x, y) -> A.Assert (f x, fo y)
+    | A.Expr e -> A.Expr (f e)
+    | A.Match (x, cases) -> A.Match (f x, List.map (fun (c : A.match_case) -> { c with guard = fo c.guard; mbody = b c.mbody }) cases)
+    | d -> d in
+  { s with s = d }
+
 (* Every expression a statement evaluates when it runs, those of its blocks included (not a
    nested def's or class's, nor annotations or del targets); an assignment's value before its
    targets. *)
@@ -320,12 +341,12 @@ let rec expr_names acc (e : A.expr) =
    module variable. [imported]: whether a name an import binds is another module's class or
    alias (the loader knows: Front.imported_aliases). *)
 let type_alias ?(imported = fun (_ : string) -> false) (body : A.stmt list) (s : A.stmt) : (string * A.expr) option =
-  let classes = List.filter_map (fun (st : A.stmt) -> match st.s with A.ClassDef c -> Some c | _ -> None) body in
-  let generic n = List.exists (fun (c : A.classdef) -> c.cname = n && c.ctype_params <> []) classes in
+  let classes = lazy (List.filter_map (fun (st : A.stmt) -> match st.s with A.ClassDef c -> Some c | _ -> None) body) in
+  let generic n = List.exists (fun (c : A.classdef) -> c.cname = n && c.ctype_params <> []) (Lazy.force classes) in
   let rec named ~aliases (v : A.expr) =
     match v.desc with
     | A.Name ("int" | "float" | "str" | "bool") -> true
-    | A.Name n -> List.exists (fun (c : A.classdef) -> c.cname = n) classes || List.mem n aliases || imported n
+    | A.Name n -> List.exists (fun (c : A.classdef) -> c.cname = n) (Lazy.force classes) || List.mem n aliases || imported n
     | _ -> form ~aliases v
   and form ~aliases (v : A.expr) =
     match v.desc with
@@ -358,7 +379,7 @@ let type_alias ?(imported = fun (_ : string) -> false) (body : A.stmt list) (s :
       | _ -> false) body in
   match s.s with
   | A.AnnAssign ({ desc = A.Name n; _ }, { desc = A.Name "TypeAlias"; _ }, Some v, _) -> Some (n, v)
-  | A.Assign ([ { desc = A.Name n; _ } ], v) when named ~aliases:(before [] body) v && not (declared n) -> Some (n, v)
+  | A.Assign ([ { desc = A.Name n; _ } ], ({ desc = A.Name _ | A.Subscript _ | A.BinOp _; _ } as v)) when named ~aliases:(before [] body) v && not (declared n) -> Some (n, v)
   | _ -> None
 
 (* The module whose top the questions below are about (Check and the loader set it), the names
@@ -461,13 +482,13 @@ let is_module_constant (s : A.stmt) =
 (* A module variable: a name a top-level assignment binds that is not a constant, a type
    alias (type_alias) or __all__ (its value is computed when the module is initialised). *)
 let is_module_var (s : A.stmt) =
-  (not (is_module_constant s))
+  (match s.s with
+   | A.AnnAssign ({ desc = A.Name _; _ }, _, Some _, _) -> true
+   | A.Assign ([ { desc = A.Name "__all__"; _ } ], _) -> false
+   | A.Assign ([ { desc = A.Name _; _ } ], _) -> true
+   | _ -> false)
+  && (not (is_module_constant s))
   && type_alias !module_body s = None
-  && (match s.s with
-      | A.AnnAssign ({ desc = A.Name _; _ }, _, Some _, _) -> true
-      | A.Assign ([ { desc = A.Name "__all__"; _ } ], _) -> false
-      | A.Assign ([ { desc = A.Name _; _ } ], _) -> true
-      | _ -> false)
 
 (* Where code of a module names what its top binds by a def, a class or an import: for each
    scope (a top-level statement, a def's body, a lambda's body: the module's C++ name and the

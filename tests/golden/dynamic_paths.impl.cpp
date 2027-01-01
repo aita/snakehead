@@ -175,8 +175,7 @@ void snk_h_top()
     const py::call_level level_;
             SNK_ROOTS((Any) held5, (Any) a, (Any) held5_2, (Any) a_1, (Any) b, (Any) held5_3,
                     (Any) a_2, (Any) held5_4, (Any) tmp_1, (Any) tmp_2,
-                    (py::shadow::ErasedWide) held, (Any) _dyn_x_8_0_item_1, (Any) held14,
-                    (Any) held14_2);
+                    (py::shadow::ErasedWide) held, (Any) held14, (Any) held14_2);
     ::snk::pathlib::snk_h_init();  SNK_CHECK(3);
     dynamic_paths::x = py::stored_global<Any>(py::dyn::unbound());
     // L5: print(f(4, 2), f(pathlib.Path("a"), "x"), f(pathlib.Path("a"), pathlib.Path("q")), f("z",
@@ -219,7 +218,7 @@ void snk_h_top()
     Any tmp_2 = py::box(path_5);  SNK_KEEP(tmp_2); SNK_GC();
     {
         auto&& held = list<Any>{tmp_1, tmp_2};  SNK_KEEP(held);
-        for (Any _dyn_x_8_0_item_1 : held) {  SNK_KEEP(_dyn_x_8_0_item_1); SNK_GC();
+        for (Any _dyn_x_8_0_item_1 : held) {  SNK_GC_WITH(_dyn_x_8_0_item_1);
             dynamic_paths::_dyn_x_8_0 = _dyn_x_8_0_item_1;  SNK_POLL(8);
             dynamic_paths::snk_h_set_Zudyn_x_8_0 = true;
             Any _dyn_x_8_0_1 = dynamic_paths::_dyn_x_8_0;
@@ -272,12 +271,12 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void P::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void P::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(P, "P", "__main__");
+const py::GcType P::gc_type{sizeof(P), nullptr, nullptr, false, 0, &P::descriptor};
+const py::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
+        py::type_id("__main__", "P"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<P>};
 // the names of class P for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Method snk_dyn_P_methods_[] = {
     {"__fspath__", nullptr, 0,
@@ -285,7 +284,7 @@ static const py::dyn::Method snk_dyn_P_methods_[] = {
          return py::box(static_cast<P*>(o)->snk_u_ZuZufspath_Zu()); }},
 };
 static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, nullptr, 0, snk_dyn_P_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<P*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<P>())); }, "P", 0, nullptr, 0,
         &py::dyn::clone_object<P>};

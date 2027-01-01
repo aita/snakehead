@@ -4,7 +4,7 @@ imports arcade
 class Board: heap
   field cells: list[int]
   def __init__() -> None: may raise RecursionError; may allocate
-  def put(row: int, col: int, value: int) -> None: may raise IndexError; may allocate; escapes value
-  def get(row: int, col: int) -> int: may raise IndexError; may allocate
+  def put(row: int, col: int, value: int) -> None: may raise IndexError; noalloc; escapes value
+  def get(row: int, col: int) -> int: may raise IndexError; noalloc
   def score() -> int: may raise RecursionError; may allocate
-cpp-interface 9358b63d021140601051763f6c7a31ce
+cpp-interface ccaa7b0e1a95293729f73902c65b955b

@@ -158,9 +158,9 @@ SNK_SMALL Int Grand::go(Int x)
 }
 
 // L97: @chk def fail(self) -> int:
-Int Grand::_decorated_decorators_methods_classes_5_Grand_fail()
+std::int64_t Grand::_decorated_decorators_methods_classes_5_Grand_fail()
 {
-    SNK_DEF("fail", 97, Int);
+    SNK_DEF("fail", 97, std::int64_t);
 
     // L99: raise ValueError(self.go(1))
     Int go_1 = go(1);  SNK_CHECK(99);
@@ -168,13 +168,13 @@ Int Grand::_decorated_decorators_methods_classes_5_Grand_fail()
 }
 
 // L97: chk def fail(self) -> int:
-SNK_SMALL Int Grand::fail()
+SNK_SMALL std::int64_t Grand::fail()
 {
-    SNK_DEF("wrapper", 97, Int);
+    SNK_DEF("wrapper", 97, std::int64_t);
 
     py::print("fail");
     // L12: return f(*args, **kwargs)
-    Int _decorated_decorators_methods_classes_5_Grand_fail_1 =
+    std::int64_t _decorated_decorators_methods_classes_5_Grand_fail_1 =
             _decorated_decorators_methods_classes_5_Grand_fail();  SNK_CHECK(12);
     return _decorated_decorators_methods_classes_5_Grand_fail_1;
 }
@@ -185,7 +185,7 @@ Int inner_closure_1::operator()(P2* a, P2* b)
 
     if (a->x > b->x) {
         // L38: return f(b, a)
-        Int result_1 = f(b, a);  SNK_CHECK(38); SNK_GC_WITH(result_1);
+        Int result_1 = f(b, a);  SNK_CHECK(38); SNK_GC_WITH(a, b, result_1);
         return result_1;
     }
     // L39: return f(a, b)
@@ -215,7 +215,7 @@ void main()
             SNK_ROOTS(box_obj, (py::stack<Box<str>>) box_obj_1,
                     (py::stack<HasDist_of<P2*>>) hasdist_of_obj, (py::stack<Grand>) grand_obj,
                     (P2*) p, (P2*) q, (Int) snk_u, (Int) snk_u_1, (Int) snk_u_2,
-                    (py::shadow::ErasedWide) held, (Base*) x, (fn<Int(Int)>) g, (Int) result_1,
+                    (py::shadow::ErasedWide) held, (fn<Int(Int)>) g, (Int) result_1,
                     (list<Int>) comp, (fn<Int(Int)>) made1_elt, (list<Int>) from2_elt,
                     (Int) now1_elt, (Int) asked1_elt);
     Box<Int>* b = py::init(box_obj.make(), 3);  SNK_GC();
@@ -246,7 +246,7 @@ void main()
     {
         auto&& held = list<Base*>{py::make<Base>(), py::make<Kid>(), py::make<Grand>()};
                 SNK_KEEP(held);
-        for (Base* x : held) {  SNK_KEEP(x); SNK_GC_POLL(111);
+        for (Base* x : held) {  SNK_GC_WITH(x); SNK_POLL(111);
             // L112: print(x.run())
             Int run_1 = x->run();  SNK_CHECK(112);
             py::print(run_1);  SNK_CHECK(112);

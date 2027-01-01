@@ -8,6 +8,7 @@
 //         what more than one would need.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -29,11 +30,11 @@ export namespace snk::threads_alone {
 struct Item : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     py::member<Item> next{};
 
     // L14: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -43,7 +44,7 @@ inline dict<Int, list<Int>> TABLE = dict<Int, list<Int>>::of_object(nullptr);
 inline Optional<list<Int>> LAST = Optional<list<Int>>{std::monostate{}};
 
 // L19: def fill(n: int) -> int:
-Int fill(Int n);
+Int fill(std::int64_t n);
 
 // L39: def waits() -> list[bool]:
 list<bool> waits();

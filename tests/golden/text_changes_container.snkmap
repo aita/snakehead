@@ -84,45 +84,45 @@ f 165 171 79 <lambda>
 245 75 return str([x.n for x in filter(lambda x: x.key() < 0, xs)])
 259 76 if k == 10:
 261 77 return ",".join([str(x) for x in xs])
-269 78 if k == 11:
-270 79 xs.sort(key=lambda x: x.key())
-271 80 return str(len(xs))
-273 81 if k == 12:
-275 82 return str({x.key(): x.n for x in xs})
-283 83 if k == 13:
-285 84 return str(any(x.key() == -3 for x in xs))
-295 85 if k == 14:
-297 86 return "%s %r" % (xs, xs)
-301 87 if k == 15:
-303 88 return str(W.k)
-307 89 if k == 16:
-309 90 return str(sum([x.key() for x in xs]))
-317 91 if k == 17:
-320 92 return str([(i, x.key()) for i, x in enumerate(xs)]) + str([(a.key(), b.n) for a, b in zip(xs, xs)])
-357 93 if k == 18:
-359 94 ys = [x.n for x in xs if x.key()] + [x.n for x in reversed(xs) if x.key()]
-386 95 return str(ys)
-389 96 return "?"
-f 175 390 53 attempt
-393 99 def main() -> None:
-397 100 for how in range(7):
-400 101 for k in range(19):
-403 102 if (how == 5 and k == 2) or (how == 6 and k == 15):
-404 103 continue   # (a dict's repr: "changed size during iteration" here, CPython goes on)
-406 104 W.xs = [Item(i + 1) for i in range(5)]
-415 105 W.d = {i: Item(i) for i in range(5)}
-425 106 W.k = {Item(i): i for i in range(4)} if k == 15 else {}
+268 78 if k == 11:
+269 79 xs.sort(key=lambda x: x.key())
+270 80 return str(len(xs))
+272 81 if k == 12:
+274 82 return str({x.key(): x.n for x in xs})
+282 83 if k == 13:
+284 84 return str(any(x.key() == -3 for x in xs))
+294 85 if k == 14:
+296 86 return "%s %r" % (xs, xs)
+300 87 if k == 15:
+302 88 return str(W.k)
+306 89 if k == 16:
+308 90 return str(sum([x.key() for x in xs]))
+316 91 if k == 17:
+319 92 return str([(i, x.key()) for i, x in enumerate(xs)]) + str([(a.key(), b.n) for a, b in zip(xs, xs)])
+356 93 if k == 18:
+358 94 ys = [x.n for x in xs if x.key()] + [x.n for x in reversed(xs) if x.key()]
+385 95 return str(ys)
+388 96 return "?"
+f 175 389 53 attempt
+392 99 def main() -> None:
+396 100 for how in range(7):
+399 101 for k in range(19):
+402 102 if (how == 5 and k == 2) or (how == 6 and k == 15):
+403 103 continue   # (a dict's repr: "changed size during iteration" here, CPython goes on)
+405 104 W.xs = [Item(i + 1) for i in range(5)]
+414 105 W.d = {i: Item(i) for i in range(5)}
+424 106 W.k = {Item(i): i for i in range(4)} if k == 15 else {}
 440 107 W.how = how
 441 108 W.calls = 0
 443 109 try:
 445 110 r = attempt(k)
-l 444 448
-450 112 r = f"{type(e).__name__} {e}"
-l 449 453
-454 113 W.calls = 99
-455 114 print(how, k, r[:300], len(W.xs), len(W.d))
-f 394 461 99 main
-464 31 W = World()
-472 117 main()
-f 465 473 1 <module>
-477 31 W = World()
+l 444 447
+449 112 r = f"{type(e).__name__} {e}"
+l 448 452
+453 113 W.calls = 99
+454 114 print(how, k, r[:300], len(W.xs), len(W.d))
+f 393 460 99 main
+463 31 W = World()
+471 117 main()
+f 464 472 1 <module>
+476 31 W = World()

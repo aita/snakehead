@@ -184,14 +184,14 @@ SNK_SMALL Int Loud::size(Int n)
 }
 
 // L36: def size(self, n: int, step: int = 3, *more: int, loud: bool = False) -> int:
-SNK_SMALL Int Loud::snk_h_own_4_size_Loud(Int n, Int step, tuple_of<Int> more, bool loud)
+SNK_SMALL Int Loud::snk_h_own_4_size_Loud(Int n, std::int64_t step, tuple_of<Int> more, bool loud)
 {
     SNK_DEF("size", 36, Int);
 
-    if (loud) {  SNK_ROOTS(n, step);
+    if (loud) {  SNK_ROOTS(n);
         py::print("size", n, step, more);  SNK_CHECK_GC(38);
     }
-    return n + step;
+    return n + py::small(step);
 }
 
 // L42: def through(node: Node) -> str:
@@ -201,12 +201,12 @@ str through(Node* node)
 
     Any v = node->visit(4);  SNK_CHECK(43);
     // L44: seen = v if isinstance(v, int) else -1
-    Int value_1;  SNK_ROOTS(node, value_1, (Int) tmp_2, (Int) tmp_3);
+    Int value_1;  SNK_ROOTS(node, (Int) tmp_2, (Int) tmp_3);
     if (py::any_is_int(v)) {
-        Int tmp_1 = py::unbox_int(v, nullptr);  SNK_CHECK(44); SNK_GC_WITH(tmp_1);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        Int tmp_1 = py::unbox_int(v, nullptr);  SNK_CHECK(44); SNK_GC_WITH(value_1, tmp_1);
+        value_1 = tmp_1;
     } else {
-        value_1 = Int(-1);  SNK_KEEP(value_1);
+        value_1 = Int(-1);
     }
     Int seen = value_1;
     // L45: return f"{seen} {node.size(2)} {node.text(7)}"
@@ -235,10 +235,10 @@ void snk_h_top()
             SNK_ROOTS((py::stack<Total>) total_obj, (py::stack<Twice>) twice_obj,
                     (py::stack<Total>) total_obj_1, (py::stack<Total>) total_obj_2,
                     (py::stack<Twice>) twice_obj_1, (py::stack<Loud>) loud_obj,
-                    (py::shadow::ErasedWide) held, (Node*) node_item_1);
+                    (py::shadow::ErasedWide) held);
     {
         auto&& held = override_more_forms::nodes;  SNK_KEEP(held);
-        for (Node* node_item_1 : held) {  SNK_KEEP(node_item_1); SNK_GC();
+        for (Node* node_item_1 : held) {  SNK_GC_WITH(node_item_1);
             override_more_forms::node = node_item_1;  SNK_POLL(49);
             override_more_forms::snk_h_set_node = true;
             // L50: print(through(node))

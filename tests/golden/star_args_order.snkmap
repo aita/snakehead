@@ -57,23 +57,23 @@ f 147 153 58 renew
 f 157 190 65 keywords
 193 73 def main() -> None:
 200 74 names = ["up", "down"]
-212 75 plain_calls(names)
-214 76 print(join(*names, grow(names, "a")), names)
-220 77 print(ended("e", *names, end=grow(names, "b")), names)
-225 78 print(ended(grow(names, "c"), *names), names)  # evaluated before the list is spread
-230 79 print(join("h", *names, *names, grow(names, "d"), *names))
-239 80 print(join(*names, *[grow(names, k) for k in "ef"]))
-252 81 print(join(*names, join(*names, grow(names, "i"))), len(names))
-260 82 ns = [1, 2, 3, 2**70]
-265 83 print(total(*ns, pop(ns)), total(*ns, -pop(ns), *ns), ns)
-277 84 row = Row(*names[:2], last=grow(names, "j"))
-282 85 print(row.with_(*names, grow(row.cells, "k")), row.cells)
-288 86 print(Row(*names, last=grow(names, "l")).cells == names)
-293 87 print(Wide(names).cells[-2:], names[-1])
-299 88 keywords(names[:2])
-300 89 for i in range(3):
-305 90 if len(join(*names, grow(names, str(i)))) > 40:
-311 91 print(i, join(*names, grow(names, "m")).count("m"))
-f 194 319 73 main
-322 94 main()
-f 323 327 1 <module>
+211 75 plain_calls(names)
+213 76 print(join(*names, grow(names, "a")), names)
+219 77 print(ended("e", *names, end=grow(names, "b")), names)
+224 78 print(ended(grow(names, "c"), *names), names)  # evaluated before the list is spread
+229 79 print(join("h", *names, *names, grow(names, "d"), *names))
+238 80 print(join(*names, *[grow(names, k) for k in "ef"]))
+251 81 print(join(*names, join(*names, grow(names, "i"))), len(names))
+259 82 ns = [1, 2, 3, 2**70]
+264 83 print(total(*ns, pop(ns)), total(*ns, -pop(ns), *ns), ns)
+276 84 row = Row(*names[:2], last=grow(names, "j"))
+281 85 print(row.with_(*names, grow(row.cells, "k")), row.cells)
+287 86 print(Row(*names, last=grow(names, "l")).cells == names)
+292 87 print(Wide(names).cells[-2:], names[-1])
+298 88 keywords(names[:2])
+299 89 for i in range(3):
+304 90 if len(join(*names, grow(names, str(i)))) > 40:
+310 91 print(i, join(*names, grow(names, "m")).count("m"))
+f 194 318 73 main
+321 94 main()
+f 322 326 1 <module>

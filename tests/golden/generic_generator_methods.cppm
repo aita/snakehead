@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module generic_generator_methods;
@@ -33,13 +34,13 @@ struct Named;
 struct Item : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L7: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L10: def size(self) -> int:
-    SNK_SMALL Int size();
+    SNK_SMALL std::int64_t size();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -55,11 +56,11 @@ struct Box : Object {
 
     SNK_SMALL Box<T>* add(T x);
 
-    SNK_SMALL void swap(Int i, Int j);
+    SNK_SMALL void swap(std::int64_t i, std::int64_t j);
 
     SNK_SMALL Iterator<T>* walk();
 
-    SNK_SMALL Iterator<T>* every(Int step, Int first = 0);
+    SNK_SMALL Iterator<T>* every(std::int64_t step, std::int64_t first = 0);
 
     SNK_SMALL Iterator<T>* guarded();
 
@@ -67,7 +68,7 @@ struct Box : Object {
 
     Int count();
 
-    SNK_SMALL static Iterator<T>* repeat(T x, Int n);
+    SNK_SMALL static Iterator<T>* repeat(T x, std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -1007,7 +1008,7 @@ template <class T> Box<T>* Box<T>::add(T x)
 }
 
 // L22: def swap(self, i: int, j: int) -> None:
-template <class T> void Box<T>::swap(Int i, Int j)
+template <class T> void Box<T>::swap(std::int64_t i, std::int64_t j)
 {
     SNK_DEF_LEAF("swap", 22, void);
 
@@ -1018,8 +1019,8 @@ template <class T> void Box<T>::swap(Int i, Int j)
     // L24: self.items[i] = self.items[j]
     T item_2 = py::unfilled<T>();
     SNK_REQUIRE(this->items.item(j, item_2), 24);
-    this->items.set(i, item_2);
-    this->items.set(j, a);
+    this->items.set_unchecked(i, item_2);
+    this->items.set_unchecked(j, a);
 }
 
 // L27: def walk(self) -> Iterator[T]:
@@ -1031,11 +1032,12 @@ template <class T> Iterator<T>* Box<T>::walk()
 }
 
 // L31: def every(self, step: int, first: int = 0) -> Iterator[T]:
-template <class T> Iterator<T>* Box<T>::every(Int step, Int first)
+template <class T> Iterator<T>* Box<T>::every(std::int64_t step, std::int64_t first)
 {
     SNK_DEF("every", 31, Iterator<T>*);
 
-    return py::make<generic_generator_methods::Box_every<T>>(this, step, first);
+    return py::make<generic_generator_methods::Box_every<T>>(this, py::small(step),
+            py::small(first));
 }
 
 // L37: def guarded(self) -> Iterator[T]:
@@ -1072,11 +1074,11 @@ template <class T> Int Box<T>::count()
 }
 
 // L56: def repeat(x: T, n: int) -> Iterator[T]:
-template <class T> Iterator<T>* Box<T>::repeat(T x, Int n)
+template <class T> Iterator<T>* Box<T>::repeat(T x, std::int64_t n)
 {
     SNK_DEF("repeat", 56, Iterator<T>*);
 
-    return py::make<generic_generator_methods::Box_repeat<T>>(x, n);
+    return py::make<generic_generator_methods::Box_repeat<T>>(x, py::small(n));
 }
 
 // L68: def __init__(self, x: T) -> None:

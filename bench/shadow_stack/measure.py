@@ -22,6 +22,9 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(ROOT / "bench"))
+import originals  # noqa: E402
+originals.check("bench/shadow_stack/", "tools/bench_drafts/langs/", "tests/corpus/")
 S = Path(__file__).resolve().parent
 BUILD = ROOT / "build" / ("shadow_stack" + os.environ.get("BUILD_SUFFIX", ""))
 SNK = Path(os.environ.get("SNK", ROOT / "_build/default/compiler/ocaml/src/cli/main.exe"))
@@ -43,7 +46,7 @@ def build(name, src, proj, mode):
     out = BUILD / f"{name}-{mode}"
     env = dict(os.environ, SNAKEHEAD_NO_CACHE="1")
     env["SNAKEHEAD_SHADOW_STACK"] = mode
-    cmd = [str(SNK), "build", str(src), "--cc", "clang", "--release", "--no-debug", "--build-dir", str(out)]
+    cmd = [str(SNK), "build", str(src), "--cc", "clang", "--release", "--debug=none", "--build-dir", str(out)]
     if proj:
         cmd += ["--project", str(proj)]
     r = subprocess.run(cmd, env=env, capture_output=True, text=True, cwd=ROOT)

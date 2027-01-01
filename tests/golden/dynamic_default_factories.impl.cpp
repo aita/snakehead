@@ -305,7 +305,6 @@ void T::trace_fields(py::Tracer& t) const
     py::trace(t, this->d);
     py::trace(t, this->e);
     py::trace(t, this->f);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType T::gc_type{sizeof(T), &py::trace_object<T>, nullptr, false, 0, &T::descriptor};
@@ -351,8 +350,8 @@ static const py::dyn::DataField snk_dyn_T_data_[] = {
     {"f", 14},
 };
 static const py::dyn::ClassTable snk_dyn_T_{&T::descriptor, snk_dyn_T_fields_, 6, nullptr, 0,
-        snk_dyn_T_attrs_, 1, [](Object* o) -> Any* { return &static_cast<T*>(o)->dyn_attrs_; },
-        snk_dyn_T_init_, 6, []([[maybe_unused]] const Any* a) -> Any { const py::Unrooted unrooted_;
+        snk_dyn_T_attrs_, 1, nullptr, snk_dyn_T_init_, 6,
+        []([[maybe_unused]] const Any* a) -> Any { const py::Unrooted unrooted_;
         const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(list<Any>::to_fill()))
         : a[1]);

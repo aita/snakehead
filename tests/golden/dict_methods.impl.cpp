@@ -12,6 +12,7 @@
 // union needs a default (tests/rejects/dict_get_union.py).
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -36,9 +37,9 @@ str Point::repr_() const
 }
 
 // L18: def __init__(self, n: int) -> None:
-SNK_SMALL void Box::init_(Int n)
+SNK_SMALL void Box::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 gen::gen(Int n) : n(n) {}

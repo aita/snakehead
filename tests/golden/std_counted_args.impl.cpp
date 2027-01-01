@@ -47,28 +47,25 @@ void main()
                 SNK_GC_WITH(xs, from2_reduced, total1_reduced, now1_reduced); SNK_POLL(17);
         total1_reduced = std_counted_args::add(total1_reduced, now1_reduced);
     }
-            SNK_ROOTS(xs, (Int) total3_reduced, (Int) total5_reduced, (list<Int>) one,
-                    (list<Int>) two, (list<Optional<Int>>) stop, (Int) x,
+            SNK_ROOTS(xs, (list<Int>) one, (list<Int>) two, (list<Optional<Int>>) stop, (Int) x,
                     (Iterator<Int>*) generator_1, (list<Optional<Int>>) four,
                     (Iterator<Int>*) generator_2, (list<Int>) from11_x);
     py::print(total1_reduced);  SNK_CHECK_GC(17);
     // L18: print(functools.reduce(add, xs, initial=7))
     list<Int> from4_reduced = xs;
-    Int total3_reduced = 7;  SNK_KEEP(total3_reduced);
+    Int total3_reduced = 7;
     for (Int now3_reduced : from4_reduced) {
-                SNK_GC_WITH(from4_reduced, now3_reduced); SNK_POLL(18);
+                SNK_GC_WITH(from4_reduced, total3_reduced, now3_reduced); SNK_POLL(18);
         total3_reduced = std_counted_args::add(total3_reduced, now3_reduced);
-                SNK_KEEP(total3_reduced);
     }
     py::print(total3_reduced);  SNK_CHECK_GC(18);
     list<Int> empty = list<Int>::to_fill();
     // L20: print(reduce(add, empty, initial=0))
     list<Int> from6_reduced = empty;
-    Int total5_reduced = 0;  SNK_KEEP(total5_reduced);
+    Int total5_reduced = 0;
     for (Int now5_reduced : from6_reduced) {
-                SNK_GC_WITH(from6_reduced, now5_reduced); SNK_POLL(20);
+                SNK_GC_WITH(from6_reduced, total5_reduced, now5_reduced); SNK_POLL(20);
         total5_reduced = std_counted_args::add(total5_reduced, now5_reduced);
-                SNK_KEEP(total5_reduced);
     }
     py::print(total5_reduced);  SNK_CHECK_GC(20);
     list<Int> one{0};  SNK_KEEP(one);

@@ -1,11 +1,11 @@
 snakehead-sourcemap 1
 file generator_nested_closures.cppm generator_nested_closures.py
-22 7 def g(k: int) -> Iterator[Callable[[], int]]:
-51 11 def h(xs: Iterator[int]) -> Iterator[Callable[[], int]]:
-90 9 yield lambda: x
-98 7 def g(k: int) -> Iterator[Callable[[], int]]:
-105 13 yield lambda: x
-113 11 def h(xs: Iterator[int]) -> Iterator[Callable[[], int]]:
+23 7 def g(k: int) -> Iterator[Callable[[], int]]:
+52 11 def h(xs: Iterator[int]) -> Iterator[Callable[[], int]]:
+91 9 yield lambda: x
+99 7 def g(k: int) -> Iterator[Callable[[], int]]:
+106 13 yield lambda: x
+114 11 def h(xs: Iterator[int]) -> Iterator[Callable[[], int]]:
 file generator_nested_closures.impl.cpp generator_nested_closures.py
 37 8 for x in range(k):
 43 9 yield lambda: x

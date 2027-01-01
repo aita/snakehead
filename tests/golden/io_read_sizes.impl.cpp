@@ -37,7 +37,7 @@ void main()
             (::snk::io::BufferedReader*) g, (::snk::io::BufferedReader*) tmp_3,
             (::snk::io::BufferedReader*) g_1, (py::shadow::ErasedWide) held_2, (Int) step,
             (::snk::io::BufferedReader*) tmp_4, (::snk::io::BufferedReader*) g_2,
-            (list<bytes>) parts, (bytes) c, (::snk::io::BufferedReader*) tmp_5,
+            (list<bytes>) parts, (::snk::io::BufferedReader*) tmp_5,
             (::snk::io::BufferedReader*) g_3, (bytes) first, (::snk::io::BufferedWriter*) tmp_6,
             (::snk::io::BufferedWriter*) a, (::snk::io::FileIO*) fileio_1, (::snk::io::FileIO*) r,
             (str) dirname_1);
@@ -143,17 +143,16 @@ void main()
                                 SNK_KEEP(g_2);
                         g = g_2;  SNK_KEEP(g);
                         list<bytes> parts = list<bytes>::to_fill();  SNK_KEEP(parts);
-                        bytes c;  SNK_KEEP(c);
+                        bytes c;
                         // L21: while c := g.read(step):
                         //          parts.append(c)
-                        while (true) {  SNK_GC();
+                        while (true) {  SNK_GC_WITH(c);
                             bytes read_4 = g->read(Optional<Int>{py::some, step});  SNK_CHECK(21);
-                            c = read_4;  SNK_KEEP(c);
+                            c = read_4;
                             if (!(py::len(c) != 0))
                                 break;  SNK_POLL(21);
                             parts.append(c);
                         }
-                                SNK_DROP(c);
                         if (!(py::bytes_literal<"">().join(parts) == data)) {
                             py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(23);
                         }

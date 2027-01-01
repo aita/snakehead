@@ -33,20 +33,18 @@ SNK_SMALL Int mixed(str text, Int total)
 }
 
 // L13: def numbers(n: int, start: int, step: int, form: int) -> set[int]:
-set<Int> numbers(Int n, Int start, Int step, Int form)
+set<Int> numbers(Int n, Int start, Int step, std::int64_t form)
 {
     SNK_DEF("numbers", 13, set<Int>);
 
     set<Int> out_;
     std::int64_t i;
-            SNK_ROOTS(n, start, step, form, out_, (set<Int>) comp, (Int) part_range_start,
-                    (Int) part_range_stop, (Int) part_range_step, (Int) part_range_at_16_18_from_1,
-                    (Int) part_range_at_16_18_to_1,
+            SNK_ROOTS(n, start, step, out_, (set<Int>) comp, (Int) part_range_start,
+                    (Int) part_range_stop, (Int) part_range_step,
                     (py::RangeLoop<true>) part_range_at_16_18_range_1,
-                    (Int) part_range_at_16_18_big_1, (Int) i_from_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Int) i_from_2, (Int) i_to_2,
-                    (py::RangeLoop<true>) i_range_2, (Int) i_big_2, (Int) i_from_3, (Int) i_to_3,
-                    (py::RangeLoop<true>) i_range_3, (Int) i_big_3);
+                    (Int) part_range_at_16_18_big_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (py::RangeLoop<true>) i_range_2, (Int) i_big_2, (py::RangeLoop<true>) i_range_3,
+                    (Int) i_big_3);
     if (form == 0) {
         // L16: out = set(range(start, start + n * step, step))
         set<Int> comp;  SNK_KEEP(comp);
@@ -71,7 +69,6 @@ set<Int> numbers(Int n, Int start, Int step, Int form)
         py::range_bounds(part_range_at_16_18_from_1, part_range_at_16_18_to_1, 1,
                 part_range_at_16_18_a_1, part_range_at_16_18_b_1, nullptr,
                 &part_range_at_16_18_cut_1);
-                SNK_KEEP(part_range_at_16_18_from_1, part_range_at_16_18_to_1);
         if (part_range_at_16_18_cut_1) {
             py::RangeLoop<true> part_range_at_16_18_range_1 =
                     py::RangeLoop<true>(part_range_at_16_18_from_1, part_range_at_16_18_to_1, 1);
@@ -108,7 +105,6 @@ set<Int> numbers(Int n, Int start, Int step, Int form)
         std::int64_t i_b_1 = 0;
         bool i_cut_1 = false;
         py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                SNK_KEEP(i_from_1, i_to_1);
         if (i_cut_1) {
             py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                     SNK_KEEP(i_range_1); SNK_GC();
@@ -136,7 +132,6 @@ set<Int> numbers(Int n, Int start, Int step, Int form)
         std::int64_t i_b_2 = 0;
         bool i_cut_2 = false;
         py::range_bounds(i_from_2, i_to_2, 3, i_a_2, i_b_2, nullptr, &i_cut_2);
-                SNK_KEEP(i_from_2, i_to_2);
         if (i_cut_2) {
             py::RangeLoop<true> i_range_2 = py::RangeLoop<true>(i_from_2, i_to_2, 3);
                     SNK_KEEP(i_range_2); SNK_GC();
@@ -162,7 +157,6 @@ set<Int> numbers(Int n, Int start, Int step, Int form)
         std::int64_t i_b_3 = 0;
         bool i_cut_3 = false;
         py::range_bounds(i_from_3, i_to_3, 9, i_a_3, i_b_3, nullptr, &i_cut_3);
-                SNK_KEEP(i_from_3, i_to_3);
         if (i_cut_3) {
             py::RangeLoop<true> i_range_3 = py::RangeLoop<true>(i_from_3, i_to_3, 9);
                     SNK_KEEP(i_range_3); SNK_GC();
@@ -323,13 +317,12 @@ void main()
     Int m;
     Int start;
     Int step;
-            SNK_ROOTS(n, total, k, m, start, step, (py::shadow::ErasedWide) held, (Int) n_item_1,
-                    (py::shadow::ErasedWide) held_2, (Int) counted56_24, (set<Int>) a, (set<Int>) b,
-                    (str) tmp_1, (str) tmp_2, (str) tmp_3, (str) tmp_4, (frozenset<Int>) x,
-                    (frozenset<Int>) y, (set<Int>) kept, (py::shadow::ErasedWide) held_3,
-                    (Int) n_item_2, (py::shadow::ErasedWide) held_4, (Int) counted72_20,
-                    (std::pair<Int, Int>) tmp_7, (py::shadow::ErasedWide) held_5,
-                    (std::pair<Int, Int>) item73_16, (set<str>) s, (set<str>) t,
+            SNK_ROOTS(n, total, k, m, start, step, (py::shadow::ErasedWide) held,
+                    (py::shadow::ErasedWide) held_2, (set<Int>) a, (set<Int>) b, (str) tmp_1,
+                    (str) tmp_2, (str) tmp_3, (str) tmp_4, (frozenset<Int>) x, (frozenset<Int>) y,
+                    (set<Int>) kept, (py::shadow::ErasedWide) held_3,
+                    (py::shadow::ErasedWide) held_4, (std::pair<Int, Int>) tmp_7,
+                    (py::shadow::ErasedWide) held_5, (set<str>) s, (set<str>) t,
                     (set<std::pair<Int, str>>) p, (set<std::pair<Int, str>>) q, (str) tmp_8,
                     (str) tmp_9, (set<std::variant<Int, str>>) u, (set<std::variant<Int, str>>) v,
                     (str) tmp_11, (str) tmp_12);
@@ -338,13 +331,13 @@ void main()
         for (; form < form_end_1; form++) {  SNK_GC();
             {
                 auto&& held = set_operators_sizes::SIZES;  SNK_KEEP(held);
-                for (Int n_item_1 : held) {  SNK_KEEP(n_item_1); SNK_GC();
+                for (Int n_item_1 : held) {  SNK_GC_WITH(n_item_1);
                     n = n_item_1;  SNK_KEEP(n); SNK_POLL(54);
                     total = 0;  SNK_KEEP(total);
                     std::int64_t count56_24 = 0;
                     {
                         auto&& held_2 = set_operators_sizes::SIZES;  SNK_KEEP(held_2);
-                        for (Int counted56_24 : held_2) {  SNK_KEEP(counted56_24); SNK_GC_POLL(56);
+                        for (Int counted56_24 : held_2) {  SNK_GC_WITH(counted56_24); SNK_POLL(56);
                             // L56: for k, m in enumerate(SIZES):
                             std::pair<Int, Int> values_1 =
                                     std::pair<Int, Int>{count56_24, counted56_24};
@@ -361,10 +354,10 @@ void main()
                                     py::own::mod<1>(k + n, Int(5)).value());
                             start = values_2.first;  SNK_KEEP(start);
                             step = values_2.second;  SNK_KEEP(step);
-                            set<Int> a = set_operators_sizes::numbers(n, 0, 1, py::small(form));
+                            set<Int> a = set_operators_sizes::numbers(n, 0, 1, form);
                                     SNK_KEEP(a); SNK_CHECK(58);
                             set<Int> b = set_operators_sizes::numbers(m, start, step,
-                                    py::own::mod<1>(py::small(form) + m, Int(3)));
+                                    py::own::mod<1>(py::small(form) + m, Int(3)).value());
                                     SNK_KEEP(b); SNK_CHECK(59);
                             // L60: total = mixed(f"{a | b}{a & b}{a - b}{a ^ b}{b | a}{b & a}{b -
                             //         a}", total)
@@ -405,13 +398,13 @@ void main()
     }
     {
         auto&& held_3 = set_operators_sizes::SIZES.slice(0, 13);  SNK_KEEP(held_3); SNK_GC();
-        for (Int n_item_2 : held_3) {  SNK_KEEP(n_item_2); SNK_GC();
+        for (Int n_item_2 : held_3) {  SNK_GC_WITH(n_item_2);
             n = n_item_2;  SNK_KEEP(n); SNK_POLL(70);
             total = 0;  SNK_KEEP(total);
             std::int64_t count72_20 = 0;
             {
                 auto&& held_4 = set_operators_sizes::SIZES.slice(0, 13);  SNK_KEEP(held_4);
-                for (Int counted72_20 : held_4) {  SNK_KEEP(counted72_20); SNK_GC_POLL(72);
+                for (Int counted72_20 : held_4) {  SNK_GC_WITH(counted72_20); SNK_POLL(72);
                     // L72: for k, m in enumerate(SIZES[:13]):
                     std::pair<Int, Int> values_3 = std::pair<Int, Int>{count72_20, counted72_20};
                     k = values_3.first;  SNK_KEEP(k);
@@ -436,7 +429,7 @@ void main()
                     {
                         auto&& held_5 = list<std::pair<Int, Int>>{tmp_7};  SNK_KEEP(held_5);
                         for (std::pair<Int, Int> item73_16 : held_5) {
-                                    SNK_KEEP(item73_16); SNK_GC_POLL(73);
+                                    SNK_GC_WITH(item73_16); SNK_POLL(73);
                             // L73: for start, step in [((n // 2, 1), (n, 2))[(k + n) % 2]]:
                             std::pair<Int, Int> values_4 = item73_16;
                             start = values_4.first;  SNK_KEEP(start);

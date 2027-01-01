@@ -71,10 +71,9 @@ void one(Int k, list<Int> xs)
                 min_of_comp = item_of_comp;
             }
         }
-                SNK_ROOTS(min_of_comp);
         if (!seen_of_comp) {
             min_of_comp = py::list_min(list<Int>::to_fill());
-                    SNK_KEEP(min_of_comp); SNK_CHECK_GC(20);
+                    SNK_CHECK(20); SNK_GC_WITH(min_of_comp);
         }
         py::print(min_of_comp);  SNK_CHECK_GC(20);
     } else if (k == 2) {

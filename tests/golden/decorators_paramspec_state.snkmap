@@ -1,10 +1,10 @@
 snakehead-sourcemap 1
 file decorators_paramspec_state.cppm decorators_paramspec_state.py
-32 121 class Shape:
-55 140 class Cube(Shape):
-144 57 def note(r: R) -> int:
-192 111 def wrapper(s: "Shape", k: int) -> int:
-207 134 @twice_at_most
+33 121 class Shape:
+56 140 class Cube(Shape):
+145 57 def note(r: R) -> int:
+193 111 def wrapper(s: "Shape", k: int) -> int:
+208 134 @twice_at_most
 file decorators_paramspec_state.impl.cpp decorators_paramspec_state.py
 30 122 def __init__(self, side: int) -> None:
 32 123 self.side = side
@@ -106,48 +106,48 @@ f 323 338 96 wrapper
 f 346 352 102 nothing
 359 102 @count
 363 16 n += 1
-367 17 print(f.__name__, "call", n)
-369 18 return f(*args, **kwargs)
-f 360 370 102 wrapper
-372 111 def wrapper(s: "Shape", k: int) -> int:
-376 113 if left == 0:
-377 114 return -1
-379 115 left -= 1
-381 116 return f(s, k)
-f 373 383 111 wrapper
-386 108 def twice_at_most(f: Callable[["Shape", int], int]) -> Callable[["Shape", int], int]:
-391 109 left = 2
-393 111 def wrapper(s: "Shape", k: int) -> int:
-395 118 return wrapper
-f 387 396 108 twice_at_most
-399 146 def main() -> None:
-405 147 print(order)
-407 148 print(add(1), add(1, y=5), add(x=2, n=10))
-412 149 print(shout("a"), shout(s="b"))
-416 150 print(compute(3), compute(4))
-420 151 print([half(x) for x in (1.0, 2.0, 3.0)])
-430 152 print(name("ab", 2), name(first="c", results=3))
-433 153 nothing(2)
-434 154 a, b = Shape(2), Cube(3)
-437 155 print(a.area(), b.area(), a.area())
-442 157 print(a.label, b.label)
-446 158 print(a.scale(2), b.scale(2), a.scale(2), a.side)
-f 400 450 146 main
-452 134 @twice_at_most
-458 5 from functools import wraps
-462 7 order: list[str] = []
-464 74 @count
-465 80 @count
-467 79 @register
-471 85 @once
-474 91 @history(2)
-489 97 @count
-491 96 @history(limit=1, label="names")
-507 102 @count
-509 125 @count
-510 130 @once
-513 134 @twice_at_most
-514 141 @count
-516 161 main()
-f 459 517 1 <module>
-521 5 from functools import wraps
+366 17 print(f.__name__, "call", n)
+368 18 return f(*args, **kwargs)
+f 360 369 102 wrapper
+371 111 def wrapper(s: "Shape", k: int) -> int:
+375 113 if left == 0:
+376 114 return -1
+378 115 left -= 1
+380 116 return f(s, k)
+f 372 382 111 wrapper
+385 108 def twice_at_most(f: Callable[["Shape", int], int]) -> Callable[["Shape", int], int]:
+390 109 left = 2
+392 111 def wrapper(s: "Shape", k: int) -> int:
+394 118 return wrapper
+f 386 395 108 twice_at_most
+398 146 def main() -> None:
+404 147 print(order)
+406 148 print(add(1), add(1, y=5), add(x=2, n=10))
+411 149 print(shout("a"), shout(s="b"))
+415 150 print(compute(3), compute(4))
+419 151 print([half(x) for x in (1.0, 2.0, 3.0)])
+429 152 print(name("ab", 2), name(first="c", results=3))
+432 153 nothing(2)
+433 154 a, b = Shape(2), Cube(3)
+436 155 print(a.area(), b.area(), a.area())
+441 157 print(a.label, b.label)
+445 158 print(a.scale(2), b.scale(2), a.scale(2), a.side)
+f 399 449 146 main
+451 134 @twice_at_most
+457 5 from functools import wraps
+461 7 order: list[str] = []
+463 74 @count
+464 80 @count
+466 79 @register
+470 85 @once
+473 91 @history(2)
+488 97 @count
+490 96 @history(limit=1, label="names")
+506 102 @count
+508 125 @count
+509 130 @once
+512 134 @twice_at_most
+513 141 @count
+515 161 main()
+f 458 516 1 <module>
+520 5 from functools import wraps

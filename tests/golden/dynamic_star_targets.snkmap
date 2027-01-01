@@ -5,31 +5,31 @@ file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 file dynamic_star_targets.cppm dynamic_star_targets.py
 32 6 class Pair:
-72 55 def call(loops):
-97 83 def spread(t):
-102 84 a, *b = t
-109 85 return show(0, *b), show(a, *b, 9)
-g 116
-117 85 return show(0, *b), show(a, *b, 9)
-g 130
-131 85 return show(0, *b), show(a, *b, 9)
-f 98 139 83 spread
-141 83 def spread(t):
-146 84 a, *b = t
-154 85 return show(0, *b), show(a, *b, 9)
-g 161
-162 85 return show(0, *b), show(a, *b, 9)
-g 175
-176 85 return show(0, *b), show(a, *b, 9)
-f 142 184 83 spread
-186 83 def spread(t):
-191 84 a, *b = t
-198 85 return show(0, *b), show(a, *b, 9)
-g 205
-206 85 return show(0, *b), show(a, *b, 9)
-g 219
-220 85 return show(0, *b), show(a, *b, 9)
-f 187 228 83 spread
+71 55 def call(loops):
+96 83 def spread(t):
+101 84 a, *b = t
+108 85 return show(0, *b), show(a, *b, 9)
+g 115
+116 85 return show(0, *b), show(a, *b, 9)
+g 129
+130 85 return show(0, *b), show(a, *b, 9)
+f 97 138 83 spread
+140 83 def spread(t):
+145 84 a, *b = t
+153 85 return show(0, *b), show(a, *b, 9)
+g 160
+161 85 return show(0, *b), show(a, *b, 9)
+g 174
+175 85 return show(0, *b), show(a, *b, 9)
+f 141 183 83 spread
+185 83 def spread(t):
+190 84 a, *b = t
+197 85 return show(0, *b), show(a, *b, 9)
+g 204
+205 85 return show(0, *b), show(a, *b, 9)
+g 218
+219 85 return show(0, *b), show(a, *b, 9)
+f 186 227 83 spread
 file dynamic_star_targets.impl.cpp dynamic_star_targets.py
 29 7 def __init__(self, a, b):
 31 8 self.a = a
@@ -96,30 +96,30 @@ f 318 334 74 too_few
 f 338 343 79 show
 346 0 
 355 25 TABLE = {"rows": (rows, 8), "words": (words, "ab"), "pair": (pair, 1.5, "x", Pair)}
-g 368
-369 25 TABLE = {"rows": (rows, 8), "words": (words, "ab"), "pair": (pair, 1.5, "x", Pair)}
-g 379
-380 25 TABLE = {"rows": (rows, 8), "words": (words, "ab"), "pair": (pair, 1.5, "x", Pair)}
-g 391
-392 25 TABLE = {"rows": (rows, 8), "words": (words, "ab"), "pair": (pair, 1.5, "x", Pair)}
-402 88 for key in ("rows", "words", "pair"):
-411 89 print(named(key), inside(key))
-421 90 print(crossed("rows", "words"), crossed("rows", "pair"))
-427 91 print(again(["rows", "pair", "words"]))
-432 92 print(changed("rows"), changed("words"))
-438 93 print(middle((1, "a", 2.5, None)), middle([1, 2]))
-446 94 print(spread((1, 2)), spread((1.5, "x", 2)))
-451 95 for t in ((1,), [], (1, 2), (1, 2, 3)):
-462 96 try:
-464 97 print(too_few(t))
-l 463 467
-468 99 print("ValueError:", e)
-l 468 469
-472 100 try:
-474 101 print(spread((1,)))
-l 473 477
-478 103 print("TypeError:", e)
-l 478 479
-f 347 480 1 <module>
-484 0 
-g 536
+g 367
+368 25 TABLE = {"rows": (rows, 8), "words": (words, "ab"), "pair": (pair, 1.5, "x", Pair)}
+g 378
+379 25 TABLE = {"rows": (rows, 8), "words": (words, "ab"), "pair": (pair, 1.5, "x", Pair)}
+g 390
+391 25 TABLE = {"rows": (rows, 8), "words": (words, "ab"), "pair": (pair, 1.5, "x", Pair)}
+401 88 for key in ("rows", "words", "pair"):
+410 89 print(named(key), inside(key))
+420 90 print(crossed("rows", "words"), crossed("rows", "pair"))
+426 91 print(again(["rows", "pair", "words"]))
+431 92 print(changed("rows"), changed("words"))
+437 93 print(middle((1, "a", 2.5, None)), middle([1, 2]))
+445 94 print(spread((1, 2)), spread((1.5, "x", 2)))
+450 95 for t in ((1,), [], (1, 2), (1, 2, 3)):
+461 96 try:
+463 97 print(too_few(t))
+l 462 466
+467 99 print("ValueError:", e)
+l 467 468
+471 100 try:
+473 101 print(spread((1,)))
+l 472 476
+477 103 print("TypeError:", e)
+l 477 478
+f 347 479 1 <module>
+483 0 
+g 534

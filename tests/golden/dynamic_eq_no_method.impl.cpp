@@ -294,7 +294,6 @@ void snk_h_start()
 void Plain::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->v);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Plain, "Plain", "__main__");
@@ -313,7 +312,6 @@ const py::Descriptor Below::descriptor{"Below", &Plain::descriptor, &Below::gc_t
 void WithEq::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->v);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType WithEq::gc_type{sizeof(WithEq), &py::trace_object<WithEq>, nullptr, false, 0,
@@ -332,23 +330,15 @@ const py::Descriptor BelowEq::descriptor{"BelowEq", &WithEq::descriptor, &BelowE
         "__main__", py::type_id("__main__", "BelowEq"), py::Kind::Class, 0,
         py::object_offset_of<BelowEq>, 1, py::ancestors<WithEq>};
 
-void Loud::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Loud::trace_fields(py::Tracer&) const {}
 
-const py::GcType Loud::gc_type{sizeof(Loud), &py::trace_object<Loud>, nullptr, false, 0,
-        &Loud::descriptor};
+const py::GcType Loud::gc_type{sizeof(Loud), nullptr, nullptr, false, 0, &Loud::descriptor};
 const py::Descriptor Loud::descriptor{"Loud", nullptr, &Loud::gc_type, "__main__",
         py::type_id("__main__", "Loud"), py::Kind::Class, 0, py::object_offset_of<Loud>};
 
-void OnlyNe::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void OnlyNe::trace_fields(py::Tracer&) const {}
 
-const py::GcType OnlyNe::gc_type{sizeof(OnlyNe), &py::trace_object<OnlyNe>, nullptr, false, 0,
-        &OnlyNe::descriptor};
+const py::GcType OnlyNe::gc_type{sizeof(OnlyNe), nullptr, nullptr, false, 0, &OnlyNe::descriptor};
 const py::Descriptor OnlyNe::descriptor{"OnlyNe", nullptr, &OnlyNe::gc_type, "__main__",
         py::type_id("__main__", "OnlyNe"), py::Kind::Class, 0, py::object_offset_of<OnlyNe>};
 
@@ -356,7 +346,6 @@ void Point::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->x);
     py::trace(t, this->y);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType Point::gc_type{sizeof(Point), &py::trace_object<Point>, nullptr, false, 0,
@@ -389,9 +378,8 @@ static const py::dyn::Method snk_dyn_Plain_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Plain_init_[] = {{"v", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Plain_{&Plain::descriptor, snk_dyn_Plain_fields_, 1,
-        snk_dyn_Plain_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Plain*>(o)->dyn_attrs_; }, snk_dyn_Plain_init_,
-        1, []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        snk_dyn_Plain_methods_, 1, nullptr, 0, nullptr, snk_dyn_Plain_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Plain>(), a0_))); },
         "Plain.__init__", 0, nullptr, 0, &py::dyn::clone_object<Plain>};
@@ -424,9 +412,7 @@ static const py::dyn::Method snk_dyn_WithEq_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_WithEq_init_[] = {{"v", 0, false}};
 static const py::dyn::ClassTable snk_dyn_WithEq_{&WithEq::descriptor, snk_dyn_WithEq_fields_, 1,
-        snk_dyn_WithEq_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<WithEq*>(o)->dyn_attrs_; },
-        snk_dyn_WithEq_init_, 1,
+        snk_dyn_WithEq_methods_, 2, nullptr, 0, nullptr, snk_dyn_WithEq_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<WithEq>(), a0_))); },
@@ -449,8 +435,7 @@ static const py::dyn::Method snk_dyn_Loud_methods_[] = {
          return py::box(static_cast<Loud*>(o)->eq_(a[0])); }},
 };
 static const py::dyn::ClassTable snk_dyn_Loud_{&Loud::descriptor, nullptr, 0, snk_dyn_Loud_methods_,
-        1, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Loud*>(o)->dyn_attrs_; },
-        nullptr, 0,
+        1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Loud>())); }, "Loud", 0, nullptr, 0,
         &py::dyn::clone_object<Loud>};
@@ -463,8 +448,7 @@ static const py::dyn::Method snk_dyn_OnlyNe_methods_[] = {
          return py::box(static_cast<OnlyNe*>(o)->ne_(a[0])); }},
 };
 static const py::dyn::ClassTable snk_dyn_OnlyNe_{&OnlyNe::descriptor, nullptr, 0,
-        snk_dyn_OnlyNe_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<OnlyNe*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_OnlyNe_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<OnlyNe>())); }, "OnlyNe", 0, nullptr, 0,
         &py::dyn::clone_object<OnlyNe>};
@@ -484,8 +468,7 @@ static const py::dyn::DataField snk_dyn_Point_data_[] = {
     {"y", 15},
 };
 static const py::dyn::ClassTable snk_dyn_Point_{&Point::descriptor, snk_dyn_Point_fields_, 2,
-        nullptr, 0, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Point*>(o)->dyn_attrs_;
-        }, snk_dyn_Point_init_, 2,
+        nullptr, 0, nullptr, 0, nullptr, snk_dyn_Point_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Point>(), a0_, a1_))); },

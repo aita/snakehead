@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file dynamic_set_small_table.cppm dynamic_set_small_table.py
 27 3 class K:
-53 34 def cut():
+52 34 def cut():
 file dynamic_set_small_table.impl.cpp dynamic_set_small_table.py
 25 4 def __init__(self, x):
 27 5 self.x = x
@@ -46,7 +46,7 @@ f 112 178 30 main
 191 50 main()
 f 182 192 1 <module>
 196 0 
-g 250
-g 254
-g 257
-g 260
+g 249
+g 253
+g 256
+g 259

@@ -28,8 +28,8 @@ Int f(list<Int> xs)
 {
     SNK_DEF("f", 8, Int);
 
-    list<Int> h = list<Int>::to_fill();  SNK_ROOTS(xs, h, (Int) x);
-    for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(10);
+    list<Int> h = list<Int>::to_fill();  SNK_ROOTS(xs, h);
+    for (Int x : xs) {  SNK_GC_WITH(x); SNK_POLL(10);
         ::snk::heapq::heappush<Int>(h, x);  SNK_CHECK(11);
     }
             SNK_DROP(xs);

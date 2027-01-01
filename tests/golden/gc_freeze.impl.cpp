@@ -26,15 +26,13 @@ using py::Generator, py::Int, py::Iterator, py::Optional, py::RuntimeError, py::
 constexpr const char* snk_file_ = "gc_freeze.py";
 
 // L11: def __init__(self, n: int, next: Node | None = None) -> None:
-SNK_SMALL void Node::init_(Int n, Node* next)
+SNK_SMALL void Node::init_(std::int64_t n, Node* next)
 {
     SNK_DEF("__init__", 11, void);
 
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
     this->next = next;  SNK_ROOTS(this);
-    // L14: self.name = f"node {n}"
-    str value_1 = py::format("node ", n);  SNK_CHECK(14); SNK_GC_WITH(value_1);
-    this->name = py::stored<str>(this, value_1);
+    this->name = py::stored<str>(this, py::format("node ", n));  SNK_GC();
     this->tags = py::stored<list<str>>(this, list<str>::to_fill());
     this->size = 1;
 }
@@ -62,7 +60,8 @@ bool numbers::snk_h_step(Node*& out)
         last = node_1;
         while (true) {  SNK_GC(); SNK_LEAVE_POLL();
             // L38: last = Node(last.n + 1, last)
-            node_2 = py::init_rooted(py::make<Node>(), last->n + 1, last);  SNK_LEAVE_CHECK(38);
+            node_2 = py::init_rooted(py::make<Node>(),
+                    py::counted_to(last->n + 1, "Node.__init__(n)"), last);  SNK_LEAVE_CHECK(38);
             last = node_2;
             // L39: yield last
             out = last;  SNK_KEEP(out);
@@ -114,9 +113,9 @@ list<str> names(Node* node)
 
 // L27: def churn() -> int:
 // Garbage that takes the place of what was freed, and a collection.
-Int churn()
+std::int64_t churn()
 {
-    SNK_DEF("churn", 27, Int);
+    SNK_DEF("churn", 27, std::int64_t);
     SNK_ROOTS((list<Node*>) comp, (Node*) node_1, (list<Node*>) junk, (list<str>) comp_2);
 
     ::snk::gc::collect(2);  SNK_CHECK(29);
@@ -125,9 +124,9 @@ Int churn()
         const std::int64_t i_end_1 = py::range_block_end(i, 400, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             // L30: [Node(i, Node(-i)) for i in range(400)]
-            Node* node_1 = py::init_rooted(py::make<Node>(), py::small(-i), nullptr);
+            Node* node_1 = py::init_rooted(py::make<Node>(), -i, nullptr);
                     SNK_KEEP(node_1); SNK_CHECK(30);
-            Node* node_2 = py::init_rooted(py::make<Node>(), py::small(i), node_1);
+            Node* node_2 = py::init_rooted(py::make<Node>(), i, node_1);
                     SNK_DROP(node_1); SNK_CHECK(30);
             comp.append(node_2);
         }
@@ -138,7 +137,7 @@ Int churn()
         comp_2.append(py::format("junk ", i_2, " ", i_2 * i_2));
     }
     list<str> texts = comp_2;
-    return py::small(py::len(junk).value() + py::len(texts).value());
+    return py::len(junk).value() + py::len(texts).value();
 }
 
 Node* step_closure_0::operator()()
@@ -146,7 +145,8 @@ Node* step_closure_0::operator()()
     SNK_DEF("step", 45, Node*);
 
     // L47: held = Node(held.n + 1)
-    Node* node_1 = py::init_rooted(py::make<Node>(), held->value->n + 1, nullptr);
+    Node* node_1 = py::init_rooted(py::make<Node>(),
+            py::counted_to(held->value->n + 1, "Node.__init__(n)"), nullptr);
             SNK_CHECK(47); SNK_GC_WITH(node_1);
     held->value = py::stored<Node*>(held, node_1);  SNK_CHECK(47);
     return held->value;
@@ -169,7 +169,7 @@ fn<Node*()> counter()
 
 Int lambda_closure_1::operator()(Node* k)
 {
-    return -k->n;
+    return py::small(-k->n);
 }
 
 // L53: def main() -> None:
@@ -183,8 +183,8 @@ void main()
                     (dict<Int, Node*>) comp_2, (dict<Int, Node*>) table, (dict<str, Int>) counts,
                     (set<str>) comp_3, (set<str>) seen, (Node*) node_3, (Iterator<Node*>*) gen,
                     (fn<Node*()>) step, (Node*) item_2, (Node*) item_3, (Node*) a, (Node*) b,
-                    (Node*) c, (Node*) d, (Node*) item_5, (list<list<str>>) comp_4, (Node*) k_3,
-                    (Int) snk_u_2, (Int) snk_u_3, (Int) snk_u_4, (Int) item_7, (Int) sum_of_comp_2,
+                    (Node*) c, (Node*) d, (Node*) item_5, (list<list<str>>) comp_4, (Int) snk_u_2,
+                    (Int) snk_u_3, (Int) snk_u_4, (Int) item_7, (Int) sum_of_comp_2,
                     (Int) sum_of_comp_3, (Node*) _getitem_1, (Node*) first, (list<str>) comp_7,
                     (list<str>) names_3, (Node*) _getitem_2);
     py::print(::snk::gc::get_freeze_count());  SNK_CHECK_GC(54);
@@ -193,8 +193,7 @@ void main()
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 50, 1);
         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
             // L55: [Node(i) for i in range(50)]
-            Node* node_1 = py::init_rooted(py::make<Node>(), py::small(i_2), nullptr);
-                    SNK_CHECK(55);
+            Node* node_1 = py::init_rooted(py::make<Node>(), i_2, nullptr);  SNK_CHECK(55);
             comp.append(node_1);
         }
     }
@@ -210,8 +209,7 @@ void main()
         const std::int64_t i_end_1_3 = py::range_block_end(i_3, 10, 1);
         for (; i_3 < i_end_1_3; i_3++) {  SNK_GC();
             // L58: {i: Node(i) for i in range(10)}
-            Node* node_2 = py::init_rooted(py::make<Node>(), py::small(i_3), nullptr);
-                    SNK_CHECK(58);
+            Node* node_2 = py::init_rooted(py::make<Node>(), i_3, nullptr);  SNK_CHECK(58);
             comp_2.set(i_3, node_2);
         }
     }
@@ -263,8 +261,7 @@ void main()
         const std::int64_t i_end_1 = py::range_block_end(i, 300, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             // L75: nodes.append(Node(2000 + i))
-            Node* node_6 = py::init_rooted(py::make<Node>(), py::small(2000 + i), nullptr);
-                    SNK_CHECK(75);
+            Node* node_6 = py::init_rooted(py::make<Node>(), 2000 + i, nullptr);  SNK_CHECK(75);
             nodes.append(node_6);
             ints.append(py::small(i));
             big.append(
@@ -275,10 +272,10 @@ void main()
             counts.set(py::format("key ", i), i);
             seen.add(py::format("seen ", i));
             // L80: table[100 + i] = Node(i)
-            Node* node_7 = py::init_rooted(py::make<Node>(), py::small(i), nullptr);  SNK_CHECK(80);
+            Node* node_7 = py::init_rooted(py::make<Node>(), i, nullptr);  SNK_CHECK(80);
             table.set(100 + i, node_7);
             // L81: line.append(Node(i))
-            Node* node_8 = py::init_rooted(py::make<Node>(), py::small(i), nullptr);  SNK_CHECK(81);
+            Node* node_8 = py::init_rooted(py::make<Node>(), i, nullptr);  SNK_CHECK(81);
             line->append(node_8);  SNK_CHECK(81);
         }
     }
@@ -314,8 +311,8 @@ void main()
     SNK_REQUIRE(nodes.item(-4, item_6), 91);
     bool snk_u_1 = item_6->next == none;
     list<list<str>> comp_4 = list<list<str>>::to_fill();  SNK_KEEP(comp_4);
-    for (Node* k_3 : nodes) {  SNK_KEEP(k_3); SNK_POLL(91);
-        if (k_3->next != none) {  SNK_GC();
+    for (Node* k_3 : nodes) {  SNK_POLL(91);
+        if (k_3->next != none) {  SNK_GC_WITH(k_3);
             list<str> names_1 = gc_freeze::names(k_3);  SNK_CHECK(91);
             comp_4.append(names_1);
         }

@@ -7,7 +7,7 @@
 Each program of PROGRAMS is built in each kind and run with arguments: its stdout, its exit status
 and its uncaught exception's report must be CPython's. Then the errors: what a kind cannot take is an
 error of the build, at the import that needs more, before any file is written; the option's own
-errors; the forms in snakehead.build; -o; the notices beside each form. A bundle whose file is cut,
+errors; the forms in snakehead.toml; -o; the notices beside each form. A bundle whose file is cut,
 stripped or changed says so and runs nothing. A bundle for macOS is not run: its file's structure is
 checked, of a small Mach-O executable that clang and ld64.lld make here (skipped without them).
 
@@ -220,12 +220,12 @@ class Test:
         self.refused("--cc of an image", plain, ["--cc", "clang", "--vm"], "snakehead: error: --cc=clang is of a program compiled to C++: --vm compiles none")
         self.refused("--release of an image", plain, ["--release", "--vm"], "snakehead: error: --release is of a program compiled to C++: --vm compiles none")
         self.refused("--int=native of an image", plain, ["--int=native", "--vm"],
-                     "snakehead: error: the register VM has Python's int only: --int 64, 32 or native (build(int=...) in the project file) is of programs compiled to C++")
+                     "snakehead: error: the register VM has Python's int only: --int 64, 32 or native (int in [build] of the project file) is of programs compiled to C++")
         self.refused("--vm for WebAssembly", plain, ["--vm", "--target=wasm"], "snakehead: error: --vm and --target=wasm: a program is an image for the VM, or compiled to C++")
         self.refused("--standalone without --vm", plain, ["--standalone"], "snakehead: error: --standalone is of the VM: write --vm --standalone. "
                      "A program compiled to C++ is one file already")
         self.refused("a library in one file with the VM", plain, ["--lib", "--vm", "--standalone"], "snakehead: error: --standalone: a library is loaded by a program, and is no program itself")
-        self.refused("two files built to one", plain, ["--vm", "--standalone", "--pack=file,app", "-o", "one"], "snakehead: error: --pack=app needs application(name=...) in snakehead.build")
+        self.refused("two files built to one", plain, ["--vm", "--standalone", "--pack=file,app", "-o", "one"], "snakehead: error: --pack=app needs name in [application] of snakehead.toml")
 
         self.refused("--gc of an image", plain, ["--gc", "incremental", "--vm"],
                      "snakehead: error: --gc is of the VM that runs the program, not of its image: --vm makes an image alone")
@@ -248,17 +248,17 @@ class Test:
         for gc in ("mini", "incremental", "default"):
             run(f"run, {gc}", "run", "pauses.py", "--gc", gc)
         run("run --vm, mini", "run", "--vm", "--gc", "mini", "pauses.py")
-        (tmp / "mini.build").write_text('build(gc="mini")\n', encoding="utf-8")
-        (tmp / "board.build").write_text('build(vm_profile="mcu")\n', encoding="utf-8")
-        run("the project file's", "run", "--project", "mini.build", "pauses.py")
-        run("a board's VM", "run", "--project", "board.build", "pauses.py", "--gc", "incremental",
+        (tmp / "mini.toml").write_text('[build]\ngc = "mini"\n', encoding="utf-8")
+        (tmp / "board.toml").write_text('[vm]\npreset = "mcu"\n', encoding="utf-8")
+        run("the project file's", "run", "--project", "mini.toml", "pauses.py")
+        run("a board's VM", "run", "--project", "board.toml", "pauses.py", "--gc", "incremental",
             ends="snakehead: error: --gc incremental: the VM's profile is mcu, a board's, which has the mini collector: the incremental one needs more memory than a board has")
         run("a device", "repl", "--gc", "incremental", "--device", "none",
             ends="snakehead: error: --gc incremental: --device names a machine that has its VM already, a board's with the mini collector: the incremental one needs more memory than a board has")
         run("an unknown one", "run", "pauses.py", "--gc", "big", ends="  hint: snakehead run --help")
 
     def wasm(self, tmp: Path) -> None:
-        """--target=wasm: what it refuses, `run`, and build(target="wasm")"""
+        """--target=wasm: what it refuses, `run`, and target = "wasm" in [build]"""
         there = tmp / "wasm"
         there.mkdir()
         (there / "threads.py").write_text(THREADS, encoding="utf-8")
@@ -270,10 +270,10 @@ class Test:
             print("ok   threading as wasm", flush=True)
         app = there / "app.py"
         app.write_text('import sys\n\nprint("app", sys.argv[1:])\nsys.exit(3)\n', encoding="utf-8")
-        (there / "snakehead.build").write_text('build(target="wasm")\n', encoding="utf-8")
+        (there / "snakehead.toml").write_text('[build]\ntarget = "wasm"\n', encoding="utf-8")
         b = self.build(app, there / "out")
         if b.returncode != 0 or not b.stdout.strip().endswith("app.js"):
-            self.fail(f"build(target=\"wasm\"): exit status {b.returncode}, {b.stdout!r}\n{b.stderr[-1000:]}")
+            self.fail(f"target = \"wasm\": exit status {b.returncode}, {b.stdout!r}\n{b.stderr[-1000:]}")
         b = self.build(app, there / "out", "-o", str(there / "put") + "/")
         if b.returncode != 0 or run(["node", str(there / "put" / "app.js"), "x"], cwd=tmp, env=self.env).stdout != "app ['x']\n":
             self.fail(f"build -o DIR/ of WebAssembly: exit status {b.returncode}, {b.stdout!r}\n{b.stderr[-1000:]}")
@@ -386,12 +386,12 @@ class Test:
             print("ok   a bundle for macOS (its structure; not run)", flush=True)
 
     def data(self, tmp: Path) -> None:
-        """application(data=...) and __file__: every kind built to be moved finds its files beside itself, in another
+        """data in [application] and __file__: every kind built to be moved finds its files beside itself, in another
         directory and with the sources gone, and has no path of this machine in it; `run` and a dev build use the sources'"""
         there = tmp / "sources"
         files = {"src/app.py": DATA_APP, "src/deep/__init__.py": "", "src/deep/loads.py": DATA_MODULE, "images/one.txt": "one\n",
                  "images/more/two \xe9.txt": "two\n", "level.txt": "level\n",
-                 "snakehead.build": 'application(name="Pictures", data=["images", "level.txt"])\n'}
+                 "snakehead.toml": '[application]\nname = "Pictures"\ndata = ["images", "level.txt"]\n'}
         for name, text in files.items():
             (there / name).parent.mkdir(parents=True, exist_ok=True)
             (there / name).write_text(text, encoding="utf-8")
@@ -406,7 +406,7 @@ class Test:
         moved = tmp / "moved \xe9"
         built = {}
         for kind in self.kinds:
-            options = FORM[kind] + (["--release", "--no-debug"] if kind in ("native", "wasm") else [])
+            options = FORM[kind] + (["--release", "--debug=none"] if kind in ("native", "wasm") else [])
             b = run([str(self.snakehead), "build", str(app), "--build-dir", str(tmp / "data"), *options], cwd=tmp, env=self.env)
             if b.returncode != 0:
                 self.fail(f"a program with data as {kind}: {b.stderr[-1000:]}")
@@ -432,14 +432,14 @@ class Test:
                 print(f"ok   a program with data, moved, as {kind}", flush=True)
         hidden.rename(there)
         for text in ('["../x"]', '["/etc"]', '["none.txt"]', '["."]'):
-            (there / "snakehead.build").write_text(f"application(data={text})\n", encoding="utf-8")
+            (there / "snakehead.toml").write_text(f"[application]\ndata = {text}\n", encoding="utf-8")
             b = self.build(app, tmp / "data")
-            if b.returncode == 0 or "data= " not in b.stderr:
+            if b.returncode == 0 or "data in [application] " not in b.stderr:
                 self.fail(f"data={text}: exit status {b.returncode}, {b.stderr!r}")
 
     def libraries(self, tmp: Path) -> None:
         """Standard modules over C libraries: the build makes a shvm that has them, linked in, with their notices; one given
-        without them is refused, and so is build(register=...)"""
+        without them is refused, and so is modules in [exports]"""
         src = tmp / "libraries" / "packs.py"
         src.parent.mkdir()
         src.write_text(LIBRARIES, encoding="utf-8")
@@ -461,13 +461,13 @@ class Test:
                       f"{'Jean-loup Gailly' in notices}; needs libz.so: {shared}")
         else:
             print("ok   a bundle with C libraries", flush=True)
-        (src.parent / "snakehead.build").write_text("build(register=True)\n", encoding="utf-8")
+        (src.parent / "snakehead.toml").write_text('[exports]\nmodules = true\n', encoding="utf-8")
         for kind in ("bytecode", "bundle"):
             b = self.build(src, tmp / "registered", *FORM[kind])
-            if b.returncode == 0 or "register= in snakehead.build" not in b.stderr or (tmp / "registered").exists():
-                self.fail(f"build(register=True) as {kind}: exit status {b.returncode}, {b.stderr!r}")
+            if b.returncode == 0 or "modules in [exports] of snakehead.toml" not in b.stderr or (tmp / "registered").exists():
+                self.fail(f"modules = true in [exports] as {kind}: exit status {b.returncode}, {b.stderr!r}")
             else:
-                print(f"ok   build(register=True) as {kind}", flush=True)
+                print(f"ok   modules = true in [exports] as {kind}", flush=True)
 
     def warnings(self, tmp: Path) -> None:
         """A warning of the program comes once, and again with the next build"""
@@ -486,14 +486,14 @@ class Test:
         src = tmp / "project" / "app.py"
         src.parent.mkdir()
         text = 'import sys\n\nprint("app", sys.argv[1:])\n'
-        project = src.parent / "snakehead.build"
-        for says, comment, options, want in (("build(vm=True)\n", "", [], "bytecode/app.shbc"),
-                                             ("build(vm=True, standalone=True)\n", "", [], "bundle-"),
-                                             ("build(vm=True, standalone=True)\n", "", ["--vm"], "bytecode/app.shbc"),
-                                             ("build(vm=True)\n", "", ["--standalone"], "bundle-"),
+        project = src.parent / "snakehead.toml"
+        for says, comment, options, want in (('[build]\nvm = true\n', "", [], "bytecode/app.shbc"),
+                                             ('[build]\nvm = true\nstandalone = true\n', "", [], "bundle-"),
+                                             ('[build]\nvm = true\nstandalone = true\n', "", ["--vm"], "bytecode/app.shbc"),
+                                             ('[build]\nvm = true\n', "", ["--standalone"], "bundle-"),
                                              ("", "# snakehead: vm\n", [], "bytecode/app.shbc"),
                                              ("", "# snakehead: vm\n", ["--vm", "--standalone"], "bundle-"),
-                                             ("build(vm=True)\n", "", ["--native"], "-dev/app.exe"),
+                                             ('[build]\nvm = true\n', "", ["--native"], "-dev/app.exe"),
                                              ("", "# snakehead: vm, standalone\n", ["--native"], "-dev/app.exe")):
             if "--native" in options and "native" not in self.kinds:
                 continue
@@ -505,10 +505,10 @@ class Test:
                 self.fail(f"{what}: exit status {b.returncode}, {b.stdout!r}, not {want}\n{b.stderr[-1000:]}")
             else:
                 print(f"ok   {what}", flush=True)
-        project.write_text('build(kind="bytecode")\n', encoding="utf-8")
+        project.write_text('[build]\nkind = "bytecode"\n', encoding="utf-8")
         b = self.build(src, tmp / "out")
-        if b.returncode == 0 or "there is no kind= any more: write vm=True" not in b.stderr:
-            self.fail(f'build(kind="bytecode"): exit status {b.returncode}, {b.stderr!r}')
+        if b.returncode == 0 or "there is no kind in [build]" not in b.stderr:
+            self.fail(f'kind = "bytecode": exit status {b.returncode}, {b.stderr!r}')
         project.write_text("", encoding="utf-8")
         for options in ([], ["--vm"]) + ((["--native"],) if "native" in self.kinds else ()):
             r = run([str(self.snakehead), "run", src.name, "--build-dir", str(tmp / "out"), *options, "--", "x", "y z"], cwd=src.parent, env=self.env)
@@ -517,21 +517,21 @@ class Test:
             else:
                 print(f"ok   run {' '.join(options)}".rstrip(), flush=True)
 
-        # run(native=True): seen by an int of 64 bits, which the VM has not
-        project.write_text("build(int=64)\nrun(native=True)\n", encoding="utf-8")
+        # native = true in [run]: seen by an int of 64 bits, which the VM has not
+        project.write_text('[build]\nint = 64\n\n[run]\nnative = true\n', encoding="utf-8")
         for options, want in (([], (0, "")), (["--vm"], (1, "the register VM has Python's int only"))) if "native" in self.kinds else ():
             r = run([str(self.snakehead), "run", src.name, "--build-dir", str(tmp / "out"), *options], cwd=src.parent, env=self.env)
             if r.returncode != want[0] or want[1] not in r.stderr:
-                self.fail(f"run(native=True) {options}: exit status {r.returncode}, {r.stdout!r}\n{r.stderr[-1000:]}")
+                self.fail(f"'[run]\nnative = true'{options}: exit status {r.returncode}, {r.stdout!r}\n{r.stderr[-1000:]}")
             else:
-                print(f"ok   run(native=True) {' '.join(options)}".rstrip(), flush=True)
+                print(f"ok   native = true in [run] {' '.join(options)}".rstrip(), flush=True)
 
     def put(self, tmp: Path) -> None:
         """build -o: a file, a directory that is there, and one that is made, with what the program needs beside it"""
         there = tmp / "put"
         (there / "texts").mkdir(parents=True)
         (there / "texts" / "one.txt").write_text("one\n", encoding="utf-8")
-        (there / "snakehead.build").write_text('application(name="Put", data=["texts"])\n', encoding="utf-8")
+        (there / "snakehead.toml").write_text('[application]\nname = "Put"\ndata = ["texts"]\n', encoding="utf-8")
         src = there / "app.py"
         src.write_text('from pathlib import Path\n\n\ndef fails() -> None:\n    raise ValueError("here")\n\n\n'
                        'print((Path(__file__).parent / "texts" / "one.txt").read_text(encoding="utf-8"), end="")\nfails()\n', encoding="utf-8")
@@ -568,7 +568,7 @@ def main() -> int:
     require_oracle("tests/build_kinds_test.py")
     kinds = args.kind or list(DEFAULT)
     shvm = args.shvm
-    on_vm = any(k in ON_VM for k in kinds)
+    on_vm = any(k in ON_VM or k == "wasm" for k in kinds)   # (wasm: `snakehead run` of its programs is of the VM)
     if shvm is None and on_vm:
         # (a directory of its own: the CI runs vm_test.py at the same time)
         r = subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py"), "--ship", "-o", str(ROOT / "build" / "vm-kinds")], capture_output=True, text=True)

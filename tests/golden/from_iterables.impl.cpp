@@ -189,10 +189,9 @@ void main()
             (list<Int>) snk_u_8, (set<Int>) tmp_2, (list<Int>) taken_items56_15, (set<Int>) tmp_3,
             (list<str>) snk_u_10, (tuple_of<str>) snk_u_11, (set<str>) tmp_4,
             (tuple_of<Int>) snk_u_12, (list<str>) comp_15, (fn<str(Int)>) made1_elt,
-            (list<Int>) from2_elt, (Int) now1_elt, (tuple_of<str>) snk_u_13,
-            (tuple_of<Int>) snk_u_14, (list<std::pair<Int, str>>) comp_18,
-            (list<std::pair<Int, str>>) comp_19, (list<list<Int>>) comp_20, (list<Int>) xs,
-            (list<Int>) comp_23);
+            (list<Int>) from2_elt, (tuple_of<str>) snk_u_13, (tuple_of<Int>) snk_u_14,
+            (list<std::pair<Int, str>>) comp_18, (list<std::pair<Int, str>>) comp_19,
+            (list<list<Int>>) comp_20, (list<Int>) xs, (list<Int>) comp_23);
 
     // L36: print(list(range(3)), list(range(2, 9, 3)), list(range(3, 0, -1)), list(range(0)))
     list<Int> comp = py::range_list(0, 3, 1);  SNK_KEEP(comp); SNK_GC();
@@ -345,7 +344,7 @@ void main()
     list<str> comp_15 = list<str>::to_fill();  SNK_KEEP(comp_15);
     fn<str(Int)> made1_elt = lambda_closure_0{};  SNK_KEEP(made1_elt);
     list<Int> from2_elt{1, 2};  SNK_KEEP(from2_elt);
-    for (Int now1_elt : from2_elt) {  SNK_KEEP(now1_elt); SNK_GC_POLL(60);
+    for (Int now1_elt : from2_elt) {  SNK_GC_WITH(now1_elt); SNK_POLL(60);
         str result_1 = made1_elt(now1_elt);  SNK_CHECK(60);
         str elt_10 = result_1;
         comp_15.append(elt_10);

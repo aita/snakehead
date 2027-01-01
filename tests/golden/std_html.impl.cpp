@@ -26,7 +26,7 @@ constexpr const char* snk_file_ = "std_html.py";
 // L8: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 8, void);  SNK_ROOTS((py::shadow::ErasedWide) held, (str) s, (str) unescape_1);
+    SNK_DEF("main", 8, void);  SNK_ROOTS((py::shadow::ErasedWide) held, (str) unescape_1);
 
     py::print(::snk::html::escape("<a href='x'>\"Tom & Jerry\"</a>", true));  SNK_CHECK_GC(9);
     py::print(::snk::html::escape("<a href='x'>", false));  SNK_CHECK_GC(10);
@@ -35,7 +35,7 @@ void main()
                 "&notit; &notin; &eacute &Eacuteric", "&; &#; &#x; &#xg; & &K; &",
                 "&#0;&#128;&#x1;&#xD800;&#99999999999999999999999;",
                 py::format("&", str("a") * 40, ";"), "no reference"};  SNK_KEEP(held); SNK_GC();
-        for (str s : held) {  SNK_KEEP(s); SNK_GC_POLL(11);
+        for (str s : held) {  SNK_GC_WITH(s); SNK_POLL(11);
             // L19: print(repr(html.unescape(s)))
             str unescape_1 = ::snk::html::unescape(s);  SNK_KEEP(unescape_1); SNK_CHECK(19);
             py::print(py::repr(unescape_1));  SNK_DROP(unescape_1); SNK_CHECK(19);

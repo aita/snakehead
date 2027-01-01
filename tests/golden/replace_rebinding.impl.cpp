@@ -9,6 +9,7 @@
 // the change.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module replace_rebinding;
@@ -42,7 +43,7 @@ str P::str_()
 }
 
 // L16: def move() -> int:
-SNK_SMALL Int move()
+SNK_SMALL std::int64_t move()
 {
     replace_rebinding::origin = py::stored_global<P*>(py::init_fresh(py::make<P>(), 50, 60));
     return 9;
@@ -85,8 +86,8 @@ void main()
     P* part_replaced = replace_rebinding::origin;
             SNK_ROOTS((py::stack<P>) p_obj, part_replaced, (P*) print_arg0, (P*) print_arg1,
                     (P*) print_arg2);
-    Int move_1 = replace_rebinding::move();  SNK_KEEP(p_obj);
-    P* part_replaced_result = py::init_fresh(p_obj.make(), move_1, part_replaced->y);
+    std::int64_t move_1 = replace_rebinding::move();  SNK_KEEP(p_obj);
+    P* part_replaced_result = py::init_fresh(p_obj.make(), py::small(move_1), part_replaced->y);
             SNK_DROP(part_replaced); SNK_GC_WITH(part_replaced_result);
     P* print_arg0 = part_replaced_result;  SNK_KEEP(print_arg0);
     P* print_arg1 = replace_rebinding::origin;  SNK_KEEP(print_arg1);

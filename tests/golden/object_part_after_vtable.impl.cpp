@@ -163,7 +163,7 @@ void main()
     list<Labelled*> kept = list<Labelled*>::to_fill();
     list<Shape*> shapes{py::init(py::make<Shape>(), 0)};
             SNK_ROOTS(kept, shapes, (str) tmp_1, (list<str>) names_1, (str) tmp_2, (Labelled*) s,
-                    (Any) label, (str) tmp_3, (list<str>) names_3, (str) value_1);
+                    (Any) label, (str) tmp_3, (list<str>) names_3);
     for (std::int64_t i = 0; i < 200; ) {  SNK_GC_POLL(61);
         const std::int64_t i_end_1 = py::range_block_end(i, 200, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -200,13 +200,13 @@ void main()
             SNK_KEEP(names_3); SNK_DROP(s); SNK_CHECK(74);
     str value_1;
     if (py::any_is_str(label)) {
-        str tmp_4 = py::unbox_str(label, nullptr);  SNK_CHECK(74); SNK_GC_WITH(tmp_4);
-        value_1 = tmp_4;  SNK_KEEP(value_1);
+        str tmp_4 = py::unbox_str(label, nullptr);  SNK_CHECK(74); SNK_GC_WITH(value_1, tmp_4);
+        value_1 = tmp_4;
     } else {
-        value_1 = "";  SNK_KEEP(value_1);
+        value_1 = "";
     }
-            SNK_DROP(label); SNK_GC();
-    py::print(tmp_3, names_3, value_1, true);  SNK_DROP(names_3, tmp_3, value_1); SNK_CHECK_GC(74);
+            SNK_DROP(label); SNK_GC_WITH(value_1);
+    py::print(tmp_3, names_3, value_1, true);  SNK_DROP(names_3, tmp_3); SNK_CHECK_GC(74);
     // L75: print(sum((sh.area() for sh in shapes), 0.0))
     double sum_of_comp = 0.0;
     double low_of_comp = 0.0;

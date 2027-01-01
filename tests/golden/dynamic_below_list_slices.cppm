@@ -52,12 +52,11 @@ struct Loud : ::snk::_dyn_bases::ListObject {
 struct At : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L18: def __index__(self):
     SNK_SMALL Int snk_u_ZuZuindex_Zu();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 inline Stack* s{};

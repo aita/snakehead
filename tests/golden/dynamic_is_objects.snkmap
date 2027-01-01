@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file dynamic_is_objects.cppm dynamic_is_objects.py
 29 7 class Box:
-42 12 class Lid(Box):
+41 12 class Lid(Box):
 file dynamic_is_objects.impl.cpp dynamic_is_objects.py
 28 8 def __init__(self, v):
 30 9 self.v = v
@@ -17,41 +17,43 @@ f 46 53 20 other
 64 29 return 2
 68 32 def find(items, wanted):
 76 33 for i in range(len(items)):
-82 34 if items[i] is wanted:
-86 35 return i
-90 36 return -1
-f 69 91 32 find
-94 39 def main():
-100 40 x = Box(1)
-103 41 y = Box(1)
-104 42 z = Lid(1)
-105 43 xs = [1]
-107 44 things = [x, y, z, None, True, False, "a", xs, [1], f, g, Box, Lid]
-g 122
-123 44 things = [x, y, z, None, True, False, "a", xs, [1], f, g, Box, Lid]
-g 128
-129 44 things = [x, y, z, None, True, False, "a", xs, [1], f, g, Box, Lid]
-132 45 for a in things:
-133 46 row = ""
-135 47 for b in things:
-137 48 row += "1" if same(a, b) else "0"
-140 49 assert same(a, b) != other(a, b)
-146 50 print(row)
-150 51 print(same(x, x), same(x, y), other(x, y), same(None, None), same(f, f), same(f, g), same(x, None), same(None, x))
-g 158
-159 51 print(same(x, x), same(x, y), other(x, y), same(None, None), same(f, f), same(f, g), same(x, None), same(None, x))
-g 164
-165 51 print(same(x, x), same(x, y), other(x, y), same(None, None), same(f, f), same(f, g), same(x, None), same(None, x))
-g 171
-172 51 print(same(x, x), same(x, y), other(x, y), same(None, None), same(f, f), same(f, g), same(x, None), same(None, x))
-g 177
-178 51 print(same(x, x), same(x, y), other(x, y), same(None, None), same(f, f), same(f, g), same(x, None), same(None, x))
-184 52 print(find(things, y), find(things, xs), find(things, Lid), find(things, Box(1)))
-195 53 w = x
-196 54 w.v = 7
-198 55 print(same(w, x), x.v)
-f 95 200 39 main
-203 58 main()
-f 204 208 1 <module>
-g 262
-263 58 main()
+92 34 if items[i] is wanted:
+95 35 return i
+105 34 if items[i] is wanted:
+108 35 return i
+113 36 return -1
+f 69 114 32 find
+117 39 def main():
+123 40 x = Box(1)
+126 41 y = Box(1)
+127 42 z = Lid(1)
+128 43 xs = [1]
+130 44 things = [x, y, z, None, True, False, "a", xs, [1], f, g, Box, Lid]
+g 145
+146 44 things = [x, y, z, None, True, False, "a", xs, [1], f, g, Box, Lid]
+g 151
+152 44 things = [x, y, z, None, True, False, "a", xs, [1], f, g, Box, Lid]
+155 45 for a in things:
+156 46 row = ""
+158 47 for b in things:
+160 48 row += "1" if same(a, b) else "0"
+163 49 assert same(a, b) != other(a, b)
+169 50 print(row)
+173 51 print(same(x, x), same(x, y), other(x, y), same(None, None), same(f, f), same(f, g), same(x, None), same(None, x))
+g 181
+182 51 print(same(x, x), same(x, y), other(x, y), same(None, None), same(f, f), same(f, g), same(x, None), same(None, x))
+g 187
+188 51 print(same(x, x), same(x, y), other(x, y), same(None, None), same(f, f), same(f, g), same(x, None), same(None, x))
+g 194
+195 51 print(same(x, x), same(x, y), other(x, y), same(None, None), same(f, f), same(f, g), same(x, None), same(None, x))
+g 200
+201 51 print(same(x, x), same(x, y), other(x, y), same(None, None), same(f, f), same(f, g), same(x, None), same(None, x))
+207 52 print(find(things, y), find(things, xs), find(things, Lid), find(things, Box(1)))
+220 53 w = x
+221 54 w.v = 7
+223 55 print(same(w, x), x.v)
+f 118 225 39 main
+228 58 main()
+f 229 233 1 <module>
+g 286
+287 58 main()

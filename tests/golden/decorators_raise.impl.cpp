@@ -8,6 +8,7 @@
 // A decorator that raises while the module is initialised, at its own line of a stack.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module decorators_raise;
@@ -27,13 +28,13 @@ fn<Int(Int)> deco_closure_0::operator()(fn<Int(Int)> f)
 
     if (k == 2) {
         // L9: raise ValueError(k)
-        SNK_RAISE(py::exception_with<ValueError>(py::box(k)), 9);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(Int(k))), 9);
     }
     return f;
 }
 
 // L6: def bad(k: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
-fn<fn<Int(Int)>(fn<Int(Int)>)> bad(Int k)
+fn<fn<Int(Int)>(fn<Int(Int)>)> bad(std::int64_t k)
 {
     SNK_DEF("bad", 6, fn<fn<Int(Int)>(fn<Int(Int)>)>);
 

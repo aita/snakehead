@@ -91,7 +91,11 @@ let rec check_meth (m : meth) =
     if not (List.for_all2 (fun b (_, (g : meth)) -> b == g.mbody) before m.mmono) then m.mbody <- Numeric_args.meth_body m
   end
 
-(* [again]: of a program that has been through it (analyse_again), whose flags are in it *)
+(* The bodies that have been through it. Lifetime: one program *)
+let assigned_in : unit Effects.Bodies.t = Effects.Bodies.create 64
+
+(* [again]: of a program that has been through it (analyse_again), whose flags are in it: what is asked of a body of typed code is of it
+   alone, so that one which is as it was is not asked again *)
 let definite_assignment ~again (p : program) =
   Hashtbl.reset Defassign.unbound_globals;
   List.iter (fun (m : module_) ->
@@ -99,6 +103,10 @@ let definite_assignment ~again (p : program) =
           | IFunc f when f.name = Names.hidden "init" -> Defassign.note_unbound_globals f
           | _ -> ()) m.items) p.modules;
   Hashtbl.reset Defassign.maybe_free;
+  if not again then Effects.Bodies.reset assigned_in;
+  let as_it_was body = again && Hashtbl.length Types.dynamic_mods = 0 && Effects.Bodies.mem assigned_in body in
+  let check_func (f : func) = if not (as_it_was f.body) then (check_func f; Effects.Bodies.replace assigned_in f.body ()) in
+  let check_meth (m : meth) = if not (as_it_was m.mbody) then (check_meth m; Effects.Bodies.replace assigned_in m.mbody ()) in
   let check () = List.iter (fun (m : module_) ->
       enter_mod m.mod_name;
       List.iter (function
@@ -119,12 +127,13 @@ let definite_assignment ~again (p : program) =
 (* A call that returns None as an operand (`print(xs.remove(x))`, `str(f())`): C++ has no
    value of a void call, and mypy rejects it too (func-returns-value). Only as a statement,
    or as what a function returning None returns (a lambda's body). After the restrictions,
-   whose messages say more of the cases they know (a raising call, a re-entering host call). *)
-let none_values (m : module_) =
+   whose messages say more of the cases they know (a raising call, a re-entering host call). The first is the error; those after it in
+   dynamic code are noted with it, so that one more load of the program answers all of them (Front.load_program). *)
+let none_places (m : module_) =
+  let found = ref [] in
   let returns_none (x : expr) = match x.e with Call _ | CallValue _ | Comp _ -> x.ty = TNone | _ -> false in
   let rec operand (x : expr) =
-    if returns_none x then
-      Syntax.Diag.error x.loc "this call returns None, which is not a value: make the call a statement of its own";
+    if returns_none x then found := (!Syntax.Diag.file, x.loc) :: !found;
     List.iter operand (children x)
   in
   let top (x : expr) = if returns_none x then List.iter operand (children x) else operand x in
@@ -139,7 +148,17 @@ let none_values (m : module_) =
       | IClass c -> List.iter (fun me -> body me.mbody) c.methods
       | IConst _ | IEnum _ -> ()) m.items;
   List.iter (fun ((f : func), _) -> body f.body) m.closures;
-  List.iter (fun ((f : func), _) -> body f.body) m.method_closures
+  List.iter (fun ((f : func), _) -> body f.body) m.method_closures;
+  List.rev !found
+
+let refuse_none_values = function
+  | [] -> ()
+  | (file, loc) :: others ->
+    let message = "this call returns None, which is not a value: make the call a statement of its own" in
+    List.iter (fun (file, loc) -> if Anys.ours file then Anys.fail file loc message) others;
+    Syntax.Diag.file := file;
+    Syntax.Diag.error loc "%s" message
+let none_values (m : module_) = refuse_none_values (none_places m)
 
 (* The types that generic code hashes: a type parameter that is a dict key or a set element in a
    generic function or class (in its signature, its fields, its bodies) must stand for a hashable type
@@ -202,7 +221,7 @@ let hashed_type_args (p : program) =
     | TInt | TFloat | TBool | TStr | TNone | TVar _ | TAny -> ()
     | _ ->
       (* (each type once in a scope) *)
-      let k = List.map fst scope in
+      let k = (Types.shape 3 t, List.map fst scope) in
       let met = Option.value (Hashtbl.find_opt seen k) ~default:[] in
       if not (List.exists (equal_ty t) met) then begin
         Hashtbl.replace seen k (t :: met);
@@ -447,7 +466,7 @@ let cpython_diffs (p : program) =
         | _, None -> true)
     && (match base with Some f -> f < 0.0 | None -> true) in
   let row5 loc =
-    may loc ~hint:"use math.sqrt() or math.pow(), which raise ValueError as CPython's do, or test the base first"
+    if not (Syntax.Complex_forms.in_copy loc) then may loc ~hint:"use math.sqrt() or math.pow(), which raise ValueError as CPython's do, or test the base first"
       "a negative float to a fractional power is a nan, where CPython gives a complex number (SPEC.md 4.3 row 5)" in
   let rec has_str = function
     | TStr -> true
@@ -571,13 +590,13 @@ let given : program option ref = ref None
 (* What an error or a warning of the effects may rest on: a proof that was left out *)
 exception Unproven
 
-let analyse_once ~trial ~again (p : program) =
+let analyse_once ~trial ~again ~rewritten (p : program) =
   Runtime_calls.keeping_classes @@ fun () ->
   given := Some p;
   Instances.check p;   (* first: what follows the instances ends *)
   Eq_object.program p;
   Numeric_args.program p;
-  hashed_type_args p;
+  if not rewritten then hashed_type_args p;   (* (no rewrite gives generic code another type) *)
   compared_functions p;
   check_hashed p;
   Any_args.program p;
@@ -588,8 +607,9 @@ let analyse_once ~trial ~again (p : program) =
   Jobs_check.program p;
   Unset.classes p;
   Cdata_views.program p;
+  if not again then Relations.forget_starts ();   (* (what the calls of another program say) *)
   Relations.program p ~again ~texts:(Ranges.source_texts p);
-  Effects.raises_and_fails p;
+  Effects.raises_and_fails ~again p;
   Escape.run p ~is_recursive:(function `F f -> Effects.is_recursive_func f | `M m -> Effects.is_recursive_meth m)
     ~may_raise:(fun e -> Effects.expr_raises e <> []);
   Closure_frames.run p;
@@ -609,8 +629,10 @@ let analyse_once ~trial ~again (p : program) =
   (* before the lowering reads the C++ names: a generator's fields must differ *)
   List.iter Cpp_shape.unique_generator_locals (program_funcs p);
   Levels.compute p;
+  Extras.program p;
+  Direct_fns.program p;
   judged Restrictions.program;
-  List.iter (fun (m : module_) -> enter_mod m.mod_name; none_values m) p.modules;
+  refuse_none_values (List.concat_map (fun (m : module_) -> enter_mod m.mod_name; none_places m) p.modules);
   cpython_diffs p
   end
 
@@ -620,22 +642,22 @@ let forget (p : program) =
 
 (* Without the proofs of the standard library (Relations.standard) a function may raise more, never less. So what the effects
    refuse or warn of then is judged again with all of them, and `check` says what `build` does. *)
-let analyse ?(trial = false) ?(again = false) (p : program) =
+let analyse ?(trial = false) ?(again = false) ?(rewritten = false) (p : program) =
   if not again then Hashtbl.reset Effects.leaf_as_written;
   let warnings = !Syntax.Diag.warnings and file = !Syntax.Diag.file in
-  try analyse_once ~trial ~again p with Unproven ->
+  try analyse_once ~trial ~again ~rewritten p with Unproven ->
     Relations.standard := true;
     Syntax.Diag.warnings := warnings; Syntax.Diag.file := file;
     forget p;
-    analyse_once ~trial ~again p
+    analyse_once ~trial ~again ~rewritten p
 
 (* The analyses once more, of a program they ran on whose bodies a rewrite changed (Opt), or read
    back from its JSON (Hirjson): the facts in the HIR again (what each function raises, why it may
    allocate...), and the tables the lowering reads. Effects computes both from what a function
    had, which is nothing after the checker: what it has is forgotten first, or a function that
    changed would keep facts of its old body. No warnings: they were given when the program was
-   checked. *)
-let analyse_again (p : program) =
+   checked. [rewritten]: it is the program they ran on last. *)
+let analyse_again ?(rewritten = false) (p : program) =
   forget p;
-  analyse ~again:true p;
+  analyse ~again:true ~rewritten p;
   Syntax.Diag.reset_warnings ()

@@ -28,9 +28,9 @@ using py::IndexError, py::Int, py::Optional, py::fn, py::list, py::str;
 constexpr const char* snk_file_ = "threads_noted.py";
 
 // L8: def __init__(self, n: int) -> None:
-SNK_SMALL void Cell::init_(Int n)
+SNK_SMALL void Cell::init_(std::int64_t n)
 {
-    py::store(this, this->n, py::stored<Int>(this, n));
+    py::store(this->n, n);
 }
 
 // L13: def __init__(self) -> None:
@@ -52,7 +52,7 @@ void Data::init_()
         SNK_REQUIRE(SNK_POLLED_WITH(comp_3), 16);
         const std::int64_t i_end_1 = py::range_block_end(i_2, 20, 1);
         for (; i_2 < i_end_1; i_2++) {  SNK_GC_WITH(comp_3);
-            comp_3.append(py::init(py::make<Cell>(), py::small(i_2)));
+            comp_3.append(py::init(py::make<Cell>(), i_2));
         }
     }
     py::store(this, this->cells, py::stored<list<Cell*>>(this, comp_3));
@@ -68,46 +68,27 @@ void Data::init_()
 }
 
 // L25: def grow(xs: list[int], by: int) -> None:
-void grow(list<Int> xs, Int by)
+void grow(list<Int> xs, std::int64_t by)
 {
     SNK_DEF("grow", 25, void);
 
     py::ListNote xs_own_1 = xs.look();
-    // L26: for i in range(by):
-    //          xs.append(1000 + i)
-    Int i_from_1 = Int(0);
-    Int i_to_1 = by;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(xs, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(xs, i_range_1, i_big_1);
-            SNK_REQUIRE(SNK_POLLED_WITH(xs, i_range_1, i_big_1), 26);
-            xs.append(1000 + i_big_1, py::Asked{xs_own_1});
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(xs);
-            SNK_REQUIRE(SNK_POLLED_WITH(xs), 26);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC_WITH(xs);
-                xs.append(Int(1000) + i, py::Asked{xs_own_1});
-            }
+    for (std::int64_t i = 0; i < by; ) {  SNK_GC_WITH(xs);
+        SNK_REQUIRE(SNK_POLLED_WITH(xs), 26);
+        const std::int64_t i_end_1 = py::range_block_end(i, by, 1);
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(xs);
+            xs.append(py::small(1000 + i), py::Asked{xs_own_1});
         }
     }
 }
 
 // L30: def shrink(xs: list[int], to: int) -> None:
-void shrink(list<Int> xs, Int to)
+void shrink(list<Int> xs, std::int64_t to)
 {
     SNK_DEF("shrink", 30, void);
 
-    py::ListNote xs_own_1 = xs.look();  SNK_ROOTS(xs, to);
-    while (xs.size_asked(xs_own_1) > to) {  SNK_GC_POLL(31);
+    py::ListNote xs_own_1 = xs.look();  SNK_ROOTS(xs);
+    while (xs.size_asked(xs_own_1) > py::small(to)) {  SNK_GC_POLL(31);
         xs.pop(py::Asked{xs_own_1});  SNK_CHECK(32);
     }
 }
@@ -219,12 +200,12 @@ Int steps(Data* d)
     }
     std::int64_t count79_19 = 0;
     Int i;
+            SNK_ROOTS(d, total, i, (py::shadow::ErasedWide) held_2, (list<str>) snk_u,
+                    (list<bool>) flags, (py::shadow::ErasedWide) held_3, (Cell*) c);
     {
-        auto held_2 = py::load(d->names);
-                SNK_ROOTS(d, total, i, (py::shadow::ErasedWide) held_2, (str) counted79_19,
-                        (list<str>) snk_u);
-                SNK_KEEP(held_2);
-        for (str counted79_19 : held_2) {  SNK_KEEP(counted79_19); SNK_GC_POLL(79);
+        auto held_2 = py::load(d->names);  SNK_KEEP(held_2);
+        for (str counted79_19 : held_2) {  SNK_GC_WITH(counted79_19);
+            SNK_REQUIRE(SNK_POLLED_WITH(counted79_19), 79);
             // L79: for i, name in enumerate(d.names):
             std::pair<Int, str> values_1 = std::pair<Int, str>{count79_19, counted79_19};
             i = values_1.first;  SNK_KEEP(i);
@@ -241,16 +222,16 @@ Int steps(Data* d)
             }
         }
     }
-    list<bool> flags = py::load(d->flags);
+    list<bool> flags = py::load(d->flags);  SNK_KEEP(flags);
     py::ListNote flags_own_1 = flags.look();
-    for (std::int64_t i_i_1 = 0; i_i_1 < 40; i_i_1++) {  SNK_GC_WITH(d, total, i, flags);
-        i = i_i_1;
+    for (std::int64_t i_i_1 = 0; i_i_1 < 40; i_i_1++) {  SNK_GC();
+        i = i_i_1;  SNK_KEEP(i);
         // L87: if flags[i]:
         //          total += 1
         bool item_1{};
         SNK_REQUIRE(flags.item_asked(flags_own_1, i, item_1), 87);
         if (item_1) {
-            total = py::own::add<1>(total, Int(1));
+            total = py::own::add<1>(total, Int(1));  SNK_KEEP(total);
         }
         // L89: flags.append(flags[len(flags) - 1] != flags[i])
         bool item_2{};
@@ -261,17 +242,16 @@ Int steps(Data* d)
         flags.append(item_2 != item_3, py::Asked{flags_own_1});
     }
     py::ListNote flags_own_2 = flags.look();
-    for (bool f : flags.each_asked(flags_own_2)) {  SNK_GC_WITH(d, total, flags);
-        SNK_REQUIRE(SNK_POLLED_WITH(d, total, flags), 90);
-        total = py::own::add<1>(total, f ? Int(2) : Int(0));
+    for (bool f : flags.each_asked(flags_own_2)) {  SNK_GC_POLL(90);
+        total = py::own::add<1>(total, f ? Int(2) : Int(0));  SNK_KEEP(total);
     }
     {
-        auto held_3 = py::load(d->cells);
-        for (Cell* c : held_3) {  SNK_GC_WITH(d, total, held_3, c);
-            SNK_REQUIRE(SNK_POLLED_WITH(d, total, held_3, c), 92);
-            total = py::own::add<1>(total, py::load(c->n));
+        auto held_3 = py::load(d->cells);  SNK_KEEP(held_3);
+        for (Cell* c : held_3) {  SNK_KEEP(c); SNK_GC_POLL(92);
+            total = py::own::add<1>(total, Int(py::load(c->n)));  SNK_KEEP(total);
             if (py::len(py::load(d->cells)) < 3000) {
-                py::load(d->cells).append(py::init(py::make<Cell>(), py::load(c->n) + 1));
+                py::load(d->cells).append(py::init(py::make<Cell>(),
+                        py::counted_to(py::load(c->n) + 1, "Cell.__init__(n)")));
                 SNK_REQUIRE(py::load(d->cells).put(
                         py::floordiv64(py::len(py::load(d->cells)).value(), 2),
                         py::init(py::make<Cell>(), py::load(c->n))), 96);

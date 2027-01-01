@@ -57,7 +57,7 @@ void snk_h_top()
             dict<str, list<Int>>{{"k", class_constants_body::snk_h_class_AZd_c}});
     class_constants_body::snk_h_class_AZd_e =
             py::stored_global<Int>(py::len(class_constants_body::snk_h_class_AZd_c).value() + A::a);
-            SNK_ROOTS((py::shadow::ErasedWide) held_2, (A*) o_item_1);
+            SNK_ROOTS((py::shadow::ErasedWide) held_2);
     // L10: f = f"{a}{c}"
     str value_1 = py::format(A::a, class_constants_body::snk_h_class_AZd_c);
             SNK_CHECK(10); SNK_GC_WITH(value_1);
@@ -80,7 +80,7 @@ void snk_h_top()
     {
         auto&& held_2 = list<A*>{py::make<A>(), py::make<B>()};  SNK_KEEP(held_2);
 
-        for (A* o_item_1 : held_2) {  SNK_KEEP(o_item_1); SNK_GC();
+        for (A* o_item_1 : held_2) {  SNK_GC_WITH(o_item_1);
             class_constants_body::o = o_item_1;  SNK_POLL(23);
 
 

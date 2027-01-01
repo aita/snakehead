@@ -123,17 +123,17 @@ file std_hashlib_blocks.impl.cpp std_hashlib_blocks.py
 104 20 return total.hexdigest()
 f 33 106 10 all_of
 109 5 import hashlib
-124 7 DATA = bytes([(i * i * 7 + i // 3) % 256 for i in range(5000)])
-138 23 for name in ("sha1", "sha224", "sha256", "sha384", "sha512", "md5", "sha3_224", "sha3_256", "sha3_384", "sha3_512", "blake2b", "blake2s"):
-163 24 print(name, all_of(name))
-171 25 print(hashlib.sha256(b"").hexdigest(), hashlib.sha1(b"").hexdigest(), hashlib.sha256(b"abc").hexdigest())
-185 26 for size in (1, 135, 136, 137, 400):
-192 27 print(hashlib.shake_128(DATA[:size]).hexdigest(size)[-40:], hashlib.shake_256(DATA[: 3 * size]).hexdigest(size)[-40:])
-216 29 BIG = DATA * 13
-218 30 for name in ("sha1", "sha256", "sha384", "sha512"):
-224 31 h = hashlib.new(name)
-231 32 for i in range(60):
-237 33 h.update(BIG[i:])
-244 34 print(name, h.hexdigest(), hashlib.new(name, BIG).hexdigest()[:20])
-f 110 258 1 <module>
-262 5 import hashlib
+123 7 DATA = bytes([(i * i * 7 + i // 3) % 256 for i in range(5000)])
+137 23 for name in ("sha1", "sha224", "sha256", "sha384", "sha512", "md5", "sha3_224", "sha3_256", "sha3_384", "sha3_512", "blake2b", "blake2s"):
+162 24 print(name, all_of(name))
+170 25 print(hashlib.sha256(b"").hexdigest(), hashlib.sha1(b"").hexdigest(), hashlib.sha256(b"abc").hexdigest())
+184 26 for size in (1, 135, 136, 137, 400):
+191 27 print(hashlib.shake_128(DATA[:size]).hexdigest(size)[-40:], hashlib.shake_256(DATA[: 3 * size]).hexdigest(size)[-40:])
+215 29 BIG = DATA * 13
+217 30 for name in ("sha1", "sha256", "sha384", "sha512"):
+223 31 h = hashlib.new(name)
+230 32 for i in range(60):
+236 33 h.update(BIG[i:])
+243 34 print(name, h.hexdigest(), hashlib.new(name, BIG).hexdigest()[:20])
+f 110 257 1 <module>
+261 5 import hashlib

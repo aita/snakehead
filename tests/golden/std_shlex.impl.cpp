@@ -31,11 +31,11 @@ list<str> tokens(::snk::shlex::shlex* lexer)
 {
     SNK_DEF("tokens", 7, list<str>);
 
-    list<str> out_ = list<str>::to_fill();  SNK_ROOTS(lexer, out_, (Optional<str>) token);
-    Optional<str> token = lexer->get_token();  SNK_KEEP(token); SNK_CHECK(9);
-    while (token != none && *token != "") {  SNK_GC_POLL(10);
+    list<str> out_ = list<str>::to_fill();  SNK_ROOTS(lexer, out_);
+    Optional<str> token = lexer->get_token();  SNK_CHECK(9);
+    while (token != none && *token != "") {  SNK_GC_WITH(token); SNK_POLL(10);
         out_.append(*token);
-        token = lexer->get_token();  SNK_KEEP(token); SNK_CHECK(12);
+        token = lexer->get_token();  SNK_CHECK(12);
     }
     return out_;
 }

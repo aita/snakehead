@@ -57,8 +57,11 @@ let make_class key name cpp data =
   (* the members the runtime's class has under CPython's names: its text, ==, and its hash *)
   let mast name = { A.fname = name; fargs = { A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] };
                     body = []; decorators = []; returns = None; type_params = []; is_async = false } in
-  let other = { pname = "other"; pty = TClass c; pdefault = None; pkind = Positional;
-                pvar = new_var "other" (TClass c) } in
+  (* (its variable is counted with none of the program's, whose ids are the same whichever check of them meets the class first) *)
+  let count = pctx.var_count in
+  let pvar = { (new_var "other" (TClass c)) with vid = -1_000_000 - List.length !classes } in
+  pctx.var_count <- count;
+  let other = { pname = "other"; pty = TClass c; pdefault = None; pkind = Positional; pvar } in
   let meth name ?(params = []) ret = { mname = name; mcls = c; msig = { params; ret }; mbody = []; mloc = A.no_loc; mdoc = None; mast = mast name;
                         mraises = []; mfails = false; mvirtual = false; moverrides = []; mnoalloc = None; mnoraise = None;
                         munsafe = None; mhost = None; mmono = [] } in

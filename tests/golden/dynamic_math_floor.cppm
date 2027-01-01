@@ -32,7 +32,6 @@ struct Half : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     double v{};
-    Any dyn_attrs_{};
 
     // L8: def __init__(self, v):
     SNK_SMALL void init_(double v);
@@ -47,19 +46,17 @@ struct Half : Object {
 struct Index : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L16: def __index__(self):
     SNK_SMALL Int snk_u_ZuZuindex_Zu();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L20: class Own:
 struct Own : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L21: def __floor__(self):
     SNK_SMALL str snk_u_ZuZufloor_Zu();
@@ -70,16 +67,15 @@ struct Own : Object {
     // L27: def __trunc__(self):
     SNK_SMALL str snk_u_ZuZutrunc_Zu();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L31: class Plain:
 struct Plain : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L35: def show(f, v):

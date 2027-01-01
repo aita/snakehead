@@ -32,23 +32,21 @@ struct Items;
 struct M : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L25: def only(self, *a, end=""):
     SNK_SMALL Any only(tuple_of<Any> _dyn_a, Any end = py::box(str("")));
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L51: class Items:
 struct Items : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     SNK_SMALL Iterator<str>* snk_u_ZuZuiter_Zu();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 inline Any names{};

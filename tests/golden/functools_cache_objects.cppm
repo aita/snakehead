@@ -29,7 +29,7 @@ using py::Int, py::Object, py::dict, py::frozenset, py::list, py::str;
 export namespace snk::functools_cache_objects {
 
 struct Q;
-Int snk_h_cached_double(Int snk_h_how, Q* q, Int k);
+Int snk_h_cached_double(std::int64_t snk_h_how, Q* q, std::int64_t k);
 
 // L7: @dataclass(frozen=True)
 // L8: class P:
@@ -66,10 +66,10 @@ inline bool key_equal(P* a, P* b) { return py::py_eq(a, b); }
 struct Q : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int k{};
+    std::int64_t k{};
 
     // L14: def __init__(self, k: int) -> None:
-    SNK_SMALL void init_(Int k);
+    SNK_SMALL void init_(std::int64_t k);
 
     // L17: def __hash__(self) -> int:
     SNK_SMALL Int hash_();
@@ -107,20 +107,20 @@ inline Int snk_h_misses_words{};
 namespace snk::functools_cache_objects {
 
 // L27: @functools.cache def show(p: P, n: int = 1) -> str:
-SNK_SMALL str _decorated_show(P* p, Int n = 1);
+SNK_SMALL str _decorated_show(P* p, std::int64_t n = 1);
 
 }  // namespace snk::functools_cache_objects
 
 export namespace snk::functools_cache_objects {
 
 // L27: tools.cache def show(p: P, n: int = 1) -> str:
-str snk_h_cached_show(Int snk_h_how, P* p, Int n);
+str snk_h_cached_show(std::int64_t snk_h_how, P* p, std::int64_t n);
 
 // L27: ools.cache def show(p: P, n: int = 1) -> str:
-str snk_h_value_show(P* p, Int n);
+str snk_h_value_show(P* p, std::int64_t n);
 
 // L27: ols.cache def show(p: P, n: int = 1) -> str:
-SNK_SMALL str show(P* p, Int n = 1);
+SNK_SMALL str show(P* p, std::int64_t n = 1);
 
 // L27: ls.cache def show(p: P, n: int = 1) -> str:
 ::snk::functools::CacheInfo* snk_h_info_show();
@@ -133,20 +133,20 @@ void snk_h_clear_show();
 namespace snk::functools_cache_objects {
 
 // L33: @functools.lru_cache(maxsize=3, typed=False) def double(q: Q, k: int) -> int:
-SNK_SMALL Int _decorated_double(Q* q, Int k);
+SNK_SMALL std::int64_t _decorated_double(Q* q, std::int64_t k);
 
 }  // namespace snk::functools_cache_objects
 
 export namespace snk::functools_cache_objects {
 
 // L33: tools.lru_cache(maxsize=3, typed=False) def double(q: Q, k: int) -> int:
-Int snk_h_cached_double(Int snk_h_how, Q* q, Int k);
+Int snk_h_cached_double(std::int64_t snk_h_how, Q* q, std::int64_t k);
 
 // L33: ools.lru_cache(maxsize=3, typed=False) def double(q: Q, k: int) -> int:
-Int snk_h_value_double(Q* q, Int k);
+Int snk_h_value_double(Q* q, std::int64_t k);
 
 // L33: ols.lru_cache(maxsize=3, typed=False) def double(q: Q, k: int) -> int:
-SNK_SMALL Int double_(Q* q, Int k);
+SNK_SMALL Int double_(Q* q, std::int64_t k);
 
 // L33: ls.lru_cache(maxsize=3, typed=False) def double(q: Q, k: int) -> int:
 ::snk::functools::CacheInfo* snk_h_info_double();
@@ -159,20 +159,20 @@ void snk_h_clear_double();
 namespace snk::functools_cache_objects {
 
 // L39: @functools.cache def edges(n: int) -> list[int]:
-SNK_SMALL list<Int> _decorated_edges(Int n);
+SNK_SMALL list<Int> _decorated_edges(std::int64_t n);
 
 }  // namespace snk::functools_cache_objects
 
 export namespace snk::functools_cache_objects {
 
 // L39: tools.cache def edges(n: int) -> list[int]:
-list<Int> snk_h_cached_edges(Int snk_h_how, Int n);
+list<Int> snk_h_cached_edges(std::int64_t snk_h_how, std::int64_t n);
 
 // L39: ools.cache def edges(n: int) -> list[int]:
-list<Int> snk_h_value_edges(Int n);
+list<Int> snk_h_value_edges(std::int64_t n);
 
 // L39: ols.cache def edges(n: int) -> list[int]:
-SNK_SMALL list<Int> edges(Int n);
+SNK_SMALL list<Int> edges(std::int64_t n);
 
 // L39: ls.cache def edges(n: int) -> list[int]:
 ::snk::functools::CacheInfo* snk_h_info_edges();
@@ -192,7 +192,7 @@ SNK_SMALL Int _decorated_words(std::pair<str, Int> xs, frozenset<Int> fs);
 export namespace snk::functools_cache_objects {
 
 // L44: tools.cache def words(xs: tuple[str, int], fs: frozenset[int]) -> int:
-Int snk_h_cached_words(Int snk_h_how, std::pair<str, Int> xs, frozenset<Int> fs);
+Int snk_h_cached_words(std::int64_t snk_h_how, std::pair<str, Int> xs, frozenset<Int> fs);
 
 // L44: ools.cache def words(xs: tuple[str, int], fs: frozenset[int]) -> int:
 Int snk_h_value_words(std::pair<str, Int> xs, frozenset<Int> fs);

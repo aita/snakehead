@@ -3,4 +3,4 @@ module launch.parts (launch/parts.py)
 imports 
 def describe(n: int) -> str: may raise ValueError, RecursionError; may allocate
 def $init() -> None: may raise RecursionError; noalloc
-cpp-interface 596d3241f1932cce191cb9068d9f693c
+cpp-interface 8c04ed267c9a2767dfbb4b80ca17a85d

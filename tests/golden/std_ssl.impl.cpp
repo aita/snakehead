@@ -31,9 +31,9 @@ import threading;
 namespace snk::std_ssl {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::ConnectionResetError, py::Exception, py::Int,
-        py::NotImplementedError, py::OSError, py::Optional, py::TimeoutError, py::TypeError,
-        py::ValueError, py::bytearray, py::bytes, py::dict, py::fn, py::list, py::str, py::tuple_of;
+using py::Any, py::BaseException, py::Exception, py::Int, py::NotImplementedError, py::OSError,
+        py::Optional, py::TimeoutError, py::TypeError, py::ValueError, py::bytearray, py::bytes,
+        py::dict, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "std_ssl.py";
 
@@ -146,7 +146,7 @@ void show(Any f, tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwargs)
                     SNK_CHECK(121);
             value_1 = _str_1;
         } else {
-            str tmp_3 = py::exception_own_str(e);  SNK_CHECK(121); SNK_GC_WITH(tmp_3);
+            str tmp_3 = py::exception_own_str(e);  SNK_CHECK(121); SNK_GC_WITH(value_1, tmp_3);
             value_1 = tmp_3;
         }
         str print_text1 = value_1;
@@ -1176,9 +1176,9 @@ void rude_closure_15::operator()()
     py::dyn::callmethod(site_sendall_1, conn,
             {py::box(py::bytes_literal<"HTTP/1.1 400 Bad Request\015\012\015\012">())});
             SNK_CHECK_GC(355);
-    py::dyn::callmethod(site_shutdown_1, conn, {py::box(py::load_global(::snk::socket::SHUT_WR_))});
-            SNK_CHECK_GC(356);
     SNK_TRY {
+        py::dyn::callmethod(site_shutdown_1, conn,
+                {py::box(py::load_global(::snk::socket::SHUT_WR_))});  SNK_CHECK_GC(357);
         // L358: while conn.recv(1000):
         //           pass
         while (true) {  SNK_GC();
@@ -1188,7 +1188,7 @@ void rude_closure_15::operator()()
             if (!tmp_3)
                 break;  SNK_POLL(358);
         }
-    } SNK_EXCEPT(ConnectionResetError) {
+    } SNK_EXCEPT(OSError) {
     } SNK_END_TRY
     py::dyn::callmethod(site_close_1, conn, {});  SNK_CHECK(362);
 }

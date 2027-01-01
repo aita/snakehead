@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::dynamic_generator_attributes {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::Object;
+using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::Object, py::list;
 
 }  // namespace snk::dynamic_generator_attributes
 
@@ -32,7 +32,6 @@ struct It;
 struct It : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     SNK_SMALL It* snk_u_ZuZuiter_Zu();
 
@@ -40,7 +39,7 @@ struct It : Object {
 
     SNK_SMALL Iterator<Int>* _snk_iterate();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L6: def plain():
@@ -201,7 +200,7 @@ export namespace snk::dynamic_generator_attributes {
 Any sends(Any g);
 
 // L42: def has(x):
-Any has(Any x);
+std::pair<list<bool>, bool> has(Any x);
 
 // L52: def bound(x):
 void bound(Any x);

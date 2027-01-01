@@ -19,8 +19,8 @@ snakehead build --vm app.py                                       # build/byteco
 snakehead build app.py -o app                                     # ./app, with what it needs beside it
 snakehead build app.py --release                                  # build/clang-18-linux-release/app.exe (Windows: clang-18-release): optimised (below)
 snakehead stubgen tests/hosts/reentry/host.snkstub                # host.pyi from host.cppm
-snakehead build tests/hosts/reentry/reentry.py                    # as tests/hosts/reentry/snakehead.build says
-snakehead stubgen --check --project tests/hosts/counter/snakehead.build
+snakehead build tests/hosts/reentry/reentry.py                    # as tests/hosts/reentry/snakehead.toml says
+snakehead stubgen --check --project tests/hosts/counter/snakehead.toml
 snakehead run app.py                                              # on the register VM; all below are compiled to C++
 snakehead run tests/corpus/paths.py --target=wasm                 # Emscripten (after emsdk_env.sh), run by node
 node build/wasm-dev/paths.js 2>&1 | snakehead symbolize build/wasm-dev/paths.js   # the same report, run elsewhere
@@ -43,8 +43,8 @@ Before it writes C++ or bytecode, the compiler rewrites the checked program wher
 does the same ([design/hir-opt.md](design/hir-opt.md)), in every profile: `sum([x * x for x in xs])`
 builds no list, a branch no constant condition reaches is dropped. `-X no-opt` turns the rewrites off,
 `-X no-opt=NAME,...` the named ones (`inline`, `simplify`, `literals`, `spread`, `fuse`, `concat`, `probe`, `branch`); `SNAKEHEAD_NO_OPT=1` (or `=NAME,...`) does the
-same in the environment, and `build(opt=False)`, or `build(opt=["simplify"])` for some alone, in
-`snakehead.build`. The command line is over the environment, which is over the project file.
+same in the environment, and `opt = false` in `[build]`, or `opt = ["simplify"]` in `[build]` for some alone, in
+`snakehead.toml`. The command line is over the environment, which is over the project file.
 `quick` names the quick copies of loops ([design/quick-loops.md](design/quick-loops.md)) and the quick ways through small functions ([design/quick-functions.md](design/quick-functions.md)), which the lowering to C++ makes.
 In an image for the VM small functions stand in the place of their calls ([design/bytecode-opt.md](design/bytecode-opt.md), 7);
 `SNAKEHEAD_VM_INLINE=0` leaves them out.
@@ -52,12 +52,12 @@ Neither the output of a program nor whether it is accepted (`@noalloc` and `@nor
 written) depends on them. `snakehead check` reports each with `--report=rewrites`; its other reports are of the program
 as written. The tethered REPL rewrites nothing.
 
-`--int 64` or `--int 32` (`build(int=64)` in `snakehead.build`) builds the whole program, its
+`--int 64` or `--int 32` (`int = 64` in `[build]` of `snakehead.toml`) builds the whole program, its
 modules and the runtime, with `int` as an integer of that many bits that wraps
 (`SNAKEHEAD_INT_BITS`): no tag test, no promotion and no allocation, so `@noalloc` accepts
 int arithmetic it would otherwise reject; results past that size are not CPython's (SPEC.md 3.3,
 8.1 item 20). `--int native` is the target's: 32 where pointers have 32 bits, 64 elsewhere and on
-WebAssembly; `build(int="native")` in the project file is the same. With 32, a literal past
+WebAssembly; `int = "native"` in `[build]` of the project file is the same. With 32, a literal past
 2**31 - 1 is a compile-time error (`u32(...)` and `i64(...)` hold it), as are `time.time_ns()` and
 the other clocks in nanoseconds, and the modules `datetime`, `base64` and `binascii`; `statistics` and
 `ipaddress` are with 64 too. The register
@@ -75,16 +75,16 @@ The words are the command line's options without the dashes. `dynamic`, `pedanti
 has them. `int=` and `threads=racy` are of the program: the main file says them, and an imported module that has one
 is an error in a program compiled otherwise. How the program is built (`gc=`, `vm`, `target=`, `c-libs=`, `static-cxx`, `cxx-modules`...) counts in the main
 file alone. The profile (`release`), paths and tools are given on the command line or in the project file. The command line wins
-over the comment, and the comment over `snakehead.build`; `check --report=options` prints what holds and where it is from.
+over the comment, and the comment over `snakehead.toml`; `check --report=options` prints what holds and where it is from.
 
-`--dynamic` (`check`, `build`, `run`, `test`, `repl`, `emit`, `annotate`; or `build(dynamic=True)` in
-`snakehead.build`) takes every module of the program as dynamic code (SPEC.md 3.2), as if each had the
+`--dynamic` (`check`, `build`, `run`, `test`, `repl`, `emit`, `annotate`; or `dynamic = true` in `[build]` of
+`snakehead.toml`) takes every module of the program as dynamic code (SPEC.md 3.2), as if each had the
 line `# snakehead: dynamic`, so that a program written for CPython need not be changed. A module that would
 compile without the option is the same program with it, its types inferred. One that would be refused keeps the types
 of what does have one, and the names that do not (a variable that holds an int here and a str there, and what is
 computed from it) are `Any`s, which hold any value and are looked at when the program runs. The standard
 library's modules and those of installed packages (in a `site-packages` or `dist-packages` directory) are
-left as they are. `--dynamic=NAME[,NAME]` (`build(dynamic=["NAME", ...])`) takes those modules alone, named as
+left as they are. `--dynamic=NAME[,NAME]` (`dynamic = ["NAME", ...]` in `[build]`) takes those modules alone, named as
 Python imports them; the option replaces the project file's.
 
 `check --report=types` prints the types found, and for each module how many of its names without hints are `Any`s;
@@ -97,7 +97,7 @@ name of them has a type:
 |---|---:|---:|---:|---:|---:|
 | CPython 3.14 | 0.0132 | 0.0618 | 0.0173 | 0.0710 | 0.0526 |
 | `snakehead run` | 0.0099 | 0.0193 | 0.0075 | 0.0298 | 0.0228 |
-| `snakehead build --release --no-debug` | 0.0020 | 0.0095 | 0.0011 | 0.0033 | 0.0014 |
+| `snakehead build --release --debug=none` | 0.0020 | 0.0095 | 0.0011 | 0.0033 | 0.0014 |
 | the same with every name an `Any` | 0.0031 | 0.0087 | 0.0085 | 0.0100 | 0.0186 |
 
 Where the range rules prove an `int` fits 64 bits, the compiler computes it as a machine integer
@@ -149,7 +149,7 @@ A prototype, for microcontrollers first: [design/microcontroller.md](design/micr
 - The VM on this machine has the collector of programs compiled to C++, which works in small steps beside the program. `--gc mini` gives it
   the boards' instead, which stops the program for each collection, to try what a board will do:
   `snakehead run --gc mini FILE`, `snakehead repl --gc mini`,
-  `snakehead build --vm --standalone --gc mini FILE`, or `build(gc="mini")` in the project file (`--gc default` goes back to the
+  `snakehead build --vm --standalone --gc mini FILE`, or `gc = "mini"` in `[build]` of the project file (`--gc default` goes back to the
   other). [memory.md](memory.md), "The two collectors", compares them. It is another `shvm`, built when it is first asked for (about 45 seconds on four
   cores) and kept beside the first. A board has the mini collector alone, so
   `--gc incremental` is an error with `--device` and with a board's `vm_profile`; so is `--gc` where the VM is given (`SNAKEHEAD_SHVM`, `--shvm`).
@@ -176,7 +176,7 @@ A prototype, for microcontrollers first: [design/microcontroller.md](design/micr
 - `shvm` is found through `--shvm` or `SNAKEHEAD_SHVM`; otherwise `runtime/vm/build.py` builds it into
   `build/vm/shvm` (`shvm.exe` on Windows, with clang++; for a program that imports `zlib` or `sqlite3` with the C library, into
   `build/vm-native-zlib`; a shvm without it refuses such an image). The VM's options (where the image lives, quickening, caches) have profiles
-  for a desktop and for a microcontroller: `build(vm_profile="mcu")` in `snakehead.build`, and
+  for a desktop and for a microcontroller: `preset = "mcu"` in `[vm]` of `snakehead.toml`, and
   [build.md](build.md), "The register VM's options". On x86-64 Linux shvm compiles hot functions to machine
   code as it runs (`SNAKEHEAD_VM_JIT=off`: it interprets); that needs a clang when shvm is built.
 - On QEMU's Cortex-M3 under FreeRTOS:
@@ -214,30 +214,32 @@ A prototype, for microcontrollers first: [design/microcontroller.md](design/micr
 ## Build profiles
 
 `snakehead build` and `snakehead run` build one of two profiles. **`dev`**, the default, is the build to edit and test with;
-**`release`** (`--release`, or `build(release=True)` in snakehead.build, which `--dev` overrides) is
+**`release`** (`--release`, or `profile = "release"` in `[build]` of snakehead.toml, which `--dev` overrides) is
 the optimised build, the one to ship and to time:
 
 | toolchain | dev | release |
 |---|---|---|
-| clang (Linux) | `-O0` (a standard module that is an engine `-O1`: [stdlib-port.md](stdlib-port.md)); linked by ld.lld (`-fuse-ld=lld`) when found | `-O3 -flto=thin`, linked by lld with ThinLTO (`-O3`, a ThinLTO cache in the shared cache) |
+| clang (Linux) | `-O0` (the standard modules that are engines, `re`'s and `json`'s, `-O1`: [stdlib-port.md](stdlib-port.md)); linked by ld.lld (`-fuse-ld=lld`) when found | `-O3 -flto=thin`, linked by lld with ThinLTO (`-O3`, a ThinLTO cache in the shared cache) |
 | clang (Windows) | `-O0`; linked by link.exe, incremental (`-Wl,/INCREMENTAL`) | as on Linux, with lld-link |
 | clang, no lld | `-O0`; the platform's linker, with a note (not on Windows, where dev does not use lld) | `-O3` without link-time optimisation, with a note |
 | MSVC | `/Od /Ob1`; `link.exe /INCREMENTAL` | `/O2 /GL`; `link.exe /LTCG` |
 | GCC | `-O0`; lld when found | `-O3`; lld when found (no link-time optimisation) |
-| Emscripten | `-O0` | `-O2`, and `-O1` in the link (no link-time optimisation); with `--no-debug` `-O2` in the link (wasm-opt, which would lose the debug information's inlined functions) |
+| Emscripten | `-O0` | `-O2`, and `-O1` in the link (no link-time optimisation); with `--debug=none` `-O2` in the link (wasm-opt, which would lose the debug information's inlined functions) |
 
 MSVC compiles generated C++ with its standard preprocessor, `/Zc:preprocessor` (`snakehead/roots.hpp` stops with an error without it):
 a host with a build of its own that includes a generated header needs the option too.
 
-- **`--size=small`** (or `build(size="small")` in snakehead.build, which `--size=normal` overrides) is a
+- **`--size=small`** (or `opt-level = "s"` in `[profile.release]` of snakehead.toml, which `--size=normal` overrides) is a
   release build for size before speed: `-Oz` with clang and Emscripten, `-Os` with GCC, `/O1` with
   MSVC, in a directory of its own (`<toolchain>-release-small`). The program does the same, its error
   texts and tracebacks included. On x86-64 Linux `print("hi")`, stripped, is 228 KB instead of 279; aobench
-  takes 24% longer, and `str()` of an int nearly twice as long. The dev profile stays as it is. With lld and without debug information a
-  release links with `--icf=safe`: functions of the same code are one where nothing takes their address. For
+  takes 24% longer, and `str()` of an int nearly twice as long. The dev profile stays as it is. Objects are made by one
+  function of the runtime's and not in the place, as also in any release build of more than 8 MB of C++ (`Build.is_large`),
+  which some 200 bytes at each place make slow to compile and no faster. With lld and without debug information a release links with `--icf=safe`: functions of the same
+  code are one where nothing takes their address. For
   the microcontroller boards see [design/consoles.md](design/consoles.md), section 4. What is smaller still changes results,
   so it is asked for by itself: `--int 64` or `32` (SPEC.md 3.3).
-- **`--cpu NAME`** (or `build(cpu="NAME")` in snakehead.build, which `--cpu baseline` overrides) is a release
+- **`--cpu NAME`** (or `cpu = "NAME"` in `[profile.release]` of snakehead.toml, which `--cpu baseline` overrides) is a release
   build that may use every instruction of the processor NAME, in a directory of its own
   (`<toolchain>-release-<NAME>`), the runtime too. NAME is the C++ compiler's (`-march`): `x86-64-v3` has AVX2,
   `x86-64-v4` AVX-512, `native` is the machine that builds; MSVC takes the three levels `x86-64-v2` to
@@ -261,25 +263,30 @@ a host with a build of its own that includes a generated header needs the option
   created with a stack size of 0 (`std::thread`, `CreateThread(..., 0, ...)`) takes the same
   8 MiB reserve, from the executable's header. The link options are part of the executable's cache key, so one
   linked without them is linked again.
-- `--static-cxx` (or `build(static_cxx=True)` in snakehead.build) links the C++ standard library
+- `--static-cxx` (or `static-cxx = true` in `[build]` of snakehead.toml) links the C++ standard library
   into the program, in both profiles: "A program without libstdc++.so" in [build.md](build.md).
 - **`-O3` and not `-O2`** with clang and GCC, for what it inlines: a function called in one or two places goes into
   the loop that calls it. It takes 10% of the instructions of `tests/corpus/aobench.py` and 15% of the load churn of
   `bench/host_frames` away, nothing of most programs', for 7 to 10% more code (GCC: 12%) and a build that takes as long
   for a small program and a quarter longer for one of 7,000 lines. Emscripten keeps `-O2`, as its code is downloaded.
-- **Debug information is a separate choice**, `--no-debug`, in both profiles: `-g` (and on Windows
-  `-gcodeview`; `/Zi` with MSVC) by default, and in a release build with clang or GCC on other systems `-g1`: the lines and
+- **Debug information is a separate choice**, `--debug=full`, `lines` or `none`, in both profiles (or `debug = "lines"` under `[profile.NAME]` in
+  snakehead.toml, which the command line overrides): `-g` (and on Windows
+  `-gcodeview`; `/Zi` with MSVC) by default, and in a release build with clang or GCC on other systems that of the lines, `-g1`: the lines and
   the calls expanded in place, without the types and the variables. A release build after an edit takes 20 to
   33% less time with it than with `-g`, and its executable is a third as large; the instructions are the same but for
-  three functions of the runtime. `SNAKEHEAD_CLANG_FLAGS=-g` asks for all of it, for a debugger. It is what gives a fatal error's report its line
+  three functions of the runtime. `--debug=full` asks for all of it, for a debugger. It is what gives a fatal error's report its line
   numbers, in the release profile as in dev (a traceback has its own without it); it costs no instruction a program runs, but the size of the executable.
   A release build without it is linked for size too on Linux: the symbol table is left out, and with
   lld what nothing refers to: `print("hello")` is 306 KB instead of 438, `tests/corpus/aobench.py` 434
   instead of 546, at the same speed. A profiler or a debugger then has no names: profile a build with
   debug information, whose code is the same but for tail merging.
+- **`--debug=lines`** leaves out the types and the variables (`-g1`): the report of an error reads
+  nothing else, but a debugger shows no variables. **It is what a release build has unless `--debug=full` is
+  given** (not on Windows): in a large program they were three quarters of the bitcode that its link reads
+  ([design/build-speed.md](design/build-speed.md#a-large-program)). MSVC has no such kind: there `lines` is `full`.
 - **The runtime's debug checks** (`SNAKEHEAD_DEBUG`) are the dev profile's. `--release` leaves them
   out; **`--release --debug-checks`** has the optimiser and the checks together, for a host's own
-  tests of an optimised build. (`--no-debug` leaves them out of a dev build too, unless
+  tests of an optimised build. (`--debug=none` leaves them out of a dev build too, unless
   `--debug-checks` is given.) They look for mistakes of a host, of the runtime and of the compiler,
   never of a script, and stop the program with the fatal error "a host broke its contract" or the
   like:
@@ -301,7 +308,7 @@ a host with a build of its own that includes a generated header needs the option
   default (`-DSNAKEHEAD_GC_MINI`; `--gc incremental` or `--gc default` goes back). It is for testing that collector
   on a desktop: see [design/microcontroller.md](design/microcontroller.md). With `run` on the VM and with `--vm --standalone` it is
   the VM's collector: "The register VM and the REPL", below.
-- `--c-libs=auto|system|static|source` (or `build(c_libs="source")` in snakehead.build) says where the C
+- `--c-libs=auto|system|static|source` (or `c-libs = "source"` in `[build]` of snakehead.toml) says where the C
   library of a standard module comes from, in a program that imports one (`zlib`, `sqlite3`, `bz2`, `lzma`, `compression.zstd`): `auto`, the
   default, takes the system's (Debian and Ubuntu: `zlib1g-dev`, `libsqlite3-dev`, `libbz2-dev`, `liblzma-dev`, `libzstd-dev`) where a small test program links with it, else
   sources of a pinned version, which it fetches (with one line that says so), checks by their SHA-256,
@@ -358,7 +365,7 @@ a host with a build of its own that includes a generated header needs the option
   bitcode is not linked by GNU ld once lld is gone, nor one built without the debug checks with a
   program built with them. `--explain` prints their compiles as `compile (runtime) NAME`.
 - Run times are measured on `release`: the build commands of `tools/bench_drafts` pass `--release`
-  (with `--no-debug`).
+  (with `--debug=none`).
 
 Only what is reachable from the roots (`main`, or for a module a host drives its public names)
 is checked and compiled. `tests/hosts/reentry` is a script against a
@@ -368,7 +375,7 @@ a hand-written driver as `main`); `tests/hosts/counter` is a program against a h
 ## The header form (the default)
 
 `snakehead emit cpp`, `build` and `run` build the header form by default; `--cxx-modules` chooses the C++20
-module form instead, and snakehead.build `build(cxx_modules=True)` makes that a project's default
+module form instead, and snakehead.toml `cxx-modules = true` in `[build]` makes that a project's default
  (SPEC.md 7.3).
 Each Python module becomes an ordinary header and source. `Cppgen.Split` makes the two files
 from the module's C++ tree:
@@ -394,7 +401,7 @@ from the module's C++ tree:
   implicitly inline, as before B4b: there no link inlines a method into another module, and
   release must not get slower at run time. Such a build compiles a module's includers
   again for a method edit, and each module compiles the methods of all it imports.
-  **`--separate-methods`** (`build(separate_methods=True)`) moves them to the source there too, in a build directory of its own
+  **`--separate-methods`** (`separate-methods = true` in `[profile.release]`) moves them to the source there too, in a build directory of its own
   (`gcc-13-linux-release-separate`); with link-time optimisation, and in dev, it changes nothing. A generated program of
   10,000 lines with hints (`bench/compile_time`), seconds, one build each, and three programs of two or more modules, median of 5 runs, on 4 CPUs:
 
@@ -439,9 +446,9 @@ from the module's C++ tree:
   directory on the include path, so a hand-written main can include the generated header
   (`tests/hosts/regions/regions_run.cpp` builds either way).
 - **Hosts:** a host API given as a header (`__cpp_header__`) works as with modules. One given as
-  a C++ module (`__cpp_module__`, or a module interface in `sources(...)`) is rejected: "the
+  a C++ module (`__cpp_module__`, or a module interface in `sources` in `[host]`) is rejected: "the
   host API host that reentry.py imports is a C++ module: a build without C++ modules
-  (the default, build(cxx_modules=False), or --cc gcc) needs its host API as a header
+  (the default, cxx-modules = false in [build], or --cc gcc) needs its host API as a header
   (__cpp_header__)".
   Mixing an imported host module with the runtime included as headers would give two
   `snakehead`s, one attached to the module and one not.
@@ -539,6 +546,19 @@ The header form is the default ("The header form", above). Three changes came wi
   write the header's PDB, and an object of the cache would name another directory's.
 - **To clear the shared cache, delete its directory.** The next build makes what it needs; one already
   built stays up to date.
+- **A precompiled header of the program's own headers** (`Build.program_pch`; clang, the header form): where the units to
+  compile would read more than 10 MB of generated headers between them (`SNAKEHEAD_PROGRAM_PCH_FROM`), these are precompiled
+  first, going on from the runtime's, as `<program>-pch.pch`. Each source includes the headers of all the modules it reaches, so
+  a program of many modules had them parsed, and what they use of the templates instantiated, once for each. The objects are
+  the same with it, and no key holds it. A module's header that
+  reaches a host's is not among them, as its macros would be seen by other modules.
+- **The longest compiles begin first** (`Jobs`: by the size of the source), as one begun last runs alone.
+- **The C++ of a large program is made by several processes** (`Driver.Workers`; more than 1 MB of Python,
+  `SNAKEHEAD_WORKERS_FROM`; not on Windows, in the module form, with an import cycle or with `--timings`): after the analyses
+  Snakehead forks as many as there are jobs, or fewer where the memory free would not hold them (Linux), and each lowers and
+  prints some of the modules. The files are the same.
+  `--timings` records facts of the program that take long to write down for a large one: its total is not that of an
+  ordinary build.
 - **A precompiled header of the runtime's headers** (`Build.runtime_pch`): the header form's
   units each include `snakehead/snakehead.hpp`, `snakehead/check.hpp` and
   `snakehead/class/class.hpp`, about 9,000 lines; one precompiled header of them (clang's `-include-pch`, MSVC's `/Yu`), cached by the
@@ -622,8 +642,8 @@ that was measured.)
 
 A program built on Linux needs the C++ standard library's shared object, `libstdc++.so.6`, of at
 least the version it was linked with, and `libgcc_s.so.1`: a system without them, or with
-older ones, does not start it. `snakehead build app.py --static-cxx`, or `build(static_cxx=True)` in
-snakehead.build, links both into the program, which then needs the C library alone (`ldd` lists
+older ones, does not start it. `snakehead build app.py --static-cxx`, or `static-cxx = true` in `[build]` of
+snakehead.toml, links both into the program, which then needs the C library alone (`ldd` lists
 `libc.so.6` and `libm.so.6`). Output and faults are the same; only the link differs, so
 switching it links again and compiles nothing.
 
@@ -882,7 +902,7 @@ constant (in flash), and the VM runs it: in place with `--image flash`, from a c
 `--image ram`. The firmware has only the instructions and natives that image uses, as
 `snakehead build --vm -X uses=HEADER` lists them; `--whole-vm` keeps them all.
 
-In a project file, `build(vm_profile="mcu", vm_options=["caches=on"])` chooses them for
+In a project file, `preset = "mcu"` in `[vm]` chooses them for
 `snakehead run` and `snakehead repl` (each option NAME=VALUE: `image`, `quicken`, `caches`,
 `hot_sram`, `dispatch`, `gc`); shvm is then built into `build/vm-PROFILE-...`. The figures of each
 profile are in docs/design/microcontroller.md, section 9.8.

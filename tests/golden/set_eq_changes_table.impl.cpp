@@ -21,10 +21,10 @@ using py::Int, py::list, py::set, py::str;
 constexpr const char* snk_file_ = "set_eq_changes_table.py";
 
 // L4: def __init__(self, n: int, act: int) -> None:
-void K::init_(Int n, Int act)
+void K::init_(Int n, std::int64_t act)
 {
     this->n = py::stored<Int>(this, n);
-    this->act = py::stored<Int>(this, act);
+    this->act = act;
 }
 
 // L8: def __hash__(self) -> int:
@@ -42,14 +42,16 @@ bool K::eq_(K* o)
     set_eq_changes_table::LOG.append(this->n);
     if (this->act == 1) {
         this->act = 0;
-        set_eq_changes_table::S.clear();  SNK_GC();
-        set_eq_changes_table::S.add(py::init(py::make<K>(), 9, 0));  SNK_CHECK_GC(18);
+        set_eq_changes_table::S.clear();  SNK_GC_WITH(this, o);
+        set_eq_changes_table::S.add(py::init(py::make<K>(), 9, 0));
+                SNK_CHECK(18); SNK_GC_WITH(this, o);
         return true;
     }
     if (this->act == 2) {
         this->act = 0;
-        set_eq_changes_table::S.discard(this);  SNK_CHECK_GC(22);
-        set_eq_changes_table::S.add(py::init(py::make<K>(), 8, 0));  SNK_CHECK_GC(23);
+        set_eq_changes_table::S.discard(this);  SNK_CHECK(22); SNK_GC_WITH(this, o);
+        set_eq_changes_table::S.add(py::init(py::make<K>(), 8, 0));
+                SNK_CHECK(23); SNK_GC_WITH(this, o);
         return true;
     }
     return this->n == o->n;
@@ -70,7 +72,7 @@ void main()
                         const std::int64_t how_end_1 = py::range_block_end(how, 3, 1);
                         for (; how < how_end_1; how++) {  SNK_GC();
                             set_eq_changes_table::S.clear();
-                            set_eq_changes_table::S.add(py::init(py::make<K>(), 1, py::small(act)));
+                            set_eq_changes_table::S.add(py::init(py::make<K>(), 1, act));
                                     SNK_CHECK(37);
                             set_eq_changes_table::LOG.clear();
                             str r = "-";  SNK_KEEP(r);

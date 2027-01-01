@@ -16,6 +16,8 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(ROOT / "bench"))
+import originals  # noqa: E402
 OUT = ROOT / "build" / "bench" / "relations"
 CHECKED = ["compiler/python/print_cpp.py", "tests/cases/std_itertools.py", "bench/relations/index.py", "tests/corpus/aobench.py"]
 
@@ -27,12 +29,13 @@ def main() -> int:
     ap.add_argument("--runs", type=int, default=9)
     ap.add_argument("--scale", type=int, default=4)
     args = ap.parse_args()
+    originals.check("bench/relations/")
     source = ROOT / "bench" / "relations" / "index.py"
     compilers = {"old": args.old, "new": args.new}
     exes = {}
     for name, compiler in compilers.items():
         out = OUT / name
-        r = subprocess.run([str(compiler), "build", "--release", "--no-debug", "--runtime", str(ROOT / "runtime"), "--build-dir", str(out), str(source)],
+        r = subprocess.run([str(compiler), "build", "--release", "--debug=none", "--runtime", str(ROOT / "runtime"), "--build-dir", str(out), str(source)],
                            capture_output=True, text=True)
         if r.returncode != 0:
             print(r.stderr)

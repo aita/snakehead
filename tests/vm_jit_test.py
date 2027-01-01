@@ -1067,14 +1067,17 @@ def redefined(snakehead: Path, shvm: Path) -> int:
              "kept = typed", "use(kept, 300)", "def typed(n: int, b: bool, x: float):\n    return n\n", "use(kept, 4)", "use(typed, 300)", "use(kept, 301)"]
     failures = 0
     outs = {}
+    most = 0   # of the cache, the way before
     for how in ("off", "stats,1", "stats,30"):
         r = subprocess.run([str(snakehead.resolve()), "repl"], input="\n".join(text) + "\n", capture_output=True, text=True, timeout=300,
                            env={**os.environ, "SNAKEHEAD_SHVM": str(shvm.resolve()), "SNAKEHEAD_VM_JIT": how})
         outs[how] = r.stdout
         tops = [int(m) for m in re.findall(r"the cache used up to (\d+)", r.stderr)]
-        # (what the first ten definitions needed is enough for the others)
+        # (what the first ten definitions needed is enough for the others. After 30 rounds of a loop, rather than one, some code is
+        #  first compiled at a later definition: then nothing is added in the second half, and no more is used than from one round on)
         ok = r.returncode == 0 and outs[how] == outs["off"] and str(sum(i + 59 for i in range(300))) in r.stdout
-        ok = ok and (how == "off" or (len(tops) >= 60 and tops[-1] <= max(tops[:12]) + 512))
+        ok = ok and (how == "off" or (len(tops) >= 60 and (tops[-1] <= max(tops[:12]) + 512 or (how == "stats,30" and tops[-1] == tops[len(tops) // 2 + 2] <= most + 512))))
+        most = max(tops, default=0)
         failures += not ok
         print(f"{'ok  ' if ok else 'FAIL'} functions defined anew, {how}" + (f": {tops[-1]} bytes of the cache used" if tops else ""))
     return failures

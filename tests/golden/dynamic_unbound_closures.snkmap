@@ -24,13 +24,13 @@ f 25 34 9 g
 57 15 return r
 f 38 58 8 f
 60 19 k = lambda: n
-f 61 67 19 <lambda>
-70 18 def g(q):
-77 19 k = lambda: n
-79 20 if q:
-80 21 n = 2
-83 22 return k()
-f 71 86 18 g
+f 61 68 19 <lambda>
+71 18 def g(q):
+78 19 k = lambda: n
+80 20 if q:
+81 21 n = 2
+84 22 return k()
+f 72 86 18 g
 88 26 fs = [lambda: len(z) for _ in range(2)]
 f 89 98 26 <lambda>
 101 25 def h():
@@ -117,39 +117,39 @@ f 403 421 99 bare
 426 107 t = 3
 427 109 return t
 431 5 n = 7
-447 45 print(f(), nested(), comp(), h())
-457 46 for q in (1, 0):
-462 47 try:
-464 48 print(g(q))
-l 463 467
-469 50 print(type(e).__name__, e)
-l 468 472
-476 112 for a in (0, 5):
-491 113 for fn in (counted, either, mutual, cl, bare, redo):
-g 497
-498 113 for fn in (counted, either, mutual, cl, bare, redo):
-g 506
-507 113 for fn in (counted, either, mutual, cl, bare, redo):
-g 515
-516 113 for fn in (counted, either, mutual, cl, bare, redo):
-g 524
-525 113 for fn in (counted, either, mutual, cl, bare, redo):
-g 533
-534 113 for fn in (counted, either, mutual, cl, bare, redo):
-g 542
-543 113 for fn in (counted, either, mutual, cl, bare, redo):
-551 114 try:
-553 115 print(fn(a))
-l 552 558
-560 117 print(type(e).__name__, e)
-l 559 564
-566 119 print(e, 'raised')
-l 565 568
-579 120 for xs in ([], [1], [3, 4]):
-587 121 try:
-589 122 print(loop(xs))
-l 588 592
-594 124 print(e)
-l 593 596
-f 432 599 1 <module>
-603 5 n = 7
+446 45 print(f(), nested(), comp(), h())
+456 46 for q in (1, 0):
+461 47 try:
+463 48 print(g(q))
+l 462 466
+468 50 print(type(e).__name__, e)
+l 467 471
+475 112 for a in (0, 5):
+490 113 for fn in (counted, either, mutual, cl, bare, redo):
+g 496
+497 113 for fn in (counted, either, mutual, cl, bare, redo):
+g 505
+506 113 for fn in (counted, either, mutual, cl, bare, redo):
+g 514
+515 113 for fn in (counted, either, mutual, cl, bare, redo):
+g 523
+524 113 for fn in (counted, either, mutual, cl, bare, redo):
+g 532
+533 113 for fn in (counted, either, mutual, cl, bare, redo):
+g 541
+542 113 for fn in (counted, either, mutual, cl, bare, redo):
+550 114 try:
+552 115 print(fn(a))
+l 551 557
+559 117 print(type(e).__name__, e)
+l 558 563
+565 119 print(e, 'raised')
+l 564 567
+578 120 for xs in ([], [1], [3, 4]):
+586 121 try:
+588 122 print(loop(xs))
+l 587 591
+593 124 print(e)
+l 592 595
+f 432 598 1 <module>
+602 5 n = 7

@@ -85,9 +85,9 @@ void snk_h_top()
     Any tmp_5 = py::box(py::bytes_literal<"1">());  SNK_GC_WITH(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
             SNK_ROOTS(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8,
                     (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12,
-                    (py::shadow::ErasedWide) held, (Any) x_item_1, (Any) x_1, (Any) tmp_13,
-                    (Any) tmp_14, (Any) held27, (Any) tmp_15, (Any) held27_2, (Any) tmp_16,
-                    (Any) tmp_17, (Any) tmp_18, (Any) held27_3);
+                    (py::shadow::ErasedWide) held, (Any) x_1, (Any) tmp_13, (Any) tmp_14,
+                    (Any) held27, (Any) tmp_15, (Any) held27_2, (Any) tmp_16, (Any) tmp_17,
+                    (Any) tmp_18, (Any) held27_3);
     Any tmp_6 = Any();  SNK_KEEP(tmp_6); SNK_GC();
     Any tmp_7 = py::box(list<Any>{py::box(Int(1))});  SNK_KEEP(tmp_7); SNK_GC();
     Any tmp_8 = py::box(py::make<Index>());  SNK_KEEP(tmp_8); SNK_GC();
@@ -117,7 +117,7 @@ void snk_h_top()
         auto&& held = list<Any>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9,
                 tmp_10, tmp_11, tmp_12};  SNK_KEEP(held);
 
-        for (Any x_item_1 : held) {  SNK_KEEP(x_item_1); SNK_GC();
+        for (Any x_item_1 : held) {  SNK_GC_WITH(x_item_1);
             dynamic_from_number::x = x_item_1;  SNK_POLL(22);
 
 
@@ -184,19 +184,19 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Index::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Index::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Index, "Index", "__main__");
+const py::GcType Index::gc_type{sizeof(Index), nullptr, nullptr, false, 0, &Index::descriptor};
+const py::Descriptor Index::descriptor{"Index", nullptr, &Index::gc_type, "__main__",
+        py::type_id("__main__", "Index"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Index>};
 
-void Float::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Float::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Float, "Float", "__main__");
+const py::GcType Float::gc_type{sizeof(Float), nullptr, nullptr, false, 0, &Float::descriptor};
+const py::Descriptor Float::descriptor{"Float", nullptr, &Float::gc_type, "__main__",
+        py::type_id("__main__", "Float"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Float>};
 // the names of class Index for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Method snk_dyn_Index_methods_[] = {
     {"__index__", nullptr, 0,
@@ -204,8 +204,7 @@ static const py::dyn::Method snk_dyn_Index_methods_[] = {
          return py::box(static_cast<Index*>(o)->snk_u_ZuZuindex_Zu()); }},
 };
 static const py::dyn::ClassTable snk_dyn_Index_{&Index::descriptor, nullptr, 0,
-        snk_dyn_Index_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Index*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Index_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Index>())); }, "Index", 0, nullptr, 0,
         &py::dyn::clone_object<Index>};
@@ -217,8 +216,7 @@ static const py::dyn::Method snk_dyn_Float_methods_[] = {
          return py::box(static_cast<Float*>(o)->snk_u_ZuZufloat_Zu()); }},
 };
 static const py::dyn::ClassTable snk_dyn_Float_{&Float::descriptor, nullptr, 0,
-        snk_dyn_Float_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Float*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Float_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Float>())); }, "Float", 0, nullptr, 0,
         &py::dyn::clone_object<Float>};

@@ -125,7 +125,7 @@ Any m(Any v)
     static constinit const py::dyn::Site site_items_1{"items"};
     Any x = py::dyn::unbound();
     Any rest = py::dyn::unbound();
-            SNK_ROOTS(v, x, rest, (Int) tmp_2, (Any) comp, (Any) item14_13, (py::dyn::Loop) loop_1,
+            SNK_ROOTS(v, x, rest, (Any) comp, (Any) item14_13, (py::dyn::Loop) loop_1,
                     (py::shadow::ErasedWide) held);
     // L14: {"a": x, **rest}
     bool or_1 = py::any_is_dict(v);  SNK_GC();
@@ -136,7 +136,7 @@ Any m(Any v)
         or_1 = tmp_1;
     }
     if (or_1) {
-        Int tmp_2 = py::dyn::len(v);  SNK_KEEP(tmp_2); SNK_CHECK(14);
+        Int tmp_2 = py::dyn::len(v);  SNK_CHECK(14);
         if (tmp_2 >= 1) {
             bool tmp_3 = py::dyn::is_in(py::box(str("a")), v);  SNK_CHECK_GC(14);
             if (tmp_3) {
@@ -187,7 +187,7 @@ void snk_h_top()
                     (Any) held21_2, (Low*) low_1, (Any) tmp_14, (Any) held24, (D*) d_8,
                     (Any) tmp_15, (tuple_of<Any>) _dyn_args, (D*) d_9, (Any) tmp_16, (Any) held24_2,
                     (tuple_of<Any>) _dyn_args_1, (Any) held24_3);
-    ::snk::_dyn_bases::snk_h_init();
+    ::snk::_dyn_bases::snk_h_init();  SNK_CHECK(3);
     dynamic_below_dict_raw::d = py::stored_global<Any>(py::dyn::unbound());
     dynamic_below_dict_raw::snk_h_set_d = false;
     dynamic_below_dict_raw::e = py::stored_global<Any>(py::dyn::unbound());

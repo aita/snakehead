@@ -202,13 +202,12 @@ void main()
                     (py::stack<Wide>) wide_obj, names, (tuple_of<str>) held76, (str) grow_1,
                     (tuple_of<str>) held77, (str) grow_3, (tuple_of<str>) held79,
                     (tuple_of<str>) held79_2, (str) grow_4, (tuple_of<str>) held80,
-                    (list<str>) comp, (py::shadow::ErasedWide) held, (str) k_2,
-                    (tuple_of<str>) held81, (tuple_of<str>) held81_2, (str) grow_6, (str) join_4,
-                    (str) join_5, (list<Int>) ns, (tuple_of<Int>) held83, (Int) pop_1,
-                    (Int) total_1, (tuple_of<Int>) held83_2, (Int) pop_2, (list<str>) held84,
-                    (str) held84_2, (tuple_of<str>) held85, (str) grow_7, (str) grow_8,
-                    (tuple_of<str>) held90, (str) grow_9, (tuple_of<str>) held91, (str) grow_10,
-                    (str) join_7);
+                    (list<str>) comp, (py::shadow::ErasedWide) held, (tuple_of<str>) held81,
+                    (tuple_of<str>) held81_2, (str) grow_6, (str) join_4, (str) join_5,
+                    (list<Int>) ns, (tuple_of<Int>) held83, (Int) pop_1, (Int) total_1,
+                    (tuple_of<Int>) held83_2, (Int) pop_2, (list<str>) held84, (str) held84_2,
+                    (tuple_of<str>) held85, (str) grow_7, (str) grow_8, (tuple_of<str>) held90,
+                    (str) grow_9, (tuple_of<str>) held91, (str) grow_10, (str) join_7);
     star_args_order::plain_calls(names);  SNK_CHECK(75);
     // L76: print(join(*names, grow(names, "a")), names)
     tuple_of<str> held76 = tuple_of<str>::of(py::spread(names));  SNK_KEEP(held76); SNK_GC();
@@ -240,7 +239,7 @@ void main()
     list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = str("ef").each_char();  SNK_KEEP(held); SNK_GC();
-        for (str k_2 : held) {  SNK_KEEP(k_2); SNK_GC_POLL(80);
+        for (str k_2 : held) {  SNK_GC_WITH(k_2); SNK_POLL(80);
             str grow_5 = star_args_order::grow(names, k_2);
             comp.append(grow_5);
         }

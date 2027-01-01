@@ -184,9 +184,9 @@ void poly(std::variant<Int, str> x)
             SNK_ROOTS(x, (str) tmp_1, (str) tmp_2, (str) value_1, (Any) tmp_3, (Any) tmp_4,
                     (Any) held71, (Any) held71_2, (dict<std::variant<Int, str>, Int>) d,
                     (Any) held75_2, (Any) tmp_7, (Any) held75_3, (list<std::variant<Int, str>>) xs,
-                    (Any) value_2, (Any) c, (py::dyn::Loop) loop_1, (Any) held97, (Any) held97_2,
-                    (str) tmp_16, (std::variant<Int, str>) y, (str) tmp_18, (str) snk_u,
-                    (Int) tmp_20, (str) tmp_21);
+                    (Any) c, (py::dyn::Loop) loop_1, (Any) held97, (Any) held97_2, (str) tmp_16,
+                    (std::variant<Int, str>) y, (str) tmp_18, (str) snk_u, (Int) tmp_20,
+                    (str) tmp_21);
     // L70: print(x, repr(x), str(x), f"{x}", x == 1, x == "a", x != 2, hash(x) == hash(x), bool(x))
     str tmp_1 = str(dynamic_few_types::union_repr_(x));  SNK_KEEP(tmp_1); SNK_CHECK_GC(70);
     str tmp_2 = str(dynamic_few_types::union_text_(x));  SNK_KEEP(tmp_2); SNK_CHECK_GC(70);
@@ -239,15 +239,15 @@ void poly(std::variant<Int, str> x)
     } SNK_END_TRY
     SNK_TRY {
         // L84: print(x.upper())
-        Any value_2;  SNK_KEEP(value_2);
+        Any value_2;
         if (x.index() == 0) {
             Any tmp_10 = py::dyn::callmethod(site_upper_1, py::box(*std::get_if<0>(&x)), {});
-                    SNK_CHECK(84); SNK_GC_WITH(tmp_10);
-            value_2 = tmp_10;  SNK_KEEP(value_2);
+                    SNK_CHECK(84); SNK_GC_WITH(value_2, tmp_10);
+            value_2 = tmp_10;
         } else {
-            value_2 = py::box((*std::get_if<1>(&x)).upper());  SNK_KEEP(value_2); SNK_GC();
+            value_2 = py::box((*std::get_if<1>(&x)).upper());  SNK_GC_WITH(value_2);
         }
-        py::print(value_2);  SNK_DROP(value_2); SNK_CHECK_GC(84);
+        py::print(value_2);  SNK_CHECK_GC(84);
     } SNK_EXCEPT(AttributeError, e) {
         // L86: print(e)
         str tmp_11 = py::exception_str(e);  SNK_CHECK(86); SNK_GC_WITH(tmp_11);
@@ -410,18 +410,18 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void A::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void A::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(A, "A", "__main__");
+const py::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
+const py::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
+        py::type_id("__main__", "A"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<A>};
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
 // the names of class A for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<A>())); }, "A", 0, nullptr, 0,
         &py::dyn::clone_object<A>};

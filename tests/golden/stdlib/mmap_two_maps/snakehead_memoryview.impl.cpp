@@ -821,11 +821,11 @@ Int memoryview::index(Int value, Int start, Optional<Int> stop)
         // L439: raise ValueError(_NOT_FOUND)
         SNK_RAISE(py::exception_with<ValueError>(py::box(snakehead_memoryview::NOT_FOUND_)), 439);
     }
-            SNK_ROOTS_IN(py::ctx(), this, value, start, stop, (bytes) data, (Int) value_1);
+            SNK_ROOTS_IN(py::ctx(), this, value, start, stop, (bytes) data);
     bytes data = tobytes(Optional<str>{py::some, "C"});  SNK_KEEP(data); SNK_CHECK(440);
     // L441: at = data.find(value, start, len(data) if stop is None else stop) if 0 <= value <= 255
     //         else -1
-    Int value_1;  SNK_KEEP(value_1);
+    Int value_1;
     if (0 <= value && value <= 255) {
         Int tmp_1 = data.find(value, start, stop == none ? py::len(data) : *stop);  SNK_CHECK(441);
         value_1 = tmp_1;
@@ -850,10 +850,10 @@ Int memoryview::count(Int value)
         list<Int> tolist_1 = tolist();  SNK_KEEP(tolist_1); SNK_CHECK(448);
         return tolist_1.count(value);
     }
-            SNK_ROOTS_IN(py::ctx(), this, value, (bytes) data, (Int) value_1);
+            SNK_ROOTS_IN(py::ctx(), this, value, (bytes) data);
     bytes data = tobytes(Optional<str>{py::some, "C"});  SNK_KEEP(data); SNK_CHECK(449);
     // L450: return data.count(value) if 0 <= value <= 255 else 0
-    Int value_1;  SNK_KEEP(value_1);
+    Int value_1;
     if (0 <= value && value <= 255) {
         Int tmp_1 = data.count(value);  SNK_CHECK(450);
         value_1 = tmp_1;
@@ -881,9 +881,7 @@ bool memoryview::eq_(memoryview* other)
 
     py::Unrooted unrooted_;
     if (this->_released || other->_released) {
-        // L460: return self is other
-        bool tmp_1 = py::same_object(this, other);  SNK_CHECK(460);
-        return tmp_1;
+        return py::same_object(this, other);
     }
             SNK_ROOTS(this, other, (str) _code_1, (bytes) tobytes_1, (list<Int>) tolist_1);
     // L461: return self.tobytes() == other.tobytes() if self._code() == other._code() else
@@ -981,7 +979,7 @@ Int memoryview::hash_()
             SNK_RAISE(py::exception_with<TypeError>(py::box(str("unhashable type: 'bytearray'"))),
                     490);
         }
-                SNK_ROOTS_IN(py::ctx(), this, h);
+                SNK_ROOTS_IN(py::ctx(), this);
         // L491: h = hash(self.tobytes())
         bytes tobytes_1 = tobytes(Optional<str>{py::some, "C"});  SNK_CHECK(491);
         h = py::hash_bytes(tobytes_1);

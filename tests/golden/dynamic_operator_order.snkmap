@@ -1,12 +1,12 @@
 snakehead-sourcemap 1
 file dynamic_operator_order.cppm dynamic_operator_order.py
 25 5 class A:
-43 18 class Same(A):
-51 22 class Own(A):
-65 31 class Shy(A):
-79 40 class Other:
-94 57 tried(names + " +", lambda: a + b)
-103 58 tried(names + " -", lambda: a - b)
+42 18 class Same(A):
+50 22 class Own(A):
+64 31 class Shy(A):
+78 40 class Other:
+92 57 tried(names + " +", lambda: a + b)
+101 58 tried(names + " -", lambda: a - b)
 file dynamic_operator_order.impl.cpp dynamic_operator_order.py
 23 6 def __add__(self, other):
 29 7 print("A.add", end=" ")

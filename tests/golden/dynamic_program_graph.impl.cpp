@@ -186,9 +186,9 @@ Any Graph::path(Any s, Any t)
     Any out_ = py::dyn::unbound();
             SNK_ROOTS(this, s, t, (Any) prev, (Any) out_, (Any) dijkstra_1, (Any) tmp_3);
     // L18: _, prev = self.dijkstra(s); out = [t]
-    Any dijkstra_1 = dijkstra(s);  SNK_KEEP(dijkstra_1); SNK_CHECK_GC(18);
+    Any dijkstra_1 = dijkstra(s);  SNK_KEEP(dijkstra_1); SNK_CHECK(18); SNK_GC_WITH(_);
     std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(dijkstra_1, 2));
-            SNK_DROP(dijkstra_1); SNK_CHECK(18); SNK_GC_WITH(values_1);
+            SNK_DROP(dijkstra_1); SNK_CHECK(18); SNK_GC_WITH(_, values_1);
     _ = values_1.first;
     prev = values_1.second;  SNK_KEEP(prev);
     out_ = py::box(list<Any>{t});  SNK_KEEP(out_); SNK_DROP(t); SNK_GC();

@@ -57,7 +57,7 @@ str one(std::variant<Cons<std::variant<Part<Int>*, Text<str>*>>*, Nil> l)
                         matched = true;
                         // L32: return f"part {n + 1} then {s}"
                         str value_1 = py::format("part ", n + 1, " then ", s);
-                                SNK_CHECK(32); SNK_GC_WITH(value_1);
+                                SNK_CHECK(32); SNK_GC_WITH(l, value_1);
                         return value_1;
                     }
                 }
@@ -104,14 +104,12 @@ void snk_h_top()
             std::variant<Cons<std::variant<Part<Int>*, Text<str>*>>*, Nil>{std::in_place_index<0>,
             generic_union_nested_match::b}));
             SNK_ROOTS((py::shadow::ErasedWide) held,
-                    (Cons<std::variant<Part<Int>*, Text<str>*>>*) x_item_1,
                     (Cons<std::variant<Part<Int>*, Text<str>*>>*) x_1);
     {
         auto&& held = list<Cons<std::variant<Part<Int>*, Text<str>*>>*>{
                 generic_union_nested_match::a, generic_union_nested_match::b,
                 generic_union_nested_match::c};  SNK_KEEP(held);
-        for (Cons<std::variant<Part<Int>*, Text<str>*>>* x_item_1 : held) {
-                    SNK_KEEP(x_item_1); SNK_GC();
+        for (Cons<std::variant<Part<Int>*, Text<str>*>>* x_item_1 : held) {  SNK_GC_WITH(x_item_1);
             generic_union_nested_match::x = x_item_1;  SNK_POLL(55);
             generic_union_nested_match::snk_h_set_x = true;
             // L56: print(one(x), in_generic(x, 9))

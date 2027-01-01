@@ -234,7 +234,7 @@ bool Condition::acquire(bool blocking, double timeout)
     SNK_LIB_FRAME(bool);
 
     Lock* lock = py::load(this->_lock);
-    if (lock != none) {  SNK_ROOTS_IN(py::ctx(), lock);
+    if (lock != none) {
         // L219: return lock.acquire(blocking, timeout)
         bool acquire_1 = lock->acquire(blocking, timeout);  SNK_CHECK(219);
         return acquire_1;

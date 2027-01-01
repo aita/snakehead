@@ -138,7 +138,7 @@ Int g()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Int) outer_1, (py::shadow::ErasedWide) held, (fn<Int()>) h_item_1, (fn<Int()>) h_1);
+    SNK_ROOTS((Int) outer_1, (py::shadow::ErasedWide) held, (fn<Int()>) h_1);
 
     // L17: print(outer(None), outer(3))
 
@@ -155,7 +155,7 @@ void snk_h_top()
         auto&& held = list<fn<Int()>>{nonlocal_narrowed_lazily::f, nonlocal_narrowed_lazily::g};
                 SNK_KEEP(held);
 
-        for (fn<Int()> h_item_1 : held) {  SNK_KEEP(h_item_1); SNK_GC();
+        for (fn<Int()> h_item_1 : held) {  SNK_GC_WITH(h_item_1);
             nonlocal_narrowed_lazily::h = h_item_1;  SNK_POLL(62);
 
 

@@ -46,8 +46,11 @@ template <> Int Joiner<str>::length(str x, Int k)
     }
     // L39: return n + sum([len(y) for y in out])
     Int sum_of_comp = 0;
-    for (str y : out_) {  SNK_GC_WITH(n, sum_of_comp, y); SNK_POLL(39);
-        sum_of_comp = py::own::add<1>(sum_of_comp, py::len(y));
+    {
+        auto held_2 = out_;
+        for (str y : held_2) {  SNK_GC_WITH(n, sum_of_comp, held_2, y); SNK_POLL(39);
+            sum_of_comp = py::own::add<1>(sum_of_comp, py::len(y));
+        }
     }
     return n + sum_of_comp;
 }
@@ -68,46 +71,28 @@ template <> Int Joiner<bytes>::length(bytes x, Int k)
     }
     // L39: return n + sum([len(y) for y in out])
     Int sum_of_comp = 0;
-    for (bytes y : out_) {  SNK_GC_WITH(n, sum_of_comp, y); SNK_POLL(39);
-        sum_of_comp = py::own::add<1>(sum_of_comp, py::len(y));
+    {
+        auto held_2 = out_;
+        for (bytes y : held_2) {  SNK_GC_WITH(n, sum_of_comp, held_2, y); SNK_POLL(39);
+            sum_of_comp = py::own::add<1>(sum_of_comp, py::len(y));
+        }
     }
     return n + sum_of_comp;
 }
 
 // L11: def churn(n: int) -> int:
-Int churn(Int n)
+std::int64_t churn(std::int64_t n)
 {
-    SNK_DEF("churn", 11, Int);
+    SNK_DEF("churn", 11, std::int64_t);
 
-    list<Node*> kept = list<Node*>::to_fill();
-    // L13: for i in range(n):
-    //          kept.append(Node("n" + str(i), None))
-    Int i_from_1 = Int(0);
-    Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(n, kept, i_from_1, i_to_1, i_range_1);
-        Int i_big_1;  SNK_ROOTS(n, kept, i_range_1, i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(13);
-            // L14: kept.append(Node("n" + str(i), None))
-            str value_1 = py::format("n", i_big_1);  SNK_CHECK(14);
-            kept.append(py::init(py::make<Node>(), value_1, nullptr));
-        }
-                SNK_DROP(n); SNK_GC();
-    } else {  SNK_ROOTS(n, kept);
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(13);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                kept.append(py::init(py::make<Node>(), py::format("n", i), nullptr));
-            }
+    list<Node*> kept = list<Node*>::to_fill();  SNK_ROOTS(kept);
+    for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(13);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            kept.append(py::init(py::make<Node>(), py::format("n", i), nullptr));
         }
     }
-    return py::len(kept);
+    return py::len(kept).value();
 }
 
 // L42: def main() -> None:

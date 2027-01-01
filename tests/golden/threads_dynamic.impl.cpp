@@ -162,10 +162,9 @@ void main()
 {
     SNK_DEF("main", 49, void);
     SNK_ROOTS((Box*) b, (list<str>) bad, (list<::snk::threading::Thread*>) comp,
-            (py::shadow::ErasedWide) held, (Int) w, (fn<void()>) _call2_1,
+            (py::shadow::ErasedWide) held, (fn<void()>) _call2_1,
             (list<::snk::threading::Thread*>) comp_2, (fn<void()>) _call2_2,
-            (list<::snk::threading::Thread*>) ts, (::snk::threading::Thread*) t,
-            (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2);
+            (list<::snk::threading::Thread*>) ts);
 
     Box* b = py::init_rooted(py::make<Box>());  SNK_KEEP(b); SNK_CHECK(50);
     list<str> bad = list<str>::to_fill();  SNK_KEEP(bad);
@@ -175,7 +174,8 @@ void main()
             SNK_KEEP(comp);
     {
         auto held = list<Int>{1, 2};  SNK_KEEP(held);
-        for (Int w : held) {  SNK_KEEP(w); SNK_GC_POLL(52);
+        for (Int w : held) {  SNK_GC_WITH(w);
+            SNK_REQUIRE(SNK_POLLED_WITH(w), 52);
             fn<void()> _call2_1 = ::snk::threading::_call2<Box*, Int>(threads_dynamic::write, b, w);
                     SNK_KEEP(_call2_1);
             ::snk::threading::Thread* thread_1 =
@@ -199,16 +199,18 @@ void main()
     }
     list<::snk::threading::Thread*> ts = comp + comp_2;
             SNK_KEEP(ts); SNK_DROP(comp_2, comp); SNK_GC();
-    ::snk::threading::Thread* t;
-    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_KEEP(t_item_1); SNK_GC();
-        t = t_item_1;  SNK_KEEP(t); SNK_POLL(53);
+    ::snk::threading::Thread* t = nullptr;
+    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_GC_WITH(t, t_item_1);
+        t = t_item_1;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 53);
         t->start();  SNK_CHECK(54);
     }
-    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
-        t = t_item_2;  SNK_KEEP(t); SNK_POLL(55);
+    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_GC_WITH(t, t_item_2);
+        t = t_item_2;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 55);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(56);
     }
-            SNK_DROP(t, ts);
+            SNK_DROP(ts);
     py::print(bad, py::len(py::load(b->table)), py::len(py::load(b->items)),
             py::load(b->name) == "n1" || py::load(b->name) == "n2");
             SNK_DROP(b, bad); SNK_CHECK_GC(57);

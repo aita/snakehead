@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file global_narrowed_loops.cppm global_narrowed_loops.py
-31 5 class N:
-46 99 class Loud:
+32 5 class N:
+47 99 class Loud:
 file global_narrowed_loops.impl.cpp global_narrowed_loops.py
 28 6 def __init__(self, n: int) -> None:
 30 7 self.n = n
@@ -91,37 +91,37 @@ f 172 198 75 f
 f 202 223 112 g
 226 124 def h(w: int) -> int:
 230 126 cur = N(1)
-232 127 x = Loud()
-233 128 t = 0
-234 129 if cur is not None:
-235 130 for i in range(2):
-239 131 t += cur.n
-241 132 x += i
-245 133 return t
-f 227 246 124 h
-249 136 def k(w: int) -> int:
-253 138 cur = N(1)
-256 139 xs = [Loud()]
-258 140 t = 0
-259 141 if cur is not None:
-260 142 while t < 3:
-262 143 t += cur.n
-265 144 s = f"{xs[0]}"
-267 145 t += len(s)
-270 146 return t
-f 250 271 136 k
-274 15 cur: N | None = None
-284 92 for fn in [b, c, d, e, f]:
-294 93 try:
-296 94 print(fn(1), fn(2))
-l 295 301
-303 96 print(er)
-l 302 305
-309 149 for fn in [g, h, k]:
-318 150 try:
-320 151 print(fn(1))
-l 319 323
-325 153 print(er)
-l 324 327
-f 275 330 1 <module>
-334 15 cur: N | None = None
+231 127 x = Loud()
+232 128 t = 0
+233 129 if cur is not None:
+234 130 for i in range(2):
+238 131 t += cur.n
+240 132 x += i
+244 133 return t
+f 227 245 124 h
+248 136 def k(w: int) -> int:
+252 138 cur = N(1)
+255 139 xs = [Loud()]
+257 140 t = 0
+258 141 if cur is not None:
+259 142 while t < 3:
+261 143 t += cur.n
+264 144 s = f"{xs[0]}"
+266 145 t += len(s)
+269 146 return t
+f 249 270 136 k
+273 15 cur: N | None = None
+282 92 for fn in [b, c, d, e, f]:
+292 93 try:
+294 94 print(fn(1), fn(2))
+l 293 299
+301 96 print(er)
+l 300 303
+307 149 for fn in [g, h, k]:
+316 150 try:
+318 151 print(fn(1))
+l 317 321
+323 153 print(er)
+l 322 325
+f 274 328 1 <module>
+332 15 cur: N | None = None

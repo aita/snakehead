@@ -59,8 +59,7 @@ SNK_SMALL void Model::drop(str k)
 // L20: def check(d: dict[str, int], m: Model) -> None:
 void check(dict<str, Int> d, Model* m)
 {
-    SNK_DEF("check", 20, void);
-    SNK_ROOTS(d, m, (py::shadow::ErasedWide) held, (Int) item_1, (Int) item_2);
+    SNK_DEF("check", 20, void);  SNK_ROOTS(d, m, (py::shadow::ErasedWide) held);
 
     if (!(py::py_eq(d.keys_view().list(), m->keys) &&
             py::py_eq(d.values_view().list(), m->values) && py::len(d) == py::len(m->keys))) {
@@ -76,9 +75,9 @@ void check(dict<str, Int> d, Model* m)
             count22_16 += 1;
             // L23: assert d[k] == m.values[i] and k in d
             Int item_1{};
-            SNK_REQUIRE(d.item(k, item_1), 23);  SNK_KEEP(item_1);
+            SNK_REQUIRE(d.item(k, item_1), 23);
             Int item_2{};
-            SNK_REQUIRE(m->values.item(i, item_2), 23);  SNK_KEEP(item_2);
+            SNK_REQUIRE(m->values.item(i, item_2), 23);
             if (!(item_1 == item_2 && d.contains(k))) {  SNK_GC();
                 py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(23);
             }
@@ -87,64 +86,21 @@ void check(dict<str, Int> d, Model* m)
 }
 
 // L26: def random_ops(seed: int, names: int, steps: int) -> int:
-Int random_ops(Int seed, Int names, Int steps)
+Int random_ops(Int seed, Int names, std::int64_t steps)
 {
     SNK_DEF("random_ops", 26, Int);
 
     py::stack<Model> model_obj;
     py::stack<Model> model_obj_1;
     dict<str, Int> d;
-            SNK_ROOTS(seed, names, steps, model_obj, (py::stack<Model>) model_obj_1, d, (Model*) m,
-                    (Int) x, (Int) total, (Int) step_from_1, (Int) step_to_1,
-                    (py::RangeLoop<true>) step_range_1, (Int) step_big_1, (str) k, (Int) v);
+            SNK_ROOTS(seed, names, model_obj, (py::stack<Model>) model_obj_1, d, (Model*) m,
+                    (Int) x, (Int) total, (str) k);
     Model* m = py::init_rooted(model_obj.make());  SNK_KEEP(m); SNK_CHECK_GC(28);
     Int x = seed;  SNK_KEEP(x); SNK_DROP(seed);
     Int total = 0;  SNK_KEEP(total);
-    // L31: for step in range(steps):
-    //          x = (x * 1103515245 + 12345) & 0x7FFFFFFF
-    //          k = "key" + str((x >> 8) % names)
-    //          what = (x >> 20) % 10
-    //          if what < 4:
-    //              d[k] = step
-    //              m.set(k, step)
-    //          elif what < 7:
-    //              assert (k in d) == (k in m.keys)
-    //              if k in d:
-    //                  v = d.pop(k)
-    //                  m.drop(k)
-    //                  total += v
-    //                  if what == 6:
-    //                      d[k] = v
-    //                      m.set(k, v)
-    //          elif what == 7 and len(d) > 0:
-    //              k, v = d.popitem()
-    //              assert k == m.keys[-1] and v == m.values[-1]
-    //              m.drop(k)
-    //          elif what == 8:
-    //              if d.setdefault(k, step) == step:
-    //                  m.set(k, step)
-    //          elif step % 97 == 0:
-    //              d.clear()
-    //              m = Model()
-    //          elif step % 7 == 0:
-    //              d = d.copy()
-    //          else:
-    //              d[k] = d.get(k, 0) + 1
-    //              m.set(k, d[k])
-    //          check(d, m)
-    Int step_from_1 = Int(0);
-    Int step_to_1 = steps;  SNK_DROP(steps);
-    std::int64_t step_a_1 = 0;
-    std::int64_t step_b_1 = 0;
-    bool step_cut_1 = false;
-    py::range_bounds(step_from_1, step_to_1, 1, step_a_1, step_b_1, nullptr, &step_cut_1);
-            SNK_KEEP(step_from_1, step_to_1);
-    if (step_cut_1) {
-        py::RangeLoop<true> step_range_1 = py::RangeLoop<true>(step_from_1, step_to_1, 1);
-                SNK_KEEP(step_range_1); SNK_GC();
-        Int step_big_1;  SNK_KEEP(step_big_1);
-        for (; step_range_1.next(step_big_1); ) {
-                    SNK_KEEP(step_big_1); SNK_KEEP_MOVED(step_range_1); SNK_GC_POLL(31);
+    for (std::int64_t step = 0; step < steps; ) {  SNK_GC_POLL(31);
+        const std::int64_t step_end_1 = py::range_block_end(step, steps, 1);
+        for (; step < step_end_1; step++) {  SNK_GC();
             x =
                     py::small(static_cast<std::int64_t>(x.low_bits() * 1103515245ULL +
                     12345ULL & 2147483647ULL));  SNK_KEEP(x);
@@ -155,16 +111,16 @@ Int random_ops(Int seed, Int names, Int steps)
             str k = value_1;  SNK_KEEP(k);
             std::int64_t what = py::mod64(py::rshift64(x.value(), 20), 10);
             if (what < 4) {
-                d.set(k, step_big_1);
-                m->set(k, step_big_1);  SNK_CHECK(37);
+                d.set(k, step);
+                m->set(k, py::small(step));  SNK_CHECK(37);
             } else {
-                Int v;  SNK_KEEP(v);
+                Int v;
                 if (what < 7) {
                     if (!(d.contains(k) == m->keys.contains(k))) {
                         py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(39);
                     }
                     if (d.contains(k)) {
-                        v = d.pop(k);  SNK_KEEP(v); SNK_CHECK(41);
+                        v = d.pop(k);  SNK_CHECK(41);
                         m->drop(k);  SNK_CHECK(42);
                         total = py::own::add<1>(total, v);  SNK_KEEP(total);
                         if (what == 6) {
@@ -174,9 +130,9 @@ Int random_ops(Int seed, Int names, Int steps)
                     }
                 } else if (what == 7 && py::len(d) > 0) {
                     // L48: k, v = d.popitem()
-                    std::pair<str, Int> values_2 = d.popitem();  SNK_CHECK(48);
-                    k = values_2.first;  SNK_KEEP(k);
-                    v = values_2.second;  SNK_KEEP(v);
+                    std::pair<str, Int> values_1 = d.popitem();  SNK_CHECK(48);
+                    k = values_1.first;  SNK_KEEP(k);
+                    v = values_1.second;
                     // L49: assert k == m.keys[-1] and v == m.values[-1]
                     str item_1{};
                     SNK_REQUIRE(m->keys.item(-1, item_1), 49);
@@ -191,13 +147,13 @@ Int random_ops(Int seed, Int names, Int steps)
                     }
                     m->drop(k);  SNK_CHECK(50);
                 } else if (what == 8) {
-                    if (d.setdefault(k, step_big_1) == step_big_1) {
-                        m->set(k, step_big_1);  SNK_CHECK(53);
+                    if (d.setdefault(k, step) == py::small(step)) {
+                        m->set(k, py::small(step));  SNK_CHECK(53);
                     }
-                } else if (step_big_1 % 97 == 0) {
+                } else if (py::mod64(step, 97) == 0) {
                     d.clear();  SNK_KEEP(model_obj_1);
                     m = py::init_rooted(model_obj_1.make());  SNK_KEEP(m); SNK_CHECK(56);
-                } else if (step_big_1 % 7 == 0) {
+                } else if (py::mod64(step, 7) == 0) {
                     d = d.copy();  SNK_KEEP(d);
                 } else {
                     d.add_or(k, 0, 1);
@@ -210,87 +166,15 @@ Int random_ops(Int seed, Int names, Int steps)
                     SNK_DROP(k);
             dict_small_tables::check(d, m);  SNK_CHECK(62);
         }
-                SNK_GC();
-    } else {
-        for (std::int64_t step = step_a_1; step < step_b_1; ) {  SNK_GC_POLL(31);
-            const std::int64_t step_end_1 = py::range_block_end(step, step_b_1, 1);
-            for (; step < step_end_1; step++) {  SNK_GC();
-                x =
-                        py::small(static_cast<std::int64_t>(x.low_bits() * 1103515245ULL +
-                        12345ULL & 2147483647ULL));  SNK_KEEP(x);
-                // L33: k = "key" + str((x >> 8) % names)
-                Int mod_2{};
-                SNK_REQUIRE(py::mod(py::small(py::rshift64(x.value(), 8)), names, mod_2), 33);
-                str value_2 = py::format("key", mod_2);  SNK_CHECK(33);
-                str k = value_2;  SNK_KEEP(k);
-                std::int64_t what = py::mod64(py::rshift64(x.value(), 20), 10);
-                if (what < 4) {
-                    d.set(k, step);
-                    m->set(k, step);  SNK_CHECK(37);
-                } else {
-                    Int v;  SNK_KEEP(v);
-                    if (what < 7) {
-                        if (!(d.contains(k) == m->keys.contains(k))) {
-                            py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(39);
-                        }
-                        if (d.contains(k)) {
-                            v = d.pop(k);  SNK_KEEP(v); SNK_CHECK(41);
-                            m->drop(k);  SNK_CHECK(42);
-                            total = py::own::add<1>(total, v);  SNK_KEEP(total);
-                            if (what == 6) {
-                                d.set(k, v);
-                                m->set(k, v);  SNK_CHECK(46);
-                            }
-                        }
-                    } else if (what == 7 && py::len(d) > 0) {
-                        // L48: k, v = d.popitem()
-                        std::pair<str, Int> values_1 = d.popitem();  SNK_CHECK(48);
-                        k = values_1.first;  SNK_KEEP(k);
-                        v = values_1.second;  SNK_KEEP(v);
-                        // L49: assert k == m.keys[-1] and v == m.values[-1]
-                        str item_4{};
-                        SNK_REQUIRE(m->keys.item(-1, item_4), 49);
-                        bool and_2 = k == item_4;
-                        if (and_2) {
-                            Int item_5{};
-                            SNK_REQUIRE(m->values.item(-1, item_5), 49);
-                            and_2 = v == item_5;
-                        }
-                        if (!and_2) {
-                            py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(49);
-                        }
-                        m->drop(k);  SNK_CHECK(50);
-                    } else if (what == 8) {
-                        if (d.setdefault(k, step) == step) {
-                            m->set(k, step);  SNK_CHECK(53);
-                        }
-                    } else if (py::small(py::mod64(step, 97)) == 0) {
-                        d.clear();  SNK_KEEP(model_obj_1);
-                        m = py::init_rooted(model_obj_1.make());  SNK_KEEP(m); SNK_CHECK(56);
-                    } else if (py::small(py::mod64(step, 7)) == 0) {
-                        d = d.copy();  SNK_KEEP(d);
-                    } else {
-                        d.add_or(k, 0, 1);
-                        // L61: m.set(k, d[k])
-                        Int item_6{};
-                        SNK_REQUIRE(d.item(k, item_6), 61);
-                        m->set(k, item_6);  SNK_CHECK(61);
-                    }
-                }
-                        SNK_DROP(k);
-                dict_small_tables::check(d, m);  SNK_CHECK(62);
-            }
-        }
     }
     return total;
 }
 
 // L66: def literals(i: int, s: str) -> None:
-void literals(Int i, str s)
+void literals(std::int64_t i, str s)
 {
     SNK_DEF("literals", 66, void);
-    SNK_ROOTS(i, s, (dict<str, double>) small, (dict<std::pair<Int, Int>, str>) pairs,
-            (str) item_3);
+    SNK_ROOTS(s, (dict<str, double>) small, (dict<std::pair<Int, Int>, str>) pairs, (str) item_3);
 
     py::print(dict<Int, Int>{{i, 1}}, dict<Int, Int>{{i, 1}, {2, 2}},
             dict<str, Int>{{"a", i}, {"b", 2}}, dict<str, Int>{{s, 1}, {"a", 2}, {s + "", 3}});
@@ -328,10 +212,8 @@ void literals(Int i, str s)
     SNK_REQUIRE(pairs.item(std::pair<Int, Int>{i, 2}, item_3), 79);  SNK_KEEP(item_3);
     py::print(pairs, item_3, pairs.get(std::pair<Int, Int>{i, 3}, "none"));
             SNK_DROP(item_3, pairs); SNK_CHECK_GC(79);
-    // L80: floats = {0.0: 1, -0.0: 2, 1.0: 3, float(i): 4}
-    double value_1{};
-    SNK_REQUIRE(py::to_float(i, value_1), 80);  SNK_DROP(i);
-    dict<double, Int> floats = dict<double, Int>{{0.0, 1}, {-0.0, 2}, {1.0, 3}, {value_1, 4}};
+    dict<double, Int> floats = dict<double, Int>{{0.0, 1}, {-0.0, 2}, {1.0, 3},
+            {static_cast<double>(i), 4}};
     py::print(floats);  SNK_CHECK_GC(81);
     list<dict<str, Int>> comp = list<dict<str, Int>>::to_fill();
     for (std::int64_t j = 0; j < 4; j++) {  SNK_GC_WITH(comp);

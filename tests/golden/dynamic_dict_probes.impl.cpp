@@ -218,7 +218,6 @@ void K::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->x);
     py::trace(t, this->h);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType K::gc_type{sizeof(K), &py::trace_object<K>, nullptr, false, 0, &K::descriptor};
@@ -249,8 +248,7 @@ static const py::dyn::Method snk_dyn_K_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_K_init_[] = {{"x", 0, false}, {"h", 0, false}};
 static const py::dyn::ClassTable snk_dyn_K_{&K::descriptor, snk_dyn_K_fields_, 2,
-        snk_dyn_K_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<K*>(o)->dyn_attrs_; }, snk_dyn_K_init_, 2,
+        snk_dyn_K_methods_, 3, nullptr, 0, nullptr, snk_dyn_K_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<K>(), a0_, a1_))); },

@@ -11,7 +11,11 @@
 //         (compiler/ocaml/src/syntax/twins.ml); the others are
 // the typed module's, which take Anys as they are.
 //
-// The docstrings and the shape of the loops are from CPython 3.14's Doc/library/itertools.rst and
+// Each is a class, as in CPython: what it is over is asked for its iterator when it is made, and an
+//         exception of it or of a function
+// leaves the object as it was, so that the next next() goes on, where a generator would be over.
+//
+// The docstrings and what each __next__ does are from CPython 3.14's Doc/library/itertools.rst and
 // Modules/itertoolsmodule.c. Copyright (c) 2001 Python Software Foundation; All Rights Reserved.
 //         Used under the PSF License
 // Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
@@ -29,7 +33,7 @@ namespace snk::_dyn_itertools {
 namespace py = snakehead;
 using py::Any, py::Int, py::Object;
 
-// L255: class _Read:
+// L375: class _Read:
 // The elements that tee()'s iterators have read (kept; CPython frees them in links of 57).
 struct Read_ : Object {
     static const py::GcType gc_type;
@@ -47,7 +51,7 @@ struct Read_ : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L283: class _tee:
+// L403: class _tee:
 // Iterator wrapped to make it copyable.
 struct _tee : Object {
     static const py::GcType gc_type;
@@ -56,16 +60,16 @@ struct _tee : Object {
     Any _snk_at{};
     Any dyn_attrs_{};
 
-    // L286: def __init__(self, iterable):
+    // L406: def __init__(self, iterable):
     void init_(Any iterable);
 
-    // L295: def __iter__(self):
+    // L415: def __iter__(self):
     SNK_SMALL Any snk_u_ZuZuiter_Zu();
 
-    // L298: def __next__(self):
+    // L418: def __next__(self):
     Any snk_u_ZuZunext_Zu();
 
-    // L306: def __copy__(self):
+    // L426: def __copy__(self):
     // Returns an independent iterator.
     SNK_SMALL Any snk_u_ZuZucopy_Zu();
 
@@ -77,14 +81,16 @@ struct _tee : Object {
 export namespace snk::_dyn_itertools {
 
 inline Any _missing{};
+inline Any _nothing{};
 
-// L311: def tee(iterable, n=2, /):
+// L431: def tee(iterable, n=2, /):
 Any tee(Any iterable, Any n = py::box(Int(2)));
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, _missing);
+    py::trace(tracer, _nothing);
 }
 
 // ../../stdlib/_dyn_itertools.py's top, which the initialisation runs.

@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -18,9 +19,9 @@ namespace py = snakehead;
 using py::Int, py::ValueError, py::list, py::str;
 
 // L9: def __init__(self, n: int, tag: str = "") -> None:
-SNK_SMALL void V::init_(Int n, str tag)
+SNK_SMALL void V::init_(std::int64_t n, str tag)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
     this->tag = py::stored<str>(this, tag);
 }
 
@@ -164,8 +165,8 @@ void snk_h_top()
             SNK_ROOTS((Int) print_arg0, (str) print_arg1, (str) print_arg2, (D*) print_arg3,
                     (str) snk_u, (str) snk_u_1, (std::pair<double, double>) ends_1, (str) snk_u_2,
                     (Int) larger_2, (str) larger_3, (str) snk_u_3, (Int) least_2, (list<str>) comp,
-                    (list<Int>) only_ints_1, (py::shadow::ErasedWide) held_2, (V*) v_item_1,
-                    (str) snk_u_5, (list<str>) comp_2);
+                    (list<Int>) only_ints_1, (py::shadow::ErasedWide) held_2, (str) snk_u_5,
+                    (list<str>) comp_2);
     // L92: print(
     //          outer([3, 1, 2]),
     //          outer(vs).tag,
@@ -247,7 +248,7 @@ void snk_h_top()
     ordered_sorting::b = py::stored_global<SubBag<V*>*>(subbag_1);  SNK_CHECK(113);
     {
         auto&& held_2 = ordered_sorting::vs;  SNK_KEEP(held_2);
-        for (V* v_item_1 : held_2) {  SNK_KEEP(v_item_1); SNK_GC();
+        for (V* v_item_1 : held_2) {  SNK_GC_WITH(v_item_1);
             ordered_sorting::v = v_item_1;  SNK_POLL(114);
             ordered_sorting::snk_h_set_v = true;
             // L115: b.add(v)

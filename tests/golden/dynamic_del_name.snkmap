@@ -4,29 +4,29 @@ file dynamic_del_name.cppm dynamic_del_name.py
 46 102 def numbers(n):
 97 49 def targets(pairs):
 106 50 seen = []
-113 51 for a, b in pairs:
-118 52 seen.append(a + b)
-122 53 del a, b
-127 54 try:
-129 55 a
-l 128 130
-132 57 seen.append(str(e))
-l 131 136
-137 58 return seen
-f 98 138 49 targets
-140 49 def targets(pairs):
-149 50 seen = []
-156 51 for a, b in pairs:
-161 52 seen.append(a + b)
-165 53 del a, b
-170 54 try:
-172 55 a
-l 171 173
-175 57 seen.append(str(e))
-l 174 179
-180 58 return seen
-f 141 181 49 targets
-187 71 def read():
+112 51 for a, b in pairs:
+117 52 seen.append(a + b)
+121 53 del a, b
+126 54 try:
+128 55 a
+l 127 129
+131 57 seen.append(str(e))
+l 130 135
+136 58 return seen
+f 98 137 49 targets
+139 49 def targets(pairs):
+148 50 seen = []
+154 51 for a, b in pairs:
+159 52 seen.append(a + b)
+163 53 del a, b
+168 54 try:
+170 55 a
+l 169 171
+173 57 seen.append(str(e))
+l 172 177
+178 58 return seen
+f 140 179 49 targets
+185 71 def read():
 file dynamic_del_name.impl.cpp dynamic_del_name.py
 28 117 def take(self, thing):
 37 118 self.thing = thing

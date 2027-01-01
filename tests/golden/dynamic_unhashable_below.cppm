@@ -33,7 +33,6 @@ struct H : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any a{};
-    Any dyn_attrs_{};
 
     // L6: def __init__(self, a):
     SNK_SMALL void init_(Any a);
@@ -50,12 +49,11 @@ inline bool key_equal(H* a, H* b) { return py::py_eq(a, b); }
 struct H0 : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L9: def __hash__(self):
     SNK_SMALL Int hash_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 inline std::uint64_t hash_key(H0* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(H0* a, H0* b) { return py::py_eq(a, b); }
@@ -142,7 +140,6 @@ struct D5 : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any a{};
-    Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
     void init_(Any a);

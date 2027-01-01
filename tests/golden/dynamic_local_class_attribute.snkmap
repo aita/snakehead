@@ -1,17 +1,60 @@
 snakehead-sourcemap 1
+file _dyn_class_parts.cppm ../../stdlib/_dyn_class_parts.py
+29 18 def attributes(f: Any, /) -> Any:
+file _dyn_class_parts.impl.cpp ../../stdlib/_dyn_class_parts.py
+file _dyn_docs.cppm ../../stdlib/_dyn_docs.py
+file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
+29 11 def note(module, docs):
+36 12 for name in docs:
+48 13 held = _noted.setdefault(name, [])
+52 14 if (module, docs[name]) not in held:  # (each line of the prompt says it again)
+57 15 held.append((module, docs[name]))
+64 12 for name in docs:
+68 18 def doc_of(x):
+78 19 if isinstance(x, type):
+99 20 name = x.__qualname__
+104 21 for module, doc in _noted.get(name, []):
+114 22 if module == x.__module__:
+117 23 return doc
+124 25 f"the __doc__ of the class '{name}' is not supported by Snakehead yet"
+125 24 raise TypeError(
+126 25 f"the __doc__ of the class '{name}' is not supported by Snakehead yet"
+128 27 own = attributes(x)
+131 28 if own is not None and "__doc__" in own:
+135 29 return own["__doc__"]
+141 30 name = getattr(x, "__qualname__", None)
+143 31 if name is None:
+145 32 return doc_of(type(x))
+152 33 if name.endswith("<lambda>"):
+156 34 return None
+158 35 docs = _noted.get(name)
+160 36 if docs is None:
+162 37 raise TypeError(f"the __doc__ of '{name}' is not supported by Snakehead yet")
+168 38 doc = docs[0][1]
+205 39 for other in docs:
+208 40 if other[1] != doc:
+235 42 f"the __doc__ of '{name}', which several modules define, is not supported by Snakehead yet"
+237 41 raise TypeError(
+238 42 f"the __doc__ of '{name}', which several modules define, is not supported by Snakehead yet"
+244 44 return doc
+248 6 from _dyn_class_parts import attributes
+252 0 
+255 8 _noted = {}
+261 6 from _dyn_class_parts import attributes
 file dynamic_local_class_attribute.cppm dynamic_local_class_attribute.py
-28 7 class Said:
+29 7 class Said:
 file dynamic_local_class_attribute.impl.cpp dynamic_local_class_attribute.py
-27 6 def written():
-36 11 if not Said.__doc__ == "said":
-41 12 print("no doc")
-43 13 if not Said.name == "a" or Said().name != "a":
-74 14 print("no name")
-77 15 print(Said.__doc__, Said.name, Said.name == "a")
-f 28 84 6 written
-87 0 
-96 8 __doc__ = "said"
-98 9 name = "a"
-101 18 written()
-f 88 102 1 <module>
-106 0 
+28 6 def written():
+38 11 if not Said.__doc__ == "said":
+42 12 print("no doc")
+44 13 if not Said.name == "a" or Said().name != "a":
+82 14 print("no name")
+85 15 print(Said.__doc__, Said.name, Said.name == "a")
+f 29 104 6 written
+107 3 """A class attribute of a class defined inside a function, held in a local of the C++ while it is compared."""
+113 0 
+118 3 """A class attribute of a class defined inside a function, held in a local of the C++ while it is compared."""
+123 9 name = "a"
+127 18 written()
+f 108 128 1 <module>
+132 3 """A class attribute of a class defined inside a function, held in a local of the C++ while it is compared."""

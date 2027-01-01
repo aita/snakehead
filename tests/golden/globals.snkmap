@@ -1,13 +1,13 @@
 snakehead-sourcemap 1
 file score.cppm score.py
-26 37 class Board:
-42 21 def ticker(n: int) -> Iterator[int]:
-69 10 def add(n: int) -> None:
-71 12 SCORE += n
-73 13 HISTORY.append(SCORE)
-77 16 def rename(s: str) -> None:
-79 18 NAME = s
-83 29 def bump() -> None:
+27 37 class Board:
+43 21 def ticker(n: int) -> Iterator[int]:
+70 10 def add(n: int) -> None:
+72 12 SCORE += n
+74 13 HISTORY.append(SCORE)
+78 16 def rename(s: str) -> None:
+80 18 NAME = s
+84 29 def bump() -> None:
 file score.impl.cpp score.py
 25 38 def reset(self) -> None:
 29 40 SCORE = 0

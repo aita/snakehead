@@ -1,50 +1,50 @@
 snakehead-sourcemap 1
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
-32 178 def delegate_(it):
+32 164 def delegate_(it):
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-34 181 for value in it:
-36 182 given = yield value
-45 183 if given is not None:
-46 184 it.send(given)  # (CPython's AttributeError)
-68 202 given = yield value
-91 179 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
-101 180 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
-112 181 for value in it:
-121 185 return None
-125 186 given = None
-126 187 thrown = None
-127 188 while True:
-128 189 try:
-129 190 if thrown is not None:
-130 191 if not hasattr(it, "throw"):
-142 192 raise thrown
-152 193 value = it.throw(thrown)
-159 194 elif given is None:
-160 195 value = next(it)
-168 197 value = it.send(given)
+34 167 for value in it:
+36 168 given = yield value
+45 169 if given is not None:
+46 170 it.send(given)  # (CPython's AttributeError)
+68 188 given = yield value
+91 165 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
+101 166 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
+112 167 for value in it:
+121 171 return None
+125 172 given = None
+126 173 thrown = None
+127 174 while True:
+128 175 try:
+129 176 if thrown is not None:
+130 177 if not hasattr(it, "throw"):
+142 178 raise thrown
+152 179 value = it.throw(thrown)
+159 180 elif given is None:
+160 181 value = next(it)
+168 183 value = it.send(given)
 l 129 176
-178 199 return stop.value
+178 185 return stop.value
 l 177 180
-181 189 try:
-185 200 thrown = None
-188 201 try:
-197 204 if hasattr(it, "close"):
-200 205 it.close()
-203 206 raise
-207 201 try:
-211 208 thrown = e
+181 175 try:
+185 186 thrown = None
+188 187 try:
+197 190 if hasattr(it, "close"):
+200 191 it.close()
+203 192 raise
+207 187 try:
+211 194 thrown = e
 file dynamic_yield_from.cppm dynamic_yield_from.py
 34 42 class It:
-52 56 class It2(It):
-81 6 def gen():
-131 19 def outer(g):
-161 25 def drop(g):
-190 87 def flat(x):
-229 95 def two(x):
-261 101 def three(x):
-288 109 def catches(x):
-331 116 def bad():
-354 49 def __next__(self):
+51 56 class It2(It):
+80 6 def gen():
+130 19 def outer(g):
+160 25 def drop(g):
+189 87 def flat(x):
+228 95 def two(x):
+260 101 def three(x):
+287 109 def catches(x):
+330 116 def bad():
+353 49 def __next__(self):
 file dynamic_yield_from.impl.cpp dynamic_yield_from.py
 32 57 def send(self, v):
 36 58 return ["sent", v]
@@ -120,45 +120,45 @@ f 1007 1011 49 _snk_iterate
 1038 32 out.append(next(g))
 1044 33 for v in vs:
 1047 34 out.append(g.throw(v) if isinstance(v, BaseException) else g.send(v))
-l 1037 1062
-1064 36 out.append(type(e).__name__)
-1068 37 out.append(repr(e.__context__))
-l 1063 1073
-1074 38 g.close()
-1077 39 return out
-f 1015 1078 29 use
-1081 0 
-1120 67 for f in (outer, drop):
-g 1127
-1128 67 for f in (outer, drop):
-g 1136
-1137 67 for f in (outer, drop):
-1152 68 print(use(f(gen()), "a", None, KeyError("k"), 3, 4, 5, 6))
-1164 69 print(use(f(gen()), "a", ValueError("k"), 3))
-1175 70 print(use(f([1, 2, 3]), None, "x"))
-1182 71 print(use(f([1, 2, 3]), None, IndexError(1)))
-1192 72 print(use(f([1, 2]), None, None, None))
-1199 73 print(use(f({"a": 1}), None))
-1206 74 print(use(f(5)))
-1212 75 g = f(gen())
-1219 76 next(g)
-1222 77 print(g.close())
-1228 78 print(list(g))
-1238 79 for c in (It, It2):
-1251 80 print(use(outer(c()), None, None, None))
-1259 81 print(use(outer(c()), 1, KeyError(2)))
-1269 82 g = drop(c())
-1275 83 next(g)
-1278 84 g.close()
-1289 105 print(list(flat([1, [2, (3, "a"), []], [[None]]])))
-1299 106 print(list(three([1, [2]])))
-1307 124 print(list(catches(bad())))
-f 1082 1313 1 <module>
-1317 0 
-g 1515
-g 1518
-g 1521
-g 1524
+l 1037 1061
+1063 36 out.append(type(e).__name__)
+1067 37 out.append(repr(e.__context__))
+l 1062 1072
+1073 38 g.close()
+1076 39 return out
+f 1015 1077 29 use
+1080 0 
+1119 67 for f in (outer, drop):
+g 1126
+1127 67 for f in (outer, drop):
+g 1135
+1136 67 for f in (outer, drop):
+1151 68 print(use(f(gen()), "a", None, KeyError("k"), 3, 4, 5, 6))
+1163 69 print(use(f(gen()), "a", ValueError("k"), 3))
+1174 70 print(use(f([1, 2, 3]), None, "x"))
+1181 71 print(use(f([1, 2, 3]), None, IndexError(1)))
+1191 72 print(use(f([1, 2]), None, None, None))
+1198 73 print(use(f({"a": 1}), None))
+1205 74 print(use(f(5)))
+1211 75 g = f(gen())
+1218 76 next(g)
+1221 77 print(g.close())
+1227 78 print(list(g))
+1237 79 for c in (It, It2):
+1250 80 print(use(outer(c()), None, None, None))
+1258 81 print(use(outer(c()), 1, KeyError(2)))
+1268 82 g = drop(c())
+1274 83 next(g)
+1277 84 g.close()
+1288 105 print(list(flat([1, [2, (3, "a"), []], [[None]]])))
+1298 106 print(list(three([1, [2]])))
+1306 124 print(list(catches(bad())))
+f 1081 1312 1 <module>
+1316 0 
+g 1513
+g 1516
+g 1519
+g 1522
+g 1536
 g 1539
 g 1542
-g 1545

@@ -71,14 +71,14 @@ Record* Record::_with_values(dict<str, Any> values)
 
     dict<str, Any> merged;
     str k;
-    Any v;  SNK_ROOTS_IN(py::ctx(), this, values, merged, k, v);
+    Any v;  SNK_ROOTS_IN(py::ctx(), this, values, merged);
     {
         auto&& held = values.items();
         for (std::pair<str, Any> item151_12 : held) {
             // L151: for k, v in values.items():
             std::pair<str, Any> values_1 = item151_12;
-            k = values_1.first;  SNK_KEEP(k);
-            v = values_1.second;  SNK_KEEP(v);
+            k = values_1.first;
+            v = values_1.second;
             merged.set(k, v);
         }
     }
@@ -95,7 +95,7 @@ Record* Record::_with_values(dict<str, Any> values)
             }
         }
     }
-            SNK_DROP(k, v); SNK_CHECK(153);
+            SNK_CHECK(153);
     return _holding(merged);
 }
 

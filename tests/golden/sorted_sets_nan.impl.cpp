@@ -56,12 +56,12 @@ list<double> numbers(Int n, Int every)
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_GC_WITH(n, every, out_, i_from_1, i_to_1, i_range_1);
-        Int i_big_1;  SNK_ROOTS(every, out_, i_range_1, i_big_1, (Int) mod_1);
+        Int i_big_1;  SNK_ROOTS(every, out_, i_range_1, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(14);
             // L15: out.append(float("nan") if i % every == 0 else float((i * 7919) % 101 - 50))
             Int mod_1{};
-            SNK_REQUIRE(py::mod(i_big_1, every, mod_1), 15);  SNK_KEEP(mod_1);
+            SNK_REQUIRE(py::mod(i_big_1, every, mod_1), 15);
             double value_1;
             if (mod_1 == 0) {
                 double tmp_1 = py::parse_float("nan");  SNK_CHECK(15);
@@ -73,13 +73,13 @@ list<double> numbers(Int n, Int every)
             out_.append(value_1);
         }
                 SNK_DROP(every); SNK_GC();
-    } else {  SNK_ROOTS(every, out_, (Int) mod_2);
+    } else {  SNK_ROOTS(every, out_);
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(14);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
                 // L15: out.append(float("nan") if i % every == 0 else float((i * 7919) % 101 - 50))
                 Int mod_2{};
-                SNK_REQUIRE(py::mod(i, every, mod_2), 15);  SNK_KEEP(mod_2);
+                SNK_REQUIRE(py::mod(i, every, mod_2), 15);
                 double value_2;
                 if (mod_2 == 0) {
                     double tmp_2 = py::parse_float("nan");  SNK_CHECK(15);
@@ -99,8 +99,8 @@ list<double> numbers(Int n, Int every)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (std::pair<Int, Int>) item19_4, (list<double>) xs_2,
-            (set<double>) s_1, (frozenset<double>) f_1, (list<double>) comp_2, (set<double>) comp_3,
+    SNK_ROOTS((py::shadow::ErasedWide) held, (list<double>) xs_2, (set<double>) s_1,
+            (frozenset<double>) f_1, (list<double>) comp_2, (set<double>) comp_3,
             (list<double>) xs_3, (str) shown_1, (set<std::pair<double, Int>>) comp_4);
 
     // L5: NAN = float("nan")
@@ -113,7 +113,7 @@ void snk_h_top()
                 std::pair<Int, Int>{10, 3}, std::pair<Int, Int>{70, 2},
                 std::pair<Int, Int>{300, 5}};  SNK_KEEP(held);
 
-        for (std::pair<Int, Int> item19_4 : held) {  SNK_KEEP(item19_4); SNK_GC_POLL(19);
+        for (std::pair<Int, Int> item19_4 : held) {  SNK_GC_WITH(item19_4); SNK_POLL(19);
 
 
             // L19: for n, every in ((3, 2), (10, 3), (70, 2), (300, 5)):

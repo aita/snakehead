@@ -1,13 +1,13 @@
 snakehead-sourcemap 1
 file dynamic_eq_no_method.cppm dynamic_eq_no_method.py
 30 8 class Plain:
-43 13 class Below(Plain):
-51 17 class WithEq:
-69 25 class BelowEq(WithEq):
-77 29 class Loud:
-89 35 class OnlyNe:
-102 41 class Point:
-121 46 class Failed(Exception):
+42 13 class Below(Plain):
+50 17 class WithEq:
+67 25 class BelowEq(WithEq):
+75 29 class Loud:
+86 35 class OnlyNe:
+98 41 class Point:
+116 46 class Failed(Exception):
 file dynamic_eq_no_method.impl.cpp dynamic_eq_no_method.py
 29 9 def __init__(self, v):
 31 10 self.v = v
@@ -43,13 +43,13 @@ f 159 176 54 ne
 f 180 259 58 main
 262 72 main()
 f 263 267 1 <module>
-g 386
-387 72 main()
-g 418
-419 72 main()
-g 422
-423 72 main()
-g 448
-449 72 main()
-g 462
-463 72 main()
+g 375
+376 72 main()
+g 406
+407 72 main()
+g 410
+411 72 main()
+g 434
+435 72 main()
+g 447
+448 72 main()

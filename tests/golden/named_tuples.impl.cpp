@@ -215,9 +215,9 @@ bool Marked::ge_(const Marked& other) const
 }
 
 // L35: def shift(p: Point, dx: int) -> Point:
-SNK_SMALL Point shift(const Point& p, Int dx)
+SNK_SMALL Point shift(const Point& p, std::int64_t dx)
 {
-    return {p.x + dx, p.y};
+    return {p.x + py::small(dx), p.y};
 }
 
 // L39: def main() -> None:
@@ -238,8 +238,8 @@ void main()
                     (py::stack<Grade>) grade_obj_2, (py::stack<Grade>) grade_obj_3,
                     (py::stack<Person>) person_obj, (py::stack<Person>) person_obj_1,
                     (py::stack<Person>) person_obj_2, p, q, (py::shadow::ErasedWide) held,
-                    (list<Point>) points, (Int) total, (const Point&) item50_8, (set<Point>) seen,
-                    (Person*) ann, (Person*) older, (Marked) m, (set<Marked>) marks);
+                    (list<Point>) points, (Int) total, (set<Point>) seen, (Person*) ann,
+                    (Person*) older, (Marked) m, (set<Marked>) marks);
     py::print(p, q, p.norm1(), q.y);  SNK_CHECK_GC(42);
     py::print(p.x, p.y, p.y, 2);  SNK_CHECK_GC(43);
     auto held = as_tuple_(p);  SNK_KEEP(held); SNK_GC();
@@ -250,7 +250,7 @@ void main()
     py::print(named_tuples::shift(p, 2), Point{p.x, 9});  SNK_CHECK_GC(47);
     list<Point> points{Point{2, 1}, Point{1, 5}, Point{2, 0}};  SNK_KEEP(points);
     Int total = 0;  SNK_KEEP(total);
-    for (const Point& item50_8 : points) {  SNK_KEEP(item50_8); SNK_GC_POLL(50);
+    for (const Point& item50_8 : points) {  SNK_GC_WITH(item50_8); SNK_POLL(50);
         auto held_2 = as_tuple_(item50_8);
         auto& [a, b] = held_2;
         total += a * b;  SNK_KEEP(total);

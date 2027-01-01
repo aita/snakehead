@@ -189,15 +189,13 @@ Any Vec::snk_u_ZuZuabs_Zu()
 {
     SNK_DEF("__abs__", 13, Any);
 
-    const py::call_level level_;  SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    const py::call_level level_;  SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_3);
     // L13: return (self.x ** 2 + self.y ** 2) ** .5
-    Any tmp_1 = py::dyn::arith(py::dyn::Op(7), this->x, py::box(Int(2)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
-    Any tmp_2 = py::dyn::arith(py::dyn::Op(7), this->y, py::box(Int(2)));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(13);
-    Any tmp_3 = py::dyn::add(tmp_1, tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(13);
-    Any tmp_4 = py::dyn::arith(py::dyn::Op(7), tmp_3, py::box(.5));
-            SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK(13); SNK_GC_WITH(tmp_4);
+    Any tmp_1 = py::dyn::power(this->x, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
+    Any tmp_2 = py::dyn::power(this->y, py::box(Int(2)));  SNK_CHECK(13); SNK_GC_WITH(tmp_2);
+    Any tmp_3 = py::dyn::add(tmp_1, tmp_2);  SNK_KEEP(tmp_3); SNK_DROP(tmp_1); SNK_CHECK(13);
+    Any tmp_4 = py::dyn::power(tmp_3, py::box(.5));
+            SNK_DROP(tmp_3); SNK_CHECK(13); SNK_GC_WITH(tmp_4);
     return tmp_4;
 }
 
@@ -359,7 +357,7 @@ void snk_h_top()
     Vec* print_arg4 = dynamic_program_vector::v->snk_u_ZuZuinvert_Zu();
             SNK_KEEP(print_arg4); SNK_CHECK(19);
     bool print_arg5 = py::same_object(dynamic_program_vector::v->snk_u_ZuZupos_Zu(),
-            dynamic_program_vector::v);  SNK_CHECK(19);
+            dynamic_program_vector::v);
     Any tmp_7 = py::box(dynamic_program_vector::v);  SNK_KEEP(tmp_7); SNK_CHECK_GC(19);
     bool print_arg6 = py::dyn::eq(tmp_7,
             py::box(std::pair<Any, Any>{py::box(Int(3)), py::box(Int(4))}));  SNK_CHECK_GC(19);

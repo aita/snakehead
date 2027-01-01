@@ -101,15 +101,15 @@ void snk_h_top()
     Any tmp_1 = py::box(py::init(py::make<A>(), 5));  SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::box(Int(3));  SNK_GC_WITH(tmp_1, tmp_2);
     Any tmp_3 = py::box(str("s"));  SNK_GC_WITH(tmp_1, tmp_2, tmp_3);
-            SNK_ROOTS(tmp_1, tmp_2, tmp_3, (Any) tmp_4, (py::shadow::ErasedWide) held,
-                    (Any) v_item_1, (Any) tmp_5, (Any) held29, (Any) held29_2,
-                    (std::variant<A*, str, std::monostate>) item_1, (Any) held29_3);
+            SNK_ROOTS(tmp_1, tmp_2, tmp_3, (Any) tmp_4, (py::shadow::ErasedWide) held, (Any) tmp_5,
+                    (Any) held29, (Any) held29_2, (std::variant<A*, str, std::monostate>) item_1,
+                    (Any) held29_3);
     Any tmp_4 = py::dyn::box_copy(list<A*>{py::init(py::make<A>(), 7)});
             SNK_KEEP(tmp_4); SNK_CHECK_GC(25);
     {
         auto&& held = list<Any>{tmp_1, tmp_2, tmp_3, tmp_4, Any(), py::box(2.5)};
                 SNK_KEEP(held); SNK_GC();
-        for (Any v_item_1 : held) {  SNK_KEEP(v_item_1); SNK_GC();
+        for (Any v_item_1 : held) {  SNK_GC_WITH(v_item_1);
             dyn_any_text_order::v = v_item_1;  SNK_POLL(25);
             dyn_any_text_order::snk_h_set_v = true;
             // L26: show(v, g)
@@ -168,7 +168,6 @@ void snk_h_start()
 void A::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(A, "A", "__main__");
@@ -190,8 +189,7 @@ static const py::dyn::Method snk_dyn_A_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_A_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, snk_dyn_A_fields_, 1,
-        snk_dyn_A_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; }, snk_dyn_A_init_, 1,
+        snk_dyn_A_methods_, 2, nullptr, 0, nullptr, snk_dyn_A_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<A>(), a0_))); },

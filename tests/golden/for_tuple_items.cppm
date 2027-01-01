@@ -9,6 +9,7 @@
 // and its base, a class and None, an int and None): as CPython runs it.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -55,10 +56,10 @@ export namespace snk::for_tuple_items {
 struct R : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L6: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -72,7 +73,7 @@ struct S : R {
 };
 
 // L14: def total(a: int, b: int, c: int) -> int:
-Int total(Int a, Int b, Int c);
+Int total(std::int64_t a, std::int64_t b, std::int64_t c);
 
 // L21: def main() -> None:
 void main();

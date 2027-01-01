@@ -1,0 +1,37 @@
+snakehead-sourcemap 1
+file dyn_generators_bare.cppm dyn_generators_bare.py
+32 6 def waits():
+67 15 def nested():
+file dyn_generators_bare.impl.cpp dyn_generators_bare.py
+34 8 yield
+c 28 46 6 waits
+61 7 try:
+71 10 print("caught", e)
+87 11 yield
+99 12 print("after")
+c 50 103 6 waits
+147 17 raise KeyError("k")
+c 141 154 15 nested
+164 20 yield
+c 158 176 15 nested
+191 16 try:
+201 19 try:
+213 23 raise
+c 180 222 15 nested
+259 0 
+272 26 g = waits()
+277 27 print(next(g))
+281 28 print(g.throw(ValueError("v")))
+288 29 print(list(g))
+292 30 n = nested()
+295 31 print(n.send(None))
+298 32 try:
+300 33 n.throw(ValueError())
+l 299 304
+305 35 print("KeyError", e)
+l 305 306
+308 36 held = [waits(), nested()]
+313 37 print([next(x) for x in held])
+324 38 held[0].close()
+f 260 328 1 <module>
+332 0 

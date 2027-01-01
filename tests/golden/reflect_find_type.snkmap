@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file reflect_find_type.cppm reflect_find_type.py
 0 50 main()
-29 7 class Plugin:
-44 15 class Echo(Plugin):
-55 20 class Other:
+30 7 class Plugin:
+45 15 class Echo(Plugin):
+56 20 class Other:
 file reflect_find_type.impl.cpp reflect_find_type.py
 0 50 main()
 28 8 def __init__(self, n: int) -> None:
@@ -17,22 +17,22 @@ f 45 51 16 run
 54 27 def helper() -> int:
 56 28 return 1
 60 31 def load(name: str) -> None:
-72 32 try:
-75 33 t = reflect.find_type(name, Plugin)
-l 73 145
-146 35 print("TypeError:", e)
-147 36 return
-l 146 148
-149 32 try:
-151 37 if t is None:
-152 38 print(name, "not found")
-156 40 p = t(7)
-174 41 print(name, t.__name__, p.run())
-f 61 178 31 load
-181 44 def main() -> None:
-185 45 for name in ["Echo", "__main__.Plugin", "Other", "helper", "LIMIT", "Missing", "nomodule.Echo", "__name__", "typing.Any", "Plugin"]:
-202 46 load(name)
-f 182 205 44 main
-208 24 LIMIT = 3
-234 44 def main() -> None:
-239 50 main()
+71 32 try:
+74 33 t = reflect.find_type(name, Plugin)
+l 72 144
+145 35 print("TypeError:", e)
+146 36 return
+l 145 147
+148 32 try:
+150 37 if t is None:
+151 38 print(name, "not found")
+155 40 p = t(7)
+171 41 print(name, t.__name__, p.run())
+f 61 175 31 load
+178 44 def main() -> None:
+182 45 for name in ["Echo", "__main__.Plugin", "Other", "helper", "LIMIT", "Missing", "nomodule.Echo", "__name__", "typing.Any", "Plugin"]:
+199 46 load(name)
+f 179 202 44 main
+205 24 LIMIT = 3
+231 44 def main() -> None:
+236 50 main()

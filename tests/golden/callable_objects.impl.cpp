@@ -8,6 +8,7 @@
 // Objects whose class has a __call__: called, and given where a Callable is expected.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -23,16 +24,16 @@ using py::Int, py::StopIteration, py::fn, py::list, py::none, py::str;
 constexpr const char* snk_file_ = "callable_objects.py";
 
 // L6: def __init__(self, n: int) -> None:
-SNK_SMALL void Add::init_(Int n)
+SNK_SMALL void Add::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L9: def __call__(self, x: int, y: int = 0) -> int:
 SNK_SMALL Int Add::snk_u_ZuZucall_Zu(Int x, Int y)
 {
-    this->n += 1;
-    return py::own::add<1>(x + y, this->n);
+    this->n = py::counted(this->n, 1, "Add.n");
+    return py::own::add<1>(x + y, py::small(this->n));
 }
 
 // L15: def __call__(self, s: str) -> str:
@@ -69,11 +70,11 @@ SNK_SMALL Int apply(fn<Int(Int)> f)
 }
 
 // L34: def make(n: int) -> Add:
-SNK_SMALL Add* make(Int n)
+SNK_SMALL Add* make(std::int64_t n)
 {
-    SNK_DEF("make", 34, Add*);  SNK_ROOTS(n);
+    SNK_DEF("make", 34, Add*);
 
-    py::print("make", n);  SNK_CHECK_GC(35);
+    py::print("make", n);  SNK_GC();
     return py::init(py::make<Add>(), n);
 }
 
@@ -87,9 +88,9 @@ SNK_SMALL Int either(std::variant<Add*, fn<Int(Int)>> g)
     if (g.index() == 0) {
         Int _call_1 = (*std::get_if<0>(&g))->snk_u_ZuZucall_Zu(100, 0);
         value_1 = _call_1;
-    } else {  SNK_ROOTS(g, value_1);
+    } else {  SNK_ROOTS(g);
         Int result_1 = (*std::get_if<1>(&g))(Int(100));
-                SNK_DROP(g); SNK_CHECK(40); SNK_GC_WITH(result_1);
+                SNK_DROP(g); SNK_CHECK(40); SNK_GC_WITH(value_1, result_1);
         value_1 = result_1;
     }
     return value_1;

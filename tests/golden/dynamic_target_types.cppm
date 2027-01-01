@@ -27,18 +27,16 @@ export namespace snk::dynamic_target_types {
 struct Kind : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L13: class Late(object):
 struct Late : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L17: class Shape:
@@ -48,7 +46,6 @@ struct Shape : Object {
     str name{};
     Int kind{};
     py::member<Shape> next{};
-    Any dyn_attrs_{};
 
     SNK_SMALL void init_(str name);
 

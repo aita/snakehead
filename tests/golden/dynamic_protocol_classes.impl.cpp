@@ -8,6 +8,7 @@
 // A Protocol and a TypedDict in code without hints: neither makes an object of its own.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -43,8 +44,45 @@ Movie::Movie(py::KeyOrder<2> keys, str title, Int year) : title(title), year(yea
 // L23: def total(shapes):
 Int total(list<Square*> shapes)
 {
-    SNK_DEF("total", 23, Int);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool left_1 = false;
+            std::int64_t sum_of_comp_24 = 0;
+            for (std::int64_t i_1 = 0; i_1 < py::dyn::quick_size(shapes); i_1++) {
+                if (py::quick_poll()) {
+                    left_1 = true;
+                    break;
+                }
+                const std::int64_t sum_of_comp_24_2 = sum_of_comp_24;
+                Square* const s_1 = py::dyn::quick_item(shapes, i_1);
+                std::int64_t n_1 = 0;
+                if (!py::quick_int(s_1->n, n_1)) {
+                    left_1 = true;
+                    break;
+                }
+                std::int64_t n_2 = 0;
+                if (!py::quick_mul(n_1, n_1, n_2)) {
+                    left_1 = true;
+                    break;
+                }
+                std::int64_t n_3 = 0;
+                if (!py::quick_add(sum_of_comp_24_2, n_2, n_3)) {
+                    left_1 = true;
+                    break;
+                }
+                sum_of_comp_24 = n_3;
+                continue;
+            }
+            if (left_1)
+                break;
+            const std::int64_t sum_of_comp_24_3 = sum_of_comp_24;
+            return Int(sum_of_comp_24_3);
+        }
+    }
+    static constexpr py::Function fn_{"total", snk_file_, 23};
+    SNK_FRAME(Int);
+    SNK_ENTER();
     // L24: return sum([s.area() for s in shapes])
     Int sum_of_comp = 0;
     for (Square* s : shapes) {  SNK_GC_WITH(shapes, sum_of_comp, s); SNK_POLL(24);
@@ -124,17 +162,17 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void HasArea::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void HasArea::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(HasArea, "HasArea", "__main__");
+const py::GcType HasArea::gc_type{sizeof(HasArea), nullptr, nullptr, false, 0,
+        &HasArea::descriptor};
+const py::Descriptor HasArea::descriptor{"HasArea", nullptr, &HasArea::gc_type, "__main__",
+        py::type_id("__main__", "HasArea"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<HasArea>};
 
 void Square::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Square, "Square", "__main__");
@@ -143,7 +181,6 @@ void Movie::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->title);
     py::trace(t, this->year);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType Movie::gc_type{sizeof(Movie), &py::trace_object<Movie>, nullptr, false, 0,
@@ -157,8 +194,7 @@ static const py::dyn::Method snk_dyn_HasArea_methods_[] = {
         return Any(); }},
 };
 static const py::dyn::ClassTable snk_dyn_HasArea_{&HasArea::descriptor, nullptr, 0,
-        snk_dyn_HasArea_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<HasArea*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_HasArea_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<HasArea>())); }, "HasArea", 0, nullptr,
         0, &py::dyn::clone_object<HasArea>};
@@ -181,9 +217,7 @@ static const py::dyn::Method snk_dyn_Square_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Square_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Square_{&Square::descriptor, snk_dyn_Square_fields_, 1,
-        snk_dyn_Square_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Square*>(o)->dyn_attrs_; },
-        snk_dyn_Square_init_, 1,
+        snk_dyn_Square_methods_, 2, nullptr, 0, nullptr, snk_dyn_Square_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Square>(), a0_))); },
@@ -204,8 +238,8 @@ static const py::dyn::DataField snk_dyn_Movie_data_[] = {
     {"year", 15},
 };
 static const py::dyn::ClassTable snk_dyn_Movie_{&Movie::descriptor, snk_dyn_Movie_fields_, 2,
-        nullptr, 0, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Movie*>(o)->dyn_attrs_;
-        }, snk_dyn_Movie_init_, 2, nullptr, "Movie.__init__", 131, snk_dyn_Movie_data_, 2, nullptr};
+        nullptr, 0, nullptr, 0, nullptr, snk_dyn_Movie_init_, 2, nullptr, "Movie.__init__", 131,
+        snk_dyn_Movie_data_, 2, nullptr};
 static const bool snk_dyn_Movie_registered_ = py::dyn::register_class(&snk_dyn_Movie_);
 
 }  // namespace snk::dynamic_protocol_classes

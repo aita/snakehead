@@ -107,15 +107,15 @@ str A::go(Color c, V* v)
 }
 
 // L46: def total(self) -> int:
-SNK_SMALL Int A::total()
+SNK_SMALL std::int64_t A::total()
 {
-    return py::small(this->repr_text_ + this->to_text_ + this->snk_u_enum_name_ +
-            this->snk_u_enum_value_ + this->str_text + this->free +
+    return this->repr_text_ + this->to_text_ + this->snk_u_enum_name_ + this->snk_u_enum_value_ +
+            this->str_text + this->free +
             this->format +
             this->py_eq +
             this->fmod +
             this->floor +
-            this->move);
+            this->move;
 }
 
 // L50: def lam(self) -> list[int]:
@@ -137,7 +137,7 @@ Int lambda_closure_0::operator()(Int n)
 }
 
 // L21: def free(n: int) -> int:
-SNK_SMALL Int free(Int n)
+SNK_SMALL std::int64_t free(std::int64_t n)
 {
     return n + 1;
 }
@@ -150,15 +150,14 @@ void snk_h_top()
     py::stack<V> v_obj;
     py::stack<A> a_obj;
     py::stack<A> a_obj_1;
-    py::stack<A> a_obj_2;
-            SNK_ROOTS(v_obj, a_obj, (py::stack<A>) a_obj_1, (py::stack<A>) a_obj_2, (Int) snk_u);
+    py::stack<A> a_obj_2;  SNK_ROOTS(v_obj, a_obj, (py::stack<A>) a_obj_1, (py::stack<A>) a_obj_2);
     // L54: print(A().go(Color.RED, V(1)))
 
     str go_1 = py::init(a_obj.make())->go(Color::RED, py::init_fresh(v_obj.make(), 1));
             SNK_CHECK(54); SNK_GC_WITH(go_1);
     py::print(go_1);  SNK_CHECK_GC(54); SNK_KEEP(a_obj_1);
     // L55: print(A().total(), A().lam())
-    Int snk_u = py::init(a_obj_1.make())->total();  SNK_KEEP(snk_u); SNK_GC(); SNK_KEEP(a_obj_2);
+    std::int64_t snk_u = py::init(a_obj_1.make())->total();  SNK_GC(); SNK_KEEP(a_obj_2);
     list<Int> lam_1 = py::init(a_obj_2.make())->lam();  SNK_CHECK(55); SNK_GC_WITH(lam_1);
     py::print(snk_u, lam_1);  SNK_CHECK_GC(55);
 }

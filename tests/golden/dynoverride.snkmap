@@ -120,10 +120,10 @@ g 461
 462 102 print("Bad", e)
 file dynoverride.cppm dynoverride.py
 32 9 class A(bases.Base):
-77 31 class B(A):
-95 39 class C(bases.Base):
-116 70 class V(bases.U):
-161 95 class X(bases.T):
+76 31 class B(A):
+94 39 class C(bases.Base):
+114 70 class V(bases.U):
+158 95 class X(bases.T):
 file dynoverride.impl.cpp dynoverride.py
 30 10 def ident(self, x):
 110 11 return bases.Item(x.n + 1)
@@ -230,41 +230,41 @@ l 998 1001
 1016 124 bases.show(x)
 f 783 1020 1 <module>
 1024 6 import bases
-g 1120
-1121 6 import bases
-g 1123
-1124 6 import bases
-g 1129
-1130 6 import bases
-g 1132
-1133 6 import bases
-g 1135
-1136 6 import bases
+g 1115
+1116 6 import bases
+g 1118
+1119 6 import bases
+g 1124
+1125 6 import bases
+g 1127
+1128 6 import bases
+g 1130
+1131 6 import bases
+g 1151
+1152 6 import bases
 g 1157
 1158 6 import bases
-g 1163
-1164 6 import bases
-g 1177
-1178 6 import bases
-g 1180
-1181 6 import bases
-g 1200
-1201 6 import bases
-g 1203
-1204 6 import bases
+g 1171
+1172 6 import bases
+g 1174
+1175 6 import bases
+g 1194
+1195 6 import bases
+g 1197
+1198 6 import bases
+g 1202
+1203 6 import bases
+g 1205
+1206 6 import bases
 g 1208
 1209 6 import bases
 g 1211
 1212 6 import bases
 g 1214
 1215 6 import bases
-g 1217
-1218 6 import bases
-g 1220
-1221 6 import bases
-g 1235
-1236 6 import bases
-g 1238
-1239 6 import bases
-g 1241
-1242 6 import bases
+g 1228
+1229 6 import bases
+g 1231
+1232 6 import bases
+g 1234
+1235 6 import bases

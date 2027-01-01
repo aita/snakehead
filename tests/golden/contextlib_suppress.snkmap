@@ -1,33 +1,50 @@
 snakehead-sourcemap 1
+file snakehead_group_parts.cppm ../../stdlib/snakehead_group_parts.py
+32 38 def group_size(exc: BaseException, /) -> int:
+file snakehead_group_parts.impl.cpp ../../stdlib/snakehead_group_parts.py
+26 48 def rest_of(group: BaseException, taken: Callable[[BaseException], bool]) -> BaseException | None:
+31 50 return _rest[0](group, taken)
+37 10 _rest: list[Callable[[BaseException, Callable[[BaseException], bool]], BaseException | None]] = []
 file contextlib.cppm ../../stdlib/contextlib.py
-120 207 class closing[T: _SupportsClose]:
-140 230 def __init__(self, thing: T) -> None:
-142 231 self.thing = thing
-146 233 def __enter__(self) -> T:
-148 234 return self.thing
-153 236 def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
-157 238 self.thing.close()
-181 241 class nullcontext[T]:
-201 254 def __init__(self, enter_result: T) -> None:
-203 255 self.enter_result = enter_result
-207 257 def __enter__(self) -> T:
-209 258 return self.enter_result
-214 260 def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
-232 265 class _NullContext:
-255 276 class suppress:
+119 208 class closing[T: _SupportsClose]:
+139 231 def __init__(self, thing: T) -> None:
+141 232 self.thing = thing
+145 234 def __enter__(self) -> T:
+147 235 return self.thing
+152 237 def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
+156 239 self.thing.close()
+180 242 class nullcontext[T]:
+200 255 def __init__(self, enter_result: T) -> None:
+202 256 self.enter_result = enter_result
+206 258 def __enter__(self) -> T:
+208 259 return self.enter_result
+213 261 def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
+231 266 class _NullContext:
+254 277 class suppress:
 file contextlib.impl.cpp ../../stdlib/contextlib.py
-49 268 def __enter__(self) -> None:
-53 271 def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
-59 292 def __init__(self, *exceptions: type[BaseException]) -> None:
-61 293 self._exceptions = exceptions
-65 295 def __enter__(self) -> None:
-69 298 def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None,
-71 300 if exctype is None:
-72 301 return False
-74 302 for e in self._exceptions:
-75 303 if issubclass(exctype, e):
-76 304 return True
-79 305 return False
+49 269 def __enter__(self) -> None:
+53 272 def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
+59 293 def __init__(self, *exceptions: type[BaseException]) -> None:
+61 294 self._exceptions = exceptions
+65 296 def __enter__(self) -> None:
+69 299 def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None,
+74 301 if exctype is None:
+75 302 return False
+78 303 for e in self._exceptions:
+81 304 if issubclass(exctype, e):
+82 305 return True
+86 306 if excinst is not None and group_size(excinst) >= 0:
+87 307 rest = rest_of(excinst, self._takes)
+89 308 if rest is None:
+90 309 return True
+93 310 raise rest
+95 311 return False
+99 313 def _takes(self, exc: BaseException) -> bool:
+101 314 for e in self._exceptions:
+102 315 if issubclass(type(exc), e):
+103 316 return True
+106 317 return False
+110 34 from snakehead_group_parts import group_size, rest_of
 file contextlib_suppress.cppm contextlib_suppress.py
 31 11 class AppError(Exception):
 39 15 class DiskError(AppError):
@@ -168,6 +185,6 @@ l 393 395
 l 396 396
 f 184 397 55 main
 400 1 """contextlib's suppress, closing and nullcontext (C7, SPEC.md 4.2): suppress of several
-404 117 main()
-f 401 405 1 <module>
-409 1 """contextlib's suppress, closing and nullcontext (C7, SPEC.md 4.2): suppress of several
+406 117 main()
+f 401 407 1 <module>
+411 1 """contextlib's suppress, closing and nullcontext (C7, SPEC.md 4.2): suppress of several

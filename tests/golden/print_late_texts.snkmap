@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file print_late_texts.cppm print_late_texts.py
-26 5 class Loud:
-41 16 class Own(ValueError):
+27 5 class Loud:
+42 16 class Own(ValueError):
 file print_late_texts.impl.cpp print_late_texts.py
 25 6 def __init__(self, n: int) -> None:
 27 7 self.n = n

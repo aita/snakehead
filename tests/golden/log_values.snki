@@ -21,7 +21,7 @@ class Quiet: heap
   def __repr__() -> str: may raise KeyError; noalloc
 def optional(n: int) -> int | None: noalloc; escapes n
 def either(n: int) -> int | str: noalloc; escapes n
-def fail(depth: int) -> None: may raise ValueError, RecursionError, KeyboardInterrupt; may allocate
+def fail(depth: int) -> None: may raise ValueError, RecursionError, KeyboardInterrupt; noalloc
 def scalars() -> None: may raise KeyboardInterrupt, ValueError, RecursionError; may allocate
 def containers() -> None: may raise TypeError, KeyboardInterrupt, RecursionError; may allocate
 def objects() -> None: may raise ValueError, KeyboardInterrupt, TypeError, IndexError, ZeroDivisionError, OverflowError, RecursionError; may allocate
@@ -33,4 +33,4 @@ def linked(e: ValueError, cause: ValueError) -> None: may raise RecursionError; 
 def main() -> None: may raise IndexError, KeyError, RuntimeError, ValueError, TypeError, KeyboardInterrupt, RecursionError, ZeroDivisionError, OverflowError; may allocate
 def $init() -> None: may raise ValueError, ZeroDivisionError, OverflowError, IndexError, TypeError, KeyError, RecursionError; may allocate
 def $start() -> None: may raise ValueError, ZeroDivisionError, OverflowError, IndexError, TypeError, KeyError, RecursionError, RuntimeError, KeyboardInterrupt; may allocate
-cpp-interface a5ed5d6a2d2bc9ec2f38b56feae2c99b
+cpp-interface e4f1e65149555c5fe5d460d68c172e23

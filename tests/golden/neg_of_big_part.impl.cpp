@@ -20,7 +20,7 @@ using py::Int, py::list;
 constexpr const char* snk_file_ = "neg_of_big_part.py";
 
 // L2: def two(n: int) -> int:
-SNK_SMALL Int two(Int n)
+SNK_SMALL std::int64_t two(std::int64_t n)
 {
     return n;
 }
@@ -30,18 +30,19 @@ void main()
 {
     SNK_DEF("main", 6, void);
 
-    Int n = neg_of_big_part::two(2);  SNK_ROOTS(n);
+    std::int64_t n = neg_of_big_part::two(2);
     py::print(
             py::own::neg(
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
-            3, {166199296u, 723291154u, 8u}}; return py::bigint::constant_int(k); }()) - n),
+            3, {166199296u, 723291154u, 8u}}; return py::bigint::constant_int(k); }()) -
+            py::small(n)),
             py::own::neg(
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {166199296u, 723291154u, 8u}}; return py::bigint::constant_int(k); }()) -
-            neg_of_big_part::two(2)),
-            py::own::neg(n +
+            py::small(neg_of_big_part::two(2))),
+            py::own::neg(py::small(n) +
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 8u}}; return py::bigint::constant_int(k); }())),
@@ -49,24 +50,25 @@ void main()
             py::own::sub<1>(
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
-            3, {0u, 0u, 16u}}; return py::bigint::constant_int(k); }()) * n, Int(1))),
-            py::own::neg(py::int_constant<(-std::int64_t{9223372036854775807} - 1)>() - n));
-            SNK_CHECK_GC(8);
+            3, {0u, 0u, 16u}}; return py::bigint::constant_int(k); }()) * py::small(n), Int(1))),
+            py::own::neg(py::int_constant<(-std::int64_t{9223372036854775807} - 1)>() -
+            py::small(n)));  SNK_CHECK_GC(8);
     py::print(
-            py::own::floordiv<1>(py::own::neg(n -
+            py::own::floordiv<1>(py::own::neg(py::small(n) -
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {166199296u, 723291154u, 8u}}; return py::bigint::constant_int(k); }())), Int(3)),
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
-            -3, {166199296u, 723291154u, 8u}}; return py::bigint::constant_int(k); }()) + n,
-            py::own::neg(py::int_constant<std::int64_t{9223372036854775807}>() + n),
+            -3, {166199296u, 723291154u, 8u}}; return py::bigint::constant_int(k); }()) +
+            py::small(n),
+            py::own::neg(py::int_constant<std::int64_t{9223372036854775807}>() + py::small(n)),
             list<Int>{
             py::own::neg(
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {166199296u, 723291154u, 8u}}; return py::bigint::constant_int(k); }()) -
-            neg_of_big_part::two(3)), n});  SNK_CHECK_GC(9);
+            py::small(neg_of_big_part::two(3))), n});  SNK_CHECK_GC(9);
 }
 
 // neg_of_big_part.py's top, which the initialisation runs.

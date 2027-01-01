@@ -245,7 +245,7 @@ void snk_h_top()
     static constinit const py::dyn::Site site_put_1{"put"};
             SNK_ROOTS((py::stack<Text>) text_obj, (py::stack<Other>) other_obj,
                     (std::variant<double, Int>) total_1, (list<Any>) comp,
-                    (py::shadow::ErasedWide) held, (Shape*) s, (Any) scale_1, (list<Any>) comp_2,
+                    (py::shadow::ErasedWide) held, (Any) scale_1, (list<Any>) comp_2,
                     (py::shadow::ErasedWide) held_2, (Node*) n, (Optional<str>) value_1,
                     (Any) held76, (Int) held76_2, (str) held76_3, (Any) held76_4);
 
@@ -267,7 +267,7 @@ void snk_h_top()
     {
         auto&& held = list<Shape*>{py::init(py::make<Square>(), 2),
                 py::init(py::make<Circle>(), 1)};  SNK_KEEP(held);
-        for (Shape* s : held) {  SNK_KEEP(s); SNK_GC_POLL(47);
+        for (Shape* s : held) {  SNK_GC_WITH(s); SNK_POLL(47);
             Any scale_1 = s->scale(2);  SNK_KEEP(scale_1); SNK_CHECK(47);
             Any tmp_1 = py::dyn::is_a_plainly<Shape>(scale_1)
                     ? py::dyn::boxed(py::dyn::as_a<Shape>(scale_1)->area())
@@ -382,20 +382,20 @@ const py::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::g
         py::type_id("__main__", "Circle"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Circle>, 2, py::ancestors<::snk::abc::ABC, Shape>};
 
-void Node::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Node::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Node, "Node", "__main__");
+const py::GcType Node::gc_type{sizeof(Node), nullptr, nullptr, false, 0, &Node::descriptor};
+const py::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "__main__",
+        py::type_id("__main__", "Node"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Node>};
 
 void Text::trace_fields(py::Tracer& t) const
 {
     Node::trace_fields(t);
 }
 
-const py::GcType Text::gc_type{sizeof(Text), &py::trace_object<Text>, Node::gc_type.finalize, false,
-        0, &Text::descriptor};
+const py::GcType Text::gc_type{sizeof(Text), nullptr, Node::gc_type.finalize, false, 0,
+        &Text::descriptor};
 const py::Descriptor Text::descriptor{"Text", &Node::descriptor, &Text::gc_type, "__main__",
         py::type_id("__main__", "Text"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Text>, 1, py::ancestors<Node>};
@@ -405,8 +405,8 @@ void Other::trace_fields(py::Tracer& t) const
     Node::trace_fields(t);
 }
 
-const py::GcType Other::gc_type{sizeof(Other), &py::trace_object<Other>, Node::gc_type.finalize,
-        false, 0, &Other::descriptor};
+const py::GcType Other::gc_type{sizeof(Other), nullptr, Node::gc_type.finalize, false, 0,
+        &Other::descriptor};
 const py::Descriptor Other::descriptor{"Other", &Node::descriptor, &Other::gc_type, "__main__",
         py::type_id("__main__", "Other"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Other>, 1, py::ancestors<Node>};
@@ -493,8 +493,7 @@ static const py::dyn::Method snk_dyn_Node_methods_[] = {
         return py::box(static_cast<Node*>(o)->put(a0_)); }},
 };
 static const py::dyn::ClassTable snk_dyn_Node_{&Node::descriptor, nullptr, 0, snk_dyn_Node_methods_,
-        2, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Node*>(o)->dyn_attrs_; },
-        nullptr, 0,
+        2, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Node>())); }, "Node", 0, nullptr, 0,
         &py::dyn::clone_object<Node>};

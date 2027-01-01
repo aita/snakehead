@@ -53,7 +53,12 @@ let take_shared ~root_dir (lib : Library_files.t) (g : generated) =
       if not (Hashtbl.mem std m) then List.iter (fun n -> if List.mem n generic_containers && Hashtbl.mem std n then ignore (keep n "the program uses it, and its own is faster")) imports) g.imports;
   let rec spread () =
     let more = Hashtbl.fold (fun n () more ->
-        let bad d = Hashtbl.mem own d || (not (Hashtbl.mem std d) && needs_c d) in
+        (* (and what a module that the shared text alone imports comes to: it would be taken with it) *)
+        let seen = Hashtbl.create 8 in
+        let rec bad d =
+          Hashtbl.mem own d
+          || (not (Hashtbl.mem std d || Hashtbl.mem seen d)
+              && (Hashtbl.replace seen d (); needs_c d || List.exists bad (imports_in lib.units d @ List.filter_map (fun (m, u) -> if u = d then Some m else None) lib.members))) in
         let unit = match List.assoc_opt n g.owners with
           | Some u -> u :: List.filter_map (fun (m, u') -> if u' = u then Some m else None) g.owners
           | None -> List.filter_map (fun (m, u) -> if u = n then Some m else None) g.owners in
@@ -209,15 +214,17 @@ let gc_source runtime =
    than it is rebuilt. *)
 let runtime_mtime runtime = newest_mtime runtime
 
+let file_size f = match Unix.stat f with s -> s.Unix.st_size | exception Unix.Unix_error _ -> 0
+
 (* A unit's compile as jobs: one, or with clang a module interface's two (Toolchain.two_phase),
    the BMI's under [bmi_name] (what importers wait for) and the object's after it. *)
-let unit_jobs ?label ?bmi_name ~waits ~on_success (steps : Toolchain.step list) =
+let unit_jobs ?label ?bmi_name ?weight ~waits ~on_success (steps : Toolchain.step list) =
   match steps with
-  | [ s ] -> [ Jobs.job ?label ~provides:(Option.to_list bmi_name) ~waits ~on_success s ]
+  | [ s ] -> [ Jobs.job ?label ?weight ~provides:(Option.to_list bmi_name) ~waits ~on_success s ]
   | [ precompile; codegen ] ->
     let name = match bmi_name with Some b -> b | None -> invalid_arg "unit_jobs: a two-step compile without a BMI" in
-    [ Jobs.job ?label ~provides:[ name ] ~waits precompile;
-      Jobs.job ?name:(Option.map (fun l -> l ^ " (object)") label) ~waits:[ name ] ~on_success codegen ]
+    [ Jobs.job ?label ?weight ~provides:[ name ] ~waits precompile;
+      Jobs.job ?name:(Option.map (fun l -> l ^ " (object)") label) ?weight ~waits:[ name ] ~on_success codegen ]
   | _ -> invalid_arg "unit_jobs"
 
 (* What the runtime module's BMI is waited for as. *)
@@ -331,6 +338,7 @@ let copy_file_atomic src dst =
 
 (* The job that makes the runtime's headers one precompiled header (runtime_pch, below) *)
 let pch_name = "pch (runtime) snakehead"
+let program_pch_name = "pch (program)"
 
 (* Whether a source of the runtime's may be compiled with it: it reads the headers that hold most of the runtime
    (the core's, host.h and os.hpp are small, and take less than the precompiled header does), and sets nothing for
@@ -381,7 +389,12 @@ let jit_flags (t : Toolchain.t) ~runtime ~dir =
     let header = Filename.concat place "jit_stencils.h" in
     if not (Sys.file_exists header) then begin
       Toolchain.mkdir_p place;
-      match Stencils.make processor ~clang ~jit ~dir:place with
+      (* (Xcode's clang has refused them, LLVM's own takes them: Homebrew's, where it is; runtime/vm/build.py has the same list) *)
+      let homebrew = List.filter Sys.file_exists (List.map (fun v -> "/opt/homebrew/opt/llvm" ^ v ^ "/bin/clang++") [ ""; "@20"; "@19"; "@18"; "@17"; "@16" ]) in
+      let rec made_by clang others =
+        try Stencils.make processor ~clang ~jit ~dir:place
+        with (Failure _ | Sys_error _) as e -> (match others with next :: rest -> made_by next rest | [] -> raise e) in
+      match made_by clang homebrew with
       | text ->
         let made = Printf.sprintf "%s.%d" header (Unix.getpid ()) in
         Out_channel.with_open_bin made (fun oc -> output_string oc text);
@@ -498,7 +511,7 @@ let runtime_jobs ?(modules = true) ?vm ?runtime_time ?pch (t : Toolchain.t) ~run
           let waits = if Option.is_some pch then pch_name :: waits else waits in
           let steps = Toolchain.compile_steps t ~include_dir
               ~bmi:dir ~bmi_dirs:[ dir ] ~interface ~modules ~engine:of_vm ~cflags ?pch src obj in
-          (obj, stamp, unit_jobs ~label:("compile (runtime) " ^ Filename.basename src) ?bmi_name:(if interface then Some runtime_bmi else None)
+          (obj, stamp, unit_jobs ~label:("compile (runtime) " ^ Filename.basename src) ~weight:(file_size src) ?bmi_name:(if interface then Some runtime_bmi else None)
              ~waits ~on_success:(fun () -> Toolchain.write_file_atomic kf stamp) steps)) units in
     (* after the compiles: what was built goes into the cache as a whole, a directory renamed to the entry's name. Two
        builds that miss it at once both compile, and the first one's stays: file by file the entry would have
@@ -558,7 +571,7 @@ let runtime_pch ?runtime_time (t : Toolchain.t) ~runtime ~defines ~dir =
        #include \"snakehead/class/class.hpp\"\n" in
     let pch = Filename.concat dir "snakehead-pch.pch" in
     let key = Summary.digest (String.concat "\n"
-        [ "pch 2"; Toolchain.flags_key t; "runtime " ^ norm_path runtime;
+        [ "pch 3"; Toolchain.flags_key t; "runtime " ^ norm_path runtime;
           Printf.sprintf "newest %.6f" newest; "defines " ^ String.concat " " defines;
           "preamble " ^ Summary.digest preamble; "snakehead " ^ digest_file Sys.executable_name ]) in
     let kf = pch ^ ".key" and headers = pch ^ ".headers" in
@@ -622,6 +635,40 @@ let runtime_pch ?runtime_time (t : Toolchain.t) ~runtime ~defines ~dir =
                             Toolchain.write_file_atomic kf stamp; publish ()) step ], made_by)
        | [] -> (None, [], ""))
   | Toolchain.Gcc _ | Toolchain.Emscripten _ -> (None, [], "")
+
+(* The header form, with clang: the program's own headers precompiled too, going on from the runtime's header [base]. Every
+   source includes the headers of all the modules it reaches, so a program of many modules has them parsed, and what they use
+   of the templates instantiated, once for each. [headers]: the generated ones, each after those it includes. An object is
+   the same with it or without, so no key holds it; it is made again when a header's text is another. None where it would
+   not pay: [read] is how many bytes of these headers the units to compile read. *)
+let program_pch_from = Option.value (Option.bind (Sys.getenv_opt "SNAKEHEAD_PROGRAM_PCH_FROM") int_of_string_opt) ~default:10_000_000   (* (the tests lower it) *)
+let program_pch (t : Toolchain.t) ~runtime ~defines ~dir ~program ~base ~base_made ~read ~(headers : (string * string) list) =
+  match t.kind, base with
+  | Toolchain.Clang _, Some base when read >= program_pch_from ->
+    let name = program ^ "-pch" in
+    let pch = Filename.concat dir (name ^ ".pch") and src = Filename.concat dir (name ^ ".hpp") in
+    write_if_changed src (String.concat "" ("// The headers of the program's modules, precompiled by snakehead build (docs/design/build-speed.md).\n#pragma once\n"
+                                            :: List.map (fun (n, _) -> "#include \"" ^ n ^ ".hpp\"\n") headers));
+    let kf = pch ^ ".key" and read_ = pch ^ ".headers" in
+    let stamp = Summary.digest (String.concat "\n" ("program pch 1" :: Toolchain.flags_key t :: String.concat " " defines
+                                                    :: List.map (fun (n, h) -> n ^ " " ^ Summary.digest h) headers)) in
+    (* (clang refuses one whose headers, or whose base, were written since: [read_] has the time of each; [base_made]: this build writes the
+       base, but has not yet) *)
+    if not base_made && Sys.file_exists pch && Sys.file_exists kf && Syntax.Parse.read_file kf = stamp && headers_current read_ then Some (pch, [])
+    else begin
+      if Sys.file_exists kf then Sys.remove kf;
+      let steps = Toolchain.pch_steps t ~include_dir:(Filename.concat runtime "include") ~extra_includes:[ dir ]
+          ~defines:("SNAKEHEAD_NO_MODULES" :: defines) ~base src pch in
+      Some (pch, List.map (fun step ->
+          Jobs.job ~label:("compile " ^ name ^ ".hpp") ~provides:[ program_pch_name ] ~waits:[ pch_name ]
+            ~on_success:(fun () ->
+                let own p = match Unix.stat p with
+                  | st -> Printf.sprintf "%.6f %d %s\n" st.Unix.st_mtime st.Unix.st_size p
+                  | exception Unix.Unix_error _ -> "" in
+                Toolchain.write_file_atomic read_ (headers_text t (pch ^ ".d") ^ own base);
+                Toolchain.write_file_atomic kf stamp) step) steps)
+    end
+  | _ -> None
 
 (* snakehead stubgen: each .snkstub's stub, generated with clang (module interfaces
    importing `snakehead` read the runtime module built for that clang), with the project's
@@ -772,7 +819,7 @@ let previous_inputs path =
 (* THIRD-PARTY-NOTICES.txt beside the program: the runtime's (runtime/THIRD-PARTY-NOTICES.txt:
    the notices of the runtime and the standard modules, which every
    program contains), then those of the C libraries whose code is in the program ([natives]: Native),
-   then each of the project's notices(...) files, a host's own.
+   then each of the project's notices in [host] files, a host's own.
    The same text as snakehead.third_party_notices() in the program when each host adds its file
    with add_third_party_notices. Written on every build, so that it is never missing. *)
 let notices_text ~runtime ~natives ~(project : Semantic.Project.t) =
@@ -795,7 +842,7 @@ let notices_text ~runtime ~natives ~(project : Semantic.Project.t) =
 let write_notices ~runtime ~natives ~project dir =
   write_if_changed (Filename.concat dir "THIRD-PARTY-NOTICES.txt") (notices_text ~runtime ~natives ~project)
 
-(* snakehead.ffi's library files on desktop (snakehead.build's ffi_library entries that are
+(* snakehead.ffi's library files on desktop ([ffi.libraries] of snakehead.toml entries that are
    files, of the generated modules the program imports), copied next to the executable, where the
    program opens them by their absolute path (the library is a build input). Copied when
    changed; two files of one name would be one file there. A WebAssembly build links them. *)
@@ -803,7 +850,7 @@ let copy_ffi_libraries dir =
   let files = if !Semantic.Ffi.web then [] else Semantic.Ffi.files () in
   List.iter (fun f ->
       if not (Sys.file_exists f) then
-        failwith (Printf.sprintf "snakehead.ffi: the library %s (snakehead.build's ffi_library) does not exist" f);
+        failwith (Printf.sprintf "snakehead.ffi: the library %s ([ffi.libraries] of snakehead.toml) does not exist" f);
       match List.find_opt (fun g -> g <> f && Filename.basename g = Filename.basename f) files with
       | Some g -> failwith (Printf.sprintf "snakehead.ffi: the libraries %s and %s would both be %s next to the executable" f g (Filename.basename f))
       | None ->
@@ -812,7 +859,7 @@ let copy_ffi_libraries dir =
         let same = Sys.file_exists dest && In_channel.with_open_bin dest In_channel.input_all = data in
         if not same then Out_channel.with_open_bin dest (fun oc -> output_string oc data)) files
 
-(* The project's data files (application(data=...)) laid in [dir], each with its path from the project
+(* The project's data files (data in [application]) laid in [dir], each with its path from the project
    file's directory, and the directories of the modules that ask for their __file__, which a path such as
    `dirname(__file__) + "/../images"` goes through. Copied when changed. *)
 let lay_data ~(project : Semantic.Project.t) dir =
@@ -848,6 +895,14 @@ let lay_data ~(project : Semantic.Project.t) dir =
    (<toolchain>-<profile>-shipping); the generated C++, the analyses and the runtime are those of
    every other kind. [loadable]: FILE is what Cli.Vm_cmd.build_module makes of the module of that name, and the result is
    its shared library, for a program that loads it (Loadable). *)
+(* Whether this is a release build of a large program, one of so much generated C++ ([files]). It makes its objects by functions
+   of the runtime's (SNAKEHEAD_SHARED_CELLS in snakehead/core.hpp), as one built for size does, and not in the place, for its code
+   is slower for its length. *)
+let large_from = Option.value (Option.bind (Sys.getenv_opt "SNAKEHEAD_LARGE_FROM") int_of_string_opt) ~default:8_000_000   (* (the tests lower it) *)
+let is_large (t : Toolchain.t) files =
+  t.profile = Toolchain.Release
+  && List.fold_left (fun n f -> if Filename.check_suffix f ".cpp" then n + file_size f else n) 0 files > large_from
+
 let rec build (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?runtime ?(explain = false) ?(modules = false) ?(shipping = false) ?(libs = Native.Auto) ?jobs ~build_dir file =
   try build_form t ?loadable ~project ?runtime ~explain ~modules ~shipping ~libs ?jobs ~build_dir file
   with Generate.Runtime_header_host why when modules ->
@@ -860,7 +915,7 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
   if !Syntax.Timing.enabled then Syntax.Timing.reset ();
   reset_file_digests ();
   if shipping && project.main = None && project.runner = None then
-    failwith "--no-interrupt-checks builds a program under a host (build(main=...) or build(runner=...) in snakehead.build): a stand-alone program keeps its interrupt checks (SPEC.md 4.6)";
+    failwith "--no-interrupt-checks builds a program under a host (main or runner in [host] of snakehead.toml): a stand-alone program keeps its interrupt checks (SPEC.md 4.6)";
   let project = if shipping then { project with defines = project.defines @ [ "SNAKEHEAD_NO_INTERRUPT_CHECKS" ] } else project in
   (* GCC builds the header form only: --cc gcc chooses it *)
   let modules = modules && Toolchain.modules_supported t in
@@ -894,7 +949,7 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
      whether an object is LLVM bitcode for ThinLTO), the form and the project's options *)
   Toolchain.vm_flags := [];   (* (known once the program is loaded) *)
   if loadable <> None || project.load_native = Some true then Loadable.check t ~modules;
-  let object_opts = [ "toolchain " ^ t.name ^ " " ^ compiler; "debug " ^ string_of_bool t.debug; "checks " ^ string_of_bool t.checks; "int " ^ (if !Syntax.Int_mode.bigint then "big" else string_of_int !Syntax.Int_mode.bits); "racy " ^ string_of_bool !Syntax.Threads.racy;
+  let object_opts = [ "toolchain " ^ t.name ^ " " ^ compiler; "debug " ^ String.concat "," (Toolchain.debug_info t); "checks " ^ string_of_bool t.checks; "int " ^ (if !Syntax.Int_mode.bigint then "big" else string_of_int !Syntax.Int_mode.bits); "racy " ^ string_of_bool !Syntax.Threads.racy;
                "hash_seed " ^ (match !Toolchain.hash_seed with Some n -> string_of_int n | None -> "none");
                "profile " ^ Toolchain.profile_name t.profile ^ " lto " ^ string_of_bool (Toolchain.lto t)
                ^ " lld " ^ Option.value t.lld ~default:"-" ^ " " ^ String.concat " " (Toolchain.opt_flags t @ Toolchain.cpu_key t);
@@ -909,14 +964,16 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
     | _ -> t.profile <> Toolchain.Dev && (match t.kind with Emscripten _ -> false | Clang _ | Gcc _ | Msvc _ -> true) in
   (* the whole build's: these, and what only the link and the generated C++ depend on *)
   let opts = object_opts @
-             [ "load_native " ^ (match project.load_native with None -> "-" | Some b -> string_of_bool b);
+             [ (* (a setting of --config is in no file that is looked at) *)
+               "config " ^ String.concat " " (List.map fst !Semantic.Project.config);
+               "load_native " ^ (match project.load_native with None -> "-" | Some b -> string_of_bool b);
                "host_threads " ^ string_of_bool !Semantic.Relations.host_threads;
                "host_keeps " ^ string_of_bool (Semantic.Project.host_keeps project);
                "host_enters " ^ string_of_bool (Semantic.Project.enters project);
                "libs " ^ Native.mode_name libs;
                "libraries " ^ String.concat " " project.libraries;
                "link " ^ Toolchain.link_flags_key t ~libraries:project.libraries ~undefined:[];
-               "dynamic " ^ Semantic.Project.dynamic_key project.dynamic;
+               "dialects " ^ Semantic.Project.dialects_key project.dialects;
                "snakeheadpath " ^ Option.value (Sys.getenv_opt "SNAKEHEADPATH") ~default:"";
                "assert_ranges " ^ string_of_bool !Syntax.Int_mode.assert_ranges;
                "eager_free " ^ string_of_bool !Syntax.Int_mode.eager_free;
@@ -944,6 +1001,11 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
       match previous_inputs inputs_file with
       | Some (files, dirs, old_opts, text) -> not keyed && old_opts = opts && Sys.file_exists exe && inputs_text ~files ~dirs ~opts = text
       | None -> false) in
+  (* the warnings of the program, which are given again where nothing has changed *)
+  let warnings_file = Filename.concat dir (prog_name ^ ".warnings") in
+  let unchanged = unchanged && Sys.file_exists warnings_file in
+  if unchanged then
+    List.iter (fun t -> if t <> "" then Syntax.Diag.print_text t) (String.split_on_char '\000' (Syntax.Parse.read_file warnings_file));
   let functions = ref [] in
   let facts = ref [] in
   (* the modules that ask for their __file__, for lay_data when the front end does not run *)
@@ -953,6 +1015,7 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
   let exe = if unchanged then exe
   else begin
     if Sys.file_exists inputs_file then Sys.remove inputs_file;
+    Syntax.Diag.said_texts := [];
     (* a dev build splits them in every toolchain, generic classes' too: MSVC's /Od /Ob1 inlines
        a member defined in its class and writes no inline-frame record for it, so an error in it
        was reported at the line of its call (COMPILER.md "Build profiles") *)
@@ -964,13 +1027,15 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
     Semantic.Value_classes.enabled := true;
     Lowering.By_type.enabled := by_type;
     Semantic.Escape.through_closures := by_type;
-    let g = Fun.protect ~finally:(fun () -> Syntax.Threads.whole := false; Semantic.Value_classes.enabled := false; Lowering.By_type.enabled := false; Semantic.Escape.through_closures := false) @@ fun () -> (if share then generate_shared ~explain ~file else fun make -> make ()) @@ fun () -> generate ~loadable:(loadable <> None) ~project ~modules ~header_hosts:(Toolchain.runtime_global t) ~split_members:(Toolchain.methods_apart t) file in
+    Lowering.Decls.bodies_in_headers := t.profile <> Toolchain.Dev;
+    let g = Fun.protect ~finally:(fun () -> Lowering.Decls.bodies_in_headers := true; Syntax.Threads.whole := false; Semantic.Value_classes.enabled := false; Lowering.By_type.enabled := false; Semantic.Escape.through_closures := false) @@ fun () -> (if share then generate_shared ~explain ~file else fun make -> make ()) @@ fun () -> generate ~loadable:(loadable <> None) ~project ~modules ~header_hosts:(Toolchain.runtime_global t) ~split_members:(Toolchain.methods_apart t) file in
     if explain then List.iter print_endline (Semantic.Value_classes.lines ());
     let loads = !Semantic.Front.loads && loadable = None in
     if loads || loadable <> None then check_loads t ~modules;
     if project.load_native = Some true && loadable = None && not loads then
-      failwith "load_native=True in snakehead.build is of a program that loads modules (importlib.import_module)";
+      failwith "native = true in [load] of snakehead.toml is of a program that loads modules (importlib.import_module)";
     if loadable = None then Option.iter (write_if_changed (Filename.concat dir (prog_name ^ ".exports"))) (Given_out.text ());
+    let vm_flags = if !vm_library <> None then Std_library.flags @ [ "-I" ^ Filename.concat runtime "vm" ] else vm_flags in
     Toolchain.vm_flags := (if loads || loadable <> None then vm_flags else []);
     (* what the program and a compiled module that it loads must have the same of (of the flags without those that the module has beside) *)
     (* (the runner of the program's tests loads its own files alone) *)
@@ -982,7 +1047,7 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
       | None -> g
       | Some name ->
         Toolchain.vm_flags := vm_flags @ Loadable.flags;
-        { g with main_cpp = Some (Loadable.entry ~name ~key:native_key ~root:g.root_name ~sources:(Hashtbl.fold (fun _ (_, file, path) all ->
+        { g with register_cpp = None; main_cpp = Some (match !vm_library with Some unit -> unit g.root_name | None -> Loadable.entry ~name ~key:native_key ~root:g.root_name ~sources:(Hashtbl.fold (fun _ (_, file, path) all ->
             if Semantic.Front.in_loaded path then (file, Syntax.Parse.read_file path) :: all else all) Semantic.Log_calls.places [])) } in
     if !Syntax.Threads.on then begin
       (match t.kind with
@@ -994,6 +1059,10 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
     end;
     Toolchain.write_file places_file (String.concat "\n" !Syntax.Place.named);
     let module_files, main_cpp, register_cpp, _, _ = Syntax.Timing.phase "write" (fun () -> write_generated ~summaries:true ~prune:true dir g) in
+    let large = is_large t (List.map snd module_files) in
+    let shared = large || (t.small && t.profile = Toolchain.Release) in
+    let project = if shared then { project with defines = project.defines @ [ "SNAKEHEAD_SHARED_CELLS" ] } else project in
+    let object_opts = if shared then "shared_cells" :: object_opts else object_opts in
     (* the keys and what is up to date: --timings's "plan" *)
     let plan_start = Syntax.Timing.now () in
     (* the C libraries of the standard modules the program imports (Native) *)
@@ -1027,6 +1096,7 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
     (* the compiles, as jobs (Jobs: run in parallel, printed in this order); a module interface's
        BMI is provided as [bmi_name], which the units importing it wait for *)
     let jobs_rev = ref [] in
+    let whole_pch = ref None in   (* (the program's own headers, precompiled: program_pch) *)
     (* [shared]: the object's directory in the shared cache (std_cache_root), which holds [src]'s
        C++ and the headers it includes: taken from there, or put there *)
     let compile ~key ?(interface = false) ?(generated = true) ?(engine = false) ?cflags ?bmi_name ?pch ?shared ~waits src obj =
@@ -1058,8 +1128,8 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
             prune_cache (Filename.dirname d)
           | _ -> () in
         let steps = Toolchain.compile_steps t ~include_dir ~extra_includes ~defines:project.defines ~deps:(obj ^ ".d") ~bmi:dir ?pch ?cflags ~interface ~modules ~generated ~engine src obj in
-        let waits = if modules then waits else (if Option.is_some pch then [ pch_name ] else []) in
-        jobs_rev := List.rev_append (unit_jobs ~label:("compile " ^ Filename.basename src) ?bmi_name:(if modules then bmi_name else None)
+        let waits = if modules || Option.is_none pch then waits else pch_name :: waits in
+        jobs_rev := List.rev_append (unit_jobs ~label:("compile " ^ Filename.basename src) ~weight:(file_size src) ?bmi_name:(if modules then bmi_name else None)
                                        ~waits ~on_success:(fun () ->
                                            write_deps ~apart:(Option.to_list shared) t obj; mark_built obj key; publish ();
                                            if has_bmi then Toolchain.write_file_atomic (bmi_key_file ~dir src) (bmi_stamp obj key)) steps) !jobs_rev
@@ -1180,8 +1250,8 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
               let engine = Semantic.Stdmods.is_engine name in
               compile ~engine ~key:(key (Summary.digest (List.assoc name g.impls) :: Printf.sprintf "engine %b" engine :: deps_of (owner :: imported)))
                 ~waits:((runtime_bmi :: host_bmis) @ List.map module_bmi (owner :: imported)) file (o (name ^ "-impl"))) module_files
-      else
-        List.filter_map (fun (name, file) ->
+      else begin
+        let units = List.filter_map (fun (name, file) ->
             if not (Filename.check_suffix file ".cpp") then None
             else
               let h, c = List.find_map (fun (n, h, c) -> if n = name then Option.map (fun c -> (h, c)) (List.assoc_opt (Filename.basename file) c) else None) g.headers |> Option.get in
@@ -1208,7 +1278,45 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
                 | _ -> None in
               (* (an object that other programs link has no debug information in this build's precompiled header) *)
               let pch = if shared <> None && Toolchain.pch_object t "" <> None then None else pch in
-              Some (compile ?shared ~engine ~key:(key (Summary.digest h :: Summary.digest c :: Printf.sprintf "engine %b" engine :: deps_of (closure name))) ?pch ~waits:[] file (o (Filename.remove_extension (Filename.basename file))))) module_files in
+              Some (name, file, engine, key (Summary.digest h :: Summary.digest c :: Printf.sprintf "engine %b" engine :: deps_of (closure name)), pch, shared)) module_files in
+        let obj_of_file file = o (Filename.remove_extension (Filename.basename file)) in
+        (* the program's headers precompiled, where the units to compile read enough of them. Not one that includes a host's
+           header, itself or by a module it imports: its macros would be seen by units of modules that do not import it *)
+        let sizes = Hashtbl.create 64 and has_host = Hashtbl.create 64 in
+        let generated = Hashtbl.create 64 in
+        List.iter (fun (n, _, _) -> Hashtbl.replace generated (n ^ ".hpp") ()) g.headers;
+        List.iter (fun (n, h, _) ->
+            Hashtbl.replace sizes n (String.length h);
+            let of_host l = match String.split_on_char '"' l with
+              | [ inc; file; _ ] when String.trim inc = "#include" -> not (Hashtbl.mem generated file || String.starts_with ~prefix:"snakehead/" file)
+              | _ -> false in
+            if List.exists of_host (String.split_on_char '\n' h) then Hashtbl.replace has_host n ()) g.headers;
+        let size n = Option.value (Hashtbl.find_opt sizes n) ~default:0 in
+        let precompiled n = Hashtbl.mem sizes n && not (List.exists (Hashtbl.mem has_host) (n :: closure n)) in
+        let theirs (name, file, engine, key, pch, shared) =
+          Option.is_some pch && shared = None && not engine
+          && not (let obj = obj_of_file file in up_to_date obj key && deps_current obj) && Hashtbl.mem sizes name in
+        let read = List.fold_left (fun n ((name, _, _, _, _, _) as u) ->
+            if theirs u then List.fold_left (fun n m -> if precompiled m then n + size m else n) n (List.sort_uniq compare (name :: closure name)) else n) 0 units in
+        if read >= program_pch_from then begin
+          let listed = Hashtbl.create 64 and headers = ref [] in
+          let rec list n = if not (Hashtbl.mem listed n) then begin
+              Hashtbl.replace listed n ();
+              List.iter list (Option.value (List.assoc_opt n g.imports) ~default:[]);
+              match List.find_opt (fun (m, _, _) -> m = n) g.headers with
+              | Some (_, h, _) when precompiled n -> headers := (n, h) :: !headers
+              | _ -> ()
+            end in
+          List.iter (fun (n, _, _) -> list n) g.headers;
+          match program_pch t ~runtime ~defines:project.defines ~dir ~program:g.program ~base:pch ~base_made:(pch_jobs <> []) ~read ~headers:(List.rev !headers) with
+          | Some (p, jobs) -> whole_pch := Some p; jobs_rev := List.rev_append jobs !jobs_rev
+          | None -> ()
+        end;
+        List.map (fun ((_, file, engine, key, pch, shared) as u) ->
+            let whole = if theirs u then !whole_pch else None in
+            let pch = if whole <> None then whole else pch and waits = if whole <> None then [ program_pch_name ] else [] in
+            compile ?shared ~engine ~key ?pch ~waits file (obj_of_file file)) units
+      end in
     let host_others = List.map (fun src -> compile ~key:(key [ src ]) ~generated:false ~waits:all_bmis src (obj_of src)) others in
     (* snakehead.ffi: the C translation unit of each generated module the program imports
        (Semantic.Ffi.c_unit), compiled as C with set_source's include directories and the
@@ -1281,6 +1389,8 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
        C library's calls reach through this; it does not start in a browser (docs/design/files.md) *)
     let logs_to_file = lazy (List.exists (fun (n, t) -> n <> Semantic.Log_calls.log_module && contains t (Semantic.Log_calls.log_module ^ "::File"))
         (g.cppms @ g.impls @ List.concat_map (fun (n, h, c) -> (n, h) :: List.map (fun (_, c) -> (n, c)) c) g.headers)) in
+    (* (the VM's own library takes the C++ library's functions from the VM, which may have it linked in: on such a machine there may be none) *)
+    let libraries = libraries @ (if !vm_library <> None && loadable <> None then [ "-nostdlib++"; "-static-libgcc" ] else []) in
     let libraries = libraries @ (if !Semantic.Ffi.web && (Semantic.Ffi.std_files () <> [] || Lazy.force logs_to_file) then [ "-sNODERAWFS=1" ] else []) in
     (* the looked-up functions, pulled from a static archive of the project's libraries when one
        defines them (Toolchain.link ~undefined) *)
@@ -1347,7 +1457,8 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
          @ List.concat_map (fun o -> List.map fst (dep_files o)) !all_objs
          @ Option.to_list !Semantic.Infer.record_used) in
     let dirs = List.sort_uniq compare (Semantic.Front.search_dirs ~project file @ List.map Filename.dirname module_files) in
-    if not !Syntax.Diag.warned then Toolchain.write_file inputs_file (inputs_text ~files ~dirs ~opts);
+    Toolchain.write_file warnings_file (String.concat "\000" (List.rev !Syntax.Diag.said_texts));
+    Toolchain.write_file inputs_file (inputs_text ~files ~dirs ~opts);
     Syntax.Timing.since "record" record_start;
     functions := g.functions;
     facts := g.facts;

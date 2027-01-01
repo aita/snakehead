@@ -92,8 +92,7 @@ void noted()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (py::shadow::ErasedWide) held,
-            (Any) e_item_1);
+    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (py::shadow::ErasedWide) held);
 
     ::snk::_dyn_vars::snk_h_init();  SNK_CHECK(0);
 
@@ -114,7 +113,7 @@ void snk_h_top()
     {
         auto&& held = list<Any>{tmp_1, tmp_2, tmp_3, tmp_4};  SNK_KEEP(held);
 
-        for (Any e_item_1 : held) {  SNK_KEEP(e_item_1); SNK_GC();
+        for (Any e_item_1 : held) {  SNK_GC_WITH(e_item_1);
             dyn_exception_order::e = e_item_1;  SNK_POLL(27);
 
 

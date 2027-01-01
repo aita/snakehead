@@ -53,19 +53,19 @@ f 152 169 29 attr
 183 62 print(early(0), early(3))
 187 63 print(find({"a": 1, "b": 5}, "b"), find({}, "a"))
 193 64 print(attr(None), attr(mk(4)), attr(P(1)))
-201 65 print([z.v for x in range(5) if (z := mk(x)) is not None])
-214 66 print({x: y for x in range(5) if (y := x * x) % 2 == 0})
-227 67 lx = Lexer("abcdab")
-229 68 print(lx.all(), lx.load(4), lx.load(5))
-235 69 r = g.v if (g := mk(3)) is not None else 0
-237 70 print(r)
-238 71 total, sq = 0, 0
-240 72 for i in range(3):
-244 73 total += (sq := i * i) + sq
-248 74 print(total, sq if total else 0)
-252 75 print(max(xs := [3, 1, 2]), xs, len(s := "abc"), s)
-256 76 text = "a,b;c"
-258 77 print([p for part in text.split(";") if len(p := part.strip()) > 1])
-f 173 269 61 main
-272 80 main()
-f 273 277 1 <module>
+200 65 print([z.v for x in range(5) if (z := mk(x)) is not None])
+213 66 print({x: y for x in range(5) if (y := x * x) % 2 == 0})
+226 67 lx = Lexer("abcdab")
+228 68 print(lx.all(), lx.load(4), lx.load(5))
+234 69 r = g.v if (g := mk(3)) is not None else 0
+236 70 print(r)
+237 71 total, sq = 0, 0
+239 72 for i in range(3):
+243 73 total += (sq := i * i) + sq
+247 74 print(total, sq if total else 0)
+251 75 print(max(xs := [3, 1, 2]), xs, len(s := "abc"), s)
+255 76 text = "a,b;c"
+257 77 print([p for part in text.split(";") if len(p := part.strip()) > 1])
+f 173 268 61 main
+271 80 main()
+f 272 276 1 <module>

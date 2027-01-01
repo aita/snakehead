@@ -53,8 +53,7 @@ void snk_h_top()
                     (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,
                     (::snk::_dyn_collections::deque*) deque_1, (Any) tmp_10, (Any) tmp_11,
                     (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16,
-                    (Any) tmp_17, (Any) tmp_18, (Any) tmp_19, (py::shadow::ErasedWide) held,
-                    (Any) values_item_1);
+                    (Any) tmp_17, (Any) tmp_18, (Any) tmp_19, (py::shadow::ErasedWide) held);
     ::snk::_dyn_collections::snk_h_init();
 
     // L14: for values in ["abc", b"abc", [1, 2, 3], (1, 2, 3), {1: 1, 2: 2, 3: 3}, {1, 2, 3},
@@ -112,7 +111,7 @@ void snk_h_top()
                 tmp_18,
                 tmp_19, py::box(str("ab")), py::box(Int(5)), Any()};  SNK_KEEP(held); SNK_GC();
 
-        for (Any values_item_1 : held) {  SNK_KEEP(values_item_1); SNK_GC();
+        for (Any values_item_1 : held) {  SNK_GC_WITH(values_item_1);
             dynamic_unpack_texts::values = values_item_1;  SNK_POLL(14);
 
 

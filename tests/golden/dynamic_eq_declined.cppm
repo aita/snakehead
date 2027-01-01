@@ -25,7 +25,6 @@ export namespace snk::dynamic_eq_declined {
 struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
     static constexpr bool snk_eq_declines_ = true;  
             // (snakehead::py_eq: a __eq__ may return NotImplemented)
     static constexpr bool snk_reflects_eq_ = true;  
@@ -34,7 +33,7 @@ struct A : Object {
     // L4: def __eq__(self, other):
     virtual bool eq_(Any other);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L9: class B(A):
@@ -52,7 +51,6 @@ struct B : A {
 struct C : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
     static constexpr bool snk_eq_declines_ = true;  
             // (snakehead::py_eq: a __eq__ may return NotImplemented)
     static constexpr bool snk_reflects_eq_ = true;  
@@ -64,7 +62,7 @@ struct C : Object {
     // L20: def __ne__(self, other):
     SNK_SMALL bool ne_(Any other);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L25: class D(C):

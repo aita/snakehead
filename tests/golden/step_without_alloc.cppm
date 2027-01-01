@@ -46,7 +46,7 @@ struct Quiet : Object {
 struct Op : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     static constexpr bool snk_reflects_eq_ = true;  
             // (snakehead::py_eq: CPython's reflected operand)
 
@@ -54,7 +54,7 @@ struct Op : Object {
     str format_(str);
 
     // L27: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L30: def go(self) -> int:
     virtual Int go();
@@ -228,11 +228,11 @@ struct Failed : Exception {
 struct Base : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int k{};
+    std::int64_t k{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L120: def __init__(self, k: int) -> None:
-    SNK_SMALL void init_(Int k);
+    SNK_SMALL void init_(std::int64_t k);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -243,7 +243,7 @@ struct Derived : Base {
     static const py::Descriptor descriptor;
 
     // L126: def __init__(self, k: int) -> None:
-    SNK_SMALL void init_(Int k);
+    SNK_SMALL void init_(std::int64_t k);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -262,7 +262,7 @@ struct Below : Between {
     static const py::Descriptor descriptor;
 
     // L135: def __init__(self, k: int) -> None:
-    SNK_SMALL void init_(Int k);
+    SNK_SMALL void init_(std::int64_t k);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -273,7 +273,7 @@ struct PostBelow : Post {
     static const py::Descriptor descriptor;
 
     // L143: def __init__(self, k: int) -> None:
-    SNK_SMALL void init_(Int k);
+    SNK_SMALL void init_(std::int64_t k);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -282,10 +282,10 @@ struct PostBelow : Post {
 struct Operators : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int k{};
+    std::int64_t k{};
 
     // L148: def __init__(self, k: int, o: Op, p: Op) -> None:
-    void init_(Int k, Op* o, Op* p);
+    void init_(std::int64_t k, Op* o, Op* p);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -294,10 +294,10 @@ struct Operators : Object {
 struct Calls : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int k{};
+    std::int64_t k{};
 
     // L163: def __init__(self, k: int, o: Op) -> None:
-    SNK_SMALL void init_(Int k, Op* o);
+    SNK_SMALL void init_(std::int64_t k, Op* o);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -306,10 +306,10 @@ struct Calls : Object {
 struct Withs : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int k{};
+    std::int64_t k{};
 
     // L173: def __init__(self, k: int, e: Enters) -> None:
-    void init_(Int k, Enters* e);
+    void init_(std::int64_t k, Enters* e);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -318,10 +318,10 @@ struct Withs : Object {
 struct Runtime : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int k{};
+    std::int64_t k{};
 
     // L180: def __init__(self, k: int, o: Op, os: list[Op], ns: list[int]) -> None:
-    void init_(Int k, Op* o, list<Op*> os, list<Int> ns);
+    void init_(std::int64_t k, Op* o, list<Op*> os, list<Int> ns);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -333,7 +333,7 @@ struct Makes : Object {
     Int k{};
 
     // L187: def __init__(self, k: int) -> None:
-    void init_(Int k);
+    void init_(std::int64_t k);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -342,10 +342,10 @@ struct Makes : Object {
 struct Control : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int k{};
+    std::int64_t k{};
 
     // L198: def __init__(self, k: int, o: Op) -> None:
-    void init_(Int k, Op* o);
+    void init_(std::int64_t k, Op* o);
 
     void trace_fields(py::Tracer& t) const;
 };

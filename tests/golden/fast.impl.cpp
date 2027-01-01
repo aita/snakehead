@@ -7,6 +7,7 @@
 // A module of the program's own, there when it is imported in a try.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module fast;

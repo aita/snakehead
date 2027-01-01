@@ -24,14 +24,14 @@ using py::Int, py::ValueError, py::list, py::str;
 constexpr const char* snk_file_ = "loop_else_assigned.py";
 
 // L5: def index(xs: list[int], u: int) -> int:
-Int index(list<Int> xs, Int u)
+std::int64_t index(list<Int> xs, std::int64_t u)
 {
-    SNK_DEF("index", 5, Int);
+    SNK_DEF("index", 5, std::int64_t);
 
     bool broke6_4 = false;
     std::int64_t at;
     for (std::int64_t i = 0; i < py::len(xs).value(); i++) {  SNK_POLL(6);
-        if (u < xs.unchecked(i)) {
+        if (py::small(u) < xs.unchecked(i)) {
             at = i;
             broke6_4 = true;
             break;
@@ -40,7 +40,7 @@ Int index(list<Int> xs, Int u)
     if (!broke6_4) {
         at = py::len(xs).value();
     }
-    return py::small(at);
+    return at;
 }
 
 // L15: def first(xs: list[str], prefix: str) -> str:
@@ -64,21 +64,21 @@ str first(list<str> xs, str prefix)
 }
 
 // L24: def nested(rows: list[list[int]], n: int) -> str:
-str nested(list<list<Int>> rows, Int n)
+str nested(list<list<Int>> rows, std::int64_t n)
 {
     SNK_DEF("nested", 24, str);
 
     bool broke25_4 = false;
-    str found;  SNK_ROOTS(rows, n, found, (list<Int>) row, (py::shadow::ErasedWide) held, (Int) v);
-    for (list<Int> row : rows) {  SNK_KEEP(row); SNK_GC_POLL(25);
+    str found;  SNK_ROOTS(rows, (list<Int>) row);
+    for (list<Int> row : rows) {  SNK_KEEP(row); SNK_GC_WITH(found); SNK_POLL(25);
         bool broke26_8 = false;
         {
-            auto&& held = row;  SNK_KEEP(held);
-            for (Int v : held) {  SNK_KEEP(v); SNK_POLL(26);
-                if (v == n) {  SNK_GC();
+            auto held = row;
+            for (Int v : held) {  SNK_POLL(26);
+                if (v == py::small(n)) {  SNK_GC_WITH(found, held);
                     // L28: found = f"in {row}"
                     str value_1 = py::format("in ", row);  SNK_CHECK(28);
-                    found = value_1;  SNK_KEEP(found);
+                    found = value_1;
                     broke26_8 = true;
                     break;
                 }
@@ -167,9 +167,8 @@ void main()
     for (std::int64_t u = 0; u < 7; ) {  SNK_GC_WITH(comp); SNK_POLL(69);
         const std::int64_t u_end_1 = py::range_block_end(u, 7, 1);
         for (; u < u_end_1; u++) {  SNK_GC_WITH(comp);
-            Int index_1 = loop_else_assigned::index(list<Int>{1, 3, 5}, py::small(u));
-                    SNK_CHECK(69);
-            comp.append(index_1);
+            std::int64_t index_1 = loop_else_assigned::index(list<Int>{1, 3, 5}, u);  SNK_CHECK(69);
+            comp.append(py::small(index_1));
         }
     }
             SNK_ROOTS((str) nested_1, (str) nested_2, (std::pair<Int, Int>) halves_1,

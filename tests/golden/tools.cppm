@@ -7,6 +7,7 @@
 // `from tools import *` binds what __all__ lists: helper is public, but not listed.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module tools;
@@ -28,7 +29,7 @@ inline constexpr const char* snk_file_ = "tools.py";
 
 namespace snk::tools {
 
-Int helper(Int n);
+std::int64_t helper(std::int64_t n);
 
 }  // namespace snk::tools
 
@@ -38,25 +39,25 @@ export namespace snk::tools {
 struct Counter : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L18: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L21: def bump(self) -> int:
-    SNK_SMALL Int bump();
+    SNK_SMALL std::int64_t bump();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L5: def double(n: int) -> int:
-inline SNK_SMALL Int double_(Int n)
+inline SNK_SMALL std::int64_t double_(std::int64_t n)
 {
     return n * 2;
 }
 
 // L9: def triple(n: int) -> int:
-inline SNK_SMALL Int triple(Int n)
+inline SNK_SMALL std::int64_t triple(std::int64_t n)
 {
     return n * 3;
 }
@@ -66,7 +67,7 @@ inline SNK_SMALL Int triple(Int n)
 namespace snk::tools {
 
 // L13: def helper(n: int) -> int:
-SNK_SMALL Int helper(Int n);
+SNK_SMALL std::int64_t helper(std::int64_t n);
 
 }  // namespace snk::tools
 

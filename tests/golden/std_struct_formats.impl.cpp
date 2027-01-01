@@ -53,7 +53,7 @@ void main()
     // L21: data = struct.pack("<4sii", b"PWAD", 3, -12)
     std::int64_t part_struct_value3 = -12;
             SNK_ROOTS((bytearray) part_struct_out, (bytes) data, (bytes) part_struct_buffer,
-                    (Int) part_struct_at, (py::shadow::ErasedWide) held, (Int) attribute_value_12,
+                    (Int) part_struct_at, (py::shadow::ErasedWide) held,
                     (bytes) part_struct_buffer_2, (Int) part_struct_at_3,
                     (py::shadow::ErasedWide) held_2, (bytearray) buf,
                     (bytearray) part_struct_buffer_3, (std::pair<Int, Int>) item33_8,
@@ -106,10 +106,9 @@ void main()
         SNK_REQUIRE(py::field_set_ok(attribute_of_12, &::snk::struct_::Struct::fields_set_, 0,
                 "size"), 25);
         attribute_value_12 = py::get_field(attribute_of_12, &::snk::struct_::Struct::size,
-                &::snk::struct_::Struct::fields_set_, 0, "size");  SNK_KEEP(attribute_value_12);
+                &::snk::struct_::Struct::fields_set_, 0, "size");
     } else {
         attribute_value_12 = ::snk::struct_::snk_h_class_StructZd_size;
-                SNK_KEEP(attribute_value_12);
     }
     py::print(part_struct_struct_3, attribute_value_12, std_struct_formats::HEADER->format);
             SNK_CHECK_GC(25);

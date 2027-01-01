@@ -42,7 +42,7 @@ str as_int(str s)
 }
 
 // L12: def as_base(s: str, base: int) -> str:
-str as_base(str s, Int base)
+str as_base(str s, std::int64_t base)
 {
     SNK_DEF("as_base", 12, str);
 
@@ -139,8 +139,8 @@ void main()
                 12288,
             };
             return py::of_rows<list<Int>>(snk_rows_);
-        }();  SNK_ROOTS((py::shadow::ErasedWide) held, (Int) code); SNK_KEEP(held);
-        for (Int code : held) {  SNK_KEEP(code); SNK_GC_POLL(35);
+        }();  SNK_ROOTS((py::shadow::ErasedWide) held); SNK_KEEP(held);
+        for (Int code : held) {  SNK_GC_WITH(code); SNK_POLL(35);
             // L37: show(chr(code))
             str tmp_1 = py::chr(code);  SNK_CHECK(37);
             number_space::show(tmp_1);  SNK_CHECK(37);

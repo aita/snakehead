@@ -405,10 +405,7 @@ Int negative_start(list<Int> xs)
     for (std::int64_t i = -1; i < py::len(xs).value(); ) {  SNK_GC_WITH(xs, total); SNK_POLL(194);
         const std::int64_t i_end_1 = py::range_block_end(i, py::len(xs).value(), 1);
         for (; i < i_end_1; i++) {  SNK_GC_WITH(xs, total);
-            // L195: total = total * 10 + xs[i]
-            Int item_1{};
-            SNK_REQUIRE(xs.item(i, item_1), 195);
-            py::replace(total, py::own::add<1>(total * 10, item_1));
+            py::replace(total, py::own::add<1>(total * 10, xs[i]));
         }
     }
     return total;
@@ -487,12 +484,7 @@ Int wide_step(list<Int> xs)
 // L232: def first(xs: list[int]) -> int:
 SNK_SMALL Int first(list<Int> xs)
 {
-    SNK_DEF_LEAF("first", 232, Int);
-
-    // L233: return xs[0] + xs[len(xs) - 1]
-    Int item_1{};
-    SNK_REQUIRE(xs.item(0, item_1), 233);
-    return item_1 + xs.unchecked(py::len(xs).value() - 1);
+    return xs.unchecked(0) + xs.unchecked(py::len(xs).value() - 1);
 }
 
 // L236: def main() -> None:

@@ -1,36 +1,38 @@
 snakehead-sourcemap 1
 file traceback.cppm ../../stdlib/traceback.py
-96 78 class FrameSummary:
+96 90 class FrameSummary:
 file traceback.impl.cpp ../../stdlib/traceback.py
-70 92 def __init__(self, filename: str, lineno: int | None, name: str, *, line: str | None = None) -> None:
-74 104 self.filename = filename
-75 105 self.lineno = lineno
-76 106 self.name = name
-77 109 text: str | None = None
-78 110 if line is not None:
-80 111 text = line.split("\n", 1)[0].strip()
-82 112 elif lineno is not None:
-83 113 text = ""
-85 114 self.line = text
-91 116 def __eq__(self, other: object) -> bool:
-93 121 return self.filename == other.filename and self.lineno == other.lineno and self.name == other.name
-98 123 def __repr__(self) -> str:
-104 124 return f"<FrameSummary file {self.filename}, line {self.lineno} in {self.name}>"
+70 104 def __init__(self, filename: str, lineno: int | None, name: str, *, line: str | None = None) -> None:
+74 116 self.filename = filename
+75 117 self.lineno = lineno
+76 118 self.name = name
+77 121 text: str | None = None
+78 122 if line is not None:
+80 123 text = line.split("\n", 1)[0].strip()
+82 124 elif lineno is not None:
+83 125 text = ""
+85 126 self.line = text
+91 128 def __eq__(self, other: object) -> bool:
+93 133 return self.filename == other.filename and self.lineno == other.lineno and self.name == other.name
+98 135 def __repr__(self) -> str:
+104 136 return f"<FrameSummary file {self.filename}, line {self.lineno} in {self.name}>"
 115 49 def _tb_name(tb: TracebackType, /) -> str:
 122 55 def _tb_filename(tb: TracebackType, /) -> str:
 129 61 def _tb_source(tb: TracebackType, /) -> str:
-151 127 def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
-155 143 frames: list[FrameSummary] = []
-158 144 while tb is not None:
-161 145 frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb), line=_tb_source(tb)))
-168 146 tb = tb.tb_next
-170 147 if limit is not None:
-171 148 frames = frames[:limit] if limit >= 0 else frames[limit:]
-174 149 return frames
+151 139 def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
+155 155 frames: list[FrameSummary] = []
+158 156 while tb is not None:
+161 157 frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb), line=_tb_source(tb)))
+168 158 tb = tb.tb_next
+170 159 if limit is not None:
+171 160 frames = frames[:limit] if limit >= 0 else frames[limit:]
+174 161 return frames
 178 45 _RECURSIVE_CUTOFF = 3
-182 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
-184 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
-190 45 _RECURSIVE_CUTOFF = 3
+182 259 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
+184 260 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
+187 264 _GROUP_WIDTH = 15
+188 265 _GROUP_DEPTH = 10
+193 45 _RECURSIVE_CUTOFF = 3
 file exception_branches.cppm exception_branches.py
 34 8 class Own(Exception):
 42 12 class Below(Own):
@@ -80,464 +82,436 @@ l 233 234
 253 369 yield -2
 c 214 264 359 gives
 299 35 def handled() -> str:
-304 36 e = sys.exception()
-306 37 return "nothing" if e is None else f"{type(e).__name__} {e} {e.__context__!r}"
-f 300 318 35 handled
-321 40 def key(d: dict[int, int], k: int) -> int:
-325 41 t = 0
-326 42 for i in range(4):
-327 43 try:
-330 44 t += d[k + i] * 10
-334 45 t += d[i]
-l 329 337
-l 338 339
-342 49 t += 1000
-l 340 343
-344 43 try:
-345 47 t -= 1
-348 50 return t
-f 322 349 40 key
-352 53 def names(d: dict[str, str], k: str) -> str:
-357 54 try:
-360 55 return d[k]
-l 359 363
-l 364 365
-366 54 try:
-367 57 return "no " + k
-369 54 try:
-f 353 370 53 names
-373 60 def pairs(d: dict[tuple[int, str], float], a: int, b: str) -> float:
-378 61 try:
-381 62 return d[a, b]
-l 380 384
-l 385 386
-387 61 try:
-388 64 return -1.0
-390 61 try:
-f 374 391 60 pairs
-394 67 def count(words: list[str]) -> dict[str, int]:
-398 68 out: dict[str, int] = {}
-399 69 for w in words:
-400 70 try:
-402 71 out[w] += 1
-l 402 403
-l 404 405
-406 70 try:
-407 73 out[w] = 1
-410 74 return out
-f 395 411 67 count
-414 77 def nested(d: dict[int, dict[str, int]], k: int, s: str) -> int:
-420 78 try:
-423 79 d[k][s] *= 3
-l 422 428
-l 429 430
-431 78 try:
-432 81 return -1
-434 78 try:
-437 82 return d[k][s]
-f 415 442 77 nested
-445 85 def item(xs: list[int], i: int) -> int:
-450 86 try:
-453 87 return xs[i]
-l 452 457
-l 458 459
-460 86 try:
-461 89 return -100
-463 86 try:
-f 446 464 85 item
-467 92 def store(xs: list[int], i: int) -> int:
-473 93 try:
-476 94 xs[i] += 5
-480 95 xs[i + 1] = 7
-l 475 481
-l 482 483
-484 93 try:
-485 97 return -1
-487 93 try:
-489 98 return sum(xs)
-f 468 490 92 store
-493 101 def letters(s: str, i: int) -> str:
-498 102 try:
-501 103 return s[i] + s[i + 1]
-l 500 509
-l 510 511
-512 102 try:
-513 105 return "none"
-515 102 try:
-f 494 516 101 letters
-519 108 def octets(b: bytes, i: int) -> int:
-524 109 try:
-527 110 return b[i] - b[i - 1]
-l 526 535
-l 536 537
-538 109 try:
-539 112 return -1
-541 109 try:
-f 520 542 108 octets
-545 115 def many(t: tuple[int, ...], i: int) -> int:
-550 116 try:
-553 117 return t[i]
-l 552 557
-l 558 559
-560 116 try:
-561 119 return -1
-563 116 try:
-f 546 564 115 many
-567 122 def far(xs: list[int], i: int) -> str:
-572 123 try:
-575 124 xs[i << 70]
-579 125 return "there"
-l 574 580
-l 581 582
-583 123 try:
-584 127 return "far"
-586 123 try:
-f 568 587 122 far
-590 130 def share(a: int, b: int) -> int:
-595 131 try:
-598 132 return a // b + a % b
-l 597 605
-l 606 607
-608 131 try:
-609 134 return -1
-611 131 try:
-f 591 612 130 share
-615 137 def part(a: float, b: float) -> float:
-620 138 try:
-623 139 return a / b
-l 622 627
-l 628 629
-630 138 try:
-631 141 return -1.0
-633 138 try:
-f 616 634 137 part
-637 144 def raised(n: int) -> int:
-641 145 t = 0
-666 146 for i in range(n):
-678 147 try:
-683 148 if i % 5 == 0:
-685 149 raise ValueError("five")
-688 150 if i % 5 == 1:
-690 151 raise Below
-693 152 if i % 5 == 2:
-695 153 raise Own(i, "two")
-698 154 for j in range(9):
-699 155 if j == i:
-701 156 raise KeyError(j)
-705 157 t += 100
-l 683 706
-l 707 708
-l 709 710
-l 711 712
-l 713 714
-715 147 try:
-716 159 t += 1
-718 147 try:
-719 161 t += 2
-720 162 continue
-722 147 try:
-723 164 t += 4
-725 147 try:
-726 166 t += 8
-727 167 if t > 90:
-728 168 break
-731 169 t += 1000
-736 147 try:
-741 148 if i % 5 == 0:
-743 149 raise ValueError("five")
-746 150 if i % 5 == 1:
-748 151 raise Below
-751 152 if i % 5 == 2:
-753 153 raise Own(i, "two")
-756 154 for j in range(9):
-757 155 if j == i:
-759 156 raise KeyError(j)
-763 157 t += 100
-l 741 764
-l 765 766
-l 767 768
-l 769 770
-l 771 772
-773 147 try:
-774 159 t += 1
-776 147 try:
-777 161 t += 2
-778 162 continue
-780 147 try:
-781 164 t += 4
-783 147 try:
-784 166 t += 8
-785 167 if t > 90:
-786 168 break
-789 169 t += 1000
-792 170 return t
-f 638 793 144 raised
-796 173 def order(d: dict[int, int], k: int) -> int:
-801 174 try:
-804 175 return say(1) + d[k] + say(2)
-l 803 809
-l 810 811
-812 174 try:
-813 177 return -1
-815 174 try:
-f 797 816 173 order
-819 180 def say(n: int) -> int:
-823 181 print("say", n)
-824 182 return n
-f 820 825 180 say
-828 185 def constructed(i: int) -> str:
-833 186 try:
-836 187 if i == 0:
-838 188 raise Made(say(i))
-843 189 raise ValueError(say(i))
-l 836 845
-l 846 847
-l 848 849
-850 186 try:
-851 191 return "made"
-853 186 try:
-854 193 return "value"
-856 186 try:
-f 829 857 185 constructed
-860 196 def digits(n: int) -> str:
-865 197 try:
-868 198 raise KeyError(f"{n}")
-l 867 870
-l 871 872
-873 202 return "too long"
-l 873 874
-875 197 try:
-876 200 return "key"
-878 197 try:
-f 861 879 196 digits
-882 205 def of_errno() -> str:
-887 206 try:
-890 207 raise OSError(2, "none")
-l 889 891
-892 209 return "file"
-l 892 893
-l 894 895
-896 206 try:
-897 211 return "os"
-899 206 try:
-f 883 900 205 of_errno
-903 214 def first_clause(d: dict[int, int], xs: list[int]) -> str:
-908 215 try:
-911 216 return str(d[9] + xs[9])
-l 910 918
-l 919 920
-921 220 return "key"
-l 921 922
-923 215 try:
-924 218 return "lookup"
-926 215 try:
-f 904 927 214 first_clause
-930 223 def keyed(d: dict[Key, int], n: int) -> int:
-935 224 try:
-937 225 return d[Key(n)]
-l 936 940
-941 227 return -n
-l 941 942
-943 224 try:
-f 931 944 223 keyed
-947 231 def seen(d: dict[int, int]) -> None:
-951 232 try:
-953 233 d[5]
-l 952 955
-957 235 print("seen", handled())
-l 956 959
-960 236 try:
-962 237 raise Own("own")
-l 961 963
-964 239 try:
-966 240 d[6]
-l 965 968
-970 242 print("inner", handled())
-l 969 972
-973 243 try:
-976 244 d[7]
-l 975 978
-l 979 980
-981 243 try:
-984 247 print("outer", handled())
-l 964 986
-988 248 print(handled())
-f 948 990 231 seen
-993 251 def context(d: dict[int, int]) -> None:
-998 252 try:
-999 253 try:
-1001 254 d[8]
-l 1000 1003
-1005 256 raise Own("from the clause")
-l 1004 1006
-l 999 1007
-1009 258 print(repr(e), repr(e.__context__), e.__suppress_context__)
-l 1008 1014
-1015 259 try:
-1016 260 try:
-1018 261 d[8]
-l 1017 1020
-1022 263 [1][len(d)]
-l 1021 1024
-l 1016 1025
-1027 265 print(repr(e), repr(e.__context__))
-l 1026 1031
-1032 266 try:
-1033 267 try:
-1035 268 raise Own("again")
-l 1034 1036
-1038 270 raise
-l 1037 1039
-l 1033 1040
-1042 272 print(repr(e), [f.name for f in traceback.extract_tb(e.__traceback__)])
-l 1041 1052
-f 994 1053 251 context
-1056 276 def held(d: dict[int, int]) -> None:
-1060 277 kept = Own("kept")
-1062 278 for _ in range(2):
-1063 279 try:
-1066 280 raise kept
-l 1065 1067
-l 1068 1069
-1070 279 try:
-1075 283 print([f.name for f in traceback.extract_tb(kept.__traceback__)], repr(kept.__context__))
-1086 284 other = ValueError("other")
-1088 285 try:
-1090 286 d[9]
-l 1089 1092
-1093 288 try:
-1094 289 throws(other)
-l 1094 1095
-l 1096 1096
-l 1093 1097
-1100 292 print([f.name for f in traceback.extract_tb(other.__traceback__)], repr(other.__context__))
-f 1057 1111 276 held
-1114 295 def throws(e: ValueError) -> None:
-1119 296 raise e
-f 1115 1120 295 throws
-1123 299 def last(d: dict[int, int], k: int) -> int:
-1129 300 t = 0
-1130 301 try:
-1132 302 t += d[k]
-l 1131 1135
-1136 304 t -= 1
-1137 305 return t
-l 1136 1139
-1140 307 t += 10
-1142 308 print("finally", t, handled())
-l 1140 1144
-1145 301 try:
-1147 309 return t
-f 1124 1148 299 last
-1151 312 def inner_finally(d: dict[int, int], k: int) -> int:
-1155 313 t = 0
-1156 314 try:
-1157 315 try:
-1159 316 t += d[k]
-l 1158 1162
-1164 318 print("on the way", handled())
-1166 319 t += 10
-l 1163 1167
-l 1157 1168
-1169 321 t += 100
-l 1169 1170
-1171 322 return t
-f 1152 1172 312 inner_finally
-1175 333 def managed(d: dict[int, int], k: int) -> int:
-1182 334 try:
-1183 335 with Manager():
-1187 336 return d[k]
-l 1185 1191
-1193 335 with Manager():
-l 1183 1196
-1197 338 return -1
-l 1197 1198
-1199 334 try:
-f 1176 1200 333 managed
-1203 349 def looped(d: dict[int, int]) -> int:
-1207 350 t = 0
-1208 351 try:
-1210 352 for i in steps(5):
-1215 353 t += d[i]
-l 1213 1220
-l 1221 1222
-l 1209 1223
-1224 355 t += 100
-l 1224 1225
-1226 356 return t
-f 1204 1227 349 looped
-1230 372 def comprehended(d: dict[int, int], ks: list[int]) -> int:
-1235 373 try:
-1238 374 return sum([d[k] for k in ks])
-l 1237 1245
-l 1246 1247
-1248 373 try:
-1249 376 return -1
-1251 373 try:
-f 1231 1252 372 comprehended
-1255 379 def either(d: dict[int, int], k: int) -> int:
-1260 380 try:
-1263 381 return 1 if k == 0 or d[k] > 2 and d[k + 1] > 0 else 2
-l 1262 1276
-l 1277 1278
-1279 380 try:
-1280 383 return 3
-1282 380 try:
-f 1256 1283 379 either
-1285 389 def add() -> None:
-1289 391 try:
-1292 392 t += d[k]
-l 1291 1295
-l 1296 1297
-1298 391 try:
-1299 394 t -= 1
-f 1286 1301 389 add
-1304 386 def closure(d: dict[int, int], k: int) -> int:
-1310 387 t = 0
-1312 389 def add() -> None:
-1314 396 add()
-1315 397 add()
-1316 398 return t
-f 1305 1317 386 closure
-1320 401 def below(d: dict[int, int], k: int) -> int:
-1325 402 try:
-1328 403 return key(d, k) + d[k] + deep(d, k)
-l 1327 1333
-l 1334 1335
-1336 402 try:
-1337 405 return -7
-1339 402 try:
-f 1321 1340 401 below
-1343 408 def deep(d: dict[int, int], k: int) -> int:
-1348 409 return d[k + 1]
-f 1344 1351 408 deep
-1354 412 def tail(d: dict[int, int], k: int) -> None:
-1359 413 try:
-1362 414 print("got", d[k])
-1365 415 return
-l 1361 1366
-l 1367 1369
-1370 413 try:
-1374 418 print("missing", k)
-f 1355 1375 412 tail
-1378 421 def main() -> None:
-1382 422 d = {1: 2, 2: 3, 3: 4}
-1391 423 for k in range(-1, 6):
-1396 424 print(k, key(d, k), order(d, k), below(d, k), either(d, k), closure(d, k), last(d, k), inner_finally(d, k), managed(d, k))
-1412 425 tail(d, k)
-1417 426 print(names({"a": "b"}, "a"), names({"a": "b"}, "é"), pairs({(1, "x"): 2.5}, 1, "x"), pairs({(1, "x"): 2.5}, 1, "y"))
-1430 427 print(count("a b a c b a".split()), nested({1: {"a": 2}}, 1, "a"), nested({1: {"a": 2}}, 1, "b"), nested({1: {"a": 2}}, 2, "a"))
-1441 428 for i in range(-5, 5):
-1447 429 print(i, item([1, 2, 3], i), store([1, 2, 3], i), letters("héé", i), octets(b"abc", i), many((4, 5, 6), i), far([1], i), share(7, i), part(1.0, i))
-1468 430 print(raised(4), raised(20), [constructed(i) for i in range(2)], digits(12), digits(10**5000), of_errno())
-1552 431 print(first_clause(d, []), keyed({Key(1): 5}, 1), keyed({Key(1): 5}, 2), keyed({Key(1): 5}, 3))
-1562 432 seen(d)
-1563 433 context(d)
-1564 434 held(d)
-1566 435 print(looped(d), list(gives(d)), comprehended(d, [1, 2]), comprehended(d, [1, 9]))
-f 1379 1580 421 main
-1583 4 import traceback
-1589 438 for _ in range(3):
-1596 439 main()
-f 1584 1599 1 <module>
-1603 4 import traceback
+303 36 e = sys.exception()
+305 37 return "nothing" if e is None else f"{type(e).__name__} {e} {e.__context__!r}"
+f 300 317 35 handled
+320 40 def key(d: dict[int, int], k: int) -> int:
+324 41 t = 0
+325 42 for i in range(4):
+326 43 try:
+329 44 t += d[k + i] * 10
+333 45 t += d[i]
+l 328 336
+l 337 338
+341 49 t += 1000
+l 339 342
+343 43 try:
+344 47 t -= 1
+347 50 return t
+f 321 348 40 key
+351 53 def names(d: dict[str, str], k: str) -> str:
+356 54 try:
+359 55 return d[k]
+l 358 362
+l 363 364
+365 54 try:
+366 57 return "no " + k
+368 54 try:
+f 352 369 53 names
+372 60 def pairs(d: dict[tuple[int, str], float], a: int, b: str) -> float:
+377 61 try:
+380 62 return d[a, b]
+l 379 383
+l 384 385
+386 61 try:
+387 64 return -1.0
+389 61 try:
+f 373 390 60 pairs
+393 67 def count(words: list[str]) -> dict[str, int]:
+397 68 out: dict[str, int] = {}
+398 69 for w in words:
+399 70 try:
+401 71 out[w] += 1
+l 401 402
+l 403 404
+405 70 try:
+406 73 out[w] = 1
+409 74 return out
+f 394 410 67 count
+413 77 def nested(d: dict[int, dict[str, int]], k: int, s: str) -> int:
+419 78 try:
+422 79 d[k][s] *= 3
+l 421 427
+l 428 429
+430 78 try:
+431 81 return -1
+433 78 try:
+436 82 return d[k][s]
+f 414 441 77 nested
+444 85 def item(xs: list[int], i: int) -> int:
+449 86 try:
+452 87 return xs[i]
+l 451 456
+l 457 458
+459 86 try:
+460 89 return -100
+462 86 try:
+f 445 463 85 item
+466 92 def store(xs: list[int], i: int) -> int:
+472 93 try:
+475 94 xs[i] += 5
+479 95 xs[i + 1] = 7
+l 474 480
+l 481 482
+483 93 try:
+484 97 return -1
+486 93 try:
+488 98 return sum(xs)
+f 467 489 92 store
+492 101 def letters(s: str, i: int) -> str:
+497 102 try:
+500 103 return s[i] + s[i + 1]
+l 499 508
+l 509 510
+511 102 try:
+512 105 return "none"
+514 102 try:
+f 493 515 101 letters
+518 108 def octets(b: bytes, i: int) -> int:
+523 109 try:
+526 110 return b[i] - b[i - 1]
+l 525 534
+l 535 536
+537 109 try:
+538 112 return -1
+540 109 try:
+f 519 541 108 octets
+544 115 def many(t: tuple[int, ...], i: int) -> int:
+549 116 try:
+552 117 return t[i]
+l 551 556
+l 557 558
+559 116 try:
+560 119 return -1
+562 116 try:
+f 545 563 115 many
+566 122 def far(xs: list[int], i: int) -> str:
+571 123 try:
+574 124 xs[i << 70]
+578 125 return "there"
+l 573 579
+l 580 581
+582 123 try:
+583 127 return "far"
+585 123 try:
+f 567 586 122 far
+589 130 def share(a: int, b: int) -> int:
+594 131 try:
+597 132 return a // b + a % b
+l 596 604
+l 605 606
+607 131 try:
+608 134 return -1
+610 131 try:
+f 590 611 130 share
+614 137 def part(a: float, b: float) -> float:
+619 138 try:
+622 139 return a / b
+l 621 626
+l 627 628
+629 138 try:
+630 141 return -1.0
+632 138 try:
+f 615 633 137 part
+636 144 def raised(n: int) -> int:
+640 145 t = 0
+641 146 for i in range(n):
+642 147 try:
+647 148 if i % 5 == 0:
+649 149 raise ValueError("five")
+652 150 if i % 5 == 1:
+654 151 raise Below
+657 152 if i % 5 == 2:
+659 153 raise Own(i, "two")
+662 154 for j in range(9):
+663 155 if j == i:
+665 156 raise KeyError(j)
+669 157 t += 100
+l 647 670
+l 671 672
+l 673 674
+l 675 676
+l 677 678
+679 147 try:
+680 159 t += 1
+682 147 try:
+683 161 t += 2
+684 162 continue
+686 147 try:
+687 164 t += 4
+689 147 try:
+690 166 t += 8
+691 167 if t > 90:
+692 168 break
+695 169 t += 1000
+697 170 return t
+f 637 698 144 raised
+701 173 def order(d: dict[int, int], k: int) -> int:
+706 174 try:
+709 175 return say(1) + d[k] + say(2)
+l 708 715
+l 716 717
+718 174 try:
+719 177 return -1
+721 174 try:
+f 702 722 173 order
+725 180 def say(n: int) -> int:
+729 181 print("say", n)
+730 182 return n
+f 726 731 180 say
+734 185 def constructed(i: int) -> str:
+739 186 try:
+742 187 if i == 0:
+744 188 raise Made(say(i))
+749 189 raise ValueError(say(i))
+l 742 751
+l 752 753
+l 754 755
+756 186 try:
+757 191 return "made"
+759 186 try:
+760 193 return "value"
+762 186 try:
+f 735 763 185 constructed
+766 196 def digits(n: int) -> str:
+771 197 try:
+774 198 raise KeyError(f"{n}")
+l 773 776
+l 777 778
+779 202 return "too long"
+l 779 780
+781 197 try:
+782 200 return "key"
+784 197 try:
+f 767 785 196 digits
+788 205 def of_errno() -> str:
+793 206 try:
+796 207 raise OSError(2, "none")
+l 795 797
+798 209 return "file"
+l 798 799
+l 800 801
+802 206 try:
+803 211 return "os"
+805 206 try:
+f 789 806 205 of_errno
+809 214 def first_clause(d: dict[int, int], xs: list[int]) -> str:
+814 215 try:
+817 216 return str(d[9] + xs[9])
+l 816 824
+l 825 826
+827 220 return "key"
+l 827 828
+829 215 try:
+830 218 return "lookup"
+832 215 try:
+f 810 833 214 first_clause
+836 223 def keyed(d: dict[Key, int], n: int) -> int:
+841 224 try:
+843 225 return d[Key(n)]
+l 842 846
+847 227 return -n
+l 847 848
+849 224 try:
+f 837 850 223 keyed
+853 231 def seen(d: dict[int, int]) -> None:
+857 232 try:
+859 233 d[5]
+l 858 861
+863 235 print("seen", handled())
+l 862 865
+866 236 try:
+868 237 raise Own("own")
+l 867 869
+870 239 try:
+872 240 d[6]
+l 871 874
+876 242 print("inner", handled())
+l 875 878
+879 243 try:
+882 244 d[7]
+l 881 884
+l 885 886
+887 243 try:
+890 247 print("outer", handled())
+l 870 892
+894 248 print(handled())
+f 854 896 231 seen
+899 251 def context(d: dict[int, int]) -> None:
+904 252 try:
+905 253 try:
+907 254 d[8]
+l 906 909
+911 256 raise Own("from the clause")
+l 910 912
+l 905 913
+915 258 print(repr(e), repr(e.__context__), e.__suppress_context__)
+l 914 920
+921 259 try:
+922 260 try:
+924 261 d[8]
+l 923 926
+928 263 [1][len(d)]
+l 927 930
+l 922 931
+933 265 print(repr(e), repr(e.__context__))
+l 932 937
+938 266 try:
+939 267 try:
+941 268 raise Own("again")
+l 940 942
+944 270 raise
+l 943 945
+l 939 946
+948 272 print(repr(e), [f.name for f in traceback.extract_tb(e.__traceback__)])
+l 947 958
+f 900 959 251 context
+962 276 def held(d: dict[int, int]) -> None:
+966 277 kept = Own("kept")
+968 278 for _ in range(2):
+969 279 try:
+972 280 raise kept
+l 971 973
+l 974 975
+976 279 try:
+981 283 print([f.name for f in traceback.extract_tb(kept.__traceback__)], repr(kept.__context__))
+992 284 other = ValueError("other")
+994 285 try:
+996 286 d[9]
+l 995 998
+999 288 try:
+1000 289 throws(other)
+l 1000 1001
+l 1002 1002
+l 999 1003
+1006 292 print([f.name for f in traceback.extract_tb(other.__traceback__)], repr(other.__context__))
+f 963 1017 276 held
+1020 295 def throws(e: ValueError) -> None:
+1025 296 raise e
+f 1021 1026 295 throws
+1029 299 def last(d: dict[int, int], k: int) -> int:
+1035 300 t = 0
+1036 301 try:
+1038 302 t += d[k]
+l 1037 1041
+1042 304 t -= 1
+1043 305 return t
+l 1042 1045
+1046 307 t += 10
+1048 308 print("finally", t, handled())
+l 1046 1050
+1051 301 try:
+1053 309 return t
+f 1030 1054 299 last
+1057 312 def inner_finally(d: dict[int, int], k: int) -> int:
+1061 313 t = 0
+1062 314 try:
+1063 315 try:
+1065 316 t += d[k]
+l 1064 1068
+1070 318 print("on the way", handled())
+1072 319 t += 10
+l 1069 1073
+l 1063 1074
+1075 321 t += 100
+l 1075 1076
+1077 322 return t
+f 1058 1078 312 inner_finally
+1081 333 def managed(d: dict[int, int], k: int) -> int:
+1088 334 try:
+1089 335 with Manager():
+1093 336 return d[k]
+l 1091 1097
+1099 335 with Manager():
+l 1089 1102
+1103 338 return -1
+l 1103 1104
+1105 334 try:
+f 1082 1106 333 managed
+1109 349 def looped(d: dict[int, int]) -> int:
+1113 350 t = 0
+1114 351 try:
+1116 352 for i in steps(5):
+1121 353 t += d[i]
+l 1119 1126
+l 1127 1128
+l 1115 1129
+1130 355 t += 100
+l 1130 1131
+1132 356 return t
+f 1110 1133 349 looped
+1136 372 def comprehended(d: dict[int, int], ks: list[int]) -> int:
+1141 373 try:
+1144 374 return sum([d[k] for k in ks])
+l 1143 1151
+l 1152 1153
+1154 373 try:
+1155 376 return -1
+1157 373 try:
+f 1137 1158 372 comprehended
+1161 379 def either(d: dict[int, int], k: int) -> int:
+1166 380 try:
+1169 381 return 1 if k == 0 or d[k] > 2 and d[k + 1] > 0 else 2
+l 1168 1182
+l 1183 1184
+1185 380 try:
+1186 383 return 3
+1188 380 try:
+f 1162 1189 379 either
+1191 389 def add() -> None:
+1195 391 try:
+1198 392 t += d[k]
+l 1197 1201
+l 1202 1203
+1204 391 try:
+1205 394 t -= 1
+f 1192 1207 389 add
+1210 386 def closure(d: dict[int, int], k: int) -> int:
+1216 387 t = 0
+1218 389 def add() -> None:
+1220 396 add()
+1221 397 add()
+1222 398 return t
+f 1211 1223 386 closure
+1226 401 def below(d: dict[int, int], k: int) -> int:
+1231 402 try:
+1234 403 return key(d, k) + d[k] + deep(d, k)
+l 1233 1239
+l 1240 1241
+1242 402 try:
+1243 405 return -7
+1245 402 try:
+f 1227 1246 401 below
+1249 408 def deep(d: dict[int, int], k: int) -> int:
+1254 409 return d[k + 1]
+f 1250 1257 408 deep
+1260 412 def tail(d: dict[int, int], k: int) -> None:
+1265 413 try:
+1268 414 print("got", d[k])
+1271 415 return
+l 1267 1272
+l 1273 1275
+1276 413 try:
+1280 418 print("missing", k)
+f 1261 1281 412 tail
+1284 421 def main() -> None:
+1288 422 d = {1: 2, 2: 3, 3: 4}
+1296 423 for k in range(-1, 6):
+1301 424 print(k, key(d, k), order(d, k), below(d, k), either(d, k), closure(d, k), last(d, k), inner_finally(d, k), managed(d, k))
+1312 425 tail(d, k)
+1317 426 print(names({"a": "b"}, "a"), names({"a": "b"}, "é"), pairs({(1, "x"): 2.5}, 1, "x"), pairs({(1, "x"): 2.5}, 1, "y"))
+1330 427 print(count("a b a c b a".split()), nested({1: {"a": 2}}, 1, "a"), nested({1: {"a": 2}}, 1, "b"), nested({1: {"a": 2}}, 2, "a"))
+1341 428 for i in range(-5, 5):
+1347 429 print(i, item([1, 2, 3], i), store([1, 2, 3], i), letters("héé", i), octets(b"abc", i), many((4, 5, 6), i), far([1], i), share(7, i), part(1.0, i))
+1366 430 print(raised(4), raised(20), [constructed(i) for i in range(2)], digits(12), digits(10**5000), of_errno())
+1450 431 print(first_clause(d, []), keyed({Key(1): 5}, 1), keyed({Key(1): 5}, 2), keyed({Key(1): 5}, 3))
+1460 432 seen(d)
+1461 433 context(d)
+1462 434 held(d)
+1464 435 print(looped(d), list(gives(d)), comprehended(d, [1, 2]), comprehended(d, [1, 9]))
+f 1285 1478 421 main
+1481 4 import traceback
+1487 438 for _ in range(3):
+1494 439 main()
+f 1482 1497 1 <module>
+1501 4 import traceback

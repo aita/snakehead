@@ -24,7 +24,7 @@ using py::Int, py::dict, py::fn, py::list, py::str;
 constexpr const char* snk_file_ = "assignment_expr_comprehensions.py";
 
 // L6: def f(x: int) -> int:
-SNK_SMALL Int f(Int x)
+SNK_SMALL std::int64_t f(std::int64_t x)
 {
     return x * x;
 }
@@ -53,22 +53,23 @@ void main()
     list<Int> comp = list<Int>::to_fill();
     for (std::int64_t x = 0; x < 6; ) {  SNK_GC_WITH(y, k, j, t, ln, comp); SNK_POLL(12);
         const std::int64_t x_end_1 = py::range_block_end(x, 6, 1);
-        for (; x < x_end_1; x++) {  SNK_GC_WITH(y, k, j, t, ln, comp);
-            y = assignment_expr_comprehensions::f(py::small(x));
+        for (; x < x_end_1; x++) {
+            y = py::small(assignment_expr_comprehensions::f(x));
             if (static_cast<std::int64_t>(y.low_bits() & 1ULL) == 0) {
+                        SNK_GC_WITH(y, k, j, t, ln, comp);
                 comp.append(y);
             }
         }
     }
-            SNK_ROOTS(k, j, t, ln, (Int) total, (Int) last, (Int) n);
+            SNK_ROOTS(k, j, t, ln, (Int) last, (Int) n);
     py::print(comp, y);  SNK_CHECK_GC(12);
-    Int total = 0;  SNK_KEEP(total);
+    Int total = 0;
     // L14: print([total := total + v for v in [1, 2, 3]], total)
     list<Int> comp_2 = list<Int>::to_fill();
     {
         auto held = list<Int>{1, 2, 3};
-        for (Int v : held) {  SNK_GC_WITH(comp_2, held, v); SNK_POLL(14);
-            total = total + v;  SNK_KEEP(total);
+        for (Int v : held) {  SNK_GC_WITH(total, comp_2, held, v); SNK_POLL(14);
+            total = total + v;
             comp_2.append(total);
         }
     }

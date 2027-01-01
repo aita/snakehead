@@ -211,6 +211,8 @@ struct DescFlags {
     // == of its objects is `is`: neither the class nor one above it has an __eq__ or an __ne__, written,
     // generated or stored by the program
     static constexpr std::uint16_t identity_eq = 1 << 6;
+    // a value that is made again at each read, so that two objects may be one to `is` (C.m of dynamic code)
+    static constexpr std::uint16_t read_again = 1 << 7;
 };
 
 // Every heap object derives from Object: the collector's header (its type: snakehead::gc::Object), in
@@ -639,6 +641,13 @@ SNAKEHEAD_COLD BaseException* make_plain_exception(const GcType* type);
     && !defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_GC_STORE_ENTRY)
 #define SNAKEHEAD_MAKE_IN_PLACE 1
 namespace detail {
+// In a large program (SNAKEHEAD_SHARED_CELLS: Build.shares_cells) what is the same for every type is out of line (core.cpp):
+// written out at each place that makes an object it is 200 bytes, and was a quarter of the code. A small one has
+// it inline, which is some 3% faster.
+// A cell for an object of `bytes` bytes, whose type its maker writes: what it holds is not zeroed.
+SNAKEHEAD_NOINLINE void* cell_in_place(std::size_t bytes, const GcType* type);
+// A zeroed cell with its type written `offset` bytes into it, known to the collector (typed_cell and adopt).
+SNAKEHEAD_NOINLINE void* object_cell(std::size_t bytes, const GcType* type, std::size_t offset);
 template <class T>
 concept made_plainly = requires { requires T::made_plainly; };
 template <class T>
@@ -650,6 +659,22 @@ SNAKEHEAD_INLINE T* write_first_values(void* p)
     snakehead::gc::replace_type(o->type, &T::gc_type);
     return o;
 }
+// A cell of `bytes` for an object of the runtime's that the caller builds at once, whole, with its type: null where
+// it takes the long way (a large one, a full page, a mark or a sweep under way).
+SNAKEHEAD_INLINE void* cell_in_place(std::size_t bytes)
+{
+    snakehead::gc::Heap& heap = snakehead::gc::current_heap();
+    if (bytes > snakehead::gc::small_max || snakehead::gc::detail::collecting(heap.state)) [[unlikely]]
+        return nullptr;
+    return snakehead::gc::detail::take_cell(heap, bytes);
+}
+#if defined(SNAKEHEAD_SHARED_CELLS)
+template <class T>
+SNAKEHEAD_INLINE T* make_in_place()
+{
+    return write_first_values<T>(cell_in_place(sizeof(T), &T::gc_type));
+}
+#else
 template <class T>
 SNAKEHEAD_NOINLINE T* make_aside(snakehead::gc::Heap& heap)
 {
@@ -668,16 +693,7 @@ T* make_in_place()
         return make_aside<T>(heap);
     return write_first_values<T>(p);
 }
-// A cell of `bytes` for an object of the runtime's that the caller builds at once, whole, with its type: null where
-// it takes the long way (a large one, a full page, a mark or a sweep under way).
-SNAKEHEAD_INLINE void* cell_in_place(std::size_t bytes)
-{
-    snakehead::gc::Heap& heap = snakehead::gc::current_heap();
-    if (bytes > snakehead::gc::small_max || snakehead::gc::detail::collecting(heap.state)) [[unlikely]]
-        return nullptr;
-    void* p = snakehead::gc::detail::take_cell(heap, bytes);
-    return p;
-}
+#endif
 }  // namespace detail
 #endif
 template <class T, class... Args>
@@ -693,7 +709,11 @@ std::conditional_t<detail::has_init<T>, unbuilt<T>, T*> make(Args&&... args)
         return static_cast<T*>(detail::make_plain_exception(&T::gc_type));
 #endif
     snakehead::gc::Heap& heap = snakehead::gc::current_heap();
+#if defined(SNAKEHEAD_MAKE_IN_PLACE) && defined(SNAKEHEAD_SHARED_CELLS)
+    void* p = detail::object_cell(sizeof(T), &T::gc_type, detail::object_offset<T>);
+#else
     void* p = detail::new_cell_for<T>(heap);
+#endif
 #if defined(SNAKEHEAD_GC_STRESS)
     detail::fill_unset(p, sizeof(T));
     detail::typed_cell<T>(p);
@@ -741,7 +761,14 @@ T* make_larger(std::size_t more)
 #endif
     Object* base = detail::typed_cell<T>(p);
     detail::adopt(heap, p, base);
-    T* o = detail::construct_typed<T>(heap, p);
+    T* o;
+#if !defined(SNAKEHEAD_GC_STRESS) && !defined(SNAKEHEAD_POISON_FRAMES)
+    // (the cell is a T made with no arguments as it is: its type, and zeros)
+    if constexpr (requires { requires T::made_of_zeros; })
+        o = reinterpret_cast<T*>(p);
+    else
+#endif
+        o = detail::construct_typed<T>(heap, p);
     if (static_cast<Object*>(o) != base) [[unlikely]]
         object_layout_fatal();
     return o;
@@ -908,19 +935,34 @@ void trace(Tracer& t, const std::pair<A, B>& v);
 // The alternatives that are plain pointers to objects are one case, whichever is held: they are the same bytes, and
 // each a word that is the object's address (not in a class with a vtable, whose header is after it).
 template <class T>
-inline constexpr bool is_word_edge = false;
+inline constexpr bool plain_reference = false;
 template <class T>
     requires std::is_class_v<T>
-inline constexpr bool is_word_edge<T*> = std::is_base_of_v<Object, T> && !std::is_polymorphic_v<T>;
+inline constexpr bool plain_reference<T*> = std::is_base_of_v<Object, T> && !std::is_polymorphic_v<T>;
 template <class... Ts, std::size_t... I>
 void trace_alternatives(Tracer& t, const std::variant<Ts...>& v, std::index_sequence<I...>)
 {
+#if (defined(__GLIBCXX__) || defined(_LIBCPP_VERSION)) && !defined(SNAKEHEAD_GC_MINI) && !defined(SNAKEHEAD_THREADS)
+    // (of a large union, one test of a word's bits)
+    if constexpr (sizeof...(Ts) > 4 && sizeof...(Ts) <= 64) {
+        constexpr std::uint64_t plain = ((plain_reference<Ts> ? std::uint64_t{1} << I : 0) | ...);
+        if (const std::size_t at = v.index(); at < 64 && (plain >> at & 1) != 0) {
+            // (these libraries keep the value at the start)
+            const Object* o;
+            std::memcpy(&o, static_cast<const void*>(&v), sizeof o);
+            t.mark(o);
+            return;
+        }
+        ((!plain_reference<Ts> && v.index() == I ? trace(t, *std::get_if<I>(&v)) : void()), ...);
+        return;
+    }
+#endif
     const std::size_t at = v.index();
     const void* word = nullptr;
-    ((is_word_edge<Ts> && at == I ? void(word = std::get_if<I>(&v)) : void()), ...);
+    ((plain_reference<Ts> && at == I ? void(word = std::get_if<I>(&v)) : void()), ...);
     if (word != nullptr)
         t.edge(*static_cast<Object* const*>(word));
-    ((!is_word_edge<Ts> && at == I ? trace(t, *std::get_if<I>(&v)) : void()), ...);
+    ((!plain_reference<Ts> && at == I ? trace(t, *std::get_if<I>(&v)) : void()), ...);
 }
 template <class... Ts>
 void trace(Tracer& t, const std::variant<Ts...>& v)
@@ -1102,7 +1144,7 @@ public:
 #if defined(SNAKEHEAD_HOST_KEEPS)
         if constexpr (std::is_pointer_v<T>)
             static_assert(!requires { typename std::remove_pointer_t<T>::never_shared_; },
-                          "Handle::share() of an object that the program was built to keep on one thread: say build(host_shares=True) in its snakehead.build");
+                          "Handle::share() of an object that the program was built to keep on one thread: say shares = true in [host] in its snakehead.toml");
 #endif
         if (usable() && !anyones()) {
             detail::begin_sharing();
@@ -1181,7 +1223,7 @@ void add_module_roots(RootTracerFn fn, void* data);
 namespace detail {
 [[noreturn]] void sharing_not_declared();   // core.cpp
 }
-inline void begin_sharing() { detail::sharing_not_declared(); }   // (a program built without build(host_shares=True))
+inline void begin_sharing() { detail::sharing_not_declared(); }   // (a program built without shares = true in [host])
 #else
 inline void begin_sharing()
 {
@@ -1198,6 +1240,17 @@ void add_own_roots(RootTracerFn fn, void* data);
 // mark is under way is shaded, so the mark cannot miss it. Generated code stores through it
 // (`o->name = snakehead::shaded(s)`); member<T> fields and the containers' own stores shade inside.
 namespace detail {
+// A union of many has a test for each: out of line, once for the type.
+template <class T>
+inline constexpr bool long_union = false;
+template <class... Ts>
+inline constexpr bool long_union<std::variant<Ts...>> = sizeof...(Ts) > 4;
+template <class T>
+SNAKEHEAD_COLD void shade(const T& v)
+{
+    Tracer t;
+    trace(t, v);
+}
 // (by value and out of line: a caller keeps no tracer, and no address of the value, in its frame for it)
 template <class T>
 SNAKEHEAD_COLD void shade_value(T v)
@@ -1208,6 +1261,9 @@ SNAKEHEAD_COLD void shade_value(T v)
 template <class T>
 SNAKEHEAD_INLINE const T& only_shaded(const T& v)
 {
+    // (a number or an Enum member refers to nothing: no test, which would also keep a loop from holding its list's items in a register)
+    if constexpr (std::is_arithmetic_v<T> || std::is_enum_v<T>)
+        return v;
     if constexpr (std::is_pointer_v<T> && std::is_object_v<std::remove_pointer_t<T>>) {
         if constexpr (std::is_base_of_v<Object, std::remove_cv_t<std::remove_pointer_t<T>>>)
             snakehead::gc::shade_ref(v);
@@ -1219,11 +1275,15 @@ SNAKEHEAD_INLINE const T& only_shaded(const T& v)
         return v;
     }
     if (snakehead::gc::marking()) [[unlikely]] {
-        Tracer t;
-        if constexpr (std::is_trivially_copy_constructible_v<T> && sizeof(T) <= 64) {
+        if constexpr (long_union<T>) {
+            const T copy = v;   // (the address of v itself would keep it in memory on the way past)
+            shade(copy);
+        } else if constexpr (std::is_trivially_copy_constructible_v<T> && sizeof(T) <= 64) {
+            Tracer t;
             const T copy = v;   // (a value whose address is taken here would be kept in memory on the other way too)
             trace(t, copy);
         } else {
+            Tracer t;
             trace(t, v);
         }
     }
@@ -1417,6 +1477,19 @@ SNAKEHEAD_INLINE const T& stored_global(const T& v)
 // The store of a quick way (compiler/ocaml/src/lower/twin.ml): the value is shaded after it is stored, from its place, so that it is in
 // a register until then. (Nothing is marked between the two.)
 namespace detail {
+// Whether a value may hold a reference: not a number (`int | float`), but a big int
+template <class T>
+SNAKEHEAD_INLINE bool may_refer(const T&) noexcept { return true; }
+SNAKEHEAD_INLINE bool may_refer(const std::variant<double, Int>& v) noexcept
+{
+#if SNAKEHEAD_BIGINT
+    const Int* const n = std::get_if<1>(&v);
+    return n != nullptr && !n->is_small();
+#else
+    (void)v;
+    return false;
+#endif
+}
 template <class T>
 SNAKEHEAD_COLD void shade_place(const T& place)
 {
@@ -1433,9 +1506,16 @@ SNAKEHEAD_INLINE void quick_store(H* holder, Place& place, const T& v)
     (void)holder;
     place = v;
     if constexpr (!std::is_arithmetic_v<T>)
-        if (snakehead::gc::marking()) [[unlikely]]
+        if (snakehead::gc::marking() && detail::may_refer(v)) [[unlikely]]
             detail::shade_place<Place>(place);
 #endif
+}
+
+// ... of an object that a field holds
+template <class T, class H, class Place>
+SNAKEHEAD_INLINE void quick_store(const snakehead::gc::Ref<H>& holder, Place& place, const T& v)
+{
+    quick_store<T>(holder.get(), place, v);
 }
 
 // (the holder read from a field that is a member<H>, which converts to the pointer: match self.x.e, a case of
@@ -2287,9 +2367,15 @@ public:
     {
         if (overlaps(first, last)) {
             const std::vector<T> copy(first, last);
-            assign(copy.data(), copy.data() + copy.size());
-            return;
+            assign_others(copy.data(), copy.data() + copy.size());
         }
+        else
+            assign_others(first, last);
+    }
+    // ... of elements that are not this one's own
+    template <class It>
+    void assign_others(It first, It last)
+    {
         write_size(0);
         reserve_unfilled(static_cast<std::size_t>(std::distance(first, last)));
         publish(first, last);
@@ -2334,6 +2420,25 @@ public:
         write_size(n);
     }
 
+    // n elements v of a list just made with room for them (list<T>::with_room): their place in its own cell is all 0, a block of
+    // their own what its memory was before
+    SNAKEHEAD_INLINE void fill_new(std::size_t n, const T& v)
+    {
+        if constexpr (std::is_trivially_copyable_v<T> && (sizeof(T) == 8 || sizeof(T) == 16)) {
+            std::uint64_t words[sizeof(T) / 8];
+            std::memcpy(words, static_cast<const void*>(&v), sizeof(T));
+            if ((words[0] | words[sizeof(T) / 8 - 1]) == 0) {
+#if !defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_GC_STORE_ENTRY)
+                if (buffer_ != nullptr)
+                    std::memset(static_cast<void*>(data_), 0, n * sizeof(T));
+#endif
+                write_size(n);
+                return;
+            }
+        }
+        assign(n, v);
+    }
+
     // the block, and the elements' pointer into it, which a moving collector's update of
     // buffer_ leaves behind (docs/design/moving_gc.md, 4.2). Called after the elements are
     // traced: a compaction updates the fields before it moves the blocks, so the elements are
@@ -2346,6 +2451,8 @@ public:
             return;
         }
         Object* const before = buffer_;
+        if (before == nullptr)   // (nothing yet, or the elements inside the object: start_inside)
+            return;
         t.edge(buffer_);
         if (buffer_ != before)
             const_cast<HeapVec*>(this)->data_ = reinterpret_cast<T*>(reinterpret_cast<char*>(buffer_) + buffer_header);

@@ -39,11 +39,11 @@ l 138 147
 l 148 154
 f 131 155 43 m
 158 24 for x in (1, E("a"), None, KeyError("k")):
-185 25 for y in (2, None, E("b"), "s"):
-196 26 g(x, y)
-208 50 for y in (2, None, KeyError(1)):
-221 51 h(y)
-224 52 k(y)
-227 53 m(y)
-f 159 231 1 <module>
-235 24 for x in (1, E("a"), None, KeyError("k")):
+184 25 for y in (2, None, E("b"), "s"):
+195 26 g(x, y)
+207 50 for y in (2, None, KeyError(1)):
+220 51 h(y)
+223 52 k(y)
+226 53 m(y)
+f 159 230 1 <module>
+234 24 for x in (1, E("a"), None, KeyError("k")):

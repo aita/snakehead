@@ -372,7 +372,7 @@ Int _set_end(str pat, Int i)
 // last character of a chunk to the first of the next.
 list<str> _chunks(str pat, Int i, Int j)
 {
-    SNK_LIB_FRAME(list<str>);  SNK_ROOTS_IN(py::ctx(), pat, i, j, (list<str>) chunks, (Int) k);
+    SNK_LIB_FRAME(list<str>);  SNK_ROOTS_IN(py::ctx(), pat, i, j, (list<str>) chunks);
 
     if (!pat.slice(i, j).contains("-")) {
         return list<str>{pat.slice(i, j)};
@@ -381,15 +381,15 @@ list<str> _chunks(str pat, Int i, Int j)
     // L242: k = i + 2 if pat[i] == "!" else i + 1
     char32_t code_1{};
     SNK_REQUIRE(pat.code(i, code_1), 242);
-    Int k = code_1 == U'!' ? py::small(i.value() + 2) : py::small(i.value() + 1);  SNK_KEEP(k);
+    Int k = code_1 == U'!' ? py::small(i.value() + 2) : py::small(i.value() + 1);
     while (true) {
-        k = pat.find("-", k, j);  SNK_KEEP(k);
+        k = pat.find("-", k, j);
         if (k < 0) {
             break;
         }
         chunks.append(pat.slice(i, k));
-        i = py::small(k.value() + 1);
-        k = py::small(k.value() + 3);  SNK_KEEP(k);
+        i = py::small(k.value() + 1);  SNK_KEEP(i);
+        k = py::small(k.value() + 3);
     }
     str chunk = pat.slice(i, j);  SNK_DROP(i, j, pat);
     if (py::len(chunk) != 0) {
@@ -401,7 +401,7 @@ list<str> _chunks(str pat, Int i, Int j)
         SNK_REQUIRE(chunks.put(-1, item_1 + "-"), 254);
     }
     for (std::int64_t k_i_1 = py::len(chunks).value() - 1; k_i_1 > 0; k_i_1--) {
-        k = k_i_1;  SNK_KEEP(k);
+        k = k_i_1;
         // L257: if chunks[k - 1][-1] > chunks[k][0]:
         //           chunks[k - 1] = chunks[k - 1][:-1] + chunks[k][1:]
         //           del chunks[k]

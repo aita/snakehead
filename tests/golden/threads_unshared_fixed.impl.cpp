@@ -8,6 +8,7 @@
 // As threads_unshared_more, of a generic class below one instance of a generic class.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -22,16 +23,16 @@ namespace py = snakehead;
 using py::Int, py::Optional, py::fn, py::str;
 
 // L7: def __init__(self, n: int) -> None:
-SNK_SMALL void C::init_(Int n)
+SNK_SMALL void C::init_(std::int64_t n)
 {
-    py::store(this, this->n, py::stored<Int>(this, n));
+    py::store(this->n, n);
     py::store(this, this->next, nullptr);
 }
 
 // L13: def __init__(self, n: int) -> None:
-SNK_SMALL void Free::init_(Int n)
+SNK_SMALL void Free::init_(std::int64_t n)
 {
-    py::store(this, this->n, py::stored<Int>(this, n));
+    py::store(this->n, n);
 }
 
 // L28: def go(b: Base[int]) -> None:

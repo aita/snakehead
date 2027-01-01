@@ -38,7 +38,6 @@ struct Node : Object {
     static const py::Descriptor descriptor;
     str name{};
     list<Any> items = py::unfilled<list<Any>>();
-    Any dyn_attrs_{};
 
     SNK_SMALL void init_(str name);
 
@@ -60,7 +59,6 @@ struct Holder : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     fn<str(Holder*, Node*)> f{};
-    Any dyn_attrs_{};
 
     // L79: def __init__(self):
     SNK_SMALL void init_();

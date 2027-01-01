@@ -1,112 +1,159 @@
 snakehead-sourcemap 1
-file _dyn_coroutines.cppm ../../stdlib/_dyn_coroutines.py
-30 8 class coroutine:
-file _dyn_coroutines.impl.cpp ../../stdlib/_dyn_coroutines.py
-27 9 def __init__(self, gen, name):
-29 10 self._snk_gen = gen
-30 11 self._snk_state = 0   # 0 made, 1 begun, 2 at its end
-31 12 self.__name__ = name
-32 13 self.__qualname__ = name
-36 15 def __repr__(self):
-42 16 return f"<coroutine object {self.__qualname__} at {id(self):#x}>"
-51 18 def __await__(self):
-53 19 return self
-57 21 def __iter__(self):
-62 22 raise TypeError("'coroutine' object is not iterable")
-67 24 def _snk_go(self):
-83 25 if self._snk_state == 2:
-86 26 raise RuntimeError("cannot reuse already awaited coroutine")
-92 28 def send(self, value):
-99 29 self._snk_go()
-102 30 if self._snk_state == 0 and value is not None:
-105 31 raise TypeError("can't send non-None value to a just-started coroutine")
-108 32 self._snk_state = 1
-109 33 try:
-111 34 return self._snk_gen.send(value)
-l 110 116
-118 36 self._snk_state = 2
-120 37 raise
-l 117 121
-122 33 try:
-128 39 def throw(self, value):
-135 40 self._snk_go()
-136 41 self._snk_state = 1
-137 42 try:
-139 43 return self._snk_gen.throw(value)
-l 138 144
-146 45 self._snk_state = 2
-148 46 raise
-l 145 149
-150 42 try:
-156 48 def close(self):
-161 49 self._snk_state = 2
-162 50 self._snk_gen.close()
-168 53 def awaited(x):
-176 54 """What `await x` goes over: a generator."""
-187 55 if type(x) is coroutine:
-194 56 if x._snk_state != 0:
-200 57 if x._snk_state == 2:
-205 58 raise RuntimeError("cannot reuse already awaited coroutine")
-209 59 raise RuntimeError("coroutine is being awaited already")
-212 60 x._snk_state = 2   # (from here on the one that awaits it has it)
-217 61 return x._snk_gen
-221 62 how = getattr(x, "__await__", None)
-223 63 if how is None:
-225 64 raise TypeError(f"'{type(x).__name__}' object can't be awaited")
-230 65 it = how()
-233 66 if not hasattr(it, "__next__"):
-238 67 raise TypeError(f"__await__() returned non-iterator of type '{type(it).__name__}'")
-244 68 return it
-g 279
-280 68 return it
-g 282
-283 68 return it
-g 285
-286 68 return it
-g 288
-289 68 return it
-g 291
-292 68 return it
-g 294
-295 68 return it
-g 297
-298 68 return it
-g 300
-301 68 return it
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
-32 178 def delegate_(it):
+32 164 def delegate_(it):
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-34 181 for value in it:
-36 182 given = yield value
-45 183 if given is not None:
-46 184 it.send(given)  # (CPython's AttributeError)
-68 202 given = yield value
-91 179 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
-101 180 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
-112 181 for value in it:
-121 185 return None
-125 186 given = None
-126 187 thrown = None
-127 188 while True:
-128 189 try:
-129 190 if thrown is not None:
-130 191 if not hasattr(it, "throw"):
-142 192 raise thrown
-152 193 value = it.throw(thrown)
-159 194 elif given is None:
-160 195 value = next(it)
-168 197 value = it.send(given)
+34 167 for value in it:
+36 168 given = yield value
+45 169 if given is not None:
+46 170 it.send(given)  # (CPython's AttributeError)
+68 188 given = yield value
+91 165 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
+101 166 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
+112 167 for value in it:
+121 171 return None
+125 172 given = None
+126 173 thrown = None
+127 174 while True:
+128 175 try:
+129 176 if thrown is not None:
+130 177 if not hasattr(it, "throw"):
+142 178 raise thrown
+152 179 value = it.throw(thrown)
+159 180 elif given is None:
+160 181 value = next(it)
+168 183 value = it.send(given)
 l 129 176
-178 199 return stop.value
+178 185 return stop.value
 l 177 180
-181 189 try:
-185 200 thrown = None
-188 201 try:
-197 204 if hasattr(it, "close"):
-200 205 it.close()
-203 206 raise
-207 201 try:
-211 208 thrown = e
+181 175 try:
+185 186 thrown = None
+188 187 try:
+197 190 if hasattr(it, "close"):
+200 191 it.close()
+203 192 raise
+207 187 try:
+211 194 thrown = e
+file _dyn_coroutines.cppm ../../stdlib/_dyn_coroutines.py
+31 11 class coroutine:
+61 56 class coroutine_wrapper:
+90 201 class async_generator_asend:
+file _dyn_coroutines.impl.cpp ../../stdlib/_dyn_coroutines.py
+29 59 def __init__(self, of):
+31 60 self._snk_of = of
+35 62 def __iter__(self):
+37 63 return self
+41 65 def __next__(self):
+47 66 return self._snk_of.send(None)
+58 68 def send(self, value):
+64 69 return self._snk_of.send(value)
+75 71 def throw(self, value):
+82 72 return self._snk_of.throw(value)
+93 74 def close(self):
+98 75 self._snk_of.close()
+108 204 def __init__(self, gen, name):
+110 205 self._snk_gen = gen
+111 206 self._snk_name = name
+112 207 self._snk_begun = False
+116 209 def __await__(self):
+118 210 return self
+122 212 def __iter__(self):
+124 213 return self
+128 215 def __next__(self):
+133 216 return self.send(None)
+138 218 def send(self, value):
+143 219 self._snk_begun = True
+145 220 return self._snk_gen.send(value)
+156 222 def throw(self, value):
+161 223 self._snk_begun = True
+163 224 return self._snk_gen.throw(value)
+174 226 def close(self):
+179 227 self._snk_gen.close()
+189 12 def __init__(self, gen, name):
+191 13 self._snk_gen = gen
+192 14 self._snk_state = 0   # 0 made, 1 begun, 2 at its end
+193 15 self.__name__ = name
+194 16 self.__qualname__ = name
+198 18 def __repr__(self):
+204 19 return f"<coroutine object {self.__qualname__} at {id(self):#x}>"
+213 21 def __await__(self):
+222 22 return coroutine_wrapper(self)
+226 24 def __iter__(self):
+231 25 raise TypeError("'coroutine' object is not iterable")
+236 27 def _snk_go(self):
+252 28 if self._snk_state == 2:
+255 29 raise RuntimeError("cannot reuse already awaited coroutine")
+261 31 def send(self, value):
+268 32 self._snk_go()
+271 33 if self._snk_state == 0 and value is not None:
+274 34 raise TypeError("can't send non-None value to a just-started coroutine")
+277 35 self._snk_state = 1
+278 36 try:
+280 37 return self._snk_gen.send(value)
+l 279 289
+291 39 self._snk_state = 2
+293 40 raise
+l 290 294
+295 36 try:
+301 42 def throw(self, value):
+308 43 self._snk_go()
+309 44 self._snk_state = 1
+310 45 try:
+312 46 return self._snk_gen.throw(value)
+l 311 321
+323 48 self._snk_state = 2
+325 49 raise
+l 322 326
+327 45 try:
+333 51 def close(self):
+338 52 self._snk_state = 2
+339 53 self._snk_gen.close()
+349 78 def awaited(x):
+361 79 """What `await x` goes over: a generator."""
+372 80 if type(x) is coroutine:
+379 81 if x._snk_state != 0:
+385 82 if x._snk_state == 2:
+390 83 raise RuntimeError("cannot reuse already awaited coroutine")
+394 84 raise RuntimeError("coroutine is being awaited already")
+397 85 x._snk_state = 2   # (from here on the one that awaits it has it)
+402 86 return x._snk_gen
+413 87 if type(x) is async_generator_asend:
+419 88 if x._snk_begun:
+425 89 raise RuntimeError(f"cannot reuse already awaited {x._snk_name}")
+433 90 x._snk_begun = True
+438 91 return x._snk_gen
+444 92 how = getattr(x, "__await__", None)
+446 93 if how is None:
+448 94 raise TypeError(f"'{type(x).__name__}' object can't be awaited")
+453 95 it = how()
+456 96 if not hasattr(it, "__next__"):
+461 97 raise TypeError(f"__await__() returned non-iterator of type '{type(it).__name__}'")
+467 98 return it
+471 0 
+480 104 __slots__ = ("value",)
+484 275 _none = object()
+487 285 def anext(it, default=_none):
+493 0 
+g 557
+g 560
+g 563
+g 566
+g 569
+g 572
+g 575
+g 578
+g 601
+g 604
+g 607
+g 610
+g 613
+g 616
+g 645
+g 648
+g 651
+g 654
+g 657
+g 660
+g 663
 file dynamic_await_known.cppm dynamic_await_known.py
 38 6 class Wait:
 57 15 async def ask(what):
@@ -214,33 +261,33 @@ f 1616 1629 74 thrown
 1661 83 while True:
 1662 84 try:
 1664 85 asked.append(coro.send(value))
-l 1663 1670
-1671 87 return e.value, asked
-l 1671 1673
-1675 89 return type(e).__name__, str(e)
-l 1674 1680
-1681 84 try:
-1683 90 value = answers.pop(0)
-1687 83 while True:
-f 1633 1688 81 drive
-1691 0 
-1705 81 def drive(coro, answers=()):
-1714 93 print(drive(calls()))
-1719 94 print(drive(order([]), ["sent"]))
-1725 95 print(drive(parameter(replaced)))
-g 1731
-1732 95 print(drive(parameter(replaced)))
-1739 96 print(drive(looped()))
-1744 97 print(drive(raises(2)))
-1749 98 c = thrown()
-1752 99 print(c.send(None), c.throw(KeyError("k")))
-1767 100 print(c.close())
-1774 101 c = thrown()
-1777 102 print(c.send(None))
-1783 103 c.close()
-1789 104 kept = plain(1, 2)
-1792 105 print(type(kept).__name__, drive(kept))
-f 1692 1801 1 <module>
-1805 0 
-g 2078
-g 2082
+l 1663 1675
+1676 87 return e.value, asked
+l 1676 1678
+1680 89 return type(e).__name__, str(e)
+l 1679 1685
+1686 84 try:
+1688 90 value = answers.pop(0)
+1692 83 while True:
+f 1633 1693 81 drive
+1696 0 
+1716 81 def drive(coro, answers=()):
+1720 93 print(drive(calls()))
+1725 94 print(drive(order([]), ["sent"]))
+1731 95 print(drive(parameter(replaced)))
+g 1737
+1738 95 print(drive(parameter(replaced)))
+1745 96 print(drive(looped()))
+1750 97 print(drive(raises(2)))
+1755 98 c = thrown()
+1758 99 print(c.send(None), c.throw(KeyError("k")))
+1787 100 print(c.close())
+1803 101 c = thrown()
+1806 102 print(c.send(None))
+1820 103 c.close()
+1834 104 kept = plain(1, 2)
+1837 105 print(type(kept).__name__, drive(kept))
+f 1697 1846 1 <module>
+1850 0 
+g 2123
+g 2127

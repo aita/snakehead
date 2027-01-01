@@ -13,99 +13,99 @@ f 31 36 16 __init__
 39 19 def total(self) -> int:
 43 20 t = 0
 44 21 for y, row in enumerate(self.rows):
-49 22 for x, v in enumerate(row, 1):
-54 23 t += x * y * v
-57 24 return t
-f 40 58 19 total
-73 9 while n > 0:
-74 10 print("yield", n)
-76 11 yield n
-80 12 n -= 1
-c 64 85 8 countdown
-120 29 for v in [1, 2, 3]:
-130 30 yield v
-c 115 143 27 guarded
-158 28 try:
-166 32 print("gen closed")
-167 28 try:
-c 147 176 27 guarded
-212 35 def plus(a: int, b: int) -> int:
-214 36 return a + b
-218 39 def closing() -> None:
-225 41 for p in zip(guarded(), [10, 20]):
-235 42 print(p)
-l 234 237
-l 238 239
-240 43 print("after zip")
-244 44 for q in zip([10, 20], guarded()):
-250 45 print(q)
-l 249 252
-l 253 254
-255 46 print("after zip, reversed")
-257 47 print(list(map(plus, guarded(), [10])))
-l 264 268
-l 269 270
-272 48 print("after map")
-f 219 273 39 closing
-275 54 def bump() -> list[int]:
-279 56 n = 100
-280 57 return [7, 8]
-f 276 281 54 bump
-284 51 def start_cell() -> None:
-290 52 n = 10
-294 54 def bump() -> list[int]:
-299 60 for i, v in enumerate(bump(), n):
-308 61 print(i, v)
-310 60 for i, v in enumerate(bump(), n):
-f 285 311 51 start_cell
-314 64 def main() -> None:
-319 65 names = ["ann", "bob", "cy"]
-320 66 scores = [3.5, 1.0, 2.25, 9.0]
-321 67 for i, name in enumerate(names):
-347 68 print(i, name)
-349 69 for i, name in enumerate(names, start=10):
-356 70 if i == 11:
-357 71 continue
-359 72 print(i, name)
-361 73 for pair in enumerate("ab"):
-367 74 print(pair)
-370 75 for name, score in zip(names, scores):
-387 76 print(name, score)
-390 77 for a, b, c in zip(names, scores, "xyzw"):
-411 78 print(a, b, c)
-414 79 for k, ns in enumerate(zip(names, scores)):
-432 80 print(k, ns[0], ns[1])
-435 81 d = {"x": 1, "y": 2}
-436 82 for i, key in enumerate(d):
-443 83 print(i, key)
-445 84 for i, kv in enumerate(d.items()):
-455 85 print(i, kv)
-458 86 for i, n in enumerate(countdown(3)):
-469 87 print("got", i, n)
-475 90 for n, name in zip(countdown(5), names):
-484 91 print(n, name)
-l 479 486
-l 487 488
-490 92 print([i * s for i, s in enumerate(scores)])
-502 93 print({name: i for i, name in enumerate(names)})
-512 94 print(list(zip(names, scores)))
-530 95 print(list(enumerate(names, 1)))
-539 96 print(dict(zip(names, scores)))
-561 97 print(dict(enumerate(names)))
-571 98 print(sorted(set(zip([2, 1, 2], [0, 0, 0]))))
-590 99 print(sum(a * b for a, b in zip([1, 2, 3], [4, 5, 6])))
-610 100 it = zip(names, scores)
-614 101 print(next(it), next(it))
-620 102 for rest in it:
-622 103 print("rest", rest)
-625 104 e = enumerate(names)
-628 105 print(next(e))
-631 106 print(list(e))
-640 107 print(list(zip(names)))
-653 108 print(Grid().total())
-656 109 pairs = [(1, "a"), (2, "b")]
-658 110 nums, letters = [n for n, _ in pairs], [s for _, s in pairs]
-672 111 print(list(zip(nums, letters, nums)))
-695 112 closing()
-696 113 start_cell()
-f 315 697 64 main
+52 22 for x, v in enumerate(row, 1):
+58 23 t += x * y * v
+62 24 return t
+f 40 63 19 total
+78 9 while n > 0:
+79 10 print("yield", n)
+81 11 yield n
+85 12 n -= 1
+c 69 90 8 countdown
+125 29 for v in [1, 2, 3]:
+135 30 yield v
+c 120 148 27 guarded
+163 28 try:
+171 32 print("gen closed")
+172 28 try:
+c 152 181 27 guarded
+217 35 def plus(a: int, b: int) -> int:
+219 36 return a + b
+223 39 def closing() -> None:
+230 41 for p in zip(guarded(), [10, 20]):
+240 42 print(p)
+l 239 242
+l 243 244
+245 43 print("after zip")
+249 44 for q in zip([10, 20], guarded()):
+255 45 print(q)
+l 254 257
+l 258 259
+260 46 print("after zip, reversed")
+262 47 print(list(map(plus, guarded(), [10])))
+l 269 273
+l 274 275
+277 48 print("after map")
+f 224 278 39 closing
+280 54 def bump() -> list[int]:
+284 56 n = 100
+285 57 return [7, 8]
+f 281 286 54 bump
+289 51 def start_cell() -> None:
+295 52 n = 10
+299 54 def bump() -> list[int]:
+304 60 for i, v in enumerate(bump(), n):
+313 61 print(i, v)
+315 60 for i, v in enumerate(bump(), n):
+f 290 316 51 start_cell
+319 64 def main() -> None:
+324 65 names = ["ann", "bob", "cy"]
+325 66 scores = [3.5, 1.0, 2.25, 9.0]
+326 67 for i, name in enumerate(names):
+350 68 print(i, name)
+352 69 for i, name in enumerate(names, start=10):
+359 70 if i == 11:
+360 71 continue
+362 72 print(i, name)
+364 73 for pair in enumerate("ab"):
+370 74 print(pair)
+373 75 for name, score in zip(names, scores):
+390 76 print(name, score)
+393 77 for a, b, c in zip(names, scores, "xyzw"):
+414 78 print(a, b, c)
+417 79 for k, ns in enumerate(zip(names, scores)):
+435 80 print(k, ns[0], ns[1])
+438 81 d = {"x": 1, "y": 2}
+439 82 for i, key in enumerate(d):
+446 83 print(i, key)
+448 84 for i, kv in enumerate(d.items()):
+459 85 print(i, kv)
+462 86 for i, n in enumerate(countdown(3)):
+474 87 print("got", i, n)
+480 90 for n, name in zip(countdown(5), names):
+489 91 print(n, name)
+l 484 491
+l 492 493
+495 92 print([i * s for i, s in enumerate(scores)])
+507 93 print({name: i for i, name in enumerate(names)})
+517 94 print(list(zip(names, scores)))
+535 95 print(list(enumerate(names, 1)))
+544 96 print(dict(zip(names, scores)))
+566 97 print(dict(enumerate(names)))
+576 98 print(sorted(set(zip([2, 1, 2], [0, 0, 0]))))
+595 99 print(sum(a * b for a, b in zip([1, 2, 3], [4, 5, 6])))
+615 100 it = zip(names, scores)
+619 101 print(next(it), next(it))
+625 102 for rest in it:
+627 103 print("rest", rest)
+630 104 e = enumerate(names)
+633 105 print(next(e))
+636 106 print(list(e))
+645 107 print(list(zip(names)))
+658 108 print(Grid().total())
+661 109 pairs = [(1, "a"), (2, "b")]
+663 110 nums, letters = [n for n, _ in pairs], [s for _, s in pairs]
+677 111 print(list(zip(nums, letters, nums)))
+700 112 closing()
+701 113 start_cell()
+f 320 702 64 main

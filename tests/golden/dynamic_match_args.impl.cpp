@@ -84,16 +84,14 @@ Any f(Any n)
     static constinit const py::dyn::Site site_op_15{"op"};
     static constinit const py::dyn::Site site_op_16{"op"};
     bool matched = false;
-            SNK_ROOTS(n, (Any) part_object, (Any) tmp_1, (Any) part_args, (Int) tmp_5,
-                    (Any) part_capture_y, (Any) part_object_2, (Any) tmp_6, (Any) tmp_8,
-                    (Any) tmp_10, (Any) part_args_2, (Int) tmp_14, (Any) tmp_15,
-                    (Any) part_object_3, (Any) tmp_17, (Any) tmp_19, (Any) tmp_21,
-                    (Any) part_args_3, (Int) tmp_25, (Any) op, (Any) part_object_4, (Any) tmp_26,
-                    (Any) tmp_28, (Any) tmp_30, (Any) part_args_4, (Int) tmp_34, (Any) part_item,
-                    (Any) part_object_5, (Any) part_object_6, (Any) tmp_37, (Any) tmp_39,
-                    (Any) part_args_5, (Int) tmp_43, (Any) part_object_7, (Any) part_op,
-                    (Any) part_object_8, (Int) tmp_51, (Any) part_item_2, (Any) part_object_9,
-                    (Any) tmp_54, (Any) part_item_3, (Any) part_object_10);
+            SNK_ROOTS(n, (Any) part_object, (Any) tmp_1, (Any) part_args, (Any) part_capture_y,
+                    (Any) part_object_2, (Any) tmp_6, (Any) tmp_8, (Any) tmp_10, (Any) part_args_2,
+                    (Any) tmp_15, (Any) part_object_3, (Any) tmp_17, (Any) tmp_19, (Any) tmp_21,
+                    (Any) part_args_3, (Any) op, (Any) part_object_4, (Any) tmp_26, (Any) tmp_28,
+                    (Any) tmp_30, (Any) part_args_4, (Any) part_item, (Any) part_object_5,
+                    (Any) part_object_6, (Any) tmp_37, (Any) tmp_39, (Any) part_args_5,
+                    (Any) part_object_7, (Any) part_op, (Any) part_object_8, (Any) part_item_2,
+                    (Any) part_object_9, (Any) tmp_54, (Any) part_item_3, (Any) part_object_10);
     if (py::any_is_object<Other>(n)) {
         Any part_object = n;  SNK_KEEP(part_object);
         // L13: Other((x, *_))
@@ -119,7 +117,7 @@ Any f(Any n)
                 or_1 = tmp_4;
             }
             if (or_1) {
-                Int tmp_5 = py::dyn::len(part_args);  SNK_KEEP(tmp_5); SNK_CHECK(13);
+                Int tmp_5 = py::dyn::len(part_args);  SNK_CHECK(13);
                 if (tmp_5 >= 1) {
                     Any x = py::dyn::getitem(part_args, py::box(Int(0)));
                             SNK_CHECK(13); SNK_GC_WITH(x);
@@ -173,8 +171,7 @@ Any f(Any n)
                             or_2 = tmp_13;
                         }
                         if (or_2) {
-                            Int tmp_14 = py::dyn::len(part_args_2);
-                                    SNK_KEEP(tmp_14); SNK_CHECK(14);
+                            Int tmp_14 = py::dyn::len(part_args_2);  SNK_CHECK(14);
                             if (tmp_14 == 2) {
                                 Any tmp_15 = py::dyn::getitem(part_args_2, py::box(Int(0)));
                                         SNK_KEEP(tmp_15); SNK_CHECK_GC(14);
@@ -236,8 +233,7 @@ Any f(Any n)
                                 or_3 = tmp_24;
                             }
                             if (or_3) {
-                                Int tmp_25 = py::dyn::len(part_args_3);
-                                        SNK_KEEP(tmp_25); SNK_CHECK(14);
+                                Int tmp_25 = py::dyn::len(part_args_3);  SNK_CHECK(14);
                                 if (tmp_25 == 1) {
                                     part_capture_y = py::dyn::getitem(part_args_3, py::box(Int(0)));
                                             SNK_KEEP(part_capture_y); SNK_CHECK_GC(14);
@@ -300,8 +296,7 @@ Any f(Any n)
                                 or_4 = tmp_33;
                             }
                             if (or_4) {
-                                Int tmp_34 = py::dyn::len(part_args_4);
-                                        SNK_KEEP(tmp_34); SNK_CHECK(15);
+                                Int tmp_34 = py::dyn::len(part_args_4);  SNK_CHECK(15);
                                 if (tmp_34 == 1) {
                                     Any part_item = py::dyn::getitem(part_args_4, py::box(Int(0)));
                                             SNK_KEEP(part_item); SNK_CHECK_GC(15);
@@ -369,8 +364,7 @@ Any f(Any n)
                                 or_5 = tmp_42;
                             }
                             if (or_5) {
-                                Int tmp_43 = py::dyn::len(part_args_5);
-                                        SNK_KEEP(tmp_43); SNK_CHECK(16);
+                                Int tmp_43 = py::dyn::len(part_args_5);  SNK_CHECK(16);
                                 if (tmp_43 == 0) {
                                     op = py::dyn::is_exactly<Expr>(part_object_6)
                                             ? py::dyn::as_a<Expr>(part_object_6)->op
@@ -448,7 +442,7 @@ Any f(Any n)
                                 or_6 = tmp_50;
                             }
                             if (or_6) {
-                                Int tmp_51 = py::dyn::len(n);  SNK_KEEP(tmp_51); SNK_CHECK(19);
+                                Int tmp_51 = py::dyn::len(n);  SNK_CHECK(19);
                                 if (tmp_51 == 2) {
                                     Any part_item_2 = py::dyn::getitem(n, py::box(Int(0)));
                                             SNK_KEEP(part_item_2); SNK_CHECK_GC(19);
@@ -545,9 +539,9 @@ Any ev(Any n, Any env)
     static constinit const py::dyn::Site site_args_6{"args"};
     static constinit const py::dyn::Site site_items_1{"items"};
             SNK_ROOTS(n, env, (Any) x, (Any) part_object, (Any) tmp_4, (Any) tmp_6, (Any) tmp_8,
-                    (Any) part_args, (Int) tmp_12, (Any) rest, (Any) part_object_2, (Any) tmp_14,
-                    (Any) tmp_16, (Any) tmp_18, (Any) tmp_20, (Any) part_args_2, (Int) tmp_24,
-                    (Any) a, (Any) tmp_25, (Any) tmp_26, (Any) part_before_1, (Any) part_before_2,
+                    (Any) part_args, (Any) rest, (Any) part_object_2, (Any) tmp_14, (Any) tmp_16,
+                    (Any) tmp_18, (Any) tmp_20, (Any) part_args_2, (Int) tmp_24, (Any) a,
+                    (Any) tmp_25, (Any) tmp_26, (Any) part_before_1, (Any) part_before_2,
                     (list<Any>) comp, (Any) r, (py::dyn::Loop) loop_1, (Any) part_object_3,
                     (Any) tmp_27, (Any) tmp_29, (Any) tmp_31, (Any) part_args_3, (Int) tmp_35,
                     (Any) part_item, (str) name, (Any) v, (Any) body, (Any) tmp_36, (Any) snk_u,
@@ -618,8 +612,7 @@ Any ev(Any n, Any env)
                                     or_1 = tmp_11;
                                 }
                                 if (or_1) {
-                                    Int tmp_12 = py::dyn::len(part_args);
-                                            SNK_KEEP(tmp_12); SNK_CHECK(33);
+                                    Int tmp_12 = py::dyn::len(part_args);  SNK_CHECK(33);
                                     if (tmp_12 == 1) {
                                         x = py::dyn::getitem(part_args, py::box(Int(0)));
                                                 SNK_KEEP(x); SNK_CHECK_GC(33);
@@ -978,10 +971,10 @@ void snk_h_top()
                     (Node*) node_2, (Any) tmp_4, (Node*) node_3, (Any) tmp_5, (Node*) node_4,
                     (Any) tmp_6, (Any) tmp_7, (Node*) node_5, (Any) tmp_8, (Node*) node_6,
                     (Any) tmp_9, (Any) tmp_10, (Node*) node_7, (py::shadow::ErasedWide) held,
-                    (Any) n_item_1, (Any) tmp_11, (Any) tmp_12, (Expr*) expr_1, (Expr*) expr_2,
-                    (Any) held40, (Any) tmp_13, (Any) tmp_14, (Expr*) expr_3, (Expr*) expr_4,
-                    (Any) held40_2, (Any) tmp_15, (Any) held40_3, (Any) held40_4, (Any) held40_5,
-                    (Any) tmp_16, (Any) held40_6);
+                    (Any) tmp_11, (Any) tmp_12, (Expr*) expr_1, (Expr*) expr_2, (Any) held40,
+                    (Any) tmp_13, (Any) tmp_14, (Expr*) expr_3, (Expr*) expr_4, (Any) held40_2,
+                    (Any) tmp_15, (Any) held40_3, (Any) held40_4, (Any) held40_5, (Any) tmp_16,
+                    (Any) held40_6);
     Node* node_1 = py::init(py::make<Node>(), py::box(str("q")), tuple_of<Any>());
             SNK_KEEP(node_1); SNK_CHECK_GC(21);
     Node* node_2 = py::init(py::make<Node>(), op, tuple_of<Any>{py::box(node_1)});
@@ -1006,7 +999,7 @@ void snk_h_top()
     {
         auto&& held = list<Any>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_9, tmp_10,
                 py::box(node_7)};  SNK_KEEP(held); SNK_GC();
-        for (Any n_item_1 : held) {  SNK_KEEP(n_item_1); SNK_GC();
+        for (Any n_item_1 : held) {  SNK_GC_WITH(n_item_1);
             dynamic_match_args::n = n_item_1;  SNK_POLL(21);
             dynamic_match_args::snk_h_set_n = true;
             Any n_1 = dynamic_match_args::n;
@@ -1099,7 +1092,6 @@ void Node::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->op);
     py::trace(t, this->args);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Node, "Node", "__main__");
@@ -1126,18 +1118,17 @@ const py::Descriptor Other::descriptor{"Other", &Node::descriptor, &Other::gc_ty
         py::type_id("__main__", "Other"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Other>, 1, py::ancestors<Node>};
 
-void Empty::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Empty::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Empty, "Empty", "__main__");
+const py::GcType Empty::gc_type{sizeof(Empty), nullptr, nullptr, false, 0, &Empty::descriptor};
+const py::Descriptor Empty::descriptor{"Empty", nullptr, &Empty::gc_type, "__main__",
+        py::type_id("__main__", "Empty"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Empty>};
 
 void Expr::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->op);
     py::trace(t, this->args);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Expr, "Expr", "__main__");
@@ -1162,8 +1153,7 @@ static const py::dyn::Field snk_dyn_Node_attrs_[] = {
 };
 static const py::dyn::Param snk_dyn_Node_init_[] = {{"op", 0, false}, {"_dyn_args", 3, false}};
 static const py::dyn::ClassTable snk_dyn_Node_{&Node::descriptor, snk_dyn_Node_fields_, 2,
-        snk_dyn_Node_methods_, 1, snk_dyn_Node_attrs_, 1,
-        [](Object* o) -> Any* { return &static_cast<Node*>(o)->dyn_attrs_; }, snk_dyn_Node_init_, 2,
+        snk_dyn_Node_methods_, 1, snk_dyn_Node_attrs_, 1, nullptr, snk_dyn_Node_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a1_ = py::dyn::to_tuple(a[1]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Node>(), a[0], a1_))); },
@@ -1205,8 +1195,7 @@ static const py::dyn::Field snk_dyn_Empty_attrs_[] = {
         &dynamic_match_args::snk_u_Zudyncls_EmptyZd_ZuZumatch_args_Zu},
 };
 static const py::dyn::ClassTable snk_dyn_Empty_{&Empty::descriptor, nullptr, 0, nullptr, 0,
-        snk_dyn_Empty_attrs_, 1, [](Object* o) -> Any* { return &static_cast<Empty*>(o)->dyn_attrs_;
-        }, nullptr, 0,
+        snk_dyn_Empty_attrs_, 1, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Empty>())); }, "Empty", 0, nullptr, 0,
         &py::dyn::clone_object<Empty>};
@@ -1232,8 +1221,7 @@ static const py::dyn::Field snk_dyn_Expr_attrs_[] = {
 };
 static const py::dyn::Param snk_dyn_Expr_init_[] = {{"op", 0, false}, {"_dyn_args", 3, false}};
 static const py::dyn::ClassTable snk_dyn_Expr_{&Expr::descriptor, snk_dyn_Expr_fields_, 2,
-        snk_dyn_Expr_methods_, 1, snk_dyn_Expr_attrs_, 1,
-        [](Object* o) -> Any* { return &static_cast<Expr*>(o)->dyn_attrs_; }, snk_dyn_Expr_init_, 2,
+        snk_dyn_Expr_methods_, 1, snk_dyn_Expr_attrs_, 1, nullptr, snk_dyn_Expr_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         const auto a1_ = py::dyn::to_tuple(a[1]); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Expr>(), a0_, a1_))); },

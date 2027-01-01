@@ -20,29 +20,29 @@ f 48 59 20 flags
 67 31 for c in range(start, stop):
 74 32 ch = chr(c)
 75 33 for s in [ch, "A" + ch, ch + "Σ", "AΣ" + ch, "a" + ch + "b"]:
-79 34 h = mix(h, s.upper())
-80 35 h = mix(h, s.lower())
-81 36 h = mix(h, s.title())
-82 37 h = mix(h, s.capitalize())
-83 38 h = mix(h, s.swapcase())
-84 39 h = mix(h, s.casefold())
-86 40 h = (h * 8191 + flags(s)) % MODULUS
-94 41 return h
-f 63 95 29 block
-98 44 def main() -> None:
-102 45 words = [
-154 55 digits = ["٠١٢", "०१२", "²³", "½¼", "Ⅻ", "①②", "๑๒", "𝟘𝟙", "一二三", "42", "4²", "x²"]
-171 59 starts = [0x80, 0x180, 0x19C, 0x250, 0x265, 0x300, 0x370, 0x400, 0x530, 0x10A0, 0x13A0,
-211 63 stops = [0x180, 0x19B, 0x250, 0x264, 0x300, 0x370, 0x400, 0x530, 0x590, 0x1100, 0x1400,
-251 67 for w in words:
-252 68 print(repr(w), w.upper(), w.lower(), w.title(), w.capitalize(), w.swapcase(), w.casefold())
-256 69 print("   ", flags(w), len(w.upper()), len(w.lower()), w.upper().lower() == w.lower())
-261 70 for d in digits:
-264 71 print(d, d.isdigit(), d.isdecimal(), d.isnumeric(), d.isalnum(), d.isalpha(), flags(d))
-273 72 print("ß".upper() == "SS", "ΟΔΟΣ".lower(), "ǅ".swapcase(), "ǆ".title(), "ﬁx".capitalize())
-275 73 print("Straße".casefold() == "STRASSE".casefold(), "ﬃ".casefold(), "ẞ".lower(), "ẞ".casefold())
-277 74 print("_x1".isidentifier(), "1x".isidentifier(), "ℕ".isidentifier(), "x·y".isidentifier(),
-280 76 print(repr("\u00a0\u00ad\u2028\u200b\ue000\U000f0000\u0378\ufdd0 é ✓ 字"))
-283 77 for k in range(len(starts)):
-288 78 print(starts[k], block(starts[k], stops[k]))
-f 99 293 44 main
+80 34 h = mix(h, s.upper())
+83 35 h = mix(h, s.lower())
+86 36 h = mix(h, s.title())
+89 37 h = mix(h, s.capitalize())
+92 38 h = mix(h, s.swapcase())
+95 39 h = mix(h, s.casefold())
+98 40 h = (h * 8191 + flags(s)) % MODULUS
+105 41 return h
+f 63 106 29 block
+109 44 def main() -> None:
+113 45 words = [
+165 55 digits = ["٠١٢", "०१२", "²³", "½¼", "Ⅻ", "①②", "๑๒", "𝟘𝟙", "一二三", "42", "4²", "x²"]
+182 59 starts = [0x80, 0x180, 0x19C, 0x250, 0x265, 0x300, 0x370, 0x400, 0x530, 0x10A0, 0x13A0,
+222 63 stops = [0x180, 0x19B, 0x250, 0x264, 0x300, 0x370, 0x400, 0x530, 0x590, 0x1100, 0x1400,
+262 67 for w in words:
+263 68 print(repr(w), w.upper(), w.lower(), w.title(), w.capitalize(), w.swapcase(), w.casefold())
+267 69 print("   ", flags(w), len(w.upper()), len(w.lower()), w.upper().lower() == w.lower())
+272 70 for d in digits:
+275 71 print(d, d.isdigit(), d.isdecimal(), d.isnumeric(), d.isalnum(), d.isalpha(), flags(d))
+284 72 print("ß".upper() == "SS", "ΟΔΟΣ".lower(), "ǅ".swapcase(), "ǆ".title(), "ﬁx".capitalize())
+286 73 print("Straße".casefold() == "STRASSE".casefold(), "ﬃ".casefold(), "ẞ".lower(), "ẞ".casefold())
+288 74 print("_x1".isidentifier(), "1x".isidentifier(), "ℕ".isidentifier(), "x·y".isidentifier(),
+291 76 print(repr("\u00a0\u00ad\u2028\u200b\ue000\U000f0000\u0378\ufdd0 é ✓ 字"))
+294 77 for k in range(len(starts)):
+299 78 print(starts[k], block(starts[k], stops[k]))
+f 110 305 44 main

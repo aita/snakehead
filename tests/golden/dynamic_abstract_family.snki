@@ -6,7 +6,7 @@ class Shape(abc.ABC): heap
   def __init__(name: str) -> None: noalloc; escapes name
   def area() -> int: virtual; may raise NotImplementedError; noalloc; overridden in dynamic_abstract_family.Square, dynamic_abstract_family.Circle
   def describe(prefix: str) -> str: virtual; may allocate; overridden in dynamic_abstract_family.Square, dynamic_abstract_family.Circle
-  def twice() -> int: may raise NotImplementedError, RecursionError; may allocate
+  def twice() -> int: may raise NotImplementedError; may allocate
 class Square(Shape): heap
   field side: int
   def __init__(side: int) -> None: may raise RecursionError; noalloc; escapes side
@@ -27,4 +27,4 @@ def names(items: list[Circle | Other | Square]) -> list[str]: may raise ValueErr
 def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
-cpp-interface 78241620b0c47dd8ffae4cf7ab3de36a
+cpp-interface 4092592e57283ae0c824a9458a88a140

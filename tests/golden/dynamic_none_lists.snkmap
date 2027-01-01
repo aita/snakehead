@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file dynamic_none_lists.cppm dynamic_none_lists.py
 58 4 class D:
-72 6 class Piles:
-95 25 class Late:
-111 32 class Cells:
+71 6 class Piles:
+93 25 class Late:
+108 32 class Cells:
 file dynamic_none_lists.impl.cpp dynamic_none_lists.py
 34 5 def __init__(self, n): self.n = n; self.next = None
 41 7 def __init__(self): self.piles = None; self.count = 0
@@ -23,79 +23,79 @@ f 71 91 13 pop
 94 19 def go(self):
 98 20 self.piles = [None, None, None]
 100 21 for i in range(5, 0, -1): self.push(D(i), 0)
-107 22 self.push(self.pop(0), 1)
-110 23 return self.piles[1].n, self.piles[2] is None
-f 95 121 19 go
-124 26 def __init__(self): self.v = None
-130 27 def go(self):
-134 28 self.v = []
-137 29 self.v.append(3)
-140 30 return len(self.v)
-f 131 142 27 go
-145 33 def __init__(self, n):
-149 34 self.cells = [None for _ in range(n)]
-178 35 self.rows = None
-f 146 180 33 __init__
-183 36 def fill(self):
-188 37 for i in range(len(self.cells)): self.cells[i] = i * 2
-198 38 self.rows = {}
-201 39 self.rows["a"] = [1]
-206 40 return len(self.cells), self.cells[1] + self.cells[2]
-f 184 229 36 fill
-232 41 def table(n):
-236 42 t = [None for _ in range(n)]
-269 43 for i in range(n): t[i] = str(i)
-294 44 return t
-f 233 295 41 table
-298 45 def early(n):
-303 46 xs = [None] * n
-307 47 try: print(xs[0] + 1)
-l 308 314
-316 48 except TypeError as e: print(e)
-l 315 318
-319 49 xs[0] = 1
-321 50 print(xs[0] + 1, xs)
-f 299 325 45 early
-328 51 def leaf(n): return [None] * n
-f 329 336 51 leaf
-339 62 def build(depth):
-343 63 if depth == 1:
-344 64 return [None] * 3
-347 65 arr = [None] * 4
-348 66 for i in range(4):
-352 67 arr[i] = build(depth - 1)
-356 68 return arr
-f 340 357 62 build
-360 24 print(Piles().go())
-373 31 print(Late().go())
-376 52 c = Cells(4)
-379 53 print(c.fill(), c.cells, c.rows, table(3), len(leaf(3)), leaf(2))
-389 54 g = Cells(2)
-391 55 print(g.cells, g.rows)
-393 56 try: g.rows["x"]
-l 394 399
-401 57 except TypeError as e: print(e)
-l 400 403
-404 58 early(2)
-407 71 tree = build(3)
-410 72 print(tree, len(tree[0]), tree[1][2] is None)
-f 361 420 1 <module>
-424 24 print(Piles().go())
-g 498
-499 24 print(Piles().go())
-g 533
-534 24 print(Piles().go())
-g 536
-537 24 print(Piles().go())
-g 541
-542 24 print(Piles().go())
-g 545
-546 24 print(Piles().go())
-g 571
-572 24 print(Piles().go())
-g 574
-575 24 print(Piles().go())
-g 611
-612 24 print(Piles().go())
-g 615
-616 24 print(Piles().go())
+153 22 self.push(self.pop(0), 1)
+156 23 return self.piles[1].n, self.piles[2] is None
+f 95 167 19 go
+170 26 def __init__(self): self.v = None
+176 27 def go(self):
+180 28 self.v = []
+183 29 self.v.append(3)
+186 30 return len(self.v)
+f 177 188 27 go
+191 33 def __init__(self, n):
+195 34 self.cells = [None for _ in range(n)]
+198 35 self.rows = None
+f 192 200 33 __init__
+203 36 def fill(self):
+208 37 for i in range(len(self.cells)): self.cells[i] = i * 2
+218 38 self.rows = {}
+221 39 self.rows["a"] = [1]
+226 40 return len(self.cells), self.cells[1] + self.cells[2]
+f 204 249 36 fill
+252 41 def table(n):
+257 42 t = [None for _ in range(n)]
+261 43 for i in range(n): t[i] = str(i)
+285 44 return t
+f 253 286 41 table
+289 45 def early(n):
+294 46 xs = [None] * n
+298 47 try: print(xs[0] + 1)
+l 299 305
+307 48 except TypeError as e: print(e)
+l 306 309
+310 49 xs[0] = 1
+312 50 print(xs[0] + 1, xs)
+f 290 316 45 early
+319 51 def leaf(n): return [None] * n
+f 320 327 51 leaf
+330 62 def build(depth):
+334 63 if depth == 1:
+335 64 return [None] * 3
+338 65 arr = [None] * 4
+339 66 for i in range(4):
+343 67 arr[i] = build(depth - 1)
+347 68 return arr
+f 331 348 62 build
+351 24 print(Piles().go())
+364 31 print(Late().go())
+367 52 c = Cells(4)
+370 53 print(c.fill(), c.cells, c.rows, table(3), len(leaf(3)), leaf(2))
+380 54 g = Cells(2)
+382 55 print(g.cells, g.rows)
+384 56 try: g.rows["x"]
+l 385 390
+392 57 except TypeError as e: print(e)
+l 391 394
+395 58 early(2)
+398 71 tree = build(3)
+401 72 print(tree, len(tree[0]), tree[1][2] is None)
+f 352 411 1 <module>
+415 24 print(Piles().go())
+g 485
+486 24 print(Piles().go())
+g 519
+520 24 print(Piles().go())
+g 522
+523 24 print(Piles().go())
+g 527
+528 24 print(Piles().go())
+g 531
+532 24 print(Piles().go())
+g 556
+557 24 print(Piles().go())
+g 559
+560 24 print(Piles().go())
+g 595
+596 24 print(Piles().go())
+g 599
+600 24 print(Piles().go())

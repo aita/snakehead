@@ -303,40 +303,28 @@ void formatted()
 }
 
 // L56: def reversed_start(a: int, n: int) -> None:
-void reversed_start(Int a, Int n)
+void reversed_start(std::int64_t a, std::int64_t n)
 {
     SNK_DEF("reversed_start", 56, void);
 
     std::int64_t _start60_22 = -1;
     list<Int> out_ = list<Int>::to_fill();
-    Int start60_22 = a + 1;
+    std::int64_t start60_22 = a + 1;
     // L60: for i in reversed(range(a + 1, n)):
     //          out.append(i)
-    Int i_from_1 = start60_22;
-    Int i_to_1 = n;
+    Int i_from_1 = Int(start60_22);
+    Int i_to_1 = Int(n);
     Int i_by_1 = Int(1);  SNK_ROOTS(out_, i_from_1, i_to_1, i_by_1);
-    const bool i_past_1 = py::range_past(i_from_1, i_to_1, i_by_1);  SNK_GC();
-    if (i_past_1) {
-        py::RangeLoop<false> i_range_1 =
-                py::RangeLoop<false>(py::range_last(i_from_1, i_to_1, i_by_1), i_from_1 - i_by_1,
-                -1);  SNK_GC_WITH(i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(i_range_1, i_big_1); SNK_POLL(60);
-            out_.append(i_big_1);
+    std::uint64_t i_left_1 = py::range_count(i_from_1, i_to_1, i_by_1);  SNK_GC();
+    for (std::int64_t i = py::range_last(i_from_1, i_to_1, i_by_1).value(); i_left_1 != 0; ) {
+                SNK_GC_POLL(60);
+        std::uint64_t i_block_1 = py::range_block_steps(i_left_1);
+        i_left_1 -= i_block_1;
+        for (; i_block_1-- != 0; i = py::range_next(i, -1)) {  SNK_GC();
+            out_.append(i);
         }
-                SNK_GC();
-    } else {
-        std::uint64_t i_left_1 = py::range_count(i_from_1, i_to_1, i_by_1);  SNK_GC();
-        for (std::int64_t i = py::range_last(i_from_1, i_to_1, i_by_1).value(); i_left_1 != 0; ) {
-                    SNK_GC_POLL(60);
-            std::uint64_t i_block_1 = py::range_block_steps(i_left_1);
-            i_left_1 -= i_block_1;
-            for (; i_block_1-- != 0; i = py::range_next(i, -1)) {  SNK_GC();
-                out_.append(i);
-            }
-        }
-                SNK_GC();
     }
+            SNK_GC();
     py::print(out_, _start60_22);  SNK_DROP(out_); SNK_CHECK_GC(62);
 }
 
@@ -392,12 +380,11 @@ void subject_and_parts(Point* p, std::pair<Int, Int> q, dict<str, Int> d)
     str _subject0_96_4 = "o";
     str _value = "v";
             SNK_ROOTS(q, d, point_obj, _subject_89_4, _matched_89_4, _subject0_96_4, _value,
-                    (Point*) subject, (Int) yy, (Int) subject0, (Int) subject1, (Int) b,
-                    (dict<str, Int>) comp);
+                    (Point*) subject, (dict<str, Int>) comp);
     Point* subject = py::init_fresh(point_obj.make(), p->x + 1, p->y);  SNK_KEEP(subject); SNK_GC();
     bool matched = false;
     if (subject->x == 1) {
-        Int yy = subject->y;  SNK_KEEP(yy);
+        Int yy = subject->y;
         if (yy > 0) {
             matched = true;
             py::print("first", yy);  SNK_CHECK_GC(91);
@@ -412,15 +399,15 @@ void subject_and_parts(Point* p, std::pair<Int, Int> q, dict<str, Int> d)
         }
     }
             SNK_DROP(subject);
-    Int subject0 = std::get<0>(q);  SNK_KEEP(subject0);
-    Int subject1 = std::get<1>(q);  SNK_KEEP(subject1); SNK_DROP(q);
+    Int subject0 = std::get<0>(q);
+    Int subject1 = std::get<1>(q);  SNK_DROP(q);
     Int b;
     if (subject0 == 0) {
-        b = subject1;  SNK_KEEP(b);
+        b = subject1;
         py::print("zero", b);  SNK_CHECK_GC(98);
     } else {
         Int a = subject0;
-        b = subject1;  SNK_KEEP(b);
+        b = subject1;
         py::print("pair", a, b);  SNK_CHECK_GC(100);
     }
     // L102: {"a": 1, **rest}

@@ -1638,9 +1638,11 @@ Generator<Any, Any, Any>* gen_closure_4::operator()(Any n)
 list<Any> sent()
 {
     SNK_DEF("sent", 68, list<Any>);
-    SNK_ROOTS((fn<Generator<Any, Any, Any>*(Any)>) gen, (Generator<Any, Any, Any>*) g, (Any) tmp_1,
-            (Any) tmp_2, (Any) tmp_3, (list<Any>) out_);
 
+    const py::call_level level_;
+    static constinit const py::dyn::Site site_close_1{"close"};
+            SNK_ROOTS((fn<Generator<Any, Any, Any>*(Any)>) gen, (Generator<Any, Any, Any>*) g,
+                    (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (list<Any>) out_);
     fn<Generator<Any, Any, Any>*(Any)> gen =
             fn<Generator<Any, Any, Any>*(Any)>::anew(gen_closure_4{});  SNK_KEEP(gen); SNK_GC();
 
@@ -1654,7 +1656,8 @@ list<Any> sent()
     Any tmp_3 = py::send(g, py::box(Int(10)));  SNK_KEEP(tmp_3); SNK_CHECK_GC(77);
     Any tmp_4 = py::next_or_stop(g);  SNK_CHECK(77); SNK_GC_WITH(tmp_4);
     list<Any> out_{tmp_1, tmp_2, tmp_3, tmp_4};  SNK_KEEP(out_); SNK_DROP(tmp_1, tmp_2, tmp_3);
-    py::close_by_hand(g);  SNK_DROP(g); SNK_CHECK_GC(78);
+    py::dyn::callmethod(site_close_1, py::dyn::from_generator(g), {});
+            SNK_DROP(g); SNK_CHECK_GC(78);
     return out_;
 }
 
@@ -2097,7 +2100,6 @@ void Tree::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->value);
     py::trace(t, this->below);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Tree, "Tree", "__main__");
@@ -2404,8 +2406,7 @@ static const py::dyn::Method snk_dyn_Tree_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Tree_init_[] = {{"value", 0, false}, {"below", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Tree_{&Tree::descriptor, snk_dyn_Tree_fields_, 2,
-        snk_dyn_Tree_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Tree*>(o)->dyn_attrs_; }, snk_dyn_Tree_init_, 2,
+        snk_dyn_Tree_methods_, 3, nullptr, 0, nullptr, snk_dyn_Tree_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Tree>(), a0_, a[1]))); },

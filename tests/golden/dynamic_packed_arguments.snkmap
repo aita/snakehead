@@ -40,5 +40,5 @@ g 144
 175 38 print(log.add(), log.add(3, None), log.parts, log.name)
 f 115 181 1 <module>
 185 0 
-g 232
-g 236
+g 231
+g 235

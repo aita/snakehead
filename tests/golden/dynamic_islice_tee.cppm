@@ -31,7 +31,6 @@ struct Place : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    Any dyn_attrs_{};
 
     // L8: def __init__(self, n):
     SNK_SMALL void init_(Int n);
@@ -47,7 +46,7 @@ inline bool snk_h_set_args{};
 inline Any _dyn_args_24_0{};
 inline bool snk_h_set_Zudyn_args_24_0{};
 inline Iterator<str>* it{};
-inline Iterator<Int>* g{};
+inline Any g{};
 inline Any a{};
 inline Any b{};
 inline Any bad{};

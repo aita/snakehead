@@ -45,14 +45,11 @@ str Name::str_()
 }
 
 // L26: def tag(self, n: int) -> str:
-str Name::tag(Int n)
+str Name::tag(std::int64_t n)
 {
     SNK_DEF("tag", 26, str);  SNK_ROOTS(this);
 
-    // L27: return "<" + self.first + " " + self.last + " n=" + str(n) + ">"
-    str value_1 = py::format("<", this->first, " ", this->last, " n=", n, ">");
-            SNK_CHECK(27); SNK_GC_WITH(value_1);
-    return value_1;
+    return py::format("<", this->first, " ", this->last, " n=", n, ">");
 }
 
 lines::lines(Int n) : n(n) {}
@@ -287,13 +284,13 @@ str long_(str a)
 
 // L110: def past(k: int, n: int) -> str:
 // An int's text past 4300 digits is an error where it stands: what is after it does not run.
-str past(Int k, Int n)
+str past(std::int64_t k, Int n)
 {
     SNK_DEF("past", 110, str);
 
     str result = {};
-            SNK_ROOTS(k, n, result, (str) said_1, (Int) tmp_1, (Int) tmp_2, (str) said_4,
-                    (Int) tmp_3, (str) said_6, (Int) tmp_4);
+            SNK_ROOTS(n, result, (str) said_1, (Int) tmp_1, (Int) tmp_2, (str) said_4, (Int) tmp_3,
+                    (str) said_6, (Int) tmp_4);
     opt_concat::LOG.clear();  SNK_GC();
     SNK_TRY {
         if (k == 0) {
@@ -423,8 +420,8 @@ void main()
         const std::int64_t k_end_1 = py::range_block_end(k, 6, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
             // L150: print(k, past(k, 7), LOG, past(k, 10**5000), LOG)
-            str past_1 = opt_concat::past(py::small(k), 7);  SNK_KEEP(past_1); SNK_CHECK(150);
-            str past_2 = opt_concat::past(py::small(k),
+            str past_1 = opt_concat::past(k, 7);  SNK_KEEP(past_1); SNK_CHECK(150);
+            str past_2 = opt_concat::past(k,
                     (
                     []() noexcept { static constexpr py::bigint::Constant<554> k{
                     &py::bigint::Big::gc_type, 554, 554,

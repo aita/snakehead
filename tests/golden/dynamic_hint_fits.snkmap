@@ -38,35 +38,35 @@ f 107 116 89 go
 142 41 for w in [1, "b", None, 2]:
 150 42 if isinstance(w, int):
 153 43 print(f(w))
-161 46 s = "a"
-162 47 if isinstance(s, int):
-164 48 print(f(s))
-169 51 a: Any = 3
-170 52 print(f(a))
-172 55 p = Near(5)
-173 56 print(of(p), of(None))
-175 57 p.x = v
-178 58 print(p.add(v), p.x)
-180 59 for o in [P(1), Near(2)]:
-187 60 print(o.add(3))
-193 62 print(size([]), size([1, 2]))
-196 77 send = str
-201 93 late = S()
-203 94 late.send = twice
-g 209
-210 94 late.send = twice
-213 95 named = S()
-215 96 setattr(named, "send", twice)
-g 223
-224 96 setattr(named, "send", twice)
-227 97 word = "a"
-230 98 print(late.send(word), named.send(word), Given(twice).send(word), Text().send(word), go(Own(), word))
-g 240
-241 98 print(late.send(word), named.send(word), Given(twice).send(word), Text().send(word), go(Own(), word))
-f 120 253 1 <module>
-257 0 
-g 354
-g 358
-g 384
-g 401
-g 428
+160 46 s = "a"
+161 47 if isinstance(s, int):
+163 48 print(f(s))
+168 51 a: Any = 3
+169 52 print(f(a))
+171 55 p = Near(5)
+172 56 print(of(p), of(None))
+174 57 p.x = v
+177 58 print(p.add(v), p.x)
+179 59 for o in [P(1), Near(2)]:
+186 60 print(o.add(3))
+192 62 print(size([]), size([1, 2]))
+195 77 send = str
+200 93 late = S()
+202 94 late.send = twice
+g 208
+209 94 late.send = twice
+212 95 named = S()
+214 96 setattr(named, "send", twice)
+g 222
+223 96 setattr(named, "send", twice)
+226 97 word = "a"
+229 98 print(late.send(word), named.send(word), Given(twice).send(word), Text().send(word), go(Own(), word))
+g 239
+240 98 print(late.send(word), named.send(word), Given(twice).send(word), Text().send(word), go(Own(), word))
+f 120 252 1 <module>
+256 0 
+g 353
+g 357
+g 383
+g 400
+g 427

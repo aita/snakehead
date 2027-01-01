@@ -30,7 +30,7 @@ export namespace snk::cachelib {
 inline constexpr const char* snk_file_ = "cachelib.py";
 
 struct Shape;
-Int snk_h_cached_ShapeZd_area(Int snk_h_how, const Shape& snk_h_self, Int k);
+Int snk_h_cached_ShapeZd_area(std::int64_t snk_h_how, const Shape& snk_h_self, Int k);
 
 // L23: @dataclass(frozen=True)
 // L24: class Shape:
@@ -82,18 +82,19 @@ SNK_SMALL Int _decorated_square(Int x, str name = "n");
 export namespace snk::cachelib {
 
 // L7: e def square(x: int, name: str = "n") -> int:
-Int snk_h_cached_square(Int snk_h_how, Int x, str name);
+Int snk_h_cached_square(std::int64_t snk_h_how, Int x, str name);
 
 // L7: def square(x: int, name: str = "n") -> int:
-Int snk_h_value_square(Int x, str name);
+Int snk_h_value_square(std::int64_t x, str name);
 
 // L7: def square(x: int, name: str = "n") -> int:
-inline SNK_SMALL Int square(Int x, str name = "n")
+inline SNK_SMALL Int square(std::int64_t x, str name = "n")
 {
-    SNK_DEF("square", 7, Int);
+    SNK_DEF("square", 7, Int);  SNK_ROOTS(name);
 
     // L7: cache
-    Int cached_square_1 = cachelib::snk_h_cached_square(3, x, name);  SNK_CHECK(7);
+
+    Int cached_square_1 = cachelib::snk_h_cached_square(3, py::small(x), name);  SNK_CHECK(7);
     return cached_square_1;
 }
 
@@ -115,17 +116,17 @@ SNK_SMALL Int snk_u_Zudecorated_Zuprivate(Int x);
 export namespace snk::cachelib {
 
 // L13: cache(maxsize=1) def _private(x: int) -> int:
-Int snk_h_cached_Zuprivate(Int snk_h_how, Int x);
+Int snk_h_cached_Zuprivate(std::int64_t snk_h_how, Int x);
 
 // L13: ache(maxsize=1) def _private(x: int) -> int:
-Int snk_h_value_Zuprivate(Int x);
+Int snk_h_value_Zuprivate(std::int64_t x);
 
 }  // namespace snk::cachelib
 
 namespace snk::cachelib {
 
 // L13: che(maxsize=1) def _private(x: int) -> int:
-SNK_SMALL Int _private(Int x);
+SNK_SMALL Int _private(std::int64_t x);
 
 }  // namespace snk::cachelib
 
@@ -150,10 +151,10 @@ inline SNK_SMALL Int through(Int x)
 }
 
 // L27: e def area(self, k: int = 1) -> int:
-Int snk_h_cached_ShapeZd_area(Int snk_h_how, const Shape& snk_h_self, Int k);
+Int snk_h_cached_ShapeZd_area(std::int64_t snk_h_how, const Shape& snk_h_self, Int k);
 
 // L27: def area(self, k: int = 1) -> int:
-Int snk_h_value_ShapeZd_area(const Shape& snk_h_self, Int k);
+Int snk_h_value_ShapeZd_area(const Shape& snk_h_self, std::int64_t k);
 
 // L27: def area(self, k: int = 1) -> int:
 ::snk::functools::CacheInfo* snk_h_info_ShapeZd_area();

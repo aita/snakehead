@@ -431,9 +431,9 @@ void snk_h_top()
                     (py::stack<Q>) q_obj, (Any) held10, (Any) held10_2, (Any) held42,
                     (Any) held42_2, (Any) held42_3, (Any) held42_4, (Any) held42_5, (Any) held42_6,
                     (Any) held42_7, (Any) held42_8, (Any) held42_9, (Any) held42_10,
-                    (Any) held42_11, (Any) held42_12, (py::shadow::ErasedWide) held,
-                    (str) F2_item_1, (str) F2_1, (list<Any>) comp, (py::shadow::ErasedWide) held_2,
-                    (str) F, (Any) held44, (Any) held44_2, (Any) held50, (Any) held50_2, (W*) w_1);
+                    (Any) held42_11, (Any) held42_12, (py::shadow::ErasedWide) held, (str) F2_1,
+                    (list<Any>) comp, (py::shadow::ErasedWide) held_2, (str) F, (Any) held44,
+                    (Any) held44_2, (Any) held50, (Any) held50_2, (W*) w_1);
     ::snk::struct_::snk_h_init();
     dynamic_struct_scopes::snk_u_Zudyncls_CZd_F = py::stored_global<Any>(py::dyn::unbound());
     dynamic_struct_scopes::snk_h_set_Zudyncls_CZd_F = false;
@@ -478,7 +478,7 @@ void snk_h_top()
             SNK_DROP(held42_9, held42_10, held42, held42_11, held42_12); SNK_CHECK_GC(42);
     {
         auto&& held = list<str>{"<b", "<i"};  SNK_KEEP(held);
-        for (str F2_item_1 : held) {  SNK_KEEP(F2_item_1); SNK_GC();
+        for (str F2_item_1 : held) {  SNK_GC_WITH(F2_item_1);
             dynamic_struct_scopes::F2 = F2_item_1;  SNK_POLL(43);
             dynamic_struct_scopes::snk_h_set_F2 = true;
             // L43: print(rd(D, F2))

@@ -158,8 +158,7 @@ void work(Work* w)
     SNK_DEF_RECURSIVE("work", 88, void);
     SNK_ROOTS(w, (py::shadow::ErasedWide) held, (Optional<dict<str, Any>>) made_92_32_,
             (py::shadow::ErasedWide) held_2, (fn<void()>) f, (py::shadow::ErasedWide) held_3,
-            (fn<void()>) f_item_1, (py::shadow::ErasedWide) held_4, (fn<void()>) f_item_2,
-            (fn<void()>) get_1);
+            (py::shadow::ErasedWide) held_4, (fn<void()>) get_1);
 
     py::load(w->barrier)->wait(Optional<double>{py::nothing});  SNK_CHECK_GC(89);
     {
@@ -188,14 +187,14 @@ void work(Work* w)
             fn<void()> f;  SNK_KEEP(f);
             {
                 auto held_3 = py::load(py::load(w->holder)->more);  SNK_KEEP(held_3);
-                for (fn<void()> f_item_1 : held_3) {  SNK_KEEP(f_item_1); SNK_GC();
+                for (fn<void()> f_item_1 : held_3) {  SNK_GC_WITH(f_item_1);
                     f = f_item_1;  SNK_KEEP(f); SNK_POLL(95);
                     f();  SNK_CHECK(96);
                 }
             }
             {
                 auto held_4 = py::load(w->calls);  SNK_KEEP(held_4);
-                for (fn<void()> f_item_2 : held_4) {  SNK_KEEP(f_item_2); SNK_GC();
+                for (fn<void()> f_item_2 : held_4) {  SNK_GC_WITH(f_item_2);
                     f = f_item_2;  SNK_KEEP(f); SNK_POLL(97);
                     f();  SNK_CHECK(98);
                 }
@@ -218,9 +217,7 @@ void main()
     SNK_DEF("main", 104, void);
     SNK_ROOTS((Work*) w, (::snk::queue::Queue<fn<void()>>*) self_1,
             (list<::snk::threading::Thread*>) comp, (fn<void()>) _call1_1,
-            (list<::snk::threading::Thread*>) threads, (::snk::threading::Thread*) t,
-            (::snk::threading::Thread*) t_item_1, (py::shadow::ErasedWide) held,
-            (::snk::threading::Thread*) t_item_2);
+            (list<::snk::threading::Thread*>) threads, (py::shadow::ErasedWide) held);
 
     ::snk::_snakehead_log::configure(Optional<Int>{py::nothing},
             Optional<dict<str, Int>>{py::nothing}, threads_kept_functions::sink,
@@ -253,9 +250,10 @@ void main()
         }
     }
     list<::snk::threading::Thread*> threads = comp;  SNK_KEEP(threads); SNK_DROP(comp);
-    ::snk::threading::Thread* t;
-    for (::snk::threading::Thread* t_item_1 : threads) {  SNK_KEEP(t_item_1); SNK_GC();
-        t = t_item_1;  SNK_KEEP(t); SNK_POLL(110);
+    ::snk::threading::Thread* t = nullptr;
+    for (::snk::threading::Thread* t_item_1 : threads) {  SNK_GC_WITH(t, t_item_1);
+        t = t_item_1;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 110);
         t->start();  SNK_CHECK(111);
     }
     {
@@ -266,11 +264,12 @@ void main()
         } SNK_END_WITH
     }
             SNK_DROP(w); SNK_PASS();
-    for (::snk::threading::Thread* t_item_2 : threads) {  SNK_KEEP(t_item_2); SNK_GC();
-        t = t_item_2;  SNK_KEEP(t); SNK_POLL(115);
+    for (::snk::threading::Thread* t_item_2 : threads) {  SNK_GC_WITH(t, t_item_2);
+        t = t_item_2;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 115);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(116);
     }
-            SNK_DROP(t, threads);
+            SNK_DROP(threads);
     py::load_own_global(threads_kept_functions::main_only).append(1);
     py::print(py::load_global(threads_kept_functions::at_barrier),
             py::len(py::load_global(threads_kept_functions::at_wait)) >= 2,

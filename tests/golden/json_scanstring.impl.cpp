@@ -47,7 +47,7 @@ void main()
     SNK_DEF("main", 16, void);
 
     Int n;
-            SNK_ROOTS(n, (list<Int>) comp, (py::shadow::ErasedWide) held, (Int) n_item_1,
+            SNK_ROOTS(n, (list<Int>) comp, (py::shadow::ErasedWide) held,
                     (::snk::json::decoder::JSONDecoder*) jsondecoder_1, (Any) held23,
                     (str) print_arg1);
     // L17: for n in list(range(-9, 9)) + [10 ** 20]:
@@ -61,7 +61,7 @@ void main()
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, 3, {588251136u, 790460597u, 86u}};
                 return py::bigint::constant_int(k); }())};  SNK_KEEP(held); SNK_GC();
-        for (Int n_item_1 : held) {  SNK_KEEP(n_item_1); SNK_GC();
+        for (Int n_item_1 : held) {  SNK_GC_WITH(n_item_1);
             n = n_item_1;  SNK_KEEP(n); SNK_POLL(17);
             json_scanstring::at("ab\"cd\"", n);  SNK_CHECK(18);
             json_scanstring::at("é\"日本\"", n);  SNK_CHECK(19);

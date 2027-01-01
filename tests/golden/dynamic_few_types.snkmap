@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file dynamic_few_types.cppm dynamic_few_types.py
 56 25 class A:
-96 80 print(len(x))
+95 80 print(len(x))
 file dynamic_few_types.impl.cpp dynamic_few_types.py
 30 4 def f(n):
 32 5 if n > 0:

@@ -23,6 +23,10 @@ def _bytes(text: str) -> list[bytes]:
     return text.encode("latin-1").split(b"\0")[:-1]
 
 
+def vm_inside() -> bool:
+    return False
+
+
 def executable() -> str:
     return os.fsencode(os.path.realpath(sys.argv[0])).decode("latin-1")
 

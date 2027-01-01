@@ -9,7 +9,7 @@ module Tests = Driver.Tests
 (* A file compiled to a module that is loaded, into the directory [out]; whether it compiled (what does not is said on stderr) *)
 let compile_module ?(quiet = false) ~(project : Semantic.Project.t) ~out (h : Tests.file) =
   Driver.Toolchain.mkdir_p out;
-  let options = match project.pfile with Some p -> [ "--project"; p ] | None -> [] in
+  let options = (match project.pfile with Some p -> [ "--project"; p ] | None -> []) @ List.concat_map (fun (text, _) -> [ "--config"; text ]) !Semantic.Project.config in
   let null = Unix.openfile (if Sys.win32 then "NUL" else "/dev/null") [ Unix.O_WRONLY ] 0 in
   let argv = Array.of_list ([ Sys.executable_name; "build"; "--lib"; "--vm"; "-X"; "for-tests"; h.path; "-o"; Filename.concat out (h.name ^ ".shbc") ] @ options) in
   let pid = Unix.create_process argv.(0) argv Unix.stdin null (if quiet then null else Unix.stderr) in

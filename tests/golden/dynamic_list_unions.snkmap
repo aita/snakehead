@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file dynamic_list_unions.cppm dynamic_list_unions.py
 54 4 class T:
-89 45 print(len(p))
+88 45 print(len(p))
 file dynamic_list_unions.impl.cpp dynamic_list_unions.py
 29 5 def __init__(self, v, kids):
 31 6 self.v = v
@@ -49,7 +49,7 @@ l 196 199
 210 50 print(vals)
 f 104 211 1 <module>
 215 36 keep = ["a"]
-g 265
-266 36 keep = ["a"]
-g 269
-270 36 keep = ["a"]
+g 264
+265 36 keep = ["a"]
+g 268
+269 36 keep = ["a"]

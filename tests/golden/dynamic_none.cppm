@@ -61,7 +61,6 @@ struct Vec : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int x{};
-    Any dyn_attrs_{};
 
     // L17: def __init__(self, x):
     SNK_SMALL void init_(Int x);
@@ -87,7 +86,6 @@ struct Item : Object {
     static const py::Descriptor descriptor;
     Int w{};
     py::member<Item> owner{};
-    Any dyn_attrs_{};
 
     // L34: def __init__(self, w):
     SNK_SMALL void init_(Int w);
@@ -103,7 +101,7 @@ struct Box;
 // L65: lambda n:
 struct lambda_closure_86 {
     static constexpr bool made_anew = true;
-    Any operator()(Any n);
+    Int operator()(Int n);
     void trace_fields(py::Tracer&) const;
 };
 
@@ -119,10 +117,9 @@ struct Box : Object {
     Optional<std::pair<Int, Int>> pt{};
     Optional<double> f{};
     py::member<Item> item{};
-    Any call{};
+    fn<Int(Int)> call{};
     py::member<Vec> vec{};
     Optional<bytes> b{};
-    Any dyn_attrs_{};
 
     // L43: def __init__(self):
     SNK_SMALL void init_();
@@ -290,7 +287,7 @@ struct Box : Object {
     SNK_SMALL void e52();
 
     // L228: def e53(self):
-    SNK_SMALL void e53();
+    void e53();
 
     // L231: def e54(self):
     SNK_SMALL void e54();

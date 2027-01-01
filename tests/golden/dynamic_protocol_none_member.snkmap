@@ -1,10 +1,10 @@
 snakehead-sourcemap 1
 file dynamic_protocol_none_member.cppm dynamic_protocol_none_member.py
 29 8 class Goes(Protocol):
-41 13 class Sized(Goes, Protocol):
-49 17 class No:
-58 21 class Yes:
-70 28 class Below(Yes):
+40 13 class Sized(Goes, Protocol):
+48 17 class No:
+56 21 class Yes:
+67 28 class Below(Yes):
 file dynamic_protocol_none_member.impl.cpp dynamic_protocol_none_member.py
 27 9 def go(self): ...
 30 24 def go(self):
@@ -22,4 +22,4 @@ file dynamic_protocol_none_member.impl.cpp dynamic_protocol_none_member.py
 f 37 200 1 <module>
 204 0 
 g 278
-g 312
+g 310

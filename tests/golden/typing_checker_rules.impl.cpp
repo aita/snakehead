@@ -67,7 +67,7 @@ str Tour::repr_() const
 }
 
 // L34: def stop(code: int) -> NoReturn:
-void stop(Int code)
+void stop(std::int64_t code)
 {
     SNK_DEF("stop", 34, void);
 
@@ -77,7 +77,7 @@ void stop(Int code)
     }
     while (true) {  SNK_POLL(37);
         // L38: sys.exit(code)
-        SNK_RAISE(py::system_exit(py::box(code)), 38);
+        SNK_RAISE(py::system_exit(py::box(Int(code))), 38);
     }
 }
 
@@ -88,11 +88,11 @@ SNK_SMALL std::variant<Int, str> size(std::variant<Int, str> x)
 }
 
 // L53: def local() -> int:
-SNK_SMALL Int local()
+SNK_SMALL std::int64_t local()
 {
     std::int64_t RATE = 5;
     RATE += 1;
-    return py::small(RATE);
+    return RATE;
 }
 
 // L59: def types(a: int | str, b: list[str] | None, c: dict[str, tuple[int, ...]], mode:
@@ -151,7 +151,7 @@ void snk_h_top()
             py::stored<Int>(typing_checker_rules::tour, typing_checker_rules::tour->shows + 1);
     typing_checker_rules::NAMES.append("b");
     // L84: print(tour, RATE, NAMES, local(), twice("a"), twice(b"b"))
-    Int snk_u = typing_checker_rules::local();  SNK_ROOTS(snk_u, (str) twice_1);
+    std::int64_t snk_u = typing_checker_rules::local();  SNK_ROOTS((str) twice_1);
     str twice_1 = typing_checker_rules::twice<str>("a");  SNK_KEEP(twice_1); SNK_CHECK(84);
     bytes twice_2 = typing_checker_rules::twice<bytes>(py::bytes_literal<"b">());  SNK_CHECK(84);
     py::print(typing_checker_rules::tour, typing_checker_rules::RATE, typing_checker_rules::NAMES,

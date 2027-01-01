@@ -36,11 +36,11 @@ using py::Any, py::BaseException, py::IndexError, py::Int, py::Iterator, py::Opt
 constexpr const char* snk_file_ = "thread_pool_calls.py";
 
 // L35: def __init__(self, k: int) -> None:
-SNK_SMALL void Pooled::init_(Int k)
+SNK_SMALL void Pooled::init_(std::int64_t k)
 {
     SNK_DEF("__init__", 35, void);
 
-    py::store(this, this->k, py::stored<Int>(this, k));  SNK_ROOTS(this);
+    py::store(this->k, k);  SNK_ROOTS(this);
     // L37: self.pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="own")
     ::snk::concurrent::futures::thread::ThreadPoolExecutor* threadpoolexecutor_1 =
             py::init_rooted(py::make<::snk::concurrent::futures::thread::ThreadPoolExecutor>(),
@@ -148,12 +148,12 @@ Int deep(::snk::concurrent::futures::thread::ThreadPoolExecutor* ex, Int n)
         value_1 = Int(0);
     } else {
         ::snk::concurrent::futures::thread::ThreadPoolExecutor* part_pool = ex;
-                SNK_ROOTS(ex, n, value_1,
+                SNK_ROOTS(ex, n,
                         (::snk::concurrent::futures::_base::Future<Int>*) part_pool_result);
         ::snk::concurrent::futures::_base::Future<Int>* part_pool_result =
                 ::snk::concurrent::futures::thread::_submit2<::snk::concurrent::futures::thread::ThreadPoolExecutor*,
                 Int, Int>(part_pool, thread_pool_calls::deep, ex, n - 1);
-                SNK_KEEP(part_pool_result); SNK_DROP(n); SNK_CHECK_GC(31);
+                SNK_KEEP(part_pool_result); SNK_DROP(n); SNK_CHECK(31); SNK_GC_WITH(value_1);
         Int result_1 = part_pool_result->result(Optional<double>{py::nothing});  SNK_CHECK(31);
         value_1 = 1 + result_1;
     }

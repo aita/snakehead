@@ -92,10 +92,10 @@ str Color_str_(Color self);
 struct Plain : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
+    std::int64_t x{};
 
     // L11: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     // L14: def __eq__(self, o: object) -> bool:
     bool eq_(Plain* o);

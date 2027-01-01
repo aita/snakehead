@@ -30,19 +30,24 @@ constexpr const char* snk_file_ = "std_socket_typed.py";
 // L6: def serve(srv: socket.socket) -> None:
 void serve(::snk::socket::socket* srv)
 {
-    SNK_DEF("serve", 6, void);  SNK_ROOTS(srv, (py::shadow::ErasedWide) held, (bytes) data);
+    SNK_DEF("serve", 6, void);
+    SNK_ROOTS(srv, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (bytes) data);
 
     auto held = srv->accept();  SNK_KEEP(held); SNK_GC();
     auto& [conn, addr] = held;  SNK_CHECK(7);
-    SNK_WITH(conn, 8, ::snk::socket::socket*) {
-        while (true) {  SNK_GC_POLL(9);
-            bytes data = conn->recv(1000, 0);  SNK_KEEP(data); SNK_CHECK(10);
-            if (py::len(data) == 0) {
-                break;
+    {
+        auto&& held_2 = conn;  SNK_KEEP(held_2);
+        SNK_WITH(held_2, 8, ::snk::socket::socket*) {
+            while (true) {  SNK_GC_POLL(9);
+                bytes data = conn->recv(1000, 0);  SNK_KEEP(data); SNK_CHECK(10);
+                if (py::len(data) == 0) {
+                    break;
+                }
+                conn->sendall(py::box(data.upper()), 0);  SNK_DROP(data); SNK_CHECK(13);
             }
-            conn->sendall(py::box(data.upper()), 0);  SNK_DROP(data); SNK_CHECK(13);
-        }
-    } SNK_END_WITH  SNK_PASS();
+        } SNK_END_WITH
+    }
+            SNK_PASS();
 }
 
 // std_socket_typed.py's top, which the initialisation runs.

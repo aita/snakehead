@@ -21,9 +21,9 @@ using py::Int, py::RuntimeError, py::ValueError, py::str;
 constexpr const char* snk_file_ = "except_as_leaving.py";
 
 // L1: def g() -> int:
-Int g()
+std::int64_t g()
 {
-    SNK_DEF("g", 1, Int);
+    SNK_DEF("g", 1, std::int64_t);
 
     std::int64_t e = 2;
     for (std::int64_t i = 0; i < 3; i++) {  SNK_GC();
@@ -41,9 +41,9 @@ Int g()
 }
 
 // L12: def h() -> int:
-Int h()
+std::int64_t h()
 {
-    SNK_DEF("h", 12, Int);
+    SNK_DEF("h", 12, std::int64_t);
 
     std::int64_t e = 3;
     for (std::int64_t i = 0; i < 3; i++) {  SNK_GC();
@@ -75,7 +75,7 @@ void snk_h_top()
         py::print(tmp_1);  SNK_CHECK_GC(26);
     } SNK_END_TRY
     // L27: print(h())
-    Int h_1 = except_as_leaving::h();  SNK_CHECK(27);
+    std::int64_t h_1 = except_as_leaving::h();  SNK_CHECK(27);
     py::print(h_1);  SNK_CHECK_GC(27);
 }
 

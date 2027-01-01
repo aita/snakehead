@@ -24,6 +24,7 @@
 
 #include "any.hpp"
 #include "array.hpp"
+#include "builtins.hpp"
 #include "bytes.hpp"
 #include "generators.hpp"
 #include "str.hpp"
@@ -145,6 +146,8 @@ inline bool range_fits(std::uint64_t n)
 // CPython's error where CPython raises one (1 + "a", 1 / 0).
 // (inplace: a += b, which its error's text spells `+=`)
 bool binary(Op op, const Any& a, const Any& b, Any& out, bool inplace = false);
+bool complex_power(Op op, const Any& a, const Any& b);
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void no_complex_power();
 // a == b, a < b...: the same (Eq and Ne of values of different types are an answer, not an error)
 bool compare(Op op, const Any& a, const Any& b, bool& out);
 // -a, +a, ~a, abs(a), bool(a), len(a), str(a), repr(a), int(a), float(a)
@@ -217,6 +220,11 @@ void note_absent(const Any& v, std::string_view name);
 // and all of them, for dir(): CPython's of the built-in type named (each between blanks), after what
 // every object has; what every object has alone for a type that is none of those
 std::string builtin_names(std::string_view type);
+// [its base or None, those names in one str or None for a class of the program or of its library]: of a type (stdlib/_dyn_classes.py)
+Any about_type(const Any& type);
+// the dict of the attributes that the program gave a function, or None for another value (the same)
+Any function_attributes(const Any& f);
+void about_type(const Any& type, Any& base, Any& names);
 // whether CPython has the attribute __name__ of what no list above tells: an object of a class of the program (has_dict: one
 // without __slots__), an exception, or, by its type's name, a function, a method, a generator, an iterator or a class
 // (class_name: which)
@@ -461,6 +469,8 @@ concept OneOf = (std::is_same_v<T, Us> || ...);
 template <class T>
 concept ReadOfAny = (std::is_pointer_v<T> && requires { std::remove_pointer_t<T>::descriptor; }) || std::is_enum_v<T> || BoxedValue<T>
     || OneOf<T, std::monostate, Int, double, bool, str, bytes, bytearray, list<Any>, tuple_of<Any>, dict<str, Any>>;
+// the int, str... that a is as an object of a class below one, or an IntEnum's or a StrEnum's member
+bool plain_value(const Any& a, Any& out);
 template <class V, std::size_t I = 0>
 V to_union(const Any& a, const char* type)
 {
@@ -472,6 +482,8 @@ V to_union(const Any& a, const char* type)
         if constexpr (requires { V(std::in_place_type<double>, 0.0); })
             if (a.kind() == Kind::Int)
                 return V(std::in_place_type<double>, to_float(a));
+        if (Any x; plain_value(a, x))
+            return to_union<V>(x, type);
         return expected(a, type), unfilled<V>();
     } else {
         using T = std::variant_alternative_t<I, V>;
@@ -494,6 +506,9 @@ auto to_object(const Any& a, [[maybe_unused]] bool optional) -> std::conditional
     else
         return static_cast<T*>(a.object());
 }
+// a traceback of dynamic code (e.__traceback__) where typed code takes one; `optional`: or None
+Traceback* traceback_of(const Any& a, bool optional);
+Any with_traceback_of(const Any& e, const Any& tb);
 // str(a) and repr(a)
 std::string text(const Any& a, bool as_str);
 // a typed list where dynamic code takes an Any (s.split()): a copy into a list[Any], as the VM's
@@ -699,10 +714,17 @@ bool item_as(const Any& x, T& out)
             out = nullptr;
             return true;
         }
+        if constexpr (std::is_same_v<T, const Descriptor*>) {   // (a class)
+            if (x.kind() != Kind::Type)
+                return false;
+            out = x.type_value();
+            return true;
+        } else {
         if (!any_is_object<std::remove_pointer_t<T>>(x))
             return false;
         out = static_cast<T>(x.object());
         return true;
+        }
     } else {
         return item_from(x, out);
     }
@@ -830,6 +852,7 @@ struct HeldText {
         else if constexpr (std::is_same_v<T, str>) return "str";
         else if constexpr (std::is_same_v<T, bytes>) return "bytes";
         else if constexpr (std::is_same_v<T, bytearray>) return "bytearray";
+        else if constexpr (std::is_same_v<T, const Descriptor*>) return "type";
         else if constexpr (std::is_pointer_v<T>) return type_short_name(&std::remove_pointer_t<T>::descriptor);
         else if constexpr (std::is_same_v<T, std::monostate>) return "None";
         else return "Any";
@@ -2004,7 +2027,6 @@ struct FuncObj : Object {
     const FuncInfo* info = nullptr;
     Any (*invoke)(FuncObj* self, const Any* args) = nullptr;
     const Object* (*closure)(const FuncObj* self) = nullptr;   // what it boxes: a variable's is boxed again at each read
-    Any attrs;     // the attributes it is given (a dict[str, Any]); None
     Any wrapped;   // the function that functools.wraps() says it wraps, whose names it has; None
 };
 
@@ -2029,7 +2051,6 @@ struct FnBox final : FuncObj {
     void trace_fields(Tracer& t) const
     {
         f.trace_fields(t);
-        trace(t, attrs);
         trace(t, wrapped);
     }
 };
@@ -2121,7 +2142,7 @@ struct DynIterator : Iterator<Any> {
     SNAKEHEAD_INLINE virtual bool send(const Any&, Any&) { return false; }
     // g.throw(e) and g.close() of a generator
     SNAKEHEAD_INLINE virtual Any throw_in(BaseException*) { return Any(); }
-    SNAKEHEAD_INLINE virtual void close() {}
+    SNAKEHEAD_INLINE virtual Any close() { return Any(); }
 };
 
 template <class T>
@@ -2185,11 +2206,13 @@ struct GenAdapter final : DynIterator {
         else
             return boxed(v);
     }
-    void close() override
+    Any close() override
     {
-        close_by_hand(it);
+        const bool returned = close_by_hand(it);
         if (load(it->state) == -1)
             store(ended, true);
+        Object* const args = returned ? it->stop_args() : nullptr;
+        return args == nullptr ? Any() : tuple_of<Any>::of_object(static_cast<ListObject<Any>*>(args))[0];
     }
     Object* stop_args() override { return load(told) ? nullptr : it->stop_args(); }
     void trace_fields(Tracer& t) const { t.edge(it); }
@@ -2371,6 +2394,14 @@ SNAKEHEAD_INLINE Any truediv(Any a, Any b)
     if (two_floats(a, b) && b.float_value() != 0.0) [[likely]]
         return Any::of_float(a.float_value() / b.float_value());
     return truediv_other(a, b);
+}
+// a ** b: of a float above 0 a float (another one may be a complex number, or an error)
+SNAKEHEAD_INLINE Any power(Any a, Any b)
+{
+    if (two_floats(a, b) && a.float_value() > 0.0) [[likely]]
+        if (const double r = std::pow(a.float_value(), b.float_value()); std::isfinite(r)) [[likely]]
+            return Any::of_float(r);
+    return arith(Op::Pow, a, b);
 }
 Any floordiv(Any a, Any b);
 Any mod(Any a, Any b);
@@ -2598,6 +2629,18 @@ template <class T>
 SNAKEHEAD_INLINE std::int64_t quick_size(const list<T>& l) { return static_cast<std::int64_t>(l.object()->items.size()); }
 template <class T>
 SNAKEHEAD_INLINE const T& quick_item(const list<T>& l, std::int64_t i) { return snakehead::detail::ListSlot<T>::get(l.object()->items.begin()[i]); }
+// A list that is changed as it is: no copy of a list of dynamic code's (own_list)
+template <class T>
+SNAKEHEAD_INLINE bool quick_owned(const list<T>& l)
+{
+    const Object* const o = l.object();
+    return o != nullptr && o->type == &ListObject<T>::gc_type;
+}
+template <class T>
+SNAKEHEAD_INLINE void quick_put(const list<T>& l, std::int64_t i, std::type_identity_t<T> v)
+{
+    l.object()->items.in_place(static_cast<std::size_t>(i)) = typename snakehead::detail::ListSlot<T>::type(l.in_place(v));
+}
 
 // A local of dynamic code before its first assignment: a value no script makes. bound: its read
 // where that may come first (an UnboundLocalError pending); free: the same in a closure.
@@ -2626,6 +2669,9 @@ SNAKEHEAD_INLINE Any defined(Any a, const char* name)   // a variable of the mod
 
 // a bound of range(), a start of enumerate(): the int a is, or its __index__'s
 Int index_value(Any a);
+// a standard module's float parameter: the number a is, or what its __float__ or __index__ gives
+SNAKEHEAD_RAISES double real_value_of(const Any& a);
+inline double real_value(const Any& a) { return a.kind() == Kind::Float ? a.float_value() : real_value_of(a); }
 // a, whose type is the int or the str that is read and no Enum's member (the builtin "exact")
 Any no_exact(const Any& a, const char* type);
 SNAKEHEAD_INLINE Any exact_int(const Any& a) { return a.type() == &int_type ? a : no_exact(a, "int"); }
@@ -2652,7 +2698,7 @@ constexpr std::string_view names_of_builtins[] = {
     "bytearray", "str", "int", "float", "bool", "wraps", "typeobj", "type", "union", "isinstance", "abstract",
     "protocol", "issubclass", "reversed", "pow", "divmod", "round", "format", "floor", "ceil", "trunc", "ord", "chr",
     "getslice", "setslice", "delslice", "seq_index", "slice_bound", "index_of", "hex", "oct", "bin",
-    "copied",
+    "copied", "complex_zero", "method", "delattr", "real", "reals", "indexes",
 };
 constexpr std::size_t n_builtins = std::size(names_of_builtins);
 // Where each name is found: by its hash, then the places after
@@ -2811,6 +2857,23 @@ SNAKEHEAD_INLINE Any method_held(const Site& s, Any o)
     if (o.type() == a->reads) [[likely]]
         return load(*reinterpret_cast<const Any*>(reinterpret_cast<const char*>(o.object_unchecked()) + a->offset));
     return method_held_of(s, o);
+}
+// The same where nothing but the call reads it: o itself where that is a method of o's class (call_kept), so that no object is made for it
+Any method_kept_of(const Site& s, Any o);
+SNAKEHEAD_INLINE Any method_kept(const Site& s, Any o)
+{
+    if (o.type() == s.last.load(std::memory_order_acquire)->calls) [[likely]]
+        return o;
+    return method_kept_of(s, o);
+}
+// ... and the call: of the method of the object's class, whatever attribute the object was given since
+Any call_kept_of(const Site& s, Any held, std::initializer_list<Any> args);
+SNAKEHEAD_INLINE Any call_kept(const Site& s, Any held, std::initializer_list<Any> args)
+{
+    const Answer* const a = s.last.load(std::memory_order_acquire);
+    if (held.type() == a->calls && args.size() == a->nparams) [[likely]]
+        return a->call(held.object_unchecked(), args.begin());
+    return call_kept_of(s, held, args);
 }
 // o itself, for a call o.m(...) whose arguments do something: CPython's AttributeError where o has no m, raised before they run
 Any method_there_of(const Site& s, Any o);
@@ -3134,7 +3197,7 @@ inline Any getitem(Any a, Any key)
 bool is_same_other(const Any& a, const Any& b);
 inline bool is_same(const Any& a, const Any& b)
 {
-    const auto of_a_class = [](const Any& v) { return v.kind() == Kind::Class && (v.type()->flags & DescFlags::dyn_function) == 0; };
+    const auto of_a_class = [](const Any& v) { return v.kind() == Kind::Class && (v.type()->flags & (DescFlags::dyn_function | DescFlags::read_again)) == 0; };
     if (of_a_class(a) || of_a_class(b)) [[likely]]
         return a.type() == b.type() && a.object() == b.object();
     if (a.kind() == Kind::Type && b.kind() == Kind::Type)
@@ -3526,6 +3589,8 @@ void over_cached(const Descriptor* c, std::string_view name);
 void over_member(std::string_view name);   // C.RED = x, RED a member of the Enum C: CPython's AttributeError
 // Whether a is a member of an IntEnum of stdlib/_enum.py (text: of a StrEnum), and the int or the str it is
 bool enum_prim(const Any& a, bool text, Any& out);
+// the value of an object of a class below that built-in type (stdlib/_dyn_values.py)
+bool held_value(const Any& a, std::string_view type, Any& out);
 void enum_members_given(int twin, Object* members);   // what <enum_twin> gives (any.hpp, enum_member)
 bool own_member_value(const Any& a, Any& out);
 extern bool (*enum_member_value)(const Any& a, Any& out);   // the engine's read of a member's _value_
@@ -3555,6 +3620,7 @@ bool has_builtin_method(std::string_view type, std::string_view name);
 bool is_namedtuple_method(std::string_view name);   // what a NamedTuple has besides its class's own
 std::string unexpected_keyword_text(std::string_view shown, std::string_view given, const std::vector<std::string_view>& names);
 std::string positional_only_text(std::string_view shown, const std::string& names);
+std::string ascii_of(const std::string& text);   // ascii(): a repr with each code point beyond ASCII escaped
 std::string too_many_text(std::string_view shown, std::size_t lo, std::size_t hi, std::size_t given, std::size_t kwonly);
 // The operation a dunder method of a built-in type is (xs.__len__()), its operands the object and
 // the arguments; false for another name
@@ -3600,5 +3666,20 @@ inline std::string to_text(const Any& a) { return dyn::text(a, true); }
 inline std::string repr_text(const Any& a) { return dyn::text(a, false); }
 // repr() of an Any the shared runtime makes itself (errors.cpp)
 std::string any_repr_text(const Any& a);
+
+// x is o, of an Any and an object of a class (or None): whether the Any holds that very object.
+template <class B>
+    requires(!std::is_same_v<B, Any>)
+SNAKEHEAD_INLINE bool same_object(const Any& a, const B& b)
+{
+    const auto p = detail::object_pointer(b);
+    return p != nullptr ? a.object() == static_cast<const Object*>(p) : a.kind() == Kind::None;
+}
+template <class B>
+    requires(!std::is_same_v<B, Any>)
+SNAKEHEAD_INLINE bool same_object(const B& b, const Any& a)
+{
+    return same_object(a, b);
+}
 
 }  // namespace snakehead

@@ -1,26 +1,26 @@
 snakehead-sourcemap 1
 file dynamic_unbound_instances.cppm dynamic_unbound_instances.py
 30 23 class Box:
-55 14 def last(xs):
-62 15 for x in xs:
-64 16 found = x
-66 17 try:
-68 18 return found
-l 67 71
-73 20 return "none"
-l 72 75
-76 17 try:
-f 56 79 14 last
-81 14 def last(xs):
-88 15 for x in xs:
-90 16 found = x
-92 17 try:
-94 18 return found
-l 93 97
-99 20 return "none"
-l 98 101
-102 17 try:
-f 82 105 14 last
+54 14 def last(xs):
+61 15 for x in xs:
+63 16 found = x
+65 17 try:
+67 18 return found
+l 66 70
+72 20 return "none"
+l 71 74
+75 17 try:
+f 55 78 14 last
+80 14 def last(xs):
+87 15 for x in xs:
+89 16 found = x
+91 17 try:
+93 18 return found
+l 92 96
+98 20 return "none"
+l 97 100
+101 17 try:
+f 81 104 14 last
 file dynamic_unbound_instances.impl.cpp dynamic_unbound_instances.py
 25 24 def pick(self, x, bind):
 33 25 if bind:

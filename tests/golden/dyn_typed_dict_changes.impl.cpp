@@ -1097,7 +1097,6 @@ void snk_h_start()
 void Item::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Item, "Item", "__main__");
@@ -1113,7 +1112,6 @@ void Shop::trace_fields(py::Tracer& t) const
     py::trace(t, this->items);
     py::trace(t, this->nums);
     py::trace(t, this->tags);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Shop, "Shop", "__main__");
@@ -1201,8 +1199,7 @@ static const py::dyn::Method snk_dyn_Item_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Item_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Item_{&Item::descriptor, snk_dyn_Item_fields_, 1,
-        snk_dyn_Item_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Item*>(o)->dyn_attrs_; }, snk_dyn_Item_init_, 1,
+        snk_dyn_Item_methods_, 1, nullptr, 0, nullptr, snk_dyn_Item_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Item>(), a0_))); },
@@ -1280,8 +1277,7 @@ static const py::dyn::Method snk_dyn_Shop_methods_[] = {
          return py::box(static_cast<Shop*>(o)->seen()); }},
 };
 static const py::dyn::ClassTable snk_dyn_Shop_{&Shop::descriptor, snk_dyn_Shop_fields_, 9,
-        snk_dyn_Shop_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Shop*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Shop_methods_, 2, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Shop>()))); },
         "Shop.__init__", 0, nullptr, 0, &py::dyn::clone_object<Shop>};

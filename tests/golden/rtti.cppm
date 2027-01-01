@@ -137,10 +137,10 @@ struct Square : Shape {
 struct Cube : Square {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int depth{};
+    std::int64_t depth{};
 
     // L38: def __init__(self, side: float, depth: int) -> None:
-    SNK_SMALL void init_(double side, Int depth);
+    SNK_SMALL void init_(double side, std::int64_t depth);
 
     void trace_fields(py::Tracer& t) const;
 };

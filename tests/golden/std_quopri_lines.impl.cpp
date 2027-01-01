@@ -45,12 +45,11 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
             (py::shadow::ErasedWide) held_3, (bytes) snk_u, (list<bytes>) comp,
-            (Int) ZuZu43_20_from_1, (Int) ZuZu43_20_to_1, (py::RangeLoop<true>) ZuZu43_20_range_1,
-            (Int) ZuZu43_20_big_1, (bytes) data_1, (list<bytes>) out_2, (bytes) text_2,
-            (list<bytes>) out_3, (bytes) data_2, (Int) n_1, (bytes) value_1, (bytes) snk_u_1,
-            (bytes) value_2, (bytes) tmp_3, (bytes) unhexlify_1, (bytes) tmp_5, (bytes) unhexlify_2,
-            (bytes) tmp_6, (py::shadow::ErasedWide) held_4, (Int) c_item_1, (bytes) tmp_7,
-            (bytes) tmp_8, (Int) at_2);
+            (Int) ZuZu43_20_from_1, (py::RangeLoop<true>) ZuZu43_20_range_1, (Int) ZuZu43_20_big_1,
+            (bytes) data_1, (list<bytes>) out_2, (bytes) text_2, (list<bytes>) out_3,
+            (bytes) data_2, (Int) n_1, (bytes) value_1, (bytes) snk_u_1, (bytes) value_2,
+            (bytes) tmp_3, (bytes) unhexlify_1, (bytes) tmp_5, (bytes) unhexlify_2, (bytes) tmp_6,
+            (py::shadow::ErasedWide) held_4, (bytes) tmp_7, (bytes) tmp_8, (Int) at_2);
 
     ::snk::binascii::snk_h_init();
     ::snk::random::snk_h_init();  SNK_CHECK(6);
@@ -113,8 +112,7 @@ void snk_h_top()
                                     bool ZuZu43_20_cut_1 = false;
                                     py::range_bounds(ZuZu43_20_from_1, ZuZu43_20_to_1, 1,
                                             ZuZu43_20_a_1, ZuZu43_20_b_1, nullptr,
-                                            &ZuZu43_20_cut_1);
-                                            SNK_KEEP(ZuZu43_20_from_1, ZuZu43_20_to_1);
+                                            &ZuZu43_20_cut_1);  SNK_KEEP(ZuZu43_20_from_1);
                                     if (ZuZu43_20_cut_1) {
                                         py::RangeLoop<true> ZuZu43_20_range_1 =
                                                 py::RangeLoop<true>(ZuZu43_20_from_1,
@@ -251,7 +249,7 @@ void snk_h_top()
             std_quopri_lines::snk_h_set_at = true;
             {
                 auto&& held_4 = py::bytes_literal<"/:@G`g\000\377 ">();  SNK_KEEP(held_4);
-                for (Int c_item_1 : held_4) {  SNK_KEEP(c_item_1); SNK_GC();
+                for (Int c_item_1 : held_4) {  SNK_GC_WITH(c_item_1);
                     std_quopri_lines::c = c_item_1;  SNK_POLL(59);
                     std_quopri_lines::snk_h_set_c = true;
                     SNK_TRY {

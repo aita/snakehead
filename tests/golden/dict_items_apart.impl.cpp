@@ -433,8 +433,8 @@ void snk_h_top()
                     (Any) held73_4, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12,
                     (py::shadow::ErasedWide) held_3, (Any) bad_item_1, (Any) tmp_13, (Any) tmp_14,
                     (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (py::shadow::ErasedWide) held_4,
-                    (Any) f_item_1, (Any) print_arg2, (Any) held85, (Any) held85_2, (Int) held85_3,
-                    (Any) tmp_20, (Any) held85_4);
+                    (Any) print_arg2, (Any) held85, (Any) held85_2, (Int) held85_3, (Any) tmp_20,
+                    (Any) held85_4);
     Any snk_u_5 = Any();  SNK_KEEP(snk_u_5); SNK_GC();
     Any snk_u_6 = py::box(Int(7));  SNK_KEEP(snk_u_6); SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("x")), py::box(Int(1))});
@@ -607,7 +607,7 @@ void snk_h_top()
             {
                 auto&& held_4 = list<Any>{tmp_13, tmp_14, tmp_15, tmp_16, tmp_17};
                         SNK_KEEP(held_4);
-                for (Any f_item_1 : held_4) {  SNK_KEEP(f_item_1); SNK_GC();
+                for (Any f_item_1 : held_4) {  SNK_GC_WITH(f_item_1);
                     dict_items_apart::f = f_item_1;  SNK_POLL(75);
                     dict_items_apart::snk_h_set_f = true;
                     SNK_TRY {

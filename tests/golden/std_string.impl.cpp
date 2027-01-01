@@ -260,9 +260,8 @@ void validity_and_ids()
             SNK_ROOTS((py::stack<::snk::string::Template>) template_obj,
                     (py::stack<::snk::string::Template>) template_obj_1,
                     (py::stack<::snk::string::Template>) template_obj_2, text,
-                    (py::shadow::ErasedWide) held, (str) text_item_1,
-                    (py::shadow::ErasedWide) held_2, (str) text_item_2,
-                    (py::shadow::ErasedWide) held_3, (str) text_item_3);
+                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
+                    (py::shadow::ErasedWide) held_3);
     {
         auto&& held = [] {
             static constexpr py::TextRow snk_rows_[] = {
@@ -279,7 +278,7 @@ void validity_and_ids()
             };
             return py::of_rows<list<str>>(snk_rows_);
         }();  SNK_KEEP(held);
-        for (str text_item_1 : held) {  SNK_KEEP(text_item_1); SNK_GC();
+        for (str text_item_1 : held) {  SNK_GC_WITH(text_item_1);
             text = text_item_1;  SNK_KEEP(text); SNK_POLL(37); SNK_KEEP(template_obj);
             // L38: print(text, Template(text).is_valid())
             bool is_valid_1 = py::init(template_obj.make(), text)->is_valid();  SNK_CHECK(38);
@@ -304,7 +303,7 @@ void validity_and_ids()
             };
             return py::of_rows<list<str>>(snk_rows_);
         }();  SNK_KEEP(held_2);
-        for (str text_item_2 : held_2) {  SNK_KEEP(text_item_2); SNK_GC();
+        for (str text_item_2 : held_2) {  SNK_GC_WITH(text_item_2);
             text = text_item_2;  SNK_KEEP(text); SNK_POLL(39); SNK_KEEP(template_obj_1);
             // L40: print(text, Template(text).is_valid())
             bool is_valid_2 = py::init(template_obj_1.make(), text)->is_valid();  SNK_CHECK(40);
@@ -330,7 +329,7 @@ void validity_and_ids()
             };
             return py::of_rows<list<str>>(snk_rows_);
         }();  SNK_KEEP(held_3);
-        for (str text_item_3 : held_3) {  SNK_KEEP(text_item_3); SNK_GC();
+        for (str text_item_3 : held_3) {  SNK_GC_WITH(text_item_3);
             text = text_item_3;  SNK_KEEP(text); SNK_POLL(41); SNK_KEEP(template_obj_2);
             // L43: print(text, Template(text).get_identifiers())
             list<str> get_identifiers_1 = py::init(template_obj_2.make(), text)->get_identifiers();

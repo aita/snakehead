@@ -13,4 +13,4 @@ def push(h: Any, x: Any) -> None: may raise TypeError, AttributeError, ValueErro
 def numbers(n: int) -> list[int]: may raise TypeError, OverflowError, ValueError, IndexError, MemoryError, ZeroDivisionError, KeyboardInterrupt, RecursionError; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, UnicodeEncodeError, MemoryError, KeyboardInterrupt, Exception; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, UnicodeEncodeError, MemoryError, KeyboardInterrupt, Exception; may allocate
-cpp-interface baf2633a0873626d14a7cba0a0374b8d
+cpp-interface 7c0e78306eaae68c17a1365ce59761d1

@@ -1,36 +1,36 @@
 snakehead-sourcemap 1
 file dynamic_none_updates.cppm dynamic_none_updates.py
-52 4 class B:
-70 11 class B2:
-88 18 class B3:
+53 4 class B:
+71 11 class B2:
+89 18 class B3:
 file dynamic_none_updates.impl.cpp dynamic_none_updates.py
-27 5 def __init__(self): self.xs = None
-33 6 def fill(self): self.xs = [1, 2]
-f 34 39 6 fill
-42 7 def swap(self): self.xs = [9]; return [3]
-f 43 48 7 swap
-51 12 def __init__(self): self.xs = None
-57 13 def fill(self): self.xs = 1
-63 14 def swap(self): self.xs = 9; return 3
-70 19 def __init__(self): self.xs = None
-76 20 def fill(self): self.xs = [1, 2]
-f 77 82 20 fill
-85 21 def swap(self): self.xs = [9]; return [3]
-f 86 91 21 swap
-94 22 def go(self): self.xs += self.swap(); return self.xs
-f 95 112 22 go
-115 8 b = B(); b.fill()
+28 5 def __init__(self): self.xs = None
+34 6 def fill(self): self.xs = [1, 2]
+f 35 40 6 fill
+43 7 def swap(self): self.xs = [9]; return [3]
+f 44 49 7 swap
+52 12 def __init__(self): self.xs = None
+58 13 def fill(self): self.xs = 1
+64 14 def swap(self): self.xs = 9; return 3
+71 19 def __init__(self): self.xs = None
+77 20 def fill(self): self.xs = [1, 2]
+f 78 83 20 fill
+86 21 def swap(self): self.xs = [9]; return [3]
+f 87 92 21 swap
+95 22 def go(self): self.xs += self.swap(); return self.xs
+f 96 113 22 go
+116 8 b = B(); b.fill()
 136 9 b.xs += b.swap()
 186 10 print(b.xs)
 189 15 b2 = B2(); b2.fill()
 191 16 b2.xs += b2.swap()
-202 17 print(b2.xs)
-205 23 b = B3(); b.fill()
-209 24 print(b.go())
-212 25 c = B3()
-213 26 try: c.xs += c.swap()
-l 214 227
-229 27 except TypeError as e: print(e, c.xs)
-l 228 233
-f 116 234 1 <module>
-238 8 b = B(); b.fill()
+204 17 print(b2.xs)
+207 23 b = B3(); b.fill()
+211 24 print(b.go())
+214 25 c = B3()
+215 26 try: c.xs += c.swap()
+l 216 229
+231 27 except TypeError as e: print(e, c.xs)
+l 230 235
+f 117 236 1 <module>
+240 8 b = B(); b.fill()

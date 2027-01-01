@@ -104,7 +104,7 @@ void snk_h_top()
                     (str) tmp_2,
                     (::snk::http::cookies::Morsel*) own_11_ZuZugetitem_ZuZuBaseCookie_12,
                     (str) OutputString_1, (str) js_output_1, (py::shadow::ErasedWide) held,
-                    (str) t_item_1, (str) t_1, (str) held29, (str) held29_2, (list<Any>) comp,
+                    (str) t_1, (str) held29, (str) held29_2, (list<Any>) comp,
                     (list<::snk::http::cookies::Morsel*>) values_1,
                     (::snk::http::cookies::Morsel*) m, (Any) held29_3, (str) print_arg0,
                     (Any) tmp_3, (::snk::http::cookies::BaseCookie*) basecookie_1,
@@ -113,7 +113,7 @@ void snk_h_top()
                     (Any) print_arg2, (::snk::http::cookies::Morsel*) morsel_1,
                     (::snk::http::cookies::Morsel*) copy_1, (str) print_text3, (Any) held39_2,
                     (Any) held39_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8,
-                    (py::shadow::ErasedWide) held_2, (Any) f_item_1);
+                    (py::shadow::ErasedWide) held_2);
     ::snk::http::snk_h_init();
     ::snk::http::cookies::snk_h_init();  SNK_CHECK(3);
     ::snk::_dyn_enums_http::snk_h_init();  SNK_CHECK(3);
@@ -253,7 +253,7 @@ void snk_h_top()
     }());
     {
         auto&& held = std_http_cookies::texts;  SNK_KEEP(held);
-        for (str t_item_1 : held) {  SNK_KEEP(t_item_1); SNK_GC();
+        for (str t_item_1 : held) {  SNK_GC_WITH(t_item_1);
             std_http_cookies::t = t_item_1;  SNK_POLL(25);
             std_http_cookies::snk_h_set_t = true;
             // L26: c = cookies.SimpleCookie()
@@ -380,7 +380,7 @@ void snk_h_top()
             SNK_CHECK_GC(40);
     {
         auto&& held_2 = list<Any>{tmp_4, tmp_5, tmp_6, tmp_7, tmp_8};  SNK_KEEP(held_2);
-        for (Any f_item_1 : held_2) {  SNK_KEEP(f_item_1); SNK_GC();
+        for (Any f_item_1 : held_2) {  SNK_GC_WITH(f_item_1);
             std_http_cookies::f = f_item_1;  SNK_POLL(40);
             std_http_cookies::snk_h_set_f = true;
             SNK_TRY {

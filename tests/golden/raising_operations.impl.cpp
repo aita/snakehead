@@ -28,15 +28,14 @@ constexpr const char* snk_file_ = "raising_operations.py";
 
 // L9: def op(k: int, n: int, z: int, s: str, xs: list[int], f: float) -> str:
 // One operation that raises, under an except clause for another class.
-str op(Int k, Int n, Int z, str s, list<Int> xs, double f)
+str op(std::int64_t k, Int n, std::int64_t z, str s, list<Int> xs, double f)
 {
     SNK_DEF("op", 9, str);
 
     str r = "?";
-            SNK_ROOTS(k, n, z, s, xs, r, (list<str>) tmp_4, (bytes) tmp_8, (Int) value_6,
-                    (list<Int>) value_8, (std::pair<double, double>) tmp_22, (list<Int>) tmp_24,
-                    (bytes) tmp_27, (Int) tmp_32, (Int) min_of_comp, (list<double>) snk_u,
-                    (bytearray) tmp_45);
+            SNK_ROOTS(n, s, xs, r, (list<str>) tmp_4, (bytes) tmp_8, (list<Int>) value_8,
+                    (std::pair<double, double>) tmp_22, (list<Int>) tmp_24, (bytes) tmp_27,
+                    (Int) tmp_32, (list<double>) snk_u, (bytearray) tmp_45);
     SNK_TRY {
         if (k == 0) {
             // L13: r = str(n / 3)
@@ -114,12 +113,12 @@ str op(Int k, Int n, Int z, str s, list<Int> xs, double f)
             r = tmp_10;  SNK_KEEP(r);
         } else if (k == 16) {
             // L29: r = str(int(f * math.nan) if z == 0 else 0)
-            Int value_6;  SNK_KEEP(value_6);
+            Int value_6;
             if (z == 0) {
                 Int tmp_11 = py::to_int(f * ::snk::math::nan);  SNK_CHECK(29);
-                value_6 = tmp_11;  SNK_KEEP(value_6);
+                value_6 = tmp_11;
             } else {
-                value_6 = Int(0);  SNK_KEEP(value_6);
+                value_6 = Int(0);
             }
             str tmp_12 = py::to_str(value_6);  SNK_CHECK(29); SNK_GC_WITH(tmp_12);
             r = tmp_12;  SNK_KEEP(r);
@@ -176,36 +175,29 @@ str op(Int k, Int n, Int z, str s, list<Int> xs, double f)
         } else if (k == 27) {
             // L40: r = str(1 << (z - 1))
             Int lshift_1{};
-            SNK_REQUIRE(py::lshift(Int(1), z - 1, lshift_1), 40);
+            SNK_REQUIRE(py::lshift(Int(1), py::small(z - 1), lshift_1), 40);
             str tmp_21 = py::to_str(lshift_1);  SNK_CHECK(40); SNK_GC_WITH(tmp_21);
             r = tmp_21;  SNK_KEEP(r);
         } else if (k == 29) {
             // L41: r = str(divmod(f, z * 1.0))
-            double value_10{};
-            SNK_REQUIRE(py::to_float(z, value_10), 41);
-            std::pair<double, double> tmp_22 = py::divmod_float(f, value_10 * 1.0);
+            std::pair<double, double> tmp_22 = py::divmod_float(f, static_cast<double>(z) * 1.0);
                     SNK_KEEP(tmp_22); SNK_CHECK_GC(41);
             r = str(py::repr_text(tmp_22));  SNK_KEEP(r); SNK_DROP(tmp_22); SNK_GC();
         } else if (k == 30) {
             // L42: r = str(f % z)
-            double value_11{};
-            SNK_REQUIRE(py::to_float(z, value_11), 42);
             double mod_1{};
-            SNK_REQUIRE(py::mod(f, value_11, mod_1), 42);
+            SNK_REQUIRE(py::mod(f, static_cast<double>(z), mod_1), 42);
             r = py::to_str(mod_1);  SNK_KEEP(r); SNK_GC();
         } else if (k == 31) {
             // L43: r = str(f // z)
-            double value_12{};
-            SNK_REQUIRE(py::to_float(z, value_12), 43);
             double floordiv_1{};
-            SNK_REQUIRE(py::floordiv(f, value_12, floordiv_1), 43);
+            SNK_REQUIRE(py::floordiv(f, static_cast<double>(z), floordiv_1), 43);
             r = py::to_str(floordiv_1);  SNK_KEEP(r); SNK_GC();
         } else if (k == 32) {
             // L44: r = str(z ** -1)
-            double value_13{};
-            SNK_REQUIRE(py::to_float(z, value_13), 44);
             double fpow_2{};
-            SNK_REQUIRE(py::fpow(value_13, static_cast<double>(-1), fpow_2), 44);  SNK_GC();
+            SNK_REQUIRE(py::fpow(static_cast<double>(z), static_cast<double>(-1), fpow_2), 44);
+                    SNK_GC();
             r = py::to_str(fpow_2);  SNK_KEEP(r); SNK_GC();
         } else if (k == 33) {
             // L45: r = str(xs[n])
@@ -328,8 +320,8 @@ str op(Int k, Int n, Int z, str s, list<Int> xs, double f)
             Int tmp_32 = py::int_text(::snk::math::gcd(tuple_of<Int>{n, z}));
                     SNK_KEEP(tmp_32); SNK_CHECK_GC(53);
             Int comb_1 = ::snk::math::comb(3, -1);  SNK_CHECK(53);
-            str value_14 = py::format(tmp_32, comb_1);  SNK_CHECK(53); SNK_GC_WITH(value_14);
-            r = value_14;  SNK_KEEP(r);
+            str value_10 = py::format(tmp_32, comb_1);  SNK_CHECK(53); SNK_GC_WITH(value_10);
+            r = value_10;  SNK_KEEP(r);
         } else if (k == 42) {
             // L54: r = str(s.index("Q"))
             Int tmp_33 = s.index("Q");  SNK_CHECK(54); SNK_GC_WITH(tmp_33);
@@ -337,22 +329,22 @@ str op(Int k, Int n, Int z, str s, list<Int> xs, double f)
             r = tmp_34;  SNK_KEEP(r);
         } else if (k == 43) {
             // L55: r = str(min([x for x in xs if x > 99]))
-            Int min_of_comp = 0;  SNK_KEEP(min_of_comp);
+            Int min_of_comp = 0;
             bool seen_of_comp = false;
             for (Int x : xs) {  SNK_POLL(55);
                 if (x > 99) {
                     if (!seen_of_comp) {
-                        min_of_comp = x;  SNK_KEEP(min_of_comp);
+                        min_of_comp = x;
                         seen_of_comp = true;
                     } else if (x < min_of_comp) {
-                        min_of_comp = x;  SNK_KEEP(min_of_comp);
+                        min_of_comp = x;
                     }
                 }
             }
             if (!seen_of_comp) {
                 Int tmp_35 = py::list_min(list<Int>::to_fill());
-                        SNK_CHECK(55); SNK_GC_WITH(tmp_35);
-                min_of_comp = tmp_35;  SNK_KEEP(min_of_comp);
+                        SNK_CHECK(55); SNK_GC_WITH(min_of_comp, tmp_35);
+                min_of_comp = tmp_35;
             }
             str tmp_36 = py::to_str(min_of_comp);  SNK_CHECK(55); SNK_GC_WITH(tmp_36);
             r = tmp_36;  SNK_KEEP(r);
@@ -369,9 +361,9 @@ str op(Int k, Int n, Int z, str s, list<Int> xs, double f)
         } else if (k == 46) {
             // L58: r = str(sum([f, 1.0], n * 1.0))
             list<double> snk_u = list<double>{f, 1.0};  SNK_KEEP(snk_u);
-            double value_15{};
-            SNK_REQUIRE(py::to_float(n, value_15), 58);
-            r = py::to_str(py::list_fsum(snk_u, value_15 * 1.0));
+            double value_11{};
+            SNK_REQUIRE(py::to_float(n, value_11), 58);
+            r = py::to_str(py::list_fsum(snk_u, value_11 * 1.0));
                     SNK_KEEP(r); SNK_DROP(snk_u); SNK_GC();
         } else if (k == 47) {
             // L59: r = str(round(f * 1e308, -308))
@@ -383,9 +375,9 @@ str op(Int k, Int n, Int z, str s, list<Int> xs, double f)
             r = py::to_str(tmp_39);  SNK_KEEP(r); SNK_GC();
         } else if (k == 49) {
             // L61: r = str(math.hypot(f, n))
-            double value_16{};
-            SNK_REQUIRE(py::to_float(n, value_16), 61);
-            r = py::to_str(py::math::hypot2(f, value_16));  SNK_KEEP(r); SNK_GC();
+            double value_12{};
+            SNK_REQUIRE(py::to_float(n, value_12), 61);
+            r = py::to_str(py::math::hypot2(f, value_12));  SNK_KEEP(r); SNK_GC();
         } else if (k == 50) {
             // L62: r = str(math.floor(n / 1))
             double truediv_3{};
@@ -396,9 +388,9 @@ str op(Int k, Int n, Int z, str s, list<Int> xs, double f)
             r = tmp_40;  SNK_KEEP(r);
         } else if (k == 51) {
             // L63: r = str(max(f, n * 1.0))
-            double value_17{};
-            SNK_REQUIRE(py::to_float(n, value_17), 63);
-            r = py::to_str(py::max_of<double>(f, value_17 * 1.0));  SNK_KEEP(r); SNK_GC();
+            double value_13{};
+            SNK_REQUIRE(py::to_float(n, value_13), 63);
+            r = py::to_str(py::max_of<double>(f, value_13 * 1.0));  SNK_KEEP(r); SNK_GC();
         } else if (k == 52) {
             r = py::format(f > n, f == n, n < f);  SNK_KEEP(r); SNK_GC();
         } else if (k == 53) {
@@ -433,29 +425,29 @@ str op(Int k, Int n, Int z, str s, list<Int> xs, double f)
         }
     } SNK_EXCEPT(NotImplementedError) {
         r = "wrong";  SNK_KEEP(r);
-    } SNK_END_GUARD  SNK_DROP(n, s, xs, z); SNK_PASS();
-    py::print("  after op", k);  SNK_DROP(k); SNK_CHECK_GC(74);
+    } SNK_END_GUARD  SNK_DROP(n, s, xs); SNK_PASS();
+    py::print("  after op", k);  SNK_GC();
     return r;
 }
 
 // L78: def mid(k: int, n: int) -> str:
-SNK_SMALL str mid(Int k, Int n)
+SNK_SMALL str mid(std::int64_t k, Int n)
 {
     SNK_DEF("mid", 78, str);
 
-    list<Int> xs{1, 2, 3, 4};  SNK_ROOTS(k, xs, (str) r);
+    list<Int> xs{1, 2, 3, 4};  SNK_ROOTS(xs, (str) r);
     str r = raising_operations::op(k, n, 0, "aé,b", xs, 1.5);  SNK_KEEP(r); SNK_CHECK(80);
-    py::print("  after mid", k, xs);  SNK_DROP(k, xs); SNK_CHECK_GC(81);
+    py::print("  after mid", k, xs);  SNK_DROP(xs); SNK_CHECK_GC(81);
     return r + ".";
 }
 
 // L85: def direct(k: int, n: int, z: int) -> float:
 // Straight in a loop, with a clean-up.
-double direct(Int k, Int n, Int z)
+double direct(std::int64_t k, Int n, std::int64_t z)
 {
     SNK_DEF("direct", 85, double);
 
-    double t = 0.0;  SNK_ROOTS(k, n, z);
+    double t = 0.0;  SNK_ROOTS(n);
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(88);
         const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -563,7 +555,7 @@ void main()
         for (; k < k_end_1; k++) {  SNK_GC();
             SNK_TRY {
                 // L112: print(k, mid(k, BIG)[:60])
-                str mid_1 = raising_operations::mid(py::small(k), raising_operations::BIG);
+                str mid_1 = raising_operations::mid(k, raising_operations::BIG);
                         SNK_KEEP(mid_1); SNK_CHECK(112);
                 py::print(k, mid_1.slice(0, 60));  SNK_DROP(mid_1); SNK_CHECK(112);
             } SNK_EXCEPT_OF(Exception, (OverflowError, ValueError, ZeroDivisionError, IndexError,
@@ -589,8 +581,7 @@ void main()
                 for (Int n : held) {  SNK_KEEP(n); SNK_GC_POLL(117);
                     SNK_TRY {
                         // L119: print(k, direct(k, n, 0))
-                        double direct_1 = raising_operations::direct(py::small(k), n, 0);
-                                SNK_CHECK(119);
+                        double direct_1 = raising_operations::direct(k, n, 0);  SNK_CHECK(119);
                         py::print(k, direct_1);
                     } SNK_EXCEPT(OverflowError, e) {
                         py::print(k, py::text_of_exception(e));  SNK_CHECK(121);

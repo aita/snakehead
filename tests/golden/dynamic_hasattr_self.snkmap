@@ -18,48 +18,48 @@ f 41 50 11 has
 70 16 self.value = 0
 72 17 self.value += 1
 79 18 return self.value
-f 54 81 14 fill
-84 26 def __init__(self):
-87 30 def other(self):
-94 31 return hasattr(self, "value")
-f 88 97 30 other
-100 35 def __init__(self, go):
-106 36 if go:
-107 37 self.value = 1
-f 101 109 35 __init__
-112 39 def __getattr__(self, name):
-132 40 if name == "value":
-134 41 return 7
-137 42 raise AttributeError(name)
-f 113 138 39 __getattr__
-141 44 def has(self):
-149 45 return hasattr(self, "value"), hasattr(self, "nothing")
-f 142 154 44 has
-157 51 def __init__(self, go):
-163 52 if go:
-164 53 self.size = 4
-f 158 166 51 __init__
-169 55 def has(self):
-177 56 return hasattr(self, "size"), self.size
-f 170 181 55 has
-184 0 
-207 22 value = 9
-209 49 size = 3
-220 59 a, b = Lazy(True), Lazy(False)
-226 60 print(a.has(), b.has(), a.fill(), b.fill(), b.fill(), b.has())
-253 61 print(Below(False).has(), Below(False).fill(), Late().has(), Late().other, Late().fill())
-270 62 print(Answers(True).has(), Answers(False).has(), Shared(True).has(), Shared(False).has())
-296 63 c = Lazy(False)
-298 64 setattr(c, "val" + "ue", 5)
-305 65 print(c.has(), c.fill())
-f 185 314 1 <module>
-318 0 
-g 393
-g 397
-g 400
-g 430
-g 448
-g 452
-g 455
-g 472
-g 476
+f 54 82 14 fill
+85 26 def __init__(self):
+88 30 def other(self):
+95 31 return hasattr(self, "value")
+f 89 98 30 other
+101 35 def __init__(self, go):
+107 36 if go:
+108 37 self.value = 1
+f 102 110 35 __init__
+113 39 def __getattr__(self, name):
+133 40 if name == "value":
+135 41 return 7
+138 42 raise AttributeError(name)
+f 114 139 39 __getattr__
+142 44 def has(self):
+150 45 return hasattr(self, "value"), hasattr(self, "nothing")
+f 143 155 44 has
+158 51 def __init__(self, go):
+164 52 if go:
+165 53 self.size = 4
+f 159 167 51 __init__
+170 55 def has(self):
+178 56 return hasattr(self, "size"), self.size
+f 171 182 55 has
+185 0 
+200 22 value = 9
+202 49 size = 3
+213 59 a, b = Lazy(True), Lazy(False)
+219 60 print(a.has(), b.has(), a.fill(), b.fill(), b.fill(), b.has())
+246 61 print(Below(False).has(), Below(False).fill(), Late().has(), Late().other, Late().fill())
+256 62 print(Answers(True).has(), Answers(False).has(), Shared(True).has(), Shared(False).has())
+270 63 c = Lazy(False)
+272 64 setattr(c, "val" + "ue", 5)
+279 65 print(c.has(), c.fill())
+f 186 288 1 <module>
+292 0 
+g 367
+g 371
+g 374
+g 404
+g 422
+g 426
+g 429
+g 446
+g 450

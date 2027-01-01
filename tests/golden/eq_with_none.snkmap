@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file eq_with_none.cppm eq_with_none.py
-25 5 class A:
-44 9 class P:
+26 5 class A:
+45 9 class P:
 file eq_with_none.impl.cpp eq_with_none.py
 g 29
 35 13 def get(k: int) -> A | None:

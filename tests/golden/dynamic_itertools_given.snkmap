@@ -2,90 +2,119 @@ snakehead-sourcemap 1
 file itertools.cppm ../../stdlib/itertools.py
 file itertools.impl.cpp ../../stdlib/itertools.py
 file _dyn_itertools.cppm ../../stdlib/_dyn_itertools.py
-40 89 def count(start=0, step=1):
-67 104 def takewhile(predicate, iterable, /):
-111 220 def _islice(it, start: int, stop: int, step: int):
-153 389 def _pairs(iterator):
-206 398 def pairwise(iterable, /):
-211 400 return _pairs(iter(iterable))
+46 121 class count:
+71 186 class takewhile:
+100 312 def _islice(it, start: int, stop: int, step: int):
+142 497 def _pairs(iterator):
+198 506 def pairwise(iterable, /):
+203 508 return _pairs(iter(iterable))
 file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
-45 90 """Return a count object whose .__next__() method returns consecutive values."""
-46 91 n = start
-47 92 while True:
-49 93 yield n
-55 94 n += step
-89 106 for element in iterable:
-92 107 if not predicate(element):
-103 108 break
-106 109 yield element
-134 105 """Return successive entries from an iterable as long as the predicate evaluates to true for each entry."""
-136 106 for element in iterable:
-195 222 taken = 0
-199 223 at = start
-200 224 while True:
-205 225 while taken < at:
-211 226 if next(it, _missing) is _missing:
-216 227 return
-221 228 taken += 1
-226 229 if stop != -1 and taken >= stop:
-233 230 return
-238 231 found = next(it, _missing)
-243 232 if found is _missing:
-246 233 return
-251 234 taken += 1
-254 235 at += step
-258 236 if stop != -1 and at > stop:
-264 237 at = stop
-267 238 yield found
-304 393 for b in iterator:
-310 394 yield a, b
-319 395 a = b
-339 390 a = next(iterator, _pairs)
-g 351
-352 390 a = next(iterator, _pairs)
-357 391 if a is _pairs:
-g 366
-367 391 if a is _pairs:
-371 392 return
-376 393 for b in iterator:
-423 33 def _size(x) -> int:
-430 35 if not isinstance(x, int):
-433 36 if not hasattr(x, "__index__"):
-437 37 return -1
-439 38 try:
-441 39 x = x.__index__()
-l 440 443
-444 41 return -1
-l 444 446
-447 38 try:
-450 42 n: int = x
-451 43 return n if -sys.maxsize <= n <= sys.maxsize else -1
-460 191 def islice(iterable, /, *args):
-465 192 """islice(iterable, stop) --> islice object
-476 202 count = len(args)
-480 203 if count < 1:
-483 204 raise TypeError("islice expected at least 2 arguments, got 1")
-488 205 if count > 3:
-491 206 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
-497 207 first = 0 if count == 1 or args[0] is None else _size(args[0])
-541 208 last = args[0] if count == 1 else args[1]
-585 209 stop = -1 if last is None else _size(last)
-596 210 if stop == -1 and last is not None:
-600 211 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-606 212 if first < 0 or stop < -1:
-644 213 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-649 214 step = 1 if count < 3 or args[2] is None else _size(args[2])
-695 215 if step < 1:
-698 216 raise ValueError("Step for islice() must be a positive integer or None.")
-703 217 return _islice(iter(iterable), first, stop, step)
-713 0 
-720 17 _missing = object()
-726 0 
+40 124 def __init__(self, start=0, step=1):
+44 125 if not _number(start) or not _number(step):
+67 126 raise TypeError("a number is required")
+69 127 self._snk_now = start
+70 128 self._snk_step = step
+74 130 def __iter__(self):
+76 131 return self
+80 133 def __next__(self):
+84 134 now = self._snk_now
+87 135 self._snk_now = now + self._snk_step
+89 136 return now
+93 138 def __repr__(self):
+101 139 if isinstance(self._snk_step, int) and self._snk_step == 1:
+106 140 return f"count({self._snk_now!r})"
+112 141 return f"count({self._snk_now!r}, {self._snk_step!r})"
+120 189 def __init__(self, predicate, iterable, /):
+124 190 self._snk_predicate = predicate
+126 191 self._snk_it = iter(iterable)
+128 192 self._snk_stop = False
+132 194 def __iter__(self):
+134 195 return self
+138 197 def __next__(self):
+142 198 if not self._snk_stop:
+159 199 for element in self._snk_it:
+164 200 if self._snk_predicate(element):
+167 201 return element
+169 202 self._snk_stop = True
+170 203 break
+172 199 for element in self._snk_it:
+175 204 raise StopIteration
+199 314 taken = 0
+203 315 at = start
+204 316 while True:
+209 317 while taken < at:
+215 318 if next(it, _missing) is _missing:
+220 319 return
+225 320 taken += 1
+230 321 if stop != -1 and taken >= stop:
+237 322 return
+242 323 found = next(it, _missing)
+247 324 if found is _missing:
+250 325 return
+255 326 taken += 1
+258 327 at += step
+262 328 if stop != -1 and at > stop:
+268 329 at = stop
+271 330 yield found
+308 501 for b in iterator:
+314 502 yield a, b
+323 503 a = b
+343 498 a = next(iterator, _pairs)
+g 355
+356 498 a = next(iterator, _pairs)
+361 499 if a is _pairs:
+g 370
+371 499 if a is _pairs:
+375 500 return
+380 501 for b in iterator:
+427 36 def _size(x) -> int:
+434 38 if not isinstance(x, int):
+437 39 if not hasattr(x, "__index__"):
+441 40 return -1
+443 41 try:
+445 42 x = x.__index__()
+l 444 447
+448 44 return -1
+l 448 450
+451 41 try:
+454 45 n: int = x
+455 46 return n if -sys.maxsize <= n <= sys.maxsize else -1
+460 117 def _number(x):
+466 118 return not (x is None or isinstance(x, (str, bytes, bytearray, list, tuple, dict, set, frozenset)))
+520 283 def islice(iterable, /, *args):
+525 284 """islice(iterable, stop) --> islice object
+535 294 count = len(args)
+539 295 if count < 1:
+542 296 raise TypeError("islice expected at least 2 arguments, got 1")
+547 297 if count > 3:
+550 298 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
+556 299 first = 0 if count == 1 or args[0] is None else _size(args[0])
+600 300 last = args[0] if count == 1 else args[1]
+644 301 stop = -1 if last is None else _size(last)
+655 302 if stop == -1 and last is not None:
+659 303 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+665 304 if first < 0 or stop < -1:
+703 305 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+708 306 step = 1 if count < 3 or args[2] is None else _size(args[2])
+754 307 if step < 1:
+757 308 raise ValueError("Step for islice() must be a positive integer or None.")
+762 309 return _islice(iter(iterable), first, stop, step)
+775 0 
+783 20 _missing = object()
+787 114 _nothing = iter(())
+793 0 
+g 900
+g 906
+g 909
+g 912
+g 941
+g 944
+g 947
 file dynamic_itertools_given.cppm dynamic_itertools_given.py
 26 5 class Bag:
-42 13 class Row:
-58 45 def bad():
-86 52 for x in itertools.takewhile(lambda x: True, g):
+41 13 class Row:
+56 45 def bad():
+84 52 for x in itertools.takewhile(lambda x: True, g):
 file dynamic_itertools_given.impl.cpp dynamic_itertools_given.py
 28 6 def __init__(self, xs):
 30 7 self.xs = xs
@@ -120,14 +149,12 @@ f 165 201 31 changed
 203 52 for x in itertools.takewhile(lambda x: True, g):
 f 204 208 52 <lambda>
 211 50 def raising(g):
-217 51 try:
-221 52 for x in itertools.takewhile(lambda x: True, g):
-g 226
-227 52 for x in itertools.takewhile(lambda x: True, g):
-232 53 print(x)
-l 231 235
-l 236 237
-l 218 238
+218 51 try:
+222 52 for x in itertools.takewhile(lambda x: True, g):
+g 227
+228 52 for x in itertools.takewhile(lambda x: True, g):
+235 53 print(x)
+l 219 238
 239 55 print("ValueError", e)
 l 239 240
 f 212 241 50 raising
@@ -139,9 +166,9 @@ f 212 241 50 raising
 286 59 raising(bad() if len("a") else None)
 f 245 289 1 <module>
 293 2 import itertools
-g 359
-360 2 import itertools
-g 364
-365 2 import itertools
-g 382
-383 2 import itertools
+g 358
+359 2 import itertools
+g 363
+364 2 import itertools
+g 380
+381 2 import itertools

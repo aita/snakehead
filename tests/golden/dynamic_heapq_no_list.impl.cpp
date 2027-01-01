@@ -66,12 +66,12 @@ void snk_h_top()
                     (py::shadow::ErasedWide) held, (Any) bad_item_1, (list<Any>) comp, (Any) tmp_6,
                     (Any) tmp_7, (Any) tmp_8, (py::shadow::ErasedWide) held_2, (Any) f_2,
                     (Any) bad_1, (list<Any>) comp_2, (Any) tmp_9, (Any) tmp_10,
-                    (py::shadow::ErasedWide) held_3, (Any) f_3, (Any) bad_2, (list<Any>) comp_3,
-                    (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (py::shadow::ErasedWide) held_4,
-                    (Any) f_4, (Any) bad_3, (list<Any>) comp_4, (Any) tmp_14, (Any) tmp_15,
-                    (py::shadow::ErasedWide) held_5, (Any) f_5, (Any) bad_4, (Any) tmp_16,
-                    (Any) held19, (Any) held19_2, (Any) tmp_17, (Any) held19_3, (Any) tmp_18,
-                    (Any) held19_4, (Any) held22, (Any) held22_2, (Any) held22_3, (Any) held22_4);
+                    (py::shadow::ErasedWide) held_3, (Any) bad_2, (list<Any>) comp_3, (Any) tmp_11,
+                    (Any) tmp_12, (Any) tmp_13, (py::shadow::ErasedWide) held_4, (Any) f_4,
+                    (Any) bad_3, (list<Any>) comp_4, (Any) tmp_14, (Any) tmp_15,
+                    (py::shadow::ErasedWide) held_5, (Any) bad_4, (Any) tmp_16, (Any) held19,
+                    (Any) held19_2, (Any) tmp_17, (Any) held19_3, (Any) tmp_18, (Any) held19_4,
+                    (Any) held22, (Any) held22_2, (Any) held22_3, (Any) held22_4);
     ::snk::_dyn_heapq::snk_h_init();  SNK_CHECK(3);
 
     // L13: for bad in (None, 5, (3, 1), "ba", {1: 2}):
@@ -158,7 +158,7 @@ void snk_h_top()
                     return Any(); });  SNK_KEEP(tmp_10); SNK_CHECK(15);
             {
                 auto&& held_3 = list<Any>{tmp_9, tmp_10};  SNK_KEEP(held_3);
-                for (Any f_3 : held_3) {  SNK_KEEP(f_3); SNK_GC_POLL(15);
+                for (Any f_3 : held_3) {  SNK_GC_WITH(f_3); SNK_POLL(15);
                     Any bad_2 = dynamic_heapq_no_list::bad;  SNK_KEEP(bad_2);
                     Any attempt_2 = dynamic_heapq_no_list::attempt(f_3, tuple_of<Any>{bad_2});
                             SNK_DROP(bad_2); SNK_CHECK(15);
@@ -231,7 +231,7 @@ void snk_h_top()
                     SNK_KEEP(tmp_15); SNK_DROP(comp, comp_2, comp_3); SNK_CHECK(17);
             {
                 auto&& held_5 = list<Any>{tmp_14, tmp_15};  SNK_KEEP(held_5);
-                for (Any f_5 : held_5) {  SNK_KEEP(f_5); SNK_GC_POLL(17);
+                for (Any f_5 : held_5) {  SNK_GC_WITH(f_5); SNK_POLL(17);
                     Any bad_4 = dynamic_heapq_no_list::bad;  SNK_KEEP(bad_4);
                     Any attempt_4 = dynamic_heapq_no_list::attempt(f_5, tuple_of<Any>{bad_4});
                             SNK_DROP(bad_4); SNK_CHECK(17);

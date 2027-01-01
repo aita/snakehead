@@ -116,7 +116,6 @@ void snk_h_start()
 void J::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->a);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType J::gc_type{sizeof(J), &py::trace_object<J>, nullptr, false, 0, &J::descriptor};
@@ -140,8 +139,7 @@ static const py::dyn::DataField snk_dyn_J_data_[] = {
     {"a", 15},
 };
 static const py::dyn::ClassTable snk_dyn_J_{&J::descriptor, snk_dyn_J_fields_, 1, nullptr, 0,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<J*>(o)->dyn_attrs_; },
-        snk_dyn_J_init_, 1,
+        nullptr, 0, nullptr, snk_dyn_J_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<J>(), a[0]))); },
         "J.__init__", 131, snk_dyn_J_data_, 1, &py::dyn::clone_object<J>};

@@ -6,7 +6,7 @@ class _ZstdDecoder(compression._streams.Decoder): heap
   field _snk_options: dict[int, int] | None
   field _snk_stream: ZstdDecompressor
   def __init__(zstd_dict: Any, options: dict[int, int] | None) -> None: may raise Exception, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, _zstd.ZstdError, MemoryError; may allocate; escapes zstd_dict, options
-  def decompress(data: bytes, max_length: int) -> bytes: may raise OverflowError, EOFError, TypeError, Exception, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, _zstd.ZstdError, MemoryError; may allocate; escapes data, max_length
+  def decompress(data: bytes, max_length: int) -> bytes: may raise OverflowError, EOFError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, _zstd.ZstdError, Exception, MemoryError; may allocate; escapes data, max_length
   def ended() -> bool: noalloc
   def needs_input() -> bool: noalloc
   def unused_data() -> bytes: noalloc

@@ -10,6 +10,7 @@
 // keeps, are on the heap. What each prints is the same.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module closures_in_frame;
@@ -29,17 +30,17 @@ inline constexpr const char* snk_file_ = "closures_in_frame.py";
 
 template <class A, class B> list<B> mapped(list<A> xs, fn<B(A)> f);
 Int twice(fn<Int(Int)> f, Int x);
-fn<Int(Int)> added(fn<Int(Int)> f, Int i);
+fn<Int(Int)> added(fn<Int(Int)> f, std::int64_t i);
 
 // L7: class Node:
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     py::member<Node> next{};
 
     // L8: def __init__(self, n: int, next: "Node | None") -> None:
-    SNK_SMALL void init_(Int n, Node* next);
+    SNK_SMALL void init_(std::int64_t n, Node* next);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -62,7 +63,7 @@ struct lambda_closure_17 {
 // L160: lambda x:
 struct lambda_closure_18 {
     Holder* self_;
-    Int k;
+    std::int64_t k;
     Int operator()(Int x);
     void trace_fields(py::Tracer& t) const;
 };
@@ -71,17 +72,17 @@ struct lambda_closure_18 {
 struct Holder : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int base{};
+    std::int64_t base{};
     fn<Int(Int)> f{};
 
     // L152: def __init__(self, base: int) -> None:
-    void init_(Int base);
+    void init_(std::int64_t base);
 
     // L156: def sums(self, xs: list[int]) -> list[int]:
     list<Int> sums(list<Int> xs);
 
     // L159: def hold(self, k: int) -> None:
-    void hold(Int k);
+    void hold(std::int64_t k);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -127,7 +128,7 @@ struct yielding final : Generator<Int, py::NoneType, py::NoneType> {
 };
 
 // L13: def chain(n: int) -> Node | None:
-Node* chain(Int n);
+Node* chain(std::int64_t n);
 
 // L20: def total(l: Node | None) -> int:
 Int total(Node* l);
@@ -135,9 +136,9 @@ Int total(Node* l);
 // L28: def each[T](xs: list[T], f: Callable[[T], None]) -> None:
 template <class T> void each(list<T> xs, fn<void(T)> f)
 {
-    SNK_DEF("each", 28, void);  SNK_ROOTS(xs, f, (T) x);
+    SNK_DEF("each", 28, void);  SNK_ROOTS(xs, f);
 
-    for (T x : xs) {  SNK_KEEP(x); SNK_GC_POLL(29);
+    for (T x : xs) {  SNK_GC_WITH(x); SNK_POLL(29);
         f(x);  SNK_CHECK(30);
     }
 }
@@ -183,7 +184,7 @@ template <class A, class B> list<B> mapped(list<A> xs, fn<B(A)> f)
 SNK_SMALL void keep(fn<Int(Int)> f);
 
 // L46: def keep_far(f: Callable[[int], int], deep: int) -> None:
-void keep_far(fn<Int(Int)> f, Int deep);
+void keep_far(fn<Int(Int)> f, std::int64_t deep);
 
 // L54: def twice(f: Callable[[int], int], x: int) -> int:
 SNK_SMALL Int twice(fn<Int(Int)> f, Int x);
@@ -206,7 +207,7 @@ struct more_closure_2 {
 };
 
 // L59: def lent(n: int) -> int:
-Int lent(Int n);
+Int lent(std::int64_t n);
 
 // L76: lambda x:
 struct lambda_closure_3 {
@@ -217,7 +218,7 @@ struct lambda_closure_3 {
 };
 
 // L74: def returned(n: int) -> Callable[[int], int]:
-fn<Int(Int)> returned(Int n);
+fn<Int(Int)> returned(std::int64_t n);
 
 // L83: lambda x:
 struct lambda_closure_4 {
@@ -228,7 +229,7 @@ struct lambda_closure_4 {
 };
 
 // L81: def given_far(n: int) -> None:
-void given_far(Int n);
+void given_far(std::int64_t n);
 
 // L92: def f(x: int, node: Node | None = node) -> int:
 struct f_closure_5 {
@@ -256,7 +257,7 @@ struct lambda_closure_7 {
 };
 
 // L86: def in_a_loop(n: int) -> list[int]:
-list<Int> in_a_loop(Int n);
+list<Int> in_a_loop(std::int64_t n);
 
 // L106: lambda x:
 struct lambda_closure_8 {
@@ -284,11 +285,11 @@ struct lambda_closure_10 {
 };
 
 // L115: def grown(n: int) -> int:
-Int grown(Int n);
+Int grown(std::int64_t n);
 
 // L124: lambda x:
 struct lambda_closure_11 {
-    Int i;
+    std::int64_t i;
     fn<Int(Int)> f;
     Int operator()(Int x);
 
@@ -296,7 +297,7 @@ struct lambda_closure_11 {
 };
 
 // L123: def added(f: Callable[[int], int], i: int) -> Callable[[int], int]:
-fn<Int(Int)> added(fn<Int(Int)> f, Int i);
+fn<Int(Int)> added(fn<Int(Int)> f, std::int64_t i);
 
 // L130: def see(x: int) -> None:
 struct see_closure_12 {
@@ -319,7 +320,7 @@ struct lambda_closure_14 {
 };
 
 // L144: def nested(n: int, f: Callable[[int], int]) -> int:
-Int nested(Int n, fn<Int(Int)> f);
+Int nested(std::int64_t n, fn<Int(Int)> f);
 
 // L171: lambda x:
 struct lambda_closure_15 {

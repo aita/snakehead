@@ -225,9 +225,9 @@ void chain(Int n)
     static constinit const py::dyn::Site site_next_2{"next"};
     static constinit const py::dyn::Site site_next_3{"next"};
     static constinit const py::dyn::Site site_grow_2{"grow"};
-            SNK_ROOTS(n, (Any) prev, (Any) first, (Any) last, (Int) i_from_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Shape*) s, (Any) held46,
-                    (Int) held46_2, (Any) held46_3, (Int) held46_4, (Any) boolop);
+            SNK_ROOTS(n, (Any) prev, (Any) first, (Any) last, (py::RangeLoop<true>) i_range_1,
+                    (Int) i_big_1, (Shape*) s, (Any) held46, (Int) held46_2, (Any) held46_3,
+                    (Int) held46_4, (Any) boolop);
     Any prev = Any();  SNK_KEEP(prev); SNK_GC();
     Any first = Any();  SNK_KEEP(first); SNK_GC();
     Any last = Any();  SNK_KEEP(last); SNK_GC();
@@ -245,7 +245,6 @@ void chain(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -332,8 +331,7 @@ void two_types(Int n)
     SNK_DEF("two_types", 55, void);
 
     const py::call_level level_;
-    static constinit const py::dyn::Site site_name_1{"name"};
-            SNK_ROOTS(n, (Any) a, (Any) b, (Any) value_1);
+    static constinit const py::dyn::Site site_name_1{"name"};  SNK_ROOTS(n, (Any) a, (Any) b);
     Any a = Any();  SNK_KEEP(a); SNK_GC();
     Any b = Any();  SNK_KEEP(b); SNK_GC();
     if (n != 0) {
@@ -346,14 +344,14 @@ void two_types(Int n)
     // L60: print(a if a is None else a.name, b)
     Any value_1;
     if (a.is_none()) {
-        value_1 = a;  SNK_KEEP(value_1);
+        value_1 = a;
     } else {
         Any tmp_1 = py::dyn::is_a<Shape>(a) ? py::box(py::dyn::as_a<Shape>(a)->name)
-                : py::dyn::getattr(site_name_1, a);  SNK_CHECK(60); SNK_GC_WITH(tmp_1);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+                : py::dyn::getattr(site_name_1, a);  SNK_CHECK(60); SNK_GC_WITH(value_1, tmp_1);
+        value_1 = tmp_1;
     }
-            SNK_GC();
-    py::print(value_1, b);  SNK_DROP(value_1); SNK_CHECK_GC(60);
+            SNK_GC_WITH(value_1);
+    py::print(value_1, b);  SNK_CHECK_GC(60);
     a = py::box(Int(3));  SNK_KEEP(a); SNK_GC();
     py::print(a, b);  SNK_DROP(a, b); SNK_CHECK_GC(62);
 }
@@ -582,11 +580,10 @@ void items(list<Shape*> shapes)
     static constinit const py::dyn::Site site_name_1{"name"};
     static constinit const py::dyn::Site site_fromkeys_1{"fromkeys"};
     Any s = py::dyn::unbound();
-            SNK_ROOTS(shapes, s, (Shape*) _dyn_s_109_4, (py::shadow::ErasedWide) held,
-                    (Shape*) _dyn_s_111_4, (Any) _dyn_s_113_4, (Any) tmp_3, (Any) tmp_4,
-                    (py::dyn::Loop) loop_1, (Any) item115_8,
+            SNK_ROOTS(shapes, s, (py::shadow::ErasedWide) held, (Any) _dyn_s_113_4, (Any) tmp_3,
+                    (Any) tmp_4, (py::dyn::Loop) loop_1, (Any) item115_8,
                     (fn<Iterator<Any>*(Any)>) _genexpr_115_13, (py::dyn::Loop) loop_2, (Shape*) t);
-    for (Shape* _dyn_s_109_4 : shapes) {  SNK_KEEP(_dyn_s_109_4); SNK_GC_POLL(109);
+    for (Shape* _dyn_s_109_4 : shapes) {  SNK_GC_WITH(_dyn_s_109_4); SNK_POLL(109);
         s = py::box(_dyn_s_109_4);  SNK_KEEP(s);
         // L110: s.grow()
         Any tmp_1 = py::dyn::is_a_plainly<Shape>(s) ? py::box(py::dyn::as_a<Shape>(s)->grow())
@@ -595,7 +592,7 @@ void items(list<Shape*> shapes)
     }
     {
         auto&& held = shapes.copy();  SNK_KEEP(held); SNK_GC();
-        for (Shape* _dyn_s_111_4 : held) {  SNK_KEEP(_dyn_s_111_4); SNK_GC_POLL(111);
+        for (Shape* _dyn_s_111_4 : held) {  SNK_GC_WITH(_dyn_s_111_4); SNK_POLL(111);
             s = py::box(_dyn_s_111_4);  SNK_KEEP(s);
             // L112: print(s.name, end=" ")
             Any tmp_2 = py::dyn::is_a<Shape>(s) ? py::box(py::dyn::as_a<Shape>(s)->name)
@@ -708,26 +705,25 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Kind::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Kind::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Kind, "Kind", "__main__");
+const py::GcType Kind::gc_type{sizeof(Kind), nullptr, nullptr, false, 0, &Kind::descriptor};
+const py::Descriptor Kind::descriptor{"Kind", nullptr, &Kind::gc_type, "__main__",
+        py::type_id("__main__", "Kind"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Kind>};
 
-void Late::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Late::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Late, "Late", "__main__");
+const py::GcType Late::gc_type{sizeof(Late), nullptr, nullptr, false, 0, &Late::descriptor};
+const py::Descriptor Late::descriptor{"Late", nullptr, &Late::gc_type, "__main__",
+        py::type_id("__main__", "Late"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Late>};
 
 void Shape::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->name);
     py::trace(t, this->kind);
     py::trace(t, this->next);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Shape, "Shape", "__main__");
@@ -789,8 +785,7 @@ static const py::dyn::Field snk_dyn_Kind_attrs_[] = {
         &dynamic_target_types::snk_u_Zudyncls_KindZd_TEXT},
 };
 static const py::dyn::ClassTable snk_dyn_Kind_{&Kind::descriptor, nullptr, 0, nullptr, 0,
-        snk_dyn_Kind_attrs_, 4, [](Object* o) -> Any* { return &static_cast<Kind*>(o)->dyn_attrs_;
-        }, nullptr, 0,
+        snk_dyn_Kind_attrs_, 4, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Kind>())); }, "Kind", 0, nullptr, 0,
         &py::dyn::clone_object<Kind>};
@@ -803,8 +798,7 @@ static const py::dyn::Field snk_dyn_Late_attrs_[] = {
         &dynamic_target_types::snk_u_Zudyncls_LateZd_COUNT},
 };
 static const py::dyn::ClassTable snk_dyn_Late_{&Late::descriptor, nullptr, 0, nullptr, 0,
-        snk_dyn_Late_attrs_, 1, [](Object* o) -> Any* { return &static_cast<Late*>(o)->dyn_attrs_;
-        }, nullptr, 0,
+        snk_dyn_Late_attrs_, 1, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Late>())); }, "Late", 0, nullptr, 0,
         &py::dyn::clone_object<Late>};
@@ -834,9 +828,8 @@ static const py::dyn::Method snk_dyn_Shape_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Shape_init_[] = {{"name", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Shape_{&Shape::descriptor, snk_dyn_Shape_fields_, 3,
-        snk_dyn_Shape_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Shape*>(o)->dyn_attrs_; }, snk_dyn_Shape_init_,
-        1, []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        snk_dyn_Shape_methods_, 2, nullptr, 0, nullptr, snk_dyn_Shape_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Shape>(), a0_))); },
         "Shape.__init__", 0, nullptr, 0, &py::dyn::clone_object<Shape>};

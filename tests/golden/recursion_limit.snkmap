@@ -5,48 +5,48 @@ file recursion_limit.impl.cpp recursion_limit.py
 0 60 main()
 30 8 def down(n: int) -> int:
 35 9 return 0 if n == 0 else 1 + down(n - 1)
-f 31 43 8 down
-46 12 def lowered(n: int) -> None:
-50 13 if n > 0:
-51 14 lowered(n - 1)
-52 15 return
-54 16 try:
-55 17 sys.setrecursionlimit(1)
-l 55 56
-57 19 print("1 is below the depth in use")
-l 57 58
-f 47 59 12 lowered
-62 25 def endless(n: int) -> int:
-66 27 reached = n
-68 28 return endless(n + 1) + 1
-f 63 71 25 endless
-75 31 def deepest() -> int:
-79 33 try:
-80 34 endless(0)
-l 80 81
-82 36 print("RecursionError", e)
-l 82 83
-84 37 return reached
-f 76 85 31 deepest
-88 40 def main() -> None:
-94 41 print(sys.getrecursionlimit())
-95 42 for bad in [0, -5, 2**31, -(2**40)]:
-99 43 try:
-100 44 sys.setrecursionlimit(bad)
-l 100 101
-103 46 print(type(e).__name__, e)
-l 102 106
-109 47 lowered(180)
-110 48 default = deepest()
-111 49 sys.setrecursionlimit(50)
-112 50 low = deepest()
-113 51 sys.setrecursionlimit(100)
-115 52 print(sys.getrecursionlimit(), down(90))
-118 53 middle = deepest()
-120 54 print(low >= 40, low < middle < default, middle == deepest())
-122 55 sys.setrecursionlimit(5000)
-124 56 print(sys.getrecursionlimit(), down(150), deepest() >= default)
-f 89 129 40 main
-132 22 reached = 0
-158 40 def main() -> None:
-163 60 main()
+f 31 44 8 down
+47 12 def lowered(n: int) -> None:
+51 13 if n > 0:
+52 14 lowered(n - 1)
+53 15 return
+55 16 try:
+56 17 sys.setrecursionlimit(1)
+l 56 57
+58 19 print("1 is below the depth in use")
+l 58 59
+f 48 60 12 lowered
+63 25 def endless(n: int) -> int:
+67 27 reached = n
+69 28 return endless(n + 1) + 1
+f 64 72 25 endless
+76 31 def deepest() -> int:
+80 33 try:
+81 34 endless(0)
+l 81 82
+83 36 print("RecursionError", e)
+l 83 84
+85 37 return reached
+f 77 86 31 deepest
+89 40 def main() -> None:
+95 41 print(sys.getrecursionlimit())
+96 42 for bad in [0, -5, 2**31, -(2**40)]:
+100 43 try:
+101 44 sys.setrecursionlimit(bad)
+l 101 102
+104 46 print(type(e).__name__, e)
+l 103 107
+110 47 lowered(180)
+111 48 default = deepest()
+112 49 sys.setrecursionlimit(50)
+113 50 low = deepest()
+114 51 sys.setrecursionlimit(100)
+116 52 print(sys.getrecursionlimit(), down(90))
+119 53 middle = deepest()
+121 54 print(low >= 40, low < middle < default, middle == deepest())
+123 55 sys.setrecursionlimit(5000)
+125 56 print(sys.getrecursionlimit(), down(150), deepest() >= default)
+f 90 130 40 main
+133 22 reached = 0
+159 40 def main() -> None:
+164 60 main()

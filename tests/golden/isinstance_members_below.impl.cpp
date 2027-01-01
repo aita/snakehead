@@ -125,7 +125,8 @@ str h(std::variant<Dog*, Rock*> x)
     if (part_is) {
         value_1 = (*std::get_if<0>(&x))->sound();
     } else {
-        str tmp_1 = py::to_str(Int((*std::get_if<1>(&x))->kg));  SNK_CHECK(56); SNK_GC_WITH(tmp_1);
+        str tmp_1 = py::to_str(Int((*std::get_if<1>(&x))->kg));
+                SNK_CHECK(56); SNK_GC_WITH(value_1, tmp_1);
         value_1 = tmp_1;
     }
     return value_1;
@@ -145,7 +146,7 @@ SNK_SMALL str one(std::variant<Dog*, Int, std::monostate> x)
         value_1 = (*std::get_if<0>(&x))->name;
     } else {  SNK_ROOTS(x);
         str tmp_1 = py::to_str(*std::get_if<1>(&x));
-                SNK_DROP(x); SNK_CHECK(62); SNK_GC_WITH(tmp_1);
+                SNK_DROP(x); SNK_CHECK(62); SNK_GC_WITH(value_1, tmp_1);
         value_1 = tmp_1;
     }
     return value_1;

@@ -12,21 +12,21 @@ f 30 34 7 __init__
 51 14 return len(self.asked) + 64 if code < 128 else "?"
 f 38 53 10 __getitem__
 56 17 text = "abcabcabc é€a\0b"
-76 18 print(text.translate({97: "X", 98: None, 99: "long", 233: "e", 0: "0"}))
-84 19 print(text.translate({97: 233, 98: "é", 32: 0x1F600}), text.translate({}), "".translate({97: 1}))
-100 20 print(repr(text.translate(str.maketrans("ab", "ba", "c"))))
-106 21 print("aaa".translate({97: ""}) == "", "abab".translate({97: 98, 98: 97}))
-116 22 for bad in ({97: 0x110000}, {97: -1}, {97: 1.5}):
-129 23 try:
-131 24 print(text.translate(bad))
-l 130 135
-137 26 print(type(e).__name__, e)
-l 136 140
-144 27 c = Counting()
-147 28 print("aacaé".translate(c), c.asked)
-f 57 151 1 <module>
-155 17 text = "abcabcabc é€a\0b"
-g 203
-204 17 text = "abcabcabc é€a\0b"
-g 206
-207 17 text = "abcabcabc é€a\0b"
+75 18 print(text.translate({97: "X", 98: None, 99: "long", 233: "e", 0: "0"}))
+83 19 print(text.translate({97: 233, 98: "é", 32: 0x1F600}), text.translate({}), "".translate({97: 1}))
+99 20 print(repr(text.translate(str.maketrans("ab", "ba", "c"))))
+105 21 print("aaa".translate({97: ""}) == "", "abab".translate({97: 98, 98: 97}))
+115 22 for bad in ({97: 0x110000}, {97: -1}, {97: 1.5}):
+128 23 try:
+130 24 print(text.translate(bad))
+l 129 134
+136 26 print(type(e).__name__, e)
+l 135 139
+143 27 c = Counting()
+146 28 print("aacaé".translate(c), c.asked)
+f 57 150 1 <module>
+154 17 text = "abcabcabc é€a\0b"
+g 201
+202 17 text = "abcabcabc é€a\0b"
+g 204
+205 17 text = "abcabcabc é€a\0b"

@@ -78,7 +78,7 @@ SNK_SMALL str pair_text(Pair* p)
             if (n > 5) {
                 matched = true;
                 // L40: return f"big x {n}"
-                str value_1 = py::format("big x ", n);  SNK_CHECK(40); SNK_GC_WITH(value_1);
+                str value_1 = py::format("big x ", n);  SNK_CHECK(40); SNK_GC_WITH(p, r, value_1);
                 return value_1;
             }
         }
@@ -216,9 +216,8 @@ void main()
     list<Shape*> shapes{circle_1, rect_1, square_1,
             py::init_fresh(py::make<Rect>(), "wide", 200.0, 1.0),
             py::init_fresh(py::make<Shape>(), "blob")};
-            SNK_ROOTS(shapes, (Shape*) s, (list<Any>) values, (Any) v,
-                    (py::shadow::ErasedWide) held, (Pair*) p);
-    for (Shape* s : shapes) {  SNK_KEEP(s); SNK_GC_POLL(92);
+            SNK_ROOTS(shapes, (list<Any>) values, (py::shadow::ErasedWide) held);
+    for (Shape* s : shapes) {  SNK_GC_WITH(s); SNK_POLL(92);
         // L93: print(s.name, area(s))
         str snk_u = s->name;
         double area_1 = match_classes::area(s);  SNK_CHECK(93);
@@ -247,7 +246,7 @@ void main()
                     tmp_11);
     list<Any> values{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, tmp_10, tmp_11,
             py::box(py::init_fresh(py::make<Shape>(), "x"))};  SNK_KEEP(values); SNK_GC();
-    for (Any v : values) {  SNK_KEEP(v); SNK_GC_POLL(95);
+    for (Any v : values) {  SNK_GC_WITH(v); SNK_POLL(95);
         // L96: print(describe(v))
         str describe_1 = match_classes::describe(v);  SNK_CHECK(96);
         py::print(describe_1);  SNK_CHECK(96);
@@ -257,7 +256,7 @@ void main()
         auto&& held = list<Pair*>{py::init_fresh(py::make<Pair>(), 0, "a"),
                 py::init_fresh(py::make<Pair>(), 9, "x"), py::init_fresh(py::make<Pair>(), 2, "x")};
                 SNK_KEEP(held);
-        for (Pair* p : held) {  SNK_KEEP(p); SNK_GC_POLL(97);
+        for (Pair* p : held) {  SNK_GC_WITH(p); SNK_POLL(97);
             // L98: print(pair_text(p))
             str pair_text_1 = match_classes::pair_text(p);  SNK_CHECK(98);
             py::print(pair_text_1);  SNK_CHECK(98);

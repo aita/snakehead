@@ -36,15 +36,15 @@ SNK_SMALL Int Out::write(str s)
     SNK_DEF("write", 11, Int);
 
     // L12: print(s[s.index('"level"'):] if s.startswith("{") else s, end="")
-    str value_1;  SNK_ROOTS(s, (str) value_1);
+    str value_1;  SNK_ROOTS(s);
     if (s.startswith("{")) {
-        Int tmp_1 = s.index("\"level\"");  SNK_CHECK(12); SNK_GC_WITH(tmp_1);
-        value_1 = s.slice(tmp_1, py::len(s));  SNK_KEEP(value_1); SNK_GC();
+        Int tmp_1 = s.index("\"level\"");  SNK_CHECK(12); SNK_GC_WITH(value_1, tmp_1);
+        value_1 = s.slice(tmp_1, py::len(s));  SNK_GC_WITH(value_1);
     } else {
-        value_1 = s;  SNK_KEEP(value_1);
+        value_1 = s;
     }
-            SNK_GC();
-    py::print_with(" ", "", value_1);  SNK_DROP(value_1); SNK_CHECK_GC(12);
+            SNK_GC_WITH(value_1);
+    py::print_with(" ", "", value_1);  SNK_CHECK_GC(12);
     return py::len(s);
 }
 
@@ -470,7 +470,7 @@ void deep()
     for (std::int64_t i = 0; i < 12; ) {  SNK_GC_POLL(65);
         const std::int64_t i_end_1 = py::range_block_end(i, 12, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            e = log_limits::made(e, py::small(i));  SNK_KEEP(e); SNK_CHECK(66);
+            e = log_limits::made(e, i);  SNK_KEEP(e); SNK_CHECK(66);
         }
     }
     if (py::log::on<"log_limits", 40>()) {
@@ -487,15 +487,15 @@ void deep()
 }
 
 // L70: def made(cause: ValueError, i: int) -> ValueError:
-ValueError* made(ValueError* cause, Int i)
+ValueError* made(ValueError* cause, std::int64_t i)
 {
     SNK_DEF("made", 70, ValueError*);
 
     ValueError* result = nullptr;  SNK_ROOTS(cause, result);
     SNK_TRY {
         // L72: raise ValueError(str(i)) from cause
-        str tmp_1 = py::to_str(i);  SNK_CHECK(72); SNK_GC_WITH(tmp_1);
-        SNK_RAISE(py::with_cause(py::exception_with<ValueError>(py::box(tmp_1)), cause), 72);
+        SNK_RAISE(py::with_cause(py::exception_with<ValueError>(py::box(py::to_str(Int(i)))),
+                cause), 72);
     } SNK_EXCEPT(ValueError, e) {
         result = e;  SNK_KEEP(result);
     } SNK_END_GUARD  SNK_DROP(cause); py::expect_none_left(); SNK_GC();

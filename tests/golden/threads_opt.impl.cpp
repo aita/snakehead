@@ -198,8 +198,7 @@ void reads(Counter* c, list<Int> out_, Int k)
 
     py::ListNote out_own_1 = out_.look();
             SNK_ROOTS(c, out_, k, (Int) sum_of_comp, (Int) max_of_comp,
-                    (py::shadow::ErasedWide) held_2, (str) w_2, (Int) item_of_comp,
-                    (list<str>) comp);
+                    (py::shadow::ErasedWide) held_2, (Int) item_of_comp, (list<str>) comp);
     for (std::int64_t _ = 0; _ < 200; ) {  SNK_GC_POLL(51);
         const std::int64_t _end_1 = py::range_block_end(_, 200, 1);
         for (; _ < _end_1; _++) {  SNK_GC();
@@ -220,7 +219,8 @@ void reads(Counter* c, list<Int> out_, Int k)
             bool seen_of_comp = false;
             {
                 auto held_2 = py::load_global(threads_opt::WORDS);  SNK_KEEP(held_2);
-                for (str w_2 : held_2) {  SNK_KEEP(w_2); SNK_POLL(52);
+                for (str w_2 : held_2) {
+                    SNK_REQUIRE(SNK_POLLED_WITH(w_2), 52);
                     Int item_of_comp = py::len(w_2) * k;
                             SNK_KEEP(item_of_comp); SNK_GC_BIG(item_of_comp);
                     if (!seen_of_comp) {
@@ -280,9 +280,8 @@ void main()
             (fn<void()>) _call1_1, (list<::snk::threading::Thread*>) threads,
             (list<::snk::threading::Thread*>) comp_2, (fn<void()>) _call2_1,
             (list<::snk::threading::Thread*>) comp_3, (fn<void()>) _call3_1,
-            (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
-            (::snk::threading::Thread*) t_item_2, (list<std::pair<str, Int>>) snk_u,
-            (list<std::pair<Int, str>>) snk_u_2, (Int) snk_u_3, (Int) snk_u_4);
+            (list<std::pair<str, Int>>) snk_u, (list<std::pair<Int, str>>) snk_u_2, (Int) snk_u_3,
+            (Int) snk_u_4);
 
     Counter* c = py::init_rooted(py::make<Counter>());  SNK_KEEP(c); SNK_CHECK(58);
     list<Int> out_ = list<Int>::filled(4, 0);  SNK_KEEP(out_); SNK_GC();
@@ -333,16 +332,18 @@ void main()
         }
     }
     threads += comp_3;  SNK_KEEP(threads); SNK_DROP(comp_3); SNK_GC();
-    ::snk::threading::Thread* t;
-    for (::snk::threading::Thread* t_item_1 : threads) {  SNK_KEEP(t_item_1); SNK_GC();
-        t = t_item_1;  SNK_KEEP(t); SNK_POLL(63);
+    ::snk::threading::Thread* t = nullptr;
+    for (::snk::threading::Thread* t_item_1 : threads) {  SNK_GC_WITH(t, t_item_1);
+        t = t_item_1;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 63);
         t->start();  SNK_CHECK(64);
     }
-    for (::snk::threading::Thread* t_item_2 : threads) {  SNK_KEEP(t_item_2); SNK_GC();
-        t = t_item_2;  SNK_KEEP(t); SNK_POLL(65);
+    for (::snk::threading::Thread* t_item_2 : threads) {  SNK_GC_WITH(t, t_item_2);
+        t = t_item_2;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 65);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(66);
     }
-            SNK_DROP(t, threads);
+            SNK_DROP(threads);
     // L67: print(sorted(c.seen.items()), sorted(TOTALS.items()), [c.weights[len(w), w] for w in
     //         ("a", "b", "c")])
     list<std::pair<str, Int>> snk_u = py::sorted(py::load(c->seen).items_view().list(), false);

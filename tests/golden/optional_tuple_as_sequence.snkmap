@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file optional_tuple_as_sequence.cppm optional_tuple_as_sequence.py
 31 7 class Row:
-57 24 print(p, q, s, sorted(r.names, key=lambda t: -t[0]), any(r.names), max(r.names)[0])
+56 24 print(p, q, s, sorted(r.names, key=lambda t: -t[0]), any(r.names), max(r.names)[0])
 file optional_tuple_as_sequence.impl.cpp optional_tuple_as_sequence.py
 31 8 def __init__(self) -> None:
 33 9 self.names: tuple[Any, ...] | None = None
@@ -13,25 +13,25 @@ f 38 78 11 fill
 f 81 90 24 <lambda>
 f 93 102 24 <lambda>
 105 16 r = Row().fill(3)
-125 17 print(len(r.names))
-129 18 print(list(r.names), [x for x, _ in r.names], r.names[1], r.names[1:], r.names[-1])
-163 19 print((0, None) in r.names, (5, None) in r.names)
-174 20 for i, b in enumerate(r.names):
-190 21 print(i, b)
-197 22 print(tuple(r.names), r.names + (9,), r.names * 2, list(zip(r.names, "abc")), list(reversed(r.names)))
-229 23 p, q, s = r.names
-258 24 print(p, q, s, sorted(r.names, key=lambda t: -t[0]), any(r.names), max(r.names)[0])
-g 269
-270 24 print(p, q, s, sorted(r.names, key=lambda t: -t[0]), any(r.names), max(r.names)[0])
-294 25 empty = Row()
-295 26 try:
-297 27 print(len(empty.names))
-l 296 300
-302 29 print(e)
-l 301 304
-f 106 305 1 <module>
-309 16 r = Row().fill(3)
-g 362
-363 16 r = Row().fill(3)
-g 365
-366 16 r = Row().fill(3)
+124 17 print(len(r.names))
+128 18 print(list(r.names), [x for x, _ in r.names], r.names[1], r.names[1:], r.names[-1])
+162 19 print((0, None) in r.names, (5, None) in r.names)
+173 20 for i, b in enumerate(r.names):
+189 21 print(i, b)
+196 22 print(tuple(r.names), r.names + (9,), r.names * 2, list(zip(r.names, "abc")), list(reversed(r.names)))
+228 23 p, q, s = r.names
+257 24 print(p, q, s, sorted(r.names, key=lambda t: -t[0]), any(r.names), max(r.names)[0])
+g 268
+269 24 print(p, q, s, sorted(r.names, key=lambda t: -t[0]), any(r.names), max(r.names)[0])
+293 25 empty = Row()
+294 26 try:
+296 27 print(len(empty.names))
+l 295 299
+301 29 print(e)
+l 300 303
+f 106 304 1 <module>
+308 16 r = Row().fill(3)
+g 360
+361 16 r = Row().fill(3)
+g 363
+364 16 r = Row().fill(3)

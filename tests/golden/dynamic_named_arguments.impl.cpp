@@ -16,6 +16,7 @@ module;
 module dynamic_named_arguments;
 
 import snakehead;
+import _dyn_snakehead_complex;
 
 namespace snk::dynamic_named_arguments {
 
@@ -158,9 +159,9 @@ Any lambda_closure_8::operator()()
 
     const py::call_level level_;
     // L25: pow(1, 2, 3, 4)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "pow",
-            {py::box(Int(1)), py::box(Int(2)), py::box(Int(3)), py::box(Int(4))});
-            SNK_CHECK(25); SNK_GC_WITH(tmp_1);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "wrong_arguments",
+            {py::box(str("pow() takes at most 3 arguments (4 given)")), py::box(Int(1)),
+            py::box(Int(2)), py::box(Int(3)), py::box(Int(4))});  SNK_CHECK(25); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -178,9 +179,10 @@ void snk_h_top()
                     (Any) held23_3, (Any) held23_4, (Any) held23_5, (Any) held24, (Any) held24_2,
                     (Any) held24_3, (Any) held24_4, (Any) held24_5, (Any) held25, (Any) held25_2,
                     (Any) held25_3, (Any) held25_4);
+    ::snk::_dyn_snakehead_complex::snk_h_init();  SNK_CHECK(2);
+
     // L20: print(list(enumerate(iterable="ab")), list(enumerate(iterable=[1], start=5)),
     //         list(enumerate(start=2, iterable=(3,))), list(enumerate("x", start=9)))
-
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "enumerate/iterable", {py::box(str("ab"))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
     Any held20 = py::dyn::run(py::dyn::Op(49), "list", {tmp_1});
@@ -310,33 +312,22 @@ void snk_h_init()
     }
 }
 
-// L20: print(list(enumerate(iterable="ab")), list(enumerate(iterable=[1], start=5)),
-//         list(enumerate(start=2, iterable=(3,))), list(enumerate("x", start=9))) print(pow(2,
-//         exp=3), pow(base=2, exp=5), pow(2, 10, mod=7), pow(mod=5, exp=3, base=2), pow(3, exp=-1,
-//         mod=7), pow(2, 3, mod=None)) print(round(number=2.567), round(number=2.567, ndigits=1),
-//         round(2.567, ndigits=2), round(ndigits=None, number=2.5), round(1234, ndigits=-2))
-//         print(round(number=Whole()), round(Whole(), ndigits=None), round(number=Whole(),
-//         ndigits=3), pow(Whole(), exp=1), pow(base=Whole(), exp=1, mod=2)) print(attempt(lambda:
-//         pow(2, base=3)), attempt(lambda: pow(exp=3)), attempt(lambda: pow(2, 3, power=4)),
-//         attempt(lambda: round(ndigits=1)), attempt(lambda: round(1, number=2)))
-//         print(attempt(lambda: list(enumerate(start=1))), attempt(lambda: list(enumerate([1],
-//         iterable=[2]))), attempt(lambda: list(enumerate([1], 2, start=3))), attempt(lambda:
-//         pow(1, 2, 3, 4)))
+// L2: """enumerate(), pow() and round() with their arguments given by name.""" def attempt(f):
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_named_arguments::snk_h_init();  SNK_CHECK(20);
+    dynamic_named_arguments::snk_h_init();  SNK_CHECK(2);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Whole::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Whole::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Whole, "Whole", "__main__");
+const py::GcType Whole::gc_type{sizeof(Whole), nullptr, nullptr, false, 0, &Whole::descriptor};
+const py::Descriptor Whole::descriptor{"Whole", nullptr, &Whole::gc_type, "__main__",
+        py::type_id("__main__", "Whole"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Whole>};
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
@@ -371,8 +362,7 @@ static const py::dyn::Method snk_dyn_Whole_methods_[] = {
         return py::box(static_cast<Whole*>(o)->snk_u_ZuZupow_Zu(a[0], a1_)); }},
 };
 static const py::dyn::ClassTable snk_dyn_Whole_{&Whole::descriptor, nullptr, 0,
-        snk_dyn_Whole_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Whole*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Whole_methods_, 2, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Whole>())); }, "Whole", 0, nullptr, 0,
         &py::dyn::clone_object<Whole>};

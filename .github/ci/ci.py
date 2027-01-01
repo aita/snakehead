@@ -25,6 +25,7 @@ by a pattern, and how many times to repeat them; so does a line of the last comm
     CI-Jobs: corpus-clang-stress runtime-* x20   # by name (on the branches of RELEASE_BRANCHES a set alone)
 
 night-1, night-2 and night-3 are the night set with a third of the jobs of TURN (.github/ci/night.sh takes the next one).
+`by-self-host` beside them has the tests run by the compiler of a release (CI-Jobs: release by-self-host).
 A repeated job runs its commands that many times on each of its machines, and fails if one run
 does; its log says how many did.
 """
@@ -65,6 +66,11 @@ TURN = ("night-1", "night-2", "night-3")   # one of these a night, beside NIGHT:
 WEEK = "week"                    # with the full set alone, on Sundays, and for a release: what never found a fault that no other job did
 BY_HAND = "by hand"              # in no set: runs only where its name is asked for
 FULL, RELEASE = "full", "release"          # all but BY_HAND: at once, or PUSH first
+# The compiler of a release is the self-hosted one (tools/self_host.py), and the tests' is the OCaml one. BY_SELF_HOST among the words: the tests of
+# the run have the one of a release, built first, which takes an hour or more.
+# RELEASE_BY_SELF_HOST: so has every `release` and `full`, and nothing else may be tagged (decided 2027-01-01)
+BY_SELF_HOST = "by-self-host"
+RELEASE_BY_SELF_HOST = True
 AT_NIGHT = (10, 5)               # machines a night takes of the 20 that GitHub gives at once: Linux, Windows
 
 LINUX, WINDOWS, ARM, MAC = "ubuntu-24.04", "windows-2022", "ubuntu-24.04-arm", "macos-15"
@@ -93,7 +99,10 @@ WASM = Tools(LINUX, ("emsdk", "pip"))
 MSVC = Tools(WINDOWS, ("pip",))
 BOARDS = Tools(LINUX, ("arm",))                     # GCC for ARM, FreeRTOS's kernel
 ARM64 = Tools(ARM, ("llvm", "pip"))
-APPLE = Tools(MAC, ("pip",))                        # (Xcode's clang)
+APPLE = Tools(MAC, ("pip", "stencils"))            # Xcode's clang, and Homebrew's LLVM for the JIT's stencils, which Xcode's refuses
+SELF_HOSTED = (LINUX, WINDOWS, ARM, MAC)
+TRANSLATED = Tools(LINUX, ("translated",))          # (the compiler as Python, which the compiler's job on Linux writes)
+BOTH = Tools(LINUX, ("llvm", "both"))               # (both: the self-hosted compiler beside the OCaml one, never in its place)
 DIST = {LINUX: Tools(LINUX, ("llvm", "squashfs", "dist")), ARM: Tools(ARM, ("llvm", "squashfs", "dist")), WINDOWS: Tools(WINDOWS, ("dist",)), MAC: Tools(MAC, ("dist",))}   # (dist: what is in build/dist is kept, for release.sh)
 ROCQ = Tools(LINUX, ("rocq",))                      # Rocq (ci.yml pins it) and its dune, in an opam switch
 
@@ -138,7 +147,7 @@ def expect(name: str, set: str, tools: Tools, *options: str) -> Job:
 
 
 FRONT_END = [py(f"tests/{t}.py") for t in (
-    "parser/diff_test", "parser/reject_test", "rejects_test", "warnings_test", "pedantic_test", "source_options_test", "cycles_test",
+    "parser/diff_test", "parser/reject_test", "rejects_test", "warnings_test", "pedantic_test", "source_options_test", "project_file_test", "cycles_test",
     "escapes_test", "checks_test", "ranges_test", "relations_test", "opts_test", "golden_test", "readability_test")]
 
 JOBS = [
@@ -146,7 +155,7 @@ JOBS = [
     Job("front-end", PUSH, FORMAL, [
         *FRONT_END,
         *(py(f"tests/{t}.py") for t in (
-            "field_ranges_cost_test", "port_compiles_test", "spdx_test", "ci_test", "no_stdio_test", "formal_test", "fmt_test", "infer_test", "annotate_test", "reuse_test", "infer_random_test", "check_counts_test", "cli_test", "mypy_test", "demos_test", "header_depth_test")),
+            "field_ranges_cost_test", "port_compiles_test", "spdx_test", "bench_originals_test", "ci_test", "no_stdio_test", "formal_test", "fmt_test", "infer_test", "annotate_test", "reuse_test", "infer_random_test", "check_counts_test", "cli_test", "mypy_test", "demos_test", "header_depth_test")),
         # (a part of them: the rest every night)
         py("tests/check_again_test.py", "--shard", "1/20"),
         py("tests/check_cache_test.py", "--shard", "1/20"),
@@ -169,7 +178,7 @@ JOBS = [
         py("tests/check_again_test.py", sharded=True),
         py("tests/check_cache_test.py", sharded=True),
         py("tests/shared_library_test.py", sharded=True),
-        py("tests/library_store_test.py", "--parts", "state,programs", sharded=True),
+        py("tests/library_store_test.py", "--parts", "programs", sharded=True),
         py("tests/relations_again_test.py", sharded=True),
         py("tests/marker_test.py"),
         py("tests/flow_test.py"),
@@ -182,15 +191,16 @@ JOBS = [
         py("tests/held_tables_random_test.py", "--seeds", "0:200"),
         py("tests/typed_loops_random_test.py", "--seeds", "0:60"),
         py("tests/stored_methods_random_test.py", "--seeds", "0:100"),
+        py("tests/computed_names_random_test.py", "--seeds", "0:300"),
         py("tests/whose_random_test.py", "--seeds", "0:100"),
         py("tests/class_proof_random_test.py", "--seeds", "0:200"),
         py("tests/infer_roundtrip_test.py", "-j", "1", sharded=True),
         py("tests/escape_forms_test.py", "--programs", "--jobs", "1", sharded=True),
     ], 2),
     # (a machine of its own: it takes every processor)
-    Job("cpython-lib", NIGHT, FRONT, [py("tests/cpython_lib_test.py", "--listed")]),
+    Job("cpython-lib", NIGHT, FRONT, [py("tests/cpython_lib_test.py", "--listed"), py("tests/cpython_lib_test.py", SNAKEHEAD_VM_STD="image")]),
     # the parts of the compiler written in Python give what the OCaml ones give
-    Job("selfhost", NIGHT, FORMAL, [py("tests/selfhost_test.py"), py("tests/lexer_test.py"), py("tests/parser_port_test.py"), py("tests/syntax_passes_test.py"), py("tests/checker_parts_test.py"),
+    Job("selfhost", NIGHT, FORMAL, [py("tests/selfhost_test.py"), py("tests/toml_test.py"), py("tests/library_store_test.py", "--parts", "state"), py("tests/lexer_test.py"), py("tests/parser_port_test.py"), py("tests/syntax_passes_test.py"), py("tests/checker_parts_test.py"),
                                    py("tests/analyses_test.py"), py("tests/checker_replay_test.py"),
                                    # (with analyses_test's program: what CPython stores in fields is in the ranges found)
                                    py("tests/field_ranges_random_test.py", "--count", "0", "--stores", "2000")], 2),
@@ -242,6 +252,9 @@ JOBS = [
     Job("re", PUSH, LLVM, [
         py("tests/re_test.py", "--random", "50000"),
         py("tests/re_test.py", "--vm", "--build", "build/re_test_vm", "--random", "20000", "--seed", "2"),
+        # (and on the VM with the engine compiled to C++, as `snakehead run` has it: docs/design/stdlib-so.md)
+        py("tests/re_test.py", "--vm", "--build", "build/re_test_std", "--random", "20000", "--seed", "3", SNAKEHEAD_VM_STD="image"),
+        py("tests/std_so_test.py"),
     ]),
     # modules loaded while a program runs: the same as CPython, and damaged images under AddressSanitizer
     Job("loading", PUSH, LLVM, [
@@ -350,6 +363,7 @@ JOBS = [
         py("tests/model_test.py", "--seed", "1", "--count", "60", "--vm"),
         py("tests/ranges_random_test.py", "--seed", "1", "--count", "20"),
         py("tests/field_ranges_random_test.py", "--seed", "1", "--count", "20"),
+        py("tests/entry_facts_random_test.py", "--seed", "1", "--count", "20"),
         py("tests/quick_loops_random_test.py", "--seeds", "0:20"),
         py("tests/quick_random_test.py", "--seeds", "0:2"),
         py("tests/generic_optional_random_test.py", "--seeds", "0:20", "--vm"),
@@ -400,7 +414,7 @@ JOBS = [
     Job("arm64", NIGHT, ARM64, [
         py("tests/runtime_test.py"),
         py("runtime/tests/gc/build.py"),
-        py("tests/vm_jit_test.py"),
+        py("tests/vm_jit_test.py", SNAKEHEAD_SHVM_JIT="1"),
         py("tests/vm_test.py", "--corpus", SNAKEHEAD_VM_JIT="1"),
         py("tests/loading_test.py", "--compiled", "--fuzz", "300", "--corpus", "12", SNAKEHEAD_VM_JIT="1"),
         py("tests/corpus_test.py", "--cc", "clang", "--threads", sharded=True),
@@ -410,11 +424,14 @@ JOBS = [
     # macOS: in no set, as GitHub does not always give a Mac, for which a release would wait. night.sh starts it on Sundays, a run of its own
     Job("macos", BY_HAND, APPLE, [
         py("runtime/tests/gc/build.py"),
-        py("tests/vm_jit_test.py"),
-        py("tests/vm_test.py"),
+        # (SNAKEHEAD_SHVM_JIT: no JIT is an error, not a note; not for vm_test, which builds VMs that have none)
+        py("tests/vm_jit_test.py", SNAKEHEAD_SHVM_JIT="1"),
+        py("tests/vm_test.py", SNAKEHEAD_VM_JIT="1"),
         py("tests/corpus_test.py", "--cc", "clang", "--threads", sharded=True),
         py("tests/corpus_test.py", "--cc", "clang", "--only", "std_", sharded=True),
     ], 2),
+    # Windows with the image's clang: a release links by lld-link's ThinLTO, which no other job does
+    Job("clang-windows", NIGHT, MSVC, [py("tests/release_link_test.py")]),
     # WebAssembly: Emscripten, run by node
     Job("build-wasm", NIGHT, WASM, [
         py("tests/ffi_test.py", "--cc", "wasm"),
@@ -436,6 +453,10 @@ JOBS = [
         some("--cc", "clang", "--modules", turn=(1,)),
         some("--cc", "clang", "--store-entry", "--assert-ranges", turn=(1,)),
     ], 3),
+    # a change of the OCaml that cannot be translated, or whose Python Snakehead refuses, is found by its own push
+    Job("translated", PUSH, TRANSLATED, [py("tools/self_host.py", "--translated", "--check")]),
+    # the self-hosted compiler gives what the OCaml one gives (docs/design/self-hosting-front.md)
+    Job("self-host", WEEK, BOTH, [py("tests/self_host_test.py", sharded=True)], 4),
     # the files of a release (docs/releases.md): each made on its system, and tried by itself. What a release's run leaves is what
     # release.sh puts on GitHub, so these are never carried. macOS's is in no set, as `macos`: by hand, for the commit of the release
     *(Job(f"dist-{name}", BY_HAND if system == MAC else WEEK, DIST[system], [py("tests/dist_test.py")])
@@ -474,8 +495,9 @@ def requested() -> str:
         return f"{os.environ['CI_INPUT_JOBS']} x{int(os.environ['CI_INPUT_REPEAT'])}"
     trailer = re.search(r"^CI-Jobs:(.+)$", os.environ.get("CI_MESSAGE", ""), re.MULTILINE)
     words = trailer.group(1).strip() if trailer else PUSH
+    sets = " ".join(w for w in words.split() if w != BY_SELF_HOST)
     # (a branch merged into a release branch may end with a CI-Jobs commit of its own: there it can ask for a set, not for less)
-    return words if os.environ.get("CI_BRANCH", "") not in RELEASE_BRANCHES or words in SETS else PUSH
+    return words if os.environ.get("CI_BRANCH", "") not in RELEASE_BRANCHES or sets in SETS else PUSH
 
 
 # a push has more jobs than GitHub runs at once: those of many minutes are started first, those of a few last
@@ -489,7 +511,9 @@ def matrix_text(entries: list[dict[str, Any]]) -> str:
 
 
 def matrix() -> int:
-    words = requested()
+    asked = requested().split()
+    by_self_host = BY_SELF_HOST in asked or RELEASE_BY_SELF_HOST and bool({RELEASE, FULL} & set(asked))
+    words = " ".join(w for w in asked if w != BY_SELF_HOST)
     jobs, repeat = select(words)
 
     def entries(jobs: list[Job]) -> list[dict[str, object]]:
@@ -503,13 +527,17 @@ def matrix() -> int:
     first = sorted((j for j in jobs if not staged or j.set == PUSH), key=lambda j: (j.name not in LONG, j.name in SHORT))
     later = entries([j for j in jobs if staged and j.set != PUSH])
     # whether a commit that passes this run may be tagged: every job of every set is in it
-    whole = {j.name for j in jobs} >= {j.name for j in select(FULL)[0]}
+    whole = {j.name for j in jobs} >= {j.name for j in select(FULL)[0]} and (by_self_host or not RELEASE_BY_SELF_HOST)
+    self_hosted = [s for s in SELF_HOSTED if any(j.tools.os == s and (by_self_host or {"dist", "both"} & set(j.tools.names)) for j in jobs)]
     outputs = {"systems": json.dumps(sorted({j.tools.os for j in jobs})),
                **{stage: matrix_text(entries([j for j in first if j.tools.os == system])) for system, (_, stage) in SYSTEMS.items()},
                "later": matrix_text(later),
                "sample": json.dumps(any(j.set == SAMPLE for j in jobs)),
                "carry": json.dumps(bool(set(words.split()) & set(CARRYING)) and repeat == 1),
                "whole": json.dumps(whole),
+               "self_host": json.dumps(self_hosted) if self_hosted else "",
+               "translate": json.dumps(bool(self_hosted) or any("translated" in j.tools.names for j in jobs)),
+               "compiler": "self-host" if by_self_host else "ocaml",
                **{f"{stage}_parallel": str(AT_NIGHT[i] if set(words.split()) & set(TURN) else 256) for i, stage in enumerate(("test", "windows"))}}
     write_outputs(outputs)
     print("\n".join([*(str(e["title"]) for e in entries(first)), *(f"{e['title']} (later)" for e in later)]))
@@ -542,7 +570,7 @@ UNSEEN_BY_PROGRAMS = re.compile(
     r"compiler/(python|polypact)/|compiler/ocaml/(tests|formal)/|compiler/ocaml/src/(syntax|h1|hir|hirjson|semantic|opt|lower|cpp|fmt|term|formal)/"
     r"|stdlib/(?!.*_build\.py$).*\.py$|tests/|tools/|mypy\.ini$|snakehead-formal\.opam$")
 FETCHES = ("programs-clang", "build-msvc", "ship-linux", "suites", "suites-cpp",   # (from the network: never carried)
-           "dist-linux", "dist-arm64", "dist-windows", "dist-macos")   # (and what leaves a file that is asked for by its commit)
+           "dist-linux", "dist-arm64", "dist-windows", "dist-macos", "self-host")   # (and what leaves a file that is asked for by its commit)
 
 
 @cache
@@ -579,8 +607,13 @@ def seen(job: Job, by_programs: bool) -> list[str]:
             if all(any(fnmatch.fnmatchcase(job.name, j) for j in UNSEEN[i][1]) for i in group[0]) and not (by_programs and group[1])]
 
 
+def tested_by(job: Job) -> str:
+    """A result is of the compiler that gave it."""
+    return "self-host" if os.environ.get("CI_COMPILER") == "self-host" and job.tools.os in SELF_HOSTED and "both" not in job.tools.names else "1"
+
+
 def key(job: Job, part: str, image: str) -> str:
-    return digest(["1", job.name, part, image, *(str(c) for c in job.commands), *seen(job, False)])
+    return digest([tested_by(job), job.name, part, image, *(str(c) for c in job.commands), *seen(job, False)])
 
 
 @cache
@@ -602,7 +635,7 @@ def programs_key(job: Job, image: str) -> str:
     """The key of what a corpus job's programs have in common."""
     mine = local_imports("tests/corpus_test.py")
     # (the commands: what they give a program as it runs is in no program's own key)
-    return digest(["1", job.name, image, *(str(c) for c in job.commands), *seen(job, True), *(f"{p} {what}" for p, what in tree() if p in mine)])
+    return digest([tested_by(job), job.name, image, *(str(c) for c in job.commands), *seen(job, True), *(f"{p} {what}" for p, what in tree() if p in mine)])
 
 
 def image() -> str:
@@ -676,8 +709,16 @@ def green(needs: dict[str, dict[str, Any]]) -> bool:
     if plan["result"] != "success":
         return False
     for system, (compiler, _) in SYSTEMS.items():
-        if needs[compiler]["result"] != ("success" if system in json.loads(plan["outputs"]["systems"]) else "skipped"):
+        # (Linux' also translates the self-hosted one, for every system)
+        there = system in json.loads(plan["outputs"]["systems"]) or system == LINUX and plan["outputs"].get("self_host")
+        if needs[compiler]["result"] != ("success" if there else "skipped"):
             print(f"{compiler}: {needs[compiler]['result']}")
+            return False
+    wanted = json.loads(plan["outputs"].get("self_host") or "[]")
+    for system, (compiler, _) in SYSTEMS.items():
+        job = compiler.replace("compiler", "self-host")
+        if (built := needs.get(job, {"result": "skipped"})["result"]) != ("success" if system in wanted else "skipped"):
+            print(f"{job}: {built}")
             return False
     for stage in STAGES:
         planned = plan["outputs"].get(stage, "")

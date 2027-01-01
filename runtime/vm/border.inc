@@ -55,6 +55,7 @@ struct VmFunction final : snakehead::dyn::FuncObj {
     static const Descriptor descriptor;
     Object* fn = nullptr;
     snakehead::dyn::FuncInfo own{"", nullptr, 0};
+    enum How : std::uint8_t { General, ByPosition, Direct } how = General;   // (how_called)
     void trace_fields(Tracer& t) const { t.edge(fn); }
 };
 const GcType VmFunction::gc_type = snakehead::heap_type<VmFunction>();
@@ -248,6 +249,38 @@ Any call_over(Word fn, const std::vector<snakehead::dyn::Param>& params, const A
     return out;
 }
 
+// ... of one that takes its few arguments by position, each of them given (direct: how_called says that its frame is all it needs)
+constexpr std::uint32_t few_arguments = 8;
+VmFunction::How how_called(const FnObj* o, const snakehead::dyn::FuncInfo& info)
+{
+    if (o == nullptr || !info.plain || info.nparams >= few_arguments)
+        return VmFunction::General;
+    const std::uint32_t skip = o->self_ != nullptr ? 1 : 0;
+    // (a function that gives and takes Anys: its frame at once, as dyn_call would make it)
+    return !o->loose && !may_decline(o->fn) && o->fn->nparams == info.nparams + skip && direct_flags(o->fn, o->fn->nparams, skip) == D_DIRECT ? VmFunction::Direct
+                                                                                                                                              : VmFunction::ByPosition;
+}
+Any call_plain(FnObj* o, const Any* args, std::uint32_t n, bool direct)
+{
+    const Entered entered(false);
+    Word x[few_arguments];   // (found by the scan of the C stack)
+    x[0] = wp(o);
+    for (std::uint32_t i = 0; i < n; i++) {
+        x[i + 1] = back(args[i]);
+        if (raised())
+            return Any();
+    }
+    if (direct) {
+        const std::uint32_t skip = o->self_ != nullptr ? 1 : 0;
+        if (skip != 0)
+            x[0] = wp(o->self_);
+        const Word r = call_function(o->fn, x + 1 - skip, n + skip, o);
+        return raised() ? Any() : over(r);
+    }
+    const Word r = dyn_call_any(x, n + 1, no_names);
+    return raised() ? Any() : over(r);
+}
+
 Any function_over(Word w)
 {
     auto* const o = w.p->type == &fn_class_gctype() ? static_cast<FnObj*>(w.p) : nullptr;
@@ -255,11 +288,19 @@ Any function_over(Word w)
     VmFunction* const f = make<VmFunction>();
     f->own = snakehead::dyn::FuncInfo(o != nullptr ? o->fn->qualname.data() : any_type_name(w), params.data(), static_cast<std::uint16_t>(params.size()));
     f->info = &f->own;
+    f->how = how_called(o, f->own);
     f->fn = snakehead::stored(f, w.p);
     f->closure = [](const snakehead::dyn::FuncObj* self) -> const Object* { return static_cast<const VmFunction*>(self)->fn; };
     f->invoke = [](snakehead::dyn::FuncObj* self, const Any* a) -> Any {
         Object* const own = static_cast<VmFunction*>(self)->fn;
         const auto* const o = own->type == &fn_class_gctype() ? static_cast<FnObj*>(own) : nullptr;
+        if (const auto how = static_cast<VmFunction*>(self)->how; how != VmFunction::General) {
+            bool all = true;
+            for (std::uint32_t i = 0; i < self->info->nparams; i++)
+                all = all && !snakehead::dyn::missing(a[i]);
+            if (all) [[likely]]
+                return call_plain(static_cast<FnObj*>(own), a, self->info->nparams, how == VmFunction::Direct);
+        }
         return call_over(wp(own), o != nullptr ? params_of(o->fn, o->self_ != nullptr && !o->loose ? 1 : 0) : any_params, a);
     };
     return Any::of_object(&VmFunction::descriptor, f);
@@ -424,6 +465,8 @@ constexpr auto places = places_of(std::make_index_sequence<max_members>());
 // A module that was loaded (loading.inc)
 #if SNAKEHEAD_VM_LOADING
 bool is_module_object(Word w) { return is_module(w); }
+const Any* module_callee_over(const Object* m, const char* name, std::size_t size);
+const Descriptor* module_type();
 bool module_attribute(Word w, std::string_view name, Any& out)
 {
     // (what every object has: the runtime's)
@@ -442,6 +485,8 @@ bool module_attribute(Word w, std::string_view name, Any& out)
 }
 #else
 bool is_module_object(Word) { return false; }
+const Any* module_callee_over(const Object*, const char*, std::size_t) { return nullptr; }   // (no module has the type below)
+const Descriptor* module_type() { return nullptr; }
 bool module_attribute(Word, std::string_view, Any&) { return false; }
 #endif
 
@@ -570,7 +615,7 @@ void file_class(const VClass* c)
     k->table.asks = true;   // (own_attribute knows them)
     classes_over.push_back(k);
     (void)snakehead::dyn::register_class(&k->table);
-    snakehead::dyn::border::hooks = {&own_attribute, &set_own_attribute, &list_behind_typed, &class_attribute, &set_class_attribute};
+    snakehead::dyn::border::hooks = {&own_attribute, &set_own_attribute, &list_behind_typed, &class_attribute, &set_class_attribute, &module_callee_over, module_type()};
 }
 
 // -- values ----------------------------------------------------------------------------------
@@ -755,8 +800,12 @@ const snakehead::dyn::TableKind held_kind{
     [](Object* of, const Any& key, const Any& value) {
         const Entered entered;
         const Word k = back(key), v = back(value);
-        if (!raised())
-            dyn_setitem(wp(of), k, v);
+        if (raised())
+            return;
+        // (a list that nobody else has, as the module's code says, is so at the VM's level of calls too: dyn::hand)
+        if (const int levels = snakehead::handed_now != 0 ? snakehead::dyn::is_handed(value) : 0; levels != 0)
+            snakehead::dyn::hand_list(value.object(), levels, nframes);
+        dyn_setitem(wp(of), k, v);
     },
     [](Object* of, const Any& key, Any* value) {
         const Entered entered;
@@ -1183,6 +1232,11 @@ Word defer(DOp op, std::string_view name, const Word* x, std::uint32_t n)
         return raised() ? Word() : back(r);
     }
     Any a[max_operands];
+    int levels[max_operands];   // (of a list that nobody else has, as the VM's code says: dyn::hand)
+    const bool handing = snakehead::handed_now != 0;
+    if (handing) [[unlikely]]
+        for (std::uint32_t i = 0; i < n; i++)
+            levels[i] = any_kind(x[i]) == A_OBJ && x[i].p != nullptr ? snakehead::dyn::is_handed(x[i].p, nframes) : 0;
     for (std::uint32_t i = 0; i < n; i++)
         a[i] = over(x[i]);
     if (raised())
@@ -1190,8 +1244,41 @@ Word defer(DOp op, std::string_view name, const Word* x, std::uint32_t n)
     if (snakehead::dyn::watching_lists && op != DOp::Is && op != DOp::SetAttr) [[unlikely]]
         snakehead::dyn::check_kept_in(a, n);
     const Left left;
+    if (handing) [[unlikely]]
+        for (std::uint32_t i = 0; i < n; i++)
+            if (levels[i] > 0)
+                snakehead::dyn::hand_list(a[i].object(), levels[i], ctx().depth_left);
     const Any r = eval_of(op, name, a, n);
-    return raised() ? Word() : back(r);
+    if (raised())
+        return Word();
+    if (handing) [[unlikely]]   // (and here again: the operation may be a part of one of the VM's, which reads the list's items before it is lent)
+        for (std::uint32_t i = 0; i < n; i++)
+            if (levels[i] > 0)
+                snakehead::dyn::hand_list(x[i].p, levels[i], nframes);
+    return back(r);
+}
+// x[0](x[1]...) of a compiled function that takes its arguments by position, each of them given: false where defer() has to look
+bool call_compiled(const Word* x, std::uint32_t n, Word* out)
+{
+    constexpr std::uint32_t most = 8;
+    if (n > most + 1 || !anyw::is_ref(x[0]) || x[0].p == nullptr || (descriptor_of(x[0].p)->flags & snakehead::DescFlags::dyn_function) == 0 || snakehead::handed_now != 0
+        || snakehead::dyn::watching_lists)
+        return false;
+    auto* const f = static_cast<snakehead::dyn::FuncObj*>(x[0].p);
+    if (!f->info->plain || f->info->nparams != n - 1)
+        return false;
+    Any a[most];
+    out->u = 0;
+    for (std::uint32_t i = 1; i < n; i++) {
+        a[i - 1] = over(x[i]);
+        if (raised())
+            return true;
+    }
+    const Left left;
+    const Any r = f->invoke(f, a);
+    if (!raised())
+        *out = back(r);
+    return true;
 }
 Word defer(DOp op, std::string_view name, std::initializer_list<Word> x) { return defer(op, name, x.begin(), static_cast<std::uint32_t>(x.size())); }
 bool any_foreign(const Word* x, std::uint32_t n) { return std::any_of(x, x + n, foreign); }

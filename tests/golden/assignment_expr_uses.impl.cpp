@@ -46,7 +46,7 @@ SNK_SMALL str Sub::name()
 }
 
 // L32: def only(self) -> int:
-SNK_SMALL Int Sub::only()
+SNK_SMALL std::int64_t Sub::only()
 {
     return 7;
 }
@@ -109,44 +109,38 @@ bool chunks::next(Int& out)
 }
 
 // L56: def make(k: int) -> Base | None:
-SNK_SMALL Base* make(Int k)
+SNK_SMALL Base* make(std::int64_t k)
 {
     return k == 0 ? nullptr : k == 1 ? static_cast<Base*>(py::make<Sub>()) : py::make<Base>();
 }
 
 // L60: def lit(k: int) -> Literal["a", "b"]:
-SNK_SMALL str lit(Int k)
+SNK_SMALL str lit(std::int64_t k)
 {
     return k != 0 ? "a" : "b";
 }
 
 // L71: def matcher(v: int) -> str:
-str matcher(Int v)
+str matcher(std::int64_t v)
 {
     SNK_DEF("matcher", 71, str);
 
-    Int w;
+    std::int64_t w;
     // L73: 1
     bool and_1 = v == 1;
     if (and_1) {
-        w = py::small(v.value() + 10);
+        w = v + 10;
         and_1 = w > 5;
     }
     if (and_1) {
-        // L74: return f"one {w}"
-        str value_1 = py::format("one ", w);  SNK_CHECK(74); SNK_GC_WITH(value_1);
-        return value_1;
+        return py::format("one ", w);
     } else {
         // L75: _
         w = v;
         if (w > 3) {
-            // L76: return f"big {w}"
-            str value_2 = py::format("big ", w);  SNK_CHECK(76); SNK_GC_WITH(value_2);
-            return value_2;
+            return py::format("big ", w);
         } else {
-            // L78: return f"small {w}"
-            str value_3 = py::format("small ", w);  SNK_CHECK(78); SNK_GC_WITH(value_3);
-            return value_3;
+            return py::format("small ", w);
         }
     }
 }
@@ -195,7 +189,7 @@ Int early(list<Int> xs)
 }
 
 // L98: def loop_else(xs: list[int], want: int) -> str:
-str loop_else(list<Int> xs, Int want)
+str loop_else(list<Int> xs, std::int64_t want)
 {
     SNK_DEF("loop_else", 98, str);
 
@@ -214,14 +208,14 @@ str loop_else(list<Int> xs, Int want)
         // L101: if (got := xs[it]) == want:
         //           break
         got = xs.unchecked(it.value());
-        if (got == want) {
+        if (got == py::small(want)) {
             broke100_4 = true;
             break;
         }
     }
-    if (!broke100_4) {  SNK_ROOTS(it, got);
+    if (!broke100_4) {
         // L104: return f"no {it}"
-        str value_1 = py::format("no ", it);  SNK_CHECK(104); SNK_GC_WITH(value_1);
+        str value_1 = py::format("no ", it);  SNK_CHECK(104); SNK_GC_WITH(it, got, value_1);
         return value_1;
     }
     // L105: return f"yes {it} {got}"

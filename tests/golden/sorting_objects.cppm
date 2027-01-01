@@ -9,6 +9,7 @@
 // @dataclass(order=True), without key=: CPython's comparisons in CPython's order.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module sorting_objects;
@@ -28,13 +29,13 @@ export namespace snk::sorting_objects {
 struct V : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     str tag{};
 
     // (object.__str__: its __repr__)
     str str_();
 
-    SNK_SMALL void init_(Int n, str tag = "");
+    SNK_SMALL void init_(std::int64_t n, str tag = "");
 
     SNK_SMALL str repr_();
 
@@ -47,13 +48,13 @@ struct V : Object {
 struct Loud : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // (object.__str__: its __repr__)
     str str_();
 
     // L25: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L28: def __repr__(self) -> str:
     SNK_SMALL str repr_();
@@ -68,10 +69,10 @@ struct Loud : Object {
 struct Picky : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L37: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L40: def __gt__(self, other: "Picky") -> bool:
     bool snk_u_ZuZugt_Zu(Picky* other);

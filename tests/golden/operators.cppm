@@ -10,6 +10,7 @@
 // nested, as an assignment's or a return's value). The last assert fails (AssertionError).
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -27,13 +28,13 @@ using py::Int, py::list;
 export namespace snk::operators {
 
 // L8: def squares(n: int) -> list[int]:
-list<Int> squares(Int n);
+list<Int> squares(std::int64_t n);
 
 // L12: def evens_of(xs: list[int]) -> list[int]:
 list<Int> evens_of(list<Int> xs);
 
 // L17: def flags(bits: int) -> list[int]:
-list<Int> flags(Int bits);
+list<Int> flags(std::int64_t bits);
 
 // L21: def main() -> None:
 void main();

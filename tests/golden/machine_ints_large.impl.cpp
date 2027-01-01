@@ -22,9 +22,9 @@ using py::Int, py::list;
 constexpr const char* snk_file_ = "machine_ints_large.py";
 
 // L10: def __init__(self, n: int) -> None:
-SNK_SMALL void Kept::init_(Int n)
+SNK_SMALL void Kept::init_(std::int64_t n)
 {
-    this->n = static_cast<std::int64_t>(n.low_bits() & 1023ULL);
+    this->n = n & 1023;
 }
 
 // L13: def greatest(self) -> int:
@@ -60,7 +60,7 @@ SNK_SMALL Int Kept::again(bool b)
 }
 
 // L31: def greatest(n: int) -> int:
-SNK_SMALL Int greatest(Int n)
+SNK_SMALL Int greatest(std::int64_t n)
 {
     SNK_DEF("greatest", 31, Int);
 
@@ -68,7 +68,7 @@ SNK_SMALL Int greatest(Int n)
 }
 
 // L35: def least(n: int) -> int:
-SNK_SMALL Int least(Int n)
+SNK_SMALL Int least(std::int64_t n)
 {
     SNK_DEF("least", 35, Int);
 
@@ -76,55 +76,39 @@ SNK_SMALL Int least(Int n)
 }
 
 // L39: def chosen(b: bool, n: int) -> int:
-SNK_SMALL Int chosen(bool b, Int n)
+SNK_SMALL Int chosen(bool b, std::int64_t n)
 {
-    Int x = b ? py::int_constant<TOP>() : n;
+    Int x = b ? py::int_constant<TOP>() : py::small(n);
     return x;
 }
 
 // L44: def direct(b: bool, n: int) -> int:
-SNK_SMALL Int direct(bool b, Int n)
+SNK_SMALL Int direct(bool b, std::int64_t n)
 {
-    return b ? py::int_constant<TOP>() : n;
+    return b ? py::int_constant<TOP>() : py::small(n);
 }
 
 // L48: def loop(n: int) -> int:
-Int loop(Int n)
+Int loop(std::int64_t n)
 {
     SNK_DEF("loop", 48, Int);
 
-    Int x = n;
-    // L50: for i in range(n):
-    //          x = TOP if i == 2 else n
-    Int i_from_1 = Int(0);
-    Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_POLL(50);
-            x = i_big_1 == 2 ? py::int_constant<TOP>() : n;
-        }
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_POLL(50);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {
-                x = i == 2 ? py::int_constant<TOP>() : n;
-            }
+    Int x = py::small(n);
+    for (std::int64_t i = 0; i < n; ) {  SNK_POLL(50);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {
+            x = i == 2 ? py::int_constant<TOP>() : py::small(n);
         }
     }
     return x;
 }
 
 // L55: def both(b: bool, n: int) -> tuple[int, list[int]]:
-SNK_SMALL std::pair<Int, list<Int>> both(bool b, Int n)
+SNK_SMALL std::pair<Int, list<Int>> both(bool b, std::int64_t n)
 {
     SNK_DEF("both", 55, std::pair<Int, list<Int>>);
 
-    Int x = b ? py::int_constant<LOW>() : n;
+    Int x = b ? py::int_constant<LOW>() : py::small(n);
     return {x, list<Int>{x, n}};
 }
 
@@ -136,7 +120,8 @@ void main()
     py::stack<Kept> kept_obj;
             SNK_ROOTS(kept_obj, (py::shadow::ErasedWide) held, (Int) greatest_1, (Int) snk_u,
                     (Int) snk_u_1, (Int) snk_u_2, (Int) greatest_2, (Int) least_1, (Int) snk_u_3,
-                    (Int) snk_u_4, (Int) loop_1, (Int) loop_2, (Int) loop_3, (Int) loop_4);
+                    (Int) snk_u_4, (Int) loop_1, (Int) loop_2, (Int) snk_u_5, (Int) snk_u_6,
+                    (Int) loop_3, (Int) loop_4);
     Kept* k = py::init(kept_obj.make(), 5000);  SNK_GC();
     {
         auto&& held = list<bool>{true, false};  SNK_KEEP(held);
@@ -158,7 +143,8 @@ void main()
                     loop_1, loop_2, both_1);  SNK_CHECK(63);
             // L64: print(max(k.chosen(b), direct(b, 1)), chosen(b, 2) + 1, loop(3) - loop(1))
             Int snk_u_5 = py::max_of<Int>(k->chosen(b), machine_ints_large::direct(b, 1));
-            Int snk_u_6 = machine_ints_large::chosen(b, 2) + 1;
+                    SNK_KEEP(snk_u_5);
+            Int snk_u_6 = machine_ints_large::chosen(b, 2) + 1;  SNK_KEEP(snk_u_6);
             Int loop_3 = machine_ints_large::loop(3);  SNK_KEEP(loop_3); SNK_CHECK(64);
             Int loop_4 = machine_ints_large::loop(1);  SNK_KEEP(loop_4); SNK_CHECK(64);
             py::print(snk_u_5, snk_u_6, loop_3 - loop_4);  SNK_CHECK(64);

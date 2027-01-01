@@ -35,9 +35,9 @@ f 28 80 27 one
 88 52 a = Cons[Text[str] | Part[int]](Text("a"), empty)
 94 53 b = Cons[Text[str] | Part[int]](Part(4), a)
 100 54 c = Cons[Text[str] | Part[int]](Text(""), b)
-109 55 for x in (a, b, c):
-118 56 print(one(x), in_generic(x, 9))
-132 57 print(one(empty))
-137 58 print(in_generic(Cons[Text[str] | Part[str]](Part("p"), empty), "q"))
-f 84 146 1 <module>
-150 51 empty = Nil()
+108 55 for x in (a, b, c):
+116 56 print(one(x), in_generic(x, 9))
+130 57 print(one(empty))
+135 58 print(in_generic(Cons[Text[str] | Part[str]](Part("p"), empty), "q"))
+f 84 144 1 <module>
+148 51 empty = Nil()

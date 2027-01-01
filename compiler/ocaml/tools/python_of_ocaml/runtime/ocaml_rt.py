@@ -3337,6 +3337,8 @@ class Right[E]:
 
 
 def filename_check_suffix(name: bytes, suffix: bytes) -> bool:
+    if sys_win32():
+        return name.lower().endswith(suffix.lower())
     return name.endswith(suffix)
 
 
@@ -3399,7 +3401,14 @@ def result_get_error[A, E](r: Ok[A] | Error[E]) -> E:
 
 
 def sys_is_directory(path: bytes) -> bool:
-    return os.path.isdir(path.decode("utf-8", "surrogateescape"))
+    name = path.decode("utf-8", "surrogateescape")
+    if os.path.isdir(name):
+        return True
+    try:
+        os.stat(name)   # (OCaml's fails where nothing is there)
+    except OSError as e:
+        raise _sys_error(path, e) from e
+    return False
 
 
 def filename_dir_sep() -> bytes:
@@ -3436,11 +3445,15 @@ def eprintf_bytes(s: bytes) -> None:
 
 
 def sys_readdir(path: bytes) -> list[bytes]:
-    return [name.encode("utf-8", "surrogateescape") for name in os.listdir(path.decode("utf-8", "surrogateescape"))]
+    try:
+        names = os.listdir(path.decode("utf-8", "surrogateescape"))
+    except OSError as e:
+        raise _sys_error(path, e) from e
+    return [name.encode("utf-8", "surrogateescape") for name in names]
 
 
 def filename_chop_suffix(name: bytes, suffix: bytes) -> bytes:
-    if not name.endswith(suffix):
+    if not filename_check_suffix(name, suffix):
         raise InvalidArgument(b"Filename.chop_suffix")
     return name[:len(name) - len(suffix)]
 
@@ -4858,12 +4871,46 @@ def digest_file(path: bytes) -> bytes:
     return digest_string(read_file(path))
 
 
-# (as POSIX' shells read it: within ' and ', a ' itself between them)
+# (as POSIX' shells read it: within ' and ', a ' itself between them; as a C program of Windows reads its command line: a " after
+# a \\, and the \\ before one twice)
 def filename_quote(s: bytes) -> bytes:
-    return b"'" + s.replace(b"'", b"'\\''") + b"'"
+    if not sys_win32():
+        return b"'" + s.replace(b"'", b"'\\''") + b"'"
+    b = bytearray(b'"')
+    slashes = 0
+    for c in s:
+        if c == 92:
+            slashes += 1
+            continue
+        b.extend(b"\\" * (2 * slashes + 1 if c == 34 else slashes))
+        slashes = 0
+        b.append(c)
+    b.extend(b"\\" * (2 * slashes))
+    b.append(34)
+    return bytes(b)
+
+
+# (for cmd.exe: the whole within " and ", which it strips; what it reads itself after a ^, but in the program's name)
+def _quote_cmd(cmd: bytes, args: Cons[bytes] | None) -> bytes:
+    name = cmd.replace(b"/", b"\\")
+    if b'"' in name or b"%" in name:
+        raise Failure(b"Filename.quote_command: bad file name " + name)
+    b = bytearray(b'"')
+    b.extend(b'"' + name + b'"' if b" " in name else name)
+    while args is not None:
+        b.append(32)
+        for c in filename_quote(args.head):
+            if c in b'()!^%"<>&|':
+                b.append(94)
+            b.append(c)
+        args = args.tail
+    b.append(34)
+    return bytes(b)
 
 
 def filename_quote_command(cmd: bytes, args: Cons[bytes] | None) -> bytes:
+    if sys_win32():
+        return _quote_cmd(cmd, args)
     b = bytearray(filename_quote(cmd))
     while args is not None:
         b.extend(b" ")
@@ -4881,12 +4928,15 @@ def sys_win32() -> bool:
 
 
 def filename_is_implicit(n: bytes) -> bool:
+    if sys_win32():
+        m = n.replace(b"\\", b"/")
+        return filename_is_relative(n) and not m.startswith(b"./") and not m.startswith(b"../")
     return not n.startswith(b"/") and not n.startswith(b"./") and not n.startswith(b"../")
 
 
 def filename_get_temp_dir_name() -> bytes:
-    v = sys_getenv_opt(b"TMPDIR")
-    return v.v if v is not None else b"/tmp"
+    v = sys_getenv_opt(b"TEMP" if sys_win32() else b"TMPDIR")
+    return v.v if v is not None else b"." if sys_win32() else b"/tmp"
 
 
 _temp_count: Ref[int] = Ref(0)
@@ -5097,3 +5147,90 @@ def sys_remove(path: bytes) -> None:
         os.remove(path.decode("utf-8", "surrogateescape"))
     except OSError as e:
         raise _sys_error(path, e) from e
+
+
+# -- a value as bytes: what the functions that the translator writes for a type stand on (Tree_bytes) --------------------
+
+
+def tree_int(b: bytearray, n: int) -> None:
+    """Seven bits a byte, the low ones first, of 0, -1, 1, -2, ..."""
+    n = n << 1 if n >= 0 else ~n << 1 | 1
+    while n >= 128:
+        b.append(n & 127 | 128)
+        n >>= 7
+    b.append(n)
+
+
+def tree_float(b: bytearray, x: float) -> None:
+    b.extend(struct.pack("<d", x))
+
+
+class TreeWriter:
+    """What is written: the strings and the nodes, each once and before what has it, and then the whole"""
+
+    def __init__(self, at: bytes) -> None:
+        self.at = at   # a string that begins with this directory is of it, wherever the reader has it
+        self.out = bytearray()
+        self.strings: dict[bytes, int] = {}
+        self.nodes: dict[int, int] = {}   # by id(), for all of them live as long as what is written
+        self.counts: dict[int, int] = {}
+
+    def string(self, s: bytes) -> int:
+        k = self.strings.get(s, -1)
+        if k >= 0:
+            return k
+        k = len(self.strings)
+        self.strings[s] = k
+        of_dir = len(self.at) > 0 and s.startswith(self.at)
+        self.out.append(0)
+        self.out.append(1 if of_dir else 0)
+        rest = s[len(self.at):] if of_dir else s
+        tree_int(self.out, len(rest))
+        self.out.extend(rest)
+        return k
+
+    def node(self, name: int, kind: int, b: bytearray) -> int:
+        k = self.counts.get(kind, 0)
+        self.counts[kind] = k + 1
+        self.nodes[name] = k
+        tree_int(self.out, kind)
+        self.out.extend(b)
+        return k
+
+    def done(self, b: bytearray) -> bytes:
+        tree_int(self.out, 1)
+        self.out.extend(b)
+        return bytes(self.out)
+
+
+class TreeReader:
+    def __init__(self, at: bytes, data: bytes, start: int) -> None:
+        self.at = at
+        self.data = data
+        self.pos = start
+        self.strings: list[bytes] = []
+
+    def number(self) -> int:
+        c = self.data[self.pos]
+        self.pos += 1
+        n = c & 127
+        shift = 7
+        while c >= 128:
+            c = self.data[self.pos]
+            self.pos += 1
+            n |= (c & 127) << shift
+            shift += 7
+        return ~(n >> 1) if n & 1 else n >> 1
+
+    def real(self) -> float:
+        x: float = struct.unpack("<d", self.data[self.pos:self.pos + 8])[0]
+        self.pos += 8
+        return x
+
+    def take_string(self) -> None:
+        of_dir = self.data[self.pos] == 1
+        self.pos += 1
+        n = self.number()
+        s = self.data[self.pos:self.pos + n]
+        self.pos += n
+        self.strings.append(self.at + s if of_dir else s)

@@ -10,6 +10,7 @@
 // tests/expect/raise covers the stops themselves.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module raise_fault;
@@ -37,7 +38,7 @@ struct Empty : Exception {
 double checked_sqrt(double x);
 
 // L19: def kind(n: int) -> str:
-str kind(Int n);
+str kind(std::int64_t n);
 
 // L29: def first(xs: list[int]) -> int:
 Int first(list<Int> xs);

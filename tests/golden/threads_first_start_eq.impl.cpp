@@ -28,9 +28,9 @@ using py::Int, py::Optional, py::fn, py::list, py::str;
 constexpr const char* snk_file_ = "threads_first_start_eq.py";
 
 // L27: def __init__(self, n: int) -> None:
-SNK_SMALL void W::init_(Int n)
+SNK_SMALL void W::init_(std::int64_t n)
 {
-    py::store(this, this->n, py::stored<Int>(this, n));
+    py::store(this->n, n);
 }
 
 // L30: def __eq__(self, other: object) -> bool:
@@ -70,22 +70,21 @@ SNK_SMALL void start()
     SNK_DEF("start", 19, void);
 
     if (py::len(py::load_global(threads_first_start_eq::STARTED)) == 0) {
-                SNK_ROOTS((fn<void()>) _call0_1, (::snk::threading::Thread*) t);
+                SNK_ROOTS((fn<void()>) _call0_1);
         // L21: t = Thread(target=grow)
         fn<void()> _call0_1 = ::snk::threading::_call0<bool>(threads_first_start_eq::grow, false);
                 SNK_KEEP(_call0_1);
         ::snk::threading::Thread* t = py::init_rooted(py::make<::snk::threading::Thread>(),
-                _call0_1, Optional<str>{py::nothing}, "grow");
-                SNK_KEEP(t); SNK_DROP(_call0_1); SNK_CHECK(21);
+                _call0_1, Optional<str>{py::nothing}, "grow");  SNK_DROP(_call0_1); SNK_CHECK(21);
         py::load_global(threads_first_start_eq::STARTED).append(t);
         t->start();  SNK_CHECK(23);
     }
 }
 
 // L35: def work(ws: list[W], w: W) -> int:
-Int work(list<W*> ws, W* w)
+std::int64_t work(list<W*> ws, W* w)
 {
-    SNK_DEF("work", 35, Int);
+    SNK_DEF("work", 35, std::int64_t);
 
     list<Int> xs = py::load_global(threads_first_start_eq::TABLE);
     std::int64_t bad = 0;  SNK_ROOTS(ws, w, xs);
@@ -110,7 +109,7 @@ Int work(list<W*> ws, W* w)
             }
         }
     }
-    return py::small(bad);
+    return bad;
 }
 
 // L47: def main() -> None:
@@ -118,16 +117,16 @@ void main()
 {
     SNK_DEF("main", 47, void);
 
-    W* w = py::init(py::make<W>(), 1);
-            SNK_ROOTS(w, (py::shadow::ErasedWide) held, (::snk::threading::Thread*) t);
+    W* w = py::init(py::make<W>(), 1);  SNK_ROOTS(w, (py::shadow::ErasedWide) held);
     // L49: print(work([W(2)], w))
-    Int work_1 = threads_first_start_eq::work(list<W*>{py::init(py::make<W>(), 2)}, w);
+    std::int64_t work_1 = threads_first_start_eq::work(list<W*>{py::init(py::make<W>(), 2)}, w);
             SNK_DROP(w); SNK_CHECK(49);
     py::print(work_1);  SNK_CHECK(49);
     SNK_REQUIRE(py::load_global(threads_first_start_eq::STOP).put(0, true), 50);  SNK_GC();
     {
         auto held = py::load_global(threads_first_start_eq::STARTED);  SNK_KEEP(held);
-        for (::snk::threading::Thread* t : held) {  SNK_KEEP(t); SNK_GC_POLL(51);
+        for (::snk::threading::Thread* t : held) {  SNK_GC_WITH(t);
+            SNK_REQUIRE(SNK_POLLED_WITH(t), 51);
             t->join(Optional<double>{py::nothing});  SNK_CHECK(52);
         }
     }

@@ -58,9 +58,9 @@ str Temp::str_()
 }
 
 // L11: def __init__(self, v: int) -> None:
-void Node::init_(Int v)
+void Node::init_(std::int64_t v)
 {
-    this->v = py::stored<Int>(this, v);
+    this->v = v;
     if (v > 5) {
         py::set_field(this, &Node::ready, &Node::fields_set_, 3) = true;
     }
@@ -109,8 +109,8 @@ Int Node::total()
     }
     if (attribute_value_0 != none) {
         // L26: return self.v + self.next.total()
-        Int tmp_1 = this->v;
-        Node* attribute_value_1 = nullptr;
+        std::int64_t tmp_1 = this->v;
+        Node* attribute_value_1;
         if (py::field_is_set(this, &Node::fields_set_, 0)) {
             SNK_REQUIRE(py::field_set_ok(this, &Node::fields_set_, 0, "next"), 26);
             attribute_value_1 = py::get_field(this, &Node::next, &Node::fields_set_, 0, "next");
@@ -118,12 +118,11 @@ Int Node::total()
             attribute_value_1 = class_attribute_narrowed::snk_h_class_NodeZd_next;
         }
         SNK_REQUIRE(py::not_none_attr_ok(attribute_value_1, "total"), 26);
-                SNK_ROOTS(tmp_1, attribute_value_1);
         Int total_1 = py::not_none(attribute_value_1)->total();
-                SNK_DROP(attribute_value_1); SNK_CHECK(26); SNK_GC_WITH(total_1);
-        return tmp_1 + total_1;
+                SNK_CHECK(26); SNK_GC_WITH(this, total_1);
+        return py::small(tmp_1) + total_1;
     }
-    return this->v;
+    return py::small(this->v);
 }
 
 // L29: def bad(self) -> str:
@@ -160,7 +159,7 @@ str Node::bad()
                         SNK_KEEP(attribute_value_1);
             }
             SNK_REQUIRE(py::not_none_attr_ok(attribute_value_1, "v"), 33);
-            str tmp_1 = py::to_str(py::not_none(attribute_value_1)->v);
+            str tmp_1 = py::to_str(Int(py::not_none(attribute_value_1)->v));
                     SNK_DROP(attribute_value_1); SNK_CHECK(33); SNK_GC_WITH(tmp_1);
             result = tmp_1;  SNK_KEEP(result);
             returning = true;
@@ -223,7 +222,7 @@ Int Node::tagged()
 }
 
 // L47: def add(self, x: int) -> None:
-void Node::add(Int x)
+void Node::add(std::int64_t x)
 {
     SNK_DEF("add", 47, void);
 
@@ -264,7 +263,7 @@ void snk_h_top()
     class_attribute_narrowed::b = py::stored_global<Node*>(values_1.second);
             SNK_ROOTS((Int) total_1, (str) bad_1, (std::variant<Int, str>) attribute_value_10,
                     (std::variant<Int, str>) attribute_value_11, (Int) tagged_1,
-                    (std::variant<Int, str>) attribute_value_12, (Int) snk_u, (Temp*) print_arg0,
+                    (std::variant<Int, str>) attribute_value_12, (Temp*) print_arg0,
                     (Temp*) print_arg1);
     class_attribute_narrowed::a->link(class_attribute_narrowed::b);  SNK_CHECK(56);
     // L57: print(a.total(), b.total(), a.ready, b.ready, Sub(1).ready, Node.ready)
@@ -435,7 +434,7 @@ void snk_h_top()
             attribute_value_22 = class_attribute_narrowed::snk_h_class_NodeZd_next;
         }
         SNK_REQUIRE(py::not_none_attr_ok(attribute_value_22, "v"), 72);
-        Int snk_u = py::not_none(attribute_value_22)->v;  SNK_KEEP(snk_u);
+        std::int64_t snk_u = py::not_none(attribute_value_22)->v;
         Int total_3 = class_attribute_narrowed::a->total();  SNK_CHECK(72);
         py::print(snk_u, total_3);  SNK_CHECK_GC(72);
     }
@@ -443,7 +442,7 @@ void snk_h_top()
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_WITH(comp); SNK_POLL(73);
         const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
         for (; i < i_end_1; i++) {  SNK_GC_WITH(comp);
-            comp.append(py::init(py::make<Node>(), py::small(i)));
+            comp.append(py::init(py::make<Node>(), i));
         }
     }
     class_attribute_narrowed::nodes = py::stored_global<list<Node*>>(comp);

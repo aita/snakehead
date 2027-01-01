@@ -184,374 +184,374 @@ file random.impl.cpp ../../stdlib/random.py
 394 224 def _step_below(self, start: int, last: u64, step: u64) -> int:
 398 227 k = 0
 399 228 n = last + 1
-402 229 if n == 0:
-403 230 k = 65
-405 231 while n != 0:
-406 232 n >>= 1
-407 233 k += 1
-409 234 while True:
-410 235 r = u64(0)
-411 236 fits = True
-420 237 for i in range(0, k, 32):
-433 238 w = u64(self._next())
-435 239 if k - i < 32:
-436 240 w >>= 32 - (k - i)
-439 241 if i < 64:
-440 242 r |= w << i
-442 243 elif w != 0:
-443 244 fits = False
-449 238 w = u64(self._next())
-451 239 if k - i < 32:
-452 240 w >>= 32 - (k - i)
-454 241 if i < 64:
-455 242 r |= w << i
-456 243 elif w != 0:
-457 244 fits = False
-461 245 if fits and r <= last:
-462 246 return int(i64(u64(start) + r * step))
-473 248 def _randbelow(self, n: int) -> int:
-477 250 k = n.bit_length()
-478 251 r = self.getrandbits(k)  # 0 <= r < 2**k
-479 252 while r >= n:
-480 253 r = self.getrandbits(k)
-482 254 return r
-487 258 def randrange(self, start: int, stop: int | None = None, step: int = 1) -> int:
-491 260 if stop is None:
-492 261 if step != 1:
-494 262 raise TypeError("Missing a non-None stop argument")
-497 263 if start > 0:
-499 264 return self._randbelow(start)
-504 265 raise ValueError("empty range for randrange()")
-506 266 width = stop - start
-509 267 if (width > 0) != (stop > start) or (step > 1 and width > 0 and width + step - 1 < 0) or (step < 0 and width < 0 and width + step + 1 > 0):
-512 269 if step > 0 and stop > start:
-515 270 return self._step_below(start, (u64(stop) - u64(start) - 1) // u64(step), u64(step))
-529 271 if step < 0 and stop < start:
-532 272 return self._step_below(start, (u64(start) - u64(stop) - 1) // (u64(0) - u64(step)), u64(step))
-548 273 if step == 1:
-549 274 if width > 0:
-551 275 return start + self._randbelow(width)
-555 276 raise ValueError(f"empty range in randrange({start}, {stop})")
-561 277 if step > 0:
-562 278 n = (width + step - 1) // step
-563 279 elif step < 0:
-564 280 n = (width + step + 1) // step
-567 282 raise ValueError("zero step for randrange()")
-569 283 if n <= 0:
-571 284 raise ValueError(f"empty range in randrange({start}, {stop}, {step})")
-578 285 return start + step * self._randbelow(n)
-584 287 def randint(self, a: int, b: int) -> int:
-588 289 if b < a:
-590 290 raise ValueError(f"empty range in randint({a}, {b})")
-593 291 n = b - a + 1
-594 292 if n <= 0:  # (past an int of a fixed size)
-596 293 return self._step_below(a, u64(b) - u64(a), u64(1))
-605 294 return a + self._randbelow(n)
-610 298 def _index_below(self, n: int) -> int:
-614 299 if not n:
-616 300 raise IndexError("Cannot choose from an empty sequence")
-621 301 return self._randbelow(n)
-626 303 def _sample_indices(self, n: int, k: int) -> list[int]:
-630 304 if not 0 <= k <= n:
-632 305 raise ValueError("Sample larger than population or is negative")
-635 306 result: list[int] = []
-636 307 setsize = 21  # size of a small set minus size of an empty list
-637 308 if k > 5:
-639 309 setsize += 4 ** _math.ceil(_math.log(k * 3, 4))  # table size for big sets
-650 310 if n <= setsize:
-652 311 pool = list(range(n))
-654 312 for i in range(k):
-655 313 j = self._randbelow(n - i)
-657 314 result.append(pool[j])
-660 315 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
-663 317 selected: set[int] = set()
-670 318 for i in range(k):
-680 319 j = self._randbelow(n)
-681 320 while j in selected:
-682 321 j = self._randbelow(n)
-684 322 selected.add(j)
-685 323 result.append(j)
-689 319 j = self._randbelow(n)
-690 320 while j in selected:
-691 321 j = self._randbelow(n)
-693 322 selected.add(j)
-694 323 result.append(j)
-698 324 return result
-703 326 def _weighted(self, n: int, weights: list[float] | None, cum_weights: list[float] | None,
-710 328 if cum_weights is None:
-711 329 if weights is None:
-713 330 fn = float(n)
-716 331 return [_math.floor(self.random() * fn) for i in range(k)]
-747 332 cum: list[float] = []
-748 333 total = 0.0
-749 334 for w in weights:
-752 335 total += w
-753 336 cum.append(total)
-756 337 elif weights is not None:
-758 338 raise TypeError("Cannot specify both weights and cumulative weights")
-761 340 cum = cum_weights
-763 341 if len(cum) != n:
-765 342 raise ValueError("The number of weights does not match the population")
-769 343 total = cum[-1] + 0.0
-772 344 if total <= 0.0:
-774 345 raise ValueError("Total of weights must be greater than zero")
-778 346 if not _math.isfinite(total):
-780 347 raise ValueError("Total of weights must be finite")
-783 348 hi = n - 1
-784 349 out: list[int] = []
-796 350 for i in range(k):
-807 351 x = self.random() * total
-809 352 lo = 0
-810 353 top = hi
-811 354 while lo < top:
-812 355 mid = (lo + top) // 2
-813 356 if x < cum[mid]:
-814 357 top = mid
-816 359 lo = mid + 1
-819 360 out.append(lo)
-824 351 x = self.random() * total
-826 352 lo = 0
-827 353 top = hi
-828 354 while lo < top:
-829 355 mid = (lo + top) // 2
-830 356 if x < cum[mid]:
-831 357 top = mid
-833 359 lo = mid + 1
-836 360 out.append(lo)
-839 361 return out
-843 363 def choice[T](self, seq: list[T]) -> T:
-858 367 def shuffle[T](self, x: list[T]) -> None:
-866 374 def sample[T](self, population: Iterable[T], k: int) -> list[T]:
-896 379 def choices[T](self, population: list[T], weights: Iterable[float] | None = None, *,
-944 387 def _choice_of_range(self, start: int, stop: int, step: int) -> int:
-949 388 return start + step * self._index_below(_range_length(start, stop, step))
-957 390 def _choices_of_range(self, start: int, stop: int, step: int, weights: Iterable[float] | None = None, *,
-963 392 w = None if weights is None else list(weights)
-982 393 c = None if cum_weights is None else list(cum_weights)
-996 394 return [start + step * j for j in self._weighted(_range_length(start, stop, step), w, c, k)]
-1008 398 def uniform(self, a: float, b: float) -> float:
-1013 400 return a + (b - a) * self.random()
-1020 402 def triangular(self, low: float = 0.0, high: float = 1.0, mode: float | None = None) -> float:
-1024 404 u = self.random()
-1026 405 if mode is None:
-1027 406 c = 0.5
-1028 407 elif high == low:
-1029 408 return low
-1032 410 c = (mode - low) / (high - low)
-1036 411 if u > c:
-1037 412 u = 1.0 - u
-1038 413 c = 1.0 - c
-1040 414 low, high = high, low
-1045 415 return low + (high - low) * _math.sqrt(u * c)
-1051 417 def normalvariate(self, mu: float = 0.0, sigma: float = 1.0) -> float:
-1056 419 magic = 4 * _math.exp(-0.5) / _math.sqrt(2.0)
-1062 420 while True:
-1063 421 u1 = self.random()
-1065 422 u2 = 1.0 - self.random()
-1068 423 z = magic * (u1 - 0.5) / u2
-1071 424 zz = z * z / 4.0
-1074 425 if zz <= -_math.log(u2):
-1077 426 break
-1080 427 return mu + z * sigma
-1085 429 def gauss(self, mu: float = 0.0, sigma: float = 1.0) -> float:
-1089 431 held = self.gauss_next
-1090 432 self.gauss_next = None
-1091 433 if held is not None:
-1093 434 return mu + narrow(float, held) * sigma
-1097 435 x2pi = self.random() * (2.0 * _math.pi)
-1100 436 g2rad = _math.sqrt(-2.0 * _math.log(1.0 - self.random()))
-1106 437 self.gauss_next = _math.sin(x2pi) * g2rad
-1109 438 return mu + _math.cos(x2pi) * g2rad * sigma
-1115 440 def lognormvariate(self, mu: float, sigma: float) -> float:
-1120 442 return _math.exp(self.normalvariate(mu, sigma))
-1127 444 def expovariate(self, lambd: float = 1.0) -> float:
-1132 446 return -_math.log(1.0 - self.random()) / lambd
-1143 448 def vonmisesvariate(self, mu: float, kappa: float) -> float:
-1147 450 twopi = 2.0 * _math.pi
-1148 451 if kappa <= 1e-6:
-1150 452 return twopi * self.random()
-1154 453 s = 0.5 / kappa
-1158 454 r = s + _math.sqrt(1.0 + s * s)
-1161 455 while True:
-1162 456 u1 = self.random()
-1163 457 z = _math.cos(_math.pi * u1)
-1165 458 d = z / (r + z)
-1168 459 u2 = self.random()
-1171 460 if u2 < 1.0 - d * d or u2 <= (1.0 - d) * _math.exp(d):
-1177 461 break
-1181 462 q = 1.0 / r
-1185 463 f = (q + z) / (1.0 + q * z)
-1188 464 u3 = self.random()
-1190 465 if u3 > 0.5:
-1192 466 theta = (mu + _math.acos(f)) % twopi
-1198 468 theta = (mu - _math.acos(f)) % twopi
-1203 469 return theta
-1208 471 def gammavariate(self, alpha: float, beta: float) -> float:
-1212 473 if alpha <= 0.0 or beta <= 0.0:
-1214 474 raise ValueError("gammavariate: alpha and beta must be > 0.0")
-1219 475 if alpha > 1.0:
-1220 476 ainv = _math.sqrt(2.0 * alpha - 1.0)
-1222 477 bbb = alpha - _math.log(4.0)
-1225 478 ccc = alpha + ainv
-1226 479 while True:
-1227 480 u1 = self.random()
-1228 481 if not 1e-7 < u1 < 0.9999999:
-1229 482 continue
-1232 483 u2 = 1.0 - self.random()
-1235 484 v = _math.log(u1 / (1.0 - u1)) / ainv
-1245 485 x = alpha * _math.exp(v)
-1247 486 z = u1 * u1 * u2
-1248 487 r = bbb + ccc * v - x
-1251 488 if r + (1.0 + _math.log(4.5)) - 4.5 * z >= 0.0 or r >= _math.log(z):
-1263 489 return x * beta
-1266 490 elif alpha == 1.0:
-1268 491 return -_math.log(1.0 - self.random()) * beta
-1274 493 while True:
-1275 494 u = self.random()
-1276 495 b = (_math.e + alpha) / _math.e
-1277 496 p = b * u
-1278 497 if p <= 1.0:
-1280 498 x = p ** (1.0 / alpha)
-1287 500 x = -_math.log((b - p) / alpha)
-1295 501 u1 = self.random()
-1296 502 if p > 1.0:
-1299 503 if u1 <= x ** (alpha - 1.0):
-1302 504 break
-1307 505 elif u1 <= _math.exp(-x):
-1309 506 break
-1313 507 return x * beta
-1320 509 def betavariate(self, alpha: float, beta: float) -> float:
-1324 511 y = self.gammavariate(alpha, 1.0)
-1325 512 if y:
-1327 513 return y / (y + self.gammavariate(beta, 1.0))
-1332 514 return 0.0
-1337 516 def paretovariate(self, alpha: float) -> float:
-1342 518 u = 1.0 - self.random()
-1345 519 return float(u ** (-1.0 / alpha))
-1354 521 def weibullvariate(self, alpha: float, beta: float) -> float:
-1359 523 u = 1.0 - self.random()
-1362 524 return float(alpha * (-_math.log(u)) ** (1.0 / beta))
-1376 528 def binomialvariate(self, n: int = 1, p: float = 0.5) -> int:
-1380 535 if n < 0:
-1382 536 raise ValueError("n must be non-negative")
-1384 537 if p <= 0.0 or p >= 1.0:
-1385 538 if p == 0.0:
-1386 539 return 0
-1388 540 if p == 1.0:
-1389 541 return n
-1392 542 raise ValueError("p must be in the range 0.0 <= p <= 1.0")
-1396 545 if n == 1:
-1398 546 return 1 if self.random() < p else 0
-1402 549 if p > 0.5:
-1404 550 return n - self.binomialvariate(n, 1.0 - p)
-1426 552 if n * p < 10.0:
-1430 554 x = 0
-1431 555 y = 0
-1432 556 c = _math.log2(1.0 - p)
-1434 557 if not c:
-1435 558 return x
-1437 559 while True:
-1438 560 u = self.random()
-1439 561 if u == 0.0:
-1440 562 continue  # Reject case where random() returned 0.0
-1443 563 y += _math.floor(_math.log2(u) / c) + 1
-1450 564 if y > n:
-1451 565 return x
-1453 566 x += 1
-1457 569 setup_complete = False
-1459 570 spq = _math.sqrt(n * p * (1.0 - p))  # Standard deviation of the distribution
-1462 571 b = 1.15 + 2.53 * spq
-1463 572 a = -0.0873 + 0.0248 * b + 0.01 * p
-1465 573 c = n * p + 0.5
-1469 574 vr = 0.92 - 4.2 / b
-1472 575 alpha = 0.0
-1473 576 lpq = 0.0
-1474 577 m = 0
-1475 578 h = 0.0
-1477 580 while True:
-1479 581 u = self.random()
-1480 582 u -= 0.5
-1481 583 us = 0.5 - _math.fabs(u)
-1483 584 k = _math.floor((2.0 * a / us + b) * u + c)
-1488 585 if k < 0 or k > n:
-1489 586 continue
-1491 587 v = self.random()
-1493 591 if us >= 0.07 and v <= vr:
-1494 592 return k
-1497 594 if not setup_complete:
-1499 595 alpha = (2.83 + 5.1 / b) * spq
-1503 596 lpq = _math.log(p / (1.0 - p))
-1509 597 m = _math.floor((n + 1) * p)  # Mode of the distribution
-1514 598 h = _math.lgamma(m + 1) + _math.lgamma(n - m + 1)
-1521 599 setup_complete = True  # Only needs to be done once
-1525 602 v *= alpha / (a / (us * us) + b)
-1533 603 if _math.log(v) <= h - _math.lgamma(k + 1) - _math.lgamma(n - k + 1) + (k - m) * lpq:
-1545 604 return k
-1556 77 def _seed(n: int, /) -> None: ...
-1566 87 def _word() -> int: ...
-1573 91 def _entropy() -> int:
-1579 96 def _range_length(start: int, stop: int, step: int) -> int:
-1583 97 if step == 0:
-1585 98 raise ValueError("range() arg 3 must not be zero")
-1590 99 n = (stop - start + step - 1) // step if step > 0 else (start - stop - step - 1) // -step
-1602 100 return n if n > 0 else 0
-1610 57 import math as _math
-1615 71 _FIXED: Final = _sys.maxsize + 1 < 0  # whether an int has a fixed size
-1619 72 _INT_BITS: Final = _sys.maxsize.bit_length()
-1623 623 _inst: _Shared = _Shared()
-1630 57 import math as _math
-g 1707
-1708 57 import math as _math
-g 1713
-1714 57 import math as _math
-g 1719
-1720 57 import math as _math
-g 1722
-1723 57 import math as _math
-g 1726
-1727 57 import math as _math
-g 1730
-1731 57 import math as _math
-g 1734
-1735 57 import math as _math
-g 1743
-1744 57 import math as _math
-g 1748
-1749 57 import math as _math
-g 1751
-1752 57 import math as _math
-g 1755
-1756 57 import math as _math
-g 1759
-1760 57 import math as _math
-g 1767
-1768 57 import math as _math
-g 1772
-1773 57 import math as _math
-g 1782
-1783 57 import math as _math
-g 1789
-1790 57 import math as _math
-g 1796
-1797 57 import math as _math
-g 1801
-1802 57 import math as _math
-g 1806
-1807 57 import math as _math
-g 1811
-1812 57 import math as _math
-g 1816
-1817 57 import math as _math
-g 1821
-1822 57 import math as _math
-g 1825
-1826 57 import math as _math
-g 1830
-1831 57 import math as _math
-g 1850
-1851 57 import math as _math
-g 1856
-1857 57 import math as _math
+401 229 if n == 0:
+402 230 k = 65
+404 231 while n != 0:
+405 232 n >>= 1
+406 233 k += 1
+408 234 while True:
+409 235 r = u64(0)
+410 236 fits = True
+419 237 for i in range(0, k, 32):
+431 238 w = u64(self._next())
+433 239 if k - i < 32:
+434 240 w >>= 32 - (k - i)
+437 241 if i < 64:
+438 242 r |= w << i
+440 243 elif w != 0:
+441 244 fits = False
+447 238 w = u64(self._next())
+449 239 if k - i < 32:
+450 240 w >>= 32 - (k - i)
+452 241 if i < 64:
+453 242 r |= w << i
+454 243 elif w != 0:
+455 244 fits = False
+459 245 if fits and r <= last:
+460 246 return int(i64(u64(start) + r * step))
+471 248 def _randbelow(self, n: int) -> int:
+475 250 k = n.bit_length()
+476 251 r = self.getrandbits(k)  # 0 <= r < 2**k
+477 252 while r >= n:
+478 253 r = self.getrandbits(k)
+480 254 return r
+485 258 def randrange(self, start: int, stop: int | None = None, step: int = 1) -> int:
+489 260 if stop is None:
+490 261 if step != 1:
+492 262 raise TypeError("Missing a non-None stop argument")
+495 263 if start > 0:
+497 264 return self._randbelow(start)
+502 265 raise ValueError("empty range for randrange()")
+504 266 width = stop - start
+507 267 if (width > 0) != (stop > start) or (step > 1 and width > 0 and width + step - 1 < 0) or (step < 0 and width < 0 and width + step + 1 > 0):
+510 269 if step > 0 and stop > start:
+513 270 return self._step_below(start, (u64(stop) - u64(start) - 1) // u64(step), u64(step))
+527 271 if step < 0 and stop < start:
+530 272 return self._step_below(start, (u64(start) - u64(stop) - 1) // (u64(0) - u64(step)), u64(step))
+546 273 if step == 1:
+547 274 if width > 0:
+549 275 return start + self._randbelow(width)
+553 276 raise ValueError(f"empty range in randrange({start}, {stop})")
+559 277 if step > 0:
+560 278 n = (width + step - 1) // step
+561 279 elif step < 0:
+562 280 n = (width + step + 1) // step
+565 282 raise ValueError("zero step for randrange()")
+567 283 if n <= 0:
+569 284 raise ValueError(f"empty range in randrange({start}, {stop}, {step})")
+576 285 return start + step * self._randbelow(n)
+582 287 def randint(self, a: int, b: int) -> int:
+586 289 if b < a:
+588 290 raise ValueError(f"empty range in randint({a}, {b})")
+591 291 n = b - a + 1
+592 292 if n <= 0:  # (past an int of a fixed size)
+594 293 return self._step_below(a, u64(b) - u64(a), u64(1))
+603 294 return a + self._randbelow(n)
+608 298 def _index_below(self, n: int) -> int:
+612 299 if not n:
+614 300 raise IndexError("Cannot choose from an empty sequence")
+619 301 return self._randbelow(n)
+624 303 def _sample_indices(self, n: int, k: int) -> list[int]:
+628 304 if not 0 <= k <= n:
+630 305 raise ValueError("Sample larger than population or is negative")
+633 306 result: list[int] = []
+634 307 setsize = 21  # size of a small set minus size of an empty list
+635 308 if k > 5:
+637 309 setsize += 4 ** _math.ceil(_math.log(k * 3, 4))  # table size for big sets
+648 310 if n <= setsize:
+650 311 pool = list(range(n))
+652 312 for i in range(k):
+653 313 j = self._randbelow(n - i)
+655 314 result.append(pool[j])
+658 315 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
+661 317 selected: set[int] = set()
+668 318 for i in range(k):
+678 319 j = self._randbelow(n)
+679 320 while j in selected:
+680 321 j = self._randbelow(n)
+682 322 selected.add(j)
+683 323 result.append(j)
+687 319 j = self._randbelow(n)
+688 320 while j in selected:
+689 321 j = self._randbelow(n)
+691 322 selected.add(j)
+692 323 result.append(j)
+696 324 return result
+701 326 def _weighted(self, n: int, weights: list[float] | None, cum_weights: list[float] | None,
+708 328 if cum_weights is None:
+709 329 if weights is None:
+711 330 fn = float(n)
+714 331 return [_math.floor(self.random() * fn) for i in range(k)]
+745 332 cum: list[float] = []
+746 333 total = 0.0
+747 334 for w in weights:
+750 335 total += w
+751 336 cum.append(total)
+754 337 elif weights is not None:
+756 338 raise TypeError("Cannot specify both weights and cumulative weights")
+759 340 cum = cum_weights
+761 341 if len(cum) != n:
+763 342 raise ValueError("The number of weights does not match the population")
+767 343 total = cum[-1] + 0.0
+770 344 if total <= 0.0:
+772 345 raise ValueError("Total of weights must be greater than zero")
+776 346 if not _math.isfinite(total):
+778 347 raise ValueError("Total of weights must be finite")
+781 348 hi = n - 1
+782 349 out: list[int] = []
+794 350 for i in range(k):
+805 351 x = self.random() * total
+807 352 lo = 0
+808 353 top = hi
+809 354 while lo < top:
+810 355 mid = (lo + top) // 2
+811 356 if x < cum[mid]:
+812 357 top = mid
+814 359 lo = mid + 1
+817 360 out.append(lo)
+822 351 x = self.random() * total
+824 352 lo = 0
+825 353 top = hi
+826 354 while lo < top:
+827 355 mid = (lo + top) // 2
+828 356 if x < cum[mid]:
+829 357 top = mid
+831 359 lo = mid + 1
+834 360 out.append(lo)
+837 361 return out
+841 363 def choice[T](self, seq: list[T]) -> T:
+856 367 def shuffle[T](self, x: list[T]) -> None:
+864 374 def sample[T](self, population: Iterable[T], k: int) -> list[T]:
+894 379 def choices[T](self, population: list[T], weights: Iterable[float] | None = None, *,
+942 387 def _choice_of_range(self, start: int, stop: int, step: int) -> int:
+947 388 return start + step * self._index_below(_range_length(start, stop, step))
+955 390 def _choices_of_range(self, start: int, stop: int, step: int, weights: Iterable[float] | None = None, *,
+961 392 w = None if weights is None else list(weights)
+980 393 c = None if cum_weights is None else list(cum_weights)
+994 394 return [start + step * j for j in self._weighted(_range_length(start, stop, step), w, c, k)]
+1006 398 def uniform(self, a: float, b: float) -> float:
+1011 400 return a + (b - a) * self.random()
+1018 402 def triangular(self, low: float = 0.0, high: float = 1.0, mode: float | None = None) -> float:
+1022 404 u = self.random()
+1024 405 if mode is None:
+1025 406 c = 0.5
+1026 407 elif high == low:
+1027 408 return low
+1030 410 c = (mode - low) / (high - low)
+1034 411 if u > c:
+1035 412 u = 1.0 - u
+1036 413 c = 1.0 - c
+1038 414 low, high = high, low
+1043 415 return low + (high - low) * _math.sqrt(u * c)
+1049 417 def normalvariate(self, mu: float = 0.0, sigma: float = 1.0) -> float:
+1054 419 magic = 4 * _math.exp(-0.5) / _math.sqrt(2.0)
+1060 420 while True:
+1061 421 u1 = self.random()
+1063 422 u2 = 1.0 - self.random()
+1066 423 z = magic * (u1 - 0.5) / u2
+1069 424 zz = z * z / 4.0
+1072 425 if zz <= -_math.log(u2):
+1075 426 break
+1078 427 return mu + z * sigma
+1083 429 def gauss(self, mu: float = 0.0, sigma: float = 1.0) -> float:
+1087 431 held = self.gauss_next
+1088 432 self.gauss_next = None
+1089 433 if held is not None:
+1091 434 return mu + narrow(float, held) * sigma
+1095 435 x2pi = self.random() * (2.0 * _math.pi)
+1098 436 g2rad = _math.sqrt(-2.0 * _math.log(1.0 - self.random()))
+1104 437 self.gauss_next = _math.sin(x2pi) * g2rad
+1107 438 return mu + _math.cos(x2pi) * g2rad * sigma
+1113 440 def lognormvariate(self, mu: float, sigma: float) -> float:
+1118 442 return _math.exp(self.normalvariate(mu, sigma))
+1125 444 def expovariate(self, lambd: float = 1.0) -> float:
+1130 446 return -_math.log(1.0 - self.random()) / lambd
+1141 448 def vonmisesvariate(self, mu: float, kappa: float) -> float:
+1145 450 twopi = 2.0 * _math.pi
+1146 451 if kappa <= 1e-6:
+1148 452 return twopi * self.random()
+1152 453 s = 0.5 / kappa
+1156 454 r = s + _math.sqrt(1.0 + s * s)
+1159 455 while True:
+1160 456 u1 = self.random()
+1161 457 z = _math.cos(_math.pi * u1)
+1163 458 d = z / (r + z)
+1166 459 u2 = self.random()
+1169 460 if u2 < 1.0 - d * d or u2 <= (1.0 - d) * _math.exp(d):
+1175 461 break
+1179 462 q = 1.0 / r
+1183 463 f = (q + z) / (1.0 + q * z)
+1186 464 u3 = self.random()
+1188 465 if u3 > 0.5:
+1190 466 theta = (mu + _math.acos(f)) % twopi
+1196 468 theta = (mu - _math.acos(f)) % twopi
+1201 469 return theta
+1206 471 def gammavariate(self, alpha: float, beta: float) -> float:
+1210 473 if alpha <= 0.0 or beta <= 0.0:
+1212 474 raise ValueError("gammavariate: alpha and beta must be > 0.0")
+1217 475 if alpha > 1.0:
+1218 476 ainv = _math.sqrt(2.0 * alpha - 1.0)
+1220 477 bbb = alpha - _math.log(4.0)
+1223 478 ccc = alpha + ainv
+1224 479 while True:
+1225 480 u1 = self.random()
+1226 481 if not 1e-7 < u1 < 0.9999999:
+1227 482 continue
+1230 483 u2 = 1.0 - self.random()
+1233 484 v = _math.log(u1 / (1.0 - u1)) / ainv
+1243 485 x = alpha * _math.exp(v)
+1245 486 z = u1 * u1 * u2
+1246 487 r = bbb + ccc * v - x
+1249 488 if r + (1.0 + _math.log(4.5)) - 4.5 * z >= 0.0 or r >= _math.log(z):
+1261 489 return x * beta
+1264 490 elif alpha == 1.0:
+1266 491 return -_math.log(1.0 - self.random()) * beta
+1272 493 while True:
+1273 494 u = self.random()
+1274 495 b = (_math.e + alpha) / _math.e
+1275 496 p = b * u
+1276 497 if p <= 1.0:
+1278 498 x = p ** (1.0 / alpha)
+1285 500 x = -_math.log((b - p) / alpha)
+1293 501 u1 = self.random()
+1294 502 if p > 1.0:
+1297 503 if u1 <= x ** (alpha - 1.0):
+1300 504 break
+1305 505 elif u1 <= _math.exp(-x):
+1307 506 break
+1311 507 return x * beta
+1318 509 def betavariate(self, alpha: float, beta: float) -> float:
+1322 511 y = self.gammavariate(alpha, 1.0)
+1323 512 if y:
+1325 513 return y / (y + self.gammavariate(beta, 1.0))
+1330 514 return 0.0
+1335 516 def paretovariate(self, alpha: float) -> float:
+1340 518 u = 1.0 - self.random()
+1343 519 return float(u ** (-1.0 / alpha))
+1352 521 def weibullvariate(self, alpha: float, beta: float) -> float:
+1357 523 u = 1.0 - self.random()
+1360 524 return float(alpha * (-_math.log(u)) ** (1.0 / beta))
+1374 528 def binomialvariate(self, n: int = 1, p: float = 0.5) -> int:
+1378 535 if n < 0:
+1380 536 raise ValueError("n must be non-negative")
+1382 537 if p <= 0.0 or p >= 1.0:
+1383 538 if p == 0.0:
+1384 539 return 0
+1386 540 if p == 1.0:
+1387 541 return n
+1390 542 raise ValueError("p must be in the range 0.0 <= p <= 1.0")
+1394 545 if n == 1:
+1396 546 return 1 if self.random() < p else 0
+1400 549 if p > 0.5:
+1402 550 return n - self.binomialvariate(n, 1.0 - p)
+1424 552 if n * p < 10.0:
+1428 554 x = 0
+1429 555 y = 0
+1430 556 c = _math.log2(1.0 - p)
+1432 557 if not c:
+1433 558 return x
+1435 559 while True:
+1436 560 u = self.random()
+1437 561 if u == 0.0:
+1438 562 continue  # Reject case where random() returned 0.0
+1441 563 y += _math.floor(_math.log2(u) / c) + 1
+1448 564 if y > n:
+1449 565 return x
+1451 566 x += 1
+1455 569 setup_complete = False
+1457 570 spq = _math.sqrt(n * p * (1.0 - p))  # Standard deviation of the distribution
+1460 571 b = 1.15 + 2.53 * spq
+1461 572 a = -0.0873 + 0.0248 * b + 0.01 * p
+1463 573 c = n * p + 0.5
+1467 574 vr = 0.92 - 4.2 / b
+1470 575 alpha = 0.0
+1471 576 lpq = 0.0
+1472 577 m = 0
+1473 578 h = 0.0
+1475 580 while True:
+1477 581 u = self.random()
+1478 582 u -= 0.5
+1479 583 us = 0.5 - _math.fabs(u)
+1481 584 k = _math.floor((2.0 * a / us + b) * u + c)
+1486 585 if k < 0 or k > n:
+1487 586 continue
+1489 587 v = self.random()
+1491 591 if us >= 0.07 and v <= vr:
+1492 592 return k
+1495 594 if not setup_complete:
+1497 595 alpha = (2.83 + 5.1 / b) * spq
+1501 596 lpq = _math.log(p / (1.0 - p))
+1507 597 m = _math.floor((n + 1) * p)  # Mode of the distribution
+1512 598 h = _math.lgamma(m + 1) + _math.lgamma(n - m + 1)
+1519 599 setup_complete = True  # Only needs to be done once
+1523 602 v *= alpha / (a / (us * us) + b)
+1531 603 if _math.log(v) <= h - _math.lgamma(k + 1) - _math.lgamma(n - k + 1) + (k - m) * lpq:
+1543 604 return k
+1554 77 def _seed(n: int, /) -> None: ...
+1564 87 def _word() -> int: ...
+1571 91 def _entropy() -> int:
+1577 96 def _range_length(start: int, stop: int, step: int) -> int:
+1581 97 if step == 0:
+1583 98 raise ValueError("range() arg 3 must not be zero")
+1588 99 n = (stop - start + step - 1) // step if step > 0 else (start - stop - step - 1) // -step
+1600 100 return n if n > 0 else 0
+1608 57 import math as _math
+1613 71 _FIXED: Final = _sys.maxsize + 1 < 0  # whether an int has a fixed size
+1617 72 _INT_BITS: Final = _sys.maxsize.bit_length()
+1621 623 _inst: _Shared = _Shared()
+1628 57 import math as _math
+g 1705
+1706 57 import math as _math
+g 1711
+1712 57 import math as _math
+g 1717
+1718 57 import math as _math
+g 1720
+1721 57 import math as _math
+g 1724
+1725 57 import math as _math
+g 1728
+1729 57 import math as _math
+g 1732
+1733 57 import math as _math
+g 1741
+1742 57 import math as _math
+g 1746
+1747 57 import math as _math
+g 1749
+1750 57 import math as _math
+g 1753
+1754 57 import math as _math
+g 1757
+1758 57 import math as _math
+g 1765
+1766 57 import math as _math
+g 1770
+1771 57 import math as _math
+g 1780
+1781 57 import math as _math
+g 1787
+1788 57 import math as _math
+g 1794
+1795 57 import math as _math
+g 1799
+1800 57 import math as _math
+g 1804
+1805 57 import math as _math
+g 1809
+1810 57 import math as _math
+g 1814
+1815 57 import math as _math
+g 1819
+1820 57 import math as _math
+g 1823
+1824 57 import math as _math
+g 1828
+1829 57 import math as _math
+g 1848
+1849 57 import math as _math
+g 1854
+1855 57 import math as _math
 file compression.cppm ../../stdlib/compression/__init__.py
 file compression.impl.cpp ../../stdlib/compression/__init__.py
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
@@ -577,8 +577,8 @@ file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1672 84 if "\0" in path:
 1675 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
 1683 86 if lib.sys_is_windows():
-1688 87 return path.encode("utf-8", "surrogatepass")
-1692 88 return path.encode("utf-8", "surrogateescape")
+1687 87 return path.encode("utf-8", "surrogatepass")
+1691 88 return path.encode("utf-8", "surrogateescape")
 file io.cppm ../../stdlib/io.py
 512 55 class UnsupportedOperation(OSError):
 525 115 class IOBase:
@@ -1868,391 +1868,391 @@ l 5365 5366
 5576 2375 return low
 5580 2377 def _characters(self, data: bytes) -> int:
 5585 2378 n = lib.sys_utf8_whole(data, len(data)) if self._kind < 2 else len(data)
-5597 2379 text = data[:n].decode(self._codec, self._errors)  # snakehead: ignore[cpython-may-diff]
-5599 2380 return len(text) - text.count("\r\n") if self._translate else len(text)
-5607 2382 def tell(self) -> int:
-5612 2388 self._check_closed()
-5615 2389 if not self.buffer.seekable():
-5618 2390 raise UnsupportedOperation("underlying stream is not seekable")
-5621 2391 if not self._telling:
-5623 2392 raise OSError("telling position disabled by next() call")
-5626 2393 self.flush()
-5627 2394 self._enter()
-5628 2395 try:
-5629 2396 ahead = len(self._tail)
-5630 2397 if self._text:
-5632 2398 ahead += len(self._raw) - self._bytes_read()
-5637 2399 return self.buffer.tell() - ahead
-l 5629 5639
-5640 2401 _leave(self)
-l 5640 5641
-5642 2395 try:
-5664 2403 def seek(self, cookie: int, whence: int = 0, /) -> int:
-5668 2423 self._check_closed()
-5671 2424 if not self.buffer.seekable():
-5674 2425 raise UnsupportedOperation("underlying stream is not seekable")
-5677 2426 if whence == 1:
-5678 2427 if cookie != 0:
-5680 2428 raise UnsupportedOperation("can't do nonzero cur-relative seeks")
-5683 2429 cookie = self.tell()
-5684 2430 elif whence == 2:
-5685 2431 if cookie != 0:
-5687 2432 raise UnsupportedOperation("can't do nonzero end-relative seeks")
-5690 2433 self.flush()
-5691 2434 end = self._go(0, 2)
-5692 2435 self._mark_due = self._kind == 1 and end == 0
-5693 2436 return end
-5694 2437 elif whence != 0:
-5696 2438 raise ValueError(f"invalid whence ({whence}, should be 0, 1 or 2)")
-5701 2439 if cookie < 0:
-5703 2440 raise ValueError(f"negative seek position {cookie}")
-5707 2441 self.flush()
-5708 2442 self._go(cookie, 0)
-5709 2443 self._starting = self._kind == 1 and cookie == 0
-5710 2444 self._mark_due = self._starting
-5711 2445 return cookie
-5715 2447 def _go(self, offset: int, whence: int) -> int:
-5720 2448 self._enter()
-5721 2449 try:
-5722 2450 self._forget()
-5724 2451 return self.buffer.seek(offset, whence)
-l 5722 5726
-5727 2453 _leave(self)
-l 5727 5728
-5729 2449 try:
-5733 2455 def truncate(self, pos: int | None = None, /) -> int:
-5737 2456 self.flush()
-5739 2457 return self.buffer.truncate(pos)
-5744 2308 def __next__(self) -> str:
-5756 63 def _room(n: int, /) -> bytes:
-5763 69 def _give_back(data: bytes, /) -> None:
-5771 75 def _put(to: bytearray, data: bytes, start: int, n: int, /) -> None:
-5779 81 def _ascii_of(text: str, /) -> Annotated[ffi.CData, "char *"] | None:
-5786 87 def _request_collection() -> None:
-5793 93 def _claim(file: IOBase) -> bool:
-5799 99 def _leave(file: IOBase) -> None: ...
-5805 105 def _claim_now(file: IOBase) -> bool: ...
-5811 109 def _leave_now(file: IOBase) -> None: ...
-5818 424 def _open_path(path: str, flags: int, closefd: bool) -> tuple[int, int]:
-5822 426 if not closefd:
-5824 427 raise ValueError("Cannot use closefd=False with file name")
-5828 428 name = encode_path(path)
-5829 429 fd = lib.sys_open(name, flags)
-5832 430 while fd == EINTR:
-5833 431 check_signals()
-5834 432 fd = lib.sys_open(name, flags)
-5839 433 if fd < 0:
-5841 434 raise path_error(fd, path)
-5844 435 r = lib.sys_look(fd)
-5846 436 if r < 0:
-5847 437 lib.sys_close(fd)
-5849 438 raise path_error(r, path)
-5852 439 return fd, r
-5856 447 def _checked_descriptor(fd: int) -> tuple[int, int]:
-5860 448 if fd == _NO_DESCRIPTOR:
-5861 449 return -1, 1
-5863 450 if fd < 0:
-5865 451 raise ValueError("negative file descriptor")
-5868 452 r = lib.sys_look(fd)
-5870 453 if r < 0:
-5872 454 raise os_error(r)
-5875 455 return fd, r
-5879 458 def _name_of(file: str | PathLike | int) -> str | int:
-5882 459 if isinstance(file, int):
-5883 460 return file
-5885 461 return fspath(file)
-5893 1704 def _codec_kind(encoding: str) -> int:
-5897 1707 if encoding.lower().replace("-", "_").replace(" ", "_") == "utf_8_sig":
-5898 1708 return 1
-5902 1710 return 0 if len("\xe9".encode(encoding, "replace")) == 2 else 2  # snakehead: ignore[cpython-may-diff]
-5907 1717 def _open_kept_output() -> int: ...
-5913 1721 def _close_kept_output(number: int, /) -> None: ...
-5919 1725 def _take_kept_output(number: int, /) -> str: ...
-5927 1729 def _push_output(which: int, to: int, /) -> None:
-5933 1735 def _pop_output(which: int, to: int, /) -> None: ...
-5939 1896 def _line_ends(text: str) -> int:
-5941 1897 crs = text.count("\r")
-5942 1898 if crs == 0:
-5943 1899 return _LF if "\n" in text else 0
-5945 1900 crlfs = text.count("\r\n")
-5946 1901 seen = _CRLF if crlfs > 0 else 0
-5947 1902 if crs > crlfs:
-5948 1903 seen |= _CR
-5950 1904 if text.count("\n") > crlfs:
-5951 1905 seen |= _LF
-5953 1906 return seen
-5957 1909 def _shown_line_ends(seen: int) -> str | None:
-5961 1910 found = [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
-5970 1911 if not found:
-5971 1912 return None
-5973 1913 if len(found) > 1:
-5976 1915 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
-5982 1916 return found[0]
-5986 1919 def _check_newline(newline: str | None) -> None:
-5990 1920 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
-5993 1921 raise ValueError(f"illegal newline value: {newline}")
-6000 2672 def _write_output(which: int, data: bytes, /) -> int:
-6006 2678 def _flush_output(which: int, /) -> int: ...
-6013 2682 def _output_lines(which: int, on: bool, /) -> None:
-6022 2726 def _ignored(file: str, e: OSError) -> None:
-6029 2729 _sys_stderr().write(f"Exception ignored while finalizing file {file}:\n{type(e).__name__}: {e}\n")
-6043 2760 def _sys_stderr() -> TextIOWrapper:
-6047 2763 made = _stderr
-6048 2764 if made is not None:
-6049 2765 return made
-6052 2766 f = TextIOWrapper(_Standard(2), errors="backslashreplace", line_buffering=True)
-6056 2767 f.mode = "w"
-6057 2768 _stderr = f
-6058 2769 return f
-6062 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-6064 2721 _stdin: TextIOWrapper | None = None
-6065 2722 _stdout: TextIOWrapper | None = None
-6066 2723 _stderr: TextIOWrapper | None = None
-6068 2774 _stdout_now: TextIOBase | None = None
-6069 2775 _stderr_now: TextIOBase | None = None
-6074 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6424
-6425 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6427
-6428 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6430
-6431 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6433
-6434 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6436
-6437 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6439
-6440 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6442
-6443 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6445
-6446 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6448
-6449 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6454
-6455 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6457
-6458 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6463
-6464 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6491
-6492 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6497
-6498 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6501
-6502 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6507
-6508 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6513
-6514 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6520
-6521 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6524
-6525 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6527
-6528 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6530
-6531 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6533
-6534 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6536
-6537 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6542
-6543 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6548
-6549 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6555
-6556 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6560
-6561 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6573
-6574 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6588
-6589 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6594
-6595 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6598
-6599 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6625
-6626 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6634
-6635 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6637
-6638 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6640
-6641 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6643
-6644 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6646
-6647 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6649
-6650 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6652
-6653 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6655
-6656 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6658
-6659 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6661
-6662 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6666
-6667 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6669
-6670 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6675
-6676 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6681
-6682 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6684
-6685 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6688
-6689 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6692
-6693 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6729
-6730 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6734
-6735 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6737
-6738 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6740
-6741 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6743
-6744 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6746
-6747 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6749
-6750 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6752
-6753 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6755
-6756 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6793
-6794 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6799
-6800 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6802
-6803 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6805
-6806 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6808
-6809 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6811
-6812 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6817
-6818 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6821
-6822 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6827
-6828 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6832
-6833 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6838
-6839 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6844
-6845 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6847
-6848 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6875
-6876 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6881
-6882 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6884
-6885 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6887
-6888 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6890
-6891 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6894
-6895 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6900
-6901 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6903
-6904 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6936
-6937 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6942
-6943 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6946
-6947 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6951
-6952 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6957
-6958 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6963
-6964 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6967
-6968 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6970
-6971 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6973
-6974 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6976
-6977 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6979
-6980 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6985
-6986 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6990
-6991 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6997
-6998 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7002
-7003 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7051
-7052 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7068
-7069 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7071
-7072 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7076
-7077 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7079
-7080 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7088
-7089 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7091
-7092 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7094
-7095 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7097
-7098 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7100
-7101 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7103
-7104 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7106
-7107 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7109
-7110 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7115
-7116 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7120
-7121 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7123
-7124 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7126
-7127 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7130
-7131 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7133
-7134 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7139
-7140 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7145
-7146 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7193
-7194 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7197
-7198 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7200
-7201 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7203
-7204 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7206
-7207 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7210
-7211 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+5596 2379 text = data[:n].decode(self._codec, self._errors)  # snakehead: ignore[cpython-may-diff]
+5598 2380 return len(text) - text.count("\r\n") if self._translate else len(text)
+5606 2382 def tell(self) -> int:
+5611 2388 self._check_closed()
+5614 2389 if not self.buffer.seekable():
+5617 2390 raise UnsupportedOperation("underlying stream is not seekable")
+5620 2391 if not self._telling:
+5622 2392 raise OSError("telling position disabled by next() call")
+5625 2393 self.flush()
+5626 2394 self._enter()
+5627 2395 try:
+5628 2396 ahead = len(self._tail)
+5629 2397 if self._text:
+5631 2398 ahead += len(self._raw) - self._bytes_read()
+5636 2399 return self.buffer.tell() - ahead
+l 5628 5638
+5639 2401 _leave(self)
+l 5639 5640
+5641 2395 try:
+5663 2403 def seek(self, cookie: int, whence: int = 0, /) -> int:
+5667 2423 self._check_closed()
+5670 2424 if not self.buffer.seekable():
+5673 2425 raise UnsupportedOperation("underlying stream is not seekable")
+5676 2426 if whence == 1:
+5677 2427 if cookie != 0:
+5679 2428 raise UnsupportedOperation("can't do nonzero cur-relative seeks")
+5682 2429 cookie = self.tell()
+5683 2430 elif whence == 2:
+5684 2431 if cookie != 0:
+5686 2432 raise UnsupportedOperation("can't do nonzero end-relative seeks")
+5689 2433 self.flush()
+5690 2434 end = self._go(0, 2)
+5691 2435 self._mark_due = self._kind == 1 and end == 0
+5692 2436 return end
+5693 2437 elif whence != 0:
+5695 2438 raise ValueError(f"invalid whence ({whence}, should be 0, 1 or 2)")
+5700 2439 if cookie < 0:
+5702 2440 raise ValueError(f"negative seek position {cookie}")
+5706 2441 self.flush()
+5707 2442 self._go(cookie, 0)
+5708 2443 self._starting = self._kind == 1 and cookie == 0
+5709 2444 self._mark_due = self._starting
+5710 2445 return cookie
+5714 2447 def _go(self, offset: int, whence: int) -> int:
+5719 2448 self._enter()
+5720 2449 try:
+5721 2450 self._forget()
+5723 2451 return self.buffer.seek(offset, whence)
+l 5721 5725
+5726 2453 _leave(self)
+l 5726 5727
+5728 2449 try:
+5732 2455 def truncate(self, pos: int | None = None, /) -> int:
+5736 2456 self.flush()
+5738 2457 return self.buffer.truncate(pos)
+5743 2308 def __next__(self) -> str:
+5755 63 def _room(n: int, /) -> bytes:
+5762 69 def _give_back(data: bytes, /) -> None:
+5770 75 def _put(to: bytearray, data: bytes, start: int, n: int, /) -> None:
+5778 81 def _ascii_of(text: str, /) -> Annotated[ffi.CData, "char *"] | None:
+5785 87 def _request_collection() -> None:
+5792 93 def _claim(file: IOBase) -> bool:
+5798 99 def _leave(file: IOBase) -> None: ...
+5804 105 def _claim_now(file: IOBase) -> bool: ...
+5810 109 def _leave_now(file: IOBase) -> None: ...
+5817 424 def _open_path(path: str, flags: int, closefd: bool) -> tuple[int, int]:
+5821 426 if not closefd:
+5823 427 raise ValueError("Cannot use closefd=False with file name")
+5827 428 name = encode_path(path)
+5828 429 fd = lib.sys_open(name, flags)
+5831 430 while fd == EINTR:
+5832 431 check_signals()
+5833 432 fd = lib.sys_open(name, flags)
+5838 433 if fd < 0:
+5840 434 raise path_error(fd, path)
+5843 435 r = lib.sys_look(fd)
+5845 436 if r < 0:
+5846 437 lib.sys_close(fd)
+5848 438 raise path_error(r, path)
+5851 439 return fd, r
+5855 447 def _checked_descriptor(fd: int) -> tuple[int, int]:
+5859 448 if fd == _NO_DESCRIPTOR:
+5860 449 return -1, 1
+5862 450 if fd < 0:
+5864 451 raise ValueError("negative file descriptor")
+5867 452 r = lib.sys_look(fd)
+5869 453 if r < 0:
+5871 454 raise os_error(r)
+5874 455 return fd, r
+5878 458 def _name_of(file: str | PathLike | int) -> str | int:
+5881 459 if isinstance(file, int):
+5882 460 return file
+5884 461 return fspath(file)
+5892 1704 def _codec_kind(encoding: str) -> int:
+5896 1707 if encoding.lower().replace("-", "_").replace(" ", "_") == "utf_8_sig":
+5897 1708 return 1
+5901 1710 return 0 if len("\xe9".encode(encoding, "replace")) == 2 else 2  # snakehead: ignore[cpython-may-diff]
+5906 1717 def _open_kept_output() -> int: ...
+5912 1721 def _close_kept_output(number: int, /) -> None: ...
+5918 1725 def _take_kept_output(number: int, /) -> str: ...
+5926 1729 def _push_output(which: int, to: int, /) -> None:
+5932 1735 def _pop_output(which: int, to: int, /) -> None: ...
+5938 1896 def _line_ends(text: str) -> int:
+5940 1897 crs = text.count("\r")
+5941 1898 if crs == 0:
+5942 1899 return _LF if "\n" in text else 0
+5944 1900 crlfs = text.count("\r\n")
+5945 1901 seen = _CRLF if crlfs > 0 else 0
+5946 1902 if crs > crlfs:
+5947 1903 seen |= _CR
+5949 1904 if text.count("\n") > crlfs:
+5950 1905 seen |= _LF
+5952 1906 return seen
+5956 1909 def _shown_line_ends(seen: int) -> str | None:
+5960 1910 found = [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
+5969 1911 if not found:
+5970 1912 return None
+5972 1913 if len(found) > 1:
+5975 1915 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
+5981 1916 return found[0]
+5985 1919 def _check_newline(newline: str | None) -> None:
+5989 1920 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
+5992 1921 raise ValueError(f"illegal newline value: {newline}")
+5999 2672 def _write_output(which: int, data: bytes, /) -> int:
+6005 2678 def _flush_output(which: int, /) -> int: ...
+6012 2682 def _output_lines(which: int, on: bool, /) -> None:
+6021 2726 def _ignored(file: str, e: OSError) -> None:
+6028 2729 _sys_stderr().write(f"Exception ignored while finalizing file {file}:\n{type(e).__name__}: {e}\n")
+6042 2760 def _sys_stderr() -> TextIOWrapper:
+6046 2763 made = _stderr
+6047 2764 if made is not None:
+6048 2765 return made
+6051 2766 f = TextIOWrapper(_Standard(2), errors="backslashreplace", line_buffering=True)
+6055 2767 f.mode = "w"
+6056 2768 _stderr = f
+6057 2769 return f
+6061 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+6063 2721 _stdin: TextIOWrapper | None = None
+6064 2722 _stdout: TextIOWrapper | None = None
+6065 2723 _stderr: TextIOWrapper | None = None
+6067 2774 _stdout_now: TextIOBase | None = None
+6068 2775 _stderr_now: TextIOBase | None = None
+6073 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6423
+6424 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6426
+6427 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6429
+6430 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6432
+6433 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6435
+6436 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6438
+6439 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6441
+6442 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6444
+6445 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6447
+6448 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6453
+6454 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6456
+6457 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6462
+6463 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6490
+6491 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6496
+6497 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6500
+6501 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6506
+6507 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6512
+6513 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6519
+6520 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6523
+6524 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6526
+6527 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6529
+6530 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6532
+6533 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6535
+6536 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6541
+6542 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6547
+6548 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6554
+6555 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6559
+6560 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6572
+6573 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6587
+6588 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6593
+6594 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6597
+6598 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6624
+6625 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6633
+6634 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6636
+6637 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6639
+6640 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6642
+6643 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6645
+6646 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6648
+6649 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6651
+6652 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6654
+6655 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6657
+6658 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6660
+6661 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6665
+6666 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6668
+6669 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6674
+6675 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6680
+6681 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6683
+6684 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6687
+6688 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6691
+6692 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6728
+6729 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6733
+6734 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6736
+6737 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6739
+6740 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6742
+6743 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6745
+6746 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6748
+6749 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6751
+6752 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6754
+6755 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6792
+6793 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6798
+6799 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6801
+6802 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6804
+6805 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6807
+6808 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6810
+6811 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6816
+6817 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6820
+6821 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6826
+6827 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6831
+6832 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6837
+6838 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6843
+6844 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6846
+6847 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6874
+6875 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6880
+6881 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6883
+6884 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6886
+6887 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6889
+6890 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6893
+6894 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6899
+6900 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6902
+6903 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6935
+6936 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6941
+6942 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6945
+6946 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6950
+6951 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6956
+6957 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6962
+6963 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6966
+6967 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6969
+6970 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6972
+6973 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6975
+6976 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6978
+6979 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6984
+6985 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6989
+6990 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6996
+6997 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7001
+7002 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7050
+7051 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7067
+7068 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7070
+7071 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7075
+7076 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7078
+7079 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7087
+7088 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7090
+7091 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7093
+7094 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7096
+7097 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7099
+7100 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7102
+7103 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7105
+7106 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7108
+7109 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7114
+7115 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7119
+7120 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7122
+7123 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7125
+7126 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7129
+7130 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7132
+7133 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7138
+7139 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7144
+7145 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7192
+7193 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7196
+7197 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7199
+7200 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7202
+7203 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7205
+7206 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7209
+7210 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file _zstd.cppm ../../stdlib/_zstd.py
 305 47 class ZstdError(Exception):
 315 160 class FrameInfo:
@@ -2351,137 +2351,137 @@ g 49
 420 588 self._snk_input = b""
 421 589 self.needs_input = True
 423 590 reply = _decompress(self._snk_stream, given, limit)
-430 591 _raise(reply)
-432 592 out = _data(reply)
-435 593 left = _left(reply)
-438 594 rest = given[len(given) - left:] if left else b""
-457 595 if _ended(reply):
-459 596 self.eof = True
-460 597 self.needs_input = False
-462 598 self.unused_data = rest
-466 600 self._snk_input = rest
-469 602 self.needs_input = not rest and len(out) != max_length
-479 603 return out
-488 56 def _failure(reply: Any) -> int: ...
-498 60 def _message(reply: Any) -> str: ...
-508 64 def _data(reply: Any) -> bytes: ...
-518 68 def _ended(reply: Any) -> bool: ...
-528 72 def _left(reply: Any) -> int: ...
-538 76 def _made(reply: Any) -> Any: ...
-548 80 def _version() -> str: ...
-554 84 def _version_number() -> int: ...
-560 88 def _default_level() -> int: ...
-566 92 def _bound(key: int, compressing: bool, highest: bool) -> Any: ...
-572 96 def _open_dict(content: bytes) -> Any: ...
-578 100 def _open(compressing: bool) -> Any: ...
-584 104 def _set_parameter(stream: Any, key: int, value: int) -> Any: ...
-594 108 def _load_dict(stream: Any, dictionary: Any, how: int) -> Any: ...
-604 112 def _pledge(stream: Any, size: int) -> Any: ...
-614 116 def _compress(stream: Any, data: bytes, mode: int) -> Any: ...
-624 120 def _decompress(stream: Any, data: bytes, max_length: int) -> Any: ...
-634 124 def _train(samples: bytes, sizes: bytes, dict_size: int) -> Any: ...
-641 128 def _finalize(content: bytes, samples: bytes, sizes: bytes, dict_size: int, level: int) -> Any: ...
-647 132 def _frame_size(frame: bytes) -> Any: ...
-653 136 def _frame_info(frame: bytes) -> Any: ...
-659 139 def _raise(reply: Any) -> None:
-663 140 """raises what a call's reply says went wrong"""
-665 141 failure = _failure(reply)
-669 142 if failure == 1:
-672 143 raise ZstdError(_message(reply))
-677 144 if failure == 2:
-680 145 raise ValueError(_message(reply))
-685 146 if failure == 3:
-688 147 raise MemoryError()
-697 179 def get_frame_info(frame_buffer: bytes) -> FrameInfo:
-701 180 """Get Zstandard frame information from a frame header.
-703 194 reply = _frame_info(frame_buffer)
-704 195 _raise(reply)
-706 196 size = _message(reply)
-709 197 return FrameInfo(int(size) if size else None, _left(reply))
-726 289 def _samples(samples: Iterable[bytes], empty: str) -> tuple[bytes, bytes]:
-734 290 """all the samples, and the size of each, as the runtime takes them"""
-736 291 each = [sample for sample in samples]
-748 292 chunks = b"".join(each)
-752 293 if not chunks:
-755 294 raise ValueError(empty)
-759 295 return chunks, b"".join([len(sample).to_bytes(8, "little") for sample in each])
-783 298 def train_dict(samples: Iterable[bytes], dict_size: int) -> ZstdDict:
-787 299 """Return a ZstdDict representing a trained Zstandard dictionary.
-793 306 chunks, sizes = _samples(samples, "samples contained no data; can't train dictionary.")
-802 307 if _c_size(dict_size) <= 0:
-805 308 raise ValueError("dict_size argument should be positive number.")
-809 309 reply = _train(chunks, sizes, dict_size)
-812 310 _raise(reply)
-814 311 return ZstdDict(_data(reply))
-821 314 def finalize_dict(zstd_dict: ZstdDict, /, samples: Iterable[bytes], dict_size: int, level: int) -> ZstdDict:
-825 315 """Return a ZstdDict representing a finalized Zstandard dictionary.
-833 333 chunks, sizes = _samples(samples, "The samples are empty content, can't finalize the dictionary.")
-843 334 if _c_size(dict_size) <= 0:
-846 335 raise ValueError("dict_size argument should be positive number.")
-850 336 reply = _finalize(zstd_dict.dict_content, chunks, sizes, dict_size, _c_int(level))
-856 337 _raise(reply)
-858 338 return ZstdDict(_data(reply))
-868 407 def _bounds(parameter: int, compressing: bool) -> tuple[int, int]:
-872 408 lowest = _bound(parameter, compressing, False)
-874 409 _raise(lowest)
-876 410 return _left(lowest), _left(_bound(parameter, compressing, True))
-882 413 def _c_size(value: int) -> int:
-886 414 if value > 9223372036854775807 or value < -9223372036854775808:
-889 415 raise OverflowError("Python int too large to convert to C ssize_t")
-892 416 return value
-896 419 def _c_int(value: int) -> int:
-900 420 if not -2147483648 <= value <= 2147483647:
-902 421 raise OverflowError("Python int too large to convert to C int")
-905 422 return value
-909 425 def _set_options(stream: Any, options: dict[int, int]) -> None:
-913 426 for key, value in options.items():
-923 427 _raise(_set_parameter(stream, _c_int(key), _c_int(value)))
-931 426 for key, value in options.items():
-935 430 def _set_dict(stream: Any, zstd_dict: Any, how: int) -> None:
-939 431 given = zstd_dict
-944 432 if isinstance(zstd_dict, tuple) and len(zstd_dict) == 2 and zstd_dict[1] in (0, 1, 2):
-956 433 given = zstd_dict[0]
-959 434 how = zstd_dict[1]
-964 435 if not isinstance(given, ZstdDict):
-966 436 raise TypeError("zstd_dict argument should be a ZstdDict object.")
-970 437 _raise(_load_dict(stream, given._snk_dict, how))
-982 606 def compress(data: bytes, level: int | None = None, options: dict[int, int] | None = None, zstd_dict: Any = None) -> bytes:
-987 607 """Return Zstandard compressed *data* as bytes.
-991 618 comp = ZstdCompressor(level=level, options=options, zstd_dict=zstd_dict)
-996 619 return comp.compress(data, mode=2)
-1005 622 def decompress(data: bytes, zstd_dict: Any = None, options: dict[int, int] | None = None) -> bytes:
-1012 623 """Decompress one or more frames of Zstandard compressed *data*.
-1013 632 results: list[bytes] = []
-1015 633 while True:
-1017 634 decomp = ZstdDecompressor(options=options, zstd_dict=zstd_dict)
-1021 635 results.append(decomp.decompress(data))
-1028 636 if not decomp.eof:
-1035 637 raise ZstdError("Compressed data ended before the end-of-stream marker was reached")
-1040 638 data = decomp.unused_data
-1044 639 if not data:
-1045 640 break
-1049 641 return b"".join(results)
-1056 367 def bounds(self) -> tuple[int, int]:
-1061 372 return _bounds(self.value, True)
-1069 380 def bounds(self) -> tuple[int, int]:
-1074 385 return _bounds(self.value, False)
-1079 0 
-1084 150 zstd_version: str = _version()
-1088 153 zstd_version_info: tuple[int, int, int] = (_version_number() // 10000, _version_number() // 100 % 100, _version_number() % 100)
-1095 156 COMPRESSION_LEVEL_DEFAULT: int = _default_level()
-1100 0 
-g 1213
-g 1218
-g 1258
-g 1264
-g 1267
-g 1311
-g 1326
-g 1331
-g 1337
-g 1342
-g 1406
-g 1418
+431 591 _raise(reply)
+433 592 out = _data(reply)
+436 593 left = _left(reply)
+439 594 rest = given[len(given) - left:] if left else b""
+458 595 if _ended(reply):
+460 596 self.eof = True
+461 597 self.needs_input = False
+463 598 self.unused_data = rest
+467 600 self._snk_input = rest
+470 602 self.needs_input = not rest and len(out) != max_length
+480 603 return out
+489 56 def _failure(reply: Any) -> int: ...
+499 60 def _message(reply: Any) -> str: ...
+509 64 def _data(reply: Any) -> bytes: ...
+519 68 def _ended(reply: Any) -> bool: ...
+529 72 def _left(reply: Any) -> int: ...
+539 76 def _made(reply: Any) -> Any: ...
+549 80 def _version() -> str: ...
+555 84 def _version_number() -> int: ...
+561 88 def _default_level() -> int: ...
+567 92 def _bound(key: int, compressing: bool, highest: bool) -> Any: ...
+573 96 def _open_dict(content: bytes) -> Any: ...
+579 100 def _open(compressing: bool) -> Any: ...
+585 104 def _set_parameter(stream: Any, key: int, value: int) -> Any: ...
+595 108 def _load_dict(stream: Any, dictionary: Any, how: int) -> Any: ...
+605 112 def _pledge(stream: Any, size: int) -> Any: ...
+615 116 def _compress(stream: Any, data: bytes, mode: int) -> Any: ...
+625 120 def _decompress(stream: Any, data: bytes, max_length: int) -> Any: ...
+635 124 def _train(samples: bytes, sizes: bytes, dict_size: int) -> Any: ...
+642 128 def _finalize(content: bytes, samples: bytes, sizes: bytes, dict_size: int, level: int) -> Any: ...
+648 132 def _frame_size(frame: bytes) -> Any: ...
+654 136 def _frame_info(frame: bytes) -> Any: ...
+660 139 def _raise(reply: Any) -> None:
+664 140 """raises what a call's reply says went wrong"""
+666 141 failure = _failure(reply)
+670 142 if failure == 1:
+673 143 raise ZstdError(_message(reply))
+678 144 if failure == 2:
+681 145 raise ValueError(_message(reply))
+686 146 if failure == 3:
+689 147 raise MemoryError()
+698 179 def get_frame_info(frame_buffer: bytes) -> FrameInfo:
+702 180 """Get Zstandard frame information from a frame header.
+704 194 reply = _frame_info(frame_buffer)
+705 195 _raise(reply)
+707 196 size = _message(reply)
+710 197 return FrameInfo(int(size) if size else None, _left(reply))
+727 289 def _samples(samples: Iterable[bytes], empty: str) -> tuple[bytes, bytes]:
+735 290 """all the samples, and the size of each, as the runtime takes them"""
+737 291 each = [sample for sample in samples]
+749 292 chunks = b"".join(each)
+753 293 if not chunks:
+756 294 raise ValueError(empty)
+760 295 return chunks, b"".join([len(sample).to_bytes(8, "little") for sample in each])
+784 298 def train_dict(samples: Iterable[bytes], dict_size: int) -> ZstdDict:
+788 299 """Return a ZstdDict representing a trained Zstandard dictionary.
+794 306 chunks, sizes = _samples(samples, "samples contained no data; can't train dictionary.")
+803 307 if _c_size(dict_size) <= 0:
+806 308 raise ValueError("dict_size argument should be positive number.")
+810 309 reply = _train(chunks, sizes, dict_size)
+813 310 _raise(reply)
+815 311 return ZstdDict(_data(reply))
+822 314 def finalize_dict(zstd_dict: ZstdDict, /, samples: Iterable[bytes], dict_size: int, level: int) -> ZstdDict:
+826 315 """Return a ZstdDict representing a finalized Zstandard dictionary.
+834 333 chunks, sizes = _samples(samples, "The samples are empty content, can't finalize the dictionary.")
+844 334 if _c_size(dict_size) <= 0:
+847 335 raise ValueError("dict_size argument should be positive number.")
+851 336 reply = _finalize(zstd_dict.dict_content, chunks, sizes, dict_size, _c_int(level))
+857 337 _raise(reply)
+859 338 return ZstdDict(_data(reply))
+869 407 def _bounds(parameter: int, compressing: bool) -> tuple[int, int]:
+873 408 lowest = _bound(parameter, compressing, False)
+875 409 _raise(lowest)
+877 410 return _left(lowest), _left(_bound(parameter, compressing, True))
+883 413 def _c_size(value: int) -> int:
+887 414 if value > 9223372036854775807 or value < -9223372036854775808:
+890 415 raise OverflowError("Python int too large to convert to C ssize_t")
+893 416 return value
+897 419 def _c_int(value: int) -> int:
+901 420 if not -2147483648 <= value <= 2147483647:
+903 421 raise OverflowError("Python int too large to convert to C int")
+906 422 return value
+910 425 def _set_options(stream: Any, options: dict[int, int]) -> None:
+914 426 for key, value in options.items():
+926 427 _raise(_set_parameter(stream, _c_int(key), _c_int(value)))
+936 426 for key, value in options.items():
+940 430 def _set_dict(stream: Any, zstd_dict: Any, how: int) -> None:
+944 431 given = zstd_dict
+949 432 if isinstance(zstd_dict, tuple) and len(zstd_dict) == 2 and zstd_dict[1] in (0, 1, 2):
+960 433 given = zstd_dict[0]
+963 434 how = zstd_dict[1]
+968 435 if not isinstance(given, ZstdDict):
+970 436 raise TypeError("zstd_dict argument should be a ZstdDict object.")
+974 437 _raise(_load_dict(stream, given._snk_dict, how))
+986 606 def compress(data: bytes, level: int | None = None, options: dict[int, int] | None = None, zstd_dict: Any = None) -> bytes:
+991 607 """Return Zstandard compressed *data* as bytes.
+995 618 comp = ZstdCompressor(level=level, options=options, zstd_dict=zstd_dict)
+1000 619 return comp.compress(data, mode=2)
+1009 622 def decompress(data: bytes, zstd_dict: Any = None, options: dict[int, int] | None = None) -> bytes:
+1016 623 """Decompress one or more frames of Zstandard compressed *data*.
+1017 632 results: list[bytes] = []
+1019 633 while True:
+1021 634 decomp = ZstdDecompressor(options=options, zstd_dict=zstd_dict)
+1025 635 results.append(decomp.decompress(data))
+1032 636 if not decomp.eof:
+1039 637 raise ZstdError("Compressed data ended before the end-of-stream marker was reached")
+1044 638 data = decomp.unused_data
+1048 639 if not data:
+1049 640 break
+1053 641 return b"".join(results)
+1060 367 def bounds(self) -> tuple[int, int]:
+1065 372 return _bounds(self.value, True)
+1073 380 def bounds(self) -> tuple[int, int]:
+1078 385 return _bounds(self.value, False)
+1083 0 
+1088 150 zstd_version: str = _version()
+1092 153 zstd_version_info: tuple[int, int, int] = (_version_number() // 10000, _version_number() // 100 % 100, _version_number() % 100)
+1099 156 COMPRESSION_LEVEL_DEFAULT: int = _default_level()
+1104 0 
+g 1217
+g 1222
+g 1262
+g 1268
+g 1271
+g 1315
+g 1330
+g 1335
+g 1341
+g 1346
+g 1410
+g 1422
 file compression._streams.cppm ../../stdlib/compression/_streams.py
 47 56 class Decoder:
 76 80 class DecompressReader:
@@ -2990,105 +2990,105 @@ l 243 264
 l 265 269
 f 95 272 27 dictionaries
 275 75 def main() -> None:
-311 76 rng = random.Random(13)
-313 77 text = b"some text, some more text\n" * 400
-316 78 noise = bytes([rng.randrange(256) for _ in range(6000)])
-327 79 print(zstd.COMPRESSION_LEVEL_DEFAULT, zstd.zstd_version == f"{zstd.zstd_version_info[0]}.{zstd.zstd_version_info[1]}.{zstd.zstd_version_info[2]}")
-340 80 for data in (b"", b"a", text, noise, b"\0" * 100000):
-344 81 for level in (-5, 0, 1, 12):
-347 82 packed = zstd.compress(data, level)
-353 83 print(len(data), level, packed[:4], zstd.decompress(packed) == data, zstd.get_frame_info(packed), zstd.get_frame_size(packed) == len(packed))
-367 84 c = ZstdCompressor()
-371 85 packed = b"".join([c.compress(data[at:at + 7001]) for at in range(0, len(data), 7001)])
-383 86 first = c.last_mode
-385 87 packed += c.flush(ZstdCompressor.FLUSH_BLOCK)
-387 88 d = ZstdDecompressor()
-389 89 got = d.decompress(packed)
-390 90 print(first, c.last_mode, got == data, d.eof, d.needs_input)
-392 91 packed += c.flush()
-394 92 d = ZstdDecompressor()
-396 93 got = b""
-397 94 for at in range(0, len(packed), 401):
-403 95 got += d.decompress(packed[at:at + 401])
-410 96 print(got == data, d.eof, d.needs_input, d.unused_data, c.last_mode, zstd.get_frame_info(packed))
-422 97 packed = zstd.compress(text)
-425 98 d = ZstdDecompressor()
-427 99 steps: list[str] = []
-428 100 got = d.decompress(packed + b"after", 1000)
-430 101 while not d.eof:
-431 102 steps.append(f"{len(got)} {d.needs_input}")
-433 103 got += d.decompress(b"", 3000)
-436 104 print(steps, got == text, d.unused_data, d.needs_input)
-438 105 d = ZstdDecompressor()
-442 106 print(d.decompress(packed[:20], 0), d.decompress(packed[20:], 0), d.needs_input, d.decompress(b"") == text, d.eof)
-453 107 print(zstd.decompress(packed + packed) == text * 2)
-459 108 print(tried(b""), tried(b"no stream at all"), tried(packed[:-1]), tried(packed[:3]), tried(packed + b"no stream"), sep="\n")
-468 109 for at in (0, 3):
-473 110 print(at, tried(packed[:at] + bytes([packed[at] ^ 64]) + packed[at + 1:]))
-486 112 print(zstd.decompress(bytes.fromhex("28b52ffd200529000068656c6c6f")))
-493 114 for given in ({100: 5, 201: 1}, {100: 100}, {101: 10, 107: 9}, {102: 5}, {200: 0}, {202: 0}, {999: 1}, {100: 2**40}, {2**40: 1}, {160: 1, 164: 4}):
-503 115 options(given)
-506 116 options({CompressionParameter.compression_level: 10, CompressionParameter.strategy: Strategy.btopt})
-510 117 for p in (CompressionParameter.hash_log, CompressionParameter.strategy, CompressionParameter.checksum_flag, CompressionParameter.min_match):
-518 118 print(p.name, p.value, p.bounds())
-527 119 print(DecompressionParameter.window_log_max.bounds()[0], [s.name for s in Strategy])
-539 120 dictionaries(rng)
-541 122 small: dict[int, int] = {DecompressionParameter.window_log_max: 10}
-544 123 big = zstd.compress(noise + noise, options={CompressionParameter.window_log: 14, CompressionParameter.content_size_flag: 0})
-549 124 wrong: Any = 3
-550 125 for turn in range(14):
-553 126 c = ZstdCompressor()
-556 127 d = ZstdDecompressor()
-558 128 try:
-559 129 if turn == 0:
-560 130 zstd.compress(b"", 100)
-562 131 elif turn == 1:
-563 132 zstd.compress(b"", 2**40)
-566 133 elif turn == 2:
-568 134 print(len(c.flush()) > 0, len(c.flush()) > 0)
-573 135 elif turn == 3:
-574 136 c.set_pledged_input_size(2**62)
-577 137 c.flush()
-578 138 elif turn == 4:
-579 139 d.decompress(packed)
-580 140 d.decompress(b"")
-581 141 elif turn == 5:
-582 142 try:
-583 143 d.decompress(b"no stream at all")
-l 583 584
-586 145 print(e, d.needs_input, d.eof)
-l 585 590
-592 146 print(d.decompress(packed) == text)
-595 147 elif turn == 6:
-596 148 c.set_pledged_input_size(5)
-598 149 print(zstd.get_frame_info(c.compress(b"hello") + c.flush()))
-608 150 elif turn == 7:
-609 151 c.set_pledged_input_size(5)
-610 152 c.compress(b"hell", ZstdCompressor.FLUSH_FRAME)
-612 153 elif turn == 8:
-613 154 c.compress(b"x")
-614 155 c.set_pledged_input_size(None)
-615 156 elif turn == 9:
-616 157 c.set_pledged_input_size(-1)
-617 158 elif turn == 10:
-618 159 zstd.compress(b"", 1, {100: 1})
-621 160 elif turn == 11:
-622 161 zstd.compress(b"", zstd_dict=wrong)
-624 162 elif turn == 12:
-625 163 zstd.decompress(big, options=small)
-628 165 zstd.get_frame_size(packed[:-1])
-630 166 print("no error")
-l 559 631
-634 168 print(turn, type(e).__name__, e)
-l 633 637
-641 169 try:
-642 170 zstd.get_frame_info(b"no")
-l 642 643
-645 172 print(e)
-l 644 647
-f 276 648 75 main
-651 3 import random
-657 6 from compression import zstd
-659 175 main()
-f 652 660 1 <module>
-664 3 import random
+310 76 rng = random.Random(13)
+312 77 text = b"some text, some more text\n" * 400
+315 78 noise = bytes([rng.randrange(256) for _ in range(6000)])
+326 79 print(zstd.COMPRESSION_LEVEL_DEFAULT, zstd.zstd_version == f"{zstd.zstd_version_info[0]}.{zstd.zstd_version_info[1]}.{zstd.zstd_version_info[2]}")
+339 80 for data in (b"", b"a", text, noise, b"\0" * 100000):
+343 81 for level in (-5, 0, 1, 12):
+346 82 packed = zstd.compress(data, level)
+352 83 print(len(data), level, packed[:4], zstd.decompress(packed) == data, zstd.get_frame_info(packed), zstd.get_frame_size(packed) == len(packed))
+366 84 c = ZstdCompressor()
+370 85 packed = b"".join([c.compress(data[at:at + 7001]) for at in range(0, len(data), 7001)])
+382 86 first = c.last_mode
+384 87 packed += c.flush(ZstdCompressor.FLUSH_BLOCK)
+386 88 d = ZstdDecompressor()
+388 89 got = d.decompress(packed)
+389 90 print(first, c.last_mode, got == data, d.eof, d.needs_input)
+391 91 packed += c.flush()
+393 92 d = ZstdDecompressor()
+395 93 got = b""
+396 94 for at in range(0, len(packed), 401):
+402 95 got += d.decompress(packed[at:at + 401])
+409 96 print(got == data, d.eof, d.needs_input, d.unused_data, c.last_mode, zstd.get_frame_info(packed))
+421 97 packed = zstd.compress(text)
+424 98 d = ZstdDecompressor()
+426 99 steps: list[str] = []
+427 100 got = d.decompress(packed + b"after", 1000)
+429 101 while not d.eof:
+430 102 steps.append(f"{len(got)} {d.needs_input}")
+432 103 got += d.decompress(b"", 3000)
+435 104 print(steps, got == text, d.unused_data, d.needs_input)
+437 105 d = ZstdDecompressor()
+441 106 print(d.decompress(packed[:20], 0), d.decompress(packed[20:], 0), d.needs_input, d.decompress(b"") == text, d.eof)
+452 107 print(zstd.decompress(packed + packed) == text * 2)
+458 108 print(tried(b""), tried(b"no stream at all"), tried(packed[:-1]), tried(packed[:3]), tried(packed + b"no stream"), sep="\n")
+467 109 for at in (0, 3):
+472 110 print(at, tried(packed[:at] + bytes([packed[at] ^ 64]) + packed[at + 1:]))
+485 112 print(zstd.decompress(bytes.fromhex("28b52ffd200529000068656c6c6f")))
+492 114 for given in ({100: 5, 201: 1}, {100: 100}, {101: 10, 107: 9}, {102: 5}, {200: 0}, {202: 0}, {999: 1}, {100: 2**40}, {2**40: 1}, {160: 1, 164: 4}):
+502 115 options(given)
+505 116 options({CompressionParameter.compression_level: 10, CompressionParameter.strategy: Strategy.btopt})
+509 117 for p in (CompressionParameter.hash_log, CompressionParameter.strategy, CompressionParameter.checksum_flag, CompressionParameter.min_match):
+517 118 print(p.name, p.value, p.bounds())
+526 119 print(DecompressionParameter.window_log_max.bounds()[0], [s.name for s in Strategy])
+538 120 dictionaries(rng)
+540 122 small: dict[int, int] = {DecompressionParameter.window_log_max: 10}
+543 123 big = zstd.compress(noise + noise, options={CompressionParameter.window_log: 14, CompressionParameter.content_size_flag: 0})
+548 124 wrong: Any = 3
+549 125 for turn in range(14):
+552 126 c = ZstdCompressor()
+555 127 d = ZstdDecompressor()
+557 128 try:
+558 129 if turn == 0:
+559 130 zstd.compress(b"", 100)
+561 131 elif turn == 1:
+562 132 zstd.compress(b"", 2**40)
+565 133 elif turn == 2:
+567 134 print(len(c.flush()) > 0, len(c.flush()) > 0)
+572 135 elif turn == 3:
+573 136 c.set_pledged_input_size(2**62)
+576 137 c.flush()
+577 138 elif turn == 4:
+578 139 d.decompress(packed)
+579 140 d.decompress(b"")
+580 141 elif turn == 5:
+581 142 try:
+582 143 d.decompress(b"no stream at all")
+l 582 583
+585 145 print(e, d.needs_input, d.eof)
+l 584 589
+591 146 print(d.decompress(packed) == text)
+594 147 elif turn == 6:
+595 148 c.set_pledged_input_size(5)
+597 149 print(zstd.get_frame_info(c.compress(b"hello") + c.flush()))
+607 150 elif turn == 7:
+608 151 c.set_pledged_input_size(5)
+609 152 c.compress(b"hell", ZstdCompressor.FLUSH_FRAME)
+611 153 elif turn == 8:
+612 154 c.compress(b"x")
+613 155 c.set_pledged_input_size(None)
+614 156 elif turn == 9:
+615 157 c.set_pledged_input_size(-1)
+616 158 elif turn == 10:
+617 159 zstd.compress(b"", 1, {100: 1})
+620 160 elif turn == 11:
+621 161 zstd.compress(b"", zstd_dict=wrong)
+623 162 elif turn == 12:
+624 163 zstd.decompress(big, options=small)
+627 165 zstd.get_frame_size(packed[:-1])
+629 166 print("no error")
+l 558 630
+633 168 print(turn, type(e).__name__, e)
+l 632 636
+640 169 try:
+641 170 zstd.get_frame_info(b"no")
+l 641 642
+644 172 print(e)
+l 643 646
+f 276 647 75 main
+650 3 import random
+656 6 from compression import zstd
+658 175 main()
+f 651 659 1 <module>
+663 3 import random

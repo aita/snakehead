@@ -31,16 +31,12 @@ SNK_SMALL void Noisy::init_(str name)
 }
 
 // L10: def three(n: int) -> tuple[int, str, float]:
-SNK_SMALL std::tuple<Int, str, double> three(Int n)
+SNK_SMALL std::tuple<Int, str, double> three(std::int64_t n)
 {
-    SNK_DEF("three", 10, std::tuple<Int, str, double>);  SNK_ROOTS(n);
+    SNK_DEF("three", 10, std::tuple<Int, str, double>);
 
-    py::print("three", n);  SNK_CHECK_GC(11);
-    // L12: return n, str(n), n / 2
-    str tmp_1 = py::to_str(n);  SNK_CHECK(12); SNK_GC_WITH(tmp_1);
-    double truediv_1{};
-    SNK_REQUIRE(py::truediv(n, 2, truediv_1), 12);
-    return {n, tmp_1, truediv_1};
+    py::print("three", n);  SNK_GC();
+    return {n, py::to_str(Int(n)), py::truediv(n, 2)};
 }
 
 // L15: def ints() -> tuple[int, int, int]:
@@ -93,15 +89,15 @@ void loops()
             total += a + _;
         }
     }
-            SNK_ROOTS(_, (py::shadow::ErasedWide) held_2, (std::tuple<Int, Int, Int>) counted41_24,
-                    (py::shadow::ErasedWide) held_9, (py::shadow::ErasedWide) held_10);
-    py::print(total);  SNK_CHECK_GC(40);
+            SNK_ROOTS((py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_9,
+                    (py::shadow::ErasedWide) held_10);
+    py::print(total);  SNK_CHECK(40); SNK_GC_WITH(_);
     std::int64_t count41_24 = 0;
     {
         auto&& held_2 = list<std::tuple<Int, Int, Int>>{unpack_same_name::ints(),
                 std::tuple<Int, Int, Int>{4, 5, 6}};  SNK_KEEP(held_2);
         for (std::tuple<Int, Int, Int> counted41_24 : held_2) {
-                    SNK_KEEP(counted41_24); SNK_GC_POLL(41);
+                    SNK_GC_WITH(_, counted41_24); SNK_POLL(41);
             Int unpacked41 = py::small(count41_24);
             std::tuple<Int, Int, Int> unpacked41_2 = counted41_24;
             Int i = unpacked41;
@@ -109,7 +105,7 @@ void loops()
             std::tuple<Int, Int, Int> values_2 = unpacked41_2;
             Int n = std::get<0>(values_2);
             Int unpacked41_3 = std::get<1>(values_2);
-            _ = std::get<2>(values_2);  SNK_KEEP(_);
+            _ = std::get<2>(values_2);
             count41_24 += 1;
             py::print(i, n, _);  SNK_CHECK(42);
         }

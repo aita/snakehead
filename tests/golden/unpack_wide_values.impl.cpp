@@ -32,20 +32,20 @@ SNK_SMALL void Node::init_(Int n)
 }
 
 // L43: def make(n: int) -> tuple[Node, Nine]:
-SNK_SMALL std::pair<Node*, Nine> make(Int n)
+SNK_SMALL std::pair<Node*, Nine> make(std::int64_t n)
 {
     SNK_DEF("make", 43, std::pair<Node*, Nine>);
 
-    return {py::init(py::make<Node>(), n), unpack_wide_values::NINE};
+    return {py::init(py::make<Node>(), py::small(n)), unpack_wide_values::NINE};
 }
 
 // L47: def nested(n: int) -> tuple[Node, tuple[Node, Pair]]:
-SNK_SMALL std::pair<Node*, std::pair<Node*, Pair>> nested(Int n)
+SNK_SMALL std::pair<Node*, std::pair<Node*, Pair>> nested(std::int64_t n)
 {
     SNK_DEF("nested", 47, std::pair<Node*, std::pair<Node*, Pair>>);
 
-    return {py::init(py::make<Node>(), n),
-            std::pair<Node*, Pair>{py::init(py::make<Node>(), n + 1),
+    return {py::init(py::make<Node>(), py::small(n)),
+            std::pair<Node*, Pair>{py::init(py::make<Node>(), py::small(n + 1)),
             Pair{unpack_wide_values::NINE, unpack_wide_values::FOUR}}};
 }
 
@@ -69,11 +69,9 @@ void main()
                     (py::stack<Node>) node_obj_5, (py::stack<Node>) node_obj_6, a, b,
                     (std::pair<Node*, Nine>) held_2, (list<Node*>) f, (Node*) g,
                     (std::pair<Node*, Pair>) held_4, (list<std::pair<Node*, Nine>>) pairs,
-                    (std::pair<Node*, Nine>) counted63_21, (std::pair<Node*, Nine>) held_5,
-                    (dict<Int, std::pair<Node*, Pair>>) q, (py::shadow::ErasedWide) held_6,
-                    (std::pair<Int, std::pair<Node*, Pair>>) held_7,
-                    (std::pair<Node*, Pair>) held_8, (Node*) v, (Four) w, (Four) x,
-                    (std::pair<Node*, Nine>) whole);
+                    (std::pair<Node*, Nine>) held_5, (dict<Int, std::pair<Node*, Pair>>) q,
+                    (py::shadow::ErasedWide) held_6, (std::pair<Node*, Pair>) held_8, (Node*) v,
+                    (Four) w, (Four) x, (std::pair<Node*, Nine>) whole);
     Node* c = py::init(node_obj.make(), 2);  SNK_GC();
     py::print(a->n, b.i, c->n);  SNK_DROP(a, b); SNK_CHECK_GC(55);
     std::pair<Node*, Nine> held_2 = unpack_wide_values::make(3);  SNK_KEEP(held_2);
@@ -99,7 +97,7 @@ void main()
             std::pair<Node*, Nine>{py::init(py::make<Node>(), 8), unpack_wide_values::NINE}};
             SNK_KEEP(pairs);
     std::int64_t count63_21 = 0;
-    for (std::pair<Node*, Nine> counted63_21 : pairs) {  SNK_KEEP(counted63_21); SNK_GC_POLL(63);
+    for (std::pair<Node*, Nine> counted63_21 : pairs) {  SNK_GC_WITH(counted63_21); SNK_POLL(63);
         Int unpacked63 = py::small(count63_21);
         std::pair<Node*, Nine> unpacked63_2 = counted63_21;
         Int k = unpacked63;
@@ -116,7 +114,7 @@ void main()
     // L67: for r, (s, t) in q.items():
     {
         auto&& held_6 = q.items();  SNK_KEEP(held_6); SNK_GC();
-        for (std::pair<Int, std::pair<Node*, Pair>> held_7 : held_6) {  SNK_KEEP(held_7); SNK_GC();
+        for (std::pair<Int, std::pair<Node*, Pair>> held_7 : held_6) {  SNK_GC_WITH(held_7);
             auto& [unpacked67, unpacked67_2] = held_7;  SNK_POLL(67);
             Int r = unpacked67;
             std::pair<Node*, Pair> held_8 = unpacked67_2;  SNK_KEEP(held_8);

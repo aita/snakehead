@@ -47,8 +47,8 @@ SNK_SMALL Int Lines::write(str s)
 void work(Int k, Int n)
 {
     SNK_DEF("work", 17, void);
-    SNK_ROOTS(k, n, (::snk::_snakehead_log::Logger*) mine, (Int) i_from_1, (Int) i_to_1,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Optional<dict<str, Any>>) made_20_41_);
+    SNK_ROOTS(k, n, (::snk::_snakehead_log::Logger*) mine, (py::RangeLoop<true>) i_range_1,
+            (Int) i_big_1, (Optional<dict<str, Any>>) made_20_41_);
 
     ::snk::_snakehead_log::Logger* mine =
             ::snk::_snakehead_log::_logger("threads_log", py::log::converted("worker", k));
@@ -61,7 +61,6 @@ void work(Int k, Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -207,18 +206,16 @@ void main()
             (std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>) tmp_1,
             (std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>) tmp_2,
             (list<::snk::threading::Thread*>) comp, (fn<void()>) _call2_1,
-            (list<::snk::threading::Thread*>) threads, (::snk::threading::Thread*) t,
-            (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2, (Int) snk_u,
+            (list<::snk::threading::Thread*>) threads, (::snk::threading::Thread*) t, (Int) snk_u,
             (Int) snk_u_1, (list<bool>) comp_3, (py::shadow::ErasedWide) held, (str) s,
             (list<str>) comp_4, (py::shadow::ErasedWide) held_2, (str) s_2, (list<str>) order,
-            (Int) snk_u_2, (list<bool>) comp_6, (str) counted52_77, (str) s_3, (str) value_1,
-            (list<bool>) comp_8, (str) s_4, (set<Int>) comp_9, (::snk::_snakehead_log::Record*) r,
-            (Int) snk_u_3, (Int) snk_u_4, (set<Int>) comp_10, (::snk::_snakehead_log::Record*) r_2,
-            (Lines*) text, (list<Int>) counts, (::snk::_snakehead_log::Capture*) cap,
+            (Int) snk_u_2, (list<bool>) comp_6, (str) s_3, (str) value_1, (list<bool>) comp_8,
+            (str) s_4, (set<Int>) comp_9, (::snk::_snakehead_log::Record*) r, (Int) snk_u_3,
+            (Int) snk_u_4, (set<Int>) comp_10, (::snk::_snakehead_log::Record*) r_2, (Lines*) text,
+            (list<Int>) counts, (::snk::_snakehead_log::Capture*) cap,
             (py::shadow::ErasedWide) held_3, (::snk::_snakehead_log::Capture*) cap_1,
             (list<::snk::threading::Thread*>) comp_11, (fn<void()>) _call2_2,
-            (list<::snk::threading::Thread*>) more, (::snk::threading::Thread*) t_item_3,
-            (::snk::threading::Thread*) t_item_4, (Optional<dict<str, Any>>) made_64_37_,
+            (list<::snk::threading::Thread*>) more, (Optional<dict<str, Any>>) made_64_37_,
             (list<str>) messages_1, (::snk::threading::Event*) done, (Lines*) lines_1,
             (fn<void()>) _call1_1, (::snk::threading::Thread*) turning);
 
@@ -258,11 +255,11 @@ void main()
     }
     list<::snk::threading::Thread*> threads = comp;  SNK_KEEP(threads); SNK_DROP(comp);
     ::snk::threading::Thread* t;
-    for (::snk::threading::Thread* t_item_1 : threads) {  SNK_KEEP(t_item_1); SNK_GC();
+    for (::snk::threading::Thread* t_item_1 : threads) {  SNK_GC_WITH(t_item_1);
         t = t_item_1;  SNK_KEEP(t); SNK_POLL(44);
         t->start();  SNK_CHECK(45);
     }
-    for (::snk::threading::Thread* t_item_2 : threads) {  SNK_KEEP(t_item_2); SNK_GC();
+    for (::snk::threading::Thread* t_item_2 : threads) {  SNK_GC_WITH(t_item_2);
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(46);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(47);
     }
@@ -312,8 +309,8 @@ void main()
             list<bool> comp_6 = list<bool>::to_fill();  SNK_KEEP(comp_6);
             std::int64_t count52_77 = 0;
             py::ListNote comp_own_1_3 = comp_6.look();
-            for (str counted52_77 : order.each_asked(order_own_1)) {
-                        SNK_KEEP(counted52_77); SNK_GC_POLL(52);
+            for (str counted52_77 : order.each_asked(order_own_1)) {  SNK_GC_WITH(counted52_77);
+                SNK_REQUIRE(SNK_POLLED_WITH(counted52_77), 52);
                 Int i = py::small(count52_77);
                 str s_3 = counted52_77;  SNK_KEEP(s_3);
                 count52_77 += 1;
@@ -398,11 +395,11 @@ void main()
                 }
             }
             list<::snk::threading::Thread*> more = comp_11;  SNK_KEEP(more); SNK_DROP(comp_11);
-            for (::snk::threading::Thread* t_item_3 : more) {  SNK_KEEP(t_item_3); SNK_GC();
+            for (::snk::threading::Thread* t_item_3 : more) {  SNK_GC_WITH(t_item_3);
                 t = t_item_3;  SNK_KEEP(t); SNK_POLL(60);
                 t->start();  SNK_CHECK(61);
             }
-            for (::snk::threading::Thread* t_item_4 : more) {  SNK_KEEP(t_item_4); SNK_GC();
+            for (::snk::threading::Thread* t_item_4 : more) {  SNK_GC_WITH(t_item_4);
                 t = t_item_4;  SNK_KEEP(t); SNK_POLL(62);
                 t->join(Optional<double>{py::nothing});  SNK_CHECK(63);
             }

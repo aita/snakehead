@@ -39,51 +39,49 @@ file threads_top_targets.cppm threads_top_targets.py
 31 9 class Node:
 file threads_top_targets.impl.cpp threads_top_targets.py
 30 12 def __init__(self, n: int) -> None:
-35 13 self.text = "node " + str(n)
-f 31 37 12 __init__
-40 15 def __enter__(self) -> "Node":
-45 16 return Node(100)
-f 41 47 15 __enter__
-50 18 def __exit__(self, a: object, b: object, c: object) -> None:
-56 22 def churn(n: int) -> int:
-60 23 total = 0
-64 24 for i in range(n):
-77 25 xs = [str(i), str(i + 1), str(i + 2)]
-81 26 total += len(xs[1])
-88 25 xs = [str(i), str(i + 1), str(i + 2)]
-89 26 total += len(xs[1])
-93 27 return total
-f 57 94 22 churn
-97 30 def seen() -> str:
-102 31 return node.text + " " + str(number) + " " + word
-f 98 106 30 seen
-109 4 import threading
-123 6 KINDS: tuple[str, ...] = ("a", "b" * 3)
-125 10 next: "Node | None" = None
-128 34 number = 0
-129 35 word = ""
-131 36 node = Node(0)
-138 37 for node in [Node(1), Node(2), Node(3)]:
-146 38 churn(400)
-147 39 print(node.text)
-153 40 for number in range(1 << 70, (1 << 70) + 2):
-167 41 churn(400)
-168 42 print(number)
-171 43 for number, node in enumerate([Node(4), Node(5)]):
-187 44 churn(400)
-189 45 print(seen())
-195 46 node, word = Node(6), "w" + str(number)
-203 47 churn(400)
-205 48 print(seen())
-210 49 with Node(7) as node:
-215 50 churn(400)
-216 51 print(node.text)
-l 211 218
-220 52 node.next = Node(8)
-223 53 churn(400)
-225 54 print(node.next.text, KINDS, threading.get_ident() > 0)
-242 55 for word in ["x" + str(k) for k in range(3)]:
-250 56 churn(400)
-252 57 print(seen())
-f 110 255 1 <module>
-259 4 import threading
+34 13 self.text = "node " + str(n)
+f 31 35 12 __init__
+38 15 def __enter__(self) -> "Node":
+43 16 return Node(100)
+f 39 45 15 __enter__
+48 18 def __exit__(self, a: object, b: object, c: object) -> None:
+54 22 def churn(n: int) -> int:
+58 23 total = 0
+59 24 for i in range(n):
+62 25 xs = [str(i), str(i + 1), str(i + 2)]
+63 26 total += len(xs[1])
+66 27 return total
+f 55 67 22 churn
+70 30 def seen() -> str:
+75 31 return node.text + " " + str(number) + " " + word
+f 71 79 30 seen
+82 4 import threading
+95 6 KINDS: tuple[str, ...] = ("a", "b" * 3)
+97 10 next: "Node | None" = None
+100 34 number = 0
+101 35 word = ""
+103 36 node = Node(0)
+110 37 for node in [Node(1), Node(2), Node(3)]:
+118 38 churn(400)
+119 39 print(node.text)
+125 40 for number in range(1 << 70, (1 << 70) + 2):
+139 41 churn(400)
+140 42 print(number)
+143 43 for number, node in enumerate([Node(4), Node(5)]):
+160 44 churn(400)
+162 45 print(seen())
+168 46 node, word = Node(6), "w" + str(number)
+176 47 churn(400)
+178 48 print(seen())
+183 49 with Node(7) as node:
+188 50 churn(400)
+189 51 print(node.text)
+l 184 191
+193 52 node.next = Node(8)
+196 53 churn(400)
+198 54 print(node.next.text, KINDS, threading.get_ident() > 0)
+215 55 for word in ["x" + str(k) for k in range(3)]:
+224 56 churn(400)
+226 57 print(seen())
+f 83 229 1 <module>
+233 4 import threading

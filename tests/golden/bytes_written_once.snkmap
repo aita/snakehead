@@ -125,70 +125,70 @@ f 37 47 68 __repr__
 55 8 return s.encode("ascii", "backslashreplace").decode("ascii")
 f 51 59 7 shown
 62 11 def bytes_edges() -> None:
-74 12 for s in (b"", b"a", b"A", b"aB", b"\xe9z", b"abc" * 100):
-80 13 print(s.upper(), s.lower(), s.hex(), len(s.hex()))
-83 14 for n in (0, 1, 2, 31, 32, 33, 70):
-87 15 s = b"x-" * n
-89 16 for new in (b"", b"y", b"long one"):
-95 17 print(n, new, [len(s.replace(b"-", new, k)) for k in (-1, 0, 1, 31, 32, 33)], s.replace(b"-", new)[-9:])
-109 18 print(s.replace(b"x-", b""), s.replace(b"x-", b"q", 40)[:50], s.replace(b"", b"."[:n], 3)[:9])
-115 19 print(b"ab".replace(b"b", b""), b"ab".replace(b"ab", b"c"), b"".replace(b"", b"n"), b"".replace(b"a", b"n"), b"aaa".replace(b"aa", b"b"))
-121 20 for s in (b"", b" ", b"a", b" a b  c ", b"a,b,,c,", b",", b"\t\n x\x0b\x0cy \r"):
-130 21 print(s.split(), s.split(None, 0), s.split(None, 1), s.split(None, 2), s.split(b","), s.split(b",", 0), s.split(b",", 1), s.split(b",,", 5))
-145 22 lists: list[list[bytes]] = [[], [b""], [b"", b""], [b"z"], [b"ab"], [b"a", b"", b"c"], [b"", b"k", b""]]
-151 23 for parts in lists:
-152 24 print(b"".join(parts), b",".join(parts), b", ".join(parts))
-f 63 155 11 bytes_edges
-158 27 def bytearray_edges() -> None:
-165 28 for s in (bytearray(), bytearray(b"a"), bytearray(b"a b,C a")):
-171 29 print(s.upper(), s.lower(), s.hex(), s.split(), s.split(b","), s.split(b" ", 1), s.replace(b"a", b"zz"), s.replace(b"a", b"", 1))
-183 30 print(s.join([b"1", b"2"]), s.join([bytearray(b"3"), bytearray(b"4")]), b"-".join([s, s]))
-189 31 kept = bytearray(b"same")
-190 32 other = kept.replace(b"q", b"r")
-192 33 other.append(33)
-193 34 print(kept, other, kept.upper(), kept)
-f 159 194 27 bytearray_edges
-197 37 def codecs() -> None:
-206 38 for n in range(9):
-210 39 s = bytes(range(250, 250 + min(n, 6))) + b"ab"[: max(0, n - 6)]
-214 40 t = base64.b64encode(s)
-219 41 print(t, base64.b64decode(t) == s, binascii.b2a_base64(s), binascii.b2a_base64(s, newline=False))
-229 42 for t in (b"", b"QQ==", b"QUI=", b"QUJD", b"QUJDRA==", b"QU JD", b"QUJD\n"):
-237 43 print(t, base64.b64decode(t))
-245 44 for bad in (b"QQ=", b"Q", b"QUJDR"):
-249 45 try:
-251 46 print(base64.b64decode(bad))
-l 250 256
-257 48 print(bad, e)
-l 257 258
-261 49 for u in ("", "a", "\xe9", "\xe9a", "\xff" * 5 + "z" * 300):
-265 50 b = u.encode("latin-1")
-268 51 print(len(b), b.decode("latin-1") == u, len(b.decode("latin-1")), shown(b.decode("latin-1")[:9]), b.decode("latin-1")[-1:].upper())
-f 198 279 37 codecs
-282 54 def reprs() -> None:
-288 55 texts = ["", "'", '"', "'\"", "a\n\t\\", "\x00\x7f\xa0é", "\U0001f600x", "it's", "\ud800"]
-290 56 for n in (125, 126, 127, 128, 129, 254, 255, 256, 257, 600):
-308 57 texts += ["a" * n, "é" * (n // 2) + "'", "\n" * n]
-314 58 for t in texts:
-317 59 print(len(repr(t)), shown(repr(t))[-30:], repr(t) == str([t])[1:-1], str({t: t}) == "{" + repr(t) + ": " + repr(t) + "}")
-326 60 print(shown(str(texts[:9])), shown(str((texts[4], 5, 2.5, True))))
-336 61 print([0, -1, 2**61, 2**62, -(2**62), 2**63, 10**30], [0.0, -0.0, 1e16, 1e-7, float("inf"), float("nan")], {3: 1.5}, {7})
-f 283 350 54 reprs
-353 74 def objects() -> None:
-357 75 xs: list[Named | None] = [Named("a long name of an object"), None, Named("")]
-360 76 print(xs, (xs[0], 1), {"k": xs[0]})
-364 77 try:
-365 78 print([Named("good"), Named("bad"), Named("never")])
-l 365 368
-369 80 print("ValueError", e)
-l 369 370
-f 354 371 74 objects
-374 3 import base64
-379 4 import binascii
-381 83 bytes_edges()
-382 84 bytearray_edges()
-383 85 codecs()
-384 86 reprs()
-385 87 objects()
-f 375 386 1 <module>
-390 3 import base64
+73 12 for s in (b"", b"a", b"A", b"aB", b"\xe9z", b"abc" * 100):
+79 13 print(s.upper(), s.lower(), s.hex(), len(s.hex()))
+82 14 for n in (0, 1, 2, 31, 32, 33, 70):
+86 15 s = b"x-" * n
+88 16 for new in (b"", b"y", b"long one"):
+94 17 print(n, new, [len(s.replace(b"-", new, k)) for k in (-1, 0, 1, 31, 32, 33)], s.replace(b"-", new)[-9:])
+108 18 print(s.replace(b"x-", b""), s.replace(b"x-", b"q", 40)[:50], s.replace(b"", b"."[:n], 3)[:9])
+114 19 print(b"ab".replace(b"b", b""), b"ab".replace(b"ab", b"c"), b"".replace(b"", b"n"), b"".replace(b"a", b"n"), b"aaa".replace(b"aa", b"b"))
+120 20 for s in (b"", b" ", b"a", b" a b  c ", b"a,b,,c,", b",", b"\t\n x\x0b\x0cy \r"):
+129 21 print(s.split(), s.split(None, 0), s.split(None, 1), s.split(None, 2), s.split(b","), s.split(b",", 0), s.split(b",", 1), s.split(b",,", 5))
+144 22 lists: list[list[bytes]] = [[], [b""], [b"", b""], [b"z"], [b"ab"], [b"a", b"", b"c"], [b"", b"k", b""]]
+150 23 for parts in lists:
+151 24 print(b"".join(parts), b",".join(parts), b", ".join(parts))
+f 63 154 11 bytes_edges
+157 27 def bytearray_edges() -> None:
+164 28 for s in (bytearray(), bytearray(b"a"), bytearray(b"a b,C a")):
+170 29 print(s.upper(), s.lower(), s.hex(), s.split(), s.split(b","), s.split(b" ", 1), s.replace(b"a", b"zz"), s.replace(b"a", b"", 1))
+182 30 print(s.join([b"1", b"2"]), s.join([bytearray(b"3"), bytearray(b"4")]), b"-".join([s, s]))
+188 31 kept = bytearray(b"same")
+189 32 other = kept.replace(b"q", b"r")
+191 33 other.append(33)
+192 34 print(kept, other, kept.upper(), kept)
+f 158 193 27 bytearray_edges
+196 37 def codecs() -> None:
+204 38 for n in range(9):
+208 39 s = bytes(range(250, 250 + min(n, 6))) + b"ab"[: max(0, n - 6)]
+212 40 t = base64.b64encode(s)
+217 41 print(t, base64.b64decode(t) == s, binascii.b2a_base64(s), binascii.b2a_base64(s, newline=False))
+227 42 for t in (b"", b"QQ==", b"QUI=", b"QUJD", b"QUJDRA==", b"QU JD", b"QUJD\n"):
+235 43 print(t, base64.b64decode(t))
+243 44 for bad in (b"QQ=", b"Q", b"QUJDR"):
+247 45 try:
+249 46 print(base64.b64decode(bad))
+l 248 254
+255 48 print(bad, e)
+l 255 256
+259 49 for u in ("", "a", "\xe9", "\xe9a", "\xff" * 5 + "z" * 300):
+263 50 b = u.encode("latin-1")
+266 51 print(len(b), b.decode("latin-1") == u, len(b.decode("latin-1")), shown(b.decode("latin-1")[:9]), b.decode("latin-1")[-1:].upper())
+f 197 277 37 codecs
+280 54 def reprs() -> None:
+286 55 texts = ["", "'", '"', "'\"", "a\n\t\\", "\x00\x7f\xa0é", "\U0001f600x", "it's", "\ud800"]
+288 56 for n in (125, 126, 127, 128, 129, 254, 255, 256, 257, 600):
+306 57 texts += ["a" * n, "é" * (n // 2) + "'", "\n" * n]
+312 58 for t in texts:
+315 59 print(len(repr(t)), shown(repr(t))[-30:], repr(t) == str([t])[1:-1], str({t: t}) == "{" + repr(t) + ": " + repr(t) + "}")
+324 60 print(shown(str(texts[:9])), shown(str((texts[4], 5, 2.5, True))))
+334 61 print([0, -1, 2**61, 2**62, -(2**62), 2**63, 10**30], [0.0, -0.0, 1e16, 1e-7, float("inf"), float("nan")], {3: 1.5}, {7})
+f 281 348 54 reprs
+351 74 def objects() -> None:
+355 75 xs: list[Named | None] = [Named("a long name of an object"), None, Named("")]
+358 76 print(xs, (xs[0], 1), {"k": xs[0]})
+362 77 try:
+363 78 print([Named("good"), Named("bad"), Named("never")])
+l 363 366
+367 80 print("ValueError", e)
+l 367 368
+f 352 369 74 objects
+372 3 import base64
+377 4 import binascii
+379 83 bytes_edges()
+380 84 bytearray_edges()
+381 85 codecs()
+382 86 reprs()
+383 87 objects()
+f 373 384 1 <module>
+388 3 import base64

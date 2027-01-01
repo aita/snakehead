@@ -187,13 +187,9 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Never::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Never::trace_fields(py::Tracer&) const {}
 
-const py::GcType Never::gc_type{sizeof(Never), &py::trace_object<Never>, nullptr, false, 0,
-        &Never::descriptor};
+const py::GcType Never::gc_type{sizeof(Never), nullptr, nullptr, false, 0, &Never::descriptor};
 const py::Descriptor Never::descriptor{"Never", nullptr, &Never::gc_type, "__main__",
         py::type_id("__main__", "Never"), py::Kind::Class, 0, py::object_offset_of<Never>};
 
@@ -201,7 +197,6 @@ void H::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->a);
     py::trace(t, this->b);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(H, "H", "__main__");
@@ -216,8 +211,7 @@ static const py::dyn::Method snk_dyn_Never_methods_[] = {
          return py::box(static_cast<Never*>(o)->hash_()); }},
 };
 static const py::dyn::ClassTable snk_dyn_Never_{&Never::descriptor, nullptr, 0,
-        snk_dyn_Never_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Never*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Never_methods_, 2, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Never>())); }, "Never", 0, nullptr, 0,
         &py::dyn::clone_object<Never>};
@@ -249,8 +243,7 @@ static const py::dyn::Method snk_dyn_H_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_H_init_[] = {{"a", 0, false}, {"b", 0, false}};
 static const py::dyn::ClassTable snk_dyn_H_{&H::descriptor, snk_dyn_H_fields_, 2,
-        snk_dyn_H_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<H*>(o)->dyn_attrs_; }, snk_dyn_H_init_, 2,
+        snk_dyn_H_methods_, 2, nullptr, 0, nullptr, snk_dyn_H_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_union<std::variant<Never*, double, Int, str>>(a[0],
         "Never | float | int | str"); const auto a1_ =

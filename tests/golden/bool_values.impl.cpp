@@ -94,14 +94,14 @@ str found(Named* n, Optional<str> s, Optional<Int> k)
     if (!(n != none)) {
         return "nothing";
     }
-    if (py::truthy(s) && py::truthy(k)) {  SNK_ROOTS(n, s, k, (str) label_1);
+    if (py::truthy(s) && py::truthy(k)) {  SNK_ROOTS(s, k, (str) label_1);
         // L47: return n.label() + s.upper() + str(k + 1)
         str label_1 = n->label();  SNK_KEEP(label_1); SNK_CHECK(47);
         str value_1 = py::format(label_1, (*s).upper(), *k + 1);
-                SNK_DROP(label_1); SNK_CHECK(47); SNK_GC_WITH(value_1);
+                SNK_DROP(label_1); SNK_CHECK(47); SNK_GC_WITH(n, value_1);
         return value_1;
     }
-    if (!py::truthy(s)) {  SNK_ROOTS(n, s, (str) label_2);
+    if (!py::truthy(s)) {  SNK_ROOTS(s, (str) label_2);
         // L49: return n.label() + " " + repr(s)
         str label_2 = n->label();  SNK_KEEP(label_2); SNK_CHECK(49);
         return py::format(label_2, " ", str(bool_values::union_repr_(s)));
@@ -109,9 +109,9 @@ str found(Named* n, Optional<str> s, Optional<Int> k)
     while (k == none || *k != 0) {  SNK_GC_WITH(n, s, k); SNK_POLL(50);
         k = Optional<Int>{py::some, (py::truthy(k) ? *k : Int(3)) - 1};
     }
-            SNK_ROOTS(n, s, k, (str) label_3);
+            SNK_ROOTS(s, k, (str) label_3);
     // L52: return n.label() + s + str(k)
-    str label_3 = n->label();  SNK_KEEP(label_3); SNK_DROP(n); SNK_CHECK(52);
+    str label_3 = n->label();  SNK_KEEP(label_3); SNK_CHECK(52);
     str value_2 = py::format(label_3, *s, *k);
             SNK_DROP(k, label_3, s); SNK_CHECK(52); SNK_GC_WITH(value_2);
     return value_2;

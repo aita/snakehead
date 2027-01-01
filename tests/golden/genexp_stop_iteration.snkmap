@@ -75,15 +75,15 @@ f 52 299 18 runs
 f 311 327 60 none_raised
 330 64 def half(xs: list[float], n: int) -> float:
 335 65 return next((x for x in xs if x > 1), n)
-f 331 350 64 half
-353 68 print(none_raised([1, 4, 5]), none_raised([]), half([0.5], 5) / 2)
-367 69 for k in range(17):
-372 70 try:
-374 71 print(k, runs(k))
-l 373 378
-380 73 print(k, "stop")
-l 379 382
-384 75 print(k, "runtime", e, type(e.__cause__).__name__)
-l 383 390
-f 354 393 1 <module>
-397 68 print(none_raised([1, 4, 5]), none_raised([]), half([0.5], 5) / 2)
+f 331 348 64 half
+351 68 print(none_raised([1, 4, 5]), none_raised([]), half([0.5], 5) / 2)
+365 69 for k in range(17):
+370 70 try:
+372 71 print(k, runs(k))
+l 371 376
+378 73 print(k, "stop")
+l 377 380
+382 75 print(k, "runtime", e, type(e.__cause__).__name__)
+l 381 388
+f 352 391 1 <module>
+395 68 print(none_raised([1, 4, 5]), none_raised([]), half([0.5], 5) / 2)

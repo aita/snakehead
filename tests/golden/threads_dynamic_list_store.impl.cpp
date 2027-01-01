@@ -103,9 +103,7 @@ void main()
     list<Cell*> xs = list<Cell*>::filled(64, nullptr);  SNK_GC_WITH(xs);
     list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
             SNK_ROOTS(xs, comp, (fn<void()>) _call3_1, (list<::snk::threading::Thread*>) ts,
-                    (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
-                    (::snk::threading::Thread*) t_item_2, (Int) sum_of_comp, (Cell*) c,
-                    (Int) sum_of_comp_2, (Cell*) c_2);
+                    (Int) sum_of_comp, (Int) sum_of_comp_2);
     for (std::int64_t k = 0; k < 4; ) {  SNK_GC_POLL(23);
         const std::int64_t k_end_1 = py::range_block_end(k, 4, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
@@ -119,27 +117,31 @@ void main()
         }
     }
     list<::snk::threading::Thread*> ts = comp;  SNK_KEEP(ts); SNK_DROP(comp);
-    ::snk::threading::Thread* t;
-    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_KEEP(t_item_1); SNK_GC();
-        t = t_item_1;  SNK_KEEP(t); SNK_POLL(24);
+    ::snk::threading::Thread* t = nullptr;
+    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_GC_WITH(t, t_item_1);
+        t = t_item_1;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 24);
         t->start();  SNK_CHECK(25);
     }
-    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
-        t = t_item_2;  SNK_KEEP(t); SNK_POLL(26);
+    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_GC_WITH(t, t_item_2);
+        t = t_item_2;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 26);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(27);
     }
-            SNK_DROP(t, ts);
+            SNK_DROP(ts);
     // L28: print(sum(c.n for c in xs), sum(len(c.pad) for c in xs), len(xs))
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     py::ListNote xs_own_1 = xs.look();
-    for (Cell* c : xs.each_asked(xs_own_1)) {  SNK_KEEP(c); SNK_POLL(28);
+    for (Cell* c : xs.each_asked(xs_own_1)) {
+        SNK_REQUIRE(SNK_POLLED_WITH(c), 28);
         SNK_REQUIRE(py::not_none_attr_ok(c, "n"), 28);
         sum_of_comp += py::load(py::not_none(c)->n);
                 SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
     }
     Int sum_of_comp_2 = 0;  SNK_KEEP(sum_of_comp_2);
     py::ListNote xs_own_2 = xs.look();
-    for (Cell* c_2 : xs.each_asked(xs_own_2)) {  SNK_KEEP(c_2); SNK_POLL(28);
+    for (Cell* c_2 : xs.each_asked(xs_own_2)) {
+        SNK_REQUIRE(SNK_POLLED_WITH(c_2), 28);
         SNK_REQUIRE(py::not_none_attr_ok(c_2, "pad"), 28);
         sum_of_comp_2 += py::len(py::load(py::not_none(c_2)->pad));
                 SNK_KEEP(sum_of_comp_2); SNK_GC_BIG(sum_of_comp_2);

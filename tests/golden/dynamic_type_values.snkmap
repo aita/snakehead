@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file dynamic_type_values.cppm dynamic_type_values.py
 25 2 class P:
-38 7 class Q(P):
+37 7 class Q(P):
 file dynamic_type_values.impl.cpp dynamic_type_values.py
 23 3 def __init__(self, x):
 25 4 self.x = x
@@ -19,4 +19,4 @@ f 30 49 11 make
 88 22 print(hasattr(t, "nothing"))
 f 53 91 1 <module>
 95 0 
-g 150
+g 149

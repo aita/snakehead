@@ -303,12 +303,12 @@ f 33 85 13 change
 226 73 torn.append(name)
 f 95 230 35 look
 233 76 def main() -> None:
-242 77 done = Event()
-244 78 torn: list[str] = []
-247 79 ts = [Thread(target=look, args=(done, torn)) for _ in range(2)] + [Thread(target=change, args=(done,))]
-268 80 for t in ts:
-270 81 t.start()
-272 82 for t in ts:
+240 77 done = Event()
+242 78 torn: list[str] = []
+245 79 ts = [Thread(target=look, args=(done, torn)) for _ in range(2)] + [Thread(target=change, args=(done,))]
+266 80 for t in ts:
+269 81 t.start()
+271 82 for t in ts:
 274 83 t.join()
 278 84 print(sorted(set(torn)))
 f 234 280 76 main

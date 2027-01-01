@@ -64,7 +64,7 @@ template <class T> Int bisect_right(list<T> a, T x, Int lo = 0,
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("lo must be non-negative"))), 39);
     }
     Int end = hi == none || *hi == -1 ? py::len(a) : *hi;
-            SNK_ROOTS_IN(py::ctx(), a, x, lo, end, (Int) mid, (T) item_1);
+            SNK_ROOTS_IN(py::ctx(), a, x, lo, end, (Int) mid);
     while (lo < end) {
         Int mid = py::own::floordiv<1>(lo + end, Int(2));  SNK_KEEP(mid);
         // L43: if x < a[mid]:
@@ -72,13 +72,12 @@ template <class T> Int bisect_right(list<T> a, T x, Int lo = 0,
         //      else:
         //          lo = mid + 1
         T item_1 = py::unfilled<T>();
-        SNK_REQUIRE(a.item(mid, item_1), 43);  SNK_KEEP(item_1);
+        SNK_REQUIRE(a.item(mid, item_1), 43);
         if (py::param_lt<T>(x, item_1)) {
             end = mid;  SNK_KEEP(end);
         } else {
             lo = py::small(mid.value() + 1);  SNK_KEEP(lo);
         }
-                SNK_DROP(item_1);
     }
     return lo;
 }
@@ -106,7 +105,7 @@ template <class T> Int bisect_left(list<T> a, T x, Int lo = 0,
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("lo must be non-negative"))), 65);
     }
     Int end = hi == none || *hi == -1 ? py::len(a) : *hi;
-            SNK_ROOTS_IN(py::ctx(), a, x, lo, end, (Int) mid, (T) item_1);
+            SNK_ROOTS_IN(py::ctx(), a, x, lo, end, (Int) mid);
     while (lo < end) {
         Int mid = py::own::floordiv<1>(lo + end, Int(2));  SNK_KEEP(mid);
         // L69: if a[mid] < x:
@@ -114,13 +113,12 @@ template <class T> Int bisect_left(list<T> a, T x, Int lo = 0,
         //      else:
         //          end = mid
         T item_1 = py::unfilled<T>();
-        SNK_REQUIRE(a.item(mid, item_1), 69);  SNK_KEEP(item_1);
+        SNK_REQUIRE(a.item(mid, item_1), 69);
         if (py::param_lt<T>(item_1, x)) {
             lo = py::small(mid.value() + 1);  SNK_KEEP(lo);
         } else {
             end = mid;  SNK_KEEP(end);
         }
-                SNK_DROP(item_1);
     }
     return lo;
 }

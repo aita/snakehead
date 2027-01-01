@@ -1,13 +1,13 @@
 snakehead-sourcemap 1
 file dynamic_exit.cppm dynamic_exit.py
 29 4 class T:
-41 10 class W:
-60 22 class V(W):
-71 88 class Mixed:
-86 98 class Bools:
-101 108 class Nones:
-116 128 class Keep:
-141 59 def gen(m: W):
+40 10 class W:
+58 22 class V(W):
+69 88 class Mixed:
+83 98 class Bools:
+97 108 class Nones:
+111 128 class Keep:
+135 59 def gen(m: W):
 file dynamic_exit.impl.cpp dynamic_exit.py
 30 5 def __bool__(self):
 34 6 print("asked")
@@ -113,58 +113,71 @@ l 410 412
 414 151 print(e)
 l 413 416
 f 393 417 142 keep
-420 0 
-432 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
-458 67 go(W(r))
-461 68 go(V(r))
-466 69 print(noexc(W(3)))
-470 70 print(noexc(V(T())) is None)
-474 71 print(fin(W(1)))
-478 72 print(list(gen(W("x"))))
-l 483 487
-l 488 489
-491 73 try:
-493 74 print(list(gen(W(T()))))
-l 498 502
-l 503 504
-l 492 506
-508 76 print(repr(e), repr(e.__context__))
-l 507 512
-513 77 w = W(5)
-516 78 print(w.__exit__(None, None, None))
-521 85 print(callit(W(7)), callit(V("s")))
-529 116 with Mixed() as three:
-535 117 print(three)
-537 118 raise OSError(2, "no")
-l 532 538
-540 116 with Mixed() as three:
-541 119 with Bools():
-545 120 raise KeyError(1)
-l 543 546
-548 119 with Bools():
-549 121 try:
-550 122 with Bools(), Nones():
-557 123 raise IndexError("i")
-l 555 558
-560 122 with Bools(), Nones():
-l 552 561
-l 550 564
-566 125 print(e)
-l 565 568
-571 154 keep(Keep())
-f 421 573 1 <module>
-577 0 
-g 677
-g 695
-g 698
-g 701
-g 717
-g 732
-g 735
-g 751
-g 754
-g 769
-g 772
-g 790
-g 793
-g 796
+420 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
+457 67 go(W(r))
+460 68 go(V(r))
+465 69 print(noexc(W(3)))
+469 70 print(noexc(V(T())) is None)
+473 71 print(fin(W(1)))
+477 72 print(list(gen(W("x"))))
+l 482 486
+l 487 488
+490 73 try:
+492 74 print(list(gen(W(T()))))
+l 497 501
+l 502 503
+l 491 505
+507 76 print(repr(e), repr(e.__context__))
+l 506 511
+512 77 w = W(5)
+514 78 print(w.__exit__(None, None, None))
+519 85 print(callit(W(7)), callit(V("s")))
+527 116 with Mixed() as three:
+533 117 print(three)
+535 118 raise OSError(2, "no")
+l 530 536
+538 116 with Mixed() as three:
+539 119 with Bools():
+543 120 raise KeyError(1)
+l 541 544
+546 119 with Bools():
+547 121 try:
+548 122 with Bools(), Nones():
+555 123 raise IndexError("i")
+l 553 556
+558 122 with Bools(), Nones():
+l 550 559
+l 548 562
+564 125 print(e)
+l 563 566
+569 154 keep(Keep())
+f 421 571 1 <module>
+575 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
+g 672
+673 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
+g 690
+691 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
+g 693
+694 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
+g 696
+697 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
+g 711
+712 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
+g 726
+727 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
+g 729
+730 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
+g 744
+745 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
+g 747
+748 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
+g 761
+762 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
+g 764
+765 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
+g 781
+782 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
+g 784
+785 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
+g 787
+788 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:

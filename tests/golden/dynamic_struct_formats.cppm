@@ -72,7 +72,7 @@ template <> inline bytes join<std::pair<Int, Int>>(list<std::pair<Int, Int>> poi
     bytes snk_u = py::bytes_literal<"">();
     list<bytes> comp = list<bytes>::to_fill();
             SNK_ROOTS(points, lines, snk_u, comp, (std::pair<Int, Int>) p, (bytes) tmp_2,
-                    (bytes) snk_u_1, (list<bytes>) comp_2, (list<Int>) l, (list<Any>) tmp_4);
+                    (bytes) snk_u_1, (list<bytes>) comp_2, (list<Any>) tmp_4);
     SNK_TRY {
         for (std::pair<Int, Int> p : points) {  SNK_KEEP(p); SNK_GC_POLL(67);
             tuple_of<Any> tmp_1 = py::dyn::to_tuple(py::box(p));  SNK_CHECK(67);
@@ -88,7 +88,7 @@ template <> inline bytes join<std::pair<Int, Int>>(list<std::pair<Int, Int>> poi
     bytes tmp_2 = snk_u.join(comp);  SNK_KEEP(tmp_2); SNK_DROP(comp, snk_u); SNK_GC();
     bytes snk_u_1 = py::bytes_literal<"">();  SNK_KEEP(snk_u_1);
     list<bytes> comp_2 = list<bytes>::with_room(py::room_of(lines));  SNK_KEEP(comp_2);
-    for (list<Int> l : lines) {  SNK_KEEP(l); SNK_GC_POLL(68);
+    for (list<Int> l : lines) {  SNK_GC_WITH(l); SNK_POLL(68);
         // L68: [struct.pack("<HH", *l) for l in lines]
         Any tmp_3 = py::dyn::box_copy(l);  SNK_CHECK(68);
         list<Any> tmp_4 = py::dyn::to_list(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(68);
@@ -113,7 +113,7 @@ template <> inline bytes join<std::tuple<Int, Int, Int>>(list<std::tuple<Int, In
     bytes snk_u = py::bytes_literal<"">();
     list<bytes> comp = list<bytes>::to_fill();
             SNK_ROOTS(points, lines, snk_u, comp, (std::tuple<Int, Int, Int>) p, (bytes) tmp_2,
-                    (bytes) snk_u_1, (list<bytes>) comp_2, (list<Int>) l, (list<Any>) tmp_4);
+                    (bytes) snk_u_1, (list<bytes>) comp_2, (list<Any>) tmp_4);
     SNK_TRY {
         for (std::tuple<Int, Int, Int> p : points) {  SNK_KEEP(p); SNK_GC_POLL(67);
             tuple_of<Any> tmp_1 = py::dyn::to_tuple(py::box(p));  SNK_CHECK(67);
@@ -129,7 +129,7 @@ template <> inline bytes join<std::tuple<Int, Int, Int>>(list<std::tuple<Int, In
     bytes tmp_2 = snk_u.join(comp);  SNK_KEEP(tmp_2); SNK_DROP(comp, snk_u); SNK_GC();
     bytes snk_u_1 = py::bytes_literal<"">();  SNK_KEEP(snk_u_1);
     list<bytes> comp_2 = list<bytes>::with_room(py::room_of(lines));  SNK_KEEP(comp_2);
-    for (list<Int> l : lines) {  SNK_KEEP(l); SNK_GC_POLL(68);
+    for (list<Int> l : lines) {  SNK_GC_WITH(l); SNK_POLL(68);
         // L68: [struct.pack("<HH", *l) for l in lines]
         Any tmp_3 = py::dyn::box_copy(l);  SNK_CHECK(68);
         list<Any> tmp_4 = py::dyn::to_list(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(68);

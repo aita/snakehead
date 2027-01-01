@@ -103,8 +103,8 @@ g 462
 463 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_dynamic_places.cppm threads_dynamic_places.py
 27 8 class A:
-51 24 class B:
-74 39 class C:
+50 24 class B:
+72 39 class C:
 file threads_dynamic_places.impl.cpp threads_dynamic_places.py
 26 9 def __init__(self, n):
 31 10 self.pad = None
@@ -151,46 +151,46 @@ f 155 178 58 visit
 181 63 def work(make, out, at):
 186 64 total = 0
 190 65 for i in range(4000):
-195 66 total += visit(make(5))
-201 67 out[at] = total
-f 182 202 63 work
-205 70 def main():
-210 71 makers = [A, B, C, A, B, C]
-216 72 out = [0] * len(makers)
-223 73 threads = [threading.Thread(target=work, args=(m, out, i)) for i, m in enumerate(makers)]
+196 66 total += visit(make(5))
+202 67 out[at] = total
+f 182 203 63 work
+206 70 def main():
+211 71 makers = [A, B, C, A, B, C]
+217 72 out = [0] * len(makers)
+222 73 threads = [threading.Thread(target=work, args=(m, out, i)) for i, m in enumerate(makers)]
 241 74 for t in threads:
-243 75 t.start()
-245 76 for t in threads:
-247 77 t.join()
-250 78 print(out)
-f 206 251 70 main
-254 5 import threading
-260 0 
-262 40 k = 7
-265 81 main()
-f 255 266 1 <module>
-270 5 import threading
-g 336
-337 5 import threading
-g 339
-340 5 import threading
-g 342
-343 5 import threading
-g 345
-346 5 import threading
+244 75 t.start()
+246 76 for t in threads:
+249 77 t.join()
+252 78 print(out)
+f 207 253 70 main
+256 5 import threading
+262 0 
+264 40 k = 7
+267 81 main()
+f 257 268 1 <module>
+272 5 import threading
+g 335
+336 5 import threading
+g 338
+339 5 import threading
+g 341
+342 5 import threading
+g 344
+345 5 import threading
+g 365
+366 5 import threading
 g 368
 369 5 import threading
 g 371
 372 5 import threading
 g 374
 375 5 import threading
-g 377
-378 5 import threading
-g 408
-409 5 import threading
-g 411
-412 5 import threading
-g 414
-415 5 import threading
-g 417
-418 5 import threading
+g 403
+404 5 import threading
+g 406
+407 5 import threading
+g 409
+410 5 import threading
+g 412
+413 5 import threading

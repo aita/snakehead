@@ -26,31 +26,31 @@ f 56 63 19 __init__
 f 67 75 24 describe
 78 29 def __init__(self, tries: int) -> None:
 82 30 self.tries = tries
-85 31 for i in range(tries):
-97 32 super().__init__(i * 10)
-f 79 108 29 __init__
-111 34 def describe(self) -> str:
-116 35 return "retry " + str(self.n)
-f 112 120 34 describe
-123 39 def __init__(self) -> None:
-125 40 self.n = 7
-129 44 def __init__(self) -> None:
-131 45 self.extra = 1
-135 48 def show(b: Base) -> str:
-140 49 return b.label + " / " + str(b.n)
-f 136 146 48 show
-149 52 def main() -> None:
-162 53 m = Maybe(3, True)
-164 54 print(show(m), m.ready)
-167 55 print(Maybe(4, False).ready)
-169 56 r = Retry(3)
-171 57 print(show(r), r.tries)
-174 58 print(show(Base(5)))
-177 59 b = Bare()
-179 60 print(b.n)
-181 61 b.label = "set later"
-183 62 print(show(b))
-185 63 nv = Never()
-186 64 print(nv.extra)
-188 65 print(nv.n)
-f 150 190 52 main
+83 31 for i in range(tries):
+86 32 super().__init__(i * 10)
+f 79 89 29 __init__
+92 34 def describe(self) -> str:
+97 35 return "retry " + str(self.n)
+f 93 101 34 describe
+104 39 def __init__(self) -> None:
+106 40 self.n = 7
+110 44 def __init__(self) -> None:
+112 45 self.extra = 1
+116 48 def show(b: Base) -> str:
+121 49 return b.label + " / " + str(b.n)
+f 117 127 48 show
+130 52 def main() -> None:
+143 53 m = Maybe(3, True)
+145 54 print(show(m), m.ready)
+148 55 print(Maybe(4, False).ready)
+150 56 r = Retry(3)
+152 57 print(show(r), r.tries)
+155 58 print(show(Base(5)))
+158 59 b = Bare()
+160 60 print(b.n)
+162 61 b.label = "set later"
+164 62 print(show(b))
+166 63 nv = Never()
+167 64 print(nv.extra)
+169 65 print(nv.n)
+f 131 171 52 main

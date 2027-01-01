@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -94,7 +95,7 @@ struct f_closure_3 {
 };
 
 // L31: def chosen(flag: int) -> int:
-Int chosen(Int flag);
+Int chosen(std::int64_t flag);
 
 // L46: lambda:
 struct lambda_closure_4 {
@@ -155,7 +156,7 @@ struct lambda_closure_9 {
 };
 
 // L75: def handled(x: int) -> list[str]:
-list<str> handled(Int x);
+list<str> handled(std::int64_t x);
 
 // L98: def bump() -> None:
 struct bump_closure_10 {
@@ -193,7 +194,7 @@ struct outer_closure_13 {
 };
 
 // L107: def nested(x: int) -> int:
-Int nested(Int x);
+Int nested(std::int64_t x);
 
 // L124: lambda:
 struct lambda_closure_14 {
@@ -212,7 +213,7 @@ struct outer_closure_15 {
 };
 
 // L120: def nested_later(x: int) -> int:
-Int nested_later(Int x);
+Int nested_later(std::int64_t x);
 
 // L133: lambda:
 struct lambda_closure_16 {
@@ -250,7 +251,7 @@ struct go_closure_19 {
 };
 
 // L142: def itself(k: int) -> int:
-Int itself(Int k);
+Int itself(std::int64_t k);
 
 // L153: lambda:
 struct lambda_closure_20 {

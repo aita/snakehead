@@ -1,14 +1,14 @@
 snakehead-sourcemap 1
 file callable_unions.cppm callable_unions.py
-28 24 class Adder:
-47 37 class Holder[S: (str, bytes)]:
-62 38 def __init__(self, s: S) -> None:
-64 39 self.s: S = s
-96 53 print(sub("x", 1), sub(lambda i: str(i + k), 1), sub(hexa, 255), sub(Adder(4).text, 3), sub(str, 8))
-111 58 print(opt(), opt("s"), opt(hexa), opt(str), opt(lambda n: "l"))
-125 65 xs: list[str | Callable[[int], str]] = ["a", lambda n: str(n * k), hexa]
-133 67 print(Holder("a").put("b"), Holder("a").put(lambda h: h.s + "!"), Holder("a").put(twice))
-140 68 print(Holder(b"a").put(b"b"), Holder(b"a").put(lambda h: h.s + b"!"))
+29 24 class Adder:
+48 37 class Holder[S: (str, bytes)]:
+63 38 def __init__(self, s: S) -> None:
+65 39 self.s: S = s
+97 53 print(sub("x", 1), sub(lambda i: str(i + k), 1), sub(hexa, 255), sub(Adder(4).text, 3), sub(str, 8))
+112 58 print(opt(), opt("s"), opt(hexa), opt(str), opt(lambda n: "l"))
+126 65 xs: list[str | Callable[[int], str]] = ["a", lambda n: str(n * k), hexa]
+134 67 print(Holder("a").put("b"), Holder("a").put(lambda h: h.s + "!"), Holder("a").put(twice))
+141 68 print(Holder(b"a").put(b"b"), Holder(b"a").put(lambda h: h.s + b"!"))
 file callable_unions.impl.cpp callable_unions.py
 25 25 def __init__(self, by: int) -> None:
 29 26 self.by = by
@@ -16,50 +16,50 @@ file callable_unions.impl.cpp callable_unions.py
 f 26 32 25 __init__
 35 29 def text(self, n: int) -> str:
 40 30 return "m" + str(n + self.by)
-f 36 42 29 text
-45 32 def shown(self, n: int) -> str:
-49 33 show = self.show
-51 34 return show + "!" if isinstance(show, str) else show(n)
-f 46 60 32 shown
-63 41 def put(self, r: S | Callable[["Holder[S]"], S]) -> S:
-67 42 if isinstance(r, (str, bytes)):
-68 43 return r
-72 44 return r(self)
-f 64 74 41 put
-77 41 def put(self, r: S | Callable[["Holder[S]"], S]) -> S:
-81 42 if isinstance(r, (str, bytes)):
-82 43 return r
-85 44 return r(self)
-f 78 86 41 put
-89 6 def sub(repl: str | Callable[[int], str], n: int) -> str:
-93 7 if isinstance(repl, str):
-94 8 return repl
-98 9 return repl(n)
-f 90 101 6 sub
-104 12 def opt(f: str | Callable[[int], str] | None = None) -> str:
-108 13 if f is None:
-109 14 return "none"
-111 15 if isinstance(f, str):
-112 16 return f
-116 17 return f(9)
-f 105 119 12 opt
-122 20 def hexa(n: int) -> str:
-126 21 return hex(n)
-f 123 127 20 hexa
-130 47 def twice(h: Holder[str]) -> str:
-135 48 return h.s * 2
-f 131 137 47 twice
-139 53 print(sub("x", 1), sub(lambda i: str(i + k), 1), sub(hexa, 255), sub(Adder(4).text, 3), sub(str, 8))
-f 140 146 53 <lambda>
-f 149 155 53 <lambda>
-157 58 print(opt(), opt("s"), opt(hexa), opt(str), opt(lambda n: "l"))
-f 158 164 58 <lambda>
-171 65 xs: list[str | Callable[[int], str]] = ["a", lambda n: str(n * k), hexa]
-f 172 178 65 <lambda>
-180 67 print(Holder("a").put("b"), Holder("a").put(lambda h: h.s + "!"), Holder("a").put(twice))
-185 68 print(Holder(b"a").put(b"b"), Holder(b"a").put(lambda h: h.s + b"!"))
-191 51 def main() -> None:
-195 52 k = 5
+f 36 43 29 text
+46 32 def shown(self, n: int) -> str:
+50 33 show = self.show
+52 34 return show + "!" if isinstance(show, str) else show(n)
+f 47 61 32 shown
+64 41 def put(self, r: S | Callable[["Holder[S]"], S]) -> S:
+68 42 if isinstance(r, (str, bytes)):
+69 43 return r
+73 44 return r(self)
+f 65 75 41 put
+78 41 def put(self, r: S | Callable[["Holder[S]"], S]) -> S:
+82 42 if isinstance(r, (str, bytes)):
+83 43 return r
+86 44 return r(self)
+f 79 87 41 put
+90 6 def sub(repl: str | Callable[[int], str], n: int) -> str:
+94 7 if isinstance(repl, str):
+95 8 return repl
+99 9 return repl(n)
+f 91 102 6 sub
+105 12 def opt(f: str | Callable[[int], str] | None = None) -> str:
+109 13 if f is None:
+110 14 return "none"
+112 15 if isinstance(f, str):
+113 16 return f
+117 17 return f(9)
+f 106 120 12 opt
+123 20 def hexa(n: int) -> str:
+127 21 return hex(n)
+f 124 128 20 hexa
+131 47 def twice(h: Holder[str]) -> str:
+136 48 return h.s * 2
+f 132 138 47 twice
+140 53 print(sub("x", 1), sub(lambda i: str(i + k), 1), sub(hexa, 255), sub(Adder(4).text, 3), sub(str, 8))
+f 141 147 53 <lambda>
+f 150 156 53 <lambda>
+158 58 print(opt(), opt("s"), opt(hexa), opt(str), opt(lambda n: "l"))
+f 159 165 58 <lambda>
+172 65 xs: list[str | Callable[[int], str]] = ["a", lambda n: str(n * k), hexa]
+f 173 179 65 <lambda>
+181 67 print(Holder("a").put("b"), Holder("a").put(lambda h: h.s + "!"), Holder("a").put(twice))
+186 68 print(Holder(b"a").put(b"b"), Holder(b"a").put(lambda h: h.s + b"!"))
+192 51 def main() -> None:
+196 52 k = 5
 204 53 print(sub("x", 1), sub(lambda i: str(i + k), 1), sub(hexa, 255), sub(Adder(4).text, 3), sub(str, 8))
 220 54 f: str | Callable[[int], str] = hexa
 223 55 print(sub(f, 17))
@@ -76,6 +76,6 @@ f 172 178 65 <lambda>
 271 66 print([sub(x, 6) for x in xs])
 280 67 print(Holder("a").put("b"), Holder("a").put(lambda h: h.s + "!"), Holder("a").put(twice))
 291 68 print(Holder(b"a").put(b"b"), Holder(b"a").put(lambda h: h.s + b"!"))
-f 192 300 51 main
+f 193 300 51 main
 303 71 main()
 f 304 308 1 <module>

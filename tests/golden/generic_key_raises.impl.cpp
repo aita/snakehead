@@ -81,12 +81,11 @@ void main()
     py::stack<Key> key_obj_2;
     Int n;
             SNK_ROOTS((py::stack<Key>) key_obj, (py::stack<Key>) key_obj_1,
-                    (py::stack<Key>) key_obj_2, n, (py::shadow::ErasedWide) held, (Int) n_item_1,
-                    (dict<Key*, Int>) d, (set<Key*>) s, (py::shadow::ErasedWide) held_2,
-                    (Int) n_item_2);
+                    (py::stack<Key>) key_obj_2, n, (py::shadow::ErasedWide) held,
+                    (dict<Key*, Int>) d, (set<Key*>) s, (py::shadow::ErasedWide) held_2);
     {
         auto&& held = list<Int>{1, 4};  SNK_KEEP(held);
-        for (Int n_item_1 : held) {  SNK_KEEP(n_item_1); SNK_GC();
+        for (Int n_item_1 : held) {  SNK_GC_WITH(n_item_1);
             n = n_item_1;  SNK_KEEP(n); SNK_POLL(44);
             SNK_TRY {
                         SNK_KEEP(key_obj);
@@ -105,7 +104,7 @@ void main()
             SNK_KEEP(s); SNK_CHECK(50);
     {
         auto&& held_2 = list<Int>{1, 3, 4};  SNK_KEEP(held_2);
-        for (Int n_item_2 : held_2) {  SNK_KEEP(n_item_2); SNK_GC();
+        for (Int n_item_2 : held_2) {  SNK_GC_WITH(n_item_2);
             n = n_item_2;  SNK_KEEP(n); SNK_POLL(51);
             SNK_TRY {
                         SNK_KEEP(key_obj_1);

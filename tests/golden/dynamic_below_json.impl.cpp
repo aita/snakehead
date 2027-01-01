@@ -230,7 +230,7 @@ void snk_h_top()
                     (Any) object_dict_4, (Any) held29_4, (Any) tmp_25, (Any) tmp_26,
                     (Any) object_dict_5, (Any) held29_5, (Any) object_dict_6, (Any) tmp_27,
                     (Any) tmp_28, (Any) held30, (Any) held30_2, (Any) object_dict_7);
-    ::snk::_dyn_bases::snk_h_init();
+    ::snk::_dyn_bases::snk_h_init();  SNK_CHECK(3);
     ::snk::io::snk_h_init();
     ::snk::json::snk_h_init();  SNK_CHECK(5);
     ::snk::_dyn_vars::snk_h_init();  SNK_CHECK(0);

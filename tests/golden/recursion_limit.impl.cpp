@@ -27,7 +27,7 @@ using py::Exception, py::Int, py::OverflowError, py::RecursionError, py::ValueEr
 constexpr const char* snk_file_ = "recursion_limit.py";
 
 // L8: def down(n: int) -> int:
-Int down(Int n)
+Int down(std::int64_t n)
 {
     SNK_DEF_RECURSIVE("down", 8, Int);
 
@@ -35,20 +35,21 @@ Int down(Int n)
     Int value_1;
     if (n == 0) {
         value_1 = Int(0);
-    } else {  SNK_ROOTS(n, value_1);
-        Int down_1 = recursion_limit::down(n - 1);  SNK_DROP(n); SNK_CHECK(9); SNK_GC_WITH(down_1);
+    } else {  SNK_ROOTS(value_1);
+        Int down_1 = recursion_limit::down(py::counted_to(n - 1, "down(n)"));
+                SNK_CHECK(9); SNK_GC_WITH(down_1);
         value_1 = 1 + down_1;
     }
     return value_1;
 }
 
 // L12: def lowered(n: int) -> None:
-void lowered(Int n)
+void lowered(std::int64_t n)
 {
     SNK_DEF_RECURSIVE("lowered", 12, void);
 
-    if (n > 0) {  SNK_ROOTS(n);
-        recursion_limit::lowered(n - 1);  SNK_DROP(n); SNK_CHECK_GC(14);
+    if (n > 0) {
+        recursion_limit::lowered(n - 1);  SNK_CHECK_GC(14);
         return;
     }
     SNK_TRY {
@@ -59,15 +60,15 @@ void lowered(Int n)
 }
 
 // L25: def endless(n: int) -> int:
-Int endless(Int n)
+std::int64_t endless(std::int64_t n)
 {
-    SNK_DEF_RECURSIVE("endless", 25, Int);
+    SNK_DEF_RECURSIVE("endless", 25, std::int64_t);
 
-    recursion_limit::reached = py::stored_global<Int>(n);  SNK_ROOTS(n);
+    recursion_limit::reached = py::stored_global<Int>(n);
     // L28: return endless(n + 1) + 1
-    Int endless_1 = recursion_limit::endless(n + 1);
-            SNK_DROP(n); SNK_CHECK(28); SNK_GC_WITH(endless_1);
-    return endless_1 + 1;
+    std::int64_t endless_1 = recursion_limit::endless(py::counted_to(n + 1, "endless(n)"));
+            SNK_CHECK(28);
+    return py::counted_to(endless_1 + 1, "endless(return)");
 }
 
 // L31: def deepest() -> int:

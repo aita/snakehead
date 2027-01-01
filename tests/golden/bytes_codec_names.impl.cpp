@@ -98,9 +98,9 @@ void main()
         return py::of_rows<list<str>>(snk_rows_);
     }();
     str enc;
-            SNK_ROOTS(names, enc, (str) enc_item_1, (py::shadow::ErasedWide) held, (str) enc_item_2,
-                    (bytes) tmp_1, (bytearray) snk_u, (str) errs, (bytes) tmp_5);
-    for (str enc_item_1 : names) {  SNK_KEEP(enc_item_1); SNK_GC();
+            SNK_ROOTS(names, enc, (py::shadow::ErasedWide) held, (bytes) tmp_1, (bytearray) snk_u,
+                    (str) errs, (bytes) tmp_5);
+    for (str enc_item_1 : names) {  SNK_GC_WITH(enc_item_1);
         enc = enc_item_1;  SNK_KEEP(enc); SNK_POLL(33);
         bytes_codec_names::encode("café", enc, "strict");  SNK_CHECK(34);
         bytes_codec_names::decode(py::bytes_literal<"caf\303\251">(), enc, "strict");
@@ -109,7 +109,7 @@ void main()
             SNK_DROP(names);
     {
         auto&& held = list<str>{"ascii", "latin-1"};  SNK_KEEP(held);
-        for (str enc_item_2 : held) {  SNK_KEEP(enc_item_2); SNK_GC();
+        for (str enc_item_2 : held) {  SNK_GC_WITH(enc_item_2);
             enc = enc_item_2;  SNK_KEEP(enc); SNK_POLL(36);
             bytes_codec_names::encode("caf€", enc, "strict");  SNK_CHECK(37);
         }

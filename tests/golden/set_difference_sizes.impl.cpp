@@ -52,12 +52,11 @@ void main()
         auto&& held = list<Int>{15, 16, 17, 24, 33};
                 SNK_ROOTS((py::shadow::ErasedWide) held, (Int) n, (py::shadow::ErasedWide) held_2,
                         (Int) m, (py::shadow::ErasedWide) held_3, (Int) spread, (set<K*>) comp,
-                        (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
-                        (Int) i_big_1, (Int) mod_1, (Int) mod_2, (set<K*>) s, (set<K*>) comp_2,
-                        (Int) i_from_1_2, (Int) i_to_1_2, (py::RangeLoop<true>) i_range_1_2,
+                        (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Int) mod_1, (Int) mod_2,
+                        (set<K*>) s, (set<K*>) comp_2, (py::RangeLoop<true>) i_range_1_2,
                         (Int) i_big_1_2, (Int) mod_3, (Int) mod_4, (set<K*>) t, (set<K*>) comp_3,
-                        (Int) i_from_1_3, (Int) i_to_1_3, (py::RangeLoop<true>) i_range_1_3,
-                        (Int) i_big_1_3, (Int) mod_5, (Int) mod_6);
+                        (py::RangeLoop<true>) i_range_1_3, (Int) i_big_1_3, (Int) mod_5,
+                        (Int) mod_6);
                 SNK_KEEP(held);
         for (Int n : held) {  SNK_KEEP(n); SNK_GC_POLL(22);
             {
@@ -74,7 +73,6 @@ void main()
                             std::int64_t i_b_1 = 0;
                             bool i_cut_1 = false;
                             py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                                    SNK_KEEP(i_from_1, i_to_1);
                             if (i_cut_1) {
                                 py::RangeLoop<true> i_range_1 =
                                         py::RangeLoop<true>(i_from_1, i_to_1, 1);
@@ -110,7 +108,7 @@ void main()
                             std::int64_t i_b_1_2 = 0;
                             bool i_cut_1_2 = false;
                             py::range_bounds(i_from_1_2, i_to_1_2, 1, i_a_1_2, i_b_1_2, nullptr,
-                                    &i_cut_1_2);  SNK_KEEP(i_from_1_2, i_to_1_2);
+                                    &i_cut_1_2);
                             if (i_cut_1_2) {
                                 py::RangeLoop<true> i_range_1_2 =
                                         py::RangeLoop<true>(i_from_1_2, i_to_1_2, 1);
@@ -152,7 +150,7 @@ void main()
                             std::int64_t i_b_1_3 = 0;
                             bool i_cut_1_3 = false;
                             py::range_bounds(i_from_1_3, i_to_1_3, 1, i_a_1_3, i_b_1_3, nullptr,
-                                    &i_cut_1_3);  SNK_KEEP(i_from_1_3, i_to_1_3);
+                                    &i_cut_1_3);
                             if (i_cut_1_3) {
                                 py::RangeLoop<true> i_range_1_3 =
                                         py::RangeLoop<true>(i_from_1_3, i_to_1_3, 1);

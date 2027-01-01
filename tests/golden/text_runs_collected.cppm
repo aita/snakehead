@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -26,7 +27,7 @@ export namespace snk::text_runs_collected {
 struct Shown : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
+    std::int64_t x{};
     list<str> seen = py::unfilled<list<str>>();
 
     // (object.__str__: its __repr__)
@@ -36,7 +37,7 @@ struct Shown : Object {
     str format_(str);
 
     // L6: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     // L10: def __repr__(self) -> str:
     SNK_SMALL str repr_();

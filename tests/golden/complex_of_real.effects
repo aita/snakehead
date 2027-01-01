@@ -1,0 +1,65 @@
+[../../stdlib/math.py]
+exp: may raise ValueError, OverflowError; noalloc
+_log: may raise ValueError, OverflowError; noalloc
+_ln: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 94 calls _log_int, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 117)
+_log2: may raise ValueError, OverflowError; noalloc
+_log10: may raise ValueError, OverflowError; noalloc
+_log_by: may raise ValueError, OverflowError; noalloc
+_log_int: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 117 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+log: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 145 calls _ln, which calls _log_int, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 117)
+pow: may raise ValueError, OverflowError; noalloc
+sin: may raise ValueError, OverflowError; noalloc
+cos: may raise ValueError, OverflowError; noalloc
+atan2: noraise; noalloc
+_floor: may raise ValueError, OverflowError; may allocate: line 380 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
+floor: may raise ValueError, OverflowError; may allocate: line 406 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
+copysign: noraise; noalloc
+isinf: noraise; noalloc
+isfinite: noraise; noalloc
+_bit_length: noraise; noalloc
+$init: may raise ValueError; noalloc
+[../../stdlib/snakehead_complex.py]
+c_hypot: noraise; noalloc
+snk_real_complex: noraise; may allocate: line 31 allocates a complex object (it escapes: returned at line 31)
+imaginary: noraise; may allocate: line 41 allocates a complex object (it escapes: returned at line 41)
+_boxed: noraise; noalloc
+_no_nan: noraise; noalloc
+_float: may raise OverflowError; noalloc
+_shown: may raise IndexError; may allocate: line 57 allocates a str
+complex.__repr__: may raise IndexError; may allocate: line 70 calls _shown, which allocates a str (line 57)
+complex.__eq__: noraise; noalloc
+complex.__hash__: noraise; may allocate: line 87 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+complex.__bool__: noraise; noalloc
+complex.__neg__: noraise; may allocate: line 93 allocates a complex object (it escapes: returned at line 93)
+complex.__pos__: noraise; noalloc
+complex.__abs__: may raise OverflowError; noalloc
+complex.__format__: may raise IndexError, ValueError, MemoryError, OverflowError; may allocate: line 107 calls _formatted, which allocates a str (line 355)
+complex.__complex__: noraise; noalloc
+complex.conjugate: noraise; may allocate: line 113 allocates a complex object (it escapes: returned at line 113)
+complex.__add__: may raise OverflowError; may allocate: line 117 allocates a complex object (it escapes: returned at line 117)
+complex.__radd__: may raise OverflowError; may allocate: line 121 allocates a complex object (it escapes: returned at line 121)
+complex.__sub__: may raise OverflowError; may allocate: line 125 allocates a complex object (it escapes: returned at line 125)
+complex.__rsub__: may raise OverflowError; may allocate: line 129 allocates a complex object (it escapes: returned at line 129)
+complex.__mul__: may raise OverflowError; may allocate: line 133 calls _prod, which allocates a complex object (it escapes: returned at line 171) (line 171)
+complex.__rmul__: may raise OverflowError; may allocate: line 137 allocates a complex object (it escapes: returned at line 137)
+complex.__truediv__: may raise ZeroDivisionError, OverflowError; may allocate: line 141 calls quot, which allocates a complex object (it escapes: returned at line 195) (line 195)
+complex.__rtruediv__: may raise OverflowError, ZeroDivisionError; may allocate: line 145 calls _real_quot, which allocates a complex object (it escapes: returned at line 214) (line 214)
+complex.__pow__: may raise OverflowError, ValueError, ZeroDivisionError; may allocate: line 148 calls _pow, which calls floor, which makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none) (line 406)
+complex.__rpow__: may raise OverflowError, ValueError, ZeroDivisionError; may allocate: line 151 allocates a complex object (it escapes: passed to _pow, which keeps it at line 151)
+complex.$eq_object: may raise TypeError, AttributeError; noalloc
+_prod: noraise; may allocate: line 171 allocates a complex object (it escapes: returned at line 171)
+quot: may raise ZeroDivisionError; may allocate: line 195 allocates a complex object (it escapes: returned at line 195)
+_real_quot: may raise ZeroDivisionError; may allocate: line 214 allocates a complex object (it escapes: returned at line 214)
+_raised: may raise ValueError; noalloc
+_pow: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 226 calls floor, which makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none) (line 406)
+_whole_pow: noraise; may allocate: line 260 allocates a complex object (it escapes: stored in a literal at line 260)
+_formatted: may raise IndexError, ValueError, MemoryError, OverflowError; may allocate: line 355 allocates a str
+_no_zero: noraise; may allocate: line 415 allocates a str
+$init: may raise ValueError; noalloc
+[complex_of_real.py]
+turned: may raise OverflowError; may allocate: line 6 calls imaginary, which allocates a complex object (it escapes: returned at line 41) (line 41)
+size: may raise OverflowError; noalloc
+half: noraise; may allocate: line 14 calls snk_real_complex, which allocates a complex object (it escapes: returned at line 31) (line 31)
+maybe: noraise; noalloc
+$init: may raise ValueError, OverflowError, IndexError, MemoryError, TypeError, AttributeError; may allocate: line 21 calls snk_real_complex, which allocates a complex object (it escapes: returned at line 31) (line 31)
+$start: may raise ValueError, OverflowError, IndexError, MemoryError, TypeError, AttributeError; may allocate: line 2 calls $init, which calls snk_real_complex, which allocates a complex object (it escapes: returned at line 31) (line 31)

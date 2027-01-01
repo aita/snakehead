@@ -84,16 +84,13 @@ Money* total(list<Money*> parts)
 {
     SNK_DEF("total", 36, Money*);
 
-    // L37: out = parts[0]
-    Money* item_1 = nullptr;
-    SNK_REQUIRE(parts.item(0, item_1), 37);
-    Money* out_ = item_1;
+    Money* out_ = parts.unchecked(0);
     {
         auto held = parts.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
-                SNK_GC_WITH(parts, item_1, out_, held);
-                SNK_ROOTS(parts, out_, (py::shadow::ErasedWide) held, (Money*) p); SNK_KEEP(held);
-        for (Money* p : held) {  SNK_KEEP(p); SNK_GC_POLL(38);
-            out_ = out_->operator+(p);  SNK_KEEP(out_); SNK_CHECK(39);
+                SNK_GC_WITH(parts, out_, held);
+                SNK_ROOTS(parts, (py::shadow::ErasedWide) held); SNK_KEEP(held);
+        for (Money* p : held) {  SNK_GC_WITH(out_, p); SNK_POLL(38);
+            out_ = out_->operator+(p);  SNK_CHECK(39);
         }
     }
     return out_;
@@ -109,9 +106,7 @@ void show(list<Money*> parts)
         // L46: print(t.amount, t.unit, (t - parts[0]).amount)
         Int snk_u = t->amount;  SNK_KEEP(snk_u);
         str snk_u_1 = t->unit;  SNK_KEEP(snk_u_1);
-        Money* item_1 = nullptr;
-        SNK_REQUIRE(parts.item(0, item_1), 46);
-        Money* _sub_1 = t->operator-(item_1);  SNK_DROP(t); SNK_CHECK(46);
+        Money* _sub_1 = t->operator-(parts.unchecked(0));  SNK_DROP(t); SNK_CHECK(46);
         Int snk_u_2 = _sub_1->amount;
         py::print(snk_u, snk_u_1, snk_u_2);  SNK_DROP(snk_u_1); SNK_CHECK_GC(46);
     } SNK_EXCEPT(Mismatch, e) {

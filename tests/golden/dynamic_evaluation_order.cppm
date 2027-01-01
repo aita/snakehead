@@ -34,7 +34,6 @@ struct Square : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    Any dyn_attrs_{};
 
     // L6: def __init__(self, n):
     SNK_SMALL void init_(Int n);
@@ -67,7 +66,6 @@ struct Row : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any cells{};
-    Any dyn_attrs_{};
 
     // L47: def __init__(self, *cells, last=""):
     SNK_SMALL void init_(tuple_of<Any> _dyn_cells, Any last = py::box(str("")));
@@ -90,11 +88,10 @@ struct Wide : Row {
 struct Bag : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     SNK_SMALL Iterator<Int>* snk_u_ZuZuiter_Zu();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 inline Any names{};

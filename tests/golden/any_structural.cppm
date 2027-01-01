@@ -10,6 +10,7 @@
 // overloaded function whose implementation returns Any.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -42,10 +43,10 @@ struct Shape : Object {
 struct Polygon : Shape {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int sides{};
+    std::int64_t sides{};
 
     // L15: def __init__(self, name: str, sides: int) -> None:
-    SNK_SMALL void init_(str name, Int sides);
+    SNK_SMALL void init_(str name, std::int64_t sides);
 
     void trace_fields(py::Tracer& t) const;
 };

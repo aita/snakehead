@@ -127,34 +127,16 @@ bool Spins::snk_u_ZuZucontains_Zu(Int i)
 }
 
 // L27: def make(n: int, base: int) -> list[Node]:
-list<Node*> make(Int n, Int base)
+list<Node*> make(std::int64_t n, Int base)
 {
     SNK_DEF("make", 27, list<Node*>);
 
     list<Node*> comp = list<Node*>::to_fill();
-    // L28: [Node(base + i) for i in range(n)]
-    Int i_from_1 = Int(0);
-    Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(base, comp, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(base, comp, i_range_1, i_big_1);
-            SNK_REQUIRE(SNK_POLLED_WITH(base, comp, i_range_1, i_big_1), 28);
-            comp.append(py::init(py::make<Node>(), base + i_big_1));
-        }
-                SNK_GC_WITH(comp);
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(base, comp);
-            SNK_REQUIRE(SNK_POLLED_WITH(base, comp), 28);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC_WITH(base, comp);
-                comp.append(py::init(py::make<Node>(), base + i));
-            }
+    for (std::int64_t i = 0; i < n; ) {  SNK_GC_WITH(base, comp);
+        SNK_REQUIRE(SNK_POLLED_WITH(base, comp), 28);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(base, comp);
+            comp.append(py::init(py::make<Node>(), base + py::small(i)));
         }
     }
     return comp;
@@ -208,7 +190,7 @@ SNK_SMALL list<Node*> by_method(Base* b)
     list<Node*> xs = py::load(py::load_own_global(threads_roots::BOX)->held);
     py::store(py::load_own_global(threads_roots::BOX)->held,
             py::stored<list<Node*>>(py::load_own_global(threads_roots::BOX),
-            py::load_own_global(threads_roots::EMPTY)));  SNK_ROOTS(b, xs);
+            py::load_own_global(threads_roots::EMPTY)));  SNK_ROOTS(xs);
     b->wait();  SNK_CHECK(104);
     return xs;
 }
@@ -221,7 +203,7 @@ SNK_SMALL list<Node*> by_property(Spins* s)
     list<Node*> xs = py::load(py::load_own_global(threads_roots::BOX)->held);
     py::store(py::load_own_global(threads_roots::BOX)->held,
             py::stored<list<Node*>>(py::load_own_global(threads_roots::BOX),
-            py::load_own_global(threads_roots::EMPTY)));  SNK_ROOTS(s, xs);
+            py::load_own_global(threads_roots::EMPTY)));  SNK_ROOTS(xs);
     // L111: return xs if s.done else EMPTY
     bool done_1 = s->done();  SNK_CHECK(111);
     return done_1 ? xs : py::load_own_global(threads_roots::EMPTY);
@@ -235,7 +217,7 @@ list<Node*> by_index(Spins* s)
     list<Node*> xs = py::load(py::load_own_global(threads_roots::BOX)->held);
     py::store(py::load_own_global(threads_roots::BOX)->held,
             py::stored<list<Node*>>(py::load_own_global(threads_roots::BOX),
-            py::load_own_global(threads_roots::EMPTY)));  SNK_ROOTS(s, xs);
+            py::load_own_global(threads_roots::EMPTY)));  SNK_ROOTS(xs);
     Int n = s->snk_u_ZuZugetitem_Zu(3);  SNK_CHECK(117);
     return n == 3 ? xs : py::load_own_global(threads_roots::EMPTY);
 }
@@ -248,7 +230,7 @@ SNK_SMALL list<Node*> by_truth(Spins* s)
     list<Node*> xs = py::load(py::load_own_global(threads_roots::BOX)->held);
     py::store(py::load_own_global(threads_roots::BOX)->held,
             py::stored<list<Node*>>(py::load_own_global(threads_roots::BOX),
-            py::load_own_global(threads_roots::EMPTY)));  SNK_ROOTS(s, xs);
+            py::load_own_global(threads_roots::EMPTY)));  SNK_ROOTS(xs);
     // L124: return xs if s else EMPTY
     bool _bool_1 = s->snk_u_ZuZubool_Zu();  SNK_CHECK(124);
     return _bool_1 ? xs : py::load_own_global(threads_roots::EMPTY);
@@ -262,7 +244,7 @@ list<Node*> by_contains(Spins* s)
     list<Node*> xs = py::load(py::load_own_global(threads_roots::BOX)->held);
     py::store(py::load_own_global(threads_roots::BOX)->held,
             py::stored<list<Node*>>(py::load_own_global(threads_roots::BOX),
-            py::load_own_global(threads_roots::EMPTY)));  SNK_ROOTS(s, xs);
+            py::load_own_global(threads_roots::EMPTY)));  SNK_ROOTS(xs);
     // L130: return xs if 5 in s else EMPTY
     bool _contains_1 = s->snk_u_ZuZucontains_Zu(5);  SNK_CHECK(130);
     return _contains_1 ? xs : py::load_own_global(threads_roots::EMPTY);
@@ -276,7 +258,7 @@ SNK_SMALL list<Node*> by_join(::snk::threading::Thread* t)
     list<Node*> xs = py::load(py::load_own_global(threads_roots::BOX)->held);
     py::store(py::load_own_global(threads_roots::BOX)->held,
             py::stored<list<Node*>>(py::load_own_global(threads_roots::BOX),
-            py::load_own_global(threads_roots::EMPTY)));  SNK_ROOTS(t, xs);
+            py::load_own_global(threads_roots::EMPTY)));  SNK_ROOTS(xs);
     t->join(Optional<double>{py::nothing});  SNK_CHECK(136);
     return xs;
 }
@@ -311,8 +293,7 @@ list<Node*> by_with()
 void churn(Int n)
 {
     SNK_DEF("churn", 150, void);
-    SNK_ROOTS(n, (Box*) b, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
-            (Int) i_big_1);
+    SNK_ROOTS(n, (Box*) b, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
     Box* b = py::init_rooted(py::make<Box>());  SNK_KEEP(b); SNK_CHECK(152);
     py::load_global(threads_roots::SHARED).append(b);
@@ -324,7 +305,6 @@ void churn(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -378,7 +358,7 @@ void main()
             SNK_ROOTS((py::stack<Waits>) waits_obj, (py::stack<Spins>) spins_obj,
                     (py::stack<Above>) above_obj, (Int) want, (list<str>) bad,
                     (::snk::threading::Event*) started, (fn<void()>) _call2_1,
-                    (::snk::threading::Thread*) t, (list<Node*>) xs, (list<Node*>) ys, (Int) got);
+                    (::snk::threading::Thread*) t, (list<Node*>) xs, (list<Node*>) ys);
     // L170: want = total(make(200, 7))
     list<Node*> make_1 = threads_roots::make(200, 7);  SNK_CHECK(170);
     Int want = threads_roots::total(make_1);  SNK_KEEP(want); SNK_CHECK(170); SNK_KEEP(waits_obj);
@@ -430,8 +410,7 @@ void main()
                         xs = threads_roots::by_with();  SNK_KEEP(xs); SNK_CHECK(201);
                     }
                     list<Node*> ys = threads_roots::make(200, 1000);  SNK_KEEP(ys); SNK_CHECK(202);
-                    Int got = threads_roots::total(xs);
-                            SNK_KEEP(got); SNK_DROP(xs); SNK_CHECK(203);
+                    Int got = threads_roots::total(xs);  SNK_DROP(xs); SNK_CHECK(203);
                     if (got != want || py::len(ys) != 200) {
                         // L205: bad.append(f"round {r}, {which}: {got} for {want}")
                         str value_1 = py::format("round ", r, ", ", which, ": ", got, " for ",

@@ -19,20 +19,20 @@ f 43 51 11 __eq__
 70 19 for k, v in m.items():
 71 21 for k in m:
 73 22 t += k.n
-76 23 for w in m.values():
-79 24 t += w
-82 25 return t
-f 55 83 17 f
-86 28 print(f({K1(1): 2, K1(3): 4}))
-100 30 d = {K1(1): 2}
-102 31 try:
-105 32 print(K1(9) in d, d[K1(1)])
-111 33 d[K1(17)] = 1
-112 34 for i in range(20):
-118 35 d[K1(i)] = i
-124 36 print(f(d))
-l 103 126
-128 38 print(e, len(d))
-l 127 131
-f 87 132 1 <module>
-136 28 print(f({K1(1): 2, K1(3): 4}))
+75 23 for w in m.values():
+78 24 t += w
+81 25 return t
+f 55 82 17 f
+85 28 print(f({K1(1): 2, K1(3): 4}))
+99 30 d = {K1(1): 2}
+101 31 try:
+104 32 print(K1(9) in d, d[K1(1)])
+110 33 d[K1(17)] = 1
+111 34 for i in range(20):
+117 35 d[K1(i)] = i
+123 36 print(f(d))
+l 102 125
+127 38 print(e, len(d))
+l 126 130
+f 86 131 1 <module>
+135 28 print(f({K1(1): 2, K1(3): 4}))

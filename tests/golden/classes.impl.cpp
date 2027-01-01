@@ -62,69 +62,48 @@ str Item::str_()
 }
 
 // L34: def __init__(self, size: int) -> None:
-SNK_SMALL void Box::init_(Int size)
+SNK_SMALL void Box::init_(std::int64_t size)
 {
     SNK_DEF("__init__", 34, void);
 
-    this->size = py::stored<Int>(this, size);
+    this->size = size;
     this->items = py::stored<list<Item*>>(this, list<Item*>::to_fill());
     this->opened = false;
 }
 
 // L41: def __init__(self, n: int) -> None:
-void Shelf::init_(Int n)
+void Shelf::init_(std::int64_t n)
 {
     SNK_DEF("__init__", 41, void);
 
     this->boxes = py::stored<list<Box*>>(this, list<Box*>::to_fill());
-    // L43: for i in range(n):
-    //          self.boxes.append(Box(i + 1))
-    Int i_from_1 = Int(0);
-    Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(this, n, i_from_1, i_to_1, i_range_1);
-        Int i_big_1;  SNK_ROOTS(this, n, i_range_1, i_big_1, (list<Box*>) snk_u_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(43);
+            SNK_ROOTS(this, (list<Box*>) snk_u);
+    for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(43);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
             // L44: self.boxes.append(Box(i + 1))
-            list<Box*> snk_u_1 = this->boxes;  SNK_KEEP(snk_u_1);
-            Box* box_1 = py::init_rooted(py::make<Box>(), i_big_1 + 1);  SNK_CHECK(44);
-            snk_u_1.append(box_1);  SNK_DROP(snk_u_1);
-        }
-                SNK_GC();
-    } else {  SNK_ROOTS(this, n, (list<Box*>) snk_u);
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(43);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                // L44: self.boxes.append(Box(i + 1))
-                list<Box*> snk_u = this->boxes;  SNK_KEEP(snk_u);
-                Box* box_2 = py::init_rooted(py::make<Box>(), Int(i) + 1);  SNK_CHECK(44);
-                snk_u.append(box_2);  SNK_DROP(snk_u);
-            }
+            list<Box*> snk_u = this->boxes;  SNK_KEEP(snk_u);
+            Box* box_1 = py::init_rooted(py::make<Box>(), i + 1);  SNK_CHECK(44);
+            snk_u.append(box_1);  SNK_DROP(snk_u);
         }
     }
-    this->total = py::stored<Int>(this, n);
+    this->total = n;
 }
 
 // L49: def __init__(self, tag: int) -> None:
-SNK_SMALL void Base::init_(Int tag)
+SNK_SMALL void Base::init_(std::int64_t tag)
 {
-    this->tag = py::stored<Int>(this, tag);
+    this->tag = tag;
 }
 
 // L52: def describe(self) -> int:
-SNK_SMALL Int Base::describe()
+SNK_SMALL std::int64_t Base::describe()
 {
     return this->tag * 10;
 }
 
 // L57: def twice(self) -> int:
-SNK_SMALL Int Derived::twice()
+SNK_SMALL std::int64_t Derived::twice()
 {
     return describe() * 2;
 }
@@ -136,7 +115,7 @@ SNK_SMALL void Cursor::init_()
 }
 
 // L65: def move(self, x: int) -> int:
-SNK_SMALL Int Cursor::move(Int x)
+SNK_SMALL Int Cursor::move(std::int64_t x)
 {
     this->x += x;
     return this->x;
@@ -154,13 +133,13 @@ void main()
     P p = P{1.0, -2.0}.operator+(P{0.5, 0.5});
             SNK_ROOTS((py::stack<Box>) box_obj, (py::stack<Shelf>) shelf_obj,
                     (py::stack<Derived>) derived_obj, (py::stack<Cursor>) cursor_obj, p,
-                    (Int) print_arg0, (Item*) print_arg2, (Box*) item_1);
+                    (Item*) print_arg2, (Box*) item_1);
     py::print(p.x, p.y, p.norm1());  SNK_DROP(p); SNK_GC(); SNK_KEEP(box_obj);
     Box* b = py::init_rooted(box_obj.make(), 3);  SNK_CHECK_GC(73);
     b->items.append(py::init_fresh(py::make<Item>(), 2, 1.0));
     b->items.append(py::init_fresh(py::make<Item>(), 5, 0.25));
     // L76: print(b.size, len(b.items), b.items[1], b.opened)
-    Int print_arg0 = b->size;  SNK_KEEP(print_arg0);
+    std::int64_t print_arg0 = b->size;
     std::int64_t print_arg1 = py::len(b->items).value();
     Item* print_arg2 = b->items.unchecked(1);  SNK_KEEP(print_arg2);
     bool print_arg3 = b->opened;
@@ -168,7 +147,7 @@ void main()
             SNK_DROP(print_arg2); SNK_CHECK_GC(76); SNK_KEEP(shelf_obj);
     Shelf* s = py::init_rooted(shelf_obj.make(), 3);  SNK_CHECK_GC(77);
     // L78: print(s.total, s.boxes[2].size)
-    Int snk_u = s->total;
+    std::int64_t snk_u = s->total;
     Box* item_1 = nullptr;
     SNK_REQUIRE(s->boxes.item(2, item_1), 78);  SNK_KEEP(item_1);
     py::print(snk_u, item_1->size);  SNK_DROP(item_1); SNK_CHECK_GC(78); SNK_KEEP(derived_obj);

@@ -72,9 +72,9 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     const py::call_level level_;
-            SNK_ROOTS((py::shadow::ErasedWide) held, (str) text_item_1, (list<Any>) comp,
-                    (py::shadow::ErasedWide) held_2, (Int) i, (list<str>) comp_2, (str) tmp_1,
-                    (str) value_1, (Any) comp_3, (Any) half, (py::dyn::Loop) loop_1, (Any) d,
+            SNK_ROOTS((py::shadow::ErasedWide) held, (list<Any>) comp,
+                    (py::shadow::ErasedWide) held_2, (list<str>) comp_2, (str) tmp_1, (str) value_1,
+                    (Any) comp_3, (Any) half, (py::dyn::Loop) loop_1, (Any) d,
                     (py::dyn::Loop) loop_2, (Any) k_2, (py::dyn::Loop) loop_3, (Int) tmp_4,
                     (Any) tmp_5);
     ::snk::json::snk_h_init();  SNK_CHECK(5);
@@ -82,7 +82,7 @@ void snk_h_top()
     {
         auto&& held = list<str>{"1", "é[1]", "", "éé "};  SNK_KEEP(held);
 
-        for (str text_item_1 : held) {  SNK_KEEP(text_item_1); SNK_GC();
+        for (str text_item_1 : held) {  SNK_GC_WITH(text_item_1);
             dynamic_json_raw_index::text = text_item_1;  SNK_POLL(15);
 
 
@@ -115,7 +115,7 @@ void snk_h_top()
                         []() noexcept { static constexpr py::bigint::Constant<3> k{
                         &py::bigint::Big::gc_type, 3, -3, {0u, 0u, 16u}};
                         return py::bigint::constant_int(k); }())};  SNK_KEEP(held_2);
-                for (Int i : held_2) {  SNK_KEEP(i); SNK_GC_POLL(16);
+                for (Int i : held_2) {  SNK_GC_WITH(i); SNK_POLL(16);
                     str text_1 = dynamic_json_raw_index::text;
                     Any of_1 = dynamic_json_raw_index::of(text_1, i);  SNK_CHECK(16);
                     comp.append(of_1);  SNK_CHECK(16);

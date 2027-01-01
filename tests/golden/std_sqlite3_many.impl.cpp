@@ -36,7 +36,7 @@ void snk_h_top()
                     (list<std::pair<Int, Optional<str>>>) comp_3, (Any) tmp_2,
                     (::snk::sqlite3::Cursor*) execute_1,
                     (::snk::sqlite3::Cursor_ZuZuiter_Zu*) Cursor_iter_1, (Any) row_1, (Any) row_2,
-                    (tuple_of<Any>) unpacked14_8, (Int) tmp_3, (Any) s_1);
+                    (tuple_of<Any>) unpacked14_8, (Int) tmp_3);
 
     ::snk::sqlite3::snk_h_init();  SNK_CHECK(3);
 
@@ -122,7 +122,7 @@ void snk_h_top()
                 // L16: print(v, s if isinstance(s, str) else "none")
                 Any v_2 = std_sqlite3_many::v;
                 Int tmp_3 = py::unbox_int(v_2, nullptr);  SNK_KEEP(tmp_3); SNK_CHECK(16);
-                Any s_1 = std_sqlite3_many::s;  SNK_KEEP(s_1);
+                Any s_1 = std_sqlite3_many::s;
                 str value_1;
                 if (py::any_is_str(s_1)) {
                     Any s_2 = std_sqlite3_many::s;
@@ -131,7 +131,6 @@ void snk_h_top()
                 } else {
                     value_1 = "none";
                 }
-                        SNK_DROP(s_1);
                 py::print(tmp_3, value_1);  SNK_CHECK(16);
             }
         }

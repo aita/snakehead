@@ -85,7 +85,7 @@ void snk_h_top()
             SNK_ROOTS((py::shadow::ErasedWide) held, (Any) item7_4,
                     (UnicodeDecodeError*) print_arg0, (UnicodeEncodeError*) print_arg2,
                     (Any) snk_u_4, (Any) a_3, (Any) b_3, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
-                    (py::shadow::ErasedWide) held_2, (Any) f_item_1, (str) print_arg1);
+                    (py::shadow::ErasedWide) held_2, (str) print_arg1);
     ::snk::snakehead_sys::snk_h_init();
     ::snk::traceback::snk_h_init();
 
@@ -196,7 +196,7 @@ void snk_h_top()
             SNK_KEEP(tmp_4); SNK_CHECK_GC(40);
     {
         auto&& held_2 = list<Any>{tmp_2, tmp_3, tmp_4};  SNK_KEEP(held_2);
-        for (Any f_item_1 : held_2) {  SNK_KEEP(f_item_1); SNK_GC();
+        for (Any f_item_1 : held_2) {  SNK_GC_WITH(f_item_1);
             dynamic_unicode_errors::f = f_item_1;  SNK_POLL(40);
             dynamic_unicode_errors::snk_h_set_f = true;
             SNK_TRY {

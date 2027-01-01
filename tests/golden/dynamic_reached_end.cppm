@@ -21,7 +21,7 @@ import snakehead;
 namespace snk::dynamic_reached_end {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::Optional, py::list, py::str;
+using py::Int, py::Object, py::Optional, py::list, py::str;
 
 }  // namespace snk::dynamic_reached_end
 
@@ -67,7 +67,6 @@ struct Node : Object {
     static const py::Descriptor descriptor;
     Int key{};
     py::member<Node> next{};
-    Any dyn_attrs_{};
 
     // L26: def __init__(self, key, next):
     SNK_SMALL void init_(Int key, Node* next);
@@ -76,7 +75,7 @@ struct Node : Object {
     Node* find(Int key);
 
     // L25: class Node:
-    SNK_SMALL str repr_();
+    str repr_();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -86,7 +85,6 @@ struct Reader : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str text{};
-    Any dyn_attrs_{};
 
     // L39: def __init__(self, text):
     SNK_SMALL void init_(str text);
@@ -101,7 +99,9 @@ struct Reader : Object {
 };
 
 inline Optional<Int> i = Optional<Int>{std::monostate{}};
+inline bool snk_h_set_i{};
 inline Node* n{};
+inline bool snk_h_set_n{};
 inline Node* m{};
 
 // L6: def name(n):
@@ -162,8 +162,8 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L59: print(name(2), name(0), name(1) is None) print(first([3, 4, 5], 4), first([3, 4, 5], 9)) i =
-//         first(["a", "b"], "b") if i is not None:
+// L3: """A function that gives a value on some paths and reaches its end on another gives None
+//         there.""" def name(n):
 void snk_h_start();
 
 }  // namespace snk::dynamic_reached_end

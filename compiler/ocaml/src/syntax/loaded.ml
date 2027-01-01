@@ -521,7 +521,24 @@ let module_ ~file ~twins:(wanted : bool) ~(own : string -> bool) ~(standard : st
   let within body f = let outer = !scope in scope := body; Fun.protect ~finally:(fun () -> scope := outer) f in
   let outside at m =
     if standard m && not (given m) then
-      Diag.error at "import of %s: a module that is loaded while the program runs cannot have it yet; the program can give it functions in a module of its own (build(register=...))" m in
+      Diag.error at "import of %s: a module that is loaded while the program runs cannot have it yet; the program can give it functions in a module of its own (modules in [exports])" m in
+  (* `Items[str]()` of a generic class of the module is `Items()`: without its type parameters, which go below, the class takes no [str] *)
+  let generic = Hashtbl.create 4 in
+  let rec find (s : A.stmt) =
+    (match s.s with
+     | A.ClassDef c ->
+       if c.ctype_params <> [] || List.exists (fun (b : A.expr) -> match b.desc with
+           | A.Subscript (f, _) -> List.mem (last f) [ "Generic"; "Protocol" ] || Hashtbl.mem generic (last f) | _ -> false) c.bases then Hashtbl.replace generic c.cname ();
+       List.iter find c.cbody
+     | A.FunctionDef f -> List.iter find f.body
+     | _ -> ());
+    List.iter (List.iter find) (Ast_walk.blocks s) in
+  List.iter find m.body;
+  List.iter (fun (s : A.stmt) -> List.iter (Hashtbl.remove generic) (Hashtbl.fold (fun n () l -> n :: l) (Ast_walk.assigned_names [ s ]) [])) m.body;
+  let m = if Hashtbl.length generic = 0 then m else
+      { A.body = List.map (Ctxmgr.map_stmt (fun (e : A.expr) -> match e.desc with
+            | A.Subscript ({ desc = A.Name n; _ } as c, _) when Hashtbl.mem generic n -> c
+            | _ -> e)) m.body } in
   let bare (a : A.arg) = { a with A.annotation = None } in
   let arguments (a : A.arguments) =
     { a with posonlyargs = List.map bare a.posonlyargs; args = List.map bare a.args; vararg = Option.map bare a.vararg;

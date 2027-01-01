@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file dynamic_computed_names.cppm dynamic_computed_names.py
 25 4 class P:
-45 13 class Q(P):
+44 13 class Q(P):
 file dynamic_computed_names.impl.cpp dynamic_computed_names.py
 24 6 def __init__(self, x):
 28 7 self.x = x
@@ -26,21 +26,21 @@ f 93 107 19 call
 119 20 return getattr(o, n)(*a)
 f 111 125 19 call
 128 19 def call(o, n, *a):
-136 20 return getattr(o, n)(*a)
+137 20 return getattr(o, n)(*a)
 f 129 143 19 call
 146 21 def fib(n):
 151 22 return n if n < 2 else fib(n - 1) + fib(n - 2)
-f 147 160 21 fib
-163 0 
-170 5 kind = "p"
-175 23 p = P(3)
-177 24 show(p, ["x", "items", "kind", "none"])
-181 25 print(call(p, "twice", 2), call(p, "twice", "ab"), call(p, "wide", 1), call(Q(1), "twice", None))
-192 26 getattr(p, "ite" + "ms").append("s")
-199 27 print(p.items, fib(10))
-f 164 202 1 <module>
-206 0 
+f 147 161 21 fib
+164 0 
+171 5 kind = "p"
+176 23 p = P(3)
+178 24 show(p, ["x", "items", "kind", "none"])
+182 25 print(call(p, "twice", 2), call(p, "twice", "ab"), call(p, "wide", 1), call(Q(1), "twice", None))
+193 26 getattr(p, "ite" + "ms").append("s")
+200 27 print(p.items, fib(10))
+f 165 203 1 <module>
+207 0 
 g 263
 g 266
 g 269
-g 291
+g 290

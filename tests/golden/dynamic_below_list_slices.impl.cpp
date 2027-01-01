@@ -123,10 +123,9 @@ void snk_h_top()
                     (::snk::_dyn_slice::slice*) slice_10, (Any) tmp_10, (str) _str_1,
                     (::snk::_dyn_slice::slice*) slice_11, (Any) tmp_11, (Stack*) print_arg0_2,
                     (Any) print_arg1_2, (str) _str_2, (Any) tmp_12, (Any) tmp_13, (Any) tmp_14,
-                    (Any) tmp_15, (py::shadow::ErasedWide) held, (Any) bad_item_1,
-                    (str) print_arg0_3, (Any) value_2, (Any) held43, (Any) held43_2,
-                    (Any) _getitem_2, (Any) held43_3);
-    ::snk::_dyn_bases::snk_h_init();
+                    (Any) tmp_15, (py::shadow::ErasedWide) held, (str) print_arg0_3, (Any) value_2,
+                    (Any) held43, (Any) held43_2, (Any) _getitem_2, (Any) held43_3);
+    ::snk::_dyn_bases::snk_h_init();  SNK_CHECK(3);
     ::snk::_dyn_slice::snk_h_init();  SNK_CHECK(3);
 
     // L22: s = Stack([1, 2, 3, 4, 5])
@@ -264,7 +263,7 @@ void snk_h_top()
             SNK_DROP(tmp_9, value, value_1); SNK_CHECK_GC(33);
     {
         auto&& held = list<Any>{tmp_12, tmp_13, tmp_14, tmp_15};  SNK_KEEP(held);
-        for (Any bad_item_1 : held) {  SNK_KEEP(bad_item_1); SNK_GC();
+        for (Any bad_item_1 : held) {  SNK_GC_WITH(bad_item_1);
             dynamic_below_list_slices::bad = bad_item_1;  SNK_POLL(33);
             dynamic_below_list_slices::snk_h_set_bad = true;
             SNK_TRY {
@@ -376,12 +375,12 @@ const py::Descriptor Loud::descriptor{"Loud", &::snk::_dyn_bases::ListObject::de
         &Loud::gc_type, "__main__", py::type_id("__main__", "Loud"), py::Kind::Class, 0,
         py::object_offset_of<Loud>, 1, py::ancestors<::snk::_dyn_bases::ListObject>};
 
-void At::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void At::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(At, "At", "__main__");
+const py::GcType At::gc_type{sizeof(At), nullptr, nullptr, false, 0, &At::descriptor};
+const py::Descriptor At::descriptor{"At", nullptr, &At::gc_type, "__main__",
+        py::type_id("__main__", "At"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<At>};
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
@@ -429,7 +428,7 @@ static const py::dyn::Method snk_dyn_At_methods_[] = {
          return py::box(static_cast<At*>(o)->snk_u_ZuZuindex_Zu()); }},
 };
 static const py::dyn::ClassTable snk_dyn_At_{&At::descriptor, nullptr, 0, snk_dyn_At_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<At*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<At>())); }, "At", 0, nullptr, 0,
         &py::dyn::clone_object<At>};

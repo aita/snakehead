@@ -16,4 +16,4 @@ def make[T](f: Callable[[], T]) -> T: may raise RecursionError; may allocate
 def maybe[T](text: str, f: Callable[[str], T] | None) -> T | None: may raise ValueError, RecursionError; may allocate; escapes text
 def $init() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, OverflowError, IndexError, KeyError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, OverflowError, IndexError, KeyError, UnicodeEncodeError; may allocate
-cpp-interface e1021b9ab844864b056d53ce3ac6a226
+cpp-interface 390a8104a7b7191ecada2658f5a9f672

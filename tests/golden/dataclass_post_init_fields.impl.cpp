@@ -427,7 +427,7 @@ void snk_h_top()
                     (py::stack<ByMethod>) bymethod_obj, (py::stack<Derived>) derived_obj,
                     (py::stack<Plain>) plain_obj, (py::stack<Early>) early_obj, (str) print_arg1,
                     (Post*) print_arg2, (list<str>) comp, (py::shadow::ErasedWide) held,
-                    (Int) n_item_1, (list<str>) comp_2, (list<str>) comp_3, (list<str>) comp_4,
+                    (list<str>) comp_2, (list<str>) comp_3, (list<str>) comp_4,
                     (py::shadow::ErasedWide) held_2, (list<str>) comp_5, (Order*) order_2,
                     (Ranked*) ranked_1, (Ranked*) ranked_2, (list<Ranked*>) tmp_7,
                     (Ranked*) ranked_4);
@@ -470,7 +470,7 @@ void snk_h_top()
     py::print(comp, snk_u, post_5->eq_(post_6));  SNK_DROP(comp); SNK_CHECK_GC(119);
     {
         auto&& held = list<Int>{4, 7};  SNK_KEEP(held);
-        for (Int n_item_1 : held) {  SNK_KEEP(n_item_1); SNK_GC();
+        for (Int n_item_1 : held) {  SNK_GC_WITH(n_item_1);
             dataclass_post_init_fields::n = n_item_1;  SNK_POLL(120);
             dataclass_post_init_fields::snk_h_set_n = true;
             // L121: print(Branches(n), Branches(n).half)

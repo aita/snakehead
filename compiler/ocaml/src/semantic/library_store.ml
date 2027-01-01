@@ -94,8 +94,19 @@ let start ~files ~ordinary =
 
 (* -- the files' types (what they are made of and read by: Driver.Library_bytes) ----------------------------- *)
 
-(* What a module told: the entries of each of [tables], the attributes without an order (Dynamic.not_in_order), whether it has a := *)
-type told = { entries : (Obj.t * Obj.t) list list; unordered : (string * string list) list; walrus : bool }
+(* What a module told: its entries of the tables that Driver.Library_bytes names, the attributes without an order (Dynamic.not_in_order), whether it
+   has a := *)
+type place = string * Syntax.Ast.loc
+type entries = {
+  ignores : (string * Syntax.Diag.ignore_ list) list; own : (string * Syntax.Diag.settings) list; words : (string * Syntax.Options.word list) list;
+  shown_names : (string * string) list; constant_of : (string * (string * string)) list; of_methods : (place * Syntax.Ast.stmt list) list;
+  none_params : place list; of_def : (place * Syntax.Read_params.made) list; unhinted : place list; generated : place list;
+  passes_on : place list; source_names : ((string * string * int) * string) list; alone : string list;
+  attr_places : ((string * string * string) * Syntax.Ast.loc) list; attr_values : ((string * string * string) * Syntax.Ast.expr) list;
+  loops_made : (string * int * int) list; own_enums : ((string * string) * (string * string) list) list; flag_enums : (string * string) list; enum_values : ((string * string) * [ `Int | `Float | `Str ]) list; protocol_names : (string * string) list }
+let no_entries = { ignores = []; own = []; words = []; shown_names = []; constant_of = []; of_methods = []; none_params = []; of_def = []; unhinted = []; generated = [];
+                   passes_on = []; source_names = []; alone = []; attr_places = []; attr_values = []; loops_made = []; own_enums = []; flag_enums = []; enum_values = []; protocol_names = [] }
+type told = { entries : entries; unordered : (string * string list) list; walrus : bool }
 
 (* A module's file, with what the loader keeps of it (Front.kept) as ['k] and what is known of its bodies (Unchanged) as ['b]. [variants]: []
    for a module that is made with each program (one of an import cycle). [dir]: stdlib/ as it was named then *)

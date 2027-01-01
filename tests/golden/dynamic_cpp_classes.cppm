@@ -32,11 +32,14 @@ struct Money : Object {
     str cur{};
     Any dyn_attrs_{};
 
+    // (object.__format__: str(self), for an empty spec)
+    str format_(str);
+
     // L11: def __init__(self, cents, cur="EUR"):
     SNK_SMALL void init_(Any cents, str cur = "EUR");
 
     // L15: def __add__(self, other):
-    SNK_SMALL Money* operator+(Any other);
+    Any operator+(Any other);
 
     // L20: def __radd__(self, other):
     SNK_SMALL Money* snk_u_ZuZuradd_Zu(Any other);
@@ -130,7 +133,7 @@ struct Shape : Object {
     str describe();
 
     // L93: def area(self):
-    virtual Any area();
+    virtual Int area();
 
     // L96: def __repr__(self):
     SNK_SMALL str repr_();
@@ -144,7 +147,7 @@ struct Square : Shape {
     static const py::Descriptor descriptor;
 
     // L104: def area(self):
-    SNK_SMALL Any area() override;
+    SNK_SMALL Int area() override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -154,6 +157,30 @@ inline Any snk_u_Zudyncls_ShapeZd_sides{};
 inline Any snk_u_Zudyncls_ShapeZd_name{};
 inline Any snk_u_Zudyncls_SquareZd_sides{};
 inline Any snk_u_Zudyncls_SquareZd_name{};
+
+// L114: orted([b, a, Money(1)])
+struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
+    bool operator()(Money* snk_h_left, Money* snk_h_right);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L114: ax(a, b)
+struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
+    bool operator()(Money* snk_h_left, Money* snk_h_right);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L114: in([b, a])
+struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
+    bool operator()(Money* snk_h_left, Money* snk_h_right);
+
+    void trace_fields(py::Tracer&) const;
+};
 
 // L108: def money():
 void money();

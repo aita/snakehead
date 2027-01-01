@@ -146,16 +146,15 @@ void snk_h_top()
             SNK_ROOTS((py::stack<::snk::random::Random>) random_obj,
                     (py::stack<::snk::random::Random>) random_obj_1, (Any) tmp_1, (Any) tmp_2,
                     (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (py::shadow::ErasedWide) held,
-                    (Any) xs_item_1, (str) choice_2, (Any) snk_u, (str) item_1, (Any) snk_u_1,
-                    (Any) held23_2, (Any) held23_3, (Any) tmp_8, (Any) tmp_9,
-                    (py::shadow::ErasedWide) held_2, (Any) f_item_1, (Any) tmp_10, (Any) tmp_11,
-                    (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16,
-                    (Any) tmp_17, (py::shadow::ErasedWide) held_3, (Any) xs_item_2, (Any) xs_4,
-                    (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (Any) tmp_21, (Any) tmp_22,
-                    (Any) tmp_23, (Any) tmp_24, (list<str>) choices_1, (Any) tmp_25, (Any) tmp_26,
-                    (Any) tmp_27, (Any) tmp_28, (Any) tmp_29, (py::shadow::ErasedWide) held_4,
-                    (Any) xs_item_3, (Any) tmp_30, (Any) xs_5, (::snk::random::Random*) self_1,
-                    (list<Any>) own_6_sample_Random_1);
+                    (str) choice_2, (Any) snk_u, (str) item_1, (Any) snk_u_1, (Any) held23_2,
+                    (Any) held23_3, (Any) tmp_8, (Any) tmp_9, (py::shadow::ErasedWide) held_2,
+                    (Any) f_item_1, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13,
+                    (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17,
+                    (py::shadow::ErasedWide) held_3, (Any) xs_4, (Any) tmp_18, (Any) tmp_19,
+                    (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (Any) tmp_23, (Any) tmp_24,
+                    (list<str>) choices_1, (Any) tmp_25, (Any) tmp_26, (Any) tmp_27, (Any) tmp_28,
+                    (Any) tmp_29, (py::shadow::ErasedWide) held_4, (Any) xs_item_3, (Any) tmp_30,
+                    (Any) xs_5, (::snk::random::Random*) self_1, (list<Any>) own_6_sample_Random_1);
     ::snk::random::snk_h_init();  SNK_CHECK(0);
     ::snk::_dyn_random::snk_h_init();  SNK_CHECK(3);
 
@@ -180,7 +179,7 @@ void snk_h_top()
         auto&& held = list<Any>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, py::box(str("")),
                 py::box(py::bytes_literal<"ab">())};  SNK_KEEP(held); SNK_GC();
 
-        for (Any xs_item_1 : held) {  SNK_KEEP(xs_item_1); SNK_GC();
+        for (Any xs_item_1 : held) {  SNK_GC_WITH(xs_item_1);
             dynamic_random_choice::xs = xs_item_1;  SNK_POLL(14);
 
 
@@ -267,7 +266,7 @@ void snk_h_top()
             {
                 auto&& held_3 = list<Any>{tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16,
                         tmp_17};  SNK_KEEP(held_3);
-                for (Any xs_item_2 : held_3) {  SNK_KEEP(xs_item_2); SNK_GC();
+                for (Any xs_item_2 : held_3) {  SNK_GC_WITH(xs_item_2);
                     dynamic_random_choice::xs = xs_item_2;  SNK_POLL(43);
                     dynamic_random_choice::snk_h_set_xs = true;
                     // L44: show(f, xs)
@@ -470,12 +469,12 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Tens::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Tens::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Tens, "Tens", "__main__");
+const py::GcType Tens::gc_type{sizeof(Tens), nullptr, nullptr, false, 0, &Tens::descriptor};
+const py::Descriptor Tens::descriptor{"Tens", nullptr, &Tens::gc_type, "__main__",
+        py::type_id("__main__", "Tens"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Tens>};
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
@@ -490,8 +489,7 @@ static const py::dyn::Method snk_dyn_Tens_methods_[] = {
          return static_cast<Tens*>(o)->snk_u_ZuZugetitem_Zu(a[0]); }},
 };
 static const py::dyn::ClassTable snk_dyn_Tens_{&Tens::descriptor, nullptr, 0, snk_dyn_Tens_methods_,
-        2, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Tens*>(o)->dyn_attrs_; },
-        nullptr, 0,
+        2, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Tens>())); }, "Tens", 0, nullptr, 0,
         &py::dyn::clone_object<Tens>};

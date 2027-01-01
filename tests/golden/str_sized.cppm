@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module str_sized;
@@ -14,7 +15,7 @@ import snakehead;
 namespace snk::str_sized {
 
 namespace py = snakehead;
-using py::Int, py::list, py::str;
+using py::list, py::str;
 
 }  // namespace snk::str_sized
 
@@ -24,7 +25,7 @@ export namespace snk::str_sized {
 SNK_SMALL void show(list<str> xs);
 
 // L9: def one(s: str, t: str, n: int, k: int) -> None:
-void one(str s, str t, Int n, Int k);
+void one(str s, str t, std::int64_t n, std::int64_t k);
 
 // L28: def main() -> None:
 void main();

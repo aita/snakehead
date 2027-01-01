@@ -6,8 +6,9 @@
 // does not read like the Python.
 //
 // random for dynamic code: choice(), choices() and sample() of any value with a length and an item
-//         at each index
-// (compiler/ocaml/src/syntax/twins.ml), by the typed module's randrange() and random().
+//         at each index, and triangular(),
+// which may give back an argument as it got it (compiler/ocaml/src/syntax/twins.ml), by the typed
+//         module's randrange() and random().
 //
 // Adapted from CPython 3.14's Lib/random.py. Copyright (c) 2001 Python Software Foundation; All
 //         Rights Reserved.
@@ -49,11 +50,12 @@ Any choice(Any seq)
                 py::box(str("Cannot choose from an empty sequence"))), 20);
     }
     // L21: return seq[random.randrange(n)]
-    Int tmp_3 = py::dyn::to_int(n);  SNK_DROP(n); SNK_CHECK(21);
-    Int randrange_1 = ::snk::random::randrange(tmp_3, Optional<Int>{py::nothing}, 1);
+    Any tmp_3 = py::box(py::dyn::index_value(n));  SNK_DROP(n); SNK_CHECK(21);
+    Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_CHECK(21);
+    Int randrange_1 = ::snk::random::randrange(tmp_4, Optional<Int>{py::nothing}, 1);
             SNK_KEEP(randrange_1); SNK_CHECK(21);
-    Any tmp_4 = py::dyn::getitem(seq, py::box(randrange_1));  SNK_CHECK(21);
-    return tmp_4;
+    Any tmp_5 = py::dyn::getitem(seq, py::box(randrange_1));  SNK_CHECK(21);
+    return tmp_5;
 }
 
 // ../../stdlib/_dyn_random.py's top, which the initialisation runs.

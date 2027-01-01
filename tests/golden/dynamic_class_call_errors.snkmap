@@ -1,17 +1,17 @@
 snakehead-sourcemap 1
 file dynamic_class_call_errors.cppm dynamic_class_call_errors.py
 27 9 class A:
-40 14 class B(A):
-48 18 class C(B):
-60 24 class D(C):
-68 28 class E:
-77 32 class F(E):
-86 38 class G:
-106 44 class H(G):
-124 48 class I(H):
-132 52 class N(NamedTuple):
-155 57 class X(ValueError):
-168 63 class Y(X):
+39 14 class B(A):
+47 18 class C(B):
+59 24 class D(C):
+67 28 class E:
+75 32 class F(E):
+84 38 class G:
+103 44 class H(G):
+121 48 class I(H):
+129 52 class N(NamedTuple):
+152 57 class X(ValueError):
+165 63 class Y(X):
 file dynamic_class_call_errors.impl.cpp dynamic_class_call_errors.py
 27 10 def __init__(self, x, *, k=1):
 29 11 self.x = x
@@ -42,6 +42,6 @@ f 100 164 67 main
 182 78 main()
 f 168 183 1 <module>
 187 0 
-g 351
-g 382
-g 496
+g 348
+g 378
+g 491

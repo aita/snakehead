@@ -82,7 +82,7 @@ SNK_SMALL str by_eq(Color c)
 }
 
 // L28: def by_is(c: Color) -> int:
-SNK_SMALL Int by_is(Color c)
+SNK_SMALL std::int64_t by_is(Color c)
 {
     if (c == Color::RED) {
         return 1;
@@ -94,7 +94,7 @@ SNK_SMALL Int by_is(Color c)
 }
 
 // L37: def by_in(c: Color) -> int:
-SNK_SMALL Int by_in(Color c)
+SNK_SMALL std::int64_t by_in(Color c)
 {
     if (c == Color::RED || c == Color::GREEN) {
         return 1;
@@ -114,7 +114,7 @@ SNK_SMALL str level(Level v)
 }
 
 // L51: def lit(m: Literal["r", "w"]) -> int:
-SNK_SMALL Int lit(str m)
+SNK_SMALL std::int64_t lit(str m)
 {
     if (m == "r") {
         return 1;
@@ -124,7 +124,7 @@ SNK_SMALL Int lit(str m)
 }
 
 // L58: def flag(b: bool) -> int:
-SNK_SMALL Int flag(bool b)
+SNK_SMALL std::int64_t flag(bool b)
 {
     if (b) {
         return 1;
@@ -134,7 +134,7 @@ SNK_SMALL Int flag(bool b)
 }
 
 // L65: def truth(b: bool) -> int:
-SNK_SMALL Int truth(bool b)
+SNK_SMALL std::int64_t truth(bool b)
 {
     if (b) {
         return 1;
@@ -176,7 +176,7 @@ SNK_SMALL str objs(std::variant<A*, B*> v)
 }
 
 // L103: def nested(c: Color, b: bool) -> int:
-SNK_SMALL Int nested(Color c, bool b)
+SNK_SMALL std::int64_t nested(Color c, bool b)
 {
     if (b) {
         if (c == Color::RED) {
@@ -215,9 +215,9 @@ void never(str what)
 }
 
 // L129: def with_never(c: Color) -> int:
-SNK_SMALL Int with_never(Color c)
+SNK_SMALL std::int64_t with_never(Color c)
 {
-    SNK_DEF("with_never", 129, Int);
+    SNK_DEF("with_never", 129, std::int64_t);
 
     if (c == Color::RED) {
         return 1;
@@ -232,7 +232,7 @@ SNK_SMALL Int with_never(Color c)
 }
 
 // L140: def with_own_never(v: int | str) -> int:
-SNK_SMALL Int with_own_never(std::variant<Int, str> v)
+SNK_SMALL std::int64_t with_own_never(std::variant<Int, str> v)
 {
     if (v.index() == 0) {
         return 1;
@@ -343,16 +343,15 @@ void snk_h_top()
     py::stack<A> a_obj;
     py::stack<B> b_obj;
             SNK_ROOTS((py::stack<Box>) box_obj, (py::stack<Box>) box_obj_1, (py::stack<A>) a_obj,
-                    (py::stack<B>) b_obj, (py::shadow::ErasedWide) held, (Color) c_item_1,
-                    (Color) c_9, (str) snk_u_7, (str) snk_u_8, (list<str>) comp,
-                    (py::shadow::ErasedWide) held_2, (Color) c, (Int) generic_1, (str) generic_2,
-                    (Int) generic_3, (str) shared_1, (str) loop_1, (str) loop_2, (str) loop_3,
-                    (Int) tried_1, (Int) tried_2);
+                    (py::stack<B>) b_obj, (py::shadow::ErasedWide) held, (Color) c_9, (str) snk_u_7,
+                    (str) snk_u_8, (list<str>) comp, (py::shadow::ErasedWide) held_2, (Color) c,
+                    (Int) generic_1, (str) generic_2, (Int) generic_3, (str) shared_1, (str) loop_1,
+                    (str) loop_2, (str) loop_3, (Int) tried_1, (Int) tried_2);
 
     {
         auto&& held = enum_members_(Color{});  SNK_KEEP(held); SNK_GC();
 
-        for (Color c_item_1 : held) {  SNK_KEEP(c_item_1); SNK_GC();
+        for (Color c_item_1 : held) {  SNK_GC_WITH(c_item_1);
             if_covers_every_value::c = c_item_1;  SNK_POLL(238);
 
 
@@ -362,17 +361,17 @@ void snk_h_top()
             Color c_1 = if_covers_every_value::c;
             str snk_u = if_covers_every_value::by_eq(c_1);
             Color c_2 = if_covers_every_value::c;
-            Int snk_u_1 = if_covers_every_value::by_is(c_2);
+            std::int64_t snk_u_1 = if_covers_every_value::by_is(c_2);
             Color c_3 = if_covers_every_value::c;
-            Int snk_u_2 = if_covers_every_value::by_in(c_3);
+            std::int64_t snk_u_2 = if_covers_every_value::by_in(c_3);
             Color c_4 = if_covers_every_value::c;
-            Int snk_u_3 = if_covers_every_value::nested(c_4, true);
+            std::int64_t snk_u_3 = if_covers_every_value::nested(c_4, true);
             Color c_5 = if_covers_every_value::c;
-            Int snk_u_4 = if_covers_every_value::nested(c_5, false);
+            std::int64_t snk_u_4 = if_covers_every_value::nested(c_5, false);
             Color c_6 = if_covers_every_value::c;
             str snk_u_5 = if_covers_every_value::assigned(c_6);
             Color c_7 = if_covers_every_value::c;
-            Int with_never_1 = if_covers_every_value::with_never(c_7);  SNK_CHECK(239);
+            std::int64_t with_never_1 = if_covers_every_value::with_never(c_7);  SNK_CHECK(239);
             py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, with_never_1);
                     SNK_CHECK(239);
             // L240: print(Box(c).n, Box(c).of_field())

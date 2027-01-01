@@ -299,7 +299,7 @@ inline constexpr py::TypeTable Ended2_table_{reflect_pool_, Ended2_members_, End
 inline Any snk_u_Zudyncls_CodedZd_code{};
 
 // L20: def mark(e, name, v):
-SNK_SMALL Any mark(Any e, Any name, Any v);
+SNK_SMALL Any mark(Any e, str name, Any v);
 
 // L25: def main():
 void main();

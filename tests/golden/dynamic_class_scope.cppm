@@ -27,9 +27,8 @@ export namespace snk::dynamic_class_scope {
 struct C : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L18: class E(Enum):
@@ -52,13 +51,15 @@ inline Any snk_u_Zudyncls_CZd_q{};
 inline Any snk_u_Zudyncls_CZd_p{};
 inline Any snk_u_Zudyncls_EZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_EZd_ZuZumembers_Zu{};
-inline str x{};
-inline E* snk_u_Zudyncls_EZd_A{};
+inline Any snk_u_Zudyncls_EZd_Zuraw_{};
+inline bool snk_h_set_Zudyncls_EZd_Zuraw_{};
+inline Any snk_u_Zudyncls_EZd_A{};
 inline bool snk_h_set_Zudyncls_EZd_A{};
-inline E* snk_u_Zudyncls_EZd_B{};
+inline Any snk_u_Zudyncls_EZd_B{};
 inline bool snk_h_set_Zudyncls_EZd_B{};
-inline E* snk_u_Zudyncls_EZd_D{};
+inline Any snk_u_Zudyncls_EZd_D{};
 inline bool snk_h_set_Zudyncls_EZd_D{};
+inline str x{};
 
 // L12: lambda:
 struct lambda_closure_0 {
@@ -106,10 +107,11 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_u_Zudyncls_CZd_q);
     py::trace(tracer, snk_u_Zudyncls_CZd_p);
     py::trace(tracer, snk_u_Zudyncls_EZd_ZuZumembers_Zu);
-    py::trace(tracer, x);
+    py::trace(tracer, snk_u_Zudyncls_EZd_Zuraw_);
     py::trace(tracer, snk_u_Zudyncls_EZd_A);
     py::trace(tracer, snk_u_Zudyncls_EZd_B);
     py::trace(tracer, snk_u_Zudyncls_EZd_D);
+    py::trace(tracer, x);
 }
 
 // dynamic_class_scope.py's top, which the initialisation runs.

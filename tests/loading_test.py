@@ -54,7 +54,7 @@ ACROSS = ("function", "keywords", "views", "kinds", "errors", "types", "deep", "
 STANDARD = ("shared", "many", "text", "data", "files", "tools", "calls", "raises", "held", "refused", "library")
 DERIVE = ("shapes", "plugins", "errors", "more", "std", "star", "refused", "data", "data_refused", "level", "base", "line", "line_refused")
 PLUGINS = ("hello.py", "maths.py", "pack", "fails.py", "needs.py", "shapes.py", "optionals.py", "one.py", "two.py", "both.py", "calls.py", "stepping.py", "held.py",
-           "early.py", "early2.py", "early_late.py", "reads_early.py", "reads_import_plug.py", "reads_called_plug.py", "reads_inside_plug.py", "own_names_plugin.py", "sets.py", "keeps.py", *(f"std_{n}.py" for n in STANDARD), *(f"across_{n}.py" for n in ACROSS), *(f"derive_{n}.py" for n in DERIVE), "given_iterables.py", "given_tables.py", "given_functions.py", "given_wrong.py", "open_bare.py", "open_hinted.py", "strict_plug.py")
+           "early.py", "early2.py", "early_late.py", "reads_early.py", "reads_import_plug.py", "reads_called_plug.py", "reads_inside_plug.py", "own_names_plugin.py", "sets.py", "keeps.py", "named.py", "named_late.py", *(f"std_{n}.py" for n in STANDARD), *(f"across_{n}.py" for n in ACROSS), *(f"derive_{n}.py" for n in DERIVE), "given_iterables.py", "given_tables.py", "given_functions.py", "given_wrong.py", "open_bare.py", "open_hinted.py", "strict_plug.py")
 
 DERIVES = "derives from one of a module imported while the program runs, which a module compiled to C++ cannot do yet"
 # With --native: the plugins that are loaded as bytecode all the same, and what the compiler says of them
@@ -305,7 +305,7 @@ LIED: list[tuple[str, str, list[str]]] = [
 ]
 # (a module that is refused when it is loaded, what the ImportError says)
 NOT_LOADED = {
-    "aside": ("import other\n", "ImportError the program has the module 'other' but does not export it: name it in snakehead.build's register="),
+    "aside": ("import other\n", "ImportError the program has the module 'other' but does not export it: name it in modules in [exports] of snakehead.toml"),
     "nameless": ("from api import nothing\n", "ImportError cannot import name 'nothing' from 'api' (unknown location)"),
 }
 # a program that loads a module and calls its functions with a few values
@@ -375,17 +375,18 @@ class Suite:
         self.slow = False   # (a collection at every safe point)
         self.programs: dict[str, list[str]] = {}
         self.native = False   # (the modules are compiled to C++ too: --native)
-        self.refuses = False   # (the programs are built with load_native=False)
+        self.refuses = False   # (the programs are built with native = false in [load])
 
     def program(self, directory: Path, name: str, project: str = "") -> list[str]:
         """The command that runs the program `name` of a directory: on the VM, or compiled to C++."""
         if name not in self.programs:
             options = ["--project", project] if project else []
-            if self.refuses:   # (the project's file with load_native=False)
-                own = directory / (project or "snakehead.build")
+            if self.refuses:   # (the project's file with native = false in [load])
+                own = directory / (project or "snakehead.toml")
                 made = self.out / "projects" / name / own.name
                 made.parent.mkdir(parents=True, exist_ok=True)
-                made.write_text(re.sub(r"(?m)^build\(", "build(load_native=False, ", own.read_text(encoding="utf-8")), encoding="utf-8")
+                text = own.read_text(encoding="utf-8")
+                made.write_text(text.replace("[load]", "[load]\nnative = false") if "[load]" in text else text + "\n[load]\nnative = false\n", encoding="utf-8")
                 options = ["--project", str(made)]
             if self.compiled is None:
                 image = self.out / f"{name}.shbc"
@@ -402,7 +403,7 @@ class Suite:
 
     def made_files(self) -> None:
         """What the compiler makes for the VM in a program: the same as runtime/vm's scripts make for shvm."""
-        program = Path(self.program(HERE, "derive_app", "derive.build")[0])
+        program = Path(self.program(HERE, "derive_app", "derive.toml")[0])
         scripts = self.out / "scripts"
         scripts.mkdir()
         for script in system.write(scripts):
@@ -465,7 +466,7 @@ class Suite:
         # calls and exceptions through both, with their tracebacks (without the files' directories, and the marks under a line)
         def plain(text: str) -> str:
             return re.sub(r"(?m)^ +[~^]+\n", "", re.sub(r'File "[^"]*?([^"/\\]+)"', r'File "\1"', text))
-        through = self.program(HERE, "through", "sides.build")
+        through = self.program(HERE, "through", "sides.toml")
         for what in ("through", "cause", "own") if self.stress or self.sanitized else ("depths", "through", "cause", "own"):   # (depths: each level collects, or has a sanitizer's frames, for which the C stack is short)
             w = subprocess.run([sys.executable, "-B", "through.py", "plugins", what], cwd=HERE, capture_output=True, text=True, encoding="utf-8", timeout=60)
             g = subprocess.run([*through, str(images), what], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=1800)
@@ -473,15 +474,15 @@ class Suite:
                 self.fail(f"through.py {what}", f"CPython ({w.returncode}):\n{w.stdout}{plain(w.stderr)}\nhere ({g.returncode}):\n{g.stdout}{g.stderr}")
         # functions of a module that typed code of the program calls
         # and containers that go to the program while an operation on them is under way
-        for name, project in (("callbacks", "typed.build"), ("holding", "sides.build")):
+        for name, project in (("callbacks", "typed.toml"), ("holding", "sides.toml")):
             w = subprocess.run([sys.executable, "-B", f"{name}.py", "plugins"], cwd=HERE, capture_output=True, text=True, encoding="utf-8", timeout=60)
             g = subprocess.run([*self.program(HERE, name, project), str(images)], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=1800)
             if (w.returncode, w.stdout) != (g.returncode, g.stdout):
                 self.fail(f"{name}.py", f"CPython ({w.returncode}):\n{w.stdout}{w.stderr}\nhere ({g.returncode}):\n{g.stdout}{g.stderr}")
         # what each side takes for granted of the other; and modules that are loaded, or that import one of the program's, before
         # the program has run that itself
-        for name, project, args in [("early_app", "early.build", []), ("reads_app", "reads.build", []), *((f"reads_{n}_app", f"reads_{n}.build", []) for n in ("import", "called", "inside")), ("own_names_app", "own_names.build", []), ("sets_app", "sets.build", []), ("keeps_app", "keeps.build", []), ("std_app", "std.build", []), ("derive_app", "derive.build", []), *(("across_app", "across.build", [n]) for n in ACROSS), *(("given_app", "given.build", [n]) for n in ("iterables", "tables", "functions")),
-                                    ("open_all_app", "open_all.build", ["open_bare", "open_hinted"])]:
+        for name, project, args in [("early_app", "early.toml", []), ("reads_app", "reads.toml", []), *((f"reads_{n}_app", f"reads_{n}.toml", []) for n in ("import", "called", "inside")), ("own_names_app", "own_names.toml", []), ("sets_app", "sets.toml", []), ("keeps_app", "keeps.toml", []), ("named_app", "named.toml", []), ("std_app", "std.toml", []), ("derive_app", "derive.toml", []), *(("across_app", "across.toml", [n]) for n in ACROSS), *(("given_app", "given.toml", [n]) for n in ("iterables", "tables", "functions")),
+                                    ("open_all_app", "open_all.toml", ["open_bare", "open_hinted"])]:
             if self.wraps and name == "std_app":   # (it imports decimal, which needs ints of any size)
                 continue
             w = subprocess.run([sys.executable, "-B", f"{name}.py", "plugins", *args], cwd=HERE, capture_output=True, text=True, encoding="utf-8", timeout=60)
@@ -489,32 +490,32 @@ class Suite:
             if (w.returncode, w.stdout) != (g.returncode, g.stdout) or w.returncode != 0:
                 self.fail(" ".join([f"{name}.py", *args]), f"CPython ({w.returncode}):\n{w.stdout}{w.stderr}\nhere ({g.returncode}):\n{g.stdout}{g.stderr}")
         if self.compiled is None:   # (dynamic code in C++ has no form for an iterator of typed code's)
-            g = subprocess.run([*self.program(HERE, "steps", "steps.build"), str(images)], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=1800)
+            g = subprocess.run([*self.program(HERE, "steps", "steps.toml"), str(images)], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=1800)
             if (g.returncode, g.stdout) != (0, STEPS):
                 self.fail("steps.py", f"wanted:\n{STEPS}\nhere ({g.returncode}):\n{g.stdout}{g.stderr}")
-        g = subprocess.run([*self.program(HERE, "given_app", "given.build"), str(images), "wrong"], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=1800)
+        g = subprocess.run([*self.program(HERE, "given_app", "given.toml"), str(images), "wrong"], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=1800)
         if (g.returncode, g.stdout) != (0, GIVEN_WRONG):
             self.fail("given_app.py wrong", f"wanted:\n{GIVEN_WRONG}\nhere ({g.returncode}):\n{g.stdout}{g.stderr}")
         # the program's containers keep their types, a hint or none
-        g = subprocess.run([*self.program(HERE, "strict_app", "strict.build"), str(images)], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=600)
+        g = subprocess.run([*self.program(HERE, "strict_app", "strict.toml"), str(images)], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=600)
         if (g.returncode, g.stdout) != (0, STRICT):
             self.fail("strict_app.py", f"wanted:\n{STRICT}\nhere ({g.returncode}):\n{g.stdout}{g.stderr}")
         # a class of a module that derives from the program's: what it cannot have
         for name, refused in (*(() if self.wraps else (("derive_refused", DERIVE_REFUSED),)), ("derive_data_refused", DATA_REFUSED), ("derive_line_refused", LINE_REFUSED)):
-            g = subprocess.run([*self.program(HERE, "derive_app", "derive.build"), str(images), name], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=600)
+            g = subprocess.run([*self.program(HERE, "derive_app", "derive.toml"), str(images), name], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=600)
             for says in refused:
                 self.expect(name, g.stdout + g.stderr, says)
         # an import of every name that would give a built-in another value
         (self.out / "star_taken.py").write_text("from os import *\n\n\ndef main():\n    print(open)\n", encoding="utf-8")
         self.module(self.out / "star_taken.py", images / "star_taken.shbc")
-        g = subprocess.run([*self.program(HERE, "derive_app", "derive.build"), str(images), "star_taken"], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=600)
+        g = subprocess.run([*self.program(HERE, "derive_app", "derive.toml"), str(images), "star_taken"], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=600)
         self.expect("star_taken", g.stdout + g.stderr, "ImportError: from os import *: it gives 'open' another value, a built-in or a name that this module has bound before")
-        # the standard modules that the program refuses (std.build), and those that it would have to import itself
-        for name, says in [("std_refused", "ImportError the program does not let the modules that it loads import 'xml' (refuse= in its snakehead.build)"),
+        # the standard modules that the program refuses (std.toml), and those that it would have to import itself
+        for name, says in [("std_refused", "ImportError the program does not let the modules that it loads import 'xml' (refuse in [load] of its snakehead.toml)"),
                            ("std_library", "ModuleNotFoundError No module named 'bz2' (it needs a C library: a program that imports it itself gives it to the modules that it loads)")]:
             if self.wraps:
                 break
-            g = subprocess.run([*self.program(HERE, "std_app", "std.build"), str(images), name], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=600)
+            g = subprocess.run([*self.program(HERE, "std_app", "std.toml"), str(images), name], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=600)
             self.expect(name, g.stdout, says)
         # what CPython has no word for: a source without its image, and what the file's name is
         shutil.copy(HERE / "plugins" / "maths.py", images / "only_source.py")
@@ -532,14 +533,14 @@ class Suite:
         d = self.out / "caller"
         d.mkdir()
         shutil.copy(HERE / "api.py", d)
-        shutil.copy(HERE / "snakehead.build", d)
+        shutil.copy(HERE / "snakehead.toml", d)
         (d / "other.py").write_text('WHAT = "x"\n', encoding="utf-8")
         (d / "caller.py").write_text(CALLER, encoding="utf-8")
         self.program(d, "caller")
         for what, (source, options, says) in NOT_BUILT.items():
             (d / f"{what}.py").write_text(source, encoding="utf-8")
-            (d / f"{what}.build").write_text("", encoding="utf-8")
-            r = subprocess.run([str(self.snakehead), "build", "--project", f"{what}.build", *options, f"{what}.py", "--build-dir", str(d / "none")], cwd=d, capture_output=True, text=True, timeout=120)
+            (d / f"{what}.toml").write_text("", encoding="utf-8")
+            r = subprocess.run([str(self.snakehead), "build", "--project", f"{what}.toml", *options, f"{what}.py", "--build-dir", str(d / "none")], cwd=d, capture_output=True, text=True, timeout=120)
             self.expect(what, r.stderr, says)
 
     def run(self, directory: Path, name: str, functions: str, timeout: float = 60, limit: int = 0) -> subprocess.CompletedProcess[bytes]:
@@ -673,7 +674,7 @@ class Suite:
             self.expect("another source", self.call(d / place, "loud", "f"), "were made of different sources, so that it matters which of them is used: build both again, or remove one")
         shutil.copy(d / "bytecode.shbc", d / "loud.shbc")
         # other options than the program's; and a program that refuses such modules
-        for own in (["--no-debug"], ["--release", "--no-debug"]):   # (these change nothing that the two must agree on)
+        for own in (["--debug=none"], ["--release", "--debug=none"]):   # (these change nothing that the two must agree on)
             r = subprocess.run([str(self.snakehead), "build", "--lib", *[o for o in options if o != "--release"], *own, str(d / "loud.py"), "--build-dir", str(d / "build")], capture_output=True, text=True, timeout=600)
             if r.stdout.strip() != f"{d}/libloud.so":
                 self.fail(" ".join(own), r.stdout + r.stderr)
@@ -682,7 +683,7 @@ class Suite:
         if self.compiled is not None:
             self.refuses = True
             self.programs.pop("caller")
-            self.expect("load_native=False", self.call(d, "loud", "f"), f"ModuleNotFoundError No module named 'loud' ({d}/libloud.so is there, but this program loads no modules compiled to C++: load_native=False in its snakehead.build, or a build that has none")
+            self.expect("native = false in [load]", self.call(d, "loud", "f"), f"ModuleNotFoundError No module named 'loud' ({d}/libloud.so is there, but this program loads no modules compiled to C++: native = false in [load] in its snakehead.toml, or a build that has none")
             self.refuses = False
             self.programs.pop("caller")
         for wrong, says in ((["--static-cxx"], "need the C++ standard library that the program shares with them: not with --static-cxx"), (["--cxx-modules"], "are not built as C++ modules")):
@@ -702,9 +703,9 @@ class Suite:
         got = subprocess.run([*self.program(self.out / "caller", "caller"), ".", "loud", "f"], cwd=d / "relative", capture_output=True, text=True, env=self.env, timeout=60)
         self.expect("relative", got.stdout + got.stderr, "it ran\ncalled")
         (d / "plain.py").write_text("print(1)\n", encoding="utf-8")
-        (d / "plain.build").write_text("build(load_native=True)\n", encoding="utf-8")
-        r = subprocess.run([str(self.snakehead), "build", "--project", "plain.build", "plain.py", "--build-dir", "build"], cwd=d, capture_output=True, text=True, timeout=120)
-        self.expect("plain", r.stderr, "load_native=True in snakehead.build is of a program that loads modules")
+        (d / "plain.toml").write_text('[load]\nnative = true\n', encoding="utf-8")
+        r = subprocess.run([str(self.snakehead), "build", "--project", "plain.toml", "plain.py", "--build-dir", "build"], cwd=d, capture_output=True, text=True, timeout=120)
+        self.expect("plain", r.stderr, "native = true in [load] of snakehead.toml is of a program that loads modules")
 
     # -- the corpus ------------------------------------------------------------------------------
 

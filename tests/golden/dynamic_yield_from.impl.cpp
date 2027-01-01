@@ -1032,7 +1032,7 @@ Any use(Any g, tuple_of<Any> _dyn_vs)
     Any out_ = py::dyn::unbound();
     out_ = py::box(list<Any>::to_fill());  SNK_GC_WITH(g, _dyn_vs, vs, out_);
             SNK_ROOTS(g, _dyn_vs, vs, out_, (Any) tmp_1, (Any) v, (py::dyn::Loop) loop_1,
-                    (Any) tmp_3, (Any) value_1, (Any) tmp_6, (Any) tmp_7, (str) tmp_8);
+                    (Any) tmp_3, (Any) tmp_6, (Any) tmp_7, (str) tmp_8);
     SNK_TRY {
         // L32: out.append(next(g))
         Any tmp_1 = py::dyn::method_there(site_append_1, out_);  SNK_KEEP(tmp_1); SNK_CHECK(32);
@@ -1045,18 +1045,17 @@ Any use(Any g, tuple_of<Any> _dyn_vs)
         while (loop_1.next(v)) {  SNK_KEEP(v); SNK_GC_POLL(33);
             // L34: out.append(g.throw(v) if isinstance(v, BaseException) else g.send(v))
             Any tmp_3 = py::dyn::method_there(site_append_3, out_);  SNK_KEEP(tmp_3); SNK_CHECK(34);
-            Any value_1;  SNK_KEEP(value_1);
+            Any value_1;
             if (py::any_is_object<BaseException>(v)) {
                 Any tmp_4 = py::dyn::is_exactly_plainly<It2>(g) ? py::dyn::as_a<It2>(g)->throw_(v)
                         : py::dyn::callmethod(site_throw_1, g, {v});  SNK_KEEP(v); SNK_CHECK(34);
-                value_1 = tmp_4;  SNK_KEEP(value_1);
+                value_1 = tmp_4;
             } else {
                 Any tmp_5 = py::dyn::is_exactly_plainly<It2>(g) ? py::dyn::as_a<It2>(g)->send(v)
                         : py::dyn::callmethod(site_send_1, g, {v});  SNK_KEEP(v); SNK_CHECK(34);
-                value_1 = tmp_5;  SNK_KEEP(value_1);
+                value_1 = tmp_5;
             }
-            py::dyn::callmethod(site_append_4, tmp_3, {value_1});
-                    SNK_DROP(tmp_3, value_1); SNK_CHECK(34);
+            py::dyn::callmethod(site_append_4, tmp_3, {value_1});  SNK_DROP(tmp_3); SNK_CHECK(34);
         }
                 SNK_DROP(loop_1, v); SNK_CHECK_GC(33);
     } SNK_EXCEPT(BaseException, e) {
@@ -1346,7 +1345,6 @@ void snk_h_start()
 void It::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(It, "It", "__main__");
@@ -1525,8 +1523,7 @@ static const py::dyn::Method snk_dyn_It_methods_[] = {
          return py::dyn::from_iterator(static_cast<It*>(o)->_snk_iterate()); }},
 };
 static const py::dyn::ClassTable snk_dyn_It_{&It::descriptor, snk_dyn_It_fields_, 1,
-        snk_dyn_It_methods_, 4, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<It*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_It_methods_, 4, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<It>()))); },
         "It.__init__", 0, nullptr, 0, &py::dyn::clone_object<It>};

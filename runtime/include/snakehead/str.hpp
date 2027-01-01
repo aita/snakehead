@@ -125,7 +125,7 @@ struct str_each;
 
 class str {
 public:
-    inline str() : o_(nullptr) {}
+    inline constexpr str() : o_(nullptr) {}
     // Assigned only as a variable, never as a temporary: a container gives an element as a
     // value, and xs[i] = v on it would store nothing (set() stores; SPEC.md 5.3 T7).
     str(const str&) = default;
@@ -360,7 +360,7 @@ public:
 
     // Its heap object (null: the empty str), and a str of one: how snakehead::Any holds a str.
     inline StrObject* object() const { return o_; }
-    static inline str of_object(StrObject* o)
+    static inline constexpr str of_object(StrObject* o)
     {
         str s;
         s.o_ = o;

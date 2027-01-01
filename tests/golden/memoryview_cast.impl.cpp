@@ -45,19 +45,19 @@ void error(str what, fn<Any()> f)
 }
 
 // L14: def store(v: memoryview, i: int, x: int) -> int:
-SNK_SMALL Int store(::snk::snakehead_memoryview::memoryview* v, Int i, Int x)
+SNK_SMALL std::int64_t store(::snk::snakehead_memoryview::memoryview* v, Int i, Int x)
 {
-    SNK_DEF("store", 14, Int);  SNK_ROOTS(v);
+    SNK_DEF("store", 14, std::int64_t);
 
     v->_put(i, x);  SNK_CHECK(15);
     return 0;
 }
 
 // L19: def put(v: memoryview, x: bytes | memoryview) -> int:
-SNK_SMALL Int put(::snk::snakehead_memoryview::memoryview* v,
+SNK_SMALL std::int64_t put(::snk::snakehead_memoryview::memoryview* v,
         std::variant<bytes, ::snk::snakehead_memoryview::memoryview*> x)
 {
-    SNK_DEF("put", 19, Int);  SNK_ROOTS(v, x);
+    SNK_DEF("put", 19, std::int64_t);  SNK_ROOTS(v, x);
 
     v->_put_part(Optional<Int>{py::nothing}, Optional<Int>{py::some, 1},
             std::visit([](const auto& x) {
@@ -87,8 +87,8 @@ void kinds(::snk::snakehead_memoryview::memoryview* v)
     py::Cell<::snk::snakehead_memoryview::memoryview*>* c =
             py::make<py::Cell<::snk::snakehead_memoryview::memoryview*>>();
             SNK_ROOTS(v, (py::stack<py::fn_object<fn<Any()>, lambda_closure_0>>) lambda_frame, code,
-                    i, c, (py::shadow::ErasedWide) held, (str) code_item_1, (str) format_1,
-                    (Int) itemsize_1, (Int) _len_1, (Int) nbytes_1, (tuple_of<Int>) shape_1,
+                    i, c, (py::shadow::ErasedWide) held, (str) format_1, (Int) itemsize_1,
+                    (Int) _len_1, (Int) nbytes_1, (tuple_of<Int>) shape_1,
                     (tuple_of<Int>) strides_1, (list<Int>) tolist_1, (Int) _item_1, (Int) _item_2,
                     (list<Int>) comp, (Int) elt,
                     (::snk::snakehead_memoryview::memoryview_ZuZuiter_Zu*) memoryview_iter_1,
@@ -99,8 +99,8 @@ void kinds(::snk::snakehead_memoryview::memoryview* v)
                     (Int) sum_of_comp, (Int) elt_3,
                     (::snk::snakehead_memoryview::memoryview_ZuZuiter_Zu*) memoryview_iter_2,
                     (::snk::snakehead_memoryview::memoryview*) cast_2, (Int) _len_2, (Int) _len_3,
-                    (py::shadow::ErasedWide) held_2, (Int) i_value, (py::shadow::ErasedWide) held_3,
-                    (str) code_item_2, (Int) itemsize_2, (Int) _len_4,
+                    (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3,
+                    (Int) itemsize_2, (Int) _len_4,
                     (::snk::snakehead_memoryview::memoryview*) cast_4);
     {
         auto&& held = [] {
@@ -117,7 +117,7 @@ void kinds(::snk::snakehead_memoryview::memoryview* v)
             };
             return py::of_rows<list<str>>(snk_rows_);
         }();  SNK_KEEP(held);
-        for (str code_item_1 : held) {  SNK_KEEP(code_item_1); SNK_GC();
+        for (str code_item_1 : held) {  SNK_GC_WITH(code_item_1);
             code = code_item_1;  SNK_KEEP(code); SNK_POLL(25);
             // L26: c = v.cast(code)
             ::snk::snakehead_memoryview::memoryview* cast_1 = v->cast(code);  SNK_CHECK(26);
@@ -197,7 +197,7 @@ void kinds(::snk::snakehead_memoryview::memoryview* v)
                         []() noexcept { static constexpr py::bigint::Constant<3> k{
                         &py::bigint::Big::gc_type, 3, -3, {0u, 0u, 1024u}};
                         return py::bigint::constant_int(k); }())};  SNK_KEEP(held_2);
-                for (Int i_value : held_2) {  SNK_KEEP(i_value); SNK_GC_POLL(29);
+                for (Int i_value : held_2) {  SNK_GC_WITH(i_value); SNK_POLL(29);
                     i->value = py::stored<Int>(i, i_value);  SNK_KEEP(lambda_frame);
                     memoryview_cast::error("item",
                             py::in_frame(lambda_frame.make(lambda_closure_0{c, i})));
@@ -209,7 +209,7 @@ void kinds(::snk::snakehead_memoryview::memoryview* v)
             SNK_DROP(i);
     {
         auto&& held_3 = list<str>{"l", "L", "n", "N"};  SNK_KEEP(held_3);
-        for (str code_item_2 : held_3) {  SNK_KEEP(code_item_2); SNK_GC();
+        for (str code_item_2 : held_3) {  SNK_GC_WITH(code_item_2);
             code = code_item_2;  SNK_KEEP(code); SNK_POLL(31);
             // L32: c = v.cast(code)
             ::snk::snakehead_memoryview::memoryview* cast_3 = v->cast(code);  SNK_CHECK(32);
@@ -447,7 +447,7 @@ void errors(::snk::snakehead_memoryview::memoryview* v)
                     (py::stack<py::fn_object<fn<Any()>, lambda_closure_5>>) lambda_frame_2,
                     (py::stack<py::fn_object<fn<Any()>, lambda_closure_6>>) lambda_frame_3,
                     (::snk::snakehead_memoryview::memoryview*) c, (py::Cell<str>*) code,
-                    (py::shadow::ErasedWide) held, (str) code_value);
+                    (py::shadow::ErasedWide) held);
     ::snk::snakehead_memoryview::memoryview* c = v->cast("I");
             SNK_KEEP(c); SNK_CHECK(47); SNK_KEEP(lambda_frame);
     memoryview_cast::error("two", py::in_frame(lambda_frame.make(lambda_closure_3{c})));
@@ -471,7 +471,7 @@ void errors(::snk::snakehead_memoryview::memoryview* v)
             };
             return py::of_rows<list<str>>(snk_rows_);
         }();  SNK_KEEP(held);
-        for (str code_value : held) {  SNK_KEEP(code_value); SNK_GC_POLL(51);
+        for (str code_value : held) {  SNK_GC_WITH(code_value); SNK_POLL(51);
             code->value = py::stored<str>(code, code_value);
             // L52: error(repr(code), lambda: v.cast(code))
             str what = py::repr(code->value);  SNK_KEEP(lambda_frame_3);
@@ -486,9 +486,8 @@ Any lambda_closure_7::operator()()
     SNK_DEF("<lambda>", 64, Any);
 
     // L64: store(c, 0, low - 1)
-    Int store_1 = memoryview_cast::store(c->value, 0, low->value - 1);
-            SNK_CHECK(64); SNK_GC_WITH(store_1);
-    return py::box(store_1);
+    std::int64_t store_1 = memoryview_cast::store(c->value, 0, low->value - 1);  SNK_CHECK_GC(64);
+    return py::box(Int(store_1));
 }
 
 Any lambda_closure_8::operator()()
@@ -496,9 +495,8 @@ Any lambda_closure_8::operator()()
     SNK_DEF("<lambda>", 65, Any);
 
     // L65: store(c, 0, high + 1)
-    Int store_1 = memoryview_cast::store(c->value, 0, high->value + 1);
-            SNK_CHECK(65); SNK_GC_WITH(store_1);
-    return py::box(store_1);
+    std::int64_t store_1 = memoryview_cast::store(c->value, 0, high->value + 1);  SNK_CHECK_GC(65);
+    return py::box(Int(store_1));
 }
 
 Any lambda_closure_9::operator()()
@@ -508,9 +506,8 @@ Any lambda_closure_9::operator()()
     // L66: store(c, len(c), high + 1)
     ::snk::snakehead_memoryview::memoryview* v = c->value;
     Int _len_1 = c->value->snk_u_ZuZulen_Zu();  SNK_CHECK(66);
-    Int store_1 = memoryview_cast::store(v, _len_1, high->value + 1);
-            SNK_CHECK(66); SNK_GC_WITH(store_1);
-    return py::box(store_1);
+    std::int64_t store_1 = memoryview_cast::store(v, _len_1, high->value + 1);  SNK_CHECK_GC(66);
+    return py::box(Int(store_1));
 }
 
 Any lambda_closure_10::operator()()
@@ -520,8 +517,8 @@ Any lambda_closure_10::operator()()
     // L67: store(c, len(c), 0)
     ::snk::snakehead_memoryview::memoryview* v = c->value;
     Int _len_1 = c->value->snk_u_ZuZulen_Zu();  SNK_CHECK(67);
-    Int store_1 = memoryview_cast::store(v, _len_1, 0);  SNK_CHECK(67); SNK_GC_WITH(store_1);
-    return py::box(store_1);
+    std::int64_t store_1 = memoryview_cast::store(v, _len_1, 0);  SNK_CHECK_GC(67);
+    return py::box(Int(store_1));
 }
 
 Any lambda_closure_11::operator()()
@@ -529,10 +526,10 @@ Any lambda_closure_11::operator()()
     SNK_DEF("<lambda>", 73, Any);
 
     // L73: put(c, b"abcd")
-    Int put_1 = memoryview_cast::put(c->value,
+    std::int64_t put_1 = memoryview_cast::put(c->value,
             std::variant<bytes, ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<0>,
-            py::bytes_literal<"abcd">()});  SNK_CHECK(73); SNK_GC_WITH(put_1);
-    return py::box(put_1);
+            py::bytes_literal<"abcd">()});  SNK_CHECK_GC(73);
+    return py::box(Int(put_1));
 }
 
 Any lambda_closure_12::operator()()
@@ -551,8 +548,8 @@ Any lambda_closure_12::operator()()
     std::variant<bytes, ::snk::snakehead_memoryview::memoryview*> x =
             std::variant<bytes, ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<1>,
             cast_1};
-    Int put_1 = memoryview_cast::put(v, x);  SNK_CHECK(74);
-    return py::box(put_1);
+    std::int64_t put_1 = memoryview_cast::put(v, x);  SNK_CHECK(74);
+    return py::box(Int(put_1));
 }
 
 Any lambda_closure_13::operator()()
@@ -569,8 +566,8 @@ Any lambda_closure_13::operator()()
     std::variant<bytes, ::snk::snakehead_memoryview::memoryview*> x =
             std::variant<bytes, ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<1>,
             memoryview_1};
-    Int put_1 = memoryview_cast::put(v, x);  SNK_CHECK(75);
-    return py::box(put_1);
+    std::int64_t put_1 = memoryview_cast::put(v, x);  SNK_CHECK(75);
+    return py::box(Int(put_1));
 }
 
 Any lambda_closure_14::operator()()
@@ -589,8 +586,8 @@ Any lambda_closure_14::operator()()
     std::variant<bytes, ::snk::snakehead_memoryview::memoryview*> x =
             std::variant<bytes, ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<1>,
             cast_1};
-    Int put_1 = memoryview_cast::put(v, x);  SNK_CHECK(76);
-    return py::box(put_1);
+    std::int64_t put_1 = memoryview_cast::put(v, x);  SNK_CHECK(76);
+    return py::box(Int(put_1));
 }
 
 Any lambda_closure_15::operator()()
@@ -598,8 +595,8 @@ Any lambda_closure_15::operator()()
     SNK_DEF("<lambda>", 78, Any);
 
     // L78: store(ro, 0, 1)
-    Int store_1 = memoryview_cast::store(ro, 0, 1);  SNK_CHECK(78); SNK_GC_WITH(store_1);
-    return py::box(store_1);
+    std::int64_t store_1 = memoryview_cast::store(ro, 0, 1);  SNK_CHECK_GC(78);
+    return py::box(Int(store_1));
 }
 
 Any lambda_closure_16::operator()()

@@ -39,20 +39,19 @@ void main()
     dict<str, Int> d = dict<str, Int>{{"a", 1}, {"b", 2}};
             SNK_ROOTS(d, (py::dict_keys<str, Int>) ks, (py::dict_values<str, Int>) vs,
                     (py::dict_items<str, Int>) its, (Int) snk_u, (Int) snk_u_1, (Int) snk_u_2,
-                    (str) tmp_3, (str) tmp_4, (str) k, (str) k_item_1, (Int) v, (Int) v_item_1,
-                    (std::pair<str, Int>) item19_8, (list<str>) snk_u_7, (list<Int>) snk_u_8,
-                    (list<std::pair<str, Int>>) snk_u_9, (tuple_of<str>) snk_u_10, (Int) snk_u_11,
-                    (Int) tmp_5, (list<str>) comp, (set<Int>) comp_2, (Int) v_2, (set<str>) tmp_7,
-                    (list<str>) snk_u_14, (set<str>) tmp_8, (list<str>) snk_u_15, (set<str>) tmp_9,
-                    (list<str>) snk_u_16, (set<str>) tmp_10, (list<str>) snk_u_17,
-                    (set<str>) tmp_11, (dict<str, Int>) e, (set<str>) tmp_20, (set<str>) tmp_21,
-                    (list<str>) snk_u_18, (set<std::pair<str, Int>>) tmp_22, (dict<str, Int>) empty,
-                    (str) counted32_16, (std::pair<str, Int>) item34_8,
-                    (Iterator<std::pair<str, Int>>*) generator_1, (list<str>) comp_4, (str) elt,
-                    (Iterator<str>*) generator_2, (list<Int>) comp_5, (Int) elt_2,
-                    (fn<Int(str)>) snk_u_19, (Iterator<Int>*) generator_3, (dict<Int, double>) nums,
-                    (Iterator<Int>*) it, (Int) tmp_23, (list<Int>) comp_6, (Int) elt_3,
-                    (Iterator<Int>*) generator_4,
+                    (str) tmp_3, (str) tmp_4, (str) k, (Int) v, (list<str>) snk_u_7,
+                    (list<Int>) snk_u_8, (list<std::pair<str, Int>>) snk_u_9,
+                    (tuple_of<str>) snk_u_10, (Int) snk_u_11, (Int) tmp_5, (list<str>) comp,
+                    (set<Int>) comp_2, (Int) v_2, (set<str>) tmp_7, (list<str>) snk_u_14,
+                    (set<str>) tmp_8, (list<str>) snk_u_15, (set<str>) tmp_9, (list<str>) snk_u_16,
+                    (set<str>) tmp_10, (list<str>) snk_u_17, (set<str>) tmp_11, (dict<str, Int>) e,
+                    (set<str>) tmp_20, (set<str>) tmp_21, (list<str>) snk_u_18,
+                    (set<std::pair<str, Int>>) tmp_22, (dict<str, Int>) empty,
+                    (std::pair<str, Int>) item34_8, (Iterator<std::pair<str, Int>>*) generator_1,
+                    (list<str>) comp_4, (str) elt, (Iterator<str>*) generator_2, (list<Int>) comp_5,
+                    (Int) elt_2, (fn<Int(str)>) snk_u_19, (Iterator<Int>*) generator_3,
+                    (dict<Int, double>) nums, (Iterator<Int>*) it, (Int) tmp_23, (list<Int>) comp_6,
+                    (Int) elt_3, (Iterator<Int>*) generator_4,
                     (list<std::pair<Int, std::pair<str, Int>>>) comp_7, (list<str>) comp_8,
                     (str) elt_5, (fn<bool(str)>) snk_u_20, (Iterator<str>*) generator_5,
                     (std::pair<str, Int>) item47_12, (Iterator<std::pair<str, Int>>*) generator_6,
@@ -82,16 +81,16 @@ void main()
     str value_1 = py::format(its);  SNK_CHECK(14); SNK_GC_WITH(value_1);
     py::print(tmp_3, tmp_4, value_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(14);
     str k;  SNK_KEEP(k);
-    for (str k_item_1 : ks) {  SNK_KEEP(k_item_1); SNK_GC();
+    for (str k_item_1 : ks) {  SNK_GC_WITH(k_item_1);
         k = k_item_1;  SNK_KEEP(k); SNK_POLL(15);
         py::print("key", k);  SNK_CHECK(16);
     }
     Int v;  SNK_KEEP(v);
-    for (Int v_item_1 : vs) {  SNK_KEEP(v_item_1); SNK_GC();
+    for (Int v_item_1 : vs) {  SNK_GC_WITH(v_item_1);
         v = v_item_1;  SNK_KEEP(v); SNK_POLL(17);
         py::print("value", v);  SNK_CHECK(18);
     }
-    for (std::pair<str, Int> item19_8 : its) {  SNK_KEEP(item19_8); SNK_GC_POLL(19);
+    for (std::pair<str, Int> item19_8 : its) {  SNK_GC_WITH(item19_8); SNK_POLL(19);
         // L19: for k, v in its:
         std::pair<str, Int> values_1 = item19_8;
         k = values_1.first;  SNK_KEEP(k);
@@ -175,7 +174,7 @@ void main()
             py::len(empty.keys_view()) != 0, py::len(empty.values_view()) == 0);
             SNK_DROP(empty); SNK_CHECK_GC(31);
     std::int64_t count32_16 = 0;
-    for (str counted32_16 : ks) {  SNK_KEEP(counted32_16); SNK_GC_POLL(32);
+    for (str counted32_16 : ks) {  SNK_GC_WITH(counted32_16); SNK_POLL(32);
         // L32: for i, k in enumerate(ks):
         std::pair<Int, str> values_2 = std::pair<Int, str>{count32_16, counted32_16};
         Int i = values_2.first;

@@ -1,6 +1,6 @@
 snakehead-sourcemap 1
 file id_numbers.cppm id_numbers.py
-28 5 class Node:
+29 5 class Node:
 file id_numbers.impl.cpp id_numbers.py
 27 6 def __init__(self, n: int) -> None:
 29 7 self.n = n

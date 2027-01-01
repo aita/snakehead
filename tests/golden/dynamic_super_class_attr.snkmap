@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file dynamic_super_class_attr.cppm dynamic_super_class_attr.py
 25 10 class A:
-37 15 class B(A):
-45 19 class C(B):
-58 4 return lambda self: "other"
+36 15 class B(A):
+44 19 class C(B):
+57 4 return lambda self: "other"
 file dynamic_super_class_attr.impl.cpp dynamic_super_class_attr.py
 23 11 def run(self):
 25 12 return "A.run"
@@ -23,5 +23,5 @@ f 50 62 3 make
 81 24 print(C().run())
 f 66 84 1 <module>
 88 0 
-g 150
-g 175
+g 148
+g 173

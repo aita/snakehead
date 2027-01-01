@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -22,13 +23,13 @@ namespace py = snakehead;
 using py::Int, py::list, py::none, py::str;
 
 // L7: def __init__(self, v: int) -> None:
-SNK_SMALL void Node::init_(Int v)
+SNK_SMALL void Node::init_(std::int64_t v)
 {
-    this->v = py::stored<Int>(this, v);
+    this->v = v;
 }
 
 // L29: def u(n: int) -> int | str:
-SNK_SMALL std::variant<Int, str> u(Int n)
+SNK_SMALL std::variant<Int, str> u(std::int64_t n)
 {
     if (n > 1) {
         return std::variant<Int, str>{std::in_place_index<0>, n};
@@ -37,7 +38,7 @@ SNK_SMALL std::variant<Int, str> u(Int n)
 }
 
 // L35: def mk(n: int) -> Node | None:
-SNK_SMALL Node* mk(Int n)
+SNK_SMALL Node* mk(std::int64_t n)
 {
     SNK_DEF("mk", 35, Node*);
 
@@ -49,12 +50,12 @@ SNK_SMALL Node* mk(Int n)
 
 Int lambda_closure_0::operator()(Node* x)
 {
-    return x == none ? Int(0) : x->v;
+    return x == none ? Int(0) : py::small(x->v);
 }
 
 Int lambda_closure_1::operator()(Node* x)
 {
-    return x == none ? Int(0) : x->v;
+    return x == none ? Int(0) : py::small(x->v);
 }
 
 // L41: def main() -> None:
@@ -97,7 +98,7 @@ void main()
     Node* mk_1 = generic_none_union_nested::mk(3);  SNK_CHECK(44);
     Node* r = self_1->first<Node*>(mk_1);  SNK_KEEP(r);
     // L45: print(r is None, r.v if r is not None else 0, Box().first(mk(0)) is None)
-    Int snk_u = r != none ? r->v : Int(0);  SNK_KEEP(snk_u, box_obj_3);
+    Int snk_u = r != none ? py::small(r->v) : Int(0);  SNK_KEEP(snk_u, box_obj_3);
     Box* self_2 = box_obj_3.make();  SNK_GC();
     Node* mk_2 = generic_none_union_nested::mk(0);  SNK_KEEP(mk_2); SNK_CHECK(45);
     py::print(r == none, snk_u, self_2->first<Node*>(mk_2) == none);
@@ -106,7 +107,7 @@ void main()
     Node* mk_3 = generic_none_union_nested::mk(2);  SNK_CHECK(46);
     auto held = generic_none_union_nested::pair<Node*>(mk_3, 5);  SNK_KEEP(held);
     auto& [n, k] = held;
-    py::print(n != none ? n->v : Int(0), k);  SNK_CHECK_GC(47);
+    py::print(n != none ? py::small(n->v) : Int(0), k);  SNK_CHECK_GC(47);
     // L48: print([x is None for x in each(mk(4), lambda x: 0 if x is None else x.v)], [x is None
     //         for x in each(mk(1), lambda x: 0 if x is None else x.v)])
     list<bool> comp = list<bool>::to_fill();  SNK_KEEP(comp);

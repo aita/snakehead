@@ -201,7 +201,7 @@ Iterator<fn<Int()>>* h_closure_3::operator()(Iterator<Int>* xs)
 }
 
 // L6: def outer(n: int) -> list[int]:
-list<Int> outer(Int n)
+list<Int> outer(std::int64_t n)
 {
     SNK_DEF("outer", 6, list<Int>);
 
@@ -216,7 +216,7 @@ list<Int> outer(Int n)
             SNK_ROOTS(g, h, comp, f, (Iterator<fn<Int()>>*) generator_1, (list<Int>) comp_2,
                     (fn<Int()>) f_2, (Iterator<fn<Int()>>*) generator_2);
 
-    Iterator<fn<Int()>>* result_1 = g(n);  SNK_DROP(g); SNK_CHECK(15); SNK_GC_WITH(result_1);
+    Iterator<fn<Int()>>* result_1 = g(Int(n));  SNK_DROP(g); SNK_CHECK(15); SNK_GC_WITH(result_1);
     Iterator<fn<Int()>>* generator_1 = result_1;  SNK_KEEP(generator_1);
     SNK_TRY {
         while (generator_1->next(f)) {  SNK_KEEP(f); SNK_GC_POLL(15);

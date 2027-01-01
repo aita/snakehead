@@ -10,6 +10,7 @@
 // and after a thread was started.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -26,9 +27,9 @@ using py::Int, py::Optional, py::fn, py::list, py::str;
 constexpr const char* snk_file_ = "threads_match_field.py";
 
 // L9: def __init__(self, n: int) -> None:
-SNK_SMALL void A::init_(Int n)
+SNK_SMALL void A::init_(std::int64_t n)
 {
-    py::store(this, this->n, py::stored<Int>(this, n));
+    py::store(this->n, n);
 }
 
 // L14: def __init__(self, s: str) -> None:
@@ -73,7 +74,8 @@ SNK_SMALL str Y::go()
         py::store(py::load(this->x)->e,
                 py::stored<std::variant<A*, B*>>(py::load(this->x),
                 std::variant<A*, B*>{std::in_place_index<0>,
-                py::init(py::make<A>(), py::len(py::load((*std::get_if<1>(&value_3))->s)))}));
+                py::init(py::make<A>(),
+                py::len(py::load((*std::get_if<1>(&value_3))->s)).value())}));
         return "B";
     }
 }
@@ -122,8 +124,8 @@ void main()
     str go_3 = y->go();  SNK_KEEP(go_3); SNK_DROP(y); SNK_CHECK(52);
     str value_1;
     if (e.index() == 0) {
-        str tmp_1 = py::to_str(py::load((*std::get_if<0>(&e))->n));
-                SNK_CHECK(52); SNK_GC_WITH(tmp_1);
+        str tmp_1 = py::to_str(Int(py::load((*std::get_if<0>(&e))->n)));
+                SNK_CHECK(52); SNK_GC_WITH(value_1, tmp_1);
         value_1 = tmp_1;
     } else {
         value_1 = py::load((*std::get_if<1>(&e))->s);

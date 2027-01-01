@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file dynamic_dict_other_keys.cppm dynamic_dict_other_keys.py
 29 7 class Cell:
-51 29 for f in (lambda: h.get(3), lambda: 5 in h, lambda: h.pop(4, None), lambda: h[5], lambda: h.pop(6), lambda: h.pop("k")):
+50 29 for f in (lambda: h.get(3), lambda: 5 in h, lambda: h.pop(4, None), lambda: h[5], lambda: h.pop(6), lambda: h.pop("k")):
 file dynamic_dict_other_keys.impl.cpp dynamic_dict_other_keys.py
 27 8 def __init__(self, n):
 29 9 self.n = n
@@ -46,5 +46,5 @@ l 213 217
 l 218 219
 f 121 222 1 <module>
 226 12 a = {}
-g 283
-284 12 a = {}
+g 282
+283 12 a = {}

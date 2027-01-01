@@ -9,4 +9,4 @@ def add(key: str, n: int) -> None: may raise RecursionError; may allocate; escap
 def grow() -> None: may allocate
 def $init() -> None: may raise ValueError, NameError, RecursionError; may allocate
 def $start() -> None: may raise ValueError, NameError, RecursionError; may allocate
-cpp-interface 87765e0717666f14338f921e2a22ff10
+cpp-interface 71686ee31c2c54ad91fc95c0029decc6

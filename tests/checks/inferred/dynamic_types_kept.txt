@@ -10,9 +10,22 @@ dynamic_types_kept.py:27: def scaled(x: int, by: float = ..., times: int = ...) 
 dynamic_types_kept.py:27: def scaled(x: int, by: int = ..., times: int = ...) -> int
 dynamic_types_kept.py:27: def scaled(x: float, by: int = ..., times: int = ...) -> float
 dynamic_types_kept.py:35: def grown(xs: list[int] = ...) -> list[int]
-dynamic_types_kept.py:41: def Box.__init__(self: Box, w: Any = ..., h: int | float = ...) -> None
-dynamic_types_kept.py:43: self.h: int | float
-dynamic_types_kept.py:44: self.cells: list[int | float]
+dynamic_types_kept.py:41: def Box.__init__(self: Box, w: int = ..., h: float = ...) -> None
+dynamic_types_kept.py:41: def Box.__init__(self: Box, w: int = ..., h: int | float = ...) -> None
+dynamic_types_kept.py:41: def Box.__init__(self: Box, w: float = ..., h: float = ...) -> None
+dynamic_types_kept.py:41: def Box.__init__(self: Box, w: bool = ..., h: float = ...) -> None
+dynamic_types_kept.py:42: self.w: bool
+dynamic_types_kept.py:42: self.w: float
+dynamic_types_kept.py:42: self.w: int
+dynamic_types_kept.py:42: self.w: int
+dynamic_types_kept.py:43: self.h: float
+dynamic_types_kept.py:43: self.h: float
+dynamic_types_kept.py:43: self.h: int
+dynamic_types_kept.py:43: self.h: float
+dynamic_types_kept.py:44: self.cells: list[int]
+dynamic_types_kept.py:44: self.cells: list[float]
+dynamic_types_kept.py:44: self.cells: list[int]
+dynamic_types_kept.py:44: self.cells: list[int]
 dynamic_types_kept.py:48: mixed: int | str
 dynamic_types_kept.py:63: halves: list[int | float]
 dynamic_types_kept.py:69: grid: list[list[int]]
@@ -20,4 +33,5 @@ dynamic_types_kept.py:74: names: list[str]
 dynamic_types_kept.py:75: also: list[str]
 dynamic_types_kept.py:88: odd: tuple[int, str, float]
 dynamic_types_kept.py:100: b: Box
-dynamic_types_kept.py: 43 names without hints: 16 are Any (parameters 4 of 8, results 2 of 4, locals 5 of 11, fields 1 of 3, module variables 4 of 17), 1 hold Any items
+../../stdlib/_dyn_snakehead_complex.py: 0 names without hints: 0 are Any (), 0 hold Any items
+dynamic_types_kept.py: 61 names without hints: 14 are Any (parameters 3 of 14, results 2 of 4, locals 5 of 14, fields 0 of 12, module variables 4 of 17), 1 hold Any items

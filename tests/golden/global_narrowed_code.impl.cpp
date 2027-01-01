@@ -31,9 +31,9 @@ str N::format_(str)
 }
 
 // L10: def __init__(self, k: int) -> None:
-void N::init_(Int k)
+void N::init_(std::int64_t k)
 {
-    this->k = py::stored<Int>(this, k);
+    this->k = k;
 }
 
 // L13: def __str__(self) -> str:
@@ -132,7 +132,7 @@ SNK_SMALL Int text()
         str s = py::format(_format_1);  SNK_GC_WITH(s);
         // L41: return cur.k + len(s)
         SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_code::cur, "k"), 41);
-        return py::not_none(global_narrowed_code::cur)->k + py::len(s);
+        return py::small(py::not_none(global_narrowed_code::cur)->k + py::len(s).value());
     }
     return 0;
 }
@@ -147,7 +147,7 @@ SNK_SMALL Int prop()
         Int t = global_narrowed_code::cur->p();
         // L50: return cur.k + t
         SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_code::cur, "k"), 50);
-        return py::not_none(global_narrowed_code::cur)->k + t;
+        return py::small(py::not_none(global_narrowed_code::cur)->k) + t;
     }
     return 0;
 }
@@ -162,7 +162,7 @@ SNK_SMALL Int same()
         // L58: return cur.p + cur.k
         Int p_1 = global_narrowed_code::cur->p();
         SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_code::cur, "k"), 58);
-        return p_1 + py::not_none(global_narrowed_code::cur)->k;
+        return p_1 + py::small(py::not_none(global_narrowed_code::cur)->k);
     }
     return 0;
 }
@@ -176,7 +176,7 @@ void snk_h_top()
 
     global_narrowed_code::g = py::stored_global<Iterator<Int>*>(
             py::make<global_narrowed_code::gen>());
-            SNK_ROOTS((py::shadow::ErasedWide) held, (fn<Int()>) f_item_1, (fn<Int()>) f_1);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (fn<Int()>) f_1);
     // L63: print(next(g))
     Int tmp_1 = py::next_or_stop(global_narrowed_code::g);  SNK_CHECK(63); SNK_GC_WITH(tmp_1);
     py::print(tmp_1);  SNK_CHECK_GC(63);
@@ -193,7 +193,7 @@ void snk_h_top()
     {
         auto&& held = list<fn<Int()>>{global_narrowed_code::text, global_narrowed_code::prop,
                 global_narrowed_code::same};  SNK_KEEP(held);
-        for (fn<Int()> f_item_1 : held) {  SNK_KEEP(f_item_1); SNK_GC();
+        for (fn<Int()> f_item_1 : held) {  SNK_GC_WITH(f_item_1);
             global_narrowed_code::f = f_item_1;  SNK_POLL(69);
             global_narrowed_code::snk_h_set_f = true;
             SNK_TRY {

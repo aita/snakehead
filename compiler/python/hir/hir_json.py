@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Reads a program's HIR from its JSON (docs/design/hir-json.md, version 17): what the passes ported
+"""Reads a program's HIR from its JSON (docs/design/hir-json.md, version 19): what the passes ported
 need of it. The raise sets and fail flags in the document are kept apart (Found), to compare with."""
 
 from __future__ import annotations
@@ -536,6 +536,7 @@ class Reader:
         f.constraints = constraints(o)
         f.noalloc = optional_place(o, "noalloc")
         f.noraise = optional_place(o, "noraise")
+        f.decorated = len(o.items("decorators")) > 0
         f.is_async = o.flag("async")
         f.exceptions_pass = o.flag("exceptions_pass")
         f.traceback_name = optional_text(o, "traceback_name")
@@ -566,6 +567,7 @@ class Reader:
         m.noraise_at = optional_place(o, "noraise")
         m.allocation = allocation(o)
         m.user_property = any(is_name(as_obj(x), "property") for x in o.items("decorators"))
+        m.decorated = len(o.items("decorators")) > 0
         script = null(o.at("host"))
         m.static = script and any(is_name(as_obj(x), "staticmethod") for x in o.items("decorators"))
         m.class_level = m.static or (script and any(is_name(as_obj(x), "classmethod") for x in o.items("decorators")))
@@ -844,6 +846,7 @@ class Reader:
             "" if null(path) else as_text(path),
             o.text("file"),
             "" if null(o.at("python_name")) else o.text("python_name"),
+            o.text("mode"),
             o.flag("dynamic"),
             o.text("source"),
             None if null(o.at("main")) else self.func(o, "main"),
@@ -865,8 +868,8 @@ class Reader:
 
     def program(self) -> Program:
         doc = self.doc
-        if doc.text("format") != "snakehead-hir" or doc.integer("version") != 17:
-            raise ValueError("not a version 17 snakehead-hir document")
+        if doc.text("format") != "snakehead-hir" or doc.integer("version") != 19:
+            raise ValueError("not a version 19 snakehead-hir document")
         for c, o in zip(self.classes, doc.items("classes")):
             self.fill_class(c, as_obj(o))
         for v, o in zip(self.variables, doc.items("variables")):

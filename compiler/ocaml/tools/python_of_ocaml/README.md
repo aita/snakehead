@@ -73,10 +73,18 @@ to be the distributed `snakehead` ([the note](../../../../docs/design/self-hosti
 
 | In `runtime/` | What |
 |---|---|
-| `snakehead.py`, `snakehead.build` | the program's entry, and how it is built |
+| `snakehead.py`, `snakehead.toml` | the program's entry, and how it is built |
 | `host_unix.py` | what stands in place of `Host_unix`, the one module of the compiler that asks things of the system |
 | `host/snk_os.hpp`, `.cpp`, `.snkstub` | what `os` has not: processes, signals, locks, the terminal, the stack; `snk_os.py` is the same under CPython |
 | `kept_same.py` | in place of `Kept_same`, what the compiler checks of the values it keeps between modules |
+
+## A value as bytes
+
+`Marshal` writes a value of any type, by what it finds in memory; Python has no such look. A call of `Tree_bytes.to_bytes`, `of_bytes` or `digest`
+(a module of the compiler's, `driver/tree_bytes.ml`, which the OCaml has over `Marshal`) is translated to one of functions written for the
+type that the value has there, which must be known: two for each type below it. A record that may be below itself, as a statement or an expression may, is written once, as a
+node with a number, and what several values share they share again when it is read. Integers are of seven bits a byte, and strings are in a table of their own.
+Functions, lazy values and types of a library other than the lists, options, arrays and hash tables are refused.
 
 ## What it does not do
 
@@ -125,7 +133,7 @@ times slower than the OCaml there, so a program that takes standard modules of m
 time; those are counted, not compared. The whole
 checker also compiles by Snakehead: optimised (`-O2`), it gives the OCaml's answer for every program of `tests/cases` and
 `tests/rejects` (2,923), in 1.26 times the OCaml's time with `--int 64` and `SNAKEHEAD_GC_PACE=8` ([where the rest goes, and what is next](../../../../docs/design/checker-speed.md)). Fewer collections (`SNAKEHEAD_GC_PACE`) take less, for more memory. The test does not
-build it, for that takes most of an hour on four processors: eight minutes to about 100 MB of C++, the rest to compile it.
+build it, for that takes some nine minutes on four processors (docs/design/build-speed.md, "A large program").
 
 The time when compiled (release), against the OCaml and against the port written by hand in `compiler/python/`; the aim
 was 1.5 times the port:

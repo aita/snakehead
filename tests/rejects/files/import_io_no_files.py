@@ -1,4 +1,4 @@
-# error: 6:5: import of io: this build has no files (files and storage come from a host API, a stub named in snakehead.build; build(files=True)
+# error: 6:5: import of io: this build has no files (files and storage come from a host API, a stub named in snakehead.toml; files = true in [build]
 """io in a build without files, inside a function too."""
 
 

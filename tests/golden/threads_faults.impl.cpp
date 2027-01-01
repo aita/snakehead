@@ -26,11 +26,11 @@ using py::Exception, py::IndexError, py::Int, py::Optional, py::OverflowError, p
 constexpr const char* snk_file_ = "threads_faults.py";
 
 // L9: def refuse(k: int) -> None:
-void refuse(Int k)
+void refuse(std::int64_t k)
 {
     SNK_DEF("refuse", 9, void);
 
-    Int big = py::lshift(Int(1), py::small(70 + static_cast<std::int64_t>(k.low_bits() & 1ULL)));
+    Int big = py::lshift(Int(1), py::small(70 + py::mod64(k, 2)));
     if (k == 0) {
         py::load_global(threads_faults::LIST).insert(big, 1);  SNK_CHECK_GC(12);
     } else if (k == 1) {
@@ -87,7 +87,7 @@ void work(list<str> out_)
         const std::int64_t k_end_1 = py::range_block_end(k, 15, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
             SNK_TRY {
-                threads_faults::refuse(py::small(k));  SNK_CHECK(47);
+                threads_faults::refuse(k);  SNK_CHECK(47);
                 out_.append(py::format(k, " went on"));
             } SNK_EXCEPT_OF(Exception, (OverflowError, IndexError, ValueError)) {
                 out_.append(py::format(k, " refused"));
@@ -118,12 +118,11 @@ void main()
     list<list<str>> outs = comp;
     list<::snk::threading::Thread*> comp_2 =
             list<::snk::threading::Thread*>::with_room(py::room_of(outs));
-            SNK_ROOTS(outs, comp_2, (list<str>) out_Zu59_9, (fn<void()>) _call1_1,
-                    (list<::snk::threading::Thread*>) ts, (::snk::threading::Thread*) t,
-                    (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
+            SNK_ROOTS(outs, comp_2, (fn<void()>) _call1_1, (list<::snk::threading::Thread*>) ts,
                     (list<str>) item_2, (str) tmp_1, (list<str>) item_3, (str) tmp_2,
                     (list<str>) item_4);
-    for (list<str> out_Zu59_9 : outs) {  SNK_KEEP(out_Zu59_9); SNK_GC_POLL(59);
+    for (list<str> out_Zu59_9 : outs) {  SNK_GC_WITH(out_Zu59_9);
+        SNK_REQUIRE(SNK_POLLED_WITH(out_Zu59_9), 59);
         // L59: [Thread(target=work, args=(out,)) for out in outs]
         fn<void()> _call1_1 = ::snk::threading::_call1<list<str>>(threads_faults::work, out_Zu59_9);
                 SNK_KEEP(_call1_1);
@@ -133,16 +132,18 @@ void main()
         comp_2.append(thread_1);
     }
     list<::snk::threading::Thread*> ts = comp_2;  SNK_KEEP(ts); SNK_DROP(comp_2);
-    ::snk::threading::Thread* t;
-    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_KEEP(t_item_1); SNK_GC();
-        t = t_item_1;  SNK_KEEP(t); SNK_POLL(60);
+    ::snk::threading::Thread* t = nullptr;
+    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_GC_WITH(t, t_item_1);
+        t = t_item_1;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 60);
         t->start();  SNK_CHECK(61);
     }
-    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
-        t = t_item_2;  SNK_KEEP(t); SNK_POLL(62);
+    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_GC_WITH(t, t_item_2);
+        t = t_item_2;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 62);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(63);
     }
-            SNK_DROP(t, ts);
+            SNK_DROP(ts);
     // L64: print(outs[0])
     list<str> item_1 = py::unfilled<list<str>>();
     SNK_REQUIRE(outs.item(0, item_1), 64);

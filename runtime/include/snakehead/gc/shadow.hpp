@@ -220,11 +220,30 @@ SNAKEHEAD_INLINE void trace_held(const Held<I, T>& h, Tracer& t) noexcept
 
 // A frame of slots, one per local it keeps, of the locals' C++ types (cv and references dropped).
 // Linked in at its declaration; SNK_ROOTS unlinks it (Unlink) where the function's scope ends.
+template <std::size_t N>
+void trace_words(const Frame* f, Tracer& t) noexcept
+{
+    const Object* o[N == 0 ? 1 : N];
+    std::memcpy(o, reinterpret_cast<const char*>(f) + sizeof(Frame), N * sizeof o[0]);
+    for (std::size_t i = 0; i < N; ++i)
+        t.mark(o[i]);
+}
 template <class Is, class... Ts>
 struct FrameOf;
 template <std::size_t... Is, class... Ts>
 struct FrameOf<std::index_sequence<Is...>, Ts...> : Frame, Held<Is, Ts>... {
-    SNAKEHEAD_INLINE explicit FrameOf(Context& c) noexcept : Frame{static_cast<Frame*>(c.shadow_frames), &trace_roots}, Held<Is, Ts>{}...
+    // (a frame of pointers alone, each to an object whose header comes first, is so many words: frames of as many share one function)
+    static constexpr bool words = sizeof...(Ts) > 0 && ((plain_reference<Ts> || std::is_empty_v<Slot<Ts>>) && ...);
+    static constexpr auto tracer() noexcept
+    {
+#if defined(__GNUC__) && !defined(_MSC_VER) && !defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_GC_MINI)
+        if constexpr (words)
+            return &trace_words<(std::size_t{0} + ... + (plain_reference<Ts> ? 1 : 0))>;
+        else
+#endif
+            return &trace_roots;
+    }
+    SNAKEHEAD_INLINE explicit FrameOf(Context& c) noexcept : Frame{static_cast<Frame*>(c.shadow_frames), tracer()}, Held<Is, Ts>{}...
     {
         c.shadow_frames = static_cast<Frame*>(this);
     }
@@ -264,6 +283,44 @@ SNAKEHEAD_INLINE void trace_wide(const WideHeld<I, T>& h, const Filled<I / 64>& 
         if ((filled.bits >> (I % 64) & 1) != 0)
             h.slot().trace_slot(t);
 }
+// A wide frame's slots in a table, which one function reads (core.cpp): a function for each frame, with a test and a trace for each
+// of its hundreds of slots, was the longest there is. Where a slot is, as the bases lie in these compilers' layout (the stress
+// mode compares).
+#if defined(__GNUC__) && !defined(_MSC_VER) && !defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_GC_MINI)
+#define SNAKEHEAD_WIDE_BY_TABLE 1
+struct WideSlot {
+    void (*trace)(const void* slot, Tracer& t) noexcept;   // null: a pointer to an object whose header comes first
+    std::size_t offset;
+};
+template <class T>
+void trace_one(const void* slot, Tracer& t) noexcept
+{
+    static_cast<const Slot<T>*>(slot)->trace_slot(t);
+}
+inline void trace_nothing(const void*, Tracer&) noexcept {}
+template <class... Ts>
+constexpr std::array<WideSlot, sizeof...(Ts)> wide_slots(std::size_t at)
+{
+    std::array<WideSlot, sizeof...(Ts)> slots{};
+    std::size_t i = 0;
+    ([&] {
+        if constexpr (std::is_empty_v<Slot<Ts>>) {
+            slots[i] = {&trace_nothing, 0};
+        } else {
+            at = (at + alignof(Slot<Ts>) - 1) / alignof(Slot<Ts>) * alignof(Slot<Ts>);
+            if constexpr (plain_reference<Ts>)
+                slots[i] = {nullptr, at};
+            else
+                slots[i] = {&trace_one<Ts>, at};
+            at += sizeof(Slot<Ts>);
+        }
+        ++i;
+    }(), ...);
+    return slots;
+}
+// The slots whose bits are set (after the head of the frame, one word for 64 of them)
+void trace_filled(const Frame* f, const WideSlot* slots, std::size_t n, Tracer& t) noexcept;
+#endif
 template <class Is, class Ws, class... Ts>
 struct WideFrameOf;
 template <std::size_t... Is, std::size_t... Ws, class... Ts>
@@ -279,7 +336,16 @@ struct WideFrameOf<std::index_sequence<Is...>, std::index_sequence<Ws...>, Ts...
     static void trace_roots(const Frame* f, Tracer& t) noexcept
     {
         const WideFrameOf* r = static_cast<const WideFrameOf*>(f);
+#if defined(SNAKEHEAD_WIDE_BY_TABLE)
+        static constexpr std::array<WideSlot, sizeof...(Ts)> slots = wide_slots<Ts...>(sizeof(Frame) + sizeof...(Ws) * sizeof(std::uint64_t));
+#if defined(SNAKEHEAD_GC_STRESS)
+        if (((!std::is_empty_v<Slot<Ts>> && reinterpret_cast<const char*>(static_cast<const WideHeld<Is, Ts>*>(r)) != reinterpret_cast<const char*>(f) + slots[Is].offset) || ...))
+            std::abort();
+#endif
+        trace_filled(f, slots.data(), slots.size(), t);
+#else
         [[maybe_unused]] const int each[] = {0, (trace_wide<Is>(*r, *r, t), 0)...};
+#endif
     }
 };
 

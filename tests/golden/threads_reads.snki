@@ -24,4 +24,4 @@ def read(seed: int, bad: list[str]) -> None: may raise ZeroDivisionError, Overfl
 def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, OverflowError, ValueError, IndexError, KeyError, MemoryError, ZeroDivisionError, AssertionError, UnicodeEncodeError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, OverflowError, ValueError, IndexError, KeyError, MemoryError, ZeroDivisionError, AssertionError, UnicodeEncodeError; may allocate
-cpp-interface 4191471526305ea01fe447e646e1e85a
+cpp-interface d16036b2bc16b982ccd1226ed54250e2

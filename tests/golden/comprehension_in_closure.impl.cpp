@@ -75,13 +75,13 @@ Int b(list<list<Int>> d)
     SNK_DEF("b", 12, Int);
 
     py::stack<py::fn_object<fn<Int()>, g_closure_1>> g_frame;
-            SNK_ROOTS(g_frame, (py::shadow::ErasedWide) held, (Int) v);
+            SNK_ROOTS(g_frame, (py::shadow::ErasedWide) held);
     fn<Int()> g = py::in_frame(g_frame.make(g_closure_1{d}));
 
     {
         auto&& held = list<Int>{1, 2};  SNK_KEEP(held);
 
-        for (Int v : held) {  SNK_KEEP(v); SNK_GC_POLL(16);
+        for (Int v : held) {  SNK_GC_WITH(v); SNK_POLL(16);
 
             py::print(v);  SNK_CHECK(17);
         }
@@ -97,9 +97,12 @@ list<Int> lambda_closure_2::operator()()
 
     // L22: [v for e in d for v in e]
     list<Int> comp = list<Int>::to_fill();
-    for (list<Int> e : d) {  SNK_GC_WITH(comp, e); SNK_POLL(22);
-        for (Int v : e) {  SNK_GC_WITH(comp, e, v); SNK_POLL(22);
-            comp.append(v);
+    {
+        auto held = d;
+        for (list<Int> e : held) {  SNK_GC_WITH(comp, held, e); SNK_POLL(22);
+            for (Int v : e) {  SNK_GC_WITH(comp, held, e, v); SNK_POLL(22);
+                comp.append(v);
+            }
         }
     }
     return comp;
@@ -111,11 +114,11 @@ list<Int> c(list<list<Int>> d)
     SNK_DEF("c", 21, list<Int>);
 
     py::stack<py::fn_object<fn<list<Int>()>, lambda_closure_2>> lambda_frame;
-            SNK_ROOTS(lambda_frame, (py::shadow::ErasedWide) held, (Int) v);
+            SNK_ROOTS(lambda_frame, (py::shadow::ErasedWide) held);
     fn<list<Int>()> f = py::in_frame(lambda_frame.make(lambda_closure_2{d}));
     {
         auto&& held = list<Int>{1, 2};  SNK_KEEP(held);
-        for (Int v : held) {  SNK_KEEP(v); SNK_GC_POLL(23);
+        for (Int v : held) {  SNK_GC_WITH(v); SNK_POLL(23);
             py::print(v);  SNK_CHECK(24);
         }
     }
@@ -145,10 +148,10 @@ Int h(list<list<Int>> d)
 
     py::stack<py::fn_object<fn<Int()>, lambda_closure_3>> lambda_frame;
             SNK_ROOTS(d, (py::stack<py::fn_object<fn<Int()>, lambda_closure_3>>) lambda_frame,
-                    (py::shadow::ErasedWide) held, (Int) v);
+                    (py::shadow::ErasedWide) held);
     {
         auto&& held = list<Int>{1, 2};  SNK_KEEP(held);
-        for (Int v : held) {  SNK_KEEP(v); SNK_GC_POLL(29);
+        for (Int v : held) {  SNK_GC_WITH(v); SNK_POLL(29);
             py::print(v);  SNK_CHECK(30);
         }
     }
@@ -185,7 +188,7 @@ Int k(list<list<Int>> d)
 
     py::stack<py::fn_object<fn<list<Int>()>, g_closure_4>> g_frame;
             SNK_ROOTS(g_frame, (Int) x, (py::shadow::ErasedWide) held,
-                    (py::shadow::ErasedWide) held_2, (Int) tmp_1, (Int) max_of_comp);
+                    (py::shadow::ErasedWide) held_2, (Int) tmp_1);
     fn<list<Int>()> g = py::in_frame(g_frame.make(g_closure_4{d}));
 
     // L39: x = sum(v for e in d for v in e)
@@ -212,21 +215,21 @@ Int k(list<list<Int>> d)
     // L42: return x + len(g()) + max([v for v in [4, 5]])
     list<Int> result_1 = g();  SNK_CHECK(42); SNK_GC_WITH(result_1);
     Int tmp_1 = x + py::len(result_1);  SNK_KEEP(tmp_1);
-    Int max_of_comp = 0;  SNK_KEEP(max_of_comp);
+    Int max_of_comp = 0;
     bool seen_of_comp = false;
     {
         auto held_3 = list<Int>{4, 5};
-        for (Int v_3 : held_3) {  SNK_GC_WITH(held_3, v_3); SNK_POLL(42);
+        for (Int v_3 : held_3) {  SNK_GC_WITH(max_of_comp, held_3, v_3); SNK_POLL(42);
             if (!seen_of_comp) {
-                max_of_comp = v_3;  SNK_KEEP(max_of_comp);
+                max_of_comp = v_3;
                 seen_of_comp = true;
             } else if (max_of_comp < v_3) {
-                max_of_comp = v_3;  SNK_KEEP(max_of_comp);
+                max_of_comp = v_3;
             }
         }
     }
     if (!seen_of_comp) {
-        max_of_comp = py::list_max(list<Int>::to_fill());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(42);
+        max_of_comp = py::list_max(list<Int>::to_fill());  SNK_CHECK(42); SNK_GC_WITH(max_of_comp);
     }
     return py::own::add<1>(tmp_1, max_of_comp);
 }
@@ -249,11 +252,11 @@ Int one(list<Int> d)
     SNK_DEF("one", 45, Int);
 
     py::stack<py::fn_object<fn<Int()>, lambda_closure_5>> lambda_frame;
-            SNK_ROOTS(lambda_frame, (py::shadow::ErasedWide) held, (Int) v);
+            SNK_ROOTS(lambda_frame, (py::shadow::ErasedWide) held);
     fn<Int()> f = py::in_frame(lambda_frame.make(lambda_closure_5{d}));
     {
         auto&& held = list<Int>{1, 2};  SNK_KEEP(held);
-        for (Int v : held) {  SNK_KEEP(v); SNK_GC_POLL(47);
+        for (Int v : held) {  SNK_GC_WITH(v); SNK_POLL(47);
             py::print(v);  SNK_CHECK(48);
         }
     }
@@ -287,31 +290,35 @@ set<Int> lambda_closure_7::operator()()
     SNK_DEF("<lambda>", 54, set<Int>);
 
     // L54: {v for e in d for v in e}
-    set<Int> comp;  SNK_ROOTS(comp, (list<Int>) e, (Int) v);
-    for (list<Int> e : d) {  SNK_KEEP(e); SNK_GC_POLL(54);
-        for (Int v : e) {  SNK_KEEP(v); SNK_GC_POLL(54);
-            comp.add(v);
+    set<Int> comp;
+    {
+        auto&& held = d;
+                SNK_ROOTS(comp, (py::shadow::ErasedWide) held, (list<Int>) e); SNK_KEEP(held);
+        for (list<Int> e : held) {  SNK_KEEP(e); SNK_GC_POLL(54);
+            for (Int v : e) {  SNK_GC_WITH(v); SNK_POLL(54);
+                comp.add(v);
+            }
         }
     }
     return comp;
 }
 
 // L52: def st(d: list[list[int]]) -> int:
-Int st(list<list<Int>> d)
+std::int64_t st(list<list<Int>> d)
 {
-    SNK_DEF("st", 52, Int);
+    SNK_DEF("st", 52, std::int64_t);
 
     py::stack<py::fn_object<fn<dict<Int, Int>()>, lambda_closure_6>> lambda_frame;
     py::stack<py::fn_object<fn<set<Int>()>, lambda_closure_7>> lambda_frame_1;
             SNK_ROOTS(lambda_frame,
                     (py::stack<py::fn_object<fn<set<Int>()>, lambda_closure_7>>) lambda_frame_1,
-                    (py::shadow::ErasedWide) held, (Int) v, (Int) tmp_1);
+                    (py::shadow::ErasedWide) held, (Int) tmp_1);
     fn<dict<Int, Int>()> f = py::in_frame(lambda_frame.make(lambda_closure_6{d}));
             SNK_KEEP(lambda_frame_1);
     fn<set<Int>()> g = py::in_frame(lambda_frame_1.make(lambda_closure_7{d}));
     {
         auto&& held = list<Int>{1, 2};  SNK_KEEP(held);
-        for (Int v : held) {  SNK_KEEP(v); SNK_GC_POLL(55);
+        for (Int v : held) {  SNK_GC_WITH(v); SNK_POLL(55);
             py::print(v);  SNK_CHECK(56);
         }
     }
@@ -320,7 +327,7 @@ Int st(list<list<Int>> d)
     Int tmp_1 = py::len(result_1);  SNK_KEEP(tmp_1);
     set<Int> result_2 = g();  SNK_CHECK(57); SNK_GC_WITH(result_2);
     Int tmp_2 = py::len(result_2);
-    return py::small(tmp_1.value() + tmp_2.value());
+    return tmp_1.value() + tmp_2.value();
 }
 
 Int g_closure_8::operator()()
@@ -338,37 +345,47 @@ Int g_closure_8::operator()()
     // L66: t += len([v for e in d for v in e]) + len({v for e in d for v in e}) + len({v: e for e
     //         in range(2) for v in d[e]})
     Int len_of_comp = 0;
-    for (list<Int> e_2 : d) {  SNK_GC_WITH(sum_of_comp, t, len_of_comp, e_2); SNK_POLL(66);
-        for (Int v_3 : e_2) {  SNK_GC_WITH(sum_of_comp, t, len_of_comp, e_2); SNK_POLL(66);
-            len_of_comp = py::own::add<1>(len_of_comp, Int(1));
+    {
+        auto held = d;
+        for (list<Int> e_2 : held) {
+                    SNK_GC_WITH(sum_of_comp, t, len_of_comp, held, e_2); SNK_POLL(66);
+            for (Int v_3 : e_2) {
+                        SNK_GC_WITH(sum_of_comp, t, len_of_comp, held, e_2); SNK_POLL(66);
+                len_of_comp = py::own::add<1>(len_of_comp, Int(1));
+            }
         }
     }
-    set<Int> comp;  SNK_ROOTS(t, len_of_comp, comp, (list<Int>) e_3, (Int) v_4);
-    for (list<Int> e_3 : d) {  SNK_KEEP(e_3); SNK_GC_POLL(66);
-        for (Int v_4 : e_3) {  SNK_KEEP(v_4); SNK_GC_POLL(66);
-            comp.add(v_4);
+    set<Int> comp;
+    {
+        auto&& held_2 = d;
+                SNK_ROOTS(t, len_of_comp, comp, (py::shadow::ErasedWide) held_2, (list<Int>) e_3);
+                SNK_KEEP(held_2);
+        for (list<Int> e_3 : held_2) {  SNK_KEEP(e_3); SNK_GC_POLL(66);
+            for (Int v_4 : e_3) {  SNK_GC_WITH(v_4); SNK_POLL(66);
+                comp.add(v_4);
+            }
         }
     }
-    Int tmp_1 = len_of_comp + py::len(comp);  SNK_DROP(comp);
+    Int tmp_1 = len_of_comp + py::len(comp);
     dict<Int, Int> comp_2;
-    for (std::int64_t e_4 = 0; e_4 < 2; ) {  SNK_GC_WITH(tmp_1, comp_2); SNK_POLL(66);
+    for (std::int64_t e_4 = 0; e_4 < 2; ) {  SNK_GC_WITH(t, tmp_1, comp_2); SNK_POLL(66);
         const std::int64_t e_end_1 = py::range_block_end(e_4, 2, 1);
-        for (; e_4 < e_end_1; e_4++) {  SNK_GC_WITH(tmp_1, comp_2);
+        for (; e_4 < e_end_1; e_4++) {  SNK_GC_WITH(t, tmp_1, comp_2);
             list<Int> item_1 = py::unfilled<list<Int>>();
             SNK_REQUIRE(d.item(e_4, item_1), 66);
-            for (Int v_5 : item_1) {  SNK_GC_WITH(tmp_1, comp_2, item_1, v_5); SNK_POLL(66);
+            for (Int v_5 : item_1) {  SNK_GC_WITH(t, tmp_1, comp_2, item_1, v_5); SNK_POLL(66);
                 comp_2.set(v_5, e_4);
             }
         }
     }
     Int tmp_2 = py::len(comp_2);
-    t += py::own::add<1>(tmp_1, tmp_2);  SNK_KEEP(t);
+    t += py::own::add<1>(tmp_1, tmp_2);
     // L67: for v in d[0]:
     //          t += v
     list<Int> item_2 = py::unfilled<list<Int>>();
     SNK_REQUIRE(d.item(0, item_2), 67);
     for (Int v : item_2) {  SNK_POLL(67);
-        t += v;  SNK_KEEP(t); SNK_GC_BIG_WITH(t, item_2);
+        t += v;  SNK_GC_BIG_WITH(t, t, item_2);
     }
     return t;
 }
@@ -380,19 +397,23 @@ list<Int> lambda_closure_9::operator()()
     // L71: [v for e in d for w in e for v in [w, w]]
     list<Int> comp = list<Int>::to_fill();
 
-    for (list<Int> e : d) {  SNK_GC_WITH(comp, e); SNK_POLL(71);
+    {
+        auto held = d;
+
+        for (list<Int> e : held) {  SNK_GC_WITH(comp, held, e); SNK_POLL(71);
 
 
-        for (Int w : e) {  SNK_GC_WITH(comp, e, w); SNK_POLL(71);
+            for (Int w : e) {  SNK_GC_WITH(comp, held, e, w); SNK_POLL(71);
 
 
-            {
-                auto held = list<Int>{w, w};
+                {
+                    auto held_2 = list<Int>{w, w};
 
-                for (Int v : held) {  SNK_GC_WITH(comp, e, w, held, v); SNK_POLL(71);
+                    for (Int v : held_2) {  SNK_GC_WITH(comp, held, e, w, held_2, v); SNK_POLL(71);
 
 
-                    comp.append(v);
+                        comp.append(v);
+                    }
                 }
             }
         }
@@ -410,10 +431,10 @@ Int after(list<list<Int>> d)
     py::stack<py::fn_object<fn<list<Int>()>, lambda_closure_9>> lambda_frame;
             SNK_ROOTS(d, (py::stack<py::fn_object<fn<Int()>, g_closure_8>>) g_frame,
                     (py::stack<py::fn_object<fn<list<Int>()>, lambda_closure_9>>) lambda_frame,
-                    (py::shadow::ErasedWide) held, (Int) v, (Int) result_1);
+                    (py::shadow::ErasedWide) held, (Int) result_1);
     {
         auto&& held = list<Int>{1, 2};  SNK_KEEP(held);
-        for (Int v : held) {  SNK_KEEP(v); SNK_GC_POLL(61);
+        for (Int v : held) {  SNK_GC_WITH(v); SNK_POLL(61);
             py::print(v);  SNK_CHECK(62);
         }
     }
@@ -472,7 +493,7 @@ void snk_h_top()
     comprehension_in_closure::m = py::stored_global<list<list<Int>>>(
             list<list<Int>>{list<Int>{1, 2}, list<Int>{3}});
             SNK_ROOTS((Int) a_1, (Int) b_1, (list<Int>) c_1, (Int) h_1, (Int) k_1, (Int) one_1,
-                    (Int) st_1, (Int) after_1);
+                    (Int) after_1);
     // L83: print(a(m), b(m), c(m), h(m), k(m), one([1, 2]), st(m), after(m), still(m))
     Int a_1 = comprehension_in_closure::a(comprehension_in_closure::m);
             SNK_KEEP(a_1); SNK_CHECK(83);
@@ -485,8 +506,7 @@ void snk_h_top()
     Int k_1 = comprehension_in_closure::k(comprehension_in_closure::m);
             SNK_KEEP(k_1); SNK_CHECK(83);
     Int one_1 = comprehension_in_closure::one(list<Int>{1, 2});  SNK_KEEP(one_1); SNK_CHECK(83);
-    Int st_1 = comprehension_in_closure::st(comprehension_in_closure::m);
-            SNK_KEEP(st_1); SNK_CHECK(83);
+    std::int64_t st_1 = comprehension_in_closure::st(comprehension_in_closure::m);  SNK_CHECK(83);
     Int after_1 = comprehension_in_closure::after(comprehension_in_closure::m);
             SNK_KEEP(after_1); SNK_CHECK(83);
     Int still_1 = comprehension_in_closure::still(comprehension_in_closure::m);  SNK_CHECK(83);

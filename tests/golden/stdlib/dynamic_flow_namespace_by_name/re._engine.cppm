@@ -46,7 +46,7 @@ using py::Any, py::Int, py::Object, py::bytearray, py::bytes, py::list, py::str;
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] =
-        "op\000arg\000nxt\000sub\000lo\000hi\000size\000text\000table\000wide\000high\000fold\000negated\000whole\000words\000alts\000code\000istext\000at\000refers\000set_node\000one\000block\000body\000known\000budget\000add\000masks\000before\000width\000after\000find\000groups\000node\000search_kind\000least\000part\000byte\000literal\000first\000heads\000places\000needed\000set\000run\000count\000prev\000last_ptr\000jump\000ptr\000toplevel\000lastmark\000lastindex\000rep\000below\000above\000program\000begin\000start\000end\000marks\000must_advance\000match_all\000repeat\000saved\000steps\000top\000again\000reset\000advance\000match\000search\000";
+        "op\000arg\000nxt\000sub\000lo\000hi\000size\000text\000table\000wide\000high\000fold\000negated\000whole\000words\000alts\000code\000istext\000at\000refers\000set_node\000one\000block\000body\000known\000budget\000add\000masks\000before\000width\000after\000find\000groups\000node\000search_kind\000least\000part\000byte\000literal\000first\000heads\000places\000needed\000set\000run\000count\000prev\000last_ptr\000jump\000ptr\000toplevel\000lastmark\000lastindex\000rep\000below\000above\000program\000begin\000start\000end\000marks\000must_advance\000match_all\000repeat\000saved\000steps\000top\000again\000reset\000advance\000mark\000match\000search\000";
 
 }  // namespace snk::re::_engine
 
@@ -693,10 +693,14 @@ struct State : Object {
     // again where this one was empty.
     SNK_SMALL void advance();
 
-    // L1058: def match(self) -> bool:
+    // L1058: def mark(self, k: int) -> i64:
+    // Where group k // 2 starts, or for an odd k ends; -1: it took no part.
+    SNK_SMALL std::int64_t mark(Int k);
+
+    // L1062: def match(self) -> bool:
     SNK_SMALL bool match();
 
-    // L1062: def search(self) -> bool:
+    // L1066: def search(self) -> bool:
     SNK_SMALL bool search();
 
     void trace_fields(py::Tracer& t) const;
@@ -757,13 +761,14 @@ inline constexpr py::Member State_members_[] =
         {407, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
         {413, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
         {421, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {427, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
+        {426, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {432, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
 inline constexpr std::uint16_t State_by_name_[] =
-        {17, 15, 2, 4, 8, 7, 6, 18, 10, 9, 0, 5, 11, 16, 12, 19, 3, 13, 1, 14};
+        {17, 15, 2, 4, 8, 7, 18, 6, 19, 10, 9, 0, 5, 11, 16, 12, 20, 3, 13, 1, 14};
 inline constexpr py::MemberRef State_vars_[] =
         {{0, 0}, {0, 1}, {0, 2}, {0, 3}, {0, 4}, {0, 5}, {0, 6}, {0, 7}, {0, 8}, {0, 9}, {0, 10},
         {0, 11}, {0, 12}, {0, 13}, {0, 14}};
-inline constexpr py::TypeTable State_table_{reflect_pool_, State_members_, State_by_name_, 20,
+inline constexpr py::TypeTable State_table_{reflect_pool_, State_members_, State_by_name_, 21,
         nullptr, nullptr, nullptr, 0, State_vars_, 15, 1};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
@@ -940,63 +945,63 @@ std::int64_t _after_run(State* st, Node_* node, std::int64_t ptr);
 // L951: def _mark_alternative(alt: _Node) -> None:
 void _mark_alternative(Node_* alt);
 
-// L1066: def _save_marks(st: State, lastmark: i64) -> None:
+// L1070: def _save_marks(st: State, lastmark: i64) -> None:
 void _save_marks(State* st, std::int64_t lastmark);
 
-// L1071: def _restore_marks(st: State, lastmark: i64) -> None:
+// L1075: def _restore_marks(st: State, lastmark: i64) -> None:
 void _restore_marks(State* st, std::int64_t lastmark);
 
-// L1078: def _drop_marks(st: State, lastmark: i64) -> None:
+// L1082: def _drop_marks(st: State, lastmark: i64) -> None:
 void _drop_marks(State* st, std::int64_t lastmark);
 
-// L1083: def _is_word(st: State, at: i64, category: i64) -> bool:
+// L1087: def _is_word(st: State, at: i64, category: i64) -> bool:
 SNK_SMALL bool _is_word(State* st, std::int64_t at, std::int64_t category);
 
-// L1090: def _at(st: State, ptr: i64, at: i64) -> bool:
+// L1094: def _at(st: State, ptr: i64, at: i64) -> bool:
 // Check if the place is at the given position (sre_lib.h's at).
 bool _at(State* st, std::int64_t ptr, std::int64_t at);
 
-// L1116: def _one(st: State, node: _Node, ptr: i64) -> i64:
+// L1120: def _one(st: State, node: _Node, ptr: i64) -> i64:
 // The place after the character at ptr if the node matches it, else -1; ptr is before the end.
 std::int64_t _one(State* st, Node_* node, std::int64_t ptr);
 
-// L1133: def _is_at(st: State, node: _Node, ptr: i64) -> bool:
+// L1137: def _is_at(st: State, node: _Node, ptr: i64) -> bool:
 // Whether the node, one character or a text, matches at ptr.
 SNK_SMALL bool _is_at(State* st, Node_* node, std::int64_t ptr);
 
-// L1140: def _count(st: State, node: _Node, ptr: i64, most: i64) -> i64:
+// L1144: def _count(st: State, node: _Node, ptr: i64, most: i64) -> i64:
 // The place after at most so many characters in a row that the node matches.
 std::int64_t _count(State* st, Node_* node, std::int64_t ptr, std::int64_t most);
 
-// L1184: def _forward(st: State, ptr: i64, stop: i64, n: i64) -> i64:
+// L1188: def _forward(st: State, ptr: i64, stop: i64, n: i64) -> i64:
 // The place n characters after ptr, or -1 where stop comes before it.
 std::int64_t _forward(State* st, std::int64_t ptr, std::int64_t stop, std::int64_t n);
 
-// L1196: def _backward(st: State, ptr: i64, n: i64) -> i64:
+// L1200: def _backward(st: State, ptr: i64, n: i64) -> i64:
 // The place n characters before ptr, or -1 where the text begins after it.
 std::int64_t _backward(State* st, std::int64_t ptr, std::int64_t n);
 
-// L1210: def _same_group(st: State, node: _Node, ptr: i64) -> i64:
+// L1214: def _same_group(st: State, node: _Node, ptr: i64) -> i64:
 // The place after a group's text at ptr, or -1 (GROUPREF).
 std::int64_t _same_group(State* st, Node_* node, std::int64_t ptr);
 
-// L1246: def _stands(st: State, node: _Node, ptr: i64) -> bool:
+// L1250: def _stands(st: State, node: _Node, ptr: i64) -> bool:
 // Whether an assertion about one character or a text (its lo is 1) holds at ptr.
 bool _stands(State* st, Node_* node, std::int64_t ptr);
 
-// L1252: def _wait(st: State, jump: i64, node: _Node, ptr: i64, toplevel: bool) -> _Frame:
+// L1256: def _wait(st: State, jump: i64, node: _Node, ptr: i64, toplevel: bool) -> _Frame:
 // A new context's place: what waits while the rest is matched (DO_JUMP).
 SNK_SMALL Frame_* _wait(State* st, std::int64_t jump, Node_* node, std::int64_t ptr, bool toplevel);
 
-// L1270: def _next_alternative(st: State, node: _Node, i: i64, ptr: i64) -> i64:
+// L1274: def _next_alternative(st: State, node: _Node, i: i64, ptr: i64) -> i64:
 // The first alternative from the i-th that the byte at ptr does not rule out, or -1.
 std::int64_t _next_alternative(State* st, Node_* node, std::int64_t i, std::int64_t ptr);
 
-// L1283: def _match(st: State, node: _Node, toplevel: bool) -> bool:
+// L1287: def _match(st: State, node: _Node, toplevel: bool) -> bool:
 // Check if the text matches the pattern from st.ptr on; where it does, st.ptr is its end.
 bool _match(State* st, Node_* node, bool toplevel);
 
-// L1803: def _search(st: State) -> bool:
+// L1807: def _search(st: State) -> bool:
 // Look for the first match from st.start on: where there is one, st.start is its start.
 bool _search(State* st);
 

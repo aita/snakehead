@@ -1313,9 +1313,9 @@ bool Square_corners::next(Int& out)
 }
 
 // L103: def __init__(self, value: int, kids: list["Tree"]) -> None:
-void Tree::init_(Int value, list<Tree*> kids)
+void Tree::init_(std::int64_t value, list<Tree*> kids)
 {
-    this->value = py::stored<Int>(this, value);
+    this->value = value;
     this->kids = py::stored<list<Tree*>>(this, kids);
 }
 
@@ -1373,8 +1373,8 @@ void main()
                     (generator_values::leaves*) leaves_1, (Tree*) t,
                     (generator_values::Tree_walk*) Tree_walk_1, (str) line,
                     (generator_values::Tree_lines*) Tree_lines_1, (list<Shape*>) shapes,
-                    (Shape*) sh, (Iterator<Int>*) generator_3, (Iterator<Int>*) fb,
-                    (list<Int>) comp, (Iterator<Int>*) generator_4);
+                    (Iterator<Int>*) generator_3, (Iterator<Int>*) fb, (list<Int>) comp,
+                    (Iterator<Int>*) generator_4);
     // L146: print(next(g), next(g))
     Int tmp_1 = py::next_or_stop(g);  SNK_KEEP(tmp_1); SNK_CHECK_GC(146);
     Int tmp_2 = py::next_or_stop(g);  SNK_CHECK(146); SNK_GC_WITH(tmp_2);
@@ -1533,7 +1533,7 @@ void main()
     }
             SNK_DROP(Tree_lines_1, line); SNK_CHECK(212);
     list<Shape*> shapes{py::make<Shape>(), py::make<Square>()};  SNK_KEEP(shapes);
-    for (Shape* sh : shapes) {  SNK_KEEP(sh); SNK_GC_POLL(215);
+    for (Shape* sh : shapes) {  SNK_GC_WITH(sh); SNK_POLL(215);
         // L216: for c in sh.corners():
         //           print("corner", c)
         Iterator<Int>* corners_1 = sh->corners();  SNK_CHECK(216);

@@ -53,7 +53,6 @@ struct Q : Object {
     static const py::Descriptor descriptor;
     Int k{};
     Any items{};
-    Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
     void init_(Int k, Any items);

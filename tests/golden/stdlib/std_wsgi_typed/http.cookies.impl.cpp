@@ -1869,9 +1869,9 @@ Any _date_end(Any text, Any i)
     Any n = py::dyn::unbound();
     Any rest = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), text, i, comma, day, at, n, rest, (Any) tmp_9, (Int) tmp_12,
-                    (py::shadow::ErasedWide) held, (Int) _dyn_n_442_4, (Any) tmp_14, (Any) tmp_15,
-                    (Any) tmp_16, (Int) tmp_17, (Any) tmp_18, (Any) tmp_19, (str) tmp_22,
-                    (Any) tmp_23, (str) tmp_26, (Any) tmp_27, (Any) tmp_29);
+                    (py::shadow::ErasedWide) held, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16,
+                    (Any) tmp_18, (Any) tmp_19, (Any) tmp_23, (str) tmp_26, (Any) tmp_27,
+                    (Any) tmp_29);
     comma = py::dyn::callmethod(site_find_1, text, {py::box(str(",")), i});
             SNK_KEEP(comma); SNK_CHECK(435);
     // L436: day = text[i:comma] if comma > 0 else ""
@@ -1933,7 +1933,7 @@ Any _date_end(Any text, Any i)
     }
     {
         auto held = list<Int>{11, 10, 9};  SNK_KEEP(held);
-        for (Int _dyn_n_442_4 : held) {  SNK_KEEP(_dyn_n_442_4);
+        for (Int _dyn_n_442_4 : held) {
             n = py::box(_dyn_n_442_4);  SNK_KEEP(n);
             // L443: rest = text[at + n : at + n + 13]
             Any tmp_14 = py::dyn::add(at, n);  SNK_KEEP(tmp_14); SNK_CHECK(443);
@@ -1946,7 +1946,7 @@ Any _date_end(Any text, Any i)
             //         and rest[0] in _SPACE and _all_of(rest[1:9], "0123456789:")
             //               and rest[9] in _SPACE and rest[10:] == "GMT"):
             //           return at + n + 13
-            Int tmp_17 = py::dyn::len(rest);  SNK_KEEP(tmp_17); SNK_CHECK(444);
+            Int tmp_17 = py::dyn::len(rest);  SNK_CHECK(444);
             if (tmp_17 == 13) {
                 Any tmp_18 = py::dyn::add(at, n);  SNK_KEEP(tmp_18); SNK_CHECK(444);
                 Any tmp_19 = py::dyn::getslice(text, at, tmp_18, Any());
@@ -1957,7 +1957,7 @@ Any _date_end(Any text, Any i)
                 bool tmp_20 = py::dyn::truth(_all_of_2);  SNK_CHECK(444);
                 if (tmp_20) {
                     Any tmp_21 = py::dyn::getitem(rest, py::box(Int(0)));  SNK_CHECK(444);
-                    str tmp_22 = py::dyn::str_to_find(tmp_21);  SNK_KEEP(tmp_22); SNK_CHECK(444);
+                    str tmp_22 = py::dyn::str_to_find(tmp_21);  SNK_CHECK(444);
                     if (py::load_global(cookies::SPACE_).contains(tmp_22)) {
                         Any tmp_23 = py::dyn::getslice(rest, py::box(Int(1)), py::box(Int(9)),
                                 Any());  SNK_KEEP(tmp_23); SNK_CHECK(444);
@@ -1987,7 +1987,6 @@ Any _date_end(Any text, Any i)
                                     SNK_DROP(tmp_26);
                         }
                     }
-                            SNK_DROP(tmp_22);
                 }
             }
         }

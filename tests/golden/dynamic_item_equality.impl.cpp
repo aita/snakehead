@@ -84,14 +84,14 @@ SNK_SMALL bool K::eq_(Any other)
     py::Unrooted unrooted_;
     // L17: return self.x == (other.x if isinstance(other, K) else other)
     Any snk_u = this->x;
-    Any value_1;  SNK_ROOTS(other, snk_u, (Any) value_1);
+    Any value_1;  SNK_ROOTS(other, snk_u);
     if (py::any_is_object<K>(other)) {
-        K* tmp_1 = py::unbox_object<K>(other, nullptr);  SNK_CHECK(17); SNK_GC_WITH(tmp_1);
-        value_1 = tmp_1->x;  SNK_KEEP(value_1);
+        K* tmp_1 = py::unbox_object<K>(other, nullptr);  SNK_CHECK(17); SNK_GC_WITH(value_1, tmp_1);
+        value_1 = tmp_1->x;
     } else {
-        value_1 = other;  SNK_KEEP(value_1);
+        value_1 = other;
     }
-            SNK_DROP(other); SNK_GC();
+            SNK_DROP(other); SNK_GC_WITH(value_1);
     bool tmp_2 = py::dyn::eq(snk_u, value_1);  SNK_CHECK(17);
     return tmp_2;
 }
@@ -400,27 +400,21 @@ void snk_h_start()
 void K::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->x);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType K::gc_type{sizeof(K), &py::trace_object<K>, nullptr, false, 0, &K::descriptor};
 const py::Descriptor K::descriptor{"K", nullptr, &K::gc_type, "__main__",
         py::type_id("__main__", "K"), py::Kind::Class, 0, py::object_offset_of<K>};
 
-void Never::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Never::trace_fields(py::Tracer&) const {}
 
-const py::GcType Never::gc_type{sizeof(Never), &py::trace_object<Never>, nullptr, false, 0,
-        &Never::descriptor};
+const py::GcType Never::gc_type{sizeof(Never), nullptr, nullptr, false, 0, &Never::descriptor};
 const py::Descriptor Never::descriptor{"Never", nullptr, &Never::gc_type, "__main__",
         py::type_id("__main__", "Never"), py::Kind::Class, 0, py::object_offset_of<Never>};
 
 void D::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->a);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType D::gc_type{sizeof(D), &py::trace_object<D>, nullptr, false, 0, &D::descriptor};
@@ -448,8 +442,7 @@ static const py::dyn::Method snk_dyn_K_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_K_init_[] = {{"x", 0, false}};
 static const py::dyn::ClassTable snk_dyn_K_{&K::descriptor, snk_dyn_K_fields_, 1,
-        snk_dyn_K_methods_, 4, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<K*>(o)->dyn_attrs_; }, snk_dyn_K_init_, 1,
+        snk_dyn_K_methods_, 4, nullptr, 0, nullptr, snk_dyn_K_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<K>(), a[0]))); },
         "K.__init__", 0, nullptr, 0, &py::dyn::clone_object<K>};
@@ -469,8 +462,7 @@ static const py::dyn::Method snk_dyn_Never_methods_[] = {
          return py::box(static_cast<Never*>(o)->snk_u_ZuZult_Zu(a[0])); }},
 };
 static const py::dyn::ClassTable snk_dyn_Never_{&Never::descriptor, nullptr, 0,
-        snk_dyn_Never_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Never*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Never_methods_, 3, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Never>())); }, "Never", 0, nullptr, 0,
         &py::dyn::clone_object<Never>};
@@ -484,8 +476,7 @@ static const py::dyn::DataField snk_dyn_D_data_[] = {
     {"a", 15},
 };
 static const py::dyn::ClassTable snk_dyn_D_{&D::descriptor, snk_dyn_D_fields_, 1, nullptr, 0,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<D*>(o)->dyn_attrs_; },
-        snk_dyn_D_init_, 1,
+        nullptr, 0, nullptr, snk_dyn_D_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<D>(), a[0]))); },
         "D.__init__", 131, snk_dyn_D_data_, 1, &py::dyn::clone_object<D>};

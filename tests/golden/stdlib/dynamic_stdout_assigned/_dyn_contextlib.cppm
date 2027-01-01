@@ -14,7 +14,7 @@
 //         Rights Reserved.
 // Used under the PSF License Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON
 //         in this repository).
-// Changes: no functools.wraps; __traceback__ is left as it is.
+// Changes: __traceback__ is left as it is.
 module;
 
 #include "snakehead/check.hpp"

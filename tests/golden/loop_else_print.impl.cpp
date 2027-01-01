@@ -24,13 +24,13 @@ using py::Int, py::list;
 constexpr const char* snk_file_ = "loop_else_print.py";
 
 // L7: def find(xs: list[int], x: int) -> int:
-Int find(list<Int> xs, Int x)
+Int find(list<Int> xs, std::int64_t x)
 {
     SNK_DEF("find", 7, Int);
 
     bool broke8_4 = false;
     for (std::int64_t i = 0; i < py::len(xs).value(); i++) {  SNK_POLL(8);
-        if (xs.unchecked(i) == x) {
+        if (xs.unchecked(i) == py::small(x)) {
             py::print("found at", i);
             broke8_4 = true;
             break;
@@ -45,13 +45,13 @@ Int find(list<Int> xs, Int x)
 }
 
 // L17: def first_square_above(n: int) -> int:
-Int first_square_above(Int n)
+std::int64_t first_square_above(std::int64_t n)
 {
-    SNK_DEF("first_square_above", 17, Int);
+    SNK_DEF("first_square_above", 17, std::int64_t);
 
     std::int64_t k = 0;
     bool broke19_4 = false;
-    while (py::small(k * k) <= n) {  SNK_POLL(19);
+    while (k * k <= n) {  SNK_POLL(19);
         k += 1;
         if (k > 100) {
             broke19_4 = true;
@@ -61,7 +61,7 @@ Int first_square_above(Int n)
     if (!broke19_4) {
         py::print("found without a break");
     }
-    return py::small(k * k);
+    return k * k;
 }
 
 // L28: def main() -> None:
@@ -72,15 +72,15 @@ void main()
     // L29: print(find([3, 1, 4], 4), find([3, 1, 4], 9))
     Int find_1 = loop_else_print::find(list<Int>{3, 1, 4}, 4);  SNK_CHECK(29);
     Int find_2 = loop_else_print::find(list<Int>{3, 1, 4}, 9);  SNK_CHECK(29);
-            SNK_ROOTS((py::shadow::ErasedWide) held, (list<Int>) row,
-                    (py::shadow::ErasedWide) held_2, (Int) a, (list<Int>) none, (Int) x);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
+                    (list<Int>) none);
     py::print(find_1, find_2);  SNK_CHECK_GC(29);
     // L30: print(first_square_above(10))
-    Int first_square_above_1 = loop_else_print::first_square_above(10);  SNK_CHECK(30);
+    std::int64_t first_square_above_1 = loop_else_print::first_square_above(10);  SNK_CHECK(30);
     py::print(first_square_above_1);  SNK_CHECK_GC(30);
     {
         auto&& held = list<list<Int>>{list<Int>{1, 2}, list<Int>{3, 4}};  SNK_KEEP(held);
-        for (list<Int> row : held) {  SNK_KEEP(row); SNK_GC_POLL(31);
+        for (list<Int> row : held) {  SNK_GC_WITH(row); SNK_POLL(31);
             bool broke32_8 = false;
             for (Int v : row) {  SNK_POLL(32);
                 if (v == 2) {
@@ -96,10 +96,10 @@ void main()
     bool broke37_4 = false;
     {
         auto&& held_2 = list<Int>{1, 2, 3};  SNK_KEEP(held_2);
-        for (Int a : held_2) {  SNK_KEEP(a); SNK_GC_POLL(37);
+        for (Int a : held_2) {  SNK_GC_WITH(a); SNK_POLL(37);
             {
                 auto held_3 = list<Int>{10, 20};
-                for (Int b : held_3) {  SNK_GC_WITH(held_3); SNK_POLL(38);
+                for (Int b : held_3) {  SNK_GC_WITH(a, held_3); SNK_POLL(38);
                 }
             }
             if (a == 2) {
@@ -113,7 +113,7 @@ void main()
         py::print("not reached");  SNK_GC();
     }
     list<Int> none = list<Int>::to_fill();  SNK_KEEP(none);
-    for (Int x : none) {  SNK_KEEP(x); SNK_GC_POLL(47);
+    for (Int x : none) {  SNK_GC_WITH(x); SNK_POLL(47);
         py::print(x);  SNK_CHECK(48);
     }
             SNK_DROP(none);

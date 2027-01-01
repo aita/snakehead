@@ -24,24 +24,24 @@ f 59 70 23 g
 85 40 print(n, s)
 87 41 x, n = n, 7
 94 42 print(x > 1, n)
-96 43 s, t = xs[0]
-100 44 print(s, t)
-101 45 s, (n, x) = "k", (n + 1, 2)
-112 46 print(s, n, x == 2.0)
-113 47 if isinstance(s, str):
-115 48 s, n = len(s), n
-119 49 print(s, n)
-f 74 121 36 h
-124 30 f(1, None)
-129 31 f(None, 2)
-130 32 f(1, 2)
-132 33 print(type(g(A())).__name__, type(g(B())).__name__)
-138 52 h(3, 1.5, [(8, "e")])
-140 53 h("z", 1.5, [(8, "e")])
-142 54 o: int | None = None
-143 55 w: int | None = 3
-144 56 if w is not None:
-146 57 o, w = w, o
-153 58 print(o, w)
-f 125 155 1 <module>
-159 30 f(1, None)
+95 43 s, t = xs[0]
+97 44 print(s, t)
+98 45 s, (n, x) = "k", (n + 1, 2)
+109 46 print(s, n, x == 2.0)
+110 47 if isinstance(s, str):
+112 48 s, n = len(s), n
+116 49 print(s, n)
+f 74 118 36 h
+121 30 f(1, None)
+126 31 f(None, 2)
+127 32 f(1, 2)
+129 33 print(type(g(A())).__name__, type(g(B())).__name__)
+135 52 h(3, 1.5, [(8, "e")])
+137 53 h("z", 1.5, [(8, "e")])
+139 54 o: int | None = None
+140 55 w: int | None = 3
+141 56 if w is not None:
+143 57 o, w = w, o
+150 58 print(o, w)
+f 122 152 1 <module>
+156 30 f(1, None)

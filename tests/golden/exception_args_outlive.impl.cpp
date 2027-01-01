@@ -22,15 +22,15 @@ using py::Any, py::BaseException, py::Exception, py::IndexError, py::Int, py::Ke
 constexpr const char* snk_file_ = "exception_args_outlive.py";
 
 // L7: def __init__(self, n: int) -> None:
-SNK_SMALL void K::init_(Int n)
+SNK_SMALL void K::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L12: def __init__(self, k: K, m: int) -> None:
 SNK_SMALL void Own::init_(K* k, Int m)
 {
-    this->m = py::stored<Int>(this, k->n + m);
+    this->m = py::stored<Int>(this, py::small(k->n) + m);
 }
 
 // L17: def __init__(self, k: K) -> None:
@@ -42,7 +42,7 @@ SNK_SMALL void Sup::init_(K* k)
 }
 
 // L29: def f(i: int, how: int) -> None:
-void f(Int i, Int how)
+void f(std::int64_t i, std::int64_t how)
 {
     SNK_DEF("f", 29, void);
 
@@ -61,7 +61,7 @@ void f(Int i, Int how)
         SNK_RAISE(py::init(py::exception_new(py::make<Own>(), py::box(arg_1), py::box(Int(2))),
                 arg_1, 2), 32);
     }
-    if (how == 3) {  SNK_ROOTS(i);
+    if (how == 3) {
         // L33: raise Sup(K(i))
         Sup* sup_1 = py::init_rooted(py::make<Sup>(), py::init(py::make<K>(), i));  SNK_CHECK(33);
         SNK_RAISE(sup_1, 33);
@@ -104,16 +104,16 @@ void f(Int i, Int how)
 }
 
 // L47: def g(i: int) -> int:
-Int g(Int i)
+Int g(std::int64_t i)
 {
     SNK_DEF_RECURSIVE("g", 47, Int);
 
-    py::stack<K> k_obj;  SNK_ROOTS(i, k_obj, (Int) value_1);
+    py::stack<K> k_obj;  SNK_ROOTS(k_obj);
     K* k = py::init(k_obj.make(), i);  SNK_GC();
     // L49: return k.n * 3 + 1 if i < 5 else g(i - 1) + 1
-    Int value_1;  SNK_KEEP(value_1);
+    Int value_1;
     if (i < 5) {
-        value_1 = py::own::add<1>(k->n * 3, Int(1));
+        value_1 = py::small(k->n * 3 + 1);
     } else {
         Int g_1 = exception_args_outlive::g(i - 1);  SNK_CHECK(49);
         value_1 = g_1 + 1;
@@ -148,8 +148,7 @@ SNK_SMALL str show(Any a)
 // L59: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 59, void);
-    SNK_ROOTS((Int) s, (list<str>) comp, (py::shadow::ErasedWide) held, (Any) a);
+    SNK_DEF("main", 59, void);  SNK_ROOTS((Int) s, (list<str>) comp, (py::shadow::ErasedWide) held);
 
     for (std::int64_t how = 0; how < 11; ) {  SNK_GC_POLL(60);
         const std::int64_t how_end_1 = py::range_block_end(how, 11, 1);
@@ -158,14 +157,14 @@ void main()
                 const std::int64_t i_end_1 = py::range_block_end(i, 2, 1);
                 for (; i < i_end_1; i++) {  SNK_GC();
                     SNK_TRY {
-                        exception_args_outlive::f(py::small(i), py::small(how));  SNK_CHECK(63);
+                        exception_args_outlive::f(i, how);  SNK_CHECK(63);
                     } SNK_EXCEPT_OF(Exception, (Exception, StopIteration), e) {
                         Int s = exception_args_outlive::g(30);  SNK_KEEP(s); SNK_CHECK(65);
                         // L66: print(how, s, [show(a) for a in e.args])
                         list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
                         {
                             auto&& held = py::exception_args(e);  SNK_KEEP(held);
-                            for (Any a : held) {  SNK_KEEP(a); SNK_GC_POLL(66);
+                            for (Any a : held) {  SNK_GC_WITH(a); SNK_POLL(66);
                                 str show_1 = exception_args_outlive::show(a);  SNK_CHECK(66);
                                 comp.append(show_1);
                             }

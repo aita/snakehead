@@ -55,14 +55,15 @@ SNK_SMALL bool Num::snk_u_ZuZugt_Zu(Any other)
     const py::call_level level_;
     // L11: return self.n > (other.n if isinstance(other, Num) else other)
     Any snk_u = this->n;
-    Any value_1;  SNK_ROOTS(other, snk_u, (Any) value_1);
+    Any value_1;  SNK_ROOTS(other, snk_u);
     if (py::any_is_object<Num>(other)) {
-        Num* tmp_1 = py::unbox_object<Num>(other, nullptr);  SNK_CHECK(11); SNK_GC_WITH(tmp_1);
-        value_1 = tmp_1->n;  SNK_KEEP(value_1);
+        Num* tmp_1 = py::unbox_object<Num>(other, nullptr);
+                SNK_CHECK(11); SNK_GC_WITH(value_1, tmp_1);
+        value_1 = tmp_1->n;
     } else {
-        value_1 = other;  SNK_KEEP(value_1);
+        value_1 = other;
     }
-            SNK_DROP(other); SNK_GC();
+            SNK_DROP(other); SNK_GC_WITH(value_1);
     bool tmp_2 = py::dyn::gt(snk_u, value_1);  SNK_CHECK(11);
     return tmp_2;
 }
@@ -97,14 +98,15 @@ SNK_SMALL bool Num::snk_u_ZuZult_Zu(Any other)
     py::Unrooted unrooted_;
     // L14: return self.n < (other.n if isinstance(other, Num) else other)
     Any snk_u = this->n;
-    Any value_1;  SNK_ROOTS(other, snk_u, (Any) value_1);
+    Any value_1;  SNK_ROOTS(other, snk_u);
     if (py::any_is_object<Num>(other)) {
-        Num* tmp_1 = py::unbox_object<Num>(other, nullptr);  SNK_CHECK(14); SNK_GC_WITH(tmp_1);
-        value_1 = tmp_1->n;  SNK_KEEP(value_1);
+        Num* tmp_1 = py::unbox_object<Num>(other, nullptr);
+                SNK_CHECK(14); SNK_GC_WITH(value_1, tmp_1);
+        value_1 = tmp_1->n;
     } else {
-        value_1 = other;  SNK_KEEP(value_1);
+        value_1 = other;
     }
-            SNK_DROP(other); SNK_GC();
+            SNK_DROP(other); SNK_GC_WITH(value_1);
     bool tmp_2 = py::dyn::lt(snk_u, value_1);  SNK_CHECK(14);
     return tmp_2;
 }
@@ -139,14 +141,15 @@ SNK_SMALL bool Num::eq_(Any other)
     py::Unrooted unrooted_;
     // L17: return self.n == (other.n if isinstance(other, Num) else other)
     Any snk_u = this->n;
-    Any value_1;  SNK_ROOTS(other, snk_u, (Any) value_1);
+    Any value_1;  SNK_ROOTS(other, snk_u);
     if (py::any_is_object<Num>(other)) {
-        Num* tmp_1 = py::unbox_object<Num>(other, nullptr);  SNK_CHECK(17); SNK_GC_WITH(tmp_1);
-        value_1 = tmp_1->n;  SNK_KEEP(value_1);
+        Num* tmp_1 = py::unbox_object<Num>(other, nullptr);
+                SNK_CHECK(17); SNK_GC_WITH(value_1, tmp_1);
+        value_1 = tmp_1->n;
     } else {
-        value_1 = other;  SNK_KEEP(value_1);
+        value_1 = other;
     }
-            SNK_DROP(other); SNK_GC();
+            SNK_DROP(other); SNK_GC_WITH(value_1);
     bool tmp_2 = py::dyn::eq(snk_u, value_1);  SNK_CHECK(17);
     return tmp_2;
 }
@@ -202,14 +205,15 @@ SNK_SMALL Num* Num::operator+(Any other)
     py::Unrooted unrooted_;
     // L20: return Num(self.n + (other.n if isinstance(other, Num) else other))
     Any snk_u = this->n;
-    Any value_1;  SNK_ROOTS(other, snk_u, (Any) value_1);
+    Any value_1;  SNK_ROOTS(other, snk_u);
     if (py::any_is_object<Num>(other)) {
-        Num* tmp_1 = py::unbox_object<Num>(other, nullptr);  SNK_CHECK(20); SNK_GC_WITH(tmp_1);
-        value_1 = tmp_1->n;  SNK_KEEP(value_1);
+        Num* tmp_1 = py::unbox_object<Num>(other, nullptr);
+                SNK_CHECK(20); SNK_GC_WITH(value_1, tmp_1);
+        value_1 = tmp_1->n;
     } else {
-        value_1 = other;  SNK_KEEP(value_1);
+        value_1 = other;
     }
-            SNK_DROP(other); SNK_GC();
+            SNK_DROP(other); SNK_GC_WITH(value_1);
     Any tmp_2 = py::dyn::add(snk_u, value_1);  SNK_CHECK(20);
     return py::init(py::make<Num>(), tmp_2);
 }
@@ -286,14 +290,15 @@ SNK_SMALL Num* Num::snk_u_ZuZufloordiv_Zu(Any other)
     const py::call_level level_;
     // L26: return Num(self.n // (other.n if isinstance(other, Num) else other))
     Any snk_u = this->n;
-    Any value_1;  SNK_ROOTS(other, snk_u, (Any) value_1);
+    Any value_1;  SNK_ROOTS(other, snk_u);
     if (py::any_is_object<Num>(other)) {
-        Num* tmp_1 = py::unbox_object<Num>(other, nullptr);  SNK_CHECK(26); SNK_GC_WITH(tmp_1);
-        value_1 = tmp_1->n;  SNK_KEEP(value_1);
+        Num* tmp_1 = py::unbox_object<Num>(other, nullptr);
+                SNK_CHECK(26); SNK_GC_WITH(value_1, tmp_1);
+        value_1 = tmp_1->n;
     } else {
-        value_1 = other;  SNK_KEEP(value_1);
+        value_1 = other;
     }
-            SNK_DROP(other); SNK_GC();
+            SNK_DROP(other); SNK_GC_WITH(value_1);
     Any tmp_2 = py::dyn::floordiv(snk_u, value_1);  SNK_CHECK(26);
     return py::init(py::make<Num>(), tmp_2);
 }
@@ -349,14 +354,15 @@ SNK_SMALL Num* Num::operator*(Any other)
     py::Unrooted unrooted_;
     // L29: return Num(self.n * (other.n if isinstance(other, Num) else other))
     Any snk_u = this->n;
-    Any value_1;  SNK_ROOTS(other, snk_u, (Any) value_1);
+    Any value_1;  SNK_ROOTS(other, snk_u);
     if (py::any_is_object<Num>(other)) {
-        Num* tmp_1 = py::unbox_object<Num>(other, nullptr);  SNK_CHECK(29); SNK_GC_WITH(tmp_1);
-        value_1 = tmp_1->n;  SNK_KEEP(value_1);
+        Num* tmp_1 = py::unbox_object<Num>(other, nullptr);
+                SNK_CHECK(29); SNK_GC_WITH(value_1, tmp_1);
+        value_1 = tmp_1->n;
     } else {
-        value_1 = other;  SNK_KEEP(value_1);
+        value_1 = other;
     }
-            SNK_DROP(other); SNK_GC();
+            SNK_DROP(other); SNK_GC_WITH(value_1);
     Any tmp_2 = py::dyn::mul(snk_u, value_1);  SNK_CHECK(29);
     return py::init(py::make<Num>(), tmp_2);
 }
@@ -471,7 +477,6 @@ void snk_h_start()
 void Num::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType Num::gc_type{sizeof(Num), &py::trace_object<Num>, nullptr, false, 0,
@@ -522,8 +527,7 @@ static const py::dyn::Method snk_dyn_Num_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Num_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Num_{&Num::descriptor, snk_dyn_Num_fields_, 1,
-        snk_dyn_Num_methods_, 9, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Num*>(o)->dyn_attrs_; }, snk_dyn_Num_init_, 1,
+        snk_dyn_Num_methods_, 9, nullptr, 0, nullptr, snk_dyn_Num_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Num>(), a[0]))); },
         "Num.__init__", 0, nullptr, 0, &py::dyn::clone_object<Num>};

@@ -32,7 +32,7 @@ compiles, has nothing of it; a header of the runtime's has the declarations, and
 | Windows, MSVC | no usual place | works |
 
 **(a) where it is found, else (b)**, and one option to force either, `--c-libs=MODE` or
-`build(c_libs=MODE)`:
+`c-libs` in `[build]`:
 
 - `auto` (the default): the system's, else the sources, with one line that says so when it fetches.
 - `system`: the system's, else an error. It never fetches.

@@ -31,7 +31,6 @@ export namespace snk::dynamic_set_looked_for {
 struct Same : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L21: def __hash__(self):
     SNK_SMALL Int hash_();
@@ -39,7 +38,7 @@ struct Same : Object {
     // L24: def __eq__(self, other):
     SNK_SMALL bool eq_(Any other);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 inline std::uint64_t hash_key(Same* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(Same* a, Same* b) { return py::py_eq(a, b); }

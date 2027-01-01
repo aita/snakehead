@@ -112,41 +112,41 @@ file struct_.impl.cpp ../../stdlib/struct.py
 349 324 out.append(_read_pascal(buffer, at, count))
 350 325 elif code != "x":
 362 326 for k in range(count):
-375 327 if code == "c":
-376 328 out.append(_read_bytes(buffer, at + k, 1))
-378 329 elif code == "?":
-379 330 out.append(_read_bool(buffer, at + k))
-381 331 elif code in "efd":
-382 332 out.append(_read_float(buffer, at + k * size, size, little))
-386 333 elif code in "bhilqn":
-387 334 out.append(_read_int(buffer, at + k * size, size, little))
-392 336 out.append(_read_uint(buffer, at + k * size, size, little))
-400 327 if code == "c":
-401 328 out.append(_read_bytes(buffer, at + k, 1))
-403 329 elif code == "?":
-404 330 out.append(_read_bool(buffer, at + k))
-406 331 elif code in "efd":
-407 332 out.append(_read_float(buffer, at + k * size, size, little))
-411 333 elif code in "bhilqn":
-412 334 out.append(_read_int(buffer, at + k * size, size, little))
-417 336 out.append(_read_uint(buffer, at + k * size, size, little))
-427 337 return out
-431 452 def _held(buffer: bytes | bytearray) -> bytes:
-435 453 return buffer if isinstance(buffer, bytes) else bytes(_snapshot(buffer))
-446 464 def unpack_from(format: str | bytes, buffer: bytes | bytearray, offset: Any = 0) -> tuple[Any, ...]:
-453 466 text = _text(format)
-455 467 size = _groups(text)[1]
-458 468 at = _index(offset)
-459 469 if not -sys.maxsize - 1 <= at <= sys.maxsize:
-462 470 raise OverflowError("Python int too large to convert to C ssize_t")
-466 471 b = _held(buffer)
-468 472 return tuple(_items(text, b, _start(len(b), at, size)))
-474 115 _AS_INT = 0  # its __index__()
-477 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
-478 117 _AS_BOOL = 2  # bool() of it, and of any value
-479 118 _TYPE_NAME = 3  # the name of any value's type
-481 241 _known: dict[str, tuple[list[tuple[str, int, int, int]], int]] = {}
-488 115 _AS_INT = 0  # its __index__()
+374 327 if code == "c":
+375 328 out.append(_read_bytes(buffer, at + k, 1))
+377 329 elif code == "?":
+378 330 out.append(_read_bool(buffer, at + k))
+380 331 elif code in "efd":
+381 332 out.append(_read_float(buffer, at + k * size, size, little))
+385 333 elif code in "bhilqn":
+386 334 out.append(_read_int(buffer, at + k * size, size, little))
+391 336 out.append(_read_uint(buffer, at + k * size, size, little))
+399 327 if code == "c":
+400 328 out.append(_read_bytes(buffer, at + k, 1))
+402 329 elif code == "?":
+403 330 out.append(_read_bool(buffer, at + k))
+405 331 elif code in "efd":
+406 332 out.append(_read_float(buffer, at + k * size, size, little))
+410 333 elif code in "bhilqn":
+411 334 out.append(_read_int(buffer, at + k * size, size, little))
+416 336 out.append(_read_uint(buffer, at + k * size, size, little))
+426 337 return out
+430 452 def _held(buffer: bytes | bytearray) -> bytes:
+434 453 return buffer if isinstance(buffer, bytes) else bytes(_snapshot(buffer))
+445 464 def unpack_from(format: str | bytes, buffer: bytes | bytearray, offset: Any = 0) -> tuple[Any, ...]:
+452 466 text = _text(format)
+454 467 size = _groups(text)[1]
+457 468 at = _index(offset)
+458 469 if not -sys.maxsize - 1 <= at <= sys.maxsize:
+461 470 raise OverflowError("Python int too large to convert to C ssize_t")
+465 471 b = _held(buffer)
+467 472 return tuple(_items(text, b, _start(len(b), at, size)))
+473 115 _AS_INT = 0  # its __index__()
+476 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
+477 117 _AS_BOOL = 2  # bool() of it, and of any value
+478 118 _TYPE_NAME = 3  # the name of any value's type
+480 241 _known: dict[str, tuple[list[tuple[str, int, int, int]], int]] = {}
+487 115 _AS_INT = 0  # its __index__()
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
 49 46 inf: Final = float("inf")
@@ -157,15 +157,15 @@ file _dyn_math.cppm ../../stdlib/_dyn_math.py
 file _dyn_math.impl.cpp ../../stdlib/_dyn_math.py
 file dynamic_struct_parameters.cppm dynamic_struct_parameters.py
 29 53 class M:
-47 9 def g(x):
-58 18 def g():
-69 24 def g():
-77 27 def w():
-85 29 def nn():
-93 33 def fmt(): return "fn"
-101 32 def dd():
-109 35 def ii():
-117 39 r = a, g(), w(), dd(), ii(), [fmt for fmt in "ab"], (lambda fmt: fmt)(9)
+46 9 def g(x):
+57 18 def g():
+68 24 def g():
+76 27 def w():
+84 29 def nn():
+92 33 def fmt(): return "fn"
+100 32 def dd():
+108 35 def ii():
+116 39 r = a, g(), w(), dd(), ii(), [fmt for fmt in "ab"], (lambda fmt: fmt)(9)
 file dynamic_struct_parameters.impl.cpp dynamic_struct_parameters.py
 32 54 def acc2(self, d, fmt, *, got={}):
 48 55 got[fmt] = struct.unpack_from(fmt, d)[0]

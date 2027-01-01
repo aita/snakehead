@@ -191,7 +191,6 @@ void U::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->a);
     py::trace(t, this->b);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType U::gc_type{sizeof(U), &py::trace_object<U>, nullptr, false, 0, &U::descriptor};
@@ -201,7 +200,6 @@ const py::Descriptor U::descriptor{"U", nullptr, &U::gc_type, "__main__",
 void W::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->h);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(W, "W", "__main__");
@@ -230,8 +228,7 @@ static const py::dyn::Method snk_dyn_U_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_U_init_[] = {{"a", 0, false}, {"b", 0, false}};
 static const py::dyn::ClassTable snk_dyn_U_{&U::descriptor, snk_dyn_U_fields_, 2,
-        snk_dyn_U_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<U*>(o)->dyn_attrs_; }, snk_dyn_U_init_, 2,
+        snk_dyn_U_methods_, 3, nullptr, 0, nullptr, snk_dyn_U_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<U>(), a0_, a1_))); },
@@ -255,8 +252,7 @@ static const py::dyn::Method snk_dyn_W_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_W_init_[] = {{"h", 0, false}};
 static const py::dyn::ClassTable snk_dyn_W_{&W::descriptor, snk_dyn_W_fields_, 1,
-        snk_dyn_W_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<W*>(o)->dyn_attrs_; }, snk_dyn_W_init_, 1,
+        snk_dyn_W_methods_, 2, nullptr, 0, nullptr, snk_dyn_W_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<W>(), a0_))); },

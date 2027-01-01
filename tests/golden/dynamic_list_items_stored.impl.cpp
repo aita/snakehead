@@ -49,7 +49,7 @@ Int fill(Any xs, Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(xs, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS(xs, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -143,18 +143,18 @@ Int count(Any t)
 
     const py::call_level level_;
     Int n = 0;
-    Any x;  SNK_ROOTS(n, x, (py::dyn::Loop) loop_1, (Int) value_1);
+    Any x;  SNK_ROOTS(n, x, (py::dyn::Loop) loop_1);
     // L51: for x in t:
     //          n += count(x) if isinstance(x, list) else 1
     py::dyn::Loop loop_1 = py::dyn::loop(t);  SNK_KEEP(loop_1); SNK_CHECK_GC(51);
     while (loop_1.next(x)) {  SNK_KEEP(x); SNK_GC_POLL(51);
         // L52: n += count(x) if isinstance(x, list) else 1
-        Int value_1;  SNK_KEEP(value_1);
+        Int value_1;
         if (py::any_is_list(x)) {
             Int count_1 = dynamic_list_items_stored::count(x);  SNK_CHECK(52);
-            value_1 = count_1;  SNK_KEEP(value_1);
+            value_1 = count_1;
         } else {
-            value_1 = Int(1);  SNK_KEEP(value_1);
+            value_1 = Int(1);
         }
         n = py::own::add<1>(n, value_1);  SNK_KEEP(n);
     }
@@ -266,7 +266,6 @@ void snk_h_start()
 void Node::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->k);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Node, "Node", "__main__");
@@ -285,8 +284,7 @@ static const py::dyn::Method snk_dyn_Node_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Node_init_[] = {{"k", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Node_{&Node::descriptor, snk_dyn_Node_fields_, 1,
-        snk_dyn_Node_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Node*>(o)->dyn_attrs_; }, snk_dyn_Node_init_, 1,
+        snk_dyn_Node_methods_, 1, nullptr, 0, nullptr, snk_dyn_Node_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Node>(), a0_))); },

@@ -75,14 +75,15 @@ str shape(std::variant<Circle*, Rect*> s)
     SNK_DEF("shape", 60, str);
 
     bool matched = false;
-    Int r;  SNK_ROOTS(r, (Int) w, (Int) h);
+    Int r;
     if (s.index() == 0) {
         Point part_center = (*std::get_if<0>(&s))->center;
         if (part_center.x == 0 && part_center.y == 0) {
-            r = (*std::get_if<0>(&s))->radius;  SNK_KEEP(r);
+            r = (*std::get_if<0>(&s))->radius;
             matched = true;
             // L63: return "origin circle " + str(r)
-            str value_1 = py::format("origin circle ", r);  SNK_CHECK(63); SNK_GC_WITH(value_1);
+            str value_1 = py::format("origin circle ", r);
+                    SNK_CHECK(63); SNK_GC_WITH(s, r, value_1);
             return value_1;
         }
     }
@@ -91,23 +92,24 @@ str shape(std::variant<Circle*, Rect*> s)
             Point part_center_2 = (*std::get_if<0>(&s))->center;
             Int x = part_center_2.x;
             Int y = part_center_2.y;
-            r = (*std::get_if<0>(&s))->radius;  SNK_KEEP(r);
+            r = (*std::get_if<0>(&s))->radius;
             // L65: return "circle " + str(x) + "," + str(y) + " " + str(r)
             str value_2 = py::format("circle ", x, ",", y, " ", r);
                     SNK_CHECK(65); SNK_GC_WITH(value_2);
             return value_2;
         } else {
-            Int w = (*std::get_if<1>(&s))->w;  SNK_KEEP(w);
-            Int h = (*std::get_if<1>(&s))->h;  SNK_KEEP(h);
+            Int w = (*std::get_if<1>(&s))->w;
+            Int h = (*std::get_if<1>(&s))->h;
             if (w == h) {
                 matched = true;
                 // L67: return "square " + str(w)
-                str value_3 = py::format("square ", w);  SNK_CHECK(67); SNK_GC_WITH(value_3);
+                str value_3 = py::format("square ", w);
+                        SNK_CHECK(67); SNK_GC_WITH(s, w, h, value_3);
                 return value_3;
             }
             if (!matched) {
-                w = (*std::get_if<1>(&s))->w;  SNK_KEEP(w);
-                h = (*std::get_if<1>(&s))->h;  SNK_KEEP(h);
+                w = (*std::get_if<1>(&s))->w;
+                h = (*std::get_if<1>(&s))->h;
                 // L69: return "rect " + str(w) + "x" + str(h)
                 str value_4 = py::format("rect ", w, "x", h);  SNK_CHECK(69); SNK_GC_WITH(value_4);
                 return value_4;
@@ -223,7 +225,7 @@ SNK_SMALL str pair(std::pair<Int, Int> v)
 }
 
 // L111: def mode(m: Mode) -> int:
-SNK_SMALL Int mode(str m)
+SNK_SMALL std::int64_t mode(str m)
 {
     if (m == "fast") {
         return 1;

@@ -11,14 +11,17 @@
 //         (compiler/ocaml/src/syntax/twins.ml); the others are
 // the typed module's, which take Anys as they are.
 //
-// The docstrings and the shape of the loops are from CPython 3.14's Doc/library/itertools.rst and
+// Each is a class, as in CPython: what it is over is asked for its iterator when it is made, and an
+//         exception of it or of a function
+// leaves the object as it was, so that the next next() goes on, where a generator would be over.
+//
+// The docstrings and what each __next__ does are from CPython 3.14's Doc/library/itertools.rst and
 // Modules/itertoolsmodule.c. Copyright (c) 2001 Python Software Foundation; All Rights Reserved.
 //         Used under the PSF License
 // Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
 module;
 
 #include <tuple>
-#include <utility>
 #include "snakehead/check.hpp"
 
 export module _dyn_itertools;
@@ -28,9 +31,64 @@ import snakehead;
 namespace snk::_dyn_itertools {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::Object, py::tuple_of;
+using py::Any, py::Generator, py::Int, py::Object, py::str, py::tuple_of;
 
-// L255: class _Read:
+Any _number(Any x);
+
+}  // namespace snk::_dyn_itertools
+
+export namespace snk::_dyn_itertools {
+
+// L121: class count:
+// Return a count object whose .__next__() method returns consecutive values.
+struct snk_h_type_count : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any _snk_now{};
+    Any _snk_step{};
+    Any dyn_attrs_{};
+
+    // L124: def __init__(self, start=0, step=1):
+    void init_(Any start = py::box(Int(0)), Any step = py::box(Int(1)));
+
+    // L130: def __iter__(self):
+    SNK_SMALL Any snk_u_ZuZuiter_Zu();
+
+    // L133: def __next__(self):
+    SNK_SMALL Any snk_u_ZuZunext_Zu();
+
+    // L138: def __repr__(self):
+    SNK_SMALL str repr_();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L169: class compress:
+// Return data elements corresponding to true selector elements.
+struct compress : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any _snk_data{};
+    Any _snk_selectors{};
+    Any dyn_attrs_{};
+
+    // L172: def __init__(self, data, selectors):
+    SNK_SMALL void init_(Any data, Any selectors);
+
+    // L176: def __iter__(self):
+    SNK_SMALL Any snk_u_ZuZuiter_Zu();
+
+    // L179: def __next__(self):
+    Any snk_u_ZuZunext_Zu();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+}  // namespace snk::_dyn_itertools
+
+namespace snk::_dyn_itertools {
+
+// L375: class _Read:
 // The elements that tee()'s iterators have read (kept; CPython frees them in links of 57).
 struct Read_ : Object {
     static const py::GcType gc_type;
@@ -48,7 +106,7 @@ struct Read_ : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L283: class _tee:
+// L403: class _tee:
 // Iterator wrapped to make it copyable.
 struct _tee : Object {
     static const py::GcType gc_type;
@@ -57,16 +115,16 @@ struct _tee : Object {
     Any _snk_at{};
     Any dyn_attrs_{};
 
-    // L286: def __init__(self, iterable):
+    // L406: def __init__(self, iterable):
     void init_(Any iterable);
 
-    // L295: def __iter__(self):
+    // L415: def __iter__(self):
     SNK_SMALL Any snk_u_ZuZuiter_Zu();
 
-    // L298: def __next__(self):
+    // L418: def __next__(self):
     Any snk_u_ZuZunext_Zu();
 
-    // L306: def __copy__(self):
+    // L426: def __copy__(self):
     // Returns an independent iterator.
     SNK_SMALL Any snk_u_ZuZucopy_Zu();
 
@@ -78,83 +136,13 @@ struct _tee : Object {
 export namespace snk::_dyn_itertools {
 
 inline Any _missing{};
-
-// L89: def count(start=0, step=1):
-// A generator: a state machine on the heap; `state` says where next() resumes.
-struct count final : Generator<Any, Any, Any> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    static constexpr bool handles_exc = false;
-    static constexpr bool holds_exc = false;
-    Any start;
-    Any step;
-    Any n;
-    Any tmp_1;
-
-    count(Any start = py::box(Int(0)), Any step = py::box(Int(1)));
-
-    // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Any& out);
-
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
-
-    // The next value into `out`, or false when the generator is finished.
-    bool next(Any& out) override;
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L97: def compress(data, selectors):
-// A generator: a state machine on the heap; `state` says where next() resumes.
-struct compress final : Generator<Any, Any, Any> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    static constexpr bool handles_exc = false;
-    static constexpr bool holds_exc = true;
-    void close_dropped() override { py::close_generator(this); }
-    Any data;
-    Any selectors;
-    Any element;
-    Any selected;
-    Any snk_h_item99_8;
-    Any _dyn_element_99_4;
-    Any _dyn_selected_99_4;
-    Any tmp_1;
-    Iterator<Any>* tmp_2 = nullptr;
-    std::pair<Any, Any> values_1;
-    bool tmp_3;
-    Iterator<Any>* generator_1 = nullptr;
-    int tstate_1 = 0;
-    BaseException* hexc_1 = nullptr;
-
-    compress(Any data, Any selectors);
-
-    // L99: for: the body, to its next yield (false when it ends)
-    bool body_1(Any& out);
-
-    // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Any& out);
-
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
-
-    // The next value into `out`, or false when the generator is finished.
-    bool next(Any& out) override;
-
-    // Lets go of the exceptions it kept, when it has finished.
-    void snk_h_release();
-
-    void trace_fields(py::Tracer& t) const;
-};
+inline Any _nothing{};
 
 }  // namespace snk::_dyn_itertools
 
 namespace snk::_dyn_itertools {
 
-// L220: def _islice(it, start: int, stop: int, step: int):
+// L312: def _islice(it, start: int, stop: int, step: int):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _islice final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -196,24 +184,28 @@ struct _islice final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L33: def _size(x) -> int:
+// L36: def _size(x) -> int:
 // x as a position from 0 to sys.maxsize; -1 for what is none
 Int _size(Any x);
+
+// L117: def _number(x):
+Any _number(Any x);
 
 }  // namespace snk::_dyn_itertools
 
 export namespace snk::_dyn_itertools {
 
-// L191: def islice(iterable, /, *args):
+// L283: def islice(iterable, /, *args):
 Any islice(Any iterable, tuple_of<Any> _dyn_args);
 
-// L311: def tee(iterable, n=2, /):
+// L431: def tee(iterable, n=2, /):
 Any tee(Any iterable, Any n = py::box(Int(2)));
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, _missing);
+    py::trace(tracer, _nothing);
 }
 
 // ../../stdlib/_dyn_itertools.py's top, which the initialisation runs.

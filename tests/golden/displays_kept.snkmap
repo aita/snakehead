@@ -3,37 +3,29 @@ file displays_kept.cppm displays_kept.py
 file displays_kept.impl.cpp displays_kept.py
 23 3 def make(n: int) -> list[dict[str, int]]:
 27 4 out: list[dict[str, int]] = []
-33 5 for i in range(n):
-45 6 junk = [str(j) for j in range(i % 7)]
-54 7 out.append({"a": i, "b": len(junk), "k" + str(i): 3})
-57 8 if i % 3 == 0:
-58 9 out.pop()
-66 6 junk = [str(j) for j in range(i % 7)]
-76 7 out.append({"a": i, "b": len(junk), "k" + str(i): 3})
-78 8 if i % 3 == 0:
-79 9 out.pop()
-84 10 return out
-f 24 85 3 make
-88 13 def make_lists(n: int) -> list[list[int]]:
-92 14 out: list[list[int]] = []
-98 15 for i in range(n):
-110 16 junk = [str(j) for j in range(i % 7)]
-118 17 out.append([i, len(junk), 3])
-119 18 if i % 3 == 0:
-120 19 out.pop()
-128 16 junk = [str(j) for j in range(i % 7)]
-138 17 out.append([i, len(junk), 3])
-139 18 if i % 3 == 0:
-140 19 out.pop()
-145 20 return out
-f 89 146 13 make_lists
-149 23 for r in range(40):
-161 24 ds = make(150)
-164 25 big = [{1: i, 2: i, 3: i, 4: i, 5: i, 6: i, 7: r} for i in range(50)]
-175 26 print(sum(d["a"] + d["b"] for d in ds), sum(len(d) for d in ds), sum(d[6] + d[7] for d in big))
-205 28 for r in range(40):
-213 29 ls = make_lists(150)
-216 30 more = [[i, i, i, i, i, i, r] for i in range(50)]
-226 31 print(sum(x[0] + x[1] for x in ls), sum(len(x) for x in ls), sum(x[5] + x[6] for x in more))
-f 150 255 1 <module>
-259 23 for r in range(40):
+29 5 for i in range(n):
+32 6 junk = [str(j) for j in range(i % 7)]
+40 7 out.append({"a": i, "b": len(junk), "k" + str(i): 3})
+42 8 if i % 3 == 0:
+43 9 out.pop()
+47 10 return out
+f 24 48 3 make
+51 13 def make_lists(n: int) -> list[list[int]]:
+55 14 out: list[list[int]] = []
+56 15 for i in range(n):
+59 16 junk = [str(j) for j in range(i % 7)]
+67 17 out.append([i, len(junk), 3])
+68 18 if i % 3 == 0:
+69 19 out.pop()
+73 20 return out
+f 52 74 13 make_lists
+77 23 for r in range(40):
+89 24 ds = make(150)
+92 25 big = [{1: i, 2: i, 3: i, 4: i, 5: i, 6: i, 7: r} for i in range(50)]
+103 26 print(sum(d["a"] + d["b"] for d in ds), sum(len(d) for d in ds), sum(d[6] + d[7] for d in big))
+133 28 for r in range(40):
+141 29 ls = make_lists(150)
+144 30 more = [[i, i, i, i, i, i, r] for i in range(50)]
+154 31 print(sum(x[0] + x[1] for x in ls), sum(len(x) for x in ls), sum(x[5] + x[6] for x in more))
+f 78 183 1 <module>
+187 23 for r in range(40):

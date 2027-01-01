@@ -34,7 +34,6 @@ struct Record : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int count{};
-    Any dyn_attrs_{};
 
     // L8: def __init__(self):
     SNK_SMALL void init_();
@@ -49,7 +48,6 @@ struct Task : Object {
     py::member<Task> link{};
     py::member<Record> record{};
     Any fn{};
-    Any dyn_attrs_{};
 
     // L13: def __init__(self, link, record, fn):
     SNK_SMALL void init_(Task* link, Record* record, Any fn);
@@ -82,9 +80,11 @@ struct double_closure_1 {
 // L25: def chain():
 Any chain();
 
-template <class T> SNK_SMALL list<std::variant<Int, str>> each(list<T> xs, py::fn<T(T)> f);
+template <class T> SNK_SMALL list<std::variant<Int, str>> each(list<T> xs,
+        py::fn<std::variant<Int, str>(std::variant<Int, str>)> f);
 
-template <> inline list<std::variant<Int, str>> each<Int>(list<Int> xs, py::fn<Int(Int)> f)
+template <> inline list<std::variant<Int, str>> each<Int>(list<Int> xs,
+        py::fn<std::variant<Int, str>(std::variant<Int, str>)> f)
 {
     SNK_DEF("each", 39, list<std::variant<Int, str>>);
 
@@ -92,13 +92,15 @@ template <> inline list<std::variant<Int, str>> each<Int>(list<Int> xs, py::fn<I
             SNK_ROOTS(xs, f, out_, (Int) x);
     for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(41);
         // L42: out.append(f(x))
-        Int result_1 = f(x);  SNK_CHECK(42);
-        out_.append(std::variant<Int, str>{std::in_place_index<0>, result_1});
+        std::variant<Int, str> result_1 = f(std::variant<Int, str>{std::in_place_index<0>, x});
+                SNK_CHECK(42);
+        out_.append(result_1);
     }
     return out_;
 }
 
-template <> inline list<std::variant<Int, str>> each<str>(list<str> xs, py::fn<str(str)> f)
+template <> inline list<std::variant<Int, str>> each<str>(list<str> xs,
+        py::fn<std::variant<Int, str>(std::variant<Int, str>)> f)
 {
     SNK_DEF("each", 39, list<std::variant<Int, str>>);
 
@@ -106,8 +108,9 @@ template <> inline list<std::variant<Int, str>> each<str>(list<str> xs, py::fn<s
             SNK_ROOTS(xs, f, out_, (str) x);
     for (str x : xs) {  SNK_KEEP(x); SNK_GC_POLL(41);
         // L42: out.append(f(x))
-        str result_1 = f(x);  SNK_CHECK(42);
-        out_.append(std::variant<Int, str>{std::in_place_index<1>, result_1});
+        std::variant<Int, str> result_1 = f(std::variant<Int, str>{std::in_place_index<1>, x});
+                SNK_CHECK(42);
+        out_.append(result_1);
     }
     return out_;
 }
@@ -115,7 +118,7 @@ template <> inline list<std::variant<Int, str>> each<str>(list<str> xs, py::fn<s
 // L55: lambda x:
 struct lambda_closure_2 {
     static constexpr bool made_anew = true;
-    Int operator()(Int x);
+    std::variant<Int, str> operator()(std::variant<Int, str> x);
 
     void trace_fields(py::Tracer&) const;
 };
@@ -123,7 +126,7 @@ struct lambda_closure_2 {
 // L55: lambda s:
 struct lambda_closure_3 {
     static constexpr bool made_anew = true;
-    str operator()(str s);
+    std::variant<Int, str> operator()(std::variant<Int, str> s);
 
     void trace_fields(py::Tracer&) const;
 };

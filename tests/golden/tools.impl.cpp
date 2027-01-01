@@ -7,6 +7,7 @@
 // `from tools import *` binds what __all__ lists: helper is public, but not listed.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module tools;
@@ -16,18 +17,17 @@ import snakehead;
 namespace snk::tools {
 
 namespace py = snakehead;
-using py::Int;
 
 // L18: def __init__(self, n: int) -> None:
-SNK_SMALL void Counter::init_(Int n)
+SNK_SMALL void Counter::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L21: def bump(self) -> int:
-SNK_SMALL Int Counter::bump()
+SNK_SMALL std::int64_t Counter::bump()
 {
-    this->n = py::stored<Int>(this, tools::helper(this->n));
+    this->n = tools::helper(this->n);
     return this->n;
 }
 
@@ -36,9 +36,9 @@ SNK_SMALL Int Counter::bump()
 namespace snk::tools {
 
 // L13: def helper(n: int) -> int:
-SNK_SMALL Int helper(Int n)
+SNK_SMALL std::int64_t helper(std::int64_t n)
 {
-    return n + 1;
+    return py::counted_to(n + 1, "helper(return)");
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

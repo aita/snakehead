@@ -42,6 +42,8 @@ std::int64_t readable(std::int64_t file, double seconds) noexcept;
 
 // The path of the program's own file, "" where the system does not say; under CPython, the script's.
 std::string_view executable() noexcept;
+// Whether the register VM is linked in (SNK_OS_WITH_VM: tools/self_host.py)
+bool vm_inside() noexcept;
 
 // 1000 * rows + columns of the terminal of the output, 0: not known.
 std::int64_t terminal_size() noexcept;
@@ -58,7 +60,7 @@ std::string_view console_read() noexcept;
 void console_signals(bool on) noexcept;
 void console_utf8(bool on) noexcept;
 
-// What snakehead.build's build(runner=) names: the program's main, on a stack as large as the OCaml's (a gigabyte, of which
+// What runner in [host] of snakehead.toml names: the program's main, on a stack as large as the OCaml's (a gigabyte, of which
 // only what is used is real memory), for the compiler's functions call themselves as deep as what they read is nested.
 int run(void (*entry)(), int argc, char** argv, const char* program) noexcept;
 

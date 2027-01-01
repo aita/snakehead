@@ -131,7 +131,7 @@ void files(Any base);
 // L186: def proxied(base):
 void proxied(Any base);
 
-// L196: def secure():
+// L197: def secure():
 void secure();
 
 // The module variables that hold references: roots of the collector.

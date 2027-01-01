@@ -9,6 +9,7 @@
 //         dataclass and in a list too.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -29,13 +30,13 @@ export namespace snk::dynamic_object_text {
 struct V : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
+    std::int64_t x{};
 
     // (object.__str__: its __repr__)
     str str_();
 
     // L5: def __init__(self, x):
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     // L4: class V:
     SNK_SMALL str repr_();

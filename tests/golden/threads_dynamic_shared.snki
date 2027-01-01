@@ -9,4 +9,4 @@ def look(bad: list[str]) -> None: may raise TypeError, AttributeError, ValueErro
 def step(out: list[bool]) -> None: may raise ValueError, RuntimeError, KeyboardInterrupt, TypeError, RecursionError; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, BaseException, UnicodeEncodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, BaseException, UnicodeEncodeError; may allocate
-cpp-interface 834627a0179613fc61c319c0419bb60a
+cpp-interface fbdcc3481aab52e137eb3bd8887537e8

@@ -9,6 +9,7 @@
 // is not an int literal (ValueError).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module parsing;
@@ -23,9 +24,9 @@ using py::Int, py::list, py::none, py::str;
 constexpr const char* snk_file_ = "parsing.py";
 
 // L8: def __init__(self, v: int) -> None:
-SNK_SMALL void Box::init_(Int v)
+SNK_SMALL void Box::init_(std::int64_t v)
 {
-    this->v = py::stored<Int>(this, v);
+    this->v = v;
 }
 
 // L12: def biggest(boxes: list[Box]) -> Box | None:
@@ -63,9 +64,9 @@ void main()
 
     py::stack<Box> box_obj;
     str s;
-            SNK_ROOTS((py::stack<Box>) box_obj, s, (py::shadow::ErasedWide) held, (str) s_item_1,
-                    (py::shadow::ErasedWide) held_2, (str) s_item_2, (str) snk_u_1,
-                    (str) describe_1, (str) describe_2, (Int) tmp_3, (Int) tmp_4);
+            SNK_ROOTS((py::stack<Box>) box_obj, s, (py::shadow::ErasedWide) held,
+                    (py::shadow::ErasedWide) held_2, (str) snk_u_1, (str) describe_1,
+                    (str) describe_2, (Int) tmp_3, (Int) tmp_4);
     {
         auto&& held = [] {
             static constexpr py::TextRow snk_rows_[] = {
@@ -82,7 +83,7 @@ void main()
             };
             return py::of_rows<list<str>>(snk_rows_);
         }();  SNK_KEEP(held);
-        for (str s_item_1 : held) {  SNK_KEEP(s_item_1); SNK_GC();
+        for (str s_item_1 : held) {  SNK_GC_WITH(s_item_1);
             s = s_item_1;  SNK_KEEP(s); SNK_POLL(27);
             // L28: print(repr(s), int(s))
             str snk_u = py::repr(s);
@@ -93,7 +94,7 @@ void main()
     {
         auto&& held_2 = list<str>{"1.5", " -2e3 ", "1_0.2_5", "inf", "-Infinity", ".5", "5."};
                 SNK_KEEP(held_2);
-        for (str s_item_2 : held_2) {  SNK_KEEP(s_item_2); SNK_GC();
+        for (str s_item_2 : held_2) {  SNK_GC_WITH(s_item_2);
             s = s_item_2;  SNK_KEEP(s); SNK_POLL(29);
             // L30: print(repr(s), float(s))
             str snk_u_1 = py::repr(s);  SNK_KEEP(snk_u_1);

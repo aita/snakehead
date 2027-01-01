@@ -327,8 +327,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     assignment_expr_suspend::it = py::stored_global<Generator<Int, Int, py::NoneType>*>(
-            py::make<assignment_expr_suspend::g>());
-            SNK_ROOTS((py::shadow::ErasedWide) held, (Int) v_item_1);
+            py::make<assignment_expr_suspend::g>());  SNK_ROOTS((py::shadow::ErasedWide) held);
     // L30: print(next(it))
     Int tmp_1 = py::next_or_stop(assignment_expr_suspend::it);  SNK_CHECK(30); SNK_GC_WITH(tmp_1);
     py::print(tmp_1);  SNK_CHECK_GC(30);
@@ -349,7 +348,7 @@ void snk_h_top()
             };
             return py::of_rows<list<Int>>(snk_rows_);
         }();  SNK_KEEP(held);
-        for (Int v_item_1 : held) {  SNK_KEEP(v_item_1); SNK_GC();
+        for (Int v_item_1 : held) {  SNK_GC_WITH(v_item_1);
             assignment_expr_suspend::v = v_item_1;  SNK_POLL(31);
             assignment_expr_suspend::snk_h_set_v = true;
             // L32: print(it.send(v))

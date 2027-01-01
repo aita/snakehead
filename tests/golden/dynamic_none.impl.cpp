@@ -71,15 +71,16 @@ SNK_SMALL Vec* Vec::operator+(Any other)
     static constinit const py::dyn::Site site_x_1{"x"};
     // L21: return Vec(self.x + (0 if other is None else other.x))
     Int tmp_1 = this->x;
-    Int value_1;  SNK_ROOTS(other, tmp_1, value_1);
+    Int value_1;  SNK_ROOTS(other, tmp_1);
     if (other.is_none()) {
-        value_1 = Int(0);  SNK_KEEP(value_1);
+        value_1 = Int(0);
     } else {
         Int tmp_2 = py::dyn::is_exactly<Vec>(other) ? py::dyn::as_a<Vec>(other)->x
-                : py::dyn::attr_as<Int>(site_x_1, other);  SNK_CHECK(21); SNK_GC_WITH(tmp_2);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
+                : py::dyn::attr_as<Int>(site_x_1, other);
+                SNK_CHECK(21); SNK_GC_WITH(value_1, tmp_2);
+        value_1 = tmp_2;
     }
-            SNK_DROP(other); SNK_GC();
+            SNK_DROP(other); SNK_GC_WITH(value_1);
     return py::init(py::make<Vec>(), tmp_1 + value_1);
 }
 
@@ -202,8 +203,6 @@ SNK_SMALL bool Item::heavy(Int than)
 // L43: def __init__(self):
 SNK_SMALL void Box::init_()
 {
-    SNK_DEF("__init__", 43, void);
-
     this->xs = py::stored<Optional<list<Int>>>(this, Optional<list<Int>>{py::nothing});
     this->d = py::stored<Optional<dict<str, Int>>>(this, Optional<dict<str, Int>>{py::nothing});
     this->n = py::stored<Optional<Int>>(this, Optional<Int>{py::nothing});
@@ -213,7 +212,7 @@ SNK_SMALL void Box::init_()
             Optional<std::pair<Int, Int>>{py::nothing});
     this->f = Optional<double>{py::nothing};
     this->item = nullptr;
-    this->call = py::stored<Any>(this, Any());
+    this->call = py::stored<fn<Int(Int)>>(this, nullptr);
     this->vec = nullptr;
     this->b = py::stored<Optional<bytes>>(this, Optional<bytes>{py::nothing});
 }
@@ -223,7 +222,6 @@ void Box::fill()
 {
     SNK_DEF("fill", 56, void);
 
-    const py::call_level level_;
     this->xs = py::stored<Optional<list<Int>>>(this,
             Optional<list<Int>>{py::some, list<Int>{1, 2, 3}});
     this->d = py::stored<Optional<dict<str, Int>>>(this,
@@ -235,15 +233,7 @@ void Box::fill()
             Optional<std::pair<Int, Int>>{py::some, std::pair<Int, Int>{1, 2}});
     this->f = Optional<double>{py::some, 1.5};
     this->item = py::init(py::make<Item>(), 4);  SNK_ROOTS(this);
-    // L65: self.call = lambda n: n + 1
-    Any tmp_1 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_86{})),
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::Param ps[] = {{"n", 0, false}};
-            static constexpr py::dyn::FuncInfo info{"Box.fill.<locals>.<lambda>", ps, 1};
-            return &info; }(),
-            [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_CHECK(65); SNK_GC_WITH(tmp_1);
-    this->call = py::stored<Any>(this, tmp_1);
+    this->call = py::stored<fn<Int(Int)>>(this, fn<Int(Int)>::anew(lambda_closure_86{}));  SNK_GC();
     this->vec = py::init(py::make<Vec>(), 5);
     this->b = py::stored<Optional<bytes>>(this,
             Optional<bytes>{py::some, py::bytes_literal<"xy">()});
@@ -1055,26 +1045,29 @@ void Box::e51()
 // L225: def e52(self):
 SNK_SMALL void Box::e52()
 {
-    SNK_DEF("e52", 225, void);
+    SNK_DEF("e52", 225, void);  SNK_ROOTS(this);
 
-    const py::call_level level_;  SNK_ROOTS(this);
     // L226: print(self.call(2))
-    Any tmp_1 = py::dyn::call(this->call, {py::box(Int(2))});  SNK_CHECK(226); SNK_GC_WITH(tmp_1);
-    py::print(tmp_1);  SNK_CHECK_GC(226);
+    SNK_REQUIRE(py::not_none_or(this->call, "'NoneType' object is not callable"), 226);  SNK_GC();
+    Int result_1 = py::not_none(this->call)(Int(2));  SNK_CHECK(226); SNK_GC_WITH(result_1);
+    py::print(result_1);  SNK_CHECK_GC(226);
 }
 
 // L228: def e53(self):
-SNK_SMALL void Box::e53()
+void Box::e53()
 {
     SNK_DEF("e53", 228, void);
 
-    const py::call_level level_;
     // L229: print(self.call(noisy(3)))
-    Any snk_u = this->call;
-    Int noisy_1 = dynamic_none::noisy(3);  SNK_CHECK(229);  SNK_ROOTS(this, snk_u, noisy_1);
-    Any tmp_1 = py::dyn::call(snk_u, {py::box(noisy_1)});
-            SNK_DROP(snk_u); SNK_CHECK(229); SNK_GC_WITH(tmp_1);
-    py::print(tmp_1);  SNK_CHECK_GC(229);
+    fn<Int(Int)> part_none_called_229_33 = this->call;
+    Int part_none_argument0_229_33 = dynamic_none::noisy(3);  SNK_CHECK(229);
+            SNK_ROOTS(part_none_called_229_33, part_none_argument0_229_33);
+    SNK_REQUIRE(py::not_none_or(part_none_called_229_33, "'NoneType' object is not callable"), 229);
+            SNK_GC();
+    Int result_1 = py::not_none(part_none_called_229_33)(part_none_argument0_229_33);
+            SNK_DROP(part_none_called_229_33); SNK_CHECK(229); SNK_GC_WITH(result_1);
+    Int part_none_result_229_33 = result_1;
+    py::print(part_none_result_229_33);  SNK_CHECK_GC(229);
 }
 
 // L231: def e54(self):
@@ -1658,14 +1651,9 @@ void Box::show()
 }
 
 // L65: lambda n:
-Any lambda_closure_86::operator()(Any n)
+Int lambda_closure_86::operator()(Int n)
 {
-    SNK_DEF("<lambda>", 65, Any);
-
-    const py::call_level level_;  SNK_ROOTS(n);
-    // L65: n + 1
-    Any tmp_1 = py::dyn::add(n, py::box(Int(1)));  SNK_DROP(n); SNK_CHECK(65); SNK_GC_WITH(tmp_1);
-    return tmp_1;
+    return n + 1;
 }
 
 // L6: def noisy(v):
@@ -2498,14 +2486,10 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    // L466: full = Box()
-    Box* box_1 = py::init(py::make<Box>());  SNK_CHECK(466);
-    dynamic_none::full = py::stored_global<Box*>(box_1);  SNK_CHECK(466);
+    dynamic_none::full = py::stored_global<Box*>(py::init(py::make<Box>()));
     dynamic_none::full->fill();  SNK_CHECK(467);
     dynamic_none::run(dynamic_none::full);  SNK_CHECK(468);
-    // L469: run(Box())
-    Box* box_2 = py::init(py::make<Box>());  SNK_CHECK(469);
-    dynamic_none::run(box_2);  SNK_CHECK(469);
+    dynamic_none::run(py::init(py::make<Box>()));  SNK_CHECK(469);
 }
 
 // The module's initialisation (dynamic_none.py's top): it runs once, at the first import of the
@@ -2541,7 +2525,6 @@ void snk_h_start()
 void Vec::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->x);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType Vec::gc_type{sizeof(Vec), &py::trace_object<Vec>, nullptr, false, 0,
@@ -2553,7 +2536,6 @@ void Item::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->w);
     py::trace(t, this->owner);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Item, "Item", "__main__");
@@ -2573,7 +2555,6 @@ void Box::trace_fields(py::Tracer& t) const
     py::trace(t, this->call);
     py::trace(t, this->vec);
     py::trace(t, this->b);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Box, "Box", "__main__");
@@ -3039,8 +3020,7 @@ static const py::dyn::Method snk_dyn_Vec_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Vec_init_[] = {{"x", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Vec_{&Vec::descriptor, snk_dyn_Vec_fields_, 1,
-        snk_dyn_Vec_methods_, 5, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Vec*>(o)->dyn_attrs_; }, snk_dyn_Vec_init_, 1,
+        snk_dyn_Vec_methods_, 5, nullptr, 0, nullptr, snk_dyn_Vec_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Vec>(), a0_))); },
@@ -3070,8 +3050,7 @@ static const py::dyn::Method snk_dyn_Item_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Item_init_[] = {{"w", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Item_{&Item::descriptor, snk_dyn_Item_fields_, 2,
-        snk_dyn_Item_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Item*>(o)->dyn_attrs_; }, snk_dyn_Item_init_, 1,
+        snk_dyn_Item_methods_, 2, nullptr, 0, nullptr, snk_dyn_Item_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Item>(), a0_))); },
@@ -3126,7 +3105,9 @@ static const py::dyn::Field snk_dyn_Box_fields_[] = {
     {"item", [](Object* o) -> Any { return py::box(static_cast<Item*>(static_cast<Box*>(o)->item));
         }, [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Item>(v, true);
         if (py::raised()) return; static_cast<Box*>(o)->item = x; }},
-    py::dyn::any_field("call", [](Object* o) -> Any* { return &static_cast<Box*>(o)->call; }),
+    {"call",
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'call' of a 'Box'"), Any(); }, nullptr, true},
     {"vec", [](Object* o) -> Any { return py::box(static_cast<Vec*>(static_cast<Box*>(o)->vec)); },
         [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Vec>(v, true);
         if (py::raised()) return; static_cast<Box*>(o)->vec = x; }},
@@ -3405,8 +3386,7 @@ static const py::dyn::Method snk_dyn_Box_methods_[] = {
         return Any(); }},
 };
 static const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 11,
-        snk_dyn_Box_methods_, 89, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Box_methods_, 89, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Box>()))); },
         "Box.__init__", 0, nullptr, 0, &py::dyn::clone_object<Box>};

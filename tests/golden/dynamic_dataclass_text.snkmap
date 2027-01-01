@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file dynamic_dataclass_text.cppm dynamic_dataclass_text.py
 30 5 class J:
-48 9 class K:
+47 9 class K:
 file dynamic_dataclass_text.impl.cpp dynamic_dataclass_text.py
 39 7 print(J(1), J("a"))
 53 11 print(K(1))

@@ -37,9 +37,9 @@ str Holder::kind()
     // L54: return type(self.value).__name__
     std::variant<A*, Int, str> part_typed = this->value;
     str part_type_name;
-    if (part_typed.index() == 0) {  SNK_ROOTS(part_typed, (str) part_type_name);
+    if (part_typed.index() == 0) {  SNK_ROOTS(part_typed);
         part_type_name = py::type_attr_name(py::type_of(*std::get_if<0>(&part_typed)));
-                SNK_KEEP(part_type_name); SNK_DROP(part_typed); SNK_GC();
+                SNK_DROP(part_typed); SNK_GC_WITH(part_type_name);
     } else if (part_typed.index() == 1) {
         part_type_name = "int";
     } else {
@@ -56,9 +56,9 @@ str f(std::variant<A*, double, Int, list<Int>, str, std::monostate> x)
     // L17: return type(x).__name__
     std::variant<A*, double, Int, list<Int>, str, std::monostate> part_typed = x;
     str part_type_name;
-    if (part_typed.index() == 0) {  SNK_ROOTS(part_typed, (str) part_type_name);
+    if (part_typed.index() == 0) {  SNK_ROOTS(part_typed);
         part_type_name = py::type_attr_name(py::type_of(*std::get_if<0>(&part_typed)));
-                SNK_KEEP(part_type_name); SNK_DROP(part_typed); SNK_GC();
+                SNK_DROP(part_typed); SNK_GC_WITH(part_type_name);
     } else if (part_typed.index() == 1) {
         part_type_name = "float";
     } else if (part_typed.index() == 2) {
@@ -172,9 +172,7 @@ str first(list<std::variant<Int, str>> xs)
     // L66: while type(xs[n]).__name__ == "int" and n + 1 < len(xs):
     //          n += 1
     while (true) {
-        std::variant<Int, str> item_1{};
-        SNK_REQUIRE(xs.item(n, item_1), 66);
-        std::variant<Int, str> part_typed = item_1;
+        std::variant<Int, str> part_typed = xs.unchecked(n);
         str part_type_name;
         if (part_typed.index() == 0) {
             part_type_name = "int";
@@ -204,8 +202,8 @@ void snk_h_top()
     py::stack<B> b_obj;
     py::stack<B> b_obj_1;
             SNK_ROOTS((py::stack<B>) b_obj, (py::stack<B>) b_obj_1, (str) f_1, (str) f_2, (str) f_3,
-                    (str) f_4, (str) f_5, (str) f_6, (py::shadow::ErasedWide) held, (str) v_item_1,
-                    (str) kind_1, (list<str>) names_1, (str) first_1, (list<str>) comp,
+                    (str) f_4, (str) f_5, (str) f_6, (py::shadow::ErasedWide) held, (str) kind_1,
+                    (list<str>) names_1, (str) first_1, (list<str>) comp,
                     (py::shadow::ErasedWide) held_2, (Holder*) x);
     // L20: for v in (f(1), f("a"), f(1.5), f([1]), f(B()), f(None)):
     //          print(v)
@@ -231,7 +229,7 @@ void snk_h_top()
     {
         auto&& held = list<str>{f_1, f_2, f_3, f_4, f_5, f_6};  SNK_KEEP(held);
 
-        for (str v_item_1 : held) {  SNK_KEEP(v_item_1); SNK_GC();
+        for (str v_item_1 : held) {  SNK_GC_WITH(v_item_1);
             type_name_union::v = v_item_1;  SNK_POLL(20);
 
 

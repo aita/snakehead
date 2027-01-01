@@ -4,33 +4,33 @@ file functools.cppm ../../stdlib/functools.py
 file functools.impl.cpp ../../stdlib/functools.py
 g 51
 file functools_cache_names.cppm functools_cache_names.py
-33 31 class C:
+34 31 class C:
 file functools_cache_names.impl.cpp functools_cache_names.py
-29 32 def __init__(self, cache: int) -> None:
-31 33 self.cache = cache
-39 7 @lru_cache(maxsize=2)
-41 9 return len * 2
-49 7 @lru_cache(maxsize=2)
-f 100 106 7 f
-131 12 @cache
-133 14 return len(x)
-141 12 @cache
-f 181 187 12 h
-208 17 def len(x: str) -> int:
-210 18 return -1
-214 21 def g(cache: dict[int, int], k: int) -> int:
-219 22 return cache[k]
-f 215 222 21 g
-225 25 def local() -> int:
-229 26 lru_cache = [1, 2, 3]
-230 27 wraps = [cache for cache in lru_cache]
-236 28 return sum(cache * 2 for cache in wraps) + lru_cache[0]
-f 226 241 25 local
-244 1 """Names of functools and of the built-ins that a cached function's module uses for its own."""
-253 7 @lru_cache(maxsize=2)
-261 12 @cache
-270 36 print(f(1), f(2), f(3), f(1), f.cache_info(), h("abc"), h("abc"))
-285 37 print(g({1: 5}, 1), C(4).cache, local())
-290 38 print(f.cache_info().currsize)
-f 245 291 1 <module>
-295 1 """Names of functools and of the built-ins that a cached function's module uses for its own."""
+30 32 def __init__(self, cache: int) -> None:
+32 33 self.cache = cache
+40 7 @lru_cache(maxsize=2)
+42 9 return len * 2
+50 7 @lru_cache(maxsize=2)
+f 101 107 7 f
+132 12 @cache
+134 14 return len(x)
+142 12 @cache
+f 182 188 12 h
+209 17 def len(x: str) -> int:
+211 18 return -1
+215 21 def g(cache: dict[int, int], k: int) -> int:
+220 22 return cache[k]
+f 216 223 21 g
+226 25 def local() -> int:
+230 26 lru_cache = [1, 2, 3]
+231 27 wraps = [cache for cache in lru_cache]
+237 28 return sum(cache * 2 for cache in wraps) + lru_cache[0]
+f 227 242 25 local
+245 1 """Names of functools and of the built-ins that a cached function's module uses for its own."""
+254 7 @lru_cache(maxsize=2)
+262 12 @cache
+271 36 print(f(1), f(2), f(3), f(1), f.cache_info(), h("abc"), h("abc"))
+286 37 print(g({1: 5}, 1), C(4).cache, local())
+291 38 print(f.cache_info().currsize)
+f 246 292 1 <module>
+296 1 """Names of functools and of the built-ins that a cached function's module uses for its own."""

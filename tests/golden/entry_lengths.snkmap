@@ -1,0 +1,168 @@
+snakehead-sourcemap 1
+file entry_lengths.cppm entry_lengths.py
+27 5 class Board:
+69 68 class Pair:
+91 132 class Base:
+102 137 class Below(Base):
+file entry_lengths.impl.cpp entry_lengths.py
+23 6 def __init__(self, n: int) -> None:
+27 7 self.cells: list[int] = []
+28 8 self.other: list[int] = []
+29 9 self.moves = 0
+30 10 self.n = n
+f 24 31 6 __init__
+34 13 def fill(self) -> int:
+38 14 self.cells = [0] * 8
+40 15 self.walk(0)
+41 16 return sum(self.cells)
+f 35 42 13 fill
+45 18 def walk(self, i: int) -> None:
+50 19 self.cells[i] += i
+52 20 self.moves += 1
+53 21 if i == 7:
+54 22 return
+57 23 self.walk(i + 1)
+f 46 58 18 walk
+61 26 def short(self) -> str:
+66 27 self.cells = [1, 2, 3]
+67 28 try:
+69 29 return str(self.pick(2)) + str(self.pick(3))
+l 68 74
+76 31 return f"short: {e}"
+l 75 78
+79 28 try:
+f 62 80 26 short
+83 33 def pick(self, i: int) -> int:
+88 34 return self.cells[i]
+f 84 91 33 pick
+94 37 def drain(self) -> str:
+100 38 self.other = [1, 2, 3, 4]
+102 39 try:
+103 40 self.take(0)
+l 103 104
+106 42 return f"drain: {e} {len(self.other)}"
+l 105 110
+111 39 try:
+113 43 return "all"
+f 95 114 37 drain
+117 45 def take(self, i: int) -> None:
+122 46 self.moves += self.other[3 - i]
+125 47 self.other.pop()
+126 48 if i < 3:
+127 49 self.take(i)
+f 118 129 45 take
+132 52 def swap(self) -> str:
+137 53 self.other = [5, 6, 7]
+138 54 self.renew()
+139 55 try:
+141 56 return str(self.late(2))
+l 140 144
+146 58 return f"swap: {e}"
+l 145 148
+149 55 try:
+f 133 150 52 swap
+153 60 def renew(self) -> None:
+157 61 self.other = [9]
+f 154 158 60 renew
+161 63 def late(self, i: int) -> int:
+166 64 return self.other[i]
+f 162 169 63 late
+172 69 def __init__(self, xs: list[int]) -> None:
+174 70 self.xs = xs
+175 71 self.ys = xs
+179 73 def run(self) -> str:
+184 74 self.xs = [1, 2, 3, 4]
+185 75 self.ys = self.xs
+186 76 self.cut()
+187 77 try:
+189 78 return str(self.last(3))
+l 188 192
+194 80 return f"alias: {e}"
+l 193 196
+197 77 try:
+f 180 198 73 run
+201 82 def cut(self) -> None:
+205 83 self.ys.clear()
+f 202 206 82 cut
+209 85 def last(self, i: int) -> int:
+214 86 return self.xs[i]
+f 210 217 85 last
+220 133 def get(self, xs: list[int]) -> int:
+225 134 return xs[3]
+f 221 228 133 get
+231 138 def get(self, xs: list[int]) -> int:
+236 139 return xs[1]
+f 232 239 138 get
+242 90 def total(xs: list[int], n: int) -> int:
+246 91 out = 0
+247 92 for i in range(n):
+251 93 out += xs[i]
+256 94 return out
+f 243 257 90 total
+260 97 def ends(xs: list[int]) -> int:
+262 98 return xs[0] * 10 + xs[-1]
+266 101 def grown(xs: list[int]) -> int:
+270 102 xs.append(4)
+272 103 return at(xs, 3)
+f 267 274 101 grown
+277 106 def at(xs: list[int], i: int) -> int:
+282 107 return xs[i]
+f 278 285 106 at
+288 110 def shrunk(xs: list[int]) -> str:
+293 111 try:
+294 112 first = xs[2]
+295 113 del xs[1:]
+297 114 return str(first + xs[2])
+l 294 301
+303 116 return f"shrunk: {e}"
+l 302 305
+306 111 try:
+f 289 307 110 shrunk
+310 119 def through(xs: list[int], deep: int) -> int:
+315 120 return xs[4] if deep == 0 else through(xs, deep - 1)
+f 311 324 119 through
+327 123 def halves(xs: list[int]) -> int:
+332 124 return halves(xs[: len(xs) // 2]) + xs[1] if len(xs) > 1 else xs[0]
+f 328 341 123 halves
+344 127 def never(xs: list[int], i: int) -> int:
+349 128 return xs[i] + at(xs, i)
+f 345 353 127 never
+356 142 def of(b: Base, xs: list[int]) -> str:
+361 143 try:
+363 144 return str(b.get(xs))
+l 362 366
+368 146 return f"of: {e}"
+l 367 370
+371 143 try:
+f 357 372 142 of
+375 150 def second(xs: list[int]) -> int:
+380 151 return xs[1]
+f 376 383 150 second
+386 154 def apply(xs: list[int]) -> str:
+391 155 f = second
+392 156 try:
+394 157 return str(f(xs))
+l 393 397
+399 159 return f"apply: {e}"
+l 398 401
+402 156 try:
+f 387 403 154 apply
+406 163 def parts(a: int, b: int) -> int:
+408 164 return a // b + (a % b << b)
+412 167 def countdown(n: int, by: int) -> int:
+417 168 return 0 if n == 0 else n % by + countdown(n - 1, by)
+f 413 426 167 countdown
+429 171 b = Board(3)
+447 172 print(b.fill(), b.moves, b.short(), b.drain(), b.swap())
+455 173 print(Pair([1]).run())
+459 174 print(total([1, 2, 3], 3), total([1, 2, 3, 4, 5], 2), ends([7]), ends([1, 2, 3]), grown([1, 2, 3]), at([1, 2, 3, 4], 1))
+467 175 try:
+469 176 print(total([1], 2))
+l 468 471
+472 178 print("total:", e)
+l 472 473
+475 179 print(shrunk([1, 2, 3]), through([1, 2, 3, 4, 5], 6), halves([3, 1, 4, 1, 5, 9, 2, 6]))
+495 180 print(of(Base(), [1, 2, 3, 4]), of(Below(), [1, 2, 3, 4]), of(Base(), [1, 2]), apply([1, 2]), apply([1]))
+506 181 print(parts(17, 5), parts(9, 2), countdown(9, 4))
+f 430 510 1 <module>
+514 171 b = Board(3)

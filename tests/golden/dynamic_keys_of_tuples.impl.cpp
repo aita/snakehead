@@ -410,16 +410,13 @@ void pairs()
     bool broke76_4 = false;
             SNK_ROOTS(comp, d, total, k, v, (dict<str, double>) texts,
                     (list<std::pair<str, double>>) comp_2, (dict<double, str>) comp_3,
-                    (py::shadow::ErasedWide) held_7, (std::pair<str, double>) t,
-                    (py::shadow::ErasedWide) held_8,
+                    (py::shadow::ErasedWide) held_7, (py::shadow::ErasedWide) held_8,
                     (dict<std::pair<Int, Int>, dict<str, list<Int>>>) nested,
-                    (py::shadow::ErasedWide) held_9, (py::shadow::ErasedWide) held_10,
-                    (py::shadow::ErasedWide) held_11, (dict<str, list<Int>>) inner,
-                    (py::shadow::ErasedWide) held_12, (py::shadow::ErasedWide) held_13,
-                    (py::shadow::ErasedWide) held_14, (std::pair<Int, Int>) item98_12,
-                    (py::shadow::ErasedWide) held_15, (std::pair<Int, Int>) item104_12,
-                    (Iterator<std::pair<Int, Int>>*) it, (std::pair<Int, Int>) first,
-                    (Int) len_of_comp, (std::pair<Int, Int>) elt,
+                    (py::shadow::ErasedWide) held_9, (py::shadow::ErasedWide) held_11,
+                    (dict<str, list<Int>>) inner, (py::shadow::ErasedWide) held_12,
+                    (py::shadow::ErasedWide) held_13, (py::shadow::ErasedWide) held_14,
+                    (py::shadow::ErasedWide) held_15, (Iterator<std::pair<Int, Int>>*) it,
+                    (std::pair<Int, Int>) first, (Int) len_of_comp, (std::pair<Int, Int>) elt,
                     (Iterator<std::pair<Int, Int>>*) generator_1, (Any) item114_8,
                     (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held_16);
     {
@@ -478,7 +475,7 @@ void pairs()
     py::print(comp_2, comp_3);  SNK_CHECK_GC(89);
     {
         auto&& held_7 = texts.items();  SNK_KEEP(held_7); SNK_GC();
-        for (std::pair<str, double> t : held_7) {  SNK_KEEP(t); SNK_GC_POLL(90);
+        for (std::pair<str, double> t : held_7) {  SNK_GC_WITH(t); SNK_POLL(90);
             auto held_8 = t;  SNK_KEEP(held_8);
             auto& [x, y] = held_8;
             py::print(t, x, y);  SNK_CHECK(92);
@@ -492,7 +489,7 @@ void pairs()
     // L94: for (p, q), inner in nested.items():
     {
         auto&& held_9 = nested.items();  SNK_KEEP(held_9); SNK_GC();
-        for (auto held_10 : held_9) {  SNK_KEEP(held_10); SNK_GC();
+        for (auto held_10 : held_9) {  SNK_GC_WITH(held_10);
             auto& [unpacked94, unpacked94_2] = held_10;  SNK_POLL(94);
             auto held_11 = unpacked94;  SNK_KEEP(held_11);
             auto& [p, q] = held_11;
@@ -510,7 +507,7 @@ void pairs()
     SNK_TRY {
         {
             auto&& held_14 = d.items();  SNK_KEEP(held_14); SNK_GC();
-            for (std::pair<Int, Int> item98_12 : held_14) {  SNK_KEEP(item98_12); SNK_POLL(98);
+            for (std::pair<Int, Int> item98_12 : held_14) {  SNK_POLL(98);
                 // L98: for k, v in d.items():
                 std::pair<Int, Int> values_3 = item98_12;
                 k = values_3.first;  SNK_KEEP(k);
@@ -529,7 +526,7 @@ void pairs()
     SNK_TRY {
         {
             auto&& held_15 = d.items();  SNK_KEEP(held_15); SNK_GC();
-            for (std::pair<Int, Int> item104_12 : held_15) {  SNK_KEEP(item104_12); SNK_POLL(104);
+            for (std::pair<Int, Int> item104_12 : held_15) {  SNK_POLL(104);
                 // L104: for k, v in d.items():
                 std::pair<Int, Int> values_4 = item104_12;
                 k = values_4.first;  SNK_KEEP(k);
@@ -615,7 +612,6 @@ void Loud::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
     py::trace(t, this->log);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType Loud::gc_type{sizeof(Loud), &py::trace_object<Loud>, nullptr, false, 0,
@@ -654,8 +650,7 @@ static const py::dyn::Method snk_dyn_Loud_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Loud_init_[] = {{"n", 0, false}, {"log", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Loud_{&Loud::descriptor, snk_dyn_Loud_fields_, 2,
-        snk_dyn_Loud_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Loud*>(o)->dyn_attrs_; }, snk_dyn_Loud_init_, 2,
+        snk_dyn_Loud_methods_, 3, nullptr, 0, nullptr, snk_dyn_Loud_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = py::dyn::given<py::dyn::Given::Keep>(a[1],
         [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); });

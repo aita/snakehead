@@ -96,8 +96,8 @@ void main()
     std::int64_t at = 0;
             SNK_ROOTS(b, (fn<void()>) _call3_1, (::snk::threading::Thread*) t,
                     (fn<void()>) _call3_2, (::snk::threading::Thread*) u,
-                    (py::shadow::ErasedWide) held, (::snk::threading::Thread*) k, (Int) sum_of_comp,
-                    (list<Int>) tmp_1, (list<Int>) comp_2);
+                    (py::shadow::ErasedWide) held, (Int) sum_of_comp, (list<Int>) tmp_1,
+                    (list<Int>) comp_2);
     for (std::int64_t _ = 0; _ < 30; ) {  SNK_GC_POLL(49);
         const std::int64_t _end_1 = py::range_block_end(_, 30, 1);
         for (; _ < _end_1; _++) {  SNK_GC();
@@ -126,7 +126,8 @@ void main()
             u->join(Optional<double>{py::nothing});  SNK_DROP(u); SNK_CHECK(66);
             {
                 auto held = py::load_global(threads_one_left::KEPT);  SNK_KEEP(held);
-                for (::snk::threading::Thread* k : held) {  SNK_KEEP(k); SNK_GC_POLL(67);
+                for (::snk::threading::Thread* k : held) {  SNK_GC_WITH(k);
+                    SNK_REQUIRE(SNK_POLLED_WITH(k), 67);
                     k->join(Optional<double>{py::nothing});  SNK_CHECK(68);
                 }
             }

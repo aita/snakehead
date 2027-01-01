@@ -32,7 +32,6 @@ struct Node : Object {
     static const py::Descriptor descriptor;
     Int n{};
     py::member<Node> next{};
-    Any dyn_attrs_{};
 
     // L8: def __init__(self, n):
     SNK_SMALL void init_(Int n);

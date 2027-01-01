@@ -298,7 +298,7 @@ void run(Any b)
                     (Any) tmp_52, (Any) held155_3, (Any) held155_4, (Any) boolop, (Any) tmp_55,
                     (Any) held156, (Any) held156_2, (Any) held156_3, (list<Any>) comp_2,
                     (Any) tmp_56, (Any) tmp_57, (Any) tmp_58, (Any) tmp_59,
-                    (py::shadow::ErasedWide) held_3, (Any) m, (Any) held156_4, (Any) held157_3,
+                    (py::shadow::ErasedWide) held_3, (Any) held156_4, (Any) held157_3,
                     (Any) held158_4, (Any) held158_5, (Any) held158_6));
     // L102: tr(seti, bytearray(b), 0, 65)
     Any tmp_1 =
@@ -738,7 +738,7 @@ void run(Any b)
             SNK_KEEP(tmp_59); SNK_CHECK_GC(156);
     {
         auto&& held_3 = list<Any>{tmp_56, tmp_57, tmp_58, tmp_59};  SNK_KEEP(held_3);
-        for (Any m : held_3) {  SNK_KEEP(m); SNK_GC_POLL(156);
+        for (Any m : held_3) {  SNK_GC_WITH(m); SNK_POLL(156);
             Any tmp_60 = py::dyn::call(m, {b});  SNK_CHECK(156);
             comp_2.append(tmp_60);  SNK_CHECK(156);
         }

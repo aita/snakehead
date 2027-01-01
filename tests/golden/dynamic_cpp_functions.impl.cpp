@@ -16,6 +16,7 @@ module dynamic_cpp_functions;
 
 import snakehead;
 import _dyn_builtins;
+import _dyn_snakehead_complex;
 
 namespace snk::dynamic_cpp_functions {
 
@@ -132,10 +133,9 @@ SNK_SMALL Any power(Any base, Any exp, Any scale)
 {
     SNK_DEF("power", 10, Any);
 
-    const py::call_level level_;  SNK_ROOTS(base, exp, scale);
+    const py::call_level level_;  SNK_ROOTS(scale);
     // L11: return scale * base**exp
-    Any tmp_1 = py::dyn::arith(py::dyn::Op(7), base, exp);
-            SNK_DROP(base, exp); SNK_CHECK(11); SNK_GC_WITH(tmp_1);
+    Any tmp_1 = py::dyn::power(base, exp);  SNK_CHECK(11); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::mul(scale, tmp_1);  SNK_CHECK(11);
     return tmp_2;
 }
@@ -175,8 +175,8 @@ list<Any> apply_all(list<Any> fs, Any v)
     SNK_DEF("apply_all", 35, list<Any>);
 
     const py::call_level level_;
-    list<Any> out_ = list<Any>::with_room(py::room_of(fs));  SNK_ROOTS(fs, v, out_, (Any) f);
-    for (Any f : fs) {  SNK_KEEP(f); SNK_GC_POLL(37);
+    list<Any> out_ = list<Any>::with_room(py::room_of(fs));  SNK_ROOTS(fs, v, out_);
+    for (Any f : fs) {  SNK_GC_WITH(f); SNK_POLL(37);
         // L38: out.append(f(v))
         Any tmp_1 = py::dyn::call(f, {v});  SNK_CHECK(38);
         out_.append(tmp_1);  SNK_CHECK(38);
@@ -656,6 +656,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    ::snk::_dyn_snakehead_complex::snk_h_init();  SNK_CHECK(7);
     dynamic_cpp_functions::values();  SNK_CHECK(98);
     dynamic_cpp_functions::keys();  SNK_CHECK(99);
     dynamic_cpp_functions::generators();  SNK_CHECK(100);
@@ -676,12 +677,12 @@ void snk_h_init()
     }
 }
 
-// L0: from collections.abc import Iterator def power(base, exp=2, *, scale=1):
+// L7: from collections.abc import Iterator def power(base, exp=2, *, scale=1):
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_cpp_functions::snk_h_init();  SNK_CHECK(0);
+    dynamic_cpp_functions::snk_h_init();  SNK_CHECK(7);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

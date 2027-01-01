@@ -102,14 +102,15 @@ SNK_SMALL bool Same::eq_(Any other)
     py::Unrooted unrooted_;
     // L18: return self.n == (other.n if isinstance(other, Same) else other)
     Any snk_u = this->n;
-    Any value_1;  SNK_ROOTS(other, snk_u, (Any) value_1);
+    Any value_1;  SNK_ROOTS(other, snk_u);
     if (py::any_is_object<Same>(other)) {
-        Same* tmp_1 = py::unbox_object<Same>(other, nullptr);  SNK_CHECK(18); SNK_GC_WITH(tmp_1);
-        value_1 = tmp_1->n;  SNK_KEEP(value_1);
+        Same* tmp_1 = py::unbox_object<Same>(other, nullptr);
+                SNK_CHECK(18); SNK_GC_WITH(value_1, tmp_1);
+        value_1 = tmp_1->n;
     } else {
-        value_1 = other;  SNK_KEEP(value_1);
+        value_1 = other;
     }
-            SNK_DROP(other); SNK_GC();
+            SNK_DROP(other); SNK_GC_WITH(value_1);
     bool tmp_2 = py::dyn::eq(snk_u, value_1);  SNK_CHECK(18);
     return tmp_2;
 }
@@ -170,12 +171,11 @@ void snk_h_top()
                     (list<list<Int>>) comp_3, (Any) a_2, (py::dyn::Loop) loop_5, (list<Int>) comp_4,
                     (Any) b, (py::dyn::Loop) loop_6, (Int) item_1),
                     ((Any) tmp_46, (Any) tmp_47, (Any) tmp_48, (Any) tmp_49,
-                    (py::shadow::ErasedWide) held, (Any) bad_item_1, (Int) held43_3, (Any) held43_4,
-                    (Any) tmp_51, (Any) tmp_52, (Any) held43_5, (list<Any>) comp_5, (Any) tmp_54,
-                    (Any) tmp_55, (Any) tmp_56, (::snk::_dyn_collections::Counter*) counter_2,
-                    (Any) items_1, (Any) tmp_57, (Any) held45,
-                    (::snk::_dyn_collections::Counter*) counter_3, (Any) tmp_58, (Any) tmp_59,
-                    (Any) held45_2));
+                    (py::shadow::ErasedWide) held, (Int) held43_3, (Any) held43_4, (Any) tmp_51,
+                    (Any) tmp_52, (Any) held43_5, (list<Any>) comp_5, (Any) tmp_54, (Any) tmp_55,
+                    (Any) tmp_56, (::snk::_dyn_collections::Counter*) counter_2, (Any) items_1,
+                    (Any) tmp_57, (Any) held45, (::snk::_dyn_collections::Counter*) counter_3,
+                    (Any) tmp_58, (Any) tmp_59, (Any) held45_2));
     ::snk::_dyn_collections::snk_h_init();
 
     dynamic_plain_keys::snk_u_Zudyncls_PointZd_Zufields =
@@ -435,7 +435,7 @@ void snk_h_top()
     {
         auto&& held = list<Any>{tmp_46, tmp_47, tmp_49,
                 py::box(bytearray::of_view(py::bytes_literal<"a">()))};  SNK_KEEP(held); SNK_GC();
-        for (Any bad_item_1 : held) {  SNK_KEEP(bad_item_1); SNK_GC();
+        for (Any bad_item_1 : held) {  SNK_GC_WITH(bad_item_1);
             dynamic_plain_keys::bad = bad_item_1;  SNK_POLL(37);
             dynamic_plain_keys::snk_h_set_bad = true;
             SNK_TRY {

@@ -8,6 +8,7 @@
 // < and the operators, with their in-place forms.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -183,10 +184,13 @@ Bag* Bag::snk_u_ZuZuand_Zu(Bag* other)
 
     // L39: return Bag([x for x in self.xs if x in other])
     list<Int> comp = list<Int>::to_fill();
-    for (Int x : this->xs) {  SNK_POLL(39);
-        bool _contains_1 = other->snk_u_ZuZucontains_Zu(x);  SNK_CHECK(39);
-        if (_contains_1) {  SNK_GC_WITH(this, other, comp, x);
-            comp.append(x);
+    {
+        auto held = this->xs;
+        for (Int x : held) {  SNK_POLL(39);
+            bool _contains_1 = other->snk_u_ZuZucontains_Zu(x);  SNK_CHECK(39);
+            if (_contains_1) {  SNK_GC_WITH(this, other, comp, held, x);
+                comp.append(x);
+            }
         }
     }
     return py::init(py::make<Bag>(), comp);
@@ -210,20 +214,20 @@ bool Bag::snk_u_ZuZult_Zu(Bag* other)
 }
 
 // L67: def key(i: int) -> int:
-SNK_SMALL Int key(Int i)
+SNK_SMALL std::int64_t key(std::int64_t i)
 {
-    SNK_DEF("key", 67, Int);
+    SNK_DEF("key", 67, std::int64_t);
 
-    py::print("key", i);  SNK_CHECK(68);
+    py::print("key", i);
     return i;
 }
 
 // L72: def val(i: int) -> int:
-SNK_SMALL Int val(Int i)
+SNK_SMALL std::int64_t val(std::int64_t i)
 {
-    SNK_DEF("val", 72, Int);
+    SNK_DEF("val", 72, std::int64_t);
 
-    py::print("val", i);  SNK_CHECK(73);
+    py::print("val", i);
     return i;
 }
 
@@ -239,12 +243,12 @@ SNK_SMALL Bag* bag(Bag* b)
 // L82: def maybe(b: Bag | None) -> str:
 str maybe(Bag* b)
 {
-    SNK_DEF("maybe", 82, str);  SNK_ROOTS(b, (Int) tmp_1);
+    SNK_DEF("maybe", 82, str);  SNK_ROOTS(b);
 
     // L83: if b:
     //          return f"some {len(b)}"
     if (b != none) {
-        Int tmp_1 = py::len_result(b->snk_u_ZuZulen_Zu());  SNK_KEEP(tmp_1); SNK_CHECK_GC(83);
+        Int tmp_1 = py::len_result(b->snk_u_ZuZulen_Zu());  SNK_CHECK(83); SNK_GC_WITH(tmp_1);
         if (tmp_1 != 0) {
             // L84: return f"some {len(b)}"
             Int tmp_2 = py::len_result(b->snk_u_ZuZulen_Zu());  SNK_CHECK(84); SNK_GC_WITH(tmp_2);
@@ -330,20 +334,22 @@ void main()
             SNK_CHECK_GC(92);
     b->snk_u_ZuZusetitem_Zu(1, 10);  SNK_CHECK(93);
     // L94: bag(b)[key(2)] = val(5)
-    Int val_1 = special_methods::val(5);  SNK_CHECK(94);
+    std::int64_t val_1 = special_methods::val(5);  SNK_CHECK(94);
     Bag* bag_1 = special_methods::bag(b);  SNK_CHECK(94);
-    Int key_1 = special_methods::key(2);  SNK_CHECK(94);
-    bag_1->snk_u_ZuZusetitem_Zu(key_1, val_1);  SNK_CHECK(94);
+    std::int64_t key_1 = special_methods::key(2);  SNK_CHECK(94);
+    bag_1->snk_u_ZuZusetitem_Zu(py::small(key_1), py::small(val_1));  SNK_CHECK(94);
     Int aug_item95_4 = b->snk_u_ZuZugetitem_Zu(0);  SNK_CHECK(95);
     aug_item95_4 += 4;
     b->snk_u_ZuZusetitem_Zu(0, aug_item95_4);  SNK_CHECK(95);
     Bag* object96_4 = special_methods::bag(b);  SNK_CHECK(96);
-    Int key96_11 = special_methods::key(0);  SNK_CHECK(96);
-    Int aug_item96_4 = object96_4->snk_u_ZuZugetitem_Zu(key96_11);  SNK_CHECK(96);
+    // L96: bag(b)[key(0)] *= val(3)
+    std::int64_t key_2 = special_methods::key(0);  SNK_CHECK(96);
+    std::int64_t key96_11 = key_2;
+    Int aug_item96_4 = object96_4->snk_u_ZuZugetitem_Zu(py::small(key96_11));  SNK_CHECK(96);
     // L96: bag(b)[key(0)] *= val(3)
     Int val_2 = special_methods::val(3);  SNK_CHECK(96);
     aug_item96_4 *= val_2;
-    object96_4->snk_u_ZuZusetitem_Zu(key96_11, aug_item96_4);  SNK_CHECK(96);
+    object96_4->snk_u_ZuZusetitem_Zu(py::small(key96_11), aug_item96_4);  SNK_CHECK(96);
     b->snk_u_ZuZudelitem_Zu(1);  SNK_CHECK(97);
     Int x;  SNK_KEEP(x);
     special_methods::Bag_ZuZuiter_Zu* Bag_iter_1 = py::make<special_methods::Bag_ZuZuiter_Zu>(b);

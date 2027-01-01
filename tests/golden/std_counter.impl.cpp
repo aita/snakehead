@@ -97,10 +97,9 @@ void main()
                     (::snk::collections::Counter<str>*) part_ordered_2,
                     (::snk::collections::Counter<str>*) z, (dict<str, Int>) snk_u_8,
                     (list<std::pair<str, Int>>) snk_u_9, (list<str>) comp_3, (str) elt_3,
-                    (Iterator<str>*) generator_1, (str) k, (Int) n, (py::shadow::ErasedWide) held,
-                    (std::pair<str, Int>) item45_8, (list<std::pair<str, Int>>) most_common_5,
-                    (std::pair<str, Int>) item47_8, (Int) print_arg1_2, (Int) print_arg2_2,
-                    (Int) print_arg3_2, (list<Int>) comp_4, (Int) elt_4,
+                    (Iterator<str>*) generator_1, (py::shadow::ErasedWide) held,
+                    (list<std::pair<str, Int>>) most_common_5, (Int) print_arg1_2,
+                    (Int) print_arg2_2, (Int) print_arg3_2, (list<Int>) comp_4, (Int) elt_4,
                     (Iterator<Int>*) generator_2, (list<Int>) print_arg4_2, (Int) aug_item55_8,
                     (list<Int>) comp_5, (list<Int>) comp_6, (Int) print_arg1_4, (Int) k2,
                     (Iterator<Int>*) generator_3);
@@ -274,15 +273,15 @@ void main()
     Int tmp_2 = py::list_max(x->_dict().values_view().list());  SNK_CHECK(44); SNK_GC_WITH(tmp_2);
     py::print(snk_u_6, snk_u_7, snk_u_8, snk_u_9, comp_3, tmp_2);
             SNK_DROP(comp_3, snk_u_8, snk_u_9); SNK_CHECK_GC(44);
-    str k;  SNK_KEEP(k);
-    Int n;  SNK_KEEP(n);
+    str k;
+    Int n;
     {
-        auto&& held = x->_dict().items_view();  SNK_KEEP(held); SNK_GC();
-        for (std::pair<str, Int> item45_8 : held) {  SNK_KEEP(item45_8); SNK_GC_POLL(45);
+        auto&& held = x->_dict().items_view();  SNK_KEEP(held); SNK_GC_WITH(k, n);
+        for (std::pair<str, Int> item45_8 : held) {  SNK_GC_WITH(k, n, item45_8); SNK_POLL(45);
             // L45: for k, n in x.items():
             std::pair<str, Int> values_1 = item45_8;
-            k = values_1.first;  SNK_KEEP(k);
-            n = values_1.second;  SNK_KEEP(n);
+            k = values_1.first;
+            n = values_1.second;
             py::print(k, n);  SNK_CHECK(46);
         }
     }
@@ -292,17 +291,17 @@ void main()
     ::snk::collections::Counter<str>* counter_8 =
             py::init_rooted(counter_obj_8.make(),
             py::iter_list(str("the cat the dog the end").split()),
-            Optional<dict<str, Int>>{py::nothing});  SNK_CHECK_GC(47);
+            Optional<dict<str, Int>>{py::nothing});  SNK_CHECK(47); SNK_GC_WITH(k, n);
     list<std::pair<str, Int>> most_common_5 = counter_8->most_common(Optional<Int>{py::some, 1});
             SNK_KEEP(most_common_5); SNK_CHECK(47);
-    for (std::pair<str, Int> item47_8 : most_common_5) {  SNK_KEEP(item47_8); SNK_GC_POLL(47);
+    for (std::pair<str, Int> item47_8 : most_common_5) {  SNK_GC_WITH(k, n, item47_8); SNK_POLL(47);
         // L47: for k, n in Counter("the cat the dog the end".split()).most_common(1):
         std::pair<str, Int> values_2 = item47_8;
-        k = values_2.first;  SNK_KEEP(k);
-        n = values_2.second;  SNK_KEEP(n);
+        k = values_2.first;
+        n = values_2.second;
         py::print(k, n);  SNK_CHECK(48);
     }
-            SNK_DROP(k, most_common_5); SNK_KEEP(counter_obj_9);
+            SNK_DROP(most_common_5); SNK_KEEP(counter_obj_9);
     ::snk::collections::Counter<Int>* ints =
             py::init_rooted(counter_obj_9.make(), py::iter_list(list<Int>{3, 1, 3, 2, 3, 1}),
             Optional<dict<Int, Int>>{py::nothing});  SNK_CHECK_GC(49);

@@ -10,6 +10,7 @@
 // whose __post_init__ may raise. The last line indexes past the cells of a grid (IndexError).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module two_phase;
@@ -33,35 +34,35 @@ SNK_SMALL void BadSize::init_(Int size)
 }
 
 // L15: def __init__(self, w: int, h: int) -> None:
-void Grid::init_(Int w, Int h)
+void Grid::init_(std::int64_t w, std::int64_t h)
 {
     SNK_DEF("__init__", 15, void);
 
     if (w <= 0 || h <= 0) {
         // L17: raise BadSize(w * h)
-        BadSize* badsize_1 = py::init(py::make<BadSize>(), w * h);  SNK_CHECK(17);
+        BadSize* badsize_1 = py::init(py::make<BadSize>(), py::small(w * h));  SNK_CHECK(17);
         SNK_RAISE(badsize_1, 17);
     }
-    this->w = py::stored<Int>(this, w);
-    this->h = py::stored<Int>(this, h);
+    this->w = w;
+    this->h = h;
     // L20: self.cells = [0] * (w * h)
     list<Int> value_1 = list<Int>::filled(w * h, 0);  SNK_CHECK(20); SNK_GC_WITH(this, value_1);
     this->cells = py::stored<list<Int>>(this, value_1);
 }
 
 // L22: def area(self) -> int:
-SNK_SMALL Int Grid::area()
+SNK_SMALL std::int64_t Grid::area()
 {
     return this->w * this->h;
 }
 
 // L27: def __init__(self, label: str, side: int) -> None:
-SNK_SMALL void LabelledGrid::init_(str label, Int side)
+SNK_SMALL void LabelledGrid::init_(str label, std::int64_t side)
 {
-    SNK_DEF("__init__", 27, void);  SNK_ROOTS(this, label, side);
+    SNK_DEF("__init__", 27, void);  SNK_ROOTS(this, label);
 
     this->label = py::stored<str>(this, label.upper());  SNK_DROP(label); SNK_GC();
-    Grid::init_(side, side);  SNK_DROP(side); SNK_CHECK_GC(29);
+    Grid::init_(side, side);  SNK_CHECK_GC(29);
     // L30: self.title = self.label + " " + str(self.w * self.h)
     str value_1 = py::format(this->label, " ", this->w * this->h);
             SNK_CHECK(30); SNK_GC_WITH(value_1);
@@ -69,10 +70,10 @@ SNK_SMALL void LabelledGrid::init_(str label, Int side)
 }
 
 // L34: def __init__(self, name: str, sides: int) -> None:
-SNK_SMALL void Shape::init_(str name, Int sides)
+SNK_SMALL void Shape::init_(str name, std::int64_t sides)
 {
     this->name = py::stored<str>(this, name);
-    this->sides = py::stored<Int>(this, sides);
+    this->sides = sides;
 }
 
 // L40: def __init__(self, size: float) -> None:
@@ -85,12 +86,12 @@ SNK_SMALL void Square::init_(double size)
 }
 
 // L46: def __init__(self, sides: int) -> None:
-SNK_SMALL void Polygon::init_(Int sides)
+SNK_SMALL void Polygon::init_(std::int64_t sides)
 {
     SNK_DEF("__init__", 46, void);
 
-    this->extra = py::stored<Int>(this, sides * 2);
-    Shape::init_("polygon", py::floordiv(this->extra, Int(2)));
+    this->extra = sides * 2;
+    Shape::init_("polygon", py::floordiv64(this->extra, 2));
 }
 
 // (the __init__ @dataclass generates)
@@ -126,12 +127,12 @@ void Range::post_init_()
 }
 
 // L61: def make_grid(n: int) -> int:
-SNK_SMALL Int make_grid(Int n)
+SNK_SMALL std::int64_t make_grid(std::int64_t n)
 {
-    SNK_DEF("make_grid", 61, Int);
+    SNK_DEF("make_grid", 61, std::int64_t);
 
-    py::stack<Grid> grid_obj;  SNK_ROOTS(n, grid_obj);
-    Grid* g = py::init_rooted(grid_obj.make(), n, n);  SNK_DROP(n); SNK_CHECK_GC(62);
+    py::stack<Grid> grid_obj;  SNK_ROOTS(grid_obj);
+    Grid* g = py::init_rooted(grid_obj.make(), n, n);  SNK_CHECK_GC(62);
     return g->area();
 }
 
@@ -151,15 +152,15 @@ void main()
             SNK_ROOTS(grid_obj, (py::stack<LabelledGrid>) labelledgrid_obj,
                     (py::stack<LabelledGrid>) labelledgrid_obj_1, (py::stack<Square>) square_obj,
                     (py::stack<Polygon>) polygon_obj, (py::stack<Range>) range_obj,
-                    (py::stack<Range>) range_obj_1, (py::stack<Grid>) grid_obj_1, (Int) snk_u);
+                    (py::stack<Range>) range_obj_1, (py::stack<Grid>) grid_obj_1);
     // L67: print(Grid(2, 3).area(), make_grid(4))
     Grid* grid_1 = py::init_rooted(grid_obj.make(), 2, 3);  SNK_CHECK_GC(67);
-    Int snk_u = grid_1->area();  SNK_KEEP(snk_u);
-    Int make_grid_1 = two_phase::make_grid(4);  SNK_CHECK(67);
+    std::int64_t snk_u = grid_1->area();
+    std::int64_t make_grid_1 = two_phase::make_grid(4);  SNK_CHECK(67);
     py::print(snk_u, make_grid_1);  SNK_CHECK_GC(67);
     SNK_TRY {
         // L69: print(make_grid(0))
-        Int make_grid_2 = two_phase::make_grid(0);  SNK_CHECK(69);
+        std::int64_t make_grid_2 = two_phase::make_grid(0);  SNK_CHECK(69);
         py::print(make_grid_2);  SNK_CHECK_GC(69);
     } SNK_EXCEPT(BadSize, e) {
         py::print("bad size", e->size);  SNK_CHECK_GC(71);

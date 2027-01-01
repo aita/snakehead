@@ -397,7 +397,7 @@ void work(list<Any> out_, Int i)
     py::stack<Node> node_obj;
             SNK_ROOTS(out_, i, (py::stack<Node>) node_obj, (list<Any>) kept, (str) tmp_3);
     // L76: kept = [2 ** (70 + i), i + 0.5, i]
-    Any tmp_1 = py::dyn::arith(py::dyn::Op(7), py::box(Int(2)), py::box(70 + i));
+    Any tmp_1 = py::dyn::power(py::box(Int(2)), py::box(70 + i));
             SNK_CHECK(76); SNK_GC_WITH(tmp_1);
     double value_1{};
     SNK_REQUIRE(py::to_float(i, value_1), 76);
@@ -435,18 +435,17 @@ void main()
                     (std::variant<double, str>) held88_2, (Any) held88_3, (Any) held89,
                     (Any) held89_2, (Any) held89_3, (std::pair<str, Int>) snk_u,
                     (std::pair<str, double>) ov250_kind_1, (Any) kind_1,
-                    (py::shadow::ErasedWide) held_2, (Any) step,
-                    (fn<std::variant<double, Int>()>) c, (std::variant<double, Int>) result_1,
-                    (std::variant<double, Int>) result_2, (list<std::variant<double, Int>>) comp_2,
-                    (std::variant<double, Int>) elt, (dynamic_int_or_float_more::steps*) steps_1,
+                    (py::shadow::ErasedWide) held_2, (fn<std::variant<double, Int>()>) c,
+                    (std::variant<double, Int>) result_1, (std::variant<double, Int>) result_2,
+                    (list<std::variant<double, Int>>) comp_2, (std::variant<double, Int>) elt,
+                    (dynamic_int_or_float_more::steps*) steps_1,
                     (list<std::variant<double, Int>>) comp_3, (std::variant<double, Int>) elt_2,
                     (dynamic_int_or_float_more::steps*) steps_2, (std::pair<Int, double>) t,
                     (dict<str, std::variant<double, Int>>) d, (std::variant<double, Int>) item_1,
                     (std::variant<double, Int>) item_2, (std::variant<double, Int>) held98_2,
                     (Any) tmp_4, (Any) held98_3, (list<Any>) out_,
                     (list<::snk::threading::Thread*>) comp_4, (fn<void()>) _call2_1,
-                    (list<::snk::threading::Thread*>) threads, (::snk::threading::Thread*) th,
-                    (::snk::threading::Thread*) th_item_1, (::snk::threading::Thread*) th_item_2);
+                    (list<::snk::threading::Thread*>) threads);
     // L85: print(Node(1, Node(2.5, Node(None, Node(2**70)))).total(), Node(None).total(), Node(1,
     //         Node(2)).total())
     Any held85 = py::init(py::make<Node>(), py::box(Int(1)),
@@ -538,7 +537,8 @@ void main()
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 32u}}; return py::bigint::constant_int(k);
                 }()))};  SNK_KEEP(held_2); SNK_GC();
-        for (Any step : held_2) {  SNK_KEEP(step); SNK_GC_POLL(91);
+        for (Any step : held_2) {  SNK_GC_WITH(step);
+            SNK_REQUIRE(SNK_POLLED_WITH(step), 91);
             // L92: c = counter(step)
             std::variant<double, Int> tmp_3 = py::num::read(step);  SNK_CHECK(92);
             fn<std::variant<double, Int>()> c = dynamic_int_or_float_more::counter(tmp_3);
@@ -622,16 +622,18 @@ void main()
         }
     }
     list<::snk::threading::Thread*> threads = comp_4;  SNK_KEEP(threads); SNK_DROP(comp_4);
-    ::snk::threading::Thread* th;
-    for (::snk::threading::Thread* th_item_1 : threads) {  SNK_KEEP(th_item_1); SNK_GC();
-        th = th_item_1;  SNK_KEEP(th); SNK_POLL(101);
+    ::snk::threading::Thread* th = nullptr;
+    for (::snk::threading::Thread* th_item_1 : threads) {  SNK_GC_WITH(th, th_item_1);
+        th = th_item_1;
+        SNK_REQUIRE(SNK_POLLED_WITH(th), 101);
         th->start();  SNK_CHECK(102);
     }
-    for (::snk::threading::Thread* th_item_2 : threads) {  SNK_KEEP(th_item_2); SNK_GC();
-        th = th_item_2;  SNK_KEEP(th); SNK_POLL(103);
+    for (::snk::threading::Thread* th_item_2 : threads) {  SNK_GC_WITH(th, th_item_2);
+        th = th_item_2;
+        SNK_REQUIRE(SNK_POLLED_WITH(th), 103);
         th->join(Optional<double>{py::nothing});  SNK_CHECK(104);
     }
-            SNK_DROP(th, threads);
+            SNK_DROP(threads);
     py::print(py::box(out_));  SNK_DROP(out_); SNK_CHECK_GC(105);
 }
 
@@ -671,7 +673,6 @@ void Node::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->value);
     py::trace(t, this->next);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Node, "Node", "__main__");
@@ -716,8 +717,7 @@ static const py::dyn::Method snk_dyn_Node_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Node_init_[] = {{"value", 0, false}, {"next", 0, true}};
 static const py::dyn::ClassTable snk_dyn_Node_{&Node::descriptor, snk_dyn_Node_fields_, 2,
-        snk_dyn_Node_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Node*>(o)->dyn_attrs_; }, snk_dyn_Node_init_, 2,
+        snk_dyn_Node_methods_, 2, nullptr, 0, nullptr, snk_dyn_Node_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Node*>(nullptr)
         : py::dyn::to_object<Node>(a[1], true)); if (py::raised()) return Any();

@@ -362,8 +362,7 @@ bool S_where::snk_h_step(Any& out)
 
     const int resume = state;
     state = py::running_state;
-            SNK_ROOTS_IN(py::ctx(), this, out, (Any) tmp_1, (py::dyn::Loop) loop_1, (Any) tmp_2,
-                    (Any) value_1, (Any) tmp_5);
+            SNK_ROOTS_IN(py::ctx(), this, out, (Any) tmp_1, (py::dyn::Loop) loop_1);
     switch (resume) {
     case py::running_state:
         return py::detail::already_running();
@@ -399,7 +398,6 @@ bool S_where::snk_h_step(Any& out)
                     snk_h_part_running_15_15 = true;
                     {
                         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "callable", {snk_h_v_v_15_15});
-                                SNK_KEEP(tmp_2);
                         if (py::raised()) {
                             py::tb_here(&fn_, 15);
                             return;
@@ -409,21 +407,21 @@ bool S_where::snk_h_step(Any& out)
                             py::tb_here(&fn_, 15);
                             return;
                         }
-                        Any value_1;  SNK_KEEP(value_1);
+                        Any value_1;
                         if (!tmp_3) {
                             bool tmp_4 = py::dyn::eq(it, snk_h_v_v_15_15);
                             if (py::raised()) {
                                 py::tb_here(&fn_, 15);
                                 return;
                             }
-                            value_1 = py::box(tmp_4);  SNK_KEEP(value_1);
+                            value_1 = py::box(tmp_4);
                         } else {
-                            Any tmp_5 = py::dyn::call(snk_h_v_v_15_15, {it});  SNK_KEEP(tmp_5);
+                            Any tmp_5 = py::dyn::call(snk_h_v_v_15_15, {it});
                             if (py::raised()) {
                                 py::tb_here(&fn_, 15);
                                 return;
                             }
-                            value_1 = tmp_5;  SNK_KEEP(value_1);
+                            value_1 = tmp_5;
                         }
                         bool tmp_6 = py::dyn::truth(value_1);
                         if (py::raised()) {
@@ -952,20 +950,19 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void S::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void S::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(S, "S", "__main__");
+const py::GcType S::gc_type{sizeof(S), nullptr, nullptr, false, 0, &S::descriptor};
+const py::Descriptor S::descriptor{"S", nullptr, &S::gc_type, "__main__",
+        py::type_id("__main__", "S"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<S>};
 
 void T::trace_fields(py::Tracer& t) const
 {
     S::trace_fields(t);
 }
 
-const py::GcType T::gc_type{sizeof(T), &py::trace_object<T>, S::gc_type.finalize, false, 0,
-        &T::descriptor};
+const py::GcType T::gc_type{sizeof(T), nullptr, S::gc_type.finalize, false, 0, &T::descriptor};
 const py::Descriptor T::descriptor{"T", &S::descriptor, &T::gc_type, "__main__",
         py::type_id("__main__", "T"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<T>, 1, py::ancestors<S>};
@@ -1112,7 +1109,7 @@ static const py::dyn::Method snk_dyn_S_methods_[] = {
         return py::dyn::from_generator(static_cast<S*>(o)->c(a0_, a1_)); }, true},
 };
 static const py::dyn::ClassTable snk_dyn_S_{&S::descriptor, nullptr, 0, snk_dyn_S_methods_, 5,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<S*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<S>())); }, "S", 0, nullptr, 0,
         &py::dyn::clone_object<S>, false, &py::dyn::class_itself<S>};

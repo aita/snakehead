@@ -373,112 +373,112 @@ f 32 56 13 __init__
 78 42 d.rising[i] = k
 f 70 81 35 raise_all
 85 45 def whole(d: Data) -> None:
-90 47 GO.wait()
-91 48 for r in range(ROUNDS):
-94 49 now = d.rising.copy() if r % 3 == 0 else d.rising[0:SIZE] if r % 3 == 1 else d.rising + []
-99 50 if any(now[i] < now[i + 1] for i in range(SIZE - 1)) or now[0] - now[-1] > 1:
-118 51 wrong("elements of two moments")
-120 52 seen = 0
-121 53 for _ in range(20):
-124 54 for i in range(SIZE):
-128 55 x = d.rising[i]
-131 56 if x < seen - 1:
-132 57 wrong("an element that went back")
-134 58 seen = max(seen, x)
-141 59 if r % 10 == 9 and sorted(now) != now[::-1]:
-145 60 wrong("a sort")
-f 86 152 45 whole
-156 63 def own_places(d: Data, me: int) -> None:
-161 65 GO.wait()
-163 66 for r in range(ROUNDS * 6):
-167 67 for i in range(me, SIZE, 2):
-172 68 d.own[i] = r * 100 + i
-173 69 d.reals[i] = r + 0.5
-175 70 big = 2**70 + r
-180 71 d.own[me] = big
-183 72 if d.own[me] != big:
-186 73 wrong("a big int")
-188 74 d.own[me] = r * 100 + me
-189 75 for i in range(me, SIZE, 2):
-195 76 if d.own[i] != r * 100 + i or d.reals[i] != r + 0.5:
-204 77 wrong("a store that is gone")
-208 78 a = d.left if me == 0 else d.right
-209 79 b = d.right if me == 0 else d.left
-210 80 if r % 40 == 0:
-211 82 a.extend(b)
-212 83 del a[SIZE:]
-214 84 s = 0
-215 85 for i in range(SIZE):
-220 86 s += a[i] + b[i]
-227 87 if s != SIZE * (SIZE - 1):
-228 88 wrong("the two lists")
-f 157 232 63 own_places
-237 91 def lengths(d: Data) -> None:
-242 93 GO.wait()
-244 94 for r in range(ROUNDS * 2):
-247 95 if r % 8 == 0:
-248 96 for k in range(200):
-249 97 d.own.append(-k)
-250 98 d.reals.append(-1.0)
-252 99 del d.own[SIZE:]
-253 100 while len(d.reals) > SIZE:
-254 101 d.reals.pop()
-257 102 total = 0
-258 103 for _ in range(10):
-261 104 for y in range(8):
-264 105 for x in range(SIZE):
-266 106 total += d.rows[y][x]
-276 107 if total != 10 * SIZE * 28:
-277 108 wrong("the rows")
-279 109 if r % 16 == 5:
-280 110 row = d.rows.pop()
-281 111 d.rows.append([7] * SIZE)
-284 112 if row[0] != 7:
-287 113 wrong("a row")
-292 114 for i in range(SIZE):
-294 115 d.names[i] = d.names[(i + 1) % SIZE] if r % 2 else str(r)
-304 116 text = ""
-305 117 for i in range(SIZE):
-307 118 text = d.names[i]
-311 119 if not text:
-312 120 wrong("a name")
-f 238 316 91 lengths
-319 136 def alone(d: Data) -> int:
-323 137 xs = d.left
-324 138 total = 0
-325 139 for r in range(400):
-329 140 for i in range(len(xs)):
-334 141 total += xs[i]
-339 142 if r % 50 == 0:
-340 143 xs.append(r)
-342 144 if r % 50 == 25:
-343 145 xs.pop()
-345 146 if r % 100 == 99:
-346 147 xs.reverse()
-350 148 for x in xs:
-353 149 total += x
-354 150 if len(xs) < 300:
-355 151 xs.append(x)
-358 152 return total + len(xs)
-f 320 359 136 alone
-362 2 """Shared lists that threads read and store one element at a time for long, which are opened (docs/design/threads-gc.md section 17), and
-382 24 DATA = Data()
-384 25 WRONG: list[str] = []
-385 26 STOP = threading.Event()
-389 27 GO = threading.Barrier(5)
-400 123 threads = [threading.Thread(target=raise_all, args=(DATA,)), threading.Thread(target=whole, args=(DATA,)),
-412 124 threading.Thread(target=own_places, args=(DATA, 0)), threading.Thread(target=own_places, args=(DATA, 1)),
-424 125 threading.Thread(target=lengths, args=(DATA,))]
-429 123 threads = [threading.Thread(target=raise_all, args=(DATA,)), threading.Thread(target=whole, args=(DATA,)),
-432 124 threading.Thread(target=own_places, args=(DATA, 0)), threading.Thread(target=own_places, args=(DATA, 1)),
-434 125 threading.Thread(target=lengths, args=(DATA,))]
-436 126 for t in threads:
-444 127 t.start()
-448 128 for t in threads[1:]:
-458 129 t.join()
-462 130 STOP.set()
-464 131 threads[0].join()
-469 132 print(WRONG, len(DATA.own), len(DATA.reals), sorted(DATA.left) == list(range(SIZE)), DATA.own[:4])
+89 47 GO.wait()
+90 48 for r in range(ROUNDS):
+93 49 now = d.rising.copy() if r % 3 == 0 else d.rising[0:SIZE] if r % 3 == 1 else d.rising + []
+98 50 if any(now[i] < now[i + 1] for i in range(SIZE - 1)) or now[0] - now[-1] > 1:
+117 51 wrong("elements of two moments")
+119 52 seen = 0
+120 53 for _ in range(20):
+123 54 for i in range(SIZE):
+127 55 x = d.rising[i]
+130 56 if x < seen - 1:
+131 57 wrong("an element that went back")
+133 58 seen = max(seen, x)
+140 59 if r % 10 == 9 and sorted(now) != now[::-1]:
+144 60 wrong("a sort")
+f 86 150 45 whole
+154 63 def own_places(d: Data, me: int) -> None:
+159 65 GO.wait()
+161 66 for r in range(ROUNDS * 6):
+165 67 for i in range(me, SIZE, 2):
+170 68 d.own[i] = r * 100 + i
+171 69 d.reals[i] = r + 0.5
+173 70 big = 2**70 + r
+178 71 d.own[me] = big
+181 72 if d.own[me] != big:
+184 73 wrong("a big int")
+186 74 d.own[me] = r * 100 + me
+187 75 for i in range(me, SIZE, 2):
+194 76 if d.own[i] != r * 100 + i or d.reals[i] != r + 0.5:
+203 77 wrong("a store that is gone")
+207 78 a = d.left if me == 0 else d.right
+208 79 b = d.right if me == 0 else d.left
+209 80 if r % 40 == 0:
+210 82 a.extend(b)
+211 83 del a[SIZE:]
+213 84 s = 0
+214 85 for i in range(SIZE):
+219 86 s += a[i] + b[i]
+226 87 if s != SIZE * (SIZE - 1):
+227 88 wrong("the two lists")
+f 155 231 63 own_places
+236 91 def lengths(d: Data) -> None:
+240 93 GO.wait()
+242 94 for r in range(ROUNDS * 2):
+245 95 if r % 8 == 0:
+246 96 for k in range(200):
+247 97 d.own.append(-k)
+248 98 d.reals.append(-1.0)
+250 99 del d.own[SIZE:]
+251 100 while len(d.reals) > SIZE:
+252 101 d.reals.pop()
+255 102 total = 0
+256 103 for _ in range(10):
+259 104 for y in range(8):
+262 105 for x in range(SIZE):
+264 106 total += d.rows[y][x]
+274 107 if total != 10 * SIZE * 28:
+275 108 wrong("the rows")
+277 109 if r % 16 == 5:
+278 110 row = d.rows.pop()
+279 111 d.rows.append([7] * SIZE)
+282 112 if row[0] != 7:
+285 113 wrong("a row")
+290 114 for i in range(SIZE):
+292 115 d.names[i] = d.names[(i + 1) % SIZE] if r % 2 else str(r)
+302 116 text = ""
+303 117 for i in range(SIZE):
+305 118 text = d.names[i]
+309 119 if not text:
+310 120 wrong("a name")
+f 237 314 91 lengths
+317 136 def alone(d: Data) -> int:
+321 137 xs = d.left
+322 138 total = 0
+323 139 for r in range(400):
+327 140 for i in range(len(xs)):
+332 141 total += xs[i]
+337 142 if r % 50 == 0:
+338 143 xs.append(r)
+340 144 if r % 50 == 25:
+341 145 xs.pop()
+343 146 if r % 100 == 99:
+344 147 xs.reverse()
+348 148 for x in xs:
+351 149 total += x
+352 150 if len(xs) < 300:
+353 151 xs.append(x)
+356 152 return total + len(xs)
+f 318 357 136 alone
+360 2 """Shared lists that threads read and store one element at a time for long, which are opened (docs/design/threads-gc.md section 17), and
+377 24 DATA = Data()
+379 25 WRONG: list[str] = []
+380 26 STOP = threading.Event()
+384 27 GO = threading.Barrier(5)
+395 123 threads = [threading.Thread(target=raise_all, args=(DATA,)), threading.Thread(target=whole, args=(DATA,)),
+407 124 threading.Thread(target=own_places, args=(DATA, 0)), threading.Thread(target=own_places, args=(DATA, 1)),
+419 125 threading.Thread(target=lengths, args=(DATA,))]
+424 123 threads = [threading.Thread(target=raise_all, args=(DATA,)), threading.Thread(target=whole, args=(DATA,)),
+427 124 threading.Thread(target=own_places, args=(DATA, 0)), threading.Thread(target=own_places, args=(DATA, 1)),
+429 125 threading.Thread(target=lengths, args=(DATA,))]
+431 126 for t in threads:
+441 127 t.start()
+445 128 for t in threads[1:]:
+457 129 t.join()
+461 130 STOP.set()
+463 131 threads[0].join()
+468 132 print(WRONG, len(DATA.own), len(DATA.reals), sorted(DATA.left) == list(range(SIZE)), DATA.own[:4])
 479 155 print(alone(DATA))
 482 158 for i in range(SIZE):
 487 159 DATA.rising[i] = 0
@@ -488,10 +488,10 @@ f 320 359 136 alone
 497 163 GO = threading.Barrier(2)
 504 164 threads = [threading.Thread(target=raise_all, args=(DATA,)), threading.Thread(target=whole, args=(DATA,))]
 518 165 for t in threads:
-527 166 t.start()
+528 166 t.start()
 533 167 threads[1].join()
 536 168 STOP.set()
 538 169 threads[0].join()
 541 170 print(WRONG)
-f 363 542 1 <module>
+f 361 542 1 <module>
 546 2 """Shared lists that threads read and store one element at a time for long, which are opened (docs/design/threads-gc.md section 17), and

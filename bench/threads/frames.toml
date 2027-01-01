@@ -1,0 +1,4 @@
+# A program with threads and its host.
+
+[host]
+main = "frames_run.cpp"

@@ -7,6 +7,7 @@
 // try: import m / except ImportError, in the modules of a program.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module tryimport;
@@ -44,9 +45,9 @@ void snk_h_top()
 
     // L19: print(HAVE_FAST, twice(4), thrice(5), compat.fast.twice(1), math.sqrt(16.0),
     //         compat.LEVEL)
-    Int snk_u = ::snk::fast::twice(4);
-    Int snk_u_1 = ::snk::pkg::slow::thrice(5);
-    Int snk_u_2 = ::snk::fast::twice(1);
+    std::int64_t snk_u = ::snk::fast::twice(4);
+    std::int64_t snk_u_1 = ::snk::pkg::slow::thrice(5);
+    std::int64_t snk_u_2 = ::snk::fast::twice(1);
     double tmp_1 = py::math::sqrt(16.0);  SNK_CHECK(19);
     py::print(::snk::compat::HAVE_FAST, snk_u, snk_u_1, snk_u_2, tmp_1, ::snk::compat::LEVEL);
             SNK_CHECK_GC(19);

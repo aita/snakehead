@@ -45,37 +45,36 @@ SNK_SMALL void Leaf::init_(Int n)
 }
 
 // L18: def __init__(self, n: int) -> None:
-SNK_SMALL void Slot::init_(Int n)
+SNK_SMALL void Slot::init_(std::int64_t n)
 {
-    SNK_DEF("__init__", 18, void);  SNK_ROOTS(this, n);
+    SNK_DEF("__init__", 18, void);  SNK_ROOTS(this);
 
     // L19: self.leaf: Leaf | None = Leaf(n)
-    Leaf* leaf_1 = py::init_rooted(py::make<Leaf>(), n);  SNK_CHECK(19); SNK_GC_WITH(leaf_1);
+    Leaf* leaf_1 = py::init_rooted(py::make<Leaf>(), py::small(n));
+            SNK_CHECK(19); SNK_GC_WITH(leaf_1);
     py::store(this, this->leaf, leaf_1);
     py::store(this, this->next, nullptr);
-    // L21: self.text = f"slot {n}"
-    str value_1 = py::format("slot ", n);  SNK_CHECK(21); SNK_GC_WITH(value_1);
-    py::store(this, this->text, py::stored<str>(this, value_1));
+    py::store(this, this->text, py::stored<str>(this, py::format("slot ", n)));  SNK_GC();
     py::store(this, this->big, py::stored<Int>(this,
-            n +
+            py::small(n) +
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }())));
     // L23: self.many: list[Leaf] = [Leaf(n)]
-    Leaf* leaf_2 = py::init_rooted(py::make<Leaf>(), n);  SNK_CHECK(23);
+    Leaf* leaf_2 = py::init_rooted(py::make<Leaf>(), py::small(n));  SNK_CHECK(23);
     py::store(this, this->many, py::stored<list<Leaf*>>(this, list<Leaf*>{leaf_2}));
 }
 
 // L27: def __init__(self, n: int) -> None:
-SNK_SMALL void Mixed::init_(Int n)
+SNK_SMALL void Mixed::init_(std::int64_t n)
 {
     SNK_DEF("__init__", 27, void);
 
     py::store(this, this->either, py::stored<std::variant<Int, str>>(this,
-            std::variant<Int, str>{std::in_place_index<0>, n}));  SNK_ROOTS(this, n);
+            std::variant<Int, str>{std::in_place_index<0>, n}));  SNK_ROOTS(this);
     // L29: self.leaf = Leaf(n)
-    Leaf* leaf_1 = py::init_rooted(py::make<Leaf>(), n);
-            SNK_DROP(n); SNK_CHECK(29); SNK_GC_WITH(leaf_1);
+    Leaf* leaf_1 = py::init_rooted(py::make<Leaf>(), py::small(n));
+            SNK_CHECK(29); SNK_GC_WITH(leaf_1);
     py::store(this, this->leaf, leaf_1);
 }
 
@@ -89,7 +88,7 @@ void World::init_()
         const std::int64_t i_end_1 = py::range_block_end(i, 64, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             // L34: [Slot(i) for i in range(64)]
-            Slot* slot_1 = py::init_rooted(py::make<Slot>(), py::small(i));  SNK_CHECK(34);
+            Slot* slot_1 = py::init_rooted(py::make<Slot>(), i);  SNK_CHECK(34);
             comp.append(slot_1);
         }
     }
@@ -99,7 +98,7 @@ void World::init_()
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 16, 1);
         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
             // L35: [Mixed(i) for i in range(16)]
-            Mixed* mixed_1 = py::init_rooted(py::make<Mixed>(), py::small(i_2));  SNK_CHECK(35);
+            Mixed* mixed_1 = py::init_rooted(py::make<Mixed>(), i_2);  SNK_CHECK(35);
             comp_2.append(mixed_1);
         }
     }
@@ -388,11 +387,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((list<::snk::threading::Thread*>) comp, (fn<void()>) _call3_1,
-            (::snk::threading::Thread*) t_value, (py::shadow::ErasedWide) held,
-            (::snk::threading::Thread*) t_value_item_1, (::snk::threading::Thread*) t_1,
-            (py::shadow::ErasedWide) held_2, (::snk::threading::Thread*) t_value_item_2,
-            (::snk::threading::Thread*) t_2, (py::shadow::ErasedWide) held_3, (Slot*) slot_value,
-            (Slot*) slot_1, (py::shadow::ErasedWide) held_4, (Leaf*) leaf_value);
+            (py::shadow::ErasedWide) held, (::snk::threading::Thread*) t_1,
+            (py::shadow::ErasedWide) held_2, (::snk::threading::Thread*) t_2,
+            (py::shadow::ErasedWide) held_3, (Slot*) slot_1, (py::shadow::ErasedWide) held_4);
 
     ::snk::threading::snk_h_init();
 
@@ -424,11 +421,13 @@ void snk_h_top()
 
     py::store_global(threads_marked_words::threads,
             py::stored_own_global<list<::snk::threading::Thread*>>(comp));  SNK_DROP(comp);
-    ::snk::threading::Thread* t_value;
+    ::snk::threading::Thread* t_value = nullptr;
     {
         auto held = py::load_own_global(threads_marked_words::threads);  SNK_KEEP(held);
-        for (::snk::threading::Thread* t_value_item_1 : held) {  SNK_KEEP(t_value_item_1); SNK_GC();
-            t_value = t_value_item_1;  SNK_KEEP(t_value); SNK_POLL(84);
+        for (::snk::threading::Thread* t_value_item_1 : held) {
+                    SNK_GC_WITH(t_value, t_value_item_1);
+            t_value = t_value_item_1;
+            SNK_REQUIRE(SNK_POLLED_WITH(t_value), 84);
             py::store_global(threads_marked_words::t,
                     py::stored_own_global<::snk::threading::Thread*>(t_value));
             py::store_global(threads_marked_words::snk_h_set_t, true);
@@ -441,8 +440,9 @@ void snk_h_top()
     {
         auto held_2 = py::load_own_global(threads_marked_words::threads);  SNK_KEEP(held_2);
         for (::snk::threading::Thread* t_value_item_2 : held_2) {
-                    SNK_KEEP(t_value_item_2); SNK_GC();
-            t_value = t_value_item_2;  SNK_KEEP(t_value); SNK_POLL(86);
+                    SNK_GC_WITH(t_value, t_value_item_2);
+            t_value = t_value_item_2;
+            SNK_REQUIRE(SNK_POLLED_WITH(t_value), 86);
             py::store_global(threads_marked_words::t,
                     py::stored_own_global<::snk::threading::Thread*>(t_value));
             py::store_global(threads_marked_words::snk_h_set_t, true);
@@ -452,11 +452,11 @@ void snk_h_top()
             t_2->join(Optional<double>{py::nothing});  SNK_DROP(t_2); SNK_CHECK(87);
         }
     }
-            SNK_DROP(t_value);
     {
         auto held_3 = py::load(py::load_global(threads_marked_words::WORLD)->slots);
                 SNK_KEEP(held_3);
-        for (Slot* slot_value : held_3) {  SNK_KEEP(slot_value); SNK_GC_POLL(88);
+        for (Slot* slot_value : held_3) {  SNK_GC_WITH(slot_value);
+            SNK_REQUIRE(SNK_POLLED_WITH(slot_value), 88);
             py::store_global(threads_marked_words::slot, py::stored_own_global<Slot*>(slot_value));
             py::store_global(threads_marked_words::snk_h_set_slot, true);
             // L89: check(slot.leaf)
@@ -467,7 +467,8 @@ void snk_h_top()
             Slot* slot_2 = py::load_own_global(threads_marked_words::slot);
             {
                 auto held_4 = py::load(slot_2->many);  SNK_KEEP(held_4);
-                for (Leaf* leaf_value : held_4) {  SNK_KEEP(leaf_value); SNK_GC_POLL(90);
+                for (Leaf* leaf_value : held_4) {  SNK_GC_WITH(leaf_value);
+                    SNK_REQUIRE(SNK_POLLED_WITH(leaf_value), 90);
                     py::store_global(threads_marked_words::leaf,
                             py::stored_own_global<Leaf*>(leaf_value));
                     py::store_global(threads_marked_words::snk_h_set_leaf, true);

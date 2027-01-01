@@ -192,41 +192,41 @@ file struct_.impl.cpp ../../stdlib/struct.py
 349 324 out.append(_read_pascal(buffer, at, count))
 350 325 elif code != "x":
 362 326 for k in range(count):
-375 327 if code == "c":
-376 328 out.append(_read_bytes(buffer, at + k, 1))
-377 329 elif code == "?":
-378 330 out.append(_read_bool(buffer, at + k))
-379 331 elif code in "efd":
-380 332 out.append(_read_float(buffer, at + k * size, size, little))
-383 333 elif code in "bhilqn":
-384 334 out.append(_read_int(buffer, at + k * size, size, little))
-388 336 out.append(_read_uint(buffer, at + k * size, size, little))
-395 327 if code == "c":
-396 328 out.append(_read_bytes(buffer, at + k, 1))
-397 329 elif code == "?":
-398 330 out.append(_read_bool(buffer, at + k))
-399 331 elif code in "efd":
-400 332 out.append(_read_float(buffer, at + k * size, size, little))
-403 333 elif code in "bhilqn":
-404 334 out.append(_read_int(buffer, at + k * size, size, little))
-408 336 out.append(_read_uint(buffer, at + k * size, size, little))
-417 337 return out
-421 452 def _held(buffer: bytes | bytearray) -> bytes:
-425 453 return buffer if isinstance(buffer, bytes) else bytes(_snapshot(buffer))
-436 464 def unpack_from(format: str | bytes, buffer: bytes | bytearray, offset: Any = 0) -> tuple[Any, ...]:
-443 466 text = _text(format)
-445 467 size = _groups(text)[1]
-448 468 at = _index(offset)
-449 469 if not -sys.maxsize - 1 <= at <= sys.maxsize:
-452 470 raise OverflowError("Python int too large to convert to C ssize_t")
-456 471 b = _held(buffer)
-458 472 return tuple(_items(text, b, _start(len(b), at, size)))
-464 115 _AS_INT = 0  # its __index__()
-467 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
-468 117 _AS_BOOL = 2  # bool() of it, and of any value
-469 118 _TYPE_NAME = 3  # the name of any value's type
-471 241 _known: dict[str, tuple[list[tuple[str, int, int, int]], int]] = {}
-478 115 _AS_INT = 0  # its __index__()
+374 327 if code == "c":
+375 328 out.append(_read_bytes(buffer, at + k, 1))
+376 329 elif code == "?":
+377 330 out.append(_read_bool(buffer, at + k))
+378 331 elif code in "efd":
+379 332 out.append(_read_float(buffer, at + k * size, size, little))
+382 333 elif code in "bhilqn":
+383 334 out.append(_read_int(buffer, at + k * size, size, little))
+387 336 out.append(_read_uint(buffer, at + k * size, size, little))
+394 327 if code == "c":
+395 328 out.append(_read_bytes(buffer, at + k, 1))
+396 329 elif code == "?":
+397 330 out.append(_read_bool(buffer, at + k))
+398 331 elif code in "efd":
+399 332 out.append(_read_float(buffer, at + k * size, size, little))
+402 333 elif code in "bhilqn":
+403 334 out.append(_read_int(buffer, at + k * size, size, little))
+407 336 out.append(_read_uint(buffer, at + k * size, size, little))
+416 337 return out
+420 452 def _held(buffer: bytes | bytearray) -> bytes:
+424 453 return buffer if isinstance(buffer, bytes) else bytes(_snapshot(buffer))
+435 464 def unpack_from(format: str | bytes, buffer: bytes | bytearray, offset: Any = 0) -> tuple[Any, ...]:
+442 466 text = _text(format)
+444 467 size = _groups(text)[1]
+447 468 at = _index(offset)
+448 469 if not -sys.maxsize - 1 <= at <= sys.maxsize:
+451 470 raise OverflowError("Python int too large to convert to C ssize_t")
+455 471 b = _held(buffer)
+457 472 return tuple(_items(text, b, _start(len(b), at, size)))
+463 115 _AS_INT = 0  # its __index__()
+466 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
+467 117 _AS_BOOL = 2  # bool() of it, and of any value
+468 118 _TYPE_NAME = 3  # the name of any value's type
+470 241 _known: dict[str, tuple[list[tuple[str, int, int, int]], int]] = {}
+477 115 _AS_INT = 0  # its __index__()
 file threads_word_offset.cppm threads_word_offset.py
 31 13 def change() -> None:
 40 19 def change_top() -> None:
@@ -242,32 +242,32 @@ f 30 37 13 change
 45 23 at_top = 1 << 45
 f 40 48 19 change_top
 51 8 def main() -> None:
-62 9 b = bytes(range(16))
-65 10 o = 0
-67 11 going = True
-69 13 def change() -> None:
-71 19 def change_top() -> None:
-74 25 threads = [threading.Thread(target=change), threading.Thread(target=change_top)]
-87 26 for t in threads:
-89 27 t.start()
-91 28 seen: set[int] = set()
-92 29 for _ in range(200_000):
+60 9 b = bytes(range(16))
+63 10 o = 0
+65 11 going = True
+67 13 def change() -> None:
+69 19 def change_top() -> None:
+72 25 threads = [threading.Thread(target=change), threading.Thread(target=change_top)]
+85 26 for t in threads:
+88 27 t.start()
+90 28 seen: set[int] = set()
+91 29 for _ in range(200_000):
 96 30 seen.add(int.from_bytes(b[o : o + 4], "little"))
 100 31 seen.add(int.from_bytes(b[at_top : at_top + 4], "little"))
 105 32 try:
 107 33 seen.add(struct.unpack_from("<I", b, o)[0])
-125 34 seen.add(struct.unpack_from("<I", b, at_top)[0])
-l 106 143
-l 144 144
-148 37 going = False
-149 38 for t in threads:
-151 39 t.join()
-154 41 whole = int.from_bytes(b, "little")
-157 42 print([x for x in sorted(seen) if x not in (0, 0x03020100) and x != whole])
-f 52 170 8 main
-173 1 """An offset (a captured one, a global one) that another thread changes between the test of a word's bytes and their read."""
-178 2 import struct
-180 5 at_top = 0
-182 45 main()
-f 174 183 1 <module>
-187 1 """An offset (a captured one, a global one) that another thread changes between the test of a word's bytes and their read."""
+124 34 seen.add(struct.unpack_from("<I", b, at_top)[0])
+l 106 141
+l 142 142
+146 37 going = False
+147 38 for t in threads:
+150 39 t.join()
+153 41 whole = int.from_bytes(b, "little")
+156 42 print([x for x in sorted(seen) if x not in (0, 0x03020100) and x != whole])
+f 52 169 8 main
+172 1 """An offset (a captured one, a global one) that another thread changes between the test of a word's bytes and their read."""
+177 2 import struct
+179 5 at_top = 0
+181 45 main()
+f 173 182 1 <module>
+186 1 """An offset (a captured one, a global one) that another thread changes between the test of a word's bytes and their read."""

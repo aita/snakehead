@@ -13,7 +13,7 @@ class Shelf.sizes.<locals>.Book: heap
 class Shelf: heap
   def sizes(names: list[str]) -> list[str]: may raise KeyboardInterrupt, RecursionError, IndexError; may allocate
 class squares.<locals>.Square: heap
-  def _cached_local_classes_23_squares.<locals>.Square_of(x: int) -> int: may raise ValueError, RecursionError; may allocate
+  def _cached_local_classes_23_squares.<locals>.Square_of(x: int) -> int: may raise ValueError, RecursionError; noalloc
   def of(x: int) -> int: may raise KeyError, ValueError, RecursionError; may allocate; escapes self, x
 def $cached_squares.<locals>.Square$_of($how: int, $self: squares.<locals>.Square, x: int) -> int: may raise KeyError, ValueError, RecursionError; may allocate; escapes $how, $self, x
 def $value_squares.<locals>.Square$_of($self: squares.<locals>.Square, x: int) -> int: may raise KeyError, ValueError, RecursionError; may allocate; escapes $self, x
@@ -22,4 +22,4 @@ def $clear_squares.<locals>.Square$_of() -> None: noalloc
 def squares(n: int) -> int: may raise KeyError, ValueError, RecursionError; may allocate; escapes n
 def $init() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, KeyError, UnicodeEncodeError, IndexError; may allocate
 def $start() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, KeyError, UnicodeEncodeError, IndexError; may allocate
-cpp-interface ce902dd0e26f447eb7700dcce44f1b49
+cpp-interface cb168f7c69e5ec5a0cfb3b033952f2c2

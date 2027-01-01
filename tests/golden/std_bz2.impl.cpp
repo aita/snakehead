@@ -73,8 +73,8 @@ void main()
                     (bytes) out_, (list<str>) steps, (bytes) decompress_4, (bytes) decompress_5,
                     (bytes) decompress_7, (bytes) decompress_8, (bytes) value_1,
                     (bytes) decompress_9, (str) tried_1, (str) tried_2, (str) tried_3,
-                    (str) tried_4, (py::shadow::ErasedWide) held_3, (Int) at_item_1, (bytes) tmp_2,
-                    (bytes) tmp_3, (str) print_arg1_2);
+                    (str) tried_4, (py::shadow::ErasedWide) held_3, (bytes) tmp_2, (bytes) tmp_3,
+                    (str) print_arg1_2);
     ::snk::random::Random* rng = py::init_rooted(random_obj.make(), Optional<Int>{py::some, 11});
             SNK_CHECK_GC(15);
     bytes text = py::bytes_literal<"some text, some more text\012">() * 400;
@@ -201,7 +201,7 @@ void main()
             SNK_DROP(tried_1, tried_2, tried_3, tried_4); SNK_CHECK_GC(41);
     {
         auto&& held_3 = list<Int>{0, 3, 6, 12, 40, py::len(packed).value() - 1};  SNK_KEEP(held_3);
-        for (Int at_item_1 : held_3) {  SNK_KEEP(at_item_1); SNK_GC();
+        for (Int at_item_1 : held_3) {  SNK_GC_WITH(at_item_1);
             at = at_item_1;  SNK_KEEP(at); SNK_POLL(42);
             // L43: print(at, tried(packed[:at] + bytes([packed[at] ^ 64]) + packed[at + 1:]))
             bytes tmp_2 = packed.slice(0, at);  SNK_KEEP(tmp_2);

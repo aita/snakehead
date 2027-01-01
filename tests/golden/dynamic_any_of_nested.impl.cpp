@@ -34,9 +34,9 @@ void show()
             SNK_ROOTS((Any) g, (py::dyn::Loop) loop_1, (Any) x, (py::dyn::Loop) loop_2, (Any) g_2,
                     (py::dyn::Loop) loop_3, (Any) x_2, (py::dyn::Loop) loop_4, (Any) g_3,
                     (py::dyn::Loop) loop_5, (Any) item11_43, (py::dyn::Loop) loop_6,
-                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Any) g_4,
-                    (Any) x_4, (py::dyn::Loop) loop_7, (py::shadow::ErasedWide) held_3, (Any) g_5,
-                    (Any) x_5, (py::dyn::Loop) loop_8);
+                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Any) x_4,
+                    (py::dyn::Loop) loop_7, (py::shadow::ErasedWide) held_3, (Any) x_5,
+                    (py::dyn::Loop) loop_8);
     SNK_TRY {
         Any g;  SNK_KEEP(g);
         py::dyn::Loop loop_1 = py::dyn::loop(dynamic_any_of_nested::ROWS);
@@ -141,7 +141,7 @@ void show()
     SNK_TRY {
         {
             auto&& held_2 = dynamic_any_of_nested::EMPTY;  SNK_KEEP(held_2);
-            for (Any g_4 : held_2) {  SNK_KEEP(g_4); SNK_GC_POLL(12);
+            for (Any g_4 : held_2) {  SNK_GC_WITH(g_4); SNK_POLL(12);
                 Any x_4;  SNK_KEEP(x_4);
                 py::dyn::Loop loop_7 = py::dyn::loop(g_4);  SNK_KEEP(loop_7); SNK_CHECK(12);
                 while (loop_7.next(x_4)) {  SNK_KEEP(x_4); SNK_GC_POLL(12);
@@ -166,7 +166,7 @@ void show()
     SNK_TRY {
         {
             auto&& held_3 = dynamic_any_of_nested::EMPTY;  SNK_KEEP(held_3);
-            for (Any g_5 : held_3) {  SNK_KEEP(g_5); SNK_GC_POLL(12);
+            for (Any g_5 : held_3) {  SNK_GC_WITH(g_5); SNK_POLL(12);
                 Any x_5;  SNK_KEEP(x_5);
                 py::dyn::Loop loop_8 = py::dyn::loop(g_5);  SNK_KEEP(loop_8); SNK_CHECK(12);
                 while (loop_8.next(x_5)) {  SNK_KEEP(x_5); SNK_GC_POLL(12);

@@ -2,17 +2,17 @@ snakehead-sourcemap 1
 file dynamic_infer_late_sets.cppm dynamic_infer_late_sets.py
 61 62 return sorted(xs, key=self.score), max(xs, key=self.score)
 75 54 class KeysA:
-94 93 class LateA:
-110 130 class PowerA:
-137 17 return sorted(w, reverse=True), sorted(w, key=lambda c: c.lower()), sorted(w, key=str.lower, reverse=True)
-159 31 return max(c, key=lambda k: c[k])
-170 35 return max(c, key=lambda k: c[k]), min(c, key=lambda k: c[k])
-189 39 return max(c.keys(), key=lambda k: c[k]), max(c.items(), key=lambda kv: kv[1]), max(c.values())
-208 43 return max(s), min(s), max(s, key=lambda x: -ord(x)), max(sorted(set(s)), key=s.count)
-227 47 return max(c, key=lambda k: c[k], default="none"), max(c, default="z"), sorted(c, key=lambda k: c[k], reverse=True)
-246 73 return sorted(freq, key=lambda k: freq[k], reverse=True)[:2]
-272 145 return max(d, key=d.get), sorted(d, key=d.get, reverse=True)
-291 66 print(keys_a.best([1, 3, 2]), sorted([1, 3], key=keys_a.score))
+93 93 class LateA:
+108 130 class PowerA:
+134 17 return sorted(w, reverse=True), sorted(w, key=lambda c: c.lower()), sorted(w, key=str.lower, reverse=True)
+156 31 return max(c, key=lambda k: c[k])
+167 35 return max(c, key=lambda k: c[k]), min(c, key=lambda k: c[k])
+186 39 return max(c.keys(), key=lambda k: c[k]), max(c.items(), key=lambda kv: kv[1]), max(c.values())
+205 43 return max(s), min(s), max(s, key=lambda x: -ord(x)), max(sorted(set(s)), key=s.count)
+224 47 return max(c, key=lambda k: c[k], default="none"), max(c, default="z"), sorted(c, key=lambda k: c[k], reverse=True)
+243 73 return sorted(freq, key=lambda k: freq[k], reverse=True)[:2]
+269 145 return max(d, key=d.get), sorted(d, key=d.get, reverse=True)
+288 66 print(keys_a.best([1, 3, 2]), sorted([1, 3], key=keys_a.score))
 file dynamic_infer_late_sets.impl.cpp dynamic_infer_late_sets.py
 36 55 def __init__(self, w):
 38 56 self.w = w
@@ -146,17 +146,17 @@ f 505 509 66 <lambda>
 610 148 print(by_get(keys_d))
 f 513 613 1 <module>
 617 25 print(text_f("abcab"), text_k("hello"), sorted("añb"), sorted(""))
-g 751
-752 25 print(text_f("abcab"), text_k("hello"), sorted("añb"), sorted(""))
-g 755
-756 25 print(text_f("abcab"), text_k("hello"), sorted("añb"), sorted(""))
-g 759
-760 25 print(text_f("abcab"), text_k("hello"), sorted("añb"), sorted(""))
-g 785
-786 25 print(text_f("abcab"), text_k("hello"), sorted("añb"), sorted(""))
-g 788
-789 25 print(text_f("abcab"), text_k("hello"), sorted("añb"), sorted(""))
-g 809
-810 25 print(text_f("abcab"), text_k("hello"), sorted("añb"), sorted(""))
-g 812
-813 25 print(text_f("abcab"), text_k("hello"), sorted("añb"), sorted(""))
+g 748
+749 25 print(text_f("abcab"), text_k("hello"), sorted("añb"), sorted(""))
+g 752
+753 25 print(text_f("abcab"), text_k("hello"), sorted("añb"), sorted(""))
+g 756
+757 25 print(text_f("abcab"), text_k("hello"), sorted("añb"), sorted(""))
+g 781
+782 25 print(text_f("abcab"), text_k("hello"), sorted("añb"), sorted(""))
+g 784
+785 25 print(text_f("abcab"), text_k("hello"), sorted("añb"), sorted(""))
+g 804
+805 25 print(text_f("abcab"), text_k("hello"), sorted("añb"), sorted(""))
+g 807
+808 25 print(text_f("abcab"), text_k("hello"), sorted("añb"), sorted(""))

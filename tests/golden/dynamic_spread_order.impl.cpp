@@ -528,8 +528,7 @@ void snk_h_top()
                     (Any) held48_4, (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (Any) tmp_23,
                     (Any) tmp_24, (Any) tmp_25, (fn<Iterator<Any>*(Any)>) _genexpr_65_62,
                     (Any) tmp_26, (Iterator<Any>*) result_1, (Any) genexpr_65_62,
-                    (py::shadow::ErasedWide) held),
-                    ((Any) xs_item_1, (Int) held70, (Any) held70_2));
+                    (py::shadow::ErasedWide) held), ((Int) held70, (Any) held70_2));
     // L30: d = {"z": 1}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("z")), py::box(Int(1))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(30);
@@ -724,7 +723,7 @@ void snk_h_top()
         auto&& held = list<Any>{tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, tmp_25, genexpr_65_62,
                 py::box(list<Any>::to_fill()), py::box(Int(5)), Any()};  SNK_KEEP(held); SNK_GC();
 
-        for (Any xs_item_1 : held) {  SNK_KEEP(xs_item_1); SNK_GC();
+        for (Any xs_item_1 : held) {  SNK_GC_WITH(xs_item_1);
             dynamic_spread_order::xs = xs_item_1;  SNK_POLL(65);
 
 
@@ -787,19 +786,19 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void M::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void M::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(M, "M", "__main__");
+const py::GcType M::gc_type{sizeof(M), nullptr, nullptr, false, 0, &M::descriptor};
+const py::Descriptor M::descriptor{"M", nullptr, &M::gc_type, "__main__",
+        py::type_id("__main__", "M"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<M>};
 
-void Items::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Items::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Items, "Items", "__main__");
+const py::GcType Items::gc_type{sizeof(Items), nullptr, nullptr, false, 0, &Items::descriptor};
+const py::Descriptor Items::descriptor{"Items", nullptr, &Items::gc_type, "__main__",
+        py::type_id("__main__", "Items"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Items>};
 
 void Items_ZuZuiter_Zu::trace_fields(py::Tracer& t) const
 {
@@ -864,7 +863,7 @@ static const py::dyn::Method snk_dyn_M_methods_[] = {
         if (py::raised()) return Any(); return static_cast<M*>(o)->only(a0_, a1_); }},
 };
 static const py::dyn::ClassTable snk_dyn_M_{&M::descriptor, nullptr, 0, snk_dyn_M_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<M*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<M>())); }, "M", 0, nullptr, 0,
         &py::dyn::clone_object<M>};
@@ -876,8 +875,7 @@ static const py::dyn::Method snk_dyn_Items_methods_[] = {
          return py::dyn::from_iterator(static_cast<Items*>(o)->snk_u_ZuZuiter_Zu()); }},
 };
 static const py::dyn::ClassTable snk_dyn_Items_{&Items::descriptor, nullptr, 0,
-        snk_dyn_Items_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Items*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Items_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Items>())); }, "Items", 0, nullptr, 0,
         &py::dyn::clone_object<Items>};

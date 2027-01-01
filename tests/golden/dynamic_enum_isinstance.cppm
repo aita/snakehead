@@ -41,7 +41,7 @@ struct I : ::snk::_enum::IntEnum {
     static const py::Descriptor descriptor;
 
     // L12: class I(int, Enum):
-    SNK_SMALL str str_() override;
+    str str_() override;
 
     // L12: class I(int, Enum):
     SNK_SMALL str format_(str spec) override;

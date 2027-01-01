@@ -26,4 +26,4 @@ class Pop: heap
 def go() -> None: may raise RecursionError; noalloc
 def $init() -> None: may raise UnicodeEncodeError, RecursionError, IndexError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate
 def $start() -> None: may raise UnicodeEncodeError, RecursionError, IndexError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate
-cpp-interface d7a8c2ce9afcf77cd030a99182e76701
+cpp-interface 83b5427242fc55792b1e8c0f01e11098

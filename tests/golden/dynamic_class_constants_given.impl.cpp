@@ -271,11 +271,11 @@ void snk_h_top()
                     (Any) held22_2, (V*) snk_u, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20,
                     (Any) held25, (Any) tmp_21, (Any) held25_2, (Any) tmp_22, (Any) object_dict_1,
                     (Any) held25_3, (Any) tmp_23, (Any) tmp_24, (Any) tmp_25,
-                    (py::shadow::ErasedWide) held, (Any) f_item_1, (Any) held32, (Any) held32_2,
-                    (Any) held32_3, (Any) held32_4, (Any) tmp_31, (Any) held32_5, (Any) held32_6,
-                    (Any) held33, (Any) held33_2, (const py::Descriptor*) object34_0,
-                    (Any) aug_item34_0, (const py::Descriptor*) object34_13, (Any) aug_item34_13,
-                    (Any) held34, (Any) held34_2);
+                    (py::shadow::ErasedWide) held, (Any) held32, (Any) held32_2, (Any) held32_3,
+                    (Any) held32_4, (Any) tmp_31, (Any) held32_5, (Any) held32_6, (Any) held33,
+                    (Any) held33_2, (const py::Descriptor*) object34_0, (Any) aug_item34_0,
+                    (const py::Descriptor*) object34_13, (Any) aug_item34_13, (Any) held34,
+                    (Any) held34_2);
     ::snk::_dyn_vars::snk_h_init();  SNK_CHECK(0);
     dynamic_class_constants_given::snk_u_Zudyncls_VZd_LATE =
             py::stored_global<Any>(py::dyn::unbound());
@@ -408,7 +408,7 @@ void snk_h_top()
             SNK_DROP(tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(26);
     {
         auto&& held = list<Any>{tmp_23, tmp_24, tmp_25};  SNK_KEEP(held);
-        for (Any f_item_1 : held) {  SNK_KEEP(f_item_1); SNK_GC();
+        for (Any f_item_1 : held) {  SNK_GC_WITH(f_item_1);
             dynamic_class_constants_given::f = f_item_1;  SNK_POLL(26);
             dynamic_class_constants_given::snk_h_set_f = true;
             SNK_TRY {

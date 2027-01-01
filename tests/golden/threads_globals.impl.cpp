@@ -175,12 +175,12 @@ void loops()
 }
 
 // L45: def box(n: int) -> Iterator[Box]:
-SNK_SMALL ::snk::contextlib::GeneratorContextManager_<Box*>* box(Int n)
+SNK_SMALL ::snk::contextlib::GeneratorContextManager_<Box*>* box(std::int64_t n)
 {
     SNK_DEF("box", 45, ::snk::contextlib::GeneratorContextManager_<Box*>*);
 
     return py::init(py::make<::snk::contextlib::GeneratorContextManager_<Box*>>(),
-            py::make<threads_globals::_contextmanager_box>(n));
+            py::make<threads_globals::_contextmanager_box>(py::small(n)));
 }
 
 // L49: def withs() -> None:
@@ -194,8 +194,8 @@ void withs()
         for (; i < i_end_1; i++) {  SNK_GC();
             // L52: with box(i) as held:
             //          pass
-            ::snk::contextlib::GeneratorContextManager_<Box*>* box_1 =
-                    threads_globals::box(py::small(i));  SNK_KEEP(box_1); SNK_CHECK(52);
+            ::snk::contextlib::GeneratorContextManager_<Box*>* box_1 = threads_globals::box(i);
+                    SNK_KEEP(box_1); SNK_CHECK(52);
             SNK_WITH(box_1, 52, Box* held_value) {
                         SNK_KEEP(held_value);
                 py::store_global(threads_globals::held, py::stored_global<Box*>(held_value));
@@ -239,9 +239,7 @@ void main()
             (fn<void()>) _call1_1, (list<::snk::threading::Thread*>) readers, (fn<void()>) _call0_1,
             (::snk::threading::Thread*) thread_2, (fn<void()>) _call0_2,
             (::snk::threading::Thread*) thread_3, (fn<void()>) _call0_3,
-            (list<::snk::threading::Thread*>) writers, (::snk::threading::Thread*) t,
-            (py::shadow::ErasedWide) held, (::snk::threading::Thread*) t_item_1,
-            (::snk::threading::Thread*) t_item_2, (::snk::threading::Thread*) t_item_3);
+            (list<::snk::threading::Thread*>) writers, (py::shadow::ErasedWide) held);
 
     ::snk::threading::Event* stop = py::init_rooted(py::make<::snk::threading::Event>());
             SNK_KEEP(stop);
@@ -280,25 +278,28 @@ void main()
             Optional<str>{py::nothing}, "withs");  SNK_DROP(_call0_3); SNK_CHECK(68);
     list<::snk::threading::Thread*> writers{thread_2, thread_3, thread_4};
             SNK_KEEP(writers); SNK_DROP(thread_2, thread_3);
-    ::snk::threading::Thread* t;
+    ::snk::threading::Thread* t = nullptr;
     {
-        auto held = readers + writers;  SNK_KEEP(held); SNK_GC();
-        for (::snk::threading::Thread* t_item_1 : held) {  SNK_KEEP(t_item_1); SNK_GC();
-            t = t_item_1;  SNK_KEEP(t); SNK_POLL(69);
+        auto held = readers + writers;  SNK_KEEP(held); SNK_GC_WITH(t);
+        for (::snk::threading::Thread* t_item_1 : held) {  SNK_GC_WITH(t, t_item_1);
+            t = t_item_1;
+            SNK_REQUIRE(SNK_POLLED_WITH(t), 69);
             t->start();  SNK_CHECK(70);
         }
     }
-    for (::snk::threading::Thread* t_item_2 : writers) {  SNK_KEEP(t_item_2); SNK_GC();
-        t = t_item_2;  SNK_KEEP(t); SNK_POLL(71);
+    for (::snk::threading::Thread* t_item_2 : writers) {  SNK_GC_WITH(t, t_item_2);
+        t = t_item_2;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 71);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(72);
     }
             SNK_DROP(writers);
     stop->set();  SNK_DROP(stop); SNK_CHECK(73);
-    for (::snk::threading::Thread* t_item_3 : readers) {  SNK_KEEP(t_item_3); SNK_GC();
-        t = t_item_3;  SNK_KEEP(t); SNK_POLL(74);
+    for (::snk::threading::Thread* t_item_3 : readers) {  SNK_GC_WITH(t, t_item_3);
+        t = t_item_3;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 74);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(75);
     }
-            SNK_DROP(readers, t);
+            SNK_DROP(readers);
     py::print(py::load_global(threads_globals::bad),
             py::load(py::load_global(threads_globals::a)->n),
             py::load(py::load_global(threads_globals::b)->n), py::load_global(threads_globals::u),
@@ -315,6 +316,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     ::snk::threading::snk_h_init();
+    ::snk::contextlib::snk_h_init();
 
     // L13: a = Box(1)
     Box* box_1 = py::init_rooted(py::make<Box>(), 1);  SNK_CHECK(13);

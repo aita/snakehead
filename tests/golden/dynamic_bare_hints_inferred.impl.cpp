@@ -57,8 +57,8 @@ dict<str, Int> count(list<str> words)
 {
     SNK_DEF("count", 16, dict<str, Int>);
 
-    dict<str, Int> d;  SNK_ROOTS(words, d, (str) w);
-    for (str w : words) {  SNK_KEEP(w); SNK_GC_POLL(18);
+    dict<str, Int> d;  SNK_ROOTS(words, d);
+    for (str w : words) {  SNK_GC_WITH(w); SNK_POLL(18);
         d.add_or(w, 0, 1);
     }
     return d;

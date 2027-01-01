@@ -1,36 +1,38 @@
 snakehead-sourcemap 1
 file traceback.cppm ../../stdlib/traceback.py
-96 78 class FrameSummary:
+96 90 class FrameSummary:
 file traceback.impl.cpp ../../stdlib/traceback.py
-70 92 def __init__(self, filename: str, lineno: int | None, name: str, *, line: str | None = None) -> None:
-74 104 self.filename = filename
-75 105 self.lineno = lineno
-76 106 self.name = name
-77 109 text: str | None = None
-78 110 if line is not None:
-80 111 text = line.split("\n", 1)[0].strip()
-82 112 elif lineno is not None:
-83 113 text = ""
-85 114 self.line = text
-91 116 def __eq__(self, other: object) -> bool:
-93 121 return self.filename == other.filename and self.lineno == other.lineno and self.name == other.name
-98 123 def __repr__(self) -> str:
-104 124 return f"<FrameSummary file {self.filename}, line {self.lineno} in {self.name}>"
+70 104 def __init__(self, filename: str, lineno: int | None, name: str, *, line: str | None = None) -> None:
+74 116 self.filename = filename
+75 117 self.lineno = lineno
+76 118 self.name = name
+77 121 text: str | None = None
+78 122 if line is not None:
+80 123 text = line.split("\n", 1)[0].strip()
+82 124 elif lineno is not None:
+83 125 text = ""
+85 126 self.line = text
+91 128 def __eq__(self, other: object) -> bool:
+93 133 return self.filename == other.filename and self.lineno == other.lineno and self.name == other.name
+98 135 def __repr__(self) -> str:
+104 136 return f"<FrameSummary file {self.filename}, line {self.lineno} in {self.name}>"
 115 49 def _tb_name(tb: TracebackType, /) -> str:
 122 55 def _tb_filename(tb: TracebackType, /) -> str:
 129 61 def _tb_source(tb: TracebackType, /) -> str:
-151 127 def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
-155 143 frames: list[FrameSummary] = []
-158 144 while tb is not None:
-161 145 frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb), line=_tb_source(tb)))
-168 146 tb = tb.tb_next
-170 147 if limit is not None:
-171 148 frames = frames[:limit] if limit >= 0 else frames[limit:]
-174 149 return frames
+151 139 def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
+155 155 frames: list[FrameSummary] = []
+158 156 while tb is not None:
+161 157 frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb), line=_tb_source(tb)))
+168 158 tb = tb.tb_next
+170 159 if limit is not None:
+171 160 frames = frames[:limit] if limit >= 0 else frames[limit:]
+174 161 return frames
 178 45 _RECURSIVE_CUTOFF = 3
-182 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
-184 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
-190 45 _RECURSIVE_CUTOFF = 3
+182 259 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
+184 260 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
+187 264 _GROUP_WIDTH = 15
+188 265 _GROUP_DEPTH = 10
+193 45 _RECURSIVE_CUTOFF = 3
 file opt_lines.cppm opt_lines.py
 file opt_lines.impl.cpp opt_lines.py
 30 7 def bad(x: int) -> int:
@@ -46,28 +48,28 @@ f 31 39 7 bad
 58 19 elif k == 1:
 63 20 print(min([
 66 21 bad(x)
-75 20 print(min([
-80 24 elif k == 2:
-85 25 print(len([
-87 26 bad(x)
-90 25 print(len([
-91 29 elif k == 3:
-97 30 print(sum([
-101 32 bad(x)
-102 31 0 +
-103 32 bad(x)
-106 30 print(sum([
-107 35 elif k == 4:
-112 36 print(sorted([
-115 37 bad(x)
-119 36 print(sorted([
-f 43 122 13 one
-125 4 import traceback
-131 42 for k in range(5):
-138 43 try:
-140 44 one(k, [1, 2])
-l 139 142
-144 46 print(k, traceback.extract_tb(e.__traceback__)[1].lineno)
-l 143 152
-f 126 155 1 <module>
-159 4 import traceback
+74 20 print(min([
+79 24 elif k == 2:
+84 25 print(len([
+86 26 bad(x)
+89 25 print(len([
+90 29 elif k == 3:
+96 30 print(sum([
+100 32 bad(x)
+101 31 0 +
+102 32 bad(x)
+105 30 print(sum([
+106 35 elif k == 4:
+111 36 print(sorted([
+114 37 bad(x)
+118 36 print(sorted([
+f 43 121 13 one
+124 4 import traceback
+130 42 for k in range(5):
+137 43 try:
+139 44 one(k, [1, 2])
+l 138 141
+143 46 print(k, traceback.extract_tb(e.__traceback__)[1].lineno)
+l 142 151
+f 125 154 1 <module>
+158 4 import traceback

@@ -312,10 +312,10 @@ struct Grand : Kid {
     SNK_SMALL Int go(Int x) override;
 
     // L97: @chk def fail(self) -> int:
-    Int _decorated_decorators_methods_classes_5_Grand_fail();
+    std::int64_t _decorated_decorators_methods_classes_5_Grand_fail();
 
     // L97: chk def fail(self) -> int:
-    SNK_SMALL Int fail();
+    SNK_SMALL std::int64_t fail();
 
     void trace_fields(py::Tracer& t) const;
 };

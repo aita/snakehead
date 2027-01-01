@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file dynamic_generator_kept.cppm dynamic_generator_kept.py
 28 2 class K:
-61 6 def walk(self):
-90 28 for x in map(str, k.keeper()):
+60 6 def walk(self):
+89 28 for x in map(str, k.keeper()):
 file dynamic_generator_kept.impl.cpp dynamic_generator_kept.py
 36 7 for x in [7, 8, 9, 10]:
 42 8 yield x
@@ -44,6 +44,6 @@ f 108 114 28 <lambda>
 298 40 print(list(k.kept))
 f 118 309 1 <module>
 313 0 
-g 370
-g 373
-g 376
+g 369
+g 372
+g 375

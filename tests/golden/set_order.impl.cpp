@@ -22,9 +22,9 @@ using py::Int, py::list, py::set, py::str;
 constexpr const char* snk_file_ = "set_order.py";
 
 // L5: def __init__(self, seed: int) -> None:
-SNK_SMALL void Rng::init_(Int seed)
+SNK_SMALL void Rng::init_(std::int64_t seed)
 {
-    this->x = py::stored<Int>(this, seed);
+    this->x = seed;
 }
 
 // L8: def below(self, n: int) -> int:
@@ -32,19 +32,17 @@ SNK_SMALL Int Rng::below(Int n)
 {
     SNK_DEF_LEAF("below", 8, Int);
 
-    this->x =
-            py::small(static_cast<std::int64_t>(this->x.low_bits() * 1103515245ULL +
-            12345ULL & 2147483647ULL));
+    this->x = py::mod64(this->x * 1103515245 + 12345, std::int64_t{2147483648});
     // L10: return (self.x >> 8) % n
     Int mod_1{};
-    SNK_REQUIRE(py::mod(py::small(py::rshift64(this->x.value(), 8)), n, mod_1), 10);
+    SNK_REQUIRE(py::mod(py::small(py::rshift64(this->x, 8)), n, mod_1), 10);
     return mod_1;
 }
 
 // L13: def digest(s: set[int]) -> int:
-Int digest(set<Int> s)
+std::int64_t digest(set<Int> s)
 {
-    SNK_DEF("digest", 13, Int);
+    SNK_DEF("digest", 13, std::int64_t);
 
     std::int64_t h = 7;  SNK_ROOTS(s, (str) tmp_1);
     // L15: for c in str(s):
@@ -58,74 +56,24 @@ Int digest(set<Int> s)
             h = py::mod64(h * 31 + tmp_2.value(), 1000000007);
         }
     }
-    return py::small(h);
+    return h;
 }
 
 // L20: def run(seed: int, span: int, steps: int) -> None:
-void run(Int seed, Int span, Int steps)
+void run(std::int64_t seed, Int span, std::int64_t steps)
 {
     SNK_DEF("run", 20, void);
 
     py::stack<Rng> rng_obj;
-            SNK_ROOTS(seed, span, steps, rng_obj, (list<set<Int>>) sets, (Int) step_from_1,
-                    (Int) step_to_1, (py::RangeLoop<true>) step_range_1, (Int) step_big_1, (Int) i,
-                    (set<Int>) a, (set<Int>) b, (Int) op, (Int) v, (Int) k_from_3, (Int) k_to_3,
-                    (py::RangeLoop<true>) k_range_3, (Int) k_big_3, (Int) k_from_4, (Int) k_to_4,
-                    (py::RangeLoop<true>) k_range_4, (Int) k_big_4, (Int) below_7, (Int) below_8,
-                    (Int) below_9, (Int) k_from_1, (Int) k_to_1, (py::RangeLoop<true>) k_range_1,
-                    (Int) k_big_1, (Int) k_from_2, (Int) k_to_2, (py::RangeLoop<true>) k_range_2,
-                    (Int) k_big_2, (Int) below_18, (Int) below_19, (Int) below_20);
+            SNK_ROOTS(span, rng_obj, (list<set<Int>>) sets, (Int) i, (set<Int>) a, (set<Int>) b,
+                    (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (py::RangeLoop<true>) k_range_2,
+                    (Int) k_big_2, (Int) below_9);
     Rng* r = py::init(rng_obj.make(), seed);  SNK_GC();
     list<set<Int>> sets{set<Int>(), set<Int>(), set<Int>(), set<Int>()};  SNK_KEEP(sets); SNK_GC();
     std::int64_t trace = 0;
-    // L24: for step in range(steps):
-    //          i, j = r.below(4), r.below(4)
-    //          a, b = sets[i], sets[j]
-    //          op = r.below(16)
-    //          v = r.below(span) * (1 if r.below(3) else -4099)
-    //          if op < 5:
-    //              a.add(v)
-    //          elif op < 7:
-    //              a.discard(v)
-    //          elif op == 7:
-    //              for k in range(r.below(40)):
-    //                  a.add(r.below(span))
-    //          elif op == 8:
-    //              for k in range(r.below(60)):
-    //                  a.discard(r.below(span))
-    //          elif op == 9:
-    //              sets[i] = a | b
-    //          elif op == 10:
-    //              sets[i] = a & b if r.below(4) == 0 else a - b
-    //          elif op == 11:
-    //              sets[i] = a ^ b
-    //          elif op == 12:
-    //              a |= b
-    //          elif op == 13:
-    //              if r.below(3) == 0:
-    //                  a &= b
-    //              else:
-    //                  a ^= b
-    //          elif op == 14:
-    //              a -= b
-    //          else:
-    //              sets[i] = set(b) if r.below(2) else set(sorted(b))
-    //          trace = (trace * 1000003 + digest(sets[i])) % 2147483647
-    //          if step % 97 == 0:
-    //              print(step, sets[i])
-    Int step_from_1 = Int(0);
-    Int step_to_1 = steps;  SNK_DROP(steps);
-    std::int64_t step_a_1 = 0;
-    std::int64_t step_b_1 = 0;
-    bool step_cut_1 = false;
-    py::range_bounds(step_from_1, step_to_1, 1, step_a_1, step_b_1, nullptr, &step_cut_1);
-            SNK_KEEP(step_from_1, step_to_1);
-    if (step_cut_1) {
-        py::RangeLoop<true> step_range_1 = py::RangeLoop<true>(step_from_1, step_to_1, 1);
-                SNK_KEEP(step_range_1); SNK_GC();
-        Int step_big_1;  SNK_KEEP(step_big_1);
-        for (; step_range_1.next(step_big_1); ) {
-                    SNK_KEEP(step_big_1); SNK_KEEP_MOVED(step_range_1); SNK_GC_POLL(24);
+    for (std::int64_t step = 0; step < steps; ) {  SNK_GC_POLL(24);
+        const std::int64_t step_end_1 = py::range_block_end(step, steps, 1);
+        for (; step < step_end_1; step++) {  SNK_GC();
             Int i = r->below(4);  SNK_KEEP(i); SNK_CHECK(25);
             Int j = r->below(4);  SNK_CHECK(25);
             // L26: a, b = sets[i], sets[j]
@@ -136,11 +84,11 @@ void run(Int seed, Int span, Int steps)
             set<Int> item_2 = py::unfilled<set<Int>>();
             SNK_REQUIRE(sets.item(j, item_2), 26);
             set<Int> b = item_2;  SNK_KEEP(b);
-            Int op = r->below(16);  SNK_KEEP(op); SNK_CHECK(27);
+            Int op = r->below(16);  SNK_CHECK(27);
             // L28: v = r.below(span) * (1 if r.below(3) else -4099)
             Int below_1 = r->below(span);  SNK_CHECK(28);
             Int below_2 = r->below(3);  SNK_CHECK(28);
-            Int v = below_1 * (below_2 != 0 ? Int(1) : Int(-4099));  SNK_KEEP(v);
+            Int v = below_1 * (below_2 != 0 ? Int(1) : Int(-4099));
             if (op < 5) {
                 a.add(v);
             } else if (op < 7) {
@@ -150,53 +98,69 @@ void run(Int seed, Int span, Int steps)
                 if (op == 7) {
                     // L34: for k in range(r.below(40)):
                     //          a.add(r.below(span))
-                    Int k_from_3 = Int(0);
+                    Int k_from_1 = Int(0);
                     Int below_3 = r->below(40);  SNK_CHECK(34);
-                    Int k_to_3 = below_3;
-                    std::int64_t k_a_3 = 0;
-                    std::int64_t k_b_3 = 0;
-                    bool k_cut_3 = false;
-                    py::range_bounds(k_from_3, k_to_3, 1, k_a_3, k_b_3, nullptr, &k_cut_3);
-                            SNK_KEEP(k_from_3, k_to_3);
-                    {
-                        py::RangeLoop<true> k_range_3 = py::RangeLoop<true>(k_from_3, k_to_3, 1);
-                                SNK_KEEP(k_range_3);
-                        Int k_big_3;  SNK_KEEP(k_big_3);
-                        for (; k_range_3.next(k_big_3); ) {
-                                    SNK_KEEP(k_big_3); SNK_KEEP_MOVED(k_range_3); SNK_GC_POLL(34);
+                    Int k_to_1 = below_3;
+                    std::int64_t k_a_1 = 0;
+                    std::int64_t k_b_1 = 0;
+                    bool k_cut_1 = false;
+                    py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
+                    if (k_cut_1) {
+                        py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
+                                SNK_KEEP(k_range_1);
+                        Int k_big_1;  SNK_KEEP(k_big_1);
+                        for (; k_range_1.next(k_big_1); ) {
+                                    SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1); SNK_GC_POLL(34);
                             // L35: a.add(r.below(span))
                             Int below_4 = r->below(span);  SNK_CHECK(35);
                             a.add(below_4);
+                        }
+                    } else {
+                        for (std::int64_t k = k_a_1; k < k_b_1; ) {  SNK_GC_POLL(34);
+                            const std::int64_t k_end_1 = py::range_block_end(k, k_b_1, 1);
+                            for (; k < k_end_1; k++) {  SNK_GC();
+                                // L35: a.add(r.below(span))
+                                Int below_5 = r->below(span);  SNK_CHECK(35);
+                                a.add(below_5);
+                            }
                         }
                     }
                 } else if (op == 8) {
                     // L37: for k in range(r.below(60)):
                     //          a.discard(r.below(span))
-                    Int k_from_4 = Int(0);
-                    Int below_5 = r->below(60);  SNK_CHECK(37);
-                    Int k_to_4 = below_5;
-                    std::int64_t k_a_4 = 0;
-                    std::int64_t k_b_4 = 0;
-                    bool k_cut_4 = false;
-                    py::range_bounds(k_from_4, k_to_4, 1, k_a_4, k_b_4, nullptr, &k_cut_4);
-                            SNK_KEEP(k_from_4, k_to_4);
-                    {
-                        py::RangeLoop<true> k_range_4 = py::RangeLoop<true>(k_from_4, k_to_4, 1);
-                                SNK_KEEP(k_range_4);
-                        Int k_big_4;  SNK_KEEP(k_big_4);
-                        for (; k_range_4.next(k_big_4); ) {
-                                    SNK_KEEP(k_big_4); SNK_KEEP_MOVED(k_range_4); SNK_GC_POLL(37);
+                    Int k_from_2 = Int(0);
+                    Int below_6 = r->below(60);  SNK_CHECK(37);
+                    Int k_to_2 = below_6;
+                    std::int64_t k_a_2 = 0;
+                    std::int64_t k_b_2 = 0;
+                    bool k_cut_2 = false;
+                    py::range_bounds(k_from_2, k_to_2, 1, k_a_2, k_b_2, nullptr, &k_cut_2);
+                    if (k_cut_2) {
+                        py::RangeLoop<true> k_range_2 = py::RangeLoop<true>(k_from_2, k_to_2, 1);
+                                SNK_KEEP(k_range_2);
+                        Int k_big_2;  SNK_KEEP(k_big_2);
+                        for (; k_range_2.next(k_big_2); ) {
+                                    SNK_KEEP(k_big_2); SNK_KEEP_MOVED(k_range_2); SNK_GC_POLL(37);
                             // L38: a.discard(r.below(span))
-                            Int below_6 = r->below(span);  SNK_CHECK(38);
-                            a.discard(below_6);
+                            Int below_7 = r->below(span);  SNK_CHECK(38);
+                            a.discard(below_7);
+                        }
+                    } else {
+                        for (std::int64_t k = k_a_2; k < k_b_2; ) {  SNK_GC_POLL(37);
+                            const std::int64_t k_end_2 = py::range_block_end(k, k_b_2, 1);
+                            for (; k < k_end_2; k++) {  SNK_GC();
+                                // L38: a.discard(r.below(span))
+                                Int below_8 = r->below(span);  SNK_CHECK(38);
+                                a.discard(below_8);
+                            }
                         }
                     }
                 } else if (op == 9) {
                     sets.set(i, a | b);
                 } else if (op == 10) {
                     // L42: sets[i] = a & b if r.below(4) == 0 else a - b
-                    Int below_7 = r->below(4);  SNK_KEEP(below_7); SNK_CHECK(42);
-                    sets.set(i, below_7 == 0 ? a & b : a - b);
+                    Int below_9 = r->below(4);  SNK_KEEP(below_9); SNK_CHECK(42);
+                    sets.set(i, below_9 == 0 ? a & b : a - b);
                 } else if (op == 11) {
                     sets.set(i, a ^ b);
                 } else if (op == 12) {
@@ -206,8 +170,8 @@ void run(Int seed, Int span, Int steps)
                     //          a &= b
                     //      else:
                     //          a ^= b
-                    Int below_8 = r->below(3);  SNK_KEEP(below_8); SNK_CHECK(48);
-                    if (below_8 == 0) {
+                    Int below_10 = r->below(3);  SNK_CHECK(48);
+                    if (below_10 == 0) {
                         a &= b;
                     } else {
                         a ^= b;
@@ -216,9 +180,9 @@ void run(Int seed, Int span, Int steps)
                     a -= b;
                 } else {
                     // L55: sets[i] = set(b) if r.below(2) else set(sorted(b))
-                    Int below_9 = r->below(2);  SNK_KEEP(below_9); SNK_CHECK(55);
+                    Int below_11 = r->below(2);  SNK_CHECK(55);
                     set<Int> value_1 = py::unset<set<Int>>();
-                    if (below_9 != 0) {
+                    if (below_11 != 0) {
                         set<Int> tmp_1 = py::set_of(b);  SNK_CHECK(55);
                         value_1 = tmp_1;
                     } else {
@@ -230,147 +194,10 @@ void run(Int seed, Int span, Int steps)
             }
                     SNK_DROP(a, b);
             // L56: trace = (trace * 1000003 + digest(sets[i])) % 2147483647
-            Int digest_1 = set_order::digest(sets[i]);  SNK_CHECK(56);
-            trace = py::own::mod<1>(py::small(trace * 1000003) + digest_1, Int(2147483647)).value();
-            if (step_big_1 % 97 == 0) {
-                py::print(step_big_1, sets[i]);  SNK_CHECK(58);
-            }
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t step = step_a_1; step < step_b_1; ) {  SNK_GC_POLL(24);
-            const std::int64_t step_end_1 = py::range_block_end(step, step_b_1, 1);
-            for (; step < step_end_1; step++) {  SNK_GC();
-                Int i = r->below(4);  SNK_KEEP(i); SNK_CHECK(25);
-                Int j = r->below(4);  SNK_CHECK(25);
-                // L26: a, b = sets[i], sets[j]
-                set<Int> item_3 = py::unfilled<set<Int>>();
-                SNK_REQUIRE(sets.item(i, item_3), 26);
-                set<Int> a = item_3;  SNK_KEEP(a);
-                // L26: a, b = sets[i], sets[j]
-                set<Int> item_4 = py::unfilled<set<Int>>();
-                SNK_REQUIRE(sets.item(j, item_4), 26);
-                set<Int> b = item_4;  SNK_KEEP(b);
-                Int op = r->below(16);  SNK_KEEP(op); SNK_CHECK(27);
-                // L28: v = r.below(span) * (1 if r.below(3) else -4099)
-                Int below_10 = r->below(span);  SNK_CHECK(28);
-                Int below_11 = r->below(3);  SNK_CHECK(28);
-                Int v = below_10 * (below_11 != 0 ? Int(1) : Int(-4099));  SNK_KEEP(v);
-                if (op < 5) {
-                    a.add(v);
-                } else if (op < 7) {
-                    a.discard(v);
-                } else {
-                    std::int64_t k;
-                    if (op == 7) {
-                        // L34: for k in range(r.below(40)):
-                        //          a.add(r.below(span))
-                        Int k_from_1 = Int(0);
-                        Int below_12 = r->below(40);  SNK_CHECK(34);
-                        Int k_to_1 = below_12;
-                        std::int64_t k_a_1 = 0;
-                        std::int64_t k_b_1 = 0;
-                        bool k_cut_1 = false;
-                        py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
-                                SNK_KEEP(k_from_1, k_to_1);
-                        if (k_cut_1) {
-                            py::RangeLoop<true> k_range_1 =
-                                    py::RangeLoop<true>(k_from_1, k_to_1, 1);  SNK_KEEP(k_range_1);
-                            Int k_big_1;  SNK_KEEP(k_big_1);
-                            for (; k_range_1.next(k_big_1); ) {
-                                        SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1);
-                                        SNK_GC_POLL(34);
-                                // L35: a.add(r.below(span))
-                                Int below_13 = r->below(span);  SNK_CHECK(35);
-                                a.add(below_13);
-                            }
-                        } else {
-                            for (std::int64_t k = k_a_1; k < k_b_1; ) {  SNK_GC_POLL(34);
-                                const std::int64_t k_end_1 = py::range_block_end(k, k_b_1, 1);
-                                for (; k < k_end_1; k++) {  SNK_GC();
-                                    // L35: a.add(r.below(span))
-                                    Int below_14 = r->below(span);  SNK_CHECK(35);
-                                    a.add(below_14);
-                                }
-                            }
-                        }
-                    } else if (op == 8) {
-                        // L37: for k in range(r.below(60)):
-                        //          a.discard(r.below(span))
-                        Int k_from_2 = Int(0);
-                        Int below_15 = r->below(60);  SNK_CHECK(37);
-                        Int k_to_2 = below_15;
-                        std::int64_t k_a_2 = 0;
-                        std::int64_t k_b_2 = 0;
-                        bool k_cut_2 = false;
-                        py::range_bounds(k_from_2, k_to_2, 1, k_a_2, k_b_2, nullptr, &k_cut_2);
-                                SNK_KEEP(k_from_2, k_to_2);
-                        if (k_cut_2) {
-                            py::RangeLoop<true> k_range_2 =
-                                    py::RangeLoop<true>(k_from_2, k_to_2, 1);  SNK_KEEP(k_range_2);
-                            Int k_big_2;  SNK_KEEP(k_big_2);
-                            for (; k_range_2.next(k_big_2); ) {
-                                        SNK_KEEP(k_big_2); SNK_KEEP_MOVED(k_range_2);
-                                        SNK_GC_POLL(37);
-                                // L38: a.discard(r.below(span))
-                                Int below_16 = r->below(span);  SNK_CHECK(38);
-                                a.discard(below_16);
-                            }
-                        } else {
-                            for (std::int64_t k = k_a_2; k < k_b_2; ) {  SNK_GC_POLL(37);
-                                const std::int64_t k_end_2 = py::range_block_end(k, k_b_2, 1);
-                                for (; k < k_end_2; k++) {  SNK_GC();
-                                    // L38: a.discard(r.below(span))
-                                    Int below_17 = r->below(span);  SNK_CHECK(38);
-                                    a.discard(below_17);
-                                }
-                            }
-                        }
-                    } else if (op == 9) {
-                        sets.set(i, a | b);
-                    } else if (op == 10) {
-                        // L42: sets[i] = a & b if r.below(4) == 0 else a - b
-                        Int below_18 = r->below(4);  SNK_KEEP(below_18); SNK_CHECK(42);
-                        sets.set(i, below_18 == 0 ? a & b : a - b);
-                    } else if (op == 11) {
-                        sets.set(i, a ^ b);
-                    } else if (op == 12) {
-                        a |= b;
-                    } else if (op == 13) {
-                        // L48: if r.below(3) == 0:
-                        //          a &= b
-                        //      else:
-                        //          a ^= b
-                        Int below_19 = r->below(3);  SNK_KEEP(below_19); SNK_CHECK(48);
-                        if (below_19 == 0) {
-                            a &= b;
-                        } else {
-                            a ^= b;
-                        }
-                    } else if (op == 14) {
-                        a -= b;
-                    } else {
-                        // L55: sets[i] = set(b) if r.below(2) else set(sorted(b))
-                        Int below_20 = r->below(2);  SNK_KEEP(below_20); SNK_CHECK(55);
-                        set<Int> value_2 = py::unset<set<Int>>();
-                        if (below_20 != 0) {
-                            set<Int> tmp_3 = py::set_of(b);  SNK_CHECK(55);
-                            value_2 = tmp_3;
-                        } else {
-                            set<Int> tmp_4 = py::set_of(b.sorted());  SNK_CHECK(55);
-                            value_2 = tmp_4;
-                        }
-                        sets.set(i, value_2);
-                    }
-                }
-                        SNK_DROP(a, b);
-                // L56: trace = (trace * 1000003 + digest(sets[i])) % 2147483647
-                Int digest_2 = set_order::digest(sets[i]);  SNK_CHECK(56);
-                trace = py::own::mod<1>(py::small(trace * 1000003) + digest_2,
-                        Int(2147483647)).value();
-                if (py::small(py::mod64(step, 97)) == 0) {
-                    py::print(step, sets[i]);  SNK_CHECK(58);
-                }
+            std::int64_t digest_1 = set_order::digest(sets[i]);  SNK_CHECK(56);
+            trace = py::mod64(trace * 1000003 + digest_1, 2147483647);
+            if (py::mod64(step, 97) == 0) {
+                py::print(step, sets[i]);  SNK_CHECK(58);
             }
         }
     }
@@ -381,7 +208,7 @@ void run(Int seed, Int span, Int steps)
         comp.append(py::len(s));
     }
             SNK_DROP(sets);
-    py::print(seed, trace, comp);  SNK_DROP(seed); SNK_CHECK_GC(59);
+    py::print(seed, trace, comp);  SNK_CHECK_GC(59);
 }
 
 // L62: def main() -> None:
@@ -392,8 +219,7 @@ void main()
     for (std::int64_t seed = 1; seed < 5; ) {  SNK_GC_POLL(63);
         const std::int64_t seed_end_1 = py::range_block_end(seed, 5, 1);
         for (; seed < seed_end_1; seed++) {  SNK_GC();
-            set_order::run(py::small(seed),
-                    list<Int>{12, 40, 300, 5000}.unchecked(py::mod64(seed, 4)), 600);
+            set_order::run(seed, list<Int>{12, 40, 300, 5000}.unchecked(py::mod64(seed, 4)), 600);
                     SNK_CHECK(64);
         }
     }

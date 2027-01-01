@@ -139,9 +139,8 @@ void run(str doc, bool convert, Int step)
     bool part_range_at_cut_1 = false;
     py::range_bounds(part_range_at_from_1, part_range_at_to_1, 1, part_range_at_a_1,
             part_range_at_b_1, nullptr, &part_range_at_cut_1);
-            SNK_ROOTS(doc, step, p, part_range_step, part_range_at_from_1, part_range_at_to_1,
-                    (py::RangeLoop<true>) part_range_at_range_1, (Int) part_range_at_big_1,
-                    (Int) i);
+            SNK_ROOTS(doc, step, p, part_range_step, (py::RangeLoop<true>) part_range_at_range_1,
+                    (Int) part_range_at_big_1, (Int) i);
     if (part_range_at_cut_1) {
         py::RangeLoop<true> part_range_at_range_1 =
                 py::RangeLoop<true>(part_range_at_from_1, part_range_at_to_1, 1);
@@ -178,14 +177,14 @@ void main()
     SNK_DEF("main", 57, void);
 
     std::uint64_t doc_room = 0;
-            SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Int) step,
-                    (Q*) q, (str) doc);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Q*) q,
+                    (str) doc);
     {
         auto&& held = list<bool>{true, false};  SNK_KEEP(held);
         for (bool convert : held) {  SNK_GC_POLL(58);
             {
                 auto&& held_2 = list<Int>{1, 7, 1000};  SNK_KEEP(held_2);
-                for (Int step : held_2) {  SNK_KEEP(step); SNK_GC_POLL(59);
+                for (Int step : held_2) {  SNK_GC_WITH(step); SNK_POLL(59);
                     std_htmlparser::run(std_htmlparser::DOC, convert, step);  SNK_CHECK(60);
                 }
             }

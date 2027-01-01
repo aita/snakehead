@@ -9,6 +9,7 @@
 // ImportError there when it runs, and the program does without: the same lines on every system.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -28,9 +29,9 @@ using py::Exception, py::ImportError, py::IndexError, py::Int, py::OSError, py::
 constexpr const char* snk_file_ = "some_systems.py";
 
 // L32: def start(self) -> int:
-SNK_SMALL Int Runner::start()
+SNK_SMALL std::int64_t Runner::start()
 {
-    SNK_DEF("start", 32, Int);
+    SNK_DEF("start", 32, std::int64_t);
 
     ::snk::subprocess::snk_h_init();  SNK_CHECK_GC(33);
     ::snk::subprocess::_snk_on_this_system();  SNK_CHECK(33);
@@ -101,7 +102,7 @@ str told()
     SNK_TRY {
                 SNK_KEEP(runner_obj);
         // L40: return "" if Runner().start() == -1 else "?"
-        Int start_1 = runner_obj.make()->start();  SNK_CHECK(40); SNK_GC_WITH(start_1);
+        std::int64_t start_1 = runner_obj.make()->start();  SNK_CHECK_GC(40);
         result = start_1 == -1 ? str("") : str("?");  SNK_KEEP(result); SNK_GC();
     } SNK_EXCEPT(ImportError, e) {
         // L42: return str(e)

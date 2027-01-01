@@ -22,13 +22,13 @@ file assignment_expr_suspend.impl.cpp assignment_expr_suspend.py
 289 26 print(xs, i)
 c 30 298 8 g
 325 29 it = g()
-333 30 print(next(it))
-335 31 for v in (10, 20, 30, 4, 1, 9, 50, 60, 70, 2, 1):
-356 32 print(it.send(v))
-361 33 try:
-362 34 it.send(9)
-l 362 363
-364 36 print("end")
-l 364 365
-f 326 366 1 <module>
-370 29 it = g()
+332 30 print(next(it))
+334 31 for v in (10, 20, 30, 4, 1, 9, 50, 60, 70, 2, 1):
+355 32 print(it.send(v))
+360 33 try:
+361 34 it.send(9)
+l 361 362
+363 36 print("end")
+l 363 364
+f 326 365 1 <module>
+369 29 it = g()

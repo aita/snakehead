@@ -321,21 +321,20 @@ void encodings()
 
     str encoding;
     ::snk::io::TextIOWrapper* f = nullptr;
-            SNK_ROOTS(encoding, f, (py::shadow::ErasedWide) held, (std::pair<str, str>) item82_8,
-                    (str) errors, (::snk::io::TextIOWrapper*) tmp_1,
-                    (::snk::io::TextIOWrapper*) f_1, (::snk::io::TextIOWrapper*) tmp_2,
-                    (::snk::io::TextIOWrapper*) f_2, (str) snk_u, (::snk::io::TextIOWrapper*) tmp_3,
-                    (::snk::io::TextIOWrapper*) f_3, (str) snk_u_1, (Int) tell_1, (str) snk_u_2,
-                    (Int) seek_1, (::snk::io::TextIOWrapper*) tmp_4,
-                    (::snk::io::TextIOWrapper*) f_4, (str) readline_2,
-                    (::snk::io::TextIOWrapper*) tmp_5, (::snk::io::TextIOWrapper*) f_5,
-                    (::snk::io::TextIOWrapper*) tmp_6, (::snk::io::TextIOWrapper*) f_6,
-                    (::snk::io::TextIOWrapper*) tmp_7, (::snk::io::TextIOWrapper*) f_7,
-                    (::snk::io::TextIOWrapper*) tmp_8, (::snk::io::TextIOWrapper*) f_8,
-                    (::snk::io::BufferedReader*) tmp_9, (::snk::io::BufferedReader*) b,
-                    (::snk::io::TextIOWrapper*) textiowrapper_1, (::snk::io::TextIOWrapper*) f_9,
-                    (list<Int>) comp, (str) read_5, (py::shadow::ErasedWide) held_3,
-                    (str) encoding_item_1, (::snk::io::TextIOWrapper*) tmp_11,
+            SNK_ROOTS(encoding, f, (py::shadow::ErasedWide) held, (str) errors,
+                    (::snk::io::TextIOWrapper*) tmp_1, (::snk::io::TextIOWrapper*) f_1,
+                    (::snk::io::TextIOWrapper*) tmp_2, (::snk::io::TextIOWrapper*) f_2, (str) snk_u,
+                    (::snk::io::TextIOWrapper*) tmp_3, (::snk::io::TextIOWrapper*) f_3,
+                    (str) snk_u_1, (Int) tell_1, (str) snk_u_2, (Int) seek_1,
+                    (::snk::io::TextIOWrapper*) tmp_4, (::snk::io::TextIOWrapper*) f_4,
+                    (str) readline_2, (::snk::io::TextIOWrapper*) tmp_5,
+                    (::snk::io::TextIOWrapper*) f_5, (::snk::io::TextIOWrapper*) tmp_6,
+                    (::snk::io::TextIOWrapper*) f_6, (::snk::io::TextIOWrapper*) tmp_7,
+                    (::snk::io::TextIOWrapper*) f_7, (::snk::io::TextIOWrapper*) tmp_8,
+                    (::snk::io::TextIOWrapper*) f_8, (::snk::io::BufferedReader*) tmp_9,
+                    (::snk::io::BufferedReader*) b, (::snk::io::TextIOWrapper*) textiowrapper_1,
+                    (::snk::io::TextIOWrapper*) f_9, (list<Int>) comp, (str) read_5,
+                    (py::shadow::ErasedWide) held_3, (::snk::io::TextIOWrapper*) tmp_11,
                     (::snk::io::TextIOWrapper*) tmp_12, (::snk::io::TextIOWrapper*) tmp_13,
                     (::snk::io::TextIOWrapper*) tmp_14, (::snk::io::TextIOWrapper*) f_10);
     {
@@ -345,7 +344,7 @@ void encodings()
                 std::pair<str, str>{"utf-8-sig", "strict"}, std::pair<str, str>{"UTF8", "ignore"},
                 std::pair<str, str>{"ascii", "ignore"},
                 std::pair<str, str>{"utf-8", "surrogateescape"}};  SNK_KEEP(held);
-        for (std::pair<str, str> item82_8 : held) {  SNK_KEEP(item82_8); SNK_GC_POLL(82);
+        for (std::pair<str, str> item82_8 : held) {  SNK_GC_WITH(item82_8); SNK_POLL(82);
             // L82: for encoding, errors in [("latin-1", "strict"), ("ascii", "replace"), ("ascii",
             //         "backslashreplace"), ("utf-8-sig", "strict"),
             std::pair<str, str> values_1 = item82_8;
@@ -568,7 +567,7 @@ void encodings()
     } SNK_END_WITH  SNK_PASS();
     {
         auto&& held_3 = list<str>{"nope", "utf-8"};  SNK_KEEP(held_3);
-        for (str encoding_item_1 : held_3) {  SNK_KEEP(encoding_item_1); SNK_GC();
+        for (str encoding_item_1 : held_3) {  SNK_GC_WITH(encoding_item_1);
             encoding = encoding_item_1;  SNK_KEEP(encoding); SNK_POLL(113);
             SNK_TRY {
                 // L115: open(PATH, encoding=encoding, newline="x")
@@ -655,19 +654,17 @@ void line_ends()
 {
     SNK_DEF("line_ends", 134, void);
     SNK_ROOTS((Optional<str>) newline, (::snk::io::TextIOWrapper*) f, (py::shadow::ErasedWide) held,
-            (Optional<str>) newline_item_1, (list<str>) lines, (::snk::io::TextIOWrapper*) tmp_1,
-            (::snk::io::TextIOWrapper*) f_1, (::snk::io::TextIOWrapper*) tmp_2,
-            (::snk::io::TextIOWrapper*) f_2, (str) snk_u, (str) snk_u_1, (Int) seek_1,
-            (str) snk_u_2, (str) snk_u_3, (str) snk_u_4, (::snk::io::TextIOWrapper*) tmp_3,
-            (::snk::io::TextIOWrapper*) f_3, (list<str>) comp, (str) readline_4,
-            (::snk::io::TextIOWrapper*) tmp_4, (::snk::io::TextIOWrapper*) f_4,
+            (list<str>) lines, (::snk::io::TextIOWrapper*) tmp_1, (::snk::io::TextIOWrapper*) f_1,
+            (::snk::io::TextIOWrapper*) tmp_2, (::snk::io::TextIOWrapper*) f_2, (str) snk_u,
+            (str) snk_u_1, (Int) seek_1, (str) snk_u_2, (str) snk_u_3, (str) snk_u_4,
+            (::snk::io::TextIOWrapper*) tmp_3, (::snk::io::TextIOWrapper*) f_3, (list<str>) comp,
+            (str) readline_4, (::snk::io::TextIOWrapper*) tmp_4, (::snk::io::TextIOWrapper*) f_4,
             (Optional<str>) newlines_1, (str) read_3, (Optional<str>) newlines_2, (str) text,
-            (py::shadow::ErasedWide) held_2, (Optional<str>) newline_item_2,
-            (::snk::io::TextIOWrapper*) tmp_5, (::snk::io::TextIOWrapper*) f_5,
-            (::snk::io::TextIOWrapper*) tmp_6, (::snk::io::TextIOWrapper*) f_6, (list<Int>) comp_2,
-            (str) line, (::snk::io::TextIOWrapper_ZuZuiter_Zu*) TextIOWrapper_iter_1,
-            (::snk::io::TextIOWrapper*) tmp_7, (::snk::io::TextIOWrapper*) f_7, (Int) n,
-            (str) part);
+            (py::shadow::ErasedWide) held_2, (::snk::io::TextIOWrapper*) tmp_5,
+            (::snk::io::TextIOWrapper*) f_5, (::snk::io::TextIOWrapper*) tmp_6,
+            (::snk::io::TextIOWrapper*) f_6, (list<Int>) comp_2, (str) line,
+            (::snk::io::TextIOWrapper_ZuZuiter_Zu*) TextIOWrapper_iter_1,
+            (::snk::io::TextIOWrapper*) tmp_7, (::snk::io::TextIOWrapper*) f_7, (Int) n);
 
     io_text::put(py::bytes_literal<"a\015\012b\015c\012d\015\012\015\012e\015">());  SNK_CHECK(135);
     Optional<str> newline;  SNK_KEEP(newline);
@@ -676,7 +673,7 @@ void line_ends()
         auto&& held = list<Optional<str>>{Optional<str>{py::nothing}, Optional<str>{py::some, ""},
                 Optional<str>{py::some, "\n"}, Optional<str>{py::some, "\r"},
                 Optional<str>{py::some, "\r\n"}};  SNK_KEEP(held);
-        for (Optional<str> newline_item_1 : held) {  SNK_KEEP(newline_item_1); SNK_GC();
+        for (Optional<str> newline_item_1 : held) {  SNK_GC_WITH(newline_item_1);
             newline = newline_item_1;  SNK_KEEP(newline); SNK_POLL(136);
             list<str> lines = py::unset<list<str>>();  SNK_KEEP(lines);
             // L137: with open(PATH, newline=newline) as f:
@@ -786,7 +783,7 @@ void line_ends()
     {
         auto&& held_2 = list<Optional<str>>{Optional<str>{py::nothing}, Optional<str>{py::some, ""},
                 Optional<str>{py::some, "\r\n"}};  SNK_KEEP(held_2);
-        for (Optional<str> newline_item_2 : held_2) {  SNK_KEEP(newline_item_2); SNK_GC();
+        for (Optional<str> newline_item_2 : held_2) {  SNK_GC_WITH(newline_item_2);
             newline = newline_item_2;  SNK_KEEP(newline); SNK_POLL(148);
             // L149: with open(PATH, "w", encoding="utf-8", newline="") as f:
             //           f.write(text)
@@ -856,14 +853,13 @@ void line_ends()
                         SNK_KEEP(f_7);
                 f = f_7;  SNK_KEEP(f);
                 Int n = 0;  SNK_KEEP(n);
-                str part = f->read(Optional<Int>{py::some, 1000});  SNK_KEEP(part); SNK_CHECK(155);
-                while (py::len(part) != 0) {  SNK_GC_POLL(156);
+                str part = f->read(Optional<Int>{py::some, 1000});  SNK_CHECK(155);
+                while (py::len(part) != 0) {  SNK_GC_WITH(part); SNK_POLL(156);
                     n += py::len(part);  SNK_KEEP(n);
                     // L158: part = f.read(1000)
                     str read_4 = f->read(Optional<Int>{py::some, 1000});  SNK_CHECK(158);
-                    part = read_4;  SNK_KEEP(part);
+                    part = read_4;
                 }
-                        SNK_DROP(part);
                 py::print(n);  SNK_CHECK(159);
             } SNK_END_WITH  SNK_PASS();
         }

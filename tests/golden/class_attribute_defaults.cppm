@@ -45,7 +45,7 @@ struct Base : Object {
 
     SNK_SMALL void rename(str s);
 
-    void add(Int n);
+    void add(std::int64_t n);
 
     str show();
 

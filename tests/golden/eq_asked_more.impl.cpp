@@ -192,7 +192,7 @@ SNK_SMALL void Counts::init_()
 // L115: def __eq__(self, other: object) -> bool:
 SNK_SMALL bool Counts::eq_(Counts* other)
 {
-    this->asked = py::stored<Int>(this, this->asked + 1);
+    this->asked = py::counted_to(this->asked + 1, "Counts.asked");
     return true;
 }
 
@@ -201,7 +201,7 @@ SNK_SMALL Optional<bool> Counts::snk_h_eq_object(Any other)
 {
     SNK_DEF("__eq__", 115, Optional<bool>);
 
-    this->asked = py::stored<Int>(this, this->asked + 1);
+    this->asked = py::counted_to(this->asked + 1, "Counts.asked");
     if (!py::any_is_object<Counts>(other)) {
         return Optional<bool>{py::nothing};
     }
@@ -428,16 +428,15 @@ void snk_h_top()
                     (Optional<bool>) part_asked_11, (Sub*) part_compared_12,
                     (str) part_compared_with_12, (Optional<bool>) part_asked_12,
                     (Sub*) part_compared_13, (list<bool>) comp, (py::shadow::ErasedWide) held,
-                    (Num*) x, (Num*) part_compared_15, (list<Num*>) taken83_30, (Num*) elt,
-                    (Num*) part_compared_16, (list<Num*>) taken83_41, (Num*) elt_2,
-                    (Num*) part_compared_17, (list<Num*>) taken83_52, (Num*) elt_3,
+                    (Num*) part_compared_15, (list<Num*>) taken83_30, (Num*) part_compared_16,
+                    (list<Num*>) taken83_41, (Num*) part_compared_17, (list<Num*>) taken83_52,
                     (Num*) part_compared_18, (str) sought83_67, (list<Num*>) taken83_67,
-                    (Num*) elt_4, (Num*) part_compared_19, (str) part_compared_with_19,
-                    (Num*) part_compared_20, (Text*) part_compared_with_20,
-                    (Text*) part_compared_21, (Num*) part_compared_with_21,
-                    (Text*) part_compared_22), ((str) part_compared_with_22, (str) part_compared_23,
+                    (Num*) part_compared_19, (str) part_compared_with_19, (Num*) part_compared_20,
+                    (Text*) part_compared_with_20, (Text*) part_compared_21,
+                    (Num*) part_compared_with_21, (Text*) part_compared_22,
+                    (str) part_compared_with_22, (str) part_compared_23,
                     (Text*) part_compared_with_23, (Text*) part_compared_24,
-                    (Num*) part_compared_25, (Never*) part_compared_with_25));
+                    (Num*) part_compared_25), ((Never*) part_compared_with_25));
     Optional<bool> part_asked = part_compared->snk_h_eq_object(py::box(Int(part_compared_with)));
             SNK_KEEP(part_asked); SNK_CHECK_GC(78);
     bool part_asked_result = part_asked == none ? false : *part_asked;
@@ -561,7 +560,7 @@ void snk_h_top()
     list<bool> comp = list<bool>::with_room(py::room_of(eq_asked_more::nums));  SNK_KEEP(comp);
     {
         auto&& held = eq_asked_more::nums;  SNK_KEEP(held);
-        for (Num* x : held) {  SNK_KEEP(x); SNK_GC_POLL(83);
+        for (Num* x : held) {  SNK_GC_WITH(x); SNK_POLL(83);
             Num* part_compared_15 = x;  SNK_KEEP(part_compared_15);
             std::int64_t part_compared_with_15 = 3;
             Optional<bool> part_asked_15 =
@@ -576,7 +575,7 @@ void snk_h_top()
     std::int64_t sought83_30 = 3;
     list<Num*> taken83_30 = eq_asked_more::nums;  SNK_KEEP(taken83_30);
     bool comp_2 = false;
-    for (Num* elt : taken83_30) {  SNK_KEEP(elt); SNK_GC_POLL(83);
+    for (Num* elt : taken83_30) {  SNK_GC_WITH(elt); SNK_POLL(83);
         Num* part_compared_16 = elt;  SNK_KEEP(part_compared_16);
         std::int64_t part_compared_with_16 = sought83_30;
         Optional<bool> part_asked_16 = part_compared_16->snk_h_eq_object(
@@ -593,7 +592,7 @@ void snk_h_top()
     std::int64_t sought83_41 = 5;
     list<Num*> taken83_41 = eq_asked_more::nums;  SNK_KEEP(taken83_41);
     bool comp_3 = false;
-    for (Num* elt_2 : taken83_41) {  SNK_KEEP(elt_2); SNK_GC_POLL(83);
+    for (Num* elt_2 : taken83_41) {  SNK_GC_WITH(elt_2); SNK_POLL(83);
         Num* part_compared_17 = elt_2;  SNK_KEEP(part_compared_17);
         std::int64_t part_compared_with_17 = sought83_41;
         Optional<bool> part_asked_17 = part_compared_17->snk_h_eq_object(
@@ -610,7 +609,7 @@ void snk_h_top()
     std::int64_t sought83_52 = 7;
     list<Num*> taken83_52 = eq_asked_more::nums;  SNK_KEEP(taken83_52);
     bool comp_4 = false;
-    for (Num* elt_3 : taken83_52) {  SNK_KEEP(elt_3); SNK_GC_POLL(83);
+    for (Num* elt_3 : taken83_52) {  SNK_GC_WITH(elt_3); SNK_POLL(83);
         Num* part_compared_18 = elt_3;  SNK_KEEP(part_compared_18);
         std::int64_t part_compared_with_18 = sought83_52;
         Optional<bool> part_asked_18 = part_compared_18->snk_h_eq_object(
@@ -628,7 +627,7 @@ void snk_h_top()
     str sought83_67 = "sub";  SNK_KEEP(sought83_67);
     list<Num*> taken83_67 = eq_asked_more::nums;  SNK_KEEP(taken83_67);
     bool comp_5 = false;
-    for (Num* elt_4 : taken83_67) {  SNK_KEEP(elt_4); SNK_GC_POLL(83);
+    for (Num* elt_4 : taken83_67) {  SNK_GC_WITH(elt_4); SNK_POLL(83);
         Num* part_compared_19 = elt_4;  SNK_KEEP(part_compared_19);
         str part_compared_with_19 = sought83_67;  SNK_KEEP(part_compared_with_19);
         Optional<bool> part_asked_19 = part_compared_19->snk_h_eq_object(

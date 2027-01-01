@@ -126,18 +126,18 @@ f 74 88 35 nested
 125 65 change(b, at + 200, 100)
 126 66 u.join()
 127 67 for k in KEPT:
-130 68 k.join()
-133 69 KEPT.clear()
-134 70 at += 300
-137 71 print(at, len(b.items), len(b.names), len(b.notes), len(b.seen))
-140 72 print(sum(b.items) == at * (at - 1) // 2, sum(n.n for n in b.notes) == sum(b.items))
-153 73 print(all(n.before is not None and n.before.n == -n.n for n in b.notes))
-171 74 b.items.sort()
-173 75 print(b.items == list(range(at)))
-f 92 176 46 main
-179 2 """One thread left, several, and one again: what the runtime leaves out for a thread that is alone (an object's lock,
-186 22 BOARD = Board()
-190 43 KEPT: list[threading.Thread] = []
-194 78 main()
-f 180 195 1 <module>
-199 2 """One thread left, several, and one again: what the runtime leaves out for a thread that is alone (an object's lock,
+131 68 k.join()
+134 69 KEPT.clear()
+135 70 at += 300
+138 71 print(at, len(b.items), len(b.names), len(b.notes), len(b.seen))
+141 72 print(sum(b.items) == at * (at - 1) // 2, sum(n.n for n in b.notes) == sum(b.items))
+154 73 print(all(n.before is not None and n.before.n == -n.n for n in b.notes))
+172 74 b.items.sort()
+174 75 print(b.items == list(range(at)))
+f 92 177 46 main
+180 2 """One thread left, several, and one again: what the runtime leaves out for a thread that is alone (an object's lock,
+187 22 BOARD = Board()
+191 43 KEPT: list[threading.Thread] = []
+195 78 main()
+f 181 196 1 <module>
+200 2 """One thread left, several, and one again: what the runtime leaves out for a thread that is alone (an object's lock,

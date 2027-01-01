@@ -1,0 +1,3 @@
+raiser: may raise TypeError; may allocate: line 2 allocates a E object (an exception)
+$init: may raise TypeError; may allocate: line 3 calls raiser, which allocates a E object (an exception) (line 2)
+$start: may raise TypeError; may allocate: line 3 calls $init, which calls raiser, which allocates a E object (an exception) (line 2)

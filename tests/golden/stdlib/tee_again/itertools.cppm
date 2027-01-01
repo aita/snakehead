@@ -287,8 +287,8 @@ template <class T> tuple_of<Iterator<T>*> tee(Iterator<T>* iterable, Int n = 2)
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("n must be >= 0"))), 517);
     }
     list<Iterator<T>*> its = list<Iterator<T>*>::to_fill();
-            SNK_ROOTS_IN(py::ctx(), n, its, (Iterator<T>*) it, (Iterator<T>*) reader, (Int) _from_1,
-                    (Int) _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1);
+            SNK_ROOTS_IN(py::ctx(), n, its, (Iterator<T>*) it, (Iterator<T>*) reader,
+                    (py::RangeLoop<true>) _range_1, (Int) _big_1);
     if (n > 0) {
         Iterator<T>* it = iterable;  SNK_KEEP(it);
         Iterator<T>* reader = py::init_rooted(py::make<TeeData_<T>>(), it)->reader();
@@ -305,7 +305,6 @@ template <class T> tuple_of<Iterator<T>*> tee(Iterator<T>* iterable, Int n = 2)
         std::int64_t _b_1 = 0;
         bool _cut_1 = false;
         py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-                SNK_KEEP(_from_1, _to_1);
         if (_cut_1) {
             py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                     SNK_KEEP(_range_1);

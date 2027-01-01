@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -82,14 +83,14 @@ void nothing(Int n);
 
 // L108: def inner(n: int) -> Box:
 struct inner_closure_0 {
-    Int k;
+    std::int64_t k;
     Box* operator()(Int n);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L107: def outer(k: int) -> Box:
-Box* outer(Int k);
+Box* outer(std::int64_t k);
 
 // large_frame_results.py's top, which the initialisation runs.
 void snk_h_top();

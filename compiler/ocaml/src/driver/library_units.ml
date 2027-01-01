@@ -81,7 +81,8 @@ let write_all ~jobs root =
   let work = List.concat_map (fun loops -> List.map (fun m -> ({ given with Store.loops }, m)) names) [ true; false ] in
   let running = Hashtbl.create 8 and failed = ref [] in
   let wait () =
-    let pid, status = Unix.wait () in
+    (* (Windows waits for a process alone, not for any: one of those that run) *)
+    let pid, status = if Sys.win32 then Toolchain.waitpid (Option.get (Hashtbl.fold (fun pid _ _ -> Some pid) running None)) else Toolchain.waitpid (-1) in
     match Hashtbl.find_opt running pid with
     | Some m -> Hashtbl.remove running pid; if status <> Unix.WEXITED 0 then failed := m :: !failed
     | None -> () in

@@ -604,8 +604,8 @@ namespace snk::math {
 // Greatest Common Divisor.
 Int gcd(tuple_of<Int> integers)
 {
-    Int g = 0;  SNK_ROOTS_IN(py::ctx(), integers, g, (Int) a);
-    for (Int a : integers) {  SNK_KEEP(a);
+    Int g = 0;  SNK_ROOTS_IN(py::ctx(), integers);
+    for (Int a : integers) {
         g = py::math::gcd2(g, a);
     }
     return g;
@@ -624,8 +624,8 @@ Int lcm(tuple_of<Int> integers)
             return 0;
         }
     }
-    Int r = 1;  SNK_ROOTS_IN(py::ctx(), integers, a, r, (Int) a_item_2, (Int) floordiv_1);
-    for (Int a_item_2 : integers) {  SNK_KEEP(a_item_2);
+    Int r = 1;  SNK_ROOTS_IN(py::ctx(), integers, a, r, (Int) floordiv_1);
+    for (Int a_item_2 : integers) {
         a = a_item_2;  SNK_KEEP(a);
         // L722: q = r // gcd(r, a)
         Int floordiv_1{};

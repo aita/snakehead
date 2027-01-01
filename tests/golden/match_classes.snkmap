@@ -73,11 +73,11 @@ f 95 133 45 area
 f 137 204 62 describe
 207 90 def main() -> None:
 213 91 shapes: list[Shape] = [Circle(1.0), Rect("rect", 2.0, 3.0), Square(4.0), Rect("wide", 200.0, 1.0), Shape("blob")]
-221 92 for s in shapes:
-223 93 print(s.name, area(s))
-230 94 values: list[Any] = [None, True, False, -3, 7, 1.5, "hi", [1, "a"], {"k": 2}, Circle(2.0), Square(1.0), Shape("x")]
-250 95 for v in values:
-252 96 print(describe(v))
-256 97 for p in [Pair(0, "a"), Pair(9, "x"), Pair(2, "x")]:
-262 98 print(pair_text(p))
-f 208 266 90 main
+220 92 for s in shapes:
+222 93 print(s.name, area(s))
+229 94 values: list[Any] = [None, True, False, -3, 7, 1.5, "hi", [1, "a"], {"k": 2}, Circle(2.0), Square(1.0), Shape("x")]
+249 95 for v in values:
+251 96 print(describe(v))
+255 97 for p in [Pair(0, "a"), Pair(9, "x"), Pair(2, "x")]:
+261 98 print(pair_text(p))
+f 208 265 90 main

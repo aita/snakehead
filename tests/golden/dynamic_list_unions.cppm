@@ -56,7 +56,6 @@ struct T : Object {
     static const py::Descriptor descriptor;
     Int v{};
     Any kids{};
-    Any dyn_attrs_{};
 
     // L5: def __init__(self, v, kids):
     SNK_SMALL void init_(Int v, Any kids);

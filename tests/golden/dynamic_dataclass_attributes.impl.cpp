@@ -326,8 +326,8 @@ void snk_h_top()
     py::stack<M> m_obj_1;
     py::stack<M> m_obj_2;
             SNK_ROOTS((py::stack<M>) m_obj, (py::stack<M>) m_obj_1, (py::stack<M>) m_obj_2,
-                    (py::shadow::ErasedWide) held, (Any) _dyn_c_35_0_item_1, (Any) held36,
-                    (Any) held36_2, (Any) held36_3, (Any) tmp_3, (Any) held36_4, (M*) print_arg0);
+                    (py::shadow::ErasedWide) held, (Any) held36, (Any) held36_2, (Any) held36_3,
+                    (Any) tmp_3, (Any) held36_4, (M*) print_arg0);
 
     ::snk::copy::snk_h_init();
     ::snk::_dyn_dataclasses::snk_h_init();  SNK_CHECK(6);
@@ -366,7 +366,7 @@ void snk_h_top()
         auto&& held = list<Any>{py::box(&L::descriptor), py::box(&M::descriptor),
                 py::box(&P::descriptor)};  SNK_KEEP(held); SNK_GC();
 
-        for (Any _dyn_c_35_0_item_1 : held) {  SNK_KEEP(_dyn_c_35_0_item_1); SNK_GC();
+        for (Any _dyn_c_35_0_item_1 : held) {  SNK_GC_WITH(_dyn_c_35_0_item_1);
             dynamic_dataclass_attributes::_dyn_c_35_0 = _dyn_c_35_0_item_1;  SNK_POLL(35);
 
 

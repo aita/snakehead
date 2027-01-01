@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -861,12 +862,12 @@ Box* inner_closure_0::operator()(Int n)
             py::own::mod<1>(n * 8, Int(7)).value() + py::own::mod<1>(n * 9, Int(7)).value() +
             py::own::mod<1>(n * 10, Int(7)).value() + py::own::mod<1>(n * 11, Int(7)).value(),
             1009) + 3);
-    return py::init_fresh(py::make<Box>(), n + k);
+    return py::init_fresh(py::make<Box>(), n + py::small(k));
     SNK_LARGE_FRAME_END();
 }
 
 // L107: def outer(k: int) -> Box:
-Box* outer(Int k)
+Box* outer(std::int64_t k)
 {
     SNK_DEF("outer", 107, Box*);
 
@@ -874,7 +875,7 @@ Box* outer(Int k)
     fn<Box*(Int)> inner = py::in_frame(inner_frame.make(inner_closure_0{k}));
 
     // L139: return inner(k)
-    Box* result_1 = inner(k);  SNK_CHECK(139); SNK_GC_WITH(result_1);
+    Box* result_1 = inner(Int(k));  SNK_CHECK(139); SNK_GC_WITH(result_1);
     return result_1;
 }
 

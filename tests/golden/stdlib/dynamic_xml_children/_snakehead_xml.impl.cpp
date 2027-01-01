@@ -357,9 +357,9 @@ void XMLScanner::_add(bytes part)
 // L319: def _moved(self, data: bytes, at: int) -> None:
 void XMLScanner::_moved(bytes data, Int at)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, data, at, (Int) lines);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, data, at);
 
-    Int lines = data.count(py::bytes_literal<"\012">(), 0, at);  SNK_KEEP(lines);
+    Int lines = data.count(py::bytes_literal<"\012">(), 0, at);
     if (lines != 0) {
         this->_line += lines;
         this->_column = 0;
@@ -455,7 +455,7 @@ bool XMLScanner::_find_codec(bytes raw)
         //           self._codec = "utf-8"
         bool and_1 = raw.startswith(py::bytes_literal<"<\?xml">());
                 SNK_ROOTS_IN(py::ctx(), this, raw, (str) name, (Int) item_1, (Int) end,
-                        (bytes) head, (Int) at, (Int) item_2, (Int) close);
+                        (bytes) head, (Int) at, (Int) item_2);
         if (and_1) {
             Int item_1{};
             SNK_REQUIRE(raw.item(5, item_1), 363);  SNK_KEEP(item_1);
@@ -492,7 +492,6 @@ bool XMLScanner::_find_codec(bytes raw)
                 }
                 Int close = py::small(quote) < end
                         ? head.find(head.slice(quote, quote + 1), quote + 1) : Int(-1);
-                        SNK_KEEP(close);
                 if (close > 0) {
                     name = head.slice(quote + 1, close).decode_latin1();  SNK_KEEP(name);
                     str found = _snakehead_xml::_codec_of(name);  SNK_CHECK(380);
@@ -522,8 +521,8 @@ std::pair<Int, Int> XMLScanner::_place(Int at)
     if (py::len(this->_codec) == 0 || py::len(data) == 0 && py::len(this->_raw) != 0) {
         data = this->_raw;
     }
-            SNK_ROOTS_IN(py::ctx(), this, at, data, (Int) lines, (Int) tmp_1);
-    Int lines = data.count(py::bytes_literal<"\012">(), 0, at);  SNK_KEEP(lines);
+            SNK_ROOTS_IN(py::ctx(), this, at, data, (Int) tmp_1);
+    Int lines = data.count(py::bytes_literal<"\012">(), 0, at);
     if (lines != 0) {
         // L402: return self._line + lines, _characters(data[_line_start(data, at):at])
         Int tmp_1 = this->_line + lines;  SNK_KEEP(tmp_1);
@@ -573,8 +572,7 @@ Int XMLScanner::next()
         this->kind = py::stored<Int>(this, kind);
         return kind;
     }
-            SNK_ROOTS_IN(py::ctx(), this, result, (Int) attribute_value_5, (Int) attribute_value_6,
-                    (Int) attribute_value_7);
+            SNK_ROOTS_IN(py::ctx(), this, result);
     if (py::len(this->_queue) != 0) {
         this->_queue.clear();
         this->_queued = 0;
@@ -629,9 +627,9 @@ Int XMLScanner::next()
         if (py::field_is_set(this, &XMLScanner::fields_set_, 0)) {
             SNK_REQUIRE(py::field_set_ok(this, &XMLScanner::fields_set_, 0, "_at"), 452);
             attribute_value_5 = py::get_field(this, &XMLScanner::_at, &XMLScanner::fields_set_, 0,
-                    "_at");  SNK_KEEP(attribute_value_5);
+                    "_at");
         } else {
-            attribute_value_5 = snk_h_class_XMLScannerZd_Zuat;  SNK_KEEP(attribute_value_5);
+            attribute_value_5 = snk_h_class_XMLScannerZd_Zuat;
         }
         this->_pos = py::stored<Int>(this, attribute_value_5);
         if (py::len(this->_sources) != 0) {
@@ -648,9 +646,9 @@ Int XMLScanner::next()
                 if (py::field_is_set(this, &XMLScanner::fields_set_, 0)) {
                     SNK_REQUIRE(py::field_set_ok(this, &XMLScanner::fields_set_, 0, "_at"), 457);
                     attribute_value_6 = py::get_field(this, &XMLScanner::_at,
-                            &XMLScanner::fields_set_, 0, "_at");  SNK_KEEP(attribute_value_6);
+                            &XMLScanner::fields_set_, 0, "_at");
                 } else {
-                    attribute_value_6 = snk_h_class_XMLScannerZd_Zuat;  SNK_KEEP(attribute_value_6);
+                    attribute_value_6 = snk_h_class_XMLScannerZd_Zuat;
                 }
                 XMLError* _error_3 = _error(PARTIAL_CHAR, attribute_value_6);  SNK_CHECK(457);
                 SNK_RAISE(py::with_cause(_error_3, nullptr), 457);
@@ -672,9 +670,9 @@ Int XMLScanner::next()
             if (py::field_is_set(this, &XMLScanner::fields_set_, 0)) {
                 SNK_REQUIRE(py::field_set_ok(this, &XMLScanner::fields_set_, 0, "_at"), 463);
                 attribute_value_7 = py::get_field(this, &XMLScanner::_at, &XMLScanner::fields_set_,
-                        0, "_at");  SNK_KEEP(attribute_value_7);
+                        0, "_at");
             } else {
-                attribute_value_7 = snk_h_class_XMLScannerZd_Zuat;  SNK_KEEP(attribute_value_7);
+                attribute_value_7 = snk_h_class_XMLScannerZd_Zuat;
             }
             XMLError* _error_6 = _error(code, attribute_value_7);  SNK_CHECK(463);
             SNK_RAISE(py::with_cause(_error_6, nullptr), 463);
@@ -747,7 +745,7 @@ void XMLScanner::_outside()
     Int item_1{};
     SNK_REQUIRE(data.item(pos, item_1), 497);
     Int c = item_1;
-    if (c != 60) {  SNK_ROOTS_IN(py::ctx(), this, pos, c);
+    if (c != 60) {  SNK_ROOTS_IN(py::ctx(), this, pos);
         // L499: raise self._stray(pos)
         Wrong_* _stray_1 = _stray(pos);  SNK_CHECK(499);
         SNK_RAISE(_stray_1, 499);
@@ -826,16 +824,16 @@ void XMLScanner::_content()
             SNK_RAISE(py::make<Cut_>(), 538);
         }
         c = data[pos.value() + 1];
-        if (c == 47) {  SNK_ROOTS_IN(py::ctx(), this, data, pos, c);
+        if (c == 47) {  SNK_ROOTS_IN(py::ctx(), this, data, pos);
             _end_tag();  SNK_CHECK(541);
         } else if (c == 33) {
             if (pos.value() + 2 >= size) {
                 // L544: raise _Cut
                 SNK_RAISE(py::make<Cut_>(), 544);
             }
-            if (data[pos.value() + 2] == 45) {  SNK_ROOTS_IN(py::ctx(), this, data, pos, c);
+            if (data[pos.value() + 2] == 45) {  SNK_ROOTS_IN(py::ctx(), this, data, pos);
                 _comment();  SNK_CHECK(546);
-            } else if (data[pos.value() + 2] == 91) {  SNK_ROOTS_IN(py::ctx(), this, data, pos, c);
+            } else if (data[pos.value() + 2] == 91) {  SNK_ROOTS_IN(py::ctx(), this, data, pos);
                 _keyword(py::bytes_literal<"CDATA[">(), py::small(pos.value() + 3));
                         SNK_CHECK(548);
                 this->_pos = py::small(pos.value() + 9);
@@ -845,9 +843,9 @@ void XMLScanner::_content()
                 SNK_RAISE(py::init(py::make<Wrong_>(), INVALID_TOKEN, py::small(pos.value() + 2)),
                         552);
             }
-        } else if (c == 63) {  SNK_ROOTS_IN(py::ctx(), this, data, pos, c);
+        } else if (c == 63) {  SNK_ROOTS_IN(py::ctx(), this, data, pos);
             _instruction(false);  SNK_CHECK(554);
-        } else {  SNK_ROOTS_IN(py::ctx(), this, data, pos, c);
+        } else {  SNK_ROOTS_IN(py::ctx(), this, data, pos);
             _start();  SNK_CHECK(556);
         }
         return;
@@ -936,8 +934,7 @@ void XMLScanner::_reference()
     SNK_LIB_FRAME(void);
 
     Int pos = this->_pos;
-    bytes data = this->_data;
-            SNK_ROOTS_IN(py::ctx(), this, pos, data, (Int) end, (Int) item_1, (str) name);
+    bytes data = this->_data;  SNK_ROOTS_IN(py::ctx(), this, pos, data, (Int) end, (str) name);
     Int end = _reference_end(pos);  SNK_KEEP(end); SNK_CHECK(606);
     this->_pos = py::stored<Int>(this, end + 1);
     // L608: if data[pos + 1] == 35:
@@ -945,7 +942,7 @@ void XMLScanner::_reference()
     //           self.kind = DATA
     //           return
     Int item_1{};
-    SNK_REQUIRE(data.item(pos + 1, item_1), 608);  SNK_KEEP(item_1);
+    SNK_REQUIRE(data.item(pos + 1, item_1), 608);
     if (item_1 == 35) {
         // L609: self.text = chr(self._char_of(pos, end))
         Int _char_of_1 = _char_of(pos, end);  SNK_CHECK(609);
@@ -1108,11 +1105,11 @@ void XMLScanner::_start()
     std::int64_t size = py::len(data).value();
     Int pos = this->_pos + 1;
             SNK_ROOTS_IN(py::ctx(), this, data, pos, (Int) end, (bytes) raw, (list<bytes>) names,
-                    (list<Int>) places, (Int) at, (Int) c, (Int) quote, (str) name,
+                    (list<Int>) places, (Int) at, (Int) quote, (str) name,
                     (Optional<list<Attribute_*>>) declared, (dict<str, Any>) attrs,
                     (list<str>) prefixes, (list<Optional<str>>) before, (list<str>) given,
-                    (list<str>) values, (str) key, (Attribute_*) d, (str) value,
-                    (py::shadow::ErasedWide) held, (list<str>) comp, (str) prefix, (str) item_8);
+                    (list<str>) values, (str) key, (str) value, (py::shadow::ErasedWide) held,
+                    (list<str>) comp, (str) prefix, (str) item_8);
     Int end = _name_at(pos, true);  SNK_KEEP(end); SNK_CHECK(696);
     bytes raw = data.slice(pos, end);  SNK_KEEP(raw);
     // L698: if not self._attributes and self._start_plain(data, raw, end):
@@ -1135,7 +1132,7 @@ void XMLScanner::_start()
         // L708: c = data[at]
         Int item_1{};
         SNK_REQUIRE(data.item(at, item_1), 708);
-        Int c = item_1;  SNK_KEEP(c);
+        Int c = item_1;
         if (c == 62) {
             end = py::small(at.value() + 1);  SNK_KEEP(end);
             break;
@@ -1198,7 +1195,7 @@ void XMLScanner::_start()
         // L742: c = data[end]
         Int item_4{};
         SNK_REQUIRE(data.item(end, item_4), 742);
-        c = item_4;  SNK_KEEP(c);
+        c = item_4;
         if (c != 32 && c != 10 && c != 9 && c != 47 && c != 62) {
             // L744: raise _Wrong(INVALID_TOKEN, end)
             SNK_RAISE(py::init(py::make<Wrong_>(), INVALID_TOKEN, end), 744);
@@ -1253,7 +1250,7 @@ void XMLScanner::_start()
                 {
                     auto&& held = *declared;  SNK_KEEP(held);
                     for (Attribute_* d_item_1 : held) {
-                        d = d_item_1;  SNK_KEEP(d);
+                        d = d_item_1;
                         if (d->name == key && d->tokens) {
                             // L764: value = " ".join([x for x in value.split(" ") if x])
                             list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
@@ -1286,7 +1283,6 @@ void XMLScanner::_start()
                 }
             }
         }
-                SNK_DROP(d);
         bool plain = true;
         // L773: for i in range(len(given)):
         //           key = given[i]
@@ -1685,9 +1681,7 @@ void XMLScanner::_end_tag()
     std::int64_t size = py::len(data).value();
     Int depth = py::len(this->_sources) != 0 ? this->_sources[-1]->depth : Int(0);
     Element_* element = nullptr;
-    Int end;
-            SNK_ROOTS_IN(py::ctx(), this, data, pos, depth, (Element_*) element, end, (Int) item_2,
-                    (Int) at);
+    Int end;  SNK_ROOTS_IN(py::ctx(), this, data, pos, depth, (Element_*) element, end, (Int) at);
     if (py::len(this->_open) > depth) {
         // L889: element = self._open[-1]
         Element_* item_1 = nullptr;
@@ -1699,7 +1693,7 @@ void XMLScanner::_end_tag()
         //           return
         if (end < py::small(size)) {
             Int item_2{};
-            SNK_REQUIRE(data.item(end, item_2), 891);  SNK_KEEP(item_2);
+            SNK_REQUIRE(data.item(end, item_2), 891);
             if (item_2 == 62 && data.startswith(element->raw, pos)) {
                 _close(element, py::small(end.value() + 1));  SNK_CHECK(892);
                 return;
@@ -1796,16 +1790,16 @@ Int XMLScanner::_name_at(Int pos, bool qualified)
     list<Int> classes = _snakehead_xml::CLASS_;
     Int at = pos;
     bool first = true;
-    bool colon = false;  SNK_ROOTS_IN(py::ctx(), this, data, classes, at, (Int) c, (Int) k);
+    bool colon = false;  SNK_ROOTS_IN(py::ctx(), this, data, classes, at);
     while (at < py::small(size)) {
         // L943: c = data[at]
         Int item_1{};
         SNK_REQUIRE(data.item(at, item_1), 943);
-        Int c = item_1;  SNK_KEEP(c);
+        Int c = item_1;
         // L944: k = classes[c]
         Int item_2{};
         SNK_REQUIRE(classes.item(c, item_2), 944);
-        Int k = item_2;  SNK_KEEP(k);
+        Int k = item_2;
         if (k == 0) {
             break;
         }
@@ -1915,8 +1909,7 @@ Int XMLScanner::_value_end(Int pos, Int quote)
 str XMLScanner::_value(bytes data, Int pos, Int end)
 {
     SNK_LIB_FRAME(str);
-    SNK_ROOTS_IN(py::ctx(), this, data, pos, end, (bytes) raw, (list<str>) out_,
-            (Int) attribute_value_5);
+    SNK_ROOTS_IN(py::ctx(), this, data, pos, end, (bytes) raw, (list<str>) out_);
 
     if (data.find(py::bytes_literal<"&">(), pos, end) < 0) {
         bytes raw = data.slice(pos, end);  SNK_KEEP(raw);
@@ -1936,9 +1929,9 @@ str XMLScanner::_value(bytes data, Int pos, Int end)
     if (py::field_is_set(this, &XMLScanner::fields_set_, 0)) {
         SNK_REQUIRE(py::field_set_ok(this, &XMLScanner::fields_set_, 0, "_at"), 1004);
         attribute_value_5 = py::get_field(this, &XMLScanner::_at, &XMLScanner::fields_set_, 0,
-                "_at");  SNK_KEEP(attribute_value_5);
+                "_at");
     } else {
-        attribute_value_5 = snk_h_class_XMLScannerZd_Zuat;  SNK_KEEP(attribute_value_5);
+        attribute_value_5 = snk_h_class_XMLScannerZd_Zuat;
     }
     _put_value(data, pos, end, out_, attribute_value_5, false);
             SNK_DROP(data, end, pos); SNK_CHECK(1004);
@@ -1950,8 +1943,8 @@ str XMLScanner::_value(bytes data, Int pos, Int end)
 void XMLScanner::_put_value(bytes data, Int pos, Int end, list<str> out_, Int place, bool nested)
 {
     SNK_LIB_DEF_RECURSIVE(void);
-    SNK_ROOTS(this, data, pos, end, out_, place, (Int) at, (str) tmp_1, (Int) stop, (Int) item_1,
-            (bytes) saved, (Int) n, (Entity_*) entity);
+    SNK_ROOTS(this, data, pos, end, out_, place, (Int) at, (str) tmp_1, (Int) stop, (bytes) saved,
+            (Int) n, (Entity_*) entity);
 
     while (pos < end) {  SNK_GC_POLL(1008);
         Int at = data.find(py::bytes_literal<"&">(), pos, end);  SNK_KEEP(at);
@@ -2002,7 +1995,7 @@ void XMLScanner::_put_value(bytes data, Int pos, Int end, list<str> out_, Int pl
         //                    self._put_value(entity.text, 0, len(entity.text), out, place, True)
         //                    entity.open = False
         Int item_1{};
-        SNK_REQUIRE(data.item(at + 1, item_1), 1017);  SNK_KEEP(item_1);
+        SNK_REQUIRE(data.item(at + 1, item_1), 1017);
         if (item_1 == 35) {
             bytes saved = this->_data;  SNK_KEEP(saved);
             this->_data = py::stored<bytes>(this, data);
@@ -2065,14 +2058,14 @@ void XMLScanner::_check_references(bytes text, Int place)
 
     bytes saved = this->_data;
     this->_data = py::stored<bytes>(this, text);
-            SNK_ROOTS_IN(py::ctx(), this, text, place, saved, (Int) at, (bytes) snk_u);
+            SNK_ROOTS_IN(py::ctx(), this, text, place, saved, (bytes) snk_u);
     SNK_TRY {
-        Int at = text.find(py::bytes_literal<"&">());  SNK_KEEP(at);
+        Int at = text.find(py::bytes_literal<"&">());
         while (at >= 0) {
             // L1057: at = text.find(b"&", self._reference_end(at))
             bytes snk_u = py::bytes_literal<"&">();  SNK_KEEP(snk_u);
             Int _reference_end_1 = _reference_end(at);  SNK_CHECK(1057);
-            at = text.find(snk_u, _reference_end_1);  SNK_KEEP(at); SNK_DROP(snk_u);
+            at = text.find(snk_u, _reference_end_1);  SNK_DROP(snk_u);
         }
     } SNK_EXCEPT_OF(Exception, (Wrong_, Cut_)) {
         // L1059: raise _Wrong(INVALID_TOKEN, place) from None
@@ -2164,7 +2157,7 @@ Wrong_* XMLScanner::_stray(Int pos)
         }
         return py::init(py::make<Wrong_>(), py::small(code), pos);
     }
-            SNK_ROOTS_IN(py::ctx(), this, pos, data, item_1, c, (Int) at, (Int) first, (Int) k);
+            SNK_ROOTS_IN(py::ctx(), this, pos, data, item_1, c, (Int) at, (Int) first);
     // L1090: if c in b"[](),|>":
     //            return _Wrong(code, pos)
     bool tmp_2 = py::bytes_literal<"[](),|>">().contains(c);  SNK_CHECK(1090);
@@ -2200,7 +2193,7 @@ Wrong_* XMLScanner::_stray(Int pos)
         // L1104: k = _CLASS[c]
         Int item_3{};
         SNK_REQUIRE(_snakehead_xml::CLASS_.item(c, item_3), 1104);
-        Int k = item_3;  SNK_KEEP(k);
+        Int k = item_3;
         if (k == 3) {
             std::int64_t n = (c >= 240 ? Int(4) : c >= 224 ? Int(3) : Int(2)).value();
             // L1107: if c == 0xFF or at + n > size or not _continues_name(ord(data[at:at +
@@ -2336,7 +2329,7 @@ void XMLScanner::_instruction(bool first)
     Int pos = this->_pos + 2;
     std::int64_t size = py::len(data).value();
             SNK_ROOTS_IN(py::ctx(), this, data, pos, (Int) after, (str) target, (Int) end,
-                    (Int) start, (Int) item_1);
+                    (Int) start);
     Int after = _name_at(pos, false);  SNK_KEEP(after); SNK_CHECK(1161);
     str target = _decoded(data.slice(pos, after));  SNK_KEEP(target); SNK_CHECK(1162);
     if (target.lower() == "xml" && target != "xml") {
@@ -2361,7 +2354,7 @@ void XMLScanner::_instruction(bool first)
     //                raise _Cut
     //            self._valid(start, end)
     Int item_1{};
-    SNK_REQUIRE(data.item(after, item_1), 1165);  SNK_KEEP(item_1);
+    SNK_REQUIRE(data.item(after, item_1), 1165);
     if (item_1 == 63) {
         if (after.value() + 1 >= size) {
             // L1167: raise _Cut
@@ -2618,7 +2611,7 @@ void XMLScanner::_document_type()
     }
     this->_declaring = true;
     Int begin = _gap(at);  SNK_CHECK(1258);
-            SNK_ROOTS_IN(py::ctx(), this, data, at, begin, (str) name, (Int) item_3, (Int) item_4);
+            SNK_ROOTS_IN(py::ctx(), this, data, at, begin, (str) name);
     at = _name_at(begin, false);  SNK_KEEP(at); SNK_CHECK(1259);
     str name = data.slice(begin, at).decode_utf8();  SNK_KEEP(name); SNK_CHECK(1260);
     at = _space(at);  SNK_KEEP(at); SNK_CHECK(1261);
@@ -2636,7 +2629,7 @@ void XMLScanner::_document_type()
     //            if at >= size:
     //                raise _Cut
     Int item_3{};
-    SNK_REQUIRE(data.item(at, item_3), 1267);  SNK_KEEP(item_3);
+    SNK_REQUIRE(data.item(at, item_3), 1267);
     if (item_3 != 91 && data[at] != 62) {
         // L1268: public, system, at = self._external_id(at, False)
         std::tuple<Optional<str>, str, Int> values_1 = _external_id(at, false);  SNK_CHECK(1268);
@@ -2655,7 +2648,7 @@ void XMLScanner::_document_type()
     //        elif data[at] != 62:
     //            raise self._stray(at)
     Int item_4{};
-    SNK_REQUIRE(data.item(at, item_4), 1273);  SNK_KEEP(item_4);
+    SNK_REQUIRE(data.item(at, item_4), 1273);
     if (item_4 == 91) {
         this->_subset = true;
     } else if (data[at] != 62) {
@@ -2730,9 +2723,9 @@ std::tuple<Optional<str>, str, Int> XMLScanner::_external_id(Int pos, bool notat
     SNK_LIB_FRAME(std::tuple<Optional<str>, str, Int>);
 
     bytes data = this->_data;
-            SNK_ROOTS_IN(py::ctx(), this, pos, data, (Int) at, (Optional<str>) public_, (Int) end,
+            SNK_ROOTS_IN(py::ctx(), this, pos, data, (Optional<str>) public_, (Int) end,
                     (py::RangeLoop<true>) i_range_1, (Int) i, (Int) c, (str) tmp_2);
-    Int at = _name_at(pos, false);  SNK_KEEP(at); SNK_CHECK(1312);
+    Int at = _name_at(pos, false);  SNK_CHECK(1312);
     bytes word = data.slice(pos, at);
     Optional<str> public_ = Optional<str>{py::nothing};  SNK_KEEP(public_);
     Int end;  SNK_KEEP(end);
@@ -2775,7 +2768,7 @@ std::tuple<Optional<str>, str, Int> XMLScanner::_external_id(Int pos, bool notat
         str tmp_2 = data.slice(pos + 1, end).decode_utf8();  SNK_KEEP(tmp_2); SNK_CHECK(1322);
         public_ = Optional<str>{py::some, str(" ").join(tmp_2.split())};
                 SNK_KEEP(public_); SNK_DROP(tmp_2);
-        at = end + 1;  SNK_KEEP(at);
+        at = end + 1;
         if (notation) {
             Int after = _space(at);  SNK_CHECK(1325);
             if (after >= py::len(data)) {
@@ -2829,7 +2822,7 @@ void XMLScanner::_declaration()
         //            raise self._stray(at)
         Int item_2{};
         SNK_REQUIRE(data.item(at, item_2), 1350);
-        if (item_2 != 62) {  SNK_ROOTS_IN(py::ctx(), this, pos, c, at);
+        if (item_2 != 62) {  SNK_ROOTS_IN(py::ctx(), this, pos, at);
             // L1351: raise self._stray(at)
             Wrong_* _stray_1 = _stray(at);  SNK_CHECK(1351);
             SNK_RAISE(_stray_1, 1351);
@@ -2838,7 +2831,7 @@ void XMLScanner::_declaration()
         this->_pos = py::small(at.value() + 1);
         return;
     }
-    if (c == 37) {  SNK_ROOTS_IN(py::ctx(), this, data, pos, c, at);
+    if (c == 37) {  SNK_ROOTS_IN(py::ctx(), this, data, pos, at);
         Int end = _name_at(py::small(pos.value() + 1), false);  SNK_CHECK(1356);
         // L1357: if data[end] != 59:
         //            raise _Wrong(INVALID_TOKEN, end)
@@ -2852,7 +2845,7 @@ void XMLScanner::_declaration()
         this->_pos = py::small(end.value() + 1);
         return;
     }
-    if (c != 60) {  SNK_ROOTS_IN(py::ctx(), this, pos, c, at);
+    if (c != 60) {  SNK_ROOTS_IN(py::ctx(), this, pos, at);
         // L1363: raise self._stray(pos)
         Wrong_* _stray_2 = _stray(pos);  SNK_CHECK(1363);
         SNK_RAISE(_stray_2, 1363);
@@ -2861,7 +2854,7 @@ void XMLScanner::_declaration()
         // L1365: raise _Cut
         SNK_RAISE(py::make<Cut_>(), 1365);
     }
-    if (data[pos.value() + 1] == 63) {  SNK_ROOTS_IN(py::ctx(), this, pos, c, at);
+    if (data[pos.value() + 1] == 63) {  SNK_ROOTS_IN(py::ctx(), this, at);
         _instruction(false);  SNK_CHECK(1367);
         return;
     }
@@ -2877,7 +2870,7 @@ void XMLScanner::_declaration()
                 data[pos.value() + 1].value()).low_bits() & 1ULL) != 0 ? pos
                 : py::small(pos.value() + 1)), 1370);
     }
-    if (data[pos.value() + 2] == 45) {  SNK_ROOTS_IN(py::ctx(), this, pos, c, at);
+    if (data[pos.value() + 2] == 45) {  SNK_ROOTS_IN(py::ctx(), this, at);
         _comment();  SNK_CHECK(1372);
         return;
     }
@@ -2940,7 +2933,7 @@ Int XMLScanner::_entity(Int at)
         pos = _gap(py::small(pos.value() + 1));  SNK_CHECK(1399);
     }
             SNK_ROOTS_IN(py::ctx(), this, (decltype(at)) at, data, pos, (str) name, (bytes) text,
-                    (Int) item_2, (Int) end, (Int) after, (Int) item_3);
+                    (Int) end, (Int) after);
     at = _name_at(pos, false);  SNK_KEEP(at); SNK_CHECK(1400);
     str name = data.slice(pos, at).decode_utf8();  SNK_KEEP(name); SNK_CHECK(1401);
     pos = _gap(at);  SNK_KEEP(pos); SNK_CHECK(1402);
@@ -2962,7 +2955,7 @@ Int XMLScanner::_entity(Int at)
     //                    raise _Wrong(SYNTAX, after)
     //                at = self._name_at(self._gap(stop))
     Int item_2{};
-    SNK_REQUIRE(data.item(pos, item_2), 1405);  SNK_KEEP(item_2);
+    SNK_REQUIRE(data.item(pos, item_2), 1405);
     if (item_2 == 34 || data[pos] == 39) {
         Int end = _literal(pos);  SNK_KEEP(end); SNK_CHECK(1406);
         text = _entity_text(py::small(pos.value() + 1), end);  SNK_KEEP(text); SNK_CHECK(1407);
@@ -2985,7 +2978,7 @@ Int XMLScanner::_entity(Int at)
         //                raise _Wrong(SYNTAX, after)
         //            at = self._name_at(self._gap(stop))
         Int item_3{};
-        SNK_REQUIRE(data.item(after, item_3), 1415);  SNK_KEEP(item_3);
+        SNK_REQUIRE(data.item(after, item_3), 1415);
         if (item_3 != 62 && !parameter) {
             Int stop = _name_at(after, false);  SNK_CHECK(1416);
             if (data.slice(after, stop) != py::bytes_literal<"NDATA">()) {
@@ -3013,8 +3006,7 @@ bytes XMLScanner::_entity_text(Int pos, Int end)
     SNK_LIB_FRAME(bytes);
 
     bytes data = this->_data;
-            SNK_ROOTS_IN(py::ctx(), this, pos, end, data, (Int) at, (list<bytes>) out_, (Int) stop,
-                    (Int) item_1);
+            SNK_ROOTS_IN(py::ctx(), this, pos, end, data, (Int) at, (list<bytes>) out_, (Int) stop);
     Int percent = data.find(py::bytes_literal<"%">(), pos, end);
     if (percent >= 0) {
         // L1430: raise _Wrong(ILLEGAL_PARAMETER_ENTITY, percent)
@@ -3031,7 +3023,7 @@ bytes XMLScanner::_entity_text(Int pos, Int end)
         // L1438: out.append(chr(self._char_of(at, stop)).encode("utf-8") if data[at + 1] == 35 else
         //         data[at:stop + 1])
         Int item_1{};
-        SNK_REQUIRE(data.item(at + 1, item_1), 1438);  SNK_KEEP(item_1);
+        SNK_REQUIRE(data.item(at + 1, item_1), 1438);
         bytes value_1;
         if (item_1 == 35) {
             Int _char_of_1 = _char_of(at, stop);  SNK_CHECK(1438);
@@ -3080,8 +3072,8 @@ Int XMLScanner::_attlist(Int at)
     std::int64_t size = py::len(data).value();
     Int pos = _gap(at);  SNK_CHECK(1455);
             SNK_ROOTS_IN(py::ctx(), this, (decltype(at)) at, data, pos, (str) element,
-                    (list<Attribute_*>) found, (str) name, (Int) item_2, (Optional<str>) default_,
-                    (Int) item_3, (Int) end, (list<str>) comp);
+                    (list<Attribute_*>) found, (str) name, (Optional<str>) default_, (Int) end,
+                    (list<str>) comp);
     at = _name_at(pos, false);  SNK_KEEP(at); SNK_CHECK(1456);
     str element = data.slice(pos, at).decode_utf8();  SNK_KEEP(element); SNK_CHECK(1457);
     list<Attribute_*> found = list<Attribute_*>::to_fill();  SNK_KEEP(found);
@@ -3119,7 +3111,7 @@ Int XMLScanner::_attlist(Int at)
         //         b"ENTITIES", b"NMTOKEN", b"NMTOKENS"):
         //                raise _Wrong(SYNTAX, pos)
         Int item_2{};
-        SNK_REQUIRE(data.item(pos, item_2), 1471);  SNK_KEEP(item_2);
+        SNK_REQUIRE(data.item(pos, item_2), 1471);
         if (item_2 == 40) {
             at = _group(pos);  SNK_KEEP(at); SNK_CHECK(1472);
         } else {
@@ -3152,7 +3144,7 @@ Int XMLScanner::_attlist(Int at)
         //            else:
         //                pos = -1
         Int item_3{};
-        SNK_REQUIRE(data.item(pos, item_3), 1483);  SNK_KEEP(item_3);
+        SNK_REQUIRE(data.item(pos, item_3), 1483);
         if (item_3 == 35) {
             at = _name_at(py::small(pos.value() + 1), false);  SNK_KEEP(at); SNK_CHECK(1484);
             word = data.slice(pos.value() + 1, at);
@@ -3447,7 +3439,7 @@ bytes encoded(str text, str encoding)
 
     bytes result = {};
             SNK_ROOTS_IN(py::ctx(), text, encoding, result, (str) low, (bytearray) units,
-                    (list<str>) comp, (py::shadow::ErasedWide) held_2, (Int) tmp_3);
+                    (list<str>) comp, (py::shadow::ErasedWide) held_2);
     str low = encoding.lower().replace("_", "-");  SNK_KEEP(low);
     if (low == "utf-16" || low == "utf-16le" || low == "utf-16-le" || low == "utf-16be" ||
             low == "utf-16-be") {
@@ -3488,7 +3480,7 @@ bytes encoded(str text, str encoding)
         {
             auto&& held_2 = text.each_char();  SNK_KEEP(held_2);
             for (str c_2 : held_2) {
-                Int tmp_3 = py::ord(c_2);  SNK_KEEP(tmp_3); SNK_CHECK(1585);
+                Int tmp_3 = py::ord(c_2);  SNK_CHECK(1585);
                 str value_1;
                 if (tmp_3 < py::small(top)) {
                     value_1 = c_2;
@@ -3516,7 +3508,7 @@ bytes _from_utf16(bytes raw, bool little)
     SNK_LIB_FRAME(bytes);
 
     list<str> out_ = list<str>::to_fill();
-    std::int64_t i = 0;  SNK_ROOTS_IN(py::ctx(), raw, out_);
+    std::int64_t i = 0;  SNK_ROOTS_IN(py::ctx(), out_);
     while (py::small(i + 1) < py::len(raw)) {
         std::int64_t c = little
                 ? raw.unchecked(i).value() | py::lshift64(raw.unchecked(i + 1).value(), 8)
@@ -3541,7 +3533,6 @@ bytes _from_utf16(bytes raw, bool little)
         str tmp_2 = py::chr(c);  SNK_CHECK(1603);
         out_.append(tmp_2);
     }
-            SNK_DROP(raw);
     // L1604: return "".join(out).encode("utf-8")
     bytes tmp_3 = py::encode_utf8(str("").join(out_));  SNK_CHECK(1604);
     return tmp_3;

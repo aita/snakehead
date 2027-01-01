@@ -10,6 +10,7 @@
 // generic class, a frozen generic dataclass. The last call pops an empty stack (IndexError).
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -129,7 +130,7 @@ struct Stack : Object {
     SNK_SMALL T pop();
 
     // L41: def size(self) -> int:
-    SNK_SMALL Int size();
+    SNK_SMALL std::int64_t size();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -159,9 +160,9 @@ template <class T> SNK_SMALL T Stack<T>::pop()
 }
 
 // L41: def size(self) -> int:
-template <class T> SNK_SMALL Int Stack<T>::size()
+template <class T> SNK_SMALL std::int64_t Stack<T>::size()
 {
-    return py::len(this->items);
+    return py::len(this->items).value();
 }
 
 template <class T> void Stack<T>::trace_fields(py::Tracer& t) const
@@ -357,9 +358,9 @@ template <class T> SNK_SMALL T unbox(Box<T>* b)
 // L61: def fill[T](s: Stack[T], xs: list[T]) -> Stack[T]:
 template <class T> Stack<T>* fill(Stack<T>* s, list<T> xs)
 {
-    SNK_DEF("fill", 61, Stack<T>*);  SNK_ROOTS(s, xs, (T) x);
+    SNK_DEF("fill", 61, Stack<T>*);  SNK_ROOTS(s, xs);
 
-    for (T x : xs) {  SNK_KEEP(x); SNK_GC_POLL(62);
+    for (T x : xs) {  SNK_GC_WITH(x); SNK_POLL(62);
         s->push(x);
     }
     return s;

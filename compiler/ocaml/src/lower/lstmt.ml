@@ -302,10 +302,11 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
        __init__ is made in two phases) *)
     let arr = Array.of_list xs in
     let copies = Semantic.Levels.callee_level (Method bm) = Heap in   (* (Lexpr.may_store) *)
-    let pre, cs = seq ~copies fx sx (List.map (fun i -> (arr.(i), "", false)) order) in
-    let by_param = Array.make (Array.length arr) (C.Id "") in
+    let pre, cs = seq_k ~copies fx sx (List.map (fun i -> (arr.(i), "", false)) order) in
+    let by_param = Array.make (Array.length arr) (C.Id "", KNone) in
     List.iteri (fun k i -> by_param.(i) <- List.nth cs k) order;
-    let call = C.Call (C.Id (cls_cpp (match fx.self_cls with Some c -> as_seen_from c bm.mcls | None -> bm.mcls) ^ "::init_"), Array.to_list by_param) in
+    let given = given_args fx (List.map (fun p -> Some (Semantic.Field_ranges.meth_param bm p)) bm.msig.params) (List.combine xs (Array.to_list by_param)) in
+    let call = C.Call (C.Id (cls_cpp (match fx.self_cls with Some c -> as_seen_from c bm.mcls | None -> bm.mcls) ^ "::init_"), List.map fst given) in
     (* the order root's __init__: the fields of the classes above it come first in the object's
        order of first assignments, in the order their __init__s assign them (Semantic.Unset) *)
     let above = match fx.self_cls with
@@ -412,6 +413,9 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     let pre, xs = seq_k fx sx [ (x, "", false); (obj, "", false) ] in
     let machine = Semantic.Field_ranges.range c f in
     let cx, co = (match (machine, List.nth xs 0) with
+        | Some _, (cx, k) when Semantic.Field_ranges.is_counter c f && Semantic.Field_ranges.step_of x <> None
+                               && Semantic.Field_ranges.needs_test (Semantic.Ranges.of_expr (Lazy.force fx.place.ranges) x) ->
+          counted_value (c.cname ^ "." ^ f.fname) cx k
         | Some r, (cx, k) -> proven ~line:s.sloc.line r (to64 cx k) (as_int_k cx k)
         | None, x' -> fst (int_value fx.place x x')), fst (List.nth xs 1) in
     let references = machine = None && holds_references f.fty in
@@ -431,7 +435,16 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     let holder = match field_holder obj co target with
       | C.Un ("&", _) -> None
       | h -> if references && rereadable h then Some h else None in
-    split pre [ C.s (if own && references then stores_own f.fty target cx else if own then C.ExprS (C.Bin ("=", target, cx)) else stores ?holder ~refs:references target cx) ]
+    let stored_after = match cx with
+      (* (in optimised builds: the value is in no register over the call that shades it) *)
+      | C.Call (C.Id fn, [ h; v ]) when !Semantic.Direct_fns.on && not (own || !Syntax.Threads.on || Syntax.Threads.atomic_fields () || Syntax.Threads.marked_stores ())
+                                        && base_ty f.fty <> TInt && String.starts_with ~prefix:"snakehead::stored<" fn && (match target with C.Arrow _ -> true | _ -> false) ->
+        let types = String.sub fn 18 (String.length fn - 18) in
+        Some (C.ExprS (C.Call (C.Id ("snakehead::quick_store<" ^ types), [ h; target; v ])))
+      | _ -> None in
+    split pre [ C.s (match stored_after with
+        | Some store -> store
+        | None -> if own && references then stores_own f.fty target cx else if own then C.ExprS (C.Bin ("=", target, cx)) else stores ?holder ~refs:references target cx) ]
   | SetIndex (l, i, x) ->
     let pre, xks = seq_k fx sx [ (x, "", false); (l, "", false); (i, "", false) ] in
     let xs = List.map fst xks and ki = snd (List.nth xks 2) in
@@ -1386,6 +1399,9 @@ and lreturn fx sx (s : stmt) (x : expr option) split =
     | Some x ->
       let pre, init =
         match x.e with
+        | _ when fx.machine_ret <> None ->
+          let pre, c, k = lexpr_k fx sx x in
+          (pre, machine_arg fx (Option.get fx.machine_ret) (x, (c, k)))
         | Call (Ctor (c, _), _, _) when c.value -> (
           let pre, i = lvalue_init fx sx x ~decl:true in
           match i with C.Brace xs -> (pre, C.Braced (None, xs)) | C.Eq e -> (pre, e) | C.NoInit -> (pre, C.Id ""))
@@ -1409,6 +1425,7 @@ and lreturn fx sx (s : stmt) (x : expr option) split =
     (* inside a guard's lambda: keep the value, leave the lambda *)
     let pre, value = match x with
       | None -> ([], None)
+      | Some x when fx.machine_ret <> None -> let p, c, k = lexpr_k fx sx x in (p, Some (machine_arg fx (Option.get fx.machine_ret) (x, (c, k))))
       | Some x -> let p, e = lexpr_int fx sx x in (p, Some e)
     in
     let set_result = match value with

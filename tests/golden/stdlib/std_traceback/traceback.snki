@@ -6,6 +6,8 @@ def _tb_filename(tb: TracebackType) -> str: may allocate
 def _tb_source(tb: TracebackType) -> str: may allocate
 def _type_name(exc: BaseException) -> str: may allocate
 def _safe_str(exc: BaseException) -> str: may allocate
+def _group_size(exc: BaseException) -> int: may allocate
+def _group_item(exc: BaseException, i: int) -> BaseException: noalloc; escapes exc
 class FrameSummary: heap
   field filename: str
   field lineno: int | None
@@ -22,8 +24,24 @@ def format_tb(tb: TracebackType | None, limit: int | None) -> list[str]: may rai
 def format_list(extracted_list: list[FrameSummary]) -> list[str]: may raise ValueError; may allocate
 def format_exception_only(exc: BaseException | None) -> list[str]: may raise ValueError; may allocate
 def _exception_only(exc: BaseException | None) -> list[str]: may raise ValueError; may allocate
-def _seen_in(exc: BaseException, seen: list[BaseException]) -> bool: noalloc
-def format_exception(exc: BaseException | None, limit: int | None, chain: bool) -> list[str]: may raise ValueError; may allocate; escapes exc, limit
-def format_exc(limit: int | None, chain: bool) -> str: may raise ValueError; may allocate; escapes limit
+class _Shown: heap
+  field exc: BaseException
+  field cause: _Shown | None
+  field context: _Shown | None
+  field below: list[_Shown]
+  def __init__(exc: BaseException) -> None: may allocate; escapes exc
+def _shown(exc: BaseException) -> _Shown: may raise TypeError; may allocate; escapes exc
+class _Text: heap
+  field limit: int | None
+  field chain: bool
+  field out: list[str]
+  field depth: int
+  field need_close: bool
+  def __init__(limit: int | None, chain: bool) -> None: may allocate; escapes limit, chain
+  def emit(texts: list[str], margin: str) -> None: may raise MemoryError, OverflowError; may allocate; escapes texts
+  def group(s: _Shown, frames: list[str]) -> None: may raise MemoryError, OverflowError, ValueError, IndexError, TypeError, KeyboardInterrupt, RecursionError; may allocate; escapes frames
+  def exception(top: _Shown) -> None: may raise TypeError, KeyboardInterrupt, ValueError, MemoryError, OverflowError, IndexError, RecursionError; may allocate; escapes top
+def format_exception(exc: BaseException | None, limit: int | None, chain: bool) -> list[str]: may raise TypeError, KeyboardInterrupt, ValueError, MemoryError, OverflowError, IndexError, RecursionError; may allocate; escapes exc, limit, chain
+def format_exc(limit: int | None, chain: bool) -> str: may raise TypeError, KeyboardInterrupt, ValueError, MemoryError, OverflowError, IndexError, RecursionError; may allocate; escapes limit, chain
 def $init() -> None: noalloc
-cpp-interface 6bab2e36b7715a0863a5906c2c459425
+cpp-interface 68bdd773d05ad4fb3292cd6e2ccea76f

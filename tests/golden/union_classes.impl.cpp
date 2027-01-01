@@ -164,9 +164,9 @@ bool Row::eq_(const Row* other) const
 }
 
 // L52: def __init__(self, n: int) -> None:
-SNK_SMALL void Token::init_(Int n)
+SNK_SMALL void Token::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L56: def eq(a: Expr, b: Expr | None) -> bool:

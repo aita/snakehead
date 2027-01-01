@@ -62,7 +62,6 @@ struct Token : Object {
     Any kind{};
     Any val{};
     Any pos{};
-    Any dyn_attrs_{};
 
     // L5: def __init__(self, kind, val, pos):
     SNK_SMALL void init_(Any kind, Any val, Any pos);
@@ -78,7 +77,6 @@ struct Lexer : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str s{};
-    Any dyn_attrs_{};
 
     SNK_SMALL void init_(str s);
 
@@ -93,7 +91,6 @@ struct Parser : Object {
     static const py::Descriptor descriptor;
     py::member<::snk::collections::deque<Token*>> toks{};
     Any env{};
-    Any dyn_attrs_{};
 
     SNK_SMALL void init_(str s);
 

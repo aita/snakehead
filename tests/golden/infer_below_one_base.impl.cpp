@@ -9,6 +9,7 @@
 //         base.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -25,9 +26,9 @@ using py::Int, py::Optional, py::dict, py::list, py::str;
 constexpr const char* snk_file_ = "infer_below_one_base.py";
 
 // L6: def __init__(self, n):
-SNK_SMALL void Shape::init_(Int n)
+SNK_SMALL void Shape::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L9: def area(self):
@@ -39,13 +40,13 @@ Int Shape::area()
 // L14: def area(self):
 SNK_SMALL Int Circle::area()
 {
-    return this->n * 3;
+    return py::small(this->n * 3);
 }
 
 // L19: def area(self):
 SNK_SMALL Int Square::area()
 {
-    return this->n * this->n;
+    return py::small(this->n * this->n);
 }
 
 // L47: def go(self):
@@ -84,7 +85,7 @@ SNK_SMALL void Scene::name(str k, A* x)
 }
 
 // L27: def pick(c, n):
-SNK_SMALL Int pick(bool c, Int n)
+SNK_SMALL Int pick(bool c, std::int64_t n)
 {
     SNK_DEF("pick", 27, Int);
 
@@ -104,7 +105,7 @@ SNK_SMALL Square* ret(bool c)
 }
 
 // L60: def mixed(n):
-Int mixed(Int n)
+Int mixed(std::int64_t n)
 {
     SNK_DEF("mixed", 60, Int);
 
@@ -153,15 +154,14 @@ void snk_h_top()
     Int pick_1 = infer_below_one_base::pick(true, 2);  SNK_CHECK(38);
     Int pick_2 = infer_below_one_base::pick(false, 5);  SNK_CHECK(38);
             SNK_ROOTS(pick_1, pick_2, (Int) snk_u, (Square*) ret_2, (py::shadow::ErasedWide) held,
-                    (std::pair<str, Shape*>) item39_4, (Int) mixed_1, (Int) snk_u_1,
-                    (list<Int>) comp, (Int) snk_u_2, (Int) snk_u_3);
+                    (Int) mixed_1, (Int) snk_u_1, (list<Int>) comp, (Int) snk_u_2, (Int) snk_u_3);
     Square* ret_1 = infer_below_one_base::ret(true);  SNK_CHECK(38);
     Int snk_u = ret_1->area();  SNK_KEEP(snk_u);
     Square* ret_2 = infer_below_one_base::ret(false);  SNK_KEEP(ret_2); SNK_CHECK(38);
     py::print(pick_1, pick_2, snk_u, ret_2->area());  SNK_DROP(ret_2); SNK_CHECK_GC(38);
     {
         auto&& held = infer_below_one_base::table.items();  SNK_KEEP(held); SNK_GC();
-        for (std::pair<str, Shape*> item39_4 : held) {  SNK_KEEP(item39_4); SNK_GC_POLL(39);
+        for (std::pair<str, Shape*> item39_4 : held) {  SNK_GC_WITH(item39_4); SNK_POLL(39);
             // L39: for k, v in table.items():
             std::pair<str, Shape*> values_1 = item39_4;
             infer_below_one_base::k = py::stored_global<str>(values_1.first);

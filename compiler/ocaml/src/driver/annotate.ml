@@ -141,9 +141,9 @@ let rewrite (r : I.result) (u : I.unit_in) : string * string =
            end
          | _ -> ());
         List.iter (fun ((l : A.loc), h) -> match find m.body l with Some s -> write_assign s h | None -> ()) fm.locals
-      | _ -> ()) r.fns;
+      | _ -> ()) (I.shown r);
   List.iter (fun (v : I.var_fill) ->
-      if v.vu.py = u.py then match find m.body v.vloc with Some s -> write_assign s v.vhint | None -> ()) r.vars;
+      if v.vu.py = u.py then match find m.body v.vloc with Some s -> write_assign s v.vhint | None -> ()) (I.shown_vars r);
   (* the text insertions (inside lines no line edit replaces), last first *)
   let text' = List.fold_left (fun t (at, s) -> String.sub t 0 at ^ s ^ String.sub t at (String.length t - at)) text
       (List.sort (fun (a, _) (b, _) -> compare b a) !inserts) in
@@ -182,7 +182,7 @@ let run ?project ?dynamic ?(prepare = fun _ _ -> ()) ~check ~diff (files : strin
   let changed = ref 0 in
   List.iter (fun file ->
       let project = Semantic.Project.load ?project file in
-      let project = match dynamic with Some d -> { project with dynamic = d } | None -> project in
+      let project = match dynamic with Some d -> { project with dialects = Semantic.Project.with_dialect Syntax.Dialect.Python d project.dialects } | None -> project in
       prepare project file;
       ignore (Semantic.Front.load_program ~project file);
       match !I.last with

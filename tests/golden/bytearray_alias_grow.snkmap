@@ -21,8 +21,8 @@ f 30 50 8 grow
 73 24 print(ba)
 74 25 BUFFER.extend(b"zz")
 76 26 print(grow(BUFFER), len(BUFFER), BUFFER)
-f 54 80 17 main
-83 5 BUFFER = bytearray(2)
-f 84 90 1 <module>
-113 17 def main() -> None:
-118 30 main()
+f 54 79 17 main
+82 5 BUFFER = bytearray(2)
+f 83 89 1 <module>
+112 17 def main() -> None:
+117 30 main()

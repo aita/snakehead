@@ -133,7 +133,7 @@ void snk_h_top()
     py::stack<Impl> impl_obj;
     py::stack<Impl> impl_obj_1;
             SNK_ROOTS(impl_obj, (py::stack<Impl>) impl_obj_1, (str) m_1,
-                    (py::shadow::ErasedWide) held, (A*) a_item_1);
+                    (py::shadow::ErasedWide) held);
     // L34: print(Impl().m(1), Impl().n())
 
     str m_1 = impl_obj.make()->m(1);  SNK_KEEP(m_1); SNK_CHECK_GC(34); SNK_KEEP(impl_obj_1);
@@ -142,7 +142,7 @@ void snk_h_top()
     {
         auto&& held = list<A*>{py::make<A>(), py::make<B>(), py::make<C>()};  SNK_KEEP(held);
 
-        for (A* a_item_1 : held) {  SNK_KEEP(a_item_1); SNK_GC();
+        for (A* a_item_1 : held) {  SNK_GC_WITH(a_item_1);
             decorators_methods_overrides::a = a_item_1;  SNK_POLL(60);
 
 

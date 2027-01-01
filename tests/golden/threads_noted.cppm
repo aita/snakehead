@@ -10,6 +10,7 @@
 //         points that collect.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -32,10 +33,10 @@ export namespace snk::threads_noted {
 struct Cell : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L8: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -62,10 +63,10 @@ inline ::snk::threading::Thread* t{};
 inline ::snk::threading::Event* STOP{};
 
 // L25: def grow(xs: list[int], by: int) -> None:
-void grow(list<Int> xs, Int by);
+void grow(list<Int> xs, std::int64_t by);
 
 // L30: def shrink(xs: list[int], to: int) -> None:
-void shrink(list<Int> xs, Int to);
+void shrink(list<Int> xs, std::int64_t to);
 
 // L35: def walk_and_change(d: Data) -> list[int]:
 // The list changed by this thread under the loop that reads it by index.

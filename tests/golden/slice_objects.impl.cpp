@@ -253,11 +253,11 @@ void show(::snk::snakehead_slice::slice* s)
 }
 
 // L45: def noisy(n: int) -> int:
-SNK_SMALL Int noisy(Int n)
+SNK_SMALL std::int64_t noisy(std::int64_t n)
 {
-    SNK_DEF("noisy", 45, Int);
+    SNK_DEF("noisy", 45, std::int64_t);
 
-    py::print("noisy", n);  SNK_CHECK(46);
+    py::print("noisy", n);
     return n;
 }
 
@@ -281,7 +281,7 @@ void every()
                     (std::tuple<Int, Int, Int>) part_slice_bounds, (list<Int>) part_sliced_result,
                     (list<Int>) got, (list<Int>) comp, (std::tuple<Int, Int, Int>) part_range,
                     (Int) part_range_start, (Int) part_range_stop, (Int) part_range_step,
-                    (str) part_sliced_result_2, (list<str>) comp_2, (Int) x,
+                    (str) part_sliced_result_2, (list<str>) comp_2,
                     (tuple_of<Int>) part_sliced_result_4, (list<Int>) ys,
                     (list<Int>) held_value70_28, (list<Int>) part_sliced_6,
                     (std::tuple<Int, Int, Int>) part_slice_bounds_6);
@@ -372,7 +372,7 @@ void every()
                         std::get<1>(part_slice_bounds_2), std::get<2>(part_slice_bounds_2));
                         SNK_KEEP(part_sliced_result_2); SNK_CHECK(61);
                 list<str> comp_2 = list<str>::with_room(py::room_of(got));  SNK_KEEP(comp_2);
-                for (Int x : got) {  SNK_KEEP(x); SNK_GC_POLL(61);
+                for (Int x : got) {  SNK_GC_WITH(x); SNK_POLL(61);
                     str tmp_1 = py::to_str(x);  SNK_CHECK(61);
                     comp_2.append(tmp_1);
                 }
@@ -479,8 +479,7 @@ void main()
                     (::snk::snakehead_slice::slice*) slice_12,
                     (::snk::snakehead_slice::slice*) slice_13,
                     (::snk::snakehead_slice::slice*) slice_14, (py::shadow::ErasedWide) held,
-                    (::snk::snakehead_slice::slice*) s, (bytearray) ba,
-                    (::snk::snakehead_slice::slice*) k, (bytes) held_value90_12,
+                    (bytearray) ba, (::snk::snakehead_slice::slice*) k, (bytes) held_value90_12,
                     (bytearray) part_sliced, (std::tuple<Int, Int, Int>) part_slice_bounds,
                     (list<Int>) xs, (list<Int>) held_value93_31, (list<Int>) part_sliced_3,
                     (std::tuple<Int, Int, Int>) part_slice_bounds_3,
@@ -517,11 +516,11 @@ void main()
             r->snk_u_ZuZugetitem_Zu(std::variant<Int, ::snk::snakehead_slice::slice*>{
             std::in_place_index<1>, slice_3});
             SNK_KEEP(_getitem_4); SNK_DROP(slice_3); SNK_CHECK(77);
-    Int noisy_1 = slice_objects::noisy(0);  SNK_CHECK(77);
+    std::int64_t noisy_1 = slice_objects::noisy(0);  SNK_CHECK(77);
     Optional<Int> a = Optional<Int>{py::some, noisy_1};
-    Int noisy_2 = slice_objects::noisy(3);  SNK_CHECK(77);
+    std::int64_t noisy_2 = slice_objects::noisy(3);  SNK_CHECK(77);
     Optional<Int> tmp_1 = Optional<Int>{py::some, noisy_2};
-    Int noisy_3 = slice_objects::noisy(2);  SNK_CHECK(77);
+    std::int64_t noisy_3 = slice_objects::noisy(2);  SNK_CHECK(77);
     Optional<Int> tmp_2 = Optional<Int>{py::some, noisy_3};
     tuple_of<Optional<Int>> rest = tuple_of<Optional<Int>>{tmp_1, tmp_2};
     ::snk::snakehead_slice::slice* slice_4 =
@@ -611,7 +610,7 @@ void main()
     {
         auto&& held = list<::snk::snakehead_slice::slice*>{slice_9, slice_10, slice_11, slice_12,
                 slice_13, slice_14};  SNK_KEEP(held);
-        for (::snk::snakehead_slice::slice* s : held) {  SNK_KEEP(s); SNK_GC_POLL(85);
+        for (::snk::snakehead_slice::slice* s : held) {  SNK_GC_WITH(s); SNK_POLL(85);
             slice_objects::show(s);  SNK_CHECK(86);
         }
     }

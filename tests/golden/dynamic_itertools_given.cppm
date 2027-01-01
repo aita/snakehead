@@ -27,7 +27,6 @@ struct Bag : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     list<Int> xs = py::unfilled<list<Int>>();
-    Any dyn_attrs_{};
 
     // L6: def __init__(self, xs):
     SNK_SMALL void init_(list<Int> xs);
@@ -42,12 +41,11 @@ struct Bag : Object {
 struct Row : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L14: def __getitem__(self, i):
     Any snk_u_ZuZugetitem_Zu(Any i);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 inline Any v{};

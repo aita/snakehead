@@ -122,7 +122,7 @@ entries inside one another too; also with AddressSanitizer.
 ## Later
 
 **More stack for programs that ask**: a stand-alone program could run its `main` on a thread whose stack
-is made to a size given in `snakehead.build`. 64 MiB of address space would give the dev profile some
+is made to a size given in `snakehead.toml`. 64 MiB of address space would give the dev profile some
 28,000 levels of the `match` above.
 
 **A function whose own frame may be larger than what is kept free** (256 KiB: some 350 operators in one function in a dev

@@ -13,11 +13,12 @@ module;
 export module dynamic_groupby_nan;
 
 import snakehead;
+import _dyn_itertools;
 
 namespace snk::dynamic_groupby_nan {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::Object, py::list, py::str;
+using py::Any, py::Int, py::Object, py::str;
 
 }  // namespace snk::dynamic_groupby_nan
 
@@ -45,11 +46,10 @@ inline bool key_equal(Never* a, Never* b) { return py::py_eq(a, b); }
 
 inline double nan{};
 inline Never* one{};
-inline list<std::pair<Int, Iterator<Int>*>> old =
-        list<std::pair<Int, Iterator<Int>*>>::of_object(nullptr);
-inline Iterator<std::pair<Int, Iterator<Int>*>>* both{};
-inline Int k{};
-inline Iterator<Int>* g{};
+inline Any old{};
+inline ::snk::_dyn_itertools::groupby* both{};
+inline Any k{};
+inline Any g{};
 inline bool snk_h_set_k{};
 inline bool snk_h_set_g{};
 
@@ -81,7 +81,7 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L0: import itertools class Never:
+// L4: import itertools class Never:
 void snk_h_start();
 
 }  // namespace snk::dynamic_groupby_nan

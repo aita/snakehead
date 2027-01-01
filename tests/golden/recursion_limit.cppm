@@ -11,6 +11,7 @@
 //         of the stack.)
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module recursion_limit;
@@ -29,13 +30,13 @@ export namespace snk::recursion_limit {
 inline Int reached{};
 
 // L8: def down(n: int) -> int:
-Int down(Int n);
+Int down(std::int64_t n);
 
 // L12: def lowered(n: int) -> None:
-void lowered(Int n);
+void lowered(std::int64_t n);
 
 // L25: def endless(n: int) -> int:
-Int endless(Int n);
+std::int64_t endless(std::int64_t n);
 
 // L31: def deepest() -> int:
 // How deep a recursion without an end gets

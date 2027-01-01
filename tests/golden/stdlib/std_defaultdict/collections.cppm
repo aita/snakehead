@@ -927,12 +927,11 @@ template <class T> Iterator<T>* deque<T>::_iter_of(deque<T>* other)
     SNK_LIB_FRAME(Iterator<T>*);
 
     // L172: return iter(self._items()) if other is self else iter(other)
-    bool tmp_1 = py::same_object(other, this);  SNK_CHECK(172);
-    Iterator<T>* value_1 = nullptr;
-    if (tmp_1) {  SNK_ROOTS_IN(py::ctx(), this);
+    Iterator<T>* value_1;
+    if (py::same_object(other, this)) {  SNK_ROOTS_IN(py::ctx(), this);
         list<T> _items_1 = _items();  SNK_CHECK(172);
-        Iterator<T>* tmp_2 = py::iter_list(_items_1);  SNK_CHECK(172);
-        value_1 = tmp_2;
+        Iterator<T>* tmp_1 = py::iter_list(_items_1);  SNK_CHECK(172);
+        value_1 = tmp_1;
     } else {  SNK_ROOTS_IN(py::ctx(), other);
         Iterator<T>* _iter_1 = other->snk_u_ZuZuiter_Zu();
         value_1 = _iter_1;
@@ -1469,8 +1468,8 @@ template <class T> deque<T>* deque<T>::snk_u_ZuZuimul_Zu(Int value)
         clear();  SNK_CHECK(357);
         return this;
     }
-            SNK_ROOTS_IN(py::ctx(), this, value, (list<T>) items, (Int) _from_1, (Int) _to_1,
-                    (py::RangeLoop<true>) _range_1, (Int) _big_1);
+            SNK_ROOTS_IN(py::ctx(), this, value, (list<T>) items, (py::RangeLoop<true>) _range_1,
+                    (Int) _big_1);
     list<T> items = _items();  SNK_KEEP(items); SNK_CHECK(359);
     // L360: for _ in range(value - 1):
     //           for x in items:
@@ -1480,7 +1479,7 @@ template <class T> deque<T>* deque<T>::snk_u_ZuZuimul_Zu(Int value)
     std::int64_t _a_1 = 0;
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
-    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);  SNK_KEEP(_from_1, _to_1);
+    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);  SNK_KEEP(_range_1);
         Int _big_1;  SNK_KEEP(_big_1);

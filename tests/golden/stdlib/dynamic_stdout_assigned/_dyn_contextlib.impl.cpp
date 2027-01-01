@@ -14,7 +14,7 @@
 //         Rights Reserved.
 // Used under the PSF License Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON
 //         in this repository).
-// Changes: no functools.wraps; __traceback__ is left as it is.
+// Changes: __traceback__ is left as it is.
 module;
 
 #include "snakehead/check.hpp"
@@ -22,6 +22,7 @@ module;
 module _dyn_contextlib;
 
 import snakehead;
+import _dyn_functools;
 
 namespace snk::_dyn_contextlib {
 
@@ -31,6 +32,9 @@ using py::Any, py::Int;
 // ../../stdlib/_dyn_contextlib.py's top, which the initialisation runs.
 void snk_h_top()
 {
+    SNK_LIB_FRAME(void);
+
+    ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(11);
     _dyn_contextlib::snk_u_Zudyncls_RedirectStreamZd_Zusnk_which =
             py::stored_global<Any>(py::dyn::unbound());
     _dyn_contextlib::snk_u_Zudyncls_redirect_stderrZd_Zusnk_which =

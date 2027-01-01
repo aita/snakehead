@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file next_genexp_order.cppm next_genexp_order.py
-57 14 class Box:
-72 58 class S:
-84 63 class T(S):
-96 40 def fail_gen(n: int) -> Iterator[int]:
+58 14 class Box:
+73 58 class S:
+85 63 class T(S):
+97 40 def fail_gen(n: int) -> Iterator[int]:
 file next_genexp_order.impl.cpp next_genexp_order.py
 30 59 def __init__(self, n: int) -> None:
 32 60 self.n = n
@@ -45,63 +45,63 @@ f 170 187 49 pick
 211 68 print(
 212 69 next((s for s in ss if s.n > 5), t).n,
 213 70 next((x for x in [1.5] if x > 2), 0),
-231 71 next((x for x in [[1]] if len(x) > 1), []),
-249 68 print(
-f 191 251 67 defaults
-254 75 def main() -> None:
-269 76 defaults([S(1)], T(7))
-271 78 b = Box()
-273 79 print(next((x for x in b.changing), total), total)
-289 81 next((x for x in items()), total),
-301 82 next((x for x in range(total) if x > 100), total),
-334 80 print(
-340 85 next((x for x in b.xs if x > 5), say(3)),
-353 86 next((x for x in b.fresh(4)), say(4)),
-365 87 next((i for i in range(len(b.xs)) if i > 7), len(b.xs)),
-378 84 print(
-384 90 next((i + v for i, v in enumerate(b.xs) if v == 2), -1),
-402 91 pick([1], 2, 7),
-403 92 next((k for k, v in {"a": 1}.items() if v > 1), str(total)),
-422 89 print(
-423 91 pick([1], 2, 7),
-425 94 print(next((a for a, c in zip(b.xs, items()) if a == c), total))
-457 95 for n in range(4):
-460 96 try:
-462 97 print(next(x for x in [1, 2, 3] if fail(x) > n))
-l 464 474
-l 475 478
-l 461 484
-485 99 print("stop")
-l 485 486
-490 102 "runtime", e, type(e.__cause__).__name__, type(e.__context__).__name__
-494 101 print(
-l 487 496
-499 104 for n in range(2):
-502 105 try:
-504 106 print(next((fail(x) for x in fail_list(n)), 9))
-l 507 515
-l 516 522
-l 503 529
-530 108 print("stop")
+230 71 next((x for x in [[1]] if len(x) > 1), []),
+248 68 print(
+f 191 250 67 defaults
+253 75 def main() -> None:
+266 76 defaults([S(1)], T(7))
+268 78 b = Box()
+270 79 print(next((x for x in b.changing), total), total)
+286 81 next((x for x in items()), total),
+298 82 next((x for x in range(total) if x > 100), total),
+332 80 print(
+338 85 next((x for x in b.xs if x > 5), say(3)),
+352 86 next((x for x in b.fresh(4)), say(4)),
+364 87 next((i for i in range(len(b.xs)) if i > 7), len(b.xs)),
+377 84 print(
+383 90 next((i + v for i, v in enumerate(b.xs) if v == 2), -1),
+401 91 pick([1], 2, 7),
+402 92 next((k for k, v in {"a": 1}.items() if v > 1), str(total)),
+421 89 print(
+422 91 pick([1], 2, 7),
+424 94 print(next((a for a, c in zip(b.xs, items()) if a == c), total))
+456 95 for n in range(4):
+459 96 try:
+461 97 print(next(x for x in [1, 2, 3] if fail(x) > n))
+l 463 473
+l 474 477
+l 460 483
+484 99 print("stop")
+l 484 485
+489 102 "runtime", e, type(e.__cause__).__name__, type(e.__context__).__name__
+493 101 print(
+l 486 495
+498 104 for n in range(2):
+501 105 try:
+503 106 print(next((fail(x) for x in fail_list(n)), 9))
+l 506 513
+l 514 520
+l 502 527
+528 108 print("stop")
+l 528 529
+530 110 print("runtime", e)
 l 530 531
-532 110 print("runtime", e)
-l 532 533
-537 111 print(next((y for x in [5, 6] for y in fail_gen(1) if y + x > 7), 0))
-562 112 try:
-564 113 print(next((y for x in [5, 6] for y in fail_list(1) if y + x > 7), 0))
-l 566 581
-l 582 585
-l 563 592
-593 115 print("runtime", e)
-l 593 594
-595 116 f = 0.5
-597 117 g: float = next((x for x in [f] if x > 1), 0.0)
-612 118 print(g)
-f 255 613 75 main
-616 5 total = 0
-623 53 print(next((x for x in items()), total), total)
-646 54 box = Box()
-649 55 print(next((x for x in box.changing), total), total)
-663 121 main()
-f 617 664 1 <module>
-668 5 total = 0
+535 111 print(next((y for x in [5, 6] for y in fail_gen(1) if y + x > 7), 0))
+560 112 try:
+562 113 print(next((y for x in [5, 6] for y in fail_list(1) if y + x > 7), 0))
+l 564 579
+l 580 583
+l 561 590
+591 115 print("runtime", e)
+l 591 592
+593 116 f = 0.5
+595 117 g: float = next((x for x in [f] if x > 1), 0.0)
+610 118 print(g)
+f 254 611 75 main
+614 5 total = 0
+621 53 print(next((x for x in items()), total), total)
+644 54 box = Box()
+647 55 print(next((x for x in box.changing), total), total)
+661 121 main()
+f 615 662 1 <module>
+666 5 total = 0

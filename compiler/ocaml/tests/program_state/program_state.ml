@@ -89,11 +89,11 @@ let rec show depth b v =
       p ")"
     end
 
-(* What may differ: what is remembered of the files as they were parsed; the numbers and the files of the store; and what a pass leaves of the module
+(* What may differ: what is remembered of the files as they were parsed, and of where they are; the numbers and the files of the store; and what a pass leaves of the module
    that it was run on last, which nobody reads before the pass runs again. A table that is not here and differs is a fault: a module's loading told
    something that Library_store.tables does not keep. *)
 let may_differ = Semantic.[
-    Obj.repr Front.parsed_files; Obj.repr Front.read_trees; Obj.repr Syntax.Ast_walk.var_cache; Obj.repr H1.Walk.var_cache;
+    Obj.repr Front.parsed_files; Obj.repr Front.read_trees; Obj.repr Front.found_in; Obj.repr Syntax.Ast_walk.var_cache; Obj.repr H1.Walk.var_cache;
     Obj.repr Front.kept_units; Obj.repr Front.versions; Obj.repr Front.version_of; Obj.repr Front.version_at; Obj.repr Front.stamp_of;
     Obj.repr Driver.Library_bytes.known; Obj.repr Library_store.listing; Obj.repr Library_store.roots; Obj.repr Library_store.current; Obj.repr Library_store.wish; Obj.repr Library_store.verified;
     Obj.repr Front.unordered_last; Obj.repr Dynamic.path; Obj.repr Dynamic.module_binds; Obj.repr Dynamic.speaks_of_bytes; Obj.repr Dynamic.told_of;

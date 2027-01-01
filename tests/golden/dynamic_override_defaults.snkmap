@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file dynamic_override_defaults.cppm dynamic_override_defaults.py
 28 6 class A:
-40 11 class B(A):
-51 16 class C(B):
-62 21 class D(C):
+39 11 class B(A):
+50 16 class C(B):
+61 21 class D(C):
 file dynamic_override_defaults.impl.cpp dynamic_override_defaults.py
 26 7 def label(self):
 28 8 return "A"
@@ -30,11 +30,11 @@ f 80 96 34 of_b
 128 42 print([x.label() for x in [A(), B(), C(), D()]])
 f 100 138 1 <module>
 142 38 for o in (B(), C(), D()):
-g 212
-213 38 for o in (B(), C(), D()):
-g 225
-226 38 for o in (B(), C(), D()):
-g 239
-240 38 for o in (B(), C(), D()):
-g 253
-254 38 for o in (B(), C(), D()):
+g 209
+210 38 for o in (B(), C(), D()):
+g 222
+223 38 for o in (B(), C(), D()):
+g 236
+237 38 for o in (B(), C(), D()):
+g 250
+251 38 for o in (B(), C(), D()):

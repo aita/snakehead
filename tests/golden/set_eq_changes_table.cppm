@@ -27,9 +27,9 @@ struct K : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    Int act{};
+    std::int64_t act{};
 
-    SNK_SMALL void init_(Int n, Int act);
+    SNK_SMALL void init_(Int n, std::int64_t act);
 
     SNK_SMALL Int hash_();
 

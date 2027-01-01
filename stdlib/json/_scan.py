@@ -12,7 +12,7 @@ of its checks) and Modules/_json.c (scanstring_unicode's messages and places).
 Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 Agreement, with the rest of CPython's LICENSE (snakehead/stdlib/LICENSE-CPYTHON in
 this repository). Changes: a class over bytes instead of closures over regular expressions; an
-error is a ScanError, which json.decoder raises as a JSONDecodeError.
+error is a ScanError inside, which json.decoder raises as a JSONDecodeError.
 """
 
 from typing import Any, Final
@@ -22,7 +22,7 @@ import sys
 from snakehead.pragma import cpp
 from snakehead.types import i64
 
-__all__ = ["ScanError", "Scanner"]
+__all__ = ["Scanner"]
 
 # The characters of a number that every int holds: digits, or a sign and digits
 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
@@ -117,22 +117,44 @@ class Scanner:
         self.found = i64(-1)   # the place in _shared of the key read last, or -1
         # the place after what was scanned last
         self.end = i64(0)
+        # what stopped the last of document(), value_from() and string_from(), if anything did: a ScanError's
+        self.failed: bool = False
+        self.msg: str = ""
+        self.at: int = 0
 
-    # -- what json.decoder calls, whose places are characters' (an error's a byte's)
+    # -- what json.decoder calls, whose places are characters'. A document that is no JSON is no exception here but `failed`:
+    #    json.decoder raises its own (and on the register VM this module is compiled to C++, whose classes stay there)
 
     def document(self) -> Any:
         """The value that is the whole text, white space around it."""
-        value = self.value(self.space(i64(0)))
-        stop = self.space(self.end)
-        if stop != self.size:
-            raise ScanError("Extra data", stop)
+        try:
+            value = self.value(self.space(i64(0)))
+            stop = self.space(self.end)
+            if stop != self.size:
+                raise ScanError("Extra data", stop)
+        except ScanError as e:
+            self.fail(e)
+            return None
         return value
 
     def value_from(self, place: int) -> Any:
-        return self.value(self.byte_at(place))
+        try:
+            return self.value(self.byte_at(place))
+        except ScanError as e:
+            self.fail(e)
+            return None
 
     def string_from(self, place: int) -> str:
-        return self.string(self.byte_at(place))
+        try:
+            return self.string(self.byte_at(place))
+        except ScanError as e:
+            self.fail(e)
+            return ""
+
+    def fail(self, e: ScanError) -> None:
+        self.failed = True
+        self.msg = e.msg
+        self.at = self.place(e.pos)
 
     def stop(self) -> int:
         """The place after what was scanned last."""

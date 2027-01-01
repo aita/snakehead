@@ -403,13 +403,13 @@ void SnkWriter_::write_text(Any text)
     SNK_LIB_FRAME(void);
 
     Any escaped = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, text, escaped, (str) tmp_1, (list<str>) snk_u,
-                    (Any) snk_u_1, (list<str>) snk_u_2);
+            SNK_ROOTS_IN(py::ctx(), this, text, escaped, (list<str>) snk_u, (Any) snk_u_1,
+                    (list<str>) snk_u_2);
     // L1003: if isinstance(text, str) and _snk_plain(text, False):
     //            self.out.append(text)
     //            return
     if (py::any_is_str(text)) {
-        str tmp_1 = py::unbox_str(text, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK(1003);
+        str tmp_1 = py::unbox_str(text, nullptr);  SNK_CHECK(1003);
         if (py::re::xml_plain(tmp_1, false)) {
             // L1004: self.out.append(text)
             list<str> snk_u = this->out_;  SNK_KEEP(snk_u);
@@ -417,7 +417,6 @@ void SnkWriter_::write_text(Any text)
             snk_u.append(tmp_2);
             return;
         }
-                SNK_DROP(tmp_1);
     }
     escaped = ::snk::xml::etree::ElementTree::_escape_cdata(text);
             SNK_KEEP(escaped); SNK_CHECK(1006);
@@ -816,8 +815,8 @@ void TreeBuilder::_snk_flush()
     static constinit const py::dyn::Site site_text_2{"text"};
     Any text = py::dyn::unbound();
     if (py::len(this->_snk_data) != 0) {
-                SNK_ROOTS_IN(py::ctx(), this, text, (Any) parts, (Any) value_1, (Int) tmp_1,
-                        (Any) tmp_5, (Any) tmp_6);
+                SNK_ROOTS_IN(py::ctx(), this, text, (Any) parts, (Any) value_1, (Any) tmp_5,
+                        (Any) tmp_6);
         if (!this->_snk_last.is_none()) {
             Any parts = py::box(this->_snk_data);  SNK_KEEP(parts);
             Any value_1;
@@ -842,7 +841,7 @@ void TreeBuilder::_snk_flush()
             }
                     SNK_KEEP(value_1);
             if (!quick_1) {
-                Int tmp_1 = py::dyn::len(parts);  SNK_KEEP(tmp_1); SNK_CHECK(1623);
+                Int tmp_1 = py::dyn::len(parts);  SNK_CHECK(1623);
                 Any value_2;
                 if (tmp_1 == 1) {
                     Any tmp_2 = py::dyn::getitem(parts, py::box(Int(0)));  SNK_CHECK(1623);
@@ -1387,9 +1386,8 @@ Any XMLParser::_snk_run()
     Any kind = py::dyn::unbound();
     Any made = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, scanner, start, end, data, queue, starts, ends, texts,
-                    kind, made, (str) tmp_6, (Any) tmp_7, (Any) tmp_9, (Any) tmp_10, (Int) tmp_12,
-                    (Any) value_1, (Any) tmp_15, (Any) tmp_17, (Any) tmp_18, (Any) tmp_20,
-                    (Any) tmp_22, (Any) tmp_24);
+                    kind, made, (str) tmp_6, (Any) tmp_7, (Any) tmp_9, (Any) tmp_10, (Any) tmp_15,
+                    (Any) tmp_17, (Any) tmp_18, (Any) tmp_20, (Any) tmp_22, (Any) tmp_24);
     // L1790: if self._snk_own:
     //            return self._snk_build()
     bool tmp_1 = py::dyn::truth(this->_snk_own);  SNK_CHECK(1790);
@@ -1458,18 +1456,18 @@ Any XMLParser::_snk_run()
         if (tmp_11) {
             if (!data.is_none()) {
                 // L1812: data(texts[0] if len(texts) == 1 else "".join(texts))
-                Int tmp_12 = py::dyn::len(texts);  SNK_KEEP(tmp_12); SNK_CHECK(1812);
+                Int tmp_12 = py::dyn::len(texts);  SNK_CHECK(1812);
                 Any value_1;
                 if (tmp_12 == 1) {
                     Any tmp_13 = py::dyn::getitem(texts, py::box(Int(0)));  SNK_CHECK(1812);
-                    value_1 = tmp_13;  SNK_KEEP(value_1);
+                    value_1 = tmp_13;
                 } else {
                     str tmp_14 = py::dyn::as_str(
                             py::dyn::callmethod(site_join_2, py::box(str("")), {texts}));
                             SNK_CHECK(1812);
-                    value_1 = py::box(tmp_14);  SNK_KEEP(value_1);
+                    value_1 = py::box(tmp_14);
                 }
-                py::dyn::call(data, {value_1});  SNK_DROP(value_1); SNK_CHECK(1812);
+                py::dyn::call(data, {value_1});  SNK_CHECK(1812);
             }
             texts = py::box(list<Any>::to_fill());  SNK_KEEP(texts);
         }
@@ -2654,42 +2652,103 @@ Any Element::snk_u_ZuZucopy_Zu()
 // L240: def __len__(self):
 Int Element::snk_u_ZuZulen_Zu()
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        const Optional<list<Any>> _snk_children_1 = this->_snk_children;
+        if (_snk_children_1 == none) {
+            return Int(0);
+        }
+        if (_snk_children_1 == none)
+            break;
+        const std::int64_t size_1 = py::dyn::quick_size(*_snk_children_1);
+        return Int(size_1);
+    }
     return _snk_count();
 }
 
 // L243: def __getitem__(self, index):
 Any Element::snk_u_ZuZugetitem_Zu(Any index)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, index, (Any) part_chained_0, (Any) children);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        if (py::dyn::is_a<::snk::_dyn_slice::slice>(index)) {
+            const Optional<list<Any>> _snk_children_1 = this->_snk_children;
+            if (_snk_children_1 == none)
+                break;
+            if (_snk_children_1 == none)
+                break;
+            std::int64_t n_1 = 0;
+            if (!py::dyn::quick_small(index, n_1))
+                break;
+            std::int64_t at_1 = 0;
+            if (!py::quick_index(n_1, py::dyn::quick_size(*_snk_children_1), at_1))
+                break;
+            const Any item_1 = py::dyn::quick_item(*_snk_children_1, at_1);
+            return item_1;
+        }
+        const Optional<list<Any>> _snk_children_2 = this->_snk_children;
+        if (_snk_children_2 == none) {
+            std::int64_t n_2 = 0;
+            if (!py::quick_sub(0, 0, n_2))
+                break;
+            bool is_1 = false;
+            if (!py::dyn::quick_le(py::box(Int(n_2)), index, is_1))
+                break;
+            if (is_1) {
+                bool is_2 = false;
+                if (!py::dyn::quick_lt(index, py::box(Int(0)), is_2))
+                    break;
+                if (is_2)
+                    break;
+                break;
+            }
+            break;
+        }
+        if (_snk_children_2 == none)
+            break;
+        const std::int64_t size_1 = py::dyn::quick_size(*_snk_children_2);
+        std::int64_t n_3 = 0;
+        if (!py::quick_sub(0, size_1, n_3))
+            break;
+        bool is_3 = false;
+        if (!py::dyn::quick_le(py::box(Int(n_3)), index, is_3))
+            break;
+        if (is_3) {
+            if (_snk_children_2 == none)
+                break;
+            const std::int64_t size_2 = py::dyn::quick_size(*_snk_children_2);
+            bool is_4 = false;
+            if (!py::dyn::quick_lt(index, py::box(Int(size_2)), is_4))
+                break;
+            if (is_4) {
+                if (_snk_children_2 == none)
+                    break;
+                std::int64_t n_4 = 0;
+                if (!py::dyn::quick_small(index, n_4))
+                    break;
+                std::int64_t at_2 = 0;
+                if (!py::quick_index(n_4, py::dyn::quick_size(*_snk_children_2), at_2))
+                    break;
+                const Any item_2 = py::dyn::quick_item(*_snk_children_2, at_2);
+                return item_2;
+            }
+            break;
+        }
+        break;
+    }
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, index, (Any) children);
     // L244: if not isinstance(index, slice) and not -self._snk_count() <= index <
     //         self._snk_count():
     //           raise IndexError("child index out of range")
     if (!py::any_is_object<::snk::_dyn_slice::slice>(index)) {
-        Any part_chained_0 = py::box(-_snk_count());  SNK_KEEP(part_chained_0);
-        bool value_1;
-        bool quick_1 = false;
-        while (!quick_1) {
-            bool is_1 = false;
-            if (!py::dyn::quick_le(part_chained_0, index, is_1))
-                break;
-            if (is_1)
-                break;
-            value_1 = false;
-            quick_1 = true;
-            break;
+        Any part_chained_0 = py::box(-_snk_count());
+        bool tmp_1 = py::dyn::le(part_chained_0, index);  SNK_CHECK(244);
+        bool and_1 = tmp_1;
+        if (and_1) {
+            bool tmp_2 = py::dyn::lt(index, py::box(_snk_count()));  SNK_CHECK(244);
+            and_1 = tmp_2;
         }
-        if (!quick_1) {
-            bool tmp_1 = py::dyn::le(part_chained_0, index);  SNK_CHECK(244);
-            bool and_1 = tmp_1;
-            if (and_1) {
-                bool tmp_2 = py::dyn::lt(index, py::box(_snk_count()));  SNK_CHECK(244);
-                and_1 = tmp_2;
-            }
-            value_1 = and_1;
-        }
-                SNK_DROP(part_chained_0);
-        bool part_chained_0_result = value_1;
+        bool part_chained_0_result = and_1;
         if (!part_chained_0_result) {
             // L245: raise IndexError("child index out of range")
             SNK_RAISE(py::exception_with<IndexError>(py::box(str("child index out of range"))),
@@ -2750,8 +2809,36 @@ void Element::snk_u_ZuZusetitem_Zu(Any index, Any element)
             bool is_1 = false;
             if (!py::dyn::quick_le(part_chained_0, index, is_1))
                 break;
-            if (is_1)
+            if (is_1) {
+                const Optional<list<Any>> _snk_children_1 = this->_snk_children;
+                if (_snk_children_1 == none) {
+                    bool is_2 = false;
+                    if (!py::dyn::quick_lt(index, py::box(Int(0)), is_2))
+                        break;
+                    if (is_2) {
+                        value_1 = true;
+                        quick_1 = true;
+                        break;
+                    }
+                    value_1 = false;
+                    quick_1 = true;
+                    break;
+                }
+                if (_snk_children_1 == none)
+                    break;
+                const std::int64_t size_1 = py::dyn::quick_size(*_snk_children_1);
+                bool is_3 = false;
+                if (!py::dyn::quick_lt(index, py::box(Int(size_1)), is_3))
+                    break;
+                if (is_3) {
+                    value_1 = true;
+                    quick_1 = true;
+                    break;
+                }
+                value_1 = false;
+                quick_1 = true;
                 break;
+            }
             value_1 = false;
             quick_1 = true;
             break;
@@ -2793,11 +2880,39 @@ void Element::snk_u_ZuZudelitem_Zu(Any index)
         bool value_1;
         bool quick_1 = false;
         while (!quick_1) {
-            bool is_1 = false;
-            if (!py::dyn::quick_le(part_chained_0, index, is_1))
+            bool is_13 = false;
+            if (!py::dyn::quick_le(part_chained_0, index, is_13))
                 break;
-            if (is_1)
+            if (is_13) {
+                const Optional<list<Any>> _snk_children_7 = this->_snk_children;
+                if (_snk_children_7 == none) {
+                    bool is_14 = false;
+                    if (!py::dyn::quick_lt(index, py::box(Int(0)), is_14))
+                        break;
+                    if (is_14) {
+                        value_1 = true;
+                        quick_1 = true;
+                        break;
+                    }
+                    value_1 = false;
+                    quick_1 = true;
+                    break;
+                }
+                if (_snk_children_7 == none)
+                    break;
+                const std::int64_t size_7 = py::dyn::quick_size(*_snk_children_7);
+                bool is_15 = false;
+                if (!py::dyn::quick_lt(index, py::box(Int(size_7)), is_15))
+                    break;
+                if (is_15) {
+                    value_1 = true;
+                    quick_1 = true;
+                    break;
+                }
+                value_1 = false;
+                quick_1 = true;
                 break;
+            }
             value_1 = false;
             quick_1 = true;
             break;
@@ -3615,7 +3730,7 @@ void ElementTree::write(Any file_or_filename, Any encoding, Any xml_declaration,
                     (py::stack<SnkWriter_>) _snkwriter_obj, out_, write, target, declared_encoding,
                     qnames, namespaces, serialize, text, file, (Any) tmp_7, (Any) tmp_11,
                     (Any) tmp_13, (str) tmp_15, (Any) _namespaces_1, (std::pair<Any, Any>) values_1,
-                    (Any) tmp_17, (list<str>) parts, (Any) value_4, (Int) tmp_19, (str) tmp_23,
+                    (Any) tmp_17, (list<str>) parts, (Any) value_4, (str) tmp_23,
                     (::snk::io::BufferedWriter*) tmp_24,
                     (::snk::io::BufferedWriter*) _dyn_as_831_49, (Any) tmp_25, (str) tmp_26,
                     (bytes) encoded_1, (Any) tmp_28, (str) tmp_30, (bytes) encoded_2);
@@ -3840,7 +3955,7 @@ void ElementTree::write(Any file_or_filename, Any encoding, Any xml_declaration,
     }
             SNK_KEEP(value_4);
     if (!quick_3) {
-        Int tmp_19 = py::dyn::len(out_);  SNK_KEEP(tmp_19); SNK_CHECK(829);
+        Int tmp_19 = py::dyn::len(out_);  SNK_CHECK(829);
         Any value_5;
         if (tmp_19 == 1) {
             Any tmp_20 = py::dyn::getitem(out_, py::box(Int(0)));  SNK_CHECK(829);
@@ -4712,8 +4827,8 @@ Any C14NWriterTarget::_qname(Any qname, Any uri)
                     (Any) tmp_1, (Any) value_1, (Any) tmp_3, (Any) item2016_12,
                     (
                     ::snk::xml::etree::ElementTree::C14NWriterTarget_Zuiter_namespaces*) C14NWriterTarget_iter_namespaces_1,
-                    (Any) value_2, (str) tmp_8, (str) tmp_9, (str) chained2026_16, (Any) tmp_13,
-                    (str) tmp_14, (str) tmp_15, (Any) item2034_12,
+                    (str) tmp_8, (str) tmp_9, (str) chained2026_16, (Any) tmp_13, (str) tmp_14,
+                    (str) tmp_15, (Any) item2034_12,
                     (
                     ::snk::xml::etree::ElementTree::C14NWriterTarget_Zuiter_namespaces*) C14NWriterTarget_iter_namespaces_2,
                     (py::shadow::ErasedWide) held_2, (Any) tmp_19, (str) tmp_21, (str) tmp_22,
@@ -4762,19 +4877,18 @@ Any C14NWriterTarget::_qname(Any qname, Any uri)
                 if (tmp_6) {
                     // L2018: return f'{prefix}:{tag}' if prefix else tag, tag, uri
                     bool tmp_7 = py::dyn::truth(prefix);  SNK_CHECK(2018);
-                    Any value_2;  SNK_KEEP(value_2);
+                    Any value_2;
                     if (tmp_7) {
                         str tmp_8 = py::dyn::as_str(py::dyn::plain_text(prefix));
                                 SNK_KEEP(tmp_8); SNK_CHECK(2018);
                         str tmp_9 = py::dyn::as_str(py::dyn::plain_text(tag));
                                 SNK_KEEP(tmp_9); SNK_CHECK(2018);
-                        value_2 = py::box(py::format(tmp_8, ":", tmp_9));
-                                SNK_KEEP(value_2); SNK_DROP(tmp_8, tmp_9);
+                        value_2 = py::box(py::format(tmp_8, ":", tmp_9));  SNK_DROP(tmp_8, tmp_9);
                     } else {
-                        value_2 = tag;  SNK_KEEP(value_2);
+                        value_2 = tag;
                     }
                     result = py::box(std::tuple<Any, Any, Any>{value_2, tag, uri});
-                            SNK_KEEP(result); SNK_DROP(value_2);
+                            SNK_KEEP(result);
                     returning = true;
                     return;
                 }
@@ -5156,7 +5270,7 @@ void C14NWriterTarget::_start(Any tag, Any attrs, Any new_namespaces, Any qname_
                     (Any) tmp_7, (Any) tmp_8, (py::dyn::Loop) loop_3, (list<Any>) comp_3,
                     (Any) item2122_20, (py::dyn::Loop) loop_4, (py::shadow::ErasedWide) held_2,
                     (Any) item2131_16, (Any) tmp_14, (Any) tmp_15, (py::dyn::Loop) loop_5,
-                    (py::shadow::ErasedWide) held_3, (Any) value_2, (Any) tmp_19, (Any) tmp_21,
+                    (py::shadow::ErasedWide) held_3, (Any) tmp_19, (Any) tmp_21,
                     (std::tuple<Any, Any, Any>) values_1, (Any) tmp_22, (Any) tmp_24, (Any) value_3,
                     (Any) snk_u, (Any) tmp_28, (Any) tmp_29, (Any) tmp_30, (list<str>) comp_4,
                     (Any) item2148_66, (py::dyn::Loop) loop_6, (py::shadow::ErasedWide) held_4,
@@ -5385,7 +5499,6 @@ void C14NWriterTarget::_start(Any tag, Any attrs, Any new_namespaces, Any qname_
                             quick_2 = true;
                             break;
                         }
-                                SNK_KEEP(value_2);
                         if (!quick_2) {
                             Any tmp_18 = py::dyn::getitem(resolved_names, v);  SNK_CHECK(2133);
                             Any tmp_19 = py::dyn::getitem(parsed_qnames, tmp_18);
@@ -5394,7 +5507,7 @@ void C14NWriterTarget::_start(Any tag, Any attrs, Any new_namespaces, Any qname_
                                     SNK_DROP(tmp_19); SNK_CHECK(2133);
                             value_2 = tmp_20;  SNK_CHECK(2133);
                         }
-                        v = value_2;  SNK_KEEP(v); SNK_DROP(value_2);
+                        v = value_2;  SNK_KEEP(v);
                     }
                 }
             }
@@ -7354,8 +7467,8 @@ void _indent_children_closure_5::operator()(Any elem, Any level)
     Any child_indentation = py::dyn::unbound();
     Any child = py::dyn::unbound();
             SNK_ROOTS(elem, level, child_level, child_indentation, child, (Any) tmp_2, (Any) tmp_3,
-                    (Any) _dyn_child_1394_8, (py::dyn::Loop) loop_1, (Int) tmp_9, (Any) tmp_15,
-                    (Any) tmp_19, (Any) tmp_20);
+                    (Any) _dyn_child_1394_8, (py::dyn::Loop) loop_1, (Any) tmp_15, (Any) tmp_19,
+                    (Any) tmp_20);
     child_level = py::dyn::add(level, py::box(Int(1)));  SNK_KEEP(child_level); SNK_CHECK_GC(1384);
     SNK_TRY {
         // L1386: child_indentation = indentations[child_level]
@@ -7402,7 +7515,7 @@ void _indent_children_closure_5::operator()(Any elem, Any level)
         child = _dyn_child_1394_8;  SNK_KEEP(child);
         // L1395: if len(child):
         //            _indent_children(child, child_level)
-        Int tmp_9 = py::dyn::len(child);  SNK_KEEP(tmp_9); SNK_CHECK(1395);
+        Int tmp_9 = py::dyn::len(child);  SNK_CHECK(1395);
         if (tmp_9 != 0) {
             _indent_children->value(child, child_level);
                     SNK_KEEP(child, child_level); SNK_CHECK(1396);

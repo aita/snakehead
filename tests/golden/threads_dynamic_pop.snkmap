@@ -1,4 +1,37 @@
 snakehead-sourcemap 1
+file _dyn_class_parts.cppm ../../stdlib/_dyn_class_parts.py
+29 18 def attributes(f: Any, /) -> Any:
+file _dyn_class_parts.impl.cpp ../../stdlib/_dyn_class_parts.py
+file _dyn_docs.cppm ../../stdlib/_dyn_docs.py
+file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
+28 11 def note(module, docs):
+35 12 for name in docs:
+47 13 held = _noted.setdefault(name, [])
+51 14 if (module, docs[name]) not in held:  # (each line of the prompt says it again)
+56 15 held.append((module, docs[name]))
+63 12 for name in docs:
+67 47 def module_of(x):
+74 48 """x.__module__, x maybe a function"""
+80 49 if isinstance(x, type):
+85 50 return x.__module__
+88 51 name = getattr(x, "__qualname__", None)
+90 52 if name is None:
+92 53 return type(x).__module__
+96 54 own = attributes(x)
+99 55 if own is not None and "__module__" in own:
+103 56 return own["__module__"]
+108 57 found = _noted.get(name)
+110 58 if found is None:
+112 59 raise TypeError(f"the __module__ of '{name}' is not supported by Snakehead yet")
+122 60 if len(found) > 1:
+128 62 f"the __module__ of '{name}', which several modules define, is not supported by Snakehead yet"
+129 61 raise TypeError(
+130 62 f"the __module__ of '{name}', which several modules define, is not supported by Snakehead yet"
+136 64 return found[0][0]
+143 6 from _dyn_class_parts import attributes
+147 0 
+150 8 _noted = {}
+156 6 from _dyn_class_parts import attributes
 file threading.cppm ../../stdlib/threading.py
 56 92 class Lock:
 96 577 class Thread:
@@ -103,85 +136,85 @@ g 462
 463 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_dynamic_pop.cppm threads_dynamic_pop.py
 30 39 class Same:
-71 73 print(k, len(ITEMS), sorted(ITEMS, key=lambda x: int(x)) == ALL)
+73 73 print(k, len(ITEMS), sorted(ITEMS, key=lambda x: int(x)) == ALL)
 file threads_dynamic_pop.impl.cpp threads_dynamic_pop.py
-30 40 def __init__(self, n):
-32 41 self.n = n
-36 43 def __eq__(self, other):
-44 44 return isinstance(other, Same) and self.n == other.n
-f 37 51 43 __eq__
-54 39 class Same:
-f 55 71 39 __repr__
-74 12 def taken_at(n):
-78 13 mine = []
-79 14 for i in range(n):
-97 15 mine.append(ITEMS.pop((i * 37) % 100))
-101 16 while mine:
-102 17 ITEMS.insert((i * 13) % 90, mine.pop())
-f 75 108 12 taken_at
-111 20 def taken_last(n):
-118 21 for i in range(n):
-130 22 x = ITEMS.pop()
-132 23 ITEMS.insert((i * 13) % 90, x)
-140 22 x = ITEMS.pop()
-142 23 ITEMS.insert((i * 13) % 90, x)
-f 112 147 20 taken_last
-150 26 def turned(n):
-158 27 for i in range(n):
-170 28 x = ITEMS.pop(i % 50)
-172 29 ITEMS.reverse()
-173 30 ITEMS.insert(i % 40, x)
-180 28 x = ITEMS.pop(i % 50)
-182 29 ITEMS.reverse()
-183 30 ITEMS.insert(i % 40, x)
-f 151 188 26 turned
-191 33 def held(n):
-198 34 for i in range(n):
-211 35 mine = [ITEMS.pop(5), ITEMS.pop()]
-216 36 ITEMS.extend(mine)
-224 35 mine = [ITEMS.pop(5), ITEMS.pop()]
-229 36 ITEMS.extend(mine)
-f 192 233 33 held
-236 50 def removed(n):
-242 51 for _ in range(n):
-254 52 EQUAL.remove(Same(1))
-f 237 269 50 removed
-272 55 def work(k):
-276 56 if k == 0:
-277 57 taken_at(5000)
-278 58 elif k == 1:
-279 59 taken_last(5000)
-280 60 elif k == 2:
-281 61 turned(5000)
-283 63 held(5000)
-f 273 285 55 work
-287 73 print(k, len(ITEMS), sorted(ITEMS, key=lambda x: int(x)) == ALL)
-f 288 296 73 <lambda>
-299 66 def main():
-310 67 for k in range(5):
-313 68 threads = [Thread(target=work, args=(k if k < 4 else i,)) for i in range(4)]
-328 69 for t in threads:
-330 70 t.start()
-332 71 for t in threads:
-334 72 t.join()
-337 73 print(k, len(ITEMS), sorted(ITEMS, key=lambda x: int(x)) == ALL)
-346 74 threads = [Thread(target=removed, args=(245,)) for _ in range(4)]
-361 75 for t in threads:
-363 76 t.start()
-365 77 for t in threads:
-367 78 t.join()
-371 79 print(len(EQUAL), [x for x in EQUAL if x != "other"])
-f 300 391 66 main
-394 3 """A list that threads share in dynamic code: pop(), pop(i), insert(), reverse(), extend() and remove() each at one moment, so
-400 8 ALL = [i if i % 2 else str(i) for i in range(600)]   # (of two types: so a list of values of no one type)
-412 9 ITEMS = list(ALL)
-416 47 EQUAL = [Same(1) if i % 50 else "other" for i in range(1000)]
-434 82 main()
-f 395 435 1 <module>
-439 3 """A list that threads share in dynamic code: pop(), pop(i), insert(), reverse(), extend() and remove() each at one moment, so
-g 490
-491 3 """A list that threads share in dynamic code: pop(), pop(i), insert(), reverse(), extend() and remove() each at one moment, so
-g 494
-495 3 """A list that threads share in dynamic code: pop(), pop(i), insert(), reverse(), extend() and remove() each at one moment, so
-g 497
-498 3 """A list that threads share in dynamic code: pop(), pop(i), insert(), reverse(), extend() and remove() each at one moment, so
+31 40 def __init__(self, n):
+33 41 self.n = n
+37 43 def __eq__(self, other):
+45 44 return isinstance(other, Same) and self.n == other.n
+f 38 52 43 __eq__
+55 39 class Same:
+f 56 87 39 __repr__
+90 12 def taken_at(n):
+94 13 mine = []
+95 14 for i in range(n):
+115 15 mine.append(ITEMS.pop((i * 37) % 100))
+121 16 while mine:
+123 17 ITEMS.insert((i * 13) % 90, mine.pop())
+f 91 135 12 taken_at
+138 20 def taken_last(n):
+145 21 for i in range(n):
+158 22 x = ITEMS.pop()
+163 23 ITEMS.insert((i * 13) % 90, x)
+174 22 x = ITEMS.pop()
+179 23 ITEMS.insert((i * 13) % 90, x)
+f 139 186 20 taken_last
+189 26 def turned(n):
+197 27 for i in range(n):
+210 28 x = ITEMS.pop(i % 50)
+215 29 ITEMS.reverse()
+219 30 ITEMS.insert(i % 40, x)
+229 28 x = ITEMS.pop(i % 50)
+234 29 ITEMS.reverse()
+238 30 ITEMS.insert(i % 40, x)
+f 190 245 26 turned
+248 33 def held(n):
+255 34 for i in range(n):
+270 35 mine = [ITEMS.pop(5), ITEMS.pop()]
+280 36 ITEMS.extend(mine)
+290 35 mine = [ITEMS.pop(5), ITEMS.pop()]
+300 36 ITEMS.extend(mine)
+f 249 306 33 held
+309 50 def removed(n):
+315 51 for _ in range(n):
+328 52 EQUAL.remove(Same(1))
+f 310 348 50 removed
+351 55 def work(k):
+355 56 if k == 0:
+356 57 taken_at(5000)
+357 58 elif k == 1:
+358 59 taken_last(5000)
+359 60 elif k == 2:
+360 61 turned(5000)
+362 63 held(5000)
+f 352 364 55 work
+366 73 print(k, len(ITEMS), sorted(ITEMS, key=lambda x: int(x)) == ALL)
+f 367 375 73 <lambda>
+378 66 def main():
+389 67 for k in range(5):
+392 68 threads = [Thread(target=work, args=(k if k < 4 else i,)) for i in range(4)]
+407 69 for t in threads:
+409 70 t.start()
+411 71 for t in threads:
+413 72 t.join()
+416 73 print(k, len(ITEMS), sorted(ITEMS, key=lambda x: int(x)) == ALL)
+434 74 threads = [Thread(target=removed, args=(245,)) for _ in range(4)]
+449 75 for t in threads:
+451 76 t.start()
+453 77 for t in threads:
+455 78 t.join()
+459 79 print(len(EQUAL), [x for x in EQUAL if x != "other"])
+f 379 484 66 main
+487 3 """A list that threads share in dynamic code: pop(), pop(i), insert(), reverse(), extend() and remove() each at one moment, so
+508 8 ALL = [i if i % 2 else str(i) for i in range(600)]   # (of two types: so a list of values of no one type)
+523 9 ITEMS = list(ALL)
+530 47 EQUAL = [Same(1) if i % 50 else "other" for i in range(1000)]
+550 82 main()
+f 488 551 1 <module>
+555 3 """A list that threads share in dynamic code: pop(), pop(i), insert(), reverse(), extend() and remove() each at one moment, so
+g 605
+606 3 """A list that threads share in dynamic code: pop(), pop(i), insert(), reverse(), extend() and remove() each at one moment, so
+g 609
+610 3 """A list that threads share in dynamic code: pop(), pop(i), insert(), reverse(), extend() and remove() each at one moment, so
+g 612
+613 3 """A list that threads share in dynamic code: pop(), pop(i), insert(), reverse(), extend() and remove() each at one moment, so

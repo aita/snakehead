@@ -34,7 +34,6 @@ struct Node : Object {
     static const py::Descriptor descriptor;
     Int v{};
     Any kids{};
-    Any dyn_attrs_{};
 
     SNK_SMALL void init_(Int v, Any kids);
 
@@ -50,7 +49,6 @@ struct Tree : Object {
     Int v{};
     py::member<Tree> left{};
     py::member<Tree> right{};
-    Any dyn_attrs_{};
 
     SNK_SMALL void init_(Int v, Tree* left = nullptr, Tree* right = nullptr);
 

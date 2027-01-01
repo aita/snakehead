@@ -144,15 +144,13 @@ void main()
     Label* lab = py::init_fresh(py::make<Label>(), "a", 1);
     Plain* pl = py::init(py::make<Plain>(), 1, "t", Optional<Int>{py::nothing}, 0);
     str n;
-            SNK_ROOTS(p, d, lab, pl, n, (py::shadow::ErasedWide) held, (str) n_item_1,
-                    (py::shadow::ErasedWide) held_2, (str) n_item_2,
-                    (py::shadow::ErasedWide) held_3, (str) n_item_3, (str) text_2, (Any) value,
-                    (py::shadow::ErasedWide) held_4, (str) n_item_4,
-                    (py::shadow::ErasedWide) held_5, (str) n_item_5, (str) snk_u, (str) snk_u_1,
-                    (str) snk_u_2);
+            SNK_ROOTS(p, d, lab, pl, n, (py::shadow::ErasedWide) held,
+                    (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3, (str) text_2,
+                    (Any) value, (py::shadow::ErasedWide) held_4, (py::shadow::ErasedWide) held_5,
+                    (str) snk_u, (str) snk_u_1, (str) snk_u_2);
     {
         auto&& held = list<str>{"n", "nope", "__dict__", "scale"};  SNK_KEEP(held);
-        for (str n_item_1 : held) {  SNK_KEEP(n_item_1); SNK_GC();
+        for (str n_item_1 : held) {  SNK_GC_WITH(n_item_1);
             n = n_item_1;  SNK_KEEP(n); SNK_POLL(77);
             SNK_TRY {
                 Any v = py::reflect::getattr(p, n);  SNK_CHECK(79);
@@ -166,7 +164,7 @@ void main()
     }
     {
         auto&& held_2 = list<str>{"n", "nope", "scale", "bump", "LIMIT"};  SNK_KEEP(held_2);
-        for (str n_item_2 : held_2) {  SNK_KEEP(n_item_2); SNK_GC();
+        for (str n_item_2 : held_2) {  SNK_GC_WITH(n_item_2);
             n = n_item_2;  SNK_KEEP(n); SNK_POLL(83);
             // L84: print("hasattr", n, hasattr(p, n))
             bool tmp_1 = py::reflect::hasattr(p, n);  SNK_CHECK(84);
@@ -175,7 +173,7 @@ void main()
     }
     {
         auto&& held_3 = list<str>{"tag", "count", "raw"};  SNK_KEEP(held_3);
-        for (str n_item_3 : held_3) {  SNK_KEEP(n_item_3); SNK_GC();
+        for (str n_item_3 : held_3) {  SNK_GC_WITH(n_item_3);
             n = n_item_3;  SNK_KEEP(n); SNK_POLL(86);
             Any iv = py::reflect::getattr(pl, n);  SNK_CHECK(87);
             // L88: print("initvar", n, text(iv), hasattr(pl, n))
@@ -188,7 +186,7 @@ void main()
     Any value = py::box(Int(5));  SNK_KEEP(value); SNK_GC();
     {
         auto&& held_4 = list<str>{"nope", "LIMIT", "bump", "scale"};  SNK_KEEP(held_4);
-        for (str n_item_4 : held_4) {  SNK_KEEP(n_item_4); SNK_GC();
+        for (str n_item_4 : held_4) {  SNK_GC_WITH(n_item_4);
             n = n_item_4;  SNK_KEEP(n); SNK_POLL(91);
             SNK_TRY {
                 py::reflect::setattr(p, n, value);  SNK_CHECK(93);
@@ -200,7 +198,7 @@ void main()
     }
     {
         auto&& held_5 = list<str>{"name", "size", "nope", "show"};  SNK_KEEP(held_5);
-        for (str n_item_5 : held_5) {  SNK_KEEP(n_item_5); SNK_GC();
+        for (str n_item_5 : held_5) {  SNK_GC_WITH(n_item_5);
             n = n_item_5;  SNK_KEEP(n); SNK_POLL(98);
             SNK_TRY {
                 py::reflect::setattr(lab, n, value);  SNK_CHECK(100);

@@ -63,9 +63,8 @@ using py::operator*;
 void MimeTypes::init_(Optional<list<str>> filenames, bool strict)
 {
     SNK_LIB_DEF_RECURSIVE(void);
-    SNK_ROOTS(this, filenames, (str) ext, (str) type_, (py::shadow::ErasedWide) held,
-            (std::pair<str, str>) item324_12, (py::shadow::ErasedWide) held_2,
-            (std::pair<str, str>) item326_12, (py::shadow::ErasedWide) held_3, (str) name);
+    SNK_ROOTS(this, filenames, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
+            (py::shadow::ErasedWide) held_3);
 
     if (!py::load_global(mimetypes::inited)) {
         mimetypes::init(Optional<list<str>>{py::nothing});  SNK_CHECK_GC(319);
@@ -82,36 +81,39 @@ void MimeTypes::init_(Optional<list<str>> filenames, bool strict)
     py::store(this, this->types_map_inv,
             py::stored<list<dict<str, list<str>>>>(this,
             list<dict<str, list<str>>>{dict<str, list<str>>(), dict<str, list<str>>()}));  SNK_GC();
-    str ext;  SNK_KEEP(ext);
-    str type_;  SNK_KEEP(type_);
+    str ext;
+    str type_;
     {
         auto held = py::load_global(mimetypes::_types_map_default).items();
-                SNK_KEEP(held); SNK_GC();
-        for (std::pair<str, str> item324_12 : held) {  SNK_KEEP(item324_12); SNK_GC_POLL(324);
+                SNK_KEEP(held); SNK_GC_WITH(ext, type_);
+        for (std::pair<str, str> item324_12 : held) {  SNK_GC_WITH(ext, type_, item324_12);
+            SNK_REQUIRE(SNK_POLLED_WITH(ext, type_, item324_12), 324);
             // L324: for (ext, type) in _types_map_default.items():
             std::pair<str, str> values_1 = item324_12;
-            ext = values_1.first;  SNK_KEEP(ext);
-            type_ = values_1.second;  SNK_KEEP(type_);
+            ext = values_1.first;
+            type_ = values_1.second;
             add_type(type_, ext, true);  SNK_CHECK(325);
         }
     }
             SNK_CHECK(324);
     {
         auto held_2 = py::load_global(mimetypes::_common_types_default).items();
-                SNK_KEEP(held_2); SNK_GC();
-        for (std::pair<str, str> item326_12 : held_2) {  SNK_KEEP(item326_12); SNK_GC_POLL(326);
+                SNK_KEEP(held_2); SNK_GC_WITH(ext, type_);
+        for (std::pair<str, str> item326_12 : held_2) {  SNK_GC_WITH(ext, type_, item326_12);
+            SNK_REQUIRE(SNK_POLLED_WITH(ext, type_, item326_12), 326);
             // L326: for (ext, type) in _common_types_default.items():
             std::pair<str, str> values_2 = item326_12;
-            ext = values_2.first;  SNK_KEEP(ext);
-            type_ = values_2.second;  SNK_KEEP(type_);
+            ext = values_2.first;
+            type_ = values_2.second;
             add_type(type_, ext, false);  SNK_CHECK(327);
         }
     }
-            SNK_DROP(ext, type_); SNK_CHECK(326);
+            SNK_CHECK(326);
     if (filenames != none) {
         {
             auto held_3 = *filenames;  SNK_KEEP(held_3);
-            for (str name : held_3) {  SNK_KEEP(name); SNK_GC_POLL(329);
+            for (str name : held_3) {  SNK_GC_WITH(name);
+                SNK_REQUIRE(SNK_POLLED_WITH(name), 329);
                 read(name, strict);  SNK_CHECK(330);
             }
         }

@@ -2,7 +2,7 @@
 """Programs that must stop with a given message (runtime checks that CPython has no twin of).
 
 Each tests/expect/*/*.py starts with `# expect: TEXT`: built with Snakehead (its directory's
-snakehead.build), it must exit unsuccessfully with TEXT in its stderr. Further header lines:
+snakehead.toml), it must exit unsuccessfully with TEXT in its stderr. Further header lines:
 
 - `# expect-not: TEXT`: text its stderr must not hold;
 - `# expect-line: N`: the fault is reported at line N of the program (P6: a reflective
@@ -181,7 +181,7 @@ def main() -> int:
                 if needed is not None and python_version(py) < needed:
                     continue  # an older CPython has not the API the program uses
                 c = subprocess.run([py, str(f)], capture_output=True, text=True, env=env, cwd=f.parent)
-                last = c.stderr.strip().splitlines()[-1] if c.stderr.strip() else ""
+                last = next((ln for ln in reversed(c.stderr.strip().splitlines()) if not ln.startswith(" ")), "")   # (a message may go on, indented)
                 c_at = reported_line(c.stderr, where)
                 # the report's frames (reports.py: less what SPEC.md 8.1 allows); the message may
                 # be Snakehead's own (a RecursionError's: each frame once)

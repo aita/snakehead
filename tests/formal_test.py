@@ -186,6 +186,15 @@ INTERP_GAPS = {
 
 # The functions the verified inference finds no type for, and what it does not know.
 UNTYPED = {
+    # (programs of 0.5)
+    ("tests/cases/dynamic_class_constants_computed.py", "Knobs.out"): "x, of a method that no call is seen of",
+    ("tests/cases/dynamic_declined_by_name.py", "A.__add__"): "its operand, of a method that is called by a name given as text",
+    **{("tests/cases/dynamic_held_items.py", f): "the items of a list of ints at first, of ints and floats later" for f in ("Holder.$ov200_row", "Holder.name", "Holder.row", "main")},
+    ("tests/cases/dynamic_idle_methods.py", "Flat.__init__"): "w and h, of a class that every class below replaces: no call gives them",
+    **{("tests/cases/dynamic_quick_puts.py", f): "the items of self.items, a list of None at first" for f in ("Room.append", "Room.move", "Room.put", "Room.twice", "names")},
+    **{("tests/cases/dynamic_type_copies.py", f): "what a copy that nothing calls any more is given" for f in ("$ov200_flat", "main")},
+    **{("tests/cases/none_times_n.py", f): "a list made by [None] * n, whose items come later" for f in ("$init", "tree", "Slots[Node].__init__", "Slots[Node].add", "Slots[int | None].__init__", "Slots[int | None].add", "Slots[int].__init__", "Slots[int].add", "Slots[str].__init__", "Slots[str].add")},
+    ("tests/cases/zeros_of_used_memory.py", "main"): "lists made by [None] * n, whose items come later",
     **{("tests/cases/dynamic_index_methods.py", f): "an item of a list of values of several types" for f in ("index_any", "store_any")},
     **{("tests/cases/dynamic_nested_generators.py", f): "a generator made in a generator's body" for f in ("closed", "main")},
     # (one copy for the types of each call: what the name of the function as written, or a copy that nothing calls any more, is given)
@@ -310,7 +319,13 @@ UNTYPED = {
 # a function of dynamic code, one instance for each call's types, whose result the compiler has as Any; and
 # one that gives what struct.unpack() does, a tuple of Any, which the compiler has as Any; and
 # a field that starts as None (or a list of None), where the functions that store another value are left to the compiler.
-DISPLAYS = {# (list displays: of values of several types, and of tuples of narrower items than the hint of the list they go to)
+DISPLAYS = {# (programs of 0.5, each of a kind below: a copy of a function for the types of a call, a list whose later items are of another type, a
+            # field that starts as None, a tuple of Anys where the compiler has an Any)
+            ("dynamic_computed_names_apart.py", "lambda (value)"), ("dynamic_constant_branches.py", "$ov200_read"), ("dynamic_constant_branches.py", "$ov250_read"),
+            ("dynamic_held_items.py", "Holder.__init__"), ("dynamic_held_items.py", "Holder.fill"), ("dynamic_none.py", "Box.__init__"),
+            ("dynamic_quick_puts.py", "Room.__init__"), ("dynamic_struct_known.py", "H.f"),
+            *(("dynamic_argparse_classes.py", u) for u in ("HtmlDiff._convert_flags", "SequenceMatcher._SequenceMatcher__chain_b", "consume_optional (value)")),
+            # (list displays: of values of several types, and of tuples of narrower items than the hint of the list they go to)
             ("dynamic_genexp_stop.py", "lambda"), *(("dynamic_tagged_records.py", f) for f in ("mixed", "one", "ops")),
             *(("std_wsgiref.py", f) for f in ("app", "handler", "lambda (value)")),
             # (copies for the types of each call; a list of None or of nothing, stored into later)
@@ -322,7 +337,7 @@ DISPLAYS = {# (list displays: of values of several types, and of tuples of narro
             # (the flow of types sees what the calls and the paths give; the verified inference the first of it, or nothing)
             # (sum() from a start of another type; what a base's method gives, which every class below replaces; lambdas whose holder gives an Any)
             ("dynamic_sum_start.py", "total[float]"), ("dynamic_replaced_methods_of_base.py", "Flat.__getitem__"),
-            *((f"dynamic_{f}.py", n) for f in ("collections_int_float", "number_unions_quick") for n in ("lambda", "lambda (value)")),
+            *((f"dynamic_{f}.py", n) for f in ("collections_int_float",) for n in ("lambda", "lambda (value)")),
             ("dynamic_enum_isinstance.py", "e"),   # (the base that the first two of its values have)
             ("dynamic_method_family_results.py", "Node.value"), ("dynamic_method_family_results.py", "Text.value"), ("recursion_defaults.py", "Walk.go"), ("threads_dynamic_list_store.py", "work"),
             # (the flow of types sees what the calls and the paths give; the verified inference the first of it, or nothing)
@@ -347,10 +362,10 @@ DISPLAYS = {# (list displays: of values of several types, and of tuples of narro
             ("dynamic_bytes_errors.py", "lambda (value)"), ("star_args_derived.py", "main"),
             ("dynamic_equal_raises.py", "lambda (value)"), ("dynamic_genexp_stop.py", "lambda (value)"),
             ("dynamic_bytes_objects.py", "lambda (value)"), ("dynamic_math_log.py", "main"), ("dynamic_namedtuple.py", "lambda (value)"),
-            ("dynamic_namedtuple_values.py", "lambda (value)"), ("dynamic_object_index.py", "lambda (value)"), ("dynamic_special_results.py", "lambda (value)"),
+            ("dynamic_namedtuple_values.py", "lambda (value)"), ("dynamic_special_results.py", "lambda (value)"),
             *((f"{f}.py", "lambda (value)") for f in ("dynamic_below_builtin_names", "dynamic_below_list_dict", "dynamic_class_attributes_over", "dynamic_except_computed", "dynamic_functools_wraps", "dynamic_own_names", "dynamic_slice_objects", "dynamic_stdout_assigned", "dynamic_class_scope", "dynamic_replaced_methods", "dynamic_struct_formats", "dynamic_top_lambdas")),
             ("dynamic_top_lambdas.py", "lambda"), ("dynamic_namedtuple_asdict.py", "f"),
-            ("dynamic_abstract_made.py", "Shape.area"), ("dynamic_abstract_made.py", "Shape.name"), *(("dynamic_copy_shapes.py", u) for u in ("circles", "others", "shared")), ("dynamic_quick_loops.py", "Grid.__init__"), ("dynamic_quick_loops.py", "Rows.__init__"), ("dynamic_shadowed_builtins.py", "Shape.area"), ("dynamic_struct_formats.py", "$init"), ("dynamic_constant_branches.py", "read"),
+            ("dynamic_abstract_made.py", "Shape.area"), ("dynamic_abstract_made.py", "Shape.name"), *(("dynamic_copy_shapes.py", u) for u in ("circles", "others", "shared")), ("dynamic_quick_loops.py", "Grid.__init__"), ("dynamic_quick_loops.py", "Rows.__init__"), ("dynamic_shadowed_builtins.py", "Shape.area"), ("dynamic_struct_formats.py", "$init"), 
             *(("dynamic_struct_known.py", u) for u in ("H.g", "R.go", "again", "mixed")),
             *(("dynamic_struct_scopes.py", u) for u in ("C.r", "Q.go", "R.go", "g", "h", "inner (value)", "m", "rd")),
             *(("dynamic_struct_unset.py", u) for u in ("T.take", "U.go", "field", "field (value)", "g", "g1", "g2", "g3", "rd", "s", "use")),
@@ -367,7 +382,7 @@ DISPLAYS = {# (list displays: of values of several types, and of tuples of narro
             *((f"{f}.py", "lambda (value)") for f in ("dyn_typed_dict_reads", "dynamic_any_at_one_place", "dynamic_early_reads", "dynamic_exception_texts",
                                                      "dynamic_set_looked_for", "std_names_by_text")),
             # (a list display of ints, of strs or of objects that goes where the compiler has Anys)
-            ("dynamic_class_called.py", "main"), ("dynamic_list_items_stored.py", "main"), ("dynamic_list_items_stored.py", "tree"),
+            ("dynamic_list_items_stored.py", "main"), ("dynamic_list_items_stored.py", "tree"),
             ("dynamic_list_of_tuples.py", "nested"), ("dynamic_recursion_displays.py", "$init"),
             ("dynamic_pickle_plain.py", "$init"), ("dynamic_below_list_field.py", "lambda (value)"), ("dynamic_pickle_pickler.py", "lambda (value)"),
             *(("exception_own_attributes.py", u) for u in ("Early.__init__", "Field.__init__", "outside")),
@@ -725,7 +740,7 @@ def controls(exe: Path, update: bool) -> int:
                 continue
             a, b, c, d = map(int, m.groups())
             total.update(locals=b, expressions=d)
-            if b - a > WIDER.get((f.name, bool(mode)), 0) or c != d:
+            if b - a > WIDER.get((f.name, bool(mode)), 0) or d - c > WIDER_EXPRESSIONS.get(f.name, 0):
                 print(f"FAIL {f.name} {' '.join(mode)}: a range narrower by one passes: {m.group(0)}")
                 failed += 1
         if total["locals"] < 130 or total["expressions"] < 1500:
@@ -755,8 +770,10 @@ NOT_OF_THE_SHAPE = {"Named", "Below", "Self1"}
 NEVER_A_VALUE = {"NeverIn", "NeverIndex", "NeverCount", "NeverRemoved", "NeverKey", "NeverMember", "NeverList", "NeverTuple"}
 
 
-# The fields' ends that pass narrower by one: the range found is wider than the rules need
-WIDER_FIELDS = {"claims.py": ["Body.steps held high", "Body.steps settled high"]}
+# The fields' and parameters' ends that pass narrower by one: the range found is wider than the rules need
+WIDER_FIELDS = {
+    "claims.py": ["Body.steps held high", "Body.steps settled high"],
+}
 
 
 def fields_narrower(exe: Path) -> int:
@@ -885,6 +902,8 @@ def as_built(snakehead: Path, exe: Path, python: str, f: Path, plain: subprocess
 
 # The locals' ends that pass narrower by one: the compiler's range is wider than the rules' there.
 WIDER = {("examples.py", False): 1}
+# and of expressions: after `if n == 0: return` the rules know that n is not 0, its range's end, and Semantic.Ranges does not
+WIDER_EXPRESSIONS = {"user_exceptions.py": 1}
 
 
 def corpus_program(snakehead: Path, exe: Path, python: str, f: Path, new: bool) -> tuple[Counter[str], Counter[str], str, list[str]]:
@@ -1032,7 +1051,8 @@ def corpus_program(snakehead: Path, exe: Path, python: str, f: Path, new: bool) 
 # typing.cast, which the HIR does not keep (the value is one already), so that the verified
 # inference finds the value's own, narrower type; a method of each class of a hierarchy, whose own is
 # the narrower one; a __repr__ or a __hash__ that only raises or exits, which the compiler takes to give a str, an int.
-NARROWER = {# a field, a local or a parameter that starts as None or empty, whose later values the verified inference does not see
+NARROWER = {("any_callable_args.py", "maybe"), ("any_callable_args.py", "maybe (value)"),   # (a function or None, called with either)
+            # a field, a local or a parameter that starts as None or empty, whose later values the verified inference does not see
             ("value_classes_apart.py", "Node.__init__"),
             ("enum_isinstance_union.py", "g"),   # (the first call's enum; another gives an int)
             ("dynamic_any_hints.py", "Vec.__init__"), ("generator_kinds.py", "main"), ("heapq_objects_expression.py", "H.__init__"), ("recursion_defaults.py", "Walk.go"), ("threads_dynamic_list_store.py", "work"), ("threads_opt.py", "Counter.__init__"), ("threads_unshared.py", "Later.__init__"),

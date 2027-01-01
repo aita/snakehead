@@ -1,40 +1,40 @@
 snakehead-sourcemap 1
 file union_nested_fields.cppm union_nested_fields.py
 0 85 main()
-56 8 class A:
-73 13 class B:
-90 18 class X:
-107 23 class Y:
-124 28 class P:
-140 32 class Half:
-155 41 class Sub(Half):
-164 46 class Twice:
-181 51 class Text:
+57 8 class A:
+74 13 class B:
+91 18 class X:
+108 23 class Y:
+125 28 class P:
+141 32 class Half:
+156 41 class Sub(Half):
+165 46 class Twice:
+182 51 class Text:
 file union_nested_fields.impl.cpp union_nested_fields.py
 0 85 main()
-59 33 def __init__(self, n: int) -> None:
-61 34 self.n = n
-65 37 def twice(self) -> int:
-67 38 return self.n * 2
-83 55 def line(p: P) -> int:
-88 56 return p.node.r.line
-f 84 95 55 line
-98 59 def among(p: P) -> bool:
-103 60 return p.node.r.line in (1, 2) or 5 < p.node.r.line < 9
-f 99 136 59 among
-139 63 def make(n: int) -> X | Y:
-143 64 print("make", n)
-144 65 return X(A(n)) if n > 0 else Y(B(n))
-f 140 150 63 make
-153 68 def twice(r: Half | Twice) -> int:
-155 69 return r.twice
-159 72 def shown(r: Sub | Text) -> str:
-164 73 return f"{r.twice}"
-f 160 170 72 shown
-173 76 def main() -> None:
-187 77 print(line(P(X(A(3)))), line(P(Y(B(4)))))
-197 78 print(make(1).r.line, make(-1).r.line + make(2).r.line)
-217 79 print(among(P(X(A(2)))), among(P(X(A(4)))), among(P(Y(B(7)))))
-230 80 print(twice(Half(4)), twice(Twice(5)), twice(Sub(6)))
-237 81 print(shown(Sub(1)), shown(Text("c")))
-f 174 244 76 main
+60 33 def __init__(self, n: int) -> None:
+62 34 self.n = n
+66 37 def twice(self) -> int:
+68 38 return self.n * 2
+84 55 def line(p: P) -> int:
+89 56 return p.node.r.line
+f 85 96 55 line
+99 59 def among(p: P) -> bool:
+104 60 return p.node.r.line in (1, 2) or 5 < p.node.r.line < 9
+f 100 137 59 among
+140 63 def make(n: int) -> X | Y:
+144 64 print("make", n)
+145 65 return X(A(n)) if n > 0 else Y(B(n))
+f 141 151 63 make
+154 68 def twice(r: Half | Twice) -> int:
+156 69 return r.twice
+160 72 def shown(r: Sub | Text) -> str:
+165 73 return f"{r.twice}"
+f 161 171 72 shown
+174 76 def main() -> None:
+188 77 print(line(P(X(A(3)))), line(P(Y(B(4)))))
+198 78 print(make(1).r.line, make(-1).r.line + make(2).r.line)
+218 79 print(among(P(X(A(2)))), among(P(X(A(4)))), among(P(Y(B(7)))))
+231 80 print(twice(Half(4)), twice(Twice(5)), twice(Sub(6)))
+238 81 print(shown(Sub(1)), shown(Text("c")))
+f 175 245 76 main

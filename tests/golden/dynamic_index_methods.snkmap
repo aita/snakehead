@@ -15,18 +15,18 @@ file _dyn_operator.cppm ../../stdlib/_dyn_operator.py
 file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
 file dynamic_index_methods.cppm dynamic_index_methods.py
 33 8 class Seen:
-52 22 class ByInt:
-64 27 class ByStr:
-76 32 class ByBoth:
-94 43 class Kept(ByBoth):
-102 47 class Asked:
-114 52 class Spread:
-126 57 class Unpacked:
-138 62 class Hidden:
-155 71 class Keyed:
-170 79 class Dropped:
-185 87 class Library:
-200 95 class Added:
+51 22 class ByInt:
+62 27 class ByStr:
+73 32 class ByBoth:
+91 43 class Kept(ByBoth):
+99 47 class Asked:
+110 52 class Spread:
+121 57 class Unpacked:
+132 62 class Hidden:
+149 71 class Keyed:
+163 79 class Dropped:
+178 87 class Library:
+193 95 class Added:
 file dynamic_index_methods.impl.cpp dynamic_index_methods.py
 33 9 def __init__(self):
 37 10 self.log = []
@@ -145,24 +145,24 @@ g 520
 565 148 print(list(seen), 1 in seen, seen.log)
 f 386 580 1 <module>
 584 0 
-g 719
-g 722
-g 726
-g 742
-g 757
-g 773
-g 780
-g 803
-g 818
-g 832
+g 718
+g 721
+g 725
+g 740
+g 754
+g 769
+g 776
+g 799
+g 813
+g 826
+g 849
 g 856
-g 863
-g 879
-g 882
-g 897
-g 900
-g 915
-g 918
+g 872
+g 875
+g 889
+g 892
+g 907
+g 910
+g 937
+g 940
 g 945
-g 948
-g 953

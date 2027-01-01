@@ -1,40 +1,40 @@
 snakehead-sourcemap 1
 file none_values.cppm none_values.py
-25 4 class Seen:
+26 4 class Seen:
 file none_values.impl.cpp none_values.py
-23 5 def __init__(self) -> None:
-27 6 self.names: dict[str, None] = {}
-28 7 self.last: None = None
-f 24 29 5 __init__
-32 9 def add(self, n: str) -> None:
-36 10 self.names[n] = None
-f 33 37 9 add
-40 12 def __iter__(self) -> Iterator[str]:
-44 13 return iter(list(self.names))
-f 41 45 12 __iter__
-48 16 def nothing(x: dict[int, None], k: int) -> None:
-53 17 return x[k]
-f 49 56 16 nothing
-59 20 def main() -> None:
-69 21 s = Seen()
-70 22 for n in ["b", "a", "b"]:
-73 23 s.add(n)
-77 24 print(list(s), len(s.names), s.last)
-l 82 85
-l 86 87
-89 25 try:
-90 26 nothing({1: None}, 2)
-l 90 91
-92 28 print("KeyError", e)
-l 92 93
-94 29 d: dict[str, dict[int, None]] = {"x": {1: None}}
-98 30 d["x"][2] = None
-102 31 print(len(d["x"]), [k for k in d["x"]], sum(k for k in d["x"]))
-119 32 print(len({3: None}), {3: None}[3])
-125 33 for k, v in d["x"].items():
-131 34 print(k, v)
-134 35 c = {(1, "a"): None, (2, "b"): None}
-138 36 print((1, "a") in c, len(c), list(c)[0])
-f 60 143 20 main
-146 39 main()
-f 147 151 1 <module>
+24 5 def __init__(self) -> None:
+28 6 self.names: dict[str, None] = {}
+29 7 self.last: None = None
+f 25 30 5 __init__
+33 9 def add(self, n: str) -> None:
+37 10 self.names[n] = None
+f 34 38 9 add
+41 12 def __iter__(self) -> Iterator[str]:
+45 13 return iter(list(self.names))
+f 42 46 12 __iter__
+49 16 def nothing(x: dict[int, None], k: int) -> None:
+54 17 return x[k]
+f 50 57 16 nothing
+60 20 def main() -> None:
+70 21 s = Seen()
+71 22 for n in ["b", "a", "b"]:
+74 23 s.add(n)
+78 24 print(list(s), len(s.names), s.last)
+l 83 86
+l 87 88
+90 25 try:
+91 26 nothing({1: None}, 2)
+l 91 92
+93 28 print("KeyError", e)
+l 93 94
+95 29 d: dict[str, dict[int, None]] = {"x": {1: None}}
+99 30 d["x"][2] = None
+103 31 print(len(d["x"]), [k for k in d["x"]], sum(k for k in d["x"]))
+120 32 print(len({3: None}), {3: None}[3])
+126 33 for k, v in d["x"].items():
+132 34 print(k, v)
+135 35 c = {(1, "a"): None, (2, "b"): None}
+139 36 print((1, "a") in c, len(c), list(c)[0])
+f 61 144 20 main
+147 39 main()
+f 148 152 1 <module>

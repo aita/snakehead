@@ -41,7 +41,7 @@ let names ~where text =
 let inlines ~inline = match Sys.getenv_opt "SNAKEHEAD_INLINE" with Some "1" -> true | Some "0" -> false | _ -> inline
 
 (* What to leave out: the command line's -X no-opt[=NAMES] ([Some ""]: all), then the environment's
-   SNAKEHEAD_NO_OPT (1: all; 0 or empty: not set), then the project's build(opt=...). [small]: a build for size
+   SNAKEHEAD_NO_OPT (1: all; 0 or empty: not set), then the project's opt in [build]. [small]: a build for size
    (--size=small), which has no loop twice. *)
 let configure ~inline ~small ~(command : string option) ~(project : Semantic.Project.opt) =
   off := (if inlines ~inline then [] else [ Inline.rewrite.name ]) @ (if small then [ Bounds.rewrite.name; quick ] else []) @ (match (command, Sys.getenv_opt "SNAKEHEAD_NO_OPT", project) with
@@ -52,7 +52,7 @@ let configure ~inline ~small ~(command : string option) ~(project : Semantic.Pro
       | None, _, Semantic.Project.Opt_all -> []
       | None, _, Opt_none -> all
       | None, _, Opt_only ns ->
-        List.iter (check_name ~where:"build(opt=...)") ns;
+        List.iter (check_name ~where:"opt in [build]") ns;
         List.filter (fun n -> not (List.mem n ns)) all)
 
 (* The setting as a key of a build's inputs *)
@@ -110,10 +110,11 @@ let run_all ~vm active (p : program) : report =
     (* a constrained generic function: its instances alone, then its body of theirs *)
     let instances = Semantic.Hold.of_instances in
     (* each function once: an instance of a constrained generic function is beside it *)
-    let seen = ref [] in
+    let seen = Hashtbl.create 64 in
     let rec func (f : func) =
-      if not (List.memq f !seen) then begin
-        seen := f :: !seen;
+      let key = func_key f in
+      if not (List.memq f (Hashtbl.find_all seen key)) then begin
+        Hashtbl.add seen key f;
         body_of f
       end
     and body_of (f : func) =
@@ -133,7 +134,7 @@ let run_all ~vm active (p : program) : report =
     List.iter func (program_funcs p);
     List.iter meth (program_meths p);
     if !any then begin
-      try Semantic.Passes.analyse_again p
+      try Semantic.Passes.analyse_again ~rewritten:true p
       with Syntax.Diag.Error (l, why) ->
         failwith (Printf.sprintf "internal error: a rewrite of the HIR made what the checker refuses (-X no-opt compiles the program): %s"
                     (Syntax.Diag.format ~file:!Syntax.Diag.file l why))

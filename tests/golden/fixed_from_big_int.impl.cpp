@@ -21,7 +21,7 @@ using py::Exception, py::Int, py::OverflowError, py::ValueError, py::dict, py::l
 constexpr const char* snk_file_ = "fixed_from_big_int.py";
 
 // L6: def f(k: int, v: int) -> str:
-str f(Int k, Int v)
+str f(std::int64_t k, Int v)
 {
     SNK_DEF("f", 6, str);
 
@@ -89,7 +89,7 @@ str f(Int k, Int v)
         return py::to_str(static_cast<std::uint64_t>(
                 static_cast<std::int64_t>(py::own::low_bits(Int::from_u64(v.low_bits())))));
     }
-    if (k == 18) {  SNK_ROOTS(k, v);
+    if (k == 18) {  SNK_ROOTS(v);
         return py::format(py::cmp_lt(c,
                 (
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
@@ -124,7 +124,7 @@ void main()
                 for (Int v : held) {  SNK_KEEP(v); SNK_GC_POLL(35);
                     SNK_TRY {
                         // L37: print(k, v, f(k, v))
-                        str f_1 = fixed_from_big_int::f(py::small(k), v);  SNK_CHECK(37);
+                        str f_1 = fixed_from_big_int::f(k, v);  SNK_CHECK(37);
                         py::print(k, v, f_1);  SNK_CHECK(37);
                     } SNK_EXCEPT(OverflowError, e) {
                         py::print(k, v, py::text_of_exception(e));  SNK_CHECK(39);
@@ -274,7 +274,7 @@ void shifts(Int n)
 // fixed_from_big_int.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::shadow::ErasedWide) held, (Int) count_item_1);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::shadow::ErasedWide) held);
 
     fixed_from_big_int::main();  SNK_CHECK(42);
 
@@ -289,7 +289,7 @@ void snk_h_top()
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, -3, {0u, 0u, 1024u}};
                 return py::bigint::constant_int(k); }())};  SNK_KEEP(held);
-        for (Int count_item_1 : held) {  SNK_KEEP(count_item_1); SNK_GC();
+        for (Int count_item_1 : held) {  SNK_GC_WITH(count_item_1);
             fixed_from_big_int::count = count_item_1;  SNK_POLL(74);
             fixed_from_big_int::snk_h_set_count = true;
             // L75: shifts(count)

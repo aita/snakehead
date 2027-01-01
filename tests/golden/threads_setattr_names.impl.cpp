@@ -192,8 +192,7 @@ void main()
                     (::snk::threading::Thread*) thread_1, (fn<void()>) _call4_2,
                     (::snk::threading::Thread*) thread_2, (fn<void()>) _call4_3,
                     (::snk::threading::Thread*) thread_3, (fn<void()>) _call4_4,
-                    (list<::snk::threading::Thread*>) ts, (::snk::threading::Thread*) t,
-                    (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2);
+                    (list<::snk::threading::Thread*>) ts);
     names =
             py::box(list<Any>{py::box(str("").join(list<str>{"", "a"})),
             py::box(str("").join(list<str>{"", "b"}))});  SNK_KEEP(names); SNK_GC();
@@ -241,16 +240,18 @@ void main()
             thread_2,
             thread_3,
             thread_4};  SNK_KEEP(ts); SNK_DROP(thread_1, thread_2, thread_3);
-    ::snk::threading::Thread* t;
-    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_KEEP(t_item_1); SNK_GC();
-        t = t_item_1;  SNK_KEEP(t); SNK_POLL(40);
+    ::snk::threading::Thread* t = nullptr;
+    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_GC_WITH(t, t_item_1);
+        t = t_item_1;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 40);
         t->start();  SNK_CHECK(41);
     }
-    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
-        t = t_item_2;  SNK_KEEP(t); SNK_POLL(42);
+    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_GC_WITH(t, t_item_2);
+        t = t_item_2;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 42);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(43);
     }
-            SNK_DROP(t, ts);
+            SNK_DROP(ts);
     py::print(py::box(out_));  SNK_DROP(out_); SNK_CHECK_GC(44);
 }
 

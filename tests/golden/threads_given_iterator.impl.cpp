@@ -67,10 +67,11 @@ void totals(dict<str, Iterator<Int>*> its)
     SNK_DEF("totals", 30, void);
 
     {
-                SNK_ROOTS(its, (py::shadow::ErasedWide) held, (Iterator<Int>*) it,
-                        (Int) sum_of_comp, (Int) elt, (Iterator<Int>*) generator_1);
+                SNK_ROOTS(its, (py::shadow::ErasedWide) held, (Int) sum_of_comp, (Int) elt,
+                        (Iterator<Int>*) generator_1);
         auto held = its.values();  SNK_KEEP(held); SNK_DROP(its); SNK_GC();
-        for (Iterator<Int>* it : held) {  SNK_KEEP(it); SNK_GC_POLL(31);
+        for (Iterator<Int>* it : held) {  SNK_GC_WITH(it);
+            SNK_REQUIRE(SNK_POLLED_WITH(it), 31);
             // L32: OUT.append(sum(it))
             Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
             Int elt;  SNK_KEEP(elt);

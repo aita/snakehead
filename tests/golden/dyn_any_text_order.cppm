@@ -28,7 +28,6 @@ struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    Any dyn_attrs_{};
 
     // (object.__str__: its __repr__)
     str str_();

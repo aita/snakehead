@@ -162,7 +162,7 @@ void Logger::init_(str prefix, tuple_of<str> tags)
 }
 
 // L73: def log(self, *parts: Part, level: int = 0) -> None:
-void Logger::log(tuple_of<Part*> parts, Int level)
+void Logger::log(tuple_of<Part*> parts, std::int64_t level)
 {
     SNK_DEF("log", 73, void);
 
@@ -170,7 +170,7 @@ void Logger::log(tuple_of<Part*> parts, Int level)
     str snk_u = this->prefix;
     tuple_of<str> snk_u_1 = this->tags;
     list<str> comp = list<str>::with_room(py::room_of(parts));
-    for (Part* p : parts) {  SNK_GC_WITH(parts, level, snk_u, snk_u_1, comp, p); SNK_POLL(74);
+    for (Part* p : parts) {  SNK_GC_WITH(parts, snk_u, snk_u_1, comp, p); SNK_POLL(74);
         comp.append(p->text);
     }
     py::print(snk_u, snk_u_1, level, comp);  SNK_CHECK_GC(74);
@@ -227,15 +227,15 @@ void show(tuple_of<str> args)
 }
 
 // L30: def clamp(x: int, /, lo: int = 0, hi: int = 10) -> int:
-SNK_SMALL Int clamp(Int x, Int lo, Int hi)
+SNK_SMALL std::int64_t clamp(std::int64_t x, std::int64_t lo, std::int64_t hi)
 {
-    SNK_DEF("clamp", 30, Int);
+    SNK_DEF("clamp", 30, std::int64_t);
 
-    return py::max_of<Int>(lo, py::min_of<Int>(x, hi));
+    return py::max_of<Int>(lo, py::min_of<Int>(x, hi)).value();
 }
 
 // L34: def window(*, width: int, height: int = 2) -> int:
-SNK_SMALL Int window(Int width, Int height)
+SNK_SMALL std::int64_t window(std::int64_t width, std::int64_t height)
 {
     return width * height;
 }
@@ -302,7 +302,7 @@ list<str> counts(tuple_of<str> words)
 }
 
 // L59: def pick(xs: tuple[int, ...], i: int) -> int:
-SNK_SMALL Int pick(tuple_of<Int> xs, Int i)
+SNK_SMALL Int pick(tuple_of<Int> xs, std::int64_t i)
 {
     SNK_DEF_LEAF("pick", 59, Int);
 
@@ -334,12 +334,12 @@ SNK_SMALL str head_tail(Int first, tuple_of<Int> others)
 }
 
 // L116: def order(tag: str) -> int:
-SNK_SMALL Int order(str tag)
+SNK_SMALL std::int64_t order(str tag)
 {
-    SNK_DEF("order", 116, Int);
+    SNK_DEF("order", 116, std::int64_t);
 
     py::print("  evaluated", tag);  SNK_CHECK(117);
-    return py::len(tag);
+    return py::len(tag).value();
 }
 
 Int add_closure_0::operator()(tuple_of<Int> xs, Int extra)
@@ -422,11 +422,11 @@ void main()
     varargs::show(tuple_of<str>{"a"});  SNK_CHECK(138);
     varargs::show(tuple_of<str>{"a", "b", "c"});  SNK_CHECK(139);
     // L140: print(clamp(15), clamp(-3), clamp(5, 6), clamp(5, hi=4), clamp(12, lo=1, hi=11))
-    Int clamp_1 = varargs::clamp(15, 0, 10);  SNK_CHECK(140);
-    Int clamp_2 = varargs::clamp(-3, 0, 10);  SNK_CHECK(140);
-    Int clamp_3 = varargs::clamp(5, 6, 10);  SNK_CHECK(140);
-    Int clamp_4 = varargs::clamp(5, 0, 4);  SNK_CHECK(140);
-    Int clamp_5 = varargs::clamp(12, 1, 11);  SNK_CHECK(140);
+    std::int64_t clamp_1 = varargs::clamp(15, 0, 10);  SNK_CHECK(140);
+    std::int64_t clamp_2 = varargs::clamp(-3, 0, 10);  SNK_CHECK(140);
+    std::int64_t clamp_3 = varargs::clamp(5, 6, 10);  SNK_CHECK(140);
+    std::int64_t clamp_4 = varargs::clamp(5, 0, 4);  SNK_CHECK(140);
+    std::int64_t clamp_5 = varargs::clamp(12, 1, 11);  SNK_CHECK(140);
     py::print(clamp_1, clamp_2, clamp_3, clamp_4, clamp_5);  SNK_CHECK_GC(140);
     py::print(varargs::window(3, 2), varargs::window(2, 5));  SNK_CHECK_GC(141);
     // L142: print(stats(3, 1, 2), rest(1, 2, 3), rest(1), rest(), every_other("a", "b", "c", "d",
@@ -551,16 +551,13 @@ void main()
     py::print(comp_5, comp_6);  SNK_CHECK_GC(160);
     // L162: print(describe("order", float(order("ab")), float(order("cde")),
     //         scale=float(order("f"))))
-    Int order_1 = varargs::order("ab");  SNK_CHECK(162);
-    double value_1{};
-    SNK_REQUIRE(py::to_float(order_1, value_1), 162);
-    Int order_2 = varargs::order("cde");  SNK_CHECK(162);
-    double value_2{};
-    SNK_REQUIRE(py::to_float(order_2, value_2), 162);
+    std::int64_t order_1 = varargs::order("ab");  SNK_CHECK(162);
+    double value_1 = static_cast<double>(order_1);
+    std::int64_t order_2 = varargs::order("cde");  SNK_CHECK(162);
+    double value_2 = static_cast<double>(order_2);
     tuple_of<double> values = tuple_of<double>{value_1, value_2};
-    Int order_3 = varargs::order("f");  SNK_CHECK(162);
-    double value_3{};
-    SNK_REQUIRE(py::to_float(order_3, value_3), 162);
+    std::int64_t order_3 = varargs::order("f");  SNK_CHECK(162);
+    double value_3 = static_cast<double>(order_3);
     str describe_4 = varargs::describe("order", values, ", ", value_3);  SNK_CHECK(162);
     py::print(describe_4);  SNK_CHECK_GC(162);
     // L163: print(pick((1, 2), 2))

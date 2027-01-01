@@ -101,12 +101,10 @@ void kinds()
                     (fn<void(::snk::_snakehead_log::Record*)>) tmp_2,
                     (fn<void(::snk::_snakehead_log::Record*)>) tmp_3,
                     (list<fn<void(::snk::_snakehead_log::Record*)>>) sinks,
-                    (fn<void(::snk::_snakehead_log::Record*)>) s,
                     (Optional<dict<str, Any>>) made_38_28_,
                     (::snk::_snakehead_log::Logger*) logger_39_38_,
                     (Optional<dict<str, Any>>) made_39_38_,
-                    (fn<void(::snk::_snakehead_log::Record*)>) again,
-                    (::snk::_snakehead_log::Record*) r);
+                    (fn<void(::snk::_snakehead_log::Record*)>) again);
     // L35: sinks: list[log.Sink] = [kept.append, lambda r: print("lambda", r.msg), c.count, shown,
     //         log.Text(Out("text"), time=False)]
     fn<void(::snk::_snakehead_log::Record*)> result_1 = lambda_closure_1{}(kept);
@@ -120,7 +118,7 @@ void kinds()
             py::init(py::make<Out>(), "text")), false, false);  SNK_CHECK(35);
     list<fn<void(::snk::_snakehead_log::Record*)>> sinks{result_1, tmp_1, tmp_2, tmp_3, Text_1};
             SNK_KEEP(sinks); SNK_DROP(result_1, tmp_1, tmp_2, tmp_3);
-    for (fn<void(::snk::_snakehead_log::Record*)> s : sinks) {  SNK_KEEP(s); SNK_GC_POLL(36);
+    for (fn<void(::snk::_snakehead_log::Record*)> s : sinks) {  SNK_GC_WITH(s); SNK_POLL(36);
         ::snk::_snakehead_log::configure(Optional<Int>{py::nothing},
                 Optional<dict<str, Int>>{py::nothing}, s, Optional<list<str>>{py::nothing},
                 Optional<dict<str, Any>>{py::nothing});  SNK_CHECK(37);
@@ -159,7 +157,7 @@ void kinds()
     fn<void(::snk::_snakehead_log::Record*)> again =
             ::snk::_snakehead_log::Text(py::make<::snk::_snakehead_log::SupportsWrite_of<Out*>>(
             py::init(py::make<Out>(), "again")), false, false);  SNK_KEEP(again); SNK_CHECK(42);
-    for (::snk::_snakehead_log::Record* r : kept) {  SNK_KEEP(r); SNK_GC_POLL(43);
+    for (::snk::_snakehead_log::Record* r : kept) {  SNK_GC_WITH(r); SNK_POLL(43);
         again(r);  SNK_CHECK(44);
     }
 }

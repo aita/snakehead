@@ -408,7 +408,7 @@ let place ?(raw = true) ?(generator = false) (body : stmt list) ~(params : var l
     Hashtbl.iter (fun vid (v : var) ->
         Option.iter (fun id -> Hashtbl.replace occ vid ((v, [ (id, 0) ]) :: Hashtbl.find occ vid)) (List.assoc_opt (Names.set_flag v.vname) flagged)) vars;
   let decisions = Hashtbl.create 32 and raw_loops = Hashtbl.create 8 in
-  let ranges = lazy (if raw then Ranges.analyse ~fields:Field_ranges.range ~params body else Ranges.analyse ~params body) in
+  let ranges = lazy (if raw then Ranges.analyse ~fields:Field_ranges.range ~given:Field_ranges.param ~result:Field_ranges.result ~params body else Ranges.analyse ~params body) in
   Hashtbl.iter (fun vid occs ->
       let v = Hashtbl.find vars vid in
       let paths = List.map snd occs in
@@ -584,13 +584,14 @@ let gen_closes (f : func) =
 
 (* A generator's struct holds its locals as members beside its own (next, state, sent,
    returned, type) and is named as the generator: the first of its locals (in order of their
-   ids, then its parameters) whose C++ name is one of those. *)
+   ids, then its parameters) whose C++ name is one of those (None once unique_generator_locals has run). *)
+let generator_members = [ "next"; "state"; "sent"; "returned"; "type" ]
 let generator_member_clash (f : func) =
   let pvars = List.map (fun p -> p.pvar) f.fsig.params in
   let locals = List.filter (fun v -> not (List.exists (fun (p : var) -> p.vid = v.vid) pvars)) (collect_vars [] f.body) in
   let locals = List.sort (fun (a : var) b -> compare a.vid b.vid) locals in
   let gname = Context.func_cname f in
-  List.find_opt (fun (v : var) -> v.cname_ = gname || List.mem v.cname_ [ "next"; "state"; "sent"; "returned"; "type" ]) (locals @ pvars)
+  List.find_opt (fun (v : var) -> v.cname_ = gname || List.mem v.cname_ generator_members) (locals @ pvars)
 
 (* A generator's locals become its struct's fields, where two variables of one C++ name and
    different types (two `except E as e` of different exception classes) would be two
@@ -648,6 +649,8 @@ let unique_generator_locals (f : func) =
         v.cname_ <- n;
         Hashtbl.replace used n ();
         Hashtbl.replace seen n (v.vname, key v) in
+    (* (the struct's own members: generator_member_clash) *)
+    List.iter (fun n -> Hashtbl.replace seen n ("", "")) (gname :: generator_members);
     List.iter add vars
   end
 
@@ -763,10 +766,22 @@ let rec checked_in_place (x : expr) =
 
 (* Whether module [md] does not export the definition the C++ names [name] (Names.cpp of a
    private name: _x, or one not in __all__). *)
+(* (asked of every class that a type names, so a large module's names are spelled once. The spelling of a name depends on the
+   marks that Syntax.Own_member has met: their number says whether it is still the same) *)
+let private_spelled : (string, string list * int * (string, unit) Hashtbl.t) Hashtbl.t = Hashtbl.create 8
 let private_in md name =
   match Hashtbl.find_opt mod_private md with
-  | Some ps -> List.exists (fun p -> Names.cpp p = name) ps
-  | None -> false
+  | None | Some [] -> false
+  | Some ps ->
+    let marks = Hashtbl.length Syntax.Own_member.names + Hashtbl.length Syntax.Own_member.sought in
+    let spelled = match Hashtbl.find_opt private_spelled md with
+      | Some (of_, n, t) when of_ == ps && n = marks -> t
+      | _ ->
+        let t = Hashtbl.create (List.length ps) in
+        List.iter (fun p -> Hashtbl.replace t (Names.cpp p) ()) ps;
+        Hashtbl.replace private_spelled md (ps, marks, t);
+        t in
+    Hashtbl.mem spelled name
 
 (* A constant another module keeps private (`_K: Final = 10`), which that module's own code may
    put into this one's (a default argument): written as its value. *)

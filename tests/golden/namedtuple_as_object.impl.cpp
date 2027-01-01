@@ -64,7 +64,7 @@ str n(Any o)
 {
     SNK_DEF("n", 29, str);
     SNK_ROOTS(o, (Any) first, (list<str>) comp, (list<Any>) tmp_3, (Any) x, (list<str>) kinds,
-            (Int) tmp_5, (Int) value_1);
+            (Int) tmp_5);
 
     if (py::any_is_tuple(o)) {
         // L31: if len(o) == 0:
@@ -91,12 +91,12 @@ str n(Any o)
         // L35: return f"{len(o)} {kinds} {first if isinstance(first, int) else -1}"
         list<Any> tmp_4 = py::unbox_tuple(o, nullptr);  SNK_CHECK(35); SNK_GC_WITH(tmp_4);
         Int tmp_5 = py::len(tmp_4);  SNK_KEEP(tmp_5);
-        Int value_1;  SNK_KEEP(value_1);
+        Int value_1;
         if (py::any_is_int(first)) {
-            Int tmp_6 = py::unbox_int(first, nullptr);  SNK_CHECK(35); SNK_GC_WITH(tmp_6);
-            value_1 = tmp_6;  SNK_KEEP(value_1);
+            Int tmp_6 = py::unbox_int(first, nullptr);  SNK_CHECK(35); SNK_GC_WITH(value_1, tmp_6);
+            value_1 = tmp_6;
         } else {
-            value_1 = Int(-1);  SNK_KEEP(value_1);
+            value_1 = Int(-1);
         }
                 SNK_DROP(first);
         str value_2 = py::format(tmp_5, " ", kinds, " ", value_1);
@@ -120,7 +120,7 @@ void main()
             SNK_ROOTS((py::stack<V>) v_obj, (py::stack<One>) one_obj, (py::stack<Plain>) plain_obj,
                     (py::stack<Listed>) listed_obj, p, (str) n_1, (str) n_2, (str) n_3, (str) n_4,
                     (str) n_5, (str) n_6, (str) n_7, (str) n_8, (str) n_9,
-                    (py::shadow::ErasedWide) held_2, (str) o, (Any) held, (Int) snk_u, (P*) tmp_2);
+                    (py::shadow::ErasedWide) held_2, (Any) held, (Int) snk_u, (P*) tmp_2);
     // L46: for o in [n(p), n((1, 2, 3)), n(V(2, "v")), n(One("o")), n(Deep(p, (1, 2), None)),
     //         n(Deep(p, (1, 2), p)), n([1]), n(Plain()), n(())]:
     //          print(o)
@@ -143,7 +143,7 @@ void main()
     str n_9 = namedtuple_as_object::n(py::box(std::tuple<>{}));  SNK_KEEP(n_9); SNK_CHECK_GC(46);
     {
         auto&& held_2 = list<str>{n_1, n_2, n_3, n_4, n_5, n_6, n_7, n_8, n_9};  SNK_KEEP(held_2);
-        for (str o : held_2) {  SNK_KEEP(o); SNK_GC_POLL(46);
+        for (str o : held_2) {  SNK_GC_WITH(o); SNK_POLL(46);
             py::print(o);  SNK_CHECK(47);
         }
     }

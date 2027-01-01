@@ -12,6 +12,7 @@
 // field of two words, which keeps its lock.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -55,7 +56,7 @@ struct Slot : Object {
     list<Leaf*> many = py::unfilled<list<Leaf*>>();
 
     // L18: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -68,7 +69,7 @@ struct Mixed : Object {
     py::member<Leaf> leaf{};
 
     // L27: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };

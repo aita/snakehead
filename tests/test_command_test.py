@@ -106,10 +106,10 @@ TRAPS_BOTH = {"test_seen", "test_not_seen", "test_changed_by_test", "test_change
               "test_in_dict", "test_length", "test_loop", "test_kept_twice", "test_kept_twice_seen", "test_loop_with_change", "test_unpacked", "test_sum", "test_text", "test_slice", "test_sorted", "test_same_tuple", "test_no_tuple",
               "test_too_large", "test_too_large_in_list", "test_property", "test_no_property", "test_set_on_object",
               "test_lambda"}
-for _name in ["setattr", "setattr_computed", "dict_item", "dict_update", "vars_item", "call_setattr", "object_setattr", "mro", "class_dict", "function_defaults",
+for _name in ["setattr", "setattr_computed", "dict_item", "dict_update", "vars_item", "call_setattr", "object_setattr", "class_dict", "function_defaults",
               "module_vars"]:
     TRAPS_BOTH |= {f"test_{_name}", f"test_{_name}_raises"}
-TRAPS_REFUSED = {"vm": TRAPS_BOTH, "native": TRAPS_BOTH | {"test_value", "test_no_value", "test_value_given", "test_no_value_given"}}
+TRAPS_REFUSED = {"vm": TRAPS_BOTH | {"test_mro", "test_mro_raises"}, "native": TRAPS_BOTH | {"test_value", "test_no_value", "test_value_given", "test_no_value_given"}}
 # those whose verdict is the other one: an int or a bool given where the program's hint says float or int is one from then on, the
 # language's own rule for typed code (docs/usage.md, "Tests")
 TRAPS_RULE = {"test_shown_as_float", "test_bool_for_int"}
@@ -384,7 +384,7 @@ def main() -> int:
         error("--native: the program imports threading, and the register VM that the tests run on has one thread", "empty/threads.py", "empty/test_one.py", "--native")
         error("--native: the register VM that the tests run on has no ints of 32 bits", "empty/app.py", "empty/test_one.py", "--native", "--int", "32")
         (here / "engine.cpp").write_text("")
-        (here / "snakehead.build").write_text('build(main="engine.cpp")\n')
+        (here / "snakehead.toml").write_text('[host]\nmain = "engine.cpp"\n')
         error("a program with a host is not tested this way yet", "app.py")
     print("ok" if not failures else f"{len(failures)} failures")
     return 1 if failures else 0

@@ -156,7 +156,7 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
     Any result = {};
     bool returning = false;  SNK_ROOTS(name, other, has_other, there, result, (Any) tmp_121);
     SNK_TRY {
-        // L81: "a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9",
+        // L81: a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9",
         //         "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5",
         //         "d6"]: t(n, globals()[n]
         bool tmp_1 = py::dyn::eq(name, py::box(str("B")));  SNK_CHECK_GC(81);
@@ -166,6 +166,9 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
             //         "d4", "d5", "d6"]: t(n, globals()[n]
             bool tmp_2 = py::dyn::truth(there);  SNK_CHECK(81);
             if (tmp_2) {
+                // L81: in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7",
+                //         "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1",
+                //         "d3", "d4", "d5", "d6"]: t(n, globals()[n]
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;
@@ -472,10 +475,12 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
         if (tmp_48) {
             bool tmp_49 = py::dyn::truth(there);  SNK_CHECK(81);
             if (tmp_49) {
+                // L81: b)
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;
             }
+            // L81: n]
             Any tmp_50 =
                     py::dyn::module_function<py::dyn::FunctionTag<&dynamic_raising_operations::b6>,
                     fn<Any(Any)>>(dynamic_raising_operations::b6,
@@ -530,14 +535,12 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
         }
         bool tmp_57 = py::dyn::eq(name, py::box(str("b9")));  SNK_CHECK_GC(81);
         if (tmp_57) {
-            // L81: , b)
             bool tmp_58 = py::dyn::truth(there);  SNK_CHECK(81);
             if (tmp_58) {
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;
             }
-            // L81: )[n]
             Any tmp_59 =
                     py::dyn::module_function<py::dyn::FunctionTag<&dynamic_raising_operations::b9>,
                     fn<void(Any)>>(dynamic_raising_operations::b9,
@@ -854,6 +857,8 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
         if (tmp_105) {
             bool tmp_106 = py::dyn::truth(there);  SNK_CHECK(81);
             if (tmp_106) {
+                SNK_REQUIRE(py::var_is_set(dynamic_raising_operations::snk_h_set_n,
+                        py::FaultKind::NameError, "name 'n' is not defined"), 81);  SNK_GC();
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;
@@ -1137,8 +1142,21 @@ Any a2(Any x)
 // L29: def a3(x, y):
 Any a3(Any x, Any y)
 {
-    SNK_DEF("a3", 29, Any);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_truth(x, is_1))
+                break;
+            if (is_1) {
+                return y;
+            }
+            return x;
+        }
+    }
+    static constexpr py::Function fn_{"a3", snk_file_, 29};
+    SNK_FRAME(Any);
+    SNK_ENTER();
     const py::call_level level_;
     // L29: return x and y
     Any boolop = x;  SNK_ROOTS(y, boolop);
@@ -1152,8 +1170,21 @@ Any a3(Any x, Any y)
 // L30: def a4(x, y):
 Any a4(Any x, Any y)
 {
-    SNK_DEF("a4", 30, Any);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_truth(x, is_1))
+                break;
+            if (is_1) {
+                return x;
+            }
+            return y;
+        }
+    }
+    static constexpr py::Function fn_{"a4", snk_file_, 30};
+    SNK_FRAME(Any);
+    SNK_ENTER();
     const py::call_level level_;
     // L30: return x or y
     Any boolop = x;  SNK_ROOTS(y, boolop);
@@ -1217,9 +1248,9 @@ Any a6(Any x)
     static constexpr py::Function fn_{"a6", snk_file_, 32};
     SNK_FRAME(Any);
     SNK_ENTER();
-    const py::call_level level_;  SNK_ROOTS(x);
+    const py::call_level level_;
     // L33: while x: return 3
-    while (true) {  SNK_GC();
+    while (true) {  SNK_GC_WITH(x);
         bool tmp_1 = py::dyn::truth(x);  SNK_CHECK(33);
         if (!tmp_1)
             break;  SNK_POLL(33);
@@ -1447,8 +1478,22 @@ void b9(Any x)
 // L57: def c1(x):
 Any c1(Any x)
 {
-    SNK_DEF("c1", 57, Any);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            double real_1 = 0.0;
+            if (!py::dyn::quick_float(x, real_1))
+                break;
+            const double real_2 = -real_1;
+            if (real_2 != 0.0) {
+                return py::box(real_2);
+            }
+            return py::box(Int(1));
+        }
+    }
+    static constexpr py::Function fn_{"c1", snk_file_, 57};
+    SNK_FRAME(Any);
+    SNK_ENTER();
     const py::call_level level_;  SNK_ROOTS((Any) boolop);
     // L57: return -x or 1
     Any boolop = py::dyn::neg(x);  SNK_KEEP(boolop); SNK_CHECK_GC(57);
@@ -1571,11 +1616,10 @@ Any d1(Any x)
     const py::call_level level_;
     // L66: return any([x]) or all([x])
     bool comp = false;
-            SNK_ROOTS(x, (py::shadow::ErasedWide) held, (Any) elt, (py::shadow::ErasedWide) held_2,
-                    (Any) elt_2);
+            SNK_ROOTS(x, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
     {
         auto&& held = list<Any>{x};  SNK_KEEP(held);
-        for (Any elt : held) {  SNK_KEEP(elt); SNK_GC_POLL(66);
+        for (Any elt : held) {  SNK_GC_WITH(elt); SNK_POLL(66);
             bool tmp_1 = py::dyn::truth(elt);  SNK_CHECK(66);
             if (tmp_1) {
                 comp = true;
@@ -1588,7 +1632,7 @@ Any d1(Any x)
         bool comp_2 = true;
         {
             auto&& held_2 = list<Any>{x};  SNK_KEEP(held_2);
-            for (Any elt_2 : held_2) {  SNK_KEEP(elt_2); SNK_GC_POLL(66);
+            for (Any elt_2 : held_2) {  SNK_GC_WITH(elt_2); SNK_POLL(66);
                 bool tmp_2 = py::dyn::truth(elt_2);  SNK_CHECK(66);
                 if (!tmp_2) {
                     comp_2 = false;
@@ -1720,8 +1764,8 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     dynamic_raising_operations::b = py::stored_global<B*>(py::make<B>());
-            SNK_ROOTS((py::shadow::ErasedWide) held, (str) n_item_1, (Any) name, (str) n_2,
-                    (py::shadow::ErasedWide) held_2, (str) n_item_2, (Any) name_1, (str) n_4);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (Any) name, (str) n_2,
+                    (py::shadow::ErasedWide) held_2, (Any) name_1, (str) n_4);
     {
         auto&& held = [] {
             static constexpr py::TextRow snk_rows_[] = {
@@ -1756,7 +1800,7 @@ void snk_h_top()
             };
             return py::of_rows<list<str>>(snk_rows_);
         }();  SNK_KEEP(held);
-        for (str n_item_1 : held) {  SNK_KEEP(n_item_1); SNK_GC();
+        for (str n_item_1 : held) {  SNK_GC_WITH(n_item_1);
             dynamic_raising_operations::n = n_item_1;  SNK_POLL(81);
             dynamic_raising_operations::snk_h_set_n = true;
             // L81: t(n, globals()[n], b)
@@ -1773,7 +1817,7 @@ void snk_h_top()
     }
     {
         auto&& held_2 = list<str>{"a3", "a4", "b2", "b3", "d2"};  SNK_KEEP(held_2);
-        for (str n_item_2 : held_2) {  SNK_KEEP(n_item_2); SNK_GC();
+        for (str n_item_2 : held_2) {  SNK_GC_WITH(n_item_2);
             dynamic_raising_operations::n = n_item_2;  SNK_POLL(82);
             dynamic_raising_operations::snk_h_set_n = true;
             // L82: t(n, globals()[n], b, 1)

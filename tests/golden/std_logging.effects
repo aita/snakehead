@@ -238,17 +238,24 @@ _tb_filename: noraise; may allocate: line 55 allocates a str
 _tb_source: noraise; may allocate: line 61 allocates a str
 _type_name: noraise; may allocate: line 67 allocates a str
 _safe_str: noraise; may allocate: line 73 allocates a str
-FrameSummary.__init__: may raise ValueError; may allocate: line 111 allocates a list
+_group_size: noraise; may allocate: line 79 makes an int that has no range (`def _group_size(exc: BaseException, /) -> int` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_group_item: noraise; noalloc
+FrameSummary.__init__: may raise ValueError; may allocate: line 123 allocates a list
 FrameSummary.__eq__: noraise; noalloc
-FrameSummary.__repr__: noraise; may allocate: line 124 allocates a str
-extract_tb: may raise ValueError; may allocate: line 143 allocates a list
-_format_frame: noraise; may allocate: line 154 allocates a str
-_repeated: noraise; may allocate: line 162 makes an int that has no range (`count` is a parameter of plain int), which may be a big int, which allocates
-_format_frames: noraise; may allocate: line 169 allocates a list
-_exception_only: may raise ValueError; may allocate: line 234 allocates a list
-_seen_in: noraise; noalloc
-format_exception: may raise ValueError; may allocate: line 271 allocates a list
-format_exc: may raise ValueError; may allocate: line 304 calls format_exception, which allocates a list (line 271)
+FrameSummary.__repr__: noraise; may allocate: line 136 allocates a str
+extract_tb: may raise ValueError; may allocate: line 155 allocates a list
+_format_frame: noraise; may allocate: line 166 allocates a str
+_repeated: noraise; may allocate: line 174 makes an int that has no range (`count` is a parameter of plain int), which may be a big int, which allocates
+_format_frames: noraise; may allocate: line 181 allocates a list
+_exception_only: may raise ValueError; may allocate: line 246 allocates a list
+_Shown.__init__: noraise; may allocate: line 275 allocates a list
+_shown: may raise TypeError; may allocate: line 280 allocates a set
+_Text.__init__: noraise; may allocate: line 312 allocates a list
+_Text.emit: may raise MemoryError, OverflowError; may allocate: line 318 grows a list, which can allocate
+_Text.group: may raise MemoryError, OverflowError, ValueError, IndexError, TypeError; may allocate: line 329 allocates a list
+_Text.exception: may raise TypeError, ValueError, MemoryError, OverflowError, IndexError; may allocate: line 354 allocates a list
+format_exception: may raise TypeError, ValueError, MemoryError, OverflowError, IndexError; may allocate: line 394 allocates a list
+format_exc: may raise TypeError, ValueError, MemoryError, OverflowError, IndexError; may allocate: line 402 calls format_exception, which allocates a list (line 394)
 $init: noraise; noalloc
 [../../stdlib/logging/__init__.py]
 getLevelName: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 48 runs a dynamic operation, which may do anything
@@ -283,17 +290,17 @@ Logger.addHandler: may raise TypeError, AttributeError, ValueError, IndexError, 
 Logger.removeHandler: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 254 runs a dynamic operation, which may do anything
 Logger.hasHandlers: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 260 runs a dynamic operation, which may do anything
 Logger.getChild: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 269 runs a dynamic operation, which may do anything
-Logger._log: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Exception; may allocate: line 274 runs a dynamic operation, which may do anything
+Logger._log: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError, Exception; may allocate: line 274 runs a dynamic operation, which may do anything
 Logger.handle: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 288 runs a dynamic operation, which may do anything
-Logger.debug: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Exception; may allocate: line 305 calls Logger.isEnabledFor, which runs a dynamic operation, which may do anything (line 237)
-Logger.info: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Exception; may allocate: line 311 calls Logger.isEnabledFor, which runs a dynamic operation, which may do anything (line 237)
-Logger.warning: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Exception; may allocate: line 316 calls Logger.isEnabledFor, which runs a dynamic operation, which may do anything (line 237)
+Logger.debug: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError, Exception; may allocate: line 305 calls Logger.isEnabledFor, which runs a dynamic operation, which may do anything (line 237)
+Logger.info: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError, Exception; may allocate: line 311 calls Logger.isEnabledFor, which runs a dynamic operation, which may do anything (line 237)
+Logger.warning: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError, Exception; may allocate: line 316 calls Logger.isEnabledFor, which runs a dynamic operation, which may do anything (line 237)
 Logger.warn: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 320 runs a dynamic operation, which may do anything
-Logger.error: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Exception; may allocate: line 324 calls Logger.isEnabledFor, which runs a dynamic operation, which may do anything (line 237)
+Logger.error: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError, Exception; may allocate: line 324 calls Logger.isEnabledFor, which runs a dynamic operation, which may do anything (line 237)
 Logger.exception: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 330 stores into a dict, which can allocate
-Logger.critical: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Exception; may allocate: line 335 calls Logger.isEnabledFor, which runs a dynamic operation, which may do anything (line 237)
+Logger.critical: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError, Exception; may allocate: line 335 calls Logger.isEnabledFor, which runs a dynamic operation, which may do anything (line 237)
 Logger.fatal: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 339 runs a dynamic operation, which may do anything
-Logger.log: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Exception; may allocate: line 344 calls Logger.isEnabledFor, which runs a dynamic operation, which may do anything (line 237)
+Logger.log: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError, Exception; may allocate: line 344 calls Logger.isEnabledFor, which runs a dynamic operation, which may do anything (line 237)
 getLogger: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 354 runs a dynamic operation, which may do anything
 disable: noraise; noalloc
 basicConfig: may raise KeyError, TypeError, AttributeError, ValueError, IndexError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 386 runs a dynamic operation, which may do anything
@@ -312,7 +319,7 @@ Out.write: noraise; noalloc
 Out.flush: noraise; noalloc
 Point.__init__: noraise; noalloc
 Point.__str__: noraise; may allocate: line 19 allocates a str
-use: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Exception; may allocate: line 29 allocates the tuple of *args
-through: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Exception; may allocate: line 72 allocates the tuple of *args
-$init: may raise ValueError, ZeroDivisionError, OverflowError, IndexError, TypeError, AttributeError, KeyError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Exception; may allocate: line 2 calls $init, which calls $init, which allocates a list (line 54)
-$start: may raise ValueError, ZeroDivisionError, OverflowError, IndexError, TypeError, AttributeError, KeyError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Exception; may allocate: line 2 calls $init, which calls $init, which calls $init, which allocates a list (line 54)
+use: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError, Exception; may allocate: line 29 allocates the tuple of *args
+through: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError, Exception; may allocate: line 72 allocates the tuple of *args
+$init: may raise ValueError, ZeroDivisionError, OverflowError, IndexError, TypeError, AttributeError, KeyError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError, Exception; may allocate: line 2 calls $init, which calls $init, which allocates a list (line 54)
+$start: may raise ValueError, ZeroDivisionError, OverflowError, IndexError, TypeError, AttributeError, KeyError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError, Exception; may allocate: line 2 calls $init, which calls $init, which calls $init, which allocates a list (line 54)

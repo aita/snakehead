@@ -1,11 +1,11 @@
 snakehead-sourcemap 1
 file narrowing_after_calls.cppm narrowing_after_calls.py
-52 6 class A:
-72 22 class B(A):
-86 30 class H:
-99 107 def n7(a: A) -> Iterator[int]:
-158 156 def swap() -> int:
-166 172 def swap2() -> int:
+53 6 class A:
+73 22 class B(A):
+87 30 class H:
+100 107 def n7(a: A) -> Iterator[int]:
+159 156 def swap() -> int:
+167 172 def swap2() -> int:
 file narrowing_after_calls.impl.cpp narrowing_after_calls.py
 29 7 def __init__(self, v: int) -> None:
 31 8 self.v: int | None = v

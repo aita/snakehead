@@ -8,6 +8,7 @@
 // printed, then reading ys[5] faults (IndexError).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module fault_order;
@@ -22,11 +23,11 @@ using py::Int, py::list;
 constexpr const char* snk_file_ = "fault_order.py";
 
 // L5: def say(v: int) -> int:
-SNK_SMALL Int say(Int v)
+SNK_SMALL std::int64_t say(std::int64_t v)
 {
-    SNK_DEF("say", 5, Int);
+    SNK_DEF("say", 5, std::int64_t);
 
-    py::print("say", v);  SNK_CHECK(6);
+    py::print("say", v);
     return v;
 }
 
@@ -37,10 +38,10 @@ SNK_SMALL void main()
 
     list<Int> ys{1, 2};
     // L12: print(say(1) + ys[5])
-    Int say_1 = fault_order::say(1);  SNK_CHECK(12);
+    std::int64_t say_1 = fault_order::say(1);  SNK_CHECK(12);
     Int item_1{};
-    SNK_REQUIRE(ys.item(5, item_1), 12);  SNK_ROOTS(say_1, item_1);
-    py::print(say_1 + item_1);  SNK_CHECK_GC(12);
+    SNK_REQUIRE(ys.item(5, item_1), 12);  SNK_ROOTS(item_1);
+    py::print(py::small(say_1) + item_1);  SNK_CHECK_GC(12);
 }
 
 }  // namespace snk::fault_order

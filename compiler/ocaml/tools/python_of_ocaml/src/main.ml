@@ -87,7 +87,7 @@ let rec module_ ?names m : string =
   let str = Inline.run (Inline.specialize m.str) in
   find_small str;
   Trans.staged_too m str;
-  Hashtbl.reset vars; Hashtbl.reset comparers; comparer_list := []; functor_defs := []; functor_compares := []; Hashtbl.reset local_exns; local_exn_count := 0;
+  Hashtbl.reset vars; Hashtbl.reset comparers; comparer_list := []; nodes := []; functor_defs := []; functor_compares := []; Hashtbl.reset local_exns; local_exn_count := 0;
   (* (the module is translated twice: a comparison kept from the first time is made again) *)
   Hashtbl.iter (fun _ f -> f.fcmp <- None) m.functors;
   let f = new_scope None in
@@ -103,6 +103,7 @@ let rec module_ ?names m : string =
     | Tstr_value (_, vbs) ->
       List.concat_map (fun vb -> guard vb.vb_loc (fun () ->
           Hashtbl.reset tv;
+          Hashtbl.reset body_tvars;
           let at = At (line_of vb.vb_loc) in
           let var = var_of vb.vb_pat in
           match vb.vb_pat.pat_desc with

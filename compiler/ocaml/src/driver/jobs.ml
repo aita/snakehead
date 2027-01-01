@@ -24,11 +24,12 @@ type t = {
   label : string option;  (** the line --explain prints for it *)
   name : string option;  (** what --timings calls it (default: its label, else its program) *)
   step : Toolchain.step;
+  weight : int;  (** how long it is likely to take, as the bytes of a source: the longest ones start first *)
   on_success : unit -> unit;  (** run in the scheduling thread when the job succeeded *)
 }
 
-let job ?(provides = []) ?(waits = []) ?label ?name ?(on_success = fun () -> ()) step =
-  { provides; waits; label; name; step; on_success }
+let job ?(provides = []) ?(waits = []) ?label ?name ?(weight = 0) ?(on_success = fun () -> ()) step =
+  { provides; waits; label; name; step; weight; on_success }
 
 (* The default number of jobs: SNAKEHEAD_JOBS, or the machine's cores. *)
 let default_count () =
@@ -53,11 +54,12 @@ let run ?(count = default_count ()) ~explain (jobs : t list) =
       let ds = List.sort_uniq compare (List.filter_map (Hashtbl.find_opt provider) j.waits) in
       List.iter (fun d -> if d >= i then invalid_arg "Jobs.run: a job waits for one listed after it") ds;
       ds) js in
-  (* the priority: the longest chain of jobs waiting on this one (the critical path first), then
-     the list's order *)
-  let height = Array.make n 1 in
+  (* the priority: the longest chain of jobs waiting on this one, by their weights (the critical path first; a long job
+     begun last would run alone at the end), then the list's order. A job that is short costs a process all the same *)
+  let own i = 20_000 + js.(i).weight in
+  let height = Array.init n own in
   for i = n - 1 downto 0 do
-    List.iter (fun d -> height.(d) <- max height.(d) (height.(i) + 1)) waits.(i)
+    List.iter (fun d -> height.(d) <- max height.(d) (height.(i) + own d)) waits.(i)
   done;
   let state = Array.make n Pending in
   let running = ref 0 in

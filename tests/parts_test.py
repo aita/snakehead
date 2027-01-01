@@ -4,12 +4,17 @@
 (compiler/ocaml/src/cpp/split.ml, spelling.ml). The programs here are small: the length is lowered for them
 (SNAKEHEAD_PART_SIZE), and each must print what CPython prints.
 
+The headers of a large program's modules are precompiled together (Build.program_pch), here too by a lowered limit
+(SNAKEHEAD_PROGRAM_PCH_FROM): the unions' program is built so, edited so that a header is another, and built again,
+and so after the runtime is another.
+
     python tests/parts_test.py [--snakehead PATH]"""
 
 from __future__ import annotations
 
 import argparse
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -50,6 +55,33 @@ main()
 CASES = ["generic_recursion", "std_json_files", "closure_cells"]
 
 
+def precompiled(snakehead: Path, d: Path, env: dict[str, str]) -> bool:
+    """Builds in one directory: with the program's headers precompiled, again unchanged, after an edit of a class, and after one of
+    the runtime, whose own precompiled header the program's goes on from (a new version of Snakehead)"""
+    env = {**env, "SNAKEHEAD_PROGRAM_PCH_FROM": "1"}
+    out, runtime = d / "build" / "precompiled", d / "runtime"
+    shutil.copytree(ROOT / "runtime", runtime)
+    build = [str(snakehead), "build", "--explain", "--cpython-may-diff-warnings=off", "--runtime", str(runtime), "--build-dir", str(out), str(d / "unions.py")]
+    for step, made in ("first", True), ("unchanged", False), ("edited", True), ("the runtime edited", True):
+        if step == "edited":
+            (d / "shapes.py").write_text(SHAPES + "\n    def twice(self) -> int:\n        return self.n * 2\n")
+        if step == "the runtime edited":
+            source = runtime / "src" / "array.cpp"   # (no header: the base is made again, and nothing that the program's reads is another)
+            source.write_text(source.read_text(encoding="utf-8") + "\n// another version\n", encoding="utf-8")
+        r = subprocess.run(build, capture_output=True, text=True, env=env, cwd=d)
+        if r.returncode != 0:
+            print(f"FAIL precompiled {step}: build: {r.stderr[-1500:]}")
+            return False
+        want = subprocess.run([sys.executable, str(d / "unions.py")], capture_output=True, env=env, cwd=d)
+        got = subprocess.run([r.stdout.splitlines()[-1]], capture_output=True, cwd=d)
+        said = "compile unions-pch.hpp" in r.stdout
+        if got.stdout != want.stdout or said != made or not list(out.rglob("unions-pch.pch")):
+            print(f"FAIL precompiled {step}: {got.stdout!r} for {want.stdout!r}, the headers {'' if said else 'not '}precompiled")
+            return False
+    print("ok precompiled headers of the program")
+    return True
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
@@ -77,6 +109,8 @@ def main() -> int:
             if not ok:
                 print(f"  expected {want.stdout!r}\n  got      {got.stdout!r} {got.stderr[-500:]!r}")
                 failed += 1
+        # (clang's alone)
+        failed += not precompiled(args.snakehead, d, env)
     return 1 if failed else 0
 
 

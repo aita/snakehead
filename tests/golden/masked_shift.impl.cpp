@@ -63,9 +63,9 @@ SNK_SMALL list<Int> masked(Int x, Int n)
 }
 
 // L32: def calls(log: list[int], v: int) -> int:
-SNK_SMALL Int calls(list<Int> log, Int v)
+SNK_SMALL std::int64_t calls(list<Int> log, std::int64_t v)
 {
-    log.append(v);
+    log.append(py::small(v));
     return v;
 }
 
@@ -113,10 +113,9 @@ void main()
     py::stack<Rng> rng_obj_1;
             SNK_ROOTS((py::stack<Rng>) rng_obj, (py::stack<Rng>) rng_obj_1,
                     (py::shadow::ErasedWide) held, (Int) x, (py::shadow::ErasedWide) held_2,
-                    (Int) n, (list<Int>) log, (Int) calls_1, (Int) lshift_masked_1, (Int) calls_3,
-                    (Rng*) rng, (Int) b, (py::shadow::ErasedWide) held_3, (Int) a,
-                    (py::shadow::ErasedWide) held_4, (Int) b_item_1,
-                    (py::shadow::ErasedWide) held_5, (Int) b_item_2, (list<Int>) lowest_1);
+                    (Int) n, (list<Int>) log, (Int) lshift_masked_1, (Rng*) rng, (Int) b,
+                    (py::shadow::ErasedWide) held_3, (Int) a, (py::shadow::ErasedWide) held_4,
+                    (py::shadow::ErasedWide) held_5, (list<Int>) lowest_1);
     {
         auto&& held = list<Int>{0, 1, -1, 12345, -12345, std::int64_t{1099511627776},
                 -std::int64_t{1099511627776}, py::int_constant<BIG>(), py::int_constant<LOW>(),
@@ -153,15 +152,16 @@ void main()
     list<Int> log = list<Int>::to_fill();  SNK_KEEP(log);
     // L54: print((calls(log, 3) << calls(log, 4)) & M32, M32 & (calls(log, 5) << calls(log, 6)),
     //         log)
-    Int calls_1 = masked_shift::calls(log, 3);  SNK_KEEP(calls_1);
-    Int calls_2 = masked_shift::calls(log, 4);
+    std::int64_t calls_1 = masked_shift::calls(log, 3);
+    std::int64_t calls_2 = masked_shift::calls(log, 4);
     Int lshift_masked_1{};
-    SNK_REQUIRE(py::lshift_masked(calls_1, calls_2, std::int64_t{4294967295}, lshift_masked_1), 54);
-            SNK_KEEP(lshift_masked_1);
-    Int calls_3 = masked_shift::calls(log, 5);  SNK_KEEP(calls_3);
-    Int calls_4 = masked_shift::calls(log, 6);
+    SNK_REQUIRE(py::lshift_masked(Int(calls_1), Int(calls_2), std::int64_t{4294967295},
+            lshift_masked_1), 54);  SNK_KEEP(lshift_masked_1);
+    std::int64_t calls_3 = masked_shift::calls(log, 5);
+    std::int64_t calls_4 = masked_shift::calls(log, 6);
     Int lshift_masked_2{};
-    SNK_REQUIRE(py::lshift_masked(calls_3, calls_4, std::int64_t{4294967295}, lshift_masked_2), 54);
+    SNK_REQUIRE(py::lshift_masked(Int(calls_3), Int(calls_4), std::int64_t{4294967295},
+            lshift_masked_2), 54);
     py::print(lshift_masked_1, lshift_masked_2, log);  SNK_DROP(log); SNK_CHECK_GC(54);
     py::print(101130240 & -256, -256 & -101130240, std::int64_t{4611686018427387904} & LOW);
             SNK_GC();
@@ -198,7 +198,7 @@ void main()
             {
                 auto&& held_4 = list<Int>{1, 2, 7, 8, 12345, py::int_constant<BIG>()};
                         SNK_KEEP(held_4);
-                for (Int b_item_1 : held_4) {  SNK_KEEP(b_item_1); SNK_GC();
+                for (Int b_item_1 : held_4) {  SNK_GC_WITH(b_item_1);
                     b = b_item_1;  SNK_KEEP(b); SNK_POLL(65);
                     // L66: print(a, b, mods(a, b))
                     list<Int> mods_1 = masked_shift::mods(a, b);  SNK_CHECK(66);
@@ -210,7 +210,7 @@ void main()
     {
         auto&& held_5 = list<Int>{7, -7, py::int_constant<BIG>(), -1, py::int_constant<LOW>()};
                 SNK_KEEP(held_5);
-        for (Int b_item_2 : held_5) {  SNK_KEEP(b_item_2); SNK_GC();
+        for (Int b_item_2 : held_5) {  SNK_GC_WITH(b_item_2);
             b = b_item_2;  SNK_KEEP(b); SNK_POLL(67);
             // L68: print(b, lowest(LOW, b), lowest(b, LOW))
             list<Int> lowest_1 = masked_shift::lowest(py::int_constant<LOW>(), b);

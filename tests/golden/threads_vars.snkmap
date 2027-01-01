@@ -221,63 +221,63 @@ f 393 400 198 <lambda>
 403 189 def main() -> None:
 407 190 worker = Worker()
 408 191 holder = Holder(by_held)  # a function value made far from the Thread
-422 192 for _ in range(3):
-426 193 tick()
-438 195 Thread(target=direct),
-443 196 Thread(target=objects, args=(Below(), {Key(1): 4}, Key(1))),
-453 197 Thread(target=callbacks, args=(Holder(by_field), by_argument, [by_list])),
-461 198 Thread(target=lambda: say(BY_LAMBDA[0].text)),
-467 199 Thread(target=worker.go),
-473 200 Thread(target=speaks, args=(Dog(),)),
-479 201 Thread(target=sorts),
-485 202 Thread(target=held, args=(holder,)),
-491 203 Runs(),
-492 194 threads: list[Thread] = [
-493 195 Thread(target=direct),
-494 196 Thread(target=objects, args=(Below(), {Key(1): 4}, Key(1))),
-495 197 Thread(target=callbacks, args=(Holder(by_field), by_argument, [by_list])),
-496 198 Thread(target=lambda: say(BY_LAMBDA[0].text)),
-497 199 Thread(target=worker.go),
-498 200 Thread(target=speaks, args=(Dog(),)),
-499 201 Thread(target=sorts),
-500 202 Thread(target=held, args=(holder,)),
-501 203 Runs(),
-506 205 for t in threads:
+421 192 for _ in range(3):
+425 193 tick()
+437 195 Thread(target=direct),
+442 196 Thread(target=objects, args=(Below(), {Key(1): 4}, Key(1))),
+452 197 Thread(target=callbacks, args=(Holder(by_field), by_argument, [by_list])),
+460 198 Thread(target=lambda: say(BY_LAMBDA[0].text)),
+466 199 Thread(target=worker.go),
+472 200 Thread(target=speaks, args=(Dog(),)),
+478 201 Thread(target=sorts),
+484 202 Thread(target=held, args=(holder,)),
+490 203 Runs(),
+491 194 threads: list[Thread] = [
+492 195 Thread(target=direct),
+493 196 Thread(target=objects, args=(Below(), {Key(1): 4}, Key(1))),
+494 197 Thread(target=callbacks, args=(Holder(by_field), by_argument, [by_list])),
+495 198 Thread(target=lambda: say(BY_LAMBDA[0].text)),
+496 199 Thread(target=worker.go),
+497 200 Thread(target=speaks, args=(Dog(),)),
+498 201 Thread(target=sorts),
+499 202 Thread(target=held, args=(holder,)),
+500 203 Runs(),
+505 205 for t in threads:
 508 206 t.start()
 510 207 for _ in range(20):
-514 208 tick()
-517 209 for t in threads:
-519 210 t.join()
-522 211 with LOCK:
-525 212 print(sorted(OUT))
-527 213 OUT.clear()
-l 524 528
-530 211 with LOCK:
-534 214 print(TICKS, len(WORLD), last(), worker.n)
-f 404 537 189 main
-540 1 """Which module variables the first start() publishes (Thread_vars): those that code a thread may run touches, by
-546 15 DIRECT = [Note("direct")]
-548 16 BY_CALL = [Note("call")]
-550 17 BY_OVERRIDE = [Note("override")]
-552 18 BY_EQ = [Note("eq")]
-554 19 BY_REPR = [Note("repr")]
-556 20 BY_FIELD = [Note("field")]
-558 21 BY_ARGUMENT = [Note("argument")]
-560 22 BY_LAMBDA = [Note("lambda")]
-562 23 BY_BOUND = [Note("bound")]
-564 24 BY_RUN = [Note("run")]
-566 25 BY_PROTOCOL = [Note("protocol")]
-568 26 BY_PROPERTY = [Note("property")]
-570 27 BY_WITH = [Note("with")]
-572 28 BY_LIST = [Note("list")]
-574 29 BY_HELD = [Note("held")]
-576 30 BY_KEY = [Note("key")]
-578 31 BY_GENERATOR = [Note("generator")]
-580 32 LOCK = Lock()
-583 33 OUT: list[str] = []
-584 35 WORLD = [Note(str(i)) for i in range(50)]
-593 36 TICKS = 0
-594 37 LAST: Note | None = None
-596 217 main()
-f 541 597 1 <module>
-601 1 """Which module variables the first start() publishes (Thread_vars): those that code a thread may run touches, by
+515 208 tick()
+518 209 for t in threads:
+521 210 t.join()
+524 211 with LOCK:
+527 212 print(sorted(OUT))
+529 213 OUT.clear()
+l 526 530
+532 211 with LOCK:
+536 214 print(TICKS, len(WORLD), last(), worker.n)
+f 404 539 189 main
+542 1 """Which module variables the first start() publishes (Thread_vars): those that code a thread may run touches, by
+548 15 DIRECT = [Note("direct")]
+550 16 BY_CALL = [Note("call")]
+552 17 BY_OVERRIDE = [Note("override")]
+554 18 BY_EQ = [Note("eq")]
+556 19 BY_REPR = [Note("repr")]
+558 20 BY_FIELD = [Note("field")]
+560 21 BY_ARGUMENT = [Note("argument")]
+562 22 BY_LAMBDA = [Note("lambda")]
+564 23 BY_BOUND = [Note("bound")]
+566 24 BY_RUN = [Note("run")]
+568 25 BY_PROTOCOL = [Note("protocol")]
+570 26 BY_PROPERTY = [Note("property")]
+572 27 BY_WITH = [Note("with")]
+574 28 BY_LIST = [Note("list")]
+576 29 BY_HELD = [Note("held")]
+578 30 BY_KEY = [Note("key")]
+580 31 BY_GENERATOR = [Note("generator")]
+582 32 LOCK = Lock()
+585 33 OUT: list[str] = []
+586 35 WORLD = [Note(str(i)) for i in range(50)]
+595 36 TICKS = 0
+596 37 LAST: Note | None = None
+598 217 main()
+f 543 599 1 <module>
+603 1 """Which module variables the first start() publishes (Thread_vars): those that code a thread may run touches, by

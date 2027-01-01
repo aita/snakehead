@@ -94,7 +94,9 @@ let rec class_ ~full (s : A.stmt) (c : A.classdef) : A.stmt list * A.stmt =
   else begin
     let inner = List.filter_map (fun (s : A.stmt) -> match s.s with A.ClassDef k -> Some (s.sloc, k.cname) | _ -> None) c.cbody in
     Option.iter (fun k -> error (fst (List.hd inner)) "a class defined inside the body of %s is not supported yet: define it in the module" (match k with "TypedDict" | "Protocol" | "NamedTuple" -> "a " ^ k | _ -> "an Enum")) (kind c);
-    if c.ctype_params <> [] then error (fst (List.hd inner)) "a class defined inside a generic class is not supported yet: define it in the module";
+    (* (one that reads none of the type parameters is a class as any other) *)
+    List.iter (fun (s : A.stmt) -> if is_class s && List.exists (fun (t : A.type_param) -> let names = Hashtbl.create 8 in W.names_in_stmt names s; Hashtbl.mem names t.tname) c.ctype_params then
+                  error s.sloc "a class defined inside a generic class, which reads its type parameter, is not supported yet: define it in the module") c.cbody;
     List.iter (fun (l, n) ->
         if String.length n > 2 && String.sub n 0 2 = "__" then error l "a class defined inside a class with a private name (%s) is not supported yet: name it _%s" n (String.sub n 2 (String.length n - 2));
         let binds (s : A.stmt) = List.mem n (match s.s with
@@ -125,7 +127,6 @@ let rec class_ ~full (s : A.stmt) (c : A.classdef) : A.stmt list * A.stmt =
         | A.ClassDef k ->
           let k = { k with bases = List.map value k.bases; cdecorators = List.map value k.cdecorators;
                            keywords = List.map (fun (w : A.keyword) -> { w with value = value w.value }) k.keywords } in
-          if kind k = Some "NamedTuple" then error s.sloc "a NamedTuple defined inside a class is not supported yet: define it in the module";
           before_its_end ~root:(List.hd (String.split_on_char '.' full)) k;
           if !ran && List.exists calls k.cbody then
             error s.sloc "the bodies of %s and of the class %s inside it both call functions, and the inner one's would run first here: not supported (define %s in the module)" c.cname k.cname k.cname;
@@ -140,8 +141,10 @@ let rec class_ ~full (s : A.stmt) (c : A.classdef) : A.stmt list * A.stmt =
                         kwarg = Option.map arg a.kwarg; defaults = List.map value a.defaults } in
           [ { s with s = A.FunctionDef { f with fargs; decorators = List.map value f.decorators; returns = Option.map (hint all) f.returns } } ]
         | A.AnnAssign (t, h, v, simple) -> if calls s then ran := true; [ { s with s = A.AnnAssign (t, hint all h, Option.map value v, simple) } ]
-        | A.Assign (ts, v) -> if calls s then ran := true; [ { s with s = A.Assign (ts, value v) } ]
-        | _ -> [ s ]) c.cbody in
+        | A.Assign (ts, v) -> if calls s then ran := true; 
+          let v = value v in
+          [ { s with s = A.Assign (List.map (fun (t : A.expr) -> match t.desc with A.Attribute _ | A.Subscript _ -> value t | _ -> t) ts, v) } ]
+        | _ -> if calls s then ran := true; [ W.map_own_exprs value s ]) c.cbody in
     let body = if body = [] then [ { A.s = A.Pass; sloc = s.sloc } ] else body in
     (!before, { s with s = A.ClassDef { c with cname = full; cbody = body } })
   end

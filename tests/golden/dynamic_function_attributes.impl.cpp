@@ -276,17 +276,17 @@ Any fib(Any n)
     SNK_DEF_RECURSIVE("fib", 17, Any);
 
     const py::call_level level_;
-    Any r = py::dyn::unbound();  SNK_ROOTS(n, (Any) value_2, (Any) fib_1, (Any) chained21_4);
+    Any r = py::dyn::unbound();  SNK_ROOTS(n, (Any) fib_1, (Any) chained21_4);
     // L19: if n in fib.cache:
     //          return fib.cache[n]
     Any _dyn_attr_fibcacheof_1 = dynamic_function_attributes::snk_u_Zudyn_attr_fibZdcacheZdof(Any(),
-            py::box(false), py::box(false));  SNK_CHECK(19); SNK_GC_WITH(_dyn_attr_fibcacheof_1);
+            py::box(false), py::box(false));  SNK_CHECK(19); SNK_GC_WITH(r, _dyn_attr_fibcacheof_1);
     bool tmp_1 = py::dyn::is_in(n, _dyn_attr_fibcacheof_1);  SNK_CHECK(19);
     if (tmp_1) {
         // L20: return fib.cache[n]
         Any _dyn_attr_fibcacheof_2 = dynamic_function_attributes::snk_u_Zudyn_attr_fibZdcacheZdof(
                 Any(), py::box(false), py::box(false));
-                SNK_CHECK(20); SNK_GC_WITH(_dyn_attr_fibcacheof_2);
+                SNK_CHECK(20); SNK_GC_WITH(r, _dyn_attr_fibcacheof_2);
         Any tmp_2 = py::dyn::getitem(_dyn_attr_fibcacheof_2, n);  SNK_CHECK(20);
         return tmp_2;
     }
@@ -303,26 +303,28 @@ Any fib(Any n)
         }
         break;
     }
-            SNK_KEEP(value_2); SNK_GC();
+            SNK_GC_WITH(r, value_2);
     if (!quick_2) {
-        bool tmp_3 = py::dyn::lt(n, py::box(Int(2)));  SNK_CHECK_GC(21);
+        bool tmp_3 = py::dyn::lt(n, py::box(Int(2)));  SNK_CHECK(21); SNK_GC_WITH(r, value_2);
         Any value_3;
         if (tmp_3) {
             value_3 = n;
         } else {
-            Any tmp_4 = py::dyn::sub(n, py::box(Int(1)));  SNK_CHECK(21); SNK_GC_WITH(tmp_4);
+            Any tmp_4 = py::dyn::sub(n, py::box(Int(1)));
+                    SNK_CHECK(21); SNK_GC_WITH(r, value_2, value_3, tmp_4);
             Any fib_1 = dynamic_function_attributes::fib(tmp_4);  SNK_KEEP(fib_1); SNK_CHECK(21);
-            Any tmp_5 = py::dyn::sub(n, py::box(Int(2)));  SNK_CHECK(21); SNK_GC_WITH(tmp_5);
+            Any tmp_5 = py::dyn::sub(n, py::box(Int(2)));
+                    SNK_CHECK(21); SNK_GC_WITH(r, value_2, value_3, tmp_5);
             Any fib_2 = dynamic_function_attributes::fib(tmp_5);  SNK_CHECK(21);
             Any tmp_6 = py::dyn::add(fib_1, fib_2);  SNK_DROP(fib_1); SNK_CHECK(21);
             value_3 = tmp_6;
         }
         value_2 = value_3;
     }
-    Any chained21_4 = value_2;  SNK_KEEP(chained21_4); SNK_DROP(value_2);
+    Any chained21_4 = value_2;  SNK_KEEP(chained21_4);
     // L21: fib.cache[n] = r = n if n < 2 else fib(n - 1) + fib(n - 2)
     Any _dyn_attr_fibcacheof_3 = dynamic_function_attributes::snk_u_Zudyn_attr_fibZdcacheZdof(Any(),
-            py::box(false), py::box(false));  SNK_CHECK(21); SNK_GC_WITH(_dyn_attr_fibcacheof_3);
+            py::box(false), py::box(false));  SNK_CHECK(21); SNK_GC_WITH(r, _dyn_attr_fibcacheof_3);
     py::dyn::setitem(_dyn_attr_fibcacheof_3, n, chained21_4);  SNK_CHECK(21);
     r = chained21_4;
     return r;
@@ -465,6 +467,8 @@ void snk_h_top()
     dynamic_function_attributes::snk_u_Zudyncls_HasZd_n =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_function_attributes::snk_h_set_Zudyncls_HasZd_n = false;
+    dynamic_function_attributes::_snk_target_66_4 = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_function_attributes::snk_h_set_Zusnk_target_66_4 = false;
     dynamic_function_attributes::snk_u_Zudyn_attr_countZdn =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_function_attributes::snk_h_set_Zudyn_attr_countZdn = false;
@@ -475,9 +479,8 @@ void snk_h_top()
             SNK_ROOTS((Any) held14, (Any) held14_2, (Any) held25, (Any) held25_2, (Any) held31,
                     (Int) held31_2, (Any) held31_3, (Any) _dyn_attr_fibcacheof_2, (Any) held31_4,
                     (Any) held54, (Any) held54_2, (Any) held54_3, (Any) held54_4, (Any) held65,
-                    (list<Any>) comp, (Any) held65_2, (py::shadow::ErasedWide) held,
-                    (Int) snk_u_Zudyn_Zudyn_attr_countZdn_66_0_item_1, (Any) held91, (Any) held91_2,
-                    (Any) held91_3, (Any) held91_4);
+                    (list<Any>) comp, (Any) held65_2, (py::shadow::ErasedWide) held, (Any) held91,
+                    (Any) held91_2, (Any) held91_3, (Any) held91_4);
 
     dynamic_function_attributes::snk_u_Zudyn_attr_benchZddata = py::stored_global<Any>(Any());
             SNK_GC();
@@ -570,16 +573,21 @@ void snk_h_top()
     py::print_in_turn(held65, held65_2);  SNK_DROP(held65_2, held65); SNK_CHECK_GC(65);
     {
         auto&& held = list<Int>{10, 20};  SNK_KEEP(held);
-        for (Int snk_u_Zudyn_Zudyn_attr_countZdn_66_0_item_1 : held) {
-                    SNK_KEEP(snk_u_Zudyn_Zudyn_attr_countZdn_66_0_item_1); SNK_GC();
-            dynamic_function_attributes::snk_u_Zudyn_Zudyn_attr_countZdn_66_0 =
-                    snk_u_Zudyn_Zudyn_attr_countZdn_66_0_item_1;  SNK_POLL(66);
-            dynamic_function_attributes::snk_h_set_Zudyn_Zudyn_attr_countZdn_66_0 = true;
+        for (Int snk_u_Zudyn_Zusnk_target_66_4_66_0_item_1 : held) {
+                    SNK_GC_WITH(snk_u_Zudyn_Zusnk_target_66_4_66_0_item_1);
+            dynamic_function_attributes::snk_u_Zudyn_Zusnk_target_66_4_66_0 =
+                    snk_u_Zudyn_Zusnk_target_66_4_66_0_item_1;  SNK_POLL(66);
+            dynamic_function_attributes::snk_h_set_Zudyn_Zusnk_target_66_4_66_0 = true;
             // L66: count.n
-            Int _dyn_dyn_attr_countn_66_0_1 =
-                    dynamic_function_attributes::snk_u_Zudyn_Zudyn_attr_countZdn_66_0;
+            Int _dyn_snk_target_66_4_66_0_1 =
+                    dynamic_function_attributes::snk_u_Zudyn_Zusnk_target_66_4_66_0;
+            dynamic_function_attributes::_snk_target_66_4 =
+                    py::stored_global<Any>(py::box(_dyn_snk_target_66_4_66_0_1));
+            dynamic_function_attributes::snk_h_set_Zusnk_target_66_4 = true;
+            // L66: count.n
+            Any _snk_target_66_4_1 = dynamic_function_attributes::_snk_target_66_4;
             dynamic_function_attributes::snk_u_Zudyn_attr_countZdn =
-                    py::stored_global<Any>(py::box(_dyn_dyn_attr_countn_66_0_1));
+                    py::stored_global<Any>(_snk_target_66_4_1);
             dynamic_function_attributes::snk_h_set_Zudyn_attr_countZdn = true;
             // L67: print(count())
             Any count_2 = dynamic_function_attributes::count();  SNK_CHECK(67);
@@ -637,19 +645,22 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Has::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Has::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Has, "Has", "__main__");
+const py::GcType Has::gc_type{sizeof(Has), nullptr, nullptr, false, 0, &Has::descriptor};
+const py::Descriptor Has::descriptor{"Has", nullptr, &Has::gc_type, "__main__",
+        py::type_id("__main__", "Has"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Has>};
 
-void snk_u_by_classZpZflocalsZgZpcounted::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void snk_u_by_classZpZflocalsZgZpcounted::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(snk_u_by_classZpZflocalsZgZpcounted, "by_class.<locals>.counted", "__main__");
+const py::GcType snk_u_by_classZpZflocalsZgZpcounted::gc_type{
+        sizeof(snk_u_by_classZpZflocalsZgZpcounted), nullptr, nullptr, false, 0,
+        &snk_u_by_classZpZflocalsZgZpcounted::descriptor};
+const py::Descriptor snk_u_by_classZpZflocalsZgZpcounted::descriptor{"by_class.<locals>.counted",
+        nullptr, &snk_u_by_classZpZflocalsZgZpcounted::gc_type, "__main__",
+        py::type_id("__main__", "by_class.<locals>.counted"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<snk_u_by_classZpZflocalsZgZpcounted>};
 
 void start_closure_0::trace_fields(py::Tracer&) const {}
 
@@ -661,8 +672,7 @@ static const py::dyn::Field snk_dyn_Has_attrs_[] = {
         &dynamic_function_attributes::snk_u_Zudyncls_HasZd_n},
 };
 static const py::dyn::ClassTable snk_dyn_Has_{&Has::descriptor, nullptr, 0, nullptr, 0,
-        snk_dyn_Has_attrs_, 1, [](Object* o) -> Any* { return &static_cast<Has*>(o)->dyn_attrs_; },
-        nullptr, 0,
+        snk_dyn_Has_attrs_, 1, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Has>())); }, "Has", 0, nullptr, 0,
         &py::dyn::clone_object<Has>};
@@ -680,9 +690,7 @@ static const py::dyn::Field snk_dyn_snk_u_by_classZpZflocalsZgZpcounted_attrs_[]
 };
 static const py::dyn::ClassTable snk_dyn_snk_u_by_classZpZflocalsZgZpcounted_{
         &snk_u_by_classZpZflocalsZgZpcounted::descriptor, nullptr, 0, nullptr, 0,
-        snk_dyn_snk_u_by_classZpZflocalsZgZpcounted_attrs_, 1,
-        [](Object* o) -> Any* { return &static_cast<snk_u_by_classZpZflocalsZgZpcounted*>(
-        o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_snk_u_by_classZpZflocalsZgZpcounted_attrs_, 1, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(
         py::make<snk_u_by_classZpZflocalsZgZpcounted>())); }, "by_class.<locals>.counted", 0,

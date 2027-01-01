@@ -25,13 +25,12 @@ export namespace snk::dynamic_unassigned_globals {
 struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     SNK_SMALL str go();
 
     SNK_SMALL str str_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 inline Any cfg{};

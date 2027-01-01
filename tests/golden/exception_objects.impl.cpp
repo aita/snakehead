@@ -103,7 +103,7 @@ void show(BaseException* e)
         SNK_REQUIRE((py::narrowed_ok<Loud, BaseException>(e, nullptr)), 49);
         value_3 = py::narrowed_cast<Loud, BaseException>(e)->str_();
     } else {
-        str tmp_3 = py::exception_own_str(e);  SNK_CHECK(49); SNK_GC_WITH(tmp_3);
+        str tmp_3 = py::exception_own_str(e);  SNK_CHECK(49); SNK_GC_WITH(value_3, tmp_3);
         value_3 = tmp_3;
     }
     py::print(value_3);  SNK_CHECK_GC(49);
@@ -239,7 +239,7 @@ void main()
             SNK_REQUIRE((py::narrowed_ok<Shown, Exception>(caught, nullptr)), 87);
             value_1 = py::narrowed_cast<Shown, Exception>(caught)->repr_();
         } else {
-            str tmp_3 = py::exception_own_repr(caught);  SNK_CHECK(87); SNK_GC_WITH(tmp_3);
+            str tmp_3 = py::exception_own_repr(caught);  SNK_CHECK(87); SNK_GC_WITH(value_1, tmp_3);
             value_1 = tmp_3;
         }
         str print_arg2 = value_1;  SNK_KEEP(print_arg2);
@@ -250,7 +250,7 @@ void main()
             SNK_REQUIRE((py::narrowed_ok<Loud, Exception>(caught, nullptr)), 87);
             value_2 = py::narrowed_cast<Loud, Exception>(caught)->str_();
         } else {
-            str tmp_4 = py::exception_own_str(caught);  SNK_CHECK(87); SNK_GC_WITH(tmp_4);
+            str tmp_4 = py::exception_own_str(caught);  SNK_CHECK(87); SNK_GC_WITH(value_2, tmp_4);
             value_2 = tmp_4;
         }
         str print_text1 = value_2;

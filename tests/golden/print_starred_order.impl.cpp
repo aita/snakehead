@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -21,9 +22,9 @@ using py::Int, py::dict, py::list, py::str;
 constexpr const char* snk_file_ = "print_starred_order.py";
 
 // L14: def __init__(self, n: int) -> None:
-SNK_SMALL void C::init_(Int n)
+SNK_SMALL void C::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L15: def __str__(self) -> str:
@@ -61,7 +62,7 @@ SNK_SMALL list<str> inc(C* c)
 {
     SNK_DEF("inc", 16, list<str>);
 
-    c->n += 1;
+    c->n = py::counted(c->n, 1, "C.n");
     return list<str>{"z"};
 }
 
@@ -82,18 +83,16 @@ void snk_h_top()
     }
     list<Int> part_printed_2 = comp;
             SNK_ROOTS(part_printed, part_printed_2, (list<str>) part_display, (list<str>) comp_2,
-                    (Int) part_shown_9_9, (list<Int>) part_iterated, (str) part_printed_3,
-                    (list<Int>) part_printed_4, (list<str>) comp_4, (Int) part_shown_11_6,
-                    (list<Int>) part_printed_5, (list<Int>) part_printed_6, (str) part_printed_7,
-                    (list<str>) part_display_2, (list<str>) comp_7, (Int) part_shown_12_11,
-                    (list<str>) comp_8, (Int) part_shown_12_16, (C*) part_printed_8,
-                    (list<str>) comp_9, (list<str>) part_printed_9, (C*) part_printed_10,
-                    (list<str>) part_display_3, (str) _str_2, (list<Int>) part_printed_11,
-                    (list<str>) comp_12, (Int) part_shown_21_6,
+                    (list<Int>) part_iterated, (str) part_printed_3, (list<Int>) part_printed_4,
+                    (list<str>) comp_4, (list<Int>) part_printed_5, (list<Int>) part_printed_6,
+                    (str) part_printed_7, (list<str>) part_display_2, (list<str>) comp_7,
+                    (list<str>) comp_8, (C*) part_printed_8, (list<str>) comp_9,
+                    (list<str>) part_printed_9, (C*) part_printed_10, (list<str>) part_display_3,
+                    (str) _str_2, (list<Int>) part_printed_11, (list<str>) comp_12,
                     (std::pair<str, str>) part_iterated_2, (str) part_printed_12,
                     (list<str>) comp_14, (list<Int>) part_printed_15, (list<str>) part_display_4,
-                    (list<str>) comp_18, (Int) part_shown_24_17, (str) part_iterated_3,
-                    (str) part_printed_16, (list<str>) comp_19, (list<str>) comp_20);
+                    (list<str>) comp_18, (str) part_iterated_3, (str) part_printed_16,
+                    (list<str>) comp_19, (list<str>) comp_20);
     // L9: print(b, *bump(b))
     // L9: print(b, *bump(b))
     str tmp_1 = str(repr_text(part_printed));
@@ -101,7 +100,7 @@ void snk_h_top()
     list<str> part_display{tmp_1};  SNK_KEEP(part_display);
     // L9: print(b, *bump(b))
     list<str> comp_2 = list<str>::with_room(py::room_of(part_printed_2));  SNK_KEEP(comp_2);
-    for (Int part_shown_9_9 : part_printed_2) {  SNK_KEEP(part_shown_9_9); SNK_GC_POLL(9);
+    for (Int part_shown_9_9 : part_printed_2) {  SNK_GC_WITH(part_shown_9_9); SNK_POLL(9);
         str tmp_2 = py::to_str(part_shown_9_9);  SNK_CHECK(9);
         comp_2.append(tmp_2);
     }
@@ -122,7 +121,7 @@ void snk_h_top()
     list<Int> part_printed_4 = comp_3;  SNK_KEEP(part_printed_4);
     // L11: print(*xs, end=end(xs))
     list<str> comp_4 = list<str>::with_room(py::room_of(part_printed_4));  SNK_KEEP(comp_4);
-    for (Int part_shown_11_6 : part_printed_4) {  SNK_KEEP(part_shown_11_6); SNK_GC_POLL(11);
+    for (Int part_shown_11_6 : part_printed_4) {  SNK_GC_WITH(part_shown_11_6); SNK_POLL(11);
         str tmp_3 = py::to_str(part_shown_11_6);  SNK_CHECK(11);
         comp_4.append(tmp_3);
     }
@@ -154,7 +153,7 @@ void snk_h_top()
     list<str> part_display_2{"a"};  SNK_KEEP(part_display_2);
     // L12: print("a", *xs, *bump(xs), sep=", ", end=end(xs))
     list<str> comp_7 = list<str>::with_room(py::room_of(part_printed_5));  SNK_KEEP(comp_7);
-    for (Int part_shown_12_11 : part_printed_5) {  SNK_KEEP(part_shown_12_11); SNK_GC_POLL(12);
+    for (Int part_shown_12_11 : part_printed_5) {  SNK_GC_WITH(part_shown_12_11); SNK_POLL(12);
         str tmp_4 = py::to_str(part_shown_12_11);  SNK_CHECK(12);
         comp_7.append(tmp_4);
     }
@@ -162,7 +161,7 @@ void snk_h_top()
     part_display_2.extend(comp_7);  SNK_DROP(comp_7); SNK_GC();
     // L12: print("a", *xs, *bump(xs), sep=", ", end=end(xs))
     list<str> comp_8 = list<str>::with_room(py::room_of(part_printed_6));  SNK_KEEP(comp_8);
-    for (Int part_shown_12_16 : part_printed_6) {  SNK_KEEP(part_shown_12_16); SNK_GC_POLL(12);
+    for (Int part_shown_12_16 : part_printed_6) {  SNK_GC_WITH(part_shown_12_16); SNK_POLL(12);
         str tmp_5 = py::to_str(part_shown_12_16);  SNK_CHECK(12);
         comp_8.append(tmp_5);
     }
@@ -204,7 +203,7 @@ void snk_h_top()
     list<Int> part_printed_11 = comp_11;  SNK_KEEP(part_printed_11);
     // L21: print(*range(3), sep="")
     list<str> comp_12 = list<str>::with_room(py::room_of(part_printed_11));  SNK_KEEP(comp_12);
-    for (Int part_shown_21_6 : part_printed_11) {  SNK_KEEP(part_shown_21_6); SNK_GC_POLL(21);
+    for (Int part_shown_21_6 : part_printed_11) {  SNK_GC_WITH(part_shown_21_6); SNK_POLL(21);
         str tmp_6 = py::to_str(part_shown_21_6);  SNK_CHECK(21);
         comp_12.append(tmp_6);
     }
@@ -264,7 +263,7 @@ void snk_h_top()
     part_display_4.extend(comp_17);  SNK_GC();
     // L24: print(*{"k": 1}, *(1, 2), 1.5, None)
     list<str> comp_18 = list<str>::with_room(py::room_of(part_printed_15));  SNK_KEEP(comp_18);
-    for (Int part_shown_24_17 : part_printed_15) {  SNK_KEEP(part_shown_24_17); SNK_GC_POLL(24);
+    for (Int part_shown_24_17 : part_printed_15) {  SNK_GC_WITH(part_shown_24_17); SNK_POLL(24);
         str tmp_7 = py::to_str(part_shown_24_17);  SNK_CHECK(24);
         comp_18.append(tmp_7);
     }

@@ -31,12 +31,11 @@ inline constexpr const char* snk_file_ = "dynamic_hasattr_every.py";
 struct Plain : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L7: def m(self):
     SNK_SMALL Int m();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L11: class Below(Plain):

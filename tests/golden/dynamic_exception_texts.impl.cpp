@@ -320,12 +320,12 @@ static const bool R_repr_registered_ =
         py::register_exception_repr(&R::descriptor,
         [](BaseException* e) -> str { return static_cast<R*>(e)->repr_(); });
 
-void Ob::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Ob::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Ob, "Ob", "__main__");
+const py::GcType Ob::gc_type{sizeof(Ob), nullptr, nullptr, false, 0, &Ob::descriptor};
+const py::Descriptor Ob::descriptor{"Ob", nullptr, &Ob::gc_type, "__main__",
+        py::type_id("__main__", "Ob"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Ob>};
 static const bool Ob_repr_registered_ =
         py::register_object_repr(&Ob::descriptor,
         [](Object* o) -> str { return static_cast<Ob*>(o)->repr_(); });
@@ -429,7 +429,7 @@ static const py::dyn::Method snk_dyn_Ob_methods_[] = {
          return py::box(static_cast<Ob*>(o)->repr_()); }},
 };
 static const py::dyn::ClassTable snk_dyn_Ob_{&Ob::descriptor, nullptr, 0, snk_dyn_Ob_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Ob*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Ob>())); }, "Ob", 0, nullptr, 0,
         &py::dyn::clone_object<Ob>};

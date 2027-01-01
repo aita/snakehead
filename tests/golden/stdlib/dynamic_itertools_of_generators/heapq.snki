@@ -8,4 +8,4 @@ def _merge_before[T](values: list[T], orders: list[int], a: int, b: int, reverse
 def _merge_siftdown[T](h: list[int], startpos: int, pos: int, values: list[T], orders: list[int], reverse: bool) -> None: may raise IndexError; noalloc
 def _merge_siftup[T](h: list[int], pos: int, values: list[T], orders: list[int], reverse: bool) -> None: may raise IndexError; may allocate
 def _take[T](it: Iterator[T]) -> list[T]: may raise ValueError, TypeError, IndexError, KeyError, BaseException, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, Exception; may allocate
-cpp-interface ae16161ac8b6c533a88b913365803049
+cpp-interface b5167edddc2468ea6475b02a57e78007

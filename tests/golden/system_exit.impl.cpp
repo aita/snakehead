@@ -10,6 +10,7 @@
 // here 3, from the last line.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -40,7 +41,7 @@ void leave(std::variant<Int, str, std::monostate> code)
 }
 
 // L19: def classify(n: int) -> str:
-str classify(Int n)
+str classify(std::int64_t n)
 {
     SNK_DEF("classify", 19, str);
 
@@ -62,14 +63,12 @@ void main()
             std::variant<Int, str, std::monostate>{std::in_place_index<1>, "bye"},
             std::variant<Int, str, std::monostate>{std::in_place_index<2>}};
     std::variant<Int, str, std::monostate> code;
-            SNK_ROOTS(codes, code, (std::variant<Int, str, std::monostate>) code_item_1,
-                    (std::variant<Int, str, std::monostate>) tmp_1, (Int) snk_u, (str) tmp_2,
-                    (std::variant<Int, str, std::monostate>) tmp_3,
+            SNK_ROOTS(codes, code, (std::variant<Int, str, std::monostate>) tmp_1, (Int) snk_u,
+                    (str) tmp_2, (std::variant<Int, str, std::monostate>) tmp_3,
                     (std::variant<Int, str, std::monostate>) tmp_4, (str) snk_u_1,
                     (std::variant<Int, str, std::monostate>) tmp_5, (str) tmp_6,
                     (std::variant<Int, str, std::monostate>) tmp_7);
-    for (std::variant<Int, str, std::monostate> code_item_1 : codes) {
-                SNK_KEEP(code_item_1); SNK_GC();
+    for (std::variant<Int, str, std::monostate> code_item_1 : codes) {  SNK_GC_WITH(code_item_1);
         code = code_item_1;  SNK_KEEP(code); SNK_POLL(27);
         SNK_TRY {
             system_exit::leave(code);  SNK_CHECK(29);

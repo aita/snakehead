@@ -87,7 +87,7 @@ SNK_SMALL Optional<str> text(Int x)
     if (x < 0) {
         value_1 = Optional<str>{py::nothing};
     } else {
-        str value_2 = py::format("t", x);  SNK_CHECK(36); SNK_GC_WITH(value_2);
+        str value_2 = py::format("t", x);  SNK_CHECK(36); SNK_GC_WITH(value_1, value_2);
         value_1 = Optional<str>{py::some, value_2};
     }
     return value_1;
@@ -337,7 +337,7 @@ void tried(Int k, Int x)
 // maybe_none_rewrites.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::shadow::ErasedWide) held, (Int) x_item_1);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::shadow::ErasedWide) held);
 
     ::snk::re::snk_h_init();
 
@@ -350,7 +350,7 @@ void snk_h_top()
             maybe_none_rewrites::snk_h_set_k = true;
             {
                 auto&& held = list<Int>{1, -1};  SNK_KEEP(held);
-                for (Int x_item_1 : held) {  SNK_KEEP(x_item_1); SNK_GC();
+                for (Int x_item_1 : held) {  SNK_GC_WITH(x_item_1);
                     maybe_none_rewrites::x = x_item_1;  SNK_POLL(73);
                     maybe_none_rewrites::snk_h_set_x = true;
                     // L74: tried(k, x)

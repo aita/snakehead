@@ -96,7 +96,7 @@
  * **Macros.** The collector's debug checks are on with SNAKEHEAD_GC_DEBUG; it
  * changes nothing the headers declare, so a library built either way links
  * with code built either way. SNAKEHEAD_DEBUG implies it, in gc.cpp as in the
- * runtime's headers: Snakehead's dev builds (unless given `--no-debug`), and its
+ * runtime's headers: Snakehead's dev builds (unless given `--debug=none`), and its
  * `--release` builds given `--debug-checks`, have the checks and the poisoning.
  *   - SNAKEHEAD_GC_DEBUG: the debug checks (a heap destroyed while current,
  *     allocating in a finalizer, ...), and the poisoning of freed cells below.
@@ -457,7 +457,7 @@ SNAKEHEAD_GC_INLINE bool known_size([[maybe_unused]] std::size_t n) noexcept
 }
 
 /* The first `bytes` bytes of a small cell of `cell` bytes set to 0. Where the size is known only at run time and small,
- * two words at a time up to the cell's end, which costs less than a call of memset. */
+ * four words at a time up to the cell's end, which costs less than a call of memset. */
 SNAKEHEAD_GC_INLINE void clear_cell(void *p, std::size_t bytes, std::size_t cell) noexcept
 {
     if (known_size(bytes) || cell > 128) {
@@ -470,13 +470,18 @@ SNAKEHEAD_GC_INLINE void clear_cell(void *p, std::size_t bytes, std::size_t cell
         std::memset(at, 0, cell_step);
         at += cell_step;
     }
-    do {
+    if ((cell & alignment) != 0) {
         std::memset(at, 0, alignment);
         at += alignment;
+    }
+    while (at != end) {
+        std::memset(at, 0, alignment);
+        std::memset(at + alignment, 0, alignment);
+        at += 2 * alignment;
 #if defined(__GNUC__)
         __asm__("" : "+r"(at));  /* (else the compiler makes it the call again) */
 #endif
-    } while (at != end);
+    }
 }
 
 /* One size class: the unused cells at the end of its current page, and the
@@ -943,7 +948,11 @@ public:
 #if defined(SNAKEHEAD_GC_MINI)
     void edge_at(void *field, const Object *o) noexcept;
 #else
-    void edge_at(void *, const Object *o) noexcept { mark(o); }
+    void edge_at(void *, const Object *o) noexcept
+    {
+        if (o != nullptr)
+            mark(o);
+    }
 #endif
     /* edge() of a 64-bit field that holds a reference with a tag in its low bits:
      * when (field & mask) == tag, the field is an object's address plus tag
@@ -1655,6 +1664,7 @@ struct Settings {
     std::uint32_t slice_larges = 32;     /* large objects swept (kept or freed into the spares) in a slice (at least 1) */
     std::uint32_t slice_frees = 2;       /* freed large objects given back to the system in a slice (at least 1) */
     std::uint32_t log_entries = 1 << 20; /* the most entries the barrier's log holds (at least 1; rounded up to whole chunks) */
+    std::uint64_t small_heap_wait = std::uint64_t{64} << 20; /* the most bytes that a mark of the program's own heap waits for past its pace (docs/memory.md) */
 };
 
 Settings settings() noexcept;

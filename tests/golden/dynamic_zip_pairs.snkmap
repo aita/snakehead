@@ -43,35 +43,35 @@ c 77 104 8 raising
 137 14 return list(zip(a, b))
 f 132 141 13 pairs
 144 0 
-173 17 print(pairs([1, 2, 3], (4, 5)), pairs("ab", [1]), pairs([], [1]), pairs(range(3), {"x": 1}), list(zip([1], [2], [3], [4], [5])))
-247 18 it = iter([1, 2, 3])
-250 19 print(pairs(it, [9]), list(it), pairs([9], iter("xyz")), list(zip([1, 2])))
-276 20 for a, b in ((5, [1]), ([1], None)):
-291 21 try:
-293 22 print(pairs(a, b))
-l 292 297
-299 24 print(e)
-l 298 301
-304 25 try:
-306 26 print(pairs([1, 2], raising()))
-l 305 310
-312 28 print(e)
-l 311 314
-315 29 try:
-317 30 print(list(zip([1, 2], [3], strict=True)))
-l 316 324
-326 32 print(e)
-l 325 328
-333 33 xs = [1, 2, 3]
-340 34 for a, b in zip(xs, xs):
-355 35 if len(xs) < 6:
-358 36 xs.append(a * 10)
-365 37 print(a, b, end=" ")
-370 38 print()
-372 41 Two = namedtuple("Two", "x y")
-379 53 for c in ((1, 2), (1, 2.0), (1, "2"), (1,), (1, 2, 3), [1, 2], None, 3, Two(1, 2), (Odd(), Odd()), (True, 2), "ab"):
-402 54 print(same(1, 2, c), same(1.0, Odd(), c), same("1", b"2", c))
-f 145 417 1 <module>
-421 0 
-g 486
-g 511
+172 17 print(pairs([1, 2, 3], (4, 5)), pairs("ab", [1]), pairs([], [1]), pairs(range(3), {"x": 1}), list(zip([1], [2], [3], [4], [5])))
+246 18 it = iter([1, 2, 3])
+249 19 print(pairs(it, [9]), list(it), pairs([9], iter("xyz")), list(zip([1, 2])))
+275 20 for a, b in ((5, [1]), ([1], None)):
+290 21 try:
+292 22 print(pairs(a, b))
+l 291 296
+298 24 print(e)
+l 297 300
+303 25 try:
+305 26 print(pairs([1, 2], raising()))
+l 304 309
+311 28 print(e)
+l 310 313
+314 29 try:
+316 30 print(list(zip([1, 2], [3], strict=True)))
+l 315 323
+325 32 print(e)
+l 324 327
+332 33 xs = [1, 2, 3]
+339 34 for a, b in zip(xs, xs):
+354 35 if len(xs) < 6:
+357 36 xs.append(a * 10)
+364 37 print(a, b, end=" ")
+369 38 print()
+371 41 Two = namedtuple("Two", "x y")
+378 53 for c in ((1, 2), (1, 2.0), (1, "2"), (1,), (1, 2, 3), [1, 2], None, 3, Two(1, 2), (Odd(), Odd()), (True, 2), "ab"):
+401 54 print(same(1, 2, c), same(1.0, Odd(), c), same("1", b"2", c))
+f 145 416 1 <module>
+420 0 
+g 485
+g 510

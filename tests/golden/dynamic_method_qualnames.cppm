@@ -34,7 +34,6 @@ struct h_closure_6 {
 struct snk_u_fZpZflocalsZgZpB : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L5: def g(self):
     Any g();
@@ -48,55 +47,51 @@ struct snk_u_fZpZflocalsZgZpB : Object {
     // L12: def __call__(self, a):
     SNK_SMALL void snk_u_ZuZucall_Zu(Any a);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L16: class D:
 struct snk_u_outerZpZflocalsZgZpinnerZpZflocalsZgZpD : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L17: def m(self, x):
     SNK_SMALL void m(Any x);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L24: class L:
 struct snk_u_AZpmkZpZflocalsZgZpL : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L25: def q(self):
     SNK_SMALL void q();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L21: class In:
 struct snk_u_AZpIn : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L22: def k(self):
     SNK_SMALL void k();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L20: class A:
 struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L23: def mk(self):
-    SNK_SMALL Any mk();
+    SNK_SMALL snk_u_AZpmkZpZflocalsZgZpL* mk();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 inline Any snk_u_Zudyncls_AZd_In{};
@@ -104,8 +99,6 @@ inline Any B{};
 inline Any b{};
 inline Any bad{};
 inline bool snk_h_set_bad{};
-inline Any _dyn_bad_31_0{};
-inline bool snk_h_set_Zudyn_bad_31_0{};
 
 // L3: def f():
 SNK_SMALL const py::Descriptor* f();
@@ -119,7 +112,7 @@ struct inner_closure_5 {
 };
 
 // L14: def outer():
-Any outer();
+snk_u_outerZpZflocalsZgZpinnerZpZflocalsZgZpD* outer();
 
 // L31: lambda:
 struct lambda_closure_0 {
@@ -168,7 +161,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, B);
     py::trace(tracer, b);
     py::trace(tracer, bad);
-    py::trace(tracer, _dyn_bad_31_0);
 }
 
 // dynamic_method_qualnames.py's top, which the initialisation runs.

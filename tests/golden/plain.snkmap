@@ -1,39 +1,39 @@
 snakehead-sourcemap 1
 file shapes_b.impl.cpp shapes_b.py
-23 10 def __init__(self, side: int) -> None:
-25 11 self.side = side
-29 13 def area(self) -> int:
-31 14 return self.side * self.side
-35 3 from shapes_a import Shape
-41 6 print("shapes_b: start")
-43 21 print("shapes_b: end")
-f 36 44 1 <module>
-48 3 from shapes_a import Shape
+24 10 def __init__(self, side: int) -> None:
+26 11 self.side = side
+30 13 def area(self) -> int:
+32 14 return self.side * self.side
+36 3 from shapes_a import Shape
+42 6 print("shapes_b: start")
+44 21 print("shapes_b: end")
+f 37 45 1 <module>
+49 3 from shapes_a import Shape
 file shapes_a.impl.cpp shapes_a.py
-25 7 def area(self) -> int:
-27 8 return 0
-31 17 def make_square(n: int) -> shapes_b.Square:
-35 19 count += 1
-37 20 s = shapes_b.Square(n)
-38 21 registry.append(s)
-39 22 return s
-f 32 40 17 make_square
-43 25 def describe(s: Shape) -> str:
-48 26 return shapes_b.label(s) + " of area " + str(s.area())
-f 44 52 25 describe
-55 29 def total_area() -> int:
-59 30 total = 0
-60 31 for s in registry:
-64 32 total += s.area()
-68 33 return total
-f 56 69 29 total_area
-72 3 print("shapes_a: start")
-78 11 import shapes_b  # noqa: E402  (after Shape: shapes_b's top derives from it)
-80 13 registry: list[Shape] = []
-81 14 count = 0
-83 36 print("shapes_a: end")
-f 73 84 1 <module>
-88 3 print("shapes_a: start")
+26 7 def area(self) -> int:
+28 8 return 0
+32 17 def make_square(n: int) -> shapes_b.Square:
+36 19 count += 1
+38 20 s = shapes_b.Square(n)
+39 21 registry.append(s)
+40 22 return s
+f 33 41 17 make_square
+44 25 def describe(s: Shape) -> str:
+49 26 return shapes_b.label(s) + " of area " + str(s.area())
+f 45 53 25 describe
+56 29 def total_area() -> int:
+60 30 total = 0
+61 31 for s in registry:
+65 32 total += s.area()
+69 33 return total
+f 57 70 29 total_area
+73 3 print("shapes_a: start")
+79 11 import shapes_b  # noqa: E402  (after Shape: shapes_b's top derives from it)
+81 13 registry: list[Shape] = []
+82 14 count = 0
+84 36 print("shapes_a: end")
+f 74 85 1 <module>
+89 3 print("shapes_a: start")
 file plain.cppm plain.py
 0 14 main()
 file plain.impl.cpp plain.py
@@ -48,9 +48,9 @@ f 47 51 1 <module>
 69 7 def main() -> None:
 74 14 main()
 file shapes_b.cycle_.cppm shapes_b.py
-85 9 class Square(Shape):
-108 17 def label(s: Shape) -> str:
-113 18 return "shape #" + str(shapes_a.count)
-f 109 116 17 label
+86 9 class Square(Shape):
+109 17 def label(s: Shape) -> str:
+114 18 return "shape #" + str(shapes_a.count)
+f 110 117 17 label
 file shapes_b.cycle_.cppm shapes_a.py
-50 6 class Shape:
+51 6 class Shape:

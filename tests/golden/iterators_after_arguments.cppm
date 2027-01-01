@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -29,9 +30,9 @@ struct It;
 struct It : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     SNK_SMALL It* snk_u_ZuZuiter_Zu();
 
@@ -69,7 +70,7 @@ struct It_Zusnk_iterate final : Generator<Int, py::NoneType, py::NoneType> {
 };
 
 // L23: def f(n: int) -> list[int]:
-SNK_SMALL list<Int> f(Int n);
+SNK_SMALL list<Int> f(std::int64_t n);
 
 // L28: def odd(n: int) -> bool:
 SNK_SMALL bool odd(Int n);
@@ -79,14 +80,14 @@ SNK_SMALL Int add(Int a, Int b);
 
 // L40: lambda a, b:
 struct lambda_closure_0 {
-    Int n;
+    std::int64_t n;
     Int operator()(Int a, Int b);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L38: def adder(n: int) -> Callable[[int, int], int]:
-fn<Int(Int, Int)> adder(Int n);
+fn<Int(Int, Int)> adder(std::int64_t n);
 
 // L43: def main() -> None:
 void main();

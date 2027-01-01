@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module super_two_arguments;
@@ -15,14 +16,14 @@ import snakehead;
 namespace snk::super_two_arguments {
 
 namespace py = snakehead;
-using py::Int, py::str;
+using py::str;
 
 constexpr const char* snk_file_ = "super_two_arguments.py";
 
 // L5: def __init__(self, n: int) -> None:
-SNK_SMALL void A::init_(Int n)
+SNK_SMALL void A::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L8: def m(self) -> str:
@@ -36,7 +37,7 @@ str A::m()
 }
 
 // L13: def __init__(self, n: int) -> None:
-SNK_SMALL void B::init_(Int n)
+SNK_SMALL void B::init_(std::int64_t n)
 {
     SNK_DEF("__init__", 13, void);
 
@@ -54,7 +55,7 @@ str B::m()
 }
 
 // L21: def __init__(self, n: int) -> None:
-SNK_SMALL void C::init_(Int n)
+SNK_SMALL void C::init_(std::int64_t n)
 {
     SNK_DEF("__init__", 21, void);
 

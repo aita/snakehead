@@ -111,12 +111,12 @@ Iterator<Node*>* Node::walk()
 }
 
 // L34: def __init__(self, root_value: int) -> None:
-void Tree::init_(Int root_value)
+void Tree::init_(std::int64_t root_value)
 {
     SNK_DEF("__init__", 34, void);
 
     this->count = 1;
-    this->root = py::init(py::make<Node>(), root_value, nullptr, list<Node*>::to_fill());
+    this->root = py::init(py::make<Node>(), py::small(root_value), nullptr, list<Node*>::to_fill());
     this->root->tree = this;
 }
 
@@ -147,11 +147,11 @@ Node* Tree::deepest()
 // L50: def build(values: list[int]) -> Tree:
 Tree* build(list<Int> values)
 {
-    SNK_DEF("build", 50, Tree*);  SNK_ROOTS(values, (Tree*) tree, (Node*) node, (Int) v);
+    SNK_DEF("build", 50, Tree*);  SNK_ROOTS(values, (Tree*) tree);
 
     Tree* tree = py::init_rooted(py::make<Tree>(), 0);  SNK_KEEP(tree); SNK_CHECK(51);
-    Node* node = tree->root;  SNK_KEEP(node);
-    for (Int v : values) {  SNK_KEEP(v); SNK_GC_POLL(53);
+    Node* node = tree->root;
+    for (Int v : values) {  SNK_GC_WITH(node, v); SNK_POLL(53);
         // L54: node = node.add(v) if v % 2 == 0 else tree.root.add(v)
         Node* value_1;
         if (static_cast<std::int64_t>(v.low_bits() & 1ULL) == 0) {
@@ -161,7 +161,7 @@ Tree* build(list<Int> values)
             Node* add_2 = tree->root->add(v);  SNK_CHECK(54);
             value_1 = add_2;
         }
-        node = value_1;  SNK_KEEP(node);
+        node = value_1;
     }
     return tree;
 }
@@ -192,8 +192,8 @@ Int depth(Node* node)
     Int d = 1;
     {
         auto&& held = node->children;
-                SNK_ROOTS(node, d, (py::shadow::ErasedWide) held, (Node*) c); SNK_KEEP(held);
-        for (Node* c : held) {  SNK_KEEP(c); SNK_GC_POLL(64);
+                SNK_ROOTS(node, d, (py::shadow::ErasedWide) held); SNK_KEEP(held);
+        for (Node* c : held) {  SNK_GC_WITH(c); SNK_POLL(64);
             // L65: d = max(d, 1 + depth(c))
             Int depth_1 = future_annotations::depth(c);  SNK_CHECK(65);
             d = py::max_of<Int>(d, 1 + depth_1);  SNK_KEEP(d);

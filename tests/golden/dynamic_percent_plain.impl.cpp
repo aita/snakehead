@@ -67,8 +67,8 @@ void snk_h_top()
                     (list<Any>) comp, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
                     (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10,
                     (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (Any) tmp_14,
-                    (py::shadow::ErasedWide) held_2, (Any) a, (Any) held20_2, (Int) snk_u,
-                    (str) value_1, (Any) snk_u_3, (Any) tmp_16, (str) snk_u_4);
+                    (py::shadow::ErasedWide) held_2, (Any) held20_2, (Int) snk_u, (str) value_1,
+                    (Any) snk_u_3, (Any) tmp_16, (str) snk_u_4);
     {
         auto&& held = [] {
             static constexpr py::TextRow snk_rows_[] = {
@@ -124,7 +124,7 @@ void snk_h_top()
                         py::box(std::pair<Any, Any>{py::box(str("%s")), py::box(str("%d"))}),
                         py::box(std::pair<Any, Any>{py::box(Int(-5)),
                         py::box(Int(-std::int64_t{4611686018427387904}))})};  SNK_KEEP(held_2);
-                for (Any a : held_2) {  SNK_KEEP(a); SNK_GC_POLL(20);
+                for (Any a : held_2) {  SNK_GC_WITH(a); SNK_POLL(20);
                     str text_2 = dynamic_percent_plain::text;
                     str of_1 = dynamic_percent_plain::of(text_2, a);  SNK_CHECK(20);
                     comp.append(py::box(of_1));  SNK_CHECK(20);
@@ -186,12 +186,12 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Shown::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Shown::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Shown, "Shown", "__main__");
+const py::GcType Shown::gc_type{sizeof(Shown), nullptr, nullptr, false, 0, &Shown::descriptor};
+const py::Descriptor Shown::descriptor{"Shown", nullptr, &Shown::gc_type, "__main__",
+        py::type_id("__main__", "Shown"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Shown>};
 // the names of class Shown for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Method snk_dyn_Shown_methods_[] = {
     {"__str__", nullptr, 0,
@@ -199,8 +199,7 @@ static const py::dyn::Method snk_dyn_Shown_methods_[] = {
          return py::box(static_cast<Shown*>(o)->str_()); }},
 };
 static const py::dyn::ClassTable snk_dyn_Shown_{&Shown::descriptor, nullptr, 0,
-        snk_dyn_Shown_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Shown*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Shown_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Shown>())); }, "Shown", 0, nullptr, 0,
         &py::dyn::clone_object<Shown>};

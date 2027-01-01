@@ -9,6 +9,7 @@
 //         CPython.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module dict_repr_changes;
@@ -28,9 +29,9 @@ export namespace snk::dict_repr_changes {
 struct K : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     str repr_();
 

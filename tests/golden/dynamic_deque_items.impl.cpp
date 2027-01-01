@@ -474,7 +474,6 @@ void snk_h_start()
 void Q::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->d);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Q, "Q", "__main__");
@@ -528,8 +527,7 @@ static const py::dyn::Method snk_dyn_Q_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Q_init_[] = {{"it", 0, true}};
 static const py::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, snk_dyn_Q_fields_, 1,
-        snk_dyn_Q_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Q*>(o)->dyn_attrs_; }, snk_dyn_Q_init_, 1,
+        snk_dyn_Q_methods_, 3, nullptr, 0, nullptr, snk_dyn_Q_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
         if (py::raised()) return Any();

@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file any_callable_args.cppm any_callable_args.py
 25 18 class Box:
-47 30 double: Any = lambda n: n * 2
-55 31 show: Any = lambda n: f"<{n}>"
-63 32 say: Any = lambda s: print(s)
+46 30 double: Any = lambda n: n * 2
+54 31 show: Any = lambda n: f"<{n}>"
+62 32 say: Any = lambda s: print(s)
 file any_callable_args.impl.cpp any_callable_args.py
 23 19 def __init__(self, text: str) -> None:
 25 20 self.text = text
@@ -40,7 +40,7 @@ f 75 79 32 <lambda>
 f 83 132 26 main
 135 42 main()
 f 136 140 1 <module>
-g 191
-192 42 main()
-g 195
-196 42 main()
+g 190
+191 42 main()
+g 194
+195 42 main()

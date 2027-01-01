@@ -401,6 +401,8 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    ::snk::contextlib::snk_h_init();
+
     contextlib_suppress::main();  SNK_CHECK(117);
 }
 

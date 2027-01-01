@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -28,9 +29,9 @@ SNK_SMALL void Box::init_(std::variant<bytes, str, std::monostate> v)
 }
 
 // L8: def size(self) -> int:
-SNK_SMALL Int Box::size()
+SNK_SMALL std::int64_t Box::size()
 {
-    SNK_DEF_LEAF("size", 8, Int);
+    SNK_DEF_LEAF("size", 8, std::int64_t);
 
     if (this->v == none) {
         return -1;
@@ -39,12 +40,12 @@ SNK_SMALL Int Box::size()
         // L12: return len(self.v)
         SNK_REQUIRE(py::holds_member<1>(this->v, "field 'v' of 'Box'", "str", "bytes|str|NoneType"),
                 12);
-        return py::len(*std::get_if<1>(&this->v));
+        return py::len(*std::get_if<1>(&this->v)).value();
     }
     // L13: return len(self.v) * 10
     SNK_REQUIRE(py::holds_member<0>(this->v, "field 'v' of 'Box'", "bytes", "bytes|str|NoneType"),
             13);
-    return py::small(py::len(*std::get_if<0>(&this->v)).value() * 10);
+    return py::len(*std::get_if<0>(&this->v)).value() * 10;
 }
 
 // L79: def cut(self, a: int, b: int) -> S:
@@ -158,13 +159,13 @@ SNK_SMALL str matched(std::variant<bytearray, bytes, Int, str> x)
 }
 
 // L51: def default(x: bytes | None = None) -> int:
-SNK_SMALL Int default_(Optional<bytes> x)
+SNK_SMALL std::int64_t default_(Optional<bytes> x)
 {
-    return x == none ? Int(-1) : py::len(*x);
+    return (x == none ? Int(-1) : py::len(*x)).value();
 }
 
 // L55: def optional(n: int) -> bytes | None:
-SNK_SMALL Optional<bytes> optional(Int n)
+SNK_SMALL Optional<bytes> optional(std::int64_t n)
 {
     SNK_DEF("optional", 55, Optional<bytes>);
 
@@ -189,14 +190,13 @@ void main()
     py::stack<Text<bytes>> text_obj_1;
             SNK_ROOTS((py::stack<Text<str>>) text_obj, (py::stack<Text<bytes>>) text_obj_1,
                     (bytearray) ba, (str) kind_1, (str) kind_2, (str) kind_3, (str) kind_4,
-                    (str) kind_5, (str) kind_6, (py::shadow::ErasedWide) held, (str) x,
+                    (str) kind_5, (str) kind_6, (py::shadow::ErasedWide) held,
                     (std::variant<bytes, str>) flip_1, (std::variant<bytes, str>) flip_2,
                     (list<std::variant<bytes, str>>) xs, (list<std::variant<bytes, str>>) comp,
-                    (std::variant<bytes, str>) x_2, (Optional<bytes>) o,
-                    (Optional<bytes>) optional_1, (Optional<bytes>) optional_2, (Int) item_1,
-                    (str) matched_1, (str) matched_2, (str) matched_3, (str) join_1, (bytes) join_2,
-                    (str) first_1, (str) shown_1, (str) cut_1, (bytes) cut_2, (Text<str>*) twice_1,
-                    (Int) tmp_1, (dict<str, std::variant<bytes, str>>) d,
+                    (Optional<bytes>) o, (Optional<bytes>) optional_1, (Optional<bytes>) optional_2,
+                    (Int) item_1, (str) matched_1, (str) matched_2, (str) matched_3, (str) join_1,
+                    (bytes) join_2, (str) first_1, (str) shown_1, (str) cut_1, (bytes) cut_2,
+                    (Text<str>*) twice_1, (Int) tmp_1, (dict<str, std::variant<bytes, str>>) d,
                     (std::variant<bytes, str>) item_2);
     bytearray ba = bytearray::of_view(py::bytes_literal<"xy">());  SNK_KEEP(ba); SNK_GC();
     // L94: for x in (kind(1), kind("a"), kind(b"a\x00"), kind(b""), kind(ba), kind(None)):
@@ -221,22 +221,22 @@ void main()
             SNK_KEEP(kind_6); SNK_CHECK(94);
     {
         auto&& held = list<str>{kind_1, kind_2, kind_3, kind_4, kind_5, kind_6};  SNK_KEEP(held);
-        for (str x : held) {  SNK_KEEP(x); SNK_GC_POLL(94);
+        for (str x : held) {  SNK_GC_WITH(x); SNK_POLL(94);
             py::print(x);  SNK_CHECK(95);
         }
     }
     py::print(ba);  SNK_DROP(ba); SNK_GC();
     // L97: print(Box("abc").size(), Box(b"abc").size(), Box(None).size(), Box(b"").size())
-    Int size_1 = py::init(py::make<Box>(),
+    std::int64_t size_1 = py::init(py::make<Box>(),
             std::variant<bytes, str, std::monostate>{std::in_place_index<1>, "abc"})->size();
             SNK_CHECK(97);
-    Int size_2 = py::init(py::make<Box>(),
+    std::int64_t size_2 = py::init(py::make<Box>(),
             std::variant<bytes, str, std::monostate>{std::in_place_index<0>,
             py::bytes_literal<"abc">()})->size();  SNK_CHECK(97);
-    Int size_3 = py::init(py::make<Box>(),
+    std::int64_t size_3 = py::init(py::make<Box>(),
             std::variant<bytes, str, std::monostate>{std::in_place_index<2>})->size();
             SNK_CHECK(97);
-    Int size_4 = py::init(py::make<Box>(),
+    std::int64_t size_4 = py::init(py::make<Box>(),
             std::variant<bytes, str, std::monostate>{std::in_place_index<0>,
             py::bytes_literal<"">()})->size();  SNK_CHECK(97);
     py::print(size_1, size_2, size_3, size_4);  SNK_CHECK_GC(97);
@@ -259,7 +259,7 @@ void main()
     // L100: print(xs, [flip(x) for x in xs])
     list<std::variant<bytes, str>> comp =
             list<std::variant<bytes, str>>::with_room(py::room_of(xs));  SNK_KEEP(comp);
-    for (std::variant<bytes, str> x_2 : xs) {  SNK_KEEP(x_2); SNK_GC_POLL(100);
+    for (std::variant<bytes, str> x_2 : xs) {  SNK_GC_WITH(x_2); SNK_POLL(100);
         std::variant<bytes, str> flip_3 = bytes_unions::flip(x_2);  SNK_CHECK(100);
         comp.append(flip_3);
     }

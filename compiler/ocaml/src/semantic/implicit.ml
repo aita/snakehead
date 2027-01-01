@@ -99,6 +99,16 @@ let noting f =
 type restart = { again : unit -> unit }   (* (a record: a function that gives a function is one of all their parameters where it is translated) *)
 let starting : (unit -> restart) ref = ref (fun () -> { again = ignore })   (* (start, and then start_again: below) *)
 (* A root checked, or put off. *)
+(* The record of the partial type that a local began with, in this run: (the instance, the name) -> its key. What is checked for itself
+   (root) has no instance: its names are its own, and go with it ([root]). [top_names]: those of a module's top, by the module *)
+let partial_names : (string * string, string) Hashtbl.t = Hashtbl.create 8
+let top_names : (string * string, string) Hashtbl.t = Hashtbl.create 8
+let with_own_names f =
+  let theirs = Hashtbl.fold (fun ((i, _) as k) v l -> if i = "" then (k, v) :: l else l) partial_names [] in
+  let drop () = Hashtbl.filter_map_inplace (fun (i, _) v -> if i = "" then None else Some v) partial_names in
+  drop ();
+  Fun.protect ~finally:(fun () -> drop (); List.iter (fun (k, v) -> Hashtbl.replace partial_names k v) theirs) f
+
 let root f =
   let was = !in_root in
   in_root := true;
@@ -108,7 +118,7 @@ let root f =
     let mine = if !local then root_inst () else no_root in
     cur_root := mine;
     try f () with Again t when t == mine -> mine.given_up <- true; start_over.again (); attempt () in
-  Fun.protect ~finally:(fun () -> in_root := was; cur_root := root_was) (fun () -> noting (fun () -> try attempt () with Unfilled _ -> postponed := f :: !postponed))
+  Fun.protect ~finally:(fun () -> in_root := was; cur_root := root_was) @@ fun () -> with_own_names (fun () -> noting (fun () -> try attempt () with Unfilled _ -> postponed := f :: !postponed))
 
 (* How many classes of the program name a class of this name as a base, and whether each module's are declared:
    a method that says nothing of its result waits for those that do (Check.given_by_family) *)
@@ -604,11 +614,8 @@ let assume_appended () =
    (Settled), and may come to another use of the same one *)
 let settled_as : (string, ty) Hashtbl.t = Hashtbl.create 8
 
-(* The record of the partial type that a local began with, in this run: (the instance, the name) -> its key *)
-let partial_names : (string * string, string) Hashtbl.t = Hashtbl.create 8
-
 let reset_run () =
-  Hashtbl.reset partial_names;
+  Hashtbl.reset partial_names; Hashtbl.reset top_names;
   Hashtbl.reset settled_as;
   unseen := []; all_declared := false; Hashtbl.reset partial_vars;
   Hashtbl.reset wanted;

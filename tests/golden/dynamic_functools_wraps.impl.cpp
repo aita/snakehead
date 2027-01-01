@@ -177,21 +177,30 @@ SNK_SMALL Any _decorated_fact(Any n)
             }
             break;
         }
+        while (true) {
+            bool is_3 = false;
+            if (!py::dyn::quick_lt(n, py::box(Int(2)), is_3))
+                break;
+            if (is_3) {
+                return py::box(Int(1));
+            }
+            break;
+        }
     }
     static constexpr py::Function fn_{"fact", snk_file_, 24};
     SNK_FRAME(Any);
     SNK_ENTER();
-    const py::call_level level_;  SNK_ROOTS(n, (Any) value_1, (Any) snk_u);
+    const py::call_level level_;  SNK_ROOTS(n, (Any) snk_u);
     // L25: return 1 if n < 2 else n * fact(n - 1)
     bool tmp_1 = py::dyn::lt(n, py::box(Int(2)));  SNK_CHECK_GC(25);
     Any value_1;
     if (tmp_1) {
-        value_1 = py::box(Int(1));  SNK_KEEP(value_1); SNK_GC();
+        value_1 = py::box(Int(1));  SNK_GC_WITH(value_1);
     } else {
         SNK_REQUIRE(py::var_is_set(dynamic_functools_wraps::snk_h_set_fact,
-                py::FaultKind::NameError, "name 'fact' is not defined"), 25);  SNK_GC();
+                py::FaultKind::NameError, "name 'fact' is not defined"), 25);  SNK_GC_WITH(value_1);
         Any snk_u = dynamic_functools_wraps::fact;  SNK_KEEP(snk_u);
-        Any tmp_2 = py::dyn::sub(n, py::box(Int(1)));  SNK_CHECK(25); SNK_GC_WITH(tmp_2);
+        Any tmp_2 = py::dyn::sub(n, py::box(Int(1)));  SNK_CHECK(25); SNK_GC_WITH(value_1, tmp_2);
         Any tmp_3 = py::dyn::call(snk_u, {tmp_2});  SNK_DROP(snk_u); SNK_CHECK(25);
         Any tmp_4 = py::dyn::mul(n, tmp_3);  SNK_CHECK(25);
         value_1 = tmp_4;

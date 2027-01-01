@@ -26,8 +26,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    const py::call_level level_;
-            SNK_ROOTS((Int) held20, (Any) held20_2, (Int) attribute_value_5, (Int) held20_3);
+    const py::call_level level_;  SNK_ROOTS((Int) held20, (Any) held20_2, (Int) held20_3);
     ::snk::csv::snk_h_init();
     dynamic_class_named_as_std::snk_u_Zudyncls_excelZd_delimiter =
             py::stored_global<Any>(py::dyn::unbound());
@@ -72,9 +71,8 @@ void snk_h_top()
                 "quoting"), 20);
         attribute_value_5 = py::get_field(attribute_of_5, &::snk::csv::_core::Dialect::quoting,
                 &::snk::csv::_core::Dialect::fields_set_, 6, "quoting");
-                SNK_KEEP(attribute_value_5);
     } else {
-        attribute_value_5 = attribute_of_5->snk_h_get0_quoting();  SNK_KEEP(attribute_value_5);
+        attribute_value_5 = attribute_of_5->snk_h_get0_quoting();
     }
     Int held20_3 = attribute_value_5;  SNK_KEEP(held20_3);
     py::print_in_turn(held20, held20_2, ::snk::csv::_core::excel::snk_h_value_quoting, held20_3);
@@ -111,19 +109,20 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void excel::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void excel::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(excel, "excel", "__main__");
+const py::GcType excel::gc_type{sizeof(excel), nullptr, nullptr, false, 0, &excel::descriptor};
+const py::Descriptor excel::descriptor{"excel", nullptr, &excel::gc_type, "__main__",
+        py::type_id("__main__", "excel"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<excel>};
 
-void Dialect::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Dialect::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Dialect, "Dialect", "__main__");
+const py::GcType Dialect::gc_type{sizeof(Dialect), nullptr, nullptr, false, 0,
+        &Dialect::descriptor};
+const py::Descriptor Dialect::descriptor{"Dialect", nullptr, &Dialect::gc_type, "__main__",
+        py::type_id("__main__", "Dialect"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Dialect>};
 // the names of class excel for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_excel_attrs_[] = {
     {"delimiter",
@@ -134,8 +133,7 @@ static const py::dyn::Field snk_dyn_excel_attrs_[] = {
         &dynamic_class_named_as_std::snk_u_Zudyncls_excelZd_delimiter},
 };
 static const py::dyn::ClassTable snk_dyn_excel_{&excel::descriptor, nullptr, 0, nullptr, 0,
-        snk_dyn_excel_attrs_, 1, [](Object* o) -> Any* { return &static_cast<excel*>(o)->dyn_attrs_;
-        }, nullptr, 0,
+        snk_dyn_excel_attrs_, 1, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<excel>())); }, "excel", 0, nullptr, 0,
         &py::dyn::clone_object<excel>};
@@ -155,8 +153,7 @@ static const py::dyn::Field snk_dyn_Dialect_attrs_[] = {
         &dynamic_class_named_as_std::snk_u_Zudyncls_DialectZd_strict},
 };
 static const py::dyn::ClassTable snk_dyn_Dialect_{&Dialect::descriptor, nullptr, 0, nullptr, 0,
-        snk_dyn_Dialect_attrs_, 2,
-        [](Object* o) -> Any* { return &static_cast<Dialect*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Dialect_attrs_, 2, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Dialect>())); }, "Dialect", 0, nullptr,
         0, &py::dyn::clone_object<Dialect>};

@@ -9,6 +9,7 @@
 // as after isinstance(x.e, A).
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -50,9 +51,9 @@ SNK_SMALL void Y::init_(X* x)
 }
 
 // L86: def go(self) -> int:
-Int Y::go()
+std::int64_t Y::go()
 {
-    SNK_DEF("go", 86, Int);
+    SNK_DEF("go", 86, std::int64_t);
 
     std::variant<A*, B*> subject = this->x->e;
     // L88: A()
@@ -69,7 +70,7 @@ Int Y::go()
                 py::init_fresh(py::make<B>(), "changed")});
         // L92: return len(self.x.e.s)
         SNK_REQUIRE(py::holds_member<1>(this->x->e, "field 'e' of 'X'", "B", "A|B"), 92);
-        return py::len((*std::get_if<1>(&this->x->e))->s);
+        return py::len((*std::get_if<1>(&this->x->e))->s).value();
     } else {
         // L94: print(self.x.e.s)
         SNK_REQUIRE(py::holds_member<1>(this->x->e, "field 'e' of 'X'", "B", "A|B"), 94);
@@ -224,7 +225,7 @@ void snk_h_top()
     Int r_1 = match_subject_field::r(match_subject_field::a, true);  SNK_CHECK(67);
     Int r_2 = match_subject_field::r(match_subject_field::a, false);  SNK_CHECK(67);
     Int r_3 = match_subject_field::r(match_subject_field::b, true);  SNK_CHECK(67);
-            SNK_ROOTS((py::stack<Y>) y_obj, (py::stack<Y>) y_obj_1, (Int) go_1);
+            SNK_ROOTS((py::stack<Y>) y_obj, (py::stack<Y>) y_obj_1);
     py::print(f_1, f_2, g_1, g_2, k_1, k_2, r_1, r_2, r_3);  SNK_CHECK_GC(67);
 
     // L99: print(pair(a, a), pair(a, b), pair(b, a))
@@ -236,10 +237,9 @@ void snk_h_top()
             SNK_CHECK(99);
     py::print(pair_1, pair_2, pair_3);  SNK_CHECK_GC(99); SNK_KEEP(y_obj);
     // L100: print(Y(a).go(), Y(b).go())
-    Int go_1 = py::init(y_obj.make(), match_subject_field::a)->go();
-            SNK_KEEP(go_1); SNK_CHECK_GC(100); SNK_KEEP(y_obj_1);
-    Int go_2 = py::init(y_obj_1.make(), match_subject_field::b)->go();
-            SNK_CHECK(100); SNK_GC_WITH(go_2);
+    std::int64_t go_1 = py::init(y_obj.make(), match_subject_field::a)->go();
+            SNK_CHECK_GC(100); SNK_KEEP(y_obj_1);
+    std::int64_t go_2 = py::init(y_obj_1.make(), match_subject_field::b)->go();  SNK_CHECK_GC(100);
     py::print(go_1, go_2);  SNK_CHECK_GC(100);
 }
 

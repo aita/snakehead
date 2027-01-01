@@ -191,8 +191,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);  SNK_ROOTS((str) f_1, (str) f_2, (list<str>) print_arg1);
 
-    // L38: db = DB()
+    ::snk::contextlib::snk_h_init();
 
+    // L38: db = DB()
     DB* db_1 = py::init_rooted(py::make<DB>());  SNK_CHECK(38);
     with_narrowing_kept::db = py::stored_global<DB*>(db_1);  SNK_CHECK(38);
     // L39: print(f(1), f("a"), use(db, 3), db.log)

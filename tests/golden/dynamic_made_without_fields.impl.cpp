@@ -253,20 +253,20 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Shape::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Shape::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Shape, "Shape", "__main__");
+const py::GcType Shape::gc_type{sizeof(Shape), nullptr, nullptr, false, 0, &Shape::descriptor};
+const py::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
+        py::type_id("__main__", "Shape"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Shape>};
 
 void Square::trace_fields(py::Tracer& t) const
 {
     Shape::trace_fields(t);
 }
 
-const py::GcType Square::gc_type{sizeof(Square), &py::trace_object<Square>, Shape::gc_type.finalize,
-        false, 0, &Square::descriptor};
+const py::GcType Square::gc_type{sizeof(Square), nullptr, Shape::gc_type.finalize, false, 0,
+        &Square::descriptor};
 const py::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type, "__main__",
         py::type_id("__main__", "Square"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Square>, 1, py::ancestors<Shape>};
@@ -276,8 +276,8 @@ void Unit::trace_fields(py::Tracer& t) const
     Square::trace_fields(t);
 }
 
-const py::GcType Unit::gc_type{sizeof(Unit), &py::trace_object<Unit>, Square::gc_type.finalize,
-        false, 0, &Unit::descriptor};
+const py::GcType Unit::gc_type{sizeof(Unit), nullptr, Square::gc_type.finalize, false, 0,
+        &Unit::descriptor};
 const py::Descriptor Unit::descriptor{"Unit", &Square::descriptor, &Unit::gc_type, "__main__",
         py::type_id("__main__", "Unit"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Unit>, 2, py::ancestors<Shape, Square>};
@@ -294,8 +294,7 @@ static const py::dyn::Method snk_dyn_Shape_methods_[] = {
          return static_cast<Shape*>(o)->Shape::other(); }},
 };
 static const py::dyn::ClassTable snk_dyn_Shape_{&Shape::descriptor, nullptr, 0,
-        snk_dyn_Shape_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Shape*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Shape_methods_, 3, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Shape>())); }, "Shape", 0, nullptr, 0,
         &py::dyn::clone_object<Shape>, false, &py::dyn::class_itself<Shape>};

@@ -141,9 +141,9 @@ str Options::repr_() const
 }
 
 // L57: def speed(m: Mode) -> int:
-SNK_SMALL Int speed(str m)
+SNK_SMALL std::int64_t speed(str m)
 {
-    SNK_DEF("speed", 57, Int);
+    SNK_DEF("speed", 57, std::int64_t);
 
     if (m == "fast") {
         return 10;
@@ -166,14 +166,12 @@ SNK_SMALL std::variant<Int, str> double_(std::variant<Int, str> x)
 }
 
 // L80: def find(k: int, missing_ok: bool = False) -> str | None:
-SNK_SMALL Optional<str> find(Int k, bool missing_ok)
+SNK_SMALL Optional<str> find(std::int64_t k, bool missing_ok)
 {
     SNK_DEF("find", 80, Optional<str>);
 
     if (k > 0) {
-        // L82: return "v" + str(k)
-        str value_1 = py::format("v", k);  SNK_CHECK(82); SNK_GC_WITH(value_1);
-        return Optional<str>{py::some, value_1};
+        return Optional<str>{py::some, py::format("v", k)};
     }
     if (missing_ok) {
         return Optional<str>{py::nothing};
@@ -193,9 +191,9 @@ void main()
     py::stack<Movie> movie_obj_1;
             SNK_ROOTS(square_obj, (py::stack<Circle>) circle_obj, (py::stack<Movie>) movie_obj,
                     (py::stack<Options>) options_obj, (py::stack<Movie>) movie_obj_1,
-                    (str) describe_1, (list<Shape*>) shapes, (list<str>) comp, (Shape*) s,
-                    (Point) p, (dict<Point, str>) seen, (str) item_1, (Int) snk_u, (Movie*) tmp_1,
-                    (Int) tmp_2, (str) tmp_4, (Optional<str>) find_2, (str) tmp_5, (Int) v);
+                    (str) describe_1, (list<Shape*>) shapes, (list<str>) comp, (Point) p,
+                    (dict<Point, str>) seen, (str) item_1, (Int) snk_u, (Movie*) tmp_1, (Int) tmp_2,
+                    (str) tmp_4, (Optional<str>) find_2, (str) tmp_5);
     // L89: print(describe(Square(3.0)), describe(Circle(2.0)))
     str describe_1 = features_structural::describe<Square*>(py::init(square_obj.make(), 3.0));
             SNK_KEEP(describe_1); SNK_CHECK_GC(89); SNK_KEEP(circle_obj);
@@ -206,7 +204,7 @@ void main()
             py::make<Shape_of<Circle*>>(py::init(py::make<Circle>(), 1.0))};  SNK_KEEP(shapes);
     // L91: print([describe(s) for s in shapes])
     list<str> comp = list<str>::with_room(py::room_of(shapes));  SNK_KEEP(comp);
-    for (Shape* s : shapes) {  SNK_KEEP(s); SNK_GC_POLL(91);
+    for (Shape* s : shapes) {  SNK_GC_WITH(s); SNK_POLL(91);
         str describe_3 = features_structural::describe<Shape*>(s);  SNK_CHECK(91);
         comp.append(describe_3);
     }
@@ -241,8 +239,8 @@ void main()
     py::print(m->eq_(movie_obj_1.make(py::KeyOrder<2>{0, 1}, "T", 2020)));  SNK_GC();
 
     // L110: print(speed("fast"), speed("slow"))
-    Int speed_1 = features_structural::speed("fast");  SNK_CHECK(110);
-    Int speed_2 = features_structural::speed("slow");  SNK_CHECK(110);
+    std::int64_t speed_1 = features_structural::speed("fast");  SNK_CHECK(110);
+    std::int64_t speed_2 = features_structural::speed("slow");  SNK_CHECK(110);
     py::print(speed_1, speed_2);  SNK_CHECK_GC(110);
     // L111: print(double(4), double("ab"))
     Int tmp_2 = py::overload_member<0>(
@@ -263,7 +261,7 @@ void main()
     py::print(tmp_4, features_structural::union_text_(find_2), tmp_5);
             SNK_DROP(find_2, tmp_4, tmp_5); SNK_CHECK_GC(112);
 
-    Int v = 2;  SNK_KEEP(v);
+    Int v = 2;
     if (v == 1) {
         py::print("one");  SNK_GC();
     } else if (v == 2) {

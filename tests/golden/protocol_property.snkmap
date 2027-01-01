@@ -76,24 +76,24 @@ f 169 179 124 total
 f 183 195 136 stored
 198 140 def main() -> None:
 214 141 for_all: list[Named] = [Field("f"), Property(), Below(), Data("d", 3), Cat()]
-234 142 for x in for_all:
-235 143 show(x)
-238 144 show(Field("g"))
-240 145 show(Below())
-241 146 both: list[NamedSized] = [Field("h"), Data("e", 4), Property()]
-245 147 print(total(both), [b.name for b in both], stored(both[2]), stored())
-261 148 print(sound(Kennel()), sound(House()), largest(Data("a", 1), Field("b")), largest(Data("a", 7), Property()))
-274 149 c: Calls = Callback()
-276 150 print(c.callback + 1)
-278 151 p = Property()
-279 152 s: Sized = p
-280 153 try:
-281 154 for _ in range(9):
-284 155 show(p)
-286 156 print(s.size)
-l 281 290
-292 158 print(e)
-l 291 294
-f 199 295 140 main
-298 161 main()
-f 299 303 1 <module>
+233 142 for x in for_all:
+234 143 show(x)
+237 144 show(Field("g"))
+239 145 show(Below())
+240 146 both: list[NamedSized] = [Field("h"), Data("e", 4), Property()]
+244 147 print(total(both), [b.name for b in both], stored(both[2]), stored())
+260 148 print(sound(Kennel()), sound(House()), largest(Data("a", 1), Field("b")), largest(Data("a", 7), Property()))
+273 149 c: Calls = Callback()
+275 150 print(c.callback + 1)
+277 151 p = Property()
+278 152 s: Sized = p
+279 153 try:
+280 154 for _ in range(9):
+283 155 show(p)
+285 156 print(s.size)
+l 280 289
+291 158 print(e)
+l 290 293
+f 199 294 140 main
+297 161 main()
+f 298 302 1 <module>

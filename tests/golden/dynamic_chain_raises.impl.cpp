@@ -132,7 +132,7 @@ SNK_SMALL Any k(Any a, Any b, Any c)
     const py::call_level level_;
     Any r = py::dyn::unbound();
     Any value_1;
-    bool quick_1 = false;  SNK_ROOTS(a, b, c, (Any) value_1);
+    bool quick_1 = false;  SNK_ROOTS(a, b, c);
     while (!quick_1) {
         bool is_1 = false;
         if (!py::dyn::quick_le(a, b, is_1))
@@ -154,7 +154,7 @@ SNK_SMALL Any k(Any a, Any b, Any c)
         quick_1 = true;
         break;
     }
-            SNK_KEEP(value_1); SNK_GC();
+            SNK_GC_WITH(r, value_1);
     if (!quick_1) {
         bool tmp_1 = py::dyn::le(a, b);  SNK_CHECK(12);
         bool and_1 = tmp_1;
@@ -162,7 +162,7 @@ SNK_SMALL Any k(Any a, Any b, Any c)
             bool tmp_2 = py::dyn::le(b, c);  SNK_CHECK(12);
             and_1 = tmp_2;
         }
-        value_1 = py::box(and_1);  SNK_KEEP(value_1); SNK_GC();
+        value_1 = py::box(and_1);  SNK_GC_WITH(r, value_1);
     }
     r = value_1;
     return r;
@@ -807,7 +807,6 @@ void snk_h_start()
 void V::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(V, "V", "__main__");
@@ -853,8 +852,7 @@ static const py::dyn::Method snk_dyn_V_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_V_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_V_{&V::descriptor, snk_dyn_V_fields_, 1,
-        snk_dyn_V_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<V*>(o)->dyn_attrs_; }, snk_dyn_V_init_, 1,
+        snk_dyn_V_methods_, 3, nullptr, 0, nullptr, snk_dyn_V_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<V>(), a0_))); },

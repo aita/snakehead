@@ -44,10 +44,10 @@ f 118 130 71 attempt
 159 26 break
 160 27 after = 3
 163 33 chosen = 2
-166 78 for f in [
-179 87 attempt(f)
-183 88 put()
-184 89 attempt(add)
-185 90 attempt(read_number)
-f 134 186 1 <module>
-190 5 number: int
+165 78 for f in [
+178 87 attempt(f)
+182 88 put()
+183 89 attempt(add)
+184 90 attempt(read_number)
+f 134 185 1 <module>
+189 5 number: int

@@ -9,6 +9,7 @@
 // holds while the body allocates: the collector must keep it (corpus_test --stress).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module loop_over_made_list;
@@ -18,7 +19,7 @@ import snakehead;
 namespace snk::loop_over_made_list {
 
 namespace py = snakehead;
-using py::Int, py::Object, py::str;
+using py::Object, py::str;
 
 }  // namespace snk::loop_over_made_list
 
@@ -28,10 +29,10 @@ export namespace snk::loop_over_made_list {
 struct Item : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L7: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };

@@ -695,15 +695,14 @@ bool IPv6Address::is_site_local()
 // iana-ipv6-special-registry.
 bool IPv6Address::is_private()
 {
-    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this, (IPv4Address*) mapped);
+    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this);
 
-    IPv4Address* mapped = ipv4_mapped();  SNK_KEEP(mapped); SNK_CHECK(497);
+    IPv4Address* mapped = ipv4_mapped();  SNK_CHECK(497);
     if (mapped != none) {
         // L499: return mapped.is_private
         bool is_private_1 = mapped->is_private();  SNK_CHECK(499);
         return is_private_1;
     }
-            SNK_DROP(mapped);
     // L500: return _inside(self._ip, _V6_PRIVATE, 128) and not _inside(self._ip, _V6_EXCEPTIONS,
     //         128)
     bool _inside_1 = ipaddress::_inside(this->_ip, ipaddress::V6_PRIVATE_, 128);  SNK_CHECK(500);
@@ -719,15 +718,14 @@ bool IPv6Address::is_private()
 // L503: def is_global(self) -> bool:
 bool IPv6Address::is_global()
 {
-    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this, (IPv4Address*) mapped);
+    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this);
 
-    IPv4Address* mapped = ipv4_mapped();  SNK_KEEP(mapped); SNK_CHECK(504);
+    IPv4Address* mapped = ipv4_mapped();  SNK_CHECK(504);
     if (mapped != none) {
         // L506: return mapped.is_global
         bool is_global_1 = mapped->is_global();  SNK_CHECK(506);
         return is_global_1;
     }
-            SNK_DROP(mapped);
     // L507: return not self.is_private
     bool is_private_1 = is_private();  SNK_CHECK(507);
     return !is_private_1;
@@ -934,11 +932,11 @@ SNK_SMALL str _v4_to_string(Int ip)
 // L293: def _parse_hextet(hextet: str) -> int:
 Int _parse_hextet(str hextet)
 {
-    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), hextet, (py::shadow::ErasedWide) held, (str) c);
+    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), hextet, (py::shadow::ErasedWide) held);
 
     {
         auto&& held = hextet.each_char();  SNK_KEEP(held);
-        for (str c : held) {  SNK_KEEP(c);
+        for (str c : held) {
             if (!ipaddress::HEX_DIGITS_.contains(c)) {
                 // L296: raise ValueError(f"Only hex digits permitted in {hextet!r}")
                 SNK_RAISE(py::exception_with<ValueError>(
@@ -983,9 +981,9 @@ Int _v6_from_string(str text)
     }
     std::int64_t max_parts = 9;
             SNK_ROOTS_IN(py::ctx(), text, (py::stack<IPv4Address>) ipv4address_obj, result,
-                    (list<str>) parts, (Int) v4, (str) tmp_1, (Int) skip, (Int) i, (Int) hi,
-                    (Int) lo, (Int) value, (py::RangeLoop<true>) i_range_1,
-                    (py::RangeLoop<true>) i_range_2, (str) tmp_2);
+                    (list<str>) parts, (Int) v4, (str) tmp_1, (Int) i, (Int) hi, (Int) lo,
+                    (Int) value, (py::RangeLoop<true>) i_range_1, (py::RangeLoop<true>) i_range_2,
+                    (str) tmp_2);
     list<str> parts = text.split(":", max_parts);  SNK_KEEP(parts); SNK_CHECK(311);
     if (py::len(parts) < 3) {
         // L313: raise AddressValueError(f"At least 3 parts expected in {text!r}")
@@ -1019,7 +1017,7 @@ Int _v6_from_string(str text)
                 py::repr(text));  SNK_CHECK(322);
         SNK_RAISE(py::exception_with<AddressValueError>(py::box(value_2)), 322);
     }
-    Int skip = -1;  SNK_KEEP(skip);
+    Int skip = -1;
     Int i;  SNK_KEEP(i);
     std::int64_t i_stop_1 = py::len(parts).value() - 1;
     for (std::int64_t i_i_1 = 1; i_i_1 < i_stop_1; i_i_1++) {
@@ -1031,7 +1029,7 @@ Int _v6_from_string(str text)
                         py::box(py::format("At most one '::' permitted in ", py::repr(text)))),
                         327);
             }
-            skip = i;  SNK_KEEP(skip);
+            skip = i;
         }
     }
     Int hi = 0;  SNK_KEEP(hi);

@@ -394,7 +394,7 @@ void integers()
 {
     SNK_DEF("integers", 69, void);
     SNK_ROOTS((Int) factorial_1, (Int) factorial_2, (Int) factorial_3, (Int) lcm_1, (Int) lcm_2,
-            (Int) lcm_3, (Int) lcm_4, (list<Int>) comp, (py::shadow::ErasedWide) held, (Int) n,
+            (Int) lcm_3, (Int) lcm_4, (list<Int>) comp, (py::shadow::ErasedWide) held,
             (Int) isqrt_2, (Int) comb_1, (Int) comb_2, (Int) comb_3, (Int) comb_4, (Int) comb_5,
             (Int) perm_1, (Int) perm_2, (Int) perm_3, (Int) perm_4);
 
@@ -434,7 +434,7 @@ void integers()
             };
             return py::of_rows<list<Int>>(snk_rows_);
         }();  SNK_KEEP(held);
-        for (Int n : held) {  SNK_KEEP(n); SNK_GC_POLL(73);
+        for (Int n : held) {  SNK_GC_WITH(n); SNK_POLL(73);
             Int isqrt_1 = ::snk::math::isqrt(n);  SNK_CHECK(73);
             comp.append(isqrt_1);
         }

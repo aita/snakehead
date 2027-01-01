@@ -54,10 +54,14 @@ str World::names()
 
     // L19: return ", ".join(u.name for u in self.units)
     list<str> comp = list<str>::with_room(py::room_of(this->units));
-    for (::snk::cyclepkg::units::Unit* u : this->units) {  SNK_GC_WITH(this, comp, u); SNK_POLL(19);
-        comp.append(u->name);
+    {
+        auto held = this->units;
+        for (::snk::cyclepkg::units::Unit* u : held) {
+                    SNK_GC_WITH(this, comp, held, u); SNK_POLL(19);
+            comp.append(u->name);
+        }
     }
-            SNK_ROOTS(comp);
+            SNK_ROOTS(this, comp);
     return str(", ").join(comp);
 }
 

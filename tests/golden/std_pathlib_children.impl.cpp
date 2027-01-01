@@ -116,12 +116,11 @@ void main()
                     (py::stack<::snk::pathlib::Path>) path_obj_3,
                     (py::stack<::snk::pathlib::Path>) path_obj_4,
                     (py::stack<::snk::pathlib::Path>) path_obj_5, top, (str) join_1, (str) name,
-                    (py::shadow::ErasedWide) held, (str) name_item_1, (str) join_2,
-                    (::snk::io::TextIOWrapper*) tmp_1, (::snk::io::TextIOWrapper*) f, (str) join_3,
-                    (py::shadow::ErasedWide) held_2, (str) text, (::snk::pathlib::Path*) base,
-                    (list<::snk::pathlib::Path*>) comp, (::snk::pathlib::Path*) elt,
-                    (Iterator<::snk::pathlib::Path*>*) generator_1, (py::shadow::ErasedWide) held_3,
-                    (str) pattern, (list<::snk::pathlib::Path*>) comp_2,
+                    (py::shadow::ErasedWide) held, (str) join_2, (::snk::io::TextIOWrapper*) tmp_1,
+                    (::snk::io::TextIOWrapper*) f, (str) join_3, (py::shadow::ErasedWide) held_2,
+                    (str) text, (::snk::pathlib::Path*) base, (list<::snk::pathlib::Path*>) comp,
+                    (::snk::pathlib::Path*) elt, (Iterator<::snk::pathlib::Path*>*) generator_1,
+                    (py::shadow::ErasedWide) held_3, (list<::snk::pathlib::Path*>) comp_2,
                     (::snk::pathlib::Path*) elt_2, (Iterator<::snk::pathlib::Path*>*) generator_2,
                     (list<::snk::pathlib::Path*>) comp_3, (::snk::pathlib::Path*) p,
                     (Iterator<::snk::pathlib::Path*>*) iterdir_2,
@@ -141,8 +140,8 @@ void main()
                     (Iterator<::snk::pathlib::Path*>*) iterdir_5,
                     (Iterator<::snk::pathlib::Path*>*) generator_8,
                     (::snk::pathlib::PurePath*) parent_1, (::snk::pathlib::Path*) tmp_5,
-                    (py::shadow::ErasedWide) held_4, (str) name_item_2, (list<bool>) comp_9,
-                    (py::shadow::ErasedWide) held_5, (str) p_4);
+                    (py::shadow::ErasedWide) held_4, (list<bool>) comp_9,
+                    (py::shadow::ErasedWide) held_5);
     ::snk::shutil::rmtree(std::variant<::snk::snakehead_files::PathLike*, str>{
             std::in_place_index<1>, top}, true, nullptr);  SNK_CHECK(18);
     // L19: os.makedirs(os.path.join(top, "deep", "er"))
@@ -158,7 +157,7 @@ void main()
     {
         auto&& held = list<str>{"a.py", "b.txt", ".py", "x.y.py", "py", "deep/c.py",
                 "deep/er/d.py"};  SNK_KEEP(held);
-        for (str name_item_1 : held) {  SNK_KEEP(name_item_1); SNK_GC();
+        for (str name_item_1 : held) {  SNK_GC_WITH(name_item_1);
             name = name_item_1;  SNK_KEEP(name); SNK_POLL(20);
             // L21: with open(os.path.join(top, name), "w") as f:
             //          f.write(name)
@@ -240,7 +239,7 @@ void main()
                     };
                     return py::of_rows<list<str>>(snk_rows_);
                 }();  SNK_KEEP(held_3);
-                for (str pattern : held_3) {  SNK_KEEP(pattern); SNK_GC_POLL(26);
+                for (str pattern : held_3) {  SNK_GC_WITH(pattern); SNK_POLL(26);
                     // L27: shown(list(base.glob(pattern)))
                     list<::snk::pathlib::Path*> comp_2 = list<::snk::pathlib::Path*>::to_fill();
                             SNK_KEEP(comp_2);
@@ -445,7 +444,7 @@ void main()
             };
             return py::of_rows<list<str>>(snk_rows_);
         }();  SNK_KEEP(held_4);
-        for (str name_item_2 : held_4) {  SNK_KEEP(name_item_2); SNK_GC();
+        for (str name_item_2 : held_4) {  SNK_GC_WITH(name_item_2);
             name = name_item_2;  SNK_KEEP(name); SNK_POLL(35);
             // L36: print(name, [fnmatch.fnmatchcase(name, p) for p in ["a*b", "*b", "a*", "*",
             //         "ab*ab", "", "a**b", "a*b*", "ab"]], fnmatch.filter([name], "a*b"))
@@ -465,7 +464,7 @@ void main()
                     };
                     return py::of_rows<list<str>>(snk_rows_);
                 }();  SNK_KEEP(held_5);
-                for (str p_4 : held_5) {  SNK_KEEP(p_4); SNK_GC_POLL(36);
+                for (str p_4 : held_5) {  SNK_GC_WITH(p_4); SNK_POLL(36);
                     bool fnmatchcase_1 = ::snk::fnmatch::fnmatchcase(name, p_4);  SNK_CHECK(36);
                     comp_9.append(fnmatchcase_1);
                 }

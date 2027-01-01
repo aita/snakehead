@@ -10,6 +10,7 @@
 // method of another signature, a name the object lacks and a dunder raise as under CPython.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module reflect_methods;
@@ -29,10 +30,10 @@ export namespace snk::reflect_methods {
 struct Shape : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int size{};
+    std::int64_t size{};
 
     // L9: def __init__(self, size: int) -> None:
-    SNK_SMALL void init_(Int size);
+    SNK_SMALL void init_(std::int64_t size);
 
     // L12: def area(self) -> int:
     virtual Int area();

@@ -29,7 +29,6 @@ export namespace snk::dynamic_self_by_name {
 struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L6: def func(self, **kw):
     SNK_SMALL Any func(dict<str, Any> _dyn_kw);
@@ -49,7 +48,7 @@ struct A : Object {
     // L23: def __call__(self, **kw):
     SNK_SMALL Any snk_u_ZuZucall_Zu(dict<str, Any> _dyn_kw);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L27: class B:
@@ -57,7 +56,6 @@ struct B : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any kw{};
-    Any dyn_attrs_{};
 
     // L28: def __init__(self, **kw):
     SNK_SMALL void init_(dict<str, Any> _dyn_kw);
@@ -70,7 +68,6 @@ struct C : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any kw{};
-    Any dyn_attrs_{};
 
     // L33: def __init__(self, /, **kw):
     SNK_SMALL void init_(dict<str, Any> _dyn_kw);

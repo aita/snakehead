@@ -31,22 +31,22 @@ void load(str name)
     bool returning = false;
     const py::Descriptor* t = nullptr;
             SNK_ROOTS(name, t, (const py::Descriptor*) ftype_value, (str) ftype_name,
-                    (str) ftype_attr, (::snk::addons::Plugin*) tcall_value,
-                    (const py::Descriptor*) tcall_type, (::snk::addons::Plugin*) p, (str) snk_u,
-                    (str) snk_u_1, (str) run_1, (fn<str(str)>) rmeth_value,
-                    (::snk::addons::Plugin*) rmeth_obj, (str) rmeth_name, (fn<str(str)>) shout);
+                    (::snk::addons::Plugin*) tcall_value, (const py::Descriptor*) tcall_type,
+                    (::snk::addons::Plugin*) p, (str) snk_u, (str) snk_u_1, (str) run_1,
+                    (fn<str(str)>) rmeth_value, (::snk::addons::Plugin*) rmeth_obj,
+                    (str) rmeth_name, (fn<str(str)>) shout);
     SNK_TRY {
         const py::Descriptor* ftype_value;
         // L11: t = reflect.find_type(name, Plugin)
         str ftype_name = name;  SNK_KEEP(ftype_name);
         str ftype_attr = ftype_name.slice(ftype_name.rfind(".") + 1, py::len(ftype_name));
-                SNK_KEEP(ftype_attr); SNK_GC();
+                SNK_GC_WITH(ftype_attr);
         if (py::len(ftype_attr) > 4 && ftype_attr.startswith("__") && ftype_attr.endswith("__")) {
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("'", ftype_name, "' is not a class derived from Plugin"))),
                     11);
         }
-                SNK_DROP(ftype_attr); SNK_GC();
+                SNK_GC();
         if (ftype_name == "Plugin") {
             ftype_value = &::snk::addons::Plugin::descriptor;  SNK_KEEP(ftype_value);
         } else if (ftype_name == "Settings") {
@@ -127,10 +127,10 @@ void load(str name)
     const py::Descriptor* tcall_type = t;  SNK_KEEP(tcall_type);
     std::int64_t tcall_arg0 = 3;
     if (tcall_type == &::snk::addons::Upper::descriptor) {
-        tcall_value = py::init(py::make<::snk::addons::Upper>(), py::small(tcall_arg0));
+        tcall_value = py::init(py::make<::snk::addons::Upper>(), tcall_arg0);
                 SNK_KEEP(tcall_value);
     } else if (tcall_type == &::snk::addons::Plugin::descriptor) {
-        tcall_value = py::init(py::make<::snk::addons::Plugin>(), py::small(tcall_arg0));
+        tcall_value = py::init(py::make<::snk::addons::Plugin>(), tcall_arg0);
                 SNK_KEEP(tcall_value);
     } else {
         SNK_RAISE(py::exception_with<TypeError>(
@@ -189,12 +189,12 @@ void load(str name)
 // L27: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 27, void);  SNK_ROOTS((py::shadow::ErasedWide) held, (str) name);
+    SNK_DEF("main", 27, void);  SNK_ROOTS((py::shadow::ErasedWide) held);
 
     {
         auto&& held = list<str>{"addons.Upper", "addons.Plugin", "Plugin", "addons.Settings",
                 "addons.DEFAULT", "addons.Nothing", "finder.Plugin"};  SNK_KEEP(held);
-        for (str name : held) {  SNK_KEEP(name); SNK_GC_POLL(28);
+        for (str name : held) {  SNK_GC_WITH(name); SNK_POLL(28);
             finder::load(name);  SNK_CHECK(29);
         }
     }

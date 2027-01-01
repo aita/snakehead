@@ -9,6 +9,7 @@
 // any function made an instance of the base.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module inherited_field_top;
@@ -18,7 +19,7 @@ import snakehead;
 namespace snk::inherited_field_top {
 
 namespace py = snakehead;
-using py::Int, py::Object, py::str;
+using py::Object, py::str;
 
 }  // namespace snk::inherited_field_top
 
@@ -28,10 +29,10 @@ export namespace snk::inherited_field_top {
 struct B : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L4: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };

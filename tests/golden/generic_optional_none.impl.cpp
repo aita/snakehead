@@ -23,9 +23,9 @@ using py::Any, py::AssertionError, py::Int, py::Optional, py::list, py::none, py
 using py::operator*;
 
 // L7: def __init__(self, n: int) -> None:
-SNK_SMALL void C::init_(Int n)
+SNK_SMALL void C::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L59: def told(a: int | None) -> str:
@@ -38,7 +38,7 @@ SNK_SMALL str told(Optional<Int> a)
     if (a == none) {
         value_1 = "none";
     } else {  SNK_ROOTS(a);
-        str tmp_1 = py::to_str(*a);  SNK_DROP(a); SNK_CHECK(60); SNK_GC_WITH(tmp_1);
+        str tmp_1 = py::to_str(*a);  SNK_DROP(a); SNK_CHECK(60); SNK_GC_WITH(value_1, tmp_1);
         value_1 = tmp_1;
     }
     return value_1;
@@ -61,7 +61,7 @@ void read_back(Optional<Int> n, C* c)
     str told_2 = generic_optional_none::told(get_1);  SNK_CHECK(93); SNK_KEEP(lazy_obj);
     C* get_2 = py::init(lazy_obj.make(), py::init(py::make<C>(), 3))->get();
             SNK_CHECK(93); SNK_GC_WITH(told_2, get_2);
-    Int snk_u_1 = get_2->n;
+    std::int64_t snk_u_1 = get_2->n;
     py::print(told_1, snk_u, told_2, snk_u_1);  SNK_DROP(told_1); SNK_CHECK_GC(93);
     // L94: print(handed_on(n), handed_on(c))
     str handed_on_1 = generic_optional_none::handed_on<Optional<Int>>(n);
@@ -87,8 +87,8 @@ void main()
     Int h_2 = generic_optional_none::h<Int>(list<Int>{1, 2});  SNK_CHECK(99);
             SNK_ROOTS((py::stack<Cell<Any>>) cell_obj, (Cell<Optional<Int>>*) c,
                     (Optional<Int>) get_1, (Optional<Int>) swap_1, (Optional<Int>) swap_2,
-                    (Optional<Int>) get_or_1, (Int) walrus_1, (Optional<Int>) get_or_2,
-                    (Int) walrus_2, (Any) swap_3, (Any) swap_4, (Any) get_or_3);
+                    (Optional<Int>) get_or_1, (Optional<Int>) get_or_2, (Any) swap_3, (Any) swap_4,
+                    (Any) get_or_3);
     py::print(snk_u, snk_u_1, h_1, snk_u_2, snk_u_3, h_2);  SNK_CHECK_GC(99);
     Cell<Optional<Int>>* c = py::init(py::make<Cell<Optional<Int>>>());  SNK_KEEP(c);
     // L101: print(c.put(None), c.put(4), c.get(), c.swap(None), c.swap(3), c.get_or(9), c.walrus())
@@ -99,7 +99,7 @@ void main()
     Optional<Int> swap_2 = c->swap(Optional<Int>{py::some, 3});  SNK_KEEP(swap_2);
     Optional<Int> get_or_1 = c->get_or(Optional<Int>{py::some, 9});
             SNK_KEEP(get_or_1); SNK_CHECK(101);
-    Int walrus_1 = c->walrus();  SNK_KEEP(walrus_1); SNK_CHECK(101);
+    std::int64_t walrus_1 = c->walrus();  SNK_CHECK(101);
     py::print(put_1, put_2, generic_optional_none::union_text_(get_1),
             generic_optional_none::union_text_(swap_1), generic_optional_none::union_text_(swap_2),
             generic_optional_none::union_text_(get_or_1), walrus_1);
@@ -108,7 +108,7 @@ void main()
     // L103: print(c.get_or(9), c.walrus())
     Optional<Int> get_or_2 = c->get_or(Optional<Int>{py::some, 9});
             SNK_KEEP(get_or_2); SNK_CHECK(103);
-    Int walrus_2 = c->walrus();  SNK_KEEP(walrus_2); SNK_CHECK(103);
+    std::int64_t walrus_2 = c->walrus();  SNK_CHECK(103);
     py::print(generic_optional_none::union_text_(get_or_2), walrus_2);
             SNK_DROP(get_or_2); SNK_CHECK_GC(103); SNK_KEEP(cell_obj);
     Cell<Any>* a = py::init(cell_obj.make());  SNK_GC();
@@ -122,7 +122,7 @@ void main()
     bool snk_u_5 = swap_4.is_none();  SNK_DROP(swap_4); SNK_GC();
     Any get_or_3 = a->get_or(py::box(Int(9)));  SNK_KEEP(get_or_3); SNK_CHECK_GC(105);
     bool snk_u_6 = get_or_3.is_none();  SNK_DROP(get_or_3); SNK_GC();
-    Int walrus_3 = a->walrus();  SNK_CHECK(105);
+    std::int64_t walrus_3 = a->walrus();  SNK_CHECK(105);
     bool snk_u_7 = generic_optional_none::f<Any>(a->v);
     Any get_2 = a->get();  SNK_CHECK(105);
     bool snk_u_8 = generic_optional_none::f<Any>(get_2);

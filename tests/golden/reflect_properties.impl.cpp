@@ -141,21 +141,20 @@ void snk_h_top()
     //              show(o, n)
     Rect* rect_1 = py::init_fresh(py::make<Rect>(), 2.0, 3.0);
     Square* square_1 = py::init(py::make<Square>(), 4.0);  SNK_CHECK(65);
-            SNK_ROOTS(rect_1, square_1, (py::shadow::ErasedWide) held, (Rect*) o_item_1,
-                    (py::shadow::ErasedWide) held_2, (str) n_item_1, (str) print_arg0,
-                    (str) print_arg0_2, (list<str>) comp, (dict<str, Any>) tmp_2,
-                    (py::shadow::ErasedWide) held_3, (std::pair<str, Any>) item88_4);
+            SNK_ROOTS(rect_1, square_1, (py::shadow::ErasedWide) held,
+                    (py::shadow::ErasedWide) held_2, (str) print_arg0, (str) print_arg0_2,
+                    (list<str>) comp, (dict<str, Any>) tmp_2, (py::shadow::ErasedWide) held_3);
     {
         auto&& held = list<Rect*>{rect_1, square_1};  SNK_KEEP(held);
 
-        for (Rect* o_item_1 : held) {  SNK_KEEP(o_item_1); SNK_GC();
+        for (Rect* o_item_1 : held) {  SNK_GC_WITH(o_item_1);
             reflect_properties::o = o_item_1;  SNK_POLL(65);
 
 
             reflect_properties::snk_h_set_o = true;
             {
                 auto&& held_2 = list<str>{"area", "broken", "bad", "w"};  SNK_KEEP(held_2);
-                for (str n_item_1 : held_2) {  SNK_KEEP(n_item_1); SNK_GC();
+                for (str n_item_1 : held_2) {  SNK_GC_WITH(n_item_1);
                     reflect_properties::n = n_item_1;  SNK_POLL(66);
                     reflect_properties::snk_h_set_n = true;
                     // L67: show(o, n)
@@ -199,7 +198,7 @@ void snk_h_top()
             SNK_KEEP(tmp_2); SNK_CHECK_GC(88);
     {
         auto&& held_3 = tmp_2.items();  SNK_KEEP(held_3); SNK_GC();
-        for (std::pair<str, Any> item88_4 : held_3) {  SNK_KEEP(item88_4); SNK_GC_POLL(88);
+        for (std::pair<str, Any> item88_4 : held_3) {  SNK_GC_WITH(item88_4); SNK_POLL(88);
             // L88: for k, v in vars(r).items():
             std::pair<str, Any> values_1 = item88_4;
             reflect_properties::k = py::stored_global<str>(values_1.first);

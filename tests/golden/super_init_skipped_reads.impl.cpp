@@ -74,10 +74,9 @@ void main()
     py::stack<Late> late_obj;
     py::stack<Late> late_obj_1;
             SNK_ROOTS(lazy_obj, (py::stack<Lazy>) lazy_obj_1, (py::stack<Late>) late_obj,
-                    (py::stack<Late>) late_obj_1, (Int) value_1, (Int) value_2, (Int) value_5,
-                    (Int) value_7, (str) name, (Base*) ok, (Any) v, (dict<str, Any>) tmp_2,
-                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Lazy*) c,
-                    (Any) u);
+                    (py::stack<Late>) late_obj_1, (Int) value_5, (str) name, (Base*) ok, (Any) v,
+                    (dict<str, Any>) tmp_2, (py::shadow::ErasedWide) held,
+                    (py::shadow::ErasedWide) held_2, (Lazy*) c, (Any) u);
     Lazy* a = py::init(lazy_obj.make(), true);  SNK_CHECK_GC(34); SNK_KEEP(lazy_obj_1);
     Lazy* b = py::init(lazy_obj_1.make(), false);  SNK_CHECK_GC(35);
     py::print(py::field_is_set(a, &Base::fields_set_, 0),
@@ -87,16 +86,16 @@ void main()
     Int value_1;
     if (py::field_is_set(a, &Base::fields_set_, 0)) {
         SNK_REQUIRE(py::field_set_ok(a, &Base::fields_set_, 0, "n"), 37);
-        value_1 = py::get_field(a, &Base::n, &Base::fields_set_, 0, "n");  SNK_KEEP(value_1);
+        value_1 = py::get_field(a, &Base::n, &Base::fields_set_, 0, "n");
     } else {
-        value_1 = Int(-1);  SNK_KEEP(value_1);
+        value_1 = Int(-1);
     }
     Int value_2;
     if (py::field_is_set(b, &Base::fields_set_, 0)) {
         SNK_REQUIRE(py::field_set_ok(b, &Base::fields_set_, 0, "n"), 37);
-        value_2 = py::get_field(b, &Base::n, &Base::fields_set_, 0, "n");  SNK_KEEP(value_2);
+        value_2 = py::get_field(b, &Base::n, &Base::fields_set_, 0, "n");
     } else {
-        value_2 = Int(-1);  SNK_KEEP(value_2);
+        value_2 = Int(-1);
     }
     str value_3;
     if (py::field_is_set(b, &Base::fields_set_, 1)) {
@@ -152,15 +151,14 @@ void main()
         SNK_REQUIRE((py::narrowed_ok<Late, Base>(y, nullptr)), 42);
         and_4 = py::field_is_set(py::narrowed_cast<Late, Base>(y), &Late::fields_set_, 0);
     }
-    Int value_7;  SNK_KEEP(value_7);
+    Int value_7;
     if (and_4) {
-        SNK_REQUIRE((py::attr_ok<Late, Base>(y, "extra")), 42);  SNK_GC();
+        SNK_REQUIRE((py::attr_ok<Late, Base>(y, "extra")), 42);  SNK_GC_WITH(value_7);
         Late* value_8 = py::narrowed_cast<Late, Base>(y);
         SNK_REQUIRE(py::field_set_ok(value_8, &Late::fields_set_, 0, "extra"), 42);
         value_7 = py::get_field(value_8, &Late::extra, &Late::fields_set_, 0, "extra");
-                SNK_KEEP(value_7);
     } else {
-        value_7 = Int(-1);  SNK_KEEP(value_7);
+        value_7 = Int(-1);
     }
     py::print(and_1, and_2, value_5, value_7);  SNK_CHECK_GC(42);
     str name = str("la") + str("bel");  SNK_KEEP(name); SNK_GC();

@@ -29,7 +29,6 @@ struct Dice : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int seed{};
-    Any dyn_attrs_{};
 
     // L7: def __init__(self, seed):
     SNK_SMALL void init_(Int seed);

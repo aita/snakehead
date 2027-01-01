@@ -186,18 +186,19 @@ void work(Any make, Any out_, Any at)
     Any total = py::dyn::unbound();
     Any i = py::dyn::unbound();
     total = py::box(Int(0));  SNK_GC_WITH(make, out_, at, total, i);
-            SNK_ROOTS(make, out_, at, total, i);
-    for (std::int64_t _dyn_i_65_4 = 0; _dyn_i_65_4 < 4000; ) {  SNK_GC_POLL(65);
+            SNK_ROOTS(make, out_, at, total);
+    for (std::int64_t _dyn_i_65_4 = 0; _dyn_i_65_4 < 4000; ) {  SNK_GC_WITH(i);
+        SNK_REQUIRE(SNK_POLLED_WITH(i), 65);
         const std::int64_t _dyn_i_65_4_end_1 = py::range_block_end(_dyn_i_65_4, 4000, 1);
-        for (; _dyn_i_65_4 < _dyn_i_65_4_end_1; _dyn_i_65_4++) {  SNK_GC();
-            i = py::box(Int(_dyn_i_65_4));  SNK_KEEP(i);
+        for (; _dyn_i_65_4 < _dyn_i_65_4_end_1; _dyn_i_65_4++) {  SNK_GC_WITH(i);
+            i = py::box(Int(_dyn_i_65_4));
             // L66: total += visit(make(5))
             Any tmp_1 = py::dyn::call(make, {py::box(Int(5))});  SNK_CHECK(66);
             Any visit_1 = threads_dynamic_places::visit(tmp_1);  SNK_CHECK(66);
             total = py::dyn::iadd(total, visit_1);  SNK_KEEP(total); SNK_CHECK(66);
         }
     }
-            SNK_DROP(i, make);
+            SNK_DROP(make);
     py::dyn::setitem(out_, at, total);  SNK_CHECK(67);
 }
 
@@ -215,15 +216,14 @@ void main()
     // L72: out = [0] * len(makers)
     list<Int> value_1 = list<Int>::filled(py::len(makers), 0);
             SNK_CHECK(72); SNK_GC_WITH(out_, makers, value_1);
-            SNK_ROOTS((Any) out_, makers, (list<::snk::threading::Thread*>) comp,
-                    (Any) counted73_75, (Int) i, (Any) m, (fn<void()>) _call3_1,
-                    (list<::snk::threading::Thread*>) threads, (::snk::threading::Thread*) t,
-                    (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2);
+            SNK_ROOTS((Any) out_, makers, (list<::snk::threading::Thread*>) comp, (Int) i, (Any) m,
+                    (fn<void()>) _call3_1, (list<::snk::threading::Thread*>) threads);
     out_ = py::dyn::box_copy(value_1);  SNK_KEEP(out_); SNK_CHECK_GC(72);
     list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
             SNK_KEEP(comp);
     std::int64_t count73_75 = 0;
-    for (Any counted73_75 : makers) {  SNK_KEEP(counted73_75); SNK_GC_POLL(73);
+    for (Any counted73_75 : makers) {  SNK_GC_WITH(counted73_75);
+        SNK_REQUIRE(SNK_POLLED_WITH(counted73_75), 73);
         Int i = py::small(count73_75);  SNK_KEEP(i);
         Any m = counted73_75;  SNK_KEEP(m);
         count73_75 += 1;
@@ -237,16 +237,18 @@ void main()
     }
             SNK_DROP(makers);
     list<::snk::threading::Thread*> threads = comp;  SNK_KEEP(threads); SNK_DROP(comp);
-    ::snk::threading::Thread* t;
-    for (::snk::threading::Thread* t_item_1 : threads) {  SNK_KEEP(t_item_1); SNK_GC();
-        t = t_item_1;  SNK_KEEP(t); SNK_POLL(74);
+    ::snk::threading::Thread* t = nullptr;
+    for (::snk::threading::Thread* t_item_1 : threads) {  SNK_GC_WITH(t, t_item_1);
+        t = t_item_1;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 74);
         t->start();  SNK_CHECK(75);
     }
-    for (::snk::threading::Thread* t_item_2 : threads) {  SNK_KEEP(t_item_2); SNK_GC();
-        t = t_item_2;  SNK_KEEP(t); SNK_POLL(76);
+    for (::snk::threading::Thread* t_item_2 : threads) {  SNK_GC_WITH(t, t_item_2);
+        t = t_item_2;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 76);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(77);
     }
-            SNK_DROP(t, threads);
+            SNK_DROP(threads);
     py::print(out_);  SNK_DROP(out_); SNK_CHECK_GC(78);
 }
 
@@ -297,7 +299,6 @@ void snk_h_type_A::trace_fields(py::Tracer& t) const
     py::trace(t, this->pad);
     py::trace(t, this->n);
     py::trace(t, this->k);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(snk_h_type_A, "A", "__main__");
@@ -306,7 +307,6 @@ void snk_h_type_B::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->k);
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(snk_h_type_B, "B", "__main__");
@@ -317,7 +317,6 @@ void snk_h_type_C::trace_fields(py::Tracer& t) const
     py::trace(t, this->two);
     py::trace(t, this->three);
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(snk_h_type_C, "C", "__main__");
@@ -347,9 +346,7 @@ static const py::dyn::Method snk_dyn_A_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_A_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_A_{&snk_h_type_A::descriptor, snk_dyn_A_fields_, 3,
-        snk_dyn_A_methods_, 4, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<snk_h_type_A*>(o)->dyn_attrs_; },
-        snk_dyn_A_init_, 1,
+        snk_dyn_A_methods_, 4, nullptr, 0, nullptr, snk_dyn_A_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(
         py::init_rooted(py::make<snk_h_type_A>(), a[0]))); }, "A.__init__", 0, nullptr, 0,
@@ -379,9 +376,7 @@ static const py::dyn::Method snk_dyn_B_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_B_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_B_{&snk_h_type_B::descriptor, snk_dyn_B_fields_, 2,
-        snk_dyn_B_methods_, 4, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<snk_h_type_B*>(o)->dyn_attrs_; },
-        snk_dyn_B_init_, 1,
+        snk_dyn_B_methods_, 4, nullptr, 0, nullptr, snk_dyn_B_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(
         py::init_rooted(py::make<snk_h_type_B>(), a[0]))); }, "B.__init__", 0, nullptr, 0,
@@ -427,9 +422,7 @@ static const py::dyn::Field snk_dyn_C_attrs_[] = {
 };
 static const py::dyn::Param snk_dyn_C_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_C_{&snk_h_type_C::descriptor, snk_dyn_C_fields_, 4,
-        snk_dyn_C_methods_, 4, snk_dyn_C_attrs_, 1,
-        [](Object* o) -> Any* { return &static_cast<snk_h_type_C*>(o)->dyn_attrs_; },
-        snk_dyn_C_init_, 1,
+        snk_dyn_C_methods_, 4, snk_dyn_C_attrs_, 1, nullptr, snk_dyn_C_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(
         py::init_rooted(py::make<snk_h_type_C>(), a[0]))); }, "C.__init__", 0, nullptr, 0,

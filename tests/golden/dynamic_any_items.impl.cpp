@@ -107,9 +107,9 @@ Any total(list<Any> xs)
 
     const py::call_level level_;
     Any t = py::dyn::unbound();
-    t = py::box(Int(0));  SNK_GC_WITH(xs, t);  SNK_ROOTS(xs, t, (Any) x);
-    for (Any x : xs) {  SNK_KEEP(x); SNK_GC_POLL(39);
-        t = py::dyn::iadd(t, x);  SNK_KEEP(t); SNK_CHECK(40);
+    t = py::box(Int(0));  SNK_GC_WITH(xs, t);  SNK_ROOTS(xs);
+    for (Any x : xs) {  SNK_GC_WITH(t, x); SNK_POLL(39);
+        t = py::dyn::iadd(t, x);  SNK_CHECK(40);
     }
     return t;
 }
@@ -236,7 +236,6 @@ void Bag::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->items);
     py::trace(t, this->named);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Bag, "Bag", "__main__");
@@ -261,8 +260,7 @@ static const py::dyn::Method snk_dyn_Bag_methods_[] = {
          return py::box(static_cast<Bag*>(o)->names()); }},
 };
 static const py::dyn::ClassTable snk_dyn_Bag_{&Bag::descriptor, snk_dyn_Bag_fields_, 2,
-        snk_dyn_Bag_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Bag*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Bag_methods_, 3, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Bag>()))); },
         "Bag.__init__", 0, nullptr, 0, &py::dyn::clone_object<Bag>};

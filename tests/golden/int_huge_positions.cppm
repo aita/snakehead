@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include "snakehead/check.hpp"
 
@@ -29,7 +30,7 @@ SNK_SMALL Int big(Int sign);
 void bounds(Int n);
 
 // L35: def attempt(k: int, n: int) -> None:
-void attempt(Int k, Int n);
+void attempt(std::int64_t k, Int n);
 
 // L143: def main() -> None:
 void main();

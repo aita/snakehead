@@ -22,9 +22,9 @@ using py::Any, py::BaseException, py::Exception, py::Int, py::KeyError, py::Look
 constexpr const char* snk_file_ = "exception_args_objects.py";
 
 // L8: def __init__(self, n: int) -> None:
-SNK_SMALL void K::init_(Int n)
+SNK_SMALL void K::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L11: def __repr__(self) -> str:
@@ -41,7 +41,7 @@ str K::repr_()
 // L14: def __hash__(self) -> int:
 SNK_SMALL Int K::hash_()
 {
-    return this->n;
+    return py::small(this->n);
 }
 
 // L17: def __eq__(self, o: object) -> bool:
@@ -118,9 +118,9 @@ SNK_SMALL void Own::init_(K* k, Int m)
 }
 
 // L48: def __init__(self, n: int) -> None:
-void Bad::init_(Int n)
+void Bad::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L51: def __repr__(self) -> str:
@@ -140,16 +140,16 @@ str Bad::repr_()
 }
 
 // L71: def bad(n: int, how: int) -> str:
-str bad(Int n, Int how)
+str bad(std::int64_t n, std::int64_t how)
 {
     SNK_DEF("bad", 71, str);
 
     str result = {};
     Exception* e = py::exception_with<ValueError>(py::box(py::init(py::make<Bad>(), n)));
-            SNK_GC_WITH(n, how, result, e);
+            SNK_GC_WITH(result, e);
     if (how >= 3) {
         e = py::exception_with<RuntimeError>(py::box(str("a")),
-                py::box(py::init(py::make<Bad>(), n)));  SNK_GC_WITH(n, how, result, e);
+                py::box(py::init(py::make<Bad>(), n)));  SNK_GC_WITH(result, e);
     }
             SNK_ROOTS(result, e, (str) tmp_3);
     SNK_TRY {
@@ -304,8 +304,7 @@ void main()
                 const std::int64_t how_end_1 = py::range_block_end(how, 5, 1);
                 for (; how < how_end_1; how++) {  SNK_GC();
                     // L108: print(n, how, bad(n, how))
-                    str bad_1 = exception_args_objects::bad(py::small(n), py::small(how));
-                            SNK_CHECK(108);
+                    str bad_1 = exception_args_objects::bad(n, how);  SNK_CHECK(108);
                     py::print(n, how, bad_1);  SNK_CHECK(108);
                 }
             }
@@ -316,7 +315,7 @@ void main()
     {
         auto held = exception_args_objects::KEPT;
         for (Bad* b : held) {  SNK_GC_WITH(comp, held, b); SNK_POLL(109);
-            comp.append(b->n);
+            comp.append(py::small(b->n));
         }
     }
     py::print(comp);  SNK_CHECK_GC(109);

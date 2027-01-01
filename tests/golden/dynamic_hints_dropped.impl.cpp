@@ -336,7 +336,6 @@ void Row::trace_fields(py::Tracer& t) const
     py::trace(t, this->spans);
     py::trace(t, this->seen);
     py::trace(t, this->notes);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType Row::gc_type{sizeof(Row), &py::trace_object<Row>, nullptr, false, 0,
@@ -348,7 +347,6 @@ void Tray::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->span);
     py::trace(t, this->xs);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Tray, "Tray", "__main__");
@@ -383,8 +381,7 @@ static const py::dyn::DataField snk_dyn_Row_data_[] = {
     {"notes", 15},
 };
 static const py::dyn::ClassTable snk_dyn_Row_{&Row::descriptor, snk_dyn_Row_fields_, 4, nullptr, 0,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Row*>(o)->dyn_attrs_; },
-        snk_dyn_Row_init_, 4,
+        nullptr, 0, nullptr, snk_dyn_Row_init_, 4,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<list<Any>>(list<Any>::to_fill())
         : py::dyn::to_list(a[3])); if (py::raised()) return Any();
@@ -418,8 +415,7 @@ static const py::dyn::Method snk_dyn_Tray_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Tray_init_[] = {{"xs", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Tray_{&Tray::descriptor, snk_dyn_Tray_fields_, 2,
-        snk_dyn_Tray_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Tray*>(o)->dyn_attrs_; }, snk_dyn_Tray_init_, 1,
+        snk_dyn_Tray_methods_, 2, nullptr, 0, nullptr, snk_dyn_Tray_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::given<py::dyn::Given::Keep>(a[0],
         [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });

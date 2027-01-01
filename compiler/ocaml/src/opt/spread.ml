@@ -505,6 +505,8 @@ let reduce (x : expr) callee (f : expr) (xs : expr) (args : expr) order =
 (* with suppress(E, ...): b, each E a class by its name. Its __exit__ does nothing but say whether the exception that
    leaves [b] is one of these, as an `except` clause of them does, whose block is empty. *)
 let suppress (classes : (expr * bool) list) (b : stmt list) at =
+  (* (of a group it lets go those alone that are none of these: contextlib.suppress) *)
+  if Hashtbl.mem mod_files "snakehead_groups" then refuse "the program has exception groups";
   let classes = List.map (function
       | ({ e = TypeRef (TClass c); _ }, false) -> c
       | _ -> refuse "what it suppresses is not named") classes in

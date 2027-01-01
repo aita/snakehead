@@ -45,7 +45,7 @@ struct Row : Object {
     Int total();
 
     // L112: def widest(self) -> int:
-    Int widest();
+    std::int64_t widest();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -112,11 +112,11 @@ struct lambda_closure_0 {
 void ints(list<Int> xs);
 
 // L33: def big(n: int) -> None:
-void big(Int n);
+void big(std::int64_t n);
 
 // L38: def kept(n: int) -> None:
 // Large results that outlive the local the comprehension gives (which the next round assigns).
-void kept(Int n);
+void kept(std::int64_t n);
 
 // L52: def floats(xs: list[float]) -> None:
 void floats(list<double> xs);
@@ -125,7 +125,7 @@ void floats(list<double> xs);
 void strs(list<str> xs);
 
 // L64: def later() -> int:
-SNK_SMALL Int later();
+SNK_SMALL std::int64_t later();
 
 // L69: def effects() -> None:
 void effects();
@@ -164,8 +164,8 @@ template <> inline Int largest<Int>(list<Int> xs)
             max_of_comp = x;
         }
     }
-    if (!seen_of_comp) {  SNK_ROOTS(max_of_comp);
-        max_of_comp = py::list_max(list<Int>::to_fill());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(143);
+    if (!seen_of_comp) {
+        max_of_comp = py::list_max(list<Int>::to_fill());  SNK_CHECK(143); SNK_GC_WITH(max_of_comp);
     }
     return max_of_comp;
 }
@@ -185,8 +185,8 @@ template <> inline str largest<str>(list<str> xs)
             max_of_comp = x;
         }
     }
-    if (!seen_of_comp) {  SNK_ROOTS((str) max_of_comp);
-        max_of_comp = py::list_max(list<str>::to_fill());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(143);
+    if (!seen_of_comp) {
+        max_of_comp = py::list_max(list<str>::to_fill());  SNK_CHECK(143); SNK_GC_WITH(max_of_comp);
     }
     return max_of_comp;
 }

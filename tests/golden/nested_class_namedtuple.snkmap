@@ -1,0 +1,14 @@
+snakehead-sourcemap 1
+file nested_class_namedtuple.cppm nested_class_namedtuple.py
+29 7 class P(NamedTuple):
+48 6 class A[T]:
+62 11 def __init__(self, v: T) -> None:
+64 12 self.v = v
+65 13 self.p = A.P(3)
+file nested_class_namedtuple.impl.cpp nested_class_namedtuple.py
+g 27
+g 33
+39 16 a = A("s")
+45 17 print(A.P(1), a.p, a.v, [A.P(1, 5)], repr(A.P(1)), a.p == A.P(3))
+f 40 53 1 <module>
+57 16 a = A("s")

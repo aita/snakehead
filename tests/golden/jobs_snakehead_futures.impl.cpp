@@ -88,8 +88,7 @@ void main()
 {
     SNK_DEF("main", 34, void);
     SNK_ROOTS((py::Executor*) executor, (py::Executor*) ex, (list<py::Future<Tally*>*>) comp,
-            (list<py::Future<Tally*>*>) jobs, (py::Future<Tally*>*) f, (py::Executor*) executor_2,
-            (py::Executor*) pool);
+            (list<py::Future<Tally*>*>) jobs, (py::Executor*) executor_2, (py::Executor*) pool);
 
     py::Executor* executor = py::make_executor(2);  SNK_KEEP(executor); SNK_CHECK_GC(35);
     SNK_TRY {
@@ -104,7 +103,7 @@ void main()
         }
                 SNK_DROP(ex);
         list<py::Future<Tally*>*> jobs = comp;  SNK_KEEP(jobs); SNK_DROP(comp);
-        for (py::Future<Tally*>* f : jobs) {  SNK_KEEP(f); SNK_GC_POLL(37);
+        for (py::Future<Tally*>* f : jobs) {  SNK_GC_WITH(f); SNK_POLL(37);
             jobs_snakehead_futures::show(f);  SNK_CHECK(38);
         }
                 SNK_DROP(jobs);

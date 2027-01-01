@@ -555,13 +555,12 @@ bytes encode_path(str path);
 // A name the system gave: encode_path's other way.
 inline SNK_SMALL str decode_name(bytes name)
 {
-    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), name, (Int) sys_is_windows_1);
+    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), name);
 
     // L93: if lib.sys_is_windows():
     //          return name.decode("utf-8", "surrogatepass")
     Int sys_is_windows_1 = py::ffi::int_result(
-            py::host_call(ffi_fn_snakehead_system_sys_is_windows_));
-            SNK_KEEP(sys_is_windows_1); SNK_CHECK(93);
+            py::host_call(ffi_fn_snakehead_system_sys_is_windows_));  SNK_CHECK(93);
     if (sys_is_windows_1 != 0) {
         // L94: return name.decode("utf-8", "surrogatepass")
         str tmp_1 = name.decode_named("utf-8", "surrogatepass");  SNK_CHECK(94);

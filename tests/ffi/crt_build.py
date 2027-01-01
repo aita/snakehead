@@ -1,6 +1,6 @@
 """The C runtime's scalar functions as a cffi module, _crt (tests/ffi/crt.py): no libraries, so
 the functions are linked. CPython builds it with the real cffi (tests/ffi_test.py); Snakehead
-reads it (snakehead.build's cffi_modules)."""
+reads it (build-files in [ffi] of snakehead.toml)."""
 from cffi import FFI
 
 ffibuilder = FFI()

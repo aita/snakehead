@@ -75,7 +75,7 @@ WAYS = {
     "VM with JIT": ["--vm"], "VM": ["--vm"],
 }
 # ... and what a checkout from before 0.5's command line called them
-BEFORE = {"--int=native": "--no-bigint", "--vm": "--kind=bytecode", "--build-dir": "-o"}
+BEFORE = {"--int=native": "--no-bigint", "--debug=none": "--no-debug", "--vm": "--kind=bytecode", "--build-dir": "-o"}
 
 
 class Snakehead:
@@ -102,7 +102,7 @@ class Snakehead:
     def build(self, source: Path, out: Path, *options: str) -> list[str]:
         """The command that builds a program, in the release profile."""
         words = [str(self.exe), "build", str(source), *options, *WAYS[self.way], "--runtime", str(self.tree / "runtime"),
-                 *([] if self.vm else ["--cc", "clang", "--release", "--no-debug"]), "--build-dir", str(out)]
+                 *([] if self.vm else ["--cc", "clang", "--release", "--debug=none"]), "--build-dir", str(out)]
         return self.spelled(words)
 
     def spelled(self, words: list[str]) -> list[str]:

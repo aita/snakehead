@@ -25,6 +25,7 @@ import _dyn_functools;
 import _dyn_itertools;
 import _dyn_operator;
 import _dyn_slice;
+import _dyn_snakehead_complex;
 import functools;
 import itertools;
 import operator_;
@@ -1275,9 +1276,9 @@ void finds()
 
     const py::call_level level_;
     Any s = py::dyn::unbound();
-            SNK_ROOTS(s, (list<Any>) comp, (py::shadow::ErasedWide) held, (Any) x,
-                    (list<Any>) comp_2, (py::shadow::ErasedWide) held_2, (Any) x_2, (Any) held144,
-                    (Any) tmp_3, (Any) held144_2, (Any) snk_u, (Any) snk_u_1);
+            SNK_ROOTS(s, (list<Any>) comp, (py::shadow::ErasedWide) held, (list<Any>) comp_2,
+                    (py::shadow::ErasedWide) held_2, (Any) held144, (Any) tmp_3, (Any) held144_2,
+                    (Any) snk_u, (Any) snk_u_1);
     s = py::dyn::run(py::dyn::Op(49), "set_ofc",
             {py::box(Int(1)), py::box(str("a")), py::box(2.0),
             py::box(std::tuple<Any>{py::box(Int(3))}),
@@ -1298,7 +1299,7 @@ void finds()
                 &py::bigint::Big::gc_type, 4, 4, {0u, 433305513u, 852086020u, 807u}};
                 return py::bigint::constant_int(k); }())), Any(), py::box(Int(-1))};
                 SNK_KEEP(held); SNK_GC();
-        for (Any x : held) {  SNK_KEEP(x); SNK_GC_POLL(143);
+        for (Any x : held) {  SNK_GC_WITH(x); SNK_POLL(143);
             bool tmp_1 = py::dyn::is_in(x, s);  SNK_CHECK(143);
             comp.append(py::box(tmp_1));  SNK_CHECK(143);
         }
@@ -1310,7 +1311,7 @@ void finds()
     {
         auto&& held_2 = list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(str("a")),
                 py::box(str("c"))};  SNK_KEEP(held_2); SNK_GC();
-        for (Any x_2 : held_2) {  SNK_KEEP(x_2); SNK_GC_POLL(144);
+        for (Any x_2 : held_2) {  SNK_GC_WITH(x_2); SNK_POLL(144);
             bool tmp_2 = py::dyn::is_not_in(x_2, s);  SNK_CHECK(144);
             comp_2.append(py::box(tmp_2));  SNK_CHECK(144);
         }
@@ -1341,7 +1342,8 @@ Any lambda_closure_12::operator()(Any t)
 
     const py::call_level level_;  SNK_ROOTS(t);
     // L150: t[1:]
-    Any tmp_1 = py::dyn::getslice(t, py::box(Int(1)), Any(), Any());
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "getslice",
+            {t, py::box(Int(1)), Any(), Any(), py::box(&::snk::_dyn_slice::slice::descriptor)});
             SNK_DROP(t); SNK_CHECK(150); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
@@ -1379,8 +1381,9 @@ void orders()
             SNK_KEEP(tmp_2); SNK_CHECK_GC(149);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "sorted", {texts});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(149);
-    Any tmp_4 = py::dyn::getslice(tmp_3, Any(), Any(), py::box(Int(-1)));
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(149);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "getslice",
+            {tmp_3, Any(), Any(), py::box(Int(-1)),
+            py::box(&::snk::_dyn_slice::slice::descriptor)});  SNK_KEEP(tmp_4); SNK_CHECK_GC(149);
     bool tmp_5 = py::dyn::eq(tmp_2, tmp_4);  SNK_CHECK(149);
     py::print(tmp_1, tmp_5);  SNK_CHECK_GC(149);
     // L150: print(sorted(texts, key=lambda t: t[1:]), max(texts), min(texts))
@@ -1444,10 +1447,10 @@ void snk_h_top()
     const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
-                    (Any) tmp_7, (Any) tmp_8, (py::shadow::ErasedWide) held,
-                    (Any) _dyn_part_158_0_item_1);
-    ::snk::_dyn_bases::snk_h_init();
+                    (Any) tmp_7, (Any) tmp_8, (py::shadow::ErasedWide) held);
+    ::snk::_dyn_bases::snk_h_init();  SNK_CHECK(3);
     ::snk::_dyn_slice::snk_h_init();  SNK_CHECK(3);
+    ::snk::_dyn_snakehead_complex::snk_h_init();  SNK_CHECK(3);
 
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(6);
     ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK(7);
@@ -1517,7 +1520,7 @@ void snk_h_top()
         auto&& held = list<Any>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8};
                 SNK_KEEP(held);
 
-        for (Any _dyn_part_158_0_item_1 : held) {  SNK_KEEP(_dyn_part_158_0_item_1); SNK_GC();
+        for (Any _dyn_part_158_0_item_1 : held) {  SNK_GC_WITH(_dyn_part_158_0_item_1);
             dynamic_common_paths::_dyn_part_158_0 = _dyn_part_158_0_item_1;  SNK_POLL(158);
 
 
@@ -1536,6 +1539,10 @@ void snk_h_top()
             py::dyn::call(part_2, {});  SNK_CHECK(160);
         }
     }
+    // L3: """What loops call most, by the short way and by what the short way leaves alone:
+    //         list(chain), a list's pop, a bound __next__,
+    //     o.m(*xs), slice(), attrgetter, partial, `in` of a set, and strs sorted by their first
+    //         bytes."""
 }
 
 // The module's initialisation (dynamic_common_paths.py's top): it runs once, at the first import of

@@ -1805,7 +1805,7 @@ namespace snk::ntpath {
 str expandvars(std::variant<::snk::snakehead_files::PathLike*, str> path)
 {
     str name = ::snk::snakehead_files::fspath(path);
-            SNK_ROOTS_IN(py::ctx(), path, name, (list<str>) parts, (str) variable, (Int) close);
+            SNK_ROOTS_IN(py::ctx(), path, name, (list<str>) parts, (str) variable);
     if (!name.contains("$") && !name.contains("%")) {
         return name;
     }
@@ -1816,9 +1816,9 @@ str expandvars(std::variant<::snk::snakehead_files::PathLike*, str> path)
         str c = name.unchecked(i);
         std::int64_t end = i + 1;
         str variable = "";  SNK_KEEP(variable);
-        Int close;  SNK_KEEP(close);
+        Int close;
         if (c == "'") {
-            close = name.find("'", i + 1);  SNK_KEEP(close);
+            close = name.find("'", i + 1);
             end = close < 0 ? n : close.value() + 1;
         } else if (c == "%") {
             if (name.slice(i + 1, i + 2) == "%") {
@@ -1826,7 +1826,7 @@ str expandvars(std::variant<::snk::snakehead_files::PathLike*, str> path)
                 i += 2;
                 continue;
             }
-            close = name.find("%", i + 1);  SNK_KEEP(close);
+            close = name.find("%", i + 1);
             if (close < 0) {
                 parts.append(name.slice(i, py::len(name)));
                 break;
@@ -1840,7 +1840,7 @@ str expandvars(std::variant<::snk::snakehead_files::PathLike*, str> path)
                 continue;
             }
             if (name.slice(i + 1, i + 2) == "{") {
-                close = name.find("}", i + 2);  SNK_KEEP(close);
+                close = name.find("}", i + 2);
                 if (close < 0) {
                     parts.append(name.slice(i, py::len(name)));
                     break;
@@ -1947,7 +1947,7 @@ str realpath(std::variant<::snk::snakehead_files::PathLike*, str> path,
         std::variant<::snk::snakehead_osbase::AllowMissing*, bool> strict)
 {
     SNK_LIB_DEF_RECURSIVE(str);
-    SNK_ROOTS(path, strict, (str) whole, (bytes) encode_path_1, (Int) n, (OSError*) e,
+    SNK_ROOTS(path, strict, (str) whole, (bytes) encode_path_1, (OSError*) e,
             (py::shadow::ErasedWide) held);
 
     str whole = ntpath::abspath(path);  SNK_KEEP(whole); SNK_CHECK_GC(321);
@@ -1974,7 +1974,7 @@ str realpath(std::variant<::snk::snakehead_files::PathLike*, str> path,
     Int n =
             py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_final_path_,
             py::ffi::of_bytes(encode_path_1)));
-            SNK_KEEP(n); SNK_DROP(encode_path_1); SNK_CHECK_GC(332);
+            SNK_DROP(encode_path_1); SNK_CHECK(332); SNK_GC_WITH(n);
     if (n >= 0) {
         // L334: return decode_name(taken(n))
         bytes taken_1 = ::snk::snakehead_files::taken(n);  SNK_CHECK(334);

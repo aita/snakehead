@@ -5,108 +5,108 @@ file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 file dynamic_unbound_called.cppm dynamic_unbound_called.py
 25 4 class Shown:
-56 28 attempt(lambda: things["s"].go())
-64 29 attempt(lambda: sorted([things["s"], things["s"]]))
-72 30 attempt(lambda: sorted([2, 1], key=keyed))
-80 31 attempt(lambda: "%s" % things["s"])
-88 32 attempt(lambda: list(map(things["f"], [1, 2])))
-96 39 attempt(lambda: things["s"].go())
-104 40 attempt(lambda: len(sorted([things["s"], things["s"]])))
-112 41 attempt(lambda: sorted([2, 1], key=keyed))
-120 42 attempt(lambda: "%s" % things["s"])
-128 43 attempt(lambda: list(map(things["f"], [1, 2])))
+55 28 attempt(lambda: things["s"].go())
+63 29 attempt(lambda: sorted([things["s"], things["s"]]))
+71 30 attempt(lambda: sorted([2, 1], key=keyed))
+79 31 attempt(lambda: "%s" % things["s"])
+87 32 attempt(lambda: list(map(things["f"], [1, 2])))
+95 39 attempt(lambda: things["s"].go())
+103 40 attempt(lambda: len(sorted([things["s"], things["s"]])))
+111 41 attempt(lambda: sorted([2, 1], key=keyed))
+119 42 attempt(lambda: "%s" % things["s"])
+127 43 attempt(lambda: list(map(things["f"], [1, 2])))
 file dynamic_unbound_called.impl.cpp dynamic_unbound_called.py
-24 5 def __repr__(self):
-30 6 return prefix + "shown"
-f 25 33 5 __repr__
-36 8 def __lt__(self, other):
-41 9 return limit
-f 37 44 8 __lt__
-47 11 def go(self):
-52 12 return [one, prefix]
-f 48 58 11 go
-61 15 def attempt(f, *a):
-67 16 try:
-69 17 print(f(*a))
-l 68 74
-75 19 print("NameError:", e)
-l 75 76
-f 62 77 15 attempt
-80 22 def keyed(x):
-86 23 return x * factor
-f 81 91 22 keyed
-93 28 attempt(lambda: things["s"].go())
-f 94 105 28 <lambda>
-107 29 attempt(lambda: sorted([things["s"], things["s"]]))
-f 108 120 29 <lambda>
-122 30 attempt(lambda: sorted([2, 1], key=keyed))
-g 136
-137 30 attempt(lambda: sorted([2, 1], key=keyed))
-f 123 141 30 <lambda>
-143 31 attempt(lambda: "%s" % things["s"])
-f 144 154 31 <lambda>
-156 32 attempt(lambda: list(map(things["f"], [1, 2])))
-f 157 170 32 <lambda>
-172 39 attempt(lambda: things["s"].go())
-f 173 184 39 <lambda>
-186 40 attempt(lambda: len(sorted([things["s"], things["s"]])))
-f 187 200 40 <lambda>
-202 41 attempt(lambda: sorted([2, 1], key=keyed))
-g 216
-217 41 attempt(lambda: sorted([2, 1], key=keyed))
-f 203 221 41 <lambda>
-223 42 attempt(lambda: "%s" % things["s"])
-f 224 234 42 <lambda>
-236 43 attempt(lambda: list(map(things["f"], [1, 2])))
-f 237 250 43 <lambda>
-253 0 
-259 26 things = {"s": Shown(), "f": keyed}
-g 272
-273 26 things = {"s": Shown(), "f": keyed}
-278 27 attempt(repr, things["s"])
-g 284
-285 27 attempt(repr, things["s"])
-290 28 attempt(lambda: things["s"].go())
-g 293
-294 28 attempt(lambda: things["s"].go())
-297 29 attempt(lambda: sorted([things["s"], things["s"]]))
-g 300
-301 29 attempt(lambda: sorted([things["s"], things["s"]]))
-304 30 attempt(lambda: sorted([2, 1], key=keyed))
-g 307
-308 30 attempt(lambda: sorted([2, 1], key=keyed))
-311 31 attempt(lambda: "%s" % things["s"])
-g 314
-315 31 attempt(lambda: "%s" % things["s"])
-318 32 attempt(lambda: list(map(things["f"], [1, 2])))
-g 321
-322 32 attempt(lambda: list(map(things["f"], [1, 2])))
-325 33 attempt(things["f"], 3)
-328 34 prefix = "a "
-330 35 factor = -1
-332 36 limit = True
-334 37 one = 1
-337 38 attempt(repr, things["s"])
-g 343
-344 38 attempt(repr, things["s"])
-349 39 attempt(lambda: things["s"].go())
+25 5 def __repr__(self):
+31 6 return prefix + "shown"
+f 26 34 5 __repr__
+37 8 def __lt__(self, other):
+42 9 return limit
+f 38 45 8 __lt__
+48 11 def go(self):
+53 12 return [one, prefix]
+f 49 59 11 go
+62 15 def attempt(f, *a):
+68 16 try:
+70 17 print(f(*a))
+l 69 75
+76 19 print("NameError:", e)
+l 76 77
+f 63 78 15 attempt
+81 22 def keyed(x):
+117 23 return x * factor
+f 82 122 22 keyed
+124 28 attempt(lambda: things["s"].go())
+f 125 136 28 <lambda>
+138 29 attempt(lambda: sorted([things["s"], things["s"]]))
+f 139 151 29 <lambda>
+153 30 attempt(lambda: sorted([2, 1], key=keyed))
+g 167
+168 30 attempt(lambda: sorted([2, 1], key=keyed))
+f 154 172 30 <lambda>
+174 31 attempt(lambda: "%s" % things["s"])
+f 175 185 31 <lambda>
+187 32 attempt(lambda: list(map(things["f"], [1, 2])))
+f 188 201 32 <lambda>
+203 39 attempt(lambda: things["s"].go())
+f 204 215 39 <lambda>
+217 40 attempt(lambda: len(sorted([things["s"], things["s"]])))
+f 218 231 40 <lambda>
+233 41 attempt(lambda: sorted([2, 1], key=keyed))
+g 247
+248 41 attempt(lambda: sorted([2, 1], key=keyed))
+f 234 252 41 <lambda>
+254 42 attempt(lambda: "%s" % things["s"])
+f 255 265 42 <lambda>
+267 43 attempt(lambda: list(map(things["f"], [1, 2])))
+f 268 281 43 <lambda>
+284 0 
+290 26 things = {"s": Shown(), "f": keyed}
+g 303
+304 26 things = {"s": Shown(), "f": keyed}
+309 27 attempt(repr, things["s"])
+g 315
+316 27 attempt(repr, things["s"])
+321 28 attempt(lambda: things["s"].go())
+g 324
+325 28 attempt(lambda: things["s"].go())
+328 29 attempt(lambda: sorted([things["s"], things["s"]]))
+g 331
+332 29 attempt(lambda: sorted([things["s"], things["s"]]))
+335 30 attempt(lambda: sorted([2, 1], key=keyed))
+g 338
+339 30 attempt(lambda: sorted([2, 1], key=keyed))
+342 31 attempt(lambda: "%s" % things["s"])
+g 345
+346 31 attempt(lambda: "%s" % things["s"])
+349 32 attempt(lambda: list(map(things["f"], [1, 2])))
 g 352
-353 39 attempt(lambda: things["s"].go())
-356 40 attempt(lambda: len(sorted([things["s"], things["s"]])))
-g 359
-360 40 attempt(lambda: len(sorted([things["s"], things["s"]])))
-363 41 attempt(lambda: sorted([2, 1], key=keyed))
-g 366
-367 41 attempt(lambda: sorted([2, 1], key=keyed))
-370 42 attempt(lambda: "%s" % things["s"])
-g 373
-374 42 attempt(lambda: "%s" % things["s"])
-377 43 attempt(lambda: list(map(things["f"], [1, 2])))
-g 380
-381 43 attempt(lambda: list(map(things["f"], [1, 2])))
-387 44 attempt(things["f"], 3)
-f 254 391 1 <module>
-395 0 
-g 454
-g 457
-g 460
+353 32 attempt(lambda: list(map(things["f"], [1, 2])))
+356 33 attempt(things["f"], 3)
+359 34 prefix = "a "
+361 35 factor = -1
+363 36 limit = True
+365 37 one = 1
+368 38 attempt(repr, things["s"])
+g 374
+375 38 attempt(repr, things["s"])
+380 39 attempt(lambda: things["s"].go())
+g 383
+384 39 attempt(lambda: things["s"].go())
+387 40 attempt(lambda: len(sorted([things["s"], things["s"]])))
+g 390
+391 40 attempt(lambda: len(sorted([things["s"], things["s"]])))
+394 41 attempt(lambda: sorted([2, 1], key=keyed))
+g 397
+398 41 attempt(lambda: sorted([2, 1], key=keyed))
+401 42 attempt(lambda: "%s" % things["s"])
+g 404
+405 42 attempt(lambda: "%s" % things["s"])
+408 43 attempt(lambda: list(map(things["f"], [1, 2])))
+g 411
+412 43 attempt(lambda: list(map(things["f"], [1, 2])))
+418 44 attempt(things["f"], 3)
+f 285 422 1 <module>
+426 0 
+g 485
+g 488
+g 491

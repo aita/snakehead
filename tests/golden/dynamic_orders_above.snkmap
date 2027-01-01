@@ -35,25 +35,25 @@ f 340 371 18 __lt__
 407 21 print(P(1) < P(2), P(2) <= P(2))
 f 375 412 1 <module>
 416 3 import functools, dataclasses
-g 509
-510 3 import functools, dataclasses
-g 513
-514 3 import functools, dataclasses
-g 529
-530 3 import functools, dataclasses
-g 546
-547 3 import functools, dataclasses
-g 549
-550 3 import functools, dataclasses
-g 552
-553 3 import functools, dataclasses
-g 574
-575 3 import functools, dataclasses
-g 597
-598 3 import functools, dataclasses
-g 600
-601 3 import functools, dataclasses
-g 603
-604 3 import functools, dataclasses
-g 606
-607 3 import functools, dataclasses
+g 508
+509 3 import functools, dataclasses
+g 512
+513 3 import functools, dataclasses
+g 528
+529 3 import functools, dataclasses
+g 545
+546 3 import functools, dataclasses
+g 548
+549 3 import functools, dataclasses
+g 551
+552 3 import functools, dataclasses
+g 573
+574 3 import functools, dataclasses
+g 596
+597 3 import functools, dataclasses
+g 599
+600 3 import functools, dataclasses
+g 602
+603 3 import functools, dataclasses
+g 605
+606 3 import functools, dataclasses

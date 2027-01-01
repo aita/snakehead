@@ -118,9 +118,9 @@ void snk_h_top()
                 py::init_fresh(py::make<T>(), 1, 2, 3, 4),
                 py::init_fresh(py::make<U>(), 5, 6, 7, 8), py::init_fresh(py::make<V>(), 9),
                 py::init_fresh(py::make<W>(), 1, 2)};
-                SNK_ROOTS((py::shadow::ErasedWide) held, (P*) q_item_1); SNK_KEEP(held);
+                SNK_ROOTS((py::shadow::ErasedWide) held); SNK_KEEP(held);
 
-        for (P* q_item_1 : held) {  SNK_KEEP(q_item_1); SNK_GC();
+        for (P* q_item_1 : held) {  SNK_GC_WITH(q_item_1);
             dataclass_repr_inherited::q = q_item_1;  SNK_POLL(42);
 
 

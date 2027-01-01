@@ -108,8 +108,7 @@ void main()
                     (list<::snk::threading::Thread*>) comp, (Int) k_from_1, (Int) k_to_1,
                     (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (fn<void()>) _call1_1,
                     (fn<void()>) _call1_2, (list<::snk::threading::Thread*>) threads,
-                    (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
-                    (::snk::threading::Thread*) t_item_2,
+                    (::snk::threading::Thread*) t,
                     (fn<void(::snk::_snakehead_log::Record*)>) stderr_1,
                     (set<std::pair<Int, Int>>) seen, (Int) lines, (list<str>) listdir_1, (str) name,
                     (Int) getsize_1,
@@ -204,11 +203,11 @@ void main()
         }
         list<::snk::threading::Thread*> threads = comp;  SNK_KEEP(threads);
         ::snk::threading::Thread* t;
-        for (::snk::threading::Thread* t_item_1 : threads) {  SNK_KEEP(t_item_1); SNK_GC();
+        for (::snk::threading::Thread* t_item_1 : threads) {  SNK_GC_WITH(t_item_1);
             t = t_item_1;  SNK_KEEP(t); SNK_POLL(25);
             t->start();  SNK_CHECK(26);
         }
-        for (::snk::threading::Thread* t_item_2 : threads) {  SNK_KEEP(t_item_2); SNK_GC();
+        for (::snk::threading::Thread* t_item_2 : threads) {  SNK_GC_WITH(t_item_2);
             t = t_item_2;  SNK_KEEP(t); SNK_POLL(27);
             t->join(Optional<double>{py::nothing});  SNK_CHECK(28);
         }

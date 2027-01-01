@@ -7,6 +7,7 @@
 // A plain function on the line of a decorator of the module that imports it.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module placelib;
@@ -16,13 +17,12 @@ import snakehead;
 namespace snk::placelib {
 
 namespace py = snakehead;
-using py::Int;
 
 }  // namespace snk::placelib
 
 export namespace snk::placelib {
 
 // L11: def f(x: int) -> int:
-Int f(Int x);
+std::int64_t f(std::int64_t x);
 
 }  // namespace snk::placelib

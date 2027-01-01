@@ -36,7 +36,7 @@ SNK_SMALL Int fail(Int x)
 }
 
 // L12: def fail_list(n: int) -> list[int]:
-SNK_SMALL list<Int> fail_list(Int n)
+SNK_SMALL list<Int> fail_list(std::int64_t n)
 {
     SNK_DEF("fail_list", 12, list<Int>);
 
@@ -87,10 +87,10 @@ str runs(Int k)
             SNK_RAISE(
                     py::with_cause(py::exception_with<RuntimeError>(
                     py::box(str("generator raised StopIteration"))), part_stop_2), 25);
-        } SNK_END_TRY  SNK_ROOTS(min_of_comp);
+        } SNK_END_TRY
         if (!seen_of_comp) {
             min_of_comp = py::list_min(list<Int>::to_fill());
-                    SNK_KEEP(min_of_comp); SNK_CHECK_GC(25);
+                    SNK_CHECK(25); SNK_GC_WITH(min_of_comp);
         }
         str tmp_2 = py::to_str(min_of_comp);  SNK_CHECK(25); SNK_GC_WITH(tmp_2);
         return tmp_2;
@@ -161,9 +161,9 @@ str runs(Int k)
         return tmp_4;
     } else if (k == 6) {
         // L35: return str(set(fail(x) for x in xs))
-        set<Int> comp_5;  SNK_ROOTS(xs, comp_5, (Int) x_7);
+        set<Int> comp_5;  SNK_ROOTS(xs, comp_5);
         SNK_TRY {
-            for (Int x_7 : xs) {  SNK_KEEP(x_7); SNK_GC_POLL(35);
+            for (Int x_7 : xs) {  SNK_GC_WITH(x_7); SNK_POLL(35);
                 Int fail_6 = genexp_stop_iteration::fail(x_7);  SNK_CHECK(35);
                 comp_5.add(fail_6);
             }
@@ -176,9 +176,9 @@ str runs(Int k)
         return tmp_5;
     } else if (k == 7) {
         // L37: return ",".join(str(fail(x)) for x in xs)
-        list<str> comp_6 = list<str>::to_fill();  SNK_ROOTS(xs, comp_6, (Int) x_8);
+        list<str> comp_6 = list<str>::to_fill();  SNK_ROOTS(xs, comp_6);
         SNK_TRY {
-            for (Int x_8 : xs) {  SNK_KEEP(x_8); SNK_GC_POLL(37);
+            for (Int x_8 : xs) {  SNK_GC_WITH(x_8); SNK_POLL(37);
                 Int fail_7 = genexp_stop_iteration::fail(x_8);  SNK_CHECK(37);
                 str tmp_6 = py::to_str(fail_7);  SNK_CHECK(37);
                 comp_6.append(tmp_6);
@@ -263,10 +263,10 @@ str runs(Int k)
             SNK_RAISE(
                     py::with_cause(py::exception_with<RuntimeError>(
                     py::box(str("generator raised StopIteration"))), part_stop_11), 47);
-        } SNK_END_TRY  SNK_ROOTS(max_of_comp);
+        } SNK_END_TRY
         if (!seen_of_comp_2) {
             max_of_comp = py::list_max(list<Int>::to_fill());
-                    SNK_KEEP(max_of_comp); SNK_CHECK_GC(47);
+                    SNK_CHECK(47); SNK_GC_WITH(max_of_comp);
         }
         str tmp_11 = py::to_str(max_of_comp);  SNK_CHECK(47); SNK_GC_WITH(tmp_11);
         return tmp_11;
@@ -327,22 +327,20 @@ Int none_raised(list<Int> xs)
 }
 
 // L64: def half(xs: list[float], n: int) -> float:
-double half(list<double> xs, Int n)
+double half(list<double> xs, std::int64_t n)
 {
     SNK_DEF("half", 64, double);
 
     // L65: return next((x for x in xs if x > 1), n)
-    Int part_default = n;
+    std::int64_t part_default = n;
     list<double> comp = list<double>::to_fill();
     for (double x : xs) {  SNK_POLL(65);
-        if (x > 1) {  SNK_GC_WITH(xs, part_default, comp);
+        if (x > 1) {  SNK_GC_WITH(xs, comp);
             comp.append(x);
             break;
         }
     }
-    double value_1{};
-    SNK_REQUIRE(py::to_float(part_default, value_1), 65);
-    double part_next = value_1;
+    double part_next = static_cast<double>(part_default);
     for (double part_found : comp) {  SNK_POLL(65);
         part_next = part_found;
     }

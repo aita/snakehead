@@ -21,12 +21,12 @@ using py::Int, py::StopIteration, py::dict, py::fn, py::list, py::str;
 constexpr const char* snk_file_ = "bound_method_of_field.py";
 
 // L9: def __init__(self, limit: int) -> None:
-SNK_SMALL void Inner::init_(Int limit)
+SNK_SMALL void Inner::init_(std::int64_t limit)
 {
-    SNK_DEF("__init__", 9, void);  SNK_ROOTS(this, limit);
+    SNK_DEF("__init__", 9, void);  SNK_ROOTS(this);
 
     this->seen = py::stored<dict<Int, bool>>(this, dict<Int, bool>());  SNK_GC();
-    this->limit = py::stored<Int>(this, limit);
+    this->limit = limit;
 }
 
 // L13: def ask(self, n: int) -> bool:
@@ -38,13 +38,13 @@ bool Inner::ask(Int n)
         return false;
     }
     this->seen.set(n, true);
-    return n > this->limit;
+    return n > py::small(this->limit);
 }
 
 // L21: def ask(self, n: int) -> bool:
 SNK_SMALL bool Quiet::ask(Int n)
 {
-    return n <= this->limit;
+    return n <= py::small(this->limit);
 }
 
 // L26: def __init__(self, inner: Inner) -> None:
@@ -54,20 +54,20 @@ SNK_SMALL void Outer::init_(Inner* inner)
 }
 
 // L29: def count(self, xs: list[int]) -> int:
-Int Outer::count(list<Int> xs)
+std::int64_t Outer::count(list<Int> xs)
 {
-    SNK_DEF("count", 29, Int);  SNK_ROOTS(this, xs, (fn<bool(Int)>) ask, (Int) x);
+    SNK_DEF("count", 29, std::int64_t);  SNK_ROOTS(this, xs, (fn<bool(Int)>) ask);
 
     fn<bool(Int)> ask = py::bind_method(this->inner, &Inner::ask);  SNK_KEEP(ask); SNK_GC();
     // L31: return len([x for x in xs if ask(x)])
     std::int64_t len_of_comp = 0;
-    for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(31);
+    for (Int x : xs) {  SNK_GC_WITH(x); SNK_POLL(31);
         bool result_1 = ask(x);  SNK_CHECK(31);
         if (result_1) {
             len_of_comp += 1;
         }
     }
-    return py::small(len_of_comp);
+    return len_of_comp;
 }
 
 // L33: def test(self) -> Callable[[int], bool]:
@@ -91,11 +91,10 @@ void main()
 
     py::stack<Around> around_obj;
             SNK_ROOTS((py::stack<Around>) around_obj, (Inner*) inner_1, (Quiet*) quiet_1,
-                    (py::shadow::ErasedWide) held, (Inner*) inner, (fn<bool(Int)>) ask,
-                    (fn<bool(Int)>) test_1, (Inner*) inner_3, (list<Inner*>) inners,
-                    (dict<str, Inner*>) named, (fn<bool(Int)>) of_item, (fn<bool(Int)>) of_value,
-                    (list<bool>) comp, (fn<bool(Int)>) made1_elt, (list<Int>) from2_elt,
-                    (Int) now1_elt);
+                    (py::shadow::ErasedWide) held, (fn<bool(Int)>) ask, (fn<bool(Int)>) test_1,
+                    (Inner*) inner_3, (list<Inner*>) inners, (dict<str, Inner*>) named,
+                    (fn<bool(Int)>) of_item, (fn<bool(Int)>) of_value, (list<bool>) comp,
+                    (fn<bool(Int)>) made1_elt, (list<Int>) from2_elt, (Int) now1_elt);
     // L43: for inner in (Inner(2), Quiet(2)):
     //          around = Around(Outer(inner))
     //          print(around.outer.count([1, 3, 4, 3]))
@@ -107,10 +106,10 @@ void main()
     Quiet* quiet_1 = py::init_rooted(py::make<Quiet>(), 2);  SNK_KEEP(quiet_1); SNK_CHECK(43);
     {
         auto&& held = list<Inner*>{inner_1, quiet_1};  SNK_KEEP(held);
-        for (Inner* inner : held) {  SNK_KEEP(inner); SNK_GC_POLL(43); SNK_KEEP(around_obj);
+        for (Inner* inner : held) {  SNK_GC_WITH(inner); SNK_POLL(43); SNK_KEEP(around_obj);
             Around* around = py::init(around_obj.make(), py::init(py::make<Outer>(), inner));
             // L45: print(around.outer.count([1, 3, 4, 3]))
-            Int count_1 = around->outer->count(list<Int>{1, 3, 4, 3});  SNK_CHECK(45);
+            std::int64_t count_1 = around->outer->count(list<Int>{1, 3, 4, 3});  SNK_CHECK(45);
             py::print(count_1);  SNK_CHECK(45);
             fn<bool(Int)> ask = py::bind_method(around->outer->inner, &Inner::ask);  SNK_KEEP(ask);
             // L48: around.outer.inner = Inner(100)

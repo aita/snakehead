@@ -46,6 +46,12 @@ let reads (e : A.expr) =
 
 let args (a : A.arguments) = a.posonlyargs @ a.args @ Option.to_list a.vararg @ a.kwonlyargs @ Option.to_list a.kwarg
 
+(* The parameters alone, without hints and default values *)
+let no_hints (a : A.arguments) =
+  let arg (a : A.arg) = { a with annotation = None } in
+  { A.posonlyargs = List.map arg a.posonlyargs; args = List.map arg a.args; vararg = Option.map arg a.vararg; kwonlyargs = List.map arg a.kwonlyargs;
+    kwarg = Option.map arg a.kwarg; defaults = []; kw_defaults = List.map (fun _ -> None) a.kw_defaults }
+
 (* The names that a definition reads of the scopes around it *)
 let rec free (s : A.stmt) : string list =
   let all = List.concat_map in
@@ -55,7 +61,15 @@ let rec free (s : A.stmt) : string list =
     all reads (f.decorators @ f.fargs.defaults @ List.filter_map Fun.id f.fargs.kw_defaults @ Option.to_list f.returns
                @ List.filter_map (fun (a : A.arg) -> a.annotation) (args f.fargs))
     @ List.filter (fun n -> not (Hashtbl.mem bound n)) (all free f.body)
-  | A.ClassDef c -> all reads (c.bases @ c.cdecorators @ List.map (fun (k : A.keyword) -> k.value) c.keywords) @ all free c.cbody
+  | A.ClassDef c ->
+    (* (a name that the class's body binds is not the function's there, but it is in the class's methods) *)
+    let bound = W.assigned_names c.cbody in
+    let own = List.filter (fun n -> not (Hashtbl.mem bound n)) in
+    all reads (c.bases @ c.cdecorators @ List.map (fun (k : A.keyword) -> k.value) c.keywords)
+    @ all (fun (b : A.stmt) -> match b.s with
+        | A.FunctionDef f -> own (free { b with s = A.FunctionDef { f with body = [] } }) @ free { b with s = A.FunctionDef { f with decorators = []; returns = None; fargs = no_hints f.fargs } }
+        | A.ClassDef _ -> free b
+        | _ -> own (free b)) c.cbody
   | A.Nonlocal ns -> ns
   | _ -> all reads (W.own_exprs s) @ all (all free) (W.blocks s)
 
@@ -93,11 +107,42 @@ let rec constant (e : A.expr) = match e.desc with
     && List.for_all constant xs && List.for_all (fun (k : A.keyword) -> k.arg = Some "default_factory" || constant k.value) kws
   | _ -> false
 
+(* ... and what is the same in each run of a class statement of dynamic code: a property of the class's
+   functions, a lambda, and what an Enum's body has. [names]: those of the body that are such *)
+let omitted = "$omitted"   (* Semantic.Dynamic.omitted: the default value of a parameter that its function gives one *)
+let rec static ~kind ~names (e : A.expr) = constant e || (match e.desc with
+    | A.Name n -> n = omitted || kind <> None && List.mem n names
+    | A.UnaryOp (_, x) -> static ~kind ~names x
+    | A.BinOp (a, _, b) -> kind <> None && static ~kind ~names a && static ~kind ~names b
+    | A.Tuple xs -> List.for_all (static ~kind ~names) xs
+    | A.Lambda (a, _) -> List.for_all (static ~kind ~names) (a.defaults @ List.filter_map Fun.id a.kw_defaults)
+    | A.Call ({ desc = A.Name "property"; _ }, xs, kws) ->
+      List.for_all (fun (x : A.expr) -> static ~kind ~names x || (match x.desc with A.Name n -> List.mem n names | _ -> false)) (xs @ List.map (fun (k : A.keyword) -> k.value) kws)
+    | A.Call ({ desc = A.Name "auto" | A.Attribute ({ desc = A.Name _; _ }, "auto"); _ }, [], []) -> kind <> None
+    | _ -> false)
+
+(* The names of decorators that give a class no more than what it says itself, where the module has them by an import alone *)
+let plain_decorators = [ ("dataclasses", "dataclass"); ("functools", "total_ordering"); ("typing", "final"); ("typing", "runtime_checkable"); ("enum", "unique") ]
+let known_decorator (known : string -> [ `Known | `Other ]) (d : A.expr) = match (match d.desc with A.Call (f, _, _) -> f | _ -> d).desc with
+  | A.Name n -> known n = `Known
+  | A.Attribute ({ desc = A.Name m; _ }, a) -> List.exists (fun (_, n) -> n = a) plain_decorators && known m = `Known
+  | _ -> false
+
+(* The class statements that Class_scopes took out of their places, by file and place, each with whether a second run is an error. Lifetime: a build. *)
+let placed : (string * A.loc, bool) Hashtbl.t = Hashtbl.create 8
+(* The places of what the module has of a function, before it: its classes, and their variables. Lifetime: a build. *)
+let lifted_at : (string * A.loc, unit) Hashtbl.t = Hashtbl.create 8
+let lifts l = Hashtbl.replace lifted_at (!Diag.file, l) ()
+let is_lifted l = Hashtbl.mem lifted_at (!Diag.file, l)
+let runs_once l = Hashtbl.find_opt placed (!Diag.file, l) = Some true
+let is_placed (s : A.stmt) = Hashtbl.mem placed (!Diag.file, s.sloc)
+
 (* Whether a statement stores an attribute of the class: of its name, or of a class method's cls *)
 let stores_in n (s : A.stmt) =
   let rec target (e : A.expr) = match e.desc with
     | A.Attribute ({ desc = A.Name m; _ }, _) -> m = n || m = "cls"
     | A.Attribute ({ desc = A.Attribute (_, "__class__"); _ }, _) -> true
+    | A.Attribute ({ desc = A.Call ({ desc = A.Name "type"; _ }, [ _ ], []); _ }, _) -> !marks
     | A.Tuple xs | A.List xs -> List.exists target xs
     | A.Starred x -> target x
     | _ -> false in
@@ -112,30 +157,56 @@ let stores_in n (s : A.stmt) =
   stmt s
 
 (* What makes the class [c] of the statement [s] another one in each call, or what the module cannot hold *)
-let check ~(known : string -> [ `Known | `Other ]) ~around ~above (s : A.stmt) (c : A.classdef) =
-  let refuse loc fmt = Printf.ksprintf (fun why -> error loc "the class %s, defined in a function, %s: not supported yet (define it in the module)" c.cname why) fmt in
-  Option.iter (fun k -> refuse s.sloc "is a kind of %s" k) (Nested.kind c);
+let check ~(known : string -> [ `Known | `Other ]) ~around ~above ~siblings (s : A.stmt) (c : A.classdef) =
+  let refuse loc fmt = Printf.ksprintf (fun why -> error loc "the class %s, defined in a function, %s: not supported yet (define it in the module)" (Made.written_name c.cname) why) fmt in
+  let kind = Nested.kind c in
+  if not !marks then Option.iter (fun k -> refuse s.sloc "is a kind of %s" k) kind;
   if c.ctype_params <> [] then refuse s.sloc "has type parameters";
   (* (CPython calls a decorator each time the statement runs: only those that do nothing more than give the class methods) *)
   List.iter (fun (d : A.expr) ->
-      let named (e : A.expr) = match e.desc with
-        | A.Name n -> `Known = known n
-        | A.Attribute ({ desc = A.Name m; _ }, "dataclass") -> `Known = known m
-        | _ -> false in
-      if not (named (match d.desc with A.Call (f, _, _) -> f | _ -> d)) then refuse d.loc "has a decorator, which would run once and not in each call of the function") c.cdecorators;
-  List.iter (fun n -> if n <> c.cname && Hashtbl.mem around n then refuse s.sloc "reads %s, a variable of the function" n)
+      if not (known_decorator known d) then refuse d.loc "has a decorator, which would run once and not in each call of the function") c.cdecorators;
+  List.iter (fun n -> if n <> c.cname && Hashtbl.mem around n && not (!marks && List.mem n siblings) then refuse s.sloc "reads %s, a variable of the function" n)
     (free { s with s = A.ClassDef { c with keywords = [] } });   (* (the keywords are for the call where the statement is) *)
   List.iter (fun (b : A.expr) ->
       List.iter (fun n -> match above n with
           | `Above -> ()
           | `Below -> refuse b.loc "has the base %s, which the module defines after the function" n) (reads b)) c.bases;
-  List.iter (fun (st : A.stmt) -> match st.s with
-      | A.Pass | A.Expr { desc = A.Constant _; _ } | A.AnnAssign (_, _, None, _) -> ()
-      | A.Assign (_, v) | A.AnnAssign (_, _, Some v, _) -> if not (constant v) then refuse v.loc "computes a value in its body"
-      | A.FunctionDef f ->
-        List.iter (fun v -> if not (constant v) then refuse v.A.loc "computes a default of %s()" f.fname) (f.fargs.defaults @ List.filter_map Fun.id f.fargs.kw_defaults)
-      | A.ClassDef _ -> refuse st.sloc "has a class inside it"
-      | _ -> refuse st.sloc "has a statement in its body that is no assignment and no method") c.cbody
+  let rec inside (k : A.classdef) =
+    let kind = Nested.kind k and names = ref [] in
+    let constant v = if !marks then static ~kind ~names:!names v else constant v in
+    List.iter (fun (st : A.stmt) ->
+        (match st.s with
+         | A.Pass | A.Expr { desc = A.Constant _; _ } | A.AnnAssign (_, _, None, _) -> ()
+         | A.Assign ([ { desc = A.Name n; _ } ], { desc = A.Name m; _ }) when !marks && List.mem m !names && String.starts_with ~prefix:"__" n && String.ends_with ~suffix:"__" n -> ()
+         | A.Assign (_, v) | A.AnnAssign (_, _, Some v, _) -> if not (constant v) then refuse v.loc "computes a value in its body"
+         | A.FunctionDef f ->
+           List.iter (fun v -> if not (constant v) then refuse v.A.loc "computes a default of %s()" f.fname) (f.fargs.defaults @ List.filter_map Fun.id f.fargs.kw_defaults)
+         | A.ClassDef k -> if !marks then inside k else refuse st.sloc "has a class inside it"
+         | _ -> refuse st.sloc "has a statement in its body that is no assignment and no method");
+        Option.iter (fun n -> names := n :: !names) (W.def_name st)) k.cbody in
+  inside c
+
+(* Whether a function or a comprehension inside the statements has a variable [n] of its own *)
+let shadowed n (body : A.stmt list) =
+  let shadowed = ref false in
+  let rec look (t : A.stmt) =
+    (match t.s with
+     | A.FunctionDef g -> if Hashtbl.mem (W.own_names g) n then shadowed := true; List.iter look g.body
+     | A.ClassDef d -> List.iter look d.cbody
+     | _ -> ());
+    List.iter (List.iter look) (W.blocks t);
+    List.iter (fun e -> ignore (W.exists_expr (fun (x : A.expr) -> match x.desc with
+        | A.Lambda (a, _) -> if List.exists (fun (a : A.arg) -> a.name = n) (args a) then shadowed := true; false
+        | A.ListComp (_, gs) | A.SetComp (_, gs) | A.GeneratorExp (_, gs) | A.DictComp (_, _, gs) ->
+          if List.exists (fun (g : A.comprehension) -> List.mem n (W.target_names g.target)) gs then shadowed := true; false
+        | _ -> false) e)) (W.own_exprs t) in
+  List.iter look body;
+  !shadowed
+
+(* Whether the statement reads the class [n] when it runs, and not only in a method of another class *)
+let read_now n (s : A.stmt) = match s.s with
+  | A.ClassDef c when !marks -> List.exists (fun e -> List.mem n (reads e)) (c.bases @ c.cdecorators)
+  | _ -> mentions n s
 
 (* The function [f] as the classes to put before what holds it, and itself. [around]: the names of the functions around it *)
 let rec func ~known ~path ~around ~above (f : A.funcdef) : A.stmt list * A.funcdef =
@@ -153,31 +224,19 @@ let rec func ~known ~path ~around ~above (f : A.funcdef) : A.stmt list * A.funcd
       if Hashtbl.mem (W.assigned_names f.body) n || List.length (List.filter (fun (_, (d : A.classdef)) -> d.cname = n) classes) > 1 || List.exists (fun (a : A.arg) -> a.name = n) (args f.fargs)
          || List.exists (fun (g, _) -> g = n) (W.global_decls f.body) || List.mem n (W.nonlocal_names f.body) then
         error s.sloc "%s names the class defined here and something else in %s: not supported (rename one)" n f.fname;
-      check ~known ~around ~above:(fun m -> if List.exists (fun (_, (d : A.classdef)) -> d.cname = m) classes then `Above else above m) s c;
-      List.iter (fun (t : A.stmt) -> if stores_in n t then
+      check ~known ~around ~above:(fun m -> if List.exists (fun (_, (d : A.classdef)) -> d.cname = m) classes then `Above else above m) ~siblings:(List.map (fun (_, (d : A.classdef)) -> d.cname) classes) s c;
+      List.iter (fun (t : A.stmt) -> if not (is_placed s) && stores_in n t then
                     error s.sloc "the class %s, defined in a function, has an attribute of its own stored: not supported yet (define it in the module)" n) f.body;
       let rec before = function
         | (t : A.stmt) :: rest when t.sloc <> s.sloc ->
-          if mentions n t then error t.sloc "%s is read before the class is defined in %s: not supported (rename one)" n f.fname;
+          if read_now n t then error t.sloc "%s is read before the class is defined in %s: not supported (rename one)" n f.fname;
           before rest
         | _ -> () in
       before f.body;
-      let shadowed = ref false in
-      let rec look (t : A.stmt) =
-        (match t.s with
-         | A.FunctionDef g -> if Hashtbl.mem (W.own_names g) n then shadowed := true; List.iter look g.body
-         | A.ClassDef d -> List.iter look d.cbody
-         | _ -> ());
-        List.iter (List.iter look) (W.blocks t);
-        List.iter (fun e -> ignore (W.exists_expr (fun (x : A.expr) -> match x.desc with
-            | A.Lambda (a, _) -> if List.exists (fun (a : A.arg) -> a.name = n) (args a) then shadowed := true; false
-            | A.ListComp (_, gs) | A.SetComp (_, gs) | A.GeneratorExp (_, gs) | A.DictComp (_, _, gs) ->
-              if List.exists (fun (g : A.comprehension) -> List.mem n (W.target_names g.target)) gs then shadowed := true; false
-            | _ -> false) e)) (W.own_exprs t) in
-      List.iter look f.body;
-      if !shadowed then error s.sloc "%s names the class defined here and a variable of a function inside %s: not supported (rename one)" n f.fname;
+      if shadowed n f.body then error s.sloc "%s names the class defined here and a variable of a function inside %s: not supported (rename one)" n f.fname;
+      lifts s.sloc;
       let names = [ (n, full) ] in
-      let calls = !marks && c.bases <> [] in
+      let calls = !marks && c.bases <> [] && Nested.kind c = None && not (is_placed s) in
       lifted := List.map (renamed names) !lifted @ (match (renamed names s).s with
           | A.ClassDef c -> [ { s with s = A.ClassDef { c with cname = full; keywords = c.keywords } } ]
           | _ -> []);
@@ -187,7 +246,13 @@ let rec func ~known ~path ~around ~above (f : A.funcdef) : A.stmt list * A.funcd
       List.filter_map (fun (t : A.stmt) -> if t.sloc = s.sloc && is_class t then (if calls then Some (renamed names (call ())) else None) else Some (renamed names t)) body) f.body classes in
   let body = if body = [] then [ { A.s = A.Pass; sloc = (List.hd f.body).sloc } ] else body in
   let inner, body = block ~known ~path ~around ~above body in
-  (!lifted @ inner, { f with body })
+  (* (the classes in the methods of those: after them, for they may be their bases) *)
+  let lifted = List.concat_map (fun (s : A.stmt) -> match s.s with
+      | A.ClassDef c ->
+        let below, cbody = block ~known ~path:(c.cname ^ ".") ~around ~above c.cbody in
+        { s with s = A.ClassDef { c with cbody } } :: below
+      | _ -> [ s ]) !lifted in
+  (lifted @ inner, { f with body })
 
 (* The functions in a block *)
 and block ~known ~path ~around ~above (body : A.stmt list) =
@@ -210,22 +275,27 @@ let rec has_local ~inside (s : A.stmt) = match s.s with
   | A.ClassDef c -> inside || List.exists (has_local ~inside:false) c.cbody
   | _ -> List.exists (List.exists (has_local ~inside)) (W.blocks s)
 
+let bound (s : A.stmt) = Option.to_list (W.def_name s) @ W.import_names s @ List.of_seq (Hashtbl.to_seq_keys (W.assigned_names [ s ]))
+
+(* The plain decorators and their modules, where the module has those names by an import alone *)
+let known_names (body : A.stmt list) =
+  let decorators = List.concat_map (fun (s : A.stmt) -> match s.s with
+      | A.Import als -> List.filter_map (fun (a : A.alias) -> if List.mem_assoc a.aname plain_decorators then Some (Option.value a.asname ~default:a.aname) else None) als
+      | A.ImportFrom (Some m, als, 0) ->
+        List.filter_map (fun (a : A.alias) -> if List.mem (m, a.aname) plain_decorators then Some (Option.value a.asname ~default:a.aname) else None) als
+      | _ -> []) body in
+  (* (`def_name` and assigned_names both give an assignment's name) *)
+  let once n = List.length (List.filter (fun s -> List.mem n (bound s)) body) = 1 in
+  fun n -> if List.mem n decorators && once n then `Known else `Other
+
 let module_ (m : A.module_) : A.module_ =
   if not (List.exists (has_local ~inside:false) m.body) then m
   else begin
     (* what the module's statements have bound so far, and all they bind *)
-    let bound (s : A.stmt) = Option.to_list (W.def_name s) @ W.import_names s @ List.of_seq (Hashtbl.to_seq_keys (W.assigned_names [ s ])) in
     let all = Hashtbl.create 64 and so_far = Hashtbl.create 64 and made = Hashtbl.create 8 in
     let note t s = List.iter (fun n -> Hashtbl.replace t n ()) (bound s) in
     List.iter (note all) m.body;
-    (* dataclass and its module, where the module has those names by the import alone *)
-    let decorators = List.concat_map (fun (s : A.stmt) -> match s.s with
-        | A.Import als -> List.filter_map (fun (a : A.alias) -> if a.aname = "dataclasses" then Some (Option.value a.asname ~default:a.aname) else None) als
-        | A.ImportFrom (Some "dataclasses", als, 0) ->
-          List.filter_map (fun (a : A.alias) -> if a.aname = "dataclass" then Some (Option.value a.asname ~default:a.aname) else None) als
-        | _ -> []) m.body in
-    let once n = List.length (List.filter (( = ) n) (List.concat_map bound m.body)) = 1 in
-    let known n = if List.mem n decorators && once n then `Known else `Other in
+    let known = known_names m.body in
     let above n = if Hashtbl.mem so_far n || not (Hashtbl.mem all n) then `Above else `Below in
     { A.body = List.concat_map (fun (s : A.stmt) ->
           let before, body = block ~known ~path:"" ~around:(Hashtbl.create 1) ~above [ s ] in

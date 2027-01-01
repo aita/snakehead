@@ -79,9 +79,9 @@ F F::operator-(Int o) const
 }
 
 // L139: def __init__(self, n: int) -> None:
-SNK_SMALL void Deep::init_(Int n)
+SNK_SMALL void Deep::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L142: def __add__(self, o: int) -> int:
@@ -96,13 +96,14 @@ Int Deep::operator+(Int o)
     }
             SNK_ROOTS(this, o, deep_obj);
     // L145: return Deep(self.n - 1) + (o + 1)
-    Int _add_1 = py::init(deep_obj.make(), this->n - 1)->operator+(o + 1);
+    Int _add_1 = py::init(deep_obj.make(),
+            py::counted_to(this->n - 1, "Deep.__init__(n)"))->operator+(o + 1);
             SNK_DROP(o); SNK_CHECK(145); SNK_GC_WITH(_add_1);
     return _add_1;
 }
 
 // L35: def add(seen: list[str], x: str) -> int:
-SNK_SMALL Int add(list<str> seen, str x)
+SNK_SMALL std::int64_t add(list<str> seen, str x)
 {
     seen.append(x);
     return 1;
@@ -158,7 +159,7 @@ void own(V* v)
         py::print(tmp_4);  SNK_CHECK_GC(64);
     } SNK_END_TRY
     SNK_TRY {
-        w = v;  SNK_KEEP(w);
+        w = v;
         // L67: w -= 2
         V* _sub_2 = w->operator-(2);  SNK_CHECK(67);
         w = _sub_2;  SNK_KEEP(w);
@@ -214,7 +215,7 @@ void own(V* v)
     SNK_TRY {
         // L82: t = (v + 2, add(seen, "a later part"))
         Int _add_3 = v->operator+(2);  SNK_KEEP(_add_3); SNK_CHECK(82);
-        Int add_1 = value_operators_raise::add(seen, "a later part");
+        std::int64_t add_1 = value_operators_raise::add(seen, "a later part");
         std::pair<Int, Int> t = std::pair<Int, Int>{_add_3, add_1};
         py::print(2);  SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
@@ -330,7 +331,7 @@ void frozen(const F& v)
     SNK_TRY {
         // L131: t = (v + 2, add(seen, "a later part"))
         Int _add_3 = v.operator+(2);  SNK_KEEP(_add_3); SNK_CHECK(131);
-        Int add_1 = value_operators_raise::add(seen, "a later part");
+        std::int64_t add_1 = value_operators_raise::add(seen, "a later part");
         std::pair<Int, Int> t = std::pair<Int, Int>{_add_3, add_1};
         py::print(2);  SNK_GC();
     } SNK_EXCEPT(ValueError, e) {

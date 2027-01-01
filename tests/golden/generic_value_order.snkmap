@@ -1,64 +1,64 @@
 snakehead-sourcemap 1
 file generic_value_order.cppm generic_value_order.py
-27 10 class V:
-51 27 class Bad:
-72 42 class P:
-91 46 def less[T: Ordered](x: T, y: T) -> bool:
-96 47 return x < y
-f 92 98 46 less
-101 51 return sorted(xs)
-f 109 115 51 <lambda>
-120 50 def order[T: Ordered](xs: list[T]) -> list[T]:
-125 51 return sorted(xs)
-f 121 128 50 order
-131 55 return min(xs)
-f 139 145 55 <lambda>
-150 54 def least[T: Ordered](xs: list[T]) -> T:
-155 55 return min(xs)
-f 151 157 54 least
-160 58 def holds[T](xs: list[T], x: T) -> bool:
-164 59 return x in xs
-f 161 165 58 holds
+28 10 class V:
+52 27 class Bad:
+73 42 class P:
+92 46 def less[T: Ordered](x: T, y: T) -> bool:
+97 47 return x < y
+f 93 99 46 less
+102 51 return sorted(xs)
+f 110 116 51 <lambda>
+121 50 def order[T: Ordered](xs: list[T]) -> list[T]:
+126 51 return sorted(xs)
+f 122 129 50 order
+132 55 return min(xs)
+f 140 146 55 <lambda>
+151 54 def least[T: Ordered](xs: list[T]) -> T:
+156 55 return min(xs)
+f 152 158 54 least
+161 58 def holds[T](xs: list[T], x: T) -> bool:
+165 59 return x in xs
+f 162 166 58 holds
 file generic_value_order.impl.cpp generic_value_order.py
-21 11 def __init__(self, n: int) -> None:
-23 12 self.n = n
-27 14 def __lt__(self, o: "V") -> bool:
-29 15 return self.n < o.n
-33 17 def __le__(self, o: "V") -> bool:
-35 18 return self.n <= o.n
-39 20 def __gt__(self, o: "V") -> bool:
-41 21 return self.n > o.n
-45 23 def __ge__(self, o: "V") -> bool:
-47 24 return self.n >= o.n
-51 28 def __lt__(self, o: "Bad") -> bool:
-56 29 raise ValueError("no lt")
-f 52 57 28 __lt__
-60 31 def __le__(self, o: "Bad") -> bool:
-65 32 raise ValueError("no le")
-f 61 66 31 __le__
-69 34 def __gt__(self, o: "Bad") -> bool:
-74 35 raise ValueError("no gt")
-f 70 75 34 __gt__
-78 37 def __ge__(self, o: "Bad") -> bool:
-83 38 raise ValueError("no ge")
-f 79 84 37 __ge__
-g 93
-99 62 def main() -> None:
-103 63 a: Callable[[V, V], bool] = less
-104 64 b: Callable[[list[V]], list[V]] = order
-105 65 c: Callable[[list[V]], V] = least
-106 66 p = V(2)
-107 67 q = V(1)
-111 68 print(a(p, q), a(q, p), a(p, p))
-116 69 print([v.n for v in b([V(3), V(1), V(2)])], c([V(3), V(1), V(2)]).n)
-127 70 d: Callable[[Bad, Bad], bool] = less
-128 71 try:
-130 72 print(d(Bad(), Bad()))
-l 129 132
-133 74 print("caught", e)
-l 133 134
-135 75 h: Callable[[list[P], P], bool] = holds
-137 76 print(h([P(1)], P(1)), h([P(1)], P(2)))
-f 100 142 62 main
-145 79 main()
-f 146 150 1 <module>
+22 11 def __init__(self, n: int) -> None:
+24 12 self.n = n
+28 14 def __lt__(self, o: "V") -> bool:
+30 15 return self.n < o.n
+34 17 def __le__(self, o: "V") -> bool:
+36 18 return self.n <= o.n
+40 20 def __gt__(self, o: "V") -> bool:
+42 21 return self.n > o.n
+46 23 def __ge__(self, o: "V") -> bool:
+48 24 return self.n >= o.n
+52 28 def __lt__(self, o: "Bad") -> bool:
+57 29 raise ValueError("no lt")
+f 53 58 28 __lt__
+61 31 def __le__(self, o: "Bad") -> bool:
+66 32 raise ValueError("no le")
+f 62 67 31 __le__
+70 34 def __gt__(self, o: "Bad") -> bool:
+75 35 raise ValueError("no gt")
+f 71 76 34 __gt__
+79 37 def __ge__(self, o: "Bad") -> bool:
+84 38 raise ValueError("no ge")
+f 80 85 37 __ge__
+g 94
+100 62 def main() -> None:
+104 63 a: Callable[[V, V], bool] = less
+105 64 b: Callable[[list[V]], list[V]] = order
+106 65 c: Callable[[list[V]], V] = least
+107 66 p = V(2)
+108 67 q = V(1)
+112 68 print(a(p, q), a(q, p), a(p, p))
+117 69 print([v.n for v in b([V(3), V(1), V(2)])], c([V(3), V(1), V(2)]).n)
+128 70 d: Callable[[Bad, Bad], bool] = less
+129 71 try:
+131 72 print(d(Bad(), Bad()))
+l 130 133
+134 74 print("caught", e)
+l 134 135
+136 75 h: Callable[[list[P], P], bool] = holds
+138 76 print(h([P(1)], P(1)), h([P(1)], P(2)))
+f 101 143 62 main
+146 79 main()
+f 147 151 1 <module>

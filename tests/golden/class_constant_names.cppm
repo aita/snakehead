@@ -44,7 +44,7 @@ struct B : A {
     static constexpr std::int64_t snk_h_value_x = 2;
 
     // L15: def get(self) -> int:
-    SNK_SMALL Int get();
+    SNK_SMALL std::int64_t get();
 
     void trace_fields(py::Tracer& t) const;
 };

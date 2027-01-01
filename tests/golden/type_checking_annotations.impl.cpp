@@ -37,7 +37,7 @@ void Page::init_(::snk::string::Template* title, list<::snk::string::Template*> 
 }
 
 // L27: def shifted(math: int) -> int:
-SNK_SMALL Int shifted(Int math)
+SNK_SMALL std::int64_t shifted(std::int64_t math)
 {
     return math + 1;
 }
@@ -59,13 +59,13 @@ SNK_SMALL void main()
 {
     SNK_DEF("main", 35, void);
 
-    py::stack<Page> page_obj;  SNK_ROOTS(page_obj, (Page*) page, (Int) snk_u);
+    py::stack<Page> page_obj;  SNK_ROOTS(page_obj, (Page*) page);
     Page* page = py::init_fresh(page_obj.make(), nullptr,
             list<::snk::string::Template*>::to_fill());  SNK_KEEP(page); SNK_GC();
     py::print(page->title == none, py::len(page->parts), type_checking_annotations::shown == none);
             SNK_DROP(page); SNK_GC();
     // L38: print(shifted(2), squares())
-    Int snk_u = type_checking_annotations::shifted(2);  SNK_KEEP(snk_u);
+    std::int64_t snk_u = type_checking_annotations::shifted(2);
     list<Int> squares_1 = type_checking_annotations::squares();  SNK_CHECK(38);
     py::print(snk_u, squares_1);  SNK_CHECK_GC(38);
 }

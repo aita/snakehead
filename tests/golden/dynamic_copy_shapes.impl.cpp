@@ -439,7 +439,7 @@ void circles()
     Any tmp_15 = py::dyn::getitem(tmp_14, py::box(Int(0)));
             SNK_DROP(tmp_14); SNK_CHECK(86); SNK_GC_WITH(tmp_15);
     bool tmp_16 = py::dyn::is_same(tmp_15, q);  SNK_CHECK_GC(86);
-    py::print(tmp_16, py::any_is(q, py::box(p)));  SNK_DROP(p, q); SNK_GC();
+    py::print(tmp_16, py::same_object(q, p));  SNK_DROP(p, q); SNK_GC();
 }
 
 // L89: def objects():
@@ -542,11 +542,11 @@ void objects()
     // L97: print(copy.deepcopy(i) is i, copy.deepcopy([i])[0] is i)
     Any deepcopy_5 = ::snk::copy::deepcopy(py::box(i), Any());
             SNK_KEEP(deepcopy_5); SNK_CHECK_GC(97);
-    bool snk_u = py::any_is(deepcopy_5, py::box(i));  SNK_GC();
+    bool snk_u = py::same_object(deepcopy_5, i);
     Any deepcopy_6 = ::snk::copy::deepcopy(py::box(list<Any>{py::box(i)}), Any());
             SNK_KEEP(deepcopy_6); SNK_CHECK_GC(97);
     Any tmp_16 = py::dyn::getitem(deepcopy_6, py::box(Int(0)));  SNK_KEEP(tmp_16); SNK_CHECK_GC(97);
-    bool snk_u_1 = py::any_is(tmp_16, py::box(i));  SNK_GC();
+    bool snk_u_1 = py::same_object(tmp_16, i);
     py::print(snk_u, snk_u_1);  SNK_GC();
     p = py::box(py::init(py::make<Plain>(), py::box(list<Any>{py::box(Int(1))})));
             SNK_KEEP(p); SNK_GC();
@@ -606,9 +606,9 @@ void own_memo()
     list<Any> x{py::box(Int(1)), py::box(list<Any>{py::box(Int(2))})};  SNK_GC_WITH(memo, x);
             SNK_ROOTS(memo, x, (Any) y, (Any) tmp_1, (Any) tmp_2, (Any) item_1, (Any) tmp_3,
                     (Any) tmp_4, (Any) tmp_5, (Any) deepcopy_1, (Int) held111_4, (list<Any>) comp,
-                    (Any) tmp_6, (Any) tmp_7, (py::shadow::ErasedWide) held, (Any) v,
-                    (Any) held111_5, (Any) x_1, (Any) item_2, (Any) tmp_9, (Any) tmp_10,
-                    (Any) held112, (Any) x_2, (Any) item_3, (Any) tmp_11, (Any) held112_2);
+                    (Any) tmp_6, (Any) tmp_7, (py::shadow::ErasedWide) held, (Any) held111_5,
+                    (Any) x_1, (Any) item_2, (Any) tmp_9, (Any) tmp_10, (Any) held112, (Any) x_2,
+                    (Any) item_3, (Any) tmp_11, (Any) held112_2);
     Any y = ::snk::copy::deepcopy(py::box(x), memo);  SNK_KEEP(y); SNK_CHECK_GC(110);
     // L111: print(memo[id(x)] is y, memo[id(x[1])] is y[1], copy.deepcopy(x, memo) is y, len(memo),
     //         [len(v) for v in [memo[id(memo)]]])
@@ -630,7 +630,7 @@ void own_memo()
     Any tmp_7 = py::dyn::getitem(memo, tmp_6);  SNK_KEEP(tmp_7); SNK_CHECK(111);
     {
         auto&& held = list<Any>{tmp_7};  SNK_KEEP(held);
-        for (Any v : held) {  SNK_KEEP(v); SNK_GC_POLL(111);
+        for (Any v : held) {  SNK_GC_WITH(v); SNK_POLL(111);
             Int tmp_8 = py::dyn::len(v);  SNK_CHECK(111);
             comp.append(py::box(tmp_8));  SNK_CHECK(111);
         }

@@ -345,7 +345,7 @@ and func r j = entry r.functions (fun j ->
     { name; floc_; fsig = signature r o; body = []; fdoc = get o "doc" (opt str); fast = definition o name;
       generator = get o "yields" (opt (ty r)); raises = []; fails = false; extern = get o "host" (opt (fun j -> obj j extern));
       noalloc = get o "noalloc" (opt loc); noraise = get o "noraise" (opt loc); unsafe = None; captures = []; captures_self = None;
-      fmod; fcname = get o "cpp_name" (opt str); mono = [] }) (int j)
+      fmod; fcname = get o "cpp_name" (opt str); mono = []; keyed = not_keyed }) (int j)
 
 and var r j = entry r.variables (fun j ->
     let o = peek j in
@@ -681,7 +681,11 @@ let fill_class r (c : cls) o =
   c.selfty <- get o "self_type" (opt cls);
   c.moved <- get o "class_values" (list (fun j -> obj j (fun o -> (get o "name" str, get o "variable" str))));
   c.finals <- get o "final_names" (list str);
-  List.iter (fun n -> Hashtbl.replace instance_attributes (c.cmod, c.cname, n) ()) (get o "object_values" (list str))
+  List.iter (fun n -> Hashtbl.replace instance_attributes (c.cmod, c.cname, n) ()) (get o "object_values" (list str));
+  if get o "only_its_attributes" bool then Semantic.Extras.read_one (c.cmod, c.cname);
+  match get o "enum_members" (list (fun j -> obj j (fun o -> (get o "name" str, get o "member" str)))) with
+  | [] -> ()
+  | members -> Hashtbl.replace Semantic.Dynamic.read_enums (c.cmod, c.cname) members
 
 let fill_field r (f : field) o =
   made_from o [ "name"; "type"; "loc"; "factory_syntax"; "init"; "repr"; "compare"; "hash"; "keyword_only"; "init_var"; "tags_syntax";
@@ -733,6 +737,10 @@ let module_ r j : module_ =
       let mod_name = get o "name" str in
       Option.iter (Hashtbl.replace mod_pynames mod_name) (get o "python_name" (opt str));
       Option.iter (Hashtbl.replace mod_files mod_name) (get o "path" (opt str));
+      let mode = get o "mode" str in
+      (match Syntax.Dialect.of_name mode with
+       | Some d -> Hashtbl.replace Semantic.Types.dialects mod_name d
+       | None -> failwith (Printf.sprintf "no mode %S: one of %s" mode (String.concat ", " (List.map fst Syntax.Dialect.table))));
       if get o "dynamic" bool then Hashtbl.replace Semantic.Types.dynamic_mods mod_name ();
       Option.iter (Hashtbl.replace Semantic.Context.mod_inits mod_name) (get o "init" (opt func));
       let private_names = get o "private_names" (list str) in
@@ -760,7 +768,7 @@ let reset () =
   Hashtbl.reset host_pymods; Hashtbl.reset host_properties; Hashtbl.reset host_setters; Hashtbl.reset host_unchecked; Hashtbl.reset nt_order_used;
   Hashtbl.reset protocol_tvars; Hashtbl.reset pattern_fields; Hashtbl.reset exception_sites; Hashtbl.reset Semantic.Context.mod_inits;
   Hashtbl.reset Semantic.Given.read; Hashtbl.reset Semantic.Given.fixed;
-  Hashtbl.reset Semantic.Types.dynamic_mods; Hashtbl.reset Semantic.Check.flags; Hashtbl.reset Syntax.Ctxmgr.source_names; Hashtbl.reset Syntax.Ctxmgr.passes_on;
+  Hashtbl.reset Semantic.Types.dynamic_mods; Hashtbl.reset Semantic.Types.dialects; Hashtbl.reset Semantic.Check.flags; Hashtbl.reset Syntax.Ctxmgr.source_names; Hashtbl.reset Syntax.Ctxmgr.passes_on;
   Semantic.Ffi.reset (); Hashtbl.reset Semantic.Stdmods.abstract;
   all_classes := []; attr_checks := []; ne_defaults := []; program_reflects := false; Semantic.Type_args.reset ();
   Semantic.Front.closing := []; Semantic.Front.cycle_rejected := None
@@ -775,6 +783,8 @@ let of_string s : string * program =
    | Some (Json.Int v) -> bad "version %d of the HIR's format: this compiler reads version %d" v Format.version
    | _ -> bad "no version of the HIR's format");
   reset ();
+  Semantic.Extras.start_read ();
+  Hashtbl.reset Semantic.Dynamic.read_enums;
   obj j (fun o ->
       made_from o [ "format"; "version" ];
       let table tname =

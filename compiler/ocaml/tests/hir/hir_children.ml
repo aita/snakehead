@@ -20,7 +20,7 @@ let cls =
     host_export = false; cmod = "m"; two_phase = false; init_skipped = false; skips_base_init = false; maybe_unset = []; tparams = []; targs = []; origin = None; cself = false; selfty = None;
     deq = true; dorder = false; dhash = false; drepr = true; dfields = []; classvars = []; moved = []; finals = []; subclasses = []; dinit = None; dnoinit = false;
     ordered = false; hashed = false; ckind = CKPlain; dslots = false; dstr = None; dstr_used = false; dfmt = None;
-    dfmt_used = false }
+    dfmt_used = false; mark = 0 }
 
 let field = { fname = "x"; fty = TInt; fdefault = None; floc = loc; fopts = plain_fopts () }
 let signature = { params = []; ret = TNone }
@@ -31,7 +31,7 @@ let meth =
 
 let func =
   { name = "f"; fsig = signature; body = []; floc_ = loc; fdoc = None; fast = funcdef; generator = None;
-    raises = []; fails = false; extern = None; noalloc = None; noraise = None; unsafe = None; captures = []; captures_self = None; fmod = "m"; fcname = None; mono = [] }
+    raises = []; fails = false; extern = None; noalloc = None; noraise = None; unsafe = None; captures = []; captures_self = None; fmod = "m"; fcname = None; mono = []; keyed = Hir.not_keyed }
 
 let enum =
   { ename = "E"; eloc = loc; members = [ ("A", EInt 1L) ]; edoc = None; ekind = EPlain; emod = "m"; emethods = [];

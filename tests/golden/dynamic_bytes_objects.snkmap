@@ -1,50 +1,50 @@
 snakehead-sourcemap 1
 file dynamic_bytes_objects.cppm dynamic_bytes_objects.py
 30 5 class R:
-54 22 class Ix:
-70 30 class Sh:
-94 52 def imul(x, y):
-99 53 x *= y
-100 54 return x
-f 95 101 52 imul
-103 52 def imul(x, y):
-108 53 x *= y
-109 54 return x
-f 104 110 52 imul
-113 60 t(lambda: x + R())
-121 61 t(lambda: iadd(x, R()))
-129 62 t(lambda: x * R())
-137 63 t(lambda: imul(x, R()))
-145 64 t(lambda: x < R())
-153 65 t(lambda: x * Ix(2))
-161 66 t(lambda: Ix(2) * x)
-169 67 t(lambda: imul(x, Ix(2)))
-177 68 t(lambda: x * Ix(-1))
-185 69 t(lambda: x[Ix(0)])
-193 71 t(lambda: Ix(97) in x)
-201 72 t(lambda: Ix(1000) in x)
-209 73 t(lambda: R() in x)
-217 74 t(lambda: x.fromhex("6162"))
-225 75 t(lambda: dict([b"kv", b"ab"]))
-233 76 t(lambda: dict([bytearray(b"kv")]))
-241 77 t(lambda: dict(["kv"]))
-249 78 t(lambda: dict([b"kvx"]))
-257 79 t(lambda: dict([3]))
-265 80 t(lambda: sum([b"a", b"b"], b""))
-273 81 t(lambda: sum([bytearray(b"a")], bytearray()))
-281 82 t(lambda: sum([b"a", b"b"]))
-289 83 t(lambda: sum(["a"], ""))
-297 85 t(lambda: b.find(b"c", Sh(b, 0)))
-305 87 t(lambda: b.count(b"c", 0, Sh(b, 6)))
-313 89 t(lambda: b.startswith(b"abc", Sh(b, 0)))
-321 91 t(lambda: b.split(b"c", Sh(b, 3)))
-329 93 t(lambda: b.replace(b"c", b"d", Sh(b, 3)))
-337 95 t(lambda: b.center(Sh(b, 10)))
-345 97 t(lambda: b.zfill(Sh(b, 10)))
-353 99 t(lambda: b.expandtabs(Sh(b, 4)))
-361 101 t(lambda: b.hex(":", Sh(b, 2)))
-369 103 t(lambda: b[Sh(b, 0):])
-377 105 t(lambda: b[Sh(b, 0)])
+53 22 class Ix:
+68 30 class Sh:
+91 52 def imul(x, y):
+96 53 x *= y
+97 54 return x
+f 92 98 52 imul
+100 52 def imul(x, y):
+105 53 x *= y
+106 54 return x
+f 101 107 52 imul
+110 60 t(lambda: x + R())
+118 61 t(lambda: iadd(x, R()))
+126 62 t(lambda: x * R())
+134 63 t(lambda: imul(x, R()))
+142 64 t(lambda: x < R())
+150 65 t(lambda: x * Ix(2))
+158 66 t(lambda: Ix(2) * x)
+166 67 t(lambda: imul(x, Ix(2)))
+174 68 t(lambda: x * Ix(-1))
+182 69 t(lambda: x[Ix(0)])
+190 71 t(lambda: Ix(97) in x)
+198 72 t(lambda: Ix(1000) in x)
+206 73 t(lambda: R() in x)
+214 74 t(lambda: x.fromhex("6162"))
+222 75 t(lambda: dict([b"kv", b"ab"]))
+230 76 t(lambda: dict([bytearray(b"kv")]))
+238 77 t(lambda: dict(["kv"]))
+246 78 t(lambda: dict([b"kvx"]))
+254 79 t(lambda: dict([3]))
+262 80 t(lambda: sum([b"a", b"b"], b""))
+270 81 t(lambda: sum([bytearray(b"a")], bytearray()))
+278 82 t(lambda: sum([b"a", b"b"]))
+286 83 t(lambda: sum(["a"], ""))
+294 85 t(lambda: b.find(b"c", Sh(b, 0)))
+302 87 t(lambda: b.count(b"c", 0, Sh(b, 6)))
+310 89 t(lambda: b.startswith(b"abc", Sh(b, 0)))
+318 91 t(lambda: b.split(b"c", Sh(b, 3)))
+326 93 t(lambda: b.replace(b"c", b"d", Sh(b, 3)))
+334 95 t(lambda: b.center(Sh(b, 10)))
+342 97 t(lambda: b.zfill(Sh(b, 10)))
+350 99 t(lambda: b.expandtabs(Sh(b, 4)))
+358 101 t(lambda: b.hex(":", Sh(b, 2)))
+366 103 t(lambda: b[Sh(b, 0):])
+374 105 t(lambda: b[Sh(b, 0)])
 file dynamic_bytes_objects.impl.cpp dynamic_bytes_objects.py
 24 6 def __radd__(self, o):
 26 7 return ("radd", o)
@@ -198,21 +198,21 @@ f 517 525 105 <lambda>
 f 529 705 57 main
 708 108 main()
 f 709 713 1 <module>
-g 915
-916 108 main()
-g 918
-919 108 main()
-g 921
-922 108 main()
-g 924
-925 108 main()
-g 927
-928 108 main()
-g 945
-946 108 main()
-g 949
-950 108 main()
-g 971
-972 108 main()
-g 975
-976 108 main()
+g 913
+914 108 main()
+g 916
+917 108 main()
+g 919
+920 108 main()
+g 922
+923 108 main()
+g 925
+926 108 main()
+g 943
+944 108 main()
+g 947
+948 108 main()
+g 968
+969 108 main()
+g 972
+973 108 main()

@@ -316,9 +316,8 @@ void snk_h_top()
                     (py::stack<Early>) early_obj_2, (py::stack<Child>) child_obj,
                     (py::stack<Child>) child_obj_1, (py::stack<Either<Int>>) either_obj,
                     (py::stack<Either<str>>) either_obj_1, (py::stack<Pair>) pair_obj,
-                    (py::shadow::ErasedWide) held, (str) t_item_1, (str) t_1, (Parsed*) p_2,
-                    (Int) snk_u_1, (Int) snk_u_2, (py::shadow::ErasedWide) held_2,
-                    (std::variant<Int, str, std::monostate>) v_item_1,
+                    (py::shadow::ErasedWide) held, (str) t_1, (Parsed*) p_2, (Int) snk_u_1,
+                    (Int) snk_u_2, (py::shadow::ErasedWide) held_2,
                     (std::variant<Int, str, std::monostate>) v_1, (Kind*) m_3, (Int) snk_u_6,
                     (Int) snk_u_7);
 
@@ -326,7 +325,7 @@ void snk_h_top()
             py::init(tag_obj_1.make(), Optional<str>{py::some, "x"})->label);  SNK_CHECK_GC(141);
     {
         auto&& held = list<str>{"7", "50", "zz"};  SNK_KEEP(held);
-        for (str t_item_1 : held) {  SNK_KEEP(t_item_1); SNK_GC();
+        for (str t_item_1 : held) {  SNK_GC_WITH(t_item_1);
             init_fields_in_branches::t = t_item_1;  SNK_POLL(142);
             init_fields_in_branches::snk_h_set_t = true;
             // L143: p = Parsed(t)
@@ -399,8 +398,7 @@ void snk_h_top()
             std::variant<Int, str, std::monostate>{std::in_place_index<2>}});
     {
         auto&& held_2 = init_fields_in_branches::values;  SNK_KEEP(held_2);
-        for (std::variant<Int, str, std::monostate> v_item_1 : held_2) {
-                    SNK_KEEP(v_item_1); SNK_GC();
+        for (std::variant<Int, str, std::monostate> v_item_1 : held_2) {  SNK_GC_WITH(v_item_1);
             init_fields_in_branches::v = v_item_1;  SNK_POLL(158);
             init_fields_in_branches::snk_h_set_v = true;
             // L159: m = Kind(v)

@@ -156,7 +156,7 @@ void take(Any v, Int n)
                 SNK_KEEP(held22_2); SNK_DROP(islice_1, pairwise_1); SNK_CHECK_GC(22);
         py::print_in_turn(held22, held22_2);  SNK_DROP(held22, held22_2); SNK_CHECK_GC(22);
     } SNK_EXCEPT(TypeError, e) {
-        py::print("TypeError", py::text_of_exception(e));  SNK_CHECK_GC(24);
+        py::print("TypeError", py::own_text_of_exception(e));  SNK_CHECK_GC(24);
     } SNK_END_TRY
 }
 
@@ -171,7 +171,7 @@ void changed()
     Any xs = py::dyn::unbound();
     xs = py::box(list<Any>{py::box(Int(1)), py::box(Int(2))});  SNK_GC_WITH(xs);
             SNK_ROOTS(xs, (Int) tmp_1, (list<Any>) out_, (Any) x, (py::dyn::Loop) loop_1,
-                    (Int) tmp_2, (Any) tmp_3);
+                    (Any) tmp_3);
     // L33: xs = xs if len(xs) else None
     Int tmp_1 = py::dyn::len(xs);  SNK_KEEP(tmp_1); SNK_CHECK(33);
     xs = tmp_1 != 0 ? xs : Any();  SNK_KEEP(xs); SNK_GC();
@@ -188,7 +188,7 @@ void changed()
         out_.append(x);  SNK_CHECK(36);
         // L37: if len(xs) < 5:
         //          xs.append(x * 10)
-        Int tmp_2 = py::dyn::len(xs);  SNK_KEEP(tmp_2); SNK_CHECK(37);
+        Int tmp_2 = py::dyn::len(xs);  SNK_CHECK(37);
         if (tmp_2 < 5) {
             // L38: xs.append(x * 10)
             Any tmp_3 = py::dyn::method_there(site_append_1, xs);  SNK_KEEP(tmp_3); SNK_CHECK(38);
@@ -213,7 +213,8 @@ void raising(Any g)
     SNK_DEF("raising", 50, void);
 
     const py::call_level level_;
-            SNK_ROOTS(g, (Any) x, (::snk::_dyn_itertools::takewhile*) takewhile_1);
+            SNK_ROOTS(g, (Any) x, (Any) tmp_1, (::snk::_dyn_itertools::takewhile*) takewhile_1,
+                    (py::dyn::Loop) loop_1);
     SNK_TRY {
         Any x;  SNK_KEEP(x);
         // L52: for x in itertools.takewhile(lambda x: True, g):
@@ -224,19 +225,18 @@ void raising(Any g)
                 static constexpr py::dyn::FuncInfo info{"raising.<locals>.<lambda>", ps, 1};
                 return &info; }(),
                 [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
-                });  SNK_CHECK(52); SNK_GC_WITH(tmp_1);
+                });  SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
         ::snk::_dyn_itertools::takewhile* takewhile_1 =
-                py::make<::snk::_dyn_itertools::takewhile>(tmp_1, g);  SNK_KEEP(takewhile_1);
-        SNK_TRY {
-            while (takewhile_1->snk_h_next(x)) {  SNK_KEEP(x); SNK_GC_POLL(52);
-                py::print(x);  SNK_CHECK(53);
-            }
-                    SNK_CHECK(52);
-        } SNK_FINALLY {
-            py::close_generator(takewhile_1);  SNK_GC();
-        } SNK_END_TRY
+                py::init_rooted(py::make<::snk::_dyn_itertools::takewhile>(), tmp_1, g);
+                SNK_KEEP(takewhile_1); SNK_DROP(tmp_1); SNK_CHECK(52);
+        py::dyn::Loop loop_1 = py::dyn::loop(py::box(takewhile_1));
+                SNK_KEEP(loop_1); SNK_DROP(takewhile_1); SNK_CHECK_GC(52);
+        while (loop_1.next(x)) {  SNK_KEEP(x); SNK_GC_POLL(52);
+            py::print(x);  SNK_CHECK(53);
+        }
+                SNK_DROP(loop_1, x); SNK_CHECK_GC(52);
     } SNK_EXCEPT(ValueError, e) {
-        py::print("ValueError", py::text_of_exception(e));  SNK_CHECK_GC(55);
+        py::print("ValueError", py::own_text_of_exception(e));  SNK_CHECK_GC(55);
     } SNK_END_TRY
 }
 
@@ -247,7 +247,7 @@ void snk_h_top()
 
     const py::call_level level_;
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-                    (py::shadow::ErasedWide) held, (Any) v_item_1);
+                    (py::shadow::ErasedWide) held);
     ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK(2);
 
     // L27: for v in [[1, 2, 3], (4, 5), "abc", {"a": 1, "b": 2}, range(4), Bag([7, 8]), Row(), 5,
@@ -268,7 +268,7 @@ void snk_h_top()
                 py::box(py::init(py::make<Bag>(), list<Int>{7, 8})), py::box(py::make<Row>()),
                 py::box(Int(5)), Any(), py::box(1.5)};  SNK_KEEP(held); SNK_GC();
 
-        for (Any v_item_1 : held) {  SNK_KEEP(v_item_1); SNK_GC();
+        for (Any v_item_1 : held) {  SNK_GC_WITH(v_item_1);
             dynamic_itertools_given::v = v_item_1;  SNK_POLL(27);
 
 
@@ -321,17 +321,16 @@ void snk_h_start()
 void Bag::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->xs);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Bag, "Bag", "__main__");
 
-void Row::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Row::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Row, "Row", "__main__");
+const py::GcType Row::gc_type{sizeof(Row), nullptr, nullptr, false, 0, &Row::descriptor};
+const py::Descriptor Row::descriptor{"Row", nullptr, &Row::gc_type, "__main__",
+        py::type_id("__main__", "Row"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Row>};
 
 void bad::trace_fields(py::Tracer& t) const
 {
@@ -366,8 +365,7 @@ static const py::dyn::Method snk_dyn_Bag_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Bag_init_[] = {{"xs", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Bag_{&Bag::descriptor, snk_dyn_Bag_fields_, 1,
-        snk_dyn_Bag_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Bag*>(o)->dyn_attrs_; }, snk_dyn_Bag_init_, 1,
+        snk_dyn_Bag_methods_, 2, nullptr, 0, nullptr, snk_dyn_Bag_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::given<py::dyn::Given::Keep>(a[0],
         [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
@@ -383,7 +381,7 @@ static const py::dyn::Method snk_dyn_Row_methods_[] = {
          return static_cast<Row*>(o)->snk_u_ZuZugetitem_Zu(a[0]); }},
 };
 static const py::dyn::ClassTable snk_dyn_Row_{&Row::descriptor, nullptr, 0, snk_dyn_Row_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Row*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Row>())); }, "Row", 0, nullptr, 0,
         &py::dyn::clone_object<Row>};

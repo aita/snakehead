@@ -7,31 +7,31 @@ file dynamic_lists_of_tuples_held.impl.cpp dynamic_lists_of_tuples_held.py
 34 8 return 0
 36 9 return table
 41 12 def add(xs, t):
-47 13 xs.append(t)
-49 14 return xs
-f 43 50 12 add
-53 17 def total(xs):
-57 18 n = 0
-59 19 for name, size, raw in xs:
-61 20 n += size + len(name) + len(raw)
-63 21 return n
-f 54 64 17 total
-66 28 print(table, len(r), r == table, r is table)
-f 67 74 28 <lambda>
-77 24 table = [("a", 1, b"x"), ("bc", 2, b"")]
-92 25 r = rows(1)
-103 26 print(r, total(table))
-108 27 r.append(("d", 4, b"zz"))
-127 28 print(table, len(r), r == table, r is table)
-137 29 add(table, ("e", 5, b""))
-140 30 print(r[-1], r[0][0], r[1:3], total(table))
-154 31 for t in r:
-160 32 print(t[0], t[1] + 1)
-170 31 for t in r:
-172 33 r[0] = ("q", 9, b"")
-179 34 r.sort()
-183 35 print(table, ("q", 9, b"") in r, r.index(("bc", 2, b"")))
-208 36 r.pop()
-222 37 print(len(table), rows(0))
-f 78 225 1 <module>
-229 24 table = [("a", 1, b"x"), ("bc", 2, b"")]
+46 13 xs.append(t)
+48 14 return xs
+f 43 49 12 add
+52 17 def total(xs):
+56 18 n = 0
+58 19 for name, size, raw in xs:
+60 20 n += size + len(name) + len(raw)
+62 21 return n
+f 53 63 17 total
+65 28 print(table, len(r), r == table, r is table)
+f 66 73 28 <lambda>
+76 24 table = [("a", 1, b"x"), ("bc", 2, b"")]
+91 25 r = rows(1)
+102 26 print(r, total(table))
+107 27 r.append(("d", 4, b"zz"))
+126 28 print(table, len(r), r == table, r is table)
+136 29 add(table, ("e", 5, b""))
+139 30 print(r[-1], r[0][0], r[1:3], total(table))
+153 31 for t in r:
+159 32 print(t[0], t[1] + 1)
+169 31 for t in r:
+171 33 r[0] = ("q", 9, b"")
+178 34 r.sort()
+182 35 print(table, ("q", 9, b"") in r, r.index(("bc", 2, b"")))
+207 36 r.pop()
+221 37 print(len(table), rows(0))
+f 77 224 1 <module>
+228 24 table = [("a", 1, b"x"), ("bc", 2, b"")]

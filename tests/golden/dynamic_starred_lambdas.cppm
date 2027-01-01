@@ -38,12 +38,11 @@ struct _snk_lambda_22_29_closure_3 {
 struct C : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L22: def m(self, *a):
     Any m(tuple_of<Any> _dyn_a);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 inline Any f{};

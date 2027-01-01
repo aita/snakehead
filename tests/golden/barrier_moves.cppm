@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -39,13 +40,13 @@ struct Node : Object {
 };
 
 // L16: def chain(n: int) -> list[Node]:
-list<Node*> chain(Int n);
+list<Node*> chain(std::int64_t n);
 
 // L20: def move_fields(nodes: list[Node], rounds: int) -> int:
-Int move_fields(list<Node*> nodes, Int rounds);
+Int move_fields(list<Node*> nodes, std::int64_t rounds);
 
 // L61: def move_items(rounds: int) -> int:
-Int move_items(Int rounds);
+Int move_items(std::int64_t rounds);
 
 // L97: def swap(node: Node) -> None:
 struct swap_closure_0 {
@@ -56,7 +57,7 @@ struct swap_closure_0 {
 };
 
 // L94: def move_from_closure(rounds: int) -> int:
-Int move_from_closure(Int rounds);
+Int move_from_closure(std::int64_t rounds);
 
 // barrier_moves.py's top, which the initialisation runs.
 void snk_h_top();

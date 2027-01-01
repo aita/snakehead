@@ -1,30 +1,30 @@
 snakehead-sourcemap 1
 file generic_optional_generators.cppm generic_optional_generators.py
-29 4 class Ref:
-41 9 class Box[T]:
-69 18 def latest[T](xs: list[T]) -> Iterator[T | None]:
-112 20 last = None
-113 21 for x in xs:
-119 22 yield last
-123 23 last = x
-127 24 yield last
-c 103 139 18 latest
-182 13 def walk(self) -> Iterator[T | None]:
-224 14 for x in self.items:
-230 15 yield x
-c 215 239 13 Box_walk
-280 10 def __init__(self) -> None:
-284 11 self.items: list[T | None] = []
-f 281 285 10 __init__
-288 13 def walk(self) -> Iterator[T | None]:
-f 289 293 13 walk
+30 4 class Ref:
+42 9 class Box[T]:
+70 18 def latest[T](xs: list[T]) -> Iterator[T | None]:
+113 20 last = None
+114 21 for x in xs:
+120 22 yield last
+124 23 last = x
+128 24 yield last
+c 104 140 18 latest
+183 13 def walk(self) -> Iterator[T | None]:
+225 14 for x in self.items:
+231 15 yield x
+c 216 240 13 Box_walk
+281 10 def __init__(self) -> None:
+285 11 self.items: list[T | None] = []
+f 282 286 10 __init__
+289 13 def walk(self) -> Iterator[T | None]:
+f 290 294 13 walk
 file generic_optional_generators.impl.cpp generic_optional_generators.py
-21 5 def __init__(self, n: int) -> None:
-23 6 self.n = n
-27 27 b: Box[Ref] = Box()
-37 28 b.items.append(Ref(1))
-38 29 b.items.append(None)
-40 30 print([0 if x is None else x.n for x in b.walk()])
-51 31 print([0 if x is None else x.n for x in latest([Ref(4), Ref(5)])])
-f 28 62 1 <module>
-66 27 b: Box[Ref] = Box()
+22 5 def __init__(self, n: int) -> None:
+24 6 self.n = n
+28 27 b: Box[Ref] = Box()
+38 28 b.items.append(Ref(1))
+39 29 b.items.append(None)
+41 30 print([0 if x is None else x.n for x in b.walk()])
+52 31 print([0 if x is None else x.n for x in latest([Ref(4), Ref(5)])])
+f 29 63 1 <module>
+67 27 b: Box[Ref] = Box()

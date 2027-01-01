@@ -185,19 +185,19 @@ void snk_h_top()
                     (py::stack<::snk::collections::deque<str>>) deque_obj_3,
                     (py::stack<::snk::collections::deque<str>>) deque_obj_4,
                     (py::stack<::snk::collections::deque<str>>) deque_obj_5,
-                    (py::shadow::ErasedWide) held, (str) w_item_1,
-                    (::snk::collections::deque<str>*) print_arg0, (Int) print_arg1,
-                    (::snk::collections::deque<Node*>*) self_1, (Node*) print_arg0_2,
-                    (str) print_arg1_2, (::snk::collections::deque<Optional<Int>>*) print_arg0_3,
-                    (Int) print_arg2, (Optional<Int>) print_arg3, (Optional<Int>) print_arg4,
-                    (str) print_text0, (::snk::collections::deque<double>*) print_arg0_4,
+                    (py::shadow::ErasedWide) held, (::snk::collections::deque<str>*) print_arg0,
+                    (Int) print_arg1, (::snk::collections::deque<Node*>*) self_1,
+                    (Node*) print_arg0_2, (str) print_arg1_2,
+                    (::snk::collections::deque<Optional<Int>>*) print_arg0_3, (Int) print_arg2,
+                    (Optional<Int>) print_arg3, (Optional<Int>) print_arg4, (str) print_text0,
+                    (::snk::collections::deque<double>*) print_arg0_4,
                     (
                     ::snk::collections::OrderedDict<str,
                     ::snk::collections::Counter<str>*>*) print_arg0_5,
                     (::snk::collections::Counter<str>*) _getitem_2, (Int) print_arg1_5,
-                    (py::shadow::ErasedWide) held_2, (str) w_item_2,
-                    (::snk::collections::deque<str>*) self_2, (Int) _len_1, (str) _getitem_4,
-                    (Iterator<str>*) _iter_1, (list<str>) comp, (Iterator<str>*) _reversed_1);
+                    (py::shadow::ErasedWide) held_2, (::snk::collections::deque<str>*) self_2,
+                    (str) _getitem_4, (Iterator<str>*) _iter_1, (list<str>) comp,
+                    (Iterator<str>*) _reversed_1);
     // L42: HISTORY: deque[str] = deque(maxlen=3)
 
     ::snk::collections::deque<str>* deque_1 =
@@ -209,7 +209,7 @@ void snk_h_top()
     {
         auto&& held = str("one two three four").split();  SNK_KEEP(held); SNK_GC();
 
-        for (str w_item_1 : held) {  SNK_KEEP(w_item_1); SNK_GC();
+        for (str w_item_1 : held) {  SNK_GC_WITH(w_item_1);
             std_collections::w = w_item_1;  SNK_POLL(49);
 
 
@@ -356,7 +356,7 @@ void snk_h_top()
             ::snk::collections::deque<str>*>*>(defaultdict_1);  SNK_CHECK(66);
     {
         auto&& held_2 = list<str>{"ab", "ac", "ad", "bb"};  SNK_KEEP(held_2);
-        for (str w_item_2 : held_2) {  SNK_KEEP(w_item_2); SNK_GC();
+        for (str w_item_2 : held_2) {  SNK_GC_WITH(w_item_2);
             std_collections::w = w_item_2;  SNK_POLL(67);
             std_collections::snk_h_set_w = true;
             // L68: idx[w[0]].append(w)
@@ -377,7 +377,7 @@ void snk_h_top()
     // L70: if HISTORY:
     //          a, b = HISTORY[0], HISTORY[-1]
     //          print(a, b)
-    Int _len_1 = std_collections::HISTORY->snk_u_ZuZulen_Zu();  SNK_KEEP(_len_1); SNK_CHECK(70);
+    Int _len_1 = std_collections::HISTORY->snk_u_ZuZulen_Zu();  SNK_CHECK(70);
     if (_len_1 != 0) {
         // L71: a, b = HISTORY[0], HISTORY[-1]
         str _getitem_4 = std_collections::HISTORY->snk_u_ZuZugetitem_Zu(0);

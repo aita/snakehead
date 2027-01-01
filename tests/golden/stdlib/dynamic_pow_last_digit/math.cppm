@@ -33,6 +33,7 @@
 // 64-bit ints (factorial, comb and perm by plain products).
 module;
 
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module math;
@@ -44,6 +45,9 @@ namespace snk::math {
 namespace py = snakehead;
 using py::Int;
 
+double _log_int(Int x, Int which);
+Int _bit_length(Int n);
+
 }  // namespace snk::math
 
 export namespace snk::math {
@@ -51,6 +55,61 @@ export namespace snk::math {
 inline double inf{};
 inline double nan{};
 inline Int COMB_SMALL_{};
+
+constexpr double e = 2.718281828459045;
+
+// L66: def exp(x: float, /) -> float:
+// Return e raised to the power of x.
+inline SNK_SMALL double exp(double x)
+{
+    SNK_LIB_FRAME(double);
+
+    // L66: def exp(x: float, /) -> float:
+    //          """Return e raised to the power of x."""
+    //          ...
+    double tmp_1 = py::math::exp(x);  SNK_CHECK(66);
+    return tmp_1;
+}
+
+}  // namespace snk::math
+
+namespace snk::math {
+
+// L87: def _log(x: float, /) -> float:
+SNK_SMALL double _log(double x);
+
+// L90: def _ln(x: int | float) -> float:
+// The natural logarithm of x; an int not above zero is CPython's domain error, whose message
+// (for an int) does not name the value, where a float's does.
+SNK_SMALL double _ln(std::variant<double, Int> x);
+
+// L99: def _log2(x: float, /) -> float:
+SNK_SMALL double _log2(double x);
+
+// L103: def _log10(x: float, /) -> float:
+SNK_SMALL double _log10(double x);
+
+// L106: def _log_by(x: float, which: int) -> float:
+// The natural logarithm of x (which 0), its base 2 (1) or base 10 one (2).
+SNK_SMALL double _log_by(double x, Int which);
+
+// L111: def _log_int(x: int, which: int) -> float:
+// The logarithm of an int of any size (mathmodule.c's loghelper): of one no float holds, that
+// of its 64 leading bits, as m * 2**e with m from 0.5 to 1, and e times that of 2.
+double _log_int(Int x, Int which);
+
+}  // namespace snk::math
+
+export namespace snk::math {
+
+// L138: def log(x: int | float, base: int | float | None = None, /) -> float:
+// log(x, [base=math.e])
+// Return the logarithm of x to the given base.
+//
+// If the base is not specified, returns the natural logarithm (base e) of x.
+double log(std::variant<double, Int> x,
+        std::variant<double, Int, std::monostate> base =
+        std::variant<double, Int, std::monostate>{std::in_place_index<2>});
 
 // L181: def pow(x: float, y: float, /) -> float:
 // Return x**y (x to the power of y).
@@ -64,6 +123,104 @@ inline SNK_SMALL double pow(double x, double y)
     double tmp_1 = py::math::pow(x, y);  SNK_CHECK(181);
     return tmp_1;
 }
+
+// L190: def sin(x: float, /) -> float:
+// Return the sine of x (measured in radians).
+inline SNK_SMALL double sin(double x)
+{
+    SNK_LIB_FRAME(double);
+
+    // L190: def sin(x: float, /) -> float:
+    //           """Return the sine of x (measured in radians)."""
+    //           ...
+    double tmp_1 = py::math::sin(x);  SNK_CHECK(190);
+    return tmp_1;
+}
+
+// L196: def cos(x: float, /) -> float:
+// Return the cosine of x (measured in radians).
+inline SNK_SMALL double cos(double x)
+{
+    SNK_LIB_FRAME(double);
+
+    // L196: def cos(x: float, /) -> float:
+    //           """Return the cosine of x (measured in radians)."""
+    //           ...
+    double tmp_1 = py::math::cos(x);  SNK_CHECK(196);
+    return tmp_1;
+}
+
+// L235: def atan2(y: float, x: float, /) -> float:
+// Return the arc tangent (measured in radians) of y/x.
+//
+// Unlike atan(y/x), the signs of both x and y are considered.
+inline SNK_SMALL double atan2(double y, double x)
+{
+    return py::math::atan2(y, x);
+}
+
+}  // namespace snk::math
+
+namespace snk::math {
+
+// L380: def _floor(x: float, /) -> int:
+SNK_SMALL Int _floor(double x);
+
+}  // namespace snk::math
+
+export namespace snk::math {
+
+// L399: def floor(x: int | float, /) -> int:
+// Return the floor of x as an Integral.
+//
+// This is the largest integer <= x.
+inline SNK_SMALL Int floor(std::variant<double, Int> x)
+{
+    SNK_LIB_FRAME(Int);
+
+    if (x.index() == 1) {
+        return *std::get_if<1>(&x);
+    }
+    // L406: return _floor(x)
+    Int tmp_1 = py::math::floor(*std::get_if<0>(&x));  SNK_CHECK(406);
+    return tmp_1;
+}
+
+// L444: def copysign(x: float, y: float, /) -> float:
+// Return a float with the magnitude (absolute value) of x but the sign of y.
+//
+// On platforms that support signed zeros, copysign(1.0, -0.0)
+// returns -1.0.
+inline SNK_SMALL double copysign(double x, double y)
+{
+    return py::math::copysign(x, y);
+}
+
+// L558: def isinf(x: float, /) -> bool:
+// Return True if x is a positive or negative infinity, and False otherwise.
+inline SNK_SMALL bool isinf(double x)
+{
+    return py::math::isinf(x);
+}
+
+// L564: def isfinite(x: float, /) -> bool:
+// Return True if x is neither an infinity nor a NaN, and False otherwise.
+inline SNK_SMALL bool isfinite(double x)
+{
+    return py::math::isfinite(x);
+}
+
+}  // namespace snk::math
+
+namespace snk::math {
+
+// L727: def _bit_length(n: int) -> int:
+// n.bit_length() of an n >= 0.
+SNK_SMALL Int _bit_length(Int n);
+
+}  // namespace snk::math
+
+export namespace snk::math {
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

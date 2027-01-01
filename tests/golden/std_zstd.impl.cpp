@@ -300,13 +300,12 @@ void main()
                     (Int) print_arg4_2, (::snk::_zstd::FrameInfo*) print_arg5_2, (list<str>) steps,
                     (bytes) decompress_4, (bytes) decompress_5, (bytes) decompress_7,
                     (bytes) value_2, (str) tried_1, (str) tried_2, (str) tried_3, (str) tried_4,
-                    (py::shadow::ErasedWide) held_3, (Int) at_item_1, (bytes) tmp_3, (bytes) tmp_4,
-                    (bytes) tmp_5, (py::shadow::ErasedWide) held_4, (dict<Int, Int>) given,
-                    (py::shadow::ErasedWide) held_5, (::snk::_zstd::CompressionParameter) p,
-                    (str) snk_u_3, (Int) snk_u_4, (Int) snk_u_5, (list<str>) comp_3,
-                    (py::shadow::ErasedWide) held_6, (::snk::_zstd::Strategy) s,
-                    (dict<Int, Int>) small, (bytes) big, (Any) wrong, (bytes) decompress_9,
-                    (bytes) compress_2, (bytes) flush_5,
+                    (py::shadow::ErasedWide) held_3, (bytes) tmp_3, (bytes) tmp_4, (bytes) tmp_5,
+                    (py::shadow::ErasedWide) held_4, (py::shadow::ErasedWide) held_5,
+                    (::snk::_zstd::CompressionParameter) p, (str) snk_u_3, (Int) snk_u_4,
+                    (Int) snk_u_5, (list<str>) comp_3, (py::shadow::ErasedWide) held_6,
+                    (::snk::_zstd::Strategy) s, (dict<Int, Int>) small, (bytes) big, (Any) wrong,
+                    (bytes) decompress_9, (bytes) compress_2, (bytes) flush_5,
                     (::snk::_zstd::FrameInfo*) get_frame_info_1, (str) print_arg1_3);
     ::snk::random::Random* rng = py::init_rooted(random_obj.make(), Optional<Int>{py::some, 13});
             SNK_CHECK_GC(76);
@@ -467,7 +466,7 @@ void main()
             SNK_DROP(tried_1, tried_2, tried_3, tried_4); SNK_CHECK_GC(108);
     {
         auto&& held_3 = list<Int>{0, 3};  SNK_KEEP(held_3);
-        for (Int at_item_1 : held_3) {  SNK_KEEP(at_item_1); SNK_GC();
+        for (Int at_item_1 : held_3) {  SNK_GC_WITH(at_item_1);
             at = at_item_1;  SNK_KEEP(at); SNK_POLL(109);
             // L110: print(at, tried(packed[:at] + bytes([packed[at] ^ 64]) + packed[at + 1:]))
             bytes tmp_3 = packed.slice(0, at);  SNK_KEEP(tmp_3);
@@ -498,7 +497,7 @@ void main()
                 dict<Int, Int>{{std::int64_t{1099511627776}, 1}},
                 dict<Int, Int>{{160, 1}, {164, 4}}};  SNK_KEEP(held_4);
 
-        for (dict<Int, Int> given : held_4) {  SNK_KEEP(given); SNK_GC_POLL(114);
+        for (dict<Int, Int> given : held_4) {  SNK_GC_WITH(given); SNK_POLL(114);
 
             std_zstd::options(given);  SNK_CHECK(115);
         }

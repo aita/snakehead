@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file dyn_eq_object.cppm dyn_eq_object.py
 26 5 class Named:
-49 20 class Louder(Named):
-65 29 class Declines:
+48 20 class Louder(Named):
+64 29 class Declines:
 file dyn_eq_object.impl.cpp dyn_eq_object.py
 24 6 def __init__(self, name):
 26 7 self.name = name
@@ -42,15 +42,15 @@ f 128 156 36 ask
 237 48 ask(d, ["yes", "no", 1, None, d])
 f 160 244 1 <module>
 248 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
+g 317
+318 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
 g 321
 322 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
-g 325
-326 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
-g 328
-329 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
-g 344
-345 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
-g 347
-348 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
-g 362
-363 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
+g 324
+325 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
+g 339
+340 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
+g 342
+343 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
+g 357
+358 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]

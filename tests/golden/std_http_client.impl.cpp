@@ -140,8 +140,8 @@ void snk_h_top()
                     (Any) held38_2, (bytes) held38_3, (bytes) held38_4, (bytes) held38_5,
                     (bytes) held38_6, (Any) body_1, (Int) held41, (str) held41_2, (Any) held41_3,
                     (bytes) held41_4, (Any) held41_5, (Any) held41_6, (str) held41_7,
-                    (py::shadow::ErasedWide) held, (str) bad_value,
-                    (::snk::http::client::HTTPConnection*) self_1, (str) print_arg0);
+                    (py::shadow::ErasedWide) held, (::snk::http::client::HTTPConnection*) self_1,
+                    (str) print_arg0);
     ::snk::threading::snk_h_init();
     ::snk::socket::snk_h_init();  SNK_CHECK(2);
     ::snk::http::snk_h_init();
@@ -280,7 +280,8 @@ void snk_h_top()
     py::load_global(std_http_client::srv)->close();  SNK_CHECK(45);
     {
         auto held = list<str>{"a b", "x\r\ny"};  SNK_KEEP(held);
-        for (str bad_value : held) {  SNK_KEEP(bad_value); SNK_GC_POLL(46);
+        for (str bad_value : held) {  SNK_GC_WITH(bad_value);
+            SNK_REQUIRE(SNK_POLLED_WITH(bad_value), 46);
             py::store_global(std_http_client::bad, py::stored_global<str>(bad_value));
             py::store_global(std_http_client::snk_h_set_bad, true);
             SNK_TRY {

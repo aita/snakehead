@@ -132,49 +132,48 @@ f 405 412 102 __lt__
 f 416 422 102 __gt__
 f 426 433 102 __ge__
 436 109 def __eq__(self, other: object) -> bool:
-441 110 return self is other
-f 437 443 109 __eq__
-446 112 def __lt__(self, other: "Raises") -> bool:
-451 113 raise ValueError("no order")
-f 447 452 112 __lt__
-455 107 @total_ordering
-f 456 467 107 __le__
-f 471 482 107 __gt__
-f 486 492 107 __ge__
-494 144 max(vs),
-f 495 508 144 <lambda>
-510 145 sorted(vs),
-f 511 524 145 <lambda>
-526 149 print(largest([ByLe(4), ByLe(7)]).n, reduce(lambda a, b: a if a >= b else b, vs))
-f 527 540 149 <lambda>
-543 4 import functools
-634 124 for i, j in [(1, 2), (2, 2), (3, 2)]:
-651 125 print(ByLt(i) < ByLt(j), ByLt(i) <= ByLt(j), ByLt(i) > ByLt(j), ByLt(i) >= ByLt(j))
-677 126 print(ByLe(i) < ByLe(j), ByLe(i) <= ByLe(j), ByLe(i) > ByLe(j), ByLe(i) >= ByLe(j))
-704 127 print(ByGt(i) < ByGt(j), ByGt(i) <= ByGt(j), ByGt(i) > ByGt(j), ByGt(i) >= ByGt(j))
-731 128 print(ByGe(i) < ByGe(j), ByGe(i) <= ByGe(j), ByGe(i) > ByGe(j), ByGe(i) >= ByGe(j))
-762 130 Whole(i) < Whole(j),
-768 131 Whole(i) <= Whole(j),
-774 132 Whole(i) > Whole(j),
-780 133 Whole(i) >= Whole(j),
-786 129 print(
-793 136 Inherits(i) < Inherits(j),
-799 137 Inherits(i) <= Inherits(j),
-805 138 Inherits(i) > Inherits(j),
-811 139 Inherits(i) >= Inherits(j),
-817 135 print(
-820 141 vs = [Version(1, 2), Version(1, 10), Pre(1, 10), Version(0, 9)]
-831 143 largest(vs),
-833 144 max(vs),
-835 145 sorted(vs),
-837 146 Pre(1, 1) >= Version(1, 1),
-843 147 Version(1, 1) >= Pre(1, 1),
-857 142 print(
-860 149 print(largest([ByLe(4), ByLe(7)]).n, reduce(lambda a, b: a if a >= b else b, vs))
-888 150 try:
-891 151 print(Raises() >= Raises())
-l 889 896
-898 153 print(e)
-l 897 900
-f 544 901 1 <module>
-905 4 import functools
+438 110 return self is other
+442 112 def __lt__(self, other: "Raises") -> bool:
+447 113 raise ValueError("no order")
+f 443 448 112 __lt__
+451 107 @total_ordering
+f 452 458 107 __le__
+f 462 468 107 __gt__
+f 472 478 107 __ge__
+480 144 max(vs),
+f 481 494 144 <lambda>
+496 145 sorted(vs),
+f 497 510 145 <lambda>
+512 149 print(largest([ByLe(4), ByLe(7)]).n, reduce(lambda a, b: a if a >= b else b, vs))
+f 513 526 149 <lambda>
+529 4 import functools
+619 124 for i, j in [(1, 2), (2, 2), (3, 2)]:
+636 125 print(ByLt(i) < ByLt(j), ByLt(i) <= ByLt(j), ByLt(i) > ByLt(j), ByLt(i) >= ByLt(j))
+662 126 print(ByLe(i) < ByLe(j), ByLe(i) <= ByLe(j), ByLe(i) > ByLe(j), ByLe(i) >= ByLe(j))
+689 127 print(ByGt(i) < ByGt(j), ByGt(i) <= ByGt(j), ByGt(i) > ByGt(j), ByGt(i) >= ByGt(j))
+716 128 print(ByGe(i) < ByGe(j), ByGe(i) <= ByGe(j), ByGe(i) > ByGe(j), ByGe(i) >= ByGe(j))
+747 130 Whole(i) < Whole(j),
+753 131 Whole(i) <= Whole(j),
+759 132 Whole(i) > Whole(j),
+765 133 Whole(i) >= Whole(j),
+771 129 print(
+778 136 Inherits(i) < Inherits(j),
+784 137 Inherits(i) <= Inherits(j),
+790 138 Inherits(i) > Inherits(j),
+796 139 Inherits(i) >= Inherits(j),
+802 135 print(
+805 141 vs = [Version(1, 2), Version(1, 10), Pre(1, 10), Version(0, 9)]
+816 143 largest(vs),
+818 144 max(vs),
+820 145 sorted(vs),
+822 146 Pre(1, 1) >= Version(1, 1),
+828 147 Version(1, 1) >= Pre(1, 1),
+842 142 print(
+845 149 print(largest([ByLe(4), ByLe(7)]).n, reduce(lambda a, b: a if a >= b else b, vs))
+873 150 try:
+876 151 print(Raises() >= Raises())
+l 874 881
+883 153 print(e)
+l 882 885
+f 530 886 1 <module>
+890 4 import functools

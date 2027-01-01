@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -154,9 +155,9 @@ Iterator<Int>* Holds::items()
 namespace snk::generator_kept_by {
 
 // L8: @cache def cached(n: int) -> Iterator[int]:
-SNK_SMALL Iterator<Int>* _decorated_cached(Int n)
+SNK_SMALL Iterator<Int>* _decorated_cached(std::int64_t n)
 {
-    SNK_DEF("cached", 8, Iterator<Int>*);  SNK_ROOTS(n);
+    SNK_DEF("cached", 8, Iterator<Int>*);
 
     return py::iter_list(list<Int>{n, n + 1, n + 2});
 }
@@ -166,7 +167,7 @@ SNK_SMALL Iterator<Int>* _decorated_cached(Int n)
 namespace snk::generator_kept_by {
 
 // L8: e def cached(n: int) -> Iterator[int]:
-Iterator<Int>* snk_h_cached_cached(Int how, Int n)
+Iterator<Int>* snk_h_cached_cached(std::int64_t how, std::int64_t n)
 {
     SNK_LIB_FRAME(Iterator<Int>*);
 
@@ -196,7 +197,7 @@ Iterator<Int>* snk_h_cached_cached(Int how, Int n)
 }
 
 // L8: def cached(n: int) -> Iterator[int]:
-Iterator<Int>* snk_h_value_cached(Int n)
+Iterator<Int>* snk_h_value_cached(std::int64_t n)
 {
     SNK_LIB_FRAME(Iterator<Int>*);
 
@@ -206,7 +207,7 @@ Iterator<Int>* snk_h_value_cached(Int n)
 }
 
 // L8: def cached(n: int) -> Iterator[int]:
-SNK_SMALL Iterator<Int>* cached(Int n)
+SNK_SMALL Iterator<Int>* cached(std::int64_t n)
 {
     SNK_DEF("cached", 8, Iterator<Int>*);
 

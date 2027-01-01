@@ -7,61 +7,61 @@ file match_object_sequences.impl.cpp match_object_sequences.py
 40 15 match o:
 41 16 case int(n):
 44 17 return str(n)
-53 18 case str(s):
-55 19 return repr(s)
-57 20 case float(x):
-59 21 return str(x)
-61 22 case bytes(b):
-63 23 return repr(b)
-65 24 case []:
-89 25 return "[]"
-93 24 case []:
-95 26 case [a]:
-121 27 return f"[{shown(a)}]"
-126 26 case [a]:
-127 28 case [a, *rest]:
+50 18 case str(s):
+52 19 return repr(s)
+54 20 case float(x):
+56 21 return str(x)
+58 22 case bytes(b):
+60 23 return repr(b)
+62 24 case []:
+87 25 return "[]"
+91 24 case []:
+93 26 case [a]:
+120 27 return f"[{shown(a)}]"
+125 26 case [a]:
+126 28 case [a, *rest]:
 156 29 return f"{shown(a)}, " + shown(rest)
 164 28 case [a, *rest]:
 166 30 case {"k": [p, q]}:
-207 31 return f"map {shown(p)} {shown(q)}"
-219 30 case {"k": [p, q]}:
-220 33 return "other"
-233 15 match o:
-f 37 234 14 shown
-237 36 def kind(o: object) -> str:
-241 37 match o:
-252 38 case [int(a), str(b)]:
-280 39 return f"pair {a + 1} {b.upper()}"
-291 38 case [int(a), str(b)]:
-292 40 case (int(x), [int(y), *_]):
-346 41 return f"nested {x + y}"
-359 40 case (int(x), [int(y), *_]):
-360 42 case [*_, None]:
-383 43 return "ends in None"
-388 42 case [*_, None]:
-389 44 case [(str() | bytes()) as s, _, *more] if len(more) < 2:
-421 45 return f"{isinstance(s, str)} {len(more)}"
-430 44 case [(str() | bytes()) as s, _, *more] if len(more) < 2:
-431 46 case [_, _, _]:
-455 47 return "three"
-459 46 case [_, _, _]:
-460 48 case [*all_]:
-485 49 return f"any {len(all_)}"
-493 50 return "no sequence"
-f 238 494 36 kind
-497 53 def walk(x: Any) -> int:
-501 54 match x:
-505 55 case []:
-526 56 return 0
-530 55 case []:
-531 57 case [first, *rest]:
+206 31 return f"map {shown(p)} {shown(q)}"
+217 30 case {"k": [p, q]}:
+218 33 return "other"
+230 15 match o:
+f 37 231 14 shown
+234 36 def kind(o: object) -> str:
+238 37 match o:
+245 38 case [int(a), str(b)]:
+275 39 return f"pair {a + 1} {b.upper()}"
+286 38 case [int(a), str(b)]:
+287 40 case (int(x), [int(y), *_]):
+343 41 return f"nested {x + y}"
+356 40 case (int(x), [int(y), *_]):
+357 42 case [*_, None]:
+380 43 return "ends in None"
+385 42 case [*_, None]:
+386 44 case [(str() | bytes()) as s, _, *more] if len(more) < 2:
+418 45 return f"{isinstance(s, str)} {len(more)}"
+427 44 case [(str() | bytes()) as s, _, *more] if len(more) < 2:
+428 46 case [_, _, _]:
+453 47 return "three"
+457 46 case [_, _, _]:
+458 48 case [*all_]:
+484 49 return f"any {len(all_)}"
+492 50 return "no sequence"
+f 235 493 36 kind
+496 53 def walk(x: Any) -> int:
+500 54 match x:
+502 55 case []:
+525 56 return 0
+529 55 case []:
+530 57 case [first, *rest]:
 558 58 return walk(first) + walk(rest)
 565 57 case [first, *rest]:
 566 59 case int(n):
 568 60 return n
 570 62 return 100
 574 54 match x:
-f 498 575 53 walk
+f 497 575 53 walk
 578 65 print(shown([]), shown([1]), shown([1, "a", 2.5]), shown((1, 2, 3)), shown("abc"), shown(b"ab"), shown(Other()), shown(None))
 608 66 print(shown({"k": (1, 2)}), shown({"k": [1]}), shown([[1, 2], ("x",)]))
 618 67 vs: list[object] = [[1, "z"], (1, "z"), [1, [2, 3, 4]], (1, (2, 3)), [4, 4, 4, None], [5, None], ["a", 1], ["b", 1, 2, 3, 4], [1, 2, 3], "ab", None, [], (), P(3, "w"), Other()]

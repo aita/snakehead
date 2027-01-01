@@ -44,8 +44,8 @@ g 32
 146 67 first, last, step = self.indices(length)
 147 68 return first if first >= 0 else -length - 1, last if last >= 0 else -length - 1, step
 file slice_objects.cppm slice_objects.py
-57 5 class Row:
-79 26 class Text:
+58 5 class Row:
+80 26 class Text:
 file slice_objects.impl.cpp slice_objects.py
 34 6 def __init__(self, d: list[int]) -> None:
 36 7 self.d = d
@@ -106,39 +106,39 @@ f 257 262 45 noisy
 453 72 print(total)
 f 266 454 50 every
 457 75 def main() -> None:
-491 76 r = Row([1, 2, 3, 4, 5])
-493 77 print(r[1], r[1:], r[::-1], r[:-1], r[noisy(0):noisy(3):noisy(2)])
-539 78 r[1:3] = 9
-545 79 r[0] = 8
-547 80 print(r.d)
-549 81 del r[::2]
-554 82 print(r.d)
-555 83 t = Text("hello")
-557 84 print(t[1], t[1:3].s, t[::-1][0])
-590 85 for s in [slice(1, 2), slice(3), slice(None), slice(None, None, -1), slice(4, 0, -2), slice(-2, None)]:
-615 86 show(s)
-618 87 every()
-619 88 ba = bytearray(b"abcdef")
-620 89 k = slice(1, 3)
-623 90 ba[k] = b"XYZ"
-637 91 print(ba, ba[k])
-645 92 xs = [1, 2, 3, 4]
-646 93 xs[slice(None, None, 2)] = [10, 30]
-663 94 print(xs)
-670 95 for bad in [slice(None, None, 0), slice(0, 1, 2)]:
-681 96 try:
-683 97 print(xs[bad])
-692 98 xs[bad] = [1, 2, 3]
-l 682 707
-708 100 print("ValueError", e)
-l 708 709
-713 101 try:
-715 102 print(slice(1).indices(-1))
-l 714 720
-721 104 print("ValueError", e)
-l 721 722
-f 458 723 75 main
-726 1 """slice as a type: a parameter, isinstance(), slice(...), xs[k] of one, and o[a:b:c] given to a class's methods."""
-730 107 main()
-f 727 731 1 <module>
-735 1 """slice as a type: a parameter, isinstance(), slice(...), xs[k] of one, and o[a:b:c] given to a class's methods."""
+490 76 r = Row([1, 2, 3, 4, 5])
+492 77 print(r[1], r[1:], r[::-1], r[:-1], r[noisy(0):noisy(3):noisy(2)])
+538 78 r[1:3] = 9
+544 79 r[0] = 8
+546 80 print(r.d)
+548 81 del r[::2]
+553 82 print(r.d)
+554 83 t = Text("hello")
+556 84 print(t[1], t[1:3].s, t[::-1][0])
+589 85 for s in [slice(1, 2), slice(3), slice(None), slice(None, None, -1), slice(4, 0, -2), slice(-2, None)]:
+614 86 show(s)
+617 87 every()
+618 88 ba = bytearray(b"abcdef")
+619 89 k = slice(1, 3)
+622 90 ba[k] = b"XYZ"
+636 91 print(ba, ba[k])
+644 92 xs = [1, 2, 3, 4]
+645 93 xs[slice(None, None, 2)] = [10, 30]
+662 94 print(xs)
+669 95 for bad in [slice(None, None, 0), slice(0, 1, 2)]:
+680 96 try:
+682 97 print(xs[bad])
+691 98 xs[bad] = [1, 2, 3]
+l 681 706
+707 100 print("ValueError", e)
+l 707 708
+712 101 try:
+714 102 print(slice(1).indices(-1))
+l 713 719
+720 104 print("ValueError", e)
+l 720 721
+f 458 722 75 main
+725 1 """slice as a type: a parameter, isinstance(), slice(...), xs[k] of one, and o[a:b:c] given to a class's methods."""
+729 107 main()
+f 726 730 1 <module>
+734 1 """slice as a type: a parameter, isinstance(), slice(...), xs[k] of one, and o[a:b:c] given to a class's methods."""

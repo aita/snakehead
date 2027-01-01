@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module generator_made_for_loop;
@@ -22,7 +23,7 @@ using py::BaseException, py::Generator, py::Int, py::Iterator, py::Object, py::d
 
 export namespace snk::generator_made_for_loop {
 
-Iterator<Int>* plain(Int n);
+Iterator<Int>* plain(std::int64_t n);
 
 // L28: class A:
 struct A : Object {
@@ -134,10 +135,10 @@ struct local_gen final : Generator<Int, py::NoneType, py::NoneType> {
 export namespace snk::generator_made_for_loop {
 
 // L14: def plain(n: int) -> Iterator[int]:
-SNK_SMALL Iterator<Int>* plain(Int n);
+SNK_SMALL Iterator<Int>* plain(std::int64_t n);
 
 // L18: def primed(n: int) -> Iterator[int]:
-SNK_SMALL Iterator<Int>* primed(Int n);
+SNK_SMALL Iterator<Int>* primed(std::int64_t n);
 
 // L25: lambda x:
 struct lambda_closure_0 {
@@ -147,7 +148,7 @@ struct lambda_closure_0 {
 };
 
 // L24: def mapped(n: int) -> Iterator[int]:
-Iterator<Int>* mapped(Int n);
+Iterator<Int>* mapped(std::int64_t n);
 
 // L38: def first(xs: Iterator[int]) -> int:
 Int first(Iterator<Int>* xs);

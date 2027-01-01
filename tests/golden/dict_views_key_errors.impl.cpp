@@ -56,23 +56,22 @@ Int f(dict<K1*, Int> m)
     SNK_DEF("f", 17, Int);
 
     Int t = 0;
-    K1* k = nullptr;  SNK_ROOTS(m, t, k);
+    K1* k = nullptr;  SNK_ROOTS(m, t);
     {
-        auto held = m.items();  SNK_GC_WITH(held);
-        for (std::pair<K1*, Int> item19_8 : held) {  SNK_GC_WITH(held, item19_8); SNK_POLL(19);
+        auto held = m.items();  SNK_GC_WITH(k, held);
+        for (std::pair<K1*, Int> item19_8 : held) {  SNK_GC_WITH(k, held, item19_8); SNK_POLL(19);
             // L19: for k, v in m.items():
             std::pair<K1*, Int> values_1 = item19_8;
-            k = values_1.first;  SNK_KEEP(k);
+            k = values_1.first;
             Int v = values_1.second;
             t = py::own::add<3>(t, k->n + v);  SNK_KEEP(t);
         }
     }
             SNK_CHECK(19);
-    for (K1* k_item_1 : m) {  SNK_GC_WITH(k_item_1);
-        k = k_item_1;  SNK_KEEP(k); SNK_POLL(21);
+    for (K1* k_item_1 : m) {  SNK_GC_WITH(k, k_item_1);
+        k = k_item_1;  SNK_POLL(21);
         t = py::own::add<1>(t, k->n);  SNK_KEEP(t);
     }
-            SNK_DROP(k);
     {
         auto held_2 = m.values();  SNK_GC_WITH(held_2);
         for (Int w : held_2) {  SNK_GC_WITH(held_2, w); SNK_POLL(23);

@@ -53,65 +53,50 @@ c 64 88 97 drip
 152 45 return out
 156 48 def nested(h: Holder, n: int) -> int:
 160 49 fired = 0
-168 50 for i in range(n):
-180 51 h.t.left -= 7
-182 53 if h.t.left <= 0:
-183 54 h.t.left += 20
-185 55 h.t.log.append(f"{i}")
-188 56 fired += 1
-196 51 h.t.left -= 7
-198 53 if h.t.left <= 0:
-199 54 h.t.left += 20
-200 55 h.t.log.append(f"{i}")
-201 56 fired += 1
-206 57 return fired
-f 157 207 48 nested
-210 60 def across(t: Timer, n: int, step_up: bool) -> list[int]:
-214 61 seen: list[int] = []
-224 62 for _ in range(n):
-235 63 if step_up:
-236 64 t.left += 1
-238 65 if t.left > 0:
-239 66 seen.append(t.left)
-242 68 t.left -= 1
-244 69 if t.left < 0:
-245 70 seen.append(t.left)
-254 63 if step_up:
-255 64 t.left += 1
-258 65 if t.left > 0:
-259 66 seen.append(t.left)
-262 68 t.left -= 1
-265 69 if t.left < 0:
-266 70 seen.append(t.left)
-272 71 return seen
-f 211 273 60 across
-276 74 def count_only(t: Timer, n: int) -> int:
-280 75 k = 0
-285 76 for _ in range(n):
-296 77 t.left += 1
-298 78 if t.left == 0:
-299 79 k += 1
-307 77 t.left += 1
-309 78 if t.left == 0:
-310 79 k += 1
-315 80 return k
-f 277 316 74 count_only
-319 105 def main() -> None:
-341 106 for v in [5, 6, 4, 0, -5, 8, 12, EDGE, EDGE - 1, -EDGE, -EDGE - 1, EDGE * 4, -EDGE * 4, 10**30, -(10**30)]:
-355 107 t = Timer(v)
-357 108 print(v, tests(t), t.left)
-362 109 h = Holder(Timer(10))
-365 110 print(nested(h, 50), h.t.left, h.t.log)
-368 111 big = Holder(Timer(10**25))
-375 112 print(nested(big, 50), big.t.left)
-378 113 print(across(Timer(EDGE - 3), 5, True))
-383 114 print(across(Timer(-EDGE + 3), 6, False))
-388 115 print(across(Timer(-(10**20)), 3, True), across(Timer(-(10**20)), 3, False))
-403 116 print(count_only(Timer(-4), 10), count_only(Timer(-EDGE - 2), 10))
-410 117 c = Clock()
-412 118 print([c.tick() for _ in range(8)], c.rung)
-422 119 print(list(drip(Timer(4))))
-f 320 431 105 main
-434 20 EDGE = 1 << 62
-461 105 def main() -> None:
-466 123 main()
+161 50 for i in range(n):
+164 51 h.t.left -= 7
+166 53 if h.t.left <= 0:
+167 54 h.t.left += 20
+168 55 h.t.log.append(f"{i}")
+169 56 fired += 1
+173 57 return fired
+f 157 174 48 nested
+177 60 def across(t: Timer, n: int, step_up: bool) -> list[int]:
+181 61 seen: list[int] = []
+182 62 for _ in range(n):
+185 63 if step_up:
+186 64 t.left += 1
+188 65 if t.left > 0:
+189 66 seen.append(t.left)
+192 68 t.left -= 1
+194 69 if t.left < 0:
+195 70 seen.append(t.left)
+200 71 return seen
+f 178 201 60 across
+204 74 def count_only(t: Timer, n: int) -> int:
+208 75 k = 0
+209 76 for _ in range(n):
+212 77 t.left += 1
+214 78 if t.left == 0:
+215 79 k += 1
+219 80 return k
+f 205 220 74 count_only
+223 105 def main() -> None:
+244 106 for v in [5, 6, 4, 0, -5, 8, 12, EDGE, EDGE - 1, -EDGE, -EDGE - 1, EDGE * 4, -EDGE * 4, 10**30, -(10**30)]:
+258 107 t = Timer(v)
+260 108 print(v, tests(t), t.left)
+265 109 h = Holder(Timer(10))
+268 110 print(nested(h, 50), h.t.left, h.t.log)
+271 111 big = Holder(Timer(10**25))
+278 112 print(nested(big, 50), big.t.left)
+281 113 print(across(Timer(EDGE - 3), 5, True))
+286 114 print(across(Timer(-EDGE + 3), 6, False))
+291 115 print(across(Timer(-(10**20)), 3, True), across(Timer(-(10**20)), 3, False))
+306 116 print(count_only(Timer(-4), 10), count_only(Timer(-EDGE - 2), 10))
+313 117 c = Clock()
+315 118 print([c.tick() for _ in range(8)], c.rung)
+325 119 print(list(drip(Timer(4))))
+f 224 334 105 main
+337 20 EDGE = 1 << 62
+364 105 def main() -> None:
+369 123 main()

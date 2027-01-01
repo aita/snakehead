@@ -4,10 +4,10 @@ imports _snakehead_log
 class Out: heap
   def write(s: str) -> int: may raise UnicodeEncodeError, ValueError, RecursionError; may allocate; escapes s
 def deco(fn: Callable[[int], int]) -> Callable[[int], None]: may raise RecursionError; may allocate; escapes fn
-def _decorated_one(x: int) -> int: may allocate
+def _decorated_one(x: int) -> int: noalloc
 def one(x: int) -> None: may raise RecursionError; may allocate
-def _decorated_two(x: int) -> int: may allocate
+def _decorated_two(x: int) -> int: noalloc
 def two(x: int) -> None: may raise RecursionError; may allocate
 def $init() -> None: may raise IndexError, KeyError, RuntimeError, ValueError, TypeError, RecursionError; may allocate
 def $start() -> None: may raise IndexError, KeyError, RuntimeError, ValueError, TypeError, RecursionError; may allocate
-cpp-interface 9e650e027c304638fb189d109521672d
+cpp-interface 52adac663b3c157fce5ac818bc28ed50

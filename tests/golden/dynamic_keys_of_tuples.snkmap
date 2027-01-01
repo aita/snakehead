@@ -68,60 +68,60 @@ f 347 393 62 loud
 407 74 total = 0
 408 75 k = v = 0
 410 76 for k, v in d.items():
-432 77 if k == 3:
-433 78 continue
-435 79 if k == 9:
-436 80 break
-439 81 total += k * v
-442 76 for k, v in d.items():
-443 83 print("no break")
-445 84 print(total, k, v)
-446 85 for k, v in d.items():
-453 86 d[k] = v + 1
-456 85 for k, v in d.items():
-457 87 print(d)
-458 88 texts = {"a": 1.5, "b": -0.5}
-460 89 print([(k, v) for k, v in texts.items()], {v: k for k, v in texts.items()})
-479 90 for t in texts.items():
-482 91 x, y = t
-484 92 print(t, x, y)
-487 93 nested = {(1, 2): {"x": [1]}, (3, 4): {"y": [2, 3]}}
-493 94 for (p, q), inner in nested.items():
-501 95 for name, xs in inner.items():
-505 96 print(p, q, name, xs)
-510 97 try:
-511 98 for k, v in d.items():
-518 99 if k == 5:
-519 100 del d[k]
-523 98 for k, v in d.items():
-l 511 524
-526 102 print(e, k, v)
-l 525 528
-529 103 try:
-530 104 for k, v in d.items():
-537 105 if k < 100:
-538 106 del d[k]
-539 107 d[k + 100] = v
-543 104 for k, v in d.items():
-l 530 544
-546 109 print(e, len(d))
-l 545 548
-549 110 it = iter(d.items())
-550 111 first = next(it)
-552 112 print(first, len(list(it)))
-560 113 mixed: dict[Any, Any] = {1: "a", "b": 2.5, None: [1]}
-568 114 for key, value in mixed.items():
-573 115 print(key, value)
-f 397 576 72 pairs
-579 118 plain()
-584 119 mixed()
-585 120 loud()
-586 121 pairs()
-f 580 587 1 <module>
-591 118 plain()
-g 643
-644 118 plain()
-g 649
-650 118 plain()
-g 652
-653 118 plain()
+429 77 if k == 3:
+430 78 continue
+432 79 if k == 9:
+433 80 break
+436 81 total += k * v
+439 76 for k, v in d.items():
+440 83 print("no break")
+442 84 print(total, k, v)
+443 85 for k, v in d.items():
+450 86 d[k] = v + 1
+453 85 for k, v in d.items():
+454 87 print(d)
+455 88 texts = {"a": 1.5, "b": -0.5}
+457 89 print([(k, v) for k, v in texts.items()], {v: k for k, v in texts.items()})
+476 90 for t in texts.items():
+479 91 x, y = t
+481 92 print(t, x, y)
+484 93 nested = {(1, 2): {"x": [1]}, (3, 4): {"y": [2, 3]}}
+490 94 for (p, q), inner in nested.items():
+498 95 for name, xs in inner.items():
+502 96 print(p, q, name, xs)
+507 97 try:
+508 98 for k, v in d.items():
+515 99 if k == 5:
+516 100 del d[k]
+520 98 for k, v in d.items():
+l 508 521
+523 102 print(e, k, v)
+l 522 525
+526 103 try:
+527 104 for k, v in d.items():
+534 105 if k < 100:
+535 106 del d[k]
+536 107 d[k + 100] = v
+540 104 for k, v in d.items():
+l 527 541
+543 109 print(e, len(d))
+l 542 545
+546 110 it = iter(d.items())
+547 111 first = next(it)
+549 112 print(first, len(list(it)))
+557 113 mixed: dict[Any, Any] = {1: "a", "b": 2.5, None: [1]}
+565 114 for key, value in mixed.items():
+570 115 print(key, value)
+f 397 573 72 pairs
+576 118 plain()
+581 119 mixed()
+582 120 loud()
+583 121 pairs()
+f 577 584 1 <module>
+588 118 plain()
+g 639
+640 118 plain()
+g 645
+646 118 plain()
+g 648
+649 118 plain()

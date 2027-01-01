@@ -35,8 +35,8 @@ Int Binds::snk_u_ZuZugetitem_Zu(Any i)
     //      else:
     //          pass
     bool tmp_1 = py::dyn::is_tuple_value(i);  SNK_CHECK(11);
-    if (tmp_1) {  SNK_ROOTS(n);
-        n = py::dyn::len(i);  SNK_KEEP(n); SNK_CHECK_GC(12);
+    if (tmp_1) {
+        n = py::dyn::len(i);  SNK_CHECK(12); SNK_GC_WITH(n);
         is_set_n = true;
     }
     // L15: return n
@@ -253,26 +253,26 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Binds::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Binds::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Binds, "Binds", "__main__");
+const py::GcType Binds::gc_type{sizeof(Binds), nullptr, nullptr, false, 0, &Binds::descriptor};
+const py::Descriptor Binds::descriptor{"Binds", nullptr, &Binds::gc_type, "__main__",
+        py::type_id("__main__", "Binds"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Binds>};
 
-void Stores::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Stores::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Stores, "Stores", "__main__");
+const py::GcType Stores::gc_type{sizeof(Stores), nullptr, nullptr, false, 0, &Stores::descriptor};
+const py::Descriptor Stores::descriptor{"Stores", nullptr, &Stores::gc_type, "__main__",
+        py::type_id("__main__", "Stores"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Stores>};
 
-void Yields::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Yields::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Yields, "Yields", "__main__");
+const py::GcType Yields::gc_type{sizeof(Yields), nullptr, nullptr, false, 0, &Yields::descriptor};
+const py::Descriptor Yields::descriptor{"Yields", nullptr, &Yields::gc_type, "__main__",
+        py::type_id("__main__", "Yields"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Yields>};
 
 void Yields_ZuZugetitem_Zu::trace_fields(py::Tracer& t) const
 {
@@ -296,8 +296,7 @@ static const py::dyn::Method snk_dyn_Binds_methods_[] = {
          return py::box(static_cast<Binds*>(o)->snk_u_ZuZugetitem_Zu(a[0])); }},
 };
 static const py::dyn::ClassTable snk_dyn_Binds_{&Binds::descriptor, nullptr, 0,
-        snk_dyn_Binds_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Binds*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Binds_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Binds>())); }, "Binds", 0, nullptr, 0,
         &py::dyn::clone_object<Binds>};
@@ -310,8 +309,7 @@ static const py::dyn::Method snk_dyn_Stores_methods_[] = {
          return py::box(static_cast<Stores*>(o)->snk_u_ZuZugetitem_Zu(a[0])); }},
 };
 static const py::dyn::ClassTable snk_dyn_Stores_{&Stores::descriptor, nullptr, 0,
-        snk_dyn_Stores_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Stores*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Stores_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Stores>())); }, "Stores", 0, nullptr, 0,
         &py::dyn::clone_object<Stores>};
@@ -324,8 +322,7 @@ static const py::dyn::Method snk_dyn_Yields_methods_[] = {
          return py::dyn::from_iterator(static_cast<Yields*>(o)->snk_u_ZuZugetitem_Zu(a[0])); }},
 };
 static const py::dyn::ClassTable snk_dyn_Yields_{&Yields::descriptor, nullptr, 0,
-        snk_dyn_Yields_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Yields*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Yields_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Yields>())); }, "Yields", 0, nullptr, 0,
         &py::dyn::clone_object<Yields>};

@@ -98,7 +98,7 @@ void one(Int k, Int n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) n_item_1, (Int) print_arg0, (str) print_arg1);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) print_arg0, (str) print_arg1);
 
     ::snk::lzma::snk_h_init();
     ::snk::compression::zstd::snk_h_init();
@@ -151,7 +151,7 @@ void snk_h_top()
                         []() noexcept { static constexpr py::bigint::Constant<3> k{
                         &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}};
                         return py::bigint::constant_int(k); }())};  SNK_KEEP(held);
-                for (Int n_item_1 : held) {  SNK_KEEP(n_item_1); SNK_GC();
+                for (Int n_item_1 : held) {  SNK_GC_WITH(n_item_1);
                     std_compression_big_ints::n = n_item_1;  SNK_POLL(27);
                     std_compression_big_ints::snk_h_set_n = true;
                     SNK_TRY {

@@ -69,11 +69,11 @@ Int middle(Int n)
 }
 
 // L52: def count(n: int) -> int:
-SNK_SMALL Int count(Int n)
+SNK_SMALL std::int64_t count(std::int64_t n)
 {
-    SNK_DEF("count", 52, Int);
+    SNK_DEF("count", 52, std::int64_t);
 
-    py::print("count", n);  SNK_CHECK(53);
+    py::print("count", n);
     return n;
 }
 
@@ -228,8 +228,7 @@ void chains()
     std::int64_t n = 2;
     // L112: print(0 < len([c for c in "abc"]) <= 3, 0 < n < len([c for c in "ab"]))
     bool chain_1 = false;
-    std::int64_t len_of_comp = 0;
-            SNK_ROOTS((py::shadow::ErasedWide) held_3, (Int) k, (list<str>) words, (str) tmp_12);
+    std::int64_t len_of_comp = 0;  SNK_ROOTS((py::shadow::ErasedWide) held_3, (Int) k);
     {
         auto held = str("abc").each_char();  SNK_GC_WITH(held);
         for (str c : held) {  SNK_GC_WITH(held); SNK_POLL(112);
@@ -256,27 +255,27 @@ void chains()
     py::print(chain_1, chain_2);  SNK_GC();
     // L113: print(5 < count(1) < count(2), 0 < count(3) < count(4) < count(1) < count(9))
     bool chain_3 = false;
-    Int count_1 = container_rest::count(1);  SNK_CHECK(113);
-    Int tmp_2 = count_1;
+    std::int64_t count_1 = container_rest::count(1);  SNK_CHECK(113);
+    std::int64_t tmp_2 = count_1;
     chain_3 = 5 < tmp_2;
     if (chain_3) {
-        Int count_2 = container_rest::count(2);  SNK_CHECK(113);
+        std::int64_t count_2 = container_rest::count(2);  SNK_CHECK(113);
         chain_3 = tmp_2 < count_2;
     }
     bool chain_4 = false;
-    Int count_3 = container_rest::count(3);  SNK_CHECK(113);
-    Int tmp_3 = count_3;
+    std::int64_t count_3 = container_rest::count(3);  SNK_CHECK(113);
+    std::int64_t tmp_3 = count_3;
     chain_4 = 0 < tmp_3;
     if (chain_4) {
-        Int count_4 = container_rest::count(4);  SNK_CHECK(113);
-        Int tmp_4 = count_4;
+        std::int64_t count_4 = container_rest::count(4);  SNK_CHECK(113);
+        std::int64_t tmp_4 = count_4;
         chain_4 = tmp_3 < tmp_4;
         if (chain_4) {
-            Int count_5 = container_rest::count(1);  SNK_CHECK(113);
-            Int tmp_5 = count_5;
+            std::int64_t count_5 = container_rest::count(1);  SNK_CHECK(113);
+            std::int64_t tmp_5 = count_5;
             chain_4 = tmp_4 < tmp_5;
             if (chain_4) {
-                Int count_6 = container_rest::count(9);  SNK_CHECK(113);
+                std::int64_t count_6 = container_rest::count(9);  SNK_CHECK(113);
                 chain_4 = tmp_5 < count_6;
             }
         }
@@ -285,32 +284,32 @@ void chains()
     // L114: print(5 < count(1) < count(2) < count(3), 0 < count(1) < count(2) < count(3) <
     //         count(0))
     bool chain_5 = false;
-    Int count_7 = container_rest::count(1);  SNK_CHECK(114);
-    Int tmp_6 = count_7;
+    std::int64_t count_7 = container_rest::count(1);  SNK_CHECK(114);
+    std::int64_t tmp_6 = count_7;
     chain_5 = 5 < tmp_6;
     if (chain_5) {
-        Int count_8 = container_rest::count(2);  SNK_CHECK(114);
-        Int tmp_7 = count_8;
+        std::int64_t count_8 = container_rest::count(2);  SNK_CHECK(114);
+        std::int64_t tmp_7 = count_8;
         chain_5 = tmp_6 < tmp_7;
         if (chain_5) {
-            Int count_9 = container_rest::count(3);  SNK_CHECK(114);
+            std::int64_t count_9 = container_rest::count(3);  SNK_CHECK(114);
             chain_5 = tmp_7 < count_9;
         }
     }
     bool chain_6 = false;
-    Int count_10 = container_rest::count(1);  SNK_CHECK(114);
-    Int tmp_8 = count_10;
+    std::int64_t count_10 = container_rest::count(1);  SNK_CHECK(114);
+    std::int64_t tmp_8 = count_10;
     chain_6 = 0 < tmp_8;
     if (chain_6) {
-        Int count_11 = container_rest::count(2);  SNK_CHECK(114);
-        Int tmp_9 = count_11;
+        std::int64_t count_11 = container_rest::count(2);  SNK_CHECK(114);
+        std::int64_t tmp_9 = count_11;
         chain_6 = tmp_8 < tmp_9;
         if (chain_6) {
-            Int count_12 = container_rest::count(3);  SNK_CHECK(114);
-            Int tmp_10 = count_12;
+            std::int64_t count_12 = container_rest::count(3);  SNK_CHECK(114);
+            std::int64_t tmp_10 = count_12;
             chain_6 = tmp_9 < tmp_10;
             if (chain_6) {
-                Int count_13 = container_rest::count(0);  SNK_CHECK(114);
+                std::int64_t count_13 = container_rest::count(0);  SNK_CHECK(114);
                 chain_6 = tmp_10 < count_13;
             }
         }
@@ -340,10 +339,10 @@ void chains()
             } SNK_END_TRY
         }
     }
-    list<str> words{"a", "bb"};  SNK_KEEP(words);
+    list<str> words{"a", "bb"};
     // L121: print("a" < words[0] + "b" <= "ab" < max(words, key=len))
     bool chain_9 = false;
-    str tmp_12 = words.unchecked(0) + "b";  SNK_KEEP(tmp_12); SNK_GC();
+    str tmp_12 = words.unchecked(0) + "b";  SNK_GC_WITH(words, tmp_12);
     chain_9 = "a" < tmp_12;
     if (chain_9) {
         chain_9 = tmp_12 <= "ab";
@@ -353,7 +352,6 @@ void chains()
             chain_9 = "ab" < tmp_13;
         }
     }
-            SNK_DROP(tmp_12, words);
     py::print(chain_9);  SNK_GC();
 }
 
@@ -363,7 +361,7 @@ void flags()
     SNK_DEF("flags", 124, void);
 
     Color v = Color::BLUE | Color::RED;
-            SNK_ROOTS(v, (Int) snk_u, (py::shadow::ErasedWide) held, (Color) c, (list<Color>) comp,
+            SNK_ROOTS(v, (Int) snk_u, (py::shadow::ErasedWide) held, (list<Color>) comp,
                     (Perm) tmp_1, (Perm) p, (Int) snk_u_1, (list<Perm>) comp_2);
     // L126: print(len(v), len(Color(0)), len(Color.PURPLE), len(Color.GREEN))
     Int snk_u = enum_bit_count_(v);  SNK_KEEP(snk_u); SNK_GC();
@@ -376,7 +374,7 @@ void flags()
             enum_bit_count_(Color::GREEN));  SNK_CHECK_GC(126);
     {
         auto&& held = enum_value_members_(v);  SNK_KEEP(held); SNK_GC();
-        for (Color c : held) {  SNK_KEEP(c); SNK_GC_POLL(127);
+        for (Color c : held) {  SNK_GC_WITH(c); SNK_POLL(127);
             py::print(c);
         }
     }

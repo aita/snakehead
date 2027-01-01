@@ -208,7 +208,7 @@ SNK_SMALL bytes ZstdFile::_snk_packed(bytes data)
     } else {
         ::snk::_zstd::ZstdCompressor* value_2 = py::load(this->_compressor);
         SNK_REQUIRE(py::not_none_attr_ok(value_2, "compress"), 115);
-                SNK_ROOTS_IN(py::ctx(), data, value_2);
+                SNK_ROOTS_IN(py::ctx(), value_2);
         bytes compress_1 = py::not_none(value_2)->compress(data, 0);  SNK_CHECK(115);
         value_1 = compress_1;
     }

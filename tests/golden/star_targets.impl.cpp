@@ -171,11 +171,11 @@ void others(tuple_of<Int> t, std::tuple<Int, str, double> u, dict<str, Int> d)
                     (Iterator<Int>*) generator_1, (list<Int>) items38_4, (list<Int>) o, (Int) q,
                     (list<Int>) comp_2, (list<Int>) unpacked40_4, (list<Int>) w, (Int) z,
                     (std::tuple<Int, Int, Int>) unpacked42_4, (Int) q1, (list<Int>) q2,
-                    (py::shadow::ErasedWide) held, (std::tuple<Int, Int, Int>) item44_8,
-                    (py::shadow::ErasedWide) held_2, (list<Int>) item46_8, (list<Int>) unpacked46_8,
-                    (list<list<Int>>) comp_3, (py::shadow::ErasedWide) held_3,
-                    (list<Int>) item48_17, (list<Int>) unpacked48_17, (Int) unpacked49,
-                    (list<Int>) unpacked49_2, (Int) x, (list<Int>) unpacked49_8);
+                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
+                    (list<Int>) item46_8, (list<Int>) unpacked46_8, (list<list<Int>>) comp_3,
+                    (py::shadow::ErasedWide) held_3, (list<Int>) item48_17,
+                    (list<Int>) unpacked48_17, (Int) unpacked49, (list<Int>) unpacked49_2, (Int) x,
+                    (list<Int>) unpacked49_8);
     list<Int> items32_4 = unpacked32_4.copy();  SNK_KEEP(items32_4); SNK_GC();
     if (py::len(items32_4) < 1) {
         // L32: b, *s = t
@@ -235,7 +235,7 @@ void others(tuple_of<Int> t, std::tuple<Int, str, double> u, dict<str, Int> d)
     {
         auto&& held = list<std::tuple<Int, Int, Int>>{std::tuple<Int, Int, Int>{1, 2, 3},
                 std::tuple<Int, Int, Int>{4, 5, 6}};  SNK_KEEP(held);
-        for (std::tuple<Int, Int, Int> item44_8 : held) {  SNK_KEEP(item44_8); SNK_GC_POLL(44);
+        for (std::tuple<Int, Int, Int> item44_8 : held) {  SNK_GC_WITH(item44_8); SNK_POLL(44);
             std::tuple<Int, Int, Int> unpacked44_8 = item44_8;
             Int h = std::get<0>(unpacked44_8);
             list<Int> i{std::get<1>(unpacked44_8), std::get<2>(unpacked44_8)};

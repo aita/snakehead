@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module generic_optional_generators;
@@ -18,9 +19,9 @@ namespace py = snakehead;
 using py::Int, py::list, py::none;
 
 // L5: def __init__(self, n: int) -> None:
-SNK_SMALL void Ref::init_(Int n)
+SNK_SMALL void Ref::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // generic_optional_generators.py's top, which the initialisation runs.
@@ -43,7 +44,7 @@ void snk_h_top()
             py::make<generic_optional_generators::Box_walk<Ref*>>(generic_optional_generators::b);
             SNK_KEEP(Box_walk_1);
     while (Box_walk_1->snk_h_next(x)) {  SNK_KEEP(x); SNK_GC_POLL(30);
-        comp.append(x == none ? Int(0) : x->n);
+        comp.append(x == none ? Int(0) : py::small(x->n));
     }
             SNK_DROP(Box_walk_1, x); SNK_CHECK(30);
     py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(30);
@@ -55,7 +56,7 @@ void snk_h_top()
             list<Ref*>{py::init(py::make<Ref>(), 4), py::init(py::make<Ref>(), 5)});
             SNK_KEEP(latest_1);
     while (latest_1->snk_h_next(x_2)) {  SNK_KEEP(x_2); SNK_GC_POLL(31);
-        comp_2.append(x_2 == none ? Int(0) : x_2->n);
+        comp_2.append(x_2 == none ? Int(0) : py::small(x_2->n));
     }
             SNK_DROP(latest_1, x_2); SNK_CHECK(31);
     py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(31);

@@ -13,14 +13,14 @@ f 29 43 6 f
 105 16 return t
 f 47 106 12 total
 109 19 for v in (0, 1, "s"):
-135 20 try:
-137 21 print(f(v), total(3))
-l 136 143
-145 23 print(e.args, e.args[1], len(e.args))
-156 24 a = e.args
-160 25 print(a, repr(e), [x for x in e.args])
-174 26 x, y = e.args
-183 27 print(x, y)
-l 144 186
-f 110 189 1 <module>
-193 19 for v in (0, 1, "s"):
+134 20 try:
+136 21 print(f(v), total(3))
+l 135 142
+144 23 print(e.args, e.args[1], len(e.args))
+155 24 a = e.args
+159 25 print(a, repr(e), [x for x in e.args])
+173 26 x, y = e.args
+182 27 print(x, y)
+l 143 185
+f 110 188 1 <module>
+192 19 for v in (0, 1, "s"):

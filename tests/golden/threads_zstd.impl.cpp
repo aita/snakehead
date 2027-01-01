@@ -81,7 +81,6 @@ void main()
     SNK_ROOTS((::snk::_zstd::ZstdDict*) dictionary, (::snk::_zstd::ZstdCompressor*) shared,
             (list<bytes>) frames, (list<::snk::threading::Thread*>) comp, (fn<void()>) _call4_1,
             (list<::snk::threading::Thread*>) threads, (::snk::threading::Thread*) t,
-            (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
             (list<bytes>) comp_2, (bytes) frame, (list<bytes>) whole, (Int) snk_u,
             (list<Int>) comp_3, (py::shadow::ErasedWide) held, (bytes) data);
 
@@ -113,11 +112,11 @@ void main()
     }
     list<::snk::threading::Thread*> threads = comp;  SNK_KEEP(threads); SNK_DROP(comp);
     ::snk::threading::Thread* t;
-    for (::snk::threading::Thread* t_item_1 : threads) {  SNK_KEEP(t_item_1); SNK_GC();
+    for (::snk::threading::Thread* t_item_1 : threads) {  SNK_GC_WITH(t_item_1);
         t = t_item_1;  SNK_KEEP(t); SNK_POLL(28);
         t->start();  SNK_CHECK(29);
     }
-    for (::snk::threading::Thread* t_item_2 : threads) {  SNK_KEEP(t_item_2); SNK_GC();
+    for (::snk::threading::Thread* t_item_2 : threads) {  SNK_GC_WITH(t_item_2);
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(30);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(31);
     }

@@ -27,9 +27,9 @@ using py::Int, py::dict, py::list, py::none, py::str;
 constexpr const char* snk_file_ = "eq_same_object_in_fields.py";
 
 // L10: def __init__(self, x: int) -> None:
-SNK_SMALL void Never::init_(Int x)
+SNK_SMALL void Never::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = x;
 }
 
 // L13: def __eq__(self, other: object) -> bool:
@@ -140,9 +140,9 @@ bool Maybe::eq_(const Maybe* other) const
 }
 
 // L64: def __init__(self, x: int) -> None:
-SNK_SMALL void Declines::init_(Int x)
+SNK_SMALL void Declines::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = x;
 }
 
 // L67: def __eq__(self, other: object) -> bool:
@@ -201,8 +201,7 @@ void more()
     py::stack<ND> nd_obj_1;
     Declines* a = py::init(py::make<Declines>(), 1);
             SNK_ROOTS(dd_obj, dd_obj_1, (py::stack<ND>) nd_obj, (py::stack<ND>) nd_obj_1, a,
-                    (Never*) n, (Declines*) maybe, (Declines*) part_compared_0,
-                    (Declines*) part_compared_0_2, (Declines*) part_compared_0_3, (TD*) s, (TD*) t);
+                    (Never*) n, (Declines*) maybe, (TD*) s, (TD*) t);
     // L92: print(DD(a, None) == DD(a, None), ND(a, a) == ND(a, a), (a, 1) == (a, 1))
     bool eq_1 = py::init_fresh(dd_obj.make(), a,
             nullptr)->eq_(py::init_fresh(dd_obj_1.make(), a, nullptr));
@@ -215,7 +214,7 @@ void more()
     Never* n = py::init(py::make<Never>(), 3);  SNK_KEEP(n);
     Declines* maybe = py::len("ab") == 2 ? a : nullptr;  SNK_KEEP(maybe);
     // L95: print(a == maybe, a != maybe, maybe == a)
-    Declines* part_compared_0 = a;  SNK_KEEP(part_compared_0);
+    Declines* part_compared_0 = a;
     Declines* part_compared_1 = maybe;
     bool value_2;
     if (part_compared_1 == none) {
@@ -224,9 +223,8 @@ void more()
         bool eq_3 = part_compared_0->eq_(part_compared_1);  SNK_CHECK(95);
         value_2 = eq_3;
     }
-            SNK_DROP(part_compared_0);
     bool part_compared_2 = value_2;
-    Declines* part_compared_0_2 = a;  SNK_KEEP(part_compared_0_2);
+    Declines* part_compared_0_2 = a;
     Declines* part_compared_1_2 = maybe;
     bool value_3;
     if (part_compared_1_2 == none) {
@@ -235,9 +233,8 @@ void more()
         bool ne_1 = !part_compared_0_2->eq_(part_compared_1_2);  SNK_CHECK(95);
         value_3 = ne_1;
     }
-            SNK_DROP(part_compared_0_2);
     bool part_compared_2_2 = value_3;
-    Declines* part_compared_0_3 = maybe;  SNK_KEEP(part_compared_0_3); SNK_DROP(maybe);
+    Declines* part_compared_0_3 = maybe;  SNK_DROP(maybe);
     Declines* part_compared_1_3 = a;  SNK_DROP(a);
     bool value_4;
     if (part_compared_0_3 == none) {
@@ -246,7 +243,6 @@ void more()
         bool eq_4 = part_compared_0_3->eq_(part_compared_1_3);  SNK_CHECK(95);
         value_4 = eq_4;
     }
-            SNK_DROP(part_compared_0_3);
     bool part_compared_2_3 = value_4;
     py::print(part_compared_2, part_compared_2_2, part_compared_2_3);  SNK_GC();
     TD* s = py::make<TD>(py::KeyOrder<2>{0, 1}, n, 1);  SNK_KEEP(s);

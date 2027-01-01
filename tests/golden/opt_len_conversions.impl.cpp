@@ -21,11 +21,11 @@ using py::Int, py::OverflowError, py::ValueError, py::list, py::str;
 constexpr const char* snk_file_ = "opt_len_conversions.py";
 
 // L4: def tried(k: int, xs: list[int]) -> str:
-str tried(Int k, list<Int> xs)
+str tried(std::int64_t k, list<Int> xs)
 {
     SNK_DEF("tried", 4, str);
 
-    str result = {};  SNK_ROOTS(xs, result, (Int) x_4, (Int) x_5);
+    str result = {};  SNK_ROOTS(xs, result);
     SNK_TRY {
         if (k == 0) {
             // L7: return str(len([float(x) for x in xs]))
@@ -69,7 +69,7 @@ str tried(Int k, list<Int> xs)
         if (k == 3) {
             // L13: return str(len([str(x) for x in xs]))
             std::int64_t len_of_comp_4 = 0;
-            for (Int x_4 : xs) {  SNK_KEEP(x_4); SNK_GC_POLL(13);
+            for (Int x_4 : xs) {  SNK_GC_WITH(x_4); SNK_POLL(13);
                 str item_of_comp_4 = py::to_str(x_4);  SNK_CHECK(13);
                 len_of_comp_4 += 1;
             }
@@ -80,7 +80,7 @@ str tried(Int k, list<Int> xs)
         if (k == 4) {
             // L15: return str(len([f"<{x}>" for x in xs]))
             std::int64_t len_of_comp_5 = 0;
-            for (Int x_5 : xs) {  SNK_KEEP(x_5); SNK_GC_POLL(15);
+            for (Int x_5 : xs) {  SNK_GC_WITH(x_5); SNK_POLL(15);
                 str value_3 = py::format("<", x_5, ">");  SNK_CHECK(15);
                 str item_of_comp_5 = value_3;
                 len_of_comp_5 += 1;
@@ -139,9 +139,9 @@ void main()
         const std::int64_t k_end_1 = py::range_block_end(k, 7, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
             // L27: print(k, tried(k, [1, 2]), tried(k, [3, 10**5000]))
-            str tried_1 = opt_len_conversions::tried(py::small(k), list<Int>{1, 2});
+            str tried_1 = opt_len_conversions::tried(k, list<Int>{1, 2});
                     SNK_KEEP(tried_1); SNK_CHECK(27);
-            str tried_2 = opt_len_conversions::tried(py::small(k),
+            str tried_2 = opt_len_conversions::tried(k,
                     list<Int>{3,
                     (
                     []() noexcept { static constexpr py::bigint::Constant<554> k{

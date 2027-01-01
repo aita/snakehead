@@ -1024,7 +1024,7 @@ template <class T> void Popen<T>::_execute(std::variant<list<str>, str> args,
             (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (bytes) tmp_1,
             (list<bytes>) programs, (list<bytes>) comp, (list<str>) _exec_path_1, (str) d,
             (bytes) directory, (str) where, (list<str>) comp_2, (set<Int>) tmp_2,
-            (py::shadow::ErasedWide) held_3, (Int) fd, (bytes) kept, (py::ffi::CData*) a0,
+            (py::shadow::ErasedWide) held_3, (bytes) kept, (py::ffi::CData*) a0,
             (list<bytes>) comp_3, (py::ffi::CData*) a1, (Int) a2, (py::ffi::CData*) a3, (Int) a4,
             (bytes) _joined_3, (py::ffi::CData*) a5, (Int) a6, (py::ffi::CData*) a7, (Int) a8,
             (Int) a9, (Int) a10, (py::ffi::CData*) a11, (Int) a12, (Int) r, (Int) step);
@@ -1128,7 +1128,7 @@ template <class T> void Popen<T>::_execute(std::variant<list<str>, str> args,
     set<Int> tmp_2 = py::set_of(pass_fds);  SNK_KEEP(tmp_2); SNK_CHECK(504);
     {
         auto&& held_3 = tmp_2.sorted();  SNK_KEEP(held_3);
-        for (Int fd : held_3) {  SNK_KEEP(fd);
+        for (Int fd : held_3) {
             str tmp_3 = py::to_str(fd);  SNK_CHECK(504);
             comp_2.append(tmp_3);
         }
@@ -1247,7 +1247,7 @@ template <class T> Int Popen<T>::_wait(std::variant<double, Int, std::monostate>
     SNK_LIB_FRAME(Int);
 
     // L543: endtime = 0.0 if timeout is None else _time() + _float(timeout)
-    double value_1;  SNK_ROOTS_IN(py::ctx(), this, timeout, (Int) ms, (Int) child_sleep_1);
+    double value_1;  SNK_ROOTS_IN(py::ctx(), this, timeout, (Int) ms);
     if (timeout == none) {
         value_1 = 0.0;
     } else {
@@ -1283,7 +1283,7 @@ template <class T> Int Popen<T>::_wait(std::variant<double, Int, std::monostate>
         //           check_signals()
         Int child_sleep_1 = py::ffi::int_result(
                 py::host_call(ffi_fn_snakehead_system_child_sleep_, this->_record, ms));
-                SNK_KEEP(child_sleep_1); SNK_CHECK(554);
+                SNK_CHECK(554);
         if (child_sleep_1 == ::snk::snakehead_files::EINTR_) {
             py::check_signals();  SNK_CHECK(555);
         }
@@ -1362,10 +1362,10 @@ template <class T> void Popen<T>::send_signal(Int sig)
     //           if r < 0:
     //               raise os_error(r)
     Optional<Int> poll_1 = poll();  SNK_CHECK(577);
-    if (poll_1 == none) {  SNK_ROOTS_IN(py::ctx(), this, sig, (Int) r);
+    if (poll_1 == none) {  SNK_ROOTS_IN(py::ctx(), this, sig);
         Int r =
                 py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_child_signal_,
-                this->_record, sig));  SNK_KEEP(r); SNK_DROP(sig); SNK_CHECK(578);
+                this->_record, sig));  SNK_DROP(sig); SNK_CHECK(578);
         if (r < 0) {
             // L580: raise os_error(r)
             OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(580);

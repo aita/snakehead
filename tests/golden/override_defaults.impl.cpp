@@ -71,8 +71,6 @@ str A::snk_h_dflt_f(Int mask, Int x, str y)
 // L8: def g(self, x: float = 1.5) -> float:
 double A::snk_h_dflt_g(Int mask, double x)
 {
-    SNK_LIB_DEF(double);
-
     if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
         x = 1.5;
     }
@@ -83,8 +81,6 @@ double A::snk_h_dflt_g(Int mask, double x)
 // L11: def h(self, *, k: int = 0) -> int:
 Int A::snk_h_dflt_h(Int mask, Int k)
 {
-    SNK_LIB_DEF(Int);
-
     if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
         k = 0;
     }
@@ -221,8 +217,8 @@ void through(A* a)
     str dflt_f_1 = a->snk_h_dflt_f(3, 1, "a");  SNK_KEEP(dflt_f_1); SNK_CHECK(38);
     str dflt_f_2 = a->snk_h_dflt_f(2, 2, "a");  SNK_KEEP(dflt_f_2); SNK_CHECK(38);
     str dflt_f_3 = a->snk_h_dflt_f(1, 1, "z");  SNK_CHECK(38);
-    double dflt_g_1 = a->snk_h_dflt_g(1, 1.5);  SNK_CHECK(38);
-    Int dflt_h_1 = a->snk_h_dflt_h(1, 0);  SNK_CHECK(38);
+    double dflt_g_1 = a->snk_h_dflt_g(1, 1.5);
+    Int dflt_h_1 = a->snk_h_dflt_h(1, 0);
     Int h_1 = a->h(1);
     py::print(dflt_f_1, dflt_f_2, dflt_f_3, dflt_g_1, dflt_h_1, h_1);
             SNK_DROP(dflt_f_1, dflt_f_2); SNK_CHECK_GC(38);
@@ -259,7 +255,7 @@ void main()
     for (A* it : items) {  SNK_KEEP(it); SNK_GC_POLL(51);
         // L52: print(it.f(), it.g())
         str dflt_f_4 = it->snk_h_dflt_f(3, 1, "a");  SNK_CHECK(52);
-        double dflt_g_1 = it->snk_h_dflt_g(1, 1.5);  SNK_CHECK(52);
+        double dflt_g_1 = it->snk_h_dflt_g(1, 1.5);
         py::print(dflt_f_4, dflt_g_1);  SNK_CHECK(52);
     }
 }

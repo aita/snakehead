@@ -1,0 +1,21 @@
+snakehead-interface 1
+module dynamic_reached_end (dynamic_reached_end.py)
+imports _dyn_docs
+def name(n: int) -> str | None: may raise MemoryError, OverflowError; may allocate
+def first[T](xs: list[T], want: int | str) -> int | None: may raise KeyboardInterrupt, RecursionError; noalloc
+def early(n: int) -> str | None: may raise ValueError, RecursionError; noalloc
+class Node: heap
+  field key: int
+  field next: Node | None
+  def __init__(key: int, next: Node | None) -> None: noalloc; escapes key, next
+  def find(key: int) -> Node | None: may raise KeyboardInterrupt, RecursionError; noalloc; escapes self
+  def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+class Reader: heap
+  field text: str
+  def __init__(text: str) -> None: noalloc; escapes text
+  def number() -> int | None: may raise UnicodeEncodeError, RecursionError; may allocate
+  def __bool__() -> bool: noalloc
+def always(n: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate; escapes n
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, MemoryError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, MemoryError, KeyboardInterrupt; may allocate
+cpp-interface 752aad398e53d2349efd73f9b5e5a5ad

@@ -565,9 +565,8 @@ template <class T> Iterator<T>* deque<T>::_iter_of(deque<T>* other)
     SNK_LIB_FRAME(Iterator<T>*);
 
     // L172: return iter(self._items()) if other is self else iter(other)
-    bool tmp_1 = py::same_object(other, this);  SNK_CHECK(172);
-    Iterator<T>* value_1 = nullptr;
-    if (tmp_1) {  SNK_ROOTS_IN(py::ctx(), this);
+    Iterator<T>* value_1;
+    if (py::same_object(other, this)) {  SNK_ROOTS_IN(py::ctx(), this);
         list<T> _items_1 = _items();  SNK_CHECK(172);
         value_1 = py::iter_list(_items_1);
     } else {  SNK_ROOTS_IN(py::ctx(), other);
@@ -869,32 +868,28 @@ template <class T> Int deque<T>::count(T x)
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-        Int i_big_1;
-                SNK_ROOTS_IN(py::ctx(), this, x, state_, n, i_range_1, i_big_1,
-                        (std::tuple<T>) item);
+        Int i_big_1;  SNK_ROOTS_IN(py::ctx(), this, x, state_, n, i_range_1, i_big_1);
         for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
             // L299: item = (self[i],)
             T _getitem_1 = snk_u_ZuZugetitem_Zu(i_big_1);  SNK_CHECK(299);
-            std::tuple<T> item = std::tuple<T>{_getitem_1};  SNK_KEEP(item);
+            std::tuple<T> item = std::tuple<T>{_getitem_1};
             if (py::py_contains(item, x)) {
                 n = py::own::add<1>(n, Int(1));  SNK_KEEP(n);
             }
-                    SNK_DROP(item);
             if (this->_state != state_) {
                 // L303: raise RuntimeError("deque mutated during iteration")
                 SNK_RAISE(py::exception_with<RuntimeError>(
                         py::box(str("deque mutated during iteration"))), 303);
             }
         }
-    } else {  SNK_ROOTS_IN(py::ctx(), this, x, state_, n, (std::tuple<T>) item);
+    } else {  SNK_ROOTS_IN(py::ctx(), this, x, state_, n);
         for (std::int64_t i = i_a_1; i < i_b_1; i++) {
             // L299: item = (self[i],)
             T _getitem_2 = snk_u_ZuZugetitem_Zu(i);  SNK_CHECK(299);
-            std::tuple<T> item = std::tuple<T>{_getitem_2};  SNK_KEEP(item);
+            std::tuple<T> item = std::tuple<T>{_getitem_2};
             if (py::py_contains(item, x)) {
                 n = py::own::add<1>(n, Int(1));  SNK_KEEP(n);
             }
-                    SNK_DROP(item);
             if (this->_state != state_) {
                 // L303: raise RuntimeError("deque mutated during iteration")
                 SNK_RAISE(py::exception_with<RuntimeError>(
@@ -1057,8 +1052,8 @@ template <class T> deque<T>* deque<T>::snk_u_ZuZuimul_Zu(Int value)
         clear();  SNK_CHECK(357);
         return this;
     }
-            SNK_ROOTS_IN(py::ctx(), this, value, (list<T>) items, (Int) _from_1, (Int) _to_1,
-                    (py::RangeLoop<true>) _range_1, (Int) _big_1);
+            SNK_ROOTS_IN(py::ctx(), this, value, (list<T>) items, (py::RangeLoop<true>) _range_1,
+                    (Int) _big_1);
     list<T> items = _items();  SNK_KEEP(items); SNK_CHECK(359);
     // L360: for _ in range(value - 1):
     //           for x in items:
@@ -1068,7 +1063,7 @@ template <class T> deque<T>* deque<T>::snk_u_ZuZuimul_Zu(Int value)
     std::int64_t _a_1 = 0;
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
-    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);  SNK_KEEP(_from_1, _to_1);
+    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);  SNK_KEEP(_range_1);
         Int _big_1;  SNK_KEEP(_big_1);

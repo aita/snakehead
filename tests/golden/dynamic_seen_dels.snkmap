@@ -49,25 +49,25 @@ f 126 152 45 maybe
 155 55 def again(n):
 163 56 out = []
 174 57 for i in range(n):
-191 58 if i:
-192 59 try:
-194 60 out.append(x)
-l 193 196
-198 62 out.append(str(e))
-l 197 203
-205 63 x = i
-207 64 del x
-211 65 return out
-f 156 212 55 again
-215 68 def twice(n):
-222 69 x = n
-225 70 del x
-226 71 try:
-228 72 del x
-l 227 230
-232 74 return str(e)
-l 231 235
-236 71 try:
-f 216 239 68 twice
-242 77 print(f(3), last(4), rounds(3), branch(1), branch(2), read_after(1), maybe(0), maybe(1), again(3), twice(1))
-f 243 276 1 <module>
+190 58 if i:
+191 59 try:
+193 60 out.append(x)
+l 192 195
+197 62 out.append(str(e))
+l 196 202
+204 63 x = i
+206 64 del x
+210 65 return out
+f 156 211 55 again
+214 68 def twice(n):
+221 69 x = n
+224 70 del x
+225 71 try:
+227 72 del x
+l 226 229
+231 74 return str(e)
+l 230 234
+235 71 try:
+f 215 238 68 twice
+241 77 print(f(3), last(4), rounds(3), branch(1), branch(2), read_after(1), maybe(0), maybe(1), again(3), twice(1))
+f 242 275 1 <module>

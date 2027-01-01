@@ -117,7 +117,7 @@ Int peek_closure_1::operator()()
 }
 
 // L10: def make_counter(start: int) -> tuple[Callable[[], int], Callable[[], int]]:
-std::pair<fn<Int()>, fn<Int()>> make_counter(Int start)
+std::pair<fn<Int()>, fn<Int()>> make_counter(std::int64_t start)
 {
     SNK_DEF("make_counter", 10, std::pair<fn<Int()>, fn<Int()>>);
 
@@ -189,14 +189,14 @@ Int fact_closure_4::operator()(Int k)
 }
 
 // L44: def factorial(n: int) -> int:
-Int factorial(Int n)
+Int factorial(std::int64_t n)
 {
     SNK_DEF("factorial", 44, Int);
 
     py::Cell<fn<Int(Int)>>* fact = py::make<py::Cell<fn<Int(Int)>>>();
     fact->value = py::stored<fn<Int(Int)>>(fact, fact_closure_4{fact});  SNK_ROOTS(fact);
     // L49: return fact(n)
-    Int result_1 = fact->value(n);  SNK_CHECK(49);
+    Int result_1 = fact->value(Int(n));  SNK_CHECK(49);
     return result_1;
 }
 
@@ -223,7 +223,7 @@ Int fib_closure_5::operator()(Int k)
 }
 
 // L52: def fib_memo(n: int) -> int:
-Int fib_memo(Int n)
+Int fib_memo(std::int64_t n)
 {
     SNK_DEF("fib_memo", 52, Int);
 
@@ -232,7 +232,7 @@ Int fib_memo(Int n)
 
     fib->value = py::stored<fn<Int(Int)>>(fib, fib_closure_5{memo, fib});  SNK_ROOTS(fib);
     // L63: return fib(n)
-    Int result_1 = fib->value(n);  SNK_CHECK(63);
+    Int result_1 = fib->value(Int(n));  SNK_CHECK(63);
     return result_1;
 }
 
@@ -274,13 +274,13 @@ list<str> greet_all(list<str> names)
 }
 
 // L117: def apply_twice(f: Callable[[int], int], x: int) -> int:
-SNK_SMALL Int apply_twice(fn<Int(Int)> f, Int x)
+SNK_SMALL Int apply_twice(fn<Int(Int)> f, std::int64_t x)
 {
-    SNK_DEF("apply_twice", 117, Int);  SNK_ROOTS(f, x);
+    SNK_DEF("apply_twice", 117, Int);  SNK_ROOTS(f);
 
-    f(x);  SNK_CHECK_GC(118);
+    f(Int(x));  SNK_CHECK_GC(118);
     // L119: return f(x)
-    Int result_1 = f(x);  SNK_DROP(f, x); SNK_CHECK(119); SNK_GC_WITH(result_1);
+    Int result_1 = f(Int(x));  SNK_DROP(f); SNK_CHECK(119); SNK_GC_WITH(result_1);
     return result_1;
 }
 

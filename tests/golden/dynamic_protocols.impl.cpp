@@ -276,35 +276,35 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void HasArea::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void HasArea::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(HasArea, "HasArea", "__main__");
+const py::GcType HasArea::gc_type{sizeof(HasArea), nullptr, nullptr, false, 0,
+        &HasArea::descriptor};
+const py::Descriptor HasArea::descriptor{"HasArea", nullptr, &HasArea::gc_type, "__main__",
+        py::type_id("__main__", "HasArea"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<HasArea>};
 
 void Named::trace_fields(py::Tracer& t) const
 {
     HasArea::trace_fields(t);
 }
 
-const py::GcType Named::gc_type{sizeof(Named), &py::trace_object<Named>, HasArea::gc_type.finalize,
-        false, 0, &Named::descriptor};
+const py::GcType Named::gc_type{sizeof(Named), nullptr, HasArea::gc_type.finalize, false, 0,
+        &Named::descriptor};
 const py::Descriptor Named::descriptor{"Named", &HasArea::descriptor, &Named::gc_type, "__main__",
         py::type_id("__main__", "Named"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Named>, 1, py::ancestors<HasArea>};
 
-void Sized::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Sized::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Sized, "Sized", "__main__");
+const py::GcType Sized::gc_type{sizeof(Sized), nullptr, nullptr, false, 0, &Sized::descriptor};
+const py::Descriptor Sized::descriptor{"Sized", nullptr, &Sized::gc_type, "__main__",
+        py::type_id("__main__", "Sized"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Sized>};
 
 void Sq::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->a);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Sq, "Sq", "__main__");
@@ -326,8 +326,8 @@ void Lazy::trace_fields(py::Tracer& t) const
     HasArea::trace_fields(t);
 }
 
-const py::GcType Lazy::gc_type{sizeof(Lazy), &py::trace_object<Lazy>, HasArea::gc_type.finalize,
-        false, 0, &Lazy::descriptor};
+const py::GcType Lazy::gc_type{sizeof(Lazy), nullptr, HasArea::gc_type.finalize, false, 0,
+        &Lazy::descriptor};
 const py::Descriptor Lazy::descriptor{"Lazy", &HasArea::descriptor, &Lazy::gc_type, "__main__",
         py::type_id("__main__", "Lazy"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Lazy>, 1, py::ancestors<HasArea>};
@@ -337,8 +337,8 @@ void Bag::trace_fields(py::Tracer& t) const
     Sized::trace_fields(t);
 }
 
-const py::GcType Bag::gc_type{sizeof(Bag), &py::trace_object<Bag>, Sized::gc_type.finalize, false,
-        0, &Bag::descriptor};
+const py::GcType Bag::gc_type{sizeof(Bag), nullptr, Sized::gc_type.finalize, false, 0,
+        &Bag::descriptor};
 const py::Descriptor Bag::descriptor{"Bag", &Sized::descriptor, &Bag::gc_type, "__main__",
         py::type_id("__main__", "Bag"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Bag>, 1, py::ancestors<Sized>};
@@ -349,8 +349,7 @@ static const py::dyn::Method snk_dyn_HasArea_methods_[] = {
          return static_cast<HasArea*>(o)->HasArea::area(); }},
 };
 static const py::dyn::ClassTable snk_dyn_HasArea_{&HasArea::descriptor, nullptr, 0,
-        snk_dyn_HasArea_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<HasArea*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_HasArea_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<HasArea>())); }, "HasArea", 0, nullptr,
         0, &py::dyn::clone_object<HasArea>};
@@ -375,8 +374,7 @@ static const py::dyn::Field snk_dyn_Sized_attrs_[] = {
         &py::dyn::property_set},
 };
 static const py::dyn::ClassTable snk_dyn_Sized_{&Sized::descriptor, nullptr, 0, nullptr, 0,
-        snk_dyn_Sized_attrs_, 1, [](Object* o) -> Any* { return &static_cast<Sized*>(o)->dyn_attrs_;
-        }, nullptr, 0,
+        snk_dyn_Sized_attrs_, 1, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Sized>())); }, "Sized", 0, nullptr, 0,
         &py::dyn::clone_object<Sized>};
@@ -405,8 +403,7 @@ static const py::dyn::Field snk_dyn_Sq_attrs_[] = {
 };
 static const py::dyn::Param snk_dyn_Sq_init_[] = {{"a", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Sq_{&Sq::descriptor, snk_dyn_Sq_fields_, 1,
-        snk_dyn_Sq_methods_, 2, snk_dyn_Sq_attrs_, 1,
-        [](Object* o) -> Any* { return &static_cast<Sq*>(o)->dyn_attrs_; }, snk_dyn_Sq_init_, 1,
+        snk_dyn_Sq_methods_, 2, snk_dyn_Sq_attrs_, 1, nullptr, snk_dyn_Sq_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Sq>(), a0_))); },

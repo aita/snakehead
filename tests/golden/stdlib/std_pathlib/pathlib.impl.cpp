@@ -618,8 +618,8 @@ PurePath* PurePath::with_suffix(str suffix)
 // The final path component, minus its last suffix.
 str PurePath::stem()
 {
-    str name = this->name();  SNK_ROOTS_IN(py::ctx(), this, name, (Int) i, (str) stem);
-    Int i = name.rfind(".");  SNK_KEEP(i);
+    str name = this->name();  SNK_ROOTS_IN(py::ctx(), this, name, (str) stem);
+    Int i = name.rfind(".");
     if (i != -1) {
         str stem = name.slice(0, i);  SNK_KEEP(stem);
         if (py::len(stem.lstrip(".")) != 0) {
@@ -694,7 +694,7 @@ PurePath* PurePath::relative_to(
     SNK_LIB_FRAME(PurePath*);
 
     // L339: top: PurePath = other if isinstance(other, PurePath) else self.with_segments(other)
-    PurePath* value_1 = nullptr;
+    PurePath* value_1;
             SNK_ROOTS_IN(py::ctx(), this, other, (PurePath*) top, (PurePath*) above, (Int) step,
                     (list<str>) value_2);
     if (other.index() == 1) {
@@ -760,7 +760,7 @@ SNK_SMALL bool PurePath::is_relative_to(
 
     // L355: return self._starts_with(other if isinstance(other, PurePath) else
     //         self.with_segments(other))
-    PurePath* value_1 = nullptr;  SNK_ROOTS_IN(py::ctx(), this, other);
+    PurePath* value_1;  SNK_ROOTS_IN(py::ctx(), this, other);
     if (other.index() == 1) {
         value_1 = *std::get_if<1>(&other);
     } else {
@@ -839,7 +839,7 @@ bool PurePath::full_match(std::variant<::snk::snakehead_files::PathLike*, PurePa
 
     // L382: given: PurePath = pattern if isinstance(pattern, PurePath) else
     //         self.with_segments(pattern)
-    PurePath* value_1 = nullptr;  SNK_ROOTS_IN(py::ctx(), this, pattern, (str) path, (str) whole);
+    PurePath* value_1;  SNK_ROOTS_IN(py::ctx(), this, pattern, (str) path, (str) whole);
     if (pattern.index() == 1) {
         value_1 = *std::get_if<1>(&pattern);
     } else {
@@ -872,7 +872,7 @@ bool PurePath::match(std::variant<::snk::snakehead_files::PathLike*, PurePath*, 
     py::stack<::snk::snakehead_pattern::Pattern> pattern_obj;
     // L394: given: PurePath = path_pattern if isinstance(path_pattern, PurePath) else
     //         self.with_segments(path_pattern)
-    PurePath* value_1 = nullptr;
+    PurePath* value_1;
             SNK_ROOTS_IN(py::ctx(), this, path_pattern,
                     (py::stack<::snk::snakehead_pattern::Pattern>) pattern_obj, (PurePath*) given,
                     (list<str>) path_parts, (list<str>) pattern_parts);

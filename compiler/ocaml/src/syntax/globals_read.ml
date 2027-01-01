@@ -31,6 +31,7 @@ let module_ (m : A.module_) : A.module_ =
   let imports = List.concat_map imported m.body in
   let classes = List.filter_map (fun (s : A.stmt) -> match s.s with A.ClassDef c -> Some c.cname | _ -> None) m.body in
   let first = ref None in
+  let asked = ref [] and any_name = ref false in   (* the names that are written out; whether another is asked for *)
   let is_globals (e : A.expr) = match e.desc with A.Call ({ desc = A.Name "globals"; _ }, [], []) -> true | _ -> false in
   (* (a store or a del of an item is none of these) *)
   let stored = Hashtbl.create 4 in
@@ -51,6 +52,7 @@ let module_ (m : A.module_) : A.module_ =
   let truth e b = A.mk (A.Constant (A.Bool b)) { e.A.loc with col = e.A.loc.col + 1 } in
   let expr (e : A.expr) =
     let read args =
+      (match args with { A.desc = A.Constant (A.Str n); _ } :: _ -> asked := n :: !asked | _ -> any_name := true);
       if !first = None then first := Some e.loc;
       { e with desc = A.Call (A.mk (A.Name reader) e.loc, args, []) } in
     match e.desc with
@@ -82,10 +84,10 @@ let module_ (m : A.module_) : A.module_ =
       let name n = e (A.Name n) and text s = e (A.Constant (A.Str s)) in
       let raise_ exc args = st (A.Raise (Some (e (A.Call (name exc, args, []))), None)) in
       let given = [ "name"; "other"; "has_other"; "there" ] in
-      let of_module = List.sort_uniq compare (classes @ List.filter (fun n -> not (List.mem n (imports @ of_every_module))) names) in
+      let of_module = List.filter (fun n -> !any_name || List.mem n !asked) @@ List.sort_uniq compare (classes @ List.filter (fun n -> not (List.mem n (imports @ of_every_module))) names) in
       (* (a variable of the module that a parameter of the function would hide) *)
       let hidden n = List.mem n given in
-      let answer n = [ st (A.If (name "there", [ st (A.Return (Some (e (A.Constant (A.Bool true))))) ], [])); st (A.Return (Some (name n))) ] in
+      let answer n = [ st (A.If (name "there", [ st (A.Expr (name n)); st (A.Return (Some (e (A.Constant (A.Bool true))))) ], [])); st (A.Return (Some (name n))) ] in
       let tests = List.map (fun n -> st (A.If (e (A.Compare (name "name", [ A.Eq ], [ text n ])), answer n, []))) (List.filter (fun n -> not (hidden n)) of_module) in
       let no_values = List.sort_uniq compare (List.filter hidden of_module @ imports @ of_every_module) in
       let refused = st (A.If (e (A.Compare (name "name", [ A.In ], [ e (A.Tuple (List.map text no_values)) ])),

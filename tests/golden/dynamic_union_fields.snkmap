@@ -10,32 +10,32 @@ g 67
 g 90
 g 96
 107 23 def look(x):
-128 24 print(x.of, x.more, x.pair, x.plain, x.maybe, x.mixed)
-151 25 print(type(x.of).__name__, len(x.more), x.more == x.more, x.pair == x.pair)
-162 27 x.of is x.of, x.more[0] is x.more[0], x.pair[0] is x.more[0], x.mixed is x.mixed
-182 26 print(
-183 27 x.of is x.of, x.more[0] is x.more[0], x.pair[0] is x.more[0], x.mixed is x.mixed
-187 29 print(isinstance(x.of, Num), isinstance(x.of, Neg), x.mixed is None)
-189 30 x.more[0].value += 10
-212 31 x.pair[0].value += 5
-213 32 if x.of is not None:
-214 33 x.of.value = 99
-232 34 for m in x.more:
-236 35 print(m)
-245 36 print({x.plain: 1}[(1, 2)])
-f 108 248 23 look
-251 39 def put(x, v):
-260 40 x.of = v
-261 41 x.mixed = v
-263 42 print(x.of is v, x.mixed is v, x)
-f 252 270 39 put
-273 45 n = Num(1)
-278 46 g = Neg(n, (n, Num(2)), (n, 7), (1, 2), (n,), n)
-290 47 look(g)
-292 48 print(n, g)
-296 49 a = g
-297 50 look(a)
-299 51 put(g, None)
-302 52 put(g, Num(5))
-f 274 305 1 <module>
-309 45 n = Num(1)
+127 24 print(x.of, x.more, x.pair, x.plain, x.maybe, x.mixed)
+150 25 print(type(x.of).__name__, len(x.more), x.more == x.more, x.pair == x.pair)
+161 27 x.of is x.of, x.more[0] is x.more[0], x.pair[0] is x.more[0], x.mixed is x.mixed
+181 26 print(
+182 27 x.of is x.of, x.more[0] is x.more[0], x.pair[0] is x.more[0], x.mixed is x.mixed
+186 29 print(isinstance(x.of, Num), isinstance(x.of, Neg), x.mixed is None)
+188 30 x.more[0].value += 10
+211 31 x.pair[0].value += 5
+212 32 if x.of is not None:
+213 33 x.of.value = 99
+229 34 for m in x.more:
+233 35 print(m)
+242 36 print({x.plain: 1}[(1, 2)])
+f 108 245 23 look
+248 39 def put(x, v):
+257 40 x.of = v
+258 41 x.mixed = v
+260 42 print(x.of is v, x.mixed is v, x)
+f 249 267 39 put
+270 45 n = Num(1)
+275 46 g = Neg(n, (n, Num(2)), (n, 7), (1, 2), (n,), n)
+287 47 look(g)
+289 48 print(n, g)
+293 49 a = g
+294 50 look(a)
+296 51 put(g, None)
+299 52 put(g, Num(5))
+f 271 302 1 <module>
+306 45 n = Num(1)

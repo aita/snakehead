@@ -32,7 +32,6 @@ struct Row : Object {
     static const py::Descriptor descriptor;
     Optional<list<Any>> names{};
     Optional<dict<str, Any>> table{};
-    Any dyn_attrs_{};
 
     // L8: def __init__(self) -> None:
     SNK_SMALL void init_();

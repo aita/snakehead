@@ -45,7 +45,7 @@ For Snakehead's developers. What a program sees of `snakehead.ffi` is in [Callin
   library has is called through the C translation unit's slot, the address of what that unit
   and the linked program define under its name: a function of `set_source`'s code (a `static`
   one too), an inline function of the header, a static archive of the project's
-  (`build(libraries=)`), the C runtime (`abs`: `GetProcAddress` searches
+  (`libraries` in `[host]`), the C runtime (`abs`: `GetProcAddress` searches
   only the named DLL, where Linux's `dlsym` also searches the library's dependencies; the slot
   makes the two agree). The slot never makes the program link the library: on ELF and Mach-O it
   is a weak reference (`__attribute__((weakref("f")))`, null when nothing defines `f`); on

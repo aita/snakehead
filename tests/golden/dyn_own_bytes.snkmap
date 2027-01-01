@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file dyn_own_bytes.cppm dyn_own_bytes.py
 25 4 class B:
-37 9 class I:
-49 14 class L:
-61 19 class Bad:
+36 9 class I:
+47 14 class L:
+58 19 class Bad:
 file dyn_own_bytes.impl.cpp dyn_own_bytes.py
 24 5 def __bytes__(self):
 26 6 return b"own"

@@ -73,8 +73,8 @@ void shown(str s)
 void main()
 {
     SNK_DEF("main", 15, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (str) s, (list<str>) comp, (str) tmp_1,
-            (list<str>) comp_2, (str) tmp_2);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (list<str>) comp, (str) tmp_1, (list<str>) comp_2,
+            (str) tmp_2);
 
     {
         auto&& held = list<str>{"", "a", "plain", "\"", "\\", str(std::string_view("\000", 1)),
@@ -82,7 +82,7 @@ void main()
                 "\355\240\200", "a\nb\rc\td\014e\010f", str("x") * 125, str("x") * 126,
                 str("x") * 127, str("x") * 300, str("y") * 200 + "\"", str("é") * 100,
                 "mixed \"quotes\" \\ and 中文 😀 \177\001 end"};  SNK_KEEP(held); SNK_GC();
-        for (str s : held) {  SNK_KEEP(s); SNK_GC_POLL(16);
+        for (str s : held) {  SNK_GC_WITH(s); SNK_POLL(16);
             std_json_escapes::shown(s);  SNK_CHECK(19);
         }
     }

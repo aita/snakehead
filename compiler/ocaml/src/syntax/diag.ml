@@ -90,7 +90,7 @@ let tag_name tag = (kind_of tag).name
 let tag_named name = Option.map (fun k -> k.tag) (List.find_opt (fun k -> k.name = name) kinds)
 let tag_names = List.map (fun k -> k.name) kinds
 
-(* What the command line says, and what the project file does (warnings(...), build(pedantic=True)). A tag's own
+(* What the command line says, and what the project file does ([lints]). A tag's own
    mode wins over --pedantic, whichever is said where; of two that say the same thing, the command line's wins. *)
 type settings = { mutable modes : (tag * mode) list; mutable pedantic : bool option }
 let command = { modes = []; pedantic = None }
@@ -100,6 +100,26 @@ let project = { modes = []; pedantic = None }
    the module is parsed). In any other, one of stdlib/ or of an installed package, a tag keeps its default: no option
    raises it there, as the code is not the program's to mend; one that turns it off does so there too. *)
 let own : (string, settings) Hashtbl.t = Hashtbl.create 8
+
+(* Whether one of [patterns] names the module [name]: a.b, or a.* for a and all below it *)
+let names_module patterns name =
+  List.exists (fun p ->
+      if String.ends_with ~suffix:".*" p then
+        let above = String.sub p 0 (String.length p - 2) in name = above || String.starts_with ~prefix:(above ^ ".") name
+      else p = name) patterns
+
+(* What the project file says of some modules alone, [[overrides]], by their patterns; and what holds of each module of [own] by
+   them: between what its own comment says and what the project file says of all *)
+let overrides : (string list * settings) list ref = ref []
+let overridden : (string, settings) Hashtbl.t = Hashtbl.create 8
+let override ~file ~name =
+  match List.filter (fun (ms, _) -> names_module ms name) !overrides with
+  | [] -> Hashtbl.remove overridden file
+  | mine ->
+    (* (the last that names it holds) *)
+    let mine = List.rev_map snd mine in
+    Hashtbl.replace overridden file { modes = List.concat_map (fun s -> s.modes) mine; pedantic = List.find_map (fun s -> s.pedantic) mine }
+let of_file file = Option.to_list (Hashtbl.find_opt own file) @ Option.to_list (Hashtbl.find_opt overridden file)
 
 let mode_by levels tag =
   match List.find_map (fun s -> List.assoc_opt tag s.modes) levels with
@@ -113,11 +133,11 @@ let mode_of tag = mode_by [ command; project ] tag
 
 (* Whether --pedantic is said for a file *)
 let is_pedantic file =
-  List.find_map (fun s -> s.pedantic) ([ command ] @ Option.to_list (Hashtbl.find_opt own file) @ [ project ]) = Some true
+  List.find_map (fun s -> s.pedantic) ([ command ] @ of_file file @ [ project ]) = Some true
 
 let mode_in file tag =
   match Hashtbl.find_opt own file with
-  | Some module_ -> mode_by [ command; module_; project ] tag
+  | Some _ -> mode_by ([ command ] @ of_file file @ [ project ]) tag
   | None when file = "" -> mode_of tag
   | None -> if mode_of tag = Off then Off else (kind_of tag).default
 
@@ -131,12 +151,18 @@ let mode_name = function As_error -> "error" | Warn -> "warn" | Off -> "off"
 let quiet = ref false
 let all_off () = quiet := true; command.modes <- List.map (fun k -> (k.tag, Off)) kinds
 
+(* The texts of the warnings as they were printed, the last first: a build keeps them, and says them again when nothing has
+   changed (Driver.Build) *)
+let said_texts : string list ref = ref []
+
 (* A warning of no tag, about a comment for the compiler: printed at once, once for a place *)
 let remarked : (string * Ast.loc, unit) Hashtbl.t = Hashtbl.create 4
 let remark ~file (loc : Ast.loc) text =
   if not (!quiet || Hashtbl.mem remarked (file, loc)) then begin
     Hashtbl.replace remarked (file, loc) ();
-    prerr_endline (Printf.sprintf "%s:%d:%d: warning: %s" file loc.line (loc.col + 1) text)
+    let text = Printf.sprintf "%s:%d:%d: warning: %s" file loc.line (loc.col + 1) text in
+    said_texts := text :: !said_texts;
+    prerr_endline text
   end
 
 (* [once]: a cause that does not depend on the site (math's ulps, the hash of a str), printed once
@@ -178,10 +204,6 @@ let format_warning ~severity (w : warning) =
 (* What a tool shows of a warning, or None to leave it out: the REPL shows only the chunk's, at
    its own lines. *)
 let warning_view : (warning -> warning option) ref = ref (fun w -> Some w)
-
-(* Whether the last flush had a warning to show: such a build is not left out as unchanged (Driver.Build),
-   so that its warnings are printed again. *)
-let warned = ref false
 
 (* A build of several kinds checks the program once for each: a warning printed for one is not
    printed for the next. The texts printed so far, when it is to be so. *)
@@ -237,11 +259,12 @@ let take_warnings ~judged ~default =
         | _ -> None) ws in
   ws
 
-let print_warning w =
-  let text = format_warning ~severity:"warning" w in
+let print_text text =
+  said_texts := text :: !said_texts;
   match !printed with
   | Some seen when Hashtbl.mem seen text -> ()
   | seen -> Option.iter (fun seen -> Hashtbl.replace seen text ()) seen; prerr_endline text
+let print_warning w = print_text (format_warning ~severity:"warning" w)
 
 (* Whether the program is one that was loaded before (Front.load_program): what is to be said of it has been *)
 let said = ref false
@@ -254,7 +277,6 @@ let already_said f =
 let flush_warnings ?(judged = []) ~default () =
   if !said then warnings := [] else
   let ws = take_warnings ~judged ~default in
-  warned := ws <> [];
   let errors = List.filter (fun w -> mode_in w.wfile w.wtag = As_error) ws in
   List.iter (fun w -> if mode_in w.wfile w.wtag = Warn then print_warning w) ws;
   match List.rev errors with

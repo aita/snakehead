@@ -2,7 +2,7 @@ snakehead-sourcemap 1
 file recursion_defaults.cppm recursion_defaults.py
 0 31 main()
 31 21 class Walk:
-44 34 class Steps:
+43 34 class Steps:
 file recursion_defaults.impl.cpp recursion_defaults.py
 0 31 main()
 30 22 def go(self, n, seen=None):
@@ -10,35 +10,35 @@ file recursion_defaults.impl.cpp recursion_defaults.py
 f 31 43 22 go
 46 37 def by_name(self, k, o=None):
 51 38 return (k, o) if k > 5 else self.by_name(k=k + 1)
-f 47 59 37 by_name
-62 40 def by_place(self, k, o=None):
-67 41 return (k, o) if k > 5 else self.by_place(k + 1)
-f 63 76 40 by_place
-79 5 def through(x, acc=None):
-83 6 if not x:
-84 7 return acc
-88 8 return through(x - 1, acc)
-f 80 91 5 through
-94 11 def grown(xs, acc=()):
+f 47 60 37 by_name
+63 40 def by_place(self, k, o=None):
+68 41 return (k, o) if k > 5 else self.by_place(k + 1)
+f 64 77 40 by_place
+80 5 def through(x, acc=None):
+84 6 if not x:
+85 7 return acc
+89 8 return through(x - 1, acc)
+f 81 92 5 through
+95 11 def grown(xs, acc=()):
 106 12 return acc if not xs else grown(xs[1:], acc + (xs[0] * 2,))
-f 95 138 11 grown
-141 15 def swapped(x, a=None, b=None):
-146 16 if not x:
-148 17 return a is b
-154 18 return swapped(x - 1, b, a)
-f 142 156 15 swapped
-159 26 def main():
-169 27 print(through(3), grown([1, 2, 3]), grown("ab"), grown(()), swapped(3), swapped(3, 1), Walk().go(3))
-f 160 184 26 main
-187 0 
-196 11 def grown(xs, acc=()):
-201 30 if __name__ == "__main__":
-204 44 print(Steps().by_name(1), Steps().by_place(1))
-f 188 209 1 <module>
-213 0 
-232 26 def main():
-g 258
-259 26 def main():
+f 96 139 11 grown
+142 15 def swapped(x, a=None, b=None):
+147 16 if not x:
+149 17 return a is b
+155 18 return swapped(x - 1, b, a)
+f 143 157 15 swapped
+160 26 def main():
+170 27 print(through(3), grown([1, 2, 3]), grown("ab"), grown(()), swapped(3), swapped(3, 1), Walk().go(3))
+f 161 185 26 main
+188 0 
+197 11 def grown(xs, acc=()):
+202 30 if __name__ == "__main__":
+205 44 print(Steps().by_name(1), Steps().by_place(1))
+f 189 210 1 <module>
+214 0 
+233 26 def main():
+g 259
+260 26 def main():
 g 275
 276 26 def main():
 g 280

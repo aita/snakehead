@@ -210,7 +210,6 @@ void Row::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->names);
     py::trace(t, this->table);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Row, "Row", "__main__");
@@ -237,8 +236,7 @@ static const py::dyn::Method snk_dyn_Row_methods_[] = {
         return py::box(static_cast<Row*>(o)->fill(a0_)); }},
 };
 static const py::dyn::ClassTable snk_dyn_Row_{&Row::descriptor, snk_dyn_Row_fields_, 2,
-        snk_dyn_Row_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Row*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Row_methods_, 2, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Row>()))); },
         "Row.__init__", 0, nullptr, 0, &py::dyn::clone_object<Row>};

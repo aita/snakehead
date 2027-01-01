@@ -72,13 +72,13 @@ SNK_SMALL list<bool> optionals(Optional<str> x, Optional<str> y)
 }
 
 // L26: def text(n: int) -> str:
-SNK_SMALL str text(Int n)
+SNK_SMALL str text(std::int64_t n)
 {
-    SNK_DEF("text", 26, str);  SNK_ROOTS(n);
+    SNK_DEF("text", 26, str);
 
-    py::print("text", n);  SNK_CHECK_GC(27);
+    py::print("text", n);  SNK_GC();
     // L28: return "a" * n
-    str value_1 = str("a") * n;  SNK_DROP(n); SNK_CHECK(28); SNK_GC_WITH(value_1);
+    str value_1 = str("a") * n;  SNK_CHECK(28); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -97,14 +97,13 @@ SNK_SMALL list<bool> literal(str s)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (str) p_item_1, (py::shadow::ErasedWide) held_2,
-            (str) q_item_1, (str) p_1, (str) q_1, (Int) tmp_1, (Int) tmp_2, (str) same_1, (str) p_6,
-            (list<bool>) literal_1, (str) same_7, (list<bool>) maybe_1,
-            (std::variant<Int, str, std::monostate>) x, (list<bool>) three_1, (Optional<str>) x_1,
-            (list<bool>) maybe_2, (list<bool>) three_2, (list<bool>) three_3,
+    SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (str) p_1, (str) q_1,
+            (Int) tmp_1, (str) same_1, (str) p_6, (list<bool>) literal_1, (str) same_7,
+            (list<bool>) maybe_1, (std::variant<Int, str, std::monostate>) x, (list<bool>) three_1,
+            (Optional<str>) x_1, (list<bool>) maybe_2, (list<bool>) three_2, (list<bool>) three_3,
             (list<bool>) optionals_2, (dict<str, Int>) comp, (py::shadow::ErasedWide) held_3,
-            (str) counted47_28, (Int) i, (list<Int>) comp_2, (py::shadow::ErasedWide) held_4,
-            (str) w_2, (str) same_12, (str) text_3, (str) text_4);
+            (Int) i, (list<Int>) comp_2, (py::shadow::ErasedWide) held_4, (str) same_12,
+            (str) text_3, (str) text_4);
 
     str_equal::words = py::stored_global<list<str>>(
             list<str>{"", "a", "b", "ab", "aa", "ba", "abc", "axc", "abd", "xbc",
@@ -114,12 +113,12 @@ void snk_h_top()
             "a long literal, of more thaN thirty-two bytes"});  SNK_GC();
     {
         auto&& held = str_equal::words;  SNK_KEEP(held);
-        for (str p_item_1 : held) {  SNK_KEEP(p_item_1); SNK_GC();
+        for (str p_item_1 : held) {  SNK_GC_WITH(p_item_1);
             str_equal::p = p_item_1;  SNK_POLL(38);
             str_equal::snk_h_set_p = true;
             {
                 auto&& held_2 = str_equal::words;  SNK_KEEP(held_2);
-                for (str q_item_1 : held_2) {  SNK_KEEP(q_item_1); SNK_GC();
+                for (str q_item_1 : held_2) {  SNK_GC_WITH(q_item_1);
                     str_equal::q = q_item_1;  SNK_POLL(39);
                     str_equal::snk_h_set_q = true;
                     // L40: assert (p == q) == (words.index(p) == words.index(q))
@@ -128,7 +127,7 @@ void snk_h_top()
                     str p_2 = str_equal::p;
                     Int tmp_1 = str_equal::words.index(p_2);  SNK_KEEP(tmp_1); SNK_CHECK(40);
                     str q_2 = str_equal::q;
-                    Int tmp_2 = str_equal::words.index(q_2);  SNK_KEEP(tmp_2); SNK_CHECK(40);
+                    Int tmp_2 = str_equal::words.index(q_2);  SNK_CHECK(40);
                     if (!(p_1 == q_1 == (tmp_1 == tmp_2))) {
                         py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(40);
                     }
@@ -210,7 +209,7 @@ void snk_h_top()
     std::int64_t count47_28 = 0;
     {
         auto&& held_3 = str_equal::words;  SNK_KEEP(held_3);
-        for (str counted47_28 : held_3) {  SNK_KEEP(counted47_28); SNK_GC_POLL(47);
+        for (str counted47_28 : held_3) {  SNK_GC_WITH(counted47_28); SNK_POLL(47);
             Int i = py::small(count47_28);  SNK_KEEP(i);
             str w = counted47_28;
             count47_28 += 1;
@@ -224,7 +223,7 @@ void snk_h_top()
     list<Int> comp_2 = list<Int>::with_room(py::room_of(str_equal::words));  SNK_KEEP(comp_2);
     {
         auto&& held_4 = str_equal::words;  SNK_KEEP(held_4);
-        for (str w_2 : held_4) {  SNK_KEEP(w_2); SNK_GC_POLL(48);
+        for (str w_2 : held_4) {  SNK_GC_WITH(w_2); SNK_POLL(48);
             str same_11 = str_equal::same(w_2);  SNK_CHECK(48);
             Int item_1{};
             SNK_REQUIRE(str_equal::d.item(same_11, item_1), 48);

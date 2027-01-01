@@ -302,7 +302,7 @@ void snk_h_top()
                     (::snk::_dyn_collections::Counter*) stats_1, (Any) items_1, (Any) held55,
                     (::snk::_dyn_collections::Counter*) stats_2, (Any) tmp_3, (Any) tmp_4,
                     (Any) held55_2, (Optional<str>) plain_1);
-    ::snk::_dyn_bases::snk_h_init();
+    ::snk::_dyn_bases::snk_h_init();  SNK_CHECK(3);
     ::snk::_dyn_collections::snk_h_init();
 
     dynamic_lent_typed_pairs::lists =

@@ -72,8 +72,7 @@ void read_all(Bag* b, str name)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Point*) item_1, (py::shadow::ErasedWide) held, (str) name_item_1,
-            (list<Bag*>) tmp_12);
+    SNK_ROOTS((Point*) item_1, (py::shadow::ErasedWide) held, (list<Bag*>) tmp_12);
 
     reflect_containers::b = py::stored_global<Bag*>(
             py::init(py::make<Bag>(), list<Int>::to_fill(), dict<str, double>(),
@@ -135,7 +134,7 @@ void snk_h_top()
             };
             return py::of_rows<list<str>>(snk_rows_);
         }();  SNK_KEEP(held);
-        for (str name_item_1 : held) {  SNK_KEEP(name_item_1); SNK_GC();
+        for (str name_item_1 : held) {  SNK_GC_WITH(name_item_1);
             reflect_containers::name = name_item_1;  SNK_POLL(61);
             reflect_containers::snk_h_set_name = true;
             // L62: read_all(b, name)

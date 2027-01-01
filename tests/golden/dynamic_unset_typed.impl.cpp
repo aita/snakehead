@@ -330,8 +330,24 @@ void with_(Any b)
 // L52: def aug(n):
 Int aug(Any n)
 {
-    SNK_DEF("aug", 52, Int);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_gt(n, py::box(Int(1)), is_1))
+                break;
+            if (is_1) {
+                std::int64_t n_1 = 0;
+                if (!py::quick_add(1, 1, n_1))
+                    break;
+                return Int(n_1);
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"aug", snk_file_, 52};
+    SNK_FRAME(Int);
+    SNK_ENTER();
     const py::call_level level_;
     std::int64_t t;
     bool is_set_t = false;  SNK_ROOTS(n);

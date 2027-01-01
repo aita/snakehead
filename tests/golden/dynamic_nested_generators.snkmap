@@ -1,74 +1,74 @@
 snakehead-sourcemap 1
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
-32 178 def delegate_(it):
+32 164 def delegate_(it):
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-34 181 for value in it:
-36 182 given = yield value
-45 183 if given is not None:
-46 184 it.send(given)  # (CPython's AttributeError)
-68 202 given = yield value
-91 179 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
-101 180 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
-112 181 for value in it:
-121 185 return None
-125 186 given = None
-126 187 thrown = None
-127 188 while True:
-128 189 try:
-129 190 if thrown is not None:
-130 191 if not hasattr(it, "throw"):
-142 192 raise thrown
-152 193 value = it.throw(thrown)
-159 194 elif given is None:
-160 195 value = next(it)
-168 197 value = it.send(given)
+34 167 for value in it:
+36 168 given = yield value
+45 169 if given is not None:
+46 170 it.send(given)  # (CPython's AttributeError)
+68 188 given = yield value
+91 165 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
+101 166 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
+112 167 for value in it:
+121 171 return None
+125 172 given = None
+126 173 thrown = None
+127 174 while True:
+128 175 try:
+129 176 if thrown is not None:
+130 177 if not hasattr(it, "throw"):
+142 178 raise thrown
+152 179 value = it.throw(thrown)
+159 180 elif given is None:
+160 181 value = next(it)
+168 183 value = it.send(given)
 l 129 176
-178 199 return stop.value
+178 185 return stop.value
 l 177 180
-181 189 try:
-185 200 thrown = None
-188 201 try:
-197 204 if hasattr(it, "close"):
-200 205 it.close()
-203 206 raise
-207 201 try:
-211 208 thrown = e
+181 175 try:
+185 186 thrown = None
+188 187 try:
+197 190 if hasattr(it, "close"):
+200 191 it.close()
+203 192 raise
+207 187 try:
+211 194 thrown = e
 file dynamic_nested_generators.cppm dynamic_nested_generators.py
 33 32 def children():
 40 42 def pick(k):
 48 26 class Tree:
-73 32 def children():
-111 42 def pick(k):
-155 7 def inner(m):
-183 18 def joined():
-211 52 def gen(x):
-236 60 def gen():
-259 69 def gen(n):
-285 83 def gen(n):
-325 98 def gen():
-359 109 def gen(n):
-387 114 def outer(n):
-416 122 def gen():
-445 130 def gen(q):
-469 138 def inner(k):
-497 137 def outer(m):
-538 150 def powers(k):
-567 160 def gen():
-599 7 def inner(m):
-610 18 def joined():
-622 52 def gen(x):
-636 60 def gen():
-647 69 def gen(n):
-658 83 def gen(n):
-669 98 def gen():
-680 109 def gen(n):
-688 114 def outer(n):
-699 122 def gen():
-710 130 def gen(q):
-721 138 def inner(k):
-729 137 def outer(m):
-740 150 def powers(k):
-751 160 def gen():
+72 32 def children():
+110 42 def pick(k):
+154 7 def inner(m):
+182 18 def joined():
+210 52 def gen(x):
+235 60 def gen():
+258 69 def gen(n):
+284 83 def gen(n):
+324 98 def gen():
+358 109 def gen(n):
+386 114 def outer(n):
+415 122 def gen():
+444 130 def gen(q):
+468 138 def inner(k):
+496 137 def outer(m):
+537 150 def powers(k):
+566 160 def gen():
+598 7 def inner(m):
+609 18 def joined():
+621 52 def gen(x):
+635 60 def gen():
+646 69 def gen(n):
+657 83 def gen(n):
+668 98 def gen():
+679 109 def gen(n):
+687 114 def outer(n):
+698 122 def gen():
+709 130 def gen(q):
+720 138 def inner(k):
+728 137 def outer(m):
+739 150 def powers(k):
+750 160 def gen():
 file dynamic_nested_generators.impl.cpp dynamic_nested_generators.py
 29 27 def __init__(self, value, below):
 31 28 self.value = value
@@ -212,106 +212,106 @@ f 1599 1628 59 mixed
 1630 69 def gen(n):
 f 1631 1635 69 gen
 1638 68 def sent():
-1644 69 def gen(n):
-1648 76 g = gen(1)
-1652 77 out = [next(g), next(g), g.send(10), next(g)]
-1657 78 g.close()
-1658 79 return out
-f 1639 1659 68 sent
-1661 83 def gen(n):
-f 1662 1675 83 gen
-1678 82 def closed(log):
-1687 83 def gen(n):
-1690 90 g = gen(5)
-1692 91 first = next(g)
-1693 92 g.close()
-1696 93 left = gen(1)
-1699 94 return first, next(left), next(left, "end")
-f 1679 1704 82 closed
-1706 98 def gen():
-f 1707 1711 98 gen
-1714 97 def thrown():
-1723 98 def gen():
-1727 104 g = gen()
-1730 105 return next(g), g.throw(ValueError("four")), next(g, None)
-f 1715 1742 97 thrown
-1744 109 def gen(n):
-f 1745 1749 109 gen
-1751 114 def outer(n):
-f 1752 1756 114 outer
-1759 108 def result():
-1770 109 def gen(n):
-1774 114 def outer(n):
-1777 118 return list(outer(3))
-f 1760 1781 108 result
-1783 122 def gen():
-f 1784 1788 122 gen
-1791 121 def given_away(n):
-1795 122 def gen():
-1797 126 return gen
-f 1792 1798 121 given_away
-1800 130 def gen(q):
-f 1801 1805 130 gen
-1808 129 def unused():
-1812 130 def gen(q):
-1815 133 return 3
-f 1809 1816 129 unused
-1818 138 def inner(k):
-f 1819 1823 138 inner
-1825 137 def outer(m):
-f 1826 1830 137 outer
-1833 136 def inside(n):
-1839 137 def outer(m):
-1843 146 return sum(outer(n))
-l 1850 1856
-l 1857 1858
-f 1834 1860 136 inside
-1862 150 def powers(k):
-f 1863 1867 150 powers
-1870 149 def big(n):
-1876 150 def powers(k):
-1880 156 return sum(powers(n))
-l 1888 1894
-l 1895 1896
-f 1871 1898 149 big
-1900 160 def gen():
-f 1901 1905 160 gen
-1908 159 def fails(n):
-1915 160 def gen():
-1917 164 out = []
-1918 165 try:
-1922 166 for x in gen():
-1926 167 out.append(x)
-l 1925 1929
-l 1930 1931
-l 1919 1932
-1934 169 out.append(str(e))
-l 1933 1936
-1937 170 return out
-f 1909 1938 159 fails
-1941 173 def main():
-1957 174 print(numbers(1000))
-1960 175 print(captured(["a", "", "bc"], "-"), captured([], "+"))
-1966 176 t = Tree(1, [Tree(2, [Tree(5, [])]), Tree(3, [])])
-1975 177 print(t.walk(), t.deep(5))
-1979 178 print(two_types(True), two_types(False))
-1989 179 print(mixed())
-1992 180 print(sent())
-1994 181 log = []
-1996 182 print(closed(log), log)
-2000 183 print(thrown())
-2003 184 print(result())
-2005 185 make = given_away(3)
-2008 186 print(list(make()), [b for a, b in make()], dict(make()))
-2039 187 print(unused())
-2042 188 print(inside(5))
-2045 189 print(big(12))
-2048 190 print(fails(4))
-f 1942 2050 173 main
-2053 0 
-2057 193 main()
-f 2054 2058 1 <module>
-2062 0 
-g 2394
-g 2398
-g 2401
+1646 69 def gen(n):
+1650 76 g = gen(1)
+1654 77 out = [next(g), next(g), g.send(10), next(g)]
+1659 78 g.close()
+1661 79 return out
+f 1639 1662 68 sent
+1664 83 def gen(n):
+f 1665 1678 83 gen
+1681 82 def closed(log):
+1690 83 def gen(n):
+1693 90 g = gen(5)
+1695 91 first = next(g)
+1696 92 g.close()
+1699 93 left = gen(1)
+1702 94 return first, next(left), next(left, "end")
+f 1682 1707 82 closed
+1709 98 def gen():
+f 1710 1714 98 gen
+1717 97 def thrown():
+1726 98 def gen():
+1730 104 g = gen()
+1733 105 return next(g), g.throw(ValueError("four")), next(g, None)
+f 1718 1745 97 thrown
+1747 109 def gen(n):
+f 1748 1752 109 gen
+1754 114 def outer(n):
+f 1755 1759 114 outer
+1762 108 def result():
+1773 109 def gen(n):
+1777 114 def outer(n):
+1780 118 return list(outer(3))
+f 1763 1784 108 result
+1786 122 def gen():
+f 1787 1791 122 gen
+1794 121 def given_away(n):
+1798 122 def gen():
+1800 126 return gen
+f 1795 1801 121 given_away
+1803 130 def gen(q):
+f 1804 1808 130 gen
+1811 129 def unused():
+1815 130 def gen(q):
+1818 133 return 3
+f 1812 1819 129 unused
+1821 138 def inner(k):
+f 1822 1826 138 inner
+1828 137 def outer(m):
+f 1829 1833 137 outer
+1836 136 def inside(n):
+1842 137 def outer(m):
+1846 146 return sum(outer(n))
+l 1853 1859
+l 1860 1861
+f 1837 1863 136 inside
+1865 150 def powers(k):
+f 1866 1870 150 powers
+1873 149 def big(n):
+1879 150 def powers(k):
+1883 156 return sum(powers(n))
+l 1891 1897
+l 1898 1899
+f 1874 1901 149 big
+1903 160 def gen():
+f 1904 1908 160 gen
+1911 159 def fails(n):
+1918 160 def gen():
+1920 164 out = []
+1921 165 try:
+1925 166 for x in gen():
+1929 167 out.append(x)
+l 1928 1932
+l 1933 1934
+l 1922 1935
+1937 169 out.append(str(e))
+l 1936 1939
+1940 170 return out
+f 1912 1941 159 fails
+1944 173 def main():
+1960 174 print(numbers(1000))
+1963 175 print(captured(["a", "", "bc"], "-"), captured([], "+"))
+1969 176 t = Tree(1, [Tree(2, [Tree(5, [])]), Tree(3, [])])
+1978 177 print(t.walk(), t.deep(5))
+1982 178 print(two_types(True), two_types(False))
+1992 179 print(mixed())
+1995 180 print(sent())
+1997 181 log = []
+1999 182 print(closed(log), log)
+2003 183 print(thrown())
+2006 184 print(result())
+2008 185 make = given_away(3)
+2011 186 print(list(make()), [b for a, b in make()], dict(make()))
+2042 187 print(unused())
+2045 188 print(inside(5))
+2048 189 print(big(12))
+2051 190 print(fails(4))
+f 1945 2053 173 main
+2056 0 
+2060 193 main()
+f 2057 2061 1 <module>
+2065 0 
+g 2396
+g 2400
+g 2403

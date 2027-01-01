@@ -324,10 +324,8 @@ void main()
     list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
             SNK_ROOTS(comp, (fn<void()>) _call0_1, (list<::snk::threading::Thread*>) readers,
                     (list<::snk::threading::Thread*>) comp_2, (py::shadow::ErasedWide) held,
-                    (Int) sign, (fn<void()>) _call2_1, (list<::snk::threading::Thread*>) writers,
-                    (::snk::threading::Thread*) t, (py::shadow::ErasedWide) held_2,
-                    (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
-                    (::snk::threading::Thread*) t_item_3, (Body*) last, (set<str>) tmp_1);
+                    (fn<void()>) _call2_1, (list<::snk::threading::Thread*>) writers,
+                    (py::shadow::ErasedWide) held_2, (Body*) last, (set<str>) tmp_1);
     for (std::int64_t ZuZu109_14 = 0; ZuZu109_14 < 2; ) {  SNK_GC_POLL(109);
         const std::int64_t ZuZu109_14_end_1 = py::range_block_end(ZuZu109_14, 2, 1);
         for (; ZuZu109_14 < ZuZu109_14_end_1; ZuZu109_14++) {  SNK_GC();
@@ -345,7 +343,8 @@ void main()
             SNK_KEEP(comp_2);
     {
         auto held = list<Int>{1, -1};  SNK_KEEP(held);
-        for (Int sign : held) {  SNK_KEEP(sign); SNK_GC_POLL(110);
+        for (Int sign : held) {  SNK_GC_WITH(sign);
+            SNK_REQUIRE(SNK_POLLED_WITH(sign), 110);
             // L110: [threading.Thread(target=write, args=(sign, 6000)) for sign in (1, -1)]
             fn<void()> _call2_1 = ::snk::threading::_call2<Int, Int>(threads_values::write, sign,
                     6000);  SNK_KEEP(_call2_1);
@@ -356,25 +355,28 @@ void main()
         }
     }
     list<::snk::threading::Thread*> writers = comp_2;  SNK_KEEP(writers); SNK_DROP(comp_2);
-    ::snk::threading::Thread* t;
+    ::snk::threading::Thread* t = nullptr;
     {
-        auto held_2 = readers + writers;  SNK_KEEP(held_2); SNK_GC();
-        for (::snk::threading::Thread* t_item_1 : held_2) {  SNK_KEEP(t_item_1); SNK_GC();
-            t = t_item_1;  SNK_KEEP(t); SNK_POLL(111);
+        auto held_2 = readers + writers;  SNK_KEEP(held_2); SNK_GC_WITH(t);
+        for (::snk::threading::Thread* t_item_1 : held_2) {  SNK_GC_WITH(t, t_item_1);
+            t = t_item_1;
+            SNK_REQUIRE(SNK_POLLED_WITH(t), 111);
             t->start();  SNK_CHECK(112);
         }
     }
-    for (::snk::threading::Thread* t_item_2 : writers) {  SNK_KEEP(t_item_2); SNK_GC();
-        t = t_item_2;  SNK_KEEP(t); SNK_POLL(113);
+    for (::snk::threading::Thread* t_item_2 : writers) {  SNK_GC_WITH(t, t_item_2);
+        t = t_item_2;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 113);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(114);
     }
             SNK_DROP(writers);
     py::load_global(threads_values::STOP)->set();  SNK_CHECK(115);
-    for (::snk::threading::Thread* t_item_3 : readers) {  SNK_KEEP(t_item_3); SNK_GC();
-        t = t_item_3;  SNK_KEEP(t); SNK_POLL(116);
+    for (::snk::threading::Thread* t_item_3 : readers) {  SNK_GC_WITH(t, t_item_3);
+        t = t_item_3;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 116);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(117);
     }
-            SNK_DROP(readers, t);
+            SNK_DROP(readers);
     threads_values::write(1, 16);  SNK_CHECK(118);
     // L119: last = BODIES[7]
     Body* item_1 = nullptr;

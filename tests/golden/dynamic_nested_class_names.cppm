@@ -27,7 +27,6 @@ struct snk_u_OuterZpItemZpDeep : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any v{};
-    Any dyn_attrs_{};
 
     // L16: def __init__(self, v):
     SNK_SMALL void init_(Int v);
@@ -42,7 +41,6 @@ struct snk_u_OuterZpItem : Object {
     static const py::Descriptor descriptor;
     Int k{};
     Int n{};
-    Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
     void init_(Int k, Int n = 0);
@@ -84,9 +82,8 @@ struct snk_u_OuterZpError : Exception {
 struct Outer : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L29: @dataclass
@@ -133,7 +130,7 @@ struct lambda_closure_0 {
 
 // L47: lambda:
 struct lambda_closure_1 {
-    Any color;
+    const py::Descriptor* color;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;

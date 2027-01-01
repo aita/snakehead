@@ -695,7 +695,7 @@ template <Source_int_None_Zuprotocol Source_s3> SNK_SMALL str maybe(Source_s3 s)
     if (v == none) {
         value_1 = "none";
     } else {  SNK_ROOTS(v);
-        str tmp_1 = py::to_str(*v + 1);  SNK_DROP(v); SNK_CHECK(132); SNK_GC_WITH(tmp_1);
+        str tmp_1 = py::to_str(*v + 1);  SNK_DROP(v); SNK_CHECK(132); SNK_GC_WITH(value_1, tmp_1);
         value_1 = tmp_1;
     }
     return value_1;

@@ -9,6 +9,7 @@
 //         (docs/design/hir-opt.md).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module functions_by_type;
@@ -61,21 +62,27 @@ template <class T> SNK_SMALL void Items<T>::init_()
 // L9: def each(self, f: Callable[[T], None]) -> None:
 template <class T> void Items<T>::each(fn<void(T)> f)
 {
-    SNK_DEF("each", 9, void);  SNK_ROOTS(this, f, (T) x);
+    SNK_DEF("each", 9, void);
 
-    for (T x : this->xs) {  SNK_KEEP(x); SNK_GC_POLL(10);
-        f(x);  SNK_CHECK(11);
+    {
+        auto&& held = this->xs;  SNK_ROOTS(this, f, (py::shadow::ErasedWide) held); SNK_KEEP(held);
+        for (T x : held) {  SNK_GC_WITH(x); SNK_POLL(10);
+            f(x);  SNK_CHECK(11);
+        }
     }
 }
 
 // L13: def some(self, f: Callable[[T], bool]) -> bool:
 template <class T> bool Items<T>::some(fn<bool(T)> f)
 {
-    SNK_DEF("some", 13, bool);  SNK_ROOTS(this, f, (T) x);
+    SNK_DEF("some", 13, bool);
 
-    for (T x : this->xs) {  SNK_KEEP(x); SNK_GC_POLL(14);
-        if (f(x)) {
-            return true;
+    {
+        auto&& held = this->xs;  SNK_ROOTS(this, f, (py::shadow::ErasedWide) held); SNK_KEEP(held);
+        for (T x : held) {  SNK_GC_WITH(x); SNK_POLL(14);
+            if (f(x)) {
+                return true;
+            }
         }
     }
     return false;
@@ -102,7 +109,7 @@ struct Holder;
 
 // L33: lambda x:
 struct lambda_closure_13 {
-    Int n;
+    std::int64_t n;
     bool operator()(Int x);
     void trace_fields(py::Tracer& t) const;
 };
@@ -129,7 +136,7 @@ struct Holder : Object {
     virtual void each(fn<void(Int)> f);
 
     // L32: def has(self, n: int) -> bool:
-    bool has(Int n);
+    bool has(std::int64_t n);
 
     // L35: def keep(self, f: Callable[[int], None]) -> None:
     SNK_SMALL void keep(fn<void(Int)> f);
@@ -164,10 +171,10 @@ SNK_SMALL Int twice(fn<Int(Int)> f, Int x);
 SNK_SMALL Int pick(bool first, fn<Int(Int)> f, fn<Int(Int)> g);
 
 // L72: def changed(f: Callable[[int], int], x: int) -> int:
-SNK_SMALL Int changed(fn<Int(Int)> f, Int x);
+SNK_SMALL Int changed(fn<Int(Int)> f, std::int64_t x);
 
 // L78: def defaulted(x: int, f: Callable[[int], int] = double) -> int:
-SNK_SMALL Int defaulted(Int x, fn<Int(Int)> f = functions_by_type::double_);
+SNK_SMALL Int defaulted(std::int64_t x, fn<Int(Int)> f = functions_by_type::double_);
 
 // L83: lambda x:
 struct lambda_closure_0 {
@@ -181,10 +188,10 @@ struct lambda_closure_0 {
 fn<Int(Int)> inside(fn<Int(Int)> f);
 
 // L86: def down(f: Callable[[int], None], n: int) -> None:
-void down(fn<void(Int)> f, Int n);
+void down(fn<void(Int)> f, std::int64_t n);
 
 // L92: def texts(f: Callable[[str, list[int]], str], n: int) -> list[str]:
-list<str> texts(fn<str(str, list<Int>)> f, Int n);
+list<str> texts(fn<str(str, list<Int>)> f, std::int64_t n);
 
 // L99: def fails(f: Callable[[int], int]) -> int:
 SNK_SMALL Int fails(fn<Int(Int)> f);

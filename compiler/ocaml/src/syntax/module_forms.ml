@@ -10,7 +10,7 @@
 
    so that what reads these names after it (the passes, the checker) has one form of them. A name the module has for
    something else where it is read cannot be imported this way: an error. Of dynamic code, whose modules are
-   values (Semantic.Dynamic), typing, dataclasses and types alone. *)
+   values (Semantic.Dynamic), all but enum. *)
 
 module A = Ast
 module W = Ast_walk
@@ -35,6 +35,13 @@ let bound_by (s : A.stmt) = match s.s with
 
 (* The statements of the module's top, those of its `if` blocks (TYPE_CHECKING) included *)
 let rec top (body : A.stmt list) = List.concat_map (fun (s : A.stmt) -> match s.s with A.If (_, a, b) -> (s :: top a) @ top b | _ -> [ s ]) body
+
+(* Whether [body] reads `collections.abc`, which `import collections` alone gives as well *)
+let reads_abc (body : A.stmt list) =
+  let found = ref false in
+  List.iter (fun s -> ignore (Ctxmgr.map_stmt (fun (e : A.expr) ->
+      (match e.desc with A.Attribute ({ desc = A.Name "collections"; _ }, "abc") -> found := true | _ -> ()); e) s)) body;
+  !found
 
 (* What the names of a scope are bound to by its own statements, imports included *)
 let bindings (body : A.stmt list) =
@@ -76,12 +83,56 @@ let two_argument_super (m : A.module_) : A.module_ =
       | _ -> s in
     { A.body = List.map stmt m.body }
 
+(* `import types` and `from typing import Any` inside a function of dynamic code: nothing of such a module runs, so the import is one of
+   the module's top, where the module and the function have the name for nothing else (else it stays, and is an error) *)
+let hoisted (m : A.module_) : A.module_ =
+  let top_names = lazy (bindings (List.filter (fun (s : A.stmt) -> match s.s with A.Import _ | A.ImportFrom _ -> false | _ -> true) m.body)) in
+  let given = lazy (List.concat_map (fun (s : A.stmt) -> match s.s with
+      | A.Import als -> List.map (fun (a : A.alias) -> (Option.value a.asname ~default:(List.hd (String.split_on_char '.' a.aname)), a.aname)) als
+      | A.ImportFrom (md, als, _) -> List.map (fun (a : A.alias) -> (Option.value a.asname ~default:a.aname, Option.value md ~default:"" ^ ":" ^ a.aname)) als
+      | _ -> []) (top m.body)) in
+  let made = ref [] in
+  let free own n what =
+    not (Hashtbl.mem own n) && not (Hashtbl.mem (Lazy.force top_names) n)
+    && List.for_all (fun (n', what') -> n' <> n || what' = what) (Lazy.force given @ List.map fst !made) in
+  let rec func own (s : A.stmt) : A.stmt list = match s.s with
+    | A.FunctionDef f ->
+      let own' = bindings (without f.body) in
+      let a = f.fargs in
+      List.iter (fun (x : A.arg) -> Hashtbl.replace own' x.name ()) (a.posonlyargs @ a.args @ Option.to_list a.vararg @ a.kwonlyargs @ Option.to_list a.kwarg);
+      [ { s with s = A.FunctionDef { f with body = block (Some own') f.body } } ]
+    | A.ClassDef c -> [ { s with s = A.ClassDef { c with cbody = block own c.cbody } } ]
+    | A.Import als when own <> None ->
+      let own = Option.get own in
+      let ours, rest = List.partition (fun (a : A.alias) -> List.mem a.aname modules
+                                                            && free own (Option.value a.asname ~default:(List.hd (String.split_on_char '.' a.aname))) a.aname) als in
+      List.iter (fun (a : A.alias) -> note (Option.value a.asname ~default:(List.hd (String.split_on_char '.' a.aname)), a.aname) { s with s = A.Import [ a ] }) ours;
+      if ours = [] then [ s ] else if rest = [] then [] else [ { s with s = A.Import rest } ]
+    | A.ImportFrom (Some md, als, 0) when own <> None && (List.mem md modules || (md = "collections" && List.for_all (fun (a : A.alias) -> a.aname = "abc") als))
+                                          && List.for_all (fun (a : A.alias) -> free (Option.get own) (Option.value a.asname ~default:a.aname) (md ^ ":" ^ a.aname)) als ->
+      List.iter (fun (a : A.alias) -> note (Option.value a.asname ~default:a.aname, md ^ ":" ^ a.aname) { s with s = A.ImportFrom (Some md, [ a ], 0) }) als;
+      []
+    | _ -> [ W.map_blocks (block own) s ]
+  and block own body = match List.concat_map (func own) body with
+    | [] when body <> [] -> [ { (List.hd body) with s = A.Pass } ]
+    | b -> b
+  and note key s = if not (List.mem_assoc key !made || List.mem key (Lazy.force given)) then made := !made @ [ (key, s) ]
+  and without body = List.filter (fun (s : A.stmt) -> match s.s with A.Import _ | A.ImportFrom _ -> false | _ -> true) (List.map (W.map_blocks without) body) in
+  let body = block None m.body in
+  if !made = [] then m
+  else
+    let rec put = function
+      | ({ A.s = A.Expr { desc = A.Constant (A.Str _); _ }; _ } as s) :: rest -> s :: put rest
+      | rest -> List.map snd !made @ rest in
+    { A.body = put body }
+
 let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
-  let m = two_argument_super m in
+  let m = two_argument_super (if dynamic then hoisted m else m) in
   let tops = top m.body in
-  let named = List.filter (fun (_, md) -> not dynamic || List.mem md [ "typing"; "dataclasses"; "types" ]) (List.concat_map bound_by tops) in
+  let named = List.filter (fun (_, md) -> not dynamic || List.mem md [ "typing"; "dataclasses"; "types"; "collections.abc"; "collections" ]) (List.concat_map bound_by tops) in
   if List.for_all (fun (_, md) -> md = "collections") named
-     && (dynamic || not (List.exists (fun (s : A.stmt) -> match s.s with A.Import als -> List.exists (fun (a : A.alias) -> a.aname = "collections.abc") als | _ -> false) tops))
+     && (not (List.exists (fun (s : A.stmt) -> match s.s with A.Import als -> List.exists (fun (a : A.alias) -> a.aname = "collections.abc") als | _ -> false) tops))
+     && not (named <> [] && reads_abc m.body)
   then m
   else begin
     let is_import (s : A.stmt) = match s.s with A.Import _ | A.ImportFrom _ -> true | _ -> false in

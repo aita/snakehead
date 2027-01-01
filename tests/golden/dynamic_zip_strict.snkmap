@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file dynamic_zip_strict.cppm dynamic_zip_strict.py
 30 37 class Yes:
-54 30 def numbers(n):
-93 50 print(next(z), attempt(lambda: next(z)), attempt(lambda: next(z, "over")))
-109 56 print([a + b for a, b in zip([1, 2], [3, 4], strict=True)], attempt(lambda: [a for a, b in zip([1, 2], [3], strict=True)]))
+53 30 def numbers(n):
+92 50 print(next(z), attempt(lambda: next(z)), attempt(lambda: next(z, "over")))
+108 56 print([a + b for a, b in zip([1, 2], [3, 4], strict=True)], attempt(lambda: [a for a, b in zip([1, 2], [3], strict=True)]))
 file dynamic_zip_strict.impl.cpp dynamic_zip_strict.py
 30 38 def __bool__(self):
 34 39 print("asked")

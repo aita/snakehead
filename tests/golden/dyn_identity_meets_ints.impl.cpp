@@ -95,13 +95,12 @@ void snk_h_top()
     dyn_identity_meets_ints::nodes = py::stored_global<list<Node*>>(comp);
     Any comp_2 = py::dyn::empty_dict();  SNK_CHECK(18);
             SNK_ROOTS(comp, comp_2, (Any) tmp_1, (Any) tmp_2, (py::shadow::ErasedWide) held,
-                    (Node*) x, (py::shadow::ErasedWide) held_2, (Node*) x_3, (Int) tmp_7,
-                    (py::shadow::ErasedWide) held_3, (Node*) x_item_1, (Node*) x_2, (Int) tmp_9,
-                    (Int) tmp_10, (Any) tmp_11, (py::shadow::ErasedWide) held_4, (Node*) x_4,
-                    (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_17,
-                    (Any) tmp_18, (Any) comp_4, (py::shadow::ErasedWide) held_5, (Node*) x_5,
-                    (Any) tmp_20, (Int) tmp_22, (Any) tmp_23, (Any) tmp_24, (Any) tmp_25,
-                    (Any) tmp_26);
+                    (py::shadow::ErasedWide) held_2, (Int) tmp_7, (py::shadow::ErasedWide) held_3,
+                    (Node*) x_2, (Int) tmp_9, (Int) tmp_10, (Any) tmp_11,
+                    (py::shadow::ErasedWide) held_4, (Node*) x_4, (Any) tmp_12, (Any) tmp_13,
+                    (Any) tmp_14, (Any) tmp_15, (Any) tmp_17, (Any) tmp_18, (Any) comp_4,
+                    (py::shadow::ErasedWide) held_5, (Node*) x_5, (Any) tmp_20, (Int) tmp_22,
+                    (Any) tmp_23, (Any) tmp_24, (Any) tmp_25, (Any) tmp_26);
     for (std::int64_t i = 0; i < 60; ) {  SNK_GC_POLL(18);
         const std::int64_t i_end_1 = py::range_block_end(i, 60, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -121,7 +120,7 @@ void snk_h_top()
     SNK_TRY {
         {
             auto&& held = dyn_identity_meets_ints::nodes;  SNK_KEEP(held);
-            for (Node* x : held) {  SNK_KEEP(x); SNK_GC_POLL(20);
+            for (Node* x : held) {  SNK_GC_WITH(x); SNK_POLL(20);
                 Any tmp_3 = py::box(x);  SNK_CHECK(20);
                 bool tmp_4 = py::dyn::is_in(tmp_3, dyn_identity_meets_ints::d);  SNK_CHECK(20);
                 if (tmp_4) {
@@ -138,7 +137,7 @@ void snk_h_top()
     SNK_TRY {
         {
             auto&& held_2 = dyn_identity_meets_ints::nodes;  SNK_KEEP(held_2);
-            for (Node* x_3 : held_2) {  SNK_KEEP(x_3); SNK_GC_POLL(20);
+            for (Node* x_3 : held_2) {  SNK_GC_WITH(x_3); SNK_POLL(20);
                 Any tmp_5 = py::box(x_3);  SNK_CHECK(20);
                 bool tmp_6 = py::dyn::is_in(tmp_5, dyn_identity_meets_ints::s);  SNK_CHECK(20);
                 if (tmp_6) {
@@ -155,7 +154,7 @@ void snk_h_top()
     py::print(sum_of_comp, sum_of_comp_2, tmp_7);  SNK_CHECK_GC(20);
     {
         auto&& held_3 = dyn_identity_meets_ints::nodes;  SNK_KEEP(held_3);
-        for (Node* x_item_1 : held_3) {  SNK_KEEP(x_item_1); SNK_GC();
+        for (Node* x_item_1 : held_3) {  SNK_GC_WITH(x_item_1);
             dyn_identity_meets_ints::x = x_item_1;  SNK_POLL(21);
             dyn_identity_meets_ints::snk_h_set_x = true;
             // L22: d[x] = -1
@@ -286,7 +285,6 @@ void snk_h_start()
 void Node::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Node, "Node", "__main__");
@@ -316,8 +314,7 @@ static const py::dyn::Method snk_dyn_Node_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Node_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Node_{&Node::descriptor, snk_dyn_Node_fields_, 1,
-        snk_dyn_Node_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Node*>(o)->dyn_attrs_; }, snk_dyn_Node_init_, 1,
+        snk_dyn_Node_methods_, 1, nullptr, 0, nullptr, snk_dyn_Node_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Node>(), a0_))); },

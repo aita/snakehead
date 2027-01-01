@@ -96,8 +96,8 @@ void main()
     SNK_DEF("main", 15, void);
 
     list<Int> h = list<Int>::to_fill();
-            SNK_ROOTS(h, (py::shadow::ErasedWide) held, (Int) x, (list<Int>) xs,
-                    (Int) heappushpop_1, (list<Int>) nsmallest_1, (list<Int>) nsmallest_2,
+            SNK_ROOTS(h, (py::shadow::ErasedWide) held, (list<Int>) xs, (Int) heappushpop_1,
+                    (list<Int>) nsmallest_1, (list<Int>) nsmallest_2,
                     (list<std::pair<Int, str>>) tasks, (py::shadow::ErasedWide) held_2,
                     (list<str>) words, (list<double>) fs, (list<Int>) empty,
                     (list<Int>) nsmallest_3, (list<Int>) nlargest_3, (list<str>) nsmallest_4,
@@ -113,7 +113,7 @@ void main()
                     (list<Int>) comp_9, (Int) x_9, (::snk::heapq::merge<Int>*) merge_9);
     {
         auto&& held = list<Int>{5, 3, 8, 1, 9, 2, 7};  SNK_KEEP(held);
-        for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(17);
+        for (Int x : held) {  SNK_GC_WITH(x); SNK_POLL(17);
             ::snk::heapq::heappush<Int>(h, x);  SNK_CHECK(18);
         }
     }

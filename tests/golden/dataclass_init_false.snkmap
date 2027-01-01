@@ -1,40 +1,40 @@
 snakehead-sourcemap 1
 file dataclass_init_false.cppm dataclass_init_false.py
 0 50 main()
-30 8 class Temp:
-55 19 class Range:
+31 8 class Temp:
+56 19 class Range:
 file dataclass_init_false.impl.cpp dataclass_init_false.py
 0 50 main()
-g 27
-g 33
-g 39
-45 11 def __init__(self, celsius: float) -> None:
-47 12 self.celsius = celsius
-51 14 def fahrenheit(self) -> float:
-53 15 return self.celsius * 9.0 / 5.0 + 32.0
-g 57
-g 63
-g 69
-75 23 def __init__(self, high: int) -> None:
-79 24 if high < 0:
-81 25 raise ValueError("negative")
-83 26 self.low = 0
-84 27 self.high = high
-f 76 85 23 __init__
-88 29 def size(self) -> int:
-90 30 return self.high - self.low
-94 33 def main() -> None:
-109 34 t = Temp(100.0)
-111 35 print(t, t.fahrenheit())
-113 36 print(t == Temp(100.0), t == Temp(0.0))
-115 37 r = Range(5)
-117 38 print(r, r.size())
-119 39 try:
-121 40 Range(-1)
-l 120 122
-123 42 print("caught", e)
-l 123 124
-125 44 x = Range(3)
-126 45 y = Range(3)
-128 46 print(x, y, x == y, x == r)
-f 95 131 33 main
+g 28
+g 34
+g 40
+46 11 def __init__(self, celsius: float) -> None:
+48 12 self.celsius = celsius
+52 14 def fahrenheit(self) -> float:
+54 15 return self.celsius * 9.0 / 5.0 + 32.0
+g 58
+g 64
+g 70
+76 23 def __init__(self, high: int) -> None:
+80 24 if high < 0:
+82 25 raise ValueError("negative")
+84 26 self.low = 0
+85 27 self.high = high
+f 77 86 23 __init__
+89 29 def size(self) -> int:
+91 30 return self.high - self.low
+95 33 def main() -> None:
+110 34 t = Temp(100.0)
+112 35 print(t, t.fahrenheit())
+114 36 print(t == Temp(100.0), t == Temp(0.0))
+116 37 r = Range(5)
+118 38 print(r, r.size())
+120 39 try:
+122 40 Range(-1)
+l 121 123
+124 42 print("caught", e)
+l 124 125
+126 44 x = Range(3)
+127 45 y = Range(3)
+129 46 print(x, y, x == y, x == r)
+f 96 132 33 main

@@ -1,10 +1,10 @@
 snakehead-sourcemap 1
 file dynamic_mul_errors.cppm dynamic_mul_errors.py
 28 6 class R:
-40 11 class M:
-52 16 class S:
-61 20 class Three:
-73 29 for f in (lambda: s * x, lambda: x * s):
+39 11 class M:
+50 16 class S:
+58 20 class Three:
+69 29 for f in (lambda: s * x, lambda: x * s):
 file dynamic_mul_errors.impl.cpp dynamic_mul_errors.py
 26 7 def __rmul__(self, o):
 28 8 return ("r", o)

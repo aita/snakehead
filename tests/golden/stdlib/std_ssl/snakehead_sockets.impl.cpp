@@ -71,11 +71,11 @@ bytes Endpoint::recv(Int bufsize, Int flags)
     }
     double seconds = py::load(this->_snk_seconds);
     double until = snakehead_sockets::deadline(seconds);
-            SNK_ROOTS_IN(py::ctx(), this, bufsize, flags, (Any) reply, (Int) r);
+            SNK_ROOTS_IN(py::ctx(), this, bufsize, flags, (Any) reply);
     while (true) {
         Any reply = py::socket::recv(py::load(this->_snk_fd), bufsize, flags, seconds);
                 SNK_KEEP(reply);
-        Int r = py::socket::left(reply);  SNK_KEEP(r); SNK_CHECK(135);
+        Int r = py::socket::left(reply);  SNK_CHECK(135);
         if (r >= 0) {
             // L137: return _data(reply)
             bytes tmp_1 = py::socket::data(reply);  SNK_CHECK(137);
@@ -200,18 +200,17 @@ SNK_SMALL str SocketIO::shown_name()
 {
     SNK_LIB_FRAME(str);
 
-    static constinit const py::dyn::Site site_fileno_1{"fileno"};
-            SNK_ROOTS_IN(py::ctx(), this, (Int) value_1);
+    static constinit const py::dyn::Site site_fileno_1{"fileno"};  SNK_ROOTS_IN(py::ctx(), this);
     // L205: return repr(-1 if self.closed else self._sock.fileno())
     bool closed_1 = closed();  SNK_CHECK(205);
-    Int value_1;  SNK_KEEP(value_1);
+    Int value_1;
     if (closed_1) {
-        value_1 = Int(-1);  SNK_KEEP(value_1);
+        value_1 = Int(-1);
     } else {
         Any tmp_1 = py::dyn::callmethod(site_fileno_1, py::box(py::load(this->_sock)), {});
                 SNK_CHECK(205);
         Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(205);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
+        value_1 = tmp_2;
     }
     str tmp_3 = py::to_str(value_1);  SNK_CHECK(205);
     return tmp_3;

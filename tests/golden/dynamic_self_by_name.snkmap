@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file dynamic_self_by_name.cppm dynamic_self_by_name.py
 29 5 class A:
-56 27 class B:
-69 32 class C:
-96 57 for call in [lambda: f(self=23), lambda: a.func(self=23), lambda: a(self=1)]:
+55 27 class B:
+67 32 class C:
+93 57 for call in [lambda: f(self=23), lambda: a.func(self=23), lambda: a(self=1)]:
 file dynamic_self_by_name.impl.cpp dynamic_self_by_name.py
 27 6 def func(self, **kw):
 32 7 return kw
@@ -72,11 +72,11 @@ l 314 318
 l 319 322
 f 197 325 1 <module>
 329 0 
-g 402
-g 406
-g 410
-g 414
-g 418
-g 422
-g 439
-g 459
+g 400
+g 404
+g 408
+g 412
+g 416
+g 420
+g 437
+g 456

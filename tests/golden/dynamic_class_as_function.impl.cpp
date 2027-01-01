@@ -56,9 +56,9 @@ V* V::operator+(Any o)
     list<V*> value_2 = py::unset<list<V*>>();
     if (and_1) {
         list<V*> comp = list<V*>::to_fill();  SNK_KEEP(comp);
-        for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(11);
+        for (std::int64_t i = 0; i < 3; ) {  SNK_GC_WITH(value_2); SNK_POLL(11);
             const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
+            for (; i < i_end_1; i++) {  SNK_GC_WITH(value_2);
                 V* v_1 = py::init_rooted(py::make<V>(), py::box(Int(0)));  SNK_CHECK(11);
                 comp.append(v_1);
             }
@@ -340,7 +340,6 @@ void V::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->y);
     py::trace(t, this->x);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(V, "V", "__main__");
@@ -383,8 +382,7 @@ static const py::dyn::Method snk_dyn_V_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_V_init_[] = {{"x", 0, false}};
 static const py::dyn::ClassTable snk_dyn_V_{&V::descriptor, snk_dyn_V_fields_, 2,
-        snk_dyn_V_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<V*>(o)->dyn_attrs_; }, snk_dyn_V_init_, 1,
+        snk_dyn_V_methods_, 3, nullptr, 0, nullptr, snk_dyn_V_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<V>(), a[0]))); },
         "V.__init__", 0, nullptr, 0, &py::dyn::clone_object<V>};

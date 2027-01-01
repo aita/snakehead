@@ -50,9 +50,9 @@ SNK_SMALL Any Lazy::has()
 }
 
 // L14: def fill(self):
-Any Lazy::fill()
+Int Lazy::fill()
 {
-    SNK_DEF("fill", 14, Any);
+    SNK_DEF("fill", 14, Int);
 
     const py::call_level level_;
     static constinit const py::dyn::Site site_value_1{"value"};
@@ -77,7 +77,8 @@ Any Lazy::fill()
             SNK_DROP(aug_item17_8); SNK_CHECK_GC(17);
     // L18: return self.value
     Any tmp_3 = py::dyn::getattr(site_value_5, py::box(this));  SNK_CHECK(18); SNK_GC_WITH(tmp_3);
-    return tmp_3;
+    Int tmp_4 = py::unbox_int(tmp_3, nullptr);  SNK_CHECK(18); SNK_GC_WITH(tmp_4);
+    return tmp_4;
 }
 
 // L26: def __init__(self):
@@ -194,14 +195,6 @@ void snk_h_top()
     static constinit const py::dyn::Site site_has_3{"has"};
     static constinit const py::dyn::Site site_has_4{"has"};
     static constinit const py::dyn::Site site_fill_4{"fill"};
-    static constinit const py::dyn::Site site_has_5{"has"};
-    static constinit const py::dyn::Site site_fill_5{"fill"};
-    static constinit const py::dyn::Site site_has_6{"has"};
-    static constinit const py::dyn::Site site_has_7{"has"};
-    static constinit const py::dyn::Site site_has_8{"has"};
-    static constinit const py::dyn::Site site_has_9{"has"};
-    static constinit const py::dyn::Site site_has_10{"has"};
-    static constinit const py::dyn::Site site_fill_6{"fill"};
     dynamic_hasattr_self::snk_u_Zudyncls_BelowZd_value = py::stored_global<Any>(py::dyn::unbound());
     dynamic_hasattr_self::snk_u_Zudyncls_SharedZd_size = py::stored_global<Any>(py::dyn::unbound());
     dynamic_hasattr_self::snk_u_Zudyncls_BelowZd_value = py::stored_global<Any>(py::box(Int(9)));
@@ -211,7 +204,7 @@ void snk_h_top()
             SNK_ROOTS((Lazy*) lazy_1, (Lazy*) lazy_2, (std::pair<Lazy*, Lazy*>) values_1,
                     (Any) held60, (Any) held60_2, (Any) held60_3, (Any) held60_4, (Any) held60_5,
                     (Any) held60_6, (Below*) below_1, (Any) held61, (Below*) below_2,
-                    (Any) held61_2, (Any) held61_3, (Any) held61_4, (Any) held61_5,
+                    (Int) held61_2, (Any) held61_3, (Any) held61_4, (Int) held61_5,
                     (Answers*) answers_1, (Any) held62, (Answers*) answers_2, (Any) held62_2,
                     (Shared*) shared_1, (Any) held62_3, (Shared*) shared_2, (Any) held62_4,
                     (Lazy*) lazy_3, (Any) held65, (Any) held65_2);
@@ -232,15 +225,15 @@ void snk_h_top()
             : py::dyn::callmethod(site_has_2, py::box(dynamic_hasattr_self::b), {});
             SNK_KEEP(held60_2); SNK_CHECK_GC(60);
     Any held60_3 = py::dyn::is_a_plainly<Lazy>(py::box(dynamic_hasattr_self::a))
-            ? static_cast<Lazy*>(dynamic_hasattr_self::a)->fill()
+            ? py::box(static_cast<Lazy*>(dynamic_hasattr_self::a)->fill())
             : py::dyn::callmethod(site_fill_1, py::box(dynamic_hasattr_self::a), {});
             SNK_KEEP(held60_3); SNK_CHECK_GC(60);
     Any held60_4 = py::dyn::is_a_plainly<Lazy>(py::box(dynamic_hasattr_self::b))
-            ? static_cast<Lazy*>(dynamic_hasattr_self::b)->fill()
+            ? py::box(static_cast<Lazy*>(dynamic_hasattr_self::b)->fill())
             : py::dyn::callmethod(site_fill_2, py::box(dynamic_hasattr_self::b), {});
             SNK_KEEP(held60_4); SNK_CHECK_GC(60);
     Any held60_5 = py::dyn::is_a_plainly<Lazy>(py::box(dynamic_hasattr_self::b))
-            ? static_cast<Lazy*>(dynamic_hasattr_self::b)->fill()
+            ? py::box(static_cast<Lazy*>(dynamic_hasattr_self::b)->fill())
             : py::dyn::callmethod(site_fill_3, py::box(dynamic_hasattr_self::b), {});
             SNK_KEEP(held60_5); SNK_CHECK_GC(60);
     Any held60_6 = py::dyn::is_a_plainly<Lazy>(py::box(dynamic_hasattr_self::b))
@@ -251,46 +244,27 @@ void snk_h_top()
     // L61: print(Below(False).has(), Below(False).fill(), Late().has(), Late().other,
     //         Late().fill())
     Below* below_1 = py::init_rooted(py::make<Below>(), false);  SNK_KEEP(below_1); SNK_CHECK(61);
-    Any held61 = py::dyn::is_a_plainly<Lazy>(py::box(below_1)) ? static_cast<Lazy*>(below_1)->has()
-            : py::dyn::callmethod(site_has_4, py::box(below_1), {});
-            SNK_KEEP(held61); SNK_CHECK_GC(61);
+    Any held61 = below_1->has();  SNK_KEEP(held61); SNK_CHECK(61);
     Below* below_2 = py::init_rooted(py::make<Below>(), false);  SNK_KEEP(below_2); SNK_CHECK(61);
-    Any held61_2 = py::dyn::is_a_plainly<Lazy>(py::box(below_2))
-            ? static_cast<Lazy*>(below_2)->fill()
-            : py::dyn::callmethod(site_fill_4, py::box(below_2), {});
-            SNK_KEEP(held61_2); SNK_CHECK_GC(61);
-    Any held61_3 = py::dyn::callmethod(site_has_5, py::box(py::init(py::make<Late>())), {});
-            SNK_KEEP(held61_3); SNK_CHECK_GC(61);
+    Int held61_2 = below_2->fill();  SNK_KEEP(held61_2); SNK_CHECK(61);
+    Any held61_3 = py::init(py::make<Late>())->has();  SNK_KEEP(held61_3); SNK_CHECK(61);
     Any held61_4 = py::init(py::make<Late>())->other();  SNK_KEEP(held61_4); SNK_CHECK(61);
-    Any held61_5 = py::dyn::callmethod(site_fill_5, py::box(py::init(py::make<Late>())), {});
-            SNK_KEEP(held61_5); SNK_CHECK_GC(61);
+    Int held61_5 = py::init(py::make<Late>())->fill();  SNK_KEEP(held61_5); SNK_CHECK(61);
     py::print_in_turn(held61, held61_2, held61_3, held61_4, held61_5);  SNK_CHECK_GC(61);
     // L62: print(Answers(True).has(), Answers(False).has(), Shared(True).has(),
     //         Shared(False).has())
     Answers* answers_1 = py::init_rooted(py::make<Answers>(), true);
             SNK_KEEP(answers_1); SNK_CHECK(62);
-    Any held62 = py::dyn::is_exactly_plainly<Answers>(py::box(answers_1))
-            ? static_cast<Answers*>(answers_1)->has()
-            : py::dyn::callmethod(site_has_6, py::box(answers_1), {});
-            SNK_KEEP(held62); SNK_CHECK_GC(62);
+    Any held62 = answers_1->has();  SNK_KEEP(held62); SNK_CHECK(62);
     Answers* answers_2 = py::init_rooted(py::make<Answers>(), false);
             SNK_KEEP(answers_2); SNK_CHECK(62);
-    Any held62_2 = py::dyn::is_exactly_plainly<Answers>(py::box(answers_2))
-            ? static_cast<Answers*>(answers_2)->has()
-            : py::dyn::callmethod(site_has_7, py::box(answers_2), {});
-            SNK_KEEP(held62_2); SNK_CHECK_GC(62);
+    Any held62_2 = answers_2->has();  SNK_KEEP(held62_2); SNK_CHECK(62);
     Shared* shared_1 = py::init_rooted(py::make<Shared>(), true);
             SNK_KEEP(shared_1); SNK_CHECK(62);
-    Any held62_3 = py::dyn::is_exactly_plainly<Shared>(py::box(shared_1))
-            ? static_cast<Shared*>(shared_1)->has()
-            : py::dyn::callmethod(site_has_8, py::box(shared_1), {});
-            SNK_KEEP(held62_3); SNK_CHECK_GC(62);
+    Any held62_3 = shared_1->has();  SNK_KEEP(held62_3); SNK_CHECK(62);
     Shared* shared_2 = py::init_rooted(py::make<Shared>(), false);
             SNK_KEEP(shared_2); SNK_CHECK(62);
-    Any held62_4 = py::dyn::is_exactly_plainly<Shared>(py::box(shared_2))
-            ? static_cast<Shared*>(shared_2)->has()
-            : py::dyn::callmethod(site_has_9, py::box(shared_2), {});
-            SNK_KEEP(held62_4); SNK_CHECK_GC(62);
+    Any held62_4 = shared_2->has();  SNK_KEEP(held62_4); SNK_CHECK(62);
     py::print_in_turn(held62, held62_2, held62_3, held62_4);  SNK_CHECK_GC(62);
     // L63: c = Lazy(False)
     Lazy* lazy_3 = py::init_rooted(py::make<Lazy>(), false);  SNK_KEEP(lazy_3); SNK_CHECK(63);
@@ -298,17 +272,17 @@ void snk_h_top()
     py::dyn::run(py::dyn::Op(49), "setattr",
             {py::box(dynamic_hasattr_self::c), py::box(str("val") + str("ue")), py::box(Int(5))});
             SNK_DROP(answers_1, answers_2, below_1, below_2, lazy_1, lazy_2, lazy_3, shared_1);
-            SNK_DROP(shared_2, held60_2, held60_3, held60_4, held60_5, held60_6, held60, held61_2);
-            SNK_DROP(held61_3, held61_4, held61, held61_5, held62_2, held62_3, held62_4, held62);
-            SNK_DROP(values_1); SNK_CHECK_GC(64);
+            SNK_DROP(shared_2, held60_2, held60_3, held60_4, held60_5, held60_6, held60, held61_3);
+            SNK_DROP(held61_4, held61, held62_2, held62_3, held62_4, held62, values_1);
+            SNK_CHECK_GC(64);
     // L65: print(c.has(), c.fill())
     Any held65 = py::dyn::is_a_plainly<Lazy>(py::box(dynamic_hasattr_self::c))
             ? static_cast<Lazy*>(dynamic_hasattr_self::c)->has()
-            : py::dyn::callmethod(site_has_10, py::box(dynamic_hasattr_self::c), {});
+            : py::dyn::callmethod(site_has_4, py::box(dynamic_hasattr_self::c), {});
             SNK_KEEP(held65); SNK_CHECK_GC(65);
     Any held65_2 = py::dyn::is_a_plainly<Lazy>(py::box(dynamic_hasattr_self::c))
-            ? static_cast<Lazy*>(dynamic_hasattr_self::c)->fill()
-            : py::dyn::callmethod(site_fill_6, py::box(dynamic_hasattr_self::c), {});
+            ? py::box(static_cast<Lazy*>(dynamic_hasattr_self::c)->fill())
+            : py::dyn::callmethod(site_fill_4, py::box(dynamic_hasattr_self::c), {});
             SNK_KEEP(held65_2); SNK_CHECK_GC(65);
     py::print_in_turn(held65, held65_2);  SNK_DROP(held65_2, held65); SNK_CHECK_GC(65);
 }
@@ -397,8 +371,8 @@ static const py::dyn::Method snk_dyn_Lazy_methods_[] = {
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<Lazy*>(o)->has();
         }},
     {"fill", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<Lazy*>(o)->fill();
-        }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Lazy*>(o)->fill()); }},
 };
 static const py::dyn::Param snk_dyn_Lazy_init_[] = {{"go", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Lazy_{&Lazy::descriptor, nullptr, 0, snk_dyn_Lazy_methods_,

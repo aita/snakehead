@@ -386,14 +386,14 @@ void snk_h_top()
     static constinit const py::dyn::Site site_cells_1{"cells"};
     dynamic_evaluation_order::names = py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS_GROUPS(((py::stack<Wide>) wide_obj, (py::shadow::ErasedWide) held,
-                    (Square*) s_item_1, (Square*) s_2, (Any) part_spread, (str) part_keyword_0,
-                    (Any) tmp_1, (Any) tmp_2, (Any) part_spread_result, (Any) held41, (Any) tmp_3,
-                    (Any) tmp_4, (Any) snk_u, (str) grow_1, (Any) snk_u_1, (Any) tmp_5,
-                    (Any) held42, (Any) held42_2, (Any) tmp_6, (Any) tmp_7, (str) grow_2,
-                    (Any) tmp_8, (Any) tmp_9, (Any) held43, (Any) held43_2, (Any) held57,
-                    (Any) part_spread_2, (str) part_keyword_0_2, (Any) snk_u_2, (Any) tmp_10,
-                    (Any) part_spread_result_2, (Any) held57_2, (Iterator<Int>*) taken78_10,
-                    (Int) arg1_of_comp, (Int) max_of_comp, (Int) elt, (Iterator<Int>*) generator_1,
+                    (Square*) s_2, (Any) part_spread, (str) part_keyword_0, (Any) tmp_1,
+                    (Any) tmp_2, (Any) part_spread_result, (Any) held41, (Any) tmp_3, (Any) tmp_4,
+                    (Any) snk_u, (str) grow_1, (Any) snk_u_1, (Any) tmp_5, (Any) held42,
+                    (Any) held42_2, (Any) tmp_6, (Any) tmp_7, (str) grow_2, (Any) tmp_8,
+                    (Any) tmp_9, (Any) held43, (Any) held43_2, (Any) held57, (Any) part_spread_2,
+                    (str) part_keyword_0_2, (Any) snk_u_2, (Any) tmp_10, (Any) part_spread_result_2,
+                    (Any) held57_2, (Iterator<Int>*) taken78_10, (Int) arg1_of_comp,
+                    (Int) max_of_comp, (Int) elt, (Iterator<Int>*) generator_1,
                     (Int) taken_items78_6, (Bag*) taken79_10, (Int) arg1_of_comp_2,
                     (Int) max_of_comp_2, (Int) elt_2,
                     (dynamic_evaluation_order::Bag_ZuZuiter_Zu*) Bag_iter_1, (Int) taken_items79_6,
@@ -403,21 +403,21 @@ void snk_h_top()
                     (Int) elt_4, (Iterator<Int>*) generator_2, (Int) taken_items80_24,
                     (Bag*) taken81_26, (Int) arg1_of_comp_5, (Int) sum_of_comp_3, (Int) x,
                     (dynamic_evaluation_order::Bag_ZuZuiter_Zu*) Bag_iter_3, (Int) y,
-                    (dynamic_evaluation_order::Bag_ZuZuiter_Zu*) Bag_iter_4, (Int) taken_items81_6),
-                    ((Bag*) taken82_22, (Int) arg1_of_comp_6, (Int) max_of_comp_3, (Int) x_2,
+                    (dynamic_evaluation_order::Bag_ZuZuiter_Zu*) Bag_iter_4, (Int) taken_items81_6,
+                    (Bag*) taken82_22), ((Int) arg1_of_comp_6, (Int) max_of_comp_3, (Int) x_2,
                     (dynamic_evaluation_order::Bag_ZuZuiter_Zu*) Bag_iter_5, (Int) taken_items82_6,
                     (Bag*) taken83_13, (Int) tr_1, (list<Int>) comp, (Int) elt_5,
                     (dynamic_evaluation_order::Bag_ZuZuiter_Zu*) Bag_iter_6,
                     (list<Int>) taken_items83_6, (list<Int>) held83, (Any) snk_u_3, (Any) tmp_11,
                     (Int) tr_2, (Any) snk_u_4, (Any) held83_2, (list<std::pair<Int, Int>>) comp_2,
-                    (std::pair<Int, Int>) elt_6, (Bag*) part_source, (Int) part_source_2,
+                    (std::pair<Int, Int>) elt_6, (Int) part_source_2,
                     (Iterator<std::pair<Int, Int>>*) generator_3));
 
     {
         auto&& held = list<Square*>{py::init(py::make<Square>(), 1), py::init(py::make<Tile>(), 2)};
                 SNK_KEEP(held);
 
-        for (Square* s_item_1 : held) {  SNK_KEEP(s_item_1); SNK_GC();
+        for (Square* s_item_1 : held) {  SNK_GC_WITH(s_item_1);
             dynamic_evaluation_order::s = s_item_1;  SNK_POLL(22);
 
 
@@ -682,10 +682,9 @@ void snk_h_top()
     // L84: print(list(enumerate(b, tr(9, 1))))
     list<std::pair<Int, Int>> comp_2 = list<std::pair<Int, Int>>::to_fill();  SNK_KEEP(comp_2);
     std::pair<Int, Int> elt_6;  SNK_KEEP(elt_6);
-    Bag* part_source = dynamic_evaluation_order::b;  SNK_KEEP(part_source);
+    Bag* part_source = dynamic_evaluation_order::b;
     Int part_source_2 = dynamic_evaluation_order::tr(9, 1);  SNK_KEEP(part_source_2); SNK_CHECK(84);
-    Iterator<Int>* _iter_1 = part_source->snk_u_ZuZuiter_Zu();
-            SNK_DROP(part_source); SNK_CHECK(84);
+    Iterator<Int>* _iter_1 = part_source->snk_u_ZuZuiter_Zu();  SNK_CHECK(84);
     Iterator<std::pair<Int, Int>>* part_sources = py::enumerate_iter(_iter_1, part_source_2);
             SNK_GC_WITH(part_sources);
     Iterator<std::pair<Int, Int>>* generator_3 = part_sources;  SNK_KEEP(generator_3);
@@ -731,7 +730,6 @@ void snk_h_start()
 void Square::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Square, "Square", "__main__");
@@ -750,7 +748,6 @@ const py::Descriptor Tile::descriptor{"Tile", &Square::descriptor, &Tile::gc_typ
 void Row::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->cells);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Row, "Row", "__main__");
@@ -766,12 +763,12 @@ const py::Descriptor Wide::descriptor{"Wide", &Row::descriptor, &Wide::gc_type, 
         py::type_id("__main__", "Wide"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Wide>, 1, py::ancestors<Row>};
 
-void Bag::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Bag::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Bag, "Bag", "__main__");
+const py::GcType Bag::gc_type{sizeof(Bag), nullptr, nullptr, false, 0, &Bag::descriptor};
+const py::Descriptor Bag::descriptor{"Bag", nullptr, &Bag::gc_type, "__main__",
+        py::type_id("__main__", "Bag"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Bag>};
 
 void gen::trace_fields(py::Tracer& t) const
 {
@@ -825,9 +822,7 @@ static const py::dyn::Method snk_dyn_Square_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Square_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Square_{&Square::descriptor, snk_dyn_Square_fields_, 1,
-        snk_dyn_Square_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Square*>(o)->dyn_attrs_; },
-        snk_dyn_Square_init_, 1,
+        snk_dyn_Square_methods_, 2, nullptr, 0, nullptr, snk_dyn_Square_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Square>(), a0_))); },
@@ -864,8 +859,7 @@ static const py::dyn::Method snk_dyn_Row_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Row_init_[] = {{"_dyn_cells", 3, false}, {"last", 2, true}};
 static const py::dyn::ClassTable snk_dyn_Row_{&Row::descriptor, snk_dyn_Row_fields_, 1,
-        snk_dyn_Row_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Row*>(o)->dyn_attrs_; }, snk_dyn_Row_init_, 2,
+        snk_dyn_Row_methods_, 1, nullptr, 0, nullptr, snk_dyn_Row_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_tuple(a[0]);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str(""))) : a[1]);
         if (py::raised()) return Any();
@@ -893,7 +887,7 @@ static const py::dyn::Method snk_dyn_Bag_methods_[] = {
          return py::dyn::from_iterator(static_cast<Bag*>(o)->snk_u_ZuZuiter_Zu()); }},
 };
 static const py::dyn::ClassTable snk_dyn_Bag_{&Bag::descriptor, nullptr, 0, snk_dyn_Bag_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Bag*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Bag>())); }, "Bag", 0, nullptr, 0,
         &py::dyn::clone_object<Bag>};

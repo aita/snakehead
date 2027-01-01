@@ -27,8 +27,8 @@ using py::Int, py::Object, py::dict, py::list, py::str;
 export namespace snk::local_classes {
 
 struct snk_u_squaresZpZflocalsZgZpSquare;
-Int snk_h_cached_squaresZpZflocalsZgZpSquareZd_of(Int snk_h_how,
-        snk_u_squaresZpZflocalsZgZpSquare* snk_h_self, Int x);
+Int snk_h_cached_squaresZpZflocalsZgZpSquareZd_of(std::int64_t snk_h_how,
+        snk_u_squaresZpZflocalsZgZpSquare* snk_h_self, std::int64_t x);
 
 // L8: @dataclass
 // L9: class Sum:
@@ -82,10 +82,11 @@ struct snk_u_squaresZpZflocalsZgZpSquare : Object {
     static const py::Descriptor descriptor;
 
     // L36: @cache def of(self, x: int) -> int:
-    SNK_SMALL Int snk_u_Zucached_local_classes_23_squaresZpZflocalsZgZpSquare_of(Int x);
+    SNK_SMALL std::int64_t snk_u_Zucached_local_classes_23_squaresZpZflocalsZgZpSquare_of(
+            std::int64_t x);
 
     // L36: cache def of(self, x: int) -> int:
-    SNK_SMALL Int of(Int x);
+    SNK_SMALL Int of(std::int64_t x);
 
     void trace_fields(py::Tracer&) const;
 };
@@ -105,12 +106,12 @@ inline Int snk_h_misses_squaresZpZflocalsZgZpSquareZd_of{};
 Int total(list<Int> xs);
 
 // L36: e def of(self, x: int) -> int:
-Int snk_h_cached_squaresZpZflocalsZgZpSquareZd_of(Int snk_h_how,
-        snk_u_squaresZpZflocalsZgZpSquare* snk_h_self, Int x);
+Int snk_h_cached_squaresZpZflocalsZgZpSquareZd_of(std::int64_t snk_h_how,
+        snk_u_squaresZpZflocalsZgZpSquare* snk_h_self, std::int64_t x);
 
 // L36: def of(self, x: int) -> int:
 Int snk_h_value_squaresZpZflocalsZgZpSquareZd_of(snk_u_squaresZpZflocalsZgZpSquare* snk_h_self,
-        Int x);
+        std::int64_t x);
 
 // L36: def of(self, x: int) -> int:
 ::snk::functools::CacheInfo* snk_h_info_squaresZpZflocalsZgZpSquareZd_of();
@@ -119,7 +120,7 @@ Int snk_h_value_squaresZpZflocalsZgZpSquareZd_of(snk_u_squaresZpZflocalsZgZpSqua
 void snk_h_clear_squaresZpZflocalsZgZpSquareZd_of();
 
 // L34: def squares(n: int) -> int:
-SNK_SMALL Int squares(Int n);
+SNK_SMALL Int squares(std::int64_t n);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

@@ -1665,7 +1665,12 @@ Any drive(Any coro, Any answers)
                     SNK_KEEP(tmp_5); SNK_CHECK(85);
             Any tmp_6 = py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine>(coro)
                     ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine>(coro)->send(value)
-                    : py::dyn::callmethod(site_send_1, coro, {value});  SNK_CHECK(85);
+                    : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine_wrapper>(coro)
+                    ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine_wrapper>(coro)->send(value)
+                    : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::async_generator_asend>(
+                    coro)
+                    ? py::dyn::as_a<::snk::_dyn_coroutines::async_generator_asend>(coro)->send(
+                    value) : py::dyn::callmethod(site_send_1, coro, {value});  SNK_CHECK(85);
             py::dyn::callmethod(site_append_2, tmp_5, {tmp_6});  SNK_DROP(tmp_5); SNK_CHECK(85);
         } SNK_EXCEPT(StopIteration, e) {
             result = py::box(std::pair<Any, Any>{py::exception_value(e), asked});  SNK_KEEP(result);
@@ -1699,18 +1704,19 @@ void snk_h_top()
     static constinit const py::dyn::Site site_close_1{"close"};
     static constinit const py::dyn::Site site_send_2{"send"};
     static constinit const py::dyn::Site site_close_2{"close"};
-    dynamic_await_known::snk_u_Zudyndef_driveZd_answers =
-            py::stored_global<Any>(py::dyn::unbound());
-
-    dynamic_await_known::snk_u_Zudyndef_driveZd_answers =
-            py::stored_global<Any>(py::box(std::tuple<>{}));  SNK_GC();
             SNK_ROOTS((Any) calls_1, (Any) drive_1, (Any) order_1, (Any) drive_2, (Any) tmp_1,
                     (Any) parameter_1, (Any) drive_3, (Any) looped_1, (Any) drive_4, (Any) raises_1,
                     (Any) drive_5, (Any) thrown_1, (Any) held99, (Any) tmp_2, (Any) held99_2,
                     (Any) tmp_3, (Any) thrown_2, (Any) tmp_4, (Any) plain_1, (str) held105,
                     (Any) held105_2);
-    // L93: print(drive(calls()))
+    ::snk::_dyn_coroutines::snk_h_init();  SNK_CHECK(0);
+    dynamic_await_known::snk_u_Zudyndef_driveZd_answers =
+            py::stored_global<Any>(py::dyn::unbound());
 
+    dynamic_await_known::snk_u_Zudyndef_driveZd_answers =
+            py::stored_global<Any>(py::box(std::tuple<>{}));  SNK_GC();
+
+    // L93: print(drive(calls()))
     Any calls_1 = dynamic_await_known::calls();  SNK_KEEP(calls_1); SNK_CHECK(93);
     Any drive_1 = dynamic_await_known::drive(calls_1, py::dyn::omitted_value());
             SNK_KEEP(drive_1); SNK_CHECK_GC(93);
@@ -1752,12 +1758,26 @@ void snk_h_top()
     Any held99 = py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine>(
             dynamic_await_known::c)
             ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine>(dynamic_await_known::c)->send(Any())
+            : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine_wrapper>(
+            dynamic_await_known::c)
+            ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine_wrapper>(
+            dynamic_await_known::c)->send(Any())
+            : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::async_generator_asend>(
+            dynamic_await_known::c)
+            ? py::dyn::as_a<::snk::_dyn_coroutines::async_generator_asend>(
+            dynamic_await_known::c)->send(Any())
             : py::dyn::callmethod(site_send_1, dynamic_await_known::c, {Any()});
             SNK_KEEP(held99); SNK_CHECK_GC(99);
     Any tmp_2 = py::dyn::method_there(site_throw_1, dynamic_await_known::c);
             SNK_KEEP(tmp_2); SNK_CHECK(99);
     Any held99_2 = py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine>(tmp_2)
             ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine>(tmp_2)->throw_(
+            py::box(py::exception_with<KeyError>(py::box(str("k")))))
+            : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine_wrapper>(tmp_2)
+            ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine_wrapper>(tmp_2)->throw_(
+            py::box(py::exception_with<KeyError>(py::box(str("k")))))
+            : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::async_generator_asend>(tmp_2)
+            ? py::dyn::as_a<::snk::_dyn_coroutines::async_generator_asend>(tmp_2)->throw_(
             py::box(py::exception_with<KeyError>(py::box(str("k")))))
             : py::dyn::callmethod(site_throw_2, tmp_2,
             {py::box(py::exception_with<KeyError>(py::box(str("k"))))});
@@ -1767,7 +1787,16 @@ void snk_h_top()
     Any tmp_3 = py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine>(
             dynamic_await_known::c)
             ? (py::dyn::as_a<::snk::_dyn_coroutines::coroutine>(dynamic_await_known::c)->close() ,
-            Any()) : py::dyn::callmethod(site_close_1, dynamic_await_known::c, {});
+            Any())
+            : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine_wrapper>(
+            dynamic_await_known::c)
+            ? (py::dyn::as_a<::snk::_dyn_coroutines::coroutine_wrapper>(
+            dynamic_await_known::c)->close() , Any())
+            : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::async_generator_asend>(
+            dynamic_await_known::c)
+            ? (py::dyn::as_a<::snk::_dyn_coroutines::async_generator_asend>(
+            dynamic_await_known::c)->close() , Any())
+            : py::dyn::callmethod(site_close_1, dynamic_await_known::c, {});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(100);
     py::print(tmp_3);  SNK_CHECK_GC(100);
     // L101: c = thrown()
@@ -1777,14 +1806,30 @@ void snk_h_top()
     Any tmp_4 = py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine>(
             dynamic_await_known::c)
             ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine>(dynamic_await_known::c)->send(Any())
+            : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine_wrapper>(
+            dynamic_await_known::c)
+            ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine_wrapper>(
+            dynamic_await_known::c)->send(Any())
+            : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::async_generator_asend>(
+            dynamic_await_known::c)
+            ? py::dyn::as_a<::snk::_dyn_coroutines::async_generator_asend>(
+            dynamic_await_known::c)->send(Any())
             : py::dyn::callmethod(site_send_2, dynamic_await_known::c, {Any()});
             SNK_KEEP(tmp_4); SNK_CHECK_GC(102);
     py::print(tmp_4);  SNK_CHECK_GC(102);
     static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine>(
             dynamic_await_known::c)
             ? (py::dyn::as_a<::snk::_dyn_coroutines::coroutine>(dynamic_await_known::c)->close() ,
-            Any()) : py::dyn::callmethod(site_close_2, dynamic_await_known::c, {}));
-            SNK_CHECK_GC(103);
+            Any())
+            : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine_wrapper>(
+            dynamic_await_known::c)
+            ? (py::dyn::as_a<::snk::_dyn_coroutines::coroutine_wrapper>(
+            dynamic_await_known::c)->close() , Any())
+            : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::async_generator_asend>(
+            dynamic_await_known::c)
+            ? (py::dyn::as_a<::snk::_dyn_coroutines::async_generator_asend>(
+            dynamic_await_known::c)->close() , Any())
+            : py::dyn::callmethod(site_close_2, dynamic_await_known::c, {}));  SNK_CHECK_GC(103);
     // L104: kept = plain(1, 2)
     Any plain_1 = dynamic_await_known::plain(1, 2);  SNK_KEEP(plain_1); SNK_CHECK(104);
     dynamic_await_known::kept = py::stored_global<Any>(plain_1);  SNK_CHECK(104);

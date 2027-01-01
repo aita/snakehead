@@ -18,6 +18,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
+sys.path.insert(0, str(ROOT / "bench"))
+import originals  # noqa: E402
 SNK = str(ROOT / "_build/default/compiler/ocaml/src/cli/main.exe")
 SHVM = os.environ.get("SNAKEHEAD_SHVM", str(ROOT / "build/vm/shvm"))
 KINDS = ("int", "sstr", "lstr", "tup")
@@ -52,7 +54,7 @@ def exe(stem):
 def build():
     sh([sys.executable, str(HERE / "gen.py")])
     def program(stem):
-        sh([SNK, "build", f"{stem}.py", "--release", "--cc", "clang", "--no-debug", "-o", f"out/{stem}"])
+        sh([SNK, "build", f"{stem}.py", "--release", "--cc", "clang", "--debug=none", "-o", f"out/{stem}"])
         found = next(Path(f"out/{stem}").glob(f"*-release/{stem}.exe"))
         Path(exe(stem)).parent.mkdir(exist_ok=True)
         if found != Path(exe(stem)):
@@ -162,6 +164,7 @@ def memory():
 
 
 def main():
+    originals.check("bench/dict/")
     what = sys.argv[1] if len(sys.argv) > 1 else "all"
     work = ROOT / "build/bench-dict"
     work.mkdir(parents=True, exist_ok=True)

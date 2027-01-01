@@ -80,7 +80,7 @@ l 306 310
 335 401 _counter: int = 0
 340 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_first_start_repr.cppm threads_first_start_repr.py
-34 26 class W:
+35 26 class W:
 file threads_first_start_repr.impl.cpp threads_first_start_repr.py
 31 27 def __init__(self, n: int) -> None:
 33 28 self.n = n
@@ -97,32 +97,32 @@ f 48 66 12 grow
 69 19 def start() -> None:
 73 20 if not STARTED:
 76 21 t = Thread(target=grow)
-81 22 STARTED.append(t)
-82 23 t.start()
-f 70 84 19 start
-87 35 def work(ws: list[W]) -> int:
-91 36 xs = TABLE
-92 37 bad = 0
-93 38 for i in range(200000):
-98 39 if i == 1000 and repr(ws) != "[W]":
-101 40 bad += 1
-104 41 xs[0] = i
-107 42 if xs[0] != i:
-110 43 bad += 1
-114 44 return bad
-f 88 115 35 work
-118 47 def main() -> None:
-122 48 w = W(1)
-125 49 print(work([w]))
-127 50 STOP[0] = True
-128 51 for t in STARTED:
-131 52 t.join()
-134 53 print(len(STARTED))
-f 119 135 47 main
-138 2 """The first thread is started by a __repr__ that a built-in calls in the middle of a loop which stores into a
-144 7 TABLE: list[int] = [0] * 8
-146 8 STOP: list[bool] = [False]
-148 9 STARTED: list[Thread] = []
-152 56 main()
-f 139 153 1 <module>
-157 2 """The first thread is started by a __repr__ that a built-in calls in the middle of a loop which stores into a
+80 22 STARTED.append(t)
+81 23 t.start()
+f 70 83 19 start
+86 35 def work(ws: list[W]) -> int:
+90 36 xs = TABLE
+91 37 bad = 0
+92 38 for i in range(200000):
+97 39 if i == 1000 and repr(ws) != "[W]":
+100 40 bad += 1
+103 41 xs[0] = i
+106 42 if xs[0] != i:
+109 43 bad += 1
+113 44 return bad
+f 87 114 35 work
+117 47 def main() -> None:
+121 48 w = W(1)
+123 49 print(work([w]))
+125 50 STOP[0] = True
+126 51 for t in STARTED:
+130 52 t.join()
+133 53 print(len(STARTED))
+f 118 134 47 main
+137 2 """The first thread is started by a __repr__ that a built-in calls in the middle of a loop which stores into a
+143 7 TABLE: list[int] = [0] * 8
+145 8 STOP: list[bool] = [False]
+147 9 STARTED: list[Thread] = []
+151 56 main()
+f 138 152 1 <module>
+156 2 """The first thread is started by a __repr__ that a built-in calls in the middle of a loop which stores into a

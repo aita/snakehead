@@ -63,7 +63,7 @@ FORMS = {"headers": "--cxx-modules=off", "modules": "--cxx-modules"}
 # what `snakehead emit cpp --cxx-modules` rejects, by design: a host header that includes the runtime's
 MODULES_REJECTED = {"meter", "host_values", "players", "motion", "cells", "presses", "shared_presses", "bounce", "troupe"}
 
-# the programs with register= in their snakehead.build, which the VM refuses: not of the program, whose HIR
+# the programs with register= in their snakehead.toml, which the VM refuses: not of the program, whose HIR
 # does not say it
 REGISTERED = {"troupe", "roster"}
 
@@ -262,11 +262,11 @@ def effects(snakehead: Path, ports: dict[str, list[str]], out: Path, corpus: lis
 # or next to be reads one: they are of the C++ back end, the checker, the pages of documentation and
 # the claims' messages, or syntax as written.
 UNREAD = {
-    "classes": {"decorator_locs", "default_format_used", "default_str_used", "doc", "fields_done", "final_names", "host_export",
-                "no_init", "self_type"},
+    "classes": {"decorator_locs", "default_format_used", "default_str_used", "doc", "enum_members", "fields_done", "final_names",
+                "host_export", "no_init", "only_its_attributes", "self_type"},
     "fields": {"factory_syntax", "metadata_syntax", "tags_syntax"},
     "enums": {"doc"},
-    "functions": {"allocation", "decorators", "doc"},
+    "functions": {"allocation", "doc"},
     "methods": {"doc"},
     "variables": set(),
     "constants": set(),
@@ -436,7 +436,7 @@ def main() -> int:
         r = run([str(args.snakehead), "check", "--cpython-may-diff-warnings=off", file])
         ok &= r.returncode == 0
         print(f"snakehead check: {r.stdout.strip()}{r.stderr.strip()}")
-    r = run([str(args.snakehead), "stubgen", "--check", "--project", str(PORT / "snakehead.build")])
+    r = run([str(args.snakehead), "stubgen", "--check", "--project", str(PORT / "snakehead.toml")])
     ok &= r.returncode == 0
     if r.returncode != 0:
         print(f"stale stub: {r.stdout}{r.stderr}")

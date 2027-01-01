@@ -75,11 +75,11 @@ void snk_h_top()
     protocol_in_union::held = py::stored_global<list<Named*>>(
             list<Named*>{py::make<Named_of<A*>>(py::make<A>()),
             py::make<Named_of<B*>>(py::make<B>())});
-            SNK_ROOTS((py::stack<Plain>) plain_obj, (py::shadow::ErasedWide) held,
-                    (Named*) p_item_1, (str) f_1, (str) g_2);
+            SNK_ROOTS((py::stack<Plain>) plain_obj, (py::shadow::ErasedWide) held, (str) f_1,
+                    (str) g_2);
     {
         auto&& held = protocol_in_union::held;  SNK_KEEP(held);
-        for (Named* p_item_1 : held) {  SNK_KEEP(p_item_1); SNK_GC();
+        for (Named* p_item_1 : held) {  SNK_GC_WITH(p_item_1);
             protocol_in_union::p = p_item_1;  SNK_POLL(43);
             protocol_in_union::snk_h_set_p = true;
             // L44: print(f(p), g(p), h(p))

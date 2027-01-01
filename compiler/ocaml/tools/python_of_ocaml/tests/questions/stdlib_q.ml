@@ -126,6 +126,8 @@ let loops () =
   print_endline ("loop.own " ^ show_ints !seen);
   let adders = List.map (fun x -> let y = x * 2 in (x, fun z -> y + z)) [ 1; 2; 3 ] in
   print_endline ("loop.kept " ^ show_ints (List.map (fun (x, f) -> f (100 * x)) adders));
+  let later = List.map (fun (l, k) -> (k, lazy (List.length l + k))) (List.mapi (fun i l -> (l, 10 * i)) rows) in
+  print_endline ("loop.lazy " ^ show_ints (List.map (fun (k, n) -> k + Lazy.force n) later));
   let firsts l = List.filter_map (function x :: _ when List.exists (fun y -> y = x + 1) l -> Some x | [ x ] -> if x > 3 then Some (-x) else None | _ -> None) rows in
   print_endline ("loop.case " ^ show_ints (firsts [ 2; 6 ]) ^ " " ^ show_ints (firsts []));
   let pairs = List.concat_map (fun l -> match l with [] -> [ (0, 0) ] | [ x ] -> [ (x, x); (x, -x) ] | l -> List.mapi (fun i x -> (i, x)) l) rows in
@@ -522,4 +524,10 @@ let () =
   List.iter (fun x ->
       print_endline ("float.bits " ^ Int64.to_string (Int64.bits_of_float x) ^ " " ^ string_of_int (Hashtbl.hash x) ^ Printf.sprintf " %h %.3h" x x))
     [ 0.0; -0.0; 1.0; -1.5; 1e300; -1e-300; 5e-324; infinity; neg_infinity; 0.1 ];
+  let b = Buffer.create 16 in
+  let p fmt = Printf.bprintf b fmt in
+  p "%s of %d%%, " "50%d" 3; p "100%%";
+  print_endline ("printf.own " ^ Buffer.contents b);
+  let missing f = match f "no/such/directory" with _ -> "there" | exception Sys_error m -> m in
+  print_endline ("sys.missing " ^ missing Sys.readdir ^ "; " ^ missing (fun d -> [| string_of_bool (Sys.is_directory d) |]));
   loops ()

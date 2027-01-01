@@ -261,7 +261,7 @@ SNK_SMALL Any snk_u_Zudecorated_ZuZd_5(Sq* s)
     SNK_ENTER();
     const py::call_level level_;  SNK_ROOTS(s);
     // L36: return s.a ** 2
-    Any tmp_1 = py::dyn::arith(py::dyn::Op(7), s->a, py::box(Int(2)));
+    Any tmp_1 = py::dyn::power(s->a, py::box(Int(2)));
             SNK_DROP(s); SNK_CHECK(36); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }

@@ -130,15 +130,15 @@ void Random::_start(Optional<Int> x)
 // Initialize internal state from a seed.
 void Random::seed(Optional<Int> a)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, a, (Int) n);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, a);
 
-    Int n = a == none ? py::random::entropy() : py::abs_int(*a);  SNK_KEEP(n); SNK_DROP(a);
+    Int n = a == none ? py::random::entropy() : py::abs_int(*a);  SNK_DROP(a);
     list<std::uint32_t> key = list<std::uint32_t>::to_fill();
     py::ListNote key_own_1 = key.look();
     while (true) {
         key.append(static_cast<std::uint32_t>(static_cast<std::int64_t>(n.low_bits())),
                 py::Asked{key_own_1});
-        n = py::rshift(n, Int(32));  SNK_KEEP(n);
+        n = py::rshift(n, Int(32));
         if (n == 0 || n == -1) {
             break;
         }
@@ -427,8 +427,7 @@ Int Random::_step_below(Int start, std::uint64_t last, std::uint64_t step)
 
     Int k = 0;
     std::uint64_t n = py::fixed_add<std::uint64_t>(last, static_cast<std::uint64_t>(1));
-            SNK_ROOTS_IN(py::ctx(), this, start, k, (Int) i_from_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS_IN(py::ctx(), this, start, k, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (py::cmp_eq(n, 0)) {
         k = 65;  SNK_KEEP(k);
     }
@@ -453,7 +452,6 @@ Int Random::_step_below(Int start, std::uint64_t last, std::uint64_t step)
         std::int64_t i_b_1 = 0;
         bool i_cut_1 = false;
         py::range_bounds(i_from_1, i_to_1, 32, i_a_1, i_b_1, nullptr, &i_cut_1);
-                SNK_KEEP(i_from_1, i_to_1);
         if (i_cut_1) {
             py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 32);
                     SNK_KEEP(i_range_1);
@@ -504,8 +502,8 @@ Int Random::_randbelow(Int n)
 {
     SNK_LIB_FRAME(Int);
 
-    Int k = py::int_bit_length(n);  SNK_ROOTS_IN(py::ctx(), this, n, k, (Int) r);
-    Int r = getrandbits(k);  SNK_KEEP(r); SNK_CHECK(251);
+    Int k = py::int_bit_length(n);  SNK_ROOTS_IN(py::ctx(), this, n, k);
+    Int r = getrandbits(k);  SNK_CHECK(251);
     while (r >= n) {
         r = getrandbits(k);  SNK_CHECK(253);
     }
@@ -621,7 +619,7 @@ Int Random::randint(Int a, Int b)
         SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 290);
     }
     Int n = py::own::add<1>(b - a, Int(1));
-    if (n <= 0) {  SNK_ROOTS_IN(py::ctx(), this, a, b, n);
+    if (n <= 0) {  SNK_ROOTS_IN(py::ctx(), this, a, b);
         // L293: return self._step_below(a, u64(b) - u64(a), u64(1))
         Int _step_below_1 = _step_below(a,
                 py::fixed_sub<std::uint64_t>(
@@ -678,8 +676,8 @@ list<Int> Random::_sample_indices(Int n, Int k)
     std::int64_t i;
     Int j;
     if (n <= setsize) {
-                SNK_ROOTS_IN(py::ctx(), this, n, k, result, j, (list<Int>) pool, (Int) i_from_1,
-                        (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+                SNK_ROOTS_IN(py::ctx(), this, n, k, result, (list<Int>) pool,
+                        (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
         // L311: pool = list(range(n))
         list<Int> comp = py::range_list(0, n, 1);
         list<Int> pool = comp;  SNK_KEEP(pool);
@@ -693,11 +691,10 @@ list<Int> Random::_sample_indices(Int n, Int k)
         std::int64_t i_b_1 = 0;
         bool i_cut_1 = false;
         py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                SNK_KEEP(i_from_1, i_to_1);
         if (i_cut_1) {
             py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                     SNK_KEEP(i_range_1);
-            Int i_big_1;
+            Int i_big_1;  SNK_KEEP(i_big_1);
             for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
                 j = _randbelow(n - i_big_1);  SNK_CHECK(313);
                 // L314: result.append(pool[j])

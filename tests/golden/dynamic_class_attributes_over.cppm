@@ -80,7 +80,7 @@ struct Set : Object {
     SNK_SMALL Any a();
 
     // L26: def a(self, v):
-    SNK_SMALL void snk_h_set_a(Any v);
+    void snk_h_set_a(Any v);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -115,7 +115,7 @@ struct Shown : Object {
     SNK_SMALL void init_(Int x);
 
     // L37: class Shown:
-    SNK_SMALL str repr_();
+    str repr_();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -157,6 +157,7 @@ struct S : Object {
 };
 
 inline Any snk_u_Zudyncls_SZd_ZuZuslots_Zu{};
+inline bool snk_h_set_Zudyncls_SZd_ZuZuslots_Zu{};
 inline Any snk_u_Zudyncls_QZd_a{};
 inline bool snk_h_set_Zudyncls_QZd_a{};
 inline Any snk_u_Zudyncls_QZd_b{};

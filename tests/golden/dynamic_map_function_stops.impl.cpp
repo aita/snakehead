@@ -195,8 +195,8 @@ void main()
                     (list<Int>) comp_2, (Int) elt_2, (Iterator<Int>*) generator_2,
                     (list<Int>) comp_3, (Int) elt_3, (Iterator<Int>*) generator_3, (Int) tmp_4,
                     (Int) v, (Iterator<Int>*) generator_4, (Int) tmp_5, (Int) tmp_6, (Int) tmp_7,
-                    (Int) sum_of_comp, (list<Int>) from2_elt, (Int) now1_elt, (Int) asked1_elt,
-                    (Any) snk_u_4, (Any) tmp_8, (Iterator<Int>*) k, (list<Int>) comp_4, (Int) elt_5,
+                    (Int) sum_of_comp, (list<Int>) from2_elt, (Int) asked1_elt, (Any) snk_u_4,
+                    (Any) tmp_8, (Iterator<Int>*) k, (list<Int>) comp_4, (Int) elt_5,
                     (Iterator<Int>*) generator_5, (list<Int>) comp_5, (Int) elt_6,
                     (Iterator<Int>*) generator_6, (list<Int>) comp_6, (Int) elt_7,
                     (Iterator<Int>*) generator_7);
@@ -255,7 +255,7 @@ void main()
     // L42: print(sum(map(f, [1, 2, 3, 4])), 20 in map(f, [3, 2]))
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     list<Int> from2_elt{1, 2, 3, 4};  SNK_KEEP(from2_elt);
-    for (Int now1_elt : from2_elt) {  SNK_KEEP(now1_elt); SNK_GC();
+    for (Int now1_elt : from2_elt) {  SNK_GC_WITH(now1_elt);
         bool breaking = false;  SNK_POLL(42);
         Int asked1_elt;  SNK_KEEP(asked1_elt);
         SNK_TRY {

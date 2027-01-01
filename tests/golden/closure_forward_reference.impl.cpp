@@ -29,9 +29,9 @@ void Holder::init_()
 }
 
 // L160: def __init__(self, value: int) -> None:
-SNK_SMALL void Node::init_(Int value)
+SNK_SMALL void Node::init_(std::int64_t value)
 {
-    this->value = py::stored<Int>(this, value);
+    this->value = value;
 }
 
 // L114: lambda:
@@ -236,7 +236,7 @@ bool is_odd_closure_7::operator()(Int k)
 }
 
 // L51: def mutual(n: int) -> bool:
-bool mutual(Int n)
+bool mutual(std::int64_t n)
 {
     SNK_DEF("mutual", 51, bool);
 
@@ -249,7 +249,7 @@ bool mutual(Int n)
     bound_is_odd->value = true;  SNK_ROOTS(is_even);
     // L58: return is_even(n)
 
-    bool result_1 = is_even(n);  SNK_DROP(is_even); SNK_CHECK_GC(58);
+    bool result_1 = is_even(Int(n));  SNK_DROP(is_even); SNK_CHECK_GC(58);
     return result_1;
 }
 
@@ -560,7 +560,7 @@ Int peek_closure_17::operator()()
         SNK_REQUIRE(py::not_none_ok(node->value, nullptr, "Node"), 167);
         Node* tmp_2 = py::free_var(py::not_none(node->value), snk_h_bound_node->value, "node");
                 SNK_CHECK(167);
-        return tmp_2->value;
+        return py::small(tmp_2->value);
     }
     return -1;
 }

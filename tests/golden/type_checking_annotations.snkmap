@@ -88,22 +88,22 @@ file string.impl.cpp ../../stdlib/string.py
 225 174 ids: list[str] = []
 226 175 i = 0
 227 176 n = len(self.template)
-229 177 while i < n:
-230 178 j = self.template.find("$", i)
-231 179 if j < 0:
-232 180 break
-234 181 kind, name, k = self._match(j + 1)
-236 182 if (kind == "named" or kind == "braced") and name not in ids:
-237 183 ids.append(name)
-239 184 i = k
-241 185 return ids
-250 59 def _is_id_start(c: str) -> bool:
-252 61 return c == "_" or ("a" <= c <= "z") or ("A" <= c <= "Z")
-257 64 def _is_id_cont(c: str) -> bool:
-259 66 return _is_id_start(c) or ("0" <= c <= "9")
+228 177 while i < n:
+229 178 j = self.template.find("$", i)
+230 179 if j < 0:
+231 180 break
+233 181 kind, name, k = self._match(j + 1)
+235 182 if (kind == "named" or kind == "braced") and name not in ids:
+236 183 ids.append(name)
+238 184 i = k
+240 185 return ids
+249 59 def _is_id_start(c: str) -> bool:
+251 61 return c == "_" or ("a" <= c <= "z") or ("A" <= c <= "Z")
+256 64 def _is_id_cont(c: str) -> bool:
+258 66 return _is_id_start(c) or ("0" <= c <= "9")
 file type_checking_annotations.cppm type_checking_annotations.py
 0 42 main()
-34 17 class Page:
+35 17 class Page:
 file type_checking_annotations.impl.cpp type_checking_annotations.py
 0 42 main()
 40 27 def shifted(math: int) -> int:

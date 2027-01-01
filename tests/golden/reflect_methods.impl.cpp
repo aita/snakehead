@@ -10,6 +10,7 @@
 // method of another signature, a name the object lacks and a dunder raise as under CPython.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module reflect_methods;
@@ -24,9 +25,9 @@ using py::AttributeError, py::Int, py::TypeError, py::fn, py::list, py::str;
 constexpr const char* snk_file_ = "reflect_methods.py";
 
 // L9: def __init__(self, size: int) -> None:
-SNK_SMALL void Shape::init_(Int size)
+SNK_SMALL void Shape::init_(std::int64_t size)
 {
-    this->size = py::stored<Int>(this, size);
+    this->size = size;
 }
 
 // L12: def area(self) -> int:
@@ -38,17 +39,17 @@ Int Shape::area()
 // L15: def scaled(self, k: int) -> int:
 SNK_SMALL Int Shape::scaled(Int k)
 {
-    return this->size * k;
+    return py::small(this->size) * k;
 }
 
 // L18: def describe(self, prefix: str, n: int) -> str:
 SNK_SMALL str Shape::describe(str prefix, Int n)
 {
-    SNK_DEF("describe", 18, str);  SNK_ROOTS(this, n);
+    SNK_DEF("describe", 18, str);  SNK_ROOTS(this, prefix, n);
 
     // L19: return prefix + str(n * self.size)
-    str value_1 = py::format(prefix, n * this->size);
-            SNK_DROP(n); SNK_CHECK(19); SNK_GC_WITH(value_1);
+    str value_1 = py::format(prefix, n * py::small(this->size));
+            SNK_DROP(n, prefix); SNK_CHECK(19); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -61,23 +62,20 @@ SNK_SMALL void Shape::reset()
 // L25: def double(self) -> int:
 SNK_SMALL Int Shape::double_()
 {
-    return this->size * 2;
+    return py::small(this->size * 2);
 }
 
 // L30: def area(self) -> int:
 SNK_SMALL Int Square::area()
 {
-    return this->size * this->size;
+    return py::small(this->size * this->size);
 }
 
 // L33: def diagonal(self) -> float:
 SNK_SMALL double Square::diagonal()
 {
-    SNK_DEF_LEAF("diagonal", 33, double);
-
     // L34: return self.size * 1.4142
-    double value_1{};
-    SNK_REQUIRE(py::to_float(this->size, value_1), 34);
+    double value_1 = static_cast<double>(this->size);
     return value_1 * 1.4142;
 }
 
@@ -155,14 +153,14 @@ void main()
             SNK_ROOTS(s, rmeth_value, rmeth_obj, rmeth_name, (fn<Int(Int)>) f,
                     (fn<str(str, Int)>) rmeth_value_2, (Shape*) rmeth_obj_2, (str) rmeth_name_2,
                     (fn<str(str, Int)>) d, (str) result_1, (py::shadow::ErasedWide) held,
-                    (str) name, (fn<double()>) rmeth_value_3, (Shape*) rmeth_obj_3,
-                    (str) rmeth_name_3, (fn<double()>) g, (fn<double()>) rmeth_value_4,
-                    (Shape*) rmeth_obj_4, (str) rmeth_name_4, (fn<void()>) rmeth_value_5,
-                    (Shape*) rmeth_obj_5, (str) rmeth_name_5, (fn<void()>) r,
-                    (fn<Int(Int)>) rmeth_value_6, (Shape*) rmeth_obj_6, (str) rmeth_name_6,
-                    (fn<Int(Int)>) h, (fn<Int()>) rmeth_value_7, (Shape*) rmeth_obj_7,
-                    (str) rmeth_name_7, (list<fn<Int()>>) comp, (py::shadow::ErasedWide) held_2,
-                    (str) n, (fn<Int()>) rmeth_value_8, (Shape*) rmeth_obj_8, (str) rmeth_name_8,
+                    (fn<double()>) rmeth_value_3, (Shape*) rmeth_obj_3, (str) rmeth_name_3,
+                    (fn<double()>) g, (fn<double()>) rmeth_value_4, (Shape*) rmeth_obj_4,
+                    (str) rmeth_name_4, (fn<void()>) rmeth_value_5, (Shape*) rmeth_obj_5,
+                    (str) rmeth_name_5, (fn<void()>) r, (fn<Int(Int)>) rmeth_value_6,
+                    (Shape*) rmeth_obj_6, (str) rmeth_name_6, (fn<Int(Int)>) h,
+                    (fn<Int()>) rmeth_value_7, (Shape*) rmeth_obj_7, (str) rmeth_name_7,
+                    (list<fn<Int()>>) comp, (py::shadow::ErasedWide) held_2, (str) n,
+                    (fn<Int()>) rmeth_value_8, (Shape*) rmeth_obj_8, (str) rmeth_name_8,
                     (list<fn<Int()>>) ms);
     if (rmeth_name == "area") {
         SNK_RAISE(py::exception_with<TypeError>(
@@ -256,7 +254,7 @@ void main()
     {
         auto&& held = list<str>{"area", "scaled", "size", "double", "missing", "__init__",
                 "diagonal"};  SNK_KEEP(held);
-        for (str name : held) {  SNK_KEEP(name); SNK_GC_POLL(53);
+        for (str name : held) {  SNK_GC_WITH(name); SNK_POLL(53);
             reflect_methods::call0(s, name);  SNK_CHECK(54);
         }
     }

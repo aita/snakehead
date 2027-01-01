@@ -97,14 +97,14 @@ void snk_h_top()
         module_var_augmented_unassigned::xs = py::stored_global<list<Int>>(list<Int>{1});
         module_var_augmented_unassigned::snk_h_set_xs = true;
     }
-            SNK_ROOTS((py::shadow::ErasedWide) held, (fn<void()>) k_item_1, (fn<void()>) k_1);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (fn<void()>) k_1);
 
     {
         auto&& held = list<fn<void()>>{module_var_augmented_unassigned::f,
                 module_var_augmented_unassigned::g, module_var_augmented_unassigned::h};
                 SNK_KEEP(held);
 
-        for (fn<void()> k_item_1 : held) {  SNK_KEEP(k_item_1); SNK_GC();
+        for (fn<void()> k_item_1 : held) {  SNK_GC_WITH(k_item_1);
             module_var_augmented_unassigned::k = k_item_1;  SNK_POLL(24);
 
 

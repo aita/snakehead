@@ -170,9 +170,9 @@ SNK_SMALL Any Buf::put1(Any v)
     if (py::any_is_int(v)) {
         Int tmp_1 = py::dyn::to_int(v);  SNK_CHECK(47);
         value_1 = tmp_1;
-    } else {  SNK_ROOTS(this, v, value_1);
+    } else {  SNK_ROOTS(this, v);
         Any tmp_2 = py::box(py::dyn::index_value(v));
-                SNK_DROP(v); SNK_CHECK(47); SNK_GC_WITH(tmp_2);
+                SNK_DROP(v); SNK_CHECK(47); SNK_GC_WITH(value_1, tmp_2);
         Int tmp_3 = py::dyn::to_int(tmp_2);  SNK_CHECK(47);
         value_1 = tmp_3;
     }
@@ -377,18 +377,18 @@ Any Buf::add1(Any v)
     // L65: self.b[1] += v
     Int item_1{};
     SNK_REQUIRE(object65_8.item(1, item_1), 65);
-    std::int64_t aug_item65_8 = item_1.value();
-            SNK_ROOTS(this, v, object65_8, (Any) part_byte, (Int) value_1);
+    std::int64_t aug_item65_8 = item_1.value();  SNK_ROOTS(this, v, object65_8, (Any) part_byte);
     // L65: self.b[1] += v
     Any part_byte = py::dyn::iadd(py::box(Int(aug_item65_8)), v);
             SNK_KEEP(part_byte); SNK_DROP(v); SNK_CHECK_GC(65);
     // L65: self.b[1] += v
-    Int value_1;  SNK_KEEP(value_1);
+    Int value_1;
     if (py::any_is_int(part_byte)) {
         Int tmp_1 = py::dyn::to_int(part_byte);  SNK_CHECK(65);
         value_1 = tmp_1;
     } else {
-        Any tmp_2 = py::box(py::dyn::index_value(part_byte));  SNK_CHECK(65); SNK_GC_WITH(tmp_2);
+        Any tmp_2 = py::box(py::dyn::index_value(part_byte));
+                SNK_CHECK(65); SNK_GC_WITH(value_1, tmp_2);
         Int tmp_3 = py::dyn::to_int(tmp_2);  SNK_CHECK(65);
         value_1 = tmp_3;
     }
@@ -647,18 +647,18 @@ Any lambda_closure_14::operator()()
     const py::call_level level_;
     // L92: c.fill(1, 2, d[k] if k != "ix" else None)
     Any lo = py::box(Int(1));  SNK_GC_WITH(lo);
-    Any hi = py::box(Int(2));  SNK_ROOTS(lo, hi, (Any) value_1);
+    Any hi = py::box(Int(2));  SNK_ROOTS(lo, hi);
     SNK_REQUIRE(py::var_is_set(dynamic_any_at_one_place::snk_h_set_k, py::FaultKind::NameError,
             "name 'k' is not defined"), 92);  SNK_GC(); SNK_GC();
     Any value_1;
     if (dynamic_any_at_one_place::k != "ix") {
         SNK_REQUIRE(py::var_is_set(dynamic_any_at_one_place::snk_h_set_k, py::FaultKind::NameError,
-                "name 'k' is not defined"), 92);  SNK_GC();
+                "name 'k' is not defined"), 92);  SNK_GC_WITH(value_1);
         Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d,
-                py::box(dynamic_any_at_one_place::k));  SNK_CHECK(92); SNK_GC_WITH(tmp_1);
+                py::box(dynamic_any_at_one_place::k));  SNK_CHECK(92); SNK_GC_WITH(value_1, tmp_1);
         value_1 = tmp_1;
     } else {
-        value_1 = Any();  SNK_KEEP(value_1); SNK_GC();
+        value_1 = Any();  SNK_GC_WITH(value_1);
     }
     Any fill_1 = dynamic_any_at_one_place::c->fill(lo, hi, value_1);  SNK_CHECK(92);
     return fill_1;
@@ -878,7 +878,6 @@ void snk_h_start()
 void Ix::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->v);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Ix, "Ix", "__main__");
@@ -889,7 +888,6 @@ void Buf::trace_fields(py::Tracer& t) const
     py::trace(t, this->xs);
     py::trace(t, this->t);
     py::trace(t, this->raw);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Buf, "Buf", "__main__");
@@ -958,8 +956,7 @@ static const py::dyn::Method snk_dyn_Ix_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Ix_init_[] = {{"v", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Ix_{&Ix::descriptor, snk_dyn_Ix_fields_, 1,
-        snk_dyn_Ix_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Ix*>(o)->dyn_attrs_; }, snk_dyn_Ix_init_, 1,
+        snk_dyn_Ix_methods_, 2, nullptr, 0, nullptr, snk_dyn_Ix_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Ix>(), a0_))); },
@@ -1044,8 +1041,7 @@ static const py::dyn::Method snk_dyn_Buf_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Buf_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Buf_{&Buf::descriptor, snk_dyn_Buf_fields_, 4,
-        snk_dyn_Buf_methods_, 13, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Buf*>(o)->dyn_attrs_; }, snk_dyn_Buf_init_, 1,
+        snk_dyn_Buf_methods_, 13, nullptr, 0, nullptr, snk_dyn_Buf_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Buf>(), a0_))); },

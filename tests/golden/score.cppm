@@ -7,6 +7,7 @@
 // Module variables that functions rebind with `global` (tests/modules/globals).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module score;
@@ -66,7 +67,7 @@ struct ticker final : Generator<Int, py::NoneType, py::NoneType> {
 };
 
 // L10: def add(n: int) -> None:
-inline SNK_SMALL void add(Int n)
+inline SNK_SMALL void add(std::int64_t n)
 {
     score::SCORE += n;
     score::SCORE = py::stored_global<Int>(score::SCORE);

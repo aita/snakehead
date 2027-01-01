@@ -69,11 +69,11 @@ void snk_h_top()
                 py::int_constant<std::int64_t{4611686018427387904}>(),
                 py::int_constant<std::int64_t{9223372036854775807}>(),
                 -std::int64_t{4611686018427387904}};
-                SNK_ROOTS((py::shadow::ErasedWide) held, (Int) w_item_1, (Int) w_1,
-                        (str) ov200_shown_1, (str) ov250_shown_1);
+                SNK_ROOTS((py::shadow::ErasedWide) held, (Int) w_1, (str) ov200_shown_1,
+                        (str) ov250_shown_1);
                 SNK_KEEP(held);
 
-        for (Int w_item_1 : held) {  SNK_KEEP(w_item_1); SNK_GC();
+        for (Int w_item_1 : held) {  SNK_GC_WITH(w_item_1);
             dynamic_percent_huge_width::w = w_item_1;  SNK_POLL(11);
 
 

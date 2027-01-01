@@ -21,6 +21,8 @@ let module_aliases : (string, string) Hashtbl.t = Hashtbl.create 8
 let module_name m = Option.value (Hashtbl.find_opt module_aliases (py_module m)) ~default:(py_module m)
 
 let qualify m n = if m.mname = !out_mod.mname then n else (Hashtbl.replace mods_used m.mname m; module_name m ^ "." ^ n)
+(* A function of the module that is given for Host_unix, or where there is none ocaml_rt's *)
+let of_host name = if Hashtbl.mem units "Host_unix" && Hashtbl.mem given "Host_unix" then qualify (load "Host_unix") name else rt name
 
 (* The classes of polymorphic variants, of all modules together (poly.py): the tag, and whether it holds a value *)
 let poly : (string, bool) Hashtbl.t = Hashtbl.create 32
@@ -114,7 +116,8 @@ let generic_class txt =
   String.contains txt '|' || List.exists (has_sub txt) [ "Cons["; "Ref["; "Lazy["; "Ht["; "Hashtbl["; "Queue["; "Stack[" ]
 
 (* The typed tree's own copies of a function's variables, for the body of an explicitly polymorphic one
-   (`'a.`): a call through a parameter `check : unit -> 'a` returns the caller's value, not nothing *)
+   (`'a.`): a call through a parameter `check : unit -> 'a` returns the caller's value, not nothing. Of one definition
+   of a module: another module's have the same numbers. *)
 let body_tvars : (int, unit) Hashtbl.t = Hashtbl.create 16
 
 let given_modules = given
@@ -542,7 +545,7 @@ let keeps_bound ?(at_once = fun e -> match e.exp_desc with Texp_apply (f, _) -> 
              | _ -> ())
           | _ -> self.Tast_iterator.value_binding self vb) vbs;
       expr self b
-    | Texp_function _ -> kept := e :: !kept
+    | Texp_function _ | Texp_lazy _ -> kept := e :: !kept   (* (a lazy's body is a function that is kept too) *)
     | Texp_apply (_, args) when at_once e ->
       List.iter (fun (_, a) -> Option.iter (fun a -> match a.exp_desc with
           | Texp_function (_, Tfunction_body b) -> expr self b
@@ -838,6 +841,212 @@ and keyer loc t : string =
                   [ L ("return " ^ all (strf "b\"%s \"" name :: List.map2 (fun f t -> key_text loc (inst i.params args t) ("a." ^ f)) c.fields (tuple_args d.cd_args))) ])) cs ds) ]
          | _ -> unsupported loc "a key of this type")
     | _ -> unsupported loc "a key of this type")
+
+(* -- a value as bytes, and back (Driver.Tree_bytes) ---------------------------------------------------------------
+
+   Two functions for each type that is not a number, a string or a bool: one writes a value of it after others, one reads it. A record that
+   may be below itself (a statement, an expression) is a node: it is written once, before what holds it, as its type's number and its parts,
+   and elsewhere as its number among those of its type. So what several trees share is one object again where it is read, and reading goes
+   down no deeper than a list in a record. A table is written by its buckets, whose order is what iteration gives. *)
+
+let codec_loc = ref Location.none
+let inst_of params args t = if params = [] then t else (try Ctype.apply Env.empty params t args with _ -> unsupported !codec_loc "a value of this type as bytes")
+let no_bytes t = unsupported !codec_loc "a value of the type %s as bytes" (ty t)
+
+(* What a value of the type is made of: the types of its parts *)
+let parts_of t : T.type_expr list = match class_of t with
+  | Number | Bytes | Bool -> []
+  | Unknown -> no_bytes t
+  | Pointer when is_unit t -> []
+  | Pointer ->
+    match desc t with
+    | T.Ttuple l -> l
+    | T.Tvariant row -> List.filter_map (fun (_, f) -> match T.row_field_repr f with T.Rpresent t -> t | _ -> None) (T.row_fields row)
+    | T.Tconstr (p, args, _) ->
+      (match type_of_path p with
+       | Other ("option" | "list" | "array" | "Hashtbl.t" | "Stdlib.Hashtbl.t") -> args
+       | User (_, _, ({ kind = Record _; _ } as i)) -> (match i.decl.type_kind with T.Type_record (l, _) -> List.map (fun (d : T.label_declaration) -> inst_of i.params args d.ld_type) l | _ -> no_bytes t)
+       | User (_, _, { kind = Enum _; _ }) -> []
+       | User (_, _, ({ kind = Union _; _ } as i)) ->
+         (match i.decl.type_kind with T.Type_variant (l, _) -> List.concat_map (fun (d : T.constructor_declaration) -> List.map (inst_of i.params args) (tuple_args d.cd_args)) l | _ -> no_bytes t)
+       | _ -> no_bytes t)
+    | _ -> no_bytes t
+
+let tags_of row = List.filter_map (fun (tag, f) -> match T.row_field_repr f with T.Rpresent t -> Some (tag, t) | _ -> None) (T.row_fields row)
+
+let is_record t = match desc t with T.Tconstr (p, _, _) -> (match type_of_path p with User (_, _, { kind = Record _; _ }) -> true | _ -> false) | _ -> false
+
+(* Is it a record that may be below itself? *)
+let node_types : (string, bool) Hashtbl.t = Hashtbl.create 32
+let is_node t = is_record t && (
+    let text = ty t in
+    match Hashtbl.find_opt node_types text with
+    | Some b -> b
+    | None ->
+      let seen = Hashtbl.create 32 and found = ref false in
+      let rec go t = List.iter (fun t ->
+          let n = ty t in
+          if n = text then found := true
+          else if not (!found || Hashtbl.mem seen n) then (Hashtbl.replace seen n (); go t)) (parts_of t) in
+      go t;
+      Hashtbl.replace node_types text !found;
+      !found)
+
+(* The nodes' types of the module, the last first: their numbers (from 2: 0 is a string, 1 the whole) *)
+let nodes : (string * T.type_expr) list ref = ref []
+let node_number t =
+  let text = ty t in
+  let rec at = function [] -> None | (n, _) :: rest -> if n = text then Some (List.length rest + 2) else at rest in
+  match at !nodes with Some k -> k | None -> nodes := (text, t) :: !nodes; List.length !nodes + 1
+
+(* A statement that writes [v] into [b] *)
+let rec put_text t v : string = match class_of t with
+  | Number when fst (head t) = "float" -> strf "%s(b, %s)" (rt "tree_float") v
+  | Number -> strf "%s(b, %s)" (rt "tree_int") v
+  | Bytes -> strf "%s(b, w.string(%s))" (rt "tree_int") v
+  | Bool -> strf "b.append(1 if %s else 0)" v
+  | Unknown -> no_bytes t
+  | Pointer when is_unit t -> "pass"
+  | Pointer when is_node t -> strf "%s(b, %s(w, %s))" (rt "tree_int") (node_writer t) v
+  | Pointer -> strf "%s(w, b, %s)" (writer t) v
+
+and fields_of t v = match desc t with
+  | T.Tconstr (p, _, _) ->
+    (match type_of_path p with
+     | User (_, _, { kind = Record (_, ls); _ }) -> List.map2 (fun (_, n) t -> put_text t (strf "%s.%s" v n)) ls (parts_of t)
+     | _ -> no_bytes t)
+  | _ -> no_bytes t
+
+and node_writer t : string =
+  let text = ty t in
+  let number = node_number t in
+  registered ("node writer " ^ text) "put" (fun n ->
+      [ B (strf "def %s(w: %s, a: %s) -> int:" n (rt "TreeWriter") text,
+           [ L "k = w.nodes.get(id(a), -1)"; B ("if k >= 0:", [ L "return k" ]); L "b = bytearray()" ]
+           @ List.map (fun l -> L l) (fields_of t "a") @ [ L (strf "return w.node(id(a), %d, b)" number) ]) ])
+
+and writer t : string =
+  let text = ty t in
+  registered ("writer " ^ text) "put" (fun n ->
+      let def body = [ B (strf "def %s(w: %s, b: bytearray, a: %s) -> None:" n (rt "TreeWriter") text, body) ] in
+      match desc t, parts_of t with
+      | T.Ttuple _, ts -> def (List.mapi (fun i t -> L (put_text t (strf "a[%d]" i))) ts)
+      | T.Tvariant row, _ ->
+        def [ B ("match a:", List.mapi (fun i (tag, t) -> match t with
+            | Some t -> let x = "of_" ^ tag in B (strf "case %s(%s):" (poly_class tag true) x, [ L (strf "%s(b, %d)" (rt "tree_int") i); L (put_text t x) ])
+            | None -> B (strf "case %s():" (poly_class tag false), [ L (strf "%s(b, %d)" (rt "tree_int") i) ])) (tags_of row)) ]
+      | T.Tconstr (p, _, _), ts ->
+        (match type_of_path p, ts with
+         | Other "option", [ t ] -> def [ B ("if a is None:", [ L "b.append(0)" ]); B ("else:", [ L "b.append(1)"; L (put_text t "a.v") ]) ]
+         | Other "list", [ t ] -> def [ L (strf "%s(b, %s(a))" (rt "tree_int") (rt "list_length")); B ("while a is not None:", [ L (put_text t "a.head"); L "a = a.tail" ]) ]
+         | Other "array", [ t ] -> def [ L (strf "%s(b, len(a))" (rt "tree_int")); B ("for x in a:", [ L (put_text t "x") ]) ]
+         | Other _, [ k; v ] ->
+           def [ L (strf "%s(b, len(a.buckets))" (rt "tree_int")); L (strf "%s(b, a.initial_size)" (rt "tree_int")); L (strf "%s(b, a.count)" (rt "tree_int"));
+                 B ("for first in a.buckets:",
+                    [ L "e = first"; L "n = 0"; B ("while e is not None:", [ L "n += 1"; L "e = e.next" ]); L (strf "%s(b, n)" (rt "tree_int")); L "e = first";
+                      B ("while e is not None:", [ L (strf "%s(b, e.hash)" (rt "tree_int")); L (strf "%s(b, w.string(e.text))" (rt "tree_int"));
+                                                   L (put_text k "e.key"); L (put_text v "e.value"); L "e = e.next" ]) ]) ]
+         | User (_, _, { kind = Record _; _ }), _ -> def (List.map (fun l -> L l) (fields_of t "a"))
+         | User (_, _, { kind = Enum _; _ }), _ -> def [ L (strf "%s(b, a.value)" (rt "tree_int")) ]
+         | User (m, _, { kind = Union cs; decl; params; _ }), _ ->
+           let ds = match decl.type_kind with T.Type_variant (l, _) -> l | _ -> [] and args = match desc t with T.Tconstr (_, args, _) -> args | _ -> [] in
+           def [ B ("match a:", List.mapi (fun i ((_, (c : ctor)), (d : T.constructor_declaration)) ->
+               B (strf "case %s():" (qualify m c.cls),
+                  L (strf "%s(b, %d)" (rt "tree_int") i) :: List.map2 (fun f t -> L (put_text (inst_of params args t) ("a." ^ f))) c.fields (tuple_args d.cd_args))) (List.combine cs ds)) ]
+         | _ -> no_bytes t)
+      | _ -> no_bytes t)
+
+let nodes_name t = strf "_nodes_%d" (node_number t)
+
+(* A choice by the number [v], from [lo] on: halves, so that no case is far *)
+let rec by_number v lo (cases : block list) : block = match cases with
+  | [] -> []
+  | [ c ] -> c
+  | _ ->
+    let half = List.length cases / 2 in
+    [ B (strf "if %s < %d:" v (lo + half), by_number v lo (List.filteri (fun i _ -> i < half) cases)) ] @ by_number v (lo + half) (List.filteri (fun i _ -> i >= half) cases)
+
+(* The value that comes next *)
+let rec take_text t : string = match class_of t with
+  | Number when fst (head t) = "float" -> "r.real()"
+  | Number -> "r.number()"
+  | Bytes -> "r.strings[r.number()]"
+  | Bool -> "r.number() != 0"
+  | Unknown -> no_bytes t
+  | Pointer when is_unit t -> "None"
+  | Pointer when is_node t -> node_maker t; strf "%s[r.number()]" (nodes_name t)
+  | Pointer -> strf "%s(r)" (reader t)
+
+and record_of_parts t = match desc t with
+  | T.Tconstr (p, _, _) ->
+    (match type_of_path p with
+     | User (m, _, { kind = Record (c, _); _ }) -> strf "%s(%s)" (qualify m c) (String.concat ", " (List.map take_text (parts_of t)))
+     | _ -> no_bytes t)
+  | _ -> no_bytes t
+
+and node_maker t =
+  let text = ty t in
+  let list = nodes_name t in
+  ignore (registered ("node maker " ^ text) "take" (fun n ->
+      [ L (strf "%s: list[%s] = []" list text); B (strf "def %s(r: %s) -> %s:" n (rt "TreeReader") text, [ L ("return " ^ record_of_parts t) ]) ]))
+
+and reader t : string =
+  let text = ty t in
+  registered ("reader " ^ text) "take" (fun n ->
+      let def body = [ B (strf "def %s(r: %s) -> %s:" n (rt "TreeReader") text, body) ] in
+      match desc t, parts_of t with
+      | T.Tvariant row, _ ->
+        def (L "k = r.number()" :: by_number "k" 0 (List.map (fun (tag, t) -> match t with
+            | Some t -> [ L (strf "return %s(%s)" (poly_class tag true) (take_text t)) ]
+            | None -> [ L (strf "return %s_" (poly_class tag false)) ]) (tags_of row)))
+      | T.Ttuple _, ts -> def [ L (strf "a: %s = (%s)" text (String.concat ", " (List.map take_text ts))); L "return a" ]
+      | T.Tconstr (p, _, _), ts ->
+        (match type_of_path p, ts with
+         | Other "option", [ t ] -> def [ B ("if r.number() == 0:", [ L "return None" ]); L (strf "return %s(%s)" (rt "Some") (take_text t)) ]
+         | Other "list", [ t ] ->
+           let cell = strf "%s[%s]" (rt "Cons") (ty_arg t) in
+           def [ L "n = r.number()"; B ("if n == 0:", [ L "return None" ]);
+                 L (strf "first: %s = %s(%s, None)" cell (rt "Cons") (take_text t)); L "last = first";
+                 B ("for _ in range(n - 1):", [ L (strf "c: %s = %s(%s, None)" cell (rt "Cons") (take_text t)); L "last.tail = c"; L "last = c" ]); L "return first" ]
+         | Other "array", [ t ] -> def [ L (strf "a: %s = []" text); B ("for _ in range(r.number()):", [ L (strf "a.append(%s)" (take_text t)) ]); L "return a" ]
+         | Other _, [ k; v ] ->
+           let cell = strf "%s[%s, %s]" (rt "Binding") (ty_arg k) (ty_arg v) in
+           def [ L "size = r.number()"; L "initial = r.number()"; L "count = r.number()"; L (strf "buckets: list[%s | None] = [None] * size" cell);
+                 B ("for i in range(size):",
+                    [ L (strf "last: %s | None = None" cell);
+                      B ("for _ in range(r.number()):",
+                         [ L "h = r.number()"; L "text = r.strings[r.number()]"; L (strf "k: %s = %s" (ty k) (take_text k)); L (strf "e: %s = %s(k, h, text, %s, None)" cell (rt "Binding") (if is_unit v then "True" else take_text v));
+                           B ("if last is None:", [ L "buckets[i] = e" ]); B ("else:", [ L "last.next = e" ]); L "last = e" ]) ]);
+                 L (strf "return %s(count, buckets, initial)" (rt "Hashtbl")) ]
+         | User (_, _, { kind = Record _; _ }), _ -> def [ L ("return " ^ record_of_parts t) ]
+         | User (m, _, { kind = Enum (e, _); _ }), _ -> def [ L (strf "return %s(r.number())" (qualify m e)) ]
+         | User (m, _, { kind = Union cs; decl; params; _ }), _ ->
+           let ds = match decl.type_kind with T.Type_variant (l, _) -> l | _ -> [] and args = match desc t with T.Tconstr (_, args, _) -> args | _ -> [] in
+           let one ((_, (c : ctor)), (d : T.constructor_declaration)) = [ L (match c.singleton with
+               | Some s -> "return " ^ qualify m s
+               | None -> strf "return %s(%s)" (qualify m c.cls) (String.concat ", " (List.map (fun t -> take_text (inst_of params args t)) (tuple_args d.cd_args)))) ] in
+           def (L "k = r.number()" :: by_number "k" 0 (List.map one (List.combine cs ds)))
+         | _ -> no_bytes t)
+      | _ -> no_bytes t)
+
+let bytes_writer t : string =
+  registered ("bytes of " ^ ty t) "to_bytes" (fun n ->
+      let put = put_text t "a" in
+      [ B (strf "def %s(at: bytes, a: %s) -> bytes:" n (ty t), [ L (strf "w = %s(at)" (rt "TreeWriter")); L "b = bytearray()"; L put; L "return w.done(b)" ]) ])
+
+let bytes_reader t : string =
+  registered ("of bytes " ^ ty t) "of_bytes" (fun n ->
+      let take = take_text t in
+      let all = List.rev !nodes in
+      List.iter (fun (_, t) -> node_maker t) all;
+      let maker t = fst (Hashtbl.find comparers ("node maker " ^ ty t)) in
+      [ B (strf "def %s(at: bytes, data: bytes, start: int) -> %s:" n (ty t),
+           [ L (strf "r = %s(at, data, start)" (rt "TreeReader"));
+             B ("while True:",
+                [ L "k = r.number()";
+                  B ("if k == 0:", [ L "r.take_string()"; L "continue" ]);
+                  B ("if k == 1:", (L ("a = " ^ take) :: List.map (fun (_, t) -> L (nodes_name t ^ ".clear()")) all) @ [ L "return a" ]) ]
+                @ by_number "k" 2 (List.map (fun (_, t) -> [ L (strf "%s.append(%s(r))" (nodes_name t) (maker t)); L "continue" ]) all)) ]) ])
 
 (* The key of a union some of whose constructors hold what no key is made of: those are refused when they come *)
 let part_key_text loc t v : string =
@@ -1405,10 +1614,17 @@ let eta_functor e =
 let of_library g n = std_ident g <> None && not (List.mem (std_ident g) [ Some "@@"; Some "|>" ]) &&
                      (let ps, _ = signature (match g.exp_desc with Texp_ident (_, _, vd) -> vd.val_type | _ -> g.exp_type) in List.length ps >= n && not (List.exists (fun p -> p.fmt) ps))
 
+(* ... or one of the translated modules', all of whose parameters are its own (not [staged], below) *)
+let is_staged : (expression -> bool) ref = ref (fun _ -> true)
+let of_module g n = match g.exp_desc with
+  | Texp_ident (_, _, vd) when std_ident g = None && not (!is_staged g) ->
+    let ps, _ = signature vd.val_type in List.length ps >= n && not (List.exists (fun p -> p.fmt) ps)
+  | _ -> false
+
 (* [f @@ x] and [x |> f] as plain calls *)
 let rec plain_call e = match e.exp_desc with
   (* (the type checker has made x |> List.filter p this) *)
-  | Texp_apply (f, more) when full more && (match f.exp_desc with Texp_apply (g, args) -> args <> [] && full args && of_library g (List.length args + List.length more) | _ -> false) ->
+  | Texp_apply (f, more) when full more && (match f.exp_desc with Texp_apply (g, args) -> args <> [] && full args && (let n = List.length args + List.length more in of_library g n || of_module g n) | _ -> false) ->
     (match f.exp_desc with Texp_apply (g, args) -> plain_call { e with exp_desc = Texp_apply (g, args @ more) } | _ -> e)
   | Texp_apply (op, [ (_, Some a); (_, Some b) ]) when List.mem (std_ident op) [ Some "@@"; Some "|>" ] ->
     let f, x = if std_ident op = Some "@@" then (a, b) else (b, a) in
@@ -1567,6 +1783,7 @@ let staged f = match f.exp_desc with
      | m :: (_ :: _ as l) when Hashtbl.mem units m -> of_value (value_of (load m) (String.concat "." l))
      | _ -> None)
   | _ -> None
+let () = is_staged := fun g -> staged g <> None
 
 (* -- calls written as loops -- *)
 
@@ -2090,7 +2307,7 @@ and destructure env (p : pattern) (v : pe) : env * block =
     let env', b = destructure env' q (atom n) in
     (env', L (n ^ " = " ^ v.t) :: b)
   (* (a conditional's branches may each say less than the type: the whole is named with it) *)
-  | Tpat_tuple _ when v.p = 1 && String.contains (ty t) '|' ->
+  | Tpat_tuple _ when v.p = 1 ->
     let env, pre, v = (let env, pre, v = spill env "t" t v in (env, pre, v)) in
     let env', b = destructure env p v in (env', pre @ b)
   | Tpat_tuple ps ->
@@ -2104,6 +2321,14 @@ and destructure env (p : pattern) (v : pe) : env * block =
   | Tpat_record (fs, _) ->
     let env, pre, v = named () in
     let env', b = List.fold_left (fun (env', b) (_, l, q) -> let env', b' = destructure env' q (atom (v.t ^ "." ^ field_name p.pat_loc l)) in (env', b @ b')) (env, []) fs in
+    (env', pre @ b)
+  (* (the one constructor of its type) *)
+  | Tpat_construct (_, c, ps, _) when c.cstr_consts + c.cstr_nonconsts = 1 && (match desc t with T.Tconstr (q, _, _) -> (match type_of_path q with User (_, _, { kind = Union _; _ }) -> true | _ -> false) | _ -> false) ->
+    let fields = match desc t with
+      | T.Tconstr (q, _, _) -> (match type_of_path q with User (_, _, { kind = Union [ (_, (k : ctor)) ]; _ }) -> k.fields | _ -> [])
+      | _ -> [] in
+    let env, pre, v = named () in
+    let env', b = List.fold_left2 (fun (env', b) n q -> let env', b' = destructure env' q (atom (v.t ^ "." ^ n)) in (env', b @ b')) (env, []) fields ps in
     (env', pre @ b)
   | _ -> unsupported p.pat_loc "this pattern in a let"
 
@@ -2139,11 +2364,13 @@ and define ?own env name self e t : block =
         go ps fps
       | _ -> () in
     go ps (fst (peel e)) in
+  (* (before its body, whose own functions may have the variable of its result in their parameters) *)
+  let gone = never t in
   let inner = { f = new_scope (Some env.f); scope = env.scope; tail = None } in
   let texts, result, body, _ = fn_body inner name self e t ps res in
   ignore result;
   let params = String.concat ", " (List.map (fun (n, t) -> n ^ ": " ^ t) texts) in
-  [ B (strf "def %s%s(%s) -> %s:" name (if generics = [] then "" else "[" ^ String.concat ", " generics ^ "]") params (if top then ty_res t res else if never t then "None" else ty res), nonlocal_line env inner @ body) ]
+  [ B (strf "def %s%s(%s) -> %s:" name (if generics = [] then "" else "[" ^ String.concat ", " generics ^ "]") params (if gone then (if top then std "NoReturn" else "None") else ty res), nonlocal_line env inner @ body) ]
 
 (* The parameters, with their types, and the body *)
 (* ([alone]: the parameters, without the body) *)
@@ -2321,6 +2548,9 @@ and object_list env (vs : pe list) : block * pe =
   ([ L (strf "%s: list[object] = []" b) ] @ List.map (fun v -> L (strf "%s.append(%s)" b (paren 0 v))) vs, atom b)
 
 and apply ?result env f args : block * pe =
+  match f.exp_desc with
+  | Texp_ident (p, _, _) when (match List.rev (flat p) with _ :: "Tree_bytes" :: _ -> true | _ -> false) && full args -> tree_bytes env f (List.hd (List.rev (flat p))) (the args)
+  | _ ->
   let args = keep_units (scheme f) args in
   (* (what one constructor gives a parameter of any type is named with the union's: the other arguments' types are to be it) *)
   if std_ident f = None then begin
@@ -2417,6 +2647,17 @@ and apply ?result env f args : block * pe =
     end
 
 (* some of the arguments: a function of the others *)
+(* A call of Driver.Tree_bytes' *)
+and tree_bytes env f name args : block * pe =
+  codec_loc := f.exp_loc;
+  let pre, vs = arguments env (List.map (fun a -> (a, false)) args) in
+  match name, vs with
+  | "to_bytes", [ at; v ] -> (pre, call ~k:Eff (bytes_writer (List.nth args 1).exp_type) [ at; v ])
+  | "digest", [ at; v ] -> (pre, call ~k:Eff (rt "digest_to_hex") [ call ~k:Eff (rt "digest_string") [ call ~k:Eff (bytes_writer (List.nth args 1).exp_type) [ at; v ] ] ])
+  | "of_bytes", [ at; s; from ] -> (pre, call ~k:Eff (rt "Some") [ call ~k:Eff (bytes_reader (List.hd (snd (head (snd (signature f.exp_type)))))) [ at; s; from ] ])
+  | "moved", _ -> (pre, none)   (* (what of_bytes gave has the reader's paths) *)
+  | _ -> unsupported f.exp_loc "Tree_bytes.%s" name
+
 and partial env f args ps =
   let args = args @ List.init (List.length ps - List.length args) (fun _ -> (Asttypes.Nolabel, None)) in
   let inst, res = signature f.exp_type in
@@ -2583,7 +2824,12 @@ and format_bytes env e : block * pe option =
         | _ -> ([], None))
      | _ -> ([], None))
 
-and dynamic_message env fmt vals : block * pe =
+and dynamic_message env fmt vals : block * pe = match fmt.exp_desc with
+  (* (a function's own format, [let p fmt = bprintf b fmt]: its callers give the text made of it and its arguments) *)
+  | Texp_ident (Path.Pident i, _, _) when (match find_var env i with Some { kind = Message; _ } -> true | _ -> false) ->
+    if vals <> [] then unsupported fmt.exp_loc "arguments beside a function's own format";
+    ([], atom (Option.get (find_var env i)).py)
+  | _ ->
   let pf, f = match format_bytes env fmt with
     | (p, Some f) -> (p, f)
     | (_, None) -> value env fmt in
@@ -2604,7 +2850,7 @@ and std_function loc n =
   | "Hashtbl.hash" -> rt "ocaml_hash"
   | "Filename.dir_sep" -> strf "%s()" (rt "filename_dir_sep")
   | "Seq.exists" -> rt "list_exists"
-  | "Sys.executable_name" when Hashtbl.mem units "Host_unix" && Hashtbl.mem given "Host_unix" -> qualify (load "Host_unix") "executable_name" ^ "()"
+  | "Sys.executable_name" when Hashtbl.mem units "Host_unix" && Hashtbl.mem given "Host_unix" -> of_host "executable_name" ^ "()"
   | "Sys.executable_name" -> strf "%s()" (rt "sys_executable_name")
   | "Sys.argv" -> strf "%s()" (rt "sys_argv")
   (* Int.min and Int.max: Python's own *)
@@ -2815,8 +3061,9 @@ and stdcall ?result ~params env n f args : block * pe =
   (* (the program's own input and output are Python's) *)
   | "flush", [ a ] when List.mem (std_ident a) [ Some "stdout"; Some "stderr" ] -> ([ L (rt "flush_std" ^ "()") ], none)
   | "set_binary_mode_out", [ a; _ ] when List.mem (std_ident a) [ Some "stdout"; Some "stderr" ] -> ([], none)
-  | "In_channel.input_all", [ a ] when std_ident a = Some "stdin" -> ([], call ~k:Eff (rt "stdin_all") [])
-  | "In_channel.input_line", [ a ] when std_ident a = Some "stdin" -> ([], call ~k:Eff (rt "stdin_line") [])
+  (* (by the module that stands for Host_unix, where there is one: a signal's function runs while it waits) *)
+  | "In_channel.input_all", [ a ] when std_ident a = Some "stdin" -> ([], call ~k:Eff (of_host "stdin_all") [])
+  | "In_channel.input_line", [ a ] when std_ident a = Some "stdin" -> ([], call ~k:Eff (of_host "stdin_line") [])
   (* (a character is its code here; a constant one is written as it is, any other is Char.chr's check) *)
   | "Char.chr", [ { exp_desc = Texp_constant _; _ } ] -> one (fun a -> a)
   | ("string_of_int" | "Int.to_string"), _ -> one (fun a -> call ~k:Const (rt "string_of_int") [ a ])

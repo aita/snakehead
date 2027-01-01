@@ -373,8 +373,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((list<str>) snk_u, (list<list<str>>) comp, (list<str>) elt,
             (::snk::csv::Reader_Zusnk_iterate*) Reader_snk_iterate_1, (py::shadow::ErasedWide) held,
-            (str) name_item_1, (str) name_1, (py::shadow::ErasedWide) held_2, (Int) n_item_1,
-            (Int) n_1, (str) print_arg0);
+            (str) name_1, (py::shadow::ErasedWide) held_2, (str) print_arg0);
 
     ::snk::csv::snk_h_init();
 
@@ -426,7 +425,7 @@ void snk_h_top()
     ::snk::csv::_core::unregister_dialect("pipes");  SNK_CHECK(87);
     {
         auto&& held = list<str>{"pipes", "nope"};  SNK_KEEP(held);
-        for (str name_item_1 : held) {  SNK_KEEP(name_item_1); SNK_GC();
+        for (str name_item_1 : held) {  SNK_GC_WITH(name_item_1);
             std_csv::name = name_item_1;  SNK_POLL(88);
             std_csv::snk_h_set_name = true;
             SNK_TRY {
@@ -449,12 +448,12 @@ void snk_h_top()
     }
     {
         auto&& held_2 = list<Int>{0, 1};  SNK_KEEP(held_2);
-        for (Int n_item_1 : held_2) {  SNK_KEEP(n_item_1); SNK_GC();
+        for (Int n_item_1 : held_2) {  SNK_GC_WITH(n_item_1);
             std_csv::n = n_item_1;  SNK_POLL(93);
             std_csv::snk_h_set_n = true;
             SNK_TRY {
                 // L95: csv.reader([], delimiter=",,") if n == 0 else csv.reader([], delimiter='"')
-                Int n_1 = std_csv::n;  SNK_KEEP(n_1);
+                Int n_1 = std_csv::n;
                 ::snk::csv::Reader* value_1;
                 if (n_1 == 0) {
                     ::snk::csv::Reader* reader_2 =

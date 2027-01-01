@@ -269,8 +269,8 @@ void snk_h_top()
     dynamic_decorated_qualnames::size = py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS((Any) tmp_1, (Any) told_1, (Any) held13, (Any) held13_2, (Any) outer_1,
                     (Any) tmp_2, (Any) held22, (Any) held22_2, (list<Any>) comp,
-                    (py::shadow::ErasedWide) held, (Any) f_2, (Any) held22_3, (Any) held43,
-                    (Any) held43_2, (Any) held43_3);
+                    (py::shadow::ErasedWide) held, (Any) held22_3, (Any) held43, (Any) held43_2,
+                    (Any) held43_3);
     // L10: told
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_decorated_qualnames::_decorated_area>,
@@ -311,7 +311,7 @@ void snk_h_top()
     {
         auto&& held = list<Any>{dynamic_decorated_qualnames::area,
                 dynamic_decorated_qualnames::same};  SNK_KEEP(held);
-        for (Any f_2 : held) {  SNK_KEEP(f_2); SNK_GC_POLL(22);
+        for (Any f_2 : held) {  SNK_GC_WITH(f_2); SNK_POLL(22);
             Any tmp_3 = py::dyn::getattr(site_name_3, f_2);  SNK_CHECK(22);
             comp.append(tmp_3);  SNK_CHECK(22);
         }

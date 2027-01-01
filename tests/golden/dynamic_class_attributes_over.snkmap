@@ -1,4 +1,37 @@
 snakehead-sourcemap 1
+file _dyn_class_parts.cppm ../../stdlib/_dyn_class_parts.py
+29 18 def attributes(f: Any, /) -> Any:
+file _dyn_class_parts.impl.cpp ../../stdlib/_dyn_class_parts.py
+file _dyn_docs.cppm ../../stdlib/_dyn_docs.py
+file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
+29 11 def note(module, docs):
+36 12 for name in docs:
+48 13 held = _noted.setdefault(name, [])
+52 14 if (module, docs[name]) not in held:  # (each line of the prompt says it again)
+57 15 held.append((module, docs[name]))
+64 12 for name in docs:
+68 47 def module_of(x):
+75 48 """x.__module__, x maybe a function"""
+81 49 if isinstance(x, type):
+86 50 return x.__module__
+89 51 name = getattr(x, "__qualname__", None)
+91 52 if name is None:
+93 53 return type(x).__module__
+97 54 own = attributes(x)
+100 55 if own is not None and "__module__" in own:
+104 56 return own["__module__"]
+109 57 found = _noted.get(name)
+111 58 if found is None:
+113 59 raise TypeError(f"the __module__ of '{name}' is not supported by Snakehead yet")
+123 60 if len(found) > 1:
+129 62 f"the __module__ of '{name}', which several modules define, is not supported by Snakehead yet"
+130 61 raise TypeError(
+131 62 f"the __module__ of '{name}', which several modules define, is not supported by Snakehead yet"
+136 64 return found[0][0]
+166 6 from _dyn_class_parts import attributes
+170 0 
+173 8 _noted = {}
+179 6 from _dyn_class_parts import attributes
 file snakehead_sys.cppm ../../stdlib/snakehead_sys.py
 40 29 class float_info:
 file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
@@ -41,136 +74,137 @@ file dynamic_class_attributes_over.cppm dynamic_class_attributes_over.py
 124 39 class E:
 141 41 class H: pass
 150 61 class S:
-187 43 Shown.__repr__ = lambda self: "x"
-195 44 Shown.__str__ = lambda self: "s"
-203 45 E.__eq__ = lambda self, o: True
-211 46 E.__hash__ = lambda self: 1
-219 47 H.__len__ = lambda self: 0
-227 48 H.__bool__ = lambda self: False
-235 49 H.__getitem__ = lambda self, i: 0
-243 50 H.__call__ = lambda self: 0
-251 51 H.__iter__ = lambda self: iter([])
-259 52 H.__contains__ = lambda self, x: True
-267 53 H.__add__ = lambda self, x: 1
-275 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
+188 43 Shown.__repr__ = lambda self: "x"
+196 44 Shown.__str__ = lambda self: "s"
+204 45 E.__eq__ = lambda self, o: True
+212 46 E.__hash__ = lambda self: 1
+220 47 H.__len__ = lambda self: 0
+228 48 H.__bool__ = lambda self: False
+236 49 H.__getitem__ = lambda self, i: 0
+244 50 H.__call__ = lambda self: 0
+252 51 H.__iter__ = lambda self: iter([])
+260 52 H.__contains__ = lambda self, x: True
+268 53 H.__add__ = lambda self, x: 1
+276 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
 file dynamic_class_attributes_over.impl.cpp dynamic_class_attributes_over.py
-31 8 def a(self): return 1
-37 10 def b(self): return 2
-43 11 def m(self): return "m"
-49 24 def a(self): return 1
-f 50 54 24 a
-57 26 def a(self, v): print("set", v)
-f 58 62 26 a
-g 65
-71 38 def __init__(self, x): self.x = x
-77 37 class Shown:
-f 78 86 37 __repr__
-89 40 def __init__(self, x): self.x = x
-95 16 def of(o): return o.a, o.b
-f 96 108 16 of
-111 34 def store(o): o.a = 7; return o.a
-f 112 123 34 store
-125 43 Shown.__repr__ = lambda self: "x"
-f 126 130 43 <lambda>
-132 44 Shown.__str__ = lambda self: "s"
-f 133 137 44 <lambda>
-139 45 E.__eq__ = lambda self, o: True
-f 140 144 45 <lambda>
-146 46 E.__hash__ = lambda self: 1
-f 147 151 46 <lambda>
-153 47 H.__len__ = lambda self: 0
-f 154 158 47 <lambda>
-160 48 H.__bool__ = lambda self: False
-f 161 165 48 <lambda>
-167 49 H.__getitem__ = lambda self, i: 0
-f 168 172 49 <lambda>
-174 50 H.__call__ = lambda self: 0
-f 175 179 50 <lambda>
-181 51 H.__iter__ = lambda self: iter([])
-f 182 190 51 <lambda>
-192 52 H.__contains__ = lambda self, x: True
-f 193 197 52 <lambda>
-199 53 H.__add__ = lambda self, x: 1
-f 200 204 53 <lambda>
-206 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
-f 207 214 56 <lambda>
-f 217 225 56 <lambda>
-f 228 236 56 <lambda>
-f 239 247 56 <lambda>
-250 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
-314 0 
-316 12 class Q(P): pass
-325 14 Q.a = 5; Q.b = 6; Q.m = 7
-329 15 print(Q().a, Q().b, Q().m, P().a, P().b, P().m(), R().a, R().b, R().m(), Q.a)
-352 17 print([of(o) for o in (P(), Q(), R())])
-363 19 print(T().a, T().b)
-368 27 class Plain(Set): pass
-371 29 a = 5
-374 30 q = Plain(); print(q.a); q.a = 9
-381 31 Plain.a = 5
-382 32 q.a = 3; print(q.a, Plain().a, Set().a)
-392 33 b = Body(); b.a = 4; print(b.a, Body.a)
-418 35 print(store(Plain()), store(Body()), store(Set()))
-425 42 if sys.platform == "aix":
-427 43 Shown.__repr__ = lambda self: "x"
-g 431
-432 43 Shown.__repr__ = lambda self: "x"
-435 44 Shown.__str__ = lambda self: "s"
-g 439
-440 44 Shown.__str__ = lambda self: "s"
-443 45 E.__eq__ = lambda self, o: True
-g 448
-449 45 E.__eq__ = lambda self, o: True
-452 46 E.__hash__ = lambda self: 1
-g 456
-457 46 E.__hash__ = lambda self: 1
-460 47 H.__len__ = lambda self: 0
+32 8 def a(self): return 1
+38 10 def b(self): return 2
+44 11 def m(self): return "m"
+50 24 def a(self): return 1
+f 51 55 24 a
+58 26 def a(self, v): print("set", v)
+f 59 63 26 a
+g 66
+72 38 def __init__(self, x): self.x = x
+78 37 class Shown:
+f 79 104 37 __repr__
+107 40 def __init__(self, x): self.x = x
+113 16 def of(o): return o.a, o.b
+f 114 126 16 of
+129 34 def store(o): o.a = 7; return o.a
+f 130 141 34 store
+143 43 Shown.__repr__ = lambda self: "x"
+f 144 148 43 <lambda>
+150 44 Shown.__str__ = lambda self: "s"
+f 151 155 44 <lambda>
+157 45 E.__eq__ = lambda self, o: True
+f 158 162 45 <lambda>
+164 46 E.__hash__ = lambda self: 1
+f 165 169 46 <lambda>
+171 47 H.__len__ = lambda self: 0
+f 172 176 47 <lambda>
+178 48 H.__bool__ = lambda self: False
+f 179 183 48 <lambda>
+185 49 H.__getitem__ = lambda self, i: 0
+f 186 190 49 <lambda>
+192 50 H.__call__ = lambda self: 0
+f 193 197 50 <lambda>
+199 51 H.__iter__ = lambda self: iter([])
+f 200 208 51 <lambda>
+210 52 H.__contains__ = lambda self, x: True
+f 211 215 52 <lambda>
+217 53 H.__add__ = lambda self, x: 1
+f 218 222 53 <lambda>
+224 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
+f 225 232 56 <lambda>
+f 235 243 56 <lambda>
+f 246 254 56 <lambda>
+f 257 265 56 <lambda>
+268 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
+333 0 
+338 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
+349 12 class Q(P): pass
+358 14 Q.a = 5; Q.b = 6; Q.m = 7
+362 15 print(Q().a, Q().b, Q().m, P().a, P().b, P().m(), R().a, R().b, R().m(), Q.a)
+385 17 print([of(o) for o in (P(), Q(), R())])
+396 19 print(T().a, T().b)
+401 27 class Plain(Set): pass
+404 29 a = 5
+407 30 q = Plain(); print(q.a); q.a = 9
+414 31 Plain.a = 5
+415 32 q.a = 3; print(q.a, Plain().a, Set().a)
+425 33 b = Body(); b.a = 4; print(b.a, Body.a)
+451 35 print(store(Plain()), store(Body()), store(Set()))
+458 42 if sys.platform == "aix":
+460 43 Shown.__repr__ = lambda self: "x"
 g 464
-465 47 H.__len__ = lambda self: 0
-468 48 H.__bool__ = lambda self: False
+465 43 Shown.__repr__ = lambda self: "x"
+468 44 Shown.__str__ = lambda self: "s"
 g 472
-473 48 H.__bool__ = lambda self: False
-476 49 H.__getitem__ = lambda self, i: 0
+473 44 Shown.__str__ = lambda self: "s"
+476 45 E.__eq__ = lambda self, o: True
 g 481
-482 49 H.__getitem__ = lambda self, i: 0
-485 50 H.__call__ = lambda self: 0
+482 45 E.__eq__ = lambda self, o: True
+485 46 E.__hash__ = lambda self: 1
 g 489
-490 50 H.__call__ = lambda self: 0
-493 51 H.__iter__ = lambda self: iter([])
+490 46 E.__hash__ = lambda self: 1
+493 47 H.__len__ = lambda self: 0
 g 497
-498 51 H.__iter__ = lambda self: iter([])
-501 52 H.__contains__ = lambda self, x: True
-g 506
-507 52 H.__contains__ = lambda self, x: True
-510 53 H.__add__ = lambda self, x: 1
-g 515
-516 53 H.__add__ = lambda self, x: 1
-524 54 a, b = E(1), E(1)
-535 55 print(repr(Shown(1)).startswith("<__main__.Shown object"), str(Shown(1))[:12], a == b, a != b, a == a, len({a, b}), bool(H()), callable(H()))
-562 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
-g 565
-566 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
-g 570
-571 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
-g 575
-576 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
-g 580
-581 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
-592 57 try: print(f())
-l 593 596
-597 58 except TypeError as e: print("TypeError")
-l 597 598
-601 62 __slots__ = ("a",)
-603 63 s = S(); s.a = 2; print(s.a)
-612 64 if sys.platform == "aix": S.a = 4
-616 65 print(hasattr(S(), "a"))
-f 251 619 1 <module>
-623 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
-g 784
-785 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
-g 883
-884 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
-g 887
-888 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
-g 908
-909 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
+498 47 H.__len__ = lambda self: 0
+501 48 H.__bool__ = lambda self: False
+g 505
+506 48 H.__bool__ = lambda self: False
+509 49 H.__getitem__ = lambda self, i: 0
+g 514
+515 49 H.__getitem__ = lambda self, i: 0
+518 50 H.__call__ = lambda self: 0
+g 522
+523 50 H.__call__ = lambda self: 0
+526 51 H.__iter__ = lambda self: iter([])
+g 530
+531 51 H.__iter__ = lambda self: iter([])
+534 52 H.__contains__ = lambda self, x: True
+g 539
+540 52 H.__contains__ = lambda self, x: True
+543 53 H.__add__ = lambda self, x: 1
+g 548
+549 53 H.__add__ = lambda self, x: 1
+557 54 a, b = E(1), E(1)
+568 55 print(repr(Shown(1)).startswith("<__main__.Shown object"), str(Shown(1))[:12], a == b, a != b, a == a, len({a, b}), bool(H()), callable(H()))
+595 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
+g 598
+599 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
+g 603
+604 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
+g 608
+609 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
+g 613
+614 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
+625 57 try: print(f())
+l 626 629
+630 58 except TypeError as e: print("TypeError")
+l 630 631
+634 62 __slots__ = ("a",)
+637 63 s = S(); s.a = 2; print(s.a)
+646 64 if sys.platform == "aix": S.a = 4
+650 65 print(hasattr(S(), "a"))
+f 269 653 1 <module>
+657 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
+g 818
+819 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
+g 917
+918 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
+g 921
+922 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
+g 942
+943 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""

@@ -8,6 +8,7 @@
 // methods, __enter__, properties, operators, fields, parameters, optionals and generators.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module typing_self;
@@ -122,7 +123,7 @@ struct File : Resource {
 
     SNK_SMALL Iterator<str>* lines();
 
-    SNK_SMALL Int write(str s);
+    SNK_SMALL std::int64_t write(str s);
 
     void trace_fields(py::Tracer& t) const;
 };

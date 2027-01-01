@@ -10,4 +10,4 @@ def nest(depth: int, width: int) -> list[Item]: may raise KeyboardInterrupt, Ind
 def main() -> None: may raise KeyboardInterrupt, IndexError, RecursionError, ValueError; may allocate
 def $init() -> None: may raise KeyboardInterrupt, IndexError, RecursionError, ValueError; may allocate
 def $start() -> None: may raise KeyboardInterrupt, IndexError, RecursionError, ValueError; may allocate
-cpp-interface 7fd208ed824500dfba93f70977316357
+cpp-interface 0b69a7ab51c9ca789c2d7fef2008eb02

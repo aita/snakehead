@@ -29,8 +29,7 @@ void show(Int what)
     Int big =
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
-            3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }());
-            SNK_ROOTS(what, big, (bytearray) b);
+            3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }());  SNK_ROOTS(what, big);
     SNK_TRY {
         if (what == 0) {
             // L7: print(bytes([1, big]))
@@ -59,7 +58,7 @@ void show(Int what)
                 bool tmp_5 = py::bytes_literal<"ab">().contains(big);  SNK_CHECK_GC(18);
                 py::print(tmp_5);  SNK_GC();
             } else {
-                b = bytearray();  SNK_KEEP(b); SNK_GC();
+                b = bytearray();  SNK_GC_WITH(b);
                 b.append(big);  SNK_CHECK(21);
             }
         }

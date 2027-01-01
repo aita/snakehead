@@ -116,7 +116,7 @@ void snk_h_top()
     static constinit const py::dyn::Site site_name_2{"__name__"};
             SNK_ROOTS((Any) tmp_1, (Any) pr_1, (Any) held18, (Any) tmp_2, (str) held18_2,
                     (Any) tmp_3, (Any) held18_3, (list<Any>) comp, (Any) tmp_4, (Any) tmp_5,
-                    (py::shadow::ErasedWide) held, (Any) c, (Any) held18_4);
+                    (py::shadow::ErasedWide) held, (Any) held18_4);
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(4);
     dynamic_wraps_names_read::one = py::stored_global<Any>(py::dyn::unbound());
     // L16: pr
@@ -153,7 +153,7 @@ void snk_h_top()
             SNK_KEEP(tmp_5); SNK_DROP(pr_1, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(18);
     {
         auto&& held = list<Any>{tmp_4, tmp_5};  SNK_KEEP(held);
-        for (Any c : held) {  SNK_KEEP(c); SNK_GC_POLL(18);
+        for (Any c : held) {  SNK_GC_WITH(c); SNK_POLL(18);
             Any tmp_6 = py::dyn::getattr(site_name_2, c);  SNK_CHECK(18);
             comp.append(tmp_6);  SNK_CHECK(18);
         }
