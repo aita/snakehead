@@ -432,6 +432,17 @@ let as_it_is = "vm:as_it_is"
 let boxed_any (x : expr) = match base_ty x.ty with TAny -> x | _ -> Semantic.Builtin_facts.call AnyBox TAny x.loc [ x ]
 let rec holds_list t = match base_ty t with TList _ -> true | TTupleOf e | TOptional e -> holds_list e | TTuple ts -> List.exists holds_list ts | _ -> false
 let rec holds_dict t = match t with TDict _ -> true | TList e | TTupleOf e | TOptional e -> holds_dict e | TTuple ts | TUnion ts -> List.exists holds_dict ts | _ -> false
+(* x[i] of an Any x by an int of typed code, where the program's lists may be a loaded module's (LGETV and LSETV of an Any; image version 37: the
+   dynamic operation with no Any made of the int and of the item, for the lists that hints were dropped of) *)
+let any_list_item (x : expr) = match x.e with
+  | Call (Builtin { bk = Dyn "getitem"; _ }, [ o; { e = Call (Builtin { bk = AnyBox; _ }, [ i ], _); _ } ], ([] | [ 0; 1 ])) when o.ty = TAny && i.ty = TInt -> Some (o, i)
+  | _ -> None
+let any_list_set op args =
+  let at_hand (x : expr) = match x.e with Local _ | Int _ | Float _ -> true | _ -> false in
+  match op, args with
+  | "setitem", [ o; { e = Call (Builtin { bk = AnyBox; _ }, [ i ], _); _ }; { e = Call (Builtin { bk = AnyBox; _ }, [ v ], _); _ } ]
+    when o.ty = TAny && i.ty = TInt && (v.ty = TInt || v.ty = TFloat) && at_hand i && at_hand v -> Some (o, i, v)
+  | _ -> None
 let any_box (x : expr) = match base_ty x.ty with
   (* (a tuple's lists by reference: they stay the lists that they are) *)
   | TTuple _ | TTupleOf _ when holds_list x.ty && (!shared_dicts || not (holds_dict x.ty)) -> Semantic.Builtin_facts.call (Dyn "reflist") TAny x.loc [ x ]
@@ -628,7 +639,7 @@ let rec untagged_dict (t : ty) =
   | _ -> false
 
 (* DYNTO's C, and a parameter's: what becomes of the list a typed one is made of (image version 31) *)
-let lent_number = function LKeep -> 0 | LRead -> 1 | LHold -> 2 | LBack -> 3 | LRefuse -> 4 | LBytes -> 5
+let lent_number = function LKeep -> 0 | LRead -> 1 | LHold -> 2 | LBack -> 3 | LRefuse -> 4 | LBytes -> 5 | LLoop -> 6
 
 let param_type_ref : (A.loc -> ty -> int) ref = ref (fun _ _ -> 0)
 
@@ -935,10 +946,12 @@ type fc = {
   mutable rtypes : (int * ty) list;
       (** the registers that only ever hold one variable's values (given before the code), with
           its type: the collector traces them by it (docs/design/moving_gc.md, 4.5) *)
+  mutable taken : (int * cls option) list;
+      (** by a variable's number: the class below its declared one whose fields it is asked for (taken_for); None: of several *)
 }
 
 let new_fc ~echo = { code = Array.make 64 0; pc = 0; vars = Hashtbl.create 16; top = 0; maxreg = 0; nparams = 0; rebound = []; fresh = -1; lines = []; line = 0; place = A.no_loc; places = [];
-                     handlers = []; loops = []; finallies = []; quiet = None; echo; self_reg = 0; yields = TNone; rtypes = [] }
+                     handlers = []; loops = []; finallies = []; quiet = None; echo; self_reg = 0; yields = TNone; rtypes = []; taken = [] }
 
 let word fc w =
   if fc.pc >= Array.length fc.code then begin
@@ -1177,6 +1190,27 @@ and field_cls loc (c : cls) (o : expr) =
     | TClass k when not (is_protocol k) -> (k, { o with ty = TClass k })
     | TOptional (TClass k) when not (is_protocol k) -> (k, { o with ty = TOptional (TClass k) })
     | _ -> unsupported loc "a Protocol's attribute of a value not of a class in the VM"
+
+(* A variable declared for objects of a class (in dynamic code: whose values' classes have it above
+   them), and asked for a field of one below it: that the image says of its register, for MIR's JIT,
+   which has the fields' types from the class (docs/design/mir-functions.md, 12). Not where the
+   verifier looks at what a register is given: its images say it another way (typed, below). *)
+let taken_for fc (c : cls) (o : expr) =
+  match o.e with
+  | Local v when not !verified && v.vglobal = None && not v.boxed ->
+    (match base_ty v.vty with
+     | TClass d ->
+       let d = generic_of d in
+       if c != d && generic_of c == c && List.memq d (Semantic.Unset.chain c) then begin
+         let now = match List.assoc_opt v.vid fc.taken with
+           | None -> Some c
+           | Some (Some k) when List.memq c (Semantic.Unset.chain k) -> Some k
+           | Some (Some k) when List.memq k (Semantic.Unset.chain c) -> Some c
+           | Some _ -> None in
+         fc.taken <- (v.vid, now) :: List.remove_assoc v.vid fc.taken
+       end
+     | _ -> ())
+  | _ -> ()
 
 let typed fc loc d (t : ty) = if !verified then abx fc "NOP" d (type_index loc t)
 let set fc d (t : ty) =
@@ -2833,6 +2867,13 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     abx fc "CALLN" base (n + 1);
     word fc (native name);
     if op = "notcontains" then abc fc "NOT" d base 0 else if base <> d then abc fc "MOV" d base 0
+  | Dyn op when !Semantic.Dropped_hints.lists_dropped && any_list_set op args <> None ->
+    let o, i, v = Option.get (any_list_set op args) in
+    let ro = expr fc o in
+    let ri = expr fc i in
+    let rv = expr fc v in
+    abc fc "LSETV" ro ri rv; word fc (0x80000000 lor read_type loc v.ty);
+    abc fc "LOADNIL" d 0 0
   | Dyn op ->
     walked_here := false;
     (* a dynamic operation (runtime/vm/dynamic.inc): its arguments (Anys) in a window *)
@@ -2867,6 +2908,11 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     let x = match args with [ { e = Call (_, [ x ], _); _ } ] -> x | _ -> assert false in
     let call bk t xs = Semantic.Builtin_facts.call bk t loc xs in
     into fc (mk (IfExp (call (AnyIs TFloat) TBool [ x ], call (AnyGet TFloat) TFloat [ x ], call (DynTo (TFloat, LRead)) TFloat [ call (Dyn "builtin:real") TAny [ call AnyBox TAny [ x ] ] ])) TFloat loc) d
+  | DynTo ((TInt | TFloat) as t, _) when !Semantic.Dropped_hints.lists_dropped && any_list_item (arg 0) <> None ->
+    let o, i = Option.get (any_list_item (arg 0)) in
+    let ro = expr fc o in
+    let ri = expr fc i in
+    abc fc "LGETV" d ro ri; word fc (0x80000000 lor read_type loc t)
   | DynTo (t, lent) ->
     let r = expr fc (arg 0) in
     abc fc "DYNTO" d r (lent_number lent); word fc (read_type loc t)
@@ -3608,11 +3654,13 @@ and stmt fc (s : stmt) =
      attr_native fc loc "attr.set" [ o; { e = Str f.fname; ty = TStr; loc }; v ] [ 2; 0; 1 ] (temp loc fc)
    | SetField (o, c, f, v) ->
      let c, o = field_cls loc c o in
+     taken_for fc c o;
      let rv = expr fc v in
      let ro = expr fc o in
      abc fc (setf_op c) ro (field_index loc c f.fname) rv
    | AugField (o, c, f, op, v) ->
      let c, o = field_cls_opt loc c o in
+     Option.iter (fun c -> taken_for fc c o) c;
      let ro = expr fc o in
      let t = temp loc fc in
      let name = { e = Str f.fname; ty = TStr; loc } in
@@ -4373,7 +4421,11 @@ and write_func ~link ~shown ?qual ~file ~(defloc : loc) ~nparams ~ptys ~params ~
         (match source_line file l with "" -> () | t -> Hashtbl.replace src_lines (file, l) t)) lines;
   (* the typed registers: each its number and 1 + its type's index (a type the table cannot
      hold: left out, the register traced conservatively) *)
-  let types = List.filter_map (fun (r, t) -> match type_index defloc t with
+  let taken r t = match List.find_map (fun (vid, c) -> if Hashtbl.find_opt fc.vars vid = Some r then c else None) fc.taken, t with
+    | Some c, TClass _ -> TClass c
+    | Some c, TOptional (TClass _) -> TOptional (TClass c)
+    | _ -> t in
+  let types = List.filter_map (fun (r, t) -> match type_index defloc (taken r t) with
       | i -> Some (r, i + 1)
       | exception Unsupported _ -> None) (List.sort (fun (a, _) (b, _) -> Int.compare a b) fc.rtypes) in
   let raw = { Inline.name = !private_link link; params = nparams; count = max fc.maxreg (max nparams 1); def_line = max 0 (image_line !here_mod defloc.line);
@@ -5268,7 +5320,7 @@ let write_image ?exports ~entry () =
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
-  u16 b 36;
+  u16 b 37;
   u16 b (match exports with None -> 0 | Some _ -> if !verified then 1 else 2);   (* (1 a module's, 2 a program's with its table of modules) *)
   let consts = items im.consts in
   u32 b (List.length consts);

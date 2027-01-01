@@ -64,6 +64,54 @@ struct Cached {
 
 }  // namespace
 
+// A loop's head and what MIR's JIT made of it (mir.inc)
+constexpr std::uint32_t whole_pc = ~0u;   // a MirLoop's pc: it is the function
+constexpr std::uint32_t gen_pc = ~0u - 1;   // ... or a generator function, from any yield to the next
+// What the compiler is asked, and its answer: memory that is neither heap's. The program's thread writes the first part before the other sees it, and reads the second once
+// `done` says so. Both hold it: a loop that is let go of meanwhile leaves no more than an answer that nobody reads
+struct MirAsk {
+    std::vector<std::uint8_t> bytes;   // an image to be read first, if there are any
+    long image = -1;                   // which, in the order in which they were given
+    std::string name;
+    long head = 0, fail = 0, every = 0, regs = 0, lose = 0, layout = 0;
+    std::vector<std::int64_t> held, known;
+    std::vector<std::int64_t> notes;   // what the baseline's code met: a function's place in the image, a pc, and a word or (1 << 44 with the pc) a type
+    std::uint64_t epoch = 0;
+    long polls = 0;
+    std::int64_t again = 0;
+
+    std::atomic<bool> done{false};
+    std::int64_t guards = 0, unit = 0, form = 0, anys = 0;
+    std::vector<std::pair<std::int64_t, std::int64_t>> places;   // where the address of what is wanted
+    std::vector<std::int64_t> recorded;
+    std::vector<unsigned char> code;   // (none: not taken; why, in `said`)
+    char said[200] = "";
+    std::uint64_t ns = 0, opened = 0;
+};
+struct MirLoop : Loop {
+    const Func* fn = nullptr;
+    std::shared_ptr<MirAsk> ask;   // the compiler's thread has it, or its answer waits
+    std::uint32_t pc = 0;
+    bool asked = false, general = false;
+    int tries = 0, learns = 0, turned = 0, waits = 0, avoided = 0;
+    bool elsewhere = false;           // a generator's: it was at a yield that its code does not have
+    std::int64_t thrown = 0;          // how often the code may still be left by an exception, or have a generator run by the VM, until it is looked whether it pays (mir.inc, mir_pays)
+    std::uint64_t since = 0;          // ... and since when they count
+    std::int64_t last = 0;            // where the code was left last by a guard: a pc, or -1 - pc before an instruction it does not have
+    std::uint32_t at = 0, size = 0;   // the code's place in the cache
+    std::int64_t seen[28] = {};       // Anys' words that the code met, at the pcs `recorded`
+    std::unordered_map<std::int64_t, std::unique_ptr<Cell>> cells;   // by pc, of the code at hand: the types an UNBOX met
+    unsigned char* notes = nullptr;   // whether the code records, by the places of `seen` (mir.inc, mir_notes)
+    std::int64_t unit = 0, anys = 0;  // where the function's unit begins in the code, and the one for Anys (0: none)
+    std::vector<std::int64_t> recorded, known;   // (`known`: a pc and the word that was met there, of the codes before)
+};
+// What the baseline's code met at an instruction, for MIR's JIT (mir.inc, mir_gather)
+struct MirNote {
+    std::uint32_t pc = 0;
+    const Cell* cell = nullptr;       // the word that it gave last (`any`), or the types that an UNBOX met beside `sure` (null: no other passes)
+    std::uint64_t sure = 0;
+    bool any = false, sent = false;
+};
 struct FnCode {
     struct Entry {
         std::uint32_t at = 0;        // the instruction's code, from the cache's start (0: none, the interpreter's)
@@ -73,6 +121,8 @@ struct FnCode {
     std::uint32_t at = 0, size = 0;   // its place in the cache
     std::vector<std::unique_ptr<Cell>> cells;
     std::vector<std::unique_ptr<CallCell>> call_cells;
+    std::vector<std::unique_ptr<MirLoop>> loops;   // (mir.inc)
+    mutable std::vector<MirNote> notes;
 };
 
 namespace {
@@ -477,6 +527,9 @@ JH(h_lgetv)
     R[opA(ins)] = v;
     return 0;
 }
+// (LGETV and LSETV of an Any)
+JH(h_lget_any) { return item_of_any(R[opB(ins)], iv(R[opC(ins)]), im, ip[1] & ~any_list, &R[opA(ins)]) ? 0 : 1; }
+JH(h_lset_any) { return set_item_of_any(R[opA(ins)], iv(R[opB(ins)]), R[opC(ins)], im, ip[1] & ~any_list) ? 0 : 1; }
 JH(h_lsetv) { list_set_checked(R[opA(ins)].p, iv(R[opB(ins)]), R[opC(ins)]); return raised() ? 1 : 0; }
 JH(h_is) { R[opA(ins)] = wi(R[opB(ins)].u == R[opC(ins)].u || same_typebox(R[opB(ins)], R[opC(ins)])); return 0; }
 JH(h_newtup)
@@ -624,7 +677,7 @@ JH(h_more)
         }
         FnObj* o = new_fn(f, nullptr, c);
         for (std::uint32_t i = 0; i < c; i++)
-            o->caps()[i] = R[b + i];
+            shade_word(o->caps()[i] = R[b + i]);
         v = wp(o);
         break;
     }
@@ -673,9 +726,11 @@ JH(h_attr)
         FieldEntry* e = (ip[0] & 0xff) == QDYN ? &im->qslots[ip[1]]->field : entry_at<FieldEntry>(ip + 2, c);
         if (e == nullptr)
             e = &own;
-        if (dyn_attr_fast(op, pair, name, e, &R[opA(ins)])) {
+        if (bool ran = false; dyn_attr_fast(op, pair, name, e, &R[opA(ins)], &ran)) {
             if (raised())
                 return 1;
+            if (ran)
+                return 0;
             const auto cls = reinterpret_cast<std::uint64_t>(&c->gctype);
             const auto learn = [&](Cell* to, std::uint64_t place) {   // (the result may lie over the object)
                 noted_first(ip, pair[0]);
@@ -721,8 +776,8 @@ std::uint8_t boxes_of(const Func* f)
 }
 const Target* target_of(const VClass* c, const Func* f, bool box, bool convert)
 {
-    if (box)
-        (void)boxes_of(f);
+    if (box)   // (None, a str and an object are an Any's words as they are)
+        box = boxes_of(f) != box_same;
     const std::lock_guard<std::mutex> held(targets_lock);
     if (c != nullptr && snakehead::load(c->hides))   // (set by another thread since h_fill asked: hides() voids what is here, and no more after)
         return &no_target;
@@ -1650,6 +1705,13 @@ std::int64_t always_due = 0;   // (each back edge is the interpreter's, with its
 
 // -- one function's compile ---------------------------------------------------------------------------
 
+const void* optimise(Word* R, Frame* fr, MirLoop* loop);   // (mir.inc)
+std::uint32_t mir_after = 0;
+bool mir_notes_wanted = false;
+extern std::uint64_t mir_epoch;
+#if defined(SNAKEHEAD_GC_MINI)
+std::int64_t never_due = -1;
+#endif
 // Whether the stencils take the cells of small objects themselves
 #if !defined(SNAKEHEAD_GC_MINI) && !defined(SNAKEHEAD_GC_STRESS) && !defined(SNAKEHEAD_GC_DEBUG)
 #define SNAKEHEAD_VM_JIT_CELLS 1
@@ -1791,6 +1853,38 @@ struct Compiler {
 #endif
         helper(pc, &h_newtup, a);
     }
+    // an Any that the instruction gave is kept for MIR's JIT, and where an UNBOX keeps what it met
+    void note(std::uint32_t pc)
+    {
+        const std::uint32_t ins = fn->code[pc];
+        switch (static_cast<Op>(ins & 0xff)) {
+        case GETF: case GETFC: case GETG: case LGET: case TGET: case CALL: case CALLV: case CALLN: break;
+        case DYN: case QDYN: case DYN2: {
+            const auto what = static_cast<DOp>(dyn_word(im, fn->code + pc) & 0xff);
+            if (what != DOp::GetAttr && what != DOp::GetItem && what != DOp::CallMethod && what != DOp::Call)
+                return;
+            break;
+        }
+        case UNBOX:
+            if (pieces.back().pc == pc) {
+                const bool cls = (opC(ins) & 1) != 0;
+                const auto* const cell = reinterpret_cast<const Cell*>(pieces.back().v[H_CELL]);
+                const auto sure = reinterpret_cast<std::uint64_t>(sure_type(cls, fn->code[pc + 1]));
+                if (cell != nullptr || sure != 0)
+                    notes.push_back({pc, cell, sure, false, false});
+            }
+            return;
+        default: return;
+        }
+        // (a register whose type is told and is no Any: of the others some are none all the same, which the compiler knows)
+        for (const Func::RegType& rt : fn->rtypes)
+            if (rt.reg == opA(ins) && im->types[rt.type()].tag != T_ANY)
+                return;
+        const std::uint64_t at = new_cell();
+        const_cast<Cell*>(reinterpret_cast<const Cell*>(at))->place[0] = 0;   // (None: nothing was met)
+        emit(ST_NOTE, pc).v[H_CELL] = at;
+        notes.push_back({pc, reinterpret_cast<const Cell*>(at), 0, true, false});
+    }
     // while the VM records: the count of the function's entry, or of the loop whose end is at pc
     void count([[maybe_unused]] std::uint32_t pc, [[maybe_unused]] bool entry)
     {
@@ -1837,7 +1931,10 @@ struct Compiler {
     void wrote_t(std::uint32_t a) { now.set_t(a); known[a] = false; }
     void wrote_f(std::uint32_t a) { now.set_f(a); known[a] = false; }
     std::vector<std::unique_ptr<Cell>> cells;
+    std::vector<MirNote> notes;
     std::vector<std::unique_ptr<CallCell>> call_cells;
+    std::vector<std::unique_ptr<MirLoop>> loops;
+    std::vector<std::uint8_t> head;        // by pc: a loop's (where mir.inc is on)
     std::uint64_t new_cell()
     {
         cells.push_back(std::make_unique<Cell>());
@@ -2083,7 +2180,10 @@ bool Compiler::dynamic(std::uint32_t pc, std::uint32_t w)
     DB(case DOp::Ge:, DGE)
     case DOp::Neg: by_dyn(emit(ST_DNEG, pc)); wrote_t(a); return true;
     case DOp::Int: by_dyn(emit(ST_DINT, pc)); wrote_t(a); return true;
-    case DOp::Len: by_dyn(emit(ST_DLEN, pc)); wrote_t(a); return true;
+    case DOp::Len:
+        by_dyn(emit(now.in_t(b) ? ST_DLEN_T : ST_DLEN_M, pc));
+        wrote_t(a);
+        return true;
     case DOp::Truth:
         by_dyn(emit(ST_DTRUTH, pc));
         wrote_t(a);
@@ -2101,6 +2201,7 @@ bool Compiler::dynamic(std::uint32_t pc, std::uint32_t w)
         emit(now.in_t(b) ? ST_DGETITEM_TM : now.in_t(c) ? ST_DGETITEM_MT : ST_DGETITEM_MM, pc).v[H_C] = reg(c);
         pieces.back().v[H_OFS] = align8(sizeof(VTuple));   // (tuple_class's field_offset, which the first tuple sets)
         by_dyn(pieces.back());
+        pieces.back().more = ST_LOOSE_GET;
         wrote_t(a);
         return true;
     case DOp::SetItem:
@@ -2109,6 +2210,7 @@ bool Compiler::dynamic(std::uint32_t pc, std::uint32_t w)
             return true;
         }
         by_dyn(emit(ST_DSETITEM, pc));   // (a store while the collector marks too)
+        pieces.back().more = ST_LOOSE_SET;
         wrote_t(a);
         return true;
     case DOp::GetAttr:
@@ -2132,7 +2234,7 @@ bool Compiler::dynamic(std::uint32_t pc, std::uint32_t w)
         const std::string_view name = const_name(im, w >> 8);
         // (append: of a list of Anys with room; the rest is FILL's, a class's own append too)
         const bool add = name == "add" && opC(ins) == 2, got = name == "get" && (opC(ins) == 2 || opC(ins) == 3);
-        dyn_call(pc, name == "append" && opC(ins) == 2 ? ST_DAPPEND : add || got ? ST_DSETADD : name.find('/') == std::string_view::npos ? ST_DCALL : ST_FILL);
+        dyn_call(pc, name == "append" && opC(ins) == 2 ? ST_DAPPEND : name == "pop" && opC(ins) == 1 ? ST_DPOP : add || got ? ST_DSETADD : name.find('/') == std::string_view::npos ? ST_DCALL : ST_FILL);
         if (add) {
             pieces.back().v[H_P] = reinterpret_cast<std::uint64_t>(&set_class.gctype);
             pieces.back().v[H_helper] = reinterpret_cast<std::uint64_t>(&h_set_add);
@@ -2397,10 +2499,12 @@ void Compiler::instruction(std::uint32_t pc)
         break;
     }
     case RESUME:
-        if (const auto mode = static_cast<ResumeMode>(fn->code[pc + 1] & 0x7f); mode == M_FOR || mode == M_FORANY)
-            emit(ST_RESUME_FOR, pc).slow = ST_RESUME;
-        else
+        if (const auto mode = static_cast<ResumeMode>(fn->code[pc + 1] & 0x7f); mode == M_FOR || mode == M_FORANY) {
+            Piece& p = emit(ST_RESUME_FOR, pc);
+            p.slow = ST_RESUME;
+        } else {
             emit(ST_RESUME, pc);
+        }
         now = Cached{};
         forget_from(a);
         now.set_t(a);
@@ -2552,6 +2656,17 @@ void Compiler::instruction(std::uint32_t pc)
     case LLEN: emit(now.in_t(b) ? ST_LLEN_T : ST_LLEN_M, pc); wrote_t(a); break;
     case LGETV: {
         static constexpr StencilId s[] = {ST_LGET_I8, ST_LGET_U8, ST_LGET_I16, ST_LGET_U16, ST_LGET_I32, ST_LGET_U32, ST_LGET_F32};
+        if ((w & any_list) != 0) {
+            const bool t = now.in_t(b);
+            if (im->types[w & ~any_list].tag == T_INT) {
+                kept(emit(t ? ST_ITEM_INT_T : ST_ITEM_INT_M, pc), &h_lget_any);
+                wrote_t(a);
+            } else {
+                kept(emit(t ? ST_ITEM_FLOAT_T : ST_ITEM_FLOAT_M, pc), &h_lget_any, ST_KEEPF);
+                wrote_f(a);
+            }
+            break;
+        }
         const GcType* const type = narrow_type(w);
         if (type == nullptr) {
             helper(pc, &h_lgetv, a);
@@ -2566,6 +2681,11 @@ void Compiler::instruction(std::uint32_t pc)
     }
     case LSETV: {
         static constexpr StencilId s[] = {ST_LSET_8, ST_LSET_8, ST_LSET_16, ST_LSET_16, ST_LSET_32, ST_LSET_32, ST_LSET_F32};
+        if ((w & any_list) != 0) {
+            const bool t = now.in_t(a);
+            kept(emit(im->types[w & ~any_list].tag == T_INT ? (t ? ST_ITEM_SET_INT_T : ST_ITEM_SET_INT_M) : t ? ST_ITEM_SET_FLOAT_T : ST_ITEM_SET_FLOAT_M, pc), &h_lset_any, ST_KEEPS);
+            break;
+        }
         const GcType* const type = narrow_type(w);
         if (type == nullptr) {
             helper(pc, &h_lsetv, 256);
@@ -2670,6 +2790,7 @@ bool Compiler::run(FnCode* out)
     leader.assign(fn->ncode + 1, 0);
     first.assign(fn->ncode + 1, -1);
     entries.assign(fn->ncode, {});
+    head.assign(fn->ncode, 0);
     count(0, true);   // (before the first instruction's code: calls of compiled code come by it, the interpreter counts its own)
     std::uint32_t last = 0;
     for (std::uint32_t pc = 0; pc < fn->ncode;) {
@@ -2685,6 +2806,8 @@ bool Compiler::run(FnCode* out)
             if (to < 0 || to >= fn->ncode)
                 return false;
             leader[static_cast<std::size_t>(to)] = 1;
+            if (mir_after != 0 && to <= pc)
+                head[static_cast<std::size_t>(to)] = 1;
         }
         generator |= op == GEN;
         last = pc;
@@ -2698,10 +2821,26 @@ bool Compiler::run(FnCode* out)
             now = Cached{};
             known.fill(false);
         }
+        const auto counted_by_mir = [&](std::uint32_t at, StencilId count, StencilId hot) {
+            loops.push_back(std::make_unique<MirLoop>());
+            MirLoop& l = *loops.back();
+            l.left = mir_after;
+            l.fn = fn;
+            l.pc = at;
+            Piece& p = emit(count, pc);
+            p.v[H_CELL] = reinterpret_cast<std::uint64_t>(static_cast<Loop*>(&l));
+            p.slow = hot;
+        };
+        if (pc == 0 && mir_after != 0 && !generator)   // (where the loop begins at 0 too: what goes round it comes behind this)
+            counted_by_mir(whole_pc, ST_WHOLE, ST_WHOLE_HOT);
         first[pc] = static_cast<int>(pieces.size());
         entries[pc].t = static_cast<std::int16_t>(now.any_t());
         entries[pc].f = static_cast<std::int16_t>(now.any_f());
+        if (head[pc] != 0)
+            counted_by_mir(pc, ST_HEAD, ST_HEAD_HOT);
         instruction(pc);
+        if (mir_notes_wanted)
+            note(pc);
     }
     {   // (a function's code never falls off its end; if it did, the interpreter would say so)
         Piece p;
@@ -2767,9 +2906,13 @@ bool Compiler::run(FnCode* out)
 #endif
         case H_new: v = reinterpret_cast<std::uint64_t>(&h_new); break;
         case H_arith: v = reinterpret_cast<std::uint64_t>(&h_arith); break;
+        case H_loose_ints: v = reinterpret_cast<std::uint64_t>(&LooseList<Int>::gc_type); break;
+        case H_loose_floats: v = reinterpret_cast<std::uint64_t>(&LooseList<double>::gc_type); break;
+        case H_loose_refs: v = reinterpret_cast<std::uint64_t>(&LooseList<Object*>::gc_type); break;
         case H_holds: v = reinterpret_cast<std::uint64_t>(&h_holds); break;
         case H_resume: v = reinterpret_cast<std::uint64_t>(&h_resume); break;
         case H_suspend: v = reinterpret_cast<std::uint64_t>(&h_suspend); break;
+        case H_optimise: v = reinterpret_cast<std::uint64_t>(&optimise); break;
         case H_left: v = reinterpret_cast<std::uint64_t>(&left); break;
 #if !defined(SNAKEHEAD_GC_MINI)   // (the VM's thread has the first heap, which is near)
         case H_marking: v = reinterpret_cast<std::uint64_t>(&snakehead::gc::current_heap().state.marking); break;
@@ -2854,10 +2997,14 @@ bool Compiler::run(FnCode* out)
     out->at = static_cast<std::uint32_t>(start);
     out->size = at;
     out->cells = std::move(cells);
+    out->notes = std::move(notes);
     out->call_cells = std::move(call_cells);
+    out->loops = std::move(loops);
     for (std::uint32_t pc = 0; pc < fn->ncode; pc++)
         if (first[pc] >= 0 && pieces[static_cast<std::size_t>(first[pc])].id != ST_EXIT_HERE)
             entries[pc].at = static_cast<std::uint32_t>(start) + pieces[static_cast<std::size_t>(first[pc])].at;
+    if (pieces[0].id == ST_WHOLE)   // (the interpreter's calls count as well)
+        entries[0].at = static_cast<std::uint32_t>(start);
     out->entries = std::move(entries);
     cache.hot += hot;
     cache.instructions += pieces.size() - 1;
@@ -2954,6 +3101,20 @@ bool put_shared()
     }
     return true;
 }
+// (MIR's JIT makes code for x86-64 alone, and the functions that its code calls are written for it: elsewhere, as where the compiler is not
+// linked in, the baseline's code is all there is)
+#if !defined(SNAKEHEAD_VM_UNITS)
+#if defined(__x86_64__)
+#define SNAKEHEAD_VM_UNITS 1
+#else
+#define SNAKEHEAD_VM_UNITS 0
+#endif
+#endif
+#if SNAKEHEAD_VM_UNITS
+#include "mir.inc"
+#else
+#include "mir_none.inc"
+#endif
 
 // The code cache, before the first function is compiled; false: this system gives no memory for code
 bool make_cache()
@@ -2965,6 +3126,8 @@ bool make_cache()
     }
     if (cache.stats)
         std::atexit(print_stats);
+    if (mir.stats)
+        std::atexit(print_mir_stats);
     return true;
 }
 
@@ -3011,6 +3174,9 @@ void free_retired()
             if (frames[i].fn == r.first)
                 return false;
         give_back(r.second->at, r.second->size);
+        for (const auto& l : r.second->loops)
+            if (l->size != 0)
+                give_back(l->at, l->size);
         cache.freed++;
         delete r.second;
         return true;
@@ -3021,20 +3187,35 @@ void free_retired()
 // the start again, for the code made of what it calls now.
 void hides(const VClass* c)
 {
+    mir_epoch++;
     const std::lock_guard<std::mutex> held(targets_lock);
     for (auto& [of, t] : targets)
         if (std::get<0>(of) == c)
             __atomic_store_n(&t.cls, nullptr, __ATOMIC_RELEASE);
 }
 
+// Whether MIR's JIT made code of f, which may name the methods that the classes it met have (unit.py, call_unit)
+bool by_type(const Func* f)
+{
+    if (f->gen_unit != nullptr)
+        return true;
+    if (f->jit != nullptr)
+        for (const auto& l : f->jit->loops)
+            if (l->code != nullptr)
+                return true;
+    return false;
+}
 void forget(const Func* f)
 {
     f->countdown = 1;
     f->met = false;
+    f->gen_unit = nullptr;
+    mir_epoch++;   // (what the cells say of calls)
     if (f->jit == nullptr)
         return;
     retired.emplace_back(f, const_cast<FnCode*>(f->jit));
     f->jit_code = nullptr;   // (a call of f in code that stays leaves for the interpreter)
+    f->unit = f->any_unit = nullptr;
     f->jit = nullptr;
 }
 // The name that a REPL's definition of a function had before (`f$3`: f$2, `C$2.m`: C.m); empty for another
@@ -3130,6 +3311,8 @@ inline bool counted(const Func* f)
 void start()
 {
     const char* v = std::getenv("SNAKEHEAD_VM_JIT");
+    if (!asked)
+        mir_options(std::getenv("SNAKEHEAD_VM_MIR")), mir_after = mir.after, mir_notes_wanted = mir.after != 0 && !mir.blank;
     if (v == nullptr || asked)
         return;
     asked = true;
@@ -3161,6 +3344,7 @@ void left_for_stats(const Func* fn, std::uint32_t pc)
     if (cache.stats) [[unlikely]]
         cache.entered++;
     raised_here = &ctx().raised;
+    handling_here = &ctx().handling;
     const std::uint64_t r = reinterpret_cast<Code>(cache.base + e.at)(
         reinterpret_cast<W*>(R), reinterpret_cast<F*>(fr), e.t >= 0 ? R[e.t].i : 0, e.f >= 0 ? R[e.f].f : 0.0);
     if (cache.stats) [[unlikely]]

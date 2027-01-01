@@ -2,9 +2,9 @@
 """Random MIR programs that are defined: whatever they compute, nothing in them is undefined.
 
 Each program is made of a seed alone. It has structs, globals, a table of functions and functions
-whose flow graph is any at all (loops entered at several places, unreached blocks, branches of
-every kind); it ends because each function's entry and each block a backward edge goes to counts
-`$fuel` down. Divisors, indexes and offsets are masked into range, and a NaN is made the one NaN
+whose flow graph is any at all (loops entered at several places, branches of every
+kind); it ends because each function's entry and each block a backward edge goes to counts `fuel`
+down. Divisors, indexes and offsets are masked into range, and a NaN is made the one NaN
 before its bits can be seen, since MIR leaves them open.
 """
 
@@ -13,7 +13,7 @@ from __future__ import annotations
 import math
 import random
 
-from snkbe.cfg import Cfg
+from snkbe.cfg import Cfg, drop_unreached
 from snkbe.ir import (
     Block,
     FloatConst,
@@ -39,8 +39,14 @@ from snkbe.ty import F32, F64, FNPTR, I8, I16, I32, I64, PTR, Type, is_float, is
 
 TYPES = [I8, I16, I32, I64, F32, F64]
 INTS = [I8, I16, I32, I64]
-INT_OPS = ["add", "sub", "mul", "and", "or", "xor", "shl", "lshr", "ashr", "sat.add"]
-OVERFLOW = ["add.ovf", "sub.ovf", "mul.ovf", "add.ovfu", "sub.ovfu", "mul.ovfu"]
+INT_OPS = ["add", "sub", "mul", "and", "or", "xor", "shl", "lshr", "ashr"]
+# of ops.mir and ext.py: the generics, the operands and the results; T is the type at hand
+OPS = [
+    ("sat::add", "T", "TT", "T"), ("demo::gcd", "T", "TT", "T"), ("demo::divmod", "T", "TT", "TT"),
+    ("demo::total", "T", "T", "T"), ("demo::tell", "T", "T", ""), ("demo::through", "T", "T", "T"),
+    ("demo::round_up", "8", "l", "l"), ("demo::weigh", "", "i", "l"), ("demo::any", "", "ll", "l"),
+]
+OVERFLOW = ["add_ovf", "sub_ovf", "mul_ovf", "add_ovfu", "sub_ovfu", "mul_ovfu"]
 FLOAT_OPS = ["fadd", "fsub", "fmul", "fdiv"]
 FLOAT_UNARY = ["fneg", "fabs", "fsqrt", "ffloor", "fceil", "ftrunc", "fnearest"]
 FLOATS = [
@@ -90,6 +96,7 @@ class Gen:
             fn = Function(name, params, self.sigs[name].results, [])
             m.functions.append(fn)
             FnGen(self, fn).make()
+            drop_unreached(fn)
         self.main(names)
         return m
 
@@ -305,9 +312,11 @@ class FnGen:
         kind = rng.random()
         t = rng.choice(INTS)
         f = rng.choice([F32, F64])
-        if kind < 0.22:
+        if kind < 0.20:
             op = rng.choice(INT_OPS)
             self.keep(self.emit(op, t, [self.pick(t), self.pick(t)]))
+        elif kind < 0.24:
+            self.op(t)
         elif kind < 0.27:
             divisor = self.emit("or", t, [self.pick(t), IntConst(t, 1)])
             op = rng.choice(["udiv", "urem", "sdiv", "srem"])
@@ -341,6 +350,23 @@ class FnGen:
             self.write_out(self.pick(rng.choice(TYPES)))
         else:
             self.call(rng.choice(sorted(self.g.sigs)))
+
+    def op(self, t: Type) -> None:
+        name, generics, operands, results = self.rng.choice(OPS)
+        of = {"T": t, "l": I64, "i": I32}
+        args = [self.pick(of[c]) for c in operands]
+        out = [self.value(of[c]) for c in results]
+        if name == "demo::any":  # through values of a language's type
+            any_ = Type(I64.kind, 64, lang="demo::any")
+            a, b, c = self.value(any_), self.value(any_), self.value(any_)
+            self.add(Inst("demo::of_int", None, [args[0]], [a]))
+            self.add(Inst("reinterpret", any_, [args[1]], [b]))
+            self.add(Inst("demo::add", None, [a, b], [c]))
+            self.add(Inst("demo::show", None, [c], out))
+        else:
+            made: list[Type | int] = [int(g) if g.isdigit() else t for g in generics]
+            self.add(Inst(name, None, args, out, generics=made))
+        self.pool.extend(out)
 
     def convert(self) -> None:
         rng = self.rng

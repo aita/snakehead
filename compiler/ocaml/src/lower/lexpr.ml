@@ -1587,7 +1587,7 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
     (match cargs with [ C.Call (C.Id "snakehead::box", [ c ]) ] -> c | _ -> C.Call (C.Id "snakehead::dyn::to_int", cargs))
   | CForm, DynTo (TFloat, _) when (match args with [ { e = Call (Builtin { bk = Dyn "builtin:real"; _ }, _, _); _ } ] -> true | _ -> false) ->
     (match cargs with [ C.Call (C.Id "snakehead::box", [ c ]) ] -> c | _ -> C.Call (C.Id "snakehead::dyn::to_float", cargs))
-  | CForm, DynTo (t, l) when l <> LRead && Dyn_conv.has_typed_list t && Dyn_conv.to_text t "" <> None ->
+  | CForm, DynTo (t, l) when l <> LRead && l <> LLoop && Dyn_conv.has_typed_list t && Dyn_conv.to_text t "" <> None ->
     (* (its argument a tree, as below) *)
     let text = Option.get (Dyn_conv.lent_text l t "\001") in
     let at = String.index text '\001' in
@@ -2124,6 +2124,9 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
     else if op = Div && not (Semantic.Effects.nonzero b) then
       (* a float division whose divisor may be zero: checked (ZeroDivisionError) *)
       (pre, C.Call (C.Id "snakehead::div", [ ca; cb ]), KNone)
+    else if e.ty = TFloat && op = Pow && Semantic.Effects.two b then
+      (* x ** 2.0: a product, where that is what pow() gives (snakehead::fsquare) *)
+      (pre, C.Call (C.Id "snakehead::fsquare", [ ca ]), KNone)
     else if e.ty = TFloat && (op = Mod || op = FloorDiv || op = Pow) then
       (* CPython's float %, // and **: snakehead::mod, floordiv and fpow *)
       (pre, C.Call (C.Id (match op with Mod -> "snakehead::mod" | FloorDiv -> "snakehead::floordiv" | _ -> "snakehead::fpow"), [ ca; cb ]), KNone)
@@ -2762,7 +2765,7 @@ and tested_arith fx sx (e : expr) ((pre, c, k) : C.stmt list * C.expr * ik) =
     | "fixed_floordiv" | "fixed_mod" | "fixed_lshift" | "fixed_rshift" -> (cty e.ty, KNone)
     | "ipow" | "lshift" | "rshift" | "lshift_masked" -> ("snakehead::Int", KInt)
     | "floordiv64" | "mod64" | "lshift64" | "rshift64" | "pow64" -> need "cstdint"; ("std::int64_t", KRaw)
-    | "truediv" | "div" | "fpow" | "param_truediv" -> ("double", KNone)
+    | "truediv" | "div" | "fpow" | "fsquare" | "param_truediv" -> ("double", KNone)
     | "floordiv" | "mod" -> (
       match e.ty with
       | TInt -> ("snakehead::Int", KInt)

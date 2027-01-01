@@ -295,7 +295,7 @@ def listing(im: Image, f: Func) -> list[str]:
         elif op in ("BOX", "EQT", "LIN", "TOSTR", "REPR", "TRUTH", "DYNTO", "ORD", "NEWTUP", "DITEMS"):
             text += f"  {type_name(im, w[0] & 0x3FFFFFFF)}"
         elif op in ("LGETV", "LSETV", "LAPPENDV"):
-            text += f"  kind {w[0]}"
+            text += f"  kind {w[0]}" if w[0] < 1 << 31 else f"  {type_name(im, w[0] & 0x3FFFFFFF)} of Any"
         elif op in ("ANYIS", "UNBOX"):
             text += f"  {type_name(im, w[0]) if not c & 1 else im.classrefs[w[0]]}" + (f" where {w[1]}" if n == 2 else "")
         elif op in ("NEWEXC", "ISINST"):
@@ -314,7 +314,7 @@ def listing(im: Image, f: Func) -> list[str]:
 
 def assembled(im: Image, text: str) -> tuple[list[int], dict[str, int]]:
     """Code written as a line an instruction, `OP A B C | WORD...` (`OP A BX` where it has one), and its labels, `name:`.
-    An operand is a number, or an entry of the image's tables: K=constant, T=type, F=function, C=class, G=variable,
+    An operand is a number, or an entry of the image's tables: K=constant, T=type (A=type: of an Any, LGETV's and LSETV's), F=function, C=class, G=variable,
     N=native, `X=+` the first index past that table, `X=+3` the third after it; `>name` is a jump to a label."""
     named: dict[str, list[object]] = {"K": im.consts, "T": [t[0] for t in im.types], "F": list(im.funcrefs), "C": list(im.classrefs),
                                       "G": [n for n, _ in im.globals], "N": list(im.natives)}
@@ -337,6 +337,8 @@ def assembled(im: Image, text: str) -> tuple[list[int], dict[str, int]]:
             table, eq, name = x.partition("=")
             if not eq:
                 return int(x)
+            if table == "A":
+                return 1 << 31 | named["T"].index(name)
             return len(named[table]) + int(name[1:] or 0) if name.startswith("+") else named[table].index(name)
 
         v = [value(x) for x in operands]

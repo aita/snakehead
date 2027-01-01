@@ -1,7 +1,6 @@
-; wrong: the layout is logical: no raw pointers
-layout logical
-fn $f(ptr %p) -> ptr {
-@entry:
-    %q = ptradd %p, 4
-    ret %q
+// wrong: the layout is logical: no raw pointers
+#![layout(logical)]
+fn f(p: ptr) -> ptr {
+    q = ptradd(p, 4i32);
+    return q;
 }

@@ -174,16 +174,7 @@ std::int64_t blocking(Handle fd, bool on)
 }
 
 #if defined(_WIN32)
-std::string gai_text(int e)
-{
-    char text[512];
-    const DWORD n = FormatMessageA(FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS | FORMAT_MESSAGE_MAX_WIDTH_MASK, nullptr,
-                                   static_cast<DWORD>(e), 0, text, sizeof text, nullptr);
-    std::string s(text, n);
-    while (!s.empty() && (s.back() == ' ' || s.back() == '.'))
-        s.pop_back();
-    return s;
-}
+std::string gai_text(int) { return "getaddrinfo failed"; }   // (CPython's text there, whatever the error)
 #else
 std::string gai_text(int e) { return gai_strerror(e); }
 #endif
@@ -841,7 +832,7 @@ Any host_entry(const bytes& address, const bytes& given, bool by_address)
     }
     if (error != 0)
 #if defined(_WIN32)
-        return reply(error, {}, gai_text(error), no_handle, true);
+        return reply(error, {}, "host not found", no_handle, true);   // (CPython's text there)
 #else
         return reply(error, {}, hstrerror(error), no_handle, true);
 #endif

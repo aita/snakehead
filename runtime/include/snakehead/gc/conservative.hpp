@@ -15,6 +15,8 @@ namespace snakehead::gc::conservative {
 bool is_object(const void *p) noexcept;
 /* The object of the current heap whose address the word is, plain or plus 1 (a big int's word); null: none. */
 const Object *object_of(std::uintptr_t word) noexcept;
+/* The object of the current heap that has address a in it; null: none. */
+const Object *holder_of(std::uintptr_t a) noexcept;
 /* Marks what a word in [lo, hi) may refer to: any address in an object, and one past its end. An object of the type
  * `block` (a container's storage, which only its owner traces) has its own words marked as object_of() finds them. */
 void mark_range(Tracer &t, const void *lo, const void *hi, const Type *block) noexcept;

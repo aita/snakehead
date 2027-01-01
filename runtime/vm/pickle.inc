@@ -95,7 +95,7 @@ public:
         if (depth == 0 || is_typebox(o) || enum_box(w) != nullptr)
             return false;
         if (is_typed_ref(o)) {   // (a list of typed code: known by itself, not by what stands for it here)
-            const Object* const of = static_cast<const FieldListW*>(o)->of;
+            const Object* const of = identity_of_list(o);
             if (known(of))
                 return true;
             buf_ += ']';
@@ -202,7 +202,7 @@ private:
                 return false;
             fields.emplace_back(of->fields[i], w = box_field(w, of->image, of->field_types[i]));
             // (another object than the field's was made here, and has no address that lasts: pickle.py's)
-            if (raised() || (any_kind(w) == A_OBJ && w.u != fields_of(o)[i].u && !(is_field_list(w) && static_cast<const FieldListW*>(w.p)->of == fields_of(o)[i].p)))
+            if (raised() || (any_kind(w) == A_OBJ && w.u != fields_of(o)[i].u && !(is_field_list(w) && !is_loose(w.p) && ref_part(w.p).of == fields_of(o)[i].p)))
                 return false;
         }
         if (fields.empty())
