@@ -728,18 +728,43 @@ WINDOWS_STATEMENT_LINES: dict[str, int] = {"fault_continuation_line": 7, "fault_
 WINDOWS_STATEMENT_OUTPUT: dict[str, dict[int, int]] = {"lines_of_operations": {9: 8, 13: 12, 17: 16, 20: 19, 23: 22, 26: 25, 30: 29, 33: 32, 37: 36, 40: 39}}
 
 
-# CPython's own C code, as its builds for arm64 are compiled, multiplies and adds in one step, rounded once: the last digits of what these
-# programs print are others there. Snakehead's floats are the same on every processor (-ffp-contract=off).
-FUSED_IN_CPYTHON = {"math_log_bigint", "std_math_gamma", "std_statistics_normal", "vm_dynamic_compat_builtins"}
+# CPython's own C code, as its builds for arm64 are compiled, multiplies and adds in one step, rounded once (docs/differences.md): what these
+# programs print there, by line, as (Snakehead's text, CPython's). Snakehead's is what both print on x86-64.
+FUSED_IN_CPYTHON: dict[str, dict[int, tuple[str, str]]] = {
+    "math_log_bigint": {
+        10: ("711.49879373516 1026.475781320195 309.0 365.6380506985759 776.4989527722064", "711.4987937351601 1026.475781320195 309.0 365.63805069857597 776.4989527722065"),
+        11: ("2302.585092994045 3321.9280948873625 1000.0 1183.2946624549381 2512.9415947320595", "2302.5850929940457 3321.9280948873625 1000.0 1183.2946624549384 2512.94159473206"),
+    },
+    "std_math_gamma": {
+        2: ("1.5 0.886226925452758 -0.12078223763524543", "1.5 0.8862269254527578 -0.12078223763524543"),
+        3: ("2.5 1.3293403881791372 0.2846828704729196", "2.5 1.329340388179137 0.2846828704729196"),
+        4: ("5.0 24.0 3.178053830347945", "5.0 24.0 3.1780538303479444"),
+        11: ("170.2 1.1918411166366692e+305 702.4639526315309", "170.2 1.1918411166366692e+305 702.4639526315308"),
+        14: ("-1.5 2.3632718012073544 0.8600470153764812", "-1.5 2.363271801207355 0.8600470153764812"),
+        16: ("-100.1 -6.869505399212015e-158 -361.88135258370903", "-100.1 -6.869505399212015e-158 -361.881352583709"),
+        18: ("-190.25 -0.0 -810.2987367053183", "-190.25 -0.0 -810.2987367053182"),
+        24: ("0.1 9.513507698668732 2.2527126517342055", "0.1 9.51350769866873 2.2527126517342055"),
+        25: ("2.0000001 1.0000000422784376 4.227843697357514e-08", "2.0000001 1.0000000422784376 4.227843690323499e-08"),
+        26: ("370000.0 math range error 4373860.073619166", "370000.0 math range error 4373860.073619167"),
+        27: ("1000000000000000.0 math range error 3.353877639491067e+16", "1000000000000000.0 math range error 3.3538776394910668e+16"),
+    },
+    "std_statistics_normal": {
+        4: ("[89.88265374705878, 100.0, 110.11734625294122]", "[89.88265374705877, 100.0, 110.11734625294123]"),
+    },
+    "vm_dynamic_compat_builtins": {
+        1: ("log big 2302.585092994045", "log big 2302.5850929940457"),
+        5: ("logA big 2302.585092994045", "logA big 2302.5850929940457"),
+    },
+}
 
 
 def fused_output_known(program: str, out: str, py_out: str) -> bool:
-    """Whether the output is CPython's but for the last digits of floats, on arm64."""
-    if program not in FUSED_IN_CPYTHON or platform.machine() not in ("aarch64", "arm64"):
+    """Whether the output is CPython's but for these lines, each as it is written here, on arm64."""
+    pinned = FUSED_IN_CPYTHON.get(program)
+    if pinned is None or platform.machine() not in ("aarch64", "arm64"):
         return False
-    number = re.compile(r"-?\d+\.\d+(?:e[+-]?\d+)?")
-    a, b = number.findall(out), number.findall(py_out)
-    return number.sub("#", out) == number.sub("#", py_out) and all(math.isclose(float(x), float(y), rel_tol=2e-15) for x, y in zip(a, b))
+    lines, py_lines = out.split("\n"), py_out.split("\n")
+    return len(lines) == len(py_lines) and all((a, b) == pinned.get(i, (a, a)) for i, (a, b) in enumerate(zip(lines, py_lines), 1))
 
 
 def statement_output_known(program: str, out: str, py_out: str) -> bool:

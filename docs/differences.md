@@ -162,6 +162,9 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - The text of `OSError(2, "text", "a", None, "b")` begins with `[Errno 2]` on Windows too; CPython's begins there with
   `[WinError None]`.
 - On WebAssembly a file's times have node's precision, a millisecond.
+- **Floats are the same on every processor.** Snakehead computes `a * b + c` as two operations, each rounded (`-ffp-contract=off`). CPython's builds for arm64 let the C compiler
+  make one of them (a fused multiply-add), which rounds once, in its own C code. There the last digits of `math.gamma()`, `math.lgamma()`, `math.log()` of a large int and
+  `statistics.NormalDist.inv_cdf()` may be others than here: `math.log(10 ** 1000)` is 2302.5850929940457 in CPython on arm64, and 2302.585092994045 in CPython on x86-64 and in Snakehead.
 - `x ** y` and `math.pow()` of floats are the C library's `pow()`, as CPython's are: on WebAssembly, whose C library is another, and
   on Windows, where a program has it linked in and CPython asks the system's, the last digit differs at times.
 - `f.name` is the path a file was opened by, a str; of a file opened by a descriptor it raises TypeError
