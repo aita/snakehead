@@ -54,8 +54,9 @@ def main() -> int:
 
     if "Free Software Foundation" in subprocess.run([a.cxx, "--version"], capture_output=True, text=True).stdout:
         flags.append("-fno-gnu-unique")  # (objcopy makes no such symbol local, and the two runtimes would meet)
-    headers = sorted((RUNTIME / "include").rglob("*.hpp"))
-    runtime_is = str([(str(f), f.stat().st_mtime_ns) for f in headers]).encode()
+    # (what any file of the runtime's may include: an object of the same source with other headers has other layouts)
+    headers = sorted(f for where in ("include", "src") for f in (RUNTIME / where).rglob("*") if f.suffix in (".hpp", ".inc", ".h"))
+    runtime_is = hashlib.sha256(b"\0".join([" ".join(flags).encode()] + [b for f in headers for b in (str(f).encode(), f.read_bytes())])).digest()
     includes: dict[pathlib.Path, list[pathlib.Path]] = {}
 
     def needs(s: pathlib.Path) -> list[pathlib.Path]:
@@ -67,19 +68,20 @@ def main() -> int:
             seen += [x for x in includes[f] if x not in seen]
         return seen
 
+    def object_of(s: pathlib.Path) -> pathlib.Path:
+        """(The runtime and the program both have a math.cpp.)"""
+        return obj / (("" if s.parent == gen else "runtime.") + s.stem + ".o")
+
     def one(s: pathlib.Path) -> str:
-        o = obj / (s.stem + ".o")
-        made = obj / (s.stem + ".of")
-        if s.parent == gen or s == HERE / "shim.cpp":
-            # (all are written anew each time: what they say tells whether the object is still theirs)
-            said = hashlib.sha256(b"\0".join([f.read_bytes() for f in sorted(needs(s))]) + runtime_is).hexdigest()
-            if o.exists() and made.exists() and made.read_text() == said:
-                return ""
-            made.unlink(missing_ok=True)
-        if s.parent != gen and s != HERE / "shim.cpp" and o.exists() and o.stat().st_mtime > s.stat().st_mtime:
-            return ""  # (the runtime's, as it was)
-        r = subprocess.run([a.cxx, *flags, "-c", str(s), "-o", str(obj / (s.stem + ".o"))], capture_output=True, text=True)
-        if r.returncode == 0 and (s.parent == gen or s == HERE / "shim.cpp"):
+        o = object_of(s)
+        made = o.with_suffix(".of")
+        # (by what the files say: a generated one is written anew each time, and a checkout changes the times)
+        said = hashlib.sha256(b"\0".join([f.read_bytes() for f in sorted(needs(s))]) + runtime_is).hexdigest()
+        if o.exists() and made.exists() and made.read_text() == said:
+            return ""
+        made.unlink(missing_ok=True)
+        r = subprocess.run([a.cxx, *flags, "-c", str(s), "-o", str(o)], capture_output=True, text=True)
+        if r.returncode == 0:
             made.write_text(said)
         return r.stderr if r.returncode != 0 else ""
 
@@ -91,7 +93,7 @@ def main() -> int:
     whole = out / "whole.o"
     made = out / "mir.o"
     subprocess.run(["ld", "-r", "--gc-sections", "-u", "snkmir_open", "-u", "snkmir_loop", "-u", "snkmir_tidy", "-u", "snkmir_note", "-e", "snkmir_open", "--force-group-allocation", "-o", str(whole),
-                    *map(str, sorted(obj.glob("*.o")))], check=True)  # fmt: skip
+                    *[str(object_of(s)) for s in sources]], check=True)  # fmt: skip
     # (what the runtime's files do before main waits for the first request: shim.cpp, start_runtime)
     subprocess.run(["objcopy", "--keep-global-symbol=snkmir_open", "--keep-global-symbol=snkmir_loop", "--keep-global-symbol=snkmir_tidy", "--keep-global-symbol=snkmir_note",
                     "--rename-section", ".init_array=mir_starts,alloc,load,data,contents", str(whole), str(made)], check=True)
