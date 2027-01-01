@@ -184,6 +184,13 @@ std::int64_t wait(std::int64_t process, bool block) noexcept
     return r < 0 ? -static_cast<std::int64_t>(errno) : r == 0 ? 0 : ended(status);
 }
 
+std::int64_t wait_any() noexcept
+{
+    int status = 0;
+    const pid_t r = waitpid(-1, &status, 0);
+    return r < 0 ? -static_cast<std::int64_t>(errno) : 65536 * static_cast<std::int64_t>(r) + ended(status);
+}
+
 void tell_end(std::int64_t process, std::int64_t to) noexcept
 {
     std::thread([process, to] {
@@ -218,6 +225,11 @@ std::int64_t set_signal(std::int64_t signal, std::int64_t action) noexcept
     if (sigaction(static_cast<int>(signal), &to, &was) != 0)
         return -static_cast<std::int64_t>(errno);
     return was.sa_handler == SIG_IGN ? 1 : was.sa_handler == &keep ? 2 : 0;
+}
+
+std::int64_t dup2(std::int64_t file, std::int64_t onto) noexcept
+{
+    return ::dup2(static_cast<int>(file), static_cast<int>(onto)) < 0 ? -static_cast<std::int64_t>(errno) : 0;
 }
 
 std::int64_t lock(std::int64_t file, bool wait) noexcept
@@ -514,6 +526,27 @@ std::int64_t wait(std::int64_t process, bool block) noexcept
     return 1 + 256 * static_cast<std::int64_t>(code);
 }
 
+std::int64_t wait_any() noexcept
+{
+    // (each asked in turn: WaitForMultipleObjects takes no more than 64)
+    for (;;) {
+        std::vector<std::int64_t> all;
+        {
+            const std::lock_guard<std::mutex> held(of_children);
+            for (const auto& c : children)
+                all.push_back(c.first);
+        }
+        if (all.empty())
+            return -ECHILD;
+        for (const std::int64_t p : all)
+            if (const std::int64_t r = wait(p, false); r != 0)
+                return r < 0 ? r : 65536 * p + (r & 65535);
+        if (came.load() != 0)
+            return -EINTR;
+        Sleep(5);
+    }
+}
+
 void tell_end(std::int64_t process, std::int64_t to) noexcept
 {
     const HANDLE h = child(process, true);
@@ -551,6 +584,11 @@ std::int64_t set_signal(std::int64_t signal, std::int64_t action) noexcept
     static const BOOL installed = SetConsoleCtrlHandler(on_control, TRUE);
     (void)installed;
     return interrupt.exchange(static_cast<int>(action));
+}
+
+std::int64_t dup2(std::int64_t file, std::int64_t onto) noexcept
+{
+    return _dup2(static_cast<int>(file), static_cast<int>(onto)) < 0 ? -static_cast<std::int64_t>(errno) : 0;
 }
 
 std::int64_t lock(std::int64_t file, bool wait) noexcept

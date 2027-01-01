@@ -65,6 +65,8 @@ let rec absolute (d : T.type_desc) : T.type_desc =
   | T.Ttuple l -> let l' = parts l in if l' == l then d else T.Ttuple l'
   | d -> d
 
+let () = everywhere := (fun m t -> within m (fun () -> let d = T.get_desc t in let d' = absolute d in if d' == d then t else Btype.newgenty d'))
+
 (* the type with the program's abbreviations of its head undone *)
 let rec desc t = match T.get_desc t with
   | T.Tconstr (p, _, _) as d ->
@@ -647,8 +649,9 @@ and keyer loc t : string =
     match desc t with
       | T.Ttuple l -> def [ L ("return " ^ all (List.mapi (fun i t -> key_text loc t (strf "a[%d]" i)) l)) ]
       | T.Tvariant row ->
+        (* a name each: they have types of their own *)
         def [ B ("match a:", List.filter_map (fun (tag, f) -> match T.row_field_repr f with
-            | T.Rpresent (Some t) -> Some (B (strf "case %s(x):" (poly_class tag true), [ L (strf "return b\"%s \" + %s" tag (key_text loc t "x")) ]))
+            | T.Rpresent (Some t) -> let x = "of_" ^ tag in Some (B (strf "case %s(%s):" (poly_class tag true) x, [ L (strf "return b\"%s \" + %s" tag (key_text loc t x)) ]))
             | Rpresent None -> Some (B (strf "case %s():" (poly_class tag false), [ L (strf "return b\"%s \"" tag) ]))
             | _ -> None) (T.row_fields row)) ]
       | T.Tconstr (p, args, _) ->
@@ -1801,6 +1804,8 @@ and given_to env rest extra e =
 
 (* A function as a value: a lambda where one will do *)
 and closure env ~lam hint e t : block * pe =
+  (* (what it does before it gives a function would be done when that is called) *)
+  if staged_function e <> None then unsupported e.exp_loc "a function value that does something before it gives a function";
   let ps, res = signature t in
   let try_lambda () =
     if not lam then None
@@ -2362,7 +2367,11 @@ and stdcall ?result ~params env n f args : block * pe =
     let perm = List.mapi (fun i fn -> let before = List.filteri (fun j x -> j < i && x = fn) last in if fn then k + List.length before else List.length before) last in
     let g = std_function loc n in
     let key_ty = match args with _ :: k :: _ -> k.exp_type | _ -> Predef.type_int in
-    let args = List.map (fun a -> match a.exp_desc with Texp_construct (_, { cstr_name = "()"; _ }, _) -> None | _ -> Some a) args in
+    let args = List.map (fun a -> match a.exp_desc with
+        | Texp_construct (_, { cstr_name = "()"; _ }, _) -> None
+        (* (Sys.getcwd as a value: fun x -> Sys.getcwd x) *)
+        | Texp_ident (Path.Pident i, _, _) when (match Hashtbl.find_opt vars (Ident.unique_name i) with Some { kind = Unit; _ } -> true | _ -> false) -> None
+        | _ -> Some a) args in
     if List.mem None args then (let pre, vs = arguments env (List.map (fun a -> (a, false)) (List.filter_map Fun.id args)) in (pre, call g vs))
     else
       let pre, vs = arguments ~perm env (List.map (fun a -> (Option.get a, true)) args) in
@@ -2591,8 +2600,12 @@ and value env e : block * pe =
   raw_staged := false;
   match e.exp_desc with
   | _ when is_never e -> (stmt env Drop e, none)
-  (* handed on as a value: a function of all the parameters, as its type says *)
+  (* handed on as a value: a function of all the parameters, as its type says. That is one that does what it does later, so it is
+     for what writes to a buffer alone, which is given with the rest *)
   | Texp_ident _ when not raw && staged e <> None ->
+    (match desc (after (Option.get (staged e)) e.exp_type) with
+     | T.Tarrow (_, b, r, _) when fst (head b) = "Stdlib.Buffer.t" && is_unit r -> ()
+     | _ -> unsupported loc "a function as a value that does something before it gives a function");
     let ps, res = signature e.exp_type in
     closure env ~lam:true "fn" (make_function loc e.exp_env (List.map (fun p -> (p.lbl, p.pty)) ps) res (fun l -> { e with exp_desc = Texp_apply (e, List.map2 (fun p x -> (p.lbl, Some x)) ps l) })) e.exp_type
   | Texp_ident (Path.Pident i, _, _) when Hashtbl.mem vars (Ident.unique_name i) ->

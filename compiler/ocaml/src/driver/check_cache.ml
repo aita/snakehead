@@ -18,23 +18,26 @@ let file dir = Filename.concat dir "said"
 
 type said = { code : int; out : string; err : string }
 
+module J = Syntax.Json
+
 let written { code; out; err } answers =
-  let b = Buffer.create 4096 in
-  Printf.bprintf b "%d %S %S %d\n" code out err (List.length answers);
-  List.iter (fun (path, a) ->
-      let k, v = match a with S.Read d -> ('r', d) | There t -> ('t', string_of_bool t) | Dir t -> ('d', string_of_bool t) | Listing d -> ('l', d) in
-      Printf.bprintf b "%c %s %S\n" k v path) answers;
-  let text = Buffer.contents b in
+  let answer (path, a) =
+    let k, v = match a with S.Read d -> ("r", d) | There t -> ("t", string_of_bool t) | Dir t -> ("d", string_of_bool t) | Listing d -> ("l", d) in
+    J.List [ J.String k; J.String path; J.String v ] in
+  let text = J.to_string (J.List [ J.Int code; J.String out; J.String err; J.List (List.map answer answers) ]) in
   Digest.to_hex (Digest.string text) ^ "\n" ^ text
 
 let read text =
   match String.index_opt text '\n' with
   | Some 32 when (let rest = String.sub text 33 (String.length text - 33) in Digest.to_hex (Digest.string rest) = String.sub text 0 32) ->
-    let ic = Scanf.Scanning.from_string (String.sub text 33 (String.length text - 33)) in
-    let said, n = Scanf.bscanf ic "%d %S %S %d\n" (fun code out err n -> ({ code; out; err }, n)) in
-    let answers = List.init n (fun _ -> Scanf.bscanf ic "%c %s %S\n" (fun k v path ->
-        (path, match k with 'r' -> S.Read v | 't' -> There (bool_of_string v) | 'd' -> Dir (bool_of_string v) | 'l' -> Listing v | _ -> failwith "check cache"))) in
-    Some (said, answers)
+    (match J.of_string (String.sub text 33 (String.length text - 33)) with
+     | J.List [ J.Int code; J.String out; J.String err; J.List answers ] ->
+       let answers = List.map (function
+           | J.List [ J.String k; J.String path; J.String v ] ->
+             (path, match k with "r" -> S.Read v | "t" -> There (bool_of_string v) | "d" -> Dir (bool_of_string v) | "l" -> Listing v | _ -> failwith "check cache")
+           | _ -> failwith "check cache") answers in
+       Some ({ code; out; err }, answers)
+     | _ -> None)
   | _ -> None
 
 (* What was said, if nothing has changed: said again *)
@@ -49,7 +52,7 @@ let again () =
       set_binary_mode_out stdout true;
       print_string said.out;
       Some said.code
-    | _ | exception (Sys_error _ | Failure _ | Scanf.Scan_failure _ | End_of_file | Invalid_argument _) -> None
+    | _ | exception (Sys_error _ | Failure _ | Invalid_argument _ | J.Error _) -> None
 
 (* The end of a check that is kept: its exit code. None yet: one that ended otherwise is not *)
 let ended : int option ref = ref None
@@ -63,11 +66,11 @@ let start ~prune =
     match temporary ".out", temporary ".err" with
     | exception Sys_error _ -> ()
     | out, err ->
-      let turn channel fd path =
-        flush channel;
+      flush stdout; flush stderr;
+      let turn fd path =
         let was = Unix.dup fd and f = Unix.openfile path [ O_WRONLY; O_TRUNC ] 0o600 in
         Unix.dup2 f fd; Unix.close f; was in
-      let was_out = turn stdout Unix.stdout out and was_err = turn stderr Unix.stderr err in
+      let was_out = turn Unix.stdout out and was_err = turn Unix.stderr err in
       S.on := true;
       at_exit (fun () ->
           flush stdout; flush stderr;

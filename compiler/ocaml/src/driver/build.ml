@@ -894,7 +894,7 @@ let is_large (t : Toolchain.t) files =
 
 let rec build (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?runtime ?(explain = false) ?(modules = false) ?(shipping = false) ?(libs = Native.Auto) ?jobs ~build_dir file =
   try build_form t ?loadable ~project ?runtime ~explain ~modules ~shipping ~libs ?jobs ~build_dir file
-  with Runtime_header_host why when modules ->
+  with Generate.Runtime_header_host why when modules ->
     (* the module form imports the runtime as the module snakehead, whose entities such a header
        would declare again outside it: the program is built in the header form, as --cc gcc's is *)
     prerr_endline ("note: " ^ why ^ ": the module form imports the runtime as a module, so the program is built in the header form");

@@ -174,7 +174,8 @@ void main()
                     (::snk::collections::defaultdict<str, Int>*) _getitem_10, (Int) print_arg1_3,
                     (Int) print_arg2_3, (P*) _getitem_15,
                     (::snk::collections::deque<Int>*) _getitem_17,
-                    (::snk::collections::deque<Int>*) _getitem_18, (Int) _getitem_20,
+                    (::snk::collections::deque<Int>*) _getitem_18,
+                    (::snk::collections::deque<Int>*) _getitem_19, (Int) _getitem_20,
                     (fn<Int()>) default_factory, (::snk::collections::defaultdict<str, Int>*) c,
                     (Int) print_arg3_3, (std::pair<str, Int>) print_arg4_3, (Int) print_arg6_2,
                     (::snk::collections::defaultdict<str, Int>*) print_arg2_5,
@@ -366,8 +367,9 @@ void main()
             SNK_KEEP(_getitem_18); SNK_CHECK(55);
     _getitem_18->appendleft(0);  SNK_DROP(_getitem_18); SNK_CHECK(55);
     // L56: print(q["a"])
-    ::snk::collections::deque<Int>* _getitem_19 = q->snk_u_ZuZugetitem_Zu("a");  SNK_CHECK(56);
-    str _str_1 = _getitem_19->str_();  SNK_CHECK(56);
+    ::snk::collections::deque<Int>* _getitem_19 = q->snk_u_ZuZugetitem_Zu("a");
+            SNK_KEEP(_getitem_19); SNK_CHECK(56);
+    str _str_1 = _getitem_19->str_();  SNK_DROP(_getitem_19); SNK_CHECK(56);
     py::print(_str_1);  SNK_CHECK_GC(56);
     ::snk::collections::defaultdict<str, Int>* n =
             py::init_rooted(defaultdict_obj_7.make(), nullptr, nullptr,

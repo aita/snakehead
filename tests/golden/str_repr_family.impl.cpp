@@ -309,11 +309,11 @@ str euros_text(Euros* x, str spec)
 // L115: def point_text(p: Point) -> str:
 SNK_SMALL str point_text(Point* p)
 {
-    SNK_DEF("point_text", 115, str);  SNK_ROOTS(p, (str) _str_1);
+    SNK_DEF("point_text", 115, str);  SNK_ROOTS(p, (str) _str_1, (str) tmp_1);
 
     // L116: return str(p) + " / " + repr(p) + " / " + f"{p}"
     str _str_1 = p->str_();  SNK_KEEP(_str_1); SNK_CHECK(116);
-    str tmp_1 = str(repr_text(p));  SNK_CHECK(116); SNK_GC_WITH(tmp_1);
+    str tmp_1 = str(repr_text(p));  SNK_KEEP(tmp_1); SNK_CHECK_GC(116);
     str _format_1 = p->format_("");  SNK_DROP(p); SNK_CHECK(116);
     return py::format(_str_1, " / ", tmp_1, " / ", _format_1);
 }

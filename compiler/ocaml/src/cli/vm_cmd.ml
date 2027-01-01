@@ -147,7 +147,9 @@ let shvm ?runtime ?(project = Semantic.Project.empty) ?(libs = Driver.Native.Aut
   | None ->
     let root = runtime_root ?runtime () in
     let opts = vm_option_args project in
-    match shvm_of_release root ~opts ~libs with
+    (* (a release's takes no modules compiled to C++, whose key names the compiler that made both: a program that says load_native=True has one built here) *)
+    let native = loading && project.load_native = Some true in
+    match if native then None else shvm_of_release root ~opts ~libs with
     | Some exe -> exe
     | None ->
     let out = Filename.concat (built_in root) (match opts with
@@ -162,6 +164,7 @@ let shvm ?runtime ?(project = Semantic.Project.empty) ?(libs = Driver.Native.Aut
                                      @ (if libs = Driver.Native.Auto then [] else [ Driver.Native.mode_name libs ])) in
     let out, opts = if not loading then (out, opts) else
         match native_key_args ?runtime ~project (out ^ "-loading") with
+        | [] when native -> failwith "load_native=True in snakehead.build: a VM that loads modules compiled to C++ is built on Linux, by clang++ or the compiler that CXX names, and not with --gc mini"
         | [] -> (out ^ "-loading-bytecode", "--loading" :: opts)
         | key -> (out ^ "-loading", "--loading" :: key @ opts) in
     make_shvm ~building root out (opts @ native_args ~runtime:(Filename.concat root "runtime") ~libs ~dir:out)
@@ -400,10 +403,10 @@ let write_glue ~(project : Semantic.Project.t) ~out glue =
 (* `snakehead merge-pgo FILE... -o PATH`: one file of PGO data, of raw records, tables of places and other such files.
    What is in it so far is the types that came (docs/design/bytecode-aot.md, 5.2) *)
 let merge_pgo ~out files =
-  let types, figures = Vmgen.Seen.of_files (List.map (fun f -> (f, Syntax.Parse.read_file f)) files) in
+  let types, figures = Vmgen.Types_seen.of_files (List.map (fun f -> (f, Syntax.Parse.read_file f)) files) in
   List.iter (fun d -> prerr_endline ("note: an image ran whose table of places is not among the files (its digest is " ^ d ^ "): what came to it is left out"))
     (List.sort_uniq compare figures.unknown);
-  let text = Vmgen.Seen.to_text types in
+  let text = Vmgen.Types_seen.to_text types in
   match out with
   | Some o -> Out_channel.with_open_bin o (fun oc -> output_string oc text)
   | None -> print_string text

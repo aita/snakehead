@@ -2797,10 +2797,10 @@ g 738
 739 12 import io
 g 741
 742 12 import io
-file _dyn_enums_snakehead_sockets.cppm ../../<snakehead_sockets.py> (its Enums in dynamic code)
+file _dyn_enums_snakehead_sockets.cppm <snakehead_sockets.py> (its Enums in dynamic code)
 26 25 
 34 32 
-file _dyn_enums_snakehead_sockets.impl.cpp ../../<snakehead_sockets.py> (its Enums in dynamic code)
+file _dyn_enums_snakehead_sockets.impl.cpp <snakehead_sockets.py> (its Enums in dynamic code)
 25 1 # snakehead: dynamic
 29 0 
 43 25 

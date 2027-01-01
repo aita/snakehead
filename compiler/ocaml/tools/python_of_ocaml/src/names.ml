@@ -392,6 +392,25 @@ let again (d : T.type_declaration) = match d.type_kind, d.type_manifest with
   | (T.Type_record _ | Type_variant _), Some t -> (match T.get_desc t with T.Tconstr (p, _, _) -> Some p | _ -> None)
   | _ -> None
 
+(* A declaration whose parts are types by paths that every module reads (Trans.absolute): an ident's number, which its own module
+   gave it, may be another type's in the module that asks. Of each type once *)
+let everywhere : (modinfo -> T.type_expr -> T.type_expr) ref = ref (fun _ t -> t)
+let read_everywhere : (string, tyinfo * tyinfo) Hashtbl.t = Hashtbl.create 256
+let for_all_modules m n i =
+  match Hashtbl.find_opt read_everywhere (m.mname ^ "." ^ n) with
+  | Some (was, made) when was == i -> made
+  | _ ->
+    let part t = !everywhere m t in
+    let label (l : T.label_declaration) = { l with ld_type = part l.ld_type } in
+    let made = { i with decl = { i.decl with type_kind = (match i.decl.type_kind with
+        | T.Type_record (ls, r) -> T.Type_record (List.map label ls, r)
+        | Type_variant (cs, r) ->
+          T.Type_variant (List.map (fun (c : T.constructor_declaration) ->
+              { c with cd_args = (match c.cd_args with T.Cstr_tuple l -> T.Cstr_tuple (List.map part l) | Cstr_record ls -> Cstr_record (List.map label ls)) }) cs, r)
+        | k -> k) } } in
+    Hashtbl.replace read_everywhere (m.mname ^ "." ^ n) (i, made);
+    made
+
 let rec type_of_path p = match declared_type p with
   | User (m, _, i) as u ->
     (match again i.decl with
@@ -399,7 +418,7 @@ let rec type_of_path p = match declared_type p with
        let here = !current in
        current := Some m;
        Fun.protect ~finally:(fun () -> current := here) (fun () -> type_of_path q)
-     | None -> u)
+     | None -> match u with User (m, n, i) -> User (m, n, for_all_modules m n i) | u -> u)
   | u -> u
 
 and declared_type p =
