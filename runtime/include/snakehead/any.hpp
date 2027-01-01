@@ -34,8 +34,16 @@ public:
     // value, and xs[i] = v on it would store nothing (set() stores; SPEC.md 5.3 T7).
     Any(const Any&) = default;
     Any(Any&&) = default;
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+    Any& operator=(const Any& v) &   // (its Int's own assignment is not the default one there; what stores an Any names the holder)
+    {
+        std::memmove(static_cast<void*>(this), static_cast<const void*>(&v), sizeof(Any));
+        return *this;
+    }
+#else
     Any& operator=(const Any&) & = default;
     Any& operator=(Any&&) & = default;
+#endif
     Any& operator=(const Any&) && = delete;
     Any& operator=(Any&&) && = delete;
 

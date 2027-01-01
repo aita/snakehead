@@ -176,7 +176,7 @@ void copy_blocks(T& to, const T& other)
     to.entries.reserve_unfilled(other.entries.size());
     to.index.reserve_unfilled(other.index.size());
     // (nothing is allocated from here on: whether a mark is under way does not change)
-#if !defined(SNAKEHEAD_GC_STORE_ENTRY) && !defined(SNAKEHEAD_GC_FREEZE)
+#if !defined(SNAKEHEAD_GC_STORE_ENTRY) && !defined(SNAKEHEAD_GC_FREEZE) && !defined(SNAKEHEAD_GC_GENERATIONAL)
     if (snakehead::gc::marking())
 #endif
         for (const auto& e : other.entries)

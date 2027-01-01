@@ -1348,7 +1348,7 @@ SNAKEHEAD_COLD void shade_place(const T& place)
 template <class T, class H, class Place>
 SNAKEHEAD_INLINE void quick_store(H* holder, Place& place, const T& v)
 {
-#if defined(SNAKEHEAD_GC_STORE_ENTRY) || defined(SNAKEHEAD_GC_FREEZE)
+#if defined(SNAKEHEAD_GC_STORE_ENTRY) || defined(SNAKEHEAD_GC_FREEZE) || defined(SNAKEHEAD_GC_GENERATIONAL)
     place = stored<T>(holder, v);
 #else
     (void)holder;
