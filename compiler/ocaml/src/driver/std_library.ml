@@ -177,7 +177,11 @@ let flags = [ "-DSNAKEHEAD_GC_CONSERVATIVE=1"; "-DSNAKEHEAD_VM_THREADS=1" ]
 
 let key (t : Toolchain.t) ~runtime =
   (* (not the compiler's executable: the one that makes the image has made the library too) *)
-  let lines = String.split_on_char '\n' (Loadable.key t ~checks:false ~runtime) in
+  (* (the VM's threads take turns and it has ints of any size, whatever the program that is being compiled has) *)
+  let threads = !Syntax.Threads.on and bigint = !Syntax.Int_mode.bigint in
+  Syntax.Threads.on := false; Syntax.Int_mode.bigint := true;
+  let text = Fun.protect ~finally:(fun () -> Syntax.Threads.on := threads; Syntax.Int_mode.bigint := bigint) (fun () -> Loadable.key t ~checks:false ~runtime) in
+  let lines = String.split_on_char '\n' text in
   String.concat "\n" (key_mark :: List.filter (fun l -> l <> "" && not (String.starts_with ~prefix:"snakehead " l)) lines) ^ "\n"
 
 (* The files of stdlib/ that the modules' code may come from *)
