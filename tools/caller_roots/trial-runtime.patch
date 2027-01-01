@@ -1,0 +1,100 @@
+diff -ru runtime/include/snakehead/check.hpp b/runtime/include/snakehead/check.hpp
+--- a/runtime/include/snakehead/check.hpp	2027-01-01 02:25:56.752664476 +0000
++++ b/runtime/include/snakehead/check.hpp	2027-01-01 03:25:18.221587977 +0000
+@@ -94,7 +94,7 @@
+ #endif
+ #define SNK_LARGE_FRAME(bytes, ...)                                                                \
+     if (!snakehead::enter_room(snakehead::frame_room(bytes))) [[unlikely]]                         \
+-        return __VA_ARGS__();                                                                      \
++        return std::type_identity_t<__VA_ARGS__>();                                                \
+     return [&]() SNK_APART_ -> __VA_ARGS__ {
+ #define SNK_LARGE_FRAME_END()                                                                      \
+     }                                                                                              \
+diff -ru runtime/include/snakehead/gc/shadow.hpp b/runtime/include/snakehead/gc/shadow.hpp
+--- a/runtime/include/snakehead/gc/shadow.hpp	2027-01-01 02:45:19.030211356 +0000
++++ b/runtime/include/snakehead/gc/shadow.hpp	2027-01-01 03:25:18.222192111 +0000
+@@ -85,10 +85,17 @@
+     template <class U>
+     SNAKEHEAD_INLINE void set(const U& v) noexcept
+     {
++#if !defined(SNK_TRIAL_NO_FRAMES)
+         const T& x = v;
+         std::memcpy(bytes, static_cast<const void*>(&x), sizeof(T));
++#endif
++    }
++    SNAKEHEAD_INLINE void clear() noexcept
++    {
++#if !defined(SNK_TRIAL_NO_FRAMES)
++        std::memset(bytes, 0, sizeof(T));
++#endif
+     }
+-    SNAKEHEAD_INLINE void clear() noexcept { std::memset(bytes, 0, sizeof(T)); }
+     SNAKEHEAD_INLINE void trace_slot(Tracer& t) const noexcept { trace(t, *std::launder(reinterpret_cast<const T*>(bytes))); }
+ };
+ 
+@@ -113,6 +120,11 @@
+ // A local whose C++ type the compiler did not spell (auto), or a name that holds values of
+ // several types: the value's bytes and the function that traces them. A value wider than this
+ // does not compile.
++#if defined(SNK_TRIAL_NO_FRAMES)
++inline constexpr bool shadow_on = false;
++#else
++inline constexpr bool shadow_on = true;
++#endif
+ template <std::size_t N>
+ struct ErasedN {
+     alignas(8) unsigned char bytes[N] = {};
+@@ -129,7 +141,7 @@
+     SNAKEHEAD_INLINE void set(const U& v) noexcept
+     {
+         using V = std::remove_cvref_t<U>;
+-        if constexpr (rooted<V> && !is_stack<V>::value) {
++        if constexpr (rooted<V> && !is_stack<V>::value && shadow_on) {
+             static_assert(sizeof(V) <= sizeof e.bytes && alignof(V) <= 8 && copied_as_bytes<V>::value,
+                           "a local the shadow stack keeps as bytes is one of up to 24 bytes (64 for one the compiler bound), trivially copyable");
+             std::memcpy(e.bytes, &v, sizeof(V));
+@@ -171,7 +183,8 @@
+ struct FrameOf<std::index_sequence<Is...>, Ts...> : Frame, Held<Is, Ts>... {
+     SNAKEHEAD_INLINE explicit FrameOf(Context& c) noexcept : Frame{static_cast<Frame*>(c.shadow_frames), &trace_roots}, Held<Is, Ts>{}...
+     {
+-        c.shadow_frames = static_cast<Frame*>(this);
++        if constexpr (shadow_on)
++            c.shadow_frames = static_cast<Frame*>(this);
+     }
+     FrameOf(const FrameOf&) = delete;
+     FrameOf& operator=(const FrameOf&) = delete;
+@@ -193,7 +206,7 @@
+ struct Unlink {
+     Context& c;
+     Frame* prev;
+-    SNAKEHEAD_INLINE ~Unlink() { c.shadow_frames = prev; }
++    SNAKEHEAD_INLINE ~Unlink() { if constexpr (shadow_on) c.shadow_frames = prev; }
+ };
+ 
+ // The frame's type as SNK_ROOTS spells it (roots.hpp), whose list has a comma before each type.
+diff -ru runtime/src/core.cpp b/runtime/src/core.cpp
+--- a/runtime/src/core.cpp	2027-01-01 02:45:19.034199841 +0000
++++ b/runtime/src/core.cpp	2027-01-01 03:58:03.846222926 +0000
+@@ -735,6 +735,10 @@
+ 
+ void shadow::step()
+ {
++#if defined(SNK_TRIAL_NO_FRAMES)
++    snakehead::gc::decline_step();
++    return;
++#endif
+     collector_step();
+     // (where every frame is rooted: a destructor that waits lets another thread collect)
+     if (detail::cleanups_wait(false) && snakehead::gc::unrooted_frames() == ctx().rooted_depth) [[unlikely]]
+diff -ru runtime/src/gc/gc.cpp b/runtime/src/gc/gc.cpp
+--- a/runtime/src/gc/gc.cpp	2027-01-01 02:25:56.764664476 +0000
++++ b/runtime/src/gc/gc.cpp	2027-01-01 04:03:18.627433732 +0000
+@@ -744,7 +744,7 @@
+             return Pace{};
+         char *end = nullptr;
+         const double given = std::strtod(text, &end);
+-        return *end == '\0' && given >= 0.25 && given <= 16.0 ? Pace{given, true} : Pace{};
++        return *end == '\0' && given >= 0.25 && given <= 1e12 ? Pace{given, true} : Pace{};
+     }();
+     return p;
+ }

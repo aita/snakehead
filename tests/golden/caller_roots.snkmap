@@ -1,0 +1,148 @@
+snakehead-sourcemap 1
+file caller_roots.cppm caller_roots.py
+38 10 class Node:
+58 25 class Box:
+73 100 def walk(n: Node) -> Iterator[str]:
+152 169 print(apply(key_of, node("v")), apply(lambda n: joined(n.name, t), node("w")))
+file caller_roots.impl.cpp caller_roots.py
+30 11 def __init__(self, name: str, kids: list[Node]) -> None:
+32 12 self.name = name
+33 13 self.kids = kids
+34 14 self.next: Node | None = None
+38 16 def drop_then_read(self, holder: list[Node]) -> str:
+42 17 holder.clear()
+43 18 churn(3)
+44 19 return self.name + str(len(self.kids))
+f 39 45 16 drop_then_read
+48 21 def through_self(self, holder: list[Node]) -> str:
+53 22 return self.drop_then_read(holder) + self.name
+f 49 55 21 through_self
+70 101 for k in n.kids:
+76 102 yield element(node(k.name), [k])
+85 103 yield n.name
+c 61 97 100 walk
+124 33 def churn(n: int) -> int:
+128 34 made = [str(i) + "x" * i for i in range(n)]
+164 35 return len("".join(made))
+f 125 165 33 churn
+168 38 def node(name: str) -> Node:
+173 39 return Node(name + "!", [Node(name + str(i), []) for i in range(2)])
+f 169 181 38 node
+184 43 def element(n: Node, holder: list[Node]) -> str:
+188 44 holder.clear()
+189 45 churn(4)
+191 46 return n.name + n.kids[1].name
+f 185 195 43 element
+198 49 def field(n: Node, b: Box) -> str:
+202 50 b.node = None
+204 51 churn(4)
+206 52 return n.name + n.kids[0].name
+f 199 210 49 field
+213 55 def from_shelf(n: Node) -> str:
+217 56 shelf.clear()
+218 57 churn(4)
+219 58 return n.name
+f 214 220 55 from_shelf
+223 62 def reassigned(n: Node, last: str) -> str:
+227 63 out = n.name
+228 64 churn(2)
+229 65 n = node(last)
+230 66 churn(2)
+231 67 return out + n.name + last
+f 224 232 62 reassigned
+235 70 def deep(n: Node, text: str, depth: int) -> str:
+239 71 if depth == 0:
+240 72 churn(3)
+241 73 return n.name + text
+244 74 return deep(n, text, depth - 1) + str(depth)
+f 236 249 70 deep
+252 78 def fails(n: Node, text: str) -> str:
+256 79 churn(2)
+257 80 if len(n.kids) == 2:
+259 81 raise ValueError(n.name + text)
+261 82 return text
+f 253 262 78 fails
+265 85 def caught(n: Node) -> str:
+271 86 try:
+273 87 return fails(node("in"), n.name + "?")
+l 272 277
+279 89 return reads_error(e, str(e) + "+") + n.name
+l 278 283
+284 91 churn(2)
+l 284 285
+286 86 try:
+f 266 287 85 caught
+290 94 def reads_error(e: ValueError, text: str) -> str:
+294 95 churn(3)
+296 96 return str(e) + text
+f 291 298 94 reads_error
+301 106 def joined(a: str, b: str) -> str:
+305 107 churn(2)
+306 108 return a + "," + b
+f 302 307 106 joined
+310 112 def key_of(n: Node) -> str:
+314 113 churn(2)
+316 114 return n.name[-1] + n.name
+f 311 319 112 key_of
+322 117 def apply(f: Callable[[Node], str], n: Node) -> str:
+326 118 churn(2)
+328 119 return f(n) + key_of(n)
+f 323 331 117 apply
+334 122 def chain(n: int) -> Node:
+339 123 first = node("c")
+340 124 at = first
+345 125 for i in range(n):
+358 126 after = node("c" + str(i))
+360 127 at.next = after
+361 128 at = after
+368 126 after = node("c" + str(i))
+369 127 at.next = after
+370 128 at = after
+374 129 return first
+f 335 375 122 chain
+378 132 def last_of(n: Node) -> str:
+382 133 while n.next is not None:
+383 134 churn(1)
+385 135 n = n.next
+388 136 return n.name
+f 379 389 132 last_of
+392 139 def two(a: str, b: str, c: Node) -> str:
+396 140 churn(2)
+397 141 return a + b + c.name
+f 393 398 139 two
+401 144 def big(n: int, by: int) -> int:
+405 145 churn(2)
+406 146 return n * by + n
+f 402 407 144 big
+409 169 print(apply(key_of, node("v")), apply(lambda n: joined(n.name, t), node("w")))
+f 410 417 169 <lambda>
+420 149 def main() -> None:
+430 150 for i in range(3):
+433 151 t = str(i)
+435 152 held = [node("a" + t)]
+438 153 print(element(held[0], held))
+441 154 box.node = node("b" + t)
+444 155 boxed = box.node
+454 156 if boxed is not None:
+456 157 print(field(boxed, box))
+460 158 shelf.append(node("s" + t))
+463 159 print(from_shelf(shelf[0]))
+467 160 print(reassigned(node("r"), t + "new"), deep(node("d"), t + "text", 5))
+474 161 print(caught(node("e")))
+477 162 out = ""
+481 163 for w in walk(node("g")):
+484 164 out = joined(out, w)
+487 165 print(out)
+489 166 held = [node("m")]
+492 167 print(held[0].through_self(held), node("t").drop_then_read([]))
+499 168 print(" ".join(x.name for x in sorted([node("z"), node("y")], key=key_of)))
+511 169 print(apply(key_of, node("v")), apply(lambda n: joined(n.name, t), node("w")))
+520 170 print(last_of(chain(4)), two(t + "1", t + "2", node("3")))
+528 171 print(big(1 << 70, big(1 << 65, 3)) % 1000007)
+f 421 542 149 main
+545 26 node: Node | None = None
+551 29 shelf: list[Node] = []
+552 30 box = Box()
+554 174 main()
+f 546 555 1 <module>
+559 26 node: Node | None = None

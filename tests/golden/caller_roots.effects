@@ -1,0 +1,25 @@
+Node.__init__: noraise; noalloc
+Node.drop_then_read: may raise MemoryError, OverflowError; may allocate: line 18 calls churn, which allocates a list (line 34)
+Node.through_self: may raise MemoryError, OverflowError; may allocate: line 22 calls Node.drop_then_read, which calls churn, which allocates a list (line 34)
+churn: may raise MemoryError, OverflowError; may allocate: line 34 allocates a list
+node: noraise; may allocate: line 39 allocates a str
+element: may raise MemoryError, OverflowError, IndexError; may allocate: line 45 calls churn, which allocates a list (line 34)
+field: may raise MemoryError, OverflowError, IndexError; may allocate: line 51 calls churn, which allocates a list (line 34)
+from_shelf: may raise MemoryError, OverflowError; may allocate: line 57 calls churn, which allocates a list (line 34)
+reassigned: may raise MemoryError, OverflowError; may allocate: line 64 calls churn, which allocates a list (line 34)
+deep: may raise MemoryError, OverflowError; may allocate: line 72 calls churn, which allocates a list (line 34)
+fails: may raise MemoryError, OverflowError, ValueError; may allocate: line 79 calls churn, which allocates a list (line 34)
+caught: may raise MemoryError, OverflowError; may allocate: line 87 calls node, which allocates a str (line 39)
+reads_error: may raise MemoryError, OverflowError; may allocate: line 95 calls churn, which allocates a list (line 34)
+walk: may raise MemoryError, OverflowError, IndexError; may allocate: line 100 is a generator, whose call allocates its frame
+joined: may raise MemoryError, OverflowError; may allocate: line 107 calls churn, which allocates a list (line 34)
+key_of: may raise MemoryError, OverflowError, IndexError; may allocate: line 113 calls churn, which allocates a list (line 34)
+apply: may raise MemoryError, OverflowError, IndexError; may allocate: line 118 calls churn, which allocates a list (line 34)
+chain: noraise; may allocate: line 123 calls node, which allocates a str (line 39)
+last_of: may raise MemoryError, OverflowError, TypeError; may allocate: line 134 calls churn, which allocates a list (line 34)
+two: may raise MemoryError, OverflowError; may allocate: line 140 calls churn, which allocates a list (line 34)
+big: may raise MemoryError, OverflowError; may allocate: line 145 calls churn, which allocates a list (line 34)
+main: may raise MemoryError, OverflowError, IndexError, AttributeError, ValueError, TypeError; may allocate: line 151 allocates a str
+$init: may raise MemoryError, OverflowError, IndexError, AttributeError, ValueError, TypeError; may allocate: line 29 allocates a list
+$start: may raise MemoryError, OverflowError, IndexError, AttributeError, ValueError, TypeError; may allocate: line 26 calls $init, which allocates a list (line 29)
+lambda (line 169): may raise MemoryError, OverflowError; may allocate: line 169 calls joined, which calls churn, which allocates a list (line 34)

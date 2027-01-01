@@ -1,0 +1,617 @@
+diff --git a/compiler/ocaml/src/cpp/emit.ml b/compiler/ocaml/src/cpp/emit.ml
+index 2c9e61f0a2..b72ae5860f 100644
+--- a/compiler/ocaml/src/cpp/emit.ml
++++ b/compiler/ocaml/src/cpp/emit.ml
+@@ -250,6 +250,8 @@ let break_at ~room text =
+          else if is_at !i " < " || is_at !i " > " then place (!i + 2) (!i + 3) 2
+          else if is_at !i " = " then place (!i + 2) (!i + 3) 3
+        | _ -> ());
++    (* (past the room no place is better than one found: the rest of a long text is not read again for each of its lines) *)
++    if !i > room && (!best <> None || !past <> None) then fin := true;
+     incr i
+   done;
+   match !best with Some (_, upto, from) -> Some (upto, from) | None -> Option.map (fun (_, upto, from) -> (upto, from)) !past
+diff --git a/compiler/ocaml/src/lower/module_order.ml b/compiler/ocaml/src/lower/module_order.ml
+index fbd3522104..c4705d336b 100644
+--- a/compiler/ocaml/src/lower/module_order.ml
++++ b/compiler/ocaml/src/lower/module_order.ml
+@@ -107,10 +107,10 @@ let rec own_types (f : func) (body : stmt list) =
+ let used_early (m : module_) =
+   let defined = Hashtbl.create 16 in
+   let used_early = Hashtbl.create 16 in
+-  let rec calls_in (body : stmt list) =
++  let rec calls_in ?(closures_only = false) (body : stmt list) =
+     let rec e (x : expr) =
+       (match x.e with
+-       | Call ((Func f | Generic (f, _)), _, _) | FuncRef f | GenericRef (f, _) when f.extern = None && f.fmod = m.mod_name -> [ f ]
++       | Call ((Func f | Generic (f, _)), _, _) | FuncRef f | GenericRef (f, _) when f.extern = None && f.fmod = m.mod_name && not closures_only -> [ f ]
+        | Closure c -> calls_in c.body   (* its struct comes before the function it is in *)
+        | _ -> [])
+       @ List.concat_map e (Hir.children x)
+@@ -125,6 +125,8 @@ let used_early (m : module_) =
+           | [] -> false
+           | (_, (one : func)) :: rest -> List.exists (fun tys -> List.exists (fun (ts, _) -> List.map cty ts = List.map cty tys) rest) (own_types f one.body) || later rest in
+         if later f.mono then Hashtbl.replace used_early f.name f;
++        (* (a template's own inner function that calls it: its struct is a template too, before the function) *)
++        if f.fast.type_params <> [] && List.memq f (calls_in ~closures_only:true f.body) then Hashtbl.replace used_early f.name f;
+         Hashtbl.replace defined f.name ()
+       | IClass c ->
+         List.iter (fun me -> List.iter (fun (g : func) -> if not (Hashtbl.mem defined g.name) then Hashtbl.replace used_early g.name g) (calls_in me.mbody)) c.methods
+diff --git a/compiler/ocaml/src/semantic/check.ml b/compiler/ocaml/src/semantic/check.ml
+index 3635cf2aaa..db3fd30ae1 100644
+--- a/compiler/ocaml/src/semantic/check.ml
++++ b/compiler/ocaml/src/semantic/check.ml
+@@ -348,7 +348,7 @@ let typed_lambdas : (string * int * int, unit) Hashtbl.t = Hashtbl.create 16
+ let stmt_call : A.expr option ref = ref None   (* the expression that is the statement being checked *)
+ let not_starred (e : A.expr) = match e.desc with A.Starred _ -> false | _ -> true
+ 
+-let displays_any expected = dynamic_now () && (expected <> None || !any_display || not (mixed_now ()))
++let displays_any (expected : ty option) = dynamic_now () && (expected <> None || !any_display || not (mixed_now ()))
+ 
+ (* CPython's texts where None is what an item is stored into or deleted from *)
+ let no_item_assignment = "'NoneType' object does not support item assignment"
+@@ -432,7 +432,7 @@ let rec of_inner_class loc (c : cls) attr =
+ 
+ (* (Crossing.ask: where the parts of this knot ask one another) *)
+ let rec check_expr fs ?expected (e : A.expr) : expr =
+-  Crossing.ask fs (Expr (e, expected)) (fun () ->
++  Crossing.ask fs (Expr (e, expected)) Crossing.an_expr (fun () ->
+       let x = checked fs ?expected e in
+       (match x.e with Call (Func f, _, _) when gc_function "collect" f -> collected_count x.loc | _ -> ());
+       none_of_call ?expected x)
+@@ -484,7 +484,7 @@ and as_callable fs (x : expr) (c : cls) pts r =
+     mk (CallValue (outer, [ x ], [ 0 ])) (TFunc (pts, r)) loc
+ 
+ (* an expression that is a statement: a call of it may return nothing *)
+-and check_statement fs ?expected (e : A.expr) : expr = Crossing.ask fs (Expr (e, expected)) (fun () -> checked fs ?expected e)
++and check_statement fs ?expected (e : A.expr) : expr = Crossing.ask fs (Expr (e, expected)) Crossing.an_expr (fun () -> checked fs ?expected e)
+ 
+ and checked fs ?expected (e : A.expr) : expr =
+   let outer = !Types.scope in
+@@ -1556,7 +1556,7 @@ and none_probe fs (e : A.expr) = match check_expr fs e with x when may_be_none x
+ 
+ (* What [none] makes of a statement or an expression of dynamic code on a `T | None`, or else what [plain] does. A
+    module whose types all are known passes as typed code does, and is the same with the marker: [plain] first there *)
+-and none_or_plain : 'a. (unit -> 'a option) -> (unit -> 'a) -> 'a = fun none plain ->
++and none_or_plain (none : unit -> stmt list option) (plain : unit -> stmt list) : stmt list =
+   if not (types_looked_for ()) then plain ()
+   else if mixed_now () || !typed_only then (match none () with Some r -> r | None -> plain ())
+   else match plain () with
+@@ -2274,7 +2274,7 @@ and expr_stmt (x : expr) loc =
+   | _ -> [ mk_stmt (ExprStmt x) loc ]
+ 
+ (* A condition: any value Python takes as true or false. *)
+-and check_cond fs (e : A.expr) : expr = Crossing.ask fs (Cond e) (fun () -> check_cond_ fs e)
++and check_cond fs (e : A.expr) : expr = Crossing.ask fs (Cond e) Crossing.an_expr (fun () -> check_cond_ fs e)
+ 
+ (* The condition [e], checked to [x]: where it is a call of a function whose result is a TypeIs[T], with a name or a path of names
+    as the first argument, that one is a T where it holds and none where it does not. The function is not believed alone, since
+@@ -2316,11 +2316,11 @@ and told fs (e : A.expr) (x : expr) : expr =
+               (mk (Local v) TBool loc, mk_stmt (Assign (v, value)) loc, v) in
+             let said, call, _ = hidden "said" x and is, asked, answer = hidden "is" test in
+             let t = match ts with [ t ] -> t | ts -> TUnion ts in
+-            let wrong text =
+-              mk_stmt (Raise (Some (check_expr fs (A.mk (A.Call (a_name "TypeError" loc, [ A.mk (A.Constant (A.Str (Printf.sprintf text name (ty_name t)))) loc ], [])) loc)), None)) loc in
++            let wrong gave =
++              mk_stmt (Raise (Some (check_expr fs (A.mk (A.Call (a_name "TypeError" loc, [ A.mk (A.Constant (A.Str (Printf.sprintf "%s() gave %s TypeIs[%s]" name gave (ty_name t)))) loc ], [])) loc)), None)) loc in
+             let c = mk (Comp ([ call; asked;
+-                                mk_stmt (If (mk (And [ said; mk (Not is) TBool loc ]) TBool loc, [ wrong "%s() gave True for a value that is not of its TypeIs[%s]" ], [])) loc;
+-                                mk_stmt (If (mk (And [ is; mk (Not said) TBool loc ]) TBool loc, [ wrong "%s() gave False for a value of its TypeIs[%s]" ], [])) loc ],
++                                mk_stmt (If (mk (And [ said; mk (Not is) TBool loc ]) TBool loc, [ wrong "True for a value that is not of its" ], [])) loc;
++                                mk_stmt (If (mk (And [ is; mk (Not said) TBool loc ]) TBool loc, [ wrong "False for a value of its" ], [])) loc ],
+                               answer)) TBool loc in
+             Narrow.told_by := (c, test) :: !Narrow.told_by;
+             c
+@@ -5234,7 +5234,7 @@ and re_find fs name (args : A.expr list) (kws : A.keyword list) : (A.expr * A.ex
+   | _ -> None
+ 
+ and check_call fs ?expected loc (f : A.expr) args kws : expr =
+-  Crossing.ask fs (Call (loc, f, args, kws, expected)) (fun () -> check_any_call fs ?expected loc f args kws)
++  Crossing.ask fs (Call (loc, f, args, kws, expected)) Crossing.an_expr (fun () -> check_any_call fs ?expected loc f args kws)
+ 
+ (* f( *xs, k=g()) of dynamic code, where g may change xs: CPython passes xs itself, and makes the tuple once the
+    keywords' values are there. So xs and those are held, in that order. None: another call *)
+@@ -8251,7 +8251,7 @@ and instance_of fs loc (x : expr) (c : cls) (t : A.expr) =
+      from; nothing says which, so it narrows nothing (mypy: Box[Any]) *)
+   let subclass c d = if d.tparams = [] then subclass c d else List.exists (fun a -> generic_of a == d) (c :: strict_ancestors c) in
+   if d.value then error t.A.loc "isinstance() with the value dataclass %s: an object of %s is never one" d.cname c.cname;
+-  if (not (Hir.subclass c d || Hir.subclass d c)) && derives d c && (c.tparams <> [] || List.exists has_type_var c.targs) then
++  if (not (Hir.subclass c d || Hir.subclass d c || subclass c d)) && derives d c && (c.tparams <> [] || List.exists has_type_var c.targs) then
+     error t.A.loc "isinstance() of a %s with %s, a class deriving from an instance of %s, is not supported yet where its type arguments are type parameters"
+       (ty_name x.ty) d.cname (generic_of c).cname;
+   if is_protocol c then mk (InstanceOf (x, d)) TBool loc   (* the object it was made from (Cnames.object_of) *)
+@@ -10601,7 +10601,7 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
+   if vararg = None && List.length args > npos then error loc "%s takes %d argument(s), not %d" name npos (List.length args);
+   (* each argument with its parameter, in source order: a value for it, one item of *args
+      (`Item) or a list or tuple spread into *args (`Spread) *)
+-  let positional = List.mapi (fun j (a : A.expr) ->
++  let positional : (int * A.expr * [ `Item | `One | `Spread ]) list = List.mapi (fun j (a : A.expr) ->
+       match a.desc with
+       | A.Starred s when j >= npos && vararg <> None -> (Option.get vararg, s, `Spread)
+       | A.Starred s -> error s.loc "a * argument filling parameters by position in a call of the generic function %s is not supported yet" name
+@@ -10713,7 +10713,7 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
+   (* a lambda whose parameter types are still open, or a generic function given as a value, is
+      checked after the other arguments, which may fix them (takewhile(lambda x: x < 5, xs)); the
+      arguments keep their order otherwise *)
+-  let pt_of i how =
++  let pt_of i (how : [ `Item | `One | `Spread ]) =
+     let p = List.nth params i in
+     match rename (if how = `One then p.pty else item_ty p.pty) with
+     | TVar m when (match List.assoc_opt m !bound with Some b -> Implicit.is_placeholder b | None -> false) -> TVar m
+@@ -11157,8 +11157,8 @@ and percent_format fs loc (fmt : string) (b : expr) : expr =
+   (* the arguments: a tuple's items (written out, or read from a tuple value evaluated once), a
+      dict's for %(name) conversions, or the one value *)
+   let keyed = ref false and positional = ref false in
+-  ignore (Format_parse.percent loc fmt ~lit:ignore ~conversion:(fun (c : Format_parse.conversion) ->
+-      if c.key <> None then keyed := true else positional := true));
++  ignore (Format_parse.percent loc fmt ~lit:(fun _ -> false) ~conversion:(fun (c : Format_parse.conversion) ->
++      if c.key <> None then keyed := true else positional := true; false));
+   if !keyed && !positional then error loc "%%(name) conversions mixed with positional ones are not supported";
+   let pre = ref [] in
+   let mapping, args = match (b.e, b.ty) with
+@@ -11176,8 +11176,8 @@ and percent_format fs loc (fmt : string) (b : expr) : expr =
+   (* a * width or precision takes an argument before the value: the arguments are evaluated
+      first, in order, as CPython builds the tuple before formatting *)
+   let stars = ref false in
+-  ignore (Format_parse.percent loc fmt ~lit:ignore ~conversion:(fun (c : Format_parse.conversion) ->
+-      if c.star_width || c.star_precision then stars := true));
++  ignore (Format_parse.percent loc fmt ~lit:(fun _ -> false) ~conversion:(fun (c : Format_parse.conversion) ->
++      if c.star_width || c.star_precision then stars := true; false));
+   (* so are they where the text of one that is not the last may run the program's code, but for a format that CPython
+      compiles as an f-string *)
+   let in_turn = match b.e with TupleLit xs -> Format_parse.as_fstring fmt = Some (List.length xs) | _ -> false in
+@@ -12021,7 +12021,7 @@ and ensure_fields menv (c : cls) ~reader =
+   let c = generic_of c in
+   if not c.fields_done then begin
+     let empties = !Implicit.empties in
+-    Crossing.ask reader (Fields c) (fun () -> find_fields menv c ~reader);
++    ignore (Crossing.ask reader (Fields c) Crossing.nothing (fun () -> find_fields menv c ~reader; true));
+     Implicit.empties := empties   (* (those of its __init__ have hints there) *)
+   end
+ 
+@@ -12173,7 +12173,7 @@ and declare_var fs (loc : A.loc) name ty =
+     if Hashtbl.mem fs.cells name then box fs loc v;
+     v
+ 
+-and check_block fs (body : A.stmt list) = Crossing.ask fs (Block body) (fun () -> check_block_ fs body)
++and check_block fs (body : A.stmt list) = Crossing.ask fs (Block body) Crossing.stmts (fun () -> check_block_ fs body)
+ 
+ and check_block_ fs (body : A.stmt list) =
+   match body with
+@@ -13066,14 +13066,14 @@ and check_stmt fs (st : A.stmt) : stmt list =
+   match W.choice st with
+   | Some loop when Typed_loops.is_refused { S.s = S.Pass; sloc = loop.sloc } -> check_stmt fs loop
+   | Some loop ->
+-    (try Crossing.ask fs (Stmt st) (fun () -> check_unit fs st)
++    (try Crossing.ask fs (Stmt st) Crossing.stmts (fun () -> check_unit fs st)
+      with Syntax.Diag.Error (l, m) when A.in_loop_copy l ->
+        if Typed_loops.refuse l && !Dynamic.why then prerr_endline (Printf.sprintf "line %d: this loop is written once, for: %s" l.line m);
+        Typed_loops.dropped := true;
+        check_stmt fs loop)
+   | None ->
+     if Lazy.force Syntax.Check_counts.enabled then Syntax.Check_counts.statement ~std:(Stdmods.in_std_module ()) !cur_mod st.sloc.line st.sloc.col;
+-    Crossing.ask fs (Stmt st) (fun () -> check_unit fs st)
++    Crossing.ask fs (Stmt st) Crossing.stmts (fun () -> check_unit fs st)
+ 
+ (* The attributes of locals that evaluating [e] reads whatever its values are: (d, n) of d.n *)
+ and surely_read (e : A.expr) : (string * string) list =
+@@ -13931,7 +13931,7 @@ and check_ann_assign fs loc (target : A.expr) (ann : A.hint) (value : A.expr opt
+     no_host_shadow loc c f;
+     let x = into written (fun () -> expect_ty v.loc ~target:ty (check_expr fs ~expected:ty v)) in
+     (match find_field c f with
+-    | Some fld when !mono_init && (generic_of c).fields |> List.memq fld && equal_ty (member_ty c fld.fty) ty ->
++    | Some fld when !mono_init && List.memq fld (generic_of c).fields && equal_ty (member_ty c fld.fty) ty ->
+       (* a combination of a constrained generic class's __init__: the class's field *)
+       one (SetField (mk Self (TClass c) b.loc, c, fld, x))
+     | Some fld when !Implicit.active && runs_on () && equal_ty (member_ty c fld.fty) ty ->
+@@ -15479,7 +15479,7 @@ and own_dynamic_modules () = Hashtbl.fold (fun m () own -> own || not (Stdmods.i
+    subject out before testing it further, sets a flag that the later cases test instead (CPython
+    binds the captures before it runs the guard). *)
+ and check_match fs loc (subject : A.expr) (cases : A.match_case list) =
+-  Crossing.ask fs (Match (loc, subject, cases)) (fun () -> check_match_ fs loc subject cases)
++  Crossing.ask fs (Match (loc, subject, cases)) Crossing.stmts (fun () -> check_match_ fs loc subject cases)
+ 
+ and check_match_ fs loc (subject : A.expr) (cases : A.match_case list) =
+   let cases = covering_match fs subject cases in
+@@ -15773,14 +15773,17 @@ and check_match_ fs loc (subject : A.expr) (cases : A.match_case list) =
+     | Some (GClass d) ->
+       let tests, c =
+         match ty with
+-        | TClass c when derives c d -> ([], c)
+-        | TOptional (TClass c) when derives c d -> ([ MTest (a_cmp path A.IsNot (none l) l) ], c)
++        | TClass c when (derives c d || generic_of c == d) -> ([], c)
++        | TOptional (TClass c) when (derives c d || generic_of c == d) -> ([ MTest (a_cmp path A.IsNot (none l) l) ], c)
+         (* (a Protocol's value: the object's class asked) *)
+         | (TClass c | TOptional (TClass c)) when subclass d c || subclass d (generic_of c) || (is_protocol c && not d.value) -> ([ MTest (isinstance path ce l) ], d)
+         | (TClass c | TOptional (TClass c)) when d.tparams <> [] && derives d c && ps = [] && kws = [] -> ([ MTest (isinstance path ce l) ], d)
+         | (TClass c | TOptional (TClass c)) when derives d c && (c.tparams <> [] || List.exists has_type_var c.targs) ->
+           error l "%s() on a %s, whose type arguments are type parameters, is not supported yet" n (ty_name ty)
+         | TUnion ts when List.exists (function TClass m -> m == d | _ -> false) ts -> ([ MTest (isinstance path ce l) ], d)
++        (* a generic member class: the member, with what its parameters are *)
++        | TUnion ts when (match List.filter (function TClass m -> generic_of m == d | _ -> false) ts with [ _ ] -> true | _ -> false) ->
++          ([ MTest (isinstance path ce l) ], List.find_map (function TClass m when generic_of m == d -> Some m | _ -> None) ts |> Option.get)
+         (* a subclass of a member class: isinstance narrows the subject to it *)
+         | TUnion ts when List.exists (function TClass m -> not m.value && subclass d (generic_of m) | _ -> false) ts -> ([ MTest (isinstance path ce l) ], d)
+         | TAny -> ([ MTest (isinstance path ce l) ], d)   (* the box's descriptor, by the subtype test *)
+diff --git a/compiler/ocaml/src/semantic/crossing.ml b/compiler/ocaml/src/semantic/crossing.ml
+index 0c7ebd132d..8b99d6395a 100644
+--- a/compiler/ocaml/src/semantic/crossing.ml
++++ b/compiler/ocaml/src/semantic/crossing.ml
+@@ -8,21 +8,35 @@ open Hir
+ open Context
+ module A = H1.Tree
+ 
+-(* A question, and in its type what answers it. *)
+-type _ asked =
+-  | Expr : A.expr * ty option -> expr asked   (* the type expected *)
+-  | Cond : A.expr -> expr asked
+-  | Call : A.loc * A.expr * A.expr list * A.keyword list * ty option -> expr asked
+-  | Block : A.stmt list -> stmt list asked
+-  | Stmt : A.stmt -> stmt list asked
+-  | Match : A.loc * A.expr * A.match_case list -> stmt list asked
+-  | Fields : cls -> unit asked   (* a class's fields, from its __init__ *)
++(* A question *)
++type asked =
++  | Expr of A.expr * ty option   (* the type expected *)
++  | Cond of A.expr
++  | Call of A.loc * A.expr * A.expr list * A.keyword list * ty option
++  | Block of A.stmt list
++  | Stmt of A.stmt
++  | Match of A.loc * A.expr * A.match_case list
++  | Fields of cls   (* a class's fields, from its __init__ *)
+ 
+-type listener = { hear : 'a. fscope -> 'a asked -> (unit -> 'a) -> 'a }
++(* ... and what answered it *)
++type gave = An_expr of expr | Stmts of stmt list | Nothing
++
++let an_expr e = An_expr e
++let stmts l = Stmts l
++let nothing (_ : bool) = Nothing
++
++(* What hears a question works its answer out, once *)
++type listener = { hear : fscope -> asked -> (unit -> gave) -> unit }
+ 
+ let listener : listener option ref = ref None
+ 
+-let ask (type a) fs (what : a asked) (answer : unit -> a) : a =
++let ask fs (what : asked) (gave : 'a -> gave) (answer : unit -> 'a) : 'a =
+   match !listener with
+   | None -> answer ()
+-  | Some l -> l.hear fs what answer
++  | Some l ->
++    let worked_out = ref None in
++    l.hear fs what (fun () ->
++        let v = answer () in
++        worked_out := Some v;
++        gave v);
++    (match !worked_out with Some v -> v | None -> failwith "a question was heard, and not answered")
+diff --git a/compiler/ocaml/src/semantic/decl.ml b/compiler/ocaml/src/semantic/decl.ml
+index cc4f65dd60..8f01fbffb7 100644
+--- a/compiler/ocaml/src/semantic/decl.ml
++++ b/compiler/ocaml/src/semantic/decl.ml
+@@ -325,7 +325,7 @@ let type_is_result menv ~is_method loc (f : A.funcdef) (t : A.hint) =
+     | A.Constant A.None_ | A.Name (("int" | "float" | "bool" | "str" | "bytes" | "bytearray"), _) -> Some [ ann_ty menv (A.as_hint t) ]
+     | A.Name (n, _) -> (match Hashtbl.find_opt menv.globals n with Some (GClass c) -> Some [ TClass c ] | Some (GEnum en) -> Some [ TEnum en ] | _ -> None)
+     | _ -> None
+-  and all : 'a. ('a -> ty list option) -> 'a list -> ty list option = fun f xs ->
++  and all f xs =
+     List.fold_left (fun got x -> match got, f x with Some a, Some b -> Some (a @ b) | _ -> None) (Some []) xs in
+   let within xs ys = List.for_all (fun x -> List.exists (equal_ty x) ys) xs in
+   let bare = match (match f.body with { A.s = A.Expr { desc = A.Constant (A.Str _); _ }; _ } :: rest -> rest | b -> b) with
+diff --git a/compiler/ocaml/src/semantic/escape.ml b/compiler/ocaml/src/semantic/escape.ml
+index d9466163c2..485e54d129 100644
+--- a/compiler/ocaml/src/semantic/escape.ml
++++ b/compiler/ocaml/src/semantic/escape.ml
+@@ -78,12 +78,22 @@ let self_escapes (m : meth) = m.mcls.chost <> None || get (Callgraph.M m) 0
+ (* The methods [names] the runtime calls on the objects [x] may hold, itself or inside: of the
+    class, or where it has none of those below it (a method's overrides are what arg_escapes looks
+    at). An Any may hold an object of any class of the program. *)
+-let methods_of names (x : expr) =
++let methods_made names (x : expr) =
+   let classes = if Types.mentions_any x.ty then List.filter (fun (c : cls) -> not c.cbuiltin) !all_classes else Runtime_calls.classes_in x.ty in
+   List.concat_map (fun c ->
+       List.concat_map (fun n -> List.filter_map (function Callgraph.V m | M m -> Some m | F _ | S _ -> None) (Runtime_calls.runtime_dunder c n)) names)
+     classes
+ 
++(* ... kept by the type while [run] asks them of every expression again and again: no class changes then *)
++let made : (string * int, ty * meth list) Hashtbl.t option ref = ref None
++let methods_of names (x : expr) = match !made with
++  | None -> methods_made names x
++  | Some table ->
++    let key = (List.hd names, Types.shape 3 x.ty) in
++    match List.find_opt (fun (t, _) -> t == x.ty || equal_ty t x.ty) (Hashtbl.find_all table key) with
++    | Some (_, l) -> l
++    | None -> let l = methods_made names x in Hashtbl.add table key (x.ty, l); l
++
+ (* An object printed through a user __str__ / __repr__ that keeps self. *)
+ let text_methods = methods_of [ "__str__"; "__repr__"; "__format__" ]
+ let printing_escapes (x : expr) = List.exists (fun m -> arg_escapes (Method m) 0) (text_methods x)
+@@ -419,6 +429,8 @@ let class_problem (c : cls) =
+ (* -- the analysis ----------------------------------------------------------------- *)
+ 
+ let run (p : program) ~(is_recursive : [ `F of func | `M of meth ] -> bool) ~(may_raise : expr -> bool) =
++  made := Some (Hashtbl.create 256);
++  Fun.protect ~finally:(fun () -> made := None) @@ fun () ->
+   Hashtbl.reset frame_sites;
+   Hashtbl.reset heap_reasons;
+   Hashtbl.reset summaries;
+diff --git a/compiler/ocaml/src/semantic/flow.ml b/compiler/ocaml/src/semantic/flow.ml
+index 99e6936f36..9f61f02fc3 100644
+--- a/compiler/ocaml/src/semantic/flow.ml
++++ b/compiler/ocaml/src/semantic/flow.ml
+@@ -3208,7 +3208,7 @@ let doubt_names ctx (body : A.stmt list) =
+   let rec test (c : A.expr) = match c.desc with
+     | A.UnaryOp (A.Not, x) -> test x
+     | A.BoolOp (_, xs) -> List.iter test xs
+-    | (A.Compare (_, [ (A.Is | A.IsNot) ], [ { desc = A.Constant A.None_; _ } ]) | A.Call ({ desc = A.Name "isinstance"; _ }, _, _)) when cond ctx c <> ([], []) -> ()
++    | (A.Compare (_, [ (A.Is | A.IsNot) ], [ { desc = A.Constant A.None_; _ } ]) | A.Call ({ desc = A.Name "isinstance"; _ }, _, _)) when (match cond ctx c with [], [] -> false | _ -> true) -> ()
+     | _ -> mark c in
+   let rec expr (e : A.expr) =
+     (match e.desc with
+diff --git a/compiler/ocaml/src/semantic/front.ml b/compiler/ocaml/src/semantic/front.ml
+index fcbfdd66f6..8db6092140 100644
+--- a/compiler/ocaml/src/semantic/front.ml
++++ b/compiler/ocaml/src/semantic/front.ml
+@@ -2543,6 +2543,9 @@ let earlier a b =
+    source: a class's bases, a def's decorators and defaults), or `from m import x`. *)
+ type top_read = TRead of A.loc | TSource of A.loc | TImport of int  (** the import's line *)
+ 
++(* a function or a method, for its body *)
++type bodied = Of_func of func | Of_meth of meth
++
+ (* Which reads need a check, found by running the tops as CPython does, from the first module's
+    top (the import markers, depth first: a module not started runs its top in place, one running
+    or finished does nothing), and from each import inside a function of a module of a cycle (the
+@@ -2629,11 +2632,8 @@ let type_only_guards (checked : (unit_ * module_) list) =
+                         Try (x, hs, o, sub f)
+                       | d -> d) } in
+                   if !inner then [ s' ] else [ g; s' ]) b) in
+-        let bodies : (unit -> stmt list) list * (stmt list -> unit) list =
+-          ( List.map (fun ((f : func), _) () -> f.body) m.closures @ List.map (fun ((f : func), _) () -> f.body) m.method_closures
+-            @ List.map (fun (mt : meth) () -> mt.mbody) meths @ List.map (fun (f : func) () -> f.body) funcs,
+-            List.map (fun ((f : func), _) b -> f.body <- b) m.closures @ List.map (fun ((f : func), _) b -> f.body <- b) m.method_closures
+-            @ List.map (fun (mt : meth) b -> mt.mbody <- b) meths @ List.map (fun (f : func) b -> f.body <- b) funcs ) in
++        let bodies = List.map (fun ((f : func), _) -> Of_func f) m.closures @ List.map (fun ((f : func), _) -> Of_func f) m.method_closures
++                     @ List.map (fun mt -> Of_meth mt) meths @ List.map (fun f -> Of_func f) funcs in
+         (* whether a line is inside a def's body (not its decorators or defaults) *)
+         let rec in_body line (b : H1.Tree.stmt list) =
+           List.exists (fun (s : H1.Tree.stmt) ->
+@@ -2645,15 +2645,17 @@ let type_only_guards (checked : (unit_ * module_) list) =
+         let top = ref [] in
+         List.iter (fun (n, (l : A.loc)) ->
+             let g = Guards.guard (read n) l in
+-            let rec go gets sets =
+-              match (gets, sets) with
+-              | get :: gets, set :: sets -> (match place l.line g (get ()) with Some b -> set b | None -> go gets sets)
+-              | _ ->
++            let rec go = function
++              | of_ :: rest ->
++                (match place l.line g (match of_ with Of_func f -> f.body | Of_meth mt -> mt.mbody) with
++                 | Some b -> (match of_ with Of_func f -> f.body <- b | Of_meth mt -> mt.mbody <- b)
++                 | None -> go rest)
++              | [] ->
+                 (* a class's base, a def's decorator or default, an alias's value: the def or
+                    class statement has none of its own; the read raises before the first
+                    statement after it *)
+                 if not (in_body l.line u.h1.body) then top := (l.line, [ g ]) :: !top in
+-            go (fst bodies) (snd bodies)) left;
++            go bodies) left;
+         if !top <> [] then
+           match List.find_opt (fun (f : func) -> f.name = Names.hidden "init" && f.extern = None) funcs with
+           | Some f -> f.body <- Guards.before_lines (List.rev !top) f.body
+@@ -3640,7 +3642,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
+      Where it does not, the solver's hints come into the next) *)
+   let hints_wait = ref (Flow.first () && not (Flow.off ())) in
+   let loop_refused (l : A.loc) m = if !Dynamic.why then prerr_endline (Printf.sprintf "%d line %d: this loop is written once, for: %s" !runs l.line m) in
+-  let drop_hint ((file, (l : A.loc), m, _) as f) =
++  let drop_hint ((file, (l : A.loc), m, (_ : Anys.blamed option)) as f) =
+     let any = Dropped_hints.unmade f || Dropped_hints.unreadable f in
+     if any && !Dynamic.why then prerr_endline (Printf.sprintf "%d %s:%d:%d: a hint dropped, for: %s" !runs file l.line (l.col + 1) m);
+     any in
+@@ -4219,7 +4221,7 @@ and load_program_once ~first ~again ~project source : program =
+       let id, site, vars, gens = !snapshot in
+       next_id := id; next_site := site; Context.pctx.var_count <- vars; Context.pctx.generic_count <- gens;
+       reset_by_id (); Effects.runtime_text := [];
+-      Context.pctx.instances <- []; Hashtbl.reset Types.read_only; Hashtbl.reset Syntax.Typing_forms.declared_twice; Hashtbl.reset Context.pctx.module_globals;
++      Context.pctx.instances <- []; Hashtbl.reset Types.instance_table; Hashtbl.reset Types.read_only; Hashtbl.reset Syntax.Typing_forms.declared_twice; Hashtbl.reset Context.pctx.module_globals;
+       Hashtbl.reset mod_private; Hashtbl.reset nt_order_used; Hashtbl.reset protocol_tvars; Hashtbl.reset pattern_fields; Hashtbl.reset Context.erased; Hashtbl.reset Context.mod_inits;
+       Hashtbl.reset Context.overloads; Hashtbl.reset Stubs.cache; Hir.bridges := [];
+       Context.match_narrowing := []; Narrow.always_so := []; reset_generic_tables (); Decl.dc_unsafe_hash := []; Decl.dc_kw_only := []; Decl.dc_no_match_args := [];
+diff --git a/compiler/ocaml/src/semantic/names.ml b/compiler/ocaml/src/semantic/names.ml
+index 8aac160985..23e455b3c9 100644
+--- a/compiler/ocaml/src/semantic/names.ml
++++ b/compiler/ocaml/src/semantic/names.ml
+@@ -21,6 +21,8 @@ let cpp_keywords =
+     "repr_text"; "to_text";
+     (* members every class struct has *)
+     "gc_type"; "trace_fields";
++    (* the runtime's base of every class: within a class its name is that base, not a class of the module *)
++    "Object";
+     (* a function of the C library the macros below do not cover *)
+     "longjmp";
+     (* MSVC's own keywords, which it reads with one underscore too (`_leave` is its `__leave`) *)
+diff --git a/compiler/ocaml/src/semantic/passes.ml b/compiler/ocaml/src/semantic/passes.ml
+index 808d0dcc29..7802bd715f 100644
+--- a/compiler/ocaml/src/semantic/passes.ml
++++ b/compiler/ocaml/src/semantic/passes.ml
+@@ -572,6 +572,7 @@ let given : program option ref = ref None
+ exception Unproven
+ 
+ let analyse_once ~trial ~again (p : program) =
++  Runtime_calls.keeping_classes @@ fun () ->
+   given := Some p;
+   Instances.check p;   (* first: what follows the instances ends *)
+   Eq_object.program p;
+diff --git a/compiler/ocaml/src/semantic/ranges.ml b/compiler/ocaml/src/semantic/ranges.ml
+index 7c2a7b856f..a2a12890b5 100644
+--- a/compiler/ocaml/src/semantic/ranges.ml
++++ b/compiler/ocaml/src/semantic/ranges.ml
+@@ -1278,6 +1278,9 @@ let source_text (source : string) =
+       if String.ends_with ~suffix:":" s then String.sub s 0 (String.length s - 1) else s
+     else Printf.sprintf "the expression on line %d" l.line
+ 
++(* ... of each module's, by the module's name: its source is taken apart into lines once *)
++let source_texts (p : program) = List.map (fun (m : module_) -> (m.mod_name, source_text m.source)) p.modules
++
+ let report (m : module_) : string list =
+   let text = source_text m.source in
+   let funcs =
+diff --git a/compiler/ocaml/src/semantic/relations.ml b/compiler/ocaml/src/semantic/relations.ml
+index f63eff6920..a1837574a6 100644
+--- a/compiler/ocaml/src/semantic/relations.ml
++++ b/compiler/ocaml/src/semantic/relations.ml
+@@ -283,6 +283,7 @@ let exact_bounds (t : ty) : (int * int) option =
+ let place (l : loc) : C.place = { line = l.line; col = l.col }
+ 
+ let with_cur fn st k = let saved = fn.cur in fn.cur <- st; let r = k () in let after = fn.cur in fn.cur <- saved; (r, after)
++let state_after fn st k = snd (with_cur fn st (fun () -> k (); true))
+ 
+ let add_fact fn (st : state) (t : L.term) =
+   let same = match t.cs with
+@@ -1719,7 +1720,7 @@ and stmt fn (s : stmt) =
+     block fn body;
+     let after = if fn.live then begin leave (); Some fn.cur end else None in
+     fn.frames <- outer;
+-    let through st = snd (with_cur fn st leave) in
++    let through st = state_after fn st leave in
+     (match outer with
+      | f :: _ ->
+        f.breaks <- List.map through inner.breaks @ f.breaks;
+@@ -1740,7 +1741,7 @@ and stmt fn (s : stmt) =
+ (* [st] with every binding ended that these statements may end *)
+ and ended_by fn st (b : stmt list) : state =
+   let t = Touches.of_block b in
+-  let _, st = with_cur fn (ended fn st t ~own:true ~since:"a statement that may have run changes it") (fun () ->
++  let st = state_after fn (ended fn st t ~own:true ~since:"a statement that may have run changes it") (fun () ->
+       List.iter (fun (v : var) -> fn.cur <- { fn.cur with vars = IMap.add v.vid (any_value fn v.vty v.vname) fn.cur.vars }) (List.concat_map defined b);
+       if t.all || t.globals then end_globals fn ~every:t.all !globals) in
+   st
+@@ -1782,7 +1783,7 @@ and for_range fn (s : stmt) (v : var) start stop k body =
+         let exit =
+           match (if exact then assume fn fn.cur (fun () -> L.plus (L.neg (inside (at t))) (-1)) else Some fn.cur) with
+           | Some st ->
+-            let _, st = with_cur fn st (fun () ->
++            let st = state_after fn st (fun () ->
+                 (* the last value, where there was a pass and the body assigns no other *)
+                 bind fn v (match at (L.plus t (-1)) with x when runs && exact && not assigned -> Num x | _ | exception L.Big -> any_value fn v.vty v.vname)) in
+             Some st
+diff --git a/compiler/ocaml/src/semantic/runtime_calls.ml b/compiler/ocaml/src/semantic/runtime_calls.ml
+index 4ca4b51aab..4e91a41af2 100644
+--- a/compiler/ocaml/src/semantic/runtime_calls.ml
++++ b/compiler/ocaml/src/semantic/runtime_calls.ml
+@@ -12,14 +12,17 @@ let rec generated_fields (c : cls) : field list =
+ (* The classes whose objects a value of type [t] may hold, itself or inside: those of its
+    items and its type arguments, and of a dataclass's fields (which its generated __repr__,
+    __eq__ and __hash__ reach). *)
+-let classes_in (t : ty) =
+-  let seen = ref [] in
++let classes_reached (t : ty) =
++  (* (by their names as well: a type of a tree with many classes reaches them all) *)
++  let seen = ref [] and names : (string, cls) Hashtbl.t = Hashtbl.create 8 in
++  let is_seen (g : cls) = List.memq g (Hashtbl.find_all names g.cname) in
+   let rec go = function
+     | TClass c ->
+       List.iter go c.targs;
+       let g = generic_of c in
+-      if not (List.memq g !seen) then begin
++      if not (is_seen g) then begin
+         seen := g :: !seen;
++        Hashtbl.add names g.cname g;
+         if is_protocol g then given ();   (* the objects its values are made from: type arguments of the wrapper (Types.erase) *)
+         List.iter (fun (f : field) -> go f.fty) (generated_fields g)
+       end
+@@ -29,10 +32,25 @@ let classes_in (t : ty) =
+     | TVar _ -> given ()
+     | _ -> ()
+   and given () =   (* any class the program gives a type parameter *)
+-    List.iter (fun (c : cls) -> if not (List.memq (generic_of c) !seen) then go (TClass c)) !Type_args.classes in
++    List.iter (fun (c : cls) -> if not (is_seen (generic_of c)) then go (TClass c)) !Type_args.classes in
+   go t;
+   List.rev !seen
+ 
++(* ... kept by the type within [keeping_classes], where no class changes: the analyses ask it of every expression, again
++   at each round *)
++let kept_classes : (int, ty * cls list) Hashtbl.t option ref = ref None
++let classes_in (t : ty) = match !kept_classes with
++  | None -> classes_reached t
++  | Some table ->
++    let key = Types.shape 3 t in
++    match List.find_opt (fun (u, _) -> u == t || equal_ty u t) (Hashtbl.find_all table key) with
++    | Some (_, l) -> l
++    | None -> let l = classes_reached t in Hashtbl.add table key (t, l); l
++let keeping_classes f =
++  let before = !kept_classes in
++  kept_classes := Some (Hashtbl.create 256);
++  Fun.protect ~finally:(fun () -> kept_classes := before) f
++
+ (* Whether the text of a value of type [t] may run code of the program's: a __str__ or a __repr__ *)
+ let runs_text (t : ty) =
+   let rec enum = function
+diff --git a/compiler/ocaml/src/semantic/types.ml b/compiler/ocaml/src/semantic/types.ml
+index b7b7fc9c44..ad5b62c9fd 100644
+--- a/compiler/ocaml/src/semantic/types.ml
++++ b/compiler/ocaml/src/semantic/types.ml
+@@ -74,15 +74,36 @@ let as_seq_keys (x : expr) = as_seq (dict_keys_list x)
+    Box[list[int]]). *)
+ let as_base = ref false
+ 
++(* A number that types of equal_ty have in common, from their outside alone *)
++let rec shape depth = function
++  | TMaybe t -> shape depth (or_none t)
++  | TClass c -> Hashtbl.hash c.cname
++  | _ when depth = 0 -> 0
++  | TList t -> 3 + 31 * shape (depth - 1) t
++  | TOptional t -> 5 + 31 * shape (depth - 1) t
++  | TTuple ts -> List.fold_left (fun h t -> (31 * h + shape (depth - 1) t) land max_int) 7 ts
++  | TUnion ts -> List.fold_left (fun h t -> (31 * h + shape (depth - 1) t) land max_int) 11 ts
++  | TFunc (ts, r) -> List.fold_left (fun h t -> (31 * h + shape (depth - 1) t) land max_int) (13 + shape (depth - 1) r) ts
++  | TVar n -> Hashtbl.hash n
++  | TInt -> 17 | TBool -> 19 | TStr -> 23 | TBytes -> 29 | TNone -> 37 | TAny -> 41
++  | _ -> 1
++
++(* pctx.instances by what they are of. What is found here counts where it is among those still: a check that is given up
++   puts back those there were. *)
++let instance_table : (string * int, cls) Hashtbl.t = Hashtbl.create 256
++
+ let rec instantiate (g : cls) (args : ty list) : cls =
+   let own = List.map (fun (p : A.type_param) -> TVar p.tname) g.tparams in
+   if (match fctx.cls with Some c -> c == g | None -> false) && List.length args = List.length own && List.for_all2 equal_ty own args then g   (* Box[T] in Box itself *)
+   else
+-    match List.find_opt (fun i -> (match i.origin with Some g' -> g' == g | None -> false) && List.for_all2 equal_ty i.targs args) pctx.instances with
++    let key = (g.cname, List.fold_left (fun h t -> (31 * h + shape 3 t) land max_int) 0 args) in
++    match List.find_opt (fun i -> (match i.origin with Some g' -> g' == g | None -> false) && List.for_all2 equal_ty i.targs args && List.memq i pctx.instances)
++            (Hashtbl.find_all instance_table key) with
+     | Some i -> i
+     | None ->
+       let i = { g with targs = args; origin = Some g; selfty = None; base = instance_base g args; fields = []; methods = []; tparams = [] } in
+       pctx.instances <- i :: pctx.instances;
++      Hashtbl.add instance_table key i;
+       Type_args.note args;
+       i
+ 
+diff --git a/compiler/ocaml/src/syntax/local_classes.ml b/compiler/ocaml/src/syntax/local_classes.ml
+index 87f3dae2d6..c54d37b9f5 100644
+--- a/compiler/ocaml/src/syntax/local_classes.ml
++++ b/compiler/ocaml/src/syntax/local_classes.ml
+@@ -112,7 +112,7 @@ let stores_in n (s : A.stmt) =
+   stmt s
+ 
+ (* What makes the class [c] of the statement [s] another one in each call, or what the module cannot hold *)
+-let check ~known ~around ~above (s : A.stmt) (c : A.classdef) =
++let check ~(known : string -> [ `Known | `Other ]) ~around ~above (s : A.stmt) (c : A.classdef) =
+   let refuse loc fmt = Printf.ksprintf (fun why -> error loc "the class %s, defined in a function, %s: not supported yet (define it in the module)" c.cname why) fmt in
+   Option.iter (fun k -> refuse s.sloc "is a kind of %s" k) (Nested.kind c);
+   if c.ctype_params <> [] then refuse s.sloc "has type parameters";
+diff --git a/runtime/include/snakehead/check.hpp b/runtime/include/snakehead/check.hpp
+index 90557e7f8d..8a4c9137b3 100644
+--- a/runtime/include/snakehead/check.hpp
++++ b/runtime/include/snakehead/check.hpp
+@@ -94,7 +94,7 @@
+ #endif
+ #define SNK_LARGE_FRAME(bytes, ...)                                                                \
+     if (!snakehead::enter_room(snakehead::frame_room(bytes))) [[unlikely]]                         \
+-        return __VA_ARGS__();                                                                      \
++        return std::type_identity_t<__VA_ARGS__>();                                                \
+     return [&]() SNK_APART_ -> __VA_ARGS__ {
+ #define SNK_LARGE_FRAME_END()                                                                      \
+     }                                                                                              \
