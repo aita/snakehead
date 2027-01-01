@@ -58,6 +58,18 @@ compiler alone. What it lacked, in the order the programs met it (`docs/no-hints
 | an override that takes `Any` where the base takes `T` | `IdentitySet.contains` | a bridge, as between other types |
 | `return f()` of a call that gives None, in a function with `-> None` | `Set.contains` | compiles to C++ too |
 
+The same machine, the compiler before (ceb9b8469) and after (5591a1a04). Time: with hints over without them on the compiler before, the median of the
+ratios of 70, 70 and 25 pairs of processes in turns on one CPU, and the quartiles. The machine's speed moved between two levels while it was measured, so a
+single time says little: milliseconds are the fastest of four turns. Instructions are of one iteration of 5, 10 and 1, with the program's start.
+
+| program | no hints before, ms | hints before | hints now, ms | PyPy, ms | C++, ms | hints / no hints, time | instructions, no hints | with hints |
+|---|---:|---|---:|---:|---:|---:|---:|---:|
+| Richards | 47.6 | does not build | 46.7 | 67.3 | 30.2 | 0.96 (0.94 to 0.98) | 82.2M | 73.3M (-11%) |
+| CD | 36.6 | does not build | 25.6 | 126.5 | 9.9 | 0.79 (0.78 to 0.81) | 45.9M | 35.0M (-24%) |
+| Havlak | 357.1 | does not build | 300.1 | 635.5 | 87.8 | 0.85 (0.82 to 0.89) | 4,088.8M | 2,548.1M (-38%) |
+
+The tables below are of 4d79e83ae, before this.
+
 ## What it changed in the figures
 
 The same compiler (4d79e83ae) and machine, the older programs before and after the new ones. are-we-fast-yet with hints:
