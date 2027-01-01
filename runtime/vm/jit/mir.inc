@@ -39,7 +39,7 @@ constexpr std::int64_t mir_again = 16, mir_seldom = 4096;    // rounds or calls 
 bool never_marks = false;
 #endif
 #if !defined(SNAKEHEAD_GC_MINI) && !defined(SNAKEHEAD_GC_STRESS) && !defined(SNAKEHEAD_GC_DEBUG) && !defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_GC_STORE_ENTRY)
-#define SNAKEHEAD_MIR_MAKES 1
+#define SNAKEHEAD_MIR_MAKES 0
 #else
 #define SNAKEHEAD_MIR_MAKES 0
 #endif

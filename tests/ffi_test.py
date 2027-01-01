@@ -37,7 +37,7 @@ toolchain (default: clang++ on PATH, MSVC if found), it builds the programs of t
 - macros.py, functions the header defines as macros, and set_source's code that calls the library: the
   same as CPython (a WebAssembly build, and on desktop Linux);
 - handles.py and handles_threads.py, ffi.new_handle and ffi.from_handle: the same as CPython, and with
-  collections as above (handles.py and slices.py with the mini collector too);
+  collections as above (handles.py and slices.py with the mini collector too, and those without threads with --gc generational);
 - stale.py, an address that is no live handle's: a RuntimeError, and with collections as above, by either
   collector, the handles that nothing keeps are collected;
 - destructors.py, destructor_calls.py and destructors_threads.py, ffi.gc: a destructor called by ffi.release,
@@ -118,14 +118,16 @@ def with_32_bits(program: str, want: dict[str, object]) -> dict[str, object]:
 CPYTHON_BUILD_FILES = ("crt_build.py", "tiny_build.py", "helper_build.py", "pointers_build.py", "constants_build.py", "structs_build.py",
                        "callbacks_build.py", "edges_build.py", "words_build.py", "macros_build.py", "destructors_build.py", "destructor_calls_build.py",
                        "waits_build.py", "dlopen_build.py")
-COMPARED = ("crt", "tiny", "helper", "pointers", "pointer_errors", "constants", "structs", "hints", "callbacks", "edges", "words", "macros", "handles", "handles_threads", "lend", "slices", "lend_threads", "untyped", "apart", "shared_lists",
+COMPARED = ("crt", "tiny", "helper", "pointers", "pointer_errors", "constants", "structs", "hints", "callbacks", "edges", "words", "macros", "handles", "handles_threads", "lend", "still", "slices", "lend_threads", "untyped", "apart", "shared_lists",
             "destructors", "destructor_calls", "destructors_threads", "waits_threads", "dlopen", "dlopen_threads", "dlopen_race", "dlopen_optional")
 # those of them that end with an error, on purpose
 FAILING = ("pointer_errors", "dlopen")
 # those run again with a collection at every safe point: what the collector frees under C
-STRESSED = ("pointers", "constants", "structs", "hints", "callbacks", "edges", "handles", "handles_threads", "lend", "slices", "lend_threads",
+STRESSED = ("pointers", "constants", "structs", "hints", "callbacks", "edges", "handles", "handles_threads", "lend", "still", "slices", "lend_threads",
             "destructors", "destructor_calls", "destructors_threads", "waits_threads", "dlopen", "dlopen_threads", "dlopen_race", "dlopen_optional")
 # (and, on every system, with the enums of MSVC's target: ENUMS)
+GENERATIONAL = "-DSNAKEHEAD_GC_POISON=1 -DSNAKEHEAD_FFI_SIGNED_ENUMS=1"
+OFTEN = {"SNAKEHEAD_GC_NURSERY": "0.002", "SNAKEHEAD_GC_OLD_FROM": "0", "SNAKEHEAD_GC_VERIFY": "1"}
 STRESS = "-DSNAKEHEAD_GC_STRESS -ftrivial-auto-var-init=pattern -DSNAKEHEAD_GC_POISON=1 -DSNAKEHEAD_FFI_SIGNED_ENUMS=1"
 
 # What differs where an enum without a negative value is an int (MSVC's target) and not an
@@ -475,6 +477,11 @@ def main() -> int:
                         s = outcome(run([b.stdout.strip().splitlines()[-1]]), program) if b.returncode == 0 else {}
                         row(f"{program} (stress, mini)", cc, s == want, "same, with the mini collector" if s == want else "DIFFERENT",
                             f"--- stress, mini: {s}\n{b.stderr}")
+                    if "_threads" not in program and program != "dlopen_race":   # (nothing moves in a program with threads)
+                        b = run([str(args.snakehead), "build", str(src), *compiled_by(cc), "--build-dir", str(out) + "-generational", "--gc", "generational", *form],
+                                env={**env, "SNAKEHEAD_CLANG_FLAGS": GENERATIONAL})
+                        s = outcome(run([b.stdout.strip().splitlines()[-1]], env={**os.environ, **OFTEN}), program) if b.returncode == 0 else {}
+                        row(f"{program} (generational)", cc, s == want, "same, moving the young every 2 KiB" if s == want else "DIFFERENT", f"--- generational: {s}\n{b.stderr}")
             elif program == "args":
                 bad = []
                 for what, n in ARGS:
