@@ -189,6 +189,10 @@
 #ifndef SNAKEHEAD_GC_GC_HPP
 #define SNAKEHEAD_GC_GC_HPP
 
+/* A trial (docs/design/moving_young.md): the generational collector moves what survives its first collection. */
+#if defined(SNAKEHEAD_GC_MOVING) && !defined(SNAKEHEAD_GC_GENERATIONAL)
+#define SNAKEHEAD_GC_GENERATIONAL 1
+#endif
 /* (the generational collector is of a program's own heap that no other thread reaches) */
 #if defined(SNAKEHEAD_GC_GENERATIONAL) && (defined(SNAKEHEAD_THREADS) || defined(SNAKEHEAD_GC_STORE_ENTRY) || defined(SNAKEHEAD_GC_MINI))
 #undef SNAKEHEAD_GC_GENERATIONAL
@@ -307,6 +311,10 @@ struct Type {
      * gives what was there, to be shaded while a cycle marks: so the shared cycle traces it with no lock, and
      * two tracers at once do no harm. (Read for a type with `trace` and neither `trace_range` nor an own lock.) */
     bool by_words = false;
+#if defined(SNAKEHEAD_GC_MOVING)
+    /* Not null: called of an object's copy when it was moved, `by` bytes up, for its pointers into its own cell. */
+    void (*moved)(Object *, std::ptrdiff_t by) noexcept = nullptr;
+#endif
 };
 
 /* The heap's layout. */
@@ -420,6 +428,9 @@ struct PageHeader {
     std::uint8_t handed;       /* a page an ended region handed to the shared heap */
     std::uint32_t used;        /* a page of medium cells: the cells taken (as objects or as spares) */
     std::uint32_t inverse;     /* 2^32 / cell, rounded up (0 for a run): cell_index() */
+#if defined(SNAKEHEAD_GC_MOVING)
+    std::uint64_t held_cells;  /* whether the move under way is to leave some of its cells where they are (Generations::stay) */
+#endif
     std::uint64_t alloc[bitmap_words];
     std::uint64_t mark[bitmap_words];
     std::uint64_t shifted[bitmap_words];
@@ -896,7 +907,7 @@ public:
      * object to a function (a visiting tracer, below); or is the write barrier
      * (above); or rewrites each field given to edge() with where its object
      * moves (the mini collector's compaction, docs/design/moving_gc.md). */
-    enum class Mode : std::uint8_t { mark, settle, shared, collect, shade, visit, barrier, update };
+    enum class Mode : std::uint8_t { mark, settle, shared, collect, shade, visit, barrier, update, move };
     /* What a visiting tracer hands each object to. */
     using VisitFn = void (*)(const Object *o, void *data) noexcept;
 
@@ -942,6 +953,14 @@ public:
     void edge(T *&&) = delete;
 #if defined(SNAKEHEAD_GC_MINI)
     void edge_at(void *field, const Object *o) noexcept;
+#elif defined(SNAKEHEAD_GC_MOVING)
+    void edge_at(void *field, const Object *o) noexcept
+    {
+        if (mode_ == Mode::move) [[likely]]
+            move_edge(field, o);
+        else
+            mark(o);
+    }
 #else
     void edge_at(void *, const Object *o) noexcept { mark(o); }
 #endif
@@ -966,6 +985,12 @@ public:
 #else
     void tagged_edge_at(std::uint64_t &field, std::uint64_t tag) noexcept
     {
+#if defined(SNAKEHEAD_GC_MOVING)
+        if (mode_ == Mode::move) [[likely]] {
+            move_edge(&field, reinterpret_cast<const Object *>(static_cast<std::uintptr_t>(field - tag)));
+            return;
+        }
+#endif
         mark(reinterpret_cast<const Object *>(static_cast<std::uintptr_t>(field - tag)));
     }
 #endif
@@ -987,6 +1012,12 @@ public:
         (void)t;  /* (its release() does nothing) */
         tagged_edge_at(word, tag);
 #else
+#if defined(SNAKEHEAD_GC_MOVING)
+        if (mode_ == Mode::move) {
+            move_as(&field, reinterpret_cast<const Object *>(static_cast<std::uintptr_t>(word - tag)), t);
+            return;
+        }
+#endif
         mark_as(reinterpret_cast<const Object *>(static_cast<std::uintptr_t>(word - tag)), t);
 #endif
     }
@@ -995,6 +1026,10 @@ public:
 
 private:
     void other(const Object *o) noexcept;
+#if defined(SNAKEHEAD_GC_MOVING)
+    void move_edge(void *field, const Object *o) noexcept;
+    void move_as(void *field, const Object *o, const Type *t) noexcept;
+#endif
 
     Heap *heap_;
     std::uint64_t marks_ = 0;

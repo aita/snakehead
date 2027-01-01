@@ -211,6 +211,7 @@ struct ListObject : ContainerObject {
     static const GcType gc_type;
     static const Descriptor descriptor;
     detail::HeapVec<typename detail::ListSlot<T>::type, true> items;
+    void relocated(std::ptrdiff_t by) noexcept { items.relocated(by); }
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
     void hide() noexcept { items.hide(); }   // (promoted: HeapVec, Hides)
 #endif

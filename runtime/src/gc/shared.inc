@@ -1043,6 +1043,9 @@ void shared_visit(SharedTrace &ctx, Object **slot, const Object *c) noexcept
 
 }  // namespace
 
+#if defined(SNAKEHEAD_GC_MOVING)
+void mark_where_it_is(Heap &h, const Object *o) noexcept;   /* (gc.cpp, "moving the young") */
+#endif
 void Tracer::other(const Object *o) noexcept
 {
     switch (mode_) {
@@ -1069,6 +1072,11 @@ void Tracer::other(const Object *o) noexcept
     case Mode::visit:
         if (o != nullptr)
             visit_(o, context_);
+        break;
+    case Mode::move:
+#if defined(SNAKEHEAD_GC_MOVING)
+        mark_where_it_is(*heap_, o);
+#endif
         break;
     case Mode::update:  /* the mini collector's compaction alone: this collector never moves an object */
         break;

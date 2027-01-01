@@ -940,6 +940,10 @@ constexpr GcType heap_type(bool rescan = false)
         static_assert(sizeof(ContainerObject) == 2 * sizeof(Object) && detail::object_offset<T> == 0, "a container's lock is right after its header");
         type.own_lock = true;
     }
+#if defined(SNAKEHEAD_GC_MOVING)
+    if constexpr (requires(T& x) { x.relocated(std::ptrdiff_t{}); })
+        type.moved = [](snakehead::gc::Object* o, std::ptrdiff_t by) noexcept { static_cast<T*>(o)->relocated(by); };
+#endif
     if constexpr (requires(T& x) { x.hide(); })
         type.on_share = [](snakehead::gc::Object* o) noexcept { static_cast<T*>(o)->hide(); };
     return type;
@@ -2267,6 +2271,13 @@ public:
     {
         data_ = place;
         capacity_ = room;
+    }
+
+    // (the one that has this was moved: elements inside it moved along; runtime/src/gc/gc.cpp, "moving the young")
+    void relocated(std::ptrdiff_t by) noexcept
+    {
+        if (buffer_ == nullptr && data_ != nullptr)
+            data_ = reinterpret_cast<T*>(reinterpret_cast<char*>(data_) + by);
     }
 
     // the blocks exchanged (list.sort(key=...) sets a list's elements aside: list.hpp)

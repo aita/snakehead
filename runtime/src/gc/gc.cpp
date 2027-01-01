@@ -25,6 +25,7 @@
 #include <algorithm>
 #include <bit>
 #include <chrono>
+#include <csetjmp>
 #include <cstdlib>
 #include <iterator>
 #include <map>
@@ -310,6 +311,22 @@ public:
         if (live == 0)
             clear();
     }
+#if defined(SNAKEHEAD_GC_MOVING)
+    /* Each key as where(key) has it, 0: dropped. */
+    template <class F>
+    void rekey(F where)
+    {
+        if (live == 0)
+            return;
+        std::vector<Slot> old(slots.size());
+        old.swap(slots);
+        live = taken = 0;
+        for (const Slot &s : old)
+            if (s.number != 0)
+                if (const std::uintptr_t key = where(s.key); key != 0)
+                    of(key) = s.number;
+    }
+#endif
     void take(Numbers &from)
     {
         for (const Slot &s : from.slots)
@@ -385,6 +402,20 @@ struct Generations {
     /* figures (SNAKEHEAD_GC_REPORT) */
     std::uint64_t parts = 0, wholes = 0, survived = 0, given = 0, held = 0, noted = 0, forced = 0;
     std::int64_t mark_ns = 0, sweep_ns = 0, longest_ns = 0, finish_ns = 0;
+#if defined(SNAKEHEAD_GC_MOVING)
+    /* "moving the young", below */
+    bool moving = false;          /* SNAKEHEAD_GC_MOVE=0: nothing is moved */
+    bool scan_stack = false;      /* SNAKEHEAD_GC_MOVE_SCAN=1: what a word of the C++ stack may refer to stays */
+    /* Where the next copies of each size go: a page of old objects, and a run of its free cells. */
+    struct To {
+        PageHeader *page = nullptr;
+        std::size_t next = 0;
+        char *cursor = nullptr, *limit = nullptr;
+    } to[size_classes];
+    std::vector<std::uintptr_t> stay;   /* the cells that stay for the words of the stack, sorted */
+    std::uint64_t moves = 0, moved = 0, moved_bytes = 0, rooted = 0, loose = 0, loose_cells = 0;
+    std::int64_t move_ns = 0, longest_move_ns = 0;
+#endif
 };
 #endif
 
@@ -1249,7 +1280,11 @@ bool next_run(Heap &h, Records &r, std::size_t k) noexcept
             }
         }
         auto &pages = r.partial_pages[k];
+#if defined(SNAKEHEAD_GC_MOVING)
+        if (pages.empty() || r.gen.moving) {   /* (what has old objects is for the copies) */
+#else
         if (pages.empty()) {
+#endif
             at = {};
             return false;
         }
@@ -2854,6 +2889,12 @@ void report_generations() noexcept
                  double(detail::allocated(h.state)) / 1e6, (unsigned long long)g.parts, (unsigned long long)g.wholes, double(g.survived) / 1e6, double(g.given) / 1e6, double(r.totals.live_bytes) / 1e6,
                  r.pages.size(), double(g.mark_ns) / 1e6, double(g.sweep_ns) / 1e6, double(g.longest_ns) / 1e6, double(g.finish_ns) / 1e6, (unsigned long long)g.forced,
                  (unsigned long long)g.noted, (unsigned long long)g.held);
+#if defined(SNAKEHEAD_GC_MOVING)
+    std::fprintf(stderr, "GC moving: %llu collections of the young, %llu objects moved, %.1f MB; left where they are for a root %llu, for the stack alone %llu (of %llu cells); "
+                 "%.1f ms, the longest %.3f ms\n",
+                 (unsigned long long)g.moves, (unsigned long long)g.moved, double(g.moved_bytes) / 1e6, (unsigned long long)g.rooted, (unsigned long long)g.loose,
+                 (unsigned long long)g.loose_cells, double(g.move_ns) / 1e6, double(g.longest_move_ns) / 1e6);
+#endif
 }
 
 double number_of(const char *name, double otherwise) noexcept
@@ -2871,12 +2912,20 @@ void open_generations(Heap &h) noexcept
     g.old_from = static_cast<std::uint64_t>(number_of("SNAKEHEAD_GC_OLD_FROM", 8) * 1048576);
     g.on = g.nursery != 0;  /* (0: collected as without generations) */
     h.state.generational = g.on;
+#if defined(SNAKEHEAD_GC_MOVING)
+    g.moving = g.on && number_of("SNAKEHEAD_GC_MOVE", 1) != 0;
+    g.scan_stack = number_of("SNAKEHEAD_GC_MOVE_SCAN", 0) != 0;
+#endif
     if (std::getenv("SNAKEHEAD_GC_REPORT") != nullptr)
         std::atexit(report_generations);
 }
 
 std::uint64_t cycle_after(const Heap &h, const Records &r) noexcept
 {
+#if defined(SNAKEHEAD_GC_MOVING)
+    if (r.gen.moving)
+        return r.gen.nursery;
+#endif
     return r.totals.live_bytes >= r.gen.old_from ? r.gen.nursery : std::max(mark_after(h, r), std::uint64_t{1024});
 }
 
@@ -2894,6 +2943,10 @@ void begin_mark(Heap &h, Records &r) noexcept
     Generations &g = r.gen;
     detail::State &s = h.state;
     drop_runs(h, r);
+#if defined(SNAKEHEAD_GC_MOVING)
+    for (auto &to : g.to)
+        to = {};   /* (listed again as they are swept) */
+#endif
     r.sweep_number += 1;
     note_stores(h, r, s);
     g.holders.clear();
@@ -3072,6 +3125,11 @@ void sweep_young(Records &r, PageHeader *pg) noexcept
     } else if (taken == 0 && pg->listed == 1) {
         pg->listed = 4;   /* (vacate_listed()) */
         r.emptied += 1;
+#if defined(SNAKEHEAD_GC_MOVING)
+    } else if (g.moving) {
+        if (taken < pg->cells)
+            list_page(r, pg);
+#endif
     } else if (taken < pg->cells && (g.whole || (pg->cells - taken) * least_free >= pg->cells))
         list_page(r, pg);
 }
@@ -3193,6 +3251,10 @@ Status cycle_slice(Heap &h, Records &r, Tracer &t) noexcept
     return Status::ok;
 }
 
+#if defined(SNAKEHEAD_GC_MOVING)
+#include "moving.inc"
+#endif
+
 /* As plan_within(). */
 void plan_generations(Heap &h, Records &r) noexcept
 {
@@ -3217,8 +3279,16 @@ Status step_generations(Heap &h, Records &r, std::int64_t ns) noexcept
     Status st = Status::ok;
     const std::int64_t start = steady_now(nullptr);
     std::int64_t now = start;
-    if (g.phase == Phase::idle && (s.mark_asked || detail::allocated(s) - r.allocated_at_cycle >= cycle_after(h, r)))
-        begin_cycle(h, r, s.mark_asked);
+    if (g.phase == Phase::idle && (s.mark_asked || detail::allocated(s) - r.allocated_at_cycle >= cycle_after(h, r))) {
+#if defined(SNAKEHEAD_GC_MOVING)
+        if (g.moving) {
+            move_young(h, r);
+            if (s.mark_asked || whole_due(r))
+                begin_cycle(h, r, true);
+        } else
+#endif
+            begin_cycle(h, r, s.mark_asked);
+    }
     if (g.phase != Phase::idle) {
         /* what is allocated uses up the room of the cycle, and buys its part of the work, as owed_ns() */
         const double part = static_cast<double>(detail::allocated(s) - std::max(r.allocated_at_step, g.began)) / static_cast<double>(r.room);
@@ -3249,6 +3319,10 @@ Status collect_whole(Heap &h, Records &r) noexcept
     Status st = Status::ok;
     while (g.phase != Phase::idle && st == Status::ok)
         st = cycle_slice(h, r, t);
+#if defined(SNAKEHEAD_GC_MOVING)
+    if (st == Status::ok && g.moving)
+        move_young(h, r);
+#endif
     if (st == Status::ok)
         begin_cycle(h, r, true);
     while (g.phase != Phase::idle && st == Status::ok)
