@@ -841,3 +841,18 @@ others (`dyn_attr_fast` in `runtime/vm/dynamic.inc`; `setattr_of`, `hasattr_of` 
 Still to gain: `self.name` and `getattr(obj, self.name)` of a descriptor that is told its name by `__set_name__`, which is the same for each use
 of the descriptor and so could be a field that is known when compiled; and the flow of types ([flow-types.md](flow-types.md)), which follows no class with a descriptor's
 methods, so that what goes through one is an `Any`.
+
+**Where the work stopped** (2027-01-01, on `claude/06-descriptors`, for 0.6). Typed code has descriptors too
+([classes.md](../classes.md), `compiler/ocaml/src/syntax/typed_descriptors.ml`). What is left:
+
+- **Descriptors that the text does not show.** In dynamic code `x = make(4)`, `E = D; x = E(4)`, `a = b = D(1)`, one made in an `if`, `setattr(C, "x", D(6))`,
+  `cls.x = f()`, what a standard module's function gives and what comes from a module that does not see the class are plain values here, where CPython
+  calls `__get__`; `vars(C)["x"]` is what `__get__` gives, not the object. `claude/05-pypy-differs` (08032a6ce) does some of these for 0.5, in the same
+  file, and is to be merged first; its way to tell which class a name is and `Descriptors.exact` are then to be made one. For the others: ask, when the
+  class's value is read, whether its type has a `__get__`, and keep the answer for the type.
+- **Typed code:** a value whose hint is a base class without `__get__`, of an object whose class has one, is that object (docs/differences.md). Errors so far: a
+  descriptor in a dataclass, in a generic class or in a class inside a function; a store into one without `__set__`; a `__set__` that takes other types than
+  `__get__` gives; several overloads for objects.
+- **Speed:** the VM's JIT runs a getter by a call of the interpreter, and MIR's JIT leaves its code for it.
+- **Tests:** the whole corpus (clang, dev), the VM's, golden and the others passed at 585e8e396 but for two programs new there, mended in 7f5e24054. Of that commit
+  only those two programs and the marker's test of `descriptors.py` were run. No release build, GCC, Windows or macOS has run.
