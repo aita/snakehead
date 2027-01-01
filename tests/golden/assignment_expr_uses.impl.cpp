@@ -382,11 +382,9 @@ void main()
     pair = std::pair<Int, str>{1, "a"};  SNK_KEEP(pair);
     py::print(tup, p, q, std::get<1>(pair), pair);  SNK_DROP(pair, tup); SNK_CHECK_GC(143);
     std::int64_t e;
-    std::int64_t e;
     // L144: c, d = (e := 3), e + 1
     e = 3;
     Int c = e;  SNK_KEEP(c);
-    std::int64_t e;
     Int d = py::small(e + 1);
     py::print(c, d, e);  SNK_CHECK_GC(145);
     fn<Int(Int)> f = lambda_closure_1{};  SNK_KEEP(f);
