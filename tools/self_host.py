@@ -17,7 +17,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import resource
 import shutil
 import subprocess
 import sys
@@ -37,13 +36,15 @@ STACK = 1 << 30
 
 def large_stack() -> None:
     """The compilers call themselves as deep as a program is nested, and this one's is large"""
+    import resource
     _, most = resource.getrlimit(resource.RLIMIT_STACK)
     resource.setrlimit(resource.RLIMIT_STACK, (STACK if most == resource.RLIM_INFINITY else min(STACK, most), most))
 
 
 def run(command: list[str | Path], *, cwd: Path = ROOT, more: dict[str, str] | None = None, quiet: bool = False) -> None:
     env = {**os.environ, "SNAKEHEAD_STDLIB": str(ROOT / "stdlib"), **(more or {})}
-    r = subprocess.run([str(c) for c in command], cwd=cwd, env=env, preexec_fn=large_stack, stdout=subprocess.PIPE if quiet else None, check=False)
+    r = subprocess.run([str(c) for c in command], cwd=cwd, env=env, preexec_fn=None if os.name == "nt" else large_stack,   # (Windows: an executable's own says it)
+                       stdout=subprocess.PIPE if quiet else None, check=False)
     if r.returncode != 0:
         if quiet:
             sys.stdout.buffer.write(r.stdout)
@@ -104,10 +105,10 @@ def main() -> None:
     step("build", lambda: run([OCAML, "build", program, *form, "--build-dir", out / "build"], more={} if o.lto else {"SNAKEHEAD_LTO": "0"}))
     # (the newest that the build wrote: DIR/<toolchain>-<profile>/, DIR/bundle-<system>/, DIR/bytecode/)
     made = max((f for f in (out / "build").glob("*/snakehead*") if f.suffix in ("", ".exe", ".shbc")), key=lambda f: f.stat().st_mtime)
-    final = out / ("snakehead" if not o.vm else "snakehead.shbc")
+    final = out / (("snakehead.exe" if os.name == "nt" else "snakehead") if not o.vm else "snakehead.shbc")
     shutil.copy(made, final)
     sizes = {"as built": made.stat().st_size}
-    if not o.vm and not o.standalone and shutil.which("strip"):
+    if not o.vm and not o.standalone and os.name != "nt" and shutil.which("strip"):
         run(["strip", final])
     sizes["distributed"] = final.stat().st_size
     (out / "times.json").write_text(json.dumps({"seconds": seconds, "bytes": sizes}, indent=1) + "\n", encoding="utf-8")

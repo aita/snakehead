@@ -89,8 +89,8 @@ python tests/dist_test.py                   # tries each, put elsewhere, first w
 - **Which compiler is in it**: `FRONTS` in `tools/dist.py`, one entry for each that can be packed, with how it is built, where its executable is
   and whose licences that has; `RELEASED` names those that a release has on each system. The rest asks of a compiler only that it is one executable,
   answers `--version`, and finds `runtime/` and `stdlib/` upward from itself.
-- **The compiler of a release is the self-hosted one** (`self-host`; [design/self-hosting-front.md](design/self-hosting-front.md)): translated from the OCaml and compiled by Snakehead. On Windows it is
-  the OCaml one until the other has run there.
+- **The compiler of a release is the self-hosted one** (`self-host`; [design/self-hosting-front.md](design/self-hosting-front.md)): translated from the OCaml and compiled by Snakehead. A tag asks that
+  every test has passed with it: `CI-Jobs: release` has them run by it, not by the OCaml one that development uses.
 - **The CI makes them** in the jobs `dist-linux`, `dist-arm64` and `dist-windows`, which are of the week's set and so of a release's run: a commit
   whose files do not work gets no tag. `.github/ci/release.sh` takes what these jobs left, by the tagged commit, and builds nothing
   again: what is published is what was tried. It is kept for 30 days. `dist-macos` is in no set, as `macos` is not.
@@ -98,7 +98,7 @@ python tests/dist_test.py                   # tries each, put elsewhere, first w
 
 **Decided for 0.5** (2026-12-31):
 
-- The compiler in the files is the self-hosted one, compiled to C++, with the VM in the same executable (2027-01-01). There is none that is bytecode itself. A user's own program
+- The compiler in the files is the self-hosted one on every system, Windows too, compiled to C++, with the VM in the same executable (2027-01-01). There is none that is bytecode itself. A user's own program
   is still built to bytecode with the VM by `build --vm --standalone`. **The VM is not in the executable yet**: until it is, `bin/shvm` beside it is what runs programs.
 - The `.app` is given in a zip, not a disk image.
 - Nothing is signed with a certificate, for macOS or for Windows.

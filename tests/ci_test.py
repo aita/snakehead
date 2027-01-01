@@ -75,8 +75,8 @@ def sets(tmp: Path) -> None:
     expect("dist-macos" not in every and {f"dist-{s}" for s in ("linux", "arm64", "windows", "macos")} <= set(ci.FETCHES), "a release's archives are never carried, and macOS's is made by hand")
     both = plan(tmp, "0.4", "x\n\nCI-Jobs: release by-self-host")
     expect(both["compiler"] == "self-host" and both["test"] == release["test"] and both["later"] == release["later"] and push["compiler"] == "ocaml", "a release by the self-hosted compiler has the same jobs")
-    expect({e["os"] for e in json.loads(both["self_host"])["include"]} == {"ubuntu-24.04", "ubuntu-24.04-arm"} and push["self_host"] == "", "which is built where its tests run, and not on a push")
-    expect(release["self_host"] != "" and json.loads(plan(tmp, "work", "x\n\nCI-Jobs: dist-macos")["self_host"])["include"][0]["os"] == "macos-15", "and for a release's files")
+    expect(set(json.loads(both["self_host"])) == {"ubuntu-24.04", "ubuntu-24.04-arm", "windows-2022"} and push["self_host"] == "", "which is built where its tests run, and not on a push")
+    expect(release["self_host"] != "" and json.loads(plan(tmp, "work", "x\n\nCI-Jobs: dist-macos")["self_host"]) == ["macos-15"], "and for a release's files")
     expect(release["whole"] == ("true" if not ci.RELEASE_BY_SELF_HOST or release["compiler"] == "self-host" else "false") and both["whole"] == "true", "what may be tagged")
     every_but_one = plan(tmp, "0.4", "", " ".join(sorted(every - {"docs"})))
     expect(every_but_one["whole"] == "false", "a run without one job may not be tagged")
@@ -377,7 +377,7 @@ def carried(tmp: Path) -> None:
                    for job, result in run.items()}}
 
     def self_host(how: str, run: dict[str, dict[str, object]]) -> dict[str, dict[str, object]]:
-        run["plan"]["outputs"]["self_host"] = "some"   # type: ignore[index]
+        run["plan"]["outputs"]["self_host"] = linux   # type: ignore[index]
         return {**run, "self-host": {"result": how, "outputs": {}}}
 
     for what, run, green in [

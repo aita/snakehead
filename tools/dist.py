@@ -56,12 +56,11 @@ class Front:
 
 FRONTS = {
     # translated from the OCaml and compiled by Snakehead to C++ (docs/design/self-hosting-front.md)
-    "self-host": Front((("python", "tools/self_host.py"),), "build/self-host/snakehead", ("NOTICES-SELF-HOST.txt",)),
+    "self-host": Front((("python", "tools/self_host.py"),), f"build/self-host/snakehead{EXE}", ("NOTICES-SELF-HOST.txt",)),
     "ocaml": Front((("dune", "build", "compiler/ocaml/src/cli/main.exe"),), "_build/default/compiler/ocaml/src/cli/main.exe",
                    ("NOTICES-OCAML.txt",), ("NOTICES-OCAML-WINDOWS.txt",)),
 }
-# those that a release has on each system: its files are of each. (Windows: the translated one's calls of the system have not been run there yet)
-RELEASED = {"linux": ("self-host",), "macos": ("self-host",), "windows": ("ocaml",)}
+RELEASED = ("self-host",)   # those that a release has: its files are of each
 
 
 @dataclass(frozen=True)
@@ -404,7 +403,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("-o", "--out", type=Path, default=ROOT / "build" / "dist", metavar="DIR")
     ap.add_argument("--format", action="append", choices=("archive", "deb", "appimage", "app"), help="what to make (default: all that the system has)")
-    ap.add_argument("--front", action="append", choices=sorted(FRONTS), help="the compiler to pack (default: what a release has on this system, RELEASED)")
+    ap.add_argument("--front", action="append", choices=sorted(FRONTS), help=f"the compiler to pack (default: {', '.join(RELEASED)})")
     ap.add_argument("--build", action="store_true", help="build that compiler first, where it is built already too")
     ap.add_argument("--compiler", type=Path, metavar="EXE", help="its executable, where it is not where its build puts it (with one --front)")
     ap.add_argument("--shvm", type=Path, metavar="EXE", help="the VM, built already (runtime/vm/build.py --ship --loading)")
@@ -415,7 +414,7 @@ def main() -> int:
     formats = a.format or has
     if set(formats) - set(has):
         ap.error(f"{target} has {', '.join(has)}")
-    fronts = a.front or list(RELEASED[os_name])
+    fronts = a.front or list(RELEASED)
     if a.compiler and len(fronts) != 1:
         ap.error("--compiler is the executable of one --front")
     out: Path = a.out.resolve()
@@ -439,7 +438,7 @@ def main() -> int:
         image = made.result()
 
     for front in fronts:
-        name = "snakehead" if front in RELEASED[os_name] else f"snakehead-{front}"   # (another is made by hand, beside a release's)
+        name = "snakehead" if front in RELEASED else f"snakehead-{front}"   # (another is made by hand, beside a release's)
         full = f"{name}-{version}-{target}"
         tree = tree_of(FRONTS[front], compilers[front], shvm, image, library(compilers[front], out), target,
                        {"version": version, "system": target, "commit": commit, "front": front})

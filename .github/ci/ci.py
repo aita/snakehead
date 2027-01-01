@@ -67,10 +67,10 @@ WEEK = "week"                    # with the full set alone, on Sundays, and for 
 BY_HAND = "by hand"              # in no set: runs only where its name is asked for
 FULL, RELEASE = "full", "release"          # all but BY_HAND: at once, or PUSH first
 # The compiler of a release is the self-hosted one (tools/self_host.py), and the tests' is the OCaml one. BY_SELF_HOST among the words: the tests of
-# the run have the one of a release, built first, which takes an hour or more, on the systems of SELF_HOSTED; the others keep the OCaml one.
-# RELEASE_BY_SELF_HOST: so has every `release` and `full`, and nothing else may be tagged. (Not decided yet: proposed 2027-01-01)
+# the run have the one of a release, built first, which takes an hour or more.
+# RELEASE_BY_SELF_HOST: so has every `release` and `full`, and nothing else may be tagged (decided 2027-01-01)
 BY_SELF_HOST = "by-self-host"
-RELEASE_BY_SELF_HOST = False
+RELEASE_BY_SELF_HOST = True
 AT_NIGHT = (10, 5)               # machines a night takes of the 20 that GitHub gives at once: Linux, Windows
 
 LINUX, WINDOWS, ARM, MAC = "ubuntu-24.04", "windows-2022", "ubuntu-24.04-arm", "macos-15"
@@ -100,7 +100,7 @@ MSVC = Tools(WINDOWS, ("pip",))
 BOARDS = Tools(LINUX, ("arm",))                     # GCC for ARM, FreeRTOS's kernel
 ARM64 = Tools(ARM, ("llvm", "pip"))
 APPLE = Tools(MAC, ("pip",))                        # (Xcode's clang)
-SELF_HOSTED = (LINUX, ARM, MAC)
+SELF_HOSTED = (LINUX, WINDOWS, ARM, MAC)
 BOTH = Tools(LINUX, ("llvm", "both"))               # (both: the self-hosted compiler beside the OCaml one, never in its place)
 DIST = {LINUX: Tools(LINUX, ("llvm", "squashfs", "dist")), ARM: Tools(ARM, ("llvm", "squashfs", "dist")), WINDOWS: Tools(WINDOWS, ("dist",)), MAC: Tools(MAC, ("dist",))}   # (dist: what is in build/dist is kept, for release.sh)
 ROCQ = Tools(LINUX, ("rocq",))                      # Rocq (ci.yml pins it) and its dune, in an opam switch
@@ -524,7 +524,7 @@ def matrix() -> int:
                "sample": json.dumps(any(j.set == SAMPLE for j in jobs)),
                "carry": json.dumps(bool(set(words.split()) & set(CARRYING)) and repeat == 1),
                "whole": json.dumps(whole),
-               "self_host": matrix_text([{"os": s, "tools": "llvm" if s != MAC else ""} for s in self_hosted]),
+               "self_host": json.dumps(self_hosted) if self_hosted else "",
                "compiler": "self-host" if by_self_host else "ocaml",
                **{f"{stage}_parallel": str(AT_NIGHT[i] if set(words.split()) & set(TURN) else 256) for i, stage in enumerate(("test", "windows"))}}
     write_outputs(outputs)
@@ -700,9 +700,12 @@ def green(needs: dict[str, dict[str, Any]]) -> bool:
         if needs[compiler]["result"] != ("success" if system in json.loads(plan["outputs"]["systems"]) else "skipped"):
             print(f"{compiler}: {needs[compiler]['result']}")
             return False
-    if (built := needs.get("self-host", {"result": "skipped"})["result"]) != ("success" if plan["outputs"].get("self_host") else "skipped"):
-        print(f"self-host: {built}")
-        return False
+    wanted = json.loads(plan["outputs"].get("self_host") or "[]")
+    for system, (compiler, _) in SYSTEMS.items():
+        job = compiler.replace("compiler", "self-host")
+        if (built := needs.get(job, {"result": "skipped"})["result"]) != ("success" if system in wanted else "skipped"):
+            print(f"{job}: {built}")
+            return False
     for stage in STAGES:
         planned = plan["outputs"].get(stage, "")
         left = looked.get(stage, "") if planned and looked.get("carried") == "success" else planned
