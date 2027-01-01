@@ -24,7 +24,7 @@ using u32 = std::uint32_t;
 
 extern "C" {
 // operands: the byte offsets of registers A, B, C; a constant's word; the pc
-extern char J_A[], J_B[], J_C[], J_KI[], J_PC[], J_N[], J_N2[], J_M[], J_SH[];
+extern char J_A[], J_B[], J_C[], J_KI[], J_PC[], J_N[], J_N2[], J_M[];
 extern char J_OFS[];          // a field's place, in bytes
 extern char J_FIELD_OFFSET[]; // VClass::field_offset's place in a VClass
 extern char J_IM2[];          // a tuple's word after its class (TUPLE_1 and its like)
@@ -765,9 +765,9 @@ STENCIL(NEW)
     NEXT;
 }
 #if SNAKEHEAD_VM_GC_INCREMENTAL
-// An object of a class whose size is known (new_object, and gc::allocate in it): a freed cell of its size class (J_P) or
-// the next of the page, J_N the cell's bytes, J_M the object's, J_SH the page header's inverse. While the collector marks
-// or sweeps, where a step is due or comes due, and where the page is full: NEW, in the cold code. WORDS: two at a time after the first two
+// An object of a class whose size is known (new_object, and gc::detail::take_cell in it): the next cell of the run that its size
+// class (J_P) allocates from, J_N the cell's bytes. While the collector marks or sweeps, where a step is due, and where the
+// run is at its end: NEW, in the cold code. WORDS: two at a time after the first two
 struct SizeClass {
     char* cursor;
     char* limit;
@@ -776,26 +776,15 @@ struct SizeClass {
 // (p: the cell, still to be cleared)
 #define TAKE_CELL \
     SizeClass* const c = reinterpret_cast<SizeClass*>(NEAR(J_P)); \
-    const i64 step = J_to_step + static_cast<i64>(H(M)); \
     if (unlikely(J_phases != 0)) \
         SLOW; \
-    if (unlikely(step >= 0)) \
+    if (unlikely(J_to_step >= 0)) \
         SLOW; \
-    char* p = c->free; \
-    if (p != nullptr) { \
-        c->free = *reinterpret_cast<char**>(p); \
-    } else { \
-        p = c->cursor; \
-        if (unlikely(static_cast<u64>(c->limit - p) < HS(N))) \
-            SLOW; \
-        c->cursor = p + HS(N); \
-    } \
-    J_to_step = step; \
+    char* const p = c->cursor; \
+    if (unlikely(p == c->limit)) \
+        SLOW; \
+    c->cursor = p + HS(N); \
     const u64 at = reinterpret_cast<u64>(p); \
-    u64 k = (at & 0xffff) - gc_page_header; \
-    __asm__("" : "+r"(k)); \
-    k = k * H(SH) >> 32; \
-    reinterpret_cast<u64*>((at & ~u64{0xffff}) + gc_page_alloc)[k >> 6] |= u64{1} << (k & 63); \
     reinterpret_cast<u64*>(p)[0] = HP(J_CLS)
 #if defined(__aarch64__)
 #define ZERO(at) *(at) = Pair{}

@@ -161,8 +161,11 @@ every heap class
 
 - Pages of one cell size, aligned to their size, start with bitmaps: allocated cells, cells the
   mark reached, and cells whose object keeps its `Object` part after a vtable pointer
-  (`make<T>` notes it). The sweep frees unreached cells into their class's free list, which
-  the inline allocation takes first. Large objects (over 2048 bytes) come from pages of a
+  (`make<T>` notes it). The sweep only writes the bitmaps: it touches no dead cell. Allocation is in a run of free cells next to
+  each other, 4 KiB at most: their bits are set and their bytes counted as the run is taken, so that the inline allocation is a
+  comparison and an addition, and a step comes due by a run too early at most. Runs of fewer than four cells go to a free list,
+  which the call out of line looks at. A page left with no object serves any class, and what the program will not fill before the
+  next mark goes back to the system, a few pages a slice. Large objects (over 2048 bytes) come from pages of a
   medium size class, or from runs of pages of their own.
 - An object has its type before its constructor runs (SPEC.md 5.2 A1): cells come zeroed,
   `make<T>` writes the type (`&T::gc_type`) into the cell and records the
@@ -950,6 +953,33 @@ never the same one. The one recorded in detail had as much CPU time as wall time
 thread, so it was not the scheduler's or the memory's doing as the program sees it. The machine is a virtual one: 40 runs of plain arithmetic cut in pieces of the
 same length had pieces up to 0.3 ms too long, but none of milliseconds.
 
+#### Generations
+
+`snakehead build --gc generational` (native builds; the program's own heap, where it has no threads) collects mostly what was made last, and copies what lives of it
+into pages of old objects, so that the next ones are made in empty pages again. The roots stay exact. It is for a program that keeps much and makes much that dies at
+once, a compiler or a checker: a checker took 0.7 times the default collector's time and memory. Small programs that keep little took 1.3 times its time.
+
+- **What a root refers to stays where it is**: a slot of the shadow stack is a copy that the program never reads back. So do large objects, those with a
+  finalizer, generators, closures and tracebacks. Everything else that is young and reached is copied, and the field it was reached through is changed
+  (`Tracer::edge`, as for the mini collector's compaction).
+- **A collection of the young** begins at the roots and at the old objects that were stored into since the last one. It is due every 8 MiB (`SNAKEHEAD_GC_NURSERY`, in
+  MiB; 0 turns generations off), and done at once: the program stands still for some milliseconds (the longest seen: 14 ms). For short pauses take the default collector.
+- **One of the whole heap** moves nothing and is in steps, of 0.1 ms. It comes once what lives is three times what it was after the last, or three
+  times 8 MiB where that was less (`SNAKEHEAD_GC_OLD_FROM`). What is made while its mark is under way is not marked, or it would be old before its time:
+  it comes from pages the sweep passes by, and is traced once it is built.
+- **The barrier** notes the holder of each store, one word in a buffer, whatever it is (`snakehead::gc::changed`); the collection looks at which of them are old.
+  It is paid by every store of a reference, so a program that stores much and keeps little is slower with it.
+- **Every function's C++ is checked** as it is made (`Moves` in `compiler/ocaml/src/lower/shadow.ml`): no local is read after a collection may have run that it was in no
+  slot over, and no collection runs while a reference read from an object stands beside a call in one expression. `tests/moves_test.py` runs the check over all of `tests/cases` and the
+  library it uses. The runtime's own C++ has no such check: what holds a reference over a safe point there has to keep it in a slot itself, or read it again.
+- **An object whose address C has** (what a cdata points to, a bytearray or an array that is lent) stays where it is. So does one that a table of the runtime
+  knows by its address; a new such table has to call `gc::keep_still()`.
+- `SNAKEHEAD_GC_REPORT=1` prints what it did at the program's end; `SNAKEHEAD_GC_VERIFY=1` holds each mark against one of the whole heap,
+  and ends the program where one missed an object. `tests/corpus_test.py --gc-generational` does so every 2 KiB or so.
+- A program with threads, a job's heap and the register VM have the incremental collector.
+
+Measurements, the ways it was compared with and what had to change: [design/moving_young.md](design/moving_young.md), [design/short-lived.md](design/short-lived.md).
+
 #### The cost of 0.2's collection
 
 Where bintrees' time went, and what was taken out of it. Another machine than the table above
@@ -996,10 +1026,10 @@ instructions are callgrind's at depth 14, which repeat from run to run.
   sweep is under way).
 - **Runs of free cells.** The sweep of a page of small cells only writes its bitmaps: no dead cell is touched. Allocation takes
   the free cells that stand next to each other as one run, whose bits it sets at once, and moves a cursor over it; runs of fewer than
-  4 cells go to the class's free list, as every cell did. `SNAKEHEAD_GC_NO_RUNS` builds it without. The measurements are in
+  4 cells go to the class's free list, as every cell did. The measurements are in
   the branch claude/05-gc-experiment (docs/design/gc-experiment.md there): are-we-fast-yet's Storage -7%, Havlak -1%, DeltaBlue the same; the
   checker compiled from Python (python_of_ocaml), whose heap is in the hundreds of MB, -3 to -14%, its sweeps a tenth.
-- **Small cells in steps of 8 bytes** (`cell_step`), not 16: an object of 24 bytes (a list's link of a value and the next) has a cell
+- **Small cells in steps of 8 bytes** (`alignment`; the least is `least_cell`, 16), not 16: an object of 24 bytes (a list's link of a value and the next) has a cell
   of 24, where it had one of 32. The checker compiled from Python: 427 to 372 MB and 385 to 336 MB, the time within the noise.
 - **The grey objects are asked of memory 8 ahead** (`Ahead`). In 0.2 a queue of 8 cost bintrees 28% and was
   rejected: the stack visits a tree in the order it was allocated. A heap of many kinds of object, most of them in no cache, is

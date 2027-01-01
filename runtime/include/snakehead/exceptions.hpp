@@ -33,6 +33,7 @@ struct TakenIn {
 // of the exception's chain as it passes a frame's test (tb_here).
 struct Traceback : Object {
     static const GcType gc_type;
+    static constexpr bool stays_in_place = true;   // (a local that refers to one has no slot: its exception keeps it)
     static const Descriptor descriptor;
     Traceback* next = nullptr;
     const Function* function = nullptr;

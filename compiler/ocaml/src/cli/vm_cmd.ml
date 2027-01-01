@@ -46,6 +46,7 @@ let default_gc ?runtime () =
 let with_gc ?runtime ?given ~gc (project : Semantic.Project.t) =
   match (match gc with Some _ -> gc | None -> project.gc) with
   | None | Some "default" -> project
+  | Some "generational" -> failwith "--gc generational is of a program compiled to C++: the VM has the collectors mini and incremental"
   | Some g ->
     (match (match given with Some _ -> given | None -> Sys.getenv_opt "SNAKEHEAD_SHVM"), gc with
      | Some p, Some _ -> failwith (Printf.sprintf "--gc %s: the VM is given, %s, and has the collector that it was built with (runtime/vm/build.py --gc %s builds one)" g p g)

@@ -1521,6 +1521,8 @@ def main() -> int:
                     "checked by a whole one (docs/design/freeze.md)")
     ap.add_argument("--gc-steps", action="store_true", help="with --gc-mini: its marks and sweeps by steps, each mark checked by a whole one "
                     "(docs/design/mini-steps.md)")
+    ap.add_argument("--gc-generational", action="store_true", help="build with the generational collector (--gc generational), which moves what lives of the young every "
+                    "2 KiB or so, each mark checked by a whole one (docs/memory.md, \"Generations\")")
     ap.add_argument("--gc-mini", type=int, nargs="?", const=MINI_ARENA, metavar="BYTES",
                     help="build with the mini collector (--gc mini) in an arena of BYTES (default "
                          f"{MINI_ARENA}), so that it collects often; clang and GCC")
@@ -1595,6 +1597,10 @@ def main() -> int:
         if any(cc.split("=")[0] not in ("clang", "gcc", "wasm") for cc in toolchains):
             ap.error("--poison-frames, --poison-freed, --store-entry, --stress and --sanitize take clang, GCC and Emscripten toolchains only (SNAKEHEAD_CLANG_FLAGS)")
         build_env = {**os.environ, "SNAKEHEAD_CLANG_FLAGS": " ".join([os.environ.get("SNAKEHEAD_CLANG_FLAGS", ""), *defines]).strip()}
+    if args.gc_generational:
+        base = build_env if build_env is not None else dict(os.environ)
+        build_env = {**base, "SNAKEHEAD_CLANG_FLAGS": (base.get("SNAKEHEAD_CLANG_FLAGS", "") + " -DSNAKEHEAD_GC_GENERATIONAL").strip()}
+        os.environ.update({"SNAKEHEAD_GC_NURSERY": "0.002", "SNAKEHEAD_GC_OLD_FROM": "0", "SNAKEHEAD_GC_VERIFY": "1"})
     if args.gc_mini is not None:
         if any(cc.split("=")[0] not in ("clang", "gcc") for cc in toolchains):
             ap.error("--gc-mini takes clang and GCC toolchains only (SNAKEHEAD_CLANG_FLAGS)")
@@ -1686,6 +1692,7 @@ def main() -> int:
                          + (f"-mini{args.gc_mini}" if args.gc_mini is not None else "")
                          + (f"-large{args.gc_mini_large}" if args.gc_mini is not None and args.gc_mini_large else "")
                          + ("-steps" if args.gc_steps else "")
+                         + ("-generational" if args.gc_generational else "")
                          + ("-freeze" if args.gc_freeze else "")
                          + ("-grow" if grows else "")
                          + ("-checks" if checks or args.debug_checks else "")
