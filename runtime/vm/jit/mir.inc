@@ -1527,6 +1527,7 @@ const void* mir_made(std::int64_t what, std::uint32_t n, const Image* im)
     static_assert(offsetof(gd::State, sweeping) == offsetof(gd::State, marking) + 1 && offsetof(gd::State, marking) % 8 == 0);
     static_assert(sizeof(List) == 40 && snakehead::detail::buffer_header == 16 && align8(sizeof(VObj)) == 16);
     gd::SizeClass* const classes = snakehead::gc::current_heap().state.classes;
+    const auto of_cell = [&](std::size_t bytes) { return &classes[snakehead::gc::small_class(bytes)]; };
 #endif
     static const std::uint64_t none[3] = {};   // (no cell is free: the VM makes it)
     switch (what) {
@@ -1561,7 +1562,7 @@ const void* mir_made(std::int64_t what, std::uint32_t n, const Image* im)
 #if SNAKEHEAD_MIR_MAKES
     {
         if (what == 4)
-            return &classes[n];
+            return of_cell((std::size_t{n} + 1) * 16);   // (unit.py counts cells in steps of 16)
         if (what == 11) {   // (the class of objects is made ready with the first)
             static_assert(offsetof(DynIter, count) == 16 && offsetof(DynIter, mode) == 52);
             if (sizeof(DynIter) != 64)   // (for a program that holds the VM it has one word more)
@@ -1569,12 +1570,12 @@ const void* mir_made(std::int64_t what, std::uint32_t n, const Image* im)
             for (const DynIterKind kind : {DI_SEQ, DI_RANGE})
                 if (const DynIterName c = dyniter_name(kind); dyniter_classes[c.at].gctype.trace == nullptr)
                     (void)new_dyniter_of(dyniter_classes[c.at], c.name, wp(nullptr), kind, 0);
-            return &classes[64 / 16 - 1];
+            return of_cell(64);
         }
         const VClass* const c = im->classrefs[n & 0xFFFFF].vc;
         const std::size_t fields = n >> 20;
         if (c != nullptr && !c->exception && c->field_offset == 16 && c->fields.size() == fields && !c->gctype.rescan && c->gctype.finalize == nullptr)
-            return &classes[(16 + 8 * fields - 1) / 16];
+            return of_cell((16 + 8 * fields + 15) / 16 * 16);
     }
 #endif
     return none;
