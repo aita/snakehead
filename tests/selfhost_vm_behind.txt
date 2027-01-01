@@ -258,12 +258,14 @@ heldkinds
 id_numbers
 infer_deepcopy_by_name
 infer_empty_holders
+init_late_fields
 io_dynamic
 io_dynamic_stored
 io_memoryview
 io_unnamed
 items_contains
 key_collects
+kinds
 lentlists
 lentlists_refusals
 log_dynamic
@@ -320,6 +322,7 @@ quick_stores_of_a_field
 redirect_output
 rep_traceback_module
 repos
+rtti
 runtime_calls_ordered
 samenames
 special_methods_generic
