@@ -83,8 +83,8 @@ void main()
 {
     SNK_DEF("main", 28, void);
 
-    std::uint64_t t_room = 0;
     std::uint64_t s_room = 0;
+    std::uint64_t t_room = 0;
     list<str> pieces = [] {
         static constexpr py::TextRow snk_rows_[] = {
             " ",

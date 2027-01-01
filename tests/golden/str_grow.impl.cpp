@@ -55,9 +55,9 @@ void aliases()
 {
     SNK_DEF("aliases", 28, void);
 
+    std::uint64_t s_room = 0;
     std::uint64_t a_room = 0;
     std::uint64_t k_room = 0;
-    std::uint64_t s_room = 0;
             SNK_ROOTS((py::stack<Box>) box_obj, (str) s, (str) t, (list<str>) held, (str) a,
                     (dict<str, Int>) d, (str) k, (Box*) box, (std::pair<str, Int>) pair);
     py::stack<Box> box_obj;  SNK_KEEP(box_obj);
@@ -217,8 +217,8 @@ void loops()
 {
     SNK_DEF("loops", 108, void);
 
-    std::uint64_t r_room = 0;
     std::uint64_t s_room = 0;
+    std::uint64_t r_room = 0;
     s_room = 0;
     str s = "ab";
             SNK_ROOTS(s, (py::shadow::ErasedWide) held, (str) c, (str) r, (str) original,
