@@ -2138,7 +2138,12 @@ and format_bytes env e : block * pe option =
         | _ -> ([], None))
      | _ -> ([], None))
 
-and dynamic_message env fmt vals : block * pe =
+and dynamic_message env fmt vals : block * pe = match fmt.exp_desc with
+  (* (a function's own format, [let p fmt = bprintf b fmt]: its callers give the text made of it and its arguments) *)
+  | Texp_ident (Path.Pident i, _, _) when (match find_var env i with Some { kind = Message; _ } -> true | _ -> false) ->
+    if vals <> [] then unsupported fmt.exp_loc "arguments beside a function's own format";
+    ([], atom (Option.get (find_var env i)).py)
+  | _ ->
   let pf, f = match format_bytes env fmt with
     | (p, Some f) -> (p, f)
     | (_, None) -> value env fmt in

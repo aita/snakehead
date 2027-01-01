@@ -427,3 +427,10 @@ let () =
   print_endline ("place.ref " ^ show_ints filled ^ " " ^ show_ints !inner ^ " " ^ show_ints !found);
   let count, last = noted { words = [ "x" ]; last = Some 1 } (fun n -> n.words <- "a" :: "b" :: n.words; n.last <- Some 3) in
   print_endline ("place.field " ^ show_ints [ count; last ])
+;
+  let b = Buffer.create 16 in
+  let p fmt = Printf.bprintf b fmt in
+  p "%s of %d%%, " "50%d" 3; p "100%%";
+  print_endline ("printf.own " ^ Buffer.contents b);
+  let missing f = match f "no/such/directory" with _ -> "there" | exception Sys_error m -> m in
+  print_endline ("sys.missing " ^ missing Sys.readdir ^ "; " ^ missing (fun d -> [| string_of_bool (Sys.is_directory d) |]))
