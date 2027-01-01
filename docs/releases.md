@@ -99,7 +99,7 @@ python tests/dist_test.py                   # tries each, put elsewhere, first w
 
 **Decided for 0.5** (2026-12-31):
 
-- The compiler in the files is the self-hosted one on every system, Windows too, compiled to C++, with the VM in the same executable (2027-01-01). There is none that is bytecode itself. A user's own program
+- The compiler in the files is the self-hosted one on every system, Windows too, compiled to C++, with the VM in the same executable (2027-01-01). There is none that is bytecode itself. The OCaml one is for development, and no release has it. A user's own program
   is still built to bytecode with the VM by `build --vm --standalone`.
 - The `.app` is given in a zip, not a disk image.
 - Nothing is signed with a certificate, for macOS or for Windows.
