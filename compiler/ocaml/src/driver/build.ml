@@ -1291,7 +1291,9 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
     | _ -> t.profile <> Toolchain.Dev && (match t.kind with Emscripten _ -> false | Clang _ | Gcc _ | Msvc _ -> true) in
   (* the whole build's: these, and what only the link and the generated C++ depend on *)
   let opts = object_opts @
-             [ "load_native " ^ (match project.load_native with None -> "-" | Some b -> string_of_bool b);
+             [ (* (a setting of --config is in no file that is looked at) *)
+               "config " ^ String.concat " " (List.map fst !Semantic.Project.config);
+               "load_native " ^ (match project.load_native with None -> "-" | Some b -> string_of_bool b);
                "host_threads " ^ string_of_bool !Semantic.Relations.host_threads;
                "host_keeps " ^ string_of_bool (Semantic.Project.host_keeps project);
                "host_enters " ^ string_of_bool (Semantic.Project.enters project);
