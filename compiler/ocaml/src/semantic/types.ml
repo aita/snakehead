@@ -12,6 +12,10 @@ let error = Syntax.Diag.error
 
 (* The bound or constraints of type parameter [n], when it has some. *)
 let bound_of n = List.assoc_opt n fctx.type_bounds
+(* Whether [n] is a type parameter of the source without a bound: one that the inference tries says nothing of what its values may do *)
+let written_param n =
+  bound_of n = None
+  && List.exists (fun (t : A.type_param) -> t.tname = n && not (Hashtbl.mem Type_args.inferred (!cur_mod, t.tloc))) fctx.type_params
 
 (* A value of a bounded type parameter where its bound is needed (a method of the bound, an
    operator of int): read as the bound. In C++ it is still the template parameter, of the
@@ -1608,7 +1612,7 @@ let to_any loc (e : expr) =
   | _, TTupleOf TAny when dynamic_now () -> Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ]
   (* a function or a generator in dynamic code: an object, as it is *)
   | _, (TFunc _ | TGen _ | TIter _) when dynamic_now () -> Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ]
-  | _, TVar n when dynamic_now () && bound_of n = None && unboxable e.ty <> None ->
+  | _, TVar n when dynamic_now () && written_param n && unboxable e.ty <> None ->
     Type_args.box loc n;
     Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ]
   | _, t -> (
@@ -1685,10 +1689,10 @@ let dyn_any (xs : expr list) = dynamic_now () && List.exists (fun (x : expr) -> 
 (* Set where a module checked as an ordinary one reads such an attribute: it is taken as dynamic code, none of its names an Any for that *)
 let param_asked = ref false
 let param_any (x : expr) = match x.ty with
-  | TVar n when Hashtbl.mem marked_mods !cur_mod && not (dynamic_now ()) && not !typed_only && bound_of n = None && not (Implicit.is_placeholder x.ty) ->
+  | TVar n when Hashtbl.mem marked_mods !cur_mod && not (dynamic_now ()) && not !typed_only && written_param n && not (Implicit.is_placeholder x.ty) ->
     param_asked := true;
     error x.loc "what a value of the type parameter %s has is known only when it runs" n
-  | TVar n when dynamic_now () && bound_of n = None && not (Implicit.is_placeholder x.ty) -> to_any x.loc x
+  | TVar n when dynamic_now () && written_param n && not (Implicit.is_placeholder x.ty) -> to_any x.loc x
   | _ -> x
 
 (* The union int | float, whose arithmetic dynamic code has: what a name holds that the program gives ints and floats

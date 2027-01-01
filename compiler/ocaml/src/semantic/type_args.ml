@@ -61,6 +61,9 @@ let printed : (string * A.loc * cls) list ref = ref []
 
 let print loc (c : cls) = printed := (!cur_mod, loc, c) :: !printed
 
+(* The type parameters that the inference gave a function (Infer.apply), by the function's place, which is no written one's *)
+let inferred : (string * A.loc, unit) Hashtbl.t = Hashtbl.create 8
+
 let reset () =
   boxed := []; unwrapped := []; given := [];
   classes := []; compared := false; in_repr := None; showing := []; printed := []

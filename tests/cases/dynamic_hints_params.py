@@ -6,16 +6,23 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
+
 class Key:
     def __init__(self, v: int) -> None:
         self.number = v
 
     def compare_to(self, other: "Key") -> int:
-        return -1 if self.number < other.number else (1 if self.number > other.number else 0)
+        return (
+            -1
+            if self.number < other.number
+            else (1 if self.number > other.number else 0)
+        )
+
 
 class Key2(Key):
     def compare_to(self, other: "Key") -> int:
         return -super().compare_to(other)
+
 
 class Name:
     def __init__(self, s: str) -> None:
@@ -26,12 +33,14 @@ class Name:
             return 0
         return -1 if self.text < other.text else 1
 
+
 class Node[K, V]:
     def __init__(self, key: K, value: V) -> None:
         self.key = key
         self.value = value
         self.left: Node[K, V] | None = None
         self.right: Node[K, V] | None = None
+
 
 class Tree[K, V]:
     def __init__(self) -> None:
@@ -73,6 +82,7 @@ class Tree[K, V]:
     def first(self):
         return self.root.key
 
+
 t: Tree[Key, str] = Tree()
 for i in (5, 3, 8, 1, 4, 9, 5):
     t.put(Key(i) if i != 4 else Key2(i), f"n{i}")
@@ -94,8 +104,10 @@ class P:
             raise ValueError("99")
         return self.x == other.x
 
+
 class Q:
     pass
+
 
 class Bag[T]:
     def __init__(self) -> None:
@@ -114,6 +126,7 @@ class Bag[T]:
         if not self.has(x):
             self.items.append(x)
 
+
 a: Bag[int] = Bag()
 b: Bag[float] = Bag()
 c: Bag[str] = Bag()
@@ -129,7 +142,9 @@ for i in range(6):
     d.add(P(i % 2))
     e.add(q if i % 2 else Q())
     f.add((i % 2, "a"))
-print(len(a.items), len(b.items), len(c.items), len(d.items), len(e.items), len(f.items))
+print(
+    len(a.items), len(b.items), len(c.items), len(d.items), len(e.items), len(f.items)
+)
 print(a.lacks(7), a.lacks(1), d.lacks(P(1)), e.lacks(q))
 try:
     d.add(P(99))
@@ -154,15 +169,19 @@ class Set[T]:
     def contains(self, x: T) -> bool:
         return self.has_some(lambda it: it == x)
 
+
 class IdSet(Set):
     def contains(self, x: Any) -> bool:
         return self.has_some(lambda it: it is x)
 
+
 class PP:
     def __init__(self, v: int) -> None:
         self.v = v
+
     def __eq__(self, o: object) -> bool:
         return isinstance(o, PP) and o.v == self.v
+
 
 same: Set[PP] = Set()
 very: IdSet[PP] = IdSet()

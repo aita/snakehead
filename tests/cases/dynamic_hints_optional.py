@@ -3,21 +3,27 @@
 # Hints in dynamic code that a `T | None` meets: given where a hint says T (None is found as the program runs), [None] * n where a list or
 # None is expected, a local that is a T first and None later.
 
+
 class P:
     def __init__(self, n: int):
         self.n = n
 
+
 def pick(i: int) -> P | None:
     return P(i) if i > 0 else None
+
 
 def show(p: P) -> int:
     return p.n
 
+
 def num(i: int) -> int | None:
     return i if i > 0 else None
 
+
 def inc(i: int) -> int:
     return i + 1
+
 
 print(show(pick(3)), inc(num(2)))
 try:
@@ -59,6 +65,7 @@ class Node:
     def succ(self) -> "Node | None":
         return self.left
 
+
 def go(z: Node, c: bool) -> int:
     if c:
         y = z
@@ -67,6 +74,7 @@ def go(z: Node, c: bool) -> int:
     if y is None:
         return -1
     return y.v
+
 
 n = Node(1)
 print(go(n, True), go(n, False))
@@ -82,6 +90,7 @@ class GNode[K]:
     def succ(self) -> "GNode[K] | None":
         return self.left
 
+
 class Walk[K]:
     def go(self, z: GNode[K], c: bool) -> K | None:
         if c:
@@ -91,6 +100,7 @@ class Walk[K]:
         if y is None:
             return None
         return y.v
+
 
 m = GNode(1)
 walk: Walk[int] = Walk()
@@ -106,6 +116,7 @@ class Link[K, V]:
         self.left: Link[K, V] | None = None
         self.parent: Link[K, V] | None = None
 
+
 class Tree[K, V]:
     def __init__(self) -> None:
         self.root: Link[K, V] | None = None
@@ -119,6 +130,7 @@ class Tree[K, V]:
         n.left.parent = n
         x = n.left
         return self.rotate(x.parent)
+
 
 t: Tree[int, str] = Tree()
 print(t.go(3, "a"))

@@ -4659,7 +4659,7 @@ and compare_checked fs loc ops xs =
               | c -> error loc "comparing values of %s, which may be %s, is not supported yet" n (ty_name c)) cs
         | Some TOrdered -> ()
         (* (dynamic code: as an item of a list[T] is, by what the parameter stands for in each instance) *)
-        | None when types_looked_for () && List.for_all (fun o -> o = A.Eq || o = A.NotEq) ops -> mark_compared (TVar n)
+        | None when types_looked_for () && written_param n && List.for_all (fun o -> o = A.Eq || o = A.NotEq) ops -> mark_compared (TVar n)
         | _ -> error loc "comparing values of the type parameter %s is not supported (give it constraints: def f[T: (int, str)])" n)
      | _ -> ());
     (* bools among ints and floats, or ordered (5 > 3 == True, True < 2, False < True): their ints,
@@ -12833,7 +12833,10 @@ and implicit_method_args fs loc (m : meth) args kws =
 
 and implicit_method_call fs loc (b : expr) (m : meth) args kws =
   let tys = implicit_method_args fs loc m args kws in
-  mk (Call (Method m, [ b ], [ 0 ])) (implicit_family_call fs loc m tys) loc
+  let r = implicit_family_call fs loc m tys in
+  (* (of a generic class: in its object's type arguments) *)
+  let r = match b.ty with TClass c when c.targs <> [] && has_type_var r -> member_ty c r | _ -> r in
+  mk (Call (Method m, [ b ], [ 0 ])) r loc
 
 (* What it gives for arguments of these types *)
 and implicit_family_call fs loc (m : meth) tys : ty =

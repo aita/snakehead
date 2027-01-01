@@ -485,6 +485,7 @@ let apply (r : result) (u : unit_in) : A.module_ =
             { fargs with defaults = left (List.filteri (fun i _ -> i >= skip) ps) a.defaults;
                          kw_defaults = List.map2 (fun p d -> if unused p then None else d) a.kwonlyargs a.kw_defaults } in
           let returns = match (f.returns, fm.ret) with None, Some t -> Some (written u s.sloc t) | r, _ -> r in
+          if fm.tparams <> [] then Hashtbl.replace Type_args.inferred (u.cname, s.sloc) ();
           let tps = List.map (fun (n, b) -> { A.tname = n; tbound = Option.map (ann_expr s.sloc) b; tloc = s.sloc }) fm.tparams in
           (* (dynamic code's that gives None on a path past its end: there it says so) *)
           let ends = match f.returns, fm.ret, List.rev f.body with
