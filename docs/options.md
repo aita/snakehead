@@ -102,6 +102,7 @@ or in the [comment at a file's top](#in-the-source), or given [for once](#for-on
 | `c-libs = "system"`, `"static"`, `"source"` | where the C libraries of standard modules come from; `"auto"`: the system's, else from source |
 | `cxx-modules = true` | C++20 modules, not headers and sources |
 | `hash-seed = 0` | [the seed of the hashes](#the-seed-of-the-hashes) |
+| `fma = true` | [`x * y + z` rounded once](#options-that-change-results) |
 | `interrupt-checks = false` | under a [host](hosts.md), for what is shipped: a running script cannot be interrupted |
 | `paths = [...]` | more directories to find your modules in (the variable `SNAKEHEADPATH` adds some too) |
 | `files = true` or `false` | whether the program has files, where it has a [host](hosts.md) |
@@ -248,6 +249,12 @@ These are keys of `[build]`, and words of the comment at a file's top.
   Faster, and no longer Python's `int`. The register VM does not have it.
 - `threads = "racy"` removes the locks from a program that uses `threading`. A data race can then corrupt
   memory.
+- `fma = true` lets the C++ compiler compute `x * y + z` of floats, written in one expression, with one rounding, by the processor's
+  instruction for it. Faster, and the last digits differ from CPython's, which rounds twice; they then depend on the
+  processor and the C++ compiler too. Arm64 has
+  the instruction; on x86-64 write `cpu = "x86-64-v3"` in a profile as well. It counts for your own modules with type hints, compiled by clang
+  or MSVC: not for the standard modules, dynamic code, WebAssembly or the register VM, which round as CPython does. `math.fma(x, y, z)` rounds
+  once everywhere.
 
 ## The seed of the hashes
 

@@ -370,16 +370,25 @@ let generate ?program ?(loadable = false) ?(project = Semantic.Project.empty) ?(
   let interface n = match owner n with
     | Some u -> cycle_text u
     | None -> Option.get (text_of (files_of n) (if modules then ".cppm" else ".hpp")) in
+  (* fma = true in [build]: the compiler may fuse in the text of the program's own modules, and in nothing of the runtime's or the
+     standard modules', some of which count on each rounding (math.fsum). On the same line, which the source map counts *)
+  let fused n text =
+    if not project.fma || Semantic.Stdmods.is_std_module n then text
+    else
+      let opens l = String.starts_with ~prefix:"namespace snk" l && String.ends_with ~suffix:" {" l in
+      let lines = String.split_on_char '\n' text in
+      if not (List.exists opens lines) then text
+      else String.concat "\n" (List.map (fun l -> if opens l then l ^ "  SNK_FMA_ON" else l) lines) ^ "SNK_FMA_OFF\n" in
   { program = p.name; modules;
-    cppms = (if not modules then []
+    cppms = List.map (fun (n, t) -> (n, fused n t)) (if not modules then []
              else List.map (fun n ->
                  if List.mem_assoc n cycles then (n, cycle_text n)
                  else match owner n with
                    | Some u -> (n, Cppgen.Cycle_unit.forwarding_module ~member:n ~unit:u ~file:(file_of n))
                    | None -> (n, interface n)) order);
-    impls = (if modules then List.map (fun n -> (n, Option.get (text_of (files_of n) ".impl.cpp"))) names else []);
+    impls = List.map (fun (n, t) -> (n, fused n t)) (if modules then List.map (fun n -> (n, Option.get (text_of (files_of n) ".impl.cpp"))) names else []);
     owners = List.concat_map (fun (u, ms) -> List.map (fun (m : Hir.module_) -> (m.mod_name, u)) ms) cycles;
-    headers = (if modules then []
+    headers = List.map (fun (n, h, c) -> (n, fused n h, Option.map (fused n) c)) (if modules then []
                else List.map (fun n ->
                    if List.mem_assoc n cycles then (n, cycle_text n, None)
                    else match owner n with
@@ -1243,6 +1252,9 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
   reset_file_digests ();
   if shipping && project.main = None && project.runner = None then
     failwith "interrupt-checks = false in [build] is of a program under a host (main or runner in [host] of snakehead.toml): a stand-alone program keeps its interrupt checks (SPEC.md 4.6)";
+  (match t.kind with
+   | Toolchain.Gcc _ when project.fma -> failwith "fma = true in [build]: GCC has no such switch for the program's own modules alone: compile with clang or MSVC"
+   | _ -> ());
   let project = if shipping then { project with defines = project.defines @ [ "SNAKEHEAD_NO_INTERRUPT_CHECKS" ] } else project in
   (* GCC builds the header form only: --cc gcc chooses it *)
   let modules = modules && Toolchain.modules_supported t in
