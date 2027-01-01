@@ -2303,7 +2303,7 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(by_name = false) ?(rec
             | _ -> None) before in
         List.map valued before @ head @ List.map store held @ blk ~held:(List.map fst params @ held) ~later:false rest
       end in
-      if not (clears && always = []) then whole ()
+      if not (clears && always = []) then (if n = 0 then start else whole ())
       else
         let is_stack_of name = Hashtbl.mem stacks name in
         let candidate name = Hashtbl.mem every name && not (is_stack_of name) && not (is_as name) in
