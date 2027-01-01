@@ -80,14 +80,14 @@ def main() -> int:
     p.add_argument("--timeout", type=float, default=120)
     p.add_argument("-j", "--jobs", type=int, default=os.cpu_count() or 1)
     p.add_argument("--prebuild", action="store_true", help="snakehead prebuild too, which compiles the standard library's C++ for some minutes")
-    p.add_argument("programs", nargs="*", help="names of tests/cases and tests/rejects (all)")
+    p.add_argument("programs", nargs="*", help="names of tests/cases, tests/rejects and docs/examples (all)")
     shard.add_option(p)
     o = p.parse_args()
     exe: Path = o.exe.resolve()
     if not exe.is_file():
         sys.exit(f"{exe}: build it with tools/self_host.py")
     ours = [sys.executable, str(exe)] if exe.suffix == ".py" else [str(exe)]
-    files = sorted([*(ROOT / "tests" / "cases").glob("*.py"), *(ROOT / "tests" / "rejects").glob("*.py")])
+    files = sorted([*(ROOT / "tests" / "cases").glob("*.py"), *(ROOT / "tests" / "rejects").glob("*.py"), *(ROOT / "docs" / "examples").glob("*.py")])
     files = [f for f in o.shard.of(files) if not o.programs or f.stem in o.programs]
     asked: list[tuple[list[str], str | None]] = [([*COMMANDS[c], str(f.relative_to(ROOT))], None) for f in files for c in o.commands]
     if not o.programs:
