@@ -54,17 +54,14 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::stack<K>) k_obj, (K*) print_arg12);
 
     py::stack<K> k_obj;  SNK_KEEP(k_obj);
-    constant_divisions::H = py::truediv(1, 3) < 0.5;
 
     // L29: print(f(), Y, _Z, W, A, B, C, D, F, G, H, I, K())
     double print_arg0 = constant_divisions::f(Y, Z_, W);
 
-    bool print_arg10 = constant_divisions::H;
-
     K* print_arg12 = py::init_rooted(k_obj.make(), Y, py::truediv(1, 8));
             SNK_KEEP(print_arg12); SNK_GC();
 
-    py::print(print_arg0, Y, Z_, W, A, B, C, D, F, G, print_arg10, I, py::text_of(print_arg12));
+    py::print(print_arg0, Y, Z_, W, A, B, C, D, F, G, H, I, py::text_of(print_arg12));
             SNK_DROP(print_arg12); SNK_CHECK_GC(29);
 
 }
@@ -84,12 +81,12 @@ void snk_h_init()
     }
 }
 
-// L15: H:
+// L29: print(f(), Y, _Z, W, A, B, C, D, F, G, H, I, K())
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    constant_divisions::snk_h_init();  SNK_CHECK(15);
+    constant_divisions::snk_h_init();  SNK_CHECK(29);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

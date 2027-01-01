@@ -96,6 +96,9 @@ What follows is the detail.
   and the C++ is the wrapped value as a literal (`Types.const_exact`), never a C++ expression
   that overflows. An int module constant (`X: Final = ...`, a `constexpr std::int64_t`) must
   fold.
+  A `Final` of constants computed another way is its value (`Semantic.Final_values`, before the checker; not with ints that wrap):
+  comparisons, `and`, `or`, `not`, `a if c else b`, `len()`, an index or a slice of strs and of tuples
+  (`WIDE: Final = len("name") > 3` is `constexpr bool WIDE = true`). What raises is computed at run time.
   **`(x << n) & mask`** (or `mask & (x << n)`) with a `mask` that folds to a constant that
   is not negative (`0xFFFFFFFF`, `M32`, `(1 << 32) - 1`), the shift itself not a constant, is
   one operation, `snakehead::lshift_masked`, with no overflow check: the mask's bits are among the

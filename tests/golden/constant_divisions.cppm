@@ -44,6 +44,7 @@ constexpr double C = 1.5 / 3.0;
 inline const double D = py::truediv(std::int64_t{9007199254740993}, 7);
 inline const double F = py::floordiv(1e3, 7.0);
 inline const double G = py::mod(5.5, 2.0);
+constexpr bool H = true;
 constexpr double I = 0.1 + 0.2;
 
 // L23: @dataclass
@@ -66,8 +67,6 @@ struct K : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline bool H{};
-
 // L19: def f(a: float = Y, b: float = _Z, c: float = W) -> float:
 SNK_SMALL double f(double a = Y, double b = Z_, double c = W);
 
@@ -78,7 +77,7 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L15: H:
+// L29: print(f(), Y, _Z, W, A, B, C, D, F, G, H, I, K())
 void snk_h_start();
 
 }  // namespace snk::constant_divisions
