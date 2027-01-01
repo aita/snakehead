@@ -855,4 +855,4 @@ methods, so that what goes through one is an `Any`.
   `__get__` gives; several overloads for objects.
 - **Speed:** the VM's JIT runs a getter by a call of the interpreter, and MIR's JIT leaves its code for it.
 - **Tests:** the whole corpus (clang, dev), the VM's, golden and the others passed at 585e8e396 but for two programs new there, mended in 7f5e24054. Of that commit
-  only those two programs and the marker's test of `descriptors.py` were run. No release build, GCC, Windows or macOS has run.
+  only those two programs and the whole of `tests/marker_test.py` were run. No release build, GCC, Windows or macOS has run.
