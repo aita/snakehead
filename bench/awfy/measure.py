@@ -20,7 +20,7 @@ program that does not build, fails or gives a wrong result has a word in the tab
 below it. --before measures a second checkout of Snakehead in the same turns.
 
 Snakehead runs in more ways, each an engine of its own: `typed`, the program with type hints (typed.py),
-where there is one; `no-bigint`, without hints and with --int=native, whose ints are 64 bits and wrap, so a
+where there is one; `no-bigint`, without hints and with int = "native", whose ints are 64 bits and wrap, so a
 program that computes with larger ones "needs big ints"; `VM with JIT` and `VM`, the register VM with and
 without its JIT. The slow ones run a program once where an iteration is longer than --seconds.
 """

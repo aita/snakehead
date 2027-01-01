@@ -76,7 +76,7 @@ def build(job: tuple[str, str]) -> list[str]:
     if engine.startswith("VM"):
         must([str(SNAKEHEAD), "build", "--vm", str(src), "-o", str(out / f"{name}.shbc")])
         return [str(OUT / "vm" / "shvm"), str(out / f"{name}.shbc")]
-    must([str(SNAKEHEAD), "build", str(src), "--cc", "clang", "--release", "--no-debug", "--build-dir", str(out)])
+    must([str(SNAKEHEAD), "build", str(src), "--cc", "clang", "--release", '--config=profile.release.debug="none"', "--build-dir", str(out)])
     return [str(next(out.glob(f"*-release/{name}.exe")))]
 
 

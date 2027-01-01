@@ -130,7 +130,7 @@ SNAKEHEAD_INLINE constexpr std::int64_t i128_hi(i128 v) { return static_cast<std
 // is the word. One form per value: a result in the small range is always the small word, so a
 // small Int never equals a big one (two Bigs compare by their digits). The fast paths below work on small words; every
 // other case goes to the library (bigint.hpp, bigint.cpp). With SNAKEHEAD_BIGINT 0 an Int is
-// SNAKEHEAD_INT_BITS bits that wrap (the build option --int; the specification, sections 3.3 and 8.1 item 20).
+// SNAKEHEAD_INT_BITS bits that wrap (int in [build]; the specification, sections 3.3 and 8.1 item 20).
 
 namespace bigint {
 using word = std::int64_t;

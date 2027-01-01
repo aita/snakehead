@@ -23,7 +23,7 @@ def rows(command: list[str]) -> dict[str, tuple[str, float]]:
 
 def compiled(a: argparse.Namespace) -> str:
     """The program's executable, built."""
-    out = subprocess.run([a.snakehead, "build", PROGRAM, "--build-dir", ROOT / "build" / "bench_re", "--dev" if a.dev else "--release"],
+    out = subprocess.run([a.snakehead, "build", PROGRAM, "--build-dir", ROOT / "build" / "bench_re", "--profile=dev" if a.dev else "--release"],
                          check=True, capture_output=True, text=True).stdout
     return out.splitlines()[-1]
 
