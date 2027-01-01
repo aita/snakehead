@@ -1012,11 +1012,8 @@ let runtime_pch ?runtime_time (t : Toolchain.t) ~runtime ~defines ~dir =
         [ "pch 2"; Toolchain.flags_key t; "runtime " ^ norm_path runtime;
           "contents " ^ runtime_digest ~newest runtime; "defines " ^ String.concat " " defines;
           "preamble " ^ Summary.digest preamble;
-          (match t.kind with
-           | Clang _ -> "commands " ^ commands_digest [ Toolchain.pch_steps t ~include_dir:(Filename.concat runtime "include") ~extra_includes:[]
-                                                          ~defines:("SNAKEHEAD_NO_MODULES" :: defines) "<source>" "<header>" ]
-           (* (MSVC's steps write a file) *)
-           | _ -> "snakehead " ^ digest_file Sys.executable_name) ]) in
+          "commands " ^ commands_digest [ Toolchain.pch_steps ~shown:true t ~include_dir:(Filename.concat runtime "include") ~extra_includes:[]
+                                            ~defines:("SNAKEHEAD_NO_MODULES" :: defines) "<source>" "<header>" ] ]) in
     let kf = pch ^ ".key" and headers = pch ^ ".headers" in
     let object_ = Toolchain.pch_object t pch in
     (* MSVC: which compile made it. The linker takes the debug information of a unit that used the header from the
