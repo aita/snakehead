@@ -355,10 +355,11 @@ let mentions x s =
 let members : (string, unit) Hashtbl.t = Hashtbl.create 16
 let of_this s =
   Hashtbl.length members > 0
-  && (let s = if String.ends_with ~suffix:"_lent" s then String.sub s 0 (String.length s - 5) else s in
-      Hashtbl.mem members s
+  && (let less n = if String.ends_with ~suffix:"lent" s then String.sub s 0 (String.length s - n) else s in
+      Hashtbl.mem members s || Hashtbl.mem members (less 5) || Hashtbl.mem members (less 4)
       || (match String.rindex_opt s ':' with
-          | Some i when i > 1 && s.[i - 1] = ':' -> Hashtbl.mem members (String.sub s (i + 1) (String.length s - i - 1))
+          | Some i when i > 1 && s.[i - 1] = ':' -> (let less n = String.sub s (i + 1) (max 0 (String.length s - i - 1 - n)) in
+                                                       Hashtbl.mem members (less 0) || (String.ends_with ~suffix:"lent" s && (Hashtbl.mem members (less 5) || Hashtbl.mem members (less 4))))
           | _ -> false))
 
 let rec uses x (e : C.expr) =
@@ -449,7 +450,9 @@ let relied : (string * int, unit) Hashtbl.t = Hashtbl.create 64
 let relies (l : lender) = Hashtbl.mem relied (l.callee, l.place)
 (* whether anything of the callee does: then its C++ name says so, so that whatever else names it does not compile *)
 let relying : (string, unit) Hashtbl.t = Hashtbl.create 64
-let lent_suffix key = if !lending && not !recording && Hashtbl.mem relying key then "_lent" else ""
+let lent_name key name =
+  if not (!lending && not !recording && Hashtbl.mem relying key) then name
+  else if String.ends_with ~suffix:"_" name then name ^ "lent" else name ^ "_lent"   (* (C++ reserves two underscores) *)
 
 (* What a function said of itself: the parameters it needs kept (by place), those it needs kept only if a callee relies on them, the
    callee's that would give it a slot of its own, and whether it has one anyway. *)

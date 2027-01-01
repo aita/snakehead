@@ -394,7 +394,7 @@ let lower_func (m : module_) src (f : func) : C.decl =
   let body = with_frame ~hidden ~room ~enter:(Semantic.Effects.counts_func f) ~poll:(Semantic.Effects.polls_at_entry_func f) m ~name ~line ~ret:(ret_cty f.fsig.ret) body in
   let body = trace_entry (m.mod_name ^ ":" ^ f.name) None f.fsig.params @ quick @ Twin.put body in
   C.DFunc { comment = header_comment src ~decorators:(claim_locs f.noalloc f.noraise) f.floc_ @ doc_comment f.fdoc; ret = ret_cty f.fsig.ret;
-            name = func_decl_cpp f ^ Borrowed.suffix (Func f);
+            name = Borrowed.named (Func f) (func_decl_cpp f);
             params = param_decls ~by_value:(assigned_params f.fsig.params f.body)
                 ~defaults:(template_prefix f = "" || not (Hashtbl.mem !prototyped f.name)) f.fsig.params;
             qual = ""; inits = [];
@@ -881,7 +881,7 @@ let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : me
     let rec all c = let c = generic_of c in
       List.map (fun (f : field) -> Semantic.Names.cpp f.fname) c.fields @ (match c.base with Some b -> all b | None -> []) in
     if static_member me then [] else List.filter (fun n -> not (Hashtbl.mem fx.shadow n)) (all c) in
-  let f = { C.comment = header_comment src ~decorators:(claim_locs me.mnoalloc me.mnoraise) me.mloc @ doc_comment me.mdoc; ret; name = method_cpp_name me ^ Borrowed.suffix (Method me);
+  let f = { C.comment = header_comment src ~decorators:(claim_locs me.mnoalloc me.mnoraise) me.mloc @ doc_comment me.mdoc; ret; name = Borrowed.named (Method me) (method_cpp_name me);
              params; qual = method_qual c me; inits = []; body;
              fields; fsrc = Some (def_id m me.mloc);
              prefix = meth_head me ^ small_prefix (Semantic.Small.meth_size me) ^ method_prefix c me } in
@@ -950,7 +950,7 @@ let lower_method ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) 
     let body = if me.msig.ret = TNone then call ^ ";" else "return " ^ call ^ ";" in
     let qual = if c.value then " const" else "" in
     let fwd = Printf.sprintf "%s%s %s(%s)%s { %s }" (template_head me.mast.type_params) (ret_cty me.msig.ret)
-        (method_cpp_name me ^ Borrowed.suffix (Method me)) (String.concat ", " params) qual body in
+        (Borrowed.named (Method me) (method_cpp_name me)) (String.concat ", " params) qual body in
     (C.MText (String.concat "
 " (List.map fst parts @ [ fwd ])),
      List.concat_map snd parts)
@@ -960,7 +960,7 @@ let lower_method ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) 
                  ^ (if me.mvirtual && c.chost = None && not (overrides_host c me) then "virtual " else "") in
     let params = param_decls ~by_value:(assigned_params me.msig.params me.mbody) me.msig.params in
     let qual = (if c.value then " const" else if overrides_host c me then " override" else "") in
-    let decl = C.MText (Printf.sprintf "%s%s %s(%s)%s;" prefix (ret_cty me.msig.ret) (method_cpp_name me ^ Borrowed.suffix (Method me))
+    let decl = C.MText (Printf.sprintf "%s%s %s(%s)%s;" prefix (ret_cty me.msig.ret) (Borrowed.named (Method me) (method_cpp_name me))
                           (String.concat ", " params) qual) in
     let defs = List.concat_map (fun (tys, (g : meth)) ->
         let rec take k l = if k <= 0 then [] else match l with [] -> [] | x :: tl -> x :: take (k - 1) tl in
@@ -970,7 +970,7 @@ let lower_method ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) 
         let inst = if ctys = [] then cls_cpp c
           else cls_name c ^ "<" ^ String.concat ", " (List.map cty ctys) ^ ">" in
         let _, ds = lower_method_one ~out_of_line:true m src c g in
-        let name = inst ^ "::" ^ method_cpp_name me ^ Borrowed.suffix (Method me) ^ (if mtys = [] then "" else "<" ^ String.concat ", " (List.map cty mtys) ^ ">") in
+        let name = inst ^ "::" ^ Borrowed.named (Method me) (method_cpp_name me) ^ (if mtys = [] then "" else "<" ^ String.concat ", " (List.map cty mtys) ^ ">") in
         let head = if ncls = 0 || mtys = [] then "template <> inline " else "template <> template <> inline " in
         (* (a generic class's is defined in the implementation unit of a module, without inline: Split) *)
         let proto = C.DText (Printf.sprintf "%s%s %s(%s)%s;" (if ncls > 0 && mtys = [] then "template <> " else head) (ret_cty g.msig.ret) name
@@ -982,7 +982,7 @@ let lower_method ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) 
             | None -> (me, [ proto ]) :: !mono_protos);
         List.filter_map (function
             | C.DFunc d -> Some (C.DFunc { d with
-                name = inst ^ "::" ^ method_cpp_name me ^ Borrowed.suffix (Method me)
+                name = inst ^ "::" ^ Borrowed.named (Method me) (method_cpp_name me)
                        ^ (if mtys = [] then "" else "<" ^ String.concat ", " (List.map cty mtys) ^ ">");
                 (* a combination that keeps type parameters of the method's own is [tagged] or
                    [overloads] above *)
@@ -1946,7 +1946,7 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
                                   (String.concat ", " (param_decls ~by_value:(assigned_params f.fsig.params f.body) ~defaults:false f.fsig.params))))) in
                    (* the explicit specialisations of a constrained one too (lower_mono): C++ takes none
                       after the call that would instantiate it *)
-                   proto (template_prefix g) g (func_decl_cpp g ^ Borrowed.suffix (Func g))
+                   proto (template_prefix g) g (Borrowed.named (Func g) (func_decl_cpp g))
                    :: List.filter_map (fun (tys, (i : func)) ->
                        if i.fast.type_params <> [] then None
                        else Some (proto "template <> inline " i (func_decl_cpp g ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">"))) g.mono) in

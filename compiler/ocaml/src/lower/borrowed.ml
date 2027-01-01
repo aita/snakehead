@@ -15,7 +15,7 @@ let key_of = function
   | Ctor _ | Builtin _ -> None
 
 let is_closed callee = !Shadow.lending && (match key_of callee with Some k -> Hashtbl.mem closed k | None -> false)
-let suffix callee = if !Shadow.lending then match key_of callee with Some k -> Shadow.lent_suffix k | None -> "" else ""
+let named callee name = if !Shadow.lending then match key_of callee with Some k -> Shadow.lent_name k name | None -> name else name
 
 (* [tabled]: dynamic code finds the class's methods in a table (Dyn_tables), its subclasses' among them *)
 let start ~whole ~(tabled : cls -> bool) ~(func_variants : func -> func list) ~(meth_variants : meth -> meth list) (p : program) =
