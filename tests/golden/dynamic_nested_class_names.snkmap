@@ -740,28 +740,28 @@ f 75 82 47 <lambda>
 f 85 92 48 <lambda>
 95 41 def main():
 112 42 for x in [Outer.Item(1), Sub(1), Outer.Color.RED, Outer.Num.ONE, Outer.Error("q"), Outer.Item.Deep(1).v]:
-132 43 print(x, [x], f"{x!r}", type(x), type(x).__name__, type(x).__qualname__)
-148 44 print(type(Outer.Item.Deep(1)).__qualname__)
-152 45 color = [Outer.Color][0]
-154 46 attempt(lambda: Outer.Color(5))
-155 47 attempt(lambda: color("a"))
-156 48 attempt(lambda: Outer.Num(5))
-157 49 try:
-159 50 raise Outer.Error("last")
-l 158 160
-162 52 print(type(e).__name__, type(e).__qualname__, e)
-l 161 166
-f 96 167 41 main
-170 6 from enum import Enum, IntEnum
-174 0 
-194 17 self.v = v
-199 19 class Color(Enum):
-203 20 RED = 1
-217 22 class Num(IntEnum):
-221 23 ONE = 1
+134 43 print(x, [x], f"{x!r}", type(x), type(x).__name__, type(x).__qualname__)
+150 44 print(type(Outer.Item.Deep(1)).__qualname__)
+154 45 color = [Outer.Color][0]
+156 46 attempt(lambda: Outer.Color(5))
+157 47 attempt(lambda: color("a"))
+158 48 attempt(lambda: Outer.Num(5))
+159 49 try:
+161 50 raise Outer.Error("last")
+l 160 162
+164 52 print(type(e).__name__, type(e).__qualname__, e)
+l 163 168
+f 96 169 41 main
+172 6 from enum import Enum, IntEnum
+176 0 
+190 17 self.v = v
+195 19 class Color(Enum):
+199 20 RED = 1
+215 22 class Num(IntEnum):
+219 23 ONE = 1
 231 26 pass
 240 55 main()
-f 171 241 1 <module>
+f 173 241 1 <module>
 245 6 from enum import Enum, IntEnum
 g 366
 367 6 from enum import Enum, IntEnum

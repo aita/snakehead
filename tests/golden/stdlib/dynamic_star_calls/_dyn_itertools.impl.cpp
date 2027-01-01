@@ -56,7 +56,7 @@ SNK_SMALL void starmap::init_(Any function, Any iterable)
 // L365: def __iter__(self):
 SNK_SMALL Any starmap::snk_u_ZuZuiter_Zu()
 {
-    return this->_snk_items.is_none() ? py::box(this) : this->_snk_items;
+    return py::box(this);
 }
 
 // L368: def __next__(self):

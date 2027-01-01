@@ -1528,102 +1528,102 @@ f 313 320 10 noise
 346 41 total += c.value
 350 42 c = Colour["BLUE"]
 355 43 print(total, c, c.name, c.value + 1, c.twice(), Colour(1) is Colour.RED, {Colour.RED: 5}[Colour.RED])
-410 44 print([m.value for m in Mixed], Pair.A.value, Pair.A.x + Pair.A.y)
-f 324 438 38 colours
-441 66 def less(a, b):
-446 67 try:
-448 68 return a < b
-l 447 450
-452 70 return str(e)
-l 451 454
-455 67 try:
-f 442 456 66 less
-458 75 heapq.heapify(jobs)
-f 459 466 75 <lambda>
-468 76 heapq.heappush(jobs, Job(0))
-f 469 476 76 <lambda>
-478 77 first = heapq.heappop(jobs)
-f 479 486 77 <lambda>
-488 78 print(first.n, [j.n for j in sorted(jobs)], max(jobs).n, min(Job(5), Job(4)).n, Job(1) == Job(1))
-f 489 496 78 <lambda>
-f 499 506 78 <lambda>
-f 509 516 78 <lambda>
-519 73 def ordered():
-523 74 jobs = [Job(3), Job(1), Job(2)]
-528 75 heapq.heapify(jobs)
-530 76 heapq.heappush(jobs, Job(0))
-533 77 first = heapq.heappop(jobs)
-536 78 print(first.n, [j.n for j in sorted(jobs)], max(jobs).n, min(Job(5), Job(4)).n, Job(1) == Job(1))
-555 79 print(less(Maybe(1), Maybe(2)), less(Maybe(1), None))
-f 520 563 73 ordered
-566 93 def apply(g, x):
-571 94 return g(x)
-f 567 573 93 apply
-575 103 add = lambda n: n + 1
-580 106 f = lambda: sum(v for e in [a, b] for v in e)
-f 581 595 106 <lambda>
-597 107 return total + apply(add, 3) + apply(lambda n: n * 2, 4) + f() + v
-603 97 def loops(a, b):
-607 98 total = 0
-608 99 for i, (x, y) in enumerate(zip(a, b)):
-636 100 total += i * x * y
-639 101 for x in Countdown(4):
-643 102 total += x
-646 103 add = lambda n: n + 1
-647 104 a[1:2] = [7, 8]
-649 105 v = 10
-650 106 f = lambda: sum(v for e in [a, b] for v in e)
-652 107 return total + apply(add, 3) + apply(lambda n: n * 2, 4) + f() + v
-f 604 658 97 loops
-661 120 def hashes():
-665 121 for h in [Base(), NoHash()]:
-668 122 try:
-670 123 print(hash(h))
-l 669 672
-674 125 print(e)
-l 673 676
-f 662 679 120 hashes
-681 130 kept = [sorted(xs), 1.5, lambda n: n - 1]
-f 682 688 130 <lambda>
-f 691 697 130 <lambda>
-701 128 def given(xs):
-710 130 kept = [sorted(xs), 1.5, lambda n: n - 1]
-g 718
-719 130 kept = [sorted(xs), 1.5, lambda n: n - 1]
-721 131 kept[0].append(9)
-723 132 print(kept[0], kept[2](5))
-727 133 d = {(1, 2): [(3, "x")]}
-731 134 print(d, d == {(1, 2): [(3, "x")]}, d.get((1, 2)))
-f 702 737 128 given
-740 0 
-756 5 import heapq
-757 6 import random
-758 0 
-784 17 class Colour(Enum):
-790 18 RED = 1
-801 19 BLUE = 2
-815 25 class Mixed(Enum):
-821 26 ONE = 1
-831 27 TWO = "two"
-847 30 class Pair(Enum):
-853 31 A = (1, 2)
-869 137 random.seed(1)
-870 138 colours()
-871 139 ordered()
-873 140 print(loops([1, 2, 3], [4, 5, 6]))
-876 141 hashes()
-877 142 given([3, 1, 2])
-879 143 print(random.choice([5]), random.choice(range(7, 8)), noise())
-f 741 893 1 <module>
-897 0 
-g 1040
-g 1096
-g 1133
-g 1137
-g 1140
-g 1161
-g 1165
-g 1185
-g 1189
-g 1204
-g 1217
+408 44 print([m.value for m in Mixed], Pair.A.value, Pair.A.x + Pair.A.y)
+f 324 435 38 colours
+438 66 def less(a, b):
+443 67 try:
+445 68 return a < b
+l 444 447
+449 70 return str(e)
+l 448 451
+452 67 try:
+f 439 453 66 less
+455 75 heapq.heapify(jobs)
+f 456 463 75 <lambda>
+465 76 heapq.heappush(jobs, Job(0))
+f 466 473 76 <lambda>
+475 77 first = heapq.heappop(jobs)
+f 476 483 77 <lambda>
+485 78 print(first.n, [j.n for j in sorted(jobs)], max(jobs).n, min(Job(5), Job(4)).n, Job(1) == Job(1))
+f 486 493 78 <lambda>
+f 496 503 78 <lambda>
+f 506 513 78 <lambda>
+516 73 def ordered():
+520 74 jobs = [Job(3), Job(1), Job(2)]
+525 75 heapq.heapify(jobs)
+527 76 heapq.heappush(jobs, Job(0))
+530 77 first = heapq.heappop(jobs)
+533 78 print(first.n, [j.n for j in sorted(jobs)], max(jobs).n, min(Job(5), Job(4)).n, Job(1) == Job(1))
+552 79 print(less(Maybe(1), Maybe(2)), less(Maybe(1), None))
+f 517 560 73 ordered
+563 93 def apply(g, x):
+568 94 return g(x)
+f 564 570 93 apply
+572 103 add = lambda n: n + 1
+577 106 f = lambda: sum(v for e in [a, b] for v in e)
+f 578 592 106 <lambda>
+594 107 return total + apply(add, 3) + apply(lambda n: n * 2, 4) + f() + v
+600 97 def loops(a, b):
+604 98 total = 0
+605 99 for i, (x, y) in enumerate(zip(a, b)):
+633 100 total += i * x * y
+636 101 for x in Countdown(4):
+640 102 total += x
+643 103 add = lambda n: n + 1
+644 104 a[1:2] = [7, 8]
+646 105 v = 10
+647 106 f = lambda: sum(v for e in [a, b] for v in e)
+649 107 return total + apply(add, 3) + apply(lambda n: n * 2, 4) + f() + v
+f 601 655 97 loops
+658 120 def hashes():
+662 121 for h in [Base(), NoHash()]:
+665 122 try:
+667 123 print(hash(h))
+l 666 669
+671 125 print(e)
+l 670 673
+f 659 676 120 hashes
+678 130 kept = [sorted(xs), 1.5, lambda n: n - 1]
+f 679 685 130 <lambda>
+f 688 694 130 <lambda>
+698 128 def given(xs):
+707 130 kept = [sorted(xs), 1.5, lambda n: n - 1]
+g 715
+716 130 kept = [sorted(xs), 1.5, lambda n: n - 1]
+718 131 kept[0].append(9)
+720 132 print(kept[0], kept[2](5))
+724 133 d = {(1, 2): [(3, "x")]}
+728 134 print(d, d == {(1, 2): [(3, "x")]}, d.get((1, 2)))
+f 699 734 128 given
+737 0 
+755 5 import heapq
+756 6 import random
+757 0 
+775 17 class Colour(Enum):
+781 18 RED = 1
+793 19 BLUE = 2
+808 25 class Mixed(Enum):
+814 26 ONE = 1
+826 27 TWO = "two"
+844 30 class Pair(Enum):
+850 31 A = (1, 2)
+866 137 random.seed(1)
+867 138 colours()
+868 139 ordered()
+870 140 print(loops([1, 2, 3], [4, 5, 6]))
+873 141 hashes()
+874 142 given([3, 1, 2])
+876 143 print(random.choice([5]), random.choice(range(7, 8)), noise())
+f 738 890 1 <module>
+894 0 
+g 1037
+g 1093
+g 1128
+g 1132
+g 1135
+g 1156
+g 1160
+g 1180
+g 1184
+g 1199
+g 1212

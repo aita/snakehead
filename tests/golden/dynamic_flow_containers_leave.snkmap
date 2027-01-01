@@ -105,7 +105,7 @@ file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
 44 362 self._snk_function = function
 46 363 self._snk_it = iter(iterable) if self._snk_items is None else None
 57 365 def __iter__(self):
-59 366 return self if self._snk_items is None else self._snk_items   # (the runtime's own, which goes on where this does)
+59 366 return self
 63 368 def __next__(self):
 68 369 if self._snk_items is not None:
 72 370 return next(self._snk_items)

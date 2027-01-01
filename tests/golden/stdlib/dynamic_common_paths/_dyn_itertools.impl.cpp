@@ -94,7 +94,7 @@ Any snk_h_type_chain::from_iterable(Any iterable)
 // L96: def __iter__(self):
 Any snk_h_type_chain::snk_u_ZuZuiter_Zu()
 {
-    return this->_snk_items.is_none() ? py::box(this) : this->_snk_items;
+    return py::box(this);
 }
 
 // L99: def __next__(self):

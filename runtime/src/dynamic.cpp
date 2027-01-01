@@ -10133,7 +10133,7 @@ snakehead::os::mutex lent_guard;
 // a text that stays
 const std::string* lent_text(std::string_view text)
 {
-    static std::deque<std::string> texts;   // (each stays where it is)
+    static auto& texts = *new std::deque<std::string>;   // (each stays where it is, after the program's end too: lists' headers and other threads have them)
     for (const std::string& t : texts)
         if (t == text)
             return &t;
@@ -10173,7 +10173,7 @@ void refuse_lent(const LentType* t)
 const CopyType* copy_type_of(const Object* list, const std::string& text)
 {
     static snakehead::os::mutex guard;
-    static std::deque<CopyType> types;   // (each stays where it is)
+    static auto& types = *new std::deque<CopyType>;   // (each stays where it is, as lent_text's)
     const std::lock_guard<snakehead::os::mutex> hold(guard);
     const GcType* const plain = list->type;
     for (const CopyType& t : types)
@@ -10186,7 +10186,7 @@ const CopyType* copy_type_of(const Object* list, const std::string& text)
 // the types of the lists that are kept, by their text: a program has a few
 const LentType* kept_type(const GcType& plain, std::string_view text)
 {
-    static std::vector<const LentType*> types;
+    static auto& types = *new std::vector<const LentType*>;   // (never destroyed, as lent_text's)
     {
         const std::lock_guard<snakehead::os::mutex> hold(lent_guard);
         for (const LentType* t : types)

@@ -8633,10 +8633,10 @@ f 1139 1148 346 <lambda>
 1162 353 conn, _ = listener.accept()
 1167 354 conn.recv(5)
 1168 355 conn.sendall(b"HTTP/1.1 400 Bad Request\r\n\r\n")
-1171 356 conn.shutdown(socket.SHUT_WR)
-1173 357 try:
+1171 356 try:
+1172 357 conn.shutdown(socket.SHUT_WR)
 1176 358 while conn.recv(1000):
-l 1174 1183
+l 1172 1183
 l 1184 1184
 1185 362 conn.close()
 f 1151 1186 352 rude
