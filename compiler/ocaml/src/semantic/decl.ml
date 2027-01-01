@@ -2632,8 +2632,10 @@ let maker_prefix = Names.hidden "new_"
 let trampoline_of_name n = String.starts_with ~prefix:trampoline_prefix n || String.starts_with ~prefix:maker_prefix n
 
 (* Whether [m] is a bridge (Hir.bridges), read from its checked body, which a program read from HIR
-   JSON has too: a call of the method behind it *)
+   JSON has too: a call of the method behind it; or from the list of them, where the body is no such call any more
+   (a release build's inlining puts the method behind it there) *)
 let is_bridge (m : meth) =
+  List.mem_assq m !bridges ||
   let behind (x : expr) = match x.e with
     | Call (Method w, { e = Self; _ } :: _, _) when String.starts_with ~prefix:trampoline_prefix w.mname ->
       (* (through the trampoline of defaults the overrides disagree on) *)
