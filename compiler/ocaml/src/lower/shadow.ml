@@ -702,6 +702,22 @@ let safe_point_big x = C.s (C.ExprS (C.Call (C.Id safe_point_big_fn, [ x ])))
    variable, a closure's cell: whatever the body calls may store another there). *)
 let hoisted = ref 0
 
+(* The parameters and locals of the function whose frame is made, by C++ name. A plain name that is none of them is a field of the
+   object (C++ finds `data` in this) or what a lambda has of the function around it: whatever the body calls may store another there. *)
+let own_locals : (string, unit) Hashtbl.t = Hashtbl.create 32
+let note_locals (params : (string * string) list) body =
+  Hashtbl.reset own_locals;
+  let add n = Hashtbl.replace own_locals n () in
+  List.iter (fun (p, _) -> add p) params;
+  let rec stmt (x : C.stmt) =
+    (match x.st with
+     | C.Decl (_, n, _) | C.ForEach (_, n, _, _) -> add n
+     | C.For (h, _) when h.ftype <> None -> add h.fvar
+     | C.WithGuard (_, _, v, _, _, _) -> Option.iter add v
+     | _ -> ());
+    List.iter stmt (sub_stmts x) in
+  List.iter stmt body
+
 let fresh_held () = incr hoisted; Printf.sprintf "%s%d" held_prefix !hoisted
 
 let hoist (x : C.stmt) : C.stmt list =
@@ -730,7 +746,7 @@ let hoist (x : C.stmt) : C.stmt list =
     (before || List.exists stmt_calls body || List.exists stmt_collects body)
     && (match e with
         | C.Id "this" -> false
-        | C.Id n when plain n -> List.exists (stmt_writes n) body
+        | C.Id n when plain n -> not (Hashtbl.mem own_locals n || is_held n) || List.exists (stmt_writes n) body
         | _ -> true) in
   let bind e k =
     let v = fresh_held () in
@@ -1099,6 +1115,7 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
        of stdlib/ that counts nothing may be called inside an expression, beside such a
        temporary; it has no safe point of its own, and what it calls of the program's code is a
        call that may raise, hoisted in its body as in any other. *)
+    note_locals params body;
     let body = if allocates && enter then with_safe_points body else if List.exists stmt_collects body then hoist_all body else body in
     if m = Live && not (List.exists stmt_collects body) then no_step body  (* no collection runs under it *)
     else

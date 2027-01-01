@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Reads a program's HIR from its JSON (docs/design/hir-json.md, version 18): what the passes ported
+"""Reads a program's HIR from its JSON (docs/design/hir-json.md, version 19): what the passes ported
 need of it. The raise sets and fail flags in the document are kept apart (Found), to compare with."""
 
 from __future__ import annotations
@@ -868,8 +868,8 @@ class Reader:
 
     def program(self) -> Program:
         doc = self.doc
-        if doc.text("format") != "snakehead-hir" or doc.integer("version") != 18:
-            raise ValueError("not a version 18 snakehead-hir document")
+        if doc.text("format") != "snakehead-hir" or doc.integer("version") != 19:
+            raise ValueError("not a version 19 snakehead-hir document")
         for c, o in zip(self.classes, doc.items("classes")):
             self.fill_class(c, as_obj(o))
         for v, o in zip(self.variables, doc.items("variables")):
