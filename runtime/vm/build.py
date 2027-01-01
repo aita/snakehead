@@ -69,6 +69,10 @@ def alone(out: pathlib.Path) -> object:
     return held
 
 
+# Where Homebrew puts LLVM's own clang: Xcode's has refused the stencils (`failed to perform tail call elimination`), LLVM's 16 to 20 take them
+HOMEBREW = [f"/opt/homebrew/opt/llvm{v}/bin/clang++" for v in ("", "@20", "@19", "@18", "@17", "@16")]
+
+
 def jit_stencils(a: argparse.Namespace, vm_options: dict[str, str], out: pathlib.Path) -> tuple[pathlib.Path | None, str]:
     """The header of the JIT's stencils, made in DIR, or None and why shvm is built without the JIT. Where
     only a clang is wanting (or one that can compile them), that is said, once for DIR."""
@@ -82,7 +86,7 @@ def jit_stencils(a: argparse.Namespace, vm_options: dict[str, str], out: pathlib
         return None, "the JIT is for the desktop profile, with the image in RAM and computed goto"
     said = out / "shvm.nojit"
     why = "no clang to compile its stencils with"
-    for cxx in [a.jit_cxx] if a.jit_cxx else [a.cxx, "clang++"]:
+    for cxx in [a.jit_cxx] if a.jit_cxx else [a.cxx, "clang++", *(HOMEBREW if sys.platform == "darwin" else [])]:
         try:
             version = subprocess.run([cxx, "--version"], capture_output=True, text=True).stdout
         except OSError:
@@ -144,7 +148,7 @@ def main() -> int:
     ap.add_argument("--jit", action=argparse.BooleanOptionalAction, default={"1": True, "0": False}.get(os.environ.get("SNAKEHEAD_SHVM_JIT", "")),
                     help="the JIT (docs/design/jit.md; x86-64 Linux, arm64 Linux and macOS, the desktop profile), which is built in where it can be unless "
                     "--no-jit is given; --jit: an error where it cannot; SNAKEHEAD_VM_JIT=off turns it off in a run")
-    ap.add_argument("--jit-cxx", metavar="CLANG", help="the clang that compiles the JIT's stencils (--cxx, or the clang++ on the PATH)")
+    ap.add_argument("--jit-cxx", metavar="CLANG", help="the clang that compiles the JIT's stencils (--cxx, or the clang++ on the PATH; on macOS then Homebrew's llvm)")
     ap.add_argument("--loading", action="store_true", help="for a program that loads modules (importlib.import_module; docs/design/loading.md): "
                     "the import and the check of what it loads")
     ap.add_argument("--host-glue", help="a program's host glue (snakehead vm writes IMAGE.host.cpp)")
