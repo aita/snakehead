@@ -19,7 +19,7 @@ the driver, and about ten small places in the runtime. **No Snakehead program ha
 **The library first.** The whole app is that library in a project we write, plus a screen, and Snakehead has no toolkit for one. A library is useful
 without it: rules, parsers, simulations, a game's scripts. Kotlin and Swift do what the system is best reached with.
 
-- **The interface is C**, written by the compiler for what the project file names (`--c-library`, `build(c_library=True, export=["app.score"])`): a function for each, a start
+- **The interface is C**, written by the compiler for what the project file names (`--lib=c`; in the project file `[lib] type = ["c"]`, **[Proposed]**, with the names to export, as `app.score`): a function for each, a start
   function that runs the modules' tops, and a status with the exception's type and text in place of an exception. Numbers, `bool`,
   `str` and `bytes` (pointer and size) first; objects as handles later. Swift reads the header as it is. For Kotlin the compiler writes the JNI functions and a class from the same list. What exists
   to build on is C++ and by name, `register=` ([hosts.md](../hosts.md)).
@@ -115,7 +115,7 @@ With files and threads *est.* 0.6 to 1 MB; with the VM about 3 MB more. hello ta
 |---|---|---|---|---|
 | 1 | **arm64 Linux in the CI**, nightly | 50 | 0.5, or any time | arm64 Linux supported; the ground for the JIT |
 | 2 | **The runtime's places**: zeroed pages on Darwin, the random source, `copy_file_range`, workers' stacks, `.snkmap`'s path; macOS in the weekly CI | 200 | 0.5 | macOS supported |
-| 3 | **A target in the driver**; `--c-library`: exports, C header, status, sinks, directories, `-fPIC` | 1,200 | 0.5 or 0.6 | a C library from Python on every desktop too |
+| 3 | **A target in the driver**; `--lib=c`: exports, C header, status, sinks, directories, `-fPIC` | 1,200 | 0.5 or 0.6 | a C library from Python on every desktop too |
 | 4 | **Android**: the NDK, JNI and the Kotlin class, the AAR, a test app in the emulator | 700 | 0.7 | the first phone |
 | 5 | **iOS**: Xcode's clang, the XCFramework, a Swift test | 500 | 0.7 | the second |
 | 6 | Memory warnings, `symbolize` for both, sizes in the CI | 300 | 0.7 | what a shipped app needs |
