@@ -53,14 +53,13 @@ class Front:
     notices: tuple[str, ...]               # in tools/release: of what is linked into it
     notices_windows: tuple[str, ...] = ()  # and there also
     has_vm: bool = False                   # it runs programs by itself: shvm is then for the bundles alone, in lib/ and not in bin/
-    library_checked: bool = False          # it can keep what it made of the standard modules (snakehead library-units)
 
 
 FRONTS = {
     # translated from the OCaml and compiled by Snakehead to C++ (docs/design/self-hosting-front.md)
     "self-host": Front((("python", "tools/self_host.py"),), f"build/self-host/snakehead{EXE}", ("NOTICES-SELF-HOST.txt",), has_vm=True),
     "ocaml": Front((("dune", "build", "compiler/ocaml/src/cli/main.exe"),), "_build/default/compiler/ocaml/src/cli/main.exe",
-                   ("NOTICES-OCAML.txt",), ("NOTICES-OCAML-WINDOWS.txt",), library_checked=True),
+                   ("NOTICES-OCAML.txt",), ("NOTICES-OCAML-WINDOWS.txt",)),
 }
 RELEASED = ("self-host",)   # those that a release has: its files are of each
 
@@ -150,13 +149,13 @@ def standard_image(compiler: Path, out: Path) -> bytes:
     return data
 
 
-def library(front: Front, compiler: Path, out: Path) -> Files:
+def library(compiler: Path, out: Path) -> Files:
     """What the compiler made of the standard modules (library-checked) and their C++ for development builds (library-cpp), which each user's first
     checks and builds would make: some minutes on one processor."""
     print("dist.py: compiling the standard library", file=sys.stderr, flush=True)
     files: Files = {}
     with tempfile.TemporaryDirectory(dir=out) as tmp:
-        for name, command in ((("library-checked", "library-units"),) if front.library_checked else ()) + (("library-cpp", "prebuild"),):
+        for name, command in (("library-checked", "library-units"), ("library-cpp", "prebuild")):
             place = Path(tmp, name)
             out_of(str(compiler.resolve()), command, "-o", str(place))
             files |= {f"lib/{p.relative_to(tmp).as_posix()}": (p.read_bytes(), False) for p in sorted(place.rglob("*")) if p.is_file() and p.name != "used"}
@@ -443,7 +442,7 @@ def main() -> int:
     for front in fronts:
         name = "snakehead" if front in RELEASED else f"snakehead-{front}"   # (another is made by hand, beside a release's)
         full = f"{name}-{version}-{target}"
-        tree = tree_of(FRONTS[front], compilers[front], shvm, image, library(FRONTS[front], compilers[front], out), target,
+        tree = tree_of(FRONTS[front], compilers[front], shvm, image, library(compilers[front], out), target,
                        {"version": version, "system": target, "commit": commit, "front": front})
         if os_name == "macos":
             tree = signed(tree, [p for p, (_, runs) in tree.items() if runs])

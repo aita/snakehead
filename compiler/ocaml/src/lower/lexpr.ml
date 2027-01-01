@@ -1617,7 +1617,7 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
     (match cargs with [ C.Call (C.Id "snakehead::box", [ c ]) ] -> c | _ -> C.Call (C.Id "snakehead::dyn::to_int", cargs))
   | CForm, DynTo (TFloat, _) when (match args with [ { e = Call (Builtin { bk = Dyn "builtin:real"; _ }, _, _); _ } ] -> true | _ -> false) ->
     (match cargs with [ C.Call (C.Id "snakehead::box", [ c ]) ] -> c | _ -> C.Call (C.Id "snakehead::dyn::to_float", cargs))
-  | CForm, DynTo (t, l) when l <> LRead && Dyn_conv.has_typed_list t && Dyn_conv.to_text t "" <> None ->
+  | CForm, DynTo (t, l) when l <> LRead && l <> LLoop && Dyn_conv.has_typed_list t && Dyn_conv.to_text t "" <> None ->
     (* (its argument a tree, as below) *)
     let text = Option.get (Dyn_conv.lent_text l t "\001") in
     let at = String.index text '\001' in

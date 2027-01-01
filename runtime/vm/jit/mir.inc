@@ -779,7 +779,7 @@ extern "C" std::int64_t mir_dyn(Word* R, const std::uint32_t* ip, const Func* f,
         if (e == nullptr)
             e = &own;
         Word pair[2] = {x[0], x[1]};
-        known = dyn_attr_fast(op, pair, const_name(im, w >> 8), e, &v);
+        known = dyn_attr_fast(op, pair, const_name(im, w >> 8), e, &v, nullptr, false);   // (a property: the baseline's)
         const auto cls = reinterpret_cast<std::uint64_t>(&c->gctype);
         // (its place, and what it holds: 0 an Any's word, 1 an int, 2 a bool, 3 a float)
         if (known && !raised() && e->c == c && e->i >= 0 && c->set_slot < 0 && (cls >> 48) == 0 && c->image != nullptr
@@ -1437,7 +1437,11 @@ extern "C" std::int64_t mir_outside(Word* R, const std::uint32_t* ip, const Func
             const auto what = static_cast<int>(w & 0xff), in = static_cast<int>(DOp::IAdd);
             v = dyn_binary(static_cast<DOp>(what >= in ? what - in : what), two[0], two[1], what >= in, 1);
         } else {
-            v = dyn_exec(static_cast<DOp>(w & 0xff), const_name(im, w >> 8), pair ? two : R + opB(ins), pair ? 2 : opC(ins));
+            const auto op = static_cast<DOp>(w & 0xff);
+            Word* const x = pair ? two : R + opB(ins);
+            const VClass* const c = op == DOp::GetAttr || op == DOp::SetAttr ? script_class(x[0]) : nullptr;   // (a property's function: h_attr)
+            if (c == nullptr || !dyn_attr_fast(op, x, const_name(im, w >> 8), (ins & 0xff) == QDYN ? &im->qslots[ip[1]]->field : entry_at<FieldEntry>(ip + 2, c), &v))
+                v = dyn_exec(op, const_name(im, w >> 8), x, pair ? 2 : opC(ins));
         }
         nframes--;
         }
@@ -1526,8 +1530,8 @@ const void* mir_made(std::int64_t what, std::uint32_t n, const Image* im)
     static_assert(sizeof(gd::SizeClass) == 24 && offsetof(gd::SizeClass, limit) == 8 && offsetof(gd::SizeClass, free) == 16);
     static_assert(offsetof(gd::State, sweeping) == offsetof(gd::State, marking) + 1 && offsetof(gd::State, marking) % 8 == 0);
     static_assert(sizeof(List) == 40 && snakehead::detail::buffer_header == 16 && align8(sizeof(VObj)) == 16);
-    gd::SizeClass* const classes = snakehead::gc::current_heap().state.classes;
-    const auto of_cell = [&](std::size_t bytes) { return &classes[snakehead::gc::small_class(bytes)]; };
+    // (the code takes cells of whole pairs of words, though there are smaller ones, in steps of cell_step: as jit.inc's in_cell)
+    const auto cells_of = [](std::size_t pairs) -> const void* { return &snakehead::gc::current_heap().state.classes[snakehead::gc::small_class(16 * pairs)]; };
 #endif
     static const std::uint64_t none[3] = {};   // (no cell is free: the VM makes it)
     switch (what) {
@@ -1562,7 +1566,7 @@ const void* mir_made(std::int64_t what, std::uint32_t n, const Image* im)
 #if SNAKEHEAD_MIR_MAKES
     {
         if (what == 4)
-            return of_cell((std::size_t{n} + 1) * 16);   // (unit.py counts cells in steps of 16)
+            return cells_of(n + 1);
         if (what == 11) {   // (the class of objects is made ready with the first)
             static_assert(offsetof(DynIter, count) == 16 && offsetof(DynIter, mode) == 52);
             if (sizeof(DynIter) != 64)   // (for a program that holds the VM it has one word more)
@@ -1570,12 +1574,12 @@ const void* mir_made(std::int64_t what, std::uint32_t n, const Image* im)
             for (const DynIterKind kind : {DI_SEQ, DI_RANGE})
                 if (const DynIterName c = dyniter_name(kind); dyniter_classes[c.at].gctype.trace == nullptr)
                     (void)new_dyniter_of(dyniter_classes[c.at], c.name, wp(nullptr), kind, 0);
-            return of_cell(64);
+            return cells_of(64 / 16);
         }
         const VClass* const c = im->classrefs[n & 0xFFFFF].vc;
         const std::size_t fields = n >> 20;
         if (c != nullptr && !c->exception && c->field_offset == 16 && c->fields.size() == fields && !c->gctype.rescan && c->gctype.finalize == nullptr)
-            return of_cell((16 + 8 * fields + 15) / 16 * 16);
+            return cells_of((16 + 8 * fields + 15) / 16);
     }
 #endif
     return none;

@@ -54,11 +54,11 @@ ACROSS = ("function", "keywords", "views", "kinds", "errors", "types", "deep", "
 STANDARD = ("shared", "many", "text", "data", "files", "tools", "calls", "raises", "held", "refused", "library")
 DERIVE = ("shapes", "plugins", "errors", "more", "std", "star", "refused", "data", "data_refused", "level", "base", "line", "line_refused")
 PLUGINS = ("hello.py", "maths.py", "pack", "fails.py", "needs.py", "shapes.py", "optionals.py", "one.py", "two.py", "both.py", "calls.py", "stepping.py", "held.py",
-           "early.py", "early2.py", "early_late.py", "reads_early.py", "reads_import_plug.py", "reads_called_plug.py", "reads_inside_plug.py", "own_names_plugin.py", "sets.py", "keeps.py", "named.py", "named_late.py", *(f"std_{n}.py" for n in STANDARD), *(f"across_{n}.py" for n in ACROSS), *(f"derive_{n}.py" for n in DERIVE), "given_iterables.py", "given_tables.py", "given_functions.py", "given_wrong.py", "open_bare.py", "open_hinted.py", "strict_plug.py")
+           "early.py", "early2.py", "early_late.py", "reads_early.py", "reads_import_plug.py", "reads_called_plug.py", "reads_inside_plug.py", "own_names_plugin.py", "sets.py", "keeps.py", "named.py", "named_late.py", "shares.py", "shares_derive.py", *(f"std_{n}.py" for n in STANDARD), *(f"across_{n}.py" for n in ACROSS), *(f"derive_{n}.py" for n in DERIVE), "given_iterables.py", "given_tables.py", "given_functions.py", "given_wrong.py", "open_bare.py", "open_hinted.py", "strict_plug.py")
 
 DERIVES = "derives from one of a module imported while the program runs, which a module compiled to C++ cannot do yet"
 # With --native: the plugins that are loaded as bytecode all the same, and what the compiler says of them
-BYTECODE = {**{f"derive_{n}.py": DERIVES for n in DERIVE}, "given_iterables.py": DERIVES,
+BYTECODE = {**{f"derive_{n}.py": DERIVES for n in DERIVE}, "given_iterables.py": DERIVES, "shares_derive.py": DERIVES,
             "derive_base.py": "Mixin has no base class with a method area",
             # (super().area() of a class that another has beside the program's. These compile, but not all that they ask of the VM's library goes to compiled code: a dict of
             # lists of typed code's, an object of a compiled class for pickle, a generic method of a Random)
@@ -301,6 +301,8 @@ LIED: list[tuple[str, str, list[str]]] = [
     ("a resumption's end", "CALL 8 0 | F=lies.numbers\nLOADNIL 7 0\nRESUME {14;15} 8 7 | 1\nRET 0", ["a resumption's result out of range"]),
     ("an operation's window", "MOV 14 0\nMOV 15 0\nDYN 1 {14;15} 2 | 0\nRET 0", ["operands out of range"]),
     ("a list's items", "LOADI 1 4096\nBOX 2 1 | T=int\nNEWLIST 3 {2;1} 1 | 0\nNOP 3 T=list\nBOX 4 3 1 | T=list\nRET 4", ["holds an int, not a value of type Any"]),
+    ("an item of an Any", "LOADI 1 4096\nBOX 2 1 | T=int\nNEWLIST 3 2 1 | 0\nNOP 3 T=list\nBOX 4 3 1 | T=list\nLOADI 5 0\nLSETV {4;1;4;4;4;4} {5;5;4;5;5;5} {1;1;1;4;1;1} | {A=int;A=int;A=int;A=int;A=str;A=int}\nLGETV 6 {4;4;4;4;4;1} 5 | A=int\nBOX 7 6 | T=int\nRET 7",
+     ["(LSETV): register 1 holds an int, not an Any", "(LSETV): register 4 holds an Any, not an int", "(LSETV): register 4 holds an Any, not a value of type int", "an item of another type than an int or a float", "(LGETV): register 1 holds an int, not an Any"]),
     ("a list's kind", "NEWLIST 3 0 1 | {0;1;4;900}\nNOP 3 T=list\nBOX 4 3 1 | T=list\nRET 4", ["a list of another kind than its type's"] * 3),
 ]
 # (a module that is refused when it is loaded, what the ImportError says)
@@ -481,7 +483,7 @@ class Suite:
                 self.fail(f"{name}.py", f"CPython ({w.returncode}):\n{w.stdout}{w.stderr}\nhere ({g.returncode}):\n{g.stdout}{g.stderr}")
         # what each side takes for granted of the other; and modules that are loaded, or that import one of the program's, before
         # the program has run that itself
-        for name, project, args in [("early_app", "early.toml", []), ("reads_app", "reads.toml", []), *((f"reads_{n}_app", f"reads_{n}.toml", []) for n in ("import", "called", "inside")), ("own_names_app", "own_names.toml", []), ("sets_app", "sets.toml", []), ("keeps_app", "keeps.toml", []), ("named_app", "named.toml", []), ("std_app", "std.toml", []), ("derive_app", "derive.toml", []), *(("across_app", "across.toml", [n]) for n in ACROSS), *(("given_app", "given.toml", [n]) for n in ("iterables", "tables", "functions")),
+        for name, project, args in [("early_app", "early.toml", []), ("reads_app", "reads.toml", []), *((f"reads_{n}_app", f"reads_{n}.toml", []) for n in ("import", "called", "inside")), ("own_names_app", "own_names.toml", []), ("sets_app", "sets.toml", []), ("keeps_app", "keeps.toml", []), ("named_app", "named.toml", []), ("shares_app", "shares.toml", []), ("std_app", "std.toml", []), ("derive_app", "derive.toml", []), *(("across_app", "across.toml", [n]) for n in ACROSS), *(("given_app", "given.toml", [n]) for n in ("iterables", "tables", "functions")),
                                     ("open_all_app", "open_all.toml", ["open_bare", "open_hinted"])]:
             if self.wraps and name == "std_app":   # (it imports decimal, which needs ints of any size)
                 continue
@@ -959,6 +961,8 @@ def main() -> int:
     if a.native and a.vm and shvm is None:   # (the one that the compiler has built, which has the key of its modules)
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / "loads.py").write_text("import importlib\n\nprint(importlib.import_module('math').sqrt(4))\n", encoding="utf-8")
+            # (a compiler that has a VM in itself builds this one where the project asks for it)
+            (Path(tmp) / "snakehead.toml").write_text("[load]\nnative = true\n", encoding="utf-8")
             r = subprocess.run([str(a.snakehead.resolve()), "run", "loads.py"], cwd=tmp, stdout=subprocess.PIPE, text=True)
         if r.returncode != 0 or r.stdout != "2.0\n":
             return 1

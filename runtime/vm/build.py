@@ -427,7 +427,7 @@ def main() -> int:
         archive = out / ("shvm.lib" if windows and not gnu else "libshvm.a")
         linked = archive.with_name(archive.name + ".new")
         linked.unlink(missing_ok=True)
-        r = subprocess.run([a.ar, "rcs", str(linked), *[str(o) for o, _ in results]], stdout=sys.stderr)
+        r = subprocess.run([a.ar, "rcs", str(linked), *[str(o) for o, _ in results], *mir], stdout=sys.stderr)
         if r.returncode != 0:
             return 1
         linked.replace(archive)

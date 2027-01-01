@@ -404,6 +404,17 @@ let () =
   (* the bits of floats *)
   print_endline ("bits " ^ Int64.to_string (Int64.bits_of_float 1.0) ^ " " ^ Printf.sprintf "%.3f" (Int32.float_of_bits (Int32.bits_of_float 1.5)) ^ " " ^ show_bools [ Float.is_finite 1.5; Float.is_finite infinity ] ^ " " ^ Printf.sprintf "%.3f" (Float.ldexp 1.5 3));
 
+  (* where Python's arithmetic of floats raises, OCaml's gives an infinity or a nan *)
+  let huge = float_of_string "1e300" and zero = float_of_string "0" and two = float_of_string "2" in
+  let show f = if Float.is_nan f then "nan" else if f = 0. then (if Float.sign_bit f then "-0" else "0") else Printf.sprintf "%g" f in
+  print_endline ("infinite " ^ String.concat " " (List.map show
+    [ huge ** two; Float.neg huge ** 3.; Float.neg huge ** two; zero ** -1.; Float.neg zero ** -1.; Float.neg zero ** -2.; -1. ** 0.5; two ** -1.;
+      Float.ldexp 1. 5000; Float.ldexp (-1.) 5000; ldexp 1. 5000; Float.ldexp 1. (-5000); Float.ldexp two 3;
+      two /. zero; Float.neg two /. zero; two /. Float.neg zero; zero /. zero; two /. huge; huge *. huge /. two;
+      Float.rem two zero; Float.rem (huge *. huge) two; Float.rem two (huge *. huge); Float.rem (-7.) two;
+      Float.round (huge *. huge); Float.round (zero /. zero); Float.round huge; Float.round (-0.3); Float.round (-2.5); Float.round 0.49999999999999994;
+      Float.floor (huge *. huge); Float.floor (-0.5) ]));
+
   (* a comparison of its own, 63-bit ints, records and channels of the library *)
   print_endline ("set.rev " ^ show_ints (RSet.elements (RSet.of_list [ 1; 2; 3; 4 ])));
   print_endline ("wrap " ^ string_of_int (max_int + 1) ^ " " ^ string_of_int (1 lsl 62) ^ " " ^ string_of_int (min_int - 1));

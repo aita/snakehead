@@ -2141,12 +2141,17 @@ SNAKEHEAD_INLINE bool count_fits(Int v, std::int64_t& out)
 #endif
 extern "C" const char SNAKEHEAD_INT_SIZE_NAME;
 #if defined(_MSC_VER)
-#if SNAKEHEAD_INT_BITS == 0
-#pragma detect_mismatch("snakehead int", "of any size")
-#elif SNAKEHEAD_INT_BITS == 64
-#pragma detect_mismatch("snakehead int", "64 bits")
+#if defined(SNAKEHEAD_VM_EMBEDDED)   // (a VM beside a program's own runtime, each with its ints and threads: a check of its own)
+#define SNAKEHEAD_INT_CHECK "snakehead_vm int"
 #else
-#pragma detect_mismatch("snakehead int", "32 bits")
+#define SNAKEHEAD_INT_CHECK "snakehead int"
+#endif
+#if SNAKEHEAD_INT_BITS == 0
+#pragma detect_mismatch(SNAKEHEAD_INT_CHECK, "of any size")
+#elif SNAKEHEAD_INT_BITS == 64
+#pragma detect_mismatch(SNAKEHEAD_INT_CHECK, "64 bits")
+#else
+#pragma detect_mismatch(SNAKEHEAD_INT_CHECK, "32 bits")
 #endif
 #else
 #if defined(__ELF__) && defined(__has_attribute)

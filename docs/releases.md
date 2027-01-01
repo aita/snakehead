@@ -63,11 +63,11 @@ Each works where it is put, and nothing is written there. In all of them:
 
 | | |
 |---|---|
-| `bin/snakehead` | the compiler, with the register VM in the same executable: so `run`, `test`, `repl` and `build --vm --standalone` need no C++ compiler and no Python |
+| `bin/snakehead` | the compiler, with the register VM in the same executable: so `run`, `test`, `repl` and `build --vm --standalone` need no C++ compiler and no Python. On x86-64 Linux that VM has MIR's JIT too ([mir-vm.md](design/mir-vm.md)), which is off unless `SNAKEHEAD_VM_MIR=1000` is set; `lib/shvm` has it not |
 | `lib/shvm` | the VM alone, small, which `build --vm --standalone` puts a program into |
 | `runtime/`, `stdlib/`, `cpython-compat/` | as in the repository, without the runtime's tests, its benchmarks and the boards' firmware (`runtime/mcu`) |
 | `lib/standard.shbc` | the standard modules compiled for modules loaded while a program runs, which would take a minute or two at the first use |
-| `lib/library-cpp/` | the C++ of the standard modules for development builds, made beforehand ([build.md](build.md#the-build-cache)). The self-hosted compiler cannot keep what it checked of them (`library-checked`), so that is not there |
+| `lib/library-checked/`, `lib/library-cpp/` | what the compiler made of the standard modules when it checked them, and their C++ for development builds, made beforehand ([build.md](build.md#the-build-cache)) |
 | `LICENSE`, `THIRD-PARTY-NOTICES.txt` | the notices of the runtime and the standard modules (CPython, Unicode and others), of HACL* in `shvm`, and of what is in the compiler: OCaml's library, after which the translated one's is written, and on Windows OCaml's runtime, MinGW-w64 and FlexDLL. `runtime/` and `stdlib/` have their `LICENSE-CPYTHON` |
 | `README.md` | how to install it, and what that system needs |
 | `snakehead-release.txt` | the version, the system, the commit. By this file the compiler knows that it is a release: it takes `lib/shvm`, and builds any other VM in the user's cache |

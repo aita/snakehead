@@ -66,23 +66,24 @@ struct serve_closure_1 {
     ::snk::socket::socket* listener;
     Any s;
     Any inside;
-    Any out_;
+    list<Any> out_;
     void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L172: def talk(s, c, name="localhost", inside=None, outside=None):
+// One connection: what the server does with it, and what the client does.
 void talk(Any s, Any c, Any name = py::box(str("localhost")), Any inside = Any(),
         Any outside = Any());
 
-// L205: def echo(t, out):
+// L207: def echo(t, out):
 void echo(Any t, Any out_);
 
-// L214: def speak(t):
+// L216: def speak(t):
 void speak(Any t);
 
-// L243: lambda t:
+// L245: lambda t:
 struct lambda_closure_2 {
     static constexpr bool made_anew = true;
     Any operator()(Any t);
@@ -90,7 +91,7 @@ struct lambda_closure_2 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L244: lambda t:
+// L246: lambda t:
 struct lambda_closure_3 {
     static constexpr bool made_anew = true;
     Any operator()(Any t);
@@ -98,7 +99,7 @@ struct lambda_closure_3 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L262: def unknown(t):
+// L264: def unknown(t):
 struct unknown_closure_4 {
     static constexpr bool made_anew = true;
     void operator()(Any t);
@@ -106,7 +107,7 @@ struct unknown_closure_4 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L274: def who(t, out):
+// L276: def who(t, out):
 struct who_closure_5 {
     static constexpr bool made_anew = true;
     void operator()(Any t, Any out_);
@@ -114,7 +115,7 @@ struct who_closure_5 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L278: lambda t:
+// L280: lambda t:
 struct lambda_closure_6 {
     static constexpr bool made_anew = true;
     Any operator()(Any t);
@@ -122,7 +123,7 @@ struct lambda_closure_6 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L286: def plain(t, out):
+// L288: def plain(t, out):
 struct plain_closure_7 {
     static constexpr bool made_anew = true;
     void operator()(Any t, Any out_);
@@ -130,7 +131,7 @@ struct plain_closure_7 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L291: def ends(t):
+// L293: def ends(t):
 struct ends_closure_8 {
     static constexpr bool made_anew = true;
     void operator()(Any t);
@@ -138,7 +139,7 @@ struct ends_closure_8 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L303: def reads():
+// L305: def reads():
 struct reads_closure_9 {
     Any t;
     list<Int> got;
@@ -147,7 +148,7 @@ struct reads_closure_9 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L300: def both(t):
+// L302: def both(t):
 struct both_closure_10 {
     static constexpr bool made_anew = true;
     void operator()(Any t);
@@ -155,7 +156,7 @@ struct both_closure_10 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L321: def waits(t, out):
+// L323: def waits(t, out):
 struct waits_closure_11 {
     ::snk::threading::Event* gate;
     void operator()(Any t, Any out_);
@@ -163,7 +164,7 @@ struct waits_closure_11 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L324: def late(t):
+// L326: def late(t):
 struct late_closure_12 {
     ::snk::threading::Event* gate;
     void operator()(Any t);
@@ -171,7 +172,7 @@ struct late_closure_12 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L340: def once(t):
+// L342: def once(t):
 struct once_closure_13 {
     py::Cell<Any>* kept;
     void operator()(Any t);
@@ -179,7 +180,7 @@ struct once_closure_13 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L346: lambda t, out:
+// L348: lambda t, out:
 struct lambda_closure_14 {
     static constexpr bool made_anew = true;
     Any operator()(Any t, Any out_);
@@ -187,7 +188,7 @@ struct lambda_closure_14 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L352: def rude():
+// L354: def rude():
 struct rude_closure_15 {
     ::snk::socket::socket* listener;
     void operator()();
@@ -195,7 +196,7 @@ struct rude_closure_15 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L236: def main():
+// L238: def main():
 void main();
 
 // The module variables that hold references: roots of the collector.
