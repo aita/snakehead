@@ -141,11 +141,11 @@ Any tr(Any f)
 // L26: def g1():
 SNK_SMALL Any g1()
 {
-    SNK_DEF("g1", 26, Any);  SNK_ROOTS((Any) rd_1);
+    SNK_DEF("g1", 26, Any);
 
     // L26: return rd(D, F1)
     Any rd_1 = dynamic_struct_unset::rd(dynamic_struct_unset::D, dynamic_struct_unset::F1);
-            SNK_KEEP(rd_1); SNK_CHECK_GC(26);
+            SNK_CHECK(26); SNK_GC_WITH(rd_1);
     return rd_1;
 }
 
@@ -158,33 +158,33 @@ SNK_SMALL void change(str v)
 // L40: def g():
 SNK_SMALL Any g()
 {
-    SNK_DEF("g", 40, Any);  SNK_ROOTS((Any) rd_1);
+    SNK_DEF("g", 40, Any);
 
     // L40: return rd(D, F)
     Any rd_1 = dynamic_struct_unset::rd(dynamic_struct_unset::D, dynamic_struct_unset::F);
-            SNK_KEEP(rd_1); SNK_CHECK_GC(40);
+            SNK_CHECK(40); SNK_GC_WITH(rd_1);
     return rd_1;
 }
 
 // L43: def g2():
 SNK_SMALL Any g2()
 {
-    SNK_DEF("g2", 43, Any);  SNK_ROOTS((Any) rd_1);
+    SNK_DEF("g2", 43, Any);
 
     // L43: return rd(D, G)
     Any rd_1 = dynamic_struct_unset::rd(dynamic_struct_unset::D, dynamic_struct_unset::G);
-            SNK_KEEP(rd_1); SNK_CHECK_GC(43);
+            SNK_CHECK(43); SNK_GC_WITH(rd_1);
     return rd_1;
 }
 
 // L47: def g3():
 SNK_SMALL Any g3()
 {
-    SNK_DEF("g3", 47, Any);  SNK_ROOTS((Any) rd_1);
+    SNK_DEF("g3", 47, Any);
 
     // L47: return rd(D, K)
     Any rd_1 = dynamic_struct_unset::rd(dynamic_struct_unset::D, dynamic_struct_unset::K);
-            SNK_KEEP(rd_1); SNK_CHECK_GC(47);
+            SNK_CHECK(47); SNK_GC_WITH(rd_1);
     return rd_1;
 }
 
@@ -591,12 +591,12 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void U::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void U::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(U, "U", "__main__");
+const py::GcType U::gc_type{sizeof(U), nullptr, nullptr, false, 0, &U::descriptor};
+const py::Descriptor U::descriptor{"U", nullptr, &U::gc_type, "__main__",
+        py::type_id("__main__", "U"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<U>};
 
 void T::trace_fields(py::Tracer& t) const
 {
@@ -613,7 +613,7 @@ static const py::dyn::Method snk_dyn_U_methods_[] = {
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<U*>(o)->go(); }},
 };
 static const py::dyn::ClassTable snk_dyn_U_{&U::descriptor, nullptr, 0, snk_dyn_U_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<U*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<U>())); }, "U", 0, nullptr, 0,
         &py::dyn::clone_object<U>};

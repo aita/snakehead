@@ -23,14 +23,12 @@ using py::Int, py::ValueError, py::dict, py::list, py::str;
 Named::Named(str& name) : name(name) {}
 
 // L24: def __init__(self, n: int) -> None:
-SNK_SMALL void snk_h_type_V::init_(Int n)
+SNK_SMALL void snk_h_type_V::init_(std::int64_t n)
 {
     SNK_DEF("__init__", 24, void);
 
-    this->n = py::stored<Int>(this, n);  SNK_ROOTS(this, (str) value_1);
-    // L26: self.name = f"v{n}"
-    str value_1 = py::format("v", n);  SNK_KEEP(value_1); SNK_CHECK_GC(26);
-    this->name = py::stored<str>(this, value_1);
+    this->n = n;  SNK_ROOTS(this);
+    this->name = py::stored<str>(this, py::format("v", n));  SNK_GC();
 }
 
 // L28: def __eq__(self, other: object) -> bool:
@@ -42,7 +40,7 @@ SNK_SMALL bool snk_h_type_V::eq_(snk_h_type_V* other)
 // L31: def __hash__(self) -> int:
 SNK_SMALL Int snk_h_type_V::hash_()
 {
-    return this->n - 1;
+    return py::small(this->n - 1);
 }
 
 // L34: def __lt__(self, other: "V") -> bool:
@@ -135,7 +133,7 @@ void snk_h_top()
             list<snk_h_type_V*>{v_1, v_2, v_3});
             SNK_KEEP(unique_3); SNK_DROP(v_1, v_2, v_3); SNK_CHECK(104);
     for (snk_h_type_V* v : unique_3) {  SNK_KEEP(v); SNK_GC_POLL(104);
-        comp.append(v->n);
+        comp.append(py::small(v->n));
     }
             SNK_DROP(unique_3);
     list<std::pair<Int, str>> unique_4 =

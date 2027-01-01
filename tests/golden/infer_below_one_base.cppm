@@ -9,6 +9,7 @@
 //         base.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -30,10 +31,10 @@ export namespace snk::infer_below_one_base {
 struct Shape : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L6: def __init__(self, n):
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L9: def area(self):
     virtual Int area();
@@ -130,13 +131,13 @@ inline Scene* s{};
 inline dict<str, A*> d = dict<str, A*>::of_object(nullptr);
 
 // L27: def pick(c, n):
-SNK_SMALL Int pick(bool c, Int n);
+SNK_SMALL Int pick(bool c, std::int64_t n);
 
 // L32: def ret(c):
 SNK_SMALL Square* ret(bool c);
 
 // L60: def mixed(n):
-Int mixed(Int n);
+Int mixed(std::int64_t n);
 
 // L81: def opt(xs):
 list<Optional<Int>> opt(list<Int> xs);

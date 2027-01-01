@@ -9,9 +9,9 @@ class Point: heap dataclass
   dataclass eq repr; init(y: int = 2, tags: int = factory Call(func=Name(id="_snk_factory_Point_tags"), args=[], keywords=[]))
 class Some(Point): heap
   field s: Any
-  def __init__(go: Any, x: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes go
+  def __init__(go: bool, x: int) -> None: may raise RecursionError; noalloc; escapes x
 def names(p: Some) -> list[Any]: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception, KeyboardInterrupt; may allocate; escapes p
-def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception, KeyboardInterrupt, UnicodeEncodeError; may allocate
+def main() -> None: may raise RecursionError, AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Exception, KeyboardInterrupt, UnicodeEncodeError; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception, KeyboardInterrupt, UnicodeEncodeError; may allocate
-cpp-interface caee999b86f0fe5715fe4e539b283242
+cpp-interface e3ef18607a17178b0a2c10f314f3e996

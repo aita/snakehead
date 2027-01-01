@@ -1,36 +1,60 @@
 snakehead-sourcemap 1
 file dynamic_field_of_base_joined.cppm dynamic_field_of_base_joined.py
 26 5 class State:
-45 17 class Block(State):
+62 17 class Block(State):
 file dynamic_field_of_base_joined.impl.cpp dynamic_field_of_base_joined.py
-24 6 def __init__(self):
-28 7 self.pending = False
-f 25 29 6 __init__
-32 9 def is_pending(self):
-34 10 return self.pending
-38 12 def with_pending(self):
-42 13 self.pending = True
-43 14 return self
-f 39 44 12 with_pending
-47 18 def __init__(self, link, initial, given):
-51 19 super().__init__()
-52 20 self.link = link
-53 21 self.pending = initial.is_pending()
-54 22 self.pending = given
-f 48 55 18 __init__
-58 25 def check(given: int) -> bool:
-60 26 return given > 0
-64 29 x = [1, "a", None]
-79 30 b = Block(None, State(), x[0])
-85 31 c = Block(b, State().with_pending(), x[1])
-94 32 print(b.pending, c.pending, c.link is b, check(3))
-f 65 97 1 <module>
-101 29 x = [1, "a", None]
-g 156
+25 6 def __init__(self):
+29 7 self.pending = False
+f 26 30 6 __init__
+33 9 def is_pending(self):
+46 10 return self.pending
+f 34 48 9 is_pending
+51 12 def with_pending(self):
+55 13 self.pending = True
+56 14 return self
+f 52 57 12 with_pending
+60 6 def __init__(self):
+64 7 self.pending = False
+f 61 65 6 __init__
+68 9 def is_pending(self):
+73 10 return self.pending
+f 69 74 9 is_pending
+77 12 def with_pending(self):
+82 13 self.pending = True
+f 78 83 12 with_pending
+86 18 def __init__(self, link, initial, given):
+90 19 super().__init__()
+91 20 self.link = link
+93 21 self.pending = initial.is_pending()
+95 22 self.pending = given
+f 87 96 18 __init__
+99 18 def __init__(self, link, initial, given):
+103 19 super().__init__()
+104 20 self.link = link
+106 21 self.pending = initial.is_pending()
+108 22 self.pending = given
+f 100 109 18 __init__
+112 25 def check(given: int) -> bool:
+114 26 return given > 0
+118 29 x = [1, "a", None]
+133 30 b = Block(None, State(), x[0])
+140 31 c = Block(b, State().with_pending(), x[1])
+150 32 print(b.pending, c.pending, c.link is b, check(3))
+f 119 153 1 <module>
 157 29 x = [1, "a", None]
-g 159
-160 29 x = [1, "a", None]
-g 162
-163 29 x = [1, "a", None]
-g 183
-184 29 x = [1, "a", None]
+g 236
+237 29 x = [1, "a", None]
+g 239
+240 29 x = [1, "a", None]
+g 242
+243 29 x = [1, "a", None]
+g 258
+259 29 x = [1, "a", None]
+g 261
+262 29 x = [1, "a", None]
+g 264
+265 29 x = [1, "a", None]
+g 283
+284 29 x = [1, "a", None]
+g 309
+310 29 x = [1, "a", None]

@@ -6,6 +6,7 @@
 // keeps its name through a forwarding module, and its bodies in its own implementation unit.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module tcheck_b.cycle_;
@@ -22,7 +23,7 @@ struct B;
 namespace snk::tcheck_b {
 
 namespace py = snakehead;
-using py::Int, py::str;
+using py::str;
 
 }  // namespace snk::tcheck_b
 
@@ -32,10 +33,10 @@ export namespace snk::tcheck_b {
 struct B : ::snk::tcheck_shapes::Shape {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L9: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L13: def text(self) -> str:
     SNK_SMALL str text();

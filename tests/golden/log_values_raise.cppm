@@ -30,24 +30,22 @@ export namespace snk::log_values_raise {
 struct Leaves : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L12: def __repr__(self) -> str:
     str repr_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L16: class Fails:
 struct Fails : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L17: def __repr__(self) -> str:
     str repr_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L21: def values(last):

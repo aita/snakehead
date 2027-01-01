@@ -77,8 +77,9 @@ void clear(str top)
 {
     SNK_DEF("clear", 22, void);
     SNK_ROOTS(top, (std::tuple<str, list<str>, list<str>>) item25_8, (::snk::os::walk*) walk_1,
-            (py::shadow::ErasedWide) held, (str) name, (str) name_item_1, (str) join_1,
-            (str) name_item_2, (str) p);
+            (py::shadow::ErasedWide) held, (str) name, (py::shadow::ErasedWide) held_2,
+            (str) name_item_1, (str) join_1, (py::shadow::ErasedWide) held_3, (str) name_item_2,
+            (str) p);
 
     // L23: if not os.path.lexists(top):
     //          return
@@ -97,41 +98,47 @@ void clear(str top)
         auto held = item25_8;  SNK_KEEP(held);
         auto& [here, dirs, files] = held;
         str name;  SNK_KEEP(name);
-        for (str name_item_1 : files) {  SNK_KEEP(name_item_1); SNK_GC();
-            name = name_item_1;  SNK_KEEP(name); SNK_POLL(26);
-            // L27: os.remove(os.path.join(here, name))
-            str join_1 = ::snk::os::path::join(
-                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-                    here},
-                    tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
-                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-                    name}});  SNK_KEEP(join_1); SNK_CHECK(27);
-            ::snk::os::remove(std::variant<::snk::snakehead_files::PathLike*, str>{
-                    std::in_place_index<1>, join_1});  SNK_DROP(join_1); SNK_CHECK(27);
-        }
-        for (str name_item_2 : dirs) {  SNK_KEEP(name_item_2); SNK_GC();
-            name = name_item_2;  SNK_KEEP(name); SNK_POLL(28);
-            str p = ::snk::os::path::join(
-                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-                    here},
-                    tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
-                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-                    name}});  SNK_KEEP(p); SNK_CHECK(29);
-            // L30: if os.path.islink(p):
-            //          os.unlink(p)
-            //      else:
-            //          os.rmdir(p)
-            bool islink_1 = ::snk::posixpath::islink(
-                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-                    p});  SNK_CHECK(30);
-            if (islink_1) {
-                ::snk::os::unlink(std::variant<::snk::snakehead_files::PathLike*, str>{
-                        std::in_place_index<1>, p});  SNK_CHECK(31);
-            } else {
-                ::snk::os::rmdir(std::variant<::snk::snakehead_files::PathLike*, str>{
-                        std::in_place_index<1>, p});  SNK_CHECK(33);
+        {
+            auto&& held_2 = files;  SNK_KEEP(held_2);
+            for (str name_item_1 : held_2) {  SNK_KEEP(name_item_1); SNK_GC();
+                name = name_item_1;  SNK_KEEP(name); SNK_POLL(26);
+                // L27: os.remove(os.path.join(here, name))
+                str join_1 = ::snk::os::path::join(
+                        std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                        here},
+                        tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
+                        std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                        name}});  SNK_KEEP(join_1); SNK_CHECK(27);
+                ::snk::os::remove(std::variant<::snk::snakehead_files::PathLike*, str>{
+                        std::in_place_index<1>, join_1});  SNK_DROP(join_1); SNK_CHECK(27);
             }
-                    SNK_DROP(p);
+        }
+        {
+            auto&& held_3 = dirs;  SNK_KEEP(held_3);
+            for (str name_item_2 : held_3) {  SNK_KEEP(name_item_2); SNK_GC();
+                name = name_item_2;  SNK_KEEP(name); SNK_POLL(28);
+                str p = ::snk::os::path::join(
+                        std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                        here},
+                        tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
+                        std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                        name}});  SNK_KEEP(p); SNK_CHECK(29);
+                // L30: if os.path.islink(p):
+                //          os.unlink(p)
+                //      else:
+                //          os.rmdir(p)
+                bool islink_1 = ::snk::posixpath::islink(
+                        std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                        p});  SNK_CHECK(30);
+                if (islink_1) {
+                    ::snk::os::unlink(std::variant<::snk::snakehead_files::PathLike*, str>{
+                            std::in_place_index<1>, p});  SNK_CHECK(31);
+                } else {
+                    ::snk::os::rmdir(std::variant<::snk::snakehead_files::PathLike*, str>{
+                            std::in_place_index<1>, p});  SNK_CHECK(33);
+                }
+                        SNK_DROP(p);
+            }
         }
                 SNK_DROP(name);
     }

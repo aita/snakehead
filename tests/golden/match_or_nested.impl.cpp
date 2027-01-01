@@ -407,10 +407,10 @@ str inner(std::variant<TFun*, TInt, TList*, TPair*, TStr> t)
 }
 
 // L66: def two(a: Ty, b: Ty) -> int:
-Int two(std::variant<TFun*, TInt, TList*, TPair*, TStr> a,
+std::int64_t two(std::variant<TFun*, TInt, TList*, TPair*, TStr> a,
         std::variant<TFun*, TInt, TList*, TPair*, TStr> b)
 {
-    SNK_DEF("two", 66, Int);
+    SNK_DEF("two", 66, std::int64_t);
 
     bool matched = false;
     bool matched_alt = false;
@@ -437,7 +437,7 @@ Int two(std::variant<TFun*, TInt, TList*, TPair*, TStr> a,
         matched = true;
         // L69: return 1 if ints(x) else 2
         bool ints_1 = match_or_nested::ints(x);  SNK_CHECK(69);
-        return ints_1 ? Int(1) : Int(2);
+        return (ints_1 ? Int(1) : Int(2)).value();
     }
     if (!matched) {
         bool matched_alt_2 = false;
@@ -489,20 +489,22 @@ str both(std::variant<TFun*, TInt, TList*, TPair*, TStr> a,
     bool matched_alt = false;
     std::variant<TFun*, TInt, TList*, TPair*, TStr> part_capture_x;
     std::variant<TFun*, TInt, TList*, TPair*, TStr> part_capture_y;
-            SNK_ROOTS(a, b, part_capture_x, part_capture_y);
     if (a.index() == 2 && b.index() == 2) {
-        part_capture_x = (*std::get_if<2>(&a))->item;  SNK_KEEP(part_capture_x); SNK_GC();
-        part_capture_y = (*std::get_if<2>(&b))->item;  SNK_KEEP(part_capture_y); SNK_GC();
+        part_capture_x = (*std::get_if<2>(&a))->item;
+                SNK_GC_WITH(a, b, part_capture_x, part_capture_y);
+        part_capture_y = (*std::get_if<2>(&b))->item;
+                SNK_GC_WITH(a, b, part_capture_x, part_capture_y);
         matched_alt = true;
     }
     if (!matched_alt) {
         if (a.index() == 0 && b.index() == 0) {
-            part_capture_x = (*std::get_if<0>(&a))->ret;  SNK_KEEP(part_capture_x); SNK_GC();
-            part_capture_y = (*std::get_if<0>(&b))->ret;  SNK_KEEP(part_capture_y); SNK_GC();
+            part_capture_x = (*std::get_if<0>(&a))->ret;
+                    SNK_GC_WITH(b, part_capture_x, part_capture_y);
+            part_capture_y = (*std::get_if<0>(&b))->ret;
+                    SNK_GC_WITH(part_capture_x, part_capture_y);
             matched_alt = true;
         }
     }
-            SNK_DROP(a, b);
     if (matched_alt) {
         std::variant<TFun*, TInt, TList*, TPair*, TStr> x = part_capture_x;
         std::variant<TFun*, TInt, TList*, TPair*, TStr> y = part_capture_y;
@@ -511,7 +513,6 @@ str both(std::variant<TFun*, TInt, TList*, TPair*, TStr> a,
         bool value_1 = py::py_eq(x, y);  SNK_CHECK_GC(79);
         return py::format(value_1);
     }
-            SNK_DROP(part_capture_x, part_capture_y);
     if (!matched) {
         return "no";
     }
@@ -611,15 +612,12 @@ str shapes(Shape* s)
     }
     str t;
     Int y;
-            SNK_ROOTS((py::shadow::ErasedWide) slot_0, (py::shadow::ErasedWide) slot_1,
-                    (str) value_1, (py::shadow::ErasedWide) held_3, (py::shadow::ErasedWide) held_4,
-                    (str) value_2, (str) value_3);
     if (matched_alt) {
         t = part_capture_t;
         y = part_capture_y;
         matched = true;
         // L110: return f"any {y} {t}"
-        str value_1 = py::format("any ", y, " ", t);  SNK_KEEP(value_1); SNK_CHECK_GC(110);
+        str value_1 = py::format("any ", y, " ", t);  SNK_CHECK(110); SNK_GC_WITH(value_1);
         return value_1;
     }
     if (!matched) {
@@ -628,7 +626,7 @@ str shapes(Shape* s)
         str part_capture_t_2;
         if (s != none) {
             std::pair<Int, Int> part_at_3 = s->at;
-            auto held_3 = part_at_3;  SNK_KEEP(held_3);
+            auto held_3 = part_at_3;
             auto& [part_item0_3, part_item1_3] = held_3;
             if (part_item0_3 == 0) {
                 part_capture_y_3 = part_item1_3;
@@ -639,7 +637,7 @@ str shapes(Shape* s)
         if (!matched_alt_3) {
             if (s != none) {
                 std::pair<Int, Int> part_at_4 = s->at;
-                auto held_4 = part_at_4;  SNK_KEEP(held_4);
+                auto held_4 = part_at_4;
                 auto& [part_item0_4, part_item1_4] = held_4;
                 if (part_item1_4 == 0) {
                     part_capture_y_3 = part_item0_4;
@@ -653,7 +651,7 @@ str shapes(Shape* s)
             y = part_capture_y_3;
             matched = true;
             // L112: return f"axis {y} {t}"
-            str value_2 = py::format("axis ", y, " ", t);  SNK_KEEP(value_2); SNK_CHECK_GC(112);
+            str value_2 = py::format("axis ", y, " ", t);  SNK_CHECK(112); SNK_GC_WITH(value_2);
             return value_2;
         }
         if (!matched) {
@@ -684,7 +682,7 @@ str shapes(Shape* s)
                 matched = true;
                 // L114: return f"ends {first} {last}"
                 str value_3 = py::format("ends ", first, " ", last);
-                        SNK_KEEP(value_3); SNK_CHECK_GC(114);
+                        SNK_CHECK(114); SNK_GC_WITH(value_3);
                 return value_3;
             }
             if (!matched) {
@@ -1310,8 +1308,8 @@ void main()
                 SNK_KEEP(tmp_4); SNK_CHECK(186);
         for (std::variant<TFun*, TInt, TList*, TPair*, TStr> b_2 : tmp_4) {
                     SNK_KEEP(b_2); SNK_GC_POLL(186);
-            Int two_1 = match_or_nested::two(a_2, b_2);  SNK_CHECK(186);
-            comp_5.append(two_1);
+            std::int64_t two_1 = match_or_nested::two(a_2, b_2);  SNK_CHECK(186);
+            comp_5.append(py::small(two_1));
         }
                 SNK_DROP(tmp_4);
         comp_4.append(comp_5);  SNK_DROP(comp_5);

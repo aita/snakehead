@@ -31,12 +31,11 @@ export namespace snk::dynamic_paths {
 struct P : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L11: def __fspath__(self):
     SNK_SMALL str snk_u_ZuZufspath_Zu();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 inline Any x{};

@@ -354,19 +354,19 @@ Int lambda_closure_2::operator()(Int x)
 
 Any lambda_closure_3::operator()(Any x)
 {
-    SNK_DEF("<lambda>", 83, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 83, Any);
 
     // L83: -x
-    Any tmp_1 = py::dyn::neg(x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(83);
+    Any tmp_1 = py::dyn::neg(x);  SNK_CHECK(83); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_4::operator()(Any x)
 {
-    SNK_DEF("<lambda>", 83, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 83, Any);
 
     // L83: -x
-    Any tmp_1 = py::dyn::neg(x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(83);
+    Any tmp_1 = py::dyn::neg(x);  SNK_CHECK(83); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -398,7 +398,7 @@ void snk_h_top()
             (dynamic_evaluation_order::Bag_ZuZuiter_Zu*) Bag_iter_6, (list<Int>) taken_items83_6,
             (list<Int>) held83, (Any) snk_u_3, (Any) tmp_11, (Int) tr_2, (Any) snk_u_4,
             (Any) held83_2, (list<std::pair<Int, Int>>) comp_2, (std::pair<Int, Int>) elt_6,
-            (Bag*) part_source, (Int) part_source_2, (Iterator<std::pair<Int, Int>>*) part_sources,
+            (Int) part_source_2, (Iterator<std::pair<Int, Int>>*) part_sources,
             (Iterator<std::pair<Int, Int>>*) generator_3));
 
     py::stack<Wide> wide_obj;  SNK_KEEP(wide_obj);
@@ -674,10 +674,9 @@ void snk_h_top()
     // L84: print(list(enumerate(b, tr(9, 1))))
     list<std::pair<Int, Int>> comp_2 = list<std::pair<Int, Int>>::to_fill();  SNK_KEEP(comp_2);
     std::pair<Int, Int> elt_6;  SNK_KEEP(elt_6);
-    Bag* part_source = dynamic_evaluation_order::b;  SNK_KEEP(part_source);
+    Bag* part_source = dynamic_evaluation_order::b;
     Int part_source_2 = dynamic_evaluation_order::tr(9, 1);  SNK_KEEP(part_source_2); SNK_CHECK(84);
-    Iterator<Int>* _iter_1 = part_source->snk_u_ZuZuiter_Zu();
-            SNK_DROP(part_source); SNK_CHECK(84);
+    Iterator<Int>* _iter_1 = part_source->snk_u_ZuZuiter_Zu();  SNK_CHECK(84);
     Iterator<std::pair<Int, Int>>* part_sources = py::enumerate_iter(_iter_1, part_source_2);
             SNK_KEEP(part_sources); SNK_GC();
     Iterator<std::pair<Int, Int>>* generator_3 = part_sources;
@@ -724,7 +723,6 @@ void snk_h_start()
 void Square::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Square, "Square", "__main__");
@@ -743,7 +741,6 @@ const py::Descriptor Tile::descriptor{"Tile", &Square::descriptor, &Tile::gc_typ
 void Row::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->cells);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Row, "Row", "__main__");
@@ -759,12 +756,12 @@ const py::Descriptor Wide::descriptor{"Wide", &Row::descriptor, &Wide::gc_type, 
         py::type_id("__main__", "Wide"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Wide>, 1, py::ancestors<Row>};
 
-void Bag::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Bag::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Bag, "Bag", "__main__");
+const py::GcType Bag::gc_type{sizeof(Bag), nullptr, nullptr, false, 0, &Bag::descriptor};
+const py::Descriptor Bag::descriptor{"Bag", nullptr, &Bag::gc_type, "__main__",
+        py::type_id("__main__", "Bag"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Bag>};
 
 void gen::trace_fields(py::Tracer& t) const
 {
@@ -818,9 +815,7 @@ static const py::dyn::Method snk_dyn_Square_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Square_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Square_{&Square::descriptor, snk_dyn_Square_fields_, 1,
-        snk_dyn_Square_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Square*>(o)->dyn_attrs_; },
-        snk_dyn_Square_init_, 1,
+        snk_dyn_Square_methods_, 2, nullptr, 0, nullptr, snk_dyn_Square_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Square>(), a0_))); },
@@ -857,8 +852,7 @@ static const py::dyn::Method snk_dyn_Row_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Row_init_[] = {{"_dyn_cells", 3, false}, {"last", 2, true}};
 static const py::dyn::ClassTable snk_dyn_Row_{&Row::descriptor, snk_dyn_Row_fields_, 1,
-        snk_dyn_Row_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Row*>(o)->dyn_attrs_; }, snk_dyn_Row_init_, 2,
+        snk_dyn_Row_methods_, 1, nullptr, 0, nullptr, snk_dyn_Row_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_tuple(a[0]);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str(""))) : a[1]);
         if (py::raised()) return Any();
@@ -886,7 +880,7 @@ static const py::dyn::Method snk_dyn_Bag_methods_[] = {
          return py::dyn::from_iterator(static_cast<Bag*>(o)->snk_u_ZuZuiter_Zu()); }},
 };
 static const py::dyn::ClassTable snk_dyn_Bag_{&Bag::descriptor, nullptr, 0, snk_dyn_Bag_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Bag*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Bag>())); }, "Bag", 0, nullptr, 0,
         &py::dyn::clone_object<Bag>};

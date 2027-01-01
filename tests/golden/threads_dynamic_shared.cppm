@@ -22,7 +22,7 @@ import threading;
 namespace snk::threads_dynamic_shared {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::Object, py::list, py::str;
+using py::Any, py::Int, py::Iterator, py::Object, py::dict, py::list, py::set, py::str;
 
 }  // namespace snk::threads_dynamic_shared
 
@@ -37,10 +37,10 @@ struct Thing : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any SEEN{};
-inline Any TABLE{};
 inline Any KEYED{};
+inline set<str> SEEN = set<str>::of_object(nullptr);
 inline Thing* OBJ{};
+inline dict<str, list<Int>> TABLE = dict<str, list<Int>>::of_object(nullptr);
 inline Iterator<str>* NUMBERS{};
 inline Iterator<std::pair<Int, str>>* COUNTED{};
 inline list<str> bad = list<str>::of_object(nullptr);
@@ -68,10 +68,10 @@ void step(list<bool> out_);
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, SEEN);
-    py::trace(tracer, TABLE);
     py::trace(tracer, KEYED);
+    py::trace(tracer, SEEN);
     py::trace(tracer, OBJ);
+    py::trace(tracer, TABLE);
     py::trace(tracer, NUMBERS);
     py::trace(tracer, COUNTED);
     py::trace(tracer, bad);

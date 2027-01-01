@@ -1,6 +1,6 @@
 snakehead-interface 1
 module _dyn_functools (../../stdlib/_dyn_functools.py)
-imports 
+imports _dyn_class_parts _dyn_docs
 class partial: heap
   field func: Any
   field args: Any
@@ -9,4 +9,4 @@ class partial: heap
   def __call__(_dyn_args: tuple[Any, ...], _dyn_keywords: dict[str, Any]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, _dyn_args, _dyn_keywords
   def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-cpp-interface e2dd3d6102fe0935cef4ae2cf47e841e
+cpp-interface 48c122d290f8a3bc67740584c2b27bde

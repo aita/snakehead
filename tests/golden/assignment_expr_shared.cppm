@@ -83,7 +83,7 @@ struct chain final : Generator<Int, py::NoneType, py::NoneType> {
 SNK_SMALL Node* make(Int k);
 
 // L29: def use_global(k: int) -> int:
-Int use_global(Int k);
+Int use_global(std::int64_t k);
 
 // L41: def step() -> int:
 struct step_closure_0 {

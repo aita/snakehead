@@ -153,8 +153,8 @@ dict.walk                  ..>b
 divmod_f                   ff>f
 dyn.bump                   aaa>n
 dyn.chain                  a>a
-dyn.hand                   ..>=
-dyn.handed                 ..>=
+dyn.hand                   ai>a
+dyn.handed                 a>a
 dyn.has_vars               a>b
 dyn.heap_down              aiib>b
 dyn.heap_up                aib>b
@@ -180,7 +180,13 @@ exc.args                   ..>L
 exc.cause                  e>E
 exc.code                   ..>a
 exc.context                e>E
+exc.copy_metadata          ee>n
 exc.enter                  E>E
+exc.group_add              ee>n
+exc.group_begin            es>n
+exc.group_item             ei>e
+exc.group_size             e>i
+exc.handle_now             e>n
 exc.handling               >E
 exc.leave                  E>n
 exc.notes                  ..>S
@@ -190,6 +196,7 @@ exc.report_str             ..>s
 exc.repr                   e>s
 exc.repr_or_none           E>s
 exc.reraise                >e
+exc.same_metadata          ee>b
 exc.set_cause              eE>n
 exc.set_context            eE>n
 exc.set_suppress           eb>n
@@ -316,6 +323,7 @@ math.asinh                 f>f        raises
 math.atan                  f>f        raises
 math.atan2                 ff>f       pure
 math.atanh                 f>f        raises
+math.c_hypot               ff>f       raises
 math.cbrt                  f>f        raises
 math.ceil                  f>i        raises
 math.copysign              ff>f       pure
@@ -405,6 +413,7 @@ ose.strerror               ..>?
 ose.winerror               ..>i
 percent_chr                i>s        allocates raises
 percent_spec               ..>s
+pickle.blank               a>a
 pow_mod                    iii>i      allocates raises
 put_aside                  >b
 put_back                   b>b
@@ -665,6 +674,7 @@ tb.filename                ..>s
 tb.lineno                  ..>i
 tb.name                    ..>s
 tb.next                    ..>r
+tb.of                      ab>r
 tb.source                  ..>s
 td.add                     ..>=
 td.check                   ..>=
@@ -711,6 +721,8 @@ type.name                  o>s
 type.of                    o>T
 type.ref                   ..>T      pure
 type.repr                  ..>s
+types.about                a>a
+types.attributes           a>a
 ue.decode_object           ..>M
 ue.encode_object           ..>s
 ue.encoding                ..>s

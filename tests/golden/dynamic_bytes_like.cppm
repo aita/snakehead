@@ -31,7 +31,6 @@ struct Other : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     list<Any> got = py::unfilled<list<Any>>();
-    Any dyn_attrs_{};
 
     // L10: def __init__(self):
     SNK_SMALL void init_();
@@ -70,6 +69,20 @@ SNK_SMALL Int strict(bytes b);
 
 // L25: def fed(o, data):
 SNK_SMALL Int fed(Any o, Any data);
+
+}  // namespace snk::dynamic_bytes_like
+
+namespace snk::dynamic_bytes_like {
+
+// L41: zlib.crc32
+Any snk_h_called_crc32_of_zlib(Any data, Any value = py::box(Int(0)));
+
+// L41: zlib.adler32
+Any snk_h_called_adler32_of_zlib(Any data, Any value = py::box(Int(1)));
+
+}  // namespace snk::dynamic_bytes_like
+
+export namespace snk::dynamic_bytes_like {
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

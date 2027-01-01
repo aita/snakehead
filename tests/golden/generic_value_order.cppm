@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module generic_value_order;
@@ -27,10 +28,10 @@ inline constexpr const char* snk_file_ = "generic_value_order.py";
 struct V : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L11: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L14: def __lt__(self, o: "V") -> bool:
     SNK_SMALL bool snk_u_ZuZult_Zu(V* o);
@@ -115,11 +116,11 @@ template <class T> void lambda_closure_0<T>::trace_fields(py::Tracer&) const {}
 // L50: def order[T: Ordered](xs: list[T]) -> list[T]:
 template <class T> list<T> order(list<T> xs)
 {
-    SNK_DEF("order", 50, list<T>);  SNK_ROOTS((list<T>) tmp_1);
+    SNK_DEF("order", 50, list<T>);
 
     // L51: return sorted(xs)
     list<T> tmp_1 = py::sorted_less(xs, lambda_closure_0<T>{}, false);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(51);
+            SNK_CHECK(51); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -145,10 +146,10 @@ template <class T> void lambda_closure_1<T>::trace_fields(py::Tracer&) const {}
 // L54: def least[T: Ordered](xs: list[T]) -> T:
 template <class T> T least(list<T> xs)
 {
-    SNK_DEF("least", 54, T);  SNK_ROOTS((T) tmp_1);
+    SNK_DEF("least", 54, T);
 
     // L55: return min(xs)
-    T tmp_1 = py::list_min_less(xs, lambda_closure_1<T>{});  SNK_KEEP(tmp_1); SNK_CHECK_GC(55);
+    T tmp_1 = py::list_min_less(xs, lambda_closure_1<T>{});  SNK_CHECK(55); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

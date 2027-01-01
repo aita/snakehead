@@ -15,7 +15,7 @@ import snakehead;
 namespace snk::dynamic_ellipsis_body {
 
 namespace py = snakehead;
-using py::Any, py::Object;
+using py::Object;
 
 }  // namespace snk::dynamic_ellipsis_body
 
@@ -25,7 +25,6 @@ export namespace snk::dynamic_ellipsis_body {
 struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L4: def hook(self):
     SNK_SMALL void hook();
@@ -34,7 +33,7 @@ struct A : Object {
     // Doc.
     SNK_SMALL void value();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L8: def todo():

@@ -1,14 +1,18 @@
 snakehead-sourcemap 1
+file snakehead_group_parts.cppm ../../stdlib/snakehead_group_parts.py
+file snakehead_group_parts.impl.cpp ../../stdlib/snakehead_group_parts.py
+24 10 _rest: list[Callable[[BaseException, Callable[[BaseException], bool]], BaseException | None]] = []
 file contextlib.cppm ../../stdlib/contextlib.py
-61 241 class nullcontext[T]:
-81 254 def __init__(self, enter_result: T) -> None:
-83 255 self.enter_result = enter_result
-87 257 def __enter__(self) -> T:
-89 258 return self.enter_result
-94 260 def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
+60 242 class nullcontext[T]:
+80 255 def __init__(self, enter_result: T) -> None:
+82 256 self.enter_result = enter_result
+86 258 def __enter__(self) -> T:
+88 259 return self.enter_result
+93 261 def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
 file contextlib.impl.cpp ../../stdlib/contextlib.py
+48 34 from snakehead_group_parts import group_size, rest_of
 file module_var_declared.cppm module_var_declared.py
-29 6 class Node:
+30 6 class Node:
 file module_var_declared.impl.cpp module_var_declared.py
 29 7 def __init__(self, name: str) -> None:
 31 8 self.name = name
@@ -22,29 +26,29 @@ f 45 50 44 add
 53 48 def grow() -> None:
 55 50 size += 1
 60 3 from contextlib import nullcontext
-68 20 if len("abc") > 5:
-69 21 size = 1
-71 23 size = 2
-73 24 current = None
-74 25 ratio = 2.0
-75 26 try:
-77 27 cache = {"a": [int("7")]}
-l 76 80
-81 29 cache = {}
-l 81 83
-84 30 for i in range(2):
-88 31 mode = f"mode {i}"
-92 32 mode = "last"
-94 33 left, right = 1, "s"
-97 34 with nullcontext(3) as opened:
-102 35 print(opened)
-l 99 103
-105 34 with nullcontext(3) as opened:
-107 53 print(size, label(), ratio / 4, cache, mode, left, right, opened)
-111 54 current = Node("kim")
-112 55 add("a", 2)
-113 56 add("b", 3)
-114 57 grow()
-115 58 print(size, label(), cache)
-f 61 117 1 <module>
-121 3 from contextlib import nullcontext
+70 20 if len("abc") > 5:
+71 21 size = 1
+73 23 size = 2
+75 24 current = None
+76 25 ratio = 2.0
+77 26 try:
+79 27 cache = {"a": [int("7")]}
+l 78 82
+83 29 cache = {}
+l 83 85
+86 30 for i in range(2):
+90 31 mode = f"mode {i}"
+94 32 mode = "last"
+96 33 left, right = 1, "s"
+99 34 with nullcontext(3) as opened:
+104 35 print(opened)
+l 101 105
+107 34 with nullcontext(3) as opened:
+109 53 print(size, label(), ratio / 4, cache, mode, left, right, opened)
+113 54 current = Node("kim")
+114 55 add("a", 2)
+115 56 add("b", 3)
+116 57 grow()
+117 58 print(size, label(), cache)
+f 61 119 1 <module>
+123 3 from contextlib import nullcontext

@@ -67,9 +67,9 @@ void Held::init_()
 }
 
 // L77: def __init__(self, n: int, own: list[Key]) -> None:
-void Key::init_(Int n, list<Key*> own)
+void Key::init_(std::int64_t n, list<Key*> own)
 {
-    py::store(this, this->n, py::stored<Int>(this, n));
+    py::store(this->n, n);
     py::store(this, this->own, py::stored<list<Key*>>(this, own));
 }
 
@@ -404,8 +404,8 @@ void shorten()
             for (std::int64_t i = 0; i < i_stop_1; ) {  SNK_GC_POLL(94);
                 const std::int64_t i_end_1 = py::range_block_end(i, i_stop_1, 1);
                 for (; i < i_end_1; i++) {  SNK_GC();
-                    SNK_REQUIRE(xs.put(i, py::init(py::make<Key>(), py::small(1000 + i), xs)), 95);
-                    xs.append(py::init(py::make<Key>(), py::small(2000 + i), xs));  SNK_CHECK(96);
+                    SNK_REQUIRE(xs.put(i, py::init(py::make<Key>(), 1000 + i, xs)), 95);
+                    xs.append(py::init(py::make<Key>(), 2000 + i, xs));  SNK_CHECK(96);
                     xs.pop();  SNK_CHECK(97);
                 }
             }
@@ -455,7 +455,7 @@ Int compare()
             for (std::int64_t i = 0; i < 200; ) {  SNK_GC_POLL(106);
                 const std::int64_t i_end_2 = py::range_block_end(i, 200, 1);
                 for (; i < i_end_2; i++) {  SNK_GC();
-                    xs.append(py::init(py::make<Key>(), py::small(i), xs));  SNK_CHECK(107);
+                    xs.append(py::init(py::make<Key>(), i, xs));  SNK_CHECK(107);
                 }
             }
             Key* wanted = py::init(py::make<Key>(), 199, xs);
@@ -485,7 +485,7 @@ Int compare()
                 for (std::int64_t i = 0; i < 200; ) {  SNK_GC_POLL(106);
                     const std::int64_t i_end_1 = py::range_block_end(i, 200, 1);
                     for (; i < i_end_1; i++) {  SNK_GC();
-                        xs.append(py::init(py::make<Key>(), py::small(i), xs));  SNK_CHECK(107);
+                        xs.append(py::init(py::make<Key>(), i, xs));  SNK_CHECK(107);
                     }
                 }
                 Key* wanted = py::init(py::make<Key>(), 199, xs);

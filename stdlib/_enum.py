@@ -8,6 +8,8 @@ writes them as class attributes, and `__members__`, the dict of them by name). I
 Enum is a value of the compiler's own. The names in `_x_` are for the code the compiler writes.
 """
 
+from _snakehead_pickle import blank
+
 
 class Enum:
     def __init__(self, member_name_, member_value_):
@@ -56,19 +58,132 @@ class Enum:
         return member
 
     @staticmethod
-    def _auto_(members, name, start):
+    def _count_(last_values, name, start):
         """auto(): one more than the largest value so far, `start` for the first."""
-        values = []
-        for m in members.values():
-            if not isinstance(m._value_, (int, float)):
-                raise TypeError("unable to sort non-numeric values")
-            values.append(m._value_)
-        return max(values) + 1 if values else start
+        if not last_values:
+            return start
+        try:
+            last_value = sorted(last_values).pop()
+        except TypeError:
+            raise TypeError("unable to sort non-numeric values") from None
+        try:
+            return last_value + 1
+        except TypeError:
+            raise TypeError(f"unable to increment {last_value!r}") from None
+
+    @staticmethod
+    def _auto_(last_values, name, start):
+        return Enum._count_(last_values, name, start)
+
+    @staticmethod
+    def _as_(value):
+        """The value of a member that is written so: what its type makes of it."""
+        return value
+
+    @classmethod
+    def _blank_(cls, *args):
+        """object.__new__(cls) in an Enum's __new__ (and int.__new__(cls, x), str.__new__(cls, x) in one of such)."""
+        if args:
+            raise TypeError(
+                "object.__new__() takes exactly one argument (the type to instantiate)"
+            )
+        return blank(cls)
+
+    @classmethod
+    def _new_plain_(cls, *args):
+        return cls._blank_()
+
+    def _init_plain_(self, *args):
+        pass
+
+    @classmethod
+    def _made_(cls, name, value, new, init):
+        """A member of a class with a __new__ or an __init__."""
+        args = value if isinstance(value, tuple) else (value,)
+        member = new(*args)
+        if not hasattr(member, "_value_"):
+            member._value_ = member._held_ if hasattr(member, "_held_") else value
+        elif hasattr(member, "_held_") and member._held_ != member._value_:
+            raise NotImplementedError(
+                f"{cls.__name__}.{name}: a member whose _value_ is not the int or the str that it is, is not supported yet"
+            )
+        member._name_ = name
+        member._sort_order_ = 0
+        init(member, *args)
+        return member
+
+    @staticmethod
+    def _checked_(value):
+        """A member's value that is read from a name: CPython makes a method of a function."""
+        kind = type(value).__name__
+        if kind == "function" or kind == "method" or kind == "property":
+            raise NotImplementedError(
+                f"a function in an Enum's body ({value.__name__}) is not supported yet where its def is not of the module: write member(...) or nonmember(...)"
+            )
+        return value
+
+    @staticmethod
+    def _items_(values, n):
+        """The n values of A, B = values."""
+        values = list(values)
+        if len(values) < n:
+            raise ValueError(
+                f"not enough values to unpack (expected {n}, got {len(values)})"
+            )
+        if len(values) > n:
+            raise ValueError(f"too many values to unpack (expected {n})")
+        return values
+
+    @classmethod
+    def _missing_(cls, value):
+        return None
+
+    @classmethod
+    def _missed_(cls, value):
+        """What cls(value) is where no member has the value: what the class's _missing_ gives, or None, and the runtime raises."""
+        error = ValueError(f"{value!r} is not a valid {cls.__qualname__}")
+        try:
+            found = cls._missing_(value)
+        except ValueError:
+            raise
+        except Exception as e:
+            e.__context__ = error
+            raise
+        if found is None or cls._is_member_(found):
+            return found
+        wrong = TypeError(
+            f"error in {cls.__name__}._missing_: returned {found!r} instead of None or a valid member"
+        )
+        wrong.__context__ = error
+        raise wrong
+
+    @classmethod
+    def _is_member_(cls, found):
+        return isinstance(found, cls)
+
+    @classmethod
+    def _contained_(cls, value):
+        """Whether the class has the value, which is no single member's (a Flag's)."""
+        return False
+
+    @staticmethod
+    def _in_order_(members, order):
+        """`_order_` in the class: the names of its members, but the aliases, as they are defined."""
+        if isinstance(order, str):
+            order = order.replace(",", " ").split()
+        names = [n for n, m in members.items() if m._name_ == n and m._sort_order_ >= 0]
+        order = [n for n in order if n not in members or n in names]
+        if order and order != names:
+            raise TypeError(
+                f"member order does not match _order_:\n  {names!r}\n  {order!r}"
+            )
 
 
 def own(x):
     """Whether x is an object that may have a reflected operator of its own, which is given the member itself."""
-    return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+    return x is not None and not isinstance(
+        x, (int, float, str, bytes, list, tuple, dict, set, Enum)
+    )
 
 
 def plain(v):
@@ -84,11 +199,29 @@ class IntEnum(Enum):
     """Its members are ints: what an int does is done with their values (and the runtime takes one
     where an int is expected: enum_prim)."""
 
+    @staticmethod
+    def _as_(value):
+        return int(*value) if isinstance(value, tuple) else int(value)
+
+    @classmethod
+    def _blank_(cls, *args):
+        made = blank(cls)
+        made._held_ = int(*args)
+        return made
+
+    @classmethod
+    def _new_plain_(cls, *args):
+        return cls._blank_(*args)
+
+    @staticmethod
+    def _as_any_(value):
+        return IntEnum._as_(value)
+
     def __str__(self):
         return str(self._value_)
 
     def __format__(self, spec):
-        return format(self._value_, spec)
+        return str(self) if spec == "" else format(self._value_, spec)
 
     def __int__(self):
         return self._value_
@@ -266,7 +399,31 @@ class StrEnum(Enum):
     """Its members are strs, as an IntEnum's are ints."""
 
     @staticmethod
-    def _auto_(members, name, start):
+    def _as_(value):
+        args = value if isinstance(value, tuple) else (value,)
+        if len(args) > 3:
+            raise TypeError(f"too many arguments for str(): {args!r}")
+        if len(args) == 1 and not isinstance(args[0], str):
+            raise TypeError(f"{args[0]!r} is not a string")
+        return str(*args)
+
+    @classmethod
+    def _blank_(cls, *args):
+        made = blank(cls)
+        made._held_ = str(*args)
+        return made
+
+    @classmethod
+    def _new_plain_(cls, *args):
+        return cls._blank_(*args)
+
+    @staticmethod
+    def _as_any_(value):
+        """... of a class S(str, Enum), which takes any value."""
+        return str(*value) if isinstance(value, tuple) else str(value)
+
+    @staticmethod
+    def _auto_(last_values, name, start):
         """auto(): the member's name in lower case."""
         return name.lower()
 
@@ -274,7 +431,7 @@ class StrEnum(Enum):
         return self._value_
 
     def __format__(self, spec):
-        return format(self._value_, spec)
+        return str(self) if spec == "" else format(self._value_, spec)
 
     def __hash__(self):
         return hash(self._value_)
@@ -469,3 +626,14 @@ class StrEnum(Enum):
 
     def zfill(self, *args, **kwds):
         return self._value_.zfill(*args, **kwds)
+
+
+def unique(enumeration):
+    """The class decorator: an error where a member has two names."""
+    names = [(n, m._name_) for n, m in enumeration.__members__.items() if n != m._name_]
+    if names:
+        raise ValueError(
+            f"duplicate values found in {enumeration!r}: "
+            + ", ".join([f"{alias} -> {name}" for alias, name in names])
+        )
+    return enumeration

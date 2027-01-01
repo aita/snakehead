@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -23,16 +24,16 @@ using py::BaseException, py::Generator, py::Int, py::Iterator, py::Object, py::f
 export namespace snk::module_var_narrowed_steps {
 
 struct Reader;
-Int put();
+std::int64_t put();
 
 // L6: class Node:
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int number{};
+    std::int64_t number{};
 
     // L7: def __init__(self, number: int) -> None:
-    SNK_SMALL void init_(Int number);
+    SNK_SMALL void init_(std::int64_t number);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -164,7 +165,7 @@ struct Reader_steps final : Generator<Int, py::NoneType, py::NoneType> {
 };
 
 // L40: def put() -> int:
-SNK_SMALL Int put();
+SNK_SMALL std::int64_t put();
 
 // L46: def resumed() -> int:
 SNK_SMALL Int resumed();

@@ -133,7 +133,6 @@ Each has a regression test: `tests/vm/cases/dynamic_*.py`, which run on both eng
 | a dict of dynamic code given to `string.Template` through an untyped name: `expected dict, got dict`, as `substitute()` takes a `dict[str, str]` | 12 | 0 | `test_string` |
 | a `Fraction` given to a `float` parameter: CPython calls `__float__`, or compares it as it is | 9 | 9 | `test_statistics`, `test_math` |
 | `slots=True`: no `__slots__` of its own, an attribute that is not a slot can be set, the text of that error | 8 | 8 | `test_dataclasses`, `test_class` |
-| `A, B = SomeFlag`: a type object of an Enum is not iterable in dynamic code | 8 | 0 | `test_enum` |
 | a set looked up in a set (`{1} in s`, `s.remove({1})`): CPython looks for the equal frozenset | 6 | 6 | `test_set` |
 | `__setstate__` and `__length_hint__` of iterators | 6 | 6 | `test_range`, `test_set`, `test_iter` |
 | `x * 1` of a tuple or a str is a new object, where CPython gives `x` | 3 | 3 | `test_list`, `test_tuple`, `test_str` |

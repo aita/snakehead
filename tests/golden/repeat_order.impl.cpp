@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include "snakehead/check.hpp"
 
@@ -30,9 +31,9 @@ SNK_SMALL void Box::init_()
 }
 
 // L9: def n(self) -> int:
-SNK_SMALL Int Box::n()
+SNK_SMALL std::int64_t Box::n()
 {
-    SNK_DEF("n", 9, Int);  SNK_ROOTS(this);
+    SNK_DEF("n", 9, std::int64_t);  SNK_ROOTS(this);
 
     this->xs = py::stored<list<Int>>(this, this->xs + list<Int>{0});  SNK_GC();
     this->s = py::stored<str>(this, this->s + "b");  SNK_GC();
@@ -44,50 +45,49 @@ SNK_SMALL Int Box::n()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Box*) box_1, (Int) n_1, (list<Int>) value_1, (list<Int>) tmp_1, (Int) n_2,
-            (list<Int>) value_2, (Int) n_3, (str) value_3, (str) tmp_2, (Int) n_4, (str) value_4,
-            (Int) n_5, (bytes) value_5, (bytes) tmp_3, (Int) n_6, (bytes) value_6, (Int) n_7,
-            (list<Int>) value_7, (Int) n_8, (str) value_8, (Int) n_9, (Int) n_10,
-            (list<Int>) value_9, (list<Int>) tmp_4, (Int) n_12, (list<Int>) value_10);
+    SNK_ROOTS((Box*) box_1, (list<Int>) value_1, (list<Int>) tmp_1, (list<Int>) value_2,
+            (str) value_3, (str) tmp_2, (str) value_4, (bytes) value_5, (bytes) tmp_3,
+            (bytes) value_6, (list<Int>) value_7, (str) value_8, (list<Int>) value_9,
+            (list<Int>) tmp_4, (list<Int>) value_10);
 
     // L16: b = Box()
 
     Box* box_1 = py::init_rooted(py::make<Box>());  SNK_KEEP(box_1); SNK_CHECK_GC(16);
     repeat_order::b = py::stored_global<Box*>(box_1);  SNK_DROP(box_1); SNK_CHECK(16);
     // L17: print(b.n() * b.xs, b.xs * b.n(), b.xs)
-    Int n_1 = repeat_order::b->n();  SNK_KEEP(n_1); SNK_CHECK(17);
+    std::int64_t n_1 = repeat_order::b->n();  SNK_CHECK(17);
     list<Int> value_1 = n_1 * repeat_order::b->xs;  SNK_KEEP(value_1); SNK_CHECK_GC(17);
     list<Int> tmp_1 = repeat_order::b->xs;  SNK_KEEP(tmp_1);
-    Int n_2 = repeat_order::b->n();  SNK_KEEP(n_2); SNK_CHECK(17);
+    std::int64_t n_2 = repeat_order::b->n();  SNK_CHECK(17);
     list<Int> value_2 = tmp_1 * n_2;  SNK_KEEP(value_2); SNK_DROP(tmp_1); SNK_CHECK_GC(17);
     py::print(value_1, value_2, repeat_order::b->xs);  SNK_DROP(value_1, value_2); SNK_CHECK_GC(17);
     // L18: print(b.n() * b.s, b.s * b.n(), b.s)
-    Int n_3 = repeat_order::b->n();  SNK_KEEP(n_3); SNK_CHECK(18);
+    std::int64_t n_3 = repeat_order::b->n();  SNK_CHECK(18);
     str value_3 = n_3 * repeat_order::b->s;  SNK_KEEP(value_3); SNK_CHECK_GC(18);
     str tmp_2 = repeat_order::b->s;  SNK_KEEP(tmp_2);
-    Int n_4 = repeat_order::b->n();  SNK_KEEP(n_4); SNK_CHECK(18);
+    std::int64_t n_4 = repeat_order::b->n();  SNK_CHECK(18);
     str value_4 = tmp_2 * n_4;  SNK_KEEP(value_4); SNK_DROP(tmp_2); SNK_CHECK_GC(18);
     py::print(value_3, value_4, repeat_order::b->s);  SNK_DROP(value_3, value_4); SNK_CHECK_GC(18);
     // L19: print(b.n() * b.b, b.b * b.n(), b.b)
-    Int n_5 = repeat_order::b->n();  SNK_KEEP(n_5); SNK_CHECK(19);
+    std::int64_t n_5 = repeat_order::b->n();  SNK_CHECK(19);
     bytes value_5 = n_5 * repeat_order::b->b;  SNK_KEEP(value_5); SNK_CHECK_GC(19);
     bytes tmp_3 = repeat_order::b->b;  SNK_KEEP(tmp_3);
-    Int n_6 = repeat_order::b->n();  SNK_KEEP(n_6); SNK_CHECK(19);
+    std::int64_t n_6 = repeat_order::b->n();  SNK_CHECK(19);
     bytes value_6 = tmp_3 * n_6;  SNK_KEEP(value_6); SNK_DROP(tmp_3); SNK_CHECK_GC(19);
     py::print(value_5, value_6, repeat_order::b->b);  SNK_DROP(value_5, value_6); SNK_GC();
     repeat_order::xs = py::stored_global<list<Int>>(list<Int>{5});
     repeat_order::b->n();  SNK_CHECK(21);
     // L22: print(b.n() * xs, b.n() * "z", b.n() * [b.n()], [b.n()] * b.n(), len(b.xs))
-    Int n_7 = repeat_order::b->n();  SNK_KEEP(n_7); SNK_CHECK(22);
+    std::int64_t n_7 = repeat_order::b->n();  SNK_CHECK(22);
     list<Int> value_7 = n_7 * repeat_order::xs;  SNK_KEEP(value_7); SNK_CHECK_GC(22);
-    Int n_8 = repeat_order::b->n();  SNK_KEEP(n_8); SNK_CHECK(22);
+    std::int64_t n_8 = repeat_order::b->n();  SNK_CHECK(22);
     str value_8 = n_8 * str("z");  SNK_KEEP(value_8); SNK_CHECK_GC(22);
-    Int n_9 = repeat_order::b->n();  SNK_KEEP(n_9); SNK_CHECK(22);
-    Int n_10 = repeat_order::b->n();  SNK_KEEP(n_10); SNK_CHECK(22);
+    std::int64_t n_9 = repeat_order::b->n();  SNK_CHECK(22);
+    std::int64_t n_10 = repeat_order::b->n();  SNK_CHECK(22);
     list<Int> value_9 = n_9 * list<Int>{n_10};  SNK_KEEP(value_9); SNK_CHECK_GC(22);
-    Int n_11 = repeat_order::b->n();  SNK_CHECK(22);
+    std::int64_t n_11 = repeat_order::b->n();  SNK_CHECK(22);
     list<Int> tmp_4 = list<Int>{n_11};  SNK_KEEP(tmp_4);
-    Int n_12 = repeat_order::b->n();  SNK_KEEP(n_12); SNK_CHECK(22);
+    std::int64_t n_12 = repeat_order::b->n();  SNK_CHECK(22);
     list<Int> value_10 = tmp_4 * n_12;  SNK_KEEP(value_10); SNK_DROP(tmp_4); SNK_CHECK_GC(22);
     py::print(value_7, value_8, value_9, value_10, py::len(repeat_order::b->xs));
             SNK_DROP(value_10, value_7, value_8, value_9); SNK_CHECK_GC(22);

@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module hasattr_module_branches;
@@ -28,16 +29,16 @@ inline str unit{};
 SNK_SMALL double tau();
 
 // L22: def gen(n: int) -> list[int]:
-list<Int> gen(Int n);
+list<Int> gen(std::int64_t n);
 
 // L34: def shadow() -> int:
-SNK_SMALL Int shadow();
+SNK_SMALL std::int64_t shadow();
 
 // L42: def now() -> int:
-SNK_SMALL Int now();
+SNK_SMALL std::int64_t now();
 
 // L48: def b() -> int:
-SNK_SMALL Int b();
+SNK_SMALL std::int64_t b();
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

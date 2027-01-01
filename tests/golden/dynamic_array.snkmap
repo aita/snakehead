@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file dynamic_array.cppm dynamic_array.py
 55 10 class Shape:
-72 36 class Grid:
+71 36 class Grid:
 file dynamic_array.impl.cpp dynamic_array.py
 32 11 def __init__(self, sides):
 36 12 self.sides = sides
@@ -25,49 +25,49 @@ f 81 124 43 fill
 132 48 self.data[:] = other.data[:]
 f 128 135 47 copy_from
 138 6 def canvas(width, height, fill):
-144 7 return array.array("B", [fill] * (width * height))
-f 139 149 6 canvas
-152 20 a = canvas(3, 2, 7)
-174 21 a[1] = 255
-175 22 print(a.tolist(), len(a), a.typecode)
-178 23 s = Shape([1, 2.5, 3])
-183 24 print(s.grow((4, 5)), s.grow([0.5]), s.lengths)
-190 25 for wrong in ["abc", None, 5]:
-196 26 try:
-198 27 print(Shape(wrong).lengths)
-l 197 202
-203 29 print("TypeError")
-l 203 204
-207 30 try:
-208 31 canvas(1, 1, 300)
-l 208 209
-211 33 print(e)
-l 210 213
-216 51 g, h = Grid(2, 2, [1, 2.5, 3, 4]), Grid(2, 2)
-232 52 h.copy_from(g)
-235 53 h.data[0] += 7
-240 54 print(g.data, h.data, g.data == h.data, g.data < h.data)
-250 55 for bad in ["x", None]:
-256 56 try:
-258 57 g.data[1] = bad
-l 257 262
-264 59 print(e)
-l 263 266
-270 60 kept = {"a": g.data, "b": array.array("i", range(3)), "c": [1]}
-277 61 for name, v in kept.items():
-287 62 v.append(9)
-290 63 print(name, v, len(v), v[-1], sum(v))
-307 61 for name, v in kept.items():
-309 64 print(g.data, isinstance(kept["b"], list), type(kept["b"]).__name__)
-f 153 321 1 <module>
-325 20 a = canvas(3, 2, 7)
-g 383
-384 20 a = canvas(3, 2, 7)
-g 386
-387 20 a = canvas(3, 2, 7)
-g 411
-412 20 a = canvas(3, 2, 7)
-g 427
-428 20 a = canvas(3, 2, 7)
-g 435
-436 20 a = canvas(3, 2, 7)
+143 7 return array.array("B", [fill] * (width * height))
+f 139 146 6 canvas
+149 20 a = canvas(3, 2, 7)
+171 21 a[1] = 255
+172 22 print(a.tolist(), len(a), a.typecode)
+175 23 s = Shape([1, 2.5, 3])
+180 24 print(s.grow((4, 5)), s.grow([0.5]), s.lengths)
+187 25 for wrong in ["abc", None, 5]:
+193 26 try:
+195 27 print(Shape(wrong).lengths)
+l 194 199
+200 29 print("TypeError")
+l 200 201
+204 30 try:
+205 31 canvas(1, 1, 300)
+l 205 206
+208 33 print(e)
+l 207 210
+213 51 g, h = Grid(2, 2, [1, 2.5, 3, 4]), Grid(2, 2)
+229 52 h.copy_from(g)
+232 53 h.data[0] += 7
+237 54 print(g.data, h.data, g.data == h.data, g.data < h.data)
+247 55 for bad in ["x", None]:
+253 56 try:
+255 57 g.data[1] = bad
+l 254 259
+261 59 print(e)
+l 260 263
+267 60 kept = {"a": g.data, "b": array.array("i", range(3)), "c": [1]}
+274 61 for name, v in kept.items():
+284 62 v.append(9)
+287 63 print(name, v, len(v), v[-1], sum(v))
+304 61 for name, v in kept.items():
+306 64 print(g.data, isinstance(kept["b"], list), type(kept["b"]).__name__)
+f 150 318 1 <module>
+322 20 a = canvas(3, 2, 7)
+g 378
+379 20 a = canvas(3, 2, 7)
+g 381
+382 20 a = canvas(3, 2, 7)
+g 404
+405 20 a = canvas(3, 2, 7)
+g 420
+421 20 a = canvas(3, 2, 7)
+g 428
+429 20 a = canvas(3, 2, 7)

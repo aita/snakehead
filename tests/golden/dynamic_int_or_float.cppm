@@ -57,7 +57,6 @@ struct Vec : Object {
     static const py::Descriptor descriptor;
     std::variant<double, Int> x{};
     std::variant<double, Int> y{};
-    Any dyn_attrs_{};
 
     // (object.__str__: its __repr__)
     str str_();

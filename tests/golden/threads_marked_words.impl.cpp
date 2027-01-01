@@ -46,40 +46,37 @@ SNK_SMALL void Leaf::init_(Int n)
 }
 
 // L18: def __init__(self, n: int) -> None:
-SNK_SMALL void Slot::init_(Int n)
+SNK_SMALL void Slot::init_(std::int64_t n)
 {
-    SNK_DEF("__init__", 18, void);
-    SNK_ROOTS(this, n, (Leaf*) leaf_1, (str) value_1, (Leaf*) leaf_2);
+    SNK_DEF("__init__", 18, void);  SNK_ROOTS(this, (Leaf*) leaf_1, (Leaf*) leaf_2);
 
     // L19: self.leaf: Leaf | None = Leaf(n)
-    Leaf* leaf_1 = py::init_rooted(py::make<Leaf>(), n);  SNK_KEEP(leaf_1); SNK_CHECK_GC(19);
+    Leaf* leaf_1 = py::init_rooted(py::make<Leaf>(), py::small(n));
+            SNK_KEEP(leaf_1); SNK_CHECK_GC(19);
     py::store(this, this->leaf, leaf_1);  SNK_DROP(leaf_1);
     py::store(this, this->next, nullptr);
-    // L21: self.text = f"slot {n}"
-    str value_1 = py::format("slot ", n);  SNK_KEEP(value_1); SNK_CHECK_GC(21);
-    py::store(this, this->text, py::stored<str>(this, value_1));  SNK_DROP(value_1);
+    py::store(this, this->text, py::stored<str>(this, py::format("slot ", n)));  SNK_GC();
     py::store(this, this->big, py::stored<Int>(this,
-            n +
+            py::small(n) +
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }())));
     // L23: self.many: list[Leaf] = [Leaf(n)]
-    Leaf* leaf_2 = py::init_rooted(py::make<Leaf>(), n);
-            SNK_KEEP(leaf_2); SNK_DROP(n); SNK_CHECK_GC(23);
+    Leaf* leaf_2 = py::init_rooted(py::make<Leaf>(), py::small(n));
+            SNK_KEEP(leaf_2); SNK_CHECK_GC(23);
     py::store(this, this->many, py::stored<list<Leaf*>>(this, list<Leaf*>{leaf_2}));
 }
 
 // L27: def __init__(self, n: int) -> None:
-SNK_SMALL void Mixed::init_(Int n)
+SNK_SMALL void Mixed::init_(std::int64_t n)
 {
     SNK_DEF("__init__", 27, void);
 
     py::store(this, this->either, py::stored<std::variant<Int, str>>(this,
-            std::variant<Int, str>{std::in_place_index<0>, n}));
-            SNK_ROOTS(this, n, (Leaf*) leaf_1);
+            std::variant<Int, str>{std::in_place_index<0>, n}));  SNK_ROOTS(this, (Leaf*) leaf_1);
     // L29: self.leaf = Leaf(n)
-    Leaf* leaf_1 = py::init_rooted(py::make<Leaf>(), n);
-            SNK_KEEP(leaf_1); SNK_DROP(n); SNK_CHECK_GC(29);
+    Leaf* leaf_1 = py::init_rooted(py::make<Leaf>(), py::small(n));
+            SNK_KEEP(leaf_1); SNK_CHECK_GC(29);
     py::store(this, this->leaf, leaf_1);
 }
 
@@ -93,7 +90,7 @@ void World::init_()
         const std::int64_t i_end_1 = py::range_block_end(i, 64, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             // L34: [Slot(i) for i in range(64)]
-            Slot* slot_1 = py::init_rooted(py::make<Slot>(), py::small(i));  SNK_CHECK(34);
+            Slot* slot_1 = py::init_rooted(py::make<Slot>(), i);  SNK_CHECK(34);
             comp.append(slot_1);
         }
     }
@@ -103,7 +100,7 @@ void World::init_()
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 16, 1);
         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
             // L35: [Mixed(i) for i in range(16)]
-            Mixed* mixed_1 = py::init_rooted(py::make<Mixed>(), py::small(i_2));  SNK_CHECK(35);
+            Mixed* mixed_1 = py::init_rooted(py::make<Mixed>(), i_2);  SNK_CHECK(35);
             comp_2.append(mixed_1);
         }
     }

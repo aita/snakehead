@@ -9,6 +9,7 @@
 // stores them; a module variable set by a function.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module flow_none_joins;
@@ -57,7 +58,7 @@ struct Owner : Object {
     SNK_SMALL Node* add(Int value);
 
     // L34: def find(self, value):
-    Node* find(Int value);
+    Node* find(std::int64_t value);
 
     void trace_fields(py::Tracer& t) const;
 };

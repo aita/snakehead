@@ -92,12 +92,12 @@ def main() -> int:
         for f in ("crt.py", "crt_build.py"):
             text = (ROOT / "tests" / "ffi" / f).read_text(encoding="utf-8")
             (Path(tmp) / f).write_text(text.replace("\nfrom ", "\nimport threading\nfrom ", 1) if f == "crt.py" else text, encoding="utf-8")
-        (Path(tmp) / "snakehead.build").write_text('cffi_modules("crt_build.py")\n', encoding="utf-8")
+        (Path(tmp) / "snakehead.toml").write_text('[ffi]\nbuild-files = ["crt_build.py"]\n', encoding="utf-8")
         r = subprocess.run([args.snakehead, "check", "--report=rewrites", Path(tmp) / "crt.py"], capture_output=True, text=True)
         if r.returncode != 0 or "a second thread may run: a call of the host function" not in r.stdout:
             failed += 1
             print(f"a C library: said {r.stdout.splitlines()[:2]}, {r.stderr}")
-        (Path(tmp) / "snakehead.build").unlink()
+        (Path(tmp) / "snakehead.toml").unlink()
         file.write_text(STARTS, encoding="utf-8")
         out = Path(tmp) / "out"
         env = {**os.environ, "SNAKEHEAD_CLANG_FLAGS": "-DSNAKEHEAD_THREADS_ALONE"}

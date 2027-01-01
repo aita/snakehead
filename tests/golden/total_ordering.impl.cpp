@@ -435,11 +435,7 @@ SNK_SMALL bool Inherits::snk_u_ZuZuge_Zu(Half* other)
 // L109: def __eq__(self, other: object) -> bool:
 bool Raises::eq_(Raises* other)
 {
-    SNK_DEF_RECURSIVE("__eq__", 109, bool);
-
-    // L110: return self is other
-    bool tmp_1 = py::same_object(this, other);  SNK_CHECK(110);
-    return tmp_1;
+    return py::same_object(this, other);
 }
 
 // L112: def __lt__(self, other: "Raises") -> bool:
@@ -458,12 +454,7 @@ SNK_SMALL bool Raises::snk_u_ZuZule_Zu(Raises* other)
 
     // L107: total_ordering
     bool _lt_1 = snk_u_ZuZult_Zu(other);  SNK_CHECK(107);
-    bool or_1 = _lt_1;
-    if (!or_1) {
-        bool eq_1 = this->eq_(other);  SNK_CHECK(107);
-        or_1 = eq_1;
-    }
-    return or_1;
+    return _lt_1 || this->eq_(other);
 }
 
 // L107: total_ordering class Raises:
@@ -473,12 +464,7 @@ SNK_SMALL bool Raises::snk_u_ZuZugt_Zu(Raises* other)
 
     // L107: total_ordering
     bool _lt_1 = snk_u_ZuZult_Zu(other);  SNK_CHECK(107);
-    bool and_1 = !_lt_1;
-    if (and_1) {
-        bool ne_1 = !this->eq_(other);  SNK_CHECK(107);
-        and_1 = ne_1;
-    }
-    return and_1;
+    return !_lt_1 && !this->eq_(other);
 }
 
 // L107: total_ordering class Raises:

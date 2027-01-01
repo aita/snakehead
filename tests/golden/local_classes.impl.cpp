@@ -85,24 +85,24 @@ list<str> Shelf::sizes(list<str> names)
 }
 
 // L36: @cache def of(self, x: int) -> int:
-SNK_SMALL Int snk_u_squaresZpZflocalsZgZpSquare::snk_u_Zucached_local_classes_23_squaresZpZflocalsZgZpSquare_of(
-        Int x)
+SNK_SMALL std::int64_t snk_u_squaresZpZflocalsZgZpSquare::snk_u_Zucached_local_classes_23_squaresZpZflocalsZgZpSquare_of(
+        std::int64_t x)
 {
-    SNK_DEF("of", 36, Int);
+    SNK_DEF("of", 36, std::int64_t);
 
-    py::print("of", x);  SNK_CHECK(38);
+    py::print("of", x);
     return x * x;
 }
 
 // L36: cache def of(self, x: int) -> int:
-SNK_SMALL Int snk_u_squaresZpZflocalsZgZpSquare::of(Int x)
+SNK_SMALL Int snk_u_squaresZpZflocalsZgZpSquare::of(std::int64_t x)
 {
-    SNK_DEF("of", 36, Int);  SNK_ROOTS((Int) cached_squaresZpZflocalsZgZpSquareZd_of_1);
+    SNK_DEF("of", 36, Int);
 
     // L36: cache
     Int cached_squaresZpZflocalsZgZpSquareZd_of_1 =
             local_classes::snk_h_cached_squaresZpZflocalsZgZpSquareZd_of(3, this, x);
-            SNK_KEEP(cached_squaresZpZflocalsZgZpSquareZd_of_1); SNK_CHECK_GC(36);
+            SNK_CHECK(36); SNK_GC_WITH(cached_squaresZpZflocalsZgZpSquareZd_of_1);
     return cached_squaresZpZflocalsZgZpSquareZd_of_1;
 }
 
@@ -126,14 +126,14 @@ Int total(list<Int> xs)
 }
 
 // L36: e def of(self, x: int) -> int:
-Int snk_h_cached_squaresZpZflocalsZgZpSquareZd_of(Int how, snk_u_squaresZpZflocalsZgZpSquare* self,
-        Int x)
+Int snk_h_cached_squaresZpZflocalsZgZpSquareZd_of(std::int64_t how,
+        snk_u_squaresZpZflocalsZgZpSquare* self, std::int64_t x)
 {
     SNK_LIB_FRAME(Int);
 
     std::tuple<Int, snk_u_squaresZpZflocalsZgZpSquare*, Int> key =
             std::tuple<Int, snk_u_squaresZpZflocalsZgZpSquare*, Int>{how, self, x};
-            SNK_ROOTS_IN(py::ctx(), self, x, key, (Int) item_1);
+            SNK_ROOTS_IN(py::ctx(), self, key, (Int) item_1);
     if (local_classes::snk_h_cache_squaresZpZflocalsZgZpSquareZd_of.contains(key)) {
         local_classes::snk_h_hits_squaresZpZflocalsZgZpSquareZd_of += 1;
         local_classes::snk_h_hits_squaresZpZflocalsZgZpSquareZd_of =
@@ -147,14 +147,17 @@ Int snk_h_cached_squaresZpZflocalsZgZpSquareZd_of(Int how, snk_u_squaresZpZfloca
     local_classes::snk_h_misses_squaresZpZflocalsZgZpSquareZd_of += 1;
     local_classes::snk_h_misses_squaresZpZflocalsZgZpSquareZd_of =
             py::stored_global<Int>(local_classes::snk_h_misses_squaresZpZflocalsZgZpSquareZd_of);
-    Int result = self->snk_u_Zucached_local_classes_23_squaresZpZflocalsZgZpSquare_of(x);
-            SNK_CHECK(36);
+    // L36: cache
+    std::int64_t _cached_local_classes_23_squares_locals_Square_of_1 =
+            self->snk_u_Zucached_local_classes_23_squaresZpZflocalsZgZpSquare_of(x);  SNK_CHECK(36);
+    std::int64_t result = _cached_local_classes_23_squares_locals_Square_of_1;
     local_classes::snk_h_cache_squaresZpZflocalsZgZpSquareZd_of.set(key, result);
-    return result;
+    return py::small(result);
 }
 
 // L36: def of(self, x: int) -> int:
-Int snk_h_value_squaresZpZflocalsZgZpSquareZd_of(snk_u_squaresZpZflocalsZgZpSquare* self, Int x)
+Int snk_h_value_squaresZpZflocalsZgZpSquareZd_of(snk_u_squaresZpZflocalsZgZpSquare* self,
+        std::int64_t x)
 {
     SNK_LIB_FRAME(Int);
 
@@ -184,12 +187,12 @@ void snk_h_clear_squaresZpZflocalsZgZpSquareZd_of()
 }
 
 // L34: def squares(n: int) -> int:
-SNK_SMALL Int squares(Int n)
+SNK_SMALL Int squares(std::int64_t n)
 {
     SNK_DEF("squares", 34, Int);
 
     snk_u_squaresZpZflocalsZgZpSquare* s = py::make<snk_u_squaresZpZflocalsZgZpSquare>();
-            SNK_ROOTS(n, s, (Int) cached_squaresZpZflocalsZgZpSquareZd_of_1);
+            SNK_ROOTS(s, (Int) cached_squaresZpZflocalsZgZpSquareZd_of_1);
     // L42: return s.of(n) + s.of(n)
     Int cached_squaresZpZflocalsZgZpSquareZd_of_1 =
             local_classes::snk_h_cached_squaresZpZflocalsZgZpSquareZd_of(3, s, n);

@@ -34,7 +34,6 @@ struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int k{};
-    Any dyn_attrs_{};
 
     // L8: def __init__(self, k):
     SNK_SMALL void init_(Int k);

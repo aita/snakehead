@@ -25,9 +25,15 @@ using py::Any, py::Int, py::Object, py::Optional, py::list, py::str, py::tuple_o
 constexpr const char* snk_file_ = "dynamic_tuple_boxes.py";
 
 // L5: def __init__(self, pos):
-SNK_SMALL void Place::init_(Any pos)
+SNK_SMALL void Place::init_(std::pair<Int, Int> pos)
 {
-    this->pos = py::stored<Any>(this, pos);
+    this->pos = py::stored<std::pair<Int, Int>>(this, pos);
+}
+
+// L5: def __init__(self, pos):
+SNK_SMALL void snk_u_PlaceZd901::init_(str pos)
+{
+    this->pos = py::stored<str>(this, pos);
 }
 
 // L9: def pick(k, a, b):
@@ -62,19 +68,19 @@ void snk_h_top()
     dynamic_tuple_boxes::ys = py::stored_global<Any>(py::dyn::unbound());
 
     dynamic_tuple_boxes::p = py::stored_global<std::pair<Int, Int>>(std::pair<Int, Int>{1, 2});
-            SNK_ROOTS((Any) pick_1, (Any) held20, (Any) held20_3, (Any) tmp_3, (Any) tmp_4,
-                    (Any) held20_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) object22_0,
+    dynamic_tuple_boxes::b = py::stored_global<Place*>(
+            py::init(py::make<Place>(), dynamic_tuple_boxes::p));
+    dynamic_tuple_boxes::c = py::stored_global<snk_u_PlaceZd901*>(
+            py::init(py::make<snk_u_PlaceZd901>(), "s"));
+            SNK_ROOTS((Any) pick_1, (Any) held20, (Any) held20_3, (Any) tmp_2, (Any) tmp_3,
+                    (Any) held20_4, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) object22_0,
                     (Any) aug_item22_0, (list<tuple_of<Int>>) rows_1,
                     (Optional<list<tuple_of<Int>>>) held34,
                     (Optional<list<tuple_of<Int>>>) held34_2, (list<Any>) comp,
                     (list<tuple_of<Int>>) rows_2, (Optional<list<tuple_of<Int>>>) value_1,
-                    (py::shadow::ErasedWide) held, (tuple_of<Int>) t, (Any) held34_3, (Any) snk_u_2,
-                    (list<tuple_of<Int>>) rows_3, (Any) tmp_8, (Any) held34_4,
-                    (list<tuple_of<Int>>) rows_4, (Any) tmp_9, (Any) held34_5);
-    dynamic_tuple_boxes::b = py::stored_global<Place*>(
-            py::init(py::make<Place>(), py::box(dynamic_tuple_boxes::p)));  SNK_GC();
-    dynamic_tuple_boxes::c = py::stored_global<Place*>(
-            py::init(py::make<Place>(), py::box(str("s"))));  SNK_GC();
+                    (py::shadow::ErasedWide) held, (tuple_of<Int>) t, (Any) held34_3, (Any) snk_u_3,
+                    (list<tuple_of<Int>>) rows_3, (Any) tmp_7, (Any) held34_4,
+                    (list<tuple_of<Int>>) rows_4, (Any) tmp_8, (Any) held34_5);
     dynamic_tuple_boxes::xs = py::stored_global<Any>(
             py::box(list<Any>{py::box(dynamic_tuple_boxes::p), py::box(str("x"))}));  SNK_GC();
     // L17: nan = (float("nan"), 1)
@@ -84,11 +90,10 @@ void snk_h_top()
     dynamic_tuple_boxes::ys = py::stored_global<Any>(
             py::box(list<Any>{py::box(dynamic_tuple_boxes::nan), py::box(str("x"))}));  SNK_GC();
     // L19: print(b.pos == p, xs, pick(0, p, "z"), c.pos)
-    bool tmp_2 = py::dyn::eq(dynamic_tuple_boxes::b->pos, py::box(dynamic_tuple_boxes::p));
-            SNK_CHECK_GC(19);
+    bool snk_u = py::py_eq(dynamic_tuple_boxes::b->pos, dynamic_tuple_boxes::p);  SNK_GC();
     Any pick_1 = dynamic_tuple_boxes::pick(0, dynamic_tuple_boxes::p, "z");
             SNK_KEEP(pick_1); SNK_CHECK(19);
-    py::print(tmp_2, dynamic_tuple_boxes::xs, pick_1, dynamic_tuple_boxes::c->pos);
+    py::print(snk_u, dynamic_tuple_boxes::xs, pick_1, dynamic_tuple_boxes::c->pos);
             SNK_CHECK_GC(19);
     // L20: print(pick(1, p, "z"), p in xs, xs.index(p), {p: 1}[xs[0]], nan in ys, hash(xs[0]) ==
     //         hash(p))
@@ -98,25 +103,25 @@ void snk_h_top()
             SNK_CHECK_GC(20);
     Any held20_3 = py::dyn::callmethod(site_index_1, dynamic_tuple_boxes::xs,
             {py::box(dynamic_tuple_boxes::p)});  SNK_KEEP(held20_3); SNK_CHECK_GC(20);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of",
-            {py::box(dynamic_tuple_boxes::p), py::box(Int(1))});  SNK_KEEP(tmp_3); SNK_CHECK_GC(20);
-    Any tmp_4 = py::dyn::getitem(dynamic_tuple_boxes::xs, py::box(Int(0)));
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(20);
-    Any held20_4 = py::dyn::getitem(tmp_3, tmp_4);  SNK_KEEP(held20_4); SNK_CHECK(20);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of",
+            {py::box(dynamic_tuple_boxes::p), py::box(Int(1))});  SNK_KEEP(tmp_2); SNK_CHECK_GC(20);
+    Any tmp_3 = py::dyn::getitem(dynamic_tuple_boxes::xs, py::box(Int(0)));
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(20);
+    Any held20_4 = py::dyn::getitem(tmp_2, tmp_3);  SNK_KEEP(held20_4); SNK_CHECK(20);
     bool held20_5 = py::dyn::is_in(py::box(dynamic_tuple_boxes::nan), dynamic_tuple_boxes::ys);
             SNK_CHECK_GC(20);
-    Any tmp_5 = py::dyn::getitem(dynamic_tuple_boxes::xs, py::box(Int(0)));
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(20);
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "hash", {tmp_5});  SNK_KEEP(tmp_6); SNK_CHECK_GC(20);
-    bool held20_6 = py::dyn::eq(tmp_6, py::box(py::hash_tuple(dynamic_tuple_boxes::p)));
+    Any tmp_4 = py::dyn::getitem(dynamic_tuple_boxes::xs, py::box(Int(0)));
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(20);
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "hash", {tmp_4});  SNK_KEEP(tmp_5); SNK_CHECK_GC(20);
+    bool held20_6 = py::dyn::eq(tmp_5, py::box(py::hash_tuple(dynamic_tuple_boxes::p)));
             SNK_CHECK_GC(20);
     py::print_in_turn(held20, held20_2, held20_3, held20_4, held20_5, held20_6);  SNK_CHECK_GC(20);
     // L21: print(b.pos is None, xs[1] is not None)
-    bool snk_u = dynamic_tuple_boxes::b->pos.is_none();  SNK_GC();
-    Any tmp_7 = py::dyn::getitem(dynamic_tuple_boxes::xs, py::box(Int(1)));
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(21);
-    bool snk_u_1 = !tmp_7.is_none();  SNK_GC();
-    py::print(snk_u, snk_u_1);  SNK_GC();
+    bool snk_u_1 = py::box(dynamic_tuple_boxes::b->pos).is_none();  SNK_GC();
+    Any tmp_6 = py::dyn::getitem(dynamic_tuple_boxes::xs, py::box(Int(1)));
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(21);
+    bool snk_u_2 = !tmp_6.is_none();  SNK_GC();
+    py::print(snk_u_1, snk_u_2);  SNK_GC();
     Any object22_0 = dynamic_tuple_boxes::xs;  SNK_KEEP(object22_0);
     Any aug_item22_0 = py::dyn::getitem(object22_0, py::box(Int(0)));
             SNK_KEEP(aug_item22_0); SNK_CHECK_GC(22);
@@ -155,21 +160,21 @@ void snk_h_top()
 
     Any held34_3 = py::box(comp);  SNK_KEEP(held34_3); SNK_GC();
 
-    Any snk_u_2 = py::box(str("a"));  SNK_KEEP(snk_u_2); SNK_GC();
+    Any snk_u_3 = py::box(str("a"));  SNK_KEEP(snk_u_3); SNK_GC();
     list<tuple_of<Int>> rows_3 = dynamic_tuple_boxes::rows(5);  SNK_KEEP(rows_3); SNK_CHECK(34);
-    Any tmp_8 = py::dyn::box_list(rows_3, "list[tuple[int, ...]]");
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(34);
-    Any held34_4 = py::dyn::run(py::dyn::Op(49), "dict_of", {snk_u_2, tmp_8});
+    Any tmp_7 = py::dyn::box_list(rows_3, "list[tuple[int, ...]]");
+            SNK_KEEP(tmp_7); SNK_CHECK_GC(34);
+    Any held34_4 = py::dyn::run(py::dyn::Op(49), "dict_of", {snk_u_3, tmp_7});
             SNK_KEEP(held34_4); SNK_CHECK_GC(34);
 
     list<tuple_of<Int>> rows_4 = dynamic_tuple_boxes::rows(6);  SNK_KEEP(rows_4); SNK_CHECK(34);
-    Any tmp_9 = py::dyn::box_list(rows_4, "list[tuple[int, ...]]");
-            SNK_KEEP(tmp_9);
+    Any tmp_8 = py::dyn::box_list(rows_4, "list[tuple[int, ...]]");
+            SNK_KEEP(tmp_8);
             SNK_DROP(pick_1, rows_1, rows_2, rows_3, rows_4, aug_item22_0, comp, held20_3);
-            SNK_DROP(held20_4, held20, object22_0, snk_u_2, tmp_3, tmp_4, tmp_5, tmp_6);
-            SNK_DROP(tmp_7, tmp_8); SNK_CHECK_GC(34);
-    Any held34_5 = py::box(list<Any>{tmp_9, py::box(str("x"))});
-            SNK_KEEP(held34_5); SNK_DROP(tmp_9); SNK_GC();
+            SNK_DROP(held20_4, held20, object22_0, snk_u_3, tmp_2, tmp_3, tmp_4, tmp_5);
+            SNK_DROP(tmp_6, tmp_7); SNK_CHECK_GC(34);
+    Any held34_5 = py::box(list<Any>{tmp_8, py::box(str("x"))});
+            SNK_KEEP(held34_5); SNK_DROP(tmp_8); SNK_GC();
 
     py::print_with(" ", " ", dynamic_tuple_boxes::union_text_(held34),
             dynamic_tuple_boxes::union_text_(held34_2));
@@ -212,28 +217,72 @@ void snk_h_start()
 void Place::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->pos);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Place, "Place", "__main__");
+
+void snk_u_PlaceZd901::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->pos);
+}
+
+const py::GcType snk_u_PlaceZd901::gc_type{sizeof(snk_u_PlaceZd901),
+        &py::trace_object<snk_u_PlaceZd901>, nullptr, false, 0, &snk_u_PlaceZd901::descriptor};
+const py::Descriptor snk_u_PlaceZd901::descriptor{"Place", nullptr, &snk_u_PlaceZd901::gc_type,
+        "__main__", py::type_id("__main__", "Place$901"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<snk_u_PlaceZd901>};
 // the names of class Place for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Place_fields_[] = {
-    py::dyn::any_field("pos", [](Object* o) -> Any* { return &static_cast<Place*>(o)->pos; }),
+    {"pos", [](Object* o) -> Any { return py::box(static_cast<Place*>(o)->pos); },
+        [](Object* o, const Any& v) { const auto x =
+        [](const Any& t) { return std::pair<Int, Int>{py::dyn::to_int(py::dyn::item(t, 0)),
+        py::dyn::to_int(py::dyn::item(t, 1))}; }(py::dyn::tuple_sized(v, 2, "tuple[int, int]"));
+        if (py::raised()) return; static_cast<Place*>(o)->pos =
+        py::stored<std::pair<Int, Int>>(o, x); }, true},
 };
 static const py::dyn::Param snk_dyn_Place_params0_[] = {{"pos", 0, false}};
 static const py::dyn::Method snk_dyn_Place_methods_[] = {
     {"__init__", snk_dyn_Place_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Place*>(o)->init_(a[0]);
-        return Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = [](const Any& t) {
+         return std::pair<Int, Int>{py::dyn::to_int(py::dyn::item(t, 0)),
+        py::dyn::to_int(py::dyn::item(t, 1))}; }(py::dyn::tuple_sized(a[0], 2, "tuple[int, int]"));
+        if (py::raised()) return Any(); static_cast<Place*>(o)->init_(a0_); return Any(); }},
 };
 static const py::dyn::Param snk_dyn_Place_init_[] = {{"pos", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Place_{&Place::descriptor, snk_dyn_Place_fields_, 1,
-        snk_dyn_Place_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Place*>(o)->dyn_attrs_; }, snk_dyn_Place_init_,
-        1,
+        snk_dyn_Place_methods_, 1, nullptr, 0, nullptr, snk_dyn_Place_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Place>(), a[0]))); },
+         const auto a0_ = [](const Any& t) {
+         return std::pair<Int, Int>{py::dyn::to_int(py::dyn::item(t, 0)),
+        py::dyn::to_int(py::dyn::item(t, 1))}; }(py::dyn::tuple_sized(a[0], 2, "tuple[int, int]"));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Place>(), a0_))); },
         "Place.__init__", 0, nullptr, 0, &py::dyn::clone_object<Place>};
 static const bool snk_dyn_Place_registered_ = py::dyn::register_class(&snk_dyn_Place_);
+// the names of class Place$901 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_snk_u_PlaceZd901_fields_[] = {
+    {"pos", [](Object* o) -> Any { return py::box(static_cast<snk_u_PlaceZd901*>(o)->pos); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<snk_u_PlaceZd901*>(o)->pos = py::stored<str>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_snk_u_PlaceZd901_params0_[] = {{"pos", 0, false}};
+static const py::dyn::Method snk_dyn_snk_u_PlaceZd901_methods_[] = {
+    {"__init__", snk_dyn_snk_u_PlaceZd901_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        static_cast<snk_u_PlaceZd901*>(o)->init_(a0_); return Any(); }},
+};
+static const py::dyn::Param snk_dyn_snk_u_PlaceZd901_init_[] = {{"pos", 0, false}};
+static const py::dyn::ClassTable snk_dyn_snk_u_PlaceZd901_{&snk_u_PlaceZd901::descriptor,
+        snk_dyn_snk_u_PlaceZd901_fields_, 1, snk_dyn_snk_u_PlaceZd901_methods_, 1, nullptr, 0,
+        nullptr, snk_dyn_snk_u_PlaceZd901_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<snk_u_PlaceZd901>(), a0_))); }, "Place.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<snk_u_PlaceZd901>};
+static const bool snk_dyn_snk_u_PlaceZd901_registered_ =
+        py::dyn::register_class(&snk_dyn_snk_u_PlaceZd901_);
 
 }  // namespace snk::dynamic_tuple_boxes

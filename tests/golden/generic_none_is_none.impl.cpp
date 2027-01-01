@@ -24,9 +24,9 @@ using py::Int, py::Optional, py::list, py::none, py::str;
 using py::operator*;
 
 // L7: def __init__(self, n: int) -> None:
-SNK_SMALL void C::init_(Int n)
+SNK_SMALL void C::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L108: def told(a: int | None) -> str:
@@ -62,7 +62,7 @@ void read_back(Optional<Int> n, C* c)
     str told_2 = generic_none_is_none::told(get_1);  SNK_KEEP(told_2); SNK_CHECK(142);
     C* get_2 = py::init(lazy_obj.make(), py::init(py::make<C>(), 3))->get();
             SNK_KEEP(get_2); SNK_CHECK_GC(142);
-    Int snk_u_1 = get_2->n;  SNK_DROP(get_2);
+    std::int64_t snk_u_1 = get_2->n;  SNK_DROP(get_2);
     py::print(told_1, snk_u, told_2, snk_u_1);  SNK_DROP(told_1, told_2); SNK_CHECK_GC(142);
     // L143: print(handed_on(n), handed_on(c))
     str handed_on_1 = generic_none_is_none::handed_on<Optional<Int>>(n);

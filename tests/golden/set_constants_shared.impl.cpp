@@ -28,11 +28,11 @@ constexpr const char* snk_file_ = "set_constants_shared.py";
 // L27: def m(self) -> str:
 SNK_SMALL str C::m()
 {
-    SNK_DEF("m", 27, str);  SNK_ROOTS((str) tmp_1);
+    SNK_DEF("m", 27, str);
 
     // L28: return str({135, 71, 7})
     str tmp_1 = str(repr_text(py::set_constant<Int>({135, 71, 7})));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
+            SNK_CHECK(28); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

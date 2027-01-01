@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module for_concat;
@@ -19,17 +20,17 @@ using py::Int, py::list;
 constexpr const char* snk_file_ = "for_concat.py";
 
 // L2: def __init__(self, n: int) -> None:
-SNK_SMALL void Box::init_(Int n)
+SNK_SMALL void Box::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L5: def next(self) -> Box:
 SNK_SMALL Box* Box::next()
 {
-    SNK_DEF("next", 5, Box*);
+    SNK_DEF("next", 5, Box*);  SNK_ROOTS(this);
 
-    return py::init(py::make<Box>(), this->n + 1);
+    return py::init(py::make<Box>(), py::counted_to(this->n + 1, "Box.__init__(n)"));
 }
 
 // L9: def main() -> None:

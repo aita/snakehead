@@ -80,11 +80,10 @@ struct Counting : ::snk::_dyn_bases::ListObject {
 struct Holder : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     SNK_SMALL Any snk_u_ZuZuiter_Zu();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L193: class Item(object):
@@ -92,7 +91,6 @@ struct Item : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    Any dyn_attrs_{};
 
     // L194: def __init__(self, n):
     SNK_SMALL void init_(Int n);

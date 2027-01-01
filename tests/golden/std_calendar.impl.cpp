@@ -29,9 +29,8 @@ constexpr const char* snk_file_ = "std_calendar.py";
 void main()
 {
     SNK_DEF("main", 11, void);
-    SNK_ROOTS((str) month_1, (Int) snk_u_2, (Int) snk_u_3, (list<Int>) comp,
-            (::snk::calendar::TextCalendar*) sunday, (Int) timegm_1, (Int) timegm_2, (Int) snk_u_4,
-            (list<Int>) comp_2, (Int) d,
+    SNK_ROOTS((str) month_1, (Int) snk_u_2, (Int) snk_u_3, (list<Int>) comp, (Int) timegm_1,
+            (Int) timegm_2, (Int) snk_u_4, (list<Int>) comp_2, (Int) d,
             (::snk::calendar::Calendar_iterweekdays*) Calendar_iterweekdays_1, (str) tmp_1,
             (Int) print_arg1);
 
@@ -58,9 +57,8 @@ void main()
     py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(14);
     ::snk::calendar::TextCalendar* sunday =
             py::init(py::make<::snk::calendar::TextCalendar>(), ::snk::calendar::SUNDAY);
-            SNK_KEEP(sunday);
     // L16: print(sunday.formatmonth(2025, 8, w=3, l=2), end="")
-    str formatmonth_1 = sunday->formatmonth(2025, 8, 3, 2);  SNK_DROP(sunday); SNK_CHECK(16);
+    str formatmonth_1 = sunday->formatmonth(2025, 8, 3, 2);  SNK_CHECK(16);
     py::print_with(" ", "", formatmonth_1);  SNK_CHECK_GC(16);
     // L17: print(calendar.calendar(2025, m=4))
     str calendar_1 = ::snk::calendar::calendar(2025, 2, 1, 6, 4);  SNK_CHECK(17);

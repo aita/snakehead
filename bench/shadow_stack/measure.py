@@ -22,6 +22,9 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(ROOT / "bench"))
+import originals  # noqa: E402
+originals.check("bench/shadow_stack/", "tools/bench_drafts/langs/", "tests/corpus/")
 S = Path(__file__).resolve().parent
 BUILD = ROOT / "build" / ("shadow_stack" + os.environ.get("BUILD_SUFFIX", ""))
 SNK = Path(os.environ.get("SNK", ROOT / "_build/default/compiler/ocaml/src/cli/main.exe"))

@@ -30,7 +30,6 @@ inline constexpr const char* snk_file_ = "dynamic_return_print.py";
 struct S : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L6: def __setitem__(self, k, v):
     SNK_SMALL void snk_u_ZuZusetitem_Zu(Any k, Any v);
@@ -41,14 +40,13 @@ struct S : Object {
     // L8: def say(self, k):
     Any say(Any k);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L11: class T:
 struct T : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L12: def __str__(self):
     SNK_SMALL str str_();
@@ -56,14 +54,12 @@ struct T : Object {
     // L13: def __repr__(self):
     SNK_SMALL str repr_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
-inline Any s{};
+inline S* s{};
 inline Any k{};
 inline bool snk_h_set_k{};
-inline Any _dyn_k_26_0{};
-inline bool snk_h_set_Zudyn_k_26_0{};
 
 // L16: def f(k):
 Any f(Any k);
@@ -132,7 +128,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, s);
     py::trace(tracer, k);
-    py::trace(tracer, _dyn_k_26_0);
 }
 
 // dynamic_return_print.py's top, which the initialisation runs.
@@ -142,7 +137,7 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L0: """return print(a, b): None, whatever the values printed are.""" class S:
+// L25: s = S() for k in [1, "a", T(), [T(), 2]]:
 void snk_h_start();
 
 }  // namespace snk::dynamic_return_print

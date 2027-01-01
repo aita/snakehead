@@ -130,7 +130,7 @@ struct Raises : Object {
 struct Counts : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int asked{};
+    std::int64_t asked{};
 
     // L112: def __init__(self) -> None:
     SNK_SMALL void init_();

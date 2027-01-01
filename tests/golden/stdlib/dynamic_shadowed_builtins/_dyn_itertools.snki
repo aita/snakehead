@@ -1,6 +1,12 @@
 snakehead-interface 1
 module _dyn_itertools (../../stdlib/_dyn_itertools.py)
 imports 
-def takewhile(predicate: Any, iterable: Any) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, BaseException, KeyboardInterrupt, Exception, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate; escapes predicate, iterable
+class takewhile: heap
+  field _snk_predicate: Any
+  field _snk_it: Any
+  field _snk_stop: Any
+  def __init__(predicate: Any, iterable: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation; may allocate; escapes predicate, iterable
+  def __iter__() -> Any: noalloc; escapes self
+  def __next__() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, KeyboardInterrupt, Exception, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation; may allocate
-cpp-interface 0c935b161c736c309cf281d92ef157dd
+cpp-interface b42df3b991c14d59bd94a81931ae211f

@@ -1,0 +1,13 @@
+snakehead-interface 1
+module dynamic_when_run (dynamic_when_run.py)
+imports _dyn_snakehead_complex
+def p(a: int, b: int) -> float | int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes a, b
+def $ov200_ip(x: float | int, e: int) -> float | int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x, e
+def code(f: Callable[[], None]) -> Any: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+def a() -> None: may raise SystemExit, RecursionError; noalloc
+def b() -> None: may raise SystemExit, RecursionError; noalloc
+def c() -> None: may raise SystemExit, RecursionError; noalloc
+def d() -> None: may raise SystemExit; noalloc
+def $init() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, BaseException; may allocate
+def $start() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, BaseException; may allocate
+cpp-interface b96c723574ad8a5fd0489b3c86e0d129

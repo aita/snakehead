@@ -141,10 +141,10 @@ bool gen::next(Int& out)
 // L10: def g(a: int, r: int, q: int) -> str:
 SNK_SMALL str g(Int a, Int r, Int q)
 {
-    SNK_DEF("g", 10, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("g", 10, str);
 
     // L11: return f"{a} {r} {q}"
-    str value_1 = py::format(a, " ", r, " ", q);  SNK_KEEP(value_1); SNK_CHECK_GC(11);
+    str value_1 = py::format(a, " ", r, " ", q);  SNK_CHECK(11); SNK_GC_WITH(value_1);
     return value_1;
 }
 

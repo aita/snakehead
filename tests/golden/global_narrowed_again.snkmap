@@ -1,31 +1,31 @@
 snakehead-sourcemap 1
 file global_narrowed_again.cppm global_narrowed_again.py
-30 5 class C:
-42 10 class D(C):
+31 5 class C:
+43 10 class D(C):
 file global_narrowed_again.impl.cpp global_narrowed_again.py
-28 6 def __init__(self, n: int) -> None:
-30 7 self.n = n
-34 11 def low(self) -> int:
-36 12 return -self.n
-40 19 def clear() -> None:
-42 21 LAST = None
-43 22 U = "s"
-48 25 def kept() -> str:
-54 27 LAST = C(1)
-55 28 U = 5
-58 29 if LAST is not None:
-59 30 n = LAST.n
-60 31 clear()
-61 32 try:
-63 33 return str(LAST.n)
-l 62 68
-70 35 print(n, e)
-l 69 71
-72 32 try:
-75 36 return ""
-f 49 76 25 kept
-79 39 def sub() -> int:
-85 41 LAST = D(4)
+29 6 def __init__(self, n: int) -> None:
+31 7 self.n = n
+35 11 def low(self) -> int:
+37 12 return -self.n
+41 19 def clear() -> None:
+43 21 LAST = None
+44 22 U = "s"
+49 25 def kept() -> str:
+55 27 LAST = C(1)
+56 28 U = 5
+59 29 if LAST is not None:
+60 30 n = LAST.n
+61 31 clear()
+62 32 try:
+64 33 return str(LAST.n)
+l 63 69
+71 35 print(n, e)
+l 70 72
+73 32 try:
+76 36 return ""
+f 50 77 25 kept
+80 39 def sub() -> int:
+86 41 LAST = D(4)
 87 42 if isinstance(LAST, D):
 89 43 k = LAST.low()
 92 44 clear()
@@ -36,7 +36,7 @@ l 94 99
 l 100 102
 103 45 try:
 106 49 return 0
-f 80 107 39 sub
+f 81 107 39 sub
 110 68 def other() -> None:
 112 70 V = "s"
 117 73 def member() -> int:

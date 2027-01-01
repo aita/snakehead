@@ -18,16 +18,16 @@ import snakehead;
 namespace snk::parts {
 
 namespace py = snakehead;
-using py::Int, py::str;
+using py::str;
 
 constexpr const char* snk_file_ = "parts.py";
 
 // L6: def __init__(self, n: int) -> None:
-SNK_SMALL void Part::init_(Int n)
+SNK_SMALL void Part::init_(std::int64_t n)
 {
     SNK_DEF("__init__", 6, void);
 
-    py::set_field(this, &Part::n, &Part::fields_set_, 0) = py::stored<Int>(this, n);
+    py::set_field(this, &Part::n, &Part::fields_set_, 0) = n;
     py::set_field(this, &Part::label, &Part::fields_set_, 1) = py::stored<str>(this, "");
             SNK_ROOTS(this, (str) describe_1);
     // L9: self.label = self.describe()

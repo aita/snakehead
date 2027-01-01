@@ -6,11 +6,12 @@
 //
 // Imports beyond `import m` and `from m import x` (SPEC.md 7.2): `from m import *` with and
 // without __all__, imports inside functions, locals named like imported modules, `import ... as`
-// of a built-in module, and a module found on snakehead.build's paths (../shared, which CPython
+// of a built-in module, and a module found on snakehead.toml's paths (../shared, which CPython
 //         finds
 // on PYTHONPATH). The last line raises KeyError in tools.py, uncaught.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module shelf;
@@ -32,7 +33,7 @@ Int count_items(list<Int> tools);
 
 // L21: def shadowed() -> int:
 // A local named like an imported module.
-SNK_SMALL Int shadowed();
+SNK_SMALL std::int64_t shadowed();
 
 // L28: def lazy_area(w: float, h: float) -> float:
 SNK_SMALL double lazy_area(double w, double h);
@@ -41,18 +42,18 @@ SNK_SMALL double lazy_area(double w, double h);
 SNK_SMALL double lazy_root(double x);
 
 // L40: def lazy_module(n: int) -> int:
-SNK_SMALL Int lazy_module(Int n);
+SNK_SMALL std::int64_t lazy_module(std::int64_t n);
 
 // L49: def inner(k: int) -> int:
 struct inner_closure_0 {
-    Int n;
+    std::int64_t n;
     Int operator()(Int k);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L46: def nested(n: int) -> int:
-Int nested(Int n);
+Int nested(std::int64_t n);
 
 // L55: def main() -> None:
 void main();

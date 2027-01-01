@@ -147,7 +147,7 @@ let of_the_system l = l.header = "" && l.sources.files = []
 (* It is taken from the system alone *)
 let no_sources l = l.sources.urls = [] && l.sources.files = []
 
-(* --c-libs=MODE, or build(c_libs=MODE) in snakehead.build *)
+(* --c-libs=MODE, or c-libs in [build] of snakehead.toml *)
 type mode = Auto | System | Static | Source
 
 let mode_of = function "auto" -> Some Auto | "system" -> Some System | "static" -> Some Static | "source" -> Some Source | _ -> None

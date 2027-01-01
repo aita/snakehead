@@ -5,9 +5,9 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 32 145 return repr(obj)
 file dynamic_early_reads.cppm dynamic_early_reads.py
 25 14 class K:
-61 33 tried(lambda: GIVEN)
-82 35 tried(lambda a: a + a, k)
-89 45 tried(lambda a: a + a, k)
+60 33 tried(lambda: GIVEN)
+81 35 tried(lambda a: a + a, k)
+88 45 tried(lambda a: a + a, k)
 file dynamic_early_reads.impl.cpp dynamic_early_reads.py
 24 15 def __init__(self, x):
 26 16 self.x = x
@@ -74,6 +74,6 @@ g 253
 254 46 tried(repr, k)
 f 158 258 1 <module>
 262 0 
-g 318
-g 322
-g 325
+g 317
+g 321
+g 324

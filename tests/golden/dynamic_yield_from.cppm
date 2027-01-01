@@ -35,7 +35,6 @@ struct It : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     std::int64_t n{};
-    Any dyn_attrs_{};
 
     SNK_SMALL void init_();
 

@@ -797,9 +797,8 @@ template <class T> Iterator<T>* deque<T>::_iter_of(deque<T>* other)
     SNK_LIB_FRAME(Iterator<T>*);
 
     // L172: return iter(self._items()) if other is self else iter(other)
-    bool tmp_1 = py::same_object(other, this);  SNK_CHECK(172);
     Iterator<T>* value_1;  SNK_ROOTS_IN(py::ctx(), this, other);
-    if (tmp_1) {
+    if (py::same_object(other, this)) {
         list<T> _items_1 = _items();  SNK_CHECK(172);
         value_1 = py::iter_list(_items_1);
     } else {

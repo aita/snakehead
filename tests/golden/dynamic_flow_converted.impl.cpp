@@ -92,9 +92,9 @@ Node* Queue::add(Node* node)
     Node* at = this->first;  SNK_KEEP(at);
     // L33: while at.next is not NO_NODE:
     //          at = at.next
-    while (true) {  SNK_GC();
+    while (true) {
         SNK_REQUIRE(py::not_none_attr_ok(at, "next"), 33);
-        if (!(!py::any_is(py::box(py::not_none(at)->next), dynamic_flow_converted::NO_NODE)))
+        if (!(!py::same_object(py::not_none(at)->next, dynamic_flow_converted::NO_NODE)))
             break;  SNK_POLL(33);
         // L34: at = at.next
         SNK_REQUIRE(py::not_none_attr_ok(at, "next"), 34);
@@ -225,15 +225,14 @@ SNK_SMALL Node* first_of(Int n)
     SNK_DEF("first_of", 74, Node*);
 
     // L75: return Node(n, n) if n else NO_NODE
-    Any value_1;  SNK_ROOTS(value_1, (Node*) tmp_1);
+    Any value_1;
     if (n != 0) {
         Node* node_1 = py::init(py::make<Node>(), n, n);  SNK_CHECK(75);
-        value_1 = py::box(node_1);  SNK_KEEP(value_1); SNK_GC();
+        value_1 = py::box(node_1);  SNK_GC_WITH(value_1);
     } else {
-        value_1 = dynamic_flow_converted::NO_NODE;  SNK_KEEP(value_1);
+        value_1 = dynamic_flow_converted::NO_NODE;
     }
-    Node* tmp_1 = py::dyn::to_object<Node>(value_1, true);
-            SNK_KEEP(tmp_1); SNK_DROP(value_1); SNK_CHECK_GC(75);
+    Node* tmp_1 = py::dyn::to_object<Node>(value_1, true);  SNK_CHECK(75); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -342,7 +341,7 @@ void main()
     // L105: print(head.value, back is head, total(back), total(held["head"].next))
     SNK_REQUIRE(py::not_none_attr_ok(head, "value"), 105);
     Any held105 = py::not_none(head)->value;  SNK_KEEP(held105);
-    bool held105_2 = py::any_is(back, py::box(head));  SNK_GC();
+    bool held105_2 = py::same_object(back, head);
     Any held105_3 = dynamic_flow_converted::total(back);  SNK_KEEP(held105_3); SNK_CHECK(105);
     Any tmp_3 = py::dyn::getitem(held, py::box(str("head")));  SNK_KEEP(tmp_3); SNK_CHECK_GC(105);
     Node* tmp_4 = py::dyn::is_a<Node>(tmp_3) ? static_cast<Node*>(py::dyn::as_a<Node>(tmp_3)->next)
@@ -501,7 +500,6 @@ void Node::trace_fields(py::Tracer& t) const
     py::trace(t, this->key);
     py::trace(t, this->value);
     py::trace(t, this->next);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Node, "Node", "__main__");
@@ -555,8 +553,7 @@ static const py::dyn::Method snk_dyn_Node_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Node_init_[] = {{"key", 0, false}, {"value", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Node_{&Node::descriptor, snk_dyn_Node_fields_, 3,
-        snk_dyn_Node_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Node*>(o)->dyn_attrs_; }, snk_dyn_Node_init_, 2,
+        snk_dyn_Node_methods_, 1, nullptr, 0, nullptr, snk_dyn_Node_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Node>(), a0_, a1_))); },

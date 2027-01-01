@@ -10,6 +10,7 @@
 // and a main thread that sleeps and joins while others allocate.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -46,7 +47,7 @@ inline list<bool> OK = list<bool>::of_object(nullptr);
 void work(Int n);
 
 // L35: def late(n: int) -> str:
-SNK_SMALL str late(Int n);
+SNK_SMALL str late(std::int64_t n);
 
 // L45: lambda:
 struct lambda_closure_0 {

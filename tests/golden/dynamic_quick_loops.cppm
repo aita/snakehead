@@ -31,7 +31,6 @@ struct Grid : Object {
     Int width{};
     Int height{};
     py::array<double> data{};
-    Any dyn_attrs_{};
 
     // L9: def __init__(self, w, h, data=None):
     SNK_SMALL void init_(Int w, Int h,

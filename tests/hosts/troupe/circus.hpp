@@ -1,6 +1,6 @@
 // The troupe test's host API (hand-written host code): a class whose virtual methods the script's
 // classes override. The host (troupe_run.cpp) knows no class or function of the script's: it finds
-// them by name (build(register=True), snakehead/program.hpp). circus.py is the CPython twin.
+// them by name (modules = true in [exports], snakehead/program.hpp). circus.py is the CPython twin.
 #pragma once
 
 #include <cstdint>

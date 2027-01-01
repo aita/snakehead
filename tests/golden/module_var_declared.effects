@@ -1,11 +1,14 @@
+[../../stdlib/snakehead_group_parts.py]
+$init: noraise; may allocate: line 10 allocates a list
 [../../stdlib/contextlib.py]
 nullcontext.__init__: noraise; noalloc
 nullcontext.__enter__: noraise; noalloc
 nullcontext.__exit__: noraise; noalloc
+$init: noraise; may allocate: line 34 calls $init, which allocates a list (line 10)
 [module_var_declared.py]
 Node.__init__: noraise; noalloc
 label: noraise; noalloc
 add: noraise; may allocate: line 45 allocates a list
 grow: noraise; may allocate: line 50 makes an int that has no range (`size` is a module variable), which may be a big int, which allocates
-$init: may raise NameError; may allocate: line 27 makes an int that has no range (`int("7")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
-$start: may raise NameError; may allocate: line 3 calls $init, which makes an int that has no range (`int("7")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 27)
+$init: may raise NameError; may allocate: line 3 calls $init, which calls $init, which allocates a list (line 10)
+$start: may raise NameError; may allocate: line 3 calls $init, which calls $init, which calls $init, which allocates a list (line 10)

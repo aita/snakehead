@@ -118,7 +118,7 @@ A list the function made and never let out of it stands across all of these but 
 
 1. no module is `threading` or `_thread`, whoever imports it, a standard module too: the front end loads
    what is imported, so the program's modules say it (and `--threads=always` says it of any program); and
-2. the host has not declared that threads of its own run the program's code: `build(host_threads=True)`
+2. the host has not declared that threads of its own run the program's code: `threads = true` in `[host]`
    in the project file, or `-X host-threads`. The program's HIR as JSON carries the declaration.
 
 `--threads=racy` (SPEC.md 5.3, T2) changes nothing in these proofs: a list other code may reach keeps no
@@ -518,7 +518,7 @@ changes no answer it can show (candidates about atoms that change with a pass), 
 ## 10. Points for the owner
 
 1. **Lists in fields** lose their check where the program has no threads (section 3, which also says how that is
-   known). `build(host_threads=True)` is a new word of the project file, for the proofs only.
+   known). `threads = true` in `[host]` is a new word of the project file, for the proofs only.
 2. **The limits are part of the language** (decided: SPEC.md 3.3), since `@noalloc` and `@noraise` accept
    by them. Until 0.3 is out they are free to move.
 3. **An ordinary function that is accepted under `@noraise` may stop being so** when a call in it starts to

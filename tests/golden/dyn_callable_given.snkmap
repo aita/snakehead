@@ -7,11 +7,11 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 57 70 return len(obj)
 file dyn_callable_given.cppm dyn_callable_given.py
 25 45 class A:
-37 50 class Adder:
-91 64 print(twice(lambda n: n + 1, 5))
-98 65 print(t(add, 1), t(lambda n: n * 2, 3), t(Adder(4), 1), t(Adder(4).by, 1), t(abs, -3))
-105 66 print([join, 1][0](lambda s, x: s + str(x), ["a", "b"]))
-112 70 e(lambda n: seen.append(-n), 6)
+36 50 class Adder:
+89 64 print(twice(lambda n: n + 1, 5))
+96 65 print(t(add, 1), t(lambda n: n * 2, 3), t(Adder(4), 1), t(Adder(4).by, 1), t(abs, -3))
+103 66 print([join, 1][0](lambda s, x: s + str(x), ["a", "b"]))
+110 70 e(lambda n: seen.append(-n), 6)
 file dyn_callable_given.impl.cpp dyn_callable_given.py
 26 46 def m(self, n: int) -> int:
 28 47 return n * 3
@@ -115,7 +115,7 @@ l 512 514
 l 505 515
 f 269 516 1 <module>
 520 0 
-g 575
-g 596
-g 600
-g 603
+g 574
+g 595
+g 599
+g 602

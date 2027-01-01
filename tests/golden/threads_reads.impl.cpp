@@ -54,17 +54,17 @@ SNK_SMALL void Random::init_(Int seed)
 }
 
 // L33: def below(self, n: int) -> int:
-SNK_SMALL Int Random::below(Int n)
+SNK_SMALL std::int64_t Random::below(std::int64_t n)
 {
-    SNK_DEF_LEAF("below", 33, Int);
+    SNK_DEF_LEAF("below", 33, std::int64_t);
 
     py::store(this, this->s,
             py::small(static_cast<std::int64_t>(py::load(this->s).low_bits() * 1103515245ULL +
             12345ULL & 2147483647ULL)));
     // L35: return (self.s >> 8) % n
     Int mod_1{};
-    SNK_REQUIRE(py::own::mod<1>(py::rshift(py::load(this->s), Int(8)), n, mod_1), 35);
-    return mod_1;
+    SNK_REQUIRE(py::own::mod<1>(py::rshift(py::load(this->s), Int(8)), py::small(n), mod_1), 35);
+    return mod_1.value();
 }
 
 Int lambda_closure_0::operator()(Node* n)
@@ -260,8 +260,8 @@ void read(Int seed, list<str> bad)
 {
     SNK_DEF("read", 109, void);
     SNK_ROOTS(seed, bad, (py::stack<Random>) random_obj, (Random*) r, (Int) reads, (Node*) n,
-            (Int) i, (list<Int>) items_1, (list<Int>) items_2, (list<double>) items_3,
-            (list<str>) items_4, (str) item_4, (list<str>) a, (str) item_5, (list<Node*>) items_5,
+            (list<Int>) items_1, (list<Int>) items_2, (list<double>) items_3, (list<str>) items_4,
+            (str) item_4, (list<str>) a, (str) item_5, (list<Node*>) items_5,
             (list<std::pair<Int, Int>>) items_6, (py::shadow::ErasedWide) held,
             (list<list<Int>>) items_7, (list<Int>) xs, (Int) item_10,
             (py::shadow::ErasedWide) held_2, (Node*) n_item_1, (py::shadow::ErasedWide) held_3,
@@ -278,8 +278,8 @@ void read(Int seed, list<str> bad)
         bool missed = false;
         SNK_TRY {
             // L115: i = r.below(120) - 40
-            Int below_1 = r->below(120);  SNK_CHECK(115);
-            Int i = below_1 - 40;  SNK_KEEP(i);
+            std::int64_t below_1 = r->below(120);  SNK_CHECK(115);
+            std::int64_t i = below_1 - 40;
             // L116: if ALL.small[i] % 7 != 0:
             //           bad.append("small")
             list<Int> items_1 = py::load(py::load_global(threads_reads::ALL)->small);

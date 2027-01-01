@@ -113,9 +113,11 @@ public:
 
 #if !defined(SNAKEHEAD_THREADS)
     // The first of [p, end) that a trace has to look at: groups of small ints and of floats, which
-    // hold no reference, are passed over (a long list of numbers: ListObject::trace_from).
+    // hold no reference, are passed over (a long list of numbers: ListObject::trace_from), and None.
     static inline const Any* past_numbers(const Any* p, const Any* end)
     {
+        while (p != end && p->type_ == nullptr)
+            ++p;
         for (; end - p >= 4; p += 4) {
             const Descriptor* const type = p->type_;
             if (type != &int_type && type != &float_type)
@@ -743,6 +745,17 @@ void exception_set_value(BaseException* e, const Int& which, const Any& v);
 void exception_set_cause(BaseException* e, BaseException* c);
 void exception_set_context(BaseException* e, BaseException* c);
 void exception_set_suppress_context(BaseException* e, bool v);
+
+// What the runtime holds of an exception group (stdlib/snakehead_groups.py): its message, then its exceptions, for the
+// report; a part of a group gets the traceback, the context, the cause and a copy of the notes; and whether two have the same
+// ones. `handle_now`: e is the exception being handled, until the end of the except clause that is running.
+void group_begin(BaseException* e, const str& message);
+void group_add(BaseException* e, BaseException* item);
+Int group_size(const BaseException* e);   // -1 for an exception that is no group
+BaseException* group_item(const BaseException* e, const Int& i);
+void copy_metadata(const BaseException* from, BaseException* to);
+bool same_metadata(const BaseException* a, const BaseException* b);
+void handle_now(BaseException* e);
 
 // StopIteration.value: its first argument, or None (CPython's StopIteration.__init__), boxed as
 // typeshed types it (Any).

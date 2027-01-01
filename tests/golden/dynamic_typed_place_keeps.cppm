@@ -15,7 +15,7 @@ import snakehead;
 namespace snk::dynamic_typed_place_keeps {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list;
+using py::Int, py::Object, py::list;
 
 }  // namespace snk::dynamic_typed_place_keeps
 
@@ -26,7 +26,6 @@ struct N : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    Any dyn_attrs_{};
 
     // L9: def __init__(self, n):
     SNK_SMALL void init_(Int n);
@@ -40,7 +39,6 @@ struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     py::member<N> o{};
-    Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
     void init_(N* o);

@@ -28,12 +28,11 @@ export namespace snk::dynamic_class_numbers_named {
 struct Late : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L14: def read(self):
     SNK_SMALL Any read();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 inline Any snk_u_Zudyncls_LateZd_size{};

@@ -5,4 +5,4 @@ class excel: heap
 class Dialect: heap
 def $init() -> None: may raise UnicodeEncodeError, AttributeError, TypeError, ValueError, RecursionError; may allocate
 def $start() -> None: may raise UnicodeEncodeError, AttributeError, TypeError, ValueError, RecursionError; may allocate
-cpp-interface ea0e5b43d434b32a0225f9e95a9bc116
+cpp-interface bd0652c8547d7b6a84572c0ade7fad4d

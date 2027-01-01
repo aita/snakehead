@@ -3803,6 +3803,9 @@ def one_program(t: Runner, d: Path, name: str, text: str, *more: str) -> int:
 
 
 OPERATED = '''
+import math
+
+
 class V:
     def __init__(self, x=0, y=0):
         self.x = x
@@ -4083,7 +4086,30 @@ def hidden(n):
     return s
 
 
+class Real:
+    def __init__(self, x):
+        self.x = x
+
+    def __float__(self):
+        self.x = self.x + 0.5
+        return self.x
+
+
+def reals(xs, n):
+    """What a function of math is given that may be anything."""
+    s = 0.0
+    for i in range(n):
+        x = xs[i % len(xs)]
+        try:
+            s += math.sqrt(x) + math.sqrt(x * 2.0 + i)
+        except (TypeError, ValueError) as e:
+            s += len(str(e))
+        s += math.sqrt(i * i + 0.25) + math.floor(math.sqrt(i * 2))
+    return round(s, 6)
+
+
 def main():
+    print(reals([1.5, 2.25], 200), reals([4, 2.0, True], 200), reals([Real(2.0), 3], 90), reals(["a", 1 << 70, -1.0, 2.5, None], 90))
     print(typed(300), same(200), minus(1.5, 300), minus(3, 300), minus(1 << 46, 90), minus((1 << 47) - 1, 7), minus(-(1 << 47), 7), minus(0.0, 3))
     f = Spline([V(1, 2), V(3, 1), V(0.5, 0), V(2, 2)])
     print(called([f, V(1, 2)], 300), called([f], 50), called([V(1, 1), lambda t: V(t, t), W(1, 2)], 90), one_called(300))

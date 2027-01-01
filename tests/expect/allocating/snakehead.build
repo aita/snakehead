@@ -1,3 +1,0 @@
-"""The allocation check's program: the entries test's host module and stub."""
-sources("../../hosts/entries/tasks.cppm")
-stubgen_files("tasks.snkstub")

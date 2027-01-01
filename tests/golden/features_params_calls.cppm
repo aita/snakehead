@@ -11,6 +11,7 @@
 // methods as values; the order arguments are evaluated in.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -46,10 +47,10 @@ struct Greeter : Object {
 struct Plain : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L95: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L98: def add(self, x: int) -> int:
     SNK_SMALL Int add(Int x);
@@ -61,19 +62,19 @@ inline Int COUNTER{};
 inline str LABEL{};
 
 // L11: def bump(step: int = 1) -> int:
-SNK_SMALL Int bump(Int step = 1);
+SNK_SMALL Int bump(std::int64_t step = 1);
 
 // L17: def set_label(text: str) -> str:
 SNK_SMALL str set_label(str text);
 
 // L23: def sum_all(*xs: int, start: int = 0) -> int:
-Int sum_all(tuple_of<Int> xs, Int start = 0);
+Int sum_all(tuple_of<Int> xs, std::int64_t start = 0);
 
 // L30: def tag(name: str, *values: str, sep: str = ",", prefix: str = "#", end: str = "!") -> str:
 str tag(str name, tuple_of<str> values, str sep = ",", str prefix = "#", str end = "!");
 
 // L34: def divide(a: int, b: int, /, mode: str = "text") -> str:
-SNK_SMALL str divide(Int a, Int b, str mode = "text");
+SNK_SMALL str divide(std::int64_t a, std::int64_t b, str mode = "text");
 
 // L44: def step(by: int) -> int:
 struct step_closure_0 {
@@ -84,18 +85,18 @@ struct step_closure_0 {
 };
 
 // L41: def make_counter(start: int) -> Callable[[int], int]:
-fn<Int(Int)> make_counter(Int start);
+fn<Int(Int)> make_counter(std::int64_t start);
 
 // L53: lambda x:
 struct lambda_closure_1 {
-    Int n;
+    std::int64_t n;
     Int operator()(Int x);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L52: def make_adder(n: int) -> Callable[[int], int]:
-fn<Int(Int)> make_adder(Int n);
+fn<Int(Int)> make_adder(std::int64_t n);
 
 // L57: lambda x:
 struct lambda_closure_2 {
@@ -112,14 +113,14 @@ fn<Int(Int)> compose(fn<Int(Int)> f, fn<Int(Int)> g);
 // L63: def inner(x: int) -> int:
 struct inner_closure_3 {
     py::Cell<Int>* acc;
-    Int n;
+    std::int64_t n;
     Int operator()(Int x);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L60: def outer(n: int) -> int:
-Int outer(Int n);
+Int outer(std::int64_t n);
 
 // L74: def go(k: int, acc: int = 1) -> int:
 struct go_closure_4 {
@@ -130,16 +131,16 @@ struct go_closure_4 {
 };
 
 // L73: def fact(n: int) -> int:
-Int fact(Int n);
+Int fact(std::int64_t n);
 
 // L81: def defaults(x: int, scale: int = 10, offset: int = -1) -> int:
-SNK_SMALL Int defaults(Int x, Int scale = 10, Int offset = -1);
+SNK_SMALL std::int64_t defaults(std::int64_t x, std::int64_t scale = 10, std::int64_t offset = -1);
 
 // L102: def apply(f: Callable[[int], int], xs: list[int]) -> list[int]:
 list<Int> apply(fn<Int(Int)> f, list<Int> xs);
 
 // L106: def order(tag_name: str) -> int:
-SNK_SMALL Int order(str tag_name);
+SNK_SMALL std::int64_t order(str tag_name);
 
 // L127: lambda x:
 struct lambda_closure_5 {

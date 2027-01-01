@@ -8,6 +8,7 @@
 // A for whose body gives another value to the place it walks: the loop goes on over the first.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -30,10 +31,10 @@ inline constexpr const char* snk_file_ = "for_place_bound_again.py";
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int v{};
+    std::int64_t v{};
 
     // L6: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(Int v);
+    SNK_SMALL void init_(std::int64_t v);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -45,7 +46,7 @@ struct World : Object {
     list<Node*> events = py::unfilled<list<Node*>>();
 
     // L11: def __init__(self, n: int) -> None:
-    void init_(Int n);
+    void init_(std::int64_t n);
 
     // L14: def run(self) -> int:
     Int run();

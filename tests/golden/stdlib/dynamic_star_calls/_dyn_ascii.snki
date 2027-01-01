@@ -1,0 +1,4 @@
+snakehead-interface 1
+module _dyn_ascii (../../stdlib/_dyn_ascii.py)
+imports 
+cpp-interface b0c314f4e6493a18e3008ee77ced5530

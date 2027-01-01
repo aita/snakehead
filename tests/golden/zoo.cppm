@@ -14,6 +14,7 @@
 // uncaught.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module zoo;
@@ -88,7 +89,7 @@ struct guarded final : Generator<Int, py::NoneType, py::NoneType> {
 SNK_SMALL Int capped(Int n);
 
 // L36: def take_all(stocks: list[Stock], n: int) -> int:
-Int take_all(list<::snk::inventory::Stock*> stocks, Int n);
+std::int64_t take_all(list<::snk::inventory::Stock*> stocks, std::int64_t n);
 
 // L46: def main() -> None:
 void main();

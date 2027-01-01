@@ -5,7 +5,7 @@ class Scale: heap
   field n: int
   def __init__(n: int) -> None: noalloc; escapes n
   def by(x: int) -> int: may allocate
-  def even(x: int) -> bool: may raise ZeroDivisionError; may allocate
+  def even(x: int) -> bool: may raise ZeroDivisionError; noalloc
   def both(a: int, b: int) -> int: may allocate
 class Plain: heap
   def go(n: int) -> int: virtual; noalloc; escapes n; overridden in infer_method_values.Double
@@ -42,4 +42,4 @@ def once(f: Callable[[int], int] | None) -> int: may raise RecursionError; may a
 def inc(x: int) -> int: may allocate
 def $init() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, TypeError, ZeroDivisionError, UnicodeEncodeError, KeyError; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, TypeError, ZeroDivisionError, UnicodeEncodeError, KeyError; may allocate
-cpp-interface 0912a6c8e64a15231c2d5f150f945d1f
+cpp-interface 96f71ce79b4183b0b443ee6c5897bf2d

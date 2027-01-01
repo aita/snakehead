@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module fixed_from_big_int;
@@ -25,7 +26,7 @@ inline Int count{};
 inline bool snk_h_set_count{};
 
 // L6: def f(k: int, v: int) -> str:
-str f(Int k, Int v);
+str f(std::int64_t k, Int v);
 
 // L33: def main() -> None:
 void main();

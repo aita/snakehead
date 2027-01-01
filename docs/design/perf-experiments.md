@@ -3,9 +3,13 @@
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
 **Status: measured** (2026-12-31, commit 79397b74e). A measure that commits can be compared by is built
-(`bench/instructions.py`). Of four ideas tried by hand with it, one is worth building: inlining in the compiler. The last two sections are the distance to C++ with hints, and a region for Havlak.
+(`bench/instructions.py`). Of four ideas tried by hand with it, one is worth building: inlining in the compiler. The last sections are the distance to C++ with hints, and a region for Havlak, and why Permute is slow.
 
 The programs edited for this page are not kept. The compiler was not changed.
+
+**The programs with hints here were rewritten, not only hinted**: `bench/awfy` then had asserts, other tests of None and in CD and Havlak other containers beside the hints, and `bench/instructions.py` ran Havlak's search once more and not 50 times. Since 2026-12-31 a benchmark's
+program with hints is the original and its hints, no more ([bench/ORIGINALS.md](../../bench/ORIGINALS.md)), and its figures are in
+[bench/README.md](../../bench/README.md); those below are of the older programs.
 
 ## The verdicts
 
@@ -160,7 +164,7 @@ they add up, and another order would give other shares: a frame that only keeps 
 no switch takes away: allocation, indirections and the shape of the code.
 
 With every switch at once the time is 0.8 to 1.25 times C++ for Sieve, Richards, List, Mandelbrot, Towers, NBody, Queens and Bounce, so
-nothing else stands between them and the goal. Permute stays at 2.7x (2.25x with 64-bit ints alone), and CD and Havlak are below.
+nothing else stands between them and the goal. Permute stays at 2.7x (2.25x with 64-bit ints alone; why is below), and CD and Havlak are below.
 
 **Fixed-width hints** (`i32` for counters, parameters and elements), as a user could write them, with no change of the compiler:
 
@@ -177,6 +181,38 @@ So hints alone bring none of the five under 1.5x in time.
 What stands for Python's meaning: an int that grows past a word, an index error, `RecursionError` at its depth, Ctrl-C in a
 loop. Each can go where it is proved not to matter, and none of these programs needs it. No program was shown to be out of reach for
 the sake of CPython's results.
+
+## Why Permute stays at twice C++'s time
+
+With 64-bit ints Permute takes 2.4 times the instructions of C++ and 2.25 times the time; with every test out its loop is
+nearly C++'s, and the time is no better. The time is in the registers that `_permute` saves, not in the tests. It calls
+itself 8,660 times a run, 5,040 of them with `n == 1`, which does four things and returns, and each call saves and restores every
+register the loop needs. The suite's C++ needs three. The same C++ with nothing changed but the registers it must save:
+
+| registers saved | 3 (as it is) | 4 | 5 | 6 |
+|---|---:|---:|---:|---:|
+| ms | 4.8 | 7.7 | 8.3 | 9.1 |
+
+So C++ stands just before a step of 60%, and any fourth register takes it: C++ with `int64_t` for `int32_t` takes 7.5 ms, 1.6 times
+itself. Our function saves five with 64-bit ints, and six with every test out, as the loop there is cut into blocks for
+the interrupt test: that is why taking more out made it slower. Why the fourth costs so much was not found (the machine has no
+performance counters). A never-taken branch added to the C++, at the entry or before the loop, costs nothing.
+
+**What helps** is to do the short case before anything is saved, in the caller. By hand, in C++:
+
+| | as written | the case `n == 1` in the caller |
+|---|---:|---:|
+| the suite's C++ | 4.8 ms | 4.2 ms |
+| with 64-bit ints and the list read again at each element, as ours | 8.0 ms | 4.6 ms |
+| a model of our code, with all its tests | 10.2 ms | 8.3 ms |
+| the model without the bounds and exception tests | 10.3 ms | 7.1 ms |
+
+The model is a small C++ program with the tests our function makes; it was not built through the compiler. The last figure is 1.5 times C++,
+and needs three things: ints proved to fit a word, the bounds and exception tests of `_swap` proved away, and the short case in the caller. The second
+alone gains nothing. For the compiler: a function
+that calls itself and begins with a test, one side of which calls nothing, is given in two parts. The test and the short side go into each caller,
+the rest stays a function. Towers (`disks == 1`) and List (`next is None`, `length == 0`) have the same shape; they were not tried. The depth is to be
+tested in the short side too, so that `RecursionError` comes where it did, and a traceback must name the function as before.
 
 ## Havlak: storage given back as a whole
 

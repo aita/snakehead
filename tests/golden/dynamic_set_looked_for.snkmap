@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file dynamic_set_looked_for.cppm dynamic_set_looked_for.py
 31 20 class Same:
-54 15 print(attempt(s.add, {1}), attempt(lambda: {{1}}), attempt(lambda: [1] in s), attempt(lambda: {} in s), attempt(s.discard, []), attempt(lambda: {1: 2}[{1}]))
+53 15 print(attempt(s.add, {1}), attempt(lambda: {{1}}), attempt(lambda: [1] in s), attempt(lambda: {} in s), attempt(s.discard, []), attempt(lambda: {1: 2}[{1}]))
 file dynamic_set_looked_for.impl.cpp dynamic_set_looked_for.py
 30 21 def __hash__(self):
 35 22 return hash(frozenset([5]))
@@ -22,25 +22,25 @@ f 57 85 5 attempt
 f 88 97 15 <lambda>
 f 100 107 15 <lambda>
 f 110 117 15 <lambda>
-f 120 129 15 <lambda>
-132 0 
-161 12 s = {frozenset([1]), frozenset([2, "a"]), frozenset(), 3}
-172 13 print({1} in s, {"a", 2} in s, set() in s, {3} in s, {1, 2} not in s, {1} in frozenset(s), {1} in [{1}], {1} in ({1},))
-204 14 print(s.discard({9}), len(s), s.discard({1}), len(s), s.remove(set()), len(s), attempt(s.remove, {1}), attempt(frozenset(s).__contains__, {2, "a"}))
-241 15 print(attempt(s.add, {1}), attempt(lambda: {{1}}), attempt(lambda: [1] in s), attempt(lambda: {} in s), attempt(s.discard, []), attempt(lambda: {1: 2}[{1}]))
-g 250
-251 15 print(attempt(s.add, {1}), attempt(lambda: {{1}}), attempt(lambda: [1] in s), attempt(lambda: {} in s), attempt(s.discard, []), attempt(lambda: {1: 2}[{1}]))
-g 257
-258 15 print(attempt(s.add, {1}), attempt(lambda: {{1}}), attempt(lambda: [1] in s), attempt(lambda: {} in s), attempt(s.discard, []), attempt(lambda: {1: 2}[{1}]))
-g 264
-265 15 print(attempt(s.add, {1}), attempt(lambda: {{1}}), attempt(lambda: [1] in s), attempt(lambda: {} in s), attempt(s.discard, []), attempt(lambda: {1: 2}[{1}]))
-g 275
-276 15 print(attempt(s.add, {1}), attempt(lambda: {{1}}), attempt(lambda: [1] in s), attempt(lambda: {} in s), attempt(s.discard, []), attempt(lambda: {1: 2}[{1}]))
-281 16 t = {1, 2}
-285 17 print(t in {t.__class__, frozenset(t)}, t, frozenset([1, 2]) in s)
-297 29 print({5} in {Same()})
-311 30 print(s)
-f 133 312 1 <module>
-316 0 
-g 367
-g 370
+f 120 128 15 <lambda>
+131 0 
+160 12 s = {frozenset([1]), frozenset([2, "a"]), frozenset(), 3}
+171 13 print({1} in s, {"a", 2} in s, set() in s, {3} in s, {1, 2} not in s, {1} in frozenset(s), {1} in [{1}], {1} in ({1},))
+203 14 print(s.discard({9}), len(s), s.discard({1}), len(s), s.remove(set()), len(s), attempt(s.remove, {1}), attempt(frozenset(s).__contains__, {2, "a"}))
+240 15 print(attempt(s.add, {1}), attempt(lambda: {{1}}), attempt(lambda: [1] in s), attempt(lambda: {} in s), attempt(s.discard, []), attempt(lambda: {1: 2}[{1}]))
+g 249
+250 15 print(attempt(s.add, {1}), attempt(lambda: {{1}}), attempt(lambda: [1] in s), attempt(lambda: {} in s), attempt(s.discard, []), attempt(lambda: {1: 2}[{1}]))
+g 256
+257 15 print(attempt(s.add, {1}), attempt(lambda: {{1}}), attempt(lambda: [1] in s), attempt(lambda: {} in s), attempt(s.discard, []), attempt(lambda: {1: 2}[{1}]))
+g 263
+264 15 print(attempt(s.add, {1}), attempt(lambda: {{1}}), attempt(lambda: [1] in s), attempt(lambda: {} in s), attempt(s.discard, []), attempt(lambda: {1: 2}[{1}]))
+g 274
+275 15 print(attempt(s.add, {1}), attempt(lambda: {{1}}), attempt(lambda: [1] in s), attempt(lambda: {} in s), attempt(s.discard, []), attempt(lambda: {1: 2}[{1}]))
+280 16 t = {1, 2}
+284 17 print(t in {t.__class__, frozenset(t)}, t, frozenset([1, 2]) in s)
+296 29 print({5} in {Same()})
+310 30 print(s)
+f 132 311 1 <module>
+315 0 
+g 362
+g 365

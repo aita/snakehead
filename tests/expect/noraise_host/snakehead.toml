@@ -1,0 +1,5 @@
+# The @noraise host method check's program: the boundary test's host module and stub.
+
+[host]
+sources = ["../../hosts/boundary/gate.cppm"]
+stubs = ["gate.snkstub"]

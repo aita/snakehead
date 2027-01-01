@@ -12,6 +12,7 @@
 //         here.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -138,7 +139,7 @@ void unpacked_item();
 void formatted();
 
 // L56: def reversed_start(a: int, n: int) -> None:
-void reversed_start(Int a, Int n);
+void reversed_start(std::int64_t a, std::int64_t n);
 
 // L65: def any_all(xs: list[int]) -> None:
 void any_all(list<Int> xs);

@@ -196,10 +196,10 @@ std::pair<list<Int>, list<Int>> twice(Int n)
 
 Int inner_closure_0::operator()()
 {
-    SNK_DEF("inner", 50, Int);  SNK_ROOTS((Int) tmp_1);
+    SNK_DEF("inner", 50, Int);
 
     // L51: return len(r)
-    Int tmp_1 = py::dyn::len(r);  SNK_KEEP(tmp_1); SNK_CHECK_GC(51);
+    Int tmp_1 = py::dyn::len(r);  SNK_CHECK(51); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -349,12 +349,12 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void I::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void I::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(I, "I", "__main__");
+const py::GcType I::gc_type{sizeof(I), nullptr, nullptr, false, 0, &I::descriptor};
+const py::Descriptor I::descriptor{"I", nullptr, &I::gc_type, "__main__",
+        py::type_id("__main__", "I"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<I>};
 
 void inner_closure_0::trace_fields(py::Tracer& t) const
 {
@@ -368,7 +368,7 @@ static const py::dyn::Method snk_dyn_I_methods_[] = {
          return py::box(static_cast<I*>(o)->snk_u_ZuZuindex_Zu()); }},
 };
 static const py::dyn::ClassTable snk_dyn_I_{&I::descriptor, nullptr, 0, snk_dyn_I_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<I*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<I>())); }, "I", 0, nullptr, 0,
         &py::dyn::clone_object<I>};

@@ -1237,7 +1237,7 @@ void mir_step(Word* R, std::uint32_t ins, std::uint32_t how, Cell* cell)
 {
     const std::uint32_t a = opA(ins);
     Object* o = R[opB(ins)].p;
-    const bool iterates = o->type == &dyniter_class.gctype;
+    const bool iterates = is_dyniter_type(o->type);
     if (iterates && static_cast<DynIter*>(o)->kind == DI_GEN)
         o = static_cast<DynIter*>(o)->src.p;
     else if (iterates && (how & 0x7f) != M_DROP) {
@@ -1459,6 +1459,7 @@ const void* mir_made(std::int64_t what, std::uint32_t n, const Image* im)
     case 8: return reinterpret_cast<const void*>(std::uint64_t{tref_of(im, n)} << 32);
     case 10: return box_type(&snakehead::dyn::omitted).p;   // (one object, kept)
     case 12: return &range_class.gctype;
+    case 16: return &dyniter_classes[6].gctype;   // (unit.py, RANGE_STEPS)
     case 13: {   // (inline.py, by_name: the method that this name means for the class's objects, or no object's type)
         const VClass* const c = im->classrefs[n >> 20].vc;
         const Func* const f = im->funcs[n & 0xFFFFF];
@@ -1482,8 +1483,9 @@ const void* mir_made(std::int64_t what, std::uint32_t n, const Image* im)
             static_assert(offsetof(DynIter, count) == 16 && offsetof(DynIter, mode) == 52);
             if (sizeof(DynIter) != 64)   // (for a program that holds the VM it has one word more)
                 return none;
-            if (dyniter_class.gctype.trace == nullptr)
-                (void)new_dyniter_of(dyniter_class, "iterator", wp(nullptr), DI_RANGE, 0);
+            for (const DynIterKind kind : {DI_SEQ, DI_RANGE})
+                if (const DynIterName c = dyniter_name(kind); dyniter_classes[c.at].gctype.trace == nullptr)
+                    (void)new_dyniter_of(dyniter_classes[c.at], c.name, wp(nullptr), kind, 0);
             return &classes[64 / 16 - 1];
         }
         const VClass* const c = im->classrefs[n & 0xFFFFF].vc;
@@ -1656,7 +1658,7 @@ const void* mir_place(std::int64_t which, MirLoop* loop)
     case 31: return reinterpret_cast<const void*>(&mir_object_target);
     default:
         if (which >= std::int64_t{1} << 44)
-            return mir_made(which >> 40 & 15, static_cast<std::uint32_t>(which), loop->fn->image);
+            return mir_made((which >> 40) - 16, static_cast<std::uint32_t>(which), loop->fn->image);
         if (which >= std::int64_t{1} << 43) {
             auto& c = loop->cells[which];
             if (c == nullptr)
@@ -1678,7 +1680,7 @@ const void* mir_place(std::int64_t which, MirLoop* loop)
         if (which >= 60 && which < 100) {   // (unit.py, QUICK)
             static const void* const quick[] = {reinterpret_cast<const void*>(&mir_slice), reinterpret_cast<const void*>(&mir_copy), reinterpret_cast<const void*>(&mir_extend),
                                                 reinterpret_cast<const void*>(&mir_set_slice), reinterpret_cast<const void*>(&mir_pop), reinterpret_cast<const void*>(&mir_insert), reinterpret_cast<const void*>(&mir_method),
-                                                &dyniter_class.gctype, &gen_class.gctype, reinterpret_cast<const void*>(&mir_gen_end), &ctx().handling,
+                                                &dyniter_classes[0].gctype, &gen_class.gctype, reinterpret_cast<const void*>(&mir_gen_end), &ctx().handling,
                                                 reinterpret_cast<const void*>(&mir_box_typed), reinterpret_cast<const void*>(&mir_pow), reinterpret_cast<const void*>(&mir_to_int), reinterpret_cast<const void*>(&mir_bits),
                                                 reinterpret_cast<const void*>(&mir_random), reinterpret_cast<const void*>(&mir_step_gc), reinterpret_cast<const void*>(&mir_fill), reinterpret_cast<const void*>(&mir_taken), reinterpret_cast<const void*>(&mir_splice),
                                                 reinterpret_cast<const void*>(&mir_tuple_of), reinterpret_cast<const void*>(&mir_new_set), &set_class.gctype, reinterpret_cast<const void*>(&mir_square), reinterpret_cast<const void*>(&mir_walk),

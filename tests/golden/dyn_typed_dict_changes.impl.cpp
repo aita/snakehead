@@ -255,12 +255,12 @@ Any lambda_closure_30::operator()(Any s)
 
 Any lambda_closure_31::operator()()
 {
-    SNK_DEF("<lambda>", 85, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 85, Any);
 
     // L85: {"a": 1, "b": 2, "c": 3}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("a")), py::box(Int(1)), py::box(str("b")), py::box(Int(2)),
-            py::box(str("c")), py::box(Int(3))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(85);
+            py::box(str("c")), py::box(Int(3))});  SNK_CHECK(85); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -277,12 +277,12 @@ Any lambda_closure_32::operator()(Any s)
 
 Any lambda_closure_33::operator()()
 {
-    SNK_DEF("<lambda>", 86, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 86, Any);
 
     // L86: {3: "x", 1: "y", -1: "z"}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(Int(3)), py::box(str("x")), py::box(Int(1)), py::box(str("y")),
-            py::box(Int(-1)), py::box(str("z"))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(86);
+            py::box(Int(-1)), py::box(str("z"))});  SNK_CHECK(86); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -518,9 +518,9 @@ Any lambda_closure_12::operator()(Any d)
 {
     SNK_DEF("<lambda>", 67, Any);
 
-    static constinit const py::dyn::Site site_popitem_1{"popitem"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_popitem_1{"popitem"};
     // L67: d.popitem()
-    Any tmp_1 = py::dyn::callmethod(site_popitem_1, d, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(67);
+    Any tmp_1 = py::dyn::callmethod(site_popitem_1, d, {});  SNK_CHECK(67); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -528,9 +528,9 @@ Any lambda_closure_13::operator()(Any d)
 {
     SNK_DEF("<lambda>", 67, Any);
 
-    static constinit const py::dyn::Site site_clear_1{"clear"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_clear_1{"clear"};
     // L67: d.clear()
-    Any tmp_1 = py::dyn::callmethod(site_clear_1, d, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(67);
+    Any tmp_1 = py::dyn::callmethod(site_clear_1, d, {});  SNK_CHECK(67); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -716,9 +716,9 @@ Any lambda_closure_29::operator()(Any d)
 {
     SNK_DEF("<lambda>", 72, Any);
 
-    static constinit const py::dyn::Site site_popitem_1{"popitem"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_popitem_1{"popitem"};
     // L72: d.popitem()
-    Any tmp_1 = py::dyn::callmethod(site_popitem_1, d, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(72);
+    Any tmp_1 = py::dyn::callmethod(site_popitem_1, d, {});  SNK_CHECK(72); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -1075,7 +1075,6 @@ void snk_h_start()
 void Item::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Item, "Item", "__main__");
@@ -1091,7 +1090,6 @@ void Shop::trace_fields(py::Tracer& t) const
     py::trace(t, this->items);
     py::trace(t, this->nums);
     py::trace(t, this->tags);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Shop, "Shop", "__main__");
@@ -1179,8 +1177,7 @@ static const py::dyn::Method snk_dyn_Item_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Item_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Item_{&Item::descriptor, snk_dyn_Item_fields_, 1,
-        snk_dyn_Item_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Item*>(o)->dyn_attrs_; }, snk_dyn_Item_init_, 1,
+        snk_dyn_Item_methods_, 1, nullptr, 0, nullptr, snk_dyn_Item_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Item>(), a0_))); },
@@ -1258,8 +1255,7 @@ static const py::dyn::Method snk_dyn_Shop_methods_[] = {
          return py::box(static_cast<Shop*>(o)->seen()); }},
 };
 static const py::dyn::ClassTable snk_dyn_Shop_{&Shop::descriptor, snk_dyn_Shop_fields_, 9,
-        snk_dyn_Shop_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Shop*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Shop_methods_, 2, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Shop>()))); },
         "Shop.__init__", 0, nullptr, 0, &py::dyn::clone_object<Shop>};

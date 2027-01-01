@@ -11,6 +11,7 @@
 // specialisation of the member template, and calls name their type arguments.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module generic_constrained_methods;
@@ -63,10 +64,10 @@ struct Calc : Object {
 struct Counter : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L28: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     template <class T> T add(T x);
 
@@ -127,19 +128,19 @@ template <> inline str Calc::label<str>(str x)
 // L14: def label[S: (str, int)](self, x: S) -> str:
 template <> inline str Calc::label<Int>(Int x)
 {
-    SNK_DEF("label", 14, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("label", 14, str);
 
     // L15: return str(x) + "!"
-    str value_1 = py::format(x, "!");  SNK_KEEP(value_1); SNK_CHECK_GC(15);
+    str value_1 = py::format(x, "!");  SNK_CHECK(15); SNK_GC_WITH(value_1);
     return value_1;
 }
 // L23: def last_of[T: (int, float)](self, xs: list[T]) -> T:
 template <> inline Int Calc::last_of<Int>(list<Int> xs)
 {
-    SNK_DEF("last_of", 23, Int);  SNK_ROOTS((Int) total_1);
+    SNK_DEF("last_of", 23, Int);
 
     // L24: return self.total(xs) * 1
-    Int total_1 = total<Int>(xs);  SNK_KEEP(total_1); SNK_CHECK_GC(24);
+    Int total_1 = total<Int>(xs);  SNK_CHECK(24); SNK_GC_WITH(total_1);
     return total_1 * 1;
 }
 // L23: def last_of[T: (int, float)](self, xs: list[T]) -> T:
@@ -154,13 +155,13 @@ template <> inline double Calc::last_of<double>(list<double> xs)
 // L31: def add[T: (int, float)](self, x: T) -> T:
 template <> inline Int Counter::add<Int>(Int x)
 {
-    this->n = py::stored<Int>(this, this->n + 1);
+    this->n = py::counted_to(this->n + 1, "Counter.n");
     return x * 2;
 }
 // L31: def add[T: (int, float)](self, x: T) -> T:
 template <> inline double Counter::add<double>(double x)
 {
-    this->n = py::stored<Int>(this, this->n + 1);
+    this->n = py::counted_to(this->n + 1, "Counter.n");
     return x * 2.0;
 }
 

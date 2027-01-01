@@ -8,6 +8,7 @@
 // which str.strip() takes off and a number does not.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module number_space;
@@ -17,7 +18,7 @@ import snakehead;
 namespace snk::number_space {
 
 namespace py = snakehead;
-using py::Int, py::str;
+using py::str;
 
 }  // namespace snk::number_space
 
@@ -27,7 +28,7 @@ export namespace snk::number_space {
 str as_int(str s);
 
 // L12: def as_base(s: str, base: int) -> str:
-str as_base(str s, Int base);
+str as_base(str s, std::int64_t base);
 
 // L19: def as_float(s: str) -> str:
 str as_float(str s);

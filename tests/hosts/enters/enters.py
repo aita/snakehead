@@ -1,5 +1,5 @@
 """Lists that a host's frames and a worker thread use one element at a time, which are opened, as the host said that it keeps to its entries
-(build(host_enters=True); enters_run.cpp; run.py under CPython), and which the worker closes: between two frames, in one, and while
+(enters = true in [host]; enters_run.cpp; run.py under CPython), and which the worker closes: between two frames, in one, and while
 the host collects."""
 
 from threading import Event, Thread

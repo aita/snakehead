@@ -145,7 +145,7 @@ struct Shape : Object {
 
     SNK_SMALL str info();
 
-    SNK_SMALL static Int static_();
+    SNK_SMALL static std::int64_t static_();
 
     SNK_SMALL double snk_h_get0_SCALE();
 
@@ -320,7 +320,7 @@ inline list<str> snk_h_class_ItemZd_names = list<str>::of_object(nullptr);
 SNK_SMALL list<Int> noisy(str what);
 
 // L112: def make(n: int) -> Shape:
-SNK_SMALL Shape* make(Int n);
+SNK_SMALL Shape* make(std::int64_t n);
 
 // L117: def main() -> None:
 void main();

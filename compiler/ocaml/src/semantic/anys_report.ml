@@ -42,7 +42,7 @@ let names (p : program) md =
     end;
     body ~owner:loc (Printf.sprintf "%d:%d:%s:" loc.line loc.col name) stmts in
   enter_mod md;
-  List.iter (fun (f : func) -> if f.fmod = md then fn ~is_method:false f.floc_ f.name f.fsig.params f.fsig.ret f.body f.fast.body) (program_funcs p);
+  List.iter (fun (f : func) -> if f.fmod = md && not (Syntax.Complex_forms.is_real f.name) then fn ~is_method:false f.floc_ f.name f.fsig.params f.fsig.ret f.body f.fast.body) (program_funcs p);
   List.iter (fun (m : module_) -> if m.mod_name = md then Option.iter (fun (f : func) -> body "" f.body) m.main) p.modules;
   List.iter (fun (c : cls) ->
       if c.cmod = md then begin

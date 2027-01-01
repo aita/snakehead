@@ -1,0 +1,5 @@
+# The interrupt check's program: a host module that requests interrupts (SPEC.md 4.6).
+
+[host]
+sources = ["interrupter.cppm"]
+stubs = ["interrupter.snkstub"]

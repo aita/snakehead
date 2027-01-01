@@ -372,8 +372,8 @@ g 1482
 1483 115 _AS_INT = 0  # its __index__()
 file dynamic_struct_unset.cppm dynamic_struct_unset.py
 31 13 class U:
-42 31 class T:
-126 34 t = T(); print(t.go()); t.take = lambda d, fmt: ("mine", fmt); print(t.take(D, "<h"))
+41 31 class T:
+125 34 t = T(); print(t.go()); t.take = lambda d, fmt: ("mine", fmt); print(t.take(D, "<h"))
 file dynamic_struct_unset.impl.cpp dynamic_struct_unset.py
 30 14 def go(self): return rd(D, LATER)
 f 31 40 14 go

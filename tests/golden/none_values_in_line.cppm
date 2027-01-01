@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::none_values_in_line {
 
 namespace py = snakehead;
-using py::Any, py::Object;
+using py::Object;
 
 }  // namespace snk::none_values_in_line
 
@@ -27,12 +27,11 @@ export namespace snk::none_values_in_line {
 struct Base : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L6: def note(self):
     virtual void note();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L10: class Sub(Base):

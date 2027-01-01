@@ -5,10 +5,10 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 39 70 return len(obj)
 file dynamic_compare_types.cppm dynamic_compare_types.py
 30 6 class C:
-45 14 class A:
-54 38 class N:
-66 50 class N2:
-81 58 class A2:
+44 14 class A:
+52 38 class N:
+63 50 class N2:
+77 58 class A2:
 file dynamic_compare_types.impl.cpp dynamic_compare_types.py
 30 7 def __eq__(self, o):
 32 8 return True
@@ -61,8 +61,8 @@ g 182
 255 66 print(h(N2(), A2), h(N2(), int), h(A2, N2()))
 f 137 270 1 <module>
 274 0 
-g 342
-g 345
-g 365
-g 379
-g 382
+g 333
+g 336
+g 356
+g 370
+g 373

@@ -9,6 +9,7 @@
 // as after isinstance(x.e, A).
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -76,7 +77,7 @@ struct Y : Object {
     SNK_SMALL void init_(X* x);
 
     // L86: def go(self) -> int:
-    Int go();
+    std::int64_t go();
 
     void trace_fields(py::Tracer& t) const;
 };

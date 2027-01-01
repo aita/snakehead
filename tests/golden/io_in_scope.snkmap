@@ -2869,12 +2869,12 @@ l 2381 2385
 2435 44 tempdir: str | None = None
 2440 19 import os
 file io_in_scope.cppm io_in_scope.py
-33 25 class Holder:
-46 31 class Outer:
-107 93 class Job:
-120 101 class Steps:
-137 83 def workdir() -> Iterator[str]:
-184 108 return lambda: d.name
+34 25 class Holder:
+47 31 class Outer:
+108 93 class Job:
+121 101 class Steps:
+138 83 def workdir() -> Iterator[str]:
+185 108 return lambda: d.name
 file io_in_scope.impl.cpp io_in_scope.py
 38 26 def __init__(self, path: str) -> None:
 48 27 self.file = open(path, "w")
@@ -2966,21 +2966,21 @@ f 474 484 106 maker
 507 121 print("indirect", [os.path.isdir(x) for x in [p, q, r, s]])
 f 488 518 111 indirect
 521 124 def main() -> None:
-530 125 os.makedirs(ROOT, exist_ok=True)
-532 126 directory()
-533 127 temporary()
-534 128 descriptor()
-536 129 parameter(open(ROOT + "/param.txt", "w"))
-547 130 held()
-548 131 indirect()
-f 522 549 124 main
-552 1 """An object whose finalizer is seen (a file, a temporary file or directory) is alive while its variable
-559 5 import os
-560 6 import tempfile
-562 10 ROOT = "build/io_in_scope.tmp"
-564 134 main()
-568 135 for name in sorted(os.listdir(ROOT)):
-578 136 if name.endswith(".txt"):
-581 137 os.remove(os.path.join(ROOT, name))
-f 553 593 1 <module>
-597 1 """An object whose finalizer is seen (a file, a temporary file or directory) is alive while its variable
+525 125 os.makedirs(ROOT, exist_ok=True)
+527 126 directory()
+528 127 temporary()
+529 128 descriptor()
+531 129 parameter(open(ROOT + "/param.txt", "w"))
+542 130 held()
+543 131 indirect()
+f 522 544 124 main
+547 1 """An object whose finalizer is seen (a file, a temporary file or directory) is alive while its variable
+554 5 import os
+555 6 import tempfile
+557 10 ROOT = "build/io_in_scope.tmp"
+559 134 main()
+563 135 for name in sorted(os.listdir(ROOT)):
+573 136 if name.endswith(".txt"):
+576 137 os.remove(os.path.join(ROOT, name))
+f 548 588 1 <module>
+592 1 """An object whose finalizer is seen (a file, a temporary file or directory) is alive while its variable

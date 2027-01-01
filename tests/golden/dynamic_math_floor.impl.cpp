@@ -330,31 +330,33 @@ void snk_h_start()
 void Half::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->v);
-    py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(Half, "Half", "__main__");
+const py::GcType Half::gc_type{sizeof(Half), nullptr, nullptr, false, 0, &Half::descriptor};
+const py::Descriptor Half::descriptor{"Half", nullptr, &Half::gc_type, "__main__",
+        py::type_id("__main__", "Half"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Half>};
 
-void Index::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Index::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Index, "Index", "__main__");
+const py::GcType Index::gc_type{sizeof(Index), nullptr, nullptr, false, 0, &Index::descriptor};
+const py::Descriptor Index::descriptor{"Index", nullptr, &Index::gc_type, "__main__",
+        py::type_id("__main__", "Index"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Index>};
 
-void Own::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Own::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Own, "Own", "__main__");
+const py::GcType Own::gc_type{sizeof(Own), nullptr, nullptr, false, 0, &Own::descriptor};
+const py::Descriptor Own::descriptor{"Own", nullptr, &Own::gc_type, "__main__",
+        py::type_id("__main__", "Own"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Own>};
 
-void Plain::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Plain::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Plain, "Plain", "__main__");
+const py::GcType Plain::gc_type{sizeof(Plain), nullptr, nullptr, false, 0, &Plain::descriptor};
+const py::Descriptor Plain::descriptor{"Plain", nullptr, &Plain::gc_type, "__main__",
+        py::type_id("__main__", "Plain"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Plain>};
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
@@ -386,8 +388,7 @@ static const py::dyn::Method snk_dyn_Half_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Half_init_[] = {{"v", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Half_{&Half::descriptor, snk_dyn_Half_fields_, 1,
-        snk_dyn_Half_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Half*>(o)->dyn_attrs_; }, snk_dyn_Half_init_, 1,
+        snk_dyn_Half_methods_, 2, nullptr, 0, nullptr, snk_dyn_Half_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_float(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Half>(), a0_))); },
@@ -400,8 +401,7 @@ static const py::dyn::Method snk_dyn_Index_methods_[] = {
          return py::box(static_cast<Index*>(o)->snk_u_ZuZuindex_Zu()); }},
 };
 static const py::dyn::ClassTable snk_dyn_Index_{&Index::descriptor, nullptr, 0,
-        snk_dyn_Index_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Index*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Index_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Index>())); }, "Index", 0, nullptr, 0,
         &py::dyn::clone_object<Index>};
@@ -419,14 +419,14 @@ static const py::dyn::Method snk_dyn_Own_methods_[] = {
          return py::box(static_cast<Own*>(o)->snk_u_ZuZutrunc_Zu()); }},
 };
 static const py::dyn::ClassTable snk_dyn_Own_{&Own::descriptor, nullptr, 0, snk_dyn_Own_methods_, 3,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Own*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Own>())); }, "Own", 0, nullptr, 0,
         &py::dyn::clone_object<Own>};
 static const bool snk_dyn_Own_registered_ = py::dyn::register_class(&snk_dyn_Own_);
 // the names of class Plain for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::ClassTable snk_dyn_Plain_{&Plain::descriptor, nullptr, 0, nullptr, 0, nullptr,
-        0, [](Object* o) -> Any* { return &static_cast<Plain*>(o)->dyn_attrs_; }, nullptr, 0,
+        0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Plain>())); }, "Plain", 0, nullptr, 0,
         &py::dyn::clone_object<Plain>};

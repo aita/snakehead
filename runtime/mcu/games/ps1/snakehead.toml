@@ -1,0 +1,5 @@
+# Games for the PlayStation: programs against the host APIs console and psx.
+
+[host]
+include-dirs = ["../../boards/ps1", "../../host"]
+stubs = ["../../host/console.snkstub", "../../host/psx.snkstub"]

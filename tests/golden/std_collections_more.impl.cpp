@@ -227,7 +227,7 @@ void main()
             SNK_KEEP(defaultdict_1); SNK_CHECK_GC(46);
     d = d->snk_u_ZuZuior_Zu(defaultdict_1->_as_dict());  SNK_KEEP(d); SNK_CHECK(46);
     // L47: print(alias, alias is d, d | {"z": 26}, d | OrderedDict(y=25))
-    bool print_arg1 = py::same_object(alias, d);  SNK_CHECK(47);
+    bool print_arg1 = py::same_object(alias, d);
     ::snk::collections::defaultdict<str, Int>* print_arg2 =
             d->snk_u_ZuZuor_Zu(dict<str, Int>{{"z", 26}});  SNK_KEEP(print_arg2); SNK_CHECK(47);
     ::snk::collections::OrderedDict<str, Int>* ordereddict_1 =
@@ -251,7 +251,7 @@ void main()
             Optional<dict<str, Int>>{py::nothing});  SNK_KEEP(counter_1); SNK_CHECK_GC(51);
     o = o->snk_u_ZuZuior_Zu(counter_1->_as_dict());  SNK_KEEP(o); SNK_CHECK(51);
     // L52: print(same, same is o, o | {"q": 1})
-    bool print_arg1_2 = py::same_object(same, o);  SNK_CHECK(52);
+    bool print_arg1_2 = py::same_object(same, o);
     ::snk::collections::OrderedDict<str, Int>* print_arg2_2 =
             o->snk_u_ZuZuor_Zu(dict<str, Int>{{"q", 1}});  SNK_KEEP(print_arg2_2); SNK_CHECK(52);
     py::print(py::text_of(same), print_arg1_2, py::text_of(print_arg2_2));  SNK_CHECK_GC(52);

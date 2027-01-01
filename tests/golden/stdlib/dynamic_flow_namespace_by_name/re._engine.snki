@@ -201,6 +201,7 @@ class State: heap
   def again(text: Any, begin: i64, start: i64, end: i64) -> None: noalloc; escapes text, begin, start, end
   def reset() -> None: noalloc
   def advance() -> None: may allocate
+  def mark(k: int) -> i64: may raise IndexError; noalloc
   def match() -> bool: may raise Exception, IndexError, RuntimeError, KeyError; may allocate
   def search() -> bool: may raise Exception, IndexError, RuntimeError, KeyError, TypeError; may allocate
 def _save_marks(st: State, lastmark: i64) -> None: may raise IndexError; may allocate
@@ -219,4 +220,4 @@ def _wait(st: State, jump: i64, node: _Node, ptr: i64, toplevel: bool) -> _Frame
 def _next_alternative(st: State, node: _Node, i: i64, ptr: i64) -> i64: may raise IndexError; may allocate; escapes i
 def _match(st: State, node: _Node, toplevel: bool) -> bool: may raise Exception, IndexError, RuntimeError, KeyError; may allocate; escapes node, toplevel
 def _search(st: State) -> bool: may raise Exception, IndexError, RuntimeError, KeyError, TypeError; may allocate
-cpp-interface b91e64ea53e54f395675fc56a8f03ed9
+cpp-interface ce3d4dc18763173839cb4c07e48a7b7b

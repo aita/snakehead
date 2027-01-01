@@ -9,6 +9,7 @@
 // is the outer loop's); print()'s sep= and end= (None is the default), also to stderr.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module loop_else_print;
@@ -25,10 +26,10 @@ using py::Int, py::list;
 export namespace snk::loop_else_print {
 
 // L7: def find(xs: list[int], x: int) -> int:
-Int find(list<Int> xs, Int x);
+Int find(list<Int> xs, std::int64_t x);
 
 // L17: def first_square_above(n: int) -> int:
-Int first_square_above(Int n);
+std::int64_t first_square_above(std::int64_t n);
 
 // L28: def main() -> None:
 void main();

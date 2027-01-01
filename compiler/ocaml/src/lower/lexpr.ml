@@ -60,7 +60,7 @@ let rec fits_int (x : expr) =
 let rec constant_item (x : expr) = match x.e with
   | None_ | Int _ | Float _ | Bool _ -> true
   | Neg { e = Int _ | Float _; _ } -> true
-  | Widen y | Call (Builtin { bk = AnyBox; _ }, [ y ], _) -> constant_item y
+  | Widen y | ToUnion (_, y) | Call (Builtin { bk = AnyBox; _ }, [ y ], _) -> constant_item y
   | _ -> false
 
 let binop_text = function
@@ -247,6 +247,25 @@ type ik =
    (Check.range_room: the bounds held, then the test).
    [None for _ in range(n)] likewise, of a constant: list<T>::same, one allocation. As the loop, it raises nothing, and a list that
    the memory cannot hold ends the program. *)
+(* o.name(args) whose arguments may store another method (Check.stored_call): the attribute is held, then called. Where it is a method of
+   the object's class, as nearly always, the object is held in its place, and the method called as in any other call; "keep:NAME" and
+   "callkept:NAME" are operations of the C++ alone, made here *)
+let kept_method (b : stmt list) : stmt list option =
+  match b with
+  | [ ({ s = Assign (f, ({ e = Call (Builtin ({ bk = Dyn look; _ } as held), o :: more, _); _ } as x)); _ } as s1);
+      ({ s = Assign (r, ({ e = Call (Builtin ({ bk = Dyn "call"; _ } as called), ({ e = Local g; _ } :: _ as args), order); _ } as y)); _ } as s2) ]
+    when f == g && f.vglobal = None && not f.boxed ->
+    let name = match more with
+      | [] when String.starts_with ~prefix:"getattr:" look -> Some (String.sub look 8 (String.length look - 8))
+      | [ { e = Call (Builtin { bk = AnyBox; _ }, [ { e = Str n; _ } ], _); _ } ] when look = "builtin:method_held" -> Some n
+      | _ -> None in
+    (match name with
+     | Some n when not (String.starts_with ~prefix:"__" n) ->
+       Some [ { s1 with s = Assign (f, { x with e = Call (Builtin { held with bk = Dyn ("keep:" ^ n) }, [ o ], [ 0 ]) }) };
+              { s2 with s = Assign (r, { y with e = Call (Builtin { called with bk = Dyn ("callkept:" ^ n) }, args, order) }) } ]
+     | _ -> None)
+  | _ -> None
+
 let listed_range (b : stmt list) (into : var) : stmt list option =
   let listed ~fails name a k z =
     (* (an int past 62 bits would be written as an Int) *)
@@ -591,11 +610,12 @@ let dyn_operation ?(site = fun _ -> None) ?(typed : Known_classes.typed list = [
   let at_site n args = match site rest with Some s -> (f n (C.Id s :: args), TAny) | None -> by_eval () in
   match (op, rest, xs) with
   | ("add" | "sub" | "iadd" | "isub" | "mul" | "truediv" | "floordiv" | "mod"), _, _ -> (f op xs, TAny)
+  | "pow", _, _ -> (f "power" xs, TAny)
   | "and", _, _ -> (f "bit_and" xs, TAny)
   | "or", _, _ -> (f "bit_or" xs, TAny)
   | "xor", _, _ -> (f "bit_xor" xs, TAny)
   | ("lshift" | "rshift"), _, _ -> (f op xs, TAny)
-  | ("pow" | "imul" | "itruediv" | "ifloordiv" | "imod" | "ipow" | "ilshift" | "irshift" | "iand" | "ior" | "ixor"), _, _ ->
+  | ("imul" | "itruediv" | "ifloordiv" | "imod" | "ipow" | "ilshift" | "irshift" | "iand" | "ior" | "ixor"), _, _ ->
     (f "arith" (number () :: xs), TAny)
   | "eq", _, [ C.Call (C.Id "snakehead::box", [ C.Braced (Some ("std::pair<snakehead::Any, snakehead::Any>" | "std::pair<Any, Any>"), [ a; b ]) ]); c ] -> (f "eq_pair" [ a; b; c ], TBool)
   | ("len" | "truth"), _, [ _ ] when held (if op = "len" then "__len__" else "__bool__") <> None && (op = "len" || held "__len__" <> None) ->
@@ -628,6 +648,10 @@ let dyn_operation ?(site = fun _ -> None) ?(typed : Known_classes.typed list = [
   | "callmethod", _, o :: args when not (String.contains rest '/') -> 
     let c, t = at_site "callmethod" [ o; C.Braced (None, args) ] in
     (Known_classes.call ~of_ o rest (List.combine args (List.tl typed)) c, t)
+  | "keep", _, [ o ] -> let c, t = at_site "method_kept" xs in (Known_classes.keep ~of_ o rest c, t)
+  | "callkept", _, o :: args ->
+    let c, t = at_site "call_kept" [ o; C.Braced (None, args) ] in
+    (Known_classes.call ~kept:true o rest (List.combine args (List.tl typed)) c, t)
   | "contains", _, [ _; _ ] -> (f "is_in" xs, TBool)
   | "notcontains", _, [ _; _ ] -> (f "is_not_in" xs, TBool)
   | ("str" | "repr"), "", [ _ ] -> (f (op ^ "_text") xs, TAny)
@@ -644,6 +668,7 @@ let dyn_operation ?(site = fun _ -> None) ?(typed : Known_classes.typed list = [
   | "builtin", "omitted", [] -> (f "left_out" [], TAny)
   | "builtin", "exact", [ x; C.Call (_, [ C.Call (_, [ C.Id (("\"int\"" | "\"str\"") as t) ]) ]) ] -> (f (if t = "\"int\"" then "exact_int" else "exact_str") [ x ], TAny)
   | "builtin", "index_of", [ _ ] -> (f "index_value" xs, TInt)
+  | "builtin", "real", [ _ ] -> (f "real_value" xs, TFloat)
   | "builtin", "in_left", [ _ ] -> (f "str_to_find" xs, TStr)
   | "builtin", "delegates", [ _ ] -> (f "delegates" xs, TBool)
   | "builtin", "iter", [ _ ] -> (f "iterator_of" xs, TAny)
@@ -1452,9 +1477,9 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
   | CForm, AnyBox -> box_value (List.hd args) (List.hd kargs)
   | CForm, AnyIs (TLiteral (TInt, [])) -> C.Call (C.Id "snakehead::dyn::is_just_int", cargs)
   (* (in a program with Enums of dynamic code: an IntEnum's member is an int, a StrEnum's a str) *)
-  | CForm, AnyIs ((TInt | TStr) as t) when Hashtbl.mem Semantic.Types.dynamic_mods "_enum" ->
+  | CForm, AnyIs ((TInt | TStr) as t) when Semantic.Types.objects_as_prims () ->
     C.Call (C.Id (if t = TInt then "snakehead::dyn::is_int" else "snakehead::dyn::is_str"), cargs)
-  | CForm, AnyGet ((TInt | TStr) as t) when Hashtbl.mem Semantic.Types.dynamic_mods "_enum" ->
+  | CForm, AnyGet ((TInt | TStr) as t) when Semantic.Types.objects_as_prims () ->
     C.Call (C.Id (if t = TInt then "snakehead::dyn::to_int" else "snakehead::dyn::to_str"), cargs)
   | CForm, AnyIs (TEnum _ as t) -> C.Call (C.Id ("snakehead::dyn::is_enum<" ^ cty t ^ ">"), cargs)
   | CForm, AnyGet (TEnum en as t) -> C.Call (C.Id ("snakehead::dyn::to_enum<" ^ cty t ^ ">"), cargs @ [ C.Id (c_string en.ename) ])
@@ -1560,6 +1585,8 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
      | t -> failwith (Printf.sprintf "line %d: dynamic code's %s() giving a %s does not compile to C++ yet (snakehead run runs it, on the VM)" e.loc.line op (ty_name t)))
   | CForm, DynTo (TInt, _) when (match args with [ { e = Call (Builtin { bk = Dyn "builtin:index_of"; _ }, _, _); _ } ] -> true | _ -> false) ->
     (match cargs with [ C.Call (C.Id "snakehead::box", [ c ]) ] -> c | _ -> C.Call (C.Id "snakehead::dyn::to_int", cargs))
+  | CForm, DynTo (TFloat, _) when (match args with [ { e = Call (Builtin { bk = Dyn "builtin:real"; _ }, _, _); _ } ] -> true | _ -> false) ->
+    (match cargs with [ C.Call (C.Id "snakehead::box", [ c ]) ] -> c | _ -> C.Call (C.Id "snakehead::dyn::to_float", cargs))
   | CForm, DynTo (t, l) when l <> LRead && Dyn_conv.has_typed_list t && Dyn_conv.to_text t "" <> None ->
     (* (its argument a tree, as below) *)
     let text = Option.get (Dyn_conv.lent_text l t "\001") in
@@ -1567,7 +1594,7 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
     C.Call (C.Id (String.sub text 0 (at - 1)), cargs @ [ C.Id (String.sub text (at + 3) (String.length text - at - 4)) ])
   | CForm, DynTo ((TDict _ | TSet _ | TFrozenSet _ | TOptional (TDict _ | TSet _ | TFrozenSet _)) as t, l) when t <> TDict (TStr, TAny) && Dyn_conv.lent_text l t "" <> None ->
     C.Call (C.Id (Printf.sprintf "[](const snakehead::Any& v) -> %s { return %s; }" (cty t) (Option.get (Dyn_conv.lent_text l t "v"))), cargs)
-  | CForm, DynTo ((TUnion _ | TClass _ | TOptional (TClass _) | TEnum _ | TList (TClass _ | TTuple _ | TEnum _) | TTuple _) as t, _) when Dyn_conv.to_text t "" <> None ->
+  | CForm, DynTo ((TUnion _ | TClass _ | TOptional (TClass _) | TEnum _ | TList (TClass _ | TTuple _ | TEnum _) | TTuple _ | TTraceback | TOptional TTraceback) as t, _) when Dyn_conv.to_text t "" <> None ->
     (* (a call, its argument a tree: in a text it would keep the name a temporary has before the last ones are given) *)
     let mark = "\001" in
     let text = Option.get (Dyn_conv.to_text t mark) in
@@ -1605,6 +1632,7 @@ let checked_call fx sx ~top (e : expr) callee pre ce =
   (* a host function returns a plain std::int64_t; the compiled ones a snakehead::Int *)
   let k = match callee with
     | Func ({ extern = Some x; _ } as f) when e.ty = TInt -> if ffi_int_result f x || Syntax.Int_mode.narrow () then KInt else KRaw
+    | callee when e.ty = TInt && Semantic.Field_ranges.result callee <> None -> KRaw
     | Method m when is_host_special m && m.mname = "__len__" && not (Syntax.Int_mode.narrow ()) -> KRaw   (* a std::int64_t len() *)
     | _ -> int_k e in
   let raises = match e.e with Call _ -> Semantic.Effects.call_raises e <> [] | _ -> An.callee_raises callee <> [] in
@@ -1742,6 +1770,8 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
     (pre @ [ C.s (C.Decl (temp_ty e k, t, C.Eq c)) ], C.Id t, k)
   | Comp (b, v) when listed_range b v <> None ->
     lexpr_k fx sx ~text { e with e = Comp (Option.get (listed_range b v), v) }
+  | Comp (b, v) when kept_method b <> None ->
+    lexpr_k fx sx ~text { e with e = Comp (Option.get (kept_method b), v) }
   | Comp (b, v) ->
     (* its loops come first, in Python's order with the operands around it (seq_k); its
        variables are declared in them *)
@@ -2832,8 +2862,8 @@ and lcall fx sx ~top (e : expr) callee args order : C.stmt list * C.expr =
   let e, callee, args, order = match number_operation e with
     | Some ({ e = Call (c, a, o); _ } as x) -> (x, c, a, o)
     | _ -> (e, callee, args, order) in
-  let pre, c, _ = lcall_k fx sx ~top e callee args order in
-  (pre, c)
+  let pre, c, k = lcall_k fx sx ~top e callee args order in
+  (pre, if Semantic.Field_ranges.result callee <> None && not top then fst (int_value fx.place e (c, k)) else c)
 
 (* A list, set or dict display of literals (Cpp_shape.is_table): made by the runtime from a constant table
    (snakehead::of_rows). An int has 32 bits in its row where every row's fits, 64 otherwise. *)
@@ -2902,6 +2932,25 @@ and spread_call spec args =
     when name <> "" && list = "builtin:list*" ^ String.make (List.length xs - 1) '0' ^ "1" -> Some (name ^ "*", o :: xs)
   | _ -> None
 
+(* The argument of a parameter that is a machine integer (Field_ranges.params): one that is stepped is tested *)
+and machine_arg fx key ((x : expr), (c, k)) =   (* (or what a function returns) *)
+  let module F = Semantic.Field_ranges in
+  let r = Semantic.Ranges.of_expr (Lazy.force fx.place.ranges) x in
+  if F.Named.mem key !F.stepped && F.step_of x <> None && F.needs_test r then
+    let _, func, name = key in
+    counted_value (Printf.sprintf "%s(%s)" (F.written_name func) name) c k
+  else proven ~line:x.loc.line (F.Keys.find key !F.params) (to64 c k) (as_int_k c k)
+
+(* ... a value that was counted, for a place that has to hold a small int *)
+and counted_value name c k = C.Call (C.Id "snakehead::counted_to", [ to64 c k; C.Id (Printf.sprintf "%S" name) ])
+
+(* The arguments of a function of the program's, each for its parameter [targets] *)
+and given_args fx targets xs = match targets, xs with
+  | Some k :: ks, x :: xs when Semantic.Field_ranges.(Keys.mem k !params) -> (machine_arg fx k x, KRaw) :: given_args fx ks xs
+  | _ :: ks, (x, ck) :: xs -> int_value fx.place x ck :: given_args fx ks xs
+  | [], xs -> List.map (fun (x, ck) -> int_value fx.place x ck) xs
+  | _, [] -> []
+
 and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik =
   only_looked_for callee args;
   match callee with
@@ -2924,7 +2973,7 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
       | None, _ -> internal "line %d: an attribute read in a constant expression" e.loc.line in
     checked_call fx sx ~top e callee pre (Known_classes.read_as ~of_:known.ty t o name general)
   (* o.name = v and o.name(v) of an Any, v of a type: held as it is where it is computed first, for a class that takes it so *)
-  | Builtin { bk = Dyn spec; _ } when (String.starts_with ~prefix:"setattr:" spec || String.starts_with ~prefix:"callmethod:" spec) && List.exists boxed_here (List.tl args) ->
+  | Builtin { bk = Dyn spec; _ } when (String.starts_with ~prefix:"setattr:" spec || String.starts_with ~prefix:"callmethod:" spec || String.starts_with ~prefix:"callkept:" spec) && List.exists boxed_here (List.tl args) ->
     lcall_k fx sx ~top e callee (List.hd args :: List.map (fun x -> if boxed_here x then unboxed x else x) (List.tl args)) order
   (* o.name(a, *xs): the values that are spread are given from where they are *)
   | Builtin { bk = Dyn spec; _ } when spread_call spec args <> None ->
@@ -2971,7 +3020,7 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
   let kargs = match callee with
     | Func { extern = None; _ } | Generic ({ extern = None; _ }, _) | Method { mhost = None; _ } | GenericMethod ({ mhost = None; _ }, _)
     | Super { mhost = None; _ } | Ctor ({ chost = None; _ }, _) | Builtin { info = { bcall = CMethod "append"; _ }; _ } ->
-      List.map2 (fun x ck -> int_value fx.place x ck) args kargs
+      given_args fx (Semantic.Field_ranges.called callee args) (List.combine args kargs)
     | _ -> kargs in
   (* a function value for a parameter that takes it by its type: a closure's struct as it is, or a fn *)
   let kargs = if Hashtbl.length By_type.taken = 0 then kargs else
@@ -3086,7 +3135,16 @@ and lcall_args fx sx callee (args : expr list) order =
     | Ctor (c, _) -> List.map (fun p -> p.pname) (Semantic.Check.ctor_params c)
     | Builtin _ -> List.map (fun _ -> "") args
   in
-  lcall_places fx sx callee params args order
+  let pre, recv, kargs = lcall_places fx sx callee params args order in
+  (match callee with
+   (* (a closure as it is, for a parameter that is only called: Semantic.Direct_fns; a function by its name is a function value) *)
+   | Method m | Super m when List.exists Semantic.Direct_fns.is_param m.msig.params ->
+     let one i ((c, k) as arg) = match (if i = 0 then None else List.nth_opt m.msig.params (i - 1)) with
+       | Some p when Semantic.Direct_fns.is_param p ->
+         (match (List.nth args i).e with Closure _ | Local _ | BoundMethod _ -> arg | _ -> (C.Call (C.Id (cty p.pty), [ c ]), k))
+       | _ -> arg in
+     (pre, recv, List.mapi one kargs)
+   | _ -> (pre, recv, kargs))
 
 and lcall_places fx sx callee params (args : expr list) order =
   let text = match callee with Builtin { bk = Print _; _ } -> true | _ -> false in
@@ -3133,6 +3191,9 @@ let lvalue_init fx sx (x : expr) ~decl : C.stmt list * C.init =
   | ListLit _ when decl -> (
     let pre, ce = lexpr fx sx x in
     match ce with C.Braced (_, xs) -> (pre, C.Brace xs) | _ -> (pre, C.Eq ce))
+  | Call (callee, args, order) when Semantic.Field_ranges.result callee <> None ->
+    let pre, c, k = lcall_k fx sx ~top:true x callee args order in
+    (pre, C.Eq (fst (int_value fx.place x (c, k))))
   | Call (callee, args, order) ->
     let pre, ce = lcall fx sx ~top:true x callee args order in
     (pre, C.Eq ce)

@@ -267,7 +267,6 @@ L0171 part
 L0178 part
 L0185 part
 L0188 part
-L0194 part
 [annotations_methods]
 L0010 part
 L0027 part
@@ -1522,7 +1521,6 @@ L0065 part
 L0068 part
 L0072 part
 L0079 part
-L0096 part
 L0097 part
 [generics_type_erasure]
 E0038 same
@@ -1585,9 +1583,7 @@ L0010 part
 L0017 part
 L0025 differs
 L0029 part
-L0033 part
 L0045 part
-L0049 part
 [generics_typevartuple_concat]
 L0009 part
 L0023 part
@@ -2275,7 +2271,7 @@ L0088 part
 L0093 part
 L0098 differs
 L0099 differs
-L0100 part
+L0100 differs
 L0128 differs
 L0134 differs
 [protocols_variance]
@@ -2424,7 +2420,6 @@ L0032 differs
 L0035 part
 [specialtypes_promotions]
 E0013 same
-L0008 part
 L0016 differs
 [specialtypes_sentinels]
 E0014 rejected
@@ -2464,7 +2459,7 @@ L0156 part
 L0164 part
 L0174 part
 [tuples_type_compat]
-E0015 rejected
+E0015 same
 E0029 rejected
 E0032 rejected
 E0033 rejected
@@ -2488,7 +2483,7 @@ G0106[func6_2] rejected
 G0111[func6_3] rejected
 G0126[func7_1] same
 G0129[func7_2] same
-L0013 part
+L0014 differs
 L0022 part
 L0046 differs
 L0047 part

@@ -10,6 +10,7 @@
 // table of None for translate(), a set or a dict put where None was.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include <variant>
@@ -27,15 +28,15 @@ using py::Int, py::Optional, py::dict, py::fn, py::list, py::set, py::str;
 constexpr const char* snk_file_ = "infer_keys_of_dicts.py";
 
 // L53: def __init__(self, w):
-SNK_SMALL void KeysA::init_(Int w)
+SNK_SMALL void KeysA::init_(std::int64_t w)
 {
-    this->w = py::stored<Int>(this, w);
+    this->w = w;
 }
 
 // L56: def score(self, x):
 SNK_SMALL Int KeysA::score(Int x)
 {
-    return x * this->w;
+    return x * py::small(this->w);
 }
 
 // L59: def best(self, xs):

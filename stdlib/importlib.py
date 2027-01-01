@@ -21,7 +21,7 @@ def _import_module(name: str, /) -> Any: ...
 
 
 # A program compiled to C++ gives what the modules it loads may import of it: a module's name, its names and what they
-# are, a function that gives a name's value and one that sets it; None for a module that build(register=...) does not name. The
+# are, a function that gives a name's value and one that sets it; None for a module that modules in [exports] does not name. The
 # compiler writes the calls (Driver.Exports).
 @cpp("snakehead::loading::provide", raises=False, allocates="keeps the names")
 def _provide(name: str, names: str, get: Any, set: Any, /) -> None: ...

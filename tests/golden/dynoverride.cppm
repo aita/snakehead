@@ -32,7 +32,6 @@ export namespace snk::dynoverride {
 struct A : ::snk::bases::Base {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L10: def ident(self, x):
     SNK_SMALL ::snk::bases::Item* ident(::snk::bases::Item* x) override;
@@ -95,7 +94,6 @@ struct B : A {
 struct C : ::snk::bases::Base {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L40: def ident(self, x):
     SNK_SMALL ::snk::bases::Item* ident(::snk::bases::Item* x) override;
@@ -117,7 +115,6 @@ struct V : ::snk::bases::U {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any n{};
-    Any dyn_attrs_{};
 
     // L71: def __init__(self, n):
     SNK_SMALL void init_(Any n);
@@ -161,7 +158,6 @@ inline bool key_equal(V* a, V* b) { return py::py_eq(a, b); }
 struct X : ::snk::bases::T {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L96: def pair(self, n):
     SNK_SMALL std::pair<Int, str> pair(Int n) override;

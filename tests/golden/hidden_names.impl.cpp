@@ -218,16 +218,16 @@ void comp_nested()
 
     list<Int> _comp_17_12{10, 20, 30, 40};
     std::int64_t n = py::len(_comp_17_12).value();
-    std::int64_t k = 1;  SNK_ROOTS(_comp_17_12, (list<Int>) comp);
+    std::int64_t k = 1;
     if (k > 0) {
-        list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
-        for (std::int64_t j = 0; j < n; ) {  SNK_GC_POLL(17);
+        list<Int> comp = list<Int>::to_fill();
+        for (std::int64_t j = 0; j < n; ) {  SNK_GC_WITH(_comp_17_12, comp); SNK_POLL(17);
             const std::int64_t j_end_1 = py::range_block_end(j, n, 1);
-            for (; j < j_end_1; j++) {  SNK_GC();
+            for (; j < j_end_1; j++) {  SNK_GC_WITH(_comp_17_12, comp);
                 comp.append(_comp_17_12.unchecked(j));
             }
         }
-        list<Int> r = comp;  SNK_DROP(comp);
+        list<Int> r = comp;
         py::print(r);  SNK_CHECK_GC(18);
     }
 }
@@ -239,15 +239,15 @@ void comp_same_block()
 
     list<Int> _comp_24_8{10, 20, 30, 40};
     std::int64_t n = py::len(_comp_24_8).value();
-    list<Int> comp = list<Int>::to_fill();  SNK_ROOTS(_comp_24_8, comp);
-    for (std::int64_t j = 0; j < n; ) {  SNK_GC_POLL(24);
+    list<Int> comp = list<Int>::to_fill();
+    for (std::int64_t j = 0; j < n; ) {  SNK_GC_WITH(_comp_24_8, comp); SNK_POLL(24);
         const std::int64_t j_end_1 = py::range_block_end(j, n, 1);
-        for (; j < j_end_1; j++) {  SNK_GC();
+        for (; j < j_end_1; j++) {  SNK_GC_WITH(_comp_24_8, comp);
             comp.append(_comp_24_8.unchecked(j));
         }
     }
-    list<Int> r = comp;  SNK_DROP(comp);
-    py::print(r, _comp_24_8);  SNK_DROP(_comp_24_8); SNK_CHECK_GC(25);
+    list<Int> r = comp;
+    py::print(r, _comp_24_8);  SNK_CHECK_GC(25);
 }
 
 // L28: def comp_variable() -> None:
@@ -257,12 +257,11 @@ void comp_variable()
 
     std::int64_t j_32_8 = 7;
     list<Int> xs{1, 2, 3};
-    list<Int> comp = list<Int>::with_room(py::room_of(xs));  SNK_ROOTS(xs, comp, (Int) j);
-    for (Int j : xs) {  SNK_KEEP(j); SNK_GC_POLL(32);
+    list<Int> comp = list<Int>::with_room(py::room_of(xs));
+    for (Int j : xs) {  SNK_GC_WITH(xs, comp, j); SNK_POLL(32);
         comp.append(j * py::small(j_32_8));
     }
-            SNK_DROP(xs);
-    list<Int> r = comp;  SNK_DROP(comp);
+    list<Int> r = comp;
     py::print(r, j_32_8);  SNK_CHECK_GC(33);
 }
 
@@ -273,18 +272,15 @@ void unpacked_item()
 
     str _item37_8 = "mine";
     Int total = 0;
-            SNK_ROOTS(_item37_8, total, (py::shadow::ErasedWide) held,
-                    (py::shadow::ErasedWide) held_2);
     // L40: for a, b in [(1, 2), (3, 4)]:
     {
-        auto&& held = list<std::pair<Int, Int>>{std::pair<Int, Int>{1, 2},
-                std::pair<Int, Int>{3, 4}};  SNK_KEEP(held);
-        for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
+        auto held = list<std::pair<Int, Int>>{std::pair<Int, Int>{1, 2}, std::pair<Int, Int>{3, 4}};
+        for (auto held_2 : held) {  SNK_GC_WITH(_item37_8, total, held, held_2);
             auto& [a, b] = held_2;  SNK_POLL(40);
-            total += a * b;  SNK_KEEP(total);
+            total += a * b;
         }
     }
-    py::print(total, _item37_8);  SNK_DROP(_item37_8); SNK_CHECK_GC(42);
+    py::print(total, _item37_8);  SNK_CHECK_GC(42);
 }
 
 // L45: def formatted() -> None:
@@ -309,43 +305,28 @@ void formatted()
 }
 
 // L56: def reversed_start(a: int, n: int) -> None:
-void reversed_start(Int a, Int n)
+void reversed_start(std::int64_t a, std::int64_t n)
 {
     SNK_DEF("reversed_start", 56, void);
 
     std::int64_t _start60_22 = -1;
     list<Int> out_ = list<Int>::to_fill();
-    Int start60_22 = a + 1;
+    std::int64_t start60_22 = a + 1;
     // L60: for i in reversed(range(a + 1, n)):
     //          out.append(i)
-    Int i_from_1 = start60_22;
-    Int i_to_1 = n;
-    Int i_by_1 = Int(1);
-            SNK_ROOTS(out_, i_from_1, i_to_1, i_by_1, (py::RangeLoop<false>) i_range_1,
-                    (Int) i_big_1);
-    const bool i_past_1 = py::range_past(i_from_1, i_to_1, i_by_1);  SNK_GC();
-    if (i_past_1) {
-        py::RangeLoop<false> i_range_1 =
-                py::RangeLoop<false>(py::range_last(i_from_1, i_to_1, i_by_1), i_from_1 - i_by_1,
-                -1);  SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(60);
-            out_.append(i_big_1);
+    Int i_from_1 = Int(start60_22);
+    Int i_to_1 = Int(n);
+    Int i_by_1 = Int(1);  SNK_ROOTS(out_, i_from_1, i_to_1, i_by_1);
+    std::uint64_t i_left_1 = py::range_count(i_from_1, i_to_1, i_by_1);  SNK_GC();
+    for (std::int64_t i = py::range_last(i_from_1, i_to_1, i_by_1).value(); i_left_1 != 0; ) {
+                SNK_GC_POLL(60);
+        std::uint64_t i_block_1 = py::range_block_steps(i_left_1);
+        i_left_1 -= i_block_1;
+        for (; i_block_1-- != 0; i = py::range_next(i, -1)) {  SNK_GC();
+            out_.append(i);
         }
-                SNK_GC();
-    } else {
-        std::uint64_t i_left_1 = py::range_count(i_from_1, i_to_1, i_by_1);  SNK_GC();
-        for (std::int64_t i = py::range_last(i_from_1, i_to_1, i_by_1).value(); i_left_1 != 0; ) {
-                    SNK_GC_POLL(60);
-            std::uint64_t i_block_1 = py::range_block_steps(i_left_1);
-            i_left_1 -= i_block_1;
-            for (; i_block_1-- != 0; i = py::range_next(i, -1)) {  SNK_GC();
-                out_.append(i);
-            }
-        }
-                SNK_GC();
     }
+            SNK_GC();
     py::print(out_, _start60_22);  SNK_DROP(out_); SNK_CHECK_GC(62);
 }
 

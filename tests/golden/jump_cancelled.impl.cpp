@@ -616,19 +616,19 @@ void fail()
 }
 
 // L44: def plain() -> int:
-Int plain()
+std::int64_t plain()
 {
-    SNK_DEF("plain", 44, Int);
+    SNK_DEF("plain", 44, std::int64_t);
 
-    Int result = 0;
-    bool returning = false;  SNK_ROOTS(result);
+    std::int64_t result = 0;
+    bool returning = false;
     for (std::int64_t i = 0; i < 2; ) {  SNK_GC_POLL(45);
         const std::int64_t i_end_1 = py::range_block_end(i, 2, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             SNK_TRY {
                 SNK_TRY {
                     if (i < 5) {
-                        result = py::small(i);  SNK_KEEP(result);
+                        result = i;
                         returning = true;
                         return;
                     }
@@ -649,9 +649,9 @@ Int plain()
 }
 
 // L57: def loop_break() -> int:
-Int loop_break()
+std::int64_t loop_break()
 {
-    SNK_DEF("loop_break", 57, Int);
+    SNK_DEF("loop_break", 57, std::int64_t);
 
     std::int64_t n = 0;
     for (std::int64_t i = 0; i < 3; i++) {  SNK_GC();
@@ -675,17 +675,17 @@ Int loop_break()
         if (breaking)
             break;
     }
-    return py::small(n);
+    return n;
 }
 
 // L82: def with_return() -> int:
-Int with_return()
+std::int64_t with_return()
 {
-    SNK_DEF("with_return", 82, Int);
-    SNK_ROOTS((py::stack<Swallow>) swallow_obj, (Int) result, (py::shadow::ErasedWide) held);
+    SNK_DEF("with_return", 82, std::int64_t);
+    SNK_ROOTS((py::stack<Swallow>) swallow_obj, (py::shadow::ErasedWide) held);
 
     py::stack<Swallow> swallow_obj;  SNK_KEEP(swallow_obj);
-    Int result = 0;  SNK_KEEP(result);
+    std::int64_t result = 0;
     bool returning = false;
     for (std::int64_t i = 0; i < 2; ) {  SNK_GC_POLL(83);
         const std::int64_t i_end_1 = py::range_block_end(i, 2, 1);
@@ -695,7 +695,7 @@ Int with_return()
                 SNK_WITH_ASKED(held, 84, void) {
                     SNK_TRY {
                         if (i < 5) {
-                            result = py::small(i);  SNK_KEEP(result);
+                            result = i;
                             returning = true;
                             return;
                         }
@@ -718,9 +718,9 @@ Int with_return()
 }
 
 // L94: def with_break() -> int:
-Int with_break()
+std::int64_t with_break()
 {
-    SNK_DEF("with_break", 94, Int);
+    SNK_DEF("with_break", 94, std::int64_t);
     SNK_ROOTS((py::stack<Swallow>) swallow_obj, (py::shadow::ErasedWide) held);
 
     py::stack<Swallow> swallow_obj;  SNK_KEEP(swallow_obj);
@@ -749,7 +749,7 @@ Int with_break()
         if (breaking)
             break;
     }
-    return py::small(n);
+    return n;
 }
 
 // L131: def main() -> None:
@@ -759,7 +759,7 @@ void main()
 
     Int g;
     jump_cancelled::gen* gen_1 = py::make<jump_cancelled::gen>();
-            SNK_ROOTS(g, gen_1, (jump_cancelled::gen_continue*) gen_continue_1, (Int) plain_1,
+            SNK_ROOTS(g, gen_1, (jump_cancelled::gen_continue*) gen_continue_1,
                     (jump_cancelled::gen_with*) gen_with_1,
                     (jump_cancelled::gen_with_continue*) gen_with_continue_1);
     SNK_TRY {
@@ -781,16 +781,16 @@ void main()
         py::close_generator(gen_continue_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(gen_continue_1); SNK_PASS();
     // L136: print("plain", plain())
-    Int plain_1 = jump_cancelled::plain();  SNK_KEEP(plain_1); SNK_CHECK_GC(136);
+    std::int64_t plain_1 = jump_cancelled::plain();  SNK_CHECK_GC(136);
     py::print("plain", plain_1);  SNK_CHECK_GC(136);
     // L137: print("loop_break", loop_break())
-    Int loop_break_1 = jump_cancelled::loop_break();  SNK_CHECK(137);
+    std::int64_t loop_break_1 = jump_cancelled::loop_break();  SNK_CHECK(137);
     py::print("loop_break", loop_break_1);  SNK_CHECK_GC(137);
     // L138: print("with_return", with_return())
-    Int with_return_1 = jump_cancelled::with_return();  SNK_CHECK(138);
+    std::int64_t with_return_1 = jump_cancelled::with_return();  SNK_CHECK(138);
     py::print("with_return", with_return_1);  SNK_CHECK_GC(138);
     // L139: print("with_break", with_break())
-    Int with_break_1 = jump_cancelled::with_break();  SNK_CHECK(139);
+    std::int64_t with_break_1 = jump_cancelled::with_break();  SNK_CHECK(139);
     py::print("with_break", with_break_1);  SNK_CHECK_GC(139);
     jump_cancelled::gen_with* gen_with_1 = py::make<jump_cancelled::gen_with>();
             SNK_KEEP(gen_with_1);

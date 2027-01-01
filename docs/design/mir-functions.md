@@ -515,3 +515,21 @@ Only the originals count ([mir-bench.md](mir-bench.md), 17, has the figures). In
 **Known**: `Towers` is 9% slower than before this section (5.0 and 5.5 ms); not explained.
 
 **Tested**: `test.py`'s programs in 158 ways each, with four new ones (`operators`, `truths`, which is generated, `dropped`, and `slices_bounds` among `slices`); 240 random programs; the repository's; `py_test.py`, `natives_test.py`, `alloc_test.py` with six images, `x64_test.py`, `vm_jit_test.py` with MIR's JIT and without. The stress collector was not run.
+
+## 25. On the tree of `claude/05-next`, and what 0.5 wants (2027-01-01, merged at `d6043aec8`)
+
+- **An iterator of dynamic code has one of seven types now**, by its kind. The code asks for two: a range's (`RANGE_STEPS`), and the one of lists and generators; the VM steps the others.
+- **`real`**, which the compiler puts before a function of `math` that is given an `Any`, is the value itself where that is a float.
+- **The code and what it calls are for x86-64**, and `mir.inc` was part of every VM with a JIT: with what it has of SSE and assembly it would not have been built on arm64. There `mir_none.inc` is in its place, and the baseline's code is all there is. Tried on x86-64 with `-DSNAKEHEAD_VM_UNITS=0`; not built on arm64.
+
+**What 0.5 wants still**, if the JIT stays one that is asked for (`SNAKEHEAD_VM_MIR`):
+
+| | | work |
+|---|---|---|
+| The build | `backend/vm/build.py` is a second way to build a VM, by `clang++`, `ld -r` and `objcopy`; `tools/dist.py` and `snakehead run` take `runtime/vm/build.py`'s. An option there, and the object kept | 1 to 2 days of work |
+| The size | `shvm` has 3.95 MB, and 8.36 with the compiler in it (x86-64, stripped): the owner's to decide, or a file beside it that is loaded when it is asked for | |
+| CI | no job builds it: x86-64 Linux, `test.py` (each program), `corpus`, `random`, `vm_jit_test.py` with `SNAKEHEAD_VM_MIR=1`; arm64 and macOS show that `mir_none.inc` builds | 1 day |
+| Windows | no JIT there at all, as before | none |
+| The stress collector | run on six of the programs, not on all, and not in CI | half a day |
+
+**If it were on by default**, besides: a limit of the code that is kept and of the time that a program's start may lose (`deltablue` compiles for 0.4 s, `re` 1 to 2 s, on the other thread); programs with threads (`SNAKEHEAD_THREADS` leaves objects to the VM, little tested); memory: the compiler's heap is a second one; a program that runs for days; the debugger and the REPL, which were not looked at.

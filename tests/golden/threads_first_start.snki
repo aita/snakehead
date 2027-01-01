@@ -18,4 +18,4 @@ def run(threads: int) -> None: may raise KeyboardInterrupt, RuntimeError, Recurs
 def main() -> None: may raise KeyError, KeyboardInterrupt, RecursionError, IndexError, StopIteration, ValueError, RuntimeError, OverflowError; may allocate
 def $init() -> None: may raise KeyboardInterrupt, RecursionError, KeyError, IndexError, StopIteration, ValueError, RuntimeError, OverflowError; may allocate
 def $start() -> None: may raise KeyboardInterrupt, RecursionError, KeyError, IndexError, StopIteration, ValueError, RuntimeError, OverflowError; may allocate
-cpp-interface 223c9ed37e24959913de133eef22326d
+cpp-interface ce2bb9e69564fbc7e9f1f0626a10d27e

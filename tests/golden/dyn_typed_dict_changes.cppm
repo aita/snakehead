@@ -33,7 +33,6 @@ struct Item : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    Any dyn_attrs_{};
 
     // L9: def __init__(self, n: int) -> None:
     SNK_SMALL void init_(Int n);
@@ -54,7 +53,6 @@ struct Shop : Object {
     dict<str, Item*> items = py::unfilled<dict<str, Item*>>();
     set<Int> nums = py::unfilled<set<Int>>();
     set<str> tags = py::unfilled<set<str>>();
-    Any dyn_attrs_{};
 
     // L14: def __init__(self) -> None:
     void init_();

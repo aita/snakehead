@@ -191,7 +191,7 @@ Statement_* Connection::_snk_statement_of(str sql)
     Any reply = py::dyn::unbound();
     Any flags = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, sql, kept, reply, flags, (Int) tmp_3, (Any) tmp_7,
-                    (Int) tmp_8);
+                    (Int) tmp_9);
     kept = py::load(this->_snk_cache).pop(sql, Any());  SNK_KEEP(kept);
     if (!kept.is_none()) {
         // L848: return kept
@@ -230,8 +230,9 @@ Statement_* Connection::_snk_statement_of(str sql)
     }
     // L858: return _Statement(sql, _made(reply), flags)
     Any tmp_7 = py::sqlite3::made(reply);  SNK_KEEP(tmp_7); SNK_DROP(reply); SNK_CHECK(858);
-    Int tmp_8 = py::dyn::to_int(flags);  SNK_KEEP(tmp_8); SNK_DROP(flags); SNK_CHECK(858);
-    Statement_* _statement_1 = py::init_rooted(py::make<Statement_>(), sql, tmp_7, tmp_8);
+    Any tmp_8 = py::box(py::dyn::index_value(flags));  SNK_DROP(flags); SNK_CHECK(858);
+    Int tmp_9 = py::dyn::to_int(tmp_8);  SNK_KEEP(tmp_9); SNK_CHECK(858);
+    Statement_* _statement_1 = py::init_rooted(py::make<Statement_>(), sql, tmp_7, tmp_9);
             SNK_CHECK(858);
     return _statement_1;
 }
@@ -1246,10 +1247,10 @@ void Cursor::_snk_bind_all(Statement_* statement, Any parameters)
     Any value = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, statement, parameters, needed, i, name, supplied, value,
                     (py::shadow::ErasedWide) held, (str) _dyn_name_600_12, (str) tmp_3, (Any) tmp_6,
-                    (str) tmp_7, (Int) tmp_8, (Int) tmp_12, (str) tmp_14, (str) tmp_15,
-                    (Any) _dyn_value_618_8, (py::dyn::Loop) loop_1, (list<str>) tmp_16,
+                    (str) tmp_7, (Int) tmp_9, (Int) tmp_13, (str) tmp_15, (str) tmp_16,
+                    (Any) _dyn_value_618_8, (py::dyn::Loop) loop_1, (list<str>) tmp_17,
                     (Any) part_index, (Int) value_1, (Int) part_index_result, (str) item_1,
-                    (Any) tmp_21, (str) tmp_23, (str) tmp_24);
+                    (Any) tmp_22, (str) tmp_24, (str) tmp_25);
     needed = py::box(py::len(py::load(statement->names)));  SNK_KEEP(needed);
     // L598: if isinstance(parameters, dict):
     //           i = 0
@@ -1308,10 +1309,12 @@ void Cursor::_snk_bind_all(Statement_* statement, Any parameters)
                             ".")), 606);
                 }
                 // L607: self._snk_bind_one(statement, i, parameters[name[1:]])
-                Int tmp_8 = py::dyn::to_int(i);  SNK_KEEP(tmp_8); SNK_CHECK(607);
-                Any tmp_9 = py::dyn::getslice(name, py::box(Int(1)), Any(), Any());  SNK_CHECK(607);
-                Any tmp_10 = py::dyn::getitem(parameters, tmp_9);  SNK_CHECK(607);
-                _snk_bind_one(statement, tmp_8, tmp_10);  SNK_CHECK(607);
+                Any tmp_8 = py::box(py::dyn::index_value(i));  SNK_CHECK(607);
+                Int tmp_9 = py::dyn::to_int(tmp_8);  SNK_KEEP(tmp_9); SNK_CHECK(607);
+                Any tmp_10 = py::dyn::getslice(name, py::box(Int(1)), Any(), Any());
+                        SNK_CHECK(607);
+                Any tmp_11 = py::dyn::getitem(parameters, tmp_10);  SNK_CHECK(607);
+                _snk_bind_one(statement, tmp_9, tmp_11);  SNK_CHECK(607);
             }
         }
         return;
@@ -1322,32 +1325,32 @@ void Cursor::_snk_bind_all(Statement_* statement, Any parameters)
     }
     // L611: if not isinstance(parameters, (tuple, list)):
     //           raise ProgrammingError("parameters are of unsupported type")
-    bool tmp_11 = py::dyn::is_tuple_value(parameters);  SNK_CHECK(611);
-    if (!(tmp_11 || py::any_is_list(parameters))) {
+    bool tmp_12 = py::dyn::is_tuple_value(parameters);  SNK_CHECK(611);
+    if (!(tmp_12 || py::any_is_list(parameters))) {
         // L612: raise ProgrammingError("parameters are of unsupported type")
         SNK_RAISE(py::init_rooted(py::make<ProgrammingError>(),
                 "parameters are of unsupported type"), 612);
     }
     // L613: supplied = len(parameters)
-    Int tmp_12 = py::dyn::len(parameters);  SNK_KEEP(tmp_12); SNK_CHECK(613);
-    supplied = py::box(tmp_12);  SNK_KEEP(supplied);
+    Int tmp_13 = py::dyn::len(parameters);  SNK_KEEP(tmp_13); SNK_CHECK(613);
+    supplied = py::box(tmp_13);  SNK_KEEP(supplied);
     // L614: if supplied != needed:
     //           raise ProgrammingError("Incorrect number of bindings supplied. The current "
     //                                  f"statement uses {needed}, and there are {supplied}
     //         supplied.")
-    bool tmp_13 = py::dyn::ne(supplied, needed);  SNK_CHECK(614);
-    if (tmp_13) {
+    bool tmp_14 = py::dyn::ne(supplied, needed);  SNK_CHECK(614);
+    if (tmp_14) {
         // L615: raise ProgrammingError("Incorrect number of bindings supplied. The current "
         //                              f"statement uses {needed}, and there are {supplied}
         //         supplied.")
-        str tmp_14 = py::dyn::as_str(py::dyn::plain_text(needed));
-                SNK_KEEP(tmp_14); SNK_CHECK(616);
-        str tmp_15 = py::dyn::as_str(py::dyn::plain_text(supplied));
+        str tmp_15 = py::dyn::as_str(py::dyn::plain_text(needed));
                 SNK_KEEP(tmp_15); SNK_CHECK(616);
+        str tmp_16 = py::dyn::as_str(py::dyn::plain_text(supplied));
+                SNK_KEEP(tmp_16); SNK_CHECK(616);
         SNK_RAISE(py::init_rooted(py::make<ProgrammingError>(),
                 py::format("Incorrect number of bindings supplied. The current statement uses ",
-                py::line_arg(tmp_14), ", and there are ",
-                py::line_arg(tmp_15), " supplied.")), 615);
+                py::line_arg(tmp_15), ", and there are ",
+                py::line_arg(tmp_16), " supplied.")), 615);
     }
     i = py::box(Int(0));  SNK_KEEP(i);
     Any _dyn_value_618_8;  SNK_KEEP(_dyn_value_618_8);
@@ -1364,50 +1367,51 @@ void Cursor::_snk_bind_all(Statement_* statement, Any parameters)
         value = _dyn_value_618_8;  SNK_KEEP(value);
         i = py::dyn::iadd(i, py::box(Int(1)));  SNK_KEEP(i); SNK_CHECK(619);
         // L620: name = statement.names[i - 1]
-        list<str> tmp_16 = py::load(statement->names);  SNK_KEEP(tmp_16);
+        list<str> tmp_17 = py::load(statement->names);  SNK_KEEP(tmp_17);
         Any part_index = py::dyn::sub(i, py::box(Int(1)));  SNK_KEEP(part_index); SNK_CHECK(620);
         Int value_1;  SNK_KEEP(value_1);
         if (py::any_is_int(part_index)) {
-            Int tmp_17 = py::dyn::to_int(part_index);  SNK_CHECK(620);
-            value_1 = tmp_17;  SNK_KEEP(value_1);
+            Int tmp_18 = py::dyn::to_int(part_index);  SNK_CHECK(620);
+            value_1 = tmp_18;  SNK_KEEP(value_1);
         } else {
-            Any tmp_18 = py::dyn::run(py::dyn::Op(49), "seq_index",
+            Any tmp_19 = py::dyn::run(py::dyn::Op(49), "seq_index",
                     {part_index, py::box(str("list"))});  SNK_CHECK(620);
-            Int tmp_19 = py::dyn::to_int(tmp_18);  SNK_CHECK(620);
-            value_1 = tmp_19;  SNK_KEEP(value_1);
+            Int tmp_20 = py::dyn::to_int(tmp_19);  SNK_CHECK(620);
+            value_1 = tmp_20;  SNK_KEEP(value_1);
         }
         Int part_index_result = value_1;  SNK_KEEP(part_index_result);
         str item_1{};
-        SNK_REQUIRE(tmp_16.item(part_index_result, item_1), 620);  SNK_KEEP(item_1);
+        SNK_REQUIRE(tmp_17.item(part_index_result, item_1), 620);  SNK_KEEP(item_1);
         name = py::box(item_1);  SNK_KEEP(name);
         // L621: if name and name[0] != "?":
         //           raise ProgrammingError(f"Binding {i} ('{name}') is a named parameter, but you "
         //                                  "supplied a sequence which requires nameless (qmark)
         //         placeholders.")
-        bool tmp_20 = py::dyn::truth(name);  SNK_CHECK(621);
-        if (tmp_20) {
-            Any tmp_21 = py::dyn::getitem(name, py::box(Int(0)));  SNK_KEEP(tmp_21); SNK_CHECK(621);
-            bool tmp_22 = py::dyn::ne(tmp_21, py::box(str("?")));  SNK_CHECK(621);
-            if (tmp_22) {
+        bool tmp_21 = py::dyn::truth(name);  SNK_CHECK(621);
+        if (tmp_21) {
+            Any tmp_22 = py::dyn::getitem(name, py::box(Int(0)));  SNK_KEEP(tmp_22); SNK_CHECK(621);
+            bool tmp_23 = py::dyn::ne(tmp_22, py::box(str("?")));  SNK_CHECK(621);
+            if (tmp_23) {
                 // L622: raise ProgrammingError(f"Binding {i} ('{name}') is a named parameter, but
                 //         you "
                 //                              "supplied a sequence which requires nameless (qmark)
                 //         placeholders.")
-                str tmp_23 = py::dyn::as_str(py::dyn::plain_text(i));
-                        SNK_KEEP(tmp_23); SNK_CHECK(622);
-                str tmp_24 = py::dyn::as_str(py::dyn::plain_text(name));
+                str tmp_24 = py::dyn::as_str(py::dyn::plain_text(i));
                         SNK_KEEP(tmp_24); SNK_CHECK(622);
+                str tmp_25 = py::dyn::as_str(py::dyn::plain_text(name));
+                        SNK_KEEP(tmp_25); SNK_CHECK(622);
                 SNK_RAISE(py::init_rooted(py::make<ProgrammingError>(),
-                        py::format("Binding ", tmp_23, " ('", tmp_24,
+                        py::format("Binding ", tmp_24, " ('", tmp_25,
                         "') is a named parameter, but you supplied a sequence which requires nameless (qmark) placeholders.")),
                         622);
             }
-                    SNK_DROP(tmp_21);
+                    SNK_DROP(tmp_22);
         }
-                SNK_DROP(item_1, part_index, tmp_16);
+                SNK_DROP(item_1, part_index, tmp_17);
         // L624: self._snk_bind_one(statement, i, value)
-        Int tmp_25 = py::dyn::to_int(i);  SNK_CHECK(624);
-        _snk_bind_one(statement, tmp_25, value);  SNK_CHECK(624);
+        Any tmp_26 = py::box(py::dyn::index_value(i));  SNK_CHECK(624);
+        Int tmp_27 = py::dyn::to_int(tmp_26);  SNK_CHECK(624);
+        _snk_bind_one(statement, tmp_27, value);  SNK_CHECK(624);
     }
             SNK_KEEP(_dyn_value_618_8); SNK_CHECK(618);
 }
@@ -2406,7 +2410,7 @@ void _check(Any reply)
 
     Any failure = py::dyn::unbound();
     Any code = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), reply, failure, code, (Int) tmp_5, (Error*) e, (Int) tmp_8);
+            SNK_ROOTS_IN(py::ctx(), reply, failure, code, (Int) tmp_6, (Error*) e, (Int) tmp_9);
     // L448: failure = _failure(reply)
     Int tmp_1 = py::sqlite3::failure(reply);  SNK_CHECK(448);
     failure = py::box(tmp_1);  SNK_KEEP(failure);
@@ -2427,16 +2431,17 @@ void _check(Any reply)
     Int tmp_4 = py::sqlite3::left(reply);  SNK_CHECK(453);
     code = py::box(tmp_4);  SNK_KEEP(code);
     // L454: e: Error = _error_of(code, _message(reply))
-    Int tmp_5 = py::dyn::to_int(code);  SNK_KEEP(tmp_5); SNK_CHECK(454);
-    str tmp_6 = py::sqlite3::message(reply);  SNK_DROP(reply); SNK_CHECK(454);
-    Error* e = sqlite3::_error_of(tmp_5, tmp_6);  SNK_KEEP(e); SNK_CHECK(454);
+    Any tmp_5 = py::box(py::dyn::index_value(code));  SNK_CHECK(454);
+    Int tmp_6 = py::dyn::to_int(tmp_5);  SNK_KEEP(tmp_6); SNK_CHECK(454);
+    str tmp_7 = py::sqlite3::message(reply);  SNK_DROP(reply); SNK_CHECK(454);
+    Error* e = sqlite3::_error_of(tmp_6, tmp_7);  SNK_KEEP(e); SNK_CHECK(454);
     // L455: e.sqlite_errorcode = code
-    Int tmp_7 = py::dyn::to_int(code);  SNK_CHECK(455);
-    py::store(e, e->sqlite_errorcode, py::stored<Int>(e, tmp_7));
+    Int tmp_8 = py::dyn::to_int(code);  SNK_CHECK(455);
+    py::store(e, e->sqlite_errorcode, py::stored<Int>(e, tmp_8));
     // L456: e.sqlite_errorname = _ERROR_NAMES.get(code, "unknown")
-    Int tmp_8 = py::dyn::to_int(code);  SNK_KEEP(tmp_8); SNK_DROP(code); SNK_CHECK(456);
+    Int tmp_9 = py::dyn::to_int(code);  SNK_KEEP(tmp_9); SNK_DROP(code); SNK_CHECK(456);
     py::store(e, e->sqlite_errorname,
-            py::stored<str>(e, py::load_global(sqlite3::ERROR_NAMES_).get(tmp_8, "unknown")));
+            py::stored<str>(e, py::load_global(sqlite3::ERROR_NAMES_).get(tmp_9, "unknown")));
     // L457: raise e
     SNK_RAISE(e, 457);
 }

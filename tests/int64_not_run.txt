@@ -8,6 +8,8 @@ bigint_ranges_of_values: ints past 64 bits
 bytes_words: ints past 64 bits
 dict_pop_none: ints past 64 bits
 dict_tables: ints past 64 bits
+dict_tables_numbers: ints past 64 bits
+dict_tables_texts: ints past 64 bits
 display_tables: ints past 64 bits
 dynamic_bytes_errors: indexes past 64 bits
 dynamic_class_names: decimal needs ints of any size

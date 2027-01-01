@@ -1,0 +1,4 @@
+snakehead-interface 1
+module _dyn_class_parts (../../stdlib/_dyn_class_parts.py)
+imports 
+cpp-interface 5f11ab7b2f53b514d511af5e5eb7185b

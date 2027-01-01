@@ -264,7 +264,7 @@ SNK_SMALL str k(std::variant<K, str> n);
 SNK_SMALL str m(std::variant<bool, str> n);
 
 // L45: def v(n: K | int | str) -> int:
-SNK_SMALL Int v(std::variant<K, Int, str> n);
+SNK_SMALL std::int64_t v(std::variant<K, Int, str> n);
 
 // enum_isinstance_union.py's top, which the initialisation runs.
 void snk_h_top();

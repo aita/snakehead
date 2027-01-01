@@ -9,6 +9,7 @@
 // function, a counter (nonlocal), and decorators of nested functions that are locals or closures.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module decorators_state;
@@ -44,9 +45,9 @@ Int wrapper_closure_1::operator()(Int x)
 {
     SNK_DEF_RECURSIVE("wrapper", 22, Int);
 
-    calls->value += 1;  SNK_ROOTS((Int) result_1);
+    calls->value += 1;
     // L25: return f(x) * 100 + calls
-    Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(25);
+    Int result_1 = f(x);  SNK_CHECK(25); SNK_GC_WITH(result_1);
     return py::own::add<1>(result_1 * 100, calls->value);
 }
 
@@ -85,11 +86,11 @@ namespace snk::decorators_state {
 
 Int wrapper_closure_2::operator()(Int x)
 {
-    SNK_DEF_RECURSIVE("wrapper", 43, Int);  SNK_ROOTS((Int) result_1);
+    SNK_DEF_RECURSIVE("wrapper", 43, Int);
 
     // L44: return f(x) * k
-    Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(44);
-    return result_1 * k;
+    Int result_1 = f(x);  SNK_CHECK(44); SNK_GC_WITH(result_1);
+    return result_1 * py::small(k);
 }
 
 fn<Int(Int)> scaled_closure_3::operator()(fn<Int(Int)> f)
@@ -103,11 +104,11 @@ fn<Int(Int)> scaled_closure_3::operator()(fn<Int(Int)> f)
 
 Int _decorated_inner_closure_4::operator()(Int x)
 {
-    return x + k;
+    return x + py::small(k);
 }
 
 // L41: def outer(k: int) -> int:
-Int outer(Int k)
+Int outer(std::int64_t k)
 {
     SNK_DEF("outer", 41, Int);
 

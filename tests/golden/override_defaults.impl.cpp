@@ -23,10 +23,10 @@ constexpr const char* snk_file_ = "override_defaults.py";
 // L5: def f(self, x: int = 1, y: str = "a") -> str:
 str A::f(Int x, str y)
 {
-    SNK_DEF("f", 5, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("f", 5, str);
 
     // L6: return "A" + str(x) + y
-    str value_1 = py::format("A", x, y);  SNK_KEEP(value_1); SNK_CHECK_GC(6);
+    str value_1 = py::format("A", x, y);  SNK_CHECK(6); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -71,8 +71,6 @@ str A::snk_h_dflt_f(Int mask, Int x, str y)
 // L8: def g(self, x: float = 1.5) -> float:
 double A::snk_h_dflt_g(Int mask, double x)
 {
-    SNK_LIB_DEF(double);
-
     if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
         x = 1.5;
     }
@@ -83,8 +81,6 @@ double A::snk_h_dflt_g(Int mask, double x)
 // L11: def h(self, *, k: int = 0) -> int:
 Int A::snk_h_dflt_h(Int mask, Int k)
 {
-    SNK_LIB_DEF(Int);
-
     if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
         k = 0;
     }
@@ -107,10 +103,10 @@ void A::snk_h_dflt_show(Int mask, Int x)
 // L19: def f(self, x: int = 5, y: str = "a") -> str:
 str B::f(Int x, str y)
 {
-    SNK_DEF("f", 19, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("f", 19, str);
 
     // L20: return "B" + str(x) + y
-    str value_1 = py::format("B", x, y);  SNK_KEEP(value_1); SNK_CHECK_GC(20);
+    str value_1 = py::format("B", x, y);  SNK_CHECK(20); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -187,10 +183,10 @@ SNK_SMALL void B::snk_h_dflt_show(Int mask, Int x)
 // L33: def f(self, x: int = 9, y: str = "c") -> str:
 SNK_SMALL str C::f(Int x, str y)
 {
-    SNK_DEF("f", 33, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("f", 33, str);
 
     // L34: return "C" + str(x) + y
-    str value_1 = py::format("C", x, y);  SNK_KEEP(value_1); SNK_CHECK_GC(34);
+    str value_1 = py::format("C", x, y);  SNK_CHECK(34); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -221,8 +217,8 @@ void through(A* a)
     str dflt_f_1 = a->snk_h_dflt_f(3, 1, "a");  SNK_KEEP(dflt_f_1); SNK_CHECK_GC(38);
     str dflt_f_2 = a->snk_h_dflt_f(2, 2, "a");  SNK_KEEP(dflt_f_2); SNK_CHECK(38);
     str dflt_f_3 = a->snk_h_dflt_f(1, 1, "z");  SNK_CHECK(38);
-    double dflt_g_1 = a->snk_h_dflt_g(1, 1.5);  SNK_CHECK(38);
-    Int dflt_h_1 = a->snk_h_dflt_h(1, 0);  SNK_CHECK(38);
+    double dflt_g_1 = a->snk_h_dflt_g(1, 1.5);
+    Int dflt_h_1 = a->snk_h_dflt_h(1, 0);
     Int h_1 = a->h(1);
     py::print(dflt_f_1, dflt_f_2, dflt_f_3, dflt_g_1, dflt_h_1, h_1);
             SNK_DROP(dflt_f_1, dflt_f_2); SNK_CHECK_GC(38);
@@ -258,7 +254,7 @@ void main()
     for (A* it : items) {  SNK_KEEP(it); SNK_GC_POLL(51);
         // L52: print(it.f(), it.g())
         str dflt_f_4 = it->snk_h_dflt_f(3, 1, "a");  SNK_CHECK(52);
-        double dflt_g_1 = it->snk_h_dflt_g(1, 1.5);  SNK_CHECK(52);
+        double dflt_g_1 = it->snk_h_dflt_g(1, 1.5);
         py::print(dflt_f_4, dflt_g_1);  SNK_CHECK(52);
     }
 }

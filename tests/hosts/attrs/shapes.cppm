@@ -15,7 +15,7 @@
 // - a std::optional of a value type as `X | None` (a parameter, its std::nullopt default as None,
 //   and a result): scaled, half, greet.
 //
-// The program's main is generated and hands the script's main to run_program (build(runner=...)),
+// The program's main is generated and hands the script's main to run_program (runner in [host]),
 // as an engine that owns main does. shapes.py is the CPython twin.
 module;
 
@@ -193,7 +193,7 @@ std::optional<std::string_view> greet(std::optional<std::string_view> name, std:
     return (loud && *loud) ? std::string_view("HELLO") : *name;
 }
 
-// -- for the generated main (build(runner=...)), not for script code ----------------------
+// -- for the generated main (runner in [host]), not for script code ----------------------
 
 // Makes the counter, then runs the script's main; prints whether it was given the program's
 // source file (source_path=True), on stderr, which the corpus does not compare.

@@ -59,37 +59,37 @@ Any Grid::snk_u_ZuZugetitem_Zu(Any x_y)
     while (!quick_1) {
         if (!py::field_is_set(this, &Grid::fields_set_, 0))
             break;
-        std::int64_t width_2 = 0;
-        if (!py::quick_int(this->width, width_2))
+        std::int64_t width_5 = 0;
+        if (!py::quick_int(this->width, width_5))
             break;
-        double real_6 = 0.0;
-        if (!py::dyn::quick_float(y, real_6))
+        double real_16 = 0.0;
+        if (!py::dyn::quick_float(y, real_16))
             break;
-        double real_7 = 0.0;
-        if (!py::dyn::quick_exact(width_2, real_7))
+        double real_17 = 0.0;
+        if (!py::dyn::quick_exact(width_5, real_17))
             break;
-        const double real_8 = real_6 * real_7;
-        double real_9 = 0.0;
-        if (!py::dyn::quick_real(x, real_9))
+        const double real_18 = real_16 * real_17;
+        double real_19 = 0.0;
+        if (!py::dyn::quick_real(x, real_19))
             break;
-        const double real_10 = real_8 + real_9;
-        value_1 = py::box(real_10);
+        const double real_20 = real_18 + real_19;
+        value_1 = py::box(real_20);
         quick_1 = true;
         break;
     }
     while (!quick_1) {
         if (!py::field_is_set(this, &Grid::fields_set_, 0))
             break;
-        std::int64_t width_3 = 0;
-        if (!py::quick_int(this->width, width_3))
+        std::int64_t width_6 = 0;
+        if (!py::quick_int(this->width, width_6))
             break;
-        Any sum_1 = {};
-        if (!py::dyn::quick_mul(y, py::box(Int(width_3)), sum_1))
+        Any sum_3 = {};
+        if (!py::dyn::quick_mul(y, py::box(Int(width_6)), sum_3))
             break;
-        Any sum_2 = {};
-        if (!py::dyn::quick_add(sum_1, x, sum_2))
+        Any sum_4 = {};
+        if (!py::dyn::quick_add(sum_3, x, sum_4))
             break;
-        value_1 = sum_2;
+        value_1 = sum_4;
         quick_1 = true;
         break;
     }
@@ -386,7 +386,6 @@ void Grid::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->width);
     py::trace(t, this->cells);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Grid, "Grid", "__main__");
@@ -436,8 +435,7 @@ static const py::dyn::Method snk_dyn_Grid_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Grid_init_[] = {{"w", 0, false}, {"h", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Grid_{&Grid::descriptor, snk_dyn_Grid_fields_, 2,
-        snk_dyn_Grid_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Grid*>(o)->dyn_attrs_; }, snk_dyn_Grid_init_, 2,
+        snk_dyn_Grid_methods_, 2, nullptr, 0, nullptr, snk_dyn_Grid_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Grid>(), a0_, a1_))); },

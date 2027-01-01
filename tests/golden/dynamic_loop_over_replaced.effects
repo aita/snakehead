@@ -1,0 +1,38 @@
+Node.__init__: noraise; noalloc
+churn: noraise; may allocate: line 12 allocates a list
+Base.__init__: may raise MemoryError, OverflowError; may allocate: line 21 allocates a list
+Holder.drop: noraise; may allocate: line 31 allocates a list
+Holder.walk: noraise; may allocate: line 43 calls Holder.drop, which allocates a list (line 31)
+Holder.walk_index: noraise; may allocate: line 51 calls Holder.drop, which allocates a list (line 31)
+Holder.walk_table: may raise RuntimeError; may allocate: line 60 calls Holder.give, which allocates a dict (line 65)
+Holder.give: noraise; may allocate: line 65 allocates a dict
+Holder.walk_pairs: noraise; may allocate: line 72 calls Holder.drop, which allocates a list (line 31)
+Holder.walk_names: may raise IndexError; may allocate: line 80 calls Holder.drop, which allocates a list (line 31)
+Holder.walk_local: noraise; may allocate: line 89 calls Holder.drop, which allocates a list (line 31)
+Holder.first: may raise IndexError; may allocate: line 95 calls Holder.drop, which allocates a list (line 31)
+Holder.built: noraise; may allocate: line 99 allocates a list
+Holder.built_dict: noraise; may allocate: line 102 allocates a dict
+Holder.built_set: noraise; may allocate: line 105 allocates a set
+Holder.built_if: noraise; may allocate: line 108 allocates a list
+Holder.summed: noraise; may allocate: line 111 allocates a list
+Holder.all_any: noraise; may allocate: line 114 calls Holder.seen, which calls Holder.drop, which allocates a list (line 31)
+Holder.most: may raise ValueError; may allocate: line 117 allocates a list
+Holder.joined: noraise; may allocate: line 120 allocates a list
+Holder.walk_fixed: noraise; may allocate: line 125 calls Holder.seen, which calls Holder.drop, which allocates a list (line 31)
+Holder.walk_inner: noraise; may allocate: line 131 calls Holder.seen, which calls Holder.drop, which allocates a list (line 31)
+Holder.walk_reversed: may raise ValueError; may allocate: line 136 allocates an iterator
+Holder.walk_other: noraise; may allocate: line 146 calls Holder.drop, which allocates a list (line 31)
+Holder.walk_twice: noraise; may allocate: line 155 calls Holder.drop, which allocates a list (line 31)
+Holder.seen: noraise; may allocate: line 161 calls Holder.drop, which allocates a list (line 31)
+Holder.zipped: may raise ValueError; may allocate: line 166 allocates an iterator
+Holder.each: noraise; may allocate: line 172 creates a generator, which allocates its frame
+Holder.given: noraise; may allocate: line 179 calls total, which makes an int that has no range (`t` has no range), which may be a big int, which allocates (line 186)
+total: noraise; may allocate: line 185 calls Holder.drop, which allocates a list (line 31)
+drop_held: noraise; may allocate: line 192 allocates a list
+walk_global: noraise; may allocate: line 199 calls drop_held, which allocates a list (line 192)
+walk_closure: noraise; may allocate: line 204 allocates a list
+main: may raise MemoryError, OverflowError, RuntimeError, IndexError, ValueError; may allocate: line 218 allocates a Holder object (its field one is a tuple[list[Node], int])
+Holder_each: noraise; may allocate: line 172 is a generator, whose call allocates its frame
+$init: may raise MemoryError, OverflowError, RuntimeError, IndexError, ValueError; may allocate: line 188 allocates a list
+$start: may raise MemoryError, OverflowError, RuntimeError, IndexError, ValueError; may allocate: line 188 calls $init, which allocates a list (line 188)
+drop (line 206): noraise; may allocate: line 208 allocates a list

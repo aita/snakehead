@@ -5,8 +5,8 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 32 145 return repr(obj)
 file dynamic_frozenset_ints.cppm dynamic_frozenset_ints.py
 28 6 class Dice(object):
-77 55 print(f <= s, f & s, f - s, s - f, f <= frozenset(s), min(f), min(s))
-91 59 print(min(f - f))
+76 55 print(f <= s, f & s, f - s, s - f, f <= frozenset(s), min(f), min(s))
+90 59 print(min(f - f))
 file dynamic_frozenset_ints.impl.cpp dynamic_frozenset_ints.py
 29 7 def __init__(self, seed):
 31 8 self.seed = seed
@@ -73,5 +73,5 @@ l 591 592
 598 62 print(frozenset([1, 2]) <= frozenset([1, 2, 3]) <= frozenset(range(9)), {frozenset([1, 2]): 5}[frozenset([1, 2, 3]) - frozenset([3])])
 f 269 613 1 <module>
 617 0 
-g 670
-g 674
+g 669
+g 673

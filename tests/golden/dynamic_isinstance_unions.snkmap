@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file dynamic_isinstance_unions.cppm dynamic_isinstance_unions.py
 28 26 class A:
-37 30 class B(A):
+36 30 class B(A):
 file dynamic_isinstance_unions.impl.cpp dynamic_isinstance_unions.py
 26 8 def f(v):
 28 10 n += 1

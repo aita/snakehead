@@ -184,11 +184,11 @@ SNK_SMALL str stored(Named* x)
     SNK_DEF("stored", 136, str);
 
     // L137: return "nothing" if x is None else x.name
-    str value_1;  SNK_ROOTS((str) name_1);
+    str value_1;
     if (x == none) {
         value_1 = "nothing";
     } else {
-        str name_1 = Named_name_(x);  SNK_KEEP(name_1); SNK_CHECK_GC(137);
+        str name_1 = Named_name_(x);  SNK_CHECK(137); SNK_GC_WITH(name_1);
         value_1 = name_1;
     }
     return value_1;

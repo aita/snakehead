@@ -86,7 +86,7 @@ bool ticker::next(Int& out)
 }
 
 // L10: def add(n: int) -> None:
-SNK_SMALL void add(Int n)
+SNK_SMALL void add(std::int64_t n)
 {
     score::SCORE += n;
     score::SCORE = py::stored_global<Int>(score::SCORE);

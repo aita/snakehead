@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module ellipsis_body;
@@ -14,7 +15,7 @@ import snakehead;
 namespace snk::ellipsis_body {
 
 namespace py = snakehead;
-using py::Int, py::Object;
+using py::Object;
 
 }  // namespace snk::ellipsis_body
 
@@ -39,7 +40,7 @@ struct A : Object {
 SNK_SMALL void todo();
 
 // L9: def after(x: int) -> None:
-SNK_SMALL void after(Int x);
+SNK_SMALL void after(std::int64_t x);
 
 // ellipsis_body.py's top, which the initialisation runs.
 void snk_h_top();

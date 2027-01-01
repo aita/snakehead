@@ -58,7 +58,7 @@ memoryview.hex: may raise ValueError, ZeroDivisionError, Exception, TypeError; m
 memoryview.index: may raise ValueError, ZeroDivisionError, Exception, TypeError; may allocate: line 431 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
 memoryview.count: may raise ValueError, ZeroDivisionError, Exception, TypeError; may allocate: line 447 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
 memoryview.toreadonly: may raise ValueError, ZeroDivisionError, TypeError, Exception; may allocate: line 453 calls memoryview._part, which calls memoryview._length, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 221)
-memoryview.__eq__: may raise IndexError, ValueError, ZeroDivisionError, TypeError, Exception; may allocate: line 461 calls memoryview._code, which allocates a str (line 392)
+memoryview.__eq__: may raise IndexError, ValueError, ZeroDivisionError, Exception; may allocate: line 461 calls memoryview._code, which allocates a str (line 392)
 memoryview._same_bytes: may raise ValueError, ZeroDivisionError, TypeError, Exception; may allocate: line 471 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
 memoryview._same_as_left: may raise ValueError, ZeroDivisionError, TypeError, Exception; may allocate: line 478 calls memoryview.tobytes, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 364)
 memoryview.__hash__: may raise ValueError, TypeError, ZeroDivisionError, Exception; may allocate: line 487 calls memoryview._width, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 228)

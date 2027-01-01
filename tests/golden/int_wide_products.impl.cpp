@@ -21,14 +21,13 @@ import snakehead;
 namespace snk::int_wide_products {
 
 namespace py = snakehead;
-using py::Int;
 
 constexpr const char* snk_file_ = "int_wide_products.py";
 
 // L12: def mix(seed: int) -> int:
-SNK_SMALL Int mix(Int seed)
+SNK_SMALL std::int64_t mix(std::int64_t seed)
 {
-    return py::small(static_cast<std::int64_t>(seed.low_bits() * 2654435761ULL & 4294967295ULL));
+    return py::mod64(seed * std::int64_t{2654435761}, std::int64_t{4294967296});
 }
 
 // L16: def main() -> None:

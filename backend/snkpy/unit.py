@@ -97,7 +97,7 @@ MADE = 1 << 44  # and up: what new objects need: 1 << 40 times which of these
 # the default that says that an argument was left out; the free cells for an iterator of dynamic code, and the type of its ranges;
 # a class's type, if a method of its name is this function (1 << 20 times the class, and the function), and the count of such changes until now;
 # the type of what an Any has for a type, and for NotImplemented
-MADE_TYPE, MADE_ROOM, MADE_LIST, MADE_BLOCK, MADE_CLASS, TYPE_OF, TYPE_AS_ANY, FUNCTION_VALUE, TUPLE_SHAPE, TUPLE_TYPE, OMITTED, ITERATOR_ROOM, RANGE_TYPE, METHOD_TYPE, EPOCH_NOW, BOX_TYPE = range(16)
+MADE_TYPE, MADE_ROOM, MADE_LIST, MADE_BLOCK, MADE_CLASS, TYPE_OF, TYPE_AS_ANY, FUNCTION_VALUE, TUPLE_SHAPE, TUPLE_TYPE, OMITTED, ITERATOR_ROOM, RANGE_TYPE, METHOD_TYPE, EPOCH_NOW, BOX_TYPE, RANGE_STEPS = range(17)
 CELL = 1 << 43  # and up: by pc, the types that an UNBOX met
 UNIT = 1 << 42  # ... the place that says where a function's own unit is
 WORD = 1 << 41  # ... a word of the code of one, 1 << 20 times the function and the word's place
@@ -638,6 +638,8 @@ class Unit(Front):
         what = self.f.code[pc + 1] & 255
         if op == DYN and what == D_BUILTIN and self.image.constants[(self.f.code[pc + 1] >> 8) - 1] == "unbound":
             return K_ANY
+        if op == DYN and what == D_BUILTIN and c == 1 and self.image.constants[(self.f.code[pc + 1] >> 8) - 1] == "real" and self.get(b) in [K_SMALL, K_FLOAT]:
+            return K_FLOAT
         first, second = self.get(b) if op == DYN2 or c else K_NONE, self.get(c if op == DYN2 else b + 1) if op == DYN2 or c > 1 else K_NONE
         if op == DYN and what == D_MINUS and first in [K_SMALL, K_FLOAT]:
             return first
@@ -657,7 +659,7 @@ class Unit(Front):
             if c == 2 and (name == "method_there" or name == "exact") and first == K_ANY:
                 return K_ANY
             # (the VM does others whose result is known to be an Any's word, or a bool)
-            if str(name) not in BUILTINS and str(name) not in ["set", "tuple_of", "type", "omitted", "notimplemented", "union", "kwargs*", "kwargs*1", "isinstance_builtin"]:
+            if str(name) not in BUILTINS and str(name) not in ["set", "tuple_of", "type", "omitted", "notimplemented", "union", "kwargs*", "kwargs*1", "isinstance_builtin", "real"]:
                 return UNSET
             for i in range(c):
                 have = self.regs[b + i]
@@ -753,6 +755,9 @@ class Unit(Front):
                 return
             if name == "exact" and gives <= K_INT:
                 self.env[a] = self.have(b)
+                return
+            if name == "real" and gives == K_FLOAT:
+                self.env[a] = self.number(self.get(b), self.have(b), False)
                 return
             there = name == "method_there"
         if op == DYN and what in [D_METHOD, D_CALL] or op == DYN2 and (self.operates(pc) or self.get(b) == K_ANY and len(self.inliner.having(operator(what))) > 0):
@@ -903,6 +908,12 @@ class Unit(Front):
             # (a tuple of a list of Anys; an empty set)
             y = self.runtime(f"vm {Q_NEW_SET}", [], [], [T_I64], ["writes(vm)"]) if x < 0 else self.runtime(f"vm {Q_TUPLE_OF}", [x], [T_I64], [T_I64], ["writes(vm)"])
             left, on = m.branch(self.core("none of", [y, m.number(T_I64, 0)]), -1, no, -1, [y])
+            slow.append(left)
+            ways.append(on)
+        elif op == DYN and what == D_BUILTIN and x >= 0 and self.image.constants[(self.f.code[pc + 1] >> 8) - 1] == "real":
+            # (what a function of `math` is given: a float is itself)
+            _, far = self.op("py::any::try_float", [x])
+            left, on = m.branch(far, -1, no, -1, [x])
             slow.append(left)
             ways.append(on)
         elif op == DYN and what == D_BUILTIN and x >= 0 and self.image.constants[(self.f.code[pc + 1] >> 8) - 1] == "union":
@@ -1127,19 +1138,19 @@ class Unit(Front):
         made: list[int] = []
         other, on = m.branch(self.core("is set", [held, self.core("word of", [self.need(RANGE_TYPE, 0)])]), -1, no, -1, no)
         m.enter([on] if on >= 0 else no, no, 0)
-        made.append(m.go(-1, [zero, *[self.core("load word in fixed", [self.offset(x, at)]) for at in [24, 32, 40]], m.number(T_I64, 4)]))
+        made.append(m.go(-1, [zero, *[self.core("load word in fixed", [self.offset(x, at)]) for at in [24, 32, 40]], m.number(T_I64, 4), self.core("word of", [self.need(RANGE_STEPS, 0)])]))
         m.enter([other] if other >= 0 else no, no, 0)
         other, on = m.branch(self.core("is set", [held, self.core("load word in fixed", [self.place(WORDS)])]), -1, no, -1, no)
         m.enter([on] if on >= 0 else no, no, 0)
-        made.append(m.go(-1, [x, zero, zero, zero, zero]))
+        made.append(m.go(-1, [x, zero, zero, zero, zero, self.core("word of", [self.place(Q_ITERATOR)])]))
         m.enter([other] if other >= 0 else no, no, 0)
         left, on = m.branch(self.core("is set", [held, self.core("word of", [self.place(Q_ITERATOR)])]), -1, no, -1, [x])
         ways.append(on)
         slow.append(left)
-        source, index, stop, step, kind = m.enter(made, [T_I64] * 5, 5)
+        source, index, stop, step, kind, of = m.enter(made, [T_I64] * 6, 6)
         self.may_make(64, slow)
         p = self.cell(self.need(ITERATOR_ROOM, 0), 64, slow)
-        self.put_made([self.core("word of", [self.place(Q_ITERATOR)]), source, zero, index, stop, step, kind, zero], p, 0)
+        self.put_made([of, source, zero, index, stop, step, kind, zero], p, 0)
         ways.append(m.go(-1, [self.core("word of", [p])]))
         return ways
 
@@ -2361,14 +2372,11 @@ class Unit(Front):
             slow.append(m.go(-1, no))
         elif mode != 5:
             x = self.as_word(b)
-            left, on = m.branch(self.core("is set", [self.core("load word in fixed", [x]), self.core("word of", [self.place(Q_ITERATOR)])]), -1, no, -1, no)
-            slow.append(left)
-            m.enter([on] if on >= 0 else no, no, 0)
-            kind = self.core("and", [self.core("load word in fixed", [self.offset(x, 48)]), m.number(T_I64, 0xFFFFFFFF)])
-            index = self.core("load word", [self.offset(x, 24)])
-            other, on = m.branch(self.core("is set", [kind, m.number(T_I64, 4)]), -1, no, -1, no)
+            held = self.core("load word in fixed", [x])
+            other, on = m.branch(self.core("is set", [held, self.core("word of", [self.need(RANGE_STEPS, 0)])]), -1, no, -1, no)
             m.enter([on] if on >= 0 else no, no, 0)
             # a range
+            index = self.core("load word", [self.offset(x, 24)])
             stop, step = self.core("load word in fixed", [self.offset(x, 32)]), self.core("load word in fixed", [self.offset(x, 40)])
             left, on = m.branch(self.core("not below", [m.number(T_I64, 0), step]), -1, no, -1, no)
             slow.append(left)
@@ -2388,6 +2396,11 @@ class Unit(Front):
                 ways.append(m.go(-1, [self.op("py::any::of_small", [small])[0], zero]))
             # a list, forwards
             m.enter([other] if other >= 0 else no, no, 0)
+            left, on = m.branch(self.core("is set", [held, self.core("word of", [self.place(Q_ITERATOR)])]), -1, no, -1, no)
+            slow.append(left)
+            m.enter([on] if on >= 0 else no, no, 0)
+            kind = self.core("and", [self.core("load word in fixed", [self.offset(x, 48)]), m.number(T_I64, 0xFFFFFFFF)])
+            index = self.core("load word", [self.offset(x, 24)])
             on, left = m.branch(self.core("none of", [kind, m.number(T_I64, 1)]), -1, [self.core("load word", [self.offset(x, 8)])], -1, no)
             gens.append(on)
             m.enter([left] if left >= 0 else no, no, 0)

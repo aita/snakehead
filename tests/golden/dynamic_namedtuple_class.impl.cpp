@@ -74,11 +74,11 @@ void t(Any f, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 29, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 29, Any);
 
     // L29: q._replace(1, a=2)
     Any tmp_1 = py::dyn::run(py::dyn::Op(36), "_replace/a", {q, py::box(Int(1)), py::box(Int(2))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
+            SNK_CHECK(29); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -86,10 +86,10 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 30, Any);
 
-    static constinit const py::dyn::Site site_nope_1{"nope"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_nope_1{"nope"};
     // L30: setattr(f, "nope", 1)
     Any tmp_1 = py::dyn::setattr_value(site_nope_1, f, py::box(Int(1)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(30);
+            SNK_CHECK(30); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -97,10 +97,10 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 31, Any);
 
-    static constinit const py::dyn::Site site_nope_1{"nope"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_nope_1{"nope"};
     // L31: setattr(q, "nope", 1)
     Any tmp_1 = py::dyn::setattr_value(site_nope_1, q, py::box(Int(1)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
+            SNK_CHECK(31); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -124,9 +124,9 @@ Any lambda_closure_5::operator()()
 {
     SNK_DEF("<lambda>", 45, Any);
 
-    static constinit const py::dyn::Site site_fields_1{"_fields"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_fields_1{"_fields"};
     // L45: mk._fields
-    Any tmp_1 = py::dyn::getattr(site_fields_1, mk);  SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
+    Any tmp_1 = py::dyn::getattr(site_fields_1, mk);  SNK_CHECK(45); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -139,22 +139,22 @@ Any lambda_closure_7::operator()()
 {
     SNK_DEF("<lambda>", 47, Any);
 
-    static constinit const py::dyn::Site site_make_1{"_make"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_make_1{"_make"};
     // L47: mk._make([1, "c"])
     Any tmp_1 = py::dyn::callmethod(site_make_1, mk,
             {py::box(list<Any>{py::box(Int(1)), py::box(str("c"))})});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(47);
+            SNK_CHECK(47); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_8::operator()()
 {
-    SNK_DEF("<lambda>", 48, Any);  SNK_ROOTS((Any) _make_1);
+    SNK_DEF("<lambda>", 48, Any);
 
     // L48: Q._make([1, "c"])
     Any _make_1 = py::class_object<Q>()->_make(
             py::box(list<Any>{py::box(Int(1)), py::box(str("c"))}));
-            SNK_KEEP(_make_1); SNK_CHECK_GC(48);
+            SNK_CHECK(48); SNK_GC_WITH(_make_1);
     return _make_1;
 }
 
@@ -162,10 +162,10 @@ Any lambda_closure_9::operator()()
 {
     SNK_DEF("<lambda>", 49, Any);
 
-    static constinit const py::dyn::Site site_make_1{"_make"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_make_1{"_make"};
     // L49: mk._make([1])
     Any tmp_1 = py::dyn::callmethod(site_make_1, mk, {py::box(list<Any>{py::box(Int(1))})});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(49);
+            SNK_CHECK(49); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -173,11 +173,11 @@ Any lambda_closure_10::operator()()
 {
     SNK_DEF("<lambda>", 50, Any);
 
-    static constinit const py::dyn::Site site_make_1{"_make"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_make_1{"_make"};
     // L50: mk._make([1, 2, 3])
     Any tmp_1 = py::dyn::callmethod(site_make_1, mk,
             {py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))})});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(50);
+            SNK_CHECK(50); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

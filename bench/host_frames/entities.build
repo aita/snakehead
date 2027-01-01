@@ -1,2 +1,0 @@
-"""The load entities and its host."""
-build(host_enters=True, main="entities_run.cpp")

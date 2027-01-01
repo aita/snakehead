@@ -4,61 +4,61 @@ file dynamic_exception_texts.cppm dynamic_exception_texts.py
 44 12 class Two(ValueError):
 57 16 class R(Exception):
 69 44 class Ob:
-81 55 class MyOs(OSError): pass
-90 58 class MyOs2(OSError):
-102 71 class K2(KeyError): pass
-112 4 def show(e):
-121 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
-f 113 162 4 show
-164 4 def show(e):
-172 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
-f 165 184 4 show
-186 4 def show(e):
-194 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
-f 187 206 4 show
-208 4 def show(e):
-216 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
-f 209 228 4 show
-230 4 def show(e):
-238 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
-f 231 249 4 show
-251 4 def show(e):
-259 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
-f 252 271 4 show
-273 4 def show(e):
-279 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
-f 274 293 4 show
-295 4 def show(e):
-303 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
-f 296 315 4 show
-317 4 def show(e):
-325 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
-f 318 337 4 show
-339 4 def show(e):
-345 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
-f 340 420 4 show
-422 4 def show(e):
-430 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
-f 423 442 4 show
-444 4 def show(e):
-452 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
-f 445 464 4 show
-466 4 def show(e):
-474 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
-f 467 486 4 show
-488 4 def show(e):
-496 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
-f 489 508 4 show
-510 4 def show(e):
-518 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
-f 511 530 4 show
-532 4 def show(e):
-540 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
-f 533 552 4 show
-558 36 t(lambda: {}["z"])
-565 37 t(lambda: int("x"))
-586 38 t(lambda: [][1])
-593 39 t(lambda: 1 / 0)
+80 55 class MyOs(OSError): pass
+89 58 class MyOs2(OSError):
+101 71 class K2(KeyError): pass
+111 4 def show(e):
+120 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
+f 112 161 4 show
+163 4 def show(e):
+171 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
+f 164 183 4 show
+185 4 def show(e):
+193 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
+f 186 205 4 show
+207 4 def show(e):
+215 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
+f 208 227 4 show
+229 4 def show(e):
+237 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
+f 230 248 4 show
+250 4 def show(e):
+258 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
+f 251 270 4 show
+272 4 def show(e):
+278 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
+f 273 292 4 show
+294 4 def show(e):
+302 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
+f 295 314 4 show
+316 4 def show(e):
+324 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
+f 317 336 4 show
+338 4 def show(e):
+344 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
+f 339 419 4 show
+421 4 def show(e):
+429 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
+f 422 441 4 show
+443 4 def show(e):
+451 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
+f 444 463 4 show
+465 4 def show(e):
+473 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
+f 466 485 4 show
+487 4 def show(e):
+495 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
+f 488 507 4 show
+509 4 def show(e):
+517 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
+f 510 529 4 show
+531 4 def show(e):
+539 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
+f 532 551 4 show
+557 36 t(lambda: {}["z"])
+564 37 t(lambda: int("x"))
+585 38 t(lambda: [][1])
+592 39 t(lambda: 1 / 0)
 file dynamic_exception_texts.impl.cpp dynamic_exception_texts.py
 26 9 def __str__(self): return "mine!"
 32 13 def __init__(self, a, b): super().__init__(a, b); self.a = a

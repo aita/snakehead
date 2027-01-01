@@ -195,8 +195,8 @@ template <Named_protocol Named_a, Sized2_protocol Sized2_b> SNK_SMALL str both(N
 
     // L53: return f"{a.name()} {b.size()}"
     str name_1 = a->name();  SNK_CHECK(53);
-    Int size_1 = b->size();  SNK_CHECK(53);  SNK_ROOTS((str) value_1);
-    str value_1 = py::format(name_1, " ", size_1);  SNK_KEEP(value_1); SNK_CHECK_GC(53);
+    Int size_1 = b->size();  SNK_CHECK(53);
+    str value_1 = py::format(name_1, " ", size_1);  SNK_CHECK(53); SNK_GC_WITH(value_1);
     return value_1;
 }
 

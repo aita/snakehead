@@ -10,7 +10,7 @@
 
    What the walk cannot follow makes every class one that may be promoted: an Any, a Protocol, an iterator, an
    exception (its args), a host's class, a type parameter that is not its class's own, dynamic code, reflection, a C library, a job.
-   Under a host that shares objects (Handle::share, begin_sharing) nothing is said to be unshared: build(host_shares=True) says that it
+   Under a host that shares objects (Handle::share, begin_sharing) nothing is said to be unshared: shares = true in [host] says that it
    does, and one that does not say so is refused both. What it keeps otherwise it uses on the program's own thread.
 
    The proof is tested in every build: such a class's objects have a type whose promotion is a fatal error
@@ -65,7 +65,7 @@ let program (p : program) =
   let anything what = raise (Anything what) in
   if Syntax.Threads.marked_stores () then try
     if !Syntax.Threads.always then anything "every program is built as one with threads";
-    if not (!Syntax.Threads.whole || !Syntax.Threads.host_keeps) then anything "a host may share any object (build(host_shares=True), or no `snakehead build`)";
+    if not (!Syntax.Threads.whole || !Syntax.Threads.host_keeps) then anything "a host may share any object (shares = true in [host], or no `snakehead build`)";
     if Hashtbl.length Ffi.modules > 0 then anything "a C library may keep an object";
     let funcs = program_funcs p and classes = program_classes p in
     let bodies = List.map (fun (f : func) -> f.body) funcs @ List.map (fun (m : meth) -> m.mbody) (program_meths p)

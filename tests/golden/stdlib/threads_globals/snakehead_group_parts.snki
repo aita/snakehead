@@ -1,0 +1,5 @@
+snakehead-interface 1
+module snakehead_group_parts (../../stdlib/snakehead_group_parts.py)
+imports 
+def $init() -> None: may allocate
+cpp-interface 581d682d44f7e89e713b123e2d546265

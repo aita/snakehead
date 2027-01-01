@@ -441,52 +441,52 @@ void show(fn<Any()> f)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 78, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 78, Any);
 
     // L78: c.at(d[k])
     SNK_REQUIRE(py::var_is_set(dynamic_any_at_one_place::snk_h_set_k, py::FaultKind::NameError,
             "name 'k' is not defined"), 78);  SNK_GC();
     Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, py::box(dynamic_any_at_one_place::k));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(78);
+            SNK_CHECK(78); SNK_GC_WITH(tmp_1);
     Any at_1 = dynamic_any_at_one_place::c->at(tmp_1);  SNK_CHECK(78);
     return at_1;
 }
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 79, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 79, Any);
 
     // L79: c.item(d[k])
     SNK_REQUIRE(py::var_is_set(dynamic_any_at_one_place::snk_h_set_k, py::FaultKind::NameError,
             "name 'k' is not defined"), 79);  SNK_GC();
     Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, py::box(dynamic_any_at_one_place::k));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(79);
+            SNK_CHECK(79); SNK_GC_WITH(tmp_1);
     Any item_1 = dynamic_any_at_one_place::c->item(tmp_1);  SNK_CHECK(79);
     return item_1;
 }
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 80, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 80, Any);
 
     // L80: c.ch(d[k])
     SNK_REQUIRE(py::var_is_set(dynamic_any_at_one_place::snk_h_set_k, py::FaultKind::NameError,
             "name 'k' is not defined"), 80);  SNK_GC();
     Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, py::box(dynamic_any_at_one_place::k));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(80);
+            SNK_CHECK(80); SNK_GC_WITH(tmp_1);
     Any ch_1 = dynamic_any_at_one_place::c->ch(tmp_1);  SNK_CHECK(80);
     return ch_1;
 }
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 81, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 81, Any);
 
     // L81: c.by(d[k])
     SNK_REQUIRE(py::var_is_set(dynamic_any_at_one_place::snk_h_set_k, py::FaultKind::NameError,
             "name 'k' is not defined"), 81);  SNK_GC();
     Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, py::box(dynamic_any_at_one_place::k));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(81);
+            SNK_CHECK(81); SNK_GC_WITH(tmp_1);
     Any by_1 = dynamic_any_at_one_place::c->by(tmp_1);  SNK_CHECK(81);
     return by_1;
 }
@@ -507,13 +507,13 @@ Any lambda_closure_4::operator()()
 
 Any lambda_closure_5::operator()()
 {
-    SNK_DEF("<lambda>", 83, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 83, Any);
 
     // L83: c.put1(d[k])
     SNK_REQUIRE(py::var_is_set(dynamic_any_at_one_place::snk_h_set_k, py::FaultKind::NameError,
             "name 'k' is not defined"), 83);  SNK_GC();
     Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, py::box(dynamic_any_at_one_place::k));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(83);
+            SNK_CHECK(83); SNK_GC_WITH(tmp_1);
     Any put1_1 = dynamic_any_at_one_place::c->put1(tmp_1);  SNK_CHECK(83);
     return put1_1;
 }
@@ -673,13 +673,13 @@ Any lambda_closure_15::operator()()
 
 Any lambda_closure_16::operator()()
 {
-    SNK_DEF("<lambda>", 94, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 94, Any);
 
     // L94: c.add1(d[k])
     SNK_REQUIRE(py::var_is_set(dynamic_any_at_one_place::snk_h_set_k, py::FaultKind::NameError,
             "name 'k' is not defined"), 94);  SNK_GC();
     Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, py::box(dynamic_any_at_one_place::k));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(94);
+            SNK_CHECK(94); SNK_GC_WITH(tmp_1);
     Any add1_1 = dynamic_any_at_one_place::c->add1(tmp_1);  SNK_CHECK(94);
     return add1_1;
 }
@@ -700,58 +700,56 @@ Any lambda_closure_17::operator()()
 
 Any lambda_closure_18::operator()()
 {
-    SNK_DEF("<lambda>", 97, Any);  SNK_ROOTS((Any) fill_1);
+    SNK_DEF("<lambda>", 97, Any);
 
     // L97: c.fill(1, 2, [1, 2, 3])
     Any fill_1 = dynamic_any_at_one_place::c->fill(py::box(Int(1)), py::box(Int(2)),
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}));
-            SNK_KEEP(fill_1); SNK_CHECK_GC(97);
+            SNK_CHECK(97); SNK_GC_WITH(fill_1);
     return fill_1;
 }
 
 Any lambda_closure_19::operator()()
 {
-    SNK_DEF("<lambda>", 98, Any);  SNK_ROOTS((Any) fill_1);
+    SNK_DEF("<lambda>", 98, Any);
 
     // L98: c.fill(1, 2, (4, 5))
     Any fill_1 = dynamic_any_at_one_place::c->fill(py::box(Int(1)), py::box(Int(2)),
             py::box(std::pair<Any, Any>{py::box(Int(4)), py::box(Int(5))}));
-            SNK_KEEP(fill_1); SNK_CHECK_GC(98);
+            SNK_CHECK(98); SNK_GC_WITH(fill_1);
     return fill_1;
 }
 
 Any lambda_closure_20::operator()()
 {
-    SNK_DEF("<lambda>", 99, Any);  SNK_ROOTS((Any) fill_1);
+    SNK_DEF("<lambda>", 99, Any);
 
     // L99: c.fill(1, 2, [1, 300])
     Any fill_1 = dynamic_any_at_one_place::c->fill(py::box(Int(1)), py::box(Int(2)),
             py::box(list<Any>{py::box(Int(1)), py::box(Int(300))}));
-            SNK_KEEP(fill_1); SNK_CHECK_GC(99);
+            SNK_CHECK(99); SNK_GC_WITH(fill_1);
     return fill_1;
 }
 
 Any lambda_closure_21::operator()()
 {
-    SNK_DEF("<lambda>", 100, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 100, Any);
 
     // L100: c.has(d["i"])
     Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, py::box(str("i")));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(100);
-    std::tuple<bool, bool, bool> has_1 = dynamic_any_at_one_place::c->has(tmp_1);
-            SNK_DROP(tmp_1); SNK_CHECK(100);
+            SNK_CHECK(100); SNK_GC_WITH(tmp_1);
+    std::tuple<bool, bool, bool> has_1 = dynamic_any_at_one_place::c->has(tmp_1);  SNK_CHECK(100);
     return py::box(has_1);
 }
 
 Any lambda_closure_22::operator()()
 {
-    SNK_DEF("<lambda>", 101, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 101, Any);
 
     // L101: c.has(d["s"])
     Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, py::box(str("s")));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(101);
-    std::tuple<bool, bool, bool> has_1 = dynamic_any_at_one_place::c->has(tmp_1);
-            SNK_DROP(tmp_1); SNK_CHECK(101);
+            SNK_CHECK(101); SNK_GC_WITH(tmp_1);
+    std::tuple<bool, bool, bool> has_1 = dynamic_any_at_one_place::c->has(tmp_1);  SNK_CHECK(101);
     return py::box(has_1);
 }
 
@@ -865,7 +863,6 @@ void snk_h_start()
 void Ix::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->v);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Ix, "Ix", "__main__");
@@ -876,7 +873,6 @@ void Buf::trace_fields(py::Tracer& t) const
     py::trace(t, this->xs);
     py::trace(t, this->t);
     py::trace(t, this->raw);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Buf, "Buf", "__main__");
@@ -945,8 +941,7 @@ static const py::dyn::Method snk_dyn_Ix_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Ix_init_[] = {{"v", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Ix_{&Ix::descriptor, snk_dyn_Ix_fields_, 1,
-        snk_dyn_Ix_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Ix*>(o)->dyn_attrs_; }, snk_dyn_Ix_init_, 1,
+        snk_dyn_Ix_methods_, 2, nullptr, 0, nullptr, snk_dyn_Ix_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Ix>(), a0_))); },
@@ -1031,8 +1026,7 @@ static const py::dyn::Method snk_dyn_Buf_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Buf_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Buf_{&Buf::descriptor, snk_dyn_Buf_fields_, 4,
-        snk_dyn_Buf_methods_, 13, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Buf*>(o)->dyn_attrs_; }, snk_dyn_Buf_init_, 1,
+        snk_dyn_Buf_methods_, 13, nullptr, 0, nullptr, snk_dyn_Buf_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Buf>(), a0_))); },

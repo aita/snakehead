@@ -1,12 +1,12 @@
 snakehead-interface 1
 module dynamic_pow_last_digit (dynamic_pow_last_digit.py)
-imports snakehead_sys math
+imports _dyn_snakehead_complex snakehead_sys math
 def square(x: float) -> float: may raise OverflowError, ZeroDivisionError; noalloc
 def square_by_float(x: float) -> float: may raise OverflowError, ZeroDivisionError; noalloc
 def inverse(x: float) -> float: may raise OverflowError, ZeroDivisionError; noalloc
 def power_of_two(x: float) -> float: may raise OverflowError, ZeroDivisionError; noalloc
 def by_math(x: float) -> float: may raise ValueError, OverflowError, RecursionError; noalloc
-def by_name(x: float, n: float) -> float: may raise OverflowError, ZeroDivisionError; noalloc
-def $init() -> None: may raise ValueError, OverflowError, ZeroDivisionError, RecursionError, NameError, KeyboardInterrupt; may allocate
-def $start() -> None: may raise ValueError, OverflowError, ZeroDivisionError, RecursionError, NameError, KeyboardInterrupt; may allocate
-cpp-interface 107ea8df08a4de3bfbf1c4cbc33d6745
+def by_name(x: float, n: float) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x, n
+def $init() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+cpp-interface 4593ac8f82e95873e791c934f979ab76

@@ -264,6 +264,7 @@ Any DictBase::pop(Any key, tuple_of<Any> _dyn_default)
 
     static constinit const py::dyn::Site site_pop_1{"pop"};
     static constinit const py::dyn::Site site_pop_2{"pop"};
+    static constinit const py::dyn::Site site_pop_3{"pop"};
             SNK_ROOTS_IN(py::ctx(), this, key, (Any) default_, (Any) attribute_of_3);
 
     Any default_ = py::box(_dyn_default);  SNK_KEEP(default_);
@@ -272,16 +273,17 @@ Any DictBase::pop(Any key, tuple_of<Any> _dyn_default)
     bool tmp_1 = py::dyn::truth(default_);  SNK_CHECK(88);
     if (tmp_1) {
         // L89: return self._snk_d.pop(key, default[0])
-        Any attribute_of_3 = py::dyn::method_held(site_pop_1, this->_snk_d);
+        Any attribute_of_3 = py::dyn::is_a_plainly<DictBase>(this->_snk_d) ? this->_snk_d
+                : py::dyn::method_kept(site_pop_1, this->_snk_d);
                 SNK_KEEP(attribute_of_3); SNK_CHECK(89);
         Any tmp_2 = py::dyn::getitem(default_, py::box(Int(0)));  SNK_CHECK(89);
-        Any attribute_value_3 = py::dyn::call(attribute_of_3, {key, tmp_2});
+        Any attribute_value_3 = py::dyn::call_kept(site_pop_2, attribute_of_3, {key, tmp_2});
                 SNK_DROP(attribute_of_3); SNK_CHECK(89);
         return attribute_value_3;
     }
             SNK_DROP(default_);
     // L90: return self._snk_d.pop(key)
-    Any tmp_3 = py::dyn::callmethod(site_pop_2, this->_snk_d, {key});  SNK_CHECK(90);
+    Any tmp_3 = py::dyn::callmethod(site_pop_3, this->_snk_d, {key});  SNK_CHECK(90);
     return tmp_3;
 }
 

@@ -33,7 +33,6 @@ struct P : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int x{};
-    Any dyn_attrs_{};
 
     // L9: def __init__(self, x):
     SNK_SMALL void init_(Int x);
@@ -48,12 +47,11 @@ struct P : Object {
 struct Out : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L17: def write(self, s: str, /) -> int:
     SNK_SMALL Int write(str s);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L22: def keep(r: log.Record) -> None:

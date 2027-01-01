@@ -53,7 +53,7 @@ export namespace snk::text_order {
 struct Shown : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
+    std::int64_t x{};
     std::int64_t n{};
 
     // (object.__str__: its __repr__)
@@ -62,7 +62,7 @@ struct Shown : Object {
     // (object.__format__: str(self), for an empty spec)
     str format_(str);
 
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     SNK_SMALL str repr_();
 

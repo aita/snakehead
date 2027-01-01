@@ -1,44 +1,401 @@
 snakehead-sourcemap 1
+file math.cppm ../../stdlib/math.py
+file math.impl.cpp ../../stdlib/math.py
+51 66 def exp(x: float, /) -> float:
+67 87 def _log(x: float, /) -> float: ...
+79 90 def _ln(x: int | float) -> float:
+83 93 if isinstance(x, int):
+85 94 return _log_int(x, 0)
+89 95 return _log(x)
+94 99 def _log2(x: float, /) -> float: ...
+104 103 def _log10(x: float, /) -> float: ...
+115 106 def _log_by(x: float, which: int) -> float:
+120 108 return _log(x) if which == 0 else _log2(x) if which == 1 else _log10(x)
+141 111 def _log_int(x: int, which: int) -> float:
+145 114 if x <= 0:
+147 115 raise ValueError("expected a positive input")
+149 116 e = _bit_length(x)
+150 117 if e <= 1023 or (e == 1024 and x >> 970 < 2**54 - 1):
+152 118 return _log_by(float(x), which)
+157 119 m = x >> (e - 64)
+158 120 if m << (e - 64) != x:
+159 121 m |= 1   # (what is cut off, for the rounding of float(m))
+162 122 return _log_by(float(m) / 2.0**64, which) + _log_by(2.0, which) * float(e)
+184 138 def log(x: int | float, base: int | float | None = None, /) -> float:
+188 144 if base is None:
+190 145 return _ln(x)
+194 146 return _ln(x) / _ln(base)
+203 181 def pow(x: float, y: float, /) -> float:
+216 190 def sin(x: float, /) -> float:
+229 196 def cos(x: float, /) -> float:
+244 235 def atan2(y: float, x: float, /) -> float:
+254 380 def _floor(x: float, /) -> int: ...
+271 399 def floor(x: int | float, /) -> int:
+275 404 if isinstance(x, int):
+276 405 return x
+279 406 return _floor(x)
+288 444 def copysign(x: float, y: float, /) -> float:
+295 558 def isinf(x: float, /) -> bool:
+302 564 def isfinite(x: float, /) -> bool:
+313 727 def _bit_length(n: int) -> int:
+315 729 return n.bit_length()
+323 46 inf: Final = float("inf")
+331 47 nan: Final = float("nan")
+334 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+339 46 inf: Final = float("inf")
+file snakehead_complex.cppm ../../stdlib/snakehead_complex.py
+70 63 class complex:
+file snakehead_complex.impl.cpp ../../stdlib/snakehead_complex.py
+44 67 def __repr__(self) -> str:
+50 68 if self.real == 0.0 and math.copysign(1.0, self.real) == 1.0:
+52 69 return _shown(self.imag, False) + "j"
+57 70 return "(" + _shown(self.real, False) + _shown(self.imag, True) + "j)"
+63 72 def __eq__(self, other: object) -> bool:
+65 74 return self.real == other.real and self.imag == other.imag
+69 81 def __hash__(self) -> int:
+71 82 real, imag = hash(self.real), hash(self.imag)
+72 83 if imag == 0:
+73 84 return real
+75 85 h = (real + 1000003 * imag) & 0xFFFFFFFFFFFFFFFF
+76 86 if h >= 1 << 63:
+80 87 h -= 1 << 64
+85 88 return -2 if h == -1 else h
+89 90 def __bool__(self) -> bool:
+91 91 return self.real != 0.0 or self.imag != 0.0
+95 93 def __neg__(self) -> complex:
+99 94 return complex(-self.real, -self.imag)
+103 96 def __pos__(self) -> complex:
+105 97 return self
+109 99 def __abs__(self) -> float:
+113 100 if math.isinf(self.real) or math.isinf(self.imag):
+114 101 return _INF
+116 102 r = c_hypot(self.real, self.imag)
+117 103 if math.isinf(r):
+119 104 raise OverflowError("absolute value too large")
+121 105 return r
+125 107 def __format__(self, spec: str) -> str:
+131 108 return _formatted(self, spec)
+137 110 def __complex__(self) -> complex:
+139 111 return self
+143 113 def conjugate(self) -> complex:
+147 114 return complex(self.real, -self.imag)
+151 116 def __add__(self, other: complex | float | int) -> complex:
+156 117 if isinstance(other, complex):
+157 118 return complex(self.real + other.real, self.imag + other.imag)
+161 119 return complex(self.real + _float(other), self.imag)
+168 121 def __radd__(self, other: float | int) -> complex:
+173 122 return complex(self.real + _float(other), self.imag)
+180 124 def __sub__(self, other: complex | float | int) -> complex:
+185 125 if isinstance(other, complex):
+186 126 return complex(self.real - other.real, self.imag - other.imag)
+190 127 return complex(self.real - _float(other), self.imag)
+197 129 def __rsub__(self, other: float | int) -> complex:
+202 130 return complex(_float(other) - self.real, -self.imag)
+208 132 def __mul__(self, other: complex | float | int) -> complex:
+213 133 if isinstance(other, complex):
+214 134 return _prod(self, other)
+217 135 return complex(self.real * _float(other), self.imag * _float(other))
+227 137 def __rmul__(self, other: float | int) -> complex:
+232 138 return complex(self.real * _float(other), self.imag * _float(other))
+240 140 def __truediv__(self, other: complex | float | int) -> complex:
+245 141 if isinstance(other, complex):
+247 142 return quot(self, other)
+251 143 return complex(self.real / _float(other), self.imag / _float(other))
+265 145 def __rtruediv__(self, other: float | int) -> complex:
+270 146 return _real_quot(_float(other), self)
+276 148 def __pow__(self, other: complex | float | int) -> complex:
+283 149 return _pow(self, other if isinstance(other, complex) else complex(_float(other), 0.0))
+297 151 def __rpow__(self, other: float | int) -> complex:
+302 152 return _pow(complex(_float(other), 0.0), self)
+310 72 def __eq__(self, other: object) -> bool:
+314 73 if isinstance(other, complex):
+316 74 return self.real == other.real and self.imag == other.imag
+326 75 if isinstance(other, float):
+328 76 return self.real == other and self.imag == 0.0
+332 77 if isinstance(other, int):
+334 78 return self.imag == 0.0 and self.real == other
+341 77 if isinstance(other, int):
+343 78 return self.imag == 0.0 and self.real == other
+351 79 return NotImplemented
+356 23 def c_hypot(x: float, y: float, /) -> float:
+363 28 def snk_real_complex(x: float) -> complex:
+365 30 return complex(x, 0.0)
+373 43 def _boxed(x: float) -> float:
+375 44 return math.copysign(1.0 if math.isinf(x) else 0.0, x)
+379 47 def _no_nan(x: float) -> float:
+381 48 return math.copysign(0.0, x) if x != x else x
+385 51 def _float(x: float | int) -> float:
+390 52 return x if isinstance(x, float) else float(x)
+402 55 def _shown(x: float, sign: bool) -> str:
+406 56 s = repr(x)
+407 57 if s.endswith(".0"):
+408 58 s = s[:-2]
+411 59 return "+" + s if sign and s[0] != "-" else s
+421 155 def _prod(z: complex, w: complex) -> complex:
+423 156 a, b, c, d = z.real, z.imag, w.real, w.imag
+425 157 ac, bd, ad, bc = a * c, b * d, a * d, b * c
+427 158 real, imag = ac - bd, ad + bc
+435 159 if real != real and imag != imag:
+436 160 again = False
+437 161 if math.isinf(a) or math.isinf(b):
+439 162 a, b, c, d = _boxed(a), _boxed(b), _no_nan(c), _no_nan(d)
+447 163 again = True
+449 164 if math.isinf(c) or math.isinf(d):
+451 165 c, d, a, b = _boxed(c), _boxed(d), _no_nan(a), _no_nan(b)
+459 166 again = True
+461 167 if not again and (math.isinf(ac) or math.isinf(bd) or math.isinf(ad) or math.isinf(bc)):
+464 168 a, b, c, d = _no_nan(a), _no_nan(b), _no_nan(c), _no_nan(d)
+472 169 again = True
+474 170 if again:
+476 171 real, imag = _INF * (a * c - b * d), _INF * (a * d + b * c)
+483 172 return complex(real, imag)
+491 175 def quot(a: complex, b: complex) -> complex:
+495 176 abs_real, abs_imag = abs(b.real), abs(b.imag)
+501 177 if abs_real >= abs_imag:
+502 178 if abs_real == 0.0:
+504 179 raise ZeroDivisionError("division by zero")
+507 180 ratio = b.imag / b.real
+510 181 denom = b.real + b.imag * ratio
+512 182 real, imag = (a.real + a.imag * ratio) / denom, (a.imag - a.real * ratio) / denom
+519 183 elif abs_imag >= abs_real:
+521 184 ratio = b.real / b.imag
+524 185 denom = b.real * ratio + b.imag
+526 186 real, imag = (a.real * ratio + a.imag) / denom, (a.imag * ratio - a.real) / denom
+534 188 real = imag = _NAN
+538 189 if real != real and imag != imag:
+541 190 if (math.isinf(a.real) or math.isinf(a.imag)) and math.isfinite(b.real) and math.isfinite(b.imag):
+544 191 x, y = _boxed(a.real), _boxed(a.imag)
+550 192 real, imag = _INF * (x * b.real + y * b.imag), _INF * (y * b.real - x * b.imag)
+555 193 elif (math.isinf(abs_real) or math.isinf(abs_imag)) and math.isfinite(a.real) and math.isfinite(a.imag):
+558 194 x, y = _boxed(b.real), _boxed(b.imag)
+564 195 real, imag = 0.0 * (a.real * x + a.imag * y), 0.0 * (a.imag * x - a.real * y)
+572 196 return complex(real, imag)
+580 199 def _real_quot(a: float, b: complex) -> complex:
+584 200 abs_real, abs_imag = abs(b.real), abs(b.imag)
+590 201 if abs_real >= abs_imag:
+591 202 if abs_real == 0.0:
+593 203 raise ZeroDivisionError("division by zero")
+596 204 ratio = b.imag / b.real
+599 205 denom = b.real + b.imag * ratio
+601 206 real, imag = a / denom, (-a * ratio) / denom
+608 207 elif abs_imag >= abs_real:
+610 208 ratio = b.real / b.imag
+613 209 denom = b.real * ratio + b.imag
+615 210 real, imag = (a * ratio) / denom, -a / denom
+623 212 real = imag = _NAN
+627 213 if real != real and imag != imag and math.isfinite(a) and (math.isinf(abs_real) or math.isinf(abs_imag)):
+630 214 real, imag = 0.0 * (a * _boxed(b.real)), 0.0 * (-a * _boxed(b.imag))
+637 215 return complex(real, imag)
+642 218 def _raised(x: float, y: float) -> float:
+647 220 try:
+649 221 return math.pow(x, y)
+l 648 651
+652 223 return _INF
+l 652 653
+654 220 try:
+658 226 def _pow(a: complex, b: complex) -> complex:
+695 227 if b.imag == 0.0 and b.real == math.floor(b.real) and abs(b.real) <= 100.0 if math.isfinite(b.real) else False:
+712 228 n = int(b.real)
+713 229 r = _whole_pow(a, abs(n))
+714 230 if n <= 0:
+715 231 if r.real == 0.0 and r.imag == 0.0:
+717 232 raise ZeroDivisionError("zero to a negative or complex power")
+720 233 r = quot(complex(1.0, 0.0), r)
+723 234 elif b.real == 0.0 and b.imag == 0.0:
+724 235 return complex(1.0, 0.0)
+725 236 elif a.real == 0.0 and a.imag == 0.0:
+726 237 if b.imag != 0.0 or b.real < 0.0:
+728 238 raise ZeroDivisionError("zero to a negative or complex power")
+731 239 return complex(0.0, 0.0)
+733 241 size = c_hypot(a.real, a.imag)
+734 242 length = _raised(size, b.real)
+735 243 at = math.atan2(a.imag, a.real)
+736 244 phase = at * b.real
+737 245 if b.imag != 0.0:
+738 246 try:
+740 247 length *= math.exp(-at * b.imag)
+l 739 742
+743 249 length *= _INF
+l 743 744
+746 250 phase += b.imag * math.log(size)
+752 251 if math.isinf(phase):
+755 252 raise ZeroDivisionError("zero to a negative or complex power")   # (what C's cos() says of it, as CPython reads it)
+759 254 r = complex(length * math.cos(phase), length * math.sin(phase))
+766 255 if math.isinf(r.real) or math.isinf(r.imag):
+768 256 raise OverflowError("complex exponentiation")
+770 257 return r
+774 260 def _whole_pow(x: complex, n: int) -> complex:
+778 261 r, p, mask = complex(1.0, 0.0), x, 1
+781 262 while n >= mask:
+782 263 if n & mask:
+783 264 r = _prod(r, p)
+785 265 mask <<= 1
+786 266 p = _prod(p, p)
+788 267 return r
+793 353 def _formatted(z: complex, spec: str) -> str:
+805 355 if spec == "":
+807 356 return repr(z)
+810 357 i, fill, align = 0, " ", ">"
+812 358 filled = len(spec) > 1 and spec[1] in "<>=^"
+813 359 if filled:
+815 360 fill, align, i = spec[0], spec[1], 2
+827 361 elif spec[0] in "<>=^":
+831 362 align, i = spec[0], 1
+836 363 n = len(spec)
+837 364 sign = ""
+838 365 if i < n and spec[i] in "+- ":
+839 366 sign = spec[i]
+840 367 i += 1
+842 368 flags = ""
+844 369 if i < n and spec[i] == "z":
+845 370 flags = "z"
+847 371 i += 1
+849 372 if i < n and spec[i] == "#":
+850 373 flags += "#"
+851 374 i += 1
+853 375 if i < n and spec[i] == "0" and not filled:
+854 376 fill = "0"
+855 377 i += 1
+857 378 j = i
+860 379 while j < n and "0" <= spec[j] <= "9":
+868 380 j += 1
+871 381 width = int(spec[i:j]) if j > i else 0
+879 382 rest = spec[j:]
+880 383 kind = rest[-1] if rest and (rest[-1].isalpha() or rest[-1] == "%") else ""
+882 384 plain = rest[:-1] if kind else rest
+891 385 if kind and kind not in "eEfFgGn" or kind == "n" and plain[:1] != "" and plain[0] in ",_":
+906 386 format(1.0, plain + "f")   # (what is wrong before the type)
+909 387 for sep in ",_":
+912 388 if plain[:1] == sep and kind not in "d%" and not (sep == "_" and kind in "boxX"):
+915 389 raise ValueError(f"Cannot specify '{sep}' with '{kind}'.")
+922 390 raise ValueError(f"Unknown format code '{kind}' for object of type 'complex'")
+927 391 format(1.0, plain + "f")
+929 392 if fill == "0":
+931 393 raise ValueError("Zero padding is not allowed in complex format specifier")
+934 394 if align == "=":
+936 395 raise ValueError("'=' alignment flag is not allowed in complex format specifier")
+940 396 skip = kind == "" and z.real == 0.0 and math.copysign(1.0, z.real) == 1.0
+941 397 parens = kind == "" and not skip
+942 398 body = rest
+943 399 if kind == "" and "." in rest:
+944 400 body = rest + "g"
+948 401 imag = format(z.imag, (sign if skip else "+") + flags + body)
+952 402 real = "" if skip else format(z.real, sign + flags + body)
+961 403 if kind == "" and "." not in rest:
+963 404 real, imag = _no_zero(real, "#" in flags), _no_zero(imag, "#" in flags)
+971 405 text = real + imag + "j"
+972 406 if parens:
+973 407 text = "(" + text + ")"
+977 408 space = width - len(text)
+978 409 if space <= 0:
+979 410 return text
+981 411 left = 0 if align == "<" else space if align == ">" else space // 2
+984 412 return fill * left + text + fill * (space - left)
+990 415 def _no_zero(s: str, point: bool) -> str:
+994 416 return s[:-1 if point else -2] if s.endswith(".0") else s
+1002 12 import math
+1009 18 _INF: Final = float("inf")
+1012 19 _NAN: Final = float("nan")
+1018 12 import math
+g 1066
+1067 12 import math
+g 1069
+1070 12 import math
+g 1076
+1077 12 import math
+g 1079
+1080 12 import math
+g 1082
+1083 12 import math
+g 1085
+1086 12 import math
+g 1088
+1089 12 import math
+g 1091
+1092 12 import math
+g 1095
+1096 12 import math
+g 1098
+1099 12 import math
+g 1101
+1102 12 import math
+g 1106
+1107 12 import math
+g 1111
+1112 12 import math
+g 1116
+1117 12 import math
+g 1121
+1122 12 import math
+g 1126
+1127 12 import math
+g 1131
+1132 12 import math
+g 1136
+1137 12 import math
+g 1141
+1142 12 import math
+g 1146
+1147 12 import math
+file _dyn_snakehead_complex.cppm ../../stdlib/_dyn_snakehead_complex.py
+file _dyn_snakehead_complex.impl.cpp ../../stdlib/_dyn_snakehead_complex.py
+25 8 import snakehead_complex
+31 11 _complex_zero(complex(0.0, 0.0))
+38 8 import snakehead_complex
 file functools.cppm ../../stdlib/functools.py
 file functools.impl.cpp ../../stdlib/functools.py
+file _dyn_class_parts.cppm ../../stdlib/_dyn_class_parts.py
+file _dyn_class_parts.impl.cpp ../../stdlib/_dyn_class_parts.py
+file _dyn_docs.cppm ../../stdlib/_dyn_docs.py
+file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
+27 6 from _dyn_class_parts import attributes
+31 0 
+34 8 _noted = {}
+40 6 from _dyn_class_parts import attributes
 file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
-44 128 class partial:
+44 132 class partial:
 file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
-38 133 def __init__(self, func, /, *args, **keywords):
-52 134 if not callable(func):
-59 135 raise TypeError("the first argument must be callable")
-62 136 if isinstance(func, partial):
-64 137 args = func.args + args
-68 138 merged = dict(func.keywords)
-72 139 merged.update(keywords)
-73 140 keywords = merged
-74 141 func = func.func
-77 142 self.func = func
-78 143 self.args = args
-79 144 self.keywords = keywords
-83 146 def __call__(self, /, *args, **keywords):
-96 147 if not self.keywords:
-106 148 func = self.func
-108 149 given = self.args + args if args else self.args
-119 150 if not keywords:
-122 151 return func(*given)
-129 152 return func(*given, **keywords)
-133 153 given = dict(self.keywords)
-135 154 given.update(keywords)
-137 155 return self.func(*self.args, *args, **given)
-147 157 def __repr__(self):
-158 158 args = [repr(self.func)]
-167 159 args.extend([repr(x) for x in self.args])
-178 160 args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
-195 161 return f"functools.partial({', '.join(args)})"
-201 0 
-211 15 _missing = object()
-214 18 def reduce(function, iterable, initial=_missing, /):
-218 35 _kwd_mark = (object(),)
-225 0 
-g 271
-g 276
-g 281
+40 137 def __init__(self, func, /, *args, **keywords):
+54 138 if not callable(func):
+61 139 raise TypeError("the first argument must be callable")
+64 140 if isinstance(func, partial):
+66 141 args = func.args + args
+70 142 merged = dict(func.keywords)
+74 143 merged.update(keywords)
+75 144 keywords = merged
+76 145 func = func.func
+79 146 self.func = func
+80 147 self.args = args
+81 148 self.keywords = keywords
+85 150 def __call__(self, /, *args, **keywords):
+98 151 if not self.keywords:
+108 152 func = self.func
+110 153 given = self.args + args if args else self.args
+121 154 if not keywords:
+124 155 return func(*given)
+131 156 return func(*given, **keywords)
+135 157 given = dict(self.keywords)
+137 158 given.update(keywords)
+139 159 return self.func(*self.args, *args, **given)
+149 161 def __repr__(self):
+160 162 args = [repr(self.func)]
+169 163 args.extend([repr(x) for x in self.args])
+180 164 args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
+197 165 return f"functools.partial({', '.join(args)})"
+203 15 from _dyn_class_parts import attributes as _attributes
+207 16 from _dyn_docs import doc_of as _doc_of
+208 0 
+214 18 _missing = object()
+217 21 def reduce(function, iterable, initial=_missing, /):
+221 38 _kwd_mark = (object(),)
+226 283 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
+233 15 from _dyn_class_parts import attributes as _attributes
+g 279
+280 15 from _dyn_class_parts import attributes as _attributes
+g 284
+285 15 from _dyn_class_parts import attributes as _attributes
+g 289
+290 15 from _dyn_class_parts import attributes as _attributes
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 29 11 def abs_(x, /):
@@ -50,119 +407,120 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 file dynamic_partial_calls.cppm dynamic_partial_calls.py
 31 46 class Adder:
 file dynamic_partial_calls.impl.cpp dynamic_partial_calls.py
-33 47 def __init__(self, n):
-35 48 self.n = n
-39 50 def add(self, x, times=1):
-71 51 return self.n + x * times
-f 40 75 50 add
-78 53 def __call__(self, x):
-103 54 return self.n - x
-f 79 105 53 __call__
-108 8 def show(*args, **kwargs):
-119 9 return args, list(kwargs.items())
-f 109 123 8 show
-126 12 def three(a, b=2, *, c=3):
-130 13 return a, b, c
-f 127 131 12 three
-134 68 def recursive(n, again=None):
-138 69 return n if n > 50 else functools.partial(recursive, n + 1)()
-g 167
-168 69 return n if n > 50 else functools.partial(recursive, n + 1)()
-f 135 184 68 recursive
-187 5 import functools
-228 16 p = functools.partial(show, 1, 2, x=1, y=2)
-g 236
-237 16 p = functools.partial(show, 1, 2, x=1, y=2)
-248 17 print(p(), p(3), p(3, z=4), p(x=5), p(9, y=6, w=7), p(*range(3), **{"y": 0}))
-270 18 print(functools.partial(p, 8, y="new", v=1)("last", x="x"))
-284 20 functools.partial(three, 5)(),
-g 291
-292 20 functools.partial(three, 5)(),
-301 21 functools.partial(three, c=1)(4),
-g 308
-309 21 functools.partial(three, c=1)(4),
-318 22 functools.partial(three, b=7)(1, c=8),
-g 325
-326 22 functools.partial(three, b=7)(1, c=8),
-336 19 print(
-342 25 functools.partial(show, *range(12), k=1)(
-g 352
-353 25 functools.partial(show, *range(12), k=1)(
-363 26 *range(9), **{f"n{i}": i for i in range(5)}
-369 25 functools.partial(show, *range(12), k=1)(
-371 26 *range(9), **{f"n{i}": i for i in range(5)}
-372 24 print(
-373 25 functools.partial(show, *range(12), k=1)(
-379 30 functools.partial(int, base=2)("101"),
-386 31 functools.partial(pow, 2)(10),
-g 393
-394 31 functools.partial(pow, 2)(10),
-403 32 functools.partial(max, 3, key=abs)(-5),
-g 411
-412 32 functools.partial(max, 3, key=abs)(-5),
-g 422
-423 32 functools.partial(max, 3, key=abs)(-5),
-430 29 print(
-441 35 (functools.partial(three), (), {}),
-g 448
-449 35 (functools.partial(three), (), {}),
-456 34 for f, args, kwargs in [
-457 35 (functools.partial(three), (), {}),
+34 47 def __init__(self, n):
+36 48 self.n = n
+40 50 def add(self, x, times=1):
+72 51 return self.n + x * times
+f 41 76 50 add
+79 53 def __call__(self, x):
+104 54 return self.n - x
+f 80 106 53 __call__
+109 8 def show(*args, **kwargs):
+120 9 return args, list(kwargs.items())
+f 110 124 8 show
+127 12 def three(a, b=2, *, c=3):
+131 13 return a, b, c
+f 128 132 12 three
+135 68 def recursive(n, again=None):
+139 69 return n if n > 50 else functools.partial(recursive, n + 1)()
+g 168
+169 69 return n if n > 50 else functools.partial(recursive, n + 1)()
+f 136 185 68 recursive
+188 3 """functools.partial: what a call gives its function, by position and by keyword, and the errors of one that takes something else."""
+227 5 import functools
+230 16 p = functools.partial(show, 1, 2, x=1, y=2)
+g 238
+239 16 p = functools.partial(show, 1, 2, x=1, y=2)
+250 17 print(p(), p(3), p(3, z=4), p(x=5), p(9, y=6, w=7), p(*range(3), **{"y": 0}))
+272 18 print(functools.partial(p, 8, y="new", v=1)("last", x="x"))
+286 20 functools.partial(three, 5)(),
+g 293
+294 20 functools.partial(three, 5)(),
+303 21 functools.partial(three, c=1)(4),
+g 310
+311 21 functools.partial(three, c=1)(4),
+320 22 functools.partial(three, b=7)(1, c=8),
+g 327
+328 22 functools.partial(three, b=7)(1, c=8),
+338 19 print(
+344 25 functools.partial(show, *range(12), k=1)(
+g 354
+355 25 functools.partial(show, *range(12), k=1)(
+365 26 *range(9), **{f"n{i}": i for i in range(5)}
+371 25 functools.partial(show, *range(12), k=1)(
+373 26 *range(9), **{f"n{i}": i for i in range(5)}
+374 24 print(
+375 25 functools.partial(show, *range(12), k=1)(
+381 30 functools.partial(int, base=2)("101"),
+388 31 functools.partial(pow, 2)(10),
+g 395
+396 31 functools.partial(pow, 2)(10),
+405 32 functools.partial(max, 3, key=abs)(-5),
+g 413
+414 32 functools.partial(max, 3, key=abs)(-5),
+g 424
+425 32 functools.partial(max, 3, key=abs)(-5),
+432 29 print(
+443 35 (functools.partial(three), (), {}),
+g 450
+451 35 (functools.partial(three), (), {}),
 458 34 for f, args, kwargs in [
 459 35 (functools.partial(three), (), {}),
 460 34 for f, args, kwargs in [
 461 35 (functools.partial(three), (), {}),
-462 36 (functools.partial(three, 1, 2), (3,), {}),
-g 469
-470 36 (functools.partial(three, 1, 2), (3,), {}),
-478 34 for f, args, kwargs in [
-479 36 (functools.partial(three, 1, 2), (3,), {}),
+462 34 for f, args, kwargs in [
+463 35 (functools.partial(three), (), {}),
+464 36 (functools.partial(three, 1, 2), (3,), {}),
+g 471
+472 36 (functools.partial(three, 1, 2), (3,), {}),
 480 34 for f, args, kwargs in [
 481 36 (functools.partial(three, 1, 2), (3,), {}),
 482 34 for f, args, kwargs in [
 483 36 (functools.partial(three, 1, 2), (3,), {}),
-484 37 (functools.partial(three, 1), (), {"a": 2}),
-g 491
-492 37 (functools.partial(three, 1), (), {"a": 2}),
-500 34 for f, args, kwargs in [
-501 37 (functools.partial(three, 1), (), {"a": 2}),
+484 34 for f, args, kwargs in [
+485 36 (functools.partial(three, 1, 2), (3,), {}),
+486 37 (functools.partial(three, 1), (), {"a": 2}),
+g 493
+494 37 (functools.partial(three, 1), (), {"a": 2}),
 502 34 for f, args, kwargs in [
 503 37 (functools.partial(three, 1), (), {"a": 2}),
-505 34 for f, args, kwargs in [
-506 37 (functools.partial(three, 1), (), {"a": 2}),
-507 38 (functools.partial(three, 1), (), {"d": 2}),
-g 514
-515 38 (functools.partial(three, 1), (), {"d": 2}),
-523 34 for f, args, kwargs in [
-524 38 (functools.partial(three, 1), (), {"d": 2}),
+504 34 for f, args, kwargs in [
+505 37 (functools.partial(three, 1), (), {"a": 2}),
+507 34 for f, args, kwargs in [
+508 37 (functools.partial(three, 1), (), {"a": 2}),
+509 38 (functools.partial(three, 1), (), {"d": 2}),
+g 516
+517 38 (functools.partial(three, 1), (), {"d": 2}),
 525 34 for f, args, kwargs in [
 526 38 (functools.partial(three, 1), (), {"d": 2}),
-528 34 for f, args, kwargs in [
-529 38 (functools.partial(three, 1), (), {"d": 2}),
+527 34 for f, args, kwargs in [
+528 38 (functools.partial(three, 1), (), {"d": 2}),
 530 34 for f, args, kwargs in [
-545 40 try:
-547 41 print(f(*args, **kwargs))
-l 546 554
-556 43 print(e)
-l 555 558
-562 57 a = Adder(10)
-571 59 functools.partial(a.add, times=3)(2),
-578 60 functools.partial(a)(1),
-584 61 functools.partial(Adder, 5)().n,
-591 58 print(
-593 63 q = functools.partial(show)
-g 601
-602 63 q = functools.partial(show)
-610 64 q.keywords["added"] = 1
-613 65 print(q(2), q.args, q.keywords, list(map(functools.partial(three, 0), [1, 2])))
-g 624
-625 65 print(q(2), q.args, q.keywords, list(map(functools.partial(three, 0), [1, 2])))
-655 72 print(recursive(0))
-f 188 658 1 <module>
-662 5 import functools
-g 706
-707 5 import functools
+531 38 (functools.partial(three, 1), (), {"d": 2}),
+532 34 for f, args, kwargs in [
+547 40 try:
+549 41 print(f(*args, **kwargs))
+l 548 556
+558 43 print(e)
+l 557 560
+564 57 a = Adder(10)
+573 59 functools.partial(a.add, times=3)(2),
+580 60 functools.partial(a)(1),
+586 61 functools.partial(Adder, 5)().n,
+593 58 print(
+595 63 q = functools.partial(show)
+g 603
+604 63 q = functools.partial(show)
+612 64 q.keywords["added"] = 1
+615 65 print(q(2), q.args, q.keywords, list(map(functools.partial(three, 0), [1, 2])))
+g 626
+627 65 print(q(2), q.args, q.keywords, list(map(functools.partial(three, 0), [1, 2])))
+657 72 print(recursive(0))
+f 189 660 1 <module>
+664 3 """functools.partial: what a call gives its function, by position and by keyword, and the errors of one that takes something else."""
 g 709
-710 5 import functools
-g 713
-714 5 import functools
+710 3 """functools.partial: what a call gives its function, by position and by keyword, and the errors of one that takes something else."""
+g 712
+713 3 """functools.partial: what a call gives its function, by position and by keyword, and the errors of one that takes something else."""
+g 716
+717 3 """functools.partial: what a call gives its function, by position and by keyword, and the errors of one that takes something else."""

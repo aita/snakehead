@@ -51,7 +51,7 @@ fn<Int(Int)> deco_closure_2::operator()(fn<Int(Int)> f)
 }
 
 // L6: def times(n: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
-fn<fn<Int(Int)>(fn<Int(Int)>)> times(Int n)
+fn<fn<Int(Int)>(fn<Int(Int)>)> times(std::int64_t n)
 {
     SNK_DEF("times", 6, fn<fn<Int(Int)>(fn<Int(Int)>)>);
 
@@ -73,7 +73,7 @@ Int inner_closure_4::operator()(Int x)
     // L23: return f(x) + g(10) + n
     Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(23);
     Int result_2 = g(Int(10));  SNK_KEEP(result_2); SNK_DROP(g); SNK_CHECK_GC(23);
-    return py::own::add<1>(result_1 + result_2, n);
+    return py::own::add<1>(result_1 + result_2, py::small(n));
 }
 
 fn<Int(Int)> deco_closure_5::operator()(fn<Int(Int)> f)
@@ -86,7 +86,7 @@ fn<Int(Int)> deco_closure_5::operator()(fn<Int(Int)> f)
 }
 
 // L19: def lam(n: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
-fn<fn<Int(Int)>(fn<Int(Int)>)> lam(Int n)
+fn<fn<Int(Int)>(fn<Int(Int)>)> lam(std::int64_t n)
 {
     SNK_DEF("lam", 19, fn<fn<Int(Int)>(fn<Int(Int)>)>);
 
@@ -97,11 +97,11 @@ fn<fn<Int(Int)>(fn<Int(Int)>)> lam(Int n)
 
 Int inner_closure_6::operator()(Int x)
 {
-    SNK_DEF_RECURSIVE("inner", 32, Int);  SNK_ROOTS((Int) result_1);
+    SNK_DEF_RECURSIVE("inner", 32, Int);
 
     // L33: return f(x) + n + sum([n for n in range(4)])
-    Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(33);
-    Int tmp_1 = result_1 + n;
+    Int result_1 = f(x);  SNK_CHECK(33); SNK_GC_WITH(result_1);
+    Int tmp_1 = result_1 + py::small(n);
     std::int64_t sum_of_comp = 0;
     for (std::int64_t n_2 = 0; n_2 < 4; n_2++) {
         sum_of_comp += n_2;
@@ -119,7 +119,7 @@ fn<Int(Int)> deco_closure_7::operator()(fn<Int(Int)> f)
 }
 
 // L30: def comp(n: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
-fn<fn<Int(Int)>(fn<Int(Int)>)> comp(Int n)
+fn<fn<Int(Int)>(fn<Int(Int)>)> comp(std::int64_t n)
 {
     SNK_DEF("comp", 30, fn<fn<Int(Int)>(fn<Int(Int)>)>);
 
@@ -157,7 +157,7 @@ Int inner_closure_9::operator()(Int x)
     py::print(result_1, n);  SNK_DROP(result_1); SNK_CHECK_GC(49);
     // L50: return f(x) + n
     Int result_2 = f(x);  SNK_KEEP(result_2); SNK_DROP(x); SNK_CHECK_GC(50);
-    return result_2 + n;
+    return result_2 + py::small(n);
 }
 
 fn<Int(Int)> deco_closure_10::operator()(fn<Int(Int)> f)
@@ -170,7 +170,7 @@ fn<Int(Int)> deco_closure_10::operator()(fn<Int(Int)> f)
 }
 
 // L40: def caught(n: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
-fn<fn<Int(Int)>(fn<Int(Int)>)> caught(Int n)
+fn<fn<Int(Int)>(fn<Int(Int)>)> caught(std::int64_t n)
 {
     SNK_DEF("caught", 40, fn<fn<Int(Int)>(fn<Int(Int)>)>);
 
@@ -239,17 +239,17 @@ fn<fn<Int(Int)>(fn<Int(Int)>)> opt(Optional<str> pre)
 
 Int inner_closure_15::operator()(Int x)
 {
-    SNK_DEF_RECURSIVE("inner", 83, Int);  SNK_ROOTS((Int) result_1, (Int) result_2);
+    SNK_DEF_RECURSIVE("inner", 83, Int);
 
     if (n == 0) {
         // L85: return -f(x)
-        Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(85);
+        Int result_1 = f(x);  SNK_CHECK(85); SNK_GC_WITH(result_1);
         return -result_1;
     }
     // L86: return f(x) // n + int(scale)
-    Int result_2 = f(x);  SNK_KEEP(result_2); SNK_CHECK_GC(86);
+    Int result_2 = f(x);  SNK_CHECK(86); SNK_GC_WITH(result_2);
     Int floordiv_1{};
-    SNK_REQUIRE(py::floordiv(result_2, n, floordiv_1), 86);
+    SNK_REQUIRE(py::floordiv(result_2, py::small(n), floordiv_1), 86);
     Int tmp_1 = py::to_int(scale);  SNK_CHECK(86);
     return py::own::add<1>(floordiv_1, tmp_1);
 }
@@ -265,7 +265,7 @@ fn<Int(Int)> deco_closure_16::operator()(fn<Int(Int)> f)
 
 // L79: def limit(n: int = 0, scale: float = 1.5) -> Callable[[Callable[[int], int]],
 //         Callable[[int], int]]:
-fn<fn<Int(Int)>(fn<Int(Int)>)> limit(Int n, double scale)
+fn<fn<Int(Int)>(fn<Int(Int)>)> limit(std::int64_t n, double scale)
 {
     SNK_DEF("limit", 79, fn<fn<Int(Int)>(fn<Int(Int)>)>);
 
@@ -309,18 +309,18 @@ SNK_SMALL Int _decorated_caught_one(Int x)
 }
 
 // L148: @opt("a") @opt(None) def e(x: int) -> int:
-SNK_SMALL Int _decorated_e(Int x)
+SNK_SMALL std::int64_t _decorated_e(std::int64_t x)
 {
     return x + 1;
 }
 
 // L149: opt(None) def e(x: int) -> int:
-SNK_SMALL Int snk_u_Zudecorated_eZd_2(Int x)
+SNK_SMALL std::int64_t snk_u_Zudecorated_eZd_2(std::int64_t x)
 {
-    SNK_DEF("inner", 149, Int);
+    SNK_DEF("inner", 149, std::int64_t);
 
     Optional<str> snk_u_Zudecorated_eZd_preZd_2 = decorators_shadowing::snk_u_Zudecorated_eZd_pre;
-            SNK_ROOTS(x, snk_u_Zudecorated_eZd_preZd_2);
+            SNK_ROOTS(snk_u_Zudecorated_eZd_preZd_2);
     if (snk_u_Zudecorated_eZd_preZd_2 != none) {
         py::print((*snk_u_Zudecorated_eZd_preZd_2).upper());  SNK_CHECK_GC(71);
     }
@@ -332,20 +332,20 @@ SNK_SMALL Int snk_u_Zudecorated_eZd_2(Int x)
 namespace snk::decorators_shadowing {
 
 // L148: opt("a") @opt(None) def e(x: int) -> int:
-SNK_SMALL Int e(Int x)
+SNK_SMALL std::int64_t e(std::int64_t x)
 {
-    SNK_DEF("inner", 148, Int);
+    SNK_DEF("inner", 148, std::int64_t);
 
     Optional<str> snk_u_Zudecorated_eZd_preZd_4 =
             decorators_shadowing::snk_u_Zudecorated_eZd_preZd_3;
-            SNK_ROOTS(x, snk_u_Zudecorated_eZd_preZd_4, (Int) _decorated_e_2_1);
+            SNK_ROOTS(snk_u_Zudecorated_eZd_preZd_4);
     if (snk_u_Zudecorated_eZd_preZd_4 != none) {
         py::print((*snk_u_Zudecorated_eZd_preZd_4).upper());  SNK_CHECK_GC(71);
     }
             SNK_DROP(snk_u_Zudecorated_eZd_preZd_4);
     // L72: return f(x)
-    Int _decorated_e_2_1 = decorators_shadowing::snk_u_Zudecorated_eZd_2(x);
-            SNK_KEEP(_decorated_e_2_1); SNK_DROP(x); SNK_CHECK_GC(72);
+    std::int64_t _decorated_e_2_1 = decorators_shadowing::snk_u_Zudecorated_eZd_2(x);
+            SNK_CHECK_GC(72);
     return _decorated_e_2_1;
 }
 
@@ -354,7 +354,7 @@ SNK_SMALL Int e(Int x)
 namespace snk::decorators_shadowing {
 
 // L154: @limit(0) def g(x: int) -> int:
-SNK_SMALL Int _decorated_g(Int x)
+SNK_SMALL std::int64_t _decorated_g(std::int64_t x)
 {
     return x + 1;
 }
@@ -364,16 +364,16 @@ SNK_SMALL Int _decorated_g(Int x)
 namespace snk::decorators_shadowing {
 
 // L154: limit(0) def g(x: int) -> int:
-SNK_SMALL Int g(Int x)
+SNK_SMALL Int g(std::int64_t x)
 {
     SNK_DEF("inner", 154, Int);
 
     if (decorators_shadowing::snk_u_Zudecorated_gZd_n == 0) {
-        return -decorators_shadowing::_decorated_g(x);
+        return py::small(-decorators_shadowing::_decorated_g(x));
     }
     // L86: return f(x) // n + int(scale)
     Int floordiv_1{};
-    SNK_REQUIRE(py::floordiv(decorators_shadowing::_decorated_g(x),
+    SNK_REQUIRE(py::floordiv(py::small(decorators_shadowing::_decorated_g(x)),
             decorators_shadowing::snk_u_Zudecorated_gZd_n, floordiv_1), 86);
     Int tmp_1 = py::to_int(decorators_shadowing::snk_u_Zudecorated_gZd_scale);  SNK_CHECK(86);
     return py::own::add<1>(floordiv_1, tmp_1);
@@ -384,7 +384,7 @@ SNK_SMALL Int g(Int x)
 namespace snk::decorators_shadowing {
 
 // L159: @limit(2, scale=2.5) def h(x: int) -> int:
-SNK_SMALL Int _decorated_h(Int x)
+SNK_SMALL std::int64_t _decorated_h(std::int64_t x)
 {
     return x + 1;
 }
@@ -394,16 +394,16 @@ SNK_SMALL Int _decorated_h(Int x)
 namespace snk::decorators_shadowing {
 
 // L159: limit(2, scale=2.5) def h(x: int) -> int:
-SNK_SMALL Int h(Int x)
+SNK_SMALL Int h(std::int64_t x)
 {
     SNK_DEF("inner", 159, Int);
 
     if (decorators_shadowing::snk_u_Zudecorated_hZd_n == 0) {
-        return -decorators_shadowing::_decorated_h(x);
+        return py::small(-decorators_shadowing::_decorated_h(x));
     }
     // L86: return f(x) // n + int(scale)
     Int floordiv_1{};
-    SNK_REQUIRE(py::floordiv(decorators_shadowing::_decorated_h(x),
+    SNK_REQUIRE(py::floordiv(py::small(decorators_shadowing::_decorated_h(x)),
             decorators_shadowing::snk_u_Zudecorated_hZd_n, floordiv_1), 86);
     Int tmp_1 = py::to_int(decorators_shadowing::snk_u_Zudecorated_hZd_scale);  SNK_CHECK(86);
     return py::own::add<1>(floordiv_1, tmp_1);
@@ -526,7 +526,7 @@ void snk_h_top()
             (fn<fn<Int(Int)>(fn<Int(Int)>)>) comp_1, (fn<Int(Int)>) result_3,
             (fn<Int(Int)>) shadow_1, (fn<fn<Int(Int)>(fn<Int(Int)>)>) caught_1,
             (fn<Int(Int)>) result_4, (Int) result_5, (Int) result_6, (Int) result_7, (Int) result_8,
-            (Int) e_1, (Int) g_1, (Int) h_1);
+            (Int) g_1, (Int) h_1);
 
     // L123: times(5)
 
@@ -582,7 +582,7 @@ void snk_h_top()
     Int result_6 = decorators_shadowing::b(Int(1));  SNK_KEEP(result_6); SNK_CHECK(174);
     Int result_7 = decorators_shadowing::c(Int(1));  SNK_KEEP(result_7); SNK_CHECK(174);
     Int result_8 = decorators_shadowing::d(Int(1));  SNK_KEEP(result_8); SNK_CHECK(174);
-    Int e_1 = decorators_shadowing::e(1);  SNK_KEEP(e_1); SNK_CHECK(174);
+    std::int64_t e_1 = decorators_shadowing::e(1);  SNK_CHECK(174);
     Int g_1 = decorators_shadowing::g(1);  SNK_KEEP(g_1); SNK_CHECK(174);
     Int h_1 = decorators_shadowing::h(7);  SNK_KEEP(h_1); SNK_CHECK(174);
     str two_1 = decorators_shadowing::two("x");  SNK_CHECK(174);

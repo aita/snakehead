@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file dynamic_range_steps.cppm dynamic_range_steps.py
 31 70 class Index:
-48 64 def given(n, step):
-98 55 def say(x):
+47 64 def given(n, step):
+97 55 def say(x):
 file dynamic_range_steps.impl.cpp dynamic_range_steps.py
 30 71 def __init__(self, n):
 32 72 self.n = n
@@ -117,7 +117,7 @@ g 955
 f 801 968 90 main
 971 106 main()
 f 972 976 1 <module>
-g 1044
-1045 106 main()
-g 1048
-1049 106 main()
+g 1043
+1044 106 main()
+g 1047
+1048 106 main()

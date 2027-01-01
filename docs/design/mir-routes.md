@@ -116,7 +116,7 @@ No step belongs to step 1 of MIR, and none is begun. Each is useful if the next 
 
 | | step | done when | needs |
 |---|---|---|---|
-| 1 | (0.5, after self-hosting) `system` from Python: its operations, structs with a said layout | a function gives the same under CPython, by C++ and by MIR's interpreter (`dialects.md`, step 3) | |
+| 1 | (0.6, after self-hosting) `system` from Python: its operations, structs with a said layout | a function gives the same under CPython, by C++ and by MIR's interpreter (`dialects.md`, step 3) | |
 | 2 | the JIT's translator and passes in Python, in the tree | step 3 of `mir.md`: `bench/vm_jit/typed.py`'s functions on MIR's interpreter give the VM's results | |
 | 3 | **a trial of the VM's loop**: some 20 instructions with calls, in `system`, through C++ | it runs `bench/vm_jit/typed.py` at today's interpreter's speed within 5%, or it is known what is missing for that | 1 |
 | 4 | the frame, the calls, handlers, roots and barriers | the VM's tests pass with that part in Snakehead, also under the stress collector | 3 |
@@ -133,7 +133,8 @@ C++ stays the way in which a VM in Snakehead is built, at first: a program's VM 
 ### What has to be there by 0.6
 
 ```text
-0.5   the compiler compiles itself --> `system` from Python --------> the VM's loop, a trial --> the VM's loop, calls, handlers, roots
+0.5   the compiler compiles itself
+0.6     +----------------------------> `system` from Python --------> the VM's loop, a trial --> the VM's loop, calls, handlers, roots
       the record of a run (jit.md 9.9, steps 0 and 1) -------------------+
       steps 2 to 4 of mir.md (natives' signatures, `py`, `spec`) -------+--> the optimising JIT
       MIR's native back end (lir.md) ------------------------------------+
@@ -158,4 +159,4 @@ Asked as five points on 2026-12-30, and answered: 「3まで、4は保留、5は
   Before the optimising JIT come MIR's native back end, the record of a run, and threads in the VM. SPEC.md does not say so yet.
   **Changed on 2026-12-31: the build from a recorded run (P2) is no longer among them** (「P2 を前提から外して JIT を先に進めて」); it is to be looked at again later. So item 1 of [jit.md](jit.md) 9.10, which has that build before the JIT, no longer holds.
 - **V4. F5** (an instruction written once, for the VM and for the JIT): **decided, on hold** until step 3 of section 4 has its answer.
-- **V5. The dialect `system`: decided.** It is built in the compiler in Python alone, **in 0.5, after that compiler compiles itself**. The OCaml one does not get it. So step 1 of section 4 is 0.5's, and steps 3 and 4 follow it.
+- **V5. The dialect `system`: decided.** It is built in the compiler in Python alone, **in 0.6, after that compiler compiles itself** (it was to be 0.5; the owner moved it on 2027-01-01: 「systemは0.6に送る」). The OCaml one does not get it. So step 1 of section 4 is 0.6's, and steps 3 and 4 follow it.

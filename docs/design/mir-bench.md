@@ -554,3 +554,18 @@ As in section 16, the fastest of five runs by turns of at least a second each, m
 - **Most of it is types, not the JIT**: the merged images with the VM as it was before gave 1.63, and this work the rest. What gives the types is the inference of `claude/05-originals-speed` together with this branch's `taken_for` (`vmgen.ml`); either alone leaves `richards` above 2 ms.
 - **What is left**: `nbody`: 3.0 of its 4.5 ms are the C library's `pow`, which stays (the owner), so 1.42 is near what is to be had; `deltablue`: the growing of lists and `mir_records`, and its compiling takes 0.4 s.
 - `are-we-fast-yet` without hints is as it was: 1.3% slower in the mean than before the types came from memory, `Towers` 9%. That was measured with a build a few mendings older.
+
+## 18. On the tree of `claude/05-next` (2027-01-01, merged at `d6043aec8`)
+
+That tree has `claude/05-originals-speed` in it, so the images are this branch's own again. As in section 17, five runs by turns:
+
+| | now | PyPy | PyPy / now |
+|---|---:|---:|---:|
+| richards | 0.487 | 0.933 | 1.92 |
+| nqueens | 12.616 | 28.533 | 2.26 |
+| fannkuch | 27.064 | 62.420 | 2.31 |
+| nbody | 4.538 | 6.404 | 1.41 |
+| chaos | 2.333 | 6.681 | 2.86 |
+| deltablue | 0.155 | 0.255 | 1.65 |
+
+**The mean is 2.01 of PyPy, and none is behind it.** `chaos` had 5.2 ms right after the merge: the compiler asks for the number of what goes to `math.sqrt` now (`real`), which MIR's JIT refused. A `shvm` whose own part is built by GCC 13 is within 2% on four of them and 7 to 12% slower on `nqueens` and `fannkuch` (one run each).

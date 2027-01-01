@@ -21,12 +21,12 @@ using py::Int, py::OverflowError, py::ValueError, py::list, py::str;
 constexpr const char* snk_file_ = "opt_len_conversions.py";
 
 // L4: def tried(k: int, xs: list[int]) -> str:
-str tried(Int k, list<Int> xs)
+str tried(std::int64_t k, list<Int> xs)
 {
     SNK_DEF("tried", 4, str);
 
     str result = {};
-            SNK_ROOTS(k, xs, result, (str) tmp_1, (str) tmp_2, (Int) x_3, (str) tmp_3, (Int) x_4,
+            SNK_ROOTS(xs, result, (str) tmp_1, (str) tmp_2, (Int) x_3, (str) tmp_3, (Int) x_4,
                     (str) tmp_4, (Int) x_5, (str) tmp_5, (Int) x_6, (str) tmp_6, (str) tmp_7,
                     (str) tmp_8);
     SNK_TRY {
@@ -142,9 +142,9 @@ void main()
         const std::int64_t k_end_1 = py::range_block_end(k, 7, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
             // L27: print(k, tried(k, [1, 2]), tried(k, [3, 10**5000]))
-            str tried_1 = opt_len_conversions::tried(py::small(k), list<Int>{1, 2});
+            str tried_1 = opt_len_conversions::tried(k, list<Int>{1, 2});
                     SNK_KEEP(tried_1); SNK_CHECK(27);
-            str tried_2 = opt_len_conversions::tried(py::small(k),
+            str tried_2 = opt_len_conversions::tried(k,
                     list<Int>{3,
                     (
                     []() noexcept { static constexpr py::bigint::Constant<554> k{

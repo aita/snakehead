@@ -337,7 +337,7 @@ struct Tree : Object {
 
     void init_();
 
-    snk_u_TreeZpNode* add(Int v);
+    snk_u_TreeZpNode* add(std::int64_t v);
 
     SNK_SMALL Iterator<Int>* values();
 
@@ -361,11 +361,11 @@ struct snk_u_ShapeZpPointZpUnit : Object {
 struct snk_u_ShapeZpPoint : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
+    std::int64_t x{};
     py::member<snk_u_ShapeZpPointZpUnit> unit{};
 
     // L74: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     // L78: def label(self) -> str:
     SNK_SMALL str label();

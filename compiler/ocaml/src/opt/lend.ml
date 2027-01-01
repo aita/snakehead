@@ -188,8 +188,16 @@ let given_vars : (int, unit) Hashtbl.t = Hashtbl.create 32
 (* the attributes and the methods that take a typed list, whether a function does, and whether a typed list holds lists *)
 let list_attrs : (string, unit) Hashtbl.t = Hashtbl.create 32 and list_methods : (string, unit) Hashtbl.t = Hashtbl.create 32
 let list_params = ref false and nested = ref false
+(* ... and whether dynamic code may have a typed dict whose values hold lists (d[k] = [x], d.setdefault(k, []).append(x)) *)
+let dict_lists = ref false
+let rec typed_lists (t : ty) = match t with
+  | TList e -> e <> TAny
+  | TOptional t | TMaybe t | TTupleOf t | TDict (_, t) -> typed_lists t
+  | TUnion ts | TTuple ts -> List.exists typed_lists ts
+  | _ -> false
 let rec takes_list (t : ty) = match t with
   | TList TAny -> false
+  | TDict (_, v) -> if typed_lists v then dict_lists := true; false
   | TList e -> if G.holds_list e then nested := true; true
   | TOptional t | TMaybe t | TTupleOf t -> takes_list t
   | TUnion ts | TTuple ts -> List.fold_left (fun found t -> takes_list t || found) false ts
@@ -209,11 +217,12 @@ let taken (p : program) =
       List.iter (fun (f : field) -> if takes_list f.fty then list_params := true) c.dfields) (program_classes p)
 
 let prepare (p : program) =
-  copies := false; any_field := false; list_params := false; nested := false;
+  copies := false; any_field := false; list_params := false; nested := false; dict_lists := !Semantic.Front.loaded <> None;
   Hashtbl.reset given_fields; Hashtbl.reset given_vars; Hashtbl.reset list_attrs; Hashtbl.reset list_methods;
   if Hashtbl.length Semantic.Types.dynamic_mods > 0 then begin
     taken p;
     let look (x : expr) = match x.e with
+      | Call (Builtin { bk = Dyn "reflist" | AnyBox; _ }, [ y ], _) when (match y.ty with TDict _ | TOptional (TDict _) -> true | _ -> false) -> ignore (takes_list y.ty)
       | Call (Builtin { bk = Dyn "reflist"; _ }, [ y ], _) -> ignore (takes_list y.ty)
       | Call (Builtin { bk = Dyn spec; _ }, _, _) ->
         if not (G.only_reads spec) then copies := true;
@@ -379,8 +388,9 @@ let rec no_operation (x : expr) = match x.e with
   | Call (Builtin { bk = AnyBox; _ }, [ y ], _) -> no_operation y
   | Call (Builtin { bk = Dyn spec; _ }, [ y ], _) -> String.starts_with ~prefix:"getattr:" spec && no_operation y
   | _ -> false
-(* The arguments of the operation that may be such lists, by their positions, and how they are given *)
-let handed comps spec (args : expr list) order =
+(* The arguments of the operation that may be such lists, by their positions, and how they are given (to_dicts: only what is put in
+   a dict, whatever types the program has) *)
+let handed ~to_dicts comps spec (args : expr list) order =
   let op, name = match String.index_opt spec ':' with
     | Some i -> (String.sub spec 0 i, String.sub spec (i + 1) (String.length spec - i - 1))
     | None -> (spec, "") in
@@ -397,6 +407,9 @@ let handed comps spec (args : expr list) order =
     | _ -> [] in
   if String.contains keys '*' then []
   else match op with
+    | "callmethod" when !dict_lists && name = "setdefault" && n = 3 -> each 2
+    | "setitem" when !dict_lists -> each 2
+    | _ when to_dicts -> []
     | "setattr" when Hashtbl.mem list_attrs name -> each 1
     | "builtin" when name = "setattr" && Hashtbl.length list_attrs > 0 -> each 2
     | "call" when !list_params -> each 1
@@ -407,8 +420,10 @@ let handed comps spec (args : expr list) order =
     | _ -> []
 
 let handing (cx : Rewrite.ctx) (b : stmt list) =
-  (* (not in a module that is loaded: the check of its image has no word for how many hold a list) *)
-  if not (!copies && Hashtbl.mem Semantic.Types.dynamic_mods !cur_mod) || !Semantic.Front.loaded <> None then b
+  (* (in a module that is loaded, whose program's types are not known here, and in a typed module, which has few such operations, only what is
+     put in a dict) *)
+  let to_dicts = !Semantic.Front.loaded <> None || not (Hashtbl.mem Semantic.Types.dynamic_mods !cur_mod) in
+  if not !copies || (to_dicts && not !dict_lists) then b
   else begin
     let call name loc args =
       let info = Semantic.Builtin_facts.(runtime ~allocates:nothing ~level:Ordered ~escape:ArgsPassed (CFunc name)) in
@@ -425,7 +440,7 @@ let handing (cx : Rewrite.ctx) (b : stmt list) =
       call "snakehead::dyn::hand" y.loc [ y; mk (Int (Int64.of_int n)) TInt y.loc ] in
     let given (x : expr) = match x.e with
       | Call (Builtin ({ bk = Dyn spec; _ } as b), args, order) -> (
-        match handed comps spec args order with
+        match handed ~to_dicts comps spec args order with
         | [] -> None
         | hs ->
           cx.changed <- true;

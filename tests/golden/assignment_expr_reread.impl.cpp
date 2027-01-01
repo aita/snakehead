@@ -26,9 +26,9 @@ using py::Int, py::bytes, py::dict, py::list, py::str;
 constexpr const char* snk_file_ = "assignment_expr_reread.py";
 
 // L36: def __init__(self, v: int) -> None:
-SNK_SMALL void P::init_(Int v)
+SNK_SMALL void P::init_(std::int64_t v)
 {
-    this->_v = py::stored<Int>(this, v);
+    this->_v = py::small(v);
 }
 
 // L40: def v(self) -> int:
@@ -47,11 +47,11 @@ SNK_SMALL void P::snk_h_set_v(Int z)
 }
 
 // L68: def __init__(self, n: int) -> None:
-SNK_SMALL void Holder::init_(Int n)
+SNK_SMALL void Holder::init_(std::int64_t n)
 {
     SNK_DEF("__init__", 68, void);
 
-    this->n = py::stored<Int>(this, n);
+    this->n = py::small(n);
     this->items = py::stored<list<Int>>(this, list<Int>{n, n + 1, n + 2});
     this->box = py::init(py::make<P>(), n);
 }
@@ -64,14 +64,14 @@ str g(Int x)
     Int subject = x;
     bool matched = false;
     // L8: _
-    x = x + 5;  SNK_ROOTS((str) value_1, (str) value_2, (str) value_3, (str) value_4);
+    x = x + 5;
     if (x > 9) {
         // L9: return f"big {x}"
-        str value_1 = py::format("big ", x);  SNK_KEEP(value_1); SNK_CHECK_GC(9);
+        str value_1 = py::format("big ", x);  SNK_CHECK(9); SNK_GC_WITH(value_1);
         return value_1;
     } else if (subject == 1) {
         // L11: return f"one {x}"
-        str value_2 = py::format("one ", x);  SNK_KEEP(value_2); SNK_CHECK_GC(11);
+        str value_2 = py::format("one ", x);  SNK_CHECK(11); SNK_GC_WITH(value_2);
         return value_2;
     } else {
         Int k = subject;
@@ -80,12 +80,12 @@ str g(Int x)
         if (k == 3) {
             matched = true;
             // L13: return f"three {k} {x}"
-            str value_3 = py::format("three ", k, " ", x);  SNK_KEEP(value_3); SNK_CHECK_GC(13);
+            str value_3 = py::format("three ", k, " ", x);  SNK_CHECK(13); SNK_GC_WITH(value_3);
             return value_3;
         }
         if (!matched) {
             // L15: return f"other {x}"
-            str value_4 = py::format("other ", x);  SNK_KEEP(value_4); SNK_CHECK_GC(15);
+            str value_4 = py::format("other ", x);  SNK_CHECK(15); SNK_GC_WITH(value_4);
             return value_4;
         }
     }
@@ -111,17 +111,17 @@ str t(Int x)
     //              return f"b {z} {w} {x}"
     x = 2;
     Int subject1 = x;
-    Int z;  SNK_ROOTS((str) value_1, (str) value_2);
+    Int z;
     if (subject0 == 1) {
         z = subject1;
         // L21: return f"a {z} {x}"
-        str value_1 = py::format("a ", z, " ", x);  SNK_KEEP(value_1); SNK_CHECK_GC(21);
+        str value_1 = py::format("a ", z, " ", x);  SNK_CHECK(21); SNK_GC_WITH(value_1);
         return value_1;
     } else {
         z = subject0;
         Int w = subject1;
         // L23: return f"b {z} {w} {x}"
-        str value_2 = py::format("b ", z, " ", w, " ", x);  SNK_KEEP(value_2); SNK_CHECK_GC(23);
+        str value_2 = py::format("b ", z, " ", w, " ", x);  SNK_CHECK(23); SNK_GC_WITH(value_2);
         return value_2;
     }
 }
@@ -196,20 +196,20 @@ void comps(list<Int> xs)
 }
 
 // L49: def make(k: int) -> P:
-SNK_SMALL P* make(Int k)
+SNK_SMALL P* make(std::int64_t k)
 {
-    SNK_DEF("make", 49, P*);  SNK_ROOTS(k);
+    SNK_DEF("make", 49, P*);
 
-    py::print("make", k);  SNK_CHECK_GC(50);
+    py::print("make", k);  SNK_GC();
     return py::init(py::make<P>(), k);
 }
 
 // L54: def num(k: int) -> int:
-SNK_SMALL Int num(Int k)
+SNK_SMALL std::int64_t num(std::int64_t k)
 {
-    SNK_DEF("num", 54, Int);
+    SNK_DEF("num", 54, std::int64_t);
 
-    py::print("num", k);  SNK_CHECK(55);
+    py::print("num", k);
     return k;
 }
 
@@ -454,7 +454,7 @@ void snk_h_top()
 
     // L59: print([g(k) for k in (0, 1, 2, 3, 5)], t(1), t(3))
     list<str> comp = list<str>::to_fill();
-            SNK_ROOTS(comp, (py::shadow::ErasedWide) held, (Int) k, (str) t_1, (Int) value61_12);
+            SNK_ROOTS(comp, (py::shadow::ErasedWide) held, (Int) k, (str) t_1);
 
     {
         auto&& held = list<Int>{0, 1, 2, 3, 5};  SNK_KEEP(held);
@@ -471,15 +471,17 @@ void snk_h_top()
     str t_2 = assignment_expr_reread::t(3);  SNK_CHECK(59);
     py::print(comp, t_1, t_2);  SNK_DROP(comp, t_1); SNK_CHECK_GC(59);
     assignment_expr_reread::comps(list<Int>{1, 2, 3});  SNK_CHECK(60);
-    Int value61_12 = assignment_expr_reread::num(2);  SNK_KEEP(value61_12); SNK_CHECK(61);
+    // L61: make(1).v = num(2)
+    std::int64_t num_1 = assignment_expr_reread::num(2);  SNK_CHECK(61);
+    std::int64_t value61_12 = num_1;
     // L61: make(1).v = num(2)
     P* make_1 = assignment_expr_reread::make(1);  SNK_CHECK(61);
-    make_1->snk_h_set_v(value61_12);  SNK_CHECK(61);
+    make_1->snk_h_set_v(py::small(value61_12));  SNK_CHECK(61);
     P* object62_0 = assignment_expr_reread::make(3);  SNK_CHECK(62);
     // L62: make(3).v += num(4)
     Int v_1 = object62_0->v();
-    Int num_1 = assignment_expr_reread::num(4);  SNK_CHECK(62);
-    object62_0->snk_h_set_v(v_1 + num_1);  SNK_CHECK(62);
+    std::int64_t num_2 = assignment_expr_reread::num(4);  SNK_CHECK(62);
+    object62_0->snk_h_set_v(v_1 + py::small(num_2));  SNK_CHECK(62);
 
     assignment_expr_reread::texts();  SNK_CHECK(123);
     assignment_expr_reread::stores();  SNK_CHECK(124);

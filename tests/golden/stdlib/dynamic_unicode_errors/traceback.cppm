@@ -36,7 +36,7 @@
 // LICENSE (stdlib/LICENSE-CPYTHON in this repository). Changes: type annotations; the
 // frames read from the traceback's entries through the runtime instead of from frame objects; the
 // chain walked directly (compact=True's single line of causes and contexts) instead of through
-// TracebackException objects; no colours, exception groups or SyntaxError details.
+// TracebackException objects; no colours or SyntaxError details.
 module;
 
 #include "snakehead/check.hpp"
@@ -59,6 +59,8 @@ export namespace snk::traceback {
 inline Int RECURSIVE_CUTOFF_{};
 inline str CAUSE_{};
 inline str CONTEXT_{};
+inline Int GROUP_WIDTH_{};
+inline Int GROUP_DEPTH_{};
 
 }  // namespace snk::traceback
 
@@ -76,7 +78,7 @@ SNK_SMALL str _safe_str(BaseException* exc);
 
 export namespace snk::traceback {
 
-// L209: def format_exception_only(exc: BaseException | None, /) -> list[str]:
+// L221: def format_exception_only(exc: BaseException | None, /) -> list[str]:
 // Format the exception part of a traceback.
 //
 // The return value is a list of strings, each ending in a newline.
@@ -98,7 +100,7 @@ SNK_SMALL list<str> format_exception_only(BaseException* exc);
 
 namespace snk::traceback {
 
-// L231: def _exception_only(exc: BaseException | None) -> list[str]:
+// L243: def _exception_only(exc: BaseException | None) -> list[str]:
 // TracebackException.format_exception_only: the last line, then the notes, a line each.
 list<str> _exception_only(BaseException* exc);
 
@@ -112,6 +114,8 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, RECURSIVE_CUTOFF_);
     py::trace(tracer, CAUSE_);
     py::trace(tracer, CONTEXT_);
+    py::trace(tracer, GROUP_WIDTH_);
+    py::trace(tracer, GROUP_DEPTH_);
 }
 
 // ../../stdlib/traceback.py's top, which the initialisation runs.

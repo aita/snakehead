@@ -9,6 +9,7 @@
 // raises RecursionError, which ends that thread alone.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -29,7 +30,7 @@ export namespace snk::threads_recursion_limit {
 Int down(Int n);
 
 // L12: def endless(n: int) -> int:
-Int endless(Int n);
+std::int64_t endless(std::int64_t n);
 
 // L16: def ask(n: int, out: list[str]) -> None:
 void ask(Int n, list<str> out_);
@@ -38,7 +39,7 @@ void ask(Int n, list<str> out_);
 void run_off(list<str> out_);
 
 // L32: def in_threads(n: int) -> None:
-void in_threads(Int n);
+void in_threads(std::int64_t n);
 
 // L42: def main() -> None:
 void main();

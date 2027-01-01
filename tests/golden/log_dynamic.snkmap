@@ -206,7 +206,7 @@ g 1106
 1107 185 _made: Final[list[_BuiltIn]] = []
 file log_dynamic.cppm log_dynamic.py
 32 8 class P:
-48 16 class Out:
+47 16 class Out:
 file log_dynamic.impl.cpp log_dynamic.py
 33 9 def __init__(self, x):
 35 10 self.x = x
@@ -259,24 +259,24 @@ l 300 310
 l 311 312
 315 43 d = {"n": 1}
 317 44 d["self"] = [d]
-318 45 log.info("a cycle", d=d)
-329 46 f = None
-330 47 for _ in range(200):
-331 48 f = {"f": f}
-335 49 log.info("deep", f=f)
-347 50 x: log.Logger = log.bind(who=P(1))
-352 51 x.warning("bound", more={"a": [P(2)]})
-366 52 log.configure(sink=keep, values={"v": P(9)})
-371 53 x.info("kept", n=1)
-382 54 x.debug("off")
-f 254 393 34 main
-396 5 from snakehead import log
-402 57 main()
-f 397 403 1 <module>
-407 5 from snakehead import log
-g 456
-457 5 from snakehead import log
-g 460
-461 5 from snakehead import log
+320 45 log.info("a cycle", d=d)
+331 46 f = None
+332 47 for _ in range(200):
+333 48 f = {"f": f}
+337 49 log.info("deep", f=f)
+349 50 x: log.Logger = log.bind(who=P(1))
+354 51 x.warning("bound", more={"a": [P(2)]})
+368 52 log.configure(sink=keep, values={"v": P(9)})
+373 53 x.info("kept", n=1)
+384 54 x.debug("off")
+f 254 395 34 main
+398 5 from snakehead import log
+404 57 main()
+f 399 405 1 <module>
+409 5 from snakehead import log
+g 457
+458 5 from snakehead import log
+g 461
+462 5 from snakehead import log
 g 476
 477 5 from snakehead import log

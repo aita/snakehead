@@ -9,6 +9,7 @@
 // side runs, as CPython does.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module global_aug_order;
@@ -23,31 +24,31 @@ using py::Int, py::list;
 constexpr const char* snk_file_ = "global_aug_order.py";
 
 // L6: def __init__(self, v: int) -> None:
-SNK_SMALL void C::init_(Int v)
+SNK_SMALL void C::init_(std::int64_t v)
 {
-    this->v = py::stored<Int>(this, v);
+    this->v = py::small(v);
 }
 
 // L13: def bump() -> int:
-SNK_SMALL Int bump()
+SNK_SMALL std::int64_t bump()
 {
     global_aug_order::gx = 100;
     return 1;
 }
 
 // L25: def rebind() -> int:
-SNK_SMALL Int rebind()
+SNK_SMALL std::int64_t rebind()
 {
-    SNK_DEF("rebind", 25, Int);
+    SNK_DEF("rebind", 25, std::int64_t);
 
     global_aug_order::gv = py::stored_global<C*>(py::init(py::make<C>(), 100));
     return 1;
 }
 
 // L37: def rebind_list() -> int:
-SNK_SMALL Int rebind_list()
+SNK_SMALL std::int64_t rebind_list()
 {
-    SNK_DEF("rebind_list", 37, Int);
+    SNK_DEF("rebind_list", 37, std::int64_t);
 
     global_aug_order::gl = py::stored_global<list<Int>>(list<Int>{100});
     return 1;
@@ -62,7 +63,7 @@ void snk_h_top()
 
     // L19: gx += bump()
     Int old_1 = global_aug_order::gx;
-    Int bump_1 = global_aug_order::bump();
+    std::int64_t bump_1 = global_aug_order::bump();
     global_aug_order::gx = old_1 + bump_1;
     global_aug_order::gx = py::stored_global<Int>(global_aug_order::gx);
             SNK_ROOTS((C*) target_1, (Int) old_2, (list<Int>) target_2, (Int) old_3);

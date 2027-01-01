@@ -1577,8 +1577,16 @@ Any _all_of(Any text, Any allowed)
 // L144: def _is_legal_key(text):
 Any _is_legal_key(Any text)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        std::int64_t size_1 = 0;
+        if (!py::dyn::quick_length(text, size_1))
+            break;
+        if (size_1 > 0)
+            break;
+        return py::box(size_1 > 0);
+    }
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), text, (Int) tmp_1, (Any) boolop);
-
     // L145: return len(text) > 0 and _all_of(text, _LEGAL)
     Int tmp_1 = py::dyn::len(text);  SNK_KEEP(tmp_1); SNK_CHECK(145);
     Any boolop = py::box(tmp_1 > 0);  SNK_KEEP(boolop);

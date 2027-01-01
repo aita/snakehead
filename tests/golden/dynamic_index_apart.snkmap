@@ -65,52 +65,54 @@ g 420
 g 423
 g 426
 file traceback.cppm ../../stdlib/traceback.py
-96 78 class FrameSummary:
+96 90 class FrameSummary:
 file traceback.impl.cpp ../../stdlib/traceback.py
-70 92 def __init__(self, filename: str, lineno: int | None, name: str, *, line: str | None = None) -> None:
-74 104 self.filename = filename
-75 105 self.lineno = lineno
-76 106 self.name = name
-77 109 text: str | None = None
-79 110 if line is not None:
-81 111 text = line.split("\n", 1)[0].strip()
-83 112 elif lineno is not None:
-84 113 text = ""
-86 114 self.line = text
-92 116 def __eq__(self, other: object) -> bool:
-94 121 return self.filename == other.filename and self.lineno == other.lineno and self.name == other.name
-99 123 def __repr__(self) -> str:
-105 124 return f"<FrameSummary file {self.filename}, line {self.lineno} in {self.name}>"
+70 104 def __init__(self, filename: str, lineno: int | None, name: str, *, line: str | None = None) -> None:
+74 116 self.filename = filename
+75 117 self.lineno = lineno
+76 118 self.name = name
+77 121 text: str | None = None
+79 122 if line is not None:
+81 123 text = line.split("\n", 1)[0].strip()
+83 124 elif lineno is not None:
+84 125 text = ""
+86 126 self.line = text
+92 128 def __eq__(self, other: object) -> bool:
+94 133 return self.filename == other.filename and self.lineno == other.lineno and self.name == other.name
+99 135 def __repr__(self) -> str:
+105 136 return f"<FrameSummary file {self.filename}, line {self.lineno} in {self.name}>"
 116 49 def _tb_name(tb: TracebackType, /) -> str:
 123 55 def _tb_filename(tb: TracebackType, /) -> str:
 130 61 def _tb_source(tb: TracebackType, /) -> str:
-152 127 def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
-156 143 frames: list[FrameSummary] = []
-159 144 while tb is not None:
-162 145 frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb), line=_tb_source(tb)))
-169 146 tb = tb.tb_next
-172 147 if limit is not None:
-173 148 frames = frames[:limit] if limit >= 0 else frames[limit:]
-177 149 return frames
+152 139 def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
+156 155 frames: list[FrameSummary] = []
+159 156 while tb is not None:
+162 157 frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb), line=_tb_source(tb)))
+169 158 tb = tb.tb_next
+172 159 if limit is not None:
+173 160 frames = frames[:limit] if limit >= 0 else frames[limit:]
+177 161 return frames
 181 45 _RECURSIVE_CUTOFF = 3
-185 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
-187 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
-193 45 _RECURSIVE_CUTOFF = 3
-g 252
-253 45 _RECURSIVE_CUTOFF = 3
-g 261
-262 45 _RECURSIVE_CUTOFF = 3
-g 266
-267 45 _RECURSIVE_CUTOFF = 3
+185 259 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
+187 260 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
+190 264 _GROUP_WIDTH = 15
+191 265 _GROUP_DEPTH = 10
+196 45 _RECURSIVE_CUTOFF = 3
+g 255
+256 45 _RECURSIVE_CUTOFF = 3
+g 264
+265 45 _RECURSIVE_CUTOFF = 3
+g 269
+270 45 _RECURSIVE_CUTOFF = 3
 file dynamic_index_apart.cppm dynamic_index_apart.py
 55 8 class Flat(object):
-81 27 class Rows(Flat):
-99 46 class Early:
-119 74 class Below(Early):
-128 78 class Gone:
-141 89 class Unsure:
-154 98 class Named:
-180 116 class Late(Flat):
+80 27 class Rows(Flat):
+98 46 class Early:
+117 74 class Below(Early):
+126 78 class Gone:
+138 89 class Unsure:
+150 98 class Named:
+175 116 class Late(Flat):
 file dynamic_index_apart.impl.cpp dynamic_index_apart.py
 32 9 def __init__(self, w, h):
 36 10 self.width = w
@@ -300,39 +302,39 @@ g 1169
 1216 229 print(late.read(), late.width)
 f 975 1222 1 <module>
 1226 5 import traceback
-g 1358
-1359 5 import traceback
+g 1355
+1356 5 import traceback
+g 1359
+1360 5 import traceback
 g 1362
 1363 5 import traceback
 g 1365
 1366 5 import traceback
-g 1368
-1369 5 import traceback
+g 1382
+1383 5 import traceback
 g 1386
 1387 5 import traceback
-g 1390
-1391 5 import traceback
-g 1393
-1394 5 import traceback
-g 1421
-1422 5 import traceback
-g 1424
-1425 5 import traceback
-g 1427
-1428 5 import traceback
-g 1448
-1449 5 import traceback
-g 1462
-1463 5 import traceback
-g 1485
-1486 5 import traceback
+g 1389
+1390 5 import traceback
+g 1417
+1418 5 import traceback
+g 1420
+1421 5 import traceback
+g 1423
+1424 5 import traceback
+g 1443
+1444 5 import traceback
+g 1456
+1457 5 import traceback
+g 1478
+1479 5 import traceback
+g 1481
+1482 5 import traceback
 g 1488
 1489 5 import traceback
-g 1495
-1496 5 import traceback
-g 1512
-1513 5 import traceback
-g 1515
-1516 5 import traceback
-g 1518
-1519 5 import traceback
+g 1504
+1505 5 import traceback
+g 1507
+1508 5 import traceback
+g 1510
+1511 5 import traceback

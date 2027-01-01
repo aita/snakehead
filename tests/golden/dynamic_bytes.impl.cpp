@@ -243,11 +243,11 @@ SNK_SMALL bytes make(Int k)
 // L97: def parts() -> list[bytes]:
 SNK_SMALL list<bytes> parts()
 {
-    SNK_DEF("parts", 97, list<bytes>);  SNK_ROOTS((list<bytes>) tmp_1);
+    SNK_DEF("parts", 97, list<bytes>);
 
     // L98: return b"a,b,c".split(b",")
     list<bytes> tmp_1 = py::bytes_literal<"a,b,c">().split(py::bytes_literal<",">());
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(98);
+            SNK_CHECK(98); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

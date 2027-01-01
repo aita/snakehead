@@ -78,11 +78,11 @@ SNK_SMALL Any f(dict<str, Any> _dyn_k)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 14, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 14, Any);
 
     // L14: g['q']
     Any tmp_1 = py::dyn::getitem(dynamic_groupindex::g, py::box(str("q")));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
+            SNK_CHECK(14); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -90,10 +90,10 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 14, Any);
 
-    static constinit const py::dyn::Site site_pop_1{"pop"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_pop_1{"pop"};
     // L14: g.pop('a')
     Any tmp_1 = py::dyn::callmethod(site_pop_1, dynamic_groupindex::g, {py::box(str("a"))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
+            SNK_CHECK(14); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -101,20 +101,20 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 14, Any);
 
-    static constinit const py::dyn::Site site_clear_1{"clear"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_clear_1{"clear"};
     // L14: g.clear()
     Any tmp_1 = py::dyn::callmethod(site_clear_1, dynamic_groupindex::g, {});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
+            SNK_CHECK(14); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 14, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 14, Any);
 
     // L14: hash(g)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {dynamic_groupindex::g});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
+            SNK_CHECK(14); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

@@ -26,13 +26,13 @@ CASES = [
     (["build", "tests/corpus/aobench.py", "--cc", "no_such_toolchain"], "snakehead: error: unknown toolchain no_such_toolchain"),
     # no interrupt checks only under a host: a stand-alone program keeps them
     (["build", "tests/corpus/aobench.py", "--no-interrupt-checks"],
-     "snakehead: error: --no-interrupt-checks builds a program under a host (build(main=...) or build(runner=...) "
-     "in snakehead.build): a stand-alone program keeps its interrupt checks (SPEC.md 4.6)"),
+     "snakehead: error: --no-interrupt-checks builds a program under a host (main or runner in [host] "
+     "of snakehead.toml): a stand-alone program keeps its interrupt checks (SPEC.md 4.6)"),
     (["build", "tests/corpus/aobench.py", "--pgo", "--vm"],
      "snakehead: error: --pgo is of a program compiled to C++: --vm compiles none"),
     # the VM refuses the int it does not have, and what is of compiled C++ alone
     (["run", "tests/corpus/aobench.py", "--int=native"],
-     "snakehead: error: the register VM has Python's int only: --int 64, 32 or native (build(int=...) in the project file) "
+     "snakehead: error: the register VM has Python's int only: --int 64, 32 or native (int in [build] of the project file) "
      "is of programs compiled to C++"),
     (["run", "tests/corpus/aobench.py", "--release"],
      "snakehead: error: --release is of a program compiled to C++, and `snakehead run` uses the VM: write snakehead run --native --release"),
@@ -52,11 +52,11 @@ CASES = [
     # (snakehead check accepts a module without one; it writes nothing)
     (["emit", "cpp", "tests/rejects/modules/lib/helpers.py"],
      "tests/rejects/modules/lib/helpers.py: error: no entry point: add `if __name__ == \"__main__\": main()`, "
-     "or build(entry=...) or build(main=...) in snakehead.build"),
+     "or entry or main in [host] of snakehead.toml"),
     # the header form includes the hosts as headers: a host given as a C++ module needs modules
     (["emit", "cpp", "tests/hosts/reentry/reentry.py", "--cxx-modules=off"],
      "snakehead: error: the host API host that reentry.py imports is a C++ module: the header form "
-     "(the default, build(cxx_modules=False), or --cc gcc) needs its host API as a header (__cpp_header__)"),
+     "(the default, cxx-modules = false in [build], or --cc gcc) needs its host API as a header (__cpp_header__)"),
 ]
 
 # What is wrong with the command line itself: exit status 2, what is wrong, and where to read on
@@ -136,18 +136,18 @@ def words(snakehead: Path) -> int:
 
 
 def small(snakehead: Path) -> int:
-    """build(size="small") and --size: the release for size has a directory of its own, and `snakehead cpp`
+    """opt-level = "s" in [profile.release] and --size: the release for size has a directory of its own, and `snakehead cpp`
     says it to a build by other means (runtime/mcu/build.py); --size=normal overrides the project file."""
     with tempfile.TemporaryDirectory() as tmp:
         src = Path(tmp) / "hi.py"
         src.write_text('def main() -> None:\n    print("hi")\n\n\nif __name__ == "__main__":\n    main()\n')
-        (Path(tmp) / "snakehead.build").write_text('build(size="small")\n')
+        (Path(tmp) / "snakehead.toml").write_text('[profile.release]\nopt-level = "s"\n')
         said = []
         for i, options in enumerate(([], ["--size=normal"])):
             r = subprocess.run([str(snakehead), "emit", "cpp", str(src), "-o", f"{tmp}/{i}", *options], capture_output=True, text=True, stdin=subprocess.DEVNULL)
             said.append(r.returncode == 0 and "// size: small" in (Path(tmp) / str(i) / "hi_main.cpp").read_text())
         if said != [True, False]:
-            print(f"FAIL size: snakehead cpp with build(size=\"small\"), then with --size=normal: {said}")
+            print(f"FAIL size: snakehead cpp with opt-level = \"s\" in [profile.release], then with --size=normal: {said}")
             return 1
         if shutil.which("clang++"):
             r = subprocess.run([str(snakehead), "run", "--native", str(src), "--release", "--build-dir", f"{tmp}/build"], capture_output=True, text=True, stdin=subprocess.DEVNULL)
@@ -158,14 +158,14 @@ def small(snakehead: Path) -> int:
 
 
 def cpu(snakehead: Path) -> int:
-    """build(cpu="...") and --cpu: such a release has a directory of its own; --cpu=baseline overrides the project file."""
+    """cpu in [profile.release] and --cpu: such a release has a directory of its own; --cpu=baseline overrides the project file."""
     if not shutil.which("clang++") or platform.machine() not in ("x86_64", "AMD64"):
         return 0
     with tempfile.TemporaryDirectory() as tmp:
         src = Path(tmp) / "hi.py"
         src.write_text('def main() -> None:\n    print("hi")\n\n\nif __name__ == "__main__":\n    main()\n')
         # (a level that every machine of the last ten years has)
-        (Path(tmp) / "snakehead.build").write_text('build(cpu="x86-64-v2")\n')
+        (Path(tmp) / "snakehead.toml").write_text('[profile.release]\ncpu = "x86-64-v2"\n')
         for options, directory in (([], "*-release-x86-64-v2"), (["--cpu=baseline"], "*-release"), (["--cpu", "native"], "*-release-native")):
             r = subprocess.run([str(snakehead), "run", "--native", str(src), "--release", "--build-dir", f"{tmp}/build", *options], capture_output=True, text=True, stdin=subprocess.DEVNULL)
             if r.stdout != "hi\n" or not list(Path(tmp, "build").glob(directory + "/hi.exe")):
@@ -348,7 +348,7 @@ def object_collisions(snakehead: Path) -> int:
         t = Path(tmp)
         (t / "a").mkdir()
         (t / "b").mkdir()
-        (t / "snakehead.build").write_text('build(main="main.cpp")\nsources("a/util.cpp")\nsources("b/util.cpp")\n',
+        (t / "snakehead.toml").write_text('[host]\nmain = "main.cpp"\nsources = ["a/util.cpp", "b/util.cpp"]\n',
                                            encoding="utf-8")
         (t / "main.cpp").write_text("int one();\nint two();\nint main() { return one() + two(); }\n", encoding="utf-8")
         (t / "a/util.cpp").write_text("int one() { return 1; }\n", encoding="utf-8")
@@ -375,7 +375,7 @@ def object_collisions(snakehead: Path) -> int:
 
 def dynamic_option(snakehead: Path) -> int:
     """--dynamic takes every module of the program as dynamic code, --dynamic=NAMES and the project
-    file's build(dynamic=...) those named, with no line `# snakehead: dynamic` in them; not the standard
+    file's dynamic in [build] those named, with no line `# snakehead: dynamic` in them; not the standard
     library's. A build made with it is made again without it."""
     failed = 0
     refused = "error: expected int, got str"
@@ -409,10 +409,10 @@ def dynamic_option(snakehead: Path) -> int:
         if shutil.which("clang++"):
             run("[1, ['s']] [2, ['t']] [1, \"a\"]", "run", "--native", "app.py", "--dynamic")
             run(refused, "run", "app.py", ok=False)
-        (t / "snakehead.build").write_text('build(dynamic=["app", "lib"])\n', encoding="utf-8")
+        (t / "snakehead.toml").write_text('[build]\ndynamic = ["app", "lib"]\n', encoding="utf-8")
         run("app.py: ok", "check", "app.py")
         run("app.py:8:5: " + refused, "check", "app.py", "--dynamic=lib", ok=False)
-        (t / "snakehead.build").write_text("build(dynamic=True)\n", encoding="utf-8")
+        (t / "snakehead.toml").write_text('[build]\ndynamic = true\n', encoding="utf-8")
         run("app.py: ok", "check", "app.py")
     return failed
 
@@ -532,7 +532,7 @@ main()
 
 
 def static_cxx(snakehead: Path) -> int:
-    """--static-cxx and build(static_cxx=True): a program that needs no libstdc++.so (Linux),
+    """--static-cxx and static-cxx = true in [build]: a program that needs no libstdc++.so (Linux),
     refused on macOS, which has no static C++ standard library."""
     if sys.platform == "win32":
         return 0
@@ -559,8 +559,8 @@ def static_cxx(snakehead: Path) -> int:
                 continue
             # as the option, without it, and as the project's: the link's key tells them apart
             for how, static in (("option", True), ("none", False), ("project", True)):
-                project = t / "snakehead.build"
-                project.write_text("build(static_cxx=True)\n" if how == "project" else "build()\n", encoding="utf-8")
+                project = t / "snakehead.toml"
+                project.write_text('[build]\nstatic-cxx = true\n' if how == "project" else '\n', encoding="utf-8")
                 r = subprocess.run([str(snakehead), "build", "alone.py", "--cc", cc, "--build-dir", str(t / "out"), *(["--static-cxx"] if how == "option" else [])],
                                    capture_output=True, text=True, cwd=t, stdin=subprocess.DEVNULL)
                 if r.returncode != 0:
@@ -602,7 +602,7 @@ def no_debug_link(snakehead: Path) -> int:
         t = Path(tmp)
         (t / "app.py").write_text("def f(n: int) -> int:\n    return 1 // n\n\nprint(f(1))\nf(0)\n", encoding="utf-8")
         (t / "registry.cpp").write_text(REGISTRY, encoding="utf-8")
-        (t / "snakehead.build").write_text('build(libraries=["registry.o"])\n', encoding="utf-8")
+        (t / "snakehead.toml").write_text('[host]\nlibraries = ["registry.o"]\n', encoding="utf-8")
         for cc, driver in (("clang", "clang++"), ("gcc", "g++")):
             if not shutil.which(driver):
                 continue

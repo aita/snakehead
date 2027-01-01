@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module super_two_arguments;
@@ -15,7 +16,7 @@ import snakehead;
 namespace snk::super_two_arguments {
 
 namespace py = snakehead;
-using py::Int, py::Object, py::str;
+using py::Object, py::str;
 
 }  // namespace snk::super_two_arguments
 
@@ -25,10 +26,10 @@ export namespace snk::super_two_arguments {
 struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L5: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L8: def m(self) -> str:
     virtual str m();
@@ -42,7 +43,7 @@ struct B : A {
     static const py::Descriptor descriptor;
 
     // L13: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L16: def m(self) -> str:
     str m() override;
@@ -56,7 +57,7 @@ struct C : B {
     static const py::Descriptor descriptor;
 
     // L21: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L24: def m(self) -> str:
     SNK_SMALL str m() override;

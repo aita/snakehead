@@ -1,0 +1,7 @@
+# A list that names no module of the program.
+
+[exports]
+modules = ["register_name", "nothing"]
+
+[host]
+main = "host.cpp"

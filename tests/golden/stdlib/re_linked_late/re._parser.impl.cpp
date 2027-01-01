@@ -181,7 +181,7 @@ std::pair<Int, Int> SubPattern::getwidth()
             SNK_ROOTS(this, lo, hi, (py::shadow::ErasedWide) held, (Item*) item, (Int) l, (Int) h,
                     (Int) i, (Int) j, (list<SubPattern*>) get_branches_1, (SubPattern*) p,
                     (SubPattern*) get_sub_1, (SubPattern*) get_sub_2, (SubPattern*) get_sub_3,
-                    (SubPattern*) item_no, (py::shadow::ErasedWide) held_2);
+                    (py::shadow::ErasedWide) held_2);
     {
         auto held = py::load(this->data);  SNK_KEEP(held);
         for (Item* item : held) {  SNK_KEEP(item); SNK_POLL(300);
@@ -259,7 +259,7 @@ std::pair<Int, Int> SubPattern::getwidth()
                         SNK_DROP(get_sub_3); SNK_CHECK(330);
                 l = values_4.first;  SNK_KEEP(l);
                 h = values_4.second;  SNK_KEEP(h);
-                SubPattern* item_no = py::load(item->other);  SNK_KEEP(item_no);
+                SubPattern* item_no = py::load(item->other);
                 if (item_no != none) {
                     auto held_2 = item_no->getwidth();  SNK_KEEP(held_2);
                     auto& [l2, h2] = held_2;  SNK_CHECK(333);
@@ -268,7 +268,6 @@ std::pair<Int, Int> SubPattern::getwidth()
                 } else {
                     l = 0;  SNK_KEEP(l);
                 }
-                        SNK_DROP(item_no);
                 lo = lo + l;  SNK_KEEP(lo);
                 hi = hi + h;  SNK_KEEP(hi);
             } else if (op == ::snk::re::_constants::SUCCESS) {
@@ -740,7 +739,7 @@ Int State::opengroup(Optional<str> name)
 // L220: def closegroup(self, gid: int, p: "SubPattern") -> None:
 void State::closegroup(Int gid, SubPattern* p)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, gid, p, (py::shadow::ErasedWide) held);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, gid, (py::shadow::ErasedWide) held);
 
     auto held = p->getwidth();  SNK_KEEP(held);
     auto& [lo, hi] = held;  SNK_CHECK(221);
@@ -766,7 +765,7 @@ bool State::checkgroup(Int gid)
 // L228: def checklookbehindgroup(self, gid: int, source: "Tokenizer") -> None:
 void State::checklookbehindgroup(Int gid, Tokenizer* source)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), source);
+    SNK_LIB_FRAME(void);
 
     if (py::load(this->lookbehindgroups) >= 0) {
         // L230: if not self.checkgroup(gid):

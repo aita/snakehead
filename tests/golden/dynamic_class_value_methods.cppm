@@ -28,7 +28,6 @@ struct Shape : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int size{};
-    Any dyn_attrs_{};
 
     // L7: def __init__(self, size):
     SNK_SMALL void init_(Int size);

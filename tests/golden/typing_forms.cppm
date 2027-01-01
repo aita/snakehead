@@ -309,10 +309,10 @@ template <> inline double ratio<double, double>(double a, double b)
 }
 
 // L40: def item(xs: list[str], i: SupportsIndex) -> str:
-SNK_SMALL str item(list<str> xs, Int i);
+SNK_SMALL str item(list<str> xs, std::int64_t i);
 
 // L44: def size(x: SupportsAbs[int], y: SupportsAbs[float]) -> float:
-SNK_SMALL double size(Int x, double y);
+SNK_SMALL double size(std::int64_t x, double y);
 
 // L56: def show(m: More) -> str:
 SNK_SMALL str show(More* m);

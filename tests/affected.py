@@ -99,6 +99,7 @@ def suite(name: str, seconds: int, *reads: str, args: str = "", files: str = "",
 SUITES = [
     # cheap, and of the files themselves
     suite("spdx", 2, r"(?!docs/).*\.(py|sh|ml|mli|mly|c|cc|cpp|cppm|h|hpp|inc|def|v)$", r".*THIRD-PARTY-NOTICES"),
+    suite("bench_originals", 2, r"bench/", r"tools/bench_drafts/", r"tests/corpus/(aobench|pixels)\.py"),
     suite("docs", 2, r"docs/", r"README\.md$", r"COMPILER\.md$", r"SPEC\.md$"),
     suite("docs_examples", 60, r"docs/.*\.md$", r"docs/examples/"),
     suite("cpython-compat", 5, r"cpython-compat/", r"tests/cpython-compat/", script="-m", args="unittest discover -s tests/cpython-compat"),
@@ -112,6 +113,8 @@ SUITES = [
     suite("warnings", 3, FRONT, STDLIB, r"tests/warnings/"),
     suite("pedantic", 5, CPP, STDLIB, r"tests/pedantic/"),
     suite("source_options", 40, CPP, STDLIB, r"compiler/ocaml/src/(cli|vm)/"),
+    suite("toml", 5, r"compiler/ocaml/src/syntax/toml\.ml", r"compiler/ocaml/tests/toml/"),
+    suite("project_file", 10, r"compiler/ocaml/src/(cli|semantic|syntax)/"),
     suite("cycles", 6, FRONT, STDLIB, r"tests/cycles/"),
     suite("escapes", 2, FRONT, r"tests/escapes/"),
     suite("checks", 2, FRONT, r"tests/checks/"),
@@ -304,7 +307,7 @@ def concerned(program: Program, changed: list[str], lines: str) -> str:
             return "cpython-compat/ changed"
         if STUBS.match(path) and "/hosts/" in program.source:   # (corpus_test compares their stubs)
             return f"{path} changed, which writes its stubs"
-        if file == "snakehead.build" and program.source.startswith(folder + "/"):
+        if file == "snakehead.toml" and program.source.startswith(folder + "/"):
             return f"{path} changed"
     if f'"{program.name}"' in lines or f'"{program.source}"' in lines:
         return "its entry in the test's tables changed"

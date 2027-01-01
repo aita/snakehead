@@ -30,7 +30,7 @@ Foundation; All Rights Reserved. Used under the PSF License Agreement, with the 
 LICENSE (stdlib/LICENSE-CPYTHON in this repository). Changes: type annotations; the
 frames read from the traceback's entries through the runtime instead of from frame objects; the
 chain walked directly (compact=True's single line of causes and contexts) instead of through
-TracebackException objects; no colours, exception groups or SyntaxError details.
+TracebackException objects; no colours or SyntaxError details.
 """
 
 import sys
@@ -72,6 +72,18 @@ def _type_name(exc: BaseException, /) -> str:
 @cpp("snakehead::exception_report_str", raises=False, allocates="allocates a str")
 def _safe_str(exc: BaseException, /) -> str:
     """str(exc), or "<exception str() failed>" when its __str__ raises."""
+    ...
+
+
+@cpp("snakehead::group_size", raises=False, allocates=None)
+def _group_size(exc: BaseException, /) -> int:
+    """How many exceptions the group exc has; -1 for an exception that is no group."""
+    ...
+
+
+@cpp("snakehead::group_item", raises=False, allocates=None)
+def _group_item(exc: BaseException, i: int, /) -> BaseException:
+    """The i-th of them."""
     ...
 
 
@@ -248,11 +260,122 @@ _CAUSE = "\nThe above exception was the direct cause of the following exception:
 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
 
 
-def _seen_in(exc: BaseException, seen: list[BaseException]) -> bool:
-    for s in seen:
-        if s is exc:
-            return True
-    return False
+# CPython's TracebackException's max_group_width and max_group_depth
+_GROUP_WIDTH = 15
+_GROUP_DEPTH = 10
+
+
+class _Shown:
+    """An exception with those that are shown before it and, of a group, below it (TracebackException)."""
+
+    def __init__(self, exc: BaseException) -> None:
+        self.exc = exc
+        self.cause: _Shown | None = None
+        self.context: _Shown | None = None
+        self.below: list[_Shown] = []
+
+
+def _shown(exc: BaseException) -> _Shown:
+    """exc with its chain, in the order in which TracebackException meets them: one met again ends the chain."""
+    seen: set[int] = {id(exc)}
+    top = _Shown(exc)
+    queue: list[_Shown] = [top]
+    while queue:
+        s = queue.pop()
+        e = s.exc
+        cause = e.__cause__
+        context = e.__context__
+        more: list[_Shown] = []
+        if cause is not None and id(cause) not in seen:
+            seen.add(id(cause))
+            s.cause = _Shown(cause)
+            more.append(s.cause)
+        elif context is not None and not e.__suppress_context__ and id(context) not in seen:
+            seen.add(id(context))
+            s.context = _Shown(context)
+            more.append(s.context)
+        for i in range(_group_size(e)):
+            item = _group_item(e, i)
+            seen.add(id(item))
+            s.below.append(_Shown(item))
+        queue.extend(more)
+        queue.extend(s.below)
+    return top
+
+
+class _Text:
+    """The lines of an exception's report (TracebackException.format and its _ExceptionPrintContext)."""
+
+    def __init__(self, limit: int | None, chain: bool) -> None:
+        self.limit = limit
+        self.chain = chain
+        self.out: list[str] = []
+        self.depth = 0
+        self.need_close = False
+
+    def emit(self, texts: list[str], margin: str = "|") -> None:
+        if self.depth == 0:
+            self.out.extend(texts)
+            return
+        before = " " * (2 * self.depth) + margin + " "
+        for text in texts:
+            self.out.append("".join([before + line for line in text.splitlines(True)]))
+
+    def group(self, s: _Shown, frames: list[str]) -> None:
+        top = self.depth == 0
+        if top:
+            self.depth = 1
+        if frames:
+            self.emit(["Exception Group Traceback (most recent call last):\n"], "+" if top else "|")
+            self.emit(frames)
+        self.emit(_exception_only(s.exc))
+        count = len(s.below)
+        n = min(count, _GROUP_WIDTH + 1)
+        self.need_close = False
+        for i in range(n):
+            if i == n - 1:
+                self.need_close = True  # (the last of its own exceptions may write the closing line)
+            title = str(i + 1) if i < _GROUP_WIDTH else "..."
+            self.out.append(" " * (2 * self.depth) + ("+-" if i == 0 else "  ") + f"+---------------- {title} ----------------\n")
+            self.depth += 1
+            if i < _GROUP_WIDTH:
+                self.exception(s.below[i])
+            else:
+                remaining = count - _GROUP_WIDTH
+                self.emit([f"and {remaining} more exception{'s' if remaining > 1 else ''}\n"])
+            if i == n - 1 and self.need_close:
+                self.out.append(" " * (2 * self.depth) + "+------------------------------------\n")
+                self.need_close = False
+            self.depth -= 1
+        if top:
+            self.depth = 0
+
+    def exception(self, top: _Shown) -> None:
+        links: list[tuple[str, _Shown]] = []
+        s: _Shown | None = top
+        while s is not None:
+            if self.chain and s.cause is not None:
+                links.append((_CAUSE, s))
+                s = s.cause
+            elif self.chain and s.context is not None:
+                links.append((_CONTEXT, s))
+                s = s.context
+            else:
+                links.append(("", s))
+                s = None
+        for sentence, link in reversed(links):
+            if sentence != "":
+                self.emit([sentence])
+            frames = _format_frames(extract_tb(link.exc.__traceback__, self.limit))
+            if _group_size(link.exc) < 0:
+                if frames:
+                    self.emit(["Traceback (most recent call last):\n"])
+                    self.emit(frames)
+                self.emit(_exception_only(link.exc))
+            elif self.depth > _GROUP_DEPTH:
+                self.emit([f"... (max_group_depth is {_GROUP_DEPTH})\n"])
+            else:
+                self.group(link, frames)
 
 
 def format_exception(exc: BaseException | None, /, *, limit: int | None = None, chain: bool = True) -> list[str]:
@@ -266,37 +389,12 @@ def format_exception(exc: BaseException | None, /, *, limit: int | None = None, 
     """
     # The report CPython writes for exc uncaught, as a list of strings (each ending in a newline;
     # a frame's with its source line): the chain from the first cause or context, each exception
-    # with its traceback, its last line and its notes.
+    # with its traceback, its last line and its notes; a group's exceptions below it.
     if exc is None:
         return ["NoneType: None\n"]
-    # (the message before each exception, the exception), innermost first; an exception met
-    # again ends the chain (TracebackException's _seen)
-    seen: list[BaseException] = [exc]
-    links: list[tuple[str, BaseException]] = [("", exc)]
-    e = exc
-    while chain:
-        cause = e.__cause__
-        context = e.__context__
-        if cause is not None and not _seen_in(cause, seen):
-            links.append((_CAUSE, cause))
-            e = cause
-        elif cause is None and context is not None and not e.__suppress_context__ and not _seen_in(context, seen):
-            links.append((_CONTEXT, context))
-            e = context
-        else:
-            break
-        seen.append(e)
-    out: list[str] = []
-    for k in range(len(links) - 1, -1, -1):
-        exc_k = links[k][1]
-        frames = _format_frames(extract_tb(exc_k.__traceback__, limit))
-        if frames:
-            out.append("Traceback (most recent call last):\n")
-            out.extend(frames)
-        out.extend(_exception_only(exc_k))
-        if k > 0:
-            out.append(links[k][0])   # the sentence between it and the exception it led to
-    return out
+    text = _Text(limit, chain)
+    text.exception(_shown(exc))
+    return text.out
 
 
 def format_exc(limit: int | None = None, chain: bool = True) -> str:

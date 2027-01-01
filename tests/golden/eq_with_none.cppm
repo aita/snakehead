@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module eq_with_none;
@@ -45,10 +46,10 @@ struct P : Object {
 };
 
 // L13: def get(k: int) -> A | None:
-SNK_SMALL A* get(Int k);
+SNK_SMALL A* get(std::int64_t k);
 
 // L17: def getp(k: int) -> P | None:
-SNK_SMALL P* getp(Int k);
+SNK_SMALL P* getp(std::int64_t k);
 
 // L21: def main() -> None:
 void main();

@@ -404,6 +404,7 @@ class Func:
     allocates: bool = False  # a host's: its stub says @allocates
     noalloc: tuple[int, int] | None = None  # where it is claimed @noalloc
     noraise: tuple[int, int] | None = None
+    decorated: bool = False
     constraints: dict[str, list[str]] = field(default_factory=dict)
 
 
@@ -428,6 +429,7 @@ class Meth:
     user_property: bool = False  # the program's: decorated @property
     class_level: bool = False  # the program's: decorated @staticmethod or @classmethod
     static: bool = False  # @staticmethod
+    decorated: bool = False  # by anything
     tparams: list[str] = field(default_factory=list)
     constrained: list[bool] = field(default_factory=list)
     setter: "Meth | None" = None
@@ -457,6 +459,7 @@ class Module:
     path: str
     file: str
     python_name: str
+    mode: str  # what it is written in: "snakehead" or "python"
     dynamic: bool
     source: str
     main: Func | None
@@ -1151,10 +1154,15 @@ def generic_of(c: Cls) -> Cls:
     return c if c.origin is None else c.origin
 
 
+def is_group(c: Cls) -> bool:
+    """The built-in ExceptionGroup, a class of stdlib/snakehead_groups.py, which is an Exception too."""
+    return c.module == "snakehead_groups" and c.name == "ExceptionGroup"
+
+
 def subclass(c: Cls, d: Cls) -> bool:
     k: Cls | None = c
     while k is not None:
-        if k is d:
+        if k is d or (is_group(k) and d.builtin and d.name == "Exception"):
             return True
         k = k.base
     return False

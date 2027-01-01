@@ -33,7 +33,6 @@ struct T : Object {
     list<Int> xs = py::unfilled<list<Int>>();
     list<double> fs = py::unfilled<list<double>>();
     list<std::pair<Int, str>> ps = py::unfilled<list<std::pair<Int, str>>>();
-    Any dyn_attrs_{};
 
     // L7: def __init__(self):
     SNK_SMALL void init_();
@@ -45,12 +44,11 @@ struct T : Object {
 struct I : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L14: def __index__(self):
     SNK_SMALL Int snk_u_ZuZuindex_Zu();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 inline T* t{};
