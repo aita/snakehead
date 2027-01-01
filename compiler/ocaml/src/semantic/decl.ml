@@ -2288,10 +2288,13 @@ let widens ?(dynamic = false) ?(stars = true) (b : signature) (m : signature) =
   let rest (x : param) (y : param) = match x.pkind, x.pty, y.pkind, y.pty with
     | VarArgs, TTupleOf x, VarArgs, TTupleOf y -> fits ~target:y x
     | _ -> false in
+  (* (def handle_charref(self, data) for the library's handle_charref(self, name), as where the types are the same: not a name that the other gives another
+     parameter, which a call by keyword would mix up) *)
+  let renamed (y : param) = not (List.exists (fun (p : param) -> p.pname = y.pname) b.params) in
   List.length m.params >= n
   && List.for_all (fun (p : param) -> plain p || (p.pkind = VarArgs && List.length m.params = n && p == List.nth b.params (n - 1))) b.params
   && List.for_all2 (fun (x : param) (y : param) ->
-      rest x y || plain x && plain y && (x.pkind = PosOnly || (y.pkind = Positional && x.pname = y.pname)) && (fits ~target:y.pty x.pty || (dynamic && y.pty = TAny && container x.pty)))
+      rest x y || plain x && plain y && (x.pkind = PosOnly || (y.pkind = Positional && (x.pname = y.pname || (dynamic && renamed y)))) && (fits ~target:y.pty x.pty || (dynamic && y.pty = TAny && container x.pty)))
     b.params (List.filteri (fun i _ -> i < n) m.params)
   && List.for_all (fun (p : param) -> p.pdefault <> None || (p.pkind = VarArgs && stars && not dynamic)) (List.filteri (fun i _ -> i >= n) m.params)
   && (if dynamic && b.ret = TAny && (match m.ret with TGen _ | TIter _ -> true | _ -> false) then true   (* (boxed as it is) *)
