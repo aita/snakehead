@@ -289,12 +289,12 @@ Any lambda_closure_33::operator()()
 void main()
 {
     SNK_DEF("main", 84, void);
-    SNK_ROOTS((py::stack<Shop>) shop_obj, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (list<Int>) own90,
-            (dict<str, double>) snk_u, (str) seen_1, (Item*) item_4, (dict<str, Int>) given,
-            (dict<str, Int>) item_6, (dict<str, Int>) item_7, (py::shadow::ErasedWide) held,
-            (str) seen_2);
 
-    py::stack<Shop> shop_obj;  SNK_KEEP(shop_obj);
+    py::stack<Shop> shop_obj;
+            SNK_ROOTS((py::stack<Shop>) shop_obj, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
+                    (list<Int>) own90, (dict<str, double>) snk_u, (str) seen_1, (Item*) item_4,
+                    (dict<str, Int>) given, (dict<str, Int>) item_6, (dict<str, Int>) item_7,
+                    (dict<str, Int>) words, (set<Int>) nums, (str) seen_2);
     // L85: both("words", lambda s: s.words, lambda: {"a": 1, "b": 2, "c": 3}, WORDS)
     Any tmp_1 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_30{})),
             []() -> const py::dyn::FuncInfo* {
@@ -324,7 +324,7 @@ void main()
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_DROP(tmp_1, tmp_2); SNK_CHECK(86); SNK_GC_WITH(tmp_4);
     dyn_typed_dict_changes::both("names", tmp_3, tmp_4, dyn_typed_dict_changes::NAMES);
-            SNK_DROP(tmp_3); SNK_CHECK(86);
+            SNK_DROP(tmp_3); SNK_CHECK(86); SNK_KEEP(shop_obj);
     Shop* shop = py::init_rooted(shop_obj.make());  SNK_CHECK_GC(87);
     shop->costs.set("c", 3.5);
     shop->lists.set("c", list<Int>{4});
@@ -368,11 +368,10 @@ void main()
     SNK_REQUIRE(shop->nested.item("given", item_7), 102);  SNK_KEEP(item_7);
     py::print(given, item_6, py::same_object(item_7, given));
             SNK_DROP(given, item_6, item_7); SNK_CHECK_GC(102);
-    auto held = std::pair<dict<str, Int>, set<Int>>{dict<str, Int>{{"w", 1}}, set<Int>{1, 2}};
-            SNK_KEEP(held);
-    auto& [words, nums] = held;
-    auto held_2 = std::pair<dict<str, Int>, set<Int>>{words, nums};
-    auto& [unpacked105, unpacked105_2] = held_2;
+    dict<str, Int> words = dict<str, Int>{{"w", 1}};  SNK_KEEP(words);
+    set<Int> nums = set<Int>{1, 2};  SNK_KEEP(nums);
+    dict<str, Int> unpacked105 = words;
+    set<Int> unpacked105_2 = nums;
     shop->words = py::stored<dict<str, Int>>(shop, unpacked105);
     shop->nums = py::stored<set<Int>>(shop, unpacked105_2);
     words.set("x", 2);
@@ -380,7 +379,7 @@ void main()
     // L108: print(shop.seen(), shop.words is words, shop.nums is nums)
     str seen_2 = shop->seen();  SNK_KEEP(seen_2); SNK_CHECK(108);
     py::print(seen_2, py::same_object(shop->words, words), py::same_object(shop->nums, nums));
-            SNK_DROP(seen_2); SNK_CHECK_GC(108);
+            SNK_DROP(nums, seen_2, words); SNK_CHECK_GC(108);
 }
 
 Any lambda_closure_0::operator()(Any d)

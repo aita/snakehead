@@ -387,15 +387,15 @@ Int helper(Iterator<Int>* it)
 void main()
 {
     SNK_DEF("main", 60, void);
-    SNK_ROOTS((py::stack<Counter>) counter_obj, (Int) x,
-            (generator_stop_iteration::through_a_call*) through_a_call_1, (str) print_arg3,
-            (generator_stop_iteration::explicit_*) explicit_1, (str) print_arg3_2,
-            (Generator<Int, py::NoneType, py::NoneType>*) t, (str) print_arg3_3,
-            (generator_stop_iteration::kept*) kept_1, (list<Int>) comp, (Int) elt,
-            (generator_stop_iteration::counting*) counting_1, (Iterator<Int>*) it);
 
-    py::stack<Counter> counter_obj;  SNK_KEEP(counter_obj);
-    Int x;  SNK_KEEP(x);
+    py::stack<Counter> counter_obj;
+    Int x;
+            SNK_ROOTS((py::stack<Counter>) counter_obj, x,
+                    (generator_stop_iteration::through_a_call*) through_a_call_1, (str) print_arg3,
+                    (generator_stop_iteration::explicit_*) explicit_1, (str) print_arg3_2,
+                    (Generator<Int, py::NoneType, py::NoneType>*) t, (str) print_arg3_3,
+                    (generator_stop_iteration::kept*) kept_1, (list<Int>) comp, (Int) elt,
+                    (generator_stop_iteration::counting*) counting_1, (Iterator<Int>*) it);
     SNK_TRY {
         generator_stop_iteration::through_a_call* through_a_call_1 =
                 py::make<generator_stop_iteration::through_a_call>();  SNK_KEEP(through_a_call_1);
@@ -456,7 +456,7 @@ void main()
 
         py::print(x);  SNK_CHECK(86);
     }
-            SNK_KEEP(x); SNK_DROP(kept_1); SNK_CHECK(85);
+            SNK_KEEP(x); SNK_DROP(kept_1); SNK_CHECK(85); SNK_KEEP(counter_obj);
 
     Counter* c = py::init(counter_obj.make(), 2);  SNK_GC();
     // L89: print(c.step(), c.step())

@@ -2,11 +2,12 @@ snakehead-sourcemap 1
 file threading.cppm ../../stdlib/threading.py
 56 92 class Lock:
 96 577 class Thread:
-197 658 def run() -> None:
-210 659 function(a)
-220 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
-222 658 def run() -> None:
-223 660 return run
+156 34 def get_ident() -> int:
+200 658 def run() -> None:
+213 659 function(a)
+223 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
+225 658 def run() -> None:
+226 660 return run
 file threading.impl.cpp ../../stdlib/threading.py
 48 97 def __init__(self) -> None:
 50 98 self._state: int = 0
@@ -47,38 +48,37 @@ file threading.impl.cpp ../../stdlib/threading.py
 194 640 return ident if ident != 0 else None
 199 642 def is_alive(self) -> bool:
 201 644 return self._started != 0 and not _thread_done(self)
-207 34 def get_ident() -> int:
-217 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-227 49 def _lock_release(lock: Lock) -> None: ...
-235 53 def _lock_locked(lock: Lock) -> bool: ...
-241 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-249 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-259 70 def _thread_done(thread: Thread) -> bool: ...
-265 74 def _isnan(x: float) -> bool: ...
-271 77 def _check_range(timeout: float) -> None:
-275 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-277 79 raise ValueError("Invalid value NaN (not a number)")
-280 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-283 81 raise OverflowError("timestamp out of range for platform time_t")
-289 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-293 85 _check_range(timeout)
-294 86 if not blocking and timeout != -1.0:
-296 87 raise ValueError("can't specify a timeout for a non-blocking call")
-299 88 if timeout < 0 and timeout != -1.0:
-301 89 raise ValueError("timeout value must be a non-negative number")
-307 567 def _newname(target: str) -> str:
+209 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+219 49 def _lock_release(lock: Lock) -> None: ...
+227 53 def _lock_locked(lock: Lock) -> bool: ...
+233 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+241 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+251 70 def _thread_done(thread: Thread) -> bool: ...
+257 74 def _isnan(x: float) -> bool: ...
+263 77 def _check_range(timeout: float) -> None:
+267 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+269 79 raise ValueError("Invalid value NaN (not a number)")
+272 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+275 81 raise OverflowError("timestamp out of range for platform time_t")
+281 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+285 85 _check_range(timeout)
+286 86 if not blocking and timeout != -1.0:
+288 87 raise ValueError("can't specify a timeout for a non-blocking call")
+291 88 if timeout < 0 and timeout != -1.0:
+293 89 raise ValueError("timeout value must be a non-negative number")
+299 567 def _newname(target: str) -> str:
+304 569 with _counter_lock:
+307 570 _counter += 1
+309 571 n = _counter
+l 306 310
 312 569 with _counter_lock:
-315 570 _counter += 1
-317 571 n = _counter
-l 314 318
-320 569 with _counter_lock:
-321 572 if target != "":
-323 573 return f"Thread-{n} ({target})"
-328 574 return f"Thread-{n}"
-337 30 TIMEOUT_MAX: float = 9223372036.0
-341 400 _counter_lock = Lock()
-343 401 _counter: int = 0
-348 30 TIMEOUT_MAX: float = 9223372036.0
+313 572 if target != "":
+315 573 return f"Thread-{n} ({target})"
+320 574 return f"Thread-{n}"
+329 30 TIMEOUT_MAX: float = 9223372036.0
+333 400 _counter_lock = Lock()
+335 401 _counter: int = 0
+340 30 TIMEOUT_MAX: float = 9223372036.0
 file gc.cppm ../../stdlib/gc.py
 file gc.impl.cpp ../../stdlib/gc.py
 32 19 def _collect() -> None: ...
@@ -88,41 +88,41 @@ file gc.impl.cpp ../../stdlib/gc.py
 53 61 _collect()
 file threads_protocol_store.cppm threads_protocol_store.py
 0 52 main()
-74 13 class Bag:
-87 19 class Rope:
+73 13 class Bag:
+86 19 class Rope:
 file threads_protocol_store.impl.cpp threads_protocol_store.py
 0 52 main()
-34 14 def __init__(self, n: int) -> None:
-39 15 self.unit = f"bag {n}"
-41 16 self.parts = [n]
-f 35 42 14 __init__
-45 20 def __init__(self, n: int) -> None:
-49 21 self.pad = n
-50 22 self.parts = [n, n]
-52 23 self.unit = f"rope {n}"
-f 46 54 20 __init__
-57 30 def rename(xs: list[Named], turn: int) -> None:
-61 31 for i, x in enumerate(xs):
-69 32 x.unit = f"{x.unit} turn {turn}"
-71 33 x.parts = [turn, i]
-f 58 73 30 rename
-76 36 def work(turn: int) -> None:
-81 37 named: list[Named] = [*bags, *ropes]
-104 38 rename(named, turn)
-f 77 105 36 work
-108 41 def main() -> None:
-114 42 for turn in range(3):
-118 43 t = Thread(target=work, args=(turn,))
-123 44 t.start()
-124 45 t.join()
-125 46 gc.collect()
-126 47 junk = [[f"junk {i} {j}" for j in range(3)] for i in range(500)]
-141 48 print(len(junk), [b.unit for b in bags], [r.parts for r in ropes])
-f 109 165 41 main
-168 2 """A thread assigns a field of a shared object through a Protocol: what it stored outlives the thread."""
-174 26 bags = [Bag(i) for i in range(5)]
-189 27 ropes = [Rope(i) for i in range(5)]
-f 169 199 1 <module>
-203 2 """A thread assigns a field of a shared object through a Protocol: what it stored outlives the thread."""
-219 41 def main() -> None:
-224 52 main()
+33 14 def __init__(self, n: int) -> None:
+38 15 self.unit = f"bag {n}"
+40 16 self.parts = [n]
+f 34 41 14 __init__
+44 20 def __init__(self, n: int) -> None:
+48 21 self.pad = n
+49 22 self.parts = [n, n]
+51 23 self.unit = f"rope {n}"
+f 45 53 20 __init__
+56 30 def rename(xs: list[Named], turn: int) -> None:
+60 31 for i, x in enumerate(xs):
+68 32 x.unit = f"{x.unit} turn {turn}"
+70 33 x.parts = [turn, i]
+f 57 72 30 rename
+75 36 def work(turn: int) -> None:
+80 37 named: list[Named] = [*bags, *ropes]
+103 38 rename(named, turn)
+f 76 104 36 work
+107 41 def main() -> None:
+113 42 for turn in range(3):
+117 43 t = Thread(target=work, args=(turn,))
+122 44 t.start()
+123 45 t.join()
+124 46 gc.collect()
+125 47 junk = [[f"junk {i} {j}" for j in range(3)] for i in range(500)]
+140 48 print(len(junk), [b.unit for b in bags], [r.parts for r in ropes])
+f 108 164 41 main
+167 2 """A thread assigns a field of a shared object through a Protocol: what it stored outlives the thread."""
+173 26 bags = [Bag(i) for i in range(5)]
+188 27 ropes = [Rope(i) for i in range(5)]
+f 168 198 1 <module>
+202 2 """A thread assigns a field of a shared object through a Protocol: what it stored outlives the thread."""
+218 41 def main() -> None:
+223 52 main()

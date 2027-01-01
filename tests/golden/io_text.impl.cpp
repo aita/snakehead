@@ -1153,18 +1153,19 @@ void positions()
 void memory()
 {
     SNK_DEF("memory", 202, void);
-    SNK_ROOTS((py::stack<::snk::io::StringIO>) stringio_obj,
-            (py::stack<::snk::io::TextIOWrapper>) textiowrapper_obj, (::snk::io::StringIO*) s,
-            (str) read_1, (Int) tell_1, (str) snk_u, (list<str>) readlines_1, (Int) seek_1,
-            (Int) write_1, (str) snk_u_1, (Int) tell_2, (Int) seek_2, (Int) truncate_1,
-            (Int) tell_3, (str) snk_u_2, (Int) write_3, (str) snk_u_3, (::snk::io::StringIO*) t,
-            (str) snk_u_4, (Int) seek_3, (str) snk_u_5, (list<str>) comp, (str) x,
-            (Iterator<str>*) generator_1, (py::shadow::ErasedWide) held, (Optional<str>) newline,
-            (str) snk_u_7, (str) snk_u_8, (list<str>) readlines_2, (Int) write_4,
-            (::snk::io::BytesIO*) b, (Int) print_arg1, (bytes) print_arg2);
 
-    py::stack<::snk::io::StringIO> stringio_obj;  SNK_KEEP(stringio_obj);
-    py::stack<::snk::io::TextIOWrapper> textiowrapper_obj;  SNK_KEEP(textiowrapper_obj);
+    py::stack<::snk::io::StringIO> stringio_obj;
+    py::stack<::snk::io::TextIOWrapper> textiowrapper_obj;
+            SNK_ROOTS((py::stack<::snk::io::StringIO>) stringio_obj,
+                    (py::stack<::snk::io::TextIOWrapper>) textiowrapper_obj,
+                    (::snk::io::StringIO*) s, (str) read_1, (Int) tell_1, (str) snk_u,
+                    (list<str>) readlines_1, (Int) seek_1, (Int) write_1, (str) snk_u_1,
+                    (Int) tell_2, (Int) seek_2, (Int) truncate_1, (Int) tell_3, (str) snk_u_2,
+                    (Int) write_3, (str) snk_u_3, (::snk::io::StringIO*) t, (str) snk_u_4,
+                    (Int) seek_3, (str) snk_u_5, (list<str>) comp, (str) x,
+                    (Iterator<str>*) generator_1, (py::shadow::ErasedWide) held,
+                    (Optional<str>) newline, (str) snk_u_7, (str) snk_u_8, (list<str>) readlines_2,
+                    (Int) write_4, (::snk::io::BytesIO*) b, (Int) print_arg1, (bytes) print_arg2);
     ::snk::io::StringIO* s = py::init_rooted(py::make<::snk::io::StringIO>(),
             Optional<str>{py::some, "line 1\nline 2\nrest"}, Optional<str>{py::some, "\n"});
             SNK_KEEP(s); SNK_CHECK(203);
@@ -1234,7 +1235,8 @@ void memory()
         auto&& held = list<Optional<str>>{Optional<str>{py::nothing}, Optional<str>{py::some, ""},
                 Optional<str>{py::some, "\n"}, Optional<str>{py::some, "\r"},
                 Optional<str>{py::some, "\r\n"}};  SNK_KEEP(held);
-        for (Optional<str> newline : held) {  SNK_KEEP(newline); SNK_GC_POLL(210);
+        for (Optional<str> newline : held) {
+                    SNK_KEEP(newline); SNK_GC_POLL(210); SNK_KEEP(stringio_obj);
             ::snk::io::StringIO* u = py::init_rooted(stringio_obj.make(),
                     Optional<str>{py::some, "a\r\nb\rc\nd"}, newline);  SNK_CHECK(211);
             // L212: print(repr(newline), repr(u.getvalue()), u.readlines(), u.write("\n"),
@@ -1274,7 +1276,7 @@ void memory()
         io_text::fails("closed", e);  SNK_CHECK(230);
     } SNK_END_TRY
     ::snk::io::BytesIO* b = py::init_rooted(py::make<::snk::io::BytesIO>(),
-            py::bytes_literal<"">());  SNK_KEEP(b);
+            py::bytes_literal<"">());  SNK_KEEP(b, textiowrapper_obj);
     ::snk::io::TextIOWrapper* w = py::init_rooted(textiowrapper_obj.make(), b,
             Optional<str>{py::some, "latin-1"}, Optional<str>{py::nothing},
             Optional<str>{py::some, "\r\n"}, false, true);  SNK_CHECK_GC(232);

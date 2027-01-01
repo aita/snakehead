@@ -36,6 +36,7 @@ Any e(fn<Any()> g);
 
 // L9: lambda:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -43,6 +44,7 @@ struct lambda_closure_0 {
 
 // L9: lambda:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -50,6 +52,7 @@ struct lambda_closure_1 {
 
 // L9: lambda:
 struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;

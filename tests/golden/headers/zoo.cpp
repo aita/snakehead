@@ -165,17 +165,18 @@ Int take_all(list<::snk::inventory::Stock*> stocks, Int n)
 void main()
 {
     SNK_DEF("main", 46, void);
-    SNK_ROOTS((py::stack<::snk::inventory::Stock>) stock_obj, (::snk::geometry::vec::Vec) a,
-            (::snk::geometry::vec::Vec) b, (list<::snk::geometry::shapes::Shape*>) shapes,
-            (::snk::geometry::shapes::Shape*) s, (list<::snk::inventory::Stock*>) stocks,
-            (list<Int>) comp, (Int) c_2, (::snk::inventory::counts*) counts_1, (list<Int>) left,
-            (str) Kind_label_1, (Int) c, (::snk::inventory::guarded*) guarded_1, (list<Int>) comp_2,
-            (Int) c_3, (::snk::inventory::guarded*) guarded_2, (list<Int>) seen,
-            (zoo::guarded*) guarded_3);
 
-    py::stack<::snk::inventory::Stock> stock_obj;  SNK_KEEP(stock_obj);
-    ::snk::geometry::vec::Vec a{1.0, 2.0};  SNK_KEEP(a);
-    ::snk::geometry::vec::Vec b = ::snk::geometry::unit_x().operator+(a.scaled(2.0));  SNK_KEEP(b);
+    py::stack<::snk::inventory::Stock> stock_obj;
+    ::snk::geometry::vec::Vec a{1.0, 2.0};
+    ::snk::geometry::vec::Vec b = ::snk::geometry::unit_x().operator+(a.scaled(2.0));
+            SNK_ROOTS((py::stack<::snk::inventory::Stock>) stock_obj, a, b,
+                    (list<::snk::geometry::shapes::Shape*>) shapes,
+                    (::snk::geometry::shapes::Shape*) s, (list<::snk::inventory::Stock*>) stocks,
+                    (list<Int>) comp, (Int) c_2, (::snk::inventory::counts*) counts_1,
+                    (list<Int>) left, (str) Kind_label_1, (Int) c,
+                    (::snk::inventory::guarded*) guarded_1, (list<Int>) comp_2, (Int) c_3,
+                    (::snk::inventory::guarded*) guarded_2, (list<Int>) seen,
+                    (zoo::guarded*) guarded_3);
     py::print(b.x, b.y, ::snk::geometry::vec::dot(a, b),
             ::snk::geometry::vec::is_zero(::snk::geometry::vec::Vec{0.0, 0.0}),
             ::snk::geometry::vec::DIMENSIONS);  SNK_GC();
@@ -273,7 +274,7 @@ void main()
                 SNK_KEEP(c); SNK_CHECK(65);
     } SNK_FINALLY {
         py::close_generator(guarded_3);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(guarded_3); SNK_PASS();
+    } SNK_END_GUARD  SNK_DROP(guarded_3); SNK_PASS(); SNK_KEEP(stock_obj);
     py::init(stock_obj.make(), ::snk::inventory::Kind::TOY, 0)->take(1);  SNK_CHECK_GC(68);
 }
 

@@ -121,9 +121,8 @@ void show(dict<str, std::variant<Value*, Int>> kept, str k)
 
     static constinit const py::dyn::Site site_as_object_1{"as_object"};
     static constinit const py::dyn::Site site_other_1{"other"};
-            SNK_ROOTS(kept, k, (std::variant<Value*, Int, std::monostate>) o, (Record*) tmp_2,
-                    (Record*) tmp_4);
-    std::variant<Value*, Int, std::monostate> o = kept.get_or_none(k);  SNK_KEEP(o); SNK_GC();
+    std::variant<Value*, Int, std::monostate> o = kept.get_or_none(k);
+            SNK_ROOTS(kept, k, o, (Record*) tmp_2, (Record*) tmp_4);
     SNK_TRY {
         // L38: print(o.as_object().names())
         Any tmp_1 = py::dyn::callmethod(site_as_object_1,

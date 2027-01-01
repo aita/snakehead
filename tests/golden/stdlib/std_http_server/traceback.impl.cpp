@@ -413,17 +413,6 @@ void print_exception(BaseException* exc, Optional<Int> limit, bool chain)
     }
 }
 
-// L324: def print_exc(limit: int | None = None, *, chain: bool = True) -> None:
-// Shorthand for 'print_exception(sys.exception(), limit=limit, file=file, chain=chain)'.
-//
-// Snakehead: written to sys.stderr (no file).
-SNK_SMALL void print_exc(Optional<Int> limit, bool chain)
-{
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), limit);
-
-    traceback::print_exception(py::handling(), limit, chain);  SNK_CHECK(329);
-}
-
 // ../../stdlib/traceback.py's top, which the initialisation runs.
 void snk_h_top()
 {

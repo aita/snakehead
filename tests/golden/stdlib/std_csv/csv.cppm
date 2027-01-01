@@ -353,8 +353,7 @@ template <> inline Int DictWriter::writerow<str>(dict<str, str> rowdict)
 {
     SNK_LIB_FRAME(Int);
     SNK_ROOTS_IN(py::ctx(), this, rowdict, (list<str>) comp, (str) k, (list<str>) wrong,
-            (Int) attribute_value_3, (Int) how, (list<str>) fields, (list<bool>) quoted,
-            (list<bool>) nulls, (str) name, (str) text, (SupportsWrite*) self_1);
+            (Int) attribute_value_3, (SupportsWrite*) self_1);
 
     if (this->extrasaction == "raise") {
         list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
@@ -383,13 +382,13 @@ template <> inline Int DictWriter::writerow<str>(dict<str, str> rowdict)
     } else {
         attribute_value_3 = attribute_of_3->snk_h_get0_quoting();  SNK_KEEP(attribute_value_3);
     }
-    Int how = attribute_value_3;  SNK_KEEP(how);
-    list<str> fields = list<str>::to_fill();  SNK_KEEP(fields);
-    list<bool> quoted = list<bool>::to_fill();  SNK_KEEP(quoted);
-    list<bool> nulls = list<bool>::with_room(py::room_of(this->fieldnames));  SNK_KEEP(nulls);
-    for (str name : this->fieldnames) {  SNK_KEEP(name);
+    Int how = attribute_value_3;
+    list<str> fields = list<str>::to_fill();
+    list<bool> quoted = list<bool>::to_fill();
+    list<bool> nulls = list<bool>::with_room(py::room_of(this->fieldnames));
+    for (str name : this->fieldnames) {
         bool is_str = true;
-        str text = this->restval;  SNK_KEEP(text);
+        str text = this->restval;
         if (rowdict.contains(name)) {
             // L356: value = rowdict[name]
             str item_1{};
@@ -406,15 +405,14 @@ template <> inline Int DictWriter::writerow<str>(dict<str, str> rowdict)
         } else {
             wrap = false;
         }
-        fields.append(text);  SNK_DROP(text);
+        fields.append(text);
         quoted.append(wrap);
         nulls.append(false);
     }
             SNK_DROP(rowdict);
     // L368: return self._file.write(join_row(fields, quoted, nulls, self._dialect))
     SupportsWrite* self_1 = this->_file;  SNK_KEEP(self_1);
-    str join_row_1 = csv::_core::join_row(fields, quoted, nulls, this->_dialect);
-            SNK_DROP(fields, nulls, quoted); SNK_CHECK(368);
+    str join_row_1 = csv::_core::join_row(fields, quoted, nulls, this->_dialect);  SNK_CHECK(368);
     return self_1->write(join_row_1);
 }
 // L343: def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
@@ -423,7 +421,7 @@ template <> inline Int DictWriter::writerow<Int>(dict<str, Int> rowdict)
     SNK_LIB_FRAME(Int);
     SNK_ROOTS_IN(py::ctx(), this, rowdict, (list<str>) comp, (str) k, (list<str>) wrong,
             (Int) attribute_value_3, (Int) how, (list<str>) fields, (list<bool>) quoted,
-            (list<bool>) nulls, (str) name, (str) text, (Int) value, (SupportsWrite*) self_1);
+            (list<bool>) nulls, (Int) value, (SupportsWrite*) self_1);
 
     if (this->extrasaction == "raise") {
         list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
@@ -456,9 +454,9 @@ template <> inline Int DictWriter::writerow<Int>(dict<str, Int> rowdict)
     list<str> fields = list<str>::to_fill();  SNK_KEEP(fields);
     list<bool> quoted = list<bool>::to_fill();  SNK_KEEP(quoted);
     list<bool> nulls = list<bool>::with_room(py::room_of(this->fieldnames));  SNK_KEEP(nulls);
-    for (str name : this->fieldnames) {  SNK_KEEP(name);
+    for (str name : this->fieldnames) {
         bool is_str = true;
-        str text = this->restval;  SNK_KEEP(text);
+        str text = this->restval;
         if (rowdict.contains(name)) {
             // L356: value = rowdict[name]
             Int item_1{};
@@ -475,7 +473,7 @@ template <> inline Int DictWriter::writerow<Int>(dict<str, Int> rowdict)
         } else {
             wrap = false;
         }
-        fields.append(text);  SNK_DROP(text);
+        fields.append(text);
         quoted.append(wrap);
         nulls.append(false);
     }
@@ -492,7 +490,7 @@ template <> inline Int DictWriter::writerow<double>(dict<str, double> rowdict)
     SNK_LIB_FRAME(Int);
     SNK_ROOTS_IN(py::ctx(), this, rowdict, (list<str>) comp, (str) k, (list<str>) wrong,
             (Int) attribute_value_3, (Int) how, (list<str>) fields, (list<bool>) quoted,
-            (list<bool>) nulls, (str) name, (str) text, (SupportsWrite*) self_1);
+            (list<bool>) nulls, (SupportsWrite*) self_1);
 
     if (this->extrasaction == "raise") {
         list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
@@ -525,9 +523,9 @@ template <> inline Int DictWriter::writerow<double>(dict<str, double> rowdict)
     list<str> fields = list<str>::to_fill();  SNK_KEEP(fields);
     list<bool> quoted = list<bool>::to_fill();  SNK_KEEP(quoted);
     list<bool> nulls = list<bool>::with_room(py::room_of(this->fieldnames));  SNK_KEEP(nulls);
-    for (str name : this->fieldnames) {  SNK_KEEP(name);
+    for (str name : this->fieldnames) {
         bool is_str = true;
-        str text = this->restval;  SNK_KEEP(text);
+        str text = this->restval;
         if (rowdict.contains(name)) {
             // L356: value = rowdict[name]
             double item_1{};
@@ -544,7 +542,7 @@ template <> inline Int DictWriter::writerow<double>(dict<str, double> rowdict)
         } else {
             wrap = false;
         }
-        fields.append(text);  SNK_DROP(text);
+        fields.append(text);
         quoted.append(wrap);
         nulls.append(false);
     }
@@ -561,7 +559,7 @@ template <> inline Int DictWriter::writerow<bool>(dict<str, bool> rowdict)
     SNK_LIB_FRAME(Int);
     SNK_ROOTS_IN(py::ctx(), this, rowdict, (list<str>) comp, (str) k, (list<str>) wrong,
             (Int) attribute_value_3, (Int) how, (list<str>) fields, (list<bool>) quoted,
-            (list<bool>) nulls, (str) name, (str) text, (SupportsWrite*) self_1);
+            (list<bool>) nulls, (SupportsWrite*) self_1);
 
     if (this->extrasaction == "raise") {
         list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
@@ -594,9 +592,9 @@ template <> inline Int DictWriter::writerow<bool>(dict<str, bool> rowdict)
     list<str> fields = list<str>::to_fill();  SNK_KEEP(fields);
     list<bool> quoted = list<bool>::to_fill();  SNK_KEEP(quoted);
     list<bool> nulls = list<bool>::with_room(py::room_of(this->fieldnames));  SNK_KEEP(nulls);
-    for (str name : this->fieldnames) {  SNK_KEEP(name);
+    for (str name : this->fieldnames) {
         bool is_str = true;
-        str text = this->restval;  SNK_KEEP(text);
+        str text = this->restval;
         if (rowdict.contains(name)) {
             // L356: value = rowdict[name]
             bool item_1{};
@@ -613,7 +611,7 @@ template <> inline Int DictWriter::writerow<bool>(dict<str, bool> rowdict)
         } else {
             wrap = false;
         }
-        fields.append(text);  SNK_DROP(text);
+        fields.append(text);
         quoted.append(wrap);
         nulls.append(false);
     }

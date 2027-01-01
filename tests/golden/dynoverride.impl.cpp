@@ -774,6 +774,28 @@ void snk_h_top()
     static constinit const py::dyn::Site site_count_5{"count"};
     static constinit const py::dyn::Site site_count_6{"count"};
     static constinit const py::dyn::Site site_count_7{"count"};
+    py::stack<::snk::bases::Base> base_obj;
+    py::stack<::snk::bases::Item> item_obj;
+    py::stack<C> c_obj;
+    static constinit const py::dyn::Site site_off_1{"off"};
+    static constinit const py::dyn::Site site_off_2{"off"};
+    py::stack<V> v_obj;
+    py::stack<V> v_obj_1;
+    py::stack<V> v_obj_2;
+    py::stack<V> v_obj_3;
+    static constinit const py::dyn::Site site_off_3{"off"};
+    static constinit const py::dyn::Site site_off_4{"off"};
+    static constinit const py::dyn::Site site_pair_1{"pair"};
+    static constinit const py::dyn::Site site_names_1{"names"};
+    static constinit const py::dyn::Site site_off_5{"off"};
+    dynoverride::a = py::stored_global<Any>(py::dyn::unbound());
+    dynoverride::b = py::stored_global<Any>(py::dyn::unbound());
+    dynoverride::o = py::stored_global<Any>(py::dyn::unbound());
+    dynoverride::snk_h_set_o = false;
+    dynoverride::f = py::stored_global<Any>(py::dyn::unbound());
+    dynoverride::u = py::stored_global<Any>(py::dyn::unbound());
+    dynoverride::x = py::stored_global<Any>(py::dyn::unbound());
+    dynoverride::snk_h_set_x = false;
             SNK_ROOTS((py::stack<::snk::bases::Base>) base_obj,
                     (py::stack<::snk::bases::Item>) item_obj, (py::stack<C>) c_obj,
                     (py::stack<V>) v_obj, (py::stack<V>) v_obj_1, (py::stack<V>) v_obj_2,
@@ -788,28 +810,6 @@ void snk_h_top()
                     (::snk::bases::U*) tmp_9, (Any) tmp_10, (Any) held113_3, (Any) held113_4,
                     (Any) tmp_11, (Any) held113_5, (Any) tmp_14, (Any) x_1, (Any) held123,
                     (Any) held123_2, (Any) held123_3);
-    py::stack<::snk::bases::Base> base_obj;  SNK_KEEP(base_obj);
-    py::stack<::snk::bases::Item> item_obj;  SNK_KEEP(item_obj);
-    py::stack<C> c_obj;  SNK_KEEP(c_obj);
-    static constinit const py::dyn::Site site_off_1{"off"};
-    static constinit const py::dyn::Site site_off_2{"off"};
-    py::stack<V> v_obj;  SNK_KEEP(v_obj);
-    py::stack<V> v_obj_1;  SNK_KEEP(v_obj_1);
-    py::stack<V> v_obj_2;  SNK_KEEP(v_obj_2);
-    py::stack<V> v_obj_3;  SNK_KEEP(v_obj_3);
-    static constinit const py::dyn::Site site_off_3{"off"};
-    static constinit const py::dyn::Site site_off_4{"off"};
-    static constinit const py::dyn::Site site_pair_1{"pair"};
-    static constinit const py::dyn::Site site_names_1{"names"};
-    static constinit const py::dyn::Site site_off_5{"off"};
-    dynoverride::a = py::stored_global<Any>(py::dyn::unbound());
-    dynoverride::b = py::stored_global<Any>(py::dyn::unbound());
-    dynoverride::o = py::stored_global<Any>(py::dyn::unbound());
-    dynoverride::snk_h_set_o = false;
-    dynoverride::f = py::stored_global<Any>(py::dyn::unbound());
-    dynoverride::u = py::stored_global<Any>(py::dyn::unbound());
-    dynoverride::x = py::stored_global<Any>(py::dyn::unbound());
-    dynoverride::snk_h_set_x = false;
 
     ::snk::bases::run(py::make<A>());  SNK_CHECK(47);
     dynoverride::a = py::stored_global<Any>(py::box(py::make<A>()));  SNK_GC();
@@ -892,14 +892,14 @@ void snk_h_top()
     // L65: print(f(2, more=1))
     Any tmp_6 = py::dyn::run(py::dyn::Op(37), "/more",
             {dynoverride::f, py::box(Int(2)), py::box(Int(1))});  SNK_KEEP(tmp_6); SNK_CHECK_GC(65);
-    py::print(tmp_6);  SNK_CHECK_GC(65);
+    py::print(tmp_6);  SNK_CHECK_GC(65); SNK_KEEP(base_obj);
     // L66: print(bases.Base().count(2))
     Int count_1 = base_obj.make()->count(2, 1);  SNK_KEEP(count_1); SNK_CHECK_GC(66);
-    py::print(count_1);  SNK_CHECK_GC(66);
+    py::print(count_1);  SNK_CHECK_GC(66); SNK_KEEP(item_obj);
     // L67: print(C().ident(bases.Item(1)) is None, C().name(3))
     Any own_5_ident_C_1 = py::make<C>()->snk_h_own_5_ident_C(py::box(py::init(item_obj.make(), 1)));
             SNK_KEEP(own_5_ident_C_1); SNK_CHECK_GC(67);
-    bool held67 = own_5_ident_C_1.is_none();  SNK_GC();
+    bool held67 = own_5_ident_C_1.is_none();  SNK_GC(); SNK_KEEP(c_obj);
     Any held67_2 = c_obj.make()->snk_h_own_4_name_C(py::box(Int(3)));
             SNK_KEEP(held67_2); SNK_CHECK_GC(67);
     py::print_in_turn(held67, held67_2);  SNK_CHECK_GC(67);
@@ -923,7 +923,7 @@ void snk_h_top()
     // L108: bases.show(u)
     ::snk::bases::T* tmp_8 = py::dyn::to_object<::snk::bases::T>(dynoverride::u, false);
             SNK_CHECK(108); SNK_GC_WITH(tmp_8);
-    ::snk::bases::show(tmp_8);  SNK_CHECK(108);
+    ::snk::bases::show(tmp_8);  SNK_CHECK(108); SNK_KEEP(v_obj);
     ::snk::bases::show(py::init(v_obj.make(), py::box(Int(4))));  SNK_CHECK_GC(109);
     ::snk::bases::same(py::init(py::make<V>(), py::box(Int(1))),
             py::init(py::make<V>(), py::box(Int(2))));  SNK_CHECK_GC(110);
@@ -940,15 +940,16 @@ void snk_h_top()
     bool held113 = eq_1;
     Any tmp_10 = py::box(py::init(py::make<V>(), py::box(Int(1))));
             SNK_KEEP(tmp_10); SNK_CHECK_GC(113);
-    bool held113_2 = py::dyn::eq(tmp_10, py::box(Int(3)));  SNK_DROP(tmp_10); SNK_CHECK_GC(113);
+    bool held113_2 = py::dyn::eq(tmp_10, py::box(Int(3)));
+            SNK_DROP(tmp_10); SNK_CHECK_GC(113); SNK_KEEP(v_obj_1);
     Any held113_3 = py::init(v_obj_1.make(), py::box(Int(5)))->snk_h_own_3_off_V(py::box(Int(1)),
-            py::box(Int(2)));  SNK_KEEP(held113_3); SNK_GC();
+            py::box(Int(2)));  SNK_KEEP(held113_3); SNK_GC(); SNK_KEEP(v_obj_2);
     Any held113_4 = py::init(v_obj_2.make(), py::box(Int(5)))->snk_h_own_3_off_V(py::box(Int(3)),
             py::box(Int(1)));  SNK_KEEP(held113_4); SNK_GC();
     Any tmp_11 = py::box(py::init(py::make<V>(), py::box(Int(1))));
             SNK_KEEP(tmp_11); SNK_CHECK_GC(113);
     Any held113_5 = py::dyn::add(tmp_11, py::box(Int(5)));
-            SNK_KEEP(held113_5); SNK_DROP(tmp_11); SNK_CHECK_GC(113);
+            SNK_KEEP(held113_5); SNK_DROP(tmp_11); SNK_CHECK_GC(113); SNK_KEEP(v_obj_3);
     V* self_1 = py::init(v_obj_3.make(), py::box(Int(1)));  SNK_GC();
     Any tmp_12 = py::box(py::init(py::make<V>(), py::box(Int(2))));
             SNK_CHECK(113); SNK_GC_WITH(tmp_12);

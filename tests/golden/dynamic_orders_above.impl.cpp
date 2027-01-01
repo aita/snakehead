@@ -363,9 +363,9 @@ bool P::snk_u_ZuZult_Zu(Any other)
 // dynamic_orders_above.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::stack<B>) b_obj);
+    SNK_DEF("<module>", 1, void);
 
-    py::stack<B> b_obj;  SNK_KEEP(b_obj);
+    py::stack<B> b_obj;
     dynamic_orders_above::snk_u_Zudyncls_AZd_ZuZuslots_Zu =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_orders_above::snk_u_Zudyncls_AZd_ZuZuslots_Zu =
@@ -373,13 +373,14 @@ void snk_h_top()
     // L15: print(A(1) < A(2), A(2) >= A(2), A(1) > A(2), B(1) < B(2), B(3) >= B(2), B(1) > B(2))
     Any tmp_1 = py::box(py::init(py::make<A>(), 1));  SNK_CHECK(15); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::box(py::init(py::make<A>(), 2));  SNK_CHECK(15); SNK_GC_WITH(tmp_1, tmp_2);
+            SNK_ROOTS((py::stack<B>) b_obj);
     bool tmp_3 = py::dyn::lt(tmp_1, tmp_2);  SNK_CHECK(15);
     Any tmp_4 = py::box(py::init(py::make<A>(), 2));  SNK_CHECK(15); SNK_GC_WITH(tmp_4);
     Any tmp_5 = py::box(py::init(py::make<A>(), 2));  SNK_CHECK(15); SNK_GC_WITH(tmp_4, tmp_5);
     bool tmp_6 = py::dyn::ge(tmp_4, tmp_5);  SNK_CHECK(15);
     Any tmp_7 = py::box(py::init(py::make<A>(), 1));  SNK_CHECK(15); SNK_GC_WITH(tmp_7);
     Any tmp_8 = py::box(py::init(py::make<A>(), 2));  SNK_CHECK(15); SNK_GC_WITH(tmp_7, tmp_8);
-    bool tmp_9 = py::dyn::gt(tmp_7, tmp_8);  SNK_CHECK(15);
+    bool tmp_9 = py::dyn::gt(tmp_7, tmp_8);  SNK_CHECK(15); SNK_KEEP(b_obj);
     B* part_ordered = py::init(b_obj.make(), 1);  SNK_GC();
     B* part_ordered_with = py::init(py::make<B>(), 2);
     Any tmp_10 = py::box(part_ordered_with);  SNK_CHECK(15); SNK_GC_WITH(tmp_10);

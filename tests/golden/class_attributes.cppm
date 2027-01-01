@@ -9,7 +9,6 @@
 // through the class, its subclasses and objects.
 module;
 
-#include <utility>
 #include "snakehead/check.hpp"
 
 export module class_attributes;

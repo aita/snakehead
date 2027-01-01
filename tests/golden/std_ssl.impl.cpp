@@ -1178,7 +1178,6 @@ void main()
 {
     SNK_DEF("main", 236, void);
 
-    py::Cell<Any>* kept = py::make<py::Cell<Any>>();
     static constinit const py::dyn::Site site_set_alpn_protocols_1{"set_alpn_protocols"};
     static constinit const py::dyn::Site site_set_alpn_protocols_2{"set_alpn_protocols"};
     static constinit const py::dyn::Site site_maximum_version_1{"maximum_version"};
@@ -1200,8 +1199,9 @@ void main()
     static constinit const py::dyn::Site site_close_1{"close"};
     Any s = py::dyn::unbound();
     Any c = py::dyn::unbound();
+    py::Cell<Any>* kept = py::make<py::Cell<Any>>();
     py::store(kept->value, py::stored<Any>(kept, py::dyn::unbound()));
-            SNK_ROOTS_GROUPS((kept, s, c, (Any) contexts_of_1, (std::pair<Any, Any>) values_1,
+            SNK_ROOTS_GROUPS((s, c, kept, (Any) contexts_of_1, (std::pair<Any, Any>) values_1,
                     (Any) tmp_1, (Any) tmp_2, (Any) name, (Any) tmp_3, (Any) tmp_4, (Any) name_1,
                     (Any) inside, (Any) tmp_5, (Any) contexts_of_2, (std::pair<Any, Any>) values_2,
                     (Int) tmp_6, (::snk::ssl::SSLContext*) create_default_context_1, (Any) c_1,
@@ -1562,7 +1562,8 @@ void main()
 // std_ssl.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((str) file_1, (str) file_2, (str) file_3);
+    SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((str) ca_value, (str) server_value, (str) locked_value);
 
     ::snk::threading::snk_h_init();
     ::snk::socket::snk_h_init();  SNK_CHECK(4);
@@ -1592,24 +1593,22 @@ void snk_h_top()
             std::in_place_index<2>});  SNK_CHECK(93);
     py::store_global(std_ssl::folder, py::stored_global<str>(mkdtemp_1));  SNK_CHECK(93);
 
-    // L103: ca, server, locked, client = file("ca.pem", CA), file("server.pem", SERVER),
-    //         file("locked.pem", LOCKED), file("client.pem", CLIENT)
-    str file_1 = std_ssl::file("ca.pem", py::load_global(std_ssl::CA));
-            SNK_KEEP(file_1); SNK_CHECK(103);
-    str file_2 = std_ssl::file("server.pem", py::load_global(std_ssl::SERVER));
-            SNK_KEEP(file_2); SNK_CHECK(103);
-    str file_3 = std_ssl::file("locked.pem", py::load_global(std_ssl::LOCKED));
-            SNK_KEEP(file_3); SNK_CHECK(103);
-    str file_4 = std_ssl::file("client.pem", py::load_global(std_ssl::CLIENT));  SNK_CHECK(103);
-    auto held = std::tuple<str, str, str, str>{file_1, file_2, file_3, file_4};
-            SNK_DROP(file_1, file_2, file_3);
-    auto& [ca_value, server_value, locked_value, client_value] = held;
+    str ca_value = std_ssl::file("ca.pem", py::load_global(std_ssl::CA));
+            SNK_KEEP(ca_value); SNK_CHECK(103);
+    str server_value = std_ssl::file("server.pem", py::load_global(std_ssl::SERVER));
+            SNK_KEEP(server_value); SNK_CHECK(103);
+    str locked_value = std_ssl::file("locked.pem", py::load_global(std_ssl::LOCKED));
+            SNK_KEEP(locked_value); SNK_CHECK(103);
+    str client_value = std_ssl::file("client.pem", py::load_global(std_ssl::CLIENT));
+            SNK_CHECK(103);
 
-    py::store_global(std_ssl::ca, py::stored_global<str>(ca_value));
+    py::store_global(std_ssl::ca, py::stored_global<str>(ca_value));  SNK_DROP(ca_value);
 
     py::store_global(std_ssl::server, py::stored_global<str>(server_value));
+            SNK_DROP(server_value);
 
     py::store_global(std_ssl::locked, py::stored_global<str>(locked_value));
+            SNK_DROP(locked_value);
 
     py::store_global(std_ssl::client, py::stored_global<str>(client_value));
 

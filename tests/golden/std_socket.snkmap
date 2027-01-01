@@ -3,6 +3,10 @@ file _enum.cppm ../../stdlib/_enum.py
 39 12 class Enum:
 79 83 class IntEnum(Enum):
 263 265 class StrEnum(Enum):
+475 74 def plain(v):
+481 76 return v._value_ if isinstance(v, (IntEnum, StrEnum)) else v
+492 79 def number(v) -> bool:
+494 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
 file _enum.impl.cpp ../../stdlib/_enum.py
 g 31
 37 87 def __str__(self):
@@ -300,291 +304,287 @@ g 31
 2625 66 return max(values) + 1 if values else start
 2640 69 def own(x):
 2646 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
-2694 74 def plain(v):
-2700 76 return v._value_ if isinstance(v, (IntEnum, StrEnum)) else v
-2711 79 def number(v) -> bool:
-2713 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 2791
-2792 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 2794
-2795 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 2797
-2798 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 2800
-2801 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 2803
-2804 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 2806
-2807 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 2809
-2810 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 2812
-2813 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 2870
-2871 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 2873
-2874 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 2767
+2768 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2770
+2771 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2773
+2774 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2776
+2777 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2779
+2780 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2782
+2783 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2785
+2786 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2788
+2789 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2846
+2847 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2849
+2850 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2853
+2854 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2856
+2857 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2859
+2860 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2862
+2863 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2865
+2866 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2868
+2869 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2871
+2872 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2874
+2875 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2877
-2878 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+2878 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2880
-2881 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+2881 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2883
-2884 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+2884 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2886
-2887 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+2887 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2889
-2890 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 2892
-2893 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 2895
-2896 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 2898
-2899 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 2901
-2902 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 2904
-2905 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 2907
-2908 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 2910
-2911 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 2913
-2914 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+2890 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2894
+2895 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2897
+2898 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2900
+2901 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2903
+2904 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2906
+2907 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2909
+2910 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2912
+2913 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2915
+2916 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2918
-2919 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+2919 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2921
-2922 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+2922 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2924
-2925 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+2925 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2927
-2928 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+2928 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2930
-2931 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+2931 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2933
-2934 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+2934 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2936
-2937 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+2937 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2939
-2940 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+2940 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2942
-2943 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+2943 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2945
-2946 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+2946 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2948
-2949 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+2949 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2951
-2952 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+2952 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2954
-2955 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+2955 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2957
-2958 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+2958 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2960
-2961 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+2961 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2963
-2964 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+2964 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2966
-2967 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+2967 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2969
-2970 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+2970 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2972
-2973 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+2973 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2975
-2976 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+2976 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2978
-2979 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+2979 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2981
-2982 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+2982 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2984
-2985 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+2985 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2987
-2988 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+2988 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2990
-2991 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+2991 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2993
-2994 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+2994 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2996
-2997 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+2997 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2999
-3000 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3000 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3002
-3003 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3003 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3005
-3006 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3008
-3009 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3011
-3012 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3014
-3015 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3017
-3018 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3020
-3021 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3023
-3024 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3026
-3027 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3029
-3030 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3163
-3164 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3166
-3167 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3169
-3170 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3006 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 3139
+3140 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 3142
+3143 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 3145
+3146 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 3149
+3150 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 3152
+3153 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 3155
+3156 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 3158
+3159 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 3161
+3162 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 3164
+3165 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 3167
+3168 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 3170
+3171 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3173
-3174 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3174 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3176
-3177 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3177 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3179
-3180 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3180 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3182
-3183 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3183 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3185
-3186 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3186 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3188
-3189 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3189 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3191
-3192 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3192 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3194
-3195 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3195 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3197
-3198 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3200
-3201 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3203
-3204 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3206
-3207 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3198 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 3201
+3202 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 3205
+3206 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3209
-3210 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3212
-3213 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3215
-3216 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3218
-3219 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3210 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 3213
+3214 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 3217
+3218 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3221
-3222 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3222 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3225
-3226 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3226 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3229
-3230 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3230 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3233
-3234 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3234 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3237
-3238 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3238 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3241
-3242 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3242 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3245
-3246 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3246 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3249
-3250 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3250 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3253
-3254 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3254 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3257
-3258 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3258 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3261
-3262 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3262 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3265
-3266 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3266 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3269
-3270 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3270 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3273
-3274 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3274 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3277
-3278 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3278 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3281
-3282 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3282 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3285
-3286 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3286 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3289
-3290 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3290 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3293
-3294 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3294 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3297
-3298 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3298 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3301
-3302 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3302 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3305
-3306 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3306 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3309
-3310 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3310 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3313
-3314 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3314 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3317
-3318 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3318 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3321
-3322 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3322 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3325
-3326 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3326 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3329
-3330 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3330 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3333
-3334 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3334 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3337
-3338 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3338 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3341
-3342 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3342 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3345
-3346 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3346 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3349
-3350 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3350 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3353
-3354 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3354 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3357
-3358 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3358 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3361
-3362 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3362 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3365
-3366 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3366 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3369
-3370 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3370 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3373
-3374 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3374 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3377
-3378 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3381
-3382 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3385
-3386 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3389
-3390 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3393
-3394 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3397
-3398 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3401
-3402 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+3378 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
+510 48 def check_signals() -> None:
+519 53 def taken(n: int) -> bytes:
+524 55 return ffi.buffer(lib.sys_data(), n)[:]
+556 91 def decode_name(name: bytes) -> str:
+562 93 if lib.sys_is_windows():
+567 94 return name.decode("utf-8", "surrogatepass")
+571 95 return name.decode("utf-8", "surrogateescape")
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1647 34 def fspath(path: StrPath) -> str:
 1649 42 if isinstance(path, str):
 1650 43 return path
 1652 44 return path.__fspath__()
-1657 48 def check_signals() -> None:
-1666 53 def taken(n: int) -> bytes:
-1671 55 return ffi.buffer(lib.sys_data(), n)[:]
-1683 58 def _text(code: int) -> str:
-1688 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
-1702 62 def os_error(code: int) -> OSError:
-1706 64 if code <= -65536:
-1708 65 return OSError(0, _text(code), None, -code - 65536)
-1715 66 return OSError(-code, _text(code))
-1722 69 def path_error(code: int, path: str) -> OSError:
-1726 70 if code <= -65536:
-1728 71 return OSError(0, _text(code), path, -code - 65536)
-1735 72 return OSError(-code, _text(code), path)
-1744 81 def encode_path(path: str) -> bytes:
-1748 84 if "\0" in path:
-1751 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
-1759 86 if lib.sys_is_windows():
-1764 87 return path.encode("utf-8", "surrogatepass")
-1768 88 return path.encode("utf-8", "surrogateescape")
-1774 91 def decode_name(name: bytes) -> str:
-1780 93 if lib.sys_is_windows():
-1785 94 return name.decode("utf-8", "surrogatepass")
-1789 95 return name.decode("utf-8", "surrogateescape")
+1660 58 def _text(code: int) -> str:
+1665 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
+1679 62 def os_error(code: int) -> OSError:
+1683 64 if code <= -65536:
+1685 65 return OSError(0, _text(code), None, -code - 65536)
+1692 66 return OSError(-code, _text(code))
+1699 69 def path_error(code: int, path: str) -> OSError:
+1703 70 if code <= -65536:
+1705 71 return OSError(0, _text(code), path, -code - 65536)
+1712 72 return OSError(-code, _text(code), path)
+1721 81 def encode_path(path: str) -> bytes:
+1725 84 if "\0" in path:
+1728 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
+1736 86 if lib.sys_is_windows():
+1741 87 return path.encode("utf-8", "surrogatepass")
+1745 88 return path.encode("utf-8", "surrogateescape")
 file io.cppm ../../stdlib/io.py
 513 55 class UnsupportedOperation(OSError):
 526 115 class IOBase:
@@ -611,6 +611,8 @@ file io.cppm ../../stdlib/io.py
 1614 1821 def __next__(self) -> str:
 1640 2288 def __iter__(self) -> Iterator[str]:
 1668 2308 def __next__(self) -> str:
+1822 2915 def open_dynamic(file: str, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+1833 2918 return open_as(file, mode, buffering, encoding, errors, newline, True)
 file io.impl.cpp ../../stdlib/io.py
 1665 126 def __init__(self) -> None:
 1667 127 self._closed = False
@@ -2271,327 +2273,331 @@ l 6888 6892
 6926 2879 for i, c in enumerate(mode):
 6936 2880 if c not in "rwxabt+" or c in mode[:i]:
 6938 2881 raise ValueError(f"invalid mode: {mode!r}")
-6943 2882 binary = "b" in mode
-6944 2883 if binary and "t" in mode:
-6946 2884 raise ValueError("can't have text and binary mode at once")
-6951 2885 if len([c for c in mode if c in "rwxa"]) > 1:
-6962 2886 raise ValueError("must have exactly one of create/read/write/append mode")
-6965 2887 if binary and encoding is not None:
-6967 2888 raise ValueError("binary mode doesn't take an encoding argument")
-6970 2889 if binary and errors is not None:
-6972 2890 raise ValueError("binary mode doesn't take an errors argument")
-6975 2891 if binary and newline is not None:
-6977 2892 raise ValueError("binary mode doesn't take a newline argument")
-6980 2893 if buffering == 0 and not binary:
-6982 2894 raise ValueError("can't have unbuffered text I/O")
-6985 2895 raw = FileIO(file, mode.replace("t", ""), closefd)
-6987 2896 if buffering == 0:
-6988 2897 return raw
-6991 2898 if not binary:
-6994 2899 line_buffering = buffering == 1 or (buffering < 0 and raw._waits != 0 and raw.isatty())
-7008 2900 try:
-7011 2901 f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline, line_buffering)
-l 7009 7017
-7018 2903 raw.close()
-7020 2904 raise
-l 7018 7021
-7022 2905 f.mode = mode
-7023 2906 return f
-7027 2907 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
-7029 2908 if "+" in mode:
-7031 2909 return BufferedRandom(raw, size)
-7036 2910 if "r" in mode:
-7038 2911 return BufferedReader(raw, size)
-7045 2912 return BufferedWriter(raw, size)
-7055 2915 def open_dynamic(file: str, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
-7064 2918 return open_as(file, mode, buffering, encoding, errors, newline, True)
-7094 2942 def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
-7103 2965 if closefd and isinstance(file, str):
-7106 2966 return open_dynamic(file, mode, buffering, encoding, errors, newline)
-7114 2967 return open_as(file, mode, buffering, encoding, errors, newline, closefd)
-7121 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-7123 2721 _stdin: TextIOWrapper | None = None
-7124 2722 _stdout: TextIOWrapper | None = None
-7125 2723 _stderr: TextIOWrapper | None = None
-7127 2774 _stdout_now: TextIOBase | None = None
-7128 2775 _stderr_now: TextIOBase | None = None
-7133 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7523
-7524 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7526
-7527 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7529
-7530 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7532
-7533 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7535
-7536 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7538
-7539 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7541
-7542 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7544
-7545 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7547
-7548 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7553
-7554 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7556
-7557 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7562
-7563 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7590
-7591 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7596
-7597 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+6944 2882 binary = "b" in mode
+6945 2883 if binary and "t" in mode:
+6947 2884 raise ValueError("can't have text and binary mode at once")
+6952 2885 if len([c for c in mode if c in "rwxa"]) > 1:
+6963 2886 raise ValueError("must have exactly one of create/read/write/append mode")
+6966 2887 if binary and encoding is not None:
+6968 2888 raise ValueError("binary mode doesn't take an encoding argument")
+6971 2889 if binary and errors is not None:
+6973 2890 raise ValueError("binary mode doesn't take an errors argument")
+6976 2891 if binary and newline is not None:
+6978 2892 raise ValueError("binary mode doesn't take a newline argument")
+6981 2893 if buffering == 0 and not binary:
+6983 2894 raise ValueError("can't have unbuffered text I/O")
+6986 2895 raw = FileIO(file, mode.replace("t", ""), closefd)
+6988 2896 if buffering == 0:
+6989 2897 return raw
+6992 2898 if not binary:
+6995 2899 line_buffering = buffering == 1 or (buffering < 0 and raw._waits != 0 and raw.isatty())
+7009 2900 try:
+7012 2901 f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline, line_buffering)
+l 7010 7018
+7019 2903 raw.close()
+7021 2904 raise
+l 7019 7022
+7023 2905 f.mode = mode
+7024 2906 return f
+7028 2907 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
+7030 2908 if "+" in mode:
+7032 2909 return BufferedRandom(raw, size)
+7037 2910 if "r" in mode:
+7039 2911 return BufferedReader(raw, size)
+7046 2912 return BufferedWriter(raw, size)
+7075 2942 def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+7084 2965 if closefd and isinstance(file, str):
+7087 2966 return open_dynamic(file, mode, buffering, encoding, errors, newline)
+7095 2967 return open_as(file, mode, buffering, encoding, errors, newline, closefd)
+7102 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+7104 2721 _stdin: TextIOWrapper | None = None
+7105 2722 _stdout: TextIOWrapper | None = None
+7106 2723 _stderr: TextIOWrapper | None = None
+7108 2774 _stdout_now: TextIOBase | None = None
+7109 2775 _stderr_now: TextIOBase | None = None
+7114 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7504
+7505 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7507
+7508 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7510
+7511 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7513
+7514 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7516
+7517 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7519
+7520 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7522
+7523 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7525
+7526 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7528
+7529 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7534
+7535 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7537
+7538 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7543
+7544 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7571
+7572 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7577
+7578 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7581
+7582 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7587
+7588 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7593
+7594 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 g 7600
 7601 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7606
-7607 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7612
-7613 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7619
-7620 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7623
-7624 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7626
-7627 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7629
-7630 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7632
-7633 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7604
+7605 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7607
+7608 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7610
+7611 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7613
+7614 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7616
+7617 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7622
+7623 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7628
+7629 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 g 7635
 7636 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7641
-7642 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7647
-7648 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7654
-7655 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7659
-7660 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7672
-7673 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7687
-7688 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7693
-7694 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7697
-7698 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7724
-7725 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7733
-7734 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7736
-7737 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7739
-7740 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7742
-7743 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7745
-7746 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7748
-7749 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7751
-7752 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7754
-7755 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7757
-7758 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7760
-7761 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7766
-7767 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7640
+7641 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7653
+7654 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7668
+7669 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7674
+7675 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7678
+7679 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7705
+7706 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7714
+7715 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7717
+7718 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7720
+7721 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7723
+7724 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7726
+7727 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7729
+7730 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7732
+7733 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7735
+7736 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7738
+7739 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7741
+7742 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7747
+7748 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7750
+7751 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7756
+7757 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7762
+7763 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7765
+7766 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 g 7769
 7770 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7775
-7776 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7781
-7782 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7784
-7785 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7788
-7789 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7792
-7793 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7829
-7830 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7834
-7835 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7837
-7838 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7840
-7841 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7843
-7844 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7846
-7847 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7849
-7850 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7852
-7853 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7855
-7856 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7893
-7894 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7899
-7900 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7773
+7774 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7810
+7811 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7815
+7816 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7818
+7819 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7821
+7822 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7824
+7825 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7827
+7828 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7830
+7831 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7833
+7834 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7836
+7837 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7874
+7875 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7880
+7881 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7883
+7884 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7886
+7887 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7889
+7890 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7892
+7893 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7898
+7899 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 g 7902
 7903 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7905
-7906 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 g 7908
 7909 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7911
-7912 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7917
-7918 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7921
-7922 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7927
-7928 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7932
-7933 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7938
-7939 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7944
-7945 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7947
-7948 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7913
+7914 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7919
+7920 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7925
+7926 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7928
+7929 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7956
+7957 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7962
+7963 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7965
+7966 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7968
+7969 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7971
+7972 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 g 7975
 7976 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 g 7981
 7982 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 g 7984
 7985 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7987
-7988 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7990
-7991 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7994
-7995 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8000
-8001 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8003
-8004 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8036
-8037 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8042
-8043 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8017
+8018 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8023
+8024 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8026
+8027 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8029
+8030 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8032
+8033 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8035
+8036 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8041
+8042 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 g 8045
 8046 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8048
-8049 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 g 8051
 8052 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8054
-8055 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8060
-8061 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8064
-8065 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8070
-8071 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8056
+8057 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8062
+8063 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8066
+8067 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8072
+8073 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 g 8075
 8076 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8081
-8082 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8085
-8086 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8091
-8092 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8094
-8095 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8127
-8128 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8133
-8134 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8137
-8138 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8108
+8109 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8114
+8115 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8118
+8119 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8123
+8124 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8129
+8130 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8135
+8136 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8139
+8140 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 g 8142
 8143 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8145
+8146 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 g 8148
 8149 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8154
-8155 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8158
-8159 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8161
-8162 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8164
-8165 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8167
-8168 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8170
-8171 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8176
-8177 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8181
-8182 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8188
-8189 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8193
-8194 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8245
-8246 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8262
-8263 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8265
-8266 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8270
-8271 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8273
-8274 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8282
-8283 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8285
-8286 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8288
-8289 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8291
-8292 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8294
-8295 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8297
-8298 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8300
-8301 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8303
-8304 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8309
-8310 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8151
+8152 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8157
+8158 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8162
+8163 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8169
+8170 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8174
+8175 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8226
+8227 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8243
+8244 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8246
+8247 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8251
+8252 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8254
+8255 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8263
+8264 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8266
+8267 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8269
+8270 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8272
+8273 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8275
+8276 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8278
+8279 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8281
+8282 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8284
+8285 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8290
+8291 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8295
+8296 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8298
+8299 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8301
+8302 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8305
+8306 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8308
+8309 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 g 8314
 8315 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8317
-8318 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 g 8320
 8321 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8324
-8325 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8327
-8328 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8333
-8334 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8339
-8340 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8387
-8388 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8391
-8392 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8394
-8395 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8397
-8398 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8400
-8401 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8404
-8405 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8368
+8369 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8372
+8373 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8375
+8376 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8378
+8379 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8381
+8382 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8385
+8386 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file time.cppm ../../stdlib/time.py
+40 41 def monotonic() -> float:
 file time.impl.cpp ../../stdlib/time.py
-36 41 def monotonic() -> float:
 file snakehead_sockets.cppm ../../stdlib/snakehead_sockets.py
 193 109 class Endpoint:
 244 179 class SocketIO(io.FileIO):
+328 55 def kind_of(number: int) -> SocketKind:
+333 56 return SocketKind(number)
+342 59 def family_of(number: int) -> AddressFamily:
+347 60 return AddressFamily(number)
+380 92 def deadline(seconds: float) -> float:
+382 94 return monotonic() + seconds if seconds > 0.0 else 0.0
 file snakehead_sockets.impl.cpp ../../stdlib/snakehead_sockets.py
 42 112 def __init__(self) -> None:
 44 113 self._snk_fd = -1
@@ -2734,69 +2740,63 @@ l 444 447
 448 307 self._closed = True
 449 308 sock._decref_socketios()
 l 448 450
-455 55 def kind_of(number: int) -> SocketKind:
-460 56 return SocketKind(number)
-469 59 def family_of(number: int) -> AddressFamily:
-474 60 return AddressFamily(number)
-487 69 def _data(reply: Any) -> bytes: ...
-497 73 def _left(reply: Any) -> int: ...
-507 77 def _recv(fd: int, size: int, flags: int, timeout: float) -> Any: ...
-513 81 def _send(fd: int, data: bytes, at: int, flags: int, address: bytes, timeout: float) -> int: ...
-519 85 def _wait(fd: int, writing: bool, timeout: float) -> int: ...
-530 92 def deadline(seconds: float) -> float:
-532 94 return monotonic() + seconds if seconds > 0.0 else 0.0
-537 97 def again(r: int, seconds: float, until: float) -> float:
-541 99 if r == TIMED_OUT:
-543 100 raise TimeoutError("timed out")
-545 101 if r != EINTR:
-547 102 raise os_error(r)
-550 103 check_signals()
-551 104 if seconds <= 0.0:
-552 105 return seconds
-554 106 return max(until - monotonic(), 0.000001)
-558 12 import io
-g 633
-634 12 import io
-g 636
-637 12 import io
-g 639
-640 12 import io
-g 645
-646 12 import io
-g 651
-652 12 import io
-g 656
-657 12 import io
-g 661
-662 12 import io
-g 665
-666 12 import io
+459 69 def _data(reply: Any) -> bytes: ...
+469 73 def _left(reply: Any) -> int: ...
+479 77 def _recv(fd: int, size: int, flags: int, timeout: float) -> Any: ...
+485 81 def _send(fd: int, data: bytes, at: int, flags: int, address: bytes, timeout: float) -> int: ...
+491 85 def _wait(fd: int, writing: bool, timeout: float) -> int: ...
+502 97 def again(r: int, seconds: float, until: float) -> float:
+506 99 if r == TIMED_OUT:
+508 100 raise TimeoutError("timed out")
+510 101 if r != EINTR:
+512 102 raise os_error(r)
+515 103 check_signals()
+516 104 if seconds <= 0.0:
+517 105 return seconds
+519 106 return max(until - monotonic(), 0.000001)
+523 12 import io
+g 598
+599 12 import io
+g 601
+602 12 import io
+g 604
+605 12 import io
+g 610
+611 12 import io
+g 616
+617 12 import io
+g 621
+622 12 import io
+g 626
+627 12 import io
+g 630
+631 12 import io
+g 662
+663 12 import io
+g 667
+668 12 import io
+g 670
+671 12 import io
+g 673
+674 12 import io
+g 676
+677 12 import io
+g 679
+680 12 import io
+g 682
+683 12 import io
+g 685
+686 12 import io
+g 688
+689 12 import io
+g 694
+695 12 import io
 g 697
 698 12 import io
-g 702
-703 12 import io
-g 705
-706 12 import io
-g 708
-709 12 import io
-g 711
-712 12 import io
-g 714
-715 12 import io
-g 717
-718 12 import io
-g 720
-721 12 import io
-g 723
-724 12 import io
-g 729
-730 12 import io
-g 732
-733 12 import io
-g 738
-739 12 import io
-g 741
-742 12 import io
+g 703
+704 12 import io
+g 706
+707 12 import io
 file _dyn_enums_snakehead_sockets.cppm <snakehead_sockets.py> (its Enums in dynamic code)
 26 25 
 34 32 
@@ -2824,11 +2824,12 @@ f 26 393 1 <module>
 file threading.cppm ../../stdlib/threading.py
 56 92 class Lock:
 96 577 class Thread:
-197 652 def run() -> None:
-209 653 function()
-218 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
-220 652 def run() -> None:
-221 654 return run
+156 34 def get_ident() -> int:
+200 652 def run() -> None:
+212 653 function()
+221 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
+223 652 def run() -> None:
+224 654 return run
 file threading.impl.cpp ../../stdlib/threading.py
 48 97 def __init__(self) -> None:
 50 98 self._state: int = 0
@@ -2869,60 +2870,59 @@ file threading.impl.cpp ../../stdlib/threading.py
 194 640 return ident if ident != 0 else None
 199 642 def is_alive(self) -> bool:
 201 644 return self._started != 0 and not _thread_done(self)
-207 34 def get_ident() -> int:
-217 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-227 49 def _lock_release(lock: Lock) -> None: ...
-235 53 def _lock_locked(lock: Lock) -> bool: ...
-241 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-249 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-259 70 def _thread_done(thread: Thread) -> bool: ...
-265 74 def _isnan(x: float) -> bool: ...
-271 77 def _check_range(timeout: float) -> None:
-275 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-277 79 raise ValueError("Invalid value NaN (not a number)")
-280 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-283 81 raise OverflowError("timestamp out of range for platform time_t")
-289 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-293 85 _check_range(timeout)
-294 86 if not blocking and timeout != -1.0:
-296 87 raise ValueError("can't specify a timeout for a non-blocking call")
-299 88 if timeout < 0 and timeout != -1.0:
-301 89 raise ValueError("timeout value must be a non-negative number")
-307 567 def _newname(target: str) -> str:
+209 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+219 49 def _lock_release(lock: Lock) -> None: ...
+227 53 def _lock_locked(lock: Lock) -> bool: ...
+233 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+241 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+251 70 def _thread_done(thread: Thread) -> bool: ...
+257 74 def _isnan(x: float) -> bool: ...
+263 77 def _check_range(timeout: float) -> None:
+267 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+269 79 raise ValueError("Invalid value NaN (not a number)")
+272 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+275 81 raise OverflowError("timestamp out of range for platform time_t")
+281 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+285 85 _check_range(timeout)
+286 86 if not blocking and timeout != -1.0:
+288 87 raise ValueError("can't specify a timeout for a non-blocking call")
+291 88 if timeout < 0 and timeout != -1.0:
+293 89 raise ValueError("timeout value must be a non-negative number")
+299 567 def _newname(target: str) -> str:
+304 569 with _counter_lock:
+307 570 _counter += 1
+309 571 n = _counter
+l 306 310
 312 569 with _counter_lock:
-315 570 _counter += 1
-317 571 n = _counter
-l 314 318
-320 569 with _counter_lock:
-321 572 if target != "":
-323 573 return f"Thread-{n} ({target})"
-328 574 return f"Thread-{n}"
-337 30 TIMEOUT_MAX: float = 9223372036.0
-341 400 _counter_lock = Lock()
-343 401 _counter: int = 0
-348 30 TIMEOUT_MAX: float = 9223372036.0
-g 396
-397 30 TIMEOUT_MAX: float = 9223372036.0
-g 399
-400 30 TIMEOUT_MAX: float = 9223372036.0
-g 406
-407 30 TIMEOUT_MAX: float = 9223372036.0
-g 409
-410 30 TIMEOUT_MAX: float = 9223372036.0
-g 412
-413 30 TIMEOUT_MAX: float = 9223372036.0
-g 415
-416 30 TIMEOUT_MAX: float = 9223372036.0
-g 446
-447 30 TIMEOUT_MAX: float = 9223372036.0
-g 458
-459 30 TIMEOUT_MAX: float = 9223372036.0
-g 461
-462 30 TIMEOUT_MAX: float = 9223372036.0
-g 464
-465 30 TIMEOUT_MAX: float = 9223372036.0
-g 470
-471 30 TIMEOUT_MAX: float = 9223372036.0
+313 572 if target != "":
+315 573 return f"Thread-{n} ({target})"
+320 574 return f"Thread-{n}"
+329 30 TIMEOUT_MAX: float = 9223372036.0
+333 400 _counter_lock = Lock()
+335 401 _counter: int = 0
+340 30 TIMEOUT_MAX: float = 9223372036.0
+g 388
+389 30 TIMEOUT_MAX: float = 9223372036.0
+g 391
+392 30 TIMEOUT_MAX: float = 9223372036.0
+g 398
+399 30 TIMEOUT_MAX: float = 9223372036.0
+g 401
+402 30 TIMEOUT_MAX: float = 9223372036.0
+g 404
+405 30 TIMEOUT_MAX: float = 9223372036.0
+g 407
+408 30 TIMEOUT_MAX: float = 9223372036.0
+g 438
+439 30 TIMEOUT_MAX: float = 9223372036.0
+g 450
+451 30 TIMEOUT_MAX: float = 9223372036.0
+g 453
+454 30 TIMEOUT_MAX: float = 9223372036.0
+g 456
+457 30 TIMEOUT_MAX: float = 9223372036.0
+g 462
+463 30 TIMEOUT_MAX: float = 9223372036.0
 file snakehead_sys.cppm ../../stdlib/snakehead_sys.py
 40 29 class float_info:
 file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
@@ -2966,6 +2966,22 @@ file socket.cppm ../../stdlib/socket.py
 139 844 class socket(Endpoint):
 249 1411 class _Pair(io.BufferedIOBase):
 306 1803 class _Default:
+724 806 def getdefaulttimeout() -> float | None:
+726 812 return None if _default_timeout < 0.0 else _default_timeout
+736 815 def setdefaulttimeout(timeout: Any, /) -> None:
+741 822 _default_timeout = _seconds(timeout)
+771 1469 def close(fd: int, /) -> None:
+775 1474 _checked(_close_fd(fd))
+783 1477 def dup(fd: int, /) -> int:
+788 1482 return _checked(_duplicate(fd))
+873 1667 def ntohs(x: int, /) -> int:
+878 1669 return _swapped(x, 2)
+885 1672 def ntohl(x: int, /) -> int:
+890 1674 return _swapped(x, 4)
+897 1677 def htons(x: int, /) -> int:
+902 1679 return _swapped(x, 2)
+909 1682 def htonl(x: int, /) -> int:
+914 1684 return _swapped(x, 4)
 file socket.impl.cpp ../../stdlib/socket.py
 87 1414 def __init__(self, raw, size):
 93 1415 super().__init__()
@@ -3507,728 +3523,712 @@ l 2384 2392
 2791 801 raise OverflowError("timestamp out of range for platform time_t")
 2794 802 return seconds
 2798 803 raise TypeError(f"'{type(value).__name__}' object cannot be interpreted as an integer or float")
-2815 806 def getdefaulttimeout() -> float | None:
-2817 812 return None if _default_timeout < 0.0 else _default_timeout
-2827 815 def setdefaulttimeout(timeout: Any, /) -> None:
-2832 822 _default_timeout = _seconds(timeout)
-2842 825 def _made_one(family, kind, proto):
-2846 826 """The reply that has a new descriptor. A system that has no more gets one more chance after a collection, which closes
-2850 828 reply = _open(_system_family(family), int(kind), proto)
-2858 829 if _left(reply) in _NO_MORE:
-2862 830 _collect()
-2864 831 reply = _open(_system_family(family), int(kind), proto)
-2870 832 return reply
-2874 838 def _collect():
-2878 841 gc.collect()
-2882 1396 def _room_in(buffer, nbytes, caller):
-2891 1397 if isinstance(buffer, bytes):
-2897 1398 raise TypeError(f"{caller}() argument 1 must be read-write bytes-like object, not bytes")
-2905 1399 if nbytes < 0:
-2908 1400 raise ValueError(f"negative buffersize in {caller}")
-2914 1401 if nbytes > len(buffer):
-2918 1402 raise ValueError("buffer too small for requested bytes")
-2922 1403 return nbytes or len(buffer)
-2932 1406 def _three(data, at):
-2946 1407 return (int.from_bytes(data[at : at + 4], sys.byteorder, signed=True), int.from_bytes(data[at + 4 : at + 8], sys.byteorder, signed=True),
-2963 1408 int.from_bytes(data[at + 8 : at + 12], sys.byteorder, signed=True))
-2973 1407 return (int.from_bytes(data[at : at + 4], sys.byteorder, signed=True), int.from_bytes(data[at + 4 : at + 8], sys.byteorder, signed=True),
-2974 1408 int.from_bytes(data[at + 8 : at + 12], sys.byteorder, signed=True))
-2986 1469 def close(fd: int, /) -> None:
-2990 1474 _checked(_close_fd(fd))
-2998 1477 def dup(fd: int, /) -> int:
-3003 1482 return _checked(_duplicate(fd))
-3013 1485 def fromfd(fd: int, family: Any, type: Any, proto: int = 0) -> socket:
-3018 1491 return socket(family, type, proto, dup(fd))
-3026 1494 def send_fds(sock: socket, buffers: Any, fds: Any, flags: int = 0, address: Any = None) -> int:
-3032 1495 """send_fds(sock, buffers, fds[, flags[, address]]) -> integer
-3036 1499 packed = b"".join([int(fd).to_bytes(4, sys.byteorder, signed=True) for fd in fds])
-3053 1500 return sock.sendmsg(buffers, [(SOL_SOCKET, SCM_RIGHTS, packed)])
-3064 1503 def recv_fds(sock: socket, bufsize: int, maxfds: int, flags: int = 0) -> tuple[bytes, list[int], int, Any]:
-3071 1504 """recv_fds(sock, bufsize, maxfds[, flags]) -> (data, list of file
-3079 1510 fds = []
-3081 1511 msg, ancdata, flags, addr = sock.recvmsg(bufsize, CMSG_LEN(maxfds * 4))
-3106 1512 for level, kind, data in ancdata:
-3119 1513 if level == SOL_SOCKET and kind == SCM_RIGHTS:
-3128 1514 for i in range(0, len(data) - 3, 4):
-3148 1515 fds.append(int.from_bytes(data[i : i + 4], sys.byteorder, signed=True))
-3172 1516 return msg, fds, flags, addr
-3183 1519 def _pair_over_tcp(family, type, proto):
-3202 1521 if family == 2:
-3219 1522 host = "127.0.0.1"
-3226 1523 elif family == 10:
-3228 1524 host = "::1"
-3232 1526 raise ValueError("Only AF_INET and AF_INET6 socket address families are supported")
-3239 1527 if type != 1:
-3242 1528 raise ValueError("Only SOCK_STREAM socket type is supported")
-3247 1529 if proto != 0:
-3250 1530 raise ValueError("Only protocol zero is supported")
-3254 1531 lsock = socket(family, type, proto)
-3258 1532 try:
-3259 1533 lsock.bind((host, 0))
-3261 1534 lsock.listen()
-3263 1536 port = lsock.getsockname()[1]
-3268 1537 csock = socket(family, type, proto)
-3272 1538 try:
-3273 1539 csock.setblocking(False)
-3274 1540 try:
-3275 1541 csock.connect((host, port))
-l 3275 3277
-l 3278 3278
-3279 1544 csock.setblocking(True)
-3281 1545 ssock, _ = lsock.accept()
-l 3273 3287
-3288 1547 csock.close()
-3290 1548 raise
-l 3288 3291
-l 3259 3292
-3293 1550 lsock.close()
-l 3293 3294
-3295 1553 try:
-3299 1554 if ssock.getsockname() != csock.getpeername() or csock.getsockname() != ssock.getpeername():
-3313 1555 raise ConnectionError("Unexpected peer connection")
-l 3296 3316
-3317 1557 ssock.close()
-3318 1558 csock.close()
-3320 1559 raise
-l 3317 3321
-3322 1560 return ssock, csock
-3331 1563 def socketpair(family: Any = None, type: Any = 1, proto: int = 0) -> tuple[socket, socket]:
-3339 1564 """socketpair([family[, type[, proto]]]) -> (socket object, socket object)
-3341 1570 if sys.platform == "win32":
-3344 1571 return _pair_over_tcp(2 if family is None else family, type, proto)
-3359 1572 if family is None:
-3360 1573 family = 1
-3363 1574 reply = _pair(_system_family(family), int(type), proto)
-3369 1575 _checked(_left(reply))
-3372 1576 both = _data(reply)
-3376 1577 return (socket(family, type, proto, int.from_bytes(both[:8], sys.byteorder)),
-3388 1578 socket(family, type, proto, int.from_bytes(both[8:], sys.byteorder)))
-3401 1577 return (socket(family, type, proto, int.from_bytes(both[:8], sys.byteorder)),
-3402 1578 socket(family, type, proto, int.from_bytes(both[8:], sys.byteorder)))
-3406 1581 def gethostname() -> str:
-3410 1582 """gethostname() -> string
-3411 1585 reply = _hostname()
-3413 1586 _checked(_left(reply))
-3416 1587 return _data(reply).decode("utf-8", "surrogateescape")
-3425 1590 def gethostbyname(hostname: str, /) -> str:
-3430 1594 return _host_of(_answer(_resolve(_host(hostname), 2)))
-3443 1597 def _entry(reply):
-3448 1598 if _failure(reply) != 0:
-3457 1599 raise herror(_left(reply), _message(reply))
-3464 1600 words = _data(reply).decode("utf-8", "surrogateescape").split("\0")
-3470 1601 end = words.index("", 1)
-3473 1602 return words[0], words[1:end], words[end + 1 : -1]
-3486 1605 def gethostbyname_ex(hostname: str, /) -> tuple[str, list[str], list[str]]:
-3490 1606 """gethostbyname_ex(host) -> (name, aliaslist, addresslist)
-3493 1610 name = _host(hostname)
-3495 1611 return _entry(_host_entry(_answer(_resolve(name, 2)), name, False))
-3513 1614 def gethostbyaddr(ip_address: str, /) -> tuple[str, list[str], list[str]]:
-3517 1615 """gethostbyaddr(host) -> (name, aliaslist, addresslist)
-3520 1619 name = _host(ip_address)
-3522 1620 return _entry(_host_entry(_answer(_resolve(name, 0)), name, True))
-3540 1623 def getservbyname(servicename: str, protocolname: str = "", /) -> int:
-3544 1624 """getservbyname(servicename[, protocolname]) -> integer
-3546 1629 port = _service_port(servicename.encode(), protocolname.encode())
-3552 1630 if port < 0:
-3555 1631 raise OSError("service/proto not found")
-3558 1632 return port
-3563 1635 def getservbyport(port: int, protocolname: str = "", /) -> str:
-3568 1636 """getservbyport(port[, protocolname]) -> string
-3569 1641 if port < 0 or port > 0xFFFF:
-3571 1642 raise OverflowError("getservbyport: port must be 0-65535.")
-3575 1643 name = _service_name(port, protocolname.encode())
-3580 1644 if not name:
-3583 1645 raise OSError("port/proto not found")
-3587 1646 return name.decode()
-3593 1649 def getprotobyname(protocolname: str, /) -> int:
-3597 1650 """getprotobyname(name) -> integer
-3599 1653 n = _protocol_number(protocolname.encode())
-3604 1654 if n < 0:
-3607 1655 raise OSError("protocol not found")
-3610 1656 return n
-3619 1659 def _swapped(x, size):
-3630 1660 if x < 0:
-3633 1661 raise ValueError("Cannot convert negative int")
-3638 1662 if x >> (8 * size):
-3643 1663 raise OverflowError(f"Python int too large for C uint{size * 8}_t")
-3650 1664 return int.from_bytes(x.to_bytes(size, "big"), sys.byteorder)
-3667 1667 def ntohs(x: int, /) -> int:
-3672 1669 return _swapped(x, 2)
-3679 1672 def ntohl(x: int, /) -> int:
-3684 1674 return _swapped(x, 4)
-3691 1677 def htons(x: int, /) -> int:
-3696 1679 return _swapped(x, 2)
-3703 1682 def htonl(x: int, /) -> int:
-3708 1684 return _swapped(x, 4)
-3714 1687 def inet_aton(ip_addr: str, /) -> bytes:
-3718 1688 """Convert an IP address in string format (123.45.67.89) to the 32-bit packed binary format used in low-level network functions."""
-3720 1689 packed = _aton(ip_addr.encode())
-3725 1690 if not packed:
-3728 1691 raise OSError("illegal IP address string passed to inet_aton")
-3732 1692 return packed
-3737 1695 def inet_ntoa(packed_ip: Any, /) -> str:
-3741 1696 """Convert an IP address from 32-bit packed binary format to string format."""
-3742 1697 packed = _content(packed_ip)
-3745 1698 if len(packed) != 4:
-3748 1699 raise OSError("packed IP wrong length for inet_ntoa")
-3752 1700 return _ntop(_INET, packed)
-3757 1703 def inet_pton(address_family: Any, ip_string: str, /) -> bytes:
-3761 1704 """inet_pton(af, ip) -> packed IP address string
-3764 1708 reply = _pton(_system_family(address_family), ip_string.encode())
-3769 1709 r = _left(reply)
-3773 1710 if r == 0:
-3776 1711 raise OSError("illegal IP address string passed to inet_pton")
-3779 1712 _checked(r)
-3781 1713 return _data(reply)
-3786 1716 def inet_ntop(address_family: Any, packed_ip: Any, /) -> str:
-3790 1717 """inet_ntop(af, packed_ip) -> string formatted IP address
-3792 1720 packed = _content(packed_ip)
-3795 1721 if address_family != 2 and address_family != 10:
-3800 1722 raise ValueError(f"unknown address family {int(address_family)}")
-3807 1723 if len(packed) != (4 if address_family == 2 else 16):
-3811 1724 raise ValueError("invalid length of packed IP address string")
-3815 1725 return _ntop(_system_family(address_family), packed)
-3822 1728 def if_nameindex() -> list[tuple[int, str]]:
-3833 1729 """if_nameindex()
-3842 1732 reply = _interfaces()
-3844 1733 _checked(_left(reply))
-3847 1734 data = _data(reply)
-3849 1735 out = []
-3850 1736 at = 0
-3856 1737 while at < len(data):
-3862 1738 end = data.index(b"\0", at + 4)
-3869 1739 out.append((int.from_bytes(data[at : at + 4], sys.byteorder), data[at + 4 : end].decode("utf-8", "surrogateescape")))
-3888 1740 at = end + 1
-3891 1741 return out
-3903 1744 def if_nametoindex(oname: str, /) -> int:
-3907 1745 """Returns the interface index corresponding to the interface name if_name."""
-3909 1746 n = _interface_number(oname.encode("utf-8", "surrogateescape"))
-3914 1747 if n == 0:
-3917 1748 raise OSError(19, "No such device")
-3921 1749 return n
-3926 1752 def if_indextoname(index: int, /) -> str:
-3930 1753 """Returns the interface name corresponding to the interface index if_index."""
-3931 1754 reply = _interface_name(index)
-3933 1755 _checked(_left(reply))
-3936 1756 return _data(reply).decode("utf-8", "surrogateescape")
-3946 1759 def CMSG_LEN(length: int, /) -> int:
-3950 1764 if length < 0 or length > 0x7FFFFFFF:
-3952 1765 raise OverflowError("CMSG_LEN() argument out of range")
-3955 1766 return _message_space(length, False)
-3964 1769 def CMSG_SPACE(length: int, /) -> int:
-3968 1775 if length < 0 or length > 0x7FFFFFFF:
-3970 1776 raise OverflowError("CMSG_SPACE() argument out of range")
-3973 1777 return _message_space(length, True)
-3977 1780 def getfqdn(name: str = "") -> str:
-3983 1781 """Get fully qualified domain name from name.
-3990 1790 name = name.strip()
-3991 1791 if not name or name in ("0.0.0.0", "::"):
-3992 1792 name = gethostname()
-3994 1793 try:
-3996 1794 hostname, aliases, _ = gethostbyaddr(name)
-l 3995 4006
-4007 1796 return name
-l 4007 4009
-4010 1793 try:
-4016 1797 for one in [hostname, *aliases]:
-4023 1798 if "." in one:
-4026 1799 return one
-4030 1797 for one in [hostname, *aliases]:
-4032 1800 return hostname
-4038 1810 def create_connection(address: Any, timeout: Any = _GLOBAL_DEFAULT_TIMEOUT, source_address: Any = None, *,
-4050 1812 """Connect to *address* and return the socket object.
-4059 1827 if all_errors:
-4064 1828 raise NotImplementedError("create_connection(all_errors=True) is not supported by Snakehead yet")
-4073 1829 host, port = address
-4077 1830 exceptions = []
-4093 1831 for af, socktype, proto, _, sa in getaddrinfo(host, port, 0, 1):
-4107 1832 sock = None
-4108 1833 try:
-4110 1834 sock = socket(af, socktype, proto)
-4116 1835 if timeout is not _GLOBAL_DEFAULT_TIMEOUT:
-4119 1836 sock.settimeout(timeout)
-4123 1837 if source_address:
-4125 1838 sock.bind(source_address)
-4127 1839 sock.connect(sa)
-4129 1840 return sock
-l 4109 4132
-4134 1842 exceptions.clear()  # raise only the last error
-4135 1843 exceptions.append(exc)
-4136 1844 if sock is not None:
-4137 1845 sock.close()
-l 4133 4139
-4140 1833 try:
-4145 1846 if exceptions:
-4148 1847 raise exceptions[0]
-4156 1848 raise OSError("getaddrinfo returns an empty list")
-4160 1851 def has_dualstack_ipv6() -> bool:
-4167 1852 """Return True if the platform supports creating a SOCK_STREAM socket
-4169 1855 try:
-4173 1856 with socket(10, 1) as sock:
-4178 1857 sock.setsockopt(IPPROTO_IPV6, IPV6_V6ONLY, 0)
-4182 1858 return True
-l 4175 4184
-4185 1856 with socket(10, 1) as sock:
-l 4170 4187
-4188 1860 return False
-l 4188 4189
-4190 1855 try:
-4195 1863 def create_server(address: Any, *, family: Any = 2, backlog: int | None = None, reuse_port: bool = False,
-4211 1865 """Convenience function which creates a SOCK_STREAM type socket
-4212 1882 if reuse_port and SO_REUSEPORT < 0:
-4214 1883 raise ValueError("SO_REUSEPORT not supported on this platform")
-4219 1884 if dualstack_ipv6:
-4222 1885 if not has_dualstack_ipv6():
-4225 1886 raise ValueError("dualstack_ipv6 not supported on this platform")
-4230 1887 if family != 10:
-4233 1888 raise ValueError("dualstack_ipv6 requires AF_INET6 family")
-4238 1889 sock = socket(family, 1)
-4241 1890 try:
-4242 1892 if sys.platform != "win32":
-4243 1893 sock.setsockopt(SOL_SOCKET, SO_REUSEADDR, 1)
-4250 1894 if reuse_port and (family == 2 or family == 10):
-4258 1895 sock.setsockopt(SOL_SOCKET, SO_REUSEPORT, 1)
-4266 1896 if family == 10:
-4269 1897 sock.setsockopt(IPPROTO_IPV6, IPV6_V6ONLY, 0 if dualstack_ipv6 else 1)
-4276 1898 try:
-4277 1899 sock.bind(address)
-l 4277 4278
-4281 1901 raise OSError(err.errno, "%s (while attempting to bind on address %r)" % (err.strerror, address)) from None
-l 4279 4293
-4294 1902 if backlog is None:
-4295 1903 sock.listen()
-4297 1905 sock.listen(backlog)
-4300 1906 return sock
-l 4242 4302
-4303 1908 sock.close()
-4305 1909 raise
-l 4303 4306
-4307 1890 try:
-4312 1912 def getaddrinfo(host: Any, port: Any, family: Any = 0, type: Any = 0, proto: int = 0, flags: int = 0) -> list[Any]:
-4319 1913 """Resolve host and port into list of address info entries.
-4332 1926 name = b"" if host is None else _host(host)
-4346 1927 if port is None:
-4347 1928 service = b""
-4348 1929 elif isinstance(port, int):
-4350 1930 service = str(int(port)).encode()
-4354 1931 elif isinstance(port, str):
-4356 1932 service = port.encode()
-4364 1933 elif isinstance(port, bytes):
-4368 1934 service = port
-4371 1936 raise OSError("Int or String expected")
-4376 1937 data = _answer(_getaddrinfo(name, host is None, service, port is None, _system_family(family), int(type), proto, flags))
-4385 1938 out = []
-4386 1939 at = 0
-4396 1940 while at < len(data):
-4402 1941 af, kind, protocol = _three(data, at)
-4411 1942 named, size, _ = _three(data + b"\0\0\0\0", at + 12)
-4422 1943 at += 20
-4424 1944 canonical = data[at : at + named].decode("utf-8", "surrogateescape")
-4430 1945 at += named
-4433 1946 out.append((_family(af), _kind(kind), protocol, canonical, _address(data[at : at + size])))
-4443 1947 at += size
-4447 1948 return out
-4452 1951 def getnameinfo(sockaddr: Any, flags: int, /) -> tuple[str, str]:
-4459 1952 """getnameinfo(sockaddr, flags) --> (host, port)
-4470 1955 if not isinstance(sockaddr, tuple):
-4475 1956 raise TypeError("getnameinfo() argument 1 must be a tuple")
-4484 1957 n = len(sockaddr)
-4488 1958 if n < 2 or n > 4:
-4496 1959 raise TypeError("getnameinfo(): illegal sockaddr argument")
-4500 1960 host, port = sockaddr[0], sockaddr[1]
-4506 1961 flow = sockaddr[2] if n > 2 else 0
-4517 1962 if flow < 0 or flow > 0xFFFFF:
-4525 1963 raise OverflowError("getnameinfo(): flowinfo must be 0-1048575.")
-4530 1964 found = getaddrinfo(host, port, 0, 2, 0, AI_NUMERICHOST)
-4535 1965 if len(found) > 1:
-4538 1966 raise OSError("sockaddr resolved to multiple addresses")
-4542 1967 family = int(found[0][0])
-4548 1968 if family == 2 and n != 2:
-4553 1969 raise OSError("IPv4 sockaddr must be 2 tuple")
-4559 1970 raw = _internet(_answer(_resolve(_host(host), _system_family(family))), port, flow, sockaddr[3] if n > 3 else 0)
-4580 1971 name, service = _answer(_getnameinfo(raw, flags)).split(b"\0")
-4591 1972 return name.decode(), service.decode()
-4599 4 """This module provides socket operations and some related functions.
-4605 46 import io
-4607 50 from snakehead_sockets import (AF_INET, AF_INET6, AF_UNIX, AF_UNSPEC, SOCK_CLOEXEC, SOCK_DGRAM, SOCK_NONBLOCK, SOCK_RAW, SOCK_RDM,
-4610 0 
-4617 449 AI_ADDRCONFIG: int = _constant("AI_ADDRCONFIG")
-4619 450 AI_ALL: int = _constant("AI_ALL")
-4620 451 AI_CANONNAME: int = _constant("AI_CANONNAME")
-4622 452 AI_NUMERICHOST: int = _constant("AI_NUMERICHOST")
-4624 453 AI_NUMERICSERV: int = _constant("AI_NUMERICSERV")
-4626 454 AI_PASSIVE: int = _constant("AI_PASSIVE")
-4628 455 AI_V4MAPPED: int = _constant("AI_V4MAPPED")
-4630 456 EAI_ADDRFAMILY: int = _constant("EAI_ADDRFAMILY")
-4632 457 EAI_AGAIN: int = _constant("EAI_AGAIN")
-4634 458 EAI_BADFLAGS: int = _constant("EAI_BADFLAGS")
-4636 459 EAI_FAIL: int = _constant("EAI_FAIL")
-4638 460 EAI_FAMILY: int = _constant("EAI_FAMILY")
-4640 461 EAI_MEMORY: int = _constant("EAI_MEMORY")
-4642 462 EAI_NODATA: int = _constant("EAI_NODATA")
-4644 463 EAI_NONAME: int = _constant("EAI_NONAME")
-4646 464 EAI_OVERFLOW: int = _constant("EAI_OVERFLOW")
-4648 465 EAI_SERVICE: int = _constant("EAI_SERVICE")
-4650 466 EAI_SOCKTYPE: int = _constant("EAI_SOCKTYPE")
-4652 467 EAI_SYSTEM: int = _constant("EAI_SYSTEM")
-4654 468 IPPROTO_AH: int = _constant("IPPROTO_AH")
-4656 469 IPPROTO_DSTOPTS: int = _constant("IPPROTO_DSTOPTS")
-4658 470 IPPROTO_EGP: int = _constant("IPPROTO_EGP")
-4660 471 IPPROTO_ESP: int = _constant("IPPROTO_ESP")
-4662 472 IPPROTO_FRAGMENT: int = _constant("IPPROTO_FRAGMENT")
-4664 473 IPPROTO_GRE: int = _constant("IPPROTO_GRE")
-4666 474 IPPROTO_HOPOPTS: int = _constant("IPPROTO_HOPOPTS")
-4668 475 IPPROTO_ICMP: int = _constant("IPPROTO_ICMP")
-4670 476 IPPROTO_ICMPV6: int = _constant("IPPROTO_ICMPV6")
-4672 477 IPPROTO_IDP: int = _constant("IPPROTO_IDP")
-4674 478 IPPROTO_IGMP: int = _constant("IPPROTO_IGMP")
-4676 479 IPPROTO_IP: int = _constant("IPPROTO_IP")
-4678 480 IPPROTO_IPIP: int = _constant("IPPROTO_IPIP")
-4680 481 IPPROTO_IPV6: int = _constant("IPPROTO_IPV6")
-4682 482 IPPROTO_NONE: int = _constant("IPPROTO_NONE")
-4684 483 IPPROTO_PIM: int = _constant("IPPROTO_PIM")
-4686 484 IPPROTO_PUP: int = _constant("IPPROTO_PUP")
-4688 485 IPPROTO_RAW: int = _constant("IPPROTO_RAW")
-4690 486 IPPROTO_ROUTING: int = _constant("IPPROTO_ROUTING")
-4692 487 IPPROTO_RSVP: int = _constant("IPPROTO_RSVP")
-4694 488 IPPROTO_SCTP: int = _constant("IPPROTO_SCTP")
-4696 489 IPPROTO_TCP: int = _constant("IPPROTO_TCP")
-4698 490 IPPROTO_TP: int = _constant("IPPROTO_TP")
-4700 491 IPPROTO_UDP: int = _constant("IPPROTO_UDP")
-4702 492 IPPROTO_UDPLITE: int = _constant("IPPROTO_UDPLITE")
-4704 493 IPV6_CHECKSUM: int = _constant("IPV6_CHECKSUM")
-4706 494 IPV6_DONTFRAG: int = _constant("IPV6_DONTFRAG")
-4708 495 IPV6_DSTOPTS: int = _constant("IPV6_DSTOPTS")
-4710 496 IPV6_HOPLIMIT: int = _constant("IPV6_HOPLIMIT")
-4712 497 IPV6_HOPOPTS: int = _constant("IPV6_HOPOPTS")
-4714 498 IPV6_JOIN_GROUP: int = _constant("IPV6_JOIN_GROUP")
-4716 499 IPV6_LEAVE_GROUP: int = _constant("IPV6_LEAVE_GROUP")
-4718 500 IPV6_MULTICAST_HOPS: int = _constant("IPV6_MULTICAST_HOPS")
-4720 501 IPV6_MULTICAST_IF: int = _constant("IPV6_MULTICAST_IF")
-4722 502 IPV6_MULTICAST_LOOP: int = _constant("IPV6_MULTICAST_LOOP")
-4724 503 IPV6_NEXTHOP: int = _constant("IPV6_NEXTHOP")
-4726 504 IPV6_PATHMTU: int = _constant("IPV6_PATHMTU")
-4728 505 IPV6_PKTINFO: int = _constant("IPV6_PKTINFO")
-4730 506 IPV6_RECVDSTOPTS: int = _constant("IPV6_RECVDSTOPTS")
-4732 507 IPV6_RECVERR: int = _constant("IPV6_RECVERR")
-4734 508 IPV6_RECVHOPLIMIT: int = _constant("IPV6_RECVHOPLIMIT")
-4736 509 IPV6_RECVHOPOPTS: int = _constant("IPV6_RECVHOPOPTS")
-4738 510 IPV6_RECVPATHMTU: int = _constant("IPV6_RECVPATHMTU")
-4740 511 IPV6_RECVPKTINFO: int = _constant("IPV6_RECVPKTINFO")
-4742 512 IPV6_RECVRTHDR: int = _constant("IPV6_RECVRTHDR")
-4744 513 IPV6_RECVTCLASS: int = _constant("IPV6_RECVTCLASS")
-4746 514 IPV6_RTHDR: int = _constant("IPV6_RTHDR")
-4748 515 IPV6_RTHDRDSTOPTS: int = _constant("IPV6_RTHDRDSTOPTS")
-4750 516 IPV6_RTHDR_TYPE_0: int = _constant("IPV6_RTHDR_TYPE_0")
-4752 517 IPV6_TCLASS: int = _constant("IPV6_TCLASS")
-4754 518 IPV6_UNICAST_HOPS: int = _constant("IPV6_UNICAST_HOPS")
-4756 519 IPV6_V6ONLY: int = _constant("IPV6_V6ONLY")
-4758 520 IP_ADD_MEMBERSHIP: int = _constant("IP_ADD_MEMBERSHIP")
-4760 521 IP_ADD_SOURCE_MEMBERSHIP: int = _constant("IP_ADD_SOURCE_MEMBERSHIP")
-4762 522 IP_BIND_ADDRESS_NO_PORT: int = _constant("IP_BIND_ADDRESS_NO_PORT")
-4764 523 IP_BLOCK_SOURCE: int = _constant("IP_BLOCK_SOURCE")
-4766 524 IP_DEFAULT_MULTICAST_LOOP: int = _constant("IP_DEFAULT_MULTICAST_LOOP")
-4768 525 IP_DEFAULT_MULTICAST_TTL: int = _constant("IP_DEFAULT_MULTICAST_TTL")
-4770 526 IP_DROP_MEMBERSHIP: int = _constant("IP_DROP_MEMBERSHIP")
-4772 527 IP_DROP_SOURCE_MEMBERSHIP: int = _constant("IP_DROP_SOURCE_MEMBERSHIP")
-4774 528 IP_FREEBIND: int = _constant("IP_FREEBIND")
-4776 529 IP_HDRINCL: int = _constant("IP_HDRINCL")
-4778 530 IP_MAX_MEMBERSHIPS: int = _constant("IP_MAX_MEMBERSHIPS")
-4780 531 IP_MULTICAST_IF: int = _constant("IP_MULTICAST_IF")
-4782 532 IP_MULTICAST_LOOP: int = _constant("IP_MULTICAST_LOOP")
-4784 533 IP_MULTICAST_TTL: int = _constant("IP_MULTICAST_TTL")
-4786 534 IP_OPTIONS: int = _constant("IP_OPTIONS")
-4788 535 IP_PKTINFO: int = _constant("IP_PKTINFO")
-4790 536 IP_RECVERR: int = _constant("IP_RECVERR")
-4792 537 IP_RECVOPTS: int = _constant("IP_RECVOPTS")
-4794 538 IP_RECVORIGDSTADDR: int = _constant("IP_RECVORIGDSTADDR")
-4796 539 IP_RECVRETOPTS: int = _constant("IP_RECVRETOPTS")
-4798 540 IP_RECVTOS: int = _constant("IP_RECVTOS")
-4800 541 IP_RECVTTL: int = _constant("IP_RECVTTL")
-4802 542 IP_RETOPTS: int = _constant("IP_RETOPTS")
-4804 543 IP_TOS: int = _constant("IP_TOS")
-4806 544 IP_TRANSPARENT: int = _constant("IP_TRANSPARENT")
-4808 545 IP_TTL: int = _constant("IP_TTL")
-4810 546 IP_UNBLOCK_SOURCE: int = _constant("IP_UNBLOCK_SOURCE")
-4812 547 MSG_CMSG_CLOEXEC: int = _constant("MSG_CMSG_CLOEXEC")
-4814 548 MSG_CONFIRM: int = _constant("MSG_CONFIRM")
-4816 549 MSG_CTRUNC: int = _constant("MSG_CTRUNC")
-4818 550 MSG_DONTROUTE: int = _constant("MSG_DONTROUTE")
-4820 551 MSG_DONTWAIT: int = _constant("MSG_DONTWAIT")
-4822 552 MSG_EOR: int = _constant("MSG_EOR")
-4824 553 MSG_ERRQUEUE: int = _constant("MSG_ERRQUEUE")
-4826 554 MSG_FASTOPEN: int = _constant("MSG_FASTOPEN")
-4828 555 MSG_MORE: int = _constant("MSG_MORE")
-4830 556 MSG_NOSIGNAL: int = _constant("MSG_NOSIGNAL")
-4832 557 MSG_OOB: int = _constant("MSG_OOB")
-4834 558 MSG_PEEK: int = _constant("MSG_PEEK")
-4836 559 MSG_TRUNC: int = _constant("MSG_TRUNC")
-4838 560 MSG_WAITALL: int = _constant("MSG_WAITALL")
-4840 561 NI_DGRAM: int = _constant("NI_DGRAM")
-4842 562 NI_IDN: int = _constant("NI_IDN")
-4843 563 NI_MAXHOST: int = _constant("NI_MAXHOST")
-4845 564 NI_MAXSERV: int = _constant("NI_MAXSERV")
-4847 565 NI_NAMEREQD: int = _constant("NI_NAMEREQD")
-4849 566 NI_NOFQDN: int = _constant("NI_NOFQDN")
-4851 567 NI_NUMERICHOST: int = _constant("NI_NUMERICHOST")
-4853 568 NI_NUMERICSERV: int = _constant("NI_NUMERICSERV")
-4855 569 SCM_CREDENTIALS: int = _constant("SCM_CREDENTIALS")
-4857 570 SCM_RIGHTS: int = _constant("SCM_RIGHTS")
-4859 571 SHUT_RD: int = _constant("SHUT_RD")
-4861 572 SHUT_RDWR: int = _constant("SHUT_RDWR")
-4863 573 SHUT_WR: int = _constant("SHUT_WR")
-4865 574 SOL_IP: int = _constant("SOL_IP")
-4867 575 SOL_SOCKET: int = _constant("SOL_SOCKET")
-4869 576 SOL_TCP: int = _constant("SOL_TCP")
-4871 577 SOL_UDP: int = _constant("SOL_UDP")
-4873 578 SOMAXCONN: int = _constant("SOMAXCONN")
-4875 579 SO_ACCEPTCONN: int = _constant("SO_ACCEPTCONN")
-4877 580 SO_BINDTODEVICE: int = _constant("SO_BINDTODEVICE")
-4879 581 SO_BINDTOIFINDEX: int = _constant("SO_BINDTOIFINDEX")
-4881 582 SO_BROADCAST: int = _constant("SO_BROADCAST")
-4883 583 SO_DEBUG: int = _constant("SO_DEBUG")
-4885 584 SO_DOMAIN: int = _constant("SO_DOMAIN")
-4887 585 SO_DONTROUTE: int = _constant("SO_DONTROUTE")
-4889 586 SO_ERROR: int = _constant("SO_ERROR")
-4891 587 SO_INCOMING_CPU: int = _constant("SO_INCOMING_CPU")
-4893 588 SO_KEEPALIVE: int = _constant("SO_KEEPALIVE")
-4895 589 SO_LINGER: int = _constant("SO_LINGER")
-4897 590 SO_MARK: int = _constant("SO_MARK")
-4899 591 SO_OOBINLINE: int = _constant("SO_OOBINLINE")
-4901 592 SO_ORIGINAL_DST: int = _constant("SO_ORIGINAL_DST")
-4903 593 SO_PASSCRED: int = _constant("SO_PASSCRED")
-4905 594 SO_PASSSEC: int = _constant("SO_PASSSEC")
-4907 595 SO_PEERCRED: int = _constant("SO_PEERCRED")
-4909 596 SO_PEERSEC: int = _constant("SO_PEERSEC")
-4911 597 SO_PRIORITY: int = _constant("SO_PRIORITY")
-4913 598 SO_PROTOCOL: int = _constant("SO_PROTOCOL")
-4915 599 SO_RCVBUF: int = _constant("SO_RCVBUF")
-4917 600 SO_RCVLOWAT: int = _constant("SO_RCVLOWAT")
-4919 601 SO_RCVTIMEO: int = _constant("SO_RCVTIMEO")
-4921 602 SO_REUSEADDR: int = _constant("SO_REUSEADDR")
-4923 603 SO_REUSEPORT: int = _constant("SO_REUSEPORT")
-4925 604 SO_SNDBUF: int = _constant("SO_SNDBUF")
-4927 605 SO_SNDLOWAT: int = _constant("SO_SNDLOWAT")
-4929 606 SO_SNDTIMEO: int = _constant("SO_SNDTIMEO")
-4931 607 SO_TYPE: int = _constant("SO_TYPE")
-4933 608 TCP_CONGESTION: int = _constant("TCP_CONGESTION")
-4935 609 TCP_CORK: int = _constant("TCP_CORK")
-4937 610 TCP_DEFER_ACCEPT: int = _constant("TCP_DEFER_ACCEPT")
-4939 611 TCP_FASTOPEN: int = _constant("TCP_FASTOPEN")
-4941 612 TCP_INFO: int = _constant("TCP_INFO")
-4943 613 TCP_KEEPCNT: int = _constant("TCP_KEEPCNT")
-4945 614 TCP_KEEPIDLE: int = _constant("TCP_KEEPIDLE")
-4947 615 TCP_KEEPINTVL: int = _constant("TCP_KEEPINTVL")
-4949 616 TCP_LINGER2: int = _constant("TCP_LINGER2")
-4951 617 TCP_MAXSEG: int = _constant("TCP_MAXSEG")
-4953 618 TCP_MD5SIG: int = _constant("TCP_MD5SIG")
-4955 619 TCP_NODELAY: int = _constant("TCP_NODELAY")
-4957 620 TCP_QUEUE_SEQ: int = _constant("TCP_QUEUE_SEQ")
-4959 621 TCP_QUICKACK: int = _constant("TCP_QUICKACK")
-4961 622 TCP_REPAIR: int = _constant("TCP_REPAIR")
-4963 623 TCP_REPAIR_OPTIONS: int = _constant("TCP_REPAIR_OPTIONS")
-4965 624 TCP_REPAIR_QUEUE: int = _constant("TCP_REPAIR_QUEUE")
-4967 625 TCP_SYNCNT: int = _constant("TCP_SYNCNT")
-4969 626 TCP_THIN_DUPACK: int = _constant("TCP_THIN_DUPACK")
-4971 627 TCP_THIN_LINEAR_TIMEOUTS: int = _constant("TCP_THIN_LINEAR_TIMEOUTS")
-4973 628 TCP_TIMESTAMP: int = _constant("TCP_TIMESTAMP")
-4975 629 TCP_USER_TIMEOUT: int = _constant("TCP_USER_TIMEOUT")
-4977 630 TCP_WINDOW_CLAMP: int = _constant("TCP_WINDOW_CLAMP")
-4979 641 EBADF: int = _constant("EBADF")
-4980 642 EAGAIN: int = _constant("EAGAIN")
-4982 643 EWOULDBLOCK: int = _constant("EWOULDBLOCK")
-4985 645 has_ipv6: bool = True
-4987 647 error = OSError
-4988 648 timeout = TimeoutError
-4991 660 _INET: int = _constant("AF_INET")
-4992 661 _INET6: int = _constant("AF_INET6")
-4994 662 _UNIX: int = _constant("AF_UNIX")
-4996 787 _default_timeout: float = -1.0
-4998 835 _NO_MORE = (-24, -23, -65536 - 10024)   # EMFILE, ENFILE, WSAEMFILE
-5003 1393 SocketType = socket
-5006 1807 _GLOBAL_DEFAULT_TIMEOUT: Any = _Default()
-5009 1810 def create_connection(address: Any, timeout: Any = _GLOBAL_DEFAULT_TIMEOUT, source_address: Any = None, *,
-5015 4 """This module provides socket operations and some related functions.
-g 5185
-5186 4 """This module provides socket operations and some related functions.
-g 5194
-5195 4 """This module provides socket operations and some related functions.
-g 5197
-5198 4 """This module provides socket operations and some related functions.
-g 5200
-5201 4 """This module provides socket operations and some related functions.
-g 5203
-5204 4 """This module provides socket operations and some related functions.
+2810 825 def _made_one(family, kind, proto):
+2814 826 """The reply that has a new descriptor. A system that has no more gets one more chance after a collection, which closes
+2818 828 reply = _open(_system_family(family), int(kind), proto)
+2826 829 if _left(reply) in _NO_MORE:
+2830 830 _collect()
+2832 831 reply = _open(_system_family(family), int(kind), proto)
+2838 832 return reply
+2842 838 def _collect():
+2846 841 gc.collect()
+2850 1396 def _room_in(buffer, nbytes, caller):
+2859 1397 if isinstance(buffer, bytes):
+2865 1398 raise TypeError(f"{caller}() argument 1 must be read-write bytes-like object, not bytes")
+2873 1399 if nbytes < 0:
+2876 1400 raise ValueError(f"negative buffersize in {caller}")
+2882 1401 if nbytes > len(buffer):
+2886 1402 raise ValueError("buffer too small for requested bytes")
+2890 1403 return nbytes or len(buffer)
+2900 1406 def _three(data, at):
+2914 1407 return (int.from_bytes(data[at : at + 4], sys.byteorder, signed=True), int.from_bytes(data[at + 4 : at + 8], sys.byteorder, signed=True),
+2931 1408 int.from_bytes(data[at + 8 : at + 12], sys.byteorder, signed=True))
+2941 1407 return (int.from_bytes(data[at : at + 4], sys.byteorder, signed=True), int.from_bytes(data[at + 4 : at + 8], sys.byteorder, signed=True),
+2942 1408 int.from_bytes(data[at + 8 : at + 12], sys.byteorder, signed=True))
+2954 1485 def fromfd(fd: int, family: Any, type: Any, proto: int = 0) -> socket:
+2959 1491 return socket(family, type, proto, dup(fd))
+2967 1494 def send_fds(sock: socket, buffers: Any, fds: Any, flags: int = 0, address: Any = None) -> int:
+2973 1495 """send_fds(sock, buffers, fds[, flags[, address]]) -> integer
+2977 1499 packed = b"".join([int(fd).to_bytes(4, sys.byteorder, signed=True) for fd in fds])
+2994 1500 return sock.sendmsg(buffers, [(SOL_SOCKET, SCM_RIGHTS, packed)])
+3005 1503 def recv_fds(sock: socket, bufsize: int, maxfds: int, flags: int = 0) -> tuple[bytes, list[int], int, Any]:
+3012 1504 """recv_fds(sock, bufsize, maxfds[, flags]) -> (data, list of file
+3020 1510 fds = []
+3022 1511 msg, ancdata, flags, addr = sock.recvmsg(bufsize, CMSG_LEN(maxfds * 4))
+3047 1512 for level, kind, data in ancdata:
+3060 1513 if level == SOL_SOCKET and kind == SCM_RIGHTS:
+3069 1514 for i in range(0, len(data) - 3, 4):
+3089 1515 fds.append(int.from_bytes(data[i : i + 4], sys.byteorder, signed=True))
+3113 1516 return msg, fds, flags, addr
+3124 1519 def _pair_over_tcp(family, type, proto):
+3143 1521 if family == 2:
+3160 1522 host = "127.0.0.1"
+3167 1523 elif family == 10:
+3169 1524 host = "::1"
+3173 1526 raise ValueError("Only AF_INET and AF_INET6 socket address families are supported")
+3180 1527 if type != 1:
+3183 1528 raise ValueError("Only SOCK_STREAM socket type is supported")
+3188 1529 if proto != 0:
+3191 1530 raise ValueError("Only protocol zero is supported")
+3195 1531 lsock = socket(family, type, proto)
+3199 1532 try:
+3200 1533 lsock.bind((host, 0))
+3202 1534 lsock.listen()
+3204 1536 port = lsock.getsockname()[1]
+3209 1537 csock = socket(family, type, proto)
+3213 1538 try:
+3214 1539 csock.setblocking(False)
+3215 1540 try:
+3216 1541 csock.connect((host, port))
+l 3216 3218
+l 3219 3219
+3220 1544 csock.setblocking(True)
+3222 1545 ssock, _ = lsock.accept()
+l 3214 3228
+3229 1547 csock.close()
+3231 1548 raise
+l 3229 3232
+l 3200 3233
+3234 1550 lsock.close()
+l 3234 3235
+3236 1553 try:
+3240 1554 if ssock.getsockname() != csock.getpeername() or csock.getsockname() != ssock.getpeername():
+3254 1555 raise ConnectionError("Unexpected peer connection")
+l 3237 3257
+3258 1557 ssock.close()
+3259 1558 csock.close()
+3261 1559 raise
+l 3258 3262
+3263 1560 return ssock, csock
+3272 1563 def socketpair(family: Any = None, type: Any = 1, proto: int = 0) -> tuple[socket, socket]:
+3280 1564 """socketpair([family[, type[, proto]]]) -> (socket object, socket object)
+3282 1570 if sys.platform == "win32":
+3285 1571 return _pair_over_tcp(2 if family is None else family, type, proto)
+3300 1572 if family is None:
+3301 1573 family = 1
+3304 1574 reply = _pair(_system_family(family), int(type), proto)
+3310 1575 _checked(_left(reply))
+3313 1576 both = _data(reply)
+3317 1577 return (socket(family, type, proto, int.from_bytes(both[:8], sys.byteorder)),
+3329 1578 socket(family, type, proto, int.from_bytes(both[8:], sys.byteorder)))
+3342 1577 return (socket(family, type, proto, int.from_bytes(both[:8], sys.byteorder)),
+3343 1578 socket(family, type, proto, int.from_bytes(both[8:], sys.byteorder)))
+3347 1581 def gethostname() -> str:
+3351 1582 """gethostname() -> string
+3352 1585 reply = _hostname()
+3354 1586 _checked(_left(reply))
+3357 1587 return _data(reply).decode("utf-8", "surrogateescape")
+3366 1590 def gethostbyname(hostname: str, /) -> str:
+3371 1594 return _host_of(_answer(_resolve(_host(hostname), 2)))
+3384 1597 def _entry(reply):
+3389 1598 if _failure(reply) != 0:
+3398 1599 raise herror(_left(reply), _message(reply))
+3405 1600 words = _data(reply).decode("utf-8", "surrogateescape").split("\0")
+3411 1601 end = words.index("", 1)
+3414 1602 return words[0], words[1:end], words[end + 1 : -1]
+3427 1605 def gethostbyname_ex(hostname: str, /) -> tuple[str, list[str], list[str]]:
+3431 1606 """gethostbyname_ex(host) -> (name, aliaslist, addresslist)
+3434 1610 name = _host(hostname)
+3436 1611 return _entry(_host_entry(_answer(_resolve(name, 2)), name, False))
+3454 1614 def gethostbyaddr(ip_address: str, /) -> tuple[str, list[str], list[str]]:
+3458 1615 """gethostbyaddr(host) -> (name, aliaslist, addresslist)
+3461 1619 name = _host(ip_address)
+3463 1620 return _entry(_host_entry(_answer(_resolve(name, 0)), name, True))
+3481 1623 def getservbyname(servicename: str, protocolname: str = "", /) -> int:
+3485 1624 """getservbyname(servicename[, protocolname]) -> integer
+3487 1629 port = _service_port(servicename.encode(), protocolname.encode())
+3493 1630 if port < 0:
+3496 1631 raise OSError("service/proto not found")
+3499 1632 return port
+3504 1635 def getservbyport(port: int, protocolname: str = "", /) -> str:
+3509 1636 """getservbyport(port[, protocolname]) -> string
+3510 1641 if port < 0 or port > 0xFFFF:
+3512 1642 raise OverflowError("getservbyport: port must be 0-65535.")
+3516 1643 name = _service_name(port, protocolname.encode())
+3521 1644 if not name:
+3524 1645 raise OSError("port/proto not found")
+3528 1646 return name.decode()
+3534 1649 def getprotobyname(protocolname: str, /) -> int:
+3538 1650 """getprotobyname(name) -> integer
+3540 1653 n = _protocol_number(protocolname.encode())
+3545 1654 if n < 0:
+3548 1655 raise OSError("protocol not found")
+3551 1656 return n
+3560 1659 def _swapped(x, size):
+3571 1660 if x < 0:
+3574 1661 raise ValueError("Cannot convert negative int")
+3579 1662 if x >> (8 * size):
+3584 1663 raise OverflowError(f"Python int too large for C uint{size * 8}_t")
+3591 1664 return int.from_bytes(x.to_bytes(size, "big"), sys.byteorder)
+3607 1687 def inet_aton(ip_addr: str, /) -> bytes:
+3611 1688 """Convert an IP address in string format (123.45.67.89) to the 32-bit packed binary format used in low-level network functions."""
+3613 1689 packed = _aton(ip_addr.encode())
+3618 1690 if not packed:
+3621 1691 raise OSError("illegal IP address string passed to inet_aton")
+3625 1692 return packed
+3630 1695 def inet_ntoa(packed_ip: Any, /) -> str:
+3634 1696 """Convert an IP address from 32-bit packed binary format to string format."""
+3635 1697 packed = _content(packed_ip)
+3638 1698 if len(packed) != 4:
+3641 1699 raise OSError("packed IP wrong length for inet_ntoa")
+3645 1700 return _ntop(_INET, packed)
+3650 1703 def inet_pton(address_family: Any, ip_string: str, /) -> bytes:
+3654 1704 """inet_pton(af, ip) -> packed IP address string
+3657 1708 reply = _pton(_system_family(address_family), ip_string.encode())
+3662 1709 r = _left(reply)
+3666 1710 if r == 0:
+3669 1711 raise OSError("illegal IP address string passed to inet_pton")
+3672 1712 _checked(r)
+3674 1713 return _data(reply)
+3679 1716 def inet_ntop(address_family: Any, packed_ip: Any, /) -> str:
+3683 1717 """inet_ntop(af, packed_ip) -> string formatted IP address
+3685 1720 packed = _content(packed_ip)
+3688 1721 if address_family != 2 and address_family != 10:
+3693 1722 raise ValueError(f"unknown address family {int(address_family)}")
+3700 1723 if len(packed) != (4 if address_family == 2 else 16):
+3704 1724 raise ValueError("invalid length of packed IP address string")
+3708 1725 return _ntop(_system_family(address_family), packed)
+3715 1728 def if_nameindex() -> list[tuple[int, str]]:
+3726 1729 """if_nameindex()
+3735 1732 reply = _interfaces()
+3737 1733 _checked(_left(reply))
+3740 1734 data = _data(reply)
+3742 1735 out = []
+3743 1736 at = 0
+3749 1737 while at < len(data):
+3755 1738 end = data.index(b"\0", at + 4)
+3762 1739 out.append((int.from_bytes(data[at : at + 4], sys.byteorder), data[at + 4 : end].decode("utf-8", "surrogateescape")))
+3781 1740 at = end + 1
+3784 1741 return out
+3796 1744 def if_nametoindex(oname: str, /) -> int:
+3800 1745 """Returns the interface index corresponding to the interface name if_name."""
+3802 1746 n = _interface_number(oname.encode("utf-8", "surrogateescape"))
+3807 1747 if n == 0:
+3810 1748 raise OSError(19, "No such device")
+3814 1749 return n
+3819 1752 def if_indextoname(index: int, /) -> str:
+3823 1753 """Returns the interface name corresponding to the interface index if_index."""
+3824 1754 reply = _interface_name(index)
+3826 1755 _checked(_left(reply))
+3829 1756 return _data(reply).decode("utf-8", "surrogateescape")
+3839 1759 def CMSG_LEN(length: int, /) -> int:
+3843 1764 if length < 0 or length > 0x7FFFFFFF:
+3845 1765 raise OverflowError("CMSG_LEN() argument out of range")
+3848 1766 return _message_space(length, False)
+3857 1769 def CMSG_SPACE(length: int, /) -> int:
+3861 1775 if length < 0 or length > 0x7FFFFFFF:
+3863 1776 raise OverflowError("CMSG_SPACE() argument out of range")
+3866 1777 return _message_space(length, True)
+3870 1780 def getfqdn(name: str = "") -> str:
+3876 1781 """Get fully qualified domain name from name.
+3883 1790 name = name.strip()
+3884 1791 if not name or name in ("0.0.0.0", "::"):
+3885 1792 name = gethostname()
+3887 1793 try:
+3889 1794 hostname, aliases, _ = gethostbyaddr(name)
+l 3888 3899
+3900 1796 return name
+l 3900 3902
+3903 1793 try:
+3909 1797 for one in [hostname, *aliases]:
+3916 1798 if "." in one:
+3919 1799 return one
+3923 1797 for one in [hostname, *aliases]:
+3925 1800 return hostname
+3931 1810 def create_connection(address: Any, timeout: Any = _GLOBAL_DEFAULT_TIMEOUT, source_address: Any = None, *,
+3943 1812 """Connect to *address* and return the socket object.
+3952 1827 if all_errors:
+3957 1828 raise NotImplementedError("create_connection(all_errors=True) is not supported by Snakehead yet")
+3966 1829 host, port = address
+3970 1830 exceptions = []
+3986 1831 for af, socktype, proto, _, sa in getaddrinfo(host, port, 0, 1):
+4000 1832 sock = None
+4001 1833 try:
+4003 1834 sock = socket(af, socktype, proto)
+4009 1835 if timeout is not _GLOBAL_DEFAULT_TIMEOUT:
+4012 1836 sock.settimeout(timeout)
+4016 1837 if source_address:
+4018 1838 sock.bind(source_address)
+4020 1839 sock.connect(sa)
+4022 1840 return sock
+l 4002 4025
+4027 1842 exceptions.clear()  # raise only the last error
+4028 1843 exceptions.append(exc)
+4029 1844 if sock is not None:
+4030 1845 sock.close()
+l 4026 4032
+4033 1833 try:
+4038 1846 if exceptions:
+4041 1847 raise exceptions[0]
+4049 1848 raise OSError("getaddrinfo returns an empty list")
+4053 1851 def has_dualstack_ipv6() -> bool:
+4060 1852 """Return True if the platform supports creating a SOCK_STREAM socket
+4062 1855 try:
+4066 1856 with socket(10, 1) as sock:
+4071 1857 sock.setsockopt(IPPROTO_IPV6, IPV6_V6ONLY, 0)
+4075 1858 return True
+l 4068 4077
+4078 1856 with socket(10, 1) as sock:
+l 4063 4080
+4081 1860 return False
+l 4081 4082
+4083 1855 try:
+4088 1863 def create_server(address: Any, *, family: Any = 2, backlog: int | None = None, reuse_port: bool = False,
+4104 1865 """Convenience function which creates a SOCK_STREAM type socket
+4105 1882 if reuse_port and SO_REUSEPORT < 0:
+4107 1883 raise ValueError("SO_REUSEPORT not supported on this platform")
+4112 1884 if dualstack_ipv6:
+4115 1885 if not has_dualstack_ipv6():
+4118 1886 raise ValueError("dualstack_ipv6 not supported on this platform")
+4123 1887 if family != 10:
+4126 1888 raise ValueError("dualstack_ipv6 requires AF_INET6 family")
+4131 1889 sock = socket(family, 1)
+4134 1890 try:
+4135 1892 if sys.platform != "win32":
+4136 1893 sock.setsockopt(SOL_SOCKET, SO_REUSEADDR, 1)
+4143 1894 if reuse_port and (family == 2 or family == 10):
+4151 1895 sock.setsockopt(SOL_SOCKET, SO_REUSEPORT, 1)
+4159 1896 if family == 10:
+4162 1897 sock.setsockopt(IPPROTO_IPV6, IPV6_V6ONLY, 0 if dualstack_ipv6 else 1)
+4169 1898 try:
+4170 1899 sock.bind(address)
+l 4170 4171
+4174 1901 raise OSError(err.errno, "%s (while attempting to bind on address %r)" % (err.strerror, address)) from None
+l 4172 4186
+4187 1902 if backlog is None:
+4188 1903 sock.listen()
+4190 1905 sock.listen(backlog)
+4193 1906 return sock
+l 4135 4195
+4196 1908 sock.close()
+4198 1909 raise
+l 4196 4199
+4200 1890 try:
+4205 1912 def getaddrinfo(host: Any, port: Any, family: Any = 0, type: Any = 0, proto: int = 0, flags: int = 0) -> list[Any]:
+4212 1913 """Resolve host and port into list of address info entries.
+4225 1926 name = b"" if host is None else _host(host)
+4239 1927 if port is None:
+4240 1928 service = b""
+4241 1929 elif isinstance(port, int):
+4243 1930 service = str(int(port)).encode()
+4247 1931 elif isinstance(port, str):
+4249 1932 service = port.encode()
+4257 1933 elif isinstance(port, bytes):
+4261 1934 service = port
+4264 1936 raise OSError("Int or String expected")
+4269 1937 data = _answer(_getaddrinfo(name, host is None, service, port is None, _system_family(family), int(type), proto, flags))
+4278 1938 out = []
+4279 1939 at = 0
+4289 1940 while at < len(data):
+4295 1941 af, kind, protocol = _three(data, at)
+4304 1942 named, size, _ = _three(data + b"\0\0\0\0", at + 12)
+4315 1943 at += 20
+4317 1944 canonical = data[at : at + named].decode("utf-8", "surrogateescape")
+4323 1945 at += named
+4326 1946 out.append((_family(af), _kind(kind), protocol, canonical, _address(data[at : at + size])))
+4336 1947 at += size
+4340 1948 return out
+4345 1951 def getnameinfo(sockaddr: Any, flags: int, /) -> tuple[str, str]:
+4352 1952 """getnameinfo(sockaddr, flags) --> (host, port)
+4363 1955 if not isinstance(sockaddr, tuple):
+4368 1956 raise TypeError("getnameinfo() argument 1 must be a tuple")
+4377 1957 n = len(sockaddr)
+4381 1958 if n < 2 or n > 4:
+4389 1959 raise TypeError("getnameinfo(): illegal sockaddr argument")
+4393 1960 host, port = sockaddr[0], sockaddr[1]
+4399 1961 flow = sockaddr[2] if n > 2 else 0
+4410 1962 if flow < 0 or flow > 0xFFFFF:
+4418 1963 raise OverflowError("getnameinfo(): flowinfo must be 0-1048575.")
+4423 1964 found = getaddrinfo(host, port, 0, 2, 0, AI_NUMERICHOST)
+4428 1965 if len(found) > 1:
+4431 1966 raise OSError("sockaddr resolved to multiple addresses")
+4435 1967 family = int(found[0][0])
+4441 1968 if family == 2 and n != 2:
+4446 1969 raise OSError("IPv4 sockaddr must be 2 tuple")
+4452 1970 raw = _internet(_answer(_resolve(_host(host), _system_family(family))), port, flow, sockaddr[3] if n > 3 else 0)
+4473 1971 name, service = _answer(_getnameinfo(raw, flags)).split(b"\0")
+4484 1972 return name.decode(), service.decode()
+4492 4 """This module provides socket operations and some related functions.
+4498 46 import io
+4500 50 from snakehead_sockets import (AF_INET, AF_INET6, AF_UNIX, AF_UNSPEC, SOCK_CLOEXEC, SOCK_DGRAM, SOCK_NONBLOCK, SOCK_RAW, SOCK_RDM,
+4503 0 
+4510 449 AI_ADDRCONFIG: int = _constant("AI_ADDRCONFIG")
+4512 450 AI_ALL: int = _constant("AI_ALL")
+4513 451 AI_CANONNAME: int = _constant("AI_CANONNAME")
+4515 452 AI_NUMERICHOST: int = _constant("AI_NUMERICHOST")
+4517 453 AI_NUMERICSERV: int = _constant("AI_NUMERICSERV")
+4519 454 AI_PASSIVE: int = _constant("AI_PASSIVE")
+4521 455 AI_V4MAPPED: int = _constant("AI_V4MAPPED")
+4523 456 EAI_ADDRFAMILY: int = _constant("EAI_ADDRFAMILY")
+4525 457 EAI_AGAIN: int = _constant("EAI_AGAIN")
+4527 458 EAI_BADFLAGS: int = _constant("EAI_BADFLAGS")
+4529 459 EAI_FAIL: int = _constant("EAI_FAIL")
+4531 460 EAI_FAMILY: int = _constant("EAI_FAMILY")
+4533 461 EAI_MEMORY: int = _constant("EAI_MEMORY")
+4535 462 EAI_NODATA: int = _constant("EAI_NODATA")
+4537 463 EAI_NONAME: int = _constant("EAI_NONAME")
+4539 464 EAI_OVERFLOW: int = _constant("EAI_OVERFLOW")
+4541 465 EAI_SERVICE: int = _constant("EAI_SERVICE")
+4543 466 EAI_SOCKTYPE: int = _constant("EAI_SOCKTYPE")
+4545 467 EAI_SYSTEM: int = _constant("EAI_SYSTEM")
+4547 468 IPPROTO_AH: int = _constant("IPPROTO_AH")
+4549 469 IPPROTO_DSTOPTS: int = _constant("IPPROTO_DSTOPTS")
+4551 470 IPPROTO_EGP: int = _constant("IPPROTO_EGP")
+4553 471 IPPROTO_ESP: int = _constant("IPPROTO_ESP")
+4555 472 IPPROTO_FRAGMENT: int = _constant("IPPROTO_FRAGMENT")
+4557 473 IPPROTO_GRE: int = _constant("IPPROTO_GRE")
+4559 474 IPPROTO_HOPOPTS: int = _constant("IPPROTO_HOPOPTS")
+4561 475 IPPROTO_ICMP: int = _constant("IPPROTO_ICMP")
+4563 476 IPPROTO_ICMPV6: int = _constant("IPPROTO_ICMPV6")
+4565 477 IPPROTO_IDP: int = _constant("IPPROTO_IDP")
+4567 478 IPPROTO_IGMP: int = _constant("IPPROTO_IGMP")
+4569 479 IPPROTO_IP: int = _constant("IPPROTO_IP")
+4571 480 IPPROTO_IPIP: int = _constant("IPPROTO_IPIP")
+4573 481 IPPROTO_IPV6: int = _constant("IPPROTO_IPV6")
+4575 482 IPPROTO_NONE: int = _constant("IPPROTO_NONE")
+4577 483 IPPROTO_PIM: int = _constant("IPPROTO_PIM")
+4579 484 IPPROTO_PUP: int = _constant("IPPROTO_PUP")
+4581 485 IPPROTO_RAW: int = _constant("IPPROTO_RAW")
+4583 486 IPPROTO_ROUTING: int = _constant("IPPROTO_ROUTING")
+4585 487 IPPROTO_RSVP: int = _constant("IPPROTO_RSVP")
+4587 488 IPPROTO_SCTP: int = _constant("IPPROTO_SCTP")
+4589 489 IPPROTO_TCP: int = _constant("IPPROTO_TCP")
+4591 490 IPPROTO_TP: int = _constant("IPPROTO_TP")
+4593 491 IPPROTO_UDP: int = _constant("IPPROTO_UDP")
+4595 492 IPPROTO_UDPLITE: int = _constant("IPPROTO_UDPLITE")
+4597 493 IPV6_CHECKSUM: int = _constant("IPV6_CHECKSUM")
+4599 494 IPV6_DONTFRAG: int = _constant("IPV6_DONTFRAG")
+4601 495 IPV6_DSTOPTS: int = _constant("IPV6_DSTOPTS")
+4603 496 IPV6_HOPLIMIT: int = _constant("IPV6_HOPLIMIT")
+4605 497 IPV6_HOPOPTS: int = _constant("IPV6_HOPOPTS")
+4607 498 IPV6_JOIN_GROUP: int = _constant("IPV6_JOIN_GROUP")
+4609 499 IPV6_LEAVE_GROUP: int = _constant("IPV6_LEAVE_GROUP")
+4611 500 IPV6_MULTICAST_HOPS: int = _constant("IPV6_MULTICAST_HOPS")
+4613 501 IPV6_MULTICAST_IF: int = _constant("IPV6_MULTICAST_IF")
+4615 502 IPV6_MULTICAST_LOOP: int = _constant("IPV6_MULTICAST_LOOP")
+4617 503 IPV6_NEXTHOP: int = _constant("IPV6_NEXTHOP")
+4619 504 IPV6_PATHMTU: int = _constant("IPV6_PATHMTU")
+4621 505 IPV6_PKTINFO: int = _constant("IPV6_PKTINFO")
+4623 506 IPV6_RECVDSTOPTS: int = _constant("IPV6_RECVDSTOPTS")
+4625 507 IPV6_RECVERR: int = _constant("IPV6_RECVERR")
+4627 508 IPV6_RECVHOPLIMIT: int = _constant("IPV6_RECVHOPLIMIT")
+4629 509 IPV6_RECVHOPOPTS: int = _constant("IPV6_RECVHOPOPTS")
+4631 510 IPV6_RECVPATHMTU: int = _constant("IPV6_RECVPATHMTU")
+4633 511 IPV6_RECVPKTINFO: int = _constant("IPV6_RECVPKTINFO")
+4635 512 IPV6_RECVRTHDR: int = _constant("IPV6_RECVRTHDR")
+4637 513 IPV6_RECVTCLASS: int = _constant("IPV6_RECVTCLASS")
+4639 514 IPV6_RTHDR: int = _constant("IPV6_RTHDR")
+4641 515 IPV6_RTHDRDSTOPTS: int = _constant("IPV6_RTHDRDSTOPTS")
+4643 516 IPV6_RTHDR_TYPE_0: int = _constant("IPV6_RTHDR_TYPE_0")
+4645 517 IPV6_TCLASS: int = _constant("IPV6_TCLASS")
+4647 518 IPV6_UNICAST_HOPS: int = _constant("IPV6_UNICAST_HOPS")
+4649 519 IPV6_V6ONLY: int = _constant("IPV6_V6ONLY")
+4651 520 IP_ADD_MEMBERSHIP: int = _constant("IP_ADD_MEMBERSHIP")
+4653 521 IP_ADD_SOURCE_MEMBERSHIP: int = _constant("IP_ADD_SOURCE_MEMBERSHIP")
+4655 522 IP_BIND_ADDRESS_NO_PORT: int = _constant("IP_BIND_ADDRESS_NO_PORT")
+4657 523 IP_BLOCK_SOURCE: int = _constant("IP_BLOCK_SOURCE")
+4659 524 IP_DEFAULT_MULTICAST_LOOP: int = _constant("IP_DEFAULT_MULTICAST_LOOP")
+4661 525 IP_DEFAULT_MULTICAST_TTL: int = _constant("IP_DEFAULT_MULTICAST_TTL")
+4663 526 IP_DROP_MEMBERSHIP: int = _constant("IP_DROP_MEMBERSHIP")
+4665 527 IP_DROP_SOURCE_MEMBERSHIP: int = _constant("IP_DROP_SOURCE_MEMBERSHIP")
+4667 528 IP_FREEBIND: int = _constant("IP_FREEBIND")
+4669 529 IP_HDRINCL: int = _constant("IP_HDRINCL")
+4671 530 IP_MAX_MEMBERSHIPS: int = _constant("IP_MAX_MEMBERSHIPS")
+4673 531 IP_MULTICAST_IF: int = _constant("IP_MULTICAST_IF")
+4675 532 IP_MULTICAST_LOOP: int = _constant("IP_MULTICAST_LOOP")
+4677 533 IP_MULTICAST_TTL: int = _constant("IP_MULTICAST_TTL")
+4679 534 IP_OPTIONS: int = _constant("IP_OPTIONS")
+4681 535 IP_PKTINFO: int = _constant("IP_PKTINFO")
+4683 536 IP_RECVERR: int = _constant("IP_RECVERR")
+4685 537 IP_RECVOPTS: int = _constant("IP_RECVOPTS")
+4687 538 IP_RECVORIGDSTADDR: int = _constant("IP_RECVORIGDSTADDR")
+4689 539 IP_RECVRETOPTS: int = _constant("IP_RECVRETOPTS")
+4691 540 IP_RECVTOS: int = _constant("IP_RECVTOS")
+4693 541 IP_RECVTTL: int = _constant("IP_RECVTTL")
+4695 542 IP_RETOPTS: int = _constant("IP_RETOPTS")
+4697 543 IP_TOS: int = _constant("IP_TOS")
+4699 544 IP_TRANSPARENT: int = _constant("IP_TRANSPARENT")
+4701 545 IP_TTL: int = _constant("IP_TTL")
+4703 546 IP_UNBLOCK_SOURCE: int = _constant("IP_UNBLOCK_SOURCE")
+4705 547 MSG_CMSG_CLOEXEC: int = _constant("MSG_CMSG_CLOEXEC")
+4707 548 MSG_CONFIRM: int = _constant("MSG_CONFIRM")
+4709 549 MSG_CTRUNC: int = _constant("MSG_CTRUNC")
+4711 550 MSG_DONTROUTE: int = _constant("MSG_DONTROUTE")
+4713 551 MSG_DONTWAIT: int = _constant("MSG_DONTWAIT")
+4715 552 MSG_EOR: int = _constant("MSG_EOR")
+4717 553 MSG_ERRQUEUE: int = _constant("MSG_ERRQUEUE")
+4719 554 MSG_FASTOPEN: int = _constant("MSG_FASTOPEN")
+4721 555 MSG_MORE: int = _constant("MSG_MORE")
+4723 556 MSG_NOSIGNAL: int = _constant("MSG_NOSIGNAL")
+4725 557 MSG_OOB: int = _constant("MSG_OOB")
+4727 558 MSG_PEEK: int = _constant("MSG_PEEK")
+4729 559 MSG_TRUNC: int = _constant("MSG_TRUNC")
+4731 560 MSG_WAITALL: int = _constant("MSG_WAITALL")
+4733 561 NI_DGRAM: int = _constant("NI_DGRAM")
+4735 562 NI_IDN: int = _constant("NI_IDN")
+4736 563 NI_MAXHOST: int = _constant("NI_MAXHOST")
+4738 564 NI_MAXSERV: int = _constant("NI_MAXSERV")
+4740 565 NI_NAMEREQD: int = _constant("NI_NAMEREQD")
+4742 566 NI_NOFQDN: int = _constant("NI_NOFQDN")
+4744 567 NI_NUMERICHOST: int = _constant("NI_NUMERICHOST")
+4746 568 NI_NUMERICSERV: int = _constant("NI_NUMERICSERV")
+4748 569 SCM_CREDENTIALS: int = _constant("SCM_CREDENTIALS")
+4750 570 SCM_RIGHTS: int = _constant("SCM_RIGHTS")
+4752 571 SHUT_RD: int = _constant("SHUT_RD")
+4754 572 SHUT_RDWR: int = _constant("SHUT_RDWR")
+4756 573 SHUT_WR: int = _constant("SHUT_WR")
+4758 574 SOL_IP: int = _constant("SOL_IP")
+4760 575 SOL_SOCKET: int = _constant("SOL_SOCKET")
+4762 576 SOL_TCP: int = _constant("SOL_TCP")
+4764 577 SOL_UDP: int = _constant("SOL_UDP")
+4766 578 SOMAXCONN: int = _constant("SOMAXCONN")
+4768 579 SO_ACCEPTCONN: int = _constant("SO_ACCEPTCONN")
+4770 580 SO_BINDTODEVICE: int = _constant("SO_BINDTODEVICE")
+4772 581 SO_BINDTOIFINDEX: int = _constant("SO_BINDTOIFINDEX")
+4774 582 SO_BROADCAST: int = _constant("SO_BROADCAST")
+4776 583 SO_DEBUG: int = _constant("SO_DEBUG")
+4778 584 SO_DOMAIN: int = _constant("SO_DOMAIN")
+4780 585 SO_DONTROUTE: int = _constant("SO_DONTROUTE")
+4782 586 SO_ERROR: int = _constant("SO_ERROR")
+4784 587 SO_INCOMING_CPU: int = _constant("SO_INCOMING_CPU")
+4786 588 SO_KEEPALIVE: int = _constant("SO_KEEPALIVE")
+4788 589 SO_LINGER: int = _constant("SO_LINGER")
+4790 590 SO_MARK: int = _constant("SO_MARK")
+4792 591 SO_OOBINLINE: int = _constant("SO_OOBINLINE")
+4794 592 SO_ORIGINAL_DST: int = _constant("SO_ORIGINAL_DST")
+4796 593 SO_PASSCRED: int = _constant("SO_PASSCRED")
+4798 594 SO_PASSSEC: int = _constant("SO_PASSSEC")
+4800 595 SO_PEERCRED: int = _constant("SO_PEERCRED")
+4802 596 SO_PEERSEC: int = _constant("SO_PEERSEC")
+4804 597 SO_PRIORITY: int = _constant("SO_PRIORITY")
+4806 598 SO_PROTOCOL: int = _constant("SO_PROTOCOL")
+4808 599 SO_RCVBUF: int = _constant("SO_RCVBUF")
+4810 600 SO_RCVLOWAT: int = _constant("SO_RCVLOWAT")
+4812 601 SO_RCVTIMEO: int = _constant("SO_RCVTIMEO")
+4814 602 SO_REUSEADDR: int = _constant("SO_REUSEADDR")
+4816 603 SO_REUSEPORT: int = _constant("SO_REUSEPORT")
+4818 604 SO_SNDBUF: int = _constant("SO_SNDBUF")
+4820 605 SO_SNDLOWAT: int = _constant("SO_SNDLOWAT")
+4822 606 SO_SNDTIMEO: int = _constant("SO_SNDTIMEO")
+4824 607 SO_TYPE: int = _constant("SO_TYPE")
+4826 608 TCP_CONGESTION: int = _constant("TCP_CONGESTION")
+4828 609 TCP_CORK: int = _constant("TCP_CORK")
+4830 610 TCP_DEFER_ACCEPT: int = _constant("TCP_DEFER_ACCEPT")
+4832 611 TCP_FASTOPEN: int = _constant("TCP_FASTOPEN")
+4834 612 TCP_INFO: int = _constant("TCP_INFO")
+4836 613 TCP_KEEPCNT: int = _constant("TCP_KEEPCNT")
+4838 614 TCP_KEEPIDLE: int = _constant("TCP_KEEPIDLE")
+4840 615 TCP_KEEPINTVL: int = _constant("TCP_KEEPINTVL")
+4842 616 TCP_LINGER2: int = _constant("TCP_LINGER2")
+4844 617 TCP_MAXSEG: int = _constant("TCP_MAXSEG")
+4846 618 TCP_MD5SIG: int = _constant("TCP_MD5SIG")
+4848 619 TCP_NODELAY: int = _constant("TCP_NODELAY")
+4850 620 TCP_QUEUE_SEQ: int = _constant("TCP_QUEUE_SEQ")
+4852 621 TCP_QUICKACK: int = _constant("TCP_QUICKACK")
+4854 622 TCP_REPAIR: int = _constant("TCP_REPAIR")
+4856 623 TCP_REPAIR_OPTIONS: int = _constant("TCP_REPAIR_OPTIONS")
+4858 624 TCP_REPAIR_QUEUE: int = _constant("TCP_REPAIR_QUEUE")
+4860 625 TCP_SYNCNT: int = _constant("TCP_SYNCNT")
+4862 626 TCP_THIN_DUPACK: int = _constant("TCP_THIN_DUPACK")
+4864 627 TCP_THIN_LINEAR_TIMEOUTS: int = _constant("TCP_THIN_LINEAR_TIMEOUTS")
+4866 628 TCP_TIMESTAMP: int = _constant("TCP_TIMESTAMP")
+4868 629 TCP_USER_TIMEOUT: int = _constant("TCP_USER_TIMEOUT")
+4870 630 TCP_WINDOW_CLAMP: int = _constant("TCP_WINDOW_CLAMP")
+4872 641 EBADF: int = _constant("EBADF")
+4873 642 EAGAIN: int = _constant("EAGAIN")
+4875 643 EWOULDBLOCK: int = _constant("EWOULDBLOCK")
+4878 645 has_ipv6: bool = True
+4880 647 error = OSError
+4881 648 timeout = TimeoutError
+4884 660 _INET: int = _constant("AF_INET")
+4885 661 _INET6: int = _constant("AF_INET6")
+4887 662 _UNIX: int = _constant("AF_UNIX")
+4889 787 _default_timeout: float = -1.0
+4891 835 _NO_MORE = (-24, -23, -65536 - 10024)   # EMFILE, ENFILE, WSAEMFILE
+4896 1393 SocketType = socket
+4899 1807 _GLOBAL_DEFAULT_TIMEOUT: Any = _Default()
+4902 1810 def create_connection(address: Any, timeout: Any = _GLOBAL_DEFAULT_TIMEOUT, source_address: Any = None, *,
+4908 4 """This module provides socket operations and some related functions.
+g 5078
+5079 4 """This module provides socket operations and some related functions.
+g 5087
+5088 4 """This module provides socket operations and some related functions.
+g 5090
+5091 4 """This module provides socket operations and some related functions.
+g 5093
+5094 4 """This module provides socket operations and some related functions.
+g 5096
+5097 4 """This module provides socket operations and some related functions.
+g 5099
+5100 4 """This module provides socket operations and some related functions.
+g 5102
+5103 4 """This module provides socket operations and some related functions.
+g 5105
+5106 4 """This module provides socket operations and some related functions.
+g 5108
+5109 4 """This module provides socket operations and some related functions.
+g 5111
+5112 4 """This module provides socket operations and some related functions.
+g 5114
+5115 4 """This module provides socket operations and some related functions.
+g 5117
+5118 4 """This module provides socket operations and some related functions.
+g 5121
+5122 4 """This module provides socket operations and some related functions.
+g 5124
+5125 4 """This module provides socket operations and some related functions.
+g 5127
+5128 4 """This module provides socket operations and some related functions.
+g 5130
+5131 4 """This module provides socket operations and some related functions.
+g 5134
+5135 4 """This module provides socket operations and some related functions.
+g 5137
+5138 4 """This module provides socket operations and some related functions.
+g 5143
+5144 4 """This module provides socket operations and some related functions.
+g 5149
+5150 4 """This module provides socket operations and some related functions.
+g 5152
+5153 4 """This module provides socket operations and some related functions.
+g 5156
+5157 4 """This module provides socket operations and some related functions.
+g 5159
+5160 4 """This module provides socket operations and some related functions.
+g 5162
+5163 4 """This module provides socket operations and some related functions.
+g 5165
+5166 4 """This module provides socket operations and some related functions.
+g 5168
+5169 4 """This module provides socket operations and some related functions.
+g 5171
+5172 4 """This module provides socket operations and some related functions.
+g 5175
+5176 4 """This module provides socket operations and some related functions.
+g 5178
+5179 4 """This module provides socket operations and some related functions.
+g 5181
+5182 4 """This module provides socket operations and some related functions.
+g 5187
+5188 4 """This module provides socket operations and some related functions.
+g 5193
+5194 4 """This module provides socket operations and some related functions.
+g 5199
+5200 4 """This module provides socket operations and some related functions.
 g 5206
 5207 4 """This module provides socket operations and some related functions.
-g 5209
-5210 4 """This module provides socket operations and some related functions.
-g 5212
-5213 4 """This module provides socket operations and some related functions.
-g 5215
-5216 4 """This module provides socket operations and some related functions.
-g 5218
-5219 4 """This module provides socket operations and some related functions.
+g 5211
+5212 4 """This module provides socket operations and some related functions.
+g 5216
+5217 4 """This module provides socket operations and some related functions.
 g 5221
 5222 4 """This module provides socket operations and some related functions.
-g 5224
-5225 4 """This module provides socket operations and some related functions.
 g 5228
 5229 4 """This module provides socket operations and some related functions.
-g 5231
-5232 4 """This module provides socket operations and some related functions.
-g 5234
-5235 4 """This module provides socket operations and some related functions.
-g 5237
-5238 4 """This module provides socket operations and some related functions.
-g 5241
-5242 4 """This module provides socket operations and some related functions.
-g 5244
-5245 4 """This module provides socket operations and some related functions.
-g 5250
-5251 4 """This module provides socket operations and some related functions.
-g 5256
-5257 4 """This module provides socket operations and some related functions.
-g 5259
-5260 4 """This module provides socket operations and some related functions.
-g 5263
-5264 4 """This module provides socket operations and some related functions.
-g 5266
-5267 4 """This module provides socket operations and some related functions.
-g 5269
-5270 4 """This module provides socket operations and some related functions.
-g 5272
-5273 4 """This module provides socket operations and some related functions.
-g 5275
-5276 4 """This module provides socket operations and some related functions.
-g 5278
-5279 4 """This module provides socket operations and some related functions.
-g 5282
-5283 4 """This module provides socket operations and some related functions.
-g 5285
-5286 4 """This module provides socket operations and some related functions.
-g 5288
-5289 4 """This module provides socket operations and some related functions.
-g 5294
-5295 4 """This module provides socket operations and some related functions.
-g 5300
-5301 4 """This module provides socket operations and some related functions.
-g 5306
-5307 4 """This module provides socket operations and some related functions.
+g 5235
+5236 4 """This module provides socket operations and some related functions.
+g 5295
+5296 4 """This module provides socket operations and some related functions.
+g 5298
+5299 4 """This module provides socket operations and some related functions.
+g 5301
+5302 4 """This module provides socket operations and some related functions.
+g 5304
+5305 4 """This module provides socket operations and some related functions.
+g 5307
+5308 4 """This module provides socket operations and some related functions.
+g 5310
+5311 4 """This module provides socket operations and some related functions.
 g 5313
 5314 4 """This module provides socket operations and some related functions.
-g 5318
-5319 4 """This module provides socket operations and some related functions.
-g 5323
-5324 4 """This module provides socket operations and some related functions.
+g 5316
+5317 4 """This module provides socket operations and some related functions.
+g 5322
+5323 4 """This module provides socket operations and some related functions.
 g 5328
 5329 4 """This module provides socket operations and some related functions.
-g 5335
-5336 4 """This module provides socket operations and some related functions.
+g 5334
+5335 4 """This module provides socket operations and some related functions.
+g 5338
+5339 4 """This module provides socket operations and some related functions.
 g 5342
 5343 4 """This module provides socket operations and some related functions.
-g 5402
-5403 4 """This module provides socket operations and some related functions.
-g 5405
-5406 4 """This module provides socket operations and some related functions.
-g 5408
-5409 4 """This module provides socket operations and some related functions.
-g 5411
-5412 4 """This module provides socket operations and some related functions.
-g 5414
-5415 4 """This module provides socket operations and some related functions.
-g 5417
-5418 4 """This module provides socket operations and some related functions.
-g 5420
-5421 4 """This module provides socket operations and some related functions.
-g 5423
-5424 4 """This module provides socket operations and some related functions.
-g 5429
-5430 4 """This module provides socket operations and some related functions.
-g 5435
-5436 4 """This module provides socket operations and some related functions.
-g 5441
-5442 4 """This module provides socket operations and some related functions.
-g 5445
-5446 4 """This module provides socket operations and some related functions.
-g 5449
-5450 4 """This module provides socket operations and some related functions.
-g 5452
-5453 4 """This module provides socket operations and some related functions.
+g 5345
+5346 4 """This module provides socket operations and some related functions.
 file errno_.cppm ../../stdlib/errno.py
 file errno_.impl.cpp ../../stdlib/errno.py
-1647 21 EPERM = lib.sys_errno(0)
-1659 22 ENOENT = lib.sys_errno(1)
-1663 23 ESRCH = lib.sys_errno(2)
-1667 24 EINTR = lib.sys_errno(3)
-1671 25 EIO = lib.sys_errno(4)
-1675 26 ENXIO = lib.sys_errno(5)
-1679 27 E2BIG = lib.sys_errno(6)
-1683 28 ENOEXEC = lib.sys_errno(7)
-1687 29 EBADF = lib.sys_errno(8)
-1691 30 ECHILD = lib.sys_errno(9)
-1695 31 EAGAIN = lib.sys_errno(10)
-1699 32 ENOMEM = lib.sys_errno(11)
-1703 33 EACCES = lib.sys_errno(12)
-1707 34 EFAULT = lib.sys_errno(13)
-1711 35 EBUSY = lib.sys_errno(14)
-1715 36 EEXIST = lib.sys_errno(15)
-1719 37 EXDEV = lib.sys_errno(16)
-1723 38 ENODEV = lib.sys_errno(17)
-1727 39 ENOTDIR = lib.sys_errno(18)
-1731 40 EISDIR = lib.sys_errno(19)
-1735 41 EINVAL = lib.sys_errno(20)
-1739 42 ENFILE = lib.sys_errno(21)
-1743 43 EMFILE = lib.sys_errno(22)
-1747 44 ENOTTY = lib.sys_errno(23)
-1751 45 EFBIG = lib.sys_errno(24)
-1755 46 ENOSPC = lib.sys_errno(25)
-1759 47 ESPIPE = lib.sys_errno(26)
-1763 48 EROFS = lib.sys_errno(27)
-1767 49 EMLINK = lib.sys_errno(28)
-1771 50 EPIPE = lib.sys_errno(29)
-1775 51 EDOM = lib.sys_errno(30)
-1779 52 ERANGE = lib.sys_errno(31)
-1783 53 EDEADLK = lib.sys_errno(32)
-1787 54 ENAMETOOLONG = lib.sys_errno(33)
-1791 55 ENOLCK = lib.sys_errno(34)
-1795 56 ENOSYS = lib.sys_errno(35)
-1799 57 ENOTEMPTY = lib.sys_errno(36)
-1803 58 EILSEQ = lib.sys_errno(37)
-1807 59 EWOULDBLOCK = lib.sys_errno(38)
-1811 60 EINPROGRESS = lib.sys_errno(39)
-1815 61 EALREADY = lib.sys_errno(40)
-1819 62 ENOTSOCK = lib.sys_errno(41)
-1823 63 EDESTADDRREQ = lib.sys_errno(42)
-1827 64 EMSGSIZE = lib.sys_errno(43)
-1831 65 EPROTOTYPE = lib.sys_errno(44)
-1835 66 ENOPROTOOPT = lib.sys_errno(45)
-1839 67 EPROTONOSUPPORT = lib.sys_errno(46)
-1844 68 EOPNOTSUPP = lib.sys_errno(47)
-1848 69 EAFNOSUPPORT = lib.sys_errno(48)
-1852 70 EADDRINUSE = lib.sys_errno(49)
-1856 71 EADDRNOTAVAIL = lib.sys_errno(50)
-1860 72 ENETDOWN = lib.sys_errno(51)
-1864 73 ENETUNREACH = lib.sys_errno(52)
-1868 74 ENETRESET = lib.sys_errno(53)
-1872 75 ECONNABORTED = lib.sys_errno(54)
-1876 76 ECONNRESET = lib.sys_errno(55)
-1880 77 ENOBUFS = lib.sys_errno(56)
-1884 78 EISCONN = lib.sys_errno(57)
-1888 79 ENOTCONN = lib.sys_errno(58)
-1892 80 ETIMEDOUT = lib.sys_errno(59)
-1896 81 ECONNREFUSED = lib.sys_errno(60)
-1900 82 ELOOP = lib.sys_errno(61)
-1904 83 EHOSTUNREACH = lib.sys_errno(62)
-1908 84 ECANCELED = lib.sys_errno(63)
-1912 85 EOVERFLOW = lib.sys_errno(64)
-1916 86 ENOTSUP = lib.sys_errno(65)
-1920 87 EPROTO = lib.sys_errno(66)
-1924 88 EIDRM = lib.sys_errno(67)
-1928 89 ENOMSG = lib.sys_errno(68)
-1932 91 _names = """EPERM ENOENT ESRCH EINTR EIO ENXIO E2BIG ENOEXEC
-1937 101 errorcode = {lib.sys_errno(i): name for i, name in enumerate(_names)}
-1962 21 EPERM = lib.sys_errno(0)
+1646 21 EPERM = lib.sys_errno(0)
+1658 22 ENOENT = lib.sys_errno(1)
+1662 23 ESRCH = lib.sys_errno(2)
+1666 24 EINTR = lib.sys_errno(3)
+1670 25 EIO = lib.sys_errno(4)
+1674 26 ENXIO = lib.sys_errno(5)
+1678 27 E2BIG = lib.sys_errno(6)
+1682 28 ENOEXEC = lib.sys_errno(7)
+1686 29 EBADF = lib.sys_errno(8)
+1690 30 ECHILD = lib.sys_errno(9)
+1694 31 EAGAIN = lib.sys_errno(10)
+1698 32 ENOMEM = lib.sys_errno(11)
+1702 33 EACCES = lib.sys_errno(12)
+1706 34 EFAULT = lib.sys_errno(13)
+1710 35 EBUSY = lib.sys_errno(14)
+1714 36 EEXIST = lib.sys_errno(15)
+1718 37 EXDEV = lib.sys_errno(16)
+1722 38 ENODEV = lib.sys_errno(17)
+1726 39 ENOTDIR = lib.sys_errno(18)
+1730 40 EISDIR = lib.sys_errno(19)
+1734 41 EINVAL = lib.sys_errno(20)
+1738 42 ENFILE = lib.sys_errno(21)
+1742 43 EMFILE = lib.sys_errno(22)
+1746 44 ENOTTY = lib.sys_errno(23)
+1750 45 EFBIG = lib.sys_errno(24)
+1754 46 ENOSPC = lib.sys_errno(25)
+1758 47 ESPIPE = lib.sys_errno(26)
+1762 48 EROFS = lib.sys_errno(27)
+1766 49 EMLINK = lib.sys_errno(28)
+1770 50 EPIPE = lib.sys_errno(29)
+1774 51 EDOM = lib.sys_errno(30)
+1778 52 ERANGE = lib.sys_errno(31)
+1782 53 EDEADLK = lib.sys_errno(32)
+1786 54 ENAMETOOLONG = lib.sys_errno(33)
+1790 55 ENOLCK = lib.sys_errno(34)
+1794 56 ENOSYS = lib.sys_errno(35)
+1798 57 ENOTEMPTY = lib.sys_errno(36)
+1802 58 EILSEQ = lib.sys_errno(37)
+1806 59 EWOULDBLOCK = lib.sys_errno(38)
+1810 60 EINPROGRESS = lib.sys_errno(39)
+1814 61 EALREADY = lib.sys_errno(40)
+1818 62 ENOTSOCK = lib.sys_errno(41)
+1822 63 EDESTADDRREQ = lib.sys_errno(42)
+1826 64 EMSGSIZE = lib.sys_errno(43)
+1830 65 EPROTOTYPE = lib.sys_errno(44)
+1834 66 ENOPROTOOPT = lib.sys_errno(45)
+1838 67 EPROTONOSUPPORT = lib.sys_errno(46)
+1843 68 EOPNOTSUPP = lib.sys_errno(47)
+1847 69 EAFNOSUPPORT = lib.sys_errno(48)
+1851 70 EADDRINUSE = lib.sys_errno(49)
+1855 71 EADDRNOTAVAIL = lib.sys_errno(50)
+1859 72 ENETDOWN = lib.sys_errno(51)
+1863 73 ENETUNREACH = lib.sys_errno(52)
+1867 74 ENETRESET = lib.sys_errno(53)
+1871 75 ECONNABORTED = lib.sys_errno(54)
+1875 76 ECONNRESET = lib.sys_errno(55)
+1879 77 ENOBUFS = lib.sys_errno(56)
+1883 78 EISCONN = lib.sys_errno(57)
+1887 79 ENOTCONN = lib.sys_errno(58)
+1891 80 ETIMEDOUT = lib.sys_errno(59)
+1895 81 ECONNREFUSED = lib.sys_errno(60)
+1899 82 ELOOP = lib.sys_errno(61)
+1903 83 EHOSTUNREACH = lib.sys_errno(62)
+1907 84 ECANCELED = lib.sys_errno(63)
+1911 85 EOVERFLOW = lib.sys_errno(64)
+1915 86 ENOTSUP = lib.sys_errno(65)
+1919 87 EPROTO = lib.sys_errno(66)
+1923 88 EIDRM = lib.sys_errno(67)
+1927 89 ENOMSG = lib.sys_errno(68)
+1931 91 _names = """EPERM ENOENT ESRCH EINTR EIO ENXIO E2BIG ENOEXEC
+1936 101 errorcode = {lib.sys_errno(i): name for i, name in enumerate(_names)}
+1961 21 EPERM = lib.sys_errno(0)
 file snakehead_osbase.cppm ../../stdlib/snakehead_osbase.py
 468 22 class AllowMissing:
 480 40 class stat_result:
@@ -4416,6 +4416,10 @@ g 2454
 g 2461
 2462 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
 file ntpath.cppm ../../stdlib/ntpath.py
+485 150 def basename(p: StrPath) -> str:
+489 152 return split(p)[1]
+494 155 def dirname(p: StrPath) -> str:
+498 157 return split(p)[0]
 file ntpath.impl.cpp ../../stdlib/ntpath.py
 1649 44 def isabs(s: StrPath) -> bool:
 1653 46 name = fspath(s)[:3].replace("/", "\\")
@@ -4468,121 +4472,117 @@ file ntpath.impl.cpp ../../stdlib/ntpath.py
 1749 127 while i > 0 and tail[i - 1] not in "\\/":
 1750 128 i -= 1
 1752 129 return drive + root + tail[:i].rstrip("\\/"), tail[i:]
-1757 150 def basename(p: StrPath) -> str:
-1761 152 return split(p)[1]
-1766 155 def dirname(p: StrPath) -> str:
-1770 157 return split(p)[0]
-1779 197 def _profile() -> str:
-1783 199 profile = environ.get("USERPROFILE")
-1785 200 if profile is not None:
-1786 201 return profile
-1788 202 home = environ.get("HOMEPATH")
-1790 203 if home is None:
-1791 204 return ""
-1793 205 drive = environ.get("HOMEDRIVE")
-1795 206 return join("" if drive is None else drive, home)
-1809 209 def expanduser(path: StrPath) -> str:
-1811 213 name = fspath(path)
-1812 214 if not name.startswith("~"):
-1813 215 return name
-1815 216 i = 1
-1816 217 while i < len(name) and name[i] not in "\\/":
-1817 218 i += 1
-1820 219 profile = _profile()
-1821 220 if not profile:
-1822 221 return name
-1824 222 if i != 1:
-1825 223 user = name[1:i]
-1826 224 current = environ.get("USERNAME")
-1828 225 if user != current:
-1829 229 if current is None or current != basename(profile):
-1832 230 return name
-1834 231 profile = join(dirname(profile), user)
-1844 232 return profile + name[i:]
-1852 235 def _is_word(c: str) -> bool:
-1854 236 return c.isascii() and (c.isalnum() or c in "_-")
-1865 239 def expandvars(path: StrPath) -> str:
-1867 243 name = fspath(path)
-1869 244 if "$" not in name and "%" not in name:
-1870 245 return name
-1872 246 parts: list[str] = []
-1873 247 i = 0
-1874 248 n = len(name)
-1875 249 while i < n:
-1877 250 c = name[i]
-1878 251 end = i + 1
-1879 252 variable = ""
-1881 253 if c == "'":   # no expansion within single quotes
-1882 254 close = name.find("'", i + 1)
-1883 255 end = n if close < 0 else close + 1
-1884 256 elif c == "%":   # variable or '%'
-1885 257 if name[i + 1 : i + 2] == "%":
-1886 258 parts.append(c)
-1887 259 i += 2
-1888 260 continue
-1890 261 close = name.find("%", i + 1)
-1891 262 if close < 0:
-1892 263 parts.append(name[i:])
-1893 264 break
-1895 265 variable = name[i + 1 : close]
-1896 266 end = close + 1
-1897 267 elif c == "$":   # variable or '$$'
-1898 268 if name[i + 1 : i + 2] == "$":
-1899 269 parts.append(c)
-1900 270 i += 2
-1901 271 continue
-1903 272 if name[i + 1 : i + 2] == "{":
-1904 273 close = name.find("}", i + 2)
-1905 274 if close < 0:
-1906 275 parts.append(name[i:])
-1907 276 break
-1909 277 variable = name[i + 2 : close]
-1910 278 end = close + 1
-1912 280 while end < n and _is_word(name[end]):
-1913 281 end += 1
-1915 282 variable = name[i + 1 : end]
-1918 283 value = environ.get(variable) if variable else None
-1921 284 parts.append(name[i:end] if value is None else value)
-1922 285 i = end
-1925 286 return "".join(parts)
-1930 289 def normpath(path: StrPath) -> str:
-1936 291 drive, root, tail = splitroot(fspath(path).replace("/", "\\"))
-1941 292 prefix = drive + root
-1942 293 kept: list[str] = []
-1943 294 for part in tail.split("\\"):
-1956 295 if not part or part == ".":
-1957 296 continue
-1959 297 if part == "..":
-1963 298 if kept and kept[-1] != "..":
-1967 299 kept.pop()
-1968 300 continue
-1971 301 if root:
-1972 302 continue
-1975 303 kept.append(part)
-1978 305 if not prefix and not kept:
-1979 306 kept.append(".")
-1981 307 return prefix + "\\".join(kept)
-1986 310 def abspath(path: StrPath) -> str:
-1990 312 name = fspath(path)
-1991 313 if not isabs(name):
-1995 314 name = join(getcwd(), name)
-2006 315 return normpath(name)
-2013 12 from errno import ENOENT
-2021 15 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
-2023 27 curdir = "."
-2024 28 pardir = ".."
-2025 29 extsep = "."
-2026 30 sep = "\\"
-2027 31 pathsep = ";"
-2028 32 defpath = ".;C:\\bin"
-2029 33 altsep: str | None = "/"
-2031 34 devnull = "nul"
+1761 197 def _profile() -> str:
+1765 199 profile = environ.get("USERPROFILE")
+1767 200 if profile is not None:
+1768 201 return profile
+1770 202 home = environ.get("HOMEPATH")
+1772 203 if home is None:
+1773 204 return ""
+1775 205 drive = environ.get("HOMEDRIVE")
+1777 206 return join("" if drive is None else drive, home)
+1791 209 def expanduser(path: StrPath) -> str:
+1793 213 name = fspath(path)
+1794 214 if not name.startswith("~"):
+1795 215 return name
+1797 216 i = 1
+1798 217 while i < len(name) and name[i] not in "\\/":
+1799 218 i += 1
+1802 219 profile = _profile()
+1803 220 if not profile:
+1804 221 return name
+1806 222 if i != 1:
+1807 223 user = name[1:i]
+1808 224 current = environ.get("USERNAME")
+1810 225 if user != current:
+1811 229 if current is None or current != basename(profile):
+1814 230 return name
+1816 231 profile = join(dirname(profile), user)
+1826 232 return profile + name[i:]
+1834 235 def _is_word(c: str) -> bool:
+1836 236 return c.isascii() and (c.isalnum() or c in "_-")
+1847 239 def expandvars(path: StrPath) -> str:
+1849 243 name = fspath(path)
+1851 244 if "$" not in name and "%" not in name:
+1852 245 return name
+1854 246 parts: list[str] = []
+1855 247 i = 0
+1856 248 n = len(name)
+1857 249 while i < n:
+1859 250 c = name[i]
+1860 251 end = i + 1
+1861 252 variable = ""
+1863 253 if c == "'":   # no expansion within single quotes
+1864 254 close = name.find("'", i + 1)
+1865 255 end = n if close < 0 else close + 1
+1866 256 elif c == "%":   # variable or '%'
+1867 257 if name[i + 1 : i + 2] == "%":
+1868 258 parts.append(c)
+1869 259 i += 2
+1870 260 continue
+1872 261 close = name.find("%", i + 1)
+1873 262 if close < 0:
+1874 263 parts.append(name[i:])
+1875 264 break
+1877 265 variable = name[i + 1 : close]
+1878 266 end = close + 1
+1879 267 elif c == "$":   # variable or '$$'
+1880 268 if name[i + 1 : i + 2] == "$":
+1881 269 parts.append(c)
+1882 270 i += 2
+1883 271 continue
+1885 272 if name[i + 1 : i + 2] == "{":
+1886 273 close = name.find("}", i + 2)
+1887 274 if close < 0:
+1888 275 parts.append(name[i:])
+1889 276 break
+1891 277 variable = name[i + 2 : close]
+1892 278 end = close + 1
+1894 280 while end < n and _is_word(name[end]):
+1895 281 end += 1
+1897 282 variable = name[i + 1 : end]
+1900 283 value = environ.get(variable) if variable else None
+1903 284 parts.append(name[i:end] if value is None else value)
+1904 285 i = end
+1907 286 return "".join(parts)
+1912 289 def normpath(path: StrPath) -> str:
+1918 291 drive, root, tail = splitroot(fspath(path).replace("/", "\\"))
+1923 292 prefix = drive + root
+1924 293 kept: list[str] = []
+1925 294 for part in tail.split("\\"):
+1938 295 if not part or part == ".":
+1939 296 continue
+1941 297 if part == "..":
+1945 298 if kept and kept[-1] != "..":
+1949 299 kept.pop()
+1950 300 continue
+1953 301 if root:
+1954 302 continue
+1957 303 kept.append(part)
+1960 305 if not prefix and not kept:
+1961 306 kept.append(".")
+1963 307 return prefix + "\\".join(kept)
+1968 310 def abspath(path: StrPath) -> str:
+1972 312 name = fspath(path)
+1973 313 if not isabs(name):
+1977 314 name = join(getcwd(), name)
+1988 315 return normpath(name)
+1995 12 from errno import ENOENT
+2003 15 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
+2005 27 curdir = "."
+2006 28 pardir = ".."
+2007 29 extsep = "."
+2008 30 sep = "\\"
+2009 31 pathsep = ";"
+2010 32 defpath = ".;C:\\bin"
+2011 33 altsep: str | None = "/"
+2013 34 devnull = "nul"
+2018 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
+2019 170 + [f"COM{c}" for c in "123456789\xb9\xb2\xb3"] + [f"LPT{c}" for c in "123456789\xb9\xb2\xb3"])
+2027 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
+2028 170 + [f"COM{c}" for c in "123456789\xb9\xb2\xb3"] + [f"LPT{c}" for c in "123456789\xb9\xb2\xb3"])
 2036 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
-2037 170 + [f"COM{c}" for c in "123456789\xb9\xb2\xb3"] + [f"LPT{c}" for c in "123456789\xb9\xb2\xb3"])
-2045 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
-2046 170 + [f"COM{c}" for c in "123456789\xb9\xb2\xb3"] + [f"LPT{c}" for c in "123456789\xb9\xb2\xb3"])
-2054 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
-2060 12 from errno import ENOENT
+2042 12 from errno import ENOENT
 file posixpath.cppm ../../stdlib/posixpath.py
 file posixpath.impl.cpp ../../stdlib/posixpath.py
 41 46 def join(a: StrPath, *p: StrPath) -> str:
@@ -4687,6 +4687,8 @@ file os.path.impl.cpp ../../stdlib/os/path.py
 124 42 devnull = "nul" if on_windows else "/dev/null"
 131 2 """os.path: posixpath, or on Windows ntpath.
 file os.cppm ../../stdlib/os/__init__.py
+512 649 def getpid() -> int:
+517 651 return lib.sys_pid(0)
 file os.impl.cpp ../../stdlib/os/__init__.py
 1654 91 def mkdir(path: StrPath, mode: int = 0o777) -> None:
 1658 93 p = fspath(path)
@@ -4743,33 +4745,31 @@ file os.impl.cpp ../../stdlib/os/__init__.py
 1836 626 return r >> 32, r & 0xFFFFFFFF
 1843 632 def getenv(key: str, default: str | None = None) -> str | None:
 1845 636 return environ.get(key, default)
-1850 649 def getpid() -> int:
-1855 651 return lib.sys_pid(0)
-1862 664 def urandom(size: int, /) -> bytes:
-1866 666 if size < 0:
-1868 667 raise ValueError("negative argument not allowed")
-1872 668 n = lib.sys_random(size)
-1874 669 if n < 0:
-1876 670 raise os_error(n)
-1880 671 return taken(n)
-1885 19 from io import open as fdopen
-1890 20 from os import path as path
-1891 32 from snakehead_osbase import environ as environ
-1893 53 name = "nt" if on_windows else "posix"
-1896 54 linesep = "\r\n" if on_windows else "\n"
-1901 66 O_RDONLY = lib.sys_open_flag(0)
-1905 67 O_WRONLY = lib.sys_open_flag(1)
-1909 68 O_RDWR = lib.sys_open_flag(2)
-1913 69 O_APPEND = lib.sys_open_flag(3)
-1917 70 O_CREAT = lib.sys_open_flag(4)
-1921 71 O_EXCL = lib.sys_open_flag(5)
-1925 72 O_TRUNC = lib.sys_open_flag(6)
-1930 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
-1934 74 O_CLOEXEC = lib.sys_open_flag(8)
-1938 75 O_NOFOLLOW = lib.sys_open_flag(9)
-1942 76 O_DIRECTORY = lib.sys_open_flag(10)
-1946 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
-1953 19 from io import open as fdopen
+1850 664 def urandom(size: int, /) -> bytes:
+1854 666 if size < 0:
+1856 667 raise ValueError("negative argument not allowed")
+1860 668 n = lib.sys_random(size)
+1862 669 if n < 0:
+1864 670 raise os_error(n)
+1868 671 return taken(n)
+1873 19 from io import open as fdopen
+1878 20 from os import path as path
+1879 32 from snakehead_osbase import environ as environ
+1881 53 name = "nt" if on_windows else "posix"
+1884 54 linesep = "\r\n" if on_windows else "\n"
+1889 66 O_RDONLY = lib.sys_open_flag(0)
+1893 67 O_WRONLY = lib.sys_open_flag(1)
+1897 68 O_RDWR = lib.sys_open_flag(2)
+1901 69 O_APPEND = lib.sys_open_flag(3)
+1905 70 O_CREAT = lib.sys_open_flag(4)
+1909 71 O_EXCL = lib.sys_open_flag(5)
+1913 72 O_TRUNC = lib.sys_open_flag(6)
+1918 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
+1922 74 O_CLOEXEC = lib.sys_open_flag(8)
+1926 75 O_NOFOLLOW = lib.sys_open_flag(9)
+1930 76 O_DIRECTORY = lib.sys_open_flag(10)
+1934 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
+1941 19 from io import open as fdopen
 file snakehead_pattern.cppm ../../stdlib/snakehead_pattern.py
 38 22 class Piece:
 58 88 class Pattern:
@@ -4831,105 +4831,100 @@ file snakehead_pattern.impl.cpp ../../stdlib/snakehead_pattern.py
 134 130 self._star = -1
 135 131 if sep == "":
 142 132 for k in range(len(self._pieces)):
-157 133 if self._pieces[k].kind == STAR:
-160 134 if self._star >= 0:
-161 135 self._star = -1
-162 136 break
-164 137 self._star = k
-174 133 if self._pieces[k].kind == STAR:
-177 134 if self._star >= 0:
-178 135 self._star = -1
-179 136 break
-181 137 self._star = k
-189 139 def matches(self, name: str) -> bool:
-193 140 if self._fold:
-194 141 name = name.lower()
-196 142 if self._ends:
-197 143 return len(name) >= len(self._before) + len(self._after) and name.startswith(self._before) and name.endswith(self._after)
-201 144 pieces = self._pieces
-202 145 n = len(name)
-203 146 m = len(pieces)
-204 147 one = self._star
-206 148 if one >= 0:
-207 149 if n < m - 1:
-208 150 return False
-210 151 for k in range(m - 1, one, -1):
-217 152 if not pieces[k].takes(name[n - m + k]):
-220 153 return False
-223 154 for k in range(one):
-230 155 if not pieces[k].takes(name[k]):
-236 156 return False
-239 157 return True
-241 158 i = 0
-242 159 k = 0
-243 160 star = -1     # the last * met, and where in name what follows it is tried
-244 161 tried = 0
-245 162 while i < n:
-261 163 if k < m and pieces[k].kind == STAR:
-268 164 star = k
-269 165 tried = i
-270 166 k += 1
-282 167 elif k < m and pieces[k].takes(name[i]) and not (pieces[k].kind == ANY and name[i] == self._sep):
-295 168 i += 1
-296 169 k += 1
-304 170 elif star >= 0 and name[tried] != self._sep:
-311 171 tried += 1
-312 172 i = tried
-313 173 k = star + 1
-315 175 return False
-320 176 while k < m and pieces[k].kind == STAR:
-332 177 k += 1
-334 178 return k == m
-343 47 def _set(stuff: str) -> Piece:
-348 49 negated = stuff[:1] == "!"
-349 50 if negated:
-350 51 stuff = stuff[1:]
-352 52 chars = ""
-354 53 ranges: list[tuple[str, str]] = []
-356 54 if "-" not in stuff:
-357 55 chars = stuff
-360 58 chunks: list[str] = []
-361 59 i = 0
-362 60 n = len(stuff)
-363 61 k = stuff.find("-", 1, n)
-364 62 while k >= 0:
-366 63 chunks.append(stuff[i:k])
-367 64 i = k + 1
-368 65 k = stuff.find("-", k + 3, n)
-370 66 if i < n:
-371 67 chunks.append(stuff[i:])
-374 69 chunks[-1] += "-"
-378 71 for k in range(len(chunks) - 1, 0, -1):
-384 72 if chunks[k - 1][-1] > chunks[k][0]:
-389 73 chunks[k - 1] = chunks[k - 1][:-1] + chunks[k][1:]
-393 74 del chunks[k]
-396 75 for k in range(len(chunks)):
-402 76 chunk = chunks[k]
-403 77 start = 1 if k > 0 else 0
-404 78 end = len(chunk) - 1 if k < len(chunks) - 1 else len(chunk)
-406 79 if start < end:
-407 80 chars += chunk[start:end]
-409 81 if k > 0:
-411 82 ranges.append((chunks[k - 1][-1], chunk[0]))
-419 83 if not chars and not ranges:
-420 84 return Piece(ANY if negated else NEVER, "", ranges)
-424 85 return Piece(NOT if negated else SET, chars, ranges)
-434 14 ANY = 0       # ?
-437 15 STAR = 1      # *
-438 16 LITERAL = 2   # a character
-439 17 SET = 3       # [seq]
-440 18 NOT = 4       # [!seq]
-441 19 NEVER = 5     # [seq] with nothing in it, as [b-a]
-443 220 SPECIAL = "()[]{}?*+-|^$\\.&~# \t\n\r\v\f"
-449 14 ANY = 0       # ?
-g 523
-524 14 ANY = 0       # ?
+149 133 if self._pieces[k].kind == STAR:
+152 134 if self._star >= 0:
+153 135 self._star = -1
+154 136 break
+156 137 self._star = k
+163 139 def matches(self, name: str) -> bool:
+167 140 if self._fold:
+168 141 name = name.lower()
+170 142 if self._ends:
+171 143 return len(name) >= len(self._before) + len(self._after) and name.startswith(self._before) and name.endswith(self._after)
+175 144 pieces = self._pieces
+176 145 n = len(name)
+177 146 m = len(pieces)
+178 147 one = self._star
+180 148 if one >= 0:
+181 149 if n < m - 1:
+182 150 return False
+184 151 for k in range(m - 1, one, -1):
+191 152 if not pieces[k].takes(name[n - m + k]):
+194 153 return False
+197 154 for k in range(one):
+204 155 if not pieces[k].takes(name[k]):
+210 156 return False
+213 157 return True
+215 158 i = 0
+216 159 k = 0
+217 160 star = -1     # the last * met, and where in name what follows it is tried
+218 161 tried = 0
+219 162 while i < n:
+235 163 if k < m and pieces[k].kind == STAR:
+242 164 star = k
+243 165 tried = i
+244 166 k += 1
+256 167 elif k < m and pieces[k].takes(name[i]) and not (pieces[k].kind == ANY and name[i] == self._sep):
+269 168 i += 1
+270 169 k += 1
+278 170 elif star >= 0 and name[tried] != self._sep:
+285 171 tried += 1
+286 172 i = tried
+287 173 k = star + 1
+289 175 return False
+294 176 while k < m and pieces[k].kind == STAR:
+306 177 k += 1
+308 178 return k == m
+317 47 def _set(stuff: str) -> Piece:
+322 49 negated = stuff[:1] == "!"
+323 50 if negated:
+324 51 stuff = stuff[1:]
+326 52 chars = ""
+328 53 ranges: list[tuple[str, str]] = []
+330 54 if "-" not in stuff:
+331 55 chars = stuff
+334 58 chunks: list[str] = []
+335 59 i = 0
+336 60 n = len(stuff)
+337 61 k = stuff.find("-", 1, n)
+338 62 while k >= 0:
+340 63 chunks.append(stuff[i:k])
+341 64 i = k + 1
+342 65 k = stuff.find("-", k + 3, n)
+344 66 if i < n:
+345 67 chunks.append(stuff[i:])
+348 69 chunks[-1] += "-"
+352 71 for k in range(len(chunks) - 1, 0, -1):
+358 72 if chunks[k - 1][-1] > chunks[k][0]:
+363 73 chunks[k - 1] = chunks[k - 1][:-1] + chunks[k][1:]
+367 74 del chunks[k]
+370 75 for k in range(len(chunks)):
+375 76 chunk = chunks[k]
+376 77 start = 1 if k > 0 else 0
+377 78 end = len(chunk) - 1 if k < len(chunks) - 1 else len(chunk)
+379 79 if start < end:
+380 80 chars += chunk[start:end]
+382 81 if k > 0:
+384 82 ranges.append((chunks[k - 1][-1], chunk[0]))
+392 83 if not chars and not ranges:
+393 84 return Piece(ANY if negated else NEVER, "", ranges)
+397 85 return Piece(NOT if negated else SET, chars, ranges)
+407 14 ANY = 0       # ?
+410 15 STAR = 1      # *
+411 16 LITERAL = 2   # a character
+412 17 SET = 3       # [seq]
+413 18 NOT = 4       # [!seq]
+414 19 NEVER = 5     # [seq] with nothing in it, as [b-a]
+416 220 SPECIAL = "()[]{}?*+-|^$\\.&~# \t\n\r\v\f"
+422 14 ANY = 0       # ?
+g 496
+497 14 ANY = 0       # ?
+g 507
+508 14 ANY = 0       # ?
 g 534
 535 14 ANY = 0       # ?
-g 561
-562 14 ANY = 0       # ?
-g 567
-568 14 ANY = 0       # ?
+g 540
+541 14 ANY = 0       # ?
 file fnmatch.cppm ../../stdlib/fnmatch.py
 file fnmatch.impl.cpp ../../stdlib/fnmatch.py
 36 2 """Filename matching with shell patterns.

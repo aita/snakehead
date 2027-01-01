@@ -122,18 +122,19 @@ SNK_SMALL std::int64_t big(Int n)
 void main()
 {
     SNK_DEF("main", 64, void);
-    SNK_ROOTS((py::stack<Unit>) unit_obj, (py::stack<Pixel>) pixel_obj, (Pixel*) p, (Cell) c,
-            (list<std::int32_t>) xs, (Int) total_1, (list<float>) floats);
 
-    py::stack<Unit> unit_obj;  SNK_KEEP(unit_obj);
-    py::stack<Pixel> pixel_obj;  SNK_KEEP(pixel_obj);
+    py::stack<Unit> unit_obj;
+    py::stack<Pixel> pixel_obj;
+            SNK_ROOTS(unit_obj, (py::stack<Pixel>) pixel_obj, (Pixel*) p, (Cell) c,
+                    (list<std::int32_t>) xs, (Int) total_1, (list<float>) floats);
     Unit* u = py::init(unit_obj.make(), 10);  SNK_CHECK_GC(65);
     u->hit(3);  SNK_CHECK(66);
     py::print(static_cast<std::int64_t>(u->hp), static_cast<double>(u->speed), u->mass,
             static_cast<std::int64_t>(py::fixed_add<std::int32_t>(
             py::fixed_mul<std::int32_t>(u->hp, static_cast<std::int32_t>(2)),
             static_cast<std::int32_t>(1))), py::truediv(static_cast<std::int64_t>(u->hp), 4),
-            static_cast<std::int64_t>(py::fixed_sub<std::int32_t>(LIMIT, u->hp)));  SNK_GC();
+            static_cast<std::int64_t>(py::fixed_sub<std::int32_t>(LIMIT, u->hp)));
+            SNK_GC(); SNK_KEEP(pixel_obj);
     Pixel* p = fixed_width::brighter(
             py::init_fresh(pixel_obj.make(), static_cast<std::uint8_t>(250),
             static_cast<std::uint8_t>(10), static_cast<std::uint8_t>(0), static_cast<float>(1.0)),

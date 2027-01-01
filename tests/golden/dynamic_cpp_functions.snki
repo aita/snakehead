@@ -11,4 +11,4 @@ def keys() -> None: may raise UnicodeEncodeError, TypeError, AttributeError, Val
 def generators() -> None: may raise StopIteration, ValueError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate
 def $init() -> None: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface bd02ceea02bba84dc80061f74c18a007
+cpp-interface a3e66c56c7903b196f190e7b3a455737

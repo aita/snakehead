@@ -254,7 +254,6 @@ std::pair<Int, str> _long_has_args(str opt, list<str> longopts)
         SNK_RAISE(py::init_rooted(py::make<GetoptError>(),
                 py::format("option --", opt, " not recognized"), opt), 137);
     }
-            SNK_ROOTS_IN(py::ctx(), opt, possibilities);
     if (possibilities.contains(opt)) {
         return {getopt::NONE_, opt};
     } else if (possibilities.contains(opt + "=")) {
@@ -262,7 +261,7 @@ std::pair<Int, str> _long_has_args(str opt, list<str> longopts)
     } else if (possibilities.contains(opt + "=?")) {
         return {getopt::MAYBE_, opt};
     }
-    if (py::len(possibilities) > 1) {
+    if (py::len(possibilities) > 1) {  SNK_ROOTS_IN(py::ctx(), opt, possibilities);
         // L147: raise GetoptError(f"option --{opt} not a unique prefix; possible options: {',
         //         '.join(possibilities)}", opt)
         SNK_RAISE(py::init_rooted(py::make<GetoptError>(),
@@ -332,37 +331,16 @@ Int _short_has_arg(str opt, str shortopts)
     //               if shortopts.startswith("::", i + 1):
     //                   return _MAYBE
     //               return _ONE
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(shortopts);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {
-            if (opt == shortopts.unchecked(i_big_1.value()) && opt != ":") {
-                if (!shortopts.startswith(":", i_big_1.value() + 1)) {
-                    return getopt::NONE_;
-                }
-                if (shortopts.startswith("::", i_big_1.value() + 1)) {
-                    return getopt::MAYBE_;
-                }
-                return getopt::ONE_;
+    std::int64_t i_stop_1 = py::len(shortopts).value();
+    for (std::int64_t i = 0; i < i_stop_1; i++) {
+        if (opt == shortopts.unchecked(i) && opt != ":") {
+            if (!shortopts.startswith(":", i + 1)) {
+                return getopt::NONE_;
             }
-        }
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            if (opt == shortopts.unchecked(i) && opt != ":") {
-                if (!shortopts.startswith(":", i + 1)) {
-                    return getopt::NONE_;
-                }
-                if (shortopts.startswith("::", i + 1)) {
-                    return getopt::MAYBE_;
-                }
-                return getopt::ONE_;
+            if (shortopts.startswith("::", i + 1)) {
+                return getopt::MAYBE_;
             }
+            return getopt::ONE_;
         }
     }
             SNK_ROOTS_IN(py::ctx(), opt);

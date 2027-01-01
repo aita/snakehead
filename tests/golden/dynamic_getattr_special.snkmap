@@ -90,6 +90,8 @@ g 547
 g 552
 file _dyn_vars.cppm ../../stdlib/_dyn_vars.py
 39 40 class ObjectDict(DictBase):
+162 172 def object_dict_or(of, default, /):
+167 174 return object_dict(of) if hasattr(of, "__dict__") else default
 file _dyn_vars.impl.cpp ../../stdlib/_dyn_vars.py
 29 41 def __init__(self, of):
 31 42 self._snk_of = of
@@ -198,62 +200,60 @@ file _dyn_vars.impl.cpp ../../stdlib/_dyn_vars.py
 631 167 raise TypeError(f"the attributes of a '{type(of).__name__}' object, whose class has __slots__, as a dict are not supported by Snakehead yet")
 639 168 _note_vars(of)
 641 169 return ObjectDict(of)
-647 172 def object_dict_or(of, default, /):
-652 174 return object_dict(of) if hasattr(of, "__dict__") else default
-666 9 from _dyn_collections import DictBase
-671 0 
-674 37 _no_items = {}   # (what the base holds, which nothing here reads: one for all)
-680 9 from _dyn_collections import DictBase
-g 741
-742 9 from _dyn_collections import DictBase
-g 744
-745 9 from _dyn_collections import DictBase
-g 747
-748 9 from _dyn_collections import DictBase
-g 750
-751 9 from _dyn_collections import DictBase
-g 753
-754 9 from _dyn_collections import DictBase
-g 756
-757 9 from _dyn_collections import DictBase
-g 759
-760 9 from _dyn_collections import DictBase
-g 762
-763 9 from _dyn_collections import DictBase
-g 765
-766 9 from _dyn_collections import DictBase
-g 768
-769 9 from _dyn_collections import DictBase
-g 771
-772 9 from _dyn_collections import DictBase
-g 774
-775 9 from _dyn_collections import DictBase
-g 778
-779 9 from _dyn_collections import DictBase
-g 781
-782 9 from _dyn_collections import DictBase
-g 784
-785 9 from _dyn_collections import DictBase
+646 9 from _dyn_collections import DictBase
+651 0 
+654 37 _no_items = {}   # (what the base holds, which nothing here reads: one for all)
+660 9 from _dyn_collections import DictBase
+g 721
+722 9 from _dyn_collections import DictBase
+g 724
+725 9 from _dyn_collections import DictBase
+g 727
+728 9 from _dyn_collections import DictBase
+g 730
+731 9 from _dyn_collections import DictBase
+g 733
+734 9 from _dyn_collections import DictBase
+g 736
+737 9 from _dyn_collections import DictBase
+g 739
+740 9 from _dyn_collections import DictBase
+g 742
+743 9 from _dyn_collections import DictBase
+g 745
+746 9 from _dyn_collections import DictBase
+g 748
+749 9 from _dyn_collections import DictBase
+g 751
+752 9 from _dyn_collections import DictBase
+g 754
+755 9 from _dyn_collections import DictBase
+g 758
+759 9 from _dyn_collections import DictBase
+g 761
+762 9 from _dyn_collections import DictBase
+g 764
+765 9 from _dyn_collections import DictBase
+g 767
+768 9 from _dyn_collections import DictBase
+g 770
+771 9 from _dyn_collections import DictBase
+g 773
+774 9 from _dyn_collections import DictBase
+g 776
+777 9 from _dyn_collections import DictBase
+g 779
+780 9 from _dyn_collections import DictBase
+g 782
+783 9 from _dyn_collections import DictBase
 g 787
 788 9 from _dyn_collections import DictBase
-g 790
-791 9 from _dyn_collections import DictBase
-g 793
-794 9 from _dyn_collections import DictBase
-g 796
-797 9 from _dyn_collections import DictBase
-g 799
-800 9 from _dyn_collections import DictBase
-g 802
-803 9 from _dyn_collections import DictBase
-g 807
-808 9 from _dyn_collections import DictBase
-g 811
-812 9 from _dyn_collections import DictBase
-g 814
-815 9 from _dyn_collections import DictBase
-g 817
-818 9 from _dyn_collections import DictBase
+g 791
+792 9 from _dyn_collections import DictBase
+g 794
+795 9 from _dyn_collections import DictBase
+g 797
+798 9 from _dyn_collections import DictBase
 file dynamic_getattr_special.cppm dynamic_getattr_special.py
 33 6 class V:
 62 11 class Slots:

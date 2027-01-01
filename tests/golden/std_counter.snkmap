@@ -174,66 +174,66 @@ file std_counter.impl.cpp std_counter.py
 36 8 print(c, len(c), c.total(), list(c))
 f 32 50 7 show
 53 11 def main() -> None:
-106 12 c = Counter("abracadabra")
-109 13 show(c)
-110 14 c.update("zzz")
-112 15 c.update({"a": 10})
-115 16 c.update(Counter("q"))
-119 17 show(c)
-120 18 c.subtract("ab")
-122 19 c.subtract({"r": 5})
-125 20 c.subtract(Counter("cc"))
-129 21 show(c)
-131 22 print(c.most_common(), c.most_common(0), c.most_common(-1), c.most_common(100))
-141 23 c["new"] += 1
-144 24 c["new"] += 1
-147 25 c["a"] -= 100
-150 26 del c["b"]
-151 27 del c["nope"]
-152 28 show(c)
-155 29 print("a" in c, "b" in c, c.get("b"), c.get("b", 7), c.pop("new"), bool(c), bool(Counter("")))
-169 30 print(sorted(Counter("hello").elements()), list(Counter({"x": 2, "y": 0, "z": -1}).elements()))
-197 31 x = Counter(a=3, b=1)
-201 32 y = Counter({"a": 1, "b": 2, "c": -1})
-206 33 print(x + y, x - y, x | y, x & y, y - x)
-221 34 print(x == y, x != y, x <= y, x >= y, x < x + y, x > x - y, Counter(a=1) == Counter(a=1, b=0))
-242 35 z = x.copy()
-243 36 z += y
-245 37 print(z)
-247 38 z -= x
-249 39 print(z)
-251 40 z |= x
-253 41 print(z)
-255 42 z &= y
-256 43 print(z, x, y)
-259 44 print(x == {"a": 3, "b": 1}, {"a": 3} == x, dict(x), sorted(x.items()), sorted(x), max(x.values()))
-277 45 for k, n in x.items():
-284 46 print(k, n)
-289 47 for k, n in Counter("the cat the dog the end".split()).most_common(1):
-300 48 print(k, n)
-303 49 ints = collections.Counter([3, 1, 3, 2, 3, 1])
-307 50 print(ints, ints[3], ints[99], sum(ints.values()), list(reversed(ints)))
-321 51 pairs = Counter([(1, "a"), (1, "a"), (2, "b")])
-327 52 print(pairs)
-329 53 e: Counter[int] = Counter()
-332 54 for i in range(10):
-335 55 e[i % 3] += 1
-342 56 print(e, Counter(range(3)), Counter(i % 2 for i in range(5)))
-355 57 e.clear()
-357 58 print(e, e.setdefault(5, 6), e)
-359 59 try:
-360 60 e.pop(1234)
-l 360 361
-362 62 print("KeyError", err)
-l 362 363
-364 63 try:
-368 64 for k2 in e:
-370 65 e[k2 + 1] = 0
-l 365 373
-375 67 print(err2)
-l 374 377
-f 54 378 11 main
-381 3 import collections
-385 70 main()
-f 382 386 1 <module>
-390 3 import collections
+107 12 c = Counter("abracadabra")
+110 13 show(c)
+111 14 c.update("zzz")
+113 15 c.update({"a": 10})
+116 16 c.update(Counter("q"))
+120 17 show(c)
+121 18 c.subtract("ab")
+123 19 c.subtract({"r": 5})
+126 20 c.subtract(Counter("cc"))
+130 21 show(c)
+132 22 print(c.most_common(), c.most_common(0), c.most_common(-1), c.most_common(100))
+142 23 c["new"] += 1
+145 24 c["new"] += 1
+148 25 c["a"] -= 100
+151 26 del c["b"]
+152 27 del c["nope"]
+153 28 show(c)
+156 29 print("a" in c, "b" in c, c.get("b"), c.get("b", 7), c.pop("new"), bool(c), bool(Counter("")))
+170 30 print(sorted(Counter("hello").elements()), list(Counter({"x": 2, "y": 0, "z": -1}).elements()))
+198 31 x = Counter(a=3, b=1)
+202 32 y = Counter({"a": 1, "b": 2, "c": -1})
+207 33 print(x + y, x - y, x | y, x & y, y - x)
+222 34 print(x == y, x != y, x <= y, x >= y, x < x + y, x > x - y, Counter(a=1) == Counter(a=1, b=0))
+244 35 z = x.copy()
+245 36 z += y
+247 37 print(z)
+249 38 z -= x
+251 39 print(z)
+253 40 z |= x
+255 41 print(z)
+257 42 z &= y
+258 43 print(z, x, y)
+261 44 print(x == {"a": 3, "b": 1}, {"a": 3} == x, dict(x), sorted(x.items()), sorted(x), max(x.values()))
+279 45 for k, n in x.items():
+286 46 print(k, n)
+292 47 for k, n in Counter("the cat the dog the end".split()).most_common(1):
+303 48 print(k, n)
+306 49 ints = collections.Counter([3, 1, 3, 2, 3, 1])
+310 50 print(ints, ints[3], ints[99], sum(ints.values()), list(reversed(ints)))
+324 51 pairs = Counter([(1, "a"), (1, "a"), (2, "b")])
+330 52 print(pairs)
+332 53 e: Counter[int] = Counter()
+335 54 for i in range(10):
+338 55 e[i % 3] += 1
+345 56 print(e, Counter(range(3)), Counter(i % 2 for i in range(5)))
+360 57 e.clear()
+362 58 print(e, e.setdefault(5, 6), e)
+364 59 try:
+365 60 e.pop(1234)
+l 365 366
+367 62 print("KeyError", err)
+l 367 368
+369 63 try:
+373 64 for k2 in e:
+375 65 e[k2 + 1] = 0
+l 370 378
+380 67 print(err2)
+l 379 382
+f 54 383 11 main
+386 3 import collections
+390 70 main()
+f 387 391 1 <module>
+395 3 import collections

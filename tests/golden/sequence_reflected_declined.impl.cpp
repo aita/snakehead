@@ -91,20 +91,22 @@ Int Num::snk_u_ZuZurmul_Zu(str other)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<M>) m_obj, (py::stack<M>) m_obj_1, (py::stack<Tail>) tail_obj,
-            (py::stack<Tail>) tail_obj_1, (py::stack<Num>) num_obj, (py::stack<Num>) num_obj_1);
 
-    py::stack<M> m_obj;  SNK_KEEP(m_obj);
-    py::stack<M> m_obj_1;  SNK_KEEP(m_obj_1);
-    py::stack<Tail> tail_obj;  SNK_KEEP(tail_obj);
-    py::stack<Tail> tail_obj_1;  SNK_KEEP(tail_obj_1);
-    py::stack<Num> num_obj;  SNK_KEEP(num_obj);
-    py::stack<Num> num_obj_1;  SNK_KEEP(num_obj_1);
-
+    py::stack<M> m_obj;
+    py::stack<M> m_obj_1;
+    py::stack<Tail> tail_obj;
+    py::stack<Tail> tail_obj_1;
+    py::stack<Num> num_obj;
+    py::stack<Num> num_obj_1;
+            SNK_ROOTS(m_obj, (py::stack<M>) m_obj_1, (py::stack<Tail>) tail_obj,
+                    (py::stack<Tail>) tail_obj_1, (py::stack<Num>) num_obj,
+                    (py::stack<Num>) num_obj_1);
     // L11: print("a" + M())
+
     str _radd_1 = m_obj.make()->snk_u_ZuZuradd_Zu("a");  SNK_CHECK(11); SNK_GC_WITH(_radd_1);
     py::print(_radd_1);  SNK_CHECK_GC(11);
     SNK_TRY {
+                SNK_KEEP(m_obj_1);
         // L13: print("s" + M())
         str _radd_2 = m_obj_1.make()->snk_u_ZuZuradd_Zu("s");  SNK_CHECK(13); SNK_GC_WITH(_radd_2);
         py::print(_radd_2);  SNK_CHECK_GC(13);
@@ -112,13 +114,14 @@ void snk_h_top()
         // L15: print(e)
         str tmp_1 = py::exception_str(e);  SNK_CHECK(15); SNK_GC_WITH(tmp_1);
         py::print(tmp_1);  SNK_CHECK_GC(15);
-    } SNK_END_TRY
-
+    } SNK_END_TRY  SNK_KEEP(tail_obj);
     // L25: print([1, 2] + Tail())
+
     Int _radd_3 = tail_obj.make()->snk_u_ZuZuradd_Zu(list<Int>{1, 2});
             SNK_CHECK(25); SNK_GC_WITH(_radd_3);
     py::print(_radd_3);  SNK_CHECK_GC(25);
     SNK_TRY {
+                SNK_KEEP(tail_obj_1);
         // L27: print([1] + Tail())
         Int _radd_4 = tail_obj_1.make()->snk_u_ZuZuradd_Zu(list<Int>{1});
                 SNK_CHECK(27); SNK_GC_WITH(_radd_4);
@@ -130,6 +133,7 @@ void snk_h_top()
     } SNK_END_TRY
 
     SNK_TRY {
+                SNK_KEEP(num_obj);
         // L45: print(1 + Num())
         Int _radd_5 = num_obj.make()->snk_u_ZuZuradd_Zu(1);  SNK_CHECK(45); SNK_GC_WITH(_radd_5);
         py::print(_radd_5);  SNK_CHECK_GC(45);
@@ -139,6 +143,7 @@ void snk_h_top()
         py::print(tmp_3);  SNK_CHECK_GC(47);
     } SNK_END_TRY
     SNK_TRY {
+                SNK_KEEP(num_obj_1);
         // L49: print("x" * Num())
         Int _rmul_1 = num_obj_1.make()->snk_u_ZuZurmul_Zu("x");
                 SNK_CHECK(49); SNK_GC_WITH(_rmul_1);

@@ -134,20 +134,20 @@ SNK_SMALL void poke(Hits* o)
 void main()
 {
     SNK_DEF("main", 40, void);
-    SNK_ROOTS((py::stack<Row>) row_obj, (py::stack<Row>) row_obj_1, (Hits*) h, (Any) copy_1,
-            (Hits*) a, (Any) deepcopy_1, (Hits*) b, (Row*) r, (list<Any>) boxes, (Any) aug_item59_4,
-            (Any) item_1);
 
-    py::stack<Row> row_obj;  SNK_KEEP(row_obj);
-    py::stack<Row> row_obj_1;  SNK_KEEP(row_obj_1);
+    py::stack<Row> row_obj;
+    py::stack<Row> row_obj_1;
     static constinit const py::dyn::Site site_hit_1{"hit"};
-    Hits* h = py::init(py::make<Hits>());  SNK_KEEP(h);
-    for (std::int64_t _ = 0; _ < 3; ) {  SNK_GC_POLL(42);
+    Hits* h = py::init(py::make<Hits>());
+    for (std::int64_t _ = 0; _ < 3; ) {  SNK_GC_WITH(h); SNK_POLL(42);
         const std::int64_t _end_1 = py::range_block_end(_, 3, 1);
-        for (; _ < _end_1; _++) {  SNK_GC();
+        for (; _ < _end_1; _++) {  SNK_GC_WITH(h);
             h->hit();
         }
     }
+            SNK_ROOTS((py::stack<Row>) row_obj, (py::stack<Row>) row_obj_1, h, (Any) copy_1,
+                    (Hits*) a, (Any) deepcopy_1, (Hits*) b, (Row*) r, (list<Any>) boxes,
+                    (Any) aug_item59_4, (Any) item_1);
     field_counters_dynamic::read(h);  SNK_CHECK(44);
     field_counters_dynamic::poke(h);
     h->hit();
@@ -162,11 +162,12 @@ void main()
     a->hit();
     b->seen = std::int64_t{1099511627776};
     b->hit();
-    py::print(h->seen, a->seen, b->seen, a->left, b->left, a->poked, b->named);  SNK_CHECK_GC(53);
+    py::print(h->seen, a->seen, b->seen, a->left, b->left, a->poked, b->named);
+            SNK_CHECK_GC(53); SNK_KEEP(row_obj);
     Row* r = py::init_fresh(row_obj.make(), std::int64_t{4611686018427387903});
             SNK_KEEP(r); SNK_GC();
     r->add();
-    r->add();
+    r->add();  SNK_KEEP(row_obj_1);
     // L57: print(r, Row() == r)
     bool print_arg1 = py::init_fresh(row_obj_1.make(), 0)->eq_(r);  SNK_KEEP(r); SNK_GC();
     py::print(py::text_of(r), print_arg1);  SNK_CHECK_GC(57);

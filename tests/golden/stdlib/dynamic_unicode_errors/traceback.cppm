@@ -92,7 +92,14 @@ export namespace snk::traceback {
 // well, recursively, with indentation relative to their nesting depth.
 //
 // Snakehead: an exception, not its class; no show_group, and no SyntaxError details.
-SNK_SMALL list<str> format_exception_only(BaseException* exc);
+inline SNK_SMALL list<str> format_exception_only(BaseException* exc)
+{
+    SNK_LIB_FRAME(list<str>);
+
+    // L228: return _exception_only(exc)
+    list<str> _exception_only_1 = traceback::_exception_only(exc);  SNK_CHECK(228);
+    return _exception_only_1;
+}
 
 }  // namespace snk::traceback
 

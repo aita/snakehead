@@ -132,11 +132,11 @@ file _dyn_math.impl.cpp ../../stdlib/_dyn_math.py
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 file _dyn_operator.cppm ../../stdlib/_dyn_operator.py
+33 54 def add(a, b, /):
+52 56 return a + b
+58 59 def sub(a, b, /):
+77 61 return a - b
 file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
-31 54 def add(a, b, /):
-50 56 return a + b
-56 59 def sub(a, b, /):
-75 61 return a - b
 file dynamic_flow_containers_leave.cppm dynamic_flow_containers_leave.py
 26 11 class V:
 42 19 class S:
@@ -210,75 +210,75 @@ f 346 355 121 __delitem__
 369 84 print(repr(x), type(x).__name__)
 f 365 373 83 show
 376 0 
-415 5 import functools
-416 6 import itertools
-417 0 
-420 87 show((V(1) + 2.5).x)
-424 88 show(functools.reduce(operator.add, [V(1), 2]).x)
-g 430
-431 88 show(functools.reduce(operator.add, [V(1), 2]).x)
-438 89 show((S(1) + 2).x)
-442 90 show(functools.reduce(operator.add, [S(1), "abc", "de"]).x)
-g 448
-449 90 show(functools.reduce(operator.add, [S(1), "abc", "de"]).x)
-457 91 show((N(1) - 2).x)
-461 92 show([q.x for q in itertools.starmap(operator.sub, [(N(1), "a")])])
-g 469
-470 92 show([q.x for q in itertools.starmap(operator.sub, [(N(1), "a")])])
-484 93 show((2 * R(1)).x)
-489 94 show((R(1) * 2).x)
-493 95 show(math.prod([R(4)], start=2.5).x)
-499 96 show((T(1) + 2.5).x)
-503 97 show(functools.reduce(operator.add, (T(1), 2)).x)
-g 509
-510 97 show(functools.reduce(operator.add, (T(1), 2)).x)
-518 98 show((D(1) + 2.5).x)
-521 99 held = {"k": [D(1), 2]}
-527 100 show(functools.reduce(operator.add, held["k"]).x)
-g 533
-534 100 show(functools.reduce(operator.add, held["k"]).x)
-542 101 show((L(1) + 2.5).x)
-545 102 box = Box([L(1)])
-548 103 box.xs.append(2)
-551 104 show(functools.reduce(operator.add, box.xs).x)
-g 557
-558 104 show(functools.reduce(operator.add, box.xs).x)
-564 105 show((A(1) + 2.5).x)
-567 106 mixed = [A(1), 2]
-572 107 mixed = mixed if len(mixed) > 1 else 3
-578 108 show([getattr(q, "x", q) for q in itertools.accumulate(mixed, operator.add)])
-g 586
-587 108 show([getattr(q, "x", q) for q in itertools.accumulate(mixed, operator.add)])
-l 597 602
-l 603 604
-608 130 print((Kept(1) + 2.5).x)
-611 131 d = Dropper()
-612 132 del d[Kept(4)]
-614 133 try:
-616 134 raise Own(Kept(5))
-l 615 618
-620 136 print(e.n, operator.add(e.args[0], 2).x)
-l 619 629
-f 377 630 1 <module>
-634 0 
-g 768
+416 5 import functools
+417 6 import itertools
+418 0 
+422 87 show((V(1) + 2.5).x)
+426 88 show(functools.reduce(operator.add, [V(1), 2]).x)
+g 432
+433 88 show(functools.reduce(operator.add, [V(1), 2]).x)
+440 89 show((S(1) + 2).x)
+444 90 show(functools.reduce(operator.add, [S(1), "abc", "de"]).x)
+g 450
+451 90 show(functools.reduce(operator.add, [S(1), "abc", "de"]).x)
+459 91 show((N(1) - 2).x)
+463 92 show([q.x for q in itertools.starmap(operator.sub, [(N(1), "a")])])
+g 471
+472 92 show([q.x for q in itertools.starmap(operator.sub, [(N(1), "a")])])
+486 93 show((2 * R(1)).x)
+491 94 show((R(1) * 2).x)
+495 95 show(math.prod([R(4)], start=2.5).x)
+501 96 show((T(1) + 2.5).x)
+505 97 show(functools.reduce(operator.add, (T(1), 2)).x)
+g 511
+512 97 show(functools.reduce(operator.add, (T(1), 2)).x)
+520 98 show((D(1) + 2.5).x)
+523 99 held = {"k": [D(1), 2]}
+529 100 show(functools.reduce(operator.add, held["k"]).x)
+g 535
+536 100 show(functools.reduce(operator.add, held["k"]).x)
+544 101 show((L(1) + 2.5).x)
+547 102 box = Box([L(1)])
+550 103 box.xs.append(2)
+553 104 show(functools.reduce(operator.add, box.xs).x)
+g 559
+560 104 show(functools.reduce(operator.add, box.xs).x)
+566 105 show((A(1) + 2.5).x)
+569 106 mixed = [A(1), 2]
+574 107 mixed = mixed if len(mixed) > 1 else 3
+580 108 show([getattr(q, "x", q) for q in itertools.accumulate(mixed, operator.add)])
+g 588
+589 108 show([getattr(q, "x", q) for q in itertools.accumulate(mixed, operator.add)])
+l 599 604
+l 605 606
+611 130 print((Kept(1) + 2.5).x)
+614 131 d = Dropper()
+615 132 del d[Kept(4)]
+617 133 try:
+619 134 raise Own(Kept(5))
+l 618 621
+623 136 print(e.n, operator.add(e.args[0], 2).x)
+l 622 632
+f 377 633 1 <module>
+637 0 
 g 771
-g 790
+g 774
 g 793
-g 812
+g 796
 g 815
-g 835
+g 818
 g 838
 g 841
-g 862
+g 844
 g 865
-g 886
+g 868
 g 889
-g 908
+g 892
 g 911
-g 930
+g 914
 g 933
-g 953
-g 972
+g 936
+g 956
 g 975
-g 990
+g 978
+g 993

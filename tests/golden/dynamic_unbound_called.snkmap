@@ -1,20 +1,20 @@
 snakehead-sourcemap 1
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+31 144 def repr_(obj, /):
+36 145 return repr(obj)
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-27 144 def repr_(obj, /):
-32 145 return repr(obj)
 file dynamic_unbound_called.cppm dynamic_unbound_called.py
 25 4 class Shown:
 56 28 attempt(lambda: things["s"].go())
-63 29 attempt(lambda: sorted([things["s"], things["s"]]))
-70 30 attempt(lambda: sorted([2, 1], key=keyed))
-77 31 attempt(lambda: "%s" % things["s"])
-84 32 attempt(lambda: list(map(things["f"], [1, 2])))
-91 39 attempt(lambda: things["s"].go())
-98 40 attempt(lambda: len(sorted([things["s"], things["s"]])))
-105 41 attempt(lambda: sorted([2, 1], key=keyed))
-112 42 attempt(lambda: "%s" % things["s"])
-119 43 attempt(lambda: list(map(things["f"], [1, 2])))
+64 29 attempt(lambda: sorted([things["s"], things["s"]]))
+72 30 attempt(lambda: sorted([2, 1], key=keyed))
+80 31 attempt(lambda: "%s" % things["s"])
+88 32 attempt(lambda: list(map(things["f"], [1, 2])))
+96 39 attempt(lambda: things["s"].go())
+104 40 attempt(lambda: len(sorted([things["s"], things["s"]])))
+112 41 attempt(lambda: sorted([2, 1], key=keyed))
+120 42 attempt(lambda: "%s" % things["s"])
+128 43 attempt(lambda: list(map(things["f"], [1, 2])))
 file dynamic_unbound_called.impl.cpp dynamic_unbound_called.py
 24 5 def __repr__(self):
 30 6 return prefix + "shown"

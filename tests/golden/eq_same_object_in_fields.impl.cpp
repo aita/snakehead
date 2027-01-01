@@ -194,19 +194,19 @@ bool TD::eq_(const TD* other) const
 void more()
 {
     SNK_DEF("more", 90, void);
-    SNK_ROOTS((py::stack<DD>) dd_obj, (py::stack<DD>) dd_obj_1, (py::stack<ND>) nd_obj,
-            (py::stack<ND>) nd_obj_1, (Declines*) a, (Never*) n, (Declines*) maybe,
-            (Declines*) part_compared_0, (Declines*) part_compared_0_2,
-            (Declines*) part_compared_0_3, (TD*) s, (TD*) t);
 
-    py::stack<DD> dd_obj;  SNK_KEEP(dd_obj);
-    py::stack<DD> dd_obj_1;  SNK_KEEP(dd_obj_1);
-    py::stack<ND> nd_obj;  SNK_KEEP(nd_obj);
-    py::stack<ND> nd_obj_1;  SNK_KEEP(nd_obj_1);
-    Declines* a = py::init(py::make<Declines>(), 1);  SNK_KEEP(a);
+    py::stack<DD> dd_obj;
+    py::stack<DD> dd_obj_1;
+    py::stack<ND> nd_obj;
+    py::stack<ND> nd_obj_1;
+    Declines* a = py::init(py::make<Declines>(), 1);
+            SNK_ROOTS(dd_obj, dd_obj_1, (py::stack<ND>) nd_obj, (py::stack<ND>) nd_obj_1, a,
+                    (Never*) n, (Declines*) maybe, (Declines*) part_compared_0,
+                    (Declines*) part_compared_0_2, (Declines*) part_compared_0_3, (TD*) s, (TD*) t);
     // L92: print(DD(a, None) == DD(a, None), ND(a, a) == ND(a, a), (a, 1) == (a, 1))
     bool eq_1 = py::init_fresh(dd_obj.make(), a,
-            nullptr)->eq_(py::init_fresh(dd_obj_1.make(), a, nullptr));  SNK_CHECK_GC(92);
+            nullptr)->eq_(py::init_fresh(dd_obj_1.make(), a, nullptr));
+            SNK_CHECK_GC(92); SNK_KEEP(nd_obj, nd_obj_1);
     bool eq_2 = py::init_fresh(nd_obj.make(), a, a)->eq_(py::init_fresh(nd_obj_1.make(), a, a));
             SNK_CHECK_GC(92);
     bool value_1 = py::py_eq(std::pair<Declines*, Int>{a, 1}, std::pair<Declines*, Int>{a, 1});
@@ -272,44 +272,46 @@ void more()
 void main()
 {
     SNK_DEF("main", 102, void);
-    SNK_ROOTS((py::stack<Maybe>) maybe_obj, (py::stack<Maybe>) maybe_obj_1,
-            (py::stack<Maybe>) maybe_obj_2, (py::stack<Maybe>) maybe_obj_3, (py::stack<N>) n_obj,
-            (py::stack<N>) n_obj_1, (py::stack<N>) n_obj_2, (py::stack<N>) n_obj_3,
-            (py::stack<N>) n_obj_4, (py::stack<N>) n_obj_5, (py::stack<N>) n_obj_6,
-            (py::stack<N>) n_obj_7, (py::stack<M>) m_obj, (py::stack<M>) m_obj_1,
-            (py::stack<M>) m_obj_2, (py::stack<M>) m_obj_3, (py::stack<D>) d_obj,
-            (py::stack<D>) d_obj_1, (py::stack<D>) d_obj_2, (py::stack<D>) d_obj_3,
-            (py::stack<G>) g_obj, (py::stack<G>) g_obj_1, (py::stack<G>) g_obj_2, (Never*) x,
-            (Never*) a, (Never*) b, (N*) n, (Int) tmp_2, (Deep*) d, (D*) e, (G*) g);
 
-    py::stack<Maybe> maybe_obj;  SNK_KEEP(maybe_obj);
-    py::stack<Maybe> maybe_obj_1;  SNK_KEEP(maybe_obj_1);
-    py::stack<Maybe> maybe_obj_2;  SNK_KEEP(maybe_obj_2);
-    py::stack<Maybe> maybe_obj_3;  SNK_KEEP(maybe_obj_3);
-    py::stack<N> n_obj;  SNK_KEEP(n_obj);
-    py::stack<N> n_obj_1;  SNK_KEEP(n_obj_1);
-    py::stack<N> n_obj_2;  SNK_KEEP(n_obj_2);
-    py::stack<N> n_obj_3;  SNK_KEEP(n_obj_3);
-    py::stack<N> n_obj_4;  SNK_KEEP(n_obj_4);
-    py::stack<N> n_obj_5;  SNK_KEEP(n_obj_5);
-    py::stack<N> n_obj_6;  SNK_KEEP(n_obj_6);
-    py::stack<N> n_obj_7;  SNK_KEEP(n_obj_7);
-    py::stack<M> m_obj;  SNK_KEEP(m_obj);
-    py::stack<M> m_obj_1;  SNK_KEEP(m_obj_1);
-    py::stack<M> m_obj_2;  SNK_KEEP(m_obj_2);
-    py::stack<M> m_obj_3;  SNK_KEEP(m_obj_3);
-    py::stack<D> d_obj;  SNK_KEEP(d_obj);
-    py::stack<D> d_obj_1;  SNK_KEEP(d_obj_1);
-    py::stack<D> d_obj_2;  SNK_KEEP(d_obj_2);
-    py::stack<D> d_obj_3;  SNK_KEEP(d_obj_3);
-    py::stack<G> g_obj;  SNK_KEEP(g_obj);
-    py::stack<G> g_obj_1;  SNK_KEEP(g_obj_1);
-    py::stack<G> g_obj_2;  SNK_KEEP(g_obj_2);
+    py::stack<Maybe> maybe_obj;
+    py::stack<Maybe> maybe_obj_1;
+    py::stack<Maybe> maybe_obj_2;
+    py::stack<Maybe> maybe_obj_3;
+    py::stack<N> n_obj;
+    py::stack<N> n_obj_1;
+    py::stack<N> n_obj_2;
+    py::stack<N> n_obj_3;
+    py::stack<N> n_obj_4;
+    py::stack<N> n_obj_5;
+    py::stack<N> n_obj_6;
+    py::stack<N> n_obj_7;
+    py::stack<M> m_obj;
+    py::stack<M> m_obj_1;
+    py::stack<M> m_obj_2;
+    py::stack<M> m_obj_3;
+    py::stack<D> d_obj;
+    py::stack<D> d_obj_1;
+    py::stack<D> d_obj_2;
+    py::stack<D> d_obj_3;
+    py::stack<G> g_obj;
+    py::stack<G> g_obj_1;
+    py::stack<G> g_obj_2;
+            SNK_ROOTS((py::stack<Maybe>) maybe_obj, (py::stack<Maybe>) maybe_obj_1,
+                    (py::stack<Maybe>) maybe_obj_2, (py::stack<Maybe>) maybe_obj_3,
+                    (py::stack<N>) n_obj, (py::stack<N>) n_obj_1, (py::stack<N>) n_obj_2,
+                    (py::stack<N>) n_obj_3, (py::stack<N>) n_obj_4, (py::stack<N>) n_obj_5,
+                    (py::stack<N>) n_obj_6, (py::stack<N>) n_obj_7, (py::stack<M>) m_obj,
+                    (py::stack<M>) m_obj_1, (py::stack<M>) m_obj_2, (py::stack<M>) m_obj_3,
+                    (py::stack<D>) d_obj, (py::stack<D>) d_obj_1, (py::stack<D>) d_obj_2,
+                    (py::stack<D>) d_obj_3, (py::stack<G>) g_obj, (py::stack<G>) g_obj_1,
+                    (py::stack<G>) g_obj_2, (Never*) x, (Never*) a, (Never*) b, (N*) n, (Int) tmp_2,
+                    (Deep*) d, (D*) e, (G*) g);
     eq_same_object_in_fields::more();  SNK_CHECK(103);
-    Never* x = py::init(py::make<Never>(), 9);  SNK_KEEP(x);
+    Never* x = py::init(py::make<Never>(), 9);  SNK_KEEP(x, maybe_obj, maybe_obj_1);
     // L105: print(Maybe(x, 1) == Maybe(x, 1), Maybe(None, 1) == Maybe(None, 1))
     bool eq_1 = py::init_fresh(maybe_obj.make(), x,
-            1)->eq_(py::init_fresh(maybe_obj_1.make(), x, 1));  SNK_DROP(x); SNK_CHECK_GC(105);
+            1)->eq_(py::init_fresh(maybe_obj_1.make(), x, 1));
+            SNK_DROP(x); SNK_CHECK_GC(105); SNK_KEEP(maybe_obj_2, maybe_obj_3);
     bool eq_2 = py::init_fresh(maybe_obj_2.make(), nullptr,
             1)->eq_(py::init_fresh(maybe_obj_3.make(), nullptr, 1));  SNK_CHECK_GC(105);
     py::print(eq_1, eq_2);  SNK_GC();
@@ -324,14 +326,14 @@ void main()
             SNK_CHECK_GC(108);
     bool value_4 = py::py_eq(std::pair<Never*, Int>{a, 1}, std::pair<Never*, Int>{a, 2});
             SNK_CHECK_GC(108);
-    py::print(value_1, value_2, value_3, value_4);  SNK_GC();
+    py::print(value_1, value_2, value_3, value_4);  SNK_GC(); SNK_KEEP(n_obj, n_obj_1);
     // L109: print(N(a, 1) == N(a, 1), N(a, 1) != N(a, 1), N(a, 1) == N(b, 1), N(a, 1) == N(a, 2))
     bool eq_3 = py::init_fresh(n_obj.make(), a, 1)->eq_(py::init_fresh(n_obj_1.make(), a, 1));
-            SNK_CHECK_GC(109);
+            SNK_CHECK_GC(109); SNK_KEEP(n_obj_2, n_obj_3);
     bool ne_1 = !py::init_fresh(n_obj_2.make(), a, 1)->eq_(py::init_fresh(n_obj_3.make(), a, 1));
-            SNK_CHECK_GC(109);
+            SNK_CHECK_GC(109); SNK_KEEP(n_obj_4, n_obj_5);
     bool eq_4 = py::init_fresh(n_obj_4.make(), a, 1)->eq_(py::init_fresh(n_obj_5.make(), b, 1));
-            SNK_CHECK_GC(109);
+            SNK_CHECK_GC(109); SNK_KEEP(n_obj_6, n_obj_7);
     bool eq_5 = py::init_fresh(n_obj_6.make(), a, 1)->eq_(py::init_fresh(n_obj_7.make(), a, 2));
             SNK_CHECK_GC(109);
     py::print(eq_3, ne_1, eq_4, eq_5);  SNK_GC();
@@ -359,22 +361,22 @@ void main()
     bool eq_9 =
             d->eq_(py::init_fresh(py::make<Deep>(), std::pair<Never*, Int>{a, 1}, list<Never*>{b},
             n));  SNK_DROP(d); SNK_CHECK(113);
-    py::print(eq_7, eq_8, eq_9);  SNK_GC();
+    py::print(eq_7, eq_8, eq_9);  SNK_GC(); SNK_KEEP(m_obj, m_obj_1);
     // L114: print(M(a, "s") == M(a, "s"), M(None, "s") == M(None, "s"))
     bool eq_10 = py::init_fresh(m_obj.make(), a, "s")->eq_(py::init_fresh(m_obj_1.make(), a, "s"));
-            SNK_CHECK_GC(114);
+            SNK_CHECK_GC(114); SNK_KEEP(m_obj_2, m_obj_3);
     bool eq_11 = py::init_fresh(m_obj_2.make(), nullptr,
             "s")->eq_(py::init_fresh(m_obj_3.make(), nullptr, "s"));  SNK_CHECK_GC(114);
-    py::print(eq_10, eq_11);  SNK_GC();
+    py::print(eq_10, eq_11);  SNK_GC(); SNK_KEEP(d_obj, d_obj_1);
     // L115: print(D(a, 1) == D(a, 1), D(a, 1) != D(a, 1), G(a) == G(a))
     bool eq_12 = py::init_fresh(d_obj.make(), a, 1)->eq_(py::init_fresh(d_obj_1.make(), a, 1));
-            SNK_CHECK_GC(115);
+            SNK_CHECK_GC(115); SNK_KEEP(d_obj_2, d_obj_3);
     bool ne_2 = !py::init_fresh(d_obj_2.make(), a, 1)->eq_(py::init_fresh(d_obj_3.make(), a, 1));
-            SNK_CHECK_GC(115);
+            SNK_CHECK_GC(115); SNK_KEEP(g_obj, g_obj_1);
     bool eq_13 = py::init_fresh(g_obj.make(), a)->eq_(py::init_fresh(g_obj_1.make(), a));
             SNK_CHECK_GC(115);
     py::print(eq_12, ne_2, eq_13);  SNK_GC();
-    D* e = py::init_fresh(py::make<D>(), a, 1);  SNK_KEEP(e);
+    D* e = py::init_fresh(py::make<D>(), a, 1);  SNK_KEEP(e, g_obj_2);
     G* g = py::init_fresh(g_obj_2.make(), a);  SNK_KEEP(g); SNK_GC();
     // L118: print(e == e, e != e, g == g, [e] == [e], [D(a, 1)] == [D(a, 1)])
     bool eq_14 = e->eq_(e);  SNK_KEEP(e); SNK_CHECK(118);

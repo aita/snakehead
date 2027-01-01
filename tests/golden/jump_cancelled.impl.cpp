@@ -681,15 +681,15 @@ Int loop_break()
 // L82: def with_return() -> int:
 Int with_return()
 {
-    SNK_DEF("with_return", 82, Int);  SNK_ROOTS((py::stack<Swallow>) swallow_obj, (Int) result);
+    SNK_DEF("with_return", 82, Int);
 
-    py::stack<Swallow> swallow_obj;  SNK_KEEP(swallow_obj);
-    Int result = 0;  SNK_KEEP(result);
-    bool returning = false;
+    py::stack<Swallow> swallow_obj;
+    Int result = 0;
+    bool returning = false;  SNK_ROOTS((py::stack<Swallow>) swallow_obj, result);
     for (std::int64_t i = 0; i < 2; ) {  SNK_GC_POLL(83);
         const std::int64_t i_end_1 = py::range_block_end(i, 2, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            {
+            {  SNK_KEEP(swallow_obj);
                 auto&& held = swallow_obj.make();
                 SNK_WITH_ASKED(held, 84, void) {
                     SNK_TRY {
@@ -719,13 +719,13 @@ Int with_return()
 // L94: def with_break() -> int:
 Int with_break()
 {
-    SNK_DEF("with_break", 94, Int);  SNK_ROOTS((py::stack<Swallow>) swallow_obj);
+    SNK_DEF("with_break", 94, Int);
 
-    py::stack<Swallow> swallow_obj;  SNK_KEEP(swallow_obj);
-    std::int64_t n = 0;
+    py::stack<Swallow> swallow_obj;
+    std::int64_t n = 0;  SNK_ROOTS((py::stack<Swallow>) swallow_obj);
     for (std::int64_t i = 0; i < 3; i++) {  SNK_GC();
         bool breaking = false;  SNK_POLL(96);
-        {
+        {  SNK_KEEP(swallow_obj);
             auto&& held = swallow_obj.make();
             SNK_WITH_ASKED(held, 97, void) {
                 SNK_TRY {

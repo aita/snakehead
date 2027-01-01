@@ -147,22 +147,21 @@ SNK_SMALL Any Named::snk_u_ZuZugetitem_Zu(Any name)
 std::variant<double, Int> total(Int n, const py::Descriptor* make)
 {
     SNK_DEF("total", 25, std::variant<double, Int>);
-    SNK_ROOTS(n, (py::stack<Named>) named_obj, (py::stack<Grid>) grid_obj, (Grid*) tcall_value,
-            (const py::Descriptor*) tcall_type, (Int) tcall_arg0, (Int) tcall_arg1, (Grid*) g,
-            (list<Any>) comp, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
-            (Int) i_big_1);
 
-    py::stack<Named> named_obj;  SNK_KEEP(named_obj);
-    py::stack<Grid> grid_obj;  SNK_KEEP(grid_obj);
-    Grid* tcall_value;
+    py::stack<Named> named_obj;
+    py::stack<Grid> grid_obj;
+    Grid* tcall_value = nullptr;
     // L26: g = make(n, n)
-    const py::Descriptor* tcall_type = make;  SNK_KEEP(tcall_type);
-    Int tcall_arg0 = n;  SNK_KEEP(tcall_arg0);
-    Int tcall_arg1 = n;  SNK_KEEP(tcall_arg1);
-    if (tcall_type == &Named::descriptor) {
+    const py::Descriptor* tcall_type = make;
+    Int tcall_arg0 = n;
+    Int tcall_arg1 = n;
+            SNK_ROOTS(n, (py::stack<Named>) named_obj, (py::stack<Grid>) grid_obj, tcall_value,
+                    tcall_type, tcall_arg0, tcall_arg1, (Grid*) g, (list<Any>) comp, (Int) i_from_1,
+                    (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+    if (tcall_type == &Named::descriptor) {  SNK_KEEP(named_obj);
         tcall_value = py::init_rooted(named_obj.make(), py::box(tcall_arg0), py::box(tcall_arg1));
                 SNK_KEEP(tcall_value); SNK_CHECK_GC(26);
-    } else if (tcall_type == &Grid::descriptor) {
+    } else if (tcall_type == &Grid::descriptor) {  SNK_KEEP(grid_obj);
         tcall_value = py::init_rooted(grid_obj.make(), tcall_arg0, tcall_arg1);
                 SNK_KEEP(tcall_value); SNK_CHECK_GC(26);
     } else {
@@ -220,9 +219,9 @@ std::variant<double, Int> total(Int n, const py::Descriptor* make)
 // L30: def names(n):
 SNK_SMALL Any names(Any n)
 {
-    SNK_DEF("names", 30, Any);  SNK_ROOTS(n, (py::stack<Named>) named_obj);
+    SNK_DEF("names", 30, Any);
 
-    py::stack<Named> named_obj;  SNK_KEEP(named_obj);
+    py::stack<Named> named_obj;  SNK_ROOTS(n, named_obj);
     // L31: return Named(n, n)["a"]
     Named* named_1 = py::init_rooted(named_obj.make(), n, n);  SNK_DROP(n); SNK_CHECK_GC(31);
     Any _getitem_1 = named_1->snk_u_ZuZugetitem_Zu(py::box(str("a")));

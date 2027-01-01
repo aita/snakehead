@@ -281,6 +281,10 @@ void snk_h_top()
     static constinit const py::dyn::Site site_iter_1{"__iter__"};
     static constinit const py::dyn::Site site_contains_1{"__contains__"};
     static constinit const py::dyn::Site site_add_1{"__add__"};
+    py::stack<Shown> shown_obj;
+    py::stack<Shown> shown_obj_1;
+    static constinit const py::dyn::Site site_a_18{"a"};
+    static constinit const py::dyn::Site site_a_19{"a"};
             SNK_ROOTS_GROUPS(((py::stack<Shown>) shown_obj, (py::stack<Shown>) shown_obj_1,
                     (Any) held15, (Any) held15_2, (Any) held15_3, (Any) held15_4, (Any) held15_5,
                     (Any) held15_6, (Any) held15_7, (Any) held15_8, (Any) held15_9, (Any) held15_10,
@@ -298,10 +302,6 @@ void snk_h_top()
                     (E*) a_5, (std::variant<Body*, E*>) b_5, (Any) held55_8, (Any) tmp_14,
                     (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (py::shadow::ErasedWide) held_2),
                     ((Any) f_item_1, (S*) s_2));
-    py::stack<Shown> shown_obj;  SNK_KEEP(shown_obj);
-    py::stack<Shown> shown_obj_1;  SNK_KEEP(shown_obj_1);
-    static constinit const py::dyn::Site site_a_18{"a"};
-    static constinit const py::dyn::Site site_a_19{"a"};
     ::snk::snakehead_sys::snk_h_init();
     dynamic_class_attributes_over::snk_u_Zudyncls_SZd_ZuZuslots_Zu =
             py::stored_global<Any>(py::dyn::unbound());
@@ -521,11 +521,11 @@ void snk_h_top()
     dynamic_class_attributes_over::b =
             py::stored_global<std::variant<Body*, E*>>(
             std::variant<Body*, E*>{std::in_place_index<1>, unpacked54});
-    dynamic_class_attributes_over::snk_h_set_b = true;
+    dynamic_class_attributes_over::snk_h_set_b = true;  SNK_KEEP(shown_obj);
     // L55: print(repr(Shown(1)).startswith("<__main__.Shown object"), str(Shown(1))[:12], a == b, a
     //         != b, a == a, len({a, b}), bool(H()), callable(H()))
     str tmp_13 = str(repr_text(py::init(shown_obj.make(), 1)));  SNK_KEEP(tmp_13); SNK_CHECK_GC(55);
-    bool held55 = tmp_13.startswith("<__main__.Shown object");  SNK_GC();
+    bool held55 = tmp_13.startswith("<__main__.Shown object");  SNK_GC(); SNK_KEEP(shown_obj_1);
     str _str_1 = py::init(shown_obj_1.make(), 1)->str_();  SNK_KEEP(_str_1); SNK_CHECK_GC(55);
     str held55_2 = _str_1.slice(0, 12);  SNK_KEEP(held55_2); SNK_GC();
     E* a_1 = dynamic_class_attributes_over::a;  SNK_KEEP(a_1);

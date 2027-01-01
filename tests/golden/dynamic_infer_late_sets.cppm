@@ -135,6 +135,7 @@ SNK_SMALL str text_k(str w);
 
 // L17: lambda c:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     str operator()(str c);
 
     void trace_fields(py::Tracer&) const;
@@ -142,6 +143,7 @@ struct lambda_closure_1 {
 
 // L17: str.lower
 struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
     str operator()(str snk_h_key);
 
     void trace_fields(py::Tracer&) const;
@@ -193,6 +195,7 @@ struct lambda_closure_6 {
 
 // L39: lambda kv:
 struct lambda_closure_7 {
+    static constexpr bool made_anew = true;
     Int operator()(std::pair<str, Int> kv);
 
     void trace_fields(py::Tracer&) const;
@@ -203,6 +206,7 @@ std::tuple<str, std::pair<str, Int>, Int> keys_h(dict<str, Int> c);
 
 // L43: lambda x:
 struct lambda_closure_8 {
+    static constexpr bool made_anew = true;
     Int operator()(str x);
 
     void trace_fields(py::Tracer&) const;
@@ -285,6 +289,7 @@ std::pair<str, list<str>> by_get(dict<str, Int> d);
 
 // L66: keys_a.score
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Int operator()(Int snk_h_key);
 
     void trace_fields(py::Tracer&) const;

@@ -199,7 +199,16 @@ export namespace snk::traceback {
 
 // L187: def format_tb(tb: TracebackType | None, limit: int | None = None) -> list[str]:
 // A shorthand for 'format_list(extract_tb(tb, limit))'.
-SNK_SMALL list<str> format_tb(py::Traceback* tb, Optional<Int> limit = Optional<Int>{py::nothing});
+inline SNK_SMALL list<str> format_tb(py::Traceback* tb,
+        Optional<Int> limit = Optional<Int>{py::nothing})
+{
+    SNK_LIB_FRAME(list<str>);
+
+    // L189: return _format_frames(extract_tb(tb, limit))
+    list<FrameSummary*> extract_tb_1 = traceback::extract_tb(tb, limit);  SNK_CHECK(189);
+    list<str> _format_frames_1 = traceback::_format_frames(extract_tb_1);  SNK_CHECK(189);
+    return _format_frames_1;
+}
 
 // L192: def format_list(extracted_list: list[FrameSummary], /) -> list[str]:
 // Format a list of tuples or FrameSummary objects for printing.
@@ -214,7 +223,14 @@ SNK_SMALL list<str> format_tb(py::Traceback* tb, Optional<Int> limit = Optional<
 // whose source text line is not None.
 //
 // Snakehead: a list of FrameSummary objects, as extract_tb gives.
-SNK_SMALL list<str> format_list(list<FrameSummary*> extracted_list);
+inline SNK_SMALL list<str> format_list(list<FrameSummary*> extracted_list)
+{
+    SNK_LIB_FRAME(list<str>);
+
+    // L206: return _format_frames(extracted_list)
+    list<str> _format_frames_1 = traceback::_format_frames(extracted_list);  SNK_CHECK(206);
+    return _format_frames_1;
+}
 
 // L209: def format_exception_only(exc: BaseException | None, /) -> list[str]:
 // Format the exception part of a traceback.
@@ -232,7 +248,14 @@ SNK_SMALL list<str> format_list(list<FrameSummary*> extracted_list);
 // well, recursively, with indentation relative to their nesting depth.
 //
 // Snakehead: an exception, not its class; no show_group, and no SyntaxError details.
-SNK_SMALL list<str> format_exception_only(BaseException* exc);
+inline SNK_SMALL list<str> format_exception_only(BaseException* exc)
+{
+    SNK_LIB_FRAME(list<str>);
+
+    // L228: return _exception_only(exc)
+    list<str> _exception_only_1 = traceback::_exception_only(exc);  SNK_CHECK(228);
+    return _exception_only_1;
+}
 
 }  // namespace snk::traceback
 
@@ -263,7 +286,15 @@ list<str> format_exception(BaseException* exc, Optional<Int> limit = Optional<In
 
 // L302: def format_exc(limit: int | None = None, chain: bool = True) -> str:
 // Like print_exc() but return a string.
-SNK_SMALL str format_exc(Optional<Int> limit = Optional<Int>{py::nothing}, bool chain = true);
+inline SNK_SMALL str format_exc(Optional<Int> limit = Optional<Int>{py::nothing}, bool chain = true)
+{
+    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), limit, (list<str>) format_exception_1);
+
+    // L304: return "".join(format_exception(sys.exception(), limit=limit, chain=chain))
+    list<str> format_exception_1 = traceback::format_exception(py::handling(), limit, chain);
+            SNK_KEEP(format_exception_1); SNK_DROP(limit); SNK_CHECK(304);
+    return str("").join(format_exception_1);
+}
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

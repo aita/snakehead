@@ -463,15 +463,17 @@ void Flat::copy_from(Rows* other)
 void main()
 {
     SNK_DEF("main", 104, void);
-    SNK_ROOTS((py::stack<Rows>) rows_obj, (Any) n, (Rows*) a, (std::pair<Int, Int>) item107_8,
-            (dynamic_replaced_methods_of_base::Flat_places*) Flat_places_1,
-            (py::shadow::ErasedWide) held, (py::array<double>) put1, (py::array<double>) put2,
-            (list<Any>) comp, (py::shadow::ErasedWide) held_2, (py::array<double>) r, (Any) snk_u,
-            (py::shadow::ErasedWide) held_3, (Any) item117_8, (Shape*) s,
-            (std::variant<double, Int>) area_1, (str) name_1, (Int) sides_1, (Int) value_2);
 
-    py::stack<Rows> rows_obj;  SNK_KEEP(rows_obj);
+    py::stack<Rows> rows_obj;
     Any n = py::dyn::unbound();
+            SNK_ROOTS((py::stack<Rows>) rows_obj, (Any) n, (Rows*) a,
+                    (std::pair<Int, Int>) item107_8,
+                    (dynamic_replaced_methods_of_base::Flat_places*) Flat_places_1,
+                    (py::shadow::ErasedWide) held, (py::array<double>) put1,
+                    (py::array<double>) put2, (list<Any>) comp, (py::shadow::ErasedWide) held_2,
+                    (py::array<double>) r, (Any) snk_u, (py::shadow::ErasedWide) held_3,
+                    (Any) item117_8, (Shape*) s, (std::variant<double, Int>) area_1, (str) name_1,
+                    (Int) sides_1, (Int) value_2);
     Rows* a = py::init_rooted(py::make<Rows>(), 3, 3);  SNK_KEEP(a); SNK_CHECK(105);
     n = py::box(0.5);  SNK_KEEP(n); SNK_GC();
     std::pair<Int, Int> item107_8;  SNK_KEEP(item107_8);
@@ -484,7 +486,7 @@ void main()
                 SNK_CHECK(108);
         n = py::dyn::iadd(n, py::box(1.25));  SNK_KEEP(n); SNK_CHECK(109);
     }
-            SNK_KEEP(item107_8); SNK_CHECK(107);
+            SNK_KEEP(item107_8); SNK_CHECK(107); SNK_KEEP(rows_obj);
     Rows* b = py::init_rooted(rows_obj.make(), 3, 3);  SNK_CHECK_GC(110);
     b->copy_from(a);  SNK_CHECK(111);
     py::array<double> put1 = b->snk_h_ov240_ZuZugetitem_Zu(2);  SNK_KEEP(put1); SNK_CHECK(112);

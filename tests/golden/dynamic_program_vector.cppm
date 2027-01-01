@@ -95,6 +95,7 @@ struct Vec_ZuZuiter_Zu final : Generator<Any, Any, Any> {
 
 // L11: lambda s, o:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any s, Any o);
 
     void trace_fields(py::Tracer&) const;

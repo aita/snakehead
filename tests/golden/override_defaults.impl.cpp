@@ -233,22 +233,23 @@ void through(A* a)
 void main()
 {
     SNK_DEF("main", 42, void);
-    SNK_ROOTS((py::stack<A>) a_obj, (py::stack<B>) b_obj, (py::stack<C>) c_obj,
-            (py::stack<B>) b_obj_1, (py::stack<C>) c_obj_1, (str) dflt_f_1, (str) dflt_f_2,
-            (list<A*>) items, (A*) it);
 
-    py::stack<A> a_obj;  SNK_KEEP(a_obj);
-    py::stack<B> b_obj;  SNK_KEEP(b_obj);
-    py::stack<C> c_obj;  SNK_KEEP(c_obj);
-    py::stack<B> b_obj_1;  SNK_KEEP(b_obj_1);
-    py::stack<C> c_obj_1;  SNK_KEEP(c_obj_1);
-    override_defaults::through(a_obj.make());  SNK_CHECK_GC(43);
-    override_defaults::through(b_obj.make());  SNK_CHECK_GC(44);
-    override_defaults::through(c_obj.make());  SNK_CHECK_GC(45);
+    py::stack<A> a_obj;
+    py::stack<B> b_obj;
+    py::stack<C> c_obj;
+    py::stack<B> b_obj_1;
+    py::stack<C> c_obj_1;
+            SNK_ROOTS(a_obj, (py::stack<B>) b_obj, (py::stack<C>) c_obj, (py::stack<B>) b_obj_1,
+                    (py::stack<C>) c_obj_1, (str) dflt_f_1, (str) dflt_f_2, (list<A*>) items,
+                    (A*) it);
+    override_defaults::through(a_obj.make());  SNK_CHECK_GC(43); SNK_KEEP(b_obj);
+    override_defaults::through(b_obj.make());  SNK_CHECK_GC(44); SNK_KEEP(c_obj);
+    override_defaults::through(c_obj.make());  SNK_CHECK_GC(45); SNK_KEEP(b_obj_1);
     B* b = b_obj_1.make();  SNK_GC();
     // L47: print(b.f(), b.g(), b.h())
     str dflt_f_1 = b->snk_h_dflt_f(3, 5, "a");  SNK_KEEP(dflt_f_1); SNK_CHECK(47);
-    py::print(dflt_f_1, b->g(2.5), b->h(3));  SNK_DROP(dflt_f_1); SNK_CHECK_GC(47);
+    py::print(dflt_f_1, b->g(2.5), b->h(3));
+            SNK_DROP(dflt_f_1); SNK_CHECK_GC(47); SNK_KEEP(c_obj_1);
     B* c = c_obj_1.make();  SNK_GC();
     // L49: print(c.f(), c.f(x=4))
     str dflt_f_2 = c->snk_h_dflt_f(3, 5, "a");  SNK_KEEP(dflt_f_2); SNK_CHECK(49);

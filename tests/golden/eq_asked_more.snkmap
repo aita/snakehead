@@ -103,46 +103,46 @@ f 300 337 73 maybe
 345 132 return a == b
 f 341 382 131 same
 385 77 n, s, t = Num(3), Sub(3), Text("3")
-435 78 print(n == 3, 3 == n, n == 4, n != 3, n == "3", n == 3.0, n == True, Num(1) == True)
-497 80 s == 3, s == "sub", "sub" == s, s != "sub", s == n, n == s, s == 2.5, Below(3) == 3
-525 79 print(
-536 80 s == 3, s == "sub", "sub" == s, s != "sub", s == n, n == s, s == 2.5, Below(3) == 3
-551 79 print(
-554 82 nums: list[Num] = [n, s, Below(5)]
-557 83 print([x == 3 for x in nums], 3 in nums, 5 in nums, 7 not in nums, "sub" in nums)
-654 85 n == t,
-671 86 t == n,
-689 87 t == "3",
-698 88 "3" == t,
-707 89 t != 5,
-715 84 print(
-716 91 n == Never(),
-725 92 Never() == n,
-729 93 Never() == 3,
-732 84 print(
-736 95 print(either(n, 3), either(3, n), either(3, 3), either(n, Num(3)), either(4, n))
-758 97 maybe(n, 3),
-761 98 maybe(None, None),
-764 99 maybe("a", None),
-767 100 maybe("a", 3),
-770 101 maybe(None, 3),
-773 102 maybe(n, None),
-776 96 print(
-777 97 maybe(n, 3),
-778 98 maybe(None, None),
-779 99 maybe("a", None),
-780 100 maybe("a", 3),
-781 101 maybe(None, 3),
-782 102 maybe(n, None),
-783 104 try:
-785 105 print(Raises() == 1)
-l 784 793
-795 107 print(e)
-l 794 797
-799 108 print(Raises() == "x")
-804 135 c = Counts()
-806 136 print(c == Plain(), Plain() != c, c.asked)
-822 137 p = Plain()
-824 138 print(same(Always(), p), same(p, Always()), same(p, p), same(p, Plain()))
-f 386 841 1 <module>
-845 77 n, s, t = Num(3), Sub(3), Text("3")
+410 78 print(n == 3, 3 == n, n == 4, n != 3, n == "3", n == 3.0, n == True, Num(1) == True)
+501 80 s == 3, s == "sub", "sub" == s, s != "sub", s == n, n == s, s == 2.5, Below(3) == 3
+529 79 print(
+540 80 s == 3, s == "sub", "sub" == s, s != "sub", s == n, n == s, s == 2.5, Below(3) == 3
+555 79 print(
+558 82 nums: list[Num] = [n, s, Below(5)]
+561 83 print([x == 3 for x in nums], 3 in nums, 5 in nums, 7 not in nums, "sub" in nums)
+658 85 n == t,
+675 86 t == n,
+693 87 t == "3",
+702 88 "3" == t,
+711 89 t != 5,
+719 84 print(
+720 91 n == Never(),
+729 92 Never() == n,
+733 93 Never() == 3,
+736 84 print(
+740 95 print(either(n, 3), either(3, n), either(3, 3), either(n, Num(3)), either(4, n))
+762 97 maybe(n, 3),
+765 98 maybe(None, None),
+768 99 maybe("a", None),
+771 100 maybe("a", 3),
+774 101 maybe(None, 3),
+777 102 maybe(n, None),
+780 96 print(
+781 97 maybe(n, 3),
+782 98 maybe(None, None),
+783 99 maybe("a", None),
+784 100 maybe("a", 3),
+785 101 maybe(None, 3),
+786 102 maybe(n, None),
+787 104 try:
+790 105 print(Raises() == 1)
+l 788 798
+800 107 print(e)
+l 799 802
+804 108 print(Raises() == "x")
+809 135 c = Counts()
+811 136 print(c == Plain(), Plain() != c, c.asked)
+827 137 p = Plain()
+829 138 print(same(Always(), p), same(p, Always()), same(p, p), same(p, Plain()))
+f 386 846 1 <module>
+850 77 n, s, t = Num(3), Sub(3), Text("3")

@@ -1,40 +1,40 @@
 snakehead-sourcemap 1
 file format_conversions.cppm format_conversions.py
 0 84 main()
-68 7 class A:
-85 18 class B(A):
-93 22 class C:
-111 31 class D:
-136 38 class Base:
-144 42 class E(Base):
-158 54 def g[T: A](x: T) -> str:
-163 55 return f"{x!s}|{x!r:>4}|{x}|{x:z}"
-f 159 169 54 g
+67 7 class A:
+84 18 class B(A):
+92 22 class C:
+110 31 class D:
+135 38 class Base:
+143 42 class E(Base):
+157 54 def g[T: A](x: T) -> str:
+162 55 return f"{x!s}|{x!r:>4}|{x}|{x:z}"
+f 158 168 54 g
 file format_conversions.impl.cpp format_conversions.py
 0 84 main()
-31 8 def __format__(self, spec: str) -> str:
-36 9 return f"<F{spec}>"
-f 32 37 8 __format__
-40 11 def __str__(self) -> str:
-42 12 return "S"
-46 14 def __repr__(self) -> str:
-48 15 return "R"
-g 52
-58 23 def __repr__(self) -> str:
-60 24 return "Cr"
-64 26 def __format__(self, spec: str) -> str:
-66 27 return "CF"
-g 76
-g 82
-88 34 def __format__(self, spec: str) -> str:
-91 35 return "DF" + spec
-95 43 def __str__(self) -> str:
-97 44 return "Es"
-101 46 def __format__(self, spec: str) -> str:
-103 47 return "EF"
-107 58 def main() -> None:
-132 59 a, b, c = A(), B(), C()
-135 60 w = 5
+30 8 def __format__(self, spec: str) -> str:
+35 9 return f"<F{spec}>"
+f 31 36 8 __format__
+39 11 def __str__(self) -> str:
+41 12 return "S"
+45 14 def __repr__(self) -> str:
+47 15 return "R"
+g 51
+57 23 def __repr__(self) -> str:
+59 24 return "Cr"
+63 26 def __format__(self, spec: str) -> str:
+65 27 return "CF"
+g 75
+g 81
+87 34 def __format__(self, spec: str) -> str:
+90 35 return "DF" + spec
+94 43 def __str__(self) -> str:
+96 44 return "Es"
+100 46 def __format__(self, spec: str) -> str:
+102 47 return "EF"
+106 58 def main() -> None:
+117 59 a, b, c = A(), B(), C()
+120 60 w = 5
 137 61 print(f"{a}|{a!s}|{a!r}|{a:q}|{a!s:>4}|{a!r:<4}|{a!s:{w}}|")
 149 62 print(f"{b}|{b!s}|{b!r}|{b:q}|{b!s:>4}|{b!r:<4}|")
 158 63 print(f"{c}|{c!s}|{c!r}|{c!s:^6}|")
@@ -52,7 +52,7 @@ g 82
 229 75 print("%s|%r|%4s|%-4r|%s" % (a, a, a, a, b), "%s" % a, "%r" % (c,))
 236 76 one = {1: a}
 238 77 print(str([a, b]), f"{[a, b]}", f"{one}", f"{(a, b)!s:>10}")
-245 78 print(f"{D()!s}|{D()!r}|{D()}|{D():x}|{E()!s}|{E()}|{E():x}")
-252 79 x = 3
-254 80 print(f"{x!s}{x!r}{x!s:>3}{x + 1!r:<3}|{2.5!s:>5}|{'s'!r:>5}|{True!s:>5}")
-f 108 260 58 main
+246 78 print(f"{D()!s}|{D()!r}|{D()}|{D():x}|{E()!s}|{E()}|{E():x}")
+254 79 x = 3
+256 80 print(f"{x!s}{x!r}{x!s:>3}{x + 1!r:<3}|{2.5!s:>5}|{'s'!r:>5}|{True!s:>5}")
+f 107 262 58 main

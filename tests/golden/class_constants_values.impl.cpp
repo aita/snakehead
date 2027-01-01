@@ -70,19 +70,15 @@ Int Calls::through()
 Int Calls::make()
 {
     SNK_DEF("make", 64, Int);
-    SNK_ROOTS(this, (py::stack<Dog>) dog_obj, (Dog*) tcall_value,
-            (const py::Descriptor*) tcall_type);
 
-    py::stack<Dog> dog_obj;  SNK_KEEP(dog_obj);
-    Dog* tcall_value;
+    py::stack<Dog> dog_obj;
+    Dog* tcall_value = nullptr;
     // L65: return self.kind(3).n
     const py::Descriptor* tcall_type = class_constants_values::snk_h_class_CallsZd_kind;
-            SNK_KEEP(tcall_type);
     std::int64_t tcall_arg0 = 3;
-    if (tcall_type == &Dog::descriptor) {
-        tcall_value = py::init(dog_obj.make(), py::small(tcall_arg0));
-                SNK_KEEP(tcall_value); SNK_GC();
-    } else {
+    if (tcall_type == &Dog::descriptor) {  SNK_ROOTS(dog_obj);
+        tcall_value = py::init(dog_obj.make(), py::small(tcall_arg0));  SNK_GC_WITH(tcall_value);
+    } else {  SNK_ROOTS(this, tcall_value, tcall_type);
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(
                 str(
@@ -107,12 +103,9 @@ Int lambda_closure_0::operator()(Int x)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Calls>) calls_obj, (py::stack<Dog>) dog_obj, (py::shadow::ErasedWide) held,
-            (Values*) v_item_1, (Int) snk_u, (Int) snk_u_1, (Int) snk_u_2, (Int) snk_u_3,
-            (Int) through_1, (Dog*) tcall_value, (Int) make_1, (const py::Descriptor*) tcall_type);
 
-    py::stack<Calls> calls_obj;  SNK_KEEP(calls_obj);
-    py::stack<Dog> dog_obj;  SNK_KEEP(dog_obj);
+    py::stack<Calls> calls_obj;
+    py::stack<Dog> dog_obj;
     class_constants_values::snk_h_class_ValuesZd_RATIO = py::truediv(1, 3);
     class_constants_values::snk_h_class_ValuesZd_half = py::floordiv(7.5, 2.0);
     class_constants_values::snk_h_class_ValuesZd_rem = py::mod(7.5, 2.0);
@@ -129,6 +122,10 @@ void snk_h_top()
     class_constants_values::snk_h_class_ValuesZd_b = py::floordiv(SCALE, 2.0);
     class_constants_values::snk_h_class_ValuesZd_c = py::stored_global<Int>(Int(ON).value() + 1);
     class_constants_values::snk_h_class_ValuesZd_d = py::mod(7.5, 2.0);
+            SNK_ROOTS((py::stack<Calls>) calls_obj, (py::stack<Dog>) dog_obj,
+                    (py::shadow::ErasedWide) held, (Values*) v_item_1, (Int) snk_u, (Int) snk_u_1,
+                    (Int) snk_u_2, (Int) snk_u_3, (Int) through_1, (Dog*) tcall_value, (Int) make_1,
+                    (const py::Descriptor*) tcall_type);
 
     {
         auto&& held = list<Values*>{py::make<Values>(), py::make<Other>()};  SNK_KEEP(held);
@@ -175,13 +172,13 @@ void snk_h_top()
     Int snk_u_3 = class_constants_values::snk_h_class_CallsZd_named(Int(6));  SNK_KEEP(snk_u_3);
     Int through_1 = py::class_object<Calls>()->through();  SNK_KEEP(through_1); SNK_CHECK_GC(69);
     py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, through_1);  SNK_CHECK_GC(69);
-    Dog* tcall_value;
+    Dog* tcall_value;  SNK_KEEP(calls_obj);
     // L70: print(Calls().make(), Calls.kind(5).n)
     Int make_1 = calls_obj.make()->make();  SNK_KEEP(make_1); SNK_CHECK_GC(70);
     const py::Descriptor* tcall_type = class_constants_values::snk_h_class_CallsZd_kind;
             SNK_KEEP(tcall_type);
     std::int64_t tcall_arg0 = 5;
-    if (tcall_type == &Dog::descriptor) {
+    if (tcall_type == &Dog::descriptor) {  SNK_KEEP(dog_obj);
         tcall_value = py::init(dog_obj.make(), py::small(tcall_arg0));
                 SNK_KEEP(tcall_value); SNK_GC();
     } else {

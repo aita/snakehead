@@ -44,9 +44,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((Int) n_4, (Int) snk_u, (set<str>) s_2, (list<str>) snk_u_1, (Int) n_5,
-            (list<str>) snk_u_2, (set<str>) s_3, (set<str>) s_4, (Int) n_6, (set<str>) tmp_2,
-            (set<double>) tmp_3, (list<double>) snk_u_4, (set<bool>) tmp_4, (Int) snk_u_5,
-            (Int) snk_u_6, (Int) snk_u_7, (str) tmp_7);
+            (list<str>) snk_u_2, (set<str>) s_4, (Int) n_6, (set<str>) tmp_2, (set<double>) tmp_3,
+            (list<double>) snk_u_4, (set<bool>) tmp_4, (Int) snk_u_5, (Int) snk_u_6, (Int) snk_u_7,
+            (str) tmp_7);
 
     for (std::int64_t n_i_1 = 0; n_i_1 < 14; ) {  SNK_GC_POLL(14);
 
@@ -57,82 +57,35 @@ void snk_h_top()
             std_sets_of_lists::snk_h_set_n = true;
             // L15: print(seen([i * 8 for i in range(n)]))
             list<Int> comp = list<Int>::to_fill();
-            Int i_from_1 = Int(0);
             Int n_1 = std_sets_of_lists::n;
-            Int i_to_1 = n_1;
-            std::int64_t i_a_1 = 0;
-            std::int64_t i_b_1 = 0;
-            bool i_cut_1 = false;
-            py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            if (i_cut_1) {
-                py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                Int i_big_1;
-                for (; i_range_1.next(i_big_1); ) {
-                            SNK_GC_WITH(comp, i_range_1, i_big_1); SNK_POLL(15);
-                    comp.append(py::small(i_big_1.value() * 8));
-                }
-            } else {
-                for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(comp); SNK_POLL(15);
-                    const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-                    for (; i < i_end_1; i++) {  SNK_GC_WITH(comp);
-                        comp.append(py::small(i * 8));
-                    }
+            for (std::int64_t i = 0; i < n_1.value(); ) {  SNK_GC_WITH(comp, n_1); SNK_POLL(15);
+                const std::int64_t i_end_1 = py::range_block_end(i, n_1.value(), 1);
+                for (; i < i_end_1; i++) {  SNK_GC_WITH(comp, n_1);
+                    comp.append(py::small(i * 8));
                 }
             }
             str seen_1 = std_sets_of_lists::seen(comp);  SNK_CHECK(15);
             py::print(seen_1);  SNK_CHECK(15);
             // L16: print(seen([(i * i * 31 - 40) % 23 for i in range(n)]))
             list<Int> comp_2 = list<Int>::to_fill();
-            Int i_from_1_2 = Int(0);
             Int n_2 = std_sets_of_lists::n;
-            Int i_to_1_2 = n_2;
-            std::int64_t i_a_1_2 = 0;
-            std::int64_t i_b_1_2 = 0;
-            bool i_cut_1_2 = false;
-            py::range_bounds(i_from_1_2, i_to_1_2, 1, i_a_1_2, i_b_1_2, nullptr, &i_cut_1_2);
-            if (i_cut_1_2) {
-                py::RangeLoop<true> i_range_1_2 = py::RangeLoop<true>(i_from_1_2, i_to_1_2, 1);
-                Int i_big_1_2;
-                for (; i_range_1_2.next(i_big_1_2); ) {
-                            SNK_GC_WITH(comp_2, i_range_1_2, i_big_1_2); SNK_POLL(16);
-                    comp_2.append(
-                            py::small(py::mod64(i_big_1_2.value() * i_big_1_2.value() * 31 - 40,
-                            23)));
-                }
-            } else {
-                for (std::int64_t i_2 = i_a_1_2; i_2 < i_b_1_2; ) {
-                            SNK_GC_WITH(comp_2); SNK_POLL(16);
-                    const std::int64_t i_end_1_2 = py::range_block_end(i_2, i_b_1_2, 1);
-                    for (; i_2 < i_end_1_2; i_2++) {  SNK_GC_WITH(comp_2);
-                        comp_2.append(py::small(py::mod64(i_2 * i_2 * 31 - 40, 23)));
-                    }
+            for (std::int64_t i_2 = 0; i_2 < n_2.value(); ) {
+                        SNK_GC_WITH(comp_2, n_2); SNK_POLL(16);
+                const std::int64_t i_end_1_2 = py::range_block_end(i_2, n_2.value(), 1);
+                for (; i_2 < i_end_1_2; i_2++) {  SNK_GC_WITH(comp_2, n_2);
+                    comp_2.append(py::small(py::mod64(i_2 * i_2 * 31 - 40, 23)));
                 }
             }
             str seen_2 = std_sets_of_lists::seen(comp_2);  SNK_CHECK(16);
             py::print(seen_2);  SNK_CHECK(16);
             // L17: print(seen([5 - i for i in range(n)] * 2))
             list<Int> comp_3 = list<Int>::to_fill();
-            Int i_from_1_3 = Int(0);
             Int n_3 = std_sets_of_lists::n;
-            Int i_to_1_3 = n_3;
-            std::int64_t i_a_1_3 = 0;
-            std::int64_t i_b_1_3 = 0;
-            bool i_cut_1_3 = false;
-            py::range_bounds(i_from_1_3, i_to_1_3, 1, i_a_1_3, i_b_1_3, nullptr, &i_cut_1_3);
-            if (i_cut_1_3) {
-                py::RangeLoop<true> i_range_1_3 = py::RangeLoop<true>(i_from_1_3, i_to_1_3, 1);
-                Int i_big_1_3;
-                for (; i_range_1_3.next(i_big_1_3); ) {
-                            SNK_GC_WITH(comp_3, i_range_1_3, i_big_1_3); SNK_POLL(17);
-                    comp_3.append(py::small(5 - i_big_1_3.value()));
-                }
-            } else {
-                for (std::int64_t i_3 = i_a_1_3; i_3 < i_b_1_3; ) {
-                            SNK_GC_WITH(comp_3); SNK_POLL(17);
-                    const std::int64_t i_end_1_3 = py::range_block_end(i_3, i_b_1_3, 1);
-                    for (; i_3 < i_end_1_3; i_3++) {  SNK_GC_WITH(comp_3);
-                        comp_3.append(py::small(5 - i_3));
-                    }
+            for (std::int64_t i_3 = 0; i_3 < n_3.value(); ) {
+                        SNK_GC_WITH(comp_3, n_3); SNK_POLL(17);
+                const std::int64_t i_end_1_3 = py::range_block_end(i_3, n_3.value(), 1);
+                for (; i_3 < i_end_1_3; i_3++) {  SNK_GC_WITH(comp_3, n_3);
+                    comp_3.append(py::small(5 - i_3));
                 }
             }
             list<Int> value_1 = comp_3 * 2;  SNK_CHECK(17);
@@ -190,8 +143,8 @@ void snk_h_top()
             Int n_5 = std_sets_of_lists::n;  SNK_KEEP(n_5);
             list<str> snk_u_2 = py::frozenset_of(std_sets_of_lists::words.slice(0, n_5)).sorted();
                     SNK_KEEP(snk_u_2);
-            set<str> s_3 = std_sets_of_lists::s;  SNK_KEEP(s_3);
-            bool snk_u_3 = s_3.contains("ab");  SNK_DROP(s_3);
+            set<str> s_3 = std_sets_of_lists::s;
+            bool snk_u_3 = s_3.contains("ab");
             set<str> s_4 = std_sets_of_lists::s;  SNK_KEEP(s_4);
             Int n_6 = std_sets_of_lists::n;  SNK_KEEP(n_6);
             set<str> tmp_2 = py::set_of(py::sorted(std_sets_of_lists::words.slice(0, n_6), false));

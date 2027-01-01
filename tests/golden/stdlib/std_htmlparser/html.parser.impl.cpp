@@ -601,8 +601,7 @@ Int HTMLParser::parse_starttag(Int i)
             SNK_ROOTS_IN(py::ctx(), this, i, (Int) endpos, (str) rawdata,
                     (list<std::pair<str, Optional<str>>>) attrs, (::snk::re::Match<str>*) match,
                     (Int) k, (Optional<str>) group_1, (str) tag, (::snk::re::Match<str>*) m,
-                    (Optional<str>) group_2, (py::shadow::ErasedWide) held,
-                    (Optional<str>) attrvalue);
+                    (Optional<str>) attrname, (Optional<str>) rest, (Optional<str>) attrvalue);
     Int endpos = check_for_whole_start_tag(i);  SNK_KEEP(endpos); SNK_CHECK(469);
     if (endpos < 0) {
         return endpos;
@@ -633,18 +632,14 @@ Int HTMLParser::parse_starttag(Int i)
         if (!(m != none)) {
             break;
         }
-        // L485: attrname, rest = m.group(1), m.group(2)
-        Optional<str> group_2 = m->group(std::variant<Int, str>{std::in_place_index<0>, 1});
-                SNK_KEEP(group_2); SNK_CHECK(485);
-        Optional<str> group_3 = m->group(std::variant<Int, str>{std::in_place_index<0>, 2});
-                SNK_CHECK(485);
-        auto held = std::pair<Optional<str>, Optional<str>>{group_2, group_3};
-                SNK_KEEP(held); SNK_DROP(group_2);
-        auto& [attrname, rest] = held;
+        Optional<str> attrname = m->group(std::variant<Int, str>{std::in_place_index<0>, 1});
+                SNK_KEEP(attrname); SNK_CHECK(485);
+        Optional<str> rest = m->group(std::variant<Int, str>{std::in_place_index<0>, 2});
+                SNK_KEEP(rest); SNK_CHECK(485);
         // L486: attrvalue: str | None = m.group(3)
-        Optional<str> group_4 = m->group(std::variant<Int, str>{std::in_place_index<0>, 3});
+        Optional<str> group_2 = m->group(std::variant<Int, str>{std::in_place_index<0>, 3});
                 SNK_CHECK(486);
-        Optional<str> attrvalue = group_4;  SNK_KEEP(attrvalue);
+        Optional<str> attrvalue = group_2;  SNK_KEEP(attrvalue);
         if (!py::truthy(rest)) {
             attrvalue = Optional<str>{py::nothing};  SNK_KEEP(attrvalue);
         } else if (attrvalue != none &&
@@ -656,6 +651,7 @@ Int HTMLParser::parse_starttag(Int i)
                 py::int_constant<std::int64_t{9223372036854775807}>()))) {
             attrvalue = Optional<str>{py::some, (*attrvalue).slice(1, -1)};  SNK_KEEP(attrvalue);
         }
+                SNK_DROP(rest);
         if (py::truthy(attrvalue)) {
             // L493: attrvalue = _unescape_attrvalue(attrvalue)
             str _unescape_attrvalue_1 = parser::_unescape_attrvalue(*attrvalue);  SNK_CHECK(493);
@@ -664,7 +660,7 @@ Int HTMLParser::parse_starttag(Int i)
         // L494: attrs.append((attrname.lower(), attrvalue))
         SNK_REQUIRE(py::not_none_attr_ok(attrname, "lower"), 494);
         attrs.append(std::pair<str, Optional<str>>{py::not_none(attrname).lower(), attrvalue});
-                SNK_DROP(attrvalue);
+                SNK_DROP(attrname, attrvalue);
         k = m->end(std::variant<Int, str>{std::in_place_index<0>, 0});
                 SNK_KEEP(k); SNK_DROP(m); SNK_CHECK(495);
     }
@@ -818,9 +814,9 @@ namespace snk::html::parser {
 // L103: def _replace_attr_charref(match: re.Match[str]) -> str:
 str _replace_attr_charref(::snk::re::Match<str>* match)
 {
-    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), match, (str) ref);
+    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), match);
 
-    str ref = match->_whole();  SNK_KEEP(ref); SNK_DROP(match);
+    str ref = match->_whole();  SNK_DROP(match);
     if (ref.startswith("&#")) {
         // L107: return unescape(ref)
         str unescape_1 = ::snk::html::unescape(ref);  SNK_CHECK(107);

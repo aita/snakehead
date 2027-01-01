@@ -121,11 +121,10 @@ SNK_SMALL Int eq(std::variant<Int, str> v, P* p)
 Int tr(P* x)
 {
     SNK_DEF("tr", 67, Int);
-    SNK_ROOTS((decltype(x)) x, (py::stack<P>) p_obj, (py::stack<P>) p_obj_1, (Int) result);
 
-    py::stack<P> p_obj;  SNK_KEEP(p_obj);
-    py::stack<P> p_obj_1;  SNK_KEEP(p_obj_1);
-    Int result = 0;  SNK_KEEP(result);
+    py::stack<P> p_obj;
+    py::stack<P> p_obj_1;
+    Int result = 0;  SNK_ROOTS((decltype(x)) x, p_obj, (py::stack<P>) p_obj_1, result);
     x = py::init(p_obj.make(), 1);  SNK_KEEP(x); SNK_GC();
     SNK_TRY {
         x = nullptr;
@@ -138,6 +137,7 @@ Int tr(P* x)
         }
         result = x->v;  SNK_KEEP(result);
     } SNK_FINALLY {
+                SNK_KEEP(p_obj_1);
         x = py::init(p_obj_1.make(), 4);  SNK_KEEP(x); SNK_GC();
         py::print(x->v);  SNK_CHECK_GC(78);
     } SNK_END_TRY

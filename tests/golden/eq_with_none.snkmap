@@ -9,7 +9,7 @@ g 29
 41 17 def getp(k: int) -> P | None:
 43 18 return P() if k else None
 47 21 def main() -> None:
-53 22 a = A(1)
+52 22 a = A(1)
 54 23 p = P()
 55 24 for k in range(2):
 58 25 o = get(k)

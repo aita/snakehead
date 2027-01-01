@@ -387,15 +387,16 @@ fn<std::variant<double, Int>()> counter(std::variant<double, Int> step)
 void work(list<Any> out_, Int i)
 {
     SNK_DEF("work", 75, void);
-    SNK_ROOTS(out_, i, (py::stack<Node>) node_obj, (list<Any>) kept, (str) tmp_3);
 
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
+    py::stack<Node> node_obj;
+            SNK_ROOTS(out_, i, (py::stack<Node>) node_obj, (list<Any>) kept, (str) tmp_3);
     // L76: kept = [2 ** (70 + i), i + 0.5, i]
     Any tmp_1 = py::dyn::arith(py::dyn::Op(7), py::box(Int(2)), py::box(70 + i));
             SNK_CHECK(76); SNK_GC_WITH(tmp_1);
     double value_1{};
     SNK_REQUIRE(py::to_float(i, value_1), 76);
-    list<Any> kept{tmp_1, py::box(value_1 + 0.5), py::box(i)};  SNK_KEEP(kept); SNK_GC();
+    list<Any> kept{tmp_1, py::box(value_1 + 0.5), py::box(i)};
+            SNK_KEEP(kept); SNK_GC(); SNK_KEEP(node_obj);
     Node* node = py::init(node_obj.make(), kept.unchecked((i % 3).value()), nullptr);  SNK_GC();
     for (std::int64_t k = 0; k < 300; k++) {  SNK_GC();
         // L79: node.value = node.value + kept[k % 2 if i % 2 else 2]

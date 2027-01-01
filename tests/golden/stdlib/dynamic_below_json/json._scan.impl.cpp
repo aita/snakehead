@@ -827,36 +827,14 @@ bool _says(str text, std::int64_t pos, str word)
     // L83: for i in range(len(word)):
     //          if _at(text, pos + i) != _at(word, i64(i)):
     //              return False
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(word);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-        Int i_big_1;  SNK_ROOTS_IN(py::ctx(), text, word, i_range_1, i_big_1);
-        for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
-            // L84: if _at(text, pos + i) != _at(word, i64(i)):
-            //          return False
-            std::int64_t tmp_1 = py::re::byte_or_none(text,
-                    py::fixed_add<std::int64_t>(pos,
-                    static_cast<std::int64_t>(i_big_1.low_bits())));
-            std::int64_t tmp_2 = py::re::byte_or_none(word,
-                    static_cast<std::int64_t>(i_big_1.low_bits()));
-            if (tmp_1 != tmp_2) {
-                return false;
-            }
-        }
-    } else {  SNK_ROOTS_IN(py::ctx(), text, word);
-        for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            // L84: if _at(text, pos + i) != _at(word, i64(i)):
-            //          return False
-            std::int64_t tmp_3 = py::re::byte_or_none(text, py::fixed_add<std::int64_t>(pos, i));
-            std::int64_t tmp_4 = py::re::byte_or_none(word, i);
-            if (tmp_3 != tmp_4) {
-                return false;
-            }
+    std::int64_t i_stop_1 = py::len(word).value();  SNK_ROOTS_IN(py::ctx(), text, word);
+    for (std::int64_t i = 0; i < i_stop_1; i++) {
+        // L84: if _at(text, pos + i) != _at(word, i64(i)):
+        //          return False
+        std::int64_t tmp_1 = py::re::byte_or_none(text, py::fixed_add<std::int64_t>(pos, i));
+        std::int64_t tmp_2 = py::re::byte_or_none(word, i);
+        if (tmp_1 != tmp_2) {
+            return false;
         }
     }
     return true;

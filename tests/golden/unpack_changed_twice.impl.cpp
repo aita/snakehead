@@ -10,7 +10,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include "snakehead/check.hpp"
 
 module unpack_changed_twice;
@@ -31,15 +30,14 @@ void main()
 
     list<set<Int>> sets{set<Int>{1, 2}, set<Int>{3}};
     std::int64_t n = py::len(sets).value();
-            SNK_ROOTS(sets, (py::shadow::ErasedWide) held, (list<list<Int>>) comp, (set<Int>) s);
+            SNK_ROOTS(sets, (set<Int>) a, (set<Int>) b, (list<list<Int>>) comp, (set<Int>) s);
     for (std::int64_t i = 0; i < n * 3; ) {  SNK_GC_POLL(8);
         const std::int64_t i_end_1 = py::range_block_end(i, n * 3, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            auto held = std::pair<set<Int>, set<Int>>{sets.unchecked(py::mod64(i, n)),
-                    sets.unchecked(py::mod64(i + 1, n))};  SNK_KEEP(held);
-            auto& [a, b] = held;
-            a |= b;  SNK_KEEP(held);
-            b -= set<Int>{i};
+            set<Int> a = sets.unchecked(py::mod64(i, n));  SNK_KEEP(a);
+            set<Int> b = sets.unchecked(py::mod64(i + 1, n));  SNK_KEEP(b);
+            a |= b;  SNK_DROP(a);
+            b -= set<Int>{i};  SNK_DROP(b);
         }
     }
     // L12: print([sorted(s) for s in sets])

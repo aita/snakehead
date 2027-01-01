@@ -9,7 +9,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include "snakehead/check.hpp"
 
 module for_place_bound_again;
@@ -136,8 +135,8 @@ Int numbered()
     {
         auto held = xs;
         for (Node* counted54_16 : held) {  SNK_GC_WITH(xs, t, held, counted54_16); SNK_POLL(54);
-            auto held_2 = std::pair<Int, Node*>{count54_16, counted54_16};
-            auto& [i, x] = held_2;
+            Int i = py::small(count54_16);
+            Node* x = counted54_16;
             count54_16 += 1;
             xs = list<Node*>{py::init(py::make<Node>(), 5)};
             py::replace(t, py::own::add<3>(t * 1000, x->v * py::small(i.value() + 1)));
@@ -194,16 +193,15 @@ Int of_module()
 void main()
 {
     SNK_DEF("main", 81, void);
-    SNK_ROOTS((py::stack<World>) world_obj, (py::stack<World>) world_obj_1,
-            (py::stack<Pile<str>>) pile_obj, (Int) run_1, (list<str>) comp, (Int) local_1,
-            (Int) numbered_1, (str) keys_1);
 
-    py::stack<World> world_obj;  SNK_KEEP(world_obj);
-    py::stack<World> world_obj_1;  SNK_KEEP(world_obj_1);
-    py::stack<Pile<str>> pile_obj;  SNK_KEEP(pile_obj);
+    py::stack<World> world_obj;
+    py::stack<World> world_obj_1;
+    py::stack<Pile<str>> pile_obj;
+            SNK_ROOTS(world_obj, (py::stack<World>) world_obj_1, (py::stack<Pile<str>>) pile_obj,
+                    (Int) run_1, (list<str>) comp, (Int) local_1, (Int) numbered_1, (str) keys_1);
     // L82: print(World(3000).run(), World(8).big())
     World* world_1 = py::init_rooted(world_obj.make(), 3000);  SNK_CHECK_GC(82);
-    Int run_1 = world_1->run();  SNK_KEEP(run_1); SNK_CHECK(82);
+    Int run_1 = world_1->run();  SNK_KEEP(run_1); SNK_CHECK(82); SNK_KEEP(world_obj_1);
     World* world_2 = py::init_rooted(world_obj_1.make(), 8);  SNK_CHECK_GC(82);
     Int big_1 = world_2->big();  SNK_CHECK(82);
     py::print(run_1, big_1);  SNK_CHECK_GC(82);
@@ -213,6 +211,7 @@ void main()
         str value_1 = py::to_str(Int(i)) * 3;  SNK_CHECK(83);
         comp.append(value_1);
     }
+            SNK_KEEP(pile_obj);
     list<str> walk_1 = py::init(pile_obj.make(), comp)->walk();
             SNK_DROP(comp); SNK_CHECK(83); SNK_GC_WITH(walk_1);
     py::print(walk_1);  SNK_CHECK_GC(83);

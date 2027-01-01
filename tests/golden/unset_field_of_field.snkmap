@@ -1,29 +1,29 @@
 snakehead-sourcemap 1
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
+510 48 def check_signals() -> None:
+519 53 def taken(n: int) -> bytes:
+524 55 return ffi.buffer(lib.sys_data(), n)[:]
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1594 34 def fspath(path: StrPath) -> str:
 1596 42 if isinstance(path, str):
 1597 43 return path
 1599 44 return path.__fspath__()
-1604 48 def check_signals() -> None:
-1613 53 def taken(n: int) -> bytes:
-1618 55 return ffi.buffer(lib.sys_data(), n)[:]
-1630 58 def _text(code: int) -> str:
-1635 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
-1649 62 def os_error(code: int) -> OSError:
-1653 64 if code <= -65536:
-1655 65 return OSError(0, _text(code), None, -code - 65536)
-1662 66 return OSError(-code, _text(code))
-1669 69 def path_error(code: int, path: str) -> OSError:
-1673 70 if code <= -65536:
-1675 71 return OSError(0, _text(code), path, -code - 65536)
-1682 72 return OSError(-code, _text(code), path)
-1691 81 def encode_path(path: str) -> bytes:
-1695 84 if "\0" in path:
-1698 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
-1706 86 if lib.sys_is_windows():
-1711 87 return path.encode("utf-8", "surrogatepass")
-1715 88 return path.encode("utf-8", "surrogateescape")
+1607 58 def _text(code: int) -> str:
+1612 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
+1626 62 def os_error(code: int) -> OSError:
+1630 64 if code <= -65536:
+1632 65 return OSError(0, _text(code), None, -code - 65536)
+1639 66 return OSError(-code, _text(code))
+1646 69 def path_error(code: int, path: str) -> OSError:
+1650 70 if code <= -65536:
+1652 71 return OSError(0, _text(code), path, -code - 65536)
+1659 72 return OSError(-code, _text(code), path)
+1668 81 def encode_path(path: str) -> bytes:
+1672 84 if "\0" in path:
+1675 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
+1683 86 if lib.sys_is_windows():
+1688 87 return path.encode("utf-8", "surrogatepass")
+1692 88 return path.encode("utf-8", "surrogateescape")
 file io.cppm ../../stdlib/io.py
 509 55 class UnsupportedOperation(OSError):
 522 115 class IOBase:
@@ -1280,10 +1280,10 @@ f 104 119 35 get
 191 47 return self.a.y
 f 123 193 38 change
 196 4 import io
-211 17 d: int = 7
-214 73 h = Holder(Late(4), Late(1))
+205 17 d: int = 7
+208 73 h = Holder(Late(4), Late(1))
 219 74 print(h.get(), h.change(), h.get(), h.a.x, h.a.y)
 232 75 print(Holder(Late(1), None).change())
-237 76 print(Outer(Reader(3)).state(), Outer(Reader(0)).state(), Reader(2).readable())
-f 197 246 1 <module>
-250 4 import io
+238 76 print(Outer(Reader(3)).state(), Outer(Reader(0)).state(), Reader(2).readable())
+f 197 249 1 <module>
+253 4 import io

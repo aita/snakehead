@@ -35,14 +35,14 @@ constexpr const char* snk_file_ = "io_mixed_text.py";
 void mixed(Int size, Optional<str> newline, str encoding, Int seed)
 {
     SNK_DEF("mixed", 12, void);
-    SNK_ROOTS(size, newline, encoding, seed, (py::stack<::snk::random::Random>) random_obj,
-            (::snk::io::TextIOWrapper*) tmp_1, (::snk::io::TextIOWrapper*) w, (list<str>) seen,
-            (list<Int>) places, (::snk::io::TextIOWrapper*) tmp_2, (::snk::io::TextIOWrapper*) f,
-            (Int) op, (Int) n, (str) got, (Int) tmp_3, (bytes) data,
-            (::snk::io::BufferedReader*) tmp_4, (::snk::io::BufferedReader*) b, (str) snk_u,
-            (Int) crc32_1, (Int) snk_u_1);
 
-    py::stack<::snk::random::Random> random_obj;  SNK_KEEP(random_obj);
+    py::stack<::snk::random::Random> random_obj;
+            SNK_ROOTS(size, newline, encoding, seed, random_obj, (::snk::io::TextIOWrapper*) tmp_1,
+                    (::snk::io::TextIOWrapper*) w, (list<str>) seen, (list<Int>) places,
+                    (::snk::io::TextIOWrapper*) tmp_2, (::snk::io::TextIOWrapper*) f, (Int) op,
+                    (Int) n, (str) got, (Int) tmp_3, (bytes) data,
+                    (::snk::io::BufferedReader*) tmp_4, (::snk::io::BufferedReader*) b, (str) snk_u,
+                    (Int) crc32_1, (Int) snk_u_1);
     ::snk::random::Random* rng = py::init_rooted(random_obj.make(), Optional<Int>{py::some, seed});
             SNK_CHECK_GC(13);
     // L14: with open(PATH, "w", encoding=encoding, newline="") as w:

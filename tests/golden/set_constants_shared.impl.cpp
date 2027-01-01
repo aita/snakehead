@@ -83,22 +83,23 @@ Int lambda_closure_0::operator()(Int x)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<C>) c_obj, (list<Int>) comp, (list<Int>) from2_elt, (Int) now1_elt,
-            (str) m_1, (py::shadow::ErasedWide) held, (set<Int>) q_item_1, (set<double>) snk_u,
-            (set<double>) snk_u_1, (set<double>) snk_u_2, (set<str>) snk_u_3, (set<str>) snk_u_4,
-            (str) item_1, (set<str>) snk_u_5, (str) item_2, (Int) item_3, (set<Int>) snk_u_6,
-            (Int) item_4, (set<Int>) snk_u_7, (str) item_5, (set<str>) snk_u_9, (str) item_6,
-            (set<str>) snk_u_10, (set<str>) snk_u_11, (set<str>) snk_u_12, (str) tmp_1,
-            (set<str>) snk_u_13, (str) tmp_2, (set<str>) snk_u_14, (set<str>) snk_u_15,
-            (str) item_7, (set<str>) snk_u_16, (str) item_8, (set<Int>) snk_u_17,
-            (set<Int>) snk_u_18, (set<double>) snk_u_19);
 
-    py::stack<C> c_obj;  SNK_KEEP(c_obj);
+    py::stack<C> c_obj;
 
     // L17: k: list[int] = list(map(lambda x: len({x, 0}) + len({100, 4, 68}), [1]))
-    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();
 
-    list<Int> from2_elt{1};  SNK_KEEP(from2_elt);
+    list<Int> from2_elt{1};
+            SNK_ROOTS((py::stack<C>) c_obj, comp, from2_elt, (Int) now1_elt, (str) m_1,
+                    (py::shadow::ErasedWide) held, (set<Int>) q_item_1, (set<double>) snk_u,
+                    (set<double>) snk_u_1, (set<double>) snk_u_2, (set<str>) snk_u_3,
+                    (set<str>) snk_u_4, (str) item_1, (set<str>) snk_u_5, (str) item_2,
+                    (Int) item_3, (set<Int>) snk_u_6, (Int) item_4, (set<Int>) snk_u_7,
+                    (str) item_5, (set<str>) snk_u_9, (str) item_6, (set<str>) snk_u_10,
+                    (set<str>) snk_u_11, (set<str>) snk_u_12, (str) tmp_1, (set<str>) snk_u_13,
+                    (str) tmp_2, (set<str>) snk_u_14, (set<str>) snk_u_15, (str) item_7,
+                    (set<str>) snk_u_16, (str) item_8, (set<Int>) snk_u_17, (set<Int>) snk_u_18,
+                    (set<double>) snk_u_19);
 
     for (Int now1_elt : from2_elt) {  SNK_KEEP(now1_elt); SNK_GC_POLL(17);
 
@@ -118,9 +119,9 @@ void snk_h_top()
     py::print(py::set_constant<Int>({33, 1, 65}), py::set_constant<Int>({17, 9, 1}));
             SNK_CHECK_GC(22);
     py::print(py::set_constant<Int>({40, 8, 1 + 23}), py::set_constant<Int>({40, 8, 1 + 23}));
-            SNK_CHECK_GC(23);
-
+            SNK_CHECK_GC(23); SNK_KEEP(c_obj);
     // L31: print(C().m(), {71, 7, 135})
+
     str m_1 = c_obj.make()->m();  SNK_KEEP(m_1); SNK_CHECK_GC(31);
     py::print(m_1, py::set_constant<Int>({135, 71, 7}));  SNK_DROP(m_1); SNK_CHECK_GC(31);
     py::print(py::in_literals(3, 3, 11, 19), py::set_constant<Int>({3, 11, 19}));  SNK_CHECK_GC(32);

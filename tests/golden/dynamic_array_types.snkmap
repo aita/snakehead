@@ -16,63 +16,63 @@ f 45 63 19 fill
 71 25 for x in self.items:
 72 26 t += x
 76 27 for i in range(len(self.marks)):
-88 28 t += self.marks[i] * self.PART + self.HALF
-111 29 return t
-f 67 112 23 total
-115 32 def grow(a, x):
-129 33 a.append(x)
-130 34 a.extend([x, x])
-131 35 a.insert(0, x)
-133 36 last = a.pop()
-135 37 a.reverse()
-137 38 return a, last, a.index(x), a.count(x), a.tolist(), a[1:], a + a, a * 2, 2 * a
-f 116 150 32 grow
-153 32 def grow(a, x):
-162 33 a.append(x)
-163 34 a.extend([x, x])
-164 35 a.insert(0, x)
-165 36 last = a.pop()
-166 37 a.reverse()
-168 38 return a, last, a.index(x), a.count(x), a.tolist(), a[1:], a + a, a * 2, 2 * a
-f 155 176 32 grow
-179 41 def through(xs):
-183 42 out = []
-191 43 for x in xs:
-194 44 out.append(x)
-198 45 first, *rest = xs
-206 46 return out, sorted(xs), max(xs), sum(xs), list(xs), first, rest, [x for x in xs], dict(zip(xs, xs)), xs[0], xs[-1:]
-f 180 229 41 through
-232 49 def mixed(k):
-236 50 a = array("d", [1, 2])
-245 51 b = array("i", [1, 2])
-248 52 c = a if k else b
-249 53 d = [a, b][k]
-250 54 c[0] = 5
-251 55 c *= 2
-253 56 return c, d, c[0], d[0], c == d
-f 233 290 49 mixed
-293 59 def later(code):
-298 60 return array(code, [1, 2])[0]
-f 294 304 59 later
-306 64 array = lambda code, xs: ["not", "one"]
-f 307 311 64 <lambda>
-314 63 def shadowed():
-318 64 array = lambda code, xs: ["not", "one"]
-321 65 return array("d", [1])[0]
-f 315 326 63 shadowed
-329 0 
-338 10 KIND = "d"
-340 11 WIDE = 4
-350 12 HALF = WIDE // 2
-354 13 PART = 1.0 / float(WIDE)
-362 68 row = Row(3)
-364 69 row.items[1] = 2
-366 70 row.items[0] += 1
-372 71 print(row.total(), row.kind[0], grow(array("d"), 1), grow(numbers("B"), 1), grow(arrays.array("f"), 2.5))
-389 72 print(through(array("d", [3, 1, 2])), through(array("H", [3, 1, 2])), mixed(True), mixed(False))
-403 73 print(later("d"), later("i"), shadowed(), arrays.array("q", b"\1" * 8)[0], array("d", [1]).tobytes(), array("i").typecode)
-f 330 418 1 <module>
-422 0 
-g 480
-g 484
-g 488
+83 28 t += self.marks[i] * self.PART + self.HALF
+92 29 return t
+f 67 93 23 total
+96 32 def grow(a, x):
+110 33 a.append(x)
+111 34 a.extend([x, x])
+112 35 a.insert(0, x)
+114 36 last = a.pop()
+116 37 a.reverse()
+118 38 return a, last, a.index(x), a.count(x), a.tolist(), a[1:], a + a, a * 2, 2 * a
+f 97 131 32 grow
+134 32 def grow(a, x):
+143 33 a.append(x)
+144 34 a.extend([x, x])
+145 35 a.insert(0, x)
+146 36 last = a.pop()
+147 37 a.reverse()
+149 38 return a, last, a.index(x), a.count(x), a.tolist(), a[1:], a + a, a * 2, 2 * a
+f 136 157 32 grow
+160 41 def through(xs):
+164 42 out = []
+172 43 for x in xs:
+175 44 out.append(x)
+179 45 first, *rest = xs
+187 46 return out, sorted(xs), max(xs), sum(xs), list(xs), first, rest, [x for x in xs], dict(zip(xs, xs)), xs[0], xs[-1:]
+f 161 210 41 through
+213 49 def mixed(k):
+217 50 a = array("d", [1, 2])
+226 51 b = array("i", [1, 2])
+229 52 c = a if k else b
+230 53 d = [a, b][k]
+231 54 c[0] = 5
+232 55 c *= 2
+234 56 return c, d, c[0], d[0], c == d
+f 214 271 49 mixed
+274 59 def later(code):
+279 60 return array(code, [1, 2])[0]
+f 275 285 59 later
+287 64 array = lambda code, xs: ["not", "one"]
+f 288 292 64 <lambda>
+295 63 def shadowed():
+299 64 array = lambda code, xs: ["not", "one"]
+302 65 return array("d", [1])[0]
+f 296 307 63 shadowed
+310 0 
+319 10 KIND = "d"
+321 11 WIDE = 4
+331 12 HALF = WIDE // 2
+335 13 PART = 1.0 / float(WIDE)
+343 68 row = Row(3)
+345 69 row.items[1] = 2
+347 70 row.items[0] += 1
+353 71 print(row.total(), row.kind[0], grow(array("d"), 1), grow(numbers("B"), 1), grow(arrays.array("f"), 2.5))
+370 72 print(through(array("d", [3, 1, 2])), through(array("H", [3, 1, 2])), mixed(True), mixed(False))
+384 73 print(later("d"), later("i"), shadowed(), arrays.array("q", b"\1" * 8)[0], array("d", [1]).tobytes(), array("i").typecode)
+f 311 399 1 <module>
+403 0 
+g 461
+g 465
+g 469

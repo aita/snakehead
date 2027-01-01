@@ -124,18 +124,18 @@ SNK_SMALL bool differ(Base* x, Base* y)
 void main()
 {
     SNK_DEF("main", 57, void);
-    SNK_ROOTS((py::stack<Sub>) sub_obj, (py::stack<Base>) base_obj, (py::stack<Plain>) plain_obj,
-            (py::stack<Base>) base_obj_1, (py::stack<AnyBase>) anybase_obj,
-            (py::stack<AnyBase>) anybase_obj_1, (list<AnyBase*>) xs, (AnyBase*) x);
 
-    py::stack<Sub> sub_obj;  SNK_KEEP(sub_obj);
-    py::stack<Base> base_obj;  SNK_KEEP(base_obj);
-    py::stack<Plain> plain_obj;  SNK_KEEP(plain_obj);
-    py::stack<Base> base_obj_1;  SNK_KEEP(base_obj_1);
-    py::stack<AnyBase> anybase_obj;  SNK_KEEP(anybase_obj);
-    py::stack<AnyBase> anybase_obj_1;  SNK_KEEP(anybase_obj_1);
-    Base* a = py::init(sub_obj.make(), 1);  SNK_GC();
-    Base* b = py::init(base_obj.make(), 1);  SNK_GC();
+    py::stack<Sub> sub_obj;
+    py::stack<Base> base_obj;
+    py::stack<Plain> plain_obj;
+    py::stack<Base> base_obj_1;
+    py::stack<AnyBase> anybase_obj;
+    py::stack<AnyBase> anybase_obj_1;
+            SNK_ROOTS(sub_obj, (py::stack<Base>) base_obj, (py::stack<Plain>) plain_obj,
+                    (py::stack<Base>) base_obj_1, (py::stack<AnyBase>) anybase_obj,
+                    (py::stack<AnyBase>) anybase_obj_1, (list<AnyBase*>) xs, (AnyBase*) x);
+    Base* a = py::init(sub_obj.make(), 1);  SNK_GC(); SNK_KEEP(base_obj);
+    Base* b = py::init(base_obj.make(), 1);  SNK_GC(); SNK_KEEP(plain_obj);
     Base* p = py::init(plain_obj.make(), 2);  SNK_GC();
     // L61: print(a != b, a == b, b != p, p != b, b != Base(1))
     bool ne_1 =
@@ -146,7 +146,7 @@ void main()
             });  SNK_CHECK_GC(61);
     bool ne_3 =
             py::reflected(p, b, [](auto* snk_l, auto* snk_r) { return snk_l->ne_(py::box(snk_r));
-            });  SNK_CHECK_GC(61);
+            });  SNK_CHECK_GC(61); SNK_KEEP(base_obj_1);
     bool ne_4 = py::reflected(b, py::init(base_obj_1.make(), 1),
             [](auto* snk_l, auto* snk_r) { return snk_l->ne_(py::box(snk_r)); });  SNK_CHECK_GC(61);
     py::print(ne_1, py::reflected(a, b, [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); }),
@@ -158,11 +158,11 @@ void main()
     py::print(differ_1, differ_2, differ_3);  SNK_GC();
     list<AnyBase*> xs{py::init(py::make<Typed>(), 1), py::init(py::make<AnyBase>(), 1),
             py::init(py::make<Deeper>(), 1)};  SNK_KEEP(xs);
-    for (AnyBase* x : xs) {  SNK_KEEP(x); SNK_GC_POLL(64);
+    for (AnyBase* x : xs) {  SNK_KEEP(x); SNK_GC_POLL(64); SNK_KEEP(anybase_obj);
         // L65: print(x != AnyBase(1), x != AnyBase(3))
         bool ne_5 = py::reflected(x, py::init(anybase_obj.make(), 1),
                 [](auto* snk_l, auto* snk_r) { return snk_l->ne_(py::box(snk_r)); });
-                SNK_CHECK(65);
+                SNK_CHECK(65); SNK_KEEP(anybase_obj_1);
         bool ne_6 = py::reflected(x, py::init(anybase_obj_1.make(), 3),
                 [](auto* snk_l, auto* snk_r) { return snk_l->ne_(py::box(snk_r)); });
                 SNK_CHECK(65);

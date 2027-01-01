@@ -95,7 +95,7 @@ void snk_h_top()
             union_bytes::union_text_(union_bytes::d.get_or_none(py::bytes_literal<"e">())));
             SNK_CHECK_GC(28);
     union_bytes::v = py::stored_global<Optional<bytes>>(
-            union_bytes::d.get_or_none(py::bytes_literal<"a">()));  SNK_GC();
+            union_bytes::d.get_or_none(py::bytes_literal<"a">()));
     if (union_bytes::v != none) {
         // L31: print(v[0], len(v))
         Int item_1{};
@@ -106,9 +106,9 @@ void snk_h_top()
     bytes snk_u = union_bytes::d.get(py::bytes_literal<"q">(), py::bytes_literal<"dflt">());
             SNK_KEEP(snk_u); SNK_GC();
     str show_1 = union_bytes::show(union_bytes::d.get_or_none(py::bytes_literal<"a">()));
-            SNK_KEEP(show_1); SNK_CHECK_GC(32);
+            SNK_KEEP(show_1); SNK_CHECK(32);
     str show_2 = union_bytes::show(union_bytes::d.get_or_none(py::bytes_literal<"zz">()));
-            SNK_KEEP(show_2); SNK_CHECK_GC(32);
+            SNK_KEEP(show_2); SNK_CHECK(32);
     py::print(snk_u, show_1, show_2);  SNK_CHECK_GC(32);
     // L33: print(many(b"q"), many("q"), many(1), many(None), many(d.pop(b"a", None)), len(d))
     str many_1 =
@@ -155,7 +155,6 @@ void snk_h_top()
     union_bytes::e = py::stored_global<dict<Int, bytearray>>(
             dict<Int, bytearray>{{1, bytearray::of_view(py::bytes_literal<"z">())}});  SNK_GC();
     union_bytes::w = py::stored_global<Optional<bytearray>>(union_bytes::e.get_or_none(1));
-            SNK_GC();
     if (union_bytes::w != none) {
         (*union_bytes::w).append(33);  SNK_CHECK(43);
     }

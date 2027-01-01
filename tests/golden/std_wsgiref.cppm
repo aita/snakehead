@@ -112,6 +112,7 @@ void server();
 
 // L93: lambda e, start:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any e, Any start);
 
     void trace_fields(py::Tracer&) const;
@@ -141,6 +142,7 @@ Any answering(Any status, Any given, Any result);
 
 // L136: def start(status, headers, exc_info=None):
 struct start_closure_2 {
+    static constexpr bool made_anew = true;
     Any operator()(Any status, Any headers, Any exc_info = Any());
 
     void trace_fields(py::Tracer&) const;

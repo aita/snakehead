@@ -85,13 +85,14 @@ Int f(dict<K1*, Int> m)
 // dict_views_key_errors.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::stack<K1>) k1_obj, (Int) item_1);
+    SNK_DEF("<module>", 1, void);
 
-    py::stack<K1> k1_obj;  SNK_KEEP(k1_obj);
+    py::stack<K1> k1_obj;
 
     // L28: print(f({K1(1): 2, K1(3): 4}))
     dict<K1*, Int> tmp_1 = dict<K1*, Int>{{py::init(py::make<K1>(), 1), 2},
             {py::init(py::make<K1>(), 3), 4}};  SNK_CHECK(28);
+            SNK_ROOTS((py::stack<K1>) k1_obj, (Int) item_1);
     Int f_1 = dict_views_key_errors::f(tmp_1);  SNK_CHECK(28);
     py::print(f_1);  SNK_CHECK_GC(28);
 
@@ -99,6 +100,7 @@ void snk_h_top()
     dict<K1*, Int> tmp_2 = dict<K1*, Int>{{py::init(py::make<K1>(), 1), 2}};  SNK_CHECK(30);
     dict_views_key_errors::d = py::stored_global<dict<K1*, Int>>(tmp_2);  SNK_CHECK(30);
     SNK_TRY {
+                SNK_KEEP(k1_obj);
         // L32: print(K1(9) in d, d[K1(1)])
         bool tmp_3 = dict_views_key_errors::d.contains(py::init(k1_obj.make(), 9));
                 SNK_CHECK_GC(32);

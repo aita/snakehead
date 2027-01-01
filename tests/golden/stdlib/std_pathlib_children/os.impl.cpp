@@ -2102,9 +2102,7 @@ ScandirIterator* scandir(std::variant<::snk::snakehead_files::PathLike*, str, st
     // L267: p = "." if path is None else fspath(path)
     str value_1;
             SNK_ROOTS_IN(py::ctx(), path, (str) p, (py::shadow::ErasedWide) held,
-                    (list<DirEntry*>) comp, (Int) i_from_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (str) name_1, (str) item_1,
-                    (str) name, (str) item_2);
+                    (list<DirEntry*>) comp, (str) name, (str) item_1);
     if (path == none) {
         value_1 = ".";
     } else {
@@ -2117,32 +2115,13 @@ ScandirIterator* scandir(std::variant<::snk::snakehead_files::PathLike*, str, st
     auto& [kinds, names] = held;  SNK_CHECK(268);
     // L269: return ScandirIterator([DirEntry(p, names[i], kinds[i]) for i in range(len(names))])
     list<DirEntry*> comp = list<DirEntry*>::to_fill();  SNK_KEEP(comp);
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(names);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1);
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
-            str name_1 = names.unchecked(i_big_1.value());  SNK_KEEP(name_1);
-            str item_1{};
-            SNK_REQUIRE(kinds.item(i_big_1, item_1), 269);  SNK_KEEP(item_1);
-            comp.append(py::init_rooted(py::make<DirEntry>(), p, name_1, item_1));
-                    SNK_DROP(item_1, name_1);
-        }
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            str name = names.unchecked(i);  SNK_KEEP(name);
-            str item_2{};
-            SNK_REQUIRE(kinds.item(i, item_2), 269);  SNK_KEEP(item_2);
-            comp.append(py::init_rooted(py::make<DirEntry>(), p, name, item_2));
-                    SNK_DROP(item_2, name);
-        }
+    std::int64_t i_stop_1 = py::len(names).value();
+    for (std::int64_t i = 0; i < i_stop_1; i++) {
+        str name = names.unchecked(i);  SNK_KEEP(name);
+        str item_1{};
+        SNK_REQUIRE(kinds.item(i, item_1), 269);  SNK_KEEP(item_1);
+        comp.append(py::init_rooted(py::make<DirEntry>(), p, name, item_1));
+                SNK_DROP(item_1, name);
     }
     return py::init(py::make<ScandirIterator>(), comp);
 }

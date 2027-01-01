@@ -170,7 +170,7 @@ Iterator<Int>* snk_h_cached_cached(Int how, Int n)
 {
     SNK_LIB_FRAME(Iterator<Int>*);
 
-    std::pair<Int, Int> key = std::pair<Int, Int>{how, n};  SNK_ROOTS_IN(py::ctx(), n, key);
+    std::pair<Int, Int> key = std::pair<Int, Int>{how, n};
 
     if (generator_kept_by::snk_h_cache_cached.contains(key)) {
         generator_kept_by::snk_h_hits_cached += 1;
@@ -186,6 +186,7 @@ Iterator<Int>* snk_h_cached_cached(Int how, Int n)
     generator_kept_by::snk_h_misses_cached += 1;
     generator_kept_by::snk_h_misses_cached =
             py::stored_global<Int>(generator_kept_by::snk_h_misses_cached);
+            SNK_ROOTS_IN(py::ctx(), key);
 
     Iterator<Int>* result = generator_kept_by::_decorated_cached(n);  SNK_CHECK(8);
 

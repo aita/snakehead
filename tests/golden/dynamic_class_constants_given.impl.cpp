@@ -211,21 +211,7 @@ void snk_h_top()
     static constinit const py::dyn::Site site_UP_1{"UP"};
     static constinit const py::dyn::Site site_ZERO_2{"ZERO"};
     static constinit const py::dyn::Site site_x_1{"x"};
-            SNK_ROOTS((py::stack<V>) v_obj, (py::stack<W>) w_obj, (Any) tmp_1, (Any) held11,
-                    (Any) held11_2, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-                    (Any) held11_4, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,
-                    (Any) tmp_10, (Any) tmp_11, (Any) held13_3, (Any) tmp_12, (Any) held15,
-                    (Any) tmp_13, (Any) held15_2, (Any) tmp_14, (Any) tmp_15, (Any) held15_3,
-                    (Any) tmp_16, (Any) tmp_17, (Any) held15_4, (Any) held15_5, (Any) held22,
-                    (Any) held22_2, (V*) snk_u, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20,
-                    (Any) held25, (Any) tmp_21, (Any) held25_2, (Any) tmp_22, (Any) object_dict_1,
-                    (Any) held25_3, (Any) tmp_23, (Any) tmp_24, (Any) tmp_25,
-                    (py::shadow::ErasedWide) held, (Any) f_item_1, (Any) held32, (Any) held32_2,
-                    (Any) held32_3, (Any) held32_4, (Any) tmp_31, (Any) held32_5, (Any) held32_6,
-                    (Any) held33, (Any) held33_2, (const py::Descriptor*) object34_0,
-                    (Any) aug_item34_0, (const py::Descriptor*) object34_13, (Any) aug_item34_13,
-                    (Any) held34, (Any) held34_2);
-    py::stack<V> v_obj;  SNK_KEEP(v_obj);
+    py::stack<V> v_obj;
     static constinit const py::dyn::Site site_ZERO_3{"ZERO"};
     static constinit const py::dyn::Site site_UP_2{"UP"};
     static constinit const py::dyn::Site site_x_2{"x"};
@@ -244,7 +230,7 @@ void snk_h_top()
     static constinit const py::dyn::Site site_x_6{"x"};
     static constinit const py::dyn::Site site_UP_10{"UP"};
     static constinit const py::dyn::Site site_x_7{"x"};
-    py::stack<W> w_obj;  SNK_KEEP(w_obj);
+    py::stack<W> w_obj;
     static constinit const py::dyn::Site site_UP_11{"UP"};
     static constinit const py::dyn::Site site_UP_12{"UP"};
     static constinit const py::dyn::Site site_x_8{"x"};
@@ -267,6 +253,20 @@ void snk_h_top()
     static constinit const py::dyn::Site site_LATE_14{"LATE"};
     static constinit const py::dyn::Site site_LATE_15{"LATE"};
     static constinit const py::dyn::Site site_LATE_16{"LATE"};
+            SNK_ROOTS((py::stack<V>) v_obj, (py::stack<W>) w_obj, (Any) tmp_1, (Any) held11,
+                    (Any) held11_2, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
+                    (Any) held11_4, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,
+                    (Any) tmp_10, (Any) tmp_11, (Any) held13_3, (Any) tmp_12, (Any) held15,
+                    (Any) tmp_13, (Any) held15_2, (Any) tmp_14, (Any) tmp_15, (Any) held15_3,
+                    (Any) tmp_16, (Any) tmp_17, (Any) held15_4, (Any) held15_5, (Any) held22,
+                    (Any) held22_2, (V*) snk_u, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20,
+                    (Any) held25, (Any) tmp_21, (Any) held25_2, (Any) tmp_22, (Any) object_dict_1,
+                    (Any) held25_3, (Any) tmp_23, (Any) tmp_24, (Any) tmp_25,
+                    (py::shadow::ErasedWide) held, (Any) f_item_1, (Any) held32, (Any) held32_2,
+                    (Any) held32_3, (Any) held32_4, (Any) tmp_31, (Any) held32_5, (Any) held32_6,
+                    (Any) held33, (Any) held33_2, (const py::Descriptor*) object34_0,
+                    (Any) aug_item34_0, (const py::Descriptor*) object34_13, (Any) aug_item34_13,
+                    (Any) held34, (Any) held34_2);
     ::snk::_dyn_vars::snk_h_init();  SNK_CHECK(0);
     dynamic_class_constants_given::snk_u_Zudyncls_VZd_LATE =
             py::stored_global<Any>(py::dyn::unbound());
@@ -285,7 +285,7 @@ void snk_h_top()
     Any tmp_1 = py::dyn::getattr(site_ZERO_2, py::box(&V::descriptor));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
     Any held11 = py::dyn::is_a<V>(tmp_1) ? py::dyn::as_a<V>(tmp_1)->x
-            : py::dyn::getattr(site_x_1, tmp_1);  SNK_KEEP(held11); SNK_CHECK(11);
+            : py::dyn::getattr(site_x_1, tmp_1);  SNK_KEEP(held11); SNK_CHECK(11); SNK_KEEP(v_obj);
     Any held11_2 = py::init(v_obj.make(), py::box(Int(5)))->up();
             SNK_KEEP(held11_2); SNK_CHECK_GC(11);
     Any tmp_2 = py::box(py::init(py::make<V>(), py::box(Int(0))));
@@ -342,7 +342,8 @@ void snk_h_top()
             SNK_KEEP(tmp_16); SNK_CHECK_GC(15);
     Any tmp_17 = py::dyn::getattr(site_UP_10, tmp_16);  SNK_KEEP(tmp_17); SNK_CHECK(15);
     Any held15_4 = py::dyn::is_a<V>(tmp_17) ? py::dyn::as_a<V>(tmp_17)->x
-            : py::dyn::getattr(site_x_7, tmp_17);  SNK_KEEP(held15_4); SNK_CHECK(15);
+            : py::dyn::getattr(site_x_7, tmp_17);
+            SNK_KEEP(held15_4); SNK_CHECK(15); SNK_KEEP(w_obj);
     Any held15_5 = py::init(w_obj.make(), py::box(Int(1)))->up();
             SNK_KEEP(held15_5); SNK_CHECK_GC(15);
     py::print_in_turn(held15, held15_2, held15_3, held15_4, held15_5);  SNK_CHECK_GC(15);

@@ -20,8 +20,6 @@ namespace snk::parts {
 namespace py = snakehead;
 using py::Int, py::str;
 
-constexpr const char* snk_file_ = "parts.py";
-
 // L6: def __init__(self, n: int) -> None:
 SNK_SMALL void Part::init_(Int n)
 {
@@ -44,20 +42,6 @@ str Part::describe()
     SNK_REQUIRE(py::field_set_ok(this, &Part::fields_set_, 0, "n"), 12);  SNK_ROOTS(this);
     str value_1 = py::format("part ", py::get_field(this, &Part::n, &Part::fields_set_, 0, "n"));
             SNK_CHECK(12); SNK_GC_WITH(value_1);
-    return value_1;
-}
-
-// L15: def show(p: Part) -> str:
-SNK_SMALL str show(Part* p)
-{
-    SNK_DEF("show", 15, str);
-
-    // L16: return p.label + " / " + str(p.n)
-    SNK_REQUIRE(py::field_set_ok(p, &Part::fields_set_, 1, "label"), 16);
-    str tmp_1 = py::get_field(p, &Part::label, &Part::fields_set_, 1, "label");
-    SNK_REQUIRE(py::field_set_ok(p, &Part::fields_set_, 0, "n"), 16);  SNK_ROOTS(p, tmp_1);
-    str value_1 = py::format(tmp_1, " / ", py::get_field(p, &Part::n, &Part::fields_set_, 0, "n"));
-            SNK_DROP(p, tmp_1); SNK_CHECK(16); SNK_GC_WITH(value_1);
     return value_1;
 }
 

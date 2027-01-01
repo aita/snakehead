@@ -12,35 +12,35 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 120 221 values = list(defaults)
 121 222 have = [c == "1" for c in given]
 132 223 positional = [i for i, c in enumerate(kinds) if c in "pn"]
-153 224 for i, value in zip(positional, args):
-160 225 values[i] = value
-161 226 have[i] = True
-172 227 if "*" in kinds:
-175 228 values[kinds.index("*")] = tuple(args[len(positional):])
-190 229 elif len(args) > len(positional):
-194 230 least = len([i for i in positional if given[i] == "0"]) + 1
-231 231 most = len(positional) + 1
-235 232 takes = f"from {least} to {most} positional arguments" if least < most else f"{most} positional argument{'s' if most != 1 else ''}"
-252 233 raise TypeError(f"{name}() takes {takes} but {len(args) + 1} were given")
-262 234 rest = {}
-275 235 for key in kwds:
-278 236 at = [i for i, n in enumerate(names) if n == key and kinds[i] in "nk"]
-324 237 if at:
-328 238 if at[0] in positional[:len(args)]:
-337 239 raise TypeError(f"{name}() got multiple values for argument '{key}'")
-347 240 values[at[0]] = kwds[key]
-351 241 have[at[0]] = True
-359 242 elif "K" in kinds:
-362 243 rest[key] = kwds[key]
-366 245 raise TypeError(f"{name}() got an unexpected keyword argument '{key}'")
-380 246 if "K" in kinds:
-383 247 values[kinds.index("K")] = rest
-387 248 for what, letters in (("positional", "pn"), ("keyword-only", "k")):
-396 249 missing = [repr(names[i]) for i, c in enumerate(kinds) if c in letters and not have[i]]
-430 250 if missing:
-432 251 shown = missing[0] if len(missing) == 1 else " and ".join(missing) if len(missing) == 2 else ", ".join(missing[:-1]) + ", and " + missing[-1]
-488 252 raise TypeError(f"{name}() missing {len(missing)} required {what} argument{'s' if len(missing) > 1 else ''}: {shown}")
-505 253 return values
+154 224 for i, value in zip(positional, args):
+161 225 values[i] = value
+162 226 have[i] = True
+173 227 if "*" in kinds:
+176 228 values[kinds.index("*")] = tuple(args[len(positional):])
+191 229 elif len(args) > len(positional):
+195 230 least = len([i for i in positional if given[i] == "0"]) + 1
+232 231 most = len(positional) + 1
+236 232 takes = f"from {least} to {most} positional arguments" if least < most else f"{most} positional argument{'s' if most != 1 else ''}"
+253 233 raise TypeError(f"{name}() takes {takes} but {len(args) + 1} were given")
+263 234 rest = {}
+276 235 for key in kwds:
+279 236 at = [i for i, n in enumerate(names) if n == key and kinds[i] in "nk"]
+326 237 if at:
+330 238 if at[0] in positional[:len(args)]:
+339 239 raise TypeError(f"{name}() got multiple values for argument '{key}'")
+349 240 values[at[0]] = kwds[key]
+353 241 have[at[0]] = True
+361 242 elif "K" in kinds:
+364 243 rest[key] = kwds[key]
+368 245 raise TypeError(f"{name}() got an unexpected keyword argument '{key}'")
+382 246 if "K" in kinds:
+385 247 values[kinds.index("K")] = rest
+389 248 for what, letters in (("positional", "pn"), ("keyword-only", "k")):
+398 249 missing = [repr(names[i]) for i, c in enumerate(kinds) if c in letters and not have[i]]
+432 250 if missing:
+434 251 shown = missing[0] if len(missing) == 1 else " and ".join(missing) if len(missing) == 2 else ", ".join(missing[:-1]) + ", and " + missing[-1]
+490 252 raise TypeError(f"{name}() missing {len(missing)} required {what} argument{'s' if len(missing) > 1 else ''}: {shown}")
+507 253 return values
 file dynamic_evaluation_order.cppm dynamic_evaluation_order.py
 33 5 class Square:
 52 13 class Tile(Square):
@@ -100,36 +100,36 @@ f 348 352 83 <lambda>
 f 355 361 83 <lambda>
 f 364 370 83 <lambda>
 373 0 
-405 22 for s in [Square(1), Tile(2)]:
-415 23 show(s)
-418 24 print(s.label())
-424 40 names = ["a", "b"]
-428 41 print(only(*names, end=grow(names, "p")), names)
-g 438
-439 41 print(only(*names, end=grow(names, "p")), names)
-451 42 print(ended("x", *names, end=grow(names, "q")), names)
-g 458
-459 42 print(ended("x", *names, end=grow(names, "q")), names)
-476 43 print(only(*names, grow(names, "r")), names)
-g 483
-484 43 print(only(*names, grow(names, "r")), names)
-500 56 names = ["a"]
-503 57 print(Wide(names).cells, Row(*names, last=grow(names, "t")).cells)
-520 77 b = Bag()
-522 78 print(max(gen(2), default=tr(1, 9)))
-543 79 print(max(b, default=tr(2, 9)))
-566 80 print(sum(b, tr(3, 1)), sum(gen(2), start=tr(4, 1)))
-591 81 print(sum((x * y for x in b for y in b), tr(5, 1)))
-612 82 print(max((x for x in b), default=tr(6, 1)))
-636 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
-g 656
-657 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
-672 84 print(list(enumerate(b, tr(9, 1))))
-f 374 686 1 <module>
-690 0 
-g 805
-g 809
-g 829
-g 849
-g 868
-g 881
+408 22 for s in [Square(1), Tile(2)]:
+418 23 show(s)
+421 24 print(s.label())
+427 40 names = ["a", "b"]
+431 41 print(only(*names, end=grow(names, "p")), names)
+g 441
+442 41 print(only(*names, end=grow(names, "p")), names)
+454 42 print(ended("x", *names, end=grow(names, "q")), names)
+g 461
+462 42 print(ended("x", *names, end=grow(names, "q")), names)
+479 43 print(only(*names, grow(names, "r")), names)
+g 486
+487 43 print(only(*names, grow(names, "r")), names)
+503 56 names = ["a"]
+506 57 print(Wide(names).cells, Row(*names, last=grow(names, "t")).cells)
+523 77 b = Bag()
+525 78 print(max(gen(2), default=tr(1, 9)))
+546 79 print(max(b, default=tr(2, 9)))
+569 80 print(sum(b, tr(3, 1)), sum(gen(2), start=tr(4, 1)))
+594 81 print(sum((x * y for x in b for y in b), tr(5, 1)))
+615 82 print(max((x for x in b), default=tr(6, 1)))
+639 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
+g 659
+660 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
+675 84 print(list(enumerate(b, tr(9, 1))))
+f 374 689 1 <module>
+693 0 
+g 808
+g 812
+g 832
+g 852
+g 871
+g 884

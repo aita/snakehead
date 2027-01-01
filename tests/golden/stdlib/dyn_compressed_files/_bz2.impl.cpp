@@ -311,10 +311,9 @@ namespace snk::_bz2 {
 bytes compress(bytes data, Int compresslevel)
 {
     SNK_LIB_FRAME(bytes);
-    SNK_ROOTS_IN(py::ctx(), data, compresslevel, (py::stack<BZ2Compressor>) bz2compressor_obj,
-            (bytes) compress_1);
 
-    py::stack<BZ2Compressor> bz2compressor_obj;  SNK_KEEP(bz2compressor_obj);
+    py::stack<BZ2Compressor> bz2compressor_obj;
+            SNK_ROOTS_IN(py::ctx(), data, compresslevel, bz2compressor_obj, (bytes) compress_1);
     BZ2Compressor* comp = py::init_rooted(bz2compressor_obj.make(), compresslevel);
             SNK_DROP(compresslevel); SNK_CHECK(182);
     // L183: return comp.compress(data) + comp.flush()

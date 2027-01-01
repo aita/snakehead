@@ -88,20 +88,20 @@ str lambda_closure_3::operator()(str s)
 void main()
 {
     SNK_DEF("main", 109, void);
-    SNK_ROOTS((py::stack<Circle>) circle_obj, (py::stack<Labeler>) labeler_obj, (Square*) big,
-            (str) snk_u, (str) describe_1, (Int) twice_1, (list<Int>) pad_1, (list<str>) pad_2,
-            (list<Int>) pad_3, (fn<str(list<str>)>) pick, (list<str>) words, (fn<Int(str)>) c,
-            (Int) result_2, (list<Int>) map_with_1, (std::pair<str, double>) tag_1,
-            (std::pair<str, str>) tag_2, (Int) pick_1);
 
-    py::stack<Circle> circle_obj;  SNK_KEEP(circle_obj);
-    py::stack<Labeler> labeler_obj;  SNK_KEEP(labeler_obj);
+    py::stack<Circle> circle_obj;
+    py::stack<Labeler> labeler_obj;
     // L110: sq = [Square(2.0), Square(3.0), Square(1.5)]
     Square* square_1 = py::init(py::make<Square>(), 2.0);  SNK_CHECK(110);
     Square* square_2 = py::init(py::make<Square>(), 3.0);  SNK_CHECK(110);
     Square* square_3 = py::init(py::make<Square>(), 1.5);  SNK_CHECK(110);
     list<Square*> sq{square_1, square_2, square_3};
-    Square* big = generic_features::largest<Square*>(sq);  SNK_KEEP(big); SNK_CHECK(111);
+    Square* big = generic_features::largest<Square*>(sq);  SNK_CHECK(111);
+            SNK_ROOTS((py::stack<Circle>) circle_obj, (py::stack<Labeler>) labeler_obj, big,
+                    (str) snk_u, (str) describe_1, (Int) twice_1, (list<Int>) pad_1,
+                    (list<str>) pad_2, (list<Int>) pad_3, (fn<str(list<str>)>) pick,
+                    (list<str>) words, (fn<Int(str)>) c, (Int) result_2, (list<Int>) map_with_1,
+                    (std::pair<str, double>) tag_1, (std::pair<str, str>) tag_2, (Int) pick_1);
     py::print(big->side, big->area());  SNK_GC();
     // L113: mixed: list[Shape] = [Circle(1.0), Square(2.0)]
     Circle* circle_1 = py::init(py::make<Circle>(), 1.0);  SNK_CHECK(113);
@@ -109,7 +109,7 @@ void main()
     list<Shape*> mixed{circle_1, square_4};
     // L114: print(largest(mixed).name, describe(Circle(2.0)), describe(big))
     Shape* largest_1 = generic_features::largest<Shape*>(mixed);  SNK_CHECK(114);
-    str snk_u = largest_1->name;  SNK_KEEP(snk_u);
+    str snk_u = largest_1->name;  SNK_KEEP(snk_u, circle_obj);
     Circle* circle_2 = py::init(circle_obj.make(), 2.0);  SNK_CHECK_GC(114);
     str describe_1 = generic_features::describe<Circle*>(circle_2);
             SNK_KEEP(describe_1); SNK_CHECK(114);
@@ -162,7 +162,8 @@ void main()
     list<str> xs_1 = list<str>{"x"};
     fn<str(str)> f_1 = lambda_closure_3{};
     list<str> map_with_2 = generic_features::map_with<str>(xs_1, f_1, 3);  SNK_CHECK(125);
-    py::print(map_with_1, map_with_2);  SNK_DROP(map_with_1); SNK_CHECK_GC(125);
+    py::print(map_with_1, map_with_2);
+            SNK_DROP(map_with_1); SNK_CHECK_GC(125); SNK_KEEP(labeler_obj);
     Labeler* lab = py::init(labeler_obj.make(), "#");  SNK_GC();
     // L127: print(lab.tag(3.5), lab.tag("s"), lab.pick([10, 20], 1), lab.pick(i=0, xs=["k"]),
     //         lab.count)

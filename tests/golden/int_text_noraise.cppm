@@ -7,7 +7,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include "snakehead/check.hpp"
 
 export module int_text_noraise;

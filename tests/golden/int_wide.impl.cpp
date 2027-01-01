@@ -174,84 +174,19 @@ double triangle(list<double> xs)
     SNK_DEF("triangle", 63, double);
 
     double s = 0.0;
-    // L65: for i in range(len(xs)):
-    //          for j in range(len(xs)):
-    //              s += 1.0 / ((i + j) * (i + j + 1) // 2 + i + 1) * xs[j]
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(xs);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(xs, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(xs, i_range_1, i_big_1); SNK_POLL(65);
-            // L66: for j in range(len(xs)):
-            //          s += 1.0 / ((i + j) * (i + j + 1) // 2 + i + 1) * xs[j]
-            Int j_from_2 = Int(0);
-            Int j_to_2 = py::len(xs);
-            std::int64_t j_a_2 = 0;
-            std::int64_t j_b_2 = 0;
-            bool j_cut_2 = false;
-            py::range_bounds(j_from_2, j_to_2, 1, j_a_2, j_b_2, nullptr, &j_cut_2);
-            {
-                py::RangeLoop<true> j_range_2 = py::RangeLoop<true>(j_from_2, j_to_2, 1);
-                Int j_big_2;
-                for (; j_range_2.next(j_big_2); ) {
-                            SNK_GC_WITH(xs, i_range_1, i_big_1, j_range_2, j_big_2); SNK_POLL(66);
+    for (std::int64_t i = 0; i < py::len(xs).value(); ) {  SNK_GC_WITH(xs); SNK_POLL(65);
+        const std::int64_t i_end_1 = py::range_block_end(i, py::len(xs).value(), 1);
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(xs);
+            for (std::int64_t j = 0; j < py::len(xs).value(); ) {  SNK_GC_WITH(xs); SNK_POLL(66);
+                const std::int64_t j_end_1 = py::range_block_end(j, py::len(xs).value(), 1);
+                for (; j < j_end_1; j++) {  SNK_GC_WITH(xs);
                     // L67: s += 1.0 / ((i + j) * (i + j + 1) // 2 + i + 1) * xs[j]
-                    double value_1{};
-                    SNK_REQUIRE(
-                            py::to_float(py::floordiv(py::Wide(i_big_1.value() + j_big_2.value()) *
-                            (i_big_1.value() + j_big_2.value() + 1), 2) + i_big_1.value() + 1,
-                            value_1), 67);
                     double div_1{};
-                    SNK_REQUIRE(py::div(1.0, value_1, div_1), 67);
-                    s += div_1 * xs.unchecked(j_big_2.value());
-                }
-            }
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(xs); SNK_POLL(65);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC_WITH(xs);
-                // L66: for j in range(len(xs)):
-                //          s += 1.0 / ((i + j) * (i + j + 1) // 2 + i + 1) * xs[j]
-                Int j_from_1 = Int(0);
-                Int j_to_1 = py::len(xs);
-                std::int64_t j_a_1 = 0;
-                std::int64_t j_b_1 = 0;
-                bool j_cut_1 = false;
-                py::range_bounds(j_from_1, j_to_1, 1, j_a_1, j_b_1, nullptr, &j_cut_1);
-                if (j_cut_1) {
-                    py::RangeLoop<true> j_range_1 = py::RangeLoop<true>(j_from_1, j_to_1, 1);
-                    Int j_big_1;
-                    for (; j_range_1.next(j_big_1); ) {
-                                SNK_GC_WITH(xs, j_range_1, j_big_1); SNK_POLL(66);
-                        // L67: s += 1.0 / ((i + j) * (i + j + 1) // 2 + i + 1) * xs[j]
-                        double value_2{};
-                        SNK_REQUIRE(
-                                py::to_float(py::floordiv(py::Wide(i + j_big_1.value()) *
-                                (i + j_big_1.value() + 1), 2) + i + 1, value_2), 67);
-                        double div_2{};
-                        SNK_REQUIRE(py::div(1.0, value_2, div_2), 67);
-                        s += div_2 * xs.unchecked(j_big_1.value());
-                    }
-                } else {
-                    for (std::int64_t j = j_a_1; j < j_b_1; ) {  SNK_GC_WITH(xs); SNK_POLL(66);
-                        const std::int64_t j_end_1 = py::range_block_end(j, j_b_1, 1);
-                        for (; j < j_end_1; j++) {  SNK_GC_WITH(xs);
-                            // L67: s += 1.0 / ((i + j) * (i + j + 1) // 2 + i + 1) * xs[j]
-                            double div_3{};
-                            SNK_REQUIRE(py::div(1.0,
-                                    py::to_float(py::floordiv(py::Wide(i + j) * (i + j + 1), 2) +
-                                    i + 1), div_3), 67);
-                            s += div_3 * xs.unchecked(j);
-                        }
-                    }
+                    SNK_REQUIRE(
+                            py::div(1.0,
+                            py::to_float(py::floordiv(py::Wide(i + j) * (i + j + 1), 2) + i + 1),
+                            div_1), 67);
+                    s += div_1 * xs.unchecked(j);
                 }
             }
         }
@@ -279,9 +214,9 @@ void huge(Int x)
 // L79: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 79, void);  SNK_ROOTS((py::stack<Box>) box_obj, (list<Int>) values, (Int) x);
+    SNK_DEF("main", 79, void);
 
-    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
+    py::stack<Box> box_obj;
     list<Int> values{0, 1, 2, 3, 97, 2147483647, std::int64_t{2147483648}, std::int64_t{4294967297},
             std::int64_t{3037000499}, std::int64_t{3037000500}, std::int64_t{1099511627776},
             std::int64_t{2305843009213693955}, std::int64_t{4611686018427387903},
@@ -292,7 +227,8 @@ void main()
             py::int_constant<(-std::int64_t{9223372036854775807} - 1)>(),
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
-            3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }())};  SNK_KEEP(values);
+            3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }())};
+            SNK_ROOTS((py::stack<Box>) box_obj, values, (Int) x);
     for (Int x : values) {  SNK_KEEP(x); SNK_GC_POLL(82);
         for (Int y : values) {  SNK_GC_WITH(y); SNK_POLL(83);
             int_wide::one(x, y);  SNK_CHECK(84);
@@ -300,7 +236,7 @@ void main()
             int_wide::small(x, y);  SNK_CHECK(86);
         }
         int_wide::back(x);  SNK_CHECK(87);
-        int_wide::constants(x);  SNK_CHECK(88);
+        int_wide::constants(x);  SNK_CHECK(88); SNK_KEEP(box_obj);
         // L89: print(held(x, Box(x)))
         Int held_1 = int_wide::held(x, py::init(box_obj.make(), x));  SNK_CHECK(89);
         py::print(held_1);  SNK_CHECK(89);

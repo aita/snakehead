@@ -1624,17 +1624,6 @@ Any tee(Any iterable, Any n)
     return tmp_10;
 }
 
-// L398: def pairwise(iterable, /):
-// Return an iterator of overlapping pairs taken from the input iterator.
-SNK_SMALL Any pairwise(Any iterable)
-{
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), (Any) tmp_1);
-
-    // L400: return _pairs(iter(iterable))
-    Any tmp_1 = py::dyn::iterator_of(iterable);  SNK_KEEP(tmp_1); SNK_CHECK(400);
-    return py::dyn::from_generator(py::make<_dyn_itertools::_pairs>(tmp_1));
-}
-
 // L412: def product(*iterables, repeat=1):
 Any product(tuple_of<Any> _dyn_iterables, Any repeat)
 {

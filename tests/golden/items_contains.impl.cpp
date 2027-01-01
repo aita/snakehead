@@ -48,10 +48,8 @@ SNK_SMALL bool K::eq_(K* other)
 void main()
 {
     SNK_DEF("main", 15, void);
-    SNK_ROOTS((py::stack<K>) k_obj, (dict<K*, Int>) d, (dict<K*, Int>) tmp_5, (list<Int>) tmp_7,
-            (dict<Int, Int>) e, (dict<std::pair<Int, str>, list<Int>>) f);
 
-    py::stack<K> k_obj;  SNK_KEEP(k_obj);
+    py::stack<K> k_obj;
     dict<K*, Int> comp;
     for (std::int64_t i = 0; i < 5; ) {  SNK_GC_WITH(comp); SNK_POLL(16);
         const std::int64_t i_end_1 = py::range_block_end(i, 5, 1);
@@ -59,7 +57,9 @@ void main()
             comp.set(py::init(py::make<K>(), py::small(i)), i);  SNK_CHECK(16);
         }
     }
-    dict<K*, Int> d = comp;  SNK_KEEP(d);
+    dict<K*, Int> d = comp;
+            SNK_ROOTS((py::stack<K>) k_obj, d, (dict<K*, Int>) tmp_5, (list<Int>) tmp_7,
+                    (dict<Int, Int>) e, (dict<std::pair<Int, str>, list<Int>>) f);
     py::print();  SNK_GC();
     // L18: print((K(4), 4) in d.items(), (K(4), 5) in d.items(), (K(9), 1) in d.items(), (K(1), 1)
     //         not in d.items())
@@ -71,7 +71,7 @@ void main()
             SNK_CHECK_GC(18);
     bool tmp_4 = d.items_view().contains(std::pair<K*, Int>{py::init(py::make<K>(), 1), 1});
             SNK_CHECK_GC(18);
-    py::print(tmp_1, tmp_2, tmp_3, !tmp_4);  SNK_GC();
+    py::print(tmp_1, tmp_2, tmp_3, !tmp_4);  SNK_GC(); SNK_KEEP(k_obj);
     // L19: print(K(4) in d.keys(), 3 in d.values())
     K* snk_u = py::init(k_obj.make(), 4);  SNK_GC();
     dict<K*, Int> tmp_5 = d.keys_view().mapping();  SNK_KEEP(tmp_5); SNK_CHECK_GC(19);

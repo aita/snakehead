@@ -208,18 +208,6 @@ bytes decompress(bytes data, Int wbits, Int bufsize)
     return tmp_1;
 }
 
-// L432: def crc32(data: bytes, value: int = 0, /) -> int:
-// Compute a CRC-32 checksum of data.
-//
-// value
-// Starting value of the checksum.
-//
-// The returned checksum is an integer.
-SNK_SMALL Int crc32(bytes data, Int value)
-{
-    return py::zlib::crc32(data, static_cast<std::int64_t>(value.low_bits() & 4294967295ULL));
-}
-
 // ../../stdlib/zlib.py's top, which the initialisation runs.
 void snk_h_top()
 {

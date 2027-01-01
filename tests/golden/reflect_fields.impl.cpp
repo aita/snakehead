@@ -236,8 +236,7 @@ void main()
                     (Drone*) t, (Drone*) tmp_10, (Int) tmp_11, (Drone*) base, (list<bool>) comp_2,
                     (py::shadow::ErasedWide) held_2, (str) n_2, (Any) rk, (Secret*) sc,
                     (list<bool>) comp_3, (py::shadow::ErasedWide) held_3, (str) n_3, (Any) pin,
-                    (list<Int>) xs, (Int) total, (Int) i_from_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) cargo);
+                    (list<Int>) xs, (Int) total, (Any) cargo);
     reflect_fields::inspect_rows(d);  SNK_CHECK(102);
     reflect_fields::load(d, dict<str, Any>{{"speed", py::box(Int(3))}, {"hp", py::box(Int(4))},
             {"colour", py::box(str("red"))}, {"label", py::box(str("x1"))}});  SNK_CHECK_GC(103);
@@ -392,30 +391,12 @@ void main()
     // L162: for i in range(len(xs)):
     //           setattr(d, key, xs[i])
     //           total += xs[i] + d.hp
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(xs);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(162);
-            py::reflect::setattr(d, key, py::box(xs.unchecked(i_big_1.value())));  SNK_CHECK(163);
-            total += xs.unchecked(i_big_1.value()) + d->hp;  SNK_KEEP(total);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(162);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                py::reflect::setattr(d, key, py::box(xs.unchecked(i)));  SNK_CHECK(163);
-                total += xs.unchecked(i) + d->hp;  SNK_KEEP(total);
-            }
+    std::int64_t i_stop_1 = py::len(xs).value();
+    for (std::int64_t i = 0; i < i_stop_1; ) {  SNK_GC_POLL(162);
+        const std::int64_t i_end_1 = py::range_block_end(i, i_stop_1, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            py::reflect::setattr(d, key, py::box(xs.unchecked(i)));  SNK_CHECK(163);
+            total += xs.unchecked(i) + d->hp;  SNK_KEEP(total);
         }
     }
             SNK_DROP(key, xs);

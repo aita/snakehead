@@ -22,12 +22,6 @@ SNK_SMALL void Err::init_(Int n)
     this->n = py::stored<Int>(this, n);
 }
 
-// L1: def code() -> int:
-SNK_SMALL Int code()
-{
-    return 2;
-}
-
 // ---- The classes' tables: for the collector and for reflection ----
 
 void Err::trace_fields(py::Tracer& t) const

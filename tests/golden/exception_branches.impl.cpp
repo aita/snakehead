@@ -1174,13 +1174,13 @@ Int inner_finally(dict<Int, Int> d, Int k)
 // L333: def managed(d: dict[int, int], k: int) -> int:
 Int managed(dict<Int, Int> d, Int k)
 {
-    SNK_DEF("managed", 333, Int);  SNK_ROOTS(d, k, (py::stack<Manager>) manager_obj, (Int) result);
+    SNK_DEF("managed", 333, Int);
 
-    py::stack<Manager> manager_obj;  SNK_KEEP(manager_obj);
-    Int result = 0;  SNK_KEEP(result);
-    bool returning = false;
+    py::stack<Manager> manager_obj;
+    Int result = 0;
+    bool returning = false;  SNK_ROOTS(d, k, (py::stack<Manager>) manager_obj, result);
     SNK_TRY {
-        {
+        {  SNK_KEEP(manager_obj);
             auto&& held = manager_obj.make();  SNK_GC();
             SNK_WITH(held, 335, void) {
                 // L336: return d[k]
@@ -1305,10 +1305,9 @@ Int closure(dict<Int, Int> d, Int k)
 {
     SNK_DEF("closure", 386, Int);
 
+    py::stack<py::fn_object<fn<void()>, add_closure_0>> add_frame;
     py::Cell<Int>* t = py::make<py::Cell<Int>>();
-            SNK_ROOTS(t, (py::stack<py::fn_object<fn<void()>, add_closure_0>>) add_frame);
-    py::stack<py::fn_object<fn<void()>, add_closure_0>> add_frame;  SNK_KEEP(add_frame);
-    t->value = 0;
+    t->value = 0;  SNK_ROOTS(add_frame, t);
 
     fn<void()> add = py::in_frame(add_frame.make(add_closure_0{t, d, k}));
 

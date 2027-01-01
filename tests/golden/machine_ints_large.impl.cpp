@@ -132,11 +132,11 @@ SNK_SMALL std::pair<Int, list<Int>> both(bool b, Int n)
 void main()
 {
     SNK_DEF("main", 60, void);
-    SNK_ROOTS((py::stack<Kept>) kept_obj, (py::shadow::ErasedWide) held, (Int) greatest_1,
-            (Int) snk_u, (Int) snk_u_1, (Int) snk_u_2, (Int) greatest_2, (Int) least_1,
-            (Int) snk_u_3, (Int) snk_u_4, (Int) loop_1, (Int) loop_2, (Int) loop_3, (Int) loop_4);
 
-    py::stack<Kept> kept_obj;  SNK_KEEP(kept_obj);
+    py::stack<Kept> kept_obj;
+            SNK_ROOTS(kept_obj, (py::shadow::ErasedWide) held, (Int) greatest_1, (Int) snk_u,
+                    (Int) snk_u_1, (Int) snk_u_2, (Int) greatest_2, (Int) least_1, (Int) snk_u_3,
+                    (Int) snk_u_4, (Int) loop_1, (Int) loop_2, (Int) loop_3, (Int) loop_4);
     Kept* k = py::init(kept_obj.make(), 5000);  SNK_GC();
     {
         auto&& held = list<bool>{true, false};  SNK_KEEP(held);

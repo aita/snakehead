@@ -142,24 +142,24 @@ Any lambda_closure_3::operator()()
 void main()
 {
     SNK_DEF("main", 25, void);
-    SNK_ROOTS((py::stack<py::fn_object<fn<Any()>, lambda_closure_0>>) lambda_frame,
-            (py::stack<py::fn_object<fn<Any()>, lambda_closure_1>>) lambda_frame_1, (Any) a,
-            (list<Int>) xs, (list<Int>) tmp_1, (Int) value_1, (Int) item_1, (Int) value_2,
-            (Int) item_2, (Int) held29, (Int) value_3, (str) item_3, (str) held29_2,
-            (Any) part_sliced, (Any) part_sliced_result, (Any) held29_3, (Int) value_4,
-            (list<Int>) held29_4, (Int) value_5, (At*) key31_7, (Any) tmp_17, (Any) aug_item31_4,
-            (Any) tmp_18, (Any) part_index, (Int) value_6, (Int) part_index_result, (Int) item_4,
-            (Any) part_index_2, (Int) value_7, (Int) part_index_result_2, (Int) item_5,
-            (Any) part_index_3, (Int) value_8, (Int) part_index_result_3, (str) item_6);
 
-    py::stack<py::fn_object<fn<Any()>, lambda_closure_0>> lambda_frame;  SNK_KEEP(lambda_frame);
-    py::stack<py::fn_object<fn<Any()>, lambda_closure_1>> lambda_frame_1;  SNK_KEEP(lambda_frame_1);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_0>> lambda_frame;
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_1>> lambda_frame_1;
     Any a = py::dyn::unbound();
-    a = py::box(py::init(py::make<At>(), 1));  SNK_KEEP(a); SNK_GC();
-    list<Int> xs{1, 2, 3};  SNK_KEEP(xs);
+    a = py::box(py::init(py::make<At>(), 1));  SNK_GC_WITH(a);
+    list<Int> xs{1, 2, 3};
     // L28: print([1, 2, 3][a])
-    list<Int> tmp_1 = list<Int>{1, 2, 3};  SNK_KEEP(tmp_1);
-    Int value_1;  SNK_KEEP(value_1);
+    list<Int> tmp_1 = list<Int>{1, 2, 3};
+    Int value_1;
+            SNK_ROOTS((py::stack<py::fn_object<fn<Any()>, lambda_closure_0>>) lambda_frame,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_1>>) lambda_frame_1, a, xs,
+                    tmp_1, value_1, (Int) item_1, (Int) value_2, (Int) item_2, (Int) held29,
+                    (Int) value_3, (str) item_3, (str) held29_2, (Any) part_sliced,
+                    (Any) part_sliced_result, (Any) held29_3, (Int) value_4, (list<Int>) held29_4,
+                    (Int) value_5, (At*) key31_7, (Any) tmp_17, (Any) aug_item31_4, (Any) tmp_18,
+                    (Any) part_index, (Int) value_6, (Int) part_index_result, (Int) item_4,
+                    (Any) part_index_2, (Int) value_7, (Int) part_index_result_2, (Int) item_5,
+                    (Any) part_index_3, (Int) value_8, (Int) part_index_result_3, (str) item_6);
     if (py::any_is_int(a)) {
         Int tmp_2 = py::dyn::to_int(a);  SNK_CHECK(28);
         value_1 = tmp_2;  SNK_KEEP(value_1);
@@ -283,9 +283,9 @@ void main()
     Int part_index_result_3 = value_8;  SNK_KEEP(part_index_result_3);
     str item_6{};
     SNK_REQUIRE(str("abc").item(part_index_result_3, item_6), 32);  SNK_KEEP(item_6); SNK_GC();
-    py::print(xs, item_4, item_5, item_6);  SNK_CHECK_GC(32);
+    py::print(xs, item_4, item_5, item_6);  SNK_CHECK_GC(32); SNK_KEEP(lambda_frame);
     dynamic_object_index::attempt(py::in_frame(lambda_frame.make(lambda_closure_0{xs})));
-            SNK_CHECK(33);
+            SNK_CHECK(33); SNK_KEEP(lambda_frame_1);
     dynamic_object_index::attempt(py::in_frame(lambda_frame_1.make(lambda_closure_1{xs})));
             SNK_CHECK(34);
     dynamic_object_index::attempt(fn<Any()>::anew(lambda_closure_2{}));  SNK_CHECK_GC(35);

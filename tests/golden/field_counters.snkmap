@@ -79,7 +79,7 @@ f 108 173 65 uses
 f 183 193 91 visit
 195 115 count: Callable[[], int] = lambda: t.up + t.down
 201 100 def main() -> None:
-211 101 t = Tally()
+208 101 t = Tally()
 212 102 m = More()
 213 103 for _ in range(100):
 216 104 t.step()

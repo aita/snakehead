@@ -49,33 +49,31 @@ f 123 130 44 small
 f 135 169 50 held
 172 63 def triangle(xs: list[float]) -> float:
 176 64 s = 0.0
-180 65 for i in range(len(xs)):
-193 66 for j in range(len(xs)):
-205 67 s += 1.0 / ((i + j) * (i + j + 1) // 2 + i + 1) * xs[j]
-223 66 for j in range(len(xs)):
-235 67 s += 1.0 / ((i + j) * (i + j + 1) // 2 + i + 1) * xs[j]
-259 68 return s
-f 173 260 63 triangle
-263 71 def huge(x: int) -> None:
-267 72 a = x & M63
-268 73 try:
-270 74 print(float(a * a * a * a * a * a * a * a * a * a * a * a * a * a * a * a * a * a))
-l 269 274
-275 76 print("OverflowError", e)
-l 275 276
-f 264 277 71 huge
-280 79 def main() -> None:
-285 80 values = [0, 1, 2, 3, 97, (1 << 31) - 1, 1 << 31, (1 << 32) + 1, 3037000499, 3037000500, 1 << 40, (1 << 61) + 3,
-296 82 for x in values:
-297 83 for y in values:
-298 84 one(x, y)
-299 85 several(x, y)
-300 86 small(x, y)
-302 87 back(x)
-303 88 constants(x)
-305 89 print(held(x, Box(x)))
-307 90 huge(x)
-311 91 print(triangle([1.0] * 40))
-f 281 313 79 main
-316 94 main()
-f 317 321 1 <module>
+177 65 for i in range(len(xs)):
+180 66 for j in range(len(xs)):
+184 67 s += 1.0 / ((i + j) * (i + j + 1) // 2 + i + 1) * xs[j]
+194 68 return s
+f 173 195 63 triangle
+198 71 def huge(x: int) -> None:
+202 72 a = x & M63
+203 73 try:
+205 74 print(float(a * a * a * a * a * a * a * a * a * a * a * a * a * a * a * a * a * a))
+l 204 209
+210 76 print("OverflowError", e)
+l 210 211
+f 199 212 71 huge
+215 79 def main() -> None:
+220 80 values = [0, 1, 2, 3, 97, (1 << 31) - 1, 1 << 31, (1 << 32) + 1, 3037000499, 3037000500, 1 << 40, (1 << 61) + 3,
+232 82 for x in values:
+233 83 for y in values:
+234 84 one(x, y)
+235 85 several(x, y)
+236 86 small(x, y)
+238 87 back(x)
+239 88 constants(x)
+241 89 print(held(x, Box(x)))
+243 90 huge(x)
+247 91 print(triangle([1.0] * 40))
+f 216 249 79 main
+252 94 main()
+f 253 257 1 <module>

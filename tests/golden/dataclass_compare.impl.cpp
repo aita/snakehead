@@ -320,30 +320,30 @@ bool Group::eq_(const Group* other) const
 void main()
 {
     SNK_DEF("main", 71, void);
-    SNK_ROOTS((py::stack<Tag>) tag_obj, (py::stack<Tag>) tag_obj_1, (py::stack<Tag>) tag_obj_2,
-            (py::stack<Version>) version_obj, (py::stack<Version>) version_obj_1,
-            (py::stack<Version>) version_obj_2, (py::stack<Version>) version_obj_3,
-            (py::stack<Release>) release_obj, (py::stack<Release>) release_obj_1,
-            (py::stack<Release>) release_obj_2, (py::stack<Release>) release_obj_3,
-            (set<Card>) hand, (dict<Cell, str>) seen, (Int) snk_u, (str) item_1,
-            (dict<Move, Int>) moves, (set<Tag*>) tags, (dict<Tag*, Int>) by_tag,
-            (py::shadow::ErasedWide) held, (Tag*) t, (Version*) v1, (Version*) v2, (Release*) r1,
-            (Release*) r2, (Stamp) s1, (Handle*) h1, (Handle*) h2, (Group*) g1, (Group*) g2,
-            (Group*) g3);
 
-    py::stack<Tag> tag_obj;  SNK_KEEP(tag_obj);
-    py::stack<Tag> tag_obj_1;  SNK_KEEP(tag_obj_1);
-    py::stack<Tag> tag_obj_2;  SNK_KEEP(tag_obj_2);
-    py::stack<Version> version_obj;  SNK_KEEP(version_obj);
-    py::stack<Version> version_obj_1;  SNK_KEEP(version_obj_1);
-    py::stack<Version> version_obj_2;  SNK_KEEP(version_obj_2);
-    py::stack<Version> version_obj_3;  SNK_KEEP(version_obj_3);
-    py::stack<Release> release_obj;  SNK_KEEP(release_obj);
-    py::stack<Release> release_obj_1;  SNK_KEEP(release_obj_1);
-    py::stack<Release> release_obj_2;  SNK_KEEP(release_obj_2);
-    py::stack<Release> release_obj_3;  SNK_KEEP(release_obj_3);
+    py::stack<Tag> tag_obj;
+    py::stack<Tag> tag_obj_1;
+    py::stack<Tag> tag_obj_2;
+    py::stack<Version> version_obj;
+    py::stack<Version> version_obj_1;
+    py::stack<Version> version_obj_2;
+    py::stack<Version> version_obj_3;
+    py::stack<Release> release_obj;
+    py::stack<Release> release_obj_1;
+    py::stack<Release> release_obj_2;
+    py::stack<Release> release_obj_3;
     set<Card> hand = set<Card>{Card{10, Suit::HEARTS}, Card{1, Suit::SPADES},
-            Card{10, Suit::HEARTS}};  SNK_KEEP(hand);
+            Card{10, Suit::HEARTS}};
+            SNK_ROOTS((py::stack<Tag>) tag_obj, (py::stack<Tag>) tag_obj_1,
+                    (py::stack<Tag>) tag_obj_2, (py::stack<Version>) version_obj,
+                    (py::stack<Version>) version_obj_1, (py::stack<Version>) version_obj_2,
+                    (py::stack<Version>) version_obj_3, (py::stack<Release>) release_obj,
+                    (py::stack<Release>) release_obj_1, (py::stack<Release>) release_obj_2,
+                    (py::stack<Release>) release_obj_3, hand, (dict<Cell, str>) seen, (Int) snk_u,
+                    (str) item_1, (dict<Move, Int>) moves, (set<Tag*>) tags,
+                    (dict<Tag*, Int>) by_tag, (py::shadow::ErasedWide) held, (Tag*) t,
+                    (Version*) v1, (Version*) v2, (Release*) r1, (Release*) r2, (Stamp) s1,
+                    (Handle*) h1, (Handle*) h2, (Group*) g1, (Group*) g2, (Group*) g3);
     py::print(py::len(hand), hand.contains(Card{10, Suit::HEARTS}),
             hand.contains(Card{2, Suit::HEARTS}));  SNK_DROP(hand); SNK_GC();
     dict<Cell, str> seen = dict<Cell, str>{{Cell{0, 0, 1}, "origin"}};  SNK_KEEP(seen);
@@ -362,7 +362,8 @@ void main()
             SNK_DROP(moves); SNK_CHECK_GC(80);
     set<Tag*> tags = set<Tag*>{py::init_fresh(py::make<Tag>(), "a", "red", 0),
             py::init_fresh(py::make<Tag>(), "a", "blue", 0),
-            py::init_fresh(py::make<Tag>(), "b", "", 0)};  SNK_KEEP(tags);
+            py::init_fresh(py::make<Tag>(), "b", "", 0)};
+            SNK_KEEP(tags, tag_obj, tag_obj_1, tag_obj_2);
     py::print(py::len(tags), tags.contains(py::init_fresh(tag_obj.make(), "a", "green", 0)),
             tags.contains(py::init_fresh(tag_obj_1.make(), "a", "red", 3)),
             !tags.contains(py::init_fresh(tag_obj_2.make(), "c", "", 0)));
@@ -378,16 +379,19 @@ void main()
     }
     py::print(by_tag);  SNK_DROP(by_tag); SNK_CHECK_GC(86);
 
-    Version* v1 = py::init_fresh(py::make<Version>(), 1, 2, "beta");  SNK_KEEP(v1);
-    Version* v2 = py::init_fresh(version_obj.make(), 1, 10, "");  SNK_KEEP(v2); SNK_GC();
+    Version* v1 = py::init_fresh(py::make<Version>(), 1, 2, "beta");  SNK_KEEP(v1, version_obj);
+    Version* v2 = py::init_fresh(version_obj.make(), 1, 10, "");
+            SNK_KEEP(v2); SNK_GC(); SNK_KEEP(version_obj_1, version_obj_2, version_obj_3);
     py::print(v1->lt_(v2), v1->le_(v2), v1->gt_(v2), v1->ge_(v2),
             v1->eq_(py::init_fresh(version_obj_1.make(), 1, 2, "")),
             v1->le_(py::init_fresh(version_obj_2.make(), 1, 2, "")),
-            v1->lt_(py::init_fresh(version_obj_3.make(), 1, 2, "")));  SNK_DROP(v2); SNK_GC();
+            v1->lt_(py::init_fresh(version_obj_3.make(), 1, 2, "")));
+            SNK_DROP(v2); SNK_GC(); SNK_KEEP(release_obj);
     Release* r1 = py::init_fresh(release_obj.make(), v1, 0.5);
-            SNK_KEEP(r1); SNK_DROP(v1); SNK_GC();
+            SNK_KEEP(r1); SNK_DROP(v1); SNK_GC(); SNK_KEEP(release_obj_1);
     Release* r2 = py::init_fresh(release_obj_1.make(),
-            py::init_fresh(py::make<Version>(), 1, 2, "rc"), 0.25);  SNK_KEEP(r2); SNK_GC();
+            py::init_fresh(py::make<Version>(), 1, 2, "rc"), 0.25);
+            SNK_KEEP(r2); SNK_GC(); SNK_KEEP(release_obj_2, release_obj_3);
     py::print(r1->lt_(r2), r1->gt_(r2),
             r1->ge_(py::init_fresh(release_obj_2.make(),
             py::init_fresh(py::make<Version>(), 1, 2, ""), 0.5)),

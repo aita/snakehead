@@ -1845,18 +1845,6 @@ SNK_SMALL Optional<str> getenv(str key, Optional<str> default_)
     return py::load_global(::snk::snakehead_osbase::environ_)->get(key, default_);
 }
 
-// L649: def getpid() -> int:
-// Return the current process id.
-SNK_SMALL Int getpid()
-{
-    SNK_LIB_FRAME(Int);
-
-    // L651: return lib.sys_pid(0)
-    Int sys_pid_1 = py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_pid_, Int(0)));
-            SNK_CHECK(651);
-    return sys_pid_1;
-}
-
 // L664: def urandom(size: int, /) -> bytes:
 // Return a bytes object containing random bytes suitable for cryptographic use.
 bytes urandom(Int size)

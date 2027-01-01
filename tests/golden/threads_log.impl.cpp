@@ -211,17 +211,16 @@ void main()
             (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2, (Int) snk_u,
             (Int) snk_u_1, (list<bool>) comp_3, (py::shadow::ErasedWide) held, (str) s,
             (list<str>) comp_4, (py::shadow::ErasedWide) held_2, (str) s_2, (list<str>) order,
-            (Int) snk_u_2, (list<bool>) comp_6, (str) counted52_77, (py::shadow::ErasedWide) held_3,
-            (str) value_1, (list<bool>) comp_8, (str) s_4, (set<Int>) comp_9,
-            (::snk::_snakehead_log::Record*) r, (Int) snk_u_3, (Int) snk_u_4, (set<Int>) comp_10,
-            (::snk::_snakehead_log::Record*) r_2, (Lines*) text, (list<Int>) counts,
-            (::snk::_snakehead_log::Capture*) cap, (py::shadow::ErasedWide) held_4,
-            (::snk::_snakehead_log::Capture*) cap_1, (list<::snk::threading::Thread*>) comp_11,
-            (fn<void()>) _call2_2, (list<::snk::threading::Thread*>) more,
-            (::snk::threading::Thread*) t_item_3, (::snk::threading::Thread*) t_item_4,
-            (Optional<dict<str, Any>>) made_64_37_, (list<str>) messages_1,
-            (::snk::threading::Event*) done, (Lines*) lines_1, (fn<void()>) _call1_1,
-            (::snk::threading::Thread*) turning);
+            (Int) snk_u_2, (list<bool>) comp_6, (str) counted52_77, (str) s_3, (str) value_1,
+            (list<bool>) comp_8, (str) s_4, (set<Int>) comp_9, (::snk::_snakehead_log::Record*) r,
+            (Int) snk_u_3, (Int) snk_u_4, (set<Int>) comp_10, (::snk::_snakehead_log::Record*) r_2,
+            (Lines*) text, (list<Int>) counts, (::snk::_snakehead_log::Capture*) cap,
+            (py::shadow::ErasedWide) held_3, (::snk::_snakehead_log::Capture*) cap_1,
+            (list<::snk::threading::Thread*>) comp_11, (fn<void()>) _call2_2,
+            (list<::snk::threading::Thread*>) more, (::snk::threading::Thread*) t_item_3,
+            (::snk::threading::Thread*) t_item_4, (Optional<dict<str, Any>>) made_64_37_,
+            (list<str>) messages_1, (::snk::threading::Event*) done, (Lines*) lines_1,
+            (fn<void()>) _call1_1, (::snk::threading::Thread*) turning);
 
     Lines* lines = py::init_rooted(py::make<Lines>());  SNK_KEEP(lines); SNK_CHECK(40);
     list<::snk::_snakehead_log::Record*> kept = list<::snk::_snakehead_log::Record*>::to_fill();
@@ -315,12 +314,13 @@ void main()
             py::ListNote comp_own_1_3 = comp_6.look();
             for (str counted52_77 : order.each_asked(order_own_1)) {
                         SNK_KEEP(counted52_77); SNK_GC_POLL(52);
-                auto held_3 = std::pair<Int, str>{count52_77, counted52_77};  SNK_KEEP(held_3);
-                auto& [i, s_3] = held_3;
+                Int i = py::small(count52_77);
+                str s_3 = counted52_77;  SNK_KEEP(s_3);
                 count52_77 += 1;
                 str value_1 = py::format("\"i\":", i, ",\"xs\":[", k, ",", i, "]");
                         SNK_KEEP(value_1); SNK_CHECK(52);
-                comp_6.append(s_3.contains(value_1), py::Asked{comp_own_1_3});  SNK_DROP(value_1);
+                comp_6.append(s_3.contains(value_1), py::Asked{comp_own_1_3});
+                        SNK_DROP(s_3, value_1);
             }
             for (bool elt_2 : comp_6) {  SNK_GC_POLL(52);
                 if (!elt_2) {
@@ -378,8 +378,8 @@ void main()
     list<Int> counts = list<Int>::to_fill();  SNK_KEEP(counts);
     ::snk::_snakehead_log::Capture* cap;
     {
-        auto held_4 = ::snk::_snakehead_log::capture();  SNK_KEEP(held_4);
-        SNK_WITH(held_4, 58, ::snk::_snakehead_log::Capture* cap_1) {
+        auto held_3 = ::snk::_snakehead_log::capture();  SNK_KEEP(held_3);
+        SNK_WITH(held_3, 58, ::snk::_snakehead_log::Capture* cap_1) {
                     SNK_KEEP(cap_1);
             cap = cap_1;  SNK_KEEP(cap);
             list<::snk::threading::Thread*> comp_11 = list<::snk::threading::Thread*>::to_fill();

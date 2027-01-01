@@ -426,276 +426,278 @@ l 2734 2735
 2788 1075 return self.copy()
 2794 1077 def reverse(self):
 2796 1079 self._snk_left, self._snk_right = self._snk_right, self._snk_left
-2802 1081 def rotate(self, n=1, /):
-2806 1082 """Rotate the deque n steps to the right.  If n is negative, rotates left."""
-2810 1083 size = len(self)
-2815 1084 _size(n)
-2818 1085 if size <= 1:
-2820 1086 return
-2822 1087 n %= size
-2823 1088 right = n <= size // 2
-2847 1089 if not right:
-2849 1090 n = size - n
-2864 1091 while n > 0:   # as many items at a time as one end's list has
-2878 1092 if right:
-2882 1093 if not self._snk_right:
-2884 1094 self._snk_fill_right()
-2887 1095 k = min(n, len(self._snk_right))
-2889 1096 _move(self._snk_right, self._snk_left, k)
-2893 1098 if not self._snk_left:
-2895 1099 self._snk_fill_left()
-2898 1100 k = min(n, len(self._snk_left))
-2900 1101 _move(self._snk_left, self._snk_right, k)
-2902 1102 n -= k
-2904 1103 self._snk_state += 1
-2908 1105 def insert(self, i, x, /):
-2916 1106 """Insert value before index."""
-2920 1107 _size(i)
-2922 1108 n = len(self._snk_left)
-2925 1109 size = n + len(self._snk_right)
-2929 1110 if size == self._snk_limit:
-2932 1111 raise IndexError("deque already at its maximum size")
-2939 1112 if i < 0:
-2942 1113 i = max(i + size, 0)
-2948 1114 elif i > size:
-2950 1115 i = size
-2957 1116 if i <= n:
-2960 1117 self._snk_left.insert(n - i, x)
-2968 1119 self._snk_right.insert(i - n, x)
-2975 1120 self._snk_state += 1
-2979 1122 def count(self, x, /):
-2983 1123 """Return number of occurrences of value."""
-2987 1124 state = self._snk_state
-2988 1125 n = 0
-2995 1126 for i in range(len(self)):
-3017 1127 item = (self[i],)
-3021 1128 if x in item:
-3023 1129 n += 1
-3027 1130 if self._snk_state != state:
-3030 1131 raise RuntimeError("deque mutated during iteration")
-3037 1126 for i in range(len(self)):
-3039 1127 item = (self[i],)
-3043 1128 if x in item:
-3045 1129 n += 1
-3049 1130 if self._snk_state != state:
-3052 1131 raise RuntimeError("deque mutated during iteration")
-3057 1132 return n
-3061 1134 def index(self, x, start=0, stop=None, /):
-3065 1135 """Return first index of value.
-3072 1139 size = len(self)
-3082 1140 if start < 0:
-3085 1141 start = max(start + size, 0)
-3089 1142 end = size if stop is None else stop
-3092 1143 if end < 0:
-3094 1144 end += size
-3096 1145 state = self._snk_state
-3097 1146 for i in range(start, min(end, size)):
-3114 1147 item = (self[i],)
-3117 1148 found = x in item
-3121 1149 if self._snk_state != state:
-3124 1150 raise RuntimeError("deque mutated during iteration")
-3129 1151 if found:
-3131 1152 return i
-3136 1153 raise ValueError("deque.index(x): x not in deque")
-3140 1155 def remove(self, value, /):
-3144 1156 """Remove first occurrence of value."""
-3148 1157 state = self._snk_state
-3157 1158 for i in range(len(self)):
-3179 1159 item = (self[i],)
-3182 1160 found = value in item
-3186 1161 if self._snk_state != state:
-3189 1162 raise IndexError("deque mutated during iteration")
-3195 1163 if found:
-3197 1164 del self[i]
-3198 1165 return
-3204 1158 for i in range(len(self)):
-3206 1159 item = (self[i],)
-3209 1160 found = value in item
-3213 1161 if self._snk_state != state:
-3216 1162 raise IndexError("deque mutated during iteration")
-3222 1163 if found:
-3224 1164 del self[i]
-3225 1165 return
-3230 1166 raise ValueError("deque.remove(x): x not in deque")
-3235 1168 def __iadd__(self, value, /):
-3239 1169 self.extend(value)
-3241 1170 return self
-3246 1172 def __add__(self, value, /):
-3252 1173 if not isinstance(value, deque):
-3259 1174 raise TypeError(f'can only concatenate deque (not "{type(value).__name__}") to deque')
-3265 1175 d = self.copy()
-3269 1176 for x in value._snk_items():
-3274 1177 d.append(x)
-3278 1176 for x in value._snk_items():
-3279 1178 return d
-3283 1180 def __mul__(self, value, /):
-3288 1181 d = self.copy()
-3290 1182 d *= value
-3291 1183 return d
-3295 1185 def __rmul__(self, value, /):
-3300 1186 return self * value
-3306 1188 def __imul__(self, value, /):
-3310 1189 if value <= 0:
-3324 1190 self.clear()
-3326 1191 return self
-3329 1192 items = self._snk_items()
-3333 1193 for _ in range(value - 1):
-3358 1194 for x in items:
-3361 1195 self.append(x)
-3367 1196 return self
-3372 1198 def __eq__(self, other):
-3378 1199 if not isinstance(other, deque):
-3380 1200 return NotImplemented
-3385 1201 return self._snk_items() == other._snk_items()
-3394 1203 def __lt__(self, other):
-3401 1204 return self._snk_items() < other._snk_items() if isinstance(other, deque) else NotImplemented
-3417 1206 def __le__(self, other):
-3423 1207 return self._snk_items() <= other._snk_items() if isinstance(other, deque) else NotImplemented
-3439 1209 def __gt__(self, other):
-3445 1210 return self._snk_items() > other._snk_items() if isinstance(other, deque) else NotImplemented
-3461 1212 def __ge__(self, other):
-3467 1213 return self._snk_items() >= other._snk_items() if isinstance(other, deque) else NotImplemented
-3488 111 def _fill(d, other):
-3496 113 if isinstance(other, DictBase):
-3498 114 d.update(other._snk_held())
-3503 116 d.update(other)
-3508 119 def _new(cls, *args):
-3514 121 return cls(*args)
-3522 212 def _is_set(x):
-3526 213 name = type(x).__name__
-3533 214 return isinstance(x, (set, frozenset, _SetView)) or name == "dict_keys" or name == "dict_items"
-3562 857 def _size(n):
-3568 859 if not -sys.maxsize - 1 <= n <= sys.maxsize:
-3595 860 raise OverflowError("Python int too large to convert to C ssize_t")
-3598 861 return n
-3603 864 def _place(i):
-3607 866 if not isinstance(i, int):
-3609 867 raise TypeError(f"sequence index must be integer, not '{type(i).__name__}'")
-3614 868 return i
-3618 871 def _bad_index(i):
-3622 872 fits = -sys.maxsize - 1 <= i <= sys.maxsize
-3653 873 return IndexError("deque index out of range" if fits else "cannot fit 'int' into an index-sized integer")
-3660 898 def _move(a, b, n):
-3670 899 """Pop n items of a, one after another, onto b."""
-3673 900 for _ in range(n):
-3699 901 b.append(a.pop())
-3710 900 for _ in range(n):
-3712 901 b.append(a.pop())
-3728 0 
-3734 28 _nothing = _Nothing()   # (what no dict of the program's holds)
-3736 826 def update(self, other=(), /, **kwds):
-3742 0 
-g 3966
-g 3969
-g 3972
-g 3975
-g 3978
-g 3981
-g 3984
-g 3987
-g 3990
-g 3993
-g 3996
-g 3999
-g 4002
-g 4005
-g 4008
-g 4012
-g 4017
-g 4021
-g 4024
-g 4027
-g 4032
-g 4060
-g 4066
-g 4069
-g 4072
-g 4077
-g 4080
-g 4083
-g 4086
-g 4089
-g 4092
-g 4117
-g 4120
-g 4123
-g 4126
-g 4129
-g 4158
-g 4161
-g 4164
-g 4167
-g 4170
-g 4173
-g 4176
-g 4179
-g 4182
-g 4185
-g 4188
-g 4191
-g 4194
-g 4197
-g 4211
-g 4214
-g 4217
-g 4239
-g 4242
-g 4245
-g 4276
-g 4281
-g 4286
-g 4289
-g 4292
-g 4295
-g 4298
-g 4301
-g 4305
-g 4310
-g 4315
-g 4318
-g 4321
-g 4324
-g 4327
-g 4384
-g 4389
-g 4392
-g 4395
-g 4398
-g 4401
-g 4404
-g 4407
-g 4410
-g 4413
-g 4416
-g 4419
-g 4422
-g 4425
-g 4428
-g 4431
-g 4434
-g 4437
-g 4440
-g 4443
-g 4446
-g 4449
-g 4452
-g 4456
-g 4459
-g 4462
-g 4467
-g 4470
-g 4473
-g 4476
-g 4479
-g 4482
-g 4485
-g 4488
-g 4491
-g 4494
-g 4497
+2803 1081 def rotate(self, n=1, /):
+2807 1082 """Rotate the deque n steps to the right.  If n is negative, rotates left."""
+2811 1083 size = len(self)
+2816 1084 _size(n)
+2819 1085 if size <= 1:
+2821 1086 return
+2823 1087 n %= size
+2824 1088 right = n <= size // 2
+2848 1089 if not right:
+2850 1090 n = size - n
+2865 1091 while n > 0:   # as many items at a time as one end's list has
+2879 1092 if right:
+2883 1093 if not self._snk_right:
+2885 1094 self._snk_fill_right()
+2888 1095 k = min(n, len(self._snk_right))
+2890 1096 _move(self._snk_right, self._snk_left, k)
+2894 1098 if not self._snk_left:
+2896 1099 self._snk_fill_left()
+2899 1100 k = min(n, len(self._snk_left))
+2901 1101 _move(self._snk_left, self._snk_right, k)
+2903 1102 n -= k
+2905 1103 self._snk_state += 1
+2909 1105 def insert(self, i, x, /):
+2917 1106 """Insert value before index."""
+2921 1107 _size(i)
+2923 1108 n = len(self._snk_left)
+2926 1109 size = n + len(self._snk_right)
+2930 1110 if size == self._snk_limit:
+2933 1111 raise IndexError("deque already at its maximum size")
+2940 1112 if i < 0:
+2943 1113 i = max(i + size, 0)
+2949 1114 elif i > size:
+2951 1115 i = size
+2958 1116 if i <= n:
+2961 1117 self._snk_left.insert(n - i, x)
+2969 1119 self._snk_right.insert(i - n, x)
+2976 1120 self._snk_state += 1
+2980 1122 def count(self, x, /):
+2984 1123 """Return number of occurrences of value."""
+2988 1124 state = self._snk_state
+2989 1125 n = 0
+2996 1126 for i in range(len(self)):
+3018 1127 item = (self[i],)
+3022 1128 if x in item:
+3024 1129 n += 1
+3028 1130 if self._snk_state != state:
+3031 1131 raise RuntimeError("deque mutated during iteration")
+3038 1126 for i in range(len(self)):
+3040 1127 item = (self[i],)
+3044 1128 if x in item:
+3046 1129 n += 1
+3050 1130 if self._snk_state != state:
+3053 1131 raise RuntimeError("deque mutated during iteration")
+3058 1132 return n
+3062 1134 def index(self, x, start=0, stop=None, /):
+3066 1135 """Return first index of value.
+3073 1139 size = len(self)
+3083 1140 if start < 0:
+3086 1141 start = max(start + size, 0)
+3090 1142 end = size if stop is None else stop
+3093 1143 if end < 0:
+3095 1144 end += size
+3097 1145 state = self._snk_state
+3098 1146 for i in range(start, min(end, size)):
+3115 1147 item = (self[i],)
+3118 1148 found = x in item
+3122 1149 if self._snk_state != state:
+3125 1150 raise RuntimeError("deque mutated during iteration")
+3130 1151 if found:
+3132 1152 return i
+3137 1153 raise ValueError("deque.index(x): x not in deque")
+3141 1155 def remove(self, value, /):
+3145 1156 """Remove first occurrence of value."""
+3149 1157 state = self._snk_state
+3158 1158 for i in range(len(self)):
+3180 1159 item = (self[i],)
+3183 1160 found = value in item
+3187 1161 if self._snk_state != state:
+3190 1162 raise IndexError("deque mutated during iteration")
+3196 1163 if found:
+3198 1164 del self[i]
+3199 1165 return
+3205 1158 for i in range(len(self)):
+3207 1159 item = (self[i],)
+3210 1160 found = value in item
+3214 1161 if self._snk_state != state:
+3217 1162 raise IndexError("deque mutated during iteration")
+3223 1163 if found:
+3225 1164 del self[i]
+3226 1165 return
+3231 1166 raise ValueError("deque.remove(x): x not in deque")
+3236 1168 def __iadd__(self, value, /):
+3240 1169 self.extend(value)
+3242 1170 return self
+3247 1172 def __add__(self, value, /):
+3253 1173 if not isinstance(value, deque):
+3260 1174 raise TypeError(f'can only concatenate deque (not "{type(value).__name__}") to deque')
+3266 1175 d = self.copy()
+3270 1176 for x in value._snk_items():
+3275 1177 d.append(x)
+3279 1176 for x in value._snk_items():
+3280 1178 return d
+3284 1180 def __mul__(self, value, /):
+3289 1181 d = self.copy()
+3291 1182 d *= value
+3292 1183 return d
+3296 1185 def __rmul__(self, value, /):
+3301 1186 return self * value
+3307 1188 def __imul__(self, value, /):
+3311 1189 if value <= 0:
+3325 1190 self.clear()
+3327 1191 return self
+3330 1192 items = self._snk_items()
+3334 1193 for _ in range(value - 1):
+3359 1194 for x in items:
+3362 1195 self.append(x)
+3368 1196 return self
+3373 1198 def __eq__(self, other):
+3379 1199 if not isinstance(other, deque):
+3381 1200 return NotImplemented
+3386 1201 return self._snk_items() == other._snk_items()
+3395 1203 def __lt__(self, other):
+3402 1204 return self._snk_items() < other._snk_items() if isinstance(other, deque) else NotImplemented
+3418 1206 def __le__(self, other):
+3424 1207 return self._snk_items() <= other._snk_items() if isinstance(other, deque) else NotImplemented
+3440 1209 def __gt__(self, other):
+3446 1210 return self._snk_items() > other._snk_items() if isinstance(other, deque) else NotImplemented
+3462 1212 def __ge__(self, other):
+3468 1213 return self._snk_items() >= other._snk_items() if isinstance(other, deque) else NotImplemented
+3489 111 def _fill(d, other):
+3497 113 if isinstance(other, DictBase):
+3499 114 d.update(other._snk_held())
+3504 116 d.update(other)
+3509 119 def _new(cls, *args):
+3515 121 return cls(*args)
+3523 212 def _is_set(x):
+3527 213 name = type(x).__name__
+3534 214 return isinstance(x, (set, frozenset, _SetView)) or name == "dict_keys" or name == "dict_items"
+3563 857 def _size(n):
+3569 859 if not -sys.maxsize - 1 <= n <= sys.maxsize:
+3596 860 raise OverflowError("Python int too large to convert to C ssize_t")
+3599 861 return n
+3604 864 def _place(i):
+3608 866 if not isinstance(i, int):
+3610 867 raise TypeError(f"sequence index must be integer, not '{type(i).__name__}'")
+3615 868 return i
+3619 871 def _bad_index(i):
+3623 872 fits = -sys.maxsize - 1 <= i <= sys.maxsize
+3654 873 return IndexError("deque index out of range" if fits else "cannot fit 'int' into an index-sized integer")
+3661 898 def _move(a, b, n):
+3671 899 """Pop n items of a, one after another, onto b."""
+3674 900 for _ in range(n):
+3700 901 b.append(a.pop())
+3711 900 for _ in range(n):
+3713 901 b.append(a.pop())
+3729 0 
+3735 28 _nothing = _Nothing()   # (what no dict of the program's holds)
+3737 826 def update(self, other=(), /, **kwds):
+3743 0 
+g 3967
+g 3970
+g 3973
+g 3976
+g 3979
+g 3982
+g 3985
+g 3988
+g 3991
+g 3994
+g 3997
+g 4000
+g 4003
+g 4006
+g 4009
+g 4013
+g 4018
+g 4022
+g 4025
+g 4028
+g 4033
+g 4061
+g 4067
+g 4070
+g 4073
+g 4078
+g 4081
+g 4084
+g 4087
+g 4090
+g 4093
+g 4118
+g 4121
+g 4124
+g 4127
+g 4130
+g 4159
+g 4162
+g 4165
+g 4168
+g 4171
+g 4174
+g 4177
+g 4180
+g 4183
+g 4186
+g 4189
+g 4192
+g 4195
+g 4198
+g 4212
+g 4215
+g 4218
+g 4240
+g 4243
+g 4246
+g 4277
+g 4282
+g 4287
+g 4290
+g 4293
+g 4296
+g 4299
+g 4302
+g 4306
+g 4311
+g 4316
+g 4319
+g 4322
+g 4325
+g 4328
+g 4385
+g 4390
+g 4393
+g 4396
+g 4399
+g 4402
+g 4405
+g 4408
+g 4411
+g 4414
+g 4417
+g 4420
+g 4423
+g 4426
+g 4429
+g 4432
+g 4435
+g 4438
+g 4441
+g 4444
+g 4447
+g 4450
+g 4453
+g 4457
+g 4460
+g 4463
+g 4468
+g 4471
+g 4474
+g 4477
+g 4480
+g 4483
+g 4486
+g 4489
+g 4492
+g 4495
+g 4498
 file copy.cppm ../../stdlib/copy.py
 95 72 class Error(Exception):
 108 135 class _Nothing:
+154 127 def deepcopy(x: Any, memo: Any = None) -> Any:
+159 132 return _deepcopy(x, {} if memo is None else memo)
 file copy.impl.cpp ../../stdlib/copy.py
 82 69 def _module_is(cls: Any, name: str, /) -> bool: ...
 92 79 def copy(x: Any) -> Any:
@@ -738,166 +740,164 @@ g 183
 278 122 if name is not None:
 281 123 raise Error("un(%s)copyable object of type %s: it defines %s()" % (how, type(x), name))
 290 124 return None
-301 127 def deepcopy(x: Any, memo: Any = None) -> Any:
-306 132 return _deepcopy(x, {} if memo is None else memo)
-323 142 def _deepcopy(x, memo):
-328 143 cls = type(x)
-338 145 if cls is int or cls is str or cls is float or cls is bool or cls is type or x is None:
-361 146 return x
-364 148 d = id(x)
-365 149 y = memo.get(d, _nil)
-368 150 if y is not _nil:
-370 151 return y
-385 153 if cls is list:
-388 154 y = _deepcopy_list(x, memo)
-400 155 elif cls is dict:
-403 156 y = _deepcopy_dict(x, memo)
-413 157 elif cls is tuple:
-416 158 y = _deepcopy_tuple(x, memo)
-424 159 elif cls is set:
-428 160 y = set([_deepcopy(a, memo) for a in x])
-443 161 elif cls is frozenset:
-448 162 y = frozenset([_deepcopy(a, memo) for a in x])
-460 164 y = _deepcopy_other(x, cls, memo)
-475 167 if y is not x:
-477 168 memo[d] = y
-478 169 _keep_alive(x, memo) # Make sure x lives at least as long as d
-480 170 return y
-484 173 def _deepcopy_other(x, cls, memo):
-490 174 if isinstance(x, BaseException):
-497 175 raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
-504 176 if _module_is(cls, "builtins"):   # a range, a function ...: itself
-506 177 return __clone__(x)
-511 178 if _module_is(cls, "_dyn_vars"):   # z.__dict__: a dict of its own, no longer z's attributes
-513 179 return _deepcopy_dict(x, memo)
-517 180 copier = getattr(x, "__deepcopy__", None)
-518 181 if copier is not None:
-520 182 return copier(memo)
-524 183 rv = _reduced(x, "deep")
-525 184 if rv is None:
-527 185 return _deepcopy_object(x, memo)
-531 186 if isinstance(rv, str):
-532 187 return x
-537 188 if type(rv) is tuple and len(rv) == 3:   # (a call that takes no tuple apart)
-544 189 return _reconstruct(x, memo, rv[0], rv[1], rv[2])
-553 190 return _reconstruct(x, memo, *rv)
-g 563
-564 190 return _reconstruct(x, memo, *rv)
-578 193 def _deepcopy_list(x, memo):
-582 194 y: list = []
-586 195 memo[id(x)] = y
-596 196 for a in x:
-599 197 cls = type(a)
-602 199 y.append(a if cls is int or cls is str or cls is float or cls is bool or a is None else _deepcopy(a, memo))
-630 200 return y
-634 203 def _deepcopy_tuple(x, memo):
-638 204 for a in x:
-658 205 cls = type(a)
-661 206 if not (cls is int or cls is str or cls is float or cls is bool or a is None):
-680 207 break
-685 204 for a in x:
-686 209 return x
-688 210 y = [_deepcopy(a, memo) for a in x]
-701 213 if id(x) in memo:
-705 214 return memo[id(x)]
-713 215 for k, j in zip(x, y):
-722 216 if k is not j:
-725 217 return tuple(y)
-731 218 return x
-735 221 def _deepcopy_dict(x, memo):
-740 222 y = {}
-747 223 memo[id(x)] = y
-752 224 for key, value in x.items():
-760 225 y[_deepcopy(key, memo)] = _deepcopy(value, memo)
-765 226 return y
-769 229 def _deepcopy_object(x, memo):
-774 230 y = __clone__(x)
-785 231 memo[id(x)] = y
-806 232 for name in __fields__(y):
-828 233 if hasattr(y, name):
-832 234 held = getattr(y, name)
-849 235 if type(held) is list and __alias__(y, name, y, name):
-861 238 key = ("field", id(held))
-864 239 first = memo.get(key)
-866 240 if first is None:
-867 241 __put__(y, name, [])
-869 242 memo[key] = (y, name)
-872 243 __fill__(y, name, [_deepcopy(value, memo) for value in held])
-884 245 __alias__(y, name, first[0], first[1])
-894 247 __put__(y, name, _deepcopy(held, memo))
-904 248 return y
-908 251 def _flat_attributes(x):
-914 252 """The dict of an x.__dict__ whose values are all their own copies; else None. (Such a dict is made for each read of
-922 254 if getattr(x, "_snk_of", None) is None:
-924 255 return None
-927 256 held = x._snk_held()
-935 257 for key in held:
-938 258 a = held[key]
-939 259 cls = type(a)
-942 260 if not (cls is int or cls is str or cls is float or cls is bool or a is None):
-961 261 return None
-964 257 for key in held:
-965 262 return held
-969 265 def _keep_alive(x, memo):
-976 266 """Keeps a reference to the object x in the memo.
-979 275 kept = memo.get(id(memo), _nil)
-988 276 if kept is not _nil:
-990 277 kept.append(x)
-993 280 memo[id(memo)]=[x]
-1000 283 def _reconstruct(x, memo, func, args,
-1010 285 deep = memo is not None
-1033 286 if type(args) is tuple and len(args) == 0:
-1042 287 y = func()
-1046 289 if deep and args:
-1050 290 args = [_deepcopy(arg, memo) for arg in args]
-1062 291 y = func(*args)
-1069 292 if deep:
-1072 293 memo[id(x)] = y
-1076 295 if state is not None:
-1080 296 if deep:
-1082 297 flat = _flat_attributes(state)
-1084 298 state = flat if flat is not None else _deepcopy(state, memo)
-1107 299 if hasattr(y, '__setstate__'):
-1111 300 y.__setstate__(state)
-1117 302 if isinstance(state, tuple) and len(state) == 2:
-1125 303 state, slotstate = state
-1130 305 slotstate = None
-1132 306 if state is not None:
-1136 307 for key, value in state.items():
-1145 308 __put__(y, key, value)
-1150 309 if slotstate is not None:
-1154 310 for key, value in slotstate.items():
-1164 311 __put__(y, key, value)
-1174 313 if listiter is not None:
-1182 314 if deep:
-1188 315 for item in listiter:
-1191 316 item = _deepcopy(item, memo)
-1192 317 y.append(item)
-1199 319 for item in listiter:
-1202 320 y.append(item)
-1208 321 if dictiter is not None:
-1217 322 if deep:
-1224 323 for key, value in dictiter:
-1231 324 key = _deepcopy(key, memo)
-1232 325 value = _deepcopy(value, memo)
-1233 326 y[key] = value
-1240 328 for key, value in dictiter:
-1247 329 y[key] = value
-1253 330 return y
-1261 333 def replace(obj: Any, /, **changes: Any) -> Any:
-1265 334 """Return a new object replacing specified fields with new values.
-1267 339 func = getattr(obj, '__replace__', None)
-1269 340 if func is None:
-1271 341 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
-1278 342 return func(**changes)
-1285 0 
-1291 74 error = Error   # backward compatibility
-1293 139 _nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
-1298 0 
+298 142 def _deepcopy(x, memo):
+303 143 cls = type(x)
+313 145 if cls is int or cls is str or cls is float or cls is bool or cls is type or x is None:
+336 146 return x
+339 148 d = id(x)
+340 149 y = memo.get(d, _nil)
+343 150 if y is not _nil:
+345 151 return y
+360 153 if cls is list:
+363 154 y = _deepcopy_list(x, memo)
+375 155 elif cls is dict:
+378 156 y = _deepcopy_dict(x, memo)
+388 157 elif cls is tuple:
+391 158 y = _deepcopy_tuple(x, memo)
+399 159 elif cls is set:
+403 160 y = set([_deepcopy(a, memo) for a in x])
+418 161 elif cls is frozenset:
+423 162 y = frozenset([_deepcopy(a, memo) for a in x])
+435 164 y = _deepcopy_other(x, cls, memo)
+450 167 if y is not x:
+452 168 memo[d] = y
+453 169 _keep_alive(x, memo) # Make sure x lives at least as long as d
+455 170 return y
+459 173 def _deepcopy_other(x, cls, memo):
+465 174 if isinstance(x, BaseException):
+472 175 raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
+479 176 if _module_is(cls, "builtins"):   # a range, a function ...: itself
+481 177 return __clone__(x)
+486 178 if _module_is(cls, "_dyn_vars"):   # z.__dict__: a dict of its own, no longer z's attributes
+488 179 return _deepcopy_dict(x, memo)
+492 180 copier = getattr(x, "__deepcopy__", None)
+493 181 if copier is not None:
+495 182 return copier(memo)
+499 183 rv = _reduced(x, "deep")
+500 184 if rv is None:
+502 185 return _deepcopy_object(x, memo)
+506 186 if isinstance(rv, str):
+507 187 return x
+512 188 if type(rv) is tuple and len(rv) == 3:   # (a call that takes no tuple apart)
+519 189 return _reconstruct(x, memo, rv[0], rv[1], rv[2])
+528 190 return _reconstruct(x, memo, *rv)
+g 538
+539 190 return _reconstruct(x, memo, *rv)
+553 193 def _deepcopy_list(x, memo):
+557 194 y: list = []
+561 195 memo[id(x)] = y
+571 196 for a in x:
+574 197 cls = type(a)
+577 199 y.append(a if cls is int or cls is str or cls is float or cls is bool or a is None else _deepcopy(a, memo))
+605 200 return y
+609 203 def _deepcopy_tuple(x, memo):
+613 204 for a in x:
+633 205 cls = type(a)
+636 206 if not (cls is int or cls is str or cls is float or cls is bool or a is None):
+655 207 break
+660 204 for a in x:
+661 209 return x
+663 210 y = [_deepcopy(a, memo) for a in x]
+676 213 if id(x) in memo:
+680 214 return memo[id(x)]
+688 215 for k, j in zip(x, y):
+697 216 if k is not j:
+700 217 return tuple(y)
+706 218 return x
+710 221 def _deepcopy_dict(x, memo):
+715 222 y = {}
+722 223 memo[id(x)] = y
+727 224 for key, value in x.items():
+735 225 y[_deepcopy(key, memo)] = _deepcopy(value, memo)
+740 226 return y
+744 229 def _deepcopy_object(x, memo):
+749 230 y = __clone__(x)
+760 231 memo[id(x)] = y
+781 232 for name in __fields__(y):
+803 233 if hasattr(y, name):
+807 234 held = getattr(y, name)
+824 235 if type(held) is list and __alias__(y, name, y, name):
+836 238 key = ("field", id(held))
+839 239 first = memo.get(key)
+841 240 if first is None:
+842 241 __put__(y, name, [])
+844 242 memo[key] = (y, name)
+847 243 __fill__(y, name, [_deepcopy(value, memo) for value in held])
+859 245 __alias__(y, name, first[0], first[1])
+869 247 __put__(y, name, _deepcopy(held, memo))
+879 248 return y
+883 251 def _flat_attributes(x):
+889 252 """The dict of an x.__dict__ whose values are all their own copies; else None. (Such a dict is made for each read of
+897 254 if getattr(x, "_snk_of", None) is None:
+899 255 return None
+902 256 held = x._snk_held()
+910 257 for key in held:
+913 258 a = held[key]
+914 259 cls = type(a)
+917 260 if not (cls is int or cls is str or cls is float or cls is bool or a is None):
+936 261 return None
+939 257 for key in held:
+940 262 return held
+944 265 def _keep_alive(x, memo):
+951 266 """Keeps a reference to the object x in the memo.
+954 275 kept = memo.get(id(memo), _nil)
+963 276 if kept is not _nil:
+965 277 kept.append(x)
+968 280 memo[id(memo)]=[x]
+975 283 def _reconstruct(x, memo, func, args,
+985 285 deep = memo is not None
+1008 286 if type(args) is tuple and len(args) == 0:
+1017 287 y = func()
+1021 289 if deep and args:
+1025 290 args = [_deepcopy(arg, memo) for arg in args]
+1037 291 y = func(*args)
+1044 292 if deep:
+1047 293 memo[id(x)] = y
+1051 295 if state is not None:
+1055 296 if deep:
+1057 297 flat = _flat_attributes(state)
+1059 298 state = flat if flat is not None else _deepcopy(state, memo)
+1082 299 if hasattr(y, '__setstate__'):
+1086 300 y.__setstate__(state)
+1092 302 if isinstance(state, tuple) and len(state) == 2:
+1100 303 state, slotstate = state
+1105 305 slotstate = None
+1107 306 if state is not None:
+1111 307 for key, value in state.items():
+1120 308 __put__(y, key, value)
+1125 309 if slotstate is not None:
+1129 310 for key, value in slotstate.items():
+1139 311 __put__(y, key, value)
+1149 313 if listiter is not None:
+1157 314 if deep:
+1163 315 for item in listiter:
+1166 316 item = _deepcopy(item, memo)
+1167 317 y.append(item)
+1174 319 for item in listiter:
+1177 320 y.append(item)
+1183 321 if dictiter is not None:
+1192 322 if deep:
+1199 323 for key, value in dictiter:
+1206 324 key = _deepcopy(key, memo)
+1207 325 value = _deepcopy(value, memo)
+1208 326 y[key] = value
+1215 328 for key, value in dictiter:
+1222 329 y[key] = value
+1228 330 return y
+1236 333 def replace(obj: Any, /, **changes: Any) -> Any:
+1240 334 """Return a new object replacing specified fields with new values.
+1242 339 func = getattr(obj, '__replace__', None)
+1244 340 if func is None:
+1246 341 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
+1253 342 return func(**changes)
+1260 0 
+1266 74 error = Error   # backward compatibility
+1268 139 _nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
+1273 0 
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+32 69 def len_(obj, /):
+43 70 return len(obj)
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-28 69 def len_(obj, /):
-39 70 return len(obj)
 file dynamic_copy_shapes.cppm dynamic_copy_shapes.py
 33 10 class Data:
 49 17 class Plain:

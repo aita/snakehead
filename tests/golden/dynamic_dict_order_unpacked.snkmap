@@ -259,26 +259,26 @@ file dynamic_dict_order_unpacked.impl.cpp dynamic_dict_order_unpacked.py
 g 31
 37 5 def __init__(self, w, h=None):
 41 6 self.w, self.h = w, h or w
-46 7 if w:
-49 8 self.z = self.k = 1
-52 10 self.z, self.k = 2, 3
-f 38 56 5 __init__
-59 12 def __repr__(self):
-66 13 return ", ".join(f"{k}={v}" for k, v in self.__dict__.items())
-l 71 85
-l 86 92
-f 60 94 12 __repr__
-97 17 def __init__(self, *a):
-103 18 self.y, (self.b, self.a), *self.rest = a
-123 19 super().__init__(1)
-f 98 124 17 __init__
-127 0 
-136 22 print(R(1, 2), "|", R(0), "|", S(1, (2, 3), 4, 5))
-151 23 print(list(vars(S(1, "ab"))))
-161 24 for k in vars(R(5)):
-168 25 print(k)
-f 128 172 1 <module>
-176 0 
-g 247
-g 254
-g 278
+47 7 if w:
+50 8 self.z = self.k = 1
+53 10 self.z, self.k = 2, 3
+f 38 58 5 __init__
+61 12 def __repr__(self):
+68 13 return ", ".join(f"{k}={v}" for k, v in self.__dict__.items())
+l 73 87
+l 88 94
+f 62 96 12 __repr__
+99 17 def __init__(self, *a):
+105 18 self.y, (self.b, self.a), *self.rest = a
+125 19 super().__init__(1)
+f 100 126 17 __init__
+129 0 
+138 22 print(R(1, 2), "|", R(0), "|", S(1, (2, 3), 4, 5))
+153 23 print(list(vars(S(1, "ab"))))
+163 24 for k in vars(R(5)):
+170 25 print(k)
+f 130 174 1 <module>
+178 0 
+g 249
+g 256
+g 280

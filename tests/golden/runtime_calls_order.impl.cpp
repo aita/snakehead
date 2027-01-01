@@ -188,35 +188,34 @@ SNK_SMALL str bools(bool a, Int b, bool c, Int d)
 void main()
 {
     SNK_DEF("main", 68, void);
-    SNK_ROOTS((py::stack<K>) k_obj, (py::stack<D>) d_obj, (py::stack<D>) d_obj_1,
-            (py::stack<F>) f_obj, (py::stack<F>) f_obj_1, (py::shadow::ErasedWide) held,
-            (dict<K*, Int>) d, (set<K*>) s, (list<K*>) xs, (Int) now_1, (Int) now_3, (str) bools_2,
-            (Int) now_5, (Int) item_1, (Int) now_7, (Int) item_2, (str) ints_1, (Int) now_8,
-            (Int) a_1, (Int) b_1, (str) _str_1, (str) tmp_6, (str) tmp_7, (str) b_2, (str) a_2,
-            (str) value_1, (str) a_3, (str) tmp_9, (str) tmp_10, (str) tmp_11, (str) tmp_13,
-            (str) tmp_14, (Int) now_15, (Int) item_3, (Int) snk_u, (Int) tmp_16, (Int) now_17,
-            (Int) item_4, (list<Int>) snk_u_2, (Int) now_19, (Int) now_20, (Int) now_22,
-            (Int) tmp_19, (Int) now_24, (str) ints_4, (Int) now_26, (Int) snk_u_4, (str) _str_5,
-            (Int) tmp_25, (Int) item_5, (str) _str_6, (str) value_5, (Int) tmp_27, (Int) now_32,
-            (std::tuple<Int, str, Int>) t, (str) _str_10, (list<str>) u, (str) _str_11,
-            (str) tmp_29, (Int) tmp_30, (str) _format_4, (Int) tmp_31, (Int) now_39,
-            (set<K*>) tmp_32);
 
-    py::stack<K> k_obj;  SNK_KEEP(k_obj);
-    py::stack<D> d_obj;  SNK_KEEP(d_obj);
-    py::stack<D> d_obj_1;  SNK_KEEP(d_obj_1);
-    py::stack<F> f_obj;  SNK_KEEP(f_obj);
-    py::stack<F> f_obj_1;  SNK_KEEP(f_obj_1);
-    auto held = std::pair<K*, K*>{py::init(py::make<K>(), 1), py::init(py::make<K>(), 2)};
-            SNK_KEEP(held);
-    auto& [a, b] = held;
-    dict<K*, Int> d = dict<K*, Int>{{a, 1}, {b, 2}};  SNK_KEEP(d); SNK_CHECK(70);
-    set<K*> s = set<K*>{a, b};  SNK_KEEP(s); SNK_CHECK(71);
-    list<K*> xs{a, b};  SNK_KEEP(xs);
+    py::stack<K> k_obj;
+    py::stack<D> d_obj;
+    py::stack<D> d_obj_1;
+    py::stack<F> f_obj;
+    py::stack<F> f_obj_1;
+    K* a = py::init(py::make<K>(), 1);
+    K* b = py::init(py::make<K>(), 2);
+    dict<K*, Int> d = dict<K*, Int>{{a, 1}, {b, 2}};  SNK_CHECK(70);
+    set<K*> s = set<K*>{a, b};  SNK_CHECK(71);
+    list<K*> xs{a, b};
+            SNK_ROOTS_GROUPS(((py::stack<K>) k_obj, (py::stack<D>) d_obj, (py::stack<D>) d_obj_1,
+                    (py::stack<F>) f_obj, (py::stack<F>) f_obj_1, a, b, d, s, xs, (Int) now_1,
+                    (Int) now_3, (str) bools_2, (Int) now_5, (Int) item_1, (Int) now_7,
+                    (Int) item_2, (str) ints_1, (Int) now_8, (Int) a_1, (Int) b_1, (str) _str_1,
+                    (str) tmp_6, (str) tmp_7, (str) b_2, (str) a_2, (str) value_1, (str) a_3,
+                    (str) tmp_9, (str) tmp_10, (str) tmp_11, (str) tmp_13, (str) tmp_14,
+                    (Int) now_15, (Int) item_3, (Int) snk_u, (Int) tmp_16, (Int) now_17,
+                    (Int) item_4, (list<Int>) snk_u_2, (Int) now_19, (Int) now_20, (Int) now_22,
+                    (Int) tmp_19, (Int) now_24, (str) ints_4, (Int) now_26, (Int) snk_u_4,
+                    (str) _str_5, (Int) tmp_25, (Int) item_5, (str) _str_6, (str) value_5,
+                    (Int) tmp_27, (Int) now_32, (std::tuple<Int, str, Int>) t, (str) _str_10,
+                    (list<str>) u, (str) _str_11, (str) tmp_29, (Int) tmp_30, (str) _format_4,
+                    (Int) tmp_31, (Int) now_39), ((set<K*>) tmp_32));
     // L73: print(bools(a == b, now(), a != b, now()))
-    bool eq_1 = a->eq_(b);  SNK_CHECK(73);
+    bool eq_1 = a->eq_(b);  SNK_KEEP(b); SNK_CHECK(73);
     Int now_1 = runtime_calls_order::now();  SNK_KEEP(now_1); SNK_CHECK(73);
-    bool ne_1 = !a->eq_(b);  SNK_CHECK(73);
+    bool ne_1 = !a->eq_(b);  SNK_KEEP(b); SNK_CHECK(73);
     Int now_2 = runtime_calls_order::now();  SNK_CHECK(73);
     str bools_1 = runtime_calls_order::bools(eq_1, now_1, ne_1, now_2);  SNK_CHECK(73);
     py::print(bools_1);  SNK_CHECK_GC(73);
@@ -322,13 +321,13 @@ void main()
     Int now_18 = runtime_calls_order::now();  SNK_CHECK(84);
     list<Int> snk_u_2 = list<Int>{now_17, item_4, now_18};  SNK_KEEP(snk_u_2);
     Int now_19 = runtime_calls_order::now();  SNK_KEEP(now_19); SNK_CHECK(84);
-    bool eq_2 = a->eq_(a);  SNK_CHECK(84);
-    Int now_20 = runtime_calls_order::now();  SNK_KEEP(now_20); SNK_CHECK(84);
+    bool eq_2 = a->eq_(a);  SNK_KEEP(a); SNK_CHECK(84);
+    Int now_20 = runtime_calls_order::now();  SNK_KEEP(now_20); SNK_CHECK(84); SNK_KEEP(k_obj);
     bool eq_3 = a->eq_(py::init(k_obj.make(), 1));  SNK_CHECK_GC(84);
     Int now_21 = runtime_calls_order::now();  SNK_CHECK(84);
     std::tuple<Int, bool, Int, bool, Int> snk_u_3 =
             std::tuple<Int, bool, Int, bool, Int>{now_19, eq_2, now_20, eq_3, now_21};
-    py::print(snk_u_2, snk_u_3);  SNK_DROP(snk_u_2); SNK_CHECK_GC(84);
+    py::print(snk_u_2, snk_u_3);  SNK_DROP(snk_u_2); SNK_CHECK_GC(84); SNK_KEEP(d_obj, d_obj_1);
     // L85: print(bools(D(a) == D(b), now(), xs == [b, a], now()))
     bool eq_4 = py::init_fresh(d_obj.make(), a)->eq_(py::init_fresh(d_obj_1.make(), b));
             SNK_CHECK_GC(85);
@@ -346,7 +345,8 @@ void main()
     Int tmp_21 = d.pop(b);  SNK_CHECK(86); SNK_GC_WITH(tmp_21);
     Int now_25 = runtime_calls_order::now();  SNK_CHECK(86);
     Int tmp_22 = py::len(d);  SNK_CHECK(86);
-    py::print(ints_4, tmp_21, now_25, tmp_22);  SNK_DROP(ints_4); SNK_CHECK_GC(86);
+    py::print(ints_4, tmp_21, now_25, tmp_22);
+            SNK_DROP(ints_4); SNK_CHECK_GC(86); SNK_KEEP(f_obj, f_obj_1);
     // L87: print(F(a) == F(b), now(), {F(a), F(b)} == {F(b)}, now())
     bool eq_5 = py::init_fresh(f_obj.make(), a)->eq_(py::init_fresh(f_obj_1.make(), b));
             SNK_CHECK_GC(87);
@@ -403,14 +403,14 @@ void main()
     str _format_4 = a->format_("");  SNK_KEEP(_format_4); SNK_CHECK(92);
     Int now_37 = runtime_calls_order::now();  SNK_CHECK(92);
     Int tmp_31 = py::int_text(now_37);  SNK_KEEP(tmp_31); SNK_CHECK_GC(92);
-    str _str_12 = a->str_();  SNK_CHECK(92);
+    str _str_12 = a->str_();  SNK_DROP(a); SNK_CHECK(92);
     Int now_38 = runtime_calls_order::now();  SNK_CHECK(92);
     str value_7 = py::format(tmp_30, " ", _format_4, " ", tmp_31, " ", _str_12, " ", now_38);
             SNK_DROP(_format_4); SNK_CHECK(92); SNK_GC_WITH(value_7);
     py::print(t, u, _str_11 == tmp_29, value_7);  SNK_DROP(_str_11, t, tmp_29, u); SNK_CHECK_GC(92);
     // L93: print(ints(now(), len(s & {b}), now()))
     Int now_39 = runtime_calls_order::now();  SNK_KEEP(now_39); SNK_CHECK(93);
-    set<K*> tmp_32 = set<K*>{b};  SNK_KEEP(tmp_32); SNK_CHECK(93);
+    set<K*> tmp_32 = set<K*>{b};  SNK_KEEP(tmp_32); SNK_DROP(b); SNK_CHECK(93);
     set<K*> value_8 = s & tmp_32;  SNK_DROP(s, tmp_32); SNK_CHECK(93); SNK_GC_WITH(value_8);
     Int tmp_33 = py::len(value_8);  SNK_CHECK(93);
     Int now_40 = runtime_calls_order::now();  SNK_CHECK(93);
@@ -424,17 +424,17 @@ void main()
 void more()
 {
     SNK_DEF("more", 100, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (dict<K*, Int>) d, (set<K*>) s, (Int) tmp_1,
-            (Int) item_1, (Int) tmp_2, (Int) item_2, (Int) snk_u, (Int) snk_u_1, (Int) snk_u_2,
-            (Int) snk_u_3, (Int) a_1, (set<K*>) tmp_5, (Int) tmp_6, (str) ints_1, (Int) tmp_7,
-            (Int) b_1, (Int) a_2, (Int) tmp_9, (Int) tmp_12, (str) _format_1, (Int) b_2,
-            (str) bools_1, (Int) b_3, (Int) tmp_19, (Int) b_4, (str) ints_4, (Int) tmp_22,
-            (Int) snk_u_6, (Int) tmp_24);
+    SNK_ROOTS((K*) a, (K*) b, (K*) c, (dict<K*, Int>) d, (set<K*>) s, (Int) tmp_1, (Int) item_1,
+            (Int) tmp_2, (Int) item_2, (Int) snk_u, (Int) snk_u_1, (Int) snk_u_2, (Int) snk_u_3,
+            (Int) a_1, (set<K*>) tmp_5, (Int) tmp_6, (str) ints_1, (Int) tmp_7, (Int) b_1,
+            (Int) a_2, (Int) tmp_9, (Int) tmp_12, (str) _format_1, (Int) b_2, (str) bools_1,
+            (Int) b_3, (Int) tmp_19, (Int) b_4, (str) ints_4, (Int) tmp_22, (Int) snk_u_6,
+            (Int) tmp_24);
 
     runtime_calls_order::LOG.clear();  SNK_GC();
-    auto held = std::tuple<K*, K*, K*>{py::init(py::make<K>(), 1), py::init(py::make<K>(), 2),
-            py::init(py::make<K>(), 3)};  SNK_KEEP(held);
-    auto& [a, b, c] = held;
+    K* a = py::init(py::make<K>(), 1);  SNK_KEEP(a);
+    K* b = py::init(py::make<K>(), 2);  SNK_KEEP(b);
+    K* c = py::init(py::make<K>(), 3);  SNK_KEEP(c);
     dict<K*, Int> d = dict<K*, Int>{{a, 1}, {b, 2}};  SNK_KEEP(d); SNK_CHECK(104);
     set<K*> s = set<K*>{a, b};  SNK_KEEP(s); SNK_CHECK(105);
     // L106: print(d.get(a, 0), COUNT["n"], d.get(c, 0), COUNT["n"], len(LOG))
@@ -451,9 +451,9 @@ void more()
     Int snk_u_1 = py::len(runtime_calls_order::LOG);  SNK_KEEP(snk_u_1);
     bool tmp_4 = d.contains(b);  SNK_CHECK_GC(107);
     Int snk_u_2 = py::len(runtime_calls_order::LOG);  SNK_KEEP(snk_u_2);
-    bool eq_1 = a->eq_(b);  SNK_CHECK(107);
+    bool eq_1 = a->eq_(b);  SNK_KEEP(b); SNK_CHECK(107);
     Int snk_u_3 = py::len(runtime_calls_order::LOG);  SNK_KEEP(snk_u_3);
-    bool ne_1 = !a->eq_(b);  SNK_CHECK(107);
+    bool ne_1 = !a->eq_(b);  SNK_KEEP(b); SNK_CHECK(107);
     py::print(snk_u, tmp_3, snk_u_1, tmp_4, snk_u_2, eq_1, snk_u_3, ne_1,
             py::len(runtime_calls_order::LOG));  SNK_GC();
     // L108: print(ints(len(LOG), len(s | {c}), len(LOG)), ints(d.setdefault(c, 5), len(LOG),
@@ -516,10 +516,10 @@ void more()
     Int b_4 = py::len(runtime_calls_order::LOG);  SNK_KEEP(b_4);
     Int tmp_20 = d.pop(c, 9);  SNK_DROP(d); SNK_CHECK(112); SNK_GC_WITH(tmp_20);
     str ints_4 = runtime_calls_order::ints(tmp_19, b_4, tmp_20);  SNK_KEEP(ints_4); SNK_CHECK(112);
-    set<K*> tmp_21 = set<K*>{a, b, c};  SNK_CHECK(112);
+    set<K*> tmp_21 = set<K*>{a, b, c};  SNK_DROP(c); SNK_CHECK(112);
     Int tmp_22 = py::len(tmp_21);  SNK_KEEP(tmp_22); SNK_CHECK(112);
     Int snk_u_6 = py::len(runtime_calls_order::LOG);  SNK_KEEP(snk_u_6);
-    dict<K*, Int> tmp_23 = dict<K*, Int>{{a, 1}, {b, 2}};  SNK_CHECK(112);
+    dict<K*, Int> tmp_23 = dict<K*, Int>{{a, 1}, {b, 2}};  SNK_DROP(a, b); SNK_CHECK(112);
     Int tmp_24 = py::len(tmp_23);  SNK_KEEP(tmp_24); SNK_CHECK(112);
     py::print(ints_4, tmp_22, snk_u_6, tmp_24, py::len(runtime_calls_order::LOG));
             SNK_DROP(ints_4); SNK_CHECK_GC(112);

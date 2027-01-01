@@ -83,24 +83,24 @@ f 272 281 121 of_values
 289 128 return str(x.n) if big(x) else "w"
 f 285 308 127 of_big
 311 131 def main() -> None:
-328 132 print(of_values(V(1)), of_values(W("a")), of_big(V(2)), of_big(W("b")), is_v(V(3)))
-341 133 print(union("a"), union(4), union(None))
-352 134 print(object_("ABC"), object_("a"), object_([1, 2]), object_(3), object_(2.5), object_(None))
-361 135 print(animal(Dog("Rex")), animal(Animal("Tom")), animal(None))
-368 136 print(color(Color.RED), color("green"))
-374 137 print(Reader("abc").shown(), Reader(4).shown())
-381 138 xs: list[int | str] = [1, "a", 2, "b"]
-387 139 print([x + "." for x in xs if is_str(x)], [x + 1 for x in xs if not is_str(x)], [x for x in xs if Reader.is_int(x)])
-420 140 y: int | str = xs[1]
-421 141 b = is_str(y) and y == "a"
-423 142 print(b, is_str(y), short("abc"), short(1))
-433 143 i = 0
-434 144 v: int | str = "x"
-435 145 while is_str(v):
-436 146 i += 1
-437 147 v = v + "x" if i < 4 else i
-440 148 print(v)
-442 150 print(v, Reader.is_int(x=3))
-f 312 444 131 main
-447 153 main()
-f 448 452 1 <module>
+329 132 print(of_values(V(1)), of_values(W("a")), of_big(V(2)), of_big(W("b")), is_v(V(3)))
+342 133 print(union("a"), union(4), union(None))
+353 134 print(object_("ABC"), object_("a"), object_([1, 2]), object_(3), object_(2.5), object_(None))
+363 135 print(animal(Dog("Rex")), animal(Animal("Tom")), animal(None))
+370 136 print(color(Color.RED), color("green"))
+376 137 print(Reader("abc").shown(), Reader(4).shown())
+383 138 xs: list[int | str] = [1, "a", 2, "b"]
+389 139 print([x + "." for x in xs if is_str(x)], [x + 1 for x in xs if not is_str(x)], [x for x in xs if Reader.is_int(x)])
+422 140 y: int | str = xs[1]
+423 141 b = is_str(y) and y == "a"
+425 142 print(b, is_str(y), short("abc"), short(1))
+435 143 i = 0
+436 144 v: int | str = "x"
+437 145 while is_str(v):
+438 146 i += 1
+439 147 v = v + "x" if i < 4 else i
+442 148 print(v)
+444 150 print(v, Reader.is_int(x=3))
+f 312 446 131 main
+449 153 main()
+f 450 454 1 <module>

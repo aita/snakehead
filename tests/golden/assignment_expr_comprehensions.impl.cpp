@@ -10,7 +10,6 @@
 module;
 
 #include <cstdint>
-#include <tuple>
 #include "snakehead/check.hpp"
 
 module assignment_expr_comprehensions;
@@ -45,28 +44,30 @@ void main()
 {
     SNK_DEF("main", 10, void);
 
-    auto held = std::tuple<Int, Int, Int, Int, Int>{0, 0, 0, 0, 0};
-    auto& [y, k, j, t, ln] = held;
+    Int y = 0;
+    Int k = 0;
+    Int j = 0;
+    Int t = 0;
+    Int ln = 0;
     // L12: print([y for x in range(6) if (y := f(x)) % 2 == 0], y)
     list<Int> comp = list<Int>::to_fill();
-    for (std::int64_t x = 0; x < 6; ) {  SNK_GC_WITH(held, comp); SNK_POLL(12);
+    for (std::int64_t x = 0; x < 6; ) {  SNK_GC_WITH(y, k, j, t, ln, comp); SNK_POLL(12);
         const std::int64_t x_end_1 = py::range_block_end(x, 6, 1);
-        for (; x < x_end_1; x++) {  SNK_GC_WITH(held, comp);
+        for (; x < x_end_1; x++) {  SNK_GC_WITH(y, k, j, t, ln, comp);
             y = assignment_expr_comprehensions::f(py::small(x));
             if (static_cast<std::int64_t>(y.low_bits() & 1ULL) == 0) {
                 comp.append(y);
             }
         }
     }
-            SNK_ROOTS((py::shadow::ErasedWide) held, (Int) total, (Int) last, (Int) n);
-            SNK_KEEP(held);
+            SNK_ROOTS(k, j, t, ln, (Int) total, (Int) last, (Int) n);
     py::print(comp, y);  SNK_CHECK_GC(12);
     Int total = 0;  SNK_KEEP(total);
     // L14: print([total := total + v for v in [1, 2, 3]], total)
     list<Int> comp_2 = list<Int>::to_fill();
     {
-        auto held_2 = list<Int>{1, 2, 3};
-        for (Int v : held_2) {  SNK_GC_WITH(comp_2, held_2, v); SNK_POLL(14);
+        auto held = list<Int>{1, 2, 3};
+        for (Int v : held) {  SNK_GC_WITH(comp_2, held, v); SNK_POLL(14);
             total = total + v;  SNK_KEEP(total);
             comp_2.append(total);
         }
@@ -76,8 +77,8 @@ void main()
     // L16: print(any((last := v) > 2 for v in [1, 2, 3, 4]), last)
     bool comp_3 = false;
     {
-        auto held_3 = list<Int>{1, 2, 3, 4};
-        for (Int v_2 : held_3) {  SNK_GC_WITH(held_3, v_2); SNK_POLL(16);
+        auto held_2 = list<Int>{1, 2, 3, 4};
+        for (Int v_2 : held_2) {  SNK_GC_WITH(held_2, v_2); SNK_POLL(16);
             last = v_2;  SNK_KEEP(last);
             if (last > 2) {
                 comp_3 = true;
@@ -89,8 +90,8 @@ void main()
     // L17: print(all((last := v) < 3 for v in [1, 2, 3, 4]), last)
     bool comp_4 = true;
     {
-        auto held_4 = list<Int>{1, 2, 3, 4};
-        for (Int v_3 : held_4) {  SNK_GC_WITH(held_4, v_3); SNK_POLL(17);
+        auto held_3 = list<Int>{1, 2, 3, 4};
+        for (Int v_3 : held_3) {  SNK_GC_WITH(held_3, v_3); SNK_POLL(17);
             last = v_3;  SNK_KEEP(last);
             if (!(last < 3)) {
                 comp_4 = false;
@@ -104,7 +105,7 @@ void main()
     for (std::int64_t v_4 = 0; v_4 < 3; ) {  SNK_GC_WITH(comp_5); SNK_POLL(18);
         const std::int64_t v_end_1 = py::range_block_end(v_4, 3, 1);
         for (; v_4 < v_end_1; v_4++) {  SNK_GC_WITH(comp_5);
-            k = py::small(v_4);  SNK_KEEP(held);
+            k = py::small(v_4);  SNK_KEEP(k);
             comp_5.set(k, k.value() + 1);
         }
     }
@@ -118,7 +119,7 @@ void main()
             for (std::int64_t a = 0; a < 3; ) {  SNK_GC_WITH(comp_6, comp_7); SNK_POLL(19);
                 const std::int64_t a_end_1 = py::range_block_end(a, 3, 1);
                 for (; a < a_end_1; a++) {  SNK_GC_WITH(comp_6, comp_7);
-                    j = py::small(a * b);  SNK_KEEP(held);
+                    j = py::small(a * b);  SNK_KEEP(j);
                     comp_7.append(j);
                 }
             }
@@ -129,9 +130,9 @@ void main()
     // L20: print(sum((t := t0) for t0 in [1, 2, 3]), t)
     Int sum_of_comp = 0;
     {
-        auto held_5 = list<Int>{1, 2, 3};
-        for (Int t0 : held_5) {  SNK_GC_WITH(sum_of_comp, held_5, t0); SNK_POLL(20);
-            t = t0;  SNK_KEEP(held);
+        auto held_4 = list<Int>{1, 2, 3};
+        for (Int t0 : held_4) {  SNK_GC_WITH(sum_of_comp, held_4, t0); SNK_POLL(20);
+            t = t0;  SNK_KEEP(t);
             sum_of_comp += t;
         }
     }
@@ -164,7 +165,7 @@ void main()
     // L29: print([w for w in words if (ln := len(w)) > 1 and ln < 3], ln)
     list<str> comp_8 = list<str>::to_fill();
     for (str w : words) {  SNK_POLL(29);
-        ln = py::len(w);  SNK_KEEP(held);
+        ln = py::len(w);  SNK_KEEP(ln);
         if (ln > 1 && ln < 3) {  SNK_GC_WITH(words, comp_8, w);
             comp_8.append(w);
         }

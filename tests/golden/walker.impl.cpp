@@ -68,18 +68,6 @@ Int countdown(Int n)
     return countdown_1;
 }
 
-// L32: def leaf(n: int) -> int:
-SNK_SMALL Int leaf(Int n)
-{
-    return n + 1;
-}
-
-// L36: def twice(n: int) -> int:
-SNK_SMALL Int twice(Int n)
-{
-    return walker::leaf(walker::leaf(n));
-}
-
 // ---- The classes' tables: for the collector and for reflection ----
 
 void Bad::trace_fields(py::Tracer&) const {}

@@ -1,16 +1,16 @@
 snakehead-sourcemap 1
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
-35 171 def give(f):
+32 164 def kept_(f, /):
+34 166 return f
+38 171 def give(f):
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-28 164 def kept_(f, /):
-30 166 return f
-33 171 def give(f):
-38 172 f.__doc__ = doc
-39 173 return f
-44 169 def documented_(doc, /):
-48 171 def give(f):
-51 175 return give
-g 56
+26 171 def give(f):
+31 172 f.__doc__ = doc
+32 173 return f
+37 169 def documented_(doc, /):
+41 171 def give(f):
+44 175 return give
+g 49
 file functools.cppm ../../stdlib/functools.py
 file functools.impl.cpp ../../stdlib/functools.py
 file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
@@ -41,7 +41,7 @@ file dynamic_function_own_attributes.cppm dynamic_function_own_attributes.py
 118 22 def w(*a, **k): "w doc"; return (tag, fn(*a, **k))
 127 20 def d(fn):
 185 52 def plain(y): return y * 2
-195 46 handler.table = {"x": lambda e: "X"}; handler.default = str.upper
+196 46 handler.table = {"x": lambda e: "X"}; handler.default = str.upper
 file dynamic_function_own_attributes.impl.cpp dynamic_function_own_attributes.py
 30 41 def m(self): "m doc"; return 1
 f 31 35 41 m

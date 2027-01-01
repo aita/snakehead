@@ -3,20 +3,20 @@ file flow_function_fields.cppm flow_function_fields.py
 33 7 class Record:
 46 12 class Task:
 67 26 def add(record, step):
-74 30 def double(record, step):
-85 39 def each(xs, f):
-89 40 out = []
-91 41 for x in xs:
-93 42 out.append(f(x))
-96 43 return out
-f 86 97 39 each
-99 39 def each(xs, f):
-103 40 out = []
-105 41 for x in xs:
-107 42 out.append(f(x))
-110 43 return out
-f 100 111 39 each
-114 55 print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
+75 30 def double(record, step):
+87 39 def each(xs, f):
+91 40 out = []
+93 41 for x in xs:
+95 42 out.append(f(x))
+98 43 return out
+f 88 99 39 each
+101 39 def each(xs, f):
+105 40 out = []
+107 41 for x in xs:
+109 42 out.append(f(x))
+112 43 return out
+f 102 113 39 each
+116 55 print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
 file flow_function_fields.impl.cpp flow_function_fields.py
 28 8 def __init__(self):
 30 9 self.count = 0

@@ -183,9 +183,17 @@ str quote(std::variant<bytes, str> string, str safe = "/",
 //         str | None = None) -> str:
 // Like quote(), but also replace ' ' with '+', as required for quoting
 // HTML form values.
-SNK_SMALL str quote_plus(std::variant<bytes, str> string, str safe = "",
+inline SNK_SMALL str quote_plus(std::variant<bytes, str> string, str safe = "",
         Optional<str> encoding = Optional<str>{py::nothing},
-        Optional<str> errors = Optional<str>{py::nothing});
+        Optional<str> errors = Optional<str>{py::nothing})
+{
+    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), safe, (str) quote_1);
+
+    // L122: return quote(string, safe + " ", encoding, errors).replace(" ", "+")
+    str quote_1 = parse::quote(string, safe + " ", encoding, errors);
+            SNK_KEEP(quote_1); SNK_DROP(safe); SNK_CHECK(122);
+    return quote_1.replace(" ", "+");
+}
 
 }  // namespace snk::urllib::parse
 

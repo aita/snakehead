@@ -745,17 +745,17 @@ void money()
 void bags()
 {
     SNK_DEF("bags", 140, void);
-    SNK_ROOTS((py::stack<Bag>) bag_obj, (py::stack<Empty>) empty_obj, (Bag*) g, (Bag*) add_1,
-            (Bag*) add_2, (Int) held144, (Any) held144_4, (Any) held144_5, (Any) held144_6,
-            (Any) snk_u, (Int) tmp_4);
 
-    py::stack<Bag> bag_obj;  SNK_KEEP(bag_obj);
-    py::stack<Empty> empty_obj;  SNK_KEEP(empty_obj);
+    py::stack<Bag> bag_obj;
+    py::stack<Empty> empty_obj;
+            SNK_ROOTS((py::stack<Bag>) bag_obj, (py::stack<Empty>) empty_obj, (Bag*) g,
+                    (Bag*) add_1, (Bag*) add_2, (Int) held144, (Any) held144_4, (Any) held144_5,
+                    (Any) held144_6, (Any) snk_u, (Int) tmp_4);
     Bag* g = py::init_rooted(py::make<Bag>());  SNK_KEEP(g); SNK_CHECK(141);
     // L142: g.add("x").add("y", times=2).add("z", 1)
     Bag* add_1 = g->add("x", 1);  SNK_KEEP(add_1); SNK_CHECK(142);
     Bag* add_2 = add_1->add("y", 2);  SNK_KEEP(add_2); SNK_DROP(add_1); SNK_CHECK(142);
-    add_2->add("z", 1);  SNK_DROP(add_2); SNK_CHECK(142);
+    add_2->add("z", 1);  SNK_DROP(add_2); SNK_CHECK(142); SNK_KEEP(bag_obj);
     Bag* h = py::init_rooted(bag_obj.make());  SNK_CHECK_GC(143);
     // L144: print(len(g), "y" in g, "q" in g, g[0], g[-1], g("y"), bool(g), bool(h))
     Int _len_1 = g->snk_u_ZuZulen_Zu();  SNK_CHECK(144);
@@ -782,7 +782,7 @@ void bags()
     Any snk_u = g->items;  SNK_KEEP(snk_u);
     Int _len_4 = g->snk_u_ZuZulen_Zu();  SNK_CHECK(147);
     Int tmp_3 = py::len_result(_len_4);  SNK_CHECK(147); SNK_GC_WITH(tmp_3);
-    py::print(snk_u, tmp_3);  SNK_DROP(snk_u); SNK_CHECK_GC(147);
+    py::print(snk_u, tmp_3);  SNK_DROP(snk_u); SNK_CHECK_GC(147); SNK_KEEP(empty_obj);
     Empty* e = empty_obj.make();  SNK_GC();
     if (e->snk_u_ZuZubool_Zu()) {
         py::print("empty is true");  SNK_GC();

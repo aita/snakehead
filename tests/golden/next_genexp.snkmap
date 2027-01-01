@@ -27,7 +27,7 @@ f 99 126 25 pair
 138 43 n += x
 139 44 return False
 143 38 def main() -> None:
-155 39 n = 0
+149 39 n = 0
 157 41 def inc(x: int) -> bool:
 159 46 ns = [1, 2]
 166 48 next((x for x in ns if bump(x)), total),

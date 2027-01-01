@@ -271,6 +271,7 @@ Any exactly(Any x);
 //         [], True]]) print(isinstance((1, 2), (list, tuple)), isinstance([], (dict, tuple)))
 //         main()
 struct _genexpr_60_8_closure_0 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;

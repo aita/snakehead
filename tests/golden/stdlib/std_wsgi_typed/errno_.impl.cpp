@@ -23,7 +23,6 @@ module;
 
 #include <cstddef>
 #include <cstdint>
-#include <utility>
 #include "snakehead/check.hpp"
 
 module errno_;
@@ -1647,8 +1646,8 @@ namespace snk::errno_ {
 void snk_h_top()
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), (dict<Int, str>) comp, (py::shadow::ErasedWide) held,
-            (py::shadow::ErasedWide) held_2);
+    SNK_ROOTS_IN(py::ctx(), (dict<Int, str>) comp, (py::shadow::ErasedWide) held, (Int) i,
+            (str) name);
 
     // L21: EPERM = lib.sys_errno(0)
 
@@ -1942,15 +1941,15 @@ void snk_h_top()
         auto held = py::load_global(errno_::_names);  SNK_KEEP(held);
 
         for (str counted101_51 : held) {
-            auto held_2 = std::pair<Int, str>{count101_51, counted101_51};  SNK_KEEP(held_2);
-            auto& [i, name] = held_2;
+            Int i = py::small(count101_51);  SNK_KEEP(i);
+            str name = counted101_51;  SNK_KEEP(name);
 
             count101_51 += 1;
 
             // L101: {lib.sys_errno(i): name for i, name in enumerate(_names)}
             Int sys_errno_70 = py::ffi::int_result(
                     py::host_call(ffi_fn_snakehead_system_sys_errno_, i));  SNK_CHECK(101);
-            comp.set(sys_errno_70, name);
+            comp.set(sys_errno_70, name);  SNK_DROP(name);
         }
     }
 

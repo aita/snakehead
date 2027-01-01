@@ -411,10 +411,9 @@ Any Template::render(Any ctx, Any nodes)
             SNK_ROOTS(this, ctx, nodes, res, s, v, body, i, x, c, a, b, n, (Any) value_1,
                     (py::dyn::Loop) loop_1, (Any) tmp_4, (Any) tmp_9, (Any) e, (Any) tmp_11,
                     (Any) value_4, (str) tmp_12, (Any) tmp_16, (Any) seq, (Int) count37_32,
-                    (Any) counted37_32, (Any) value_6, (py::dyn::Loop) loop_2,
-                    (py::shadow::ErasedWide) held, (Any) tmp_18, (Any) tmp_19, (Any) snk_u_1,
-                    (Any) snk_u, (Any) tmp_20, (Any) tmp_21, (Int) tmp_25, (Any) tmp_26,
-                    (Any) tmp_28);
+                    (Any) counted37_32, (Any) value_6, (py::dyn::Loop) loop_2, (Int) _dyn_i_37_20,
+                    (Any) _dyn_x_37_20, (Any) tmp_18, (Any) tmp_19, (Any) snk_u_1, (Any) snk_u,
+                    (Any) tmp_20, (Any) tmp_21, (Int) tmp_25, (Any) tmp_26, (Any) tmp_28);
     if (nodes.is_none()) {
         SNK_REQUIRE(py::field_set_ok(this, &Template::fields_set_, 2, "root"), 32);
         value_1 = py::get_field(this, &Template::root, &Template::fields_set_, 2, "root");
@@ -517,8 +516,8 @@ Any Template::render(Any ctx, Any nodes)
                     Any value_6 = value(seq, ctx);  SNK_KEEP(value_6); SNK_CHECK(37);
                     py::dyn::Loop loop_2 = py::dyn::loop(value_6);  SNK_KEEP(loop_2); SNK_CHECK(37);
                     while (loop_2.next(counted37_32)) {  SNK_KEEP(counted37_32); SNK_GC_POLL(37);
-                        auto held = std::pair<Int, Any>{count37_32, counted37_32};  SNK_KEEP(held);
-                        auto& [_dyn_i_37_20, _dyn_x_37_20] = held;
+                        Int _dyn_i_37_20 = count37_32;  SNK_KEEP(_dyn_i_37_20);
+                        Any _dyn_x_37_20 = counted37_32;  SNK_KEEP(_dyn_x_37_20);
                         count37_32 += 1;  SNK_KEEP(count37_32);
                         i = py::box(_dyn_i_37_20);  SNK_KEEP(i);
                         x = _dyn_x_37_20;  SNK_KEEP(x);
@@ -534,7 +533,8 @@ Any Template::render(Any ctx, Any nodes)
                                 SNK_KEEP(tmp_21); SNK_CHECK(37);
                         Any tmp_22 = py::dyn::run(py::dyn::Op(49), "dict*100",
                                 {tmp_19, v, x, snk_u_1, tmp_21});
-                                SNK_DROP(snk_u, snk_u_1, tmp_19, tmp_20, tmp_21); SNK_CHECK(37);
+                                SNK_DROP(_dyn_x_37_20, snk_u, snk_u_1, tmp_19, tmp_20, tmp_21);
+                                SNK_CHECK(37);
                         Any render_1 = render(tmp_22, body);  SNK_CHECK(37);
                         py::dyn::callmethod(site_append_5, tmp_18, {render_1});
                                 SNK_DROP(tmp_18); SNK_CHECK(37);

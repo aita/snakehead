@@ -50,24 +50,25 @@ SNK_SMALL str kind(Base<Int>* b)
 void main()
 {
     SNK_DEF("main", 58, void);
-    SNK_ROOTS((py::stack<Lst<Int>>) lst_obj, (py::stack<Fn<str>>) fn_obj, (py::stack<G<Int>>) g_obj,
-            (Base<Int>*) a, (Base<Int>*) b, (Base<Int>*) f, (str) kind_1, (str) kind_2,
-            (str) kind_3, (list<bool>) comp, (py::shadow::ErasedWide) held, (Base<Int>*) x);
 
-    py::stack<Lst<Int>> lst_obj;  SNK_KEEP(lst_obj);
-    py::stack<Fn<str>> fn_obj;  SNK_KEEP(fn_obj);
-    py::stack<G<Int>> g_obj;  SNK_KEEP(g_obj);
-    Base<Int>* a = py::init(py::make<Sub<Int, str>>(), 1, "x");  SNK_KEEP(a); SNK_CHECK(59);
+    py::stack<Lst<Int>> lst_obj;
+    py::stack<Fn<str>> fn_obj;
+    py::stack<G<Int>> g_obj;
+    Base<Int>* a = py::init(py::make<Sub<Int, str>>(), 1, "x");  SNK_CHECK(59);
+            SNK_ROOTS((py::stack<Lst<Int>>) lst_obj, (py::stack<Fn<str>>) fn_obj,
+                    (py::stack<G<Int>>) g_obj, a, (Base<Int>*) b, (Base<Int>*) f, (str) kind_1,
+                    (str) kind_2, (str) kind_3, (list<bool>) comp, (py::shadow::ErasedWide) held,
+                    (Base<Int>*) x);
     py::print(py::is_of_generic(a, py::type_id("__main__", "Sub")),
             py::is_of_generic(a, py::type_id("__main__", "Fixed")), a != none);  SNK_GC();
     Base<Int>* b = py::init(py::make<Fixed<str>>(), "x");  SNK_KEEP(b); SNK_CHECK(61);
     py::print(py::is_of_generic(b, py::type_id("__main__", "Sub")),
-            py::is_of_generic(b, py::type_id("__main__", "Fixed")));  SNK_GC();
+            py::is_of_generic(b, py::type_id("__main__", "Fixed")));  SNK_GC(); SNK_KEEP(lst_obj);
     Base<list<Int>>* c = py::init_rooted(lst_obj.make(), 3);  SNK_CHECK_GC(63);
-    py::print(py::is_of_generic(c, py::type_id("__main__", "Lst")));  SNK_GC();
+    py::print(py::is_of_generic(c, py::type_id("__main__", "Lst")));  SNK_GC(); SNK_KEEP(fn_obj);
     Base<fn<Int(str)>>* d = py::init(fn_obj.make(), isinstance_generic_below::num, "a");
             SNK_CHECK_GC(65);
-    py::print(py::is_of_generic(d, py::type_id("__main__", "Fn")));  SNK_GC();
+    py::print(py::is_of_generic(d, py::type_id("__main__", "Fn")));  SNK_GC(); SNK_KEEP(g_obj);
     Plain* e = py::init(g_obj.make(), 3);  SNK_GC();
     py::print(py::is_of_generic(e, py::type_id("__main__", "G")));  SNK_GC();
     if (py::is_of_generic(a, py::type_id("__main__", "Sub"))) {

@@ -2,4 +2,4 @@ snakehead-interface 1
 module _dyn_builtins (../../stdlib/_dyn_builtins.py)
 imports 
 def hash_(obj: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes obj
-cpp-interface 7b8a67b65fc5ba87694e059bfe4cbbdb
+cpp-interface 8ec454af37965ff2a5a45e989ed1093c

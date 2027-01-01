@@ -99,7 +99,7 @@ void f(Int a, Int b, std::pair<Int, str> t, P* p, list<Int> xs, std::variant<Int
         static_cast<void>(*std::get_if<0>(&q) + 1);
     }
             SNK_DROP(q);
-    xs.contains(a);  SNK_GC();
+    xs.contains(a);
     // L50: None
     py::parse_int("3");  SNK_CHECK_GC(51);
     // L52: float(a)

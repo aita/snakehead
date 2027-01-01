@@ -2249,7 +2249,7 @@ template <class T> bool _combinations_with_replacement<T>::snk_h_step(tuple_of<T
             // L775: for j in range(found, r):
             //           indices[j] = v
             //           result[j] = pool[v]
-            j_from_1 = found;
+            j_from_1 = Int(found.value());
             j_to_1 = r;
             j_a_1 = 0;
             j_b_1 = 0;

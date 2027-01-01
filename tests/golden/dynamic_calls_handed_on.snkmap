@@ -1,10 +1,10 @@
 snakehead-sourcemap 1
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+31 73 def max_(*args, **kwds):
+40 74 return max(*args, **kwds)
+46 156 def sorted_(iterable, /, *, key=None, reverse=False):
+51 157 return sorted(iterable, key=key, reverse=reverse)
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-27 73 def max_(*args, **kwds):
-36 74 return max(*args, **kwds)
-42 156 def sorted_(iterable, /, *, key=None, reverse=False):
-47 157 return sorted(iterable, key=key, reverse=reverse)
 file dynamic_calls_handed_on.cppm dynamic_calls_handed_on.py
 30 31 class C:
 60 7 def w(*a, **k):

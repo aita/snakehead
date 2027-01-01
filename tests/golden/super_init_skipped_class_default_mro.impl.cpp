@@ -432,22 +432,23 @@ void show(str name, B* o)
 void main()
 {
     SNK_DEF("main", 194, void);
-    SNK_ROOTS((py::stack<SkipOverride>) skipoverride_obj, (py::stack<SkipAdd>) skipadd_obj,
-            (py::stack<SkipOverSlots>) skipoverslots_obj,
-            (py::stack<SkipOverSlotsAgain>) skipoverslotsagain_obj, (Int) value_1, (B*) sb,
-            (str) value_2, (Slots*) s, (Int) value_3, (SkipOverride*) r, (str) tmp_3, (str) tmp_4);
 
-    py::stack<SkipOverride> skipoverride_obj;  SNK_KEEP(skipoverride_obj);
-    py::stack<SkipAdd> skipadd_obj;  SNK_KEEP(skipadd_obj);
-    py::stack<SkipOverSlots> skipoverslots_obj;  SNK_KEEP(skipoverslots_obj);
-    py::stack<SkipOverSlotsAgain> skipoverslotsagain_obj;  SNK_KEEP(skipoverslotsagain_obj);
+    py::stack<SkipOverride> skipoverride_obj;
+    py::stack<SkipAdd> skipadd_obj;
+    py::stack<SkipOverSlots> skipoverslots_obj;
+    py::stack<SkipOverSlotsAgain> skipoverslotsagain_obj;
+            SNK_ROOTS((py::stack<SkipOverride>) skipoverride_obj, (py::stack<SkipAdd>) skipadd_obj,
+                    (py::stack<SkipOverSlots>) skipoverslots_obj,
+                    (py::stack<SkipOverSlotsAgain>) skipoverslotsagain_obj, (Int) value_1, (B*) sb,
+                    (str) value_2, (Slots*) s, (Int) value_3, (SkipOverride*) r, (str) tmp_3,
+                    (str) tmp_4);
     super_init_skipped_class_default_mro::show("override", py::init(py::make<SkipOverride>()));
-            SNK_CHECK(195);
+            SNK_CHECK(195); SNK_KEEP(skipoverride_obj);
     OverrideT* t = py::init(skipoverride_obj.make());  SNK_GC();
     // L197: print("override as T", t.y)
     SNK_REQUIRE(py::field_readable_ok(t, &B::fields_set_, 1, 1, "y"), 197);
     py::print("override as T", py::get_field_d(t, &B::y, &B::fields_set_, 1, 1, "y"));
-            SNK_CHECK_GC(197);
+            SNK_CHECK_GC(197); SNK_KEEP(skipadd_obj);
     NoDefault* a = py::init(skipadd_obj.make());  SNK_GC();
     // L199: print("add", hasattr(a, "x"), a.x if hasattr(a, "x") else -1)
     bool snk_u = py::field_is_readable(a, &NoDefault::fields_set_, 0, 1);
@@ -494,7 +495,7 @@ void main()
     bool snk_u_2 = py::field_is_readable(s, &Slots::fields_set_, 1, 1);
     bool tmp_2 = py::reflect::hasattr(s, list<str>{"y"}.unchecked(0));
             SNK_DROP(s); SNK_CHECK_GC(210);
-    py::print("slots", snk_u_2, tmp_2);  SNK_GC();
+    py::print("slots", snk_u_2, tmp_2);  SNK_GC(); SNK_KEEP(skipoverslots_obj);
     Slots* o = py::init(skipoverslots_obj.make());  SNK_GC();
     // L212: print("over slots", hasattr(o, "y"), hasattr(o, "z"), o.z if hasattr(o, "z") else -1)
     bool snk_u_3 = py::field_is_readable(o, &Slots::fields_set_, 1, 1);
@@ -519,7 +520,8 @@ void main()
     } else {
         value_3 = Int(-1);  SNK_KEEP(value_3);
     }
-    py::print("over slots", snk_u_3, and_1, value_3);  SNK_CHECK_GC(212);
+    py::print("over slots", snk_u_3, and_1, value_3);
+            SNK_CHECK_GC(212); SNK_KEEP(skipoverslotsagain_obj);
     Slots* g = py::init(skipoverslotsagain_obj.make());  SNK_GC();
     // L214: print("over slots again", hasattr(g, "y"), g.y if hasattr(g, "y") else "-")
     bool snk_u_4 = py::field_is_readable(g, &Slots::fields_set_, 1, 1);

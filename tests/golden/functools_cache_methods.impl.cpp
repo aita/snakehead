@@ -428,9 +428,9 @@ void main()
             SNK_ROOTS(g, (Int) cached_GridZd_ways_1, (str) cached_GridZd_name_1,
                     (str) cached_GridZd_name_2, (str) cached_GridZd_name_3,
                     (str) cached_GridZd_name_4, (str) cached_GridZd_name_5,
-                    (str) cached_GridZd_name_6, (py::shadow::ErasedWide) held,
-                    (Int) cached_NodeZd_total_1, (Int) cached_NodeZd_total_2,
-                    (Int) cached_NodeZd_total_3, (Int) go_1, (Int) go_2);
+                    (str) cached_GridZd_name_6, (Node*) a, (Node*) b, (Int) cached_NodeZd_total_1,
+                    (Int) cached_NodeZd_total_2, (Int) cached_NodeZd_total_3, (Int) go_1,
+                    (Int) go_2);
     // L59: print(g.ways(0, 0), Grid.ways.cache_info())
     Int cached_GridZd_ways_1 = functools_cache_methods::snk_h_cached_GridZd_ways(4, g, 0, 0);
             SNK_KEEP(cached_GridZd_ways_1); SNK_CHECK(59);
@@ -467,16 +467,15 @@ void main()
     functools_cache_methods::snk_h_cached_GridZd_show(2, g);  SNK_CHECK(66);
     functools_cache_methods::snk_h_cached_GridZd_show(2, g);  SNK_DROP(g); SNK_CHECK(67);
     functools_cache_methods::snk_h_cached_GridZd_show(2, Grid{1, 2});  SNK_CHECK(68);
-    auto held = std::pair<Node*, Node*>{py::init(py::make<Node>(), 1),
-            py::init(py::make<Node>(), 1)};  SNK_KEEP(held);
-    auto& [a, b] = held;
+    Node* a = py::init(py::make<Node>(), 1);  SNK_KEEP(a);
+    Node* b = py::init(py::make<Node>(), 1);  SNK_KEEP(b);
     // L70: print(a.total(1), b.total(1), a.runs, b.runs, a.total(2), a.total(n=2), a.runs)
     Int cached_NodeZd_total_1 = functools_cache_methods::snk_h_cached_NodeZd_total(3, a, 1);
             SNK_KEEP(cached_NodeZd_total_1); SNK_CHECK(70);
     Int cached_NodeZd_total_2 = functools_cache_methods::snk_h_cached_NodeZd_total(3, b, 1);
             SNK_KEEP(cached_NodeZd_total_2); SNK_CHECK(70);
     std::int64_t snk_u = a->runs;
-    std::int64_t snk_u_1 = b->runs;
+    std::int64_t snk_u_1 = b->runs;  SNK_DROP(b);
     Int cached_NodeZd_total_3 = functools_cache_methods::snk_h_cached_NodeZd_total(3, a, 2);
             SNK_KEEP(cached_NodeZd_total_3); SNK_CHECK(70);
     Int cached_NodeZd_total_4 = functools_cache_methods::snk_h_cached_NodeZd_total(10, a, 2);
@@ -490,7 +489,7 @@ void main()
     // L72: print(apply(a.total, 1), a.runs)
     Int apply_1 = functools_cache_methods::apply(py::bind_method(a, &Node::total), 1);
             SNK_CHECK(72); SNK_GC_WITH(apply_1);
-    py::print(apply_1, a->runs);  SNK_CHECK_GC(72);
+    py::print(apply_1, a->runs);  SNK_DROP(a); SNK_CHECK_GC(72);
 }
 
 // functools_cache_methods.py's top, which the initialisation runs.

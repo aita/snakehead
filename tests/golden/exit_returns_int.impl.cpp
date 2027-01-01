@@ -112,10 +112,10 @@ Int tries(Tries* t)
 // L49: def text(s: str) -> str:
 str text(str s)
 {
-    SNK_DEF("text", 49, str);  SNK_ROOTS(s, (py::stack<Text>) text_obj);
+    SNK_DEF("text", 49, str);
 
-    py::stack<Text> text_obj;  SNK_KEEP(text_obj);
-    {
+    py::stack<Text> text_obj;
+    {  SNK_ROOTS(s, text_obj);
         auto&& held = py::init(text_obj.make(), s);  SNK_GC();
         SNK_WITH(held, 50, void) {
             // L51: raise KeyError(s)

@@ -108,7 +108,7 @@ Int lambda_closure_5::operator()(Int x)
 // L15: def main() -> None:
 void main()
 {
-    SNK_LARGE_FRAME(267776, void);
+    SNK_LARGE_FRAME_DEV(267776, void);
     SNK_DEF("main", 15, void);
 
     Iterator<Int>* c = py::make<::snk::itertools::count>(10, 5);

@@ -8,7 +8,6 @@
 // A for whose body gives another value to the place it walks: the loop goes on over the first.
 module;
 
-#include <utility>
 #include "snakehead/check.hpp"
 
 export module for_place_bound_again;

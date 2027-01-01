@@ -14,7 +14,6 @@ module;
 
 #include <cstdint>
 #include <string_view>
-#include <tuple>
 #include "snakehead/check.hpp"
 
 module runtime_hunt;
@@ -118,8 +117,9 @@ void float_pow()
 {
     SNK_DEF("float_pow", 11, void);
 
-    auto held = std::tuple<double, double, double>{10.0, 2.0, 0.5};
-    auto& [b, two, half] = held;  SNK_ROOTS((py::shadow::ErasedWide) held); SNK_KEEP(held);
+    double b = 10.0;
+    double two = 2.0;
+    double half = 0.5;
     SNK_TRY {
         // L16: print(b**10000.0)
         double fpow_1{};

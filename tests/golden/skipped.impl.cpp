@@ -60,19 +60,19 @@ SNK_SMALL void Own::init_()
 void main()
 {
     SNK_DEF("main", 24, void);
-    SNK_ROOTS((py::stack<Maybe>) maybe_obj, (py::stack<::snk::parts::Part>) part_obj,
-            (py::stack<Maybe>) maybe_obj_1, (py::stack<Own>) own_obj, (str) show_1);
 
-    py::stack<Maybe> maybe_obj;  SNK_KEEP(maybe_obj);
-    py::stack<::snk::parts::Part> part_obj;  SNK_KEEP(part_obj);
-    py::stack<Maybe> maybe_obj_1;  SNK_KEEP(maybe_obj_1);
-    py::stack<Own> own_obj;  SNK_KEEP(own_obj);
+    py::stack<Maybe> maybe_obj;
+    py::stack<::snk::parts::Part> part_obj;
+    py::stack<Maybe> maybe_obj_1;
+    py::stack<Own> own_obj;
+            SNK_ROOTS(maybe_obj, (py::stack<::snk::parts::Part>) part_obj,
+                    (py::stack<Maybe>) maybe_obj_1, (py::stack<Own>) own_obj, (str) show_1);
     // L25: print(show(Maybe(2, True)), show(Part(1)))
     Maybe* maybe_1 = py::init_rooted(maybe_obj.make(), 2, true);  SNK_CHECK_GC(25);
-    str show_1 = ::snk::parts::show(maybe_1);  SNK_KEEP(show_1); SNK_CHECK(25);
+    str show_1 = ::snk::parts::show(maybe_1);  SNK_KEEP(show_1); SNK_CHECK(25); SNK_KEEP(part_obj);
     ::snk::parts::Part* part_1 = py::init_rooted(part_obj.make(), 1);  SNK_CHECK_GC(25);
     str show_2 = ::snk::parts::show(part_1);  SNK_CHECK(25);
-    py::print(show_1, show_2);  SNK_DROP(show_1); SNK_CHECK_GC(25);
+    py::print(show_1, show_2);  SNK_DROP(show_1); SNK_CHECK_GC(25); SNK_KEEP(maybe_obj_1);
     Maybe* m = py::init_rooted(maybe_obj_1.make(), 5, false);  SNK_CHECK_GC(26);
     py::print(m->ready);  SNK_GC();
     py::set_field(m, &::snk::parts::Part::label, &::snk::parts::Part::fields_set_, 1) =
@@ -80,7 +80,7 @@ void main()
     py::set_field(m, &::snk::parts::Part::n, &::snk::parts::Part::fields_set_, 0) = 6;
     // L30: print(show(m))
     str show_3 = ::snk::parts::show(m);  SNK_CHECK(30);
-    py::print(show_3);  SNK_CHECK_GC(30);
+    py::print(show_3);  SNK_CHECK_GC(30); SNK_KEEP(own_obj);
     Own* o = py::init(own_obj.make());  SNK_GC();
     // L32: print(o.n)
     SNK_REQUIRE(py::field_set_ok(o, &::snk::parts::Part::fields_set_, 0, "n"), 32);

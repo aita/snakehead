@@ -280,8 +280,8 @@ Any counter()
 {
     SNK_DEF("counter", 12, Any);
 
-    py::Cell<Any>* inc = py::make<py::Cell<Any>>();
     static constinit const py::dyn::Site site_n_1{"n"};
+    py::Cell<Any>* inc = py::make<py::Cell<Any>>();
     inc->value = py::stored<Any>(inc, py::dyn::unbound());
     py::fn<Any()> _decorated_inc = _decorated_inc_closure_1{inc};  SNK_ROOTS(inc, _decorated_inc);
     // L13: def inc():
@@ -564,6 +564,14 @@ void snk_h_top()
     static constinit const py::dyn::Site site_wrapped_1{"__wrapped__"};
     static constinit const py::dyn::Site site_doc_3{"__doc__"};
     static constinit const py::dyn::Site site_doc_4{"__doc__"};
+    py::stack<K> k_obj;
+    static constinit const py::dyn::Site site_nope_1{"nope"};
+    static constinit const py::dyn::Site site_upper_1{"upper"};
+    static constinit const py::dyn::Site site_k_1{"k"};
+    static constinit const py::dyn::Site site_z_1{"z"};
+    static constinit const py::dyn::Site site_z_2{"z"};
+    static constinit const py::dyn::Site site_seen_1{"seen"};
+    static constinit const py::dyn::Site site_seen_2{"seen"};
             SNK_ROOTS_GROUPS(((py::stack<K>) k_obj, (Any) documented_1, (Any) tmp_1, (Any) tmp_2,
                     (Any) held10, (Any) held10_2, (Any) held10_3, (Any) held10_4, (Any) held10_5,
                     (Any) _dyn_attr_ftagof_1, (Any) held11, (Any) held11_2, (list<Any>) comp,
@@ -581,14 +589,6 @@ void snk_h_top()
                     (Any) held47_2, (Any) held55, (Any) outer_1, (Any) held55_2),
                     ((Any) held55_3, (Any) held56, (Any) held56_2, (Any) outer_3,
                     (py::shadow::ErasedWide) held_2, (Any) _dyn_q_57_0_item_1, (Any) q_1));
-    py::stack<K> k_obj;  SNK_KEEP(k_obj);
-    static constinit const py::dyn::Site site_nope_1{"nope"};
-    static constinit const py::dyn::Site site_upper_1{"upper"};
-    static constinit const py::dyn::Site site_k_1{"k"};
-    static constinit const py::dyn::Site site_z_1{"z"};
-    static constinit const py::dyn::Site site_z_2{"z"};
-    static constinit const py::dyn::Site site_seen_1{"seen"};
-    static constinit const py::dyn::Site site_seen_2{"seen"};
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(4);
     dynamic_function_own_attributes::snk_u_Zudyn_attr_fZdcalls =
             py::stored_global<Any>(py::dyn::unbound());
@@ -825,7 +825,7 @@ void snk_h_top()
             SNK_KEEP(held39); SNK_CHECK_GC(39);
     Any held39_2 = dynamic_function_own_attributes::snk_u_Zudyn_attr_factZdmemoZdof(Any(),
             py::box(false), py::box(false));  SNK_KEEP(held39_2); SNK_CHECK_GC(39);
-    py::print_in_turn(held39, held39_2);  SNK_CHECK_GC(39);
+    py::print_in_turn(held39, held39_2);  SNK_CHECK_GC(39); SNK_KEEP(k_obj);
     // L42: print(K().m())
     Any m_1 = k_obj.make()->m();  SNK_KEEP(m_1); SNK_CHECK_GC(42);
     py::print(m_1);  SNK_CHECK_GC(42);

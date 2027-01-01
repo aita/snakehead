@@ -16,7 +16,7 @@ file report.cppm report.py
 file report.impl.cpp report.py
 0 13 main()
 27 6 def main() -> None:
-34 7 t = totals.Tally("report")
-36 8 print(t.add_all([1, 2, 3]), t.add_all([10]), t.added, total())
-42 9 print(label(t.name), share(4))
-f 28 46 6 main
+33 7 t = totals.Tally("report")
+35 8 print(t.add_all([1, 2, 3]), t.add_all([10]), t.added, total())
+41 9 print(label(t.name), share(4))
+f 28 45 6 main

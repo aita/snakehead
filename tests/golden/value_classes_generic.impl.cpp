@@ -260,19 +260,18 @@ void lambda_closure_1::operator()(Counted* k, const Point& v)
 void chains()
 {
     SNK_DEF("chains", 101, void);
-    SNK_ROOTS((py::stack<snk_u_ChainZd9006<Point>>) chain9006_obj,
-            (py::stack<Chain<Counted*, Point>>) chain_obj,
-            (py::stack<snk_u_ChainZd9001<snk_u_ChainZd9006<Int>*>>) chain9001_obj,
-            (py::stack<snk_u_ChainZd9001<Int>>) chain9001_obj_1, (Point) p,
-            (snk_u_ChainZd9006<Int>*) inner, (Point) first_1, (snk_u_ChainZd9006<Int>*) was,
-            (Point) first_2, (Optional<Point>) old);
 
-    py::stack<snk_u_ChainZd9006<Point>> chain9006_obj;  SNK_KEEP(chain9006_obj);
-    py::stack<Chain<Counted*, Point>> chain_obj;  SNK_KEEP(chain_obj);
-    py::stack<snk_u_ChainZd9001<snk_u_ChainZd9006<Int>*>> chain9001_obj;  SNK_KEEP(chain9001_obj);
-    py::stack<snk_u_ChainZd9001<Int>> chain9001_obj_1;  SNK_KEEP(chain9001_obj_1);
-    snk_u_ChainZd9006<Point>* c = py::init(chain9006_obj.make());  SNK_GC();
-    Chain<Counted*, Point>* d = py::init(chain_obj.make());  SNK_GC();
+    py::stack<snk_u_ChainZd9006<Point>> chain9006_obj;
+    py::stack<Chain<Counted*, Point>> chain_obj;
+    py::stack<snk_u_ChainZd9001<snk_u_ChainZd9006<Int>*>> chain9001_obj;
+    py::stack<snk_u_ChainZd9001<Int>> chain9001_obj_1;
+            SNK_ROOTS(chain9006_obj, (py::stack<Chain<Counted*, Point>>) chain_obj,
+                    (py::stack<snk_u_ChainZd9001<snk_u_ChainZd9006<Int>*>>) chain9001_obj,
+                    (py::stack<snk_u_ChainZd9001<Int>>) chain9001_obj_1, (Point) p,
+                    (snk_u_ChainZd9006<Int>*) inner, (Point) first_1, (snk_u_ChainZd9006<Int>*) was,
+                    (Point) first_2, (Optional<Point>) old);
+    snk_u_ChainZd9006<Point>* c = py::init(chain9006_obj.make());  SNK_GC(); SNK_KEEP(chain_obj);
+    Chain<Counted*, Point>* d = py::init(chain_obj.make());  SNK_GC(); SNK_KEEP(chain9001_obj);
     snk_u_ChainZd9001<snk_u_ChainZd9006<Int>*>* e = py::init(chain9001_obj.make());  SNK_GC();
     Point p{0.0, 1.0};  SNK_KEEP(p);
     for (std::int64_t i = 0; i < 5; ) {  SNK_GC_POLL(106);
@@ -322,6 +321,7 @@ void chains()
     std::int64_t snk_u_3 = least_1->hits;
     py::print(snk_u_2, snk_u_3);  SNK_CHECK_GC(124);
     SNK_TRY {
+                SNK_KEEP(chain9001_obj_1);
         snk_u_ChainZd9001<Int>* nothing = py::init(chain9001_obj_1.make());  SNK_GC();
         nothing->first();  SNK_CHECK(127);
     } SNK_EXCEPT(LookupError, x) {
@@ -335,15 +335,15 @@ void chains()
 void boxes()
 {
     SNK_DEF("boxes", 159, void);
-    SNK_ROOTS((py::stack<Box<Cell>>) box_obj, (py::stack<Pair<Cell>>) pair_obj, (Int) snk_u);
 
-    py::stack<Box<Cell>> box_obj;  SNK_KEEP(box_obj);
-    py::stack<Pair<Cell>> pair_obj;  SNK_KEEP(pair_obj);
+    py::stack<Box<Cell>> box_obj;
+    py::stack<Pair<Cell>> pair_obj;
+            SNK_ROOTS(box_obj, (py::stack<Pair<Cell>>) pair_obj, (Int) snk_u);
     Box<Cell>* b = py::init_rooted(box_obj.make(), Cell{1, 0.5});  SNK_CHECK_GC(160);
     // L161: print(b.swap(Cell(2)).n, b.item.w, len(b.all))
     Cell swap_1 = b->swap(Cell{2, 0.5});
     Int snk_u = swap_1.n;  SNK_KEEP(snk_u);
-    py::print(snk_u, b->item.w, py::len(b->all));  SNK_CHECK_GC(161);
+    py::print(snk_u, b->item.w, py::len(b->all));  SNK_CHECK_GC(161); SNK_KEEP(pair_obj);
     Pair<Cell>* q = py::init_rooted(pair_obj.make(), Cell{3, 0.5}, Cell{4, 1.5});
             SNK_CHECK_GC(162);
     py::print(q->a->item.n, q->b->item.w);  SNK_CHECK_GC(163);
@@ -378,12 +378,10 @@ void objects()
 void bases()
 {
     SNK_DEF("bases", 283, void);
-    SNK_ROOTS((py::stack<Test>) test_obj, (py::stack<Part>) part_obj,
-            (py::stack<snk_u_HolderZd9009>) holder9009_obj);
 
-    py::stack<Test> test_obj;  SNK_KEEP(test_obj);
-    py::stack<Part> part_obj;  SNK_KEEP(part_obj);
-    py::stack<snk_u_HolderZd9009> holder9009_obj;  SNK_KEEP(holder9009_obj);
+    py::stack<Test> test_obj;
+    py::stack<Part> part_obj;
+    py::stack<snk_u_HolderZd9009> holder9009_obj;
     list<Shape*> shapes{py::init(py::make<Square>(), 2.0), py::init(py::make<Round>(), 1.0)};
     // L285: print(sum((s.area() for s in shapes), 0.0))
     double sum_of_comp = 0.0;
@@ -401,11 +399,13 @@ void bases()
     if (low_of_comp != 0.0 && low_of_comp - low_of_comp == 0.0) {
         sum_of_comp += low_of_comp;
     }
-    py::print(sum_of_comp);  SNK_GC();
+            SNK_ROOTS((py::stack<Test>) test_obj, (py::stack<Part>) part_obj,
+                    (py::stack<snk_u_HolderZd9009>) holder9009_obj);
+    py::print(sum_of_comp);  SNK_GC(); SNK_KEEP(test_obj);
     Test* t = py::init(test_obj.make(), 1);  SNK_GC();
-    py::print(true, t->kind());  SNK_CHECK_GC(287);
+    py::print(true, t->kind());  SNK_CHECK_GC(287); SNK_KEEP(part_obj);
     Part* q = py::init(part_obj.make(), 5);  SNK_GC();
-    py::print(q->one(), q->two());  SNK_CHECK_GC(289);
+    py::print(q->one(), q->two());  SNK_CHECK_GC(289); SNK_KEEP(holder9009_obj);
     // L290: print(Holder(Tag(3)))
     str _str_1 = py::init(holder9009_obj.make(), Tag{3})->str_();
             SNK_CHECK(290); SNK_GC_WITH(_str_1);

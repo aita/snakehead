@@ -101,17 +101,18 @@ bool P::eq_(const P* other) const
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<snk_h_type_V>) v_obj, (list<Int>) unique_1, (list<str>) unique_2,
-            (list<Int>) comp, (snk_h_type_V*) v_1, (snk_h_type_V*) v_2, (snk_h_type_V*) v_3,
-            (list<std::pair<Int, str>>) unique_4, (list<P*>) unique_5, (dict<str, Int>) ranks_1,
-            (dict<Int, Int>) comp_2, (snk_h_type_V*) v_4, (snk_h_type_V*) v_5,
-            (dict<snk_h_type_V*, Int>) ranks_2, (Int) top_1, (snk_h_type_V*) v_6,
-            (snk_h_type_V*) v_7, (snk_h_type_V*) top_2, (list<Int>) buckets_1, (snk_h_type_V*) v_8,
-            (snk_h_type_V*) v_9, (snk_h_type_V*) v_10, (list<Int>) buckets_2, (list<Int>) buckets_3,
-            (list<Int>) buckets_4, (snk_h_type_V*) v_11, (snk_h_type_V*) v_14, (snk_h_type_V*) v_15,
-            (snk_h_type_V*) v_16);
 
-    py::stack<snk_h_type_V> v_obj;  SNK_KEEP(v_obj);
+    py::stack<snk_h_type_V> v_obj;
+            SNK_ROOTS((py::stack<snk_h_type_V>) v_obj, (list<Int>) unique_1, (list<str>) unique_2,
+                    (list<Int>) comp, (snk_h_type_V*) v_1, (snk_h_type_V*) v_2, (snk_h_type_V*) v_3,
+                    (list<std::pair<Int, str>>) unique_4, (list<P*>) unique_5,
+                    (dict<str, Int>) ranks_1, (dict<Int, Int>) comp_2, (snk_h_type_V*) v_4,
+                    (snk_h_type_V*) v_5, (dict<snk_h_type_V*, Int>) ranks_2, (Int) top_1,
+                    (snk_h_type_V*) v_6, (snk_h_type_V*) v_7, (snk_h_type_V*) top_2,
+                    (list<Int>) buckets_1, (snk_h_type_V*) v_8, (snk_h_type_V*) v_9,
+                    (snk_h_type_V*) v_10, (list<Int>) buckets_2, (list<Int>) buckets_3,
+                    (list<Int>) buckets_4, (snk_h_type_V*) v_11, (snk_h_type_V*) v_14,
+                    (snk_h_type_V*) v_15, (snk_h_type_V*) v_16);
     // L101: print(
     //           unique([1, 2, 1]),
     //           unique(["a", "b", "a"]),
@@ -224,7 +225,7 @@ void snk_h_top()
             SNK_KEEP(v_11); SNK_CHECK(123);
     snk_h_type_V* v_12 = py::init_rooted(py::make<snk_h_type_V>(), 0);  SNK_CHECK(123);
     bool same_hash_4 = hashable_bound::same_hash<snk_h_type_V*>(v_11, v_12);
-            SNK_DROP(v_11); SNK_CHECK(123);
+            SNK_DROP(v_11); SNK_CHECK(123); SNK_KEEP(v_obj);
     snk_h_type_V* v_13 = py::init_rooted(v_obj.make(), 0);  SNK_CHECK_GC(124);
     py::print(
             py::line_arg(same_hash_1),

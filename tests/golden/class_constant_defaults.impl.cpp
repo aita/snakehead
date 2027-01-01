@@ -58,9 +58,9 @@ SNK_SMALL double Walk::scale(double n, double by, Int more)
 // class_constant_defaults.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::stack<Below>) below_obj);
+    SNK_DEF("<module>", 1, void);
 
-    py::stack<Below> below_obj;  SNK_KEEP(below_obj);
+    py::stack<Below> below_obj;
 
     class_constant_defaults::w = py::stored_global<Walk*>(py::make<Walk>());
     // L25: print(w.pick(["a", "b", "c"]), w.pick(["a", "b", "c"], Walk.LAST), w.last(["a", "b",
@@ -70,7 +70,8 @@ void snk_h_top()
             SNK_CHECK(25);
     str last_1 = class_constant_defaults::w->last(list<str>{"a", "b", "c"}, -1);  SNK_CHECK(25);
     double scale_1 = class_constant_defaults::w->scale(3.0, 0.5, 3);  SNK_CHECK(25);
-    py::print(pick_1, pick_2, last_1, scale_1);  SNK_CHECK_GC(25);
+            SNK_ROOTS((py::stack<Below>) below_obj);
+    py::print(pick_1, pick_2, last_1, scale_1);  SNK_CHECK_GC(25); SNK_KEEP(below_obj);
     // L26: print(Below().pick(["a", "b"]), Below.FIRST)
     str pick_3 = below_obj.make()->pick(list<str>{"a", "b"}, 0);
             SNK_CHECK(26); SNK_GC_WITH(pick_3);

@@ -883,97 +883,97 @@ l 1687 1689
 l 1690 1693
 f 1581 1694 747 enum
 1697 810 def held(p: Plain, q: Plain, c: Color, seen: list[str]) -> None:
-1716 811 try:
-1718 812 Holder(p) == Holder(q)
-1721 813 seen.append("after Holder(p) == Holder(q)")
-l 1717 1722
-1724 815 print(e)
-l 1723 1726
-1727 816 try:
-1729 817 Holder(p) != Holder(q)
-1732 818 seen.append("after Holder(p) != Holder(q)")
-l 1728 1733
-1735 820 print(e)
-l 1734 1737
-1738 821 try:
-1740 822 Below(p) == Below(q)
-1743 823 seen.append("after Below(p) == Below(q)")
-l 1739 1744
-1746 825 print(e)
-l 1745 1748
-1749 826 try:
-1750 827 Holder(q) in [Holder(p)]
-1752 828 seen.append("after Holder(q) in [Holder(p)]")
-l 1750 1753
-1755 830 print(e)
+1717 811 try:
+1720 812 Holder(p) == Holder(q)
+1723 813 seen.append("after Holder(p) == Holder(q)")
+l 1718 1724
+1726 815 print(e)
+l 1725 1728
+1729 816 try:
+1732 817 Holder(p) != Holder(q)
+1735 818 seen.append("after Holder(p) != Holder(q)")
+l 1730 1736
+1738 820 print(e)
+l 1737 1740
+1741 821 try:
+1744 822 Below(p) == Below(q)
+1747 823 seen.append("after Below(p) == Below(q)")
+l 1742 1748
+1750 825 print(e)
+l 1749 1752
+1753 826 try:
+1754 827 Holder(q) in [Holder(p)]
+1756 828 seen.append("after Holder(q) in [Holder(p)]")
 l 1754 1757
-1758 831 try:
-1759 832 str(Holder(p))
-1760 833 seen.append("after str(Holder(p))")
-l 1759 1761
-1763 835 print(e)
-l 1762 1765
-1766 836 try:
-1767 837 str(Below(p))
-1768 838 seen.append("after str(Below(p))")
-l 1767 1769
-1771 840 print(e)
-l 1770 1773
-1774 841 try:
-1775 842 str(Holder(q, c))
-1776 843 seen.append("after str(Holder(q, c))")
-l 1775 1777
-1779 845 print(e)
-l 1778 1781
-1782 846 try:
-1784 847 f"{Below(q, c)}"
-1787 848 seen.append("after f'{Below(q, c)}'")
-l 1783 1788
-1790 850 print(e)
-l 1789 1792
-1793 851 try:
-1794 852 str([Holder(q, c)])
-1795 853 seen.append("after str([Holder(q, c)])")
-l 1794 1796
-1798 855 print(e)
+1759 830 print(e)
+l 1758 1761
+1762 831 try:
+1764 832 str(Holder(p))
+1765 833 seen.append("after str(Holder(p))")
+l 1763 1766
+1768 835 print(e)
+l 1767 1770
+1771 836 try:
+1773 837 str(Below(p))
+1774 838 seen.append("after str(Below(p))")
+l 1772 1775
+1777 840 print(e)
+l 1776 1779
+1780 841 try:
+1782 842 str(Holder(q, c))
+1783 843 seen.append("after str(Holder(q, c))")
+l 1781 1784
+1786 845 print(e)
+l 1785 1788
+1789 846 try:
+1792 847 f"{Below(q, c)}"
+1795 848 seen.append("after f'{Below(q, c)}'")
+l 1790 1796
+1798 850 print(e)
 l 1797 1800
-f 1698 1801 810 held
-1804 858 def differs(v: Differs, seen: list[str]) -> None:
-1808 859 try:
-1810 860 v != v
-1811 861 seen.append("after !=")
-l 1809 1812
-1814 863 print(e)
-l 1813 1816
-1817 864 try:
-1818 865 with v as x:
-1821 866 seen.append(f"in the with of {x}")
-l 1818 1823
-1824 867 seen.append("after the with")
-l 1818 1825
-1827 869 print(e)
-l 1826 1829
-f 1805 1830 858 differs
-1833 872 def main() -> None:
-1838 873 seen: list[str] = []
-1839 874 plain(Plain(2), Plain(1), seen)
-1841 875 frozen(Frozen(2), Frozen(1), seen)
-1843 876 named(Named(2), Named(1), seen)
-1845 877 enum(Color.BLUE, Color.RED, seen)
-1846 878 held(Plain(2), Plain(1), Color.BLUE, seen)
-1848 879 for i in range(1, 4):
-1851 880 differs(Differs(i), seen)
-1855 881 print(seen)
-f 1834 1856 872 main
-1859 238 def __str__(self) -> str:
-1863 239 if self is Color.BLUE:
-1865 240 raise ValueError("Color.__str__")
-1867 241 return "red"
-f 1860 1868 238 Color_str_
-1871 243 def __repr__(self) -> str:
-1875 244 if self is Color.BLUE:
-1877 245 raise ValueError("Color.__repr__")
-1879 246 return "Red"
-f 1872 1880 243 Color_repr_
-1883 884 main()
-f 1884 1888 1 <module>
+1801 851 try:
+1802 852 str([Holder(q, c)])
+1803 853 seen.append("after str([Holder(q, c)])")
+l 1802 1804
+1806 855 print(e)
+l 1805 1808
+f 1698 1809 810 held
+1812 858 def differs(v: Differs, seen: list[str]) -> None:
+1816 859 try:
+1818 860 v != v
+1819 861 seen.append("after !=")
+l 1817 1820
+1822 863 print(e)
+l 1821 1824
+1825 864 try:
+1826 865 with v as x:
+1829 866 seen.append(f"in the with of {x}")
+l 1826 1831
+1832 867 seen.append("after the with")
+l 1826 1833
+1835 869 print(e)
+l 1834 1837
+f 1813 1838 858 differs
+1841 872 def main() -> None:
+1846 873 seen: list[str] = []
+1847 874 plain(Plain(2), Plain(1), seen)
+1849 875 frozen(Frozen(2), Frozen(1), seen)
+1851 876 named(Named(2), Named(1), seen)
+1853 877 enum(Color.BLUE, Color.RED, seen)
+1854 878 held(Plain(2), Plain(1), Color.BLUE, seen)
+1856 879 for i in range(1, 4):
+1859 880 differs(Differs(i), seen)
+1863 881 print(seen)
+f 1842 1864 872 main
+1867 238 def __str__(self) -> str:
+1871 239 if self is Color.BLUE:
+1873 240 raise ValueError("Color.__str__")
+1875 241 return "red"
+f 1868 1876 238 Color_str_
+1879 243 def __repr__(self) -> str:
+1883 244 if self is Color.BLUE:
+1885 245 raise ValueError("Color.__repr__")
+1887 246 return "Red"
+f 1880 1888 243 Color_repr_
+1891 884 main()
+f 1892 1896 1 <module>

@@ -35,9 +35,9 @@ f 94 99 45 label
 102 49 def label(self) -> str:
 104 50 return "tag"
 108 53 def main() -> None:
-114 54 shapes: list[Shape] = [Square(2.0), Circle(1.0)]
-116 55 for s in shapes:
-118 56 print(s.describe())
+113 54 shapes: list[Shape] = [Square(2.0), Circle(1.0)]
+115 55 for s in shapes:
+117 56 print(s.describe())
 121 57 print(Tag().label())
 122 58 print(isinstance(shapes[0], ABC))
 f 109 123 53 main

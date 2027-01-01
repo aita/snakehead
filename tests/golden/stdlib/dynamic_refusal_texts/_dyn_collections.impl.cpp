@@ -3423,7 +3423,8 @@ Any deque::snk_u_ZuZucopy_Zu()
 // Reverse *IN PLACE*.
 void deque::reverse()
 {
-    auto [unpacked1079, unpacked1079_2] = std::pair<Any, Any>{this->_snk_right, this->_snk_left};
+    Any unpacked1079 = this->_snk_right;
+    Any unpacked1079_2 = this->_snk_left;
     this->_snk_left = py::stored<Any>(this, unpacked1079);
     this->_snk_right = py::stored<Any>(this, unpacked1079_2);
 }

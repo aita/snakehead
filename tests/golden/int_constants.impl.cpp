@@ -306,12 +306,12 @@ Int lam(Int n)
 // L107: def cmps(n: int, xs: list[int], d: dict[int, int]) -> list[bool]:
 SNK_SMALL list<bool> cmps(Int n, list<Int> xs, dict<Int, Int> d)
 {
-    SNK_DEF("cmps", 107, list<bool>);  SNK_ROOTS(n, xs, d);
+    SNK_DEF("cmps", 107, list<bool>);
 
     // L108: return [n < TOP, TOP > n, n == LOW, LOW <= n <= TOP, TOP in xs, TOP in d, n in (1, 2),
     //         n != MID, xs[0] == TOP]
-    bool tmp_1 = xs.contains(py::int_constant<TOP>());  SNK_GC();
-    bool tmp_2 = d.contains(py::int_constant<TOP>());  SNK_DROP(d); SNK_GC();
+    bool tmp_1 = xs.contains(py::int_constant<TOP>());
+    bool tmp_2 = d.contains(py::int_constant<TOP>());
     Int item_1{};
     SNK_REQUIRE(xs.item(0, item_1), 108);
     return list<bool>{n < TOP, TOP > n, n == LOW, LOW <= n && n <= TOP, tmp_1, tmp_2,
@@ -358,35 +358,35 @@ SNK_SMALL bool held(C* c, list<Int> xs)
 void main()
 {
     SNK_DEF("main", 127, void);
-    SNK_ROOTS((py::stack<P>) p_obj, (py::stack<P>) p_obj_1, (py::stack<C>) c_obj,
-            (py::stack<C>) c_obj_1, (py::stack<C>) c_obj_2, (py::stack<C>) c_obj_3, (N) print_arg2,
-            (Int) print_arg3, (Int) print_arg4, (Int) print_arg5, (Int) print_arg6,
-            (Int) print_arg7, (Optional<Int>) print_arg8, (Optional<Int>) print_arg9,
-            (Int) print_arg10, (Int) print_arg11, (Int) snk_u, (Int) snk_u_1, (Int) local_1,
-            (Int) local_2, (list<Int>) fns_1, (Int) lam_1, (list<Int>) comp, (Int) elt,
-            (int_constants::gen*) gen_1, (list<bool>) cmps_1, (Int) getters_1, (Int) getters_2,
-            (Any) obj_1, (py::shadow::ErasedWide) held);
 
-    py::stack<P> p_obj;  SNK_KEEP(p_obj);
-    py::stack<P> p_obj_1;  SNK_KEEP(p_obj_1);
-    py::stack<C> c_obj;  SNK_KEEP(c_obj);
-    py::stack<C> c_obj_1;  SNK_KEEP(c_obj_1);
-    py::stack<C> c_obj_2;  SNK_KEEP(c_obj_2);
-    py::stack<C> c_obj_3;  SNK_KEEP(c_obj_3);
+    py::stack<P> p_obj;
+    py::stack<P> p_obj_1;
+    py::stack<C> c_obj;
+    py::stack<C> c_obj_1;
+    py::stack<C> c_obj_2;
+    py::stack<C> c_obj_3;
+            SNK_ROOTS(p_obj, (py::stack<P>) p_obj_1, (py::stack<C>) c_obj, (py::stack<C>) c_obj_1,
+                    (py::stack<C>) c_obj_2, (py::stack<C>) c_obj_3, (N) print_arg2,
+                    (Int) print_arg3, (Int) print_arg4, (Int) print_arg5, (Int) print_arg6,
+                    (Int) print_arg7, (Optional<Int>) print_arg8, (Optional<Int>) print_arg9,
+                    (Int) print_arg10, (Int) print_arg11, (Int) snk_u, (Int) snk_u_1, (Int) local_1,
+                    (Int) local_2, (list<Int>) fns_1, (Int) lam_1, (list<Int>) comp, (Int) elt,
+                    (int_constants::gen*) gen_1, (list<bool>) cmps_1, (Int) getters_1,
+                    (Int) getters_2, (Any) obj_1, (Int) a, (Int) b);
     // L129: print(P(), P(TOP), N(TOP), C().n, C().k, C(TOP).n, ret(), ret_const(), opt(True),
     //         opt(False), either(True, 1), default())
     P* print_arg0 = py::init(p_obj.make(), py::int_constant<std::int64_t{9223372036854775807}>(),
-            list<Int>::to_fill());  SNK_GC();
+            list<Int>::to_fill());  SNK_GC(); SNK_KEEP(p_obj_1);
     P* print_arg1 = py::init(p_obj_1.make(), py::int_constant<TOP>(), list<Int>::to_fill());
             SNK_GC();
     N print_arg2{py::int_constant<TOP>(), py::int_constant<std::int64_t{5000000000000000000}>()};
-            SNK_KEEP(print_arg2);
+            SNK_KEEP(print_arg2, c_obj);
     Int print_arg3 = py::init(c_obj.make(),
             py::int_constant<std::int64_t{9223372036854775804}>())->n;
-            SNK_KEEP(print_arg3); SNK_GC();
+            SNK_KEEP(print_arg3); SNK_GC(); SNK_KEEP(c_obj_1);
     Int print_arg4 = py::init(c_obj_1.make(),
             py::int_constant<std::int64_t{9223372036854775804}>())->snk_h_get0_k();
-            SNK_KEEP(print_arg4); SNK_GC();
+            SNK_KEEP(print_arg4); SNK_GC(); SNK_KEEP(c_obj_2);
     Int print_arg5 = py::init(c_obj_2.make(), py::int_constant<TOP>())->n;
             SNK_KEEP(print_arg5); SNK_GC();
     Int print_arg6 = int_constants::ret();  SNK_KEEP(print_arg6);
@@ -438,18 +438,19 @@ void main()
     } else {
         py::print("other");  SNK_GC();
     }
+            SNK_KEEP(c_obj_3);
     C* c = py::init(c_obj_3.make(), py::int_constant<std::int64_t{9223372036854775804}>());
             SNK_GC();
     list<Int> xs{0, 0};
     // L142: print(held(c, xs), c.n, xs)
     bool held_1 = int_constants::held(c, xs);  SNK_CHECK(142);
     py::print(held_1, c->n, xs);  SNK_CHECK_GC(142);
-    auto held = std::pair<Int, Int>{py::int_constant<TOP>(), py::int_constant<LOW>()};
-    auto& [a, b] = held;
+    Int a = py::int_constant<TOP>();
+    Int b = py::int_constant<LOW>();
     // L144: a, b = b, a
     std::pair<Int, Int> values_1 = std::pair<Int, Int>{b, a};
-    a = values_1.first;
-    b = values_1.second;  SNK_KEEP(held);
+    a = values_1.first;  SNK_KEEP(a);
+    b = values_1.second;  SNK_KEEP(b);
     py::print(a, b);  SNK_CHECK_GC(145);
 }
 

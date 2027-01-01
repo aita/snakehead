@@ -229,17 +229,17 @@ Any call_closure_0::operator()(Any loops)
 Any inside(Any name)
 {
     SNK_DEF("inside", 52, Any);
-    SNK_ROOTS(name, (py::stack<py::fn_object<fn<Any(Any)>, call_closure_0>>) call_frame,
-            (Any) unpacked53_4);
 
-    py::stack<py::fn_object<fn<Any(Any)>, call_closure_0>> call_frame;  SNK_KEEP(call_frame);
+    py::stack<py::fn_object<fn<Any(Any)>, call_closure_0>> call_frame;
+            SNK_ROOTS(name, (py::stack<py::fn_object<fn<Any(Any)>, call_closure_0>>) call_frame,
+                    (Any) unpacked53_4);
     Any unpacked53_4 = py::dyn::getitem(dynamic_star_targets::TABLE, name);
             SNK_KEEP(unpacked53_4); SNK_CHECK(53);
     std::pair<Any, Any> items53_4 = py::dyn::as_pair(
             py::dyn::run(py::dyn::Op(48), "1*0", {unpacked53_4}));
             SNK_DROP(name, unpacked53_4); SNK_CHECK(53); SNK_GC_WITH(items53_4);
     Any func = std::get<0>(items53_4);
-    Any args = std::get<1>(items53_4);
+    Any args = std::get<1>(items53_4);  SNK_KEEP(call_frame);
 
     fn<Any(Any)> call = py::in_frame(call_frame.make(call_closure_0{func, args}));
 
@@ -256,9 +256,8 @@ Any changed(Any name)
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_pop_1{"pop"};
             SNK_ROOTS(name, (Any) unpacked63_4, (std::pair<Any, Any>) items63_4, (Any) func,
-                    (Any) args, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-                    (py::shadow::ErasedWide) held, (Any) last, (Any) tmp_4, (Any) tmp_5,
-                    (Any) tmp_6, (Any) tmp_7);
+                    (Any) args, (Any) tmp_1, (Any) unpacked65, (Any) unpacked65_2, (Any) last,
+                    (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
     Any unpacked63_4 = py::dyn::getitem(dynamic_star_targets::TABLE, name);
             SNK_KEEP(unpacked63_4); SNK_CHECK(63);
     std::pair<Any, Any> items63_4 = py::dyn::as_pair(
@@ -269,23 +268,22 @@ Any changed(Any name)
     py::dyn::callmethod(site_append_1, args, {py::box(Int(1))});  SNK_CHECK_GC(64);
     // L65: args[0], last = args[0] * 2, args.pop()
     Any tmp_1 = py::dyn::getitem(args, py::box(Int(0)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(65);
-    Any tmp_2 = py::dyn::mul(tmp_1, py::box(Int(2)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(65);
-    Any tmp_3 = py::dyn::callmethod(site_pop_1, args, {});  SNK_KEEP(tmp_3); SNK_CHECK(65);
-    auto held = std::pair<Any, Any>{tmp_2, tmp_3};  SNK_KEEP(held);
-    auto& [unpacked65, unpacked65_2] = held;
+    Any unpacked65 = py::dyn::mul(tmp_1, py::box(Int(2)));  SNK_KEEP(unpacked65); SNK_CHECK_GC(65);
+    Any unpacked65_2 = py::dyn::callmethod(site_pop_1, args, {});
+            SNK_KEEP(unpacked65_2); SNK_CHECK(65);
     py::dyn::setitem(args, py::box(Int(0)), unpacked65);  SNK_CHECK_GC(65);
     Any last = unpacked65_2;  SNK_KEEP(last);
     // L66: return func(last, *args), args[:1], type(args).__name__
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "list*01", {last, args});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(66);
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_5); SNK_CHECK_GC(66);
-    Any tmp_6 = py::dyn::call_spread(func, tmp_4, tmp_5);  SNK_KEEP(tmp_6); SNK_CHECK(66);
-    Any tmp_7 = py::dyn::getslice(args, Any(), py::box(Int(1)), Any());
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(66);
-    str tmp_8 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {args}));
-            SNK_DROP(args, func, last, name, items63_4, unpacked63_4, tmp_1, tmp_2);
-            SNK_DROP(tmp_3, tmp_4, tmp_5); SNK_CHECK(66); SNK_GC_WITH(tmp_8);
-    return py::box(std::tuple<Any, Any, Any>{tmp_6, tmp_7, py::box(tmp_8)});
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {last, args});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(66);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(66);
+    Any tmp_4 = py::dyn::call_spread(func, tmp_2, tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(66);
+    Any tmp_5 = py::dyn::getslice(args, Any(), py::box(Int(1)), Any());
+            SNK_KEEP(tmp_5); SNK_CHECK_GC(66);
+    str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {args}));
+            SNK_DROP(args, func, last, name, items63_4, unpacked63_4, unpacked65_2, unpacked65);
+            SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK(66); SNK_GC_WITH(tmp_6);
+    return py::box(std::tuple<Any, Any, Any>{tmp_4, tmp_5, py::box(tmp_6)});
 }
 
 // L69: def middle(t):

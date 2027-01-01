@@ -49,8 +49,8 @@ void snk_h_top()
             (Int) ZuZu43_20_big_1, (bytes) data_1, (list<bytes>) out_2, (bytes) text_2,
             (list<bytes>) out_3, (bytes) data_2, (Int) n_1, (bytes) value_1, (bytes) snk_u_1,
             (bytes) value_2, (bytes) tmp_3, (bytes) unhexlify_1, (bytes) tmp_5, (bytes) unhexlify_2,
-            (bytes) tmp_6, (py::RangeLoop<true>) at_range_1, (py::shadow::ErasedWide) held_4,
-            (Int) c_item_1, (bytes) tmp_7, (bytes) tmp_8, (Int) at_2);
+            (bytes) tmp_6, (py::shadow::ErasedWide) held_4, (Int) c_item_1, (bytes) tmp_7,
+            (bytes) tmp_8, (Int) at_2);
 
     ::snk::binascii::snk_h_init();
     ::snk::random::snk_h_init();  SNK_CHECK(6);
@@ -243,36 +243,37 @@ void snk_h_top()
             unhexlify_2 ==
             tmp_6);  SNK_DROP(tmp_5, tmp_6, unhexlify_1, unhexlify_2); SNK_GC();
     std_quopri_lines::bad = 0;
-    Int at_from_1 = Int(0);
-    Int at_to_1 = py::len(std_quopri_lines::good);
-    py::RangeLoop<true> at_range_1 = py::RangeLoop<true>(at_from_1, at_to_1, 7);
-            SNK_KEEP(at_range_1); SNK_GC();
-    for (; at_range_1.next(std_quopri_lines::at); ) {  SNK_KEEP_MOVED(at_range_1); SNK_GC_POLL(58);
-        std_quopri_lines::snk_h_set_at = true;
-        {
-            auto&& held_4 = py::bytes_literal<"/:@G`g\000\377 ">();  SNK_KEEP(held_4);
-            for (Int c_item_1 : held_4) {  SNK_KEEP(c_item_1); SNK_GC();
-                std_quopri_lines::c = c_item_1;  SNK_POLL(59);
-                std_quopri_lines::snk_h_set_c = true;
-                SNK_TRY {
-                    // L61: binascii.unhexlify(good[:at] + bytes([c]) + good[at + 1 :])
-                    Int at_1 = std_quopri_lines::at;
-                    bytes tmp_7 = std_quopri_lines::good.slice(0, at_1);  SNK_KEEP(tmp_7);
-                    Int c_1 = std_quopri_lines::c;
-                    bytes tmp_8 = bytes::of_ints(list<Int>{c_1});  SNK_KEEP(tmp_8); SNK_CHECK(61);
-                    Int at_2 = std_quopri_lines::at;  SNK_KEEP(at_2);
-                    ::snk::binascii::unhexlify(tmp_7 + tmp_8 +
-                            std_quopri_lines::good.slice(at_2.value() + 1,
-                            py::int_constant<std::int64_t{9223372036854775807}>()));
-                            SNK_DROP(tmp_7, tmp_8); SNK_CHECK(61);
-                } SNK_EXCEPT(::snk::binascii::Error) {
-                    std_quopri_lines::bad += 1;
-                    std_quopri_lines::bad = py::stored_global<Int>(std_quopri_lines::bad);
-                } SNK_END_TRY
+    std::int64_t at_stop_1 = py::len(std_quopri_lines::good).value();
+    for (std::int64_t at_i_1 = 0; at_i_1 < at_stop_1; ) {  SNK_GC_POLL(58);
+        const std::int64_t at_i_1_end_1 = py::range_block_end(at_i_1, at_stop_1, 7);
+        for (; at_i_1 < at_i_1_end_1; at_i_1 += 7) {  SNK_GC();
+            std_quopri_lines::at = at_i_1;
+            std_quopri_lines::snk_h_set_at = true;
+            {
+                auto&& held_4 = py::bytes_literal<"/:@G`g\000\377 ">();  SNK_KEEP(held_4);
+                for (Int c_item_1 : held_4) {  SNK_KEEP(c_item_1); SNK_GC();
+                    std_quopri_lines::c = c_item_1;  SNK_POLL(59);
+                    std_quopri_lines::snk_h_set_c = true;
+                    SNK_TRY {
+                        // L61: binascii.unhexlify(good[:at] + bytes([c]) + good[at + 1 :])
+                        Int at_1 = std_quopri_lines::at;
+                        bytes tmp_7 = std_quopri_lines::good.slice(0, at_1);  SNK_KEEP(tmp_7);
+                        Int c_1 = std_quopri_lines::c;
+                        bytes tmp_8 = bytes::of_ints(list<Int>{c_1});
+                                SNK_KEEP(tmp_8); SNK_CHECK(61);
+                        Int at_2 = std_quopri_lines::at;  SNK_KEEP(at_2);
+                        ::snk::binascii::unhexlify(tmp_7 + tmp_8 +
+                                std_quopri_lines::good.slice(at_2.value() + 1,
+                                py::int_constant<std::int64_t{9223372036854775807}>()));
+                                SNK_DROP(tmp_7, tmp_8); SNK_CHECK(61);
+                    } SNK_EXCEPT(::snk::binascii::Error) {
+                        std_quopri_lines::bad += 1;
+                        std_quopri_lines::bad = py::stored_global<Int>(std_quopri_lines::bad);
+                    } SNK_END_TRY
+                }
             }
         }
     }
-            SNK_GC();
     py::print(std_quopri_lines::bad);  SNK_CHECK_GC(64);
 }
 

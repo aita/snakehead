@@ -53,7 +53,7 @@ f 148 160 52 total
 172 63 return v
 f 164 173 60 bump
 176 66 def main() -> None:
-185 67 sq = Square(3.0)
+181 67 sq = Square(3.0)
 186 68 xs: list[Any] = [1, 2.5, "two", True, None, sq, [3, "four"]]
 189 69 for x in xs:
 191 70 print(describe(x))

@@ -78,15 +78,19 @@ class Unreachable(Exception):
 
 
 def int_div(a: int, b: int) -> int:
-    if a >= 0 and b > 0:
-        return a // b
+    return a // b if a >= 0 and b > 0 else _int_div_signed(a, b)
+
+
+def _int_div_signed(a: int, b: int) -> int:
     q = abs(a) // abs(b)
-    return q if (a < 0) == (b < 0) else -q
+    return int_wrap(q) if (a < 0) == (b < 0) else -q
 
 
 def int_mod(a: int, b: int) -> int:
-    if a >= 0 and b > 0:
-        return a % b
+    return a % b if a >= 0 and b > 0 else _int_mod_signed(a, b)
+
+
+def _int_mod_signed(a: int, b: int) -> int:
     r = abs(a) % abs(b)
     return -r if a < 0 else r
 
@@ -114,26 +118,23 @@ def compare_bytes(a: bytes, b: bytes) -> int:
     return -1 if a < b else 1 if a > b else 0
 
 
+# (Nothing here passes 64 bits that matter: compiled with ints that wrap at 64 bits (--int 64), which is faster, the same
+# numbers come out as with Python's.)
 def _of_string(s: bytes, bits: int) -> Some[int] | None:
-    """A decimal number of that many bits; or 0x, 0o, 0b and the bits, as OCaml reads them"""
+    """A decimal number of that many bits; or 0x, 0o, 0b, 0u and the bits, as OCaml reads them"""
     neg = s[:1] == b"-"
     t = s[1:] if neg or s[:1] == b"+" else s
-    base = 10
     prefix = t[:2].lower()
-    if prefix == b"0x":
-        base = 16
-    elif prefix == b"0o":
-        base = 8
-    elif prefix == b"0b":
-        base = 2
-    elif prefix == b"0u":
-        base = 11
-    if base != 10:
+    digit_bits = 4 if prefix == b"0x" else 3 if prefix == b"0o" else 1 if prefix == b"0b" else 0
+    unsigned = digit_bits != 0 or prefix == b"0u"
+    base = 1 << digit_bits if digit_bits != 0 else 10
+    if unsigned:
         t = t[2:]
-    limit = 1 << (bits - 1) if base == 10 else 1 << bits
-    base = 10 if base == 11 else base
     if len(t) == 0 or t[0] == 95:
         return None
+    most = (1 << (bits - 1)) - 1
+    tenth = most // 5 if unsigned else most // 10
+    last = 2 * (most - 5 * tenth) + 1 if unsigned else most - 10 * tenth + (1 if neg else 0)
     n = 0
     for c in t:
         if c == 95:
@@ -141,19 +142,18 @@ def _of_string(s: bytes, bits: int) -> Some[int] | None:
         d = c - 48 if 48 <= c <= 57 else (c | 32) - 87 if 97 <= (c | 32) <= 122 else 99
         if d >= base:
             return None
-        n = n * base + d
-        if n > limit:
-            return None
-    if base == 10 and limit == 1 << (bits - 1):
-        if n == limit and not neg:
-            return None
-        return Some(-n if neg else n)
-    if n >= limit:
-        return None
+        if digit_bits != 0:
+            if n >> (bits - digit_bits) & (base - 1) != 0:
+                return None
+            n = n << digit_bits | d
+        else:
+            # (a number already past the signed ones, which wrap, has one digit too many as well)
+            if n < 0 or n > tenth or (n == tenth and d > last):
+                return None
+            n = n * 10 + d
     if neg:
         n = -n
-    n &= (1 << bits) - 1
-    return Some(n - (1 << bits) if n >> (bits - 1) else n)
+    return Some(int_wrap(n) if bits == 63 else int64_wrap(n))
 
 
 def int_of_string_opt(s: bytes) -> Some[int] | None:
@@ -334,9 +334,12 @@ def string_init(n: int, f: Callable[[int], int]) -> bytes:
 
 
 def string_map(s: bytes, f: Callable[[int], int]) -> bytes:
-    b = bytearray()
-    for c in s:
-        b.append(f(c))
+    b = bytearray(s)
+    for i in range(len(s)):
+        c = s[i]
+        d = f(c)
+        if d != c:
+            b[i] = d
     return bytes(b)
 
 
@@ -844,6 +847,109 @@ def list_mem_assoc[A, B](l: Cons[tuple[A, B]] | None, is_key: Callable[[A], bool
     return False
 
 
+# The same of integers and of strings, which need no function to compare them
+
+
+def list_mem_int(l: Cons[int] | None, x: int) -> bool:
+    while l is not None:
+        if l.head == x:
+            return True
+        l = l.tail
+    return False
+
+
+def list_assoc_opt_int[B](l: Cons[tuple[int, B]] | None, x: int) -> Some[B] | None:
+    while l is not None:
+        if l.head[0] == x:
+            return Some(l.head[1])
+        l = l.tail
+    return None
+
+
+def list_assoc_int[B](l: Cons[tuple[int, B]] | None, x: int) -> B:
+    while l is not None:
+        if l.head[0] == x:
+            return l.head[1]
+        l = l.tail
+    raise NotFound()
+
+
+def list_mem_assoc_int[B](l: Cons[tuple[int, B]] | None, x: int) -> bool:
+    while l is not None:
+        if l.head[0] == x:
+            return True
+        l = l.tail
+    return False
+
+
+def list_remove_assoc_int[B](l: Cons[tuple[int, B]] | None, x: int) -> Cons[tuple[int, B]] | None:
+    return list_remove_assoc(l, lambda y: y == x)
+
+
+def list_sort_int(l: Cons[int] | None) -> Cons[int] | None:
+    a = array_of_list(l)
+    a.sort()
+    return of_array(a)
+
+
+def list_sort_uniq_int(l: Cons[int] | None) -> Cons[int] | None:
+    if l is None or l.tail is None:
+        return l
+    a = array_of_list(l)
+    a.sort()
+    r: Cons[int] | None = None
+    for x in reversed(a):
+        if r is None or r.head != x:
+            r = Cons(x, r)
+    return r
+
+
+def list_mem_text(l: Cons[bytes] | None, x: bytes) -> bool:
+    while l is not None:
+        if l.head == x:
+            return True
+        l = l.tail
+    return False
+
+
+def list_assoc_opt_text[B](l: Cons[tuple[bytes, B]] | None, x: bytes) -> Some[B] | None:
+    while l is not None:
+        if l.head[0] == x:
+            return Some(l.head[1])
+        l = l.tail
+    return None
+
+
+def list_assoc_text[B](l: Cons[tuple[bytes, B]] | None, x: bytes) -> B:
+    while l is not None:
+        if l.head[0] == x:
+            return l.head[1]
+        l = l.tail
+    raise NotFound()
+
+
+def list_mem_assoc_text[B](l: Cons[tuple[bytes, B]] | None, x: bytes) -> bool:
+    while l is not None:
+        if l.head[0] == x:
+            return True
+        l = l.tail
+    return False
+
+
+def list_remove_assoc_text[B](l: Cons[tuple[bytes, B]] | None, x: bytes) -> Cons[tuple[bytes, B]] | None:
+    return list_remove_assoc(l, lambda y: y == x)
+
+
+def list_sort_text(l: Cons[bytes] | None) -> Cons[bytes] | None:
+    return list_sort(l, compare_bytes)
+
+
+def list_sort_uniq_text(l: Cons[bytes] | None) -> Cons[bytes] | None:
+    if l is None or l.tail is None:
+        return l
+    return list_sort_uniq(l, compare_bytes)
+
+
 def _sorted[A](a: list[A], compare: Callable[[A, A], int]) -> list[A]:
     """A merge sort, as OCaml's: equal ones keep their order. (Runs of 8 by insertion, then merged from one list to
     another and back.)"""
@@ -1341,12 +1447,20 @@ def set_singleton[A](x: A) -> list[A]:
 
 def set_add[A](s: list[A], x: A, cmp: Callable[[A, A], int]) -> list[A]:
     i, found = _set_index(s, x, cmp)
-    return s if found else s[:i] + [x] + s[i:]
+    if found:
+        return s
+    r = s.copy()
+    r.insert(i, x)
+    return r
 
 
 def set_remove[A](s: list[A], x: A, cmp: Callable[[A, A], int]) -> list[A]:
     i, found = _set_index(s, x, cmp)
-    return s[:i] + s[i + 1:] if found else s
+    if not found:
+        return s
+    r = s.copy()
+    del r[i]
+    return r
 
 
 def set_mem[A](s: list[A], x: A, cmp: Callable[[A, A], int]) -> bool:
@@ -1591,12 +1705,21 @@ def map_singleton[K, V](k: K, v: V) -> list[tuple[K, V]]:
 
 def map_add[K, V](k: K, v: V, m: list[tuple[K, V]], cmp: Callable[[K, K], int]) -> list[tuple[K, V]]:
     i, found = _map_index(m, k, cmp)
-    return m[:i] + [(k, v)] + m[i + 1:] if found else m[:i] + [(k, v)] + m[i:]
+    r = m.copy()
+    if found:
+        r[i] = (k, v)
+    else:
+        r.insert(i, (k, v))
+    return r
 
 
 def map_remove[K, V](k: K, m: list[tuple[K, V]], cmp: Callable[[K, K], int]) -> list[tuple[K, V]]:
     i, found = _map_index(m, k, cmp)
-    return m[:i] + m[i + 1:] if found else m
+    if not found:
+        return m
+    r = m.copy()
+    del r[i]
+    return r
 
 
 def map_mem[K, V](k: K, m: list[tuple[K, V]], cmp: Callable[[K, K], int]) -> bool:
@@ -2115,8 +2238,27 @@ def int64_compare(a: int, b: int) -> int:
 
 
 def int64_wrap(n: int) -> int:
-    n &= 0xFFFFFFFFFFFFFFFF
-    return n - 0x10000000000000000 if n >> 63 else n
+    """The low 64 bits, the highest of them the sign"""
+    return (n & 0x7FFFFFFFFFFFFFFF) - ((n >> 63 & 1) << 63)
+
+
+def format_unsigned64(flags: str, kind: str, n: int) -> bytes:
+    """%Lu, %Lx, %LX, %Lo: the bits of an int64"""
+    if n >= 0:
+        return format(n, _format_spec(flags, kind)).encode()
+    base = 10 if kind == "d" else 8 if kind == "o" else 16
+    q = (n >> 1 & 0x7FFFFFFFFFFFFFFF) // (base // 2)
+    text = format(q, kind) + format(int64_wrap(n - q * base), kind)
+    return _fix_pad(flags, _leading_int(flags), text).encode()
+
+
+def _leading_int(flags: str) -> int:
+    """the width among printf's flags"""
+    w = 0
+    for c in flags:
+        if "0" <= c <= "9":
+            w = w * 10 + ord(c) - 48
+    return w
 
 
 def int64_add(a: int, b: int) -> int:
@@ -2140,7 +2282,7 @@ def int64_to_string(a: int) -> bytes:
 
 
 def int64_shift_right_logical(a: int, n: int) -> int:
-    return int64_wrap((a & 0xFFFFFFFFFFFFFFFF) >> n)
+    return int64_wrap(a) if n == 0 else a >> n & (1 << (64 - n)) - 1
 
 
 def int64_logxor(a: int, b: int) -> int:
@@ -2160,11 +2302,12 @@ def int64_shift_right(a: int, n: int) -> int:
 
 
 def int64_rem(a: int, b: int) -> int:
-    return int_mod(a, b)
+    return int64_wrap(a - int64_div(a, b) * b)
 
 
 def int64_div(a: int, b: int) -> int:
-    return int64_wrap(int_div(a, b))
+    q = a // b
+    return int64_wrap(q + 1 if q < 0 and q * b != a else q)
 
 
 def int64_min(a: int, b: int) -> int:
@@ -2213,7 +2356,7 @@ def format_d(flags: str, n: int) -> bytes:
 
 
 def format_x(flags: str, n: int) -> bytes:
-    return format(n if n >= 0 else n + (1 << 63), _format_spec(flags, "x")).encode()
+    return format(n & 0x7FFFFFFFFFFFFFFF, _format_spec(flags, "x")).encode()
 
 
 def _host_exponent(s: str) -> str:
@@ -2319,8 +2462,8 @@ def _hexstring_of_float(x: float, prec: int, sign_style: str) -> str:
     """caml_hexstring_of_float: "0x1.8p+0", the exponent decimal. A positive value takes the sign [sign_style]
     ('+', ' ' or none). A precision below 13 rounds the mantissa, ties to even; a negative precision writes as
     many digits as the value needs."""
-    bits = struct.unpack("<Q", struct.pack("<d", x))[0]
-    sign = bits >> 63
+    bits = struct.unpack("<q", struct.pack("<d", x))[0]
+    sign = bits < 0
     exp = (bits >> 52) & 0x7FF
     m = bits & ((1 << 52) - 1)
     out = "-" if sign else ("+" if sign_style == "+" else " " if sign_style == " " else "")
@@ -2532,7 +2675,8 @@ def array_mapi[A, B](a: list[A], f: Callable[[int, A], B]) -> list[B]:
 
 
 def int64_of_float(x: float) -> int:
-    return int64_wrap(int(x))
+    """(OCaml's answer past 64 bits is the processor's)"""
+    return int(x) if -9223372036854775808.0 <= x < 9223372036854775808.0 else -0x8000000000000000
 
 
 def float_of_string(s: bytes) -> float:
@@ -2549,14 +2693,13 @@ def float_of_string_opt(s: bytes) -> Some[float] | None:
 # -- Hashtbl.hash: OCaml's MurmurHash3 -----------------------------------------
 
 
-# (Each step of a hash is a variable of its own, cut to 32 bits, and the products are by halves, no part of which is
-# longer than an int of 63 bits: so the compiler keeps every one in a machine integer.)
+# (Each step of a hash is a variable of its own, cut to 32 bits: so the compiler keeps every one in a machine integer, and
+# works out no more of a product.)
 def _hash_mix(h: int, d: int) -> int:
-    a = d & 0xFFFFFFFF
-    b = ((a >> 16) * 0xCC9E2D51 & 0xFFFF) * 0x10000 + (a & 0xFFFF) * 0xCC9E2D51 & 0xFFFFFFFF
+    b = (d & 0xFFFFFFFF) * 0xCC9E2D51 & 0xFFFFFFFF
     c = (b << 15 | b >> 17) & 0xFFFFFFFF
-    e = ((c >> 16) * 0x1B873593 & 0xFFFF) * 0x10000 + (c & 0xFFFF) * 0x1B873593 & 0xFFFFFFFF
-    f = (h & 0xFFFFFFFF ^ e) & 0xFFFFFFFF
+    e = c * 0x1B873593 & 0xFFFFFFFF
+    f = (h ^ e) & 0xFFFFFFFF
     g = (f << 13 | f >> 19) & 0xFFFFFFFF
     return g * 5 + 0xE6546B64 & 0xFFFFFFFF
 
@@ -2564,9 +2707,9 @@ def _hash_mix(h: int, d: int) -> int:
 def _hash_final(h: int) -> int:
     a = h & 0xFFFFFFFF
     b = (a ^ a >> 16) & 0xFFFFFFFF
-    c = ((b >> 16) * 0x85EBCA6B & 0xFFFF) * 0x10000 + (b & 0xFFFF) * 0x85EBCA6B & 0xFFFFFFFF
+    c = b * 0x85EBCA6B & 0xFFFFFFFF
     d = (c ^ c >> 13) & 0xFFFFFFFF
-    e = ((d >> 16) * 0xC2B2AE35 & 0xFFFF) * 0x10000 + (d & 0xFFFF) * 0xC2B2AE35 & 0xFFFFFFFF
+    e = d * 0xC2B2AE35 & 0xFFFFFFFF
     return (e ^ e >> 16) & 0x3FFFFFFF
 
 
@@ -2581,9 +2724,9 @@ def _hash_words(h: int, s: bytes) -> int:
     a = h & 0xFFFFFFFF
     for k in range(n // 4):
         w = struct.unpack_from("<I", s, 4 * k)[0] & 0xFFFFFFFF
-        b = ((w >> 16) * 0xCC9E2D51 & 0xFFFF) * 0x10000 + (w & 0xFFFF) * 0xCC9E2D51 & 0xFFFFFFFF
+        b = w * 0xCC9E2D51 & 0xFFFFFFFF
         c = (b << 15 | b >> 17) & 0xFFFFFFFF
-        e = ((c >> 16) * 0x1B873593 & 0xFFFF) * 0x10000 + (c & 0xFFFF) * 0x1B873593 & 0xFFFFFFFF
+        e = c * 0x1B873593 & 0xFFFFFFFF
         f = (a ^ e) & 0xFFFFFFFF
         g = (f << 13 | f >> 19) & 0xFFFFFFFF
         a = g * 5 + 0xE6546B64 & 0xFFFFFFFF
@@ -2613,9 +2756,9 @@ def _hash_mix_string(h: int, s: bytes) -> int:
 
 def _hash_mix_double(h: int, x: float) -> int:
     """caml_hash_mix_double: the two 32-bit halves, low first; every NaN and -0.0 made one"""
-    bits = struct.unpack("<Q", struct.pack("<d", x))[0]
+    bits = struct.unpack("<q", struct.pack("<d", x))[0]
     lo = bits & 0xFFFFFFFF
-    hi = bits >> 32
+    hi = bits >> 32 & 0xFFFFFFFF
     if (hi & 0x7FF00000) == 0x7FF00000 and (lo | (hi & 0xFFFFF)) != 0:
         hi = 0x7FF00000
         lo = 1
@@ -4248,11 +4391,15 @@ def _printf_int(conv: str, v: int, flags: str, width: int, prec: int, bits: int)
     """%d %i %u %x %X %o, by C's rules: %u and the unsigned ones see the pattern of so many bits as unsigned"""
     if conv in ("d", "i"):
         neg = v < 0
-        mag = -v if neg else v
+        mag = v
     else:
         neg = False
-        mag = v if v >= 0 else v + (1 << bits)
-    if conv == "x":
+        mag = v if v >= 0 else v & (0x7FFFFFFFFFFFFFFF if bits >= 63 else (1 << bits) - 1)
+    if neg:
+        digits = str(v)[1:]
+    elif bits == 64 and v < 0:
+        digits = format_unsigned64("", "d" if conv == "u" else conv, v).decode()
+    elif conv == "x":
         digits = format(mag, "x")
     elif conv == "X":
         digits = format(mag, "X")
@@ -4641,10 +4788,8 @@ def format_asprintf(fmt: bytes, args: list[object]) -> bytes:
 
 
 def int_wrap(n: int) -> int:
-    if -0x4000000000000000 <= n <= 0x3FFFFFFFFFFFFFFF:
-        return n
-    n &= (1 << 63) - 1
-    return n - (1 << 63) if n >= (1 << 62) else n
+    """The low 63 bits, the highest of them the sign"""
+    return (n & 0x7FFFFFFFFFFFFFFF ^ 0x4000000000000000) - 0x4000000000000000
 
 
 def int_add(a: int, b: int) -> int:
@@ -4658,19 +4803,12 @@ def int_sub(a: int, b: int) -> int:
 
 
 def int_mul(a: int, b: int) -> int:
-    if -0x40000000 <= a <= 0x40000000 and -0x40000000 <= b <= 0x40000000:
-        return a * b
-    # (the low 63 bits of the product, from halves of 31 and 32 bits, the higher two of which leave one bit: no integer
-    # here has more than 64)
-    a0, a1 = a & 0x7FFFFFFF, a >> 31 & 0xFFFFFFFF
-    b0, b1 = b & 0x7FFFFFFF, b >> 31 & 0xFFFFFFFF
-    low = a0 * b0
-    high = (a1 * b0 & 0xFFFFFFFF) + (a0 * b1 & 0xFFFFFFFF) + (low >> 31) + ((a1 & b1 & 1) << 31) & 0xFFFFFFFF
-    return ((high - 0x100000000 if high >= 0x80000000 else high) << 31) + (low & 0x7FFFFFFF)
+    """The low 63 bits of the product (the compiler works out no more of it), the highest of them the sign"""
+    return (a * b & 0x7FFFFFFFFFFFFFFF ^ 0x4000000000000000) - 0x4000000000000000
 
 
 def int_lsl(a: int, n: int) -> int:
-    return int_wrap(a << (n & 63))
+    return (a << (n & 63) & 0x7FFFFFFFFFFFFFFF ^ 0x4000000000000000) - 0x4000000000000000
 
 
 def int_asr(a: int, n: int) -> int:
@@ -4903,7 +5041,7 @@ def string_get_int64_be(s: bytes, at: int) -> int:
     v = 0
     for k in range(8):
         v = v << 8 | s[at + k]
-    return v - 0x10000000000000000 if v >= 0x8000000000000000 else v
+    return int64_wrap(v)
 
 
 def string_get_int32_be(s: bytes, at: int) -> int:
@@ -4912,7 +5050,7 @@ def string_get_int32_be(s: bytes, at: int) -> int:
 
 def string_get_int64_le(s: bytes, at: int) -> int:
     v = _little(s, at, 8)
-    return v - 0x10000000000000000 if v >= 0x8000000000000000 else v
+    return int64_wrap(v)
 
 
 def bytes_get_int32_be(b: bytearray, at: int) -> int:

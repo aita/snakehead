@@ -168,13 +168,14 @@ void go(L* l, P* b, P* ob)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<P>) p_obj, (py::stack<Q>) q_obj, (py::stack<P>) p_obj_1, (str) has_2);
 
-    py::stack<P> p_obj;  SNK_KEEP(p_obj);
-    py::stack<Q> q_obj;  SNK_KEEP(q_obj);
-    py::stack<P> p_obj_1;  SNK_KEEP(p_obj_1);
-
+    py::stack<P> p_obj;
+    py::stack<Q> q_obj;
+    py::stack<P> p_obj_1;
+            SNK_ROOTS((py::stack<P>) p_obj, (py::stack<Q>) q_obj, (py::stack<P>) p_obj_1,
+                    (str) has_2);
     // L71: l = L()
+
     L* l_1 = py::init_rooted(py::make<L>());  SNK_CHECK(71);
     eq_of_fields::l = py::stored_global<L*>(l_1);  SNK_CHECK(71);
     eq_of_fields::n = py::stored_global<Node*>(
@@ -199,8 +200,9 @@ void snk_h_top()
     bool value_2 = py::py_eq(eq_of_fields::nn->next, eq_of_fields::n->next);  SNK_CHECK_GC(78);
     bool eq_2 = py::objects_eq(eq_of_fields::n, eq_of_fields::n->next);  SNK_CHECK_GC(78);
     bool value_3 = eq_of_fields::n->next != none;  SNK_CHECK(78);
-    py::print(eq_1, value_1, value_2, eq_2, value_3);  SNK_GC();
-    eq_of_fields::go(eq_of_fields::l, py::init_fresh(p_obj.make(), 1), nullptr);  SNK_CHECK_GC(79);
+    py::print(eq_1, value_1, value_2, eq_2, value_3);  SNK_GC(); SNK_KEEP(p_obj);
+    eq_of_fields::go(eq_of_fields::l, py::init_fresh(p_obj.make(), 1), nullptr);
+            SNK_CHECK_GC(79); SNK_KEEP(p_obj_1, q_obj);
     eq_of_fields::go(eq_of_fields::l, py::init_fresh(q_obj.make(), 1, 0),
             py::init_fresh(p_obj_1.make(), 1));  SNK_CHECK_GC(80);
     eq_of_fields::t = py::stored_global<std::pair<Node*, P*>>(

@@ -54,7 +54,7 @@ f 188 197 80 parse
 204 87 return m
 f 201 205 86 mode_of
 208 90 def main() -> None:
-221 91 things: list[Any] = [Square(), Polygon("tri", 3), Shape("dot"), Version(1, 2), Release(2, 0, ["x"], "big"),
+217 91 things: list[Any] = [Square(), Polygon("tri", 3), Shape("dot"), Version(1, 2), Release(2, 0, ["x"], "big"),
 230 93 for t in things:
 232 94 print(classify(t))
 236 95 print(shape_name(things[0]), shape_name(things[1]), shape_name(things[3]))
@@ -67,10 +67,10 @@ f 201 205 86 mode_of
 258 104 v: Any = Release(3, 1)
 260 105 if isinstance(v, Version):
 262 106 print(v.major, v.tags, v == Release(3, 1))
-273 108 m = mode_of("w")
-274 109 if isinstance(m, str):
-276 110 print("mode", m)
-282 112 n = parse("41", True)
-285 113 s = parse("41", False)
-287 114 print(n + 1, s + "!")
-f 209 288 90 main
+274 108 m = mode_of("w")
+275 109 if isinstance(m, str):
+277 110 print("mode", m)
+283 112 n = parse("41", True)
+286 113 s = parse("41", False)
+288 114 print(n + 1, s + "!")
+f 209 289 90 main

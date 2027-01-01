@@ -51,15 +51,15 @@ SNK_SMALL double f(double a, double b, double c)
 // constant_divisions.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::stack<K>) k_obj, (K*) print_arg12);
+    SNK_DEF("<module>", 1, void);
 
-    py::stack<K> k_obj;  SNK_KEEP(k_obj);
+    py::stack<K> k_obj;
     constant_divisions::H = py::truediv(1, 3) < 0.5;
 
     // L29: print(f(), Y, _Z, W, A, B, C, D, F, G, H, I, K())
     double print_arg0 = constant_divisions::f(Y, Z_, W);
 
-    bool print_arg10 = constant_divisions::H;
+    bool print_arg10 = constant_divisions::H;  SNK_ROOTS(k_obj, (K*) print_arg12);
 
     K* print_arg12 = py::init_fresh(k_obj.make(), Y, py::truediv(1, 8));
             SNK_KEEP(print_arg12); SNK_GC();

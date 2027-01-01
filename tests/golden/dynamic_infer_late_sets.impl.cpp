@@ -445,11 +445,10 @@ std::variant<double, Int> power_g(list<Int> ds)
 
     std::variant<double, Int> t = std::variant<double, Int>{std::in_place_index<1>, 0};
     std::int64_t count125_16 = 0;
-            SNK_ROOTS(ds, t, (Int) counted125_16, (py::shadow::ErasedWide) held, (Any) snk_u_1,
-                    (Any) snk_u);
+            SNK_ROOTS(ds, t, (Int) counted125_16, (Int) i, (Int) d, (Any) snk_u_1, (Any) snk_u);
     for (Int counted125_16 : ds) {  SNK_KEEP(counted125_16); SNK_GC_POLL(125);
-        auto held = std::pair<Int, Int>{count125_16, counted125_16};  SNK_KEEP(held);
-        auto& [i, d] = held;
+        Int i = py::small(count125_16);  SNK_KEEP(i);
+        Int d = counted125_16;  SNK_KEEP(d);
         count125_16 += 1;
         // L126: t += d * 2 ** i
         Any snk_u_1 = std::visit([](const auto& v) { return py::box(v); }, t);  SNK_KEEP(snk_u_1);

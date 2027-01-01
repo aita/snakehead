@@ -194,16 +194,16 @@ list<str> Last::snk_h_get0_names()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Mid>) mid_obj, (py::stack<Low>) low_obj, (A*) make_1, (str) snk_u,
-            (A*) make_2, (str) snk_u_1, (Last*) tmp_1, (str) snk_u_2, (A*) make_3, (str) snk_u_3,
-            (Int) snk_u_4, (Square*) tmp_3, (py::shadow::ErasedWide) held, (A*) a_item_1, (A*) a_1,
-            (A*) c_1, (A*) c_2, (Int) snk_u_7);
 
-    py::stack<Mid> mid_obj;  SNK_KEEP(mid_obj);
-    py::stack<Low> low_obj;  SNK_KEEP(low_obj);
+    py::stack<Mid> mid_obj;
+    py::stack<Low> low_obj;
     class_level_final::snk_h_class_AZd_names = py::stored_global<list<str>>(list<str>{"a"});
-
+            SNK_ROOTS((py::stack<Mid>) mid_obj, (py::stack<Low>) low_obj, (A*) make_1, (str) snk_u,
+                    (A*) make_2, (str) snk_u_1, (Last*) tmp_1, (str) snk_u_2, (A*) make_3,
+                    (str) snk_u_3, (Int) snk_u_4, (Square*) tmp_3, (py::shadow::ErasedWide) held,
+                    (A*) a_item_1, (A*) a_1, (A*) c_1, (A*) c_2, (Int) snk_u_7);
     // L29: print(type(A.make(1)).__name__, A.count())
+
     A* make_1 = py::class_object<A>()->make(1);  SNK_KEEP(make_1); SNK_CHECK_GC(29);
     str snk_u = py::type_attr_name(py::type_of(make_1));
             SNK_KEEP(snk_u); SNK_DROP(make_1); SNK_GC();
@@ -260,10 +260,11 @@ void snk_h_top()
             py::print(snk_u_6, c_2->x);  SNK_DROP(c_2); SNK_CHECK(78);
         }
     }
+            SNK_KEEP(mid_obj);
     // L79: print(Mid(4).copy().twice(), Low(1).copy().twice())
     A* copy_2 = py::init(mid_obj.make(), 4)->copy();  SNK_CHECK(79); SNK_GC_WITH(copy_2);
     Mid* tmp_4 = py::narrow_object<Mid, A>(copy_2);  SNK_CHECK(79); SNK_GC_WITH(tmp_4);
-    Int snk_u_7 = tmp_4->twice();  SNK_KEEP(snk_u_7);
+    Int snk_u_7 = tmp_4->twice();  SNK_KEEP(snk_u_7, low_obj);
     Low* copy_3 = py::init(low_obj.make(), 1)->copy();  SNK_CHECK(79); SNK_GC_WITH(copy_3);
     Int snk_u_8 = copy_3->twice();
     py::print(snk_u_7, snk_u_8);  SNK_CHECK_GC(79);

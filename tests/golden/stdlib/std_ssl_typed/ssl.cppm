@@ -766,7 +766,16 @@ SSLContext* _create_unverified_context(Any protocol, Any cert_reqs, bool check_h
         Any cafile = Any(), Any capath = Any(), Any cadata = Any());
 
 // L879: def _create_default_https_context() -> SSLContext:
-SNK_SMALL SSLContext* _create_default_https_context();
+inline SNK_SMALL SSLContext* _create_default_https_context()
+{
+    SNK_LIB_FRAME(SSLContext*);
+
+    // L880: return create_default_context()
+    SSLContext* create_default_context_1 =
+            ssl::create_default_context(ssl::snk_h_default_create_default_contextZd_purpose, Any(),
+            Any(), Any());  SNK_CHECK(880);
+    return create_default_context_1;
+}
 
 // L883: def _create_stdlib_context(protocol: Any = None, *, cert_reqs: Any = 0, cafile: Any = None)
 //         -> SSLContext:
@@ -782,7 +791,10 @@ bytes RAND_bytes(Int n);
 //
 // It is necessary to seed the PRNG with RAND_add() on some platforms before
 // using the ssl() function.
-SNK_SMALL bool RAND_status();
+inline SNK_SMALL bool RAND_status()
+{
+    return py::ssl::random_ready();
+}
 
 // L1306: def RAND_add(string: Any, entropy: float, /) -> None:
 // Mix string into the OpenSSL PRNG state.

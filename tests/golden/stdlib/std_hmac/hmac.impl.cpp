@@ -349,9 +349,9 @@ SNK_SMALL HMAC* new_(bytes key, Optional<bytes> msg, Any digestmod)
 // A hashlib constructor returning a new hash object.
 SNK_SMALL bytes digest(bytes key, bytes msg, Any digest)
 {
-    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), key, msg, digest, (py::stack<HMAC>) hmac_obj);
+    SNK_LIB_FRAME(bytes);
 
-    py::stack<HMAC> hmac_obj;  SNK_KEEP(hmac_obj);
+    py::stack<HMAC> hmac_obj;  SNK_ROOTS_IN(py::ctx(), key, msg, digest, hmac_obj);
     // L162: return HMAC(key, msg, digest).digest()
     HMAC* hmac_1 = py::init_rooted(hmac_obj.make(), key, Optional<bytes>{py::some, msg}, digest);
             SNK_DROP(digest, key, msg); SNK_CHECK(162);

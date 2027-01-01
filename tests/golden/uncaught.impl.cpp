@@ -83,9 +83,9 @@ Int middle(Int n)
 // L39: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 39, void);  SNK_ROOTS((py::stack<Square>) square_obj);
+    SNK_DEF("main", 39, void);
 
-    py::stack<Square> square_obj;  SNK_KEEP(square_obj);
+    py::stack<Square> square_obj;  SNK_ROOTS(square_obj);
     Square* s = py::init(square_obj.make(), 3);  SNK_CHECK_GC(40);
     py::print(s->name, s->sides, s->size);  SNK_CHECK_GC(41);
     SNK_TRY {

@@ -21,13 +21,20 @@ import snakehead;
 namespace snk::_dyn_builtins {
 
 namespace py = snakehead;
-using py::Any;
+using py::Any, py::str;
 
 }  // namespace snk::_dyn_builtins
 
 export namespace snk::_dyn_builtins {
 
 // L144: def repr_(obj, /):
-SNK_SMALL Any snk_u_repr_(Any obj);
+inline SNK_SMALL Any snk_u_repr_(Any obj)
+{
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), obj);
+
+    // L145: return repr(obj)
+    str tmp_1 = py::dyn::as_str(py::dyn::repr_text(obj));  SNK_CHECK(145);
+    return py::box(tmp_1);
+}
 
 }  // namespace snk::_dyn_builtins

@@ -7,11 +7,12 @@ file threading.cppm ../../stdlib/threading.py
 230 496 if not self._cond.wait_for(lambda: self._state != 0, timeout):
 242 408 class Barrier:
 325 577 class Thread:
-432 658 def run() -> None:
-445 659 function(a)
-455 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
-457 658 def run() -> None:
-458 660 return run
+385 34 def get_ident() -> int:
+435 658 def run() -> None:
+448 659 function(a)
+458 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
+460 658 def run() -> None:
+461 660 return run
 file threading.impl.cpp ../../stdlib/threading.py
 48 97 def __init__(self) -> None:
 50 98 self._state: int = 0
@@ -284,40 +285,39 @@ l 673 675
 807 642 def is_alive(self) -> bool:
 809 644 return self._started != 0 and not _thread_done(self)
 813 496 if not self._cond.wait_for(lambda: self._state != 0, timeout):
-821 34 def get_ident() -> int:
-831 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-841 49 def _lock_release(lock: Lock) -> None: ...
-849 53 def _lock_locked(lock: Lock) -> bool: ...
-855 58 def _lock_restore(lock: Lock) -> None: ...
-861 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-869 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-879 70 def _thread_done(thread: Thread) -> bool: ...
-885 74 def _isnan(x: float) -> bool: ...
-891 77 def _check_range(timeout: float) -> None:
-895 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-897 79 raise ValueError("Invalid value NaN (not a number)")
-900 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-903 81 raise OverflowError("timestamp out of range for platform time_t")
-909 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-913 85 _check_range(timeout)
-914 86 if not blocking and timeout != -1.0:
-916 87 raise ValueError("can't specify a timeout for a non-blocking call")
-919 88 if timeout < 0 and timeout != -1.0:
-921 89 raise ValueError("timeout value must be a non-negative number")
-927 346 def _time() -> float: ...
-933 567 def _newname(target: str) -> str:
+823 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+833 49 def _lock_release(lock: Lock) -> None: ...
+841 53 def _lock_locked(lock: Lock) -> bool: ...
+847 58 def _lock_restore(lock: Lock) -> None: ...
+853 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+861 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+871 70 def _thread_done(thread: Thread) -> bool: ...
+877 74 def _isnan(x: float) -> bool: ...
+883 77 def _check_range(timeout: float) -> None:
+887 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+889 79 raise ValueError("Invalid value NaN (not a number)")
+892 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+895 81 raise OverflowError("timestamp out of range for platform time_t")
+901 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+905 85 _check_range(timeout)
+906 86 if not blocking and timeout != -1.0:
+908 87 raise ValueError("can't specify a timeout for a non-blocking call")
+911 88 if timeout < 0 and timeout != -1.0:
+913 89 raise ValueError("timeout value must be a non-negative number")
+919 346 def _time() -> float: ...
+925 567 def _newname(target: str) -> str:
+930 569 with _counter_lock:
+933 570 _counter += 1
+935 571 n = _counter
+l 932 936
 938 569 with _counter_lock:
-941 570 _counter += 1
-943 571 n = _counter
-l 940 944
-946 569 with _counter_lock:
-947 572 if target != "":
-949 573 return f"Thread-{n} ({target})"
-954 574 return f"Thread-{n}"
-963 30 TIMEOUT_MAX: float = 9223372036.0
-967 400 _counter_lock = Lock()
-969 401 _counter: int = 0
-974 30 TIMEOUT_MAX: float = 9223372036.0
+939 572 if target != "":
+941 573 return f"Thread-{n} ({target})"
+946 574 return f"Thread-{n}"
+955 30 TIMEOUT_MAX: float = 9223372036.0
+959 400 _counter_lock = Lock()
+961 401 _counter: int = 0
+966 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_lent.cppm threads_lent.py
 32 10 class Table:
 file threads_lent.impl.cpp threads_lent.py

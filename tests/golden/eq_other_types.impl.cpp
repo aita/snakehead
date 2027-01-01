@@ -60,37 +60,37 @@ void D::init_(Int n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<A>) a_obj, (py::stack<A>) a_obj_1, (py::stack<C>) c_obj,
-            (py::stack<C>) c_obj_1, (py::stack<C>) c_obj_2, (py::stack<C>) c_obj_3,
-            (py::stack<D>) d_obj, (py::stack<D>) d_obj_1);
 
-    py::stack<A> a_obj;  SNK_KEEP(a_obj);
-    py::stack<A> a_obj_1;  SNK_KEEP(a_obj_1);
-    py::stack<C> c_obj;  SNK_KEEP(c_obj);
-    py::stack<C> c_obj_1;  SNK_KEEP(c_obj_1);
-    py::stack<C> c_obj_2;  SNK_KEEP(c_obj_2);
-    py::stack<C> c_obj_3;  SNK_KEEP(c_obj_3);
-    py::stack<D> d_obj;  SNK_KEEP(d_obj);
-    py::stack<D> d_obj_1;  SNK_KEEP(d_obj_1);
+    py::stack<A> a_obj;
+    py::stack<A> a_obj_1;
+    py::stack<C> c_obj;
+    py::stack<C> c_obj_1;
+    py::stack<C> c_obj_2;
+    py::stack<C> c_obj_3;
+    py::stack<D> d_obj;
+    py::stack<D> d_obj_1;
 
     eq_other_types::a = py::stored_global<A*>(py::init(py::make<A>(), 1));
     eq_other_types::b = py::stored_global<B*>(py::init(py::make<B>(), 1));
+            SNK_ROOTS(a_obj, a_obj_1, (py::stack<C>) c_obj, (py::stack<C>) c_obj_1,
+                    (py::stack<C>) c_obj_2, (py::stack<C>) c_obj_3, (py::stack<D>) d_obj,
+                    (py::stack<D>) d_obj_1);
     py::print(false, true, false, false, eq_other_types::a->eq_(py::init(a_obj.make(), 1)),
             !eq_other_types::a->eq_(py::init(a_obj_1.make(), 2)));  SNK_GC();
     // L46: print(a == b, b == a, b != C(), C() == C(), C() == 1.5)
-    B* part_compared_0 = eq_other_types::b;
+    B* part_compared_0 = eq_other_types::b;  SNK_KEEP(c_obj);
     C* part_compared_1 = c_obj.make();  SNK_GC();
-    bool part_compared_2 = true;
-    bool snk_u = c_obj_1.make()->eq_(c_obj_2.make());  SNK_GC();
+    bool part_compared_2 = true;  SNK_KEEP(c_obj_1, c_obj_2);
+    bool snk_u = c_obj_1.make()->eq_(c_obj_2.make());  SNK_GC(); SNK_KEEP(c_obj_3);
     C* part_compared_0_2 = c_obj_3.make();  SNK_GC();
     double part_compared_1_2 = 1.5;
     bool part_compared_2_2 = false;
-    py::print(false, false, part_compared_2, snk_u, part_compared_2_2);  SNK_GC();
+    py::print(false, false, part_compared_2, snk_u, part_compared_2_2);  SNK_GC(); SNK_KEEP(d_obj);
     // L47: print(D(1) == a, a == D(1), a == [1], (1, 2) != b)
     D* part_compared_0_3 = py::init_fresh(d_obj.make(), 1);  SNK_GC();
     A* part_compared_1_3 = eq_other_types::a;
     bool part_compared_2_3 = false;
-    A* part_compared_0_4 = eq_other_types::a;
+    A* part_compared_0_4 = eq_other_types::a;  SNK_KEEP(d_obj_1);
     D* part_compared_1_4 = py::init_fresh(d_obj_1.make(), 1);  SNK_GC();
     bool part_compared_2_4 = false;
     A* part_compared_0_5 = eq_other_types::a;

@@ -289,7 +289,7 @@ list<Int> snk_h_cached_edges(Int how, Int n)
 {
     SNK_LIB_FRAME(list<Int>);
 
-    std::pair<Int, Int> key = std::pair<Int, Int>{how, n};  SNK_ROOTS_IN(py::ctx(), n, key);
+    std::pair<Int, Int> key = std::pair<Int, Int>{how, n};
 
     if (functools_cache_objects::snk_h_cache_edges.contains(key)) {
         functools_cache_objects::snk_h_hits_edges += 1;
@@ -305,6 +305,7 @@ list<Int> snk_h_cached_edges(Int how, Int n)
     functools_cache_objects::snk_h_misses_edges += 1;
     functools_cache_objects::snk_h_misses_edges =
             py::stored_global<Int>(functools_cache_objects::snk_h_misses_edges);
+            SNK_ROOTS_IN(py::ctx(), key);
 
     list<Int> result = functools_cache_objects::_decorated_edges(n);  SNK_CHECK(39);
 

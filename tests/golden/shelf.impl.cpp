@@ -89,9 +89,8 @@ Int inner_closure_0::operator()(Int k)
 Int nested(Int n)
 {
     SNK_DEF("nested", 46, Int);
-    SNK_ROOTS((py::stack<py::fn_object<fn<Int(Int)>, inner_closure_0>>) inner_frame);
 
-    py::stack<py::fn_object<fn<Int(Int)>, inner_closure_0>> inner_frame;  SNK_KEEP(inner_frame);
+    py::stack<py::fn_object<fn<Int(Int)>, inner_closure_0>> inner_frame;  SNK_ROOTS(inner_frame);
 
     fn<Int(Int)> inner = py::in_frame(inner_frame.make(inner_closure_0{n}));
 
@@ -104,18 +103,18 @@ Int nested(Int n)
 void main()
 {
     SNK_DEF("main", 55, void);
-    SNK_ROOTS((py::stack<::snk::tools::Counter>) counter_obj, (Int) snk_u, (Int) snk_u_1,
-            (Int) bump_1, (Int) count_items_1, (Int) shadowed_1, (Int) snk_u_3, (list<Int>) comp,
-            (list<str>) comp_2);
 
-    py::stack<::snk::tools::Counter> counter_obj;  SNK_KEEP(counter_obj);
+    py::stack<::snk::tools::Counter> counter_obj;
+            SNK_ROOTS((py::stack<::snk::tools::Counter>) counter_obj, (Int) snk_u, (Int) snk_u_1,
+                    (Int) bump_1, (Int) count_items_1, (Int) shadowed_1, (Int) snk_u_3,
+                    (list<Int>) comp, (list<str>) comp_2);
     py::print(::snk::colors::RED, ::snk::colors::GREEN,
             ::snk::colors::mix(::snk::colors::RED, ::snk::colors::GREEN),
             ::snk::colors::Shade::DARK, enum_value_(::snk::colors::Shade::LIGHT));
             SNK_CHECK_GC(56);
     // L57: print(double(4), triple(2), Counter(3).bump(), tools.double(5))
     Int snk_u = ::snk::tools::double_(4);  SNK_KEEP(snk_u);
-    Int snk_u_1 = ::snk::tools::triple(2);  SNK_KEEP(snk_u_1);
+    Int snk_u_1 = ::snk::tools::triple(2);  SNK_KEEP(snk_u_1, counter_obj);
     Int bump_1 = py::init(counter_obj.make(), 3)->bump();  SNK_KEEP(bump_1); SNK_GC();
     py::print(snk_u, snk_u_1, bump_1, ::snk::tools::double_(5));  SNK_CHECK_GC(57);
     // L58: print(count_items([1, 2, 3]), shadowed(), lazy_area(2.0, 3.5), lazy_root(16.0),

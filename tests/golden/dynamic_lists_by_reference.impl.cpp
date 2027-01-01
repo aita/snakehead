@@ -154,7 +154,7 @@ void snk_h_ov200_all_ways(list<Int> l, Int v)
     Int item_1{};
     SNK_REQUIRE(l.item(0, item_1), 39);  SNK_KEEP(item_1);
     Int snk_u_1 = l[-1];  SNK_KEEP(snk_u_1);
-    bool snk_u_2 = l.contains(v);  SNK_GC();
+    bool snk_u_2 = l.contains(v);
     Int snk_u_3 = l.count(v);  SNK_KEEP(snk_u_3); SNK_GC();
     Int tmp_1 = l.index(v);  SNK_KEEP(tmp_1); SNK_DROP(v); SNK_CHECK_GC(39);
     py::print(snk_u, item_1, snk_u_1, snk_u_2, snk_u_3, tmp_1, py::py_eq(l, l.copy()), l);
@@ -181,7 +181,7 @@ void snk_h_ov250_all_ways(list<double> l, double v)
     double item_1{};
     SNK_REQUIRE(l.item(0, item_1), 39);
     double snk_u_1 = l[-1];
-    bool snk_u_2 = l.contains(v);  SNK_GC();
+    bool snk_u_2 = l.contains(v);
     Int snk_u_3 = l.count(v);  SNK_KEEP(snk_u_3); SNK_GC();
     Int tmp_1 = l.index(v);  SNK_KEEP(tmp_1); SNK_CHECK_GC(39);
     py::print(snk_u, item_1, snk_u_1, snk_u_2, snk_u_3, tmp_1, py::py_eq(l, l.copy()), l);
@@ -209,7 +209,7 @@ void snk_h_ov300_all_ways(list<str> l, str v)
     str item_1{};
     SNK_REQUIRE(l.item(0, item_1), 39);  SNK_KEEP(item_1);
     str snk_u_1 = l[-1];  SNK_KEEP(snk_u_1);
-    bool snk_u_2 = l.contains(v);  SNK_GC();
+    bool snk_u_2 = l.contains(v);
     Int snk_u_3 = l.count(v);  SNK_KEEP(snk_u_3); SNK_GC();
     Int tmp_1 = l.index(v);  SNK_KEEP(tmp_1); SNK_DROP(v); SNK_CHECK_GC(39);
     py::print(snk_u, item_1, snk_u_1, snk_u_2, snk_u_3, tmp_1, py::py_eq(l, l.copy()), l);
@@ -314,16 +314,17 @@ void clear_closure_4::operator()(list<Int> l)
 void main()
 {
     SNK_DEF("main", 50, void);
-    SNK_ROOTS((py::stack<T>) t_obj, (list<Int>) xs, (list<Int>) r, (C*) c, (list<C*>) snk_u,
-            (C*) item_1, (fn<void(list<Int>)>) srt, (fn<Int(list<Int>)>) walk, (Int) result_1,
-            (
-            fn<std::tuple<list<Int>, Int, Int, list<Int>, list<Int>, list<Int>, list<Int>,
-            list<Int>, tuple_of<Int>, list<std::pair<Int, Int>>>(list<Int>)>) back,
-            (
-            std::tuple<list<Int>, Int, Int, list<Int>, list<Int>, list<Int>, list<Int>, list<Int>,
-            tuple_of<Int>, list<std::pair<Int, Int>>>) result_2, (fn<void(list<Int>)>) clear);
 
-    py::stack<T> t_obj;  SNK_KEEP(t_obj);
+    py::stack<T> t_obj;
+            SNK_ROOTS(t_obj, (list<Int>) xs, (list<Int>) r, (C*) c, (list<C*>) snk_u, (C*) item_1,
+                    (fn<void(list<Int>)>) srt, (fn<Int(list<Int>)>) walk, (Int) result_1,
+                    (
+                    fn<std::tuple<list<Int>, Int, Int, list<Int>, list<Int>, list<Int>, list<Int>,
+                    list<Int>, tuple_of<Int>, list<std::pair<Int, Int>>>(list<Int>)>) back,
+                    (
+                    std::tuple<list<Int>, Int, Int, list<Int>, list<Int>, list<Int>, list<Int>,
+                    list<Int>, tuple_of<Int>, list<std::pair<Int, Int>>>) result_2,
+                    (fn<void(list<Int>)>) clear);
     T* t = py::init_rooted(t_obj.make());  SNK_CHECK_GC(51);
     list<Int> xs{1, 2};  SNK_KEEP(xs);
     list<Int> r = dynamic_lists_by_reference::snk_h_ov200_grow(xs, 7);  SNK_KEEP(r); SNK_CHECK(53);
@@ -388,8 +389,8 @@ Any pairs(str xs)
     {  SNK_ROOTS(xs, comp);
         auto held = xs.each_char();  SNK_GC_WITH(held);
         for (str counted116_31 : held) {  SNK_GC_WITH(held, counted116_31); SNK_POLL(116);
-            auto held_2 = std::pair<Int, str>{count116_31, counted116_31};
-            auto& [i, x] = held_2;
+            Int i = py::small(count116_31);
+            str x = counted116_31;
             count116_31 += 1;
             comp.append(py::box(std::pair<Any, Any>{py::box(i), py::box(x)}));  SNK_CHECK(116);
         }

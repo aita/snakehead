@@ -7135,19 +7135,20 @@ std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*, TextIOW
 
     std::int64_t count2879_16 = 0;
             SNK_ROOTS_IN(py::ctx(), file, mode, buffering, encoding, errors, newline,
-                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (FileIO*) raw,
+                    (py::shadow::ErasedWide) held, (Int) i, (str) c, (FileIO*) raw,
                     (TextIOWrapper*) f, (BufferedIOBase*) _buffered_1, (Int) size);
     {
         auto&& held = mode.each_char();  SNK_KEEP(held);
         for (str counted2879_16 : held) {
-            auto held_2 = std::pair<Int, str>{count2879_16, counted2879_16};  SNK_KEEP(held_2);
-            auto& [i, c] = held_2;
+            Int i = py::small(count2879_16);  SNK_KEEP(i);
+            str c = counted2879_16;  SNK_KEEP(c);
             count2879_16 += 1;
             if (!py::text_has("rwxabt+", c) || mode.slice(0, i).contains(c)) {
                 // L2881: raise ValueError(f"invalid mode: {mode!r}")
                 SNK_RAISE(py::exception_with<ValueError>(
                         py::box(py::format("invalid mode: ", py::repr(mode)))), 2881);
             }
+                    SNK_DROP(c);
         }
     }
     bool binary = mode.contains("b");
@@ -7160,8 +7161,8 @@ std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*, TextIOW
     //            raise ValueError("must have exactly one of create/read/write/append mode")
     std::int64_t len_of_comp = 0;
     {
-        auto&& held_3 = mode.each_char();
-        for (str c_2 : held_3) {
+        auto&& held_2 = mode.each_char();
+        for (str c_2 : held_2) {
             if (py::text_has("rwxa", c_2)) {
                 len_of_comp += 1;
             }
@@ -7255,26 +7256,6 @@ std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*, TextIOW
             SNK_CHECK(2912);
     return std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*, TextIOWrapper*>{
             std::in_place_index<2>, bufferedwriter_1};
-}
-
-// L2915: def open_dynamic(file: str, mode: str = "r", buffering: int = -1, encoding: str | None =
-//         None, errors: str | None = None, newline: str | None = None) -> TextIOWrapper | FileIO |
-//         BufferedReader | BufferedWriter | BufferedRandom:
-// open() of dynamic code, whose path and mode are Anys (Check.overload_call).
-SNK_SMALL std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*,
-        TextIOWrapper*> open_dynamic(str file, str mode, Int buffering, Optional<str> encoding,
-        Optional<str> errors, Optional<str> newline)
-{
-    SNK_LIB_FRAME(
-            std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*,
-            TextIOWrapper*>);  SNK_ROOTS_IN(py::ctx(), file);
-
-    // L2918: return open_as(file, mode, buffering, encoding, errors, newline, True)
-    std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*,
-            TextIOWrapper*> open_as_1 = io::open_as(
-            std::variant<::snk::snakehead_files::PathLike*, Int, str>{std::in_place_index<2>, file},
-            mode, buffering, encoding, errors, newline, true);  SNK_CHECK(2918);
-    return open_as_1;
 }
 
 // L2942: def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str |

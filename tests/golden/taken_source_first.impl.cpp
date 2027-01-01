@@ -67,9 +67,12 @@ void main()
 {
     SNK_DEF("main", 23, void);
 
-    py::Cell<list<Int>>* ys = py::make<py::Cell<list<Int>>>();
-            SNK_ROOTS(ys, (py::stack<H>) h_obj, (py::stack<H>) h_obj_1, (py::stack<H>) h_obj_2,
-                    (py::stack<H>) h_obj_3,
+    py::stack<H> h_obj;
+    py::stack<H> h_obj_1;
+    py::stack<H> h_obj_2;
+    py::stack<H> h_obj_3;
+    py::stack<py::fn_object<fn<Int()>, put_closure_2>> put_frame;
+            SNK_ROOTS(h_obj, (py::stack<H>) h_obj_1, (py::stack<H>) h_obj_2, (py::stack<H>) h_obj_3,
                     (py::stack<py::fn_object<fn<Int()>, put_closure_2>>) put_frame, (H*) h,
                     (list<Int>) taken25_26, (Int) max_of_comp, (Iterator<Int>*) taken28_17,
                     (list<Int>) comp, (Int) elt, (Iterator<Int>*) generator_1,
@@ -77,11 +80,6 @@ void main()
                     (Iterator<Int>*) generator_2, (fn<Int(Int)>) snk_u, (Iterator<Int>*) taken32_17,
                     (list<Int>) comp_3, (Int) elt_3, (Iterator<Int>*) generator_3,
                     (list<Int>) taken40_26);
-    py::stack<H> h_obj;  SNK_KEEP(h_obj);
-    py::stack<H> h_obj_1;  SNK_KEEP(h_obj_1);
-    py::stack<H> h_obj_2;  SNK_KEEP(h_obj_2);
-    py::stack<H> h_obj_3;  SNK_KEEP(h_obj_3);
-    py::stack<py::fn_object<fn<Int()>, put_closure_2>> put_frame;  SNK_KEEP(put_frame);
     H* h = py::init_rooted(h_obj.make());  SNK_KEEP(h); SNK_CHECK_GC(24);
     // L25: print(sum((x for x in h.xs), h.swap()))
     list<Int> taken25_26 = h->xs;  SNK_KEEP(taken25_26);
@@ -135,7 +133,7 @@ void main()
         max_of_comp = arg1_of_comp_2;  SNK_KEEP(max_of_comp);
     }
     Int taken_items26_10 = max_of_comp;
-    py::print(taken_items26_10);  SNK_CHECK_GC(26);
+    py::print(taken_items26_10);  SNK_CHECK_GC(26); SNK_KEEP(h_obj_1);
     h = py::init_rooted(h_obj_1.make());  SNK_KEEP(h); SNK_CHECK_GC(27);
     // L28: print(sorted(iter(h.xs), reverse=h.swap() == 1))
     Iterator<Int>* taken28_17 = py::iter_list(h->xs);  SNK_KEEP(taken28_17); SNK_GC();
@@ -150,7 +148,7 @@ void main()
             SNK_KEEP(elt); SNK_DROP(generator_1); SNK_CHECK(28);
     comp.sort(arg1_of_comp_3);  SNK_GC();
     list<Int> taken_items28_10 = comp;  SNK_DROP(comp);
-    py::print(taken_items28_10);  SNK_CHECK_GC(28);
+    py::print(taken_items28_10);  SNK_CHECK_GC(28); SNK_KEEP(h_obj_2);
     h = py::init_rooted(h_obj_2.make());  SNK_KEEP(h); SNK_CHECK_GC(29);
     // L30: print(sorted(reversed(h.xs), reverse=h.swap() == 1))
     Iterator<Int>* taken30_17 = py::reversed_list(h->xs);  SNK_KEEP(taken30_17);
@@ -165,7 +163,7 @@ void main()
             SNK_KEEP(elt_2); SNK_DROP(generator_2); SNK_CHECK(30);
     comp_2.sort(arg1_of_comp_4);  SNK_GC();
     list<Int> taken_items30_10 = comp_2;  SNK_DROP(comp_2);
-    py::print(taken_items30_10);  SNK_CHECK_GC(30);
+    py::print(taken_items30_10);  SNK_CHECK_GC(30); SNK_KEEP(h_obj_3);
     h = py::init_rooted(h_obj_3.make());  SNK_KEEP(h); SNK_CHECK_GC(31);
     // L32: print(sorted(map(lambda x: x + 1, h.xs), reverse=h.swap() == 1))
     fn<Int(Int)> snk_u = lambda_closure_1{};  SNK_KEEP(snk_u);
@@ -183,12 +181,13 @@ void main()
     comp_3.sort(arg1_of_comp_5);  SNK_GC();
     list<Int> taken_items32_10 = comp_3;  SNK_DROP(comp_3);
     py::print(taken_items32_10);  SNK_CHECK_GC(32);
-    ys->value = py::stored<list<Int>>(ys, list<Int>{1, 2});
+    py::Cell<list<Int>>* ys = py::make<py::Cell<list<Int>>>();
+    ys->value = py::stored<list<Int>>(ys, list<Int>{1, 2});  SNK_KEEP(put_frame);
 
     fn<Int()> put = py::in_frame(put_frame.make(put_closure_2{ys}));
 
     // L40: print(sum((y for y in ys), put()))
-    list<Int> taken40_26 = ys->value;  SNK_KEEP(taken40_26); SNK_DROP(ys);
+    list<Int> taken40_26 = ys->value;  SNK_KEEP(taken40_26);
 
     Int result_1 = put();  SNK_CHECK(40); SNK_GC_WITH(result_1);
     Int arg1_of_comp_6 = result_1;

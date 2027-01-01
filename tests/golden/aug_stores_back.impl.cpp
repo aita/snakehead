@@ -96,13 +96,13 @@ SNK_SMALL list<Int> drop(dict<str, list<Int>> d)
 void main()
 {
     SNK_DEF("main", 28, void);
-    SNK_ROOTS((py::stack<C>) c_obj, (list<list<Int>>) a, (list<Int>) old_1, (list<Int>) b,
-            (list<Int>) old_2, (list<Int>) old_3, (list<Int>) old, (list<Int>) old_4,
-            (dict<str, list<Int>>) d, (list<Int>) old_5, (list<set<Int>>) s, (set<Int>) old_6,
-            (list<Int>) n, (Int) item_7);
 
-    py::stack<C> c_obj;  SNK_KEEP(c_obj);
-    list<list<Int>> a{list<Int>{1}};  SNK_KEEP(a);
+    py::stack<C> c_obj;
+    list<list<Int>> a{list<Int>{1}};
+            SNK_ROOTS((py::stack<C>) c_obj, a, (list<Int>) old_1, (list<Int>) b, (list<Int>) old_2,
+                    (list<Int>) old_3, (list<Int>) old, (list<Int>) old_4, (dict<str, list<Int>>) d,
+                    (list<Int>) old_5, (list<set<Int>>) s, (set<Int>) old_6, (list<Int>) n,
+                    (Int) item_7);
     SNK_TRY {
         // L31: a[0] += a.pop(-1)
         list<Int> item_1 = py::unfilled<list<Int>>();
@@ -144,7 +144,7 @@ void main()
     SNK_REQUIRE(a.put(0, old_3), 44);  SNK_DROP(old_3); SNK_GC();
     py::print(a, b);  SNK_CHECK_GC(45);
     b.append(77);
-    py::print(a, b);  SNK_DROP(b); SNK_CHECK_GC(47);
+    py::print(a, b);  SNK_DROP(b); SNK_CHECK_GC(47); SNK_KEEP(c_obj);
     C* c = py::init_rooted(c_obj.make());  SNK_CHECK_GC(48);
     list<Int> old = c->v;  SNK_KEEP(old);
     // L50: c.v += swap(c)
@@ -286,14 +286,13 @@ void places()
 {
     SNK_DEF("places", 126, void);
 
-    py::Cell<bytearray>* w = py::make<py::Cell<bytearray>>();
-            SNK_ROOTS(w, (py::stack<D>) d_obj,
-                    (py::stack<py::fn_object<fn<bytes()>, f_closure_0>>) f_frame, (bytearray) b,
-                    (dict<str, Int>) d, (bytearray) y, (bytearray) z, (bytearray) w2,
-                    (bytearray) old_3, (dict<Int, dict<str, Int>>) ds, (dict<str, Int>) q,
-                    (dict<str, Int>) old_4, (dict<str, Int>) e);
-    py::stack<D> d_obj;  SNK_KEEP(d_obj);
-    py::stack<py::fn_object<fn<bytes()>, f_closure_0>> f_frame;  SNK_KEEP(f_frame);
+    py::stack<D> d_obj;
+    py::stack<py::fn_object<fn<bytes()>, f_closure_0>> f_frame;
+            SNK_ROOTS(d_obj, (py::stack<py::fn_object<fn<bytes()>, f_closure_0>>) f_frame,
+                    (bytearray) b, (dict<str, Int>) d, (bytearray) y, (bytearray) z,
+                    (py::Cell<bytearray>*) w, (bytearray) w2, (bytearray) old_3,
+                    (dict<Int, dict<str, Int>>) ds, (dict<str, Int>) q, (dict<str, Int>) old_4,
+                    (dict<str, Int>) e);
     D* c = py::init_rooted(d_obj.make());  SNK_CHECK_GC(127);
     bytearray b = c->b;  SNK_KEEP(b);
     c->b += py::bytes_literal<"cd">();  SNK_GC();
@@ -332,7 +331,9 @@ void places()
     y += py::bytes_literal<"z">();  SNK_KEEP(y); SNK_GC();
     y *= 3;  SNK_KEEP(y); SNK_CHECK_GC(148);
     py::print(z, y);  SNK_GC();
-    w->value = py::stored<bytearray>(w, bytearray::of_view(py::bytes_literal<"w">()));  SNK_GC();
+    py::Cell<bytearray>* w = py::make<py::Cell<bytearray>>();  SNK_KEEP(w);
+    w->value = py::stored<bytearray>(w, bytearray::of_view(py::bytes_literal<"w">()));
+            SNK_GC(); SNK_KEEP(f_frame);
 
     fn<bytes()> f = py::in_frame(f_frame.make(f_closure_0{w}));
 

@@ -2991,12 +2991,6 @@ Any urlopen(Any url, Any data, Any timeout, Any context)
     return tmp_2;
 }
 
-// L123: def install_opener(opener: Any) -> None:
-SNK_SMALL void install_opener(Any opener)
-{
-    py::store_global(request::_opener, py::stored_global<Any>(opener));
-}
-
 // L131: def urlretrieve(url: str, filename: Any = None, reporthook: Any = None, data: Any = None)
 //         -> tuple[str, Any]:
 std::pair<str, Any> urlretrieve(str url, Any filename, Any reporthook, Any data)
@@ -3882,16 +3876,6 @@ dict<str, Any> getproxies_environment()
     return tmp_16;
 }
 
-// L745: def getproxies() -> dict[str, Any]:
-SNK_SMALL dict<str, Any> getproxies()
-{
-    SNK_LIB_FRAME(dict<str, Any>);
-
-    // L746: return getproxies_environment()
-    dict<str, Any> getproxies_environment_1 = request::getproxies_environment();  SNK_CHECK(746);
-    return getproxies_environment_1;
-}
-
 // L749: def proxy_bypass_environment(host: str, proxies: Any = None) -> bool:
 bool proxy_bypass_environment(str host, Any proxies)
 {
@@ -3990,17 +3974,6 @@ bool proxy_bypass_environment(str host, Any proxies)
     }
             SNK_CHECK(769);
     return false;
-}
-
-// L783: def proxy_bypass(host: str) -> bool:
-SNK_SMALL bool proxy_bypass(str host)
-{
-    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), host);
-
-    // L784: return proxy_bypass_environment(host)
-    bool proxy_bypass_environment_1 = request::proxy_bypass_environment(host, Any());
-            SNK_CHECK(784);
-    return proxy_bypass_environment_1;
 }
 
 }  // namespace snk::urllib::request

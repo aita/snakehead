@@ -11,7 +11,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -200,8 +199,8 @@ void renew(Data* d, Int rounds)
                 SNK_GC_WITH(d, rounds, r_from_1, r_to_1, r_range_1);
         Int r_big_1;
                 SNK_ROOTS(d, r_range_1, r_big_1, (list<Node*>) kept, (Int) snk_u_1,
-                        (list<Node*>) comp, (Node*) counted73_94, (py::shadow::ErasedWide) held_3,
-                        (Node*) new_node_3, (Node*) item_1);
+                        (list<Node*>) comp, (Node*) counted73_94, (Int) i_2, (Node*) new_node_3,
+                        (Node*) item_1);
         for (; r_range_1.next(r_big_1); ) {
                     SNK_KEEP(r_big_1); SNK_KEEP_MOVED(r_range_1); SNK_GC_POLL(64);
             list<Node*> kept = list<Node*>::to_fill();  SNK_KEEP(kept);
@@ -211,8 +210,8 @@ void renew(Data* d, Int rounds)
                 auto held = py::load(d->nodes);
                 for (Node* counted66_23 : held) {  SNK_GC_WITH(held, counted66_23);
                     SNK_REQUIRE(SNK_POLLED_WITH(held, counted66_23), 66);
-                    auto held_2 = std::pair<Int, Node*>{count66_23, counted66_23};
-                    auto& [i, node] = held_2;
+                    Int i = py::small(count66_23);
+                    Node* node = counted66_23;
                     count66_23 += 1;
                     if (py::own::mod<1>(i + r_big_1, Int(5)) != 0) {
                         kept.append(node, py::Asked{kept_own_2});
@@ -234,8 +233,8 @@ void renew(Data* d, Int rounds)
             list<Node*> comp = list<Node*>::to_fill();  SNK_KEEP(comp);
             std::int64_t count73_94 = 0;
             for (Node* counted73_94 : kept) {  SNK_KEEP(counted73_94); SNK_GC_POLL(73);
-                auto held_3 = std::pair<Int, Node*>{count73_94, counted73_94};  SNK_KEEP(held_3);
-                auto& [i_2, node_2] = held_3;
+                Int i_2 = py::small(count73_94);  SNK_KEEP(i_2);
+                Node* node_2 = counted73_94;
                 count73_94 += 1;
                 // L73: [None if i % 3 == 0 else node if i % 3 == 1 else new_node(i) for i, node in
                 //         enumerate(kept)]
@@ -278,8 +277,7 @@ void renew(Data* d, Int rounds)
                 SNK_DROP(d); SNK_GC();
     } else {
                 SNK_ROOTS(d, (list<Node*>) kept, (list<Node*>) comp, (Node*) counted73_94,
-                        (Int) snk_u, (py::shadow::ErasedWide) held_6, (Node*) new_node_7,
-                        (Node*) item_2);
+                        (Int) i_2, (Int) snk_u, (Node*) new_node_7, (Node*) item_2);
         for (std::int64_t r = r_a_1; r < r_b_1; ) {  SNK_GC_POLL(64);
             const std::int64_t r_end_1 = py::range_block_end(r, r_b_1, 1);
             for (; r < r_end_1; r++) {  SNK_GC();
@@ -287,11 +285,11 @@ void renew(Data* d, Int rounds)
                 std::int64_t count66_23 = 0;
                 py::ListNote kept_own_1 = kept.look();
                 {
-                    auto held_4 = py::load(d->nodes);
-                    for (Node* counted66_23 : held_4) {  SNK_GC_WITH(held_4, counted66_23);
-                        SNK_REQUIRE(SNK_POLLED_WITH(held_4, counted66_23), 66);
-                        auto held_5 = std::pair<Int, Node*>{count66_23, counted66_23};
-                        auto& [i, node] = held_5;
+                    auto held_2 = py::load(d->nodes);
+                    for (Node* counted66_23 : held_2) {  SNK_GC_WITH(held_2, counted66_23);
+                        SNK_REQUIRE(SNK_POLLED_WITH(held_2, counted66_23), 66);
+                        Int i = py::small(count66_23);
+                        Node* node = counted66_23;
                         count66_23 += 1;
                         if (py::own::mod<1>(i + r, Int(5)) != 0) {
                             kept.append(node, py::Asked{kept_own_1});
@@ -313,9 +311,8 @@ void renew(Data* d, Int rounds)
                 list<Node*> comp = list<Node*>::to_fill();  SNK_KEEP(comp);
                 std::int64_t count73_94 = 0;
                 for (Node* counted73_94 : kept) {  SNK_KEEP(counted73_94); SNK_GC_POLL(73);
-                    auto held_6 = std::pair<Int, Node*>{count73_94, counted73_94};
-                            SNK_KEEP(held_6);
-                    auto& [i_2, node_2] = held_6;
+                    Int i_2 = py::small(count73_94);  SNK_KEEP(i_2);
+                    Node* node_2 = counted73_94;
                     count73_94 += 1;
                     // L73: [None if i % 3 == 0 else node if i % 3 == 1 else new_node(i) for i, node
                     //         in enumerate(kept)]

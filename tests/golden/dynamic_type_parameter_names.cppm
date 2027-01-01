@@ -75,9 +75,9 @@ template <class W> W Holder::kept(W x, Int T)
 // L67: def made(self, x):
 template <class W> list<W> Holder::made(W x)
 {
-    SNK_DEF("made", 67, list<W>);  SNK_ROOTS(x, (py::stack<snk_h_type_T>) t_obj);
+    SNK_DEF("made", 67, list<W>);
 
-    py::stack<snk_h_type_T> t_obj;  SNK_KEEP(t_obj);
+    py::stack<snk_h_type_T> t_obj;  SNK_ROOTS(x, t_obj);
     py::print(py::init(t_obj.make(), dynamic_type_parameter_names::V)->n);  SNK_CHECK_GC(68);
     return list<W>{x};
 }

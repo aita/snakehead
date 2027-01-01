@@ -140,16 +140,16 @@ SNK_SMALL Movie* make(str title)
 void main()
 {
     SNK_DEF("main", 35, void);
-    SNK_ROOTS((py::stack<Movie>) movie_obj, (py::stack<Movie>) movie_obj_1,
-            (py::stack<Options>) options_obj, (py::stack<Shelf>) shelf_obj, (Movie*) m,
-            (str) describe_1, (Movie*) n, (str) describe_2, (Optional<Int>) snk_u, (Movie*) tmp_1,
-            (list<Movie*>) snk_u_1, (Movie*) tmp_2);
 
-    py::stack<Movie> movie_obj;  SNK_KEEP(movie_obj);
-    py::stack<Movie> movie_obj_1;  SNK_KEEP(movie_obj_1);
-    py::stack<Options> options_obj;  SNK_KEEP(options_obj);
-    py::stack<Shelf> shelf_obj;  SNK_KEEP(shelf_obj);
-    Movie* m = py::make<Movie>(py::KeyOrder<2>{0, 1}, "Alien", 1979);  SNK_KEEP(m);
+    py::stack<Movie> movie_obj;
+    py::stack<Movie> movie_obj_1;
+    py::stack<Options> options_obj;
+    py::stack<Shelf> shelf_obj;
+    Movie* m = py::make<Movie>(py::KeyOrder<2>{0, 1}, "Alien", 1979);
+            SNK_ROOTS((py::stack<Movie>) movie_obj, (py::stack<Movie>) movie_obj_1,
+                    (py::stack<Options>) options_obj, (py::stack<Shelf>) shelf_obj, m,
+                    (str) describe_1, (Movie*) n, (str) describe_2, (Optional<Int>) snk_u,
+                    (Movie*) tmp_1, (list<Movie*>) snk_u_1, (Movie*) tmp_2);
     // L37: print(m, describe(m), len(m))
     str describe_1 = typed_dicts::describe(m);  SNK_KEEP(describe_1); SNK_CHECK(37);
     py::print(m, describe_1, py::key_count(m));  SNK_DROP(describe_1); SNK_CHECK_GC(37);
@@ -168,17 +168,18 @@ void main()
     py::print(n, typed_dicts::union_text_(snk_u), tmp_1->year + 1);
             SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(41);
     py::del_key(n, 1, "year");  SNK_CHECK_GC(42);
-    py::print(n, py::key_count(n));  SNK_CHECK_GC(43);
-    Movie* late = movie_obj.make(py::KeyOrder<2>{1, 0}, "Late", 2001);  SNK_GC();
+    py::print(n, py::key_count(n));  SNK_CHECK_GC(43); SNK_KEEP(movie_obj);
+    Movie* late = movie_obj.make(py::KeyOrder<2>{1, 0}, "Late", 2001);
+            SNK_GC(); SNK_KEEP(movie_obj_1);
     py::print(late, late->eq_(movie_obj_1.make(py::KeyOrder<2>{0, 1}, "Late", 2001)), late->eq_(m));
             SNK_KEEP(m); SNK_CHECK_GC(45);
     Movie* alias = late;
     alias->title = py::stored<str>(alias, "Later");
-    py::print(late->title, late->title);  SNK_CHECK_GC(48);
+    py::print(late->title, late->title);  SNK_CHECK_GC(48); SNK_KEEP(options_obj);
     Options* o = options_obj.make(py::KeyOrder<3>{1, 2}, bool{}, "run", 2);  SNK_GC();
     py::print(o, py::has_key(o, 0));  SNK_CHECK_GC(50);
     py::key_add(o, 0)->verbose = true;  SNK_GC();
-    py::print(o);  SNK_CHECK_GC(52);
+    py::print(o);  SNK_CHECK_GC(52); SNK_KEEP(shelf_obj);
     Shelf* shelf = shelf_obj.make(py::KeyOrder<2>{0, 1}, "sci-fi",
             list<Movie*>{m, py::make<Movie>(py::KeyOrder<2>{0}, "Dune", Int{})});
             SNK_DROP(m); SNK_GC();

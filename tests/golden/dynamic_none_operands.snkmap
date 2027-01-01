@@ -133,35 +133,35 @@ f 1051 1056 113 say
 1108 119 return a.l[at(0)].l[at(0)].v
 f 1060 1120 118 chain
 1123 122 def swapped(q):
-1133 123 q.xs[0], q.xs[1] = at(q.xs[1]), at(8)
-1150 124 return q.xs
-f 1124 1153 122 swapped
-1156 27 ONE = I(1)
-1189 127 print(chain(N(1).add(N(2).add(N(3)))), swapped(S().fill()))
-1220 128 n = N(1).add(N(2))
-1226 129 print(n.nx.get(say(3)))
-1232 130 try:
-1234 131 n.nx.nx.get(say(4))
-l 1233 1243
-1245 133 print(e)
-l 1244 1247
-1249 134 loop = N(7)
-1251 135 loop.add(loop)
-1253 136 print(loop.l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].v)
-1370 137 every()
-f 1157 1371 1 <module>
-1375 27 ONE = I(1)
-g 1434
-1435 27 ONE = I(1)
-g 1437
-1438 27 ONE = I(1)
-g 1459
-1460 27 ONE = I(1)
-g 1462
-1463 27 ONE = I(1)
-g 1486
-1487 27 ONE = I(1)
-g 1489
-1490 27 ONE = I(1)
-g 1493
-1494 27 ONE = I(1)
+1134 123 q.xs[0], q.xs[1] = at(q.xs[1]), at(8)
+1152 124 return q.xs
+f 1124 1155 122 swapped
+1158 27 ONE = I(1)
+1191 127 print(chain(N(1).add(N(2).add(N(3)))), swapped(S().fill()))
+1222 128 n = N(1).add(N(2))
+1228 129 print(n.nx.get(say(3)))
+1234 130 try:
+1236 131 n.nx.nx.get(say(4))
+l 1235 1245
+1247 133 print(e)
+l 1246 1249
+1251 134 loop = N(7)
+1253 135 loop.add(loop)
+1255 136 print(loop.l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].v)
+1372 137 every()
+f 1159 1373 1 <module>
+1377 27 ONE = I(1)
+g 1436
+1437 27 ONE = I(1)
+g 1439
+1440 27 ONE = I(1)
+g 1461
+1462 27 ONE = I(1)
+g 1464
+1465 27 ONE = I(1)
+g 1488
+1489 27 ONE = I(1)
+g 1491
+1492 27 ONE = I(1)
+g 1495
+1496 27 ONE = I(1)

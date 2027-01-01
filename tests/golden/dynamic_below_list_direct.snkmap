@@ -205,12 +205,12 @@ file dynamic_below_list_direct.cppm dynamic_below_list_direct.py
 76 32 class Items(list):
 84 36 class Loud(Items):
 106 146 self.append = lambda x: print("own", x)
-112 144 class Own(list):
-126 150 class Later(list):
-142 61 for f in (lambda: q.pop(), lambda: q.pop(0), lambda: q[0], lambda: q[-1]):
-174 67 for f in (lambda: q.pop(5), lambda: q[3]):
-205 139 setattr(q, name, lambda x: print("mine", x))
-218 154 Later.append = lambda self, x: print("class", x)
+113 144 class Own(list):
+127 150 class Later(list):
+143 61 for f in (lambda: q.pop(), lambda: q.pop(0), lambda: q[0], lambda: q[-1]):
+175 67 for f in (lambda: q.pop(5), lambda: q[3]):
+206 139 setattr(q, name, lambda x: print("mine", x))
+220 154 Later.append = lambda self, x: print("class", x)
 file dynamic_below_list_direct.impl.cpp dynamic_below_list_direct.py
 26 7 def total(self):
 31 8 t = 0

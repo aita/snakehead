@@ -750,22 +750,24 @@ Any unread(Any pairs)
     n = py::box(Int(0));  SNK_GC_WITH(pairs, i, n);
     Int count149_21 = 0;
     Any counted149_21;
-            SNK_ROOTS(i, n, count149_21, counted149_21, (py::dyn::Loop) loop_1,
-                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
+            SNK_ROOTS(i, n, count149_21, counted149_21, (py::dyn::Loop) loop_1, (Any) unpacked149_2,
+                    (py::shadow::ErasedWide) held);
     // L149: for i, (a, b) in enumerate(pairs):
     //           n += a
     py::dyn::Loop loop_1 = py::dyn::loop(pairs);  SNK_KEEP(loop_1); SNK_CHECK_GC(149);
     while (loop_1.next(counted149_21)) {  SNK_KEEP(counted149_21); SNK_GC_POLL(149);
-        auto held = std::pair<Int, Any>{count149_21, counted149_21};  SNK_KEEP(held);
-        auto& [unpacked149, unpacked149_2] = held;
+        Int unpacked149 = count149_21;
+        Any unpacked149_2 = counted149_21;  SNK_KEEP(unpacked149_2);
         i = unpacked149;  SNK_KEEP(i);
         is_set_i = true;
-        auto held_2 = py::dyn::as_pair(py::dyn::unpacked(unpacked149_2, 2));  SNK_KEEP(held_2);
-        auto& [a, b] = held_2;  SNK_CHECK(149);
+        auto held = py::dyn::as_pair(py::dyn::unpacked(unpacked149_2, 2));
+                SNK_KEEP(held); SNK_DROP(unpacked149_2);
+        auto& [a, b] = held;  SNK_CHECK(149);
         count149_21 += 1;  SNK_KEEP(count149_21);
         n = py::dyn::iadd(n, a);  SNK_KEEP(n); SNK_CHECK(150);
     }
             SNK_DROP(loop_1, counted149_21); SNK_CHECK_GC(149);
+    Any x = n;
     // L151: x, y = n, i
     if (!is_set_i) {
         SNK_RAISE(py::exception_with<UnboundLocalError>(
@@ -774,8 +776,7 @@ Any unread(Any pairs)
                 151);
     }
     Int read151 = i;
-    auto held_3 = std::pair<Any, Int>{n, read151};
-    auto& [x, y] = held_3;
+    Int y = read151;
     return x;
 }
 
@@ -871,6 +872,7 @@ void snk_h_top()
 
     static constinit const py::dyn::Site site_plot_1{"plot"};
     static constinit const py::dyn::Site site_other_1{"other"};
+    py::stack<Stack> stack_obj;
             SNK_ROOTS((py::stack<Stack>) stack_obj, (Canvas*) canvas_1, (Any) tmp_1, (Any) tmp_2,
                     (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (py::shadow::ErasedWide) held,
                     (Any) colour_value, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,
@@ -885,7 +887,6 @@ void snk_h_top()
                     (Any) aug_item187_4, (str) word_2, (Any) aug_item188_0,
                     (::snk::_dyn_collections::Counter*) print_arg0, (Any) print_arg1,
                     (Int) print_arg2);
-    py::stack<Stack> stack_obj;  SNK_KEEP(stack_obj);
     ::snk::_dyn_bases::snk_h_init();
     ::snk::_dyn_collections::snk_h_init();
     dynamic_ways_at_once::t = py::stored_global<Any>(py::dyn::unbound());
@@ -986,7 +987,8 @@ void snk_h_top()
 
     Stack* stack_2 = py::init_rooted(py::make<Stack>(), py::dyn::omitted_value());
             SNK_KEEP(stack_2); SNK_CHECK_GC(62);
-    Any held62_3 = dynamic_ways_at_once::walk(stack_2);  SNK_KEEP(held62_3); SNK_CHECK(62);
+    Any held62_3 = dynamic_ways_at_once::walk(stack_2);
+            SNK_KEEP(held62_3); SNK_CHECK(62); SNK_KEEP(stack_obj);
 
     Stack* stack_3 = py::init_rooted(stack_obj.make(), py::box(list<Any>{py::box(Int(4))}));
             SNK_CHECK_GC(62);

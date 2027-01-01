@@ -147,32 +147,34 @@ template <class K> SNK_SMALL void drive(str name, fn<K(Int)> key, Int seed, Int 
 template <> inline void drive<Int>(str name, fn<Int(Int)> key, Int seed, Int steps, Int span)
 {
     SNK_DEF("drive", 16, void);
-    SNK_ROOTS(name, key, span, (py::stack<Random>) random_obj,
-            (py::stack<py::fn_object<fn<Int(Int)>, place_closure_0>>) place_frame,
-            (py::stack<py::fn_object<fn<void(Int, Int)>, store_closure_1>>) store_frame,
-            (dict<Int, Int>) d, (list<std::pair<Int, Int>>) held, (Int) sums, (Int) step_from_1,
-            (Int) step_to_1, (py::RangeLoop<true>) step_range_1, (Int) step_big_1, (Int) op,
-            (Int) k, (Int) at, (Int) value_1, (str) tmp_2, (Int) tmp_4, (Int) value_2,
-            (Int) value_3, (std::pair<Int, Int>) tmp_5, (std::pair<Int, Int>) tmp_6,
-            (dict<Int, Int>) own, (dict<Int, Int>) comp, (Int) i_from_2, (Int) i_to_2,
-            (py::RangeLoop<true>) i_range_2, (Int) i_big_2, (dict<Int, Int>) other,
-            (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3, (Int) below_4,
-            (list<Int>) comp_2, (list<Int>) comp_3, (list<Int>) comp_4, (list<Int>) comp_5,
-            (list<std::pair<Int, Int>>) comp_6, (Int) value_4, (str) tmp_8, (Int) tmp_10,
-            (Int) value_5, (Int) value_6, (std::pair<Int, Int>) tmp_11,
-            (std::pair<Int, Int>) tmp_12, (Int) i_from_1, (Int) i_to_1,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (py::shadow::ErasedWide) held_7,
-            (py::shadow::ErasedWide) held_8, (Int) below_9);
 
-    py::stack<Random> random_obj;  SNK_KEEP(random_obj);
-    py::stack<py::fn_object<fn<Int(Int)>, place_closure_0>> place_frame;  SNK_KEEP(place_frame);
+    py::stack<Random> random_obj;
+    py::stack<py::fn_object<fn<Int(Int)>, place_closure_0>> place_frame;
     py::stack<py::fn_object<fn<void(Int, Int)>, store_closure_1>> store_frame;
-            SNK_KEEP(store_frame);
+            SNK_ROOTS(name, key, span, random_obj,
+                    (py::stack<py::fn_object<fn<Int(Int)>, place_closure_0>>) place_frame,
+                    (py::stack<py::fn_object<fn<void(Int, Int)>, store_closure_1>>) store_frame,
+                    (dict<Int, Int>) d, (list<std::pair<Int, Int>>) held, (Int) sums,
+                    (Int) step_from_1, (Int) step_to_1, (py::RangeLoop<true>) step_range_1,
+                    (Int) step_big_1, (Int) op, (Int) k, (Int) at, (Int) value_1, (str) tmp_2,
+                    (Int) tmp_4, (Int) value_2, (Int) value_3, (std::pair<Int, Int>) tmp_5,
+                    (std::pair<Int, Int>) tmp_6, (dict<Int, Int>) own, (dict<Int, Int>) comp,
+                    (Int) i_from_2, (Int) i_to_2, (py::RangeLoop<true>) i_range_2, (Int) i_big_2,
+                    (dict<Int, Int>) other, (py::shadow::ErasedWide) held_2,
+                    (py::shadow::ErasedWide) held_3, (Int) below_4, (list<Int>) comp_2,
+                    (list<Int>) comp_3, (list<Int>) comp_4, (list<Int>) comp_5,
+                    (list<std::pair<Int, Int>>) comp_6, (Int) value_4, (str) tmp_8, (Int) tmp_10,
+                    (Int) value_5, (Int) value_6, (std::pair<Int, Int>) tmp_11,
+                    (std::pair<Int, Int>) tmp_12, (Int) i_from_1, (Int) i_to_1,
+                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (py::shadow::ErasedWide) held_7,
+                    (py::shadow::ErasedWide) held_8, (Int) below_9);
     Random* r = py::init(random_obj.make(), seed);  SNK_GC_WITH(steps);
     dict<Int, Int> d;  SNK_KEEP(d);
-    list<std::pair<Int, Int>> held = list<std::pair<Int, Int>>::to_fill();  SNK_KEEP(held);
+    list<std::pair<Int, Int>> held = list<std::pair<Int, Int>>::to_fill();
+            SNK_KEEP(held, place_frame);
 
     fn<Int(Int)> place = py::in_frame(place_frame.make(place_closure_0{held}));
+            SNK_KEEP(store_frame);
 
     fn<void(Int, Int)> store = py::in_frame(store_frame.make(store_closure_1{place, held}));
 
@@ -662,33 +664,35 @@ template <> inline void drive<Int>(str name, fn<Int(Int)> key, Int seed, Int ste
 template <> inline void drive<double>(str name, fn<double(Int)> key, Int seed, Int steps, Int span)
 {
     SNK_DEF("drive", 16, void);
-    SNK_ROOTS(name, key, span, (py::stack<Random>) random_obj,
-            (py::stack<py::fn_object<fn<Int(double)>, place_closure_2>>) place_frame,
-            (py::stack<py::fn_object<fn<void(double, Int)>, store_closure_3>>) store_frame,
-            (dict<double, Int>) d, (list<std::pair<double, Int>>) held, (Int) sums,
-            (Int) step_from_1, (Int) step_to_1, (py::RangeLoop<true>) step_range_1,
-            (Int) step_big_1, (Int) op, (Int) at, (Int) value_1, (str) tmp_2, (Int) tmp_3,
-            (Int) value_2, (Int) value_3, (std::pair<double, Int>) tmp_4,
-            (std::pair<double, Int>) tmp_5, (dict<double, Int>) own, (dict<double, Int>) comp,
-            (Int) i_from_2, (Int) i_to_2, (py::RangeLoop<true>) i_range_2, (Int) i_big_2,
-            (dict<double, Int>) other, (py::shadow::ErasedWide) held_2,
-            (py::shadow::ErasedWide) held_3, (Int) below_4, (list<double>) comp_2,
-            (list<double>) comp_3, (list<Int>) comp_4, (list<Int>) comp_5,
-            (list<std::pair<double, Int>>) comp_6, (Int) value_4, (str) tmp_7, (Int) tmp_8,
-            (Int) value_5, (Int) value_6, (std::pair<double, Int>) tmp_9,
-            (std::pair<double, Int>) tmp_10, (Int) i_from_1, (Int) i_to_1,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (py::shadow::ErasedWide) held_7,
-            (py::shadow::ErasedWide) held_8, (Int) below_9);
 
-    py::stack<Random> random_obj;  SNK_KEEP(random_obj);
-    py::stack<py::fn_object<fn<Int(double)>, place_closure_2>> place_frame;  SNK_KEEP(place_frame);
+    py::stack<Random> random_obj;
+    py::stack<py::fn_object<fn<Int(double)>, place_closure_2>> place_frame;
     py::stack<py::fn_object<fn<void(double, Int)>, store_closure_3>> store_frame;
-            SNK_KEEP(store_frame);
+            SNK_ROOTS(name, key, span, random_obj,
+                    (py::stack<py::fn_object<fn<Int(double)>, place_closure_2>>) place_frame,
+                    (py::stack<py::fn_object<fn<void(double, Int)>, store_closure_3>>) store_frame,
+                    (dict<double, Int>) d, (list<std::pair<double, Int>>) held, (Int) sums,
+                    (Int) step_from_1, (Int) step_to_1, (py::RangeLoop<true>) step_range_1,
+                    (Int) step_big_1, (Int) op, (Int) at, (Int) value_1, (str) tmp_2, (Int) tmp_3,
+                    (Int) value_2, (Int) value_3, (std::pair<double, Int>) tmp_4,
+                    (std::pair<double, Int>) tmp_5, (dict<double, Int>) own,
+                    (dict<double, Int>) comp, (Int) i_from_2, (Int) i_to_2,
+                    (py::RangeLoop<true>) i_range_2, (Int) i_big_2, (dict<double, Int>) other,
+                    (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3, (Int) below_4,
+                    (list<double>) comp_2, (list<double>) comp_3, (list<Int>) comp_4,
+                    (list<Int>) comp_5, (list<std::pair<double, Int>>) comp_6, (Int) value_4,
+                    (str) tmp_7, (Int) tmp_8, (Int) value_5, (Int) value_6,
+                    (std::pair<double, Int>) tmp_9, (std::pair<double, Int>) tmp_10, (Int) i_from_1,
+                    (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (py::shadow::ErasedWide) held_7, (py::shadow::ErasedWide) held_8,
+                    (Int) below_9);
     Random* r = py::init(random_obj.make(), seed);  SNK_GC_WITH(steps);
     dict<double, Int> d;  SNK_KEEP(d);
-    list<std::pair<double, Int>> held = list<std::pair<double, Int>>::to_fill();  SNK_KEEP(held);
+    list<std::pair<double, Int>> held = list<std::pair<double, Int>>::to_fill();
+            SNK_KEEP(held, place_frame);
 
     fn<Int(double)> place = py::in_frame(place_frame.make(place_closure_2{held}));
+            SNK_KEEP(store_frame);
 
     fn<void(double, Int)> store = py::in_frame(store_frame.make(store_closure_3{place, held}));
 
@@ -1177,31 +1181,34 @@ template <> inline void drive<double>(str name, fn<double(Int)> key, Int seed, I
 template <> inline void drive<str>(str name, fn<str(Int)> key, Int seed, Int steps, Int span)
 {
     SNK_DEF("drive", 16, void);
-    SNK_ROOTS(name, key, span, (py::stack<Random>) random_obj,
-            (py::stack<py::fn_object<fn<Int(str)>, place_closure_4>>) place_frame,
-            (py::stack<py::fn_object<fn<void(str, Int)>, store_closure_5>>) store_frame,
-            (dict<str, Int>) d, (list<std::pair<str, Int>>) held, (Int) sums, (Int) step_from_1,
-            (Int) step_to_1, (py::RangeLoop<true>) step_range_1, (Int) step_big_1, (Int) op,
-            (str) k, (Int) at, (Int) value_1, (str) tmp_2, (Int) tmp_3, (Int) value_2,
-            (Int) value_3, (std::pair<str, Int>) tmp_4, (std::pair<str, Int>) tmp_5,
-            (dict<str, Int>) own, (dict<str, Int>) comp, (Int) i_from_2, (Int) i_to_2,
-            (py::RangeLoop<true>) i_range_2, (Int) i_big_2, (dict<str, Int>) other,
-            (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3, (Int) below_4,
-            (list<str>) comp_2, (list<str>) comp_3, (list<Int>) comp_4, (list<Int>) comp_5,
-            (list<std::pair<str, Int>>) comp_6, (Int) value_4, (str) tmp_7, (Int) tmp_8,
-            (Int) value_5, (Int) value_6, (std::pair<str, Int>) tmp_9, (std::pair<str, Int>) tmp_10,
-            (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-            (py::shadow::ErasedWide) held_7, (py::shadow::ErasedWide) held_8, (Int) below_9);
 
-    py::stack<Random> random_obj;  SNK_KEEP(random_obj);
-    py::stack<py::fn_object<fn<Int(str)>, place_closure_4>> place_frame;  SNK_KEEP(place_frame);
+    py::stack<Random> random_obj;
+    py::stack<py::fn_object<fn<Int(str)>, place_closure_4>> place_frame;
     py::stack<py::fn_object<fn<void(str, Int)>, store_closure_5>> store_frame;
-            SNK_KEEP(store_frame);
+            SNK_ROOTS(name, key, span, random_obj,
+                    (py::stack<py::fn_object<fn<Int(str)>, place_closure_4>>) place_frame,
+                    (py::stack<py::fn_object<fn<void(str, Int)>, store_closure_5>>) store_frame,
+                    (dict<str, Int>) d, (list<std::pair<str, Int>>) held, (Int) sums,
+                    (Int) step_from_1, (Int) step_to_1, (py::RangeLoop<true>) step_range_1,
+                    (Int) step_big_1, (Int) op, (str) k, (Int) at, (Int) value_1, (str) tmp_2,
+                    (Int) tmp_3, (Int) value_2, (Int) value_3, (std::pair<str, Int>) tmp_4,
+                    (std::pair<str, Int>) tmp_5, (dict<str, Int>) own, (dict<str, Int>) comp,
+                    (Int) i_from_2, (Int) i_to_2, (py::RangeLoop<true>) i_range_2, (Int) i_big_2,
+                    (dict<str, Int>) other, (py::shadow::ErasedWide) held_2,
+                    (py::shadow::ErasedWide) held_3, (Int) below_4, (list<str>) comp_2,
+                    (list<str>) comp_3, (list<Int>) comp_4, (list<Int>) comp_5,
+                    (list<std::pair<str, Int>>) comp_6, (Int) value_4, (str) tmp_7, (Int) tmp_8,
+                    (Int) value_5, (Int) value_6, (std::pair<str, Int>) tmp_9,
+                    (std::pair<str, Int>) tmp_10, (Int) i_from_1, (Int) i_to_1,
+                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (py::shadow::ErasedWide) held_7,
+                    (py::shadow::ErasedWide) held_8, (Int) below_9);
     Random* r = py::init(random_obj.make(), seed);  SNK_GC_WITH(steps);
     dict<str, Int> d;  SNK_KEEP(d);
-    list<std::pair<str, Int>> held = list<std::pair<str, Int>>::to_fill();  SNK_KEEP(held);
+    list<std::pair<str, Int>> held = list<std::pair<str, Int>>::to_fill();
+            SNK_KEEP(held, place_frame);
 
     fn<Int(str)> place = py::in_frame(place_frame.make(place_closure_4{held}));
+            SNK_KEEP(store_frame);
 
     fn<void(str, Int)> store = py::in_frame(store_frame.make(store_closure_5{place, held}));
 
@@ -1692,39 +1699,42 @@ template <> inline void drive<std::pair<Int, Int>>(str name, fn<std::pair<Int, I
         Int seed, Int steps, Int span)
 {
     SNK_DEF("drive", 16, void);
-    SNK_ROOTS(name, key, span, (py::stack<Random>) random_obj,
-            (py::stack<py::fn_object<fn<Int(std::pair<Int, Int>)>, place_closure_6>>) place_frame,
-            (
-            py::stack<py::fn_object<fn<void(std::pair<Int, Int>, Int)>,
-            store_closure_7>>) store_frame, (dict<std::pair<Int, Int>, Int>) d,
-            (list<std::pair<std::pair<Int, Int>, Int>>) held, (Int) sums, (Int) step_from_1,
-            (Int) step_to_1, (py::RangeLoop<true>) step_range_1, (Int) step_big_1, (Int) op,
-            (std::pair<Int, Int>) k, (Int) at, (Int) value_1, (str) tmp_2, (Int) tmp_4,
-            (Int) value_2, (Int) value_3, (std::pair<std::pair<Int, Int>, Int>) tmp_5,
-            (std::pair<std::pair<Int, Int>, Int>) tmp_6, (dict<std::pair<Int, Int>, Int>) own,
-            (dict<std::pair<Int, Int>, Int>) comp, (Int) i_from_2, (Int) i_to_2,
-            (py::RangeLoop<true>) i_range_2, (Int) i_big_2, (Int) below_3,
-            (dict<std::pair<Int, Int>, Int>) other, (py::shadow::ErasedWide) held_2,
-            (py::shadow::ErasedWide) held_3, (Int) below_4, (list<std::pair<Int, Int>>) comp_2,
-            (list<std::pair<Int, Int>>) comp_3, (list<Int>) comp_4, (list<Int>) comp_5,
-            (list<std::pair<std::pair<Int, Int>, Int>>) comp_6, (Int) value_4, (str) tmp_8,
-            (Int) tmp_10, (Int) value_5, (Int) value_6,
-            (std::pair<std::pair<Int, Int>, Int>) tmp_11,
-            (std::pair<std::pair<Int, Int>, Int>) tmp_12, (Int) i_from_1, (Int) i_to_1,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Int) below_7, (Int) below_8,
-            (py::shadow::ErasedWide) held_7, (py::shadow::ErasedWide) held_8, (Int) below_9);
 
-    py::stack<Random> random_obj;  SNK_KEEP(random_obj);
+    py::stack<Random> random_obj;
     py::stack<py::fn_object<fn<Int(std::pair<Int, Int>)>, place_closure_6>> place_frame;
-            SNK_KEEP(place_frame);
     py::stack<py::fn_object<fn<void(std::pair<Int, Int>, Int)>, store_closure_7>> store_frame;
-            SNK_KEEP(store_frame);
+            SNK_ROOTS(name, key, span, random_obj,
+                    (
+                    py::stack<py::fn_object<fn<Int(std::pair<Int, Int>)>,
+                    place_closure_6>>) place_frame,
+                    (
+                    py::stack<py::fn_object<fn<void(std::pair<Int, Int>, Int)>,
+                    store_closure_7>>) store_frame, (dict<std::pair<Int, Int>, Int>) d,
+                    (list<std::pair<std::pair<Int, Int>, Int>>) held, (Int) sums, (Int) step_from_1,
+                    (Int) step_to_1, (py::RangeLoop<true>) step_range_1, (Int) step_big_1, (Int) op,
+                    (std::pair<Int, Int>) k, (Int) at, (Int) value_1, (str) tmp_2, (Int) tmp_4,
+                    (Int) value_2, (Int) value_3, (std::pair<std::pair<Int, Int>, Int>) tmp_5,
+                    (std::pair<std::pair<Int, Int>, Int>) tmp_6,
+                    (dict<std::pair<Int, Int>, Int>) own, (dict<std::pair<Int, Int>, Int>) comp,
+                    (Int) i_from_2, (Int) i_to_2, (py::RangeLoop<true>) i_range_2, (Int) i_big_2,
+                    (Int) below_3, (dict<std::pair<Int, Int>, Int>) other,
+                    (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3, (Int) below_4,
+                    (list<std::pair<Int, Int>>) comp_2, (list<std::pair<Int, Int>>) comp_3,
+                    (list<Int>) comp_4, (list<Int>) comp_5,
+                    (list<std::pair<std::pair<Int, Int>, Int>>) comp_6, (Int) value_4, (str) tmp_8,
+                    (Int) tmp_10, (Int) value_5, (Int) value_6,
+                    (std::pair<std::pair<Int, Int>, Int>) tmp_11,
+                    (std::pair<std::pair<Int, Int>, Int>) tmp_12, (Int) i_from_1, (Int) i_to_1,
+                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Int) below_7, (Int) below_8,
+                    (py::shadow::ErasedWide) held_7, (py::shadow::ErasedWide) held_8,
+                    (Int) below_9);
     Random* r = py::init(random_obj.make(), seed);  SNK_GC_WITH(steps);
     dict<std::pair<Int, Int>, Int> d;  SNK_KEEP(d);
     list<std::pair<std::pair<Int, Int>, Int>> held =
-            list<std::pair<std::pair<Int, Int>, Int>>::to_fill();  SNK_KEEP(held);
+            list<std::pair<std::pair<Int, Int>, Int>>::to_fill();  SNK_KEEP(held, place_frame);
 
     fn<Int(std::pair<Int, Int>)> place = py::in_frame(place_frame.make(place_closure_6{held}));
+            SNK_KEEP(store_frame);
 
     fn<void(std::pair<Int, Int>, Int)> store =
             py::in_frame(store_frame.make(store_closure_7{place, held}));
@@ -2225,44 +2235,46 @@ template <> inline void drive<std::tuple<str, Int, bool>>(str name,
         fn<std::tuple<str, Int, bool>(Int)> key, Int seed, Int steps, Int span)
 {
     SNK_DEF("drive", 16, void);
-    SNK_ROOTS(name, key, span, (py::stack<Random>) random_obj,
-            (
-            py::stack<py::fn_object<fn<Int(std::tuple<str, Int, bool>)>,
-            place_closure_8>>) place_frame,
-            (
-            py::stack<py::fn_object<fn<void(std::tuple<str, Int, bool>, Int)>,
-            store_closure_9>>) store_frame, (dict<std::tuple<str, Int, bool>, Int>) d,
-            (list<std::pair<std::tuple<str, Int, bool>, Int>>) held, (Int) sums, (Int) step_from_1,
-            (Int) step_to_1, (py::RangeLoop<true>) step_range_1, (Int) step_big_1, (Int) op,
-            (std::tuple<str, Int, bool>) k, (Int) at, (Int) value_1, (str) tmp_2, (Int) tmp_4,
-            (Int) value_2, (Int) value_3, (std::pair<std::tuple<str, Int, bool>, Int>) tmp_5,
-            (std::pair<std::tuple<str, Int, bool>, Int>) tmp_6,
-            (dict<std::tuple<str, Int, bool>, Int>) own,
-            (dict<std::tuple<str, Int, bool>, Int>) comp, (Int) i_from_2, (Int) i_to_2,
-            (py::RangeLoop<true>) i_range_2, (Int) i_big_2,
-            (dict<std::tuple<str, Int, bool>, Int>) other, (py::shadow::ErasedWide) held_2,
-            (py::shadow::ErasedWide) held_3, (Int) below_4,
-            (list<std::tuple<str, Int, bool>>) comp_2, (list<std::tuple<str, Int, bool>>) comp_3,
-            (list<Int>) comp_4, (list<Int>) comp_5,
-            (list<std::pair<std::tuple<str, Int, bool>, Int>>) comp_6, (Int) value_4, (str) tmp_8,
-            (Int) tmp_10, (Int) value_5, (Int) value_6,
-            (std::pair<std::tuple<str, Int, bool>, Int>) tmp_11,
-            (std::pair<std::tuple<str, Int, bool>, Int>) tmp_12, (Int) i_from_1, (Int) i_to_1,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (py::shadow::ErasedWide) held_7,
-            (py::shadow::ErasedWide) held_8, (Int) below_9);
 
-    py::stack<Random> random_obj;  SNK_KEEP(random_obj);
+    py::stack<Random> random_obj;
     py::stack<py::fn_object<fn<Int(std::tuple<str, Int, bool>)>, place_closure_8>> place_frame;
-            SNK_KEEP(place_frame);
     py::stack<py::fn_object<fn<void(std::tuple<str, Int, bool>, Int)>,
-            store_closure_9>> store_frame;  SNK_KEEP(store_frame);
+            store_closure_9>> store_frame;
+            SNK_ROOTS(name, key, span, random_obj,
+                    (
+                    py::stack<py::fn_object<fn<Int(std::tuple<str, Int, bool>)>,
+                    place_closure_8>>) place_frame,
+                    (
+                    py::stack<py::fn_object<fn<void(std::tuple<str, Int, bool>, Int)>,
+                    store_closure_9>>) store_frame, (dict<std::tuple<str, Int, bool>, Int>) d,
+                    (list<std::pair<std::tuple<str, Int, bool>, Int>>) held, (Int) sums,
+                    (Int) step_from_1, (Int) step_to_1, (py::RangeLoop<true>) step_range_1,
+                    (Int) step_big_1, (Int) op, (std::tuple<str, Int, bool>) k, (Int) at,
+                    (Int) value_1, (str) tmp_2, (Int) tmp_4, (Int) value_2, (Int) value_3,
+                    (std::pair<std::tuple<str, Int, bool>, Int>) tmp_5,
+                    (std::pair<std::tuple<str, Int, bool>, Int>) tmp_6,
+                    (dict<std::tuple<str, Int, bool>, Int>) own,
+                    (dict<std::tuple<str, Int, bool>, Int>) comp, (Int) i_from_2, (Int) i_to_2,
+                    (py::RangeLoop<true>) i_range_2, (Int) i_big_2,
+                    (dict<std::tuple<str, Int, bool>, Int>) other, (py::shadow::ErasedWide) held_2,
+                    (py::shadow::ErasedWide) held_3, (Int) below_4,
+                    (list<std::tuple<str, Int, bool>>) comp_2,
+                    (list<std::tuple<str, Int, bool>>) comp_3, (list<Int>) comp_4,
+                    (list<Int>) comp_5, (list<std::pair<std::tuple<str, Int, bool>, Int>>) comp_6,
+                    (Int) value_4, (str) tmp_8, (Int) tmp_10, (Int) value_5, (Int) value_6,
+                    (std::pair<std::tuple<str, Int, bool>, Int>) tmp_11,
+                    (std::pair<std::tuple<str, Int, bool>, Int>) tmp_12, (Int) i_from_1,
+                    (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (py::shadow::ErasedWide) held_7, (py::shadow::ErasedWide) held_8,
+                    (Int) below_9);
     Random* r = py::init(random_obj.make(), seed);  SNK_GC_WITH(steps);
     dict<std::tuple<str, Int, bool>, Int> d;  SNK_KEEP(d);
     list<std::pair<std::tuple<str, Int, bool>, Int>> held =
-            list<std::pair<std::tuple<str, Int, bool>, Int>>::to_fill();  SNK_KEEP(held);
+            list<std::pair<std::tuple<str, Int, bool>, Int>>::to_fill();
+            SNK_KEEP(held, place_frame);
 
     fn<Int(std::tuple<str, Int, bool>)> place =
-            py::in_frame(place_frame.make(place_closure_8{held}));
+            py::in_frame(place_frame.make(place_closure_8{held}));  SNK_KEEP(store_frame);
 
     fn<void(std::tuple<str, Int, bool>, Int)> store =
             py::in_frame(store_frame.make(store_closure_9{place, held}));
@@ -2774,47 +2786,49 @@ template <> inline void drive<std::pair<std::pair<Int, str>, double>>(str name,
         fn<std::pair<std::pair<Int, str>, double>(Int)> key, Int seed, Int steps, Int span)
 {
     SNK_DEF("drive", 16, void);
-    SNK_ROOTS(name, key, span, (py::stack<Random>) random_obj,
-            (
-            py::stack<py::fn_object<fn<Int(std::pair<std::pair<Int, str>, double>)>,
-            place_closure_10>>) place_frame,
-            (
-            py::stack<py::fn_object<fn<void(std::pair<std::pair<Int, str>, double>, Int)>,
-            store_closure_11>>) store_frame, (dict<std::pair<std::pair<Int, str>, double>, Int>) d,
-            (list<std::pair<std::pair<std::pair<Int, str>, double>, Int>>) held, (Int) sums,
-            (Int) step_from_1, (Int) step_to_1, (py::RangeLoop<true>) step_range_1,
-            (Int) step_big_1, (Int) op, (std::pair<std::pair<Int, str>, double>) k, (Int) at,
-            (Int) value_1, (str) tmp_2, (Int) tmp_4, (Int) value_2, (Int) value_3,
-            (std::pair<std::pair<std::pair<Int, str>, double>, Int>) tmp_5,
-            (std::pair<std::pair<std::pair<Int, str>, double>, Int>) tmp_6,
-            (dict<std::pair<std::pair<Int, str>, double>, Int>) own,
-            (dict<std::pair<std::pair<Int, str>, double>, Int>) comp, (Int) i_from_2, (Int) i_to_2,
-            (py::RangeLoop<true>) i_range_2, (Int) i_big_2,
-            (dict<std::pair<std::pair<Int, str>, double>, Int>) other,
-            (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3, (Int) below_4,
-            (list<std::pair<std::pair<Int, str>, double>>) comp_2,
-            (list<std::pair<std::pair<Int, str>, double>>) comp_3, (list<Int>) comp_4,
-            (list<Int>) comp_5,
-            (list<std::pair<std::pair<std::pair<Int, str>, double>, Int>>) comp_6, (Int) value_4,
-            (str) tmp_8, (Int) tmp_10, (Int) value_5, (Int) value_6,
-            (std::pair<std::pair<std::pair<Int, str>, double>, Int>) tmp_11,
-            (std::pair<std::pair<std::pair<Int, str>, double>, Int>) tmp_12, (Int) i_from_1,
-            (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-            (py::shadow::ErasedWide) held_7, (py::shadow::ErasedWide) held_8, (Int) below_9);
 
-    py::stack<Random> random_obj;  SNK_KEEP(random_obj);
+    py::stack<Random> random_obj;
     py::stack<py::fn_object<fn<Int(std::pair<std::pair<Int, str>, double>)>,
-            place_closure_10>> place_frame;  SNK_KEEP(place_frame);
+            place_closure_10>> place_frame;
     py::stack<py::fn_object<fn<void(std::pair<std::pair<Int, str>, double>, Int)>,
-            store_closure_11>> store_frame;  SNK_KEEP(store_frame);
+            store_closure_11>> store_frame;
+            SNK_ROOTS(name, key, span, random_obj,
+                    (
+                    py::stack<py::fn_object<fn<Int(std::pair<std::pair<Int, str>, double>)>,
+                    place_closure_10>>) place_frame,
+                    (
+                    py::stack<py::fn_object<fn<void(std::pair<std::pair<Int, str>, double>, Int)>,
+                    store_closure_11>>) store_frame,
+                    (dict<std::pair<std::pair<Int, str>, double>, Int>) d,
+                    (list<std::pair<std::pair<std::pair<Int, str>, double>, Int>>) held, (Int) sums,
+                    (Int) step_from_1, (Int) step_to_1, (py::RangeLoop<true>) step_range_1,
+                    (Int) step_big_1, (Int) op, (std::pair<std::pair<Int, str>, double>) k,
+                    (Int) at, (Int) value_1, (str) tmp_2, (Int) tmp_4, (Int) value_2, (Int) value_3,
+                    (std::pair<std::pair<std::pair<Int, str>, double>, Int>) tmp_5,
+                    (std::pair<std::pair<std::pair<Int, str>, double>, Int>) tmp_6,
+                    (dict<std::pair<std::pair<Int, str>, double>, Int>) own,
+                    (dict<std::pair<std::pair<Int, str>, double>, Int>) comp, (Int) i_from_2,
+                    (Int) i_to_2, (py::RangeLoop<true>) i_range_2, (Int) i_big_2,
+                    (dict<std::pair<std::pair<Int, str>, double>, Int>) other,
+                    (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3, (Int) below_4,
+                    (list<std::pair<std::pair<Int, str>, double>>) comp_2,
+                    (list<std::pair<std::pair<Int, str>, double>>) comp_3, (list<Int>) comp_4,
+                    (list<Int>) comp_5,
+                    (list<std::pair<std::pair<std::pair<Int, str>, double>, Int>>) comp_6,
+                    (Int) value_4, (str) tmp_8, (Int) tmp_10, (Int) value_5, (Int) value_6,
+                    (std::pair<std::pair<std::pair<Int, str>, double>, Int>) tmp_11,
+                    (std::pair<std::pair<std::pair<Int, str>, double>, Int>) tmp_12, (Int) i_from_1,
+                    (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (py::shadow::ErasedWide) held_7, (py::shadow::ErasedWide) held_8,
+                    (Int) below_9);
     Random* r = py::init(random_obj.make(), seed);  SNK_GC_WITH(steps);
     dict<std::pair<std::pair<Int, str>, double>, Int> d;  SNK_KEEP(d);
     list<std::pair<std::pair<std::pair<Int, str>, double>, Int>> held =
             list<std::pair<std::pair<std::pair<Int, str>, double>, Int>>::to_fill();
-            SNK_KEEP(held);
+            SNK_KEEP(held, place_frame);
 
     fn<Int(std::pair<std::pair<Int, str>, double>)> place =
-            py::in_frame(place_frame.make(place_closure_10{held}));
+            py::in_frame(place_frame.make(place_closure_10{held}));  SNK_KEEP(store_frame);
 
     fn<void(std::pair<std::pair<Int, str>, double>, Int)> store =
             py::in_frame(store_frame.make(store_closure_11{place, held}));

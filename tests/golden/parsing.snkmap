@@ -25,6 +25,6 @@ f 47 57 20 describe
 99 30 print(repr(s), float(s))
 105 31 b = biggest([Box(3), Box(9), Box(4)])
 109 32 print(describe(b), describe(None), describe(Box(-1)))
-115 33 words = ["12", "x", "34"]
-117 34 print(int(words[0]) + int(words[2]), int(words[len(sys.argv)]))
-f 61 125 26 main
+116 33 words = ["12", "x", "34"]
+118 34 print(int(words[0]) + int(words[2]), int(words[len(sys.argv)]))
+f 61 126 26 main

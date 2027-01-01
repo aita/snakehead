@@ -444,10 +444,10 @@ void more(Top* t)
 void main()
 {
     SNK_DEF("main", 218, void);
-    SNK_ROOTS((py::stack<Cursor>) cursor_obj, (Top*) top_1, (Top*) top_2, (Top*) top_3,
-            (py::shadow::ErasedWide) held, (Top*) t);
 
-    py::stack<Cursor> cursor_obj;  SNK_KEEP(cursor_obj);
+    py::stack<Cursor> cursor_obj;
+            SNK_ROOTS((py::stack<Cursor>) cursor_obj, (Top*) top_1, (Top*) top_2, (Top*) top_3,
+                    (py::shadow::ErasedWide) held, (Top*) t);
     // L219: for t in [Top(Leaf(3), "walk"), Top(None, "run"), Top(Leaf(7), "swim")]:
     //           show(t)
     //           more(t)
@@ -463,6 +463,7 @@ void main()
             attr_narrowing::more(t);  SNK_CHECK(221);
         }
     }
+            SNK_KEEP(cursor_obj);
     // L222: print(Cursor(Node(1, Node(2, Node(3, None)))).walk_to_end())
     Int walk_to_end_1 = py::init(cursor_obj.make(),
             py::init(py::make<Node>(), 1, py::init(py::make<Node>(), 2,

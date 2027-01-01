@@ -33,18 +33,17 @@ SNK_SMALL void Model::init_()
 // L7: def set(self, k: str, v: int) -> None:
 SNK_SMALL void Model::set(str k, Int v)
 {
-    SNK_DEF("set", 7, void);  SNK_ROOTS(this, k, v, (list<Int>) tmp_1);
+    SNK_DEF("set", 7, void);
 
     if (this->keys.contains(k)) {
         // L9: self.values[self.keys.index(k)] = v
-        list<Int> tmp_1 = this->values;  SNK_KEEP(tmp_1);
+        list<Int> tmp_1 = this->values;  SNK_ROOTS(this, v, tmp_1);
         Int tmp_2 = this->keys.index(k);  SNK_CHECK(9);
-        SNK_REQUIRE(tmp_1.put(tmp_2, v), 9);  SNK_DROP(tmp_1); SNK_GC();
+        SNK_REQUIRE(tmp_1.put(tmp_2, v), 9);  SNK_DROP(tmp_1, v); SNK_GC();
     } else {
         this->keys.append(k);
         this->values.append(v);
     }
-            SNK_DROP(k, v); SNK_GC();
 }
 
 // L14: def drop(self, k: str) -> None:
@@ -61,8 +60,7 @@ SNK_SMALL void Model::drop(str k)
 void check(dict<str, Int> d, Model* m)
 {
     SNK_DEF("check", 20, void);
-    SNK_ROOTS(d, m, (py::shadow::ErasedWide) held, (str) counted22_16,
-            (py::shadow::ErasedWide) held_2, (Int) item_1, (Int) item_2);
+    SNK_ROOTS(d, m, (py::shadow::ErasedWide) held, (Int) item_1, (Int) item_2);
 
     if (!(py::py_eq(d.keys_view().list(), m->keys) &&
             py::py_eq(d.values_view().list(), m->values) && py::len(d) == py::len(m->keys))) {
@@ -72,16 +70,16 @@ void check(dict<str, Int> d, Model* m)
     std::int64_t count22_16 = 0;
     {
         auto&& held = m->keys;  SNK_KEEP(held);
-        for (str counted22_16 : held) {  SNK_KEEP(counted22_16); SNK_GC_POLL(22);
-            auto held_2 = std::pair<Int, str>{count22_16, counted22_16};  SNK_KEEP(held_2);
-            auto& [i, k] = held_2;
+        for (str counted22_16 : held) {  SNK_POLL(22);
+            Int i = py::small(count22_16);
+            str k = counted22_16;
             count22_16 += 1;
             // L23: assert d[k] == m.values[i] and k in d
             Int item_1{};
             SNK_REQUIRE(d.item(k, item_1), 23);  SNK_KEEP(item_1);
             Int item_2{};
             SNK_REQUIRE(m->values.item(i, item_2), 23);  SNK_KEEP(item_2);
-            if (!(item_1 == item_2 && d.contains(k))) {
+            if (!(item_1 == item_2 && d.contains(k))) {  SNK_GC();
                 py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(23);
             }
         }
@@ -92,14 +90,13 @@ void check(dict<str, Int> d, Model* m)
 Int random_ops(Int seed, Int names, Int steps)
 {
     SNK_DEF("random_ops", 26, Int);
-    SNK_ROOTS(seed, names, steps, (py::stack<Model>) model_obj, (py::stack<Model>) model_obj_1,
-            (dict<str, Int>) d, (Model*) m, (Int) x, (Int) total, (Int) step_from_1,
-            (Int) step_to_1, (py::RangeLoop<true>) step_range_1, (Int) step_big_1, (str) k,
-            (Int) v);
 
-    py::stack<Model> model_obj;  SNK_KEEP(model_obj);
-    py::stack<Model> model_obj_1;  SNK_KEEP(model_obj_1);
-    dict<str, Int> d;  SNK_KEEP(d);
+    py::stack<Model> model_obj;
+    py::stack<Model> model_obj_1;
+    dict<str, Int> d;
+            SNK_ROOTS(seed, names, steps, model_obj, (py::stack<Model>) model_obj_1, d, (Model*) m,
+                    (Int) x, (Int) total, (Int) step_from_1, (Int) step_to_1,
+                    (py::RangeLoop<true>) step_range_1, (Int) step_big_1, (str) k, (Int) v);
     Model* m = py::init_rooted(model_obj.make());  SNK_KEEP(m); SNK_CHECK_GC(28);
     Int x = seed;  SNK_KEEP(x); SNK_DROP(seed);
     Int total = 0;  SNK_KEEP(total);
@@ -198,7 +195,7 @@ Int random_ops(Int seed, Int names, Int steps)
                         m->set(k, step_big_1);  SNK_CHECK(53);
                     }
                 } else if (step_big_1 % 97 == 0) {
-                    d.clear();
+                    d.clear();  SNK_KEEP(model_obj_1);
                     m = py::init_rooted(model_obj_1.make());  SNK_KEEP(m); SNK_CHECK(56);
                 } else if (step_big_1 % 7 == 0) {
                     d = d.copy();  SNK_KEEP(d);
@@ -268,7 +265,7 @@ Int random_ops(Int seed, Int names, Int steps)
                             m->set(k, step);  SNK_CHECK(53);
                         }
                     } else if (py::small(py::mod64(step, 97)) == 0) {
-                        d.clear();
+                        d.clear();  SNK_KEEP(model_obj_1);
                         m = py::init_rooted(model_obj_1.make());  SNK_KEEP(m); SNK_CHECK(56);
                     } else if (py::small(py::mod64(step, 7)) == 0) {
                         d = d.copy();  SNK_KEEP(d);

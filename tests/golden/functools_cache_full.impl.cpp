@@ -41,12 +41,13 @@ Int snk_h_cached_f(Int how, Int x)
     SNK_LIB_FRAME(Int);
 
     std::pair<Int, Int> key = std::pair<Int, Int>{how, x};
-    Int result;  SNK_ROOTS_IN(py::ctx(), x, key, result);
+    Int result;
 
     if (functools_cache_full::snk_h_cache_f.contains(key)) {
         functools_cache_full::snk_h_hits_f += 1;
         functools_cache_full::snk_h_hits_f =
                 py::stored_global<Int>(functools_cache_full::snk_h_hits_f);
+                SNK_ROOTS_IN(py::ctx(), key, result);
 
         result = functools_cache_full::snk_h_cache_f.pop(key);  SNK_CHECK(6);
 
@@ -59,10 +60,12 @@ Int snk_h_cached_f(Int how, Int x)
     functools_cache_full::snk_h_misses_f =
             py::stored_global<Int>(functools_cache_full::snk_h_misses_f);
 
-    result = functools_cache_full::_decorated_f(x);  SNK_KEEP(result); SNK_DROP(x);
+    result = functools_cache_full::_decorated_f(x);
 
     if (!functools_cache_full::snk_h_cache_f.contains(key)) {
         if (py::len(functools_cache_full::snk_h_cache_f) >= 10000) {
+                    SNK_ROOTS_IN(py::ctx(), key, result);
+
             functools_cache_full::snk_h_cache_f.drop_first();
         }
 

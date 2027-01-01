@@ -45,8 +45,8 @@ f 139 147 70 __init__
 156 74 return self.made
 f 151 159 73 count
 162 0 
-195 7 BITS = 32
-198 8 top = (1 << (BITS - 2)) + ((1 << (BITS - 2)) - 1)
+189 7 BITS = 32
+192 8 top = (1 << (BITS - 2)) + ((1 << (BITS - 2)) - 1)
 212 9 scale = 1.0 / float(top)
 218 10 label = "draw"
 220 11 big = 1 << 70

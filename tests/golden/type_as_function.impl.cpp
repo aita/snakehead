@@ -213,15 +213,15 @@ Int lambda_closure_22::operator()(str shorter_arg0)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Box<Int>>) box_obj, (py::stack<Box<double>>) box_obj_1,
-            (list<Int>) read_all_1, (list<double>) read_all_2, (list<str>) read_all_3,
-            (list<bool>) read_all_4, (list<Name*>) read_all_5, (Int) best_1, (str) best_2,
-            (list<Int>) convert_1, (list<double>) convert_2, (list<bool>) convert_3,
-            (list<str>) convert_4, (Int) first_1, (str) first_3, (Int) make_1, (str) make_3,
-            (Int) of_1, (Optional<Int>) maybe_1, (fn<Int()>) default_factory);
 
-    py::stack<Box<Int>> box_obj;  SNK_KEEP(box_obj);
-    py::stack<Box<double>> box_obj_1;  SNK_KEEP(box_obj_1);
+    py::stack<Box<Int>> box_obj;
+    py::stack<Box<double>> box_obj_1;
+            SNK_ROOTS((py::stack<Box<Int>>) box_obj, (py::stack<Box<double>>) box_obj_1,
+                    (list<Int>) read_all_1, (list<double>) read_all_2, (list<str>) read_all_3,
+                    (list<bool>) read_all_4, (list<Name*>) read_all_5, (Int) best_1, (str) best_2,
+                    (list<Int>) convert_1, (list<double>) convert_2, (list<bool>) convert_3,
+                    (list<str>) convert_4, (Int) first_1, (str) first_3, (Int) make_1, (str) make_3,
+                    (Int) of_1, (Optional<Int>) maybe_1, (fn<Int()>) default_factory);
     // L47: print(
     //          read_all(int, "1 2 3"),
     //          read_all(float, "1 2.5"),
@@ -314,10 +314,10 @@ void snk_h_top()
             py::line_arg(first_3),
             py::line_arg(make_1),
             py::line_arg(make_2),
-            make_3 == "");  SNK_DROP(first_3, make_3); SNK_CHECK_GC(65);
+            make_3 == "");  SNK_DROP(first_3, make_3); SNK_CHECK_GC(65); SNK_KEEP(box_obj);
     // L73: print(Box(int).of("12"), Box(float).of("1e3"), maybe("4", int))
     Int of_1 = py::init(box_obj.make(), lambda_closure_18{})->of("12");
-            SNK_KEEP(of_1); SNK_CHECK_GC(73);
+            SNK_KEEP(of_1); SNK_CHECK_GC(73); SNK_KEEP(box_obj_1);
     double of_2 = py::init(box_obj_1.make(), lambda_closure_19{})->of("1e3");  SNK_CHECK_GC(73);
     Optional<Int> maybe_1 = type_as_function::maybe<Int>("4", lambda_closure_20{});
             SNK_KEEP(maybe_1); SNK_CHECK(73);

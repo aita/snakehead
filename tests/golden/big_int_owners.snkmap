@@ -16,33 +16,33 @@ file big_int_owners.impl.cpp big_int_owners.py
 f 29 69 6 twice
 71 19 get: Callable[[], int] = lambda: a + b
 77 17 def shared(n: int) -> Callable[[], int]:
-83 18 a, b = 3**200 + n, 5**200 + n
+81 18 a, b = 3**200 + n, 5**200 + n
 97 19 get: Callable[[], int] = lambda: a + b
-101 20 for i in range(6):
-105 21 a, b = a * 3 + i, b * 5 + a
-112 22 print(get() % 1000003)
-115 23 keep = [a, b]
-117 24 a, b = 7**200 + n, 11**200 + n
-134 25 x = 13**190 + n
-142 26 y = 17**190 + n
-150 27 print(keep[0] % 1000003, keep[1] % 1000003, x % 1000003, y % 1000003)
-152 28 return get
-f 78 153 17 shared
-156 31 def rotated(n: int) -> None:
-160 32 a = 3**99 + n
-165 33 b = 5**99 + n
-170 34 c = 7**99 + n
-176 35 for i in range(5):
-178 36 a, b, c = b, c, a
-182 37 if i == 2:
-183 38 continue
-185 39 a = a + b
-186 40 t = c
-187 41 c = t * 2
-189 42 print(a, b, c)
-f 157 190 31 rotated
-193 45 def main() -> None:
-197 46 twice(1)
-199 47 print(shared(1)() % 1000003)
-201 48 rotated(1)
-f 194 202 45 main
+99 20 for i in range(6):
+103 21 a, b = a * 3 + i, b * 5 + a
+110 22 print(get() % 1000003)
+113 23 keep = [a, b]
+115 24 a, b = 7**200 + n, 11**200 + n
+132 25 x = 13**190 + n
+140 26 y = 17**190 + n
+148 27 print(keep[0] % 1000003, keep[1] % 1000003, x % 1000003, y % 1000003)
+150 28 return get
+f 78 151 17 shared
+154 31 def rotated(n: int) -> None:
+158 32 a = 3**99 + n
+163 33 b = 5**99 + n
+168 34 c = 7**99 + n
+174 35 for i in range(5):
+176 36 a, b, c = b, c, a
+180 37 if i == 2:
+181 38 continue
+183 39 a = a + b
+184 40 t = c
+185 41 c = t * 2
+187 42 print(a, b, c)
+f 155 188 31 rotated
+191 45 def main() -> None:
+195 46 twice(1)
+197 47 print(shared(1)() % 1000003)
+199 48 rotated(1)
+f 192 200 45 main

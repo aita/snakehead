@@ -183,6 +183,7 @@ export namespace snk::dynamic_function_own_attributes {
 
 // L52: def plain(y):
 struct snk_u_Zudecorated_plainZd_2_closure_4 {
+    static constexpr bool made_anew = true;
     Any operator()(Any y);
 
     void trace_fields(py::Tracer&) const;
@@ -193,6 +194,7 @@ Any outer();
 
 // L46: lambda e:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any e);
 
     void trace_fields(py::Tracer&) const;

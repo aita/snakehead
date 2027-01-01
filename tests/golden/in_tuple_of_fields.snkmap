@@ -17,6 +17,6 @@ f 49 57 19 one
 60 23 n = float("nan")
 70 24 o = Never()
 71 25 H(n, n, o).one(o)
-73 26 H(1.0, 2.0, o).one(Never())
-f 61 75 1 <module>
-79 23 n = float("nan")
+74 26 H(1.0, 2.0, o).one(Never())
+f 61 76 1 <module>
+80 23 n = float("nan")

@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+32 69 def len_(obj, /):
+43 70 return len(obj)
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-28 69 def len_(obj, /):
-39 70 return len(obj)
 file _dyn_collections.cppm ../../stdlib/_dyn_collections.py
 41 24 class _Nothing:
 65 31 class DictBase:
@@ -308,62 +308,62 @@ f 177 185 53 <lambda>
 187 54 tried(lambda: getattr(o, "x")),
 f 188 195 54 <lambda>
 198 45 def look(o):
-242 47 tried(lambda: getattr(o, "x")),
-245 48 tried(lambda: getattr(o, "kind")),
-248 49 tried(lambda: getattr(o, "m")()),
-251 50 tried(lambda: getattr(o, "twice")),
-254 51 tried(lambda: getattr(o, "none")),
-257 52 tried(lambda: getattr(o, "gone")),
-260 53 tried(lambda: setattr(o, "x", 8)),
-263 54 tried(lambda: getattr(o, "x")),
-266 56 hasattr(o, "x"),
-267 57 hasattr(o, "m"),
-268 58 hasattr(o, "twice"),
-269 59 hasattr(o, "none"),
-270 60 hasattr(o, "gone"),
-272 46 return [
-273 47 tried(lambda: getattr(o, "x")),
-274 48 tried(lambda: getattr(o, "kind")),
-275 49 tried(lambda: getattr(o, "m")()),
-276 50 tried(lambda: getattr(o, "twice")),
-277 51 tried(lambda: getattr(o, "none")),
-278 52 tried(lambda: getattr(o, "gone")),
-279 53 tried(lambda: setattr(o, "x", 8)),
-280 54 tried(lambda: getattr(o, "x")),
-281 56 hasattr(o, "x"),
-282 57 hasattr(o, "m"),
-283 58 hasattr(o, "twice"),
-284 59 hasattr(o, "none"),
-285 60 hasattr(o, "gone"),
-f 199 286 45 look
-288 78 print(tried(lambda: vars(i)))
-f 289 298 78 <lambda>
-301 0 
-326 9 kind = "p"
-328 32 __slots__ = ("x",)
-331 65 for turn in range(2):
-340 66 for o in (P(1), F(2), S(3), P("t")):
-350 67 print(look(o))
-357 68 p = P(1)
-366 70 setattr(p, "new", 5),
-368 71 p.new,
-370 72 getattr(p, "new"),
-372 73 hasattr(p, "new"),
-374 74 hasattr(P(2), "new"),
-378 69 print(
-379 76 for i in range(3):
-385 77 print(vars(p), len(vars(p)), vars(P(i)), sorted(vars(p)))
-400 78 print(tried(lambda: vars(i)))
-406 79 xs = [1, 2, 3]
-410 80 print([list(zip(*([xs] * n))) for n in range(1, 7)], list(zip(xs, [4, 5], (7, 8, 9))))
-432 81 print([callable(f) for f in (look, P, p, p.m, len, 5)])
-g 439
-440 81 print([callable(f) for f in (look, P, p, p.m, len, 5)])
-g 450
-451 81 print([callable(f) for f in (look, P, p, p.m, len, 5)])
-464 82 print([hex(v) for v in (0, 255, -1, 2**62, -(2**63), 2**64)], bin(10), oct(-9))
-f 302 478 1 <module>
-482 0 
-g 594
-g 597
-g 640
+243 47 tried(lambda: getattr(o, "x")),
+246 48 tried(lambda: getattr(o, "kind")),
+249 49 tried(lambda: getattr(o, "m")()),
+252 50 tried(lambda: getattr(o, "twice")),
+255 51 tried(lambda: getattr(o, "none")),
+258 52 tried(lambda: getattr(o, "gone")),
+261 53 tried(lambda: setattr(o, "x", 8)),
+264 54 tried(lambda: getattr(o, "x")),
+267 56 hasattr(o, "x"),
+268 57 hasattr(o, "m"),
+269 58 hasattr(o, "twice"),
+270 59 hasattr(o, "none"),
+271 60 hasattr(o, "gone"),
+273 46 return [
+274 47 tried(lambda: getattr(o, "x")),
+275 48 tried(lambda: getattr(o, "kind")),
+276 49 tried(lambda: getattr(o, "m")()),
+277 50 tried(lambda: getattr(o, "twice")),
+278 51 tried(lambda: getattr(o, "none")),
+279 52 tried(lambda: getattr(o, "gone")),
+280 53 tried(lambda: setattr(o, "x", 8)),
+281 54 tried(lambda: getattr(o, "x")),
+282 56 hasattr(o, "x"),
+283 57 hasattr(o, "m"),
+284 58 hasattr(o, "twice"),
+285 59 hasattr(o, "none"),
+286 60 hasattr(o, "gone"),
+f 199 287 45 look
+289 78 print(tried(lambda: vars(i)))
+f 290 299 78 <lambda>
+302 0 
+327 9 kind = "p"
+329 32 __slots__ = ("x",)
+332 65 for turn in range(2):
+341 66 for o in (P(1), F(2), S(3), P("t")):
+351 67 print(look(o))
+358 68 p = P(1)
+367 70 setattr(p, "new", 5),
+369 71 p.new,
+371 72 getattr(p, "new"),
+373 73 hasattr(p, "new"),
+375 74 hasattr(P(2), "new"),
+379 69 print(
+380 76 for i in range(3):
+386 77 print(vars(p), len(vars(p)), vars(P(i)), sorted(vars(p)))
+401 78 print(tried(lambda: vars(i)))
+407 79 xs = [1, 2, 3]
+411 80 print([list(zip(*([xs] * n))) for n in range(1, 7)], list(zip(xs, [4, 5], (7, 8, 9))))
+433 81 print([callable(f) for f in (look, P, p, p.m, len, 5)])
+g 440
+441 81 print([callable(f) for f in (look, P, p, p.m, len, 5)])
+g 451
+452 81 print([callable(f) for f in (look, P, p, p.m, len, 5)])
+465 82 print([hex(v) for v in (0, 255, -1, 2**62, -(2**63), 2**64)], bin(10), oct(-9))
+f 303 479 1 <module>
+483 0 
+g 595
+g 598
+g 641

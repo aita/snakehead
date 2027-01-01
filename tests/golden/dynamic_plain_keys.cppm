@@ -94,6 +94,7 @@ inline bool snk_h_set_bad{};
 
 // L45: lambda w:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     std::pair<Any, Any> operator()(Any w);
 
     void trace_fields(py::Tracer&) const;
@@ -101,6 +102,7 @@ struct lambda_closure_0 {
 
 // L45: lambda w:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()(Any w);
 
     void trace_fields(py::Tracer&) const;

@@ -28,12 +28,12 @@ Int lambda_closure_1::operator()(Int v)
 void main()
 {
     SNK_DEF("main", 75, void);
-    SNK_ROOTS((py::stack<Node<Int>>) node_obj, (Int) swap_1, (Int) swap_2, (str) fixed_1,
-            (Int) count_1, (Node<list<Int>>*) wrap_1, (list<list<Int>>) snk_u,
-            (Node<std::pair<Int, str>>*) of_1,
-            (Node<std::pair<std::pair<Int, str>, double>>*) of_2);
 
-    py::stack<Node<Int>> node_obj;  SNK_KEEP(node_obj);
+    py::stack<Node<Int>> node_obj;
+            SNK_ROOTS((py::stack<Node<Int>>) node_obj, (Int) swap_1, (Int) swap_2, (str) fixed_1,
+                    (Int) count_1, (Node<list<Int>>*) wrap_1, (list<list<Int>>) snk_u,
+                    (Node<std::pair<Int, str>>*) of_1,
+                    (Node<std::pair<std::pair<Int, str>, double>>*) of_2);
     // L76: print(swap(1, "a", 3), swap(1, "a", 4), fixed("x", 3), larger(1.5, 2))
     Int swap_1 = generic_recursion::swap<Int, str>(1, "a", 3);  SNK_KEEP(swap_1); SNK_CHECK(76);
     Int swap_2 = generic_recursion::swap<Int, str>(1, "a", 4);  SNK_KEEP(swap_2); SNK_CHECK(76);
@@ -44,7 +44,7 @@ void main()
     bool even_1 = generic_recursion::even<str>("e", 4);  SNK_CHECK(77);
     bool odd_1 = generic_recursion::odd<Int>(1, 4);  SNK_CHECK(77);
     Int apply_1 = generic_recursion::apply<Int>(lambda_closure_1{}, 3, 4);  SNK_CHECK(77);
-    py::print(even_1, odd_1, apply_1);  SNK_CHECK_GC(77);
+    py::print(even_1, odd_1, apply_1);  SNK_CHECK_GC(77); SNK_KEEP(node_obj);
     Node<Int>* n = py::init(node_obj.make(), 1, py::init(py::make<Node<Int>>(), 2, nullptr));
             SNK_GC();
     // L79: print(n.count(), n.wrap().wrap().x, n.of("y").of(2.5).x)

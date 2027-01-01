@@ -63,12 +63,13 @@ SNK_SMALL bool W::eq_(W* o)
 void main()
 {
     SNK_DEF("main", 25, void);
-    SNK_ROOTS((py::stack<U>) u_obj, (py::stack<W>) w_obj, (py::stack<W>) w_obj_1, (Int) _hash_1,
-            (py::shadow::ErasedWide) held, (Int) h, (dict<W*, Int>) d, (Int) item_1, (Int) item_2);
 
-    py::stack<U> u_obj;  SNK_KEEP(u_obj);
-    py::stack<W> w_obj;  SNK_KEEP(w_obj);
-    py::stack<W> w_obj_1;  SNK_KEEP(w_obj_1);
+    py::stack<U> u_obj;
+    py::stack<W> w_obj;
+    py::stack<W> w_obj_1;
+            SNK_ROOTS(u_obj, (py::stack<W>) w_obj, (py::stack<W>) w_obj_1, (Int) _hash_1,
+                    (py::shadow::ErasedWide) held, (Int) h, (dict<W*, Int>) d, (Int) item_1,
+                    (Int) item_2);
     // L26: print(hash(U(1, 2)))
     Int _hash_1 = py::init(u_obj.make(), 1, 2)->hash_();  SNK_KEEP(_hash_1); SNK_CHECK_GC(26);
     py::print(py::hash_result(_hash_1));  SNK_CHECK_GC(26);
@@ -89,7 +90,7 @@ void main()
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, -3, {0u, 0u, 32u}};
                 return py::bigint::constant_int(k); }()), -1, -2};  SNK_KEEP(held);
-        for (Int h : held) {  SNK_KEEP(h); SNK_GC_POLL(27);
+        for (Int h : held) {  SNK_KEEP(h); SNK_GC_POLL(27); SNK_KEEP(w_obj);
             py::print(py::hash_result(py::init(w_obj.make(), h)->hash_()));  SNK_CHECK(28);
         }
     }
@@ -124,7 +125,7 @@ void main()
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 8u}}; return py::bigint::constant_int(k); }())), item_2), 31);
-            SNK_KEEP(item_2); SNK_GC();
+            SNK_KEEP(item_2); SNK_GC(); SNK_KEEP(w_obj_1);
     bool snk_u =
             d.contains(py::init(w_obj_1.make(),
             py::int_constant<std::int64_t{4611686018427387904}>()));  SNK_DROP(d); SNK_GC();

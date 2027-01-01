@@ -70,40 +70,17 @@ Int find(list<Any> items, Any wanted)
     // L33: for i in range(len(items)):
     //          if items[i] is wanted:
     //              return i
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(items);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(items, wanted, i_from_1, i_to_1, i_range_1);
-        Int i_big_1;  SNK_ROOTS(items, wanted, i_range_1, i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(33);
+    std::int64_t i_stop_1 = py::len(items).value();  SNK_ROOTS(items, wanted);
+    for (std::int64_t i = 0; i < i_stop_1; ) {  SNK_GC_POLL(33);
+        const std::int64_t i_end_1 = py::range_block_end(i, i_stop_1, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
             // L34: if items[i] is wanted:
             //          return i
             Any item_7{};
-            SNK_REQUIRE(items.item(i_big_1, item_7), 34);
+            SNK_REQUIRE(items.item(i, item_7), 34);
             bool tmp_1 = py::dyn::is_same(item_7, wanted);  SNK_CHECK(34);
             if (tmp_1) {
-                return i_big_1;
-            }
-        }
-                SNK_DROP(items, wanted); SNK_GC();
-    } else {  SNK_ROOTS(items, wanted);
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(33);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                // L34: if items[i] is wanted:
-                //          return i
-                Any item_8{};
-                SNK_REQUIRE(items.item(i, item_8), 34);
-                bool tmp_2 = py::dyn::is_same(item_8, wanted);  SNK_CHECK(34);
-                if (tmp_2) {
-                    return py::small(i);
-                }
+                return py::small(i);
             }
         }
     }

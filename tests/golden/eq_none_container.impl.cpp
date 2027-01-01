@@ -65,18 +65,18 @@ bool H::eq_(const H* other) const
 void main()
 {
     SNK_DEF("main", 23, void);
-    SNK_ROOTS((py::stack<H>) h_obj, (py::stack<H>) h_obj_1, (py::stack<H>) h_obj_2,
-            (py::stack<H>) h_obj_3, (py::stack<H>) h_obj_4, (py::stack<H>) h_obj_5, (K*) k,
-            (list<K*>) xs, (Int) tmp_2, (list<K*>) ys, (list<K*>) ks, (list<K*>) zs, (K*) item_1);
 
-    py::stack<H> h_obj;  SNK_KEEP(h_obj);
-    py::stack<H> h_obj_1;  SNK_KEEP(h_obj_1);
-    py::stack<H> h_obj_2;  SNK_KEEP(h_obj_2);
-    py::stack<H> h_obj_3;  SNK_KEEP(h_obj_3);
-    py::stack<H> h_obj_4;  SNK_KEEP(h_obj_4);
-    py::stack<H> h_obj_5;  SNK_KEEP(h_obj_5);
-    K* k = py::init(py::make<K>(), 1);  SNK_KEEP(k);
-    list<K*> xs{k, nullptr};  SNK_KEEP(xs);
+    py::stack<H> h_obj;
+    py::stack<H> h_obj_1;
+    py::stack<H> h_obj_2;
+    py::stack<H> h_obj_3;
+    py::stack<H> h_obj_4;
+    py::stack<H> h_obj_5;
+    K* k = py::init(py::make<K>(), 1);
+    list<K*> xs{k, nullptr};
+            SNK_ROOTS((py::stack<H>) h_obj, (py::stack<H>) h_obj_1, (py::stack<H>) h_obj_2,
+                    (py::stack<H>) h_obj_3, (py::stack<H>) h_obj_4, (py::stack<H>) h_obj_5, k, xs,
+                    (Int) tmp_2, (list<K*>) ys, (list<K*>) ks, (list<K*>) zs, (K*) item_1);
     // L26: print(None in xs, xs.count(None), xs.index(None))
     bool tmp_1 = py::py_contains(xs, nullptr);  SNK_CHECK_GC(26);
     Int tmp_2 = py::py_count(xs, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(26);
@@ -88,12 +88,12 @@ void main()
     bool tmp_4 = py::py_contains(ys, k);  SNK_CHECK_GC(29);
     bool value_1 = py::py_eq(ys, ks);  SNK_CHECK_GC(29);
     bool value_2 = py::py_eq(ks, ys);  SNK_DROP(ks, ys); SNK_CHECK_GC(29);
-    py::print(tmp_4, value_1, value_2);  SNK_GC();
+    py::print(tmp_4, value_1, value_2);  SNK_GC(); SNK_KEEP(h_obj, h_obj_1);
     // L30: print(H(k) == H(None), H(None) == H(k), H(None) == H(None))
     bool eq_1 = py::init_fresh(h_obj.make(), k)->eq_(py::init_fresh(h_obj_1.make(), nullptr));
-            SNK_CHECK_GC(30);
+            SNK_CHECK_GC(30); SNK_KEEP(h_obj_2, h_obj_3);
     bool eq_2 = py::init_fresh(h_obj_2.make(), nullptr)->eq_(py::init_fresh(h_obj_3.make(), k));
-            SNK_DROP(k); SNK_CHECK_GC(30);
+            SNK_DROP(k); SNK_CHECK_GC(30); SNK_KEEP(h_obj_4, h_obj_5);
     bool eq_3 = py::init_fresh(h_obj_4.make(),
             nullptr)->eq_(py::init_fresh(h_obj_5.make(), nullptr));  SNK_CHECK_GC(30);
     py::print(eq_1, eq_2, eq_3);  SNK_GC();

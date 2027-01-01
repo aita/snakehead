@@ -60,13 +60,8 @@ bool nodes::snk_h_step(Node*& out)
         }
         // L115: for i in range(len(xs)):
         //           yield xs[i]
-        i_from_1 = Int(0);
-        i_to_1 = py::len(xs);
-        i_a_1 = 0;
-        i_b_1 = 0;
-        i_cut_1 = false;
-        py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-        for (i = i_a_1; i < i_b_1 || py::range_cut(i_cut_1); i++) {  SNK_GC(); SNK_LEAVE_POLL();
+        i_stop_1 = py::len(xs).value();
+        for (i = 0; i < i_stop_1; i++) {  SNK_GC(); SNK_LEAVE_POLL();
             // L116: yield xs[i]
             item_1 = nullptr;
             SNK_LEAVE_REQUIRE(xs.item(i, item_1), 116);
@@ -74,12 +69,6 @@ bool nodes::snk_h_step(Node*& out)
             state = 1;
             return true;
         case 1:;  SNK_LEAVE_CHECK(116);
-        }
-                SNK_GC();
-        if (py::raised()) {
-            py::tb_here(&fn_, 115);  SNK_GC();
-            state = -1;
-            return py::raised_out(this);
         }
     }
     state = -1;
@@ -297,14 +286,13 @@ std::pair<Int, Int> items(Int rounds)
 Int pairs(Int rounds)
 {
     SNK_DEF("pairs", 39, Int);
-    SNK_ROOTS(rounds, (py::stack<Node>) node_obj, (list<std::pair<Node*, list<Int>>>) comp,
-            (list<std::pair<Node*, list<Int>>>) xs, (Int) bad, (Int) r_from_1, (Int) r_to_1,
-            (py::RangeLoop<true>) r_range_1, (Int) r_big_1, (py::shadow::ErasedWide) held,
-            (Int) was, (py::shadow::ErasedWide) held_2);
 
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
+    py::stack<Node> node_obj;
     list<std::pair<Node*, list<Int>>> comp = list<std::pair<Node*, list<Int>>>::to_fill();
-            SNK_KEEP(comp);
+            SNK_ROOTS(rounds, (py::stack<Node>) node_obj, comp,
+                    (list<std::pair<Node*, list<Int>>>) xs, (Int) bad, (Int) r_from_1, (Int) r_to_1,
+                    (py::RangeLoop<true>) r_range_1, (Int) r_big_1, (py::shadow::ErasedWide) held,
+                    (Int) was, (py::shadow::ErasedWide) held_2);
     for (std::int64_t i_2 = 0; i_2 < 30; ) {  SNK_GC_POLL(40);
         const std::int64_t i_end_1 = py::range_block_end(i_2, 30, 1);
         for (; i_2 < i_end_1; i_2++) {  SNK_GC();
@@ -357,6 +345,7 @@ Int pairs(Int rounds)
                 if (!whole_1 || !py::py_eq(b, list<Int>{was})) {
                     bad = py::own::add<1>(bad, Int(1));  SNK_KEEP(bad);
                 }
+                        SNK_KEEP(node_obj);
                 a = py::init_rooted(node_obj.make(), r_big_1);  SNK_KEEP(held); SNK_CHECK(51);
                 unpacked_loop_roots::waste(20);  SNK_CHECK(52);
                 // L53: if not whole(a, r):
@@ -388,6 +377,7 @@ Int pairs(Int rounds)
                     if (!whole_3 || !py::py_eq(b, list<Int>{was})) {
                         bad = py::own::add<1>(bad, Int(1));  SNK_KEEP(bad);
                     }
+                            SNK_KEEP(node_obj);
                     a = py::init_rooted(node_obj.make(), r);  SNK_KEEP(held_2); SNK_CHECK(51);
                     unpacked_loop_roots::waste(20);  SNK_CHECK(52);
                     // L53: if not whole(a, r):
@@ -971,11 +961,7 @@ void nodes::trace_fields(py::Tracer& t) const
     Generator<Node*, py::NoneType, py::NoneType>::trace_fields(t);
     py::trace(t, this->xs);
     py::trace(t, this->i);
-    py::trace(t, this->i_from_1);
-    py::trace(t, this->i_to_1);
-    py::trace(t, this->i_a_1);
-    py::trace(t, this->i_b_1);
-    py::trace(t, this->i_cut_1);
+    py::trace(t, this->i_stop_1);
     py::trace(t, this->item_1);
 }
 

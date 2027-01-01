@@ -60,8 +60,8 @@ f 96 101 68 __init__
 120 94 return t
 f 111 121 90 total
 124 104 def main() -> None:
-133 105 sq = Square(2.0)
-134 106 c = Circle("circle", 1.0)
+130 105 sq = Square(2.0)
+131 106 c = Circle("circle", 1.0)
 136 107 print(describe(sq), describe(c), label(sq), label(c))
 142 108 scene = Scene(sq)
 144 109 scene.add(c)

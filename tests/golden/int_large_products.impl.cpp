@@ -63,7 +63,7 @@ Int products()
 {
     SNK_DEF("products", 19, Int);
 
-    Int total = 0;  SNK_ROOTS(total, (Int) z, (Int) spread_1);
+    Int total = 0;  SNK_ROOTS(total, (Int) z, (Int) x);
     for (std::int64_t a = 20; a < 400; ) {  SNK_GC_POLL(21);
         const std::int64_t a_end_1 = py::range_block_end(a, 400, 17);
         for (; a < a_end_1; a += 17) {  SNK_GC();
@@ -71,13 +71,10 @@ Int products()
             for (std::int64_t b = 25; b < 420; ) {  SNK_GC_POLL(22);
                 const std::int64_t b_end_1 = py::range_block_end(b, 420, 19);
                 for (; b < b_end_1; b += 19) {  SNK_GC();
-                    // L23: x, y = spread(a, a + b), spread(b, a * b)
-                    Int spread_1 = int_large_products::spread(py::small(a), py::small(a + b));
-                            SNK_KEEP(spread_1); SNK_CHECK(23);
-                    Int spread_2 = int_large_products::spread(py::small(b), py::small(a * b));
+                    Int x = int_large_products::spread(py::small(a), py::small(a + b));
+                            SNK_KEEP(x); SNK_CHECK(23);
+                    Int y = int_large_products::spread(py::small(b), py::small(a * b));
                             SNK_CHECK(23);
-                    auto held = std::pair<Int, Int>{spread_1, spread_2};
-                    auto& [x, y] = held;
                     py::replace(z, x * y);  SNK_KEEP(z);
                     total = int_large_products::folded(py::own::add<1>(total * 31, z));
                             SNK_KEEP(total);
@@ -235,23 +232,18 @@ Int sums()
     SNK_DEF("sums", 56, Int);
 
     Int total = 0;
-            SNK_ROOTS(total, (Int) spread_1, (std::pair<Int, Int>) tmp_1,
-                    (std::pair<Int, Int>) tmp_2, (std::pair<Int, Int>) tmp_3,
-                    (std::pair<Int, Int>) tmp_4, (Int) ipow_5, (py::shadow::ErasedWide) held_2,
-                    (py::shadow::ErasedWide) held_3);
+            SNK_ROOTS(total, (Int) x, (std::pair<Int, Int>) tmp_1, (std::pair<Int, Int>) tmp_2,
+                    (std::pair<Int, Int>) tmp_3, (std::pair<Int, Int>) tmp_4, (Int) ipow_5,
+                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
     for (std::int64_t a = 60; a < 400; ) {  SNK_GC_POLL(58);
         const std::int64_t a_end_1 = py::range_block_end(a, 400, 13);
         for (; a < a_end_1; a += 13) {  SNK_GC();
             for (std::int64_t b = 59; b < 400; ) {  SNK_GC_POLL(59);
                 const std::int64_t b_end_1 = py::range_block_end(b, 400, 29);
                 for (; b < b_end_1; b += 29) {  SNK_GC();
-                    // L60: x, y = spread(a, b), spread(b, a)
-                    Int spread_1 = int_large_products::spread(py::small(a), py::small(b));
-                            SNK_KEEP(spread_1); SNK_CHECK(60);
-                    Int spread_2 = int_large_products::spread(py::small(b), py::small(a));
-                            SNK_CHECK(60);
-                    auto held = std::pair<Int, Int>{spread_1, spread_2};
-                    auto& [x, y] = held;
+                    Int x = int_large_products::spread(py::small(a), py::small(b));
+                            SNK_KEEP(x); SNK_CHECK(60);
+                    Int y = int_large_products::spread(py::small(b), py::small(a));  SNK_CHECK(60);
                     // L61: for u, v in ((x, y), (2**a - 1, 2**b - 1), (2**a, 1), (2**a, y), (2**a -
                     //         1, 1)):
                     //          if u + v - v != u or v - u + u != v or u - v != -(v - u):
@@ -274,11 +266,11 @@ Int sums()
                     Int ipow_5{};
                     SNK_REQUIRE(py::ipow(Int(2), py::small(a), ipow_5), 61);  SNK_KEEP(ipow_5);
                     {
-                        auto&& held_2 = list<std::pair<Int, Int>>{tmp_1, tmp_2, tmp_3, tmp_4,
+                        auto&& held = list<std::pair<Int, Int>>{tmp_1, tmp_2, tmp_3, tmp_4,
                                 std::pair<Int, Int>{py::own::sub<1>(ipow_5, Int(1)), 1}};
-                                SNK_KEEP(held_2);
-                        for (auto held_3 : held_2) {  SNK_KEEP(held_3); SNK_GC();
-                            auto& [u, v] = held_3;  SNK_POLL(61);
+                                SNK_KEEP(held);
+                        for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
+                            auto& [u, v] = held_2;  SNK_POLL(61);
                             if (py::own::sub<1>(u + v, v) != u || py::own::add<1>(v - u, u) != v ||
                                     u - v != py::own::neg(v - u)) {
                                 py::print("wrong", a, b);

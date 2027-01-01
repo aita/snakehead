@@ -1643,15 +1643,6 @@ std::pair<str, str> split(std::variant<::snk::snakehead_files::PathLike*, str> p
     return {py::format(drive, root, tail.slice(0, i).rstrip("\\/")), tail.slice(i, py::len(tail))};
 }
 
-// L150: def basename(p: StrPath) -> str:
-// Returns the final component of a pathname
-SNK_SMALL str basename(std::variant<::snk::snakehead_files::PathLike*, str> p)
-{
-    SNK_ROOTS_IN(py::ctx(), p);
-
-    return std::get<1>(ntpath::split(p));
-}
-
 // ../../stdlib/ntpath.py's top, which the initialisation runs.
 void snk_h_top()
 {

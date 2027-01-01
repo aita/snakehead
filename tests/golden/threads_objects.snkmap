@@ -5,21 +5,22 @@ file threading.cppm ../../stdlib/threading.py
 147 192 class Condition:
 224 349 class Event:
 270 577 class Thread:
-377 652 def run() -> None:
-389 653 function()
-398 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
-400 652 def run() -> None:
-401 654 return run
-405 658 def run() -> None:
-418 659 function(a)
-428 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
-430 658 def run() -> None:
-431 660 return run
-435 664 def run() -> None:
-449 665 function(a, b)
-460 663 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
-462 664 def run() -> None:
-463 666 return run
+330 34 def get_ident() -> int:
+380 652 def run() -> None:
+392 653 function()
+401 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
+403 652 def run() -> None:
+404 654 return run
+408 658 def run() -> None:
+421 659 function(a)
+431 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
+433 658 def run() -> None:
+434 660 return run
+438 664 def run() -> None:
+452 665 function(a, b)
+463 663 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
+465 664 def run() -> None:
+466 666 return run
 file threading.impl.cpp ../../stdlib/threading.py
 48 97 def __init__(self) -> None:
 50 98 self._state: int = 0
@@ -222,43 +223,42 @@ l 535 543
 638 640 return ident if ident != 0 else None
 643 642 def is_alive(self) -> bool:
 645 644 return self._started != 0 and not _thread_done(self)
-651 34 def get_ident() -> int:
-661 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-671 49 def _lock_release(lock: Lock) -> None: ...
-679 53 def _lock_locked(lock: Lock) -> bool: ...
-685 58 def _lock_restore(lock: Lock) -> None: ...
-691 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-699 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-709 70 def _thread_done(thread: Thread) -> bool: ...
-715 74 def _isnan(x: float) -> bool: ...
-721 77 def _check_range(timeout: float) -> None:
-725 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-727 79 raise ValueError("Invalid value NaN (not a number)")
-730 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-733 81 raise OverflowError("timestamp out of range for platform time_t")
-739 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-743 85 _check_range(timeout)
-744 86 if not blocking and timeout != -1.0:
-746 87 raise ValueError("can't specify a timeout for a non-blocking call")
-749 88 if timeout < 0 and timeout != -1.0:
-751 89 raise ValueError("timeout value must be a non-negative number")
-757 346 def _time() -> float: ...
-763 567 def _newname(target: str) -> str:
+653 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+663 49 def _lock_release(lock: Lock) -> None: ...
+671 53 def _lock_locked(lock: Lock) -> bool: ...
+677 58 def _lock_restore(lock: Lock) -> None: ...
+683 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+691 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+701 70 def _thread_done(thread: Thread) -> bool: ...
+707 74 def _isnan(x: float) -> bool: ...
+713 77 def _check_range(timeout: float) -> None:
+717 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+719 79 raise ValueError("Invalid value NaN (not a number)")
+722 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+725 81 raise OverflowError("timestamp out of range for platform time_t")
+731 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+735 85 _check_range(timeout)
+736 86 if not blocking and timeout != -1.0:
+738 87 raise ValueError("can't specify a timeout for a non-blocking call")
+741 88 if timeout < 0 and timeout != -1.0:
+743 89 raise ValueError("timeout value must be a non-negative number")
+749 346 def _time() -> float: ...
+755 567 def _newname(target: str) -> str:
+760 569 with _counter_lock:
+763 570 _counter += 1
+765 571 n = _counter
+l 762 766
 768 569 with _counter_lock:
-771 570 _counter += 1
-773 571 n = _counter
-l 770 774
-776 569 with _counter_lock:
-777 572 if target != "":
-779 573 return f"Thread-{n} ({target})"
-784 574 return f"Thread-{n}"
-793 30 TIMEOUT_MAX: float = 9223372036.0
-797 400 _counter_lock = Lock()
-799 401 _counter: int = 0
-804 30 TIMEOUT_MAX: float = 9223372036.0
+769 572 if target != "":
+771 573 return f"Thread-{n} ({target})"
+776 574 return f"Thread-{n}"
+785 30 TIMEOUT_MAX: float = 9223372036.0
+789 400 _counter_lock = Lock()
+791 401 _counter: int = 0
+796 30 TIMEOUT_MAX: float = 9223372036.0
 file time.cppm ../../stdlib/time.py
+43 78 def sleep(secs: int | float, /) -> None:
 file time.impl.cpp ../../stdlib/time.py
-39 78 def sleep(secs: int | float, /) -> None:
 file threads_objects.cppm threads_objects.py
 0 160 main()
 28 8 class Point:
@@ -361,59 +361,59 @@ f 251 258 102 spin
 266 109 raise ValueError(f"no {n}")
 f 262 268 108 fail
 271 112 def main() -> None:
-294 114 a = Account("ada")
-295 115 ws = [Worker(a, i) for i in range(1, 5)]
-307 116 for w in ws:
-309 117 w.start()
-311 118 for w in ws:
-313 119 w.join()
-318 120 print(a.balance, len(a.history), sum(n for n, _ in a.history), [len(w.seen) for w in ws])
-337 121 spinner = Thread(target=spin)
-343 122 spinner.start()
-344 123 q = Queue(5)
-345 124 ps = [Thread(target=produce, args=(q, k)) for k in range(3)]
-360 125 cs = [Thread(target=consume, args=(q, f"c{k}"), name=f"consumer {k}") for k in range(2)]
-378 126 for t in ps + cs:
-382 127 t.start()
-385 128 time.sleep(0.01)
-386 129 go.set()
-387 130 for t in ps:
-389 131 t.join()
-391 132 q.close()
-392 133 for t in cs:
-394 134 t.join()
-396 135 spinning = False
-397 136 spinner.join()
-398 137 print(sum(results.values()), sorted(results.keys()), turns > 0)
-402 138 print(ps[0].name, cs[1].name, threading.Thread(target=main).name)
-415 139 lock = Lock()
-417 140 print(lock.acquire(), lock.acquire(False), lock.acquire(timeout=0.01), lock.locked())
-421 141 lock.release()
-422 142 try:
-423 143 lock.release()
-l 423 424
-425 145 print("RuntimeError:", e)
+295 114 a = Account("ada")
+296 115 ws = [Worker(a, i) for i in range(1, 5)]
+308 116 for w in ws:
+310 117 w.start()
+312 118 for w in ws:
+314 119 w.join()
+319 120 print(a.balance, len(a.history), sum(n for n, _ in a.history), [len(w.seen) for w in ws])
+338 121 spinner = Thread(target=spin)
+344 122 spinner.start()
+345 123 q = Queue(5)
+346 124 ps = [Thread(target=produce, args=(q, k)) for k in range(3)]
+361 125 cs = [Thread(target=consume, args=(q, f"c{k}"), name=f"consumer {k}") for k in range(2)]
+379 126 for t in ps + cs:
+383 127 t.start()
+386 128 time.sleep(0.01)
+387 129 go.set()
+388 130 for t in ps:
+390 131 t.join()
+392 132 q.close()
+393 133 for t in cs:
+395 134 t.join()
+397 135 spinning = False
+398 136 spinner.join()
+399 137 print(sum(results.values()), sorted(results.keys()), turns > 0)
+403 138 print(ps[0].name, cs[1].name, threading.Thread(target=main).name)
+417 139 lock = Lock()
+419 140 print(lock.acquire(), lock.acquire(False), lock.acquire(timeout=0.01), lock.locked())
+423 141 lock.release()
+424 142 try:
+425 143 lock.release()
 l 425 426
-427 146 try:
-429 147 ws[0].start()
-l 428 432
-433 149 print("RuntimeError:", e)
-l 433 434
-436 150 print(go.wait(0.01), Event().wait(0.01))
-442 151 t = Thread(target=fail, args=(3,))
-446 152 t.start()
-447 153 t.join()
-448 154 last = a.last
-449 155 assert last is not None
-453 156 print("end", last == Point(1, 0.5, "x"), repr(last)[:8], a.owner)
-f 272 457 112 main
-460 1 import threading
-466 77 results: dict[str, int] = {}
-468 78 results_lock = RLock()
-471 79 go = Event()
-474 80 spinning: bool = True
-475 81 turns: int = 0
-f 461 476 1 <module>
-480 1 import threading
-496 112 def main() -> None:
-501 160 main()
+427 145 print("RuntimeError:", e)
+l 427 428
+429 146 try:
+431 147 ws[0].start()
+l 430 434
+435 149 print("RuntimeError:", e)
+l 435 436
+438 150 print(go.wait(0.01), Event().wait(0.01))
+444 151 t = Thread(target=fail, args=(3,))
+448 152 t.start()
+449 153 t.join()
+450 154 last = a.last
+451 155 assert last is not None
+456 156 print("end", last == Point(1, 0.5, "x"), repr(last)[:8], a.owner)
+f 272 460 112 main
+463 1 import threading
+469 77 results: dict[str, int] = {}
+471 78 results_lock = RLock()
+474 79 go = Event()
+477 80 spinning: bool = True
+478 81 turns: int = 0
+f 464 479 1 <module>
+483 1 import threading
+499 112 def main() -> None:
+504 160 main()

@@ -338,36 +338,34 @@ file json._scan.impl.cpp ../../stdlib/json/_scan.py
 815 74 def _room(d: dict[str, Any], n: i64, /) -> None: ...
 822 81 def _says(text: str, pos: i64, word: str) -> bool:
 827 83 for i in range(len(word)):
-839 84 if _at(text, pos + i) != _at(word, i64(i)):
-845 85 return False
-852 84 if _at(text, pos + i) != _at(word, i64(i)):
-855 85 return False
-859 86 return True
-863 99 def _hex_digit(c: int) -> int:
-865 100 if 48 <= c <= 57:
-866 101 return c - 48
-868 102 if 97 <= c <= 102:
-869 103 return c - 87
-871 104 if 65 <= c <= 70:
-872 105 return c - 55
-874 106 return -1
-882 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
-887 68 _shared: Final[list[str]] = [""] * 4096
-888 69 _after: Final[list[i64]] = [i64(0)] * 4096
-891 78 _counts: Final[list[int]] = [0] * 4096
-896 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
-g 1010
-1011 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
-g 1014
-1015 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
-g 1017
-1018 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
-g 1021
-1022 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
-g 1025
-1026 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
-g 1028
-1029 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+831 84 if _at(text, pos + i) != _at(word, i64(i)):
+834 85 return False
+837 86 return True
+841 99 def _hex_digit(c: int) -> int:
+843 100 if 48 <= c <= 57:
+844 101 return c - 48
+846 102 if 97 <= c <= 102:
+847 103 return c - 87
+849 104 if 65 <= c <= 70:
+850 105 return c - 55
+852 106 return -1
+860 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+865 68 _shared: Final[list[str]] = [""] * 4096
+866 69 _after: Final[list[i64]] = [i64(0)] * 4096
+869 78 _counts: Final[list[int]] = [0] * 4096
+874 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+g 988
+989 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+g 992
+993 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+g 995
+996 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+g 999
+1000 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+g 1003
+1004 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+g 1006
+1007 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
 file json.decoder.cppm ../../stdlib/json/decoder.py
 48 29 class JSONDecodeError(ValueError):
 91 284 class JSONDecoder:
