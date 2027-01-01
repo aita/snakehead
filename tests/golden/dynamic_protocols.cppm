@@ -116,22 +116,22 @@ inline Any snk_u_Zudyncls_SqZd_sides{};
 inline bool snk_h_set_Zudyncls_SqZd_sides{};
 inline Any snk_u_Zudyncls_BagZd_size{};
 inline bool snk_h_set_Zudyncls_BagZd_size{};
-inline list<Any> snk_h_default_fZd_ys = list<Any>::of_object(nullptr);
+inline Any snk_u_Zudyndef_fZd_ys{};
 inline Any x{};
 inline bool snk_h_set_x{};
 
 // L60: def f(x: HasArea, ys: list[HasArea] = []):
-list<Any> f(Any x, list<Any> ys);
+list<Any> f(Sq* x, Any ys = Any::of_type(&py::dyn::omitted));
 
 // L64: def g(x: Sized) -> int:
-SNK_SMALL Int g(Any x);
+SNK_SMALL Any g(Bag* x);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, snk_u_Zudyncls_SqZd_sides);
     py::trace(tracer, snk_u_Zudyncls_BagZd_size);
-    py::trace(tracer, snk_h_default_fZd_ys);
+    py::trace(tracer, snk_u_Zudyndef_fZd_ys);
     py::trace(tracer, x);
 }
 

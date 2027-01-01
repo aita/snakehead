@@ -521,8 +521,8 @@ void numbers()
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_COUNT_1{"COUNT"};
     static constinit const py::dyn::Site site_COUNT_2{"COUNT"};
-            SNK_ROOTS((Int) tmp_1, (Int) tmp_3, (Any) held99_3, (Any) held99_5, (Any) tmp_5,
-                    (Any) held101, (Any) held101_2, (Any) held105, (Any) held105_2);
+            SNK_ROOTS((Int) tmp_1, (Int) value_1, (Int) tmp_4, (Any) held99_3, (Any) held99_5,
+                    (Any) tmp_6, (Any) held101, (Any) held101_2, (Any) held105, (Any) held105_2);
     // L99: print(Kind.NONE == 0, Kind.HALF + Kind.SOME, Kind.TEXT, Kind.SOME is Kind.SOME,
     //         type(Kind.HALF).__name__)
     Int tmp_1 = py::unbox_int(dynamic_target_types::snk_u_Zudyncls_KindZd_NONE, nullptr);
@@ -530,23 +530,32 @@ void numbers()
     bool held99 = tmp_1 == 0;
     double tmp_2 = py::unbox_float(dynamic_target_types::snk_u_Zudyncls_KindZd_HALF, nullptr);
             SNK_CHECK_GC(99);
-    Int tmp_3 = py::unbox_int(dynamic_target_types::snk_u_Zudyncls_KindZd_SOME, nullptr);
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(99);
-    double value_1{};
-    SNK_REQUIRE(py::to_float(tmp_3, value_1), 99);
-    double held99_2 = tmp_2 + value_1;
+    Int value_1;  SNK_KEEP(value_1);
+    if (py::any_is_bool(dynamic_target_types::snk_u_Zudyncls_KindZd_SOME)) {
+        bool tmp_3 = py::unbox_bool(dynamic_target_types::snk_u_Zudyncls_KindZd_SOME, nullptr);
+                SNK_CHECK_GC(99);
+        value_1 = Int(tmp_3);  SNK_KEEP(value_1);
+    } else {
+        Int tmp_4 = py::unbox_int(dynamic_target_types::snk_u_Zudyncls_KindZd_SOME, nullptr);
+                SNK_KEEP(tmp_4); SNK_CHECK_GC(99);
+        value_1 = tmp_4;  SNK_KEEP(value_1);
+    }
+            SNK_GC();
+    double value_2{};
+    SNK_REQUIRE(py::to_float(value_1, value_2), 99);
+    double held99_2 = tmp_2 + value_2;
     Any held99_3 = dynamic_target_types::snk_u_Zudyncls_KindZd_TEXT;  SNK_KEEP(held99_3);
     bool held99_4 = py::dyn::is_same(dynamic_target_types::snk_u_Zudyncls_KindZd_SOME,
             dynamic_target_types::snk_u_Zudyncls_KindZd_SOME);  SNK_CHECK_GC(99);
-    Any tmp_4 = py::dyn::type_of(dynamic_target_types::snk_u_Zudyncls_KindZd_HALF);  SNK_CHECK(99);
-    Any held99_5 = py::dyn::getattr(site_name_1, tmp_4);  SNK_KEEP(held99_5); SNK_CHECK(99);
+    Any tmp_5 = py::dyn::type_of(dynamic_target_types::snk_u_Zudyncls_KindZd_HALF);  SNK_CHECK(99);
+    Any held99_5 = py::dyn::getattr(site_name_1, tmp_5);  SNK_KEEP(held99_5); SNK_CHECK(99);
     py::print_in_turn(held99, held99_2, held99_3, held99_4, held99_5);
             SNK_DROP(held99_3, held99_5); SNK_CHECK_GC(99);
     // L100: Late.COUNT += 1
-    Any tmp_5 = py::dyn::iadd(dynamic_target_types::snk_u_Zudyncls_LateZd_COUNT, py::box(Int(1)));
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(100);
-    dynamic_target_types::snk_u_Zudyncls_LateZd_COUNT = py::stored_global<Any>(tmp_5);
-            SNK_DROP(tmp_5); SNK_CHECK(100);
+    Any tmp_6 = py::dyn::iadd(dynamic_target_types::snk_u_Zudyncls_LateZd_COUNT, py::box(Int(1)));
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(100);
+    dynamic_target_types::snk_u_Zudyncls_LateZd_COUNT = py::stored_global<Any>(tmp_6);
+            SNK_DROP(tmp_6); SNK_CHECK(100);
     // L101: print(Late.COUNT, Late().COUNT)
     Any held101 = dynamic_target_types::snk_u_Zudyncls_LateZd_COUNT;  SNK_KEEP(held101);
     Any held101_2 = py::dyn::getattr(site_COUNT_1, py::box(py::make<Late>()));

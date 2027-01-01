@@ -1,5 +1,5 @@
-51 programs lose every type
-dynamic_bare_hints: expected tuple[Any, ...] | None, got tuple[int, int, int]
+56 programs lose every type
+dyn_callable_given: printing a T is not supported yet
 dynamic_below_namedtuple: a T made into an Any would be copied
 dynamic_class_names: an Any value where only T was seen
 dynamic_decorated_names: write Callable[[A, B], R] (from collections.abc)
@@ -22,6 +22,7 @@ dynamic_starred_lambdas: _snk_lambda_3_4, whose types are inferred, is used as a
 dynamic_type_questions: a T made into an Any would be another object
 dynearly: a T made into an Any
 dynoverride: an Any value where only T was seen
+stored_names_std: a T made into an Any would be copied
 vm_dynamic_bases_abc: a T made into an Any would be copied
 vm_dynamic_bases_forms: a T made into an Any would be copied
 vm_dynamic_bases_new: a T made into an Any would be copied
@@ -31,9 +32,12 @@ vm_dynamic_below_int: an Any value where only T was seen
 vm_dynamic_below_mixins: an Any value where only T was seen
 vm_dynamic_below_str: a T made into an Any would be copied
 vm_dynamic_below_values: an Any value where only T was seen
+vm_dynamic_class_defaults: field p of H gets Any here, and int from another call: Snakehead infers one type for a field, and these have no join (a common base class or T | None); add a hint, e.g. `self.p: int | Any = ...`
 vm_dynamic_dataclass_hash: Key is a dict key or set element, hashed by its fields, but its field x is a Any: not supported yet (int, float, str, bool, Enum and hashable objects are)
+vm_dynamic_dataclass_hints: expected int, got None
 vm_dynamic_descriptor_in_function: a property's setter must be annotated -> None
 vm_dynamic_descriptors: a property's setter must be annotated -> None
+vm_dynamic_frozen: P is a dict key or set element, hashed by its fields, but its field x is a Any: not supported yet (int, float, str, bool, Enum and hashable objects are)
 vm_dynamic_function_class_bases: an Any value where only T was seen
 vm_dynamic_function_class_defaults: an Any value where only T was seen
 vm_dynamic_function_class_runs: a T made into an Any
@@ -41,6 +45,7 @@ vm_dynamic_function_class_uses: a T made into an Any would be copied
 vm_dynamic_function_classes: global _snk_env_7: _snk_env_7 is not a variable of this module; give it a value at the module's top (_snk_env_7: T = ...), so that it has a type
 vm_dynamic_function_values_attributes: a T made into an Any
 vm_dynamic_function_wraps: ?fn:dynamic_function_wraps._decorated_e where Any is expected: a ?fn:dynamic_function_wraps._decorated_e cannot be stored as Any yet (None, bool, int, float, str, bytes, bytearray, tuples of those, list[Any], dict[str, Any] and objects of classes can)
+vm_dynamic_hints_say_nothing: expected int, got bool: a bool where an int is expected is not supported yet (a compiled int cannot hold a bool, which CPython keeps and prints as True); write int(x), or annotate it bool
 vm_dynamic_locals: d is read here by a closure before the enclosing function assigns it, as CPython allows (it reads d when the closure runs); no later top-level statement assigns it: not supported (assign d before the closure is made)
 vm_dynamic_named_tuples: a T made into an Any would be copied
 vm_dynamic_new_arguments: a T made into an Any would be copied

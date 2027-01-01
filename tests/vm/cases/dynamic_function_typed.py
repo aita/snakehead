@@ -1,4 +1,3 @@
-# error: 16:25: a function held in an untyped name of dynamic code where Callable[[int], int] is expected is not supported yet: it takes and gives Anys (write it there, as a lambda or as the name of a def with hints)
 # SPDX-License-Identifier: MIT
 # snakehead: dynamic
 from collections.abc import Callable

@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::dynamic_tuples_put {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::list, py::str, py::tuple_of;
+using py::Any, py::Int, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_tuples_put.py";
 
@@ -46,84 +46,109 @@ void main()
 {
     SNK_DEF("main", 18, void);
 
-    list<std::pair<Int, str>> pairs{std::pair<Int, str>{1, "a"}, std::pair<Int, str>{2, "b"}};
-            SNK_ROOTS(pairs, (Any) tmp_1, (list<Int>) comp, (py::shadow::ErasedWide) held_2,
-                    (list<std::pair<double, double>>) floats, (Any) tmp_2, (list<Any>) comp_2,
-                    (py::shadow::ErasedWide) held_3, (Any) held24,
-                    (list<std::pair<Int, std::pair<str, bool>>>) nested, (Any) tmp_3,
-                    (list<str>) comp_3, (std::pair<Int, std::pair<str, bool>>) t,
-                    (list<tuple_of<Int>>) rows, (Any) tmp_4, (Any) tmp_5, (list<Int>) comp_4,
-                    (tuple_of<Int>) r, (list<std::pair<str, list<Int>>>) held, (Any) tmp_6);
-    // L20: put(pairs, (3, "c"))
-    Any tmp_1 = py::dyn::box_list(pairs, "list[tuple[int, str]]");
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
-    dynamic_tuples_put::put(tmp_1,
+    static constinit const py::dyn::Site site_append_1{"append"};
+    Any pairs = py::dyn::unbound();
+    Any floats = py::dyn::unbound();
+    Any nested = py::dyn::unbound();
+    Any rows = py::dyn::unbound();
+    Any held = py::dyn::unbound();
+            SNK_ROOTS(pairs, floats, nested, rows, held, (Any) held21, (list<Any>) comp,
+                    (Any) item21_28, (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held_2,
+                    (Any) held21_2, (Any) held24, (list<Any>) comp_2, (Any) item24_33,
+                    (py::dyn::Loop) loop_2, (py::shadow::ErasedWide) held_3, (Any) held24_2,
+                    (Any) held28, (list<Any>) comp_3, (Any) t, (py::dyn::Loop) loop_3, (Any) tmp_3,
+                    (Any) held28_2, (Any) held32, (list<Any>) comp_4, (Any) r,
+                    (py::dyn::Loop) loop_4, (Any) held32_2);
+    pairs =
+            py::box(list<Any>{py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(str("a"))}),
+            py::box(std::pair<Any, Any>{py::box(Int(2)), py::box(str("b"))})});
+            SNK_KEEP(pairs); SNK_GC();
+    dynamic_tuples_put::put(pairs,
             py::box(std::pair<Any, Any>{py::box(Int(3)), py::box(str("c"))}));  SNK_CHECK_GC(20);
     // L21: print(pairs, [n + 1 for n, s in pairs])
-    list<Int> comp = list<Int>::with_room(py::room_of(pairs));  SNK_KEEP(comp);
-    for (auto held_2 : pairs) {  SNK_KEEP(held_2); SNK_GC();
-        auto& [n, s] = held_2;  SNK_POLL(21);
-        comp.append(n + 1);
+    Any held21 = pairs;  SNK_KEEP(held21);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
+    Any item21_28;  SNK_KEEP(item21_28);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(pairs);  SNK_KEEP(loop_1); SNK_CHECK_GC(21);
+    while (loop_1.next(item21_28)) {  SNK_KEEP(item21_28); SNK_GC_POLL(21);
+        auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item21_28, 2));  SNK_KEEP(held_2);
+        auto& [n, s] = held_2;  SNK_CHECK(21);
+        Any tmp_1 = py::dyn::add(n, py::box(Int(1)));  SNK_CHECK(21);
+        comp.append(tmp_1);  SNK_CHECK(21);
     }
-    py::print(pairs, comp);  SNK_CHECK_GC(21);
-    list<std::pair<double, double>> floats{std::pair<double, double>{0.5, 1.5}};  SNK_KEEP(floats);
-    // L23: put(floats, (2.0, 4.0))
-    Any tmp_2 = py::dyn::box_list(floats, "list[tuple[float, float]]");
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(23);
-    dynamic_tuples_put::put(tmp_2, py::box(std::pair<Any, Any>{py::box(2.0), py::box(4.0)}));
+            SNK_KEEP(item21_28); SNK_CHECK_GC(21);
+    Any held21_2 = py::box(comp);  SNK_KEEP(held21_2); SNK_GC();
+    py::print_in_turn(held21, held21_2);  SNK_CHECK_GC(21);
+    floats = py::box(list<Any>{py::box(std::pair<Any, Any>{py::box(0.5), py::box(1.5)})});
+            SNK_KEEP(floats); SNK_GC();
+    dynamic_tuples_put::put(floats, py::box(std::pair<Any, Any>{py::box(2.0), py::box(4.0)}));
             SNK_CHECK_GC(23);
     // L24: print(floats, sum([a / b for a, b in floats]))
-    list<Any> comp_2 = list<Any>::with_room(py::room_of(floats));  SNK_KEEP(comp_2);
-    for (auto held_3 : floats) {  SNK_KEEP(held_3); SNK_GC();
-        auto& [a, b] = held_3;  SNK_POLL(24);
-        double div_1{};
-        SNK_REQUIRE(py::div(a, b, div_1), 24);
-        comp_2.append(py::box(div_1));  SNK_CHECK(24);
+    Any held24 = floats;  SNK_KEEP(held24);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
+    Any item24_33;  SNK_KEEP(item24_33);
+    py::dyn::Loop loop_2 = py::dyn::loop_apart(floats);  SNK_KEEP(loop_2); SNK_CHECK_GC(24);
+    while (loop_2.next(item24_33)) {  SNK_KEEP(item24_33); SNK_GC_POLL(24);
+        auto held_3 = py::dyn::as_pair(py::dyn::unpacked(item24_33, 2));  SNK_KEEP(held_3);
+        auto& [a, b] = held_3;  SNK_CHECK(24);
+        Any tmp_2 = py::dyn::truediv(a, b);  SNK_CHECK(24);
+        comp_2.append(tmp_2);  SNK_CHECK(24);
     }
-    Any held24 = py::dyn::run(py::dyn::Op(49), "sum", {py::box(comp_2)});
-            SNK_KEEP(held24); SNK_CHECK_GC(24);
-    py::print_in_turn(floats, held24);  SNK_CHECK_GC(24);
-    list<std::pair<Int, std::pair<str, bool>>> nested =
-            list<std::pair<Int, std::pair<str, bool>>>::to_fill();  SNK_KEEP(nested);
-    nested.append(std::pair<Int, std::pair<str, bool>>{1, std::pair<str, bool>{"x", true}});
-    // L27: put(nested, (2, ("y", False)))
-    Any tmp_3 = py::dyn::box_list(nested, "list[tuple[int, tuple[str, bool]]]");
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(27);
-    dynamic_tuples_put::put(tmp_3,
+            SNK_KEEP(item24_33); SNK_CHECK_GC(24);
+    Any held24_2 = py::dyn::run(py::dyn::Op(49), "sum", {py::box(comp_2)});
+            SNK_KEEP(held24_2); SNK_CHECK_GC(24);
+    py::print_in_turn(held24, held24_2);  SNK_CHECK_GC(24);
+    nested = py::box(list<Any>::to_fill());  SNK_KEEP(nested); SNK_GC();
+    py::dyn::callmethod(site_append_1, nested,
+            {
+            py::box(std::pair<Any, Any>{py::box(Int(1)),
+            py::box(std::pair<Any, Any>{py::box(str("x")), py::box(true)})})});  SNK_CHECK_GC(26);
+    dynamic_tuples_put::put(nested,
             py::box(std::pair<Any, Any>{py::box(Int(2)),
             py::box(std::pair<Any, Any>{py::box(str("y")), py::box(false)})}));  SNK_CHECK_GC(27);
     // L28: print(nested, [t[1][0] for t in nested])
-    list<str> comp_3 = list<str>::with_room(py::room_of(nested));  SNK_KEEP(comp_3);
-    for (std::pair<Int, std::pair<str, bool>> t : nested) {  SNK_KEEP(t); SNK_GC_POLL(28);
-        comp_3.append(std::get<0>(std::get<1>(t)));
+    Any held28 = nested;  SNK_KEEP(held28);
+    list<Any> comp_3 = list<Any>::to_fill();  SNK_KEEP(comp_3);
+    Any t;  SNK_KEEP(t);
+    py::dyn::Loop loop_3 = py::dyn::loop(nested);  SNK_KEEP(loop_3); SNK_CHECK_GC(28);
+    while (loop_3.next(t)) {  SNK_KEEP(t); SNK_GC_POLL(28);
+        Any tmp_3 = py::dyn::getitem(t, py::box(Int(1)));  SNK_KEEP(tmp_3); SNK_CHECK(28);
+        Any tmp_4 = py::dyn::getitem(tmp_3, py::box(Int(0)));  SNK_DROP(tmp_3); SNK_CHECK(28);
+        comp_3.append(tmp_4);  SNK_CHECK(28);
     }
-    py::print(nested, comp_3);  SNK_CHECK_GC(28);
-    list<tuple_of<Int>> rows{tuple_of<Int>{1, 2, 3}};  SNK_KEEP(rows);
-    // L30: put(rows, ())
-    Any tmp_4 = py::dyn::box_list(rows, "list[tuple[int, ...]]");
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(30);
-    dynamic_tuples_put::put(tmp_4, py::box(std::tuple<>{}));  SNK_CHECK_GC(30);
-    // L31: put(rows, (4, 5))
-    Any tmp_5 = py::dyn::box_list(rows, "list[tuple[int, ...]]");
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(31);
-    dynamic_tuples_put::put(tmp_5, py::box(std::pair<Any, Any>{py::box(Int(4)), py::box(Int(5))}));
+            SNK_KEEP(t); SNK_CHECK_GC(28);
+    Any held28_2 = py::box(comp_3);  SNK_KEEP(held28_2); SNK_GC();
+    py::print_in_turn(held28, held28_2);  SNK_CHECK_GC(28);
+    rows =
+            py::box(
+            list<Any>{
+            py::box(std::tuple<Any, Any, Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))})});
+            SNK_KEEP(rows); SNK_GC();
+    dynamic_tuples_put::put(rows, py::box(std::tuple<>{}));  SNK_CHECK_GC(30);
+    dynamic_tuples_put::put(rows, py::box(std::pair<Any, Any>{py::box(Int(4)), py::box(Int(5))}));
             SNK_CHECK_GC(31);
     // L32: print(rows, [sum(r) for r in rows])
-    list<Int> comp_4 = list<Int>::with_room(py::room_of(rows));  SNK_KEEP(comp_4);
-    for (tuple_of<Int> r : rows) {  SNK_KEEP(r); SNK_GC_POLL(32);
-        comp_4.append(py::list_sum(r));
+    Any held32 = rows;  SNK_KEEP(held32);
+    list<Any> comp_4 = list<Any>::to_fill();  SNK_KEEP(comp_4);
+    Any r;  SNK_KEEP(r);
+    py::dyn::Loop loop_4 = py::dyn::loop(rows);  SNK_KEEP(loop_4); SNK_CHECK_GC(32);
+    while (loop_4.next(r)) {  SNK_KEEP(r); SNK_GC_POLL(32);
+        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "sum", {r});  SNK_CHECK(32);
+        comp_4.append(tmp_5);  SNK_CHECK(32);
     }
-    py::print(rows, comp_4);  SNK_CHECK_GC(32);
-    list<std::pair<str, list<Int>>> held{std::pair<str, list<Int>>{"k", list<Int>{1}}};
-            SNK_KEEP(held);
-    // L34: put(held, ("l", [2, 3]))
-    Any tmp_6 = py::dyn::box_list(held, "list[tuple[str, list[int]]]");
-            SNK_KEEP(tmp_6); SNK_DROP(floats, nested, pairs, rows, comp, comp_2, comp_3, comp_4);
-            SNK_DROP(held24, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5); SNK_CHECK_GC(34);
-    dynamic_tuples_put::put(tmp_6,
+            SNK_DROP(floats, loop_1, loop_2, loop_3, loop_4, nested, pairs, rows);
+            SNK_DROP(comp, comp_2, comp_3, held21, held21_2, held24, held24_2, held28);
+            SNK_DROP(held28_2, item21_28, item24_33, r, t); SNK_CHECK_GC(32);
+    Any held32_2 = py::box(comp_4);  SNK_KEEP(held32_2); SNK_DROP(comp_4); SNK_GC();
+    py::print_in_turn(held32, held32_2);  SNK_DROP(held32, held32_2); SNK_CHECK_GC(32);
+    held =
+            py::box(
+            list<Any>{
+            py::box(std::pair<Any, Any>{py::box(str("k")), py::box(list<Any>{py::box(Int(1))})})});
+            SNK_KEEP(held); SNK_GC();
+    dynamic_tuples_put::put(held,
             py::box(std::pair<Any, Any>{py::box(str("l")),
-            py::box(list<Any>{py::box(Int(2)), py::box(Int(3))})}));
-            SNK_DROP(tmp_6); SNK_CHECK_GC(34);
+            py::box(list<Any>{py::box(Int(2)), py::box(Int(3))})}));  SNK_CHECK_GC(34);
     py::print(held);  SNK_DROP(held); SNK_CHECK_GC(35);
 }
 

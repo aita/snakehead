@@ -156,18 +156,26 @@ SNK_SMALL Box* Box::snk_h_ov250_put(Int x)
 }
 
 // L157: def shown(x):
-SNK_SMALL Any Box::shown(Any x)
+Any Box::shown(Any x)
 {
     SNK_DEF("shown", 157, Any);
 
     // L158: return x + 1 if isinstance(x, int) else x + "+"
-    Any value_1;  SNK_ROOTS(x, value_1, (Int) tmp_1, (Any) tmp_2);
+    Any value_1;  SNK_ROOTS(x, value_1, (Int) value_2, (Int) tmp_2, (Any) tmp_3);
     if (py::any_is_int(x)) {
-        Int tmp_1 = py::unbox_int(x, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(158);
-        value_1 = py::box(tmp_1 + 1);  SNK_KEEP(value_1); SNK_GC();
+        Int value_2;  SNK_KEEP(value_2);
+        if (py::any_is_bool(x)) {
+            bool tmp_1 = py::unbox_bool(x, nullptr);  SNK_CHECK_GC(158);
+            value_2 = Int(tmp_1);  SNK_KEEP(value_2);
+        } else {
+            Int tmp_2 = py::unbox_int(x, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(158);
+            value_2 = tmp_2;  SNK_KEEP(value_2);
+        }
+                SNK_GC();
+        value_1 = py::box(value_2 + 1);  SNK_KEEP(value_1); SNK_GC();
     } else {
-        Any tmp_2 = py::dyn::add(x, py::box(str("+")));  SNK_KEEP(tmp_2); SNK_CHECK_GC(158);
-        value_1 = tmp_2;  SNK_KEEP(value_1); SNK_DROP(tmp_2);
+        Any tmp_3 = py::dyn::add(x, py::box(str("+")));  SNK_KEEP(tmp_3); SNK_CHECK_GC(158);
+        value_1 = tmp_3;  SNK_KEEP(value_1); SNK_DROP(tmp_3);
     }
             SNK_DROP(x); SNK_GC();
     return value_1;
@@ -706,19 +714,28 @@ str snk_h_ov250_assigns(str x)
 }
 
 // L80: def named(x="none", sep="-"):
-SNK_SMALL Any named(Any x, Any sep)
+Any named(Any x, Any sep)
 {
-    SNK_DEF("named", 80, Any);  SNK_ROOTS(x, sep, (Any) tmp_1);
+    SNK_DEF("named", 80, Any);  SNK_ROOTS(x, sep, (Int) value_1, (Int) tmp_2, (Any) tmp_3);
 
     if (py::any_is_int(x)) {
         // L82: return sep * x
-        Any tmp_1 = py::dyn::mul(sep, x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(82);
-        return tmp_1;
+        Int value_1;  SNK_KEEP(value_1);
+        if (py::any_is_bool(x)) {
+            bool tmp_1 = py::unbox_bool(x, nullptr);  SNK_CHECK_GC(82);
+            value_1 = Int(tmp_1);  SNK_KEEP(value_1);
+        } else {
+            Int tmp_2 = py::unbox_int(x, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(82);
+            value_1 = tmp_2;  SNK_KEEP(value_1);
+        }
+                SNK_GC();
+        Any tmp_3 = py::dyn::mul(sep, py::box(value_1));  SNK_KEEP(tmp_3); SNK_CHECK_GC(82);
+        return tmp_3;
     }
             SNK_GC();
     // L83: return x + sep
-    Any tmp_2 = py::dyn::add(x, sep);  SNK_CHECK(83);
-    return tmp_2;
+    Any tmp_4 = py::dyn::add(x, sep);  SNK_CHECK(83);
+    return tmp_4;
 }
 
 // L80: def named(x="none", sep="-"):
@@ -815,17 +832,26 @@ SNK_SMALL std::variant<Int, str> snk_u_twiceZd2(std::variant<Int, str> x)
 // L119: @functools.cache def cached(x):
 Any _decorated_cached(Any x)
 {
-    SNK_DEF("cached", 119, Any);  SNK_ROOTS(x, (Any) value_1, (Int) tmp_1, (Any) tmp_2);
+    SNK_DEF("cached", 119, Any);
+    SNK_ROOTS(x, (Any) value_1, (Int) value_2, (Int) tmp_2, (Any) tmp_3);
 
     py::print_in_turn("computed", x);  SNK_CHECK_GC(121);
     // L122: return x + 1 if isinstance(x, int) else x + "1"
     Any value_1;  SNK_KEEP(value_1);
     if (py::any_is_int(x)) {
-        Int tmp_1 = py::unbox_int(x, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(122);
-        value_1 = py::box(tmp_1 + 1);  SNK_KEEP(value_1); SNK_GC();
+        Int value_2;  SNK_KEEP(value_2);
+        if (py::any_is_bool(x)) {
+            bool tmp_1 = py::unbox_bool(x, nullptr);  SNK_CHECK_GC(122);
+            value_2 = Int(tmp_1);  SNK_KEEP(value_2);
+        } else {
+            Int tmp_2 = py::unbox_int(x, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(122);
+            value_2 = tmp_2;  SNK_KEEP(value_2);
+        }
+                SNK_GC();
+        value_1 = py::box(value_2 + 1);  SNK_KEEP(value_1); SNK_GC();
     } else {
-        Any tmp_2 = py::dyn::add(x, py::box(str("1")));  SNK_KEEP(tmp_2); SNK_CHECK_GC(122);
-        value_1 = tmp_2;  SNK_KEEP(value_1); SNK_DROP(tmp_2);
+        Any tmp_3 = py::dyn::add(x, py::box(str("1")));  SNK_KEEP(tmp_3); SNK_CHECK_GC(122);
+        value_1 = tmp_3;  SNK_KEEP(value_1); SNK_DROP(tmp_3);
     }
             SNK_DROP(x); SNK_GC();
     return value_1;
@@ -877,25 +903,42 @@ SNK_SMALL Int adds(std::variant<Int, str> x)
 Any pair(Any a, Any b, Any last)
 {
     SNK_DEF("pair", 162, Any);
-    SNK_ROOTS(a, b, last, (Int) tmp_1, (Int) tmp_2, (Any) tmp_3, (str) tmp_4, (str) tmp_5,
-            (str) tmp_6);
+    SNK_ROOTS(a, b, last, (Int) value_1, (Int) tmp_2, (Int) value_2, (Int) tmp_4, (Any) tmp_5,
+            (str) tmp_6, (str) tmp_7, (str) tmp_8);
 
     if (py::any_is_int(a) && py::any_is_int(b)) {
         // L164: return a * b + last
-        Int tmp_1 = py::unbox_int(a, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(164);
-        Int tmp_2 = py::unbox_int(b, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(164);
-        Any tmp_3 = py::dyn::add(py::box(tmp_1 * tmp_2), last);  SNK_KEEP(tmp_3); SNK_CHECK_GC(164);
-        return tmp_3;
+        Int value_1;  SNK_KEEP(value_1);
+        if (py::any_is_bool(a)) {
+            bool tmp_1 = py::unbox_bool(a, nullptr);  SNK_CHECK_GC(164);
+            value_1 = Int(tmp_1);  SNK_KEEP(value_1);
+        } else {
+            Int tmp_2 = py::unbox_int(a, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(164);
+            value_1 = tmp_2;  SNK_KEEP(value_1);
+        }
+                SNK_GC();
+        Int value_2;  SNK_KEEP(value_2);
+        if (py::any_is_bool(b)) {
+            bool tmp_3 = py::unbox_bool(b, nullptr);  SNK_CHECK_GC(164);
+            value_2 = Int(tmp_3);  SNK_KEEP(value_2);
+        } else {
+            Int tmp_4 = py::unbox_int(b, nullptr);  SNK_KEEP(tmp_4); SNK_CHECK_GC(164);
+            value_2 = tmp_4;  SNK_KEEP(value_2);
+        }
+                SNK_GC();
+        Any tmp_5 = py::dyn::add(py::box(value_1 * value_2), last);
+                SNK_KEEP(tmp_5); SNK_CHECK_GC(164);
+        return tmp_5;
     }
             SNK_GC();
     // L165: return f"{a}/{b}/{last}"
-    str tmp_4 = py::dyn::as_str(py::dyn::plain_text(a));
-            SNK_KEEP(tmp_4); SNK_DROP(a); SNK_CHECK(165);
-    str tmp_5 = py::dyn::as_str(py::dyn::plain_text(b));
-            SNK_KEEP(tmp_5); SNK_DROP(b); SNK_CHECK(165);
-    str tmp_6 = py::dyn::as_str(py::dyn::plain_text(last));
-            SNK_KEEP(tmp_6); SNK_DROP(last); SNK_CHECK(165);
-    return py::box(py::format(tmp_4, "/", tmp_5, "/", tmp_6));
+    str tmp_6 = py::dyn::as_str(py::dyn::plain_text(a));
+            SNK_KEEP(tmp_6); SNK_DROP(a); SNK_CHECK(165);
+    str tmp_7 = py::dyn::as_str(py::dyn::plain_text(b));
+            SNK_KEEP(tmp_7); SNK_DROP(b); SNK_CHECK(165);
+    str tmp_8 = py::dyn::as_str(py::dyn::plain_text(last));
+            SNK_KEEP(tmp_8); SNK_DROP(last); SNK_CHECK(165);
+    return py::box(py::format(tmp_6, "/", tmp_7, "/", tmp_8));
 }
 
 // L162: def pair(a, b, *, last=0):
@@ -925,21 +968,29 @@ Any snk_h_ov300_pair(Int a, str b, Int last)
 }
 
 // L169: def fails(x):
-SNK_SMALL Any fails(Any x)
+Any fails(Any x)
 {
-    SNK_DEF("fails", 169, Any);  SNK_ROOTS(x, (Int) tmp_1);
+    SNK_DEF("fails", 169, Any);  SNK_ROOTS(x, (Int) value_1, (Int) tmp_2);
 
     if (py::any_is_int(x)) {
         // L171: return 1 // x
-        Int tmp_1 = py::unbox_int(x, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(171);
+        Int value_1;  SNK_KEEP(value_1);
+        if (py::any_is_bool(x)) {
+            bool tmp_1 = py::unbox_bool(x, nullptr);  SNK_CHECK_GC(171);
+            value_1 = Int(tmp_1);  SNK_KEEP(value_1);
+        } else {
+            Int tmp_2 = py::unbox_int(x, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(171);
+            value_1 = tmp_2;  SNK_KEEP(value_1);
+        }
+                SNK_GC();
         Int floordiv_1{};
-        SNK_REQUIRE(py::floordiv(Int(1), tmp_1, floordiv_1), 171);
+        SNK_REQUIRE(py::floordiv(Int(1), value_1, floordiv_1), 171);
         return py::box(floordiv_1);
     }
             SNK_GC();
     // L172: return int(x)
-    Int tmp_2 = py::dyn::whole_of(x);  SNK_DROP(x); SNK_CHECK(172);
-    return py::box(tmp_2);
+    Int tmp_3 = py::dyn::whole_of(x);  SNK_DROP(x); SNK_CHECK(172);
+    return py::box(tmp_3);
 }
 
 // L169: def fails(x):
@@ -966,13 +1017,21 @@ Int snk_h_ov250_fails(str x)
 // L175: def deep(x):
 SNK_SMALL Any deep(Any x)
 {
-    SNK_DEF("deep", 175, Any);  SNK_ROOTS(x, (Int) tmp_1);
+    SNK_DEF("deep", 175, Any);  SNK_ROOTS(x, (Int) value_1, (Int) tmp_2);
 
     if (py::any_is_int(x)) {
         // L177: return deep(x + 1 - 1)
-        Int tmp_1 = py::unbox_int(x, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(177);
+        Int value_1;  SNK_KEEP(value_1);
+        if (py::any_is_bool(x)) {
+            bool tmp_1 = py::unbox_bool(x, nullptr);  SNK_CHECK_GC(177);
+            value_1 = Int(tmp_1);  SNK_KEEP(value_1);
+        } else {
+            Int tmp_2 = py::unbox_int(x, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(177);
+            value_1 = tmp_2;  SNK_KEEP(value_1);
+        }
+                SNK_GC();
         Any ov200_deep_1 = dynamic_type_copies::snk_h_ov200_deep(
-                py::own::sub<1>(tmp_1 + 1, Int(1)));  SNK_CHECK(177);
+                py::own::sub<1>(value_1 + 1, Int(1)));  SNK_CHECK(177);
         return ov200_deep_1;
     }
             SNK_GC();

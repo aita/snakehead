@@ -21,7 +21,7 @@ import snakehead;
 namespace snk::dynamic_local_classes {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Object, py::ValueError, py::list, py::str;
+using py::Any, py::Generator, py::Int, py::Object, py::ValueError, py::str;
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] =
@@ -231,13 +231,13 @@ inline constexpr py::TypeTable snk_u_OuterZpmakeZpZflocalsZgZpItem_table_{reflec
 struct snk_u_OuterZppointsZpZflocalsZgZpP : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
-    list<Any> tags{};
-    Int y{};
+    Any x{};
+    Any tags{};
+    Any y{};
     Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
-    void init_(Int x, list<Any> tags, Int y = 3);
+    void init_(Any x, Any tags, Any y = py::box(Int(3)));
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -247,9 +247,9 @@ struct snk_u_OuterZppointsZpZflocalsZgZpP : Object {
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
 inline constexpr py::FieldType snk_u_OuterZppointsZpZflocalsZgZpP_types_[] =
-        {{py::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {py::Kind::List, 0, false, 1, py::reflect::container_descriptor<list<Any>>(), nullptr},
-        {py::Kind::Int, 0, false, 0, nullptr, nullptr}};
+        {{py::Kind::Any, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Any, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Any, 0, false, 0, nullptr, nullptr}};
 inline constexpr py::Member snk_u_OuterZppointsZpZflocalsZgZpP_members_[] =
         {{22, py::MemberKind::Field, 1039, &snk_u_OuterZppointsZpZflocalsZgZpP_types_[0],
         static_cast<std::uint32_t>(offsetof(snk_u_OuterZppointsZpZflocalsZgZpP, x) -

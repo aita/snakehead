@@ -560,129 +560,129 @@ f 356 361 103 __getattr__
 364 111 def __getattr__(self, name): return self.other
 f 365 372 111 __getattr__
 381 120 def __getattr__(self, name): return name * self.x
-f 382 415 120 __getattr__
-418 127 def __init__(self, on):
-436 128 self.on = on
-438 129 if on: self.early = 1
-f 419 442 127 __init__
-445 130 def __getattr__(self, name):
-471 131 if name == "early": return "asked"
-478 132 if name == "table":
-481 133 self.table = {"k": 1}
-485 134 return self.table
-490 135 raise AttributeError(name)
-f 446 491 130 __getattr__
-494 136 def use(self): return self.early, self.table, self.table is self.table
-f 495 510 136 use
-513 137 def fill(self): self.late = 3
-f 514 519 137 fill
-522 138 def peek(self): return self.late
-f 523 530 138 peek
-533 146 def size(self): return len(self.table) + self.gone
-f 534 547 146 size
-550 44 def call(*args, **kw): return (name, args, sorted(kw.items()))
-f 551 563 44 call
-566 122 def attrs(o, names): return [getattr(o, n) for n in names]
-f 567 577 122 attrs
-580 0 
-683 9 p = Proxy(Real())
-687 10 print(p.x, p.hi(), p.hi(2), p.hi(n=3))
-702 11 try: p.nope
-l 703 704
-706 12 except AttributeError as e: print(e)
-l 705 708
-710 13 print(hasattr(p, "x"), hasattr(p, "zz"), getattr(p, "zz", 5), getattr(p, "x"))
-720 21 r = Rec(a=1)
-725 22 print(r.a, r.b, hasattr(r, "_q"))
-735 31 c = Cfg({"width": 3, "height": 4})
-741 32 print(c.width, c.total())
-746 34 depth = 9
-750 36 s = SubCfg({"width": 1, "height": 2}); print(s.vol(), s.depth, s.width)
-767 37 for o in (c, s):
-775 38 try: print(o.color)
-l 776 779
-780 39 except AttributeError as e: print("E", e)
-l 780 781
-784 46 r = Rpc(); print(r.add(1, 2, z=3), r.sub()); f = r.mul; print(f(4))
-802 57 z = LazyValue(); print(z.value, z.value, z.n)
-813 58 try: z.other
-l 814 817
-819 59 except AttributeError as e: print(e)
-l 818 821
-823 72 g = G()
-827 73 print(g.a, g.ok, g.bad, g.other, g.a)
-841 74 g.other = 3; print(g.other);
-847 75 print(callable(getattr(g, "zz")), vars(g))
-855 76 try: print(g.zz())
-l 856 861
-863 77 except TypeError as e: print(e)
-l 862 865
-866 85 api = Chain()
-870 86 print(api.users.list(1), api.a.b.c, str(api.x))
-884 89 import copy
-885 96 w = W([3, 1, 2])
-890 97 w.sort(); w.append(9); print(w.inner, len(w), w.index(9), w.count(3))
-905 98 w2 = W("abc"); print(w2.upper(), w2.replace("a", "z"), [m for m in ("upper", "nope") if hasattr(w2, m)])
-932 99 fs = [w2.upper, w.pop]; print([f() for f in fs])
-945 104 try: E().x
-l 946 947
-948 105 except KeyError as e: print("KeyError", e)
-l 948 949
-950 106 try: print(hasattr(E(), "x"))
-l 951 955
-956 107 except KeyError as e: print("KeyError", e)
-l 956 957
-958 108 try: print(getattr(E(), "x", 1))
-l 959 963
-964 109 except KeyError as e: print("KeyError", e)
-l 964 965
-966 112 try: Endless().x
-l 967 968
-969 113 except RecursionError: print("RecursionError")
-l 969 970
-971 121 p = P(2); print(p.ab, p.x, p, p == P(2))
-987 123 print(attrs(p, ["x", "y"]))
-991 139 a = Lazy(True); b = Lazy(False)
-1000 140 print(a.use(), b.use(), a.early, b.early)
-1011 141 try: a.peek()
-l 1012 1016
-1017 142 except AttributeError as e: print("no", e)
-l 1017 1018
-1020 143 a.fill(); print(a.peek(), a.late, hasattr(b, "late"))
-1049 147 s = Sub(False)
-1053 148 try: s.size
-l 1054 1057
-1058 149 except AttributeError as e: print("no", e)
-l 1058 1059
-f 581 1060 1 <module>
-1064 0 
-g 1305
-g 1308
-g 1327
-g 1330
-g 1346
-g 1350
-g 1370
-g 1373
-g 1376
-g 1390
-g 1410
-g 1426
-g 1429
-g 1445
-g 1464
+f 382 408 120 __getattr__
+411 127 def __init__(self, on):
+429 128 self.on = on
+431 129 if on: self.early = 1
+f 412 435 127 __init__
+438 130 def __getattr__(self, name):
+464 131 if name == "early": return "asked"
+471 132 if name == "table":
+474 133 self.table = {"k": 1}
+478 134 return self.table
+483 135 raise AttributeError(name)
+f 439 484 130 __getattr__
+487 136 def use(self): return self.early, self.table, self.table is self.table
+f 488 503 136 use
+506 137 def fill(self): self.late = 3
+f 507 512 137 fill
+515 138 def peek(self): return self.late
+f 516 523 138 peek
+526 146 def size(self): return len(self.table) + self.gone
+f 527 540 146 size
+543 44 def call(*args, **kw): return (name, args, sorted(kw.items()))
+f 544 556 44 call
+559 122 def attrs(o, names): return [getattr(o, n) for n in names]
+f 560 570 122 attrs
+573 0 
+676 9 p = Proxy(Real())
+680 10 print(p.x, p.hi(), p.hi(2), p.hi(n=3))
+695 11 try: p.nope
+l 696 697
+699 12 except AttributeError as e: print(e)
+l 698 701
+703 13 print(hasattr(p, "x"), hasattr(p, "zz"), getattr(p, "zz", 5), getattr(p, "x"))
+713 21 r = Rec(a=1)
+718 22 print(r.a, r.b, hasattr(r, "_q"))
+728 31 c = Cfg({"width": 3, "height": 4})
+734 32 print(c.width, c.total())
+739 34 depth = 9
+743 36 s = SubCfg({"width": 1, "height": 2}); print(s.vol(), s.depth, s.width)
+760 37 for o in (c, s):
+768 38 try: print(o.color)
+l 769 772
+773 39 except AttributeError as e: print("E", e)
+l 773 774
+777 46 r = Rpc(); print(r.add(1, 2, z=3), r.sub()); f = r.mul; print(f(4))
+795 57 z = LazyValue(); print(z.value, z.value, z.n)
+806 58 try: z.other
+l 807 810
+812 59 except AttributeError as e: print(e)
+l 811 814
+816 72 g = G()
+820 73 print(g.a, g.ok, g.bad, g.other, g.a)
+834 74 g.other = 3; print(g.other);
+840 75 print(callable(getattr(g, "zz")), vars(g))
+848 76 try: print(g.zz())
+l 849 854
+856 77 except TypeError as e: print(e)
+l 855 858
+859 85 api = Chain()
+863 86 print(api.users.list(1), api.a.b.c, str(api.x))
+877 89 import copy
+878 96 w = W([3, 1, 2])
+883 97 w.sort(); w.append(9); print(w.inner, len(w), w.index(9), w.count(3))
+898 98 w2 = W("abc"); print(w2.upper(), w2.replace("a", "z"), [m for m in ("upper", "nope") if hasattr(w2, m)])
+925 99 fs = [w2.upper, w.pop]; print([f() for f in fs])
+938 104 try: E().x
+l 939 940
+941 105 except KeyError as e: print("KeyError", e)
+l 941 942
+943 106 try: print(hasattr(E(), "x"))
+l 944 948
+949 107 except KeyError as e: print("KeyError", e)
+l 949 950
+951 108 try: print(getattr(E(), "x", 1))
+l 952 956
+957 109 except KeyError as e: print("KeyError", e)
+l 957 958
+959 112 try: Endless().x
+l 960 961
+962 113 except RecursionError: print("RecursionError")
+l 962 963
+964 121 p = P(2); print(p.ab, p.x, p, p == P(2))
+980 123 print(attrs(p, ["x", "y"]))
+984 139 a = Lazy(True); b = Lazy(False)
+993 140 print(a.use(), b.use(), a.early, b.early)
+1004 141 try: a.peek()
+l 1005 1009
+1010 142 except AttributeError as e: print("no", e)
+l 1010 1011
+1013 143 a.fill(); print(a.peek(), a.late, hasattr(b, "late"))
+1042 147 s = Sub(False)
+1046 148 try: s.size
+l 1047 1050
+1051 149 except AttributeError as e: print("no", e)
+l 1051 1052
+f 574 1053 1 <module>
+1057 0 
+g 1298
+g 1301
+g 1320
+g 1323
+g 1339
+g 1343
+g 1363
+g 1366
+g 1369
+g 1383
+g 1403
+g 1419
+g 1422
+g 1438
+g 1457
+g 1475
+g 1479
 g 1482
 g 1486
-g 1489
-g 1493
-g 1515
-g 1518
-g 1521
-g 1536
-g 1549
-g 1568
+g 1508
+g 1511
+g 1514
+g 1529
+g 1542
+g 1559
+g 1586
+g 1589
+g 1592
 g 1595
 g 1598
-g 1601
-g 1604
-g 1607

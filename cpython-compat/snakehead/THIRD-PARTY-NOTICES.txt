@@ -134,6 +134,7 @@ What is used, from where, and what was changed:
 - snakehead/stdlib/_dyn_bisect.py: Lib/bisect.py. Changes: bisect and insort are functions of their own.
 - snakehead/stdlib/_dyn_functools.py: Lib/functools.py (written by Nick Coghlan, Raymond Hettinger and Łukasz Langa; Copyright (C) 2006 Python Software Foundation). Changes: lru_cache and singledispatch are classes; partial has no Placeholder.
 - snakehead/stdlib/_dyn_math.py: Modules/mathmodule.c (sumprod and its docstring). Changes: written in Python; the sum of floats kept in three parts by math.fma.
+- snakehead/stdlib/_dyn_queue.py: Lib/queue.py. Changes: dynamic code; SimpleQueue on a Condition.
 - snakehead/stdlib/_dyn_operator.py: Lib/operator.py (itemgetter, attrgetter, methodcaller and docstrings). Changes: dynamic code.
 - snakehead/stdlib/_dyn_itertools.py: Modules/itertoolsmodule.c (docstrings). Changes: written in Python.
 - snakehead/stdlib/_dyn_contextlib.py: Lib/contextlib.py (contextmanager, _GeneratorContextManager and ExitStack). Changes: dynamic code; no functools.wraps.

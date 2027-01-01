@@ -1029,6 +1029,8 @@ let member_of_union ~target (t : ty) =
    overrides). *)
 (* Whether an object of [c] may have a value of its own, or of a class below, where [c] has the method [name] (Dynamic.given) *)
 let own_value_over ?(known = false) (c : cls) name =
+  (* (a name of the compiler's: no program stores it) *)
+  not (String.starts_with ~prefix:own_prefix name) &&
   let dynamic (c : cls) = Hashtbl.mem dynamic_mods c.cmod in
   let rec above (c : cls) = dynamic c || (match c.base with Some b -> above b | None -> false) in
   Hashtbl.length dynamic_mods > 0 && Dynamic.is_stored name
@@ -1277,7 +1279,11 @@ type place = Unknown | Hinted | Inferred of name option
 and name = Param of string * Syntax.Ast.loc | Attr of string
 let into_hinted : place ref = ref Unknown
 let param_places : (int, string * Syntax.Ast.loc) Hashtbl.t = Hashtbl.create 16
-let param (v : var) = Option.map (fun (m, l) -> Param (m, l)) (Hashtbl.find_opt param_places v.vid)
+(* (a parameter of the __init__ that a dataclass generates: its field) *)
+let field_params : (int, string) Hashtbl.t = Hashtbl.create 16
+let param (v : var) = match Hashtbl.find_opt param_places v.vid with
+  | Some (m, l) -> Some (Param (m, l))
+  | None -> Option.map (fun f -> Attr f) (Hashtbl.find_opt field_params v.vid)
 let into_ h f =
   if !into_hinted = h then f () else begin
     let saved = !into_hinted in
@@ -1327,12 +1333,18 @@ let written_ann (a : Syntax.Ast.expr) = not (Hashtbl.mem inferred_anns (!cur_mod
 let hinted_vars : (int, unit) Hashtbl.t = Hashtbl.create 16
 let hinted_rets : (string * Syntax.Ast.loc, unit) Hashtbl.t = Hashtbl.create 16
 let hinted_fields : (string * Syntax.Ast.loc * string, unit) Hashtbl.t = Hashtbl.create 16
+(* (the place of a function's body, from its first statement to its last: the one that gives a nested function its default may have the place of
+   the nested one's own first) *)
+let body_place (body : H1.Tree.stmt list) = match body with
+  | [] -> None
+  | st :: _ -> let last = List.nth body (List.length body - 1) in Some { st.sloc with end_line = last.sloc.end_line; end_col = last.sloc.end_col }
+let ret_written md body = match body_place body with Some l -> Hashtbl.mem hinted_rets (md, l) | None -> false
 let note_var (v : var) = Hashtbl.replace hinted_vars v.vid ()
 let note_param (v : var) (x : Syntax.Ast.arg) =
   Hashtbl.replace param_places v.vid (!cur_mod, x.aloc);
   match x.annotation with Some a when written_ann a -> note_var v | _ -> ()
-let note_ret (f : H1.Tree.funcdef) = match (f.returns, f.body) with
-  | Some r, st :: _ when written_ann r -> Hashtbl.replace hinted_rets (!cur_mod, st.sloc) ()
+let note_ret (f : H1.Tree.funcdef) = match (f.returns, body_place f.body) with
+  | Some r, Some l when written_ann r -> Hashtbl.replace hinted_rets (!cur_mod, l) ()
   | _ -> ()
 (* ... the fields' of the whole program's loads, for an __init__ that a later one replays *)
 let hinted_sites : (string * Syntax.Ast.loc * string, unit) Hashtbl.t = Hashtbl.create 16
@@ -1439,9 +1451,9 @@ let rec hinted_value (e : expr) = hinted_place e || match e.e with
   | Local v -> Hashtbl.mem hinted_temps v.vid
   | Index (x, _) -> hinted_value x
   | Call (Func f, _, _) ->
-    (not (Hashtbl.mem mixed_mods f.fmod)) || (match f.fast.body with st :: _ -> Hashtbl.mem hinted_rets (f.fmod, st.sloc) | [] -> false)
+    (not (Hashtbl.mem mixed_mods f.fmod)) || ret_written f.fmod f.fast.body
   | Call (Method m, _, _) ->
-    (not (Hashtbl.mem mixed_mods m.mcls.cmod)) || (match m.mast.body with st :: _ -> Hashtbl.mem hinted_rets (m.mcls.cmod, st.sloc) | [] -> false)
+    (not (Hashtbl.mem mixed_mods m.mcls.cmod)) || ret_written m.mcls.cmod m.mast.body
   | _ -> false
 (* a number whose type the source gives: a hint's, a literal's, or what is counted of such *)
 let rec hinted_number (e : expr) = hinted_value e || match e.e with
@@ -1546,6 +1558,8 @@ let to_any loc (e : expr) =
     (* (its identity: `is`, and a repr that leads back to it, see a new one each time) *)
     | _, (TTuple _ | TTupleOf _) when not (fresh e || hinted_value e) && plain_tuple e.ty && not !identity_asked -> tuples_made := true
     | _, (TTuple _ | TTupleOf _) when not (fresh e || hinted_value e) -> error loc "a %s made into an Any would be another object" (ty_name e.ty)
+    (* (a zip() or an iter() that typed code made is a generator there: one that a name holds is made as dynamic code's) *)
+    | (Local _ | Field _), TIter _ when not (hinted_value e) -> error loc "a %s made into an Any would be a generator" (ty_name e.ty)
     (* (what a hint gives is copied, as docs/differences.md says) *)
     | FuncRef f, TFunc _ when not (Hashtbl.mem mixed_mods f.fmod) -> ()
     | BoundMethod (_, m), TFunc _ when not (Hashtbl.mem mixed_mods m.mcls.cmod) -> ()

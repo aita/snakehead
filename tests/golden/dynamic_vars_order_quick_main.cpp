@@ -10,6 +10,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "dynamic_vars_order
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::dynamic_vars_order_quick::snk_h_start, argc, argv, &snk_module_,
-            39);
+    return snakehead::run_main(snk::dynamic_vars_order_quick::main, argc, argv, &snk_module_, 39);
 }

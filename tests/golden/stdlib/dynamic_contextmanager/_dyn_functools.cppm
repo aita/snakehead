@@ -49,14 +49,14 @@ inline Any WRAPPER_UPDATES{};
 inline Any snk_u_Zudyndef_wrapsZd_assigned{};
 inline Any snk_u_Zudyndef_wrapsZd_updated{};
 
-// L244: def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
+// L248: def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
 Any update_wrapper(Any wrapper, Any wrapped, Any assigned = Any(), Any updated = Any());
 
 }  // namespace snk::_dyn_functools
 
 namespace snk::_dyn_functools {
 
-// L281: def _copy_attributes(wrapper, wrapped):
+// L285: def _copy_attributes(wrapper, wrapped):
 void _copy_attributes(Any wrapper, Any wrapped);
 
 }  // namespace snk::_dyn_functools

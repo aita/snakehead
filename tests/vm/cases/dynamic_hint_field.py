@@ -1,9 +1,5 @@
-# error: 15:7: expected int, got str
 # SPDX-License-Identifier: MIT
 # snakehead: dynamic
-
-
-
 class P:
     x: int
 

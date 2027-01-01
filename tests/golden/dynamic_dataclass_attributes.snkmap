@@ -247,78 +247,82 @@ g 386
 387 12 import copy
 file dynamic_dataclass_attributes.cppm dynamic_dataclass_attributes.py
 31 10 class L:
-54 17 class M(L):
-72 22 class P:
-82 40 class G:
-106 61 class A:
-126 83 class F:
+57 17 class M(L):
+69 22 class P:
+79 40 class G:
+94 61 class A:
+114 83 class F:
 file dynamic_dataclass_attributes.impl.cpp dynamic_dataclass_attributes.py
-g 36
-g 42
-g 48
-g 61
-g 67
-g 82
-g 88
-g 94
-107 64 def __post_init__(self):
-113 65 self.b = self.a + 1
-114 66 self.cache = None
-f 108 115 64 __post_init__
-118 68 def get(self):
-128 69 if self.cache is None:
-131 70 self.cache = {"v": self.a}
-137 71 return self.cache
-f 119 139 68 get
-g 148
-154 27 def sets(o):
-170 28 before = o.kind, o.level
-179 29 o.zz = 6
-181 30 o.kind = o.kind + "!"
-185 31 o.level += 2
-190 32 return before, o.zz, o.kind, o.level, type(o).kind, type(o).level
-f 155 199 27 sets
-202 47 def generated(o: G):
-216 48 sets(o)
-217 49 c = copy.copy(o)
-218 50 d = copy.deepcopy(o)
-219 51 r = replace(o, h=3)
-222 52 print(o, c.zz, d.kind, r.kind, hasattr(r, "zz"))
-231 53 print([x.name for x in fields(o)], o == type(o)(), c == o)
-f 203 260 47 generated
-263 74 def swap(o):
-274 75 o.other = o.b
-277 76 return o.other, hasattr(o, "b"), o.get(), o
-f 264 283 74 swap
-286 88 def refused(o):
-292 89 for name in ("a", "b", "k"):
-295 90 try:
-296 91 setattr(o, name, 1)
-l 296 298
-300 93 print(type(e).__name__, e)
-l 299 303
-307 94 print(o, o.k)
-f 287 309 88 refused
-312 5 import copy
-328 6 from dataclasses import dataclass, field, fields, replace
-329 0 
-349 12 kind = "k"
-351 13 level = 0
-353 19 kind = "m"
-355 23 kind = "p"
-357 24 level = 0
-360 35 for c in (L, M, P):
-376 36 print(sets(c()), c.kind, c().level, hasattr(c(), "zz"))
-394 43 kind = "g"
-397 44 level = 0
-401 56 generated(G())
-404 57 print(M(5), M(5) == M(5))
-410 79 print(swap(A(3)))
-413 85 k = 2
-417 97 refused(F())
-f 313 418 1 <module>
-422 5 import copy
-g 648
-649 5 import copy
-g 651
-652 5 import copy
+36 10 class L:
+f 37 70 10 __lt__
+f 74 106 10 __le__
+f 110 142 10 __gt__
+f 146 178 10 __ge__
+202 64 def __post_init__(self):
+209 65 self.b = self.a + 1
+211 66 self.cache = None
+f 203 212 64 __post_init__
+215 68 def get(self):
+225 69 if self.cache is None:
+228 70 self.cache = {"v": self.a}
+234 71 return self.cache
+f 216 236 68 get
+245 27 def sets(o):
+261 28 before = o.kind, o.level
+270 29 o.zz = 6
+272 30 o.kind = o.kind + "!"
+276 31 o.level += 2
+281 32 return before, o.zz, o.kind, o.level, type(o).kind, type(o).level
+f 246 290 27 sets
+293 47 def generated(o: G):
+306 48 sets(o)
+307 49 c = copy.copy(o)
+308 50 d = copy.deepcopy(o)
+309 51 r = replace(o, h=3)
+312 52 print(o, c.zz, d.kind, r.kind, hasattr(r, "zz"))
+321 53 print([x.name for x in fields(o)], o == type(o)(), c == o)
+f 294 352 47 generated
+355 74 def swap(o):
+366 75 o.other = o.b
+369 76 return o.other, hasattr(o, "b"), o.get(), o
+f 356 375 74 swap
+378 88 def refused(o):
+385 89 for name in ("a", "b", "k"):
+388 90 try:
+389 91 setattr(o, name, 1)
+l 389 391
+393 93 print(type(e).__name__, e)
+l 392 396
+400 94 print(o, o.k)
+f 379 404 88 refused
+407 5 import copy
+420 6 from dataclasses import dataclass, field, fields, replace
+421 0 
+441 12 kind = "k"
+443 13 level = 0
+445 19 kind = "m"
+447 23 kind = "p"
+449 24 level = 0
+452 35 for c in (L, M, P):
+468 36 print(sets(c()), c.kind, c().level, hasattr(c(), "zz"))
+486 43 kind = "g"
+489 44 level = 0
+493 56 generated(G())
+497 57 print(M(5), M(5) == M(5))
+506 79 print(swap(A(3)))
+509 85 k = 2
+513 97 refused(F())
+f 408 515 1 <module>
+519 5 import copy
+g 615
+616 5 import copy
+g 618
+619 5 import copy
+g 621
+622 5 import copy
+g 624
+625 5 import copy
+g 734
+735 5 import copy
+g 737
+738 5 import copy

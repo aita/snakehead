@@ -58,9 +58,9 @@ void snk_h_top()
     _dyn_functools::snk_u_Zudyndef_reduceZd_initial =
             py::stored_global<Any>(_dyn_functools::_missing);
 
-    // L38: _kwd_mark = (object(),)
+    // L42: _kwd_mark = (object(),)
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "object", {});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(38);
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(42);
     _dyn_functools::_kwd_mark = py::stored_global<Any>(py::box(std::tuple<Any>{tmp_2}));
             SNK_DROP(tmp_2);
 

@@ -49,21 +49,21 @@ inline Any WRAPPER_UPDATES{};
 inline Any snk_u_Zudyndef_wrapsZd_assigned{};
 inline Any snk_u_Zudyndef_wrapsZd_updated{};
 
-// L244: def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
+// L248: def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
 Any update_wrapper(Any wrapper, Any wrapped, Any assigned = Any(), Any updated = Any());
 
 }  // namespace snk::_dyn_functools
 
 namespace snk::_dyn_functools {
 
-// L281: def _copy_attributes(wrapper, wrapped):
+// L285: def _copy_attributes(wrapper, wrapped):
 void _copy_attributes(Any wrapper, Any wrapped);
 
 }  // namespace snk::_dyn_functools
 
 export namespace snk::_dyn_functools {
 
-// L297: lambda wrapper:
+// L301: lambda wrapper:
 struct lambda_closure_0 {
     Any wrapped;
     py::Cell<Any>* assigned;
@@ -73,7 +73,7 @@ struct lambda_closure_0 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L295: def wraps(wrapped, assigned=WRAPPER_ASSIGNMENTS, updated=WRAPPER_UPDATES):
+// L299: def wraps(wrapped, assigned=WRAPPER_ASSIGNMENTS, updated=WRAPPER_UPDATES):
 // Decorator factory to apply update_wrapper() to a wrapper function
 Any wraps(Any wrapped, Any assigned_arg = Any::of_type(&py::dyn::omitted),
         Any updated_arg = Any::of_type(&py::dyn::omitted));

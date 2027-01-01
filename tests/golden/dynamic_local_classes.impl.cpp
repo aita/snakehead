@@ -195,11 +195,11 @@ SNK_SMALL str snk_u_OuterZpmakeZpZflocalsZgZpItem::repr_()
 }
 
 // (the __init__ @dataclass generates)
-void snk_u_OuterZppointsZpZflocalsZgZpP::init_(Int x, list<Any> tags, Int y)
+void snk_u_OuterZppointsZpZflocalsZgZpP::init_(Any x, Any tags, Any y)
 {
-    this->x = py::stored<Int>(this, x);
-    this->tags = py::stored<list<Any>>(this, tags);
-    this->y = py::stored<Int>(this, y);
+    this->x = py::stored<Any>(this, x);
+    this->tags = py::stored<Any>(this, tags);
+    this->y = py::stored<Any>(this, y);
 }
 
 // L80: def make(self, xs):
@@ -232,14 +232,18 @@ Any Outer::make(Any xs)
 // L93: def points():
 Any Outer::points()
 {
-    SNK_DEF("points", 93, Any);  SNK_ROOTS((py::shadow::ErasedWide) held);
+    SNK_DEF("points", 93, Any);
+
+    static constinit const py::dyn::Site site_append_1{"append"};
+            SNK_ROOTS((py::shadow::ErasedWide) held);
 
     auto held = std::pair<snk_u_OuterZppointsZpZflocalsZgZpP*, snk_u_OuterZppointsZpZflocalsZgZpP*>{
-            py::init_rooted(py::make<snk_u_OuterZppointsZpZflocalsZgZpP>(), 1, list<Any>::to_fill(),
-            3), py::init_rooted(py::make<snk_u_OuterZppointsZpZflocalsZgZpP>(), 2,
-            list<Any>::to_fill(), 3)};  SNK_KEEP(held); SNK_GC();
+            py::init_rooted(py::make<snk_u_OuterZppointsZpZflocalsZgZpP>(), py::box(Int(1)),
+            py::box(list<Any>::to_fill()), py::box(Int(3))),
+            py::init_rooted(py::make<snk_u_OuterZppointsZpZflocalsZgZpP>(), py::box(Int(2)),
+            py::box(list<Any>::to_fill()), py::box(Int(3)))};  SNK_KEEP(held); SNK_GC();
     auto& [p, q] = held;
-    p->tags.append(py::box(str("p")));  SNK_CHECK_GC(101);
+    py::dyn::callmethod(site_append_1, p->tags, {py::box(str("p"))});  SNK_CHECK_GC(101);
     return py::box(std::pair<Any, Any>{py::box(p), py::box(q)});
 }
 
@@ -1096,24 +1100,16 @@ static const bool snk_dyn_snk_u_OuterZpmakeZpZflocalsZgZpItem_registered_ =
         py::dyn::register_class(&snk_dyn_snk_u_OuterZpmakeZpZflocalsZgZpItem_);
 // the names of class Outer.points.<locals>.P for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_snk_u_OuterZppointsZpZflocalsZgZpP_fields_[] = {
-    {"x",
-        [](Object* o) -> Any { return py::box(
-        static_cast<snk_u_OuterZppointsZpZflocalsZgZpP*>(o)->x); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<snk_u_OuterZppointsZpZflocalsZgZpP*>(o)->x = py::stored<Int>(o, x); }, true},
-    {"tags",
-        [](Object* o) -> Any { return py::box(
-        static_cast<snk_u_OuterZppointsZpZflocalsZgZpP*>(o)->tags); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_list(v); if (py::raised()) return;
-        static_cast<snk_u_OuterZppointsZpZflocalsZgZpP*>(o)->tags = py::stored<list<Any>>(o, x); }},
-    {"y",
-        [](Object* o) -> Any { return py::box(
-        static_cast<snk_u_OuterZppointsZpZflocalsZgZpP*>(o)->y); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<snk_u_OuterZppointsZpZflocalsZgZpP*>(o)->y = py::stored<Int>(o, x); }, true},
+    py::dyn::any_field("x",
+        [](Object* o) -> Any* { return &static_cast<snk_u_OuterZppointsZpZflocalsZgZpP*>(o)->x; }),
+    py::dyn::any_field("tags",
+        [](Object* o) -> Any* { return &static_cast<snk_u_OuterZppointsZpZflocalsZgZpP*>(o)->tags;
+        }),
+    py::dyn::any_field("y",
+        [](Object* o) -> Any* { return &static_cast<snk_u_OuterZppointsZpZflocalsZgZpP*>(o)->y; }),
 };
 static const py::dyn::Field snk_dyn_snk_u_OuterZppointsZpZflocalsZgZpP_attrs_[] = {
-    {"y", [](Object*) -> Any { return py::box(Int(3)); }, nullptr},
+    {"y", [](Object*) -> Any { return Any(py::box(Int(3))); }, nullptr},
 };
 static const py::dyn::Param snk_dyn_snk_u_OuterZppointsZpZflocalsZgZpP_init_[] =
         {{"x", 0, false}, {"tags", 0, true}, {"y", 0, true}};
@@ -1128,13 +1124,13 @@ static const py::dyn::ClassTable snk_dyn_snk_u_OuterZppointsZpZflocalsZgZpP_{
         snk_dyn_snk_u_OuterZppointsZpZflocalsZgZpP_attrs_, 1,
         [](Object* o) -> Any* { return &static_cast<snk_u_OuterZppointsZpZflocalsZgZpP*>(
         o)->dyn_attrs_; }, snk_dyn_snk_u_OuterZppointsZpZflocalsZgZpP_init_, 3,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<list<Any>>(list<Any>::to_fill())
-        : py::dyn::to_list(a[1])); const auto a2_ =
-        (py::dyn::missing(a[2]) ? static_cast<Int>(3) : py::dyn::to_int(a[2]));
+        []([[maybe_unused]] const Any* a) -> Any { const py::Unrooted unrooted_;
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(list<Any>::to_fill()))
+        : a[1]);
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(py::box(Int(3))) : a[2]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
-        py::init_rooted(py::make<snk_u_OuterZppointsZpZflocalsZgZpP>(), a0_, a1_, a2_))); },
+        py::init_rooted(py::make<snk_u_OuterZppointsZpZflocalsZgZpP>(), a[0], a1_, a2_))); },
         "Outer.points.<locals>.P.__init__", 131, snk_dyn_snk_u_OuterZppointsZpZflocalsZgZpP_data_,
         3, &py::dyn::clone_object<snk_u_OuterZppointsZpZflocalsZgZpP>};
 static const bool snk_dyn_snk_u_OuterZppointsZpZflocalsZgZpP_registered_ =

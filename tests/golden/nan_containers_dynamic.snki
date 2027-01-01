@@ -2,19 +2,20 @@ snakehead-interface 1
 module nan_containers_dynamic (nan_containers_dynamic.py)
 imports _dyn_functools
 class Vec: heap dataclass frozen
-  field x: float
-  field y: int
-  dataclass eq repr; init(x: float, y: int)
+  field x: Any
+  field y: Any
+  dataclass eq repr; init(x: Any, y: Any)
   def _make(iterable: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes iterable
+  def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 class Box: heap dataclass
-  field w: float
-  dataclass eq repr; init(w: float)
-def _decorated_half(x: float) -> float: may allocate
-def _decorated_pair(x: float, n: int) -> int: may allocate; escapes n
+  field w: Any
+  dataclass eq repr; init(w: Any)
+def _decorated_half(x: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
+def _decorated_pair(x: Any, n: Any) -> Any: may allocate; escapes n
 def dicts(n: float) -> None: may raise KeyError, IndexError, RecursionError, UnicodeEncodeError, ValueError, TypeError; may allocate; escapes n
 def sets(n: float) -> None: may raise UnicodeEncodeError, ValueError, KeyError, RecursionError; may allocate; escapes n
 def lists(n: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate; escapes n
 def main() -> None: may raise ValueError, TypeError, AttributeError, KeyError, IndexError, RecursionError, UnicodeEncodeError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, UnicodeEncodeError; may allocate
-cpp-interface 60f75c66869ea8a1f63452645988feb5
+cpp-interface 3d71774afd3857174e2307dd5ddb5b6d

@@ -9,7 +9,6 @@
 // object (SPEC.md 4.3 rows 7 to 8a).
 module;
 
-#include <cstdint>
 #include <string>
 #include <tuple>
 #include <type_traits>
@@ -24,7 +23,7 @@ import snakehead;
 namespace snk::nan_containers_dynamic {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list, py::str;
+using py::Any, py::Object, py::list, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -58,55 +57,49 @@ export namespace snk::nan_containers_dynamic {
 struct Vec : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    double x{};
-    Int y{};
+    Any x{};
+    Any y{};
     py::dyn::KeptHash hash_kept_{};   // its hash, once it is asked for
 
     // (the __init__ @dataclass generates)
-    void init_(double x, Int y);
-
-    // (the __eq__ @dataclass generates)
-    bool eq_(const Vec* snk_h_other) const;
+    void init_(Any x, Any y);
 
     // L9: NamedTuple
     SNK_SMALL Any _make(Any iterable);
 
+    // L9: NamedTuple
+    SNK_SMALL str repr_();
+
     void trace_fields(py::Tracer& t) const;
 };
-inline std::pair<double, Int> as_tuple_(const Vec* o) { return {o->x, o->y}; }
-inline std::uint64_t hash_key(const Vec* o) { return py::hash_key(as_tuple_(o)); }
-inline bool key_equal(const Vec* a,
-        const Vec* b) { return py::key_equal(as_tuple_(a), as_tuple_(b)); }
+inline std::pair<Any, Any> as_tuple_(const Vec* o) { return {o->x, o->y}; }
 
 // L14: @dataclass
 // L15: class Box:
 struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    double w{};
+    Any w{};
     Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
-    void init_(double w);
-
-    // (the __eq__ @dataclass generates)
-    bool eq_(const Box* snk_h_other) const;
+    void init_(Any w);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 inline Any snk_u_Zudyncls_VecZd_Zufields{};
-inline list<str> calls = list<str>::of_object(nullptr);
 inline Any half{};
 inline bool snk_h_set_half{};
+inline list<str> calls = list<str>::of_object(nullptr);
 inline Any pair{};
 inline bool snk_h_set_pair{};
 
 // L22: @lru_cache(maxsize=2) def half(x: float) -> float:
-SNK_SMALL double _decorated_half(double x);
+SNK_SMALL Any _decorated_half(Any x);
 
 // L28: @cache def pair(x: float, n: int) -> int:
-SNK_SMALL Int _decorated_pair(double x, Int n);
+SNK_SMALL Any _decorated_pair(Any x, Any n);
 
 // L34: def dicts(n):
 void dicts(double n);
@@ -124,8 +117,8 @@ void main();
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, snk_u_Zudyncls_VecZd_Zufields);
-    py::trace(tracer, calls);
     py::trace(tracer, half);
+    py::trace(tracer, calls);
     py::trace(tracer, pair);
 }
 

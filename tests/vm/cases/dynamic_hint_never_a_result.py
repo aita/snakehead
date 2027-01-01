@@ -1,4 +1,4 @@
-# error: 8:1: parsed can reach its end without returning a Parser
+# SPDX-License-Identifier: MIT
 # snakehead: dynamic
 class Parser:
     def parse(self, args):

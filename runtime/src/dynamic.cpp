@@ -5165,7 +5165,14 @@ bool named_field(const Site& s, const Any& o, Any& out)
         }
     return object_getattr(o, std::string_view(s.name, s.size), out) && !raised();
 }
-// (each once, under its own name: another name of one is an alias)
+// Whether m, of the name `name`, is a part of its class: under its own name (another name of one is an alias), and no Flag's of several bits
+bool enum_part(const Any& m, const Any& name)
+{
+    if (Any own; !(named_field("_name_"_site, m, own) && ((own.object() != nullptr && own.object() == name.object()) || equal(own, name))))
+        return false;
+    Any at;
+    return !(!raised() && named_field("_sort_order_"_site, m, at) && is_intlike(at) && int_of(at) < 0);
+}
 list<Any> enum_list(const Any& members)
 {
     list<Any> out;
@@ -5187,8 +5194,7 @@ list<Any> enum_list(const Any& members)
         if (n <= std::size(few)) {
             for (std::size_t i = 0; i < n; i++) {
                 const Any m = few[i];
-                if (Any own; named_field("_name_"_site, m, own)
-                             && ((own.object() != nullptr && own.object() == names[i].object()) || equal(own, names[i])))
+                if (enum_part(m, names[i]))
                     out.append(m);
                 if (raised())
                     return out;
@@ -5200,8 +5206,7 @@ list<Any> enum_list(const Any& members)
         const std::optional<Any> m = dict_find(members, name);   // (what __members__ holds may be anything)
         if (raised())
             return out;
-        if (Any own, at; named_field("_name_"_site, *m, own) && equal(own, name)   // (a Flag's of several bits: no part of the class)
-                         && !(object_getattr(*m, "_sort_order_", at) && is_intlike(at) && int_of(at) < 0))
+        if (enum_part(*m, name))
             out.append(*m);
         if (raised())
             return out;

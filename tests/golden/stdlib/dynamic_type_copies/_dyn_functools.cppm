@@ -39,7 +39,7 @@ void _copy_attributes(Any wrapper, Any wrapped);
 
 export namespace snk::_dyn_functools {
 
-// L41: class CacheInfo:
+// L45: class CacheInfo:
 struct CacheInfo : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -49,10 +49,10 @@ struct CacheInfo : Object {
     Any currsize{};
     Any dyn_attrs_{};
 
-    // L42: def __init__(self, hits, misses, maxsize, currsize):
+    // L46: def __init__(self, hits, misses, maxsize, currsize):
     SNK_SMALL void init_(Any hits, Any misses, Any maxsize, Any currsize);
 
-    // L48: def __repr__(self):
+    // L52: def __repr__(self):
     SNK_SMALL str repr_();
 
     void trace_fields(py::Tracer& t) const;
@@ -62,7 +62,7 @@ struct CacheInfo : Object {
 
 namespace snk::_dyn_functools {
 
-// L52: class _lru_cache_wrapper:
+// L56: class _lru_cache_wrapper:
 struct _lru_cache_wrapper : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -102,7 +102,7 @@ inline Any WRAPPER_UPDATES{};
 inline Any snk_u_Zudyndef_wrapsZd_assigned{};
 inline Any snk_u_Zudyndef_wrapsZd_updated{};
 
-// L127: def cache(user_function, /):
+// L131: def cache(user_function, /):
 // Simple lightweight unbounded cache.  Sometimes called "memoize".
 SNK_SMALL Any cache(Any user_function);
 
@@ -110,7 +110,7 @@ SNK_SMALL Any cache(Any user_function);
 
 namespace snk::_dyn_functools {
 
-// L281: def _copy_attributes(wrapper, wrapped):
+// L285: def _copy_attributes(wrapper, wrapped):
 void _copy_attributes(Any wrapper, Any wrapped);
 
 }  // namespace snk::_dyn_functools

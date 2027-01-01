@@ -369,46 +369,46 @@ file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
 34 8 _noted = {}
 40 6 from _dyn_class_parts import attributes
 file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
-44 132 class partial:
+44 136 class partial:
 file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
-40 137 def __init__(self, func, /, *args, **keywords):
-54 138 if not callable(func):
-61 139 raise TypeError("the first argument must be callable")
-64 140 if isinstance(func, partial):
-66 141 args = func.args + args
-70 142 merged = dict(func.keywords)
-74 143 merged.update(keywords)
-75 144 keywords = merged
-76 145 func = func.func
-79 146 self.func = func
-80 147 self.args = args
-81 148 self.keywords = keywords
-85 150 def __call__(self, /, *args, **keywords):
-98 151 if not self.keywords:
-108 152 func = self.func
-110 153 given = self.args + args if args else self.args
-121 154 if not keywords:
-124 155 return func(*given)
-131 156 return func(*given, **keywords)
-135 157 given = dict(self.keywords)
-137 158 given.update(keywords)
-139 159 return self.func(*self.args, *args, **given)
-149 161 def __repr__(self):
-160 162 args = [repr(self.func)]
-169 163 args.extend([repr(x) for x in self.args])
-180 164 args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
-197 165 return f"functools.partial({', '.join(args)})"
+40 141 def __init__(self, func, /, *args, **keywords):
+54 142 if not callable(func):
+61 143 raise TypeError("the first argument must be callable")
+64 144 if isinstance(func, partial):
+66 145 args = func.args + args
+70 146 merged = dict(func.keywords)
+74 147 merged.update(keywords)
+75 148 keywords = merged
+76 149 func = func.func
+79 150 self.func = func
+80 151 self.args = args
+81 152 self.keywords = keywords
+85 154 def __call__(self, /, *args, **keywords):
+98 155 if not self.keywords:
+108 156 func = self.func
+110 157 given = self.args + args if args else self.args
+121 158 if not keywords:
+124 159 return func(*given)
+131 160 return func(*given, **keywords)
+135 161 given = dict(self.keywords)
+137 162 given.update(keywords)
+139 163 return self.func(*self.args, *args, **given)
+149 165 def __repr__(self):
+160 166 args = [repr(self.func)]
+169 167 args.extend([repr(x) for x in self.args])
+180 168 args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
+197 169 return f"functools.partial({', '.join(args)})"
 203 15 from _dyn_class_parts import attributes as _attributes
 207 16 from _dyn_docs import doc_of as _doc_of
 208 0 
 219 18 _missing = object()
-222 21 def reduce(function, iterable, initial=_missing, /):
-226 38 _kwd_mark = (object(),)
-231 289 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
-234 290 _NOT_SET = ("__module__", "__annotate__", "__type_params__")
-237 291 WRAPPER_ASSIGNMENTS = ("__module__", "__name__", "__qualname__", "__doc__", "__annotate__", "__type_params__")
-242 292 WRAPPER_UPDATES = ("__dict__",)
-245 295 def wraps(wrapped, assigned=WRAPPER_ASSIGNMENTS, updated=WRAPPER_UPDATES):
+222 21 def reduce(function, iterable, /, *more, initial=_missing):
+226 42 _kwd_mark = (object(),)
+231 293 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
+234 294 _NOT_SET = ("__module__", "__annotate__", "__type_params__")
+237 295 WRAPPER_ASSIGNMENTS = ("__module__", "__name__", "__qualname__", "__doc__", "__annotate__", "__type_params__")
+242 296 WRAPPER_UPDATES = ("__dict__",)
+245 299 def wraps(wrapped, assigned=WRAPPER_ASSIGNMENTS, updated=WRAPPER_UPDATES):
 254 15 from _dyn_class_parts import attributes as _attributes
 g 303
 304 15 from _dyn_class_parts import attributes as _attributes

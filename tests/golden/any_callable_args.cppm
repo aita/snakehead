@@ -41,7 +41,7 @@ struct Box : Object {
 SNK_SMALL Int twice(fn<Int(Int)> f, Int x);
 
 // L11: def maybe(f: Callable[[str], None] | None) -> str:
-SNK_SMALL str maybe(fn<void(str)> f);
+SNK_SMALL str maybe(Any f);
 
 // L30: lambda n:
 struct lambda_closure_0 {
@@ -59,7 +59,7 @@ struct lambda_closure_1 {
 
 // L32: lambda s:
 struct lambda_closure_2 {
-    void operator()(str s);
+    Any operator()(Any s);
 
     void trace_fields(py::Tracer&) const;
 };

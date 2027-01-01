@@ -1,12 +1,12 @@
 snakehead-interface 1
 module dynamic_generator_methods (dynamic_generator_methods.py)
 imports _dyn_builtins
-def loop() -> Iterator[int]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def loop() -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def cleanup(name: str) -> Iterator[int]: generator; may raise UnicodeEncodeError, RecursionError; noalloc; escapes name
 def outer() -> Iterator[int]: generator; may raise UnicodeEncodeError, RecursionError; may allocate
 def answers() -> Iterator[int]: generator; may raise RecursionError; noalloc
 def catches() -> Generator[Any, Any, Any]: generator; may raise ValueError, RecursionError, UnicodeEncodeError; may allocate
 def chained() -> Iterator[int]: generator; may raise RecursionError; noalloc
-def main() -> None: may raise StopIteration, ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
+def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
 def _genexpr_106_11_gen(_gen_iter: Any) -> Iterator[Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, UnicodeEncodeError, KeyboardInterrupt; may allocate; escapes _gen_iter
-cpp-interface dc5a385583fca19e9659f40fde0ba5f3
+cpp-interface 92c7e5a41a25322185af8bc041ca6be9

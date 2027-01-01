@@ -10,12 +10,13 @@ class Base_0: heap dataclass frozen
 class P_0(Base_0): heap
   def norm() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 class B_1: heap dataclass frozen
-  field x: int
-  field y: int
-  dataclass eq repr; init(x: int, y: int = 2)
+  field x: Any
+  field y: Any
+  dataclass eq repr; init(x: Any, y: Any = call(2))
   def _make(iterable: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes iterable
+  def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 class P_1(B_1): heap
-  def norm() -> Any: may raise RecursionError; may allocate
+  def norm() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 class Token_2: heap dataclass frozen
   field kind: Any
   field value: Any
@@ -41,4 +42,4 @@ class Q_3(Point_3): heap
   def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
-cpp-interface 8e6f52376c73346313761e4de08a901b
+cpp-interface 84201ca8d22906c61bfcbfd8343bbe56

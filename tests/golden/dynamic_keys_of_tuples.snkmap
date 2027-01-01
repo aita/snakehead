@@ -15,113 +15,113 @@ f 38 48 12 __hash__
 f 52 71 16 __eq__
 74 21 def plain() -> None:
 78 22 s = {(i, i * 7) for i in range(100)}
-91 23 print(sum(1 for i in range(200) if (i, i * 7) in s), (3, 22) in s, (3, 21) not in s, (-1, -2) in s)
-100 24 d = {(x, str(y)): x * y for x in range(-3, 4) for y in range(3)}
-111 25 print(d, d[(-1, "2")], d.get((9, "0")), d.get((-3, "1"), 5), d.get((9, "1"), 5))
-117 26 d[(-1, "2")] = 100
-118 27 d[(2**70, "big")] = 1
-124 28 d[(2**70, "big")] += 1
-130 29 d[(-(2**47), "edge")] = 3
-133 30 print(d[(-1, "2")], d[(2**70, "big")], d.get((-(2**47), "edge")), d.get((2**47, "edge")), len(d))
-149 31 deep: dict[Any, int] = {((1, 2), (3, ("a", None))): 1, ((1, 2), (3, ("b", None))): 2}
-161 32 print(deep[((1, 2), (3, ("b", None)))], ((1, 2), (3, ("c", None))) in deep)
-173 33 deeper: dict[Any, str] = {((((((1,),),),),),): "x"}
-186 34 print(deeper[((((((1,),),),),),)], ((((((2,),),),),),) in deeper)
-205 35 order = {(3, 1.5), (1, 2.5), (2, 0.0), (0, -0.0), (5, 1e300)}
-211 36 print([x for x in order], (2, -0.0) in order)
-225 37 try:
-227 38 print(d[(77, "none")])
-l 226 230
-231 40 print("KeyError", e)
-l 231 232
-f 75 233 21 plain
-236 43 def mixed() -> None:
-250 44 nan = float("nan")
-257 45 d: dict[Any, Any] = {(1, 2): "ints", (nan, 1): "nan", (None, True): "none", ("a", 1.0): "str"}
-265 46 print(d.get((1.0, 2)), d.get((True, 2.0)), d.get((nan, 1)), d.get((None, 1)), d.get(("a", True)), d.get((1, 2, 3)), d.get(()))
-288 47 d[(1.0, 2.0)] = "changed"
-291 48 print(d, len(d))
-293 49 s: set[Any] = {(1, 2), 1.0, (1, (2, 3))}
-300 50 print((True, 2) in s, 1 in s, True in s, (1, (2.0, 3)) in s, "1" in s, None in s)
-310 51 s.add((1.0, 2.0))
-312 52 s.add((1, 2, 3))
-316 53 s.discard((1, 2))
-319 54 print(len(s), (1, 2) in s)
-327 55 for bad in ([1], ([1], 2)):
-332 56 try:
-334 57 print(bad in s)
-l 333 336
-337 59 print("TypeError", e)
-l 337 338
-f 237 341 43 mixed
-344 62 def loud() -> None:
-350 63 log: list[str] = []
-356 64 a, b, c = Loud(1, log), Loud(2, log), Loud(1, log)
-367 65 d: dict[Any, int] = {(1, a): 1, (1, b): 2}
-372 66 print(d.get((1, c)), d.get((1, a)), (1, c) in d, log)
-380 67 log.clear()
-381 68 s: set[Any] = {(1, a), (2, b)}
+94 23 print(sum(1 for i in range(200) if (i, i * 7) in s), (3, 22) in s, (3, 21) not in s, (-1, -2) in s)
+103 24 d = {(x, str(y)): x * y for x in range(-3, 4) for y in range(3)}
+114 25 print(d, d[(-1, "2")], d.get((9, "0")), d.get((-3, "1"), 5), d.get((9, "1"), 5))
+120 26 d[(-1, "2")] = 100
+121 27 d[(2**70, "big")] = 1
+127 28 d[(2**70, "big")] += 1
+133 29 d[(-(2**47), "edge")] = 3
+136 30 print(d[(-1, "2")], d[(2**70, "big")], d.get((-(2**47), "edge")), d.get((2**47, "edge")), len(d))
+152 31 deep: dict[Any, int] = {((1, 2), (3, ("a", None))): 1, ((1, 2), (3, ("b", None))): 2}
+164 32 print(deep[((1, 2), (3, ("b", None)))], ((1, 2), (3, ("c", None))) in deep)
+176 33 deeper: dict[Any, str] = {((((((1,),),),),),): "x"}
+184 34 print(deeper[((((((1,),),),),),)], ((((((2,),),),),),) in deeper)
+198 35 order = {(3, 1.5), (1, 2.5), (2, 0.0), (0, -0.0), (5, 1e300)}
+204 36 print([x for x in order], (2, -0.0) in order)
+218 37 try:
+220 38 print(d[(77, "none")])
+l 219 223
+224 40 print("KeyError", e)
+l 224 225
+f 75 226 21 plain
+229 43 def mixed() -> None:
+246 44 nan = float("nan")
+247 45 d: dict[Any, Any] = {(1, 2): "ints", (nan, 1): "nan", (None, True): "none", ("a", 1.0): "str"}
+255 46 print(d.get((1.0, 2)), d.get((True, 2.0)), d.get((nan, 1)), d.get((None, 1)), d.get(("a", True)), d.get((1, 2, 3)), d.get(()))
+278 47 d[(1.0, 2.0)] = "changed"
+281 48 print(d, len(d))
+283 49 s: set[Any] = {(1, 2), 1.0, (1, (2, 3))}
+291 50 print((True, 2) in s, 1 in s, True in s, (1, (2.0, 3)) in s, "1" in s, None in s)
+301 51 s.add((1.0, 2.0))
+303 52 s.add((1, 2, 3))
+307 53 s.discard((1, 2))
+310 54 print(len(s), (1, 2) in s)
+318 55 for bad in ([1], ([1], 2)):
+323 56 try:
+325 57 print(bad in s)
+l 324 327
+328 59 print("TypeError", e)
+l 328 329
+f 230 332 43 mixed
+335 62 def loud() -> None:
+341 63 log: list[str] = []
+342 64 a, b, c = Loud(1, log), Loud(2, log), Loud(1, log)
+352 65 d: dict[Any, int] = {(1, a): 1, (1, b): 2}
+362 66 print(d.get((1, c)), d.get((1, a)), (1, c) in d, log)
+373 67 log.clear()
+375 68 s: set[Any] = {(1, a), (2, b)}
 386 69 print((1, c) in s, (2, c) in s, log)
-f 345 390 62 loud
-393 72 def pairs() -> None:
-398 73 d = {i: i * i for i in range(12)}
-420 74 total = 0
-421 75 k = v = 0
-423 76 for k, v in d.items():
-431 77 if k == 3:
-432 78 continue
-434 79 if k == 9:
-435 80 break
-438 81 total += k * v
-441 76 for k, v in d.items():
-442 83 print("no break")
-444 84 print(total, k, v)
-445 85 for k, v in d.items():
-452 86 d[k] = v + 1
-455 85 for k, v in d.items():
-456 87 print(d)
-457 88 texts = {"a": 1.5, "b": -0.5}
-459 89 print([(k, v) for k, v in texts.items()], {v: k for k, v in texts.items()})
-478 90 for t in texts.items():
-481 91 x, y = t
-483 92 print(t, x, y)
-486 93 nested = {(1, 2): {"x": [1]}, (3, 4): {"y": [2, 3]}}
-492 94 for (p, q), inner in nested.items():
-500 95 for name, xs in inner.items():
-504 96 print(p, q, name, xs)
-509 97 try:
-510 98 for k, v in d.items():
-517 99 if k == 5:
-518 100 del d[k]
-522 98 for k, v in d.items():
-l 510 523
-525 102 print(e, k, v)
-l 524 527
-528 103 try:
-529 104 for k, v in d.items():
-536 105 if k < 100:
-537 106 del d[k]
-538 107 d[k + 100] = v
-542 104 for k, v in d.items():
-l 529 543
-545 109 print(e, len(d))
-l 544 547
-548 110 it = iter(d.items())
-549 111 first = next(it)
-551 112 print(first, len(list(it)))
-559 113 mixed: dict[Any, Any] = {1: "a", "b": 2.5, None: [1]}
-567 114 for key, value in mixed.items():
-572 115 print(key, value)
-f 394 575 72 pairs
-578 118 plain()
-583 119 mixed()
-584 120 loud()
-585 121 pairs()
-f 579 586 1 <module>
-590 118 plain()
-g 642
-643 118 plain()
-g 648
-649 118 plain()
-g 651
-652 118 plain()
+f 336 391 62 loud
+394 72 def pairs() -> None:
+399 73 d = {i: i * i for i in range(12)}
+421 74 total = 0
+422 75 k = v = 0
+424 76 for k, v in d.items():
+432 77 if k == 3:
+433 78 continue
+435 79 if k == 9:
+436 80 break
+439 81 total += k * v
+442 76 for k, v in d.items():
+443 83 print("no break")
+445 84 print(total, k, v)
+446 85 for k, v in d.items():
+453 86 d[k] = v + 1
+456 85 for k, v in d.items():
+457 87 print(d)
+458 88 texts = {"a": 1.5, "b": -0.5}
+460 89 print([(k, v) for k, v in texts.items()], {v: k for k, v in texts.items()})
+479 90 for t in texts.items():
+482 91 x, y = t
+484 92 print(t, x, y)
+487 93 nested = {(1, 2): {"x": [1]}, (3, 4): {"y": [2, 3]}}
+493 94 for (p, q), inner in nested.items():
+501 95 for name, xs in inner.items():
+505 96 print(p, q, name, xs)
+510 97 try:
+511 98 for k, v in d.items():
+518 99 if k == 5:
+519 100 del d[k]
+523 98 for k, v in d.items():
+l 511 524
+526 102 print(e, k, v)
+l 525 528
+529 103 try:
+530 104 for k, v in d.items():
+537 105 if k < 100:
+538 106 del d[k]
+539 107 d[k + 100] = v
+543 104 for k, v in d.items():
+l 530 544
+546 109 print(e, len(d))
+l 545 548
+549 110 it = iter(d.items())
+550 111 first = next(it)
+552 112 print(first, len(list(it)))
+560 113 mixed: dict[Any, Any] = {1: "a", "b": 2.5, None: [1]}
+568 114 for key, value in mixed.items():
+573 115 print(key, value)
+f 395 576 72 pairs
+579 118 plain()
+584 119 mixed()
+585 120 loud()
+586 121 pairs()
+f 580 587 1 <module>
+591 118 plain()
+g 643
+644 118 plain()
+g 649
+650 118 plain()
+g 652
+653 118 plain()

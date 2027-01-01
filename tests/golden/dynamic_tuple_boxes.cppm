@@ -6,11 +6,8 @@
 // does not read like the Python.
 module;
 
-#include <string>
 #include <tuple>
-#include <type_traits>
 #include <utility>
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_tuple_boxes;
@@ -20,31 +17,7 @@ import snakehead;
 namespace snk::dynamic_tuple_boxes {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::Optional, py::list, py::str, py::tuple_of;
-
-template <class... Ts>
-std::string union_text_(const std::variant<Ts...>& v)
-{
-    return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
-        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
-            return "None";
-        else
-            return str_text(x);
-    }, v);
-}
-
-template <class... Ts>
-std::string union_repr_(const std::variant<Ts...>& v)
-{
-    return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
-        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
-            return "None";
-        else
-            return repr_text(x);
-    }, v);
-}
+using py::Any, py::Int, py::Object;
 
 }  // namespace snk::dynamic_tuple_boxes
 
@@ -71,13 +44,13 @@ inline Place* c{};
 inline std::pair<double, Int> nan{};
 
 // L9: def pick(k, a, b):
-SNK_SMALL Any pick(Int k, std::pair<Int, Int> a, str b);
+SNK_SMALL Any pick(Int k, Any a, Any b);
 
 // L26: def rows(n: int) -> list[tuple[int, ...]]:
-SNK_SMALL list<tuple_of<Int>> rows(Int n);
+SNK_SMALL Any rows(Any n);
 
 // L30: def same(x):
-SNK_SMALL Optional<list<tuple_of<Int>>> same(Optional<list<tuple_of<Int>>> x);
+SNK_SMALL Any same(Any x);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

@@ -22,7 +22,7 @@ import snakehead;
 namespace snk::dynamic_vars_order_quick {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list;
+using py::Int, py::Object, py::list, py::str;
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] = "w\000y\000tags\000s\000";
@@ -30,8 +30,6 @@ inline constexpr char reflect_pool_[] = "w\000y\000tags\000s\000";
 }  // namespace snk::dynamic_vars_order_quick
 
 export namespace snk::dynamic_vars_order_quick {
-
-Int _snk_factory_Point_tags();
 
 // L9: @dataclass
 // L10: class Point:
@@ -41,7 +39,6 @@ struct Point : Object {
     Int w{};
     Int y{};
     Int tags{};
-    Any dyn_attrs_{};
     std::uint64_t fields_set_[2]{};  
             // a bit for each field that may be read before it is set, then its default bits
     py::FieldOrder<4> fields_order_;   // the order of first assignments, for vars()
@@ -91,10 +88,10 @@ inline constexpr py::TypeTable Point_table_{reflect_pool_, Point_members_, Point
 struct Some : Point {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any s{};
+    Int s{};
 
     // L17: def __init__(self, go: Any, x: Any) -> None:
-    SNK_SMALL void init_(Any go, Any x);
+    SNK_SMALL void init_(bool go, Int x);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -103,7 +100,7 @@ struct Some : Point {
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
-inline constexpr py::FieldType Some_types_[] = {{py::Kind::Any, 0, false, 0, nullptr, nullptr}};
+inline constexpr py::FieldType Some_types_[] = {{py::Kind::Int, 0, false, 0, nullptr, nullptr}};
 inline constexpr py::Member Some_members_[] =
         {{9, py::MemberKind::Field, 1038, &Some_types_[0],
         static_cast<std::uint32_t>(offsetof(Some, s) - py::object_offset_of<Some>), 0, 0, 0, 0,
@@ -118,23 +115,10 @@ inline constexpr py::TypeTable Some_table_{reflect_pool_, Some_members_, Some_by
 #pragma GCC diagnostic pop
 #endif
 
-// L10: ass Point:
-SNK_SMALL Int _snk_factory_Point_tags();
-
 // L23: def names(p):
-list<Any> names(Some* p);
+list<str> names(Some* p);
 
 // L30: def main():
 void main();
-
-// dynamic_vars_order_quick.py's top, which the initialisation runs.
-void snk_h_top();
-
-// The module's initialisation (dynamic_vars_order_quick.py's top): it runs once, at the first
-//         import of the module (again after one that raised).
-void snk_h_init();
-
-// L30: def main():
-void snk_h_start();
 
 }  // namespace snk::dynamic_vars_order_quick

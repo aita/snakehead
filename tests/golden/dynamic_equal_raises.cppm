@@ -13,6 +13,7 @@ module;
 #include <cstdint>
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_equal_raises;
@@ -63,7 +64,7 @@ SNK_SMALL Any idx(Any t, Any e);
 
 // L46: lambda:
 struct lambda_closure_0 {
-    list<Any> a;
+    list<std::variant<E*, Int>> a;
     E* e;
     Any operator()();
 
@@ -72,7 +73,7 @@ struct lambda_closure_0 {
 
 // L47: lambda:
 struct lambda_closure_1 {
-    list<Any> a;
+    list<std::variant<E*, Int>> a;
     E* e;
     Any operator()();
 
@@ -81,7 +82,7 @@ struct lambda_closure_1 {
 
 // L48: lambda:
 struct lambda_closure_2 {
-    list<Any> a;
+    list<std::variant<E*, Int>> a;
     E* e;
     Any operator()();
 
@@ -91,7 +92,7 @@ struct lambda_closure_2 {
 // L49: lambda:
 struct lambda_closure_3 {
     E* e;
-    list<Any> a;
+    list<std::variant<E*, Int>> a;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -123,7 +124,7 @@ struct lambda_closure_6 {
 
 // L55: lambda:
 struct lambda_closure_7 {
-    list<Any> a;
+    list<std::variant<E*, Int>> a;
     E* e;
     Any operator()();
 
@@ -162,29 +163,45 @@ struct lambda_closure_11 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L59: lambda x:
+// L58: lambda:
 struct lambda_closure_12 {
+    E* e;
+    Any operator()();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L58: lambda:
+struct lambda_closure_13 {
+    E* e;
+    Any operator()();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L59: lambda x:
+struct lambda_closure_14 {
     Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L59: lambda x:
-struct lambda_closure_13 {
+struct lambda_closure_15 {
     Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L59: lambda:
-struct lambda_closure_14 {
+struct lambda_closure_16 {
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L62: lambda:
-struct lambda_closure_15 {
+struct lambda_closure_17 {
     py::Cell<Any>* deep;
     Any operator()();
 
@@ -192,7 +209,7 @@ struct lambda_closure_15 {
 };
 
 // L62: lambda:
-struct lambda_closure_16 {
+struct lambda_closure_18 {
     py::Cell<Any>* deep;
     Any operator()();
 

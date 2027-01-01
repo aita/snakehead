@@ -157,14 +157,16 @@ let is_abstractmethod (g : Context.global option) =
 
 (* The abstract methods class [c] leaves without an implementation, sorted (CPython's order):
    those whose nearest definition, from [c] up, is abstract. *)
+(* Whether a class of dynamic code has a class attribute of the name itself, as a decorated method is one (Check) *)
+let has_attribute : (Hir.cls -> string -> bool) ref = ref (fun _ _ -> false)
 let unimplemented (c : Hir.cls) =
-  let rec walk seen acc (k : Hir.cls) =
+  let rec walk below seen acc (k : Hir.cls) =
     let k = Hir.generic_of k in
     let own = List.map (fun (m : Hir.meth) -> m.mname) k.methods in
-    let acc = acc @ List.filter (fun n -> not (List.mem n seen) && Hashtbl.mem abstract (abstract_key k n)) own in
+    let acc = acc @ List.filter (fun n -> not (List.mem n seen || List.exists (fun d -> !has_attribute d n) below) && Hashtbl.mem abstract (abstract_key k n)) own in
     let seen = seen @ own in
-    match k.base with Some b -> walk seen acc b | None -> acc in
-  List.sort_uniq compare (walk [] [] c)
+    match k.base with Some b -> walk (k :: below) seen acc b | None -> acc in
+  List.sort_uniq compare (walk [] [] [] c)
 
 (* Instantiating class [c] at [loc]: CPython's TypeError when it is abstract, at compile time.
    As mypy, whether or not it derives from ABC (CPython checks only under ABCMeta). *)

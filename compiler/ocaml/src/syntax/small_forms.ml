@@ -112,7 +112,7 @@ let no_hash (c : A.classdef) (s : A.stmt) = match s.s with
                                  body = [ { s with s = A.Raise (Some (e (A.Call (e (A.Name "TypeError"), [ text ], []))), None) } ] } }
   | _ -> s
 
-(* @staticmethod (or @classmethod) over a decorator of the program's: the decorated function is the module's, before the class, and the
+(* @staticmethod (or @classmethod, @property, @abstractmethod) over a decorator of the program's: the decorated function is the module's, before the class, and the
    method calls it. Not one with a default that the class's body computes *)
 let known = [ "property"; "abstractmethod"; "override"; "final"; "overload"; "cache"; "lru_cache"; "cached_property"; "contextmanager";
               "asynccontextmanager"; "no_type_check"; "noraise"; "noalloc"; "setter"; "getter"; "deleter"; "staticmethod"; "classmethod" ]
@@ -123,7 +123,7 @@ let decorated_static (c : A.classdef) : A.stmt list * A.stmt list =
       | A.Name n -> Hashtbl.mem inside n || List.exists (fun s -> W.def_name s = Some n) c.cbody | _ -> false) e in
   let made = ref [] in
   let body = List.map (fun (s : A.stmt) -> match s.s with
-      | A.FunctionDef ({ decorators = ({ desc = A.Name ("staticmethod" | "classmethod" as kind); _ } as first) :: (_ :: _ as ds); is_async = false; _ } as f)
+      | A.FunctionDef ({ decorators = ({ desc = A.Name ("staticmethod" | "classmethod" | "property" | "abstractmethod" as kind); _ } as first) :: (_ :: _ as ds); is_async = false; _ } as f)
         when not (List.exists (fun d -> List.mem (name_of d) known || reads_class d) ds)
              && not (List.exists reads_class (f.fargs.defaults @ List.filter_map Fun.id f.fargs.kw_defaults)) ->
         (* (numbered above Redefined's: a program sees the name as it is written) *)
@@ -133,13 +133,15 @@ let decorated_static (c : A.classdef) : A.stmt list * A.stmt list =
         let at = { first.loc with col = first.loc.col + 1 } in
         let e d = A.mk d at in
         let arg n = { A.name = n; annotation = None; aloc = at } in
-        let own = if kind = "classmethod" then [ "cls" ] else [] in
+        let own = if kind = "classmethod" then [ "cls" ] else if kind <> "staticmethod" then [ "self" ] else [] in
+        let star = kind <> "property" in
         { A.sloc = at;
           s = A.FunctionDef { f with decorators = [ first ]; returns = None; type_params = [];
-                                     fargs = { posonlyargs = []; args = List.map arg own; vararg = Some (arg "a"); kwonlyargs = []; kw_defaults = []; kwarg = Some (arg "k"); defaults = [] };
+                                     fargs = { posonlyargs = []; args = List.map arg own; vararg = (if star then Some (arg "a") else None); kwonlyargs = []; kw_defaults = [];
+                                                     kwarg = (if star then Some (arg "k") else None); defaults = [] };
                                      body = [ { A.sloc = at; s = A.Return (Some (e (A.Call (e (A.Name hidden),
-                                                                                            List.map (fun n -> e (A.Name n)) own @ [ e (A.Starred (e (A.Name "a"))) ],
-                                                                                            [ { A.arg = None; value = e (A.Name "k"); kloc = at } ])))) } ] } }
+                                                                                            List.map (fun n -> e (A.Name n)) own @ (if star then [ e (A.Starred (e (A.Name "a"))) ] else []),
+                                                                                            if star then [ { A.arg = None; value = e (A.Name "k"); kloc = at } ] else [])))) } ] } }
       | _ -> s) c.cbody in
   (List.rev !made, body)
 

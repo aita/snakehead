@@ -10,7 +10,6 @@
 module;
 
 #include <utility>
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_any_items_optional;
@@ -20,7 +19,7 @@ import snakehead;
 namespace snk::dynamic_any_items_optional {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::Optional, py::dict, py::list, py::str;
+using py::Any, py::Int, py::Object;
 
 }  // namespace snk::dynamic_any_items_optional
 
@@ -30,8 +29,8 @@ export namespace snk::dynamic_any_items_optional {
 struct Row : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Optional<list<Any>> names{};
-    Optional<dict<str, Any>> table{};
+    Any names{};
+    Any table{};
     Any dyn_attrs_{};
 
     // L8: def __init__(self) -> None:

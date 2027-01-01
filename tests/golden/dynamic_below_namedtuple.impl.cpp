@@ -6,7 +6,6 @@
 // does not read like the Python.
 module;
 
-#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -69,10 +68,10 @@ SNK_SMALL Any P_0::norm()
 }
 
 // (the __init__ @dataclass generates)
-void B_1::init_(Int x, Int y)
+void B_1::init_(Any x, Any y)
 {
-    this->x = py::stored<Int>(this, x);
-    this->y = py::stored<Int>(this, y);
+    this->x = py::stored<Any>(this, x);
+    this->y = py::stored<Any>(this, y);
 }
 
 // L11: NamedTuple
@@ -92,12 +91,28 @@ SNK_SMALL Any B_1::_make(Any iterable)
     return tmp_3;
 }
 
+// L11: NamedTuple
+SNK_SMALL str B_1::repr_()
+{
+    SNK_DEF("__repr__", 11, str);
+
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) tmp_3);
+    // L11: NamedTuple
+
+    str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
+    str tmp_2 = py::dyn::as_str(py::dyn::repr_text(this->x));  SNK_KEEP(tmp_2); SNK_CHECK(11);
+    str tmp_3 = py::dyn::as_str(py::dyn::repr_text(this->y));  SNK_KEEP(tmp_3); SNK_CHECK(11);
+    return py::format(tmp_1, "(x=", tmp_2, ", y=", tmp_3, ")");
+}
+
 // L15: def norm(self):
 SNK_SMALL Any P_1::norm()
 {
-    SNK_DEF("norm", 15, Any);
+    SNK_DEF("norm", 15, Any);  SNK_ROOTS(this, (Any) tmp_1);
 
-    return py::box(this->x + this->y);
+    // L15: return self.x + self.y
+    Any tmp_1 = py::dyn::add(this->x, this->y);  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
+    return tmp_1;
 }
 
 // (the __init__ @dataclass generates)
@@ -353,7 +368,7 @@ void snk_h_top()
             py::stored_global<Any>(py::box(
             std::pair<Any, Any>{py::box(str("x")), py::box(str("y"))}));  SNK_GC();
     dynamic_below_namedtuple::p = py::stored_global<Any>(
-            py::box(py::init_rooted(py::make<P_1>(), 1, 2)));  SNK_GC();
+            py::box(py::init_rooted(py::make<P_1>(), py::box(Int(1)), py::box(Int(2)))));  SNK_GC();
     // L16: print(p, p.norm(), p == (1, 2))
     Any held16 = dynamic_below_namedtuple::p;  SNK_KEEP(held16);
     Any held16_2 = py::dyn::is_exactly_plainly<P_0>(dynamic_below_namedtuple::p)
@@ -631,18 +646,17 @@ static const py::dyn::ClassTable snk_dyn_P_0_{&P_0::descriptor, nullptr, 0, snk_
 static const bool snk_dyn_P_0_registered_ = py::dyn::register_class(&snk_dyn_P_0_);
 // the names of class B_1 for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_B_1_fields_[] = {
-    {"x", [](Object* o) -> Any { return py::box(static_cast<B_1*>(o)->x); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<B_1*>(o)->x = py::stored<Int>(o, x); }, true},
-    {"y", [](Object* o) -> Any { return py::box(static_cast<B_1*>(o)->y); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<B_1*>(o)->y = py::stored<Int>(o, x); }, true},
+    py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<B_1*>(o)->x; }),
+    py::dyn::any_field("y", [](Object* o) -> Any* { return &static_cast<B_1*>(o)->y; }),
 };
 static const py::dyn::Param snk_dyn_B_1_params0_[] = {{"iterable", 0, false}};
 static const py::dyn::Method snk_dyn_B_1_methods_[] = {
     {"_make", snk_dyn_B_1_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<B_1*>(o)->_make(a[0]); }, true},
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<B_1*>(o)->repr_()); }},
 };
 static const py::dyn::Field snk_dyn_B_1_attrs_[] = {
     {"_fields",
@@ -657,11 +671,11 @@ static const py::dyn::DataField snk_dyn_B_1_data_[] = {
     {"y", 15},
 };
 static const py::dyn::ClassTable snk_dyn_B_1_{&B_1::descriptor, snk_dyn_B_1_fields_, 2,
-        snk_dyn_B_1_methods_, 1, snk_dyn_B_1_attrs_, 1, nullptr, snk_dyn_B_1_init_, 2,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(2) : py::dyn::to_int(a[1]));
+        snk_dyn_B_1_methods_, 2, snk_dyn_B_1_attrs_, 1, nullptr, snk_dyn_B_1_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(Int(2))) : a[1]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<B_1>(), a0_, a1_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<B_1>(), a[0], a1_))); },
         "B_1.__new__", 51, snk_dyn_B_1_data_, 2, &py::dyn::clone_object<B_1>, false,
         &py::dyn::class_itself<B_1>, &py::dyn::hash_kept<B_1>};
 static const bool snk_dyn_B_1_registered_ = py::dyn::register_class(&snk_dyn_B_1_);
@@ -675,10 +689,10 @@ static const py::dyn::Param snk_dyn_P_1_init_[] = {{"x", 0, false}, {"y", 0, tru
 static const py::dyn::ClassTable snk_dyn_P_1_{&P_1::descriptor, nullptr, 0, snk_dyn_P_1_methods_, 1,
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<P_1*>(o)->dyn_attrs_; },
         snk_dyn_P_1_init_, 2,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(2) : py::dyn::to_int(a[1]));
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(Int(2))) : a[1]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<P_1>(), a0_, a1_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<P_1>(), a[0], a1_))); },
         "B_1.__new__", 0, nullptr, 0, &py::dyn::clone_object<P_1>, false,
         &py::dyn::class_itself<P_1>};
 static const bool snk_dyn_P_1_registered_ = py::dyn::register_class(&snk_dyn_P_1_);

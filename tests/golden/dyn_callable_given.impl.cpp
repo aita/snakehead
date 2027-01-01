@@ -17,21 +17,41 @@ import _dyn_builtins;
 namespace snk::dyn_callable_given {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::KeyError, py::Object, py::TypeError, py::fn, py::list, py::none,
-        py::str;
+using py::Any, py::Int, py::KeyError, py::Object, py::TypeError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dyn_callable_given.py";
 
 // L46: def m(self, n: int) -> int:
-SNK_SMALL Int A::m(Int n)
+SNK_SMALL Any A::m(Any n)
 {
-    return n * 3;
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            double real_3 = 0.0;
+            if (!py::dyn::quick_float(n, real_3))
+                break;
+            const double real_4 = real_3 * static_cast<double>(3);
+            return py::box(real_4);
+        }
+        while (true) {
+            Any sum_1 = {};
+            if (!py::dyn::quick_mul(n, py::box(Int(3)), sum_1))
+                break;
+            return sum_1;
+        }
+    }
+    static constexpr py::Function fn_{"m", snk_file_, 46};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(n, (Any) tmp_1);
+    // L47: return n * 3
+    Any tmp_1 = py::dyn::mul(n, py::box(Int(3)));  SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(47);
+    return tmp_1;
 }
 
 // L51: def __init__(self, k):
-SNK_SMALL void Adder::init_(Int k)
+SNK_SMALL void Adder::init_(Any k)
 {
-    this->k = py::stored<Int>(this, k);
+    this->k = py::stored<Any>(this, k);
 }
 
 // L54: def __call__(self, n):
@@ -40,33 +60,27 @@ SNK_SMALL Any Adder::snk_u_ZuZucall_Zu(Any n)
     // The quick way, which leaves for the body below where a value is not what it takes.
     if (py::quick_room(1)) {
         while (true) {
-            std::int64_t k_2 = 0;
-            if (!py::quick_int(this->k, k_2))
+            const Any k_2 = this->k;
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(n, k_2, left_1, right_1))
                 break;
-            double real_4 = 0.0;
-            if (!py::dyn::quick_float(n, real_4))
-                break;
-            double real_5 = 0.0;
-            if (!py::dyn::quick_exact(k_2, real_5))
-                break;
-            const double real_6 = real_4 + real_5;
-            return py::box(real_6);
+            const double real_4 = left_1 + right_1;
+            return py::box(real_4);
         }
         while (true) {
-            std::int64_t k_3 = 0;
-            if (!py::quick_int(this->k, k_3))
-                break;
+            const Any k_3 = this->k;
             Any sum_1 = {};
-            if (!py::dyn::quick_add(n, py::box(Int(k_3)), sum_1))
+            if (!py::dyn::quick_add(n, k_3, sum_1))
                 break;
             return sum_1;
         }
     }
     static constexpr py::Function fn_{"__call__", snk_file_, 54};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this, n, (Any) tmp_1);
+    SNK_ENTER();  SNK_ROOTS(this, (Any) tmp_1);
     // L55: return n + self.k
-    Any tmp_1 = py::dyn::add(n, py::box(this->k));  SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(55);
+    Any tmp_1 = py::dyn::add(n, this->k);  SNK_KEEP(tmp_1); SNK_CHECK_GC(55);
     return tmp_1;
 }
 
@@ -76,28 +90,22 @@ SNK_SMALL Any Adder::by(Any n, Any m)
     // The quick way, which leaves for the body below where a value is not what it takes.
     if (py::quick_room(1)) {
         while (true) {
-            std::int64_t k_2 = 0;
-            if (!py::quick_int(this->k, k_2))
+            const Any k_2 = this->k;
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(n, k_2, left_1, right_1))
                 break;
-            double real_6 = 0.0;
-            if (!py::dyn::quick_float(n, real_6))
-                break;
+            const double real_6 = left_1 * right_1;
             double real_7 = 0.0;
-            if (!py::dyn::quick_exact(k_2, real_7))
+            if (!py::dyn::quick_real(m, real_7))
                 break;
-            const double real_8 = real_6 * real_7;
-            double real_9 = 0.0;
-            if (!py::dyn::quick_real(m, real_9))
-                break;
-            const double real_10 = real_8 + real_9;
-            return py::box(real_10);
+            const double real_8 = real_6 + real_7;
+            return py::box(real_8);
         }
         while (true) {
-            std::int64_t k_3 = 0;
-            if (!py::quick_int(this->k, k_3))
-                break;
+            const Any k_3 = this->k;
             Any sum_1 = {};
-            if (!py::dyn::quick_mul(n, py::box(Int(k_3)), sum_1))
+            if (!py::dyn::quick_mul(n, k_3, sum_1))
                 break;
             Any sum_2 = {};
             if (!py::dyn::quick_add(sum_1, m, sum_2))
@@ -107,68 +115,100 @@ SNK_SMALL Any Adder::by(Any n, Any m)
     }
     static constexpr py::Function fn_{"by", snk_file_, 57};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this, n, m, (Any) tmp_1);
+    SNK_ENTER();  SNK_ROOTS(this, m, (Any) tmp_1);
     // L58: return n * self.k + m
-    Any tmp_1 = py::dyn::mul(n, py::box(this->k));  SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(58);
+    Any tmp_1 = py::dyn::mul(n, this->k);  SNK_KEEP(tmp_1); SNK_CHECK_GC(58);
     Any tmp_2 = py::dyn::add(tmp_1, m);  SNK_CHECK(58);
     return tmp_2;
 }
 
 // L8: def twice(f: Callable[[int], int], x: int) -> int:
-SNK_SMALL Int twice(fn<Int(Int)> f, Int x)
+SNK_SMALL Any twice(Any f, Any x)
 {
-    SNK_DEF("twice", 8, Int);  SNK_ROOTS(f, (Int) result_1, (Int) result_2);
+    SNK_DEF("twice", 8, Any);  SNK_ROOTS(f, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
 
     // L9: return f(f(x)) + 1
-    Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(9);
-    Int result_2 = f(result_1);  SNK_KEEP(result_2); SNK_DROP(f); SNK_CHECK_GC(9);
-    return result_2 + 1;
+    Any tmp_1 = py::dyn::call(f, {x});  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
+    Any tmp_2 = py::dyn::call(f, {tmp_1});  SNK_KEEP(tmp_2); SNK_DROP(f, tmp_1); SNK_CHECK(9);
+    Any tmp_3 = py::dyn::add(tmp_2, py::box(Int(1)));
+            SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(9);
+    return tmp_3;
 }
 
 // L12: def join(f: Callable[[str, float], str], xs: list[str]) -> str:
-str join(fn<str(str, double)> f, list<str> xs)
+Any join(Any f, Any xs)
 {
-    SNK_DEF("join", 12, str);
+    SNK_DEF("join", 12, Any);
 
     // L13: return ", ".join([f(x, 0.5) for x in xs])
-    list<str> comp = list<str>::with_room(py::room_of(xs));  SNK_ROOTS(f, xs, comp, (str) x);
-    for (str x : xs) {  SNK_KEEP(x); SNK_GC_POLL(13);
-        str result_1 = f(x, 0.5);  SNK_CHECK(13);
-        comp.append(result_1);
+    list<str> comp = list<str>::to_fill();
+    Any x;  SNK_ROOTS(f, comp, x, (py::dyn::Loop) loop_1);
+    py::dyn::Loop loop_1 = py::dyn::loop(xs);  SNK_KEEP(loop_1); SNK_CHECK_GC(13);
+    while (loop_1.next(x)) {  SNK_KEEP(x); SNK_GC_POLL(13);
+        Any tmp_1 = py::dyn::call(f, {x, py::box(0.5)});  SNK_CHECK(13);
+        str tmp_2 = py::dyn::to_str(tmp_1);  SNK_CHECK(13);
+        comp.append(tmp_2);
     }
-            SNK_DROP(f, xs);
-    return str(", ").join(comp);
+            SNK_DROP(f, loop_1, x); SNK_CHECK_GC(13);
+    return py::box(str(", ").join(comp));
 }
 
 // L16: def each(f: Callable[[int], None], n: int) -> None:
-SNK_SMALL void each(fn<void(Int)> f, Int n)
+SNK_SMALL void each(Any f, Any n)
 {
-    SNK_DEF("each", 16, void);  SNK_ROOTS(f, n);
+    SNK_DEF("each", 16, void);  SNK_ROOTS(f, n, (Any) tmp_1);
 
-    f(n);  SNK_CHECK_GC(17);
-    f(n + 1);  SNK_DROP(f, n); SNK_CHECK_GC(18);
+    py::dyn::call(f, {n});  SNK_CHECK_GC(17);
+    // L18: f(n + 1)
+    Any tmp_1 = py::dyn::add(n, py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(18);
+    py::dyn::call(f, {tmp_1});  SNK_CHECK(18);
 }
 
 // L21: def maybe(f: Callable[[list[int]], int] | None) -> int:
-SNK_SMALL Int maybe(fn<Int(list<Int>)> f)
+SNK_SMALL Any maybe(Any f)
 {
-    SNK_DEF("maybe", 21, Int);
+    SNK_DEF("maybe", 21, Any);
 
     // L22: return -1 if f is None else f([1, 2, 3])
-    Int value_1;  SNK_ROOTS(f, (Int) result_1);
-    if (f == none) {
-        value_1 = Int(-1);
+    Any value_1;  SNK_ROOTS(f, value_1, (Any) tmp_1);
+    if (f.is_none()) {
+        value_1 = py::box(Int(-1));  SNK_KEEP(value_1); SNK_GC();
     } else {
-        Int result_1 = f(list<Int>{1, 2, 3});  SNK_KEEP(result_1); SNK_CHECK_GC(22);
-        value_1 = result_1;
+        Any tmp_1 =
+                py::dyn::call(f,
+                {py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))})});
+                SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
+        value_1 = tmp_1;  SNK_KEEP(value_1); SNK_DROP(tmp_1);
     }
+            SNK_DROP(f); SNK_GC();
     return value_1;
 }
 
 // L25: def inc(n: int) -> int:
-SNK_SMALL Int inc(Int n)
+SNK_SMALL Any inc(Any n)
 {
-    return n + 1;
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            double real_3 = 0.0;
+            if (!py::dyn::quick_float(n, real_3))
+                break;
+            const double real_4 = real_3 + static_cast<double>(1);
+            return py::box(real_4);
+        }
+        while (true) {
+            Any sum_1 = {};
+            if (!py::dyn::quick_add(n, py::box(Int(1)), sum_1))
+                break;
+            return sum_1;
+        }
+    }
+    static constexpr py::Function fn_{"inc", snk_file_, 25};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(n, (Any) tmp_1);
+    // L26: return n + 1
+    Any tmp_1 = py::dyn::add(n, py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(26);
+    return tmp_1;
 }
 
 // L29: def add(n):
@@ -226,9 +266,13 @@ void fails(Any n)
     SNK_RAISE(py::exception_with<KeyError>(n), 42);
 }
 
-Int lambda_closure_0::operator()(Int n)
+Any lambda_closure_0::operator()(Any n)
 {
-    return n + 1;
+    SNK_DEF("<lambda>", 64, Any);  SNK_ROOTS(n, (Any) tmp_1);
+
+    // L64: n + 1
+    Any tmp_1 = py::dyn::add(n, py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(64);
+    return tmp_1;
 }
 
 Any lambda_closure_1::operator()(Any n)
@@ -254,14 +298,16 @@ Any lambda_closure_2::operator()(Any s, Any x)
 
 Any lambda_closure_3::operator()(Any n)
 {
-    SNK_DEF("<lambda>", 70, Any);  SNK_ROOTS((Any) tmp_1, (Any) part_none);
+    SNK_DEF("<lambda>", 70, Any);
 
+    static constinit const py::dyn::Site site_append_1{"append"};
+    static constinit const py::dyn::Site site_append_2{"append"};  SNK_ROOTS(n, (Any) tmp_1);
     // L70: seen.append(-n)
-    // L70: seen.append(-n)
-    Any tmp_1 = py::dyn::neg(n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(70);
-    dyn_callable_given::seen.append(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(70);
-    Any part_none = Any();  SNK_KEEP(part_none); SNK_GC();
-    return part_none;
+    Any tmp_1 = py::dyn::method_there(site_append_1, dyn_callable_given::seen);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(70);
+    Any tmp_2 = py::dyn::neg(n);  SNK_DROP(n); SNK_CHECK(70);
+    Any tmp_3 = py::dyn::callmethod(site_append_2, tmp_1, {tmp_2});  SNK_CHECK(70);
+    return tmp_3;
 }
 
 // dyn_callable_given.py's top, which the initialisation runs.
@@ -273,52 +319,52 @@ void snk_h_top()
     static constinit const py::dyn::Site site_by_1{"by"};
     static constinit const py::dyn::Site site_append_1{"append"};
     dyn_callable_given::t = py::stored_global<Any>(py::dyn::unbound());
+    dyn_callable_given::g = py::stored_global<Any>(py::dyn::unbound());
+    dyn_callable_given::seen = py::stored_global<Any>(py::dyn::unbound());
+    dyn_callable_given::e = py::stored_global<Any>(py::dyn::unbound());
+    dyn_callable_given::snk_h_set_e = false;
+    dyn_callable_given::m = py::stored_global<Any>(py::dyn::unbound());
+    dyn_callable_given::snk_h_set_m = false;
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) held63, (Any) held63_2,
-                    (Any) tmp_4, (Any) held63_3, (Int) twice_1, (Any) tmp_5, (Any) held65,
-                    (Any) tmp_6, (Any) held65_2, (Any) held65_3, (Any) tmp_7, (Any) held65_4,
-                    (Any) tmp_8, (Any) held65_5, (Any) tmp_9, (Any) snk_u, (Any) tmp_10,
-                    (Any) tmp_11, (Any) snk_u_1, (Any) tmp_12, (Any) tmp_13, (Any) e_1,
-                    (Any) tmp_14, (Any) e_2, (Any) tmp_15, (Any) tmp_16, (Any) m_1, (Any) held73,
-                    (Any) m_2, (Any) tmp_17, (Any) held73_2, (Any) m_3, (Any) tmp_18,
-                    (Any) held73_3, (Any) tmp_19, (Any) tmp_20, (Any) tmp_21);
+                    (Any) tmp_4, (Any) held63_3, (Any) tmp_5, (Any) twice_1, (Any) tmp_6,
+                    (Any) held65, (Any) tmp_7, (Any) held65_2, (Any) held65_3, (Any) tmp_8,
+                    (Any) held65_4, (Any) tmp_9, (Any) held65_5, (Any) tmp_10, (Any) snk_u,
+                    (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (Any) e_1, (Any) tmp_14, (Any) e_2,
+                    (Any) tmp_15, (Any) tmp_16, (Any) m_1, (Any) held73, (Any) m_2, (Any) tmp_17,
+                    (Any) held73_2, (Any) m_3, (Any) tmp_18, (Any) held73_3, (Any) tmp_19,
+                    (Any) tmp_20, (Any) tmp_21);
     // L61: t = [twice, 1][0]
 
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dyn_callable_given::twice>,
-            fn<Int(fn<Int(Int)>, Int)>>(dyn_callable_given::twice,
+            fn<Any(Any, Any)>>(dyn_callable_given::twice,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"f", 0, false}, {"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"twice", ps, 2}; return &info; }(),
-            [](const fn<Int(fn<Int(Int)>, Int)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_callable<Int, Int>(a[0], "Callable[[int], int]",
-            [](const Any& f, Int a0) -> Int { const Any r = py::dyn::call(f, {py::box(a0)});
-            if (py::raised()) return py::unfilled<Int>(); return py::dyn::to_int(r); });
-            const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
-            return py::box(f(a0_, a1_)); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(61);
+            [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             return f(a[0], a[1]); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(61);
     dyn_callable_given::t = py::stored_global<Any>(list<Any>{tmp_1, py::box(Int(1))}.unchecked(0));
             SNK_GC();
     // L62: g = [inc, 2][0]
     Any tmp_2 =
-            py::dyn::module_function<py::dyn::FunctionTag<&dyn_callable_given::inc>, fn<Int(Int)>>(
+            py::dyn::module_function<py::dyn::FunctionTag<&dyn_callable_given::inc>, fn<Any(Any)>>(
             dyn_callable_given::inc,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"n", 0, false}};
             static constexpr py::dyn::FuncInfo info{"inc", ps, 1}; return &info; }(),
-            [](const fn<Int(Int)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-            return py::box(f(a0_)); });  SNK_KEEP(tmp_2); SNK_CHECK_GC(62);
+            [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(62);
     dyn_callable_given::g = py::stored_global<Any>(list<Any>{tmp_2, py::box(Int(2))}.unchecked(0));
             SNK_GC();
     // L63: print(t(inc, 1), t(g, 1), t(A().m, 2))
     Any tmp_3 =
-            py::dyn::module_function<py::dyn::FunctionTag<&dyn_callable_given::inc>, fn<Int(Int)>>(
+            py::dyn::module_function<py::dyn::FunctionTag<&dyn_callable_given::inc>, fn<Any(Any)>>(
             dyn_callable_given::inc,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"n", 0, false}};
             static constexpr py::dyn::FuncInfo info{"inc", ps, 1}; return &info; }(),
-            [](const fn<Int(Int)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-            return py::box(f(a0_)); });  SNK_KEEP(tmp_3); SNK_CHECK_GC(63);
+            [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(63);
     Any held63 = py::dyn::call(dyn_callable_given::t, {tmp_3, py::box(Int(1))});
             SNK_KEEP(held63); SNK_CHECK_GC(63);
     Any held63_2 = py::dyn::call(dyn_callable_given::t, {dyn_callable_given::g, py::box(Int(1))});
@@ -329,96 +375,89 @@ void snk_h_top()
             SNK_KEEP(held63_3); SNK_CHECK_GC(63);
     py::print_in_turn(held63, held63_2, held63_3);  SNK_CHECK_GC(63);
     // L64: print(twice(lambda n: n + 1, 5))
-    Int twice_1 = dyn_callable_given::twice(lambda_closure_0{}, 5);
-            SNK_KEEP(twice_1); SNK_CHECK(64);
+    Any tmp_5 = py::dyn::function(fn<Any(Any)>(lambda_closure_0{}),
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] = {{"n", 0, false}};
+            static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),
+            [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
+            SNK_KEEP(tmp_5); SNK_CHECK_GC(64);
+    Any twice_1 = dyn_callable_given::twice(tmp_5, py::box(Int(5)));
+            SNK_KEEP(twice_1); SNK_CHECK_GC(64);
     py::print(twice_1);  SNK_CHECK_GC(64);
     // L65: print(t(add, 1), t(lambda n: n * 2, 3), t(Adder(4), 1), t(Adder(4).by, 1), t(abs, -3))
-    Any tmp_5 =
+    Any tmp_6 =
             py::dyn::module_function<py::dyn::FunctionTag<&dyn_callable_given::add>, fn<Any(Any)>>(
             dyn_callable_given::add,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"n", 0, false}};
             static constexpr py::dyn::FuncInfo info{"add", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(65);
-    Any held65 = py::dyn::call(dyn_callable_given::t, {tmp_5, py::box(Int(1))});
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(65);
+    Any held65 = py::dyn::call(dyn_callable_given::t, {tmp_6, py::box(Int(1))});
             SNK_KEEP(held65); SNK_CHECK_GC(65);
-    Any tmp_6 = py::dyn::function(fn<Any(Any)>(lambda_closure_1{}),
+    Any tmp_7 = py::dyn::function(fn<Any(Any)>(lambda_closure_1{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"n", 0, false}};
             static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(65);
-    Any held65_2 = py::dyn::call(dyn_callable_given::t, {tmp_6, py::box(Int(3))});
+            SNK_KEEP(tmp_7); SNK_CHECK_GC(65);
+    Any held65_2 = py::dyn::call(dyn_callable_given::t, {tmp_7, py::box(Int(3))});
             SNK_KEEP(held65_2); SNK_CHECK_GC(65);
     Any held65_3 = py::dyn::call(dyn_callable_given::t,
-            {py::box(py::init(py::make<Adder>(), 4)), py::box(Int(1))});
+            {py::box(py::init(py::make<Adder>(), py::box(Int(4)))), py::box(Int(1))});
             SNK_KEEP(held65_3); SNK_CHECK_GC(65);
-    Any tmp_7 = py::dyn::getattr(site_by_1, py::box(py::init(py::make<Adder>(), 4)));
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(65);
-    Any held65_4 = py::dyn::call(dyn_callable_given::t, {tmp_7, py::box(Int(1))});
+    Any tmp_8 = py::dyn::getattr(site_by_1, py::box(py::init(py::make<Adder>(), py::box(Int(4)))));
+            SNK_KEEP(tmp_8); SNK_CHECK_GC(65);
+    Any held65_4 = py::dyn::call(dyn_callable_given::t, {tmp_8, py::box(Int(1))});
             SNK_KEEP(held65_4); SNK_CHECK_GC(65);
-    Any tmp_8 =
+    Any tmp_9 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::abs_>,
             fn<Any(Any)>>(::snk::_dyn_builtins::abs_,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 1, false}};
             static constexpr py::dyn::FuncInfo info{"<built-in>abs", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(65);
-    Any held65_5 = py::dyn::call(dyn_callable_given::t, {tmp_8, py::box(Int(-3))});
+            SNK_KEEP(tmp_9); SNK_CHECK_GC(65);
+    Any held65_5 = py::dyn::call(dyn_callable_given::t, {tmp_9, py::box(Int(-3))});
             SNK_KEEP(held65_5); SNK_CHECK_GC(65);
     py::print_in_turn(held65, held65_2, held65_3, held65_4, held65_5);  SNK_CHECK_GC(65);
     // L66: print([join, 1][0](lambda s, x: s + str(x), ["a", "b"]))
-    Any tmp_9 =
+    Any tmp_10 =
             py::dyn::module_function<py::dyn::FunctionTag<&dyn_callable_given::join>,
-            fn<str(fn<str(str, double)>, list<str>)>>(dyn_callable_given::join,
+            fn<Any(Any, Any)>>(dyn_callable_given::join,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"f", 0, false}, {"xs", 0, false}};
             static constexpr py::dyn::FuncInfo info{"join", ps, 2}; return &info; }(),
-            [](
-            const fn<str(fn<str(str, double)>,
-            list<str>)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_callable<str, str, double>(a[0],
-            "Callable[[str, float], str]",
-            [](const Any& f, str a0, double a1) -> str {
-             const Any r = py::dyn::call(f, {py::box(a0), py::box(a1)});
-            if (py::raised()) return py::unfilled<str>(); return py::dyn::to_str(r); });
-            const auto a1_ = py::dyn::given<py::dyn::Given::Keep>(a[1],
-            [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); });
-            if (py::raised()) return Any(); return py::box(f(a0_, a1_)); });
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(66);
-    Any snk_u = list<Any>{tmp_9, py::box(Int(1))}.unchecked(0);  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_10 = py::dyn::function(fn<Any(Any, Any)>(lambda_closure_2{}),
+            [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             return f(a[0], a[1]); });  SNK_KEEP(tmp_10); SNK_CHECK_GC(66);
+    Any snk_u = list<Any>{tmp_10, py::box(Int(1))}.unchecked(0);  SNK_KEEP(snk_u); SNK_GC();
+    Any tmp_11 = py::dyn::function(fn<Any(Any, Any)>(lambda_closure_2{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"s", 0, false}, {"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 2}; return &info; }(),
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             return f(a[0], a[1]); });  SNK_KEEP(tmp_10); SNK_CHECK_GC(66);
-    Any tmp_11 = py::dyn::box_copy(list<str>{"a", "b"});  SNK_KEEP(tmp_11); SNK_CHECK_GC(66);
-    Any snk_u_1 = py::dyn::hand(tmp_11, 100);  SNK_KEEP(snk_u_1); SNK_GC();
-    Any tmp_12 = py::dyn::call(snk_u, {tmp_10, snk_u_1});  SNK_KEEP(tmp_12); SNK_CHECK(66);
-    py::print(py::dyn::handed_over(tmp_12));  SNK_CHECK_GC(66);
-    dyn_callable_given::seen = py::stored_global<list<Any>>(list<Any>::to_fill());
+             return f(a[0], a[1]); });  SNK_KEEP(tmp_11); SNK_CHECK_GC(66);
+    Any tmp_12 = py::dyn::call(snk_u,
+            {tmp_11, py::box(list<Any>{py::box(str("a")), py::box(str("b"))})});
+            SNK_KEEP(tmp_12); SNK_CHECK_GC(66);
+    py::print(tmp_12);  SNK_CHECK_GC(66);
+    dyn_callable_given::seen = py::stored_global<Any>(py::box(list<Any>::to_fill()));  SNK_GC();
     // L68: e = [each, 1][0]
     Any tmp_13 =
             py::dyn::module_function<py::dyn::FunctionTag<&dyn_callable_given::each>,
-            fn<void(fn<void(Int)>, Int)>>(dyn_callable_given::each,
+            fn<void(Any, Any)>>(dyn_callable_given::each,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"f", 0, false}, {"n", 0, false}};
             static constexpr py::dyn::FuncInfo info{"each", ps, 2}; return &info; }(),
-            [](const fn<void(fn<void(Int)>, Int)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_callable<void, Int>(a[0], "Callable[[int], None]",
-            [](const Any& f, Int a0) -> void { static_cast<void>(py::dyn::call(f, {py::box(a0)}));
-            }); const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any(); f(a0_, a1_);
+            [](const fn<void(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any { f(a[0], a[1]);
             return Any(); });  SNK_KEEP(tmp_13); SNK_CHECK_GC(68);
     dyn_callable_given::e = py::stored_global<Any>(list<Any>{tmp_13, py::box(Int(1))}.unchecked(0));
             SNK_GC();
     dyn_callable_given::snk_h_set_e = true;
     // L69: e(seen.append, 4)
     Any e_1 = dyn_callable_given::e;  SNK_KEEP(e_1);
-    Any tmp_14 = py::dyn::getattr(site_append_1, py::box(dyn_callable_given::seen));
-            SNK_KEEP(tmp_14); SNK_CHECK_GC(69);
+    Any tmp_14 = py::dyn::getattr(site_append_1, dyn_callable_given::seen);
+            SNK_KEEP(tmp_14); SNK_CHECK(69);
     py::dyn::call(e_1, {tmp_14, py::box(Int(4))});  SNK_CHECK_GC(69);
     // L70: e(lambda n: seen.append(-n), 6)
     Any e_2 = dyn_callable_given::e;  SNK_KEEP(e_2);
@@ -429,22 +468,15 @@ void snk_h_top()
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
             SNK_KEEP(tmp_15); SNK_CHECK_GC(70);
     py::dyn::call(e_2, {tmp_15, py::box(Int(6))});  SNK_CHECK_GC(70);
-    py::print(py::box(dyn_callable_given::seen));  SNK_CHECK_GC(71);
+    py::print(dyn_callable_given::seen);  SNK_CHECK_GC(71);
     // L72: m = [maybe, 1][0]
     Any tmp_16 =
             py::dyn::module_function<py::dyn::FunctionTag<&dyn_callable_given::maybe>,
-            fn<Int(fn<Int(list<Int>)>)>>(dyn_callable_given::maybe,
+            fn<Any(Any)>>(dyn_callable_given::maybe,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"f", 0, false}};
             static constexpr py::dyn::FuncInfo info{"maybe", ps, 1}; return &info; }(),
-            [](const fn<Int(fn<Int(list<Int>)>)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = [](const Any& o) -> fn<Int(list<Int>)> { return o.is_none()
-            ? fn<Int(list<Int>)>(nullptr) : py::dyn::to_callable<Int, list<Int>>(o,
-            "Callable[[list[int]], int]", [](const Any& f,
-            list<Int> a0) -> Int { const Any r =
-            py::dyn::call(f, {py::dyn::box_list(a0, "list[int]")});
-            if (py::raised()) return py::unfilled<Int>(); return py::dyn::to_int(r); }); }(a[0]);
-            if (py::raised()) return Any(); return py::box(f(a0_)); });
+            [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
             SNK_KEEP(tmp_16); SNK_CHECK_GC(72);
     dyn_callable_given::m = py::stored_global<Any>(list<Any>{tmp_16, py::box(Int(1))}.unchecked(0));
             SNK_GC();
@@ -572,9 +604,8 @@ void lambda_closure_3::trace_fields(py::Tracer&) const {}
 static const py::dyn::Param snk_dyn_A_params0_[] = {{"n", 0, false}};
 static const py::dyn::Method snk_dyn_A_methods_[] = {
     {"m", snk_dyn_A_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<A*>(o)->m(a0_)); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<A*>(o)->m(a[0]);
+        }},
 };
 static const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, nullptr, 0, snk_dyn_A_methods_, 1,
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; }, nullptr, 0,
@@ -584,18 +615,15 @@ static const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, nullptr, 0, snk_dyn_
 static const bool snk_dyn_A_registered_ = py::dyn::register_class(&snk_dyn_A_);
 // the names of class Adder for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Adder_fields_[] = {
-    {"k", [](Object* o) -> Any { return py::box(static_cast<Adder*>(o)->k); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<Adder*>(o)->k = py::stored<Int>(o, x); }, true},
+    py::dyn::any_field("k", [](Object* o) -> Any* { return &static_cast<Adder*>(o)->k; }),
 };
 static const py::dyn::Param snk_dyn_Adder_params0_[] = {{"k", 0, false}};
 static const py::dyn::Param snk_dyn_Adder_params1_[] = {{"n", 0, false}};
 static const py::dyn::Param snk_dyn_Adder_params2_[] = {{"n", 0, false}, {"m", 0, true}};
 static const py::dyn::Method snk_dyn_Adder_methods_[] = {
     {"__init__", snk_dyn_Adder_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        static_cast<Adder*>(o)->init_(a0_); return Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Adder*>(o)->init_(a[0]);
+        return Any(); }},
     {"__call__", snk_dyn_Adder_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Adder*>(o)->snk_u_ZuZucall_Zu(a[0]); }},
@@ -608,9 +636,9 @@ static const py::dyn::Param snk_dyn_Adder_init_[] = {{"k", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Adder_{&Adder::descriptor, snk_dyn_Adder_fields_, 1,
         snk_dyn_Adder_methods_, 3, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Adder*>(o)->dyn_attrs_; }, snk_dyn_Adder_init_,
-        1, []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Adder>(), a0_))); },
+        1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Adder>(), a[0]))); },
         "Adder.__init__", 0, nullptr, 0, &py::dyn::clone_object<Adder>};
 static const bool snk_dyn_Adder_registered_ = py::dyn::register_class(&snk_dyn_Adder_);
 

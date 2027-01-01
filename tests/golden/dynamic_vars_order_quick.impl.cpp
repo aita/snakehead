@@ -18,12 +18,11 @@ module;
 module dynamic_vars_order_quick;
 
 import snakehead;
-import _dyn_vars;
 
 namespace snk::dynamic_vars_order_quick {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list, py::str;
+using py::Any, py::Int, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_vars_order_quick.py";
 
@@ -45,50 +44,35 @@ void Point::init_(Int y, Int tags)
 }
 
 // L17: def __init__(self, go: Any, x: Any) -> None:
-SNK_SMALL void Some::init_(Any go, Any x)
+SNK_SMALL void Some::init_(bool go, Int x)
 {
-    SNK_DEF("__init__", 17, void);  SNK_ROOTS(this, go, x, (Int) tmp_2);
+    SNK_DEF("__init__", 17, void);
 
-    py::stamp_field(this->s, this->fields_order_, 3) = py::stored<Any>(this, py::box(Int(1)));
-            SNK_GC();
-    // L19: if go:
-    //          super().__init__(x)
-    bool tmp_1 = py::dyn::truth(go);  SNK_DROP(go); SNK_CHECK(19);
-    if (tmp_1) {
-        // L20: super().__init__(x)
-        Int tmp_2 = py::dyn::to_int(x);  SNK_KEEP(tmp_2); SNK_CHECK(20);
-        Point::init_(tmp_2, dynamic_vars_order_quick::_snk_factory_Point_tags());  SNK_GC();
+    py::stamp_field(this->s, this->fields_order_, 3) = 1;
+    if (go) {
+        Point::init_(x, 5);
     }
-}
-
-// L10: ass Point:
-SNK_SMALL Int _snk_factory_Point_tags()
-{
-    return 5;
 }
 
 // L23: def names(p):
-list<Any> names(Some* p)
+list<str> names(Some* p)
 {
-    SNK_DEF("names", 23, list<Any>);
+    SNK_DEF("names", 23, list<str>);
 
-    static constinit const py::dyn::Site site_items_1{"items"};
-    list<Any> out_ = list<Any>::to_fill();
-    Any item25_8;
-            SNK_ROOTS(out_, item25_8, (Any) tmp_1, (py::dyn::Loop) loop_1,
-                    (py::shadow::ErasedWide) held);
+    list<str> out_ = list<str>::to_fill();
+            SNK_ROOTS(out_, (dict<str, Any>) tmp_1, (py::shadow::ErasedWide) held,
+                    (py::shadow::ErasedWide) held_2);
     // L25: for k, v in vars(p).items():
     //          out.append(k)
-    Any tmp_1 = py::box(p);  SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
-    Any object_dict_1 = ::snk::_dyn_vars::object_dict(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(25);
-    Any tmp_2 = py::dyn::callmethod(site_items_1, object_dict_1, {});  SNK_CHECK(25);
-    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK_GC(25);
-    while (loop_1.next(item25_8)) {  SNK_KEEP(item25_8); SNK_GC_POLL(25);
-        auto held = py::dyn::as_pair(py::dyn::unpacked(item25_8, 2));  SNK_KEEP(held);
-        auto& [k, v] = held;  SNK_CHECK(25);
-        out_.append(k);  SNK_CHECK(26);
+    dict<str, Any> tmp_1 = py::reflect::vars(p);  SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
+    {
+        auto&& held = tmp_1.items();  SNK_KEEP(held); SNK_GC();
+        for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
+            auto& [k, v] = held_2;  SNK_POLL(25);
+            out_.append(k);
+        }
     }
-            SNK_DROP(loop_1, item25_8); SNK_CHECK_GC(25);
+            SNK_CHECK(25);
     return out_;
 }
 
@@ -97,70 +81,22 @@ void main()
 {
     SNK_DEF("main", 30, void);
 
-    static constinit const py::dyn::Site site_y_1{"y"};
-            SNK_ROOTS((Some*) b, (Some*) e, (list<Any>) names_1, (Any) held33, (list<Any>) names_2,
-                    (Any) held33_2, (Any) tmp_1, (Any) held35, (Any) held35_2, (Int) held35_3,
-                    (Any) tmp_2, (Any) held35_4);
-    Some* b = py::init_rooted(py::make<Some>(), py::box(true), py::box(Int(3)));
-            SNK_KEEP(b); SNK_CHECK_GC(31);
-    Some* e = py::init_rooted(py::make<Some>(), py::box(false), py::box(Int(0)));
-            SNK_KEEP(e); SNK_CHECK_GC(32);
+    Some* b = py::init(py::make<Some>(), true, 3);  SNK_CHECK(31);
+    Some* e = py::init(py::make<Some>(), false, 0);  SNK_CHECK(32);
+            SNK_ROOTS(b, e, (list<str>) names_1, (list<str>) names_3, (list<str>) names_4);
     // L33: print(names(b), names(e))
-    list<Any> names_1 = dynamic_vars_order_quick::names(b);  SNK_KEEP(names_1); SNK_CHECK(33);
-    Any held33 = py::box(names_1);  SNK_KEEP(held33); SNK_GC();
-    list<Any> names_2 = dynamic_vars_order_quick::names(e);  SNK_KEEP(names_2); SNK_CHECK(33);
-    Any held33_2 = py::box(names_2);  SNK_KEEP(held33_2); SNK_GC();
-    py::print_in_turn(held33, held33_2);  SNK_CHECK_GC(33);
-    // L34: setattr(e, ['w'][0], 1)
-    Any tmp_1 = py::box(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
-    py::dyn::run(py::dyn::Op(49), "setattr",
-            {tmp_1, py::box(list<str>{"w"}.unchecked(0)), py::box(Int(1))});
-            SNK_DROP(names_1, names_2, held33, held33_2, tmp_1); SNK_CHECK_GC(34);
+    list<str> names_1 = dynamic_vars_order_quick::names(b);  SNK_KEEP(names_1); SNK_CHECK_GC(33);
+    list<str> names_2 = dynamic_vars_order_quick::names(e);  SNK_CHECK(33);
+    py::print(names_1, names_2);  SNK_DROP(names_1); SNK_CHECK_GC(33);
+    py::reflect::setattr(e, list<str>{"w"}.unchecked(0), py::box(Int(1)));  SNK_CHECK_GC(34);
     // L35: print(names(b), names(e), e.w, hasattr(e, 'y'))
-    list<Any> names_3 = dynamic_vars_order_quick::names(b);  SNK_DROP(b); SNK_CHECK(35);
-    Any held35 = py::box(names_3);  SNK_KEEP(held35); SNK_GC();
-    list<Any> names_4 = dynamic_vars_order_quick::names(e);  SNK_CHECK(35);
-    Any held35_2 = py::box(names_4);  SNK_KEEP(held35_2); SNK_GC();
+    list<str> names_3 = dynamic_vars_order_quick::names(b);
+            SNK_KEEP(names_3); SNK_DROP(b); SNK_CHECK(35);
+    list<str> names_4 = dynamic_vars_order_quick::names(e);  SNK_KEEP(names_4); SNK_CHECK(35);
     SNK_REQUIRE(py::field_readable_ok(e, &Point::fields_set_, 0, 1, "w"), 35);
-    Int held35_3 = py::get_field_d(e, &Point::w, &Point::fields_set_, 0, 1, "w");
-            SNK_KEEP(held35_3);
-    Any tmp_2 = py::box(e);  SNK_KEEP(tmp_2); SNK_DROP(e); SNK_CHECK_GC(35);
-    Any held35_4 = py::box(py::dyn::hasattr_of(site_y_1, tmp_2));
-            SNK_KEEP(held35_4); SNK_DROP(tmp_2); SNK_CHECK_GC(35);
-    py::print_in_turn(held35, held35_2, held35_3, held35_4);
-            SNK_DROP(held35, held35_2, held35_4); SNK_CHECK_GC(35);
-}
-
-// dynamic_vars_order_quick.py's top, which the initialisation runs.
-void snk_h_top()
-{
-    SNK_DEF("<module>", 1, void);
-
-    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK_GC(0);
-}
-
-// The module's initialisation (dynamic_vars_order_quick.py's top): it runs once, at the first
-//         import of the module (again after one that raised).
-void snk_h_init()
-{
-    static bool done = false;
-    if (done) {
-        return;
-    }
-    done = true;
-    snk_h_top();
-    if (py::raised()) {
-        done = false;
-    }
-}
-
-// L30: def main():
-void snk_h_start()
-{
-    SNK_LIB_FRAME(void);
-
-    dynamic_vars_order_quick::snk_h_init();  SNK_CHECK(30);
-    dynamic_vars_order_quick::main();  SNK_CHECK(39);
+    py::print(names_3, names_4, py::get_field_d(e, &Point::w, &Point::fields_set_, 0, 1, "w"),
+            py::field_is_readable(e, &Point::fields_set_, 1, 1));
+            SNK_DROP(e, names_3, names_4); SNK_CHECK_GC(35);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
@@ -170,7 +106,6 @@ void Point::trace_fields(py::Tracer& t) const
     py::trace(t, this->w);
     py::trace(t, this->y);
     py::trace(t, this->tags);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType Point::gc_type{sizeof(Point), &py::trace_object<Point>, nullptr, false, 0,
@@ -190,64 +125,5 @@ const py::GcType Some::gc_type{sizeof(Some), &py::trace_object<Some>, Point::gc_
 const py::Descriptor Some::descriptor{"Some", &Point::descriptor, &Some::gc_type, "__main__",
         py::type_id("__main__", "Some"), py::Kind::Class, py::DescFlags::closed,
         py::object_offset_of<Some>, 1, py::ancestors<Point>, &Some_table_};
-// the names of class Point for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::Field snk_dyn_Point_fields_[] = {
-    {"w", [](Object* o) -> Any { return py::box(static_cast<Point*>(o)->w); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        py::set_field(static_cast<Point*>(o), &Point::w, &Point::fields_set_, 0,
-        &Point::fields_order_, 0) = py::stored<Int>(o, x); }, true, nullptr,
-        [](Object* o) -> bool { return py::field_is_set(static_cast<Point*>(o), &Point::fields_set_,
-        0); }},
-    {"y", [](Object* o) -> Any { return py::box(static_cast<Point*>(o)->y); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        py::set_field(static_cast<Point*>(o), &Point::y, &Point::fields_set_, 1,
-        &Point::fields_order_, 1) = py::stored<Int>(o, x); }, true, nullptr,
-        [](Object* o) -> bool { return py::field_is_set(static_cast<Point*>(o), &Point::fields_set_,
-        1); }},
-    {"tags", [](Object* o) -> Any { return py::box(static_cast<Point*>(o)->tags); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        py::set_field(static_cast<Point*>(o), &Point::tags, &Point::fields_set_, 2,
-        &Point::fields_order_, 2) = py::stored<Int>(o, x); }, true, nullptr,
-        [](Object* o) -> bool { return py::field_is_set(static_cast<Point*>(o), &Point::fields_set_,
-        2); }},
-};
-static const py::dyn::Field snk_dyn_Point_attrs_[] = {
-    {"w", [](Object*) -> Any { return py::box(Int(0)); }, nullptr},
-    {"y", [](Object*) -> Any { return py::box(Int(2)); }, nullptr},
-};
-static const py::dyn::Param snk_dyn_Point_init_[] = {{"y", 0, true}, {"tags", 0, true}};
-static const py::dyn::DataField snk_dyn_Point_data_[] = {
-    {"w", 7},
-    {"y", 15},
-    {"tags", 15},
-};
-static const py::dyn::ClassTable snk_dyn_Point_{&Point::descriptor, snk_dyn_Point_fields_, 3,
-        nullptr, 0, snk_dyn_Point_attrs_, 2,
-        [](Object* o) -> Any* { return &static_cast<Point*>(o)->dyn_attrs_; }, snk_dyn_Point_init_,
-        2, []([[maybe_unused]] const Any* a) -> Any { const py::Unrooted unrooted_;
-        const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(2) : py::dyn::to_int(a[0]));
-        const auto a1_ = (py::dyn::missing(a[1])
-        ? static_cast<Int>(dynamic_vars_order_quick::_snk_factory_Point_tags())
-        : py::dyn::to_int(a[1])); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Point>(), a0_, a1_))); },
-        "Point.__init__", 131, snk_dyn_Point_data_, 3, &py::dyn::clone_object<Point>};
-static const bool snk_dyn_Point_registered_ = py::dyn::register_class(&snk_dyn_Point_);
-// the names of class Some for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::Field snk_dyn_Some_fields_[] = {
-    py::dyn::any_field("s", [](Object* o) -> Any* { return &static_cast<Some*>(o)->s; }),
-};
-static const py::dyn::Param snk_dyn_Some_params0_[] = {{"go", 0, false}, {"x", 0, false}};
-static const py::dyn::Method snk_dyn_Some_methods_[] = {
-    {"__init__", snk_dyn_Some_params0_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<Some*>(o)->init_(a[0], a[1]); return Any(); }},
-};
-static const py::dyn::Param snk_dyn_Some_init_[] = {{"go", 0, false}, {"x", 0, false}};
-static const py::dyn::ClassTable snk_dyn_Some_{&Some::descriptor, snk_dyn_Some_fields_, 1,
-        snk_dyn_Some_methods_, 1, nullptr, 0, nullptr, snk_dyn_Some_init_, 2,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Some>(), a[0], a[1])));
-        }, "Some.__init__", 0, nullptr, 0, &py::dyn::clone_object<Some>};
-static const bool snk_dyn_Some_registered_ = py::dyn::register_class(&snk_dyn_Some_);
 
 }  // namespace snk::dynamic_vars_order_quick

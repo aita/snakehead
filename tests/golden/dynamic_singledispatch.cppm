@@ -121,7 +121,7 @@ SNK_SMALL Any _decorated_show(Any x, Any sep = py::box(str(",")));
 SNK_SMALL Any snk_u_Zudecorated_Zu(Any x, Any sep = py::box(str(",")));
 
 // L11: @show.register def _(x: str, sep=","):
-SNK_SMALL Any snk_u_Zudecorated_ZuZd_2(str x, Any sep = py::box(str(",")));
+SNK_SMALL Any snk_u_Zudecorated_ZuZd_2(Any x, Any sep = py::box(str(",")));
 
 // L15: (show(i) for i in x) class A:
 struct _genexpr_15_50_closure_1 {
@@ -143,7 +143,7 @@ SNK_SMALL Any snk_u_Zudecorated_ZuZd_4(Any x, Any sep = py::box(str(",")));
 void _decorated_area(Any s);
 
 // L35: @area.register def _(s: Sq):
-SNK_SMALL Any snk_u_Zudecorated_ZuZd_5(Sq* s);
+SNK_SMALL Any snk_u_Zudecorated_ZuZd_5(Any s);
 
 }  // namespace snk::dynamic_singledispatch
 

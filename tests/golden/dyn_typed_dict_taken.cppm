@@ -23,8 +23,8 @@ import snakehead;
 namespace snk::dyn_typed_dict_taken {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::Optional, py::dict, py::frozenset, py::list, py::set,
-        py::str, py::tuple_of;
+using py::Any, py::Int, py::Object, py::Optional, py::dict, py::list, py::set, py::str,
+        py::tuple_of;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -75,7 +75,7 @@ struct Names : Object {
 };
 
 // L21: def total(d: dict[str, int]) -> int:
-Int total(dict<str, Int> d);
+Int total(Any d);
 
 // L28: def order(s: set[int]) -> str:
 SNK_SMALL str order(set<Int> s);
@@ -87,13 +87,13 @@ SNK_SMALL str order_strs(set<str> s);
 void fill(dict<str, Int> d, Int n);
 
 // L41: def drop(d: dict[str, int], k: str) -> None:
-SNK_SMALL void drop(dict<str, Int> d, str k);
+SNK_SMALL void drop(Any d, str k);
 
 // L45: def grow(s: set[int], n: int) -> None:
 void grow(set<Int> s, Int n);
 
 // L50: def mean(d: dict[str, float]) -> float:
-SNK_SMALL double mean(dict<str, double> d);
+SNK_SMALL double mean(Any d);
 
 // L54: def longest(d: dict[str, list[int]]) -> int:
 Int longest(dict<str, list<Int>> d);
@@ -108,13 +108,13 @@ Int depth(dict<str, dict<str, Int>> d);
 SNK_SMALL Int maybe(Optional<dict<str, Int>> d);
 
 // L70: def frozen(s: frozenset[int]) -> int:
-SNK_SMALL Int frozen(frozenset<Int> s);
+SNK_SMALL Int frozen(Any s);
 
 // L74: def given_back(d: dict[str, int]) -> dict[str, int]:
 SNK_SMALL dict<str, Int> given_back(dict<str, Int> d);
 
 // L78: def failed(f, *args):
-Optional<str> failed(Any f, tuple_of<Any> _dyn_args);
+Any failed(Any f, tuple_of<Any> _dyn_args);
 
 // L105: iter(e) first = next(steps) fill(e, 2) print(e, same is e, same, list(keys), len(e), "k1"
 //         in e, e["k0"], first) try:

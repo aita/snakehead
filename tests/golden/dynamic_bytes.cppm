@@ -130,19 +130,28 @@ SNK_SMALL Any dels(Any b);
 SNK_SMALL Any dels2(Any b);
 
 // L69: def join_typed(xs: list[bytes]) -> bytes:
-SNK_SMALL bytes join_typed(list<bytes> xs);
+SNK_SMALL bytes join_typed(list<Any> xs);
 
 // L73: def opt(x: bytes | None) -> str:
 SNK_SMALL str opt(Optional<bytes> x);
 
 // L77: def either(x: bytes | str | int) -> str:
-SNK_SMALL str either(std::variant<bytes, Int, str> x);
+Any either(Any x);
+
+// L77: def either(x: bytes | str | int) -> str:
+str snk_h_ov200_either(bytes x);
+
+// L77: def either(x: bytes | str | int) -> str:
+str snk_h_ov250_either(str x);
+
+// L77: def either(x: bytes | str | int) -> str:
+str snk_h_ov300_either(Int x);
 
 // L85: def pair(x: tuple[bytes, int]) -> str:
 SNK_SMALL str pair(std::pair<bytes, Int> x);
 
 // L89: def rest(*xs: bytes) -> int:
-Int rest(tuple_of<bytes> xs);
+Int rest(tuple_of<Any> xs);
 
 // L93: def make(k: int) -> bytes:
 SNK_SMALL bytes make(Int k);

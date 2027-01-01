@@ -1,7 +1,5 @@
-# error: 18:13: expected int, got str
 # SPDX-License-Identifier: MIT
 # snakehead: dynamic
-
 # (through a name without a hint, and in a try as well: a literal there is refused too)
 
 

@@ -102,7 +102,7 @@ struct Box : Object {
     SNK_SMALL Box* snk_h_ov250_put(Int x);
 
     // L157: def shown(x):
-    SNK_SMALL static Any shown(Any x);
+    static Any shown(Any x);
 
     // L157: def shown(x):
     SNK_SMALL static Int snk_h_ov200_shown(Int x);
@@ -345,7 +345,7 @@ str snk_h_ov200_assigns(std::variant<Int, str> x);
 str snk_h_ov250_assigns(str x);
 
 // L80: def named(x="none", sep="-"):
-SNK_SMALL Any named(Any x = py::box(str("none")), Any sep = py::box(str("-")));
+Any named(Any x = py::box(str("none")), Any sep = py::box(str("-")));
 
 // L80: def named(x="none", sep="-"):
 str snk_h_ov200_named(Int x = 0, str sep = "-");
@@ -398,7 +398,7 @@ str snk_h_ov250_pair(str a, Int b, Int last = 0);
 Any snk_h_ov300_pair(Int a, str b, Int last = 0);
 
 // L169: def fails(x):
-SNK_SMALL Any fails(Any x);
+Any fails(Any x);
 
 // L169: def fails(x):
 Int snk_h_ov200_fails(Int x);

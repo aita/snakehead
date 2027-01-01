@@ -11,6 +11,7 @@
 module;
 
 #include <cstdint>
+#include <utility>
 #include "snakehead/check.hpp"
 
 export module dynamic_dataclass_super_init;
@@ -101,23 +102,20 @@ struct Pair : Object {
     // (object.__str__: its __repr__)
     str str_();
 
-    // (the __eq__ @dataclass generates)
-    bool eq_(const Pair* snk_h_other) const;
-
-    // (the __lt__ @dataclass(order=True) generates)
-    bool lt_(const Pair* snk_h_other) const;
-
-    // (the __le__ @dataclass(order=True) generates)
-    bool le_(const Pair* snk_h_other) const;
-
-    // (the __gt__ @dataclass(order=True) generates)
-    bool gt_(const Pair* snk_h_other) const;
-
-    // (the __ge__ @dataclass(order=True) generates)
-    bool ge_(const Pair* snk_h_other) const;
-
     // L43: def first(self, other):
     SNK_SMALL Pair* first(Pair* other);
+
+    // L39: class Pair:
+    bool snk_u_ZuZult_Zu(Any other);
+
+    // L39: class Pair:
+    bool snk_u_ZuZule_Zu(Any other);
+
+    // L39: class Pair:
+    bool snk_u_ZuZugt_Zu(Any other);
+
+    // L39: class Pair:
+    bool snk_u_ZuZuge_Zu(Any other);
 
     void trace_fields(py::Tracer& t) const;
 };

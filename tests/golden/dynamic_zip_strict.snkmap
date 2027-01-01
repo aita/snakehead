@@ -56,12 +56,12 @@ g 351
 404 48 print(walk(zip([1], [2], strict=Yes())), walk(zip([1], [2, 3], strict=0)), dict(zip("ab", (1, 2), strict=True)))
 420 49 z = zip([1, 2], [3], strict=True)
 426 50 print(next(z), attempt(lambda: next(z)), attempt(lambda: next(z, "over")))
-433 51 first = iter([1, 2, 3, 4])
-436 52 z = zip(first, [10])
-440 53 print(list(z), list(z), list(first))
-456 54 for a, b in zip([1, 2], "xy", strict=True):
-469 55 print(a, b)
-476 56 print([a + b for a, b in zip([1, 2], [3, 4], strict=True)], attempt(lambda: [a for a, b in zip([1, 2], [3], strict=True)]))
-f 221 499 1 <module>
-503 0 
-g 560
+434 51 first = iter([1, 2, 3, 4])
+439 52 z = zip(first, [10])
+443 53 print(list(z), list(z), list(first))
+453 54 for a, b in zip([1, 2], "xy", strict=True):
+466 55 print(a, b)
+473 56 print([a + b for a, b in zip([1, 2], [3, 4], strict=True)], attempt(lambda: [a for a, b in zip([1, 2], [3], strict=True)]))
+f 221 496 1 <module>
+500 0 
+g 557

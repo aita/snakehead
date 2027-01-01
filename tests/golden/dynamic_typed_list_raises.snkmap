@@ -5,28 +5,28 @@ file dynamic_typed_list_raises.cppm dynamic_typed_list_raises.py
 file dynamic_typed_list_raises.impl.cpp dynamic_typed_list_raises.py
 25 12 def __init__(self):
 29 13 self.xs: list[int] = [1, 2, 3, 4]
-f 26 30 12 __init__
-46 7 yield 9
-56 8 raise ValueError("mid")
-c 36 63 6 g
-90 16 def go(a, k):
-96 17 try:
-97 18 if k == 0:
-99 19 a[1:3] = g()
-103 20 elif k == 1:
-105 21 a[::2] = g()
-109 22 elif k == 5:
-110 23 a.insert(0, 1)
-114 25 a += g()
-l 97 120
-122 27 print(type(e).__name__, e)
-l 121 124
-f 91 125 16 go
-128 30 t = T()
-137 31 for k in (0, 1, 3):
-143 32 go(t.xs, k)
-147 33 print(t.xs)
-f 129 150 1 <module>
-154 30 t = T()
-g 208
-209 30 t = T()
+f 26 32 12 __init__
+48 7 yield 9
+58 8 raise ValueError("mid")
+c 38 65 6 g
+92 16 def go(a, k):
+98 17 try:
+99 18 if k == 0:
+101 19 a[1:3] = g()
+105 20 elif k == 1:
+107 21 a[::2] = g()
+111 22 elif k == 5:
+112 23 a.insert(0, 1)
+116 25 a += g()
+l 99 122
+124 27 print(type(e).__name__, e)
+l 123 126
+f 93 127 16 go
+130 30 t = T()
+139 31 for k in (0, 1, 3):
+145 32 go(t.xs, k)
+148 33 print(t.xs)
+f 131 151 1 <module>
+155 30 t = T()
+g 203
+204 30 t = T()

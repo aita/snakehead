@@ -516,18 +516,17 @@ void chains()
     static constinit const py::dyn::Site site_from_iterable_2{"from_iterable"};
     static constinit const py::dyn::Site site_from_iterable_3{"from_iterable"};
     Any chain = py::dyn::unbound();
-    Any c = py::dyn::unbound();
     Any one = py::dyn::unbound();
-            SNK_ROOTS(chain, c, one, (Any) snk_u, (Any) snk_u_1, (Any) snk_u_2, (Any) tmp_1,
+            SNK_ROOTS(chain, one, (Any) snk_u, (Any) snk_u_1, (Any) snk_u_2, (Any) tmp_1,
                     (Any) tmp_2, (Any) snk_u_3, (Any) snk_u_4, (Any) tmp_3, (Any) tmp_4,
                     (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) snk_u_5, (Any) tmp_9,
-                    (Any) tmp_10, (Any) shown_1, (Any) tmp_11, (Any) snk_u_6, (Any) tmp_12,
-                    (Any) held31, (Any) tmp_13, (Any) held31_2, (Any) tmp_14, (Any) tmp_15,
+                    (Any) tmp_10, (Any) shown_1, (Any) snk_u_6, (Any) snk_u_7, (Any) c,
+                    (Any) held31, (Any) tmp_11, (Any) held31_2, (Any) tmp_12, (Any) tmp_13,
                     (Any) held33, (Any) held33_2, (Any) held33_3, (Any) held33_4, (Any) held38,
-                    (Any) tmp_16, (Any) held38_2, (Any) tmp_17, (Any) tmp_18, (Any) held38_3,
-                    (Any) tmp_19, (Any) tmp_20, (Any) tmp_21, (Any) held38_4,
-                    (fn<Iterator<list<Any>>*(list<Any>)>) growing, (Any) tmp_22,
-                    (Iterator<list<Any>>*) result_1, (Any) tmp_23, (Any) tmp_24);
+                    (Any) tmp_14, (Any) held38_2, (Any) tmp_15, (Any) tmp_16, (Any) held38_3,
+                    (Any) tmp_17, (Any) tmp_18, (Any) tmp_19, (Any) held38_4,
+                    (fn<Iterator<list<Any>>*(list<Any>)>) growing, (Any) tmp_20,
+                    (Iterator<list<Any>>*) result_1, (Any) tmp_21, (Any) tmp_22);
     chain = py::box(&::snk::_dyn_itertools::snk_h_type_chain::descriptor);
             SNK_KEEP(chain); SNK_GC();
     // L27: print(list(chain([1, 2], (3,), "ab", {4: 5}, range(2), [], numbers(2))))
@@ -564,21 +563,22 @@ void chains()
             SNK_KEEP(shown_1); SNK_CHECK(29);
     py::print(shown_1);  SNK_CHECK_GC(29);
     // L30: c = chain([1, 2], numbers(9), [7])
-    Any tmp_11 = py::dyn::box_copy(list<Int>{1, 2});  SNK_KEEP(tmp_11); SNK_CHECK_GC(30);
-    Any snk_u_6 = py::dyn::from_iterator(py::make<dynamic_common_paths::numbers>(9));
+    Any snk_u_6 = py::box(list<Any>{py::box(Int(1)), py::box(Int(2))});
             SNK_KEEP(snk_u_6); SNK_GC();
-    Any tmp_12 = py::dyn::box_copy(list<Int>{7});  SNK_KEEP(tmp_12); SNK_CHECK_GC(30);
-    c = py::dyn::call(chain, {tmp_11, snk_u_6, tmp_12});  SNK_KEEP(c); SNK_CHECK(30);
+    Any snk_u_7 = py::dyn::from_iterator(py::make<dynamic_common_paths::numbers>(9));
+            SNK_KEEP(snk_u_7); SNK_GC();
+    Any c = py::dyn::call(chain, {snk_u_6, snk_u_7, py::box(list<Any>{py::box(Int(7))})});
+            SNK_KEEP(c); SNK_CHECK_GC(30);
     // L31: print(next(c), shown(list, c))
     Any held31 = py::dyn::run(py::dyn::Op(42), "", {c});  SNK_KEEP(held31); SNK_CHECK_GC(31);
-    Any tmp_13 = py::box(&py::list_type);  SNK_KEEP(tmp_13); SNK_CHECK_GC(31);
-    Any held31_2 = dynamic_common_paths::shown(tmp_13, tuple_of<Any>{c});
+    Any tmp_11 = py::box(&py::list_type);  SNK_KEEP(tmp_11); SNK_CHECK_GC(31);
+    Any held31_2 = dynamic_common_paths::shown(tmp_11, tuple_of<Any>{c});
             SNK_KEEP(held31_2); SNK_CHECK(31);
     py::print_in_turn(held31, held31_2);  SNK_CHECK_GC(31);
     // L32: c = chain([1, 2, 3], [4])
-    Any tmp_14 = py::dyn::box_copy(list<Int>{1, 2, 3});  SNK_KEEP(tmp_14); SNK_CHECK_GC(32);
-    Any tmp_15 = py::dyn::box_copy(list<Int>{4});  SNK_KEEP(tmp_15); SNK_CHECK_GC(32);
-    c = py::dyn::call(chain, {tmp_14, tmp_15});  SNK_KEEP(c); SNK_CHECK(32);
+    Any tmp_12 = py::dyn::box_copy(list<Int>{1, 2, 3});  SNK_KEEP(tmp_12); SNK_CHECK_GC(32);
+    Any tmp_13 = py::dyn::box_copy(list<Int>{4});  SNK_KEEP(tmp_13); SNK_CHECK_GC(32);
+    c = py::dyn::call(chain, {tmp_12, tmp_13});  SNK_KEEP(c); SNK_CHECK(32);
     // L33: print(next(c), next(c), list(c), list(c))
     Any held33 = py::dyn::run(py::dyn::Op(42), "", {c});  SNK_KEEP(held33); SNK_CHECK_GC(33);
     Any held33_2 = py::dyn::run(py::dyn::Op(42), "", {c});  SNK_KEEP(held33_2); SNK_CHECK_GC(33);
@@ -596,37 +596,37 @@ void chains()
     // L38: print(list(c), sum(chain(one, one)), sorted(chain([3, 1], (2,))), tuple(chain([1],
     //         [2])))
     Any held38 = py::dyn::run(py::dyn::Op(49), "list", {c});  SNK_KEEP(held38); SNK_CHECK_GC(38);
-    Any tmp_16 = py::dyn::call(chain, {one, one});  SNK_KEEP(tmp_16); SNK_CHECK(38);
-    Any held38_2 = py::dyn::run(py::dyn::Op(49), "sum", {tmp_16});
+    Any tmp_14 = py::dyn::call(chain, {one, one});  SNK_KEEP(tmp_14); SNK_CHECK(38);
+    Any held38_2 = py::dyn::run(py::dyn::Op(49), "sum", {tmp_14});
             SNK_KEEP(held38_2); SNK_CHECK_GC(38);
-    Any tmp_17 = py::dyn::box_copy(list<Int>{3, 1});  SNK_KEEP(tmp_17); SNK_CHECK_GC(38);
-    Any tmp_18 = py::dyn::call(chain, {tmp_17, py::box(std::tuple<Int>{2})});
-            SNK_KEEP(tmp_18); SNK_CHECK_GC(38);
-    Any held38_3 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_18});
+    Any tmp_15 = py::dyn::box_copy(list<Int>{3, 1});  SNK_KEEP(tmp_15); SNK_CHECK_GC(38);
+    Any tmp_16 = py::dyn::call(chain, {tmp_15, py::box(std::tuple<Int>{2})});
+            SNK_KEEP(tmp_16); SNK_CHECK_GC(38);
+    Any held38_3 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_16});
             SNK_KEEP(held38_3); SNK_CHECK_GC(38);
-    Any tmp_19 = py::dyn::box_copy(list<Int>{1});  SNK_KEEP(tmp_19); SNK_CHECK_GC(38);
-    Any tmp_20 = py::dyn::box_copy(list<Int>{2});  SNK_KEEP(tmp_20); SNK_CHECK_GC(38);
-    Any tmp_21 = py::dyn::call(chain, {tmp_19, tmp_20});  SNK_KEEP(tmp_21); SNK_CHECK(38);
-    Any held38_4 = py::dyn::run(py::dyn::Op(49), "tuple", {tmp_21});
+    Any tmp_17 = py::dyn::box_copy(list<Int>{1});  SNK_KEEP(tmp_17); SNK_CHECK_GC(38);
+    Any tmp_18 = py::dyn::box_copy(list<Int>{2});  SNK_KEEP(tmp_18); SNK_CHECK_GC(38);
+    Any tmp_19 = py::dyn::call(chain, {tmp_17, tmp_18});  SNK_KEEP(tmp_19); SNK_CHECK(38);
+    Any held38_4 = py::dyn::run(py::dyn::Op(49), "tuple", {tmp_19});
             SNK_KEEP(held38_4); SNK_CHECK_GC(38);
     py::print_in_turn(held38, held38_2, held38_3, held38_4);  SNK_CHECK_GC(38);
 
     fn<Iterator<list<Any>>*(list<Any>)> growing = growing_closure_0{};  SNK_KEEP(growing);
     // L44: print(list(chain.from_iterable(growing([1, 2]))))
-    Any tmp_22 = py::dyn::method_there(site_from_iterable_2, chain);
-            SNK_KEEP(tmp_22); SNK_CHECK(44);
+    Any tmp_20 = py::dyn::method_there(site_from_iterable_2, chain);
+            SNK_KEEP(tmp_20); SNK_CHECK(44);
     Iterator<list<Any>>* result_1 = growing(list<Any>{py::box(Int(1)), py::box(Int(2))});
             SNK_KEEP(result_1); SNK_CHECK_GC(44);
-    Any tmp_23 = py::dyn::callmethod(site_from_iterable_3, tmp_22,
-            {py::dyn::from_iterator(result_1)});  SNK_KEEP(tmp_23); SNK_CHECK_GC(44);
-    Any tmp_24 = py::dyn::run(py::dyn::Op(49), "list", {tmp_23});
-            SNK_KEEP(tmp_24); SNK_DROP(c, chain, growing, one, result_1, shown_1, held31, held31_2);
+    Any tmp_21 = py::dyn::callmethod(site_from_iterable_3, tmp_20,
+            {py::dyn::from_iterator(result_1)});  SNK_KEEP(tmp_21); SNK_CHECK_GC(44);
+    Any tmp_22 = py::dyn::run(py::dyn::Op(49), "list", {tmp_21});
+            SNK_KEEP(tmp_22); SNK_DROP(c, chain, growing, one, result_1, shown_1, held31, held31_2);
             SNK_DROP(held33, held33_2, held33_3, held33_4, held38, held38_2, held38_3, held38_4);
-            SNK_DROP(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, snk_u_6, tmp_1);
-            SNK_DROP(tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16, tmp_17);
-            SNK_DROP(tmp_18, tmp_19, tmp_2, tmp_20, tmp_21, tmp_22, tmp_23, tmp_3);
-            SNK_DROP(tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(44);
-    py::print(tmp_24);  SNK_DROP(tmp_24); SNK_CHECK_GC(44);
+            SNK_DROP(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, snk_u_6, snk_u_7);
+            SNK_DROP(tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16);
+            SNK_DROP(tmp_17, tmp_18, tmp_19, tmp_2, tmp_20, tmp_21, tmp_3, tmp_4);
+            SNK_DROP(tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(44);
+    py::print(tmp_22);  SNK_DROP(tmp_22); SNK_CHECK_GC(44);
 }
 
 // L47: def pops():

@@ -58,7 +58,7 @@ f 36 59 9 __exit__
 62 15 def __enter__(self):
 64 16 return self
 68 18 def __exit__(self, t, v: BaseException | None, tb):
-75 19 print(t, repr(v))
+74 19 print(t, repr(v))
 77 20 return "yes"
 f 69 78 18 __exit__
 81 24 def __enter__(self):
@@ -98,7 +98,7 @@ g 262
 263 42 go(V())
 g 265
 266 42 go(V())
-g 280
-281 42 go(V())
-g 283
-284 42 go(V())
+g 279
+280 42 go(V())
+g 282
+283 42 go(V())

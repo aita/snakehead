@@ -1,4 +1,3 @@
-# error: 15:18: expected int, got str
 # SPDX-License-Identifier: MIT
 # snakehead: dynamic
 # (a test that says nothing of the value, and one that the flow reads)

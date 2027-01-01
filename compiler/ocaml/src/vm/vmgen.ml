@@ -4896,7 +4896,7 @@ let rec tag_value b loc (v : tagv) =
    None) and its type; None where it is no constant *)
 let rec member_const (x : expr) =
   match x.e, base_ty x.ty with
-  | (ToUnion (_, a) | Widen a), _ -> member_const a
+  | (ToUnion (_, a) | Widen a | Call (Builtin { bk = AnyBox; _ }, [ a ], _)), _ -> member_const a
   | Int i, TFloat -> Some (1 + const_index (KFloat (Int64.to_float i)), TFloat)
   | ToFloat { e = Int i; _ }, _ -> Some (1 + const_index (KFloat (Int64.to_float i)), TFloat)
   | Int i, _ -> Some (1 + const_index (KInt i), TInt)
@@ -5104,7 +5104,11 @@ let emit_class (c : cls) =
         else match Hir.class_default_of c n with
           | None -> None
           | Some f ->
-            let k = match f.fdefault, base_ty f.fty with
+            (* (the constant that an Any field's box is made of has its type beside it) *)
+            let boxed = match f.fdefault, base_ty f.fty with
+              | Some { e = Call (Builtin { bk = AnyBox; _ }, [ { e = (Int _ | Float _ | Bool _ | Str _); _ } as x ], _); _ }, TAny -> Some x
+              | _ -> None in
+            let k = match (match boxed with Some _ -> boxed | None -> f.fdefault), (match boxed with Some x -> x.ty | None -> base_ty f.fty) with
               | Some { e = (Int x | ToFloat { e = Int x; _ }); _ }, TFloat -> 1 + const_index (KFloat (Int64.to_float x))
               | Some { e = Int x; _ }, _ -> 1 + const_index (KInt x)
               | Some { e = Float (x, _); _ }, _ -> 1 + const_index (KFloat x)
@@ -5112,9 +5116,9 @@ let emit_class (c : cls) =
               | Some { e = Str x; _ }, _ -> 1 + const_index (KStr x)
               | Some { e = None_; _ }, _ -> 0
               | _ -> unsupported c.cloc "the class default of %s.%s (not a constant) in the VM" c.cname n in
-            Some (index_of n, k)) fields in
+            Some (index_of n, k, match boxed with Some x -> type_index c.cloc x.ty | None -> 0xffffffff)) fields in
   u32 b (List.length defaults);
-  List.iter (fun (i, k) -> u32 b i; u32 b k) defaults;
+  List.iter (fun (i, k, t) -> u32 b i; u32 b k; u32 b t) defaults;
   let names = vtable_names c in
   u32 b (List.length names);
   List.iter (fun n -> match plain_method c n with Some m -> str b (!private_link (mlink c m)) | None -> str b "") names;
@@ -5256,7 +5260,7 @@ let write_image ?exports ~entry () =
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
-  u16 b 36;
+  u16 b 37;
   u16 b (match exports with None -> 0 | Some _ -> if !verified then 1 else 2);   (* (1 a module's, 2 a program's with its table of modules) *)
   let consts = items im.consts in
   u32 b (List.length consts);

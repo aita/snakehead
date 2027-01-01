@@ -18,8 +18,12 @@ from _dyn_docs import doc_of as _doc_of
 _missing = object()
 
 
-def reduce(function, iterable, initial=_missing, /):
+def reduce(function, iterable, /, *more, initial=_missing):
     """Apply a function of two arguments cumulatively to the items of an iterable, from left to right."""
+    if more:
+        if len(more) > 1:
+            raise TypeError(f"reduce() takes at most 3 arguments ({len(more) + 2} given)")
+        initial = more[0]
     try:
         it = iter(iterable)
     except TypeError:

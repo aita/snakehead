@@ -6,6 +6,9 @@
 // does not read like the Python.
 module;
 
+#include <string>
+#include <type_traits>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_generic_class;
@@ -15,18 +18,30 @@ import snakehead;
 namespace snk::dynamic_generic_class {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::str;
+using py::Any, py::Int, py::Object, py::str;
 
 constexpr const char* snk_file_ = "dynamic_generic_class.py";
 
+// L8: def __init__(self, v: T) -> None:
+SNK_SMALL void Box::init_(std::variant<Int, str> v)
+{
+    this->v = py::stored<std::variant<Int, str>>(this, v);
+}
+
+// L11: def get(self) -> T:
+SNK_SMALL std::variant<Int, str> Box::get()
+{
+    return this->v;
+}
+
 // L15: def second(box: Box[Any], y: Any) -> Any:
-SNK_SMALL Int second(Box<Any>* box, Int y)
+SNK_SMALL Int second(Box* box, Int y)
 {
     return y;
 }
 
 // L19: def inside(box: Box[Any]) -> Any:
-SNK_SMALL Any inside(Box<Any>* box)
+SNK_SMALL std::variant<Int, str> inside(Box* box)
 {
     return box->get();
 }
@@ -35,16 +50,25 @@ SNK_SMALL Any inside(Box<Any>* box)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Box<Any>>) box_obj, (py::stack<Box<Any>>) box_obj_1,
-            (py::stack<Box<Int>>) box_obj_2);
 
-    py::stack<Box<Any>> box_obj;  SNK_KEEP(box_obj);
-    py::stack<Box<Any>> box_obj_1;  SNK_KEEP(box_obj_1);
-    py::stack<Box<Int>> box_obj_2;  SNK_KEEP(box_obj_2);
+    // L23: print(second(Box(1), 2), inside(Box("text")), Box(3).get() + 1)
+    Int held23 = dynamic_generic_class::second(
+            py::init(py::make<Box>(), std::variant<Int, str>{std::in_place_index<0>, 1}), 2);
 
-    py::print(dynamic_generic_class::second(py::init(box_obj.make(), py::box(Int(1))), 2),
-            dynamic_generic_class::inside(py::init(box_obj_1.make(), py::box(str("text")))),
-            py::init(box_obj_2.make(), 3)->get() + 1);  SNK_CHECK_GC(23);
+    std::variant<Int, str> held23_2 =
+            dynamic_generic_class::inside(
+            py::init(py::make<Box>(), std::variant<Int, str>{std::in_place_index<1>, "text"}));
+            SNK_ROOTS(held23, held23_2, (Any) held23_3);
+
+    Any held23_3 =
+            py::dyn::add(std::visit([](const auto& v) { return py::box(v); },
+            py::init(py::make<Box>(), std::variant<Int, str>{std::in_place_index<0>, 3})->get()),
+            py::box(Int(1)));  SNK_KEEP(held23_3); SNK_CHECK_GC(23);
+
+    py::print_with(" ", " ", held23, dynamic_generic_class::union_text_(held23_2));
+            SNK_DROP(held23_2); SNK_CHECK_GC(23);
+
+    py::print(held23_3);  SNK_DROP(held23_3); SNK_CHECK_GC(23);
 }
 
 // The module's initialisation (dynamic_generic_class.py's top): it runs once, at the first import
@@ -69,5 +93,42 @@ void snk_h_start()
 
     dynamic_generic_class::snk_h_init();  SNK_CHECK(23);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Box::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->v);
+    py::trace(t, this->dyn_attrs_);
+}
+
+SNK_CLASS_TABLES(Box, "Box", "__main__");
+// the names of class Box for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Box_fields_[] = {
+    {"v", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Box*>(o)->v); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<std::variant<Int, str>>(v, "int | str"); if (py::raised()) return;
+        static_cast<Box*>(o)->v = py::stored<std::variant<Int, str>>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_Box_params0_[] = {{"v", 0, false}};
+static const py::dyn::Method snk_dyn_Box_methods_[] = {
+    {"__init__", snk_dyn_Box_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_union<std::variant<Int, str>>(a[0], "int | str");
+        if (py::raised()) return Any(); static_cast<Box*>(o)->init_(a0_); return Any(); }},
+    {"get", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::boxed(static_cast<Box*>(o)->get()); }},
+};
+static const py::dyn::Param snk_dyn_Box_init_[] = {{"v", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 1,
+        snk_dyn_Box_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; }, snk_dyn_Box_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_union<std::variant<Int, str>>(a[0], "int | str");
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Box>(), a0_))); },
+        "Box.__init__", 0, nullptr, 0, &py::dyn::clone_object<Box>};
+static const bool snk_dyn_Box_registered_ = py::dyn::register_class(&snk_dyn_Box_);
 
 }  // namespace snk::dynamic_generic_class

@@ -11,6 +11,7 @@
 module;
 
 #include <cstdint>
+#include <utility>
 #include "snakehead/check.hpp"
 
 module dynamic_dataclass_super_init;
@@ -73,78 +74,199 @@ str Pair::str_()
     return repr_();
 }
 
-// (the __eq__ @dataclass generates)
-bool Pair::eq_(const Pair* other) const
-{
-    return this == other || a == other->a && b == other->b;
-}
-
-// (the __lt__ @dataclass(order=True) generates)
-bool Pair::lt_(const Pair* other) const
-{
-    if (this == other) {
-        return false;
-    }
-    if (a != other->a) {
-        return a < other->a;
-    }
-    if (b != other->b) {
-        return b < other->b;
-    }
-    return false;
-}
-
-// (the __le__ @dataclass(order=True) generates)
-bool Pair::le_(const Pair* other) const
-{
-    if (this == other) {
-        return true;
-    }
-    if (a != other->a) {
-        return a <= other->a;
-    }
-    if (b != other->b) {
-        return b <= other->b;
-    }
-    return true;
-}
-
-// (the __gt__ @dataclass(order=True) generates)
-bool Pair::gt_(const Pair* other) const
-{
-    if (this == other) {
-        return false;
-    }
-    if (a != other->a) {
-        return a > other->a;
-    }
-    if (b != other->b) {
-        return b > other->b;
-    }
-    return false;
-}
-
-// (the __ge__ @dataclass(order=True) generates)
-bool Pair::ge_(const Pair* other) const
-{
-    if (this == other) {
-        return true;
-    }
-    if (a != other->a) {
-        return a >= other->a;
-    }
-    if (b != other->b) {
-        return b >= other->b;
-    }
-    return true;
-}
-
 // L43: def first(self, other):
 SNK_SMALL Pair* Pair::first(Pair* other)
 {
-    SNK_DEF("first", 43, Pair*);
+    SNK_DEF("first", 43, Pair*);  SNK_ROOTS(this, other);
 
-    return this->lt_(other) ? this : other;
+    // L44: return self if self < other else other
+    bool tmp_1 = py::dyn::lt(py::box(this), py::box(other));  SNK_CHECK_GC(44);
+    return tmp_1 ? this : other;
+}
+
+// L39: class Pair:
+bool Pair::snk_u_ZuZult_Zu(Any other)
+{
+    SNK_DEF("__lt__", 39, bool);
+
+    py::Unrooted unrooted_;
+    static constinit const py::dyn::Site site_a_1{"a"};
+    static constinit const py::dyn::Site site_b_1{"b"};
+            SNK_ROOTS(this, other, (Any) tmp_1, (Any) snk_u, (Any) tmp_3, (Any) tmp_4,
+                    (Any) snk_u_1);
+    // L39: class Pair:
+    //          a: int
+    //          b: str = "b"
+    //
+    //          def first(self, other):
+    //              return self if self < other else other
+    Any tmp_1 = py::dyn::type_of(other);  SNK_KEEP(tmp_1); SNK_CHECK_GC(39);
+    bool tmp_2 = py::dyn::is_same(tmp_1, py::box(py::type_of(this)));  SNK_CHECK_GC(39);
+    if (tmp_2) {
+        // L39: class Pair:
+        //          a: int
+        //          b: str = "b"
+        //
+        //          def first(self, other):
+        //              return self if self < other else other
+        Any snk_u = py::box(std::pair<Any, Any>{py::box(this->a), py::box(this->b)});
+                SNK_KEEP(snk_u); SNK_GC();
+        Any tmp_3 = py::dyn::is_exactly<Pair>(other) ? py::box(py::dyn::as_a<Pair>(other)->a)
+                : py::dyn::getattr(site_a_1, other);  SNK_KEEP(tmp_3); SNK_CHECK_GC(39);
+        Any tmp_4 = py::dyn::is_exactly<Pair>(other) ? py::box(py::dyn::as_a<Pair>(other)->b)
+                : py::dyn::getattr(site_b_1, other);  SNK_KEEP(tmp_4); SNK_CHECK_GC(39);
+        Any snk_u_1 = py::box(std::pair<Any, Any>{tmp_3, tmp_4});
+                SNK_KEEP(snk_u_1); SNK_DROP(tmp_3, tmp_4); SNK_GC();
+        bool tmp_5 = py::dyn::lt(snk_u, snk_u_1);  SNK_DROP(snk_u, snk_u_1); SNK_CHECK(39);
+        return tmp_5;
+    }
+    // L39: class Pair:
+    //          a: int
+    //          b: str = "b"
+    //
+    //          def first(self, other):
+    //              return self if self < other else other
+    bool tmp_6 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
+            SNK_DROP(other, tmp_1); SNK_CHECK_GC(39);
+    return tmp_6;
+}
+
+// L39: class Pair:
+bool Pair::snk_u_ZuZule_Zu(Any other)
+{
+    SNK_DEF("__le__", 39, bool);
+
+    static constinit const py::dyn::Site site_a_1{"a"};
+    static constinit const py::dyn::Site site_b_1{"b"};
+            SNK_ROOTS(this, other, (Any) tmp_1, (Any) snk_u, (Any) tmp_3, (Any) tmp_4,
+                    (Any) snk_u_1);
+    // L39: class Pair:
+    //          a: int
+    //          b: str = "b"
+    //
+    //          def first(self, other):
+    //              return self if self < other else other
+    Any tmp_1 = py::dyn::type_of(other);  SNK_KEEP(tmp_1); SNK_CHECK_GC(39);
+    bool tmp_2 = py::dyn::is_same(tmp_1, py::box(py::type_of(this)));  SNK_CHECK_GC(39);
+    if (tmp_2) {
+        // L39: class Pair:
+        //          a: int
+        //          b: str = "b"
+        //
+        //          def first(self, other):
+        //              return self if self < other else other
+        Any snk_u = py::box(std::pair<Any, Any>{py::box(this->a), py::box(this->b)});
+                SNK_KEEP(snk_u); SNK_GC();
+        Any tmp_3 = py::dyn::is_exactly<Pair>(other) ? py::box(py::dyn::as_a<Pair>(other)->a)
+                : py::dyn::getattr(site_a_1, other);  SNK_KEEP(tmp_3); SNK_CHECK_GC(39);
+        Any tmp_4 = py::dyn::is_exactly<Pair>(other) ? py::box(py::dyn::as_a<Pair>(other)->b)
+                : py::dyn::getattr(site_b_1, other);  SNK_KEEP(tmp_4); SNK_CHECK_GC(39);
+        Any snk_u_1 = py::box(std::pair<Any, Any>{tmp_3, tmp_4});
+                SNK_KEEP(snk_u_1); SNK_DROP(tmp_3, tmp_4); SNK_GC();
+        bool tmp_5 = py::dyn::le(snk_u, snk_u_1);  SNK_DROP(snk_u, snk_u_1); SNK_CHECK(39);
+        return tmp_5;
+    }
+    // L39: class Pair:
+    //          a: int
+    //          b: str = "b"
+    //
+    //          def first(self, other):
+    //              return self if self < other else other
+    bool tmp_6 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
+            SNK_DROP(other, tmp_1); SNK_CHECK_GC(39);
+    return tmp_6;
+}
+
+// L39: class Pair:
+bool Pair::snk_u_ZuZugt_Zu(Any other)
+{
+    SNK_DEF("__gt__", 39, bool);
+
+    static constinit const py::dyn::Site site_a_1{"a"};
+    static constinit const py::dyn::Site site_b_1{"b"};
+            SNK_ROOTS(this, other, (Any) tmp_1, (Any) snk_u, (Any) tmp_3, (Any) tmp_4,
+                    (Any) snk_u_1);
+    // L39: class Pair:
+    //          a: int
+    //          b: str = "b"
+    //
+    //          def first(self, other):
+    //              return self if self < other else other
+    Any tmp_1 = py::dyn::type_of(other);  SNK_KEEP(tmp_1); SNK_CHECK_GC(39);
+    bool tmp_2 = py::dyn::is_same(tmp_1, py::box(py::type_of(this)));  SNK_CHECK_GC(39);
+    if (tmp_2) {
+        // L39: class Pair:
+        //          a: int
+        //          b: str = "b"
+        //
+        //          def first(self, other):
+        //              return self if self < other else other
+        Any snk_u = py::box(std::pair<Any, Any>{py::box(this->a), py::box(this->b)});
+                SNK_KEEP(snk_u); SNK_GC();
+        Any tmp_3 = py::dyn::is_exactly<Pair>(other) ? py::box(py::dyn::as_a<Pair>(other)->a)
+                : py::dyn::getattr(site_a_1, other);  SNK_KEEP(tmp_3); SNK_CHECK_GC(39);
+        Any tmp_4 = py::dyn::is_exactly<Pair>(other) ? py::box(py::dyn::as_a<Pair>(other)->b)
+                : py::dyn::getattr(site_b_1, other);  SNK_KEEP(tmp_4); SNK_CHECK_GC(39);
+        Any snk_u_1 = py::box(std::pair<Any, Any>{tmp_3, tmp_4});
+                SNK_KEEP(snk_u_1); SNK_DROP(tmp_3, tmp_4); SNK_GC();
+        bool tmp_5 = py::dyn::gt(snk_u, snk_u_1);  SNK_DROP(snk_u, snk_u_1); SNK_CHECK(39);
+        return tmp_5;
+    }
+    // L39: class Pair:
+    //          a: int
+    //          b: str = "b"
+    //
+    //          def first(self, other):
+    //              return self if self < other else other
+    bool tmp_6 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
+            SNK_DROP(other, tmp_1); SNK_CHECK_GC(39);
+    return tmp_6;
+}
+
+// L39: class Pair:
+bool Pair::snk_u_ZuZuge_Zu(Any other)
+{
+    SNK_DEF("__ge__", 39, bool);
+
+    static constinit const py::dyn::Site site_a_1{"a"};
+    static constinit const py::dyn::Site site_b_1{"b"};
+            SNK_ROOTS(this, other, (Any) tmp_1, (Any) snk_u, (Any) tmp_3, (Any) tmp_4,
+                    (Any) snk_u_1);
+    // L39: class Pair:
+    //          a: int
+    //          b: str = "b"
+    //
+    //          def first(self, other):
+    //              return self if self < other else other
+    Any tmp_1 = py::dyn::type_of(other);  SNK_KEEP(tmp_1); SNK_CHECK_GC(39);
+    bool tmp_2 = py::dyn::is_same(tmp_1, py::box(py::type_of(this)));  SNK_CHECK_GC(39);
+    if (tmp_2) {
+        // L39: class Pair:
+        //          a: int
+        //          b: str = "b"
+        //
+        //          def first(self, other):
+        //              return self if self < other else other
+        Any snk_u = py::box(std::pair<Any, Any>{py::box(this->a), py::box(this->b)});
+                SNK_KEEP(snk_u); SNK_GC();
+        Any tmp_3 = py::dyn::is_exactly<Pair>(other) ? py::box(py::dyn::as_a<Pair>(other)->a)
+                : py::dyn::getattr(site_a_1, other);  SNK_KEEP(tmp_3); SNK_CHECK_GC(39);
+        Any tmp_4 = py::dyn::is_exactly<Pair>(other) ? py::box(py::dyn::as_a<Pair>(other)->b)
+                : py::dyn::getattr(site_b_1, other);  SNK_KEEP(tmp_4); SNK_CHECK_GC(39);
+        Any snk_u_1 = py::box(std::pair<Any, Any>{tmp_3, tmp_4});
+                SNK_KEEP(snk_u_1); SNK_DROP(tmp_3, tmp_4); SNK_GC();
+        bool tmp_5 = py::dyn::ge(snk_u, snk_u_1);  SNK_DROP(snk_u, snk_u_1); SNK_CHECK(39);
+        return tmp_5;
+    }
+    // L39: class Pair:
+    //          a: int
+    //          b: str = "b"
+    //
+    //          def first(self, other):
+    //              return self if self < other else other
+    bool tmp_6 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
+            SNK_DROP(other, tmp_1); SNK_CHECK_GC(39);
+    return tmp_6;
 }
 
 // L17: def __post_init__(self):
@@ -404,11 +526,27 @@ static const py::dyn::Field snk_dyn_Pair_fields_[] = {
         static_cast<Pair*>(o)->b = py::stored<str>(o, x); }, true},
 };
 static const py::dyn::Param snk_dyn_Pair_params0_[] = {{"other", 0, false}};
+static const py::dyn::Param snk_dyn_Pair_params1_[] = {{"other", 0, false}};
+static const py::dyn::Param snk_dyn_Pair_params2_[] = {{"other", 0, false}};
+static const py::dyn::Param snk_dyn_Pair_params3_[] = {{"other", 0, false}};
+static const py::dyn::Param snk_dyn_Pair_params4_[] = {{"other", 0, false}};
 static const py::dyn::Method snk_dyn_Pair_methods_[] = {
     {"first", snk_dyn_Pair_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<Pair>(a[0], false); if (py::raised()) return Any();
         return py::box(static_cast<Pair*>(o)->first(a0_)); }},
+    {"__lt__", snk_dyn_Pair_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Pair*>(o)->snk_u_ZuZult_Zu(a[0])); }},
+    {"__le__", snk_dyn_Pair_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Pair*>(o)->snk_u_ZuZule_Zu(a[0])); }},
+    {"__gt__", snk_dyn_Pair_params3_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Pair*>(o)->snk_u_ZuZugt_Zu(a[0])); }},
+    {"__ge__", snk_dyn_Pair_params4_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Pair*>(o)->snk_u_ZuZuge_Zu(a[0])); }},
 };
 static const py::dyn::Field snk_dyn_Pair_attrs_[] = {
     {"b", [](Object*) -> Any { return py::box(str("b")); }, nullptr},
@@ -419,13 +557,13 @@ static const py::dyn::DataField snk_dyn_Pair_data_[] = {
     {"b", 15},
 };
 static const py::dyn::ClassTable snk_dyn_Pair_{&Pair::descriptor, snk_dyn_Pair_fields_, 2,
-        snk_dyn_Pair_methods_, 1, snk_dyn_Pair_attrs_, 1,
+        snk_dyn_Pair_methods_, 5, snk_dyn_Pair_attrs_, 1,
         [](Object* o) -> Any* { return &static_cast<Pair*>(o)->dyn_attrs_; }, snk_dyn_Pair_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>("b") : py::dyn::to_str(a[1]));
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Pair>(), a0_, a1_))); },
-        "Pair.__init__", 139, snk_dyn_Pair_data_, 2, &py::dyn::clone_object<Pair>};
+        "Pair.__init__", 131, snk_dyn_Pair_data_, 2, &py::dyn::clone_object<Pair>};
 static const bool snk_dyn_Pair_registered_ = py::dyn::register_class(&snk_dyn_Pair_);
 
 }  // namespace snk::dynamic_dataclass_super_init

@@ -155,6 +155,7 @@ R"notice(- snakehead/stdlib/glob.py: Lib/glob.py. Changes: paths are strs; no di
 - snakehead/stdlib/_dyn_bisect.py: Lib/bisect.py. Changes: bisect and insort are functions of their own.
 - snakehead/stdlib/_dyn_functools.py: Lib/functools.py (written by Nick Coghlan, Raymond Hettinger and Łukasz Langa; Copyright (C) 2006 Python Software Foundation). Changes: lru_cache and singledispatch are classes; partial has no Placeholder.
 - snakehead/stdlib/_dyn_math.py: Modules/mathmodule.c (sumprod and its docstring). Changes: written in Python; the sum of floats kept in three parts by math.fma.
+- snakehead/stdlib/_dyn_queue.py: Lib/queue.py. Changes: dynamic code; SimpleQueue on a Condition.
 - snakehead/stdlib/_dyn_operator.py: Lib/operator.py (itemgetter, attrgetter, methodcaller and docstrings). Changes: dynamic code.
 - snakehead/stdlib/_dyn_itertools.py: Modules/itertoolsmodule.c (docstrings). Changes: written in Python.
 - snakehead/stdlib/_dyn_contextlib.py: Lib/contextlib.py (contextmanager, _GeneratorContextManager and ExitStack). Changes: dynamic code; no functools.wraps.
@@ -197,9 +198,9 @@ R"notice(- snakehead/stdlib/glob.py: Lib/glob.py. Changes: paths are strs; no di
 - snakehead/runtime/src/modules.cpp: Modules/_randommodule.c (random_seed). Changes: seed() of a 64-bit int only.
 - snakehead/runtime/native/bz2.cpp: Modules/_bz2module.c (the loops over BZ2_bzCompress() and BZ2_bzDecompress(), the messages). Changes: C++; an error is a reply that the Python module raises.
 - snakehead/runtime/native/lzma.cpp: Modules/_lzmamodule.c (the loops over lzma_code(), which function makes each stream, the messages). Changes: C++; an error is a reply that the Python module raises; filters come as numbers.
-- snakehead/runtime/native/zstd.cpp: Modules/_zstd (the loops over ZSTD_compressStream2() and ZSTD_decompressStream(), how a dictionary is given to a stream, the messages). Changes: C++; an error is a reply that the Python module raises.
 )notice",
-R"notice(- snakehead/runtime/native/output.hpp: Include/internal/pycore_blocks_output_buffer.h (the blocks' sizes). Changes: C++; one block of C's heap that grows.
+R"notice(- snakehead/runtime/native/zstd.cpp: Modules/_zstd (the loops over ZSTD_compressStream2() and ZSTD_decompressStream(), how a dictionary is given to a stream, the messages). Changes: C++; an error is a reply that the Python module raises.
+- snakehead/runtime/native/output.hpp: Include/internal/pycore_blocks_output_buffer.h (the blocks' sizes). Changes: C++; one block of C's heap that grows.
 - snakehead/runtime/native/sqlite3.cpp: Modules/_sqlite (which SQLite call each step makes, the test for a second statement, the types a parameter may have, the messages). Changes: C++; one SQLite call a function, with errors as replies that the Python module raises.
 - snakehead/runtime/native/socket.cpp: Modules/socketmodule.c (which system call each step makes, how a timeout is kept, the forms of an address). Changes: C++; one function for each operation, an error its number, which the Python module raises.
 - snakehead/runtime/native/ssl.cpp: Modules/_ssl.c (how each error is named, which calls are asked again, what of a certificate is shown). Changes: C++; one function for each operation, its errors numbers and texts, which the Python module raises.
@@ -396,12 +397,12 @@ breach of its terms and conditions.
 respects by the law of the State of California, excluding conflict of
 law provisions.  Nothing in this License Agreement shall be deemed to
 create any relationship of agency, partnership, or joint venture
-between BeOpen and Licensee.  This License Agreement does not grant
+)notice",
+R"notice(between BeOpen and Licensee.  This License Agreement does not grant
 permission to use BeOpen trademarks or trade names in a trademark
 sense to endorse or promote products or services of Licensee, or any
 third party.  As an exception, the "BeOpen Python" logos available at
-)notice",
-R"notice(http://www.pythonlabs.com/logos.html may be used according to the
+http://www.pythonlabs.com/logos.html may be used according to the
 permissions granted on that web page.
 
 7. By copying, installing or otherwise using the software, Licensee
@@ -638,14 +639,14 @@ WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS
 ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
 PERFORMANCE OF THIS SOFTWARE.
 
-==============================================================================
+)notice",
+R"notice(==============================================================================
 tomli (Taneli Hukkinen), as CPython carries it in Lib/tomllib
 https://github.com/hukkin/tomli
 ==============================================================================
 
 What is used, from where, and what was changed:
-)notice",
-R"notice(- snakehead/stdlib/tomllib (__init__.py, _parser.py, _re.py): CPython 3.14's Lib/tomllib. Changes: compiled as dynamic code; the private functions without annotations; a plain dict for MappingProxyType; no lru_cache; TOMLDecodeError takes msg, doc and pos only.
+- snakehead/stdlib/tomllib (__init__.py, _parser.py, _re.py): CPython 3.14's Lib/tomllib. Changes: compiled as dynamic code; the private functions without annotations; a plain dict for MappingProxyType; no lru_cache; TOMLDecodeError takes msg, doc and pos only.
 
 <MIT License>
 Copyright (c) 2021 Taneli Hukkinen

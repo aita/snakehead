@@ -329,20 +329,28 @@ Any snk_h_ov250_spread(double x)
 // L50: def kind(x):
 Any kind(Any x)
 {
-    SNK_DEF("kind", 50, Any);  SNK_ROOTS(x, (Any) tmp_1, (Int) tmp_2, (Any) tmp_3);
+    SNK_DEF("kind", 50, Any);  SNK_ROOTS(x, (Any) tmp_1, (Int) value_1, (Int) tmp_3, (Any) tmp_4);
 
     if (py::any_is_int(x)) {
         // L52: return "int", x + 1
         Any tmp_1 = py::box(str("int"));  SNK_KEEP(tmp_1); SNK_GC();
-        Int tmp_2 = py::unbox_int(x, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(52);
-        return py::box(std::pair<Any, Any>{tmp_1, py::box(tmp_2 + 1)});
+        Int value_1;  SNK_KEEP(value_1);
+        if (py::any_is_bool(x)) {
+            bool tmp_2 = py::unbox_bool(x, nullptr);  SNK_CHECK_GC(52);
+            value_1 = Int(tmp_2);  SNK_KEEP(value_1);
+        } else {
+            Int tmp_3 = py::unbox_int(x, nullptr);  SNK_KEEP(tmp_3); SNK_CHECK_GC(52);
+            value_1 = tmp_3;  SNK_KEEP(value_1);
+        }
+                SNK_GC();
+        return py::box(std::pair<Any, Any>{tmp_1, py::box(value_1 + 1)});
     }
             SNK_GC();
     if (py::any_is_float(x)) {
         // L54: return "float", x + 1
-        Any tmp_3 = py::box(str("float"));  SNK_KEEP(tmp_3); SNK_GC();
-        double tmp_4 = py::unbox_float(x, nullptr);  SNK_CHECK_GC(54);
-        return py::box(std::pair<Any, Any>{tmp_3, py::box(tmp_4 + 1.0)});
+        Any tmp_4 = py::box(str("float"));  SNK_KEEP(tmp_4); SNK_GC();
+        double tmp_5 = py::unbox_float(x, nullptr);  SNK_CHECK_GC(54);
+        return py::box(std::pair<Any, Any>{tmp_4, py::box(tmp_5 + 1.0)});
     }
             SNK_GC();
     return py::box(std::pair<Any, Any>{py::box(str("none")), x});

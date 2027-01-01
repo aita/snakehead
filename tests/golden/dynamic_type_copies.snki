@@ -52,10 +52,10 @@ def $ov300_pair(a: int, b: str, last: int) -> Any: may raise ValueError, Recursi
 def fails(x: Any) -> Any: may raise ZeroDivisionError, TypeError, AttributeError, ValueError, IndexError, KeyError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
 def $ov200_fails(x: int) -> int: may raise ZeroDivisionError; noalloc
 def $ov250_fails(x: str) -> int: may raise ValueError, RecursionError; may allocate; escapes x
-def deep(x: Any) -> Any: may raise TypeError, AttributeError, RecursionError, KeyboardInterrupt; may allocate
+def deep(x: Any) -> Any: may raise TypeError, AttributeError, RecursionError, KeyboardInterrupt; may allocate; escapes x
 def $ov200_deep(x: int) -> Any: may raise RecursionError, KeyboardInterrupt; may allocate
 def $ov250_deep(x: Any) -> Any: may raise RecursionError, KeyboardInterrupt; noalloc
 def main() -> None: may raise KeyboardInterrupt, RecursionError, TypeError, OverflowError, UnicodeEncodeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError, BaseException; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt, UnicodeEncodeError, MemoryError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt, UnicodeEncodeError, MemoryError; may allocate
-cpp-interface 92be9157ed71a46a7f54b23634cf6f95
+cpp-interface 2943bc79c82054a2e7c7a3e533cffbb3

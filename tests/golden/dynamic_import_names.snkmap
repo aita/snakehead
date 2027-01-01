@@ -719,57 +719,57 @@ file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
 34 8 _noted = {}
 40 6 from _dyn_class_parts import attributes
 file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
-43 199 return lambda f: self.register(cls, f)
-54 168 class singledispatch:
+43 203 return lambda f: self.register(cls, f)
+54 172 class singledispatch:
 file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
-40 172 def __init__(self, func):
-45 173 self.__wrapped__ = func
-48 174 self.__name__ = func.__name__
-53 175 self.registry = {object: func}
-58 176 self._snk_found = {}
-63 178 def dispatch(self, cls):
-67 179 """The implementation for a class: that registered for it, or for the nearest class above it."""
-73 180 if cls in self._snk_found:
-76 181 return self._snk_found[cls]
-79 182 best = object
-88 183 for t in self.registry:
-96 184 if t is not object and issubclass(cls, t):
-107 185 if issubclass(t, best):
-110 186 best = t
-114 187 elif not issubclass(best, t):
-119 188 raise RuntimeError(f"Ambiguous dispatch: {best} or {t}")
-134 189 self._snk_found[cls] = self.registry[best]
-137 190 return self.registry[best]
-143 192 def register(self, cls, func=None):
-155 194 if not isinstance(cls, type):
-159 195 if func is None:
-162 196 raise TypeError(f"Invalid first argument to `register()`: {cls!r}. Use either `@register(some_class)` or plain `@register` on an annotated function.")
-171 197 raise TypeError(f"Invalid first argument to `register()`. {cls!r} is not a class or union type.")
-176 198 if func is None:
-178 199 return lambda f: self.register(cls, f)
+40 176 def __init__(self, func):
+45 177 self.__wrapped__ = func
+48 178 self.__name__ = func.__name__
+53 179 self.registry = {object: func}
+58 180 self._snk_found = {}
+63 182 def dispatch(self, cls):
+67 183 """The implementation for a class: that registered for it, or for the nearest class above it."""
+73 184 if cls in self._snk_found:
+76 185 return self._snk_found[cls]
+79 186 best = object
+88 187 for t in self.registry:
+96 188 if t is not object and issubclass(cls, t):
+107 189 if issubclass(t, best):
+110 190 best = t
+114 191 elif not issubclass(best, t):
+119 192 raise RuntimeError(f"Ambiguous dispatch: {best} or {t}")
+134 193 self._snk_found[cls] = self.registry[best]
+137 194 return self.registry[best]
+143 196 def register(self, cls, func=None):
+155 198 if not isinstance(cls, type):
+159 199 if func is None:
+162 200 raise TypeError(f"Invalid first argument to `register()`: {cls!r}. Use either `@register(some_class)` or plain `@register` on an annotated function.")
+171 201 raise TypeError(f"Invalid first argument to `register()`. {cls!r} is not a class or union type.")
+176 202 if func is None:
+178 203 return lambda f: self.register(cls, f)
 g 183
-184 199 return lambda f: self.register(cls, f)
-188 200 self.registry[cls] = func
-189 201 self._snk_found.clear()
-190 202 return func
-194 204 def __call__(self, *args, **kw):
-204 205 if not args:
-207 206 raise TypeError(f"{self.__name__} requires at least 1 positional argument")
-213 207 return self.dispatch(type(args[0]))(*args, **kw)
-222 209 def __repr__(self):
-228 210 return repr(self.__wrapped__)
-233 199 return lambda f: self.register(cls, f)
+184 203 return lambda f: self.register(cls, f)
+188 204 self.registry[cls] = func
+189 205 self._snk_found.clear()
+190 206 return func
+194 208 def __call__(self, *args, **kw):
+204 209 if not args:
+207 210 raise TypeError(f"{self.__name__} requires at least 1 positional argument")
+213 211 return self.dispatch(type(args[0]))(*args, **kw)
+222 213 def __repr__(self):
+228 214 return repr(self.__wrapped__)
+233 203 return lambda f: self.register(cls, f)
 243 15 from _dyn_class_parts import attributes as _attributes
 247 16 from _dyn_docs import doc_of as _doc_of
 248 0 
 259 18 _missing = object()
-262 21 def reduce(function, iterable, initial=_missing, /):
-266 38 _kwd_mark = (object(),)
-271 289 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
-274 290 _NOT_SET = ("__module__", "__annotate__", "__type_params__")
-277 291 WRAPPER_ASSIGNMENTS = ("__module__", "__name__", "__qualname__", "__doc__", "__annotate__", "__type_params__")
-282 292 WRAPPER_UPDATES = ("__dict__",)
-285 295 def wraps(wrapped, assigned=WRAPPER_ASSIGNMENTS, updated=WRAPPER_UPDATES):
+262 21 def reduce(function, iterable, /, *more, initial=_missing):
+266 42 _kwd_mark = (object(),)
+271 293 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
+274 294 _NOT_SET = ("__module__", "__annotate__", "__type_params__")
+277 295 WRAPPER_ASSIGNMENTS = ("__module__", "__name__", "__qualname__", "__doc__", "__annotate__", "__type_params__")
+282 296 WRAPPER_UPDATES = ("__dict__",)
+285 299 def wraps(wrapped, assigned=WRAPPER_ASSIGNMENTS, updated=WRAPPER_UPDATES):
 294 15 from _dyn_class_parts import attributes as _attributes
 g 353
 354 15 from _dyn_class_parts import attributes as _attributes
@@ -837,23 +837,25 @@ g 444
 451 18 @show.register
 g 461
 462 18 @show.register
-467 20 @ft.singledispatch
-g 473
-474 20 @ft.singledispatch
-480 22 @show2.register
-g 490
-491 22 @show2.register
-500 24 print(show(1), show("a"), show2("a"), show2(1))
-511 30 print(V(1) >= V(1), V(2) > V(1))
-521 31 class S(str, enum.Enum):
-526 32 A = "a"
-540 34 class N(int, enum.Enum):
-545 35 ONE = 1
-558 36 print(S.A.up(), S.A == "a", N.ONE + 1, str(S.A), f"{N.ONE}")
-f 392 580 1 <module>
-584 3 import enum
-g 753
-754 3 import enum
+466 20 @ft.singledispatch
+g 472
+473 20 @ft.singledispatch
+479 22 @show2.register
+g 489
+490 22 @show2.register
+497 24 print(show(1), show("a"), show2("a"), show2(1))
+508 30 print(V(1) >= V(1), V(2) > V(1))
+518 31 class S(str, enum.Enum):
+523 32 A = "a"
+537 34 class N(int, enum.Enum):
+542 35 ONE = 1
+555 36 print(S.A.up(), S.A == "a", N.ONE + 1, str(S.A), f"{N.ONE}")
+f 392 577 1 <module>
+581 3 import enum
+g 750
+751 3 import enum
+g 754
+755 3 import enum
 g 757
 758 3 import enum
 g 760
@@ -862,15 +864,13 @@ g 763
 764 3 import enum
 g 766
 767 3 import enum
-g 769
-770 3 import enum
-g 785
-786 3 import enum
+g 782
+783 3 import enum
+g 784
+785 3 import enum
 g 787
 788 3 import enum
-g 790
-791 3 import enum
+g 815
+816 3 import enum
 g 818
 819 3 import enum
-g 821
-822 3 import enum

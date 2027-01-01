@@ -31,7 +31,7 @@ import snakehead;
 namespace snk::_dyn_functools {
 
 namespace py = snakehead;
-using py::Any;
+using py::Any, py::tuple_of;
 
 }  // namespace snk::_dyn_functools
 
@@ -47,8 +47,9 @@ inline Any WRAPPER_UPDATES{};
 inline Any snk_u_Zudyndef_wrapsZd_assigned{};
 inline Any snk_u_Zudyndef_wrapsZd_updated{};
 
-// L21: def reduce(function, iterable, initial=_missing, /):
-Any reduce(Any function, Any iterable, Any initial = Any::of_type(&py::dyn::omitted));
+// L21: def reduce(function, iterable, /, *more, initial=_missing):
+Any reduce(Any function, Any iterable, tuple_of<Any> _dyn_more,
+        Any initial = Any::of_type(&py::dyn::omitted));
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

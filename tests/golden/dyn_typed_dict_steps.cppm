@@ -17,14 +17,14 @@ import snakehead;
 namespace snk::dyn_typed_dict_steps {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::dict, py::set, py::str;
+using py::Any, py::Int, py::set;
 
 }  // namespace snk::dyn_typed_dict_steps
 
 export namespace snk::dyn_typed_dict_steps {
 
 // L6: def keep(d: dict[str, int]) -> None:
-SNK_SMALL void keep(dict<str, Int> d);
+SNK_SMALL void keep(Any d);
 
 // L10: def grow(s: set[int]) -> None:
 SNK_SMALL void grow(set<Int> s);
@@ -32,21 +32,11 @@ SNK_SMALL void grow(set<Int> s);
 // L14: def show(it):
 void show(Any it);
 
-// L31: iter(e) keep(e) show(it) s = {1, 2, 3} it = iter(s) print(next(it)) grow(s) show(it) t =
-//         set() it = iter(t) grow(t) show(it) d = {1: 2, 3: 4} show(d.items()) show(d.values())
-//         show(reversed(d)) it = iter(d) next(it) del d[1] d[5] = 6 show(it) it = iter(d) d.clear()
-//         show(it) show(frozenset({4})) for k in {"p": 1, 2: 3}:
-struct lambda_closure_0 {
-    Any operator()(Any _value);
-
-    void trace_fields(py::Tracer&) const;
-};
-
 // L35: iter(s) print(next(it)) grow(s) show(it) t = set() it = iter(t) grow(t) show(it) d = {1: 2,
 //         3: 4} show(d.items()) show(d.values()) show(reversed(d)) it = iter(d) next(it) del d[1]
 //         d[5] = 6 show(it) it = iter(d) d.clear() show(it) show(frozenset({4})) for k in {"p": 1,
 //         2: 3}:
-struct lambda_closure_1 {
+struct lambda_closure_0 {
     Any operator()(Any _value);
 
     void trace_fields(py::Tracer&) const;
@@ -55,7 +45,7 @@ struct lambda_closure_1 {
 // L40: iter(t) grow(t) show(it) d = {1: 2, 3: 4} show(d.items()) show(d.values()) show(reversed(d))
 //         it = iter(d) next(it) del d[1] d[5] = 6 show(it) it = iter(d) d.clear() show(it)
 //         show(frozenset({4})) for k in {"p": 1, 2: 3}:
-struct lambda_closure_2 {
+struct lambda_closure_1 {
     Any operator()(Any _value);
 
     void trace_fields(py::Tracer&) const;

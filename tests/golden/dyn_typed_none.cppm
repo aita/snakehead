@@ -9,10 +9,8 @@
 // code would call a method of it (docs/differences.md)
 module;
 
-#include <cstdint>
 #include <tuple>
 #include <utility>
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module dyn_typed_none;
@@ -23,7 +21,7 @@ import _enum;
 namespace snk::dyn_typed_none {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::Optional, py::dict, py::list, py::str, py::tuple_of;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 }  // namespace snk::dyn_typed_none
 
@@ -44,10 +42,6 @@ struct Animal : Object {
 
     void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(Animal* o) {
-         return py::hash_key(Int(o == nullptr ? 0 : py::identity_hash(o))); }
-inline bool key_equal(Animal* a, Animal* b) { return a == b; }
-inline void hashes_by_identity(Animal*) {}
 
 // L18: class Level(IntEnum):
 struct Level : ::snk::_enum::IntEnum {
@@ -61,25 +55,25 @@ struct Level : ::snk::_enum::IntEnum {
 struct Zoo : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    dict<str, Animal*> o = py::unfilled<dict<str, Animal*>>();
-    dict<str, Animal*> d = py::unfilled<dict<str, Animal*>>();
-    list<Animal*> ol = py::unfilled<list<Animal*>>();
-    list<Animal*> l = py::unfilled<list<Animal*>>();
-    dict<str, std::pair<Animal*, Int>> t = py::unfilled<dict<str, std::pair<Animal*, Int>>>();
-    dict<str, dict<str, Animal*>> oo = py::unfilled<dict<str, dict<str, Animal*>>>();
-    dict<str, Optional<Int>> i = py::unfilled<dict<str, Optional<Int>>>();
-    dict<str, Optional<str>> s = py::unfilled<dict<str, Optional<str>>>();
-    dict<Animal*, Int> keys = py::unfilled<dict<Animal*, Int>>();
-    dict<str, list<Animal*>> dl = py::unfilled<dict<str, list<Animal*>>>();
-    dict<str, std::pair<Animal*, Int>> dt = py::unfilled<dict<str, std::pair<Animal*, Int>>>();
-    dict<str, dict<str, Animal*>> dd = py::unfilled<dict<str, dict<str, Animal*>>>();
-    py::member<Animal> a{};
-    std::pair<Animal*, Int> tu{};
-    dict<str, tuple_of<Int>> many = py::unfilled<dict<str, tuple_of<Int>>>();
-    list<tuple_of<Int>> manys = py::unfilled<list<tuple_of<Int>>>();
-    dict<str, Int> ints = py::unfilled<dict<str, Int>>();
-    list<Int> li = py::unfilled<list<Int>>();
-    dict<str, dict<str, Int>> di = py::unfilled<dict<str, dict<str, Int>>>();
+    Any o{};
+    Any d{};
+    list<Any> ol = py::unfilled<list<Any>>();
+    Any l{};
+    Any t{};
+    Any oo{};
+    Any i{};
+    Any s{};
+    Any keys{};
+    Any dl{};
+    Any dt{};
+    Any dd{};
+    Any a{};
+    Any tu{};
+    Any many{};
+    Any manys{};
+    Any ints{};
+    Any li{};
+    Any di{};
     Any dyn_attrs_{};
 
     // L23: def __init__(self) -> None:
@@ -95,7 +89,7 @@ struct Zoo : Object {
     SNK_SMALL str roo();
 
     // L56: def ri(self) -> int:
-    SNK_SMALL Int ri();
+    SNK_SMALL Any ri();
 
     // L60: def rs(self) -> int:
     SNK_SMALL Int rs();
@@ -104,7 +98,7 @@ struct Zoo : Object {
     str read();
 
     // L67: def rdi(self) -> int:
-    SNK_SMALL Int rdi();
+    SNK_SMALL Any rdi();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -116,22 +110,22 @@ inline bool snk_h_set_Zudyncls_LevelZd_HIGH{};
 inline Any CASES{};
 
 // L71: def take(d: dict[str, Animal]) -> str:
-SNK_SMALL str take(dict<str, Animal*> d);
+SNK_SMALL Any take(Any d);
 
 // L75: def keep(z: Zoo, d: dict[str, Animal]) -> str:
-SNK_SMALL str keep(Zoo* z, dict<str, Animal*> d);
+SNK_SMALL Any keep(Any z, Any d);
 
 // L80: def take_o(d: dict[str, Animal | None]) -> int:
-SNK_SMALL Int take_o(dict<str, Animal*> d);
+SNK_SMALL Any take_o(Any d);
 
 // L84: def keep_o(z: Zoo, d: dict[str, Animal | None]) -> None:
-SNK_SMALL void keep_o(Zoo* z, dict<str, Animal*> d);
+SNK_SMALL void keep_o(Any z, Any d);
 
 // L89: def take_l(d: list[Animal]) -> str:
-SNK_SMALL str take_l(list<Animal*> d);
+SNK_SMALL Any take_l(Any d);
 
 // L93: def keep_l(z: Zoo, d: list[Animal]) -> str:
-SNK_SMALL str keep_l(Zoo* z, list<Animal*> d);
+SNK_SMALL Any keep_l(Any z, Any d);
 
 // L98: def put(d, k, v):
 SNK_SMALL Any put(Any d, Any k, Any v);

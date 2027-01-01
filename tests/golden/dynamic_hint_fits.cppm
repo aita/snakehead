@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_hint_fits {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list, py::str;
+using py::Any, py::Int, py::Object, py::str;
 
 }  // namespace snk::dynamic_hint_fits
 
@@ -53,7 +53,7 @@ struct S : Object {
     Any dyn_attrs_{};
 
     // L67: def send(self, n: int) -> int:
-    SNK_SMALL Int send(Int n);
+    virtual Any send(Any n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -84,17 +84,17 @@ struct Own : S {
     static const py::Descriptor descriptor;
 
     // L81: def send(self, n):
-    SNK_SMALL Any send(Any n);
+    SNK_SMALL Any send(Any n) override;
 
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any s{};
 inline Any snk_u_Zudyncls_TextZd_send{};
 inline bool snk_h_set_Zudyncls_TextZd_send{};
 inline std::variant<Int, str> v{};
 inline Any w{};
 inline bool snk_h_set_w{};
+inline str s{};
 inline Int a{};
 inline Near* p{};
 inline P* o{};
@@ -104,13 +104,13 @@ inline S* named{};
 inline str word{};
 
 // L25: def f(n: int) -> int:
-SNK_SMALL Int f(Int n);
+SNK_SMALL Int f(std::variant<Int, str, std::monostate> n);
 
 // L29: def of(p: P | None) -> int:
-SNK_SMALL Int of(P* p);
+SNK_SMALL Int of(Near* p);
 
 // L33: def size(xs: list[int]) -> int:
-SNK_SMALL Int size(list<Int> xs);
+SNK_SMALL Int size(Any xs);
 
 // L85: def twice(w):
 SNK_SMALL str twice(str w);
@@ -121,10 +121,10 @@ SNK_SMALL Any go(Own* o, str w);
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, s);
     py::trace(tracer, snk_u_Zudyncls_TextZd_send);
     py::trace(tracer, v);
     py::trace(tracer, w);
+    py::trace(tracer, s);
     py::trace(tracer, a);
     py::trace(tracer, p);
     py::trace(tracer, o);

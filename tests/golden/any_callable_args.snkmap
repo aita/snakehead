@@ -23,24 +23,26 @@ f 51 60 11 maybe
 67 31 show: Any = lambda n: f"<{n}>"
 f 68 72 31 <lambda>
 74 32 say: Any = lambda s: print(s)
-f 75 79 32 <lambda>
-82 26 def main() -> None:
-92 27 t: Any = twice
-93 28 m: Any = maybe
-94 29 b: Any = Box
-95 30 double: Any = lambda n: n * 2
-96 31 show: Any = lambda n: f"<{n}>"
-97 32 say: Any = lambda s: print(s)
-101 33 for r in (t(double, 5), m(None), m(say)):
-110 34 if isinstance(r, (int, str)):
-111 35 print(r)
-117 36 x: Any = b('box')
-130 37 r2: Any = x.show(show)
-131 39 print(r2)
-f 83 132 26 main
-135 42 main()
-f 136 140 1 <module>
-g 191
-192 42 main()
-g 195
-196 42 main()
+f 75 82 32 <lambda>
+85 26 def main() -> None:
+95 27 t: Any = twice
+97 28 m: Any = maybe
+98 29 b: Any = Box
+99 30 double: Any = lambda n: n * 2
+100 31 show: Any = lambda n: f"<{n}>"
+101 32 say: Any = lambda s: print(s)
+g 105
+106 32 say: Any = lambda s: print(s)
+110 33 for r in (t(double, 5), m(None), m(say)):
+119 34 if isinstance(r, (int, str)):
+120 35 print(r)
+126 36 x: Any = b('box')
+139 37 r2: Any = x.show(show)
+140 39 print(r2)
+f 86 141 26 main
+144 42 main()
+f 145 149 1 <module>
+g 200
+201 42 main()
+g 204
+205 42 main()

@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::dynamic_dataclass_attributes {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list, py::str;
+using py::Any, py::Int, py::Object, py::str;
 
 }  // namespace snk::dynamic_dataclass_attributes
 
@@ -31,20 +31,23 @@ export namespace snk::dynamic_dataclass_attributes {
 struct L : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int h{};
+    Any h{};
     Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
-    void init_(Int h = 0);
+    void init_(Any h = py::box(Int(0)));
 
-    // (the __repr__ @dataclass generates)
-    virtual str repr_() const;
+    // L10: class L:
+    bool snk_u_ZuZult_Zu(Any other);
 
-    // (object.__str__: its __repr__)
-    str str_();
+    // L10: class L:
+    bool snk_u_ZuZule_Zu(Any other);
 
-    // (the __eq__ @dataclass generates)
-    virtual bool eq_(const L* snk_h_other) const;
+    // L10: class L:
+    bool snk_u_ZuZugt_Zu(Any other);
+
+    // L10: class L:
+    bool snk_u_ZuZuge_Zu(Any other);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -54,16 +57,10 @@ struct L : Object {
 struct M : L {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    str z{};
+    Any z{};
 
     // (the __init__ @dataclass generates)
-    void init_(Int h = 0, str z = "z");
-
-    // (the __repr__ @dataclass generates)
-    str repr_() const override;
-
-    // (the __eq__ @dataclass generates)
-    bool eq_(const L* snk_h_other_) const override;
+    void init_(Any h = py::box(Int(0)), Any z = py::box(str("z")));
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -82,21 +79,12 @@ struct P : Object {
 struct G : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int h{};
-    list<Int> xs{};
+    Any h{};
+    Any xs{};
     Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
-    void init_(Int h, list<Int> xs);
-
-    // (the __repr__ @dataclass generates)
-    str repr_() const;
-
-    // (object.__str__: its __repr__)
-    str str_();
-
-    // (the __eq__ @dataclass generates)
-    bool eq_(const G* snk_h_other) const;
+    void init_(Any h, Any xs);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -106,11 +94,11 @@ struct G : Object {
 struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int a{};
+    Any a{};
     Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
-    void init_(Int a);
+    void init_(Any a);
 
     // L64: def __post_init__(self):
     SNK_SMALL void post_init_();
@@ -126,13 +114,10 @@ struct A : Object {
 struct F : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int a{};
+    Any a{};
 
     // (the __init__ @dataclass generates)
-    void init_(Int a = 1);
-
-    // (the __repr__ @dataclass generates)
-    str repr_() const;
+    void init_(Any a = py::box(Int(1)));
 
     void trace_fields(py::Tracer& t) const;
 };

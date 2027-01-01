@@ -21,7 +21,7 @@ import snakehead;
 namespace snk::dyn_typed_dict_reads {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::dict, py::list, py::set, py::str, py::tuple_of;
+using py::Any, py::Int, py::Object, py::dict, py::str, py::tuple_of;
 
 }  // namespace snk::dyn_typed_dict_reads
 
@@ -46,16 +46,16 @@ struct Item : Object {
 struct Shop : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    dict<str, Int> words = py::unfilled<dict<str, Int>>();
-    dict<Int, str> names = py::unfilled<dict<Int, str>>();
-    dict<str, double> costs = py::unfilled<dict<str, double>>();
-    dict<str, list<Int>> lists = py::unfilled<dict<str, list<Int>>>();
-    dict<std::pair<Int, Int>, str> places = py::unfilled<dict<std::pair<Int, Int>, str>>();
-    dict<str, dict<str, Int>> nested = py::unfilled<dict<str, dict<str, Int>>>();
-    dict<str, Item*> items = py::unfilled<dict<str, Item*>>();
-    dict<Int, bool> flags = py::unfilled<dict<Int, bool>>();
-    dict<str, Int> empty = py::unfilled<dict<str, Int>>();
-    set<Int> nums = py::unfilled<set<Int>>();
+    Any words{};
+    Any names{};
+    Any costs{};
+    Any lists{};
+    Any places{};
+    Any nested{};
+    Any items{};
+    Any flags{};
+    Any empty{};
+    Any nums{};
     Any dyn_attrs_{};
 
     // L18: def __init__(self) -> None:
@@ -65,7 +65,7 @@ struct Shop : Object {
     SNK_SMALL void grow();
 
     // L34: def same(self, d: dict[str, int]) -> bool:
-    SNK_SMALL bool same(dict<str, Int> d);
+    SNK_SMALL bool same(Any d);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -101,26 +101,17 @@ SNK_SMALL Any popped(Any d);
 
 // L141: lambda:
 struct lambda_closure_91 {
-    py::Cell<Any>* steps;
+    Any steps;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L142: iter(s) print(result(lambda: [shop.nums, next(each)][1] in s)) shop.lists["a"].append(3)
-//         print(shop.lists, shop.nested["a"], shop.nested["a"] is shop.nested["a"], shop.items["i"]
-//         is shop.items["i"], shop.items["i"].n) if __name__ == "__main__":
-struct lambda_closure_92 {
-    Any operator()(Any _value);
-
-    void trace_fields(py::Tracer&) const;
-};
-
 // L143: lambda:
-struct lambda_closure_93 {
+struct lambda_closure_92 {
     Shop* shop;
     Any each;
-    set<Int> s;
+    Any s;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;

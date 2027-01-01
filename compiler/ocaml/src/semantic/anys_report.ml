@@ -37,7 +37,7 @@ let names (p : program) md =
       List.iter (fun (q : param) ->
           Hashtbl.replace seen (where ^ q.pname, Local) ();
           if not (hidden q.pname && not (String.starts_with ~prefix:"_dyn_" q.pname) || (Types.hinted_var q.pvar && q.pty <> TAny)) then add ~owner:loc (where ^ q.pname) q.pname Parameter q.pty) params;
-      let written = match source with st :: _ -> Hashtbl.mem Types.hinted_rets (md, st.sloc) | [] -> true in
+      let written = source = [] || Types.ret_written md source in
       if not ((written && ret <> TAny) || (is_method && Dynamic.dunder_ret name <> None)) then add ~owner:loc where name Result ret
     end;
     body ~owner:loc (Printf.sprintf "%d:%d:%s:" loc.line loc.col name) stmts in

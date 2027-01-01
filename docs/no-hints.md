@@ -142,16 +142,22 @@ Dynamic code is not all of Python either: `eval()` and `exec()` are still refuse
 typed code has are not there yet ([Differences](differences.md#not-yet)).
 
 
-### Hints that say nothing
+### Hints in dynamic code
 
-CPython reads no hint as a program runs, so one that Snakehead cannot make a type of does no harm there. In dynamic code such a
-hint counts as none: of `n: range`, or `xs: Iterable[str]` of a field, the whole hint of that name is dropped, and its type is looked
-for, as that of a name without a hint. So it is where a name with a hint is given an `Any` that cannot be read as its type
-(`words: list[list[bytes]]`, given a list whose items' type only the run knows). One that the program contradicts (`-> int` of a function that can end without a value, `n: int = "a"`) is an error.
+CPython reads no hint as a program runs, and neither does dynamic code: `def f(x: float)` given an int keeps the int, `n: int = None` is fine, and
+a value of any type goes where a hint says another. The types are found as those of a program without hints, so a hint makes a program neither
+faster nor slower. What `if TYPE_CHECKING:` holds is left out, and so are type arguments (`Box[int]` is `Box`).
 
-Any other hint keeps its meaning: `x: float` converts an int, and a value of another type that only the run shows is a
-TypeError. A module that compiles as an ordinary one drops none, and in one without the marker each of these is an error.
-`snakehead check --report=types` names every hint that was dropped, and why.
+Two things read hints as the program runs, here as in CPython: `functools.singledispatch` (`@f.register` on a def whose first parameter has one), and
+a class that is made of its fields, a dataclass, a `NamedTuple` or a `TypedDict`. The hint of such a field is taken as a guess at its type, which makes it
+fast, and dropped where the program gives the field a value that is not shown to be of that type: the field then holds any value.
+`snakehead check --report=types` names each one that was dropped.
+
+**Where typed code is in the program, hints bind in its dynamic modules too, for now**: a function's hints are the types that typed code sees. So
+it is with a program that a host calls or that `build(register=...)` names modules of, and at the REPL's prompt. A hint that Snakehead
+cannot make a type of (`n: range`) counts as none there, and so does that of a name given an `Any` that cannot be read as its type
+(`words: list[list[bytes]]`, given a list whose items' type only the run knows). Any other keeps its meaning: `x: float` converts an int, one that the
+program contradicts (`n: int = "a"`) is an error, and a value of another type that only the run shows is a TypeError.
 
 ## Making them fast
 
@@ -177,9 +183,8 @@ as plain machine values. A name with a type costs nothing extra. So:
      hint: write its type, `setting: T`, or Any for T where any value is meant
    ```
 
-3. **Write a hint where it helps most**, on a parameter above all: what is computed from it often gets its
-   type back. A hint is kept: a value that cannot fit it is an error when you compile (`expected int, got str`), one
-   that may not is a `TypeError` when it runs. Where a value of any type is meant, write `Any`.
+3. **Write the hints, and take the marker out, where speed matters**: in typed code a hint binds, and everything it says is fast. In dynamic code a
+   hint says nothing, but one on a dataclass's field helps.
 4. **Build with `--release`** before you time anything. The default `dev` build is not optimised.
 
 `--pedantic` turns the `untyped` warning into an error, and also reports an `Any` that is used before its

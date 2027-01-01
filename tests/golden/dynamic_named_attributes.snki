@@ -8,8 +8,8 @@ class P: heap
   def twice() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
   def none() -> None: may raise AttributeError; noalloc
 class F: heap dataclass frozen
-  field x: int
-  dataclass eq hash repr; init(x: int)
+  field x: Any
+  dataclass eq hash repr; init(x: Any)
 class S: heap
   field x: Any
   def __init__(x: int) -> None: may raise RecursionError; noalloc; escapes x
@@ -17,4 +17,4 @@ def tried(f: Callable[[], Any]) -> Any: may raise BaseException, NameError, Valu
 def look(o: Any) -> Any: may raise BaseException, NameError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, Exception, TypeError, AttributeError; may allocate; escapes o
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, BaseException, Exception, KeyboardInterrupt, MemoryError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, BaseException, Exception, KeyboardInterrupt, MemoryError; may allocate
-cpp-interface f0c48181e90fb91d0f378080349fc93f
+cpp-interface 3d70661cbdede38033c96b54119a10f9

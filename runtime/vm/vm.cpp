@@ -1211,7 +1211,8 @@ struct VClass {
     // whether a field or a class attribute of it hides a method of a base (hidden_methods): 0 no, 1 yes, -1 not asked yet
     mutable std::int8_t covers = -1;
     // the class defaults a read of a field not set finds (CPython's class attribute): by index
-    std::vector<std::pair<std::uint32_t, Word>> defaults;
+    struct Default { std::uint32_t field; Word value; std::uint32_t type; };   // (type: the constant's, where the field holds an Any; else 0xffffffff)
+    std::vector<Default> defaults;
     bool exception = false;
     std::size_t field_offset = 0;   // where the fields start in the object
     // a class deriving from a host class: its objects are the glue's C++ objects (the host's,
@@ -6982,11 +6983,11 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
         }
         const std::uint32_t ndf = r.u32();
         for (std::uint32_t j = 0; j < ndf && r.error == nullptr; j++) {
-            const std::uint32_t k = r.u32(), kc = r.u32();
-            if (k >= nfl || kc > im->consts.size())
+            const std::uint32_t k = r.u32(), kc = r.u32(), kt = r.u32();
+            if (k >= nfl || kc > im->consts.size() || (kt != 0xffffffff && kt >= im->types.size()))
                 r.error = "a class default out of range";
             else
-                c->defaults.emplace_back(k, kc == 0 ? Word{} : im->consts[kc - 1]);
+                c->defaults.push_back({k, kc == 0 ? Word{} : im->consts[kc - 1], kt});
         }
         for (std::uint32_t j = 0; j < nfl; j++) {
             if (c->fields[j] == "<set>" && c->set_slot < 0)
@@ -7418,9 +7419,9 @@ bool read_field(Object* o, std::uint32_t i, Word* out)
         *out = fields_of(o)[i];
         return true;
     }
-    for (const auto& [k, w] : class_of(o)->defaults)
+    for (const auto& [k, w, kt] : class_of(o)->defaults)
         if (k == i) {
-            *out = w;
+            *out = kt == 0xffffffff ? w : box_dynamic(w, class_of(o)->image, kt);
             return true;
         }
     return false;

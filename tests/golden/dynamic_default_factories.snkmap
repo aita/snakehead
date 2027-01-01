@@ -161,16 +161,16 @@ f 65 77 6 <lambda>
 84 21 def make(cls, **k): return cls(**k)
 f 85 94 21 make
 97 4 from collections import defaultdict
-127 0 
-132 13 d = {"a": 1}
-136 14 x, y = T(**d), T(**d)
-148 15 x.b.append(3); x.c["z"] = 1; x.d["q"] += 1; x.f[1] = 2
-172 16 print(x, y, x.f, y.f)
-185 17 print(T(*[5, "B"]), T(*(6,), e="E"), [t.a for t in map(T, [1, 2])], T(**{"a": 2, "c": 0}))
-231 22 u = make(U, a=9); u.g.add(1); print(u, make(U, a=1).g, make(T, a=3, b=1).b)
-253 23 try: T(**{})
-l 254 260
-262 24 except TypeError as e: print(e)
-l 261 264
-f 98 265 1 <module>
-269 4 from collections import defaultdict
+128 0 
+133 13 d = {"a": 1}
+137 14 x, y = T(**d), T(**d)
+149 15 x.b.append(3); x.c["z"] = 1; x.d["q"] += 1; x.f[1] = 2
+173 16 print(x, y, x.f, y.f)
+186 17 print(T(*[5, "B"]), T(*(6,), e="E"), [t.a for t in map(T, [1, 2])], T(**{"a": 2, "c": 0}))
+236 22 u = make(U, a=9); u.g.add(1); print(u, make(U, a=1).g, make(T, a=3, b=1).b)
+258 23 try: T(**{})
+l 259 265
+267 24 except TypeError as e: print(e)
+l 266 269
+f 98 270 1 <module>
+274 4 from collections import defaultdict

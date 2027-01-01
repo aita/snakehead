@@ -91,10 +91,10 @@ Any K::shown()
 }
 
 // (the __init__ @dataclass generates)
-void P::init_(Int x, str y)
+void P::init_(Any x, Any y)
 {
-    this->x = py::stored<Int>(this, x);
-    this->y = py::stored<str>(this, y);
+    this->x = py::stored<Any>(this, x);
+    this->y = py::stored<Any>(this, y);
 }
 
 // L35: def pairs(o):
@@ -207,7 +207,8 @@ void snk_h_top()
     Any held52 = py::dyn::is_exactly_plainly<K>(k_3) ? py::dyn::as_a<K>(k_3)->shown()
             : py::dyn::callmethod(site_shown_1, k_3, {});
             SNK_KEEP(held52); SNK_DROP(k_3); SNK_CHECK(52);
-    Any held52_2 = dyn_vars_loop::pairs(py::box(py::init_rooted(py::make<P>(), 1, "y")));
+    Any held52_2 = dyn_vars_loop::pairs(
+            py::box(py::init_rooted(py::make<P>(), py::box(Int(1)), py::box(str("y")))));
             SNK_KEEP(held52_2); SNK_CHECK_GC(52);
     py::print_in_turn(held52, held52_2);  SNK_DROP(held52_2, held52); SNK_CHECK_GC(52);
     // L53: for name in vars(n):
@@ -400,15 +401,11 @@ static const py::dyn::ClassTable snk_dyn_K_{&K::descriptor, snk_dyn_K_fields_, 1
 static const bool snk_dyn_K_registered_ = py::dyn::register_class(&snk_dyn_K_);
 // the names of class P for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_P_fields_[] = {
-    {"x", [](Object* o) -> Any { return py::box(static_cast<P*>(o)->x); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<P*>(o)->x = py::stored<Int>(o, x); }, true},
-    {"y", [](Object* o) -> Any { return py::box(static_cast<P*>(o)->y); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
-        static_cast<P*>(o)->y = py::stored<str>(o, x); }, true},
+    py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<P*>(o)->x; }),
+    py::dyn::any_field("y", [](Object* o) -> Any* { return &static_cast<P*>(o)->y; }),
 };
 static const py::dyn::Field snk_dyn_P_attrs_[] = {
-    {"y", [](Object*) -> Any { return py::box(str("y")); }, nullptr},
+    {"y", [](Object*) -> Any { return Any(py::box(str("y"))); }, nullptr},
 };
 static const py::dyn::Param snk_dyn_P_init_[] = {{"x", 0, false}, {"y", 0, true}};
 static const py::dyn::DataField snk_dyn_P_data_[] = {
@@ -418,10 +415,10 @@ static const py::dyn::DataField snk_dyn_P_data_[] = {
 static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 2, nullptr, 0,
         snk_dyn_P_attrs_, 1, [](Object* o) -> Any* { return &static_cast<P*>(o)->dyn_attrs_; },
         snk_dyn_P_init_, 2,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>("y") : py::dyn::to_str(a[1]));
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str("y"))) : a[1]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<P>(), a0_, a1_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<P>(), a[0], a1_))); },
         "P.__init__", 131, snk_dyn_P_data_, 2, &py::dyn::clone_object<P>};
 static const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
 

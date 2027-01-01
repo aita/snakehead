@@ -21,8 +21,8 @@ import snakehead;
 namespace snk::dynamic_zip_strict {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Generator, py::Int, py::Iterator, py::Object, py::TypeError,
-        py::ValueError, py::fn, py::list, py::str, py::tuple_of;
+using py::Any, py::Exception, py::Generator, py::Int, py::Object, py::TypeError, py::ValueError,
+        py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_zip_strict.py";
 
@@ -223,6 +223,7 @@ void snk_h_top()
 
     dynamic_zip_strict::sizes = py::stored_global<Any>(py::dyn::unbound());
     dynamic_zip_strict::snk_h_set_sizes = false;
+    dynamic_zip_strict::first = py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS_GROUPS(((py::shadow::ErasedWide) held, (Any) _dyn_sizes_43_0_item_1,
                     (Any) _dyn_sizes_43_0_1, (Any) sizes_1, (Any) held44, (list<Any>) comp, (Any) n,
                     (Any) sizes_2, (py::dyn::Loop) loop_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
@@ -236,11 +237,10 @@ void snk_h_top()
                     (Any) held47_2, (Any) snk_u_3, (Any) snk_u_4, (Any) tmp_22, (Any) held47_3,
                     (Any) tmp_23, (Any) held48, (Any) tmp_24, (Any) held48_2, (Any) tmp_25,
                     (Any) held48_3, (Any) tmp_26, (Any) held50, (Any) held50_2, (Any) held50_3,
-                    (Any) tmp_27, (Any) held53, (Any) held53_2, (list<Int>) comp_5),
-                    ((Int) elt, (Iterator<Int>*) generator_1, (list<Int>) held53_3, (Any) item54_4,
-                    (Any) tmp_28, (py::dyn::Loop) loop_5, (list<Any>) comp_6, (Any) item56_17,
-                    (Any) tmp_29, (py::dyn::Loop) loop_6, (py::shadow::ErasedWide) held_2,
-                    (Any) held56, (Any) held56_2));
+                    (Any) tmp_27, (Any) tmp_28, (Any) held53, (Any) held53_2),
+                    ((Any) held53_3, (Any) item54_4, (Any) tmp_29, (py::dyn::Loop) loop_5,
+                    (list<Any>) comp_5, (Any) item56_17, (Any) tmp_30, (py::dyn::Loop) loop_6,
+                    (py::shadow::ErasedWide) held_2, (Any) held56, (Any) held56_2));
 
     {
         auto&& held = list<Any>{py::box(std::tuple<>{}), py::box(std::tuple<Any>{py::box(Int(2))}),
@@ -430,33 +430,30 @@ void snk_h_top()
     Any held50_3 = dynamic_zip_strict::attempt(lambda_closure_1{});
             SNK_KEEP(held50_3); SNK_CHECK(50);
     py::print_in_turn(held50, held50_2, held50_3);  SNK_CHECK_GC(50);
-    dynamic_zip_strict::first = py::stored_global<Iterator<Int>*>(
-            py::iter_list(list<Int>{1, 2, 3, 4}));  SNK_GC();
+    // L51: first = iter([1, 2, 3, 4])
+    Any tmp_27 = py::dyn::iterator_of(
+            py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3)), py::box(Int(4))}));
+            SNK_KEEP(tmp_27); SNK_CHECK_GC(51);
+    dynamic_zip_strict::first = py::stored_global<Any>(tmp_27);  SNK_CHECK(51);
     // L52: z = zip(first, [10])
-    Any tmp_27 = py::dyn::zip_of(py::dyn::from_iterator(dynamic_zip_strict::first),
-            py::box(list<Any>{py::box(Int(10))}));  SNK_KEEP(tmp_27); SNK_CHECK_GC(52);
-    dynamic_zip_strict::z = py::stored_global<Any>(tmp_27);  SNK_CHECK(52);
+    Any tmp_28 = py::dyn::zip_of(dynamic_zip_strict::first, py::box(list<Any>{py::box(Int(10))}));
+            SNK_KEEP(tmp_28); SNK_CHECK_GC(52);
+    dynamic_zip_strict::z = py::stored_global<Any>(tmp_28);  SNK_CHECK(52);
     // L53: print(list(z), list(z), list(first))
     Any held53 = py::dyn::run(py::dyn::Op(49), "list", {dynamic_zip_strict::z});
             SNK_KEEP(held53); SNK_CHECK_GC(53);
     Any held53_2 = py::dyn::run(py::dyn::Op(49), "list", {dynamic_zip_strict::z});
             SNK_KEEP(held53_2); SNK_CHECK_GC(53);
-    list<Int> comp_5 = list<Int>::to_fill();  SNK_KEEP(comp_5);
-    Int elt;  SNK_KEEP(elt);
-    Iterator<Int>* generator_1 = dynamic_zip_strict::first;  SNK_KEEP(generator_1);
-    while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(53);
-        comp_5.append(elt);
-    }
-            SNK_KEEP(elt); SNK_CHECK(53);
-    list<Int> held53_3 = comp_5;  SNK_KEEP(held53_3);
+    Any held53_3 = py::dyn::run(py::dyn::Op(49), "list", {dynamic_zip_strict::first});
+            SNK_KEEP(held53_3); SNK_CHECK_GC(53);
     py::print_in_turn(held53, held53_2, held53_3);  SNK_CHECK_GC(53);
     Any item54_4;  SNK_KEEP(item54_4);
     // L54: for a, b in zip([1, 2], "xy", strict=True):
     //          print(a, b)
-    Any tmp_28 = py::dyn::run(py::dyn::Op(49), "zip/strict",
+    Any tmp_29 = py::dyn::run(py::dyn::Op(49), "zip/strict",
             {py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}), py::box(str("xy")),
-            py::box(true)});  SNK_KEEP(tmp_28); SNK_CHECK_GC(54);
-    py::dyn::Loop loop_5 = py::dyn::loop_apart(tmp_28);  SNK_KEEP(loop_5); SNK_CHECK_GC(54);
+            py::box(true)});  SNK_KEEP(tmp_29); SNK_CHECK_GC(54);
+    py::dyn::Loop loop_5 = py::dyn::loop_apart(tmp_29);  SNK_KEEP(loop_5); SNK_CHECK_GC(54);
     while (loop_5.next(item54_4)) {  SNK_KEEP(item54_4); SNK_GC_POLL(54);
         // L54: for a, b in zip([1, 2], "xy", strict=True):
         std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(item54_4, 2));
@@ -473,26 +470,26 @@ void snk_h_top()
             SNK_KEEP(item54_4); SNK_CHECK_GC(54);
     // L56: print([a + b for a, b in zip([1, 2], [3, 4], strict=True)], attempt(lambda: [a for a, b
     //         in zip([1, 2], [3], strict=True)]))
-    list<Any> comp_6 = list<Any>::to_fill();  SNK_KEEP(comp_6);
+    list<Any> comp_5 = list<Any>::to_fill();  SNK_KEEP(comp_5);
     Any item56_17;  SNK_KEEP(item56_17);
-    Any tmp_29 = py::dyn::run(py::dyn::Op(49), "zip/strict",
+    Any tmp_30 = py::dyn::run(py::dyn::Op(49), "zip/strict",
             {py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}),
             py::box(list<Any>{py::box(Int(3)), py::box(Int(4))}), py::box(true)});
-            SNK_KEEP(tmp_29);
-            SNK_DROP(generator_1, loop_5, comp_5, held47_3, held47_2, held47, held48_2, held48);
-            SNK_DROP(held48_3, held50_2, held50_3, held50, held53_2, held53_3, held53, item54_4);
-            SNK_DROP(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, tmp_20, tmp_21, tmp_22);
-            SNK_DROP(tmp_23, tmp_24, tmp_25, tmp_26, tmp_27, tmp_28); SNK_CHECK_GC(56);
-    py::dyn::Loop loop_6 = py::dyn::loop_apart(tmp_29);
-            SNK_KEEP(loop_6); SNK_DROP(tmp_29); SNK_CHECK_GC(56);
+            SNK_KEEP(tmp_30);
+            SNK_DROP(loop_5, held47_3, held47_2, held47, held48_2, held48, held48_3, held50_2);
+            SNK_DROP(held50_3, held50, held53_2, held53_3, held53, item54_4, snk_u, snk_u_1);
+            SNK_DROP(snk_u_2, snk_u_3, snk_u_4, tmp_20, tmp_21, tmp_22, tmp_23, tmp_24);
+            SNK_DROP(tmp_25, tmp_26, tmp_27, tmp_28, tmp_29); SNK_CHECK_GC(56);
+    py::dyn::Loop loop_6 = py::dyn::loop_apart(tmp_30);
+            SNK_KEEP(loop_6); SNK_DROP(tmp_30); SNK_CHECK_GC(56);
     while (loop_6.next(item56_17)) {  SNK_KEEP(item56_17); SNK_GC_POLL(56);
         auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item56_17, 2));  SNK_KEEP(held_2);
         auto& [a_2, b] = held_2;  SNK_CHECK(56);
-        Any tmp_30 = py::dyn::add(a_2, b);  SNK_CHECK(56);
-        comp_6.append(tmp_30);  SNK_CHECK(56);
+        Any tmp_31 = py::dyn::add(a_2, b);  SNK_CHECK(56);
+        comp_5.append(tmp_31);  SNK_CHECK(56);
     }
             SNK_DROP(loop_6, item56_17); SNK_CHECK_GC(56);
-    Any held56 = py::box(comp_6);  SNK_KEEP(held56); SNK_DROP(comp_6); SNK_GC();
+    Any held56 = py::box(comp_5);  SNK_KEEP(held56); SNK_DROP(comp_5); SNK_GC();
     Any held56_2 = dynamic_zip_strict::attempt(lambda_closure_2{});
             SNK_KEEP(held56_2); SNK_CHECK(56);
     py::print_in_turn(held56, held56_2);  SNK_DROP(held56_2, held56); SNK_CHECK_GC(56);

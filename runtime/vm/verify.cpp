@@ -829,7 +829,7 @@ struct Verifier {
         std::uint8_t flags = 0;
         std::vector<std::uint32_t> types;
         std::vector<std::pair<std::string_view, std::uint8_t>> members;
-        std::vector<std::pair<std::uint32_t, std::uint32_t>> defaults, member_values;
+        std::vector<std::pair<std::uint32_t, std::uint32_t>> defaults, default_types, member_values;
         std::string_view repr, str_;
         std::vector<std::string_view> vtable;
     };
@@ -923,10 +923,11 @@ struct Verifier {
                 }
                 raw.members.emplace_back(name, k);
             }
-            const std::uint32_t nd = count(8);
+            const std::uint32_t nd = count(12);
             for (std::uint32_t j = 0; j < nd; j++) {
-                const std::uint32_t k = r.u32(), kc = r.u32();
+                const std::uint32_t k = r.u32(), kc = r.u32(), kt = r.u32();
                 raw.defaults.emplace_back(k, kc);
+                raw.default_types.emplace_back(k, kt);
             }
             const std::uint32_t nv = count(4);
             for (std::uint32_t j = 0; j < nv; j++)
@@ -1075,8 +1076,11 @@ struct Verifier {
                     if (shared >= c.fields.size() || c.fields[shared] != b.fields[shared] || c.types[shared] != b.types[shared])
                         refuse(name + ": its fields do not begin with its base's");
             }
-            for (const auto& [k, kc] : raw.defaults) {
-                if (k >= c.types.size() || c.fields[k].starts_with("<") || !fits(kc == 0 ? Val{V_ZERO, 0, 0} : constant(kc - 1), c.types[k]))
+            for (std::size_t j = 0; j < raw.defaults.size(); j++) {
+                const auto& [k, kc] = raw.defaults[j];
+                const std::uint32_t kt = raw.default_types[j].second;   // (the constant's, for a field that holds an Any)
+                if (k >= c.types.size() || c.fields[k].starts_with("<") || (kt != nothing && of(c.types[k]).tag != T_ANY)
+                    || !fits(kc == 0 ? Val{V_ZERO, 0, 0} : constant(kc - 1), kt == nothing ? c.types[k] : type_at(kt)))
                     refuse(name + ": a field's default of another type");
             }
             for (const auto& [kc, kt] : raw.member_values)

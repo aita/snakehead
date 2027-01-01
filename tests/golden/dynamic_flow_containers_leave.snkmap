@@ -72,34 +72,38 @@ file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
 40 6 from _dyn_class_parts import attributes
 file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
 file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
-39 21 def reduce(function, iterable, initial=_missing, /):
-43 22 """Apply a function of two arguments cumulatively to the items of an iterable, from left to right."""
-50 21 def reduce(function, iterable, initial=_missing, /):
-54 23 try:
-56 24 it = iter(iterable)
-l 55 58
-60 26 raise TypeError("reduce() arg 2 must support iteration") from None
-l 59 63
-70 27 if initial is _missing:
-72 28 value = next(it, _missing)
-76 29 if value is _missing:
-79 30 raise TypeError("reduce() of empty iterable with no initial value")
-83 32 value = initial
-89 33 for element in it:
-92 34 value = function(value, element)
-95 35 return value
-99 15 from _dyn_class_parts import attributes as _attributes
-103 16 from _dyn_docs import doc_of as _doc_of
-104 0 
-115 18 _missing = object()
-118 21 def reduce(function, iterable, initial=_missing, /):
-122 38 _kwd_mark = (object(),)
-127 289 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
-130 290 _NOT_SET = ("__module__", "__annotate__", "__type_params__")
-133 291 WRAPPER_ASSIGNMENTS = ("__module__", "__name__", "__qualname__", "__doc__", "__annotate__", "__type_params__")
-138 292 WRAPPER_UPDATES = ("__dict__",)
-141 295 def wraps(wrapped, assigned=WRAPPER_ASSIGNMENTS, updated=WRAPPER_UPDATES):
-150 15 from _dyn_class_parts import attributes as _attributes
+39 21 def reduce(function, iterable, /, *more, initial=_missing):
+47 22 """Apply a function of two arguments cumulatively to the items of an iterable, from left to right."""
+52 21 def reduce(function, iterable, /, *more, initial=_missing):
+60 23 if more:
+64 24 if len(more) > 1:
+67 25 raise TypeError(f"reduce() takes at most 3 arguments ({len(more) + 2} given)")
+72 26 initial = more[0]
+74 27 try:
+76 28 it = iter(iterable)
+l 75 78
+80 30 raise TypeError("reduce() arg 2 must support iteration") from None
+l 79 83
+90 31 if initial is _missing:
+92 32 value = next(it, _missing)
+96 33 if value is _missing:
+99 34 raise TypeError("reduce() of empty iterable with no initial value")
+103 36 value = initial
+109 37 for element in it:
+112 38 value = function(value, element)
+115 39 return value
+119 15 from _dyn_class_parts import attributes as _attributes
+123 16 from _dyn_docs import doc_of as _doc_of
+124 0 
+135 18 _missing = object()
+138 21 def reduce(function, iterable, /, *more, initial=_missing):
+142 42 _kwd_mark = (object(),)
+147 293 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
+150 294 _NOT_SET = ("__module__", "__annotate__", "__type_params__")
+153 295 WRAPPER_ASSIGNMENTS = ("__module__", "__name__", "__qualname__", "__doc__", "__annotate__", "__type_params__")
+158 296 WRAPPER_UPDATES = ("__dict__",)
+161 299 def wraps(wrapped, assigned=WRAPPER_ASSIGNMENTS, updated=WRAPPER_UPDATES):
+170 15 from _dyn_class_parts import attributes as _attributes
 file _dyn_itertools.cppm ../../stdlib/_dyn_itertools.py
 42 49 class accumulate:
 63 357 class starmap:
@@ -261,51 +265,51 @@ g 473
 508 97 show(functools.reduce(operator.add, (T(1), 2)).x)
 g 514
 515 97 show(functools.reduce(operator.add, (T(1), 2)).x)
-523 98 show((D(1) + 2.5).x)
-526 99 held = {"k": [D(1), 2]}
-532 100 show(functools.reduce(operator.add, held["k"]).x)
-g 538
-539 100 show(functools.reduce(operator.add, held["k"]).x)
-547 101 show((L(1) + 2.5).x)
-550 102 box = Box([L(1)])
-553 103 box.xs.append(2)
-556 104 show(functools.reduce(operator.add, box.xs).x)
-g 562
-563 104 show(functools.reduce(operator.add, box.xs).x)
-569 105 show((A(1) + 2.5).x)
-572 106 mixed = [A(1), 2]
-577 107 mixed = mixed if len(mixed) > 1 else 3
-583 108 show([getattr(q, "x", q) for q in itertools.accumulate(mixed, operator.add)])
-g 591
-592 108 show([getattr(q, "x", q) for q in itertools.accumulate(mixed, operator.add)])
-612 130 print((Kept(1) + 2.5).x)
-615 131 d = Dropper()
-616 132 del d[Kept(4)]
-618 133 try:
-620 134 raise Own(Kept(5))
-l 619 622
-624 136 print(e.n, operator.add(e.args[0], 2).x)
-l 623 634
-f 378 635 1 <module>
-639 0 
-g 773
-g 776
-g 795
-g 798
-g 817
-g 820
-g 840
-g 843
-g 846
-g 867
-g 870
-g 891
-g 894
-g 913
-g 916
-g 935
-g 938
-g 958
-g 977
-g 980
-g 995
+524 98 show((D(1) + 2.5).x)
+527 99 held = {"k": [D(1), 2]}
+533 100 show(functools.reduce(operator.add, held["k"]).x)
+g 539
+540 100 show(functools.reduce(operator.add, held["k"]).x)
+548 101 show((L(1) + 2.5).x)
+551 102 box = Box([L(1)])
+554 103 box.xs.append(2)
+557 104 show(functools.reduce(operator.add, box.xs).x)
+g 563
+564 104 show(functools.reduce(operator.add, box.xs).x)
+570 105 show((A(1) + 2.5).x)
+573 106 mixed = [A(1), 2]
+578 107 mixed = mixed if len(mixed) > 1 else 3
+584 108 show([getattr(q, "x", q) for q in itertools.accumulate(mixed, operator.add)])
+g 592
+593 108 show([getattr(q, "x", q) for q in itertools.accumulate(mixed, operator.add)])
+613 130 print((Kept(1) + 2.5).x)
+616 131 d = Dropper()
+617 132 del d[Kept(4)]
+619 133 try:
+621 134 raise Own(Kept(5))
+l 620 623
+625 136 print(e.n, operator.add(e.args[0], 2).x)
+l 624 635
+f 378 636 1 <module>
+640 0 
+g 774
+g 777
+g 796
+g 799
+g 818
+g 821
+g 841
+g 844
+g 847
+g 868
+g 871
+g 892
+g 895
+g 914
+g 917
+g 936
+g 939
+g 959
+g 978
+g 981
+g 996

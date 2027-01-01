@@ -1,4 +1,4 @@
-# error: 7:12: expected list[Any], got tuple[int, int]
+# SPDX-License-Identifier: MIT
 # snakehead: dynamic
 def size(xs: list) -> int:
     return len(xs)

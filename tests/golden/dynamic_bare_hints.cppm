@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <tuple>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -13,12 +14,12 @@ module;
 export module dynamic_bare_hints;
 
 import snakehead;
-import _dyn_collections;
 
 namespace snk::dynamic_bare_hints {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::Optional, py::dict, py::list, py::str, py::tuple_of;
+using py::Any, py::Int, py::Object, py::Optional, py::dict, py::list, py::set, py::str,
+        py::tuple_of;
 
 }  // namespace snk::dynamic_bare_hints
 
@@ -28,14 +29,14 @@ export namespace snk::dynamic_bare_hints {
 struct Bag : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Any> items = py::unfilled<list<Any>>();
+    Any items{};
     Any seen{};
     Any names{};
-    tuple_of<Any> one{};
+    Any one{};
     Any dyn_attrs_{};
 
     // L15: def __init__(self, items: list) -> None:
-    SNK_SMALL void init_(list<Any> items);
+    SNK_SMALL void init_(list<std::variant<double, Int, str>> items);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -68,9 +69,6 @@ struct Point : Object {
     void init_(tuple_of<Any> at, list<Any> tags);
 
     // L29: NamedTuple
-    SNK_SMALL Any _make(Any iterable);
-
-    // L29: NamedTuple
     SNK_SMALL str repr_();
 
     void trace_fields(py::Tracer& t) const;
@@ -91,36 +89,35 @@ inline Any snk_u_Zudyncls_ShapeZd_known{};
 inline Any snk_u_Zudyncls_ShapeZd_weights{};
 inline Any snk_u_Zudyncls_ShapeZd_order{};
 inline Any b{};
-inline Any r{};
 inline tuple_of<Any> snk_u_Zudyndef_RowZd_where = tuple_of<Any>(list<Any>::of_object(nullptr));
-inline list<Any> xs = list<Any>::of_object(nullptr);
+inline list<std::variant<Int, str>> xs = list<std::variant<Int, str>>::of_object(nullptr);
 inline bool snk_h_set_xs{};
+inline Row* r{};
 
 // L40: def collect(*args: int) -> tuple:
-SNK_SMALL tuple_of<Any> collect(tuple_of<Int> args);
+SNK_SMALL tuple_of<Int> collect(tuple_of<Int> args);
 
 // L44: def total(xs: list) -> int:
-Int total(list<Any> xs);
+Int total(list<Int> xs);
 
 // L51: def pick(d: dict, k: str, q: deque, f: frozenset, t: tuple | None = None) -> list:
-SNK_SMALL list<Any> pick(Any d, str k, ::snk::_dyn_collections::deque* q, Any f,
-        Optional<tuple_of<Any>> t = Optional<tuple_of<Any>>{py::nothing});
+SNK_SMALL Any pick(dict<str, Int> d, str k, Any q, Any f,
+        Optional<std::tuple<Int, Int, Int>> t = Optional<std::tuple<Int, Int, Int>>{py::nothing});
 
 // L55: def either(flag: bool) -> list:
-SNK_SMALL list<Any> either(bool flag);
+SNK_SMALL Any either(bool flag);
 
 // L61: def pairs(xs: list[tuple], more: dict[str, list]) -> tuple:
-SNK_SMALL tuple_of<Any> pairs(list<tuple_of<Any>> xs, dict<str, list<Any>> more);
+SNK_SMALL std::pair<std::pair<std::variant<Int, str>, Optional<Int>>,
+        list<std::variant<Int, str>>> pairs(
+        list<std::pair<std::variant<Int, str>, Optional<Int>>> xs,
+        dict<str, list<std::variant<Int, str>>> more);
 
 // L65: def numbered(s: set, t: "tuple") -> dict:
-Any numbered(Any s, tuple_of<Any> t);
-
-// L73: def never_called(xs: list, d: dict) -> list:
-SNK_SMALL list<Any> never_called(list<Any> xs, Any d);
+Any numbered(set<Int> s, std::tuple<Int> t);
 
 // L98: def shown(x: dict | int | None, y: list | str = "") -> str:
-str shown(Any x, std::variant<list<Any>, str> y =
-        std::variant<list<Any>, str>{std::in_place_index<1>, ""});
+str shown(Any x, Any y = py::box(str("")));
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
@@ -130,9 +127,9 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_u_Zudyncls_ShapeZd_weights);
     py::trace(tracer, snk_u_Zudyncls_ShapeZd_order);
     py::trace(tracer, b);
-    py::trace(tracer, r);
     py::trace(tracer, snk_u_Zudyndef_RowZd_where);
     py::trace(tracer, xs);
+    py::trace(tracer, r);
 }
 
 // dynamic_bare_hints.py's top, which the initialisation runs.

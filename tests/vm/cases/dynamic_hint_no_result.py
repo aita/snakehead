@@ -1,4 +1,4 @@
-# error: 3:1: f can reach its end without returning a int
+# SPDX-License-Identifier: MIT
 # snakehead: dynamic
 def f(n) -> int:
     if n > 1:

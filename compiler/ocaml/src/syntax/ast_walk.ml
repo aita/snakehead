@@ -1127,6 +1127,16 @@ let binding_sites (body : A.stmt list) name =
   and block b = List.fold_left (fun a s -> a + stmt s) 0 b in
   block body
 
+(* Whether the statements of a function give [n] a hint and never a value *)
+let only_declared (f : A.funcdef) n =
+  let rec bare (s : A.stmt) = match s.s with
+    | A.AnnAssign ({ desc = A.Name x; _ }, _, None, _) when x = n -> 1
+    | A.FunctionDef _ | A.ClassDef _ -> 0
+    | _ -> List.fold_left (List.fold_left (fun k s -> k + bare s)) 0 (blocks s) in
+  let a = f.fargs in
+  not (List.exists (fun (x : A.arg) -> x.name = n) (a.posonlyargs @ a.args @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg))
+  && binding_sites f.body n = List.fold_left (fun k s -> k + bare s) 0 f.body
+
 (* The `global` statements of a function's body (not of a nested def's), with where each is. *)
 let rec global_decls (body : A.stmt list) =
   List.concat_map (fun (s : A.stmt) ->

@@ -16,19 +16,17 @@ import snakehead;
 namespace snk::dynamic_generic_base {
 
 namespace py = snakehead;
-using py::Int, py::Object;
+using py::Any, py::Int, py::Object;
 
 }  // namespace snk::dynamic_generic_base
 
 export namespace snk::dynamic_generic_base {
 
-inline constexpr const char* snk_file_ = "dynamic_generic_base.py";
-
 // L5: class A[T]:
-template <class T>
 struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
 
     // L6: def v(self) -> int:
     virtual Int v();
@@ -36,33 +34,11 @@ struct A : Object {
     // L9: def w(self):
     SNK_SMALL Int w();
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-// L6: def v(self) -> int:
-template <class T> Int A<T>::v()
-{
-    return 5;
-}
-
-// L9: def w(self):
-template <class T> SNK_SMALL Int A<T>::w()
-{
-    SNK_DEF("w", 9, Int);
-
-    return v();
-}
-
-template <class T> void A<T>::trace_fields(py::Tracer&) const {}
-
-template <class T> const py::GcType A<T>::gc_type{sizeof(A<T>), &py::trace_object<A<T>>, nullptr,
-        false, 0, &A<T>::descriptor};
-template <class T> const py::Descriptor A<T>::descriptor{"A", nullptr, &A<T>::gc_type, "__main__",
-        py::type_id("__main__", "A"), py::Kind::Class, py::DescFlags::identity_eq,
-        py::object_offset_of<A<T>>};
-
 // L13: class B(A[int]):
-struct B : A<Int> {
+struct B : A {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 

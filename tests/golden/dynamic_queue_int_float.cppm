@@ -8,27 +8,25 @@
 // An int or a bool put into a queue that held floats, or ints, first: it stays what it is.
 module;
 
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_queue_int_float;
 
 import snakehead;
-import queue;
+import _dyn_queue;
 
 namespace snk::dynamic_queue_int_float {
 
 namespace py = snakehead;
-using py::Any;
 
 }  // namespace snk::dynamic_queue_int_float
 
 export namespace snk::dynamic_queue_int_float {
 
-inline ::snk::queue::Queue<Any>* q{};
-inline ::snk::queue::Queue<Any>* n{};
-inline ::snk::queue::LifoQueue<Any>* s{};
-inline ::snk::queue::SimpleQueue<Any>* t{};
+inline ::snk::_dyn_queue::Queue* q{};
+inline ::snk::_dyn_queue::Queue* n{};
+inline ::snk::_dyn_queue::LifoQueue* s{};
+inline ::snk::_dyn_queue::SimpleQueue* t{};
 
 // Those that only the main thread touches.
 inline void snk_h_trace_own(py::Tracer& tracer, void*) noexcept

@@ -26,9 +26,9 @@ namespace snk::dynamic_flow_wider {
 
 namespace py = snakehead;
 using py::Any, py::BaseException, py::Exception, py::FileNotFoundError, py::Generator, py::Int,
-        py::Iterator, py::KeyError, py::LookupError, py::OSError, py::Object, py::Optional,
-        py::StopIteration, py::TypeError, py::ValueError, py::bytearray, py::bytes, py::fn,
-        py::list, py::str, py::tuple_of;
+        py::KeyError, py::LookupError, py::OSError, py::Object, py::Optional, py::StopIteration,
+        py::TypeError, py::ValueError, py::bytearray, py::bytes, py::fn, py::list, py::str,
+        py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_flow_wider.py";
 
@@ -898,7 +898,7 @@ void operators()
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              return f(a[0], a[1]); });  SNK_KEEP(tmp_15); SNK_CHECK_GC(64);
     Any reduce_1 = ::snk::_dyn_functools::reduce(tmp_15, py::box(list<Any>{a, b, a}),
-            py::dyn::omitted_value());  SNK_KEEP(reduce_1); SNK_CHECK_GC(64);
+            tuple_of<Any>(), py::dyn::omitted_value());  SNK_KEEP(reduce_1); SNK_CHECK_GC(64);
     Any tmp_16 = py::dyn::is_a<Num>(a) ? py::dyn::as_a<Num>(a)->met
             : py::dyn::getattr(site_met_7, a);  SNK_KEEP(tmp_16); SNK_CHECK(64);
     dynamic_flow_wider::show(tuple_of<Any>{reduce_1, tmp_16});  SNK_CHECK(64);
@@ -1208,12 +1208,13 @@ void exceptions()
     static constinit const py::dyn::Site site_what_3{"what"};
     Any e = py::dyn::unbound();
     Any caught = py::dyn::unbound();
+    Any g = py::dyn::unbound();
     Any kept = py::dyn::unbound();
-            SNK_ROOTS(e, caught, kept, (Any) arg_1, (Any) tmp_1, (Any) arg_2, (Any) tmp_2,
+            SNK_ROOTS(e, caught, g, kept, (Any) arg_1, (Any) tmp_1, (Any) arg_2, (Any) tmp_2,
                     (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (py::shadow::ErasedWide) held,
-                    (Any) _dyn_e_186_4, (Any) tmp_6, (str) text_1, (Any) arg_3, (Iterator<Any>*) g,
-                    (Any) tmp_8, (Any) arg_4, (Any) tmp_9, (Any) arg_5, (Any) tmp_10, (Any) tmp_11,
-                    (Any) tmp_12, (Any) tmp_13, (Any) tmp_14);
+                    (Any) _dyn_e_186_4, (Any) tmp_6, (str) text_1, (Any) arg_3, (Any) tmp_8,
+                    (Any) arg_4, (Any) tmp_9, (Any) arg_5, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12,
+                    (Any) tmp_13, (Any) tmp_14);
     // L186: for e in (Known("s"), Below(2), Low("low"), KeyError("k"), FileNotFoundError(2,
     //         "none")):
     //           try:
@@ -1230,10 +1231,10 @@ void exceptions()
     //               print(o.errno)
     Any arg_1 = py::box(str("s"));  SNK_KEEP(arg_1); SNK_GC();
     Any tmp_1 = py::box(py::init(py::exception_new(py::make<Known>(), py::box(arg_1)), arg_1));
-            SNK_KEEP(tmp_1); SNK_DROP(arg_1); SNK_GC();
+            SNK_KEEP(tmp_1); SNK_GC();
     Any arg_2 = py::box(Int(2));  SNK_KEEP(arg_2); SNK_GC();
     Any tmp_2 = py::box(py::init(py::exception_new(py::make<Below>(), py::box(arg_2)), arg_2));
-            SNK_KEEP(tmp_2); SNK_DROP(arg_2); SNK_GC();
+            SNK_KEEP(tmp_2); SNK_GC();
     Any tmp_3 = py::box(py::exception_with<Low>(py::box(str("low"))));  SNK_KEEP(tmp_3); SNK_GC();
     Any tmp_4 = py::box(py::exception_with<KeyError>(py::box(str("k"))));
             SNK_KEEP(tmp_4); SNK_GC();
@@ -1268,7 +1269,6 @@ void exceptions()
             } SNK_END_TRY
         }
     }
-            SNK_DROP(caught);
     SNK_TRY {
         // L200: raise Below(None)
         Any arg_3 = Any();  SNK_KEEP(arg_3); SNK_GC();
@@ -1288,11 +1288,11 @@ void exceptions()
             e = py::dyn::unbound();  SNK_KEEP(e);
         } SNK_END_TRY
     } SNK_END_TRY
-    Iterator<Any>* g = py::make<dynamic_flow_wider::throwing>();  SNK_KEEP(g);
-    py::next_or_stop(g);  SNK_CHECK_GC(206);
+    g = py::dyn::from_iterator(py::make<dynamic_flow_wider::throwing>());  SNK_KEEP(g); SNK_GC();
+    py::dyn::run(py::dyn::Op(42), "", {g});  SNK_DROP(arg_1, arg_2, caught); SNK_CHECK_GC(206);
     // L207: show(g.throw(Known(2.5)))
-    Any tmp_8 = py::dyn::method_there(site_throw_1, py::dyn::from_iterator(g));
-            SNK_KEEP(tmp_8); SNK_DROP(g); SNK_CHECK_GC(207);
+    Any tmp_8 = py::dyn::method_there(site_throw_1, g);
+            SNK_KEEP(tmp_8); SNK_DROP(g); SNK_CHECK(207);
     Any arg_4 = py::box(2.5);  SNK_KEEP(arg_4); SNK_GC();
     Any tmp_9 = py::dyn::callmethod(site_throw_2, tmp_8,
             {py::box(py::init(py::exception_new(py::make<Known>(), py::box(arg_4)), arg_4))});

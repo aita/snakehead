@@ -1,38 +1,60 @@
 snakehead-sourcemap 1
 file generic_base_override_bare.cppm generic_base_override_bare.py
-31 7 class Base[T]:
-50 8 def __init__(self) -> None:
-54 9 self.xs: list[T] = []
-f 51 55 8 __init__
-58 11 def _put(self, item: T) -> None:
-60 12 self.xs.append(item)
-64 14 def put(self, item: T) -> None:
-68 15 self._put(item)
-f 65 69 14 put
-83 18 class Middle[T](Base[T]):
-103 22 class Numbers(Base[int]):
-114 27 class Texts(Middle[str]):
-125 32 class Pairs[K, V]:
-140 33 def shown(self, key: K, value: V) -> str:
-142 34 return "?"
-146 36 def text(self, key: K, value: V) -> str:
-151 37 return "<" + self.shown(key, value) + ">"
-f 147 153 36 text
-164 40 class Own(Pairs[str, int]):
+30 7 class Base[T]:
+55 18 class Middle[T](Base[T]):
+63 22 class Numbers(Base[int]):
+74 27 class Texts(Middle[str]):
+85 32 class Pairs[K, V]:
+100 40 class Own(Pairs[str, int]):
 file generic_base_override_bare.impl.cpp generic_base_override_bare.py
-25 23 def _put(self, item):
-29 24 super()._put(item + 1)
-f 26 30 23 _put
-33 28 def _put(self, item):
-37 29 super()._put(item + "!")
-f 34 38 28 _put
-41 41 def shown(self, key, value):
-46 42 return key.upper() + str(value + 1)
-f 42 49 41 shown
-52 45 n = Numbers()
-65 46 n.put(1)
-67 47 t = Texts()
-70 48 t.put("a")
-72 49 print(n.xs, t.xs, Own().text("k", 1))
-f 53 76 1 <module>
-80 45 n = Numbers()
+28 8 def __init__(self) -> None:
+32 9 self.xs: list[T] = []
+f 29 34 8 __init__
+37 11 def _put(self, item: T) -> None:
+39 12 self.xs.append(item)
+43 14 def put(self, item: T) -> None:
+48 15 self._put(item)
+f 44 49 14 put
+52 14 def put(self, item: T) -> None:
+57 15 self._put(item)
+f 53 59 14 put
+62 14 def put(self, item: T) -> None:
+67 15 self._put(item)
+f 63 69 14 put
+72 23 def _put(self, item):
+76 24 super()._put(item + 1)
+f 73 77 23 _put
+80 28 def _put(self, item):
+84 29 super()._put(item + "!")
+f 81 86 28 _put
+89 33 def shown(self, key: K, value: V) -> str:
+91 34 return "?"
+95 36 def text(self, key: K, value: V) -> str:
+100 37 return "<" + self.shown(key, value) + ">"
+f 96 102 36 text
+105 41 def shown(self, key, value):
+110 42 return key.upper() + str(value + 1)
+f 106 113 41 shown
+116 45 n = Numbers()
+130 46 n.put(1)
+132 47 t = Texts()
+135 48 t.put("a")
+137 49 print(n.xs, t.xs, Own().text("k", 1))
+f 117 141 1 <module>
+145 45 n = Numbers()
+g 250
+251 45 n = Numbers()
+g 253
+254 45 n = Numbers()
+g 257
+258 45 n = Numbers()
+g 278
+279 45 n = Numbers()
+g 292
+293 45 n = Numbers()
+g 307
+308 45 n = Numbers()
+g 312
+313 45 n = Numbers()
+g 327
+328 45 n = Numbers()

@@ -36,9 +36,9 @@ struct Numbers : Object {
 
     Any used(Any k);
 
-    SNK_SMALL std::tuple<double, double, Int, Int, Int, double> snk_h_ov200_used(Int k);
+    std::tuple<double, double, Int, Int, Int, double> snk_h_ov200_used(Int k);
 
-    SNK_SMALL std::tuple<double, double, Int, Int, Int, double> snk_h_ov250_used(double k);
+    std::tuple<double, double, Int, Int, Int, double> snk_h_ov250_used(double k);
 
     void trace_fields(py::Tracer& t) const;
 };

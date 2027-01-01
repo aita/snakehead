@@ -56,17 +56,17 @@ struct Loud : Tree {
 };
 
 inline Any snk_u_Zudyndef_makeZd_cls{};
-inline Any g{};
+inline Any it{};
 inline Any x{};
 inline bool snk_h_set_x{};
-inline Any it{};
+inline Generator<Int, py::NoneType, Int>* g{};
 inline Tree* deep{};
 inline Int i{};
 inline bool snk_h_set_i{};
 
 // L38: def sent(t: Tree) -> Generator[int, int, int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct snk_u_sent final : Generator<Int, Int, Int> {
+struct snk_u_sent final : Generator<Int, py::NoneType, Int> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -210,15 +210,15 @@ struct Loud_ZuZuiter_Zu final : Generator<Int, py::NoneType, py::NoneType> {
 };
 
 // L47: def make(lo, hi, cls=Tree):
-Any make(Int lo, Int hi, Any cls = Any::of_type(&py::dyn::omitted));
+Tree* make(Int lo, Int hi, Any cls = Any::of_type(&py::dyn::omitted));
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, snk_u_Zudyndef_makeZd_cls);
-    py::trace(tracer, g);
-    py::trace(tracer, x);
     py::trace(tracer, it);
+    py::trace(tracer, x);
+    py::trace(tracer, g);
     py::trace(tracer, deep);
     py::trace(tracer, i);
 }

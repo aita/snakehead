@@ -9,7 +9,6 @@
 //         C++, taken as in CPython on the VM
 module;
 
-#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -20,7 +19,7 @@ import snakehead;
 namespace snk::dyn_typed_none_sets {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::set, py::str;
+using py::Any, py::Object, py::str;
 
 }  // namespace snk::dyn_typed_none_sets
 
@@ -38,16 +37,12 @@ struct Animal : Object {
 
     void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(Animal* o) {
-         return py::hash_key(Int(o == nullptr ? 0 : py::identity_hash(o))); }
-inline bool key_equal(Animal* a, Animal* b) { return a == b; }
-inline void hashes_by_identity(Animal*) {}
 
 // L12: class Zoo:
 struct Zoo : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    set<Animal*> some = py::unfilled<set<Animal*>>();
+    Any some{};
     Any dyn_attrs_{};
 
     // L13: def __init__(self) -> None:

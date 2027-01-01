@@ -142,7 +142,7 @@ let stmt ~ret (s : stmt) =
   | _ -> ()
 
 let body (fast : H1.Tree.funcdef) ret b =
-  let ret = match fast.body with st :: _ when Hashtbl.mem Types.hinted_rets (!cur_mod, st.sloc) -> Some ret | _ -> None in
+  let ret = if Types.ret_written !cur_mod fast.body then Some ret else None in
   List.iter (iter_stmt (stmt ~ret)) b
 
 let look (p : program) =

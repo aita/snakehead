@@ -1162,7 +1162,10 @@ and load_unit_anew ~again ~may st (u : unit_) =
         let parsed = if Stdmods.in_dir u.path || in_loaded u.path then parsed else Syntax.Implicit_import.on_some_systems (Syntax.Network_names.module_ parsed) in
         let parsed = if Stdmods.in_dir u.path then parsed else
             let dynamic = is_dynamic st.dialects ~name:u.pyname u.path src parsed in
+            if !Syntax.Plain_hints.on && not dynamic then raise Syntax.Plain_hints.Typed_code;
+            let parsed = if !Syntax.Plain_hints.on then Syntax.Plain_hints.module_ (Syntax.Singledispatch.module_ parsed) else parsed in
             let parsed = if dynamic then Syntax.Type_aliases.module_ parsed else parsed in
+            let parsed = if !Syntax.Plain_hints.on then Syntax.Plain_hints.without_unread parsed else parsed in
             Syntax.Complex_forms.module_ ~dynamic ~loaded:(in_loaded u.path) (Syntax.Except_star.module_ ~dynamic parsed) in
         let parsed = if Stdmods.in_dir u.path then parsed else Syntax.Std_names.module_ ~dynamic:(is_dynamic st.dialects ~name:u.pyname u.path src parsed)
             ~up:(List.length (String.split_on_char '.' u.pyname) - if Filename.basename u.path = "__init__.py" && not (String.ends_with ~suffix:"__init__" u.pyname) then 0 else 1) parsed in
@@ -1246,6 +1249,13 @@ and load_unit_anew ~again ~may st (u : unit_) =
       let ast = Syntax.Typing_forms.module_ ~dynamic ast in
       let ast = if Stdmods.in_dir u.path then ast else Syntax.Split_empties.module_ ~dynamic ast in
       let ast = if (marked || dynamic) && not (Stdmods.in_dir u.path) then Syntax.Held_ranges.module_ (Syntax.Seen_dels.module_ ast) else ast in
+      if !Syntax.Plain_hints.on then
+        List.iter (fun (file, (h : A.expr), f) ->
+            if file = u.display then begin
+              if whole || !Syntax.Plain_hints.no_guess || Hashtbl.mem Anys.names (Anys.Field f) then
+                ignore (Dropped_hints.drop u.path h f "it is given a value that is not shown to be of that type")
+              else Hashtbl.replace Types.inferred_anns (u.cname, h.loc) ()
+            end) !Syntax.Plain_hints.guessed;
       let ast = if marked then Anys.with_type_imports u.path (if dynamic then Dropped_hints.without u.path ast else ast) else ast in
       (* collections, heapq and the like as dynamic code has them (Syntax.Twins) *)
       (* (a module that a program loads may not copy objects, as asdict() of any object does: the compiler's own there) *)
@@ -4007,7 +4017,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
   | exception Turned_gave_up -> present_order ()
   (* (a program is refused for what the present order says of it) *)
   | exception (Syntax.Diag.Error _ | Failure _) when !Flow.all_names -> present_order ()
-  | exception ((Syntax.Diag.Error _ | Failure _) as e) when !Types.typed_takes ->
+  | exception ((Syntax.Diag.Error _ | Failure _) as e) when !Types.typed_takes && not !Syntax.Plain_hints.on ->
     (* (what compiles without the marker compiles with it) *)
     let file = !Syntax.Diag.file in
     Anys.reset (); Dropped_hints.reset ();
@@ -4501,7 +4511,7 @@ and load_program_once ~first ~again ~project source : program =
 
 (* The program as it is written, and once more without its Any hints where it has such and the solver sees it whole (Bare_hints): what
    compiles, and what is warned of, is what the first load says *)
-let load_program ?(project : Project.t = Project.empty) source : program =
+let load_as_hinted ?(project : Project.t = Project.empty) source : program =
   let ids = !next_id, !next_site, Context.pctx.var_count in
   let from_start () = let a, b, c = ids in next_id := a; next_site := b; Context.pctx.var_count <- c; reset_by_id () in
   let load_program ~project source = Flow.gave_up := false; load_program ~project source in
@@ -4515,6 +4525,28 @@ let load_program ?(project : Project.t = Project.empty) source : program =
         match load_program ~project source with
         | p -> p
         | exception (Syntax.Diag.Error _ | Failure _) -> from_start (); as_written ())
+
+(* ... and without the hints of its modules, where all of them are in python mode and nothing but they calls them (Syntax.Plain_hints) *)
+let load_program ?(project : Project.t = Project.empty) source : program =
+  let alone = Syntax.Plain_hints.allowed && not (Project.has_host project) && project.register = Project.Reg_none && !loaded = None
+              && not !Dynamic.late_names && !Dynamic.forced = [] && not !making_units in
+  if not alone then load_as_hinted ~project source
+  else
+    let warnings = !Syntax.Diag.warnings in
+    Hashtbl.reset Syntax.Plain_hints.unread; Syntax.Plain_hints.guessed := []; Syntax.Plain_hints.no_guess := false;
+    let plain () = Fun.protect ~finally:(fun () -> Syntax.Plain_hints.on := false) (fun () -> Syntax.Plain_hints.on := true; load_as_hinted ~project source) in
+    let ids = !next_id, !next_site, Context.pctx.var_count in
+    match plain () with
+    (* (a guess that is no field's fault leaves a program without any type: once more without the guesses) *)
+    | p when !Syntax.Plain_hints.guessed <> [] && not !Syntax.Plain_hints.no_guess && Hashtbl.fold (fun path () any -> any || not (Stdmods.in_dir path)) Anys.whole false ->
+      let a, b, c = ids in
+      next_id := a; next_site := b; Context.pctx.var_count <- c; reset_by_id ();
+      Syntax.Diag.warnings := warnings;
+      Syntax.Plain_hints.no_guess := true;
+      ignore p;
+      plain ()
+    | p -> p
+    | exception Syntax.Plain_hints.Typed_code -> Syntax.Diag.warnings := warnings; load_as_hinted ~project source
 
 (* `snakehead library-unit NAME`: the standard module [name] and those that it imports, loaded by a program that does nothing else, and
    checked whole, in typed code and in dynamic code: gives the file of each, by its C++ name *)

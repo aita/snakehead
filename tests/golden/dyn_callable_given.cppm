@@ -15,7 +15,7 @@ import snakehead;
 namespace snk::dyn_callable_given {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::fn, py::list, py::str;
+using py::Any, py::Int, py::Object;
 
 }  // namespace snk::dyn_callable_given
 
@@ -28,7 +28,7 @@ struct A : Object {
     Any dyn_attrs_{};
 
     // L46: def m(self, n: int) -> int:
-    SNK_SMALL Int m(Int n);
+    SNK_SMALL Any m(Any n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -37,11 +37,11 @@ struct A : Object {
 struct Adder : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int k{};
+    Any k{};
     Any dyn_attrs_{};
 
     // L51: def __init__(self, k):
-    SNK_SMALL void init_(Int k);
+    SNK_SMALL void init_(Any k);
 
     // L54: def __call__(self, n):
     SNK_SMALL Any snk_u_ZuZucall_Zu(Any n);
@@ -54,26 +54,26 @@ struct Adder : Object {
 
 inline Any t{};
 inline Any g{};
-inline list<Any> seen = list<Any>::of_object(nullptr);
+inline Any seen{};
 inline Any e{};
 inline bool snk_h_set_e{};
 inline Any m{};
 inline bool snk_h_set_m{};
 
 // L8: def twice(f: Callable[[int], int], x: int) -> int:
-SNK_SMALL Int twice(fn<Int(Int)> f, Int x);
+SNK_SMALL Any twice(Any f, Any x);
 
 // L12: def join(f: Callable[[str, float], str], xs: list[str]) -> str:
-str join(fn<str(str, double)> f, list<str> xs);
+Any join(Any f, Any xs);
 
 // L16: def each(f: Callable[[int], None], n: int) -> None:
-SNK_SMALL void each(fn<void(Int)> f, Int n);
+SNK_SMALL void each(Any f, Any n);
 
 // L21: def maybe(f: Callable[[list[int]], int] | None) -> int:
-SNK_SMALL Int maybe(fn<Int(list<Int>)> f);
+SNK_SMALL Any maybe(Any f);
 
 // L25: def inc(n: int) -> int:
-SNK_SMALL Int inc(Int n);
+SNK_SMALL Any inc(Any n);
 
 // L29: def add(n):
 SNK_SMALL Any add(Any n);
@@ -89,7 +89,7 @@ void fails(Any n);
 
 // L64: lambda n:
 struct lambda_closure_0 {
-    Int operator()(Int n);
+    Any operator()(Any n);
 
     void trace_fields(py::Tracer&) const;
 };

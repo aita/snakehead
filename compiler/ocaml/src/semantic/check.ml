@@ -1287,6 +1287,7 @@ and check_unary fs loc op (a : A.expr) =
     match a.ty with
     | _ when fixed_int_of a <> None -> mk (Neg (unwiden a)) (unwiden a).ty loc   (* wraps *)
     | TInt ->
+      let a = counted a in
       let e = mk (Neg a) TInt loc in
       warn_wrapped e [ a ];   (* -(-2**63) wraps *)
       e
@@ -3725,7 +3726,16 @@ and calls_own_operator op (a : expr) (b : expr) =
      | None -> false)
   | _ -> false
 
+(* What `isinstance(v, int)` left of an Any, as an operand of arithmetic or a comparison: True is 1 there, in code whose hints say nothing
+   (elsewhere the value would lose its type, which is refused as it is read) *)
+and counted (x : expr) =
+  match x.e, x.ty with
+  | Call (Builtin { bk = AnyGet TInt; _ }, [ ({ e = Local _; _ } as y) ], _), TInt when !Syntax.Plain_hints.on && dynamic_now () ->
+    mk (IfExp (call_builtin (AnyIs TBool) TBool x.loc [ y ], bool_int (call_builtin (AnyGet TBool) TBool x.loc [ y ]), x)) TInt x.loc
+  | _ -> x
+
 and check_binop ?(direct = false) ?(aug = false) fs loc op (a : expr) (b : expr) =
+  let a, b = match op with A.BitAnd | A.BitOr | A.BitXor -> (a, b) | _ -> (counted a, counted b) in
   if (not aug) && calls_own_operator op a b then
     let c = match a.ty with TClass c -> c | _ -> assert false in
     dunder_of fs loc a c (Option.get (Dunders.binop op)) [ (b.loc, b) ] ~order:[ 0; 1 ]
@@ -5715,7 +5725,16 @@ and assert_never fs loc args kws =
   (match (unwiden x).ty with
    | TLiteral (_, []) -> ()
    | _ when is_exhausted fs x -> ()
+   | _ when dynamic_now () -> ()   (* (what runs there is told by the error, as in CPython) *)
    | t -> error x.loc "assert_never() of a value that may still be %s (it must have no value left: test each one before)" (ty_name t));
+  if dynamic_now () then begin
+    let e desc = A.mk desc loc in
+    let arg = List.hd args in
+    let shown = e (A.JoinedStr [ e (A.Constant (A.Str "Expected code to be unreachable, but got: ")); e (A.FormattedValue (arg, 114, Some (e (A.JoinedStr [ e (A.Constant (A.Str ".100")) ]))));
+                                 e (A.FormattedValue (e (A.IfExp (e (A.Compare (e (A.Call (a_name (Hidden.builtin "len") loc, [ e (A.Call (a_name (Hidden.builtin "repr") loc, [ arg ], [])) ], [])), [ A.Gt ],
+                                                                                [ e (A.Constant (A.Int "100")) ])), e (A.Constant (A.Str "...")), e (A.Constant (A.Str "")))), -1, None)) ]) in
+    call_builtin AssertFail TNone loc [ check_expr fs shown ]
+  end else
   call_builtin AssertFail TNone loc [ mk (Str "Expected code to be unreachable") TStr loc ]
 
 (* A call of nested function [v] with default values, by its name: its parameters are known. *)
@@ -9421,6 +9440,11 @@ and whose (b : expr) attr : cls list =
       let later = List.filter (fun n -> count n names > count n (List.map (fun (k : cls) -> k.cname) here)) names in
       let own = Syntax.Nested.own_name in
       let below = List.filter (fun k -> derives k c) here in
+      (* (an object of [c] itself has the one of a class above) *)
+      let rec inherits (k : cls) = match k.base with
+        | Some b -> List.memq (generic_of b) here || List.mem (generic_of b).cname names || inherits (generic_of b)
+        | None -> false in
+      if not (List.memq c below) && inherits c then [] else
       if List.exists (fun n -> Dynamic.derives (own n) (own c.cname)) later || not (List.for_all plain below) then [] else below
 
 (* o.attr of an Any [b] where each class that has the name gives it one type: that type, and the fields. What is read is
@@ -15273,7 +15297,7 @@ and for_iterate fs (iter : A.expr) loop (it : expr) =
   | t -> error iter.loc "iterating a %s is not supported yet" (ty_name t)
 
 (* return, of what the function gives (a generator's return type, an async def's result) *)
-and hinted_ret fs = match fs.body_ast with st :: _ -> Hashtbl.mem hinted_rets (!cur_mod, st.sloc) | [] -> false
+and hinted_ret fs = ret_written !cur_mod fs.body_ast
 and check_return fs loc (v : A.expr option) =
   match (v, fctx.meth) with
   | Some { desc = A.Name ("NotImplemented", _); _ }, Some m
@@ -18392,7 +18416,9 @@ let import_cffi menv mod_name modname (names : A.alias list) =
    (`snakehead`). *)
 let import_names menv modname (names : A.alias list) =
   let lang = modname = "snakehead" in
-  List.iter (fun (a : A.alias) ->
+  (* (one that the module reads nowhere, as its hints went, may be one that there is not) *)
+  let unread (a : A.alias) = Hashtbl.mem Syntax.Plain_hints.unread (!Syntax.Diag.file, Option.value a.asname ~default:a.aname) in
+  List.iter (fun (a : A.alias) -> try
       let ok = match (modname, a.aname) with
         | "collections.abc", "Callable" | "typing", "Callable"
         | "dataclasses", ("dataclass" | "field" | "InitVar" | "KW_ONLY" | "replace" | "astuple" | "asdict" | "fields" | "FrozenInstanceError")
@@ -18467,7 +18493,8 @@ let import_names menv modname (names : A.alias list) =
       end;
       if modname = "dataclasses" && a.aname = "FrozenInstanceError" then
         Hashtbl.replace menv.globals a.aname (GClass Exceptions.frozen_instance_error)
-      else Hashtbl.replace menv.globals (if own then Option.value a.asname ~default:a.aname else a.aname) (GTyping a.aname)) names
+      else Hashtbl.replace menv.globals (if own then Option.value a.asname ~default:a.aname else a.aname) (GTyping a.aname)
+    with Syntax.Diag.Error _ when unread a -> ()) names
 
 (* The module's top level, in order: its imports (into [menv]), __all__, the main guard (of the
    program's first module, [root]) and its definitions by name. Gives the host APIs it

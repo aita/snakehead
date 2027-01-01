@@ -1,0 +1,187 @@
+(* SPDX-License-Identifier: MIT *)
+(* A module in python mode without its hints (docs/no-hints.md, "Hints in dynamic code").
+
+   CPython reads no hint as a program runs: `def f(x: float)` is given an int and keeps it, `n: int = None` is fine. So the hints go before
+   anything looks at the tree, and the types are found as those of a program without hints:
+
+       def f(x: float, n: int = None) -> str: ...      -->     def f(x, n=None): ...
+       total: int = 0                                  -->     total = 0
+
+   What stays: the fields of a class that something reads the hints of (@dataclass, a NamedTuple, a TypedDict, a Protocol), each as one of Any
+   where a value shows that its hint is not the type of all that it holds ([guessed]), with its InitVar or KW_ONLY; the hints of a def with a decorator of snakehead's; the class that @f.register reads
+   (Syntax.Singledispatch, before this). What `if TYPE_CHECKING:` holds goes too: it is False as a program runs.
+
+   Type arguments of a base go as well, and Generic, which gives nothing but them: `class A(Generic[T], Base[int])` is `class A(Base)`. `A[int]` of such
+   a class is A.
+
+   Only in a program all of whose own modules are in that mode and that no host calls. Where typed code imports such a module, its functions have
+   the types that their hints say, until the values that go from one to the other are looked at there (Front.load_program). *)
+
+module A = Ast
+module W = Ast_walk
+
+(* Whether the program is one whose hints go, and whether a module was met that says it is not. Lifetime: one program *)
+let on = ref false
+exception Typed_code
+
+(* (`snakehead check` and the tools may ask for the hints as they were: SNAKEHEAD_PLAIN_HINTS=0) *)
+let allowed = Sys.getenv_opt "SNAKEHEAD_PLAIN_HINTS" <> Some "0"
+
+let last = Loaded.last
+let used_any = ref false
+let any loc = used_any := true; A.mk (A.Name "Any") loc
+let is names (e : A.expr) = match e.desc with A.Name _ | A.Attribute _ -> List.mem (last e) names | _ -> false
+
+(* The hints that such fields keep as a guess: the file as errors name it, the hint and the field. Each place that gives the field a value is looked at as
+   for a type that was found, which no value may be made fit, and the first one that does not prove it makes the field one of Any
+   (Semantic.Front, Semantic.Dropped_hints). Lifetime: one program *)
+let guessed : (string * A.expr * string) list ref = ref []
+let no_guess = ref false   (* (none of them any more: a program that they leave without types, which the others would find) *)
+
+(* What a field keeps of its hint; a ClassVar is none, but a name of the class's *)
+let class_var (a : A.expr) = is [ "ClassVar" ] a || (match a.desc with A.Subscript (b, _) -> is [ "ClassVar" ] b | _ -> false)
+let field name (a : A.expr) = match a.desc with
+  | _ when is [ "KW_ONLY"; "InitVar" ] a -> a
+  | A.Subscript (b, i) when is [ "InitVar" ] b -> { a with desc = A.Subscript (b, any i.loc) }
+  | _ when is [ "Any" ] a || a.desc = A.Constant A.None_ -> any a.loc
+  | _ -> guessed := (!Diag.file, a, name) :: !guessed; a
+(* (`x: "ClassVar[int]"`: dataclasses reads the text) *)
+let written (a : A.expr) = match a.desc with
+  | A.Constant (A.Str s) when List.exists (fun w -> Ast_walk.mentions_word w s) [ "ClassVar"; "InitVar"; "KW_ONLY" ] -> (try W.parse_string_annotation a.loc s with Diag.Error _ -> a)
+  | _ -> a
+
+(* @dataclass(order=True), whose comparisons the checker writes for fields of types that have an order: __lt__ and the others written out, as the fields
+   are Any's now. Those of a class above are asked of dataclasses.fields() *)
+let orders = [ ("__lt__", A.Lt); ("__le__", A.LtE); ("__gt__", A.Gt); ("__ge__", A.GtE) ]
+let used_order = ref false
+let with_order (c : A.classdef) loc : A.classdef =
+  let is_order (k : A.keyword) = k.arg = Some "order" && k.value.desc = A.Constant (A.Bool true) in
+  let found = List.exists (fun (d : A.expr) -> match d.desc with A.Call (f, _, kws) -> last f = "dataclass" && List.exists is_order kws | _ -> false) c.cdecorators in
+  if not found || List.exists (fun (n, _) -> List.exists (fun s -> W.def_name s = Some n) c.cbody) orders then c
+  else begin
+    let n = ref 0 in
+    let e desc = incr n; A.mk desc { loc with A.col = 400_000 + !n } in
+    let name x = e (A.Name x) in
+    let compared = List.filter_map (fun (s : A.stmt) -> match s.s with
+        | A.AnnAssign ({ desc = A.Name f; _ }, h, v, _) when not (class_var (written h)) && not (is [ "KW_ONLY" ] (written h))
+                                                            && not (match (written h).desc with A.Subscript (b, _) -> is [ "InitVar" ] b | _ -> is [ "InitVar" ] (written h)) ->
+          (match v with
+           | Some { desc = A.Call (g, _, kws); _ } when last g = "field"
+                                                       && List.exists (fun (k : A.keyword) -> k.arg = Some "compare" && k.value.desc = A.Constant (A.Bool false)) kws -> None
+           | _ -> Some f)
+        | _ -> None) c.cbody in
+    let arg name : A.arg = { A.name; annotation = None; aloc = loc } in
+    let meth (m, op) : A.stmt =
+      let st s = { A.s; sloc = loc } in
+      let body =
+        if c.bases <> [] then begin
+          used_order := true;
+          [ st (A.Return (Some (e (A.Call (name "_snk_dataclass_order", [ name "self"; name "other"; e (A.Constant (A.Str m)) ], []))))) ]
+        end
+        else
+          let of_ o = e (A.Tuple (List.map (fun f -> e (A.Attribute (name o, f))) compared)) in
+          let type_ o = e (A.Call (name "type", [ name o ], [])) in
+          [ st (A.If (e (A.Compare (type_ "other", [ A.Is ], [ type_ "self" ])), [ st (A.Return (Some (e (A.Compare (of_ "self", [ op ], [ of_ "other" ]))))) ], []));
+            st (A.Return (Some (name "NotImplemented"))) ] in
+      st (A.FunctionDef { A.fname = m; type_params = []; decorators = []; returns = None; is_async = false; body;
+                          fargs = { A.posonlyargs = []; args = [ arg "self"; arg "other" ]; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } }) in
+    let without (d : A.expr) = match d.desc with A.Call (f, xs, kws) when last f = "dataclass" -> { d with desc = A.Call (f, xs, List.filter (fun k -> not (is_order k)) kws) } | _ -> d in
+    { c with cdecorators = List.map without c.cdecorators; cbody = c.cbody @ List.map meth orders }
+  end
+
+let module_ (m : A.module_) : A.module_ =
+  used_order := false; used_any := false;
+  (* the names of snakehead's own, whose decorators read hints *)
+  let own = Hashtbl.create 4 in
+  let rec imports (s : A.stmt) =
+    (match s.s with
+     | A.ImportFrom (Some src, als, 0) when src = "snakehead" || String.starts_with ~prefix:"snakehead." src ->
+       List.iter (fun (a : A.alias) -> Hashtbl.replace own (Option.value a.asname ~default:a.aname) ()) als
+     | A.Import als -> List.iter (fun (a : A.alias) -> if String.starts_with ~prefix:"snakehead" a.aname then Hashtbl.replace own (Option.value a.asname ~default:"snakehead") ()) als
+     | _ -> ());
+    List.iter (List.iter imports) (W.blocks s) in
+  List.iter imports m.body;
+  let rec root (e : A.expr) = match e.desc with A.Name n -> n | A.Attribute (b, _) | A.Call (b, _, _) | A.Subscript (b, _) -> root b | _ -> "" in
+  (* (a type that only snakehead has: f32, a Ptr) *)
+  let special (h : A.expr) = Hashtbl.length own > 0 && W.exists_expr (fun e -> match e.desc with A.Name n -> Hashtbl.mem own n | _ -> false) h in
+  let hint = function Some h when special h -> Some h | _ -> None in
+  let bare (a : A.arg) = { a with A.annotation = hint a.annotation } in
+  let arguments (a : A.arguments) =
+    { a with posonlyargs = List.map bare a.posonlyargs; args = List.map bare a.args; vararg = Option.map bare a.vararg;
+             kwonlyargs = List.map bare a.kwonlyargs; kwarg = Option.map bare a.kwarg } in
+  (* the classes with type arguments, by the names that the module has for them *)
+  let generic = Hashtbl.create 4 in
+  let rec classes (s : A.stmt) =
+    (match s.s with
+     | A.ClassDef c ->
+       if c.ctype_params <> [] || List.exists (fun (b : A.expr) -> match b.desc with A.Subscript (b, _) -> is [ "Generic"; "Protocol" ] b | _ -> false) c.bases then Hashtbl.replace generic c.cname ();
+       List.iter classes c.cbody
+     | A.FunctionDef f -> List.iter classes f.body
+     | _ -> ());
+    List.iter (List.iter classes) (W.blocks s) in
+  List.iter classes m.body;
+  let bases bs = List.filter_map (fun (b : A.expr) -> match b.desc with
+      | _ when is [ "Generic" ] b -> None
+      | A.Subscript (b, _) when is [ "Generic" ] b -> None
+      | A.Subscript (({ desc = A.Name _ | A.Attribute _; _ } as b), _) -> Some b
+      | _ -> Some b) bs in
+  let expr (e : A.expr) = match e.desc with
+    (* (list[int]() is list()) *)
+    | A.Call ({ desc = A.Subscript (({ desc = A.Name ("list" | "dict" | "set" | "tuple" | "frozenset" | "deque" | "defaultdict" | "OrderedDict" | "Counter"); _ } as c), _); _ }, xs, kws) ->
+      { e with desc = A.Call (c, xs, kws) }
+    | A.Subscript (({ desc = A.Name n; _ } as c), _) when Hashtbl.mem generic n -> c | _ -> e in
+  let reads names (body : A.stmt list) = List.exists (fun (t : A.type_param) -> Implicit_import.reads t.tname body) names in
+  let rec block ?within ~fields body = match List.concat_map (stmt ?within ~fields) body, body with
+    | [], s :: _ -> [ { s with A.s = A.Pass } ]
+    | ss, _ -> ss
+  and stmt ?within ~fields (s : A.stmt) : A.stmt list = match s.s with
+    | A.FunctionDef f when List.exists (fun d -> Hashtbl.mem own (root d)) f.decorators -> [ s ]
+    | A.FunctionDef f ->
+      let body = block ~within:f ~fields:false f.body in
+      [ { s with s = A.FunctionDef { f with type_params = (if reads f.type_params body then f.type_params else []); fargs = arguments f.fargs; returns = hint f.returns; body } } ]
+    | A.ClassDef c ->
+      let c = with_order c s.sloc in
+      (* (@f.register on a method, of a functools.singledispatchmethod: the class that its hint names) *)
+      let registered (x : A.stmt) = match x.s with
+        | A.FunctionDef ({ fargs = { posonlyargs; args; _ }; _ } as f) ->
+          let by = match posonlyargs @ args with _ :: { A.annotation = Some h; _ } :: _ -> Some h | _ -> None in
+          let decorator (d : A.expr) = match d.desc, by with A.Attribute (_, "register"), Some h -> { d with desc = A.Call (d, [ h ], []) } | _ -> d in
+          { x with s = A.FunctionDef { f with decorators = List.map decorator f.decorators } }
+        | _ -> x in
+      let c = { c with cbody = List.map registered c.cbody } in
+      let cbody_params = if reads c.ctype_params c.cbody then c.ctype_params else [] in
+      [ { s with s = A.ClassDef { c with ctype_params = cbody_params; bases = bases c.bases; cbody = block ~fields:(c.cdecorators <> [] || Loaded.reads_hints c) c.cbody } } ]
+    | A.AnnAssign (_, h, _, _) when special h -> [ s ]
+    | A.AnnAssign (_, h, _, _) when is [ "TypeAlias" ] h -> [ s ]
+    | A.AnnAssign (t, h, v, simple) when fields && not (class_var (written h)) -> [ { s with s = A.AnnAssign (t, field (last t) (written h), v, simple) } ]
+    | A.AnnAssign (t, _, Some v, _) -> [ { s with s = A.Assign ([ t ], v) } ]
+    (* (`y: int` alone makes y the function's own, which a read before a value finds unbound) *)
+    | A.AnnAssign (({ desc = A.Name n; _ } as t), h, None, true) when Option.fold ~none:false ~some:(fun f -> W.only_declared f n) within ->
+      [ { s with s = A.Assign ([ t ], { h with desc = A.Constant A.None_ }) }; { s with s = A.Delete [ t ] } ]
+    | A.AnnAssign _ -> []
+    | A.If (t, _, orelse) when is [ "TYPE_CHECKING" ] t -> List.concat_map (stmt ?within ~fields) orelse
+    | A.If ({ desc = A.UnaryOp (A.Not, t); _ }, body, _) when is [ "TYPE_CHECKING" ] t -> List.concat_map (stmt ?within ~fields) body
+    | _ -> [ W.map_blocks (fun b -> if b = [] then [] else block ?within ~fields b) s ] in
+  let body = List.concat_map (stmt ~fields:false) m.body in
+  let body = List.map (Ctxmgr.map_stmt expr) body in
+  let body = if !used_any && not (Implicit_import.binds "Any" body) then Implicit_import.add ~m:"typing" "Any" body else body in
+  { A.body = if !used_order then Implicit_import.add ~m:"_dyn_dataclasses" ~as_:"_snk_dataclass_order" "_order" body else body }
+
+(* The names that a module imports of typing and its like and reads nowhere now, by the name errors give the module: one that Snakehead does not have
+   is no error there (Check.import_names). A TypeVar that only hints read goes. Lifetime: one program *)
+let unread : (string * string, unit) Hashtbl.t = Hashtbl.create 16
+let without_unread (m : A.module_) : A.module_ =
+  let body = List.filter (fun (s : A.stmt) -> match s.s with
+      | A.Assign ([ { desc = A.Name n; _ } ], { desc = A.Call (f, _, _); _ }) when is [ "TypeVar"; "ParamSpec"; "TypeVarTuple" ] f ->
+        List.length (List.filter (fun s -> Implicit_import.reads n [ s ]) m.body) > (if Implicit_import.reads n [ s ] then 1 else 0)
+      | _ -> true) m.body in
+  let body = if body = [] then m.body else body in
+  let rec imports (s : A.stmt) =
+    (match s.s with
+     | A.ImportFrom (Some ("typing" | "typing_extensions" | "collections.abc" | "types" | "contextlib" | "re"), als, 0) ->
+       List.iter (fun (a : A.alias) -> let n = Option.value a.asname ~default:a.aname in
+                   if not (Implicit_import.reads n body) then Hashtbl.replace unread (!Diag.file, n) ()) als
+     | _ -> ());
+    List.iter (List.iter imports) (W.blocks s) in
+  List.iter imports body;
+  { A.body }

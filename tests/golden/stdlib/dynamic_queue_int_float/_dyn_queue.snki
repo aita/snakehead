@@ -1,0 +1,41 @@
+snakehead-interface 1
+module _dyn_queue (../../stdlib/_dyn_queue.py)
+imports threading collections queue time
+class Queue: heap
+  field maxsize: Any
+  field queue: deque[Any]
+  field mutex: Any
+  field not_empty: Any
+  field not_full: Any
+  field all_tasks_done: Any
+  field unfinished_tasks: Any
+  field is_shutdown: Any
+  def __init__(maxsize: Any) -> None: may raise OverflowError, ValueError, AttributeError, TypeError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, queue.Empty, queue.Full, queue.ShutDown; may allocate; escapes maxsize
+  def task_done() -> None: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, queue.Empty, queue.Full, queue.ShutDown, BaseException; may allocate
+  def join() -> None: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, queue.Empty, queue.Full, queue.ShutDown, BaseException; may allocate
+  def qsize() -> Any: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, queue.Empty, queue.Full, queue.ShutDown, BaseException; may allocate
+  def empty() -> Any: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, queue.Empty, queue.Full, queue.ShutDown, BaseException; may allocate
+  def full() -> Any: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, queue.Empty, queue.Full, queue.ShutDown, BaseException; may allocate
+  def put(item: Any, block: Any, timeout: Any) -> None: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, queue.Empty, queue.Full, queue.ShutDown, BaseException; may allocate; escapes item, block, timeout
+  def get(block: Any, timeout: Any) -> Any: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, queue.Empty, queue.Full, queue.ShutDown, BaseException; may allocate; escapes block, timeout
+  def put_nowait(item: Any) -> Any: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, queue.Empty, queue.Full, queue.ShutDown, BaseException; may allocate; escapes item
+  def get_nowait() -> Any: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, queue.Empty, queue.Full, queue.ShutDown, BaseException; may allocate
+  def shutdown(immediate: Any) -> None: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, queue.Empty, queue.Full, queue.ShutDown, BaseException; may allocate; escapes immediate
+  def _init(maxsize: Any) -> None: noalloc
+  def _qsize() -> Any: may raise AttributeError; noalloc
+  def _put(item: Any) -> None: may raise AttributeError, TypeError, IndexError, ValueError, KeyError; may allocate; escapes item
+  def _get() -> Any: virtual; may raise AttributeError, IndexError, TypeError, ValueError, KeyError; may allocate; overridden in _dyn_queue.LifoQueue
+class LifoQueue(Queue): heap
+  def _get() -> Any: may raise AttributeError, IndexError, TypeError, ValueError, KeyError; may allocate
+class SimpleQueue: heap
+  field _queue: deque[Any]
+  field _some: Any
+  def __init__() -> None: may raise OverflowError, ValueError, RuntimeError, TypeError, IndexError, KeyError; may allocate
+  def put(item: Any, block: Any, timeout: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, queue.Empty, queue.Full, queue.ShutDown, BaseException; may allocate; escapes item
+  def get(block: Any, timeout: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, queue.Empty, queue.Full, queue.ShutDown, BaseException; may allocate; escapes block, timeout
+  def put_nowait(item: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, queue.Empty, queue.Full, queue.ShutDown, BaseException; may allocate; escapes item
+  def get_nowait() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, queue.Empty, queue.Full, queue.ShutDown, BaseException; may allocate
+  def empty() -> Any: noalloc
+  def qsize() -> Any: noalloc
+def $init() -> None: may allocate
+cpp-interface 6caee87e525d4c3f556eb1d632c96731

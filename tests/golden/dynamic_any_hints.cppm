@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::dynamic_any_hints {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::str;
+using py::Any, py::Int, py::Object, py::Optional, py::list, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -55,7 +55,7 @@ struct Vec : Object {
     static const py::Descriptor descriptor;
     Any x{};
     std::variant<double, Int> y{};
-    Any tag{};
+    Optional<list<std::variant<Int, str>>> tag{};
     Any dyn_attrs_{};
 
     // L12: def __init__(self, x: Any, y: Any = 0) -> None:

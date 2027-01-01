@@ -19,6 +19,7 @@ let own_class_attr (c : cls) attr =
   match Hashtbl.find_opt pctx.module_globals c.cmod with
   | Some g -> (match Hashtbl.find_opt g (Dynamic.class_attr_global c.cname attr) with Some (GVar _) -> true | _ -> false)
   | None -> false
+let () = Stdmods.has_attribute := own_class_attr
 
 (* (such an attribute hides what the exception holds, as a constant of the class does) *)
 let held_by_exception (c : cls) f =
@@ -144,7 +145,8 @@ let dc_init_fields (d : cls) =
 let dc_init_params (d : cls) =
   List.map (fun f ->
       let pdefault = if f.fopts.ffactory <> None then Some factory_default else f.fdefault in
-      { pname = Syntax.Own_member.unmarked f.fname; pty = f.fty; pdefault; pvar = (let v = new_var f.fname f.fty in note_var v; v);   (* (always annotated) *)
+      { pname = Syntax.Own_member.unmarked f.fname; pty = f.fty; pdefault; (* (always annotated) *)
+        pvar = (let v = new_var f.fname f.fty in if f.fopts.finitvar || hinted_field d f then note_var v else Hashtbl.replace field_params v.vid f.fname; v);
         pkind = (if f.fopts.fkw_only then KwOnly else Positional) }) (dc_init_fields d)
 
 (* How many of them a call may pass by position (the others are keyword-only). *)
@@ -1617,7 +1619,7 @@ let factory_expr (v : A.expr) : A.expr =
 (* A dataclass field [f] of type [ty] with its default [d]: a constant, or field(...) with its
    options; [kw_default]: keyword-only unless field() says otherwise (kw_only=True on the
    class, or after KW_ONLY). *)
-let dc_field menv ~const ~kw_default ?(tags = []) (f : string) (loc : A.loc) ty ~initvar (d : A.expr option) : field =
+let dc_field menv ~const ~kw_default ?(written = true) ?(tags = []) (f : string) (loc : A.loc) ty ~initvar (d : A.expr option) : field =
   let init = ref true and repr = ref true and compare = ref true and hash = ref None and kw = ref kw_default in
   let factory = ref None and default = ref None and meta = ref [] in
   let set_default (v : A.expr) =
@@ -1630,7 +1632,7 @@ let dc_field menv ~const ~kw_default ?(tags = []) (f : string) (loc : A.loc) ty 
      | _ -> ());
     in_field_default := true;
     let x = Fun.protect ~finally:(fun () -> in_field_default := false) (fun () -> at_def_time (fun () -> const menv v)) in
-    default := Some (into true (fun () -> expect_ty v.loc ~target:ty x)) in
+    default := Some (into ?who:(if written then None else Some (Attr f)) written (fun () -> expect_ty v.loc ~target:ty x)) in
   (match d with
    | None -> ()
    | Some { desc = A.Call ({ desc = A.Name ("field", _); _ }, args, kws); loc = cl } when typing_name menv "field" ->
@@ -1963,7 +1965,7 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
           | _ -> ()
         end;
         let fld = { fname = f; fty = ty; fdefault = None; floc = loc; fopts = plain_fopts () } in
-        note_field cls.cmod fld;
+        if written_ann ann then note_field cls.cmod fld;
         (* a TypedDict is a dataclass: dc_fields_of makes its fields of these *)
         if td then own := !own @ [ fld ] else cls.fields <- cls.fields @ [ fld ];
         (match cls.ckind with
@@ -2066,8 +2068,8 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
         if tags <> [] && initvar then error ann.loc "an InitVar's Annotated extras are not supported";
         let ty = ann_ty menv ann in
         if List.exists (fun (g : field) -> g.fname = f) !own then error loc "field %s is defined twice" f;
-        let fld = dc_field menv ~const ~kw_default:(class_kw || !kw_marker) ~tags f loc ty ~initvar d in
-        note_field cls.cmod fld;
+        let fld = dc_field menv ~const ~kw_default:(class_kw || !kw_marker) ~written:(initvar || written_ann ann) ~tags f loc ty ~initvar d in
+        if written_ann ann then note_field cls.cmod fld;
         own := !own @ [ fld ];
         []
       | A.FunctionDef _ when (match cls.ckind with CKTypedDict _ -> true | _ -> false) ->
@@ -2269,6 +2271,10 @@ let default_exprs (f : A.funcdef) =
    and whose Any result is read as [b]'s when it comes back (Types.dyn_to); [stars]: [m]'s *args has a hint (one without
    has no type while types are looked for, and a method that nothing gives one is made no function) *)
 let widens ?(dynamic = false) ?(stars = true) (b : signature) (m : signature) =
+  (* (a list or a dict that the caller, which is typed code, gives a parameter of dynamic code: one of Anys made of it, as of any such value) *)
+  let rec container = function
+    | TList t | TSet t -> held t | TDict (k, v) -> held k && held v | _ -> false
+  and held t = unboxable t = None || container t in
   let n = List.length b.params in
   let fits ~target ty =
     let probe = mk (Local (new_var "probe" ty)) ty A.no_loc in
@@ -2285,7 +2291,7 @@ let widens ?(dynamic = false) ?(stars = true) (b : signature) (m : signature) =
   List.length m.params >= n
   && List.for_all (fun (p : param) -> plain p || (p.pkind = VarArgs && List.length m.params = n && p == List.nth b.params (n - 1))) b.params
   && List.for_all2 (fun (x : param) (y : param) ->
-      rest x y || plain x && plain y && (x.pkind = PosOnly || (y.pkind = Positional && x.pname = y.pname)) && fits ~target:y.pty x.pty)
+      rest x y || plain x && plain y && (x.pkind = PosOnly || (y.pkind = Positional && x.pname = y.pname)) && (fits ~target:y.pty x.pty || (dynamic && y.pty = TAny && container x.pty)))
     b.params (List.filteri (fun i _ -> i < n) m.params)
   && List.for_all (fun (p : param) -> p.pdefault <> None || (p.pkind = VarArgs && stars && not dynamic)) (List.filteri (fun i _ -> i >= n) m.params)
   && (if dynamic && b.ret = TAny && (match m.ret with TGen _ | TIter _ -> true | _ -> false) then true   (* (boxed as it is) *)

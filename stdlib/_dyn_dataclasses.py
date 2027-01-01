@@ -157,3 +157,17 @@ def replace(obj, /, **changes):
         if name not in changes:
             changes[name] = getattr(obj, name)
     return type(obj)(**changes)
+
+
+def _order(a, b, op):
+    """The comparison `op` that @dataclass(order=True) gives a class with a base (compiler/ocaml/src/syntax/plain_hints.ml)."""
+    if type(a) is not type(b):
+        return NotImplemented
+    names = [f.name for f in fields(a) if f.compare]
+    x = tuple(getattr(a, n) for n in names)
+    y = tuple(getattr(b, n) for n in names)
+    if op == "__lt__":
+        return x < y
+    if op == "__le__":
+        return x <= y
+    return x > y if op == "__gt__" else x >= y

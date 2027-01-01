@@ -88,7 +88,7 @@ struct M : Object {
     SNK_SMALL M* enter_();
 
     // L18: def __exit__(self, t, v: BaseException | None, tb):
-    SNK_SMALL str exit_(const py::Descriptor* t_given, BaseException* v, py::Traceback*);
+    SNK_SMALL str exit_(Any t, Any v, Any tb);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -103,7 +103,7 @@ struct T : Object {
     SNK_SMALL T* enter_();
 
     // L27: def __exit__(self, t, v: BaseException | None, tb: object) -> None:
-    SNK_SMALL bool exit_(BaseException* v);
+    SNK_SMALL void exit_(Any t, Any v, Any tb);
 
     void trace_fields(py::Tracer& t) const;
 };

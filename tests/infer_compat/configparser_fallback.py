@@ -1,4 +1,4 @@
-# differs: typed dynamic
+# differs: typed
 # an int fallback of get(): an error, or a TypeError as it runs
 import configparser
 c = configparser.ConfigParser()

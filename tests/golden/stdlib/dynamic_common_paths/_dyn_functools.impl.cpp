@@ -36,7 +36,7 @@ namespace snk::_dyn_functools {
 namespace py = snakehead;
 using py::Any, py::Object, py::TypeError, py::dict, py::list, py::str, py::tuple_of;
 
-// L137: def __init__(self, func, /, *args, **keywords):
+// L141: def __init__(self, func, /, *args, **keywords):
 void partial::init_(Any func, tuple_of<Any> _dyn_args, dict<str, Any> _dyn_keywords)
 {
     SNK_LIB_FRAME(void);
@@ -52,36 +52,36 @@ void partial::init_(Any func, tuple_of<Any> _dyn_args, dict<str, Any> _dyn_keywo
 
     Any keywords = py::box(_dyn_keywords);  SNK_KEEP(keywords);
     Any merged = py::dyn::unbound();  SNK_KEEP(merged);
-    // L138: if not callable(func):
+    // L142: if not callable(func):
     //           raise TypeError("the first argument must be callable")
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "callable", {func});  SNK_KEEP(tmp_1); SNK_CHECK(138);
-    bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(138);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "callable", {func});  SNK_KEEP(tmp_1); SNK_CHECK(142);
+    bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(142);
     if (!tmp_2) {
-        // L139: raise TypeError("the first argument must be callable")
+        // L143: raise TypeError("the first argument must be callable")
         SNK_RAISE(py::exception_with<TypeError>(
-                py::box(str("the first argument must be callable"))), 139);
+                py::box(str("the first argument must be callable"))), 143);
     }
     if (py::any_is_object<partial>(func)) {
-        // L141: args = func.args + args
+        // L145: args = func.args + args
         Any tmp_3 = py::dyn::is_exactly<partial>(func) ? py::dyn::as_a<partial>(func)->args
-                : py::dyn::getattr(site_args_1, func);  SNK_KEEP(tmp_3); SNK_CHECK(141);
-        args = py::dyn::add(tmp_3, args);  SNK_KEEP(args); SNK_CHECK(141);
-        // L142: merged = dict(func.keywords)
+                : py::dyn::getattr(site_args_1, func);  SNK_KEEP(tmp_3); SNK_CHECK(145);
+        args = py::dyn::add(tmp_3, args);  SNK_KEEP(args); SNK_CHECK(145);
+        // L146: merged = dict(func.keywords)
         Any tmp_4 = py::dyn::is_exactly<partial>(func) ? py::dyn::as_a<partial>(func)->keywords
-                : py::dyn::getattr(site_keywords_1, func);  SNK_KEEP(tmp_4); SNK_CHECK(142);
+                : py::dyn::getattr(site_keywords_1, func);  SNK_KEEP(tmp_4); SNK_CHECK(146);
         merged = py::dyn::run(py::dyn::Op(49), "dict", {tmp_4});
-                SNK_KEEP(merged); SNK_DROP(tmp_3, tmp_4); SNK_CHECK(142);
-        py::dyn::callmethod(site_update_1, merged, {keywords});  SNK_CHECK(143);
+                SNK_KEEP(merged); SNK_DROP(tmp_3, tmp_4); SNK_CHECK(146);
+        py::dyn::callmethod(site_update_1, merged, {keywords});  SNK_CHECK(147);
         keywords = merged;  SNK_KEEP(keywords);
         func = py::dyn::is_exactly<partial>(func) ? py::dyn::as_a<partial>(func)->func
-                : py::dyn::getattr(site_func_1, func);  SNK_KEEP(func); SNK_CHECK(145);
+                : py::dyn::getattr(site_func_1, func);  SNK_KEEP(func); SNK_CHECK(149);
     }
     this->func = py::stored<Any>(this, func);
     this->args = py::stored<Any>(this, args);
     this->keywords = py::stored<Any>(this, keywords);
 }
 
-// L150: def __call__(self, /, *args, **keywords):
+// L154: def __call__(self, /, *args, **keywords):
 Any partial::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_keywords)
 {
     SNK_LIB_FRAME(Any);
@@ -97,55 +97,55 @@ Any partial::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_keyw
     Any keywords = py::box(_dyn_keywords);  SNK_KEEP(keywords);
     Any func = py::dyn::unbound();  SNK_KEEP(func);
     Any given = py::dyn::unbound();  SNK_KEEP(given);
-    // L151: if not self.keywords:
+    // L155: if not self.keywords:
     //           func = self.func
     //           given = self.args + args if args else self.args
     //           if not keywords:
     //               return func(*given)
     //           return func(*given, **keywords)
-    bool tmp_1 = py::dyn::truth(this->keywords);  SNK_CHECK(151);
+    bool tmp_1 = py::dyn::truth(this->keywords);  SNK_CHECK(155);
     if (!tmp_1) {
         func = this->func;  SNK_KEEP(func);
-        // L153: given = self.args + args if args else self.args
-        bool tmp_2 = py::dyn::truth(args);  SNK_CHECK(153);
+        // L157: given = self.args + args if args else self.args
+        bool tmp_2 = py::dyn::truth(args);  SNK_CHECK(157);
         Any value_1;  SNK_KEEP(value_1);
         if (tmp_2) {
-            Any tmp_3 = py::dyn::add(this->args, args);  SNK_CHECK(153);
+            Any tmp_3 = py::dyn::add(this->args, args);  SNK_CHECK(157);
             value_1 = tmp_3;  SNK_KEEP(value_1);
         } else {
             value_1 = this->args;  SNK_KEEP(value_1);
         }
         given = value_1;  SNK_KEEP(given);
-        // L154: if not keywords:
+        // L158: if not keywords:
         //           return func(*given)
-        bool tmp_4 = py::dyn::truth(keywords);  SNK_CHECK(154);
+        bool tmp_4 = py::dyn::truth(keywords);  SNK_CHECK(158);
         if (!tmp_4) {
-            // L155: return func(*given)
-            Any tmp_5 = py::dyn::positional_of(given);  SNK_KEEP(tmp_5); SNK_CHECK(155);
-            Any tmp_6 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_CHECK(155);
-            Any tmp_7 = py::dyn::call_spread(func, tmp_5, tmp_6);  SNK_DROP(tmp_5); SNK_CHECK(155);
+            // L159: return func(*given)
+            Any tmp_5 = py::dyn::positional_of(given);  SNK_KEEP(tmp_5); SNK_CHECK(159);
+            Any tmp_6 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_CHECK(159);
+            Any tmp_7 = py::dyn::call_spread(func, tmp_5, tmp_6);  SNK_DROP(tmp_5); SNK_CHECK(159);
             return tmp_7;
         }
                 SNK_DROP(value_1);
-        // L156: return func(*given, **keywords)
-        Any tmp_8 = py::dyn::keywords_of(keywords);  SNK_CHECK(156);
-        Any tmp_9 = py::dyn::call_spread(func, given, tmp_8);  SNK_CHECK(156);
+        // L160: return func(*given, **keywords)
+        Any tmp_8 = py::dyn::keywords_of(keywords);  SNK_CHECK(160);
+        Any tmp_9 = py::dyn::call_spread(func, given, tmp_8);  SNK_CHECK(160);
         return tmp_9;
     }
     given = py::dyn::run(py::dyn::Op(49), "dict", {this->keywords});
-            SNK_KEEP(given); SNK_CHECK(157);
-    py::dyn::callmethod(site_update_1, given, {keywords});  SNK_CHECK(158);
-    // L159: return self.func(*self.args, *args, **given)
+            SNK_KEEP(given); SNK_CHECK(161);
+    py::dyn::callmethod(site_update_1, given, {keywords});  SNK_CHECK(162);
+    // L163: return self.func(*self.args, *args, **given)
     Any tmp_10 = py::dyn::method_there(site_func_1, py::box(this));
-            SNK_KEEP(tmp_10); SNK_CHECK(159);
+            SNK_KEEP(tmp_10); SNK_CHECK(163);
     Any tmp_11 = py::dyn::run(py::dyn::Op(49), "list*11", {this->args, args});
-            SNK_KEEP(tmp_11); SNK_CHECK(159);
-    Any tmp_12 = py::dyn::keywords_of(given);  SNK_KEEP(tmp_12); SNK_CHECK(159);
-    Any tmp_13 = py::dyn::run(py::dyn::Op(36), "func/*", {tmp_10, tmp_11, tmp_12});  SNK_CHECK(159);
+            SNK_KEEP(tmp_11); SNK_CHECK(163);
+    Any tmp_12 = py::dyn::keywords_of(given);  SNK_KEEP(tmp_12); SNK_CHECK(163);
+    Any tmp_13 = py::dyn::run(py::dyn::Op(36), "func/*", {tmp_10, tmp_11, tmp_12});  SNK_CHECK(163);
     return tmp_13;
 }
 
-// L161: def __repr__(self):
+// L165: def __repr__(self):
 str partial::repr_()
 {
     SNK_LIB_FRAME(str);
@@ -160,42 +160,42 @@ str partial::repr_()
     Any args = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, args, (str) tmp_1, (Any) tmp_2, (list<Any>) comp, (Any) x,
                     (py::dyn::Loop) loop_1, (str) tmp_3, (Any) tmp_4, (list<Any>) comp_2,
-                    (Any) item164_38, (Any) tmp_5, (py::dyn::Loop) loop_2,
+                    (Any) item168_38, (Any) tmp_5, (py::dyn::Loop) loop_2,
                     (py::shadow::ErasedWide) held, (str) tmp_6, (str) tmp_7, (str) tmp_8);
-    // L162: args = [repr(self.func)]
-    str tmp_1 = py::dyn::as_str(py::dyn::repr_text(this->func));  SNK_KEEP(tmp_1); SNK_CHECK(162);
+    // L166: args = [repr(self.func)]
+    str tmp_1 = py::dyn::as_str(py::dyn::repr_text(this->func));  SNK_KEEP(tmp_1); SNK_CHECK(166);
     args = py::box(list<Any>{py::box(tmp_1)});  SNK_KEEP(args);
-    // L163: args.extend([repr(x) for x in self.args])
-    Any tmp_2 = py::dyn::method_there(site_extend_1, args);  SNK_KEEP(tmp_2); SNK_CHECK(163);
+    // L167: args.extend([repr(x) for x in self.args])
+    Any tmp_2 = py::dyn::method_there(site_extend_1, args);  SNK_KEEP(tmp_2); SNK_CHECK(167);
     list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any x;  SNK_KEEP(x);
-    py::dyn::Loop loop_1 = py::dyn::loop(this->args);  SNK_KEEP(loop_1); SNK_CHECK(163);
+    py::dyn::Loop loop_1 = py::dyn::loop(this->args);  SNK_KEEP(loop_1); SNK_CHECK(167);
     while (loop_1.next(x)) {  SNK_KEEP(x);
-        str tmp_3 = py::dyn::as_str(py::dyn::repr_text(x));  SNK_KEEP(tmp_3); SNK_CHECK(163);
-        comp.append(py::box(tmp_3));  SNK_DROP(tmp_3); SNK_CHECK(163);
+        str tmp_3 = py::dyn::as_str(py::dyn::repr_text(x));  SNK_KEEP(tmp_3); SNK_CHECK(167);
+        comp.append(py::box(tmp_3));  SNK_DROP(tmp_3); SNK_CHECK(167);
     }
-            SNK_KEEP(x); SNK_CHECK(163);
-    py::dyn::callmethod(site_extend_2, tmp_2, {py::box(comp)});  SNK_CHECK(163);
-    // L164: args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
-    Any tmp_4 = py::dyn::method_there(site_extend_3, args);  SNK_KEEP(tmp_4); SNK_CHECK(164);
+            SNK_KEEP(x); SNK_CHECK(167);
+    py::dyn::callmethod(site_extend_2, tmp_2, {py::box(comp)});  SNK_CHECK(167);
+    // L168: args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
+    Any tmp_4 = py::dyn::method_there(site_extend_3, args);  SNK_KEEP(tmp_4); SNK_CHECK(168);
     list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
-    Any item164_38;  SNK_KEEP(item164_38);
+    Any item168_38;  SNK_KEEP(item168_38);
     Any tmp_5 = py::dyn::callmethod(site_items_1, this->keywords, {});
-            SNK_KEEP(tmp_5); SNK_CHECK(164);
-    py::dyn::Loop loop_2 = py::dyn::loop_apart(tmp_5);  SNK_KEEP(loop_2); SNK_CHECK(164);
-    while (loop_2.next(item164_38)) {  SNK_KEEP(item164_38);
-        auto held = py::dyn::as_pair(py::dyn::unpacked(item164_38, 2));  SNK_KEEP(held);
-        auto& [k, v] = held;  SNK_CHECK(164);
-        str tmp_6 = py::dyn::as_str(py::dyn::plain_text(k));  SNK_KEEP(tmp_6); SNK_CHECK(164);
-        str tmp_7 = py::dyn::as_str(py::dyn::repr_text(v));  SNK_KEEP(tmp_7); SNK_CHECK(164);
+            SNK_KEEP(tmp_5); SNK_CHECK(168);
+    py::dyn::Loop loop_2 = py::dyn::loop_apart(tmp_5);  SNK_KEEP(loop_2); SNK_CHECK(168);
+    while (loop_2.next(item168_38)) {  SNK_KEEP(item168_38);
+        auto held = py::dyn::as_pair(py::dyn::unpacked(item168_38, 2));  SNK_KEEP(held);
+        auto& [k, v] = held;  SNK_CHECK(168);
+        str tmp_6 = py::dyn::as_str(py::dyn::plain_text(k));  SNK_KEEP(tmp_6); SNK_CHECK(168);
+        str tmp_7 = py::dyn::as_str(py::dyn::repr_text(v));  SNK_KEEP(tmp_7); SNK_CHECK(168);
         comp_2.append(py::box(py::format(tmp_6, "=", tmp_7)));
-                SNK_DROP(tmp_6, tmp_7); SNK_CHECK(164);
+                SNK_DROP(tmp_6, tmp_7); SNK_CHECK(168);
     }
-            SNK_KEEP(item164_38); SNK_CHECK(164);
-    py::dyn::callmethod(site_extend_4, tmp_4, {py::box(comp_2)});  SNK_CHECK(164);
-    // L165: return f"functools.partial({', '.join(args)})"
+            SNK_KEEP(item168_38); SNK_CHECK(168);
+    py::dyn::callmethod(site_extend_4, tmp_4, {py::box(comp_2)});  SNK_CHECK(168);
+    // L169: return f"functools.partial({', '.join(args)})"
     str tmp_8 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str(", ")), {args}));
-            SNK_KEEP(tmp_8); SNK_CHECK(165);
+            SNK_KEEP(tmp_8); SNK_CHECK(169);
     return py::format("functools.partial(", tmp_8, ")");
 }
 
@@ -222,9 +222,9 @@ void snk_h_top()
     _dyn_functools::snk_u_Zudyndef_reduceZd_initial =
             py::stored_global<Any>(_dyn_functools::_missing);
 
-    // L38: _kwd_mark = (object(),)
+    // L42: _kwd_mark = (object(),)
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "object", {});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(38);
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(42);
     _dyn_functools::_kwd_mark = py::stored_global<Any>(py::box(std::tuple<Any>{tmp_2}));
             SNK_DROP(tmp_2);
 

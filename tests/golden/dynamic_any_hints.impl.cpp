@@ -21,18 +21,18 @@ import _dyn_docs;
 namespace snk::dynamic_any_hints {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list, py::str;
+using py::Any, py::Int, py::Object, py::Optional, py::list, py::str;
+using py::operator*;
 
 constexpr const char* snk_file_ = "dynamic_any_hints.py";
 
 // L12: def __init__(self, x: Any, y: Any = 0) -> None:
 SNK_SMALL void Vec::init_(Any x, std::variant<double, Int> y)
 {
-    SNK_DEF("__init__", 12, void);
-
     this->x = py::stored<Any>(this, x);
     this->y = py::stored<std::variant<double, Int>>(this, y);
-    this->tag = py::stored<Any>(this, Any());
+    this->tag = py::stored<Optional<list<std::variant<Int, str>>>>(this,
+            Optional<list<std::variant<Int, str>>>{py::nothing});
 }
 
 // L17: def dot(self, o: Any) -> Any:
@@ -54,7 +54,7 @@ std::variant<double, Int> Vec::dot(Vec* o)
 SNK_SMALL Vec* Vec::scaled(Int k)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(2) && !py::shadow::step_due()) {
+    if (py::quick_room(1)) {
         while (true) {
             std::int64_t k_1 = 0;
             if (!py::quick_int(k, k_1))
@@ -71,18 +71,7 @@ SNK_SMALL Vec* Vec::scaled(Int k)
             if (k_3 == 0) {
                 return nullptr;
             }
-            const Any x_3 = this->x;
-            Any sum_1 = {};
-            if (!py::dyn::quick_mul(x_3, py::box(Int(k_3)), sum_1))
-                break;
-            const Any y_3 = py::dyn::quick_boxed(this->y);
-            Any sum_2 = {};
-            if (!py::dyn::quick_mul(y_3, py::box(Int(k_3)), sum_2))
-                break;
-            if (!py::dyn::quick_number(sum_2))
-                break;
-            return py::quick_made<Vec, &Vec::x, &Vec::y, &Vec::tag>(sum_1,
-                    py::dyn::quick_num(sum_2), Any());
+            break;
         }
     }
     static constexpr py::Function fn_{"scaled", snk_file_, 20};
@@ -95,8 +84,7 @@ SNK_SMALL Vec* Vec::scaled(Int k)
     // L23: return Vec(self.x * k, self.y * k)
     Any tmp_1 = py::dyn::mul(this->x, py::box(k));  SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
     std::variant<double, Int> tmp_2 = py::num::mul(this->y, k);  SNK_CHECK(23);
-    Vec* vec_1 = py::init(py::make<Vec>(), tmp_1, tmp_2);  SNK_CHECK(23);
-    return vec_1;
+    return py::init(py::make<Vec>(), tmp_1, tmp_2);
 }
 
 // L8: class Vec:
@@ -173,44 +161,45 @@ std::variant<double, Int> total(Any xs)
 void main()
 {
     SNK_DEF("main", 40, void);
-    SNK_ROOTS((Vec*) v, (std::variant<double, Int>) held42, (Vec*) vec_1,
-            (std::variant<double, Int>) held42_2, (Vec*) vec_2, (Any) held42_3, (Any) held42_4,
-            (std::variant<double, Int>) held42_5, (Any) held42_6, (Any) held45, (Any) held45_2,
-            (Any) held45_3, (Any) held45_4, (Any) held45_5, (Any) held45_6,
-            (std::variant<double, Int>) total_1, (std::variant<double, Int>) total_2,
-            (std::variant<double, Int>) total_3, (Int) k);
+    SNK_ROOTS((Vec*) v, (std::variant<double, Int>) held42, (std::variant<double, Int>) held42_2,
+            (Any) held42_3, (Any) held42_4, (std::variant<double, Int>) held42_5,
+            (Optional<list<std::variant<Int, str>>>) held42_6, (Any) held45,
+            (list<std::variant<Int, str>>) held45_2, (Any) held45_3, (Any) held45_4, (Any) held45_5,
+            (Any) held45_6, (std::variant<double, Int>) total_1,
+            (std::variant<double, Int>) total_2, (std::variant<double, Int>) total_3, (Int) k);
 
     Vec* v = py::init(py::make<Vec>(), py::box(Int(1)),
-            std::variant<double, Int>{std::in_place_index<0>, 2.5});  SNK_KEEP(v); SNK_CHECK_GC(41);
+            std::variant<double, Int>{std::in_place_index<0>, 2.5});  SNK_KEEP(v); SNK_GC();
     // L42: print(v.dot(v), v.dot(Vec(2)), Vec(True).x, v.scaled(0), v.scaled(2).y, v.tag)
     std::variant<double, Int> held42 = v->dot(v);  SNK_KEEP(held42); SNK_CHECK(42);
-    Vec* vec_1 = py::init(py::make<Vec>(), py::box(Int(2)),
-            std::variant<double, Int>{std::in_place_index<1>, 0});
-            SNK_KEEP(vec_1); SNK_CHECK_GC(42);
-    std::variant<double, Int> held42_2 = v->dot(vec_1);
-            SNK_KEEP(held42_2); SNK_DROP(vec_1); SNK_CHECK(42);
-    Vec* vec_2 = py::init(py::make<Vec>(), py::box(true),
-            std::variant<double, Int>{std::in_place_index<1>, 0});
-            SNK_KEEP(vec_2); SNK_CHECK_GC(42);
-    Any held42_3 = vec_2->x;  SNK_KEEP(held42_3); SNK_DROP(vec_2);
+    std::variant<double, Int> held42_2 =
+            v->dot(py::init(py::make<Vec>(), py::box(Int(2)),
+            std::variant<double, Int>{std::in_place_index<1>, 0}));
+            SNK_KEEP(held42_2); SNK_CHECK_GC(42);
+    Any held42_3 = py::init(py::make<Vec>(), py::box(true),
+            std::variant<double, Int>{std::in_place_index<1>, 0})->x;  SNK_KEEP(held42_3); SNK_GC();
     Vec* scaled_1 = v->scaled(0);  SNK_CHECK(42);
     Any held42_4 = py::box(scaled_1);  SNK_KEEP(held42_4); SNK_GC();
     Vec* scaled_2 = v->scaled(2);  SNK_CHECK(42);
     SNK_REQUIRE(py::not_none_attr_ok(scaled_2, "y"), 42);
     std::variant<double, Int> held42_5 = py::not_none(scaled_2)->y;  SNK_KEEP(held42_5);
-    Any held42_6 = v->tag;  SNK_KEEP(held42_6);
+    Optional<list<std::variant<Int, str>>> held42_6 = v->tag;  SNK_KEEP(held42_6);
     py::print_with(" ", " ", dynamic_any_hints::union_text_(held42),
             dynamic_any_hints::union_text_(held42_2));
             SNK_DROP(held42, held42_2); SNK_CHECK_GC(42);
     py::print_with(" ", " ", held42_3);  SNK_DROP(held42_3); SNK_CHECK_GC(42);
-    py::print_with(" ", " ", held42_4, dynamic_any_hints::union_text_(held42_5));
-            SNK_DROP(held42_4, held42_5); SNK_CHECK_GC(42);
-    py::print(held42_6);  SNK_DROP(held42_6); SNK_CHECK_GC(42);
+    py::print_with(" ", "\n", held42_4, dynamic_any_hints::union_text_(held42_5),
+            dynamic_any_hints::union_text_(held42_6));
+            SNK_DROP(held42_4, held42_5, held42_6); SNK_CHECK_GC(42);
     v->x = py::stored<Any>(v, py::box(str("text")));  SNK_GC();
-    v->tag = py::stored<Any>(v, py::box(list<Any>{py::box(Int(1)), py::box(str("a"))}));  SNK_GC();
+    v->tag = py::stored<Optional<list<std::variant<Int, str>>>>(v,
+            Optional<list<std::variant<Int, str>>>{py::some,
+            list<std::variant<Int, str>>{std::variant<Int, str>{std::in_place_index<0>, 1},
+            std::variant<Int, str>{std::in_place_index<1>, "a"}}});
     // L45: print(v.x, v.tag, anything(1), anything("s"), anything(None), anything([1, 2.5]))
     Any held45 = v->x;  SNK_KEEP(held45);
-    Any held45_2 = v->tag;  SNK_KEEP(held45_2); SNK_DROP(v);
+    SNK_REQUIRE(py::holds_member<0>(v->tag, "field 'tag' of 'Vec'", "list", "list|NoneType"), 45);
+    list<std::variant<Int, str>> held45_2 = *v->tag;  SNK_KEEP(held45_2); SNK_DROP(v); SNK_GC();
     Any held45_3 = dynamic_any_hints::anything(py::box(Int(1)));  SNK_KEEP(held45_3); SNK_GC();
     Any held45_4 = dynamic_any_hints::anything(py::box(str("s")));  SNK_KEEP(held45_4); SNK_GC();
     Any held45_5 = dynamic_any_hints::anything(Any());  SNK_KEEP(held45_5); SNK_GC();
@@ -314,7 +303,21 @@ static const py::dyn::Field snk_dyn_Vec_fields_[] = {
         [](Object* o, const Any& v) { const auto x =
         py::dyn::to_union<std::variant<double, Int>>(v, "float | int"); if (py::raised()) return;
         static_cast<Vec*>(o)->y = py::stored<std::variant<double, Int>>(o, x); }, true},
-    py::dyn::any_field("tag", [](Object* o) -> Any* { return &static_cast<Vec*>(o)->tag; }),
+    {"tag",
+        [](Object* o) -> Any { return [](const auto& snk_u) -> Any { return snk_u.index() == 0
+        ? py::dyn::box_list(std::get<0>(snk_u), "list[int | str]") : snk_u.index() == 1 ? Any()
+        : Any(); }(static_cast<Vec*>(o)->tag); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> Optional<list<std::variant<Int, str>>> {
+         return [](const Any& o) -> Optional<list<std::variant<Int, str>>> { return o.is_none()
+        ? Optional<list<std::variant<Int, str>>>(std::monostate{})
+        : Optional<list<std::variant<Int, str>>>(
+        py::dyn::to_list_by<std::variant<Int, str>>(o, "list[int | str]",
+        [](const Any& x) -> std::variant<Int, str> {
+         return py::dyn::to_union<std::variant<Int, str>>(x, "int | str"); })); }(v); });
+        if (py::raised()) return; static_cast<Vec*>(o)->tag =
+        py::stored<Optional<list<std::variant<Int, str>>>>(o, x); }},
 };
 static const py::dyn::Param snk_dyn_Vec_params0_[] = {{"x", 0, false}, {"y", 0, true}};
 static const py::dyn::Param snk_dyn_Vec_params1_[] = {{"o", 0, false}};

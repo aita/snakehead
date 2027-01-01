@@ -20,8 +20,7 @@ import snakehead;
 namespace snk::dyn_typed_sets {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::dict, py::frozenset, py::list, py::set, py::str,
-        py::tuple_of;
+using py::Any, py::Int, py::Object, py::dict, py::list, py::str, py::tuple_of;
 
 }  // namespace snk::dyn_typed_sets
 
@@ -31,12 +30,12 @@ export namespace snk::dyn_typed_sets {
 struct Shop : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    set<str> tags = py::unfilled<set<str>>();
-    set<Int> nums = py::unfilled<set<Int>>();
-    set<std::pair<Int, Int>> pairs = py::unfilled<set<std::pair<Int, Int>>>();
-    set<Int> none = py::unfilled<set<Int>>();
-    frozenset<Int> frozen{};
-    dict<std::pair<Int, Int>, str> places = py::unfilled<dict<std::pair<Int, Int>, str>>();
+    Any tags{};
+    Any nums{};
+    Any pairs{};
+    Any none{};
+    Any frozen{};
+    Any places{};
     Any dyn_attrs_{};
 
     // L11: def __init__(self) -> None:
@@ -70,10 +69,10 @@ SNK_SMALL Any unpacked(Any d);
 SNK_SMALL Any merge(Any d, Any other);
 
 // L59: def order(s: set[int]) -> str:
-SNK_SMALL str order(set<Int> s);
+SNK_SMALL str order(Any s);
 
 // L63: def grow(s: set[int], n: int) -> None:
-void grow(set<Int> s, Int n);
+void grow(Any s, Int n);
 
 // L68: def corner(d: dict[tuple[int, int], str]) -> str:
 SNK_SMALL str corner(dict<std::pair<Int, Int>, str> d);

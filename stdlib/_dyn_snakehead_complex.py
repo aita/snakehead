@@ -34,7 +34,7 @@ def imaginary(x) -> Any:
     return complex(0.0, x)
 
 
-def _number(x):
+def complex_number(x):
     """What cmath takes of any value"""
     if isinstance(x, complex):
         return x

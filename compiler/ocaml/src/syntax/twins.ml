@@ -28,6 +28,7 @@ let names = [
   ("re", [ "Pattern"; "Match"; "compile"; "match"; "fullmatch"; "search"; "sub"; "subn"; "split"; "findall"; "finditer"; "purge"; "escape" ]);
   ("contextlib", [ "redirect_stdout"; "redirect_stderr"; "RedirectStream"; "contextmanager"; "GeneratorContextManager"; "asynccontextmanager"; "AsyncGeneratorContextManager"; "aclosing"; "ExitStack" ]);
   ("math", [ "prod"; "sumprod" ]);
+  ("queue", [ "Queue"; "LifoQueue"; "PriorityQueue"; "SimpleQueue" ]);
   ("string", [ "Template"; "Formatter" ]);
   ("random", [ "choice"; "choices"; "sample"; "triangular" ]);
   ("colorsys", [ "rgb_to_yiq"; "yiq_to_rgb"; "rgb_to_hls"; "hls_to_rgb"; "rgb_to_hsv"; "hsv_to_rgb" ]);
@@ -67,7 +68,7 @@ let of_std m = Option.map (fun ns -> (prefix ^ m, List.map Module_stores.setter 
 let by_module = [ "collections"; "re" ]
 
 (* whether its classes are generic in typed code *)
-let generic m = m = "collections" || m = "re"
+let generic m = m = "collections" || m = "re" || m = "queue"
 
 (* The typed function that the call of the other form's is where the types of all it is given are known (Check.typed_first): the
    module and its name. Of functions alone: an object of a class has one form in the whole program. (The decorators and

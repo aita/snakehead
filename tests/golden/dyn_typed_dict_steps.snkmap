@@ -1,8 +1,7 @@
 snakehead-sourcemap 1
 file dyn_typed_dict_steps.cppm dyn_typed_dict_steps.py
-39 31 it = iter(e)
-49 35 it = iter(s)
-58 40 it = iter(t)
+39 35 it = iter(s)
+48 40 it = iter(t)
 file dyn_typed_dict_steps.impl.cpp dyn_typed_dict_steps.py
 25 6 def keep(d: dict[str, int]) -> None:
 29 7 d["z"] = 9
@@ -20,46 +19,44 @@ l 54 63
 l 64 69
 70 21 print(out)
 f 42 71 14 show
-73 31 it = iter(e)
-f 74 80 31 <lambda>
-82 35 it = iter(s)
-f 83 89 35 <lambda>
-91 40 it = iter(t)
-f 92 98 40 <lambda>
-101 24 def main():
-108 25 d = {"a": 1, "b": 2}
-116 26 it = iter(d)
-118 27 print(next(it))
-121 28 keep(d)
-127 29 show(it)
-128 30 e = {}
-130 31 it = iter(e)
-132 32 keep(e)
-133 33 show(it)
-134 34 s = {1, 2, 3}
-136 35 it = iter(s)
-139 36 print(next(it))
-141 37 grow(s)
-142 38 show(it)
-143 39 t = set()
-145 40 it = iter(t)
-147 41 grow(t)
-148 42 show(it)
-149 43 d = {1: 2, 3: 4}
-153 44 show(d.items())
-156 45 show(d.values())
-159 46 show(reversed(d))
-161 47 it = iter(d)
-162 48 next(it)
-163 49 del d[1]
-164 50 d[5] = 6
-165 51 show(it)
-166 52 it = iter(d)
-167 53 d.clear()
-168 54 show(it)
-170 55 show(frozenset({4}))
-178 56 for k in {"p": 1, 2: 3}:
-185 57 print(k)
-f 102 188 24 main
-191 60 main()
-f 192 196 1 <module>
+73 35 it = iter(s)
+f 74 80 35 <lambda>
+82 40 it = iter(t)
+f 83 89 40 <lambda>
+92 24 def main():
+99 25 d = {"a": 1, "b": 2}
+107 26 it = iter(d)
+109 27 print(next(it))
+111 28 keep(d)
+112 29 show(it)
+113 30 e = {}
+114 31 it = iter(e)
+115 32 keep(e)
+116 33 show(it)
+117 34 s = {1, 2, 3}
+119 35 it = iter(s)
+122 36 print(next(it))
+124 37 grow(s)
+125 38 show(it)
+126 39 t = set()
+128 40 it = iter(t)
+130 41 grow(t)
+131 42 show(it)
+132 43 d = {1: 2, 3: 4}
+136 44 show(d.items())
+139 45 show(d.values())
+142 46 show(reversed(d))
+144 47 it = iter(d)
+145 48 next(it)
+146 49 del d[1]
+147 50 d[5] = 6
+148 51 show(it)
+149 52 it = iter(d)
+150 53 d.clear()
+151 54 show(it)
+153 55 show(frozenset({4}))
+161 56 for k in {"p": 1, 2: 3}:
+168 57 print(k)
+f 93 171 24 main
+174 60 main()
+f 175 179 1 <module>

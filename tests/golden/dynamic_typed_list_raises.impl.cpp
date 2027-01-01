@@ -26,7 +26,9 @@ SNK_SMALL void T::init_()
 {
     SNK_DEF("__init__", 12, void);
 
-    this->xs = py::stored<list<Int>>(this, list<Int>{1, 2, 3, 4});
+    this->xs = py::stored<Any>(this,
+            py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3)), py::box(Int(4))}));
+            SNK_GC_WITH(this);
 }
 
 g::g() {}
@@ -133,17 +135,16 @@ void snk_h_top()
     // L30: t = T()
 
     T* t_1 = py::init_rooted(py::make<T>());  SNK_KEEP(t_1); SNK_CHECK_GC(30);
-    dynamic_typed_list_raises::t = py::stored_global<T*>(t_1);  SNK_CHECK(30);
+    dynamic_typed_list_raises::t = py::stored_global<T*>(t_1);  SNK_DROP(t_1); SNK_CHECK(30);
     {
         auto&& held = list<Int>{0, 1, 3};  SNK_KEEP(held);
         for (Int k_item_1 : held) {  SNK_KEEP(k_item_1); SNK_GC();
             dynamic_typed_list_raises::k = k_item_1;  SNK_POLL(31);
             dynamic_typed_list_raises::snk_h_set_k = true;
             // L32: go(t.xs, k)
-            Any tmp_1 = py::dyn::box_list(dynamic_typed_list_raises::t->xs, "list[int]");
-                    SNK_CHECK(32);
+            Any a = dynamic_typed_list_raises::t->xs;
             Int k_1 = dynamic_typed_list_raises::k;
-            dynamic_typed_list_raises::go(tmp_1, k_1);  SNK_CHECK(32);
+            dynamic_typed_list_raises::go(a, k_1);  SNK_CHECK(32);
             py::print(dynamic_typed_list_raises::t->xs);  SNK_CHECK(33);
         }
     }
@@ -195,13 +196,7 @@ void g::trace_fields(py::Tracer& t) const
 SNK_GENERATOR_TABLES(g, "g");
 // the names of class T for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_T_fields_[] = {
-    {"xs", [](Object* o) -> Any { return py::dyn::box_list(static_cast<T*>(o)->xs, "list[int]"); },
-        [](Object* o, const Any& v) { const auto x =
-        py::dyn::given<py::dyn::Given::Keep>(v,
-        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
-        if (py::raised()) return; static_cast<T*>(o)->xs = py::stored<list<Int>>(o, x); }, false,
-        [](Object* o, Object* set, bool fill) {
-         return py::dyn::field_list(o, static_cast<T*>(o)->xs, set, fill); }},
+    py::dyn::any_field("xs", [](Object* o) -> Any* { return &static_cast<T*>(o)->xs; }),
 };
 static const py::dyn::Method snk_dyn_T_methods_[] = {
     {"__init__", nullptr, 0,

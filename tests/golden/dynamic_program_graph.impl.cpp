@@ -356,7 +356,7 @@ void snk_h_top()
              return f(a[0], a[1]); });  SNK_KEEP(tmp_7); SNK_CHECK_GC(24);
     Any held24 = ::snk::_dyn_functools::reduce(tmp_7,
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3)), py::box(Int(4))}),
-            py::dyn::omitted_value());  SNK_KEEP(held24); SNK_CHECK_GC(24);
+            tuple_of<Any>(), py::dyn::omitted_value());  SNK_KEEP(held24); SNK_CHECK_GC(24);
     Any tmp_8 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
             SNK_KEEP(tmp_8); SNK_CHECK_GC(24);
     ::snk::_dyn_functools::partial* partial_1 =

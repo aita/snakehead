@@ -26,13 +26,13 @@ class Outer.make.<locals>.Item(Base): heap
   def __init__(v: Any) -> None: noalloc; escapes v
   def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, raises.<locals>.Wrong, raises.<locals>.Worse; may allocate
 class Outer.points.<locals>.P: heap dataclass
-  field x: int
-  field tags: list[Any]
-  field y: int
-  dataclass eq repr; init(x: int, tags: list[Any] = factory List(elts=[]), y: int = 3)
+  field x: Any
+  field tags: Any
+  field y: Any
+  dataclass eq repr; init(x: Any, tags: Any = factory List(elts=[]), y: Any = call(3))
 class Outer: heap
   def make(xs: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, raises.<locals>.Wrong, raises.<locals>.Worse, KeyboardInterrupt, BaseException; may allocate; escapes xs
-  def points() -> Any: may raise TypeError, RecursionError; may allocate
+  def points() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, raises.<locals>.Wrong, raises.<locals>.Worse; may allocate
 class outer.<locals>.inner.<locals>.Deep: heap
   def get(k: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, raises.<locals>.Wrong, raises.<locals>.Worse, KeyboardInterrupt; may allocate; escapes k
 def outer(k: int) -> Any: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, raises.<locals>.Wrong, raises.<locals>.Worse, KeyboardInterrupt; may allocate; escapes k
@@ -45,4 +45,4 @@ def walk(n: int) -> Any: may raise KeyboardInterrupt, TypeError, AttributeError,
 def walk.<locals>.Node___iter__(self: walk.<locals>.Node) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, raises.<locals>.Wrong, raises.<locals>.Worse, KeyboardInterrupt; may allocate; escapes self
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, raises.<locals>.Wrong, raises.<locals>.Worse, UnicodeEncodeError, KeyboardInterrupt, Exception, BaseException; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, raises.<locals>.Wrong, raises.<locals>.Worse, UnicodeEncodeError, KeyboardInterrupt, Exception, BaseException; may allocate
-cpp-interface a7d5c4fa4a9c1e8992293ca30f4349ca
+cpp-interface 325a9084709afa08f13eeabf013abc87

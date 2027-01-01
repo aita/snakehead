@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::dynamic_copy_frozen {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list, py::str;
+using py::Any, py::Object, py::str;
 
 }  // namespace snk::dynamic_copy_frozen
 
@@ -27,14 +27,14 @@ export namespace snk::dynamic_copy_frozen {
 struct P : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
-    list<Int> ys{};
+    Any x{};
+    Any ys{};
     Any any{};
-    str z{};
+    Any z{};
     py::dyn::KeptHash hash_kept_{};   // its hash, once it is asked for
 
     // (the __init__ @dataclass generates)
-    void init_(Int x, list<Int> ys, Any any, str z = "z");
+    void init_(Any x, Any ys, Any any, Any z = py::box(str("z")));
 
     // L9: NamedTuple
     SNK_SMALL Any _make(Any iterable);
@@ -44,20 +44,19 @@ struct P : Object {
 
     void trace_fields(py::Tracer& t) const;
 };
-inline std::tuple<Int, list<Int>, Any, str> as_tuple_(const P* o) {
-         return {o->x, o->ys, o->any, o->z}; }
+inline std::tuple<Any, Any, Any, Any> as_tuple_(const P* o) { return {o->x, o->ys, o->any, o->z}; }
 
 // L16: @dataclass(frozen=True)
 // L17: class F:
 struct F : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    py::member<P> p{};
-    py::member<P> q{};
+    Any p{};
+    Any q{};
     Any d{};
 
     // (the __init__ @dataclass generates)
-    void init_(P* p, P* q, Any d);
+    void init_(Any p, Any q, Any d);
 
     void trace_fields(py::Tracer& t) const;
 };

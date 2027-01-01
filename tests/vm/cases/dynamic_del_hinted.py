@@ -1,4 +1,4 @@
-# error: 6:9: del rows: only a name without a hint can be unbound
+# SPDX-License-Identifier: MIT
 # snakehead: dynamic
 def f(n):
     rows: list[int] = [n]

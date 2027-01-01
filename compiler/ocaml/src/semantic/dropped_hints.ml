@@ -28,16 +28,6 @@ let inner (h : A.expr) = match h.desc with
 let key path (h : A.expr) = (path, Anys.at (A.written h.loc))
 let gone path h = Hashtbl.mem dropped (key path h)
 
-(* Whether the statements of a function give [n] a hint and never a value *)
-let only_declared (f : A.funcdef) n =
-  let rec bare (s : A.stmt) = match s.s with
-    | A.AnnAssign ({ desc = A.Name x; _ }, _, None, _) when x = n -> 1
-    | A.FunctionDef _ | A.ClassDef _ -> 0
-    | _ -> List.fold_left (List.fold_left (fun k s -> k + bare s)) 0 (W.blocks s) in
-  let a = f.fargs in
-  not (List.exists (fun (x : A.arg) -> x.name = n) (a.posonlyargs @ a.args @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg))
-  && W.binding_sites f.body n = List.fold_left (fun k s -> k + bare s) 0 f.body
-
 (* The module without them *)
 let without path (m : A.module_) : A.module_ =
   if not (Hashtbl.fold (fun (p, _) _ any -> any || p = path) dropped false) then m
@@ -48,7 +38,7 @@ let without path (m : A.module_) : A.module_ =
     (* (within: the function around, none in a class or at the top) *)
     let rec stmts ?within ~in_class ss = List.concat_map (fun (s : A.stmt) -> match s.s with
         (* (`y: range` alone makes y the function's own, which a read before a value finds unbound) *)
-        | A.AnnAssign (({ desc = A.Name n; _ } as t), h, None, _) when gone path h && Option.fold ~none:false ~some:(fun f -> only_declared f n) within ->
+        | A.AnnAssign (({ desc = A.Name n; _ } as t), h, None, _) when gone path h && Option.fold ~none:false ~some:(fun f -> W.only_declared f n) within ->
           [ { s with s = A.Assign ([ t ], { h with desc = A.Constant A.None_ }) }; { s with s = A.Delete [ t ] } ]
         | _ -> [ stmt ?within ~in_class s ]) ss
     and stmt ?within ~in_class (s : A.stmt) : A.stmt =

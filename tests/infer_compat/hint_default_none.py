@@ -1,4 +1,4 @@
-# differs: typed dynamic
+# differs: typed
 # def f(n: int = None)
 def f(n: int = None):
     return n

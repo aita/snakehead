@@ -9,6 +9,9 @@
 // element type is written, nor are heapq's and bisect's changes.
 module;
 
+#include <cstdint>
+#include <string>
+#include <type_traits>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -29,69 +32,78 @@ using py::Any, py::Int, py::Optional, py::TypeError, py::list, py::str;
 constexpr const char* snk_file_ = "dynamic_list_narrowed.py";
 
 // L11: def change(xs: Any, v: Any) -> None:
-void change(Any xs, Int v)
+void change(list<std::variant<double, Int, std::monostate>> xs, Int v)
 {
     SNK_DEF("change", 11, void);
 
-    static constinit const py::dyn::Site site_append_1{"append"};
-    static constinit const py::dyn::Site site_extend_1{"extend"};
-    static constinit const py::dyn::Site site_insert_1{"insert"};
     static constinit const py::dyn::Site site_sort_1{"sort"};
-            SNK_ROOTS(xs, v, (Any) tmp_1, (Any) tmp_2, (Int) held21, (Any) held21_2, (Any) held21_3,
-                    (list<Any>) comp, (Any) x, (py::dyn::Loop) loop_1, (Any) held21_5, (Any) tmp_4);
-    if (py::any_is_list(xs)) {
-        py::dyn::callmethod(site_append_1, xs, {py::box(v)});  SNK_CHECK_GC(13);
-        py::dyn::setitem(xs, py::box(Int(0)), py::box(Int(9)));  SNK_CHECK_GC(14);
-        // L15: xs += [7]
-        Any tmp_1 = py::dyn::iadd(xs, py::dyn::hand(py::box(list<Any>{py::box(Int(7))}), -99));
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
-        xs = py::dyn::handed_over(tmp_1);  SNK_KEEP(xs); SNK_GC();
-        // L16: xs.extend([5])
-        Any tmp_2 = py::dyn::callmethod(site_extend_1, xs,
-                {py::dyn::hand(py::box(list<Any>{py::box(Int(5))}), -99)});
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(16);
-        py::dyn::handed_over(tmp_2);  SNK_GC();
-        py::dyn::callmethod(site_insert_1, xs, {py::box(Int(1)), py::box(Int(4))});
-                SNK_CHECK_GC(17);
-        py::dyn::aug_item(py::dyn::Op(50), xs, py::box(Int(0)), py::box(Int(1)));
-                SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(18);
-        py::dyn::delitem(xs, py::box(Int(2)));  SNK_CHECK_GC(19);
-        py::dyn::callmethod(site_sort_1, xs, {});  SNK_CHECK(20);
-        // L21: print(len(xs), xs[0], xs[-1], 7 in xs, [x + 1 for x in xs], xs == xs[:])
-        Int held21 = py::dyn::len(xs);  SNK_KEEP(held21); SNK_CHECK(21);
-        Any held21_2 = py::dyn::getitem(xs, py::box(Int(0)));  SNK_KEEP(held21_2); SNK_CHECK_GC(21);
-        Any held21_3 = py::dyn::getitem(xs, py::box(Int(-1)));
-                SNK_KEEP(held21_3); SNK_CHECK_GC(21);
-        bool held21_4 = py::dyn::is_in(py::box(Int(7)), xs);  SNK_CHECK_GC(21);
-        list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
-        Any x;  SNK_KEEP(x);
-        py::dyn::Loop loop_1 = py::dyn::loop(xs);  SNK_KEEP(loop_1); SNK_CHECK_GC(21);
-        while (loop_1.next(x)) {  SNK_KEEP(x); SNK_GC_POLL(21);
-            Any tmp_3 = py::dyn::add(x, py::box(Int(1)));  SNK_CHECK(21);
-            comp.append(tmp_3);  SNK_CHECK(21);
-        }
-                SNK_DROP(loop_1, x); SNK_CHECK_GC(21);
-        Any held21_5 = py::box(comp);  SNK_KEEP(held21_5); SNK_DROP(comp); SNK_GC();
-        Any tmp_4 = py::dyn::getslice(xs, Any(), Any(), Any());  SNK_KEEP(tmp_4); SNK_CHECK_GC(21);
-        bool held21_6 = py::dyn::eq(xs, tmp_4);  SNK_DROP(tmp_4); SNK_CHECK(21);
-        py::print_in_turn(held21, held21_2, held21_3, held21_4, held21_5, held21_6);
-                SNK_DROP(held21_2, held21_3, held21_5); SNK_CHECK_GC(21);
+            SNK_ROOTS(xs, v, (Any) tmp_1, (Any) tmp_2,
+                    (std::variant<double, Int, std::monostate>) tmp_3, (Any) tmp_4,
+                    (std::variant<double, Int, std::monostate>) item_1,
+                    (std::variant<double, Int, std::monostate>) held21_2,
+                    (std::variant<double, Int, std::monostate>) held21_3, (list<Any>) comp,
+                    (std::variant<double, Int, std::monostate>) x,
+                    (std::variant<double, Int>) tmp_5, (Any) held21_5);
+    py::dyn::own_list(xs);  SNK_CHECK_GC(13);
+    xs.append(std::variant<double, Int, std::monostate>{std::in_place_index<1>, v});
+    xs.set_unchecked(0, std::variant<double, Int, std::monostate>{std::in_place_index<1>, 9});
+    xs += list<std::variant<double, Int, std::monostate>>{
+            std::variant<double, Int, std::monostate>{std::in_place_index<1>, 7}};
+            SNK_KEEP(xs); SNK_GC();
+    xs.extend(list<std::variant<double, Int, std::monostate>>{
+            std::variant<double, Int, std::monostate>{std::in_place_index<1>, 5}});  SNK_GC();
+    xs.insert(1, std::variant<double, Int, std::monostate>{std::in_place_index<1>, 4});  SNK_GC();
+    // L18: xs[0] += 1
+    Any tmp_1 = py::dyn::iadd(std::visit([](const auto& v) { return py::box(v); }, xs.unchecked(0)),
+            py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "union",
+            {tmp_1, py::box(str("float | int | None")), py::box(&py::float_type),
+            py::box(&py::int_type), py::box(&py::none_type)});  SNK_KEEP(tmp_2); SNK_CHECK_GC(18);
+    std::variant<double, Int, std::monostate> tmp_3 =
+            py::dyn::to_union<std::variant<double, Int, std::monostate>>(tmp_2,
+            "float | int | None");  SNK_KEEP(tmp_3); SNK_CHECK(18);
+    SNK_REQUIRE(xs.put(0, tmp_3), 18);  SNK_GC();
+    xs.erase(2);  SNK_CHECK_GC(19);
+    // L20: xs.sort()
+    Any tmp_4 = py::dyn::box_list(xs, "list[float | int | None]");
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(20);
+    py::dyn::callmethod(site_sort_1, tmp_4, {});  SNK_CHECK(20);
+    // L21: print(len(xs), xs[0], xs[-1], 7 in xs, [x + 1 for x in xs], xs == xs[:])
+    std::int64_t held21 = py::len(xs).value();
+    std::variant<double, Int, std::monostate> item_1{};
+    SNK_REQUIRE(xs.item(0, item_1), 21);  SNK_KEEP(item_1);
+    std::variant<double, Int, std::monostate> held21_2 = item_1;  SNK_KEEP(held21_2);
+    std::variant<double, Int, std::monostate> held21_3 = xs[-1];  SNK_KEEP(held21_3);
+    bool held21_4 = py::py_contains(xs,
+            std::variant<double, Int, std::monostate>{std::in_place_index<1>, 7});  SNK_GC();
+    list<Any> comp = list<Any>::with_room(py::room_of(xs));  SNK_KEEP(comp);
+    for (std::variant<double, Int, std::monostate> x : xs) {  SNK_KEEP(x); SNK_GC_POLL(21);
+        std::variant<double, Int> tmp_5 = py::num::add(x, 1);  SNK_KEEP(tmp_5); SNK_CHECK(21);
+        comp.append(std::visit([](const auto& v) { return py::box(v); }, tmp_5));
+                SNK_DROP(tmp_5); SNK_CHECK(21);
     }
-            SNK_DROP(v, xs); SNK_GC();
+            SNK_DROP(item_1, tmp_1, tmp_2, tmp_3, tmp_4, v);
+    Any held21_5 = py::box(comp);  SNK_KEEP(held21_5); SNK_DROP(comp); SNK_GC();
+    bool held21_6 =
+            py::py_eq(xs, xs.slice(0, py::int_constant<std::int64_t{9223372036854775807}>()));
+            SNK_DROP(xs); SNK_GC();
+    py::print_with(" ", " ", held21, dynamic_list_narrowed::union_text_(held21_2),
+            dynamic_list_narrowed::union_text_(held21_3), held21_4);
+            SNK_DROP(held21_2, held21_3); SNK_CHECK_GC(21);
+    py::print(held21_5, held21_6);  SNK_DROP(held21_5); SNK_CHECK_GC(21);
 }
 
 // L24: def refuses(xs, v):
-Int snk_h_ov200_refuses(Any xs, Optional<Int> v)
+Int snk_h_ov200_refuses(list<std::variant<double, Int, std::monostate>> xs, Optional<Int> v)
 {
-    SNK_DEF("refuses", 24, Int);
+    SNK_DEF("refuses", 24, Int);  SNK_ROOTS(xs, v);
 
-    static constinit const py::dyn::Site site_append_1{"append"};  SNK_ROOTS(xs, v);
-    py::dyn::callmethod(site_append_1, xs,
-            {std::visit([](const auto& v) { return py::box(v); }, v)});
-            SNK_DROP(v); SNK_CHECK_GC(27);
-    // L28: return len(xs)
-    Int tmp_1 = py::dyn::len(xs);  SNK_CHECK(28);
-    return tmp_1;
+    py::dyn::own_list(xs);  SNK_CHECK_GC(27);
+    xs.append(
+            std::visit([](const auto& x) {
+             return std::variant<double, Int, std::monostate>{
+            std::in_place_type<std::decay_t<decltype(x)>>, x}; }, v));  SNK_DROP(v); SNK_GC();
+    return py::len(xs);
 }
 
 // L24: def refuses(xs, v):
@@ -149,30 +161,31 @@ void main()
 {
     SNK_DEF("main", 48, void);
 
-    Any of_any = py::dyn::unbound();
-    list<Int> typed{1, 2};
-            SNK_ROOTS(of_any, typed, (Any) tmp_1, (Int) ov200_refuses_1, (Any) tmp_2, (str) tmp_3);
-    // L50: change(typed, 3)
-    Any tmp_1 = py::dyn::box_list(typed, "list[int]");  SNK_KEEP(tmp_1); SNK_CHECK_GC(50);
-    dynamic_list_narrowed::change(tmp_1, 3);  SNK_CHECK(50);
+    list<std::variant<double, Int, std::monostate>> typed{
+            std::variant<double, Int, std::monostate>{std::in_place_index<1>, 1},
+            std::variant<double, Int, std::monostate>{std::in_place_index<1>, 2}};
+            SNK_ROOTS(typed, (list<std::variant<double, Int, std::monostate>>) of_any,
+                    (Int) ov200_refuses_1, (str) tmp_1);
+    dynamic_list_narrowed::change(typed, 3);  SNK_CHECK_GC(50);
     py::print(typed);  SNK_CHECK_GC(51);
-    of_any = py::box(list<Any>{py::box(Int(1)), py::box(2.5)});  SNK_KEEP(of_any); SNK_GC();
+    list<std::variant<double, Int, std::monostate>> of_any{
+            std::variant<double, Int, std::monostate>{std::in_place_index<1>, 1},
+            std::variant<double, Int, std::monostate>{std::in_place_index<0>, 2.5}};
+            SNK_KEEP(of_any);
     dynamic_list_narrowed::change(of_any, 3);  SNK_CHECK(53);
     // L54: print(of_any, refuses(of_any, None), refuses(typed, 6), typed)
     Int ov200_refuses_1 = dynamic_list_narrowed::snk_h_ov200_refuses(of_any,
             Optional<Int>{py::nothing});  SNK_KEEP(ov200_refuses_1); SNK_CHECK(54);
-    Any tmp_2 = py::dyn::box_list(typed, "list[int]");
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(54);
-    Int ov200_refuses_2 = dynamic_list_narrowed::snk_h_ov200_refuses(tmp_2,
-            Optional<Int>{py::some, 6});  SNK_DROP(tmp_2); SNK_CHECK(54);
+    Int ov200_refuses_2 = dynamic_list_narrowed::snk_h_ov200_refuses(typed,
+            Optional<Int>{py::some, 6});  SNK_CHECK(54);
     py::print(of_any, ov200_refuses_1, ov200_refuses_2, typed);
             SNK_DROP(of_any, typed); SNK_CHECK_GC(54);
     SNK_TRY {
         dynamic_list_narrowed::snk_h_ov250_refuses(std::pair<Int, Int>{1, 2}, 3);  SNK_CHECK(56);
     } SNK_EXCEPT(TypeError, e) {
         // L58: print(e)
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(58);
-        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(58);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(58);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(58);
     } SNK_END_TRY
     dynamic_list_narrowed::heaps();  SNK_CHECK(59);
 }

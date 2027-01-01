@@ -222,19 +222,19 @@ f 1635 1657 68 sent
 f 1660 1672 83 gen
 1675 82 def closed(log):
 1680 83 def gen(n):
-1686 90 g = gen(5)
-1688 91 first = next(g)
-1689 92 g.close()
+1687 90 g = gen(5)
+1689 91 first = next(g)
+1690 92 g.close()
 1692 93 left = gen(1)
 1695 94 return first, next(left), next(left, "end")
-f 1676 1700 82 closed
-1702 98 def gen():
-f 1703 1707 98 gen
-1710 97 def thrown():
-1716 98 def gen():
-1721 104 g = gen()
-1724 105 return next(g), g.throw(ValueError("four")), next(g, None)
-f 1711 1736 97 thrown
+f 1676 1703 82 closed
+1705 98 def gen():
+f 1706 1710 98 gen
+1713 97 def thrown():
+1719 98 def gen():
+1725 104 g = gen()
+1728 105 return next(g), g.throw(ValueError("four")), next(g, None)
+f 1714 1736 97 thrown
 1738 109 def gen(n):
 f 1739 1743 109 gen
 1745 114 def outer(n):
@@ -299,19 +299,19 @@ f 1891 1919 159 fails
 1977 180 print(sent())
 1979 181 log = []
 1981 182 print(closed(log), log)
-1985 183 print(thrown())
-1988 184 print(result())
-1990 185 make = given_away(3)
-1993 186 print(list(make()), [b for a, b in make()], dict(make()))
-2027 187 print(unused())
-2030 188 print(inside(5))
-2033 189 print(big(12))
-2036 190 print(fails(4))
-f 1923 2038 173 main
-2041 0 
-2045 193 main()
-f 2042 2046 1 <module>
-2050 0 
-g 2382
-g 2386
-g 2389
+1984 183 print(thrown())
+1987 184 print(result())
+1989 185 make = given_away(3)
+1992 186 print(list(make()), [b for a, b in make()], dict(make()))
+2026 187 print(unused())
+2029 188 print(inside(5))
+2032 189 print(big(12))
+2035 190 print(fails(4))
+f 1923 2037 173 main
+2040 0 
+2044 193 main()
+f 2041 2045 1 <module>
+2049 0 
+g 2381
+g 2385
+g 2388

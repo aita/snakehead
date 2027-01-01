@@ -6,11 +6,8 @@
 // does not read like the Python.
 module;
 
-#include <string>
 #include <tuple>
-#include <type_traits>
 #include <utility>
-#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_tuple_boxes;
@@ -20,7 +17,7 @@ import snakehead;
 namespace snk::dynamic_tuple_boxes {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::Optional, py::list, py::str, py::tuple_of;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_tuple_boxes.py";
 
@@ -31,23 +28,22 @@ SNK_SMALL void Place::init_(Any pos)
 }
 
 // L9: def pick(k, a, b):
-SNK_SMALL Any pick(Int k, std::pair<Int, Int> a, str b)
+SNK_SMALL Any pick(Int k, Any a, Any b)
 {
-    SNK_DEF("pick", 9, Any);
-
-    return k != 0 ? py::box(a) : py::box(b);
+    return k != 0 ? a : b;
 }
 
 // L26: def rows(n: int) -> list[tuple[int, ...]]:
-SNK_SMALL list<tuple_of<Int>> rows(Int n)
+SNK_SMALL Any rows(Any n)
 {
-    SNK_DEF("rows", 26, list<tuple_of<Int>>);
+    SNK_DEF("rows", 26, Any);
 
-    return list<tuple_of<Int>>{tuple_of<Int>{1, 2}, tuple_of<Int>{n}};
+    return py::box(list<Any>{py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}),
+            py::box(std::tuple<Any>{n})});
 }
 
 // L30: def same(x):
-SNK_SMALL Optional<list<tuple_of<Int>>> same(Optional<list<tuple_of<Int>>> x)
+SNK_SMALL Any same(Any x)
 {
     return x;
 }
@@ -62,15 +58,11 @@ void snk_h_top()
     dynamic_tuple_boxes::ys = py::stored_global<Any>(py::dyn::unbound());
 
     dynamic_tuple_boxes::p = py::stored_global<std::pair<Int, Int>>(std::pair<Int, Int>{1, 2});
-            SNK_ROOTS((Any) pick_1, (Any) held20, (Any) held20_3, (Any) tmp_3, (Any) tmp_4,
-                    (Any) held20_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) object22_0,
-                    (Any) aug_item22_0, (list<tuple_of<Int>>) rows_1,
-                    (Optional<list<tuple_of<Int>>>) held34,
-                    (Optional<list<tuple_of<Int>>>) held34_2, (list<Any>) comp,
-                    (list<tuple_of<Int>>) rows_2, (Optional<list<tuple_of<Int>>>) value_1,
-                    (py::shadow::ErasedWide) held, (tuple_of<Int>) t, (Any) held34_3, (Any) snk_u_2,
-                    (list<tuple_of<Int>>) rows_3, (Any) tmp_8, (Any) held34_4,
-                    (list<tuple_of<Int>>) rows_4, (Any) tmp_9, (Any) held34_5);
+            SNK_ROOTS((Any) held20, (Any) held20_3, (Any) tmp_3, (Any) tmp_4, (Any) held20_4,
+                    (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) object22_0, (Any) aug_item22_0,
+                    (Any) rows_1, (Any) held34, (Any) held34_2, (list<Any>) comp, (Any) t,
+                    (Any) rows_2, (py::dyn::Loop) loop_1, (Any) held34_3, (Any) snk_u_2,
+                    (Any) rows_3, (Any) held34_4, (Any) rows_4, (Any) held34_5);
     dynamic_tuple_boxes::b = py::stored_global<Place*>(
             py::init(py::make<Place>(), py::box(dynamic_tuple_boxes::p)));  SNK_GC();
     dynamic_tuple_boxes::c = py::stored_global<Place*>(
@@ -86,14 +78,13 @@ void snk_h_top()
     // L19: print(b.pos == p, xs, pick(0, p, "z"), c.pos)
     bool tmp_2 = py::dyn::eq(dynamic_tuple_boxes::b->pos, py::box(dynamic_tuple_boxes::p));
             SNK_CHECK_GC(19);
-    Any pick_1 = dynamic_tuple_boxes::pick(0, dynamic_tuple_boxes::p, "z");
-            SNK_KEEP(pick_1); SNK_CHECK(19);
-    py::print(tmp_2, dynamic_tuple_boxes::xs, pick_1, dynamic_tuple_boxes::c->pos);
-            SNK_CHECK_GC(19);
+    py::print(tmp_2, dynamic_tuple_boxes::xs,
+            dynamic_tuple_boxes::pick(0, py::box(dynamic_tuple_boxes::p), py::box(str("z"))),
+            dynamic_tuple_boxes::c->pos);  SNK_CHECK_GC(19);
     // L20: print(pick(1, p, "z"), p in xs, xs.index(p), {p: 1}[xs[0]], nan in ys, hash(xs[0]) ==
     //         hash(p))
-    Any held20 = dynamic_tuple_boxes::pick(1, dynamic_tuple_boxes::p, "z");
-            SNK_KEEP(held20); SNK_CHECK(20);
+    Any held20 = dynamic_tuple_boxes::pick(1, py::box(dynamic_tuple_boxes::p), py::box(str("z")));
+            SNK_KEEP(held20); SNK_GC();
     bool held20_2 = py::dyn::is_in(py::box(dynamic_tuple_boxes::p), dynamic_tuple_boxes::xs);
             SNK_CHECK_GC(20);
     Any held20_3 = py::dyn::callmethod(site_index_1, dynamic_tuple_boxes::xs,
@@ -127,56 +118,40 @@ void snk_h_top()
 
     // L34: print(same(rows(3)), same(None), [t for t in same(rows(4))], {"a": rows(5)}, [rows(6),
     //         "x"])
-    list<tuple_of<Int>> rows_1 = dynamic_tuple_boxes::rows(3);  SNK_KEEP(rows_1); SNK_CHECK(34);
-    Optional<list<tuple_of<Int>>> held34 =
-            dynamic_tuple_boxes::same(Optional<list<tuple_of<Int>>>{py::some, rows_1});
-            SNK_KEEP(held34);
+    Any rows_1 = dynamic_tuple_boxes::rows(py::box(Int(3)));  SNK_KEEP(rows_1); SNK_CHECK_GC(34);
+    Any held34 = dynamic_tuple_boxes::same(rows_1);  SNK_KEEP(held34);
 
-    Optional<list<tuple_of<Int>>> held34_2 =
-            dynamic_tuple_boxes::same(Optional<list<tuple_of<Int>>>{py::nothing});
-            SNK_KEEP(held34_2);
+    Any held34_2 = dynamic_tuple_boxes::same(Any());  SNK_KEEP(held34_2); SNK_GC();
 
     list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
 
-    list<tuple_of<Int>> rows_2 = dynamic_tuple_boxes::rows(4);  SNK_KEEP(rows_2); SNK_CHECK(34);
-    Optional<list<tuple_of<Int>>> value_1 =
-            dynamic_tuple_boxes::same(Optional<list<tuple_of<Int>>>{py::some, rows_2});
-            SNK_KEEP(value_1);
-    SNK_REQUIRE(py::not_none_or(value_1, "'NoneType' object is not iterable"), 34);  SNK_GC();
-    {
-        auto&& held = py::not_none(value_1);  SNK_KEEP(held);
+    Any t;  SNK_KEEP(t);
 
-        for (tuple_of<Int> t : held) {  SNK_KEEP(t); SNK_GC_POLL(34);
+    Any rows_2 = dynamic_tuple_boxes::rows(py::box(Int(4)));  SNK_KEEP(rows_2); SNK_CHECK_GC(34);
+    py::dyn::Loop loop_1 = py::dyn::loop(dynamic_tuple_boxes::same(rows_2));
+            SNK_KEEP(loop_1); SNK_CHECK_GC(34);
+    while (loop_1.next(t)) {  SNK_KEEP(t); SNK_GC_POLL(34);
 
 
-            comp.append(py::box(t));  SNK_CHECK(34);
-        }
+        comp.append(t);  SNK_CHECK(34);
     }
-
+            SNK_KEEP(t); SNK_CHECK_GC(34);
     Any held34_3 = py::box(comp);  SNK_KEEP(held34_3); SNK_GC();
 
     Any snk_u_2 = py::box(str("a"));  SNK_KEEP(snk_u_2); SNK_GC();
-    list<tuple_of<Int>> rows_3 = dynamic_tuple_boxes::rows(5);  SNK_KEEP(rows_3); SNK_CHECK(34);
-    Any tmp_8 = py::dyn::box_list(rows_3, "list[tuple[int, ...]]");
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(34);
-    Any held34_4 = py::dyn::run(py::dyn::Op(49), "dict_of", {snk_u_2, tmp_8});
-            SNK_KEEP(held34_4); SNK_CHECK_GC(34);
+    Any rows_3 = dynamic_tuple_boxes::rows(py::box(Int(5)));  SNK_KEEP(rows_3); SNK_CHECK_GC(34);
+    Any held34_4 = py::dyn::run(py::dyn::Op(49), "dict_of", {snk_u_2, rows_3});
+            SNK_KEEP(held34_4);
+            SNK_DROP(loop_1, rows_1, rows_2, rows_3, aug_item22_0, comp, held20_3, held20_4);
+            SNK_DROP(held20, object22_0, t, snk_u_2, tmp_3, tmp_4, tmp_5, tmp_6); SNK_DROP(tmp_7);
+            SNK_CHECK_GC(34);
 
-    list<tuple_of<Int>> rows_4 = dynamic_tuple_boxes::rows(6);  SNK_KEEP(rows_4); SNK_CHECK(34);
-    Any tmp_9 = py::dyn::box_list(rows_4, "list[tuple[int, ...]]");
-            SNK_KEEP(tmp_9);
-            SNK_DROP(pick_1, rows_1, rows_2, rows_3, rows_4, aug_item22_0, comp, held20_3);
-            SNK_DROP(held20_4, held20, object22_0, snk_u_2, tmp_3, tmp_4, tmp_5, tmp_6);
-            SNK_DROP(tmp_7, tmp_8); SNK_CHECK_GC(34);
-    Any held34_5 = py::box(list<Any>{tmp_9, py::box(str("x"))});
-            SNK_KEEP(held34_5); SNK_DROP(tmp_9); SNK_GC();
+    Any rows_4 = dynamic_tuple_boxes::rows(py::box(Int(6)));  SNK_KEEP(rows_4); SNK_CHECK_GC(34);
+    Any held34_5 = py::box(list<Any>{rows_4, py::box(str("x"))});
+            SNK_KEEP(held34_5); SNK_DROP(rows_4); SNK_GC();
 
-    py::print_with(" ", " ", dynamic_tuple_boxes::union_text_(held34),
-            dynamic_tuple_boxes::union_text_(held34_2));
-            SNK_DROP(held34_2, held34); SNK_CHECK_GC(34);
-
-    py::print_in_turn(held34_3, held34_4, held34_5);
-            SNK_DROP(held34_3, held34_4, held34_5); SNK_CHECK_GC(34);
+    py::print_in_turn(held34, held34_2, held34_3, held34_4, held34_5);
+            SNK_DROP(held34_2, held34_3, held34_4, held34, held34_5); SNK_CHECK_GC(34);
 }
 
 // The module's initialisation (dynamic_tuple_boxes.py's top): it runs once, at the first import of

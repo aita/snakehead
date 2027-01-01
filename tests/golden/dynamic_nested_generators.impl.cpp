@@ -20,7 +20,7 @@ import _dyn_builtins;
 namespace snk::dynamic_nested_generators {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::Optional, py::ValueError,
+using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::ValueError,
         py::ZeroDivisionError, py::dict, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_nested_generators.py";
@@ -1672,31 +1672,34 @@ Iterator<Int>* gen_closure_5::operator()(Int n)
 }
 
 // L82: def closed(log):
-std::tuple<Int, Int, std::variant<Int, str>> closed(list<Int> log)
+Any closed(list<Int> log)
 {
-    SNK_DEF("closed", 82, std::tuple<Int, Int, std::variant<Int, str>>);
+    SNK_DEF("closed", 82, Any);
 
     static constinit const py::dyn::Site site_close_1{"close"};
+    Any g = py::dyn::unbound();
     fn<Iterator<Int>*(Int)> gen = gen_closure_5{log};
-            SNK_ROOTS(gen, (Iterator<Int>*) result_2, (Iterator<Int>*) g, (Int) first,
-                    (Iterator<Int>*) result_3, (Iterator<Int>*) left, (Int) tmp_1,
-                    (std::variant<Int, str>) tmp_2);
+            SNK_ROOTS(log, g, gen, (Iterator<Int>*) result_2, (Any) first,
+                    (Iterator<Int>*) result_3, (Iterator<Int>*) left, (Int) tmp_1, (Any) tmp_2,
+                    (std::variant<Int, str>) tmp_3, (Any) tmp_4);
     // L90: g = gen(5)
 
     Iterator<Int>* result_2 = gen(Int(5));  SNK_KEEP(result_2); SNK_CHECK_GC(90);
-    Iterator<Int>* g = result_2;  SNK_KEEP(g); SNK_DROP(result_2);
-    Int first = py::next_or_stop(g);  SNK_KEEP(first); SNK_CHECK_GC(91);
-    py::dyn::callmethod(site_close_1, py::dyn::from_iterator(g), {});
-            SNK_DROP(g); SNK_CHECK_GC(92);
+    g = py::dyn::from_iterator(result_2);  SNK_KEEP(g); SNK_GC();
+    Any first = py::dyn::run(py::dyn::Op(42), "", {g});  SNK_KEEP(first); SNK_CHECK_GC(91);
+    py::dyn::callmethod(site_close_1, g, {});  SNK_CHECK(92);
     // L93: left = gen(1)
-    Iterator<Int>* result_3 = gen(Int(1));  SNK_KEEP(result_3); SNK_DROP(gen); SNK_CHECK_GC(93);
-    Iterator<Int>* left = result_3;  SNK_KEEP(left); SNK_DROP(result_3);
+    Iterator<Int>* result_3 = gen(Int(1));  SNK_KEEP(result_3); SNK_CHECK_GC(93);
+    Iterator<Int>* left = result_3;  SNK_KEEP(left);
     // L94: return first, next(left), next(left, "end")
     Int tmp_1 = py::next_or_stop(left);  SNK_KEEP(tmp_1); SNK_CHECK_GC(94);
-    std::variant<Int, str> tmp_2 = py::next_or(left,
+    Any tmp_2 = py::box(tmp_1);  SNK_KEEP(tmp_2); SNK_GC();
+    std::variant<Int, str> tmp_3 = py::next_or(left,
             std::variant<Int, str>{std::in_place_index<1>, "end"});
-            SNK_KEEP(tmp_2); SNK_DROP(left); SNK_CHECK_GC(94);
-    return {first, tmp_1, tmp_2};
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(94);
+    Any tmp_4 = std::visit([](const auto& v) { return py::box(v); }, tmp_3);
+            SNK_KEEP(tmp_4); SNK_DROP(g, gen, left, log, result_2, result_3, tmp_3); SNK_GC();
+    return py::box(std::tuple<Any, Any, Any>{first, tmp_2, tmp_4});
 }
 
 Iterator<Int>* gen_closure_6::operator()()
@@ -1713,26 +1716,23 @@ Any thrown()
 
     static constinit const py::dyn::Site site_throw_1{"throw"};
     static constinit const py::dyn::Site site_throw_2{"throw"};
+    Any g = py::dyn::unbound();
     fn<Iterator<Int>*()> gen = gen_closure_6{};
-            SNK_ROOTS(gen, (Iterator<Int>*) result_2, (Iterator<Int>*) g, (Int) tmp_1, (Any) tmp_2,
-                    (Any) tmp_3, (Any) tmp_4, (Optional<Int>) tmp_5, (Any) tmp_6);
+            SNK_ROOTS(g, gen, (Iterator<Int>*) result_2, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
+                    (Any) tmp_4);
     // L104: g = gen()
 
     Iterator<Int>* result_2 = gen();  SNK_KEEP(result_2); SNK_CHECK_GC(104);
-    Iterator<Int>* g = result_2;  SNK_KEEP(g);
+    g = py::dyn::from_iterator(result_2);  SNK_KEEP(g); SNK_GC();
     // L105: return next(g), g.throw(ValueError("four")), next(g, None)
-    Int tmp_1 = py::next_or_stop(g);  SNK_KEEP(tmp_1); SNK_CHECK_GC(105);
-    Any tmp_2 = py::box(tmp_1);  SNK_KEEP(tmp_2); SNK_GC();
-    Any tmp_3 = py::dyn::method_there(site_throw_1, py::dyn::from_iterator(g));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(105);
-    Any tmp_4 = py::dyn::callmethod(site_throw_2, tmp_3,
+    Any tmp_1 = py::dyn::run(py::dyn::Op(42), "", {g});  SNK_KEEP(tmp_1); SNK_CHECK_GC(105);
+    Any tmp_2 = py::dyn::method_there(site_throw_1, g);  SNK_KEEP(tmp_2); SNK_CHECK(105);
+    Any tmp_3 = py::dyn::callmethod(site_throw_2, tmp_2,
             {py::box(py::exception_with<ValueError>(py::box(str("four"))))});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(105);
-    Optional<Int> tmp_5 = py::next_or(g, Optional<Int>{py::nothing});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(105);
-    Any tmp_6 = std::visit([](const auto& v) { return py::box(v); }, tmp_5);
-            SNK_KEEP(tmp_6); SNK_DROP(g, gen, result_2, tmp_3, tmp_5); SNK_GC();
-    return py::box(std::tuple<Any, Any, Any>{tmp_2, tmp_4, tmp_6});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(105);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(42), "", {g, Any()});
+            SNK_KEEP(tmp_4); SNK_DROP(g, gen, result_2, tmp_2); SNK_CHECK_GC(105);
+    return py::box(std::tuple<Any, Any, Any>{tmp_1, tmp_3, tmp_4});
 }
 
 Generator<Any, Any, Any>* gen_closure_7::operator()(Int n)
@@ -1978,8 +1978,7 @@ void main()
     py::print(py::box(sent_1));  SNK_DROP(sent_1); SNK_CHECK_GC(180);
     list<Int> log = list<Int>::to_fill();  SNK_KEEP(log);
     // L182: print(closed(log), log)
-    std::tuple<Int, Int, std::variant<Int, str>> closed_1 = dynamic_nested_generators::closed(log);
-            SNK_CHECK(182);
+    Any closed_1 = dynamic_nested_generators::closed(log);  SNK_CHECK(182);
     py::print(closed_1, log);  SNK_DROP(log); SNK_CHECK_GC(182);
     // L183: print(thrown())
     Any thrown_1 = dynamic_nested_generators::thrown();  SNK_CHECK(183);

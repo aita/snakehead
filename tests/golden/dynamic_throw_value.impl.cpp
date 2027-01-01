@@ -17,8 +17,8 @@ import snakehead;
 namespace snk::dynamic_throw_value {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Generator, py::Int, py::Iterator, py::NameError, py::ValueError,
-        py::str, py::tuple_of;
+using py::Any, py::Exception, py::Generator, py::Int, py::NameError, py::ValueError, py::str,
+        py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_throw_value.py";
 
@@ -130,16 +130,16 @@ void says(tuple_of<Any> _dyn_args)
     SNK_DEF("says", 12, void);
 
     static constinit const py::dyn::Site site_throw_1{"throw"};
-            SNK_ROOTS(_dyn_args, (Any) args, (Iterator<Any>*) x, (Any) tmp_1, (Any) tmp_2,
-                    (Any) tmp_3, (Any) tmp_4, (str) print_arg0);
+            SNK_ROOTS(_dyn_args, (Any) args, (Any) x, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
+                    (Any) tmp_4, (str) print_arg0);
 
     Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
-    Iterator<Any>* x = py::make<dynamic_throw_value::g>();  SNK_KEEP(x);
-    py::next_or_stop(x);  SNK_CHECK_GC(14);
+    Any x = py::dyn::unbound();  SNK_KEEP(x);
+    x = py::dyn::from_iterator(py::make<dynamic_throw_value::g>());  SNK_KEEP(x); SNK_GC();
+    py::dyn::run(py::dyn::Op(42), "", {x});  SNK_CHECK_GC(14);
     SNK_TRY {
         // L16: print(x.throw(*args))
-        Any tmp_1 = py::dyn::method_there(site_throw_1, py::dyn::from_iterator(x));
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
+        Any tmp_1 = py::dyn::method_there(site_throw_1, x);  SNK_KEEP(tmp_1); SNK_CHECK(16);
         Any tmp_2 = py::dyn::positional_of(args);  SNK_KEEP(tmp_2); SNK_CHECK(16);
         Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                 SNK_KEEP(tmp_3); SNK_CHECK_GC(16);

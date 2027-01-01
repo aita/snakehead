@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::dynamic_typed_list_raises {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Object, py::list;
+using py::Any, py::Generator, py::Int, py::Object;
 
 }  // namespace snk::dynamic_typed_list_raises
 
@@ -27,7 +27,7 @@ export namespace snk::dynamic_typed_list_raises {
 struct T : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> xs = py::unfilled<list<Int>>();
+    Any xs{};
     Any dyn_attrs_{};
 
     // L12: def __init__(self):

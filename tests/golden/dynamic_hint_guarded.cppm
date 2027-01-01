@@ -49,66 +49,66 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::dynamic_hint_guarded {
 
-Int f(Int n);
+str f(str n);
 
 // L93: class Holder:
 struct Holder : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
-    Any v{};
+    std::variant<Int, str> x{};
+    str v{};
     bool ok{};
     Any dyn_attrs_{};
 
     // L96: def __init__(self, v):
-    SNK_SMALL void init_(Any v);
+    SNK_SMALL void init_(str v);
 
     // L101: def go(self):
     SNK_SMALL Any go();
 
     // L106: def take(self, n: int) -> int:
-    SNK_SMALL Int take(Int n);
+    SNK_SMALL str take(str n);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any word{};
+inline str word{};
 
 // L7: def f(n: int) -> int:
-SNK_SMALL Int f(Int n);
+SNK_SMALL str f(str n);
 
 // L11: def is_int(x):
 SNK_SMALL bool is_int(str x);
 
 // L15: def tests(v):
-Any tests(Any v);
+Any tests(str v);
 
 // L46: def flag(v):
-SNK_SMALL Any flag(Any v);
+SNK_SMALL Any flag(str v);
 
 // L53: def early(v):
-SNK_SMALL Any early(Any v);
+SNK_SMALL Any early(str v);
 
 // L60: def alias(raw):
-SNK_SMALL Any alias(Any raw);
+SNK_SMALL Any alias(str raw);
 
 // L67: def guard(v):
-Any guard(str v);
+SNK_SMALL Any guard(str v);
 
 // L75: def tried(v):
-Any tried(Any v);
+Any tried(str v);
 
 // L83: def inner(x):
-SNK_SMALL Int inner(Any x);
+SNK_SMALL Any inner(str x);
 
 // L87: def caller(v):
-SNK_SMALL Any caller(Any v);
+SNK_SMALL Any caller(str v);
 
 // L110: def by_name(o, v):
-SNK_SMALL std::variant<Int, str> by_name(Holder* o, Any v);
+SNK_SMALL std::variant<Int, str> by_name(Holder* o, str v);
 
 // L120: def reads():
-SNK_SMALL Int reads();
+SNK_SMALL Any reads();
 
 // L124: def asks():
 SNK_SMALL Any asks();
@@ -126,7 +126,7 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L0: def f(n: int) -> int:
+// L117: word = "a" def reads():
 void snk_h_start();
 
 }  // namespace snk::dynamic_hint_guarded
