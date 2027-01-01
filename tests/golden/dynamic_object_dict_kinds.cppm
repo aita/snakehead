@@ -71,6 +71,11 @@ struct D : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any x, Any y = py::box(Int(2)));
+    inline void init_fresh_(Any x, Any y = py::box(Int(2)))
+    {
+        this->x = py::stored_fresh<Any>(this, x);
+        this->y = py::stored_fresh<Any>(this, y);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -238,20 +243,19 @@ template <> inline Any f<P*>(P* x)
 {
     SNK_DEF("f", 4, Any);
 
-    Any result = {};
-            SNK_ROOTS(x, result, (Any) object_dict_1, (Any) tmp_1, (str) tmp_2, (Any) tmp_3);
+    Any result = {};  SNK_ROOTS(x, result, (Any) tmp_1);
     SNK_TRY {
         // L5: return vars(x)
         Any object_dict_1 = ::snk::_dyn_vars::object_dict(py::box(x));
-                SNK_KEEP(object_dict_1); SNK_CHECK_GC(5);
+                SNK_CHECK(5); SNK_GC_WITH(object_dict_1);
         result = object_dict_1;  SNK_KEEP(result);
     } SNK_EXCEPT(TypeError, e) {
         // L6: return "TypeError", str(e)
         Any tmp_1 = py::box(str("TypeError"));  SNK_KEEP(tmp_1); SNK_GC();
-        str tmp_2 = py::exception_own_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(6);
-        Any tmp_3 = py::box(tmp_2);  SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_GC();
+        str tmp_2 = py::exception_own_str(e);  SNK_CHECK(6); SNK_GC_WITH(tmp_2);
+        Any tmp_3 = py::box(tmp_2);  SNK_GC_WITH(tmp_3);
         result = py::box(std::pair<Any, Any>{tmp_1, tmp_3});
-                SNK_KEEP(result); SNK_DROP(tmp_1, tmp_3); SNK_GC();
+                SNK_KEEP(result); SNK_DROP(tmp_1); SNK_GC();
     } SNK_END_TRY
     return result;
 }
@@ -260,20 +264,19 @@ template <> inline Any f<Int>(Int x)
 {
     SNK_DEF("f", 4, Any);
 
-    Any result = {};
-            SNK_ROOTS(x, result, (Any) object_dict_1, (Any) tmp_1, (str) tmp_2, (Any) tmp_3);
+    Any result = {};  SNK_ROOTS(x, result, (Any) tmp_1);
     SNK_TRY {
         // L5: return vars(x)
         Any object_dict_1 = ::snk::_dyn_vars::object_dict(py::box(x));
-                SNK_KEEP(object_dict_1); SNK_CHECK_GC(5);
+                SNK_CHECK(5); SNK_GC_WITH(object_dict_1);
         result = object_dict_1;  SNK_KEEP(result);
     } SNK_EXCEPT(TypeError, e) {
         // L6: return "TypeError", str(e)
         Any tmp_1 = py::box(str("TypeError"));  SNK_KEEP(tmp_1); SNK_GC();
-        str tmp_2 = py::exception_own_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(6);
-        Any tmp_3 = py::box(tmp_2);  SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_GC();
+        str tmp_2 = py::exception_own_str(e);  SNK_CHECK(6); SNK_GC_WITH(tmp_2);
+        Any tmp_3 = py::box(tmp_2);  SNK_GC_WITH(tmp_3);
         result = py::box(std::pair<Any, Any>{tmp_1, tmp_3});
-                SNK_KEEP(result); SNK_DROP(tmp_1, tmp_3); SNK_GC();
+                SNK_KEEP(result); SNK_DROP(tmp_1); SNK_GC();
     } SNK_END_TRY
     return result;
 }
@@ -282,20 +285,19 @@ template <> inline Any f<str>(str x)
 {
     SNK_DEF("f", 4, Any);
 
-    Any result = {};
-            SNK_ROOTS(x, result, (Any) object_dict_1, (Any) tmp_1, (str) tmp_2, (Any) tmp_3);
+    Any result = {};  SNK_ROOTS(x, result, (Any) tmp_1);
     SNK_TRY {
         // L5: return vars(x)
         Any object_dict_1 = ::snk::_dyn_vars::object_dict(py::box(x));
-                SNK_KEEP(object_dict_1); SNK_CHECK_GC(5);
+                SNK_CHECK(5); SNK_GC_WITH(object_dict_1);
         result = object_dict_1;  SNK_KEEP(result);
     } SNK_EXCEPT(TypeError, e) {
         // L6: return "TypeError", str(e)
         Any tmp_1 = py::box(str("TypeError"));  SNK_KEEP(tmp_1); SNK_GC();
-        str tmp_2 = py::exception_own_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(6);
-        Any tmp_3 = py::box(tmp_2);  SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_GC();
+        str tmp_2 = py::exception_own_str(e);  SNK_CHECK(6); SNK_GC_WITH(tmp_2);
+        Any tmp_3 = py::box(tmp_2);  SNK_GC_WITH(tmp_3);
         result = py::box(std::pair<Any, Any>{tmp_1, tmp_3});
-                SNK_KEEP(result); SNK_DROP(tmp_1, tmp_3); SNK_GC();
+                SNK_KEEP(result); SNK_DROP(tmp_1); SNK_GC();
     } SNK_END_TRY
     return result;
 }
@@ -304,20 +306,19 @@ template <> inline Any f<D*>(D* x)
 {
     SNK_DEF("f", 4, Any);
 
-    Any result = {};
-            SNK_ROOTS(x, result, (Any) object_dict_1, (Any) tmp_1, (str) tmp_2, (Any) tmp_3);
+    Any result = {};  SNK_ROOTS(x, result, (Any) tmp_1);
     SNK_TRY {
         // L5: return vars(x)
         Any object_dict_1 = ::snk::_dyn_vars::object_dict(py::box(x));
-                SNK_KEEP(object_dict_1); SNK_CHECK_GC(5);
+                SNK_CHECK(5); SNK_GC_WITH(object_dict_1);
         result = object_dict_1;  SNK_KEEP(result);
     } SNK_EXCEPT(TypeError, e) {
         // L6: return "TypeError", str(e)
         Any tmp_1 = py::box(str("TypeError"));  SNK_KEEP(tmp_1); SNK_GC();
-        str tmp_2 = py::exception_own_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(6);
-        Any tmp_3 = py::box(tmp_2);  SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_GC();
+        str tmp_2 = py::exception_own_str(e);  SNK_CHECK(6); SNK_GC_WITH(tmp_2);
+        Any tmp_3 = py::box(tmp_2);  SNK_GC_WITH(tmp_3);
         result = py::box(std::pair<Any, Any>{tmp_1, tmp_3});
-                SNK_KEEP(result); SNK_DROP(tmp_1, tmp_3); SNK_GC();
+                SNK_KEEP(result); SNK_DROP(tmp_1); SNK_GC();
     } SNK_END_TRY
     return result;
 }
@@ -326,20 +327,19 @@ template <> inline Any f<A*>(A* x)
 {
     SNK_DEF("f", 4, Any);
 
-    Any result = {};
-            SNK_ROOTS(x, result, (Any) object_dict_1, (Any) tmp_1, (str) tmp_2, (Any) tmp_3);
+    Any result = {};  SNK_ROOTS(x, result, (Any) tmp_1);
     SNK_TRY {
         // L5: return vars(x)
         Any object_dict_1 = ::snk::_dyn_vars::object_dict(py::box(x));
-                SNK_KEEP(object_dict_1); SNK_CHECK_GC(5);
+                SNK_CHECK(5); SNK_GC_WITH(object_dict_1);
         result = object_dict_1;  SNK_KEEP(result);
     } SNK_EXCEPT(TypeError, e) {
         // L6: return "TypeError", str(e)
         Any tmp_1 = py::box(str("TypeError"));  SNK_KEEP(tmp_1); SNK_GC();
-        str tmp_2 = py::exception_own_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(6);
-        Any tmp_3 = py::box(tmp_2);  SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_GC();
+        str tmp_2 = py::exception_own_str(e);  SNK_CHECK(6); SNK_GC_WITH(tmp_2);
+        Any tmp_3 = py::box(tmp_2);  SNK_GC_WITH(tmp_3);
         result = py::box(std::pair<Any, Any>{tmp_1, tmp_3});
-                SNK_KEEP(result); SNK_DROP(tmp_1, tmp_3); SNK_GC();
+                SNK_KEEP(result); SNK_DROP(tmp_1); SNK_GC();
     } SNK_END_TRY
     return result;
 }
@@ -348,20 +348,19 @@ template <> inline Any f<B*>(B* x)
 {
     SNK_DEF("f", 4, Any);
 
-    Any result = {};
-            SNK_ROOTS(x, result, (Any) object_dict_1, (Any) tmp_1, (str) tmp_2, (Any) tmp_3);
+    Any result = {};  SNK_ROOTS(x, result, (Any) tmp_1);
     SNK_TRY {
         // L5: return vars(x)
         Any object_dict_1 = ::snk::_dyn_vars::object_dict(py::box(x));
-                SNK_KEEP(object_dict_1); SNK_CHECK_GC(5);
+                SNK_CHECK(5); SNK_GC_WITH(object_dict_1);
         result = object_dict_1;  SNK_KEEP(result);
     } SNK_EXCEPT(TypeError, e) {
         // L6: return "TypeError", str(e)
         Any tmp_1 = py::box(str("TypeError"));  SNK_KEEP(tmp_1); SNK_GC();
-        str tmp_2 = py::exception_own_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(6);
-        Any tmp_3 = py::box(tmp_2);  SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_GC();
+        str tmp_2 = py::exception_own_str(e);  SNK_CHECK(6); SNK_GC_WITH(tmp_2);
+        Any tmp_3 = py::box(tmp_2);  SNK_GC_WITH(tmp_3);
         result = py::box(std::pair<Any, Any>{tmp_1, tmp_3});
-                SNK_KEEP(result); SNK_DROP(tmp_1, tmp_3); SNK_GC();
+                SNK_KEEP(result); SNK_DROP(tmp_1); SNK_GC();
     } SNK_END_TRY
     return result;
 }

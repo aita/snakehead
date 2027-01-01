@@ -33,11 +33,11 @@ SNK_SMALL void Animal::init_(str n)
 // L13: def __init__(self) -> None:
 SNK_SMALL void Zoo::init_()
 {
-    SNK_DEF("__init__", 13, void);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF("__init__", 13, void);  SNK_ROOTS(this);
 
     // L14: self.some: set[Animal] = {Animal("a")}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set_of",
-            {py::box(py::init(py::make<Animal>(), "a"))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
+            {py::box(py::init(py::make<Animal>(), "a"))});  SNK_CHECK(14); SNK_GC_WITH(tmp_1);
     this->some = py::stored<Any>(this, tmp_1);
 }
 

@@ -27,4 +27,4 @@ def numbered(s: set[int], t: tuple[int]) -> Any: may raise TypeError, AttributeE
 def shown(x: Any, y: Any) -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x, y
 def $init() -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface 1f0faccb1f42e96c0874d64128873582
+cpp-interface 9ea58e8985b36b49163848d23623fb5b

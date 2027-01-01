@@ -19,4 +19,4 @@ class Adder: heap
   def by(n: Any, m: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes n, m
 def $init() -> None: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
 def $start() -> None: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
-cpp-interface 68a64d481c4351aad8f875c37d720e4a
+cpp-interface 10b47c5a51a996bf7358c29b6049feab

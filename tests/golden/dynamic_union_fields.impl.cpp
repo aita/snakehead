@@ -87,10 +87,10 @@ void look(Any x)
                     (Any) tmp_25, (Any) tmp_27, (Any) tmp_28, (Any) tmp_29, (Any) tmp_30,
                     (Any) object30_4, (Any) aug_item30_4, (Any) tmp_31, (Any) object31_4,
                     (Any) aug_item31_4, (Any) tmp_32, (Any) tmp_33, (Any) m, (Any) tmp_34,
-                    (py::dyn::Loop) loop_1, (Any) tmp_35, (Any) tmp_36, (Any) tmp_37);
+                    (py::dyn::Loop) loop_1, (Any) tmp_35, (Any) tmp_36);
     // L24: print(x.of, x.more, x.pair, x.plain, x.maybe, x.mixed)
     Any held24 = py::dyn::is_exactly<Neg>(x) ? py::dyn::as_a<Neg>(x)->of
-            : py::dyn::getattr(site_of_1, x);  SNK_KEEP(held24); SNK_CHECK_GC(24);
+            : py::dyn::getattr(site_of_1, x);  SNK_KEEP(held24); SNK_CHECK(24);
     Any held24_2 = py::dyn::is_exactly<Neg>(x) ? py::dyn::as_a<Neg>(x)->more
             : py::dyn::getattr(site_more_1, x);  SNK_KEEP(held24_2); SNK_CHECK(24);
     Any held24_3 = py::dyn::is_exactly<Neg>(x) ? py::dyn::as_a<Neg>(x)->pair
@@ -227,8 +227,8 @@ void look(Any x)
             SNK_DROP(tmp_32, tmp_34, tmp_35, tmp_5, tmp_6, tmp_8, tmp_9, x); SNK_CHECK_GC(36);
     Any tmp_37 = py::dyn::getitem(tmp_36,
             py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}));
-            SNK_KEEP(tmp_37); SNK_DROP(tmp_36); SNK_CHECK_GC(36);
-    py::print(tmp_37);  SNK_DROP(tmp_37); SNK_CHECK_GC(36);
+            SNK_DROP(tmp_36); SNK_CHECK(36); SNK_GC_WITH(tmp_37);
+    py::print(tmp_37);  SNK_CHECK_GC(36);
 }
 
 // L39: def put(x, v):
@@ -243,7 +243,7 @@ SNK_SMALL void put(Any x, Any v)
     static_cast<void>(py::dyn::is_exactly<Neg>(x)
             ? static_cast<void>(py::dyn::as_a<Neg>(x)->of =
             py::stored<Any>(py::dyn::as_a<Neg>(x), v)) : py::dyn::setattr(site_of_1, x, v));
-            SNK_CHECK_GC(40);
+            SNK_CHECK(40);
     static_cast<void>(py::dyn::is_exactly<Neg>(x)
             ? static_cast<void>(py::dyn::as_a<Neg>(x)->mixed =
             py::stored<Any>(py::dyn::as_a<Neg>(x), v)) : py::dyn::setattr(site_mixed_1, x, v));
@@ -264,11 +264,11 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     dynamic_union_fields::n = py::stored_global<Num*>(
-            py::init_rooted(py::make<Num>(), py::box(Int(1))));  SNK_GC();
+            py::init_fresh(py::make<Num>(), py::box(Int(1))));  SNK_GC();
     dynamic_union_fields::g = py::stored_global<Neg*>(
-            py::init_rooted(py::make<Neg>(), py::box(dynamic_union_fields::n),
+            py::init_fresh(py::make<Neg>(), py::box(dynamic_union_fields::n),
             py::box(std::pair<Any, Any>{py::box(dynamic_union_fields::n),
-            py::box(py::init_rooted(py::make<Num>(), py::box(Int(2))))}),
+            py::box(py::init_fresh(py::make<Num>(), py::box(Int(2))))}),
             py::box(std::pair<Any, Any>{py::box(dynamic_union_fields::n), py::box(Int(7))}),
             py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}),
             Optional<tuple_of<Num*>>{py::some, tuple_of<Num*>{dynamic_union_fields::n}},
@@ -280,7 +280,7 @@ void snk_h_top()
     dynamic_union_fields::look(py::box(dynamic_union_fields::a));  SNK_CHECK_GC(50);
     dynamic_union_fields::put(py::box(dynamic_union_fields::g), Any());  SNK_CHECK_GC(51);
     dynamic_union_fields::put(py::box(dynamic_union_fields::g),
-            py::box(py::init_rooted(py::make<Num>(), py::box(Int(5)))));  SNK_CHECK_GC(52);
+            py::box(py::init_fresh(py::make<Num>(), py::box(Int(5)))));  SNK_CHECK_GC(52);
 }
 
 // The module's initialisation (dynamic_union_fields.py's top): it runs once, at the first import of

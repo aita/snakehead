@@ -5,14 +5,14 @@ file dynamic_dataclass_super_init.cppm dynamic_dataclass_super_init.py
 59 21 class Below(Post):
 70 26 class Twice(Post):
 87 39 class Pair:
-123 33 def same(self, other):
-127 34 self.nothing()
-128 35 return self == other
-f 124 129 33 same
-131 33 def same(self, other):
-145 34 self.nothing()
-146 35 return self == other
-f 132 147 33 same
+128 33 def same(self, other):
+132 34 self.nothing()
+133 35 return self == other
+f 129 134 33 same
+136 33 def same(self, other):
+150 34 self.nothing()
+151 35 return self == other
+f 137 152 33 same
 file dynamic_dataclass_super_init.impl.cpp dynamic_dataclass_super_init.py
 g 34
 40 22 def __init__(self, k):
@@ -28,27 +28,27 @@ g 72
 83 44 return self if self < other else other
 f 79 85 43 first
 88 39 class Pair:
-f 89 132 39 __lt__
-f 136 178 39 __le__
-f 182 224 39 __gt__
-f 228 270 39 __ge__
-273 17 def __post_init__(self):
-278 18 Counted.made += 1
-f 274 282 17 __post_init__
-285 0 
-305 10 made = 0
-309 47 print([Below(i).k for i in range(100, 105)], Counted.made)
-327 48 print([Twice(i).k for i in range(3)], Counted.made)
-341 49 print(Twice(1).same(Twice(1)), Twice(1).same(Twice(2)), Twice(1).same(3))
-353 50 print(Pair(2).first(Pair(1, "z")), Pair(1, "a").first(Pair(1)))
-f 286 361 1 <module>
-365 0 
-g 467
-g 485
-g 501
-g 505
-g 532
-g 536
-g 539
-g 542
-g 545
+f 89 131 39 __lt__
+f 135 176 39 __le__
+f 180 221 39 __gt__
+f 225 266 39 __ge__
+269 17 def __post_init__(self):
+274 18 Counted.made += 1
+f 270 278 17 __post_init__
+281 0 
+294 10 made = 0
+298 47 print([Below(i).k for i in range(100, 105)], Counted.made)
+321 48 print([Twice(i).k for i in range(3)], Counted.made)
+334 49 print(Twice(1).same(Twice(1)), Twice(1).same(Twice(2)), Twice(1).same(3))
+348 50 print(Pair(2).first(Pair(1, "z")), Pair(1, "a").first(Pair(1)))
+f 282 356 1 <module>
+360 0 
+g 462
+g 480
+g 496
+g 500
+g 527
+g 531
+g 534
+g 537
+g 540

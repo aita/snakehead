@@ -101,83 +101,83 @@ f 348 370 50 fin
 379 82 return o.__exit__(1, "two", [3])
 f 374 383 81 callit
 386 142 def keep(k: Keep):
-391 143 for i in range(400):
-392 144 with k:
-394 145 raise ValueError("n" * i)
-l 392 396
-399 146 print(len(k.seen), k.seen[3])
-403 147 try:
-404 148 with k:
-l 404 405
-l 404 406
-408 151 print(e)
-l 407 410
-f 387 411 142 keep
-414 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
-452 67 go(W(r))
-455 68 go(V(r))
-460 69 print(noexc(W(3)))
-464 70 print(noexc(V(T())) is None)
-468 71 print(fin(W(1)))
-472 72 print(list(gen(W("x"))))
-l 477 481
-l 482 483
-485 73 try:
-487 74 print(list(gen(W(T()))))
-l 492 496
-l 497 498
-l 486 500
-502 76 print(repr(e), repr(e.__context__))
-l 501 506
-507 77 w = W(5)
-509 78 print(w.__exit__(None, None, None))
-514 85 print(callit(W(7)), callit(V("s")))
-522 116 with Mixed() as three:
-528 117 print(three)
-530 118 raise OSError(2, "no")
-l 525 531
-533 116 with Mixed() as three:
-534 119 with Bools():
-538 120 raise KeyError(1)
-l 536 539
-541 119 with Bools():
-542 121 try:
-543 122 with Bools(), Nones():
-550 123 raise IndexError("i")
-l 548 551
-553 122 with Bools(), Nones():
-l 545 554
-l 543 557
-559 125 print(e)
-l 558 561
-564 154 keep(Keep())
-f 415 566 1 <module>
-570 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
-g 667
-668 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
+390 143 for i in range(400):
+391 144 with k:
+393 145 raise ValueError("n" * i)
+l 391 395
+398 146 print(len(k.seen), k.seen[3])
+402 147 try:
+403 148 with k:
+l 403 404
+l 403 405
+407 151 print(e)
+l 406 409
+f 387 410 142 keep
+413 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
+449 67 go(W(r))
+452 68 go(V(r))
+457 69 print(noexc(W(3)))
+461 70 print(noexc(V(T())) is None)
+465 71 print(fin(W(1)))
+469 72 print(list(gen(W("x"))))
+l 474 478
+l 479 480
+482 73 try:
+484 74 print(list(gen(W(T()))))
+l 489 493
+l 494 495
+l 483 497
+499 76 print(repr(e), repr(e.__context__))
+l 498 503
+504 77 w = W(5)
+506 78 print(w.__exit__(None, None, None))
+511 85 print(callit(W(7)), callit(V("s")))
+519 116 with Mixed() as three:
+525 117 print(three)
+527 118 raise OSError(2, "no")
+l 522 528
+530 116 with Mixed() as three:
+531 119 with Bools():
+535 120 raise KeyError(1)
+l 533 536
+538 119 with Bools():
+539 121 try:
+540 122 with Bools(), Nones():
+547 123 raise IndexError("i")
+l 545 548
+550 122 with Bools(), Nones():
+l 542 551
+l 540 554
+556 125 print(e)
+l 555 558
+561 154 keep(Keep())
+f 414 563 1 <module>
+567 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
+g 664
+665 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
+g 682
+683 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
 g 685
 686 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
 g 688
 689 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
-g 691
-692 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
-g 706
-707 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
+g 703
+704 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
+g 718
+719 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
 g 721
 722 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
-g 724
-725 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
+g 735
+736 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
 g 738
 739 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
-g 741
-742 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
+g 752
+753 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
 g 755
 756 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
-g 758
-759 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
+g 772
+773 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
 g 775
 776 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
 g 778
 779 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
-g 781
-782 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:

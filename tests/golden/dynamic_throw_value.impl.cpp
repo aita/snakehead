@@ -130,11 +130,11 @@ void says(tuple_of<Any> _dyn_args)
     SNK_DEF("says", 12, void);
 
     static constinit const py::dyn::Site site_throw_1{"throw"};
-            SNK_ROOTS(_dyn_args, (Any) args, (Any) x, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-                    (Any) tmp_4, (str) print_arg0);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
-    Any x = py::dyn::unbound();  SNK_KEEP(x);
+    Any args = py::box(_dyn_args);  SNK_GC_WITH(_dyn_args, args);
+    Any x = py::dyn::unbound();
+            SNK_ROOTS(_dyn_args, args, (Any) x, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
+                    (str) print_arg0);
     x = py::dyn::from_iterator(py::make<dynamic_throw_value::g>());  SNK_KEEP(x); SNK_GC();
     py::dyn::run(py::dyn::Op(42), "", {x});  SNK_CHECK_GC(14);
     SNK_TRY {
@@ -144,8 +144,8 @@ void says(tuple_of<Any> _dyn_args)
         Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                 SNK_KEEP(tmp_3); SNK_CHECK_GC(16);
         Any tmp_4 = py::dyn::run(py::dyn::Op(36), "throw/*", {tmp_1, tmp_2, tmp_3});
-                SNK_KEEP(tmp_4); SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(16);
-        py::print(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(16);
+                SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK(16); SNK_GC_WITH(tmp_4);
+        py::print(tmp_4);  SNK_CHECK_GC(16);
     } SNK_EXCEPT(Exception, e) {
         // L18: print(type(e).__name__ + ":", e)
         str print_arg0 = py::type_attr_name(py::type_of(e)) + ":";  SNK_KEEP(print_arg0); SNK_GC();
@@ -156,12 +156,11 @@ void says(tuple_of<Any> _dyn_args)
 // dynamic_throw_value.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    SNK_DEF("<module>", 1, void);
 
     // L21: says(NameError("Error"), "error")
-
-    Any tmp_1 = py::box(py::exception_with<NameError>(py::box(str("Error"))));
-            SNK_KEEP(tmp_1); SNK_GC();
+    Any tmp_1 = py::box(py::exception_with<NameError>(py::box(str("Error"))));  SNK_GC_WITH(tmp_1);
+            SNK_ROOTS(tmp_1, (Any) tmp_2, (Any) tmp_3);
     dynamic_throw_value::says(tuple_of<Any>{tmp_1, py::box(str("error"))});
             SNK_DROP(tmp_1); SNK_CHECK_GC(21);
     // L22: says(ValueError("a"), None)

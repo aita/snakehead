@@ -35,6 +35,13 @@ struct P : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any x, Any ys, Any any, Any z = py::box(str("z")));
+    inline void init_fresh_(Any x, Any ys, Any any, Any z = py::box(str("z")))
+    {
+        this->x = py::stored_fresh<Any>(this, x);
+        this->ys = py::stored_fresh<Any>(this, ys);
+        this->any = py::stored_fresh<Any>(this, any);
+        this->z = py::stored_fresh<Any>(this, z);
+    }
 
     // L9: NamedTuple
     SNK_SMALL Any _make(Any iterable);
@@ -57,6 +64,12 @@ struct F : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any p, Any q, Any d);
+    inline void init_fresh_(Any p, Any q, Any d)
+    {
+        this->p = py::stored_fresh<Any>(this, p);
+        this->q = py::stored_fresh<Any>(this, q);
+        this->d = py::stored_fresh<Any>(this, d);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

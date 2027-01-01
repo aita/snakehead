@@ -94,7 +94,7 @@ SNK_SMALL list<double> maybe(Optional<list<double>> xs)
     if (xs == none) {
         xs = Optional<list<double>>{py::some, list<double>::to_fill()};
     }
-    (*xs).append(1.5);  SNK_GC_WITH(xs);
+    (*xs).append(1.5);
     return *xs;
 }
 
@@ -157,7 +157,7 @@ SNK_SMALL Int never(Any xs)
     SNK_FRAME(Int);
     SNK_ENTER();
     // L45: return len(xs)
-    Int tmp_1 = py::dyn::len(xs);  SNK_CHECK(45); SNK_GC_WITH(tmp_1);
+    Int tmp_1 = py::dyn::len(xs);  SNK_CHECK(45);
     return tmp_1;
 }
 
@@ -172,7 +172,7 @@ void snk_h_top()
 
     // L48: b = Bag()
 
-    Bag* bag_1 = py::init_rooted(py::make<Bag>());  SNK_KEEP(bag_1); SNK_CHECK_GC(48);
+    Bag* bag_1 = py::init_rooted(py::make<Bag>());  SNK_KEEP(bag_1); SNK_CHECK(48);
     dynamic_any_items::b = py::stored_global<Bag*>(bag_1);  SNK_CHECK(48);
     dynamic_any_items::ys = py::stored_global<list<Int>>(dynamic_any_items::b->get());
     dynamic_any_items::ys.append(3);

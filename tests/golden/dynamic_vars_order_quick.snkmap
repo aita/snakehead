@@ -12,15 +12,15 @@ file dynamic_vars_order_quick.impl.cpp dynamic_vars_order_quick.py
 f 48 55 17 __init__
 58 23 def names(p):
 62 24 out = []
-67 25 for k, v in vars(p).items():
-72 26 out.append(k)
-75 25 for k, v in vars(p).items():
-76 27 return out
-f 59 77 23 names
-80 30 def main():
-84 31 b = Some(True, 3)
-85 32 e = Some(False, 0)
-88 33 print(names(b), names(e))
-91 34 setattr(e, ['w'][0], 1)
-93 35 print(names(b), names(e), e.w, hasattr(e, 'y'))
-f 81 100 30 main
+65 25 for k, v in vars(p).items():
+70 26 out.append(k)
+73 25 for k, v in vars(p).items():
+74 27 return out
+f 59 75 23 names
+78 30 def main():
+82 31 b = Some(True, 3)
+83 32 e = Some(False, 0)
+86 33 print(names(b), names(e))
+89 34 setattr(e, ['w'][0], 1)
+91 35 print(names(b), names(e), e.w, hasattr(e, 'y'))
+f 79 98 30 main

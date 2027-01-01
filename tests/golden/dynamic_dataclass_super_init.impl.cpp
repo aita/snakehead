@@ -92,8 +92,7 @@ bool Pair::snk_u_ZuZult_Zu(Any other)
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_a_1{"a"};
     static constinit const py::dyn::Site site_b_1{"b"};
-            SNK_ROOTS(this, other, (Any) tmp_1, (Any) snk_u, (Any) tmp_3, (Any) tmp_4,
-                    (Any) snk_u_1);
+            SNK_ROOTS(this, other, (Any) tmp_1, (Any) snk_u, (Any) tmp_3);
     // L39: class Pair:
     //          a: int
     //          b: str = "b"
@@ -114,10 +113,10 @@ bool Pair::snk_u_ZuZult_Zu(Any other)
         Any tmp_3 = py::dyn::is_exactly<Pair>(other) ? py::box(py::dyn::as_a<Pair>(other)->a)
                 : py::dyn::getattr(site_a_1, other);  SNK_KEEP(tmp_3); SNK_CHECK_GC(39);
         Any tmp_4 = py::dyn::is_exactly<Pair>(other) ? py::box(py::dyn::as_a<Pair>(other)->b)
-                : py::dyn::getattr(site_b_1, other);  SNK_KEEP(tmp_4); SNK_CHECK_GC(39);
+                : py::dyn::getattr(site_b_1, other);  SNK_CHECK(39); SNK_GC_WITH(tmp_4);
         Any snk_u_1 = py::box(std::pair<Any, Any>{tmp_3, tmp_4});
-                SNK_KEEP(snk_u_1); SNK_DROP(tmp_3, tmp_4); SNK_GC();
-        bool tmp_5 = py::dyn::lt(snk_u, snk_u_1);  SNK_DROP(snk_u, snk_u_1); SNK_CHECK(39);
+                SNK_DROP(tmp_3); SNK_GC_WITH(snk_u_1);
+        bool tmp_5 = py::dyn::lt(snk_u, snk_u_1);  SNK_CHECK(39);
         return tmp_5;
     }
     // L39: class Pair:
@@ -138,8 +137,7 @@ bool Pair::snk_u_ZuZule_Zu(Any other)
 
     static constinit const py::dyn::Site site_a_1{"a"};
     static constinit const py::dyn::Site site_b_1{"b"};
-            SNK_ROOTS(this, other, (Any) tmp_1, (Any) snk_u, (Any) tmp_3, (Any) tmp_4,
-                    (Any) snk_u_1);
+            SNK_ROOTS(this, other, (Any) tmp_1, (Any) snk_u, (Any) tmp_3);
     // L39: class Pair:
     //          a: int
     //          b: str = "b"
@@ -160,10 +158,10 @@ bool Pair::snk_u_ZuZule_Zu(Any other)
         Any tmp_3 = py::dyn::is_exactly<Pair>(other) ? py::box(py::dyn::as_a<Pair>(other)->a)
                 : py::dyn::getattr(site_a_1, other);  SNK_KEEP(tmp_3); SNK_CHECK_GC(39);
         Any tmp_4 = py::dyn::is_exactly<Pair>(other) ? py::box(py::dyn::as_a<Pair>(other)->b)
-                : py::dyn::getattr(site_b_1, other);  SNK_KEEP(tmp_4); SNK_CHECK_GC(39);
+                : py::dyn::getattr(site_b_1, other);  SNK_CHECK(39); SNK_GC_WITH(tmp_4);
         Any snk_u_1 = py::box(std::pair<Any, Any>{tmp_3, tmp_4});
-                SNK_KEEP(snk_u_1); SNK_DROP(tmp_3, tmp_4); SNK_GC();
-        bool tmp_5 = py::dyn::le(snk_u, snk_u_1);  SNK_DROP(snk_u, snk_u_1); SNK_CHECK(39);
+                SNK_DROP(tmp_3); SNK_GC_WITH(snk_u_1);
+        bool tmp_5 = py::dyn::le(snk_u, snk_u_1);  SNK_CHECK(39);
         return tmp_5;
     }
     // L39: class Pair:
@@ -184,8 +182,7 @@ bool Pair::snk_u_ZuZugt_Zu(Any other)
 
     static constinit const py::dyn::Site site_a_1{"a"};
     static constinit const py::dyn::Site site_b_1{"b"};
-            SNK_ROOTS(this, other, (Any) tmp_1, (Any) snk_u, (Any) tmp_3, (Any) tmp_4,
-                    (Any) snk_u_1);
+            SNK_ROOTS(this, other, (Any) tmp_1, (Any) snk_u, (Any) tmp_3);
     // L39: class Pair:
     //          a: int
     //          b: str = "b"
@@ -206,10 +203,10 @@ bool Pair::snk_u_ZuZugt_Zu(Any other)
         Any tmp_3 = py::dyn::is_exactly<Pair>(other) ? py::box(py::dyn::as_a<Pair>(other)->a)
                 : py::dyn::getattr(site_a_1, other);  SNK_KEEP(tmp_3); SNK_CHECK_GC(39);
         Any tmp_4 = py::dyn::is_exactly<Pair>(other) ? py::box(py::dyn::as_a<Pair>(other)->b)
-                : py::dyn::getattr(site_b_1, other);  SNK_KEEP(tmp_4); SNK_CHECK_GC(39);
+                : py::dyn::getattr(site_b_1, other);  SNK_CHECK(39); SNK_GC_WITH(tmp_4);
         Any snk_u_1 = py::box(std::pair<Any, Any>{tmp_3, tmp_4});
-                SNK_KEEP(snk_u_1); SNK_DROP(tmp_3, tmp_4); SNK_GC();
-        bool tmp_5 = py::dyn::gt(snk_u, snk_u_1);  SNK_DROP(snk_u, snk_u_1); SNK_CHECK(39);
+                SNK_DROP(tmp_3); SNK_GC_WITH(snk_u_1);
+        bool tmp_5 = py::dyn::gt(snk_u, snk_u_1);  SNK_CHECK(39);
         return tmp_5;
     }
     // L39: class Pair:
@@ -230,8 +227,7 @@ bool Pair::snk_u_ZuZuge_Zu(Any other)
 
     static constinit const py::dyn::Site site_a_1{"a"};
     static constinit const py::dyn::Site site_b_1{"b"};
-            SNK_ROOTS(this, other, (Any) tmp_1, (Any) snk_u, (Any) tmp_3, (Any) tmp_4,
-                    (Any) snk_u_1);
+            SNK_ROOTS(this, other, (Any) tmp_1, (Any) snk_u, (Any) tmp_3);
     // L39: class Pair:
     //          a: int
     //          b: str = "b"
@@ -252,10 +248,10 @@ bool Pair::snk_u_ZuZuge_Zu(Any other)
         Any tmp_3 = py::dyn::is_exactly<Pair>(other) ? py::box(py::dyn::as_a<Pair>(other)->a)
                 : py::dyn::getattr(site_a_1, other);  SNK_KEEP(tmp_3); SNK_CHECK_GC(39);
         Any tmp_4 = py::dyn::is_exactly<Pair>(other) ? py::box(py::dyn::as_a<Pair>(other)->b)
-                : py::dyn::getattr(site_b_1, other);  SNK_KEEP(tmp_4); SNK_CHECK_GC(39);
+                : py::dyn::getattr(site_b_1, other);  SNK_CHECK(39); SNK_GC_WITH(tmp_4);
         Any snk_u_1 = py::box(std::pair<Any, Any>{tmp_3, tmp_4});
-                SNK_KEEP(snk_u_1); SNK_DROP(tmp_3, tmp_4); SNK_GC();
-        bool tmp_5 = py::dyn::ge(snk_u, snk_u_1);  SNK_DROP(snk_u, snk_u_1); SNK_CHECK(39);
+                SNK_DROP(tmp_3); SNK_GC_WITH(snk_u_1);
+        bool tmp_5 = py::dyn::ge(snk_u, snk_u_1);  SNK_CHECK(39);
         return tmp_5;
     }
     // L39: class Pair:

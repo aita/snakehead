@@ -19,8 +19,6 @@ namespace snk::box {
 namespace py = snakehead;
 using py::Any, py::Int, py::Object, py::ValueError, py::list, py::str;
 
-constexpr const char* snk_file_ = "box.py";
-
 // L8: def __init__(self) -> None:
 SNK_SMALL void Box::init_()
 {
@@ -102,11 +100,11 @@ SNK_SMALL Any Box::fixed()
 // L31: def level(self) -> str | None:
 SNK_SMALL Any Loud::level()
 {
-    SNK_DEF("level", 31, Any);  SNK_ROOTS(this, (str) tmp_1);
+    SNK_DEF("level", 31, Any);  SNK_ROOTS(this);
 
     // L32: return "loud " + str(self._level)
     str tmp_1 = py::dyn::as_str(py::dyn::str_text(this->_level));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(32);
+            SNK_CHECK(32); SNK_GC_WITH(tmp_1);
     return py::box("loud " + tmp_1);
 }
 
@@ -145,24 +143,6 @@ SNK_SMALL void Loud::snk_h_set_level(Any value)
     this->_level = py::stored<Any>(this, value);
 }
 
-// L40: def store(o: Any, value: Any) -> None:
-SNK_SMALL void store(Any o, Any value)
-{
-    SNK_DEF("store", 40, void);
-
-    static constinit const py::dyn::Site site_level_1{"level"};
-    py::dyn::setattr(site_level_1, o, value);  SNK_CHECK_GC(41);
-}
-
-// L44: def by_name(o: Any, name: str, value: Any) -> None:
-SNK_SMALL void by_name(Any o, Any name, Any value)
-{
-    SNK_DEF("by_name", 44, void);  SNK_ROOTS(o, name, value);
-
-    py::dyn::run(py::dyn::Op(49), "setattr", {o, name, value});
-            SNK_DROP(name, o, value); SNK_CHECK_GC(45);
-}
-
 // L48: def row(n: int) -> Any:
 Any row(Any n)
 {
@@ -172,10 +152,10 @@ Any row(Any n)
     list<Any> comp = list<Any>::to_fill();
     Int i_from_1 = Int(0);
             SNK_ROOTS(n, comp, i_from_1, (Any) tmp_1, (Int) tmp_2, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) tmp_4);
+                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     Any tmp_1 = py::box(py::dyn::index_value(n));  SNK_KEEP(tmp_1); SNK_CHECK_GC(49);
     Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(49);
-    Int i_to_1 = tmp_2;  SNK_KEEP(i_to_1);
+    Int i_to_1 = tmp_2;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
@@ -207,30 +187,8 @@ Any row(Any n)
         }
     }
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "tuple", {py::box(comp)});
-            SNK_KEEP(tmp_4); SNK_DROP(n, comp, tmp_1); SNK_CHECK_GC(49);
+            SNK_DROP(n, comp, tmp_1); SNK_CHECK(49); SNK_GC_WITH(tmp_4);
     return tmp_4;
-}
-
-// L52: def other(n: int) -> Any:
-SNK_SMALL Any other(Any n)
-{
-    // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1)) {
-        while (true) {
-            bool is_1 = false;
-            if (!py::dyn::quick_truth(n, is_1))
-                break;
-            if (is_1)
-                break;
-            return Any();
-        }
-    }
-    static constexpr py::Function fn_{"other", snk_file_, 52};
-    SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(n);
-    // L53: return [n] if n else None
-    bool tmp_1 = py::dyn::truth(n);  SNK_CHECK_GC(53);
-    return tmp_1 ? py::box(list<Any>{n}) : Any();
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

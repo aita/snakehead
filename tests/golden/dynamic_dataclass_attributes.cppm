@@ -36,6 +36,10 @@ struct L : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any h = py::box(Int(0)));
+    inline void init_fresh_(Any h = py::box(Int(0)))
+    {
+        this->h = py::stored_fresh<Any>(this, h);
+    }
 
     // L10: class L:
     bool snk_u_ZuZult_Zu(Any other);
@@ -61,6 +65,11 @@ struct M : L {
 
     // (the __init__ @dataclass generates)
     void init_(Any h = py::box(Int(0)), Any z = py::box(str("z")));
+    inline void init_fresh_(Any h = py::box(Int(0)), Any z = py::box(str("z")))
+    {
+        this->h = py::stored_fresh<Any>(this, h);
+        this->z = py::stored_fresh<Any>(this, z);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -118,6 +127,10 @@ struct F : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any a = py::box(Int(1)));
+    inline void init_fresh_(Any a = py::box(Int(1)))
+    {
+        this->a = py::stored_fresh<Any>(this, a);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

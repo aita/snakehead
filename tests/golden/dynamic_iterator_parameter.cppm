@@ -48,6 +48,7 @@ struct numbers final : Generator<Any, Any, Any> {
 
 // L14: lambda q:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Int operator()(Int q);
 
     void trace_fields(py::Tracer&) const;

@@ -69,6 +69,11 @@ struct P : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any x = py::box(Int(1)), Any y = py::box(str("a")));
+    inline void init_fresh_(Any x = py::box(Int(1)), Any y = py::box(str("a")))
+    {
+        this->x = py::stored_fresh<Any>(this, x);
+        this->y = py::stored_fresh<Any>(this, y);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -82,6 +87,10 @@ struct F : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any x = py::box(Int(1)));
+    inline void init_fresh_(Any x = py::box(Int(1)))
+    {
+        this->x = py::stored_fresh<Any>(this, x);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

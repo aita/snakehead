@@ -35,7 +35,7 @@ void snk_h_top()
     ::snk::math::snk_h_init();  SNK_CHECK(9);
     _dyn_math::_end = py::stored_global<Any>(py::dyn::unbound());
     _dyn_math::_numbers = py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS_IN(py::ctx(), (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
+            SNK_ROOTS_IN(py::ctx(), (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L32: _end = object()
 
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_KEEP(tmp_1); SNK_CHECK(32);
@@ -46,8 +46,7 @@ void snk_h_top()
             SNK_KEEP(tmp_2); SNK_CHECK(94);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
             SNK_KEEP(tmp_3); SNK_CHECK(94);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("bool"))});
-            SNK_KEEP(tmp_4); SNK_DROP(tmp_1); SNK_CHECK(94);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("bool"))});  SNK_CHECK(94);
     _dyn_math::_numbers = py::stored_global<Any>(
             py::box(std::tuple<Any, Any, Any>{tmp_2, tmp_3, tmp_4}));
 }

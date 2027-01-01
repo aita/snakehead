@@ -11,22 +11,22 @@ f 27 38 5 after
 46 13 return "None"
 49 14 if isinstance(v, int):
 51 15 return f"int {v * 2}"
-65 16 return f"float {v}"
-f 42 67 11 kind
-70 11 def kind(v: int | float | None) -> str:
-74 14 if isinstance(v, int):
-75 15 return f"int {v * 2}"
-78 16 return f"float {v}"
-f 71 79 11 kind
-82 19 def many(vs, n):
-86 20 total = 0
-93 21 for _ in range(n):
-105 22 for v in vs:
-107 23 total += after(v)
-115 24 return total
-f 83 117 19 many
-120 27 for x in [1, True, False]:
-136 28 print(after(x), kind(x))
-144 29 print(after("a"), kind(2.5), kind(None), many([True, 2, "a", False], 3000))
-f 121 154 1 <module>
-158 27 for x in [1, True, False]:
+63 16 return f"float {v}"
+f 42 65 11 kind
+68 11 def kind(v: int | float | None) -> str:
+72 14 if isinstance(v, int):
+73 15 return f"int {v * 2}"
+76 16 return f"float {v}"
+f 69 77 11 kind
+80 19 def many(vs, n):
+84 20 total = 0
+89 21 for _ in range(n):
+102 22 for v in vs:
+104 23 total += after(v)
+112 24 return total
+f 81 114 19 many
+117 27 for x in [1, True, False]:
+133 28 print(after(x), kind(x))
+141 29 print(after("a"), kind(2.5), kind(None), many([True, 2, "a", False], 3000))
+f 118 151 1 <module>
+155 27 for x in [1, True, False]:

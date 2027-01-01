@@ -39,16 +39,16 @@ using py::Any, py::Int, py::TypeError, py::str, py::tuple_of;
 Any reduce(Any function, Any iterable, tuple_of<Any> _dyn_more, Any initial)
 {
     SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), function, iterable, _dyn_more, initial, (Any) more, (Any) it,
-            (Any) value, (Any) element, (Int) tmp_3, (Int) tmp_4, (str) value_1,
-            (Any) _dyn_element_37_4, (py::dyn::Loop) loop_1);
 
-    Any more = py::box(_dyn_more);  SNK_KEEP(more);
-    Any it = py::dyn::unbound();  SNK_KEEP(it);
-    Any value = py::dyn::unbound();  SNK_KEEP(value);
-    Any element = py::dyn::unbound();  SNK_KEEP(element);
-
+    Any more = py::box(_dyn_more);
+    Any it = py::dyn::unbound();
+    Any value = py::dyn::unbound();
+    Any element = py::dyn::unbound();
+            SNK_ROOTS_IN(py::ctx(), function, iterable, _dyn_more, initial, more, it, value,
+                    element, (Int) tmp_3, (Int) tmp_4, (Any) _dyn_element_37_4,
+                    (py::dyn::Loop) loop_1);
     // L21: _missing
+
     bool tmp_1 = py::dyn::is_omitted(initial);  SNK_CHECK(21);
     if (tmp_1) {
         initial = _dyn_functools::snk_u_Zudyndef_reduceZd_initial;  SNK_KEEP(initial);
@@ -66,7 +66,7 @@ Any reduce(Any function, Any iterable, tuple_of<Any> _dyn_more, Any initial)
             // L25: raise TypeError(f"reduce() takes at most 3 arguments ({len(more) + 2} given)")
             Int tmp_4 = py::dyn::len(more);  SNK_KEEP(tmp_4); SNK_CHECK(25);
             str value_1 = py::format("reduce() takes at most 3 arguments (", tmp_4 + 2, " given)");
-                    SNK_KEEP(value_1); SNK_CHECK(25);
+                    SNK_CHECK(25);
             SNK_RAISE(py::exception_with<TypeError>(py::box(value_1)), 25);
         }
         initial = py::dyn::getitem(more, py::box(Int(0)));  SNK_KEEP(initial); SNK_CHECK(26);
@@ -111,14 +111,14 @@ Any reduce(Any function, Any iterable, tuple_of<Any> _dyn_more, Any initial)
         element = _dyn_element_37_4;  SNK_KEEP(element);
         value = py::dyn::call(function, {value, element});  SNK_KEEP(value); SNK_CHECK(38);
     }
-            SNK_KEEP(_dyn_element_37_4); SNK_CHECK(37);
+            SNK_CHECK(37);
     return value;
 }
 
 // ../../stdlib/_dyn_functools.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), (Any) tmp_1);
 
     ::snk::_dyn_docs::snk_h_init();  SNK_CHECK(16);
     _dyn_functools::_missing = py::stored_global<Any>(py::dyn::unbound());
@@ -139,10 +139,8 @@ void snk_h_top()
             py::stored_global<Any>(_dyn_functools::_missing);
 
     // L42: _kwd_mark = (object(),)
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "object", {});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(42);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_CHECK(42);
     _dyn_functools::_kwd_mark = py::stored_global<Any>(py::box(std::tuple<Any>{tmp_2}));
-            SNK_DROP(tmp_2);
 
     _dyn_functools::ASSIGNED_ = py::stored_global<Any>(
             py::box(std::tuple<Any, Any, Any>{py::box(str("__name__")),

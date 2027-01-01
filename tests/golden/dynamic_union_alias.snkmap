@@ -25,7 +25,7 @@ f 86 90 18 g
 93 20 def k(x: T, y): return x, y
 f 100 104 20 k
 107 6 for x in [1, "a", None, 1.5, [1], True]: print(f(x))
-130 13 print(h(1), h("a"), h(None), h(1.5))
+129 13 print(h(1), h("a"), h(None), h(1.5))
 136 19 print(g(B()), g(D()), g(3))
 143 21 print(k(1, 2), k("a", None))
 147 22 FLAGS = 1 | 2

@@ -1,11 +1,11 @@
 snakehead-sourcemap 1
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+32 69 def len_(obj, /):
+43 70 return len(obj)
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-28 69 def len_(obj, /):
-39 70 return len(obj)
 file _dyn_class_parts.cppm ../../stdlib/_dyn_class_parts.py
+29 18 def attributes(f: Any, /) -> Any:
 file _dyn_class_parts.impl.cpp ../../stdlib/_dyn_class_parts.py
-25 18 def attributes(f: Any, /) -> Any:
 file _dyn_collections.cppm ../../stdlib/_dyn_collections.py
 41 24 class _Nothing:
 65 31 class DictBase:
@@ -45,55 +45,56 @@ file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
 224 79 return self._snk_d.items()
 231 81 def get(self, key, default=None):
 238 82 return self._snk_d.get(key, default)
-246 84 def setdefault(self, key, default=None):
-253 85 return self._snk_d.setdefault(key, default)
-261 87 def pop(self, key, *default):
-273 88 if default:
-276 89 return self._snk_d.pop(key, default[0])
-285 90 return self._snk_d.pop(key)
-290 92 def popitem(self):
-296 93 return self._snk_d.popitem()
-303 95 def clear(self):
-308 96 self._snk_d.clear()
-314 98 def update(self, /, *args, **kwds):
-321 99 self._snk_merge(self._snk_d, "update", args, kwds)
-325 101 def _snk_merge(self, d, what, args, kwds):
-329 102 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
-336 103 if len(args) > 1:
-339 104 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
-349 105 for other in args:
-352 106 _fill(d, other)
-358 107 for key in kwds:
-362 108 d[key] = kwds[key]
-374 111 def _fill(d, other):
-382 113 if isinstance(other, DictBase):
-384 114 d.update(other._snk_held())
-390 116 d.update(other)
-399 0 
-405 28 _nothing = _Nothing()   # (what no dict of the program's holds)
-407 826 def update(self, other=(), /, **kwds):
-413 0 
-g 488
-g 491
-g 494
-g 497
-g 500
-g 503
-g 506
-g 509
-g 512
-g 515
-g 518
-g 521
-g 524
-g 527
-g 530
-g 535
+245 84 def setdefault(self, key, default=None):
+252 85 return self._snk_d.setdefault(key, default)
+259 87 def pop(self, key, *default):
+271 88 if default:
+274 89 return self._snk_d.pop(key, default[0])
+282 90 return self._snk_d.pop(key)
+287 92 def popitem(self):
+293 93 return self._snk_d.popitem()
+300 95 def clear(self):
+305 96 self._snk_d.clear()
+311 98 def update(self, /, *args, **kwds):
+318 99 self._snk_merge(self._snk_d, "update", args, kwds)
+322 101 def _snk_merge(self, d, what, args, kwds):
+326 102 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
+332 103 if len(args) > 1:
+335 104 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
+345 105 for other in args:
+348 106 _fill(d, other)
+354 107 for key in kwds:
+358 108 d[key] = kwds[key]
+361 107 for key in kwds:
+370 111 def _fill(d, other):
+378 113 if isinstance(other, DictBase):
+380 114 d.update(other._snk_held())
+386 116 d.update(other)
+395 0 
+401 28 _nothing = _Nothing()   # (what no dict of the program's holds)
+403 826 def update(self, other=(), /, **kwds):
+409 0 
+g 484
+g 487
+g 490
+g 493
+g 496
+g 499
+g 502
+g 505
+g 508
+g 511
+g 514
+g 517
+g 520
+g 523
+g 526
+g 531
+g 536
 g 540
-g 544
-g 547
-g 550
-g 555
+g 543
+g 546
+g 551
 file _dyn_vars.cppm ../../stdlib/_dyn_vars.py
 39 41 class ObjectDict(DictBase):
 file _dyn_vars.impl.cpp ../../stdlib/_dyn_vars.py
@@ -120,7 +121,7 @@ file _dyn_vars.impl.cpp ../../stdlib/_dyn_vars.py
 84 63 name.removeprefix("_snk_cached_"): d[name] for name in d if name != held
 88 62 return {
 89 63 name.removeprefix("_snk_cached_"): d[name] for name in d if name != held
-94 62 return {
+93 62 return {
 99 66 def _snk_named(self):
 104 68 return attributes_to_sort(self._snk_of)
 109 70 def __len__(self):
@@ -134,99 +135,103 @@ file _dyn_vars.impl.cpp ../../stdlib/_dyn_vars.py
 153 82 def __eq__(self, other):
 160 83 if isinstance(other, ObjectDict):
 162 84 return self._snk_named() == other._snk_named()
-172 85 if type(other) is dict:
-177 86 return self._snk_named() == other
-184 87 return self._snk_held() == (
-187 88 other._snk_held() if isinstance(other, DictBase) else other
-197 87 return self._snk_held() == (
-202 91 def keys(self):
-209 92 return self._snk_held().keys()
-217 94 def values(self):
-224 95 return self._snk_held().values()
-232 97 def items(self):
-239 98 return self._snk_held().items()
-247 100 def get(self, key, default=None):
-254 101 return self._snk_named().get(key, default)
-263 103 def __setitem__(self, key, value):
-270 105 if isinstance(key, str) and hasattr(type(self._snk_of), "_snk_descr_" + key):
-278 106 key = "_snk_cached_" + key
-282 107 setattr(self._snk_of, key, value)
-286 109 def __delitem__(self, key):
-292 110 if key not in self._snk_named():
-296 111 raise KeyError(key)
-303 112 raise TypeError(
-311 116 def __getitem__(self, key):
-316 117 return self._snk_named()[key]
-322 119 def __repr__(self):
-328 120 return repr(self._snk_held())
-334 122 def __or__(self, other):
-343 123 return self._snk_held() | (
-346 124 other._snk_held() if isinstance(other, DictBase) else other
-356 123 return self._snk_held() | (
-361 127 def __ror__(self, other):
-366 128 return other | self._snk_held()
-372 130 def __ior__(self, other):
-376 131 self.update(other)
-378 132 return self
-383 134 def copy(self):
-388 135 return self._snk_held()
-393 137 def setdefault(self, key, default=None):
-397 138 d = self._snk_named()
-402 139 if key not in d:
-404 140 self[key] = default
-405 141 return default
-409 142 return d[key]
-414 144 def pop(self, key, *default):
-419 145 d = self._snk_named()
-425 146 if key not in d:
-429 147 if default:
-432 148 return default[0]
-436 149 raise KeyError(key)
-439 150 del self[key]
-441 151 return d[key]
-446 153 def popitem(self):
-451 154 d = self._snk_held()
-456 155 key, value = d.popitem()
-464 156 del self[key]
-465 157 return key, value
-469 159 def clear(self):
-473 160 for key in self._snk_named():
-481 161 del self[key]
-487 163 def update(self, /, *args, **kwds):
-496 164 if len(args) == 1 and not kwds and type(args[0]) is dict and _set_vars(self._snk_of, args[0]):
-543 165 return
-545 166 d = {}
-546 167 self._snk_merge(d, "update", args, kwds)
-550 168 for key in d:
-554 169 self[key] = d[key]
-565 16 def _has_vars(of: Any, /) -> bool: ...
-571 18 def _note_vars(of: Any, /) -> None: ...
-577 23 def _known_vars(of: Any, /) -> Any: ...
-587 25 def _note_ordered(of: Any, /) -> None: ...
-593 30 def _set_vars(of: Any, d: Any, /) -> bool: ...
-603 35 def _own_names(d: Any, /) -> bool: ...
-613 172 def attributes_to_sort(of):
-618 173 """The dict of x's attributes in some order: what `sorted(vars(x))` goes over (Dynamic.built_in_values)."""
-621 174 d = _vars_in_any_order(of)
-624 175 return {name.removeprefix("_snk_cached_"): d[name] for name in d}
-638 178 def object_dict(of):
-642 179 if _has_vars(of):
-646 180 return ObjectDict(of)
-651 181 if isinstance(of, type):
-656 182 raise TypeError("the __dict__ of a class is not supported by Snakehead yet")
-659 183 own = attributes(of)
-660 184 if own is not None:  # (a function's)
-661 185 return own
-663 186 _vars_in_any_order(of)  # (or its TypeError)
-667 187 if hasattr(type(of), "__slots__"):
-674 188 raise TypeError(f"the attributes of a '{type(of).__name__}' object, whose class has __slots__, as a dict are not supported by Snakehead yet")
-682 189 _note_vars(of)
-684 190 return ObjectDict(of)
-689 9 from _dyn_class_parts import attributes
-693 10 from _dyn_collections import DictBase
-694 0 
-697 38 _no_items = {}   # (what the base holds, which nothing here reads: one for all)
-703 9 from _dyn_class_parts import attributes
+171 85 if type(other) is dict:
+176 86 return self._snk_named() == other
+183 87 return self._snk_held() == (
+186 88 other._snk_held() if isinstance(other, DictBase) else other
+196 87 return self._snk_held() == (
+201 91 def keys(self):
+208 92 return self._snk_held().keys()
+216 94 def values(self):
+223 95 return self._snk_held().values()
+231 97 def items(self):
+238 98 return self._snk_held().items()
+246 100 def get(self, key, default=None):
+253 101 return self._snk_named().get(key, default)
+261 103 def __setitem__(self, key, value):
+267 105 if isinstance(key, str) and hasattr(type(self._snk_of), "_snk_descr_" + key):
+275 106 key = "_snk_cached_" + key
+279 107 setattr(self._snk_of, key, value)
+283 109 def __delitem__(self, key):
+289 110 if key not in self._snk_named():
+293 111 raise KeyError(key)
+299 112 raise TypeError(
+307 116 def __getitem__(self, key):
+312 117 return self._snk_named()[key]
+318 119 def __repr__(self):
+324 120 return repr(self._snk_held())
+330 122 def __or__(self, other):
+339 123 return self._snk_held() | (
+342 124 other._snk_held() if isinstance(other, DictBase) else other
+352 123 return self._snk_held() | (
+357 127 def __ror__(self, other):
+362 128 return other | self._snk_held()
+368 130 def __ior__(self, other):
+372 131 self.update(other)
+374 132 return self
+379 134 def copy(self):
+384 135 return self._snk_held()
+389 137 def setdefault(self, key, default=None):
+393 138 d = self._snk_named()
+398 139 if key not in d:
+400 140 self[key] = default
+401 141 return default
+405 142 return d[key]
+410 144 def pop(self, key, *default):
+415 145 d = self._snk_named()
+421 146 if key not in d:
+425 147 if default:
+428 148 return default[0]
+432 149 raise KeyError(key)
+435 150 del self[key]
+437 151 return d[key]
+442 153 def popitem(self):
+447 154 d = self._snk_held()
+453 155 key, value = d.popitem()
+461 156 del self[key]
+462 157 return key, value
+466 159 def clear(self):
+470 160 for key in self._snk_named():
+478 161 del self[key]
+480 160 for key in self._snk_named():
+484 163 def update(self, /, *args, **kwds):
+491 164 if len(args) == 1 and not kwds and type(args[0]) is dict and _set_vars(self._snk_of, args[0]):
+540 165 return
+542 166 d = {}
+543 167 self._snk_merge(d, "update", args, kwds)
+547 168 for key in d:
+551 169 self[key] = d[key]
+554 168 for key in d:
+562 16 def _has_vars(of: Any, /) -> bool: ...
+568 18 def _note_vars(of: Any, /) -> None: ...
+574 23 def _known_vars(of: Any, /) -> Any: ...
+584 25 def _note_ordered(of: Any, /) -> None: ...
+590 30 def _set_vars(of: Any, d: Any, /) -> bool: ...
+600 35 def _own_names(d: Any, /) -> bool: ...
+610 172 def attributes_to_sort(of):
+615 173 """The dict of x's attributes in some order: what `sorted(vars(x))` goes over (Dynamic.built_in_values)."""
+618 174 d = _vars_in_any_order(of)
+621 175 return {name.removeprefix("_snk_cached_"): d[name] for name in d}
+635 178 def object_dict(of):
+639 179 if _has_vars(of):
+643 180 return ObjectDict(of)
+648 181 if isinstance(of, type):
+653 182 raise TypeError("the __dict__ of a class is not supported by Snakehead yet")
+656 183 own = attributes(of)
+657 184 if own is not None:  # (a function's)
+658 185 return own
+660 186 _vars_in_any_order(of)  # (or its TypeError)
+664 187 if hasattr(type(of), "__slots__"):
+671 188 raise TypeError(f"the attributes of a '{type(of).__name__}' object, whose class has __slots__, as a dict are not supported by Snakehead yet")
+679 189 _note_vars(of)
+681 190 return ObjectDict(of)
+686 9 from _dyn_class_parts import attributes
+690 10 from _dyn_collections import DictBase
+691 0 
+694 38 _no_items = {}   # (what the base holds, which nothing here reads: one for all)
+700 9 from _dyn_class_parts import attributes
+g 761
+762 9 from _dyn_class_parts import attributes
 g 764
 765 9 from _dyn_class_parts import attributes
 g 767
@@ -249,8 +254,8 @@ g 791
 792 9 from _dyn_class_parts import attributes
 g 794
 795 9 from _dyn_class_parts import attributes
-g 797
-798 9 from _dyn_class_parts import attributes
+g 798
+799 9 from _dyn_class_parts import attributes
 g 801
 802 9 from _dyn_class_parts import attributes
 g 804
@@ -267,29 +272,27 @@ g 819
 820 9 from _dyn_class_parts import attributes
 g 822
 823 9 from _dyn_class_parts import attributes
-g 825
-826 9 from _dyn_class_parts import attributes
-g 830
-831 9 from _dyn_class_parts import attributes
+g 827
+828 9 from _dyn_class_parts import attributes
+g 831
+832 9 from _dyn_class_parts import attributes
 g 834
 835 9 from _dyn_class_parts import attributes
 g 837
 838 9 from _dyn_class_parts import attributes
-g 840
-841 9 from _dyn_class_parts import attributes
 file dynamic_named_attributes.cppm dynamic_named_attributes.py
 34 8 class P:
 84 27 class F:
-113 31 class S:
-156 47 tried(lambda: getattr(o, "x")),
-164 48 tried(lambda: getattr(o, "kind")),
-172 49 tried(lambda: getattr(o, "m")()),
-180 50 tried(lambda: getattr(o, "twice")),
-188 51 tried(lambda: getattr(o, "none")),
-196 52 tried(lambda: getattr(o, "gone")),
-204 53 tried(lambda: setattr(o, "x", 8)),
-212 54 tried(lambda: getattr(o, "x")),
-223 78 print(tried(lambda: vars(i)))
+117 31 class S:
+160 47 tried(lambda: getattr(o, "x")),
+168 48 tried(lambda: getattr(o, "kind")),
+176 49 tried(lambda: getattr(o, "m")()),
+184 50 tried(lambda: getattr(o, "twice")),
+192 51 tried(lambda: getattr(o, "none")),
+200 52 tried(lambda: getattr(o, "gone")),
+208 53 tried(lambda: setattr(o, "x", 8)),
+216 54 tried(lambda: getattr(o, "x")),
+227 78 print(tried(lambda: vars(i)))
 file dynamic_named_attributes.impl.cpp dynamic_named_attributes.py
 32 11 def __init__(self, x):
 34 12 self.x = x
@@ -329,62 +332,62 @@ f 177 185 53 <lambda>
 187 54 tried(lambda: getattr(o, "x")),
 f 188 195 54 <lambda>
 198 45 def look(o):
-227 47 tried(lambda: getattr(o, "x")),
-229 48 tried(lambda: getattr(o, "kind")),
-231 49 tried(lambda: getattr(o, "m")()),
-233 50 tried(lambda: getattr(o, "twice")),
-235 51 tried(lambda: getattr(o, "none")),
-237 52 tried(lambda: getattr(o, "gone")),
-239 53 tried(lambda: setattr(o, "x", 8)),
-241 54 tried(lambda: getattr(o, "x")),
-243 56 hasattr(o, "x"),
-244 57 hasattr(o, "m"),
-245 58 hasattr(o, "twice"),
-246 59 hasattr(o, "none"),
-247 60 hasattr(o, "gone"),
-249 46 return [
-250 47 tried(lambda: getattr(o, "x")),
-251 48 tried(lambda: getattr(o, "kind")),
-252 49 tried(lambda: getattr(o, "m")()),
-253 50 tried(lambda: getattr(o, "twice")),
-254 51 tried(lambda: getattr(o, "none")),
-255 52 tried(lambda: getattr(o, "gone")),
-256 53 tried(lambda: setattr(o, "x", 8)),
-257 54 tried(lambda: getattr(o, "x")),
-258 56 hasattr(o, "x"),
-259 57 hasattr(o, "m"),
-260 58 hasattr(o, "twice"),
-261 59 hasattr(o, "none"),
-262 60 hasattr(o, "gone"),
-f 199 263 45 look
-265 78 print(tried(lambda: vars(i)))
-f 266 275 78 <lambda>
-278 0 
-303 9 kind = "p"
-305 32 __slots__ = ("x",)
-308 65 for turn in range(2):
-317 66 for o in (P(1), F(2), S(3), P("t")):
-327 67 print(look(o))
-334 68 p = P(1)
-343 70 setattr(p, "new", 5),
-345 71 p.new,
-347 72 getattr(p, "new"),
-349 73 hasattr(p, "new"),
-351 74 hasattr(P(2), "new"),
-355 69 print(
-356 76 for i in range(3):
-362 77 print(vars(p), len(vars(p)), vars(P(i)), sorted(vars(p)))
-380 78 print(tried(lambda: vars(i)))
-384 79 xs = [1, 2, 3]
-388 80 print([list(zip(*([xs] * n))) for n in range(1, 7)], list(zip(xs, [4, 5], (7, 8, 9))))
-410 81 print([callable(f) for f in (look, P, p, p.m, len, 5)])
-g 417
-418 81 print([callable(f) for f in (look, P, p, p.m, len, 5)])
-g 429
-430 81 print([callable(f) for f in (look, P, p, p.m, len, 5)])
-443 82 print([hex(v) for v in (0, 255, -1, 2**62, -(2**63), 2**64)], bin(10), oct(-9))
-f 279 457 1 <module>
-461 0 
-g 573
-g 576
-g 616
+243 47 tried(lambda: getattr(o, "x")),
+246 48 tried(lambda: getattr(o, "kind")),
+249 49 tried(lambda: getattr(o, "m")()),
+252 50 tried(lambda: getattr(o, "twice")),
+255 51 tried(lambda: getattr(o, "none")),
+258 52 tried(lambda: getattr(o, "gone")),
+261 53 tried(lambda: setattr(o, "x", 8)),
+264 54 tried(lambda: getattr(o, "x")),
+267 56 hasattr(o, "x"),
+268 57 hasattr(o, "m"),
+269 58 hasattr(o, "twice"),
+270 59 hasattr(o, "none"),
+271 60 hasattr(o, "gone"),
+273 46 return [
+274 47 tried(lambda: getattr(o, "x")),
+275 48 tried(lambda: getattr(o, "kind")),
+276 49 tried(lambda: getattr(o, "m")()),
+277 50 tried(lambda: getattr(o, "twice")),
+278 51 tried(lambda: getattr(o, "none")),
+279 52 tried(lambda: getattr(o, "gone")),
+280 53 tried(lambda: setattr(o, "x", 8)),
+281 54 tried(lambda: getattr(o, "x")),
+282 56 hasattr(o, "x"),
+283 57 hasattr(o, "m"),
+284 58 hasattr(o, "twice"),
+285 59 hasattr(o, "none"),
+286 60 hasattr(o, "gone"),
+f 199 287 45 look
+289 78 print(tried(lambda: vars(i)))
+f 290 299 78 <lambda>
+302 0 
+326 9 kind = "p"
+328 32 __slots__ = ("x",)
+331 65 for turn in range(2):
+340 66 for o in (P(1), F(2), S(3), P("t")):
+350 67 print(look(o))
+357 68 p = P(1)
+366 70 setattr(p, "new", 5),
+368 71 p.new,
+370 72 getattr(p, "new"),
+372 73 hasattr(p, "new"),
+374 74 hasattr(P(2), "new"),
+378 69 print(
+379 76 for i in range(3):
+385 77 print(vars(p), len(vars(p)), vars(P(i)), sorted(vars(p)))
+401 78 print(tried(lambda: vars(i)))
+407 79 xs = [1, 2, 3]
+411 80 print([list(zip(*([xs] * n))) for n in range(1, 7)], list(zip(xs, [4, 5], (7, 8, 9))))
+433 81 print([callable(f) for f in (look, P, p, p.m, len, 5)])
+g 440
+441 81 print([callable(f) for f in (look, P, p, p.m, len, 5)])
+g 452
+453 81 print([callable(f) for f in (look, P, p, p.m, len, 5)])
+466 82 print([hex(v) for v in (0, 255, -1, 2**62, -(2**63), 2**64)], bin(10), oct(-9))
+f 303 480 1 <module>
+484 0 
+g 596
+g 599
+g 639

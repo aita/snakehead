@@ -89,7 +89,7 @@ void Queue::init_(Any maxsize)
             "Lock | RLock | None");  SNK_KEEP(tmp_3); SNK_CHECK(42);
     py::store_set_field(py::stored<Any>(this,
             py::box(py::init_rooted(py::make<::snk::threading::Condition>(), tmp_3))), this,
-            &Queue::all_tasks_done, &Queue::fields_set_, 5);  SNK_DROP(tmp_3);
+            &Queue::all_tasks_done, &Queue::fields_set_, 5);
     py::store_set_field(py::stored<Any>(this, py::box(Int(0))), this, &Queue::unfinished_tasks,
             &Queue::fields_set_, 6);
 
@@ -118,7 +118,7 @@ void Queue::task_done()
     SNK_REQUIRE(py::field_set_ok(this, &Queue::fields_set_, 5, "all_tasks_done"), 62);
     Any _dyn_with_mgr_62_13 = py::load(
             py::get_field(this, &Queue::all_tasks_done, &Queue::fields_set_, 5, "all_tasks_done"));
-            SNK_ROOTS_IN(py::ctx(), this, unfinished, _dyn_with_mgr_62_13, (Any) tmp_1,
+            SNK_ROOTS_IN(py::ctx(), this, (Any) unfinished, _dyn_with_mgr_62_13, (Any) tmp_1,
                     (Any) tmp_4);
     py::dyn::callmethod(site_enter_1, _dyn_with_mgr_62_13, {});  SNK_CHECK(62);
     bool _dyn_with_left_62_13 = false;
@@ -496,7 +496,7 @@ void Queue::put(Any item, Any block, Any timeout)
     SNK_REQUIRE(py::field_set_ok(this, &Queue::fields_set_, 4, "not_full"), 126);
     Any _dyn_with_mgr_126_13 = py::load(
             py::get_field(this, &Queue::not_full, &Queue::fields_set_, 4, "not_full"));
-            SNK_ROOTS_IN(py::ctx(), this, item, block, timeout, endtime, remaining,
+            SNK_ROOTS_IN(py::ctx(), this, item, block, timeout, (Any) endtime, remaining,
                     _dyn_with_mgr_126_13, (Any) aug_item150_12, (Any) tmp_14);
     py::dyn::callmethod(site_enter_1, _dyn_with_mgr_126_13, {});  SNK_CHECK(126);
     bool _dyn_with_left_126_13 = false;
@@ -681,7 +681,7 @@ void Queue::put(Any item, Any block, Any timeout)
                     "unfinished_tasks"));  SNK_KEEP(aug_item150_12);
             // L150: self.unfinished_tasks += 1
             Any tmp_13 = py::dyn::iadd(aug_item150_12, py::box(Int(1)));  SNK_CHECK(150);
-            aug_item150_12 = tmp_13;  SNK_KEEP(aug_item150_12);
+            aug_item150_12 = tmp_13;
             py::store_set_field(py::stored<Any>(this, aug_item150_12), this,
                     &Queue::unfinished_tasks, &Queue::fields_set_, 6);  SNK_DROP(aug_item150_12);
             // L151: self.not_empty.notify()
@@ -806,8 +806,8 @@ Any Queue::get(Any block, Any timeout)
     SNK_REQUIRE(py::field_set_ok(this, &Queue::fields_set_, 3, "not_empty"), 167);
     Any _dyn_with_mgr_167_13 = py::load(
             py::get_field(this, &Queue::not_empty, &Queue::fields_set_, 3, "not_empty"));
-            SNK_ROOTS_IN(py::ctx(), this, block, timeout, result, endtime, remaining, item,
-                    _dyn_with_mgr_167_13, (Any) tmp_15);
+            SNK_ROOTS_IN(py::ctx(), this, block, timeout, result, (Any) endtime, remaining,
+                    (Any) item, _dyn_with_mgr_167_13, (Any) tmp_15);
     py::dyn::callmethod(site_enter_1, _dyn_with_mgr_167_13, {});  SNK_CHECK(167);
     bool _dyn_with_left_167_13 = false;
     SNK_TRY {
@@ -1153,7 +1153,7 @@ void Queue::shutdown(Any immediate)
                                 6, "unfinished_tasks"));  SNK_KEEP(aug_item227_24);
                         // L227: self.unfinished_tasks -= 1
                         Any tmp_4 = py::dyn::isub(aug_item227_24, py::box(Int(1)));  SNK_CHECK(227);
-                        aug_item227_24 = tmp_4;  SNK_KEEP(aug_item227_24);
+                        aug_item227_24 = tmp_4;
                         py::store_set_field(py::stored<Any>(this, aug_item227_24), this,
                                 &Queue::unfinished_tasks, &Queue::fields_set_, 6);
                                 SNK_DROP(aug_item227_24);
@@ -1352,7 +1352,7 @@ Any SimpleQueue::get(Any block, Any timeout)
     bool returning = false;
     Any end = py::dyn::unbound();
     Any left = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, block, timeout, result, end, left,
+            SNK_ROOTS_IN(py::ctx(), this, block, timeout, result, (Any) end, left,
                     (Any) _dyn_with_mgr_336_13, (Any) tmp_7);
     // L334: if block and timeout is not None and timeout < 0:
     //           raise ValueError("'timeout' must be a non-negative number")

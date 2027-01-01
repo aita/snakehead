@@ -35,12 +35,13 @@ SNK_SMALL Any held(Int x)
     SNK_DEF("held", 15, Any);
 
     // L16: return a if x else b"x"
-    Any value_1;  SNK_ROOTS(x, value_1, (Any) tmp_1);
-    if (x != 0) {
-        Any tmp_1 = py::dyn::boxed(dynamic_dict_other_keys::a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+    Any value_1;
+    if (x != 0) {  SNK_ROOTS(x, value_1);
+        Any tmp_1 = py::dyn::boxed(dynamic_dict_other_keys::a);
+                SNK_DROP(x); SNK_CHECK(16); SNK_GC_WITH(tmp_1);
+        value_1 = tmp_1;
     } else {
-        value_1 = py::box(py::bytes_literal<"x">());  SNK_KEEP(value_1); SNK_GC();
+        value_1 = py::box(py::bytes_literal<"x">());  SNK_GC_WITH(value_1);
     }
     return value_1;
 }
@@ -115,11 +116,10 @@ void snk_h_top()
 
     static constinit const py::dyn::Site site_pop_1{"pop"};
     static constinit const py::dyn::Site site_get_1{"get"};
-            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) held_1, (Any) held23, (Any) held_2,
-                    (Any) held23_2, (Any) snk_u, (Any) held_3, (Any) snk_u_1, (Any) held_4,
-                    (Int) snk_u_2, (Cell*) item_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-                    (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,
-                    (py::shadow::ErasedWide) held, (Any) f_item_1);
+            SNK_ROOTS((Any) tmp_1, (Any) held_1, (Any) held23, (Any) held_2, (Any) held23_2,
+                    (Any) snk_u, (Any) held_3, (Any) snk_u_1, (Any) held_4, (Int) snk_u_2,
+                    (Cell*) item_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7,
+                    (Any) tmp_8, (Any) tmp_9, (py::shadow::ErasedWide) held);
 
     dynamic_dict_other_keys::a = py::stored_global<dict<Int, Cell*>>(dict<Int, Cell*>());  SNK_GC();
 
@@ -127,8 +127,8 @@ void snk_h_top()
         // L20: print(a["a"])
         Any tmp_1 = py::dyn::boxed(dynamic_dict_other_keys::a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
         Any tmp_2 = py::dyn::getitem(tmp_1, py::box(str("a")));
-                SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(20);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(20);
+                SNK_DROP(tmp_1); SNK_CHECK(20); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2);  SNK_CHECK_GC(20);
     } SNK_EXCEPT(KeyError, e) {
         py::print("KeyError", py::text_of_exception(e));  SNK_CHECK_GC(22);
     } SNK_END_TRY
@@ -164,32 +164,32 @@ void snk_h_top()
     //              print(f())
     //          except KeyError as e:
     //              print("KeyError", e)
-    Any tmp_4 = py::dyn::function(fn<Any()>(lambda_closure_0{}),
+    Any tmp_4 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_0{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_4); SNK_CHECK_GC(29);
-    Any tmp_5 = py::dyn::function(fn<Any()>(lambda_closure_1{}),
+    Any tmp_5 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_1{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_5); SNK_CHECK_GC(29);
-    Any tmp_6 = py::dyn::function(fn<Any()>(lambda_closure_2{}),
+    Any tmp_6 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_2{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_6); SNK_CHECK_GC(29);
-    Any tmp_7 = py::dyn::function(fn<Any()>(lambda_closure_3{}),
+    Any tmp_7 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_3{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_7); SNK_CHECK_GC(29);
-    Any tmp_8 = py::dyn::function(fn<Any()>(lambda_closure_4{}),
+    Any tmp_8 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_4{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_8); SNK_CHECK_GC(29);
-    Any tmp_9 = py::dyn::function(fn<Any()>(lambda_closure_5{}),
+    Any tmp_9 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_5{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
@@ -198,7 +198,7 @@ void snk_h_top()
             SNK_DROP(snk_u_1, tmp_3); SNK_CHECK_GC(29);
     {
         auto&& held = list<Any>{tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9};  SNK_KEEP(held);
-        for (Any f_item_1 : held) {  SNK_KEEP(f_item_1); SNK_GC();
+        for (Any f_item_1 : held) {  SNK_GC_WITH(f_item_1);
             dynamic_dict_other_keys::f = f_item_1;  SNK_POLL(29);
             dynamic_dict_other_keys::snk_h_set_f = true;
             SNK_TRY {

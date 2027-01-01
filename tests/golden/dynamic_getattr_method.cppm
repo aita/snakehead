@@ -442,6 +442,10 @@ struct P : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any x = py::box(Int(1)));
+    inline void init_fresh_(Any x = py::box(Int(1)))
+    {
+        this->x = py::stored_fresh<Any>(this, x);
+    }
 
     // L120: def __getattr__(self, name):
     SNK_SMALL Any snk_u_ZuZugetattr_Zu(Any name);

@@ -41,14 +41,14 @@ SNK_SMALL Any on_one_path(Int n)
 {
     SNK_DEF("on_one_path", 12, Any);
 
-    Any y = py::dyn::unbound();  SNK_ROOTS(n, y, (Any) tmp_1, (Any) tmp_2);
+    Any y = py::dyn::unbound();  SNK_ROOTS(n, y, (Any) tmp_1);
     if (n != 0) {
         y = py::dyn::run(py::dyn::Op(49), "range", {py::box(n)});  SNK_KEEP(y); SNK_CHECK_GC(15);
     }
     // L16: return list(y)
     Any tmp_1 = py::dyn::bound(y, "y");  SNK_KEEP(tmp_1); SNK_CHECK(16);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {tmp_1});
-            SNK_KEEP(tmp_2); SNK_DROP(n, tmp_1, y); SNK_CHECK_GC(16);
+            SNK_DROP(n, tmp_1, y); SNK_CHECK(16); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -93,7 +93,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (py::shadow::ErasedWide) held,
-            (Any) f_item_1, (Any) held27);
+            (Any) held27);
 
     // L4: y: range = range(2)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(2))});
@@ -112,12 +112,12 @@ void snk_h_top()
              static constexpr py::dyn::FuncInfo info{"declared", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_2); SNK_CHECK_GC(25);
-    Any tmp_3 = py::dyn::function(fn<Any()>(lambda_closure_0{}),
+    Any tmp_3 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_0{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_3); SNK_CHECK_GC(25);
-    Any tmp_4 = py::dyn::function(fn<Any()>(lambda_closure_1{}),
+    Any tmp_4 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_1{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
@@ -125,7 +125,7 @@ void snk_h_top()
     {
         auto&& held = list<Any>{tmp_2, tmp_3, tmp_4};  SNK_KEEP(held);
 
-        for (Any f_item_1 : held) {  SNK_KEEP(f_item_1); SNK_GC();
+        for (Any f_item_1 : held) {  SNK_GC_WITH(f_item_1);
             dynamic_declared_only::f = f_item_1;  SNK_POLL(25);
 
 

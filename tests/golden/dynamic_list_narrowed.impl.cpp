@@ -121,18 +121,18 @@ void heaps()
     SNK_DEF("heaps", 31, void);
 
     list<Int> h = list<Int>::to_fill();
-            SNK_ROOTS(h, (py::shadow::ErasedWide) held, (Int) x, (Int) heappushpop_1, (Int) t,
+            SNK_ROOTS(h, (py::shadow::ErasedWide) held, (Int) heappushpop_1, (Int) t,
                     (list<std::pair<double, str>>) k, (std::pair<double, str>) item_1,
                     (std::pair<double, str>) heappop_2, (list<str>) s);
     {
         auto&& held = list<Int>{3, 1, 2};  SNK_KEEP(held);
-        for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(33);
+        for (Int x : held) {  SNK_GC_WITH(x); SNK_POLL(33);
             ::snk::heapq::heappush<Int>(h, x);  SNK_CHECK(34);
         }
     }
     // L35: print(h, heapq.heappushpop(h, 0), heapq.heapreplace(h, 8), h)
     Int heappushpop_1 = ::snk::heapq::heappushpop<Int>(h, 0);
-            SNK_KEEP(heappushpop_1); SNK_CHECK_GC(35);
+            SNK_KEEP(heappushpop_1); SNK_CHECK(35);
     Int heapreplace_1 = ::snk::heapq::heapreplace<Int>(h, 8);  SNK_CHECK(35);
     py::print(h, heappushpop_1, heapreplace_1, h);  SNK_CHECK_GC(35);
     Int t = 0;  SNK_KEEP(t);
@@ -165,8 +165,8 @@ void main()
             std::variant<double, Int, std::monostate>{std::in_place_index<1>, 1},
             std::variant<double, Int, std::monostate>{std::in_place_index<1>, 2}};
             SNK_ROOTS(typed, (list<std::variant<double, Int, std::monostate>>) of_any,
-                    (Int) ov200_refuses_1, (str) tmp_1);
-    dynamic_list_narrowed::change(typed, 3);  SNK_CHECK_GC(50);
+                    (Int) ov200_refuses_1);
+    dynamic_list_narrowed::change(typed, 3);  SNK_CHECK(50);
     py::print(typed);  SNK_CHECK_GC(51);
     list<std::variant<double, Int, std::monostate>> of_any{
             std::variant<double, Int, std::monostate>{std::in_place_index<1>, 1},
@@ -184,8 +184,8 @@ void main()
         dynamic_list_narrowed::snk_h_ov250_refuses(std::pair<Int, Int>{1, 2}, 3);  SNK_CHECK(56);
     } SNK_EXCEPT(TypeError, e) {
         // L58: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(58);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(58);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(58); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(58);
     } SNK_END_TRY
     dynamic_list_narrowed::heaps();  SNK_CHECK(59);
 }
@@ -195,7 +195,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::_dyn_heapq::snk_h_init();  SNK_CHECK_GC(7);
+    ::snk::_dyn_heapq::snk_h_init();  SNK_CHECK(7);
 
     dynamic_list_narrowed::main();  SNK_CHECK(62);
 }

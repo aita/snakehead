@@ -33,6 +33,11 @@ struct Base_0 : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any x, Any y);
+    inline void init_fresh_(Any x, Any y)
+    {
+        this->x = py::stored_fresh<Any>(this, x);
+        this->y = py::stored_fresh<Any>(this, y);
+    }
 
     // L5: Base_0 = namedtuple("Base_0", "x y") class P_0(Base_0):
     SNK_SMALL Any _make(Any iterable);
@@ -66,6 +71,11 @@ struct B_1 : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any x, Any y = py::box(Int(2)));
+    inline void init_fresh_(Any x, Any y = py::box(Int(2)))
+    {
+        this->x = py::stored_fresh<Any>(this, x);
+        this->y = py::stored_fresh<Any>(this, y);
+    }
 
     // L11: NamedTuple
     SNK_SMALL Any _make(Any iterable);
@@ -99,6 +109,11 @@ struct Token_2 : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any kind, Any value = Any());
+    inline void init_fresh_(Any kind, Any value = Any())
+    {
+        this->kind = py::stored_fresh<Any>(this, kind);
+        this->value = py::stored_fresh<Any>(this, value);
+    }
 
     // L22: def __str__(self):
     SNK_SMALL str str_();
@@ -124,6 +139,11 @@ struct Point_3 : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any x, Any y);
+    inline void init_fresh_(Any x, Any y)
+    {
+        this->x = py::stored_fresh<Any>(this, x);
+        this->y = py::stored_fresh<Any>(this, y);
+    }
 
     // L32: def r2(self):
     SNK_SMALL Any r2();
@@ -153,6 +173,10 @@ struct Named_3 : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any name);
+    inline void init_fresh_(Any name)
+    {
+        this->name = py::stored_fresh<Any>(this, name);
+    }
 
     // L38: collections.namedtuple("Named_3", "name")
     SNK_SMALL Any _make(Any iterable);

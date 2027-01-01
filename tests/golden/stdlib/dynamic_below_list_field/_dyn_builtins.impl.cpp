@@ -60,23 +60,20 @@ Any bind_(Any name, Any names, Any kinds, Any given, Any defaults, Any args, Any
                     missing, shown, _dyn_part_209_4, (py::dyn::Loop) loop_1, (Any) _dyn_key_210_8,
                     (py::dyn::Loop) loop_2, (str) tmp_2, (str) tmp_3, (str) tmp_4, (list<Any>) comp,
                     (Any) c, (py::dyn::Loop) loop_3, (list<Any>) comp_2, (Int) count216_32,
-                    (Any) counted216_32, (py::dyn::Loop) loop_4, (py::shadow::ErasedWide) held,
-                    (Any) item217_8, (Any) tmp_8, (py::dyn::Loop) loop_5,
-                    (py::shadow::ErasedWide) held_2, (Int) tmp_10, (Any) snk_u, (Any) tmp_11,
+                    (Any) counted216_32, (py::dyn::Loop) loop_4, (Any) i_2, (Any) item217_8,
+                    (Any) tmp_8, (py::dyn::Loop) loop_5, (Int) tmp_10, (Any) snk_u, (Any) tmp_11,
                     (Any) tmp_12, (Int) tmp_14, (Int) tmp_15, (Int) len_of_comp, (Any) i_3,
                     (py::dyn::Loop) loop_6, (Any) tmp_16, (Int) tmp_18, (str) value_3, (str) tmp_20,
-                    (str) tmp_22, (str) tmp_24, (str) tmp_25, (Int) tmp_26, (str) value_4,
-                    (Any) _dyn_key_228_4, (py::dyn::Loop) loop_7),
-                    ((list<Any>) comp_3, (Int) count229_28, (Any) counted229_28,
-                    (py::dyn::Loop) loop_8, (py::shadow::ErasedWide) held_3, (Any) tmp_31,
+                    (str) tmp_22, (str) tmp_24, (str) tmp_25, (Int) tmp_26, (Any) _dyn_key_228_4,
+                    (py::dyn::Loop) loop_7, (list<Any>) comp_3, (Int) count229_28),
+                    ((Any) counted229_28, (py::dyn::Loop) loop_8, (Any) i_4, (Any) n, (Any) tmp_31,
                     (Any) snk_u_1, (Int) tmp_32, (Any) snk_u_2, (Any) tmp_33, (str) tmp_35,
                     (str) tmp_36, (Any) tmp_37, (Any) snk_u_3, (str) tmp_42, (str) tmp_43,
-                    (py::shadow::ErasedWide) held_4, (py::shadow::ErasedWide) held_5,
+                    (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3,
                     (list<Any>) comp_4, (Int) count242_46, (Any) counted242_46,
-                    (py::dyn::Loop) loop_9, (py::shadow::ErasedWide) held_6, (Any) tmp_49,
-                    (str) tmp_50, (Any) value_6, (Any) snk_u_4, (Any) tmp_56, (str) tmp_57,
-                    (Any) snk_u_5, (str) tmp_60, (Int) tmp_61, (Int) tmp_62, (str) tmp_63,
-                    (Int) tmp_64, (str) tmp_65, (str) tmp_66, (str) value_9));
+                    (py::dyn::Loop) loop_9, (Any) i_5, (Any) tmp_49, (Any) value_6, (Any) snk_u_4,
+                    (Any) tmp_56, (Any) snk_u_5, (str) tmp_60, (Int) tmp_61, (Int) tmp_62,
+                    (str) tmp_63, (Int) tmp_64, (str) tmp_65, (str) tmp_66));
     // L209: for part in keywords:
     //           for key in part:
     //               if key in kwds:
@@ -137,14 +134,15 @@ Any bind_(Any name, Any names, Any kinds, Any given, Any defaults, Any args, Any
     // L216: [i for i, c in enumerate(kinds) if c in "pn"]
     py::dyn::Loop loop_4 = py::dyn::loop(kinds);  SNK_KEEP(loop_4); SNK_CHECK(216);
     while (loop_4.next(counted216_32)) {  SNK_KEEP(counted216_32);
-        auto held = std::pair<Any, Any>{py::box(count216_32), counted216_32};  SNK_KEEP(held);
-        auto& [i_2, c_2] = held;
+        Any i_2 = py::box(count216_32);  SNK_KEEP(i_2);
+        Any c_2 = counted216_32;
         count216_32 += 1;  SNK_KEEP(count216_32);
         // L216: [i for i, c in enumerate(kinds) if c in "pn"]
         str tmp_7 = py::dyn::str_to_find(c_2);  SNK_CHECK(216);
         if (py::text_has("pn", tmp_7)) {
             comp_2.append(i_2);  SNK_CHECK(216);
         }
+                SNK_DROP(i_2);
     }
             SNK_KEEP(counted216_32); SNK_CHECK(216);
     positional = py::box(comp_2);  SNK_KEEP(positional);
@@ -155,8 +153,8 @@ Any bind_(Any name, Any names, Any kinds, Any given, Any defaults, Any args, Any
     Any tmp_8 = py::dyn::zip_of(positional, args);  SNK_KEEP(tmp_8); SNK_CHECK(217);
     py::dyn::Loop loop_5 = py::dyn::loop_apart(tmp_8);  SNK_KEEP(loop_5); SNK_CHECK(217);
     while (loop_5.next(item217_8)) {  SNK_KEEP(item217_8);
-        auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item217_8, 2));  SNK_KEEP(held_2);
-        auto& [_dyn_i_217_4, _dyn_value_217_4] = held_2;  SNK_CHECK(217);
+        auto held = py::dyn::as_pair(py::dyn::unpacked(item217_8, 2));
+        auto& [_dyn_i_217_4, _dyn_value_217_4] = held;  SNK_CHECK(217);
         i = _dyn_i_217_4;  SNK_KEEP(i);
         value = _dyn_value_217_4;  SNK_KEEP(value);
         py::dyn::setitem(values, i, value);  SNK_CHECK(218);
@@ -235,7 +233,7 @@ Any bind_(Any name, Any names, Any kinds, Any given, Any defaults, Any args, Any
             // L225: takes = f"from {least} to {most} positional arguments" if least < most else
             //         f"{most} positional argument{'s' if most != 1 else ''}"
             bool tmp_19 = py::dyn::lt(least, most);  SNK_CHECK(225);
-            str value_3;  SNK_KEEP(value_3);
+            str value_3;
             if (tmp_19) {
                 str tmp_20 = py::dyn::as_str(py::dyn::plain_text(least));
                         SNK_KEEP(tmp_20); SNK_CHECK(225);
@@ -257,9 +255,7 @@ Any bind_(Any name, Any names, Any kinds, Any given, Any defaults, Any args, Any
                     SNK_KEEP(tmp_25); SNK_CHECK(226);
             Int tmp_26 = py::dyn::len(args);  SNK_KEEP(tmp_26); SNK_CHECK(226);
             str value_4 = py::format(tmp_24, "() takes ", tmp_25, " but ", tmp_26 + 1,
-                    " were given");
-                    SNK_KEEP(value_4); SNK_DROP(loop_6, i_3, tmp_24, tmp_25, value_3);
-                    SNK_CHECK(226);
+                    " were given");  SNK_CHECK(226);
             SNK_RAISE(py::exception_with<TypeError>(py::box(value_4)), 226);
         }
     }
@@ -284,9 +280,8 @@ Any bind_(Any name, Any names, Any kinds, Any given, Any defaults, Any args, Any
         Any counted229_28;  SNK_KEEP(counted229_28);
         py::dyn::Loop loop_8 = py::dyn::loop(names);  SNK_KEEP(loop_8); SNK_CHECK(229);
         while (loop_8.next(counted229_28)) {  SNK_KEEP(counted229_28);
-            auto held_3 = std::pair<Any, Any>{py::box(count229_28), counted229_28};
-                    SNK_KEEP(held_3);
-            auto& [i_4, n] = held_3;
+            Any i_4 = py::box(count229_28);  SNK_KEEP(i_4);
+            Any n = counted229_28;  SNK_KEEP(n);
             count229_28 += 1;  SNK_KEEP(count229_28);
             bool value_5;
             bool quick_4 = false;
@@ -310,9 +305,11 @@ Any bind_(Any name, Any names, Any kinds, Any given, Any defaults, Any args, Any
                 }
                 value_5 = and_1;
             }
+                    SNK_DROP(n);
             if (value_5) {
                 comp_3.append(i_4);  SNK_CHECK(229);
             }
+                    SNK_DROP(i_4);
         }
                 SNK_KEEP(counted229_28); SNK_CHECK(229);
         at = py::box(comp_3);  SNK_KEEP(at);
@@ -389,12 +386,12 @@ Any bind_(Any name, Any names, Any kinds, Any given, Any defaults, Any args, Any
     }
     // L241: for what, letters in (("positional", "pn"), ("keyword-only", "k")):
     {
-        auto&& held_4 = list<std::pair<Any, Any>>{
+        auto&& held_2 = list<std::pair<Any, Any>>{
                 std::pair<Any, Any>{py::box(str("positional")), py::box(str("pn"))},
                 std::pair<Any, Any>{py::box(str("keyword-only")), py::box(str("k"))}};
-                SNK_KEEP(held_4);
-        for (auto held_5 : held_4) {  SNK_KEEP(held_5);
-            auto& [_dyn_what_241_4, _dyn_letters_241_4] = held_5;
+                SNK_KEEP(held_2);
+        for (auto held_3 : held_2) {  SNK_KEEP(held_3);
+            auto& [_dyn_what_241_4, _dyn_letters_241_4] = held_3;
             what = _dyn_what_241_4;  SNK_KEEP(what);
             letters = _dyn_letters_241_4;  SNK_KEEP(letters);
             list<Any> comp_4 = list<Any>::to_fill();  SNK_KEEP(comp_4);
@@ -403,9 +400,8 @@ Any bind_(Any name, Any names, Any kinds, Any given, Any defaults, Any args, Any
             // L242: [repr(names[i]) for i, c in enumerate(kinds) if c in letters and not have[i]]
             py::dyn::Loop loop_9 = py::dyn::loop(kinds);  SNK_KEEP(loop_9); SNK_CHECK(242);
             while (loop_9.next(counted242_46)) {  SNK_KEEP(counted242_46);
-                auto held_6 = std::pair<Any, Any>{py::box(count242_46), counted242_46};
-                        SNK_KEEP(held_6);
-                auto& [i_5, c_3] = held_6;
+                Any i_5 = py::box(count242_46);  SNK_KEEP(i_5);
+                Any c_3 = counted242_46;
                 count242_46 += 1;  SNK_KEEP(count242_46);
                 // L242: [repr(names[i]) for i, c in enumerate(kinds) if c in letters and not
                 //         have[i]]
@@ -419,10 +415,11 @@ Any bind_(Any name, Any names, Any kinds, Any given, Any defaults, Any args, Any
                         Any tmp_49 = py::dyn::getitem(names, i_5);
                                 SNK_KEEP(tmp_49); SNK_CHECK(242);
                         str tmp_50 = py::dyn::as_str(py::dyn::repr_text(tmp_49));
-                                SNK_KEEP(tmp_50); SNK_DROP(tmp_49); SNK_CHECK(242);
-                        comp_4.append(py::box(tmp_50));  SNK_DROP(tmp_50); SNK_CHECK(242);
+                                SNK_DROP(tmp_49); SNK_CHECK(242);
+                        comp_4.append(py::box(tmp_50));  SNK_CHECK(242);
                     }
                 }
+                        SNK_DROP(i_5);
             }
                     SNK_KEEP(counted242_46); SNK_CHECK(242);
             missing = py::box(comp_4);  SNK_KEEP(missing);
@@ -433,7 +430,7 @@ Any bind_(Any name, Any names, Any kinds, Any given, Any defaults, Any args, Any
             //         argument{'s' if len(missing) > 1 else ''}: {shown}")
             bool tmp_51 = py::dyn::truth(missing);  SNK_CHECK(243);
             if (tmp_51) {
-                Any value_6;  SNK_KEEP(value_6);
+                Any value_6;
                 bool quick_8 = false;
                 while (!quick_8) {
                     std::int64_t size_2 = 0;
@@ -474,9 +471,8 @@ Any bind_(Any name, Any names, Any kinds, Any given, Any defaults, Any args, Any
                                     SNK_KEEP(tmp_56); SNK_CHECK(244);
                             str tmp_57 = py::dyn::as_str(
                                     py::dyn::callmethod(site_join_2, snk_u_4, {tmp_56}));
-                                    SNK_KEEP(tmp_57); SNK_DROP(snk_u_4, tmp_56); SNK_CHECK(244);
-                            Any snk_u_5 = py::box(tmp_57 + ", and ");
-                                    SNK_KEEP(snk_u_5); SNK_DROP(tmp_57);
+                                    SNK_DROP(snk_u_4, tmp_56); SNK_CHECK(244);
+                            Any snk_u_5 = py::box(tmp_57 + ", and ");  SNK_KEEP(snk_u_5);
                             Any tmp_58 = py::dyn::getitem(missing, py::box(Int(-1)));
                                     SNK_CHECK(244);
                             Any tmp_59 = py::dyn::add(snk_u_5, tmp_58);
@@ -501,9 +497,7 @@ Any bind_(Any name, Any names, Any kinds, Any given, Any defaults, Any args, Any
                 str tmp_66 = py::dyn::as_str(py::dyn::plain_text(shown));
                         SNK_KEEP(tmp_66); SNK_CHECK(245);
                 str value_9 = py::format(tmp_60, "() missing ", tmp_62, " required ", tmp_63,
-                        " argument", tmp_65, ": ", tmp_66);
-                        SNK_KEEP(value_9); SNK_DROP(tmp_60, tmp_63, tmp_65, tmp_66, value_6);
-                        SNK_CHECK(245);
+                        " argument", tmp_65, ": ", tmp_66);  SNK_CHECK(245);
                 SNK_RAISE(py::exception_with<TypeError>(py::box(value_9)), 245);
             }
                     SNK_DROP(loop_9, comp_4, counted242_46);

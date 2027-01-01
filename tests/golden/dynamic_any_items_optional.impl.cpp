@@ -49,7 +49,7 @@ Row* Row::fill(Int n)
             SNK_ROOTS(this, n, comp, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1,
                     (Int) i_big_1, (Any) tmp_1, (list<Any>) comp_2, (Int) i_from_1_2,
                     (Int) i_to_1_2, (py::RangeLoop<true>) i_range_1_2, (Int) i_big_1_2,
-                    (str) value_1, (Any) tmp_2);
+                    (str) value_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -72,8 +72,8 @@ Row* Row::fill(Int n)
     this->names = py::stored<Any>(this, tmp_1);
     // L14: self.table = dict([("k" + str(i), None) for i in range(n)])
     list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
-    Int i_from_1_2 = Int(0);  SNK_KEEP(i_from_1_2);
-    Int i_to_1_2 = n;  SNK_KEEP(i_to_1_2);
+    Int i_from_1_2 = Int(0);
+    Int i_to_1_2 = n;
     std::int64_t i_a_1_2 = 0;
     std::int64_t i_b_1_2 = 0;
     bool i_cut_1_2 = false;
@@ -100,7 +100,7 @@ Row* Row::fill(Int n)
         }
     }
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict", {py::box(comp_2)});
-            SNK_KEEP(tmp_2); SNK_DROP(n, comp, comp_2, tmp_1); SNK_CHECK_GC(14);
+            SNK_DROP(n, comp, comp_2, tmp_1); SNK_CHECK(14); SNK_GC_WITH(tmp_2);
     this->table = py::stored<Any>(this, tmp_2);
     return this;
 }
@@ -111,14 +111,13 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     static constinit const py::dyn::Site site_append_1{"append"};
-            SNK_ROOTS((py::stack<Row>) row_obj, (Row*) row_1, (Row*) fill_1, (Int) held19,
-                    (Any) held19_2, (Any) held19_3, (Int) held20, (Any) held20_2, (Any) held20_3,
-                    (Row*) row_2, (str) tmp_2);
-    py::stack<Row> row_obj;  SNK_KEEP(row_obj);
+    py::stack<Row> row_obj;
 
     // L18: r = Row().fill(3)
-    Row* row_1 = py::init(py::make<Row>());  SNK_KEEP(row_1); SNK_CHECK(18);
-    Row* fill_1 = row_1->fill(3);  SNK_KEEP(fill_1); SNK_CHECK_GC(18);
+    Row* row_1 = py::init(py::make<Row>());  SNK_CHECK(18);
+            SNK_ROOTS((py::stack<Row>) row_obj, row_1, (Row*) fill_1, (Int) held19, (Any) held19_2,
+                    (Any) held19_3, (Int) held20, (Any) held20_2, (Any) held20_3);
+    Row* fill_1 = row_1->fill(3);  SNK_KEEP(fill_1); SNK_CHECK(18);
     dynamic_any_items_optional::r = py::stored_global<Row*>(fill_1);  SNK_CHECK(18);
     // L19: print(len(r.names), r.names[0], r.names[1:])
     Int held19 = py::dyn::len(dynamic_any_items_optional::r->names);
@@ -140,14 +139,15 @@ void snk_h_top()
             SNK_CHECK_GC(21);
     py::print(dynamic_any_items_optional::r->names);  SNK_CHECK_GC(22);
     SNK_TRY {
+                SNK_KEEP(row_obj);
         // L24: print(len(Row().names))
-        Row* row_2 = py::init(row_obj.make());  SNK_KEEP(row_2); SNK_CHECK_GC(24);
-        Int tmp_1 = py::dyn::len(row_2->names);  SNK_DROP(row_2); SNK_CHECK(24);
+        Row* row_2 = py::init(row_obj.make());  SNK_CHECK_GC(24);
+        Int tmp_1 = py::dyn::len(row_2->names);  SNK_CHECK(24);
         py::print(tmp_1);  SNK_CHECK_GC(24);
     } SNK_EXCEPT(TypeError, e) {
         // L26: print(e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(26);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(26);
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(26); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2);  SNK_CHECK_GC(26);
     } SNK_END_TRY
 }
 

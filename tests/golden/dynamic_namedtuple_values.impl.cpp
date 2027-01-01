@@ -164,7 +164,7 @@ bool Q::snk_u_ZuZult_Zu(Any other)
 
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_k_1{"k"};
-            SNK_ROOTS(this, other, (Any) tmp_1, (Any) snk_u, (Any) tmp_3, (Any) snk_u_1);
+            SNK_ROOTS(this, other, (Any) tmp_1, (Any) snk_u);
     // L14: class Q:
     //          k: int
     //          items: Any = field(default_factory=list, compare=False)
@@ -202,10 +202,9 @@ bool Q::snk_u_ZuZult_Zu(Any other)
         //              return len(self.items)
         Any snk_u = py::box(std::tuple<Any>{py::box(this->k)});  SNK_KEEP(snk_u); SNK_GC();
         Any tmp_3 = py::dyn::is_exactly<Q>(other) ? py::box(py::dyn::as_a<Q>(other)->k)
-                : py::dyn::getattr(site_k_1, other);  SNK_KEEP(tmp_3); SNK_CHECK_GC(14);
-        Any snk_u_1 = py::box(std::tuple<Any>{tmp_3});
-                SNK_KEEP(snk_u_1); SNK_DROP(tmp_3); SNK_GC();
-        bool tmp_4 = py::dyn::lt(snk_u, snk_u_1);  SNK_DROP(snk_u, snk_u_1); SNK_CHECK(14);
+                : py::dyn::getattr(site_k_1, other);  SNK_CHECK(14); SNK_GC_WITH(tmp_3);
+        Any snk_u_1 = py::box(std::tuple<Any>{tmp_3});  SNK_GC_WITH(snk_u_1);
+        bool tmp_4 = py::dyn::lt(snk_u, snk_u_1);  SNK_CHECK(14);
         return tmp_4;
     }
     // L14: class Q:
@@ -235,7 +234,7 @@ bool Q::snk_u_ZuZule_Zu(Any other)
     SNK_DEF("__le__", 14, bool);
 
     static constinit const py::dyn::Site site_k_1{"k"};
-            SNK_ROOTS(this, other, (Any) tmp_1, (Any) snk_u, (Any) tmp_3, (Any) snk_u_1);
+            SNK_ROOTS(this, other, (Any) tmp_1, (Any) snk_u);
     // L14: class Q:
     //          k: int
     //          items: Any = field(default_factory=list, compare=False)
@@ -273,10 +272,9 @@ bool Q::snk_u_ZuZule_Zu(Any other)
         //              return len(self.items)
         Any snk_u = py::box(std::tuple<Any>{py::box(this->k)});  SNK_KEEP(snk_u); SNK_GC();
         Any tmp_3 = py::dyn::is_exactly<Q>(other) ? py::box(py::dyn::as_a<Q>(other)->k)
-                : py::dyn::getattr(site_k_1, other);  SNK_KEEP(tmp_3); SNK_CHECK_GC(14);
-        Any snk_u_1 = py::box(std::tuple<Any>{tmp_3});
-                SNK_KEEP(snk_u_1); SNK_DROP(tmp_3); SNK_GC();
-        bool tmp_4 = py::dyn::le(snk_u, snk_u_1);  SNK_DROP(snk_u, snk_u_1); SNK_CHECK(14);
+                : py::dyn::getattr(site_k_1, other);  SNK_CHECK(14); SNK_GC_WITH(tmp_3);
+        Any snk_u_1 = py::box(std::tuple<Any>{tmp_3});  SNK_GC_WITH(snk_u_1);
+        bool tmp_4 = py::dyn::le(snk_u, snk_u_1);  SNK_CHECK(14);
         return tmp_4;
     }
     // L14: class Q:
@@ -306,7 +304,7 @@ bool Q::snk_u_ZuZugt_Zu(Any other)
     SNK_DEF("__gt__", 14, bool);
 
     static constinit const py::dyn::Site site_k_1{"k"};
-            SNK_ROOTS(this, other, (Any) tmp_1, (Any) snk_u, (Any) tmp_3, (Any) snk_u_1);
+            SNK_ROOTS(this, other, (Any) tmp_1, (Any) snk_u);
     // L14: class Q:
     //          k: int
     //          items: Any = field(default_factory=list, compare=False)
@@ -344,10 +342,9 @@ bool Q::snk_u_ZuZugt_Zu(Any other)
         //              return len(self.items)
         Any snk_u = py::box(std::tuple<Any>{py::box(this->k)});  SNK_KEEP(snk_u); SNK_GC();
         Any tmp_3 = py::dyn::is_exactly<Q>(other) ? py::box(py::dyn::as_a<Q>(other)->k)
-                : py::dyn::getattr(site_k_1, other);  SNK_KEEP(tmp_3); SNK_CHECK_GC(14);
-        Any snk_u_1 = py::box(std::tuple<Any>{tmp_3});
-                SNK_KEEP(snk_u_1); SNK_DROP(tmp_3); SNK_GC();
-        bool tmp_4 = py::dyn::gt(snk_u, snk_u_1);  SNK_DROP(snk_u, snk_u_1); SNK_CHECK(14);
+                : py::dyn::getattr(site_k_1, other);  SNK_CHECK(14); SNK_GC_WITH(tmp_3);
+        Any snk_u_1 = py::box(std::tuple<Any>{tmp_3});  SNK_GC_WITH(snk_u_1);
+        bool tmp_4 = py::dyn::gt(snk_u, snk_u_1);  SNK_CHECK(14);
         return tmp_4;
     }
     // L14: class Q:
@@ -377,7 +374,7 @@ bool Q::snk_u_ZuZuge_Zu(Any other)
     SNK_DEF("__ge__", 14, bool);
 
     static constinit const py::dyn::Site site_k_1{"k"};
-            SNK_ROOTS(this, other, (Any) tmp_1, (Any) snk_u, (Any) tmp_3, (Any) snk_u_1);
+            SNK_ROOTS(this, other, (Any) tmp_1, (Any) snk_u);
     // L14: class Q:
     //          k: int
     //          items: Any = field(default_factory=list, compare=False)
@@ -415,10 +412,9 @@ bool Q::snk_u_ZuZuge_Zu(Any other)
         //              return len(self.items)
         Any snk_u = py::box(std::tuple<Any>{py::box(this->k)});  SNK_KEEP(snk_u); SNK_GC();
         Any tmp_3 = py::dyn::is_exactly<Q>(other) ? py::box(py::dyn::as_a<Q>(other)->k)
-                : py::dyn::getattr(site_k_1, other);  SNK_KEEP(tmp_3); SNK_CHECK_GC(14);
-        Any snk_u_1 = py::box(std::tuple<Any>{tmp_3});
-                SNK_KEEP(snk_u_1); SNK_DROP(tmp_3); SNK_GC();
-        bool tmp_4 = py::dyn::ge(snk_u, snk_u_1);  SNK_DROP(snk_u, snk_u_1); SNK_CHECK(14);
+                : py::dyn::getattr(site_k_1, other);  SNK_CHECK(14); SNK_GC_WITH(tmp_3);
+        Any snk_u_1 = py::box(std::tuple<Any>{tmp_3});  SNK_GC_WITH(snk_u_1);
+        bool tmp_4 = py::dyn::ge(snk_u, snk_u_1);  SNK_CHECK(14);
         return tmp_4;
     }
     // L14: class Q:

@@ -6,40 +6,40 @@ file dynamic_same_items.impl.cpp dynamic_same_items.py
 29 8 self.children: list[Node | None] = [None for _ in range(size)]
 f 26 31 7 __init__
 35 11 def typed(n: int) -> tuple[list[int], list[float], list[bool], list[int | None], list[Node | None]]:
-43 12 return ([7 for _ in range(n)], [0.5 for _ in range(n)], [True for _ in range(0, n)], [None for _ in range(n)], [None for _ in range(n)])
-f 36 54 11 typed
-57 15 def loose(n):
-68 16 return [None for _ in range(n)], [2**70 for _ in range(n)], ["ab" for _ in range(n)], [-1 for _ in range(n)]
-f 58 147 15 loose
-150 19 def others(n: int) -> list[list[int]]:
-154 20 rows = [[0 for _ in range(n)] for _ in range(2)]   # two lists, not one twice
-169 21 rows[0][1] = 5
-174 22 return rows + [[3 for _ in range(1, n)], [3 for _ in range(0, n, 2)], [3 for i in range(n) if i != 1]]
-f 151 258 19 others
-261 25 print(typed(3))
-274 26 print(typed(0), typed(-4))
-278 27 print(loose(3))
-281 28 print(loose(-1))
-284 29 print(others(4))
-288 31 root = Node(3)
-291 32 root.children[1] = Node(2)
-294 33 print(len(root.children), [c is None for c in root.children])
-303 34 root.children.append(None)
-304 35 print(len(root.children))
-306 37 a = [0 for _ in range(100)]
-309 38 b = [0 for _ in range(100)]
-311 39 a[99] = 1
-312 40 a.append(2)
-313 41 print(sum(a), len(a), sum(b), len(b))
-316 42 print(len([None for _ in range(5)]), sum([4 for _ in range(6)]))
-326 44 for bad in ("3", None, 2.0):
-335 45 try:
-337 46 loose(bad)
-l 336 339
-340 48 print("TypeError:", e)
-l 340 341
-345 49 print(loose(True)[0])
-f 262 349 1 <module>
-353 25 print(typed(3))
-g 408
-409 25 print(typed(3))
+41 12 return ([7 for _ in range(n)], [0.5 for _ in range(n)], [True for _ in range(0, n)], [None for _ in range(n)], [None for _ in range(n)])
+f 36 52 11 typed
+55 15 def loose(n):
+63 16 return [None for _ in range(n)], [2**70 for _ in range(n)], ["ab" for _ in range(n)], [-1 for _ in range(n)]
+f 56 142 15 loose
+145 19 def others(n: int) -> list[list[int]]:
+149 20 rows = [[0 for _ in range(n)] for _ in range(2)]   # two lists, not one twice
+160 21 rows[0][1] = 5
+165 22 return rows + [[3 for _ in range(1, n)], [3 for _ in range(0, n, 2)], [3 for i in range(n) if i != 1]]
+f 146 251 19 others
+254 25 print(typed(3))
+264 26 print(typed(0), typed(-4))
+268 27 print(loose(3))
+271 28 print(loose(-1))
+274 29 print(others(4))
+278 31 root = Node(3)
+281 32 root.children[1] = Node(2)
+284 33 print(len(root.children), [c is None for c in root.children])
+293 34 root.children.append(None)
+294 35 print(len(root.children))
+296 37 a = [0 for _ in range(100)]
+299 38 b = [0 for _ in range(100)]
+301 39 a[99] = 1
+302 40 a.append(2)
+303 41 print(sum(a), len(a), sum(b), len(b))
+306 42 print(len([None for _ in range(5)]), sum([4 for _ in range(6)]))
+316 44 for bad in ("3", None, 2.0):
+325 45 try:
+327 46 loose(bad)
+l 326 329
+330 48 print("TypeError:", e)
+l 330 331
+335 49 print(loose(True)[0])
+f 255 339 1 <module>
+343 25 print(typed(3))
+g 398
+399 25 print(typed(3))

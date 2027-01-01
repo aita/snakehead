@@ -9,4 +9,4 @@ def catches() -> Generator[Any, Any, Any]: generator; may raise ValueError, Recu
 def chained() -> Iterator[int]: generator; may raise RecursionError; noalloc
 def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
 def _genexpr_106_11_gen(_gen_iter: Any) -> Iterator[Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, UnicodeEncodeError, KeyboardInterrupt; may allocate; escapes _gen_iter
-cpp-interface 92c7e5a41a25322185af8bc041ca6be9
+cpp-interface c214deb98da60981939f22dc35b1ba72

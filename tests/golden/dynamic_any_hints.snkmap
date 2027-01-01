@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file _dyn_class_parts.cppm ../../stdlib/_dyn_class_parts.py
+29 18 def attributes(f: Any, /) -> Any:
 file _dyn_class_parts.impl.cpp ../../stdlib/_dyn_class_parts.py
-25 18 def attributes(f: Any, /) -> Any:
 file _dyn_docs.cppm ../../stdlib/_dyn_docs.py
 file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
 29 11 def note(module, docs):
@@ -9,6 +9,7 @@ file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
 48 13 held = _noted.setdefault(name, [])
 52 14 if (module, docs[name]) not in held:  # (each line of the prompt says it again)
 57 15 held.append((module, docs[name]))
+64 12 for name in docs:
 68 47 def module_of(x):
 75 48 """x.__module__, x maybe a function"""
 81 49 if isinstance(x, type):
@@ -47,36 +48,36 @@ f 40 51 17 dot
 85 23 return Vec(self.x * k, self.y * k)
 f 55 88 20 scaled
 91 8 class Vec:
-f 92 132 8 __repr__
-135 26 def anything(x: Any) -> Any:
-137 27 return x
-141 30 def total(xs: Any) -> Any:
-145 31 t: Any = 0
-149 32 for x in xs:
-152 33 t += x
-157 34 return t
-f 142 158 30 total
-161 40 def main() -> None:
-171 41 v = Vec(1, 2.5)
-174 42 print(v.dot(v), v.dot(Vec(2)), Vec(True).x, v.scaled(0), v.scaled(2).y, v.tag)
-194 43 v.x = "text"
-195 44 v.tag = [1, "a"]
-200 45 print(v.x, v.tag, anything(1), anything("s"), anything(None), anything([1, 2.5]))
-211 46 print(total([1, 2]), total([1, 0.5]), total((2**70, 1)), LIMIT + 0.5)
-232 47 k: Any = 1
-233 48 k = k + 1
-234 49 print(k, type(k).__name__)
-f 162 235 40 main
-238 5 from typing import Any
-253 37 LIMIT: Any = 3
-257 52 main()
-f 239 258 1 <module>
-262 5 from typing import Any
-g 326
-327 5 from typing import Any
-g 333
-334 5 from typing import Any
-g 337
-338 5 from typing import Any
-g 341
-342 5 from typing import Any
+f 92 130 8 __repr__
+133 26 def anything(x: Any) -> Any:
+135 27 return x
+139 30 def total(xs: Any) -> Any:
+143 31 t: Any = 0
+147 32 for x in xs:
+150 33 t += x
+155 34 return t
+f 140 156 30 total
+159 40 def main() -> None:
+163 41 v = Vec(1, 2.5)
+173 42 print(v.dot(v), v.dot(Vec(2)), Vec(True).x, v.scaled(0), v.scaled(2).y, v.tag)
+193 43 v.x = "text"
+194 44 v.tag = [1, "a"]
+199 45 print(v.x, v.tag, anything(1), anything("s"), anything(None), anything([1, 2.5]))
+210 46 print(total([1, 2]), total([1, 0.5]), total((2**70, 1)), LIMIT + 0.5)
+231 47 k: Any = 1
+232 48 k = k + 1
+233 49 print(k, type(k).__name__)
+f 160 234 40 main
+237 5 from typing import Any
+252 37 LIMIT: Any = 3
+256 52 main()
+f 238 257 1 <module>
+261 5 from typing import Any
+g 325
+326 5 from typing import Any
+g 332
+333 5 from typing import Any
+g 336
+337 5 from typing import Any
+g 340
+341 5 from typing import Any

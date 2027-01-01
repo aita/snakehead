@@ -58,7 +58,7 @@ void snk_h_top()
 
     final_values::D = py::stored_global<std::tuple<Int, Int, Int>>(
             std::tuple<Int, Int, Int>{1, 2, 3});
-    final_values::f();  SNK_CHECK_GC(21);
+    final_values::f();  SNK_CHECK(21);
     final_values::T = py::stored_global<std::tuple<Int, str, std::pair<double, bool>>>(
             std::tuple<Int, str, std::pair<double, bool>>{final_values::N, "a",
             std::pair<double, bool>{1.5, true}});

@@ -70,6 +70,11 @@ struct Vec : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any x, Any y);
+    inline void init_fresh_(Any x, Any y)
+    {
+        this->x = py::stored_fresh<Any>(this, x);
+        this->y = py::stored_fresh<Any>(this, y);
+    }
 
     // L12: def __add__(self, o: "Vec") -> "Vec":
     SNK_SMALL Vec* operator+(Any o);
@@ -84,22 +89,22 @@ struct Vec : Object {
 // L15: def scale(self, k: int | float) -> "Vec":
 template <> inline Vec* Vec::scale<Int>(Int k)
 {
-    SNK_DEF("scale", 15, Vec*);  SNK_ROOTS(this, k, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("scale", 15, Vec*);  SNK_ROOTS(this, k, (Any) tmp_1);
 
     // L16: return Vec(self.x * k, k * self.y)
     Any tmp_1 = py::dyn::mul(this->x, py::box(k));  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
-    Any tmp_2 = py::dyn::mul(py::box(k), this->y);  SNK_KEEP(tmp_2); SNK_DROP(k); SNK_CHECK_GC(16);
-    return py::init_rooted(py::make<Vec>(), tmp_1, tmp_2);
+    Any tmp_2 = py::dyn::mul(py::box(k), this->y);  SNK_DROP(k); SNK_CHECK(16); SNK_GC_WITH(tmp_2);
+    return py::init_fresh(py::make<Vec>(), tmp_1, tmp_2);
 }
 // L15: def scale(self, k: int | float) -> "Vec":
 template <> inline Vec* Vec::scale<double>(double k)
 {
-    SNK_DEF("scale", 15, Vec*);  SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("scale", 15, Vec*);  SNK_ROOTS(this, (Any) tmp_1);
 
     // L16: return Vec(self.x * k, k * self.y)
     Any tmp_1 = py::dyn::mul(this->x, py::box(k));  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
-    Any tmp_2 = py::dyn::mul(py::box(k), this->y);  SNK_KEEP(tmp_2); SNK_CHECK_GC(16);
-    return py::init_rooted(py::make<Vec>(), tmp_1, tmp_2);
+    Any tmp_2 = py::dyn::mul(py::box(k), this->y);  SNK_CHECK(16); SNK_GC_WITH(tmp_2);
+    return py::init_fresh(py::make<Vec>(), tmp_1, tmp_2);
 }
 
 // L23: def ops(a: int | float, b: int | float) -> list[int | float]:

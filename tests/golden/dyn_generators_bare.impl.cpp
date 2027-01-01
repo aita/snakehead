@@ -268,9 +268,8 @@ void snk_h_top()
     static constinit const py::dyn::Site site_close_1{"close"};
     dyn_generators_bare::g = py::stored_global<Any>(py::dyn::unbound());
     dyn_generators_bare::n = py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
-                    (list<Any>) comp, (py::shadow::ErasedWide) held, (Iterator<py::NoneType>*) x,
-                    (Iterator<py::NoneType>*) item_1);
+            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_6, (list<Any>) comp,
+                    (py::shadow::ErasedWide) held, (Iterator<py::NoneType>*) item_1);
 
     dyn_generators_bare::g = py::stored_global<Any>(
             py::dyn::from_iterator(py::make<dyn_generators_bare::waits>()));  SNK_GC();
@@ -287,14 +286,14 @@ void snk_h_top()
     py::print(tmp_3);  SNK_CHECK_GC(28);
     // L29: print(list(g))
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "list", {dyn_generators_bare::g});
-            SNK_KEEP(tmp_4); SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(29);
-    py::print(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(29);
+            SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK(29); SNK_GC_WITH(tmp_4);
+    py::print(tmp_4);  SNK_CHECK_GC(29);
     dyn_generators_bare::n = py::stored_global<Any>(
             py::dyn::from_iterator(py::make<dyn_generators_bare::nested>()));  SNK_GC();
     // L31: print(n.send(None))
     Any tmp_5 = py::dyn::callmethod(site_send_1, dyn_generators_bare::n, {Any()});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(31);
-    py::print(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(31);
+            SNK_CHECK(31); SNK_GC_WITH(tmp_5);
+    py::print(tmp_5);  SNK_CHECK_GC(31);
     SNK_TRY {
         // L33: n.throw(ValueError())
         Any tmp_6 = py::dyn::method_there(site_throw_3, dyn_generators_bare::n);
@@ -313,7 +312,7 @@ void snk_h_top()
     list<Any> comp = list<Any>::with_room(py::room_of(dyn_generators_bare::held));  SNK_KEEP(comp);
     {
         auto&& held = dyn_generators_bare::held;  SNK_KEEP(held);
-        for (Iterator<py::NoneType>* x : held) {  SNK_KEEP(x); SNK_GC_POLL(37);
+        for (Iterator<py::NoneType>* x : held) {  SNK_GC_WITH(x); SNK_POLL(37);
             py::next_or_stop(x);  SNK_CHECK(37);
             Any part_none = Any();
             comp.append(part_none);  SNK_CHECK(37);

@@ -5,4 +5,4 @@ def update_wrapper(wrapper: Any, wrapped: Any, assigned: Any, updated: Any) -> A
 def _copy_attributes(wrapper: Any, wrapped: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes wrapper, wrapped
 def wraps(wrapped: Any, assigned: Any, updated: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt; may allocate; escapes wrapped, assigned, updated
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-cpp-interface 6f5c7c7226ede93ba9d7caa004cacd3b
+cpp-interface 139c493e90be624f577a4a0d4763b55a

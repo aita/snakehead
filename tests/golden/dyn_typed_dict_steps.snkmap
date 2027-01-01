@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file dyn_typed_dict_steps.cppm dyn_typed_dict_steps.py
 39 35 it = iter(s)
-48 40 it = iter(t)
+49 40 it = iter(t)
 file dyn_typed_dict_steps.impl.cpp dyn_typed_dict_steps.py
 25 6 def keep(d: dict[str, int]) -> None:
 29 7 d["z"] = 9
@@ -11,52 +11,52 @@ f 26 30 6 keep
 f 34 38 10 grow
 41 14 def show(it):
 48 15 out = []
-53 16 try:
-57 17 for x in it:
-60 18 out.append(x)
-l 54 63
-65 20 out.append(str(e))
-l 64 69
-70 21 print(out)
-f 42 71 14 show
-73 35 it = iter(s)
-f 74 80 35 <lambda>
-82 40 it = iter(t)
-f 83 89 40 <lambda>
-92 24 def main():
-99 25 d = {"a": 1, "b": 2}
-107 26 it = iter(d)
-109 27 print(next(it))
-111 28 keep(d)
-112 29 show(it)
-113 30 e = {}
-114 31 it = iter(e)
-115 32 keep(e)
-116 33 show(it)
-117 34 s = {1, 2, 3}
-119 35 it = iter(s)
-122 36 print(next(it))
-124 37 grow(s)
-125 38 show(it)
-126 39 t = set()
-128 40 it = iter(t)
-130 41 grow(t)
-131 42 show(it)
-132 43 d = {1: 2, 3: 4}
-136 44 show(d.items())
-139 45 show(d.values())
-142 46 show(reversed(d))
-144 47 it = iter(d)
-145 48 next(it)
-146 49 del d[1]
-147 50 d[5] = 6
-148 51 show(it)
-149 52 it = iter(d)
-150 53 d.clear()
-151 54 show(it)
-153 55 show(frozenset({4}))
-161 56 for k in {"p": 1, 2: 3}:
-168 57 print(k)
-f 93 171 24 main
-174 60 main()
-f 175 179 1 <module>
+52 16 try:
+56 17 for x in it:
+59 18 out.append(x)
+l 53 62
+64 20 out.append(str(e))
+l 63 68
+69 21 print(out)
+f 42 70 14 show
+72 35 it = iter(s)
+f 73 79 35 <lambda>
+81 40 it = iter(t)
+f 82 88 40 <lambda>
+91 24 def main():
+98 25 d = {"a": 1, "b": 2}
+106 26 it = iter(d)
+108 27 print(next(it))
+110 28 keep(d)
+111 29 show(it)
+112 30 e = {}
+113 31 it = iter(e)
+114 32 keep(e)
+115 33 show(it)
+116 34 s = {1, 2, 3}
+118 35 it = iter(s)
+121 36 print(next(it))
+123 37 grow(s)
+124 38 show(it)
+125 39 t = set()
+127 40 it = iter(t)
+129 41 grow(t)
+130 42 show(it)
+131 43 d = {1: 2, 3: 4}
+135 44 show(d.items())
+138 45 show(d.values())
+141 46 show(reversed(d))
+143 47 it = iter(d)
+144 48 next(it)
+145 49 del d[1]
+146 50 d[5] = 6
+147 51 show(it)
+148 52 it = iter(d)
+149 53 d.clear()
+150 54 show(it)
+152 55 show(frozenset({4}))
+160 56 for k in {"p": 1, 2: 3}:
+166 57 print(k)
+f 92 169 24 main
+172 60 main()
+f 173 177 1 <module>

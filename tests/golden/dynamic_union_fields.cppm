@@ -35,6 +35,10 @@ struct Num : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any value);
+    inline void init_fresh_(Any value)
+    {
+        this->value = py::stored_fresh<Any>(this, value);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -54,6 +58,16 @@ struct Neg : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any of, Any more, Any pair, Any plain, Optional<tuple_of<Num*>> maybe, Any mixed);
+    inline void init_fresh_(Any of, Any more, Any pair, Any plain, Optional<tuple_of<Num*>> maybe,
+            Any mixed)
+    {
+        this->of = py::stored_fresh<Any>(this, of);
+        this->more = py::stored_fresh<Any>(this, more);
+        this->pair = py::stored_fresh<Any>(this, pair);
+        this->plain = py::stored_fresh<Any>(this, plain);
+        this->maybe = py::stored_fresh<Optional<tuple_of<Num*>>>(this, maybe);
+        this->mixed = py::stored_fresh<Any>(this, mixed);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

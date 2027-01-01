@@ -574,7 +574,7 @@ void snk_h_top()
 
     static constinit const py::dyn::Site site_extend_1{"extend"};
     dynamic_typed_list_changes::xs = py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS((T*) t_1, (Any) tmp_2);
+            SNK_ROOTS((T*) t_1);
     // L73: t = T()
 
     T* t_1 = py::init_rooted(py::make<T>());  SNK_KEEP(t_1); SNK_CHECK(73);
@@ -600,9 +600,9 @@ void snk_h_top()
              static constexpr py::dyn::Param ps[] = {{"l", 0, false}};
             static constexpr py::dyn::FuncInfo info{"steps", ps, 1}; return &info; }(),
             [](const fn<void(Any)>& f, [[maybe_unused]] const Any* a) -> Any { f(a[0]);
-            return Any(); });  SNK_KEEP(tmp_2); SNK_DROP(t_1); SNK_CHECK_GC(79);
+            return Any(); });  SNK_DROP(t_1); SNK_CHECK(79); SNK_GC_WITH(tmp_2);
     dynamic_typed_list_changes::tries(tmp_2, tuple_of<Any>{dynamic_typed_list_changes::t->xs});
-            SNK_DROP(tmp_2); SNK_CHECK(79);
+            SNK_CHECK(79);
     dynamic_typed_list_changes::ends(dynamic_typed_list_changes::t->ps);  SNK_CHECK(80);
     py::print(dynamic_typed_list_changes::t->ps, dynamic_typed_list_changes::t->xs);
             SNK_CHECK_GC(81);

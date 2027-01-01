@@ -67,21 +67,21 @@ SNK_SMALL Any Own::send(Any n)
     }
     static constexpr py::Function fn_{"send", snk_file_, 81};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(n, (Any) tmp_1);
+    SNK_ENTER();  SNK_ROOTS(n);
     // L82: return n * 2
-    Any tmp_1 = py::dyn::mul(n, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(82);
+    Any tmp_1 = py::dyn::mul(n, py::box(Int(2)));  SNK_DROP(n); SNK_CHECK(82); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 // L25: def f(n: int) -> int:
 SNK_SMALL Int f(std::variant<Int, str, std::monostate> n)
 {
-    SNK_DEF("f", 25, Int);  SNK_ROOTS(n, (Any) tmp_1, (Int) tmp_2);
+    SNK_DEF("f", 25, Int);  SNK_ROOTS(n);
 
     // L26: return n + 1
     Any tmp_1 = py::dyn::add(std::visit([](const auto& v) { return py::box(v); }, n),
-            py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(26);
-    Int tmp_2 = py::unbox_int(tmp_1, nullptr);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(26);
+            py::box(Int(1)));  SNK_DROP(n); SNK_CHECK(26); SNK_GC_WITH(tmp_1);
+    Int tmp_2 = py::unbox_int(tmp_1, nullptr);  SNK_CHECK(26); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -107,7 +107,7 @@ SNK_SMALL Int size(Any xs)
     SNK_FRAME(Int);
     SNK_ENTER();
     // L34: return len(xs)
-    Int tmp_1 = py::dyn::len(xs);  SNK_CHECK(34); SNK_GC_WITH(tmp_1);
+    Int tmp_1 = py::dyn::len(xs);  SNK_CHECK(34);
     return tmp_1;
 }
 
@@ -126,10 +126,10 @@ SNK_SMALL Any go(Own* o, str w)
 {
     SNK_DEF("go", 89, Any);
 
-    static constinit const py::dyn::Site site_send_1{"send"};  SNK_ROOTS(o, w, (Any) tmp_1);
+    static constinit const py::dyn::Site site_send_1{"send"};  SNK_ROOTS(o, w);
     // L90: return o.send(w)
     Any tmp_1 = py::dyn::callmethod(site_send_1, py::box(o), {py::box(w)});
-            SNK_KEEP(tmp_1); SNK_DROP(o, w); SNK_CHECK_GC(90);
+            SNK_DROP(o, w); SNK_CHECK(90); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -150,25 +150,24 @@ void snk_h_top()
             std::variant<Int, str>{std::in_place_index<1>, "a"});
     dynamic_hint_fits::v = py::stored_global<std::variant<Int, str>>(
             std::variant<Int, str>{std::in_place_index<0>, 1});
-            SNK_ROOTS((Int) f_1, (py::shadow::ErasedWide) held, (Any) w_item_1, (Any) w_1,
-                    (Int) tmp_1, (Int) f_4, (Int) add_1, (py::shadow::ErasedWide) held_2,
-                    (P*) o_item_1, (Int) size_1, (Int) size_2, (Any) tmp_2, (Any) tmp_3,
-                    (Any) snk_u, (Any) snk_u_1, (Any) tmp_4, (Any) held98, (Any) held98_2,
-                    (Any) tmp_5, (Any) held98_3, (Any) held98_4, (Any) held98_5);
+            SNK_ROOTS((Int) f_1, (py::shadow::ErasedWide) held, (Int) tmp_1, (Int) f_4, (Int) add_1,
+                    (py::shadow::ErasedWide) held_2, (Int) size_1, (Int) size_2, (Any) tmp_2,
+                    (Any) tmp_3, (Any) snk_u, (Any) snk_u_1, (Any) tmp_4, (Any) held98,
+                    (Any) held98_2, (Any) tmp_5, (Any) held98_3, (Any) held98_4, (Any) held98_5);
     // L40: print(f(v))
     Int f_1 =
             dynamic_hint_fits::f(std::variant<Int, str, std::monostate>{std::in_place_index<0>,
-            *std::get_if<0>(&dynamic_hint_fits::v)});  SNK_KEEP(f_1); SNK_CHECK_GC(40);
+            *std::get_if<0>(&dynamic_hint_fits::v)});  SNK_KEEP(f_1); SNK_CHECK(40);
     py::print(f_1);  SNK_CHECK_GC(40);
     {
         auto&& held = list<Any>{py::box(Int(1)), py::box(str("b")), Any(), py::box(Int(2))};
                 SNK_KEEP(held); SNK_GC();
-        for (Any w_item_1 : held) {  SNK_KEEP(w_item_1); SNK_GC();
+        for (Any w_item_1 : held) {  SNK_GC_WITH(w_item_1);
             dynamic_hint_fits::w = w_item_1;  SNK_POLL(41);
             dynamic_hint_fits::snk_h_set_w = true;
             // L42: if isinstance(w, int):
             //          print(f(w))
-            Any w_1 = dynamic_hint_fits::w;  SNK_KEEP(w_1);
+            Any w_1 = dynamic_hint_fits::w;
             if (py::any_is_int(w_1)) {
                 // L43: print(f(w))
                 Any w_2 = dynamic_hint_fits::w;
@@ -178,7 +177,6 @@ void snk_h_top()
                         SNK_CHECK(43);
                 py::print(f_2);  SNK_CHECK(43);
             }
-                    SNK_DROP(w_1);
         }
     }
 
@@ -203,15 +201,14 @@ void snk_h_top()
     py::print(dynamic_hint_fits::of(dynamic_hint_fits::p), dynamic_hint_fits::of(nullptr));
             SNK_CHECK_GC(56);
     dynamic_hint_fits::p->x = py::stored<Int>(dynamic_hint_fits::p,
-            *std::get_if<0>(&dynamic_hint_fits::v));  SNK_GC();
+            *std::get_if<0>(&dynamic_hint_fits::v));
     // L58: print(p.add(v), p.x)
-    Int add_1 = dynamic_hint_fits::p->add(*std::get_if<0>(&dynamic_hint_fits::v));
-            SNK_KEEP(add_1); SNK_GC();
+    Int add_1 = dynamic_hint_fits::p->add(*std::get_if<0>(&dynamic_hint_fits::v));  SNK_KEEP(add_1);
     py::print(add_1, dynamic_hint_fits::p->x);  SNK_CHECK_GC(58);
     {
         auto&& held_2 = list<P*>{py::init(py::make<P>(), 1), py::init(py::make<Near>(), 2)};
                 SNK_KEEP(held_2);
-        for (P* o_item_1 : held_2) {  SNK_KEEP(o_item_1); SNK_GC();
+        for (P* o_item_1 : held_2) {  SNK_GC_WITH(o_item_1);
             dynamic_hint_fits::o = o_item_1;  SNK_POLL(59);
             dynamic_hint_fits::snk_h_set_o = true;
             // L60: print(o.add(3))

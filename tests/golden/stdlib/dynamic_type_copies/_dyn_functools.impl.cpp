@@ -100,22 +100,21 @@ Any _lru_cache_wrapper::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any
     static constinit const py::dyn::Site site_values_1{"values"};
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_wrapped_1{"__wrapped__"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) key,
-                    (Any) item, (Any) results, (Any) result, (Any) _dyn_item_72_12,
-                    (py::dyn::Loop) loop_1, (list<Any>) comp, (Any) a, (py::dyn::Loop) loop_2,
-                    (Any) tmp_5, (list<Any>) comp_2, (Any) v, (Any) tmp_7, (py::dyn::Loop) loop_3,
-                    (Int) tmp_10, (Any) tmp_11, (Any) tmp_13, (Any) aug_item83_12,
-                    (Any) aug_item88_8, (Any) tmp_16, (Any) tmp_17, (Int) tmp_20, (Any) snk_u,
-                    (Any) tmp_22);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
-    Any key = py::dyn::unbound();  SNK_KEEP(key);
-    Any item = py::dyn::unbound();  SNK_KEEP(item);
-    Any results = py::dyn::unbound();  SNK_KEEP(results);
-    Any result = py::dyn::unbound();  SNK_KEEP(result);
-    key = args;  SNK_KEEP(key);
+    Any kwds = py::box(_dyn_kwds);
+    Any key = py::dyn::unbound();
+    Any item = py::dyn::unbound();
+    Any results = py::dyn::unbound();
+    Any result = py::dyn::unbound();
+    key = args;
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, key, item, results,
+                    result, (Any) _dyn_item_72_12, (py::dyn::Loop) loop_1, (list<Any>) comp,
+                    (Any) a, (py::dyn::Loop) loop_2, (Any) tmp_5, (list<Any>) comp_2, (Any) v,
+                    (Any) tmp_7, (py::dyn::Loop) loop_3, (Int) tmp_10, (Any) tmp_11, (Any) tmp_13,
+                    (Any) aug_item83_12, (Any) aug_item88_8, (Any) tmp_16, (Any) tmp_17,
+                    (Int) tmp_20, (Any) snk_u, (Any) tmp_22);
     // L70: if kwds:
     //          key = key + _kwd_mark
     //          for item in kwds.items():
@@ -226,8 +225,7 @@ Any _lru_cache_wrapper::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any
     bool tmp_15 = py::dyn::is_not_same(result, _dyn_functools::_missing);  SNK_CHECK(82);
     if (tmp_15) {
         Any aug_item83_12 = this->_snk_hits;  SNK_KEEP(aug_item83_12);
-        aug_item83_12 = py::dyn::iadd(aug_item83_12, py::box(Int(1)));
-                SNK_KEEP(aug_item83_12); SNK_CHECK(83);
+        aug_item83_12 = py::dyn::iadd(aug_item83_12, py::box(Int(1)));  SNK_CHECK(83);
         this->_snk_hits = py::stored<Any>(this, aug_item83_12);  SNK_DROP(aug_item83_12);
         if (!this->_snk_maxsize.is_none()) {
             py::dyn::delitem(results, key);  SNK_CHECK(85);
@@ -301,10 +299,9 @@ Any _lru_cache_wrapper::cache_info()
     //         len(self._snk_results))
     Any hits = this->_snk_hits;
     Any misses = this->_snk_misses;
-    Any maxsize = this->_snk_maxsize;
-            SNK_ROOTS_IN(py::ctx(), this, hits, misses, maxsize, (Any) currsize);
+    Any maxsize = this->_snk_maxsize;  SNK_ROOTS_IN(py::ctx(), this, hits, misses, maxsize);
     Int tmp_1 = py::dyn::len(this->_snk_results);  SNK_CHECK(100);
-    Any currsize = py::box(tmp_1);  SNK_KEEP(currsize);
+    Any currsize = py::box(tmp_1);
     return py::box(py::init(py::make<CacheInfo>(), hits, misses, maxsize, currsize));
 }
 
@@ -345,7 +342,7 @@ SNK_SMALL Any cache(Any user_function)
     // L133: return _lru_cache_wrapper(user_function, None, False)
     _lru_cache_wrapper* _lru_cache_wrapper_1 =
             py::init_rooted(py::make<_lru_cache_wrapper>(), user_function, Any(), py::box(false));
-            SNK_DROP(user_function); SNK_CHECK(133);
+            SNK_CHECK(133);
     return py::box(_lru_cache_wrapper_1);
 }
 
@@ -360,7 +357,7 @@ void _copy_attributes(Any wrapper, Any wrapped)
 
     Any theirs = py::dyn::unbound();
     Any name = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), wrapper, wrapped, theirs, name, (Any) _dyn_name_289_8,
+            SNK_ROOTS_IN(py::ctx(), wrapper, wrapped, (Any) theirs, name, (Any) _dyn_name_289_8,
                     (py::dyn::Loop) loop_1, (Any) tmp_1);
     theirs = py::dyn::function_attributes(wrapped);  SNK_KEEP(theirs);
     if (!theirs.is_none()) {
@@ -375,7 +372,7 @@ void _copy_attributes(Any wrapper, Any wrapped)
             py::dyn::run(py::dyn::Op(49), "setattr", {wrapper, name, tmp_1});
                     SNK_DROP(tmp_1); SNK_CHECK(290);
         }
-                SNK_KEEP(_dyn_name_289_8); SNK_CHECK(289);
+                SNK_CHECK(289);
     }
 }
 
@@ -386,7 +383,7 @@ namespace snk::_dyn_functools {
 // ../../stdlib/_dyn_functools.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), (Any) tmp_1);
 
     ::snk::_dyn_docs::snk_h_init();  SNK_CHECK(16);
     _dyn_functools::_missing = py::stored_global<Any>(py::dyn::unbound());
@@ -407,10 +404,8 @@ void snk_h_top()
             py::stored_global<Any>(_dyn_functools::_missing);
 
     // L42: _kwd_mark = (object(),)
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "object", {});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(42);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_CHECK(42);
     _dyn_functools::_kwd_mark = py::stored_global<Any>(py::box(std::tuple<Any>{tmp_2}));
-            SNK_DROP(tmp_2);
 
     _dyn_functools::ASSIGNED_ = py::stored_global<Any>(
             py::box(std::tuple<Any, Any, Any>{py::box(str("__name__")),

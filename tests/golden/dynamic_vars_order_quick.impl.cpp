@@ -59,15 +59,13 @@ list<str> names(Some* p)
 {
     SNK_DEF("names", 23, list<str>);
 
-    list<str> out_ = list<str>::to_fill();
-            SNK_ROOTS(out_, (dict<str, Any>) tmp_1, (py::shadow::ErasedWide) held,
-                    (py::shadow::ErasedWide) held_2);
+    list<str> out_ = list<str>::to_fill();  SNK_ROOTS(out_, (dict<str, Any>) tmp_1);
     // L25: for k, v in vars(p).items():
     //          out.append(k)
     dict<str, Any> tmp_1 = py::reflect::vars(p);  SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
     {
-        auto&& held = tmp_1.items();  SNK_KEEP(held); SNK_GC();
-        for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
+        auto held = tmp_1.items();  SNK_GC_WITH(held);
+        for (auto held_2 : held) {  SNK_GC_WITH(held, held_2);
             auto& [k, v] = held_2;  SNK_POLL(25);
             out_.append(k);
         }
@@ -85,7 +83,7 @@ void main()
     Some* e = py::init(py::make<Some>(), false, 0);  SNK_CHECK(32);
             SNK_ROOTS(b, e, (list<str>) names_1, (list<str>) names_3, (list<str>) names_4);
     // L33: print(names(b), names(e))
-    list<str> names_1 = dynamic_vars_order_quick::names(b);  SNK_KEEP(names_1); SNK_CHECK_GC(33);
+    list<str> names_1 = dynamic_vars_order_quick::names(b);  SNK_KEEP(names_1); SNK_CHECK(33);
     list<str> names_2 = dynamic_vars_order_quick::names(e);  SNK_CHECK(33);
     py::print(names_1, names_2);  SNK_DROP(names_1); SNK_CHECK_GC(33);
     py::reflect::setattr(e, list<str>{"w"}.unchecked(0), py::box(Int(1)));  SNK_CHECK_GC(34);

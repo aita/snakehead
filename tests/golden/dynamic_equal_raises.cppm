@@ -180,6 +180,7 @@ struct lambda_closure_13 {
 
 // L59: lambda x:
 struct lambda_closure_14 {
+    static constexpr bool made_anew = true;
     Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;
@@ -187,6 +188,7 @@ struct lambda_closure_14 {
 
 // L59: lambda x:
 struct lambda_closure_15 {
+    static constexpr bool made_anew = true;
     Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;
@@ -194,6 +196,7 @@ struct lambda_closure_15 {
 
 // L59: lambda:
 struct lambda_closure_16 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -201,7 +204,7 @@ struct lambda_closure_16 {
 
 // L62: lambda:
 struct lambda_closure_17 {
-    py::Cell<Any>* deep;
+    Any deep;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -209,7 +212,7 @@ struct lambda_closure_17 {
 
 // L62: lambda:
 struct lambda_closure_18 {
-    py::Cell<Any>* deep;
+    Any deep;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;

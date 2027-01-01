@@ -71,12 +71,10 @@ void snk_h_top()
 
     static constinit const py::dyn::Site site_K_1{"K"};
     static constinit const py::dyn::Site site_Z_1{"Z"};
-            SNK_ROOTS((py::stack<E>) e_obj, (py::stack<P>) p_obj, (Int) tmp_1, (Any) tmp_2,
-                    (Int) tmp_3, (Any) tmp_4, (Int) tmp_5, (Int) m_1);
-    py::stack<E> e_obj;  SNK_KEEP(e_obj);
+    py::stack<E> e_obj;
     static constinit const py::dyn::Site site_x_1{"x"};
     static constinit const py::dyn::Site site_y_1{"y"};
-    py::stack<P> p_obj;  SNK_KEEP(p_obj);
+    py::stack<P> p_obj;
     static constinit const py::dyn::Site site_x_2{"x"};
     dynamic_final::snk_u_Zudyncls_CZd_K = py::stored_global<Any>(py::dyn::unbound());
     dynamic_final::snk_u_Zudyncls_CZd_ZZ = py::stored_global<Any>(py::dyn::unbound());
@@ -92,18 +90,19 @@ void snk_h_top()
     dynamic_final::snk_u_Zudyncls_CZd_K = py::stored_global<Any>(py::box(Int(7)));  SNK_GC();
     // L45: print(LIMIT, c.q, C.K, c.K, c.Z, E().m())
     std::int64_t snk_u = dynamic_final::c->q;
+            SNK_ROOTS((py::stack<E>) e_obj, (py::stack<P>) p_obj, (Int) tmp_1, (Int) tmp_3);
     Int tmp_1 = py::unbox_int(dynamic_final::snk_u_Zudyncls_CZd_K, nullptr);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
     Any tmp_2 = py::dyn::getattr(site_K_1, py::box(dynamic_final::c));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(45);
-    Int tmp_3 = py::unbox_int(tmp_2, nullptr);  SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(45);
+            SNK_CHECK(45); SNK_GC_WITH(tmp_2);
+    Int tmp_3 = py::unbox_int(tmp_2, nullptr);  SNK_KEEP(tmp_3); SNK_CHECK_GC(45);
     Any tmp_4 = py::dyn::getattr(site_Z_1, py::box(dynamic_final::c));
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(45);
-    Int tmp_5 = py::unbox_int(tmp_4, nullptr);  SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(45);
-    Int m_1 = e_obj.make()->m();  SNK_KEEP(m_1); SNK_CHECK_GC(45);
+            SNK_CHECK(45); SNK_GC_WITH(tmp_4);
+    Int tmp_5 = py::unbox_int(tmp_4, nullptr);  SNK_CHECK(45); SNK_GC_WITH(tmp_5); SNK_KEEP(e_obj);
+    Int m_1 = e_obj.make()->m();  SNK_CHECK(45); SNK_GC_WITH(tmp_5, m_1);
     py::print(dynamic_final::LIMIT, snk_u, tmp_1, tmp_3, tmp_5, m_1);  SNK_CHECK_GC(45);
     dynamic_final::p = py::stored_global<Any>(
-            py::box(py::init_rooted(py::make<P>(), py::box(Int(2)), py::box(str("a")))));  SNK_GC();
+            py::box(py::init_fresh(py::make<P>(), py::box(Int(2)), py::box(str("a")))));  SNK_GC();
     static_cast<void>(py::dyn::is_exactly<P>(dynamic_final::p)
             ? static_cast<void>(py::dyn::as_a<P>(dynamic_final::p)->x =
             py::stored<Any>(py::dyn::as_a<P>(dynamic_final::p), py::box(str("b"))))
@@ -111,12 +110,13 @@ void snk_h_top()
     static_cast<void>(py::dyn::is_exactly<P>(dynamic_final::p)
             ? static_cast<void>(py::dyn::as_a<P>(dynamic_final::p)->y =
             py::stored<Any>(py::dyn::as_a<P>(dynamic_final::p), py::box(Int(4))))
-            : py::dyn::setattr(site_y_1, dynamic_final::p, py::box(Int(4))));  SNK_CHECK_GC(48);
+            : py::dyn::setattr(site_y_1, dynamic_final::p, py::box(Int(4))));
+            SNK_CHECK_GC(48); SNK_KEEP(p_obj);
     py::print(dynamic_final::p,
-            py::box(py::init_rooted(p_obj.make(), py::box(Int(1)), py::box(str("a")))));
+            py::box(py::init_fresh(p_obj.make(), py::box(Int(1)), py::box(str("a")))));
             SNK_CHECK_GC(49);
     SNK_TRY {
-        py::dyn::setattr(site_x_2, py::box(py::init_rooted(py::make<F>(), py::box(Int(1)))),
+        py::dyn::setattr(site_x_2, py::box(py::init_fresh(py::make<F>(), py::box(Int(1)))),
                 py::box(Int(2)));  SNK_CHECK_GC(51);
     } SNK_EXCEPT(py::FrozenInstanceError, e) {
         py::print("frozen", py::text_of_exception(e));  SNK_CHECK_GC(53);

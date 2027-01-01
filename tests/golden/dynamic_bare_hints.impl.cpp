@@ -30,18 +30,18 @@ constexpr const char* snk_file_ = "dynamic_bare_hints.py";
 // L15: def __init__(self, items: list) -> None:
 SNK_SMALL void Bag::init_(list<std::variant<double, Int, str>> items)
 {
-    SNK_DEF("__init__", 15, void);  SNK_ROOTS(this, items, (Any) tmp_1, (Any) tmp_3);
+    SNK_DEF("__init__", 15, void);  SNK_ROOTS(this, items);
 
     // L16: self.items = items
     Any tmp_1 = py::dyn::box_list(items, "list[float | int | str]");
-            SNK_KEEP(tmp_1); SNK_DROP(items); SNK_CHECK_GC(16);
-    this->items = py::stored<Any>(this, tmp_1);  SNK_DROP(tmp_1);
+            SNK_DROP(items); SNK_CHECK(16); SNK_GC_WITH(tmp_1);
+    this->items = py::stored<Any>(this, tmp_1);
     // L17: self.seen = {}
     Any tmp_2 = py::dyn::empty_dict();  SNK_CHECK(17);
     this->seen = py::stored<Any>(this, tmp_2);
     // L18: self.names: set = set()
-    Any tmp_3 = py::dyn::empty_set();  SNK_KEEP(tmp_3); SNK_CHECK_GC(18);
-    this->names = py::stored<Any>(this, tmp_3);  SNK_DROP(tmp_3);
+    Any tmp_3 = py::dyn::empty_set();  SNK_CHECK(18); SNK_GC_WITH(tmp_3);
+    this->names = py::stored<Any>(this, tmp_3);
     this->one = py::stored<Any>(this,
             py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(str("a"))}));  SNK_GC();
 }
@@ -135,8 +135,8 @@ SNK_SMALL Any pick(dict<str, Int> d, str k, Any q, Any f, Optional<std::tuple<In
     // L52: return [d[k], q.popleft(), len(f), t]
     Int item_1{};
     SNK_REQUIRE(d.item(k, item_1), 52);
-            SNK_ROOTS(d, k, q, f, t, item_1, (Any) tmp_1, (Any) tmp_2, (Int) tmp_3, (Any) tmp_4);
-    Any tmp_1 = py::box(item_1);  SNK_KEEP(tmp_1); SNK_GC();
+    Any tmp_1 = py::box(item_1);  SNK_GC_WITH(d, k, q, f, t, item_1, tmp_1);
+            SNK_ROOTS(d, k, q, f, t, item_1, tmp_1, (Any) tmp_2, (Int) tmp_3, (Any) tmp_4);
     Any tmp_2 = py::dyn::is_exactly_plainly<::snk::_dyn_collections::deque>(q)
             ? py::dyn::as_a<::snk::_dyn_collections::deque>(q)->popleft()
             : py::dyn::callmethod(site_popleft_1, q, {});  SNK_KEEP(tmp_2); SNK_CHECK(52);
@@ -183,13 +183,12 @@ Any numbered(set<Int> s, std::tuple<Int> t)
     Any out_ = py::dyn::unbound();
     out_ = py::dyn::empty_dict();  SNK_CHECK(66);
     std::int64_t count67_16 = 0;
-            SNK_ROOTS(s, t, out_, (py::shadow::ErasedWide) held, (Int) counted67_16,
-                    (py::shadow::ErasedWide) held_2);
+            SNK_ROOTS(s, t, out_, (py::shadow::ErasedWide) held, (Int) i, (Int) x);
     {
         auto&& held = s.sorted();  SNK_KEEP(held); SNK_GC();
-        for (Int counted67_16 : held) {  SNK_KEEP(counted67_16); SNK_GC_POLL(67);
-            auto held_2 = std::pair<Int, Int>{count67_16, counted67_16};  SNK_KEEP(held_2);
-            auto& [i, x] = held_2;
+        for (Int counted67_16 : held) {  SNK_GC_WITH(counted67_16); SNK_POLL(67);
+            Int i = py::small(count67_16);  SNK_KEEP(i);
+            Int x = counted67_16;  SNK_KEEP(x);
             count67_16 += 1;
             py::dyn::setitem(out_, py::box(i), py::box(x));  SNK_CHECK(68);
         }
@@ -201,7 +200,7 @@ Any numbered(set<Int> s, std::tuple<Int> t)
 // L98: def shown(x: dict | int | None, y: list | str = "") -> str:
 str shown(Any x, Any y)
 {
-    SNK_DEF("shown", 98, str);  SNK_ROOTS(x, y, (Any) tmp_2, (str) tmp_3, (str) tmp_5, (str) tmp_6);
+    SNK_DEF("shown", 98, str);  SNK_ROOTS(x, y, (Any) tmp_2, (str) tmp_3, (str) tmp_5);
 
     // L99: if isinstance(x, dict):
     //          return "dict " + str(sorted(x)) + str(y)
@@ -224,8 +223,7 @@ str shown(Any x, Any y)
     // L101: return repr(x) + repr(y)
     str tmp_5 = py::dyn::as_str(py::dyn::repr_text(x));
             SNK_KEEP(tmp_5); SNK_DROP(x); SNK_CHECK(101);
-    str tmp_6 = py::dyn::as_str(py::dyn::repr_text(y));
-            SNK_KEEP(tmp_6); SNK_DROP(y); SNK_CHECK(101);
+    str tmp_6 = py::dyn::as_str(py::dyn::repr_text(y));  SNK_CHECK(101);
     return tmp_5 + tmp_6;
 }
 
@@ -248,7 +246,11 @@ void snk_h_top()
     static constinit const py::dyn::Site site_items_3{"items"};
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_items_4{"items"};
-            SNK_ROOTS_GROUPS(((py::stack<Point>) point_obj, (Any) tmp_1, (Any) tmp_2, (Bag*) bag_1,
+    py::stack<Point> point_obj;
+    static constinit const py::dyn::Site site_order_1{"order"};
+    static constinit const py::dyn::Site site_append_2{"append"};
+    static constinit const py::dyn::Site site_order_2{"order"};
+            SNK_ROOTS((py::stack<Point>) point_obj, (Any) tmp_1, (Any) tmp_2, (Bag*) bag_1,
                     (Any) tmp_3, (Any) tmp_4, (Any) snk_u, (Any) tmp_5, (Any) snk_u_1, (Any) tmp_6,
                     (Any) held82, (Any) tmp_7, (Any) tmp_8, (Any) held82_2, (Any) held82_3,
                     (Any) held82_4, (Any) tmp_9, (Any) tmp_10, (Int) total_1, (dict<str, Int>) d,
@@ -265,13 +267,9 @@ void snk_h_top()
                     (str) shown_1, (str) shown_2, (str) shown_3, (Any) tmp_18, (str) shown_4,
                     (Any) tmp_19, (Any) held107, (Any) held107_2, (Any) held107_3,
                     (tuple_of<Int>) held107_4, (Any) snk_u_2, (list<Any>) cells_1, (Any) tmp_20,
-                    (Any) snk_u_3, (Any) snk_u_4, (list<Any>) cells_2, (Any) tmp_22, (Any) snk_u_5,
-                    (Any) snk_u_6, (list<Any>) cells_3, (Any) tmp_24), ((Any) tmp_25));
-    py::stack<Point> point_obj;  SNK_KEEP(point_obj);
-    static constinit const py::dyn::Site site_order_1{"order"};
-    static constinit const py::dyn::Site site_append_2{"append"};
-    static constinit const py::dyn::Site site_order_2{"order"};
-    ::snk::_dyn_collections::snk_h_init();  SNK_GC();
+                    (Any) snk_u_3, (Any) snk_u_4, (list<Any>) cells_2, (Any) snk_u_6,
+                    (list<Any>) cells_3, (Any) tmp_24);
+    ::snk::_dyn_collections::snk_h_init();
     dynamic_bare_hints::snk_u_Zudyncls_PointZd_Zufields =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_bare_hints::snk_u_Zudyncls_ShapeZd_known = py::stored_global<Any>(py::dyn::unbound());
@@ -307,7 +305,7 @@ void snk_h_top()
             std::variant<double, Int, str>{std::in_place_index<1>, 1},
             std::variant<double, Int, str>{std::in_place_index<2>, "x"},
             std::variant<double, Int, str>{std::in_place_index<0>, 2.5}});
-            SNK_KEEP(bag_1); SNK_CHECK_GC(77);
+            SNK_KEEP(bag_1); SNK_CHECK(77);
     dynamic_bare_hints::b = py::stored_global<Any>(py::box(bag_1));  SNK_GC();
     // L78: b.names.add("n")
     Any tmp_3 = py::dyn::is_exactly<Bag>(dynamic_bare_hints::b)
@@ -425,12 +423,12 @@ void snk_h_top()
             {py::box(Int(1)), py::box(str("one")), py::box(str("k")), py::box(Int(2))});
             SNK_KEEP(tmp_16); SNK_CHECK_GC(92);
     dynamic_bare_hints::r = py::stored_global<Row*>(
-            py::init_rooted(py::make<Row>(), cells, tmp_16,
-            dynamic_bare_hints::snk_u_Zudyndef_RowZd_where));  SNK_GC();
+            py::init(py::make<Row>(), cells, tmp_16,
+            dynamic_bare_hints::snk_u_Zudyndef_RowZd_where));
     dynamic_bare_hints::r->cells.append(Any());  SNK_CHECK_GC(93);
     // L94: print(r, Point((1, "p"), ["t", 5]))
-    Any held94 = py::box(dynamic_bare_hints::r);  SNK_KEEP(held94); SNK_GC();
-    Point* held94_2 = py::init_rooted(point_obj.make(),
+    Any held94 = py::box(dynamic_bare_hints::r);  SNK_KEEP(held94); SNK_GC(); SNK_KEEP(point_obj);
+    Point* held94_2 = py::init_fresh(point_obj.make(),
             tuple_of<Any>{py::box(Int(1)), py::box(str("p"))},
             list<Any>{py::box(str("t")), py::box(Int(5))});  SNK_KEEP(held94_2); SNK_GC();
     py::print_in_turn(held94, held94_2);  SNK_CHECK_GC(94);
@@ -489,7 +487,7 @@ void snk_h_top()
             {py::box(Int(1)), py::box(str("one")), py::box(str("k")), py::box(Int(2))});
             SNK_KEEP(tmp_20); SNK_CHECK_GC(108);
     Any snk_u_3 =
-            py::box(py::init_rooted(py::make<Row>(), cells_1, tmp_20,
+            py::box(py::init(py::make<Row>(), cells_1, tmp_20,
             dynamic_bare_hints::snk_u_Zudyndef_RowZd_where));  SNK_KEEP(snk_u_3); SNK_GC();
     bool tmp_21 = py::dyn::eq(snk_u_2, snk_u_3);  SNK_CHECK(108);
     Any snk_u_4 = py::box(dynamic_bare_hints::r);  SNK_KEEP(snk_u_4); SNK_GC();
@@ -497,27 +495,28 @@ void snk_h_top()
             SNK_KEEP(cells_2); SNK_GC();
     Any tmp_22 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(true), py::box(str("one")), py::box(str("k")), py::box(Int(2))});
-            SNK_KEEP(tmp_22); SNK_DROP(bag_1, cells, cells_1, d, d_1, deque_1, deque_2, pick_1);
+            SNK_DROP(bag_1, cells, cells_1, d, d_1, deque_1, deque_2, pick_1);
             SNK_DROP(pick_2, shown_1, shown_2, shown_3, shown_4, held107_2, held107_3, held107_4);
             SNK_DROP(held107, held82_2, held82_3, held82_4, held82, held91_2, held91_3, held91);
             SNK_DROP(held94, held94_2, held95_2, held95, snk_u, snk_u_1, snk_u_2, snk_u_3);
             SNK_DROP(tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16);
             SNK_DROP(tmp_17, tmp_18, tmp_19, tmp_2, tmp_20, tmp_3, tmp_4, tmp_5);
-            SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9, xs_1, xs_2, xs_3); SNK_CHECK_GC(108);
+            SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9, xs_1, xs_2, xs_3); SNK_CHECK(108);
+            SNK_GC_WITH(tmp_22);
     Any snk_u_5 =
-            py::box(py::init_rooted(py::make<Row>(), cells_2, tmp_22,
+            py::box(py::init(py::make<Row>(), cells_2, tmp_22,
             dynamic_bare_hints::snk_u_Zudyndef_RowZd_where));
-            SNK_KEEP(snk_u_5); SNK_DROP(cells_2, tmp_22); SNK_GC();
-    bool tmp_23 = py::dyn::ne(snk_u_4, snk_u_5);  SNK_DROP(snk_u_4, snk_u_5); SNK_CHECK(108);
+            SNK_DROP(cells_2); SNK_GC_WITH(snk_u_5);
+    bool tmp_23 = py::dyn::ne(snk_u_4, snk_u_5);  SNK_DROP(snk_u_4); SNK_CHECK(108);
     Any snk_u_6 = py::box(dynamic_bare_hints::r);  SNK_KEEP(snk_u_6); SNK_GC();
     list<Any> cells_3 = list<Any>::to_fill();  SNK_KEEP(cells_3);
     Any tmp_24 = py::dyn::empty_dict();  SNK_KEEP(tmp_24); SNK_CHECK(108);
     Any tmp_25 =
             py::dyn::box_copy(
-            list<Row*>{py::init_rooted(py::make<Row>(), cells_3, tmp_24,
+            list<Row*>{py::init(py::make<Row>(), cells_3, tmp_24,
             dynamic_bare_hints::snk_u_Zudyndef_RowZd_where), dynamic_bare_hints::r});
-            SNK_KEEP(tmp_25); SNK_DROP(cells_3, tmp_24); SNK_CHECK_GC(108);
-    bool tmp_26 = py::dyn::is_in(snk_u_6, tmp_25);  SNK_DROP(snk_u_6, tmp_25); SNK_CHECK(108);
+            SNK_DROP(cells_3, tmp_24); SNK_CHECK(108); SNK_GC_WITH(tmp_25);
+    bool tmp_26 = py::dyn::is_in(snk_u_6, tmp_25);  SNK_DROP(snk_u_6); SNK_CHECK(108);
     py::print(tmp_21, tmp_23, tmp_26);  SNK_GC();
 }
 

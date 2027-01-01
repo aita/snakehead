@@ -9,7 +9,7 @@ c 28 62 8 numbers
 88 14 ys = sorted(xs, key=lambda q: -q)
 94 13 def f(xs: list[Any], it: Iterator[Any]) -> Any:
 99 14 ys = sorted(xs, key=lambda q: -q)
-101 15 return ys, next(it), xs
-f 95 106 13 f
-109 18 print(f([1, 2], numbers()))
-f 110 120 1 <module>
+102 15 return ys, next(it), xs
+f 95 107 13 f
+110 18 print(f([1, 2], numbers()))
+f 111 121 1 <module>

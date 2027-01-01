@@ -191,7 +191,7 @@ Any update_wrapper(Any wrapper, Any wrapped, Any assigned, Any updated)
             py::dyn::callmethod(site_update_2, tmp_13, {tmp_15});  SNK_DROP(tmp_13); SNK_CHECK(281);
         }
     }
-            SNK_KEEP(_dyn_attr_277_4); SNK_CHECK(277);
+            SNK_CHECK(277);
     return wrapper;
 }
 
@@ -206,7 +206,7 @@ void _copy_attributes(Any wrapper, Any wrapped)
 
     Any theirs = py::dyn::unbound();
     Any name = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), wrapper, wrapped, theirs, name, (Any) _dyn_name_289_8,
+            SNK_ROOTS_IN(py::ctx(), wrapper, wrapped, (Any) theirs, name, (Any) _dyn_name_289_8,
                     (py::dyn::Loop) loop_1, (Any) tmp_1);
     theirs = py::dyn::function_attributes(wrapped);  SNK_KEEP(theirs);
     if (!theirs.is_none()) {
@@ -221,7 +221,7 @@ void _copy_attributes(Any wrapper, Any wrapped)
             py::dyn::run(py::dyn::Op(49), "setattr", {wrapper, name, tmp_1});
                     SNK_DROP(tmp_1); SNK_CHECK(290);
         }
-                SNK_KEEP(_dyn_name_289_8); SNK_CHECK(289);
+                SNK_CHECK(289);
     }
 }
 
@@ -232,7 +232,7 @@ namespace snk::_dyn_functools {
 // ../../stdlib/_dyn_functools.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), (Any) tmp_1);
 
     ::snk::_dyn_docs::snk_h_init();  SNK_CHECK(16);
     _dyn_functools::_missing = py::stored_global<Any>(py::dyn::unbound());
@@ -253,10 +253,8 @@ void snk_h_top()
             py::stored_global<Any>(_dyn_functools::_missing);
 
     // L42: _kwd_mark = (object(),)
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "object", {});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(42);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_CHECK(42);
     _dyn_functools::_kwd_mark = py::stored_global<Any>(py::box(std::tuple<Any>{tmp_2}));
-            SNK_DROP(tmp_2);
 
     _dyn_functools::ASSIGNED_ = py::stored_global<Any>(
             py::box(std::tuple<Any, Any, Any>{py::box(str("__name__")),

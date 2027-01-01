@@ -63,6 +63,11 @@ struct Vec : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any x, Any y);
+    inline void init_fresh_(Any x, Any y)
+    {
+        this->x = py::stored_fresh<Any>(this, x);
+        this->y = py::stored_fresh<Any>(this, y);
+    }
 
     // L9: NamedTuple
     SNK_SMALL Any _make(Any iterable);
@@ -84,6 +89,10 @@ struct Box : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any w);
+    inline void init_fresh_(Any w)
+    {
+        this->w = py::stored_fresh<Any>(this, w);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

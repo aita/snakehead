@@ -116,6 +116,10 @@ struct V : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int n);
+    inline void init_fresh_(Int n)
+    {
+        this->n = py::stored_fresh<Int>(this, n);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -228,15 +232,16 @@ template <> inline Any of_values<V*>(V* x)
 {
     SNK_DEF("of_values", 112, Any);
 
-    static constinit const py::dyn::Site site_s_1{"s"};  SNK_ROOTS(x, (str) tmp_1, (Any) tmp_2);
-    if (type_is_dynamic::is_v(std::variant<V*, W*>{std::in_place_index<0>, x})) {
+    static constinit const py::dyn::Site site_s_1{"s"};
+    if (type_is_dynamic::is_v(std::variant<V*, W*>{std::in_place_index<0>, x})) {  SNK_ROOTS(x);
         // L114: return str(x.n)
-        str tmp_1 = py::to_str(x->n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(114);
+        str tmp_1 = py::to_str(x->n);  SNK_CHECK(114); SNK_GC_WITH(tmp_1);
         return py::box(tmp_1);
     }
+            SNK_ROOTS(x);
     // L115: return x.s
     Any tmp_2 = py::dyn::getattr(site_s_1, py::box(x));
-            SNK_KEEP(tmp_2); SNK_DROP(x); SNK_CHECK_GC(115);
+            SNK_DROP(x); SNK_CHECK(115); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -244,11 +249,12 @@ template <> inline Any of_values<W*>(W* x)
 {
     SNK_DEF("of_values", 112, Any);
 
-    static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS(x, (Any) tmp_1);
+    static constinit const py::dyn::Site site_n_1{"n"};
     if (type_is_dynamic::is_v(std::variant<V*, W*>{std::in_place_index<1>, x})) {
+                SNK_ROOTS(x, (Any) tmp_1);
         // L114: return str(x.n)
         Any tmp_1 = py::dyn::getattr(site_n_1, py::box(x));  SNK_KEEP(tmp_1); SNK_CHECK_GC(114);
-        str tmp_2 = py::dyn::as_str(py::dyn::str_text(tmp_1));  SNK_DROP(tmp_1); SNK_CHECK(114);
+        str tmp_2 = py::dyn::as_str(py::dyn::str_text(tmp_1));  SNK_CHECK(114);
         return py::box(tmp_2);
     }
     return py::box(x->s);

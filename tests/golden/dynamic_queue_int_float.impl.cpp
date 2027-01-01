@@ -28,21 +28,18 @@ constexpr const char* snk_file_ = "dynamic_queue_int_float.py";
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((::snk::_dyn_queue::Queue*) queue_1, (Any) held9, (Any) held9_2, (Any) held9_3,
-            (::snk::_dyn_queue::Queue*) queue_2, (Any) held13, (Any) held13_2,
-            (::snk::_dyn_queue::LifoQueue*) lifoqueue_1, (Any) held17, (Any) held17_2,
-            (::snk::_dyn_queue::SimpleQueue*) simplequeue_1, (Any) held21, (Any) held21_2);
+    SNK_ROOTS((Any) held9, (Any) held9_2, (Any) held9_3, (Any) held13, (Any) held13_2, (Any) held17,
+            (Any) held17_2, (Any) held21, (Any) held21_2);
 
-    ::snk::queue::snk_h_init();  SNK_GC();
+    ::snk::queue::snk_h_init();
     ::snk::_dyn_queue::snk_h_init();
 
     // L5: q = queue.Queue()
     ::snk::_dyn_queue::Queue* queue_1 =
             py::init_rooted(py::make<::snk::_dyn_queue::Queue>(), py::box(Int(0)));
-            SNK_KEEP(queue_1); SNK_CHECK_GC(5);
+            SNK_CHECK(5); SNK_GC_WITH(queue_1);
     py::store_global(dynamic_queue_int_float::q,
-            py::stored_own_global<::snk::_dyn_queue::Queue*>(queue_1));
-            SNK_DROP(queue_1); SNK_CHECK(5);
+            py::stored_own_global<::snk::_dyn_queue::Queue*>(queue_1));  SNK_CHECK(5);
     py::load_own_global(dynamic_queue_int_float::q)->put(py::box(0.5), py::box(true), Any());
             SNK_CHECK_GC(6);
     py::load_own_global(dynamic_queue_int_float::q)->put(
@@ -61,10 +58,9 @@ void snk_h_top()
     // L10: n = queue.Queue()
     ::snk::_dyn_queue::Queue* queue_2 =
             py::init_rooted(py::make<::snk::_dyn_queue::Queue>(), py::box(Int(0)));
-            SNK_KEEP(queue_2); SNK_CHECK_GC(10);
+            SNK_CHECK(10); SNK_GC_WITH(queue_2);
     py::store_global(dynamic_queue_int_float::n,
-            py::stored_own_global<::snk::_dyn_queue::Queue*>(queue_2));
-            SNK_DROP(queue_2); SNK_CHECK(10);
+            py::stored_own_global<::snk::_dyn_queue::Queue*>(queue_2));  SNK_CHECK(10);
     py::load_own_global(dynamic_queue_int_float::n)->put(py::box(Int(1)), py::box(true), Any());
             SNK_CHECK_GC(11);
     py::load_own_global(dynamic_queue_int_float::n)->put(py::box(true), py::box(true), Any());
@@ -78,10 +74,9 @@ void snk_h_top()
     // L14: s = queue.LifoQueue()
     ::snk::_dyn_queue::LifoQueue* lifoqueue_1 =
             py::init_rooted(py::make<::snk::_dyn_queue::LifoQueue>(), py::box(Int(0)));
-            SNK_KEEP(lifoqueue_1); SNK_CHECK_GC(14);
+            SNK_CHECK(14); SNK_GC_WITH(lifoqueue_1);
     py::store_global(dynamic_queue_int_float::s,
-            py::stored_own_global<::snk::_dyn_queue::LifoQueue*>(lifoqueue_1));
-            SNK_DROP(lifoqueue_1); SNK_CHECK(14);
+            py::stored_own_global<::snk::_dyn_queue::LifoQueue*>(lifoqueue_1));  SNK_CHECK(14);
     py::load_own_global(dynamic_queue_int_float::s)->put(py::box(0.5), py::box(true), Any());
             SNK_CHECK_GC(15);
     py::load_own_global(dynamic_queue_int_float::s)->put_nowait(py::box(Int(2)));  SNK_CHECK_GC(16);
@@ -93,11 +88,9 @@ void snk_h_top()
     py::print_in_turn(held17, held17_2);  SNK_DROP(held17_2, held17); SNK_CHECK_GC(17);
     // L18: t = queue.SimpleQueue()
     ::snk::_dyn_queue::SimpleQueue* simplequeue_1 =
-            py::init_rooted(py::make<::snk::_dyn_queue::SimpleQueue>());
-            SNK_KEEP(simplequeue_1); SNK_CHECK_GC(18);
+            py::init_rooted(py::make<::snk::_dyn_queue::SimpleQueue>());  SNK_CHECK(18);
     py::store_global(dynamic_queue_int_float::t,
-            py::stored_own_global<::snk::_dyn_queue::SimpleQueue*>(simplequeue_1));
-            SNK_DROP(simplequeue_1); SNK_CHECK(18);
+            py::stored_own_global<::snk::_dyn_queue::SimpleQueue*>(simplequeue_1));  SNK_CHECK(18);
     py::load_own_global(dynamic_queue_int_float::t)->put(py::box(0.5), py::box(true), Any());
             SNK_CHECK_GC(19);
     py::load_own_global(dynamic_queue_int_float::t)->put(py::box(Int(3)), py::box(true), Any());

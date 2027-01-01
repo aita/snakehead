@@ -66,8 +66,8 @@ export namespace snk::_dyn_functools {
 // L301: lambda wrapper:
 struct lambda_closure_0 {
     Any wrapped;
-    py::Cell<Any>* assigned;
-    py::Cell<Any>* updated;
+    Any assigned;
+    Any updated;
     Any operator()(Any wrapper);
 
     void trace_fields(py::Tracer& t) const;
@@ -75,8 +75,8 @@ struct lambda_closure_0 {
 
 // L299: def wraps(wrapped, assigned=WRAPPER_ASSIGNMENTS, updated=WRAPPER_UPDATES):
 // Decorator factory to apply update_wrapper() to a wrapper function
-Any wraps(Any wrapped, Any assigned_arg = Any::of_type(&py::dyn::omitted),
-        Any updated_arg = Any::of_type(&py::dyn::omitted));
+Any wraps(Any wrapped, Any assigned = Any::of_type(&py::dyn::omitted),
+        Any updated = Any::of_type(&py::dyn::omitted));
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

@@ -4,16 +4,16 @@ file dyn_typed_none_sets.cppm dyn_typed_none_sets.py
 29 7 class Animal:
 42 12 class Zoo:
 63 22 "add": lambda z: z.some.add(None),
-70 23 "update": lambda z: z.some.update([None]),
-77 24 "ior": lambda z: ior(z.some, {None}),
-84 25 "field": lambda z: setattr(z, "some", {None}),
-91 23 "update": lambda z: z.some.update([None]),
-98 24 "ior": lambda z: ior(z.some, {None}),
-105 25 "field": lambda z: setattr(z, "some", {None}),
-112 22 "add": lambda z: z.some.add(None),
-119 23 "update": lambda z: z.some.update([None]),
-126 24 "ior": lambda z: ior(z.some, {None}),
-133 25 "field": lambda z: setattr(z, "some", {None}),
+71 23 "update": lambda z: z.some.update([None]),
+79 24 "ior": lambda z: ior(z.some, {None}),
+87 25 "field": lambda z: setattr(z, "some", {None}),
+95 23 "update": lambda z: z.some.update([None]),
+103 24 "ior": lambda z: ior(z.some, {None}),
+111 25 "field": lambda z: setattr(z, "some", {None}),
+119 22 "add": lambda z: z.some.add(None),
+127 23 "update": lambda z: z.some.update([None]),
+135 24 "ior": lambda z: ior(z.some, {None}),
+143 25 "field": lambda z: setattr(z, "some", {None}),
 file dyn_typed_none_sets.impl.cpp dyn_typed_none_sets.py
 0 40 main()
 28 8 def __init__(self, n: str) -> None:
@@ -25,50 +25,50 @@ f 35 42 13 __init__
 63 18 s |= x
 f 46 64 17 ior
 67 29 def main() -> None:
-82 30 for name, f in CASES.items():
-89 31 z = Zoo()
-90 32 try:
-91 33 f(z)
-93 34 print(name, len(z.some))
-l 91 95
-96 36 print(name, "refused")
-l 96 97
-f 68 100 29 main
-102 22 "add": lambda z: z.some.add(None),
-f 103 114 22 <lambda>
-116 23 "update": lambda z: z.some.update([None]),
-f 117 129 23 <lambda>
-131 24 "ior": lambda z: ior(z.some, {None}),
-f 132 146 24 <lambda>
-148 25 "field": lambda z: setattr(z, "some", {None}),
-f 149 159 25 <lambda>
-161 23 "update": lambda z: z.some.update([None]),
-f 162 174 23 <lambda>
-176 24 "ior": lambda z: ior(z.some, {None}),
-f 177 191 24 <lambda>
-193 25 "field": lambda z: setattr(z, "some", {None}),
-f 194 204 25 <lambda>
-206 22 "add": lambda z: z.some.add(None),
-f 207 218 22 <lambda>
-220 23 "update": lambda z: z.some.update([None]),
-f 221 233 23 <lambda>
-235 24 "ior": lambda z: ior(z.some, {None}),
-f 236 250 24 <lambda>
-252 25 "field": lambda z: setattr(z, "some", {None}),
-f 253 263 25 <lambda>
-266 21 CASES = {
-g 284
-285 21 CASES = {
-g 291
-292 21 CASES = {
-g 298
-299 21 CASES = {
-g 305
-306 21 CASES = {
-f 267 312 1 <module>
-335 29 def main() -> None:
-340 40 main()
-g 392
-393 40 main()
-g 412
-413 40 main()
+81 30 for name, f in CASES.items():
+86 31 z = Zoo()
+87 32 try:
+88 33 f(z)
+90 34 print(name, len(z.some))
+l 88 92
+93 36 print(name, "refused")
+l 93 94
+f 68 97 29 main
+99 22 "add": lambda z: z.some.add(None),
+f 100 111 22 <lambda>
+113 23 "update": lambda z: z.some.update([None]),
+f 114 125 23 <lambda>
+127 24 "ior": lambda z: ior(z.some, {None}),
+f 128 141 24 <lambda>
+143 25 "field": lambda z: setattr(z, "some", {None}),
+f 144 154 25 <lambda>
+156 23 "update": lambda z: z.some.update([None]),
+f 157 168 23 <lambda>
+170 24 "ior": lambda z: ior(z.some, {None}),
+f 171 184 24 <lambda>
+186 25 "field": lambda z: setattr(z, "some", {None}),
+f 187 197 25 <lambda>
+199 22 "add": lambda z: z.some.add(None),
+f 200 211 22 <lambda>
+213 23 "update": lambda z: z.some.update([None]),
+f 214 225 23 <lambda>
+227 24 "ior": lambda z: ior(z.some, {None}),
+f 228 241 24 <lambda>
+243 25 "field": lambda z: setattr(z, "some", {None}),
+f 244 254 25 <lambda>
+257 21 CASES = {
+g 274
+275 21 CASES = {
+g 281
+282 21 CASES = {
+g 288
+289 21 CASES = {
+g 295
+296 21 CASES = {
+f 258 302 1 <module>
+325 29 def main() -> None:
+330 40 main()
+g 382
+383 40 main()
+g 402
+403 40 main()

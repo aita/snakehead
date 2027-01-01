@@ -33,15 +33,15 @@ Any prod(Any iterable, Any start)
     SNK_LIB_FRAME(Any);
 
     Any x = py::dyn::unbound();
-    Any _dyn_x_21_4;  SNK_ROOTS_IN(py::ctx(), start, x, _dyn_x_21_4, (py::dyn::Loop) loop_1);
+    Any _dyn_x_21_4;  SNK_ROOTS_IN(py::ctx(), start, _dyn_x_21_4, (py::dyn::Loop) loop_1);
     // L21: for x in iterable:
     //          start = start * x
     py::dyn::Loop loop_1 = py::dyn::loop(iterable);  SNK_KEEP(loop_1); SNK_CHECK(21);
     while (loop_1.next(_dyn_x_21_4)) {  SNK_KEEP(_dyn_x_21_4);
-        x = _dyn_x_21_4;  SNK_KEEP(x);
+        x = _dyn_x_21_4;
         start = py::dyn::mul(start, x);  SNK_KEEP(start); SNK_CHECK(22);
     }
-            SNK_KEEP(_dyn_x_21_4); SNK_CHECK(21);
+            SNK_CHECK(21);
     return start;
 }
 
@@ -53,7 +53,7 @@ void snk_h_top()
     ::snk::math::snk_h_init();  SNK_CHECK(9);
     _dyn_math::_end = py::stored_global<Any>(py::dyn::unbound());
     _dyn_math::_numbers = py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS_IN(py::ctx(), (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
+            SNK_ROOTS_IN(py::ctx(), (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L32: _end = object()
 
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_KEEP(tmp_1); SNK_CHECK(32);
@@ -64,8 +64,7 @@ void snk_h_top()
             SNK_KEEP(tmp_2); SNK_CHECK(94);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
             SNK_KEEP(tmp_3); SNK_CHECK(94);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("bool"))});
-            SNK_KEEP(tmp_4); SNK_DROP(tmp_1); SNK_CHECK(94);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("bool"))});  SNK_CHECK(94);
     _dyn_math::_numbers = py::stored_global<Any>(
             py::box(std::tuple<Any, Any, Any>{tmp_2, tmp_3, tmp_4}));
 }

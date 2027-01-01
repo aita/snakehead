@@ -34,12 +34,12 @@ SNK_SMALL void Reader::init_(Iterator<Int>* lines)
 // L44: def line(self) -> Any:
 SNK_SMALL std::variant<Int, str> Reader::line()
 {
-    SNK_DEF("line", 44, std::variant<Int, str>);  SNK_ROOTS(this, (std::variant<Int, str>) tmp_1);
+    SNK_DEF("line", 44, std::variant<Int, str>);  SNK_ROOTS(this);
 
     // L45: return next(self.lines, "end")
     std::variant<Int, str> tmp_1 = py::next_or(this->lines,
             std::variant<Int, str>{std::in_place_index<1>, "end"});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
+            SNK_CHECK(45); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -336,18 +336,18 @@ Int total(Iterator<Int>* it)
     while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(9);
         n = py::own::add<1>(n, x);  SNK_KEEP(n);
     }
-            SNK_KEEP(x); SNK_DROP(generator_1); SNK_CHECK_GC(9);
+            SNK_CHECK(9);
     return n;
 }
 
 // L14: def first(it: Iterator[Any]) -> Any:
 SNK_SMALL Any first(Any it)
 {
-    SNK_DEF("first", 14, Any);  SNK_ROOTS(it, (Any) tmp_1);
+    SNK_DEF("first", 14, Any);  SNK_ROOTS(it);
 
     // L15: return next(it)
     Any tmp_1 = py::dyn::run(py::dyn::Op(42), "", {it});
-            SNK_KEEP(tmp_1); SNK_DROP(it); SNK_CHECK_GC(15);
+            SNK_DROP(it); SNK_CHECK(15); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -357,17 +357,17 @@ Int some(Iterator<Int>* it)
     SNK_DEF("some", 36, Int);
 
     // L37: return 0 if it is None else len(list(it))
-    Int value_1;  SNK_ROOTS((Int) len_of_comp, (Int) elt, (Iterator<Int>*) generator_1);
+    Int value_1;
     if (it == none) {
         value_1 = Int(0);
     } else {
-        Int len_of_comp = 0;  SNK_KEEP(len_of_comp);
-        Int elt;  SNK_KEEP(elt);
-        Iterator<Int>* generator_1 = it;  SNK_KEEP(generator_1);
+        Int len_of_comp = 0;
+        Int elt;
+        Iterator<Int>* generator_1 = it;  SNK_ROOTS(len_of_comp, elt, generator_1);
         while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(37);
             len_of_comp += 1;  SNK_KEEP(len_of_comp);
         }
-                SNK_KEEP(elt); SNK_DROP(generator_1); SNK_CHECK_GC(37);
+                SNK_CHECK(37);
         value_1 = len_of_comp;
     }
     return value_1;
@@ -385,11 +385,11 @@ Any first_or(Any it)
     SNK_DEF("first_or", 76, Any);
 
     Any result = {};
-    bool returning = false;  SNK_ROOTS(it, result, (Any) tmp_1);
+    bool returning = false;  SNK_ROOTS(it, result);
     SNK_TRY {
         // L78: return next(it)
-        Any tmp_1 = py::dyn::run(py::dyn::Op(42), "", {it});  SNK_KEEP(tmp_1); SNK_CHECK_GC(78);
-        result = tmp_1;  SNK_KEEP(result); SNK_DROP(tmp_1);
+        Any tmp_1 = py::dyn::run(py::dyn::Op(42), "", {it});  SNK_CHECK(78); SNK_GC_WITH(tmp_1);
+        result = tmp_1;
         returning = true;
     } SNK_EXCEPT(StopIteration) {
         returning = false;
@@ -438,22 +438,20 @@ void snk_h_top()
 
     dynamic_iterator_any::a = py::stored_global<Any>(py::dyn::unbound());
     dynamic_iterator_any::b = py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS_GROUPS(((Int) total_1, (Int) held24, (Any) tmp_1, (Any) held24_2, (Any) tmp_2,
+            SNK_ROOTS((Int) total_1, (Int) held24, (Any) tmp_1, (Any) held24_2, (Any) tmp_2,
                     (Any) held24_3, (Any) tmp_3, (Any) held26, (Any) held26_2, (Any) held26_3,
                     (Any) first_1, (Any) tmp_4, (Any) held29, (Any) tmp_5, (Any) tmp_6,
                     (Any) held30, (Any) tmp_7, (Any) tmp_8, (Any) held31, (Any) tmp_9, (Any) held32,
                     (std::variant<Int, str>) line_1, (Int) tmp_10, (std::variant<Int, str>) line_2,
                     (std::variant<Int, str>) line_3, (std::variant<Int, str>) line_4, (Int) some_1,
                     (Int) some_2, (Any) tmp_11, (py::dyn::Loop) loop_1, (Any) x_1, (Any) held60,
-                    (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (str) tmp_15, (str) tmp_16,
-                    (list<str>) comp, (str) elt, (Iterator<str>*) generator_1, (Any) held112,
-                    (Int) held112_2, (Int) held112_3, (Int) held112_4, (Any) held112_5, (Int) two_1,
-                    (Any) tmp_17, (Int) two_2, (Any) tmp_18, (Any) tmp_19, (Int) two_3,
-                    (Any) first_or_1, (str) tmp_20, (Any) first_or_2, (Any) tmp_21, (Any) tmp_22,
-                    (Any) tmp_23, (Any) tmp_24, (list<Any>) comp_2, (py::shadow::ErasedWide) held,
-                    (Any) x_2, (Int) two_4, (list<Any>) comp_3, (Any) tmp_25),
-                    ((Any) tmp_26, (Any) tmp_27, (py::shadow::ErasedWide) held_2, (Any) x_3,
-                    (Any) tmp_28, (Any) tmp_29, (list<Any>) comp_4));
+                    (Any) tmp_12, (str) tmp_15, (str) tmp_16, (list<str>) comp, (str) elt,
+                    (Iterator<str>*) generator_1, (Any) held112, (Int) held112_2, (Int) held112_3,
+                    (Int) held112_4, (Any) held112_5, (Int) two_1, (Any) tmp_17, (Int) two_2,
+                    (Any) tmp_18, (Any) tmp_19, (Int) two_3, (Any) first_or_1, (Any) first_or_2,
+                    (Any) tmp_21, (Any) tmp_22, (Any) tmp_23, (Any) tmp_24, (list<Any>) comp_2,
+                    (py::shadow::ErasedWide) held, (list<Any>) comp_3, (Any) tmp_25, (Any) tmp_26,
+                    (Any) tmp_27, (py::shadow::ErasedWide) held_2, (list<Any>) comp_4);
     // L23: print(total(iter([1])))
 
     Int total_1 = dynamic_iterator_any::total(py::iter_list(list<Int>{1}));
@@ -558,10 +556,9 @@ void snk_h_top()
     SNK_TRY {
         // L63: first(iter([0][:0]))
         Any tmp_13 = py::dyn::box_copy(list<Int>{0}.slice(0, 0));
-                SNK_KEEP(tmp_13); SNK_CHECK_GC(63);
-        Any tmp_14 = py::dyn::iterator_of(tmp_13);
-                SNK_KEEP(tmp_14); SNK_DROP(tmp_13); SNK_CHECK_GC(63);
-        dynamic_iterator_any::first(tmp_14);  SNK_DROP(tmp_14); SNK_CHECK(63);
+                SNK_CHECK(63); SNK_GC_WITH(tmp_13);
+        Any tmp_14 = py::dyn::iterator_of(tmp_13);  SNK_CHECK(63); SNK_GC_WITH(tmp_14);
+        dynamic_iterator_any::first(tmp_14);  SNK_CHECK(63);
     } SNK_EXCEPT(StopIteration) {
         py::print("stop");  SNK_GC();
     } SNK_END_TRY
@@ -613,8 +610,8 @@ void snk_h_top()
         dynamic_iterator_any::first_or(dynamic_iterator_any::b);  SNK_CHECK(117);
     } SNK_EXCEPT(ZeroDivisionError, e) {
         // L119: print(e)
-        str tmp_20 = py::exception_str(e);  SNK_KEEP(tmp_20); SNK_CHECK_GC(119);
-        py::print(tmp_20);  SNK_DROP(tmp_20); SNK_CHECK_GC(119);
+        str tmp_20 = py::exception_str(e);  SNK_CHECK(119); SNK_GC_WITH(tmp_20);
+        py::print(tmp_20);  SNK_CHECK_GC(119);
     } SNK_END_TRY
     // L120: print(first_or(b))
     Any first_or_2 = dynamic_iterator_any::first_or(dynamic_iterator_any::b);
@@ -635,8 +632,8 @@ void snk_h_top()
             SNK_KEEP(comp_2);
     {
         auto&& held = dynamic_iterator_any::xs;  SNK_KEEP(held);
-        for (Any x_2 : held) {  SNK_KEEP(x_2); SNK_GC_POLL(122);
-            Int two_4 = dynamic_iterator_any::two(x_2);  SNK_KEEP(two_4); SNK_CHECK(122);
+        for (Any x_2 : held) {  SNK_GC_WITH(x_2); SNK_POLL(122);
+            Int two_4 = dynamic_iterator_any::two(x_2);  SNK_CHECK(122);
             comp_2.append(py::box(two_4));  SNK_CHECK(122);
         }
     }
@@ -650,7 +647,7 @@ void snk_h_top()
             py::box(list<Any>{py::box(Int(2))}));  SNK_KEEP(tmp_27); SNK_CHECK_GC(123);
     {
         auto&& held_2 = list<Any>{tmp_25, tmp_26, tmp_27};  SNK_KEEP(held_2);
-        for (Any x_3 : held_2) {  SNK_KEEP(x_3); SNK_GC_POLL(123);
+        for (Any x_3 : held_2) {  SNK_GC_WITH(x_3); SNK_POLL(123);
             Any first_or_3 = dynamic_iterator_any::first_or(x_3);  SNK_CHECK(123);
             comp_3.append(first_or_3);  SNK_CHECK(123);
         }
@@ -658,16 +655,14 @@ void snk_h_top()
     py::print(py::box(comp_3));  SNK_CHECK_GC(123);
     // L124: k = iter(range(5))
     Any tmp_28 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(5))});
-            SNK_KEEP(tmp_28);
             SNK_DROP(first_1, first_or_1, first_or_2, generator_1, line_1, line_2, line_3, line_4);
             SNK_DROP(loop_1, comp_2, comp_3, comp, elt, held112_5, held112, held24_2);
             SNK_DROP(held24_3, held26_2, held26_3, held26, held29, held30, held31, held32);
             SNK_DROP(tmp_1, tmp_11, tmp_12, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19);
             SNK_DROP(tmp_2, tmp_21, tmp_22, tmp_23, tmp_24, tmp_3, tmp_4, tmp_5);
-            SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(124);
-    Any tmp_29 = py::dyn::iterator_of(tmp_28);
-            SNK_KEEP(tmp_29); SNK_DROP(tmp_28); SNK_CHECK_GC(124);
-    dynamic_iterator_any::k = py::stored_global<Any>(tmp_29);  SNK_DROP(tmp_29); SNK_CHECK(124);
+            SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK(124); SNK_GC_WITH(tmp_28);
+    Any tmp_29 = py::dyn::iterator_of(tmp_28);  SNK_CHECK(124); SNK_GC_WITH(tmp_29);
+    dynamic_iterator_any::k = py::stored_global<Any>(tmp_29);  SNK_CHECK(124);
     // L125: print([first_or(k) for _ in range(6)])
     list<Any> comp_4 = list<Any>::to_fill();  SNK_KEEP(comp_4);
     for (std::int64_t ZuZu125_6 = 0; ZuZu125_6 < 6; ) {  SNK_GC_POLL(125);

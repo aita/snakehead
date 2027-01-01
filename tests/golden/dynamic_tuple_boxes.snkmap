@@ -17,7 +17,7 @@ f 44 49 26 rows
 66 13 p = (1, 2)
 67 14 b = Place(p)
 69 15 c = Place("s")
-76 16 xs = [p, "x"]
+71 16 xs = [p, "x"]
 79 17 nan = (float("nan"), 1)
 82 18 ys = [nan, "x"]
 84 19 print(b.pos == p, xs, pick(0, p, "z"), c.pos)
@@ -26,7 +26,7 @@ f 44 49 26 rows
 114 22 xs[0] += (3,)
 120 23 print(xs, p)
 124 34 print(same(rows(3)), same(None), [t for t in same(rows(4))], {"a": rows(5)}, [rows(6), "x"])
-f 59 158 1 <module>
-162 0 
-g 219
-g 245
+f 59 157 1 <module>
+161 0 
+g 218
+g 244

@@ -113,12 +113,11 @@ Any tests(str v)
     static constinit const py::dyn::Site site_extend_1{"extend"};
     static constinit const py::dyn::Site site_extend_2{"extend"};
     Any out_ = py::dyn::unbound();
+    out_ = py::box(list<Any>::to_fill());  SNK_GC_WITH(v, out_);
             SNK_ROOTS(v, out_, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_5, (Any) tmp_7,
-                    (Any) snk_u, (Any) tmp_8, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12,
-                    (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18,
-                    (Any) tmp_19, (Any) tmp_20, (Any) boolop, (Any) tmp_22, (list<Any>) comp,
-                    (py::shadow::ErasedWide) held, (str) x);
-    out_ = py::box(list<Any>::to_fill());  SNK_KEEP(out_); SNK_GC();
+                    (Any) snk_u, (Any) tmp_8, (Any) tmp_10, (Any) tmp_11, (Any) tmp_14,
+                    (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18, (Any) tmp_19,
+                    (Any) tmp_20, (Any) boolop, (Any) tmp_22, (list<Any>) comp);
     if (&py::StrObject::descriptor == &py::int_type) {
         // L18: out.append(f(v))
         Any tmp_1 = py::dyn::method_there(site_append_1, out_);  SNK_KEEP(tmp_1); SNK_CHECK(18);
@@ -174,8 +173,8 @@ Any tests(str v)
     // L29: if not hasattr(v, "upper"):
     //          out.append(f(v))
     Any tmp_12 = py::box(py::dyn::hasattr_of(site_upper_1, py::box(v)));
-            SNK_KEEP(tmp_12); SNK_CHECK_GC(29);
-    bool tmp_13 = py::dyn::truth(tmp_12);  SNK_DROP(tmp_12); SNK_CHECK(29);
+            SNK_CHECK(29); SNK_GC_WITH(tmp_12);
+    bool tmp_13 = py::dyn::truth(tmp_12);  SNK_CHECK(29);
     if (!tmp_13) {
         // L30: out.append(f(v))
         Any tmp_14 = py::dyn::method_there(site_append_13, out_);  SNK_KEEP(tmp_14); SNK_CHECK(30);
@@ -229,8 +228,8 @@ Any tests(str v)
     Any tmp_22 = py::dyn::method_there(site_extend_1, out_);  SNK_KEEP(tmp_22); SNK_CHECK(42);
     list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     {
-        auto&& held = list<str>{v};  SNK_KEEP(held);
-        for (str x : held) {  SNK_KEEP(x); SNK_GC_POLL(42);
+        auto held = list<str>{v};
+        for (str x : held) {  SNK_GC_WITH(held, x); SNK_POLL(42);
             if (&py::StrObject::descriptor == &py::int_type) {
                 comp.append(py::box(dynamic_hint_guarded::f(x)));  SNK_CHECK(42);
             }
@@ -309,7 +308,7 @@ Any tried(str v)
         returning = true;
     } SNK_END_TRY
     if (returning)
-        return result;  SNK_DROP(result);
+        return result;
     return py::box(dynamic_hint_guarded::f(v));
 }
 
@@ -389,13 +388,13 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     dynamic_hint_guarded::word = py::stored_global<str>("a");
-            SNK_ROOTS((Any) tests_1, (Any) held131, (Any) held131_2, (Any) held131_3,
-                    (Any) held131_4, (Any) held131_5, (Any) held131_6, (Any) go_1,
+            SNK_ROOTS((Any) held131, (Any) held131_2, (Any) held131_3, (Any) held131_4,
+                    (Any) held131_5, (Any) held131_6, (Any) go_1,
                     (std::variant<Int, str>) by_name_1, (Any) asks_1);
     // L130: print(tests("a"))
 
-    Any tests_1 = dynamic_hint_guarded::tests("a");  SNK_KEEP(tests_1); SNK_CHECK_GC(130);
-    py::print(tests_1);  SNK_DROP(tests_1); SNK_CHECK_GC(130);
+    Any tests_1 = dynamic_hint_guarded::tests("a");  SNK_CHECK(130);
+    py::print(tests_1);  SNK_CHECK_GC(130);
     // L131: print(flag("a"), early("a"), alias("a"), guard("a"), tried("a"), caller("a"))
     Any held131 = dynamic_hint_guarded::flag("a");  SNK_KEEP(held131); SNK_CHECK(131);
     Any held131_2 = dynamic_hint_guarded::early("a");  SNK_KEEP(held131_2); SNK_CHECK(131);

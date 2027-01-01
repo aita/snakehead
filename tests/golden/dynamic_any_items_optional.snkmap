@@ -12,13 +12,13 @@ f 29 34 8 __init__
 105 15 return self
 f 38 106 12 fill
 109 18 r = Row().fill(3)
-124 19 print(len(r.names), r.names[0], r.names[1:])
-132 20 print(len(r.table), r.table["k1"], sorted(r.table))
-139 21 r.names.append("x")
-141 22 print(r.names)
-142 23 try:
+123 19 print(len(r.names), r.names[0], r.names[1:])
+131 20 print(len(r.table), r.table["k1"], sorted(r.table))
+138 21 r.names.append("x")
+140 22 print(r.names)
+141 23 try:
 144 24 print(len(Row().names))
-l 143 147
+l 142 147
 149 26 print(e)
 l 148 151
 f 110 152 1 <module>

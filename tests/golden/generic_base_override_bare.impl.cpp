@@ -93,10 +93,10 @@ str Pairs::shown(str key, Int value)
 // L36: def text(self, key: K, value: V) -> str:
 SNK_SMALL str Pairs::text(str key, std::int64_t value)
 {
-    SNK_DEF("text", 36, str);  SNK_ROOTS(this, key, (str) shown_1);
+    SNK_DEF("text", 36, str);  SNK_ROOTS(this, key);
 
     // L37: return "<" + self.shown(key, value) + ">"
-    str shown_1 = shown(key, py::small(value));  SNK_KEEP(shown_1); SNK_DROP(key); SNK_CHECK_GC(37);
+    str shown_1 = shown(key, py::small(value));  SNK_DROP(key); SNK_CHECK(37); SNK_GC_WITH(shown_1);
     return py::format("<", shown_1, ">");
 }
 

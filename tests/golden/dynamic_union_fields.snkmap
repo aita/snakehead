@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file dynamic_union_fields.cppm dynamic_union_fields.py
 30 9 class Num:
-44 14 class Neg:
+48 14 class Neg:
 file dynamic_union_fields.impl.cpp dynamic_union_fields.py
 44 23 def look(x):
 92 24 print(x.of, x.more, x.pair, x.plain, x.maybe, x.mixed)

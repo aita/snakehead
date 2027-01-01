@@ -16,11 +16,13 @@ import snakehead;
 namespace snk::box {
 
 namespace py = snakehead;
-using py::Any, py::Object;
+using py::Any, py::Object, py::list;
 
 }  // namespace snk::box
 
 export namespace snk::box {
+
+inline constexpr const char* snk_file_ = "box.py";
 
 // L7: class Box:
 struct Box : Object {
@@ -61,15 +63,46 @@ struct Loud : Box {
 };
 
 // L40: def store(o: Any, value: Any) -> None:
-SNK_SMALL void store(Any o, Any value);
+inline SNK_SMALL void store(Any o, Any value)
+{
+    SNK_DEF("store", 40, void);
+
+    static constinit const py::dyn::Site site_level_1{"level"};
+    py::dyn::setattr(site_level_1, o, value);  SNK_CHECK(41);
+}
 
 // L44: def by_name(o: Any, name: str, value: Any) -> None:
-SNK_SMALL void by_name(Any o, Any name, Any value);
+inline SNK_SMALL void by_name(Any o, Any name, Any value)
+{
+    SNK_DEF("by_name", 44, void);  SNK_ROOTS(o, name, value);
+
+    py::dyn::run(py::dyn::Op(49), "setattr", {o, name, value});
+            SNK_DROP(name, o, value); SNK_CHECK_GC(45);
+}
 
 // L48: def row(n: int) -> Any:
 Any row(Any n);
 
 // L52: def other(n: int) -> Any:
-SNK_SMALL Any other(Any n);
+inline SNK_SMALL Any other(Any n)
+{
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_truth(n, is_1))
+                break;
+            if (is_1)
+                break;
+            return Any();
+        }
+    }
+    static constexpr py::Function fn_{"other", snk_file_, 52};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(n);
+    // L53: return [n] if n else None
+    bool tmp_1 = py::dyn::truth(n);  SNK_CHECK(53);
+    return tmp_1 ? py::box(list<Any>{n}) : Any();
+}
 
 }  // namespace snk::box

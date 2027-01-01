@@ -58,12 +58,12 @@ SNK_SMALL void Node::init_(Any value, Any next)
 // L33: def __init__(self, value):
 SNK_SMALL void Child::init_(Any value)
 {
-    SNK_DEF("__init__", 33, void);  SNK_ROOTS(this, value, (Any) tmp_1);
+    SNK_DEF("__init__", 33, void);  SNK_ROOTS(this, value);
 
     Node::init_(value, Any());  SNK_GC();
     // L35: self.extra = {"held": value}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("held")), value});
-            SNK_KEEP(tmp_1); SNK_DROP(value); SNK_CHECK_GC(35);
+            SNK_DROP(value); SNK_CHECK(35); SNK_GC_WITH(tmp_1);
     this->extra = py::stored<Any>(this, tmp_1);
 }
 
@@ -86,13 +86,13 @@ SNK_SMALL Any Named::_make(Any iterable)
     SNK_DEF("_make", 48, Any);
 
     const py::Descriptor* made = py::type_of(this);
-            SNK_ROOTS(this, iterable, made, (Any) snk_u, (Any) tmp_1, (Any) tmp_2);
-    // L48: NamedTuple
 
-    Any snk_u = py::box(made);  SNK_KEEP(snk_u); SNK_GC();
+    // L48: NamedTuple
+    Any snk_u = py::box(made);  SNK_GC_WITH(this, iterable, made, snk_u);
+            SNK_ROOTS(this, iterable, made, snk_u, (Any) tmp_1);
     Any tmp_1 = py::dyn::positional_of(iterable);  SNK_KEEP(tmp_1); SNK_CHECK(48);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-            SNK_KEEP(tmp_2); SNK_DROP(iterable, made); SNK_CHECK_GC(48);
+            SNK_DROP(iterable, made); SNK_CHECK(48); SNK_GC_WITH(tmp_2);
     Any tmp_3 = py::dyn::call_spread(snk_u, tmp_1, tmp_2);  SNK_CHECK(48);
     return tmp_3;
 }
@@ -234,11 +234,12 @@ namespace snk::dynamic_pickle_objects {
 void show(str what, Any value, bool load)
 {
     SNK_DEF("show", 70, void);
-    SNK_ROOTS(what, value, (py::shadow::ErasedWide) held, (Int) p, (bytes) data, (Int) snk_u,
-            (Int) tmp_1, (Any) tmp_2);
 
     {
-        auto&& held = list<Int>{4, 5};  SNK_KEEP(held);
+        auto&& held = list<Int>{4, 5};
+                SNK_ROOTS(what, value, (py::shadow::ErasedWide) held, (Int) p, (bytes) data,
+                        (Int) snk_u, (Any) tmp_2);
+                SNK_KEEP(held);
         for (Int p : held) {  SNK_KEEP(p); SNK_GC_POLL(71);
             bytes data = ::snk::pickle::dumps(value, Optional<Int>{py::some, p}, true);
                     SNK_KEEP(data); SNK_CHECK(72);
@@ -253,7 +254,7 @@ void show(str what, Any value, bool load)
             if (py::len(data) < 400) {
                 value_1 = py::box(data);
             } else {
-                Int tmp_1 = py::int_from_bytes(data, "big", false);  SNK_KEEP(tmp_1); SNK_CHECK(77);
+                Int tmp_1 = py::int_from_bytes(data, "big", false);  SNK_CHECK(77);
                 value_1 = py::box(py::format_int(
                         tmp_1 % std::int64_t{2305843009213693951}, "#x"));
             }
@@ -284,8 +285,6 @@ void typed()
 
     Any ints = py::dyn::unbound();
     Any big = py::dyn::unbound();
-            SNK_ROOTS(ints, big, (Table*) held, (list<Any>) comp, (Any) comp_2, (Any) comp_3,
-                    (Any) tmp_1, (Any) tmp_2);
     ints =
             py::box(list<Any>{py::box(Int(1)), py::box(Int(300)), py::box(Int(-5)),
             py::box(Int(std::int64_t{1099511627776})),
@@ -293,9 +292,11 @@ void typed()
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 1048576u}}; return py::bigint::constant_int(k); }()))});
-            SNK_KEEP(ints); SNK_GC();
+            SNK_GC_WITH(ints, big);
+            SNK_ROOTS(ints, (Any) big, (Table*) held, (list<Any>) comp, (Any) comp_2, (Any) comp_3,
+                    (Any) tmp_1, (Any) tmp_2);
     dynamic_pickle_objects::show("ints", ints, true);  SNK_CHECK(107);
-    Table* held = py::init_rooted(py::make<Table>(), ints,
+    Table* held = py::init_fresh(py::make<Table>(), ints,
             py::box(list<Any>{ints, py::box(list<Any>::to_fill()), ints,
             py::box(list<Any>{py::box(Int(7))})}),
             py::box(list<Any>{py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(str("k"))}),
@@ -353,21 +354,17 @@ Iterator<Any>* _genexpr_134_32_closure_0::operator()(Any _gen_iter)
 Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 134, Any);
-    SNK_ROOTS((Any) tmp_1, (fn<Iterator<Any>*(Any)>) _genexpr_134_32, (Any) tmp_2,
-            (Iterator<Any>*) result_1, (Any) genexpr_134_32);
 
     // L134: [1, (x for x in "ab")]
-
-    Any tmp_1 = py::box(Int(1));  SNK_KEEP(tmp_1); SNK_GC();
+    Any tmp_1 = py::box(Int(1));  SNK_GC_WITH(tmp_1);
 
     fn<Iterator<Any>*(Any)> _genexpr_134_32 = _genexpr_134_32_closure_0{};
-            SNK_KEEP(_genexpr_134_32);
+            SNK_ROOTS(tmp_1, _genexpr_134_32);
 
-    Any tmp_2 = py::dyn::iterator_of(py::box(str("ab")));  SNK_KEEP(tmp_2); SNK_CHECK_GC(134);
+    Any tmp_2 = py::dyn::iterator_of(py::box(str("ab")));  SNK_CHECK(134); SNK_GC_WITH(tmp_2);
     Iterator<Any>* result_1 = _genexpr_134_32(tmp_2);
-            SNK_KEEP(result_1); SNK_DROP(_genexpr_134_32, tmp_2); SNK_CHECK_GC(134);
-    Any genexpr_134_32 = py::dyn::from_iterator(result_1);
-            SNK_KEEP(genexpr_134_32); SNK_DROP(result_1); SNK_GC();
+            SNK_DROP(_genexpr_134_32); SNK_CHECK(134); SNK_GC_WITH(result_1);
+    Any genexpr_134_32 = py::dyn::from_iterator(result_1);  SNK_GC_WITH(genexpr_134_32);
     return py::box(list<Any>{tmp_1, genexpr_134_32});
 }
 
@@ -375,15 +372,14 @@ Any lambda_closure_1::operator()()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((list<Any>) comp, (str) name, (Any) tmp_1, (list<Any>) comp_2, (Int) i_1,
-            (Child*) child_1, (Any) tmp_2, (Child*) child_2, (Any) tmp_3, (Any) shorter_value,
-            (Any) tmp_4, (Late*) grow_1, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8,
-            (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (list<Any>) comp_3,
+    SNK_ROOTS((list<Any>) comp, (str) name, (list<Any>) comp_2, (Child*) child_1, (Any) tmp_2,
+            (Child*) child_2, (Any) tmp_3, (Any) shorter_value, (Any) tmp_4, (Late*) grow_1,
+            (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10,
+            (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (list<Any>) comp_3,
             (py::shadow::ErasedWide) held, (Int) n, (Any) tmp_14, (Any) tmp_16, (Any) tmp_17,
-            (Any) tmp_18, (Any) tmp_19, (py::shadow::ErasedWide) held_2,
-            (Any) _dyn_make_134_0_item_1);
+            (Any) tmp_18, (Any) tmp_19, (py::shadow::ErasedWide) held_2);
 
-    ::snk::pickle::snk_h_init();  SNK_CHECK_GC(7);
+    ::snk::pickle::snk_h_init();  SNK_CHECK(7);
     dynamic_pickle_objects::snk_u_Zudyncls_OuterZd_Inner =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_pickle_objects::snk_u_Zudyncls_NamedZd_Zufields =
@@ -399,7 +395,7 @@ void snk_h_top()
             std::pair<Any, Any>{py::box(str("a")), py::box(str("b"))}));  SNK_GC();
 
     dynamic_pickle_objects::show("point",
-            py::box(py::init_rooted(py::make<Point>(), 1, 2.5, "p", py::box(list<Any>::to_fill()),
+            py::box(py::init(py::make<Point>(), 1, 2.5, "p", py::box(list<Any>::to_fill()),
             dict<str, Any>())), true);  SNK_CHECK_GC(82);
     // L83: show(
     //          "points",
@@ -411,11 +407,11 @@ void snk_h_top()
         for (; i < i_end_1; i++) {  SNK_GC();
             str name = py::format("p", py::mod64(i, 3));  SNK_KEEP(name);
             list<str> value_1 = list<str>{"t"} * py::mod64(i, 4);  SNK_CHECK(85);
-            Any tmp_1 = py::dyn::box_copy(value_1);  SNK_KEEP(tmp_1); SNK_CHECK(85);
+            Any tmp_1 = py::dyn::box_copy(value_1);  SNK_CHECK(85);
             comp.append(
-                    py::box(py::init_rooted(py::make<Point>(), py::small(i), py::truediv(i, 2),
-                    name, tmp_1, dict<str, Any>{{"k", py::box(Int(i))}})));
-                    SNK_DROP(name, tmp_1); SNK_CHECK(85);
+                    py::box(py::init(py::make<Point>(), py::small(i), py::truediv(i, 2), name,
+                    tmp_1, dict<str, Any>{{"k", py::box(Int(i))}})));
+                    SNK_DROP(name); SNK_CHECK(85);
         }
     }
     dynamic_pickle_objects::show("points", py::box(comp), true);  SNK_CHECK_GC(83);
@@ -425,7 +421,7 @@ void snk_h_top()
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 3000, 1);
         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
             comp_2.append(
-                    py::box(py::init_rooted(py::make<Point>(), py::small(i_2), 0.0, "p",
+                    py::box(py::init(py::make<Point>(), py::small(i_2), 0.0, "p",
                     py::box(list<Any>::to_fill()), dict<str, Any>())));  SNK_CHECK(87);
         }
     }
@@ -435,11 +431,11 @@ void snk_h_top()
     dynamic_pickle_objects::show("shared",
             py::box(
             list<Any>{
-            py::box(py::init_rooted(py::make<Pair>(), dynamic_pickle_objects::shared,
+            py::box(py::init_fresh(py::make<Pair>(), dynamic_pickle_objects::shared,
             dynamic_pickle_objects::shared)),
-            py::box(py::init_rooted(py::make<Pair>(), dynamic_pickle_objects::shared,
+            py::box(py::init_fresh(py::make<Pair>(), dynamic_pickle_objects::shared,
             py::box(str("s")))),
-            py::box(py::init_rooted(py::make<Pair>(), py::box(str("t")), py::box(str("u"))))}),
+            py::box(py::init_fresh(py::make<Pair>(), py::box(str("t")), py::box(str("u"))))}),
             true);  SNK_CHECK_GC(89);
     dynamic_pickle_objects::loop = py::stored_global<Node*>(
             py::init(py::make<Node>(), py::box(Int(1)), Any()));  SNK_GC();
@@ -455,7 +451,7 @@ void snk_h_top()
             dynamic_pickle_objects::i = i_i_1;
             dynamic_pickle_objects::snk_h_set_i = true;
             // L95: chain = Node(i, chain)
-            Int i_1 = dynamic_pickle_objects::i;  SNK_KEEP(i_1);
+            Int i_1 = dynamic_pickle_objects::i;
             dynamic_pickle_objects::chain =
                     py::stored_global<Node*>(py::init(py::make<Node>(), py::box(i_1),
                     py::box(dynamic_pickle_objects::chain)));
@@ -482,8 +478,8 @@ void snk_h_top()
             py::box(py::make<Outer>()), py::box(py::make<Empty>()),
             py::box(py::init(py::make<snk_u_OuterZpInner>()))}), true);  SNK_CHECK_GC(98);
     dynamic_pickle_objects::show("named",
-            py::box(list<Any>{py::box(py::init_rooted(py::make<Named>(), 1, "x")),
-            py::box(py::init_rooted(py::make<Named>(), 2, "y"))}), true);  SNK_CHECK_GC(99);
+            py::box(list<Any>{py::box(py::init_fresh(py::make<Named>(), 1, "x")),
+            py::box(py::init_fresh(py::make<Named>(), 2, "y"))}), true);  SNK_CHECK_GC(99);
     // L100: show("late", [Late(), Late().grow()])
     Any tmp_4 = py::box(py::init(py::make<Late>()));  SNK_KEEP(tmp_4); SNK_GC();
     Late* grow_1 = py::init(py::make<Late>())->grow();  SNK_KEEP(grow_1);
@@ -492,11 +488,11 @@ void snk_h_top()
             SNK_CHECK_GC(100);
     dynamic_pickle_objects::show("types",
             py::box(list<Any>{py::box(&Point::descriptor),
-            py::box(py::init_rooted(py::make<Point>(), 1, 1.0, "p", py::box(list<Any>::to_fill()),
+            py::box(py::init(py::make<Point>(), 1, 1.0, "p", py::box(list<Any>::to_fill()),
             dict<str, Any>())), py::box(&Point::descriptor)}), true);  SNK_CHECK_GC(101);
     dynamic_pickle_objects::show("strs",
             py::box(list<Any>{py::box(str("w")),
-            py::box(py::init_rooted(py::make<Point>(), 1, 1.0, "p", py::box(list<Any>::to_fill()),
+            py::box(py::init(py::make<Point>(), 1, 1.0, "p", py::box(list<Any>::to_fill()),
             dict<str, Any>())), py::box(str("v")), py::box(str("w"))}), true);  SNK_CHECK_GC(102);
 
     dynamic_pickle_objects::typed();  SNK_CHECK(121);
@@ -550,7 +546,7 @@ void snk_h_top()
              static constexpr py::dyn::FuncInfo info{"local", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_18); SNK_CHECK_GC(134);
-    Any tmp_19 = py::dyn::function(fn<Any()>(lambda_closure_1{}),
+    Any tmp_19 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_1{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
@@ -561,7 +557,7 @@ void snk_h_top()
     {
         auto&& held_2 = list<Any>{tmp_18, tmp_19};  SNK_KEEP(held_2);
 
-        for (Any _dyn_make_134_0_item_1 : held_2) {  SNK_KEEP(_dyn_make_134_0_item_1); SNK_GC();
+        for (Any _dyn_make_134_0_item_1 : held_2) {  SNK_GC_WITH(_dyn_make_134_0_item_1);
             dynamic_pickle_objects::_dyn_make_134_0 = _dyn_make_134_0_item_1;  SNK_POLL(134);
 
 

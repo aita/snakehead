@@ -68,13 +68,13 @@ void snk_h_top()
             py::init(py::make<Place>(), dynamic_tuple_boxes::p));
     dynamic_tuple_boxes::c = py::stored_global<snk_u_PlaceZd901*>(
             py::init(py::make<snk_u_PlaceZd901>(), "s"));
+    dynamic_tuple_boxes::xs = py::stored_global<Any>(
+            py::box(list<Any>{py::box(dynamic_tuple_boxes::p), py::box(str("x"))}));  SNK_GC();
             SNK_ROOTS((Any) held20, (Any) held20_3, (Any) tmp_2, (Any) tmp_3, (Any) held20_4,
                     (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) object22_0, (Any) aug_item22_0,
                     (Any) rows_1, (Any) held34, (Any) held34_2, (list<Any>) comp, (Any) t,
                     (Any) rows_2, (py::dyn::Loop) loop_1, (Any) held34_3, (Any) snk_u_2,
-                    (Any) rows_3, (Any) held34_4, (Any) rows_4, (Any) held34_5);
-    dynamic_tuple_boxes::xs = py::stored_global<Any>(
-            py::box(list<Any>{py::box(dynamic_tuple_boxes::p), py::box(str("x"))}));  SNK_GC();
+                    (Any) rows_3, (Any) held34_4, (Any) held34_5);
     // L17: nan = (float("nan"), 1)
     double tmp_1 = py::parse_float("nan");  SNK_CHECK_GC(17);
     dynamic_tuple_boxes::nan = py::stored_global<std::pair<double, Int>>(
@@ -149,9 +149,8 @@ void snk_h_top()
             SNK_DROP(held20, object22_0, t, snk_u_2, tmp_2, tmp_3, tmp_4, tmp_5); SNK_DROP(tmp_6);
             SNK_CHECK_GC(34);
 
-    Any rows_4 = dynamic_tuple_boxes::rows(py::box(Int(6)));  SNK_KEEP(rows_4); SNK_CHECK_GC(34);
-    Any held34_5 = py::box(list<Any>{rows_4, py::box(str("x"))});
-            SNK_KEEP(held34_5); SNK_DROP(rows_4); SNK_GC();
+    Any rows_4 = dynamic_tuple_boxes::rows(py::box(Int(6)));  SNK_CHECK(34); SNK_GC_WITH(rows_4);
+    Any held34_5 = py::box(list<Any>{rows_4, py::box(str("x"))});  SNK_KEEP(held34_5); SNK_GC();
 
     py::print_in_turn(held34, held34_2, held34_3, held34_4, held34_5);
             SNK_DROP(held34_2, held34_3, held34_4, held34, held34_5); SNK_CHECK_GC(34);
