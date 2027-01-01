@@ -153,6 +153,9 @@ a class that is made of its fields, a dataclass, a `NamedTuple` or a `TypedDict`
 fast, and dropped where the program gives the field a value that is not shown to be of that type: the field then holds any value.
 `snakehead check --report=types` names each one that was dropped.
 
+Where a Protocol of a typed module is asked for (the `write(self, s: str) -> int` of what `snakehead.log` writes to), the methods of the class given
+keep their hints, as it is by them that the class fits; not one with a `float` in them.
+
 **Where typed code is in the program, hints bind in its dynamic modules too, for now**: a function's hints are the types that typed code sees. So
 it is with a program that a host calls or that `build(register=...)` names modules of, and at the REPL's prompt. A hint that Snakehead
 cannot make a type of (`n: range`) counts as none there, and so does that of a name given an `Any` that cannot be read as its type

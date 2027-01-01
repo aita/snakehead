@@ -67,6 +67,7 @@ struct Vec : Object {
     static const py::Descriptor descriptor;
     Any x{};
     Any y{};
+    Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
     void init_(Any x, Any y);

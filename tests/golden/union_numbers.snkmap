@@ -344,12 +344,12 @@ file _dyn_snakehead_complex.impl.cpp ../../stdlib/_dyn_snakehead_complex.py
 38 8 import snakehead_complex
 file union_numbers.cppm union_numbers.py
 65 8 class Vec:
-85 15 def scale(self, k: int | float) -> "Vec":
-90 16 return Vec(self.x * k, k * self.y)
-f 86 93 15 scale
-95 15 def scale(self, k: int | float) -> "Vec":
-100 16 return Vec(self.x * k, k * self.y)
-f 96 103 15 scale
+86 15 def scale(self, k: int | float) -> "Vec":
+91 16 return Vec(self.x * k, k * self.y)
+f 87 94 15 scale
+96 15 def scale(self, k: int | float) -> "Vec":
+101 16 return Vec(self.x * k, k * self.y)
+f 97 104 15 scale
 file union_numbers.impl.cpp union_numbers.py
 33 12 def __add__(self, o: "Vec") -> "Vec":
 41 13 return Vec(self.x + o.x, self.y + o.y)
@@ -402,7 +402,7 @@ f 445 465 63 half
 474 67 main()
 f 469 475 1 <module>
 479 4 from dataclasses import dataclass
-g 520
-521 4 from dataclasses import dataclass
-g 523
-524 4 from dataclasses import dataclass
+g 521
+522 4 from dataclasses import dataclass
+g 524
+525 4 from dataclasses import dataclass

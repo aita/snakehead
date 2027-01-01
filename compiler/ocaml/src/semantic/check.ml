@@ -572,7 +572,7 @@ and boxed_unions fs (e : A.expr) (f : unit -> expr) : expr =
 
 and check_expr_ fs ?expected (e : A.expr) : expr =
   let x = check_expr_as_held fs ?expected e in
-  if Hashtbl.length Syntax.Plain_hints.shown = 0 || Hashtbl.mem dynamic_mods !cur_mod || Stdmods.in_std_module ()
+  if Hashtbl.length Syntax.Plain_hints.shown = 0 || dialect_of !cur_mod = Syntax.Dialect.Python || Stdmods.in_std_module ()
      || (match !stmt_call with Some s -> s == e | None -> false) then x
   else
     (* (a method called by its name, as the program stores others by computed ones: by the class of its object) *)

@@ -20,9 +20,17 @@
 module A = Ast
 module W = Ast_walk
 
-(* Whether the program is one whose hints go, and whether it has typed code. Lifetime: one program *)
+(* Whether the program is one whose hints go, and whether it has typed code, and a module in python mode. Lifetime: one program *)
 let on = ref false
 let typed_code = ref false
+let python_code = ref false
+(* Raised where the program asks what its hints leave open (the warnings untyped and unchecked-any): those are of the program as its hints have it *)
+exception Hints_looked_at
+let of_hints = [ Diag.Untyped; Diag.Unchecked_any ]
+(* whether this load is the one with the hints that only finds those, and what it found: the warnings, and the ignore comments of their tags that it
+   judged. Lifetime: one program *)
+let looking = ref false
+let found : (Diag.warning list * (string * Diag.ignore_) list) option ref = ref None
 
 (* (`snakehead check` and the tools may ask for the hints as they were: SNAKEHEAD_PLAIN_HINTS=0) *)
 let allowed = Sys.getenv_opt "SNAKEHEAD_PLAIN_HINTS" <> Some "0"
@@ -146,6 +154,7 @@ let note_shown (m : A.module_) =
 
 let module_ (m : A.module_) : A.module_ =
   used_order := false; used_any := false;
+  python_code := true;
   note_shown m;
   (* the names of snakehead's own, whose decorators read hints *)
   let own = Hashtbl.create 4 in

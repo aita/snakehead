@@ -22,6 +22,9 @@ SPEC.md 3.2 has the two modes as decided, and what of them is built.
   loaded as before, its hints read.
 - The hint of a dataclass's, a NamedTuple's or a TypedDict's field is a guess (`Plain_hints.guessed`): what gives the field a value is looked at as for a type
   that inference found, and the first value that does not prove it drops the hint (`Dropped_hints`). A program that the guesses leave without types is loaded once more without them.
+- A method whose class must fit a Protocol of typed code keeps its hints: the load fails without them, and is done again (`Plain_hints.kept`).
+- The warnings `untyped` and `unchecked-any` are those of the program with its hints: where one of them is asked for, a load with the hints finds them first
+  (`Plain_hints.looking`).
 - A program that dynamic code does not compile is no longer taken by typed code's rules there, which converted an int without an error.
 - `SNAKEHEAD_PLAIN_HINTS=0` reads the hints as before, to compare the two.
 
@@ -34,7 +37,11 @@ the others at most 1.4 times, most the same. Not measured: the public benchmarks
    `Plain_hints.without_unread`.
 2. Typed test programs run with `--mode=python` that did before stage 1 and do not now: 18, most with an error that says why. Two print something else:
    `genexp_stop_consumer` (a `StopIteration` from `__bool__` in `any()`) and `yield_from_iterators` (`iter(d.keys())` held as a value is a generator).
-3. The small stops of the packages, then the survey again (`tests/cpython_survey.py`), with its row in language-gaps.md.
+3. A function of dynamic code with many calls in `try` needs more than the VM's 256 registers sooner than with its hints read, and is refused
+   (`e` and the names that the compiler makes for a call's arguments take one each, for the whole function): names of parts that never
+   run together could share one.
+4. `print(x, file=o)` writes the text and its end in one `o.write()`, CPython in two.
+5. The small stops of the packages, then the survey again (`tests/cpython_survey.py`), with its row in language-gaps.md.
 
 ## Tools
 

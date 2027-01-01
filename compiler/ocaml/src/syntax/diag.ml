@@ -257,11 +257,22 @@ let take_warnings ~judged ~default =
         | _ -> None) ws in
   ws
 
+(* What is printed of warnings, kept back while a program is compiled in a way that may be given up for another (held_back) *)
+let back : string list option ref = ref None
+let say text = match !back with None -> prerr_endline text | Some l -> back := Some (text :: l)
+(* [f ()]: its warnings are printed once it is done, or once it failed for good ([again]: an error for which another way is tried, which has its own) *)
+let held_back ~again f =
+  back := Some [];
+  let out () = let l = Option.value !back ~default:[] in back := None; l in
+  match f () with
+  | r -> List.iter prerr_endline (List.rev (out ())); r
+  | exception e -> let l = out () in if not (again e) then List.iter prerr_endline (List.rev l); raise e
+
 let print_warning w =
   let text = format_warning ~severity:"warning" w in
   match !printed with
   | Some seen when Hashtbl.mem seen text -> ()
-  | seen -> Option.iter (fun seen -> Hashtbl.replace seen text ()) seen; prerr_endline text
+  | seen -> Option.iter (fun seen -> Hashtbl.replace seen text ()) seen; say text
 
 (* Whether the program is one that was loaded before (Front.load_program): what is to be said of it has been *)
 let said = ref false
@@ -280,7 +291,7 @@ let flush_warnings ?(judged = []) ~default () =
   match List.rev errors with
   | [] -> ()
   | first :: earlier ->
-    List.iter (fun w -> prerr_endline (format_warning ~severity:"error" w)) (List.rev earlier);
+    List.iter (fun w -> say (format_warning ~severity:"error" w)) (List.rev earlier);
     file := first.wfile;
     let msg = format_warning ~severity:"error" first in
     (* as an Error: "WHERE: error: " is printed before the rest *)
@@ -293,7 +304,7 @@ let warn_before_error ~default f =
   warnings := [];
   f ();
   if not !said then
-  List.iter (fun w -> if mode_in w.wfile w.wtag = Warn then print_warning w else prerr_endline (format_warning ~severity:"error" w))
+  List.iter (fun w -> if mode_in w.wfile w.wtag = Warn then print_warning w else say (format_warning ~severity:"error" w))
     (take_warnings ~judged:[] ~default);
   file := saved
 

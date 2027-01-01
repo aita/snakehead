@@ -28,8 +28,8 @@ class Queue: heap
 class LifoQueue(Queue): heap
   def _get() -> Any: may raise AttributeError, IndexError, TypeError, ValueError, KeyError; may allocate
 class SimpleQueue: heap
-  field _queue: deque[Any]
-  field _some: Any
+  field _snk_queue: deque[Any]
+  field _snk_some: Any
   def __init__() -> None: may raise OverflowError, ValueError, RuntimeError, TypeError, IndexError, KeyError; may allocate
   def put(item: Any, block: Any, timeout: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, queue.Empty, queue.Full, queue.ShutDown, BaseException; may allocate; escapes item
   def get(block: Any, timeout: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, queue.Empty, queue.Full, queue.ShutDown, BaseException; may allocate; escapes block, timeout
@@ -38,4 +38,4 @@ class SimpleQueue: heap
   def empty() -> Any: noalloc
   def qsize() -> Any: noalloc
 def $init() -> None: may allocate
-cpp-interface 6caee87e525d4c3f556eb1d632c96731
+cpp-interface 52a3c76f7b9b41bc865a90d598e01999

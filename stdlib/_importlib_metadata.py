@@ -67,24 +67,24 @@ class EntryPoint:
             raise TypeError("EntryPoint.load() is not supported by Snakehead where no module that imports importlib.metadata says load()")
         return reduce(getattr, attrs, _import_module(match.group("module")))
 
-    def _part(self, name):
+    def _snk_part(self, name):
         match = _entry.match(self.value)
         assert match is not None
         return match.group(name)
 
     @property
     def module(self):
-        return self._part("module")
+        return self._snk_part("module")
 
     @property
     def attr(self):
-        return self._part("attr")
+        return self._snk_part("attr")
 
     @property
     def extras(self):
-        return re.findall(r"\w+", self._part("extras") or "")
+        return re.findall(r"\w+", self._snk_part("extras") or "")
 
-    def _for(self, dist):
+    def _snk_for(self, dist):
         self.dist = dist
         return self
 
@@ -92,42 +92,42 @@ class EntryPoint:
         """EntryPoint matches the given parameters."""
         return all(getattr(self, param) == value for param, value in params.items())
 
-    def _key(self):
+    def _snk_key(self):
         return self.name, self.value, self.group
 
     def __lt__(self, other):
-        return self._key() < other._key()
+        return self._snk_key() < other._snk_key()
 
     def __eq__(self, other):
-        return self._key() == other._key()
+        return self._snk_key() == other._snk_key()
 
     def __repr__(self):
         return f"EntryPoint(name={self.name!r}, value={self.value!r}, group={self.group!r})"
 
     def __hash__(self):
-        return hash(self._key())
+        return hash(self._snk_key())
 
 
 class EntryPoints:
     """An immutable collection of selectable EntryPoint objects."""
 
     def __init__(self, entries=()):
-        self._entries = tuple(entries)
+        self._snk_entries = tuple(entries)
 
     def __iter__(self):
-        return iter(self._entries)
+        return iter(self._snk_entries)
 
     def __len__(self):
-        return len(self._entries)
+        return len(self._snk_entries)
 
     def __contains__(self, entry):
-        return entry in self._entries
+        return entry in self._snk_entries
 
     def __eq__(self, other):
-        return isinstance(other, EntryPoints) and self._entries == other._entries or self._entries == other
+        return isinstance(other, EntryPoints) and self._snk_entries == other._snk_entries or self._snk_entries == other
 
     def __hash__(self):
-        return hash(self._entries)
+        return hash(self._snk_entries)
 
     def __getitem__(self, name):
         """Get the EntryPoint in self matching name."""
@@ -136,7 +136,7 @@ class EntryPoints:
         raise KeyError(name)
 
     def __repr__(self):
-        return "%s(%r)" % (type(self).__name__, self._entries)
+        return "%s(%r)" % (type(self).__name__, self._snk_entries)
 
     def select(self, **params):
         """Select entry points from self that match the
@@ -172,7 +172,7 @@ def _entry_points_of(text, dist):
     for group, line in _sections(text or ""):
         if group is not None:
             name, value = line.split("=", 1)
-            made.append(EntryPoint(name.strip(), value.strip(), group)._for(dist))
+            made.append(EntryPoint(name.strip(), value.strip(), group)._snk_for(dist))
     return EntryPoints(made)
 
 
@@ -184,7 +184,7 @@ class PackageMetadata:
     """The fields of a METADATA file, by names whose case does not count."""
 
     def __init__(self, text):
-        self._headers = []
+        self._snk_headers = []
         lines = text.splitlines(keepends=True)
         at = 0
         while at < len(lines):
@@ -193,28 +193,28 @@ class PackageMetadata:
                 at += 1
                 break
             at += 1
-            if line[0] in " \t" and self._headers:
-                name, value = self._headers[-1]
-                self._headers[-1] = (name, value + line)
+            if line[0] in " \t" and self._snk_headers:
+                name, value = self._snk_headers[-1]
+                self._snk_headers[-1] = (name, value + line)
             elif ":" in line:
                 name, _, value = line.partition(":")
-                self._headers.append((name, value.lstrip(" \t")))
+                self._snk_headers.append((name, value.lstrip(" \t")))
             else:
                 at -= 1
                 break
-        self._headers = [(name, _redent(value.rstrip("\r\n"))) for name, value in self._headers]
+        self._snk_headers = [(name, _redent(value.rstrip("\r\n"))) for name, value in self._snk_headers]
         body = "".join(lines[at:])
         if body:
-            self._headers.append(("Description", body))
+            self._snk_headers.append(("Description", body))
 
     def __len__(self):
-        return len(self._headers)
+        return len(self._snk_headers)
 
     def __contains__(self, name):
-        return name.lower() in [k.lower() for k, _ in self._headers]
+        return name.lower() in [k.lower() for k, _ in self._snk_headers]
 
     def __iter__(self):
-        for name, _ in self._headers:
+        for name, _ in self._snk_headers:
             yield name
 
     def __getitem__(self, name):
@@ -222,26 +222,26 @@ class PackageMetadata:
 
     def get(self, name, failobj=None):
         """Get a header value, or failobj."""
-        for k, v in self._headers:
+        for k, v in self._snk_headers:
             if k.lower() == name.lower():
                 return v
         return failobj
 
     def get_all(self, name, failobj=None):
         """Return a list of all the values for the named field, or failobj."""
-        return [v for k, v in self._headers if k.lower() == name.lower()] or failobj
+        return [v for k, v in self._snk_headers if k.lower() == name.lower()] or failobj
 
     def keys(self):
         """Return a list of all the message's header field names."""
-        return [k for k, _ in self._headers]
+        return [k for k, _ in self._snk_headers]
 
     def values(self):
         """Return a list of all the message's header values."""
-        return [v for _, v in self._headers]
+        return [v for _, v in self._snk_headers]
 
     def items(self):
         """Get all the message's header fields and values."""
-        return list(self._headers)
+        return list(self._snk_headers)
 
     @property
     def json(self):
@@ -273,28 +273,28 @@ class PackagePath:
     """A reference to a path in a package"""
 
     def __init__(self, name, hash, size, dist):
-        self._path = pathlib.PurePosixPath(name)
+        self._snk_path = pathlib.PurePosixPath(name)
         self.hash = FileHash(hash) if hash else None
         self.size = int(size) if size else None
         self.dist = dist
 
     def __getattr__(self, name):
-        return getattr(self._path, name)
+        return getattr(self._snk_path, name)
 
     def __str__(self):
-        return str(self._path)
+        return str(self._snk_path)
 
     def __fspath__(self):
-        return str(self._path)
+        return str(self._snk_path)
 
     def __repr__(self):
-        return f"PackagePath({str(self._path)!r})"
+        return f"PackagePath({str(self._snk_path)!r})"
 
     def __eq__(self, other):
-        return isinstance(other, PackagePath) and self._path == other._path
+        return isinstance(other, PackagePath) and self._snk_path == other._snk_path
 
     def __hash__(self):
-        return hash(self._path)
+        return hash(self._snk_path)
 
     def read_text(self, encoding="utf-8"):
         return self.locate().read_text(encoding=encoding)
@@ -345,7 +345,7 @@ class Distribution:
     """A Python distribution package, by its metadata's directory."""
 
     def __init__(self, path):
-        self._path = pathlib.Path(path)
+        self._snk_path = pathlib.Path(path)
 
     def read_text(self, filename):
         """Attempt to load metadata file given by the name.
@@ -354,13 +354,13 @@ class Distribution:
         :return: The text if found, otherwise None.
         """
         try:
-            return (self._path / filename).read_text(encoding="utf-8")
+            return (self._snk_path / filename).read_text(encoding="utf-8")
         except (FileNotFoundError, IsADirectoryError, NotADirectoryError, PermissionError):
             return None
 
     def locate_file(self, path):
         """Given a path to a file in this distribution, return a path to it."""
-        return self._path.parent / str(path)
+        return self._snk_path.parent / str(path)
 
     @classmethod
     def from_name(cls, name):
@@ -401,7 +401,7 @@ class Distribution:
         text = self.read_text("METADATA") or self.read_text("PKG-INFO")
         if text is None:
             try:
-                text = self._path.read_text(encoding="utf-8")  # (an old .egg-info that is a file)
+                text = self._snk_path.read_text(encoding="utf-8")  # (an old .egg-info that is a file)
             except OSError:
                 text = ""
         return PackageMetadata(text)
@@ -412,8 +412,8 @@ class Distribution:
         return self.metadata["Name"]
 
     @property
-    def _normalized_name(self):
-        return _normalize(self._path.name.rpartition(".")[0].partition("-")[0])
+    def _snk_normalized_name(self):
+        return _normalize(self._snk_path.name.rpartition(".")[0].partition("-")[0])
 
     @property
     def version(self):
@@ -514,8 +514,8 @@ def entry_points(**params):
     seen = set()
     found = []
     for dist in distributions():
-        if dist._normalized_name not in seen:
-            seen.add(dist._normalized_name)
+        if dist._snk_normalized_name not in seen:
+            seen.add(dist._snk_normalized_name)
             found.extend(dist.entry_points)
     return EntryPoints(found).select(**params)
 

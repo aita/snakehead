@@ -329,7 +329,7 @@ class A[T]:
     def __init__(self, v: T) -> None:
         self.v = v
 class B(A[int]):
-    def v(self) -> int:  #! error
+    def v(self) -> int:
         return 1
 print(B(1).v)
 === mention none raw

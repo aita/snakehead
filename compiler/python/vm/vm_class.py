@@ -430,7 +430,7 @@ def default_constant(g: Gen, c: Cls, f: FieldRec) -> tuple[int, Ty | None]:
             case Call(CBuiltin(built), [Expr(e=IntLit() | FloatLit() | StrLit(_, _, False) | Leaf("bool"))]) if built.op == "any_box":
                 k = constant(g, d)
                 if k is not None:
-                    return k
+                    return (k[0], k[1])
             case _:
                 pass
     raise Unsupported(f"the class default of {c.name}.{f.name} (not a constant) in the VM", c.loc[0])
@@ -547,8 +547,8 @@ def emit_class(g: Gen, c: Cls) -> None:
         for name, _ in fields:
             f = None if name.startswith("<") else class_default_of(c, name)
             if f is not None:
-                k = default_constant(g, c, f)
-                defaults.append((index_of(name), *k))
+                const, typed = default_constant(g, c, f)
+                defaults.append((index_of(name), const, typed))
     u32(b, len(defaults))
     for i, k, of in defaults:
         u32(b, i)

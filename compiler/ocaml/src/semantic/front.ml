@@ -1168,6 +1168,7 @@ and load_unit_anew ~again ~may st (u : unit_) =
             (* (a typed module's Enums as dynamic code has them, Enum_twins, keep its hints) *)
             let plain = !Syntax.Plain_hints.on && dynamic && not (Enum_twins.is_twin u.pyname) in
             if !Syntax.Plain_hints.on && not dynamic then Syntax.Plain_hints.typed_code := true;
+            if !Syntax.Plain_hints.on && dynamic && !Syntax.Plain_hints.found = None && List.exists Syntax.Diag.anywhere Syntax.Plain_hints.of_hints then raise Syntax.Plain_hints.Hints_looked_at;
             let parsed = if plain then Syntax.Plain_hints.module_ (Syntax.Singledispatch.module_ parsed) else parsed in
             let parsed = if dynamic then Syntax.Type_aliases.module_ parsed else parsed in
             let parsed = if plain then Syntax.Plain_hints.without_unread parsed else parsed in
@@ -3899,10 +3900,22 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
             | Some (_, _, path), Some display when Project.own_module path ->
               List.map (fun (loc, name) -> (display, loc, name, true)) (Unreached.left_out found path (Syntax.Mangle.module_ (Syntax.Parse.module_ m.source)))
             | _ -> []) p.modules) in
-    let reported = Untyped.warn ~left_out p in
-    Hint_conflicts.check p;
-    Unchecked.warn ~reported p;
-    Syntax.Diag.flush_warnings ~judged:(judged_ignores p) ~default:source ();
+    let of_hints tag = List.mem tag Syntax.Plain_hints.of_hints in
+    let look () = let reported = Untyped.warn ~left_out p in Hint_conflicts.check p; Unchecked.warn ~reported p in
+    if !Syntax.Plain_hints.looking then begin
+      look ();
+      (* (one that was loaded before has had its say: load_as_hinted) *)
+      if not !Syntax.Diag.said then Syntax.Plain_hints.found := Some (List.filter (fun (w : Syntax.Diag.warning) -> of_hints w.wtag) !Syntax.Diag.warnings,
+                                        List.filter (fun (_, (i : Syntax.Diag.ignore_)) -> of_hints i.itag) (judged_ignores p))
+    end else begin
+      let judged = match !Syntax.Plain_hints.found with
+        | Some (ws, ignores) when !Syntax.Plain_hints.on ->
+          Hint_conflicts.check p;
+          Syntax.Diag.warnings := ws @ !Syntax.Diag.warnings;
+          ignores @ List.filter (fun (_, (i : Syntax.Diag.ignore_)) -> not (of_hints i.itag)) (judged_ignores p)
+        | _ -> look (); judged_ignores p in
+      Syntax.Diag.flush_warnings ~judged ~default:source ()
+    end;
     if kept && Hashtbl.length Types.dynamic_mods > 0 then !lend p;
     if Lazy.force Syntax.Check_counts.enabled then Syntax.Check_counts.report ();
     p in
@@ -4618,13 +4631,13 @@ let load_program ?(project : Project.t = Project.empty) source : program =
   else
     let warnings = !Syntax.Diag.warnings in
     let module P = Syntax.Plain_hints in
-    Hashtbl.reset P.unread; Hashtbl.reset P.gone; P.guessed := []; P.no_guess := false; P.typed_code := false;
+    Hashtbl.reset P.unread; Hashtbl.reset P.gone; P.found := None; P.guessed := []; P.no_guess := false; P.typed_code := false; P.python_code := false;
     let plain () =
       Hashtbl.reset P.shown; Hashtbl.reset P.origins;
       Fun.protect ~finally:(fun () -> P.on := false) (fun () -> P.on := true; load_as_hinted ~project source) in
     let ids = !next_id, !next_site, Context.pctx.var_count in
     let again () = let a, b, c = ids in next_id := a; next_site := b; Context.pctx.var_count <- c; reset_by_id (); Syntax.Diag.warnings := warnings in
-    match plain () with
+    let rec loaded () = match plain () with
     (* (a guess that is no field's fault leaves a program without any type: once more without the guesses) *)
     | p when !P.guessed <> [] && not !P.no_guess && Hashtbl.fold (fun path () any -> any || not (Stdmods.in_dir path)) Anys.whole false ->
       again ();
@@ -4632,9 +4645,24 @@ let load_program ?(project : Project.t = Project.empty) source : program =
       ignore p;
       plain ()
     | p -> p
+    | exception P.Hints_looked_at -> looked ()
+    (* (what its hints leave open, as its hints have it; where that is an error, so is a hint that the program contradicts) *)
+    and looked () =
+      let strict = List.exists (fun t -> Syntax.Diag.mode_of t = As_error || Hashtbl.fold (fun file _ any -> any || Syntax.Diag.mode_in file t = As_error) Syntax.Diag.own false) P.of_hints in
+      Syntax.Diag.warnings := warnings;
+      P.looking := true;
+      (match Fun.protect ~finally:(fun () -> P.looking := false) (fun () -> load_as_hinted ~project source) with
+       | _ -> ()
+       | exception (Syntax.Diag.Error _ | Failure _) when not strict -> ());
+      if !P.found = None then P.found := Some ([], []);
+      again ();
+      loaded () in
+    let both = function Syntax.Diag.Error _ | Failure _ -> !P.typed_code && !P.python_code | _ -> false in
+    match Syntax.Diag.held_back ~again:both loaded with
+    | p -> p
     (* (with typed code in it: what goes between the two may need the hints still, as a generic class of dynamic code that typed code names with its
        type arguments does. An error is what the program with its hints has) *)
-    | exception ((Syntax.Diag.Error _ | Failure _) as e) when !P.typed_code ->
+    | exception e when both e ->
       if !Dynamic.why then prerr_endline (Printf.sprintf "%s: its hints bind, for: %s" !Syntax.Diag.file (match e with Syntax.Diag.Error (l, m) -> Printf.sprintf "%d:%d: %s" l.line (l.col + 1) m | e -> Printexc.to_string e));
       again ();
       Hashtbl.reset P.shown;

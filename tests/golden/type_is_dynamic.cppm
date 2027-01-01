@@ -63,6 +63,7 @@ struct Animal : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str name{};
+    Any dyn_attrs_{};
 
     // L11: def __init__(self, name: str) -> None:
     SNK_SMALL void init_(str name);
@@ -94,6 +95,7 @@ struct Reader : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any v{};
+    Any dyn_attrs_{};
 
     // L55: def __init__(self, v: int | str) -> None:
     SNK_SMALL void init_(Any v);
