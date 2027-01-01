@@ -222,7 +222,7 @@ can check: like CPython's extension modules, they may do whatever the program ma
 
   A `__len__` or `__bool__` that the program's class has not is not asked by the program's `if x:`. A program that loads modules calls the methods of its exported classes as those of a
   class with subclasses, which is slower than a direct call. On the VM its dicts with typed values (`dict[str, int]`) are those of dynamic code, about half as fast.
-- **What a loaded module is**: dynamic code. Its hints are not read, as CPython does not either, so an argument
+- **What a loaded module is**: dynamic code, in python mode whatever the project file says (`# snakehead: mode=snakehead` in it is a warning that it says nothing yet). Its hints are not read, as CPython does not either, so an argument
   of another type than a hint says is no error of the call; the functions of the program that it calls check theirs.
 - **The standard library** is there for it, `open()` too. What the program imports itself it shares, so that a `datetime.date` of the program's is one to the loaded
   module; the rest is a part of the program that is loaded when a module first asks for it, about 2.5 MB. (`typing`, `dataclasses`, `enum`, `collections`, `functools`,

@@ -377,12 +377,13 @@ let comments = Parse.once @@ fun src ->
 let in_source src = of_words (List.concat (fst (comments src)))
 
 (* What its top says that it is written in, if anything; an error there is said where the module is read (note) *)
-let dialect src =
+let dialect_at src =
   match fst (comments src) with
-  | words -> List.find_map (List.find_map (fun (_, w) -> match String.split_on_char '=' w with
-      | [ n; v ] when String.trim n = "mode" -> Dialect.of_name (String.trim v)
+  | words -> List.find_map (List.find_map (fun (at, w) -> match String.split_on_char '=' w with
+      | [ n; v ] when String.trim n = "mode" -> Option.map (fun d -> (at, d)) (Dialect.of_name (String.trim v))
       | _ -> None)) words
   | exception Diag.Error _ -> None
+let dialect src = Option.map snd (dialect_at src)
 
 (* What a word sets of the warnings, in a place's settings *)
 let set_warnings (s : Diag.settings) o value =

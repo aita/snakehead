@@ -366,6 +366,11 @@ let module_files ?image file =
 
 (* The program that imports [files], which is in no file: [root]. [rewrite]: a module's tree, where it is another than its file's *)
 let import_all ~name ~root ?(rewrite = fun _ -> None) files =
+  (* (a loaded module is dynamic code whatever it says: docs/design/loading.md, 3) *)
+  List.iter (fun (_, f) -> match Syntax.Options.dialect_at (Syntax.Parse.read_file f) with
+      | Some (at, Syntax.Dialect.Snakehead) ->
+        Syntax.Diag.remark ~file:f at "mode=snakehead says nothing yet in a module that a program loads while it runs: it runs in python mode, its hints comments"
+      | _ -> ()) files;
   let text = String.concat "" (List.map (fun (m, _) -> "import " ^ m ^ "\n") files) in
   Semantic.Front.loaded := Some (name, List.map snd files);
   Syntax.Loaded.source := Digest.to_hex (Digest.string (String.concat "\000" (List.concat_map (fun (m, f) -> [ m; Syntax.Parse.read_file f ]) (List.sort compare files))));

@@ -557,6 +557,10 @@ class Suite:
     def refusals(self) -> None:
         d = self.out / "refused"
         d.mkdir()
+        (d / "says_typed.py").write_text("# snakehead: mode=snakehead\ndef f(n: int) -> int:\n    return n\n", encoding="utf-8")
+        r = self.module(d / "says_typed.py", d / "says_typed.shbc")
+        self.expect("says_typed.py", f"exit status {r.returncode}\n{r.stderr}", "exit status 0\n")
+        self.expect("says_typed.py", r.stderr, "says_typed.py:1:14: warning: mode=snakehead says nothing yet in a module that a program loads while it runs")
         for name, (source, says) in NOT_COMPILED.items():
             (d / f"{name}.py").write_text(source, encoding="utf-8")
             r = self.module(d / f"{name}.py", d / f"{name}.shbc")
