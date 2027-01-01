@@ -460,3 +460,39 @@ Fastest iterations, ms; a ratio above 1: MIR's JIT is ahead. **The time in which
 - **The mean is 1.93 of PyPy** (1.77 before, on this machine). Two are twice as fast: `chaos` and `nqueens`. The furthest from it is `nbody`, of whose time 60% is the C library's `pow`, which PyPy calls too.
 - The two VMs by turns, the fastest of five: `nbody` 6.13 to 5.50, `nqueens` 23.6 to 17.5; the other four within 2%.
 - `are-we-fast-yet` without hints, by turns, the fastest of three runs (with the powers still in): thirteen within 2%, `Towers` 5.1 and 5.5. No PyPy, LuaJIT or C++ beside them this time.
+
+## 14. With the programs as their authors wrote them (2027-01-01, `d738226a9`)
+
+**The figures of `pyperformance` above are of programs that were edited**: the lines after `if __name__ == "__main__":` were a loop of ours, and `nqueens`, `nbody` and `chaos` were called by other functions than their own (found by `claude/05-bench-originals`, `ade614ce6`, `bench/ORIGINALS.md`).
+Of the originals, byte for byte, beside that branch's `pyperf.py`, the fastest of some four runs by turns, ms; the machine has 4 processors, nothing else ran:
+
+| | MIR | the baseline | PyPy | PyPy / MIR | edited, section 13 |
+|---|---:|---:|---:|---:|---:|
+| richards | 2.794 | 4.695 | 1.002 | 0.36 | 1.65 |
+| nqueens | 15.057 | 34.401 | 29.785 | 1.98 | 2.15 |
+| fannkuch | 39.882 | 118.931 | 61.836 | 1.55 | 1.76 |
+| nbody | 45.737 | 44.991 | 6.799 | 0.15 | 1.45 |
+| chaos | 7.333 | 8.610 | 6.341 | 0.86 | 3.45 |
+| deltablue | 0.368 | 0.566 | 0.299 | 0.81 | 1.64 |
+
+**The mean is 0.70 of PyPy, where the edited programs had 1.93. So the goal, twice PyPy, is not reached on `pyperformance`, nor nearly**, and what sections 12 and 13 say of it does not hold of the originals. The compiler's inference learns less there, and more is left to the JIT: the same `nbody` has most of its loops refused.
+What stops it: **`nbody`: one thing, a loop over a value of no known type** (`advance`, "a generator", three loops of four); `richards`: attributes of `Any`s by the VM, 5 and 4 million times in 400 rounds (the pc 31 of `schedule`, 40 of `IdleTask.fn`); `chaos`: an `Any` as another type, and
+`get_random_trafo`, which has the VM run an operation each time. `deltablue` was not looked into.
+`are-we-fast-yet` without hints runs the original code (but two lines of its harness); with hints its programs were rewritten too, so those columns do not hold either.
+
+## 15. `Bounce` (2027-01-01, `d738226a9`)
+
+The owner's question: why is it slow? `are-we-fast-yet` without hints, the fastest round and in brackets the median of 60, four runs by turns, ms; nothing else ran:
+
+| before the merge | MIR now | PyPy | the baseline |
+|---:|---:|---:|---:|
+| 46.6 (48.1) | 49.5 (51.5) | 48.0 (49.9) | 105.2 (108.1) |
+
+- **The 6% since the merge are where the code lies, not what it is.** The inner loop has 105 instructions (all its ways) where it had 104, and takes the same part of the time, 89 and 90%. The same code put 0, 16, 32 or 48 bytes behind a multiple of 64 takes 46.4, 41.8, 42.8 and 42.6 ms, and in a second measurement 48.3, 43.3, 44.9 and 44.3:
+  so the place is worth a tenth, and 42 is less than before the merge. With hints the order of the four is another (46.0, 47.9, 44.0, 45.7). Why a place is good is not known: no counter of the processor's can be read here.
+- **Beside the baseline it is twice as fast, beside PyPy level.** One step of a ball takes 3.3 ns. Without a bounce these are 56 instructions, 17 of them jumps.
+- **What could go**, by reading the loop; what each would gain is not measured: the length is asked for twice, by the loop and by the index (4 instructions); three jumps that another order of the blocks would save; whether the collector or somebody else wants something, each round (4); whether the fields are small ints (8), which only knowledge of the fields would save.
+  The branches of the four walls depend on the data, and PyPy has the same; what they cost is not known.
+
+**[Proposed]**: 1. loops' heads at a multiple of 64 and the blocks in an order with fewer jumps: small, in `write.py` and `mir.inc`, but the measurement above says that it has to be tried on all programs, as it may lose as well; 2. the second question for the length by `ranges.py`: small to middle. Both together might give 5 to 15% by guess, not twice.
+

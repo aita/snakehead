@@ -7,6 +7,7 @@
 dicts, natives). **Next**, by what stops loops now:
 
 - **The goal** (the owner): twice as fast as PyPy, on `pyperformance` too, and no benchmark given up that is behind. The benchmarks are not changed, **and what a library's function works out is not exchanged for something quicker** (the owner, of `pow`); the collector stays exact.
+- **The figures of `pyperformance` in the next lines are of edited programs. Of the originals the mean is 0.70 of PyPy** (`mir-bench.md`, 14): `nbody` 0.15, `richards` 0.36, `deltablue` 0.81, `chaos` 0.86.
 - **Where it stands** (`docs/design/mir-functions.md`, 9 to 18; `mir-bench.md`, 12 and 13): `are-we-fast-yet` without hints 3.63 of PyPy and 3.20 of LuaJIT, none behind; `Havlak`, `Mandelbrot`,
   `Bounce` are level with PyPy (1.07 to 1.16). `pyperformance`: 1.93 (richards 1.65, nqueens 2.15, fannkuch 1.76, nbody 1.45, chaos 3.45, deltablue 1.64). **The goal is reached on the first in the mean, on the second nearly, and there by two of six if each is asked for.**
 - **Next**: 1. `pyperformance`: `nbody`, `deltablue`, `richards`, `fannkuch`: the ends of sections 17 and 18 say where the time of the first three is. `Bounce` and `Mandelbrot` are one loop of code that is as good as PyPy's: only another form of it (several at once, less memory) would gain. 2. the compiler's time: large functions take
