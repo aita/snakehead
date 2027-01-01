@@ -3425,7 +3425,7 @@ file _dyn_enums_snakehead_sockets.cppm <snakehead_sockets.py> (its Enums in dyna
 26 25 
 34 32 
 file _dyn_enums_snakehead_sockets.impl.cpp <snakehead_sockets.py> (its Enums in dynamic code)
-25 1 # snakehead: dynamic
+25 1 # snakehead: mode=python
 29 0 
 43 25 
 85 26 
@@ -3444,7 +3444,7 @@ file _dyn_enums_snakehead_sockets.impl.cpp <snakehead_sockets.py> (its Enums in 
 315 310 
 337 319 
 f 26 393 1 <module>
-397 1 # snakehead: dynamic
+397 1 # snakehead: mode=python
 file gc.cppm ../../stdlib/gc.py
 file gc.impl.cpp ../../stdlib/gc.py
 32 19 def _collect() -> None: ...
@@ -6133,7 +6133,7 @@ f 128 158 88 longname
 165 218 
 170 219 
 f 166 173 218 _own_Purpose
-180 1 # snakehead: dynamic
+180 1 # snakehead: mode=python
 184 0 
 215 32 
 471 33 
@@ -6202,7 +6202,7 @@ f 166 173 218 _own_Purpose
 1871 217 
 1885 226 
 f 181 2180 1 <module>
-2184 1 # snakehead: dynamic
+2184 1 # snakehead: mode=python
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
 51 380 def _floor(x: float, /) -> int: ...
@@ -8960,7 +8960,7 @@ f 866 873 282 _own_HTTPStatus
 876 291 
 881 292 
 f 877 884 291 _own_HTTPMethod
-891 1 # snakehead: dynamic
+891 1 # snakehead: mode=python
 895 0 
 999 162 
 1235 165 
@@ -9043,9 +9043,9 @@ f 877 884 291 _own_HTTPMethod
 2592 281 
 2918 290 
 f 892 3109 1 <module>
-3113 1 # snakehead: dynamic
+3113 1 # snakehead: mode=python
 g 3525
-3526 1 # snakehead: dynamic
+3526 1 # snakehead: mode=python
 file urllib.cppm ../../stdlib/urllib/__init__.py
 file urllib.impl.cpp ../../stdlib/urllib/__init__.py
 file urllib.parse.cppm ../../stdlib/urllib/parse.py
@@ -14170,121 +14170,121 @@ l 602 606
 629 157 m = urllib.request.HTTPPasswordMgrWithDefaultRealm()
 632 158 m.add_password(None, base, "me", "pw")
 635 159 opener = urllib.request.build_opener(urllib.request.HTTPBasicAuthHandler(m))
-641 160 opener.addheaders = [("User-agent", "mine")]
-648 161 print(opener.open(base + "/secret").read(), opener.open(base + "/x").read())
-662 162 show(base + "/secret")
-f 447 665 134 plain
-667 177 name, headers = urllib.request.urlretrieve(base + "/json", to, lambda n, size, total: seen.append((n, size, total)))
-f 668 678 177 <lambda>
-681 165 def files(base):
-693 166 folder = tempfile.mkdtemp()
-720 167 path = os.path.join(folder, "a b.txt")
-733 168 with open(path, "w") as f:
-746 169 f.write("a file")
-l 743 747
-748 170 url = urllib.request.pathname2url(path, add_scheme=True)
-751 171 print(folder_text(url, folder), folder_text(urllib.request.url2pathname(url, require_scheme=True), folder))
-757 172 with urllib.request.urlopen(url) as r:
-767 173 print(r.read(), r.headers["Content-Length"], r.headers["Content-Type"])
-l 765 777
-778 172 with urllib.request.urlopen(url) as r:
-l 778 792
-l 764 793
-l 794 798
-800 174 show("file://" + folder + "/none")
-804 175 seen = []
-806 176 to = os.path.join(folder, "got")
-818 177 name, headers = urllib.request.urlretrieve(base + "/json", to, lambda n, size, total: seen.append((n, size, total)))
-g 827
-828 177 name, headers = urllib.request.urlretrieve(base + "/json", to, lambda n, size, total: seen.append((n, size, total)))
-833 178 print(name == to, headers["Content-Length"], seen)
-840 179 with open(to) as f:
-854 180 print(f.read())
-l 850 856
-857 181 os.unlink(to)
-859 182 os.unlink(path)
-862 183 os.rmdir(folder)
-f 682 869 165 files
-872 186 def proxied(base):
-877 188 handler = urllib.request.ProxyHandler({"http": base})
-890 189 saved = {name: os.environ.pop(name) for name in ("no_proxy", "NO_PROXY") if name in os.environ}
-904 190 opener = urllib.request.build_opener(handler)
-908 191 print(opener.open("http://elsewhere.test/page").read())
-914 192 for n, v in saved.items():
-920 193 os.environ[n] = v
-925 192 for n, v in saved.items():
-928 194 print(urllib.request.proxy_bypass_environment("a.test:80", {"no": "b.test, .test"}), urllib.request.proxy_bypass_environment("a.test", {"no": "b.test"}))
-f 873 940 186 proxied
-943 197 def secure():
-950 198 fd, server_file = tempfile.mkstemp()
-968 199 os.write(fd, SERVER.encode())
-971 200 os.close(fd)
-973 201 context = ssl.create_default_context(cadata=CA)
-994 202 with http.server.ThreadingHTTPSServer(("127.0.0.1", 0), Handler, certfile=server_file) as server:
-1007 203 t = threading.Thread(target=server.serve_forever)
-1018 204 t.start()
-1020 205 port = server.server_address[1]
-1026 206 show(f"https://localhost:{port}/tls", context=context)
-1032 207 show(f"https://localhost:{port}/moved", context=context)
-1038 208 show(f"https://localhost:{port}/tls")
-1044 209 c = http.client.HTTPSConnection("localhost", port, context=context)
-1051 210 c.request("GET", "/direct")
-1052 211 r = c.getresponse()
-1054 212 print(r.status, r.read())
-1057 213 c.close()
-1058 214 server.shutdown()
-1059 215 t.join()
-l 999 1060
-1061 216 os.unlink(server_file)
-f 944 1063 197 secure
-1066 4 import http.client
-1084 5 import http.server
-1085 6 import json
-1086 7 import os
-1087 9 import ssl
-1088 10 import tempfile
-1089 12 import urllib.error
-1090 13 import urllib.parse
-1091 14 import urllib.request
-1092 0 
-1102 16 CA = """-----BEGIN CERTIFICATE-----
-1105 28 SERVER = """-----BEGIN CERTIFICATE-----
-1108 106 daemon_threads = False
-1110 107 
-1112 106 daemon_threads = False
-1124 219 with Threaded(("127.0.0.1", 0), Handler) as server:
-1136 220 t = threading.Thread(target=server.serve_forever)
-1151 221 t.start()
-1153 222 base = "http://127.0.0.1:%d" % server.server_address[1]
-1162 223 plain(base)
-1165 224 files(base)
-1168 225 proxied(base)
-1170 226 server.shutdown()
-1172 227 t.join()
-l 1127 1174
-1175 228 secure()
-1177 229 show(base + "/closed")
-f 1067 1182 1 <module>
-1186 4 import http.client
-g 1312
-1313 4 import http.client
-g 1316
-1317 4 import http.client
-g 1319
-1320 4 import http.client
-g 1322
-1323 4 import http.client
-g 1325
-1326 4 import http.client
-g 1328
-1329 4 import http.client
-g 1348
-1349 4 import http.client
-g 1352
-1353 4 import http.client
-g 1355
-1356 4 import http.client
-g 1421
-1422 4 import http.client
-g 1424
-1425 4 import http.client
+640 160 opener.addheaders = [("User-agent", "mine")]
+647 161 print(opener.open(base + "/secret").read(), opener.open(base + "/x").read())
+661 162 show(base + "/secret")
+f 447 664 134 plain
+666 177 name, headers = urllib.request.urlretrieve(base + "/json", to, lambda n, size, total: seen.append((n, size, total)))
+f 667 677 177 <lambda>
+680 165 def files(base):
+692 166 folder = tempfile.mkdtemp()
+719 167 path = os.path.join(folder, "a b.txt")
+732 168 with open(path, "w") as f:
+745 169 f.write("a file")
+l 742 746
+747 170 url = urllib.request.pathname2url(path, add_scheme=True)
+750 171 print(folder_text(url, folder), folder_text(urllib.request.url2pathname(url, require_scheme=True), folder))
+756 172 with urllib.request.urlopen(url) as r:
+766 173 print(r.read(), r.headers["Content-Length"], r.headers["Content-Type"])
+l 764 776
+777 172 with urllib.request.urlopen(url) as r:
+l 777 791
+l 763 792
+l 793 797
+799 174 show("file://" + folder + "/none")
+803 175 seen = []
+805 176 to = os.path.join(folder, "got")
+817 177 name, headers = urllib.request.urlretrieve(base + "/json", to, lambda n, size, total: seen.append((n, size, total)))
+g 826
+827 177 name, headers = urllib.request.urlretrieve(base + "/json", to, lambda n, size, total: seen.append((n, size, total)))
+832 178 print(name == to, headers["Content-Length"], seen)
+839 179 with open(to) as f:
+853 180 print(f.read())
+l 849 855
+856 181 os.unlink(to)
+858 182 os.unlink(path)
+861 183 os.rmdir(folder)
+f 681 868 165 files
+871 186 def proxied(base):
+876 188 handler = urllib.request.ProxyHandler({"http": base})
+889 189 saved = {name: os.environ.pop(name) for name in ("no_proxy", "NO_PROXY") if name in os.environ}
+903 190 opener = urllib.request.build_opener(handler)
+907 191 print(opener.open("http://elsewhere.test/page").read())
+913 192 for n, v in saved.items():
+919 193 os.environ[n] = v
+924 192 for n, v in saved.items():
+927 194 print(urllib.request.proxy_bypass_environment("a.test:80", {"no": "b.test, .test"}), urllib.request.proxy_bypass_environment("a.test", {"no": "b.test"}))
+f 872 939 186 proxied
+942 197 def secure():
+949 198 fd, server_file = tempfile.mkstemp()
+967 199 os.write(fd, SERVER.encode())
+970 200 os.close(fd)
+972 201 context = ssl.create_default_context(cadata=CA)
+993 202 with http.server.ThreadingHTTPSServer(("127.0.0.1", 0), Handler, certfile=server_file) as server:
+1006 203 t = threading.Thread(target=server.serve_forever)
+1017 204 t.start()
+1019 205 port = server.server_address[1]
+1025 206 show(f"https://localhost:{port}/tls", context=context)
+1031 207 show(f"https://localhost:{port}/moved", context=context)
+1037 208 show(f"https://localhost:{port}/tls")
+1043 209 c = http.client.HTTPSConnection("localhost", port, context=context)
+1050 210 c.request("GET", "/direct")
+1051 211 r = c.getresponse()
+1053 212 print(r.status, r.read())
+1056 213 c.close()
+1057 214 server.shutdown()
+1058 215 t.join()
+l 998 1059
+1060 216 os.unlink(server_file)
+f 943 1062 197 secure
+1065 4 import http.client
+1083 5 import http.server
+1084 6 import json
+1085 7 import os
+1086 9 import ssl
+1087 10 import tempfile
+1088 12 import urllib.error
+1089 13 import urllib.parse
+1090 14 import urllib.request
+1091 0 
+1101 16 CA = """-----BEGIN CERTIFICATE-----
+1104 28 SERVER = """-----BEGIN CERTIFICATE-----
+1107 106 daemon_threads = False
+1109 107 
+1111 106 daemon_threads = False
+1123 219 with Threaded(("127.0.0.1", 0), Handler) as server:
+1135 220 t = threading.Thread(target=server.serve_forever)
+1150 221 t.start()
+1152 222 base = "http://127.0.0.1:%d" % server.server_address[1]
+1161 223 plain(base)
+1164 224 files(base)
+1167 225 proxied(base)
+1169 226 server.shutdown()
+1171 227 t.join()
+l 1126 1173
+1174 228 secure()
+1176 229 show(base + "/closed")
+f 1066 1181 1 <module>
+1185 4 import http.client
+g 1311
+1312 4 import http.client
+g 1315
+1316 4 import http.client
+g 1318
+1319 4 import http.client
+g 1321
+1322 4 import http.client
+g 1324
+1325 4 import http.client
+g 1327
+1328 4 import http.client
+g 1347
+1348 4 import http.client
+g 1351
+1352 4 import http.client
+g 1354
+1355 4 import http.client
+g 1420
+1421 4 import http.client
+g 1423
+1424 4 import http.client
