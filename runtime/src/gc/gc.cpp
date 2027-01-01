@@ -25,11 +25,6 @@
 #include <algorithm>
 #include <bit>
 #include <chrono>
-#include <csetjmp>
-#if defined(SNAKEHEAD_GC_GENERATIONAL)
-#include <dlfcn.h>
-#include <unwind.h>
-#endif
 #include <cstdlib>
 #include <iterator>
 #include <map>
@@ -409,7 +404,6 @@ struct Generations {
 #if defined(SNAKEHEAD_GC_GENERATIONAL)
     /* "moving the young", below */
     bool moving = false;          /* SNAKEHEAD_GC_MOVE=0: nothing is moved */
-    bool scan_stack = false;      /* SNAKEHEAD_GC_MOVE_SCAN=1: what a word of the C++ stack may refer to stays */
     /* Where the next copies of each size go: a page of old objects, and a run of its free cells. */
     struct To {
         PageHeader *page = nullptr;
@@ -419,7 +413,7 @@ struct Generations {
     std::vector<PageHeader *> sparse[size_classes];   /* pages with few old objects, which what is made goes into again */
     std::vector<std::uintptr_t> still;  /* addresses C was given since the last move: what is there stays, and is old after it */
     std::vector<std::uintptr_t> stay;   /* the cells that stay for those, and for the words of the stack, sorted */
-    std::uint64_t moves = 0, moved = 0, moved_bytes = 0, rooted = 0, loose = 0, loose_cells = 0;
+    std::uint64_t moves = 0, moved = 0, moved_bytes = 0, rooted = 0, loose = 0;
     std::int64_t move_ns = 0, longest_move_ns = 0;
 #endif
 };
@@ -2981,10 +2975,10 @@ void report_generations() noexcept
                  r.pages.size(), double(g.mark_ns) / 1e6, double(g.sweep_ns) / 1e6, double(g.longest_ns) / 1e6, double(g.finish_ns) / 1e6, (unsigned long long)g.forced,
                  (unsigned long long)g.noted, (unsigned long long)g.held);
 #if defined(SNAKEHEAD_GC_GENERATIONAL)
-    std::fprintf(stderr, "GC moving: %llu collections of the young, %llu objects moved, %.1f MB; left where they are for a root %llu, for the stack alone %llu (of %llu cells); "
+    std::fprintf(stderr, "GC moving: %llu collections of the young, %llu objects moved, %.1f MB; left where they are for a root %llu, as C has the address %llu; "
                  "%.1f ms, the longest %.3f ms\n",
                  (unsigned long long)g.moves, (unsigned long long)g.moved, double(g.moved_bytes) / 1e6, (unsigned long long)g.rooted, (unsigned long long)g.loose,
-                 (unsigned long long)g.loose_cells, double(g.move_ns) / 1e6, double(g.longest_move_ns) / 1e6);
+                 double(g.move_ns) / 1e6, double(g.longest_move_ns) / 1e6);
 #endif
 }
 
@@ -3005,7 +2999,6 @@ void open_generations(Heap &h) noexcept
     h.state.generational = g.on;
 #if defined(SNAKEHEAD_GC_GENERATIONAL)
     g.moving = g.on && number_of("SNAKEHEAD_GC_MOVE", 1) != 0;
-    g.scan_stack = number_of("SNAKEHEAD_GC_MOVE_SCAN", 0) != 0;
 #endif
     if (std::getenv("SNAKEHEAD_GC_REPORT") != nullptr)
         std::atexit(report_generations);
