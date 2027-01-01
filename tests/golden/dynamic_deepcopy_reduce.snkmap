@@ -147,59 +147,59 @@ g 576
 982 266 def _keep_alive(x, memo):
 989 267 """Keeps a reference to the object x in the memo.
 992 276 kept = memo.get(id(memo), _nil)
-1001 277 if kept is not _nil:
-1003 278 kept.append(x)
-1006 281 memo[id(memo)]=[x]
-1013 284 def _reconstruct(x, memo, func, args,
-1023 286 deep = memo is not None
-1047 287 if type(args) is tuple and len(args) == 0:
-1056 288 y = func()
-1060 290 if deep and args:
-1064 291 args = [_deepcopy(arg, memo) for arg in args]
-1076 292 y = func(*args)
-1084 293 if deep:
-1087 294 memo[id(x)] = y
-1091 296 if state is not None:
-1095 297 if deep:
-1097 298 flat = _flat_attributes(state)
-1099 299 state = flat if flat is not None else _deepcopy(state, memo)
-1122 300 if hasattr(y, '__setstate__'):
-1126 301 y.__setstate__(state)
-1132 303 if isinstance(state, tuple) and len(state) == 2:
-1140 304 state, slotstate = state
-1145 306 slotstate = None
-1147 307 if state is not None:
-1151 308 for key, value in state.items():
-1160 309 __put__(y, key, value)
-1165 310 if slotstate is not None:
-1169 311 for key, value in slotstate.items():
-1179 312 __put__(y, key, value)
-1189 314 if listiter is not None:
-1197 315 if deep:
-1203 316 for item in listiter:
-1206 317 item = _deepcopy(item, memo)
-1207 318 y.append(item)
-1214 320 for item in listiter:
-1217 321 y.append(item)
-1223 322 if dictiter is not None:
-1232 323 if deep:
-1239 324 for key, value in dictiter:
-1246 325 key = _deepcopy(key, memo)
-1247 326 value = _deepcopy(value, memo)
-1248 327 y[key] = value
-1255 329 for key, value in dictiter:
-1262 330 y[key] = value
-1268 331 return y
-1276 334 def replace(obj: Any, /, **changes: Any) -> Any:
-1280 335 """Return a new object replacing specified fields with new values.
-1282 340 func = getattr(obj, '__replace__', None)
-1284 341 if func is None:
-1286 342 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
-1293 343 return func(**changes)
-1300 0 
-1306 74 error = Error   # backward compatibility
-1308 140 _nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
-1313 0 
+1003 277 if kept is not _nil:
+1005 278 kept.append(x)
+1008 281 memo[id(memo)]=[x]
+1015 284 def _reconstruct(x, memo, func, args,
+1025 286 deep = memo is not None
+1049 287 if type(args) is tuple and len(args) == 0:
+1058 288 y = func()
+1062 290 if deep and args:
+1066 291 args = [_deepcopy(arg, memo) for arg in args]
+1078 292 y = func(*args)
+1086 293 if deep:
+1089 294 memo[id(x)] = y
+1093 296 if state is not None:
+1097 297 if deep:
+1099 298 flat = _flat_attributes(state)
+1101 299 state = flat if flat is not None else _deepcopy(state, memo)
+1124 300 if hasattr(y, '__setstate__'):
+1128 301 y.__setstate__(state)
+1134 303 if isinstance(state, tuple) and len(state) == 2:
+1142 304 state, slotstate = state
+1147 306 slotstate = None
+1149 307 if state is not None:
+1153 308 for key, value in state.items():
+1162 309 __put__(y, key, value)
+1167 310 if slotstate is not None:
+1171 311 for key, value in slotstate.items():
+1181 312 __put__(y, key, value)
+1191 314 if listiter is not None:
+1199 315 if deep:
+1205 316 for item in listiter:
+1208 317 item = _deepcopy(item, memo)
+1209 318 y.append(item)
+1216 320 for item in listiter:
+1219 321 y.append(item)
+1225 322 if dictiter is not None:
+1234 323 if deep:
+1241 324 for key, value in dictiter:
+1248 325 key = _deepcopy(key, memo)
+1249 326 value = _deepcopy(value, memo)
+1250 327 y[key] = value
+1257 329 for key, value in dictiter:
+1264 330 y[key] = value
+1270 331 return y
+1278 334 def replace(obj: Any, /, **changes: Any) -> Any:
+1282 335 """Return a new object replacing specified fields with new values.
+1284 340 func = getattr(obj, '__replace__', None)
+1286 341 if func is None:
+1288 342 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
+1295 343 return func(**changes)
+1302 0 
+1308 74 error = Error   # backward compatibility
+1310 140 _nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
+1315 0 
 file _dyn_class_parts.cppm ../../stdlib/_dyn_class_parts.py
 file _dyn_class_parts.impl.cpp ../../stdlib/_dyn_class_parts.py
 25 18 def attributes(f: Any, /) -> Any:
@@ -247,50 +247,50 @@ file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
 261 87 def pop(self, key, *default):
 273 88 if default:
 276 89 return self._snk_d.pop(key, default[0])
-285 90 return self._snk_d.pop(key)
-290 92 def popitem(self):
-296 93 return self._snk_d.popitem()
-303 95 def clear(self):
-308 96 self._snk_d.clear()
-314 98 def update(self, /, *args, **kwds):
-321 99 self._snk_merge(self._snk_d, "update", args, kwds)
-325 101 def _snk_merge(self, d, what, args, kwds):
-329 102 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
-336 103 if len(args) > 1:
-339 104 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
-349 105 for other in args:
-352 106 _fill(d, other)
-358 107 for key in kwds:
-362 108 d[key] = kwds[key]
-374 111 def _fill(d, other):
+286 90 return self._snk_d.pop(key)
+291 92 def popitem(self):
+297 93 return self._snk_d.popitem()
+304 95 def clear(self):
+309 96 self._snk_d.clear()
+315 98 def update(self, /, *args, **kwds):
+322 99 self._snk_merge(self._snk_d, "update", args, kwds)
+326 101 def _snk_merge(self, d, what, args, kwds):
+330 102 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
+337 103 if len(args) > 1:
+340 104 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
+350 105 for other in args:
+353 106 _fill(d, other)
+359 107 for key in kwds:
+363 108 d[key] = kwds[key]
+375 111 def _fill(d, other):
 382 113 if isinstance(other, DictBase):
 384 114 d.update(other._snk_held())
-390 116 d.update(other)
-399 0 
-405 28 _nothing = _Nothing()   # (what no dict of the program's holds)
-407 826 def update(self, other=(), /, **kwds):
-413 0 
-g 488
-g 491
-g 494
-g 497
-g 500
-g 503
-g 506
-g 509
-g 512
-g 515
-g 518
-g 521
-g 524
-g 527
-g 530
-g 535
-g 540
-g 544
-g 547
-g 550
-g 555
+392 116 d.update(other)
+401 0 
+407 28 _nothing = _Nothing()   # (what no dict of the program's holds)
+409 826 def update(self, other=(), /, **kwds):
+415 0 
+g 490
+g 493
+g 496
+g 499
+g 502
+g 505
+g 508
+g 511
+g 514
+g 517
+g 520
+g 523
+g 526
+g 529
+g 532
+g 537
+g 542
+g 546
+g 549
+g 552
+g 557
 file _dyn_vars.cppm ../../stdlib/_dyn_vars.py
 39 41 class ObjectDict(DictBase):
 file _dyn_vars.impl.cpp ../../stdlib/_dyn_vars.py
@@ -507,48 +507,48 @@ f 101 105 32 __reduce__
 112 40 self.x = 1
 f 109 113 39 __init__
 116 43 def main():
-147 44 k = Kept()
-149 45 k.b.append(k.b[1])
-152 46 c = copy.deepcopy(k)
-154 47 print(c.a, c.b, c.b is k.b, c.b[1] is c.b[2], c.b[1] is k.b[1])
-181 48 for i in range(3):
-184 49 f = Flat(i)
-185 50 f.b = None if i == 1 else i * 0.5
-186 51 g = copy.deepcopy(f)
-188 52 print(g.a, g.b, g.__dict__, vars(g) == vars(f), g is f)
-205 53 k.a = k
-206 54 c = copy.deepcopy(k)
-208 55 print(c.a is c, c is k)
-214 56 print(copy.deepcopy(Bare()).n, copy.copy(Flat(7)).__dict__)
-223 57 f = Flat(1)
-224 58 f.late = 5
-226 59 print(f.__dict__, copy.deepcopy(f).late, list(vars(f).items()))
-237 60 d = f.__dict__
-239 61 d.update({"a": 8, "late": [1]})
-250 62 print(f.a, f.late, len(d), "b" in d)
-258 63 x = [Flat(2).__dict__] * 2
-262 64 y = copy.deepcopy(x)
-264 65 print(y, y[0] is y[1])
-f 117 268 43 main
-271 4 import copy
-276 0 
-279 37 __slots__ = ("x",)
-282 68 main()
-f 272 283 1 <module>
-287 4 import copy
-g 375
-376 4 import copy
-g 378
-379 4 import copy
-g 381
-382 4 import copy
-g 399
-400 4 import copy
-g 403
-404 4 import copy
-g 422
-423 4 import copy
-g 425
-426 4 import copy
-g 441
-442 4 import copy
+146 44 k = Kept()
+148 45 k.b.append(k.b[1])
+154 46 c = copy.deepcopy(k)
+156 47 print(c.a, c.b, c.b is k.b, c.b[1] is c.b[2], c.b[1] is k.b[1])
+183 48 for i in range(3):
+186 49 f = Flat(i)
+187 50 f.b = None if i == 1 else i * 0.5
+188 51 g = copy.deepcopy(f)
+190 52 print(g.a, g.b, g.__dict__, vars(g) == vars(f), g is f)
+207 53 k.a = k
+208 54 c = copy.deepcopy(k)
+210 55 print(c.a is c, c is k)
+216 56 print(copy.deepcopy(Bare()).n, copy.copy(Flat(7)).__dict__)
+225 57 f = Flat(1)
+226 58 f.late = 5
+228 59 print(f.__dict__, copy.deepcopy(f).late, list(vars(f).items()))
+239 60 d = f.__dict__
+241 61 d.update({"a": 8, "late": [1]})
+255 62 print(f.a, f.late, len(d), "b" in d)
+263 63 x = [Flat(2).__dict__] * 2
+267 64 y = copy.deepcopy(x)
+269 65 print(y, y[0] is y[1])
+f 117 273 43 main
+276 4 import copy
+281 0 
+284 37 __slots__ = ("x",)
+287 68 main()
+f 277 288 1 <module>
+292 4 import copy
+g 380
+381 4 import copy
+g 383
+384 4 import copy
+g 386
+387 4 import copy
+g 404
+405 4 import copy
+g 408
+409 4 import copy
+g 427
+428 4 import copy
+g 430
+431 4 import copy
+g 446
+447 4 import copy

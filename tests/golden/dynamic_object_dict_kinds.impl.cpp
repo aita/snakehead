@@ -35,11 +35,14 @@ void D::init_(Any x, Int y)
 // L17: def __init__(self):
 SNK_SMALL void A::init_()
 {
-    SNK_DEF("__init__", 17, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 17, void);
 
+    static constinit const py::dyn::Site site_setup_1{"setup"};  SNK_ROOTS(this);
     this->p2 = py::stored<Any>(this, py::box(Int(1)));  SNK_GC();
     this->p1 = py::stored<Any>(this, py::box(Int(2)));  SNK_GC();
-    setup();  SNK_CHECK(17);
+    static_cast<void>(py::dyn::is_a_plainly<A>(py::box(this))
+            ? (py::dyn::as_a<A>(py::box(this))->setup() , Any())
+            : py::dyn::callmethod(site_setup_1, py::box(this), {}));  SNK_CHECK_GC(17);
 }
 
 // L18: def setup(self):

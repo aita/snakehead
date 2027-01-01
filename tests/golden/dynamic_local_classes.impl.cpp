@@ -376,23 +376,33 @@ Generator<Any, Any, Any>* snk_u_walkZpZflocalsZgZpNode::snk_u_ZuZuiter_Zu()
 std::tuple<snk_u_simpleZpZflocalsZgZpC*, Any, Any, str, str, bool, bool> simple(Int n)
 {
     SNK_DEF("simple", 13, std::tuple<snk_u_simpleZpZflocalsZgZpC*, Any, Any, str, str, bool, bool>);
-    SNK_ROOTS(n, (py::stack<snk_u_simpleZpZflocalsZgZpC>) c_obj, (snk_u_simpleZpZflocalsZgZpC*) c,
-            (Any) tmp_1);
 
+    static constinit const py::dyn::Site site_twice_1{"twice"};
+    static constinit const py::dyn::Site site_a_1{"a"};
+            SNK_ROOTS(n, (py::stack<snk_u_simpleZpZflocalsZgZpC>) c_obj,
+                    (snk_u_simpleZpZflocalsZgZpC*) c, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     py::stack<snk_u_simpleZpZflocalsZgZpC> c_obj;  SNK_KEEP(c_obj);
 
     snk_u_simpleZpZflocalsZgZpC* c = py::init(py::make<snk_u_simpleZpZflocalsZgZpC>(), py::box(n));
             SNK_KEEP(c); SNK_GC();
     // L29: return c, c.twice().a, C.kind, C.__name__, C.__qualname__, c == C(n), C(1) == 1
-    snk_u_simpleZpZflocalsZgZpC* twice_1 = c->twice();  SNK_CHECK(29);
-    Any tmp_1 = twice_1->a;  SNK_KEEP(tmp_1);
+    Any tmp_1 = py::box(c);  SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
+    Any tmp_2 = py::dyn::is_exactly_plainly<snk_u_simpleZpZflocalsZgZpC>(tmp_1)
+            ? py::box(py::dyn::as_a<snk_u_simpleZpZflocalsZgZpC>(tmp_1)->twice())
+            : py::dyn::callmethod(site_twice_1, tmp_1, {});
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(29);
+    Any tmp_3 = py::dyn::is_exactly<snk_u_simpleZpZflocalsZgZpC>(tmp_2)
+            ? py::dyn::as_a<snk_u_simpleZpZflocalsZgZpC>(tmp_2)->a
+            : py::dyn::is_exactly<snk_u_reducesZpZflocalsZgZpC>(tmp_2)
+            ? py::dyn::as_a<snk_u_reducesZpZflocalsZgZpC>(tmp_2)->a
+            : py::dyn::getattr(site_a_1, tmp_2);  SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK(29);
     bool eq_1 = c->eq_(py::box(py::init(py::make<snk_u_simpleZpZflocalsZgZpC>(), py::box(n))));
             SNK_DROP(n); SNK_CHECK_GC(29);
     snk_u_simpleZpZflocalsZgZpC* part_compared_0 = py::init(c_obj.make(), py::box(Int(1)));
             SNK_GC();
     std::int64_t part_compared_1 = 1;
     bool part_compared_2 = false;
-    return {c, tmp_1, dynamic_local_classes::snk_u_Zudyncls_simpleZpZflocalsZgZpCZd_kind, "C",
+    return {c, tmp_3, dynamic_local_classes::snk_u_Zudyncls_simpleZpZflocalsZgZpCZd_kind, "C",
             "simple.<locals>.C", eq_1, part_compared_2};
 }
 

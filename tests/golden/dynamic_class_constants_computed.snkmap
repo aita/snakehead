@@ -284,17 +284,17 @@ f 28 37 9 out
 47 24 return self.depth + 0.5
 f 41 51 23 out
 54 0 
-71 7 gain = 2
-74 13 k = Knobs()
-76 14 print(k.out(5))
-81 15 for n, v in [("ga" + "in", 3), ("other", 4)]:
-92 16 setattr(k, n, v)
-102 17 print(k.out(5), Knobs().out(5))
-109 21 depth = 8
-113 27 p = Panel()
-117 28 p.__dict__["depth"] = 1
-124 29 print(p.out(), Panel().out())
-f 55 128 1 <module>
-132 0 
-g 187
-g 209
+73 7 gain = 2
+76 13 k = Knobs()
+78 14 print(k.out(5))
+83 15 for n, v in [("ga" + "in", 3), ("other", 4)]:
+94 16 setattr(k, n, v)
+104 17 print(k.out(5), Knobs().out(5))
+111 21 depth = 8
+115 27 p = Panel()
+119 28 p.__dict__["depth"] = 1
+126 29 print(p.out(), Panel().out())
+f 55 133 1 <module>
+137 0 
+g 192
+g 214

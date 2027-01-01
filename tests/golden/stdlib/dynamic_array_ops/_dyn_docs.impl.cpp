@@ -32,12 +32,11 @@ void note(Any module_, Any docs)
 
     static constinit const py::dyn::Site site_setdefault_1{"setdefault"};
     static constinit const py::dyn::Site site_append_1{"append"};
-    static constinit const py::dyn::Site site_append_2{"append"};
     Any name = py::dyn::unbound();
     Any held = py::dyn::unbound();
     Any _dyn_name_12_4;
             SNK_ROOTS_IN(py::ctx(), module_, docs, name, held, _dyn_name_12_4,
-                    (py::dyn::Loop) loop_1, (Any) tmp_1, (Any) tmp_3, (Any) tmp_4);
+                    (py::dyn::Loop) loop_1, (Any) tmp_1, (Any) attribute_of_5, (Any) tmp_3);
     // L12: for name in docs:
     //          held = _noted.setdefault(name, [])
     //          if (module, docs[name]) not in held:  # (each line of the prompt says it again)
@@ -54,11 +53,13 @@ void note(Any module_, Any docs)
                 SNK_DROP(tmp_1); SNK_CHECK(14);
         if (tmp_2) {
             // L15: held.append((module, docs[name]))
-            Any tmp_3 = py::dyn::method_there(site_append_1, held);  SNK_KEEP(tmp_3); SNK_CHECK(15);
-            Any tmp_4 = py::dyn::getitem(docs, name);  SNK_KEEP(tmp_4); SNK_CHECK(15);
-            py::dyn::callmethod(site_append_2, tmp_3,
-                    {py::box(std::pair<Any, Any>{module_, tmp_4})});
-                    SNK_DROP(tmp_3, tmp_4); SNK_CHECK(15);
+            Any attribute_of_5 = py::dyn::method_held(site_append_1, held);
+                    SNK_KEEP(attribute_of_5); SNK_CHECK(15);
+            // L15: held.append((module, docs[name]))
+            Any tmp_3 = py::dyn::getitem(docs, name);  SNK_KEEP(tmp_3); SNK_CHECK(15);
+            Any attribute_value_5 = py::dyn::call(attribute_of_5,
+                    {py::box(std::pair<Any, Any>{module_, tmp_3})});
+                    SNK_DROP(attribute_of_5, tmp_3); SNK_CHECK(15);
         }
     }
             SNK_KEEP(_dyn_name_12_4); SNK_CHECK(12);
