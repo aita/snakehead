@@ -13652,7 +13652,11 @@ and take_any fs loc =
    `xs.append(Square())`): where the two join (a common base class, T | None), the record is the join from the next run on *)
 and widen_settled fs (st : A.stmt) =
   let rec key (e : A.expr) = match e.desc with
-    | A.Name (n, _) -> Hashtbl.find_opt Implicit.partial_names ((match Implicit.current () with Some i -> i.key | None -> ""), n)
+    | A.Name (n, _) ->
+      let inst = Implicit.current () in
+      (match Hashtbl.find_opt Implicit.partial_names ((match inst with Some i -> i.key | None -> ""), n) with
+       | None when inst = None && lookup_local fs n = None -> Hashtbl.find_opt Implicit.top_names (!cur_mod, n)
+       | found -> found)
     | A.Attribute ({ desc = A.Name _; _ } as b, f) -> (
       match (check_expr_ fs b).ty with
       | TClass c -> Option.map (fun (o : cls) -> "field@" ^ (generic_of o).cmod ^ "." ^ o.cname ^ "." ^ f) (field_owner c f)
@@ -17289,7 +17293,10 @@ and check_assign fs loc (target : A.expr) (value : A.expr) =
     | A.Name (n, _) when lookup_local fs n = None && fs.comp_state = None ->
       let inst = match Implicit.current () with Some i -> i.key | None -> "" in
       let key = local_key loc n in
-      if !Implicit.active && empty_container value then Hashtbl.replace Implicit.partial_names (inst, n) key;
+      if !Implicit.active && empty_container value then begin
+        Hashtbl.replace Implicit.partial_names (inst, n) key;
+        if (match !top_scope with Some t -> t == fs | None -> false) then Hashtbl.replace Implicit.top_names (!cur_mod, n) key
+      end;
       (match partial_value fs value ~key ~stmt:loc ~target:n with
        | Some x -> Some (n, x)
        | None -> (
