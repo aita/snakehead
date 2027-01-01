@@ -964,6 +964,24 @@ moved and the roots stay exact. It is for a program that keeps much and makes mu
 
 Measurements, and the ways it was compared with: [design/short-lived.md](design/short-lived.md).
 
+#### Moving the young
+
+`snakehead build --gc moving` (native builds; the program's own heap, where it has no threads) is the collector above, but that it copies what lives of the
+objects made last into pages of old ones, so that the next ones are made in empty pages again. The roots are exact as ever. A checker that keeps much took 0.7 times the
+default collector's time and memory; small programs that keep little took 1.3 times its time: it is for the first kind alone.
+
+- **What a root refers to stays where it is**: a slot of the shadow stack is a copy that the program never reads back. So do large objects, those with a
+  finalizer, generators, closures and tracebacks. Everything else that is young and reached is copied, and the field it was reached through is changed
+  (`Tracer::edge`, as for the mini collector's compaction).
+- **A collection of the young is done at once**, some milliseconds; one of the whole heap is in steps and moves nothing. For short pauses take the default.
+- **Every function's C++ is checked** as it is made (`Moves` in `compiler/ocaml/src/lower/shadow.ml`): no local is read after a collection may have run that it was in no
+  slot over, and no collection runs while a reference read from an object stands beside a call in one expression. `tests/moves_test.py` runs the check over all of `tests/cases` and the
+  library it uses. The runtime's own C++ has no such check: what holds a reference over a safe point there has to keep it in a slot itself, or read it again.
+- **Once C has an address in the heap** (`ffi.from_buffer`) nothing is moved any more in that run.
+- The settings are those above; `SNAKEHEAD_GC_MOVE=0` leaves the moving out. `tests/corpus_test.py --gc-moving` collects every 2 KiB or so.
+
+Measurements, what had to change and what is left: [design/moving_young.md](design/moving_young.md).
+
 #### The cost of 0.2's collection
 
 Where bintrees' time went, and what was taken out of it. Another machine than the table above

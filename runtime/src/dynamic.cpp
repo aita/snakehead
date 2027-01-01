@@ -12943,7 +12943,10 @@ bool set_vars(Any of, Any d)
         const list<Any> keys = dict_list(d, 0);
         const Any held = list_any(keys);
         shadow::root<2>(roots, held);   // (setattr() may collect, and run a setter of the program's)
-        for (const Any& k : keys) {
+        // (by index: a collection in a setter may move the list's block, docs/design/moving_young.md)
+        const Int n = keys.size();
+        for (Int i = 0; i < n; i += 1) {
+            const Any k = keys[i];
             const std::optional<Any> value = dict_find(d, k);
             if (value)   // (a setter may have taken it out)
                 (void)run(Op::Builtin, "setattr", {of, k, *value});

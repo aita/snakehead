@@ -297,6 +297,9 @@ a host with a build of its own that includes a generated header needs the option
   where much is kept, and up to a quarter more time; memory.md, "When a mark starts").
 - `--gc generational` with `build` or `run --native` builds a program without threads with a collector that looks mostly at what was made last: less time, and no more
   memory, where a program keeps much and drops most of what it makes; a little slower where it keeps little ([memory.md](memory.md), "Generations").
+- `--gc moving` goes further in the same direction: what was made last and lives is moved together, which takes less time and memory still for a program that keeps
+  much (a checker, a compiler), and more of both for one that keeps little. It stops the program for some milliseconds at a time
+  ([memory.md](memory.md), "Moving the young").
 - `--gc mini` with `build` or `run --native` builds with the mini collector, the microcontroller's, instead of the incremental one, which is the
   default (`-DSNAKEHEAD_GC_MINI`; `--gc incremental` or `--gc default` goes back). It is for testing that collector
   on a desktop: see [design/microcontroller.md](design/microcontroller.md). With `run` on the VM and with `--vm --standalone` it is

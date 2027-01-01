@@ -1,9 +1,9 @@
 # 若い物だけを移す世代別 GC: 試作と測定
 
-2027-01-01。**状態: 試作。既定ではない。取り込む前に残りの確認が要る。** 前の試作は [short-lived.md](short-lived.md) 10 節
+2027-01-01。**状態: `--gc moving` として選べる。既定ではない。所有者の決定で検査器向けに仕上げている途中。** 前の試作は [short-lived.md](short-lived.md) 10 節
 (「採らない」)。この文書はその後の試し直しで、壊れた原因を特定して直し、時間を測った。
 
-- 有効にする: `SNAKEHEAD_CLANG_FLAGS=-DSNAKEHEAD_GC_MOVING` (生成とコンパイルの両方が読む)。スレッドのあるプログラム、ジョブ、VM では無効。
+- 有効にする: `snakehead build --gc moving` (マクロ `SNAKEHEAD_GC_MOVING`。生成とコンパイルの両方が読む)。スレッドのあるプログラムは既定の GC になり、ジョブのヒープと VM は対象外。
 - 実行時: `SNAKEHEAD_GC_MOVE=0` で移動なしの世代別。`SNAKEHEAD_GC_NURSERY` (MB、既定 8)、`SNAKEHEAD_GC_PACE`、`SNAKEHEAD_GC_REPORT=1`、
   `SNAKEHEAD_GC_VERIFY=1` (回収のたびに全体の印付けと照合)。
 
@@ -73,9 +73,36 @@ Richards は回収がほぼ起きないのに 1.3 倍なので、格納のたび
 - FFI のテスト全部。リリース版では約 400 本だけ (直す前の版)。
 - 検査器: 48 本を若い領域 0.25 MB で。
 
+## 静的な検査
+
+`compiler/ocaml/src/lower/shadow.ml` の `Moves`。`--gc moving` の時、関数ごとに、出来上がった C++ の木をたどる。スロットを付けた側の理由は使わず、
+`root<k>` の呼び出しだけを見る。
+
+- **回収をまたいだ読み**: 回収が走り得る呼び出しの時にスロットになく、後で読まれるローカル (ループは不動点まで、try は途中のどこからでも except へ入るとして)。
+- **ループの範囲**: 回っている間に回収が走り得るのに、スロットにない物を回っていないか。
+- **式の途中の値**: `{node->nxt, this->width(node)}` のように、物から読んだ参照が、回収の走り得る呼び出しと同じ式に並ぶ所。ローカルに入っていないのでスロットでは守れない。
+  その文の間だけ回収を止める (`hold_still`)。`re`、`datetime`、`pathlib` などに約 120 か所。
+- 見つけて直せない物が残れば、その関数の間は回収を止める。今は 0 件。
+
+`tests/moves_test.py`: `tests/cases` の 1,742 本とその標準ライブラリで 0 件。ループの範囲を束ねる処理を外すと検出する。
+前提にしている物: 回収が走らない関数という判定 (`Effects.func_steps`、ストレス試験が確かめる) と、safe point に届かないランタイムの関数の一覧 (`Shadow`)。
+
+**ランタイムの手書き C++ は検査の外。** 読んで確かめた。回収が走り得るのは、次の二つのどちらか。
+
+- ランタイムが自分で safe point を持つ所、スロットを置いて関数値を呼ぶ所: `sort_keyed_`、`list_min_by_`・`list_max_by_`、`min_by`・`max_by`、`print_in_turn`、`init_rooted`、
+  `dynamic.cpp` で `shadow::Roots` を置く 12 か所。直したのは「壊れていた原因」の表の物と、`set_vars` のキーの一覧 (番号で読む。壊れるプログラムは作れておらず、予防)。
+- それ以外: ランタイムが呼ぶメソッド (`__eq__`、`__hash__`、`__lt__`、`__repr__`、`__exit__` など) と生成器の `next()` は、コンパイラが `Unrooted` の枠を付けるので、中で回収は走らない。
+  `map`・`zip`・`filter` も同じ枠を持つ。入れ子のリスト・辞書・集合の `repr`・`==`・`in`、入れ子の `enumerate` を、空いたセルを埋めて 1〜20 KB ごとの回収で動かし、CPython と同じ。
+
+## SPEC.md の文面の案
+
+所有者の判断を待つ。SPEC.md は変えていない。5 節の「incremental, non-moving, tri-colour mark-and-sweep」の後に:
+
+> A build may choose (`--gc moving`, a program's own heap without threads) to copy what lives of the objects made last. The roots stay exact, and what a root refers to is not moved; a
+> collection of the young is one pause. Not the default, which moves nothing.
+
 ## 残り
 
-- リリース版でのコーパス全部。C++ の最適化で変数がレジスタに残る場合は、開発版では見えない。
-- 「スロットにない参照がもう無い」ことの保証。今はテストで見つけた分だけで、静的な検査がない。ホストの C++ は見ていない。
-- 格納の記録の費用。小さいプログラムでの損の主因と見る。
-- SPEC.md 5 の「non-moving」。選べる設定にするなら文面が要る。
+- リリース版でのコーパス全部 (`tests/corpus_test.py --gc-moving --release`)。
+- 格納の記録の費用。小さいプログラムでの損の主因と見る。後回しと決まっている。
+- 検査器での測り直し (05-next に合わせた版で)。
