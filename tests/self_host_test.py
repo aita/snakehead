@@ -32,6 +32,7 @@ COMMANDS = {
     "modules": ["emit", "cpp", "--cxx-modules", "-o", "@"],
     "vm": ["build", "--vm", "-o", "@/image.shbc"],
     "check": ["check", "-X", "no-ast-compare", "--report=effects,ranges,bounds,escapes,rewrites,types"],
+    "native": ["check", "-X", "no-ast-compare", "--int=native"],   # (the constants' arithmetic is folded for what wraps)
     "hir": ["emit", "hir", "-o", "@/hir.json"],
     "dump": ["emit", "ast"],
     "fmt": ["fmt", "--diff"],
