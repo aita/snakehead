@@ -58,6 +58,9 @@ let check_unit ~(project : Semantic.Project.t) ~root name =
 
 (* -- many at the same time -------------------------------------------------------------------- *)
 
+(* The first child to end. (Not waitpid (-1), whose answer the self-hosted compiler's Host_unix does not give) *)
+let rec first_to_end () = try Unix.wait () with Unix.Unix_error (Unix.EINTR, _, _) -> first_to_end ()
+
 (* Runs this compiler with each of [commands], up to [jobs] at a time; what each says is printed when it ends, in their order. The number
    that failed *)
 let run_all ~jobs commands =
@@ -76,7 +79,7 @@ let run_all ~jobs commands =
     done;
     (* (any of them: Windows waits for one alone, the first) *)
     let pid, status = if Sys.win32 then Toolchain.waitpid (Hashtbl.fold (fun pid i best -> match best with Some (_, j) when j < i -> best | _ -> Some (pid, i)) running None |> Option.get |> fst)
-      else Toolchain.waitpid (-1) in
+      else first_to_end () in
     Option.iter (fun i -> Hashtbl.remove running pid; done_.(i) <- Some (status = Unix.WEXITED 0)) (Hashtbl.find_opt running pid);
     while !shown < n && done_.(!shown) <> None do
       print_string (try In_channel.with_open_bin logs.(!shown) In_channel.input_all with Sys_error _ -> "");
