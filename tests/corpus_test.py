@@ -1524,7 +1524,7 @@ def main() -> int:
                     "checked by a whole one (docs/design/freeze.md)")
     ap.add_argument("--gc-steps", action="store_true", help="with --gc-mini: its marks and sweeps by steps, each mark checked by a whole one "
                     "(docs/design/mini-steps.md)")
-    ap.add_argument("--gc-generational", action="store_true", help="build with the generational collector (gc = "generational"), which moves what lives of the young every "
+    ap.add_argument("--gc-generational", action="store_true", help="build with the generational collector (gc = \"generational\"), which moves what lives of the young every "
                     "2 KiB or so, each mark checked by a whole one (docs/memory.md, \"Generations\")")
     ap.add_argument("--gc-mini", type=int, nargs="?", const=MINI_ARENA, metavar="BYTES",
                     help="build with the mini collector (--gc mini) in an arena of BYTES (default "
