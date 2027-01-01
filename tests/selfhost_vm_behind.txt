@@ -28,7 +28,10 @@ dyn_typed_sets
 dyn_vars_order_by_path
 dyn_zlib_bytearray
 dynamic_any_at_one_place
+dynamic_argparse_changed
 dynamic_argparse_classes
+dynamic_argparse_given
+dynamic_argparse_types
 dynamic_array_ops
 dynamic_array_types
 dynamic_await_known
@@ -69,6 +72,7 @@ dynamic_enum_set_member
 dynamic_except_as_closures
 dynamic_except_computed
 dynamic_except_name_bound
+dynamic_except_nested_names
 dynamic_exception_texts
 dynamic_exit_any
 dynamic_float_power_args
@@ -129,6 +133,7 @@ dynamic_not_iterable
 dynamic_number_unions_quick
 dynamic_object_dict_kinds
 dynamic_object_index
+dynamic_operator_order
 dynamic_optional_text_raises
 dynamic_own_names
 dynamic_partial_calls
@@ -149,6 +154,7 @@ dynamic_re_any_patterns
 dynamic_re_global
 dynamic_re_lexer
 dynamic_re_values
+dynamic_reach_operations
 dynamic_recursive_of_two_types
 dynamic_redirect_output
 dynamic_replaced_methods_of_base
@@ -160,6 +166,7 @@ dynamic_singledispatch
 dynamic_slice_objects
 dynamic_slices_unreached
 dynamic_slots
+dynamic_slots_followed
 dynamic_sort_calls
 dynamic_special_results
 dynamic_spread_order
@@ -185,7 +192,6 @@ dynamic_target_types
 dynamic_through_imports
 dynamic_type_copies
 dynamic_type_questions
-dynamic_typed_dict_any_key
 dynamic_typed_iterables
 dynamic_typed_list_changes
 dynamic_typed_set_changes
@@ -210,7 +216,6 @@ dynhanded
 dynhost
 dynlists
 dynmodname
-dynnone
 dynowncalls
 dynsigs
 enum_as_iterable
@@ -403,6 +408,7 @@ valueplaces
 vars_assignment_order_mixed
 vm_dynamic_abc_isinstance
 vm_dynamic_aliases
+vm_dynamic_argparse_action
 vm_dynamic_assignment_expr
 vm_dynamic_async_for
 vm_dynamic_async_generators
@@ -474,6 +480,7 @@ vm_dynamic_fast_operations
 vm_dynamic_formats_sums
 vm_dynamic_frozen
 vm_dynamic_function_attributes
+vm_dynamic_function_class_defaults
 vm_dynamic_function_class_uses
 vm_dynamic_function_classes
 vm_dynamic_function_groups
@@ -501,6 +508,8 @@ vm_dynamic_method_attrs
 vm_dynamic_methods
 vm_dynamic_methods_stored_places
 vm_dynamic_methods_stored_self
+vm_dynamic_named_tuples
+vm_dynamic_new_arguments
 vm_dynamic_numbers
 vm_dynamic_objects
 vm_dynamic_one_tuple
@@ -516,10 +525,10 @@ vm_dynamic_reentrant
 vm_dynamic_set_name_errors
 vm_dynamic_setattr_kinds
 vm_dynamic_slices
-vm_dynamic_slots_documented
 vm_dynamic_small_forms
 vm_dynamic_spread
 vm_dynamic_spread_order
+vm_dynamic_star_objects
 vm_dynamic_static_decorated
 vm_dynamic_std_iterables
 vm_dynamic_std_numbers
