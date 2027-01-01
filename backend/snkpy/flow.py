@@ -18,6 +18,7 @@ T_BYTES, T_BYTEARRAY = [20, 0], [20, 1]
 REFERENCE = [-1]
 CLASH = [-2]
 UNKNOWN = [-3]
+ANY_LIST = 1 << 31  # in the word of LGETV and LSETV: the list is an Any's, and the rest the item's type
 KINDS = [UNKNOWN, T_INT, T_FLOAT, T_BOOL]  # what a list of kind 1, 2, 3 holds
 
 INTS = [LOADI, ADDI, SUBI, MULI, FDIVI, MODI, POWI, BAND, BOR, BXOR, SHL, SHR, NEGI, INVI, LLEN, DLEN, STRLEN, F2I, PARSEI, ABSI]
@@ -110,6 +111,8 @@ class Flow(Code):
             return [im.LIST, -1, word]
         if op == NEWDICT:
             return [im.DICT, -1, -1]
+        if op == LGETV and word & ANY_LIST:
+            return self.typed(word & ~ANY_LIST)  # (an item of an Any, as an int or a float)
         if op in [LGET, LGETR, LGETV]:
             t = self.element(self.get(b))
             # (LGET's list holds Anys, though it was just made and nothing says so yet)
