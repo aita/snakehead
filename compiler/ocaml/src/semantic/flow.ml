@@ -407,6 +407,9 @@ and leave_atom = function
     end
   | Obj (c, _) ->
     let s = s () in
+    if !why && not (Hashtbl.mem s.left c) then
+      prerr_endline (Printf.sprintf "flow: an object of %s has left (at %s)" (cls_of c).cdef.cname
+                       (if s.cur < 0 then "-" else Printf.sprintf "%s:%d, in %s" (Filename.basename (fn_of s.cur).u.path) !at_line (fn_of s.cur).name));
     if not (Hashtbl.mem s.left c) then (Hashtbl.replace s.left c (); if (cls_of c).below_list then leave_atom (as_list (Obj (c, 0))); lib_uses c; operated c; if s.any_called then made_by_any c)
   | Meth (a, _) -> leave_atom a
   | Int | Float | Bool | Str | Bytes | Barr | Arr _ | None_ | Range | Exc _ | Not_impl | Std _ -> ()
