@@ -250,7 +250,7 @@ These are keys of `[build]`, and words of the comment at a file's top.
 - `threads = "racy"` removes the locks from a program that uses `threading`. A data race can then corrupt
   memory.
 - `fma = true` lets the C++ compiler compute `x * y + z` of floats, written in one expression, with one rounding, by the processor's
-  instruction for it. Faster, and the last digits differ from CPython's, which rounds twice; they then depend on the
+  instruction for it. Faster, and the last digits differ from CPython's, which rounds twice on arm64 too; they then depend on the
   processor and the C++ compiler too. Arm64 has
   the instruction; on x86-64 write `cpu = "x86-64-v3"` in a profile as well. It counts for your own modules with type hints, compiled by clang
   or MSVC: not for the standard modules, dynamic code, WebAssembly or the register VM, which round as CPython does. `math.fma(x, y, z)` rounds
