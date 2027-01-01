@@ -698,131 +698,131 @@ l 61 63
 96 142 if not self.allow_nan and (o != o or o == float("inf") or o == float("-inf")):
 112 143 raise _Other   # json.encoder's notes name where it is
 117 145 _put(out, "NaN" if o != o else "Infinity" if o == float("inf") else "-Infinity" if o == float("-inf") else repr(o))
-148 146 elif isinstance(o, list):
-150 147 self.array(o, level)
-154 148 elif isinstance(o, dict):
-156 149 try:
-158 150 items: dict[str, Any] = o
-l 157 161
-163 152 raise _Other from None
-l 162 164
-165 153 self.object(items, level)
-168 155 raise _Other
-182 157 def array(self, items: list[Any], level: int) -> None:
-187 158 out = self.out
-188 159 if not items:
-189 160 _put(out, "[]")
-190 161 return
-192 162 if level >= _DEPTH:
-194 163 raise _Other
-198 164 _put(out, "[")
-199 165 separator = self.item_separator
-201 166 indent = self.indent
-202 167 if indent is not None:
-204 168 newline = "\n" + indent * (level + 1)
-206 169 separator += newline
-208 170 _put(out, newline)
-210 171 first = True
-211 172 for o in items:
-212 173 if first:
-213 174 first = False
-215 176 _put(out, separator)
-217 177 self.value(o, level + 1)
-220 178 if indent is not None:
-222 179 _put(out, "\n" + indent * level)
-226 180 _put(out, "]")
-230 182 def object(self, items: dict[str, Any], level: int) -> None:
-235 183 out = self.out
-236 184 if not items:
-237 185 _put(out, "{}")
-238 186 return
-240 187 if level >= _DEPTH:
-242 188 raise _Other
-247 189 _put(out, "{")
-248 190 separator = self.item_separator
-250 191 indent = self.indent
-251 192 if indent is not None:
-253 193 newline = "\n" + indent * (level + 1)
-255 194 separator += newline
-257 195 _put(out, newline)
-259 196 first = True
-260 197 if self.sort_keys:
-261 198 items = {k: items[k] for k in sorted(items)}
-274 199 for k, v in items.items():
-278 200 if first:
-279 201 first = False
-281 203 _put(out, separator)
-283 204 _quote(out, k, self.ensure_ascii)
-284 205 _put(out, self.key_separator)
-285 206 self.value(v, level + 1)
-289 207 if indent is not None:
-291 208 _put(out, "\n" + indent * level)
-295 209 _put(out, "}")
-303 28 def _put(out: bytearray, s: str, /) -> None: ...
-309 33 def _quote(out: bytearray, s: str, ascii: bool, /) -> None: ...
-315 38 def _text(out: bytearray, /) -> str: ...
-321 45 def _escape(c: int) -> str:
-325 46 if c == 34:
-326 47 return '\\"'
-328 48 if c == 92:
-329 49 return "\\\\"
-331 50 if c == 10:
-332 51 return "\\n"
-334 52 if c == 13:
-335 53 return "\\r"
-337 54 if c == 9:
-338 55 return "\\t"
-340 56 if c == 12:
-341 57 return "\\f"
-343 58 if c == 8:
-344 59 return "\\b"
-347 60 return "\\u" + _HEX[c >> 12 & 15] + _HEX[c >> 8 & 15] + _HEX[c >> 4 & 15] + _HEX[c & 15]
-367 63 def _plain(s: str) -> bool:
-369 66 return s.isprintable() and '"' not in s and "\\" not in s
-373 69 def _plain_ascii(s: str) -> bool:
-375 70 return s.isascii() and _plain(s)
-384 73 def encode_basestring(s: str) -> str:
-388 75 if _plain(s):
-389 76 return '"' + s + '"'
-393 77 return '"' + "".join([_escape(ord(ch)) if ch < " " or ch == '"' or ch == "\\" else ch for ch in s]) + '"'
-414 80 def encode_basestring_ascii(s: str) -> str:
-418 82 if _plain_ascii(s):
-419 83 return '"' + s + '"'
-421 84 out: list[str] = []
-423 85 for ch in s:
-427 86 n = ord(ch)
-429 87 if n < 32 or n == 34 or n == 92 or 126 < n < 0x10000:
-431 88 out.append(_escape(n))
-433 89 elif n < 127:
-434 90 out.append(ch)
-436 92 n -= 0x10000
-438 93 out.append(_escape(0xD800 | n >> 10))
-442 94 out.append(_escape(0xDC00 | n & 0x3FF))
-447 95 return '"' + "".join(out) + '"'
-451 98 def float_text(o: float, allow_nan: bool) -> str:
-456 99 if o != o:
-457 100 text = "NaN"
-465 101 elif o == float("inf"):
-467 102 text = "Infinity"
-473 103 elif o == float("-inf"):
-475 104 text = "-Infinity"
-477 106 return repr(o)
-481 107 if not allow_nan:
-483 108 raise ValueError("Out of range float values are not JSON compliant: " + repr(o))
-486 109 return text
-490 20 _HEX = "0123456789abcdef"
-493 23 _DEPTH = 50
-498 20 _HEX = "0123456789abcdef"
-g 592
-593 20 _HEX = "0123456789abcdef"
-g 600
-601 20 _HEX = "0123456789abcdef"
+144 146 elif isinstance(o, list):
+146 147 self.array(o, level)
+150 148 elif isinstance(o, dict):
+152 149 try:
+154 150 items: dict[str, Any] = o
+l 153 157
+159 152 raise _Other from None
+l 158 160
+161 153 self.object(items, level)
+164 155 raise _Other
+178 157 def array(self, items: list[Any], level: int) -> None:
+183 158 out = self.out
+184 159 if not items:
+185 160 _put(out, "[]")
+186 161 return
+188 162 if level >= _DEPTH:
+190 163 raise _Other
+194 164 _put(out, "[")
+195 165 separator = self.item_separator
+197 166 indent = self.indent
+198 167 if indent is not None:
+200 168 newline = "\n" + indent * (level + 1)
+202 169 separator += newline
+204 170 _put(out, newline)
+206 171 first = True
+207 172 for o in items:
+208 173 if first:
+209 174 first = False
+211 176 _put(out, separator)
+213 177 self.value(o, level + 1)
+216 178 if indent is not None:
+218 179 _put(out, "\n" + indent * level)
+222 180 _put(out, "]")
+226 182 def object(self, items: dict[str, Any], level: int) -> None:
+231 183 out = self.out
+232 184 if not items:
+233 185 _put(out, "{}")
+234 186 return
+236 187 if level >= _DEPTH:
+238 188 raise _Other
+243 189 _put(out, "{")
+244 190 separator = self.item_separator
+246 191 indent = self.indent
+247 192 if indent is not None:
+249 193 newline = "\n" + indent * (level + 1)
+251 194 separator += newline
+253 195 _put(out, newline)
+255 196 first = True
+256 197 if self.sort_keys:
+257 198 items = {k: items[k] for k in sorted(items)}
+270 199 for k, v in items.items():
+274 200 if first:
+275 201 first = False
+277 203 _put(out, separator)
+279 204 _quote(out, k, self.ensure_ascii)
+280 205 _put(out, self.key_separator)
+281 206 self.value(v, level + 1)
+285 207 if indent is not None:
+287 208 _put(out, "\n" + indent * level)
+291 209 _put(out, "}")
+299 28 def _put(out: bytearray, s: str, /) -> None: ...
+305 33 def _quote(out: bytearray, s: str, ascii: bool, /) -> None: ...
+311 38 def _text(out: bytearray, /) -> str: ...
+317 45 def _escape(c: int) -> str:
+321 46 if c == 34:
+322 47 return '\\"'
+324 48 if c == 92:
+325 49 return "\\\\"
+327 50 if c == 10:
+328 51 return "\\n"
+330 52 if c == 13:
+331 53 return "\\r"
+333 54 if c == 9:
+334 55 return "\\t"
+336 56 if c == 12:
+337 57 return "\\f"
+339 58 if c == 8:
+340 59 return "\\b"
+343 60 return "\\u" + _HEX[c >> 12 & 15] + _HEX[c >> 8 & 15] + _HEX[c >> 4 & 15] + _HEX[c & 15]
+363 63 def _plain(s: str) -> bool:
+365 66 return s.isprintable() and '"' not in s and "\\" not in s
+369 69 def _plain_ascii(s: str) -> bool:
+371 70 return s.isascii() and _plain(s)
+380 73 def encode_basestring(s: str) -> str:
+384 75 if _plain(s):
+385 76 return '"' + s + '"'
+389 77 return '"' + "".join([_escape(ord(ch)) if ch < " " or ch == '"' or ch == "\\" else ch for ch in s]) + '"'
+410 80 def encode_basestring_ascii(s: str) -> str:
+414 82 if _plain_ascii(s):
+415 83 return '"' + s + '"'
+417 84 out: list[str] = []
+419 85 for ch in s:
+423 86 n = ord(ch)
+425 87 if n < 32 or n == 34 or n == 92 or 126 < n < 0x10000:
+427 88 out.append(_escape(n))
+429 89 elif n < 127:
+430 90 out.append(ch)
+432 92 n -= 0x10000
+434 93 out.append(_escape(0xD800 | n >> 10))
+438 94 out.append(_escape(0xDC00 | n & 0x3FF))
+443 95 return '"' + "".join(out) + '"'
+447 98 def float_text(o: float, allow_nan: bool) -> str:
+452 99 if o != o:
+453 100 text = "NaN"
+461 101 elif o == float("inf"):
+463 102 text = "Infinity"
+469 103 elif o == float("-inf"):
+471 104 text = "-Infinity"
+473 106 return repr(o)
+477 107 if not allow_nan:
+479 108 raise ValueError("Out of range float values are not JSON compliant: " + repr(o))
+482 109 return text
+486 20 _HEX = "0123456789abcdef"
+489 23 _DEPTH = 50
+494 20 _HEX = "0123456789abcdef"
+g 588
+589 20 _HEX = "0123456789abcdef"
+g 596
+597 20 _HEX = "0123456789abcdef"
+g 599
+600 20 _HEX = "0123456789abcdef"
 g 603
 604 20 _HEX = "0123456789abcdef"
-g 607
-608 20 _HEX = "0123456789abcdef"
-g 612
-613 20 _HEX = "0123456789abcdef"
+g 608
+609 20 _HEX = "0123456789abcdef"
 file json.encoder.cppm ../../stdlib/json/encoder.py
 77 25 class JSONEncoder:
 118 194 class _Writer:
@@ -1164,126 +1164,126 @@ f 325 330 56 fill
 f 334 358 60 add
 361 64 def add1(self, v):
 365 65 self.b[1] += v
-386 66 return self.b
-f 362 387 64 add1
-390 68 def has(self, v):
-395 69 return (v in self.xs, v in self.t, v in self.raw)
-f 391 401 68 has
-404 16 def show(f):
-408 17 try:
-410 18 print(repr(f()))
-l 409 414
-416 20 print(type(e).__name__, e)
-l 415 418
-f 405 419 16 show
-421 78 show(lambda: c.at(d[k]))
-f 422 432 78 <lambda>
-434 79 show(lambda: c.item(d[k]))
-f 435 445 79 <lambda>
-447 80 show(lambda: c.ch(d[k]))
-f 448 458 80 <lambda>
-460 81 show(lambda: c.by(d[k]))
-f 461 471 81 <lambda>
-473 82 show(lambda: c.put(1, d[k]))
-f 474 485 82 <lambda>
-487 83 show(lambda: c.put1(d[k]))
-f 488 498 83 <lambda>
-500 84 show(lambda: c.put(d[k], 5))
-f 501 512 84 <lambda>
-514 85 show(lambda: c.put(d[k], d["f"]))
-f 515 527 85 <lambda>
-529 86 show(lambda: c.put(d[k], d["iy"]))
-f 530 542 86 <lambda>
-544 87 show(lambda: c.cut(d[k], None))
-f 545 556 87 <lambda>
-558 88 show(lambda: c.cut(1, d[k]))
-f 559 570 88 <lambda>
-572 89 show(lambda: c.cut(d["iy"], d[k]))
-f 573 585 89 <lambda>
-587 90 show(lambda: c.cut3(d[k], None, 2))
-f 588 599 90 <lambda>
-601 91 show(lambda: c.cut3(None, None, d[k]))
-f 602 614 91 <lambda>
-616 92 show(lambda: c.fill(1, 2, d[k] if k != "ix" else None))
-f 617 637 92 <lambda>
-639 93 show(lambda: c.add(1, d[k]))
-f 640 651 93 <lambda>
-653 94 show(lambda: c.add1(d[k]))
-f 654 664 94 <lambda>
-666 95 show(lambda: c.add(d[k], 1))
-f 667 678 95 <lambda>
-680 97 show(lambda: c.fill(1, 2, [1, 2, 3]))
-f 681 689 97 <lambda>
-691 98 show(lambda: c.fill(1, 2, (4, 5)))
-f 692 700 98 <lambda>
-702 99 show(lambda: c.fill(1, 2, [1, 300]))
-f 703 711 99 <lambda>
-713 100 show(lambda: c.has(d["i"]))
-f 714 722 100 <lambda>
-724 101 show(lambda: c.has(d["s"]))
-f 725 733 101 <lambda>
-736 4 import json
-742 0 
-746 72 d = json.loads('{"i": 1, "v": 7, "f": 1.5, "n": null, "t": true, "s": "a", "big": 1180591620717411303424, "m": -1, "o": 99, "x": 300}')
-751 73 d["ix"] = Ix(2)
-753 74 d["iy"] = Ix(5)
-756 75 c = Buf(8)
-758 76 for k in ("i", "f", "n", "t", "s", "big", "m", "o", "x", "ix"):
-778 77 print(k)
-780 78 show(lambda: c.at(d[k]))
-781 79 show(lambda: c.item(d[k]))
-782 80 show(lambda: c.ch(d[k]))
-783 81 show(lambda: c.by(d[k]))
-784 82 show(lambda: c.put(1, d[k]))
-785 83 show(lambda: c.put1(d[k]))
-786 84 show(lambda: c.put(d[k], 5))
-787 85 show(lambda: c.put(d[k], d["f"]))
-788 86 show(lambda: c.put(d[k], d["iy"]))
-789 87 show(lambda: c.cut(d[k], None))
-790 88 show(lambda: c.cut(1, d[k]))
-791 89 show(lambda: c.cut(d["iy"], d[k]))
-792 90 show(lambda: c.cut3(d[k], None, 2))
-793 91 show(lambda: c.cut3(None, None, d[k]))
-794 92 show(lambda: c.fill(1, 2, d[k] if k != "ix" else None))
-795 93 show(lambda: c.add(1, d[k]))
-796 94 show(lambda: c.add1(d[k]))
-797 95 show(lambda: c.add(d[k], 1))
-800 96 c = Buf(8)
-804 97 show(lambda: c.fill(1, 2, [1, 2, 3]))
-805 98 show(lambda: c.fill(1, 2, (4, 5)))
-806 99 show(lambda: c.fill(1, 2, [1, 300]))
-807 100 show(lambda: c.has(d["i"]))
-808 101 show(lambda: c.has(d["s"]))
-810 102 print(c.b, c.xs)
-f 737 811 1 <module>
-815 4 import json
-g 915
-916 4 import json
-g 919
-920 4 import json
-g 967
-968 4 import json
-g 971
-972 4 import json
-g 974
-975 4 import json
-g 977
-978 4 import json
-g 980
-981 4 import json
-g 983
-984 4 import json
-g 986
-987 4 import json
-g 989
-990 4 import json
-g 992
-993 4 import json
-g 995
-996 4 import json
-g 998
-999 4 import json
-g 1001
-1002 4 import json
-g 1004
-1005 4 import json
+385 66 return self.b
+f 362 386 64 add1
+389 68 def has(self, v):
+394 69 return (v in self.xs, v in self.t, v in self.raw)
+f 390 400 68 has
+403 16 def show(f):
+407 17 try:
+409 18 print(repr(f()))
+l 408 413
+415 20 print(type(e).__name__, e)
+l 414 417
+f 404 418 16 show
+420 78 show(lambda: c.at(d[k]))
+f 421 431 78 <lambda>
+433 79 show(lambda: c.item(d[k]))
+f 434 444 79 <lambda>
+446 80 show(lambda: c.ch(d[k]))
+f 447 457 80 <lambda>
+459 81 show(lambda: c.by(d[k]))
+f 460 470 81 <lambda>
+472 82 show(lambda: c.put(1, d[k]))
+f 473 484 82 <lambda>
+486 83 show(lambda: c.put1(d[k]))
+f 487 497 83 <lambda>
+499 84 show(lambda: c.put(d[k], 5))
+f 500 511 84 <lambda>
+513 85 show(lambda: c.put(d[k], d["f"]))
+f 514 526 85 <lambda>
+528 86 show(lambda: c.put(d[k], d["iy"]))
+f 529 541 86 <lambda>
+543 87 show(lambda: c.cut(d[k], None))
+f 544 555 87 <lambda>
+557 88 show(lambda: c.cut(1, d[k]))
+f 558 569 88 <lambda>
+571 89 show(lambda: c.cut(d["iy"], d[k]))
+f 572 584 89 <lambda>
+586 90 show(lambda: c.cut3(d[k], None, 2))
+f 587 598 90 <lambda>
+600 91 show(lambda: c.cut3(None, None, d[k]))
+f 601 613 91 <lambda>
+615 92 show(lambda: c.fill(1, 2, d[k] if k != "ix" else None))
+f 616 636 92 <lambda>
+638 93 show(lambda: c.add(1, d[k]))
+f 639 650 93 <lambda>
+652 94 show(lambda: c.add1(d[k]))
+f 653 663 94 <lambda>
+665 95 show(lambda: c.add(d[k], 1))
+f 666 677 95 <lambda>
+679 97 show(lambda: c.fill(1, 2, [1, 2, 3]))
+f 680 688 97 <lambda>
+690 98 show(lambda: c.fill(1, 2, (4, 5)))
+f 691 699 98 <lambda>
+701 99 show(lambda: c.fill(1, 2, [1, 300]))
+f 702 710 99 <lambda>
+712 100 show(lambda: c.has(d["i"]))
+f 713 721 100 <lambda>
+723 101 show(lambda: c.has(d["s"]))
+f 724 732 101 <lambda>
+735 4 import json
+741 0 
+745 72 d = json.loads('{"i": 1, "v": 7, "f": 1.5, "n": null, "t": true, "s": "a", "big": 1180591620717411303424, "m": -1, "o": 99, "x": 300}')
+750 73 d["ix"] = Ix(2)
+752 74 d["iy"] = Ix(5)
+755 75 c = Buf(8)
+757 76 for k in ("i", "f", "n", "t", "s", "big", "m", "o", "x", "ix"):
+777 77 print(k)
+779 78 show(lambda: c.at(d[k]))
+780 79 show(lambda: c.item(d[k]))
+781 80 show(lambda: c.ch(d[k]))
+782 81 show(lambda: c.by(d[k]))
+783 82 show(lambda: c.put(1, d[k]))
+784 83 show(lambda: c.put1(d[k]))
+785 84 show(lambda: c.put(d[k], 5))
+786 85 show(lambda: c.put(d[k], d["f"]))
+787 86 show(lambda: c.put(d[k], d["iy"]))
+788 87 show(lambda: c.cut(d[k], None))
+789 88 show(lambda: c.cut(1, d[k]))
+790 89 show(lambda: c.cut(d["iy"], d[k]))
+791 90 show(lambda: c.cut3(d[k], None, 2))
+792 91 show(lambda: c.cut3(None, None, d[k]))
+793 92 show(lambda: c.fill(1, 2, d[k] if k != "ix" else None))
+794 93 show(lambda: c.add(1, d[k]))
+795 94 show(lambda: c.add1(d[k]))
+796 95 show(lambda: c.add(d[k], 1))
+799 96 c = Buf(8)
+803 97 show(lambda: c.fill(1, 2, [1, 2, 3]))
+804 98 show(lambda: c.fill(1, 2, (4, 5)))
+805 99 show(lambda: c.fill(1, 2, [1, 300]))
+806 100 show(lambda: c.has(d["i"]))
+807 101 show(lambda: c.has(d["s"]))
+809 102 print(c.b, c.xs)
+f 736 810 1 <module>
+814 4 import json
+g 914
+915 4 import json
+g 918
+919 4 import json
+g 966
+967 4 import json
+g 970
+971 4 import json
+g 973
+974 4 import json
+g 976
+977 4 import json
+g 979
+980 4 import json
+g 982
+983 4 import json
+g 985
+986 4 import json
+g 988
+989 4 import json
+g 991
+992 4 import json
+g 994
+995 4 import json
+g 997
+998 4 import json
+g 1000
+1001 4 import json
+g 1003
+1004 4 import json

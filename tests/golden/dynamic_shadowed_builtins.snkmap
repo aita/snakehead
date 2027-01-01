@@ -2439,16 +2439,16 @@ file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
 120 36 if docs is None:
 122 37 raise TypeError(f"the __doc__ of '{name}' is not supported by Snakehead yet")
 128 38 doc = docs[0][1]
-165 39 for other in docs:
-168 40 if other[1] != doc:
-195 42 f"the __doc__ of '{name}', which several modules define, is not supported by Snakehead yet"
-197 41 raise TypeError(
-198 42 f"the __doc__ of '{name}', which several modules define, is not supported by Snakehead yet"
-204 44 return doc
-208 6 from _dyn_class_parts import attributes
-212 0 
-215 8 _noted = {}
-221 6 from _dyn_class_parts import attributes
+164 39 for other in docs:
+167 40 if other[1] != doc:
+194 42 f"the __doc__ of '{name}', which several modules define, is not supported by Snakehead yet"
+196 41 raise TypeError(
+197 42 f"the __doc__ of '{name}', which several modules define, is not supported by Snakehead yet"
+203 44 return doc
+207 6 from _dyn_class_parts import attributes
+211 0 
+214 8 _noted = {}
+220 6 from _dyn_class_parts import attributes
 file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
 62 288 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
 file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py

@@ -199,39 +199,38 @@ void main()
     //                float("inf"), float("nan"), Own(), Plain()):
     //          for f in fs:
     //              show(f, v)
-    Any tmp_7 = py::box(3.7);  SNK_KEEP(tmp_7); SNK_GC_WITH(f);
-    Any tmp_8 = py::box(-3.7);  SNK_KEEP(tmp_8); SNK_GC_WITH(f);
-    Any tmp_9 = py::box(Int(3));  SNK_KEEP(tmp_9); SNK_GC_WITH(f);
-    Any tmp_10 = py::box(true);  SNK_KEEP(tmp_10); SNK_GC_WITH(f);
-    Any tmp_11 = py::box(str("3.7"));  SNK_KEEP(tmp_11); SNK_GC_WITH(f);
-    Any tmp_12 = py::box(str("3"));  SNK_KEEP(tmp_12); SNK_GC_WITH(f);
-    Any tmp_13 = py::box(str("x"));  SNK_KEEP(tmp_13); SNK_GC_WITH(f);
-    Any tmp_14 = py::box(py::bytes_literal<"3">());  SNK_KEEP(tmp_14); SNK_GC_WITH(f);
-    Any tmp_15 = py::box(bytearray::of_view(py::bytes_literal<"3">()));
-            SNK_KEEP(tmp_15); SNK_GC_WITH(f);
-    Any tmp_16 = Any();  SNK_KEEP(tmp_16); SNK_GC_WITH(f);
-    Any tmp_17 = py::dyn::box_copy(list<Int>{1});  SNK_KEEP(tmp_17); SNK_CHECK(44); SNK_GC_WITH(f);
-    Any tmp_18 = py::box(std::pair<Int, Int>{1, 2});  SNK_KEEP(tmp_18); SNK_GC_WITH(f);
+    Any tmp_7 = py::box(3.7);  SNK_KEEP(tmp_7); SNK_GC();
+    Any tmp_8 = py::box(-3.7);  SNK_KEEP(tmp_8); SNK_GC();
+    Any tmp_9 = py::box(Int(3));  SNK_KEEP(tmp_9); SNK_GC();
+    Any tmp_10 = py::box(true);  SNK_KEEP(tmp_10); SNK_GC();
+    Any tmp_11 = py::box(str("3.7"));  SNK_KEEP(tmp_11); SNK_GC();
+    Any tmp_12 = py::box(str("3"));  SNK_KEEP(tmp_12); SNK_GC();
+    Any tmp_13 = py::box(str("x"));  SNK_KEEP(tmp_13); SNK_GC();
+    Any tmp_14 = py::box(py::bytes_literal<"3">());  SNK_KEEP(tmp_14); SNK_GC();
+    Any tmp_15 = py::box(bytearray::of_view(py::bytes_literal<"3">()));  SNK_KEEP(tmp_15); SNK_GC();
+    Any tmp_16 = Any();  SNK_KEEP(tmp_16); SNK_GC();
+    Any tmp_17 = py::dyn::box_copy(list<Int>{1});  SNK_KEEP(tmp_17); SNK_CHECK_GC(44);
+    Any tmp_18 = py::box(std::pair<Int, Int>{1, 2});  SNK_KEEP(tmp_18); SNK_GC();
     Any tmp_19 = py::dyn::empty_dict();  SNK_KEEP(tmp_19); SNK_CHECK(44);
     Any tmp_20 =
             py::box(
             (
             []() noexcept { static constexpr py::bigint::Constant<4> k{&py::bigint::Big::gc_type, 4,
             4, {0u, 433305513u, 852086020u, 807u}}; return py::bigint::constant_int(k); }()));
-            SNK_KEEP(tmp_20); SNK_GC_WITH(f);
-    Any tmp_21 = py::box(-0.5);  SNK_KEEP(tmp_21); SNK_GC_WITH(f);
-    double tmp_22 = py::parse_float("inf");  SNK_CHECK(45); SNK_GC_WITH(f);
+            SNK_KEEP(tmp_20); SNK_GC();
+    Any tmp_21 = py::box(-0.5);  SNK_KEEP(tmp_21); SNK_GC();
+    double tmp_22 = py::parse_float("inf");  SNK_CHECK_GC(45);
     Any tmp_23 = py::box(
-            py::line_arg(tmp_22));  SNK_KEEP(tmp_23); SNK_GC_WITH(f);
-    double tmp_24 = py::parse_float("nan");  SNK_CHECK(45); SNK_GC_WITH(f);
+            py::line_arg(tmp_22));  SNK_KEEP(tmp_23); SNK_GC();
+    double tmp_24 = py::parse_float("nan");  SNK_CHECK_GC(45);
     {
         auto&& held = list<Any>{tmp_7, tmp_8, tmp_9, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15,
                 tmp_16, tmp_17, tmp_18, tmp_19, tmp_20, tmp_21, tmp_23, py::box(
                 py::line_arg(tmp_24)), py::box(py::make<Own>()), py::box(py::make<Plain>())};
-                SNK_KEEP(held); SNK_GC_WITH(f);
-        for (Any v_item_1 : held) {  SNK_GC_WITH(f, v_item_1);
+                SNK_KEEP(held); SNK_GC();
+        for (Any v_item_1 : held) {  SNK_GC_WITH(v_item_1);
             v = v_item_1;  SNK_KEEP(v); SNK_POLL(44);
-            for (Any f_item_1 : fs) {  SNK_GC_WITH(f, f_item_1);
+            for (Any f_item_1 : fs) {  SNK_GC_WITH(f_item_1);
                 f = f_item_1;  SNK_POLL(46);
                 dynamic_math_floor::show(f, v);  SNK_CHECK(47);
             }
@@ -239,13 +238,13 @@ void main()
     }
     {
         auto&& held_2 = list<Any>{py::box(py::init(py::make<Half>(), 2.5)),
-                py::box(py::make<Index>())};  SNK_KEEP(held_2); SNK_GC_WITH(f);
-        for (Any v_item_2 : held_2) {  SNK_GC_WITH(f, v_item_2);
+                py::box(py::make<Index>())};  SNK_KEEP(held_2); SNK_GC();
+        for (Any v_item_2 : held_2) {  SNK_GC_WITH(v_item_2);
             v = v_item_2;  SNK_KEEP(v); SNK_POLL(48);
             {
                 auto&& held_3 = list<Any>{fs.unchecked(0), fs.unchecked(1), fs.unchecked(3),
                         fs.unchecked(4)};  SNK_KEEP(held_3);
-                for (Any f_item_2 : held_3) {  SNK_GC_WITH(f, f_item_2);
+                for (Any f_item_2 : held_3) {  SNK_GC_WITH(f_item_2);
                     f = f_item_2;  SNK_POLL(49);
                     dynamic_math_floor::show(f, v);  SNK_CHECK(50);
                 }

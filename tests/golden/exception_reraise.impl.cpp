@@ -44,7 +44,7 @@ SNK_SMALL str handled()
     if (e == none) {
         value_1 = "nothing";
     } else {
-        str tmp_1 = py::exception_repr(e);  SNK_CHECK(13); SNK_GC_WITH(value_1, tmp_1);
+        str tmp_1 = py::exception_repr(e);  SNK_CHECK(13); SNK_GC_WITH(tmp_1);
         value_1 = "handling " + tmp_1;  SNK_GC_WITH(value_1);
     }
     return value_1;

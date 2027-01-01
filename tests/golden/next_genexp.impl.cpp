@@ -61,7 +61,7 @@ K* find(list<K*> ks, str name)
     // L18: return next((k for k in ks if k.name == name), None)
     list<K*> comp = list<K*>::to_fill();
     for (K* k : ks) {  SNK_POLL(18);
-        if (k->name == name) {  SNK_GC_WITH(ks, name, comp, k);
+        if (k->name == name) {  SNK_GC_WITH(comp, k);
             comp.append(k);
             break;
         }
@@ -82,7 +82,7 @@ Int first_over(list<Int> xs, std::int64_t n)
     list<Int> comp = list<Int>::to_fill();
     for (Int x : xs) {  SNK_POLL(22);
         Int seen_1 = next_genexp::seen(x);  SNK_CHECK(22);
-        if (seen_1 > py::small(n)) {  SNK_GC_WITH(xs, comp, x);
+        if (seen_1 > py::small(n)) {  SNK_GC_WITH(comp, x);
             comp.append(x);
             break;
         }
@@ -108,7 +108,7 @@ Optional<std::pair<Int, Int>> pair(list<list<Int>> xs, std::int64_t n)
         count26_37 += 1;
         for (Int x : ys) {  SNK_POLL(26);
             Int seen_1 = next_genexp::seen(x);  SNK_CHECK(26);
-            if (seen_1 == py::small(n)) {  SNK_GC_WITH(xs, comp, i, ys, x);
+            if (seen_1 == py::small(n)) {  SNK_GC_WITH(xs, comp, i, x);
                 comp.append(std::pair<Int, Int>{i, x});
                 break;
             }
@@ -118,8 +118,7 @@ Optional<std::pair<Int, Int>> pair(list<list<Int>> xs, std::int64_t n)
         }
     }
     Optional<std::pair<Int, Int>> part_next = Optional<std::pair<Int, Int>>{py::nothing};
-    for (std::pair<Int, Int> part_found : comp) {
-                SNK_GC_WITH(comp, part_next, part_found); SNK_POLL(26);
+    for (std::pair<Int, Int> part_found : comp) {  SNK_GC_WITH(comp, part_found); SNK_POLL(26);
         part_next = Optional<std::pair<Int, Int>>{py::some, part_found};
     }
     return part_next;
@@ -277,7 +276,7 @@ void main()
         auto held = list<list<Int>>{list<Int>{1}, list<Int>{2, 3}};
         for (list<Int> xs : held) {  SNK_GC_WITH(comp_7, held, xs); SNK_POLL(67);
             list<Int> comp_8 = list<Int>::to_fill();
-            for (Int x_3 : xs) {  SNK_GC_WITH(comp_7, held, xs, comp_8, x_3); SNK_POLL(67);
+            for (Int x_3 : xs) {  SNK_GC_WITH(comp_7, held, comp_8, x_3); SNK_POLL(67);
                 comp_8.append(x_3);
                 break;
             }

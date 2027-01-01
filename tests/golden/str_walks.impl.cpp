@@ -233,7 +233,7 @@ void places()
             str c;
             {
                 auto held_6 = s.each_char();
-                for (str c_item_1 : held_6) {  SNK_GC_WITH(c, held_6, c_item_1);
+                for (str c_item_1 : held_6) {  SNK_GC_WITH(held_6, c_item_1);
                     c = c_item_1;  SNK_POLL(23);
                     // L24: h = (h * 31 + ord(c)) % 1000003
                     Int tmp_13 = py::ord(c);  SNK_CHECK(24);
@@ -243,8 +243,7 @@ void places()
             std::int64_t count25_20 = 0;
             {
                 auto held_7 = s.each_char();
-                for (str counted25_20 : held_7) {
-                            SNK_GC_WITH(c, held_7, counted25_20); SNK_POLL(25);
+                for (str counted25_20 : held_7) {  SNK_GC_WITH(held_7, counted25_20); SNK_POLL(25);
                     // L25: for k, c in enumerate(s):
                     std::pair<Int, str> values_1 = std::pair<Int, str>{count25_20, counted25_20};
                     Int k = values_1.first;
@@ -260,7 +259,7 @@ void places()
             str t = s;  SNK_KEEP(t);
             {
                 auto held_8 = py::own::share(t, t_room).each_char();
-                for (str c_item_2 : held_8) {  SNK_GC_WITH(c, held_8, c_item_2);
+                for (str c_item_2 : held_8) {  SNK_GC_WITH(held_8, c_item_2);
                     c = c_item_2;  SNK_POLL(28);
                     if (py::len(t) < 3 * n) {
                         t = py::own::append(t, t_room, c);  SNK_KEEP(t);
@@ -272,7 +271,7 @@ void places()
             str u = str("").join(list<str>{s, "é"});  SNK_KEEP(u);
             {
                 auto held_9 = py::own::share(u, u_room).each_char();
-                for (str c_item_3 : held_9) {  SNK_GC_WITH(c, held_9, c_item_3);
+                for (str c_item_3 : held_9) {  SNK_GC_WITH(held_9, c_item_3);
                     c = c_item_3;  SNK_POLL(33);
                     u = py::own::append(u, u_room, "x");  SNK_KEEP(u);
                 }
@@ -281,7 +280,7 @@ void places()
             str last = "";  SNK_KEEP(last);
             {
                 auto held_10 = (s + "漢").each_char();
-                for (str c_item_4 : held_10) {  SNK_GC_WITH(c, held_10, c_item_4);
+                for (str c_item_4 : held_10) {  SNK_GC_WITH(held_10, c_item_4);
                     c = c_item_4;  SNK_POLL(37);
                     last = c;  SNK_KEEP(last);
                 }

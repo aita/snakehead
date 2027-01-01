@@ -10514,26 +10514,24 @@ Any _parsed(Any text, Any i)
     Any one = py::dyn::unbound();
             SNK_ROOTS(text, i, (Any) kind, (Any) all, (Any) tmp_2, (Any) tmp_5, (Any) _parsed_1,
                     (Any) _parsed_2, (Any) tmp_11);
-    kind = py::dyn::getitem(text, i);  SNK_KEEP(kind); SNK_CHECK(176); SNK_GC_WITH(items, one);
+    kind = py::dyn::getitem(text, i);  SNK_KEEP(kind); SNK_CHECK_GC(176);
     // L177: if kind == ".":
     //           return None, i + 1
-    bool tmp_1 = py::dyn::eq(kind, py::box(str(".")));  SNK_CHECK(177); SNK_GC_WITH(items, one);
+    bool tmp_1 = py::dyn::eq(kind, py::box(str(".")));  SNK_CHECK_GC(177);
     if (tmp_1) {
         // L178: return None, i + 1
-        Any tmp_2 = Any();  SNK_KEEP(tmp_2); SNK_GC_WITH(items, one);
-        Any tmp_3 = py::dyn::add(i, py::box(Int(1)));
-                SNK_CHECK(178); SNK_GC_WITH(items, one, tmp_3);
+        Any tmp_2 = Any();  SNK_KEEP(tmp_2); SNK_GC();
+        Any tmp_3 = py::dyn::add(i, py::box(Int(1)));  SNK_CHECK(178); SNK_GC_WITH(tmp_3);
         return py::box(std::pair<Any, Any>{tmp_2, tmp_3});
     }
     // L179: if kind == "s":
     //           return ("s", None), i + 1
-    bool tmp_4 = py::dyn::eq(kind, py::box(str("s")));  SNK_CHECK(179); SNK_GC_WITH(items, one);
+    bool tmp_4 = py::dyn::eq(kind, py::box(str("s")));  SNK_CHECK_GC(179);
     if (tmp_4) {
         // L180: return ("s", None), i + 1
         Any tmp_5 = py::box(std::pair<Any, Any>{py::box(str("s")), Any()});
-                SNK_KEEP(tmp_5); SNK_GC_WITH(items, one);
-        Any tmp_6 = py::dyn::add(i, py::box(Int(1)));
-                SNK_CHECK(180); SNK_GC_WITH(items, one, tmp_6);
+                SNK_KEEP(tmp_5); SNK_GC();
+        Any tmp_6 = py::dyn::add(i, py::box(Int(1)));  SNK_CHECK(180); SNK_GC_WITH(tmp_6);
         return py::box(std::pair<Any, Any>{tmp_5, tmp_6});
     }
     // L181: if kind in "ldu":
@@ -10542,21 +10540,20 @@ Any _parsed(Any text, Any i)
     str tmp_7 = py::dyn::str_to_find(kind);  SNK_CHECK(181);
     if (py::text_has("ldu", tmp_7)) {
         // L182: items, i = _parsed(text, i + 1)
-        Any tmp_8 = py::dyn::add(i, py::box(Int(1)));
-                SNK_CHECK(182); SNK_GC_WITH(items, one, tmp_8);
+        Any tmp_8 = py::dyn::add(i, py::box(Int(1)));  SNK_CHECK(182); SNK_GC_WITH(tmp_8);
         Any _parsed_1 = pickle::_parsed(text, tmp_8);  SNK_KEEP(_parsed_1); SNK_CHECK(182);
         std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(_parsed_1, 2));
-                SNK_DROP(_parsed_1); SNK_CHECK(182); SNK_GC_WITH(items, one, values_1);
+                SNK_DROP(_parsed_1); SNK_CHECK(182); SNK_GC_WITH(values_1);
         items = values_1.first;
         i = values_1.second;
         return py::box(std::pair<Any, Any>{py::box(std::pair<Any, Any>{kind, items}), i});
     }
-    all = py::box(list<Any>::to_fill());  SNK_KEEP(all); SNK_GC_WITH(one);
-    i = py::dyn::iadd(i, py::box(Int(1)));  SNK_KEEP(i); SNK_CHECK(185); SNK_GC_WITH(one);
+    all = py::box(list<Any>::to_fill());  SNK_KEEP(all); SNK_GC();
+    i = py::dyn::iadd(i, py::box(Int(1)));  SNK_KEEP(i); SNK_CHECK_GC(185);
     // L186: while text[i] not in ")>":
     //           one, i = _parsed(text, i)
     //           all.append(one)
-    while (true) {  SNK_GC_WITH(one);
+    while (true) {  SNK_GC();
         Any tmp_9 = py::dyn::getitem(text, i);  SNK_CHECK(186);
         str tmp_10 = py::dyn::str_to_find(tmp_9);  SNK_CHECK(186);
         if (!(!py::text_has(")>", tmp_10)))

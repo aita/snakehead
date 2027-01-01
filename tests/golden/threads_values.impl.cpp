@@ -357,21 +357,21 @@ void main()
     list<::snk::threading::Thread*> writers = comp_2;  SNK_KEEP(writers); SNK_DROP(comp_2);
     ::snk::threading::Thread* t = nullptr;
     {
-        auto held_2 = readers + writers;  SNK_KEEP(held_2); SNK_GC_WITH(t);
-        for (::snk::threading::Thread* t_item_1 : held_2) {  SNK_GC_WITH(t, t_item_1);
+        auto held_2 = readers + writers;  SNK_KEEP(held_2); SNK_GC();
+        for (::snk::threading::Thread* t_item_1 : held_2) {  SNK_GC_WITH(t_item_1);
             t = t_item_1;
             SNK_REQUIRE(SNK_POLLED_WITH(t), 111);
             t->start();  SNK_CHECK(112);
         }
     }
-    for (::snk::threading::Thread* t_item_2 : writers) {  SNK_GC_WITH(t, t_item_2);
+    for (::snk::threading::Thread* t_item_2 : writers) {  SNK_GC_WITH(t_item_2);
         t = t_item_2;
         SNK_REQUIRE(SNK_POLLED_WITH(t), 113);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(114);
     }
             SNK_DROP(writers);
     py::load_global(threads_values::STOP)->set();  SNK_CHECK(115);
-    for (::snk::threading::Thread* t_item_3 : readers) {  SNK_GC_WITH(t, t_item_3);
+    for (::snk::threading::Thread* t_item_3 : readers) {  SNK_GC_WITH(t_item_3);
         t = t_item_3;
         SNK_REQUIRE(SNK_POLLED_WITH(t), 116);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(117);

@@ -119,18 +119,18 @@ f 111 115 50 <lambda>
 143 16 out: list[int] = [0, 0, 0, 0]
 146 25 ts = [threading.Thread(target=work, args=(i,)) for i in range(4)]
 167 26 for t in ts:
-177 27 t.start()
-182 28 for t in ts:
-192 29 t.join()
-197 30 shared.sort()
-200 31 print(out, shared[0].n, shared[-1].n)
-209 33 changing = [V(i % 7) for i in range(50)]
-223 45 ps = [threading.Thread(target=sorts, args=(k,)) for k in range(2)]
-244 46 for t in ps:
-254 47 t.start()
-259 48 for t in ps:
-269 49 t.join()
-274 50 changing.sort()
-277 51 print(len(changing), changing[0].n, changing[-1].n)
-f 119 285 1 <module>
-289 2 """Objects ordered by their __lt__, sorted and searched by several threads at once."""
+176 27 t.start()
+181 28 for t in ts:
+190 29 t.join()
+195 30 shared.sort()
+198 31 print(out, shared[0].n, shared[-1].n)
+207 33 changing = [V(i % 7) for i in range(50)]
+221 45 ps = [threading.Thread(target=sorts, args=(k,)) for k in range(2)]
+241 46 for t in ps:
+250 47 t.start()
+255 48 for t in ps:
+264 49 t.join()
+269 50 changing.sort()
+272 51 print(len(changing), changing[0].n, changing[-1].n)
+f 119 280 1 <module>
+284 2 """Objects ordered by their __lt__, sorted and searched by several threads at once."""

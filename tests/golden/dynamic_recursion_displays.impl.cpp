@@ -129,7 +129,7 @@ list<Any> mixed(Int n, list<Any> out_)
         if (static_cast<std::int64_t>(n.low_bits() & 1ULL) != 0) {
             value_1 = py::box(n);  SNK_GC_WITH(value_1);
         } else {
-            str tmp_1 = py::to_str(n);  SNK_CHECK(29); SNK_GC_WITH(value_1, tmp_1);
+            str tmp_1 = py::to_str(n);  SNK_CHECK(29); SNK_GC_WITH(tmp_1);
             value_1 = py::box(tmp_1);  SNK_GC_WITH(value_1);
         }
         out_.append(value_1);  SNK_CHECK(29);

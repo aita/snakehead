@@ -107,7 +107,7 @@ Int total(list<Any> xs)
     Any n = py::dyn::unbound();
     Any x = py::dyn::unbound();
     n = py::box(Int(0));  SNK_GC_WITH(xs, n, x);  SNK_ROOTS(xs);
-    for (Any _dyn_x_46_4 : xs) {  SNK_GC_WITH(n, x, _dyn_x_46_4); SNK_POLL(46);
+    for (Any _dyn_x_46_4 : xs) {  SNK_GC_WITH(n, _dyn_x_46_4); SNK_POLL(46);
         x = _dyn_x_46_4;
         n = py::dyn::iadd(n, x);  SNK_CHECK(47);
     }

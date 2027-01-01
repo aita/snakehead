@@ -264,7 +264,7 @@ void snk_h_top()
             list<::snk::threading::Thread*> threads_1 =
                     py::load_own_global(re_linked_late::threads);  SNK_KEEP(threads_1);
             for (::snk::threading::Thread* t_value_item_1 : threads_1) {
-                        SNK_GC_WITH(t_value, t_value_item_1);
+                        SNK_GC_WITH(t_value_item_1);
                 t_value = t_value_item_1;
                 SNK_REQUIRE(SNK_POLLED_WITH(t_value), 33);
                 py::store_global(re_linked_late::t,
@@ -281,7 +281,7 @@ void snk_h_top()
             list<::snk::threading::Thread*> threads_2 =
                     py::load_own_global(re_linked_late::threads);  SNK_KEEP(threads_2);
             for (::snk::threading::Thread* t_value_item_2 : threads_2) {
-                        SNK_GC_WITH(t_value, t_value_item_2);
+                        SNK_GC_WITH(t_value_item_2);
                 t_value = t_value_item_2;
                 SNK_REQUIRE(SNK_POLLED_WITH(t_value), 35);
                 py::store_global(re_linked_late::t,

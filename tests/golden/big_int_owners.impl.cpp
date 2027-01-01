@@ -98,9 +98,9 @@ fn<Int()> shared(std::int64_t n)
     b->value = py::stored<Int>(b, b_value);
     fn<Int()> get = lambda_closure_0{b, a};
             SNK_ROOTS(a, b, get, (list<Int>) keep, (Int) x, (Int) y);
-    for (std::int64_t i = 0; i < 6; ) {  SNK_GC_WITH(a_value, b_value); SNK_POLL(20);
+    for (std::int64_t i = 0; i < 6; ) {  SNK_GC_POLL(20);
         const std::int64_t i_end_1 = py::range_block_end(i, 6, 1);
-        for (; i < i_end_1; i++) {  SNK_GC_WITH(a_value, b_value);
+        for (; i < i_end_1; i++) {  SNK_GC();
             // L21: a, b = a * 3 + i, b * 5 + a
             std::pair<Int, Int> values_1 =
                     std::pair<Int, Int>{py::own::add<1>(a->value * 3, py::small(i)),

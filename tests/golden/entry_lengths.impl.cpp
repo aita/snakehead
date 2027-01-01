@@ -332,7 +332,7 @@ Int halves(list<Int> xs)
     Int value_1;
     if (py::len(xs) > 1) {  SNK_ROOTS(xs);
         Int halves_1 = entry_lengths::halves(xs.slice(0, py::floordiv64(py::len(xs).value(), 2)));
-                SNK_CHECK(124); SNK_GC_WITH(value_1, halves_1);
+                SNK_CHECK(124); SNK_GC_WITH(halves_1);
         value_1 = halves_1 + xs.unchecked(1);
     } else {
         value_1 = xs.unchecked(0);

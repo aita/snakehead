@@ -60,8 +60,7 @@ std::tuple<Int, Int, Int> tables(std::int64_t n)
     Int looked = 0;
             SNK_ROOTS(looked, (set<Int>) some, (set<str>) names, (dict<Int, str>) by,
                     (set<Int>) comp, (set<Int>) more, (set<Int>) tmp_1,
-                    (py::shadow::ErasedWide) held_2, (set<Int>) held_one, (Int) sum_of_comp,
-                    (py::shadow::ErasedWide) held_3, (Int) k);
+                    (py::shadow::ErasedWide) held_2, (set<Int>) held_one, (Int) sum_of_comp);
     for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(20);
         const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -92,8 +91,8 @@ std::tuple<Int, Int, Int> tables(std::int64_t n)
                     // L28: looked += sum([k for k in sorted(held_one)])
                     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
                     {
-                        auto&& held_3 = held_one.sorted();  SNK_KEEP(held_3);
-                        for (Int k : held_3) {  SNK_KEEP(k); SNK_GC_POLL(28);
+                        auto held_3 = held_one.sorted();
+                        for (Int k : held_3) {  SNK_GC_WITH(held_3, k); SNK_POLL(28);
                             sum_of_comp = py::own::add<1>(sum_of_comp, k);  SNK_KEEP(sum_of_comp);
                         }
                     }
@@ -111,16 +110,15 @@ Int zeros(std::int64_t n)
     SNK_DEF("zeros", 32, Int);
 
     // L33: return sum(sum([b for b in bytearray(k)]) for k in range(n))
-    Int sum_of_comp = 0;  SNK_ROOTS(sum_of_comp, (Int) sum_of_comp_2, (bytearray) tmp_1, (Int) b);
+    Int sum_of_comp = 0;  SNK_ROOTS(sum_of_comp, (Int) sum_of_comp_2);
     for (std::int64_t k = 0; k < n; ) {  SNK_GC_POLL(33);
         const std::int64_t k_end_1 = py::range_block_end(k, n, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
             Int sum_of_comp_2 = 0;  SNK_KEEP(sum_of_comp_2);
-            bytearray tmp_1 = bytearray::of_count(k);  SNK_KEEP(tmp_1); SNK_CHECK(33);
-            for (Int b : tmp_1) {  SNK_KEEP(b); SNK_GC_POLL(33);
+            bytearray tmp_1 = bytearray::of_count(k);  SNK_CHECK(33);
+            for (Int b : tmp_1) {  SNK_GC_WITH(tmp_1, b); SNK_POLL(33);
                 sum_of_comp_2 = py::own::add<1>(sum_of_comp_2, b);  SNK_KEEP(sum_of_comp_2);
             }
-                    SNK_DROP(tmp_1);
             sum_of_comp += sum_of_comp_2;  SNK_KEEP(sum_of_comp);
         }
     }
@@ -134,19 +132,19 @@ std::tuple<Int, double, Int> zero_lists(std::int64_t n)
 
     Int ints = 0;
     double floats = 0.0;
-    Int nones = 0;  SNK_ROOTS(ints, nones, (list<Int>) comp, (list<Int>) junk, (list<Int>) value_1);
+    Int nones = 0;  SNK_ROOTS(ints, nones, (list<Int>) junk, (list<Int>) value_1);
     for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(40);
         const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             std::int64_t size = 60 + py::mod64(i, 180);
-            list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
-            for (std::int64_t k = 0; k < size; ) {  SNK_GC_POLL(42);
+            list<Int> comp = list<Int>::to_fill();
+            for (std::int64_t k = 0; k < size; ) {  SNK_GC_WITH(comp); SNK_POLL(42);
                 const std::int64_t k_end_1 = py::range_block_end(k, size, 1);
-                for (; k < k_end_1; k++) {  SNK_GC();
+                for (; k < k_end_1; k++) {  SNK_GC_WITH(comp);
                     comp.append(py::small(7 + i + k));
                 }
             }
-            list<Int> junk = comp;  SNK_KEEP(junk); SNK_DROP(comp);
+            list<Int> junk = comp;  SNK_KEEP(junk);
             // L43: ints += sum([0] * size) + len(junk)
             list<Int> value_1 = list<Int>::filled(size, 0);  SNK_KEEP(value_1); SNK_CHECK(43);
             ints += py::list_sum(value_1) + py::len(junk);  SNK_KEEP(ints); SNK_DROP(junk, value_1);
@@ -201,7 +199,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    tables_on_freed_cells::main();  SNK_CHECK_GC(59);
+    tables_on_freed_cells::main();  SNK_CHECK(59);
 }
 
 // The module's initialisation (tables_on_freed_cells.py's top): it runs once, at the first import

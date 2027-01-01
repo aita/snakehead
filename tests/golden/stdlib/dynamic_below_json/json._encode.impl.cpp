@@ -121,24 +121,20 @@ void PlainEncoder::value(Any o, Int level)
                 if (tmp_11 != tmp_12) {
                     value_1 = "NaN";
                 } else {
-                    double tmp_13 = py::unbox_float(o, nullptr);
-                            SNK_CHECK(145); SNK_GC_WITH(value_1);
-                    double tmp_14 = py::parse_float("inf");  SNK_CHECK(145); SNK_GC_WITH(value_1);
+                    double tmp_13 = py::unbox_float(o, nullptr);  SNK_CHECK_GC(145);
+                    double tmp_14 = py::parse_float("inf");  SNK_CHECK_GC(145);
                     str value_2;
                     if (tmp_13 == tmp_14) {
                         value_2 = "Infinity";
                     } else {
-                        double tmp_15 = py::unbox_float(o, nullptr);
-                                SNK_CHECK(145); SNK_GC_WITH(value_1, value_2);
-                        double tmp_16 = py::parse_float("-inf");
-                                SNK_CHECK(145); SNK_GC_WITH(value_1, value_2);
+                        double tmp_15 = py::unbox_float(o, nullptr);  SNK_CHECK_GC(145);
+                        double tmp_16 = py::parse_float("-inf");  SNK_CHECK_GC(145);
                         str value_3;
                         if (tmp_15 == tmp_16) {
                             value_3 = "-Infinity";
                         } else {
-                            double tmp_17 = py::unbox_float(o, nullptr);
-                                    SNK_CHECK(145); SNK_GC_WITH(value_1, value_2, value_3);
-                            value_3 = py::to_str(tmp_17);  SNK_GC_WITH(value_1, value_2, value_3);
+                            double tmp_17 = py::unbox_float(o, nullptr);  SNK_CHECK_GC(145);
+                            value_3 = py::to_str(tmp_17);  SNK_GC_WITH(value_3);
                         }
                         value_2 = value_3;
                     }

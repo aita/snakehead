@@ -869,19 +869,19 @@ f 197 217 79 worker
 241 91 for t in workers:
 244 92 t.start()
 246 93 for i in range(200):
-250 94 work.put(i)
-254 95 work.join()
-255 96 work.shutdown()
-256 97 for t in workers:
-259 98 t.join()
-263 99 print(results.qsize(), sum([results.get() for _ in range(200)]))
-f 221 274 89 threads
-277 2 import queue
-285 75 work: Queue[int] = Queue(3)
-290 76 results: Queue[int] = Queue()
-295 102 alone()
-296 103 orders()
-297 104 shut()
-298 105 threads()
-f 278 299 1 <module>
-303 2 import queue
+249 94 work.put(i)
+253 95 work.join()
+254 96 work.shutdown()
+255 97 for t in workers:
+258 98 t.join()
+262 99 print(results.qsize(), sum([results.get() for _ in range(200)]))
+f 221 273 89 threads
+276 2 import queue
+284 75 work: Queue[int] = Queue(3)
+289 76 results: Queue[int] = Queue()
+294 102 alone()
+295 103 orders()
+296 104 shut()
+297 105 threads()
+f 277 298 1 <module>
+302 2 import queue

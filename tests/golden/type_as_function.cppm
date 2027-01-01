@@ -199,7 +199,7 @@ template <class T> SNK_SMALL Optional<T> maybe(str text, fn<T(str)> f)
     if (f == none) {
         value_1 = py::none_of<T>();
     } else {  SNK_ROOTS(f);
-        T result_1 = f(text);  SNK_DROP(f); SNK_CHECK(44); SNK_GC_WITH(value_1, result_1);
+        T result_1 = f(text);  SNK_DROP(f); SNK_CHECK(44); SNK_GC_WITH(result_1);
         value_1 = py::some_of<T>(result_1);
     }
     return value_1;

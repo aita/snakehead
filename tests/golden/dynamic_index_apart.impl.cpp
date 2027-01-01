@@ -238,12 +238,10 @@ Any Rows::snk_u_ZuZugetitem_Zu(Any at)
             SNK_REQUIRE(py::field_set_ok(this, &Flat::fields_set_, 2, "data"), 35);
             Any snk_u = py::get_field(this, &Flat::data, &Flat::fields_set_, 2, "data");
                     SNK_KEEP(snk_u);
-            Any tmp_2 = py::dyn::getitem(at, py::box(Int(1)));
-                    SNK_CHECK(35); SNK_GC_WITH(value_1, tmp_2);
+            Any tmp_2 = py::dyn::getitem(at, py::box(Int(1)));  SNK_CHECK(35); SNK_GC_WITH(tmp_2);
             Any tmp_3 = py::dyn::getitem(snk_u, tmp_2);
                     SNK_KEEP(tmp_3); SNK_DROP(snk_u); SNK_CHECK(35);
-            Any tmp_4 = py::dyn::getitem(at, py::box(Int(0)));
-                    SNK_CHECK(35); SNK_GC_WITH(value_1, tmp_4);
+            Any tmp_4 = py::dyn::getitem(at, py::box(Int(0)));  SNK_CHECK(35); SNK_GC_WITH(tmp_4);
             Any tmp_5 = py::dyn::getitem(tmp_3, tmp_4);  SNK_CHECK(35);
             value_1 = tmp_5;  SNK_CHECK(35);
         }
@@ -422,7 +420,7 @@ SNK_SMALL Int Unsure::snk_u_ZuZugetitem_Zu(Any i)
     bool tmp_1 = py::dyn::is_tuple_value(i);  SNK_CHECK(93);
     if (tmp_1) {
         // L94: return len(i)
-        Int tmp_2 = py::dyn::len(i);  SNK_CHECK(94); SNK_GC_WITH(i, tmp_2);
+        Int tmp_2 = py::dyn::len(i);  SNK_CHECK(94); SNK_GC_WITH(tmp_2);
         return tmp_2;
     }
     // L95: return i

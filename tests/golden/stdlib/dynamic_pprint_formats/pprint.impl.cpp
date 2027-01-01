@@ -1534,12 +1534,11 @@ Int PrettyPrinter::_snk_put(list<str> out_, Any object, Any context, list<Any> p
             }
                     SNK_GC_WITH(value_2);
             if (!quick_1) {
-                bool tmp_19 = py::dyn::ne(rep, py::box(str("")));
-                        SNK_CHECK(454); SNK_GC_WITH(value_2);
+                bool tmp_19 = py::dyn::ne(rep, py::box(str("")));  SNK_CHECK_GC(454);
                 bool and_1 = tmp_19;
                 if (and_1) {
                     Any tmp_20 = py::dyn::callmethod(site_startswith_1, rep, {py::box(str("<"))});
-                            SNK_CHECK(454); SNK_GC_WITH(value_2, tmp_20);
+                            SNK_CHECK(454); SNK_GC_WITH(tmp_20);
                     bool tmp_21 = py::dyn::truth(tmp_20);  SNK_CHECK(454);
                     and_1 = !tmp_21;
                 }
@@ -2265,15 +2264,15 @@ std::tuple<Any, Any, Any> PrettyPrinter::_snk_safe_repr(Any object, Any context,
     }
             SNK_GC_WITH(value_2);
     if (!quick_2) {
-        bool tmp_58 = py::dyn::ne(rep, py::box(str("")));  SNK_CHECK(573); SNK_GC_WITH(value_2);
+        bool tmp_58 = py::dyn::ne(rep, py::box(str("")));  SNK_CHECK_GC(573);
         bool and_1 = tmp_58;
         if (and_1) {
             Any tmp_59 = py::dyn::callmethod(site_startswith_1, rep, {py::box(str("<"))});
-                    SNK_CHECK(573); SNK_GC_WITH(value_2, tmp_59);
+                    SNK_CHECK(573); SNK_GC_WITH(tmp_59);
             bool tmp_60 = py::dyn::truth(tmp_59);  SNK_CHECK(573);
             and_1 = !tmp_60;
         }
-        Any tmp_61 = py::box(and_1);  SNK_GC_WITH(value_2, tmp_61);
+        Any tmp_61 = py::box(and_1);  SNK_GC_WITH(tmp_61);
         value_2 = std::tuple<Any, Any, Any>{rep, tmp_61, py::box(false)};  SNK_GC_WITH(value_2);
     }
     return value_2;

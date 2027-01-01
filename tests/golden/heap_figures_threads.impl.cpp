@@ -179,14 +179,13 @@ void main()
     list<::snk::threading::Thread*> ts = comp_2 + comp_3;
             SNK_KEEP(ts); SNK_DROP(comp_3, comp_2); SNK_GC();
     ::snk::threading::Thread* t = nullptr;
-    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_GC_WITH(t, t_item_1);
+    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_GC_WITH(t_item_1);
         t = t_item_1;
         SNK_REQUIRE(SNK_POLLED_WITH(t), 46);
         t->start();  SNK_CHECK(47);
     }
-    py::time::sleep(std::variant<double, Int>{std::in_place_index<0>, 0.02});
-            SNK_CHECK(48); SNK_GC_WITH(t);
-    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_GC_WITH(t, t_item_2);
+    py::time::sleep(std::variant<double, Int>{std::in_place_index<0>, 0.02});  SNK_CHECK_GC(48);
+    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_GC_WITH(t_item_2);
         t = t_item_2;
         SNK_REQUIRE(SNK_POLLED_WITH(t), 49);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(50);

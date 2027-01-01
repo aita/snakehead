@@ -111,8 +111,7 @@ void main()
                         e)->str_();  SNK_CHECK(24);
                 value_2 = _str_2;
             } else {
-                str tmp_1 = py::exception_own_str(e);
-                        SNK_CHECK(24); SNK_GC_WITH(value_1, value_2, tmp_1);
+                str tmp_1 = py::exception_own_str(e);  SNK_CHECK(24); SNK_GC_WITH(tmp_1);
                 value_2 = tmp_1;
             }
             value_1 = value_2;

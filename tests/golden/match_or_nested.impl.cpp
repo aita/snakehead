@@ -233,8 +233,7 @@ str inner(std::variant<TFun*, TInt, TList*, TPair*, TStr> t)
             x = part_capture_x;
             matched = true;
             // L51: return "inner " + inner(x)
-            str inner_1 = match_or_nested::inner(x);
-                    SNK_CHECK(51); SNK_GC_WITH(t, part_capture_x, x, inner_1);
+            str inner_1 = match_or_nested::inner(x);  SNK_CHECK(51); SNK_GC_WITH(inner_1);
             return "inner " + inner_1;
         }
         if (!matched) {
@@ -273,11 +272,10 @@ str inner(std::variant<TFun*, TInt, TList*, TPair*, TStr> t)
                 if (n > 1) {
                     matched = true;
                     // L53: return f"pair {inner(x)} {inner(y)} {n}"
-                    str inner_2 = match_or_nested::inner(x);
-                            SNK_KEEP(inner_2); SNK_CHECK(53); SNK_GC_WITH(t);
+                    str inner_2 = match_or_nested::inner(x);  SNK_KEEP(inner_2); SNK_CHECK_GC(53);
                     str inner_3 = match_or_nested::inner(y);  SNK_CHECK(53);
                     str value_1 = py::format("pair ", inner_2, " ", inner_3, " ", n);
-                            SNK_DROP(inner_2); SNK_CHECK(53); SNK_GC_WITH(t, value_1);
+                            SNK_DROP(inner_2); SNK_CHECK(53); SNK_GC_WITH(value_1);
                     return value_1;
                 }
                         SNK_DROP(y);
@@ -307,9 +305,9 @@ str inner(std::variant<TFun*, TInt, TList*, TPair*, TStr> t)
                             matched = true;
                             // L55: return f"strs {inner(b)} {p.n}"
                             str inner_4 = match_or_nested::inner(b);
-                                    SNK_CHECK(55); SNK_GC_WITH(t, inner_4);
+                                    SNK_CHECK(55); SNK_GC_WITH(inner_4);
                             str value_2 = py::format("strs ", inner_4, " ", p->n);
-                                    SNK_DROP(p); SNK_CHECK(55); SNK_GC_WITH(t, value_2);
+                                    SNK_DROP(p); SNK_CHECK(55); SNK_GC_WITH(value_2);
                             return value_2;
                         }
                     }
@@ -341,7 +339,7 @@ str inner(std::variant<TFun*, TInt, TList*, TPair*, TStr> t)
                         matched = true;
                         // L57: return f"nested {inner(r)} {isinstance(whole, TList)}"
                         str inner_5 = match_or_nested::inner(r);
-                                SNK_KEEP(inner_5); SNK_CHECK(57); SNK_GC_WITH(t);
+                                SNK_KEEP(inner_5); SNK_CHECK_GC(57);
                         return py::format("nested ", inner_5, " ", whole.index() == 2);
                     }
                     if (!matched) {
@@ -572,7 +570,7 @@ str shapes(Shape* s)
         y = part_capture_y;
         matched = true;
         // L110: return f"any {y} {t}"
-        str value_1 = py::format("any ", y, " ", t);  SNK_CHECK(110); SNK_GC_WITH(s, t, y, value_1);
+        str value_1 = py::format("any ", y, " ", t);  SNK_CHECK(110); SNK_GC_WITH(value_1);
         return value_1;
     }
     if (!matched) {
@@ -606,7 +604,7 @@ str shapes(Shape* s)
             y = part_capture_y_3;
             matched = true;
             // L112: return f"axis {y} {t}"
-            str value_2 = py::format("axis ", y, " ", t);  SNK_CHECK(112); SNK_GC_WITH(s, value_2);
+            str value_2 = py::format("axis ", y, " ", t);  SNK_CHECK(112); SNK_GC_WITH(value_2);
             return value_2;
         }
         if (!matched) {
@@ -637,7 +635,7 @@ str shapes(Shape* s)
                 matched = true;
                 // L114: return f"ends {first} {last}"
                 str value_3 = py::format("ends ", first, " ", last);
-                        SNK_CHECK(114); SNK_GC_WITH(s, value_3);
+                        SNK_CHECK(114); SNK_GC_WITH(value_3);
                 return value_3;
             }
             if (!matched) {
@@ -860,7 +858,7 @@ str params(std::variant<TFun*, TInt, TList*, TPair*, TStr> t)
             if (part_item.index() == 1) {
                 list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> tmp_2 =
                         part_params.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
-                        SNK_KEEP(tmp_2); SNK_CHECK(147); SNK_GC_WITH(part_capture_more);
+                        SNK_KEEP(tmp_2); SNK_CHECK_GC(147);
                 part_capture_more = tmp_2.copy();
                         SNK_DROP(tmp_2); SNK_CHECK(147); SNK_GC_WITH(part_capture_more);
                 matched_alt = true;
@@ -879,7 +877,7 @@ str params(std::variant<TFun*, TInt, TList*, TPair*, TStr> t)
                     list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> tmp_4 =
                             part_params_2.slice(2,
                             py::int_constant<std::int64_t{9223372036854775807}>());
-                            SNK_KEEP(tmp_4); SNK_CHECK(147); SNK_GC_WITH(part_capture_more);
+                            SNK_KEEP(tmp_4); SNK_CHECK_GC(147);
                     part_capture_more = tmp_4.copy();
                             SNK_DROP(tmp_4); SNK_CHECK(147); SNK_GC_WITH(part_capture_more);
                     matched_alt = true;

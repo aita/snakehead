@@ -47,16 +47,16 @@ str f(Int k, Int n, std::int64_t z)
         // L16: return f"{n}{note('b')}"
         Int tmp_1 = py::int_text(n);  SNK_CHECK(16); SNK_GC_WITH(k, n, tmp_1);  SNK_ROOTS(tmp_1);
         str note_1 = int_text_order::note("b");
-        str value_1 = py::format(tmp_1, note_1);  SNK_CHECK(16); SNK_GC_WITH(k, value_1);
+        str value_1 = py::format(tmp_1, note_1);  SNK_CHECK(16); SNK_GC_WITH(value_1);
         return value_1;
     }
     if (k == 1) {  SNK_ROOTS(n, (str) note_2, (Int) tmp_2);
         // L18: return f"{note('a')}{n + 1}{bad()}"
         str note_2 = int_text_order::note("a");  SNK_KEEP(note_2);
-        Int tmp_2 = py::int_text(n + 1);  SNK_KEEP(tmp_2); SNK_CHECK(18); SNK_GC_WITH(k);
+        Int tmp_2 = py::int_text(n + 1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(18);
         std::int64_t bad_1 = int_text_order::bad();  SNK_CHECK(18);
         str value_2 = py::format(note_2, tmp_2, bad_1);
-                SNK_DROP(note_2); SNK_CHECK(18); SNK_GC_WITH(k, value_2);
+                SNK_DROP(note_2); SNK_CHECK(18); SNK_GC_WITH(value_2);
         return value_2;
     }
     if (k == 2) {
@@ -64,29 +64,29 @@ str f(Int k, Int n, std::int64_t z)
         Int tmp_3 = py::int_text(n);  SNK_CHECK(20); SNK_GC_WITH(k, n, tmp_3);
         Int floordiv_1{};
         SNK_REQUIRE(py::floordiv(Int(1), py::small(z), floordiv_1), 20);
-        str value_3 = py::format(tmp_3, floordiv_1);  SNK_CHECK(20); SNK_GC_WITH(k, value_3);
+        str value_3 = py::format(tmp_3, floordiv_1);  SNK_CHECK(20); SNK_GC_WITH(value_3);
         return value_3;
     }
     if (k == 3) {  SNK_ROOTS(n, (str) tmp_4);
         // L22: return f"{[n]}{bad()}"
-        str tmp_4 = str(repr_text(list<Int>{n}));  SNK_KEEP(tmp_4); SNK_CHECK(22); SNK_GC_WITH(k);
+        str tmp_4 = str(repr_text(list<Int>{n}));  SNK_KEEP(tmp_4); SNK_CHECK_GC(22);
         std::int64_t bad_2 = int_text_order::bad();  SNK_CHECK(22);
         str value_4 = py::format(tmp_4, bad_2);
-                SNK_DROP(tmp_4); SNK_CHECK(22); SNK_GC_WITH(k, value_4);
+                SNK_DROP(tmp_4); SNK_CHECK(22); SNK_GC_WITH(value_4);
         return value_4;
     }
     if (k == 4) {
         // L24: return f"{1 // z}{n}"
         Int floordiv_2{};
         SNK_REQUIRE(py::floordiv(Int(1), py::small(z), floordiv_2), 24);
-        str value_5 = py::format(floordiv_2, n);  SNK_CHECK(24); SNK_GC_WITH(k, value_5);
+        str value_5 = py::format(floordiv_2, n);  SNK_CHECK(24); SNK_GC_WITH(value_5);
         return value_5;
     }
     if (k == 5) {  SNK_ROOTS(n);
         // L26: return "{}{}".format(n, bad())
         std::int64_t bad_3 = int_text_order::bad();  SNK_CHECK(26);
         std::int64_t arg1 = bad_3;
-        str value_6 = py::format(n, arg1);  SNK_CHECK(26); SNK_GC_WITH(k, value_6);
+        str value_6 = py::format(n, arg1);  SNK_CHECK(26); SNK_GC_WITH(value_6);
         str formatted = value_6;
         return formatted;
     }
@@ -96,7 +96,7 @@ str f(Int k, Int n, std::int64_t z)
                 SNK_ROOTS(tmp_5);
         std::int64_t bad_4 = int_text_order::bad();  SNK_CHECK(28);
         str value_7 = py::format(tmp_5, bad_4);
-                SNK_DROP(tmp_5); SNK_CHECK(28); SNK_GC_WITH(k, value_7);
+                SNK_DROP(tmp_5); SNK_CHECK(28); SNK_GC_WITH(value_7);
         return value_7;
     }
     if (k == 7) {  SNK_ROOTS(n, (str) tmp_6);

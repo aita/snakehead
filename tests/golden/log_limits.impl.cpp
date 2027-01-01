@@ -38,7 +38,7 @@ SNK_SMALL Int Out::write(str s)
     // L12: print(s[s.index('"level"'):] if s.startswith("{") else s, end="")
     str value_1;  SNK_ROOTS(s);
     if (s.startswith("{")) {
-        Int tmp_1 = s.index("\"level\"");  SNK_CHECK(12); SNK_GC_WITH(value_1, tmp_1);
+        Int tmp_1 = s.index("\"level\"");  SNK_CHECK(12); SNK_GC_WITH(tmp_1);
         value_1 = s.slice(tmp_1, py::len(s));  SNK_GC_WITH(value_1);
     } else {
         value_1 = s;

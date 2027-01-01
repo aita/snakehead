@@ -146,11 +146,11 @@ Money* Money::snk_u_ZuZuabs_Zu()
     SNK_DEF("__abs__", 57, Money*);
 
     // L58: return self if self.cents >= 0 else -self
-    Money* value_1 = nullptr;
+    Money* value_1;
     if (this->cents >= 0) {
         value_1 = this;
     } else {  SNK_ROOTS(this);
-        Money* _neg_1 = snk_u_ZuZuneg_Zu();  SNK_CHECK(58); SNK_GC_WITH(value_1, _neg_1);
+        Money* _neg_1 = snk_u_ZuZuneg_Zu();  SNK_CHECK(58); SNK_GC_WITH(_neg_1);
         value_1 = _neg_1;
     }
     return value_1;

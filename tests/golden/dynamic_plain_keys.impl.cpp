@@ -101,8 +101,7 @@ SNK_SMALL bool Same::eq_(Any other)
     Any snk_u = this->n;
     Any value_1;  SNK_ROOTS(other, snk_u);
     if (py::any_is_object<Same>(other)) {
-        Same* tmp_1 = py::unbox_object<Same>(other, nullptr);
-                SNK_CHECK(18); SNK_GC_WITH(value_1, tmp_1);
+        Same* tmp_1 = py::unbox_object<Same>(other, nullptr);  SNK_CHECK(18); SNK_GC_WITH(tmp_1);
         value_1 = tmp_1->n;
     } else {
         value_1 = other;

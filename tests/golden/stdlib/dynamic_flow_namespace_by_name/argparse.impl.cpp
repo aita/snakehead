@@ -3328,7 +3328,7 @@ Any HelpFormatter::_format_action(Any action)
         Any tmp_3 = py::dyn::sub(help_position, this->_current_indent);
                 SNK_KEEP(tmp_3); SNK_CHECK(526);
         Any tmp_4 = py::dyn::sub(tmp_3, py::box(Int(2)));
-                SNK_DROP(tmp_3); SNK_CHECK(526); SNK_GC_WITH(value_1, tmp_4);
+                SNK_DROP(tmp_3); SNK_CHECK(526); SNK_GC_WITH(tmp_4);
         value_1 = tmp_4;  SNK_CHECK(526);
     }
     action_width = value_1;  SNK_KEEP(action_width);

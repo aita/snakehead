@@ -303,8 +303,7 @@ str both(std::variant<bytes, str> x)
     if (y.index() == 1) {
         value_1 = *std::get_if<1>(&y);
     } else {
-        str tmp_1 = (*std::get_if<0>(&y)).decode_utf8();
-                SNK_CHECK(78); SNK_GC_WITH(value_1, tmp_1);
+        str tmp_1 = (*std::get_if<0>(&y)).decode_utf8();  SNK_CHECK(78); SNK_GC_WITH(tmp_1);
         value_1 = tmp_1;
     }
     return value_1;

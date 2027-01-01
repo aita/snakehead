@@ -139,202 +139,202 @@ f 140 179 28 __init__
 182 33 def __getitem__(self, at):
 190 34 if isinstance(at, tuple):
 192 35 return self.data[at[1]][at[0]]
-253 37 return self.data[at]
-260 34 if isinstance(at, tuple):
-f 183 261 33 __getitem__
-264 39 def __setitem__(self, at, v):
-272 40 if isinstance(at, tuple):
-275 41 self.data[at[1]][at[0]] = v
-286 43 self.data[at] = v
-f 265 291 39 __setitem__
-294 49 def __init__(self):
-298 50 self.log = []
-300 51 self.cells = {}
-f 295 302 49 __init__
-305 53 def __getitem__(self, key):
-309 54 self.log.append("get")
-311 55 what = "pair" if isinstance(key, tuple) else "one"
-313 56 self.log.append(what)
-316 57 if not isinstance(key, tuple):
-319 58 return "row " + str(key)
-323 59 a, b = key
-327 60 return a * 100 + b
-f 306 332 53 __getitem__
-335 62 def __setitem__(self, key, v):
-339 63 self.log.append("set")
-348 64 if isinstance(key, tuple) and key[0] == 9:
-357 65 raise KeyError(key)
-365 66 elif isinstance(key, tuple):
-368 67 self.cells[key[0]] = v
-376 68 elif key == 7:
-379 69 raise ValueError("seven")
-381 71 self.cells[key] = v
-f 336 385 62 __setitem__
-388 81 def __getitem__(self, i):
-394 82 if isinstance(i, tuple):
-397 83 return sum(i)
-404 84 if i > 3:
-407 85 raise IndexError(i)
-410 86 return i * i
-f 389 413 81 __getitem__
-416 92 def __getitem__(self, i):
-422 93 if isinstance(i, tuple):
-425 94 return len(i)
-429 95 return i
-f 417 431 92 __getitem__
-434 101 def __init__(self):
-438 102 self.held = {}
-f 435 439 101 __init__
-442 104 def __getitem__(self, i):
-446 106 return i[0]
-f 443 447 104 __getitem__
-450 104 def __getitem__(self, i):
-452 107 return -i
-456 109 def __setitem__(self, i, v):
-460 111 self.held[i[0]] = v
-f 457 461 109 __setitem__
-464 109 def __setitem__(self, i, v):
-468 113 self.held[-i] = v
-f 465 469 109 __setitem__
-472 119 def __init__(self):
-474 120 self.width = 1
-478 122 def fill(self):
-482 123 self.data = "text"
-f 479 484 122 fill
-487 125 def read(self):
-492 126 return self.data
-f 488 494 125 read
-497 132 def say(x, what):
-499 133 said.append(what)
-500 134 return x
-504 137 def swap(m, i, j):
-508 138 m[i], m[j] = m[j], m[i]
-f 505 512 137 swap
-515 141 def order(m):
-522 142 m[say(0, "index 1")], m[say(1, "index 2")] = say(m[1], "value 1"), say(m[0], "value 2")
-536 143 m[say(2, "index 3"), say(1, "index 4")] = say(5.5, "value 3")
-542 144 say(m, "object")[say(1, "index 5")] = say([8.0, 9.0, 10.0], "value 4")
-f 516 549 141 order
-552 147 def total(m, w, h):
-556 148 t = 0.0
-561 149 for y in range(h):
-577 150 for x in range(w):
-589 151 t = t * 0.5 + m[x, y]
-776 152 return t
-f 553 777 147 total
-780 155 def rows(m, h):
-784 156 return [[c * 2 for c in m[y]] for y in range(h)]
-f 781 814 155 rows
-817 159 def change(m):
-823 160 m[1][0] += 3
-827 161 m[1, 1] += 4
-834 162 m[0][1:] = [6.0, 7.0]
-841 163 x, m[2, 0], (a, b) = 1, 2.5, (3, 4)
-849 164 return x + a + b
-f 818 850 159 change
-853 167 def either(u, flag):
-857 168 k = (1, 2) if flag else 5
-859 169 return u[k]
-f 854 861 167 either
-864 172 def maybe(e, there):
-869 173 r = e if there else None
-870 174 try:
-872 175 return r[1]
-l 871 876
-878 177 return str(ex)
-l 877 880
-881 174 try:
-f 865 882 172 maybe
-885 180 def fails(f, *args):
-892 181 try:
-894 182 f(*args)
-l 893 898
-901 184 print(type(e).__name__, e, [t.name for t in traceback.extract_tb(e.__traceback__)][1:])
-l 899 914
-f 886 915 180 fails
-918 187 def bad_get(m):
-937 188 return m[5]
-f 919 940 187 bad_get
-943 191 def bad_set(e):
-947 192 e[9, 1] = 2
-f 944 949 191 bad_set
-952 195 def bad_seven(e):
-956 196 e[7] = 2
-f 953 957 195 bad_seven
-960 5 import traceback
-984 129 said = []
-987 199 r = Rows(3, 2)
-990 200 f = Flat(3, 2)
-992 201 for y in range(2):
-997 202 for x in range(3):
-1003 203 r[x, y] = x + y * 10.0
-1017 204 f[x, y] = x - y * 10.0
-1034 205 swap(r, 0, 1)
-1036 206 order(r)
-1039 207 print(total(r, 3, 2), total(f, 3, 2), rows(r, 2), change(r), r.data, f.size(), r.size())
-1054 208 print(said)
-1056 209 top = r[0]
-1059 210 r[0], r[1] = r[1], top
-1066 211 print(r.data, len(f.data))
-1080 212 for e in (Early(), Below()):
-1088 213 e[1] = "a"
-1092 214 e[2, 3] = "b"
-1097 215 print(e[4], e[5, 6], e.log, e.cells, maybe(e, True), maybe(e, False))
-1120 216 fails(bad_set, e)
-g 1126
-1127 216 fails(bad_set, e)
-1131 217 fails(bad_seven, e)
-g 1137
-1138 217 fails(bad_seven, e)
-1148 218 fails(bad_get, r)
-g 1154
-1155 218 fails(bad_get, r)
-1158 219 g = Gone()
-1160 220 print(list(g), g[1, 2, 3], g[3], sum(g), 4 in list(g))
-1177 221 print(either(Unsure(), True), either(Unsure(), False))
-1183 222 n = Named()
-1185 223 n[1] = "x"
-1186 224 n[2, 0] = "y"
-1188 225 print(n[3], n[4, 5], n.held, type(n).__name__)
-1193 226 late = Late()
-1195 227 fails(late.read)
-1198 228 late.fill()
-1200 229 print(late.read(), late.width)
-f 961 1206 1 <module>
-1210 5 import traceback
-g 1339
-1340 5 import traceback
-g 1343
-1344 5 import traceback
-g 1346
-1347 5 import traceback
-g 1349
-1350 5 import traceback
-g 1366
-1367 5 import traceback
-g 1370
-1371 5 import traceback
-g 1373
-1374 5 import traceback
-g 1401
-1402 5 import traceback
-g 1404
-1405 5 import traceback
-g 1407
-1408 5 import traceback
-g 1427
-1428 5 import traceback
-g 1440
-1441 5 import traceback
-g 1462
-1463 5 import traceback
-g 1465
-1466 5 import traceback
-g 1472
-1473 5 import traceback
-g 1488
-1489 5 import traceback
-g 1491
-1492 5 import traceback
-g 1494
-1495 5 import traceback
+251 37 return self.data[at]
+258 34 if isinstance(at, tuple):
+f 183 259 33 __getitem__
+262 39 def __setitem__(self, at, v):
+270 40 if isinstance(at, tuple):
+273 41 self.data[at[1]][at[0]] = v
+284 43 self.data[at] = v
+f 263 289 39 __setitem__
+292 49 def __init__(self):
+296 50 self.log = []
+298 51 self.cells = {}
+f 293 300 49 __init__
+303 53 def __getitem__(self, key):
+307 54 self.log.append("get")
+309 55 what = "pair" if isinstance(key, tuple) else "one"
+311 56 self.log.append(what)
+314 57 if not isinstance(key, tuple):
+317 58 return "row " + str(key)
+321 59 a, b = key
+325 60 return a * 100 + b
+f 304 330 53 __getitem__
+333 62 def __setitem__(self, key, v):
+337 63 self.log.append("set")
+346 64 if isinstance(key, tuple) and key[0] == 9:
+355 65 raise KeyError(key)
+363 66 elif isinstance(key, tuple):
+366 67 self.cells[key[0]] = v
+374 68 elif key == 7:
+377 69 raise ValueError("seven")
+379 71 self.cells[key] = v
+f 334 383 62 __setitem__
+386 81 def __getitem__(self, i):
+392 82 if isinstance(i, tuple):
+395 83 return sum(i)
+402 84 if i > 3:
+405 85 raise IndexError(i)
+408 86 return i * i
+f 387 411 81 __getitem__
+414 92 def __getitem__(self, i):
+420 93 if isinstance(i, tuple):
+423 94 return len(i)
+427 95 return i
+f 415 429 92 __getitem__
+432 101 def __init__(self):
+436 102 self.held = {}
+f 433 437 101 __init__
+440 104 def __getitem__(self, i):
+444 106 return i[0]
+f 441 445 104 __getitem__
+448 104 def __getitem__(self, i):
+450 107 return -i
+454 109 def __setitem__(self, i, v):
+458 111 self.held[i[0]] = v
+f 455 459 109 __setitem__
+462 109 def __setitem__(self, i, v):
+466 113 self.held[-i] = v
+f 463 467 109 __setitem__
+470 119 def __init__(self):
+472 120 self.width = 1
+476 122 def fill(self):
+480 123 self.data = "text"
+f 477 482 122 fill
+485 125 def read(self):
+490 126 return self.data
+f 486 492 125 read
+495 132 def say(x, what):
+497 133 said.append(what)
+498 134 return x
+502 137 def swap(m, i, j):
+506 138 m[i], m[j] = m[j], m[i]
+f 503 510 137 swap
+513 141 def order(m):
+520 142 m[say(0, "index 1")], m[say(1, "index 2")] = say(m[1], "value 1"), say(m[0], "value 2")
+534 143 m[say(2, "index 3"), say(1, "index 4")] = say(5.5, "value 3")
+540 144 say(m, "object")[say(1, "index 5")] = say([8.0, 9.0, 10.0], "value 4")
+f 514 547 141 order
+550 147 def total(m, w, h):
+554 148 t = 0.0
+559 149 for y in range(h):
+575 150 for x in range(w):
+587 151 t = t * 0.5 + m[x, y]
+774 152 return t
+f 551 775 147 total
+778 155 def rows(m, h):
+782 156 return [[c * 2 for c in m[y]] for y in range(h)]
+f 779 812 155 rows
+815 159 def change(m):
+821 160 m[1][0] += 3
+825 161 m[1, 1] += 4
+832 162 m[0][1:] = [6.0, 7.0]
+839 163 x, m[2, 0], (a, b) = 1, 2.5, (3, 4)
+847 164 return x + a + b
+f 816 848 159 change
+851 167 def either(u, flag):
+855 168 k = (1, 2) if flag else 5
+857 169 return u[k]
+f 852 859 167 either
+862 172 def maybe(e, there):
+867 173 r = e if there else None
+868 174 try:
+870 175 return r[1]
+l 869 874
+876 177 return str(ex)
+l 875 878
+879 174 try:
+f 863 880 172 maybe
+883 180 def fails(f, *args):
+890 181 try:
+892 182 f(*args)
+l 891 896
+899 184 print(type(e).__name__, e, [t.name for t in traceback.extract_tb(e.__traceback__)][1:])
+l 897 912
+f 884 913 180 fails
+916 187 def bad_get(m):
+935 188 return m[5]
+f 917 938 187 bad_get
+941 191 def bad_set(e):
+945 192 e[9, 1] = 2
+f 942 947 191 bad_set
+950 195 def bad_seven(e):
+954 196 e[7] = 2
+f 951 955 195 bad_seven
+958 5 import traceback
+982 129 said = []
+985 199 r = Rows(3, 2)
+988 200 f = Flat(3, 2)
+990 201 for y in range(2):
+995 202 for x in range(3):
+1001 203 r[x, y] = x + y * 10.0
+1015 204 f[x, y] = x - y * 10.0
+1032 205 swap(r, 0, 1)
+1034 206 order(r)
+1037 207 print(total(r, 3, 2), total(f, 3, 2), rows(r, 2), change(r), r.data, f.size(), r.size())
+1052 208 print(said)
+1054 209 top = r[0]
+1057 210 r[0], r[1] = r[1], top
+1064 211 print(r.data, len(f.data))
+1078 212 for e in (Early(), Below()):
+1086 213 e[1] = "a"
+1090 214 e[2, 3] = "b"
+1095 215 print(e[4], e[5, 6], e.log, e.cells, maybe(e, True), maybe(e, False))
+1118 216 fails(bad_set, e)
+g 1124
+1125 216 fails(bad_set, e)
+1129 217 fails(bad_seven, e)
+g 1135
+1136 217 fails(bad_seven, e)
+1146 218 fails(bad_get, r)
+g 1152
+1153 218 fails(bad_get, r)
+1156 219 g = Gone()
+1158 220 print(list(g), g[1, 2, 3], g[3], sum(g), 4 in list(g))
+1175 221 print(either(Unsure(), True), either(Unsure(), False))
+1181 222 n = Named()
+1183 223 n[1] = "x"
+1184 224 n[2, 0] = "y"
+1186 225 print(n[3], n[4, 5], n.held, type(n).__name__)
+1191 226 late = Late()
+1193 227 fails(late.read)
+1196 228 late.fill()
+1198 229 print(late.read(), late.width)
+f 959 1204 1 <module>
+1208 5 import traceback
+g 1337
+1338 5 import traceback
+g 1341
+1342 5 import traceback
+g 1344
+1345 5 import traceback
+g 1347
+1348 5 import traceback
+g 1364
+1365 5 import traceback
+g 1368
+1369 5 import traceback
+g 1371
+1372 5 import traceback
+g 1399
+1400 5 import traceback
+g 1402
+1403 5 import traceback
+g 1405
+1406 5 import traceback
+g 1425
+1426 5 import traceback
+g 1438
+1439 5 import traceback
+g 1460
+1461 5 import traceback
+g 1463
+1464 5 import traceback
+g 1470
+1471 5 import traceback
+g 1486
+1487 5 import traceback
+g 1489
+1490 5 import traceback
+g 1492
+1493 5 import traceback

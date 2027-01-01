@@ -316,8 +316,7 @@ void shared()
     Any pair = py::dyn::unbound();
     Any flat = py::dyn::unbound();
     Any held = py::dyn::unbound();
-    inner = py::box(list<Any>{py::box(Int(1)), py::box(Int(2))});
-            SNK_GC_WITH(inner, pair, flat, held);
+    inner = py::box(list<Any>{py::box(Int(1)), py::box(Int(2))});  SNK_GC_WITH(inner, flat, held);
     pair = py::box(std::pair<Any, Any>{inner, inner});  SNK_GC_WITH(inner, pair, flat, held);
             SNK_ROOTS(inner, pair, flat, held, (Any) whole, (Any) made, (Any) tmp_2, (Any) tmp_3,
                     (Any) tmp_4, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_11,

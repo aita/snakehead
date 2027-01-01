@@ -581,7 +581,7 @@ bool Item::same(Item* o)
         //               return False
         std::int64_t i_stop_1 = py::len(mine).value();
         for (std::int64_t i = 0; i < i_stop_1; ) {
-            SNK_REQUIRE(SNK_POLLED_WITH(this, o, mine, theirs), 153);
+            SNK_REQUIRE(SNK_POLLED_WITH(mine, theirs), 153);
             const std::int64_t i_end_1 = py::range_block_end(i, i_stop_1, 1);
             for (; i < i_end_1; i++) {
                 // L154: if mine[i] is not theirs[i]:

@@ -166,7 +166,7 @@ Any grouped(list<Int> xs)
     Any more = py::dyn::unbound();
     Any ys = py::dyn::unbound();
     list<Any> comp = list<Any>::with_room(py::room_of(xs));
-    for (Int x : xs) {  SNK_GC_WITH(xs, out_, more, ys, comp, x); SNK_POLL(39);
+    for (Int x : xs) {  SNK_GC_WITH(xs, more, ys, comp, x); SNK_POLL(39);
         // L39: [[bytes([x])] for x in xs]
         bytes tmp_1 = bytes::of_ints(list<Int>{x});  SNK_CHECK(39);
         comp.append(py::box(list<Any>{py::box(tmp_1)}));  SNK_CHECK(39);

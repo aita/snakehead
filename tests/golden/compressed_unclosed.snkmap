@@ -4373,43 +4373,43 @@ file compressed_unclosed.impl.cpp compressed_unclosed.py
 48 15 name = os.path.join(d, f"{k}{text}")
 55 16 if text:
 58 17 t = gzip.open(name, "wt") if k == 0 else bz2.open(name, "wt") if k == 1 else lzma.open(name, "wt")
-99 18 t.write("hello\n" * 3)
-100 19 elif k == 0:
-105 20 with open(name + "x", "wb") as raw:
-118 21 g = gzip.GzipFile(fileobj=raw, mode="wb")
-122 22 g.write(b"in a file")
-123 23 g.close()
-l 116 124
-126 24 f = gzip.open(name, "wb")
-133 25 f.write(b"hello")
-134 26 elif k == 1:
-136 27 b = bz2.open(name, "wb")
-143 28 b.write(b"hello")
-146 30 x = lzma.open(name, "wb")
-155 31 x.write(b"hello")
-f 40 157 14 drop
-160 34 def back(k: int, text: bool) -> bytes:
-167 35 name = os.path.join(d, f"{k}{text}")
-176 36 return gzip.open(name).read() if k == 0 else bz2.open(name).read() if k == 1 else lzma.open(name).read()
-f 161 220 34 back
-223 1 """A compressed file open for writing and let go of is finished by the collection that finds it, or at the program's end."""
-229 3 import bz2
-232 5 import gzip
-233 7 import lzma
-234 8 import os
-235 9 import tempfile
-238 11 d = tempfile.mkdtemp()
-243 39 for i in range(3):
-251 40 drop(i, False)
-254 41 drop(i, True)
-258 42 gc.collect()
-259 43 gc.collect()
-260 44 for i in range(3):
-266 45 print(back(i, False), back(i, True))
-273 46 out = io.BytesIO()
-277 47 with gzip.GzipFile(fileobj=out, mode="wb", mtime=0) as g:
-287 48 g.write(b"abc")
-l 282 289
-291 49 print(gzip.decompress(out.getvalue()))
-f 224 294 1 <module>
-298 1 """A compressed file open for writing and let go of is finished by the collection that finds it, or at the program's end."""
+97 18 t.write("hello\n" * 3)
+98 19 elif k == 0:
+103 20 with open(name + "x", "wb") as raw:
+116 21 g = gzip.GzipFile(fileobj=raw, mode="wb")
+120 22 g.write(b"in a file")
+121 23 g.close()
+l 114 122
+124 24 f = gzip.open(name, "wb")
+131 25 f.write(b"hello")
+132 26 elif k == 1:
+134 27 b = bz2.open(name, "wb")
+141 28 b.write(b"hello")
+144 30 x = lzma.open(name, "wb")
+153 31 x.write(b"hello")
+f 40 155 14 drop
+158 34 def back(k: int, text: bool) -> bytes:
+165 35 name = os.path.join(d, f"{k}{text}")
+174 36 return gzip.open(name).read() if k == 0 else bz2.open(name).read() if k == 1 else lzma.open(name).read()
+f 159 217 34 back
+220 1 """A compressed file open for writing and let go of is finished by the collection that finds it, or at the program's end."""
+226 3 import bz2
+229 5 import gzip
+230 7 import lzma
+231 8 import os
+232 9 import tempfile
+235 11 d = tempfile.mkdtemp()
+240 39 for i in range(3):
+248 40 drop(i, False)
+251 41 drop(i, True)
+255 42 gc.collect()
+256 43 gc.collect()
+257 44 for i in range(3):
+263 45 print(back(i, False), back(i, True))
+270 46 out = io.BytesIO()
+274 47 with gzip.GzipFile(fileobj=out, mode="wb", mtime=0) as g:
+284 48 g.write(b"abc")
+l 279 286
+288 49 print(gzip.decompress(out.getvalue()))
+f 221 291 1 <module>
+295 1 """A compressed file open for writing and let go of is finished by the collection that finds it, or at the program's end."""

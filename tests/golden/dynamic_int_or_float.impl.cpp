@@ -346,7 +346,7 @@ Any tried(Any f, std::variant<double, Int> a, std::variant<double, Int> b)
         if (py::any_is_int(tmp_3)) {
             value_1 = "";
         } else {
-            str tmp_4 = py::exception_str(e);  SNK_CHECK(33); SNK_GC_WITH(value_1, tmp_4);
+            str tmp_4 = py::exception_str(e);  SNK_CHECK(33); SNK_GC_WITH(tmp_4);
             value_1 = ": " + tmp_4;  SNK_GC_WITH(value_1);
         }
         str text = value_1;  SNK_KEEP(text);
@@ -396,7 +396,7 @@ Any snk_h_ov200_tried(
         if (py::any_is_int(tmp_2)) {
             value_1 = "";
         } else {
-            str tmp_3 = py::exception_str(e);  SNK_CHECK(33); SNK_GC_WITH(value_1, tmp_3);
+            str tmp_3 = py::exception_str(e);  SNK_CHECK(33); SNK_GC_WITH(tmp_3);
             value_1 = ": " + tmp_3;  SNK_GC_WITH(value_1);
         }
         str text = value_1;  SNK_KEEP(text);

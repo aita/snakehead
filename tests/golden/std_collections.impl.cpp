@@ -111,7 +111,7 @@ Int total(::snk::collections::deque<Int>* q)
     Int state1_elt = from1_elt->_state;
     std::int64_t n1_elt = py::len(from1_elt->_left).value() + py::len(from1_elt->_right).value();
     for (std::int64_t k1_elt = 0; k1_elt < n1_elt + 1; k1_elt++) {  SNK_POLL(33);
-        if (from1_elt->_state != state1_elt) {  SNK_GC_WITH(sum_of_comp, from1_elt, state1_elt);
+        if (from1_elt->_state != state1_elt) {  SNK_GC();
             SNK_RAISE(py::exception_with<RuntimeError>(
                     py::box(str("deque mutated during iteration"))), 33);
         }

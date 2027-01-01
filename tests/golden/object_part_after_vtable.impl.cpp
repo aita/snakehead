@@ -200,7 +200,7 @@ void main()
             SNK_KEEP(names_3); SNK_DROP(s); SNK_CHECK(74);
     str value_1;
     if (py::any_is_str(label)) {
-        str tmp_4 = py::unbox_str(label, nullptr);  SNK_CHECK(74); SNK_GC_WITH(value_1, tmp_4);
+        str tmp_4 = py::unbox_str(label, nullptr);  SNK_CHECK(74); SNK_GC_WITH(tmp_4);
         value_1 = tmp_4;
     } else {
         value_1 = "";
@@ -232,7 +232,7 @@ void main()
         if (!py::is<Skipping>(p)) {
             SNK_REQUIRE(py::field_readable_ok(p, &Point::fields_set_, 0, 1, "x"), 78);
             value_2 = py::get_field_d(p, &Point::x, &Point::fields_set_, 0, 1, "x");
-        } else {  SNK_GC_WITH(total, value_2);
+        } else {  SNK_GC_WITH(total);
             value_2 = Int(0);
         }
         total += value_2;  SNK_GC_BIG_WITH(total, total);

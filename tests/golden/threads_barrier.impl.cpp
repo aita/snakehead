@@ -120,12 +120,12 @@ void check_rounds()
     }
     list<::snk::threading::Thread*> threads = comp;  SNK_KEEP(threads); SNK_DROP(comp);
     ::snk::threading::Thread* t = nullptr;
-    for (::snk::threading::Thread* t_item_1 : threads) {  SNK_GC_WITH(t, t_item_1);
+    for (::snk::threading::Thread* t_item_1 : threads) {  SNK_GC_WITH(t_item_1);
         t = t_item_1;
         SNK_REQUIRE(SNK_POLLED_WITH(t), 46);
         t->start();  SNK_CHECK(47);
     }
-    for (::snk::threading::Thread* t_item_2 : threads) {  SNK_GC_WITH(t, t_item_2);
+    for (::snk::threading::Thread* t_item_2 : threads) {  SNK_GC_WITH(t_item_2);
         t = t_item_2;
         SNK_REQUIRE(SNK_POLLED_WITH(t), 48);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(49);
@@ -224,7 +224,7 @@ void check_abort()
     threads_barrier::until_waiting(barrier, 2);  SNK_CHECK(82);
     barrier->abort();  SNK_CHECK(83);
     ::snk::threading::Thread* t = nullptr;
-    for (::snk::threading::Thread* t_item_1 : threads) {  SNK_GC_WITH(t, t_item_1);
+    for (::snk::threading::Thread* t_item_1 : threads) {  SNK_GC_WITH(t_item_1);
         t = t_item_1;
         SNK_REQUIRE(SNK_POLLED_WITH(t), 84);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(85);
@@ -233,19 +233,19 @@ void check_abort()
     // L86: print("abort", drain(), barrier.broken, barrier.n_waiting)
     list<str> drain_1 = threads_barrier::drain();  SNK_KEEP(drain_1); SNK_CHECK(86);
     py::print("abort", drain_1, barrier->broken(), barrier->n_waiting());
-            SNK_DROP(drain_1); SNK_CHECK(86); SNK_GC_WITH(t);
+            SNK_DROP(drain_1); SNK_CHECK_GC(86);
     threads_barrier::waits(barrier, Optional<double>{py::nothing});  SNK_CHECK(87);
     // L88: print("after", drain())
     list<str> drain_2 = threads_barrier::drain();  SNK_CHECK(88);
-    py::print("after", drain_2);  SNK_CHECK(88); SNK_GC_WITH(t);
+    py::print("after", drain_2);  SNK_CHECK_GC(88);
     barrier->reset();  SNK_CHECK(89);
-    py::print("reset", barrier->broken());  SNK_GC_WITH(t);
+    py::print("reset", barrier->broken());  SNK_GC();
     // L91: for t in start(barrier, 3):
     //          t.join()
     list<::snk::threading::Thread*> start_1 =
             threads_barrier::start(barrier, 3, Optional<double>{py::nothing});
             SNK_KEEP(start_1); SNK_CHECK(91);
-    for (::snk::threading::Thread* t_item_2 : start_1) {  SNK_GC_WITH(t, t_item_2);
+    for (::snk::threading::Thread* t_item_2 : start_1) {  SNK_GC_WITH(t_item_2);
         t = t_item_2;
         SNK_REQUIRE(SNK_POLLED_WITH(t), 91);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(92);
@@ -359,12 +359,12 @@ void check_action_error()
     }
     list<::snk::threading::Thread*> threads = comp;  SNK_KEEP(threads); SNK_DROP(comp);
     ::snk::threading::Thread* t = nullptr;
-    for (::snk::threading::Thread* t_item_1 : threads) {  SNK_GC_WITH(t, t_item_1);
+    for (::snk::threading::Thread* t_item_1 : threads) {  SNK_GC_WITH(t_item_1);
         t = t_item_1;
         SNK_REQUIRE(SNK_POLLED_WITH(t), 133);
         t->start();  SNK_CHECK(134);
     }
-    for (::snk::threading::Thread* t_item_2 : threads) {  SNK_GC_WITH(t, t_item_2);
+    for (::snk::threading::Thread* t_item_2 : threads) {  SNK_GC_WITH(t_item_2);
         t = t_item_2;
         SNK_REQUIRE(SNK_POLLED_WITH(t), 135);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(136);

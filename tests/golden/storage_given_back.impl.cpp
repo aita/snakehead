@@ -120,7 +120,7 @@ void one_char(str z)
     str a = item_1;
     str b = s.slice(-1, py::len(s));  SNK_GC_WITH(z, s, item_1, a, b);
     s = py::own::append(s, s_room, "x");  SNK_GC_WITH(z, s, item_1, a, b);
-    str c = s.slice(0, 1);  SNK_GC_WITH(z, s, item_1, a, b, c);
+    str c = s.slice(0, 1);  SNK_GC_WITH(z, item_1, a, b, c);
     s_room = 0;
     s = c;
     s = py::own::append(s, s_room, "é");  SNK_GC_WITH(z, s, item_1, a, b, c);
@@ -329,7 +329,7 @@ Int moves(Int n)
             3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()) + n;
     Int b = 0;
     Int t = 0;
-    while (n > 0) {  SNK_GC_WITH(n, a, b, t); SNK_POLL(186);
+    while (n > 0) {  SNK_GC_WITH(n, a, t); SNK_POLL(186);
         b = a;
         a = Int();
         py::replace(a, py::own::add<1>(b * 3, n));

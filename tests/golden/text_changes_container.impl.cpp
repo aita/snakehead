@@ -424,10 +424,9 @@ void main()
                     dict<Item*, Int> value_1 = py::unset<dict<Item*, Int>>();
                     if (k == 15) {
                         dict<Item*, Int> comp_3;
-                        for (std::int64_t i_3 = 0; i_3 < 4; ) {
-                                    SNK_GC_WITH(value_1, comp_3); SNK_POLL(106);
+                        for (std::int64_t i_3 = 0; i_3 < 4; ) {  SNK_GC_WITH(comp_3); SNK_POLL(106);
                             const std::int64_t i_end_1_3 = py::range_block_end(i_3, 4, 1);
-                            for (; i_3 < i_end_1_3; i_3++) {  SNK_GC_WITH(value_1, comp_3);
+                            for (; i_3 < i_end_1_3; i_3++) {  SNK_GC_WITH(comp_3);
                                 comp_3.set(py::init(py::make<Item>(), i_3), i_3);
                             }
                         }

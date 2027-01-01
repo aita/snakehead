@@ -270,12 +270,12 @@ void main()
     }
     list<Worker*> ws = comp_3;  SNK_KEEP(ws); SNK_DROP(comp_3);
     Worker* w = nullptr;
-    for (Worker* w_item_1 : ws) {  SNK_GC_WITH(w, w_item_1);
+    for (Worker* w_item_1 : ws) {  SNK_GC_WITH(w_item_1);
         w = w_item_1;
         SNK_REQUIRE(SNK_POLLED_WITH(w), 91);
         w->start();  SNK_CHECK(92);
     }
-    for (Worker* w_item_2 : ws) {  SNK_GC_WITH(w, w_item_2);
+    for (Worker* w_item_2 : ws) {  SNK_GC_WITH(w_item_2);
         w = w_item_2;
         SNK_REQUIRE(SNK_POLLED_WITH(w), 93);
         w->join(Optional<double>{py::nothing});  SNK_CHECK(94);

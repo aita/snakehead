@@ -169,7 +169,7 @@ void main()
     Optional<str> value_1;
     if (py::truthy(last)) {
         Optional<str> give_1 = optional_truth::give(Optional<str>{py::some, *last + "!"});
-                SNK_CHECK(67); SNK_GC_WITH(value_1, give_1);
+                SNK_CHECK(67); SNK_GC_WITH(give_1);
         value_1 = give_1;
     } else {
         value_1 = last;

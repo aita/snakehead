@@ -126,7 +126,7 @@ bytes GzipReader_::_take(Int n)
     SNK_LIB_DEF_RECURSIVE(bytes);
 
     if (this->_from < py::len(this->_held)) {
-        bytes out_ = this->_held.slice(this->_from, this->_from + n);  SNK_GC_WITH(this, n, out_);
+        bytes out_ = this->_held.slice(this->_from, this->_from + n);  SNK_GC_WITH(this, out_);
         this->_from += py::len(out_);
         return out_;
     }
@@ -244,7 +244,7 @@ void GzipReader_::_read_eof()
                 py::box(str("Incorrect length of data produced"))), 129);
     }
     bytes c = py::bytes_literal<"\000">();
-    while (c == py::bytes_literal<"\000">()) {  SNK_GC_WITH(c); SNK_POLL(134);
+    while (c == py::bytes_literal<"\000">()) {  SNK_GC_POLL(134);
         c = _take(1);  SNK_CHECK(135);
     }
     if (py::len(c) != 0) {
@@ -794,7 +794,7 @@ Int GzipFile::seek(Int offset, Int whence)
         // L381: return self._gzip.seek(offset, whence)
         SNK_REQUIRE(py::not_none_attr_ok(this->_gzip, "seek"), 381);  SNK_ROOTS(this);
         Int seek_1 = py::not_none(this->_gzip)->seek(offset, whence);
-                SNK_CHECK(381); SNK_GC_WITH(whence, seek_1);
+                SNK_CHECK(381); SNK_GC_WITH(seek_1);
         return seek_1;
     }
     if (whence == 1) {

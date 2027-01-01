@@ -594,7 +594,7 @@ Int snk_h_ov2_maybe(Iterator<Int>* xs)
         Int sum_of_comp = 0;
         Int elt;
         Iterator<Int>* generator_1 = xs;  SNK_ROOTS(sum_of_comp, elt, generator_1);
-        while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_WITH(value_1); SNK_POLL(59);
+        while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(59);
             sum_of_comp += elt;  SNK_KEEP(sum_of_comp);
         }
                 SNK_CHECK(59);

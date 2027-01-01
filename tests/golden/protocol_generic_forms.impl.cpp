@@ -125,7 +125,7 @@ SNK_SMALL Int Holder::both()
     Int value_1;
     if (this->t != none) {
         SNK_REQUIRE(py::not_none_attr_ok(this->t, "get"), 93);  SNK_ROOTS(this, get_1);
-        list<Int> get_2 = py::not_none(this->t)->get();  SNK_CHECK(93); SNK_GC_WITH(value_1, get_2);
+        list<Int> get_2 = py::not_none(this->t)->get();  SNK_CHECK(93); SNK_GC_WITH(get_2);
         value_1 = py::len(get_2);
     } else {
         value_1 = Int(0);
@@ -225,8 +225,8 @@ void main()
     if (q->size != 0) {
         list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
         {
-            auto held = d.values();  SNK_GC_WITH(value_1, held);
-            for (Source_int_* s : held) {  SNK_GC_WITH(value_1, held, s); SNK_POLL(158);
+            auto held = d.values();  SNK_GC_WITH(held);
+            for (Source_int_* s : held) {  SNK_GC_WITH(held, s); SNK_POLL(158);
                 Int get_2 = s->get();  SNK_CHECK(158);
                 comp.append(get_2);
             }

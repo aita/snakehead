@@ -61,9 +61,9 @@ void chain()
         str value_3;
         if (py::exception_cause(e) != none) {
             BaseException* value_4 = py::exception_cause(e);  SNK_KEEP(value_4);
-            SNK_REQUIRE(py::not_none_attr_ok(value_4, "__context__"), 15);  SNK_GC_WITH(value_3);
+            SNK_REQUIRE(py::not_none_attr_ok(value_4, "__context__"), 15);  SNK_GC();
             str tmp_3 = py::exception_repr_or_none(py::exception_context(py::not_none(value_4)));
-                    SNK_DROP(value_4); SNK_CHECK(15); SNK_GC_WITH(value_3, tmp_3);
+                    SNK_DROP(value_4); SNK_CHECK(15); SNK_GC_WITH(tmp_3);
             value_3 = tmp_3;
         } else {
             value_3 = "none";

@@ -82,8 +82,7 @@ str shape(std::variant<Circle*, Rect*> s)
             r = (*std::get_if<0>(&s))->radius;
             matched = true;
             // L63: return "origin circle " + str(r)
-            str value_1 = py::format("origin circle ", r);
-                    SNK_CHECK(63); SNK_GC_WITH(s, r, value_1);
+            str value_1 = py::format("origin circle ", r);  SNK_CHECK(63); SNK_GC_WITH(value_1);
             return value_1;
         }
     }
@@ -103,8 +102,7 @@ str shape(std::variant<Circle*, Rect*> s)
             if (w == h) {
                 matched = true;
                 // L67: return "square " + str(w)
-                str value_3 = py::format("square ", w);
-                        SNK_CHECK(67); SNK_GC_WITH(s, w, h, value_3);
+                str value_3 = py::format("square ", w);  SNK_CHECK(67); SNK_GC_WITH(value_3);
                 return value_3;
             }
             if (!matched) {

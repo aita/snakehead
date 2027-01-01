@@ -40,7 +40,7 @@ void f(Any o, Int k)
     Any b = py::dyn::unbound();
     Any z = py::dyn::unbound();
     Any chained6_4 = py::box(std::pair<Any, Any>{py::box(k), py::box(Int(2))});
-            SNK_GC_WITH(o, k, x, y, d, a, b, z, chained6_4);
+            SNK_GC_WITH(o, k, d, a, b, z, chained6_4);
     x = chained6_4;
     y = chained6_4;
             SNK_ROOTS(o, (Any) x, (Any) y, (Any) d, a, b, (Any) z, (Any) chained10_4, (Any) tmp_2,

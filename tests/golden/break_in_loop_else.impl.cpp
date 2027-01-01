@@ -58,7 +58,7 @@ str after_assignment(std::variant<Int, str> x)
         value_1 = "str";
     } else {  SNK_ROOTS(x);
         str tmp_1 = py::to_str(*std::get_if<0>(&x) + 1);
-                SNK_DROP(x); SNK_CHECK(24); SNK_GC_WITH(value_1, tmp_1);
+                SNK_DROP(x); SNK_CHECK(24); SNK_GC_WITH(tmp_1);
         value_1 = tmp_1;
     }
     return value_1;
@@ -79,7 +79,7 @@ str after_none(Optional<Int> x)
     if (x == none) {
         value_1 = "none";
     } else {  SNK_ROOTS(x);
-        str tmp_1 = py::to_str(*x + 1);  SNK_DROP(x); SNK_CHECK(34); SNK_GC_WITH(value_1, tmp_1);
+        str tmp_1 = py::to_str(*x + 1);  SNK_DROP(x); SNK_CHECK(34); SNK_GC_WITH(tmp_1);
         value_1 = tmp_1;
     }
     return value_1;
@@ -103,7 +103,7 @@ str two_deep(Optional<Int> x)
     if (x == none) {
         value_1 = "none";
     } else {  SNK_ROOTS(x);
-        str tmp_1 = py::to_str(*x + 1);  SNK_DROP(x); SNK_CHECK(47); SNK_GC_WITH(value_1, tmp_1);
+        str tmp_1 = py::to_str(*x + 1);  SNK_DROP(x); SNK_CHECK(47); SNK_GC_WITH(tmp_1);
         value_1 = tmp_1;
     }
     return value_1;
@@ -176,9 +176,9 @@ str bound(Int n)
     SNK_DEF("bound", 71, str);
 
     str s;
-    while (true) {  SNK_GC_WITH(n, s); SNK_POLL(72);
+    while (true) {  SNK_GC_WITH(n); SNK_POLL(72);
         while (n > 5) {  SNK_POLL(73);
-            n -= 1;  SNK_GC_BIG_WITH(n, n, s);
+            n -= 1;  SNK_GC_BIG_WITH(n, n);
         }
         s = "bound";
         break;

@@ -145,7 +145,7 @@ void show(Any f, tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwargs)
                     SNK_CHECK(121);
             value_1 = _str_1;
         } else {
-            str tmp_3 = py::exception_own_str(e);  SNK_CHECK(121); SNK_GC_WITH(value_1, tmp_3);
+            str tmp_3 = py::exception_own_str(e);  SNK_CHECK(121); SNK_GC_WITH(tmp_3);
             value_1 = tmp_3;
         }
         str print_text1 = value_1;

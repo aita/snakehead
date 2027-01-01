@@ -110,42 +110,42 @@ f 185 193 5 boom
 l 202 205
 l 206 206
 208 17 return "?" if isinstance(x, str) else str(x + 1)
-218 18 return x
-f 197 219 11 a
-222 21 def b(x: int | None, n: int) -> int:
-226 22 if x is not None:
-227 23 with suppress(ValueError):
-229 24 x += boom(n)
-231 25 if n == 0:
-232 26 x = 100
-234 27 boom(n + 1)
-l 228 235
-l 236 236
-237 28 return x + 1
-239 29 return 0
-f 223 240 21 b
-243 33 def logged(name: str) -> Iterator[str]:
-f 244 249 33 logged
-252 45 def c(n: int) -> int:
-261 46 with logged("c"):
-265 47 return boom(n) + 10
-l 263 268
-271 46 with logged("c"):
-f 253 275 45 c
-278 50 def d(n: int) -> int:
-288 51 with logged("d") as s:
-294 52 k = boom(n)
-l 290 296
-297 53 return k + len(s)
-f 279 298 50 d
-301 1 from collections.abc import Iterator
-310 56 print(a(1, 1), a(1, 2), a("t", 0), b(5, 0), b(5, 1), b(5, 2), b(None, 0))
-325 57 print(c(1), d(1))
-328 58 for f in (c, d):
-334 59 try:
-336 60 f(2)
-l 335 338
-340 62 print(repr(e), repr(e.__cause__))
-l 339 343
-f 302 346 1 <module>
-350 1 from collections.abc import Iterator
+217 18 return x
+f 197 218 11 a
+221 21 def b(x: int | None, n: int) -> int:
+225 22 if x is not None:
+226 23 with suppress(ValueError):
+228 24 x += boom(n)
+230 25 if n == 0:
+231 26 x = 100
+233 27 boom(n + 1)
+l 227 234
+l 235 235
+236 28 return x + 1
+238 29 return 0
+f 222 239 21 b
+242 33 def logged(name: str) -> Iterator[str]:
+f 243 248 33 logged
+251 45 def c(n: int) -> int:
+260 46 with logged("c"):
+264 47 return boom(n) + 10
+l 262 267
+270 46 with logged("c"):
+f 252 274 45 c
+277 50 def d(n: int) -> int:
+287 51 with logged("d") as s:
+293 52 k = boom(n)
+l 289 295
+296 53 return k + len(s)
+f 278 297 50 d
+300 1 from collections.abc import Iterator
+309 56 print(a(1, 1), a(1, 2), a("t", 0), b(5, 0), b(5, 1), b(5, 2), b(None, 0))
+324 57 print(c(1), d(1))
+327 58 for f in (c, d):
+333 59 try:
+335 60 f(2)
+l 334 337
+339 62 print(repr(e), repr(e.__cause__))
+l 338 342
+f 301 345 1 <module>
+349 1 from collections.abc import Iterator

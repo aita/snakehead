@@ -245,39 +245,39 @@ f 393 400 198 <lambda>
 505 205 for t in threads:
 508 206 t.start()
 510 207 for _ in range(20):
-515 208 tick()
-518 209 for t in threads:
-521 210 t.join()
-524 211 with LOCK:
-527 212 print(sorted(OUT))
-529 213 OUT.clear()
-l 526 530
-532 211 with LOCK:
-536 214 print(TICKS, len(WORLD), last(), worker.n)
-f 404 539 189 main
-542 1 """Which module variables the first start() publishes (Thread_vars): those that code a thread may run touches, by
-548 15 DIRECT = [Note("direct")]
-550 16 BY_CALL = [Note("call")]
-552 17 BY_OVERRIDE = [Note("override")]
-554 18 BY_EQ = [Note("eq")]
-556 19 BY_REPR = [Note("repr")]
-558 20 BY_FIELD = [Note("field")]
-560 21 BY_ARGUMENT = [Note("argument")]
-562 22 BY_LAMBDA = [Note("lambda")]
-564 23 BY_BOUND = [Note("bound")]
-566 24 BY_RUN = [Note("run")]
-568 25 BY_PROTOCOL = [Note("protocol")]
-570 26 BY_PROPERTY = [Note("property")]
-572 27 BY_WITH = [Note("with")]
-574 28 BY_LIST = [Note("list")]
-576 29 BY_HELD = [Note("held")]
-578 30 BY_KEY = [Note("key")]
-580 31 BY_GENERATOR = [Note("generator")]
-582 32 LOCK = Lock()
-585 33 OUT: list[str] = []
-586 35 WORLD = [Note(str(i)) for i in range(50)]
-595 36 TICKS = 0
-596 37 LAST: Note | None = None
-598 217 main()
-f 543 599 1 <module>
-603 1 """Which module variables the first start() publishes (Thread_vars): those that code a thread may run touches, by
+514 208 tick()
+517 209 for t in threads:
+520 210 t.join()
+523 211 with LOCK:
+526 212 print(sorted(OUT))
+528 213 OUT.clear()
+l 525 529
+531 211 with LOCK:
+535 214 print(TICKS, len(WORLD), last(), worker.n)
+f 404 538 189 main
+541 1 """Which module variables the first start() publishes (Thread_vars): those that code a thread may run touches, by
+547 15 DIRECT = [Note("direct")]
+549 16 BY_CALL = [Note("call")]
+551 17 BY_OVERRIDE = [Note("override")]
+553 18 BY_EQ = [Note("eq")]
+555 19 BY_REPR = [Note("repr")]
+557 20 BY_FIELD = [Note("field")]
+559 21 BY_ARGUMENT = [Note("argument")]
+561 22 BY_LAMBDA = [Note("lambda")]
+563 23 BY_BOUND = [Note("bound")]
+565 24 BY_RUN = [Note("run")]
+567 25 BY_PROTOCOL = [Note("protocol")]
+569 26 BY_PROPERTY = [Note("property")]
+571 27 BY_WITH = [Note("with")]
+573 28 BY_LIST = [Note("list")]
+575 29 BY_HELD = [Note("held")]
+577 30 BY_KEY = [Note("key")]
+579 31 BY_GENERATOR = [Note("generator")]
+581 32 LOCK = Lock()
+584 33 OUT: list[str] = []
+585 35 WORLD = [Note(str(i)) for i in range(50)]
+594 36 TICKS = 0
+595 37 LAST: Note | None = None
+597 217 main()
+f 542 598 1 <module>
+602 1 """Which module variables the first start() publishes (Thread_vars): those that code a thread may run touches, by

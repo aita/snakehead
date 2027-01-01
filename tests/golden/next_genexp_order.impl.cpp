@@ -174,7 +174,7 @@ Int pick(list<Int> xs, std::int64_t n, std::int64_t d)
     std::int64_t part_default = d;
     list<Int> comp = list<Int>::to_fill();
     for (Int x : xs) {  SNK_POLL(50);
-        if (x > py::small(n)) {  SNK_GC_WITH(xs, comp, x);
+        if (x > py::small(n)) {  SNK_GC_WITH(comp, x);
             comp.append(x);
             break;
         }
@@ -223,8 +223,7 @@ void defaults(list<S*> ss, T* t)
     }
     std::variant<double, Int> part_next_2 = std::variant<double, Int>{std::in_place_index<1>, 0};
     for (double part_found_2 : comp_2) {
-                SNK_GC_WITH(ss, t, part_default, comp, part_next, comp_2, part_next_2);
-                SNK_POLL(70);
+                SNK_GC_WITH(ss, t, part_default, comp, part_next, comp_2); SNK_POLL(70);
         part_next_2 = std::variant<double, Int>{std::in_place_index<0>, part_found_2};
     }
     list<list<Int>> comp_3 = list<list<Int>>::to_fill();
@@ -270,7 +269,7 @@ void main()
     list<Int> part_iterable = b->changing();  SNK_CHECK(79);
     Int part_default = next_genexp_order::total;
     list<Int> comp = list<Int>::to_fill();
-    for (Int x : part_iterable) {  SNK_GC_WITH(part_iterable, part_default, comp, x); SNK_POLL(79);
+    for (Int x : part_iterable) {  SNK_GC_WITH(part_default, comp, x); SNK_POLL(79);
         comp.append(x);
         break;
     }
@@ -286,8 +285,7 @@ void main()
     list<Int> part_iterable_2 = next_genexp_order::items();  SNK_CHECK(81);
     Int part_default_2 = next_genexp_order::total;
     list<Int> comp_2 = list<Int>::to_fill();
-    for (Int x_2 : part_iterable_2) {
-                SNK_GC_WITH(part_iterable_2, part_default_2, comp_2, x_2); SNK_POLL(81);
+    for (Int x_2 : part_iterable_2) {  SNK_GC_WITH(part_default_2, comp_2, x_2); SNK_POLL(81);
         comp_2.append(x_2);
         break;
     }
@@ -340,7 +338,7 @@ void main()
     std::int64_t part_default_4 = say_1;
     list<Int> comp_4 = list<Int>::to_fill();
     for (Int x_4 : part_iterable_4) {  SNK_POLL(85);
-        if (x_4 > 5) {  SNK_GC_WITH(part_iterable_4, comp_4, x_4);
+        if (x_4 > 5) {  SNK_GC_WITH(comp_4, x_4);
             comp_4.append(x_4);
             break;
         }
@@ -353,7 +351,7 @@ void main()
     std::int64_t say_2 = next_genexp_order::say(4);  SNK_CHECK(86);
     std::int64_t part_default_5 = say_2;
     list<Int> comp_5 = list<Int>::to_fill();
-    for (Int x_5 : part_iterable_5) {  SNK_GC_WITH(part_iterable_5, comp_5, x_5); SNK_POLL(86);
+    for (Int x_5 : part_iterable_5) {  SNK_GC_WITH(comp_5, x_5); SNK_POLL(86);
         comp_5.append(x_5);
         break;
     }
@@ -383,12 +381,12 @@ void main()
     list<Int> comp_7 = list<Int>::to_fill();
     std::int64_t count90_32 = 0;
     {
-        auto held = b->xs;
+        auto&& held = b->xs;
         for (Int counted90_32 : held) {  SNK_POLL(90);
             Int i_2 = py::small(count90_32);
             Int v = counted90_32;
             count90_32 += 1;
-            if (v == 2) {  SNK_GC_WITH(comp_7, held, i_2, v);
+            if (v == 2) {  SNK_GC_WITH(comp_7, i_2, v);
                 comp_7.append(py::small(i_2.value() + v.value()));
                 break;
             }
@@ -407,7 +405,7 @@ void main()
         auto held_2 = part_iterable_7.items();  SNK_GC_WITH(held_2);
         for (auto held_3 : held_2) {
             auto& [k, v_2] = held_3;  SNK_POLL(92);
-            if (v_2 > 1) {  SNK_GC_WITH(held_2, held_3);
+            if (v_2 > 1) {  SNK_GC_WITH(held_3);
                 comp_8.append(k);
                 break;
             }
@@ -504,7 +502,7 @@ void main()
                 bool part_running = false;
                 SNK_TRY {
                     list<Int> fail_list_1 = next_genexp_order::fail_list(n);  SNK_CHECK(106);
-                    for (Int x_7 : fail_list_1) {  SNK_GC_WITH(fail_list_1, x_7); SNK_POLL(106);
+                    for (Int x_7 : fail_list_1) {  SNK_GC_WITH(x_7); SNK_POLL(106);
                         part_running = true;
                         Int fail_2 = next_genexp_order::fail(x_7);  SNK_CHECK(106);
                         comp_11.append(fail_2);
@@ -624,7 +622,7 @@ void snk_h_top()
 
     list<Int> comp = list<Int>::to_fill();
 
-    for (Int x : part_iterable) {  SNK_GC_WITH(part_iterable, part_default, comp, x); SNK_POLL(53);
+    for (Int x : part_iterable) {  SNK_GC_WITH(part_default, comp, x); SNK_POLL(53);
 
 
         comp.append(x);
@@ -647,8 +645,7 @@ void snk_h_top()
     list<Int> part_iterable_2 = next_genexp_order::box->changing();  SNK_CHECK(55);
     Int part_default_2 = next_genexp_order::total;
     list<Int> comp_2 = list<Int>::to_fill();
-    for (Int x_2 : part_iterable_2) {
-                SNK_GC_WITH(part_iterable_2, part_default_2, comp_2, x_2); SNK_POLL(55);
+    for (Int x_2 : part_iterable_2) {  SNK_GC_WITH(part_default_2, comp_2, x_2); SNK_POLL(55);
         comp_2.append(x_2);
         break;
     }

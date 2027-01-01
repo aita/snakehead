@@ -148,7 +148,7 @@ void show(A* b)
         // L40: t = f"{b}"
         str _format_1 = b->format_("");  SNK_CHECK(40);
         str t = py::format(_format_1);  SNK_GC_WITH(t);
-        py::print("made", t);  SNK_CHECK(41); SNK_GC_WITH(t);
+        py::print("made", t);  SNK_CHECK_GC(41);
         // L42: t = str(b)
         str _str_1 = b->str_();  SNK_CHECK(42);
         t = _str_1;

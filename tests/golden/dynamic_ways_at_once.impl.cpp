@@ -545,7 +545,7 @@ list<Int> grows(list<Int> xs)
         list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
         {
             auto&& held = xs;  SNK_KEEP(held);
-            for (Int x_2 : held) {  SNK_KEEP(x_2); SNK_GC_WITH(value_1); SNK_POLL(90);
+            for (Int x_2 : held) {  SNK_KEEP(x_2); SNK_GC_POLL(90);
                 py::dyn::own_list(xs);  SNK_CHECK(90);
                 xs.append(x_2);
                 Any part_none = Any();
