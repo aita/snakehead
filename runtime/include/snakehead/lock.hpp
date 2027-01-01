@@ -555,9 +555,16 @@ extern "C" const char SNAKEHEAD_THREADS_NAME;
 extern "C" const char SNAKEHEAD_SHARES_NAME;
 #endif
 #if defined(_MSC_VER)
-#pragma detect_mismatch("snakehead --threads", SNAKEHEAD_THREADS_TEXT)
+#if defined(SNAKEHEAD_VM_EMBEDDED)   // (as the int's: int.hpp)
+#define SNAKEHEAD_THREADS_CHECK "snakehead_vm --threads"
+#define SNAKEHEAD_SHARES_CHECK "snakehead_vm shares in [host]"
+#else
+#define SNAKEHEAD_THREADS_CHECK "snakehead --threads"
+#define SNAKEHEAD_SHARES_CHECK "snakehead shares in [host]"
+#endif
+#pragma detect_mismatch(SNAKEHEAD_THREADS_CHECK, SNAKEHEAD_THREADS_TEXT)
 #if defined(SNAKEHEAD_THREADS)
-#pragma detect_mismatch("snakehead shares in [host]", SNAKEHEAD_SHARES_TEXT)
+#pragma detect_mismatch(SNAKEHEAD_SHARES_CHECK, SNAKEHEAD_SHARES_TEXT)
 #endif
 #else
 #if defined(__ELF__) && defined(__has_attribute)
