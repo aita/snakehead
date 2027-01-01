@@ -2092,7 +2092,8 @@ void set_stack_low(Context& c)
 std::uint32_t depth_of(const Context&)
 {
     const std::uintptr_t here = stack_address();
-    return stack_bounds.base <= here ? 0 : static_cast<std::uint32_t>((stack_bounds.base - here) / stack_per_activation);
+    // (one begun counts: what calls setrecursionlimit() is under way itself, so that a limit of 1 is too low, as in CPython)
+    return stack_bounds.base <= here ? 0 : static_cast<std::uint32_t>((stack_bounds.base - here) / stack_per_activation + 1);
 }
 #endif
 
