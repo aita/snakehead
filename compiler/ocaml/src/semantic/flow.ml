@@ -1472,6 +1472,11 @@ let as_built_in (f : A.expr) (args : A.expr list) (kws : A.keyword list) =
   | _ when starred || kws <> [] -> None
   | A.Attribute ({ desc = A.Name "object"; _ }, ("__getattribute__" | "__delattr__" as m)), [ _; _ ] -> Some ((if m = "__delattr__" then "delattr" else "getattr"), args)
   | A.Attribute ({ desc = A.Name "object"; _ }, _), _ -> None
+  (* (`vars(x)` and `x.__dict__`, as Dynamic.module_ writes them) *)
+  | A.Name ("_dyn_vars_of" | "_dyn_vars_to_sort"), [ _ ] -> Some ("vars", args)
+  (* (`Base.__setattr__(self, n, v)`; a method that Base has is of a class that is not followed) *)
+  | A.Attribute (_, ("__setattr__" as m)), [ _; _; _ ] | A.Attribute (_, ("__getattribute__" | "__delattr__" as m)), [ _; _ ] ->
+    Some ((match m with "__setattr__" -> "setattr" | "__delattr__" -> "delattr" | _ -> "getattr"), args)
   | A.Attribute (o, "__setattr__"), [ _; _ ] -> Some ("setattr", o :: args)
   | A.Attribute (o, "__getattribute__"), [ _ ] -> Some ("getattr", o :: args)
   | A.Attribute (o, "__delattr__"), [ _ ] -> Some ("delattr", o :: args)
@@ -3113,6 +3118,8 @@ and eval_ ctx (e : A.expr) : v =
   | A.Compare (a, ops, bs) -> compare_ ops (List.map (fun x -> match type_of ctx x with Some y -> ignore (ev y); one Range | None -> ev x) (a :: bs))
   | A.Attribute (x, ("__name__" | "__qualname__" | "__module__")) when type_of ctx x <> None -> ignore (ev (Option.get (type_of ctx x))); one Str
   | A.Attribute (x, "__dict__") -> let xv = latest ctx x in receives u x.loc xv; dict_of ctx e x xv; Top
+  | A.Attribute (x, ("__setattr__" | "__getattribute__" | "__delattr__")) when Hashtbl.length by_value > 0 && Hashtbl.mem by_value (u.cname, e.loc) ->
+    leave (ev x); by_any_name ctx e; Top
   | A.Attribute (x, n) -> let xv = latest ctx x in receives u x.loc xv; attribute xv n
   | (A.List xs | A.Dict (_, xs) | A.Set xs) when (if List.compare_length_with xs 16 > 0 then share_sites u xs; false) -> Top
   | A.List xs when xs <> [] && List.compare_length_with xs 64 <= 0 && not (List.exists (fun (x : A.expr) -> match x.desc with A.Starred _ -> true | _ -> false) xs) ->
@@ -3327,7 +3334,9 @@ and locals_of ctx (e : A.expr) =
   | _ -> raise (Unreached.Open (Printf.sprintf "%s:%d: locals() outside a function" (Filename.basename f.u.path) !at_line))
 and call_with ctx (e : A.expr) (f : A.expr) (args : A.expr list) (kws : A.keyword list) (more : (string * v) list) ~way ~(items : v list option) =
   match as_built_in f args kws with
-  | Some (n, args) when List.exists (fun m -> match f.desc with A.Attribute (_, x) -> x = m | _ -> false) [ "__setattr__"; "__getattribute__"; "__delattr__" ] ->
+  | Some (n, args) ->
+    (* (what the class itself may have under the name) *)
+    (match f.desc with A.Attribute (o, _) when List.compare_lengths args (match e.desc with A.Call (_, l, _) -> l | _ -> []) = 0 -> ignore (eval ctx o) | _ -> ());
     if resolve ctx "object" <> Builtin "object" || resolve ctx n <> Builtin n then raise (Unreached.Open (Printf.sprintf "%s:%d: %s, where the program has an `object` or a `%s` of its own" (Filename.basename (fn_of ctx.f).u.path) !at_line n n));
     (* (`super().__setattr__(n, v)`: of the method's own object) *)
     let args = match args with
@@ -3335,13 +3344,21 @@ and call_with ctx (e : A.expr) (f : A.expr) (args : A.expr list) (kws : A.keywor
       | _ -> args in
     (* (the program's stores by a whole name are known by its text where setattr() is called: Dynamic.note_stores. What a method stores is known by this) *)
     (match args with
-     | o :: name :: rest when n <> "getattr" ->
+     | o :: name :: rest when n = "setattr" || n = "delattr" ->
        (match names_of ctx name with
         | `Texts ts -> let ov = eval ctx o in store_named ov (surely ctx o ov) (List.map exactly ts) (match rest with v :: _ -> eval ctx v | [] -> none)
         | `Begin _ -> ())
      | _ -> ());
     call_built_in ctx e (A.mk (A.Name n) f.loc) args [] [] ~way ~items
-  | _ -> call_built_in ctx e f args kws more ~way ~items
+  | None -> by_any_name ctx f; call_built_in ctx e f args kws more ~way ~items
+(* object.__setattr__ and the like as a value, which is called with who knows what *)
+and by_any_name ctx (f : A.expr) = match f.desc with
+  | A.Attribute (_, m) when Hashtbl.length by_value > 0 && Hashtbl.mem by_value ((fn_of ctx.f).u.cname, f.loc) ->
+    (match m with
+     | "__getattribute__" -> ignore (read_named Top "" [ "" ])
+     | "__setattr__" -> store_named Top "" [ "" ] Top
+     | _ -> store_named Top "" [ "" ] none; List.iter deletes (Hashtbl.fold (fun n _ l -> n :: l) (s ()).named []))
+  | _ -> ()
 and call_built_in ctx (e : A.expr) (f : A.expr) (args : A.expr list) (kws : A.keyword list) (more : (string * v) list) ~way ~(items : v list option) =
   let ev = eval ctx in
   let inert (x : A.expr) = match x.desc with
@@ -4481,7 +4498,7 @@ let names_computed (units : unit_in list) =
           let dicts = Hashtbl.create 8 in
           if not u.std then exprs_in (fun e -> match e.desc with
               | A.Call ({ desc = A.Name "vars"; loc }, [ { desc = (A.Starred _); _ } ], _) -> ignore loc
-              | A.Call ({ desc = A.Name "vars"; loc }, [ _ ], []) -> Hashtbl.replace dicts loc ()
+              | A.Call ({ desc = A.Name ("vars" | "_dyn_vars_of" | "_dyn_vars_to_sort"); loc }, [ _ ], []) -> Hashtbl.replace dicts loc ()
               (* (dir() gives names alone: what is read by one is read by a getattr()) *)
               | A.Call ({ desc = A.Name "dir"; loc }, ([] | [ _ ]), []) | A.Call ({ desc = A.Name "locals"; loc }, [], []) | A.Call ({ desc = A.Name "globals"; loc }, [], []) -> Hashtbl.replace dicts loc ()
               | _ -> ()) u.ast.body;
@@ -4499,7 +4516,7 @@ let names_computed (units : unit_in list) =
             exprs_in (fun e -> match e.desc with
                 | A.Name ("getattr" | "setattr" | "hasattr") when not (Hashtbl.mem called e.loc) -> Hashtbl.replace by_value (u.cname, e.loc) ()
                 | A.Name ("delattr" as n) when not (Hashtbl.mem called e.loc) -> Unreached.open_at (n ^ " as a value") e.loc
-                | A.Attribute (_, ("__setattr__" | "__getattribute__" | "__delattr__" as n)) when not (Hashtbl.mem called e.loc) -> Unreached.open_at n e.loc
+                | A.Attribute (_, ("__setattr__" | "__getattribute__" | "__delattr__")) when not (Hashtbl.mem called e.loc) -> Hashtbl.replace by_value (u.cname, e.loc) ()
                 | _ -> ()) u.ast.body
           end
         end) units;
@@ -4732,7 +4749,7 @@ let note_only_read (units : unit_in list) =
   Hashtbl.reset only_read;
   List.iter (fun (u : unit_in) -> if not u.std then begin
       let reads (e : A.expr) = match e.desc with
-        | A.Call ({ desc = A.Name "vars"; _ }, [ _ ], []) | A.Attribute (_, "__dict__") -> Hashtbl.replace only_read (u.cname, e.loc) ()
+        | A.Call ({ desc = A.Name ("vars" | "_dyn_vars_of" | "_dyn_vars_to_sort"); _ }, [ _ ], []) | A.Attribute (_, "__dict__") -> Hashtbl.replace only_read (u.cname, e.loc) ()
         | _ -> () in
       let bound = binds u.ast.body in
       exprs_in (fun e -> match e.desc with
