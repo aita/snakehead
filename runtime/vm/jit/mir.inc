@@ -5,16 +5,22 @@
 // A request is numbers and an answer is numbers: the compiler follows no pointer of the VM's, and runs on a thread of its own
 // (docs/design/mir-thread.md). The program's thread puts the answer in place. The lock of the code cache is held only for that.
 
+// (build.py --mir says that it is linked in: from an archive a linker takes no object for a weak name's sake)
+#if defined(SNAKEHEAD_VM_MIR)
+#define SNAKEHEAD_MIR_LINKED
+#else
+#define SNAKEHEAD_MIR_LINKED [[gnu::weak]]
+#endif
 // The image as the file had it; the compiler's number for it
-extern "C" [[gnu::weak]] long snkmir_open(const unsigned char* bytes, std::size_t size);
+extern "C" SNAKEHEAD_MIR_LINKED long snkmir_open(const unsigned char* bytes, std::size_t size);
 // Code for the loop at `head` of a function: how many numbers are in `out` (0: not taken; why, in `said`)
-extern "C" [[gnu::weak]] long snkmir_loop(long image, const char* name, std::size_t length, long head, const std::int64_t* held, std::size_t nregs, long fail,
+extern "C" SNAKEHEAD_MIR_LINKED long snkmir_loop(long image, const char* name, std::size_t length, long head, const std::int64_t* held, std::size_t nregs, long fail,
                                           long every, long regs, long lose, long layout, const std::int64_t* seen, std::size_t nseen,
                                           std::int64_t* out, std::size_t room, char* said, std::size_t said_room);
 // What the baseline's code met, three numbers each: MirAsk::notes
-extern "C" [[gnu::weak]] void snkmir_note(long image, const std::int64_t* notes, std::size_t n);
+extern "C" SNAKEHEAD_MIR_LINKED void snkmir_note(long image, const std::int64_t* notes, std::size_t n);
 // Nobody waits for the compiler: it may clear up what it left
-extern "C" [[gnu::weak]] void snkmir_tidy();
+extern "C" SNAKEHEAD_MIR_LINKED void snkmir_tidy();
 
 constexpr std::size_t mir_room = std::size_t{1} << 20;
 constexpr std::int64_t mir_fails = 200 * 64;   // the guards of a loop's code that may fail before it is given up, 64 each (and each word that it records)

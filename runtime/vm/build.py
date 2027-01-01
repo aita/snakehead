@@ -232,6 +232,7 @@ def main() -> int:
         if r.returncode != 0:
             return 1
         mir = [str(out / "mir" / "mir.o")]
+        flags.append("-DSNAKEHEAD_VM_MIR")
     if a.loading:
         flags.append("-DSNAKEHEAD_VM_LOADING=1")
         if "hashlib" not in a.native:   # (what the standard modules' image calls: compiler/ocaml/src/semantic/given_std.ml)
