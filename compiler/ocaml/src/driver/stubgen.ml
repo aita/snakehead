@@ -1,6 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
 (* snakehead stubgen: a host API's Python stub from its C++ (a header or a module
-   interface unit), read through clang's JSON AST dump, as a .snkstub file
+   interface unit), read through clang's JSON AST dump, as a NAME_stub.py file
    directs. The stub tells Snakehead (and mypy) the API's Python types, the C++ name
    of each function and which host calls can re-enter script code. *)
 
@@ -503,7 +503,7 @@ let glob_match pat s =
   in
   go 0 0
 
-(* The stub's text, and the trace functions' C++ when the .snkstub names trace_output. *)
+(* The stub's text, and the trace functions' C++ when the NAME_stub.py names trace_output. *)
 let render (spec : P.stubspec) (decls : decl list) : string * string option =
   let excluded q = List.exists (fun p -> glob_match p q) spec.exclude in
   let decls = List.filter (function
@@ -623,7 +623,7 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
         Some (Printf.sprintf "its field %s refers into the script heap: declare `void trace_fields(snakehead::Tracer& t) const;`, which snakehead stubgen generates"
                 (List.hd (traced c)))
       | `Declared when spec.trace_output = None ->
-        Some "it declares trace_fields: name the generated file with trace_output= in the .snkstub"
+        Some "it declares trace_fields: name the generated file with trace_output= in the NAME_stub.py"
       | _ -> None) in
   let api_base c = List.find_map (fun bq ->
       let s = strip bq in
@@ -762,7 +762,7 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
                           || (m.m_virtual && base_claims_noraise c m.m_name)
                           || (special m <> None && List.mem m.m_name [ "eq"; "hash" ]) in
             let skip why = skipped := Printf.sprintf "%s (%s)" mq why :: !skipped; None in
-            (* what the .snkstub asks of a method that cannot have it: an error, not a skip *)
+            (* what the NAME_stub.py asks of a method that cannot have it: an error, not a skip *)
             let misconfigured why = failwith (Printf.sprintf "%s: %s: %s" spec.spfile mq why) in
             let override_spelling () =
               List.find_opt (fun t -> strip t <> "void" && (not (is_int64 t)) && Result.is_error (value_type ~classes t))
@@ -850,7 +850,7 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
             | [] -> []
             | (ps, ds, noexcept, claimed) :: _ when ps <> [] -> (
               let has_init = List.exists (fun m -> m.m_name = "init" && List.length m.m_params = List.length ps) c.methods in
-              let init = c.qname ^ "::init" in   (* (what the .snkstub says of init() is the constructor's) *)
+              let init = c.qname ^ "::init" in   (* (what the NAME_stub.py says of init() is the constructor's) *)
               let ctor = c.qname ^ "::" ^ c.name in
               (match List.assoc_opt ctor spec.functions with
                | Some f when f.reenters || f.allocates || f.rename <> None || f.args <> None || f.keyword_only <> None || f.optional || f.property
@@ -980,7 +980,7 @@ let with_annotations (json : Yojson.Safe.t) ~texts ~src : Yojson.Safe.t =
   else begin
     let found = texts () in
     if List.length found <> !count || List.mem "" found then
-      failwith (Printf.sprintf "%s: stubgen cannot read the text of its annotations ([[clang::annotate(...)]]) from this clang's dumps (%d in one, %d in the other): name what they say in the .snkstub, functions={\"ns::f\": function(allocates=True)}"
+      failwith (Printf.sprintf "%s: stubgen cannot read the text of its annotations ([[clang::annotate(...)]]) from this clang's dumps (%d in one, %d in the other): name what they say in the NAME_stub.py, functions={\"ns::f\": function(allocates=True)}"
                   src !count (List.length found));
     let left = ref found in
     let rec fill : Yojson.Safe.t -> Yojson.Safe.t = function

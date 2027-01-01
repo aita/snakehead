@@ -112,7 +112,7 @@ def main() -> int:
     skipped = 0
     cpython_checks = 0
     helpers = 0
-    files = args.shard.of(sorted((ROOT / "tests" / "expect").glob("*/*.py")))
+    files = args.shard.of(sorted(p for p in (ROOT / "tests" / "expect").glob("*/*.py") if not p.name.endswith("_stub.py")))
     if args.stress:
         os.environ["SNAKEHEAD_SHADOW_STACK"] = os.environ.get("SNAKEHEAD_SHADOW_STACK", "check")
         os.environ["SNAKEHEAD_NO_CACHE"] = "1"

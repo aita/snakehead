@@ -1,4 +1,4 @@
 # The consoles' measurements: programs against the host API console.
 
 [host]
-stubs = ["../host/console.snkstub"]
+stubs = ["../host/console_stub.py"]

@@ -1266,7 +1266,7 @@ no exit has more to do than return. The line is the Python line, the constant of
   it already includes there; the header form includes it directly.
 - **The prefix is `SNK_`**, not the runtime's `SNAKEHEAD_`: these names stand on every second
   line of a function that can raise, and `snk` is already Snakehead's short form in file names
-  (`.snkmap`, `.snkstub`, `.snki`).
+  (`.snkmap`, `.snki`).
 - **A test is a line of its own, directly under its operation** (rule 2 of question 6: it
   dominates every use).
 - **What the macros do not hide:** the operation, its temporary, the guards and the order

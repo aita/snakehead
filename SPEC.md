@@ -626,7 +626,7 @@ for k in counts:
 struct Shelf : snakehead::Object {
     void put(std::int64_t n) noexcept;          // host_call; ValueError reported when full
     std::string_view label() const noexcept;    // copied into a new str
-    snakehead::dict<snakehead::str, snakehead::Int> contents() noexcept;   // @allocates in the .snkstub
+    snakehead::dict<snakehead::str, snakehead::Int> contents() noexcept;   // @allocates in the stub file
     virtual snakehead::Int audit();                 // host_method_virtual: a script override may run
 };
 ```
@@ -944,7 +944,7 @@ Proposed with their items, and part of the list only if those are taken: the sou
 
 ### 9.1 One program, two hosts
 
-- The same `.py` source runs under CPython (development, the test oracle) and compiled against the C++ host. Under CPython the host's API is a Python module; compiled, it is the host's C++, described to the compiler by a stub (`.snkstub`, written by `snakehead stubgen`).
+- The same `.py` source runs under CPython (development, the test oracle) and compiled against the C++ host. Under CPython the host's API is a Python module; compiled, it is the host's C++, described to the compiler by a stub (a `.pyi`, written by `snakehead stubgen`).
 - So every public host API must fit the subset, and the Python module and the stub should come from one description of the API (9.2).
 
 ### 9.2 What a host's API description says

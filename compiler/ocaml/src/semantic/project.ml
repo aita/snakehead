@@ -1,6 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
 (* The project file, `snakehead.toml` or [tool.snakehead] of a `pyproject.toml` (docs/options.md), and the stub
-   generator's `.snkstub` files: Python syntax restricted to literals and a few known calls, read by Snakehead's own
+   generator's files NAME_stub.py: Python of literals and two known calls, read by Snakehead's own
    parser and never executed. Paths are relative to the file that writes them. *)
 
 module A = Syntax.Ast
@@ -39,16 +39,29 @@ and keywords (kws : A.keyword list) =
       | Some n -> (n, value k.value)
       | None -> error k.kloc "** is not allowed here") kws
 
-(* Each statement of the file: (loc, function name, positional args, keywords). *)
+(* Each call of the file: (loc, function name, positional args, keywords). What Python needs to know the names is asked for too, so that
+   the file is a program of CPython's that runs (cpython-compat/snakehead/stubs.py) *)
 let calls path =
   let src = Syntax.Parse.read_file path in
   let m = Syntax.Parse.module_ src in
+  let imported = ref [] in
+  let known loc f = if not (List.mem f !imported) then error loc "%s is not imported: write `from snakehead.stubs import %s`" f f in
+  let rec used (e : A.expr) = match e.desc with
+    | A.Call ({ desc = A.Name f; loc; _ }, _, kws) -> known loc f; List.iter (fun (k : A.keyword) -> used k.value) kws
+    | A.Dict (_, vs) | A.List vs | A.Tuple vs -> List.iter used vs
+    | _ -> () in
   List.filter_map (fun (s : A.stmt) ->
       match s.s with
       | A.Expr { desc = A.Constant (A.Str _); _ } -> None   (* a docstring *)
-      | A.Expr { desc = A.Call ({ desc = A.Name f; _ }, args, kws); loc } ->
+      | A.ImportFrom (Some "snakehead.stubs", names, 0) ->
+        List.iter (fun (n : A.alias) ->
+            if n.asname <> None || not (List.mem n.aname [ "stubgen"; "function" ]) then error s.sloc "snakehead.stubs has stubgen and function, which keep their names here";
+            imported := n.aname :: !imported) names;
+        None
+      | A.Expr ({ desc = A.Call ({ desc = A.Name f; _ }, args, kws); loc; _ } as e) ->
+        used e;
         Some (loc, f, List.map value args, keywords kws)
-      | _ -> error s.sloc "only calls such as stubgen(...) are allowed in %s" (Filename.basename path)) m.body
+      | _ -> error s.sloc "%s is read, not run: it has `from snakehead.stubs import stubgen, function` and one call stubgen(...)" (Filename.basename path)) m.body
 
 let str loc what = function VStr s -> s | _ -> error loc "%s must be a string" what
 let strs loc what = function VList xs -> List.map (str loc what) xs | VStr s -> [ s ] | _ -> error loc "%s must be a list of strings" what
@@ -56,7 +69,7 @@ let bool_ loc what = function VBool b -> b | _ -> error loc "%s must be True or 
 
 let resolve dir p = if Filename.is_relative p then Filename.concat dir p else p
 
-(* -- .snkstub -------------------------------------------------------------------- *)
+(* -- NAME_stub.py -------------------------------------------------------------------- *)
 
 type fnspec = { reenters : bool; allocates : bool; rename : string option;
                 args : string option;  (** the parameter that is *args, a std::span<const T> *)
@@ -89,8 +102,12 @@ type stubspec = {
   functions : (string * fnspec) list;
 }
 
-let read_snkstub path : stubspec =
+let read_stub_file path : stubspec =
   let dir = Filename.dirname path in
+  (* (an error there is of this file: Diag.file stays) *)
+  let before = !Syntax.Diag.file in
+  Syntax.Diag.file := path;
+  let done_ (s : stubspec) = Syntax.Diag.file := before; s in
   match calls path with
   | [ (loc, "stubgen", [], kws) ] ->
     let get k = List.assoc_opt k kws in
@@ -123,7 +140,7 @@ let read_snkstub path : stubspec =
             | _ -> error loc "functions values must be function(...)") kvs
       | Some _ -> error loc "functions= must be a dict"
     in
-    { spfile = path; header; module_interface;
+    done_ { spfile = path; header; module_interface;
       output = resolve dir (str loc "output" (req "output"));
       trace_output = Option.map (fun v -> resolve dir (str loc "trace_output" v)) (get "trace_output");
       descriptors =
@@ -140,7 +157,7 @@ let read_snkstub path : stubspec =
       exclude = (match get "exclude" with Some v -> strs loc "exclude" v | None -> []);
       functions }
   | [] -> error A.no_loc "%s: expected one stubgen(...) call" path
-  | (loc, _, _, _) :: _ -> error loc "a .snkstub file holds exactly one stubgen(...) call"
+  | (loc, _, _, _) :: _ -> error loc "a file for snakehead stubgen has one call stubgen(...)"
 
 (* -- snakehead.toml ---------------------------------------------------------------- *)
 
@@ -558,7 +575,7 @@ let host_keys dir (p : t ref) =
     ("entry", fun key v -> p := { !p with entry = Some (t_str key v) });
     ("source-path", fun key v -> p := { !p with source_path = t_bool key v });
     ("sources", fun key v -> p := { !p with sources = files key v });
-    ("stubs", fun key v -> p := { !p with stubs = List.map read_snkstub (files key v) });
+    ("stubs", fun key v -> p := { !p with stubs = List.map read_stub_file (files key v) });
     ("include-dirs", fun key v -> p := { !p with include_dirs = files key v });
     ("defines", fun key v ->
         ignore (t_strs key v);

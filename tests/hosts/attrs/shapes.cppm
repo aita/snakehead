@@ -1,5 +1,5 @@
 // The attrs test's host API (hand-written host code): what an engine API whose names are the
-// Python package's needs (G2). `snakehead stubgen` (shapes.snkstub, attributes=True) writes:
+// Python package's needs (G2). `snakehead stubgen` (shapes_stub.py, attributes=True) writes:
 //
 // - the public fields of values as attributes a script reads and writes as the members
 //   themselves (Point.x, Point.hits, Point.cell);
@@ -73,14 +73,14 @@ struct Point : snakehead::Object {
     }
 
     double norm2() const noexcept { return x * x + y * y; }
-    double area() const noexcept { return x * y; }   // a property (shapes.snkstub)
+    double area() const noexcept { return x * y; }   // a property (shapes_stub.py)
     snakehead::Int width_of(std::string_view text = "pt") const noexcept
     {
         return snakehead::Int(static_cast<std::int64_t>(text.size()));
     }
     virtual void step() {}
 
-    // Properties a script also writes (shapes.snkstub: property=True, setter="set_..."): the
+    // Properties a script also writes (shapes_stub.py: property=True, setter="set_..."): the
     // setters are not methods of the stub. set_zoom reports a ValueError for a zoom <= 0.
     double zoom() const noexcept { return zoom_; }
     void set_zoom(double v) noexcept
@@ -154,7 +154,7 @@ struct Labeled : Point {
         tag = tag_;
     }
     bool tagged() const noexcept { return tag.get() != nullptr; }
-    Tag* label() const noexcept { return tag.get(); }   // a property, None without a tag (shapes.snkstub)
+    Tag* label() const noexcept { return tag.get(); }   // a property, None without a tag (shapes_stub.py)
     void set_label(Tag* t) noexcept { tag = t; }              // None: a null pointer
     snakehead::Int tag_id() const noexcept { return tag.get() ? tag.get()->id : snakehead::Int(std::int64_t{-1}); }
 
@@ -168,7 +168,7 @@ struct Counter : snakehead::Object {
     snakehead::Int n = 0;
 
     void bump() noexcept { n = n + 1; }
-    // Claimed @noraise (shapes.snkstub): it reports nothing, but an int past 64 bits does not reach it.
+    // Claimed @noraise (shapes_stub.py): it reports nothing, but an int past 64 bits does not reach it.
     std::int64_t plus(std::int64_t k) const noexcept { return n.value() + k; }
 };
 

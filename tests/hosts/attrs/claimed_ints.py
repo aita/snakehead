@@ -1,4 +1,4 @@
-"""An int past 64 bits given to a host's method that its stub claims @noraise (shapes.snkstub, Counter.plus):
+"""An int past 64 bits given to a host's method that its stub claims @noraise (shapes_stub.py, Counter.plus):
 the OverflowError of the call, tested for on its line. A @noraise function of the script's
 gives it only ints that fit: constants, those its ranges show to, or in a try."""
 from shapes import Counter, counter

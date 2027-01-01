@@ -52,7 +52,7 @@ SAYS(allocates) Node* make_macro() noexcept;
 SAYS(reenters) bool run_macro(std::int64_t n) noexcept;
 }
 """
-SNKSTUB = 'stubgen(header="api.hpp", namespace="api", output="api.pyi", module="api")\n'
+STUB_FILE = 'from snakehead.stubs import function, stubgen\nstubgen(header="api.hpp", namespace="api", output="api.pyi", module="api")\n'
 
 EXPECTED = {
     "plain": set(), "other": set(), "direct": {"allocates"}, "macro": {"allocates"}, "gnu": {"allocates"},
@@ -120,7 +120,7 @@ SHAPES = [
     ("a base's again", " : Base { std::int64_t len() const noexcept;", "Base has len already"),
 ]
 
-# a function's parameters, what the .snkstub says of it, and the stub's line or stubgen's words
+# a function's parameters, what the stub file says of it, and the stub's line or stubgen's words
 PARAMETER_HEADER = """
 #pragma once
 #include <cstdint>
@@ -150,7 +150,7 @@ PARAMETERS = [
 ]
 
 
-# a class's constructor and init(), what the .snkstub says of api::Vec, and the decorators of its __init__ in
+# a class's constructor and init(), what the stub file says of api::Vec, and the decorators of its __init__ in
 # the stub, or stubgen's words
 CONSTRUCTOR_HEADER = """
 #pragma once
@@ -173,10 +173,10 @@ CONSTRUCTORS: list[tuple[str, str, set[str] | str]] = [
 
 def stub(snakehead: Path, clang: str, tmp: Path, header: str = HEADER, functions: str = "") -> tuple[int, str, str]:
     (tmp / "api.hpp").write_text(header)
-    (tmp / "api.snkstub").write_text(SNKSTUB.replace(')\n', f", attributes=True, functions={{{functions}}})\n") if functions else SNKSTUB)
+    (tmp / "api_stub.py").write_text(STUB_FILE.replace(')\n', f", attributes=True, functions={{{functions}}})\n") if functions else STUB_FILE)
     out = tmp / "api.pyi"
     out.unlink(missing_ok=True)
-    r = subprocess.run([str(snakehead), "stubgen", str(tmp / "api.snkstub"), "--cc", f"clang={clang}"],
+    r = subprocess.run([str(snakehead), "stubgen", str(tmp / "api_stub.py"), "--cc", f"clang={clang}"],
                        capture_output=True, text=True, stdin=subprocess.DEVNULL, cwd=tmp)
     return r.returncode, r.stdout + r.stderr, out.read_text() if out.exists() else ""
 

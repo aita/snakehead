@@ -259,7 +259,7 @@ namespace wide {
 inline std::optional<std::int64_t> twice(std::int64_t n) noexcept { return n < 0 ? std::nullopt : std::optional<std::int64_t>(n * 2); }
 }
 """,
-    "snakehead.toml": '[host]\nstubs = ["wide.snkstub"]\n',
+    "snakehead.toml": '[host]\nstubs = ["wide_stub.py"]\n',
     "wide.pyi": '''from typing import Final
 
 from snakehead.pragma import cpp
@@ -270,7 +270,7 @@ __cpp_header__: Final = "wide.hpp"
 @cpp("wide::twice")
 def twice(n: int) -> int | None: ...
 ''',
-    "wide.snkstub": 'stubgen(header="wide.hpp", namespace="wide", output="wide.pyi", module="wide")\n',
+    "wide_stub.py": 'stubgen(header="wide.hpp", namespace="wide", output="wide.pyi", module="wide")\n',
     "wide_use.py": "from wide import twice\n\n\ndef main() -> None:\n    print(twice(5), twice(-1))\n    print(twice(2000000000))\n\n\nmain()\n",
 }
 

@@ -400,19 +400,21 @@ let project_here o = match o.project with
   | Some p -> Some (Semantic.Project.with_config (Semantic.Project.read p))
   | None -> Option.map (fun p -> Semantic.Project.with_config (Semantic.Project.read p)) (Semantic.Project.find_for (Filename.concat (Sys.getcwd ()) "x.py"))
 
-(* snakehead stubgen [FILE.snkstub ...] *)
+(* snakehead stubgen [NAME_stub.py ...] *)
 let stubgen o =
   guarded ~file:"(stub)" @@ fun () ->
-  (match List.find_opt (fun f -> not (Filename.check_suffix f ".snkstub")) o.files with
-   | Some f -> failwith (f ^ " is no .snkstub file")
+  (match List.find_opt (fun f -> not (Filename.check_suffix f ".py")) o.files with
+   | Some f when Filename.check_suffix f ".snkstub" ->
+     failwith (Printf.sprintf "%s: write it as Python, %s_stub.py, with `from snakehead.stubs import function, stubgen` above the call" f (Filename.remove_extension f))
+   | Some f -> failwith (f ^ " is no Python file (NAME_stub.py)")
    | None -> ());
   (* (from a project: its include directories too, where the headers its C++ includes are) *)
   let project = if o.files <> [] then None else project_here o in
   let specs, include_dirs =
-    if o.files <> [] then (List.map Semantic.Project.read_snkstub o.files, [])
+    if o.files <> [] then (List.map Semantic.Project.read_stub_file o.files, [])
     else match project with
       | Some p -> (p.stubs, p.include_dirs)
-      | None -> failwith "no .snkstub files given and no snakehead.toml found" in
+      | None -> failwith "no file given, and no snakehead.toml found with stubs in [host]" in
   let build_dir = Option.value o.build_dir ~default:"build" in
   let t = toolchain (Option.value project ~default:Semantic.Project.empty) o ~build_dir in
   exit (if Driver.Build.stubgen t ?runtime:o.runtime ~include_dirs ~build_dir ~check:o.check specs > 0 then 1 else 0)

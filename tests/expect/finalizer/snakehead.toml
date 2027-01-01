@@ -3,4 +3,4 @@
 [host]
 main = "greedy_run.cpp"
 sources = ["greedy.cppm"]
-stubs = ["greedy.snkstub"]
+stubs = ["greedy_stub.py"]
