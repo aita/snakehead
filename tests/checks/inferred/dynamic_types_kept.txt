@@ -33,4 +33,5 @@ dynamic_types_kept.py:74: names: list[str]
 dynamic_types_kept.py:75: also: list[str]
 dynamic_types_kept.py:88: odd: tuple[int, str, float]
 dynamic_types_kept.py:100: b: Box
+../../stdlib/_dyn_snakehead_complex.py: 0 names without hints: 0 are Any (), 0 hold Any items
 dynamic_types_kept.py: 61 names without hints: 14 are Any (parameters 3 of 14, results 2 of 4, locals 5 of 14, fields 0 of 12, module variables 4 of 17), 1 hold Any items

@@ -6,32 +6,32 @@ file functions_by_type.cppm functions_by_type.py
 f 56 60 6 __init__
 63 9 def each(self, f: Callable[[T], None]) -> None:
 67 10 for x in self.xs:
-68 11 f(x)
-f 64 70 9 each
-73 13 def some(self, f: Callable[[T], bool]) -> bool:
-77 14 for x in self.xs:
-78 15 if f(x):
-79 16 return True
-82 17 return False
-f 74 83 13 some
-86 19 def add(self, x: T) -> None:
-88 20 self.xs.append(x)
-105 33 return self.items.some(lambda x: x == n)
-112 41 def add(x: int) -> None:
-119 23 class Holder:
-145 50 class Louder(Holder):
-174 83 return lambda x: f(x) + 1
-200 117 h.each(seen.append)
-215 121 h.keep(lambda x: print("kept", x))
-222 125 print(twice(double, big), twice(lambda x: x + big, 1), twice(h.last, 5), twice(inside(double), 4))
-230 126 print(pick(True, double, away), pick(False, double, lambda x: -x))
-237 128 down(lambda n: print("at", n), 3)
-244 133 names.each(lambda s: joined.append(s + "!" * len(joined)))
-252 134 print(joined, names.some(lambda s: s > "a"))
-259 136 print(texts(lambda s, xs: prefix + s + str(sum(xs)), 4))
-267 137 fs: list[Callable[[int], int]] = [double, away, lambda x: x - 1]
-274 138 print([twice(f, -3) for f in fs], make(lambda: big))
-282 144 print(fails(lambda x: [1][x + 5]))
+70 11 f(x)
+f 64 73 9 each
+76 13 def some(self, f: Callable[[T], bool]) -> bool:
+80 14 for x in self.xs:
+83 15 if f(x):
+84 16 return True
+88 17 return False
+f 77 89 13 some
+92 19 def add(self, x: T) -> None:
+94 20 self.xs.append(x)
+111 33 return self.items.some(lambda x: x == n)
+118 41 def add(x: int) -> None:
+125 23 class Holder:
+151 50 class Louder(Holder):
+180 83 return lambda x: f(x) + 1
+206 117 h.each(seen.append)
+221 121 h.keep(lambda x: print("kept", x))
+228 125 print(twice(double, big), twice(lambda x: x + big, 1), twice(h.last, 5), twice(inside(double), 4))
+236 126 print(pick(True, double, away), pick(False, double, lambda x: -x))
+243 128 down(lambda n: print("at", n), 3)
+250 133 names.each(lambda s: joined.append(s + "!" * len(joined)))
+258 134 print(joined, names.some(lambda s: s > "a"))
+265 136 print(texts(lambda s, xs: prefix + s + str(sum(xs)), 4))
+273 137 fs: list[Callable[[int], int]] = [double, away, lambda x: x - 1]
+280 138 print([twice(f, -3) for f in fs], make(lambda: big))
+288 144 print(fails(lambda x: [1][x + 5]))
 file functions_by_type.impl.cpp functions_by_type.py
 25 24 def __init__(self) -> None:
 30 25 self.items: Items[int] = Items()

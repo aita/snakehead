@@ -116,9 +116,13 @@ template <class S> str Gallery<S>::names()
     SNK_DEF("names", 36, str);
 
     // L37: return ", ".join([s.name for s in self.items])
-    list<str> comp = list<str>::with_room(py::room_of(this->items));  SNK_ROOTS(this, comp, (S) s);
-    for (S s : this->items) {  SNK_KEEP(s); SNK_GC_POLL(37);
-        comp.append(s->name);
+    list<str> comp = list<str>::with_room(py::room_of(this->items));
+            SNK_ROOTS(this, comp, (py::shadow::ErasedWide) held, (S) s);
+    {
+        auto&& held = this->items;  SNK_KEEP(held);
+        for (S s : held) {  SNK_KEEP(s); SNK_GC_POLL(37);
+            comp.append(s->name);
+        }
     }
     return str(", ").join(comp);
 }

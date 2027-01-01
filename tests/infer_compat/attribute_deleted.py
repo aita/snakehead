@@ -1,4 +1,4 @@
-# differs: typed dynamic
+# differs: typed
 # del a.x: an error
 class A:
     def __init__(self): self.x = 1

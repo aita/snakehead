@@ -8960,69 +8960,69 @@ l 394 397
 474 494 continue
 477 495 type, suffixes = words[0], words[1:]
 483 496 for suff in suffixes:
-484 497 self.add_type(type, '.' + suff, strict)
-490 399 return self._guess_file_type(url, strict, lambda p: posixpath.splitext(p))
-503 407 return self._guess_file_type(path, strict, lambda p: os.path.splitext(p))
-518 524 def guess_file_type(path: str, *, strict: bool = True) -> tuple[str | None, str | None]:
-524 529 return _database().guess_file_type(path, strict=strict)
-531 576 def init(files: list[str] | None = None) -> None:
-535 579 inited = True    # so that MimeTypes.__init__() doesn't call us again
-537 581 found = _db
-540 582 if files is None or found is None:
-541 583 db = MimeTypes()
-544 585 if files is None:
-545 586 files = knownfiles
-548 588 files = knownfiles + files
-552 590 db = found
-555 592 for file in files:
-562 593 if os.path.isfile(file):
-566 594 db.read(file)
-570 595 encodings_map = db.encodings_map
-572 596 suffix_map = db.suffix_map
-575 597 types_map = db.types_map[1]
-579 598 common_types = db.types_map[0]
-582 600 _db = db
-590 603 def _database() -> MimeTypes:
-594 604 if _db is None:
-595 605 init()
-597 606 db = _db
-598 607 assert db is not None
-601 608 return db
-609 2 """Guess the MIME type of a file.
-615 34 import os
-616 35 import os.path
-617 36 import posixpath
-618 37 import urllib.parse
-620 48 knownfiles: list[str] = [
-635 60 inited: bool = False
-637 62 _suffix_map_default: dict[str, str] = {
-642 71 suffix_map: dict[str, str] = _suffix_map_default
-645 73 _encodings_map_default: dict[str, str] = {
-650 81 encodings_map: dict[str, str] = _encodings_map_default
-653 90 _types_map_default: dict[str, str] = {
-857 291 types_map: dict[str, str] = _types_map_default
-860 295 _common_types_default: dict[str, str] = {
-875 307 common_types: dict[str, str] = _common_types_default
-878 500 _db: MimeTypes | None = None
-883 2 """Guess the MIME type of a file.
-g 985
-986 2 """Guess the MIME type of a file.
-g 997
-998 2 """Guess the MIME type of a file.
-g 1003
-1004 2 """Guess the MIME type of a file.
-g 1009
-1010 2 """Guess the MIME type of a file.
-g 1015
-1016 2 """Guess the MIME type of a file.
-g 1027
-1028 2 """Guess the MIME type of a file.
-g 1034
-1035 2 """Guess the MIME type of a file.
-g 1040
-1041 2 """Guess the MIME type of a file.
-g 1046
-1047 2 """Guess the MIME type of a file.
+486 497 self.add_type(type, '.' + suff, strict)
+493 399 return self._guess_file_type(url, strict, lambda p: posixpath.splitext(p))
+506 407 return self._guess_file_type(path, strict, lambda p: os.path.splitext(p))
+521 524 def guess_file_type(path: str, *, strict: bool = True) -> tuple[str | None, str | None]:
+527 529 return _database().guess_file_type(path, strict=strict)
+534 576 def init(files: list[str] | None = None) -> None:
+538 579 inited = True    # so that MimeTypes.__init__() doesn't call us again
+540 581 found = _db
+543 582 if files is None or found is None:
+544 583 db = MimeTypes()
+547 585 if files is None:
+548 586 files = knownfiles
+551 588 files = knownfiles + files
+555 590 db = found
+558 592 for file in files:
+565 593 if os.path.isfile(file):
+569 594 db.read(file)
+573 595 encodings_map = db.encodings_map
+575 596 suffix_map = db.suffix_map
+578 597 types_map = db.types_map[1]
+582 598 common_types = db.types_map[0]
+585 600 _db = db
+593 603 def _database() -> MimeTypes:
+597 604 if _db is None:
+598 605 init()
+600 606 db = _db
+601 607 assert db is not None
+604 608 return db
+612 2 """Guess the MIME type of a file.
+618 34 import os
+619 35 import os.path
+620 36 import posixpath
+621 37 import urllib.parse
+623 48 knownfiles: list[str] = [
+638 60 inited: bool = False
+640 62 _suffix_map_default: dict[str, str] = {
+645 71 suffix_map: dict[str, str] = _suffix_map_default
+648 73 _encodings_map_default: dict[str, str] = {
+653 81 encodings_map: dict[str, str] = _encodings_map_default
+656 90 _types_map_default: dict[str, str] = {
+860 291 types_map: dict[str, str] = _types_map_default
+863 295 _common_types_default: dict[str, str] = {
+878 307 common_types: dict[str, str] = _common_types_default
+881 500 _db: MimeTypes | None = None
+886 2 """Guess the MIME type of a file.
+g 988
+989 2 """Guess the MIME type of a file.
+g 1000
+1001 2 """Guess the MIME type of a file.
+g 1006
+1007 2 """Guess the MIME type of a file.
+g 1012
+1013 2 """Guess the MIME type of a file.
+g 1018
+1019 2 """Guess the MIME type of a file.
+g 1030
+1031 2 """Guess the MIME type of a file.
+g 1037
+1038 2 """Guess the MIME type of a file.
+g 1043
+1044 2 """Guess the MIME type of a file.
+g 1049
+1050 2 """Guess the MIME type of a file.
 file traceback.cppm ../../stdlib/traceback.py
 111 90 class FrameSummary:
 151 268 class _Shown:

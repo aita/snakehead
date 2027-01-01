@@ -35,7 +35,7 @@ template <> Int Joiner<str>::length(str x, Int k)
 {
     SNK_DEF("length", 31, Int);
     SNK_ROOTS(this, (py::shadow::ErasedWide) held, (Int) n, (Node*) node, (Int) sum_of_comp,
-            (str) y);
+            (py::shadow::ErasedWide) held_2, (str) y);
 
     auto held = parts(x, k);  SNK_KEEP(held); SNK_GC();
     auto& [out_, chain] = held;  SNK_CHECK(32);
@@ -49,8 +49,11 @@ template <> Int Joiner<str>::length(str x, Int k)
             SNK_DROP(node);
     // L39: return n + sum([len(y) for y in out])
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-    for (str y : out_) {  SNK_KEEP(y); SNK_GC_POLL(39);
-        sum_of_comp = py::own::add<1>(sum_of_comp, py::len(y));  SNK_KEEP(sum_of_comp);
+    {
+        auto&& held_2 = out_;  SNK_KEEP(held_2);
+        for (str y : held_2) {  SNK_KEEP(y); SNK_GC_POLL(39);
+            sum_of_comp = py::own::add<1>(sum_of_comp, py::len(y));  SNK_KEEP(sum_of_comp);
+        }
     }
     return n + sum_of_comp;
 }
@@ -60,7 +63,7 @@ template <> Int Joiner<bytes>::length(bytes x, Int k)
 {
     SNK_DEF("length", 31, Int);
     SNK_ROOTS(this, (py::shadow::ErasedWide) held, (Int) n, (Node*) node, (Int) sum_of_comp,
-            (bytes) y);
+            (py::shadow::ErasedWide) held_2, (bytes) y);
 
     auto held = parts(x, k);  SNK_KEEP(held); SNK_GC();
     auto& [out_, chain] = held;  SNK_CHECK(32);
@@ -74,8 +77,11 @@ template <> Int Joiner<bytes>::length(bytes x, Int k)
             SNK_DROP(node);
     // L39: return n + sum([len(y) for y in out])
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-    for (bytes y : out_) {  SNK_KEEP(y); SNK_GC_POLL(39);
-        sum_of_comp = py::own::add<1>(sum_of_comp, py::len(y));  SNK_KEEP(sum_of_comp);
+    {
+        auto&& held_2 = out_;  SNK_KEEP(held_2);
+        for (bytes y : held_2) {  SNK_KEEP(y); SNK_GC_POLL(39);
+            sum_of_comp = py::own::add<1>(sum_of_comp, py::len(y));  SNK_KEEP(sum_of_comp);
+        }
     }
     return n + sum_of_comp;
 }

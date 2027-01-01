@@ -1267,31 +1267,35 @@ str Scene::clear(Vec* o, Vec* to)
     static constexpr py::Function fn_{"clear", snk_file_, 57};
     SNK_FRAME(str);
     SNK_ENTER();
-            SNK_ROOTS(this, o, to, (py::shadow::ErasedWide) held, (Vec*) minus_1, (Vec*) unit_1,
-                    (Vec*) minus_2, (Vec*) unit_2, (Optional<double>) t);
+            SNK_ROOTS(this, o, to, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
+                    (Vec*) minus_1, (Vec*) unit_1, (Vec*) minus_2, (Vec*) unit_2,
+                    (Optional<double>) t);
     // L58: for thing, name in self.things:
-    for (auto held : this->things) {  SNK_KEEP(held); SNK_GC();
-        auto& [thing, name] = held;  SNK_POLL(58);
-        // L59: t = thing.hit(o, to.minus(o).unit())
-        Optional<double> value_1;
-        if (thing.index() == 0) {
-            Vec* minus_1 = to->minus(o);  SNK_KEEP(minus_1); SNK_CHECK(59);
-            Vec* unit_1 = minus_1->unit();  SNK_KEEP(unit_1); SNK_DROP(minus_1); SNK_CHECK(59);
-            Optional<double> hit_1 = (*std::get_if<0>(&thing))->hit(o, unit_1);
-                    SNK_DROP(unit_1); SNK_CHECK(59);
-            value_1 = hit_1;
-        } else {
-            Vec* minus_2 = to->minus(o);  SNK_KEEP(minus_2); SNK_CHECK(59);
-            Vec* unit_2 = minus_2->unit();  SNK_KEEP(unit_2); SNK_DROP(minus_2); SNK_CHECK(59);
-            Optional<double> hit_2 = (*std::get_if<1>(&thing))->hit(o, unit_2);
-                    SNK_DROP(unit_2); SNK_CHECK(59);
-            value_1 = hit_2;
+    {
+        auto&& held = this->things;  SNK_KEEP(held);
+        for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
+            auto& [thing, name] = held_2;  SNK_POLL(58);
+            // L59: t = thing.hit(o, to.minus(o).unit())
+            Optional<double> value_1;
+            if (thing.index() == 0) {
+                Vec* minus_1 = to->minus(o);  SNK_KEEP(minus_1); SNK_CHECK(59);
+                Vec* unit_1 = minus_1->unit();  SNK_KEEP(unit_1); SNK_DROP(minus_1); SNK_CHECK(59);
+                Optional<double> hit_1 = (*std::get_if<0>(&thing))->hit(o, unit_1);
+                        SNK_DROP(unit_1); SNK_CHECK(59);
+                value_1 = hit_1;
+            } else {
+                Vec* minus_2 = to->minus(o);  SNK_KEEP(minus_2); SNK_CHECK(59);
+                Vec* unit_2 = minus_2->unit();  SNK_KEEP(unit_2); SNK_DROP(minus_2); SNK_CHECK(59);
+                Optional<double> hit_2 = (*std::get_if<1>(&thing))->hit(o, unit_2);
+                        SNK_DROP(unit_2); SNK_CHECK(59);
+                value_1 = hit_2;
+            }
+            Optional<double> t = value_1;  SNK_KEEP(t);
+            if (t != none && *t > 0.001) {
+                return name;
+            }
+                    SNK_DROP(t);
         }
-        Optional<double> t = value_1;  SNK_KEEP(t);
-        if (t != none && *t > 0.001) {
-            return name;
-        }
-                SNK_DROP(t);
     }
     return "nothing";
 }

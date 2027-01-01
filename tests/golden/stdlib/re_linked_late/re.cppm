@@ -1720,7 +1720,7 @@ template <class AnyStr> Template_<AnyStr>* Pattern<AnyStr>::_template(AnyStr rep
 {
     SNK_LIB_FRAME(Template_<AnyStr>*);
     SNK_ROOTS_IN(py::ctx(), this, repl, (py::shadow::ErasedWide) held, (list<AnyStr>) comp,
-            (Template_<AnyStr>*) t);
+            (py::shadow::ErasedWide) held_2, (Template_<AnyStr>*) t);
 
     Template_<AnyStr>* known = py::load(this->_templates).get_or_none(repl);
     if (known != none) {
@@ -1733,9 +1733,12 @@ template <class AnyStr> Template_<AnyStr>* Pattern<AnyStr>::_template(AnyStr rep
     list<AnyStr> comp = list<AnyStr>::with_room(py::room_of(literals));  SNK_KEEP(comp);
     py::ListNote literals_own_1 = literals.look();
     py::ListNote comp_own_1 = comp.look();
-    for (str x : literals.each_asked(literals_own_1)) {
-        AnyStr _encoded_1 = re::_encoded<AnyStr>(repl, x);  SNK_CHECK(573);
-        comp.append(_encoded_1, py::Asked{comp_own_1});
+    {
+        auto&& held_2 = literals;  SNK_KEEP(held_2);
+        for (str x : held_2.each_asked(literals_own_1)) {
+            AnyStr _encoded_1 = re::_encoded<AnyStr>(repl, x);  SNK_CHECK(573);
+            comp.append(_encoded_1, py::Asked{comp_own_1});
+        }
     }
     Template_<AnyStr>* t = py::init(py::make<Template_<AnyStr>>(), comp, groups);
             SNK_KEEP(t); SNK_DROP(comp);

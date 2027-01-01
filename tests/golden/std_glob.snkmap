@@ -2739,45 +2739,45 @@ f 37 63 15 write
 f 68 87 21 show
 90 26 def clean() -> None:
 96 27 for top, dirs, files in os.walk(ROOT, topdown=False):
-103 28 for f in files:
-104 29 os.remove(os.path.join(top, f))
-112 30 for d in dirs:
-113 31 os.rmdir(os.path.join(top, d))
-125 32 if os.path.isdir(ROOT):
-129 33 os.rmdir(ROOT)
-f 91 132 26 clean
-135 36 def main() -> None:
-149 37 for pat in PATTERNS:
-154 38 print(repr(pat), [n for n in NAMES if fnmatch.fnmatchcase(n, pat)])
-170 39 print(fnmatch.filter(["a.py", "b.txt", "c.py"], "*.py"), fnmatch.filterfalse(["a.py", "b.txt"], "*.py"), fnmatch.fnmatch("a.py", "a.*"))
-177 40 clean()
-178 41 for name in ["a.py", "b.py", "c.txt", ".hidden.py", "sub/d.py", "sub/deep/e.py", "sub/deep/f.txt", ".dot/g.py", "[x]/h.py"]:
-194 42 write(os.path.join(ROOT, name))
-202 43 for pattern in ["*.py", "*", ".*", "sub/*", "*/*.py", "*/", "sub", "sub/", "none", "none/*", "s*/d*/*.txt", "**", "**/", "**/*.py",
-231 45 for recursive in (False, True):
-234 46 show(pattern, recursive, False, ROOT)
-240 47 show("**", True, True, ROOT)
-241 48 show("**/*.py", True, True, ROOT)
-242 49 show(ROOT + "/*.py")
-244 50 show(ROOT + "/**/*.txt", True)
-247 51 show(os.path.join(glob.escape(ROOT + "/[x]"), "*"))
-255 52 for pat in ["*.py", "**/*.py", "a/**/b", "?x[!a-c]/.y", "[]-a]", "a+b/**", "[b-a]", "[!]", "**", "x//y/", "[a-c&&d]"]:
-277 53 print(fnmatch.translate(pat), glob.translate(pat, seps="/"), glob.translate(pat, recursive=True, seps="/\\"),
-282 54 glob.translate(pat, recursive=True, include_hidden=True, seps="/"))
-284 53 print(fnmatch.translate(pat), glob.translate(pat, seps="/"), glob.translate(pat, recursive=True, seps="/\\"),
-285 54 glob.translate(pat, recursive=True, include_hidden=True, seps="/"))
-291 55 print(glob.escape("a*b?[c]"), glob.has_magic("a*"), glob.has_magic("a"))
-294 56 it = glob.iglob("*.txt", root_dir=ROOT)
-298 57 print(next(it), next(it, "end"))
-301 58 clean()
-f 136 302 36 main
-305 1 """fnmatch and glob, against CPython's: the patterns, hidden names, ** and root_dir."""
-311 3 import fnmatch
-312 4 import glob
-313 5 import os
-315 7 ROOT = "build/std_glob.tmp"
-317 9 NAMES = ["", "a", "b", "ab", "abc", "a.txt", ".a", "A", "-", "]", "!", "[", "a-b", "x\ny", "é", "^", "\\", "z9", "[a]"]
-341 10 PATTERNS = ["", "*", "?", "??", "a*", "*b", "*.txt", "a*c", "**", "[ab]", "[!ab]", "[a-c]", "[!a-c]", "[]]", "[!]]", "[]a]",
-390 61 main()
-f 306 391 1 <module>
-395 1 """fnmatch and glob, against CPython's: the patterns, hidden names, ** and root_dir."""
+105 28 for f in files:
+108 29 os.remove(os.path.join(top, f))
+117 30 for d in dirs:
+120 31 os.rmdir(os.path.join(top, d))
+133 32 if os.path.isdir(ROOT):
+137 33 os.rmdir(ROOT)
+f 91 140 26 clean
+143 36 def main() -> None:
+157 37 for pat in PATTERNS:
+162 38 print(repr(pat), [n for n in NAMES if fnmatch.fnmatchcase(n, pat)])
+178 39 print(fnmatch.filter(["a.py", "b.txt", "c.py"], "*.py"), fnmatch.filterfalse(["a.py", "b.txt"], "*.py"), fnmatch.fnmatch("a.py", "a.*"))
+185 40 clean()
+186 41 for name in ["a.py", "b.py", "c.txt", ".hidden.py", "sub/d.py", "sub/deep/e.py", "sub/deep/f.txt", ".dot/g.py", "[x]/h.py"]:
+202 42 write(os.path.join(ROOT, name))
+210 43 for pattern in ["*.py", "*", ".*", "sub/*", "*/*.py", "*/", "sub", "sub/", "none", "none/*", "s*/d*/*.txt", "**", "**/", "**/*.py",
+239 45 for recursive in (False, True):
+242 46 show(pattern, recursive, False, ROOT)
+248 47 show("**", True, True, ROOT)
+249 48 show("**/*.py", True, True, ROOT)
+250 49 show(ROOT + "/*.py")
+252 50 show(ROOT + "/**/*.txt", True)
+255 51 show(os.path.join(glob.escape(ROOT + "/[x]"), "*"))
+263 52 for pat in ["*.py", "**/*.py", "a/**/b", "?x[!a-c]/.y", "[]-a]", "a+b/**", "[b-a]", "[!]", "**", "x//y/", "[a-c&&d]"]:
+285 53 print(fnmatch.translate(pat), glob.translate(pat, seps="/"), glob.translate(pat, recursive=True, seps="/\\"),
+290 54 glob.translate(pat, recursive=True, include_hidden=True, seps="/"))
+292 53 print(fnmatch.translate(pat), glob.translate(pat, seps="/"), glob.translate(pat, recursive=True, seps="/\\"),
+293 54 glob.translate(pat, recursive=True, include_hidden=True, seps="/"))
+299 55 print(glob.escape("a*b?[c]"), glob.has_magic("a*"), glob.has_magic("a"))
+302 56 it = glob.iglob("*.txt", root_dir=ROOT)
+306 57 print(next(it), next(it, "end"))
+309 58 clean()
+f 144 310 36 main
+313 1 """fnmatch and glob, against CPython's: the patterns, hidden names, ** and root_dir."""
+319 3 import fnmatch
+320 4 import glob
+321 5 import os
+323 7 ROOT = "build/std_glob.tmp"
+325 9 NAMES = ["", "a", "b", "ab", "abc", "a.txt", ".a", "A", "-", "]", "!", "[", "a-b", "x\ny", "é", "^", "\\", "z9", "[a]"]
+349 10 PATTERNS = ["", "*", "?", "??", "a*", "*b", "*.txt", "a*c", "**", "[ab]", "[!ab]", "[a-c]", "[!a-c]", "[]]", "[!]]", "[]a]",
+398 61 main()
+f 314 399 1 <module>
+403 1 """fnmatch and glob, against CPython's: the patterns, hidden names, ** and root_dir."""
