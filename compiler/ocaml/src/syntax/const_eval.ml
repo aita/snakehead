@@ -20,6 +20,9 @@ module W = Ast_walk
 
 let rec each f (e : A.expr) = f e; List.iter (each f) (W.children e)
 
+(* Where a statement is; of a function, what hides a name of the module's, and the parameters that keep their values *)
+type where = At_top | In_function of (string -> bool) * string list | In_class
+
 let module_ (m : A.module_) : A.module_ =
   let named = Hashtbl.create 2 in
   let note (e : A.expr) = match e.desc with A.Call ({ desc = A.Name ("eval" | "exec" as n); _ }, _, _) -> Hashtbl.replace named n () | _ -> () in
@@ -86,14 +89,13 @@ let module_ (m : A.module_) : A.module_ =
           | _ -> false) e) in
     let at_top (e : A.expr) =
       not (W.exists_expr (fun (e : A.expr) -> match e.desc with A.Await _ | A.Yield _ | A.YieldFrom _ -> true | _ -> false) e) in
-    (* [where]: `Top, `Function (what hides a name of the module's, the parameters that keep their values) or `Class *)
     let found = Hashtbl.create 4 in   (* by the place of the call *)
     let expr where (e : A.expr) = match where, e.desc with
-      | (`Top | `Function _), A.Call ({ desc = A.Name "eval"; _ }, [ t ], []) when not (bound "eval") ->
-        let hides = match where with `Function (hides, _) -> hides | _ -> (fun _ -> false) in
+      | (At_top | In_function _), A.Call ({ desc = A.Name "eval"; _ }, [ t ], []) when not (bound "eval") ->
+        let hides = match where with In_function (hides, _) -> hides | _ -> (fun _ -> false) in
         if not (hides "eval") then
           (match Option.bind (text hides t) (parsed_expr e.loc) with
-           | Some x when (match where with `Function (hides, params) -> plain ~hides ~params x | _ -> at_top x) -> Hashtbl.replace found e.loc x
+           | Some x when (match where with In_function (hides, params) -> plain ~hides ~params x | _ -> at_top x) -> Hashtbl.replace found e.loc x
            | _ -> ())
       | _ -> () in
     (* (without those of a lambda or a comprehension: a scope of its own) *)
@@ -102,11 +104,11 @@ let module_ (m : A.module_) : A.module_ =
       | _ -> expr where e; List.iter (exprs where) (W.children e) in
     let all_args (a : A.arguments) = List.map (fun (x : A.arg) -> x.name) (a.posonlyargs @ a.args @ Option.to_list a.vararg @ a.kwonlyargs @ Option.to_list a.kwarg) in
     let rec stmt around where (s : A.stmt) : A.stmt list = match s.s with
-      | A.Expr ({ desc = A.Call ({ desc = A.Name "exec"; _ }, [ t ], []); _ } as e) when not (bound "exec") && where <> `Class ->
-        let hides = match where with `Function (hides, _) -> hides | _ -> (fun _ -> false) in
+      | A.Expr ({ desc = A.Call ({ desc = A.Name "exec"; _ }, [ t ], []); _ } as e) when not (bound "exec") && (match where with In_class -> false | At_top | In_function _ -> true) ->
+        let hides = match where with In_function (hides, _) -> hides | _ -> (fun _ -> false) in
         let fits (x : A.stmt) = match where, x.s with
-          | `Top, _ -> true
-          | `Function (hides, params), A.Expr e -> plain ~hides ~params e
+          | At_top, _ -> true
+          | In_function (hides, params), A.Expr e -> plain ~hides ~params e
           | _, A.Pass -> true
           | _ -> false in
         if hides "exec" then [ s ]
@@ -131,17 +133,17 @@ let module_ (m : A.module_) : A.module_ =
         List.iter lose f.body;
         let kept = ref (List.filter (fun n -> not (Hashtbl.mem lost n)) params) in
         let body = List.concat_map (fun (x : A.stmt) ->
-            let out = stmt hides (`Function (hides, !kept)) x in
+            let out = stmt hides (In_function (hides, !kept)) x in
             (match x.s with
              | A.Assign (ts, _) -> List.iter (fun t -> List.iter (fun n -> if not (Hashtbl.mem lost n) then kept := n :: !kept) (W.target_names t)) ts
              | _ -> ());
             out) f.body in
         [ { s with s = A.FunctionDef { f with body } } ]
-      | A.ClassDef c -> [ { s with s = A.ClassDef { c with cbody = List.concat_map (stmt around `Class) c.cbody } } ]
+      | A.ClassDef c -> [ { s with s = A.ClassDef { c with cbody = List.concat_map (stmt around In_class) c.cbody } } ]
       | _ ->
-        if where <> `Class then List.iter (exprs where) (W.own_exprs s);
+        if (match where with In_class -> false | At_top | In_function _ -> true) then List.iter (exprs where) (W.own_exprs s);
         [ W.map_blocks (List.concat_map (stmt around where)) s ] in
-    let body = List.concat_map (stmt (fun _ -> false) `Top) m.body in
+    let body = List.concat_map (stmt (fun _ -> false) At_top) m.body in
     if Hashtbl.length found = 0 then { A.body }
     else { A.body = List.map (Ctxmgr.map_stmt (fun (e : A.expr) -> match e.desc with
         | A.Call ({ desc = A.Name "eval"; _ }, [ _ ], []) -> Option.value (Hashtbl.find_opt found e.loc) ~default:e
