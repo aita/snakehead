@@ -962,13 +962,14 @@ Names of the program that are `Any`s, before and after:
 
 | | names | before | after |
 |---|---:|---:|---:|
-| hexiom | 233 | 147 | 17 |
+| hexiom | 233 | 147 | 16 |
 | float | 24 | 16 | 0 |
-| raytrace | 180 | 122 | 72 |
+| raytrace | 179 | 122 | 8 |
+| chaos | 127 | 47 | 5 |
 | go | 163 | 30 | 15 |
-| deltablue | 177 | 24 | 11 |
+| deltablue | 177 | 24 | 8 |
 | richards | 134 | 7 | 2 |
-| the 40 programs of pyperformance of one file that compile | 3,035 | 931 | 669 |
+| the 41 programs of pyperformance of one file that compile | 2,812 | 930 | 512 |
 
 Tests: `tests/import_types_test.py` checks that programs have the types with an import of `argparse`, `copy`, `functools` and others that they have without; `tests/computed_reach_random_test.py` and `computed_names_random_test.py` write programs that read and store by computed names
 and compare them with CPython; `tests/cases/dynamic_computed_reach.py`, `dynamic_slots_followed.py`, `dynamic_narrower_override.py`, `dynamic_class_of_any.py`, `dynamic_deepcopy_lists.py`, `tests/corpus/dynamic_argparse_given.py`, `dynamic_argparse_types.py`, `dynamic_argparse_changed.py`,
