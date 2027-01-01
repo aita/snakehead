@@ -181,9 +181,16 @@ def pgo(snakehead: Path) -> int:
     with tempfile.TemporaryDirectory() as tmp:
         src = Path(tmp) / "hi.py"
         src.write_text('import sys\n\nprint("args", sys.argv[1:])\nif sys.argv[1] == "bad":\n    sys.exit(3)\n')
-        for args, code in ((["ok", "2"], 0), (["bad"], 1)):
-            r = subprocess.run([str(snakehead), "build", "--pgo", str(src), "--no-debug", "--build-dir", f"{tmp}/build", "--", *args],
+        runs = [("--pgo", ["ok", "2"], 0), ("--pgo", ["bad"], 1)]
+        # (LLVM's BOLT, where there is one: a package of its own)
+        if sys.platform == "linux" and any(shutil.which(f"llvm-bolt{v}") for v in ("", "-18", "-19", "-20", "-21")):
+            runs.append(("--bolt", ["ok", "3"], 0))
+        for how, args, code in runs:
+            r = subprocess.run([str(snakehead), "build", how, str(src), "--no-debug", "--build-dir", f"{tmp}/build", "--", *args],
                                capture_output=True, text=True, stdin=subprocess.DEVNULL)
+            if "--bolt needs" in r.stderr:   # (of another version than clang's)
+                print("skip --bolt: " + r.stderr.strip())
+                continue
             if "--pgo needs" in r.stderr:
                 on_ci = sys.platform == "linux" and "GITHUB_ACTIONS" in os.environ   # (ci.yml installs it)
                 print(("FAIL" if on_ci else "skip") + " --pgo: " + r.stderr.strip())
@@ -195,7 +202,7 @@ def pgo(snakehead: Path) -> int:
             else:
                 good = good and exe == "" and "the training run ended with exit status 3" in r.stderr
             if not good:
-                print(f"FAIL --pgo {args}: exit {r.returncode}, {r.stdout!r}, {r.stderr[-1500:]}")
+                print(f"FAIL {how} {args}: exit {r.returncode}, {r.stdout!r}, {r.stderr[-1500:]}")
                 return 1
     return 0
 

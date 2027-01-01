@@ -62,8 +62,9 @@ type kind = Clang of string | Gcc of string | Msvc of { cl : string; env : strin
    [cpu]: the processor a release build may take every instruction of (--cpu); None: the toolchain's
    baseline, which every machine of the target runs.
    [pgo]: a release build with a profile (--pgo; Build.with_profile): one that counts what it does as it runs, or the one
-   that is optimised by the counts, whose file it names. *)
-type pgo = No_profile | Counting | Profile of string
+   that is optimised by the counts, whose file it names; [relocs]: its link keeps the relocations and the symbols, for
+   llvm-bolt to lay the code out (--bolt; [lay_out]). *)
+type pgo = No_profile | Counting | Profile of { counts : string; relocs : bool }
 type t = { kind : kind; name : string; debug : bool; checks : bool; profile : profile; lld : string option; static_cxx : bool; small : bool; separate_methods : bool; cpu : string option; pgo : pgo }
 
 (* [checks]: whether SNAKEHEAD_DEBUG is defined, the runtime's and the collector's debug checks.
@@ -124,7 +125,7 @@ let pgo_flags t =
   match t.pgo with
   | No_profile -> []
   | Counting -> "-fprofile-generate" :: (if !Syntax.Threads.on then [ "-fprofile-update=atomic" ] else [])
-  | Profile f -> [ "-fprofile-use=" ^ f; "-Wno-profile-instr-unprofiled"; "-Wno-profile-instr-out-of-date"; "-Wno-backend-plugin" ]
+  | Profile { counts; _ } -> [ "-fprofile-use=" ^ counts; "-Wno-profile-instr-unprofiled"; "-Wno-profile-instr-out-of-date"; "-Wno-backend-plugin" ]
 
 (* ([engine]: a standard module that is one, Semantic.Stdmods.engines) *)
 let opt_flags ?(engine = false) t =
@@ -883,9 +884,11 @@ let link_command ?(note = false) ?cache ?(as_needed = []) ?(output = Program) t 
        code finds by __start_NAME and __stop_NAME alone, as a host library's registry may, is kept:
        lld drops it by default. Functions of the same code are one where nothing takes their address (safe: all would
        make `f is g` true of two functions with one body). ELF only *)
+    let relocs = match t.pgo with Profile { relocs; _ } -> relocs | No_profile | Counting -> false in
     let trim =
       if t.debug || t.profile <> Release || not (Lazy.force elf) then []
-      else (if t.lld <> None && wants_lld t then [ "-Wl,--gc-sections"; "-Wl,-z,nostart-stop-gc"; "-Wl,--icf=safe" ] else []) @ [ "-Wl,-s" ] in
+      else (if t.lld <> None && wants_lld t then [ "-Wl,--gc-sections"; "-Wl,-z,nostart-stop-gc"; "-Wl,--icf=safe" ] else []) @ (if relocs then [] else [ "-Wl,-s" ]) in
+    let trim = trim @ if relocs then [ "-Wl,--emit-relocs" ] else [] in
     (* the fault report's DbgHelp calls and the hashes' random secret on Windows: the runtime's sources carry
        #pragma comment(lib, "dbghelp.lib") and bcrypt's, which MinGW's GCC does not read *)
     let platform_libs = match t.kind with Gcc _ when Sys.win32 -> [ "-ldbghelp"; "-lbcrypt" ] | _ -> [] in
@@ -910,23 +913,30 @@ let link_command ?(note = false) ?cache ?(as_needed = []) ?(output = Program) t 
 
 (* What --pgo needs of clang beside the compiler: llvm-profdata, of its own version, and the library that writes the
    counts, which Debian and Ubuntu have in a package of its own. [dir]: where a program may be made to see. *)
+let clang_version t = match String.split_on_char '-' t.name with _ :: v :: _ -> v | _ -> ""
+
+(* A tool of LLVM's: beside [exe], a clang, or on PATH, of its version or any *)
+let llvm_tool t exe name =
+  let suffix = if Sys.win32 then ".exe" else "" in
+  let beside = List.map (fun d -> Filename.concat (Filename.dirname d) (name ^ suffix))
+      [ (try Unix.realpath exe with Unix.Unix_error _ -> exe); exe ] in
+  let path = try Sys.getenv "PATH" with Not_found -> "" in
+  match List.find_opt Sys.file_exists beside with
+  | Some f -> Some f
+  | None ->
+    match List.find_map (find_on_path path) [ name ^ "-" ^ clang_version t ^ suffix; name ^ suffix ] with
+    | Some f -> Some f
+    | None ->
+      let f = String.trim (try capture exe [ "-print-prog-name=" ^ name ] with _ -> "") in
+      if f <> "" && Sys.file_exists f then Some f else None
+
 let profdata t ~dir =
   match t.kind with
   | Clang exe when t.profile = Release ->
-    let version = match String.split_on_char '-' t.name with _ :: v :: _ -> v | _ -> "" in
-    let suffix = if Sys.win32 then ".exe" else "" in
-    let beside = List.map (fun d -> Filename.concat (Filename.dirname d) ("llvm-profdata" ^ suffix))
-        [ (try Unix.realpath exe with Unix.Unix_error _ -> exe); exe ] in
-    let path = try Sys.getenv "PATH" with Not_found -> "" in
-    let tool = match List.find_opt Sys.file_exists beside with
+    let version = clang_version t in
+    let tool = match llvm_tool t exe "llvm-profdata" with
       | Some f -> f
-      | None ->
-        match List.find_map (find_on_path path) [ "llvm-profdata-" ^ version ^ suffix; "llvm-profdata" ^ suffix ] with
-        | Some f -> f
-        | None ->
-          let f = String.trim (try capture exe [ "-print-prog-name=llvm-profdata" ] with _ -> "") in
-          if f <> "" && Sys.file_exists f then f
-          else failwith "--pgo needs llvm-profdata, a tool of LLVM's, beside clang++ or on PATH (Debian, Ubuntu: the package llvm)" in
+      | None -> failwith "--pgo needs llvm-profdata, a tool of LLVM's, beside clang++ or on PATH (Debian, Ubuntu: the package llvm)" in
     mkdir_p dir;
     let src = Filename.concat dir "counts.c" in
     write_file src "int main(void) { return 0; }\n";
@@ -935,6 +945,45 @@ let profdata t ~dir =
     tool
   | Clang _ -> failwith "--pgo makes a release build: not with --dev"
   | Gcc _ | Msvc _ | Emscripten _ -> failwith "--pgo is built with clang only (--cc clang)"
+
+(* What --bolt needs: llvm-bolt and the program that joins its counts. Linux alone: BOLT reads no other system's
+   executables so far. *)
+type bolt = { bolt : string; merge : string }
+let bolt t =
+  match t.kind with
+  | Clang exe ->
+    if not (Lazy.force elf) then failwith "--bolt is for Linux: LLVM's BOLT reads no other system's executables";
+    let find name = match llvm_tool t exe name with
+      | Some f -> f
+      | None -> failwith (Printf.sprintf "--bolt needs %s, a tool of LLVM's, beside clang++ or on PATH (Debian, Ubuntu: the package bolt-%s)" name (clang_version t)) in
+    { bolt = find "llvm-bolt"; merge = find "merge-fdata" }
+  | Gcc _ | Msvc _ | Emscripten _ -> failwith "--bolt is built with clang only (--cc clang)"
+
+(* [exe], linked with its relocations, laid out again by what a run of it does ([train]: runs the executable that it is
+   given), which takes its place: the blocks that run often one after the other and the functions that call each other near,
+   what never runs apart. [dir]: where the counts go. *)
+let lay_out t (b : bolt) ~dir ~train exe =
+  let at = Filename.concat dir in
+  let counts () = List.filter (fun f -> String.starts_with ~prefix:"layout." f) (Array.to_list (Sys.readdir dir)) |> List.map at in
+  List.iter Sys.remove (counts ());
+  let counting = at (Filename.basename exe) in
+  (* (a file for each process, where the program starts others) *)
+  run_exn ~quiet:true b.bolt [ exe; "-instrument"; "-o"; counting; "--instrumentation-file=" ^ at "layout"; "--instrumentation-file-append-pid" ];
+  train counting;
+  Sys.remove counting;
+  (match counts () with
+   | [] -> failwith "--bolt: the training run left no counts: the program must end by itself, not by os._exit() or a signal"
+   | files ->
+     let merged = at "layout.merged" in
+     (* (it writes what it joined to its standard output) *)
+     let fd = Unix.openfile merged [ Unix.O_WRONLY; Unix.O_CREAT; Unix.O_TRUNC ] 0o644 in
+     let n = Fun.protect ~finally:(fun () -> Unix.close fd) (fun () -> run ~stdout:fd b.merge files) in
+     if n <> 0 then failwith (Printf.sprintf "%s failed (%d)" (Filename.basename b.merge) n);
+     let made = exe ^ ".laid" in
+     (* (a build without debug information has no symbols: BOLT leaves them out, as strip after it makes a file that does not run) *)
+     run_exn ~quiet:true b.bolt ([ exe; "-o"; made; "-data=" ^ merged; "-reorder-blocks=ext-tsp"; "-reorder-functions=hfsort+"; "-split-functions"; "-split-all-cold"; "-icf=1" ]
+                     @ if t.debug then [ "-update-debug-sections" ] else [ "-remove-symtab" ]);
+     Sys.rename made exe)
 
 let write_manifest exe =
   let text = {|<?xml version="1.0" encoding="UTF-8" standalone="yes"?>

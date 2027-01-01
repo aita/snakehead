@@ -75,6 +75,7 @@ let table =
     valued Machine "device" (Text "a command");
     valued Machine "cpu" (Text "a processor's name") ~cpp:true ~key:"cpu=...";
     flag Machine "pgo" ~cpp:true;
+    flag Machine "bolt" ~cpp:true;
     valued Machine "pgo-generate" (Flag_or "a file");
     flag Machine "no-interrupt-checks" ~cpp:true;
     valued Machine "jobs" (Text "a number");

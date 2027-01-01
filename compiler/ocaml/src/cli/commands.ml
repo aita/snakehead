@@ -33,7 +33,7 @@ let table = [
     about = "Prints where the result is: in DIR/<compiler>-<system>-<profile>/ (--build-dir DIR, default build), or\n\
              where -o says. Without --vm or --target=wasm it is an executable compiled from C++.\n\
              A second build compiles only what changed. `build --pgo FILE -- ARGS` runs the program with ARGS.\n";
-    takes = [ "o"; "vm"; "native"; "standalone"; "target"; "lib"; "pack"; "pgo"; "pgo-generate"; "shvm"; "no-interrupt-checks"; "timings"; "from-hir"; "uses"; "host-glue"; "for-tests"; "against" ] @ compiling @ reading };
+    takes = [ "o"; "vm"; "native"; "standalone"; "target"; "lib"; "pack"; "pgo"; "bolt"; "pgo-generate"; "shvm"; "no-interrupt-checks"; "timings"; "from-hir"; "uses"; "host-glue"; "for-tests"; "against" ] @ compiling @ reading };
   { name = "check"; args = "FILE"; summary = "report what would not compile; build nothing"; sources = true;
     about = "A program that has not changed since its last check is not checked again: what was said is said again.\n";
     takes = [ "report"; "target"; "native-bits"; "certificates"; "write-record"; "emit-annotated"; "ast-compare"; "no-ast-compare" ] @ reading };
@@ -121,6 +121,7 @@ let options = [
   ("size", "--size=small|normal", "small: a release for size before speed");
   ("cpu", "--cpu NAME", "a release that uses all instructions of this processor (x86-64-v3, native);\nbaseline: any of the target's, the default");
   ("pgo", "--pgo", "a release optimised by a run of the program with the arguments after --");
+  ("bolt", "--bolt", "--pgo, and the code laid out by a second run (Linux: LLVM's BOLT)");
   ("pgo-generate", "--pgo-generate[=PATH]", "run: also write to PATH what types came to each place of the source, on\nthe VM; for you to read: the compiler does not use it yet\nbuild --vm: also write IMAGE.places, which snakehead merge-pgo needs");
   ("cc", "--cc NAME[=PATH]", "the C++ compiler: clang (the default), gcc or msvc");
   ("static-cxx", "--static-cxx", "link the C++ standard library into the program");

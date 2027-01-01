@@ -52,6 +52,7 @@ Options you are likely to use with `build`, and with `run --native`:
 | `--separate-methods` | a faster build where a release has no link-time optimisation (GCC, clang without lld): methods are not inlined into other modules |
 | `--cpu NAME` | uses a processor's instructions (`native`: this one's; the program may not run elsewhere) |
 | `--pgo` | builds, runs the program once and builds it again by what that run did (`build` alone; [below](#a-build-by-a-profile-of-the-program)) |
+| `--bolt` | `--pgo`, and the code laid out by one more run (Linux) |
 | `--dynamic`, `--pedantic` | [dynamic code](no-hints.md#dynamic-code); [stricter errors](options.md#--pedantic) |
 
 A second `build` compiles only what changed.
@@ -95,6 +96,11 @@ it does what any build does, faster. Over are-we-fast-yet's 14 programs a run ta
   ship, not while you edit.
 - **A profile is of one program.** Counts of another program, the standard modules' and the runtime's too, were of no
   use or made it slower, so Snakehead has none of its own to give.
+- **`--bolt`** (Linux) does all of that and then lets LLVM's BOLT lay out the executable: the program runs a second time, and the blocks
+  and functions that ran often are put together, what never ran apart. It is for a program of much code: the compiler's
+  checker compiled from Python (30 MB) takes 4% less time than with `--pgo` alone, a small program the same. It needs `llvm-bolt`
+  and `merge-fdata`, in Debian's and Ubuntu's package `bolt-<version>`. Do not `strip` the result: a build with `--no-debug` has no symbols
+  already, and strip may leave a file that does not run.
 - clang only, with `llvm-profdata` and clang's profiling library beside it: on Debian and Ubuntu the packages `llvm` and
   `libclang-rt-<version>-dev`.
 
