@@ -455,7 +455,8 @@ Word box_field(Word v, const Image* im, std::uint32_t t);
 // Anys made for it.
 bool is_typed_ref(const Object* o);
 Object* any_list_of(Object* o);
-Object* typed_ref_of(Object* o);
+Object* typed_ref_of(Object* o);   // (for typed code, which may have it any time from now on)
+std::int64_t ref_size(const Object* o);
 Word typed_ref_item(Object* o, std::int64_t i);
 // w, an Any, as a value of type t; member: a union's member (of a tuple too), whose dict may be a
 // typed one, held as it is
@@ -757,24 +758,71 @@ void trace_raw_list(snakehead::gc::Object* g, Tracer& t) noexcept
         mark_raw(t, x);
     o->items.trace_buffer(t);
 }
+// What an Any's reference to a typed list says of it: at one place in each of the objects that are one (ref_part)
+enum Plain : std::uint32_t { Other, Ints, Floats, Strs, Bools, Objects };   // (what the items are; strs and objects: an Any's as they are)
+struct RefPart {
+    Object* of = nullptr;          // the list, for typed code
+    const GcType* own = nullptr;   // ... its type while no mark is on it
+    const Image* im = nullptr;     // ... whose type t the list is of
+    std::uint32_t t = 0;
+    Plain plain = Other;
+    bool loose = false;   // no typed code holds the list: a value of another type makes it a list of Anys (loosen)
+    bool out = true;      // `of` has the items; else this object does (LooseList)
+    bool lent = false;    // ... from now on, as typed code may have `of` any time
+};
 struct FieldListW final : ListObject<Word> {
     static const GcType gc_type;
     static const Descriptor descriptor;
-    Object* of = nullptr;
-    const Image* im = nullptr;   // ... whose type t the list is of
-    std::uint32_t t = 0;
+    RefPart ref;
     void trace_fields(Tracer& t) const
     {
         ListObject<Word>::trace_fields(t);
-        t.edge(of);
+        t.edge(ref.of);
     }
     std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const
     {
         if (from == 0)
-            t.edge(of);
+            t.edge(ref.of);
         return ListObject<Word>::trace_from(t, from, max_marks);
     }
 };
+// A list that dynamic code made where a hint says its items (typed_list_of), ints, floats, bools or strs: it has them itself, as a typed list has,
+// and a loop that is written for them gets a list of theirs, the blocks exchanged (ref_list, and back: ref_own)
+template <class T>
+struct LooseList final : ListObject<T> {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    RefPart ref;
+    void trace_fields(Tracer& t) const
+    {
+        ListObject<T>::trace_fields(t);
+        t.edge(ref.of);
+    }
+    std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const
+    {
+        if (from == 0)
+            t.edge(ref.of);
+        return ListObject<T>::trace_from(t, from, max_marks);
+    }
+};
+inline constexpr std::uint64_t loose_type = 0x6c6f6f73;
+template <class T>
+constexpr GcType loose_heap_type()
+{
+    GcType t = snakehead::heap_type<LooseList<T>>();
+    t.id = loose_type;
+    return t;
+}
+template <class T>
+const GcType LooseList<T>::gc_type = loose_heap_type<T>();
+template <class T>
+const Descriptor LooseList<T>::descriptor = snakehead::detail::runtime_descriptor<LooseList<T>>("list", Kind::List);
+inline constexpr std::size_t ref_at = sizeof(ListObject<Word>);
+static_assert(offsetof(FieldListW, ref) == ref_at && offsetof(LooseList<Int>, ref) == ref_at && offsetof(LooseList<double>, ref) == ref_at
+              && offsetof(LooseList<bool>, ref) == ref_at && offsetof(LooseList<Object*>, ref) == ref_at);
+inline RefPart& ref_part(Object* o) { return *reinterpret_cast<RefPart*>(reinterpret_cast<char*>(o) + ref_at); }
+inline const RefPart& ref_part(const Object* o) { return *reinterpret_cast<const RefPart*>(reinterpret_cast<const char*>(o) + ref_at); }
+inline bool is_loose(const Object* o) { return o->type->id == loose_type; }
 // a list of Anys, lent to typed code or not (dynamic.hpp, lend)
 inline bool is_lent_list(const Object* o)
 {
@@ -803,7 +851,7 @@ inline Word own_list_get(Object* o, std::int64_t i) { return visit_own_list(o, [
 inline std::int64_t list_size(Object* o)
 {
     if (is_typed_ref(o)) [[unlikely]]
-        o = typed_ref_of(o);
+        return ref_size(o);
     return visit_list(o, [](auto l) { return l.size().value(); });
 }
 inline Word list_get(Object* o, std::int64_t i)
@@ -1284,6 +1332,7 @@ struct FieldEntry {
     std::int32_t at = -1, own = -1;
     std::uint8_t how = 0;   // how a field that is read becomes an Any (field_boxes)
     const Word* global = nullptr;
+    const Func* runs = nullptr;   // a property's getter (a SetAttr's: its setter), where nothing else answers to the name
 };
 inline Word& word_at(Object* o, std::int32_t offset) { return *reinterpret_cast<Word*>(reinterpret_cast<char*>(o) + offset); }
 struct MethodEntry {
@@ -1380,6 +1429,8 @@ void close_dropped_now();   // (below)
 void scrub_stack();
 
 Word hand_word(Word x, Int levels);   // (dynamic.inc)
+bool holds_list_word(Word x, Int items);   // (dyn.holds_list, dyn.typed_list_of)
+Word typed_list_word(Word x, Int items);
 // Whether field i of o is set: always, but in an object that records its fields' writes (item
 // 6), where its "<set>" bit says
 bool field_is_set(Object* o, std::uint32_t i);
@@ -2990,6 +3041,8 @@ constexpr NativeEntry native_table[] = {
     {"dyn.starmap", NV(x) *r = wp(nullptr); NE},
     {"dyn.chain", NV(x) *r = wp(nullptr); NE},
     {"dyn.zip_longest", NV(x) *r = wp(nullptr); NE},
+    {"dyn.holds_list", NV(x) *r = to_w(holds_list_word(a[0], iv(a[1]))); NE},
+    {"dyn.typed_list_of", NV(x) *r = typed_list_word(a[0], iv(a[1])); NE},
     {"dyn.hand", NV(x) *r = hand_word(a[0], iv(a[1])); NE},
     {"dyn.handed", NV(x) snakehead::handed_now = 0; *r = a[0]; NE},
     {"list.own", NV(x) if (a[0].p != nullptr) (void)snakehead::dyn::changing_typed(a[0].p); *r = wi(0); NE},
@@ -5285,7 +5338,7 @@ inline bool is_list_object(const Object* o)
         || t == &ListObject<bool>::gc_type || t == &ListObject<Object*>::gc_type || t == &ListObject<std::uint8_t>::gc_type
         || t == &ListObject<std::int8_t>::gc_type || t == &ListObject<std::int16_t>::gc_type
         || t == &ListObject<std::uint16_t>::gc_type || t == &ListObject<std::int32_t>::gc_type
-        || t == &ListObject<std::uint32_t>::gc_type || t == &ListObject<float>::gc_type || t == &FieldListW::gc_type || is_lent_list(o)
+        || t == &ListObject<std::uint32_t>::gc_type || t == &ListObject<float>::gc_type || is_typed_ref(o) || is_lent_list(o)
         || snakehead::dyn::is_copy(o);
 }
 inline bool is_dict_object(const Object* o) { return is_dict_type_s(o->type) || is_dict_type_i(o->type) || is_a_dict(o); }
@@ -9077,8 +9130,8 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
 #undef SH_SHARED_LIST
         VM_CASE(FIX) R[a] = wi(fixed_op(static_cast<std::int64_t>(iv(R[opB(ins)]).low_bits()), static_cast<std::int64_t>(iv(R[opC(ins)]).low_bits()), *ip)); ip++; VM_NEXT;
         // a list of any kind, found from its object (a fixed-width type's at its width)
-        VM_CASE(LGETV) { if (!snakehead::detail::in_reach(iv(R[opC(ins)]), own_list_size(R[opB(ins)].p))) [[unlikely]] { VM_UNSEEN(IndexError) } const Word v_ = list_get_checked(R[opB(ins)].p, iv(R[opC(ins)])); VM_RAISED(); R[a] = v_; ip++; } VM_NEXT;
-        VM_CASE(LSETV) list_set_checked(R[a].p, iv(R[opB(ins)]), R[opC(ins)]); VM_RAISED(); ip++; VM_NEXT;
+        VM_CASE(LGETV) if ((*ip & any_list) != 0) { if (!item_of_any(R[opB(ins)], iv(R[opC(ins)]), im, *ip & ~any_list, &R[a])) return {false, false, {}}; ip++; } else { if (!snakehead::detail::in_reach(iv(R[opC(ins)]), own_list_size(R[opB(ins)].p))) [[unlikely]] { VM_UNSEEN(IndexError) } const Word v_ = list_get_checked(R[opB(ins)].p, iv(R[opC(ins)])); VM_RAISED(); R[a] = v_; ip++; } VM_NEXT;
+        VM_CASE(LSETV) if ((*ip & any_list) != 0) (void)set_item_of_any(R[a], iv(R[opB(ins)]), R[opC(ins)], im, *ip & ~any_list); else list_set_checked(R[a].p, iv(R[opB(ins)]), R[opC(ins)]); VM_RAISED(); ip++; VM_NEXT;
         VM_CASE(LAPPENDV) list_append(R[a].p, R[opB(ins)]); VM_RAISED(); ip++; VM_NEXT;
         VM_CASE(LLEN) R[a] = wi(own_list_size(R[opB(ins)].p)); VM_NEXT;
         VM_CASE(LIN)

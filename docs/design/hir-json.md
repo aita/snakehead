@@ -74,7 +74,7 @@ Whoever changes the format raises `Format.version` and describes the new version
 - Version 16: `dynamic_to` and a parameter have `lent`.
 - Version 17: a parameter's `lent` may be `bytes`.
 - Version 18: a module has `mode`.
-- Version 19: a class has `only_its_attributes` and `enum_members`.
+- Version 19: a class has `only_its_attributes` and `enum_members`, and a parameter's `lent` may be `loop`.
 
 A number is taken when a change is made, on its branch, so one may be missing here.
 
@@ -250,7 +250,7 @@ In both:
 | Key | Value | |
 |---|---|---|
 | `name`, `loc`, `doc` | str, place, str? | a name beginning with `$` is the compiler's own |
-| `params` | [parameter] | `{name, type, kind, default, var, lent}`: `kind` is `positional`, `positional_only`, `keyword_only`, `var_args` or `var_keywords` (dynamic code only); `default`: expression?; `var`: the variable it is in the body; `lent`: what becomes of a list that dynamic code passes for a typed one, as `dynamic_to`'s, `keep` where that is not asked, or `bytes`: a standard function's `data`, of the type bytes, takes the bytes of whatever holds bytes, as they are at the call. A method's `self` is not among them |
+| `params` | [parameter] | `{name, type, kind, default, var, lent}`: `kind` is `positional`, `positional_only`, `keyword_only`, `var_args` or `var_keywords` (dynamic code only); `default`: expression?; `var`: the variable it is in the body; `lent`: what becomes of a list that dynamic code passes for a typed one, as `dynamic_to`'s, `keep` where that is not asked, or `bytes`: a standard function's `data`, of the type bytes, takes the bytes of whatever holds bytes, as they are at the call, or `loop`: the copy of a loop that is written for a list of such items reads and changes it, and no code of the program's runs meanwhile. A method's `self` is not among them |
 | `result` | type | |
 | `async` | bool | |
 | `type_params` | [type parameter] | `{name, bound, loc}`; `bound`: syntax?, as written |

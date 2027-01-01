@@ -435,6 +435,7 @@ and lent =
   | LBack  (** it changes it and does not keep it: as LHold, and give_back puts the items into the old one *)
   | LRefuse  (** it changes it, and more: a TypeError where it is given *)
   | LBytes  (** no list: a standard function's `data: bytes`, which takes what holds bytes, as they are at the call *)
+  | LLoop  (** the copy of a loop that is written for a list of such items (Typed_loops): it reads and changes it, and no code of the program's runs meanwhile *)
 
 and bkind =
   | Print of bool * bool  (** to stderr; with sep and end (print(sep=..., end=...)), the first two arguments *)

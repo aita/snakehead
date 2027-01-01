@@ -423,3 +423,62 @@ The cost to a program that loads modules: a call of a method of an exported clas
   are read as `Any`, and its others are checked. A typed module that does not compile so, because it uses an element without narrowing it, is dynamic code too (`Driver.Exports.with_users`).
 - **`--ignore-hints`** ([trust-hints.md](trust-hints.md), 7) is another question: it takes away every hint of a module, for programs whose hints are wrong.
 - A program without the option is loaded and compiled as if it were not there; with it, one that loads nothing or registers nothing is an error.
+
+## 14. Lists that both sides hold
+
+**Decided** by the owner (2026-12-31): in dynamic code (the coming mode `python`) a list that the program and a loaded module both hold is changed by either, with no `TypeError`, as in CPython. Typed modules
+(the mode `snakehead`) stay as they are: a list is converted at their border, and a change that would not reach the other side is a `TypeError`.
+
+A `list[int]` and a list of dynamic code have different layouts ([dynamic-speed.md](dynamic-speed.md), 4), so what a `dict[int, list[str]]` of the program's was given by a module was a copy. The compiler makes no typed list
+where a module may have it too, and leaves all others as they are:
+
+1. **A hint of dynamic code that says the items of a list counts as none where a loaded module may get at the list** (`Dropped_hints.without_lists`), wherever in the hint the list is, by a type alias too. Where lists come from and go to is
+   followed through the program (`Dropped_hints.shown`): names, fields, parameters, results, what containers hold. A hint goes only where the list may be one that came out of an `Any` or is in something that became one; a dict that stays in
+   its function keeps its type and its speed. `check --report=types` names each hint that goes. In a `Callable` the list's part alone becomes an `Any`, as a function without a type is harder to make into a value.
+2. **What a loaded module can get at takes any list** (`Front.lists_handed_out`): the fields, without a hint, of the objects that are made into an `Any` anywhere, or are held by such, the parameters of their methods, and the
+   variables and functions of the modules that `register=` names. The inference saw only the program's own stores there, so `b.xs = xs` of a module's was a conversion.
+3. **The hint is back** (`Dropped_hints.given_to_typed`) for a name whose list typed code is given and keeps or changes (`Stack(xs)`): with its hint it is one `list[int]` for that code, for dynamic code and, by reference, for the module.
+   So it is for the names of a statement that does not compile without it, before every name of the program is an `Any`; and a program that compiles with its hints alone is compiled with all of them.
+4. **The hint that went still says what to expect** (`Typed_loops`). A list that is made where such a name or field gets it (`self.items: list[int] = []`) is stored by reference as one of ints, floats, bools or strs, if its items are just
+   that (`typed_list_of`). It is one object, which both sides have. Loops over it are written twice, as those over numbers are: with its items' type, where the list is such a one, and as they were.
+5. **A value that the hint does not say is no error** (`loosen`): `self.items.append("x")`, by either side, makes the list one of Anys, in place, for all that have it, and so does typed code that takes it as a list of another type. An `int`
+   into a `list[float]` stays an `int`. Once typed code holds the list by its type, it stays typed: such a value is a `TypeError`.
+6. **On the VM** a typed function of `list[Any]` (`random.shuffle(xs)`) takes a list that a compiled module has too as it is. It was given a copy.
+
+Single operations (`self.items[i]`, `self.items[i] = x`, `append`, `pop`, `len`, a step of a loop) ask one thing more than where the types say what the list is: its kind, as it is now.
+
+- **On the VM** such a list (`LooseList`, vm.cpp) has its items itself, where a typed list has them, so that the way to an item is as long as in a typed list. A loop that is written for its items gets a list of theirs with the block exchanged
+  (`ref_list`), and the next operation of dynamic code takes the block back (`ref_own`); once typed code may have the list any time, it stays there. `LGETV` and `LSETV` with a type in their word (image version 37) read and store an item of an
+  `Any` by an int of typed code, with no `Any` made of the index and the item; they are made in a program whose list hints went, for an `int` or a `float`. The JIT has all of it in stencils. And a method that returns `None`, a str or an object
+  is called from dynamic code with no conversion of its result.
+- **Compiled**, a `FieldList` says at the place what its items are (`plain`), and quick functions ([quick-functions.md](quick-functions.md)) store an item, append one and take the last: a change waits to the end as a store of a field does, and no list is read after it.
+
+`tests/loading/shares_app.py` has the forms, on the VM and compiled, with modules of both kinds.
+
+**What it costs**: microseconds for 1,000 items in a program with hints on all its lists, before the change of 1 to 6 and after (`bench/loading/lists.py`, the median of many runs in turn):
+
+| | VM with its JIT | | compiled, release | |
+|---|---:|---:|---:|---:|
+| a loop over a parameter; by index | 7.5 | 7.4 | 2.7 | 2.7 |
+| `append` | 2.5 | 2.5 | 1.6 | 1.6 |
+| the items of a field changed; a `list[list[float]]` read | 4.0; 2.2 | 3.6; 2.2 | 1.1; 0.5 | 1.1; 0.5 |
+| the items of a field of an object that the module was given | 3.7 | 3.7 | 0.9 | 0.9 |
+| `d.setdefault(k, []).append(x)` of a local `dict[int, list[str]]` | 153 | 154 | 12.9 | 12.6 |
+
+Loops and local lists are as they were. A single operation in a method (`def put(self, i, x): self.items[i] = x`) on a list that the module may have costs up to 0.8 ns more, the question what the list is now, which the program's types
+answered before (`bench/loading/ops.py`, 1,000 operations; `append` and `pop` 1,000 of each):
+
+| | VM with its JIT | | compiled, release | |
+|---|---:|---:|---:|---:|
+| `return self.items[i]` | 5.2 | 5.7 | 0.9 | 0.9 |
+| `self.items[i] = x` | 4.9 | 5.5 | 0.6 | 1.3 |
+| `self.items.append(x)` and `self.items.pop()` | 13.5 | 14.1 | 2.1 | 3.2 |
+| `len(self.items)` | 4.8 | 5.2 | 0.4 | 0.4 |
+| `for x in o.items: o.bump()`; over a list of objects, `x.bump()` | 5.8; 5.7 | 6.4; 6.5 | 1.1; 1.1 | 1.5; 1.9 |
+| a loop over strs; a dot product of two fields | 3.1; 3.3 | 3.4; 2.5 | 0.9; 1.0 | 0.8; 0.8 |
+
+(Two runs of one program differ by a quarter, with the processor's clock.)
+Calls are as they were (section 4): `m.f(i)` 32 and 32 ns for a library on the VM, 18 and 18 for bytecode, compiled 10 and 10, and 37 and 38.
+
+**What remains**: a `TypeError` where a list that dynamic code holds without a hint is given to a typed module that keeps it, and is changed after (`t = [1]`, `s = Stack(t)`, `t.append(2)`), as in a program that loads nothing; the same
+of a list that a loaded module puts into a container that typed code holds too (the hint of 3 is there then); and errors of the compiler, not of the run: a generic function, or an object of a generic class with a field of type `T`, made into an `Any`.
