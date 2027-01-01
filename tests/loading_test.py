@@ -390,7 +390,9 @@ class Suite:
                 options = ["--manifest-path", str(made)]
             if self.compiled is None:
                 image = self.out / f"{name}.shbc"
-                r = subprocess.run([str(self.snakehead), "build", "--vm", *options, f"{name}.py", "-o", str(image)], cwd=directory, capture_output=True, text=True, timeout=120)
+                r = subprocess.run([str(self.snakehead), "build", "--vm", *options, f"{name}.py", "-o", str(image)], cwd=directory, capture_output=True, text=True,
+                                   # (the first one with a new compiler makes the image of the standard library)
+                                   timeout=120 if self.programs else 900)
                 self.programs[name] = [str(self.shvm), str(image)]
             else:
                 # (a build directory for all of them: it has the VM's objects)

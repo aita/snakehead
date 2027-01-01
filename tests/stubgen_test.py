@@ -224,7 +224,7 @@ export using Number = double;
 module :private;
 namespace api { std::int64_t own() noexcept { return 1; } }
 '''
-INTERFACE_SNKSTUB = 'stubgen(module_interface="api.cppm", output="api.pyi", module="api")\n'
+INTERFACE_STUB_FILE = 'from snakehead.stubs import stubgen\n\nstubgen(module_interface="api.cppm", output="api.pyi", module="api")\n'
 INTERFACE_EXPECTED = {"step": {"noraise", "virtual"}, "near": set(), "first": set(), "second": set(), "third": {"allocates"},
                       "fourth": set(), "fifth": set(), "sixth": set()}
 
@@ -282,11 +282,11 @@ def main() -> None:
             api = tmp / "interface"
             api.mkdir(exist_ok=True)
             (api / "near.hpp").write_text("#pragma once\n#include <cstdint>\nusing Near = std::int64_t;\n")
-            (api / "api.snkstub").write_text(INTERFACE_SNKSTUB)
+            (api / "api.stubgen.py").write_text(INTERFACE_STUB_FILE)
             for what, source in (("", INTERFACE), (", CRLF", INTERFACE.replace("\n", "\r\n")), (", a mistake in it", INTERFACE.replace("Number = double", "Number = doubel"))):
                 (api / "api.cppm").write_text(source, encoding="utf-8", newline="")
                 (api / "api.pyi").unlink(missing_ok=True)
-                r = subprocess.run([str(args.snakehead), "stubgen", str(api / "api.snkstub"), "--cc", f"clang={clang}"],
+                r = subprocess.run([str(args.snakehead), "stubgen", str(api / "api.stubgen.py"), "--cc", f"clang={clang}"],
                                    capture_output=True, text=True, stdin=subprocess.DEVNULL, cwd=tmp)
                 log = r.stdout + r.stderr
                 if "mistake" in what:
@@ -299,7 +299,7 @@ def main() -> None:
             projects = [(c, p) for c in clangs for p in sorted((ROOT / "tests" / "hosts").glob("*/snakehead.toml"))]
 
             def current(pair: tuple[str, Path]) -> str:
-                r = subprocess.run([str(args.snakehead), "stubgen", "--check", "--project", str(pair[1]), "--cc", f"clang={pair[0]}"],
+                r = subprocess.run([str(args.snakehead), "stubgen", "--check", "--manifest-path", str(pair[1]), "--cc", f"clang={pair[0]}"],
                                    capture_output=True, text=True, stdin=subprocess.DEVNULL, cwd=tmp, check=False)
                 return r.stdout + r.stderr if r.returncode else ""
             with ThreadPoolExecutor(min(4, os.cpu_count() or 1)) as pool:

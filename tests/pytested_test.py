@@ -35,7 +35,7 @@ RUNS = [*[["tests", "-k", e] for e in ["slow", "not slow and quick", "TestWords 
         ["tests/test_classes.py::TestOne::test_first", "tests/sub/words_test.py"], ["tests/test_parametrize.py::test_two[p-0]"],
         ["tests/test_parametrize.py::test_two"], ["tests/test_classes.py::TestOuter"], ["tests/sub/words_test.py", "-x"], ["tests/test_raises.py::test_not_there"],
         *[[f"bad/{name}_test.py"] for name in ["count", "default", "ids", "raises", "skip", "twice", "unknown", "yields", "yields_in_class"]],
-        ["bad/yields_in_class_test.py", "--config=test.continue-on-collection-errors=true"], ["bad/yields_test.py", "tests/sub/words_test.py", "--config=test.continue-on-collection-errors=true"],
+        ["bad/yields_in_class_test.py", "--continue-on-collection-errors"], ["bad/yields_test.py", "tests/sub/words_test.py", "--continue-on-collection-errors"],
         # an expression that is none: no test runs, as with a test that is not there
         *[["tests/sub", "-k", e] for e in ["and", "not", "a b", "(words", "words)", "a=1", "a,b", "a & b", "not not words", "()"]],
         # the order of what is asked for, and what another one has in it
@@ -62,6 +62,7 @@ def by_pytest(here: Path, *args: str) -> tuple[int, Outcomes]:
 
 
 def by_snakehead(exe: Path, here: Path, options: list[str], *args: str) -> tuple[int, Outcomes, dict[str, str], str]:
+    args = tuple("--config=test.continue-on-collection-errors=true" if a == "--continue-on-collection-errors" else a for a in args)   # (a setting here)
     r = subprocess.run([str(exe), "test", "app.py", *args, *options], cwd=here, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", timeout=900)
     out: Outcomes = []
     said: dict[str, str] = {}

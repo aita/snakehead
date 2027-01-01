@@ -248,7 +248,7 @@ let give_beside project =
     Vmgen.beside := { image = Driver.Standard.image (); names; refused }
   end
 
-let building_vm () = prerr_endline "note: building the register VM with runtime/vm/build.py, once"
+let building_vm () = Syntax.Diag.notice "note: building the register VM with runtime/vm/build.py, once"
 
 (* The library of standard modules compiled to C++ that the image just made calls *)
 let std_file : string option ref = ref None

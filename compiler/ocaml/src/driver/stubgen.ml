@@ -1122,7 +1122,7 @@ let with_temp suffix f =
   let tmp = Filename.temp_file "snakehead-stubgen" suffix in
   Fun.protect ~finally:(fun () -> Sys.remove tmp) (fun () -> f tmp)
 
-(* [f] with the runtime's header precompiled for a .snkstub's clang_args, made when first asked for: clang's dumps leave
+(* [f] with the runtime's header precompiled for a stub file's clang_args, made when first asked for: clang's dumps leave
    out what comes from it, as they do what a module holds (written out, the runtime is 800 MB of JSON). *)
 let with_runtime_pch ~clang ~extra_args (f : (string list -> string) -> 'a) : 'a =
   let made = ref [] in
