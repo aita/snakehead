@@ -93,9 +93,11 @@ print(_use_base.loads("3").n)
 # anything. So they are asked for by --use alone
 SHARE = ("pickle", "dataclasses")
 # (the order in which names become Anys: with the import the functions that list(map(f, ...)) is given lose a hint one load later, and a class's with them)
-# (the first load ends with an error before the flow of types is asked, a decorator without hints and functools.partial, so that the flow never is:
+# (the first load ends with an error before the flow of types is asked, a decorator without hints, functools.partial and
+# a name assigned twice in a class body, so that the flow never is:
 # a computed name of the module's may reach any method then)
-KNOWN = {("collected_beneath_dynamic.py", "argparse"), ("dynamic_enum_flow.py", "argparse"), ("dynamic_program_graph.py", "argparse")}
+KNOWN = {("collected_beneath_dynamic.py", "argparse"), ("dynamic_enum_flow.py", "argparse"), ("dynamic_program_graph.py", "argparse"),
+         ("dynamic_class_constant_defaults.py", "copy")}
 
 
 def types(path: Path, lines: int) -> tuple[bool, list[str]]:

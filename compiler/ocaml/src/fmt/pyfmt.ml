@@ -164,6 +164,21 @@ let is_multiline_string (e : expr) =
 
 let is_implicit_concat (e : expr) = is_string e && List.length (string_tokens e) > 1
 
+(* Whether a call is exec("""..."""): a string of several lines in three quotes, all that there is between the parentheses, which it
+   begins on the line of. It stays so, and the call is not put in parentheses for its length *)
+let hugs (call : expr) = match call.desc with
+  | Call (_, [ a ], []) when real call.loc && is_multiline_string a -> (
+    match string_tokens a, Src.tok_range !src call.loc with
+    | [ i ], Some (_, close) ->
+      let n = String.length (Src.tok_text !src i) in
+      let opn = !src.Src.matching.(close) in
+      let between x y = if y < x then "" else String.sub !src.Src.text x (y - x) in
+      n >= 6 && (let e = String.sub (Src.tok_text !src i) (n - 3) 3 in e = {|"""|} || e = "'''")
+      && opn >= 0 && String.for_all (fun c -> c = ' ') (between (Src.tok_end !src opn) (Src.tok_start !src i))
+      && String.trim (between (Src.tok_end !src i) (Src.tok_start !src close)) = ""
+    | _ -> false)
+  | _ -> false
+
 (* -- optional parentheses ----------------------------------------------------------- *)
 
 type opt_parens = Multiline | Best_fit | Never | Always
@@ -172,6 +187,7 @@ type parent = P_assign | P_test | P_expr_stmt | P_other | P_return
 
 let rec needs_parens ~parent (e : expr) =
   match e.desc with
+  | Call _ when hugs e && call_chain_count e < 2 -> Never
   | Name _ -> Best_fit
   | Constant (Str _ | Bytes _) | JoinedStr _ ->
     if is_implicit_concat e then Multiline else if is_multiline_string e then Never else Best_fit
@@ -432,6 +448,8 @@ and arguments ctx (call : expr) args kws =
     (* the generator's parentheses are the call's *)
     let oc = match opn with Some o -> take_eol (Src.tok_end !src o) (match span elt with Some (a, _) -> a | None -> 0) | None -> [] in
     parenthesized ~open_comments:oc "(" (genexp_inner (in_paren ctx) elt gens) ")"
+  | [ (_, `Pos a) ] when hugs call ->
+    D.concat [ D.text "("; expr (in_paren ctx) a; D.text ")" ]
   | _ ->
     let built = List.map (fun (sp, it) ->
         (sp, fun c -> match it with
