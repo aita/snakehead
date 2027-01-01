@@ -36,7 +36,7 @@
 // LICENSE (stdlib/LICENSE-CPYTHON in this repository). Changes: type annotations; the
 // frames read from the traceback's entries through the runtime instead of from frame objects; the
 // chain walked directly (compact=True's single line of causes and contexts) instead of through
-// TracebackException objects; no colours, exception groups or SyntaxError details.
+// TracebackException objects; no colours or SyntaxError details.
 module;
 
 #include <string>
@@ -81,7 +81,7 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::traceback {
 
-// L78: class FrameSummary:
+// L90: class FrameSummary:
 // Information about a single frame from a traceback.
 //
 // - :attr:`filename` The filename for the frame.
@@ -101,7 +101,7 @@ struct FrameSummary : Object {
     str name{};
     Optional<str> line{};
 
-    // L92: def __init__(self, filename: str, lineno: int | None, name: str, *, line: str | None =
+    // L104: def __init__(self, filename: str, lineno: int | None, name: str, *, line: str | None =
     //         None) -> None:
     // Construct a FrameSummary.
     //
@@ -116,12 +116,12 @@ struct FrameSummary : Object {
     SNK_SMALL void init_(str filename, Optional<Int> lineno, str name,
             Optional<str> line = Optional<str>{py::nothing});
 
-    // L116: def __eq__(self, other: object) -> bool:
+    // L128: def __eq__(self, other: object) -> bool:
     // CPython's: another FrameSummary by filename, lineno, name (and locals, always None
     // here); a tuple as (filename, lineno, name, line). Unhashable, as CPython's.
     SNK_SMALL bool eq_(FrameSummary* other);
 
-    // L123: def __repr__(self) -> str:
+    // L135: def __repr__(self) -> str:
     SNK_SMALL str repr_();
 
     void trace_fields(py::Tracer& t) const;
@@ -130,6 +130,8 @@ struct FrameSummary : Object {
 inline Int RECURSIVE_CUTOFF_{};
 inline str CAUSE_{};
 inline str CONTEXT_{};
+inline Int GROUP_WIDTH_{};
+inline Int GROUP_DEPTH_{};
 
 }  // namespace snk::traceback
 
@@ -151,7 +153,7 @@ SNK_SMALL str _tb_source(py::Traceback* tb);
 
 export namespace snk::traceback {
 
-// L127: def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
+// L139: def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
 // Return a StackSummary object representing a list of
 // pre-processed entries from traceback.
 //
@@ -172,6 +174,8 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, RECURSIVE_CUTOFF_);
     py::trace(tracer, CAUSE_);
     py::trace(tracer, CONTEXT_);
+    py::trace(tracer, GROUP_WIDTH_);
+    py::trace(tracer, GROUP_DEPTH_);
 }
 
 // ../../stdlib/traceback.py's top, which the initialisation runs.

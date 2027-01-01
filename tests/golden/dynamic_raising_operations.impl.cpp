@@ -163,7 +163,7 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
                     (Any) tmp_89, (Any) tmp_92, (Any) tmp_95, (Any) tmp_98, (Any) tmp_101,
                     (Any) tmp_104, (Any) tmp_109, (Any) tmp_121, (Any) tmp_122);
     SNK_TRY {
-        // L81: "a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9",
+        // L81: a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9",
         //         "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5",
         //         "d6"]: t(n, globals()[n]
         bool tmp_1 = py::dyn::eq(name, py::box(str("B")));  SNK_CHECK_GC(81);
@@ -173,6 +173,9 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
             //         "d4", "d5", "d6"]: t(n, globals()[n]
             bool tmp_2 = py::dyn::truth(there);  SNK_CHECK(81);
             if (tmp_2) {
+                // L81: in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7",
+                //         "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1",
+                //         "d3", "d4", "d5", "d6"]: t(n, globals()[n]
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;
@@ -479,10 +482,12 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
         if (tmp_48) {
             bool tmp_49 = py::dyn::truth(there);  SNK_CHECK(81);
             if (tmp_49) {
+                // L81: b)
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;
             }
+            // L81: n]
             Any tmp_50 =
                     py::dyn::module_function<py::dyn::FunctionTag<&dynamic_raising_operations::b6>,
                     fn<Any(Any)>>(dynamic_raising_operations::b6,
@@ -537,14 +542,12 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
         }
         bool tmp_57 = py::dyn::eq(name, py::box(str("b9")));  SNK_CHECK_GC(81);
         if (tmp_57) {
-            // L81: , b)
             bool tmp_58 = py::dyn::truth(there);  SNK_CHECK(81);
             if (tmp_58) {
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;
             }
-            // L81: )[n]
             Any tmp_59 =
                     py::dyn::module_function<py::dyn::FunctionTag<&dynamic_raising_operations::b9>,
                     fn<void(Any)>>(dynamic_raising_operations::b9,
@@ -861,6 +864,8 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
         if (tmp_105) {
             bool tmp_106 = py::dyn::truth(there);  SNK_CHECK(81);
             if (tmp_106) {
+                SNK_REQUIRE(py::var_is_set(dynamic_raising_operations::snk_h_set_n,
+                        py::FaultKind::NameError, "name 'n' is not defined"), 81);  SNK_GC();
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;

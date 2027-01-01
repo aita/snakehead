@@ -458,6 +458,8 @@ Word of_class(Word o, Word x);
 bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member = false);
 Word pickle_classes();   // (dynamic.inc)
 Word pickle_blank(Word type);
+Word types_about(Word type);
+Word function_attributes(Word f);
 Word pickle_facts(Word type);
 namespace {
 Word pickle_plain_dumps(Word v, Int protocol, str modules);   // (pickle.inc)
@@ -1827,6 +1829,8 @@ std::uint64_t live_bytes()
 }
 // What stands for a default that its def computed (snakehead::dyn::omitted) as an Any: one object, made where it is first asked for
 Word omitted_box;
+Word complex_zero = wp(nullptr);   // 0j, once the program has complex numbers (dyn_binary)
+Word function_dicts = wp(nullptr);   // the attributes that the program gave its functions (dynamic.inc)
 // The registers and the frames of a thread, at `file` and `stack`: its own where they lie, or those put aside (threads.inc)
 void trace_frames(Tracer& t, Word* file, std::uint32_t used, const Frame* stack, int depth) noexcept
 {
@@ -1856,6 +1860,10 @@ void trace_register_file(Tracer& t, void*) noexcept
 {
     if (omitted_box.p != nullptr)
         t.edge(omitted_box.p);
+    if (function_dicts.p != nullptr)
+        t.edge(function_dicts.p);
+    if (complex_zero.p != nullptr)
+        t.edge(complex_zero.p);
     trace_frames(t, regs, static_cast<std::uint32_t>(regs_used - regs), frames, nframes);
 #if defined(SNAKEHEAD_GC_MINI)
     snakehead::gc::mini::mark_maybe(reinterpret_cast<std::uintptr_t>(vm_handling));
@@ -3022,6 +3030,7 @@ constexpr NativeEntry native_table[] = {
     {"tb.name", NV(x) *r = of_str(snakehead::traceback_name(static_cast<Traceback*>(a[0].p))); NE},
     {"tb.filename", NV(x) *r = of_str(snakehead::traceback_filename(static_cast<Traceback*>(a[0].p))); NE},
     {"tb.source", NV(x) *r = of_str(snakehead::traceback_source(static_cast<Traceback*>(a[0].p))); NE},
+    {"tb.of", NV(x) *r = wp(snakehead::dyn::traceback_of(to_any(a[0]), a[1].i != 0)); NE},
     {"exc.type_name", NV(x) *r = of_str(snakehead::exception_type_name(static_cast<BaseException*>(a[0].p))); NE},
     {"exc.report_str", NV(x) *r = of_str(snakehead::exception_report_str(static_cast<BaseException*>(a[0].p))); NE},
     {"view.new", NV(x) *r = tview_new(a[0]); NE},
@@ -3232,6 +3241,8 @@ constexpr NativeEntry native_table[] = {
     {"log.set_deliver", NV(x) *r = wp(nullptr); NE},   // (a host's own records reach the built-in sinks alone here)
     {"log.now", NV(x) *r = wI(snakehead::log::now()); NE},
     {"log.thread", NV(x) *r = wI(snakehead::log::thread()); NE},
+    {"types.attributes", NV(x) *r = function_attributes(a[0]); NE},
+    {"types.about", NV(x) *r = types_about(a[0]); NE},
     {"pickle.classes", NV(x) *r = pickle_classes(); NE},
     {"pickle.blank", NV(x) *r = pickle_blank(a[0]); NE},
     {"pickle.facts", NV(x) *r = pickle_facts(a[0]); NE},
@@ -3331,6 +3342,7 @@ constexpr NativeEntry native_table[] = {
         else
             sleep_float(v.float_value());
         *r = wp(nullptr); NE},
+    {"math.c_hypot", NV(x) *r = wf(snakehead::math::c_hypot(a[0].f, a[1].f)); NE},
     {"math.hypot2", NV(x) *r = wf(snakehead::math::hypot2(a[0].f, a[1].f)); NE},
     {"math.hypot3", NV(x) *r = wf(snakehead::math::hypot3(a[0].f, a[1].f, a[2].f)); NE},
     {"math.vector_norm", NV(x) *r = wf(snakehead::math::vector_norm(floats_of(a[0].p), a[1].f, a[2].i != 0)); NE},
@@ -3866,6 +3878,13 @@ constexpr NativeEntry native_table[] = {
         }
 #endif
         *r = wp(nullptr); NE},
+    {"exc.group_begin", NV(x) snakehead::group_begin(static_cast<BaseException*>(a[0].p), as_str(a[1])); *r = wp(nullptr); NE},
+    {"exc.group_add", NV(x) snakehead::group_add(static_cast<BaseException*>(a[0].p), static_cast<BaseException*>(a[1].p)); *r = wp(nullptr); NE},
+    {"exc.group_size", NV(x) *r = wI(snakehead::group_size(static_cast<BaseException*>(a[0].p))); NE},
+    {"exc.group_item", NV(x) *r = wp(snakehead::group_item(static_cast<BaseException*>(a[0].p), iv(a[1]))); NE},
+    {"exc.copy_metadata", NV(x) snakehead::copy_metadata(static_cast<BaseException*>(a[0].p), static_cast<BaseException*>(a[1].p)); *r = wp(nullptr); NE},
+    {"exc.same_metadata", NV(x) *r = wi(snakehead::same_metadata(static_cast<BaseException*>(a[0].p), static_cast<BaseException*>(a[1].p)) ? 1 : 0); NE},
+    {"exc.handle_now", NV(x) snakehead::handle_now(static_cast<BaseException*>(a[0].p)); *r = wp(nullptr); NE},
     {"exc.handling", NV(x) *r = wp(ctx().handling); NE},
     // a bare raise outside an except clause: the exception being handled (RERAISE raises it on,
     // adding no traceback entry), or RuntimeError raised here where none is
@@ -4219,7 +4238,7 @@ std::string object_text(Object* o, bool as_str)
         snakehead::repr_guard guard(o);
         if (guard.running())
             return "...";
-        std::string s = c->name + "(";
+        std::string s = (c->namedtuple ? short_name(c) : c->name) + "(";
         Word* fl = fields_of(o);
         for (std::size_t j = 0; j < c->repr_fields.size(); j++) {
             const std::uint32_t i = c->repr_fields[j];
@@ -4229,7 +4248,7 @@ std::string object_text(Object* o, bool as_str)
         }
         return s + ")";
     }
-    return "<" + c->module + "." + c->name + " object at " + snakehead::detail::address_text(o) + ">";
+    return "<" + (c->module == "builtins" ? std::string() : std::string(c->module) + ".") + c->name + " object at " + snakehead::detail::address_text(o) + ">";
 }
 
 }  // namespace
@@ -4937,6 +4956,16 @@ inline bool dyn_fast(snakehead::dyn::Op op, const Word* x, Word* out)
     using Op = snakehead::dyn::Op;
     const Word a = x[0];
     switch (op) {
+    case Op::Pow:   // of two floats, the first above 0
+        if (anyw::is_float(a) && anyw::is_float(x[1])) {
+            const double base = any_float(a);
+            if (base > 0.0)
+                if (const double r = std::pow(base, any_float(x[1])); std::isfinite(r)) {
+                    *out = box_float(r);
+                    return true;
+                }
+        }
+        return false;
     case Op::Add: case Op::Sub: case Op::Mul: case Op::TrueDiv: case Op::FloorDiv: case Op::Mod:
     case Op::Eq: case Op::Ne: case Op::Lt: case Op::Le: case Op::Gt: case Op::Ge:
         break;
@@ -6195,7 +6224,7 @@ struct FnObj : Object {
     Object* self_;   // a bound method's object, else null
     std::uint32_t ncap;
     Object* wraps = nullptr;   // the function that functools.wraps() says it wraps, whose names it has, or null
-    Object* attrs = nullptr;   // the attributes it is given, a dict[str, Any], or null
+    Object* of = nullptr;   // (with self_: the function value that a class attribute gave, by which its attributes are found, or null)
     Object* typed = nullptr;   // (of dynamic code's: the function that typed code has for it, made at the first crossing: typed_function)
     bool loose = false;   // (with self_: a function given as a class attribute that takes the object as any argument: in its *args, converted)
     Word* caps() { return reinterpret_cast<Word*>(reinterpret_cast<char*>(this) + align8(sizeof(FnObj))); }
@@ -6208,7 +6237,7 @@ void trace_fn(snakehead::gc::Object* g, Tracer& t) noexcept
         o->fn = o->fn->again;
     t.edge(o->self_);
     t.edge(o->wraps);
-    t.edge(o->attrs);
+    t.edge(o->of);
     t.edge(o->typed);
     // the captures go to the registers after the parameters (call_value, CALLF): typed as those
     Word* c = o->caps();
@@ -6266,7 +6295,7 @@ FnObj* new_fn(const Func* f, Object* self, std::uint32_t ncap)
     o->ncap = ncap;
     o->loose = false;
     o->wraps = nullptr;
-    o->attrs = nullptr;
+    o->of = nullptr;
     o->typed = nullptr;
     return o;
 }
@@ -7039,6 +7068,11 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
             for (std::uint32_t j = 0; j < base_desc->depth; j++)
                 c->display.push_back(base_desc->display[j]);
             c->display.push_back(base_desc);
+            // (an ExceptionGroup is an Exception too, so its first base has depth 2: lower/decls.ml, the same display)
+            if (link == "snakehead_groups.BaseExceptionGroup")
+                c->display.push_back(base_desc);
+            else if (link == "snakehead_groups.ExceptionGroup")
+                c->display[1] = &Exception::descriptor;
         }
         std::uint32_t object_offset = 0;
         if (host_base) {
@@ -8798,7 +8832,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             const std::uint32_t mode_word = *ip++;
             auto mode = static_cast<ResumeMode>(mode_word & 0x7f);
             Object* const resumed = R[opB(ins)].p;
-            if (resumed->type == &dyniter_class.gctype) {
+            if (is_dyniter_type(resumed->type)) {
                 // a for loop of dynamic code: a list, str or dict walked by index here, or a
                 // generator resumed below with its values boxed
                 auto* it = static_cast<DynIter*>(resumed);
@@ -8833,7 +8867,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                     mode = M_FORANY;
                 }
             }
-            auto* g = static_cast<GenObj*>(resumed->type == &dyniter_class.gctype ? static_cast<DynIter*>(resumed)->src.p : resumed);
+            auto* g = static_cast<GenObj*>(is_dyniter_type(resumed->type) ? static_cast<DynIter*>(resumed)->src.p : resumed);
             Word sent = R[opC(ins)];
             if ((mode_word & 0x100) != 0 && mode == M_FOR && sent.u != 0 && converts_sent(g)) [[unlikely]] {   // (an Any into another type)
                 sent = sent_as(g, sent);
@@ -9430,8 +9464,13 @@ bool unwind(int stop)
 {
     BaseException* e = ctx().raised;
     bool top = true;
+    const Func* left = nullptr;   // the frame dropped before
     while (nframes > stop) {
         Frame& f = frames[nframes - 1];
+        // (the program's start, out of whose module's top the exception came: one <module> frame to CPython, which adds no
+        // entry to an exception raised again there)
+        const bool entered = left != nullptr && left->file == f.fn->file && left->name.ends_with(".$init") && f.fn->name.ends_with(".$start");
+        left = f.fn;
         std::uint32_t pc = static_cast<std::uint32_t>(f.ip - f.fn->code);
         // RERAISE raises on an exception that has this frame's entry already (CPython adds none)
         const bool again = top && pc < f.fn->ncode && (f.fn->code[pc] & 0xff) == RERAISE;
@@ -9461,7 +9500,7 @@ bool unwind(int stop)
             f.ip = f.fn->code + h.target;
             return true;
         }
-        if (!again)   // (an iterator built-in's generator: none)
+        if (!again && !entered && !f.fn->file.empty())   // (an iterator built-in's generator: none)
             entries_at(*f.fn, pc);
         if (f.gen != nullptr) {
             // an exception leaving a generator finishes it; a StopIteration becomes

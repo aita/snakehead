@@ -101,7 +101,7 @@ void snk_h_top();
 //         module (again after one that raised).
 void snk_h_init();
 
-// L67: main()
+// L4: from dataclasses import dataclass @dataclass class Vec:
 void snk_h_start();
 
 }  // namespace snk::union_numbers

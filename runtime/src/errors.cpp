@@ -714,8 +714,10 @@ bool any_repr_into(std::string& out, const Any& a)
         const std::string_view name = type_qual_name(d);
         const std::string address = detail::address_text(a.object());
         out += '<';
-        out += d->module != nullptr ? d->module : "builtins";
-        out += '.';
+        if (d->module != nullptr && std::string_view(d->module) != "builtins") {   // (a built-in type's name stands alone)
+            out += d->module;
+            out += '.';
+        }
         out += name;
         out += " object at ";
         out += address;
@@ -988,6 +990,47 @@ void exception_set_cause(BaseException* e, BaseException* c)
 void exception_set_context(BaseException* e, BaseException* c) { store(e->context, stored(e, c)); }
 
 void exception_set_suppress_context(BaseException* e, bool v) { e->suppress_context = v; }
+
+void group_begin(BaseException* e, const str& message)
+{
+    list<Any> parts;
+    parts.append(box(message));
+    e->is_group = true;
+    store(e->os_error_, stored(e, static_cast<Object*>(parts.object())));
+}
+
+void group_add(BaseException* e, BaseException* item)
+{
+    list<Any>::of_object(static_cast<ListObject<Any>*>(e->os_error_)).append(box(static_cast<const Object*>(item)));
+}
+
+Int group_size(const BaseException* e)
+{
+    return Int(e->is_group ? static_cast<std::int64_t>(static_cast<const ListObject<Any>*>(e->os_error_)->items.size()) - 1 : -1);
+}
+
+BaseException* group_item(const BaseException* e, const Int& i)
+{
+    const Any item = detail::ListSlot<Any>::get(static_cast<const ListObject<Any>*>(e->os_error_)->items[static_cast<std::size_t>(i.value()) + 1]);
+    return static_cast<BaseException*>(item.object());
+}
+
+void copy_metadata(const BaseException* from, BaseException* to)
+{
+    to->set_trace(from->trace());
+    store(to->context, stored(to, load(from->context)));
+    exception_set_cause(to, load(from->cause));
+    if (from->notes_ != nullptr)
+        for (const str& note : exception_notes(const_cast<BaseException*>(from)))
+            exception_add_note(to, note);
+}
+
+bool same_metadata(const BaseException* a, const BaseException* b)
+{
+    return a->notes_ == b->notes_ && a->trace() == b->trace() && a->cause == b->cause && a->context == b->context;
+}
+
+void handle_now(BaseException* e) { ctx().handling = e; }
 
 namespace {
 // raise TypeError: an errno or a strerror of a type that typeshed's does not allow

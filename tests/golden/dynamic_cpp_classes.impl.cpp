@@ -18,9 +18,16 @@ import snakehead;
 namespace snk::dynamic_cpp_classes {
 
 namespace py = snakehead;
-using py::Any, py::AttributeError, py::Int, py::Object, py::TypeError, py::dict, py::list, py::str;
+using py::Any, py::AttributeError, py::Int, py::Object, py::TypeError, py::dict, py::fn, py::list,
+        py::set, py::str;
 
 constexpr const char* snk_file_ = "dynamic_cpp_classes.py";
+
+// (object.__format__: str(self), for an empty spec)
+str Money::format_(str)
+{
+    return str_();
+}
 
 // L11: def __init__(self, cents, cur="EUR"):
 SNK_SMALL void Money::init_(Any cents, str cur)
@@ -30,15 +37,16 @@ SNK_SMALL void Money::init_(Any cents, str cur)
 }
 
 // L15: def __add__(self, other):
-SNK_SMALL Money* Money::operator+(Any other)
+Any Money::operator+(Any other)
 {
-    SNK_DEF("__add__", 15, Money*);
+    SNK_DEF("__add__", 15, Any);
 
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_cents_1{"cents"};
-            SNK_ROOTS(this, other, (Money*) value_1, (Money*) value_2, (Any) snk_u);
+            SNK_ROOTS(this, other, (Any) value_1, (Any) tmp_1, (Any) tmp_2, (Any) value_2,
+                    (Any) snk_u, (Any) tmp_4, (Any) tmp_5);
     if (py::any_is_int(other)) {
-        Money* value_1 = py::unset<Money*>();  SNK_KEEP(value_1);
+        Any value_1;  SNK_KEEP(value_1);
         bool quick_1 = false;
         if (!py::shadow::step_due()) {
             while (!quick_1) {
@@ -49,7 +57,9 @@ SNK_SMALL Money* Money::operator+(Any other)
                     break;
                 const double real_4 = left_1 + right_1;
                 const str cur_2 = this->cur;
-                value_1 = py::quick_made<Money, &Money::cents, &Money::cur>(py::box(real_4), cur_2);
+                value_1 =
+                        py::box(py::quick_made<Money, &Money::cents, &Money::cur>(py::box(real_4),
+                        cur_2));
                 quick_1 = true;
                 break;
             }
@@ -59,20 +69,22 @@ SNK_SMALL Money* Money::operator+(Any other)
                 if (!py::dyn::quick_add(cents_3, other, sum_1))
                     break;
                 const str cur_3 = this->cur;
-                value_1 = py::quick_made<Money, &Money::cents, &Money::cur>(sum_1, cur_3);
+                value_1 = py::box(py::quick_made<Money, &Money::cents, &Money::cur>(sum_1, cur_3));
                 quick_1 = true;
                 break;
             }
         }
                 SNK_KEEP(value_1); SNK_GC();
         if (!quick_1) {
-            Any tmp_1 = py::dyn::add(this->cents, other);  SNK_CHECK(17);
-            value_1 = py::init(py::make<Money>(), tmp_1, this->cur);  SNK_KEEP(value_1);
+            Any tmp_1 = py::dyn::add(this->cents, other);  SNK_KEEP(tmp_1); SNK_CHECK(17);
+            Any tmp_2 = py::box(py::init(py::make<Money>(), tmp_1, this->cur));
+                    SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(17);
+            value_1 = tmp_2;  SNK_KEEP(value_1); SNK_DROP(tmp_2); SNK_CHECK(17);
         }
         return value_1;
     }
             SNK_GC();
-    Money* value_2 = py::unset<Money*>();  SNK_KEEP(value_2);
+    Any value_2;  SNK_KEEP(value_2);
     bool quick_2 = false;
     if (!py::shadow::step_due()) {
         while (!quick_2) {
@@ -87,7 +99,9 @@ SNK_SMALL Money* Money::operator+(Any other)
                 break;
             const double real_8 = left_2 + right_2;
             const str cur_5 = this->cur;
-            value_2 = py::quick_made<Money, &Money::cents, &Money::cur>(py::box(real_8), cur_5);
+            value_2 =
+                    py::box(py::quick_made<Money, &Money::cents, &Money::cur>(py::box(real_8),
+                    cur_5));
             quick_2 = true;
             break;
         }
@@ -101,7 +115,7 @@ SNK_SMALL Money* Money::operator+(Any other)
             if (!py::dyn::quick_add(cents_8, cents_9, sum_2))
                 break;
             const str cur_6 = this->cur;
-            value_2 = py::quick_made<Money, &Money::cents, &Money::cur>(sum_2, cur_6);
+            value_2 = py::box(py::quick_made<Money, &Money::cents, &Money::cur>(sum_2, cur_6));
             quick_2 = true;
             break;
         }
@@ -109,10 +123,12 @@ SNK_SMALL Money* Money::operator+(Any other)
             SNK_KEEP(value_2); SNK_GC();
     if (!quick_2) {
         Any snk_u = this->cents;  SNK_KEEP(snk_u);
-        Any tmp_2 = py::dyn::is_exactly<Money>(other) ? py::dyn::as_a<Money>(other)->cents
+        Any tmp_3 = py::dyn::is_exactly<Money>(other) ? py::dyn::as_a<Money>(other)->cents
                 : py::dyn::getattr(site_cents_1, other);  SNK_CHECK(18);
-        Any tmp_3 = py::dyn::add(snk_u, tmp_2);  SNK_CHECK(18);
-        value_2 = py::init(py::make<Money>(), tmp_3, this->cur);  SNK_KEEP(value_2);
+        Any tmp_4 = py::dyn::add(snk_u, tmp_3);  SNK_KEEP(tmp_4); SNK_DROP(snk_u); SNK_CHECK(18);
+        Any tmp_5 = py::box(py::init(py::make<Money>(), tmp_4, this->cur));
+                SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(18);
+        value_2 = tmp_5;  SNK_KEEP(value_2); SNK_CHECK(18);
     }
     return value_2;
 }
@@ -563,11 +579,9 @@ str Shape::describe()
 }
 
 // L93: def area(self):
-Any Shape::area()
+Int Shape::area()
 {
-    SNK_DEF("area", 93, Any);
-
-    return py::box(Int(0));
+    return 0;
 }
 
 // L96: def __repr__(self):
@@ -583,33 +597,58 @@ SNK_SMALL str Shape::repr_()
 }
 
 // L104: def area(self):
-SNK_SMALL Any Square::area()
+SNK_SMALL Int Square::area()
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
     if (py::quick_room(1)) {
-        while (true) {
-            const Any size_2 = this->size;
-            double left_1 = 0.0;
-            double right_1 = 0.0;
-            if (!py::dyn::quick_floats(size_2, size_2, left_1, right_1))
-                break;
-            const double real_3 = left_1 * right_1;
-            return py::box(real_3);
-        }
         while (true) {
             const Any size_3 = this->size;
             Any sum_1 = {};
             if (!py::dyn::quick_mul(size_3, size_3, sum_1))
                 break;
-            return sum_1;
+            std::int64_t n_1 = 0;
+            if (!py::dyn::quick_small(sum_1, n_1))
+                break;
+            return Int(n_1);
         }
     }
     static constexpr py::Function fn_{"area", snk_file_, 104};
-    SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_FRAME(Int);
+    SNK_ENTER();  SNK_ROOTS(this, (Any) tmp_1, (Int) tmp_2);
     // L105: return self.size * self.size
     Any tmp_1 = py::dyn::mul(this->size, this->size);  SNK_KEEP(tmp_1); SNK_CHECK_GC(105);
-    return tmp_1;
+    Int tmp_2 = py::unbox_int(tmp_1, nullptr);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(105);
+    return tmp_2;
+}
+
+bool lambda_closure_0::operator()(Money* left, Money* right)
+{
+    SNK_DEF("<lambda>", 114, bool);  SNK_ROOTS(left, (Any) tmp_1);
+
+    // L114: sorted([b, a, Money(1)])
+    Any tmp_1 = py::box(right);  SNK_KEEP(tmp_1); SNK_CHECK_GC(114);
+    bool _lt_1 = left->snk_u_ZuZult_Zu(tmp_1);  SNK_CHECK(114);
+    return _lt_1;
+}
+
+bool lambda_closure_1::operator()(Money* left, Money* right)
+{
+    SNK_DEF("<lambda>", 114, bool);  SNK_ROOTS(right, (Any) tmp_1);
+
+    // L114: max(a, b)
+    Any tmp_1 = py::box(left);  SNK_KEEP(tmp_1); SNK_CHECK_GC(114);
+    bool _lt_1 = right->snk_u_ZuZult_Zu(tmp_1);  SNK_CHECK(114);
+    return _lt_1;
+}
+
+bool lambda_closure_2::operator()(Money* left, Money* right)
+{
+    SNK_DEF("<lambda>", 114, bool);  SNK_ROOTS(left, (Any) tmp_1);
+
+    // L114: min([b, a])
+    Any tmp_1 = py::box(right);  SNK_KEEP(tmp_1); SNK_CHECK_GC(114);
+    bool _lt_1 = left->snk_u_ZuZult_Zu(tmp_1);  SNK_CHECK(114);
+    return _lt_1;
 }
 
 // L108: def money():
@@ -619,128 +658,140 @@ void money()
 
     static constinit const py::dyn::Site site_scaled_1{"scaled"};
     static constinit const py::dyn::Site site_scaled_2{"scaled"};
-    static constinit const py::dyn::Site site_scaled_3{"scaled"};
-    static constinit const py::dyn::Site site_scaled_4{"scaled"};
-    Any a = py::dyn::unbound();
-            SNK_ROOTS(a, (Money*) b, (Any) tmp_1, (Any) held111, (Any) held111_2, (Any) held111_3,
-                    (Any) tmp_2, (Any) held111_4, (Any) held111_5, (Any) tmp_3, (Any) tmp_4,
-                    (str) held112, (Any) tmp_5, (Any) held112_2, (str) held112_3, (str) tmp_6,
-                    (str) held112_4, (Any) tmp_7, (Any) tmp_9, (Any) tmp_11, (Any) tmp_13,
-                    (Any) tmp_15, (Any) tmp_17, (Any) tmp_20, (Any) tmp_21, (Any) held114,
-                    (Any) tmp_22, (Any) held114_2, (Any) tmp_23, (Any) held114_3, (Money*) tmp_24,
-                    (dict<Money*, str>) seen, (str) item_1, (Any) tmp_26, (Any) tmp_27,
-                    (Any) tmp_28, (Int) tmp_29, (Any) held117, (Any) held117_2, (Any) held117_3,
-                    (Any) held117_4);
-    a = py::box(py::init(py::make<Money>(), py::box(Int(150)), "EUR"));
-            SNK_KEEP(a); SNK_CHECK_GC(109);
+            SNK_ROOTS((Money*) a, (Money*) b, (Any) tmp_1, (Any) tmp_2, (Any) print_arg0,
+                    (Any) tmp_3, (Any) print_arg1, (Money*) print_arg2, (Any) tmp_4,
+                    (Money*) print_arg3, (Money*) print_arg4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7,
+                    (str) held112, (Any) tmp_8, (Any) tmp_9, (Any) held112_2, (str) held112_3,
+                    (str) _format_1, (str) held112_4, (Any) tmp_10, (Any) tmp_11,
+                    (list<Money*>) snk_u, (fn<bool(Money*, Money*)>) snk_u_1,
+                    (list<Money*>) print_arg0_2, (list<Money*>) snk_u_2,
+                    (fn<bool(Money*, Money*)>) snk_u_3, (Money*) print_arg1_2,
+                    (list<Money*>) snk_u_4, (fn<bool(Money*, Money*)>) snk_u_5,
+                    (Money*) print_arg2_2, (str) value_1, (str) print_text0,
+                    (dict<Money*, str>) seen, (str) item_1, (set<Money*>) tmp_13, (Int) tmp_14,
+                    (Money*) print_arg0_3, (Money*) print_arg1_3, (Money*) print_arg2_3,
+                    (Money*) print_arg3_2, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18);
+    Money* a = py::init(py::make<Money>(), py::box(Int(150)), "EUR");  SNK_KEEP(a); SNK_GC();
     Money* b = py::init(py::make<Money>(), py::box(Int(275)), "EUR");  SNK_KEEP(b); SNK_GC();
     // L111: print(a + b, a + 5, 5 + a, b - a, -a)
-    Any tmp_1 = py::box(b);  SNK_KEEP(tmp_1); SNK_CHECK_GC(111);
-    Any held111 = py::dyn::add(a, tmp_1);  SNK_KEEP(held111); SNK_CHECK(111);
-    Any held111_2 = py::dyn::add(a, py::box(Int(5)));  SNK_KEEP(held111_2); SNK_CHECK_GC(111);
-    Any held111_3 = py::dyn::add(py::box(Int(5)), a);  SNK_KEEP(held111_3); SNK_CHECK_GC(111);
+    Any tmp_1 = py::box(a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(111);
     Any tmp_2 = py::box(b);  SNK_KEEP(tmp_2); SNK_CHECK_GC(111);
-    Any held111_4 = py::dyn::sub(tmp_2, a);  SNK_KEEP(held111_4); SNK_CHECK(111);
-    Any held111_5 = py::dyn::neg(a);  SNK_KEEP(held111_5); SNK_CHECK(111);
-    py::print_in_turn(held111, held111_2, held111_3, held111_4, held111_5);  SNK_CHECK_GC(111);
+    Any print_arg0 = py::dyn::add(tmp_1, tmp_2);  SNK_KEEP(print_arg0); SNK_CHECK(111);
+    Any tmp_3 = py::box(a);  SNK_KEEP(tmp_3); SNK_CHECK_GC(111);
+    Any print_arg1 = py::dyn::add(tmp_3, py::box(Int(5)));  SNK_KEEP(print_arg1); SNK_CHECK_GC(111);
+    Money* print_arg2 = a->snk_u_ZuZuradd_Zu(py::box(Int(5)));
+            SNK_KEEP(print_arg2); SNK_CHECK_GC(111);
+    Any tmp_4 = py::box(a);  SNK_KEEP(tmp_4); SNK_CHECK_GC(111);
+    Money* print_arg3 = b->operator-(tmp_4);  SNK_KEEP(print_arg3); SNK_CHECK(111);
+    Money* print_arg4 = a->snk_u_ZuZuneg_Zu();  SNK_KEEP(print_arg4); SNK_CHECK(111);
+    py::print_in_turn(print_arg0, print_arg1, py::text_of(print_arg2), py::text_of(print_arg3),
+            py::text_of(print_arg4));  SNK_CHECK_GC(111);
     // L112: print(repr(a + b), [a, b], str(a), f"{a}")
-    Any tmp_3 = py::box(b);  SNK_KEEP(tmp_3); SNK_CHECK_GC(112);
-    Any tmp_4 = py::dyn::add(a, tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(112);
-    str held112 = py::dyn::as_str(py::dyn::repr_text(tmp_4));  SNK_KEEP(held112); SNK_CHECK(112);
-    Any tmp_5 = py::box(b);  SNK_KEEP(tmp_5); SNK_CHECK_GC(112);
-    Any held112_2 = py::box(list<Any>{a, tmp_5});  SNK_KEEP(held112_2); SNK_GC();
-    str held112_3 = py::dyn::as_str(py::dyn::str_text(a));  SNK_KEEP(held112_3); SNK_CHECK(112);
-    str tmp_6 = py::dyn::as_str(py::dyn::plain_text(a));  SNK_KEEP(tmp_6); SNK_CHECK(112);
-    str held112_4 = py::format(tmp_6);  SNK_KEEP(held112_4); SNK_GC();
+    Any tmp_5 = py::box(a);  SNK_KEEP(tmp_5); SNK_CHECK_GC(112);
+    Any tmp_6 = py::box(b);  SNK_KEEP(tmp_6); SNK_CHECK_GC(112);
+    Any tmp_7 = py::dyn::add(tmp_5, tmp_6);  SNK_KEEP(tmp_7); SNK_CHECK(112);
+    str held112 = py::dyn::as_str(py::dyn::repr_text(tmp_7));  SNK_KEEP(held112); SNK_CHECK(112);
+    Any tmp_8 = py::box(a);  SNK_KEEP(tmp_8); SNK_CHECK_GC(112);
+    Any tmp_9 = py::box(b);  SNK_KEEP(tmp_9); SNK_CHECK_GC(112);
+    Any held112_2 = py::box(list<Any>{tmp_8, tmp_9});  SNK_KEEP(held112_2); SNK_GC();
+    str held112_3 = a->str_();  SNK_KEEP(held112_3); SNK_CHECK(112);
+    str _format_1 = a->format_("");  SNK_KEEP(_format_1); SNK_CHECK(112);
+    str held112_4 = py::format(_format_1);  SNK_KEEP(held112_4); SNK_GC();
     py::print_in_turn(held112, held112_2, held112_3, held112_4);  SNK_CHECK_GC(112);
     // L113: print(a == Money(150), a != Money(150), a == b, a != b, a < b, b > a, a == 1)
-    Any tmp_7 = py::box(py::init(py::make<Money>(), py::box(Int(150)), "EUR"));
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(113);
-    bool tmp_8 = py::dyn::eq(a, tmp_7);  SNK_CHECK(113);
-    Any tmp_9 = py::box(py::init(py::make<Money>(), py::box(Int(150)), "EUR"));
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(113);
-    bool tmp_10 = py::dyn::ne(a, tmp_9);  SNK_CHECK(113);
+    bool eq_1 = a->eq_(py::box(py::init(py::make<Money>(), py::box(Int(150)), "EUR")));
+            SNK_CHECK_GC(113);
+    bool ne_1 = !a->eq_(py::box(py::init(py::make<Money>(), py::box(Int(150)), "EUR")));
+            SNK_CHECK_GC(113);
+    bool eq_2 = a->eq_(py::box(b));  SNK_CHECK_GC(113);
+    bool ne_2 = !a->eq_(py::box(b));  SNK_CHECK_GC(113);
+    Any tmp_10 = py::box(b);  SNK_KEEP(tmp_10); SNK_CHECK_GC(113);
+    bool _lt_1 = a->snk_u_ZuZult_Zu(tmp_10);  SNK_CHECK(113);
     Any tmp_11 = py::box(b);  SNK_KEEP(tmp_11); SNK_CHECK_GC(113);
-    bool tmp_12 = py::dyn::eq(a, tmp_11);  SNK_CHECK(113);
-    Any tmp_13 = py::box(b);  SNK_KEEP(tmp_13); SNK_CHECK_GC(113);
-    bool tmp_14 = py::dyn::ne(a, tmp_13);  SNK_CHECK(113);
-    Any tmp_15 = py::box(b);  SNK_KEEP(tmp_15); SNK_CHECK_GC(113);
-    bool tmp_16 = py::dyn::lt(a, tmp_15);  SNK_CHECK(113);
-    Any tmp_17 = py::box(b);  SNK_KEEP(tmp_17); SNK_CHECK_GC(113);
-    bool tmp_18 = py::dyn::gt(tmp_17, a);  SNK_CHECK(113);
-    bool tmp_19 = py::dyn::eq(a, py::box(Int(1)));  SNK_CHECK_GC(113);
-    py::print(tmp_8, tmp_10, tmp_12, tmp_14, tmp_16, tmp_18, tmp_19);  SNK_GC();
+    bool _lt_2 = a->snk_u_ZuZult_Zu(tmp_11);  SNK_CHECK(113);
+    py::print(eq_1, ne_1, eq_2, ne_2, _lt_1, _lt_2, false);  SNK_GC();
     // L114: print(sorted([b, a, Money(1)]), max(a, b), min([b, a]))
-    Any tmp_20 = py::box(b);  SNK_KEEP(tmp_20); SNK_CHECK_GC(114);
-    Any tmp_21 = py::box(py::init(py::make<Money>(), py::box(Int(1)), "EUR"));
-            SNK_KEEP(tmp_21); SNK_CHECK_GC(114);
-    Any held114 = py::dyn::run(py::dyn::Op(49), "sorted", {py::box(list<Any>{tmp_20, a, tmp_21})});
-            SNK_KEEP(held114); SNK_CHECK_GC(114);
-    Any tmp_22 = py::box(b);  SNK_KEEP(tmp_22); SNK_CHECK_GC(114);
-    Any held114_2 = py::dyn::greater(a, tmp_22);  SNK_KEEP(held114_2); SNK_CHECK(114);
-    Any tmp_23 = py::box(b);  SNK_KEEP(tmp_23); SNK_CHECK_GC(114);
-    Any held114_3 = py::dyn::run(py::dyn::Op(49), "min", {py::box(list<Any>{tmp_23, a})});
-            SNK_KEEP(held114_3); SNK_CHECK_GC(114);
-    py::print_in_turn(held114, held114_2, held114_3);  SNK_CHECK_GC(114);
-    // L115: seen = {a: "a", b: "b"}
-    Money* tmp_24 = py::dyn::to_object<Money>(a, false);  SNK_KEEP(tmp_24); SNK_CHECK_GC(115);
-    dict<Money*, str> seen = dict<Money*, str>{{tmp_24, "a"}, {b, "b"}};
-            SNK_KEEP(seen); SNK_CHECK(115);
+    list<Money*> snk_u = list<Money*>{b, a, py::init(py::make<Money>(), py::box(Int(1)), "EUR")};
+            SNK_KEEP(snk_u); SNK_GC();
+    fn<bool(Money*, Money*)> snk_u_1 = lambda_closure_0{};  SNK_KEEP(snk_u_1);
+    list<Money*> print_arg0_2 = py::sorted_less(snk_u, snk_u_1, false);
+            SNK_KEEP(print_arg0_2); SNK_CHECK_GC(114);
+    list<Money*> snk_u_2 = list<Money*>{a, b};  SNK_KEEP(snk_u_2);
+    fn<bool(Money*, Money*)> snk_u_3 = lambda_closure_1{};  SNK_KEEP(snk_u_3);
+    Money* print_arg1_2 = py::list_max_less(snk_u_2, snk_u_3);
+            SNK_KEEP(print_arg1_2); SNK_CHECK_GC(114);
+    list<Money*> snk_u_4 = list<Money*>{b, a};  SNK_KEEP(snk_u_4);
+    fn<bool(Money*, Money*)> snk_u_5 = lambda_closure_2{};  SNK_KEEP(snk_u_5);
+    Money* print_arg2_2 = py::list_min_less(snk_u_4, snk_u_5);
+            SNK_KEEP(print_arg2_2); SNK_CHECK_GC(114);
+    // L114: print(sorted([b, a, Money(1)]), max(a, b), min([b, a]))
+    str value_1 = py::format(print_arg0_2);  SNK_KEEP(value_1); SNK_CHECK_GC(114);
+    str print_text0 = value_1;  SNK_KEEP(print_text0);
+    py::print(print_text0, py::text_of(print_arg1_2), py::text_of(print_arg2_2));
+            SNK_CHECK_GC(114);
+    dict<Money*, str> seen = dict<Money*, str>{{a, "a"}, {b, "b"}};  SNK_KEEP(seen); SNK_CHECK(115);
     // L116: print(seen[Money(150)], Money(275) in seen, len({a, Money(150), b}))
     str item_1{};
     SNK_REQUIRE(seen.item(py::init(py::make<Money>(), py::box(Int(150)), "EUR"), item_1), 116);
             SNK_KEEP(item_1); SNK_GC();
-    bool tmp_25 = seen.contains(py::init(py::make<Money>(), py::box(Int(275)), "EUR"));
+    bool tmp_12 = seen.contains(py::init(py::make<Money>(), py::box(Int(275)), "EUR"));
             SNK_CHECK_GC(116);
-    Any tmp_26 = py::box(py::init(py::make<Money>(), py::box(Int(150)), "EUR"));
-            SNK_KEEP(tmp_26); SNK_CHECK_GC(116);
-    Any tmp_27 = py::box(b);  SNK_KEEP(tmp_27); SNK_CHECK_GC(116);
-    Any tmp_28 = py::dyn::run(py::dyn::Op(49), "set_of", {a, tmp_26, tmp_27});
-            SNK_KEEP(tmp_28); SNK_CHECK_GC(116);
-    Int tmp_29 = py::dyn::len(tmp_28);  SNK_KEEP(tmp_29); SNK_CHECK(116);
-    py::print(item_1, tmp_25, tmp_29);  SNK_CHECK_GC(116);
+    set<Money*> tmp_13 = set<Money*>{a, py::init(py::make<Money>(), py::box(Int(150)), "EUR"), b};
+            SNK_KEEP(tmp_13); SNK_CHECK_GC(116);
+    Int tmp_14 = py::len(tmp_13);  SNK_KEEP(tmp_14); SNK_CHECK(116);
+    py::print(item_1, tmp_12, tmp_14);  SNK_CHECK_GC(116);
     // L117: print(a.scaled(3), a.scaled(1.5), a.scaled(1.5, rounding="up"), a.scaled(k=2))
-    Any held117 = py::dyn::callmethod(site_scaled_1, a, {py::box(Int(3))});
-            SNK_KEEP(held117); SNK_CHECK_GC(117);
-    Any held117_2 = py::dyn::callmethod(site_scaled_2, a, {py::box(1.5)});
-            SNK_KEEP(held117_2); SNK_CHECK_GC(117);
-    Any held117_3 = py::dyn::run(py::dyn::Op(36), "scaled/rounding",
-            {a, py::box(1.5), py::box(str("up"))});  SNK_KEEP(held117_3); SNK_CHECK_GC(117);
-    Any held117_4 = py::dyn::run(py::dyn::Op(36), "scaled/k", {a, py::box(Int(2))});
-            SNK_KEEP(held117_4); SNK_CHECK_GC(117);
-    py::print_in_turn(held117, held117_2, held117_3, held117_4);  SNK_CHECK_GC(117);
+    Money* print_arg0_3 = a->scaled(std::variant<double, Int>{std::in_place_index<1>, 3}, "down");
+            SNK_KEEP(print_arg0_3); SNK_CHECK(117);
+    Money* print_arg1_3 = a->scaled(std::variant<double, Int>{std::in_place_index<0>, 1.5}, "down");
+            SNK_KEEP(print_arg1_3); SNK_CHECK(117);
+    Money* print_arg2_3 = a->scaled(std::variant<double, Int>{std::in_place_index<0>, 1.5}, "up");
+            SNK_KEEP(print_arg2_3); SNK_CHECK(117);
+    Money* print_arg3_2 = a->scaled(std::variant<double, Int>{std::in_place_index<1>, 2}, "down");
+            SNK_KEEP(print_arg3_2); SNK_CHECK(117);
+    py::print(py::text_of(print_arg0_3), py::text_of(print_arg1_3), py::text_of(print_arg2_3),
+            py::text_of(print_arg3_2));  SNK_CHECK_GC(117);
     SNK_TRY {
-        py::dyn::callmethod(site_scaled_3, a, {});  SNK_CHECK(119);
+        // L119: a.scaled()
+        Any tmp_15 = py::box(a);  SNK_KEEP(tmp_15); SNK_CHECK_GC(119);
+        py::dyn::callmethod(site_scaled_1, tmp_15, {});  SNK_DROP(tmp_15); SNK_CHECK(119);
     } SNK_EXCEPT(TypeError, e) {
         py::print("TE", py::text_of_exception(e));  SNK_CHECK_GC(121);
     } SNK_END_TRY
     SNK_TRY {
-        py::dyn::callmethod(site_scaled_4, a, {py::box(Int(1)), py::box(Int(2))});
-                SNK_CHECK_GC(123);
+        // L123: a.scaled(1, 2)
+        Any tmp_16 = py::box(a);  SNK_KEEP(tmp_16); SNK_CHECK_GC(123);
+        py::dyn::callmethod(site_scaled_2, tmp_16, {py::box(Int(1)), py::box(Int(2))});
+                SNK_DROP(tmp_16); SNK_CHECK_GC(123);
     } SNK_EXCEPT(TypeError, e) {
         py::print("TE", py::text_of_exception(e));  SNK_CHECK_GC(125);
     } SNK_END_TRY
     SNK_TRY {
-        py::dyn::run(py::dyn::Op(36), "scaled/mode", {a, py::box(Int(1)), py::box(str("x"))});
-                SNK_CHECK_GC(127);
+        // L127: a.scaled(1, mode="x")
+        Any tmp_17 = py::box(a);  SNK_KEEP(tmp_17); SNK_CHECK_GC(127);
+        py::dyn::run(py::dyn::Op(36), "scaled/mode", {tmp_17, py::box(Int(1)), py::box(str("x"))});
+                SNK_DROP(tmp_17); SNK_CHECK_GC(127);
     } SNK_EXCEPT(TypeError, e) {
         py::print("TE", py::text_of_exception(e));  SNK_CHECK_GC(129);
     } SNK_END_TRY
     SNK_TRY {
-        py::dyn::run(py::dyn::Op(36), "scaled/k", {a, py::box(Int(1)), py::box(Int(2))});
-                SNK_CHECK_GC(131);
+        // L131: a.scaled(1, k=2)
+        Any tmp_18 = py::box(a);  SNK_KEEP(tmp_18); SNK_CHECK_GC(131);
+        py::dyn::run(py::dyn::Op(36), "scaled/k", {tmp_18, py::box(Int(1)), py::box(Int(2))});
+                SNK_DROP(tmp_18); SNK_CHECK_GC(131);
     } SNK_EXCEPT(TypeError, e) {
         py::print("TE", py::text_of_exception(e));  SNK_CHECK_GC(133);
     } SNK_END_GUARD
-            SNK_DROP(b, item_1, seen, held111, held111_2, held111_3, held111_4, held111_5);
-            SNK_DROP(held112, held112_2, held112_3, held112_4, held114, held114_2, held114_3);
-            SNK_DROP(held117, held117_2, held117_3, held117_4, tmp_1, tmp_11, tmp_13, tmp_15);
-            SNK_DROP(tmp_17, tmp_2, tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, tmp_26);
-            SNK_DROP(tmp_27, tmp_28, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_9); SNK_PASS();
+            SNK_DROP(_format_1, b, item_1, seen, held112, held112_2, held112_3, held112_4);
+            SNK_DROP(print_arg0, print_arg0_2, print_arg0_3, print_arg1, print_arg1_2);
+            SNK_DROP(print_arg1_3, print_arg2, print_arg2_2, print_arg2_3, print_arg3);
+            SNK_DROP(print_arg3_2, print_arg4, print_text0, snk_u, snk_u_1, snk_u_2, snk_u_3);
+            SNK_DROP(snk_u_4, snk_u_5, tmp_1, tmp_10, tmp_11, tmp_13, tmp_2, tmp_3);
+            SNK_DROP(tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, value_1); SNK_PASS();
     SNK_TRY {
         // L135: print(a < 3)
-        bool tmp_30 = py::dyn::lt(a, py::box(Int(3)));  SNK_CHECK_GC(135);
-        py::print(tmp_30);  SNK_GC();
+        bool _lt_3 = a->snk_u_ZuZult_Zu(py::box(Int(3)));  SNK_CHECK_GC(135);
+        py::print(_lt_3);  SNK_GC();
     } SNK_EXCEPT(AttributeError, e) {
         py::print("AE", py::text_of_exception(e));  SNK_CHECK_GC(137);
     } SNK_END_TRY
@@ -835,7 +886,7 @@ void shapes()
     Shape* shape_1 = py::init(py::make<Shape>(), 1);  SNK_CHECK(157);
     Square* square_1 = py::init(py::make<Square>(), 3);  SNK_CHECK(157);
             SNK_ROOTS(sq, m, shape_1, square_1, (py::shadow::ErasedWide) held, (Shape*) s,
-                    (str) held158, (Any) held158_2, (Int) held158_3, (Any) held158_4, (Any) held161,
+                    (str) held158, (Int) held158_2, (Int) held158_3, (Any) held158_4, (Any) held161,
                     (Any) tmp_2, (Any) tmp_3, (Any) tmp_5, (Any) tmp_6, (Any) held166,
                     (Any) held166_2, (Any) held166_3, (Any) held166_4, (Any) held166_5,
                     (Any) held166_6, (Any) held168, (Any) held168_2, (Any) held168_3,
@@ -845,13 +896,13 @@ void shapes()
         for (Shape* s : held) {  SNK_KEEP(s); SNK_GC_POLL(157);
             // L158: print(s.describe(), s.area(), s.sides, s.name)
             str held158 = s->describe();  SNK_KEEP(held158); SNK_CHECK(158);
-            Any held158_2 = s->area();  SNK_KEEP(held158_2); SNK_CHECK(158);
+            Int held158_2 = s->area();  SNK_KEEP(held158_2); SNK_CHECK(158);
             Any tmp_1 = py::dyn::getattr(site_sides_1, py::box(s));  SNK_CHECK(158);
             Int held158_3 = py::unbox_int(tmp_1, nullptr);  SNK_KEEP(held158_3); SNK_CHECK(158);
             Any held158_4 = py::dyn::getattr(site_name_1, py::box(s));
                     SNK_KEEP(held158_4); SNK_CHECK(158);
             py::print_in_turn(held158, held158_2, held158_3, held158_4);
-                    SNK_DROP(held158, held158_2, held158_4); SNK_CHECK(158);
+                    SNK_DROP(held158, held158_4); SNK_CHECK(158);
         }
     }
     // L159: sq = Square(2)
@@ -1035,6 +1086,13 @@ const py::GcType Square::gc_type{sizeof(Square), &py::trace_object<Square>, Shap
 const py::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type, "__main__",
         py::type_id("__main__", "Square"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Square>, 1, py::ancestors<Shape>};
+
+void lambda_closure_0::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_1::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_2::trace_fields(py::Tracer&) const {}
+
 // the names of class Money for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Money_fields_[] = {
     py::dyn::any_field("cents", [](Object* o) -> Any* { return &static_cast<Money*>(o)->cents; }),
@@ -1057,7 +1115,7 @@ static const py::dyn::Method snk_dyn_Money_methods_[] = {
         static_cast<Money*>(o)->init_(a[0], a1_); return Any(); }},
     {"__add__", snk_dyn_Money_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Money*>(o)->operator+(a[0])); }},
+         return static_cast<Money*>(o)->operator+(a[0]); }},
     {"__radd__", snk_dyn_Money_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Money*>(o)->snk_u_ZuZuradd_Zu(a[0])); }},
@@ -1179,7 +1237,7 @@ static const py::dyn::Method snk_dyn_Shape_methods_[] = {
          return py::box(static_cast<Shape*>(o)->describe()); }},
     {"area", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Shape*>(o)->Shape::area(); }},
+         return py::box(static_cast<Shape*>(o)->Shape::area()); }},
     {"__repr__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Shape*>(o)->repr_()); }},
@@ -1207,7 +1265,7 @@ static const bool snk_dyn_Shape_registered_ = py::dyn::register_class(&snk_dyn_S
 static const py::dyn::Method snk_dyn_Square_methods_[] = {
     {"area", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Square*>(o)->area(); }},
+         return py::box(static_cast<Square*>(o)->area()); }},
 };
 static const py::dyn::Field snk_dyn_Square_attrs_[] = {
     {"sides", [](Object* ) -> Any { return dynamic_cpp_classes::snk_u_Zudyncls_SquareZd_sides; },

@@ -73,6 +73,40 @@ SNK_SMALL Int fed(Any o, Any data)
     return tmp_2;
 }
 
+}  // namespace snk::dynamic_bytes_like
+
+namespace snk::dynamic_bytes_like {
+
+// L41: zlib.crc32
+Any snk_h_called_crc32_of_zlib(Any data, Any value)
+{
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), data, value, (bytes) tmp_2, (Int) tmp_4);
+
+    // L41: zlib.crc32
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytes_like", {data});  SNK_DROP(data); SNK_CHECK(41);
+    bytes tmp_2 = py::dyn::to_bytes(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(41);
+    Any tmp_3 = py::box(py::dyn::index_value(value));  SNK_DROP(value); SNK_CHECK(41);
+    Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(41);
+    return py::box(::snk::zlib::crc32(tmp_2, tmp_4));
+}
+
+// L41: zlib.adler32
+Any snk_h_called_adler32_of_zlib(Any data, Any value)
+{
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), data, value, (bytes) tmp_2, (Int) tmp_4);
+
+    // L41: zlib.adler32
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytes_like", {data});  SNK_DROP(data); SNK_CHECK(41);
+    bytes tmp_2 = py::dyn::to_bytes(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(41);
+    Any tmp_3 = py::box(py::dyn::index_value(value));  SNK_DROP(value); SNK_CHECK(41);
+    Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(41);
+    return py::box(::snk::zlib::adler32(tmp_2, tmp_4));
+}
+
+}  // namespace snk::dynamic_bytes_like
+
+namespace snk::dynamic_bytes_like {
+
 // dynamic_bytes_like.py's top, which the initialisation runs.
 void snk_h_top()
 {
@@ -270,26 +304,24 @@ void snk_h_top()
     // L41: for f in (zlib.crc32, zlib.adler32, len):
     //          print(f(held))
     Any tmp_20 =
-            py::dyn::module_function<py::dyn::FunctionTag<&::snk::zlib::crc32>,
-            fn<Int(bytes, Int)>>(::snk::zlib::crc32,
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_bytes_like::snk_h_called_crc32_of_zlib>,
+            fn<Any(Any, Any)>>(dynamic_bytes_like::snk_h_called_crc32_of_zlib,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"data", 1, false}, {"value", 1, true}};
             static constexpr py::dyn::FuncInfo info{"crc32", ps, 2}; return &info; }(),
-            [](const fn<Int(bytes, Int)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_bytes_taken(a[0]);
-            const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(0) : py::dyn::to_int(a[1]));
-            if (py::raised()) return Any(); return py::box(f(a0_, a1_)); });
+            [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(Int(0))) : a[1]);
+            if (py::raised()) return Any(); return f(a[0], a1_); });
             SNK_KEEP(tmp_20); SNK_CHECK_GC(41);
     Any tmp_21 =
-            py::dyn::module_function<py::dyn::FunctionTag<&::snk::zlib::adler32>,
-            fn<Int(bytes, Int)>>(::snk::zlib::adler32,
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_bytes_like::snk_h_called_adler32_of_zlib>,
+            fn<Any(Any, Any)>>(dynamic_bytes_like::snk_h_called_adler32_of_zlib,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"data", 1, false}, {"value", 1, true}};
             static constexpr py::dyn::FuncInfo info{"adler32", ps, 2}; return &info; }(),
-            [](const fn<Int(bytes, Int)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_bytes_taken(a[0]);
-            const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(1) : py::dyn::to_int(a[1]));
-            if (py::raised()) return Any(); return py::box(f(a0_, a1_)); });
+            [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(Int(1))) : a[1]);
+            if (py::raised()) return Any(); return f(a[0], a1_); });
             SNK_KEEP(tmp_21); SNK_CHECK_GC(41);
     Any tmp_22 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::len_>,

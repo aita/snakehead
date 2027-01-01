@@ -187,13 +187,11 @@ Any Vec::snk_u_ZuZuabs_Zu()
     SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
 
     // L13: return (self.x ** 2 + self.y ** 2) ** .5
-    Any tmp_1 = py::dyn::arith(py::dyn::Op(7), this->x, py::box(Int(2)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
-    Any tmp_2 = py::dyn::arith(py::dyn::Op(7), this->y, py::box(Int(2)));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(13);
-    Any tmp_3 = py::dyn::add(tmp_1, tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(13);
-    Any tmp_4 = py::dyn::arith(py::dyn::Op(7), tmp_3, py::box(.5));
-            SNK_KEEP(tmp_4); SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(13);
+    Any tmp_1 = py::dyn::power(this->x, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
+    Any tmp_2 = py::dyn::power(this->y, py::box(Int(2)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(13);
+    Any tmp_3 = py::dyn::add(tmp_1, tmp_2);  SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK(13);
+    Any tmp_4 = py::dyn::power(tmp_3, py::box(.5));
+            SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(13);
     return tmp_4;
 }
 

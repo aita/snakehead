@@ -111,7 +111,7 @@ def main() -> int:
     for d in sorted(p for p in (ROOT / "tests" / "expect").iterdir() if p.is_dir()):
         stubs = [(d / m.group(1)).resolve().parent for s in d.glob("*.snkstub")
                  for m in [re.search(r'output="([^"]+)"', s.read_text(encoding="utf-8"))] if m]
-        groups.append((d.relative_to(ROOT).as_posix(), [p for p in sorted(d.glob("*.py")) if p.name not in ("vars_unordered.py", "vars_set_later.py", "class_attributes_refused.py")], d, [d, *stubs]))   # (without hints)
+        groups.append((d.relative_to(ROOT).as_posix(), [p for p in sorted(d.glob("*.py")) if p.name not in ("vars_unordered.py", "vars_set_later.py", "class_attributes_refused.py", "function_class_twice.py")], d, [d, *stubs]))   # (without hints)
     for d in sorted(p for p in (ROOT / "tests" / "hosts").iterdir() if p.is_dir()):
         twins = {p.with_suffix(".py") for p in d.glob("*.pyi")}
         scripts = [p for p in sorted(d.glob("*.py")) if p not in twins]
@@ -167,7 +167,7 @@ def main() -> int:
         if not ok:
             failed += 1
             print("    " + out.replace("\n", "\n    "))
-        ok, out = mypy(sorted(stubs.glob("*.py")) + sorted(p for p in pkg.rglob("*.py") if (p.name != "__init__.py" or p.parent != pkg) and not is_dynamic(p)),
+        ok, out = mypy(sorted(p for p in stubs.glob("*.py") if not is_dynamic(p)) + sorted(p for p in pkg.rglob("*.py") if (p.name != "__init__.py" or p.parent != pkg) and not is_dynamic(p)),
                        Path(tmp), [stubs])
         print(f"{'ok  ' if ok else 'FAIL'} stdlib")
         if not ok:

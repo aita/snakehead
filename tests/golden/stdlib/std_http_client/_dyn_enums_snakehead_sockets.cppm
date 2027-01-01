@@ -40,40 +40,40 @@ struct SocketKind : ::snk::_enum::IntEnum {
 
 inline Any snk_u_Zudyncls_AddressFamilyZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_AddressFamilyZd_ZuZumembers_Zu{};
+inline Any snk_u_Zudyncls_AddressFamilyZd_AF_UNSPEC{};
+inline bool snk_h_set_Zudyncls_AddressFamilyZd_AF_UNSPEC{};
+inline Any snk_u_Zudyncls_AddressFamilyZd_AF_UNIX{};
+inline bool snk_h_set_Zudyncls_AddressFamilyZd_AF_UNIX{};
+inline Any snk_u_Zudyncls_AddressFamilyZd_AF_INET{};
+inline bool snk_h_set_Zudyncls_AddressFamilyZd_AF_INET{};
+inline Any snk_u_Zudyncls_AddressFamilyZd_AF_INET6{};
+inline bool snk_h_set_Zudyncls_AddressFamilyZd_AF_INET6{};
 inline Any snk_u_Zudyncls_SocketKindZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_SocketKindZd_ZuZumembers_Zu{};
-inline AddressFamily* snk_u_Zudyncls_AddressFamilyZd_AF_UNSPEC{};
-inline bool snk_h_set_Zudyncls_AddressFamilyZd_AF_UNSPEC{};
-inline AddressFamily* snk_u_Zudyncls_AddressFamilyZd_AF_UNIX{};
-inline bool snk_h_set_Zudyncls_AddressFamilyZd_AF_UNIX{};
-inline AddressFamily* snk_u_Zudyncls_AddressFamilyZd_AF_INET{};
-inline bool snk_h_set_Zudyncls_AddressFamilyZd_AF_INET{};
-inline AddressFamily* snk_u_Zudyncls_AddressFamilyZd_AF_INET6{};
-inline bool snk_h_set_Zudyncls_AddressFamilyZd_AF_INET6{};
-inline SocketKind* snk_u_Zudyncls_SocketKindZd_SOCK_STREAM{};
+inline Any snk_u_Zudyncls_SocketKindZd_SOCK_STREAM{};
 inline bool snk_h_set_Zudyncls_SocketKindZd_SOCK_STREAM{};
-inline SocketKind* snk_u_Zudyncls_SocketKindZd_SOCK_DGRAM{};
+inline Any snk_u_Zudyncls_SocketKindZd_SOCK_DGRAM{};
 inline bool snk_h_set_Zudyncls_SocketKindZd_SOCK_DGRAM{};
-inline SocketKind* snk_u_Zudyncls_SocketKindZd_SOCK_RAW{};
+inline Any snk_u_Zudyncls_SocketKindZd_SOCK_RAW{};
 inline bool snk_h_set_Zudyncls_SocketKindZd_SOCK_RAW{};
-inline SocketKind* snk_u_Zudyncls_SocketKindZd_SOCK_RDM{};
+inline Any snk_u_Zudyncls_SocketKindZd_SOCK_RDM{};
 inline bool snk_h_set_Zudyncls_SocketKindZd_SOCK_RDM{};
-inline SocketKind* snk_u_Zudyncls_SocketKindZd_SOCK_SEQPACKET{};
+inline Any snk_u_Zudyncls_SocketKindZd_SOCK_SEQPACKET{};
 inline bool snk_h_set_Zudyncls_SocketKindZd_SOCK_SEQPACKET{};
-inline SocketKind* snk_u_Zudyncls_SocketKindZd_SOCK_NONBLOCK{};
+inline Any snk_u_Zudyncls_SocketKindZd_SOCK_NONBLOCK{};
 inline bool snk_h_set_Zudyncls_SocketKindZd_SOCK_NONBLOCK{};
-inline SocketKind* snk_u_Zudyncls_SocketKindZd_SOCK_CLOEXEC{};
+inline Any snk_u_Zudyncls_SocketKindZd_SOCK_CLOEXEC{};
 inline bool snk_h_set_Zudyncls_SocketKindZd_SOCK_CLOEXEC{};
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, snk_u_Zudyncls_AddressFamilyZd_ZuZumembers_Zu);
-    py::trace(tracer, snk_u_Zudyncls_SocketKindZd_ZuZumembers_Zu);
     py::trace(tracer, snk_u_Zudyncls_AddressFamilyZd_AF_UNSPEC);
     py::trace(tracer, snk_u_Zudyncls_AddressFamilyZd_AF_UNIX);
     py::trace(tracer, snk_u_Zudyncls_AddressFamilyZd_AF_INET);
     py::trace(tracer, snk_u_Zudyncls_AddressFamilyZd_AF_INET6);
+    py::trace(tracer, snk_u_Zudyncls_SocketKindZd_ZuZumembers_Zu);
     py::trace(tracer, snk_u_Zudyncls_SocketKindZd_SOCK_STREAM);
     py::trace(tracer, snk_u_Zudyncls_SocketKindZd_SOCK_DGRAM);
     py::trace(tracer, snk_u_Zudyncls_SocketKindZd_SOCK_RAW);

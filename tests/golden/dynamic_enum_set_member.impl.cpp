@@ -20,15 +20,36 @@ namespace snk::dynamic_enum_set_member {
 namespace py = snakehead;
 using py::Any, py::AttributeError, py::Int, py::Object, py::str;
 
+constexpr const char* snk_file_ = "dynamic_enum_set_member.py";
+
+// L13: def put(c, n, v):
+void put(const py::Descriptor* c, str n, Any v)
+{
+    SNK_DEF("put", 13, void);  SNK_ROOTS(n, v);
+
+    SNK_TRY {
+        py::dyn::run(py::dyn::Op(49), "setattr", {py::box(c), py::box(n), v});  SNK_CHECK_GC(15);
+    } SNK_EXCEPT(AttributeError, e) {
+        py::print("AttributeError", py::text_of_exception(e));  SNK_CHECK_GC(17);
+    } SNK_END_TRY
+}
+
 // dynamic_enum_set_member.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    static constinit const py::dyn::Site site_value_1{"value"};
     static constinit const py::dyn::Site site_RED_1{"RED"};
     dynamic_enum_set_member::snk_u_Zudyncls_ColorZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_enum_set_member::snk_h_set_Zudyncls_ColorZd_ZuZumembers_Zu = false;
+    dynamic_enum_set_member::snk_u_Zudyncls_ColorZd_RED =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_set_member::snk_h_set_Zudyncls_ColorZd_RED = false;
+    dynamic_enum_set_member::snk_u_Zudyncls_ColorZd_BLUE =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_set_member::snk_h_set_Zudyncls_ColorZd_BLUE = false;
 
     // L8: class Color(Enum):
     //         RED = 1
@@ -38,9 +59,9 @@ void snk_h_top()
             SNK_CHECK(8);
 
     dynamic_enum_set_member::snk_h_set_Zudyncls_ColorZd_ZuZumembers_Zu = true;
-            SNK_ROOTS((Any) _dyncls_Color_members_1, (Color*) color_1, (Any) tmp_2, (Color*) tmp_3,
-                    (Any) _dyncls_Color_members_2, (Color*) color_2, (Any) tmp_4, (Color*) tmp_5,
-                    (Any) print_arg0, (Color*) print_arg1, (Any) tmp_6);
+            SNK_ROOTS((Any) _dyncls_Color_members_1, (Color*) color_1, (Any) tmp_2,
+                    (Any) _dyncls_Color_members_2, (Color*) color_2, (Any) tmp_3, (Any) held26,
+                    (Any) _dyncls_Color_BLUE_1, (Any) tmp_4);
     // L9: RED = 1
     Color* self_1 = py::class_object<Color>();  SNK_GC();
     Any _dyncls_Color_members_1 = dynamic_enum_set_member::snk_u_Zudyncls_ColorZd_ZuZumembers_Zu;
@@ -50,9 +71,8 @@ void snk_h_top()
     Any tmp_2 = py::box(color_1);  SNK_KEEP(tmp_2); SNK_DROP(color_1); SNK_CHECK_GC(9);
     Any _add_1 = Color::_add_(_dyncls_Color_members_1, tmp_2);
             SNK_DROP(_dyncls_Color_members_1, tmp_2); SNK_CHECK(9);
-    Color* tmp_3 = py::dyn::to_object<Color>(_add_1, false);  SNK_KEEP(tmp_3); SNK_CHECK_GC(9);
-    dynamic_enum_set_member::snk_u_Zudyncls_ColorZd_RED = py::stored_global<Color*>(tmp_3);
-            SNK_DROP(tmp_3); SNK_CHECK(9);
+    dynamic_enum_set_member::snk_u_Zudyncls_ColorZd_RED = py::stored_global<Any>(_add_1);
+            SNK_CHECK(9);
     dynamic_enum_set_member::snk_h_set_Zudyncls_ColorZd_RED = true;
     // L10: BLUE = 2
     Color* self_2 = py::class_object<Color>();  SNK_GC();
@@ -60,19 +80,17 @@ void snk_h_top()
             SNK_KEEP(_dyncls_Color_members_2);
     Color* color_2 = py::init_rooted(py::make<Color>(), py::box(str("BLUE")), py::box(Int(2)));
             SNK_KEEP(color_2); SNK_CHECK_GC(10);
-    Any tmp_4 = py::box(color_2);  SNK_KEEP(tmp_4); SNK_DROP(color_2); SNK_CHECK_GC(10);
-    Any _add_2 = Color::_add_(_dyncls_Color_members_2, tmp_4);
-            SNK_DROP(_dyncls_Color_members_2, tmp_4); SNK_CHECK(10);
-    Color* tmp_5 = py::dyn::to_object<Color>(_add_2, false);  SNK_KEEP(tmp_5); SNK_CHECK_GC(10);
-    dynamic_enum_set_member::snk_u_Zudyncls_ColorZd_BLUE = py::stored_global<Color*>(tmp_5);
-            SNK_DROP(tmp_5); SNK_CHECK(10);
+    Any tmp_3 = py::box(color_2);  SNK_KEEP(tmp_3); SNK_DROP(color_2); SNK_CHECK_GC(10);
+    Any _add_2 = Color::_add_(_dyncls_Color_members_2, tmp_3);
+            SNK_DROP(_dyncls_Color_members_2, tmp_3); SNK_CHECK(10);
+    dynamic_enum_set_member::snk_u_Zudyncls_ColorZd_BLUE = py::stored_global<Any>(_add_2);
+            SNK_CHECK(10);
     dynamic_enum_set_member::snk_h_set_Zudyncls_ColorZd_BLUE = true;
 
-    dynamic_enum_set_member::put<Int>(&Color::descriptor, "RED", 5);  SNK_CHECK(20);
+    dynamic_enum_set_member::put(&Color::descriptor, "RED", py::box(Int(5)));  SNK_CHECK_GC(20);
     // L21: put(Color, "BLUE", Color.RED)
-    Color* _dyncls_Color_RED_1 = dynamic_enum_set_member::snk_u_Zudyncls_ColorZd_RED;
-    dynamic_enum_set_member::put<Color*>(&Color::descriptor, "BLUE", _dyncls_Color_RED_1);
-            SNK_CHECK(21);
+    Any _dyncls_Color_RED_1 = dynamic_enum_set_member::snk_u_Zudyncls_ColorZd_RED;
+    dynamic_enum_set_member::put(&Color::descriptor, "BLUE", _dyncls_Color_RED_1);  SNK_CHECK(21);
     SNK_TRY {
         // L23: Color.RED = 7
         SNK_RAISE(py::exception_with<AttributeError>(py::box(str("cannot reassign member 'RED'"))),
@@ -81,16 +99,17 @@ void snk_h_top()
         py::print("AttributeError", py::text_of_exception(e));  SNK_CHECK_GC(25);
     } SNK_END_TRY
     // L26: print(Color.RED.value, Color.BLUE)
-    Color* _dyncls_Color_RED_2 = dynamic_enum_set_member::snk_u_Zudyncls_ColorZd_RED;
-    Any print_arg0 = _dyncls_Color_RED_2->value();  SNK_KEEP(print_arg0); SNK_CHECK(26);
-    Color* _dyncls_Color_BLUE_1 = dynamic_enum_set_member::snk_u_Zudyncls_ColorZd_BLUE;
-    Color* print_arg1 = _dyncls_Color_BLUE_1;  SNK_KEEP(print_arg1);
-    py::print(print_arg0, py::text_of(print_arg1));
-            SNK_DROP(print_arg0, print_arg1); SNK_CHECK_GC(26);
+    Any _dyncls_Color_RED_2 = dynamic_enum_set_member::snk_u_Zudyncls_ColorZd_RED;
+    Any held26 = py::dyn::getattr(site_value_1, _dyncls_Color_RED_2);
+            SNK_KEEP(held26); SNK_CHECK(26);
+    Any _dyncls_Color_BLUE_1 = dynamic_enum_set_member::snk_u_Zudyncls_ColorZd_BLUE;
+            SNK_KEEP(_dyncls_Color_BLUE_1);
+    py::print_in_turn(held26, _dyncls_Color_BLUE_1);
+            SNK_DROP(_dyncls_Color_BLUE_1, held26); SNK_CHECK_GC(26);
     // L27: print(getattr(Color, "RED"))
-    Any tmp_6 = py::dyn::getattr(site_RED_1, py::box(&Color::descriptor));
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(27);
-    py::print(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK_GC(27);
+    Any tmp_4 = py::dyn::getattr(site_RED_1, py::box(&Color::descriptor));
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(27);
+    py::print(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(27);
 }
 
 // The module's initialisation (dynamic_enum_set_member.py's top): it runs once, at the first import
@@ -142,14 +161,14 @@ static const py::dyn::Field snk_dyn_Color_attrs_[] = {
         const Any& v) { dynamic_enum_set_member::snk_u_Zudyncls_ColorZd_ZuZumembers_Zu =
         py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
         &dynamic_enum_set_member::snk_u_Zudyncls_ColorZd_ZuZumembers_Zu},
-    {"RED",
-        [](Object* ) -> Any { return py::box(
-        static_cast<Color*>(dynamic_enum_set_member::snk_u_Zudyncls_ColorZd_RED)); },
-        [](Object*, const Any&) { py::dyn::over_member("RED"); }},
-    {"BLUE",
-        [](Object* ) -> Any { return py::box(
-        static_cast<Color*>(dynamic_enum_set_member::snk_u_Zudyncls_ColorZd_BLUE)); },
-        [](Object*, const Any&) { py::dyn::over_member("BLUE"); }},
+    {"RED", [](Object* ) -> Any { return dynamic_enum_set_member::snk_u_Zudyncls_ColorZd_RED; },
+        [](Object* , const Any& v) { dynamic_enum_set_member::snk_u_Zudyncls_ColorZd_RED =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_enum_set_member::snk_u_Zudyncls_ColorZd_RED},
+    {"BLUE", [](Object* ) -> Any { return dynamic_enum_set_member::snk_u_Zudyncls_ColorZd_BLUE; },
+        [](Object* , const Any& v) { dynamic_enum_set_member::snk_u_Zudyncls_ColorZd_BLUE =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_enum_set_member::snk_u_Zudyncls_ColorZd_BLUE},
 };
 static const py::dyn::Param snk_dyn_Color_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};

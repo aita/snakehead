@@ -14,8 +14,9 @@ from syntax.ast_map import Mapper, map_block
 from syntax.ast_names import Names, add_all, assigned_names
 from syntax.ast_walk import children, target_names
 from syntax.ctxmgr import is_doc
-from syntax.dynamic_enums import FlagsByName, is_made
-from syntax.dynamic_forms import Bound
+from syntax.dynamic_enums import OF_FLAGS, FlagsByName, is_made, is_method, small_int
+from syntax.dynamic_forms import Bound, binds_top, hidden_builtin
+from syntax.dynamic_methods import word
 from syntax.made import CLASS_ATTR, DEFAULT, made
 from syntax.pyast import (
     NO_LOC,
@@ -72,9 +73,10 @@ KEYWORDS = (
     "False None True and as assert async await break class continue def del elif else except finally for from global if "
     "import in is lambda nonlocal not or pass raise return try while with yield"
 ).split(" ")
-OWN_ENUMS = ["Enum", "IntEnum", "StrEnum"]  # stdlib/_enum.py's
+OWN_ENUMS = ["Enum", "IntEnum", "StrEnum", "Flag", "IntFlag"]  # stdlib/_enum.py's and stdlib/_flags.py's
+MARKS = ["member", "nonmember", "property"]  # what the class statement's reader takes the place of
 ENUM_MODULE = "_enum"
-ENUM_HOOKS = ["__new__", "_missing_", "_generate_next_value_", "__init_subclass__", "__set_name__"]
+ENUM_HOOKS = ["__init_subclass__", "__set_name__"]
 MEMBERS = "__members__"
 MEMBER_CALL = "<member>"
 MADE_BASE = "<namedtuple>"  # the base of what a namedtuple() call makes, until it is a NamedTuple
@@ -111,6 +113,7 @@ DELEGATE_NAME = "_dyn_delegate"  # its delegate_, for a `yield from`
 FROM_NAME = "<yield from>"
 VARS_NAME = "_dyn_vars_of"  # vars(x) and x.__dict__: stdlib/_dyn_vars.py's object_dict
 VARS_SORTED_NAME = "_dyn_vars_to_sort"
+FIELD_VALUE = "_snk_field_value"  # stdlib/_dyn_cell.py's: a dataclass's computed default value is refused where its class has no hash
 OMITTED = "$omitted"  # stands in the def for a default that is held in a variable
 
 
@@ -470,28 +473,58 @@ def made_members(at: Loc, more: list[Expr], kws: list[Keyword]) -> list[tuple[st
     return out
 
 
+class EnumInfo:
+    """What is known of an Enum class so far, for those below it."""
+
+    def __init__(self, root: str) -> None:
+        self.root = root  # its root's name in stdlib/_enum.py or stdlib/_flags.py
+        self.mixed: str | None = None  # the type that class C(str, Enum) names
+        self.new_of: str | None = None  # the class above that has the __new__, and the __init__, as a method of another name
+        self.init_of: str | None = None
+        self.next = False  # whether its auto() is a _generate_next_value_ of the program's
+
+    def is_flags(self) -> bool:
+        return self.root in ["Flag", "IntFlag"]
+
+    def below(self) -> EnumInfo:
+        out = EnumInfo(self.root)
+        out.mixed = self.mixed
+        out.new_of = self.new_of
+        out.init_of = self.init_of
+        out.next = self.next
+        return out
+
+
 class Enums:
     """The Enum classes of a module so far, by what it calls them."""
 
     def __init__(self) -> None:
-        self.names: Names = {}  # what Enum, IntEnum and StrEnum are imported as
+        self.names: dict[str, str] = {}  # what it imports of enum, by the names it has there
         self.modules: Names = {}  # what `import enum` is
-        self.known: dict[str, bool] = {}  # its own: whether one has an __init__
+        self.known: dict[str, EnumInfo] = {}  # its own
         self.has_members: Names = {}
+        self.functions: Names = {}
+        self.mixed: dict[str, str] = {}
+
+    def home(self, name: str) -> str:
+        if name in OF_FLAGS:
+            return "_flags"
+        if name in OWN_ENUMS or name == "unique":
+            return ENUM_MODULE
+        return "" if name in MARKS else "enum"
 
     def imports(self, ss: list[Stmt]) -> list[Stmt]:
-        """The imports of Enum as stdlib/_enum.py's."""
+        """The imports of Enum as stdlib/_enum.py's and stdlib/_flags.py's."""
         out: list[Stmt] = []
         for s in ss:
             match s.s:
                 case ImportFrom("enum", names, 0):
-                    ours = [a for a in names if a.name in OWN_ENUMS]
-                    rest = [a for a in names if a.name not in OWN_ENUMS]
-                    add_all(self.names, [shown(a) for a in ours])
-                    if len(rest) > 0:
-                        out.append(Stmt(ImportFrom("enum", rest, 0), s.loc))
-                    if len(ours) > 0:
-                        out.append(Stmt(ImportFrom(ENUM_MODULE, ours, 0), s.loc))
+                    for a in names:
+                        self.names[shown(a)] = a.name
+                    for m in ["enum", ENUM_MODULE, "_flags"]:
+                        given = [a for a in names if self.home(a.name) == m]
+                        if len(given) > 0:
+                            out.append(Stmt(ImportFrom(m, given, 0), s.loc))
                 case Import(names) if any(a.name == "enum" for a in names):
                     others = [a for a in names if a.name != "enum"]
                     if len(others) > 0:
@@ -504,38 +537,48 @@ class Enums:
                     out.append(s)
         return out
 
-    def is_base(self, b: Expr) -> bool:
-        match b.e:
+    def of_enum(self, x: Expr) -> str:
+        """The name in the module enum of what x is, "" where it is none."""
+        match x.e:
             case Name(n):
-                return n in self.known or n in self.names
-            case Attribute(Expr(e=Name(m)), kind) if m in self.modules:
-                return kind in OWN_ENUMS
+                return self.names.get(n, "")
+            case Attribute(Expr(e=Name(m)), k) if m in self.modules:
+                return k
             case _:
-                return False
+                return ""
 
-    def inherits_init(self, b: Expr) -> bool:
+    def base(self, b: Expr) -> EnumInfo | None:
         match b.e:
-            case Name(n):
-                return n in self.known and self.known[n]
+            case Name(n) if n in self.known:
+                return self.known[n]
             case _:
-                return False
+                k = self.of_enum(b)
+                return EnumInfo(k) if k in OWN_ENUMS else None
 
     def module(self, ss: list[Stmt]) -> list[Stmt]:
-        body = self.imports(FlagsByName(ss).module(ss))
+        flags = FlagsByName(ss)
+        body = self.imports(flags.module(ss))
         if len(self.names) == 0 and len(self.modules) == 0:
             return body
+        self.mixed = flags.mixed
+        for s in body:
+            match s.s:
+                case FunctionDef(name):
+                    self.functions[name] = True
+                case _:
+                    pass
         out: list[Stmt] = []
         for given in body:
             s = self.called(given)
             match s.s:
-                case ClassDef() as c if any(self.is_base(b) for b in c.bases):
+                case ClassDef() as c if any(self.base(b) is not None for b in c.bases):
                     out.extend(self.enum(c, s.loc))
                 case _:
                     out.append(s)
         return out
 
     def memberless(self, f: Expr) -> bool:
-        if not self.is_base(f):
+        if self.base(f) is None:
             return False
         match f.e:
             case Name(n):
@@ -568,33 +611,68 @@ class Enums:
                     raise SourceError(b.loc, what)
                 case _:
                     pass
-        if len(c.bases) > 1:
+        above = self.base(c.bases[0])
+        if len(c.bases) > 1 or above is None:
             raise SourceError(loc, "an Enum with another base class is not supported yet")
-        e = EnumClass(c.name, self.inherits_init(c.bases[0]))
-        rest: list[Stmt] = []
-        for s in c.body:
-            rest.extend(e.stmt(s))
-        self.known[c.name] = e.has_init
-        if len(e.members) > 0:
+        info = above.below()
+        if c.name in self.mixed:
+            info.mixed = self.mixed[c.name]
+        e = EnumClass(self, c, loc, info)
+        out = e.module()
+        self.known[c.name] = info
+        if any(kind == "member" for kind, _, _, _ in e.made):
             self.has_members[c.name] = True
-        if len(rest) == 0:
-            rest.append(Stmt(Simple("Pass"), loc))
-        out = [Stmt(ClassDef(c.name, c.bases, c.keywords, rest, c.decorators, c.type_params), loc)]
-        at = At(loc)
-        out.append(at.assign(class_attr(c.name, MEMBERS), at.e(Dict([], []))))
-        for name, value, where in e.members:
-            out.extend(e.made(name, value, where))
         return out
 
 
 class EnumClass:
-    def __init__(self, name: str, has_init: bool) -> None:
-        self.name = name
-        self.has_init = has_init
+    """The statements of an Enum's class. A member is made of the value v written for it so:
+
+        C.RED = C._add_(C.__members__, <member>(C, "RED", v))              the plain one
+        C.RED = C._add_(..., C._made_("RED", v, C._new_C, C._init_C))      one with a __new__, a class method then, or an __init__
+
+    and of a Flag with _add_flag_, which has C._flags_ too. The values as they are written stand in C._raw_, where auto() or another
+    member's value reads them; _as_ gives an int's or a str's member the value of that type."""
+
+    def __init__(self, enums: Enums, c: ClassDef, loc: Loc, info: EnumInfo) -> None:
+        self.enums = enums
+        self.c = c
+        self.loc = loc
+        self.info = info
+        self.name = c.name
         self.scope: list[Loc] = []
         self.making = ""  # the member whose value is written
-        self.members: list[tuple[str, Expr, Loc]] = []
-        self.seen: Names = {}
+        self.order: Expr | None = None  # what _order_ is, and the place of its statement
+        self.made: list[tuple[str, str, Expr, Loc]] = []  # a "member", an "attribute" that is none, an "ignored" name
+        self.rest: list[Stmt] = []  # what stays in the class
+        self.attributes: Names = {}
+        self.given: dict[str, int] = {}  # the names so far: a member by its number, another by what follows it
+        self.count = 0
+        self.several = 0
+        self.first = ""  # the first parameter of the method that is read
+        self.ignored: Names = {}
+
+    def has(self, n: str) -> bool:
+        return any(binds_top(s) == n for s in self.c.body)
+
+    def names_of_ignored(self) -> None:
+        what = "_ignore_ takes the names, written out"
+        for s in self.c.body:
+            match s.s:
+                case Assign([Expr(e=Name("_ignore_"))], v):
+                    match v.e:
+                        case Constant("str", text):
+                            add_all(self.ignored, [n for n in text.decode("utf-8").replace(",", " ").split(" ") if n != ""])
+                        case List(xs) | Tuple(xs):
+                            for x in reversed(xs):
+                                n = text_of(x)
+                                if n is None:
+                                    raise SourceError(x.loc, what)
+                                self.ignored[n] = True
+                        case _:
+                            raise SourceError(v.loc, what)
+                case _:
+                    pass
 
     def is_member(self, n: str) -> bool:
         """Not _sunder_, __dunder__ and what the class makes private: `__x`."""
@@ -602,106 +680,382 @@ class EnumClass:
             return False
         return not (n.startswith("__") or n.startswith(f"_{self.name}__"))
 
-    def stmt(self, s: Stmt) -> list[Stmt]:
-        """What stays of a statement in the class: its members are made after it."""
+    def is_method(self, x: Expr) -> bool:
+        marks: list[Expr] = []
+        match x.e:
+            case Call(f, [_], []) if self.enums.of_enum(f) in ["member", "nonmember"]:
+                marks.append(f)
+            case _:
+                pass
+        return is_method(x, self.enums.functions, marks)
+
+    def is_known(self, n: str) -> bool:
+        return any(m == n for _, m, _, _ in self.made)
+
+    def reads(self, v: Expr) -> bool:
+        """Whether the value reads a name that the body has given."""
+        own = class_scope(v)
+        return any(n.loc in own and self.is_known(n.e.id) for n in names_in(v) if isinstance(n.e, Name))
+
+    def member(self, n: str, v: Expr, loc: Loc) -> None:
+        if n in self.ignored:
+            self.made.append(("ignored", n, v, loc))
+            return
+        match v.e:
+            case Call(f, [x], []) if self.enums.of_enum(f) == "nonmember":
+                self.made.append(("attribute", n, x, loc))
+            case Call(f, [x], []) if self.enums.of_enum(f) == "member":
+                if is_made(x):
+                    raise SourceError(loc, f"a method as an Enum's member ({n}) is not supported yet")
+                self.made.append(("member", n, x, loc))
+            case Name(other) if not self.is_known(other):  # (a function is a method, as CPython sees by its __get__)
+                self.made.append(("member", n, self.hook(At(loc), "_checked_", [v]), loc))
+            case Attribute():
+                self.made.append(("member", n, self.hook(At(loc), "_checked_", [v]), loc))
+            case _:
+                self.made.append(("member", n, v, loc))
+
+    def var(self, m: At, n: str) -> Expr:
+        return m.name(class_attr(self.name, n))
+
+    def hook(self, m: At, n: str, args: list[Expr]) -> Expr:
+        return m.call(m.attribute(m.name(self.name), n), args)
+
+    def number(self, m: At, n: int) -> Expr:
+        return m.e(Constant("int", str(n).encode("ascii")))
+
+    def stmt(self, s: Stmt) -> None:
+        """A statement of the class: a member is made after it."""
         match s.s:
-            case Assign([Expr(e=Name(n))], v) if self.is_member(n) and not is_made(v):
-                self.members.append((n, v, s.loc))
-                return []
-            case AnnAssign(Expr(e=Name(n)), _, given) if self.is_member(n):
-                if given is None or is_made(given):
-                    return [s]
-                self.members.append((n, given, s.loc))
-                return []
-            case Assign([Expr(e=Name("_order_"))], _):
-                return []
-            case Assign([Expr(e=Name(n))], _):
+            case Assign([Expr(e=Name("_ignore_"))], _):
+                pass
+            case Assign([Expr(e=Name(n))], v) if self.is_member(n) and not self.is_method(v):
+                self.member(n, v, s.loc)
+            case AnnAssign(Expr(e=Name(n)), _, given) if given is not None and self.is_member(n) and not self.is_method(given):
+                self.member(n, given, s.loc)
+            case Assign([Expr(e=Name("_order_"))], v):
+                self.order = v
+            case Assign([Expr(e=Name(n))], v):
                 if n.startswith("_") and n.endswith("_") and not n.startswith("__"):
                     raise SourceError(s.loc, f"{n} in an Enum is not supported yet")
-                return [s]
-            case Assign():
-                raise SourceError(s.loc, "an Enum's members are written one to a line, as NAME = value")
+                if self.reads(v):
+                    self.made.append(("attribute", n, v, s.loc))
+                else:
+                    self.rest.append(s)
+            case Assign(targets, v):
+                self.targets(targets, v, s.loc)
             case FunctionDef(name) if name in ENUM_HOOKS:
                 raise SourceError(s.loc, f"{name} in an Enum is not supported yet")
-            case FunctionDef("__init__") as f:
-                self.has_init = True
-                return [self.init(f, s.loc)]
+            case FunctionDef() as f:
+                self.rest.append(self.method(f, s))
             case _:
-                return [s]
+                self.rest.append(s)
 
-    def init(self, f: FunctionDef, loc: Loc) -> Stmt:
-        """An __init__ takes the name and the value before its own parameters."""
+    def target_name(self, t: Expr) -> str:
+        match t.e:
+            case Name(n) if self.is_member(n):
+                return n
+            case _:
+                raise SourceError(t.loc, "an Enum's member is given its value as NAME = value")
+
+    def targets(self, targets: list[Expr], given: Expr, loc: Loc) -> None:
+        """A = B = 1; A, B = 1, 2; A, B = range(2)."""
+        first = ""
+        for k, t in enumerate(targets):
+            m = At(right_of(loc, k))
+            v = m.name(first) if first != "" else given
+            match t.e:
+                case Name():
+                    n = self.target_name(t)
+                    if first == "":
+                        first = n
+                    self.member(n, v, m.loc)
+                case Tuple(ts) | List(ts):
+                    names = [self.target_name(x) for x in ts]
+                    if first == "" and self.each(names, v, loc, k):
+                        continue
+                    self.several += 1
+                    whole = f"_snk_several{self.several}"
+                    self.made.append(("ignored", whole, self.hook(m, "_items_", [v, self.number(m, len(names))]), m.loc))
+                    for j, n in enumerate(names):
+                        at = At(right_of(loc, k + j))
+                        self.member(n, at.e(Subscript(at.name(whole), self.number(at, j))), at.loc)
+                case _:
+                    self.target_name(t)
+
+    def each(self, names: list[str], v: Expr, loc: Loc, k: int) -> bool:
+        """Whether the values are written out, one for each name: then each is one member's."""
+        match v.e:
+            case Tuple(vs) | List(vs) if len(vs) == len(names) and not any(isinstance(x.e, Starred) for x in vs):
+                for j, n in enumerate(names):
+                    self.member(n, vs[j], right_of(loc, k + j))
+                return True
+            case _:
+                return False
+
+    def method(self, f: FunctionDef, s: Stmt) -> Stmt:
+        at = At(Loc(s.loc.line, s.loc.col, s.loc.line, s.loc.col))
         a = f.args
-        if len(a.posonlyargs) > 0:
-            first = a.posonlyargs[0]
-        elif len(a.args) > 0:
-            first = a.args[0]
-        else:
-            raise SourceError(loc, "__init__ takes self")
-        m = At(loc)
-        given = [m.name("member_name_"), m.name("member_value_")]
-        above = m.call(m.attribute(m.call(m.name("super"), []), "__init__"), given)
-        # (what makes the member gives Anys)
-        given_names = [Arg(n, any_type(first.loc), first.loc) for n in ("member_name_", "member_value_")]
-        own = [first] + given_names
-        posonly = own + a.posonlyargs[1:] if len(a.posonlyargs) > 0 else []
-        args = a.args if len(a.posonlyargs) > 0 else own + a.args[1:]
-        params = Arguments(posonly, args, a.vararg, a.kwonlyargs, a.kw_defaults, a.kwarg, a.defaults)
-        body = [m.s(ExprStmt(above))] + f.body
-        return Stmt(FunctionDef(f.name, params, body, f.decorators, f.returns, f.type_params, f.is_async), loc)
+        params = a.posonlyargs + a.args
+        name, decorators = f.name, f.decorators
+        if name == "_generate_next_value_":
+            if any(kind == "member" for kind, _, _, _ in self.made):
+                raise SourceError(s.loc, "_generate_next_value_ must be defined before members (CPython raises TypeError)")
+            if len(decorators) == 0:
+                decorators = [at.name("staticmethod")]
+        elif name == "__new__" or name == "__init__":
+            if len(params) == 0:
+                raise SourceError(s.loc, "__new__ takes cls" if name == "__new__" else "__init__ takes self")
+            self.first = params[0].name
+            read = map_block(self.new_call if name == "__new__" else self.init_call, [s])[0]
+            match read.s:
+                case FunctionDef() as g:
+                    f = g
+                case _:
+                    pass
+            decorators = f.decorators
+            if name == "__new__":
+                name = "_new_" + word(self.name)
+                decorators = [at.name("classmethod")]
+            else:
+                name = "_init_" + word(self.name)
+        else:  # (enum.property: what it does beside the built-in one is for a member of its name)
+            decorators = [name_expr("property", d.loc) if self.enums.of_enum(d) == "property" else d for d in decorators]
+        return Stmt(FunctionDef(name, f.args, f.body, decorators, f.returns, f.type_params, f.is_async), s.loc)
+
+    def new_call(self, x: Expr) -> Expr:
+        """object.__new__(cls) in the __new__."""
+        match x.e:
+            case Call(Expr(e=Attribute(o, "__new__")) as f, [Expr(e=Name(k)), *args], kws) if k == self.first:
+                name = ""
+                match o.e:
+                    case Call(Expr(e=Name("super"))):
+                        if self.info.new_of is None:
+                            raise SourceError(x.loc, self.own_new())
+                        name = "_new_" + word(self.info.new_of)
+                    case Name(b) if b in self.enums.known and self.enums.known[b].new_of is not None:
+                        name = "_new_" + word(self.enums.known[b].new_of or "")
+                    case Name("object" | "int" | "str"):
+                        name = "_blank_"
+                    case _:
+                        return x
+                return Expr(Call(Expr(Attribute(name_expr(self.first, o.loc), name), f.loc), args, kws), x.loc)
+            case _:
+                return x
+
+    def own_new(self) -> str:
+        kind = {"StrEnum": "str", "IntEnum": "int", "IntFlag": "int"}.get(self.info.root, "object")
+        more = "" if self.info.root in ["Enum", "Flag"] else ", value"
+        what = "super().__new__() is Enum's own, which looks a member up (CPython raises an error here): make the object with"
+        return f"{what} {kind}.__new__(cls{more})"
+
+    def init_call(self, x: Expr) -> Expr:
+        """super().__init__() and B.__init__(self) in the __init__."""
+        match x.e:
+            case Call(Expr(e=Attribute(Expr(e=Call(Expr(e=Name("super")))) as o, "__init__")) as f, args, kws):
+                above = self.info.init_of
+                if above is None:  # (Enum's own does nothing)
+                    return Expr(Constant("None", b""), x.loc)
+                up = Expr(Attribute(name_expr(self.first, o.loc), "_init_" + word(above)), f.loc)
+                return Expr(Call(up, args, kws), x.loc)
+            case Call(Expr(e=Attribute(Expr(e=Name(k)) as o, "__init__")) as f, args, kws) if k in self.enums.known:
+                above = self.enums.known[k].init_of
+                if above is None:
+                    return x
+                return Expr(Call(Expr(Attribute(o, "_init_" + word(above)), f.loc), args, kws), x.loc)
+            case _:
+                return x
+
+    def typed(self, v: Expr) -> Expr | None:
+        """The value that the type makes of v, where that needs no call."""
+        root = self.info.root
+        ints = root in ["IntEnum", "Flag", "IntFlag"]
+        match v.e:
+            case Constant("int", text) if self.info.mixed == "str":
+                n = small_int(text)
+                return None if n is None else Expr(Constant("str", str(n).encode("ascii")), v.loc)
+            case Constant("bool", text) if self.info.mixed == "str":
+                return Expr(Constant("str", b"True" if text == b"1" else b"False"), v.loc)
+            case Constant("str", _) if root == "StrEnum":
+                return v
+            case Constant("int", _) | UnaryOp("USub", Expr(e=Constant("int", _))) if ints:
+                return v
+            case _:
+                return v if root in ["Enum", "Flag"] else None
+
+    def is_auto(self, x: Expr) -> bool:
+        match x.e:
+            case Call(f, [], []):
+                return self.enums.of_enum(f) == "auto"
+            case Call(Expr(e=Name(n)), [_], []):
+                return n == MADE_AUTO
+            case _:
+                return False
+
+    def uses_raw(self) -> bool:
+        members = {n: True for kind, n, _, _ in self.made if kind == "member"}
+        for _, _, v, _ in self.made:
+            own = class_scope(v)
+            for x in names_in(v):
+                match x.e:
+                    case Name(n):
+                        if n in members and x.loc in own:
+                            return True
+                    case _:
+                        if self.is_auto(x):
+                            return True
+        return False
 
     def value(self, x: Expr) -> Expr:
         m = At(x.loc)
         match x.e:
-            case Name(n) if n in self.seen and x.loc in self.scope:  # a member named in the body: its value
-                return m.attribute(m.name(class_attr(self.name, n)), "_value_")
-            case Call(Expr(e=Name("auto") | Attribute(Expr(e=Name()), "auto")), [], []):
-                return self.auto(m, m.e(Constant("int", b"1")))
-            case Call(Expr(e=Name(made)), [start], []) if made == MADE_AUTO:
-                return self.auto(m, start)
+            case Name(n) if x.loc in self.scope and n in self.given:
+                k = self.given[n]
+                if k >= 0:
+                    return m.e(Subscript(self.var(m, "_raw_"), self.number(m, k)))
+                return self.var(m, n if k == ATTRIBUTE else "_snk_ignored_" + n)
+            case Name(n) if x.loc in self.scope and n in self.attributes:
+                return self.var(m, n)
+            case Call(_, args) if self.is_auto(x):
+                start = args[0] if len(args) > 0 else self.number(m, 1)
+                name = m.text(self.making)
+                raw = self.var(m, "_raw_")
+                if self.info.next:
+                    values = m.call(m.name(hidden_builtin("list")), [raw])
+                    return self.hook(m, "_generate_next_value_", [name, start, self.number(m, self.count), values])
+                return self.hook(m, "_auto_" if self.info.mixed is None else "_count_", [raw, name, start])
             case _:
                 return x
 
-    def auto(self, m: At, start: Expr) -> Expr:
-        """The value of auto(), `start` where it is the first."""
-        given = [m.name(class_attr(self.name, MEMBERS)), m.text(self.making), start]
-        return m.call(m.attribute(m.name(self.name), "_auto_"), given)
-
-    def made(self, n: str, given: Expr, loc: Loc) -> list[Stmt]:
+    def one(self, kind: str, n: str, given: Expr, loc: Loc, raw: bool) -> list[Stmt]:
         self.making = n
         self.scope = class_scope(given)
         v = Mapper(self.value).expr(given)
-        if n in self.seen:
-            what = f"'{n}' already defined as a member of {self.name} (CPython raises TypeError)"
-            raise SourceError(loc, what)
-        self.seen[n] = True
         m = At(loc)
         var = class_attr(self.name, n)
-        if not self.has_init:
-            # (the member is an object of the class, which nothing else gives the variable: _add_ gives an Any)
-            return [m.s(AnnAssign(m.name(var), m.name(self.name), self.added(m, n, v, []), True))]
-        # __init__ takes a tuple's items, or the value
-        items: list[Expr] = []
-        match v.e:
-            case Tuple(xs):
-                for i, x in enumerate(xs):
-                    match x.e:
-                        case Constant() | UnaryOp("USub", Expr(e=Constant())):  # (of the type it is)
-                            items.append(x)
-                        case _:
-                            at = At(x.loc)
-                            items.append(at.e(Subscript(m.name(var), at.e(Constant("int", str(i).encode("utf-8"))))))
-            case Constant() | UnaryOp() | BinOp() | List() | Dict() | Set() | JoinedStr():
-                items.append(m.name(var))
-            case _:
-                what = "a member of an Enum with an __init__ is written as a literal here: whether"
-                raise SourceError(loc, f"{what} {n} is a tuple, whose items __init__ takes, is not known")
-        return [m.assign(var, v), m.assign(var, self.added(m, n, m.name(var), items))]
+        if kind == "attribute":
+            self.given[n] = ATTRIBUTE
+            return [m.assign(var, v)]
+        if kind == "ignored":
+            self.given[n] = IGNORED
+            return [m.assign(class_attr(self.name, "_snk_ignored_" + n), v)]
+        if n == "mro":
+            raise SourceError(loc, "invalid enum member name(s) 'mro' (CPython raises ValueError)")
+        if n in ["name", "value"]:
+            raise SourceError(loc, f"an Enum's member called {n} is not supported in dynamic code yet")
+        if n in self.given:
+            what = f"'{n}' already defined as a member of {self.name} (CPython raises TypeError)"
+            raise SourceError(loc, what)
+        self.given[n] = self.count
+        self.count += 1
+        held = m.name(var) if raw else v
+        out: list[Stmt] = []
+        if raw:
+            out.append(m.assign(var, v))
+            out.append(m.s(ExprStmt(m.call(m.attribute(self.var(m, "_raw_"), "append"), [held]))))
+        if self.info.new_of is not None or self.info.init_of is not None:
+            new = self.of_class(m, "_new_", self.info.new_of)
+            init = self.of_class(m, "_init_", self.info.init_of)
+            member = self.hook(m, "_made_", [m.text(n), held, new, init])
+        else:
+            member = m.call(m.name(MEMBER_CALL), [m.name(self.name), m.text(n), self.of_type(m, v, held)])
+        args = [self.var(m, MEMBERS), member]
+        if self.info.is_flags():
+            args.insert(1, self.var(m, "_flags_"))
+        out.append(m.assign(var, self.hook(m, "_add_flag_" if self.info.is_flags() else "_add_", args)))
+        return out
 
-    def added(self, m: At, n: str, value: Expr, items: list[Expr]) -> Expr:
-        member = m.call(m.name(MEMBER_CALL), [m.name(self.name), m.text(n), value] + items)
-        add = m.attribute(m.name(self.name), "_add_")
-        return m.call(add, [m.name(class_attr(self.name, MEMBERS)), member])
+    def of_class(self, m: At, prefix: str, cname: str | None) -> Expr:
+        return m.attribute(m.name(self.name), prefix + ("plain_" if cname is None else word(cname)))
+
+    def of_type(self, m: At, v: Expr, held: Expr) -> Expr:
+        t = self.typed(v)
+        if t is None:
+            return self.hook(m, "_as_" if self.info.mixed is None else "_as_any_", [held])
+        return held if self.info.root in ["Enum", "Flag"] else t
+
+    def is_check(self, d: Expr) -> bool:
+        match d.e:
+            case Call(f):
+                return self.enums.of_enum(f) in ["unique", "verify"]
+            case _:
+                return self.enums.of_enum(d) in ["unique", "verify"]
+
+    def new_flags(self, m: At, boundary: Expr | None) -> Expr:
+        if boundary is None:
+            boundary = m.e(Constant("None", b""))
+            match self.c.bases[0].e:
+                case Name(b) if b in self.enums.known:
+                    boundary = m.attribute(m.name(class_attr(b, "_flags_")), "boundary")
+                case _:
+                    pass
+        return self.hook(m, "_new_flags_", [boundary])
+
+    def module(self) -> list[Stmt]:
+        c = self.c
+        info = self.info
+        given = [k.value for k in c.keywords if k.arg == "boundary"]
+        if len(given) > 0 and not info.is_flags():
+            raise SourceError(self.loc, "boundary= of an Enum that is no Flag is not supported")
+        self.names_of_ignored()
+        for s in c.body:
+            self.stmt(s)
+        if self.has("__new__"):
+            info.new_of = c.name
+        if self.has("__init__"):
+            info.init_of = c.name
+        info.next = info.next or self.has("_generate_next_value_")
+        for s in self.rest:
+            match s.s:
+                case Assign([Expr(e=Name(n))], _):
+                    self.attributes[n] = True
+                case AnnAssign(Expr(e=Name(n)), _, value) if value is not None:
+                    self.attributes[n] = True
+                case _:
+                    pass
+        raw = self.uses_raw()
+        made = [s for kind, n, v, loc in self.made for s in self.one(kind, n, v, loc, raw)]
+        checks = [d for d in c.decorators if self.is_check(d)]
+        decorators = [d for d in c.decorators if not self.is_check(d)]
+        keywords = [k for k in c.keywords if k.arg != "boundary"]
+        rest = self.rest if len(self.rest) > 0 else [Stmt(Simple("Pass"), self.loc)]
+        at = At(self.loc)
+        end = At(Loc(self.loc.end_line, self.loc.end_col, self.loc.end_line, self.loc.end_col))
+        out = [at.s(ClassDef(c.name, c.bases, keywords, rest, decorators, c.type_params))]
+        out.append(at.assign(class_attr(c.name, MEMBERS), at.e(Dict([], []))))
+        if raw:
+            out.append(at.assign(class_attr(c.name, "_raw_"), at.e(List([]))))
+        if info.is_flags():
+            out.append(end.assign(class_attr(c.name, "_flags_"), self.new_flags(end, given[0] if len(given) > 0 else None)))
+        out.extend(made)
+        if info.is_flags() and self.count > 0:
+            out.append(end.s(ExprStmt(self.hook(end, "_all_made_", [self.var(end, MEMBERS), self.var(end, "_flags_")]))))
+        if self.order is not None:
+            m = At(Loc(self.loc.line, self.loc.col + 1, self.loc.end_line, self.loc.end_col))  # (reported at the class statement)
+            out.append(m.s(ExprStmt(self.hook(m, "_in_order_", [self.var(m, MEMBERS), self.order]))))
+        for d in reversed(checks):  # (where the class has its name)
+            last = At(Loc(self.loc.end_line, self.loc.end_col + 1, d.loc.end_line, d.loc.end_col))
+            out.append(last.s(ExprStmt(Expr(Call(d, [last.name(c.name)], []), d.loc))))
+        return out
+
+
+ATTRIBUTE = -1  # what a name that is no member stands for in EnumClass.given
+IGNORED = -2
+
+
+def right_of(loc: Loc, k: int) -> Loc:
+    return Loc(loc.line, loc.col + k, loc.end_line, loc.end_col)
+
+
+def names_in(x: Expr) -> list[Expr]:
+    """The names and the calls in an expression."""
+    out = [y for c in children(x) for y in names_in(c)]
+    match x.e:
+        case Name() | Call():
+            out.append(x)
+        case _:
+            pass
+    return out
 
 
 # -- `max = max` at a module's top ------------------------------------------------------------------------------------
@@ -1096,6 +1450,7 @@ class Defaults:
                     pass
         fields = not in_loop and any(is_dataclass_mark(d) for d in c.decorators)
         before: list[Stmt] = []
+        checks: list[Stmt] = []
         body: list[Stmt] = []
         for s in c.body:
             match s.s:
@@ -1112,12 +1467,15 @@ class Defaults:
                     var = default_var(path, c.name, x)
                     # (of the field's type, so that every object gets one value, made once)
                     before.append(m.assign(var, d) if c.type_params else Stmt(AnnAssign(m.name(var), ann, d, True), d.loc))
+                    # (dataclasses looks at it when the decorator runs)
+                    mark = At(next(k.loc for k in c.decorators if is_dataclass_mark(k)))
+                    checks.append(mark.s(ExprStmt(mark.call(mark.name(FIELD_VALUE), [mark.text(x), mark.name(var)]))))
                     factory = m.e(Lambda(Arguments([], [], None, [], [], None, []), m.name(var)))
                     made_by = m.e(Call(m.name("field"), [], [Keyword("default_factory", factory, d.loc)]))
                     body.append(Stmt(AnnAssign(t, ann, made_by, simple), s.loc))
                 case _:
                     body.append(s)
-        return (before, ClassDef(c.name, c.bases, c.keywords, body, c.decorators, c.type_params))
+        return (before + checks, ClassDef(c.name, c.bases, c.keywords, body, c.decorators, c.type_params))
 
     def block(self, path: list[str], ss: list[Stmt], in_loop: bool) -> list[Stmt]:
         out: list[Stmt] = []

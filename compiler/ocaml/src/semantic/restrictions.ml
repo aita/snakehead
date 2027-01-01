@@ -167,11 +167,7 @@ let defaults (ps : param list) = List.iter (fun p -> Option.iter (outside ~top:f
 
 let func (f : func) =
   defaults f.fsig.params;
-  body ~gen:(f.generator <> None) ~params:f.fsig.params f.body;
-  if f.generator <> None then
-    match Cpp_shape.generator_member_clash f with
-    | Some v -> error f.floc_ "a local of generator %s named %s is not supported yet" f.name v.vname
-    | None -> ()
+  body ~gen:(f.generator <> None) ~params:f.fsig.params f.body
 
 (* A closure: its captured values are the parameters of its struct's operator(). A closure in
    a method of a class (other than a value class) is defined after the classes, which a

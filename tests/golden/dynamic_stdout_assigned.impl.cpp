@@ -215,7 +215,7 @@ void snk_h_top()
     ::snk::io::TextIOWrapper* _own_sys_stdout_1 = ::snk::io::_own_sys_stdout();  SNK_CHECK(27);
     ::snk::io::_set_sys_stdout(_own_sys_stdout_1);  SNK_CHECK(27);
     py::print("out");  SNK_GC();
-    ::snk::_dyn_contextlib::snk_h_init();
+    ::snk::_dyn_contextlib::snk_h_init();  SNK_CHECK(31);
     Any _dyn_with_mgr_37_5 = py::box(py::init(py::make<Tee>()));
             SNK_KEEP(_dyn_with_mgr_37_5); SNK_GC();
     Any _dyn_with_got_37_5 = py::dyn::callmethod(site_enter_1, _dyn_with_mgr_37_5, {});

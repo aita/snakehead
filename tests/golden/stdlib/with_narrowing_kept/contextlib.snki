@@ -1,6 +1,6 @@
 snakehead-interface 1
 module contextlib (../../stdlib/contextlib.py)
-imports 
+imports snakehead_group_parts
 class _GeneratorContextManager: heap
   field gen: Generator[T, None, None]
   def __init__(gen: Generator[T, None, None]) -> None: noalloc; escapes gen
@@ -11,5 +11,7 @@ class suppress: heap
   field _exceptions: tuple[type[BaseException], ...]
   def __init__(exceptions: tuple[type[BaseException], ...]) -> None: noalloc; escapes exceptions
   def __enter__() -> None: noalloc
-  def __exit__(exctype: type[BaseException] | None, excinst: BaseException | None, exctb: TracebackType | None) -> bool: noalloc; escapes exctype
-cpp-interface 72fda3f74e2e08bd976167add56a1588
+  def __exit__(exctype: type[BaseException] | None, excinst: BaseException | None, exctb: TracebackType | None) -> bool: may raise IndexError, BaseException; may allocate; escapes self, exctype, excinst
+  def _takes(exc: BaseException) -> bool: noalloc
+def $init() -> None: may allocate
+cpp-interface e4f494704478f9ea05515c7bf77bf6c5

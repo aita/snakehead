@@ -1635,6 +1635,7 @@ list<Any> sent()
 {
     SNK_DEF("sent", 68, list<Any>);
 
+    static constinit const py::dyn::Site site_close_1{"close"};
     fn<Generator<Any, Any, Any>*(Any)> gen = gen_closure_4{};
             SNK_ROOTS(gen, (Generator<Any, Any, Any>*) result_2, (Generator<Any, Any, Any>*) g,
                     (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (list<Any>) out_);
@@ -1650,7 +1651,8 @@ list<Any> sent()
     Any tmp_4 = py::next_or_stop(g);  SNK_KEEP(tmp_4); SNK_CHECK_GC(77);
     list<Any> out_{tmp_1, tmp_2, tmp_3, tmp_4};
             SNK_KEEP(out_); SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4);
-    py::close_by_hand(g);  SNK_DROP(g); SNK_CHECK_GC(78);
+    py::dyn::callmethod(site_close_1, py::dyn::from_generator(g), {});
+            SNK_DROP(g); SNK_CHECK_GC(78);
     return out_;
 }
 

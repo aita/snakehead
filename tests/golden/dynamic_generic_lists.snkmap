@@ -570,15 +570,15 @@ file _dyn_bisect.cppm ../../stdlib/_dyn_bisect.py
 file _dyn_bisect.impl.cpp ../../stdlib/_dyn_bisect.py
 file _dyn_random.cppm ../../stdlib/_dyn_random.py
 file _dyn_random.impl.cpp ../../stdlib/_dyn_random.py
-35 16 def choice(seq):
-39 17 """Choose a random element from a non-empty sequence."""
-41 18 n = len(seq)
-45 19 if not n:
-48 20 raise IndexError("Cannot choose from an empty sequence")
-52 21 return seq[random.randrange(n)]
-60 11 import math
-65 12 import random
-70 11 import math
+36 16 def choice(seq):
+40 17 """Choose a random element from a non-empty sequence."""
+42 18 n = len(seq)
+46 19 if not n:
+49 20 raise IndexError("Cannot choose from an empty sequence")
+53 21 return seq[random.randrange(n)]
+62 11 import math
+67 12 import random
+72 11 import math
 file dynamic_generic_lists.cppm dynamic_generic_lists.py
 30 4 class D:
 file dynamic_generic_lists.impl.cpp dynamic_generic_lists.py

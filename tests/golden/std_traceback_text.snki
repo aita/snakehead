@@ -10,7 +10,7 @@ class Temp: heap
   def kelvin() -> float: may raise ValueError; noalloc
 def outer() -> int: may raise ZeroDivisionError, RecursionError; may allocate
 def chained() -> None: may raise ValueError, RuntimeError, RecursionError; may allocate
-def main() -> None: may raise RecursionError, KeyboardInterrupt, UnicodeEncodeError, ValueError; may allocate
-def $init() -> None: may raise RecursionError, KeyboardInterrupt, UnicodeEncodeError, ValueError; may allocate
-def $start() -> None: may raise RecursionError, KeyboardInterrupt, UnicodeEncodeError, ValueError; may allocate
+def main() -> None: may raise RecursionError, KeyboardInterrupt, UnicodeEncodeError, ValueError, TypeError, MemoryError, OverflowError, IndexError; may allocate
+def $init() -> None: may raise RecursionError, KeyboardInterrupt, UnicodeEncodeError, ValueError, TypeError, MemoryError, OverflowError, IndexError; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, UnicodeEncodeError, ValueError, TypeError, MemoryError, OverflowError, IndexError; may allocate
 cpp-interface 31902f03ee108d4ea343d5327a9049fa

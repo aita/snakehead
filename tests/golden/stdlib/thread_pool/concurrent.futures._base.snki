@@ -27,8 +27,8 @@ class Future: heap
   field _waiters: list[_Waiter[T]]
   field _done_callbacks: list[Callable[[Future[T]], Any]]
   def __init__() -> None: may allocate
-  def _call_back(fn: Callable[[Future[T]], Any]) -> None: may raise KeyboardInterrupt, BaseException, ValueError, UnicodeEncodeError, LookupError, Exception, RecursionError, io.UnsupportedOperation, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, AssertionError; may allocate; escapes self
-  def _invoke_callbacks() -> None: may raise KeyboardInterrupt, BaseException, ValueError, UnicodeEncodeError, LookupError, Exception, RecursionError, io.UnsupportedOperation, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, AssertionError; may allocate; escapes self
+  def _call_back(fn: Callable[[Future[T]], Any]) -> None: may raise KeyboardInterrupt, BaseException, ValueError, UnicodeEncodeError, LookupError, Exception, RecursionError, io.UnsupportedOperation, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, AssertionError, KeyError; may allocate; escapes self
+  def _invoke_callbacks() -> None: may raise KeyboardInterrupt, BaseException, ValueError, UnicodeEncodeError, LookupError, Exception, RecursionError, io.UnsupportedOperation, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, AssertionError, KeyError; may allocate; escapes self
   def __repr__() -> str: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, IndexError, TypeError; may allocate
   def cancel() -> bool: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, IndexError, KeyError, BaseException, UnicodeEncodeError, LookupError, Exception, RecursionError, io.UnsupportedOperation, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes self
   def cancelled() -> bool: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError; may allocate

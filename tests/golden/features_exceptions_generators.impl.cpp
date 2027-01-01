@@ -853,7 +853,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    features_exceptions_generators::main();  SNK_CHECK_GC(172);
+    ::snk::contextlib::snk_h_init();  SNK_GC();
+
+    features_exceptions_generators::main();  SNK_CHECK(172);
 }
 
 // The module's initialisation (features_exceptions_generators.py's top): it runs once, at the first

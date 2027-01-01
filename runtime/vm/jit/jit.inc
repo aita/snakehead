@@ -1124,6 +1124,20 @@ JH(h_dyn)
     R[a] = v;
     return 0;
 }
+// a ** b of two Anys: of floats at once
+JH(h_dpow)
+{
+    const Word x[2] = {R[opB(ins)], R[opC(ins)]};
+    if (anyw::is_float(x[0]) && anyw::is_float(x[1])) [[likely]] {
+        const double base = any_float(x[0]);
+        if (base > 0.0) [[likely]]
+            if (const double r = std::pow(base, any_float(x[1])); std::isfinite(r)) [[likely]] {
+                R[opA(ins)] = box_float(r);
+                return 0;
+            }
+    }
+    return h_dyn(R, ins, im, ip, cell);
+}
 // The builtins a loop asks most, each by a function of its own: found by the name when the code is made (what a
 // module defines itself under such a name, or assigns later, is no Builtin operation)
 template <bool Less>
@@ -1425,16 +1439,16 @@ std::uint64_t h_holds(Word* R, std::uint32_t ins)
     auto mode = static_cast<ResumeMode>(ip[1] & 0x7f);
     const std::uint32_t a = opA(ins);
     if (mode == M_DROP) {
-        if (o->type == &dyniter_class.gctype && static_cast<DynIter*>(o)->kind == DI_GEN)
+        if (is_dyniter_type(o->type) && static_cast<DynIter*>(o)->kind == DI_GEN)
             o = static_cast<DynIter*>(o)->src.p;
-        if (o->type != &dyniter_class.gctype && static_cast<GenObj*>(o)->state != G_FINISHED)
+        if (!is_dyniter_type(o->type) && static_cast<GenObj*>(o)->state != G_FINISHED)
             return 0;
         R[a].u = 0;
         return reinterpret_cast<std::uint64_t>(on);
     }
     if (mode != M_FOR && mode != M_FORANY && mode != M_NEXT && mode != M_SEND)
         return 0;
-    if (o->type == &dyniter_class.gctype) {
+    if (is_dyniter_type(o->type)) {
         if (static_cast<DynIter*>(o)->kind != DI_GEN) {
             Word x;
             if ((ip[1] & 0x200) != 0 ? step_apart(static_cast<DynIter*>(o), &x) : dyn_step(static_cast<DynIter*>(o), &x)) {
@@ -1486,7 +1500,7 @@ std::uint64_t h_resume(Word* R, std::uint32_t ins, const std::uint32_t* ip, void
 {
     Object* const o = R[opB(ins)].p;
     auto* const g = static_cast<GenObj*>(o);
-    if ((ip[1] & 0x1ff) != M_FOR || o->type == &dyniter_class.gctype || g->state != G_SUSPENDED || g->exc != nullptr) [[unlikely]]
+    if ((ip[1] & 0x1ff) != M_FOR || is_dyniter_type(o->type) || g->state != G_SUSPENDED || g->exc != nullptr) [[unlikely]]
         return h_resume_any(R, ins, ip, on);
     const Func* const f = g->fn;
     if (f->countdown != 1 || f->jit == nullptr || nframes >= frame_limit) [[unlikely]]
@@ -2055,6 +2069,14 @@ bool Compiler::dynamic(std::uint32_t pc, std::uint32_t w)
         wrote_t(a);
         return true;
     }
+    case DOp::Pow:
+        if (two)
+            helper(pc, &h_dpow, a);
+        else {
+            by_oper(emit(ST_OPER, pc));
+            wrote_t(a);
+        }
+        return true;
     DB(case DOp::Lt:, DLT)
     DB(case DOp::Le:, DLE)
     DB(case DOp::Gt:, DGT)
@@ -2160,7 +2182,7 @@ bool Compiler::dynamic(std::uint32_t pc, std::uint32_t w)
     case DOp::Iter:
         helper(pc, two ? &h_dyn : &h_iter, a);
         return true;
-    case DOp::Pow: case DOp::IPow: case DOp::MatMul: case DOp::IMatMul:
+    case DOp::IPow: case DOp::MatMul: case DOp::IMatMul:
         by_oper(emit(ST_OPER, pc));
         wrote_t(a);
         return true;
@@ -2735,7 +2757,7 @@ bool Compiler::run(FnCode* out)
         case H_frames_last: v = reinterpret_cast<std::uint64_t>(&frame_last); break;
         case H_list_word_type: v = reinterpret_cast<std::uint64_t>(&ListObject<Word>::gc_type); break;
         case H_str_type: v = reinterpret_cast<std::uint64_t>(&StrObject::gc_type); break;
-        case H_dyniter_type: v = reinterpret_cast<std::uint64_t>(&dyniter_class.gctype); break;
+        case H_dyniter_type: v = reinterpret_cast<std::uint64_t>(&dyniter_classes[0].gctype); break;
         case H_tuple_type: v = reinterpret_cast<std::uint64_t>(&tuple_class.gctype); break;
         case H_bytes_type: v = reinterpret_cast<std::uint64_t>(&BytesObject::gc_type); break;
 #if defined(SNAKEHEAD_THREADS)   // (one's bytes are read under its lock)

@@ -6,8 +6,9 @@
 // does not read like the Python.
 //
 // random for dynamic code: choice(), choices() and sample() of any value with a length and an item
-//         at each index
-// (compiler/ocaml/src/syntax/twins.ml), by the typed module's randrange() and random().
+//         at each index, and triangular(),
+// which may give back an argument as it got it (compiler/ocaml/src/syntax/twins.ml), by the typed
+//         module's randrange() and random().
 //
 // Adapted from CPython 3.14's Lib/random.py. Copyright (c) 2001 Python Software Foundation; All
 //         Rights Reserved.

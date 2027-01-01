@@ -1,0 +1,15 @@
+snakehead-interface 1
+module exception_groups (exception_groups.py)
+imports snakehead_groups traceback
+class Bad(Exception): heap
+  field code: int
+  def __init__(code: int) -> None: may raise ValueError, RecursionError; may allocate; escapes code
+class Stop(BaseException): heap
+class Mine(snakehead_groups.ExceptionGroup): heap
+def collect(errors: list[Exception]) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseExceptionGroup, ExceptionGroup, Bad, Stop, Mine, BaseException, KeyboardInterrupt; may allocate; escapes errors
+def work(errors: list[Exception]) -> int: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseExceptionGroup, ExceptionGroup, Bad, Stop, Mine, KeyboardInterrupt; may allocate; escapes errors
+def f(x: Exception) -> str: may raise AttributeError; may allocate
+def h(x: ExceptionGroup) -> int: may raise AttributeError; noalloc
+def $init() -> None: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseExceptionGroup, ExceptionGroup, Bad, Stop, Mine, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseExceptionGroup, ExceptionGroup, Bad, Stop, Mine, UnicodeEncodeError, KeyboardInterrupt; may allocate
+cpp-interface e62db7f89d9ef8769467ae840737d09f

@@ -613,6 +613,7 @@ and hint_spelled (u : unit_in) (t : ty) : string =
     end else
       match List.find_opt (fun (_, (_, x)) -> x = c.cname) u.imports with
       | Some (n, _) -> n
+      | None when c.cname = "complex" && c.cmod = Syntax.Complex_forms.module_name -> c.cname
       | None -> not_imported u c.cmod c.cname in
   match t with
   | TClass { cself = true; _ } when List.exists (fun (n, (_, x)) -> n = "Self" && x = "Self") u.imports -> "Self"
@@ -1437,6 +1438,10 @@ let keep_cached (r : result) =
       | _ -> ()) r.fns;
   !kept
 
+(* The functions of the source, without those that Syntax.Complex_forms.both wrote beside them *)
+let shown (r : result) = List.filter (fun ff -> not (Syntax.Complex_forms.is_real ff.fdef.fname)) r.fns
+let shown_vars (r : result) = List.filter (fun v -> not (Syntax.Complex_forms.in_copy v.vloc)) r.vars
+
 (* Each filled signature and annotation, with its file and line, in source order. *)
 (* (a class's attribute, which a variable of the module holds: Class_consts) *)
 let shown_target t = Option.value (Hashtbl.find_opt Syntax.Diag.shown_names t) ~default:t
@@ -1448,8 +1453,8 @@ let report (r : result) =
       | [] -> []
       | fm :: _ ->
         let own = if fm.params <> [] || fm.ret <> None || fm.tparams <> [] then [ (ff.fu.display, ff.fstmt.sloc.line, signature_text ff fm) ] else [] in
-        own @ List.filter_map (fun (l, t) -> Option.map (fun tg -> (ff.fu.display, l.A.line, as_written (tg ^ ": " ^ t))) (target_at ff.fdef.body l)) fm.locals) r.fns
-              @ List.map (fun v -> (v.vu.display, v.vloc.line, as_written (shown_target v.vtarget ^ ": " ^ v.vhint))) r.vars
+        own @ List.filter_map (fun (l, t) -> Option.map (fun tg -> (ff.fu.display, l.A.line, as_written (tg ^ ": " ^ t))) (target_at ff.fdef.body l)) fm.locals) (shown r)
+              @ List.map (fun v -> (v.vu.display, v.vloc.line, as_written (shown_target v.vtarget ^ ": " ^ v.vhint))) (shown_vars r)
               @ Hashtbl.fold (fun (file, (at : A.loc)) (t : Syntax.Memo.types) acc -> (file, at.line, t.line) :: acc) Syntax.Memo.found [] in
   let order d = match List.find_index (fun (u : unit_in) -> u.display = d) r.units with Some i -> i | None -> 0 in
   let lines = List.stable_sort (fun (d, l, _) (d', l', _) -> compare (order d, l) (order d', l')) lines in
@@ -1529,8 +1534,8 @@ let annotated_source (r : result) (u : unit_in) =
         let close = skip_balanced !i '(' ')' 0 in
         (match fm.ret with Some t -> insert close (" -> " ^ t) | None -> ());
         List.iter (fun (l, t) -> name_hint l t) fm.locals
-      | _ -> ()) r.fns;
-  List.iter (fun v -> if v.vu.py = u.py then name_hint v.vloc v.vhint) r.vars;
+      | _ -> ()) (shown r);
+  List.iter (fun v -> if v.vu.py = u.py then name_hint v.vloc v.vhint) (shown_vars r);
   let orig = Syntax.Parse.module_ src in
   let doc, after = import_lines orig.body in
   let future = if needs_future r u orig.body then future_import ^ "\n" else "" in

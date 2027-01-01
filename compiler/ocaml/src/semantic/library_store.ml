@@ -110,6 +110,9 @@ let tables =
            Table { table = Made.alone; mine = by_name };
            Table { table = Dynamic.attr_places; mine = by_file3 };
            Table { table = Dynamic.attr_values; mine = by_file3 };
+           Table { table = Dynamic.own_enums; mine = by_file };
+           Table { table = Dynamic.flag_enums; mine = by_file };
+           Table { table = Dynamic.enum_values; mine = by_file };
            Table { table = Typed_loops.made; mine = by_file3 } ]
 
 (* What a module told: the entries of each of [tables], the attributes without an order (Dynamic.not_in_order), whether it has a := *)

@@ -46,7 +46,7 @@ inline bool snk_h_set_args{};
 inline Any _dyn_args_24_0{};
 inline bool snk_h_set_Zudyn_args_24_0{};
 inline Iterator<str>* it{};
-inline Iterator<Int>* g{};
+inline Any g{};
 inline Any a{};
 inline Any b{};
 inline Any bad{};

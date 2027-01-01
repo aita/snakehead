@@ -39,14 +39,17 @@ struct Same : Object {
     SNK_SMALL bool eq_(Any other);
 
     // L39: class Same:
-    SNK_SMALL str repr_();
+    str repr_();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 inline list<std::variant<Int, str>> ALL = list<std::variant<Int, str>>::of_object(nullptr);
+inline bool snk_h_set_ALL{};
 inline list<std::variant<Int, str>> ITEMS = list<std::variant<Int, str>>::of_object(nullptr);
+inline bool snk_h_set_ITEMS{};
 inline list<std::variant<Same*, str>> EQUAL = list<std::variant<Same*, str>>::of_object(nullptr);
+inline bool snk_h_set_EQUAL{};
 
 // L12: def taken_at(n):
 void taken_at(Int n);

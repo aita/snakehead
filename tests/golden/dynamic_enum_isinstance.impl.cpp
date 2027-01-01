@@ -22,22 +22,27 @@ namespace py = snakehead;
 using py::Any, py::Int, py::Object, py::list, py::str;
 
 // L12: class I(int, Enum):
-SNK_SMALL str I::str_()
+str I::str_()
 {
     SNK_DEF("__str__", 12, str);
 
     py::Unrooted unrooted_;
-    static constinit const py::dyn::Site site_name_1{"_name_"};
-            SNK_ROOTS(this, (Any) snk_u, (Any) tmp_1);
+    static constinit const py::dyn::Site site_name_1{"__name__"};
+    static constinit const py::dyn::Site site_name_2{"_name_"};
+            SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_3, (Any) snk_u, (Any) tmp_4);
     // L12: class I(int, Enum):
     //          A = 1
 
-    Any snk_u = py::box(str("I."));  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
-    Any tmp_2 = py::dyn::getattr(site_name_1, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(12);
-    Any tmp_3 = py::dyn::add(snk_u, tmp_2);  SNK_CHECK(12);
-    str tmp_4 = py::dyn::to_str(tmp_3);  SNK_CHECK(12);
-    return tmp_4;
+    Any tmp_2 = py::dyn::type_of(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(12);
+    Any tmp_3 = py::dyn::getattr(site_name_1, tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(12);
+    Any snk_u = py::box(str("."));  SNK_KEEP(snk_u); SNK_GC();
+    Any tmp_4 = py::box(this);  SNK_KEEP(tmp_4); SNK_CHECK_GC(12);
+    Any tmp_5 = py::dyn::getattr(site_name_2, tmp_4);  SNK_DROP(tmp_4); SNK_CHECK(12);
+    Any tmp_6 = py::dyn::add(snk_u, tmp_5);  SNK_DROP(snk_u); SNK_CHECK(12);
+    Any tmp_7 = py::dyn::add(tmp_3, tmp_6);  SNK_CHECK(12);
+    str tmp_8 = py::dyn::to_str(tmp_7);  SNK_CHECK(12);
+    return tmp_8;
 }
 
 // L12: class I(int, Enum):
@@ -148,9 +153,13 @@ void snk_h_top()
     dynamic_enum_isinstance::snk_u_Zudyncls_SZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_enum_isinstance::snk_h_set_Zudyncls_SZd_ZuZumembers_Zu = false;
+    dynamic_enum_isinstance::snk_u_Zudyncls_SZd_A = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_isinstance::snk_h_set_Zudyncls_SZd_A = false;
     dynamic_enum_isinstance::snk_u_Zudyncls_IZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_enum_isinstance::snk_h_set_Zudyncls_IZd_ZuZumembers_Zu = false;
+    dynamic_enum_isinstance::snk_u_Zudyncls_IZd_A = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_isinstance::snk_h_set_Zudyncls_IZd_A = false;
 
     // L8: class S(StrEnum):
     //         A = "a"
@@ -160,11 +169,10 @@ void snk_h_top()
 
     dynamic_enum_isinstance::snk_h_set_Zudyncls_SZd_ZuZumembers_Zu = true;
             SNK_ROOTS(tmp_1, (S*) self_1, (Any) _dyncls_S_members_1, (S*) s_1, (Any) tmp_2,
-                    (Any) _add_1, (S*) tmp_3, (Any) tmp_4, (I*) self_2, (Any) _dyncls_I_members_1,
-                    (I*) i_1, (Any) tmp_5, (Any) _add_2, (I*) tmp_6, (str) i_2, (str) i_3,
-                    (str) i_4, (I*) _dyncls_I_A_1, (Any) tmp_7, (str) i_5, (S*) _dyncls_S_A_1,
-                    (Any) tmp_8, (S*) tmp_9, (str) s_2, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12,
-                    (Any) tmp_13);
+                    (Any) _add_1, (Any) tmp_3, (I*) self_2, (Any) _dyncls_I_members_1, (I*) i_1,
+                    (Any) tmp_4, (Any) _add_2, (str) i_2, (str) i_3, (str) i_4, (Any) _dyncls_I_A_1,
+                    (str) i_5, (Any) _dyncls_S_A_1, (S*) tmp_5, (str) s_2, (Any) tmp_6,
+                    (Any) tmp_7);
     // L9: A = "a"
     S* self_1 = py::class_object<S>();  SNK_KEEP(self_1); SNK_GC();
     Any _dyncls_S_members_1 = dynamic_enum_isinstance::snk_u_Zudyncls_SZd_ZuZumembers_Zu;
@@ -173,14 +181,13 @@ void snk_h_top()
             SNK_KEEP(s_1); SNK_CHECK_GC(9);
     Any tmp_2 = py::box(s_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(9);
     Any _add_1 = S::_add_(_dyncls_S_members_1, tmp_2);  SNK_KEEP(_add_1); SNK_CHECK(9);
-    S* tmp_3 = py::dyn::to_object<S>(_add_1, false);  SNK_KEEP(tmp_3); SNK_CHECK_GC(9);
-    dynamic_enum_isinstance::snk_u_Zudyncls_SZd_A = py::stored_global<S*>(tmp_3);  SNK_CHECK(9);
+    dynamic_enum_isinstance::snk_u_Zudyncls_SZd_A = py::stored_global<Any>(_add_1);  SNK_CHECK(9);
     dynamic_enum_isinstance::snk_h_set_Zudyncls_SZd_A = true;
 
     // L12: class I(int, Enum):
     //          A = 1
-    Any tmp_4 = py::dyn::empty_dict();  SNK_KEEP(tmp_4); SNK_CHECK(12);
-    dynamic_enum_isinstance::snk_u_Zudyncls_IZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_4);
+    Any tmp_3 = py::dyn::empty_dict();  SNK_KEEP(tmp_3); SNK_CHECK(12);
+    dynamic_enum_isinstance::snk_u_Zudyncls_IZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_3);
             SNK_CHECK(12);
 
     dynamic_enum_isinstance::snk_h_set_Zudyncls_IZd_ZuZumembers_Zu = true;
@@ -190,10 +197,9 @@ void snk_h_top()
             SNK_KEEP(_dyncls_I_members_1);
     I* i_1 = py::init_rooted(py::make<I>(), py::box(str("A")), py::box(Int(1)));
             SNK_KEEP(i_1); SNK_CHECK_GC(13);
-    Any tmp_5 = py::box(i_1);  SNK_KEEP(tmp_5); SNK_CHECK_GC(13);
-    Any _add_2 = I::_add_(_dyncls_I_members_1, tmp_5);  SNK_KEEP(_add_2); SNK_CHECK(13);
-    I* tmp_6 = py::dyn::to_object<I>(_add_2, false);  SNK_KEEP(tmp_6); SNK_CHECK_GC(13);
-    dynamic_enum_isinstance::snk_u_Zudyncls_IZd_A = py::stored_global<I*>(tmp_6);  SNK_CHECK(13);
+    Any tmp_4 = py::box(i_1);  SNK_KEEP(tmp_4); SNK_CHECK_GC(13);
+    Any _add_2 = I::_add_(_dyncls_I_members_1, tmp_4);  SNK_KEEP(_add_2); SNK_CHECK(13);
+    dynamic_enum_isinstance::snk_u_Zudyncls_IZd_A = py::stored_global<Any>(_add_2);  SNK_CHECK(13);
     dynamic_enum_isinstance::snk_h_set_Zudyncls_IZd_A = true;
 
     // L48: print(i(4), i("s"), i(3))
@@ -202,33 +208,30 @@ void snk_h_top()
     str i_4 = dynamic_enum_isinstance::i(py::box(Int(3)));  SNK_KEEP(i_4); SNK_CHECK_GC(48);
     py::print(i_2, i_3, i_4);  SNK_CHECK_GC(48);
     // L49: print(i(I.A))
-    I* _dyncls_I_A_1 = dynamic_enum_isinstance::snk_u_Zudyncls_IZd_A;  SNK_KEEP(_dyncls_I_A_1);
-    Any tmp_7 = py::box(_dyncls_I_A_1);  SNK_KEEP(tmp_7); SNK_CHECK_GC(49);
-    str i_5 = dynamic_enum_isinstance::i(tmp_7);  SNK_KEEP(i_5); SNK_CHECK(49);
+    Any _dyncls_I_A_1 = dynamic_enum_isinstance::snk_u_Zudyncls_IZd_A;  SNK_KEEP(_dyncls_I_A_1);
+    str i_5 = dynamic_enum_isinstance::i(_dyncls_I_A_1);  SNK_KEEP(i_5); SNK_CHECK(49);
     py::print(i_5);  SNK_CHECK_GC(49);
     py::print(dynamic_enum_isinstance::snk_h_ov200_s("q"),
             dynamic_enum_isinstance::snk_h_ov250_s(1), dynamic_enum_isinstance::snk_h_ov200_s("x"));
             SNK_CHECK_GC(50);
     // L51: print(s(S.A))
-    S* _dyncls_S_A_1 = dynamic_enum_isinstance::snk_u_Zudyncls_SZd_A;  SNK_KEEP(_dyncls_S_A_1);
-    Any tmp_8 = py::box(_dyncls_S_A_1);  SNK_KEEP(tmp_8); SNK_CHECK_GC(51);
-    S* tmp_9 = py::dyn::to_object<S>(tmp_8, false);  SNK_KEEP(tmp_9); SNK_CHECK_GC(51);
-    str s_2 = dynamic_enum_isinstance::s(tmp_9);  SNK_KEEP(s_2); SNK_CHECK(51);
+    Any _dyncls_S_A_1 = dynamic_enum_isinstance::snk_u_Zudyncls_SZd_A;  SNK_KEEP(_dyncls_S_A_1);
+    S* tmp_5 = py::dyn::to_object<S>(_dyncls_S_A_1, false);  SNK_KEEP(tmp_5); SNK_CHECK_GC(51);
+    str s_2 = dynamic_enum_isinstance::s(tmp_5);  SNK_KEEP(s_2); SNK_CHECK(51);
     py::print(s_2);  SNK_CHECK_GC(51);
     py::print(dynamic_enum_isinstance::snk_h_ov200_l(py::box(list<Any>::to_fill())),
             dynamic_enum_isinstance::snk_h_ov250_l(1),
             dynamic_enum_isinstance::snk_h_ov200_l(py::box(list<Any>{py::box(Int(1))})));  SNK_GC();
     // L53: print(d({}), d(1), d({1: 2}))
-    Any tmp_10 = py::dyn::empty_dict();  SNK_KEEP(tmp_10); SNK_CHECK(53);
-    bool snk_u = dynamic_enum_isinstance::snk_h_ov200_d(tmp_10);
+    Any tmp_6 = py::dyn::empty_dict();  SNK_KEEP(tmp_6); SNK_CHECK(53);
+    bool snk_u = dynamic_enum_isinstance::snk_h_ov200_d(tmp_6);
     bool snk_u_1 = dynamic_enum_isinstance::snk_h_ov250_d(1);
-    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(Int(1)), py::box(Int(2))});
-            SNK_KEEP(tmp_11);
+    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(Int(1)), py::box(Int(2))});
+            SNK_KEEP(tmp_7);
             SNK_DROP(_add_1, _add_2, _dyncls_I_A_1, _dyncls_I_members_1, _dyncls_S_A_1);
             SNK_DROP(_dyncls_S_members_1, i_1, i_2, i_3, i_4, i_5, s_1, s_2);
-            SNK_DROP(self_1, self_2, tmp_1, tmp_10, tmp_2, tmp_3, tmp_4, tmp_5);
-            SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(53);
-    bool snk_u_2 = dynamic_enum_isinstance::snk_h_ov200_d(tmp_11);  SNK_DROP(tmp_11);
+            SNK_DROP(self_1, self_2, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6); SNK_CHECK_GC(53);
+    bool snk_u_2 = dynamic_enum_isinstance::snk_h_ov200_d(tmp_7);  SNK_DROP(tmp_7);
     py::print(snk_u, snk_u_1, snk_u_2);  SNK_GC();
     py::print(dynamic_enum_isinstance::snk_h_ov200_f(2.0),
             dynamic_enum_isinstance::snk_h_ov250_f(1), dynamic_enum_isinstance::snk_h_ov200_f(1.0));
@@ -239,12 +242,10 @@ void snk_h_top()
     bool b_3 = dynamic_enum_isinstance::b<Int>(1);  SNK_CHECK(55);
     py::print(b_1, b_2, b_3);  SNK_GC();
     // L56: print(e(S.A), e(I.A), e(1.5), e(1))
-    S* _dyncls_S_A_2 = dynamic_enum_isinstance::snk_u_Zudyncls_SZd_A;
-    Any tmp_12 = py::box(_dyncls_S_A_2);  SNK_KEEP(tmp_12); SNK_CHECK_GC(56);
-    bool e_1 = dynamic_enum_isinstance::e(tmp_12);  SNK_DROP(tmp_12); SNK_CHECK(56);
-    I* _dyncls_I_A_2 = dynamic_enum_isinstance::snk_u_Zudyncls_IZd_A;
-    Any tmp_13 = py::box(_dyncls_I_A_2);  SNK_KEEP(tmp_13); SNK_CHECK_GC(56);
-    bool e_2 = dynamic_enum_isinstance::e(tmp_13);  SNK_DROP(tmp_13); SNK_CHECK(56);
+    Any _dyncls_S_A_2 = dynamic_enum_isinstance::snk_u_Zudyncls_SZd_A;
+    bool e_1 = dynamic_enum_isinstance::e(_dyncls_S_A_2);  SNK_CHECK(56);
+    Any _dyncls_I_A_2 = dynamic_enum_isinstance::snk_u_Zudyncls_IZd_A;
+    bool e_2 = dynamic_enum_isinstance::e(_dyncls_I_A_2);  SNK_CHECK(56);
     bool e_3 = dynamic_enum_isinstance::e(py::box(1.5));  SNK_CHECK_GC(56);
     bool e_4 = dynamic_enum_isinstance::e(py::box(Int(1)));  SNK_CHECK_GC(56);
     py::print(e_1, e_2, e_3, e_4);  SNK_GC();
@@ -309,10 +310,10 @@ static const py::dyn::Field snk_dyn_S_attrs_[] = {
         [](Object* , const Any& v) { dynamic_enum_isinstance::snk_u_Zudyncls_SZd_ZuZumembers_Zu =
         py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
         &dynamic_enum_isinstance::snk_u_Zudyncls_SZd_ZuZumembers_Zu},
-    {"A",
-        [](Object* ) -> Any { return py::box(
-        static_cast<S*>(dynamic_enum_isinstance::snk_u_Zudyncls_SZd_A)); },
-        [](Object*, const Any&) { py::dyn::over_member("A"); }},
+    {"A", [](Object* ) -> Any { return dynamic_enum_isinstance::snk_u_Zudyncls_SZd_A; },
+        [](Object* , const Any& v) { dynamic_enum_isinstance::snk_u_Zudyncls_SZd_A =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_enum_isinstance::snk_u_Zudyncls_SZd_A},
 };
 static const py::dyn::Param snk_dyn_S_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};
@@ -340,10 +341,10 @@ static const py::dyn::Field snk_dyn_I_attrs_[] = {
         [](Object* , const Any& v) { dynamic_enum_isinstance::snk_u_Zudyncls_IZd_ZuZumembers_Zu =
         py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
         &dynamic_enum_isinstance::snk_u_Zudyncls_IZd_ZuZumembers_Zu},
-    {"A",
-        [](Object* ) -> Any { return py::box(
-        static_cast<I*>(dynamic_enum_isinstance::snk_u_Zudyncls_IZd_A)); },
-        [](Object*, const Any&) { py::dyn::over_member("A"); }},
+    {"A", [](Object* ) -> Any { return dynamic_enum_isinstance::snk_u_Zudyncls_IZd_A; },
+        [](Object* , const Any& v) { dynamic_enum_isinstance::snk_u_Zudyncls_IZd_A =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_enum_isinstance::snk_u_Zudyncls_IZd_A},
 };
 static const py::dyn::Param snk_dyn_I_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};

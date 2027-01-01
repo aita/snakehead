@@ -2,7 +2,7 @@ snakehead-interface 1
 module dynamic_enum_set_member (dynamic_enum_set_member.py)
 imports _enum
 class Color(_enum.Enum): heap
-def put[T](c: type[Color], n: str, v: T) -> None: may raise TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate; escapes c, n, v
+def put(c: type[Color], n: str, v: Any) -> None: may raise TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate; escapes c, n, v
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
-cpp-interface 3cf5d010b866719587a6d0ea2a091a3c
+cpp-interface aa446bda9530b0faf0c6bab54280f21f

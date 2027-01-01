@@ -21,7 +21,7 @@ methods; lookups through the three dicts without a ChainMap.
 
 import re
 from collections.abc import Iterator
-from typing import TextIO, overload
+from typing import Any, TextIO, overload
 
 __all__ = ["BasicInterpolation", "ConfigParser", "DEFAULTSECT", "DuplicateOptionError", "DuplicateSectionError",
            "Error", "ExtendedInterpolation", "Interpolation", "InterpolationDepthError", "InterpolationError",
@@ -32,7 +32,11 @@ __all__ = ["BasicInterpolation", "ConfigParser", "DEFAULTSECT", "DuplicateOption
 DEFAULTSECT: str = "DEFAULT"
 MAX_INTERPOLATION_DEPTH: int = 10
 
-_UNSET: str = "\x00unset"  # an argument not given: no file has it
+class _NotGiven:
+    """An argument not given."""
+
+
+_UNSET = _NotGiven()
 _MAXSIZE = 9223372036854775807
 
 
@@ -418,19 +422,25 @@ class SectionProxy:
     @overload
     def get(self, option: str, fallback: str, *, raw: bool = False, vars: dict[str, str] | None = None) -> str: ...
     @overload
-    def get(self, option: str, fallback: None, *, raw: bool = False,
-            vars: dict[str, str] | None = None) -> str | None: ...
-    def get(self, option: str, fallback: str | None = None, *, raw: bool = False,
-            vars: dict[str, str] | None = None) -> str | None:
+    def get(self, option: str, fallback: str | None, *, raw: bool = False, vars: dict[str, str] | None = None) -> str | None: ...
+    @overload
+    def get(self, option: str, fallback: Any, *, raw: bool = False, vars: dict[str, str] | None = None) -> Any: ...
+    def get(self, option: str, fallback: Any = None, *, raw: bool = False, vars: dict[str, str] | None = None) -> Any:
         """An option's value, fallback (None) where there is none."""
-        return self._parser.get(self._name, option, raw=raw, vars=vars, fallback=fallback)
+        value = self._parser.get(self._name, option, raw=raw, vars=vars, fallback=None)
+        if value is None:
+            return fallback
+        return value
 
     @overload
     def getint(self, option: str, *, raw: bool = False, vars: dict[str, str] | None = None) -> int | None: ...
     @overload
     def getint(self, option: str, fallback: int, *, raw: bool = False, vars: dict[str, str] | None = None) -> int: ...
-    def getint(self, option: str, fallback: int | None = None, *, raw: bool = False,
-               vars: dict[str, str] | None = None) -> int | None:
+    @overload
+    def getint(self, option: str, fallback: int | None, *, raw: bool = False, vars: dict[str, str] | None = None) -> int | None: ...
+    @overload
+    def getint(self, option: str, fallback: Any, *, raw: bool = False, vars: dict[str, str] | None = None) -> Any: ...
+    def getint(self, option: str, fallback: Any = None, *, raw: bool = False, vars: dict[str, str] | None = None) -> Any:
         value = self._parser.get(self._name, option, raw=raw, vars=vars, fallback=None)
         if value is None:
             return fallback
@@ -439,10 +449,12 @@ class SectionProxy:
     @overload
     def getfloat(self, option: str, *, raw: bool = False, vars: dict[str, str] | None = None) -> float | None: ...
     @overload
-    def getfloat(self, option: str, fallback: float, *, raw: bool = False,
-                 vars: dict[str, str] | None = None) -> float: ...
-    def getfloat(self, option: str, fallback: float | None = None, *, raw: bool = False,
-                 vars: dict[str, str] | None = None) -> float | None:
+    def getfloat(self, option: str, fallback: float, *, raw: bool = False, vars: dict[str, str] | None = None) -> float: ...
+    @overload
+    def getfloat(self, option: str, fallback: float | None, *, raw: bool = False, vars: dict[str, str] | None = None) -> float | None: ...
+    @overload
+    def getfloat(self, option: str, fallback: Any, *, raw: bool = False, vars: dict[str, str] | None = None) -> Any: ...
+    def getfloat(self, option: str, fallback: Any = None, *, raw: bool = False, vars: dict[str, str] | None = None) -> Any:
         value = self._parser.get(self._name, option, raw=raw, vars=vars, fallback=None)
         if value is None:
             return fallback
@@ -451,10 +463,12 @@ class SectionProxy:
     @overload
     def getboolean(self, option: str, *, raw: bool = False, vars: dict[str, str] | None = None) -> bool | None: ...
     @overload
-    def getboolean(self, option: str, fallback: bool, *, raw: bool = False,
-                   vars: dict[str, str] | None = None) -> bool: ...
-    def getboolean(self, option: str, fallback: bool | None = None, *, raw: bool = False,
-                   vars: dict[str, str] | None = None) -> bool | None:
+    def getboolean(self, option: str, fallback: bool, *, raw: bool = False, vars: dict[str, str] | None = None) -> bool: ...
+    @overload
+    def getboolean(self, option: str, fallback: bool | None, *, raw: bool = False, vars: dict[str, str] | None = None) -> bool | None: ...
+    @overload
+    def getboolean(self, option: str, fallback: Any, *, raw: bool = False, vars: dict[str, str] | None = None) -> Any: ...
+    def getboolean(self, option: str, fallback: Any = None, *, raw: bool = False, vars: dict[str, str] | None = None) -> Any:
         value = self._parser.get(self._name, option, raw=raw, vars=vars, fallback=None)
         if value is None:
             return fallback
@@ -634,13 +648,20 @@ class RawConfigParser:
     @overload
     def get(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str] | None = None,
             fallback: str | None) -> str | None: ...
+    @overload
     def get(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str] | None = None,
-            fallback: str | None = _UNSET) -> str | None:
+            fallback: Any) -> Any: ...
+    def get(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str] | None = None,
+            fallback: Any = _UNSET) -> Any:
         """Get an option value for a given section."""
-        if section != self.default_section and section not in self._sections:
-            if fallback == _UNSET:
-                raise NoSectionError(section)
+        if not isinstance(fallback, _NotGiven) and self._missing(section, option, vars):
             return fallback
+        return self._value(section, option, raw, vars)
+
+    def _value(self, section: str, option: str, raw: bool, vars: dict[str, str] | None) -> str:
+        """get() without a fallback"""
+        if section != self.default_section and section not in self._sections:
+            raise NoSectionError(section)
         maps = self._maps(section, vars)
         name = self.optionxform(option)
         for mapping in maps:
@@ -651,9 +672,7 @@ class RawConfigParser:
                 if raw:
                     return value
                 return self._interpolation.before_get(self, section, name, value, maps)
-        if fallback == _UNSET:
-            raise NoOptionError(name, section)
-        return fallback
+        raise NoOptionError(name, section)
 
     @overload
     def getint(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str] | None = None) -> int: ...
@@ -662,12 +681,15 @@ class RawConfigParser:
                fallback: int) -> int: ...
     @overload
     def getint(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str] | None = None,
-               fallback: None) -> int | None: ...
+               fallback: int | None) -> int | None: ...
+    @overload
     def getint(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str] | None = None,
-               fallback: int | None = None) -> int | None:
-        if fallback is not None and self._missing(section, option, vars):
+               fallback: Any) -> Any: ...
+    def getint(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str] | None = None,
+               fallback: Any = _UNSET) -> Any:
+        if not isinstance(fallback, _NotGiven) and self._missing(section, option, vars):
             return fallback
-        return int(self.get(section, option, raw=raw, vars=vars))
+        return int(self._value(section, option, raw, vars))
 
     def _missing(self, section: str, option: str, vars: dict[str, str] | None) -> bool:
         if section != self.default_section and section not in self._sections:
@@ -679,28 +701,38 @@ class RawConfigParser:
         return True
 
     @overload
-    def getfloat(self, section: str, option: str, *, raw: bool = False,
-                 vars: dict[str, str] | None = None) -> float: ...
+    def getfloat(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str] | None = None) -> float: ...
     @overload
     def getfloat(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str] | None = None,
                  fallback: float) -> float: ...
+    @overload
     def getfloat(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str] | None = None,
-                 fallback: float | None = None) -> float:
-        if fallback is not None and self._missing(section, option, vars):
+                 fallback: float | None) -> float | None: ...
+    @overload
+    def getfloat(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str] | None = None,
+                 fallback: Any) -> Any: ...
+    def getfloat(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str] | None = None,
+                 fallback: Any = _UNSET) -> Any:
+        if not isinstance(fallback, _NotGiven) and self._missing(section, option, vars):
             return fallback
-        return float(self.get(section, option, raw=raw, vars=vars))
+        return float(self._value(section, option, raw, vars))
 
     @overload
-    def getboolean(self, section: str, option: str, *, raw: bool = False,
-                   vars: dict[str, str] | None = None) -> bool: ...
+    def getboolean(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str] | None = None) -> bool: ...
     @overload
     def getboolean(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str] | None = None,
                    fallback: bool) -> bool: ...
+    @overload
     def getboolean(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str] | None = None,
-                   fallback: bool | None = None) -> bool:
-        if fallback is not None and self._missing(section, option, vars):
+                   fallback: bool | None) -> bool | None: ...
+    @overload
+    def getboolean(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str] | None = None,
+                   fallback: Any) -> Any: ...
+    def getboolean(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str] | None = None,
+                   fallback: Any = _UNSET) -> Any:
+        if not isinstance(fallback, _NotGiven) and self._missing(section, option, vars):
             return fallback
-        return self._convert_to_boolean(self.get(section, option, raw=raw, vars=vars))
+        return self._convert_to_boolean(self._value(section, option, raw, vars))
 
     def items(self, section: str, raw: bool = False, vars: dict[str, str] | None = None) -> list[tuple[str, str]]:
         """Return a list of (name, value) tuples for each option in a section."""

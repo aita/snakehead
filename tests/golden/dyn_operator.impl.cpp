@@ -15,6 +15,7 @@ import snakehead;
 import _dyn_builtins;
 import _dyn_functools;
 import _dyn_operator;
+import _dyn_snakehead_complex;
 import functools;
 import operator_;
 
@@ -395,7 +396,8 @@ void snk_h_top()
                     (Any) tmp_45, (Any) tmp_46, (Any) tmp_47, (py::shadow::ErasedWide) held_3,
                     (Any) f_3, (Any) tmp_48, (Any) tmp_49, (Any) held78_2, (Any) snk_u_11,
                     (Any) tmp_50, (Any) held78_3), ((Any) tmp_51, (Any) held78_4));
-    ::snk::_dyn_functools::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::_dyn_snakehead_complex::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(3);
     dyn_operator::xs = py::stored_global<Any>(py::dyn::unbound());
     dyn_operator::d = py::stored_global<Any>(py::dyn::unbound());
 

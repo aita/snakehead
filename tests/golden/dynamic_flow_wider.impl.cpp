@@ -815,33 +815,32 @@ void operators()
 
     static constinit const py::dyn::Site site_met_1{"met"};
     static constinit const py::dyn::Site site_met_2{"met"};
-    static constinit const py::dyn::Site site_met_3{"met"};
     static constinit const py::dyn::Site site_radd_1{"__radd__"};
-    static constinit const py::dyn::Site site_met_4{"met"};
+    static constinit const py::dyn::Site site_met_3{"met"};
     static constinit const py::dyn::Site site_add_1{"__add__"};
+    static constinit const py::dyn::Site site_met_4{"met"};
     static constinit const py::dyn::Site site_met_5{"met"};
     static constinit const py::dyn::Site site_met_6{"met"};
     static constinit const py::dyn::Site site_met_7{"met"};
-    static constinit const py::dyn::Site site_met_8{"met"};
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_index_1{"index"};
     static constinit const py::dyn::Site site_index_2{"index"};
+    static constinit const py::dyn::Site site_met_8{"met"};
     static constinit const py::dyn::Site site_met_9{"met"};
     static constinit const py::dyn::Site site_met_10{"met"};
-    static constinit const py::dyn::Site site_met_11{"met"};
     Any a = py::dyn::unbound();
     Any b = py::dyn::unbound();
-    Any r = py::dyn::unbound();
     Any t = py::dyn::unbound();
     Any xs = py::dyn::unbound();
-            SNK_ROOTS(a, b, r, t, xs, (Num*) num_1, (Num*) num_2, (Any) tmp_1,
-                    (std::pair<Any, Any>) values_1, (Any) c, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
+            SNK_ROOTS(a, b, t, xs, (Num*) num_1, (Num*) num_2, (Any) tmp_1,
+                    (std::pair<Any, Any>) values_1, (Any) tmp_2, (Num*) c, (Any) tmp_3, (Any) tmp_4,
                     (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10,
-                    (Any) reduce_1, (Any) tmp_11, (Num*) num_3, (Any) tmp_12, (Any) tmp_13,
-                    (Any) held65_2, (Any) tmp_14, (Num*) num_4, (Any) held65_3, (Any) tmp_15,
-                    (Any) tmp_16, (list<Any>) comp, (Num*) num_5, (Num*) num_6, (Num*) num_7,
-                    (list<Num*>) tmp_17, (Num*) q_2, (Told*) told_1, (Any) tmp_18, (Num*) num_8,
-                    (Any) tmp_19, (str) tmp_21, (Told*) told_2, (Any) tmp_22,
+                    (Any) r, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15,
+                    (Any) reduce_1, (Any) tmp_16, (Num*) num_3, (Any) tmp_17, (Any) tmp_18,
+                    (Any) held65_2, (Any) tmp_19, (Num*) num_4, (Any) held65_3, (Any) tmp_20,
+                    (Any) tmp_21, (list<Any>) comp, (Num*) num_5, (Num*) num_6, (Num*) num_7,
+                    (list<Num*>) tmp_22, (Num*) q_2, (Told*) told_1, (Any) tmp_23, (Num*) num_8,
+                    (Any) tmp_24, (str) tmp_26, (Told*) told_2, (Any) tmp_27,
                     (py::shadow::ErasedWide) held, (Any) q, (Any) w);
     // L54: a, b = Num(1), Num(2)
     Num* num_1 = py::init(py::make<Num>(), py::box(Int(1)));  SNK_KEEP(num_1); SNK_CHECK_GC(54);
@@ -851,73 +850,81 @@ void operators()
             SNK_KEEP(values_1); SNK_CHECK_GC(54);
     a = values_1.first;  SNK_KEEP(a);
     b = values_1.second;  SNK_KEEP(b);
-    Any c = py::dyn::add(a, b);  SNK_KEEP(c); SNK_CHECK(55);
+    // L55: c = a + b
+    Any tmp_2 = py::dyn::add(a, b);  SNK_KEEP(tmp_2); SNK_CHECK(55);
+    Num* c = py::dyn::to_object<Num>(tmp_2, false);  SNK_KEEP(c); SNK_CHECK_GC(55);
     // L56: show(a.met, c, c.met)
-    Any tmp_2 = py::dyn::is_a<Num>(a) ? py::dyn::as_a<Num>(a)->met
-            : py::dyn::getattr(site_met_1, a);  SNK_KEEP(tmp_2); SNK_CHECK(56);
-    Any tmp_3 = py::dyn::is_a<Num>(c) ? py::dyn::as_a<Num>(c)->met
-            : py::dyn::getattr(site_met_2, c);  SNK_KEEP(tmp_3); SNK_CHECK(56);
-    dynamic_flow_wider::show(tuple_of<Any>{tmp_2, c, tmp_3});  SNK_CHECK(56);
-    c = py::dyn::add(py::box(Int(3)), a);  SNK_KEEP(c); SNK_CHECK_GC(57);
+    Any tmp_3 = py::dyn::is_a<Num>(a) ? py::dyn::as_a<Num>(a)->met
+            : py::dyn::getattr(site_met_1, a);  SNK_KEEP(tmp_3); SNK_CHECK(56);
+    Any tmp_4 = py::box(c);  SNK_KEEP(tmp_4); SNK_CHECK_GC(56);
+    dynamic_flow_wider::show(tuple_of<Any>{tmp_3, tmp_4, c->met});  SNK_CHECK(56);
+    // L57: c = 3 + a
+    Any tmp_5 = py::dyn::add(py::box(Int(3)), a);  SNK_KEEP(tmp_5); SNK_CHECK_GC(57);
+    c = py::dyn::to_object<Num>(tmp_5, false);  SNK_KEEP(c); SNK_CHECK_GC(57);
     // L58: show(a.met, c)
-    Any tmp_4 = py::dyn::is_a<Num>(a) ? py::dyn::as_a<Num>(a)->met
-            : py::dyn::getattr(site_met_3, a);  SNK_KEEP(tmp_4); SNK_CHECK(58);
-    dynamic_flow_wider::show(tuple_of<Any>{tmp_4, c});  SNK_CHECK(58);
-    c = py::dyn::callmethod(site_radd_1, b, {py::box(str("s"))});  SNK_KEEP(c); SNK_CHECK_GC(59);
-    // L60: show(b.met, c)
-    Any tmp_5 = py::dyn::is_a<Num>(b) ? py::dyn::as_a<Num>(b)->met
-            : py::dyn::getattr(site_met_4, b);  SNK_KEEP(tmp_5); SNK_CHECK(60);
-    dynamic_flow_wider::show(tuple_of<Any>{tmp_5, c});  SNK_CHECK(60);
-    r = py::dyn::callmethod(site_add_1, a, {py::box(Int(4))});  SNK_KEEP(r); SNK_CHECK_GC(61);
-    // L62: show(a.met, r)
     Any tmp_6 = py::dyn::is_a<Num>(a) ? py::dyn::as_a<Num>(a)->met
-            : py::dyn::getattr(site_met_5, a);  SNK_KEEP(tmp_6); SNK_CHECK(62);
-    dynamic_flow_wider::show(tuple_of<Any>{tmp_6, r});  SNK_CHECK(62);
-    // L63: show(sum([a, b], a), a.met, b.met)
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "sum", {py::box(list<Any>{a, b}), a});
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(63);
-    Any tmp_8 = py::dyn::is_a<Num>(a) ? py::dyn::as_a<Num>(a)->met
-            : py::dyn::getattr(site_met_6, a);  SNK_KEEP(tmp_8); SNK_CHECK(63);
+            : py::dyn::getattr(site_met_2, a);  SNK_KEEP(tmp_6); SNK_CHECK(58);
+    Any tmp_7 = py::box(c);  SNK_KEEP(tmp_7); SNK_CHECK_GC(58);
+    dynamic_flow_wider::show(tuple_of<Any>{tmp_6, tmp_7});  SNK_CHECK(58);
+    // L59: c = b.__radd__("s")
+    Any tmp_8 = py::dyn::callmethod(site_radd_1, b, {py::box(str("s"))});
+            SNK_KEEP(tmp_8); SNK_CHECK_GC(59);
+    c = py::dyn::to_object<Num>(tmp_8, false);  SNK_KEEP(c); SNK_CHECK_GC(59);
+    // L60: show(b.met, c)
     Any tmp_9 = py::dyn::is_a<Num>(b) ? py::dyn::as_a<Num>(b)->met
-            : py::dyn::getattr(site_met_7, b);  SNK_KEEP(tmp_9); SNK_CHECK(63);
-    dynamic_flow_wider::show(tuple_of<Any>{tmp_7, tmp_8, tmp_9});  SNK_CHECK(63);
+            : py::dyn::getattr(site_met_3, b);  SNK_KEEP(tmp_9); SNK_CHECK(60);
+    Any tmp_10 = py::box(c);  SNK_KEEP(tmp_10); SNK_CHECK_GC(60);
+    dynamic_flow_wider::show(tuple_of<Any>{tmp_9, tmp_10});  SNK_CHECK(60);
+    Any r = py::dyn::callmethod(site_add_1, a, {py::box(Int(4))});  SNK_KEEP(r); SNK_CHECK_GC(61);
+    // L62: show(a.met, r)
+    Any tmp_11 = py::dyn::is_a<Num>(a) ? py::dyn::as_a<Num>(a)->met
+            : py::dyn::getattr(site_met_4, a);  SNK_KEEP(tmp_11); SNK_CHECK(62);
+    dynamic_flow_wider::show(tuple_of<Any>{tmp_11, r});  SNK_CHECK(62);
+    // L63: show(sum([a, b], a), a.met, b.met)
+    Any tmp_12 = py::dyn::run(py::dyn::Op(49), "sum", {py::box(list<Any>{a, b}), a});
+            SNK_KEEP(tmp_12); SNK_CHECK_GC(63);
+    Any tmp_13 = py::dyn::is_a<Num>(a) ? py::dyn::as_a<Num>(a)->met
+            : py::dyn::getattr(site_met_5, a);  SNK_KEEP(tmp_13); SNK_CHECK(63);
+    Any tmp_14 = py::dyn::is_a<Num>(b) ? py::dyn::as_a<Num>(b)->met
+            : py::dyn::getattr(site_met_6, b);  SNK_KEEP(tmp_14); SNK_CHECK(63);
+    dynamic_flow_wider::show(tuple_of<Any>{tmp_12, tmp_13, tmp_14});  SNK_CHECK(63);
     // L64: show(functools.reduce(operator.add, [a, b, a]), a.met)
-    Any tmp_10 =
+    Any tmp_15 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_operator::add>,
             fn<Any(Any, Any)>>(::snk::_dyn_operator::add,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"a", 1, false}, {"b", 1, false}};
             static constexpr py::dyn::FuncInfo info{"add", ps, 2}; return &info; }(),
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             return f(a[0], a[1]); });  SNK_KEEP(tmp_10); SNK_CHECK_GC(64);
-    Any reduce_1 = ::snk::_dyn_functools::reduce(tmp_10, py::box(list<Any>{a, b, a}),
+             return f(a[0], a[1]); });  SNK_KEEP(tmp_15); SNK_CHECK_GC(64);
+    Any reduce_1 = ::snk::_dyn_functools::reduce(tmp_15, py::box(list<Any>{a, b, a}),
             py::dyn::omitted_value());  SNK_KEEP(reduce_1); SNK_CHECK_GC(64);
-    Any tmp_11 = py::dyn::is_a<Num>(a) ? py::dyn::as_a<Num>(a)->met
-            : py::dyn::getattr(site_met_8, a);  SNK_KEEP(tmp_11); SNK_CHECK(64);
-    dynamic_flow_wider::show(tuple_of<Any>{reduce_1, tmp_11});  SNK_CHECK(64);
+    Any tmp_16 = py::dyn::is_a<Num>(a) ? py::dyn::as_a<Num>(a)->met
+            : py::dyn::getattr(site_met_7, a);  SNK_KEEP(tmp_16); SNK_CHECK(64);
+    dynamic_flow_wider::show(tuple_of<Any>{reduce_1, tmp_16});  SNK_CHECK(64);
     // L65: print(b in [a, Num(2)], {a: 1}.get(b), [a, b].index(Num(2)))
     Num* num_3 = py::init(py::make<Num>(), py::box(Int(2)));  SNK_KEEP(num_3); SNK_CHECK_GC(65);
-    Any tmp_12 = py::box(num_3);  SNK_KEEP(tmp_12); SNK_CHECK_GC(65);
-    bool held65 = py::dyn::is_in(b, py::box(list<Any>{a, tmp_12}));  SNK_CHECK_GC(65);
-    Any tmp_13 = py::dyn::run(py::dyn::Op(49), "dict_of", {a, py::box(Int(1))});
-            SNK_KEEP(tmp_13); SNK_DROP(c, num_1, num_2, num_3, r, reduce_1, tmp_1, tmp_10);
-            SNK_DROP(tmp_11, tmp_12, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7);
-            SNK_DROP(tmp_8, tmp_9, values_1); SNK_CHECK_GC(65);
-    Any held65_2 = py::dyn::callmethod(site_get_1, tmp_13, {b});
-            SNK_KEEP(held65_2); SNK_DROP(tmp_13); SNK_CHECK(65);
-    Any tmp_14 = py::dyn::method_there(site_index_1, py::box(list<Any>{a, b}));
-            SNK_KEEP(tmp_14); SNK_CHECK_GC(65);
+    Any tmp_17 = py::box(num_3);  SNK_KEEP(tmp_17); SNK_CHECK_GC(65);
+    bool held65 = py::dyn::is_in(b, py::box(list<Any>{a, tmp_17}));  SNK_CHECK_GC(65);
+    Any tmp_18 = py::dyn::run(py::dyn::Op(49), "dict_of", {a, py::box(Int(1))});
+            SNK_KEEP(tmp_18); SNK_DROP(c, num_1, num_2, num_3, r, reduce_1, tmp_1, tmp_10);
+            SNK_DROP(tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_2);
+            SNK_DROP(tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, values_1); SNK_CHECK_GC(65);
+    Any held65_2 = py::dyn::callmethod(site_get_1, tmp_18, {b});
+            SNK_KEEP(held65_2); SNK_DROP(tmp_18); SNK_CHECK(65);
+    Any tmp_19 = py::dyn::method_there(site_index_1, py::box(list<Any>{a, b}));
+            SNK_KEEP(tmp_19); SNK_CHECK_GC(65);
     Num* num_4 = py::init(py::make<Num>(), py::box(Int(2)));  SNK_KEEP(num_4); SNK_CHECK_GC(65);
-    Any held65_3 = py::dyn::callmethod(site_index_2, tmp_14, {py::box(num_4)});
-            SNK_KEEP(held65_3); SNK_DROP(num_4, tmp_14); SNK_CHECK_GC(65);
+    Any held65_3 = py::dyn::callmethod(site_index_2, tmp_19, {py::box(num_4)});
+            SNK_KEEP(held65_3); SNK_DROP(num_4, tmp_19); SNK_CHECK_GC(65);
     py::print_in_turn(held65, held65_2, held65_3);  SNK_DROP(held65_2, held65_3); SNK_CHECK_GC(65);
     // L66: show(a.met, b.met)
-    Any tmp_15 = py::dyn::is_a<Num>(a) ? py::dyn::as_a<Num>(a)->met
-            : py::dyn::getattr(site_met_9, a);  SNK_KEEP(tmp_15); SNK_DROP(a); SNK_CHECK(66);
-    Any tmp_16 = py::dyn::is_a<Num>(b) ? py::dyn::as_a<Num>(b)->met
-            : py::dyn::getattr(site_met_10, b);  SNK_KEEP(tmp_16); SNK_DROP(b); SNK_CHECK(66);
-    dynamic_flow_wider::show(tuple_of<Any>{tmp_15, tmp_16});
-            SNK_DROP(tmp_15, tmp_16); SNK_CHECK(66);
+    Any tmp_20 = py::dyn::is_a<Num>(a) ? py::dyn::as_a<Num>(a)->met
+            : py::dyn::getattr(site_met_8, a);  SNK_KEEP(tmp_20); SNK_DROP(a); SNK_CHECK(66);
+    Any tmp_21 = py::dyn::is_a<Num>(b) ? py::dyn::as_a<Num>(b)->met
+            : py::dyn::getattr(site_met_9, b);  SNK_KEEP(tmp_21); SNK_DROP(b); SNK_CHECK(66);
+    dynamic_flow_wider::show(tuple_of<Any>{tmp_20, tmp_21});
+            SNK_DROP(tmp_20, tmp_21); SNK_CHECK(66);
     // L67: print([q.n for q in sorted([Num(3), Num(1), Num(2)])])
     list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Num* num_5 = py::init(py::make<Num>(), py::box(Int(3)));  SNK_KEEP(num_5); SNK_CHECK_GC(67);
@@ -925,33 +932,33 @@ void operators()
     Num* num_7 = py::init(py::make<Num>(), py::box(Int(2)));  SNK_KEEP(num_7); SNK_CHECK_GC(67);
     list<Num*> snk_u = list<Num*>{num_5, num_6, num_7};  SNK_DROP(num_5, num_6, num_7);
     fn<bool(Num*, Num*)> snk_u_1 = lambda_closure_3{};
-    list<Num*> tmp_17 = py::sorted_less(snk_u, snk_u_1, false);  SNK_KEEP(tmp_17); SNK_CHECK_GC(67);
-    for (Num* q_2 : tmp_17) {  SNK_KEEP(q_2); SNK_GC_POLL(67);
+    list<Num*> tmp_22 = py::sorted_less(snk_u, snk_u_1, false);  SNK_KEEP(tmp_22); SNK_CHECK_GC(67);
+    for (Num* q_2 : tmp_22) {  SNK_KEEP(q_2); SNK_GC_POLL(67);
         comp.append(q_2->n);  SNK_CHECK(67);
     }
-            SNK_DROP(tmp_17);
+            SNK_DROP(tmp_22);
     py::print(py::box(comp));  SNK_DROP(comp); SNK_CHECK_GC(67);
     // L68: t = Told(7)
     Told* told_1 = py::init(py::make<Told>(), py::box(Int(7)));  SNK_KEEP(told_1); SNK_CHECK_GC(68);
     t = py::box(told_1);  SNK_KEEP(t); SNK_DROP(told_1); SNK_CHECK_GC(68);
     t = py::dyn::iadd(t, py::box(Int(1)));  SNK_KEEP(t); SNK_CHECK_GC(69);
     // L70: show(t, t.met)
-    Any tmp_18 = py::dyn::is_a<Num>(t) ? py::dyn::as_a<Num>(t)->met
-            : py::dyn::getattr(site_met_11, t);  SNK_KEEP(tmp_18); SNK_CHECK(70);
-    dynamic_flow_wider::show(tuple_of<Any>{t, tmp_18});  SNK_DROP(tmp_18); SNK_CHECK(70);
+    Any tmp_23 = py::dyn::is_a<Num>(t) ? py::dyn::as_a<Num>(t)->met
+            : py::dyn::getattr(site_met_10, t);  SNK_KEEP(tmp_23); SNK_CHECK(70);
+    dynamic_flow_wider::show(tuple_of<Any>{t, tmp_23});  SNK_DROP(tmp_23); SNK_CHECK(70);
     t = py::dyn::iadd(t, py::box(Int(2)));  SNK_KEEP(t); SNK_CHECK_GC(71);
     dynamic_flow_wider::show(tuple_of<Any>{t});  SNK_DROP(t); SNK_CHECK(72);
     xs = py::box(list<Any>{py::box(Int(1))});  SNK_KEEP(xs); SNK_GC();
     SNK_TRY {
         // L75: xs += Num(4)
         Num* num_8 = py::init(py::make<Num>(), py::box(Int(4)));  SNK_KEEP(num_8); SNK_CHECK_GC(75);
-        Any tmp_19 = py::box(num_8);  SNK_KEEP(tmp_19); SNK_DROP(num_8); SNK_CHECK_GC(75);
-        Any tmp_20 = py::dyn::iadd(xs, tmp_19);  SNK_DROP(tmp_19); SNK_CHECK(75);
-        xs = tmp_20;  SNK_KEEP(xs);
+        Any tmp_24 = py::box(num_8);  SNK_KEEP(tmp_24); SNK_DROP(num_8); SNK_CHECK_GC(75);
+        Any tmp_25 = py::dyn::iadd(xs, tmp_24);  SNK_DROP(tmp_24); SNK_CHECK(75);
+        xs = tmp_25;  SNK_KEEP(xs);
     } SNK_EXCEPT(TypeError, e) {
         // L77: print(e)
-        str tmp_21 = py::exception_str(e);  SNK_KEEP(tmp_21); SNK_CHECK_GC(77);
-        py::print(tmp_21);  SNK_DROP(tmp_21); SNK_CHECK_GC(77);
+        str tmp_26 = py::exception_str(e);  SNK_KEEP(tmp_26); SNK_CHECK_GC(77);
+        py::print(tmp_26);  SNK_DROP(tmp_26); SNK_CHECK_GC(77);
     } SNK_END_TRY
     dynamic_flow_wider::show(tuple_of<Any>{xs});  SNK_DROP(xs); SNK_CHECK(78);
     // L79: for q in (Told(1), 2, "x"):
@@ -959,15 +966,15 @@ void operators()
     //          w += "y" if q == "x" else 1
     //          show(w)
     Told* told_2 = py::init(py::make<Told>(), py::box(Int(1)));  SNK_KEEP(told_2); SNK_CHECK_GC(79);
-    Any tmp_22 = py::box(told_2);  SNK_KEEP(tmp_22); SNK_DROP(told_2); SNK_CHECK_GC(79);
+    Any tmp_27 = py::box(told_2);  SNK_KEEP(tmp_27); SNK_DROP(told_2); SNK_CHECK_GC(79);
     {
-        auto&& held = list<Any>{tmp_22, py::box(Int(2)), py::box(str("x"))};
+        auto&& held = list<Any>{tmp_27, py::box(Int(2)), py::box(str("x"))};
                 SNK_KEEP(held); SNK_GC();
         for (Any q : held) {  SNK_KEEP(q); SNK_GC_POLL(79);
             Any w = q;  SNK_KEEP(w);
             // L81: w += "y" if q == "x" else 1
-            bool tmp_23 = py::dyn::eq(q, py::box(str("x")));  SNK_CHECK(81);
-            w = py::dyn::iadd(w, tmp_23 ? py::box(str("y")) : py::box(Int(1)));
+            bool tmp_28 = py::dyn::eq(q, py::box(str("x")));  SNK_CHECK(81);
+            w = py::dyn::iadd(w, tmp_28 ? py::box(str("y")) : py::box(Int(1)));
                     SNK_KEEP(w); SNK_CHECK(81);
             dynamic_flow_wider::show(tuple_of<Any>{w});  SNK_DROP(w); SNK_CHECK(82);
         }

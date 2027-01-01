@@ -374,7 +374,7 @@ void slice::trace_fields(py::Tracer& t) const
 
 const py::GcType slice::gc_type{sizeof(slice), &py::trace_object<slice>, nullptr, false, 0,
         &slice::descriptor};
-const py::Descriptor slice::descriptor{"builtins.slice", nullptr, &slice::gc_type, "builtins",
+const py::Descriptor slice::descriptor{"slice", nullptr, &slice::gc_type, "builtins",
         py::type_id("builtins", "slice"), py::Kind::Class, 0, py::object_offset_of<slice>};
 // the names of class slice for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_slice_fields_[] = {

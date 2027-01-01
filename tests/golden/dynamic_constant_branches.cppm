@@ -60,7 +60,7 @@ SNK_SMALL str text(Any fmt);
 Any text2(Any fmt);
 
 // L19: def items(fmt):
-SNK_SMALL Any items(Any fmt);
+SNK_SMALL Any items(str fmt);
 
 // L23: def order(fmt):
 Any order(Any fmt);

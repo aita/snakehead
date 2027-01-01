@@ -206,3 +206,8 @@ let mk desc loc = { desc; loc }
 
 (* An annotation that is None, or "None" *)
 let is_none_type (e : expr) = match e.desc with Constant (None_ | Str "None") -> true | _ -> false
+
+(* `except* T` is a clause whose type is starred, [Starred T] (all clauses of a try, or none): Syntax.Except_star writes it
+   as an except *)
+let is_star (h : handler) = match h.htype with Some { desc = Starred _; _ } -> true | _ -> false
+let star_type (h : handler) = match h.htype with Some { desc = Starred t; _ } -> Some t | t -> t

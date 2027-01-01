@@ -14,6 +14,7 @@ module;
 module dynamic_same_items;
 
 import snakehead;
+import _dyn_docs;
 
 namespace snk::dynamic_same_items {
 
@@ -32,15 +33,34 @@ void Node::init_(Int size)
 }
 
 // L6: class Node:
-SNK_SMALL str Node::repr_()
+str Node::repr_()
 {
     SNK_DEF("__repr__", 6, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this);
+    py::Unrooted unrooted_;
+            SNK_ROOTS(this, (Any) snk_u, (Any) module_of_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
+                    (Any) tmp_4, (Any) tmp_5, (Any) tmp_6);
+    // L6: class Node:
+    //         def __init__(self, size: int) -> None:
+    //             self.children: list[Node | None] = [None for _ in range(size)]
 
-    return py::format("<", py::type_attr_module(py::type_of(this)), ".",
-            py::type_attr_name(py::type_of(this)), " object at ",
-            py::format_int(py::id_of(this), "#x"), ">");
+    Any snk_u = py::box(str("<"));  SNK_KEEP(snk_u); SNK_GC();
+    Any module_of_1 = ::snk::_dyn_docs::module_of(py::box(py::type_of(this)));
+            SNK_KEEP(module_of_1); SNK_CHECK_GC(6);
+    Any tmp_1 = py::dyn::add(snk_u, module_of_1);
+            SNK_KEEP(tmp_1); SNK_DROP(module_of_1, snk_u); SNK_CHECK(6);
+    Any tmp_2 = py::dyn::add(tmp_1, py::box(str(".")));
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(6);
+    Any tmp_3 = py::dyn::add(tmp_2, py::box(py::type_attr_name(py::type_of(this))));
+            SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(6);
+    Any tmp_4 = py::dyn::add(tmp_3, py::box(str(" object at ")));
+            SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(6);
+    Any tmp_5 = py::dyn::add(tmp_4, py::box(py::format_int(py::id_of(this), "#x")));
+            SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(6);
+    Any tmp_6 = py::dyn::add(tmp_5, py::box(str(">")));
+            SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK_GC(6);
+    str tmp_7 = py::dyn::to_str(tmp_6);  SNK_CHECK(6);
+    return tmp_7;
 }
 
 // L11: def typed(n: int) -> tuple[list[int], list[float], list[bool], list[int | None], list[Node |
@@ -297,10 +317,7 @@ list<list<Int>> others(Int n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS(
-            (
-            std::tuple<list<Int>, list<double>, list<bool>, list<Optional<Int>>,
-            list<Node*>>) typed_1,
+    SNK_ROOTS((Any) module_1, (Any) tmp_1,
             (
             std::tuple<list<Int>, list<double>, list<bool>, list<Optional<Int>>,
             list<Node*>>) held26,
@@ -309,13 +326,23 @@ void snk_h_top()
             list<Node*>>) held26_2, (Any) loose_1, (Any) loose_2, (Node*) node_1, (Int) snk_u,
             (list<bool>) comp, (py::shadow::ErasedWide) held, (Node*) c, (list<Int>) comp_2,
             (list<Int>) comp_3, (py::shadow::ErasedWide) held_2, (Any) bad_item_1, (Any) loose_3,
-            (Any) tmp_1);
+            (Any) tmp_2);
+
+    ::snk::_dyn_docs::snk_h_init();  SNK_CHECK_GC(6);
+
+    // L6: class Node:
+    Any module_1 = py::box(str("__main__"));  SNK_KEEP(module_1); SNK_GC();
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of",
+            {py::box(str("Node")), Any(), py::box(str("Node.__init__")), Any(),
+            py::box(str("Node.__repr__")), Any(), py::box(str("loose")), Any(),
+            py::box(str("others")), Any(), py::box(str("typed")), Any()});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
+    ::snk::_dyn_docs::note(module_1, tmp_1);  SNK_DROP(module_1, tmp_1); SNK_CHECK(6);
 
     // L25: print(typed(3))
-
     std::tuple<list<Int>, list<double>, list<bool>, list<Optional<Int>>, list<Node*>> typed_1 =
-            dynamic_same_items::typed(3);  SNK_KEEP(typed_1); SNK_CHECK_GC(25);
-    py::print(typed_1);  SNK_DROP(typed_1); SNK_CHECK_GC(25);
+            dynamic_same_items::typed(3);  SNK_CHECK(25);
+    py::print(typed_1);  SNK_CHECK_GC(25);
     // L26: print(typed(0), typed(-4))
     std::tuple<list<Int>, list<double>, list<bool>, list<Optional<Int>>, list<Node*>> held26 =
             dynamic_same_items::typed(0);  SNK_KEEP(held26); SNK_CHECK(26);
@@ -391,9 +418,9 @@ void snk_h_top()
     }
     // L49: print(loose(True)[0])
     Any loose_3 = dynamic_same_items::loose(py::box(true));  SNK_KEEP(loose_3); SNK_CHECK_GC(49);
-    Any tmp_1 = py::dyn::getitem(loose_3, py::box(Int(0)));
-            SNK_KEEP(tmp_1); SNK_DROP(loose_3); SNK_CHECK_GC(49);
-    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(49);
+    Any tmp_2 = py::dyn::getitem(loose_3, py::box(Int(0)));
+            SNK_KEEP(tmp_2); SNK_DROP(loose_3); SNK_CHECK_GC(49);
+    py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(49);
 }
 
 // The module's initialisation (dynamic_same_items.py's top): it runs once, at the first import of
@@ -416,17 +443,12 @@ void snk_h_init()
     }
 }
 
-// L25: print(typed(3)) print(typed(0), typed(-4)) print(loose(3)) print(loose(-1)) print(others(4))
-//         root = Node(3) root.children[1] = Node(2) print(len(root.children), [c is None for c in
-//         root.children]) root.children.append(None) print(len(root.children)) a = [0 for _ in
-//         range(100)] b = [0 for _ in range(100)] a[99] = 1 a.append(2) print(sum(a), len(a),
-//         sum(b), len(b)) print(len([None for _ in range(5)]), sum([4 for _ in range(6)])) for bad
-//         in ("3", None, 2.0):
+// L6: class Node:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_same_items::snk_h_init();  SNK_CHECK(25);
+    dynamic_same_items::snk_h_init();  SNK_CHECK(6);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

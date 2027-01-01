@@ -15,6 +15,7 @@ module;
 module union_numbers;
 
 import snakehead;
+import _dyn_snakehead_complex;
 
 namespace snk::union_numbers {
 
@@ -313,8 +314,7 @@ void main()
         auto&& held_2 = pairs.slice(0, 3);  SNK_KEEP(held_2); SNK_GC();
         for (auto held_3 : held_2) {  SNK_KEEP(held_3); SNK_GC();
             auto& [a_2, b_2] = held_3;  SNK_POLL(47);
-            Any tmp_1 = py::dyn::arith(py::dyn::Op(7),
-                    std::visit([](const auto& v) { return py::box(v); }, a_2),
+            Any tmp_1 = py::dyn::power(std::visit([](const auto& v) { return py::box(v); }, a_2),
                     std::visit([](const auto& v) { return py::box(v); }, b_2));  SNK_CHECK(47);
             comp.append(tmp_1);  SNK_CHECK(47);
         }
@@ -478,7 +478,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    union_numbers::main();  SNK_CHECK_GC(67);
+    ::snk::_dyn_snakehead_complex::snk_h_init();  SNK_CHECK_GC(4);
+
+    union_numbers::main();  SNK_CHECK(67);
 }
 
 // The module's initialisation (union_numbers.py's top): it runs once, at the first import of the
@@ -496,12 +498,12 @@ void snk_h_init()
     }
 }
 
-// L67: main()
+// L4: from dataclasses import dataclass @dataclass class Vec:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    union_numbers::snk_h_init();  SNK_CHECK(67);
+    union_numbers::snk_h_init();  SNK_CHECK(4);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

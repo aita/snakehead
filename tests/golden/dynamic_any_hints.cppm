@@ -68,12 +68,13 @@ struct Vec : Object {
     SNK_SMALL Vec* scaled(Int k);
 
     // L8: class Vec:
-    SNK_SMALL str repr_();
+    str repr_();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 inline Int LIMIT{};
+inline bool snk_h_set_LIMIT{};
 
 // L26: def anything(x: Any) -> Any:
 SNK_SMALL Any anything(Any x);
@@ -97,7 +98,7 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L37: LIMIT:
+// L5: from typing import Any class Vec:
 void snk_h_start();
 
 }  // namespace snk::dynamic_any_hints

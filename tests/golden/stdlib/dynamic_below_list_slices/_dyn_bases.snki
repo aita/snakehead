@@ -1,6 +1,6 @@
 snakehead-interface 1
 module _dyn_bases (../../stdlib/_dyn_bases.py)
-imports _dyn_collections
+imports _dyn_collections _dyn_slice
 def _items(x: Any) -> Any: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
 def _extend(items: Any, iterable: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes items, iterable
 def _given(x: Any) -> Any: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
@@ -42,5 +42,5 @@ class ListObject: heap
   def sort(key: Any, reverse: Any) -> None: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes key, reverse
   def reverse() -> None: may raise AttributeError, TypeError; noalloc
   def copy() -> Any: may raise AttributeError; may allocate
-def $init() -> None: may allocate
-cpp-interface e6a1f9b56973b0cfc835942a9bc71d32
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+cpp-interface 3c71198af4da3575e2bd85bd4bcd1eea

@@ -18,6 +18,7 @@ module;
 module dynamic_when_run_mixed;
 
 import snakehead;
+import _dyn_snakehead_complex;
 
 namespace snk::dynamic_when_run_mixed {
 
@@ -32,7 +33,7 @@ SNK_SMALL std::variant<double, Int> p(Int a, Int b)
     SNK_DEF("p", 8, std::variant<double, Int>);  SNK_ROOTS(a, b, (Any) tmp_1);
 
     // L9: return a**b
-    Any tmp_1 = py::dyn::arith(py::dyn::Op(7), py::box(a), py::box(b));
+    Any tmp_1 = py::dyn::power(py::box(a), py::box(b));
             SNK_KEEP(tmp_1); SNK_DROP(a, b); SNK_CHECK_GC(9);
     std::variant<double, Int> tmp_2 = py::num::read(tmp_1);  SNK_CHECK(9);
     return tmp_2;
@@ -44,8 +45,7 @@ std::variant<double, Int> snk_h_ov200_ip(std::variant<double, Int> x, Int e)
     SNK_DEF("ip", 12, std::variant<double, Int>);  SNK_ROOTS(x, e, (Any) tmp_1);
 
     // L13: x **= e
-    Any tmp_1 = py::dyn::arith(py::dyn::Op(7),
-            std::visit([](const auto& v) { return py::box(v); }, x), py::box(e));
+    Any tmp_1 = py::dyn::power(std::visit([](const auto& v) { return py::box(v); }, x), py::box(e));
             SNK_KEEP(tmp_1); SNK_DROP(e); SNK_CHECK_GC(13);
     x = py::num::read(tmp_1);  SNK_KEEP(x); SNK_CHECK(13);
     return x;
@@ -113,18 +113,19 @@ SNK_SMALL void d()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (std::variant<Int, str>) _dyn_m_41_0_item_1,
+            (std::variant<Int, str>) _dyn_m_41_0_1, (std::variant<double, Int>) held45,
+            (std::variant<double, Int>) held45_2, (std::variant<double, Int>) held45_3,
+            (std::variant<double, Int>) held45_4, (Any) snk_u, (Int) tmp_2, (Any) held45_5,
+            (Any) snk_u_1, (Int) tmp_3, (Any) held45_6, (Any) held46, (Any) held46_2,
+            (Any) held46_3, (Any) held46_4);
 
+    ::snk::_dyn_snakehead_complex::snk_h_init();  SNK_CHECK_GC(3);
     dynamic_when_run_mixed::m = py::stored_global<Any>(py::dyn::unbound());
 
     dynamic_when_run_mixed::mix = py::stored_global<list<std::variant<Int, str>>>(
             list<std::variant<Int, str>>{std::variant<Int, str>{std::in_place_index<0>, 1},
             std::variant<Int, str>{std::in_place_index<1>, "a"}});
-            SNK_ROOTS((py::shadow::ErasedWide) held, (std::variant<Int, str>) _dyn_m_41_0_item_1,
-                    (std::variant<Int, str>) _dyn_m_41_0_1, (std::variant<double, Int>) held45,
-                    (std::variant<double, Int>) held45_2, (std::variant<double, Int>) held45_3,
-                    (std::variant<double, Int>) held45_4, (Any) snk_u, (Int) tmp_2, (Any) held45_5,
-                    (Any) snk_u_1, (Int) tmp_3, (Any) held45_6, (Any) held46, (Any) held46_2,
-                    (Any) held46_3, (Any) held46_4);
     {
         auto&& held = dynamic_when_run_mixed::mix;  SNK_KEEP(held);
         for (std::variant<Int, str> _dyn_m_41_0_item_1 : held) {
@@ -204,13 +205,13 @@ void snk_h_init()
     }
 }
 
-// L0: """** of ints with a negative exponent and a SystemExit's code, in a module of which other
+// L3: """** of ints with a negative exponent and a SystemExit's code, in a module of which other
 //         names are Anys.""" import sys def p(a, b):
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_when_run_mixed::snk_h_init();  SNK_CHECK(0);
+    dynamic_when_run_mixed::snk_h_init();  SNK_CHECK(3);
 }
 
 }  // namespace snk::dynamic_when_run_mixed

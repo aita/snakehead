@@ -55,6 +55,26 @@ void show(Any f, tuple_of<Any> _dyn_a)
     py::print(r);  SNK_DROP(r); SNK_CHECK_GC(9);
 }
 
+}  // namespace snk::dynamic_re_values
+
+namespace snk::dynamic_re_values {
+
+// L16: re.compile
+Any snk_h_called_compile_of_Zudyn_re(Any pattern, Any flags)
+{
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), pattern, flags);
+
+    // L16: re.compile
+    Any tmp_1 = py::box(py::dyn::index_value(flags));  SNK_DROP(flags); SNK_CHECK(16);
+    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(16);
+    Any compile_1 = ::snk::_dyn_re::compile(pattern, tmp_2);  SNK_CHECK(16);
+    return compile_1;
+}
+
+}  // namespace snk::dynamic_re_values
+
+namespace snk::dynamic_re_values {
+
 Any lambda_closure_0::operator()(Any m)
 {
     SNK_DEF("<lambda>", 11, Any);
@@ -633,14 +653,14 @@ void snk_h_top()
     // L16: show(re.compile, 3); show(lambda: re.compile(p, re.I)); show(lambda: re.compile(p) is
     //         p); show(lambda: re.compile("q") is re.compile("q"))
     Any tmp_23 =
-            py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_re::compile>,
-            fn<Any(Any, Int)>>(::snk::_dyn_re::compile,
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_re_values::snk_h_called_compile_of_Zudyn_re>,
+            fn<Any(Any, Any)>>(dynamic_re_values::snk_h_called_compile_of_Zudyn_re,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"pattern", 0, false}, {"flags", 0, true}};
             static constexpr py::dyn::FuncInfo info{"compile", ps, 2}; return &info; }(),
-            [](const fn<Any(Any, Int)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(0)
-            : py::dyn::to_int(a[1])); if (py::raised()) return Any(); return f(a[0], a1_); });
+            [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(Int(0))) : a[1]);
+            if (py::raised()) return Any(); return f(a[0], a1_); });
             SNK_KEEP(tmp_23); SNK_CHECK_GC(16);
     dynamic_re_values::show(tmp_23, tuple_of<Any>{py::box(Int(3))});  SNK_CHECK_GC(16);
     Any tmp_24 = py::dyn::function(fn<Any()>(lambda_closure_6{}),
@@ -684,14 +704,14 @@ void snk_h_top()
     // L18: show(re.compile, "("); show(lambda: re.compile("a", re.I | re.M)); show(lambda:
     //         re.compile("A", re.I).findall("aAb"))
     Any tmp_30 =
-            py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_re::compile>,
-            fn<Any(Any, Int)>>(::snk::_dyn_re::compile,
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_re_values::snk_h_called_compile_of_Zudyn_re>,
+            fn<Any(Any, Any)>>(dynamic_re_values::snk_h_called_compile_of_Zudyn_re,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"pattern", 0, false}, {"flags", 0, true}};
             static constexpr py::dyn::FuncInfo info{"compile", ps, 2}; return &info; }(),
-            [](const fn<Any(Any, Int)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(0)
-            : py::dyn::to_int(a[1])); if (py::raised()) return Any(); return f(a[0], a1_); });
+            [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(Int(0))) : a[1]);
+            if (py::raised()) return Any(); return f(a[0], a1_); });
             SNK_KEEP(tmp_30); SNK_CHECK_GC(18);
     dynamic_re_values::show(tmp_30, tuple_of<Any>{py::box(str("("))});  SNK_CHECK_GC(18);
     Any tmp_31 = py::dyn::function(fn<Any()>(lambda_closure_12{}),

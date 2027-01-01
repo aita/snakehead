@@ -1,0 +1,10 @@
+snakehead-interface 1
+module dynamic_named_arguments (dynamic_named_arguments.py)
+imports _dyn_snakehead_complex
+def attempt(f: Callable[[], Any]) -> Any: may raise BaseException, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+class Whole: heap
+  def __round__(n: Any) -> Any: may raise RecursionError; may allocate; escapes n
+  def __pow__(e: Any, m: Any) -> tuple[str, Any, Any]: noalloc; escapes e, m
+def $init() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError, BaseException; may allocate
+def $start() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError, BaseException; may allocate
+cpp-interface 1f9548a61b17efcb94a1363b36808ff5

@@ -1694,6 +1694,11 @@ and call_value ?at ?way v pos kw ~star =
       | Cls c ->
         let k = cls_of c in
         if k.opaque then (goes ~star (pos @ List.map snd kw); Top)
+        (* (a class with a __new__: what that gives, Syntax.New_method) *)
+        else if static_binding c Syntax.New_method.make <> None then begin
+          made c;
+          joins (List.map (fun m -> call_fn m (one (Cls c) :: pos) kw ~star) (Option.get (static_binding c Syntax.New_method.make)))
+        end
         (* (Loud("Animal", "ant bee") is a class below the Enum, whose members its methods get) *)
         else if k.enum && (star || List.length pos + List.length kw > 1) then (made c; goes ~star (pos @ List.map snd kw); open_cls c; Top)
         else begin
@@ -1930,6 +1935,11 @@ and builtin ctx (e : A.expr) n (pos : v list) (kw : (string * v) list) =
       | Of s when not (S.is_empty s) && S.for_all (function Obj _ -> true | _ -> false) s -> Of (S.map (function Obj (c, _) -> Cls c | a -> a) s)
       | v -> if v = Top then types_asked (); leave v; Top)
   | _ -> List.iter leave pos; List.iter (fun (_, x) -> leave x) kw; Top
+
+(* What a power gives, [v] but for this: of a float it may be a complex number (Syntax.Complex_forms) *)
+and power (u : unit_in) loc (op : A.binop) l r v =
+  let float = function Top -> true | Of s -> S.mem Float s in
+  if op = A.Pow && Hashtbl.mem Syntax.Complex_forms.open_powers (u.display, Syntax.Complex_forms.place loc) && float r then Top else v
 
 (* An operator of two values. Of an object it is its class's special method, which is called with anything
    (made), so the other operand leaves; what it gives is the method's result *)
@@ -2398,7 +2408,7 @@ and eval_ ctx (e : A.expr) : v =
       | v -> leave v; Top)
   (* (an int to the power of a constant that is not negative is an int) *)
   | A.BinOp (a, A.Pow, { desc = A.Constant (A.Int _); _ }) when (match ev a with Of s -> not (S.is_empty s) && S.for_all (fun a -> a = Int || a = Bool) s | Top -> false) -> one Int
-  | A.BinOp (a, op, b) -> let l = ev a in let r = ev b in (match joined u e.loc op l r with Some v -> v | None -> binop op l r)
+  | A.BinOp (a, op, b) -> let l = ev a in let r = ev b in power u e.loc op l r (match joined u e.loc op l r with Some v -> v | None -> binop op l r)
   (* (the class of a value, compared or named: no object of it is made) *)
   | A.Compare (a, ops, bs) -> compare_ ops (List.map (fun x -> match type_of ctx x with Some y -> ignore (ev y); one Range | None -> ev x) (a :: bs))
   | A.Attribute (x, ("__name__" | "__qualname__" | "__module__")) when type_of ctx x <> None -> ignore (ev (Option.get (type_of ctx x))); one Str
@@ -3140,6 +3150,7 @@ and stmt ctx (st : A.stmt) =
                  | Some (Of s) -> Of (S.remove Not_impl s) | Some Top -> Top | None -> none)
              | _ -> none) (S.elements rest)) in
          let v = joins [ Of (S.filter held s); reflected; (if S.is_empty rest then none else match joined u st.sloc op (Of rest) r with Some v -> v | None -> binop op (Of rest) r); own ] in
+         let v = power u st.sloc op (Of s) r v in
          gives ctx st.sloc v;
          assign ctx t v)
     | A.Return x -> add (Ret ctx.f) (match x with Some x -> ev x | None -> one None_)
@@ -3312,8 +3323,8 @@ and class_def ctx (st : A.stmt) (c : A.classdef) =
         if not (List.mem n k.excs) then k.excs <- n :: k.excs
       (* (the enum module's classes: what they give an Enum beside its members is not followed) *)
       | A.Name n, Top when (match global u n 0 with
-          | Place (Glob (m, x)) -> List.mem x [ "Enum"; "IntEnum"; "StrEnum" ]
-                                   && (match Hashtbl.find_opt s.by_cname m with Some v -> v.std && (v.py = "enum" || v.py = "_enum") | None -> false)
+          | Place (Glob (m, x)) -> List.mem x [ "Enum"; "IntEnum"; "StrEnum"; "Flag"; "IntFlag" ]
+                                   && (match Hashtbl.find_opt s.by_cname m with Some v -> v.std && (v.py = "enum" || v.py = "_enum" || v.py = "_flags") | None -> false)
           | Builtin _ -> List.mem n [ "Enum"; "IntEnum"; "StrEnum" ]   (* (the compiler's own enum) *)
           | _ -> false) -> k.outside <- true; k.enum <- true
       | _, Of s when S.cardinal s = 1 && (match S.choose s with Cls _ -> true | _ -> false) ->

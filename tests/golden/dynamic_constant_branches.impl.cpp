@@ -86,27 +86,22 @@ Any text2(Any fmt)
 }
 
 // L19: def items(fmt):
-SNK_SMALL Any items(Any fmt)
+SNK_SMALL Any items(str fmt)
 {
     SNK_DEF("items", 19, Any);
 
     static constinit const py::dyn::Site site_items_1{"items"};
-            SNK_ROOTS(fmt, (Any) tmp_2, (Any) tmp_3);
-    // L20: if isinstance(fmt, dict): return list(fmt.items())
-    bool or_1 = py::any_is_dict(fmt);  SNK_GC();
-    if (!or_1) {
-        bool tmp_1 =
-                py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-                {fmt, py::box(str("dict"))}));  SNK_CHECK_GC(20);
-        or_1 = tmp_1;
+            SNK_ROOTS(fmt, (Any) tmp_1, (Any) tmp_2);
+    if (py::any_is_dict(py::box(fmt))) {
+        // L20: return list(fmt.items())
+        Any tmp_1 = py::dyn::callmethod(site_items_1, py::box(fmt), {});
+                SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {tmp_1});
+                SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(20);
+        return tmp_2;
     }
-    if (or_1) {
-        Any tmp_2 = py::dyn::callmethod(site_items_1, fmt, {});  SNK_KEEP(tmp_2); SNK_CHECK(20);
-        Any tmp_3 = py::dyn::run(py::dyn::Op(49), "list", {tmp_2});
-                SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(20);
-        return tmp_3;
-    }
-    return fmt;
+            SNK_GC();
+    return py::box(fmt);
 }
 
 // L23: def order(fmt):
@@ -470,8 +465,7 @@ void snk_h_top()
             SNK_KEEP(text2_1); SNK_CHECK_GC(18);
     py::print(text2_1);  SNK_CHECK_GC(18);
     // L22: print(items("a"))
-    Any items_1 = dynamic_constant_branches::items(py::box(str("a")));
-            SNK_KEEP(items_1); SNK_CHECK_GC(22);
+    Any items_1 = dynamic_constant_branches::items("a");  SNK_KEEP(items_1); SNK_CHECK(22);
     py::print(items_1);  SNK_CHECK_GC(22);
     // L26: print(order("<h"))
     Any order_1 = dynamic_constant_branches::order(py::box(str("<h")));

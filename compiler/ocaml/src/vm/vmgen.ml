@@ -1129,7 +1129,7 @@ let bk_name (b : bkind) =
   | Reflect (n, _) -> "reflect." ^ n
 
 (* The math natives' parameters: f a float, i an int (runtime/include/snakehead/modules.hpp) *)
-let math_sigs = [ ("math_1", "ffii"); ("log_of", "ff"); ("whole", "f"); ("nextafter_steps", "ffi"); ("sqrt", "f"); ("exp", "f"); ("exp2", "f"); ("expm1", "f"); ("log", "f"); ("log2", "f"); ("log10", "f"); ("log1p", "f"); ("sin", "f"); ("cos", "f"); ("tan", "f"); ("asin", "f"); ("acos", "f"); ("atan", "f"); ("sinh", "f"); ("cosh", "f"); ("tanh", "f"); ("asinh", "f"); ("acosh", "f"); ("atanh", "f"); ("cbrt", "f"); ("erf", "f"); ("erfc", "f"); ("fabs", "f"); ("atan2", "ff"); ("copysign", "ff"); ("gamma", "f"); ("lgamma", "f"); ("fmod", "ff"); ("remainder", "ff"); ("pow", "ff"); ("fma", "fff"); ("hypot2", "ff"); ("hypot3", "fff"); ("ldexp", "fi"); ("frexp_mantissa", "f"); ("frexp_exponent", "f"); ("modf_fraction", "f"); ("modf_integer", "f"); ("floor", "f"); ("ceil", "f"); ("trunc", "f"); ("isnan", "f"); ("isinf", "f"); ("isfinite", "f"); ("nextafter", "ff"); ("nextafter_steps", "ffi"); ("ulp", "f"); ("gcd2", "ii") ]
+let math_sigs = [ ("c_hypot", "ff"); ("math_1", "ffii"); ("log_of", "ff"); ("whole", "f"); ("nextafter_steps", "ffi"); ("sqrt", "f"); ("exp", "f"); ("exp2", "f"); ("expm1", "f"); ("log", "f"); ("log2", "f"); ("log10", "f"); ("log1p", "f"); ("sin", "f"); ("cos", "f"); ("tan", "f"); ("asin", "f"); ("acos", "f"); ("atan", "f"); ("sinh", "f"); ("cosh", "f"); ("tanh", "f"); ("asinh", "f"); ("acosh", "f"); ("atanh", "f"); ("cbrt", "f"); ("erf", "f"); ("erfc", "f"); ("fabs", "f"); ("atan2", "ff"); ("copysign", "ff"); ("gamma", "f"); ("lgamma", "f"); ("fmod", "ff"); ("remainder", "ff"); ("pow", "ff"); ("fma", "fff"); ("hypot2", "ff"); ("hypot3", "fff"); ("ldexp", "fi"); ("frexp_mantissa", "f"); ("frexp_exponent", "f"); ("modf_fraction", "f"); ("modf_integer", "f"); ("floor", "f"); ("ceil", "f"); ("trunc", "f"); ("isnan", "f"); ("isinf", "f"); ("isfinite", "f"); ("nextafter", "ff"); ("nextafter_steps", "ffi"); ("ulp", "f"); ("gcd2", "ii") ]
 
 (* Each class of the program, with its file *)
 let class_files : (cls * string) list ref = ref []
@@ -2784,7 +2784,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     | TOptional e when kind_of e <> KR -> unsupported loc "a %s boxed as an Any in the VM" (ty_name x.ty)
     | _ -> into fc x d)
   (* type(x) is int, as [isinstance] and no bool where the program has no Enum whose members are ints *)
-  | AnyIs (TLiteral (TInt, [])) when Hashtbl.mem Semantic.Types.dynamic_mods "_enum" ->
+  | AnyIs (TLiteral (TInt, [])) when Semantic.Types.objects_as_prims () ->
     dyn "builtin:typeis" TBool [ arg 0; mk (Str "int") TStr loc ]
   | AnyIs (TLiteral (TInt, [])) ->
     let is t = Semantic.Builtin_facts.call (AnyIs t) TBool loc [ arg 0 ] in
@@ -2855,6 +2855,18 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
        let base = window fc loc args order in
        abc fc "DYN" d base (List.length args));
     word fc (id lor (k lsl 8))
+  | DynTo ((TTraceback | TOptional TTraceback) as t, _) ->
+    let base = temps loc fc 2 in
+    into fc (arg 0) base;
+    abc fc "LOADB" (base + 1) (if t = TTraceback then 0 else 1) 0;
+    abx fc "CALLN" base 2;
+    word fc (native "tb.of");
+    if base <> d then abc fc "MOV" d base 0
+  (* (a float, as it mostly is, without the call) *)
+  | DynTo (TFloat, _) when (match args with [ { e = Call (Builtin { bk = Dyn "builtin:real"; _ }, [ { e = Local _; _ } ], _); _ } ] -> true | _ -> false) ->
+    let x = match args with [ { e = Call (_, [ x ], _); _ } ] -> x | _ -> assert false in
+    let call bk t xs = Semantic.Builtin_facts.call bk t loc xs in
+    into fc (mk (IfExp (call (AnyIs TFloat) TBool [ x ], call (AnyGet TFloat) TFloat [ x ], call (DynTo (TFloat, LRead)) TFloat [ call (Dyn "builtin:real") TAny [ call AnyBox TAny [ x ] ] ])) TFloat loc) d
   | DynTo (t, lent) ->
     let r = expr fc (arg 0) in
     abc fc "DYNTO" d r (lent_number lent); word fc (read_type loc t)

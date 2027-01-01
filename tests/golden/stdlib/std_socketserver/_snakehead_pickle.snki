@@ -1,0 +1,5 @@
+snakehead-interface 1
+module _snakehead_pickle (../../stdlib/_snakehead_pickle.py)
+imports 
+def blank(cls: Any) -> Any: may allocate; escapes cls
+cpp-interface 10ebe9e3dc26a7b380842e739a5f222e

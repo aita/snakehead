@@ -610,11 +610,12 @@ let dyn_operation ?(site = fun _ -> None) ?(typed : Known_classes.typed list = [
   let at_site n args = match site rest with Some s -> (f n (C.Id s :: args), TAny) | None -> by_eval () in
   match (op, rest, xs) with
   | ("add" | "sub" | "iadd" | "isub" | "mul" | "truediv" | "floordiv" | "mod"), _, _ -> (f op xs, TAny)
+  | "pow", _, _ -> (f "power" xs, TAny)
   | "and", _, _ -> (f "bit_and" xs, TAny)
   | "or", _, _ -> (f "bit_or" xs, TAny)
   | "xor", _, _ -> (f "bit_xor" xs, TAny)
   | ("lshift" | "rshift"), _, _ -> (f op xs, TAny)
-  | ("pow" | "imul" | "itruediv" | "ifloordiv" | "imod" | "ipow" | "ilshift" | "irshift" | "iand" | "ior" | "ixor"), _, _ ->
+  | ("imul" | "itruediv" | "ifloordiv" | "imod" | "ipow" | "ilshift" | "irshift" | "iand" | "ior" | "ixor"), _, _ ->
     (f "arith" (number () :: xs), TAny)
   | "eq", _, [ C.Call (C.Id "snakehead::box", [ C.Braced (Some ("std::pair<snakehead::Any, snakehead::Any>" | "std::pair<Any, Any>"), [ a; b ]) ]); c ] -> (f "eq_pair" [ a; b; c ], TBool)
   | ("len" | "truth"), _, [ _ ] when held (if op = "len" then "__len__" else "__bool__") <> None && (op = "len" || held "__len__" <> None) ->
@@ -667,6 +668,7 @@ let dyn_operation ?(site = fun _ -> None) ?(typed : Known_classes.typed list = [
   | "builtin", "omitted", [] -> (f "left_out" [], TAny)
   | "builtin", "exact", [ x; C.Call (_, [ C.Call (_, [ C.Id (("\"int\"" | "\"str\"") as t) ]) ]) ] -> (f (if t = "\"int\"" then "exact_int" else "exact_str") [ x ], TAny)
   | "builtin", "index_of", [ _ ] -> (f "index_value" xs, TInt)
+  | "builtin", "real", [ _ ] -> (f "real_value" xs, TFloat)
   | "builtin", "in_left", [ _ ] -> (f "str_to_find" xs, TStr)
   | "builtin", "delegates", [ _ ] -> (f "delegates" xs, TBool)
   | "builtin", "iter", [ _ ] -> (f "iterator_of" xs, TAny)
@@ -1475,9 +1477,9 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
   | CForm, AnyBox -> box_value (List.hd args) (List.hd kargs)
   | CForm, AnyIs (TLiteral (TInt, [])) -> C.Call (C.Id "snakehead::dyn::is_just_int", cargs)
   (* (in a program with Enums of dynamic code: an IntEnum's member is an int, a StrEnum's a str) *)
-  | CForm, AnyIs ((TInt | TStr) as t) when Hashtbl.mem Semantic.Types.dynamic_mods "_enum" ->
+  | CForm, AnyIs ((TInt | TStr) as t) when Semantic.Types.objects_as_prims () ->
     C.Call (C.Id (if t = TInt then "snakehead::dyn::is_int" else "snakehead::dyn::is_str"), cargs)
-  | CForm, AnyGet ((TInt | TStr) as t) when Hashtbl.mem Semantic.Types.dynamic_mods "_enum" ->
+  | CForm, AnyGet ((TInt | TStr) as t) when Semantic.Types.objects_as_prims () ->
     C.Call (C.Id (if t = TInt then "snakehead::dyn::to_int" else "snakehead::dyn::to_str"), cargs)
   | CForm, AnyIs (TEnum _ as t) -> C.Call (C.Id ("snakehead::dyn::is_enum<" ^ cty t ^ ">"), cargs)
   | CForm, AnyGet (TEnum en as t) -> C.Call (C.Id ("snakehead::dyn::to_enum<" ^ cty t ^ ">"), cargs @ [ C.Id (c_string en.ename) ])
@@ -1583,6 +1585,8 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
      | t -> failwith (Printf.sprintf "line %d: dynamic code's %s() giving a %s does not compile to C++ yet (snakehead run runs it, on the VM)" e.loc.line op (ty_name t)))
   | CForm, DynTo (TInt, _) when (match args with [ { e = Call (Builtin { bk = Dyn "builtin:index_of"; _ }, _, _); _ } ] -> true | _ -> false) ->
     (match cargs with [ C.Call (C.Id "snakehead::box", [ c ]) ] -> c | _ -> C.Call (C.Id "snakehead::dyn::to_int", cargs))
+  | CForm, DynTo (TFloat, _) when (match args with [ { e = Call (Builtin { bk = Dyn "builtin:real"; _ }, _, _); _ } ] -> true | _ -> false) ->
+    (match cargs with [ C.Call (C.Id "snakehead::box", [ c ]) ] -> c | _ -> C.Call (C.Id "snakehead::dyn::to_float", cargs))
   | CForm, DynTo (t, l) when l <> LRead && Dyn_conv.has_typed_list t && Dyn_conv.to_text t "" <> None ->
     (* (its argument a tree, as below) *)
     let text = Option.get (Dyn_conv.lent_text l t "\001") in
@@ -1590,7 +1594,7 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
     C.Call (C.Id (String.sub text 0 (at - 1)), cargs @ [ C.Id (String.sub text (at + 3) (String.length text - at - 4)) ])
   | CForm, DynTo ((TDict _ | TSet _ | TFrozenSet _ | TOptional (TDict _ | TSet _ | TFrozenSet _)) as t, l) when t <> TDict (TStr, TAny) && Dyn_conv.lent_text l t "" <> None ->
     C.Call (C.Id (Printf.sprintf "[](const snakehead::Any& v) -> %s { return %s; }" (cty t) (Option.get (Dyn_conv.lent_text l t "v"))), cargs)
-  | CForm, DynTo ((TUnion _ | TClass _ | TOptional (TClass _) | TEnum _ | TList (TClass _ | TTuple _ | TEnum _) | TTuple _) as t, _) when Dyn_conv.to_text t "" <> None ->
+  | CForm, DynTo ((TUnion _ | TClass _ | TOptional (TClass _) | TEnum _ | TList (TClass _ | TTuple _ | TEnum _) | TTuple _ | TTraceback | TOptional TTraceback) as t, _) when Dyn_conv.to_text t "" <> None ->
     (* (a call, its argument a tree: in a text it would keep the name a temporary has before the last ones are given) *)
     let mark = "\001" in
     let text = Option.get (Dyn_conv.to_text t mark) in

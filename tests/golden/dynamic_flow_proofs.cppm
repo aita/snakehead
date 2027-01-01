@@ -80,7 +80,7 @@ struct N : Object {
     SNK_SMALL void init_(Int v, N* nx);
 
     // L27: class N:
-    SNK_SMALL str repr_();
+    str repr_();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -121,11 +121,11 @@ struct Asked : Object {
 
 inline Any snk_u_Zudyncls_IEZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_IEZd_ZuZumembers_Zu{};
+inline Any snk_u_Zudyncls_IEZd_A{};
+inline bool snk_h_set_Zudyncls_IEZd_A{};
 inline Any snk_u_Zudyncls_SEZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_SEZd_ZuZumembers_Zu{};
-inline IE* snk_u_Zudyncls_IEZd_A{};
-inline bool snk_h_set_Zudyncls_IEZd_A{};
-inline SE* snk_u_Zudyncls_SEZd_A{};
+inline Any snk_u_Zudyncls_SEZd_A{};
 inline bool snk_h_set_Zudyncls_SEZd_A{};
 inline list<Other*> others = list<Other*>::of_object(nullptr);
 inline Box* none{};
@@ -177,8 +177,8 @@ Any through_an_else(Int k);
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, snk_u_Zudyncls_IEZd_ZuZumembers_Zu);
-    py::trace(tracer, snk_u_Zudyncls_SEZd_ZuZumembers_Zu);
     py::trace(tracer, snk_u_Zudyncls_IEZd_A);
+    py::trace(tracer, snk_u_Zudyncls_SEZd_ZuZumembers_Zu);
     py::trace(tracer, snk_u_Zudyncls_SEZd_A);
     py::trace(tracer, others);
     py::trace(tracer, none);
@@ -191,7 +191,11 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L6: from enum import IntEnum
+// L3: """What built-ins and operators give is of the type of what they are given: a start, a
+//         default, a sentinel's callable, the digits of round(), an Enum's member. A value that
+//         goes through a field of several types to a name of one type is read as that type where
+//         that is proved (docs/design/flow-types.md, 10), and keeps its own type and value.""" from
+//         enum import IntEnum
 void snk_h_start();
 
 }  // namespace snk::dynamic_flow_proofs

@@ -131,12 +131,13 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
                     (Any) tmp_51, (Any) tmp_54, (Any) tmp_57, (Any) tmp_60, (Any) tmp_63,
                     (Any) tmp_75, (Any) tmp_76);
     SNK_TRY {
-        // L86: = globals()[name]
+        // L86: globals()[name]
         bool tmp_1 = py::dyn::eq(name, py::box(str("I")));  SNK_CHECK_GC(86);
         if (tmp_1) {
-            // L86:   f = globals()[name]
+            // L86: f = globals()[name]
             bool tmp_2 = py::dyn::truth(there);  SNK_CHECK(86);
             if (tmp_2) {
+                // L86:   f = globals()[name]
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;

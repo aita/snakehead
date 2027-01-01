@@ -12,19 +12,186 @@
 module;
 
 #include <cstdint>
+#include <tuple>
 #include "snakehead/check.hpp"
 
 module _dyn_coroutines;
 
 import snakehead;
+import _dyn_builtins;
 
 namespace snk::_dyn_coroutines {
 
 namespace py = snakehead;
 using py::Any, py::BaseException, py::Int, py::Object, py::RuntimeError, py::TypeError, py::str;
 
-// L9: def __init__(self, gen, name):
-SNK_SMALL void coroutine::init_(Any gen, Any name)
+// L59: def __init__(self, of):
+SNK_SMALL void coroutine_wrapper::init_(Any of)
+{
+    this->_snk_of = py::stored<Any>(this, of);
+}
+
+// L62: def __iter__(self):
+SNK_SMALL Any coroutine_wrapper::snk_u_ZuZuiter_Zu()
+{
+    return py::box(this);
+}
+
+// L65: def __next__(self):
+SNK_SMALL Any coroutine_wrapper::snk_u_ZuZunext_Zu()
+{
+    SNK_LIB_FRAME(Any);
+
+    static constinit const py::dyn::Site site_send_1{"send"};  SNK_ROOTS_IN(py::ctx(), this);
+    // L66: return self._snk_of.send(None)
+    Any tmp_1 = py::dyn::is_exactly_plainly<coroutine>(this->_snk_of)
+            ? py::dyn::as_a<coroutine>(this->_snk_of)->send(Any())
+            : py::dyn::is_exactly_plainly<coroutine_wrapper>(this->_snk_of)
+            ? py::dyn::as_a<coroutine_wrapper>(this->_snk_of)->send(Any())
+            : py::dyn::is_exactly_plainly<async_generator_asend>(this->_snk_of)
+            ? py::dyn::as_a<async_generator_asend>(this->_snk_of)->send(Any())
+            : py::dyn::callmethod(site_send_1, this->_snk_of, {Any()});  SNK_CHECK(66);
+    return tmp_1;
+}
+
+// L68: def send(self, value):
+SNK_SMALL Any coroutine_wrapper::send(Any value)
+{
+    SNK_LIB_FRAME(Any);
+
+    static constinit const py::dyn::Site site_send_1{"send"};  SNK_ROOTS_IN(py::ctx(), this, value);
+    // L69: return self._snk_of.send(value)
+    Any tmp_1 = py::dyn::is_exactly_plainly<coroutine>(this->_snk_of)
+            ? py::dyn::as_a<coroutine>(this->_snk_of)->send(value)
+            : py::dyn::is_exactly_plainly<coroutine_wrapper>(this->_snk_of)
+            ? py::dyn::as_a<coroutine_wrapper>(this->_snk_of)->send(value)
+            : py::dyn::is_exactly_plainly<async_generator_asend>(this->_snk_of)
+            ? py::dyn::as_a<async_generator_asend>(this->_snk_of)->send(value)
+            : py::dyn::callmethod(site_send_1, this->_snk_of, {value});
+            SNK_KEEP(value); SNK_CHECK(69);
+    return tmp_1;
+}
+
+// L71: def throw(self, value):
+SNK_SMALL Any coroutine_wrapper::throw_(Any value)
+{
+    SNK_LIB_FRAME(Any);
+
+    static constinit const py::dyn::Site site_throw_1{"throw"};
+            SNK_ROOTS_IN(py::ctx(), this, value);
+    // L72: return self._snk_of.throw(value)
+    Any tmp_1 = py::dyn::is_exactly_plainly<coroutine>(this->_snk_of)
+            ? py::dyn::as_a<coroutine>(this->_snk_of)->throw_(value)
+            : py::dyn::is_exactly_plainly<coroutine_wrapper>(this->_snk_of)
+            ? py::dyn::as_a<coroutine_wrapper>(this->_snk_of)->throw_(value)
+            : py::dyn::is_exactly_plainly<async_generator_asend>(this->_snk_of)
+            ? py::dyn::as_a<async_generator_asend>(this->_snk_of)->throw_(value)
+            : py::dyn::callmethod(site_throw_1, this->_snk_of, {value});
+            SNK_KEEP(value); SNK_CHECK(72);
+    return tmp_1;
+}
+
+// L74: def close(self):
+SNK_SMALL void coroutine_wrapper::close()
+{
+    SNK_LIB_FRAME(void);
+
+    static constinit const py::dyn::Site site_close_1{"close"};  SNK_ROOTS_IN(py::ctx(), this);
+    static_cast<void>(py::dyn::is_exactly_plainly<coroutine>(this->_snk_of)
+            ? (py::dyn::as_a<coroutine>(this->_snk_of)->close() , Any())
+            : py::dyn::is_exactly_plainly<coroutine_wrapper>(this->_snk_of)
+            ? (py::dyn::as_a<coroutine_wrapper>(this->_snk_of)->close() , Any())
+            : py::dyn::is_exactly_plainly<async_generator_asend>(this->_snk_of)
+            ? (py::dyn::as_a<async_generator_asend>(this->_snk_of)->close() , Any())
+            : py::dyn::callmethod(site_close_1, this->_snk_of, {}));  SNK_CHECK(75);
+}
+
+// L204: def __init__(self, gen, name):
+SNK_SMALL void async_generator_asend::init_(Any gen, Any name)
+{
+    this->_snk_gen = py::stored<Any>(this, gen);
+    this->_snk_name = py::stored<Any>(this, name);
+    this->_snk_begun = py::stored<Any>(this, py::box(false));
+}
+
+// L209: def __await__(self):
+SNK_SMALL Any async_generator_asend::snk_u_ZuZuawait_Zu()
+{
+    return py::box(this);
+}
+
+// L212: def __iter__(self):
+SNK_SMALL Any async_generator_asend::snk_u_ZuZuiter_Zu()
+{
+    return py::box(this);
+}
+
+// L215: def __next__(self):
+SNK_SMALL Any async_generator_asend::snk_u_ZuZunext_Zu()
+{
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this);
+
+    // L216: return self.send(None)
+    Any send_1 = send(Any());  SNK_CHECK(216);
+    return send_1;
+}
+
+// L218: def send(self, value):
+SNK_SMALL Any async_generator_asend::send(Any value)
+{
+    SNK_LIB_FRAME(Any);
+
+    static constinit const py::dyn::Site site_send_1{"send"};  SNK_ROOTS_IN(py::ctx(), this, value);
+    this->_snk_begun = py::stored<Any>(this, py::box(true));
+    // L220: return self._snk_gen.send(value)
+    Any tmp_1 = py::dyn::is_exactly_plainly<coroutine>(this->_snk_gen)
+            ? py::dyn::as_a<coroutine>(this->_snk_gen)->send(value)
+            : py::dyn::is_exactly_plainly<coroutine_wrapper>(this->_snk_gen)
+            ? py::dyn::as_a<coroutine_wrapper>(this->_snk_gen)->send(value)
+            : py::dyn::is_exactly_plainly<async_generator_asend>(this->_snk_gen)
+            ? py::dyn::as_a<async_generator_asend>(this->_snk_gen)->send(value)
+            : py::dyn::callmethod(site_send_1, this->_snk_gen, {value});
+            SNK_KEEP(value); SNK_CHECK(220);
+    return tmp_1;
+}
+
+// L222: def throw(self, value):
+SNK_SMALL Any async_generator_asend::throw_(Any value)
+{
+    SNK_LIB_FRAME(Any);
+
+    static constinit const py::dyn::Site site_throw_1{"throw"};
+            SNK_ROOTS_IN(py::ctx(), this, value);
+    this->_snk_begun = py::stored<Any>(this, py::box(true));
+    // L224: return self._snk_gen.throw(value)
+    Any tmp_1 = py::dyn::is_exactly_plainly<coroutine>(this->_snk_gen)
+            ? py::dyn::as_a<coroutine>(this->_snk_gen)->throw_(value)
+            : py::dyn::is_exactly_plainly<coroutine_wrapper>(this->_snk_gen)
+            ? py::dyn::as_a<coroutine_wrapper>(this->_snk_gen)->throw_(value)
+            : py::dyn::is_exactly_plainly<async_generator_asend>(this->_snk_gen)
+            ? py::dyn::as_a<async_generator_asend>(this->_snk_gen)->throw_(value)
+            : py::dyn::callmethod(site_throw_1, this->_snk_gen, {value});
+            SNK_KEEP(value); SNK_CHECK(224);
+    return tmp_1;
+}
+
+// L226: def close(self):
+SNK_SMALL void async_generator_asend::close()
+{
+    SNK_LIB_FRAME(void);
+
+    static constinit const py::dyn::Site site_close_1{"close"};  SNK_ROOTS_IN(py::ctx(), this);
+    static_cast<void>(py::dyn::is_exactly_plainly<coroutine>(this->_snk_gen)
+            ? (py::dyn::as_a<coroutine>(this->_snk_gen)->close() , Any())
+            : py::dyn::is_exactly_plainly<coroutine_wrapper>(this->_snk_gen)
+            ? (py::dyn::as_a<coroutine_wrapper>(this->_snk_gen)->close() , Any())
+            : py::dyn::is_exactly_plainly<async_generator_asend>(this->_snk_gen)
+            ? (py::dyn::as_a<async_generator_asend>(this->_snk_gen)->close() , Any())
+            : py::dyn::callmethod(site_close_1, this->_snk_gen, {}));  SNK_CHECK(227);
+}
+
+// L12: def __init__(self, gen, name):
+void coroutine::init_(Any gen, Any name)
 {
     this->_snk_gen = py::stored<Any>(this, gen);
     this->_snk_state = py::stored<Any>(this, py::box(Int(0)));
@@ -32,38 +199,45 @@ SNK_SMALL void coroutine::init_(Any gen, Any name)
     this->snk_u_ZuZuqualname_Zu = py::stored<Any>(this, name);
 }
 
-// L15: def __repr__(self):
-SNK_SMALL str coroutine::repr_()
+// L18: def __repr__(self):
+str coroutine::repr_()
 {
     SNK_LIB_FRAME(str);
 
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, (str) tmp_1, (Any) tmp_2);
-    // L16: return f"<coroutine object {self.__qualname__} at {id(self):#x}>"
+    // L19: return f"<coroutine object {self.__qualname__} at {id(self):#x}>"
     str tmp_1 = py::dyn::as_str(py::dyn::plain_text(this->snk_u_ZuZuqualname_Zu));
-            SNK_KEEP(tmp_1); SNK_CHECK(16);
-    Any tmp_2 = py::dyn::id_of(py::box(this));  SNK_KEEP(tmp_2); SNK_CHECK(16);
+            SNK_KEEP(tmp_1); SNK_CHECK(19);
+    Any tmp_2 = py::dyn::id_of(py::box(this));  SNK_KEEP(tmp_2); SNK_CHECK(19);
     str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "#x", {tmp_2}));
-            SNK_DROP(tmp_2); SNK_CHECK(16);
+            SNK_DROP(tmp_2); SNK_CHECK(19);
     return py::format("<coroutine object ", tmp_1, " at ", tmp_3, ">");
 }
 
-// L18: def __await__(self):
-SNK_SMALL Any coroutine::snk_u_ZuZuawait_Zu()
+// L21: def __await__(self):
+Any coroutine::snk_u_ZuZuawait_Zu()
 {
-    return py::box(this);
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (!py::shadow::step_due()) {
+        while (true) {
+            return py::box(py::quick_made<coroutine_wrapper, &coroutine_wrapper::_snk_of>(
+                    py::box(this)));
+        }
+    }
+    return py::box(py::init(py::make<coroutine_wrapper>(), py::box(this)));
 }
 
-// L21: def __iter__(self):
+// L24: def __iter__(self):
 void coroutine::snk_u_ZuZuiter_Zu()
 {
     SNK_LIB_FRAME(void);
 
-    // L22: raise TypeError("'coroutine' object is not iterable")
+    // L25: raise TypeError("'coroutine' object is not iterable")
     SNK_RAISE(py::exception_with<TypeError>(py::box(str("'coroutine' object is not iterable"))),
-            22);
+            25);
 }
 
-// L24: def _snk_go(self):
+// L27: def _snk_go(self):
 void coroutine::_snk_go()
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
@@ -78,17 +252,17 @@ void coroutine::_snk_go()
         return;
     }
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
-    // L25: if self._snk_state == 2:
+    // L28: if self._snk_state == 2:
     //          raise RuntimeError("cannot reuse already awaited coroutine")
-    bool tmp_1 = py::dyn::eq(this->_snk_state, py::box(Int(2)));  SNK_CHECK(25);
+    bool tmp_1 = py::dyn::eq(this->_snk_state, py::box(Int(2)));  SNK_CHECK(28);
     if (tmp_1) {
-        // L26: raise RuntimeError("cannot reuse already awaited coroutine")
+        // L29: raise RuntimeError("cannot reuse already awaited coroutine")
         SNK_RAISE(py::exception_with<RuntimeError>(
-                py::box(str("cannot reuse already awaited coroutine"))), 26);
+                py::box(str("cannot reuse already awaited coroutine"))), 29);
     }
 }
 
-// L28: def send(self, value):
+// L31: def send(self, value):
 Any coroutine::send(Any value)
 {
     SNK_LIB_FRAME(Any);
@@ -96,36 +270,40 @@ Any coroutine::send(Any value)
     static constinit const py::dyn::Site site_send_1{"send"};
     Any result = {};
     bool returning = false;  SNK_ROOTS_IN(py::ctx(), this, value, result);
-    _snk_go();  SNK_CHECK(29);
-    // L30: if self._snk_state == 0 and value is not None:
+    _snk_go();  SNK_CHECK(32);
+    // L33: if self._snk_state == 0 and value is not None:
     //          raise TypeError("can't send non-None value to a just-started coroutine")
-    bool tmp_1 = py::dyn::eq(this->_snk_state, py::box(Int(0)));  SNK_CHECK(30);
+    bool tmp_1 = py::dyn::eq(this->_snk_state, py::box(Int(0)));  SNK_CHECK(33);
     if (tmp_1 && !value.is_none()) {
-        // L31: raise TypeError("can't send non-None value to a just-started coroutine")
+        // L34: raise TypeError("can't send non-None value to a just-started coroutine")
         SNK_RAISE(py::exception_with<TypeError>(
-                py::box(str("can't send non-None value to a just-started coroutine"))), 31);
+                py::box(str("can't send non-None value to a just-started coroutine"))), 34);
     }
     this->_snk_state = py::stored<Any>(this, py::box(Int(1)));
     SNK_TRY {
-        // L34: return self._snk_gen.send(value)
+        // L37: return self._snk_gen.send(value)
         Any tmp_2 = py::dyn::is_exactly_plainly<coroutine>(this->_snk_gen)
                 ? py::dyn::as_a<coroutine>(this->_snk_gen)->send(value)
+                : py::dyn::is_exactly_plainly<coroutine_wrapper>(this->_snk_gen)
+                ? py::dyn::as_a<coroutine_wrapper>(this->_snk_gen)->send(value)
+                : py::dyn::is_exactly_plainly<async_generator_asend>(this->_snk_gen)
+                ? py::dyn::as_a<async_generator_asend>(this->_snk_gen)->send(value)
                 : py::dyn::callmethod(site_send_1, this->_snk_gen, {value});
-                SNK_KEEP(value); SNK_CHECK(34);
+                SNK_KEEP(value); SNK_CHECK(37);
         result = tmp_2;  SNK_KEEP(result);
         returning = true;
     } SNK_EXCEPT(BaseException) {
         returning = false;
         this->_snk_state = py::stored<Any>(this, py::box(Int(2)));
-        // L37: raise
-        SNK_REQUIRE(py::reraise(), 37);  SNK_PASS();
+        // L40: raise
+        SNK_REQUIRE(py::reraise(), 40);  SNK_PASS();
     } SNK_END_GUARD  SNK_DROP(value); SNK_PASS();
     if (returning)
         return result;  SNK_DROP(result);
     return Any();
 }
 
-// L39: def throw(self, value):
+// L42: def throw(self, value):
 Any coroutine::throw_(Any value)
 {
     SNK_LIB_FRAME(Any);
@@ -133,29 +311,33 @@ Any coroutine::throw_(Any value)
     static constinit const py::dyn::Site site_throw_1{"throw"};
     Any result = {};
     bool returning = false;  SNK_ROOTS_IN(py::ctx(), this, value, result);
-    _snk_go();  SNK_CHECK(40);
+    _snk_go();  SNK_CHECK(43);
     this->_snk_state = py::stored<Any>(this, py::box(Int(1)));
     SNK_TRY {
-        // L43: return self._snk_gen.throw(value)
+        // L46: return self._snk_gen.throw(value)
         Any tmp_1 = py::dyn::is_exactly_plainly<coroutine>(this->_snk_gen)
                 ? py::dyn::as_a<coroutine>(this->_snk_gen)->throw_(value)
+                : py::dyn::is_exactly_plainly<coroutine_wrapper>(this->_snk_gen)
+                ? py::dyn::as_a<coroutine_wrapper>(this->_snk_gen)->throw_(value)
+                : py::dyn::is_exactly_plainly<async_generator_asend>(this->_snk_gen)
+                ? py::dyn::as_a<async_generator_asend>(this->_snk_gen)->throw_(value)
                 : py::dyn::callmethod(site_throw_1, this->_snk_gen, {value});
-                SNK_KEEP(value); SNK_CHECK(43);
+                SNK_KEEP(value); SNK_CHECK(46);
         result = tmp_1;  SNK_KEEP(result);
         returning = true;
     } SNK_EXCEPT(BaseException) {
         returning = false;
         this->_snk_state = py::stored<Any>(this, py::box(Int(2)));
-        // L46: raise
-        SNK_REQUIRE(py::reraise(), 46);  SNK_PASS();
+        // L49: raise
+        SNK_REQUIRE(py::reraise(), 49);  SNK_PASS();
     } SNK_END_GUARD  SNK_DROP(value); SNK_PASS();
     if (returning)
         return result;  SNK_DROP(result);
     return Any();
 }
 
-// L48: def close(self):
-SNK_SMALL void coroutine::close()
+// L51: def close(self):
+void coroutine::close()
 {
     SNK_LIB_FRAME(void);
 
@@ -163,10 +345,14 @@ SNK_SMALL void coroutine::close()
     this->_snk_state = py::stored<Any>(this, py::box(Int(2)));
     static_cast<void>(py::dyn::is_exactly_plainly<coroutine>(this->_snk_gen)
             ? (py::dyn::as_a<coroutine>(this->_snk_gen)->close() , Any())
-            : py::dyn::callmethod(site_close_1, this->_snk_gen, {}));  SNK_CHECK(50);
+            : py::dyn::is_exactly_plainly<coroutine_wrapper>(this->_snk_gen)
+            ? (py::dyn::as_a<coroutine_wrapper>(this->_snk_gen)->close() , Any())
+            : py::dyn::is_exactly_plainly<async_generator_asend>(this->_snk_gen)
+            ? (py::dyn::as_a<async_generator_asend>(this->_snk_gen)->close() , Any())
+            : py::dyn::callmethod(site_close_1, this->_snk_gen, {}));  SNK_CHECK(53);
 }
 
-// L53: def awaited(x):
+// L78: def awaited(x):
 Any awaited(Any x)
 {
     SNK_LIB_FRAME(Any);
@@ -175,75 +361,158 @@ Any awaited(Any x)
     static constinit const py::dyn::Site site_snk_state_2{"_snk_state"};
     static constinit const py::dyn::Site site_snk_state_3{"_snk_state"};
     static constinit const py::dyn::Site site_snk_gen_1{"_snk_gen"};
+    static constinit const py::dyn::Site site_snk_begun_1{"_snk_begun"};
+    static constinit const py::dyn::Site site_snk_name_1{"_snk_name"};
+    static constinit const py::dyn::Site site_snk_begun_2{"_snk_begun"};
+    static constinit const py::dyn::Site site_snk_gen_2{"_snk_gen"};
     Any how = py::dyn::unbound();
     Any it = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), x, how, it, (Any) tmp_1, (Any) tmp_3, (Any) tmp_5, (str) tmp_8,
-                    (Any) tmp_9, (str) tmp_11);
-    // L55: if type(x) is coroutine:
+            SNK_ROOTS_IN(py::ctx(), x, how, it, (Any) tmp_1, (Any) tmp_3, (Any) tmp_5, (Any) tmp_8,
+                    (Any) tmp_12, (str) tmp_13, (str) tmp_15, (Any) tmp_16, (str) tmp_18);
+    // L80: if type(x) is coroutine:
     //          if x._snk_state != 0:
     //              if x._snk_state == 2:
     //                  raise RuntimeError("cannot reuse already awaited coroutine")
     //              raise RuntimeError("coroutine is being awaited already")
     //          x._snk_state = 2   # (from here on the one that awaits it has it)
     //          return x._snk_gen
-    Any tmp_1 = py::dyn::type_of(x);  SNK_KEEP(tmp_1); SNK_CHECK(55);
-    bool tmp_2 = py::dyn::is_same(tmp_1, py::box(&coroutine::descriptor));  SNK_CHECK(55);
+    Any tmp_1 = py::dyn::type_of(x);  SNK_KEEP(tmp_1); SNK_CHECK(80);
+    bool tmp_2 = py::dyn::is_same(tmp_1, py::box(&coroutine::descriptor));  SNK_CHECK(80);
     if (tmp_2) {
-        // L56: if x._snk_state != 0:
+        // L81: if x._snk_state != 0:
         //          if x._snk_state == 2:
         //              raise RuntimeError("cannot reuse already awaited coroutine")
         //          raise RuntimeError("coroutine is being awaited already")
         Any tmp_3 = py::dyn::is_exactly<coroutine>(x) ? py::dyn::as_a<coroutine>(x)->_snk_state
-                : py::dyn::getattr(site_snk_state_1, x);  SNK_KEEP(tmp_3); SNK_CHECK(56);
-        bool tmp_4 = py::dyn::ne(tmp_3, py::box(Int(0)));  SNK_DROP(tmp_3); SNK_CHECK(56);
+                : py::dyn::getattr(site_snk_state_1, x);  SNK_KEEP(tmp_3); SNK_CHECK(81);
+        bool tmp_4 = py::dyn::ne(tmp_3, py::box(Int(0)));  SNK_DROP(tmp_3); SNK_CHECK(81);
         if (tmp_4) {
-            // L57: if x._snk_state == 2:
+            // L82: if x._snk_state == 2:
             //          raise RuntimeError("cannot reuse already awaited coroutine")
             Any tmp_5 = py::dyn::is_exactly<coroutine>(x) ? py::dyn::as_a<coroutine>(x)->_snk_state
-                    : py::dyn::getattr(site_snk_state_2, x);  SNK_KEEP(tmp_5); SNK_CHECK(57);
-            bool tmp_6 = py::dyn::eq(tmp_5, py::box(Int(2)));  SNK_DROP(tmp_5); SNK_CHECK(57);
+                    : py::dyn::getattr(site_snk_state_2, x);  SNK_KEEP(tmp_5); SNK_CHECK(82);
+            bool tmp_6 = py::dyn::eq(tmp_5, py::box(Int(2)));  SNK_DROP(tmp_5); SNK_CHECK(82);
             if (tmp_6) {
-                // L58: raise RuntimeError("cannot reuse already awaited coroutine")
+                // L83: raise RuntimeError("cannot reuse already awaited coroutine")
                 SNK_RAISE(py::exception_with<RuntimeError>(
-                        py::box(str("cannot reuse already awaited coroutine"))), 58);
+                        py::box(str("cannot reuse already awaited coroutine"))), 83);
             }
-            // L59: raise RuntimeError("coroutine is being awaited already")
+            // L84: raise RuntimeError("coroutine is being awaited already")
             SNK_RAISE(py::exception_with<RuntimeError>(
-                    py::box(str("coroutine is being awaited already"))), 59);
+                    py::box(str("coroutine is being awaited already"))), 84);
         }
         static_cast<void>(py::dyn::is_exactly<coroutine>(x)
                 ? static_cast<void>(py::dyn::as_a<coroutine>(x)->_snk_state =
                 py::stored<Any>(py::dyn::as_a<coroutine>(x), py::box(Int(2))))
-                : py::dyn::setattr(site_snk_state_3, x, py::box(Int(2))));  SNK_CHECK(60);
-        // L61: return x._snk_gen
+                : py::dyn::setattr(site_snk_state_3, x, py::box(Int(2))));  SNK_CHECK(85);
+        // L86: return x._snk_gen
         Any tmp_7 = py::dyn::is_exactly<coroutine>(x) ? py::dyn::as_a<coroutine>(x)->_snk_gen
-                : py::dyn::getattr(site_snk_gen_1, x);  SNK_CHECK(61);
+                : py::dyn::is_exactly<async_generator_asend>(x)
+                ? py::dyn::as_a<async_generator_asend>(x)->_snk_gen
+                : py::dyn::getattr(site_snk_gen_1, x);  SNK_CHECK(86);
         return tmp_7;
     }
-    how = py::dyn::run(py::dyn::Op(49), "getattr", {x, py::box(str("__await__")), Any()});
-            SNK_KEEP(how); SNK_CHECK(62);
-    if (how.is_none()) {
-        // L64: raise TypeError(f"'{type(x).__name__}' object can't be awaited")
-        str tmp_8 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {x}));
-                SNK_KEEP(tmp_8); SNK_CHECK(64);
-        SNK_RAISE(py::exception_with<TypeError>(
-                py::box(py::format("'", tmp_8, "' object can't be awaited"))), 64);
+    // L87: if type(x) is async_generator_asend:
+    //          if x._snk_begun:
+    //              raise RuntimeError(f"cannot reuse already awaited {x._snk_name}")
+    //          x._snk_begun = True
+    //          return x._snk_gen
+    Any tmp_8 = py::dyn::type_of(x);  SNK_KEEP(tmp_8); SNK_CHECK(87);
+    bool tmp_9 = py::dyn::is_same(tmp_8, py::box(&async_generator_asend::descriptor));
+            SNK_CHECK(87);
+    if (tmp_9) {
+        // L88: if x._snk_begun:
+        //          raise RuntimeError(f"cannot reuse already awaited {x._snk_name}")
+        Any tmp_10 = py::dyn::is_exactly<async_generator_asend>(x)
+                ? py::dyn::as_a<async_generator_asend>(x)->_snk_begun
+                : py::dyn::getattr(site_snk_begun_1, x);  SNK_CHECK(88);
+        bool tmp_11 = py::dyn::truth(tmp_10);  SNK_CHECK(88);
+        if (tmp_11) {
+            // L89: raise RuntimeError(f"cannot reuse already awaited {x._snk_name}")
+            Any tmp_12 = py::dyn::is_exactly<async_generator_asend>(x)
+                    ? py::dyn::as_a<async_generator_asend>(x)->_snk_name
+                    : py::dyn::getattr(site_snk_name_1, x);  SNK_KEEP(tmp_12); SNK_CHECK(89);
+            str tmp_13 = py::dyn::as_str(py::dyn::plain_text(tmp_12));
+                    SNK_KEEP(tmp_13); SNK_DROP(tmp_12); SNK_CHECK(89);
+            SNK_RAISE(py::exception_with<RuntimeError>(
+                    py::box(py::format("cannot reuse already awaited ", tmp_13))), 89);
+        }
+        static_cast<void>(py::dyn::is_exactly<async_generator_asend>(x)
+                ? static_cast<void>(py::dyn::as_a<async_generator_asend>(x)->_snk_begun =
+                py::stored<Any>(py::dyn::as_a<async_generator_asend>(x), py::box(true)))
+                : py::dyn::setattr(site_snk_begun_2, x, py::box(true)));  SNK_CHECK(90);
+        // L91: return x._snk_gen
+        Any tmp_14 = py::dyn::is_exactly<coroutine>(x) ? py::dyn::as_a<coroutine>(x)->_snk_gen
+                : py::dyn::is_exactly<async_generator_asend>(x)
+                ? py::dyn::as_a<async_generator_asend>(x)->_snk_gen
+                : py::dyn::getattr(site_snk_gen_2, x);  SNK_CHECK(91);
+        return tmp_14;
     }
-    it = py::dyn::call(how, {});  SNK_KEEP(it); SNK_CHECK(65);
-    // L66: if not hasattr(it, "__next__"):
-    //          raise TypeError(f"__await__() returned non-iterator of type '{type(it).__name__}'")
-    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "hasattr", {it, py::box(str("__next__"))});
-            SNK_KEEP(tmp_9); SNK_CHECK(66);
-    bool tmp_10 = py::dyn::truth(tmp_9);  SNK_CHECK(66);
-    if (!tmp_10) {
-        // L67: raise TypeError(f"__await__() returned non-iterator of type '{type(it).__name__}'")
-        str tmp_11 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {it}));
-                SNK_KEEP(tmp_11); SNK_CHECK(67);
+    how = py::dyn::run(py::dyn::Op(49), "getattr", {x, py::box(str("__await__")), Any()});
+            SNK_KEEP(how); SNK_CHECK(92);
+    if (how.is_none()) {
+        // L94: raise TypeError(f"'{type(x).__name__}' object can't be awaited")
+        str tmp_15 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {x}));
+                SNK_KEEP(tmp_15); SNK_CHECK(94);
         SNK_RAISE(py::exception_with<TypeError>(
-                py::box(py::format("__await__() returned non-iterator of type '", tmp_11, "'"))),
-                67);
+                py::box(py::format("'", tmp_15, "' object can't be awaited"))), 94);
+    }
+    it = py::dyn::call(how, {});  SNK_KEEP(it); SNK_CHECK(95);
+    // L96: if not hasattr(it, "__next__"):
+    //          raise TypeError(f"__await__() returned non-iterator of type '{type(it).__name__}'")
+    Any tmp_16 = py::dyn::run(py::dyn::Op(49), "hasattr", {it, py::box(str("__next__"))});
+            SNK_KEEP(tmp_16); SNK_CHECK(96);
+    bool tmp_17 = py::dyn::truth(tmp_16);  SNK_CHECK(96);
+    if (!tmp_17) {
+        // L97: raise TypeError(f"__await__() returned non-iterator of type '{type(it).__name__}'")
+        str tmp_18 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {it}));
+                SNK_KEEP(tmp_18); SNK_CHECK(97);
+        SNK_RAISE(py::exception_with<TypeError>(
+                py::box(py::format("__await__() returned non-iterator of type '", tmp_18, "'"))),
+                97);
     }
     return it;
+}
+
+// ../../stdlib/_dyn_coroutines.py's top, which the initialisation runs.
+void snk_h_top()
+{
+    SNK_LIB_FRAME(void);
+
+    _dyn_coroutines::snk_u_Zudyncls_ItemZd_ZuZuslots_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    _dyn_coroutines::_none = py::stored_global<Any>(py::dyn::unbound());
+    _dyn_coroutines::snk_u_Zudyndef_anextZd_default = py::stored_global<Any>(py::dyn::unbound());
+
+    _dyn_coroutines::snk_u_Zudyncls_ItemZd_ZuZuslots_Zu =
+            py::stored_global<Any>(py::box(std::tuple<Any>{py::box(str("value"))}));
+
+    // L275: _none = object()
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_CHECK(275);
+    _dyn_coroutines::_none = py::stored_global<Any>(tmp_1);  SNK_CHECK(275);
+
+    _dyn_coroutines::snk_u_Zudyndef_anextZd_default =
+            py::stored_global<Any>(_dyn_coroutines::_none);
+}
+
+// The module's initialisation (../../stdlib/_dyn_coroutines.py's top): it runs once, at the first
+//         import of the module (again after one that raised).
+void snk_h_init()
+{
+    static bool done = false;
+    if (done) {
+        return;
+    }
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
+    }
+    snk_h_top();
+    if (py::raised()) {
+        done = false;
+    }
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
@@ -257,11 +526,25 @@ void coroutine::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-const py::GcType coroutine::gc_type{sizeof(coroutine), &py::trace_object<coroutine>, nullptr, false,
-        0, &coroutine::descriptor};
-const py::Descriptor coroutine::descriptor{"_dyn_coroutines.coroutine", nullptr,
-        &coroutine::gc_type, "_dyn_coroutines", py::type_id("_dyn_coroutines", "coroutine"),
-        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<coroutine>};
+SNK_CLASS_TABLES(coroutine, "coroutine", "builtins");
+
+void coroutine_wrapper::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->_snk_of);
+    py::trace(t, this->dyn_attrs_);
+}
+
+SNK_CLASS_TABLES(coroutine_wrapper, "coroutine_wrapper", "builtins");
+
+void async_generator_asend::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->_snk_gen);
+    py::trace(t, this->_snk_name);
+    py::trace(t, this->_snk_begun);
+    py::trace(t, this->dyn_attrs_);
+}
+
+SNK_CLASS_TABLES(async_generator_asend, "async_generator_asend", "builtins");
 // the names of class coroutine for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_coroutine_fields_[] = {
     py::dyn::any_field("_snk_gen",
@@ -312,5 +595,94 @@ static const py::dyn::ClassTable snk_dyn_coroutine_{&coroutine::descriptor,
         py::init_rooted(py::make<coroutine>(), a[0], a[1]))); }, "coroutine.__init__", 0, nullptr,
         0, &py::dyn::clone_object<coroutine>};
 static const bool snk_dyn_coroutine_registered_ = py::dyn::register_class(&snk_dyn_coroutine_);
+// the names of class coroutine_wrapper for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_coroutine_wrapper_fields_[] = {
+    py::dyn::any_field("_snk_of",
+        [](Object* o) -> Any* { return &static_cast<coroutine_wrapper*>(o)->_snk_of; }),
+};
+static const py::dyn::Param snk_dyn_coroutine_wrapper_params0_[] = {{"of", 0, false}};
+static const py::dyn::Param snk_dyn_coroutine_wrapper_params3_[] = {{"value", 0, false}};
+static const py::dyn::Param snk_dyn_coroutine_wrapper_params4_[] = {{"value", 0, false}};
+static const py::dyn::Method snk_dyn_coroutine_wrapper_methods_[] = {
+    {"__init__", snk_dyn_coroutine_wrapper_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<coroutine_wrapper*>(o)->init_(a[0]); return Any(); }},
+    {"__iter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<coroutine_wrapper*>(o)->snk_u_ZuZuiter_Zu(); }},
+    {"__next__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<coroutine_wrapper*>(o)->snk_u_ZuZunext_Zu(); }},
+    {"send", snk_dyn_coroutine_wrapper_params3_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<coroutine_wrapper*>(o)->send(a[0]); }},
+    {"throw", snk_dyn_coroutine_wrapper_params4_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<coroutine_wrapper*>(o)->throw_(a[0]); }},
+    {"close", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<coroutine_wrapper*>(o)->close(); return Any(); }},
+};
+static const py::dyn::Param snk_dyn_coroutine_wrapper_init_[] = {{"of", 0, false}};
+static const py::dyn::ClassTable snk_dyn_coroutine_wrapper_{&coroutine_wrapper::descriptor,
+        snk_dyn_coroutine_wrapper_fields_, 1, snk_dyn_coroutine_wrapper_methods_, 6, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<coroutine_wrapper*>(o)->dyn_attrs_; },
+        snk_dyn_coroutine_wrapper_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<coroutine_wrapper>(), a[0]))); }, "coroutine_wrapper.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<coroutine_wrapper>};
+static const bool snk_dyn_coroutine_wrapper_registered_ =
+        py::dyn::register_class(&snk_dyn_coroutine_wrapper_);
+// the names of class async_generator_asend for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_async_generator_asend_fields_[] = {
+    py::dyn::any_field("_snk_gen",
+        [](Object* o) -> Any* { return &static_cast<async_generator_asend*>(o)->_snk_gen; }),
+    py::dyn::any_field("_snk_name",
+        [](Object* o) -> Any* { return &static_cast<async_generator_asend*>(o)->_snk_name; }),
+    py::dyn::any_field("_snk_begun",
+        [](Object* o) -> Any* { return &static_cast<async_generator_asend*>(o)->_snk_begun; }),
+};
+static const py::dyn::Param snk_dyn_async_generator_asend_params0_[] =
+        {{"gen", 0, false}, {"name", 0, false}};
+static const py::dyn::Param snk_dyn_async_generator_asend_params4_[] = {{"value", 0, false}};
+static const py::dyn::Param snk_dyn_async_generator_asend_params5_[] = {{"value", 0, false}};
+static const py::dyn::Method snk_dyn_async_generator_asend_methods_[] = {
+    {"__init__", snk_dyn_async_generator_asend_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<async_generator_asend*>(o)->init_(a[0], a[1]); return Any(); }},
+    {"__await__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<async_generator_asend*>(o)->snk_u_ZuZuawait_Zu(); }},
+    {"__iter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<async_generator_asend*>(o)->snk_u_ZuZuiter_Zu(); }},
+    {"__next__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<async_generator_asend*>(o)->snk_u_ZuZunext_Zu(); }},
+    {"send", snk_dyn_async_generator_asend_params4_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<async_generator_asend*>(o)->send(a[0]); }},
+    {"throw", snk_dyn_async_generator_asend_params5_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<async_generator_asend*>(o)->throw_(a[0]); }},
+    {"close", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<async_generator_asend*>(o)->close(); return Any(); }},
+};
+static const py::dyn::Param snk_dyn_async_generator_asend_init_[] =
+        {{"gen", 0, false}, {"name", 0, false}};
+static const py::dyn::ClassTable snk_dyn_async_generator_asend_{&async_generator_asend::descriptor,
+        snk_dyn_async_generator_asend_fields_, 3, snk_dyn_async_generator_asend_methods_, 7,
+        nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<async_generator_asend*>(o)->dyn_attrs_; },
+        snk_dyn_async_generator_asend_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<async_generator_asend>(), a[0], a[1]))); },
+        "async_generator_asend.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<async_generator_asend>};
+static const bool snk_dyn_async_generator_asend_registered_ =
+        py::dyn::register_class(&snk_dyn_async_generator_asend_);
 
 }  // namespace snk::_dyn_coroutines

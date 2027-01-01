@@ -21,6 +21,9 @@ let mangle cls n =
     while !i < String.length cls && cls.[!i] = '_' do incr i done;
     if !i = String.length cls then n else "_" ^ String.sub cls !i (String.length cls - !i) ^ n
 
+(* (a class of a class or of a function, by its own name: Nested, Local_classes, Redefined) *)
+let class_name n = Made.written_name (Nested.own_name n)
+
 (* [m]: the identifier map of the innermost class around (the identity outside any class) *)
 let rec expr m (e : A.expr) : A.expr =
   let x = expr m in
@@ -90,7 +93,7 @@ and stmt m (s : A.stmt) : A.stmt =
     | A.ClassDef c ->
       (* its bases, keywords and decorators are evaluated in the enclosing scope; its body is the
          new class's *)
-      let inner = mangle c.cname in
+      let inner = mangle (class_name c.cname) in
       A.ClassDef { c with cname = m c.cname; bases = List.map x c.bases; keywords = List.map (keyword m) c.keywords;
                           cdecorators = List.map x c.cdecorators; cbody = List.map (stmt inner) c.cbody }
     | A.Return v -> A.Return (Option.map x v)

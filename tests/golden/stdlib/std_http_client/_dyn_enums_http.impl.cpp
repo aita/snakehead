@@ -895,9 +895,247 @@ void snk_h_top()
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_ZuZumembers_Zu,
             py::stored_global<Any>(py::dyn::unbound()));
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_ZuZumembers_Zu, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_CONTINUE,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_CONTINUE, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_SWITCHING_PROTOCOLS,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_SWITCHING_PROTOCOLS, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PROCESSING,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_PROCESSING, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_EARLY_HINTS,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_EARLY_HINTS, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_OK,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_OK, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_CREATED,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_CREATED, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_ACCEPTED,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_ACCEPTED, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NON_AUTHORITATIVE_INFORMATION,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_NON_AUTHORITATIVE_INFORMATION,
+            false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NO_CONTENT,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_NO_CONTENT, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_RESET_CONTENT,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_RESET_CONTENT, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PARTIAL_CONTENT,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_PARTIAL_CONTENT, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_MULTI_STATUS,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_MULTI_STATUS, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_ALREADY_REPORTED,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_ALREADY_REPORTED, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_IM_USED,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_IM_USED, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_MULTIPLE_CHOICES,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_MULTIPLE_CHOICES, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_MOVED_PERMANENTLY,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_MOVED_PERMANENTLY, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_FOUND,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_FOUND, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_SEE_OTHER,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_SEE_OTHER, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NOT_MODIFIED,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_NOT_MODIFIED, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_USE_PROXY,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_USE_PROXY, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_TEMPORARY_REDIRECT,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_TEMPORARY_REDIRECT, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PERMANENT_REDIRECT,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_PERMANENT_REDIRECT, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_BAD_REQUEST,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_BAD_REQUEST, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_UNAUTHORIZZED,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_UNAUTHORIZZED, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PAYMENT_REQUIRED,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_PAYMENT_REQUIRED, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_FORBIDDEN,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_FORBIDDEN, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NOT_FOUND,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_NOT_FOUND, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_METHOD_NOT_ALLOWED,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_METHOD_NOT_ALLOWED, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NOT_ACCEPTABLE,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_NOT_ACCEPTABLE, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PROXY_AUTHENTICATION_REQUIRED,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_PROXY_AUTHENTICATION_REQUIRED,
+            false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_REQUEST_TIMEOUT,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_REQUEST_TIMEOUT, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_CONFLICT,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_CONFLICT, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_GONE,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_GONE, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_LENGTH_REQUIRED,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_LENGTH_REQUIRED, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PRECONDITION_FAILED,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_PRECONDITION_FAILED, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_CONTENT_TOO_LARGE,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_CONTENT_TOO_LARGE, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_URI_TOO_LONG,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_URI_TOO_LONG, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_UNSUPPORTED_MEDIA_TYPE,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_UNSUPPORTED_MEDIA_TYPE,
+            false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_RANGE_NOT_SATISFIABLE,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_RANGE_NOT_SATISFIABLE, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_EXPECTATION_FAILED,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_EXPECTATION_FAILED, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_IM_A_TEAPOT,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_IM_A_TEAPOT, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_MISDIRECTED_REQUEST,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_MISDIRECTED_REQUEST, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_UNPROCESSABLE_CONTENT,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_UNPROCESSABLE_CONTENT, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_LOCKED,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_LOCKED, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_FAILED_DEPENDENCY,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_FAILED_DEPENDENCY, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_TOO_EARLY,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_TOO_EARLY, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_UPGRADE_REQUIRED,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_UPGRADE_REQUIRED, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PRECONDITION_REQUIRED,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_PRECONDITION_REQUIRED, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_TOO_MANY_REQUESTS,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_TOO_MANY_REQUESTS, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_REQUEST_HEADER_FIELDS_TOO_LARGE,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(
+            _dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_REQUEST_HEADER_FIELDS_TOO_LARGE,
+            false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_UNAVAILABLE_FOR_LEGAL_REASONS,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_UNAVAILABLE_FOR_LEGAL_REASONS,
+            false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_INTERNAL_SERVER_ERROR,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_INTERNAL_SERVER_ERROR, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NOT_IMPLEMENTED,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_NOT_IMPLEMENTED, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_BAD_GATEWAY,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_BAD_GATEWAY, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_SERVICE_UNAVAILABLE,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_SERVICE_UNAVAILABLE, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_GATEWAY_TIMEOUT,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_GATEWAY_TIMEOUT, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_HTTP_VERSION_NOT_SUPPORTED,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_HTTP_VERSION_NOT_SUPPORTED,
+            false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_VARIANT_ALSO_NEGOTIATES,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_VARIANT_ALSO_NEGOTIATES,
+            false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_INSUFFICIENT_STORAGE,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_INSUFFICIENT_STORAGE, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_LOOP_DETECTED,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_LOOP_DETECTED, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NOT_EXTENDED,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_NOT_EXTENDED, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NETWORK_AUTHENTICATION_REQUIRED,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(
+            _dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_NETWORK_AUTHENTICATION_REQUIRED,
+            false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_REQUEST_ENTITY_TOO_LARGE,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_REQUEST_ENTITY_TOO_LARGE,
+            false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_REQUEST_URI_TOO_LONG,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_REQUEST_URI_TOO_LONG, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_REQUESTED_RANGE_NOT_SATISFIABLE,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(
+            _dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_REQUESTED_RANGE_NOT_SATISFIABLE,
+            false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_UNPROCESSABLE_ENTITY,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_UNPROCESSABLE_ENTITY, false);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_ZuZumembers_Zu,
             py::stored_global<Any>(py::dyn::unbound()));
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPMethodZd_ZuZumembers_Zu, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_CONNECT,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPMethodZd_CONNECT, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_DELETE,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPMethodZd_DELETE, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_GET,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPMethodZd_GET, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_HEAD,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPMethodZd_HEAD, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_OPTIONS,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPMethodZd_OPTIONS, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_PATCH,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPMethodZd_PATCH, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_POST,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPMethodZd_POST, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_PUT,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPMethodZd_PUT, false);
+    py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_TRACE,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPMethodZd_TRACE, false);
 
     // L162:
     //
@@ -1002,234 +1240,181 @@ void snk_h_top()
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_ZuZumembers_Zu, true);
             SNK_ROOTS_GROUPS((tmp_1, (HTTPStatus*) self_1, (Any) _dyncls_HTTPStatus_members_1,
-                    (HTTPStatus*) httpstatus_1, (Any) tmp_2, (Any) _add_1, (HTTPStatus*) tmp_3,
-                    (HTTPStatus*) self_2, (Any) _dyncls_HTTPStatus_members_2,
-                    (HTTPStatus*) httpstatus_2, (Any) tmp_4, (Any) _add_2, (HTTPStatus*) tmp_5,
-                    (HTTPStatus*) self_3, (Any) _dyncls_HTTPStatus_members_3,
-                    (HTTPStatus*) httpstatus_3, (Any) tmp_6, (Any) _add_3, (HTTPStatus*) tmp_7,
-                    (HTTPStatus*) self_4, (Any) _dyncls_HTTPStatus_members_4,
-                    (HTTPStatus*) httpstatus_4, (Any) tmp_8, (Any) _add_4, (HTTPStatus*) tmp_9,
-                    (HTTPStatus*) self_5, (Any) _dyncls_HTTPStatus_members_5,
-                    (HTTPStatus*) httpstatus_5, (Any) tmp_10, (Any) _add_5, (HTTPStatus*) tmp_11,
-                    (HTTPStatus*) self_6, (Any) _dyncls_HTTPStatus_members_6,
-                    (HTTPStatus*) httpstatus_6, (Any) tmp_12, (Any) _add_6, (HTTPStatus*) tmp_13,
-                    (HTTPStatus*) self_7, (Any) _dyncls_HTTPStatus_members_7,
-                    (HTTPStatus*) httpstatus_7, (Any) tmp_14, (Any) _add_7, (HTTPStatus*) tmp_15,
-                    (HTTPStatus*) self_8, (Any) _dyncls_HTTPStatus_members_8,
-                    (HTTPStatus*) httpstatus_8, (Any) tmp_16, (Any) _add_8, (HTTPStatus*) tmp_17,
-                    (HTTPStatus*) self_9, (Any) _dyncls_HTTPStatus_members_9,
-                    (HTTPStatus*) httpstatus_9, (Any) tmp_18, (Any) _add_9, (HTTPStatus*) tmp_19,
-                    (HTTPStatus*) self_10, (Any) _dyncls_HTTPStatus_members_10,
-                    (HTTPStatus*) httpstatus_10, (Any) tmp_20, (Any) _add_10, (HTTPStatus*) tmp_21,
-                    (HTTPStatus*) self_11, (Any) _dyncls_HTTPStatus_members_11,
-                    (HTTPStatus*) httpstatus_11),
-                    ((Any) tmp_22, (Any) _add_11, (HTTPStatus*) tmp_23, (HTTPStatus*) self_12,
-                    (Any) _dyncls_HTTPStatus_members_12, (HTTPStatus*) httpstatus_12, (Any) tmp_24,
-                    (Any) _add_12, (HTTPStatus*) tmp_25, (HTTPStatus*) self_13,
-                    (Any) _dyncls_HTTPStatus_members_13, (HTTPStatus*) httpstatus_13, (Any) tmp_26,
-                    (Any) _add_13, (HTTPStatus*) tmp_27, (HTTPStatus*) self_14,
-                    (Any) _dyncls_HTTPStatus_members_14, (HTTPStatus*) httpstatus_14, (Any) tmp_28,
-                    (Any) _add_14, (HTTPStatus*) tmp_29, (HTTPStatus*) self_15,
-                    (Any) _dyncls_HTTPStatus_members_15, (HTTPStatus*) httpstatus_15, (Any) tmp_30,
-                    (Any) _add_15, (HTTPStatus*) tmp_31, (HTTPStatus*) self_16,
-                    (Any) _dyncls_HTTPStatus_members_16, (HTTPStatus*) httpstatus_16, (Any) tmp_32,
-                    (Any) _add_16, (HTTPStatus*) tmp_33, (HTTPStatus*) self_17,
-                    (Any) _dyncls_HTTPStatus_members_17, (HTTPStatus*) httpstatus_17, (Any) tmp_34,
-                    (Any) _add_17, (HTTPStatus*) tmp_35, (HTTPStatus*) self_18,
-                    (Any) _dyncls_HTTPStatus_members_18, (HTTPStatus*) httpstatus_18, (Any) tmp_36,
-                    (Any) _add_18, (HTTPStatus*) tmp_37, (HTTPStatus*) self_19,
-                    (Any) _dyncls_HTTPStatus_members_19, (HTTPStatus*) httpstatus_19, (Any) tmp_38,
-                    (Any) _add_19, (HTTPStatus*) tmp_39, (HTTPStatus*) self_20,
-                    (Any) _dyncls_HTTPStatus_members_20, (HTTPStatus*) httpstatus_20, (Any) tmp_40,
-                    (Any) _add_20, (HTTPStatus*) tmp_41, (HTTPStatus*) self_21,
-                    (Any) _dyncls_HTTPStatus_members_21, (HTTPStatus*) httpstatus_21, (Any) tmp_42,
-                    (Any) _add_21, (HTTPStatus*) tmp_43, (HTTPStatus*) self_22),
-                    ((Any) _dyncls_HTTPStatus_members_22, (HTTPStatus*) httpstatus_22, (Any) tmp_44,
-                    (Any) _add_22, (HTTPStatus*) tmp_45, (HTTPStatus*) self_23,
-                    (Any) _dyncls_HTTPStatus_members_23, (HTTPStatus*) httpstatus_23, (Any) tmp_46,
-                    (Any) _add_23, (HTTPStatus*) tmp_47, (HTTPStatus*) self_24,
-                    (Any) _dyncls_HTTPStatus_members_24, (HTTPStatus*) httpstatus_24, (Any) tmp_48,
-                    (Any) _add_24, (HTTPStatus*) tmp_49, (HTTPStatus*) self_25,
-                    (Any) _dyncls_HTTPStatus_members_25, (HTTPStatus*) httpstatus_25, (Any) tmp_50,
-                    (Any) _add_25, (HTTPStatus*) tmp_51, (HTTPStatus*) self_26,
-                    (Any) _dyncls_HTTPStatus_members_26, (HTTPStatus*) httpstatus_26, (Any) tmp_52,
-                    (Any) _add_26, (HTTPStatus*) tmp_53, (HTTPStatus*) self_27,
-                    (Any) _dyncls_HTTPStatus_members_27, (HTTPStatus*) httpstatus_27, (Any) tmp_54,
-                    (Any) _add_27, (HTTPStatus*) tmp_55, (HTTPStatus*) self_28,
-                    (Any) _dyncls_HTTPStatus_members_28, (HTTPStatus*) httpstatus_28, (Any) tmp_56,
-                    (Any) _add_28, (HTTPStatus*) tmp_57, (HTTPStatus*) self_29,
-                    (Any) _dyncls_HTTPStatus_members_29, (HTTPStatus*) httpstatus_29, (Any) tmp_58,
-                    (Any) _add_29, (HTTPStatus*) tmp_59, (HTTPStatus*) self_30,
-                    (Any) _dyncls_HTTPStatus_members_30, (HTTPStatus*) httpstatus_30, (Any) tmp_60,
-                    (Any) _add_30, (HTTPStatus*) tmp_61, (HTTPStatus*) self_31,
-                    (Any) _dyncls_HTTPStatus_members_31, (HTTPStatus*) httpstatus_31, (Any) tmp_62,
-                    (Any) _add_31, (HTTPStatus*) tmp_63, (HTTPStatus*) self_32,
-                    (Any) _dyncls_HTTPStatus_members_32, (HTTPStatus*) httpstatus_32, (Any) tmp_64,
-                    (Any) _add_32), ((HTTPStatus*) tmp_65, (HTTPStatus*) self_33,
-                    (Any) _dyncls_HTTPStatus_members_33, (HTTPStatus*) httpstatus_33, (Any) tmp_66,
-                    (Any) _add_33, (HTTPStatus*) tmp_67, (HTTPStatus*) self_34,
-                    (Any) _dyncls_HTTPStatus_members_34, (HTTPStatus*) httpstatus_34, (Any) tmp_68,
-                    (Any) _add_34, (HTTPStatus*) tmp_69, (HTTPStatus*) self_35,
-                    (Any) _dyncls_HTTPStatus_members_35, (HTTPStatus*) httpstatus_35, (Any) tmp_70,
-                    (Any) _add_35, (HTTPStatus*) tmp_71, (HTTPStatus*) self_36,
-                    (Any) _dyncls_HTTPStatus_members_36, (HTTPStatus*) httpstatus_36, (Any) tmp_72,
-                    (Any) _add_36, (HTTPStatus*) tmp_73, (HTTPStatus*) self_37,
-                    (Any) _dyncls_HTTPStatus_members_37, (HTTPStatus*) httpstatus_37, (Any) tmp_74,
-                    (Any) _add_37, (HTTPStatus*) tmp_75, (HTTPStatus*) self_38,
-                    (Any) _dyncls_HTTPStatus_members_38, (HTTPStatus*) httpstatus_38, (Any) tmp_76,
-                    (Any) _add_38, (HTTPStatus*) tmp_77, (HTTPStatus*) self_39,
-                    (Any) _dyncls_HTTPStatus_members_39, (HTTPStatus*) httpstatus_39, (Any) tmp_78,
-                    (Any) _add_39, (HTTPStatus*) tmp_79, (HTTPStatus*) self_40,
-                    (Any) _dyncls_HTTPStatus_members_40, (HTTPStatus*) httpstatus_40, (Any) tmp_80,
-                    (Any) _add_40, (HTTPStatus*) tmp_81, (HTTPStatus*) self_41,
-                    (Any) _dyncls_HTTPStatus_members_41, (HTTPStatus*) httpstatus_41, (Any) tmp_82,
-                    (Any) _add_41, (HTTPStatus*) tmp_83, (HTTPStatus*) self_42,
-                    (Any) _dyncls_HTTPStatus_members_42, (HTTPStatus*) httpstatus_42, (Any) tmp_84,
-                    (Any) _add_42, (HTTPStatus*) tmp_85, (HTTPStatus*) self_43,
-                    (Any) _dyncls_HTTPStatus_members_43, (HTTPStatus*) httpstatus_43),
-                    ((Any) tmp_86, (Any) _add_43, (HTTPStatus*) tmp_87, (HTTPStatus*) self_44,
-                    (Any) _dyncls_HTTPStatus_members_44, (HTTPStatus*) httpstatus_44, (Any) tmp_88,
-                    (Any) _add_44, (HTTPStatus*) tmp_89, (HTTPStatus*) self_45,
-                    (Any) _dyncls_HTTPStatus_members_45, (HTTPStatus*) httpstatus_45, (Any) tmp_90,
-                    (Any) _add_45, (HTTPStatus*) tmp_91, (HTTPStatus*) self_46,
-                    (Any) _dyncls_HTTPStatus_members_46, (HTTPStatus*) httpstatus_46, (Any) tmp_92,
-                    (Any) _add_46, (HTTPStatus*) tmp_93, (HTTPStatus*) self_47,
-                    (Any) _dyncls_HTTPStatus_members_47, (HTTPStatus*) httpstatus_47, (Any) tmp_94,
-                    (Any) _add_47, (HTTPStatus*) tmp_95, (HTTPStatus*) self_48,
-                    (Any) _dyncls_HTTPStatus_members_48, (HTTPStatus*) httpstatus_48, (Any) tmp_96,
-                    (Any) _add_48, (HTTPStatus*) tmp_97, (HTTPStatus*) self_49,
-                    (Any) _dyncls_HTTPStatus_members_49, (HTTPStatus*) httpstatus_49, (Any) tmp_98,
-                    (Any) _add_49, (HTTPStatus*) tmp_99, (HTTPStatus*) self_50,
-                    (Any) _dyncls_HTTPStatus_members_50, (HTTPStatus*) httpstatus_50, (Any) tmp_100,
-                    (Any) _add_50, (HTTPStatus*) tmp_101, (HTTPStatus*) self_51,
-                    (Any) _dyncls_HTTPStatus_members_51, (HTTPStatus*) httpstatus_51, (Any) tmp_102,
-                    (Any) _add_51, (HTTPStatus*) tmp_103, (HTTPStatus*) self_52,
-                    (Any) _dyncls_HTTPStatus_members_52, (HTTPStatus*) httpstatus_52, (Any) tmp_104,
-                    (Any) _add_52, (HTTPStatus*) tmp_105, (HTTPStatus*) self_53,
-                    (Any) _dyncls_HTTPStatus_members_53, (HTTPStatus*) httpstatus_53, (Any) tmp_106,
-                    (Any) _add_53, (HTTPStatus*) tmp_107, (HTTPStatus*) self_54),
-                    ((Any) _dyncls_HTTPStatus_members_54, (HTTPStatus*) httpstatus_54,
-                    (Any) tmp_108, (Any) _add_54, (HTTPStatus*) tmp_109, (HTTPStatus*) self_55,
-                    (Any) _dyncls_HTTPStatus_members_55, (HTTPStatus*) httpstatus_55, (Any) tmp_110,
-                    (Any) _add_55, (HTTPStatus*) tmp_111, (HTTPStatus*) self_56,
-                    (Any) _dyncls_HTTPStatus_members_56, (HTTPStatus*) httpstatus_56, (Any) tmp_112,
-                    (Any) _add_56, (HTTPStatus*) tmp_113, (HTTPStatus*) self_57,
-                    (Any) _dyncls_HTTPStatus_members_57, (HTTPStatus*) httpstatus_57, (Any) tmp_114,
-                    (Any) _add_57, (HTTPStatus*) tmp_115, (HTTPStatus*) self_58,
-                    (Any) _dyncls_HTTPStatus_members_58, (HTTPStatus*) httpstatus_58, (Any) tmp_116,
-                    (Any) _add_58, (HTTPStatus*) tmp_117, (HTTPStatus*) self_59,
-                    (Any) _dyncls_HTTPStatus_members_59, (HTTPStatus*) httpstatus_59, (Any) tmp_118,
-                    (Any) _add_59, (HTTPStatus*) tmp_119, (HTTPStatus*) self_60,
-                    (Any) _dyncls_HTTPStatus_members_60, (HTTPStatus*) httpstatus_60, (Any) tmp_120,
-                    (Any) _add_60, (HTTPStatus*) tmp_121, (HTTPStatus*) self_61,
-                    (Any) _dyncls_HTTPStatus_members_61, (HTTPStatus*) httpstatus_61, (Any) tmp_122,
-                    (Any) _add_61, (HTTPStatus*) tmp_123, (HTTPStatus*) self_62,
-                    (Any) _dyncls_HTTPStatus_members_62, (HTTPStatus*) httpstatus_62, (Any) tmp_124,
-                    (Any) _add_62, (HTTPStatus*) tmp_125, (HTTPStatus*) self_63,
-                    (Any) _dyncls_HTTPStatus_members_63, (HTTPStatus*) httpstatus_63, (Any) tmp_126,
-                    (Any) _add_63, (HTTPStatus*) tmp_127, (HTTPStatus*) self_64,
-                    (Any) _dyncls_HTTPStatus_members_64, (HTTPStatus*) httpstatus_64, (Any) tmp_128,
-                    (Any) _add_64), ((HTTPStatus*) tmp_129, (HTTPStatus*) self_65,
-                    (Any) _dyncls_HTTPStatus_members_65, (HTTPStatus*) httpstatus_65, (Any) tmp_130,
-                    (Any) _add_65, (HTTPStatus*) tmp_131, (HTTPStatus*) self_66,
-                    (Any) _dyncls_HTTPStatus_members_66, (HTTPStatus*) httpstatus_66, (Any) tmp_132,
-                    (Any) _add_66, (HTTPStatus*) tmp_133, (Any) tmp_134, (HTTPMethod*) self_67,
-                    (Any) _dyncls_HTTPMethod_members_1, (HTTPMethod*) httpmethod_1, (Any) tmp_135,
-                    (Any) _add_67, (HTTPMethod*) tmp_136, (HTTPMethod*) self_68,
-                    (Any) _dyncls_HTTPMethod_members_2, (HTTPMethod*) httpmethod_2, (Any) tmp_137,
-                    (Any) _add_68, (HTTPMethod*) tmp_138, (HTTPMethod*) self_69,
-                    (Any) _dyncls_HTTPMethod_members_3, (HTTPMethod*) httpmethod_3, (Any) tmp_139,
-                    (Any) _add_69, (HTTPMethod*) tmp_140, (HTTPMethod*) self_70,
-                    (Any) _dyncls_HTTPMethod_members_4, (HTTPMethod*) httpmethod_4, (Any) tmp_141,
-                    (Any) _add_70, (HTTPMethod*) tmp_142, (HTTPMethod*) self_71,
-                    (Any) _dyncls_HTTPMethod_members_5, (HTTPMethod*) httpmethod_5, (Any) tmp_143,
-                    (Any) _add_71, (HTTPMethod*) tmp_144, (HTTPMethod*) self_72,
-                    (Any) _dyncls_HTTPMethod_members_6, (HTTPMethod*) httpmethod_6, (Any) tmp_145,
-                    (Any) _add_72, (HTTPMethod*) tmp_146, (HTTPMethod*) self_73,
-                    (Any) _dyncls_HTTPMethod_members_7, (HTTPMethod*) httpmethod_7, (Any) tmp_147,
-                    (Any) _add_73, (HTTPMethod*) tmp_148, (HTTPMethod*) self_74,
-                    (Any) _dyncls_HTTPMethod_members_8, (HTTPMethod*) httpmethod_8, (Any) tmp_149,
-                    (Any) _add_74, (HTTPMethod*) tmp_150, (HTTPMethod*) self_75,
-                    (Any) _dyncls_HTTPMethod_members_9),
-                    ((HTTPMethod*) httpmethod_9, (Any) tmp_151, (Any) _add_75,
-                    (HTTPMethod*) tmp_152, (Any) snk_u, (Any) snk_u_1,
-                    (HTTPStatus*) _dyncls_HTTPStatus_CONTINUE_1, (Any) tmp_153,
-                    (HTTPStatus*) _dyncls_HTTPStatus_SWITCHING_PROTOCOLS_1, (Any) tmp_154,
-                    (HTTPStatus*) _dyncls_HTTPStatus_PROCESSING_1, (Any) tmp_155,
-                    (HTTPStatus*) _dyncls_HTTPStatus_EARLY_HINTS_1, (Any) tmp_156,
-                    (HTTPStatus*) _dyncls_HTTPStatus_OK_1, (Any) tmp_157,
-                    (HTTPStatus*) _dyncls_HTTPStatus_CREATED_1, (Any) tmp_158,
-                    (HTTPStatus*) _dyncls_HTTPStatus_ACCEPTED_1, (Any) tmp_159,
-                    (HTTPStatus*) _dyncls_HTTPStatus_NON_AUTHORITATIVE_INFORMATION_1, (Any) tmp_160,
-                    (HTTPStatus*) _dyncls_HTTPStatus_NO_CONTENT_1, (Any) tmp_161,
-                    (HTTPStatus*) _dyncls_HTTPStatus_RESET_CONTENT_1, (Any) tmp_162,
-                    (HTTPStatus*) _dyncls_HTTPStatus_PARTIAL_CONTENT_1, (Any) tmp_163,
-                    (HTTPStatus*) _dyncls_HTTPStatus_MULTI_STATUS_1, (Any) tmp_164,
-                    (HTTPStatus*) _dyncls_HTTPStatus_ALREADY_REPORTED_1, (Any) tmp_165,
-                    (HTTPStatus*) _dyncls_HTTPStatus_IM_USED_1, (Any) tmp_166,
-                    (HTTPStatus*) _dyncls_HTTPStatus_MULTIPLE_CHOICES_1, (Any) tmp_167,
-                    (HTTPStatus*) _dyncls_HTTPStatus_MOVED_PERMANENTLY_1, (Any) tmp_168,
-                    (HTTPStatus*) _dyncls_HTTPStatus_FOUND_1, (Any) tmp_169,
-                    (HTTPStatus*) _dyncls_HTTPStatus_SEE_OTHER_1, (Any) tmp_170,
-                    (HTTPStatus*) _dyncls_HTTPStatus_NOT_MODIFIED_1, (Any) tmp_171,
-                    (HTTPStatus*) _dyncls_HTTPStatus_USE_PROXY_1, (Any) tmp_172,
-                    (HTTPStatus*) _dyncls_HTTPStatus_TEMPORARY_REDIRECT_1, (Any) tmp_173,
-                    (HTTPStatus*) _dyncls_HTTPStatus_PERMANENT_REDIRECT_1, (Any) tmp_174,
-                    (HTTPStatus*) _dyncls_HTTPStatus_BAD_REQUEST_1, (Any) tmp_175,
-                    (HTTPStatus*) _dyncls_HTTPStatus_UNAUTHORIZED_1, (Any) tmp_176,
-                    (HTTPStatus*) _dyncls_HTTPStatus_PAYMENT_REQUIRED_1, (Any) tmp_177,
-                    (HTTPStatus*) _dyncls_HTTPStatus_FORBIDDEN_1, (Any) tmp_178,
-                    (HTTPStatus*) _dyncls_HTTPStatus_NOT_FOUND_1, (Any) tmp_179,
-                    (HTTPStatus*) _dyncls_HTTPStatus_METHOD_NOT_ALLOWED_1, (Any) tmp_180,
-                    (HTTPStatus*) _dyncls_HTTPStatus_NOT_ACCEPTABLE_1, (Any) tmp_181),
-                    ((HTTPStatus*) _dyncls_HTTPStatus_PROXY_AUTHENTICATION_REQUIRED_1,
-                    (Any) tmp_182, (HTTPStatus*) _dyncls_HTTPStatus_REQUEST_TIMEOUT_1,
-                    (Any) tmp_183, (HTTPStatus*) _dyncls_HTTPStatus_CONFLICT_1, (Any) tmp_184,
-                    (HTTPStatus*) _dyncls_HTTPStatus_GONE_1, (Any) tmp_185,
-                    (HTTPStatus*) _dyncls_HTTPStatus_LENGTH_REQUIRED_1, (Any) tmp_186,
-                    (HTTPStatus*) _dyncls_HTTPStatus_PRECONDITION_FAILED_1, (Any) tmp_187,
-                    (HTTPStatus*) _dyncls_HTTPStatus_CONTENT_TOO_LARGE_1, (Any) tmp_188,
-                    (HTTPStatus*) _dyncls_HTTPStatus_URI_TOO_LONG_1, (Any) tmp_189,
-                    (HTTPStatus*) _dyncls_HTTPStatus_UNSUPPORTED_MEDIA_TYPE_1, (Any) tmp_190,
-                    (HTTPStatus*) _dyncls_HTTPStatus_RANGE_NOT_SATISFIABLE_1, (Any) tmp_191,
-                    (HTTPStatus*) _dyncls_HTTPStatus_EXPECTATION_FAILED_1, (Any) tmp_192,
-                    (HTTPStatus*) _dyncls_HTTPStatus_IM_A_TEAPOT_1, (Any) tmp_193,
-                    (HTTPStatus*) _dyncls_HTTPStatus_MISDIRECTED_REQUEST_1, (Any) tmp_194,
-                    (HTTPStatus*) _dyncls_HTTPStatus_UNPROCESSABLE_CONTENT_1, (Any) tmp_195,
-                    (HTTPStatus*) _dyncls_HTTPStatus_LOCKED_1, (Any) tmp_196,
-                    (HTTPStatus*) _dyncls_HTTPStatus_FAILED_DEPENDENCY_1, (Any) tmp_197,
-                    (HTTPStatus*) _dyncls_HTTPStatus_TOO_EARLY_1, (Any) tmp_198,
-                    (HTTPStatus*) _dyncls_HTTPStatus_UPGRADE_REQUIRED_1, (Any) tmp_199,
-                    (HTTPStatus*) _dyncls_HTTPStatus_PRECONDITION_REQUIRED_1, (Any) tmp_200,
-                    (HTTPStatus*) _dyncls_HTTPStatus_TOO_MANY_REQUESTS_1, (Any) tmp_201,
-                    (HTTPStatus*) _dyncls_HTTPStatus_REQUEST_HEADER_FIELDS_TOO_LARGE_1,
-                    (Any) tmp_202, (HTTPStatus*) _dyncls_HTTPStatus_UNAVAILABLE_FOR_LEGAL_REASONS_1,
-                    (Any) tmp_203, (HTTPStatus*) _dyncls_HTTPStatus_INTERNAL_SERVER_ERROR_1,
-                    (Any) tmp_204, (HTTPStatus*) _dyncls_HTTPStatus_NOT_IMPLEMENTED_1,
-                    (Any) tmp_205, (HTTPStatus*) _dyncls_HTTPStatus_BAD_GATEWAY_1, (Any) tmp_206,
-                    (HTTPStatus*) _dyncls_HTTPStatus_SERVICE_UNAVAILABLE_1, (Any) tmp_207,
-                    (HTTPStatus*) _dyncls_HTTPStatus_GATEWAY_TIMEOUT_1, (Any) tmp_208,
-                    (HTTPStatus*) _dyncls_HTTPStatus_HTTP_VERSION_NOT_SUPPORTED_1, (Any) tmp_209,
-                    (HTTPStatus*) _dyncls_HTTPStatus_VARIANT_ALSO_NEGOTIATES_1, (Any) tmp_210,
-                    (HTTPStatus*) _dyncls_HTTPStatus_INSUFFICIENT_STORAGE_1, (Any) tmp_211,
-                    (HTTPStatus*) _dyncls_HTTPStatus_LOOP_DETECTED_1, (Any) tmp_212,
-                    (HTTPStatus*) _dyncls_HTTPStatus_NOT_EXTENDED_1, (Any) tmp_213),
-                    ((HTTPStatus*) _dyncls_HTTPStatus_NETWORK_AUTHENTICATION_REQUIRED_1,
-                    (Any) tmp_214, (HTTPStatus*) _dyncls_HTTPStatus_REQUEST_ENTITY_TOO_LARGE_1,
-                    (Any) tmp_215, (HTTPStatus*) _dyncls_HTTPStatus_REQUEST_URI_TOO_LONG_1,
-                    (Any) tmp_216,
-                    (HTTPStatus*) _dyncls_HTTPStatus_REQUESTED_RANGE_NOT_SATISFIABLE_1,
-                    (Any) tmp_217, (HTTPStatus*) _dyncls_HTTPStatus_UNPROCESSABLE_ENTITY_1,
-                    (Any) tmp_218, (Any) snk_u_2, (Any) snk_u_3, (Any) snk_u_4,
-                    (HTTPMethod*) _dyncls_HTTPMethod_CONNECT_1, (Any) tmp_219,
-                    (HTTPMethod*) _dyncls_HTTPMethod_DELETE_1, (Any) tmp_220,
-                    (HTTPMethod*) _dyncls_HTTPMethod_GET_1, (Any) tmp_221,
-                    (HTTPMethod*) _dyncls_HTTPMethod_HEAD_1, (Any) tmp_222,
-                    (HTTPMethod*) _dyncls_HTTPMethod_OPTIONS_1, (Any) tmp_223,
-                    (HTTPMethod*) _dyncls_HTTPMethod_PATCH_1, (Any) tmp_224,
-                    (HTTPMethod*) _dyncls_HTTPMethod_POST_1, (Any) tmp_225,
-                    (HTTPMethod*) _dyncls_HTTPMethod_PUT_1, (Any) tmp_226,
-                    (HTTPMethod*) _dyncls_HTTPMethod_TRACE_1, (Any) tmp_227, (Any) snk_u_5));
+                    (HTTPStatus*) httpstatus_1, (Any) tmp_2, (Any) _add_1, (HTTPStatus*) self_2,
+                    (Any) _dyncls_HTTPStatus_members_2, (HTTPStatus*) httpstatus_2, (Any) tmp_3,
+                    (Any) _add_2, (HTTPStatus*) self_3, (Any) _dyncls_HTTPStatus_members_3,
+                    (HTTPStatus*) httpstatus_3, (Any) tmp_4, (Any) _add_3, (HTTPStatus*) self_4,
+                    (Any) _dyncls_HTTPStatus_members_4, (HTTPStatus*) httpstatus_4, (Any) tmp_5,
+                    (Any) _add_4, (HTTPStatus*) self_5, (Any) _dyncls_HTTPStatus_members_5,
+                    (HTTPStatus*) httpstatus_5, (Any) tmp_6, (Any) _add_5, (HTTPStatus*) self_6,
+                    (Any) _dyncls_HTTPStatus_members_6, (HTTPStatus*) httpstatus_6, (Any) tmp_7,
+                    (Any) _add_6, (HTTPStatus*) self_7, (Any) _dyncls_HTTPStatus_members_7,
+                    (HTTPStatus*) httpstatus_7, (Any) tmp_8, (Any) _add_7, (HTTPStatus*) self_8,
+                    (Any) _dyncls_HTTPStatus_members_8, (HTTPStatus*) httpstatus_8, (Any) tmp_9,
+                    (Any) _add_8, (HTTPStatus*) self_9, (Any) _dyncls_HTTPStatus_members_9,
+                    (HTTPStatus*) httpstatus_9, (Any) tmp_10, (Any) _add_9, (HTTPStatus*) self_10,
+                    (Any) _dyncls_HTTPStatus_members_10, (HTTPStatus*) httpstatus_10, (Any) tmp_11,
+                    (Any) _add_10, (HTTPStatus*) self_11, (Any) _dyncls_HTTPStatus_members_11,
+                    (HTTPStatus*) httpstatus_11, (Any) tmp_12, (Any) _add_11, (HTTPStatus*) self_12,
+                    (Any) _dyncls_HTTPStatus_members_12, (HTTPStatus*) httpstatus_12, (Any) tmp_13,
+                    (Any) _add_12, (HTTPStatus*) self_13, (Any) _dyncls_HTTPStatus_members_13,
+                    (HTTPStatus*) httpstatus_13),
+                    ((Any) tmp_14, (Any) _add_13, (HTTPStatus*) self_14,
+                    (Any) _dyncls_HTTPStatus_members_14, (HTTPStatus*) httpstatus_14, (Any) tmp_15,
+                    (Any) _add_14, (HTTPStatus*) self_15, (Any) _dyncls_HTTPStatus_members_15,
+                    (HTTPStatus*) httpstatus_15, (Any) tmp_16, (Any) _add_15, (HTTPStatus*) self_16,
+                    (Any) _dyncls_HTTPStatus_members_16, (HTTPStatus*) httpstatus_16, (Any) tmp_17,
+                    (Any) _add_16, (HTTPStatus*) self_17, (Any) _dyncls_HTTPStatus_members_17,
+                    (HTTPStatus*) httpstatus_17, (Any) tmp_18, (Any) _add_17, (HTTPStatus*) self_18,
+                    (Any) _dyncls_HTTPStatus_members_18, (HTTPStatus*) httpstatus_18, (Any) tmp_19,
+                    (Any) _add_18, (HTTPStatus*) self_19, (Any) _dyncls_HTTPStatus_members_19,
+                    (HTTPStatus*) httpstatus_19, (Any) tmp_20, (Any) _add_19, (HTTPStatus*) self_20,
+                    (Any) _dyncls_HTTPStatus_members_20, (HTTPStatus*) httpstatus_20, (Any) tmp_21,
+                    (Any) _add_20, (HTTPStatus*) self_21, (Any) _dyncls_HTTPStatus_members_21,
+                    (HTTPStatus*) httpstatus_21, (Any) tmp_22, (Any) _add_21, (HTTPStatus*) self_22,
+                    (Any) _dyncls_HTTPStatus_members_22, (HTTPStatus*) httpstatus_22, (Any) tmp_23,
+                    (Any) _add_22, (HTTPStatus*) self_23, (Any) _dyncls_HTTPStatus_members_23,
+                    (HTTPStatus*) httpstatus_23, (Any) tmp_24, (Any) _add_23, (HTTPStatus*) self_24,
+                    (Any) _dyncls_HTTPStatus_members_24, (HTTPStatus*) httpstatus_24, (Any) tmp_25,
+                    (Any) _add_24, (HTTPStatus*) self_25, (Any) _dyncls_HTTPStatus_members_25,
+                    (HTTPStatus*) httpstatus_25, (Any) tmp_26, (Any) _add_25, (HTTPStatus*) self_26,
+                    (Any) _dyncls_HTTPStatus_members_26),
+                    ((HTTPStatus*) httpstatus_26, (Any) tmp_27, (Any) _add_26,
+                    (HTTPStatus*) self_27, (Any) _dyncls_HTTPStatus_members_27,
+                    (HTTPStatus*) httpstatus_27, (Any) tmp_28, (Any) _add_27, (HTTPStatus*) self_28,
+                    (Any) _dyncls_HTTPStatus_members_28, (HTTPStatus*) httpstatus_28, (Any) tmp_29,
+                    (Any) _add_28, (HTTPStatus*) self_29, (Any) _dyncls_HTTPStatus_members_29,
+                    (HTTPStatus*) httpstatus_29, (Any) tmp_30, (Any) _add_29, (HTTPStatus*) self_30,
+                    (Any) _dyncls_HTTPStatus_members_30, (HTTPStatus*) httpstatus_30, (Any) tmp_31,
+                    (Any) _add_30, (HTTPStatus*) self_31, (Any) _dyncls_HTTPStatus_members_31,
+                    (HTTPStatus*) httpstatus_31, (Any) tmp_32, (Any) _add_31, (HTTPStatus*) self_32,
+                    (Any) _dyncls_HTTPStatus_members_32, (HTTPStatus*) httpstatus_32, (Any) tmp_33,
+                    (Any) _add_32, (HTTPStatus*) self_33, (Any) _dyncls_HTTPStatus_members_33,
+                    (HTTPStatus*) httpstatus_33, (Any) tmp_34, (Any) _add_33, (HTTPStatus*) self_34,
+                    (Any) _dyncls_HTTPStatus_members_34, (HTTPStatus*) httpstatus_34, (Any) tmp_35,
+                    (Any) _add_34, (HTTPStatus*) self_35, (Any) _dyncls_HTTPStatus_members_35,
+                    (HTTPStatus*) httpstatus_35, (Any) tmp_36, (Any) _add_35, (HTTPStatus*) self_36,
+                    (Any) _dyncls_HTTPStatus_members_36, (HTTPStatus*) httpstatus_36, (Any) tmp_37,
+                    (Any) _add_36, (HTTPStatus*) self_37, (Any) _dyncls_HTTPStatus_members_37,
+                    (HTTPStatus*) httpstatus_37, (Any) tmp_38, (Any) _add_37, (HTTPStatus*) self_38,
+                    (Any) _dyncls_HTTPStatus_members_38, (HTTPStatus*) httpstatus_38, (Any) tmp_39,
+                    (Any) _add_38, (HTTPStatus*) self_39),
+                    ((Any) _dyncls_HTTPStatus_members_39, (HTTPStatus*) httpstatus_39, (Any) tmp_40,
+                    (Any) _add_39, (HTTPStatus*) self_40, (Any) _dyncls_HTTPStatus_members_40,
+                    (HTTPStatus*) httpstatus_40, (Any) tmp_41, (Any) _add_40, (HTTPStatus*) self_41,
+                    (Any) _dyncls_HTTPStatus_members_41, (HTTPStatus*) httpstatus_41, (Any) tmp_42,
+                    (Any) _add_41, (HTTPStatus*) self_42, (Any) _dyncls_HTTPStatus_members_42,
+                    (HTTPStatus*) httpstatus_42, (Any) tmp_43, (Any) _add_42, (HTTPStatus*) self_43,
+                    (Any) _dyncls_HTTPStatus_members_43, (HTTPStatus*) httpstatus_43, (Any) tmp_44,
+                    (Any) _add_43, (HTTPStatus*) self_44, (Any) _dyncls_HTTPStatus_members_44,
+                    (HTTPStatus*) httpstatus_44, (Any) tmp_45, (Any) _add_44, (HTTPStatus*) self_45,
+                    (Any) _dyncls_HTTPStatus_members_45, (HTTPStatus*) httpstatus_45, (Any) tmp_46,
+                    (Any) _add_45, (HTTPStatus*) self_46, (Any) _dyncls_HTTPStatus_members_46,
+                    (HTTPStatus*) httpstatus_46, (Any) tmp_47, (Any) _add_46, (HTTPStatus*) self_47,
+                    (Any) _dyncls_HTTPStatus_members_47, (HTTPStatus*) httpstatus_47, (Any) tmp_48,
+                    (Any) _add_47, (HTTPStatus*) self_48, (Any) _dyncls_HTTPStatus_members_48,
+                    (HTTPStatus*) httpstatus_48, (Any) tmp_49, (Any) _add_48, (HTTPStatus*) self_49,
+                    (Any) _dyncls_HTTPStatus_members_49, (HTTPStatus*) httpstatus_49, (Any) tmp_50,
+                    (Any) _add_49, (HTTPStatus*) self_50, (Any) _dyncls_HTTPStatus_members_50,
+                    (HTTPStatus*) httpstatus_50, (Any) tmp_51, (Any) _add_50, (HTTPStatus*) self_51,
+                    (Any) _dyncls_HTTPStatus_members_51, (HTTPStatus*) httpstatus_51, (Any) tmp_52,
+                    (Any) _add_51), ((HTTPStatus*) self_52, (Any) _dyncls_HTTPStatus_members_52,
+                    (HTTPStatus*) httpstatus_52, (Any) tmp_53, (Any) _add_52, (HTTPStatus*) self_53,
+                    (Any) _dyncls_HTTPStatus_members_53, (HTTPStatus*) httpstatus_53, (Any) tmp_54,
+                    (Any) _add_53, (HTTPStatus*) self_54, (Any) _dyncls_HTTPStatus_members_54,
+                    (HTTPStatus*) httpstatus_54, (Any) tmp_55, (Any) _add_54, (HTTPStatus*) self_55,
+                    (Any) _dyncls_HTTPStatus_members_55, (HTTPStatus*) httpstatus_55, (Any) tmp_56,
+                    (Any) _add_55, (HTTPStatus*) self_56, (Any) _dyncls_HTTPStatus_members_56,
+                    (HTTPStatus*) httpstatus_56, (Any) tmp_57, (Any) _add_56, (HTTPStatus*) self_57,
+                    (Any) _dyncls_HTTPStatus_members_57, (HTTPStatus*) httpstatus_57, (Any) tmp_58,
+                    (Any) _add_57, (HTTPStatus*) self_58, (Any) _dyncls_HTTPStatus_members_58,
+                    (HTTPStatus*) httpstatus_58, (Any) tmp_59, (Any) _add_58, (HTTPStatus*) self_59,
+                    (Any) _dyncls_HTTPStatus_members_59, (HTTPStatus*) httpstatus_59, (Any) tmp_60,
+                    (Any) _add_59, (HTTPStatus*) self_60, (Any) _dyncls_HTTPStatus_members_60,
+                    (HTTPStatus*) httpstatus_60, (Any) tmp_61, (Any) _add_60, (HTTPStatus*) self_61,
+                    (Any) _dyncls_HTTPStatus_members_61, (HTTPStatus*) httpstatus_61, (Any) tmp_62,
+                    (Any) _add_61, (HTTPStatus*) self_62, (Any) _dyncls_HTTPStatus_members_62,
+                    (HTTPStatus*) httpstatus_62, (Any) tmp_63, (Any) _add_62, (HTTPStatus*) self_63,
+                    (Any) _dyncls_HTTPStatus_members_63, (HTTPStatus*) httpstatus_63, (Any) tmp_64,
+                    (Any) _add_63, (HTTPStatus*) self_64, (Any) _dyncls_HTTPStatus_members_64,
+                    (HTTPStatus*) httpstatus_64, (Any) tmp_65),
+                    ((Any) _add_64, (HTTPStatus*) self_65, (Any) _dyncls_HTTPStatus_members_65,
+                    (HTTPStatus*) httpstatus_65, (Any) tmp_66, (Any) _add_65, (HTTPStatus*) self_66,
+                    (Any) _dyncls_HTTPStatus_members_66, (HTTPStatus*) httpstatus_66, (Any) tmp_67,
+                    (Any) _add_66, (Any) tmp_68, (HTTPMethod*) self_67,
+                    (Any) _dyncls_HTTPMethod_members_1, (HTTPMethod*) httpmethod_1, (Any) tmp_69,
+                    (Any) _add_67, (HTTPMethod*) self_68, (Any) _dyncls_HTTPMethod_members_2,
+                    (HTTPMethod*) httpmethod_2, (Any) tmp_70, (Any) _add_68, (HTTPMethod*) self_69,
+                    (Any) _dyncls_HTTPMethod_members_3, (HTTPMethod*) httpmethod_3, (Any) tmp_71,
+                    (Any) _add_69, (HTTPMethod*) self_70, (Any) _dyncls_HTTPMethod_members_4,
+                    (HTTPMethod*) httpmethod_4, (Any) tmp_72, (Any) _add_70, (HTTPMethod*) self_71,
+                    (Any) _dyncls_HTTPMethod_members_5, (HTTPMethod*) httpmethod_5, (Any) tmp_73,
+                    (Any) _add_71, (HTTPMethod*) self_72, (Any) _dyncls_HTTPMethod_members_6,
+                    (HTTPMethod*) httpmethod_6, (Any) tmp_74, (Any) _add_72, (HTTPMethod*) self_73,
+                    (Any) _dyncls_HTTPMethod_members_7, (HTTPMethod*) httpmethod_7, (Any) tmp_75,
+                    (Any) _add_73, (HTTPMethod*) self_74, (Any) _dyncls_HTTPMethod_members_8,
+                    (HTTPMethod*) httpmethod_8, (Any) tmp_76, (Any) _add_74, (HTTPMethod*) self_75,
+                    (Any) _dyncls_HTTPMethod_members_9, (HTTPMethod*) httpmethod_9, (Any) tmp_77,
+                    (Any) _add_75, (Any) snk_u, (Any) snk_u_1, (Any) _dyncls_HTTPStatus_CONTINUE_1,
+                    (Any) _dyncls_HTTPStatus_SWITCHING_PROTOCOLS_1,
+                    (Any) _dyncls_HTTPStatus_PROCESSING_1, (Any) _dyncls_HTTPStatus_EARLY_HINTS_1,
+                    (Any) _dyncls_HTTPStatus_OK_1),
+                    ((Any) _dyncls_HTTPStatus_CREATED_1, (Any) _dyncls_HTTPStatus_ACCEPTED_1,
+                    (Any) _dyncls_HTTPStatus_NON_AUTHORITATIVE_INFORMATION_1,
+                    (Any) _dyncls_HTTPStatus_NO_CONTENT_1, (Any) _dyncls_HTTPStatus_RESET_CONTENT_1,
+                    (Any) _dyncls_HTTPStatus_PARTIAL_CONTENT_1,
+                    (Any) _dyncls_HTTPStatus_MULTI_STATUS_1,
+                    (Any) _dyncls_HTTPStatus_ALREADY_REPORTED_1, (Any) _dyncls_HTTPStatus_IM_USED_1,
+                    (Any) _dyncls_HTTPStatus_MULTIPLE_CHOICES_1,
+                    (Any) _dyncls_HTTPStatus_MOVED_PERMANENTLY_1, (Any) _dyncls_HTTPStatus_FOUND_1,
+                    (Any) _dyncls_HTTPStatus_SEE_OTHER_1, (Any) _dyncls_HTTPStatus_NOT_MODIFIED_1,
+                    (Any) _dyncls_HTTPStatus_USE_PROXY_1,
+                    (Any) _dyncls_HTTPStatus_TEMPORARY_REDIRECT_1,
+                    (Any) _dyncls_HTTPStatus_PERMANENT_REDIRECT_1,
+                    (Any) _dyncls_HTTPStatus_BAD_REQUEST_1, (Any) _dyncls_HTTPStatus_UNAUTHORIZED_1,
+                    (Any) _dyncls_HTTPStatus_PAYMENT_REQUIRED_1,
+                    (Any) _dyncls_HTTPStatus_FORBIDDEN_1, (Any) _dyncls_HTTPStatus_NOT_FOUND_1,
+                    (Any) _dyncls_HTTPStatus_METHOD_NOT_ALLOWED_1,
+                    (Any) _dyncls_HTTPStatus_NOT_ACCEPTABLE_1,
+                    (Any) _dyncls_HTTPStatus_PROXY_AUTHENTICATION_REQUIRED_1,
+                    (Any) _dyncls_HTTPStatus_REQUEST_TIMEOUT_1, (Any) _dyncls_HTTPStatus_CONFLICT_1,
+                    (Any) _dyncls_HTTPStatus_GONE_1, (Any) _dyncls_HTTPStatus_LENGTH_REQUIRED_1,
+                    (Any) _dyncls_HTTPStatus_PRECONDITION_FAILED_1,
+                    (Any) _dyncls_HTTPStatus_CONTENT_TOO_LARGE_1,
+                    (Any) _dyncls_HTTPStatus_URI_TOO_LONG_1,
+                    (Any) _dyncls_HTTPStatus_UNSUPPORTED_MEDIA_TYPE_1,
+                    (Any) _dyncls_HTTPStatus_RANGE_NOT_SATISFIABLE_1,
+                    (Any) _dyncls_HTTPStatus_EXPECTATION_FAILED_1,
+                    (Any) _dyncls_HTTPStatus_IM_A_TEAPOT_1,
+                    (Any) _dyncls_HTTPStatus_MISDIRECTED_REQUEST_1,
+                    (Any) _dyncls_HTTPStatus_UNPROCESSABLE_CONTENT_1,
+                    (Any) _dyncls_HTTPStatus_LOCKED_1, (Any) _dyncls_HTTPStatus_FAILED_DEPENDENCY_1,
+                    (Any) _dyncls_HTTPStatus_TOO_EARLY_1,
+                    (Any) _dyncls_HTTPStatus_UPGRADE_REQUIRED_1,
+                    (Any) _dyncls_HTTPStatus_PRECONDITION_REQUIRED_1,
+                    (Any) _dyncls_HTTPStatus_TOO_MANY_REQUESTS_1,
+                    (Any) _dyncls_HTTPStatus_REQUEST_HEADER_FIELDS_TOO_LARGE_1,
+                    (Any) _dyncls_HTTPStatus_UNAVAILABLE_FOR_LEGAL_REASONS_1,
+                    (Any) _dyncls_HTTPStatus_INTERNAL_SERVER_ERROR_1,
+                    (Any) _dyncls_HTTPStatus_NOT_IMPLEMENTED_1,
+                    (Any) _dyncls_HTTPStatus_BAD_GATEWAY_1,
+                    (Any) _dyncls_HTTPStatus_SERVICE_UNAVAILABLE_1,
+                    (Any) _dyncls_HTTPStatus_GATEWAY_TIMEOUT_1,
+                    (Any) _dyncls_HTTPStatus_HTTP_VERSION_NOT_SUPPORTED_1,
+                    (Any) _dyncls_HTTPStatus_VARIANT_ALSO_NEGOTIATES_1,
+                    (Any) _dyncls_HTTPStatus_INSUFFICIENT_STORAGE_1,
+                    (Any) _dyncls_HTTPStatus_LOOP_DETECTED_1,
+                    (Any) _dyncls_HTTPStatus_NOT_EXTENDED_1,
+                    (Any) _dyncls_HTTPStatus_NETWORK_AUTHENTICATION_REQUIRED_1,
+                    (Any) _dyncls_HTTPStatus_REQUEST_ENTITY_TOO_LARGE_1,
+                    (Any) _dyncls_HTTPStatus_REQUEST_URI_TOO_LONG_1,
+                    (Any) _dyncls_HTTPStatus_REQUESTED_RANGE_NOT_SATISFIABLE_1,
+                    (Any) _dyncls_HTTPStatus_UNPROCESSABLE_ENTITY_1, (Any) snk_u_2, (Any) snk_u_3,
+                    (Any) _dyncls_HTTPMethod_CONNECT_1),
+                    ((Any) _dyncls_HTTPMethod_DELETE_1, (Any) _dyncls_HTTPMethod_GET_1,
+                    (Any) _dyncls_HTTPMethod_HEAD_1, (Any) _dyncls_HTTPMethod_OPTIONS_1,
+                    (Any) _dyncls_HTTPMethod_PATCH_1, (Any) _dyncls_HTTPMethod_POST_1,
+                    (Any) _dyncls_HTTPMethod_PUT_1, (Any) _dyncls_HTTPMethod_TRACE_1));
     // L165:
 
     HTTPStatus* self_1 = py::class_object<HTTPStatus>();  SNK_KEEP(self_1); SNK_GC();
@@ -1241,10 +1426,8 @@ void snk_h_top()
     Any tmp_2 = py::box(httpstatus_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(165);
     Any _add_1 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_1, tmp_2);
             SNK_KEEP(_add_1); SNK_CHECK(165);
-    HTTPStatus* tmp_3 = py::dyn::to_object<HTTPStatus>(_add_1, false);
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(165);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_CONTINUE,
-            py::stored_global<HTTPStatus*>(tmp_3));  SNK_CHECK(165);
+            py::stored_global<Any>(_add_1));  SNK_CHECK(165);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_CONTINUE, true);
 
@@ -1256,13 +1439,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_2 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("SWITCHING_PROTOCOLS")), py::box(Int(101)));
             SNK_KEEP(httpstatus_2); SNK_CHECK_GC(166);
-    Any tmp_4 = py::box(httpstatus_2);  SNK_KEEP(tmp_4); SNK_CHECK_GC(166);
-    Any _add_2 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_2, tmp_4);
+    Any tmp_3 = py::box(httpstatus_2);  SNK_KEEP(tmp_3); SNK_CHECK_GC(166);
+    Any _add_2 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_2, tmp_3);
             SNK_KEEP(_add_2); SNK_CHECK(166);
-    HTTPStatus* tmp_5 = py::dyn::to_object<HTTPStatus>(_add_2, false);
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(166);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_SWITCHING_PROTOCOLS,
-            py::stored_global<HTTPStatus*>(tmp_5));  SNK_CHECK(166);
+            py::stored_global<Any>(_add_2));  SNK_CHECK(166);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_SWITCHING_PROTOCOLS, true);
 
@@ -1273,13 +1454,11 @@ void snk_h_top()
             SNK_KEEP(_dyncls_HTTPStatus_members_3);
     HTTPStatus* httpstatus_3 = py::init_rooted(py::make<HTTPStatus>(), py::box(str("PROCESSING")),
             py::box(Int(102)));  SNK_KEEP(httpstatus_3); SNK_CHECK_GC(167);
-    Any tmp_6 = py::box(httpstatus_3);  SNK_KEEP(tmp_6); SNK_CHECK_GC(167);
-    Any _add_3 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_3, tmp_6);
+    Any tmp_4 = py::box(httpstatus_3);  SNK_KEEP(tmp_4); SNK_CHECK_GC(167);
+    Any _add_3 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_3, tmp_4);
             SNK_KEEP(_add_3); SNK_CHECK(167);
-    HTTPStatus* tmp_7 = py::dyn::to_object<HTTPStatus>(_add_3, false);
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(167);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PROCESSING,
-            py::stored_global<HTTPStatus*>(tmp_7));  SNK_CHECK(167);
+            py::stored_global<Any>(_add_3));  SNK_CHECK(167);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_PROCESSING, true);
 
@@ -1290,13 +1469,11 @@ void snk_h_top()
             SNK_KEEP(_dyncls_HTTPStatus_members_4);
     HTTPStatus* httpstatus_4 = py::init_rooted(py::make<HTTPStatus>(), py::box(str("EARLY_HINTS")),
             py::box(Int(103)));  SNK_KEEP(httpstatus_4); SNK_CHECK_GC(168);
-    Any tmp_8 = py::box(httpstatus_4);  SNK_KEEP(tmp_8); SNK_CHECK_GC(168);
-    Any _add_4 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_4, tmp_8);
+    Any tmp_5 = py::box(httpstatus_4);  SNK_KEEP(tmp_5); SNK_CHECK_GC(168);
+    Any _add_4 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_4, tmp_5);
             SNK_KEEP(_add_4); SNK_CHECK(168);
-    HTTPStatus* tmp_9 = py::dyn::to_object<HTTPStatus>(_add_4, false);
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(168);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_EARLY_HINTS,
-            py::stored_global<HTTPStatus*>(tmp_9));  SNK_CHECK(168);
+            py::stored_global<Any>(_add_4));  SNK_CHECK(168);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_EARLY_HINTS, true);
 
@@ -1307,13 +1484,11 @@ void snk_h_top()
             SNK_KEEP(_dyncls_HTTPStatus_members_5);
     HTTPStatus* httpstatus_5 = py::init_rooted(py::make<HTTPStatus>(), py::box(str("OK")),
             py::box(Int(200)));  SNK_KEEP(httpstatus_5); SNK_CHECK_GC(169);
-    Any tmp_10 = py::box(httpstatus_5);  SNK_KEEP(tmp_10); SNK_CHECK_GC(169);
-    Any _add_5 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_5, tmp_10);
+    Any tmp_6 = py::box(httpstatus_5);  SNK_KEEP(tmp_6); SNK_CHECK_GC(169);
+    Any _add_5 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_5, tmp_6);
             SNK_KEEP(_add_5); SNK_CHECK(169);
-    HTTPStatus* tmp_11 = py::dyn::to_object<HTTPStatus>(_add_5, false);
-            SNK_KEEP(tmp_11); SNK_CHECK_GC(169);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_OK,
-            py::stored_global<HTTPStatus*>(tmp_11));  SNK_CHECK(169);
+            py::stored_global<Any>(_add_5));  SNK_CHECK(169);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_OK, true);
 
@@ -1324,13 +1499,11 @@ void snk_h_top()
             SNK_KEEP(_dyncls_HTTPStatus_members_6);
     HTTPStatus* httpstatus_6 = py::init_rooted(py::make<HTTPStatus>(), py::box(str("CREATED")),
             py::box(Int(201)));  SNK_KEEP(httpstatus_6); SNK_CHECK_GC(170);
-    Any tmp_12 = py::box(httpstatus_6);  SNK_KEEP(tmp_12); SNK_CHECK_GC(170);
-    Any _add_6 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_6, tmp_12);
+    Any tmp_7 = py::box(httpstatus_6);  SNK_KEEP(tmp_7); SNK_CHECK_GC(170);
+    Any _add_6 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_6, tmp_7);
             SNK_KEEP(_add_6); SNK_CHECK(170);
-    HTTPStatus* tmp_13 = py::dyn::to_object<HTTPStatus>(_add_6, false);
-            SNK_KEEP(tmp_13); SNK_CHECK_GC(170);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_CREATED,
-            py::stored_global<HTTPStatus*>(tmp_13));  SNK_CHECK(170);
+            py::stored_global<Any>(_add_6));  SNK_CHECK(170);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_CREATED, true);
 
@@ -1341,13 +1514,11 @@ void snk_h_top()
             SNK_KEEP(_dyncls_HTTPStatus_members_7);
     HTTPStatus* httpstatus_7 = py::init_rooted(py::make<HTTPStatus>(), py::box(str("ACCEPTED")),
             py::box(Int(202)));  SNK_KEEP(httpstatus_7); SNK_CHECK_GC(171);
-    Any tmp_14 = py::box(httpstatus_7);  SNK_KEEP(tmp_14); SNK_CHECK_GC(171);
-    Any _add_7 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_7, tmp_14);
+    Any tmp_8 = py::box(httpstatus_7);  SNK_KEEP(tmp_8); SNK_CHECK_GC(171);
+    Any _add_7 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_7, tmp_8);
             SNK_KEEP(_add_7); SNK_CHECK(171);
-    HTTPStatus* tmp_15 = py::dyn::to_object<HTTPStatus>(_add_7, false);
-            SNK_KEEP(tmp_15); SNK_CHECK_GC(171);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_ACCEPTED,
-            py::stored_global<HTTPStatus*>(tmp_15));  SNK_CHECK(171);
+            py::stored_global<Any>(_add_7));  SNK_CHECK(171);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_ACCEPTED, true);
 
@@ -1359,13 +1530,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_8 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("NON_AUTHORITATIVE_INFORMATION")), py::box(Int(203)));
             SNK_KEEP(httpstatus_8); SNK_CHECK_GC(172);
-    Any tmp_16 = py::box(httpstatus_8);  SNK_KEEP(tmp_16); SNK_CHECK_GC(172);
-    Any _add_8 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_8, tmp_16);
+    Any tmp_9 = py::box(httpstatus_8);  SNK_KEEP(tmp_9); SNK_CHECK_GC(172);
+    Any _add_8 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_8, tmp_9);
             SNK_KEEP(_add_8); SNK_CHECK(172);
-    HTTPStatus* tmp_17 = py::dyn::to_object<HTTPStatus>(_add_8, false);
-            SNK_KEEP(tmp_17); SNK_CHECK_GC(172);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NON_AUTHORITATIVE_INFORMATION,
-            py::stored_global<HTTPStatus*>(tmp_17));  SNK_CHECK(172);
+            py::stored_global<Any>(_add_8));  SNK_CHECK(172);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_NON_AUTHORITATIVE_INFORMATION,
             true);
@@ -1377,13 +1546,11 @@ void snk_h_top()
             SNK_KEEP(_dyncls_HTTPStatus_members_9);
     HTTPStatus* httpstatus_9 = py::init_rooted(py::make<HTTPStatus>(), py::box(str("NO_CONTENT")),
             py::box(Int(204)));  SNK_KEEP(httpstatus_9); SNK_CHECK_GC(173);
-    Any tmp_18 = py::box(httpstatus_9);  SNK_KEEP(tmp_18); SNK_CHECK_GC(173);
-    Any _add_9 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_9, tmp_18);
+    Any tmp_10 = py::box(httpstatus_9);  SNK_KEEP(tmp_10); SNK_CHECK_GC(173);
+    Any _add_9 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_9, tmp_10);
             SNK_KEEP(_add_9); SNK_CHECK(173);
-    HTTPStatus* tmp_19 = py::dyn::to_object<HTTPStatus>(_add_9, false);
-            SNK_KEEP(tmp_19); SNK_CHECK_GC(173);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NO_CONTENT,
-            py::stored_global<HTTPStatus*>(tmp_19));  SNK_CHECK(173);
+            py::stored_global<Any>(_add_9));  SNK_CHECK(173);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_NO_CONTENT, true);
 
@@ -1395,13 +1562,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_10 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("RESET_CONTENT")), py::box(Int(205)));
             SNK_KEEP(httpstatus_10); SNK_CHECK_GC(174);
-    Any tmp_20 = py::box(httpstatus_10);  SNK_KEEP(tmp_20); SNK_CHECK_GC(174);
-    Any _add_10 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_10, tmp_20);
+    Any tmp_11 = py::box(httpstatus_10);  SNK_KEEP(tmp_11); SNK_CHECK_GC(174);
+    Any _add_10 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_10, tmp_11);
             SNK_KEEP(_add_10); SNK_CHECK(174);
-    HTTPStatus* tmp_21 = py::dyn::to_object<HTTPStatus>(_add_10, false);
-            SNK_KEEP(tmp_21); SNK_CHECK_GC(174);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_RESET_CONTENT,
-            py::stored_global<HTTPStatus*>(tmp_21));  SNK_CHECK(174);
+            py::stored_global<Any>(_add_10));  SNK_CHECK(174);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_RESET_CONTENT, true);
 
@@ -1413,13 +1578,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_11 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("PARTIAL_CONTENT")), py::box(Int(206)));
             SNK_KEEP(httpstatus_11); SNK_CHECK_GC(175);
-    Any tmp_22 = py::box(httpstatus_11);  SNK_KEEP(tmp_22); SNK_CHECK_GC(175);
-    Any _add_11 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_11, tmp_22);
+    Any tmp_12 = py::box(httpstatus_11);  SNK_KEEP(tmp_12); SNK_CHECK_GC(175);
+    Any _add_11 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_11, tmp_12);
             SNK_KEEP(_add_11); SNK_CHECK(175);
-    HTTPStatus* tmp_23 = py::dyn::to_object<HTTPStatus>(_add_11, false);
-            SNK_KEEP(tmp_23); SNK_CHECK_GC(175);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PARTIAL_CONTENT,
-            py::stored_global<HTTPStatus*>(tmp_23));  SNK_CHECK(175);
+            py::stored_global<Any>(_add_11));  SNK_CHECK(175);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_PARTIAL_CONTENT, true);
 
@@ -1431,13 +1594,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_12 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("MULTI_STATUS")), py::box(Int(207)));
             SNK_KEEP(httpstatus_12); SNK_CHECK_GC(176);
-    Any tmp_24 = py::box(httpstatus_12);  SNK_KEEP(tmp_24); SNK_CHECK_GC(176);
-    Any _add_12 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_12, tmp_24);
+    Any tmp_13 = py::box(httpstatus_12);  SNK_KEEP(tmp_13); SNK_CHECK_GC(176);
+    Any _add_12 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_12, tmp_13);
             SNK_KEEP(_add_12); SNK_CHECK(176);
-    HTTPStatus* tmp_25 = py::dyn::to_object<HTTPStatus>(_add_12, false);
-            SNK_KEEP(tmp_25); SNK_CHECK_GC(176);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_MULTI_STATUS,
-            py::stored_global<HTTPStatus*>(tmp_25));  SNK_CHECK(176);
+            py::stored_global<Any>(_add_12));  SNK_CHECK(176);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_MULTI_STATUS, true);
 
@@ -1449,13 +1610,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_13 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("ALREADY_REPORTED")), py::box(Int(208)));
             SNK_KEEP(httpstatus_13); SNK_CHECK_GC(177);
-    Any tmp_26 = py::box(httpstatus_13);  SNK_KEEP(tmp_26); SNK_CHECK_GC(177);
-    Any _add_13 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_13, tmp_26);
+    Any tmp_14 = py::box(httpstatus_13);  SNK_KEEP(tmp_14); SNK_CHECK_GC(177);
+    Any _add_13 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_13, tmp_14);
             SNK_KEEP(_add_13); SNK_CHECK(177);
-    HTTPStatus* tmp_27 = py::dyn::to_object<HTTPStatus>(_add_13, false);
-            SNK_KEEP(tmp_27); SNK_CHECK_GC(177);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_ALREADY_REPORTED,
-            py::stored_global<HTTPStatus*>(tmp_27));  SNK_CHECK(177);
+            py::stored_global<Any>(_add_13));  SNK_CHECK(177);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_ALREADY_REPORTED, true);
 
@@ -1466,13 +1625,11 @@ void snk_h_top()
             SNK_KEEP(_dyncls_HTTPStatus_members_14);
     HTTPStatus* httpstatus_14 = py::init_rooted(py::make<HTTPStatus>(), py::box(str("IM_USED")),
             py::box(Int(226)));  SNK_KEEP(httpstatus_14); SNK_CHECK_GC(178);
-    Any tmp_28 = py::box(httpstatus_14);  SNK_KEEP(tmp_28); SNK_CHECK_GC(178);
-    Any _add_14 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_14, tmp_28);
+    Any tmp_15 = py::box(httpstatus_14);  SNK_KEEP(tmp_15); SNK_CHECK_GC(178);
+    Any _add_14 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_14, tmp_15);
             SNK_KEEP(_add_14); SNK_CHECK(178);
-    HTTPStatus* tmp_29 = py::dyn::to_object<HTTPStatus>(_add_14, false);
-            SNK_KEEP(tmp_29); SNK_CHECK_GC(178);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_IM_USED,
-            py::stored_global<HTTPStatus*>(tmp_29));  SNK_CHECK(178);
+            py::stored_global<Any>(_add_14));  SNK_CHECK(178);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_IM_USED, true);
 
@@ -1484,13 +1641,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_15 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("MULTIPLE_CHOICES")), py::box(Int(300)));
             SNK_KEEP(httpstatus_15); SNK_CHECK_GC(179);
-    Any tmp_30 = py::box(httpstatus_15);  SNK_KEEP(tmp_30); SNK_CHECK_GC(179);
-    Any _add_15 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_15, tmp_30);
+    Any tmp_16 = py::box(httpstatus_15);  SNK_KEEP(tmp_16); SNK_CHECK_GC(179);
+    Any _add_15 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_15, tmp_16);
             SNK_KEEP(_add_15); SNK_CHECK(179);
-    HTTPStatus* tmp_31 = py::dyn::to_object<HTTPStatus>(_add_15, false);
-            SNK_KEEP(tmp_31); SNK_CHECK_GC(179);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_MULTIPLE_CHOICES,
-            py::stored_global<HTTPStatus*>(tmp_31));  SNK_CHECK(179);
+            py::stored_global<Any>(_add_15));  SNK_CHECK(179);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_MULTIPLE_CHOICES, true);
 
@@ -1502,13 +1657,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_16 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("MOVED_PERMANENTLY")), py::box(Int(301)));
             SNK_KEEP(httpstatus_16); SNK_CHECK_GC(180);
-    Any tmp_32 = py::box(httpstatus_16);  SNK_KEEP(tmp_32); SNK_CHECK_GC(180);
-    Any _add_16 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_16, tmp_32);
+    Any tmp_17 = py::box(httpstatus_16);  SNK_KEEP(tmp_17); SNK_CHECK_GC(180);
+    Any _add_16 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_16, tmp_17);
             SNK_KEEP(_add_16); SNK_CHECK(180);
-    HTTPStatus* tmp_33 = py::dyn::to_object<HTTPStatus>(_add_16, false);
-            SNK_KEEP(tmp_33); SNK_CHECK_GC(180);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_MOVED_PERMANENTLY,
-            py::stored_global<HTTPStatus*>(tmp_33));  SNK_CHECK(180);
+            py::stored_global<Any>(_add_16));  SNK_CHECK(180);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_MOVED_PERMANENTLY, true);
 
@@ -1519,13 +1672,11 @@ void snk_h_top()
             SNK_KEEP(_dyncls_HTTPStatus_members_17);
     HTTPStatus* httpstatus_17 = py::init_rooted(py::make<HTTPStatus>(), py::box(str("FOUND")),
             py::box(Int(302)));  SNK_KEEP(httpstatus_17); SNK_CHECK_GC(181);
-    Any tmp_34 = py::box(httpstatus_17);  SNK_KEEP(tmp_34); SNK_CHECK_GC(181);
-    Any _add_17 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_17, tmp_34);
+    Any tmp_18 = py::box(httpstatus_17);  SNK_KEEP(tmp_18); SNK_CHECK_GC(181);
+    Any _add_17 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_17, tmp_18);
             SNK_KEEP(_add_17); SNK_CHECK(181);
-    HTTPStatus* tmp_35 = py::dyn::to_object<HTTPStatus>(_add_17, false);
-            SNK_KEEP(tmp_35); SNK_CHECK_GC(181);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_FOUND,
-            py::stored_global<HTTPStatus*>(tmp_35));  SNK_CHECK(181);
+            py::stored_global<Any>(_add_17));  SNK_CHECK(181);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_FOUND, true);
 
@@ -1536,13 +1687,11 @@ void snk_h_top()
             SNK_KEEP(_dyncls_HTTPStatus_members_18);
     HTTPStatus* httpstatus_18 = py::init_rooted(py::make<HTTPStatus>(), py::box(str("SEE_OTHER")),
             py::box(Int(303)));  SNK_KEEP(httpstatus_18); SNK_CHECK_GC(182);
-    Any tmp_36 = py::box(httpstatus_18);  SNK_KEEP(tmp_36); SNK_CHECK_GC(182);
-    Any _add_18 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_18, tmp_36);
+    Any tmp_19 = py::box(httpstatus_18);  SNK_KEEP(tmp_19); SNK_CHECK_GC(182);
+    Any _add_18 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_18, tmp_19);
             SNK_KEEP(_add_18); SNK_CHECK(182);
-    HTTPStatus* tmp_37 = py::dyn::to_object<HTTPStatus>(_add_18, false);
-            SNK_KEEP(tmp_37); SNK_CHECK_GC(182);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_SEE_OTHER,
-            py::stored_global<HTTPStatus*>(tmp_37));  SNK_CHECK(182);
+            py::stored_global<Any>(_add_18));  SNK_CHECK(182);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_SEE_OTHER, true);
 
@@ -1554,13 +1703,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_19 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("NOT_MODIFIED")), py::box(Int(304)));
             SNK_KEEP(httpstatus_19); SNK_CHECK_GC(183);
-    Any tmp_38 = py::box(httpstatus_19);  SNK_KEEP(tmp_38); SNK_CHECK_GC(183);
-    Any _add_19 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_19, tmp_38);
+    Any tmp_20 = py::box(httpstatus_19);  SNK_KEEP(tmp_20); SNK_CHECK_GC(183);
+    Any _add_19 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_19, tmp_20);
             SNK_KEEP(_add_19); SNK_CHECK(183);
-    HTTPStatus* tmp_39 = py::dyn::to_object<HTTPStatus>(_add_19, false);
-            SNK_KEEP(tmp_39); SNK_CHECK_GC(183);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NOT_MODIFIED,
-            py::stored_global<HTTPStatus*>(tmp_39));  SNK_CHECK(183);
+            py::stored_global<Any>(_add_19));  SNK_CHECK(183);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_NOT_MODIFIED, true);
 
@@ -1571,13 +1718,11 @@ void snk_h_top()
             SNK_KEEP(_dyncls_HTTPStatus_members_20);
     HTTPStatus* httpstatus_20 = py::init_rooted(py::make<HTTPStatus>(), py::box(str("USE_PROXY")),
             py::box(Int(305)));  SNK_KEEP(httpstatus_20); SNK_CHECK_GC(184);
-    Any tmp_40 = py::box(httpstatus_20);  SNK_KEEP(tmp_40); SNK_CHECK_GC(184);
-    Any _add_20 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_20, tmp_40);
+    Any tmp_21 = py::box(httpstatus_20);  SNK_KEEP(tmp_21); SNK_CHECK_GC(184);
+    Any _add_20 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_20, tmp_21);
             SNK_KEEP(_add_20); SNK_CHECK(184);
-    HTTPStatus* tmp_41 = py::dyn::to_object<HTTPStatus>(_add_20, false);
-            SNK_KEEP(tmp_41); SNK_CHECK_GC(184);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_USE_PROXY,
-            py::stored_global<HTTPStatus*>(tmp_41));  SNK_CHECK(184);
+            py::stored_global<Any>(_add_20));  SNK_CHECK(184);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_USE_PROXY, true);
 
@@ -1589,13 +1734,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_21 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("TEMPORARY_REDIRECT")), py::box(Int(307)));
             SNK_KEEP(httpstatus_21); SNK_CHECK_GC(185);
-    Any tmp_42 = py::box(httpstatus_21);  SNK_KEEP(tmp_42); SNK_CHECK_GC(185);
-    Any _add_21 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_21, tmp_42);
+    Any tmp_22 = py::box(httpstatus_21);  SNK_KEEP(tmp_22); SNK_CHECK_GC(185);
+    Any _add_21 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_21, tmp_22);
             SNK_KEEP(_add_21); SNK_CHECK(185);
-    HTTPStatus* tmp_43 = py::dyn::to_object<HTTPStatus>(_add_21, false);
-            SNK_KEEP(tmp_43); SNK_CHECK_GC(185);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_TEMPORARY_REDIRECT,
-            py::stored_global<HTTPStatus*>(tmp_43));  SNK_CHECK(185);
+            py::stored_global<Any>(_add_21));  SNK_CHECK(185);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_TEMPORARY_REDIRECT, true);
 
@@ -1607,13 +1750,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_22 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("PERMANENT_REDIRECT")), py::box(Int(308)));
             SNK_KEEP(httpstatus_22); SNK_CHECK_GC(186);
-    Any tmp_44 = py::box(httpstatus_22);  SNK_KEEP(tmp_44); SNK_CHECK_GC(186);
-    Any _add_22 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_22, tmp_44);
+    Any tmp_23 = py::box(httpstatus_22);  SNK_KEEP(tmp_23); SNK_CHECK_GC(186);
+    Any _add_22 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_22, tmp_23);
             SNK_KEEP(_add_22); SNK_CHECK(186);
-    HTTPStatus* tmp_45 = py::dyn::to_object<HTTPStatus>(_add_22, false);
-            SNK_KEEP(tmp_45); SNK_CHECK_GC(186);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PERMANENT_REDIRECT,
-            py::stored_global<HTTPStatus*>(tmp_45));  SNK_CHECK(186);
+            py::stored_global<Any>(_add_22));  SNK_CHECK(186);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_PERMANENT_REDIRECT, true);
 
@@ -1624,13 +1765,11 @@ void snk_h_top()
             SNK_KEEP(_dyncls_HTTPStatus_members_23);
     HTTPStatus* httpstatus_23 = py::init_rooted(py::make<HTTPStatus>(), py::box(str("BAD_REQUEST")),
             py::box(Int(400)));  SNK_KEEP(httpstatus_23); SNK_CHECK_GC(187);
-    Any tmp_46 = py::box(httpstatus_23);  SNK_KEEP(tmp_46); SNK_CHECK_GC(187);
-    Any _add_23 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_23, tmp_46);
+    Any tmp_24 = py::box(httpstatus_23);  SNK_KEEP(tmp_24); SNK_CHECK_GC(187);
+    Any _add_23 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_23, tmp_24);
             SNK_KEEP(_add_23); SNK_CHECK(187);
-    HTTPStatus* tmp_47 = py::dyn::to_object<HTTPStatus>(_add_23, false);
-            SNK_KEEP(tmp_47); SNK_CHECK_GC(187);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_BAD_REQUEST,
-            py::stored_global<HTTPStatus*>(tmp_47));  SNK_CHECK(187);
+            py::stored_global<Any>(_add_23));  SNK_CHECK(187);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_BAD_REQUEST, true);
 
@@ -1642,13 +1781,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_24 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("UNAUTHORIZED")), py::box(Int(401)));
             SNK_KEEP(httpstatus_24); SNK_CHECK_GC(188);
-    Any tmp_48 = py::box(httpstatus_24);  SNK_KEEP(tmp_48); SNK_CHECK_GC(188);
-    Any _add_24 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_24, tmp_48);
+    Any tmp_25 = py::box(httpstatus_24);  SNK_KEEP(tmp_25); SNK_CHECK_GC(188);
+    Any _add_24 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_24, tmp_25);
             SNK_KEEP(_add_24); SNK_CHECK(188);
-    HTTPStatus* tmp_49 = py::dyn::to_object<HTTPStatus>(_add_24, false);
-            SNK_KEEP(tmp_49); SNK_CHECK_GC(188);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_UNAUTHORIZZED,
-            py::stored_global<HTTPStatus*>(tmp_49));  SNK_CHECK(188);
+            py::stored_global<Any>(_add_24));  SNK_CHECK(188);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_UNAUTHORIZZED, true);
 
@@ -1660,13 +1797,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_25 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("PAYMENT_REQUIRED")), py::box(Int(402)));
             SNK_KEEP(httpstatus_25); SNK_CHECK_GC(189);
-    Any tmp_50 = py::box(httpstatus_25);  SNK_KEEP(tmp_50); SNK_CHECK_GC(189);
-    Any _add_25 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_25, tmp_50);
+    Any tmp_26 = py::box(httpstatus_25);  SNK_KEEP(tmp_26); SNK_CHECK_GC(189);
+    Any _add_25 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_25, tmp_26);
             SNK_KEEP(_add_25); SNK_CHECK(189);
-    HTTPStatus* tmp_51 = py::dyn::to_object<HTTPStatus>(_add_25, false);
-            SNK_KEEP(tmp_51); SNK_CHECK_GC(189);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PAYMENT_REQUIRED,
-            py::stored_global<HTTPStatus*>(tmp_51));  SNK_CHECK(189);
+            py::stored_global<Any>(_add_25));  SNK_CHECK(189);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_PAYMENT_REQUIRED, true);
 
@@ -1677,13 +1812,11 @@ void snk_h_top()
             SNK_KEEP(_dyncls_HTTPStatus_members_26);
     HTTPStatus* httpstatus_26 = py::init_rooted(py::make<HTTPStatus>(), py::box(str("FORBIDDEN")),
             py::box(Int(403)));  SNK_KEEP(httpstatus_26); SNK_CHECK_GC(190);
-    Any tmp_52 = py::box(httpstatus_26);  SNK_KEEP(tmp_52); SNK_CHECK_GC(190);
-    Any _add_26 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_26, tmp_52);
+    Any tmp_27 = py::box(httpstatus_26);  SNK_KEEP(tmp_27); SNK_CHECK_GC(190);
+    Any _add_26 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_26, tmp_27);
             SNK_KEEP(_add_26); SNK_CHECK(190);
-    HTTPStatus* tmp_53 = py::dyn::to_object<HTTPStatus>(_add_26, false);
-            SNK_KEEP(tmp_53); SNK_CHECK_GC(190);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_FORBIDDEN,
-            py::stored_global<HTTPStatus*>(tmp_53));  SNK_CHECK(190);
+            py::stored_global<Any>(_add_26));  SNK_CHECK(190);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_FORBIDDEN, true);
 
@@ -1694,13 +1827,11 @@ void snk_h_top()
             SNK_KEEP(_dyncls_HTTPStatus_members_27);
     HTTPStatus* httpstatus_27 = py::init_rooted(py::make<HTTPStatus>(), py::box(str("NOT_FOUND")),
             py::box(Int(404)));  SNK_KEEP(httpstatus_27); SNK_CHECK_GC(191);
-    Any tmp_54 = py::box(httpstatus_27);  SNK_KEEP(tmp_54); SNK_CHECK_GC(191);
-    Any _add_27 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_27, tmp_54);
+    Any tmp_28 = py::box(httpstatus_27);  SNK_KEEP(tmp_28); SNK_CHECK_GC(191);
+    Any _add_27 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_27, tmp_28);
             SNK_KEEP(_add_27); SNK_CHECK(191);
-    HTTPStatus* tmp_55 = py::dyn::to_object<HTTPStatus>(_add_27, false);
-            SNK_KEEP(tmp_55); SNK_CHECK_GC(191);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NOT_FOUND,
-            py::stored_global<HTTPStatus*>(tmp_55));  SNK_CHECK(191);
+            py::stored_global<Any>(_add_27));  SNK_CHECK(191);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_NOT_FOUND, true);
 
@@ -1712,13 +1843,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_28 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("METHOD_NOT_ALLOWED")), py::box(Int(405)));
             SNK_KEEP(httpstatus_28); SNK_CHECK_GC(192);
-    Any tmp_56 = py::box(httpstatus_28);  SNK_KEEP(tmp_56); SNK_CHECK_GC(192);
-    Any _add_28 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_28, tmp_56);
+    Any tmp_29 = py::box(httpstatus_28);  SNK_KEEP(tmp_29); SNK_CHECK_GC(192);
+    Any _add_28 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_28, tmp_29);
             SNK_KEEP(_add_28); SNK_CHECK(192);
-    HTTPStatus* tmp_57 = py::dyn::to_object<HTTPStatus>(_add_28, false);
-            SNK_KEEP(tmp_57); SNK_CHECK_GC(192);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_METHOD_NOT_ALLOWED,
-            py::stored_global<HTTPStatus*>(tmp_57));  SNK_CHECK(192);
+            py::stored_global<Any>(_add_28));  SNK_CHECK(192);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_METHOD_NOT_ALLOWED, true);
 
@@ -1730,13 +1859,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_29 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("NOT_ACCEPTABLE")), py::box(Int(406)));
             SNK_KEEP(httpstatus_29); SNK_CHECK_GC(193);
-    Any tmp_58 = py::box(httpstatus_29);  SNK_KEEP(tmp_58); SNK_CHECK_GC(193);
-    Any _add_29 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_29, tmp_58);
+    Any tmp_30 = py::box(httpstatus_29);  SNK_KEEP(tmp_30); SNK_CHECK_GC(193);
+    Any _add_29 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_29, tmp_30);
             SNK_KEEP(_add_29); SNK_CHECK(193);
-    HTTPStatus* tmp_59 = py::dyn::to_object<HTTPStatus>(_add_29, false);
-            SNK_KEEP(tmp_59); SNK_CHECK_GC(193);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NOT_ACCEPTABLE,
-            py::stored_global<HTTPStatus*>(tmp_59));  SNK_CHECK(193);
+            py::stored_global<Any>(_add_29));  SNK_CHECK(193);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_NOT_ACCEPTABLE, true);
 
@@ -1748,13 +1875,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_30 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("PROXY_AUTHENTICATION_REQUIRED")), py::box(Int(407)));
             SNK_KEEP(httpstatus_30); SNK_CHECK_GC(194);
-    Any tmp_60 = py::box(httpstatus_30);  SNK_KEEP(tmp_60); SNK_CHECK_GC(194);
-    Any _add_30 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_30, tmp_60);
+    Any tmp_31 = py::box(httpstatus_30);  SNK_KEEP(tmp_31); SNK_CHECK_GC(194);
+    Any _add_30 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_30, tmp_31);
             SNK_KEEP(_add_30); SNK_CHECK(194);
-    HTTPStatus* tmp_61 = py::dyn::to_object<HTTPStatus>(_add_30, false);
-            SNK_KEEP(tmp_61); SNK_CHECK_GC(194);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PROXY_AUTHENTICATION_REQUIRED,
-            py::stored_global<HTTPStatus*>(tmp_61));  SNK_CHECK(194);
+            py::stored_global<Any>(_add_30));  SNK_CHECK(194);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_PROXY_AUTHENTICATION_REQUIRED,
             true);
@@ -1767,13 +1892,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_31 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("REQUEST_TIMEOUT")), py::box(Int(408)));
             SNK_KEEP(httpstatus_31); SNK_CHECK_GC(195);
-    Any tmp_62 = py::box(httpstatus_31);  SNK_KEEP(tmp_62); SNK_CHECK_GC(195);
-    Any _add_31 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_31, tmp_62);
+    Any tmp_32 = py::box(httpstatus_31);  SNK_KEEP(tmp_32); SNK_CHECK_GC(195);
+    Any _add_31 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_31, tmp_32);
             SNK_KEEP(_add_31); SNK_CHECK(195);
-    HTTPStatus* tmp_63 = py::dyn::to_object<HTTPStatus>(_add_31, false);
-            SNK_KEEP(tmp_63); SNK_CHECK_GC(195);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_REQUEST_TIMEOUT,
-            py::stored_global<HTTPStatus*>(tmp_63));  SNK_CHECK(195);
+            py::stored_global<Any>(_add_31));  SNK_CHECK(195);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_REQUEST_TIMEOUT, true);
 
@@ -1784,13 +1907,11 @@ void snk_h_top()
             SNK_KEEP(_dyncls_HTTPStatus_members_32);
     HTTPStatus* httpstatus_32 = py::init_rooted(py::make<HTTPStatus>(), py::box(str("CONFLICT")),
             py::box(Int(409)));  SNK_KEEP(httpstatus_32); SNK_CHECK_GC(196);
-    Any tmp_64 = py::box(httpstatus_32);  SNK_KEEP(tmp_64); SNK_CHECK_GC(196);
-    Any _add_32 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_32, tmp_64);
+    Any tmp_33 = py::box(httpstatus_32);  SNK_KEEP(tmp_33); SNK_CHECK_GC(196);
+    Any _add_32 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_32, tmp_33);
             SNK_KEEP(_add_32); SNK_CHECK(196);
-    HTTPStatus* tmp_65 = py::dyn::to_object<HTTPStatus>(_add_32, false);
-            SNK_KEEP(tmp_65); SNK_CHECK_GC(196);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_CONFLICT,
-            py::stored_global<HTTPStatus*>(tmp_65));  SNK_CHECK(196);
+            py::stored_global<Any>(_add_32));  SNK_CHECK(196);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_CONFLICT, true);
 
@@ -1801,13 +1922,11 @@ void snk_h_top()
             SNK_KEEP(_dyncls_HTTPStatus_members_33);
     HTTPStatus* httpstatus_33 = py::init_rooted(py::make<HTTPStatus>(), py::box(str("GONE")),
             py::box(Int(410)));  SNK_KEEP(httpstatus_33); SNK_CHECK_GC(197);
-    Any tmp_66 = py::box(httpstatus_33);  SNK_KEEP(tmp_66); SNK_CHECK_GC(197);
-    Any _add_33 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_33, tmp_66);
+    Any tmp_34 = py::box(httpstatus_33);  SNK_KEEP(tmp_34); SNK_CHECK_GC(197);
+    Any _add_33 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_33, tmp_34);
             SNK_KEEP(_add_33); SNK_CHECK(197);
-    HTTPStatus* tmp_67 = py::dyn::to_object<HTTPStatus>(_add_33, false);
-            SNK_KEEP(tmp_67); SNK_CHECK_GC(197);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_GONE,
-            py::stored_global<HTTPStatus*>(tmp_67));  SNK_CHECK(197);
+            py::stored_global<Any>(_add_33));  SNK_CHECK(197);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_GONE, true);
 
@@ -1819,13 +1938,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_34 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("LENGTH_REQUIRED")), py::box(Int(411)));
             SNK_KEEP(httpstatus_34); SNK_CHECK_GC(198);
-    Any tmp_68 = py::box(httpstatus_34);  SNK_KEEP(tmp_68); SNK_CHECK_GC(198);
-    Any _add_34 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_34, tmp_68);
+    Any tmp_35 = py::box(httpstatus_34);  SNK_KEEP(tmp_35); SNK_CHECK_GC(198);
+    Any _add_34 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_34, tmp_35);
             SNK_KEEP(_add_34); SNK_CHECK(198);
-    HTTPStatus* tmp_69 = py::dyn::to_object<HTTPStatus>(_add_34, false);
-            SNK_KEEP(tmp_69); SNK_CHECK_GC(198);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_LENGTH_REQUIRED,
-            py::stored_global<HTTPStatus*>(tmp_69));  SNK_CHECK(198);
+            py::stored_global<Any>(_add_34));  SNK_CHECK(198);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_LENGTH_REQUIRED, true);
 
@@ -1837,13 +1954,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_35 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("PRECONDITION_FAILED")), py::box(Int(412)));
             SNK_KEEP(httpstatus_35); SNK_CHECK_GC(199);
-    Any tmp_70 = py::box(httpstatus_35);  SNK_KEEP(tmp_70); SNK_CHECK_GC(199);
-    Any _add_35 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_35, tmp_70);
+    Any tmp_36 = py::box(httpstatus_35);  SNK_KEEP(tmp_36); SNK_CHECK_GC(199);
+    Any _add_35 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_35, tmp_36);
             SNK_KEEP(_add_35); SNK_CHECK(199);
-    HTTPStatus* tmp_71 = py::dyn::to_object<HTTPStatus>(_add_35, false);
-            SNK_KEEP(tmp_71); SNK_CHECK_GC(199);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PRECONDITION_FAILED,
-            py::stored_global<HTTPStatus*>(tmp_71));  SNK_CHECK(199);
+            py::stored_global<Any>(_add_35));  SNK_CHECK(199);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_PRECONDITION_FAILED, true);
 
@@ -1855,13 +1970,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_36 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("CONTENT_TOO_LARGE")), py::box(Int(413)));
             SNK_KEEP(httpstatus_36); SNK_CHECK_GC(200);
-    Any tmp_72 = py::box(httpstatus_36);  SNK_KEEP(tmp_72); SNK_CHECK_GC(200);
-    Any _add_36 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_36, tmp_72);
+    Any tmp_37 = py::box(httpstatus_36);  SNK_KEEP(tmp_37); SNK_CHECK_GC(200);
+    Any _add_36 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_36, tmp_37);
             SNK_KEEP(_add_36); SNK_CHECK(200);
-    HTTPStatus* tmp_73 = py::dyn::to_object<HTTPStatus>(_add_36, false);
-            SNK_KEEP(tmp_73); SNK_CHECK_GC(200);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_CONTENT_TOO_LARGE,
-            py::stored_global<HTTPStatus*>(tmp_73));  SNK_CHECK(200);
+            py::stored_global<Any>(_add_36));  SNK_CHECK(200);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_CONTENT_TOO_LARGE, true);
 
@@ -1873,13 +1986,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_37 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("URI_TOO_LONG")), py::box(Int(414)));
             SNK_KEEP(httpstatus_37); SNK_CHECK_GC(201);
-    Any tmp_74 = py::box(httpstatus_37);  SNK_KEEP(tmp_74); SNK_CHECK_GC(201);
-    Any _add_37 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_37, tmp_74);
+    Any tmp_38 = py::box(httpstatus_37);  SNK_KEEP(tmp_38); SNK_CHECK_GC(201);
+    Any _add_37 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_37, tmp_38);
             SNK_KEEP(_add_37); SNK_CHECK(201);
-    HTTPStatus* tmp_75 = py::dyn::to_object<HTTPStatus>(_add_37, false);
-            SNK_KEEP(tmp_75); SNK_CHECK_GC(201);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_URI_TOO_LONG,
-            py::stored_global<HTTPStatus*>(tmp_75));  SNK_CHECK(201);
+            py::stored_global<Any>(_add_37));  SNK_CHECK(201);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_URI_TOO_LONG, true);
 
@@ -1891,13 +2002,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_38 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("UNSUPPORTED_MEDIA_TYPE")), py::box(Int(415)));
             SNK_KEEP(httpstatus_38); SNK_CHECK_GC(202);
-    Any tmp_76 = py::box(httpstatus_38);  SNK_KEEP(tmp_76); SNK_CHECK_GC(202);
-    Any _add_38 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_38, tmp_76);
+    Any tmp_39 = py::box(httpstatus_38);  SNK_KEEP(tmp_39); SNK_CHECK_GC(202);
+    Any _add_38 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_38, tmp_39);
             SNK_KEEP(_add_38); SNK_CHECK(202);
-    HTTPStatus* tmp_77 = py::dyn::to_object<HTTPStatus>(_add_38, false);
-            SNK_KEEP(tmp_77); SNK_CHECK_GC(202);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_UNSUPPORTED_MEDIA_TYPE,
-            py::stored_global<HTTPStatus*>(tmp_77));  SNK_CHECK(202);
+            py::stored_global<Any>(_add_38));  SNK_CHECK(202);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_UNSUPPORTED_MEDIA_TYPE, true);
 
@@ -1909,13 +2018,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_39 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("RANGE_NOT_SATISFIABLE")), py::box(Int(416)));
             SNK_KEEP(httpstatus_39); SNK_CHECK_GC(203);
-    Any tmp_78 = py::box(httpstatus_39);  SNK_KEEP(tmp_78); SNK_CHECK_GC(203);
-    Any _add_39 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_39, tmp_78);
+    Any tmp_40 = py::box(httpstatus_39);  SNK_KEEP(tmp_40); SNK_CHECK_GC(203);
+    Any _add_39 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_39, tmp_40);
             SNK_KEEP(_add_39); SNK_CHECK(203);
-    HTTPStatus* tmp_79 = py::dyn::to_object<HTTPStatus>(_add_39, false);
-            SNK_KEEP(tmp_79); SNK_CHECK_GC(203);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_RANGE_NOT_SATISFIABLE,
-            py::stored_global<HTTPStatus*>(tmp_79));  SNK_CHECK(203);
+            py::stored_global<Any>(_add_39));  SNK_CHECK(203);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_RANGE_NOT_SATISFIABLE, true);
 
@@ -1927,13 +2034,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_40 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("EXPECTATION_FAILED")), py::box(Int(417)));
             SNK_KEEP(httpstatus_40); SNK_CHECK_GC(204);
-    Any tmp_80 = py::box(httpstatus_40);  SNK_KEEP(tmp_80); SNK_CHECK_GC(204);
-    Any _add_40 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_40, tmp_80);
+    Any tmp_41 = py::box(httpstatus_40);  SNK_KEEP(tmp_41); SNK_CHECK_GC(204);
+    Any _add_40 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_40, tmp_41);
             SNK_KEEP(_add_40); SNK_CHECK(204);
-    HTTPStatus* tmp_81 = py::dyn::to_object<HTTPStatus>(_add_40, false);
-            SNK_KEEP(tmp_81); SNK_CHECK_GC(204);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_EXPECTATION_FAILED,
-            py::stored_global<HTTPStatus*>(tmp_81));  SNK_CHECK(204);
+            py::stored_global<Any>(_add_40));  SNK_CHECK(204);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_EXPECTATION_FAILED, true);
 
@@ -1944,13 +2049,11 @@ void snk_h_top()
             SNK_KEEP(_dyncls_HTTPStatus_members_41);
     HTTPStatus* httpstatus_41 = py::init_rooted(py::make<HTTPStatus>(), py::box(str("IM_A_TEAPOT")),
             py::box(Int(418)));  SNK_KEEP(httpstatus_41); SNK_CHECK_GC(205);
-    Any tmp_82 = py::box(httpstatus_41);  SNK_KEEP(tmp_82); SNK_CHECK_GC(205);
-    Any _add_41 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_41, tmp_82);
+    Any tmp_42 = py::box(httpstatus_41);  SNK_KEEP(tmp_42); SNK_CHECK_GC(205);
+    Any _add_41 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_41, tmp_42);
             SNK_KEEP(_add_41); SNK_CHECK(205);
-    HTTPStatus* tmp_83 = py::dyn::to_object<HTTPStatus>(_add_41, false);
-            SNK_KEEP(tmp_83); SNK_CHECK_GC(205);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_IM_A_TEAPOT,
-            py::stored_global<HTTPStatus*>(tmp_83));  SNK_CHECK(205);
+            py::stored_global<Any>(_add_41));  SNK_CHECK(205);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_IM_A_TEAPOT, true);
 
@@ -1962,13 +2065,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_42 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("MISDIRECTED_REQUEST")), py::box(Int(421)));
             SNK_KEEP(httpstatus_42); SNK_CHECK_GC(206);
-    Any tmp_84 = py::box(httpstatus_42);  SNK_KEEP(tmp_84); SNK_CHECK_GC(206);
-    Any _add_42 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_42, tmp_84);
+    Any tmp_43 = py::box(httpstatus_42);  SNK_KEEP(tmp_43); SNK_CHECK_GC(206);
+    Any _add_42 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_42, tmp_43);
             SNK_KEEP(_add_42); SNK_CHECK(206);
-    HTTPStatus* tmp_85 = py::dyn::to_object<HTTPStatus>(_add_42, false);
-            SNK_KEEP(tmp_85); SNK_CHECK_GC(206);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_MISDIRECTED_REQUEST,
-            py::stored_global<HTTPStatus*>(tmp_85));  SNK_CHECK(206);
+            py::stored_global<Any>(_add_42));  SNK_CHECK(206);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_MISDIRECTED_REQUEST, true);
 
@@ -1980,13 +2081,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_43 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("UNPROCESSABLE_CONTENT")), py::box(Int(422)));
             SNK_KEEP(httpstatus_43); SNK_CHECK_GC(207);
-    Any tmp_86 = py::box(httpstatus_43);  SNK_KEEP(tmp_86); SNK_CHECK_GC(207);
-    Any _add_43 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_43, tmp_86);
+    Any tmp_44 = py::box(httpstatus_43);  SNK_KEEP(tmp_44); SNK_CHECK_GC(207);
+    Any _add_43 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_43, tmp_44);
             SNK_KEEP(_add_43); SNK_CHECK(207);
-    HTTPStatus* tmp_87 = py::dyn::to_object<HTTPStatus>(_add_43, false);
-            SNK_KEEP(tmp_87); SNK_CHECK_GC(207);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_UNPROCESSABLE_CONTENT,
-            py::stored_global<HTTPStatus*>(tmp_87));  SNK_CHECK(207);
+            py::stored_global<Any>(_add_43));  SNK_CHECK(207);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_UNPROCESSABLE_CONTENT, true);
 
@@ -1997,13 +2096,11 @@ void snk_h_top()
             SNK_KEEP(_dyncls_HTTPStatus_members_44);
     HTTPStatus* httpstatus_44 = py::init_rooted(py::make<HTTPStatus>(), py::box(str("LOCKED")),
             py::box(Int(423)));  SNK_KEEP(httpstatus_44); SNK_CHECK_GC(208);
-    Any tmp_88 = py::box(httpstatus_44);  SNK_KEEP(tmp_88); SNK_CHECK_GC(208);
-    Any _add_44 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_44, tmp_88);
+    Any tmp_45 = py::box(httpstatus_44);  SNK_KEEP(tmp_45); SNK_CHECK_GC(208);
+    Any _add_44 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_44, tmp_45);
             SNK_KEEP(_add_44); SNK_CHECK(208);
-    HTTPStatus* tmp_89 = py::dyn::to_object<HTTPStatus>(_add_44, false);
-            SNK_KEEP(tmp_89); SNK_CHECK_GC(208);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_LOCKED,
-            py::stored_global<HTTPStatus*>(tmp_89));  SNK_CHECK(208);
+            py::stored_global<Any>(_add_44));  SNK_CHECK(208);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_LOCKED, true);
 
@@ -2015,13 +2112,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_45 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("FAILED_DEPENDENCY")), py::box(Int(424)));
             SNK_KEEP(httpstatus_45); SNK_CHECK_GC(209);
-    Any tmp_90 = py::box(httpstatus_45);  SNK_KEEP(tmp_90); SNK_CHECK_GC(209);
-    Any _add_45 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_45, tmp_90);
+    Any tmp_46 = py::box(httpstatus_45);  SNK_KEEP(tmp_46); SNK_CHECK_GC(209);
+    Any _add_45 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_45, tmp_46);
             SNK_KEEP(_add_45); SNK_CHECK(209);
-    HTTPStatus* tmp_91 = py::dyn::to_object<HTTPStatus>(_add_45, false);
-            SNK_KEEP(tmp_91); SNK_CHECK_GC(209);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_FAILED_DEPENDENCY,
-            py::stored_global<HTTPStatus*>(tmp_91));  SNK_CHECK(209);
+            py::stored_global<Any>(_add_45));  SNK_CHECK(209);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_FAILED_DEPENDENCY, true);
 
@@ -2032,13 +2127,11 @@ void snk_h_top()
             SNK_KEEP(_dyncls_HTTPStatus_members_46);
     HTTPStatus* httpstatus_46 = py::init_rooted(py::make<HTTPStatus>(), py::box(str("TOO_EARLY")),
             py::box(Int(425)));  SNK_KEEP(httpstatus_46); SNK_CHECK_GC(210);
-    Any tmp_92 = py::box(httpstatus_46);  SNK_KEEP(tmp_92); SNK_CHECK_GC(210);
-    Any _add_46 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_46, tmp_92);
+    Any tmp_47 = py::box(httpstatus_46);  SNK_KEEP(tmp_47); SNK_CHECK_GC(210);
+    Any _add_46 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_46, tmp_47);
             SNK_KEEP(_add_46); SNK_CHECK(210);
-    HTTPStatus* tmp_93 = py::dyn::to_object<HTTPStatus>(_add_46, false);
-            SNK_KEEP(tmp_93); SNK_CHECK_GC(210);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_TOO_EARLY,
-            py::stored_global<HTTPStatus*>(tmp_93));  SNK_CHECK(210);
+            py::stored_global<Any>(_add_46));  SNK_CHECK(210);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_TOO_EARLY, true);
 
@@ -2050,13 +2143,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_47 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("UPGRADE_REQUIRED")), py::box(Int(426)));
             SNK_KEEP(httpstatus_47); SNK_CHECK_GC(211);
-    Any tmp_94 = py::box(httpstatus_47);  SNK_KEEP(tmp_94); SNK_CHECK_GC(211);
-    Any _add_47 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_47, tmp_94);
+    Any tmp_48 = py::box(httpstatus_47);  SNK_KEEP(tmp_48); SNK_CHECK_GC(211);
+    Any _add_47 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_47, tmp_48);
             SNK_KEEP(_add_47); SNK_CHECK(211);
-    HTTPStatus* tmp_95 = py::dyn::to_object<HTTPStatus>(_add_47, false);
-            SNK_KEEP(tmp_95); SNK_CHECK_GC(211);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_UPGRADE_REQUIRED,
-            py::stored_global<HTTPStatus*>(tmp_95));  SNK_CHECK(211);
+            py::stored_global<Any>(_add_47));  SNK_CHECK(211);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_UPGRADE_REQUIRED, true);
 
@@ -2068,13 +2159,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_48 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("PRECONDITION_REQUIRED")), py::box(Int(428)));
             SNK_KEEP(httpstatus_48); SNK_CHECK_GC(212);
-    Any tmp_96 = py::box(httpstatus_48);  SNK_KEEP(tmp_96); SNK_CHECK_GC(212);
-    Any _add_48 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_48, tmp_96);
+    Any tmp_49 = py::box(httpstatus_48);  SNK_KEEP(tmp_49); SNK_CHECK_GC(212);
+    Any _add_48 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_48, tmp_49);
             SNK_KEEP(_add_48); SNK_CHECK(212);
-    HTTPStatus* tmp_97 = py::dyn::to_object<HTTPStatus>(_add_48, false);
-            SNK_KEEP(tmp_97); SNK_CHECK_GC(212);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PRECONDITION_REQUIRED,
-            py::stored_global<HTTPStatus*>(tmp_97));  SNK_CHECK(212);
+            py::stored_global<Any>(_add_48));  SNK_CHECK(212);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_PRECONDITION_REQUIRED, true);
 
@@ -2086,13 +2175,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_49 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("TOO_MANY_REQUESTS")), py::box(Int(429)));
             SNK_KEEP(httpstatus_49); SNK_CHECK_GC(213);
-    Any tmp_98 = py::box(httpstatus_49);  SNK_KEEP(tmp_98); SNK_CHECK_GC(213);
-    Any _add_49 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_49, tmp_98);
+    Any tmp_50 = py::box(httpstatus_49);  SNK_KEEP(tmp_50); SNK_CHECK_GC(213);
+    Any _add_49 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_49, tmp_50);
             SNK_KEEP(_add_49); SNK_CHECK(213);
-    HTTPStatus* tmp_99 = py::dyn::to_object<HTTPStatus>(_add_49, false);
-            SNK_KEEP(tmp_99); SNK_CHECK_GC(213);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_TOO_MANY_REQUESTS,
-            py::stored_global<HTTPStatus*>(tmp_99));  SNK_CHECK(213);
+            py::stored_global<Any>(_add_49));  SNK_CHECK(213);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_TOO_MANY_REQUESTS, true);
 
@@ -2104,13 +2191,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_50 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("REQUEST_HEADER_FIELDS_TOO_LARGE")), py::box(Int(431)));
             SNK_KEEP(httpstatus_50); SNK_CHECK_GC(214);
-    Any tmp_100 = py::box(httpstatus_50);  SNK_KEEP(tmp_100); SNK_CHECK_GC(214);
-    Any _add_50 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_50, tmp_100);
+    Any tmp_51 = py::box(httpstatus_50);  SNK_KEEP(tmp_51); SNK_CHECK_GC(214);
+    Any _add_50 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_50, tmp_51);
             SNK_KEEP(_add_50); SNK_CHECK(214);
-    HTTPStatus* tmp_101 = py::dyn::to_object<HTTPStatus>(_add_50, false);
-            SNK_KEEP(tmp_101); SNK_CHECK_GC(214);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_REQUEST_HEADER_FIELDS_TOO_LARGE,
-            py::stored_global<HTTPStatus*>(tmp_101));  SNK_CHECK(214);
+            py::stored_global<Any>(_add_50));  SNK_CHECK(214);
 
     py::store_global(
             _dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_REQUEST_HEADER_FIELDS_TOO_LARGE, true);
@@ -2123,13 +2208,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_51 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("UNAVAILABLE_FOR_LEGAL_REASONS")), py::box(Int(451)));
             SNK_KEEP(httpstatus_51); SNK_CHECK_GC(215);
-    Any tmp_102 = py::box(httpstatus_51);  SNK_KEEP(tmp_102); SNK_CHECK_GC(215);
-    Any _add_51 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_51, tmp_102);
+    Any tmp_52 = py::box(httpstatus_51);  SNK_KEEP(tmp_52); SNK_CHECK_GC(215);
+    Any _add_51 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_51, tmp_52);
             SNK_KEEP(_add_51); SNK_CHECK(215);
-    HTTPStatus* tmp_103 = py::dyn::to_object<HTTPStatus>(_add_51, false);
-            SNK_KEEP(tmp_103); SNK_CHECK_GC(215);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_UNAVAILABLE_FOR_LEGAL_REASONS,
-            py::stored_global<HTTPStatus*>(tmp_103));  SNK_CHECK(215);
+            py::stored_global<Any>(_add_51));  SNK_CHECK(215);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_UNAVAILABLE_FOR_LEGAL_REASONS,
             true);
@@ -2142,13 +2225,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_52 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("INTERNAL_SERVER_ERROR")), py::box(Int(500)));
             SNK_KEEP(httpstatus_52); SNK_CHECK_GC(216);
-    Any tmp_104 = py::box(httpstatus_52);  SNK_KEEP(tmp_104); SNK_CHECK_GC(216);
-    Any _add_52 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_52, tmp_104);
+    Any tmp_53 = py::box(httpstatus_52);  SNK_KEEP(tmp_53); SNK_CHECK_GC(216);
+    Any _add_52 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_52, tmp_53);
             SNK_KEEP(_add_52); SNK_CHECK(216);
-    HTTPStatus* tmp_105 = py::dyn::to_object<HTTPStatus>(_add_52, false);
-            SNK_KEEP(tmp_105); SNK_CHECK_GC(216);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_INTERNAL_SERVER_ERROR,
-            py::stored_global<HTTPStatus*>(tmp_105));  SNK_CHECK(216);
+            py::stored_global<Any>(_add_52));  SNK_CHECK(216);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_INTERNAL_SERVER_ERROR, true);
 
@@ -2160,13 +2241,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_53 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("NOT_IMPLEMENTED")), py::box(Int(501)));
             SNK_KEEP(httpstatus_53); SNK_CHECK_GC(217);
-    Any tmp_106 = py::box(httpstatus_53);  SNK_KEEP(tmp_106); SNK_CHECK_GC(217);
-    Any _add_53 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_53, tmp_106);
+    Any tmp_54 = py::box(httpstatus_53);  SNK_KEEP(tmp_54); SNK_CHECK_GC(217);
+    Any _add_53 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_53, tmp_54);
             SNK_KEEP(_add_53); SNK_CHECK(217);
-    HTTPStatus* tmp_107 = py::dyn::to_object<HTTPStatus>(_add_53, false);
-            SNK_KEEP(tmp_107); SNK_CHECK_GC(217);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NOT_IMPLEMENTED,
-            py::stored_global<HTTPStatus*>(tmp_107));  SNK_CHECK(217);
+            py::stored_global<Any>(_add_53));  SNK_CHECK(217);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_NOT_IMPLEMENTED, true);
 
@@ -2177,13 +2256,11 @@ void snk_h_top()
             SNK_KEEP(_dyncls_HTTPStatus_members_54);
     HTTPStatus* httpstatus_54 = py::init_rooted(py::make<HTTPStatus>(), py::box(str("BAD_GATEWAY")),
             py::box(Int(502)));  SNK_KEEP(httpstatus_54); SNK_CHECK_GC(218);
-    Any tmp_108 = py::box(httpstatus_54);  SNK_KEEP(tmp_108); SNK_CHECK_GC(218);
-    Any _add_54 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_54, tmp_108);
+    Any tmp_55 = py::box(httpstatus_54);  SNK_KEEP(tmp_55); SNK_CHECK_GC(218);
+    Any _add_54 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_54, tmp_55);
             SNK_KEEP(_add_54); SNK_CHECK(218);
-    HTTPStatus* tmp_109 = py::dyn::to_object<HTTPStatus>(_add_54, false);
-            SNK_KEEP(tmp_109); SNK_CHECK_GC(218);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_BAD_GATEWAY,
-            py::stored_global<HTTPStatus*>(tmp_109));  SNK_CHECK(218);
+            py::stored_global<Any>(_add_54));  SNK_CHECK(218);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_BAD_GATEWAY, true);
 
@@ -2195,13 +2272,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_55 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("SERVICE_UNAVAILABLE")), py::box(Int(503)));
             SNK_KEEP(httpstatus_55); SNK_CHECK_GC(219);
-    Any tmp_110 = py::box(httpstatus_55);  SNK_KEEP(tmp_110); SNK_CHECK_GC(219);
-    Any _add_55 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_55, tmp_110);
+    Any tmp_56 = py::box(httpstatus_55);  SNK_KEEP(tmp_56); SNK_CHECK_GC(219);
+    Any _add_55 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_55, tmp_56);
             SNK_KEEP(_add_55); SNK_CHECK(219);
-    HTTPStatus* tmp_111 = py::dyn::to_object<HTTPStatus>(_add_55, false);
-            SNK_KEEP(tmp_111); SNK_CHECK_GC(219);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_SERVICE_UNAVAILABLE,
-            py::stored_global<HTTPStatus*>(tmp_111));  SNK_CHECK(219);
+            py::stored_global<Any>(_add_55));  SNK_CHECK(219);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_SERVICE_UNAVAILABLE, true);
 
@@ -2213,13 +2288,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_56 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("GATEWAY_TIMEOUT")), py::box(Int(504)));
             SNK_KEEP(httpstatus_56); SNK_CHECK_GC(220);
-    Any tmp_112 = py::box(httpstatus_56);  SNK_KEEP(tmp_112); SNK_CHECK_GC(220);
-    Any _add_56 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_56, tmp_112);
+    Any tmp_57 = py::box(httpstatus_56);  SNK_KEEP(tmp_57); SNK_CHECK_GC(220);
+    Any _add_56 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_56, tmp_57);
             SNK_KEEP(_add_56); SNK_CHECK(220);
-    HTTPStatus* tmp_113 = py::dyn::to_object<HTTPStatus>(_add_56, false);
-            SNK_KEEP(tmp_113); SNK_CHECK_GC(220);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_GATEWAY_TIMEOUT,
-            py::stored_global<HTTPStatus*>(tmp_113));  SNK_CHECK(220);
+            py::stored_global<Any>(_add_56));  SNK_CHECK(220);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_GATEWAY_TIMEOUT, true);
 
@@ -2231,13 +2304,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_57 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("HTTP_VERSION_NOT_SUPPORTED")), py::box(Int(505)));
             SNK_KEEP(httpstatus_57); SNK_CHECK_GC(221);
-    Any tmp_114 = py::box(httpstatus_57);  SNK_KEEP(tmp_114); SNK_CHECK_GC(221);
-    Any _add_57 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_57, tmp_114);
+    Any tmp_58 = py::box(httpstatus_57);  SNK_KEEP(tmp_58); SNK_CHECK_GC(221);
+    Any _add_57 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_57, tmp_58);
             SNK_KEEP(_add_57); SNK_CHECK(221);
-    HTTPStatus* tmp_115 = py::dyn::to_object<HTTPStatus>(_add_57, false);
-            SNK_KEEP(tmp_115); SNK_CHECK_GC(221);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_HTTP_VERSION_NOT_SUPPORTED,
-            py::stored_global<HTTPStatus*>(tmp_115));  SNK_CHECK(221);
+            py::stored_global<Any>(_add_57));  SNK_CHECK(221);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_HTTP_VERSION_NOT_SUPPORTED,
             true);
@@ -2250,13 +2321,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_58 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("VARIANT_ALSO_NEGOTIATES")), py::box(Int(506)));
             SNK_KEEP(httpstatus_58); SNK_CHECK_GC(222);
-    Any tmp_116 = py::box(httpstatus_58);  SNK_KEEP(tmp_116); SNK_CHECK_GC(222);
-    Any _add_58 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_58, tmp_116);
+    Any tmp_59 = py::box(httpstatus_58);  SNK_KEEP(tmp_59); SNK_CHECK_GC(222);
+    Any _add_58 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_58, tmp_59);
             SNK_KEEP(_add_58); SNK_CHECK(222);
-    HTTPStatus* tmp_117 = py::dyn::to_object<HTTPStatus>(_add_58, false);
-            SNK_KEEP(tmp_117); SNK_CHECK_GC(222);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_VARIANT_ALSO_NEGOTIATES,
-            py::stored_global<HTTPStatus*>(tmp_117));  SNK_CHECK(222);
+            py::stored_global<Any>(_add_58));  SNK_CHECK(222);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_VARIANT_ALSO_NEGOTIATES,
             true);
@@ -2269,13 +2338,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_59 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("INSUFFICIENT_STORAGE")), py::box(Int(507)));
             SNK_KEEP(httpstatus_59); SNK_CHECK_GC(223);
-    Any tmp_118 = py::box(httpstatus_59);  SNK_KEEP(tmp_118); SNK_CHECK_GC(223);
-    Any _add_59 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_59, tmp_118);
+    Any tmp_60 = py::box(httpstatus_59);  SNK_KEEP(tmp_60); SNK_CHECK_GC(223);
+    Any _add_59 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_59, tmp_60);
             SNK_KEEP(_add_59); SNK_CHECK(223);
-    HTTPStatus* tmp_119 = py::dyn::to_object<HTTPStatus>(_add_59, false);
-            SNK_KEEP(tmp_119); SNK_CHECK_GC(223);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_INSUFFICIENT_STORAGE,
-            py::stored_global<HTTPStatus*>(tmp_119));  SNK_CHECK(223);
+            py::stored_global<Any>(_add_59));  SNK_CHECK(223);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_INSUFFICIENT_STORAGE, true);
 
@@ -2287,13 +2354,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_60 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("LOOP_DETECTED")), py::box(Int(508)));
             SNK_KEEP(httpstatus_60); SNK_CHECK_GC(224);
-    Any tmp_120 = py::box(httpstatus_60);  SNK_KEEP(tmp_120); SNK_CHECK_GC(224);
-    Any _add_60 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_60, tmp_120);
+    Any tmp_61 = py::box(httpstatus_60);  SNK_KEEP(tmp_61); SNK_CHECK_GC(224);
+    Any _add_60 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_60, tmp_61);
             SNK_KEEP(_add_60); SNK_CHECK(224);
-    HTTPStatus* tmp_121 = py::dyn::to_object<HTTPStatus>(_add_60, false);
-            SNK_KEEP(tmp_121); SNK_CHECK_GC(224);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_LOOP_DETECTED,
-            py::stored_global<HTTPStatus*>(tmp_121));  SNK_CHECK(224);
+            py::stored_global<Any>(_add_60));  SNK_CHECK(224);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_LOOP_DETECTED, true);
 
@@ -2305,13 +2370,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_61 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("NOT_EXTENDED")), py::box(Int(510)));
             SNK_KEEP(httpstatus_61); SNK_CHECK_GC(225);
-    Any tmp_122 = py::box(httpstatus_61);  SNK_KEEP(tmp_122); SNK_CHECK_GC(225);
-    Any _add_61 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_61, tmp_122);
+    Any tmp_62 = py::box(httpstatus_61);  SNK_KEEP(tmp_62); SNK_CHECK_GC(225);
+    Any _add_61 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_61, tmp_62);
             SNK_KEEP(_add_61); SNK_CHECK(225);
-    HTTPStatus* tmp_123 = py::dyn::to_object<HTTPStatus>(_add_61, false);
-            SNK_KEEP(tmp_123); SNK_CHECK_GC(225);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NOT_EXTENDED,
-            py::stored_global<HTTPStatus*>(tmp_123));  SNK_CHECK(225);
+            py::stored_global<Any>(_add_61));  SNK_CHECK(225);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_NOT_EXTENDED, true);
 
@@ -2323,13 +2386,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_62 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("NETWORK_AUTHENTICATION_REQUIRED")), py::box(Int(511)));
             SNK_KEEP(httpstatus_62); SNK_CHECK_GC(226);
-    Any tmp_124 = py::box(httpstatus_62);  SNK_KEEP(tmp_124); SNK_CHECK_GC(226);
-    Any _add_62 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_62, tmp_124);
+    Any tmp_63 = py::box(httpstatus_62);  SNK_KEEP(tmp_63); SNK_CHECK_GC(226);
+    Any _add_62 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_62, tmp_63);
             SNK_KEEP(_add_62); SNK_CHECK(226);
-    HTTPStatus* tmp_125 = py::dyn::to_object<HTTPStatus>(_add_62, false);
-            SNK_KEEP(tmp_125); SNK_CHECK_GC(226);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NETWORK_AUTHENTICATION_REQUIRED,
-            py::stored_global<HTTPStatus*>(tmp_125));  SNK_CHECK(226);
+            py::stored_global<Any>(_add_62));  SNK_CHECK(226);
 
     py::store_global(
             _dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_NETWORK_AUTHENTICATION_REQUIRED, true);
@@ -2342,13 +2403,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_63 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("REQUEST_ENTITY_TOO_LARGE")), py::box(Int(413)));
             SNK_KEEP(httpstatus_63); SNK_CHECK_GC(227);
-    Any tmp_126 = py::box(httpstatus_63);  SNK_KEEP(tmp_126); SNK_CHECK_GC(227);
-    Any _add_63 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_63, tmp_126);
+    Any tmp_64 = py::box(httpstatus_63);  SNK_KEEP(tmp_64); SNK_CHECK_GC(227);
+    Any _add_63 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_63, tmp_64);
             SNK_KEEP(_add_63); SNK_CHECK(227);
-    HTTPStatus* tmp_127 = py::dyn::to_object<HTTPStatus>(_add_63, false);
-            SNK_KEEP(tmp_127); SNK_CHECK_GC(227);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_REQUEST_ENTITY_TOO_LARGE,
-            py::stored_global<HTTPStatus*>(tmp_127));  SNK_CHECK(227);
+            py::stored_global<Any>(_add_63));  SNK_CHECK(227);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_REQUEST_ENTITY_TOO_LARGE,
             true);
@@ -2361,13 +2420,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_64 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("REQUEST_URI_TOO_LONG")), py::box(Int(414)));
             SNK_KEEP(httpstatus_64); SNK_CHECK_GC(228);
-    Any tmp_128 = py::box(httpstatus_64);  SNK_KEEP(tmp_128); SNK_CHECK_GC(228);
-    Any _add_64 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_64, tmp_128);
+    Any tmp_65 = py::box(httpstatus_64);  SNK_KEEP(tmp_65); SNK_CHECK_GC(228);
+    Any _add_64 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_64, tmp_65);
             SNK_KEEP(_add_64); SNK_CHECK(228);
-    HTTPStatus* tmp_129 = py::dyn::to_object<HTTPStatus>(_add_64, false);
-            SNK_KEEP(tmp_129); SNK_CHECK_GC(228);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_REQUEST_URI_TOO_LONG,
-            py::stored_global<HTTPStatus*>(tmp_129));  SNK_CHECK(228);
+            py::stored_global<Any>(_add_64));  SNK_CHECK(228);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_REQUEST_URI_TOO_LONG, true);
 
@@ -2379,13 +2436,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_65 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("REQUESTED_RANGE_NOT_SATISFIABLE")), py::box(Int(416)));
             SNK_KEEP(httpstatus_65); SNK_CHECK_GC(229);
-    Any tmp_130 = py::box(httpstatus_65);  SNK_KEEP(tmp_130); SNK_CHECK_GC(229);
-    Any _add_65 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_65, tmp_130);
+    Any tmp_66 = py::box(httpstatus_65);  SNK_KEEP(tmp_66); SNK_CHECK_GC(229);
+    Any _add_65 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_65, tmp_66);
             SNK_KEEP(_add_65); SNK_CHECK(229);
-    HTTPStatus* tmp_131 = py::dyn::to_object<HTTPStatus>(_add_65, false);
-            SNK_KEEP(tmp_131); SNK_CHECK_GC(229);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_REQUESTED_RANGE_NOT_SATISFIABLE,
-            py::stored_global<HTTPStatus*>(tmp_131));  SNK_CHECK(229);
+            py::stored_global<Any>(_add_65));  SNK_CHECK(229);
 
     py::store_global(
             _dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_REQUESTED_RANGE_NOT_SATISFIABLE, true);
@@ -2398,13 +2453,11 @@ void snk_h_top()
     HTTPStatus* httpstatus_66 = py::init_rooted(py::make<HTTPStatus>(),
             py::box(str("UNPROCESSABLE_ENTITY")), py::box(Int(422)));
             SNK_KEEP(httpstatus_66); SNK_CHECK_GC(230);
-    Any tmp_132 = py::box(httpstatus_66);  SNK_KEEP(tmp_132); SNK_CHECK_GC(230);
-    Any _add_66 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_66, tmp_132);
+    Any tmp_67 = py::box(httpstatus_66);  SNK_KEEP(tmp_67); SNK_CHECK_GC(230);
+    Any _add_66 = HTTPStatus::_add_(_dyncls_HTTPStatus_members_66, tmp_67);
             SNK_KEEP(_add_66); SNK_CHECK(230);
-    HTTPStatus* tmp_133 = py::dyn::to_object<HTTPStatus>(_add_66, false);
-            SNK_KEEP(tmp_133); SNK_CHECK_GC(230);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_UNPROCESSABLE_ENTITY,
-            py::stored_global<HTTPStatus*>(tmp_133));  SNK_CHECK(230);
+            py::stored_global<Any>(_add_66));  SNK_CHECK(230);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_UNPROCESSABLE_ENTITY, true);
 
@@ -2427,9 +2480,9 @@ void snk_h_top()
     //
     //
     //
-    Any tmp_134 = py::dyn::empty_dict();  SNK_KEEP(tmp_134); SNK_CHECK(261);
+    Any tmp_68 = py::dyn::empty_dict();  SNK_KEEP(tmp_68); SNK_CHECK(261);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_ZuZumembers_Zu,
-            py::stored_global<Any>(tmp_134));  SNK_CHECK(261);
+            py::stored_global<Any>(tmp_68));  SNK_CHECK(261);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPMethodZd_ZuZumembers_Zu, true);
 
@@ -2440,13 +2493,11 @@ void snk_h_top()
             SNK_KEEP(_dyncls_HTTPMethod_members_1);
     HTTPMethod* httpmethod_1 = py::init_rooted(py::make<HTTPMethod>(), py::box(str("CONNECT")),
             py::box(str("CONNECT")));  SNK_KEEP(httpmethod_1); SNK_CHECK_GC(264);
-    Any tmp_135 = py::box(httpmethod_1);  SNK_KEEP(tmp_135); SNK_CHECK_GC(264);
-    Any _add_67 = HTTPMethod::_add_(_dyncls_HTTPMethod_members_1, tmp_135);
+    Any tmp_69 = py::box(httpmethod_1);  SNK_KEEP(tmp_69); SNK_CHECK_GC(264);
+    Any _add_67 = HTTPMethod::_add_(_dyncls_HTTPMethod_members_1, tmp_69);
             SNK_KEEP(_add_67); SNK_CHECK(264);
-    HTTPMethod* tmp_136 = py::dyn::to_object<HTTPMethod>(_add_67, false);
-            SNK_KEEP(tmp_136); SNK_CHECK_GC(264);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_CONNECT,
-            py::stored_global<HTTPMethod*>(tmp_136));  SNK_CHECK(264);
+            py::stored_global<Any>(_add_67));  SNK_CHECK(264);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPMethodZd_CONNECT, true);
 
@@ -2457,13 +2508,11 @@ void snk_h_top()
             SNK_KEEP(_dyncls_HTTPMethod_members_2);
     HTTPMethod* httpmethod_2 = py::init_rooted(py::make<HTTPMethod>(), py::box(str("DELETE")),
             py::box(str("DELETE")));  SNK_KEEP(httpmethod_2); SNK_CHECK_GC(265);
-    Any tmp_137 = py::box(httpmethod_2);  SNK_KEEP(tmp_137); SNK_CHECK_GC(265);
-    Any _add_68 = HTTPMethod::_add_(_dyncls_HTTPMethod_members_2, tmp_137);
+    Any tmp_70 = py::box(httpmethod_2);  SNK_KEEP(tmp_70); SNK_CHECK_GC(265);
+    Any _add_68 = HTTPMethod::_add_(_dyncls_HTTPMethod_members_2, tmp_70);
             SNK_KEEP(_add_68); SNK_CHECK(265);
-    HTTPMethod* tmp_138 = py::dyn::to_object<HTTPMethod>(_add_68, false);
-            SNK_KEEP(tmp_138); SNK_CHECK_GC(265);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_DELETE,
-            py::stored_global<HTTPMethod*>(tmp_138));  SNK_CHECK(265);
+            py::stored_global<Any>(_add_68));  SNK_CHECK(265);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPMethodZd_DELETE, true);
 
@@ -2474,13 +2523,11 @@ void snk_h_top()
             SNK_KEEP(_dyncls_HTTPMethod_members_3);
     HTTPMethod* httpmethod_3 = py::init_rooted(py::make<HTTPMethod>(), py::box(str("GET")),
             py::box(str("GET")));  SNK_KEEP(httpmethod_3); SNK_CHECK_GC(266);
-    Any tmp_139 = py::box(httpmethod_3);  SNK_KEEP(tmp_139); SNK_CHECK_GC(266);
-    Any _add_69 = HTTPMethod::_add_(_dyncls_HTTPMethod_members_3, tmp_139);
+    Any tmp_71 = py::box(httpmethod_3);  SNK_KEEP(tmp_71); SNK_CHECK_GC(266);
+    Any _add_69 = HTTPMethod::_add_(_dyncls_HTTPMethod_members_3, tmp_71);
             SNK_KEEP(_add_69); SNK_CHECK(266);
-    HTTPMethod* tmp_140 = py::dyn::to_object<HTTPMethod>(_add_69, false);
-            SNK_KEEP(tmp_140); SNK_CHECK_GC(266);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_GET,
-            py::stored_global<HTTPMethod*>(tmp_140));  SNK_CHECK(266);
+            py::stored_global<Any>(_add_69));  SNK_CHECK(266);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPMethodZd_GET, true);
 
@@ -2491,13 +2538,11 @@ void snk_h_top()
             SNK_KEEP(_dyncls_HTTPMethod_members_4);
     HTTPMethod* httpmethod_4 = py::init_rooted(py::make<HTTPMethod>(), py::box(str("HEAD")),
             py::box(str("HEAD")));  SNK_KEEP(httpmethod_4); SNK_CHECK_GC(267);
-    Any tmp_141 = py::box(httpmethod_4);  SNK_KEEP(tmp_141); SNK_CHECK_GC(267);
-    Any _add_70 = HTTPMethod::_add_(_dyncls_HTTPMethod_members_4, tmp_141);
+    Any tmp_72 = py::box(httpmethod_4);  SNK_KEEP(tmp_72); SNK_CHECK_GC(267);
+    Any _add_70 = HTTPMethod::_add_(_dyncls_HTTPMethod_members_4, tmp_72);
             SNK_KEEP(_add_70); SNK_CHECK(267);
-    HTTPMethod* tmp_142 = py::dyn::to_object<HTTPMethod>(_add_70, false);
-            SNK_KEEP(tmp_142); SNK_CHECK_GC(267);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_HEAD,
-            py::stored_global<HTTPMethod*>(tmp_142));  SNK_CHECK(267);
+            py::stored_global<Any>(_add_70));  SNK_CHECK(267);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPMethodZd_HEAD, true);
 
@@ -2508,13 +2553,11 @@ void snk_h_top()
             SNK_KEEP(_dyncls_HTTPMethod_members_5);
     HTTPMethod* httpmethod_5 = py::init_rooted(py::make<HTTPMethod>(), py::box(str("OPTIONS")),
             py::box(str("OPTIONS")));  SNK_KEEP(httpmethod_5); SNK_CHECK_GC(268);
-    Any tmp_143 = py::box(httpmethod_5);  SNK_KEEP(tmp_143); SNK_CHECK_GC(268);
-    Any _add_71 = HTTPMethod::_add_(_dyncls_HTTPMethod_members_5, tmp_143);
+    Any tmp_73 = py::box(httpmethod_5);  SNK_KEEP(tmp_73); SNK_CHECK_GC(268);
+    Any _add_71 = HTTPMethod::_add_(_dyncls_HTTPMethod_members_5, tmp_73);
             SNK_KEEP(_add_71); SNK_CHECK(268);
-    HTTPMethod* tmp_144 = py::dyn::to_object<HTTPMethod>(_add_71, false);
-            SNK_KEEP(tmp_144); SNK_CHECK_GC(268);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_OPTIONS,
-            py::stored_global<HTTPMethod*>(tmp_144));  SNK_CHECK(268);
+            py::stored_global<Any>(_add_71));  SNK_CHECK(268);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPMethodZd_OPTIONS, true);
 
@@ -2525,13 +2568,11 @@ void snk_h_top()
             SNK_KEEP(_dyncls_HTTPMethod_members_6);
     HTTPMethod* httpmethod_6 = py::init_rooted(py::make<HTTPMethod>(), py::box(str("PATCH")),
             py::box(str("PATCH")));  SNK_KEEP(httpmethod_6); SNK_CHECK_GC(269);
-    Any tmp_145 = py::box(httpmethod_6);  SNK_KEEP(tmp_145); SNK_CHECK_GC(269);
-    Any _add_72 = HTTPMethod::_add_(_dyncls_HTTPMethod_members_6, tmp_145);
+    Any tmp_74 = py::box(httpmethod_6);  SNK_KEEP(tmp_74); SNK_CHECK_GC(269);
+    Any _add_72 = HTTPMethod::_add_(_dyncls_HTTPMethod_members_6, tmp_74);
             SNK_KEEP(_add_72); SNK_CHECK(269);
-    HTTPMethod* tmp_146 = py::dyn::to_object<HTTPMethod>(_add_72, false);
-            SNK_KEEP(tmp_146); SNK_CHECK_GC(269);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_PATCH,
-            py::stored_global<HTTPMethod*>(tmp_146));  SNK_CHECK(269);
+            py::stored_global<Any>(_add_72));  SNK_CHECK(269);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPMethodZd_PATCH, true);
 
@@ -2542,13 +2583,11 @@ void snk_h_top()
             SNK_KEEP(_dyncls_HTTPMethod_members_7);
     HTTPMethod* httpmethod_7 = py::init_rooted(py::make<HTTPMethod>(), py::box(str("POST")),
             py::box(str("POST")));  SNK_KEEP(httpmethod_7); SNK_CHECK_GC(270);
-    Any tmp_147 = py::box(httpmethod_7);  SNK_KEEP(tmp_147); SNK_CHECK_GC(270);
-    Any _add_73 = HTTPMethod::_add_(_dyncls_HTTPMethod_members_7, tmp_147);
+    Any tmp_75 = py::box(httpmethod_7);  SNK_KEEP(tmp_75); SNK_CHECK_GC(270);
+    Any _add_73 = HTTPMethod::_add_(_dyncls_HTTPMethod_members_7, tmp_75);
             SNK_KEEP(_add_73); SNK_CHECK(270);
-    HTTPMethod* tmp_148 = py::dyn::to_object<HTTPMethod>(_add_73, false);
-            SNK_KEEP(tmp_148); SNK_CHECK_GC(270);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_POST,
-            py::stored_global<HTTPMethod*>(tmp_148));  SNK_CHECK(270);
+            py::stored_global<Any>(_add_73));  SNK_CHECK(270);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPMethodZd_POST, true);
 
@@ -2559,13 +2598,11 @@ void snk_h_top()
             SNK_KEEP(_dyncls_HTTPMethod_members_8);
     HTTPMethod* httpmethod_8 = py::init_rooted(py::make<HTTPMethod>(), py::box(str("PUT")),
             py::box(str("PUT")));  SNK_KEEP(httpmethod_8); SNK_CHECK_GC(271);
-    Any tmp_149 = py::box(httpmethod_8);  SNK_KEEP(tmp_149); SNK_CHECK_GC(271);
-    Any _add_74 = HTTPMethod::_add_(_dyncls_HTTPMethod_members_8, tmp_149);
+    Any tmp_76 = py::box(httpmethod_8);  SNK_KEEP(tmp_76); SNK_CHECK_GC(271);
+    Any _add_74 = HTTPMethod::_add_(_dyncls_HTTPMethod_members_8, tmp_76);
             SNK_KEEP(_add_74); SNK_CHECK(271);
-    HTTPMethod* tmp_150 = py::dyn::to_object<HTTPMethod>(_add_74, false);
-            SNK_KEEP(tmp_150); SNK_CHECK_GC(271);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_PUT,
-            py::stored_global<HTTPMethod*>(tmp_150));  SNK_CHECK(271);
+            py::stored_global<Any>(_add_74));  SNK_CHECK(271);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPMethodZd_PUT, true);
 
@@ -2576,13 +2613,11 @@ void snk_h_top()
             SNK_KEEP(_dyncls_HTTPMethod_members_9);
     HTTPMethod* httpmethod_9 = py::init_rooted(py::make<HTTPMethod>(), py::box(str("TRACE")),
             py::box(str("TRACE")));  SNK_KEEP(httpmethod_9); SNK_CHECK_GC(272);
-    Any tmp_151 = py::box(httpmethod_9);  SNK_KEEP(tmp_151); SNK_CHECK_GC(272);
-    Any _add_75 = HTTPMethod::_add_(_dyncls_HTTPMethod_members_9, tmp_151);
+    Any tmp_77 = py::box(httpmethod_9);  SNK_KEEP(tmp_77); SNK_CHECK_GC(272);
+    Any _add_75 = HTTPMethod::_add_(_dyncls_HTTPMethod_members_9, tmp_77);
             SNK_KEEP(_add_75); SNK_CHECK(272);
-    HTTPMethod* tmp_152 = py::dyn::to_object<HTTPMethod>(_add_75, false);
-            SNK_KEEP(tmp_152); SNK_CHECK_GC(272);
     py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_TRACE,
-            py::stored_global<HTTPMethod*>(tmp_152));  SNK_CHECK(272);
+            py::stored_global<Any>(_add_75));  SNK_CHECK(272);
 
     py::store_global(_dyn_enums_http::snk_h_set_Zudyncls_HTTPMethodZd_TRACE, true);
 
@@ -2591,372 +2626,284 @@ void snk_h_top()
     // L281:
     Any snk_u = py::box(str("http"));  SNK_KEEP(snk_u); SNK_GC();
     Any snk_u_1 = py::box(str("HTTPStatus"));  SNK_KEEP(snk_u_1); SNK_GC();
-    HTTPStatus* _dyncls_HTTPStatus_CONTINUE_1 =
+    Any _dyncls_HTTPStatus_CONTINUE_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_CONTINUE);
             SNK_KEEP(_dyncls_HTTPStatus_CONTINUE_1);
-    Any tmp_153 = py::box(_dyncls_HTTPStatus_CONTINUE_1);  SNK_KEEP(tmp_153); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_SWITCHING_PROTOCOLS_1 =
+    Any _dyncls_HTTPStatus_SWITCHING_PROTOCOLS_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_SWITCHING_PROTOCOLS);
             SNK_KEEP(_dyncls_HTTPStatus_SWITCHING_PROTOCOLS_1);
-    Any tmp_154 = py::box(_dyncls_HTTPStatus_SWITCHING_PROTOCOLS_1);
-            SNK_KEEP(tmp_154); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_PROCESSING_1 =
+    Any _dyncls_HTTPStatus_PROCESSING_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PROCESSING);
             SNK_KEEP(_dyncls_HTTPStatus_PROCESSING_1);
-    Any tmp_155 = py::box(_dyncls_HTTPStatus_PROCESSING_1);  SNK_KEEP(tmp_155); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_EARLY_HINTS_1 =
+    Any _dyncls_HTTPStatus_EARLY_HINTS_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_EARLY_HINTS);
             SNK_KEEP(_dyncls_HTTPStatus_EARLY_HINTS_1);
-    Any tmp_156 = py::box(_dyncls_HTTPStatus_EARLY_HINTS_1);  SNK_KEEP(tmp_156); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_OK_1 =
-            py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_OK);
+    Any _dyncls_HTTPStatus_OK_1 = py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_OK);
             SNK_KEEP(_dyncls_HTTPStatus_OK_1);
-    Any tmp_157 = py::box(_dyncls_HTTPStatus_OK_1);  SNK_KEEP(tmp_157); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_CREATED_1 =
+    Any _dyncls_HTTPStatus_CREATED_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_CREATED);
             SNK_KEEP(_dyncls_HTTPStatus_CREATED_1);
-    Any tmp_158 = py::box(_dyncls_HTTPStatus_CREATED_1);  SNK_KEEP(tmp_158); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_ACCEPTED_1 =
+    Any _dyncls_HTTPStatus_ACCEPTED_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_ACCEPTED);
             SNK_KEEP(_dyncls_HTTPStatus_ACCEPTED_1);
-    Any tmp_159 = py::box(_dyncls_HTTPStatus_ACCEPTED_1);  SNK_KEEP(tmp_159); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_NON_AUTHORITATIVE_INFORMATION_1 =
+    Any _dyncls_HTTPStatus_NON_AUTHORITATIVE_INFORMATION_1 =
             py::load_global(
             _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NON_AUTHORITATIVE_INFORMATION);
             SNK_KEEP(_dyncls_HTTPStatus_NON_AUTHORITATIVE_INFORMATION_1);
-    Any tmp_160 = py::box(_dyncls_HTTPStatus_NON_AUTHORITATIVE_INFORMATION_1);
-            SNK_KEEP(tmp_160); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_NO_CONTENT_1 =
+    Any _dyncls_HTTPStatus_NO_CONTENT_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NO_CONTENT);
             SNK_KEEP(_dyncls_HTTPStatus_NO_CONTENT_1);
-    Any tmp_161 = py::box(_dyncls_HTTPStatus_NO_CONTENT_1);  SNK_KEEP(tmp_161); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_RESET_CONTENT_1 =
+    Any _dyncls_HTTPStatus_RESET_CONTENT_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_RESET_CONTENT);
             SNK_KEEP(_dyncls_HTTPStatus_RESET_CONTENT_1);
-    Any tmp_162 = py::box(_dyncls_HTTPStatus_RESET_CONTENT_1);
-            SNK_KEEP(tmp_162); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_PARTIAL_CONTENT_1 =
+    Any _dyncls_HTTPStatus_PARTIAL_CONTENT_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PARTIAL_CONTENT);
             SNK_KEEP(_dyncls_HTTPStatus_PARTIAL_CONTENT_1);
-    Any tmp_163 = py::box(_dyncls_HTTPStatus_PARTIAL_CONTENT_1);
-            SNK_KEEP(tmp_163); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_MULTI_STATUS_1 =
+    Any _dyncls_HTTPStatus_MULTI_STATUS_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_MULTI_STATUS);
             SNK_KEEP(_dyncls_HTTPStatus_MULTI_STATUS_1);
-    Any tmp_164 = py::box(_dyncls_HTTPStatus_MULTI_STATUS_1);  SNK_KEEP(tmp_164); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_ALREADY_REPORTED_1 =
+    Any _dyncls_HTTPStatus_ALREADY_REPORTED_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_ALREADY_REPORTED);
             SNK_KEEP(_dyncls_HTTPStatus_ALREADY_REPORTED_1);
-    Any tmp_165 = py::box(_dyncls_HTTPStatus_ALREADY_REPORTED_1);
-            SNK_KEEP(tmp_165); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_IM_USED_1 =
+    Any _dyncls_HTTPStatus_IM_USED_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_IM_USED);
             SNK_KEEP(_dyncls_HTTPStatus_IM_USED_1);
-    Any tmp_166 = py::box(_dyncls_HTTPStatus_IM_USED_1);  SNK_KEEP(tmp_166); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_MULTIPLE_CHOICES_1 =
+    Any _dyncls_HTTPStatus_MULTIPLE_CHOICES_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_MULTIPLE_CHOICES);
             SNK_KEEP(_dyncls_HTTPStatus_MULTIPLE_CHOICES_1);
-    Any tmp_167 = py::box(_dyncls_HTTPStatus_MULTIPLE_CHOICES_1);
-            SNK_KEEP(tmp_167); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_MOVED_PERMANENTLY_1 =
+    Any _dyncls_HTTPStatus_MOVED_PERMANENTLY_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_MOVED_PERMANENTLY);
             SNK_KEEP(_dyncls_HTTPStatus_MOVED_PERMANENTLY_1);
-    Any tmp_168 = py::box(_dyncls_HTTPStatus_MOVED_PERMANENTLY_1);
-            SNK_KEEP(tmp_168); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_FOUND_1 =
+    Any _dyncls_HTTPStatus_FOUND_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_FOUND);
             SNK_KEEP(_dyncls_HTTPStatus_FOUND_1);
-    Any tmp_169 = py::box(_dyncls_HTTPStatus_FOUND_1);  SNK_KEEP(tmp_169); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_SEE_OTHER_1 =
+    Any _dyncls_HTTPStatus_SEE_OTHER_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_SEE_OTHER);
             SNK_KEEP(_dyncls_HTTPStatus_SEE_OTHER_1);
-    Any tmp_170 = py::box(_dyncls_HTTPStatus_SEE_OTHER_1);  SNK_KEEP(tmp_170); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_NOT_MODIFIED_1 =
+    Any _dyncls_HTTPStatus_NOT_MODIFIED_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NOT_MODIFIED);
             SNK_KEEP(_dyncls_HTTPStatus_NOT_MODIFIED_1);
-    Any tmp_171 = py::box(_dyncls_HTTPStatus_NOT_MODIFIED_1);  SNK_KEEP(tmp_171); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_USE_PROXY_1 =
+    Any _dyncls_HTTPStatus_USE_PROXY_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_USE_PROXY);
             SNK_KEEP(_dyncls_HTTPStatus_USE_PROXY_1);
-    Any tmp_172 = py::box(_dyncls_HTTPStatus_USE_PROXY_1);  SNK_KEEP(tmp_172); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_TEMPORARY_REDIRECT_1 =
+    Any _dyncls_HTTPStatus_TEMPORARY_REDIRECT_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_TEMPORARY_REDIRECT);
             SNK_KEEP(_dyncls_HTTPStatus_TEMPORARY_REDIRECT_1);
-    Any tmp_173 = py::box(_dyncls_HTTPStatus_TEMPORARY_REDIRECT_1);
-            SNK_KEEP(tmp_173); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_PERMANENT_REDIRECT_1 =
+    Any _dyncls_HTTPStatus_PERMANENT_REDIRECT_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PERMANENT_REDIRECT);
             SNK_KEEP(_dyncls_HTTPStatus_PERMANENT_REDIRECT_1);
-    Any tmp_174 = py::box(_dyncls_HTTPStatus_PERMANENT_REDIRECT_1);
-            SNK_KEEP(tmp_174); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_BAD_REQUEST_1 =
+    Any _dyncls_HTTPStatus_BAD_REQUEST_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_BAD_REQUEST);
             SNK_KEEP(_dyncls_HTTPStatus_BAD_REQUEST_1);
-    Any tmp_175 = py::box(_dyncls_HTTPStatus_BAD_REQUEST_1);  SNK_KEEP(tmp_175); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_UNAUTHORIZED_1 =
+    Any _dyncls_HTTPStatus_UNAUTHORIZED_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_UNAUTHORIZZED);
             SNK_KEEP(_dyncls_HTTPStatus_UNAUTHORIZED_1);
-    Any tmp_176 = py::box(_dyncls_HTTPStatus_UNAUTHORIZED_1);  SNK_KEEP(tmp_176); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_PAYMENT_REQUIRED_1 =
+    Any _dyncls_HTTPStatus_PAYMENT_REQUIRED_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PAYMENT_REQUIRED);
             SNK_KEEP(_dyncls_HTTPStatus_PAYMENT_REQUIRED_1);
-    Any tmp_177 = py::box(_dyncls_HTTPStatus_PAYMENT_REQUIRED_1);
-            SNK_KEEP(tmp_177); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_FORBIDDEN_1 =
+    Any _dyncls_HTTPStatus_FORBIDDEN_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_FORBIDDEN);
             SNK_KEEP(_dyncls_HTTPStatus_FORBIDDEN_1);
-    Any tmp_178 = py::box(_dyncls_HTTPStatus_FORBIDDEN_1);  SNK_KEEP(tmp_178); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_NOT_FOUND_1 =
+    Any _dyncls_HTTPStatus_NOT_FOUND_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NOT_FOUND);
             SNK_KEEP(_dyncls_HTTPStatus_NOT_FOUND_1);
-    Any tmp_179 = py::box(_dyncls_HTTPStatus_NOT_FOUND_1);  SNK_KEEP(tmp_179); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_METHOD_NOT_ALLOWED_1 =
+    Any _dyncls_HTTPStatus_METHOD_NOT_ALLOWED_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_METHOD_NOT_ALLOWED);
             SNK_KEEP(_dyncls_HTTPStatus_METHOD_NOT_ALLOWED_1);
-    Any tmp_180 = py::box(_dyncls_HTTPStatus_METHOD_NOT_ALLOWED_1);
-            SNK_KEEP(tmp_180); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_NOT_ACCEPTABLE_1 =
+    Any _dyncls_HTTPStatus_NOT_ACCEPTABLE_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NOT_ACCEPTABLE);
             SNK_KEEP(_dyncls_HTTPStatus_NOT_ACCEPTABLE_1);
-    Any tmp_181 = py::box(_dyncls_HTTPStatus_NOT_ACCEPTABLE_1);
-            SNK_KEEP(tmp_181); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_PROXY_AUTHENTICATION_REQUIRED_1 =
+    Any _dyncls_HTTPStatus_PROXY_AUTHENTICATION_REQUIRED_1 =
             py::load_global(
             _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PROXY_AUTHENTICATION_REQUIRED);
             SNK_KEEP(_dyncls_HTTPStatus_PROXY_AUTHENTICATION_REQUIRED_1);
-    Any tmp_182 = py::box(_dyncls_HTTPStatus_PROXY_AUTHENTICATION_REQUIRED_1);
-            SNK_KEEP(tmp_182); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_REQUEST_TIMEOUT_1 =
+    Any _dyncls_HTTPStatus_REQUEST_TIMEOUT_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_REQUEST_TIMEOUT);
             SNK_KEEP(_dyncls_HTTPStatus_REQUEST_TIMEOUT_1);
-    Any tmp_183 = py::box(_dyncls_HTTPStatus_REQUEST_TIMEOUT_1);
-            SNK_KEEP(tmp_183); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_CONFLICT_1 =
+    Any _dyncls_HTTPStatus_CONFLICT_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_CONFLICT);
             SNK_KEEP(_dyncls_HTTPStatus_CONFLICT_1);
-    Any tmp_184 = py::box(_dyncls_HTTPStatus_CONFLICT_1);  SNK_KEEP(tmp_184); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_GONE_1 =
-            py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_GONE);
+    Any _dyncls_HTTPStatus_GONE_1 = py::load_global(
+            _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_GONE);
             SNK_KEEP(_dyncls_HTTPStatus_GONE_1);
-    Any tmp_185 = py::box(_dyncls_HTTPStatus_GONE_1);  SNK_KEEP(tmp_185); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_LENGTH_REQUIRED_1 =
+    Any _dyncls_HTTPStatus_LENGTH_REQUIRED_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_LENGTH_REQUIRED);
             SNK_KEEP(_dyncls_HTTPStatus_LENGTH_REQUIRED_1);
-    Any tmp_186 = py::box(_dyncls_HTTPStatus_LENGTH_REQUIRED_1);
-            SNK_KEEP(tmp_186); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_PRECONDITION_FAILED_1 =
+    Any _dyncls_HTTPStatus_PRECONDITION_FAILED_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PRECONDITION_FAILED);
             SNK_KEEP(_dyncls_HTTPStatus_PRECONDITION_FAILED_1);
-    Any tmp_187 = py::box(_dyncls_HTTPStatus_PRECONDITION_FAILED_1);
-            SNK_KEEP(tmp_187); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_CONTENT_TOO_LARGE_1 =
+    Any _dyncls_HTTPStatus_CONTENT_TOO_LARGE_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_CONTENT_TOO_LARGE);
             SNK_KEEP(_dyncls_HTTPStatus_CONTENT_TOO_LARGE_1);
-    Any tmp_188 = py::box(_dyncls_HTTPStatus_CONTENT_TOO_LARGE_1);
-            SNK_KEEP(tmp_188); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_URI_TOO_LONG_1 =
+    Any _dyncls_HTTPStatus_URI_TOO_LONG_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_URI_TOO_LONG);
             SNK_KEEP(_dyncls_HTTPStatus_URI_TOO_LONG_1);
-    Any tmp_189 = py::box(_dyncls_HTTPStatus_URI_TOO_LONG_1);  SNK_KEEP(tmp_189); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_UNSUPPORTED_MEDIA_TYPE_1 =
+    Any _dyncls_HTTPStatus_UNSUPPORTED_MEDIA_TYPE_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_UNSUPPORTED_MEDIA_TYPE);
             SNK_KEEP(_dyncls_HTTPStatus_UNSUPPORTED_MEDIA_TYPE_1);
-    Any tmp_190 = py::box(_dyncls_HTTPStatus_UNSUPPORTED_MEDIA_TYPE_1);
-            SNK_KEEP(tmp_190); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_RANGE_NOT_SATISFIABLE_1 =
+    Any _dyncls_HTTPStatus_RANGE_NOT_SATISFIABLE_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_RANGE_NOT_SATISFIABLE);
             SNK_KEEP(_dyncls_HTTPStatus_RANGE_NOT_SATISFIABLE_1);
-    Any tmp_191 = py::box(_dyncls_HTTPStatus_RANGE_NOT_SATISFIABLE_1);
-            SNK_KEEP(tmp_191); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_EXPECTATION_FAILED_1 =
+    Any _dyncls_HTTPStatus_EXPECTATION_FAILED_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_EXPECTATION_FAILED);
             SNK_KEEP(_dyncls_HTTPStatus_EXPECTATION_FAILED_1);
-    Any tmp_192 = py::box(_dyncls_HTTPStatus_EXPECTATION_FAILED_1);
-            SNK_KEEP(tmp_192); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_IM_A_TEAPOT_1 =
+    Any _dyncls_HTTPStatus_IM_A_TEAPOT_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_IM_A_TEAPOT);
             SNK_KEEP(_dyncls_HTTPStatus_IM_A_TEAPOT_1);
-    Any tmp_193 = py::box(_dyncls_HTTPStatus_IM_A_TEAPOT_1);  SNK_KEEP(tmp_193); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_MISDIRECTED_REQUEST_1 =
+    Any _dyncls_HTTPStatus_MISDIRECTED_REQUEST_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_MISDIRECTED_REQUEST);
             SNK_KEEP(_dyncls_HTTPStatus_MISDIRECTED_REQUEST_1);
-    Any tmp_194 = py::box(_dyncls_HTTPStatus_MISDIRECTED_REQUEST_1);
-            SNK_KEEP(tmp_194); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_UNPROCESSABLE_CONTENT_1 =
+    Any _dyncls_HTTPStatus_UNPROCESSABLE_CONTENT_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_UNPROCESSABLE_CONTENT);
             SNK_KEEP(_dyncls_HTTPStatus_UNPROCESSABLE_CONTENT_1);
-    Any tmp_195 = py::box(_dyncls_HTTPStatus_UNPROCESSABLE_CONTENT_1);
-            SNK_KEEP(tmp_195); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_LOCKED_1 =
+    Any _dyncls_HTTPStatus_LOCKED_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_LOCKED);
             SNK_KEEP(_dyncls_HTTPStatus_LOCKED_1);
-    Any tmp_196 = py::box(_dyncls_HTTPStatus_LOCKED_1);  SNK_KEEP(tmp_196); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_FAILED_DEPENDENCY_1 =
+    Any _dyncls_HTTPStatus_FAILED_DEPENDENCY_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_FAILED_DEPENDENCY);
             SNK_KEEP(_dyncls_HTTPStatus_FAILED_DEPENDENCY_1);
-    Any tmp_197 = py::box(_dyncls_HTTPStatus_FAILED_DEPENDENCY_1);
-            SNK_KEEP(tmp_197); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_TOO_EARLY_1 =
+    Any _dyncls_HTTPStatus_TOO_EARLY_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_TOO_EARLY);
             SNK_KEEP(_dyncls_HTTPStatus_TOO_EARLY_1);
-    Any tmp_198 = py::box(_dyncls_HTTPStatus_TOO_EARLY_1);  SNK_KEEP(tmp_198); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_UPGRADE_REQUIRED_1 =
+    Any _dyncls_HTTPStatus_UPGRADE_REQUIRED_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_UPGRADE_REQUIRED);
             SNK_KEEP(_dyncls_HTTPStatus_UPGRADE_REQUIRED_1);
-    Any tmp_199 = py::box(_dyncls_HTTPStatus_UPGRADE_REQUIRED_1);
-            SNK_KEEP(tmp_199); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_PRECONDITION_REQUIRED_1 =
+    Any _dyncls_HTTPStatus_PRECONDITION_REQUIRED_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PRECONDITION_REQUIRED);
             SNK_KEEP(_dyncls_HTTPStatus_PRECONDITION_REQUIRED_1);
-    Any tmp_200 = py::box(_dyncls_HTTPStatus_PRECONDITION_REQUIRED_1);
-            SNK_KEEP(tmp_200); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_TOO_MANY_REQUESTS_1 =
+    Any _dyncls_HTTPStatus_TOO_MANY_REQUESTS_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_TOO_MANY_REQUESTS);
             SNK_KEEP(_dyncls_HTTPStatus_TOO_MANY_REQUESTS_1);
-    Any tmp_201 = py::box(_dyncls_HTTPStatus_TOO_MANY_REQUESTS_1);
-            SNK_KEEP(tmp_201); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_REQUEST_HEADER_FIELDS_TOO_LARGE_1 =
+    Any _dyncls_HTTPStatus_REQUEST_HEADER_FIELDS_TOO_LARGE_1 =
             py::load_global(
             _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_REQUEST_HEADER_FIELDS_TOO_LARGE);
             SNK_KEEP(_dyncls_HTTPStatus_REQUEST_HEADER_FIELDS_TOO_LARGE_1);
-    Any tmp_202 = py::box(_dyncls_HTTPStatus_REQUEST_HEADER_FIELDS_TOO_LARGE_1);
-            SNK_KEEP(tmp_202); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_UNAVAILABLE_FOR_LEGAL_REASONS_1 =
+    Any _dyncls_HTTPStatus_UNAVAILABLE_FOR_LEGAL_REASONS_1 =
             py::load_global(
             _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_UNAVAILABLE_FOR_LEGAL_REASONS);
             SNK_KEEP(_dyncls_HTTPStatus_UNAVAILABLE_FOR_LEGAL_REASONS_1);
-    Any tmp_203 = py::box(_dyncls_HTTPStatus_UNAVAILABLE_FOR_LEGAL_REASONS_1);
-            SNK_KEEP(tmp_203); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_INTERNAL_SERVER_ERROR_1 =
+    Any _dyncls_HTTPStatus_INTERNAL_SERVER_ERROR_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_INTERNAL_SERVER_ERROR);
             SNK_KEEP(_dyncls_HTTPStatus_INTERNAL_SERVER_ERROR_1);
-    Any tmp_204 = py::box(_dyncls_HTTPStatus_INTERNAL_SERVER_ERROR_1);
-            SNK_KEEP(tmp_204); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_NOT_IMPLEMENTED_1 =
+    Any _dyncls_HTTPStatus_NOT_IMPLEMENTED_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NOT_IMPLEMENTED);
             SNK_KEEP(_dyncls_HTTPStatus_NOT_IMPLEMENTED_1);
-    Any tmp_205 = py::box(_dyncls_HTTPStatus_NOT_IMPLEMENTED_1);
-            SNK_KEEP(tmp_205); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_BAD_GATEWAY_1 =
+    Any _dyncls_HTTPStatus_BAD_GATEWAY_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_BAD_GATEWAY);
             SNK_KEEP(_dyncls_HTTPStatus_BAD_GATEWAY_1);
-    Any tmp_206 = py::box(_dyncls_HTTPStatus_BAD_GATEWAY_1);  SNK_KEEP(tmp_206); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_SERVICE_UNAVAILABLE_1 =
+    Any _dyncls_HTTPStatus_SERVICE_UNAVAILABLE_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_SERVICE_UNAVAILABLE);
             SNK_KEEP(_dyncls_HTTPStatus_SERVICE_UNAVAILABLE_1);
-    Any tmp_207 = py::box(_dyncls_HTTPStatus_SERVICE_UNAVAILABLE_1);
-            SNK_KEEP(tmp_207); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_GATEWAY_TIMEOUT_1 =
+    Any _dyncls_HTTPStatus_GATEWAY_TIMEOUT_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_GATEWAY_TIMEOUT);
             SNK_KEEP(_dyncls_HTTPStatus_GATEWAY_TIMEOUT_1);
-    Any tmp_208 = py::box(_dyncls_HTTPStatus_GATEWAY_TIMEOUT_1);
-            SNK_KEEP(tmp_208); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_HTTP_VERSION_NOT_SUPPORTED_1 =
+    Any _dyncls_HTTPStatus_HTTP_VERSION_NOT_SUPPORTED_1 =
             py::load_global(
             _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_HTTP_VERSION_NOT_SUPPORTED);
             SNK_KEEP(_dyncls_HTTPStatus_HTTP_VERSION_NOT_SUPPORTED_1);
-    Any tmp_209 = py::box(_dyncls_HTTPStatus_HTTP_VERSION_NOT_SUPPORTED_1);
-            SNK_KEEP(tmp_209); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_VARIANT_ALSO_NEGOTIATES_1 =
+    Any _dyncls_HTTPStatus_VARIANT_ALSO_NEGOTIATES_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_VARIANT_ALSO_NEGOTIATES);
             SNK_KEEP(_dyncls_HTTPStatus_VARIANT_ALSO_NEGOTIATES_1);
-    Any tmp_210 = py::box(_dyncls_HTTPStatus_VARIANT_ALSO_NEGOTIATES_1);
-            SNK_KEEP(tmp_210); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_INSUFFICIENT_STORAGE_1 =
+    Any _dyncls_HTTPStatus_INSUFFICIENT_STORAGE_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_INSUFFICIENT_STORAGE);
             SNK_KEEP(_dyncls_HTTPStatus_INSUFFICIENT_STORAGE_1);
-    Any tmp_211 = py::box(_dyncls_HTTPStatus_INSUFFICIENT_STORAGE_1);
-            SNK_KEEP(tmp_211); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_LOOP_DETECTED_1 =
+    Any _dyncls_HTTPStatus_LOOP_DETECTED_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_LOOP_DETECTED);
             SNK_KEEP(_dyncls_HTTPStatus_LOOP_DETECTED_1);
-    Any tmp_212 = py::box(_dyncls_HTTPStatus_LOOP_DETECTED_1);
-            SNK_KEEP(tmp_212); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_NOT_EXTENDED_1 =
+    Any _dyncls_HTTPStatus_NOT_EXTENDED_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NOT_EXTENDED);
             SNK_KEEP(_dyncls_HTTPStatus_NOT_EXTENDED_1);
-    Any tmp_213 = py::box(_dyncls_HTTPStatus_NOT_EXTENDED_1);  SNK_KEEP(tmp_213); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_NETWORK_AUTHENTICATION_REQUIRED_1 =
+    Any _dyncls_HTTPStatus_NETWORK_AUTHENTICATION_REQUIRED_1 =
             py::load_global(
             _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NETWORK_AUTHENTICATION_REQUIRED);
             SNK_KEEP(_dyncls_HTTPStatus_NETWORK_AUTHENTICATION_REQUIRED_1);
-    Any tmp_214 = py::box(_dyncls_HTTPStatus_NETWORK_AUTHENTICATION_REQUIRED_1);
-            SNK_KEEP(tmp_214); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_REQUEST_ENTITY_TOO_LARGE_1 =
+    Any _dyncls_HTTPStatus_REQUEST_ENTITY_TOO_LARGE_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_REQUEST_ENTITY_TOO_LARGE);
             SNK_KEEP(_dyncls_HTTPStatus_REQUEST_ENTITY_TOO_LARGE_1);
-    Any tmp_215 = py::box(_dyncls_HTTPStatus_REQUEST_ENTITY_TOO_LARGE_1);
-            SNK_KEEP(tmp_215); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_REQUEST_URI_TOO_LONG_1 =
+    Any _dyncls_HTTPStatus_REQUEST_URI_TOO_LONG_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_REQUEST_URI_TOO_LONG);
             SNK_KEEP(_dyncls_HTTPStatus_REQUEST_URI_TOO_LONG_1);
-    Any tmp_216 = py::box(_dyncls_HTTPStatus_REQUEST_URI_TOO_LONG_1);
-            SNK_KEEP(tmp_216); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_REQUESTED_RANGE_NOT_SATISFIABLE_1 =
+    Any _dyncls_HTTPStatus_REQUESTED_RANGE_NOT_SATISFIABLE_1 =
             py::load_global(
             _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_REQUESTED_RANGE_NOT_SATISFIABLE);
             SNK_KEEP(_dyncls_HTTPStatus_REQUESTED_RANGE_NOT_SATISFIABLE_1);
-    Any tmp_217 = py::box(_dyncls_HTTPStatus_REQUESTED_RANGE_NOT_SATISFIABLE_1);
-            SNK_KEEP(tmp_217); SNK_CHECK_GC(281);
-    HTTPStatus* _dyncls_HTTPStatus_UNPROCESSABLE_ENTITY_1 =
+    Any _dyncls_HTTPStatus_UNPROCESSABLE_ENTITY_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_UNPROCESSABLE_ENTITY);
             SNK_KEEP(_dyncls_HTTPStatus_UNPROCESSABLE_ENTITY_1);
-    Any tmp_218 = py::box(_dyncls_HTTPStatus_UNPROCESSABLE_ENTITY_1);
-            SNK_KEEP(tmp_218); SNK_CHECK_GC(281);
-    Any snk_u_2 =
-            py::box(list<Any>{tmp_153, tmp_154, tmp_155, tmp_156, tmp_157, tmp_158, tmp_159,
-            tmp_160, tmp_161, tmp_162, tmp_163, tmp_164, tmp_165, tmp_166, tmp_167, tmp_168,
-            tmp_169, tmp_170, tmp_171, tmp_172, tmp_173, tmp_174, tmp_175, tmp_176, tmp_177,
-            tmp_178, tmp_179, tmp_180, tmp_181, tmp_182, tmp_183, tmp_184, tmp_185, tmp_186,
-            tmp_187, tmp_188, tmp_189, tmp_190, tmp_191, tmp_192, tmp_193, tmp_194, tmp_195,
-            tmp_196, tmp_197, tmp_198, tmp_199, tmp_200, tmp_201, tmp_202, tmp_203, tmp_204,
-            tmp_205, tmp_206, tmp_207, tmp_208, tmp_209, tmp_210, tmp_211, tmp_212, tmp_213,
-            tmp_214, tmp_215, tmp_216, tmp_217, tmp_218});  SNK_KEEP(snk_u_2); SNK_GC();
-    py::dyn::run(py::dyn::Op(49), "enum_twin", {snk_u, snk_u_1, snk_u_2});  SNK_CHECK_GC(281);
+    py::dyn::run(py::dyn::Op(49), "enum_twin",
+            {snk_u, snk_u_1,
+            py::box(list<Any>{_dyncls_HTTPStatus_CONTINUE_1,
+            _dyncls_HTTPStatus_SWITCHING_PROTOCOLS_1, _dyncls_HTTPStatus_PROCESSING_1,
+            _dyncls_HTTPStatus_EARLY_HINTS_1, _dyncls_HTTPStatus_OK_1, _dyncls_HTTPStatus_CREATED_1,
+            _dyncls_HTTPStatus_ACCEPTED_1, _dyncls_HTTPStatus_NON_AUTHORITATIVE_INFORMATION_1,
+            _dyncls_HTTPStatus_NO_CONTENT_1, _dyncls_HTTPStatus_RESET_CONTENT_1,
+            _dyncls_HTTPStatus_PARTIAL_CONTENT_1, _dyncls_HTTPStatus_MULTI_STATUS_1,
+            _dyncls_HTTPStatus_ALREADY_REPORTED_1, _dyncls_HTTPStatus_IM_USED_1,
+            _dyncls_HTTPStatus_MULTIPLE_CHOICES_1, _dyncls_HTTPStatus_MOVED_PERMANENTLY_1,
+            _dyncls_HTTPStatus_FOUND_1, _dyncls_HTTPStatus_SEE_OTHER_1,
+            _dyncls_HTTPStatus_NOT_MODIFIED_1, _dyncls_HTTPStatus_USE_PROXY_1,
+            _dyncls_HTTPStatus_TEMPORARY_REDIRECT_1, _dyncls_HTTPStatus_PERMANENT_REDIRECT_1,
+            _dyncls_HTTPStatus_BAD_REQUEST_1, _dyncls_HTTPStatus_UNAUTHORIZED_1,
+            _dyncls_HTTPStatus_PAYMENT_REQUIRED_1, _dyncls_HTTPStatus_FORBIDDEN_1,
+            _dyncls_HTTPStatus_NOT_FOUND_1, _dyncls_HTTPStatus_METHOD_NOT_ALLOWED_1,
+            _dyncls_HTTPStatus_NOT_ACCEPTABLE_1, _dyncls_HTTPStatus_PROXY_AUTHENTICATION_REQUIRED_1,
+            _dyncls_HTTPStatus_REQUEST_TIMEOUT_1, _dyncls_HTTPStatus_CONFLICT_1,
+            _dyncls_HTTPStatus_GONE_1, _dyncls_HTTPStatus_LENGTH_REQUIRED_1,
+            _dyncls_HTTPStatus_PRECONDITION_FAILED_1, _dyncls_HTTPStatus_CONTENT_TOO_LARGE_1,
+            _dyncls_HTTPStatus_URI_TOO_LONG_1, _dyncls_HTTPStatus_UNSUPPORTED_MEDIA_TYPE_1,
+            _dyncls_HTTPStatus_RANGE_NOT_SATISFIABLE_1, _dyncls_HTTPStatus_EXPECTATION_FAILED_1,
+            _dyncls_HTTPStatus_IM_A_TEAPOT_1, _dyncls_HTTPStatus_MISDIRECTED_REQUEST_1,
+            _dyncls_HTTPStatus_UNPROCESSABLE_CONTENT_1, _dyncls_HTTPStatus_LOCKED_1,
+            _dyncls_HTTPStatus_FAILED_DEPENDENCY_1, _dyncls_HTTPStatus_TOO_EARLY_1,
+            _dyncls_HTTPStatus_UPGRADE_REQUIRED_1, _dyncls_HTTPStatus_PRECONDITION_REQUIRED_1,
+            _dyncls_HTTPStatus_TOO_MANY_REQUESTS_1,
+            _dyncls_HTTPStatus_REQUEST_HEADER_FIELDS_TOO_LARGE_1,
+            _dyncls_HTTPStatus_UNAVAILABLE_FOR_LEGAL_REASONS_1,
+            _dyncls_HTTPStatus_INTERNAL_SERVER_ERROR_1, _dyncls_HTTPStatus_NOT_IMPLEMENTED_1,
+            _dyncls_HTTPStatus_BAD_GATEWAY_1, _dyncls_HTTPStatus_SERVICE_UNAVAILABLE_1,
+            _dyncls_HTTPStatus_GATEWAY_TIMEOUT_1, _dyncls_HTTPStatus_HTTP_VERSION_NOT_SUPPORTED_1,
+            _dyncls_HTTPStatus_VARIANT_ALSO_NEGOTIATES_1, _dyncls_HTTPStatus_INSUFFICIENT_STORAGE_1,
+            _dyncls_HTTPStatus_LOOP_DETECTED_1, _dyncls_HTTPStatus_NOT_EXTENDED_1,
+            _dyncls_HTTPStatus_NETWORK_AUTHENTICATION_REQUIRED_1,
+            _dyncls_HTTPStatus_REQUEST_ENTITY_TOO_LARGE_1,
+            _dyncls_HTTPStatus_REQUEST_URI_TOO_LONG_1,
+            _dyncls_HTTPStatus_REQUESTED_RANGE_NOT_SATISFIABLE_1,
+            _dyncls_HTTPStatus_UNPROCESSABLE_ENTITY_1})});  SNK_CHECK_GC(281);
 
     // L290:
-    Any snk_u_3 = py::box(str("http"));  SNK_KEEP(snk_u_3); SNK_GC();
-    Any snk_u_4 = py::box(str("HTTPMethod"));  SNK_KEEP(snk_u_4); SNK_GC();
-    HTTPMethod* _dyncls_HTTPMethod_CONNECT_1 =
+    Any snk_u_2 = py::box(str("http"));  SNK_KEEP(snk_u_2); SNK_GC();
+    Any snk_u_3 = py::box(str("HTTPMethod"));  SNK_KEEP(snk_u_3); SNK_GC();
+    Any _dyncls_HTTPMethod_CONNECT_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_CONNECT);
             SNK_KEEP(_dyncls_HTTPMethod_CONNECT_1);
-    Any tmp_219 = py::box(_dyncls_HTTPMethod_CONNECT_1);  SNK_KEEP(tmp_219); SNK_CHECK_GC(290);
-    HTTPMethod* _dyncls_HTTPMethod_DELETE_1 =
+    Any _dyncls_HTTPMethod_DELETE_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_DELETE);
             SNK_KEEP(_dyncls_HTTPMethod_DELETE_1);
-    Any tmp_220 = py::box(_dyncls_HTTPMethod_DELETE_1);  SNK_KEEP(tmp_220); SNK_CHECK_GC(290);
-    HTTPMethod* _dyncls_HTTPMethod_GET_1 =
-            py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_GET);
-            SNK_KEEP(_dyncls_HTTPMethod_GET_1);
-    Any tmp_221 = py::box(_dyncls_HTTPMethod_GET_1);  SNK_KEEP(tmp_221); SNK_CHECK_GC(290);
-    HTTPMethod* _dyncls_HTTPMethod_HEAD_1 =
-            py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_HEAD);
+    Any _dyncls_HTTPMethod_GET_1 = py::load_global(
+            _dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_GET);  SNK_KEEP(_dyncls_HTTPMethod_GET_1);
+    Any _dyncls_HTTPMethod_HEAD_1 = py::load_global(
+            _dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_HEAD);
             SNK_KEEP(_dyncls_HTTPMethod_HEAD_1);
-    Any tmp_222 = py::box(_dyncls_HTTPMethod_HEAD_1);  SNK_KEEP(tmp_222); SNK_CHECK_GC(290);
-    HTTPMethod* _dyncls_HTTPMethod_OPTIONS_1 =
+    Any _dyncls_HTTPMethod_OPTIONS_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_OPTIONS);
             SNK_KEEP(_dyncls_HTTPMethod_OPTIONS_1);
-    Any tmp_223 = py::box(_dyncls_HTTPMethod_OPTIONS_1);  SNK_KEEP(tmp_223); SNK_CHECK_GC(290);
-    HTTPMethod* _dyncls_HTTPMethod_PATCH_1 =
+    Any _dyncls_HTTPMethod_PATCH_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_PATCH);
             SNK_KEEP(_dyncls_HTTPMethod_PATCH_1);
-    Any tmp_224 = py::box(_dyncls_HTTPMethod_PATCH_1);  SNK_KEEP(tmp_224); SNK_CHECK_GC(290);
-    HTTPMethod* _dyncls_HTTPMethod_POST_1 =
-            py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_POST);
+    Any _dyncls_HTTPMethod_POST_1 = py::load_global(
+            _dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_POST);
             SNK_KEEP(_dyncls_HTTPMethod_POST_1);
-    Any tmp_225 = py::box(_dyncls_HTTPMethod_POST_1);  SNK_KEEP(tmp_225); SNK_CHECK_GC(290);
-    HTTPMethod* _dyncls_HTTPMethod_PUT_1 =
-            py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_PUT);
-            SNK_KEEP(_dyncls_HTTPMethod_PUT_1);
-    Any tmp_226 = py::box(_dyncls_HTTPMethod_PUT_1);  SNK_KEEP(tmp_226); SNK_CHECK_GC(290);
-    HTTPMethod* _dyncls_HTTPMethod_TRACE_1 =
+    Any _dyncls_HTTPMethod_PUT_1 = py::load_global(
+            _dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_PUT);  SNK_KEEP(_dyncls_HTTPMethod_PUT_1);
+    Any _dyncls_HTTPMethod_TRACE_1 =
             py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_TRACE);
             SNK_KEEP(_dyncls_HTTPMethod_TRACE_1);
-    Any tmp_227 = py::box(_dyncls_HTTPMethod_TRACE_1);  SNK_KEEP(tmp_227); SNK_CHECK_GC(290);
-    Any snk_u_5 =
-            py::box(list<Any>{tmp_219, tmp_220, tmp_221, tmp_222, tmp_223, tmp_224, tmp_225,
-            tmp_226, tmp_227});  SNK_KEEP(snk_u_5); SNK_GC();
-    py::dyn::run(py::dyn::Op(49), "enum_twin", {snk_u_3, snk_u_4, snk_u_5});
+    py::dyn::run(py::dyn::Op(49), "enum_twin",
+            {snk_u_2, snk_u_3,
+            py::box(list<Any>{_dyncls_HTTPMethod_CONNECT_1, _dyncls_HTTPMethod_DELETE_1,
+            _dyncls_HTTPMethod_GET_1, _dyncls_HTTPMethod_HEAD_1, _dyncls_HTTPMethod_OPTIONS_1,
+            _dyncls_HTTPMethod_PATCH_1, _dyncls_HTTPMethod_POST_1, _dyncls_HTTPMethod_PUT_1,
+            _dyncls_HTTPMethod_TRACE_1})});
             SNK_DROP(_add_1, _add_10, _add_11, _add_12, _add_13, _add_14, _add_15, _add_16);
             SNK_DROP(_add_17, _add_18, _add_19, _add_2, _add_20, _add_21, _add_22, _add_23);
             SNK_DROP(_add_24, _add_25, _add_26, _add_27, _add_28, _add_29, _add_3, _add_30);
@@ -3076,36 +3023,17 @@ void snk_h_top()
             SNK_DROP(self_55, self_56, self_57, self_58, self_59, self_6, self_60, self_61);
             SNK_DROP(self_62, self_63, self_64, self_65, self_66, self_67, self_68, self_69);
             SNK_DROP(self_7, self_70, self_71, self_72, self_73, self_74, self_75, self_8);
-            SNK_DROP(self_9, snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, tmp_1);
-            SNK_DROP(tmp_10, tmp_100, tmp_101, tmp_102, tmp_103, tmp_104, tmp_105, tmp_106);
-            SNK_DROP(tmp_107, tmp_108, tmp_109, tmp_11, tmp_110, tmp_111, tmp_112, tmp_113);
-            SNK_DROP(tmp_114, tmp_115, tmp_116, tmp_117, tmp_118, tmp_119, tmp_12, tmp_120);
-            SNK_DROP(tmp_121, tmp_122, tmp_123, tmp_124, tmp_125, tmp_126, tmp_127, tmp_128);
-            SNK_DROP(tmp_129, tmp_13, tmp_130, tmp_131, tmp_132, tmp_133, tmp_134, tmp_135);
-            SNK_DROP(tmp_136, tmp_137, tmp_138, tmp_139, tmp_14, tmp_140, tmp_141, tmp_142);
-            SNK_DROP(tmp_143, tmp_144, tmp_145, tmp_146, tmp_147, tmp_148, tmp_149, tmp_15);
-            SNK_DROP(tmp_150, tmp_151, tmp_152, tmp_153, tmp_154, tmp_155, tmp_156, tmp_157);
-            SNK_DROP(tmp_158, tmp_159, tmp_16, tmp_160, tmp_161, tmp_162, tmp_163, tmp_164);
-            SNK_DROP(tmp_165, tmp_166, tmp_167, tmp_168, tmp_169, tmp_17, tmp_170, tmp_171);
-            SNK_DROP(tmp_172, tmp_173, tmp_174, tmp_175, tmp_176, tmp_177, tmp_178, tmp_179);
-            SNK_DROP(tmp_18, tmp_180, tmp_181, tmp_182, tmp_183, tmp_184, tmp_185, tmp_186);
-            SNK_DROP(tmp_187, tmp_188, tmp_189, tmp_19, tmp_190, tmp_191, tmp_192, tmp_193);
-            SNK_DROP(tmp_194, tmp_195, tmp_196, tmp_197, tmp_198, tmp_199, tmp_2, tmp_20);
-            SNK_DROP(tmp_200, tmp_201, tmp_202, tmp_203, tmp_204, tmp_205, tmp_206, tmp_207);
-            SNK_DROP(tmp_208, tmp_209, tmp_21, tmp_210, tmp_211, tmp_212, tmp_213, tmp_214);
-            SNK_DROP(tmp_215, tmp_216, tmp_217, tmp_218, tmp_219, tmp_22, tmp_220, tmp_221);
-            SNK_DROP(tmp_222, tmp_223, tmp_224, tmp_225, tmp_226, tmp_227, tmp_23, tmp_24);
-            SNK_DROP(tmp_25, tmp_26, tmp_27, tmp_28, tmp_29, tmp_3, tmp_30, tmp_31);
-            SNK_DROP(tmp_32, tmp_33, tmp_34, tmp_35, tmp_36, tmp_37, tmp_38, tmp_39);
-            SNK_DROP(tmp_4, tmp_40, tmp_41, tmp_42, tmp_43, tmp_44, tmp_45, tmp_46);
-            SNK_DROP(tmp_47, tmp_48, tmp_49, tmp_5, tmp_50, tmp_51, tmp_52, tmp_53);
-            SNK_DROP(tmp_54, tmp_55, tmp_56, tmp_57, tmp_58, tmp_59, tmp_6, tmp_60);
-            SNK_DROP(tmp_61, tmp_62, tmp_63, tmp_64, tmp_65, tmp_66, tmp_67, tmp_68);
-            SNK_DROP(tmp_69, tmp_7, tmp_70, tmp_71, tmp_72, tmp_73, tmp_74, tmp_75);
-            SNK_DROP(tmp_76, tmp_77, tmp_78, tmp_79, tmp_8, tmp_80, tmp_81, tmp_82);
-            SNK_DROP(tmp_83, tmp_84, tmp_85, tmp_86, tmp_87, tmp_88, tmp_89, tmp_9);
-            SNK_DROP(tmp_90, tmp_91, tmp_92, tmp_93, tmp_94, tmp_95, tmp_96, tmp_97);
-            SNK_DROP(tmp_98, tmp_99); SNK_CHECK_GC(290);
+            SNK_DROP(self_9, snk_u, snk_u_1, snk_u_2, snk_u_3, tmp_1, tmp_10, tmp_11);
+            SNK_DROP(tmp_12, tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19);
+            SNK_DROP(tmp_2, tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, tmp_25, tmp_26);
+            SNK_DROP(tmp_27, tmp_28, tmp_29, tmp_3, tmp_30, tmp_31, tmp_32, tmp_33);
+            SNK_DROP(tmp_34, tmp_35, tmp_36, tmp_37, tmp_38, tmp_39, tmp_4, tmp_40);
+            SNK_DROP(tmp_41, tmp_42, tmp_43, tmp_44, tmp_45, tmp_46, tmp_47, tmp_48);
+            SNK_DROP(tmp_49, tmp_5, tmp_50, tmp_51, tmp_52, tmp_53, tmp_54, tmp_55);
+            SNK_DROP(tmp_56, tmp_57, tmp_58, tmp_59, tmp_6, tmp_60, tmp_61, tmp_62);
+            SNK_DROP(tmp_63, tmp_64, tmp_65, tmp_66, tmp_67, tmp_68, tmp_69, tmp_7);
+            SNK_DROP(tmp_70, tmp_71, tmp_72, tmp_73, tmp_74, tmp_75, tmp_76, tmp_77);
+            SNK_DROP(tmp_8, tmp_9); SNK_CHECK_GC(290);
 }
 
 // The module's initialisation (<http.py> (its Enums in dynamic code)'s top): it runs once, at the
@@ -3181,334 +3109,506 @@ static const py::dyn::Field snk_dyn_HTTPStatus_attrs_[] = {
         false, nullptr, nullptr, nullptr, nullptr,
         &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_ZuZumembers_Zu},
     {"CONTINUE",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_CONTINUE))); },
-        [](Object*, const Any&) { py::dyn::over_member("CONTINUE"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_CONTINUE); },
+        [](Object* ,
+        const Any& v) { py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_CONTINUE,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_CONTINUE},
     {"SWITCHING_PROTOCOLS",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_SWITCHING_PROTOCOLS))); },
-        [](Object*, const Any&) { py::dyn::over_member("SWITCHING_PROTOCOLS"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_SWITCHING_PROTOCOLS); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_SWITCHING_PROTOCOLS,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_SWITCHING_PROTOCOLS},
     {"PROCESSING",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PROCESSING))); },
-        [](Object*, const Any&) { py::dyn::over_member("PROCESSING"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PROCESSING); },
+        [](Object* ,
+        const Any& v) { py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PROCESSING,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PROCESSING},
     {"EARLY_HINTS",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_EARLY_HINTS))); },
-        [](Object*, const Any&) { py::dyn::over_member("EARLY_HINTS"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_EARLY_HINTS); },
+        [](Object* ,
+        const Any& v) { py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_EARLY_HINTS,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_EARLY_HINTS},
     {"OK",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_OK)));
-        }, [](Object*, const Any&) { py::dyn::over_member("OK"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_OK); },
+        [](Object* ,
+        const Any& v) { py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_OK,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_OK},
     {"CREATED",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_CREATED))); },
-        [](Object*, const Any&) { py::dyn::over_member("CREATED"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_CREATED); },
+        [](Object* ,
+        const Any& v) { py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_CREATED,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_CREATED},
     {"ACCEPTED",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_ACCEPTED))); },
-        [](Object*, const Any&) { py::dyn::over_member("ACCEPTED"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_ACCEPTED); },
+        [](Object* ,
+        const Any& v) { py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_ACCEPTED,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_ACCEPTED},
     {"NON_AUTHORITATIVE_INFORMATION",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NON_AUTHORITATIVE_INFORMATION))); },
-        [](Object*, const Any&) { py::dyn::over_member("NON_AUTHORITATIVE_INFORMATION"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NON_AUTHORITATIVE_INFORMATION); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NON_AUTHORITATIVE_INFORMATION,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NON_AUTHORITATIVE_INFORMATION},
     {"NO_CONTENT",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NO_CONTENT))); },
-        [](Object*, const Any&) { py::dyn::over_member("NO_CONTENT"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NO_CONTENT); },
+        [](Object* ,
+        const Any& v) { py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NO_CONTENT,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NO_CONTENT},
     {"RESET_CONTENT",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_RESET_CONTENT))); },
-        [](Object*, const Any&) { py::dyn::over_member("RESET_CONTENT"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_RESET_CONTENT); },
+        [](Object* ,
+        const Any& v) { py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_RESET_CONTENT,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_RESET_CONTENT},
     {"PARTIAL_CONTENT",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PARTIAL_CONTENT))); },
-        [](Object*, const Any&) { py::dyn::over_member("PARTIAL_CONTENT"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PARTIAL_CONTENT); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PARTIAL_CONTENT, py::stored_global<Any>(v)); },
+        false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PARTIAL_CONTENT},
     {"MULTI_STATUS",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_MULTI_STATUS))); },
-        [](Object*, const Any&) { py::dyn::over_member("MULTI_STATUS"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_MULTI_STATUS); },
+        [](Object* ,
+        const Any& v) { py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_MULTI_STATUS,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_MULTI_STATUS},
     {"ALREADY_REPORTED",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_ALREADY_REPORTED))); },
-        [](Object*, const Any&) { py::dyn::over_member("ALREADY_REPORTED"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_ALREADY_REPORTED); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_ALREADY_REPORTED, py::stored_global<Any>(v));
+        }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_ALREADY_REPORTED},
     {"IM_USED",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_IM_USED))); },
-        [](Object*, const Any&) { py::dyn::over_member("IM_USED"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_IM_USED); },
+        [](Object* ,
+        const Any& v) { py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_IM_USED,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_IM_USED},
     {"MULTIPLE_CHOICES",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_MULTIPLE_CHOICES))); },
-        [](Object*, const Any&) { py::dyn::over_member("MULTIPLE_CHOICES"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_MULTIPLE_CHOICES); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_MULTIPLE_CHOICES, py::stored_global<Any>(v));
+        }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_MULTIPLE_CHOICES},
     {"MOVED_PERMANENTLY",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_MOVED_PERMANENTLY))); },
-        [](Object*, const Any&) { py::dyn::over_member("MOVED_PERMANENTLY"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_MOVED_PERMANENTLY); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_MOVED_PERMANENTLY, py::stored_global<Any>(v));
+        }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_MOVED_PERMANENTLY},
     {"FOUND",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_FOUND))); },
-        [](Object*, const Any&) { py::dyn::over_member("FOUND"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_FOUND); },
+        [](Object* ,
+        const Any& v) { py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_FOUND,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_FOUND},
     {"SEE_OTHER",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_SEE_OTHER))); },
-        [](Object*, const Any&) { py::dyn::over_member("SEE_OTHER"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_SEE_OTHER); },
+        [](Object* ,
+        const Any& v) { py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_SEE_OTHER,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_SEE_OTHER},
     {"NOT_MODIFIED",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NOT_MODIFIED))); },
-        [](Object*, const Any&) { py::dyn::over_member("NOT_MODIFIED"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NOT_MODIFIED); },
+        [](Object* ,
+        const Any& v) { py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NOT_MODIFIED,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NOT_MODIFIED},
     {"USE_PROXY",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_USE_PROXY))); },
-        [](Object*, const Any&) { py::dyn::over_member("USE_PROXY"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_USE_PROXY); },
+        [](Object* ,
+        const Any& v) { py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_USE_PROXY,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_USE_PROXY},
     {"TEMPORARY_REDIRECT",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_TEMPORARY_REDIRECT))); },
-        [](Object*, const Any&) { py::dyn::over_member("TEMPORARY_REDIRECT"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_TEMPORARY_REDIRECT); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_TEMPORARY_REDIRECT, py::stored_global<Any>(v));
+        }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_TEMPORARY_REDIRECT},
     {"PERMANENT_REDIRECT",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PERMANENT_REDIRECT))); },
-        [](Object*, const Any&) { py::dyn::over_member("PERMANENT_REDIRECT"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PERMANENT_REDIRECT); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PERMANENT_REDIRECT, py::stored_global<Any>(v));
+        }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PERMANENT_REDIRECT},
     {"BAD_REQUEST",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_BAD_REQUEST))); },
-        [](Object*, const Any&) { py::dyn::over_member("BAD_REQUEST"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_BAD_REQUEST); },
+        [](Object* ,
+        const Any& v) { py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_BAD_REQUEST,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_BAD_REQUEST},
     {"UNAUTHORIZED",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_UNAUTHORIZZED))); },
-        [](Object*, const Any&) { py::dyn::over_member("UNAUTHORIZED"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_UNAUTHORIZZED); },
+        [](Object* ,
+        const Any& v) { py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_UNAUTHORIZZED,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_UNAUTHORIZZED},
     {"PAYMENT_REQUIRED",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PAYMENT_REQUIRED))); },
-        [](Object*, const Any&) { py::dyn::over_member("PAYMENT_REQUIRED"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PAYMENT_REQUIRED); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PAYMENT_REQUIRED, py::stored_global<Any>(v));
+        }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PAYMENT_REQUIRED},
     {"FORBIDDEN",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_FORBIDDEN))); },
-        [](Object*, const Any&) { py::dyn::over_member("FORBIDDEN"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_FORBIDDEN); },
+        [](Object* ,
+        const Any& v) { py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_FORBIDDEN,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_FORBIDDEN},
     {"NOT_FOUND",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NOT_FOUND))); },
-        [](Object*, const Any&) { py::dyn::over_member("NOT_FOUND"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NOT_FOUND); },
+        [](Object* ,
+        const Any& v) { py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NOT_FOUND,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NOT_FOUND},
     {"METHOD_NOT_ALLOWED",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_METHOD_NOT_ALLOWED))); },
-        [](Object*, const Any&) { py::dyn::over_member("METHOD_NOT_ALLOWED"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_METHOD_NOT_ALLOWED); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_METHOD_NOT_ALLOWED, py::stored_global<Any>(v));
+        }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_METHOD_NOT_ALLOWED},
     {"NOT_ACCEPTABLE",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NOT_ACCEPTABLE))); },
-        [](Object*, const Any&) { py::dyn::over_member("NOT_ACCEPTABLE"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NOT_ACCEPTABLE); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NOT_ACCEPTABLE, py::stored_global<Any>(v)); },
+        false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NOT_ACCEPTABLE},
     {"PROXY_AUTHENTICATION_REQUIRED",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PROXY_AUTHENTICATION_REQUIRED))); },
-        [](Object*, const Any&) { py::dyn::over_member("PROXY_AUTHENTICATION_REQUIRED"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PROXY_AUTHENTICATION_REQUIRED); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PROXY_AUTHENTICATION_REQUIRED,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PROXY_AUTHENTICATION_REQUIRED},
     {"REQUEST_TIMEOUT",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_REQUEST_TIMEOUT))); },
-        [](Object*, const Any&) { py::dyn::over_member("REQUEST_TIMEOUT"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_REQUEST_TIMEOUT); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_REQUEST_TIMEOUT, py::stored_global<Any>(v)); },
+        false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_REQUEST_TIMEOUT},
     {"CONFLICT",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_CONFLICT))); },
-        [](Object*, const Any&) { py::dyn::over_member("CONFLICT"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_CONFLICT); },
+        [](Object* ,
+        const Any& v) { py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_CONFLICT,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_CONFLICT},
     {"GONE",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_GONE))); },
-        [](Object*, const Any&) { py::dyn::over_member("GONE"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_GONE); },
+        [](Object* ,
+        const Any& v) { py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_GONE,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_GONE},
     {"LENGTH_REQUIRED",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_LENGTH_REQUIRED))); },
-        [](Object*, const Any&) { py::dyn::over_member("LENGTH_REQUIRED"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_LENGTH_REQUIRED); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_LENGTH_REQUIRED, py::stored_global<Any>(v)); },
+        false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_LENGTH_REQUIRED},
     {"PRECONDITION_FAILED",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PRECONDITION_FAILED))); },
-        [](Object*, const Any&) { py::dyn::over_member("PRECONDITION_FAILED"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PRECONDITION_FAILED); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PRECONDITION_FAILED,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PRECONDITION_FAILED},
     {"CONTENT_TOO_LARGE",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_CONTENT_TOO_LARGE))); },
-        [](Object*, const Any&) { py::dyn::over_member("CONTENT_TOO_LARGE"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_CONTENT_TOO_LARGE); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_CONTENT_TOO_LARGE, py::stored_global<Any>(v));
+        }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_CONTENT_TOO_LARGE},
     {"URI_TOO_LONG",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_URI_TOO_LONG))); },
-        [](Object*, const Any&) { py::dyn::over_member("URI_TOO_LONG"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_URI_TOO_LONG); },
+        [](Object* ,
+        const Any& v) { py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_URI_TOO_LONG,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_URI_TOO_LONG},
     {"UNSUPPORTED_MEDIA_TYPE",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_UNSUPPORTED_MEDIA_TYPE))); },
-        [](Object*, const Any&) { py::dyn::over_member("UNSUPPORTED_MEDIA_TYPE"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_UNSUPPORTED_MEDIA_TYPE); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_UNSUPPORTED_MEDIA_TYPE,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_UNSUPPORTED_MEDIA_TYPE},
     {"RANGE_NOT_SATISFIABLE",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_RANGE_NOT_SATISFIABLE))); },
-        [](Object*, const Any&) { py::dyn::over_member("RANGE_NOT_SATISFIABLE"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_RANGE_NOT_SATISFIABLE); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_RANGE_NOT_SATISFIABLE,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_RANGE_NOT_SATISFIABLE},
     {"EXPECTATION_FAILED",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_EXPECTATION_FAILED))); },
-        [](Object*, const Any&) { py::dyn::over_member("EXPECTATION_FAILED"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_EXPECTATION_FAILED); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_EXPECTATION_FAILED, py::stored_global<Any>(v));
+        }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_EXPECTATION_FAILED},
     {"IM_A_TEAPOT",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_IM_A_TEAPOT))); },
-        [](Object*, const Any&) { py::dyn::over_member("IM_A_TEAPOT"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_IM_A_TEAPOT); },
+        [](Object* ,
+        const Any& v) { py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_IM_A_TEAPOT,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_IM_A_TEAPOT},
     {"MISDIRECTED_REQUEST",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_MISDIRECTED_REQUEST))); },
-        [](Object*, const Any&) { py::dyn::over_member("MISDIRECTED_REQUEST"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_MISDIRECTED_REQUEST); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_MISDIRECTED_REQUEST,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_MISDIRECTED_REQUEST},
     {"UNPROCESSABLE_CONTENT",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_UNPROCESSABLE_CONTENT))); },
-        [](Object*, const Any&) { py::dyn::over_member("UNPROCESSABLE_CONTENT"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_UNPROCESSABLE_CONTENT); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_UNPROCESSABLE_CONTENT,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_UNPROCESSABLE_CONTENT},
     {"LOCKED",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_LOCKED))); },
-        [](Object*, const Any&) { py::dyn::over_member("LOCKED"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_LOCKED); },
+        [](Object* ,
+        const Any& v) { py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_LOCKED,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_LOCKED},
     {"FAILED_DEPENDENCY",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_FAILED_DEPENDENCY))); },
-        [](Object*, const Any&) { py::dyn::over_member("FAILED_DEPENDENCY"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_FAILED_DEPENDENCY); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_FAILED_DEPENDENCY, py::stored_global<Any>(v));
+        }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_FAILED_DEPENDENCY},
     {"TOO_EARLY",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_TOO_EARLY))); },
-        [](Object*, const Any&) { py::dyn::over_member("TOO_EARLY"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_TOO_EARLY); },
+        [](Object* ,
+        const Any& v) { py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_TOO_EARLY,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_TOO_EARLY},
     {"UPGRADE_REQUIRED",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_UPGRADE_REQUIRED))); },
-        [](Object*, const Any&) { py::dyn::over_member("UPGRADE_REQUIRED"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_UPGRADE_REQUIRED); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_UPGRADE_REQUIRED, py::stored_global<Any>(v));
+        }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_UPGRADE_REQUIRED},
     {"PRECONDITION_REQUIRED",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PRECONDITION_REQUIRED))); },
-        [](Object*, const Any&) { py::dyn::over_member("PRECONDITION_REQUIRED"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PRECONDITION_REQUIRED); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PRECONDITION_REQUIRED,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_PRECONDITION_REQUIRED},
     {"TOO_MANY_REQUESTS",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_TOO_MANY_REQUESTS))); },
-        [](Object*, const Any&) { py::dyn::over_member("TOO_MANY_REQUESTS"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_TOO_MANY_REQUESTS); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_TOO_MANY_REQUESTS, py::stored_global<Any>(v));
+        }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_TOO_MANY_REQUESTS},
     {"REQUEST_HEADER_FIELDS_TOO_LARGE",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_REQUEST_HEADER_FIELDS_TOO_LARGE))); },
-        [](Object*, const Any&) { py::dyn::over_member("REQUEST_HEADER_FIELDS_TOO_LARGE"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_REQUEST_HEADER_FIELDS_TOO_LARGE); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_REQUEST_HEADER_FIELDS_TOO_LARGE,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_REQUEST_HEADER_FIELDS_TOO_LARGE},
     {"UNAVAILABLE_FOR_LEGAL_REASONS",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_UNAVAILABLE_FOR_LEGAL_REASONS))); },
-        [](Object*, const Any&) { py::dyn::over_member("UNAVAILABLE_FOR_LEGAL_REASONS"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_UNAVAILABLE_FOR_LEGAL_REASONS); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_UNAVAILABLE_FOR_LEGAL_REASONS,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_UNAVAILABLE_FOR_LEGAL_REASONS},
     {"INTERNAL_SERVER_ERROR",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_INTERNAL_SERVER_ERROR))); },
-        [](Object*, const Any&) { py::dyn::over_member("INTERNAL_SERVER_ERROR"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_INTERNAL_SERVER_ERROR); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_INTERNAL_SERVER_ERROR,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_INTERNAL_SERVER_ERROR},
     {"NOT_IMPLEMENTED",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NOT_IMPLEMENTED))); },
-        [](Object*, const Any&) { py::dyn::over_member("NOT_IMPLEMENTED"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NOT_IMPLEMENTED); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NOT_IMPLEMENTED, py::stored_global<Any>(v)); },
+        false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NOT_IMPLEMENTED},
     {"BAD_GATEWAY",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_BAD_GATEWAY))); },
-        [](Object*, const Any&) { py::dyn::over_member("BAD_GATEWAY"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_BAD_GATEWAY); },
+        [](Object* ,
+        const Any& v) { py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_BAD_GATEWAY,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_BAD_GATEWAY},
     {"SERVICE_UNAVAILABLE",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_SERVICE_UNAVAILABLE))); },
-        [](Object*, const Any&) { py::dyn::over_member("SERVICE_UNAVAILABLE"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_SERVICE_UNAVAILABLE); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_SERVICE_UNAVAILABLE,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_SERVICE_UNAVAILABLE},
     {"GATEWAY_TIMEOUT",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_GATEWAY_TIMEOUT))); },
-        [](Object*, const Any&) { py::dyn::over_member("GATEWAY_TIMEOUT"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_GATEWAY_TIMEOUT); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_GATEWAY_TIMEOUT, py::stored_global<Any>(v)); },
+        false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_GATEWAY_TIMEOUT},
     {"HTTP_VERSION_NOT_SUPPORTED",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_HTTP_VERSION_NOT_SUPPORTED))); },
-        [](Object*, const Any&) { py::dyn::over_member("HTTP_VERSION_NOT_SUPPORTED"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_HTTP_VERSION_NOT_SUPPORTED); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_HTTP_VERSION_NOT_SUPPORTED,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_HTTP_VERSION_NOT_SUPPORTED},
     {"VARIANT_ALSO_NEGOTIATES",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_VARIANT_ALSO_NEGOTIATES))); },
-        [](Object*, const Any&) { py::dyn::over_member("VARIANT_ALSO_NEGOTIATES"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_VARIANT_ALSO_NEGOTIATES); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_VARIANT_ALSO_NEGOTIATES,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_VARIANT_ALSO_NEGOTIATES},
     {"INSUFFICIENT_STORAGE",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_INSUFFICIENT_STORAGE))); },
-        [](Object*, const Any&) { py::dyn::over_member("INSUFFICIENT_STORAGE"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_INSUFFICIENT_STORAGE); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_INSUFFICIENT_STORAGE,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_INSUFFICIENT_STORAGE},
     {"LOOP_DETECTED",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_LOOP_DETECTED))); },
-        [](Object*, const Any&) { py::dyn::over_member("LOOP_DETECTED"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_LOOP_DETECTED); },
+        [](Object* ,
+        const Any& v) { py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_LOOP_DETECTED,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_LOOP_DETECTED},
     {"NOT_EXTENDED",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NOT_EXTENDED))); },
-        [](Object*, const Any&) { py::dyn::over_member("NOT_EXTENDED"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NOT_EXTENDED); },
+        [](Object* ,
+        const Any& v) { py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NOT_EXTENDED,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NOT_EXTENDED},
     {"NETWORK_AUTHENTICATION_REQUIRED",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NETWORK_AUTHENTICATION_REQUIRED))); },
-        [](Object*, const Any&) { py::dyn::over_member("NETWORK_AUTHENTICATION_REQUIRED"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NETWORK_AUTHENTICATION_REQUIRED); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NETWORK_AUTHENTICATION_REQUIRED,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_NETWORK_AUTHENTICATION_REQUIRED},
     {"REQUEST_ENTITY_TOO_LARGE",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_REQUEST_ENTITY_TOO_LARGE))); },
-        [](Object*, const Any&) { py::dyn::over_member("REQUEST_ENTITY_TOO_LARGE"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_REQUEST_ENTITY_TOO_LARGE); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_REQUEST_ENTITY_TOO_LARGE,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_REQUEST_ENTITY_TOO_LARGE},
     {"REQUEST_URI_TOO_LONG",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_REQUEST_URI_TOO_LONG))); },
-        [](Object*, const Any&) { py::dyn::over_member("REQUEST_URI_TOO_LONG"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_REQUEST_URI_TOO_LONG); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_REQUEST_URI_TOO_LONG,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_REQUEST_URI_TOO_LONG},
     {"REQUESTED_RANGE_NOT_SATISFIABLE",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_REQUESTED_RANGE_NOT_SATISFIABLE))); },
-        [](Object*, const Any&) { py::dyn::over_member("REQUESTED_RANGE_NOT_SATISFIABLE"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_REQUESTED_RANGE_NOT_SATISFIABLE); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_REQUESTED_RANGE_NOT_SATISFIABLE,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_REQUESTED_RANGE_NOT_SATISFIABLE},
     {"UNPROCESSABLE_ENTITY",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPStatus*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_UNPROCESSABLE_ENTITY))); },
-        [](Object*, const Any&) { py::dyn::over_member("UNPROCESSABLE_ENTITY"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_UNPROCESSABLE_ENTITY); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_UNPROCESSABLE_ENTITY,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_UNPROCESSABLE_ENTITY},
 };
 static const py::dyn::Param snk_dyn_HTTPStatus_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};
@@ -3537,50 +3637,68 @@ static const py::dyn::Field snk_dyn_HTTPMethod_attrs_[] = {
         false, nullptr, nullptr, nullptr, nullptr,
         &_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_ZuZumembers_Zu},
     {"CONNECT",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPMethod*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_CONNECT))); },
-        [](Object*, const Any&) { py::dyn::over_member("CONNECT"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_CONNECT); },
+        [](Object* ,
+        const Any& v) { py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_CONNECT,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_CONNECT},
     {"DELETE",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPMethod*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_DELETE))); },
-        [](Object*, const Any&) { py::dyn::over_member("DELETE"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_DELETE); },
+        [](Object* ,
+        const Any& v) { py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_DELETE,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_DELETE},
     {"GET",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPMethod*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_GET))); },
-        [](Object*, const Any&) { py::dyn::over_member("GET"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_GET); },
+        [](Object* ,
+        const Any& v) { py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_GET,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_GET},
     {"HEAD",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPMethod*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_HEAD))); },
-        [](Object*, const Any&) { py::dyn::over_member("HEAD"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_HEAD); },
+        [](Object* ,
+        const Any& v) { py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_HEAD,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_HEAD},
     {"OPTIONS",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPMethod*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_OPTIONS))); },
-        [](Object*, const Any&) { py::dyn::over_member("OPTIONS"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_OPTIONS); },
+        [](Object* ,
+        const Any& v) { py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_OPTIONS,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_OPTIONS},
     {"PATCH",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPMethod*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_PATCH))); },
-        [](Object*, const Any&) { py::dyn::over_member("PATCH"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_PATCH); },
+        [](Object* ,
+        const Any& v) { py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_PATCH,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_PATCH},
     {"POST",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPMethod*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_POST))); },
-        [](Object*, const Any&) { py::dyn::over_member("POST"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_POST); },
+        [](Object* ,
+        const Any& v) { py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_POST,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_POST},
     {"PUT",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPMethod*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_PUT))); },
-        [](Object*, const Any&) { py::dyn::over_member("PUT"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_PUT); },
+        [](Object* ,
+        const Any& v) { py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_PUT,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_PUT},
     {"TRACE",
-        [](Object* ) -> Any { return py::box(
-        static_cast<HTTPMethod*>(py::load_global(
-        _dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_TRACE))); },
-        [](Object*, const Any&) { py::dyn::over_member("TRACE"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_TRACE); },
+        [](Object* ,
+        const Any& v) { py::store_global(_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_TRACE,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_http::snk_u_Zudyncls_HTTPMethodZd_TRACE},
 };
 static const py::dyn::Param snk_dyn_HTTPMethod_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};

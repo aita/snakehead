@@ -6,7 +6,7 @@
 // does not read like the Python.
 //
 // string for dynamic code: Template, whose mapping holds values of any types and whose substitute()
-//         takes keywords
+//         takes keywords, and Formatter
 // (compiler/ocaml/src/syntax/twins.ml). A class derived from it is a TypeError when it is made: the
 //         pattern is fixed.
 //
@@ -14,7 +14,8 @@
 //         Python Software Foundation;
 // All Rights Reserved. Used under the PSF License Agreement, with the rest of CPython's LICENSE
 // (stdlib/LICENSE-CPYTHON in this repository). Changes: a scanner instead of the compiled regular
-//         expression.
+//         expression;
+// _string's two functions written out.
 module;
 
 #include <cstdint>
@@ -25,6 +26,7 @@ module;
 module _dyn_string;
 
 import snakehead;
+import _dyn_ascii;
 
 namespace snk::_dyn_string {
 
@@ -51,17 +53,17 @@ bool Template_Zusnk_pieces::snk_h_step(Any& out)
         braced = py::dyn::unbound();
         first = py::dyn::unbound();
         name = py::dyn::unbound();
-        // L42: t = self.template
+        // L47: t = self.template
         if (!py::field_set_ok(self, &Template::fields_set_, 0, "template")) {
             state = -1;
             return py::raised_out(this);
         }
         t = py::get_field(self, &Template::template_, &Template::fields_set_, 0, "template");
-        // L43: n = len(t)
+        // L48: n = len(t)
         tmp_1 = py::dyn::len(t);  SNK_LEAVE_PASS();
         n = py::box(tmp_1);
         i = py::box(Int(0));
-        // L45: while i < n:
+        // L50: while i < n:
         //          j = t.find("$", i)
         //          if j < 0:
         //              yield t[i:], None, True
@@ -69,18 +71,18 @@ bool Template_Zusnk_pieces::snk_h_step(Any& out)
         //          if j > i:
         //              yield t[i:j], None, True
         //          k = j + 1
-        //          if t[k:k + 1] == "$":
+        //          if t[k : k + 1] == "$":
         //              yield "$", None, True
         //              i = k + 1
         //              continue
-        //          braced = t[k:k + 1] == "{"
+        //          braced = t[k : k + 1] == "{"
         //          if braced:
         //              k += 1
         //          first = k
         //          if k < n and _is_start(t[k]):
         //              while k < n and _is_id(t[k]):
         //                  k += 1
-        //          if k == first or braced and t[k:k + 1] != "}":
+        //          if k == first or braced and t[k : k + 1] != "}":
         //              yield j + 1, None, False
         //              i = j + 1
         //              continue
@@ -93,15 +95,15 @@ bool Template_Zusnk_pieces::snk_h_step(Any& out)
             tmp_2 = py::dyn::lt(i, n);  SNK_LEAVE_PASS();
             if (!tmp_2)
                 break;
-            // L46: j = t.find("$", i)
+            // L51: j = t.find("$", i)
             tmp_3 = py::dyn::callmethod(site_find_1, t, {py::box(str("$")), i});  SNK_LEAVE_PASS();
             j = tmp_3;
-            // L47: if j < 0:
+            // L52: if j < 0:
             //          yield t[i:], None, True
             //          return
             tmp_4 = py::dyn::lt(j, py::box(Int(0)));  SNK_LEAVE_PASS();
             if (tmp_4) {
-                // L48: yield t[i:], None, True
+                // L53: yield t[i:], None, True
                 tmp_5 = py::dyn::getslice(t, i, Any(), Any());  SNK_LEAVE_PASS();
                 out = py::box(std::tuple<Any, Any, Any>{tmp_5, Any(), py::box(true)});
                         SNK_KEEP(out);
@@ -109,16 +111,16 @@ bool Template_Zusnk_pieces::snk_h_step(Any& out)
                 return true;
             case 1:;  SNK_LEAVE_PASS();
                 sent = py::none_value<decltype(sent)>();
-                // L49: return
+                // L54: return
                 returned = Any();
                 state = -1;
                 return false;
             }
-            // L50: if j > i:
+            // L55: if j > i:
             //          yield t[i:j], None, True
             tmp_6 = py::dyn::gt(j, i);  SNK_LEAVE_PASS();
             if (tmp_6) {
-                // L51: yield t[i:j], None, True
+                // L56: yield t[i:j], None, True
                 tmp_7 = py::dyn::getslice(t, i, j, Any());  SNK_LEAVE_PASS();
                 out = py::box(std::tuple<Any, Any, Any>{tmp_7, Any(), py::box(true)});
                         SNK_KEEP(out);
@@ -127,10 +129,10 @@ bool Template_Zusnk_pieces::snk_h_step(Any& out)
             case 2:;  SNK_LEAVE_PASS();
                 sent = py::none_value<decltype(sent)>();
             }
-            // L52: k = j + 1
+            // L57: k = j + 1
             tmp_8 = py::dyn::add(j, py::box(Int(1)));  SNK_LEAVE_PASS();
             k = tmp_8;
-            // L53: if t[k:k + 1] == "$":
+            // L58: if t[k : k + 1] == "$":
             //          yield "$", None, True
             //          i = k + 1
             //          continue
@@ -138,33 +140,33 @@ bool Template_Zusnk_pieces::snk_h_step(Any& out)
             tmp_10 = py::dyn::getslice(t, k, tmp_9, Any());  SNK_LEAVE_PASS();
             tmp_11 = py::dyn::eq(tmp_10, py::box(str("$")));  SNK_LEAVE_PASS();
             if (tmp_11) {
-                // L54: yield "$", None, True
+                // L59: yield "$", None, True
                 out = py::box(std::tuple<Any, Any, Any>{py::box(str("$")), Any(), py::box(true)});
                         SNK_KEEP(out);
                 state = 3;
                 return true;
             case 3:;  SNK_LEAVE_PASS();
                 sent = py::none_value<decltype(sent)>();
-                // L55: i = k + 1
+                // L60: i = k + 1
                 tmp_12 = py::dyn::add(k, py::box(Int(1)));  SNK_LEAVE_PASS();
                 i = tmp_12;
                 continue;
             }
-            // L57: braced = t[k:k + 1] == "{"
+            // L62: braced = t[k : k + 1] == "{"
             tmp_13 = py::dyn::add(k, py::box(Int(1)));  SNK_LEAVE_PASS();
             tmp_14 = py::dyn::getslice(t, k, tmp_13, Any());  SNK_LEAVE_PASS();
             tmp_15 = py::dyn::eq(tmp_14, py::box(str("{")));  SNK_LEAVE_PASS();
             braced = py::box(tmp_15);
-            // L58: if braced:
+            // L63: if braced:
             //          k += 1
             tmp_16 = py::dyn::truth(braced);  SNK_LEAVE_PASS();
             if (tmp_16) {
-                // L59: k += 1
+                // L64: k += 1
                 tmp_17 = py::dyn::iadd(k, py::box(Int(1)));  SNK_LEAVE_PASS();
                 k = tmp_17;
             }
             first = k;
-            // L61: if k < n and _is_start(t[k]):
+            // L66: if k < n and _is_start(t[k]):
             //          while k < n and _is_id(t[k]):
             //              k += 1
             tmp_18 = py::dyn::lt(k, n);  SNK_LEAVE_PASS();
@@ -176,7 +178,7 @@ bool Template_Zusnk_pieces::snk_h_step(Any& out)
                 and_1 = tmp_20;
             }
             if (and_1) {
-                // L62: while k < n and _is_id(t[k]):
+                // L67: while k < n and _is_id(t[k]):
                 //          k += 1
                 while (true) {
                     tmp_21 = py::dyn::lt(k, n);  SNK_LEAVE_PASS();
@@ -189,12 +191,12 @@ bool Template_Zusnk_pieces::snk_h_step(Any& out)
                     }
                     if (!and_2)
                         break;
-                    // L63: k += 1
+                    // L68: k += 1
                     tmp_24 = py::dyn::iadd(k, py::box(Int(1)));  SNK_LEAVE_PASS();
                     k = tmp_24;
                 }
             }
-            // L64: if k == first or braced and t[k:k + 1] != "}":
+            // L69: if k == first or braced and t[k : k + 1] != "}":
             //          yield j + 1, None, False
             //          i = j + 1
             //          continue
@@ -212,7 +214,7 @@ bool Template_Zusnk_pieces::snk_h_step(Any& out)
                 or_1 = and_3;
             }
             if (or_1) {
-                // L65: yield j + 1, None, False
+                // L70: yield j + 1, None, False
                 tmp_30 = py::dyn::add(j, py::box(Int(1)));  SNK_LEAVE_PASS();
                 out = py::box(std::tuple<Any, Any, Any>{tmp_30, Any(), py::box(false)});
                         SNK_KEEP(out);
@@ -220,23 +222,23 @@ bool Template_Zusnk_pieces::snk_h_step(Any& out)
                 return true;
             case 4:;  SNK_LEAVE_PASS();
                 sent = py::none_value<decltype(sent)>();
-                // L66: i = j + 1
+                // L71: i = j + 1
                 tmp_31 = py::dyn::add(j, py::box(Int(1)));  SNK_LEAVE_PASS();
                 i = tmp_31;
                 continue;
             }
-            // L68: name = t[first:k]
+            // L73: name = t[first:k]
             tmp_32 = py::dyn::getslice(t, first, k, Any());  SNK_LEAVE_PASS();
             name = tmp_32;
-            // L69: if braced:
+            // L74: if braced:
             //          k += 1
             tmp_33 = py::dyn::truth(braced);  SNK_LEAVE_PASS();
             if (tmp_33) {
-                // L70: k += 1
+                // L75: k += 1
                 tmp_34 = py::dyn::iadd(k, py::box(Int(1)));  SNK_LEAVE_PASS();
                 k = tmp_34;
             }
-            // L71: yield t[j:k], name, True
+            // L76: yield t[j:k], name, True
             tmp_35 = py::dyn::getslice(t, j, k, Any());  SNK_LEAVE_PASS();
             out = py::box(std::tuple<Any, Any, Any>{tmp_35, name, py::box(true)});  SNK_KEEP(out);
             state = 5;
@@ -268,18 +270,19 @@ bool Template_Zusnk_pieces::next(Any& out)
     return yielded_;
 }
 
-// L26: def __init__(self, template):
+// L29: def __init__(self, template):
 void Template::init_(Any template_)
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
 
     if (py::type_of(this) != &Template::descriptor) {
-        // L28: raise TypeError("a class derived from string.Template is not supported by Snakehead
-        //         yet")
+        // L31: raise TypeError(
+        //          "a class derived from string.Template is not supported by Snakehead yet"
+        //      )
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(
                 str("a class derived from string.Template is not supported by Snakehead yet"))),
-                28);
+                31);
     }
     py::set_field(this, &Template::template_, &Template::fields_set_, 0) =
             py::stored<Any>(this, template_);
@@ -289,47 +292,47 @@ void Template::init_(Any template_)
             py::stored<Any>(this, py::box(list<Any>::to_fill()));
 }
 
-// L33: def _snk_known(self):
+// L38: def _snk_known(self):
 // _snk_pieces() of the template as it is now, read once
 Any Template::_snk_known()
 {
     SNK_LIB_FRAME(Any);
 
-    // L35: if self._snk_read is not self.template:
+    // L40: if self._snk_read is not self.template:
     //          self._snk_parts = list(self._snk_pieces())
     //          self._snk_read = self.template
-    SNK_REQUIRE(py::field_set_ok(this, &Template::fields_set_, 1, "_snk_read"), 35);
+    SNK_REQUIRE(py::field_set_ok(this, &Template::fields_set_, 1, "_snk_read"), 40);
     Any snk_u = py::get_field(this, &Template::_snk_read, &Template::fields_set_, 1, "_snk_read");
-    SNK_REQUIRE(py::field_set_ok(this, &Template::fields_set_, 0, "template"), 35);
+    SNK_REQUIRE(py::field_set_ok(this, &Template::fields_set_, 0, "template"), 40);
             SNK_ROOTS_IN(py::ctx(), this, snk_u, (Generator<Any, Any, Any>*) _snk_pieces_1);
     bool tmp_1 = py::dyn::is_not_same(snk_u,
             py::get_field(this, &Template::template_, &Template::fields_set_, 0, "template"));
-            SNK_CHECK(35);
+            SNK_CHECK(40);
     if (tmp_1) {
-        // L36: self._snk_parts = list(self._snk_pieces())
+        // L41: self._snk_parts = list(self._snk_pieces())
         Generator<Any, Any, Any>* _snk_pieces_1 = _snk_pieces();  SNK_KEEP(_snk_pieces_1);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {py::dyn::from_generator(_snk_pieces_1)});
-                SNK_CHECK(36);
+                SNK_CHECK(41);
         py::set_field(this, &Template::_snk_parts, &Template::fields_set_, 2) =
                 py::stored<Any>(this, tmp_2);
-        // L37: self._snk_read = self.template
-        SNK_REQUIRE(py::field_set_ok(this, &Template::fields_set_, 0, "template"), 37);
+        // L42: self._snk_read = self.template
+        SNK_REQUIRE(py::field_set_ok(this, &Template::fields_set_, 0, "template"), 42);
         py::set_field(this, &Template::_snk_read, &Template::fields_set_, 1) =
                 py::stored<Any>(this, py::get_field(this, &Template::template_,
                 &Template::fields_set_, 0, "template"));
     }
-    // L38: return self._snk_parts
-    SNK_REQUIRE(py::field_set_ok(this, &Template::fields_set_, 2, "_snk_parts"), 38);
+    // L43: return self._snk_parts
+    SNK_REQUIRE(py::field_set_ok(this, &Template::fields_set_, 2, "_snk_parts"), 43);
     return py::get_field(this, &Template::_snk_parts, &Template::fields_set_, 2, "_snk_parts");
 }
 
-// L40: def _snk_pieces(self):
+// L45: def _snk_pieces(self):
 Generator<Any, Any, Any>* Template::_snk_pieces()
 {
     return py::make<_dyn_string::Template_Zusnk_pieces>(this);
 }
 
-// L74: def _invalid(self, i):
+// L79: def _invalid(self, i):
 void Template::_invalid(Any i)
 {
     SNK_LIB_FRAME(void);
@@ -338,46 +341,50 @@ void Template::_invalid(Any i)
     Any lines = py::dyn::unbound();
     Any colno = py::dyn::unbound();
     Any lineno = py::dyn::unbound();
-    // L75: lines = self.template[:i].splitlines(keepends=True)
-    SNK_REQUIRE(py::field_set_ok(this, &Template::fields_set_, 0, "template"), 75);
+    // L80: lines = self.template[:i].splitlines(keepends=True)
+    SNK_REQUIRE(py::field_set_ok(this, &Template::fields_set_, 0, "template"), 80);
             SNK_ROOTS_IN(py::ctx(), this, i, lines, colno, lineno, (Any) tmp_1, (Any) snk_u,
-                    (Any) tmp_3, (str) tmp_4);
+                    (Any) tmp_3, (str) tmp_4, (Any) tmp_6);
     Any tmp_1 =
             py::dyn::getslice(py::get_field(this, &Template::template_, &Template::fields_set_, 0,
-            "template"), Any(), i, Any());  SNK_KEEP(tmp_1); SNK_CHECK(75);
+            "template"), Any(), i, Any());  SNK_KEEP(tmp_1); SNK_CHECK(80);
     lines = py::dyn::run(py::dyn::Op(36), "splitlines/keepends", {tmp_1, py::box(true)});
-            SNK_KEEP(lines); SNK_DROP(tmp_1); SNK_CHECK(75);
-    // L76: if not lines:
+            SNK_KEEP(lines); SNK_DROP(tmp_1); SNK_CHECK(80);
+    // L81: if not lines:
     //          colno = 1
     //          lineno = 1
     //      else:
     //          colno = i - len("".join(lines[:-1]))
     //          lineno = len(lines)
-    bool tmp_2 = py::dyn::truth(lines);  SNK_CHECK(76);
+    bool tmp_2 = py::dyn::truth(lines);  SNK_CHECK(81);
     if (!tmp_2) {
         colno = py::box(Int(1));  SNK_KEEP(colno);
         lineno = py::box(Int(1));  SNK_KEEP(lineno);
     } else {
-        // L80: colno = i - len("".join(lines[:-1]))
+        // L85: colno = i - len("".join(lines[:-1]))
         Any snk_u = py::box(str(""));  SNK_KEEP(snk_u);
         Any tmp_3 = py::dyn::getslice(lines, Any(), py::box(Int(-1)), Any());
-                SNK_KEEP(tmp_3); SNK_CHECK(80);
+                SNK_KEEP(tmp_3); SNK_CHECK(85);
         str tmp_4 = py::dyn::as_str(py::dyn::callmethod(site_join_1, snk_u, {tmp_3}));
-                SNK_KEEP(tmp_4); SNK_DROP(snk_u, tmp_3); SNK_CHECK(80);
+                SNK_KEEP(tmp_4); SNK_DROP(snk_u, tmp_3); SNK_CHECK(85);
         colno = py::dyn::sub(i, py::box(py::len(tmp_4)));
-                SNK_KEEP(colno); SNK_DROP(tmp_4); SNK_CHECK(80);
-        // L81: lineno = len(lines)
-        Int tmp_5 = py::dyn::len(lines);  SNK_CHECK(81);
+                SNK_KEEP(colno); SNK_DROP(tmp_4); SNK_CHECK(85);
+        // L86: lineno = len(lines)
+        Int tmp_5 = py::dyn::len(lines);  SNK_CHECK(86);
         lineno = py::box(tmp_5);  SNK_KEEP(lineno);
     }
             SNK_DROP(i, lines);
-    // L82: raise ValueError("Invalid placeholder in string: line %d, col %d" % (lineno, colno))
+    // L87: raise ValueError(
+    //          "Invalid placeholder in string: line %d, col %d" % (lineno, colno)
+    //      )
     Any tmp_6 = py::dyn::mod(py::box(str("Invalid placeholder in string: line %d, col %d")),
-            py::box(std::pair<Any, Any>{lineno, colno}));  SNK_DROP(colno, lineno); SNK_CHECK(82);
-    SNK_RAISE(py::exception_with<ValueError>(tmp_6), 82);
+            py::box(std::pair<Any, Any>{lineno, colno}));
+            SNK_KEEP(tmp_6); SNK_DROP(colno, lineno); SNK_CHECK(88);
+    SNK_RAISE(py::exception_with<ValueError>(
+            py::line_arg(tmp_6)), 87);
 }
 
-// L84: def substitute(self, mapping=_nothing, /, **kws):
+// L91: def substitute(self, mapping=_nothing, /, **kws):
 Any Template::substitute(Any mapping, dict<str, Any> _dyn_kws)
 {
     SNK_LIB_FRAME(Any);
@@ -389,7 +396,7 @@ Any Template::substitute(Any mapping, dict<str, Any> _dyn_kws)
     static constinit const py::dyn::Site site_append_5{"append"};
     static constinit const py::dyn::Site site_join_1{"join"};
             SNK_ROOTS_IN(py::ctx(), this, mapping, _dyn_kws, (Any) kws, (Any) out_, (Any) text,
-                    (Any) name, (Any) valid, (Any) item86_12, (Any) _snk_known_1,
+                    (Any) name, (Any) valid, (Any) item93_12, (Any) _snk_known_1,
                     (py::dyn::Loop) loop_1, (std::tuple<Any, Any, Any>) held, (Any) tmp_4,
                     (Any) tmp_5, (str) tmp_6, (Any) tmp_7, (Any) tmp_8, (str) tmp_9);
 
@@ -403,14 +410,14 @@ Any Template::substitute(Any mapping, dict<str, Any> _dyn_kws)
 
     Any valid = py::dyn::unbound();  SNK_KEEP(valid);
 
-    // L84: _nothing
-    bool tmp_1 = py::dyn::is_omitted(mapping);  SNK_CHECK(84);
+    // L91: _nothing
+    bool tmp_1 = py::dyn::is_omitted(mapping);  SNK_CHECK(91);
     if (tmp_1) {
         mapping = _dyn_string::snk_u_Zudyndef_TemplateZd_substituteZd_mapping;  SNK_KEEP(mapping);
     }
     out_ = py::box(list<Any>::to_fill());  SNK_KEEP(out_);
-    Any item86_12;  SNK_KEEP(item86_12);
-    // L86: for text, name, valid in self._snk_known():
+    Any item93_12;  SNK_KEEP(item93_12);
+    // L93: for text, name, valid in self._snk_known():
     //          if not valid:
     //              self._invalid(text)
     //          if name is None:
@@ -419,61 +426,61 @@ Any Template::substitute(Any mapping, dict<str, Any> _dyn_kws)
     //              out.append(str(kws[name]))
     //          else:
     //              out.append(str(mapping[name]))
-    Any _snk_known_1 = _snk_known();  SNK_KEEP(_snk_known_1); SNK_CHECK(86);
-    py::dyn::Loop loop_1 = py::dyn::loop_apart(_snk_known_1);  SNK_KEEP(loop_1); SNK_CHECK(86);
-    while (loop_1.next(item86_12)) {  SNK_KEEP(item86_12);
+    Any _snk_known_1 = _snk_known();  SNK_KEEP(_snk_known_1); SNK_CHECK(93);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(_snk_known_1);  SNK_KEEP(loop_1); SNK_CHECK(93);
+    while (loop_1.next(item93_12)) {  SNK_KEEP(item93_12);
         std::tuple<Any, Any, Any> held =
                 [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
-                py::dyn::item(t, 1), py::dyn::item(t, 2)}; }(py::dyn::unpacked(item86_12, 3));
+                py::dyn::item(t, 1), py::dyn::item(t, 2)}; }(py::dyn::unpacked(item93_12, 3));
                 SNK_KEEP(held);
-        auto& [_dyn_text_86_8, _dyn_name_86_8, _dyn_valid_86_8] = held;  SNK_CHECK(86);
-        text = _dyn_text_86_8;  SNK_KEEP(text);
-        name = _dyn_name_86_8;  SNK_KEEP(name);
-        valid = _dyn_valid_86_8;  SNK_KEEP(valid);
-        // L87: if not valid:
+        auto& [_dyn_text_93_8, _dyn_name_93_8, _dyn_valid_93_8] = held;  SNK_CHECK(93);
+        text = _dyn_text_93_8;  SNK_KEEP(text);
+        name = _dyn_name_93_8;  SNK_KEEP(name);
+        valid = _dyn_valid_93_8;  SNK_KEEP(valid);
+        // L94: if not valid:
         //          self._invalid(text)
-        bool tmp_2 = py::dyn::truth(valid);  SNK_CHECK(87);
+        bool tmp_2 = py::dyn::truth(valid);  SNK_CHECK(94);
         if (!tmp_2) {
-            _invalid(text);  SNK_CHECK(88);
+            _invalid(text);  SNK_CHECK(95);
         }
         if (name.is_none()) {
-            py::dyn::callmethod(site_append_1, out_, {text});  SNK_CHECK(90);
+            py::dyn::callmethod(site_append_1, out_, {text});  SNK_CHECK(97);
         } else {
-            // L91: elif name in kws:
+            // L98: elif name in kws:
             //          out.append(str(kws[name]))
             //      else:
             //          out.append(str(mapping[name]))
-            bool tmp_3 = py::dyn::is_in(name, kws);  SNK_CHECK(91);
+            bool tmp_3 = py::dyn::is_in(name, kws);  SNK_CHECK(98);
             if (tmp_3) {
-                // L92: out.append(str(kws[name]))
+                // L99: out.append(str(kws[name]))
                 Any tmp_4 = py::dyn::method_there(site_append_2, out_);
-                        SNK_KEEP(tmp_4); SNK_CHECK(92);
-                Any tmp_5 = py::dyn::getitem(kws, name);  SNK_KEEP(tmp_5); SNK_CHECK(92);
+                        SNK_KEEP(tmp_4); SNK_CHECK(99);
+                Any tmp_5 = py::dyn::getitem(kws, name);  SNK_KEEP(tmp_5); SNK_CHECK(99);
                 str tmp_6 = py::dyn::as_str(py::dyn::str_text(tmp_5));
-                        SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK(92);
+                        SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK(99);
                 py::dyn::callmethod(site_append_3, tmp_4, {py::box(tmp_6)});
-                        SNK_DROP(tmp_4, tmp_6); SNK_CHECK(92);
+                        SNK_DROP(tmp_4, tmp_6); SNK_CHECK(99);
             } else {
-                // L94: out.append(str(mapping[name]))
+                // L101: out.append(str(mapping[name]))
                 Any tmp_7 = py::dyn::method_there(site_append_4, out_);
-                        SNK_KEEP(tmp_7); SNK_CHECK(94);
-                Any tmp_8 = py::dyn::getitem(mapping, name);  SNK_KEEP(tmp_8); SNK_CHECK(94);
+                        SNK_KEEP(tmp_7); SNK_CHECK(101);
+                Any tmp_8 = py::dyn::getitem(mapping, name);  SNK_KEEP(tmp_8); SNK_CHECK(101);
                 str tmp_9 = py::dyn::as_str(py::dyn::str_text(tmp_8));
-                        SNK_KEEP(tmp_9); SNK_DROP(tmp_8); SNK_CHECK(94);
+                        SNK_KEEP(tmp_9); SNK_DROP(tmp_8); SNK_CHECK(101);
                 py::dyn::callmethod(site_append_5, tmp_7, {py::box(tmp_9)});
-                        SNK_DROP(tmp_7, tmp_9); SNK_CHECK(94);
+                        SNK_DROP(tmp_7, tmp_9); SNK_CHECK(101);
             }
         }
     }
-            SNK_DROP(_dyn_kws, _snk_known_1, kws, loop_1, mapping, name, item86_12, text);
-            SNK_DROP(valid); SNK_CHECK(86);
-    // L95: return "".join(out)
+            SNK_DROP(_dyn_kws, _snk_known_1, kws, loop_1, mapping, name, item93_12, text);
+            SNK_DROP(valid); SNK_CHECK(93);
+    // L102: return "".join(out)
     str tmp_10 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str("")), {out_}));
-            SNK_DROP(out_); SNK_CHECK(95);
+            SNK_DROP(out_); SNK_CHECK(102);
     return py::box(tmp_10);
 }
 
-// L97: def safe_substitute(self, mapping=_nothing, /, **kws):
+// L104: def safe_substitute(self, mapping=_nothing, /, **kws):
 Any Template::safe_substitute(Any mapping, dict<str, Any> _dyn_kws)
 {
     SNK_LIB_FRAME(Any);
@@ -487,7 +494,7 @@ Any Template::safe_substitute(Any mapping, dict<str, Any> _dyn_kws)
     static constinit const py::dyn::Site site_append_7{"append"};
     static constinit const py::dyn::Site site_join_1{"join"};
             SNK_ROOTS_IN(py::ctx(), this, mapping, _dyn_kws, (Any) kws, (Any) out_, (Any) text,
-                    (Any) name, (Any) valid, (Any) item99_12, (Any) _snk_known_1,
+                    (Any) name, (Any) valid, (Any) item106_12, (Any) _snk_known_1,
                     (py::dyn::Loop) loop_1, (std::tuple<Any, Any, Any>) held, (Any) tmp_4,
                     (Any) tmp_5, (str) tmp_6, (Any) tmp_7, (Any) tmp_8, (str) tmp_9);
 
@@ -501,38 +508,38 @@ Any Template::safe_substitute(Any mapping, dict<str, Any> _dyn_kws)
 
     Any valid = py::dyn::unbound();  SNK_KEEP(valid);
 
-    // L97: _nothing
-    bool tmp_1 = py::dyn::is_omitted(mapping);  SNK_CHECK(97);
+    // L104: _nothing
+    bool tmp_1 = py::dyn::is_omitted(mapping);  SNK_CHECK(104);
     if (tmp_1) {
         mapping = _dyn_string::snk_u_Zudyndef_TemplateZd_safe_substituteZd_mapping;
                 SNK_KEEP(mapping);
     }
     out_ = py::box(list<Any>::to_fill());  SNK_KEEP(out_);
-    Any item99_12;  SNK_KEEP(item99_12);
-    // L99: for text, name, valid in self._snk_known():
-    //          if not valid:
-    //              out.append("$")
-    //          elif name is None:
-    //              out.append(text)
-    //          elif name in kws:
-    //              out.append(str(kws[name]))
-    //          else:
-    //              try:
-    //                  out.append(str(mapping[name]))
-    //              except KeyError:
-    //                  out.append(text)
-    Any _snk_known_1 = _snk_known();  SNK_KEEP(_snk_known_1); SNK_CHECK(99);
-    py::dyn::Loop loop_1 = py::dyn::loop_apart(_snk_known_1);  SNK_KEEP(loop_1); SNK_CHECK(99);
-    while (loop_1.next(item99_12)) {  SNK_KEEP(item99_12);
+    Any item106_12;  SNK_KEEP(item106_12);
+    // L106: for text, name, valid in self._snk_known():
+    //           if not valid:
+    //               out.append("$")
+    //           elif name is None:
+    //               out.append(text)
+    //           elif name in kws:
+    //               out.append(str(kws[name]))
+    //           else:
+    //               try:
+    //                   out.append(str(mapping[name]))
+    //               except KeyError:
+    //                   out.append(text)
+    Any _snk_known_1 = _snk_known();  SNK_KEEP(_snk_known_1); SNK_CHECK(106);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(_snk_known_1);  SNK_KEEP(loop_1); SNK_CHECK(106);
+    while (loop_1.next(item106_12)) {  SNK_KEEP(item106_12);
         std::tuple<Any, Any, Any> held =
                 [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
-                py::dyn::item(t, 1), py::dyn::item(t, 2)}; }(py::dyn::unpacked(item99_12, 3));
+                py::dyn::item(t, 1), py::dyn::item(t, 2)}; }(py::dyn::unpacked(item106_12, 3));
                 SNK_KEEP(held);
-        auto& [_dyn_text_99_8, _dyn_name_99_8, _dyn_valid_99_8] = held;  SNK_CHECK(99);
-        text = _dyn_text_99_8;  SNK_KEEP(text);
-        name = _dyn_name_99_8;  SNK_KEEP(name);
-        valid = _dyn_valid_99_8;  SNK_KEEP(valid);
-        // L100: if not valid:
+        auto& [_dyn_text_106_8, _dyn_name_106_8, _dyn_valid_106_8] = held;  SNK_CHECK(106);
+        text = _dyn_text_106_8;  SNK_KEEP(text);
+        name = _dyn_name_106_8;  SNK_KEEP(name);
+        valid = _dyn_valid_106_8;  SNK_KEEP(valid);
+        // L107: if not valid:
         //           out.append("$")
         //       elif name is None:
         //           out.append(text)
@@ -543,54 +550,54 @@ Any Template::safe_substitute(Any mapping, dict<str, Any> _dyn_kws)
         //               out.append(str(mapping[name]))
         //           except KeyError:
         //               out.append(text)
-        bool tmp_2 = py::dyn::truth(valid);  SNK_CHECK(100);
+        bool tmp_2 = py::dyn::truth(valid);  SNK_CHECK(107);
         if (!tmp_2) {
-            py::dyn::callmethod(site_append_1, out_, {py::box(str("$"))});  SNK_CHECK(101);
+            py::dyn::callmethod(site_append_1, out_, {py::box(str("$"))});  SNK_CHECK(108);
         } else if (name.is_none()) {
-            py::dyn::callmethod(site_append_2, out_, {text});  SNK_CHECK(103);
+            py::dyn::callmethod(site_append_2, out_, {text});  SNK_CHECK(110);
         } else {
-            // L104: elif name in kws:
+            // L111: elif name in kws:
             //           out.append(str(kws[name]))
             //       else:
             //           try:
             //               out.append(str(mapping[name]))
             //           except KeyError:
             //               out.append(text)
-            bool tmp_3 = py::dyn::is_in(name, kws);  SNK_CHECK(104);
+            bool tmp_3 = py::dyn::is_in(name, kws);  SNK_CHECK(111);
             if (tmp_3) {
-                // L105: out.append(str(kws[name]))
+                // L112: out.append(str(kws[name]))
                 Any tmp_4 = py::dyn::method_there(site_append_3, out_);
-                        SNK_KEEP(tmp_4); SNK_CHECK(105);
-                Any tmp_5 = py::dyn::getitem(kws, name);  SNK_KEEP(tmp_5); SNK_CHECK(105);
+                        SNK_KEEP(tmp_4); SNK_CHECK(112);
+                Any tmp_5 = py::dyn::getitem(kws, name);  SNK_KEEP(tmp_5); SNK_CHECK(112);
                 str tmp_6 = py::dyn::as_str(py::dyn::str_text(tmp_5));
-                        SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK(105);
+                        SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK(112);
                 py::dyn::callmethod(site_append_4, tmp_4, {py::box(tmp_6)});
-                        SNK_DROP(tmp_4, tmp_6); SNK_CHECK(105);
+                        SNK_DROP(tmp_4, tmp_6); SNK_CHECK(112);
             } else {
                 SNK_TRY {
-                    // L108: out.append(str(mapping[name]))
+                    // L115: out.append(str(mapping[name]))
                     Any tmp_7 = py::dyn::method_there(site_append_5, out_);
-                            SNK_KEEP(tmp_7); SNK_CHECK(108);
-                    Any tmp_8 = py::dyn::getitem(mapping, name);  SNK_KEEP(tmp_8); SNK_CHECK(108);
+                            SNK_KEEP(tmp_7); SNK_CHECK(115);
+                    Any tmp_8 = py::dyn::getitem(mapping, name);  SNK_KEEP(tmp_8); SNK_CHECK(115);
                     str tmp_9 = py::dyn::as_str(py::dyn::str_text(tmp_8));
-                            SNK_KEEP(tmp_9); SNK_DROP(tmp_8); SNK_CHECK(108);
+                            SNK_KEEP(tmp_9); SNK_DROP(tmp_8); SNK_CHECK(115);
                     py::dyn::callmethod(site_append_6, tmp_7, {py::box(tmp_9)});
-                            SNK_DROP(tmp_7, tmp_9); SNK_CHECK(108);
+                            SNK_DROP(tmp_7, tmp_9); SNK_CHECK(115);
                 } SNK_EXCEPT(KeyError) {
-                    py::dyn::callmethod(site_append_7, out_, {text});  SNK_CHECK(110);
+                    py::dyn::callmethod(site_append_7, out_, {text});  SNK_CHECK(117);
                 } SNK_END_TRY
             }
         }
     }
-            SNK_DROP(_dyn_kws, _snk_known_1, kws, loop_1, mapping, name, item99_12, text);
-            SNK_DROP(valid); SNK_CHECK(99);
-    // L111: return "".join(out)
+            SNK_DROP(_dyn_kws, _snk_known_1, kws, loop_1, mapping, name, item106_12, text);
+            SNK_DROP(valid); SNK_CHECK(106);
+    // L118: return "".join(out)
     str tmp_10 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str("")), {out_}));
-            SNK_DROP(out_); SNK_CHECK(111);
+            SNK_DROP(out_); SNK_CHECK(118);
     return py::box(tmp_10);
 }
 
-// L113: def is_valid(self):
+// L120: def is_valid(self):
 Any Template::is_valid()
 {
     SNK_LIB_FRAME(Any);
@@ -598,35 +605,35 @@ Any Template::is_valid()
     Any _ = py::dyn::unbound();
     _ = py::dyn::unbound();
     Any valid = py::dyn::unbound();
-    Any item114_12;
-            SNK_ROOTS_IN(py::ctx(), this, _, valid, item114_12, (Any) _snk_known_1,
+    Any item121_12;
+            SNK_ROOTS_IN(py::ctx(), this, _, valid, item121_12, (Any) _snk_known_1,
                     (py::dyn::Loop) loop_1, (std::tuple<Any, Any, Any>) held);
-    // L114: for _, _, valid in self._snk_known():
+    // L121: for _, _, valid in self._snk_known():
     //           if not valid:
     //               return False
-    Any _snk_known_1 = _snk_known();  SNK_KEEP(_snk_known_1); SNK_CHECK(114);
-    py::dyn::Loop loop_1 = py::dyn::loop_apart(_snk_known_1);  SNK_KEEP(loop_1); SNK_CHECK(114);
-    while (loop_1.next(item114_12)) {  SNK_KEEP(item114_12);
+    Any _snk_known_1 = _snk_known();  SNK_KEEP(_snk_known_1); SNK_CHECK(121);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(_snk_known_1);  SNK_KEEP(loop_1); SNK_CHECK(121);
+    while (loop_1.next(item121_12)) {  SNK_KEEP(item121_12);
         std::tuple<Any, Any, Any> held =
                 [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
-                py::dyn::item(t, 1), py::dyn::item(t, 2)}; }(py::dyn::unpacked(item114_12, 3));
+                py::dyn::item(t, 1), py::dyn::item(t, 2)}; }(py::dyn::unpacked(item121_12, 3));
                 SNK_KEEP(held);
-        auto& [unpacked114, snk_u_Zudyn_ZuZu114_8, _dyn_valid_114_8] = held;  SNK_CHECK(114);
-        _ = snk_u_Zudyn_ZuZu114_8;  SNK_KEEP(_);
-        _ = snk_u_Zudyn_ZuZu114_8;  SNK_KEEP(_);
-        valid = _dyn_valid_114_8;  SNK_KEEP(valid);
-        // L115: if not valid:
+        auto& [unpacked121, snk_u_Zudyn_ZuZu121_8, _dyn_valid_121_8] = held;  SNK_CHECK(121);
+        _ = snk_u_Zudyn_ZuZu121_8;  SNK_KEEP(_);
+        _ = snk_u_Zudyn_ZuZu121_8;  SNK_KEEP(_);
+        valid = _dyn_valid_121_8;  SNK_KEEP(valid);
+        // L122: if not valid:
         //           return False
-        bool tmp_1 = py::dyn::truth(valid);  SNK_CHECK(115);
+        bool tmp_1 = py::dyn::truth(valid);  SNK_CHECK(122);
         if (!tmp_1) {
             return py::box(false);
         }
     }
-            SNK_DROP(_, _snk_known_1, loop_1, item114_12, valid); SNK_CHECK(114);
+            SNK_DROP(_, _snk_known_1, loop_1, item121_12, valid); SNK_CHECK(121);
     return py::box(true);
 }
 
-// L119: def get_identifiers(self):
+// L126: def get_identifiers(self):
 Any Template::get_identifiers()
 {
     SNK_LIB_FRAME(Any);
@@ -636,34 +643,34 @@ Any Template::get_identifiers()
     Any _ = py::dyn::unbound();
     Any name = py::dyn::unbound();
     _ = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, ids, _, name, (Any) item121_12, (Any) _snk_known_1,
+            SNK_ROOTS_IN(py::ctx(), this, ids, _, name, (Any) item128_12, (Any) _snk_known_1,
                     (py::dyn::Loop) loop_1, (std::tuple<Any, Any, Any>) held);
     ids = py::box(list<Any>::to_fill());  SNK_KEEP(ids);
-    Any item121_12;  SNK_KEEP(item121_12);
-    // L121: for _, name, _ in self._snk_known():
+    Any item128_12;  SNK_KEEP(item128_12);
+    // L128: for _, name, _ in self._snk_known():
     //           if name is not None and name not in ids:
     //               ids.append(name)
-    Any _snk_known_1 = _snk_known();  SNK_KEEP(_snk_known_1); SNK_CHECK(121);
-    py::dyn::Loop loop_1 = py::dyn::loop_apart(_snk_known_1);  SNK_KEEP(loop_1); SNK_CHECK(121);
-    while (loop_1.next(item121_12)) {  SNK_KEEP(item121_12);
+    Any _snk_known_1 = _snk_known();  SNK_KEEP(_snk_known_1); SNK_CHECK(128);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(_snk_known_1);  SNK_KEEP(loop_1); SNK_CHECK(128);
+    while (loop_1.next(item128_12)) {  SNK_KEEP(item128_12);
         std::tuple<Any, Any, Any> held =
                 [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
-                py::dyn::item(t, 1), py::dyn::item(t, 2)}; }(py::dyn::unpacked(item121_12, 3));
+                py::dyn::item(t, 1), py::dyn::item(t, 2)}; }(py::dyn::unpacked(item128_12, 3));
                 SNK_KEEP(held);
-        auto& [unpacked121, _dyn_name_121_8, snk_u_Zudyn_ZuZu121_8] = held;  SNK_CHECK(121);
-        _ = snk_u_Zudyn_ZuZu121_8;  SNK_KEEP(_);
-        name = _dyn_name_121_8;  SNK_KEEP(name);
-        _ = snk_u_Zudyn_ZuZu121_8;  SNK_KEEP(_);
-        // L122: if name is not None and name not in ids:
+        auto& [unpacked128, _dyn_name_128_8, snk_u_Zudyn_ZuZu128_8] = held;  SNK_CHECK(128);
+        _ = snk_u_Zudyn_ZuZu128_8;  SNK_KEEP(_);
+        name = _dyn_name_128_8;  SNK_KEEP(name);
+        _ = snk_u_Zudyn_ZuZu128_8;  SNK_KEEP(_);
+        // L129: if name is not None and name not in ids:
         //           ids.append(name)
         if (!name.is_none()) {
-            bool tmp_1 = py::dyn::is_not_in(name, ids);  SNK_CHECK(122);
+            bool tmp_1 = py::dyn::is_not_in(name, ids);  SNK_CHECK(129);
             if (tmp_1) {
-                py::dyn::callmethod(site_append_1, ids, {name});  SNK_CHECK(123);
+                py::dyn::callmethod(site_append_1, ids, {name});  SNK_CHECK(130);
             }
         }
     }
-            SNK_KEEP(item121_12); SNK_CHECK(121);
+            SNK_KEEP(item128_12); SNK_CHECK(128);
     return ids;
 }
 
@@ -671,7 +678,7 @@ Any Template::get_identifiers()
 
 namespace snk::_dyn_string {
 
-// L12: def _is_start(c):
+// L15: def _is_start(c):
 Any _is_start(Any c)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
@@ -688,24 +695,24 @@ Any _is_start(Any c)
     static constinit const py::dyn::Site site_isascii_1{"isascii"};
     static constinit const py::dyn::Site site_isalpha_1{"isalpha"};
             SNK_ROOTS_IN(py::ctx(), c, (Any) boolop, (Any) boolop_2);
-    // L13: return c == "_" or c.isascii() and c.isalpha()
-    bool tmp_1 = py::dyn::eq(c, py::box(str("_")));  SNK_CHECK(13);
+    // L16: return c == "_" or c.isascii() and c.isalpha()
+    bool tmp_1 = py::dyn::eq(c, py::box(str("_")));  SNK_CHECK(16);
     Any boolop = py::box(tmp_1);  SNK_KEEP(boolop);
-    bool tmp_2 = py::dyn::truth(boolop);  SNK_CHECK(13);
+    bool tmp_2 = py::dyn::truth(boolop);  SNK_CHECK(16);
     if (!tmp_2) {
         Any boolop_2 = py::dyn::callmethod(site_isascii_1, c, {});
-                SNK_KEEP(boolop_2); SNK_CHECK(13);
-        bool tmp_3 = py::dyn::truth(boolop_2);  SNK_CHECK(13);
+                SNK_KEEP(boolop_2); SNK_CHECK(16);
+        bool tmp_3 = py::dyn::truth(boolop_2);  SNK_CHECK(16);
         if (tmp_3) {
             boolop_2 = py::dyn::callmethod(site_isalpha_1, c, {});
-                    SNK_KEEP(boolop_2); SNK_CHECK(13);
+                    SNK_KEEP(boolop_2); SNK_CHECK(16);
         }
         boolop = boolop_2;  SNK_KEEP(boolop);
     }
     return boolop;
 }
 
-// L16: def _is_id(c):
+// L19: def _is_id(c):
 Any _is_id(Any c)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
@@ -722,17 +729,17 @@ Any _is_id(Any c)
     static constinit const py::dyn::Site site_isascii_1{"isascii"};
     static constinit const py::dyn::Site site_isalnum_1{"isalnum"};
             SNK_ROOTS_IN(py::ctx(), c, (Any) boolop, (Any) boolop_2);
-    // L17: return c == "_" or c.isascii() and c.isalnum()
-    bool tmp_1 = py::dyn::eq(c, py::box(str("_")));  SNK_CHECK(17);
+    // L20: return c == "_" or c.isascii() and c.isalnum()
+    bool tmp_1 = py::dyn::eq(c, py::box(str("_")));  SNK_CHECK(20);
     Any boolop = py::box(tmp_1);  SNK_KEEP(boolop);
-    bool tmp_2 = py::dyn::truth(boolop);  SNK_CHECK(17);
+    bool tmp_2 = py::dyn::truth(boolop);  SNK_CHECK(20);
     if (!tmp_2) {
         Any boolop_2 = py::dyn::callmethod(site_isascii_1, c, {});
-                SNK_KEEP(boolop_2); SNK_CHECK(17);
-        bool tmp_3 = py::dyn::truth(boolop_2);  SNK_CHECK(17);
+                SNK_KEEP(boolop_2); SNK_CHECK(20);
+        bool tmp_3 = py::dyn::truth(boolop_2);  SNK_CHECK(20);
         if (tmp_3) {
             boolop_2 = py::dyn::callmethod(site_isalnum_1, c, {});
-                    SNK_KEEP(boolop_2); SNK_CHECK(17);
+                    SNK_KEEP(boolop_2); SNK_CHECK(20);
         }
         boolop = boolop_2;  SNK_KEEP(boolop);
     }
@@ -754,9 +761,9 @@ void snk_h_top()
     _dyn_string::snk_u_Zudyndef_TemplateZd_safe_substituteZd_mapping =
             py::stored_global<Any>(py::dyn::unbound());
 
-    // L20: _nothing = {}
-    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(20);
-    _dyn_string::_nothing = py::stored_global<Any>(tmp_1);  SNK_CHECK(20);
+    // L23: _nothing = {}
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(23);
+    _dyn_string::_nothing = py::stored_global<Any>(tmp_1);  SNK_CHECK(23);
 
     _dyn_string::snk_u_Zudyndef_TemplateZd_substituteZd_mapping =
             py::stored_global<Any>(_dyn_string::_nothing);

@@ -808,6 +808,9 @@ let rec ann_ty menv (e : A.expr) : ty =
     when (match Hashtbl.find_opt menv.globals n with
         | Some (GClass c) -> List.mem c.cname [ "PathLike"; "DirEntry"; "TemporaryDirectory" ] && Stdmods.is_std_module c.cmod | _ -> false) ->
     ann_ty menv { e with desc = A.Name n }
+  (* ExceptionGroup[ValueError]: its exceptions are BaseExceptions to the checker *)
+  | A.Subscript (({ desc = A.Name n; _ } as c), _)
+    when (match Hashtbl.find_opt menv.globals n with Some (GClass c) -> is_group c || is_base_group c | _ -> false) -> ann_ty menv c
   | A.Subscript ({ desc = A.Name "list"; _ }, t) -> TList (ann_ty menv t)
   | A.Subscript ({ desc = A.Name "tuple"; _ }, { desc = A.Tuple [ t; { desc = A.Constant A.Ellipsis; _ } ]; _ }) ->
     TTupleOf (ann_ty menv t)
@@ -1258,7 +1261,7 @@ let rec unboxable (t : ty) =
     else None in
   match t with
   | TNone | TBool | TInt | TFloat | TStr | TBytes | TByteArray | TAny -> None
-  | TArray _ when Hashtbl.length dynamic_mods > 0 -> None
+  | TArray _ | TTraceback | TOptional TTraceback when Hashtbl.length dynamic_mods > 0 -> None
   | TLiteral (b, _) -> unboxable b
   | TMaybe t -> unboxable t
   | TVar n when Hashtbl.mem protocol_tvars n -> class_problem (Hashtbl.find protocol_tvars n)   (* a Protocol parameter *)
@@ -1301,6 +1304,8 @@ let into_ h f =
   end
 let into ?who hinted f = into_ (if hinted then Hinted else Inferred who) f
 
+(* Whether an object of dynamic code may be an int or a str: an IntEnum's member, one of a class below int (stdlib/_dyn_values.py) *)
+let objects_as_prims () = Hashtbl.mem dynamic_mods "_enum" || Hashtbl.mem dynamic_mods "_dyn_values"
 let suspect () = match !into_hinted with
   | Inferred (Some (Param (m, l))) -> Anys.suspect := Option.map (fun f -> Anys.Param_at (f, l)) (Hashtbl.find_opt mod_files m)
   | Inferred (Some (Attr f)) -> Anys.suspect := Some (Anys.Attr f)
@@ -1728,7 +1733,7 @@ let rec dyn_reads_as (t : ty) =
      its own types' values *)
   | TFunc (ps, r) -> List.for_all (fun p -> p = TAny) ps && (r = TAny || r = TNone)
   | TIter t | TGen (t, _, _) -> t = TAny
-  | TClass _ | TEnum _ -> unboxable t = None
+  | TClass _ | TEnum _ | TTraceback -> unboxable t = None
   | TTuple ts -> List.for_all dyn_reads_as ts   (* a copy *)
   (* (it becomes the typed one, or a copy where that is only read: Semantic.Given) *)
   | TDict (k, v) -> table t && dyn_reads_as k && dyn_reads_as v
@@ -2187,7 +2192,7 @@ let read_as_proved ~target (e : expr) =
     if (match target with TUnion _ -> true | _ -> false) then Some (dyn_to e.loc ~target e) else
     (* (in a program with Enums of dynamic code the read takes an IntEnum's member as its int, a StrEnum's as its str) *)
     let e = match target with
-      | (TInt | TStr) when Hashtbl.mem dynamic_mods "_enum" -> dyn "builtin:exact" TAny e.loc [ e; mk (Str (ty_name target)) TStr e.loc ]
+      | (TInt | TStr) when objects_as_prims () -> dyn "builtin:exact" TAny e.loc [ e; mk (Str (ty_name target)) TStr e.loc ]
       | _ -> e in
     Some (Builtin_facts.call_ bk target e.loc [ e ] [ 0 ])
   (* (what the solver finds no way to: a base's __init__ that every class below replaces. Any type will do, and the test says one that comes) *)

@@ -458,7 +458,7 @@ let cpython_diffs (p : program) =
         | _, None -> true)
     && (match base with Some f -> f < 0.0 | None -> true) in
   let row5 loc =
-    may loc ~hint:"use math.sqrt() or math.pow(), which raise ValueError as CPython's do, or test the base first"
+    if not (Syntax.Complex_forms.in_copy loc) then may loc ~hint:"use math.sqrt() or math.pow(), which raise ValueError as CPython's do, or test the base first"
       "a negative float to a fractional power is a nan, where CPython gives a complex number (SPEC.md 4.3 row 5)" in
   let rec has_str = function
     | TStr -> true

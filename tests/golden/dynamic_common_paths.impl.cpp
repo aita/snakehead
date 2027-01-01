@@ -25,6 +25,7 @@ import _dyn_functools;
 import _dyn_itertools;
 import _dyn_operator;
 import _dyn_slice;
+import _dyn_snakehead_complex;
 import functools;
 import itertools;
 import operator_;
@@ -1332,7 +1333,8 @@ Any lambda_closure_12::operator()(Any t)
     SNK_DEF("<lambda>", 150, Any);  SNK_ROOTS(t, (Any) tmp_1);
 
     // L150: t[1:]
-    Any tmp_1 = py::dyn::getslice(t, py::box(Int(1)), Any(), Any());
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "getslice",
+            {t, py::box(Int(1)), Any(), Any(), py::box(&::snk::_dyn_slice::slice::descriptor)});
             SNK_KEEP(tmp_1); SNK_DROP(t); SNK_CHECK_GC(150);
     return tmp_1;
 }
@@ -1370,8 +1372,9 @@ void orders()
             SNK_KEEP(tmp_2); SNK_CHECK_GC(149);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "sorted", {texts});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(149);
-    Any tmp_4 = py::dyn::getslice(tmp_3, Any(), Any(), py::box(Int(-1)));
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(149);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "getslice",
+            {tmp_3, Any(), Any(), py::box(Int(-1)),
+            py::box(&::snk::_dyn_slice::slice::descriptor)});  SNK_KEEP(tmp_4); SNK_CHECK_GC(149);
     bool tmp_5 = py::dyn::eq(tmp_2, tmp_4);  SNK_CHECK(149);
     py::print(tmp_1, tmp_5);  SNK_CHECK_GC(149);
     // L150: print(sorted(texts, key=lambda t: t[1:]), max(texts), min(texts))
@@ -1436,8 +1439,9 @@ void snk_h_top()
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
                     (Any) tmp_7, (Any) tmp_8, (py::shadow::ErasedWide) held,
                     (Any) _dyn_part_158_0_item_1);
-    ::snk::_dyn_bases::snk_h_init();  SNK_GC();
+    ::snk::_dyn_bases::snk_h_init();  SNK_CHECK_GC(3);
     ::snk::_dyn_slice::snk_h_init();  SNK_CHECK(3);
+    ::snk::_dyn_snakehead_complex::snk_h_init();  SNK_CHECK(3);
 
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(6);
     ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK(7);
@@ -1526,6 +1530,10 @@ void snk_h_top()
             py::dyn::call(part_2, {});  SNK_CHECK(160);
         }
     }
+    // L3: """What loops call most, by the short way and by what the short way leaves alone:
+    //         list(chain), a list's pop, a bound __next__,
+    //     o.m(*xs), slice(), attrgetter, partial, `in` of a set, and strs sorted by their first
+    //         bytes."""
 }
 
 // The module's initialisation (dynamic_common_paths.py's top): it runs once, at the first import of

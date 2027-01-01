@@ -235,7 +235,7 @@ Any counted(Any n, Any start);
 Any deep(Any v, Any n);
 
 // L215: def put_two(o):
-SNK_SMALL Any put_two(Any o);
+SNK_SMALL Any put_two(Put* o);
 
 // L219: def put_one(o):
 SNK_SMALL Int put_one(Put* o);
@@ -244,10 +244,10 @@ SNK_SMALL Int put_one(Put* o);
 SNK_SMALL Int get_three(Put* o);
 
 // L227: def get_two(o):
-SNK_SMALL Any get_two(Any o);
+SNK_SMALL Any get_two(Put* o);
 
 // L231: def tells(f, o):
-std::variant<Int, str> tells(Any f, Put* o);
+Any tells(Any f, Put* o);
 
 // L67: lambda:
 struct lambda_closure_0 {

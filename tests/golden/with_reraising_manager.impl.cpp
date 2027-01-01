@@ -303,10 +303,11 @@ void snk_h_top()
             (py::shadow::ErasedWide) held, (fn<Int(Int)>) f_item_1, (fn<Int(Int)>) f_1,
             (str) tmp_1);
 
-    // L56: print(a(1, 1), a(1, 2), a("t", 0), b(5, 0), b(5, 1), b(5, 2), b(None, 0))
+    ::snk::contextlib::snk_h_init();  SNK_GC();
 
+    // L56: print(a(1, 1), a(1, 2), a("t", 0), b(5, 0), b(5, 1), b(5, 2), b(None, 0))
     str a_1 = with_reraising_manager::a(std::variant<Int, str>{std::in_place_index<0>, 1}, 1);
-            SNK_KEEP(a_1); SNK_CHECK_GC(56);
+            SNK_KEEP(a_1); SNK_CHECK(56);
     str a_2 = with_reraising_manager::a(std::variant<Int, str>{std::in_place_index<0>, 1}, 2);
             SNK_KEEP(a_2); SNK_CHECK(56);
     str a_3 = with_reraising_manager::a(std::variant<Int, str>{std::in_place_index<1>, "t"}, 0);

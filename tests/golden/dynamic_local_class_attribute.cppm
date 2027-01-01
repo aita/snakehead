@@ -25,6 +25,7 @@ using py::Any, py::Object;
 export namespace snk::dynamic_local_class_attribute {
 
 // L7: class Said:
+// said
 struct snk_u_writtenZpZflocalsZgZpSaid : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -32,8 +33,8 @@ struct snk_u_writtenZpZflocalsZgZpSaid : Object {
     void trace_fields(py::Tracer&) const;
 };
 
-inline Any snk_u_Zudyncls_writtenZpZflocalsZgZpSaidZd_ZuZudoc_Zu{};
 inline Any snk_u_Zudyncls_writtenZpZflocalsZgZpSaidZd_name{};
+inline bool snk_h_set_Zudyncls_writtenZpZflocalsZgZpSaidZd_name{};
 
 // L6: def written():
 void written();
@@ -41,7 +42,6 @@ void written();
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, snk_u_Zudyncls_writtenZpZflocalsZgZpSaidZd_ZuZudoc_Zu);
     py::trace(tracer, snk_u_Zudyncls_writtenZpZflocalsZgZpSaidZd_name);
 }
 
@@ -52,7 +52,7 @@ void snk_h_top();
 //         import of the module (again after one that raised).
 void snk_h_init();
 
-// L0: """A class attribute of a class defined inside a function, held in a local of the C++ while
+// L3: """A class attribute of a class defined inside a function, held in a local of the C++ while
 //         it is compared.""" def written():
 void snk_h_start();
 

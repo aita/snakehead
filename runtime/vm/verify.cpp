@@ -41,6 +41,7 @@ struct NativeRule {
     std::string_view name, rule;
 };
 constexpr NativeRule native_rules[] = {
+    {"pickle.blank", "a>a"}, {"types.about", "a>a"}, {"types.attributes", "a>a"},   // (pickle_blank: None for a class that has more than Anys)
     // (the last argument of the "b." ones: which of their other arguments are left out)
     {"b.add", "BBi>B"}, {"b.contains", "BBi>b"}, {"b.contains_i", "Bii>b"}, {"b.decode_ascii", "Bi>s"}, {"b.decode_latin1", "Bi>s"},
     {"b.decode_named", "Bssi>s"}, {"b.decode_utf8", "Bi>s"}, {"b.eq", "BBi>b"}, {"b.get", "Bii>i"}, {"b.hex", "Bi>s"}, {"b.len", "Bi>i"},
@@ -64,7 +65,7 @@ constexpr NativeRule native_rules[] = {
     {"import.from", "ss>a"}, {"import.module", "s>a"}, {"import.path", ">S"}, {"import.refused", ">s"}, {"int.bit_count", "i>i"}, {"int.bit_length", "i>i"}, {"int.from_bytes", "Bsb>i"},
     {"int.to_bytes", "iisb>M"}, {"int_base", "si>i"}, {"len_result", "i>i"}, {"list.as_floats", "J>F"}, {"list.sort_f", "F?b>n"},
     {"list.sort_i", "J?b>n"}, {"list.sort_s", "S?b>n"}, {"math.acos", "f>f"}, {"math.acosh", "f>f"}, {"math.asin", "f>f"},
-    {"math.asinh", "f>f"}, {"math.atan", "f>f"}, {"math.atan2", "ff>f"}, {"math.atanh", "f>f"}, {"math.cbrt", "f>f"},
+    {"math.asinh", "f>f"}, {"math.atan", "f>f"}, {"math.atan2", "ff>f"}, {"math.atanh", "f>f"}, {"math.c_hypot", "ff>f"}, {"math.cbrt", "f>f"},
     {"math.ceil", "f>i"}, {"math.copysign", "ff>f"}, {"math.cos", "f>f"}, {"math.cosh", "f>f"}, {"math.erf", "f>f"}, {"math.erfc", "f>f"},
     {"math.exp", "f>f"}, {"math.exp2", "f>f"}, {"math.expm1", "f>f"}, {"math.fabs", "f>f"}, {"math.floor", "f>i"}, {"math.fma", "fff>f"},
     {"math.fmod", "ff>f"}, {"math.frexp_exponent", "f>i"}, {"math.frexp_mantissa", "f>f"}, {"math.gamma", "f>f"}, {"math.gcd2", "ii>i"},
@@ -92,6 +93,8 @@ constexpr NativeRule native_rules[] = {
     {"tdesc.qualname", "T>s"}, {"tdesc.repr", "T>s"}, {"tdesc.sub", "TT>b"}, {"time.perf_counter", ">f"}, {"time.perf_counter_ns", ">i"},
     {"time.sleep", "f>n"}, {"time.sleep_any", "a>n"}, {"time.time", ">f"}, {"time.time_ns", ">i"}, {"type.name", "o>s"},
     {"type.of", "o>T"}, {"undeclined", "b>b"},
+    {"exc.group_begin", "es>n"}, {"exc.group_add", "ee>n"}, {"exc.group_size", "e>i"}, {"exc.group_item", "ei>e"}, {"exc.copy_metadata", "ee>n"},
+    {"exc.same_metadata", "ee>b"}, {"exc.handle_now", "e>n"},
 };
 
 // The dynamic operation "builtin", by the function's name: how many arguments it takes at least and at most, and the
@@ -104,22 +107,22 @@ struct BuiltinRule {
 };
 constexpr std::uint8_t many = 255;
 constexpr BuiltinRule builtin_rules[] = {
-    {"abstract", 2, 2, 'a'}, {"copied", 2, 2, 'a'}, {"all", 0, many, 'a'}, {"any", 0, many, 'a'}, {"bin", 0, many, 'a'}, {"bound", 2, 2, 'a'}, {"bool", 0, many, 'a'}, {"bytearray", 0, many, 'a'},
-    {"bytes", 0, many, 'a'}, {"bytes_like", 1, 1, 'a'}, {"callable", 1, 1, 'a'}, {"ceil", 1, 1, 'a'}, {"chr", 0, many, 'a'},
+    {"__put__", 3, 3, 'a'}, {"abstract", 2, 2, 'a'}, {"copied", 2, 2, 'a'}, {"all", 0, many, 'a'}, {"any", 0, many, 'a'}, {"bin", 0, many, 'a'}, {"bound", 2, 2, 'a'}, {"bool", 0, many, 'a'}, {"bytearray", 0, many, 'a'},
+    {"bytes", 0, many, 'a'}, {"bytes_like", 1, 1, 'a'}, {"callable", 1, 1, 'a'}, {"ceil", 1, 1, 'a'}, {"chr", 0, many, 'a'}, {"complex_zero", 1, 1, 'a'},
     {"dataclass_fields", 1, 1, 'a'}, {"declined", 0, 0, 'b'}, {"defined", 2, 2, 'a'}, {"delegates", 1, 1, 'b'}, {"delslice", 5, 5, 'a'},
     {"dict", 0, many, 'a'}, {"dict_of", 0, many, 'a'}, {"digits_of", 1, 1, 'a'}, {"divmod", 0, many, 'a'}, {"enumerate", 0, many, 'a'},
     {"exact", 2, 2, 'a'}, {"filter", 0, many, 'a'}, {"float", 0, many, 'a'}, {"float_result", 2, 2, 'a'}, {"floor", 1, 1, 'a'},
     {"format", 0, many, 'a'}, {"free", 2, 2, 'a'}, {"frozenset", 0, many, 'a'}, {"fspath", 1, 1, 'a'}, {"getattr", 0, many, 'a'},
     {"getslice", 5, 5, 'a'}, {"hasattr", 0, many, 'a'}, {"hash", 1, 1, 'a'}, {"hex", 0, many, 'a'}, {"id", 0, many, 'a'}, {"in_left", 1, 1, 's'},
-    {"index_of", 1, 1, 'a'},
+    {"index_of", 1, 1, 'a'}, {"indexes", 1, 1, 'a'},
     {"int", 0, many, 'a'}, {"isinstance", 2, 2, 'b'}, {"isinstance_builtin", 2, 2, 'b'}, {"issubclass", 2, 2, 'b'}, {"iter", 0, many, 'a'}, {"list", 0, many, 'a'},
     {"map", 0, many, 'a'}, {"max", 0, many, 'a'}, {"method_held", 2, 2, 'a'}, {"method_there", 2, 2, 'a'}, {"min", 0, many, 'a'}, {"module_attribute", 2, 2, 'a'}, {"notimplemented", 0, 0, 'a'}, {"object", 0, many, 'a'},
-    {"oct", 0, many, 'a'}, {"omitted", 0, 0, 'a'}, {"ord", 0, many, 'a'}, {"pow", 0, many, 'a'}, {"protocol", 4, 4, 'a'}, {"range", 0, many, 'a'}, {"reversed", 0, many, 'a'},
+    {"oct", 0, many, 'a'}, {"omitted", 0, 0, 'a'}, {"ord", 0, many, 'a'}, {"pow", 0, many, 'a'}, {"protocol", 4, 4, 'a'}, {"range", 0, many, 'a'}, {"real", 1, 1, 'a'}, {"reals", 1, 1, 'a'}, {"reversed", 0, many, 'a'},
     {"round", 0, many, 'a'}, {"seq_index", 2, 2, 'a'}, {"set", 0, many, 'a'}, {"set_of", 0, many, 'a'}, {"set_ofc", 0, many, 'a'},
     {"setattr", 0, many, 'a'}, {"setslice", 6, 6, 'a'}, {"slice_bound", 2, 2, 'a'}, {"sorted", 0, many, 'a'}, {"str", 0, many, 'a'}, {"sum", 0, many, 'a'}, {"to_cause", 1, 1, 'a'}, {"to_raise", 1, 1, 'a'}, {"trunc", 1, 1, 'a'}, {"tuple", 0, many, 'a'},
     {"tuple_of", 1, 1, 'a'},
     {"type", 0, many, 'a'}, {"typeis", 2, 2, 'b'}, {"typename", 1, 1, 's'}, {"typeobj", 1, 1, 'a'}, {"unbound", 0, 0, 'a'}, {"vars", 1, 2, 'a'},
-    {"wraps", 2, 2, 'a'},
+    {"wraps", 2, 2, 'a'}, {"wrong_arguments", 1, many, 'a'},
     {"zip", 0, many, 'a'},
 };
 
@@ -1635,6 +1638,8 @@ struct Verifier {
                     letter(b + 1, 's');
                 if (f == "abstract" || f == "copied")   // (the engine looks whether the first is a class)
                     letter(b + 1, 's');
+                if (f == "wrong_arguments")
+                    letter(b, 's');
                 if (f == "protocol") {   // (the engine looks whether the first is a class)
                     letter(b + 1, 's');
                     letter(b + 2, 's');

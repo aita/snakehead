@@ -1142,6 +1142,7 @@ let repr_method (c : cls) : C.member =
   let fields = List.filter (fun (f : field) -> f.fopts.frepr) (dc_fields c) in
   (* the object's own class's name, as CPython's __qualname__, where a subclass may inherit it *)
   let named = (generic_of c).subclasses <> [] in
+  let own = if is_namedtuple c then Syntax.Nested.own_name c.cname else c.cname in   (* (a NamedTuple's: its __name__) *)
   (* a field's text that may run the program's code: made before, and nothing more after one that raised *)
   let before = ref [] in
   let first (f : field) c =
@@ -1151,7 +1152,7 @@ let repr_method (c : cls) : C.member =
   let parts = List.concat (List.mapi (fun i (f : field) ->
       let v = C.Id (Semantic.Names.cpp f.fname) in
       let label = (if i = 0 then "(" else ", ") ^ f.fname ^ "=" in
-      [ (if i = 0 && named then C.Id (c_string label) else C.Id (c_string ((if i = 0 then c.cname else "") ^ label)));
+      [ (if i = 0 && named then C.Id (c_string label) else C.Id (c_string ((if i = 0 then own else "") ^ label)));
         (match base_ty f.fty with
          | TStr -> C.Call (C.Id "snakehead::repr", [ v ])
          | TEnum { erepr = Some _; _ } -> first f (C.Call (C.Id "repr_text", [ v ]))   (* its own *)
@@ -1171,11 +1172,11 @@ let repr_method (c : cls) : C.member =
   let using = if List.exists (fun (f : field) -> match f.fty with TVar _ -> true | t -> open_optional t <> None) fields
     then [ C.s (C.ExprS (C.Id "using snakehead::repr_text")) ] else [] in
   let parts = match fields with
-    | [] -> [ C.Id (c_string (if named then "()" else c.cname ^ "()")) ]
+    | [] -> [ C.Id (c_string (if named then "()" else own ^ "()")) ]
     | _ -> parts @ [ C.Id (c_string ")") ] in
   (* __qualname__: the descriptor's name without the module that names a class of an imported
      module (snakehead::type_qual_name) *)
-  let parts = if named then C.Call (C.Id "snakehead::type_qual_name", [ C.Id "type" ]) :: parts else parts in
+  let parts = if named then C.Call (C.Id (if is_namedtuple c then "snakehead::type_short_name" else "snakehead::type_qual_name"), [ C.Id "type" ]) :: parts else parts in
   let prefix = if repr_above c then "" else if named then "virtual " else "" in
   C.MFunc { comment = [ "(the __repr__ @dataclass generates)" ]; ret = "snakehead::str"; name = "repr_"; params = [];
             qual = (if repr_above c then " const override" else " const"); inits = [];
@@ -1523,6 +1524,8 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
   in
   let base = match c.base with
     | Some { chost = Some q; _ } -> Some q
+    (* (an ExceptionGroup is an Exception, which has no fields that a BaseException has not: Hir.is_group) *)
+    | Some _ when is_base_group c -> Some "snakehead::Exception"
     | Some b when b.cbuiltin -> Some ("snakehead::" ^ b.cname)
     | Some b -> Some (cls_cpp b)
     | None -> if c.value then None else Some "snakehead::Object" in
@@ -1629,6 +1632,12 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
          (* its runtime type information: module, type id, and its ancestors (root first) as
             its display (COMPILER.md, "Runtime type information") *)
          let ancestors = List.rev (List.map desc_owner (strict_ancestors c)) in
+         (* (the display of an exception group's classes, whose first is at depth 2, so that Exception, of depth 1, is one of an
+            ExceptionGroup's: runtime/vm/vm.cpp makes the same) *)
+         let ancestors = match ancestors with
+           | root :: rest when List.exists is_base_group (c :: strict_ancestors c) ->
+             root :: (if List.exists is_group (c :: strict_ancestors c) then "snakehead::Exception" else root) :: rest
+           | xs -> xs in
          let display = match (ancestors, members_arg) with
            | [], None -> ""
            | [], Some t -> ", 0, nullptr, " ^ t

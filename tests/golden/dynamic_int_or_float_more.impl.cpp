@@ -398,7 +398,7 @@ void work(list<Any> out_, Int i)
 
     py::stack<Node> node_obj;  SNK_KEEP(node_obj);
     // L76: kept = [2 ** (70 + i), i + 0.5, i]
-    Any tmp_1 = py::dyn::arith(py::dyn::Op(7), py::box(Int(2)), py::box(70 + i));
+    Any tmp_1 = py::dyn::power(py::box(Int(2)), py::box(70 + i));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(76);
     double value_1{};
     SNK_REQUIRE(py::to_float(i, value_1), 76);

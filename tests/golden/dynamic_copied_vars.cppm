@@ -73,6 +73,8 @@ inline constexpr py::TypeTable C_table_{reflect_pool_, C_members_, C_by_name_, 2
 inline C* c{};
 inline Any d{};
 inline bool snk_h_set_d{};
+inline Any _dyn_d_20_0{};
+inline bool snk_h_set_Zudyn_d_20_0{};
 inline Any e{};
 inline bool snk_h_set_e{};
 
@@ -81,6 +83,7 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, c);
     py::trace(tracer, d);
+    py::trace(tracer, _dyn_d_20_0);
     py::trace(tracer, e);
 }
 

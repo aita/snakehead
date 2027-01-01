@@ -154,7 +154,7 @@ void take(Any v, Int n)
                 SNK_KEEP(held22_2); SNK_DROP(islice_1, pairwise_1); SNK_CHECK_GC(22);
         py::print_in_turn(held22, held22_2);  SNK_DROP(held22, held22_2); SNK_CHECK_GC(22);
     } SNK_EXCEPT(TypeError, e) {
-        py::print("TypeError", py::text_of_exception(e));  SNK_CHECK_GC(24);
+        py::print("TypeError", py::own_text_of_exception(e));  SNK_CHECK_GC(24);
     } SNK_END_TRY
 }
 
@@ -209,7 +209,8 @@ Any lambda_closure_0::operator()(Any x)
 void raising(Any g)
 {
     SNK_DEF("raising", 50, void);
-    SNK_ROOTS(g, (Any) x, (Any) tmp_1, (::snk::_dyn_itertools::takewhile*) takewhile_1);
+    SNK_ROOTS(g, (Any) x, (Any) tmp_1, (::snk::_dyn_itertools::takewhile*) takewhile_1,
+            (py::dyn::Loop) loop_1);
 
     SNK_TRY {
         Any x;  SNK_KEEP(x);
@@ -223,18 +224,16 @@ void raising(Any g)
                 [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
                 });  SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
         ::snk::_dyn_itertools::takewhile* takewhile_1 =
-                py::make<::snk::_dyn_itertools::takewhile>(tmp_1, g);
-                SNK_KEEP(takewhile_1); SNK_DROP(tmp_1);
-        SNK_TRY {
-            while (takewhile_1->snk_h_next(x)) {  SNK_KEEP(x); SNK_GC_POLL(52);
-                py::print(x);  SNK_CHECK(53);
-            }
-                    SNK_KEEP(x); SNK_CHECK(52);
-        } SNK_FINALLY {
-            py::close_generator(takewhile_1);  SNK_GC();
-        } SNK_END_TRY
+                py::init_rooted(py::make<::snk::_dyn_itertools::takewhile>(), tmp_1, g);
+                SNK_KEEP(takewhile_1); SNK_DROP(tmp_1); SNK_CHECK_GC(52);
+        py::dyn::Loop loop_1 = py::dyn::loop(py::box(takewhile_1));
+                SNK_KEEP(loop_1); SNK_DROP(takewhile_1); SNK_CHECK_GC(52);
+        while (loop_1.next(x)) {  SNK_KEEP(x); SNK_GC_POLL(52);
+            py::print(x);  SNK_CHECK(53);
+        }
+                SNK_DROP(loop_1, x); SNK_CHECK_GC(52);
     } SNK_EXCEPT(ValueError, e) {
-        py::print("ValueError", py::text_of_exception(e));  SNK_CHECK_GC(55);
+        py::print("ValueError", py::own_text_of_exception(e));  SNK_CHECK_GC(55);
     } SNK_END_TRY
 }
 

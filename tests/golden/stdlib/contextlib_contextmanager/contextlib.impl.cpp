@@ -21,8 +21,7 @@
 // Protocol method's result must be the same as the implementation's) and keeps its argument's
 // type. Not yet (SPEC.md 3.4): ExitStack,
 // the async forms (with async with), chdir,
-// AbstractContextManager, ContextDecorator (a context manager as a function decorator), and
-// suppress of an ExceptionGroup's members.
+// AbstractContextManager and ContextDecorator (a context manager as a function decorator).
 //
 // _GeneratorContextManager, closing, nullcontext and suppress, and the public docstrings, are
 // adapted from CPython 3.14's Lib/contextlib.py. Copyright (c) 2001 Python Software Foundation;
@@ -31,7 +30,7 @@
 // made by the decorated function's caller (Syntax.Ctxmgr) instead of by the class from the
 // function and its arguments, so no _recreate_cm; __exit__ always given the exception object
 // (SPEC.md 4.2), so no typ() for a value of None; `exc.__traceback__ = traceback` written
-// exc.with_traceback(traceback); suppress's classes tested one by one, and no ExceptionGroup.
+// exc.with_traceback(traceback); suppress's classes tested one by one.
 module;
 
 #include "snakehead/check.hpp"
@@ -39,36 +38,37 @@ module;
 module contextlib;
 
 import snakehead;
+import snakehead_group_parts;
 
 namespace snk::contextlib {
 
 namespace py = snakehead;
 using py::BaseException, py::Generator, py::RuntimeError, py::StopIteration, py::none, py::str;
 
-// L108: def __init__(self, gen: Generator[None, None, None]) -> None:
+// L109: def __init__(self, gen: Generator[None, None, None]) -> None:
 SNK_SMALL void GeneratorContextManagerNone_::init_(
         Generator<py::NoneType, py::NoneType, py::NoneType>* gen)
 {
     this->gen = py::stored<Generator<py::NoneType, py::NoneType, py::NoneType>*>(this, gen);
 }
 
-// L111: def __enter__(self) -> None:
+// L112: def __enter__(self) -> None:
 void GeneratorContextManagerNone_::enter_()
 {
     SNK_LIB_FRAME(void);
 
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
     SNK_TRY {
-        py::next_or_stop(this->gen);  SNK_CHECK(113);
+        py::next_or_stop(this->gen);  SNK_CHECK(114);
     } SNK_EXCEPT(StopIteration) {
-        // L115: raise RuntimeError("generator didn't yield") from None
+        // L116: raise RuntimeError("generator didn't yield") from None
         SNK_RAISE(
                 py::with_cause(py::exception_with<RuntimeError>(
-                py::box(str("generator didn't yield"))), nullptr), 115);
+                py::box(str("generator didn't yield"))), nullptr), 116);
     } SNK_END_TRY
 }
 
-// L117: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None, traceback:
+// L118: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None, traceback:
 //         TracebackType | None) -> bool:
 bool GeneratorContextManagerNone_::exit_(const py::Descriptor*, BaseException* value,
         py::Traceback* traceback)
@@ -79,12 +79,12 @@ bool GeneratorContextManagerNone_::exit_(const py::Descriptor*, BaseException* v
     bool result = false;
     bool returning = false;  SNK_ROOTS_IN(py::ctx(), this);
     if (value == none) {
-        // L122: return self._finish()
-        bool _finish_1 = _finish();  SNK_CHECK(122);
+        // L123: return self._finish()
+        bool _finish_1 = _finish();  SNK_CHECK(123);
         return _finish_1;
     }
     SNK_TRY {
-        py::throw_into(this->gen, value);  SNK_CHECK(124);
+        py::throw_into(this->gen, value);  SNK_CHECK(125);
     } SNK_EXCEPT(StopIteration, exc) {
         result = !py::same_object(exc, value);
         returning = true;
@@ -102,11 +102,11 @@ bool GeneratorContextManagerNone_::exit_(const py::Descriptor*, BaseException* v
             returning = true;
             return;
         }
-        // L141: raise
+        // L142: raise
         py::raise(exc);  SNK_PASS();
     } SNK_EXCEPT(BaseException, exc) {
         if (!py::same_object(exc, value)) {
-            // L148: raise
+            // L149: raise
             py::raise(exc);  SNK_PASS();
         }
         py::with_traceback(exc, traceback);
@@ -116,16 +116,16 @@ bool GeneratorContextManagerNone_::exit_(const py::Descriptor*, BaseException* v
     if (returning)
         return result;
     SNK_TRY {
-        // L152: raise RuntimeError("generator didn't stop after throw()")
+        // L153: raise RuntimeError("generator didn't stop after throw()")
         SNK_RAISE(py::exception_with<RuntimeError>(
-                py::box(str("generator didn't stop after throw()"))), 152);
+                py::box(str("generator didn't stop after throw()"))), 153);
     } SNK_FINALLY {
-        py::close_by_hand(this->gen);  SNK_CHECK(154);
+        py::close_by_hand(this->gen);  SNK_CHECK(155);
     } SNK_END_TRY
     return result;
 }
 
-// L156: def _finish(self) -> bool:
+// L157: def _finish(self) -> bool:
 // __exit__ of a body that raised nothing: the generator must end after its yield.
 bool GeneratorContextManagerNone_::_finish()
 {
@@ -134,7 +134,7 @@ bool GeneratorContextManagerNone_::_finish()
     bool result = false;
     bool returning = false;  SNK_ROOTS_IN(py::ctx(), this);
     SNK_TRY {
-        py::next_or_stop(this->gen);  SNK_CHECK(159);
+        py::next_or_stop(this->gen);  SNK_CHECK(160);
     } SNK_EXCEPT(StopIteration) {
         result = false;
         returning = true;
@@ -142,12 +142,33 @@ bool GeneratorContextManagerNone_::_finish()
     if (returning)
         return result;
     SNK_TRY {
-        // L163: raise RuntimeError("generator didn't stop")
-        SNK_RAISE(py::exception_with<RuntimeError>(py::box(str("generator didn't stop"))), 163);
+        // L164: raise RuntimeError("generator didn't stop")
+        SNK_RAISE(py::exception_with<RuntimeError>(py::box(str("generator didn't stop"))), 164);
     } SNK_FINALLY {
-        py::close_by_hand(this->gen);  SNK_CHECK(165);
+        py::close_by_hand(this->gen);  SNK_CHECK(166);
     } SNK_END_TRY
     return result;
+}
+
+// ../../stdlib/contextlib.py's top, which the initialisation runs.
+void snk_h_top()
+{
+    ::snk::snakehead_group_parts::snk_h_init();
+}
+
+// The module's initialisation (../../stdlib/contextlib.py's top): it runs once, at the first import
+//         of the module (again after one that raised).
+void snk_h_init()
+{
+    static bool done = false;
+    if (done) {
+        return;
+    }
+    done = true;
+    snk_h_top();
+    if (py::raised()) {
+        done = false;
+    }
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

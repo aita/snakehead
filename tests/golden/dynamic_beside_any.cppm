@@ -80,12 +80,9 @@ struct Mixed : ::snk::_enum::Enum {
 struct Pair : ::snk::_enum::Enum {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
-    Int y{};
-    std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L33: def __init__(self, x, y):
-    SNK_SMALL void init_(Any member_name_, Any member_value_, Int x, Int y);
+    SNK_SMALL void _init_Pair(Any x, Any y);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -162,20 +159,20 @@ struct NoHash : Base {
 
 inline Any snk_u_Zudyncls_ColourZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_ColourZd_ZuZumembers_Zu{};
+inline Any snk_u_Zudyncls_ColourZd_RED{};
+inline bool snk_h_set_Zudyncls_ColourZd_RED{};
+inline Any snk_u_Zudyncls_ColourZd_BLUE{};
+inline bool snk_h_set_Zudyncls_ColourZd_BLUE{};
 inline Any snk_u_Zudyncls_MixedZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_MixedZd_ZuZumembers_Zu{};
+inline Any snk_u_Zudyncls_MixedZd_ONE{};
+inline bool snk_h_set_Zudyncls_MixedZd_ONE{};
+inline Any snk_u_Zudyncls_MixedZd_TWO{};
+inline bool snk_h_set_Zudyncls_MixedZd_TWO{};
 inline Any snk_u_Zudyncls_PairZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_PairZd_ZuZumembers_Zu{};
 inline Any snk_u_Zudyncls_PairZd_A{};
 inline bool snk_h_set_Zudyncls_PairZd_A{};
-inline Colour* snk_u_Zudyncls_ColourZd_RED{};
-inline bool snk_h_set_Zudyncls_ColourZd_RED{};
-inline Colour* snk_u_Zudyncls_ColourZd_BLUE{};
-inline bool snk_h_set_Zudyncls_ColourZd_BLUE{};
-inline Mixed* snk_u_Zudyncls_MixedZd_ONE{};
-inline bool snk_h_set_Zudyncls_MixedZd_ONE{};
-inline Mixed* snk_u_Zudyncls_MixedZd_TWO{};
-inline bool snk_h_set_Zudyncls_MixedZd_TWO{};
 
 // L86: def __iter__(self):
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -316,13 +313,13 @@ void given(list<Int> xs);
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, snk_u_Zudyncls_ColourZd_ZuZumembers_Zu);
-    py::trace(tracer, snk_u_Zudyncls_MixedZd_ZuZumembers_Zu);
-    py::trace(tracer, snk_u_Zudyncls_PairZd_ZuZumembers_Zu);
-    py::trace(tracer, snk_u_Zudyncls_PairZd_A);
     py::trace(tracer, snk_u_Zudyncls_ColourZd_RED);
     py::trace(tracer, snk_u_Zudyncls_ColourZd_BLUE);
+    py::trace(tracer, snk_u_Zudyncls_MixedZd_ZuZumembers_Zu);
     py::trace(tracer, snk_u_Zudyncls_MixedZd_ONE);
     py::trace(tracer, snk_u_Zudyncls_MixedZd_TWO);
+    py::trace(tracer, snk_u_Zudyncls_PairZd_ZuZumembers_Zu);
+    py::trace(tracer, snk_u_Zudyncls_PairZd_A);
 }
 
 // dynamic_beside_any.py's top, which the initialisation runs.

@@ -97,7 +97,7 @@ struct S : ::snk::_enum::StrEnum {
     SNK_SMALL Any up();
 
     // L31: class S(str, enum.Enum):
-    SNK_SMALL str str_() override;
+    str str_() override;
 
     // L31: class S(str, enum.Enum):
     SNK_SMALL str format_(str spec) override;
@@ -111,7 +111,7 @@ struct N : ::snk::_enum::IntEnum {
     static const py::Descriptor descriptor;
 
     // L34: class N(int, enum.Enum):
-    SNK_SMALL str str_() override;
+    str str_() override;
 
     // L34: class N(int, enum.Enum):
     SNK_SMALL str format_(str spec) override;
@@ -125,11 +125,11 @@ inline Any _{};
 inline Any show2{};
 inline Any snk_u_Zudyncls_SZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_SZd_ZuZumembers_Zu{};
+inline Any snk_u_Zudyncls_SZd_A{};
+inline bool snk_h_set_Zudyncls_SZd_A{};
 inline Any snk_u_Zudyncls_NZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_NZd_ZuZumembers_Zu{};
-inline S* snk_u_Zudyncls_SZd_A{};
-inline bool snk_h_set_Zudyncls_SZd_A{};
-inline N* snk_u_Zudyncls_NZd_ONE{};
+inline Any snk_u_Zudyncls_NZd_ONE{};
 inline bool snk_h_set_Zudyncls_NZd_ONE{};
 
 // L9: ass In:
@@ -158,8 +158,8 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, _);
     py::trace(tracer, show2);
     py::trace(tracer, snk_u_Zudyncls_SZd_ZuZumembers_Zu);
-    py::trace(tracer, snk_u_Zudyncls_NZd_ZuZumembers_Zu);
     py::trace(tracer, snk_u_Zudyncls_SZd_A);
+    py::trace(tracer, snk_u_Zudyncls_NZd_ZuZumembers_Zu);
     py::trace(tracer, snk_u_Zudyncls_NZd_ONE);
 }
 

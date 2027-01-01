@@ -1,0 +1,8 @@
+snakehead-interface 1
+module complex_values (complex_values.py)
+imports snakehead_complex
+def mandel(c: complex) -> int: may raise OverflowError, KeyboardInterrupt, RecursionError; may allocate; escapes c
+def largest(zs: list[complex]) -> complex: may raise IndexError, OverflowError, KeyboardInterrupt, RecursionError; noalloc
+def $init() -> None: may raise ValueError, OverflowError, IndexError, TypeError, ZeroDivisionError, UnicodeEncodeError, KeyboardInterrupt, MemoryError, RecursionError, KeyError; may allocate
+def $start() -> None: may raise ValueError, OverflowError, IndexError, TypeError, ZeroDivisionError, UnicodeEncodeError, KeyboardInterrupt, MemoryError, RecursionError, KeyError; may allocate
+cpp-interface 00ee1a983dcd37393a28d111a145a5ce

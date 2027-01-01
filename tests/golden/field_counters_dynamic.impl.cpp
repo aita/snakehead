@@ -12,6 +12,7 @@ module;
 module field_counters_dynamic;
 
 import snakehead;
+import _dyn_docs;
 import copy;
 
 namespace snk::field_counters_dynamic {
@@ -40,15 +41,43 @@ SNK_SMALL void Hits::hit()
 }
 
 // L8: class Hits:
-SNK_SMALL str Hits::repr_()
+str Hits::repr_()
 {
     SNK_DEF("__repr__", 8, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this);
+    py::Unrooted unrooted_;
+            SNK_ROOTS(this, (Any) snk_u, (Any) module_of_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
+                    (Any) tmp_4, (Any) tmp_5, (Any) tmp_6);
+    // L8: class Hits:
+    //         def __init__(self):
+    //             self.seen: int = 0
+    //             self.left: int = 2**47
+    //             self.poked: int = 0
+    //             self.named: int = 0
+    //
+    //         def hit(self):
+    //             self.seen += 1
+    //             self.left -= 256
+    //             self.poked += 1
+    //             self.named += 1
 
-    return py::format("<", py::type_attr_module(py::type_of(this)), ".",
-            py::type_attr_name(py::type_of(this)), " object at ",
-            py::format_int(py::id_of(this), "#x"), ">");
+    Any snk_u = py::box(str("<"));  SNK_KEEP(snk_u); SNK_GC();
+    Any module_of_1 = ::snk::_dyn_docs::module_of(py::box(py::type_of(this)));
+            SNK_KEEP(module_of_1); SNK_CHECK_GC(8);
+    Any tmp_1 = py::dyn::add(snk_u, module_of_1);
+            SNK_KEEP(tmp_1); SNK_DROP(module_of_1, snk_u); SNK_CHECK(8);
+    Any tmp_2 = py::dyn::add(tmp_1, py::box(str(".")));
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(8);
+    Any tmp_3 = py::dyn::add(tmp_2, py::box(py::type_attr_name(py::type_of(this))));
+            SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(8);
+    Any tmp_4 = py::dyn::add(tmp_3, py::box(str(" object at ")));
+            SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(8);
+    Any tmp_5 = py::dyn::add(tmp_4, py::box(py::format_int(py::id_of(this), "#x")));
+            SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(8);
+    Any tmp_6 = py::dyn::add(tmp_5, py::box(str(">")));
+            SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK_GC(8);
+    str tmp_7 = py::dyn::to_str(tmp_6);  SNK_CHECK(8);
+    return tmp_7;
 }
 
 // (the __init__ @dataclass generates)
@@ -136,7 +165,7 @@ void main()
     SNK_DEF("main", 40, void);
     SNK_ROOTS((py::stack<Row>) row_obj, (py::stack<Row>) row_obj_1, (Hits*) h, (Any) copy_1,
             (Hits*) a, (Any) deepcopy_1, (Hits*) b, (Row*) r, (list<Any>) boxes, (Any) aug_item59_4,
-            (Any) item_1);
+            (Any) item_1, (Any) held61);
 
     py::stack<Row> row_obj;  SNK_KEEP(row_obj);
     py::stack<Row> row_obj_1;  SNK_KEEP(row_obj_1);
@@ -218,15 +247,27 @@ void main()
             ? (py::dyn::as_a<Hits>(item_1)->hit() , Any())
             : py::dyn::callmethod(site_hit_1, item_1, {}));
             SNK_DROP(a, b, copy_1, deepcopy_1, item_1, r, aug_item59_4); SNK_CHECK_GC(60);
-    py::print(py::box(boxes.slice(0, 2)), h->seen);  SNK_DROP(boxes, h); SNK_CHECK_GC(61);
+    // L61: print(boxes[:2], h.seen)
+    Any held61 = py::box(boxes.slice(0, 2));  SNK_KEEP(held61); SNK_DROP(boxes); SNK_GC();
+    std::int64_t held61_2 = h->seen;  SNK_DROP(h);
+    py::print(held61, held61_2);  SNK_DROP(held61); SNK_CHECK_GC(61);
 }
 
 // field_counters_dynamic.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Any) module_1, (Any) tmp_1);
 
-    ::snk::copy::snk_h_init();  SNK_GC();
+    ::snk::_dyn_docs::snk_h_init();  SNK_CHECK_GC(4);
+    ::snk::copy::snk_h_init();
+    // L4: import copy
+    Any module_1 = py::box(str("__main__"));  SNK_KEEP(module_1); SNK_GC();
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of",
+            {py::box(str("Hits")), Any(), py::box(str("Hits.__init__")), Any(),
+            py::box(str("Hits.__repr__")), Any(), py::box(str("Hits.hit")), Any(),
+            py::box(str("Row.add")), Any(), py::box(str("main")), Any(), py::box(str("poke")),
+            Any(), py::box(str("read")), Any()});  SNK_KEEP(tmp_1); SNK_CHECK_GC(4);
+    ::snk::_dyn_docs::note(module_1, tmp_1);  SNK_DROP(module_1, tmp_1); SNK_CHECK(4);
 
     field_counters_dynamic::main();  SNK_CHECK(64);
 }

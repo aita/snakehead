@@ -43,10 +43,9 @@ void snk_h_top()
 
     static constinit const py::dyn::Site site_name_1{"__name__"};
             SNK_ROOTS((py::shadow::ErasedWide) held, (Any) v_item_1, (Any) v_1, (str) tmp_1,
-                    (Any) v_2, (Any) v_3, (Any) v_4, (Any) v_5, (Any) tmp_5, (Any) v_6,
-                    (py::shadow::ErasedWide) held_2, (Any) p_item_1, (Any) p_1, (Any) held50,
-                    (list<Any>) comp, (py::shadow::ErasedWide) held_3, (Any) v, (Any) p_2,
-                    (Any) held50_2);
+                    (Any) v_2, (Any) v_3, (Any) v_4, (Any) v_5, (py::shadow::ErasedWide) held_2,
+                    (Any) p_item_1, (Any) p_1, (Any) held50, (list<Any>) comp,
+                    (py::shadow::ErasedWide) held_3, (Any) v, (Any) p_2, (Any) held50_2);
     py::dyn::run(py::dyn::Op(49), "protocol",
             {py::box(&SupportsInt::descriptor), py::box(str("__int__")), py::box(str("")),
             py::box(true)});  SNK_CHECK_GC(9);
@@ -84,22 +83,14 @@ void snk_h_top()
             bool tmp_4 = py::dyn::as_bool(
                     py::dyn::run(py::dyn::Op(49), "isinstance",
                     {v_4, py::box(&Sized::descriptor)}));  SNK_CHECK(48);
-            bool or_1 = tmp_4;
-            if (!or_1) {
-                Any v_5 = dynamic_protocol_special_inherited::v;  SNK_KEEP(v_5);
-                Any tmp_5 = py::dyn::run(py::dyn::Op(49), "getattr",
-                        {v_5, py::box(str("__len__")), Any()});
-                        SNK_KEEP(tmp_5); SNK_DROP(v_5); SNK_CHECK(48);
-                or_1 = !tmp_5.is_none();  SNK_DROP(tmp_5);
-            }
-            Any v_6 = dynamic_protocol_special_inherited::v;  SNK_KEEP(v_6);
-            bool tmp_6 = py::dyn::as_bool(
+            Any v_5 = dynamic_protocol_special_inherited::v;  SNK_KEEP(v_5);
+            bool tmp_5 = py::dyn::as_bool(
                     py::dyn::run(py::dyn::Op(49), "isinstance",
-                    {v_6,
+                    {v_5,
                     py::box(std::pair<Any, Any>{py::box(&Sized::descriptor),
                     py::box(&SupportsInt::descriptor)})}));
-                    SNK_DROP(v_1, v_2, v_3, v_4, v_6); SNK_CHECK(48);
-            py::print(tmp_1, tmp_2, tmp_3, or_1, tmp_6);  SNK_DROP(tmp_1); SNK_CHECK(48);
+                    SNK_DROP(v_1, v_2, v_3, v_4, v_5); SNK_CHECK(48);
+            py::print(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);  SNK_DROP(tmp_1); SNK_CHECK(48);
         }
     }
     {
@@ -118,10 +109,10 @@ void snk_h_top()
                 auto&& held_3 = dynamic_protocol_special_inherited::values;  SNK_KEEP(held_3);
                 for (Any v : held_3) {  SNK_KEEP(v); SNK_GC_POLL(50);
                     Any p_2 = dynamic_protocol_special_inherited::p;  SNK_KEEP(p_2);
-                    bool tmp_7 = py::dyn::as_bool(
+                    bool tmp_6 = py::dyn::as_bool(
                             py::dyn::run(py::dyn::Op(49), "isinstance", {v, p_2}));
                             SNK_DROP(p_2); SNK_CHECK(50);
-                    comp.append(py::box(tmp_7));  SNK_CHECK(50);
+                    comp.append(py::box(tmp_6));  SNK_CHECK(50);
                 }
             }
                     SNK_DROP(p_1);

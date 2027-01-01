@@ -899,7 +899,7 @@ void snk_h_top()
                     (py::shadow::ErasedWide) held_3, (list<std::pair<Int, Int>>) comp_2,
                     (list<Int>) from0_2_elt, (list<Int>) from1_2_elt);
     py::stack<Stack> stack_obj;  SNK_KEEP(stack_obj);
-    ::snk::_dyn_bases::snk_h_init();  SNK_GC();
+    ::snk::_dyn_bases::snk_h_init();  SNK_CHECK_GC(3);
     ::snk::_dyn_collections::snk_h_init();
     dynamic_ways_at_once::t = py::stored_global<Any>(py::dyn::unbound());
 

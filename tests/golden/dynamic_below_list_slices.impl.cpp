@@ -126,7 +126,7 @@ void snk_h_top()
             (Any) held43_2, (::snk::_dyn_slice::slice*) slice_14, (Any) tmp_20, (Any) _getitem_2,
             (Any) held43_3);
 
-    ::snk::_dyn_bases::snk_h_init();  SNK_GC();
+    ::snk::_dyn_bases::snk_h_init();  SNK_CHECK_GC(3);
     ::snk::_dyn_slice::snk_h_init();  SNK_CHECK(3);
 
     // L22: s = Stack([1, 2, 3, 4, 5])

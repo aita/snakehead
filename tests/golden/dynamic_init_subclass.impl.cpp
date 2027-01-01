@@ -81,8 +81,7 @@ SNK_SMALL Any Sq::area()
     SNK_FRAME(Any);
     SNK_ENTER();  SNK_ROOTS(this, (Any) tmp_1);
     // L23: return self.s ** 2
-    Any tmp_1 = py::dyn::arith(py::dyn::Op(7), this->s, py::box(Int(2)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
+    Any tmp_1 = py::dyn::power(this->s, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
     return tmp_1;
 }
 

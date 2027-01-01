@@ -149,23 +149,24 @@ void snk_h_top()
                     (Iterator<str>*) generator_1, (list<str>) comp_2, (str) elt_2,
                     (Iterator<str>*) generator_2, (list<str>) comp_3, (str) elt_3,
                     (Iterator<str>*) islice_2, (Iterator<str>*) generator_3, (list<str>) comp_4,
-                    (str) elt_4, (Iterator<str>*) generator_4, (Iterator<Int>*) iterable,
-                    (Iterator<Int>*) islice_3, (Int) tmp_4, (Int) tmp_5, (Int) tmp_6,
-                    (list<Any>) comp_5, (Any) k_2, (Any) tmp_7, (Any) islice_4,
+                    (str) elt_4, (Iterator<str>*) generator_4,
+                    (::snk::_dyn_itertools::snk_h_type_count*) count_1, (Any) iterable,
+                    (Any) islice_3, (Any) held35, (Any) held35_2, (Any) held35_3,
+                    (list<Any>) comp_5, (Any) k_2, (Any) tmp_4, (Any) islice_4,
                     (py::dyn::Loop) loop_1, (Any) tee_1, (std::pair<Any, Any>) values_1,
                     (Any) held39, (Any) held39_2, (Any) held39_3, (Any) held39_4,
-                    (list<Any>) comp_6, (Any) t, (Any) tmp_8, (Any) tee_2, (py::dyn::Loop) loop_2,
+                    (list<Any>) comp_6, (Any) t, (Any) tmp_5, (Any) tee_2, (py::dyn::Loop) loop_2,
                     (Any) held40, (Any) held40_2, (Any) tee_3, (Int) held40_3,
                     (py::shadow::ErasedWide) held_2, (Any) bad_item_1, (str) print_arg0,
-                    (str) tmp_10, (Any) tmp_11, (Any) tee_4, (std::pair<Any, Any>) values_2,
+                    (str) tmp_7, (Any) tmp_8, (Any) tee_4, (std::pair<Any, Any>) values_2,
                     (Any) tee_5, (std::pair<Any, Any>) values_3, (Any) held53, (Any) held53_2,
-                    (Any) held53_3, (Any) held53_4, (Any) held53_5, (Any) held53_6, (Any) tmp_12,
-                    (Any) tmp_13, (Any) held55_2),
-                    ((Any) iterable_2, (Any) tee_6, (std::pair<Any, Any>) values_4,
-                    (py::shadow::ErasedWide) held_3, (Any) t_item_1, (Any) t_1, (Any) tmp_15,
-                    (Any) tee_7, (std::pair<Any, Any>) values_5, (Any) islice_5, (Any) tmp_16,
-                    (Any) tmp_17, (Any) tmp_18, (list<Int>) comp_7, (Int) elt_5,
-                    (::snk::itertools::compress<Int>*) compress_1));
+                    (Any) held53_3, (Any) held53_4, (Any) held53_5, (Any) held53_6, (Any) tmp_9,
+                    (Any) tmp_10), ((Any) held55_2, (Any) iterable_2, (Any) tee_6,
+                    (std::pair<Any, Any>) values_4, (py::shadow::ErasedWide) held_3, (Any) t_item_1,
+                    (Any) t_1, (Any) tmp_12, (Any) tee_7, (std::pair<Any, Any>) values_5,
+                    (Any) islice_5, (Any) tmp_13, (Any) tmp_14,
+                    (::snk::_dyn_itertools::compress*) compress_1, (Any) held71,
+                    (::snk::_dyn_itertools::compress*) compress_2, (Any) held71_2));
     ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK_GC(3);
     dynamic_islice_tee::args = py::stored_global<Any>(py::dyn::unbound());
     dynamic_islice_tee::snk_h_set_args = false;
@@ -305,23 +306,29 @@ void snk_h_top()
             SNK_KEEP(elt_4); SNK_CHECK(33);
     py::print(comp_3, comp_4);  SNK_CHECK_GC(33);
     // L34: g = itertools.islice(itertools.count(10), 5, None, 3)
-    Iterator<Int>* iterable = py::make<::snk::itertools::count>(10, 1);  SNK_KEEP(iterable);
-    Iterator<Int>* islice_3 = ::snk::itertools::islice<Int>(iterable,
-            tuple_of<Optional<Int>>{Optional<Int>{py::some, 5}, Optional<Int>{py::nothing},
-            Optional<Int>{py::some, 3}});  SNK_KEEP(islice_3); SNK_CHECK(34);
-    dynamic_islice_tee::g = py::stored_global<Iterator<Int>*>(islice_3);  SNK_CHECK(34);
+    ::snk::_dyn_itertools::snk_h_type_count* count_1 =
+            py::init_rooted(py::make<::snk::_dyn_itertools::snk_h_type_count>(), py::box(Int(10)),
+            py::box(Int(1)));  SNK_KEEP(count_1); SNK_CHECK_GC(34);
+    Any iterable = py::box(count_1);  SNK_KEEP(iterable); SNK_GC();
+    Any islice_3 = ::snk::_dyn_itertools::islice(iterable,
+            tuple_of<Any>{py::box(Int(5)), Any(), py::box(Int(3))});
+            SNK_KEEP(islice_3); SNK_CHECK_GC(34);
+    dynamic_islice_tee::g = py::stored_global<Any>(islice_3);  SNK_CHECK(34);
     // L35: print(next(g), next(g), next(g))
-    Int tmp_4 = py::next_or_stop(dynamic_islice_tee::g);  SNK_KEEP(tmp_4); SNK_CHECK_GC(35);
-    Int tmp_5 = py::next_or_stop(dynamic_islice_tee::g);  SNK_KEEP(tmp_5); SNK_CHECK_GC(35);
-    Int tmp_6 = py::next_or_stop(dynamic_islice_tee::g);  SNK_KEEP(tmp_6); SNK_CHECK_GC(35);
-    py::print(tmp_4, tmp_5, tmp_6);  SNK_CHECK_GC(35);
+    Any held35 = py::dyn::run(py::dyn::Op(42), "", {dynamic_islice_tee::g});
+            SNK_KEEP(held35); SNK_CHECK_GC(35);
+    Any held35_2 = py::dyn::run(py::dyn::Op(42), "", {dynamic_islice_tee::g});
+            SNK_KEEP(held35_2); SNK_CHECK_GC(35);
+    Any held35_3 = py::dyn::run(py::dyn::Op(42), "", {dynamic_islice_tee::g});
+            SNK_KEEP(held35_3); SNK_CHECK_GC(35);
+    py::print_in_turn(held35, held35_2, held35_3);  SNK_CHECK_GC(35);
     // L36: print([k for k in islice({"a": 1, "b": 2}, 1)])
     list<Any> comp_5 = list<Any>::to_fill();  SNK_KEEP(comp_5);
     Any k_2;  SNK_KEEP(k_2);
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "dict_of",
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("a")), py::box(Int(1)), py::box(str("b")), py::box(Int(2))});
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(36);
-    Any islice_4 = ::snk::_dyn_itertools::islice(tmp_7, tuple_of<Any>{py::box(Int(1))});
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(36);
+    Any islice_4 = ::snk::_dyn_itertools::islice(tmp_4, tuple_of<Any>{py::box(Int(1))});
             SNK_KEEP(islice_4); SNK_CHECK_GC(36);
     py::dyn::Loop loop_1 = py::dyn::loop(islice_4);  SNK_KEEP(loop_1); SNK_CHECK_GC(36);
     while (loop_1.next(k_2)) {  SNK_KEEP(k_2); SNK_GC_POLL(36);
@@ -351,14 +358,14 @@ void snk_h_top()
     // L40: print([list(t) for t in itertools.tee(range(3), 3)], tee("ab", 0), len(tee("ab", True)))
     list<Any> comp_6 = list<Any>::to_fill();  SNK_KEEP(comp_6);
     Any t;  SNK_KEEP(t);
-    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(3))});
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(40);
-    Any tee_2 = ::snk::_dyn_itertools::tee(tmp_8, py::box(Int(3)));
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(3))});
+            SNK_KEEP(tmp_5); SNK_CHECK_GC(40);
+    Any tee_2 = ::snk::_dyn_itertools::tee(tmp_5, py::box(Int(3)));
             SNK_KEEP(tee_2); SNK_CHECK_GC(40);
     py::dyn::Loop loop_2 = py::dyn::loop(tee_2);  SNK_KEEP(loop_2); SNK_CHECK_GC(40);
     while (loop_2.next(t)) {  SNK_KEEP(t); SNK_GC_POLL(40);
-        Any tmp_9 = py::dyn::run(py::dyn::Op(49), "list", {t});  SNK_CHECK(40);
-        comp_6.append(tmp_9);  SNK_CHECK(40);
+        Any tmp_6 = py::dyn::run(py::dyn::Op(49), "list", {t});  SNK_CHECK(40);
+        comp_6.append(tmp_6);  SNK_CHECK(40);
     }
             SNK_KEEP(t); SNK_CHECK_GC(40);
     Any held40 = py::box(comp_6);  SNK_KEEP(held40); SNK_GC();
@@ -391,14 +398,14 @@ void snk_h_top()
         ::snk::_dyn_itertools::tee(py::box(Int(3)), py::box(Int(2)));  SNK_CHECK_GC(47);
     } SNK_EXCEPT(TypeError, e) {
         // L49: print(e)
-        str tmp_10 = py::exception_str(e);  SNK_KEEP(tmp_10); SNK_CHECK_GC(49);
-        py::print(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK_GC(49);
+        str tmp_7 = py::exception_str(e);  SNK_KEEP(tmp_7); SNK_CHECK_GC(49);
+        py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(49);
     } SNK_END_TRY
     // L50: p, q = tee(iter([1, 2, 3, 4]))
-    Any tmp_11 = py::dyn::iterator_of(
+    Any tmp_8 = py::dyn::iterator_of(
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3)), py::box(Int(4))}));
-            SNK_KEEP(tmp_11); SNK_CHECK_GC(50);
-    Any tee_4 = ::snk::_dyn_itertools::tee(tmp_11, py::box(Int(2)));
+            SNK_KEEP(tmp_8); SNK_CHECK_GC(50);
+    Any tee_4 = ::snk::_dyn_itertools::tee(tmp_8, py::box(Int(2)));
             SNK_KEEP(tee_4); SNK_CHECK_GC(50);
     std::pair<Any, Any> values_2 = py::dyn::as_pair(py::dyn::unpacked(tee_4, 2));
             SNK_KEEP(values_2); SNK_CHECK_GC(50);
@@ -427,12 +434,12 @@ void snk_h_top()
             SNK_KEEP(held53_6); SNK_CHECK_GC(53);
     py::print_in_turn(held53, held53_2, held53_3, held53_4, held53_5, held53_6);  SNK_CHECK_GC(53);
     // L54: m = q.__copy__()
-    Any tmp_12 = py::dyn::callmethod(site_copy_1, dynamic_islice_tee::q, {});
-            SNK_KEEP(tmp_12); SNK_CHECK(54);
-    dynamic_islice_tee::m = py::stored_global<Any>(tmp_12);  SNK_CHECK(54);
+    Any tmp_9 = py::dyn::callmethod(site_copy_1, dynamic_islice_tee::q, {});
+            SNK_KEEP(tmp_9); SNK_CHECK(54);
+    dynamic_islice_tee::m = py::stored_global<Any>(tmp_9);  SNK_CHECK(54);
     // L55: print(iter(q) is q, list(m))
-    Any tmp_13 = py::dyn::iterator_of(dynamic_islice_tee::q);  SNK_KEEP(tmp_13); SNK_CHECK_GC(55);
-    bool held55 = py::dyn::is_same(tmp_13, dynamic_islice_tee::q);  SNK_CHECK_GC(55);
+    Any tmp_10 = py::dyn::iterator_of(dynamic_islice_tee::q);  SNK_KEEP(tmp_10); SNK_CHECK_GC(55);
+    bool held55 = py::dyn::is_same(tmp_10, dynamic_islice_tee::q);  SNK_CHECK_GC(55);
     Any held55_2 = py::dyn::run(py::dyn::Op(49), "list", {dynamic_islice_tee::m});
             SNK_KEEP(held55_2); SNK_CHECK_GC(55);
     py::print_in_turn(held55, held55_2);  SNK_CHECK_GC(55);
@@ -455,17 +462,17 @@ void snk_h_top()
             SNK_TRY {
                 // L66: print(list(t))
                 Any t_1 = dynamic_islice_tee::t;  SNK_KEEP(t_1);
-                Any tmp_14 = py::dyn::run(py::dyn::Op(49), "list", {t_1});
+                Any tmp_11 = py::dyn::run(py::dyn::Op(49), "list", {t_1});
                         SNK_DROP(t_1); SNK_CHECK(66);
-                py::print(tmp_14);  SNK_CHECK(66);
+                py::print(tmp_11);  SNK_CHECK(66);
             } SNK_EXCEPT(ValueError, e) {
                 py::print("ValueError", py::text_of_exception(e));  SNK_CHECK(68);
             } SNK_END_TRY
         }
     }
     // L69: x, y = tee(iter("abcd"))
-    Any tmp_15 = py::dyn::iterator_of(py::box(str("abcd")));  SNK_KEEP(tmp_15); SNK_CHECK_GC(69);
-    Any tee_7 = ::snk::_dyn_itertools::tee(tmp_15, py::box(Int(2)));
+    Any tmp_12 = py::dyn::iterator_of(py::box(str("abcd")));  SNK_KEEP(tmp_12); SNK_CHECK_GC(69);
+    Any tee_7 = ::snk::_dyn_itertools::tee(tmp_12, py::box(Int(2)));
             SNK_KEEP(tee_7); SNK_CHECK_GC(69);
     std::pair<Any, Any> values_5 = py::dyn::as_pair(py::dyn::unpacked(tee_7, 2));
             SNK_KEEP(values_5); SNK_CHECK_GC(69);
@@ -474,41 +481,34 @@ void snk_h_top()
     // L70: print(list(zip(x, islice(y, 1, None))))
     Any islice_5 = ::snk::_dyn_itertools::islice(dynamic_islice_tee::y,
             tuple_of<Any>{py::box(Int(1)), Any()});  SNK_KEEP(islice_5); SNK_CHECK_GC(70);
-    Any tmp_16 = py::dyn::zip_of(dynamic_islice_tee::x, islice_5);  SNK_KEEP(tmp_16); SNK_CHECK(70);
-    Any tmp_17 = py::dyn::run(py::dyn::Op(49), "list", {tmp_16});
-            SNK_KEEP(tmp_17); SNK_CHECK_GC(70);
-    py::print(tmp_17);  SNK_CHECK_GC(70);
+    Any tmp_13 = py::dyn::zip_of(dynamic_islice_tee::x, islice_5);  SNK_KEEP(tmp_13); SNK_CHECK(70);
+    Any tmp_14 = py::dyn::run(py::dyn::Op(49), "list", {tmp_13});
+            SNK_KEEP(tmp_14); SNK_CHECK_GC(70);
+    py::print(tmp_14);  SNK_CHECK_GC(70);
     // L71: print(list(compress("abcdef", [1, 0, "", "x", None, 2.5])), list(itertools.compress([1,
     //         2], [True])))
-    Any tmp_18 = py::dyn::run(py::dyn::Op(49), "list",
-            {
-            py::dyn::from_generator(py::make<::snk::_dyn_itertools::compress>(
-            py::box(str("abcdef")),
+    ::snk::_dyn_itertools::compress* compress_1 =
+            py::init_rooted(py::make<::snk::_dyn_itertools::compress>(), py::box(str("abcdef")),
             py::box(list<Any>{py::box(Int(1)), py::box(Int(0)), py::box(str("")), py::box(str("x")),
-            Any(), py::box(2.5)})))});
-            SNK_KEEP(tmp_18);
-            SNK_DROP(generator_1, generator_2, generator_3, generator_4, islice_1, islice_2);
-            SNK_DROP(islice_3, islice_4, islice_5, iterable, iterable_2, loop_1, loop_2, comp);
-            SNK_DROP(comp_2, comp_3, comp_4, comp_5, comp_6, elt, elt_2, elt_3);
-            SNK_DROP(elt_4, held39_2, held39_3, held39_4, held39, held40_2, held40, held53_2);
-            SNK_DROP(held53_3, held53_4, held53_5, held53_6, held53, held55_2, k_2, t);
-            SNK_DROP(tee_1, tee_2, tee_3, tee_4, tee_5, tee_6, tee_7, tmp_11);
-            SNK_DROP(tmp_12, tmp_13, tmp_15, tmp_16, tmp_17, tmp_7, tmp_8, values_1);
-            SNK_DROP(values_2, values_3, values_4, values_5); SNK_CHECK_GC(71);
-    list<Int> comp_7 = list<Int>::to_fill();  SNK_KEEP(comp_7);
-    Int elt_5;  SNK_KEEP(elt_5);
-    ::snk::itertools::compress<Int>* compress_1 =
-            py::make<::snk::itertools::compress<Int>>(py::iter_list(list<Int>{1, 2}),
-            py::iter_list(list<bool>{true}));  SNK_KEEP(compress_1); SNK_GC();
-    SNK_TRY {
-        while (compress_1->snk_h_next(elt_5)) {  SNK_KEEP(elt_5); SNK_GC_POLL(71);
-            comp_7.append(elt_5);
-        }
-                SNK_KEEP(elt_5); SNK_CHECK(71);
-    } SNK_FINALLY {
-        py::close_generator(compress_1);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(compress_1); SNK_PASS();
-    py::print(tmp_18, comp_7);  SNK_DROP(comp_7, tmp_18); SNK_CHECK_GC(71);
+            Any(), py::box(2.5)}));  SNK_KEEP(compress_1); SNK_CHECK_GC(71);
+    Any held71 = py::dyn::run(py::dyn::Op(49), "list", {py::box(compress_1)});
+            SNK_KEEP(held71); SNK_CHECK_GC(71);
+    ::snk::_dyn_itertools::compress* compress_2 =
+            py::init_rooted(py::make<::snk::_dyn_itertools::compress>(),
+            py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}),
+            py::box(list<Any>{py::box(true)}));  SNK_KEEP(compress_2); SNK_CHECK_GC(71);
+    Any held71_2 = py::dyn::run(py::dyn::Op(49), "list", {py::box(compress_2)});
+            SNK_KEEP(held71_2);
+            SNK_DROP(compress_1, compress_2, count_1, generator_1, generator_2, generator_3);
+            SNK_DROP(generator_4, islice_1, islice_2, islice_3, islice_4, islice_5, iterable);
+            SNK_DROP(iterable_2, loop_1, loop_2, comp, comp_2, comp_3, comp_4, comp_5);
+            SNK_DROP(comp_6, elt, elt_2, elt_3, elt_4, held35_2, held35_3, held35);
+            SNK_DROP(held39_2, held39_3, held39_4, held39, held40_2, held40, held53_2, held53_3);
+            SNK_DROP(held53_4, held53_5, held53_6, held53, held55_2, k_2, t, tee_1);
+            SNK_DROP(tee_2, tee_3, tee_4, tee_5, tee_6, tee_7, tmp_10, tmp_12);
+            SNK_DROP(tmp_13, tmp_14, tmp_4, tmp_5, tmp_8, tmp_9, values_1, values_2);
+            SNK_DROP(values_3, values_4, values_5); SNK_CHECK_GC(71);
+    py::print_in_turn(held71, held71_2);  SNK_DROP(held71_2, held71); SNK_CHECK_GC(71);
 }
 
 // The module's initialisation (dynamic_islice_tee.py's top): it runs once, at the first import of

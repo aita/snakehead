@@ -18,13 +18,11 @@ import _enum;
 namespace snk::dynamic_enum_set_member {
 
 namespace py = snakehead;
-using py::Any, py::AttributeError, py::Int, py::str;
+using py::Any, py::str;
 
 }  // namespace snk::dynamic_enum_set_member
 
 export namespace snk::dynamic_enum_set_member {
-
-inline constexpr const char* snk_file_ = "dynamic_enum_set_member.py";
 
 // L8: class Color(Enum):
 struct Color : ::snk::_enum::Enum {
@@ -36,40 +34,13 @@ struct Color : ::snk::_enum::Enum {
 
 inline Any snk_u_Zudyncls_ColorZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_ColorZd_ZuZumembers_Zu{};
-inline Color* snk_u_Zudyncls_ColorZd_RED{};
+inline Any snk_u_Zudyncls_ColorZd_RED{};
 inline bool snk_h_set_Zudyncls_ColorZd_RED{};
-inline Color* snk_u_Zudyncls_ColorZd_BLUE{};
+inline Any snk_u_Zudyncls_ColorZd_BLUE{};
 inline bool snk_h_set_Zudyncls_ColorZd_BLUE{};
 
-template <class T> SNK_SMALL void put(const py::Descriptor* c, str n, T v);
-
-template <> inline void put<Int>(const py::Descriptor* c, str n, Int v)
-{
-    SNK_DEF("put", 13, void);  SNK_ROOTS(n, v);
-
-    SNK_TRY {
-        py::dyn::run(py::dyn::Op(49), "setattr", {py::box(c), py::box(n), py::box(v)});
-                SNK_CHECK_GC(15);
-    } SNK_EXCEPT(AttributeError, e) {
-        py::print("AttributeError", py::text_of_exception(e));  SNK_CHECK_GC(17);
-    } SNK_END_TRY
-}
-
-template <> inline void put<Color*>(const py::Descriptor* c, str n, Color* v)
-{
-    SNK_DEF("put", 13, void);  SNK_ROOTS(n, v, (Any) snk_u, (Any) snk_u_1, (Any) tmp_1);
-
-    SNK_TRY {
-        // L15: setattr(c, n, v)
-        Any snk_u = py::box(c);  SNK_KEEP(snk_u); SNK_GC();
-        Any snk_u_1 = py::box(n);  SNK_KEEP(snk_u_1); SNK_GC();
-        Any tmp_1 = py::box(v);  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
-        py::dyn::run(py::dyn::Op(49), "setattr", {snk_u, snk_u_1, tmp_1});
-                SNK_DROP(snk_u, snk_u_1, tmp_1); SNK_CHECK_GC(15);
-    } SNK_EXCEPT(AttributeError, e) {
-        py::print("AttributeError", py::text_of_exception(e));  SNK_CHECK_GC(17);
-    } SNK_END_TRY
-}
+// L13: def put(c, n, v):
+void put(const py::Descriptor* c, str n, Any v);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

@@ -562,7 +562,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    genexp_stop_consumer::main();  SNK_CHECK_GC(98);
+    ::snk::contextlib::snk_h_init();  SNK_GC();
+
+    genexp_stop_consumer::main();  SNK_CHECK(98);
 }
 
 // The module's initialisation (genexp_stop_consumer.py's top): it runs once, at the first import of

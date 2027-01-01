@@ -590,7 +590,7 @@ void snk_h_top()
             (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (Any) tmp_23, (Any) tmp_24, (Any) tmp_25,
             (Any) tmp_26);
 
-    ::snk::_dyn_bases::snk_h_init();  SNK_GC();
+    ::snk::_dyn_bases::snk_h_init();  SNK_CHECK_GC(3);
 
     ::snk::_dyn_collections::snk_h_init();
 

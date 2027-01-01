@@ -185,7 +185,7 @@ void snk_h_top()
                     (Any) tmp_15, (tuple_of<Any>) _dyn_args, (D*) d_9, (Any) tmp_16, (Any) held24_2,
                     (Any) tmp_17, (tuple_of<Any>) _dyn_args_1, (D*) d_10, (Any) held24_3);
     py::stack<D> d_obj;  SNK_KEEP(d_obj);
-    ::snk::_dyn_bases::snk_h_init();  SNK_GC();
+    ::snk::_dyn_bases::snk_h_init();  SNK_CHECK_GC(3);
     dynamic_below_dict_raw::d = py::stored_global<Any>(py::dyn::unbound());
     dynamic_below_dict_raw::snk_h_set_d = false;
     dynamic_below_dict_raw::e = py::stored_global<Any>(py::dyn::unbound());

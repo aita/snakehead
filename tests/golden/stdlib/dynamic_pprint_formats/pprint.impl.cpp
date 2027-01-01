@@ -1862,25 +1862,26 @@ std::tuple<Any, Any, Any> PrettyPrinter::_snk_safe_repr(Any object, Any context,
             SNK_ROOTS_GROUPS((this, object, context, maxlevels, level, flags, typ, objid, readable,
                     recursive, items, k, v, krepr, kreadable, krecur, vrepr, vreadable, vrecur,
                     opening, closing, o, orepr, oreadable, orecur, rep, (list<str>) out_,
-                    (Int) _snk_put_1, (std::tuple<Any, Any, Any>) value_1, (Any) tmp_2, (Any) tmp_3,
-                    (Any) tmp_5, (Any) tmp_6, (Any) tmp_8, (str) tmp_11, (Any) tmp_12, (Any) tmp_14,
-                    (list<str>) components, (Any) tmp_15, (Any) tmp_20, (Any) tmp_21, (Any) tmp_23,
-                    (Any) _recursion_1, (Any) item528_16, (py::dyn::Loop) loop_1,
+                    (list<Any>) path, (Any) tmp_1, (std::tuple<Any, Any, Any>) value_1, (Any) tmp_3,
+                    (Any) tmp_4, (Any) tmp_6, (Any) tmp_7, (Any) tmp_9, (str) tmp_12, (Any) tmp_13,
+                    (Any) tmp_15, (list<str>) components, (Any) tmp_16, (Any) tmp_21, (Any) tmp_22,
+                    (Any) tmp_24, (Any) _recursion_1, (Any) item528_16, (py::dyn::Loop) loop_1,
                     (py::shadow::ErasedWide) held, (std::tuple<Any, Any, Any>) values_1,
-                    (std::tuple<Any, Any, Any>) values_2, (str) tmp_26, (str) tmp_27, (Any) boolop,
-                    (Any) tmp_32, (Any) tmp_34, (Any) tmp_36, (std::pair<Any, Any>) values_3,
-                    (Int) tmp_39, (std::pair<Any, Any>) values_4, (std::pair<Any, Any>) values_5,
-                    (str) tmp_43, (str) tmp_44, (Any) tmp_45, (Any) tmp_46, (Any) tmp_48,
-                    (Any) _recursion_2), ((Any) _dyn_o_561_12, (py::dyn::Loop) loop_2,
-                    (std::tuple<Any, Any, Any>) values_6, (str) tmp_53, (str) tmp_54, (str) tmp_55,
-                    (std::tuple<Any, Any, Any>) value_2, (Any) tmp_58, (Any) tmp_60));
+                    (std::tuple<Any, Any, Any>) values_2, (str) tmp_27, (str) tmp_28, (Any) boolop,
+                    (Any) tmp_33, (Any) tmp_35, (Any) tmp_37, (std::pair<Any, Any>) values_3,
+                    (Int) tmp_40, (std::pair<Any, Any>) values_4, (std::pair<Any, Any>) values_5,
+                    (str) tmp_44, (str) tmp_45, (Any) tmp_46, (Any) tmp_47, (Any) tmp_49),
+                    ((Any) _recursion_2, (Any) _dyn_o_561_12, (py::dyn::Loop) loop_2,
+                    (std::tuple<Any, Any, Any>) values_6, (str) tmp_54, (str) tmp_55, (str) tmp_56,
+                    (std::tuple<Any, Any, Any>) value_2, (Any) tmp_59, (Any) tmp_61));
     if (this->_snk_plain) {
         list<str> out_ = list<str>::to_fill();  SNK_KEEP(out_);
         // L502: flags = self._snk_put(out, object, context, [], maxlevels, level)
-        list<Any> path = list<Any>::to_fill();
-        Int tmp_1 = py::dyn::to_int(level);  SNK_CHECK(502);
-        Int _snk_put_1 = _snk_put(out_, object, context, path, maxlevels, tmp_1);
-                SNK_KEEP(_snk_put_1); SNK_CHECK_GC(502);
+        list<Any> path = list<Any>::to_fill();  SNK_KEEP(path);
+        Any tmp_1 = py::box(py::dyn::index_value(level));  SNK_KEEP(tmp_1); SNK_CHECK_GC(502);
+        Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(502);
+        Int _snk_put_1 = _snk_put(out_, object, context, path, maxlevels, tmp_2);
+                SNK_DROP(path); SNK_CHECK(502);
         flags = py::box(_snk_put_1);  SNK_KEEP(flags); SNK_GC();
         std::tuple<Any, Any, Any> value_1 = py::unset<std::tuple<Any, Any, Any>>();
                 SNK_KEEP(value_1);
@@ -1906,18 +1907,18 @@ std::tuple<Any, Any, Any> PrettyPrinter::_snk_safe_repr(Any object, Any context,
         }
                 SNK_KEEP(value_1); SNK_GC();
         if (!quick_1) {
-            Any tmp_2 = py::box(py::len(out_) == 1 ? out_.unchecked(0) : str("").join(out_));
-                    SNK_KEEP(tmp_2); SNK_GC();
-            Any tmp_3 = py::dyn::bit_and(flags, py::box(Int(1)));
-                    SNK_KEEP(tmp_3); SNK_CHECK_GC(503);
-            bool tmp_4 = py::dyn::eq(tmp_3, py::box(Int(0)));  SNK_DROP(tmp_3); SNK_CHECK_GC(503);
-            Any tmp_5 = py::box(tmp_4);  SNK_KEEP(tmp_5); SNK_GC();
-            Any tmp_6 = py::dyn::bit_and(flags, py::box(Int(2)));
-                    SNK_KEEP(tmp_6); SNK_CHECK_GC(503);
-            bool tmp_7 = py::dyn::ne(tmp_6, py::box(Int(0)));  SNK_DROP(tmp_6); SNK_CHECK_GC(503);
-            Any tmp_8 = py::box(tmp_7);  SNK_KEEP(tmp_8); SNK_GC();
-            value_1 = std::tuple<Any, Any, Any>{tmp_2, tmp_5, tmp_8};
-                    SNK_KEEP(value_1); SNK_DROP(tmp_2, tmp_5, tmp_8);
+            Any tmp_3 = py::box(py::len(out_) == 1 ? out_.unchecked(0) : str("").join(out_));
+                    SNK_KEEP(tmp_3); SNK_GC();
+            Any tmp_4 = py::dyn::bit_and(flags, py::box(Int(1)));
+                    SNK_KEEP(tmp_4); SNK_CHECK_GC(503);
+            bool tmp_5 = py::dyn::eq(tmp_4, py::box(Int(0)));  SNK_DROP(tmp_4); SNK_CHECK_GC(503);
+            Any tmp_6 = py::box(tmp_5);  SNK_KEEP(tmp_6); SNK_GC();
+            Any tmp_7 = py::dyn::bit_and(flags, py::box(Int(2)));
+                    SNK_KEEP(tmp_7); SNK_CHECK_GC(503);
+            bool tmp_8 = py::dyn::ne(tmp_7, py::box(Int(0)));  SNK_DROP(tmp_7); SNK_CHECK_GC(503);
+            Any tmp_9 = py::box(tmp_8);  SNK_KEEP(tmp_9); SNK_GC();
+            value_1 = std::tuple<Any, Any, Any>{tmp_3, tmp_6, tmp_9};
+                    SNK_KEEP(value_1); SNK_DROP(tmp_3, tmp_6, tmp_9);
         }
                 SNK_DROP(out_);
         return value_1;
@@ -1928,24 +1929,24 @@ std::tuple<Any, Any, Any> PrettyPrinter::_snk_safe_repr(Any object, Any context,
     //               return f"{object:_d}", True, False
     //           else:
     //               return repr(object), True, False
-    bool tmp_9 = py::dyn::is_same(typ, py::box(&py::int_type));  SNK_CHECK_GC(505);
-    if (tmp_9) {
+    bool tmp_10 = py::dyn::is_same(typ, py::box(&py::int_type));  SNK_CHECK_GC(505);
+    if (tmp_10) {
         // L506: if self._underscore_numbers:
         //           return f"{object:_d}", True, False
         //       else:
         //           return repr(object), True, False
-        bool tmp_10 = py::dyn::truth(this->_underscore_numbers);  SNK_CHECK(506);
-        if (tmp_10) {
+        bool tmp_11 = py::dyn::truth(this->_underscore_numbers);  SNK_CHECK(506);
+        if (tmp_11) {
             // L507: return f"{object:_d}", True, False
-            str tmp_11 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "_d", {object}));
-                    SNK_KEEP(tmp_11); SNK_CHECK_GC(507);
-            Any tmp_12 = py::box(py::format(tmp_11));  SNK_KEEP(tmp_12); SNK_DROP(tmp_11); SNK_GC();
-            return {tmp_12, py::box(true), py::box(false)};
+            str tmp_12 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "_d", {object}));
+                    SNK_KEEP(tmp_12); SNK_CHECK_GC(507);
+            Any tmp_13 = py::box(py::format(tmp_12));  SNK_KEEP(tmp_13); SNK_DROP(tmp_12); SNK_GC();
+            return {tmp_13, py::box(true), py::box(false)};
         } else {
             // L509: return repr(object), True, False
-            str tmp_13 = py::dyn::as_str(py::dyn::repr_text(object));  SNK_CHECK(509);
-            Any tmp_14 = py::box(tmp_13);  SNK_KEEP(tmp_14); SNK_GC();
-            return {tmp_14, py::box(true), py::box(false)};
+            str tmp_14 = py::dyn::as_str(py::dyn::repr_text(object));  SNK_CHECK(509);
+            Any tmp_15 = py::box(tmp_14);  SNK_KEEP(tmp_15); SNK_GC();
+            return {tmp_15, py::box(true), py::box(false)};
         }
     }
     list<str> components = py::unset<list<str>>();  SNK_KEEP(components);
@@ -1978,34 +1979,34 @@ std::tuple<Any, Any, Any> PrettyPrinter::_snk_safe_repr(Any object, Any context,
     //                   recursive = True
     //           del context[objid]
     //           return "{" + ", ".join(components) + "}", readable, recursive
-    Any tmp_15 = py::box(&py::dict_type);  SNK_KEEP(tmp_15); SNK_CHECK_GC(511);
-    bool tmp_16 = py::dyn::is_same(typ, tmp_15);  SNK_CHECK_GC(511);
-    if (tmp_16) {
+    Any tmp_16 = py::box(&py::dict_type);  SNK_KEEP(tmp_16); SNK_CHECK_GC(511);
+    bool tmp_17 = py::dyn::is_same(typ, tmp_16);  SNK_CHECK_GC(511);
+    if (tmp_17) {
         // L512: if not object:
         //           return "{}", True, False
-        bool tmp_17 = py::dyn::truth(object);  SNK_CHECK(512);
-        if (!tmp_17) {
+        bool tmp_18 = py::dyn::truth(object);  SNK_CHECK(512);
+        if (!tmp_18) {
             return {py::box(str("{}")), py::box(true), py::box(false)};
         }
         objid = py::dyn::id_of(object);  SNK_KEEP(objid); SNK_CHECK(514);
         // L515: if maxlevels and level >= maxlevels:
         //           return "{...}", False, objid in context
-        bool tmp_18 = py::dyn::truth(maxlevels);  SNK_CHECK(515);
-        if (tmp_18) {
-            bool tmp_19 = py::dyn::ge(level, maxlevels);  SNK_CHECK(515);
-            if (tmp_19) {
+        bool tmp_19 = py::dyn::truth(maxlevels);  SNK_CHECK(515);
+        if (tmp_19) {
+            bool tmp_20 = py::dyn::ge(level, maxlevels);  SNK_CHECK(515);
+            if (tmp_20) {
                 // L516: return "{...}", False, objid in context
-                Any tmp_20 = py::box(str("{...}"));  SNK_KEEP(tmp_20); SNK_GC();
-                Any tmp_21 = py::box(false);  SNK_KEEP(tmp_21); SNK_GC();
-                bool tmp_22 = py::dyn::is_in(objid, context);  SNK_CHECK(516);
-                Any tmp_23 = py::box(tmp_22);  SNK_KEEP(tmp_23); SNK_GC();
-                return {tmp_20, tmp_21, tmp_23};
+                Any tmp_21 = py::box(str("{...}"));  SNK_KEEP(tmp_21); SNK_GC();
+                Any tmp_22 = py::box(false);  SNK_KEEP(tmp_22); SNK_GC();
+                bool tmp_23 = py::dyn::is_in(objid, context);  SNK_CHECK(516);
+                Any tmp_24 = py::box(tmp_23);  SNK_KEEP(tmp_24); SNK_GC();
+                return {tmp_21, tmp_22, tmp_24};
             }
         }
         // L517: if objid in context:
         //           return _recursion(object), False, True
-        bool tmp_24 = py::dyn::is_in(objid, context);  SNK_CHECK(517);
-        if (tmp_24) {
+        bool tmp_25 = py::dyn::is_in(objid, context);  SNK_CHECK(517);
+        if (tmp_25) {
             // L518: return _recursion(object), False, True
             Any _recursion_1 = pprint::_recursion(object);  SNK_KEEP(_recursion_1); SNK_CHECK(518);
             return {_recursion_1, py::box(false), py::box(true)};
@@ -2019,8 +2020,8 @@ std::tuple<Any, Any, Any> PrettyPrinter::_snk_safe_repr(Any object, Any context,
         //           items = _snk_sorted_items(object)
         //       else:
         //           items = object.items()
-        bool tmp_25 = py::dyn::truth(this->_sort_dicts);  SNK_CHECK(524);
-        if (tmp_25) {
+        bool tmp_26 = py::dyn::truth(this->_sort_dicts);  SNK_CHECK(524);
+        if (tmp_26) {
             items = pprint::_snk_sorted_items(object);  SNK_KEEP(items); SNK_CHECK(525);
         } else {
             items = py::dyn::callmethod(site_items_1, object, {});  SNK_KEEP(items); SNK_CHECK(527);
@@ -2056,29 +2057,29 @@ std::tuple<Any, Any, Any> PrettyPrinter::_snk_safe_repr(Any object, Any context,
             vreadable = std::get<1>(values_2);  SNK_KEEP(vreadable);
             vrecur = std::get<2>(values_2);  SNK_KEEP(vrecur); SNK_DROP(values_2);
             // L533: components.append(f"{krepr}: {vrepr}")
-            str tmp_26 = py::dyn::as_str(py::dyn::plain_text(krepr));
-                    SNK_KEEP(tmp_26); SNK_CHECK(533);
-            str tmp_27 = py::dyn::as_str(py::dyn::plain_text(vrepr));
+            str tmp_27 = py::dyn::as_str(py::dyn::plain_text(krepr));
                     SNK_KEEP(tmp_27); SNK_CHECK(533);
-            components.append(py::format(tmp_26, ": ", tmp_27));  SNK_DROP(tmp_26, tmp_27);
+            str tmp_28 = py::dyn::as_str(py::dyn::plain_text(vrepr));
+                    SNK_KEEP(tmp_28); SNK_CHECK(533);
+            components.append(py::format(tmp_27, ": ", tmp_28));  SNK_DROP(tmp_27, tmp_28);
             // L534: readable = readable and kreadable and vreadable
             Any boolop = readable;  SNK_KEEP(boolop);
-            bool tmp_28 = py::dyn::truth(boolop);  SNK_CHECK(534);
-            if (tmp_28) {
+            bool tmp_29 = py::dyn::truth(boolop);  SNK_CHECK(534);
+            if (tmp_29) {
                 boolop = kreadable;  SNK_KEEP(boolop);
-                bool tmp_29 = py::dyn::truth(boolop);  SNK_CHECK(534);
-                if (tmp_29) {
+                bool tmp_30 = py::dyn::truth(boolop);  SNK_CHECK(534);
+                if (tmp_30) {
                     boolop = vreadable;  SNK_KEEP(boolop);
                 }
             }
             readable = boolop;  SNK_KEEP(readable); SNK_DROP(boolop);
             // L535: if krecur or vrecur:
             //           recursive = True
-            bool tmp_30 = py::dyn::truth(krecur);  SNK_CHECK(535);
-            bool or_1 = tmp_30;
+            bool tmp_31 = py::dyn::truth(krecur);  SNK_CHECK(535);
+            bool or_1 = tmp_31;
             if (!or_1) {
-                bool tmp_31 = py::dyn::truth(vrecur);  SNK_CHECK(535);
-                or_1 = tmp_31;
+                bool tmp_32 = py::dyn::truth(vrecur);  SNK_CHECK(535);
+                or_1 = tmp_32;
             }
             if (or_1) {
                 recursive = py::box(true);  SNK_KEEP(recursive);
@@ -2120,13 +2121,13 @@ std::tuple<Any, Any, Any> PrettyPrinter::_snk_safe_repr(Any object, Any context,
     //                   recursive = True
     //           del context[objid]
     //           return f"{opening}{', '.join(components)}{closing}", readable, recursive
-    Any tmp_32 = py::box(&py::list_type);  SNK_KEEP(tmp_32); SNK_CHECK_GC(540);
-    bool tmp_33 = py::dyn::is_same(typ, tmp_32);  SNK_CHECK_GC(540);
-    bool or_2 = tmp_33;
+    Any tmp_33 = py::box(&py::list_type);  SNK_KEEP(tmp_33); SNK_CHECK_GC(540);
+    bool tmp_34 = py::dyn::is_same(typ, tmp_33);  SNK_CHECK_GC(540);
+    bool or_2 = tmp_34;
     if (!or_2) {
-        Any tmp_34 = py::box(&py::tuple_type);  SNK_KEEP(tmp_34); SNK_CHECK_GC(540);
-        bool tmp_35 = py::dyn::is_same(typ, tmp_34);  SNK_DROP(tmp_34); SNK_CHECK_GC(540);
-        or_2 = tmp_35;
+        Any tmp_35 = py::box(&py::tuple_type);  SNK_KEEP(tmp_35); SNK_CHECK_GC(540);
+        bool tmp_36 = py::dyn::is_same(typ, tmp_35);  SNK_DROP(tmp_35); SNK_CHECK_GC(540);
+        or_2 = tmp_36;
     }
     if (or_2) {
         // L541: if typ is list:
@@ -2139,13 +2140,13 @@ std::tuple<Any, Any, Any> PrettyPrinter::_snk_safe_repr(Any object, Any context,
         //           if not object:
         //               return "()", True, False
         //           opening, closing = "(", ")"
-        Any tmp_36 = py::box(&py::list_type);  SNK_KEEP(tmp_36); SNK_CHECK_GC(541);
-        bool tmp_37 = py::dyn::is_same(typ, tmp_36);  SNK_CHECK_GC(541);
-        if (tmp_37) {
+        Any tmp_37 = py::box(&py::list_type);  SNK_KEEP(tmp_37); SNK_CHECK_GC(541);
+        bool tmp_38 = py::dyn::is_same(typ, tmp_37);  SNK_CHECK_GC(541);
+        if (tmp_38) {
             // L542: if not object:
             //           return "[]", True, False
-            bool tmp_38 = py::dyn::truth(object);  SNK_CHECK(542);
-            if (!tmp_38) {
+            bool tmp_39 = py::dyn::truth(object);  SNK_CHECK(542);
+            if (!tmp_39) {
                 return {py::box(str("[]")), py::box(true), py::box(false)};
             }
             // L544: opening, closing = "[", "]"
@@ -2161,8 +2162,8 @@ std::tuple<Any, Any, Any> PrettyPrinter::_snk_safe_repr(Any object, Any context,
             //           if not object:
             //               return "()", True, False
             //           opening, closing = "(", ")"
-            Int tmp_39 = py::dyn::len(object);  SNK_KEEP(tmp_39); SNK_CHECK(545);
-            if (tmp_39 == 1) {
+            Int tmp_40 = py::dyn::len(object);  SNK_KEEP(tmp_40); SNK_CHECK(545);
+            if (tmp_40 == 1) {
                 // L546: opening, closing = "(", ",)"
                 std::pair<Any, Any> values_4 =
                         std::pair<Any, Any>{py::box(str("(")), py::box(str(",)"))};
@@ -2172,8 +2173,8 @@ std::tuple<Any, Any, Any> PrettyPrinter::_snk_safe_repr(Any object, Any context,
             } else {
                 // L548: if not object:
                 //           return "()", True, False
-                bool tmp_40 = py::dyn::truth(object);  SNK_CHECK(548);
-                if (!tmp_40) {
+                bool tmp_41 = py::dyn::truth(object);  SNK_CHECK(548);
+                if (!tmp_41) {
                     return {py::box(str("()")), py::box(true), py::box(false)};
                 }
                 // L550: opening, closing = "(", ")"
@@ -2184,31 +2185,31 @@ std::tuple<Any, Any, Any> PrettyPrinter::_snk_safe_repr(Any object, Any context,
                 closing = values_5.second;  SNK_KEEP(closing); SNK_DROP(values_5);
             }
         }
-                SNK_DROP(tmp_36);
+                SNK_DROP(tmp_37);
         objid = py::dyn::id_of(object);  SNK_KEEP(objid); SNK_CHECK(551);
         // L552: if maxlevels and level >= maxlevels:
         //           return f"{opening}...{closing}", False, objid in context
-        bool tmp_41 = py::dyn::truth(maxlevels);  SNK_CHECK(552);
-        if (tmp_41) {
-            bool tmp_42 = py::dyn::ge(level, maxlevels);  SNK_CHECK(552);
-            if (tmp_42) {
+        bool tmp_42 = py::dyn::truth(maxlevels);  SNK_CHECK(552);
+        if (tmp_42) {
+            bool tmp_43 = py::dyn::ge(level, maxlevels);  SNK_CHECK(552);
+            if (tmp_43) {
                 // L553: return f"{opening}...{closing}", False, objid in context
-                str tmp_43 = py::dyn::as_str(py::dyn::plain_text(opening));
-                        SNK_KEEP(tmp_43); SNK_CHECK(553);
-                str tmp_44 = py::dyn::as_str(py::dyn::plain_text(closing));
+                str tmp_44 = py::dyn::as_str(py::dyn::plain_text(opening));
                         SNK_KEEP(tmp_44); SNK_CHECK(553);
-                Any tmp_45 = py::box(py::format(tmp_43, "...", tmp_44));
-                        SNK_KEEP(tmp_45); SNK_DROP(tmp_43, tmp_44); SNK_GC();
-                Any tmp_46 = py::box(false);  SNK_KEEP(tmp_46); SNK_GC();
-                bool tmp_47 = py::dyn::is_in(objid, context);  SNK_CHECK(553);
-                Any tmp_48 = py::box(tmp_47);  SNK_KEEP(tmp_48); SNK_GC();
-                return {tmp_45, tmp_46, tmp_48};
+                str tmp_45 = py::dyn::as_str(py::dyn::plain_text(closing));
+                        SNK_KEEP(tmp_45); SNK_CHECK(553);
+                Any tmp_46 = py::box(py::format(tmp_44, "...", tmp_45));
+                        SNK_KEEP(tmp_46); SNK_DROP(tmp_44, tmp_45); SNK_GC();
+                Any tmp_47 = py::box(false);  SNK_KEEP(tmp_47); SNK_GC();
+                bool tmp_48 = py::dyn::is_in(objid, context);  SNK_CHECK(553);
+                Any tmp_49 = py::box(tmp_48);  SNK_KEEP(tmp_49); SNK_GC();
+                return {tmp_46, tmp_47, tmp_49};
             }
         }
         // L554: if objid in context:
         //           return _recursion(object), False, True
-        bool tmp_49 = py::dyn::is_in(objid, context);  SNK_CHECK(554);
-        if (tmp_49) {
+        bool tmp_50 = py::dyn::is_in(objid, context);  SNK_CHECK(554);
+        if (tmp_50) {
             // L555: return _recursion(object), False, True
             Any _recursion_2 = pprint::_recursion(object);  SNK_KEEP(_recursion_2); SNK_CHECK(555);
             return {_recursion_2, py::box(false), py::box(true)};
@@ -2238,39 +2239,39 @@ std::tuple<Any, Any, Any> PrettyPrinter::_snk_safe_repr(Any object, Any context,
             oreadable = std::get<1>(values_6);  SNK_KEEP(oreadable);
             orecur = std::get<2>(values_6);  SNK_KEEP(orecur); SNK_DROP(values_6);
             // L564: components.append(orepr)
-            str tmp_50 = py::dyn::to_str(orepr);  SNK_CHECK(564);
-            components.append(tmp_50);
+            str tmp_51 = py::dyn::to_str(orepr);  SNK_CHECK(564);
+            components.append(tmp_51);
             // L565: if not oreadable:
             //           readable = False
-            bool tmp_51 = py::dyn::truth(oreadable);  SNK_CHECK(565);
-            if (!tmp_51) {
+            bool tmp_52 = py::dyn::truth(oreadable);  SNK_CHECK(565);
+            if (!tmp_52) {
                 readable = py::box(false);  SNK_KEEP(readable);
             }
             // L567: if orecur:
             //           recursive = True
-            bool tmp_52 = py::dyn::truth(orecur);  SNK_CHECK(567);
-            if (tmp_52) {
+            bool tmp_53 = py::dyn::truth(orecur);  SNK_CHECK(567);
+            if (tmp_53) {
                 recursive = py::box(true);  SNK_KEEP(recursive);
             }
         }
                 SNK_DROP(_dyn_o_561_12, loop_2); SNK_CHECK_GC(561);
         py::dyn::delitem(context, objid);  SNK_CHECK(569);
         // L570: return f"{opening}{', '.join(components)}{closing}", readable, recursive
-        str tmp_53 = py::dyn::as_str(py::dyn::plain_text(opening));
-                SNK_KEEP(tmp_53); SNK_CHECK(570);
-        str tmp_54 = str(", ").join(components);  SNK_KEEP(tmp_54); SNK_GC();
-        str tmp_55 = py::dyn::as_str(py::dyn::plain_text(closing));
-                SNK_KEEP(tmp_55); SNK_CHECK(570);
-        return {py::box(py::format(tmp_53, tmp_54, tmp_55)), readable, recursive};
+        str tmp_54 = py::dyn::as_str(py::dyn::plain_text(opening));
+                SNK_KEEP(tmp_54); SNK_CHECK(570);
+        str tmp_55 = str(", ").join(components);  SNK_KEEP(tmp_55); SNK_GC();
+        str tmp_56 = py::dyn::as_str(py::dyn::plain_text(closing));
+                SNK_KEEP(tmp_56); SNK_CHECK(570);
+        return {py::box(py::format(tmp_54, tmp_55, tmp_56)), readable, recursive};
     }
             SNK_DROP(closing, components, context, flags, items, k, kreadable, krecur);
             SNK_DROP(krepr, level, maxlevels, o, objid, opening, oreadable, orecur);
-            SNK_DROP(orepr, readable, recursive, tmp_15, tmp_32, typ, v, vreadable);
+            SNK_DROP(orepr, readable, recursive, tmp_16, tmp_33, typ, v, vreadable);
             SNK_DROP(vrecur, vrepr);
 
     // L572: rep = repr(object)
-    str tmp_56 = py::dyn::as_str(py::dyn::repr_text(object));  SNK_DROP(object); SNK_CHECK(572);
-    rep = py::box(tmp_56);  SNK_KEEP(rep); SNK_GC();
+    str tmp_57 = py::dyn::as_str(py::dyn::repr_text(object));  SNK_DROP(object); SNK_CHECK(572);
+    rep = py::box(tmp_57);  SNK_KEEP(rep); SNK_GC();
     std::tuple<Any, Any, Any> value_2 = py::unset<std::tuple<Any, Any, Any>>();  SNK_KEEP(value_2);
     bool quick_2 = false;
     while (!quick_2) {
@@ -2286,17 +2287,17 @@ std::tuple<Any, Any, Any> PrettyPrinter::_snk_safe_repr(Any object, Any context,
     }
             SNK_KEEP(value_2); SNK_GC();
     if (!quick_2) {
-        bool tmp_57 = py::dyn::ne(rep, py::box(str("")));  SNK_CHECK_GC(573);
-        bool and_1 = tmp_57;
+        bool tmp_58 = py::dyn::ne(rep, py::box(str("")));  SNK_CHECK_GC(573);
+        bool and_1 = tmp_58;
         if (and_1) {
-            Any tmp_58 = py::dyn::callmethod(site_startswith_1, rep, {py::box(str("<"))});
-                    SNK_KEEP(tmp_58); SNK_CHECK_GC(573);
-            bool tmp_59 = py::dyn::truth(tmp_58);  SNK_DROP(tmp_58); SNK_CHECK(573);
-            and_1 = !tmp_59;
+            Any tmp_59 = py::dyn::callmethod(site_startswith_1, rep, {py::box(str("<"))});
+                    SNK_KEEP(tmp_59); SNK_CHECK_GC(573);
+            bool tmp_60 = py::dyn::truth(tmp_59);  SNK_DROP(tmp_59); SNK_CHECK(573);
+            and_1 = !tmp_60;
         }
-        Any tmp_60 = py::box(and_1);  SNK_KEEP(tmp_60); SNK_GC();
-        value_2 = std::tuple<Any, Any, Any>{rep, tmp_60, py::box(false)};
-                SNK_KEEP(value_2); SNK_DROP(tmp_60); SNK_GC();
+        Any tmp_61 = py::box(and_1);  SNK_KEEP(tmp_61); SNK_GC();
+        value_2 = std::tuple<Any, Any, Any>{rep, tmp_61, py::box(false)};
+                SNK_KEEP(value_2); SNK_DROP(tmp_61); SNK_GC();
     }
     return value_2;
 }

@@ -5223,686 +5223,693 @@ file re.impl.cpp ../../stdlib/re/__init__.py
 611 786 _bytes: dict[tuple[str, int], Pattern[bytes]] = {}
 617 128 from ._compiler import dis, make_code
 file configparser.cppm ../../stdlib/configparser.py
-65 39 class Error(Exception):
-84 53 class NoSectionError(Error):
-98 61 class DuplicateSectionError(Error):
-116 76 class DuplicateOptionError(Error):
-135 92 class NoOptionError(Error):
-150 101 class InterpolationError(Error):
-165 110 class InterpolationMissingOptionError(InterpolationError):
-179 120 class InterpolationSyntaxError(InterpolationError):
-188 124 class InterpolationDepthError(InterpolationError):
-199 134 class ParsingError(Error):
-220 155 class MissingSectionHeaderError(ParsingError):
-235 165 class MultilineContinuationError(ParsingError):
-250 175 class InvalidWriteError(Error):
-259 181 class Interpolation:
-285 202 class BasicInterpolation(Interpolation):
-302 260 class ExtendedInterpolation(Interpolation):
-323 333 class _Unset(Interpolation):
-336 359 class SectionProxy:
-394 464 class RawConfigParser:
-517 937 class ConfigParser(RawConfigParser):
-546 392 def __iter__(self) -> Iterator[str]:
-574 396 def keys(self) -> Iterator[str]:
-602 400 def values(self) -> Iterator[str]:
-631 404 def items(self) -> Iterator[tuple[str, str]]:
-660 820 def __iter__(self) -> Iterator[str]:
-687 825 def keys(self) -> Iterator[str]:
-713 829 def values(self) -> Iterator[SectionProxy]:
+60 35 class _NotGiven:
+73 43 class Error(Exception):
+92 57 class NoSectionError(Error):
+106 65 class DuplicateSectionError(Error):
+124 80 class DuplicateOptionError(Error):
+143 96 class NoOptionError(Error):
+158 105 class InterpolationError(Error):
+173 114 class InterpolationMissingOptionError(InterpolationError):
+187 124 class InterpolationSyntaxError(InterpolationError):
+196 128 class InterpolationDepthError(InterpolationError):
+207 138 class ParsingError(Error):
+228 159 class MissingSectionHeaderError(ParsingError):
+243 169 class MultilineContinuationError(ParsingError):
+258 179 class InvalidWriteError(Error):
+267 185 class Interpolation:
+293 206 class BasicInterpolation(Interpolation):
+310 264 class ExtendedInterpolation(Interpolation):
+331 337 class _Unset(Interpolation):
+344 363 class SectionProxy:
+398 478 class RawConfigParser:
+520 969 class ConfigParser(RawConfigParser):
+551 396 def __iter__(self) -> Iterator[str]:
+579 400 def keys(self) -> Iterator[str]:
+607 404 def values(self) -> Iterator[str]:
+636 408 def items(self) -> Iterator[tuple[str, str]]:
+665 852 def __iter__(self) -> Iterator[str]:
+692 857 def keys(self) -> Iterator[str]:
+718 861 def values(self) -> Iterator[SectionProxy]:
 file configparser.impl.cpp ../../stdlib/configparser.py
-50 42 def __init__(self, msg: str = "") -> None:
-54 43 super().__init__(msg)
-55 44 self.message = msg
-59 46 def __str__(self) -> str:
-61 47 return self.message
-65 49 def __repr__(self) -> str:
-67 50 return self.message
-71 56 def __init__(self, section: str) -> None:
-75 57 super().__init__(f"No section: {section!r}")
-76 58 self.section = section
-82 64 def __init__(self, section: str, source: str | None = None, lineno: int | None = None) -> None:
-87 65 if source is None:
-88 66 msg = f"Section {section!r} already exists"
-91 68 where = "" if lineno is None else f" [line {lineno:2d}]"
-99 69 msg = f"While reading from {source!r}{where}: section {section!r} already exists"
-102 70 super().__init__(msg)
-103 71 self.section = section
-105 72 self.source = source
-107 73 self.lineno = lineno
-113 79 def __init__(self, section: str, option: str, source: str | None = None, lineno: int | None = None) -> None:
-119 80 if source is None:
-120 81 msg = f"Option {option!r} in section {section!r} already exists"
-124 83 where = "" if lineno is None else f" [line {lineno:2d}]"
-132 84 msg = f"While reading from {source!r}{where}: option {option!r} in section {section!r} already exists"
-136 85 super().__init__(msg)
-137 86 self.section = section
-139 87 self.option = option
-141 88 self.source = source
-143 89 self.lineno = lineno
-148 95 def __init__(self, option: str, section: str) -> None:
-152 96 super().__init__(f"No option {option!r} in section: {section!r}")
-153 97 self.option = option
-155 98 self.section = section
-160 104 def __init__(self, option: str, section: str, msg: str) -> None:
-164 105 super().__init__(msg)
-165 106 self.option = option
-167 107 self.section = section
-172 113 def __init__(self, option: str, section: str, rawval: str, reference: str) -> None:
-177 114 super().__init__(option, section,
-181 117 self.reference = reference
-186 137 def __init__(self, source: str, lineno: int | None = None, line: str = "") -> None:
-190 138 super().__init__(f"Source contains parsing errors: {source!r}")
-191 139 self.source = source
-193 140 self.errors: list[tuple[int, str]] = []
-195 141 if lineno is not None:
-196 142 self.append(lineno, line)
-201 144 def append(self, lineno: int, line: str) -> None:
-206 145 self.errors.append((lineno, line))
-211 146 self.message += f"\n\t[line {lineno:2d}]: {line!r}"
-217 148 def combine(self, others: "list[ParsingError]") -> "ParsingError":
-223 149 for other in others:
-226 150 for lineno, line in other.errors:
-232 151 self.append(lineno, line)
-236 152 return self
-240 158 def __init__(self, filename: str, lineno: int, line: str) -> None:
-245 159 super().__init__(filename)
-248 160 self.message = f"File contains no section headers.\nfile: {filename!r}, line: {lineno}\n{line!r}"
-253 161 self.lineno = lineno
-255 162 self.line = line
-260 168 def __init__(self, filename: str, lineno: int, line: str) -> None:
-265 169 super().__init__(filename)
-268 170 self.message = f"Key without value continued with an indented line.\nfile: {filename!r}, line: {lineno}\n{line!r}"
-273 171 self.lineno = lineno
-275 172 self.line = line
-281 184 def before_get(self, parser: "RawConfigParser", section: str, option: str, value: str,
-284 186 return value
-289 188 def before_set(self, parser: "RawConfigParser", section: str, option: str, value: str) -> str:
-291 189 return value
-296 191 def before_read(self, parser: "RawConfigParser", section: str, option: str, value: str) -> str:
-299 192 return value
-304 194 def before_write(self, parser: "RawConfigParser", section: str, option: str, value: str) -> str:
-307 195 return value
-g 315
-321 940 def _default_interpolation(self) -> Interpolation:
-323 941 return BasicInterpolation()
-327 943 def _read_defaults(self, defaults: dict[str, str]) -> None:
-331 944 held = self._interpolation
-332 945 self._interpolation = Interpolation()
-334 946 try:
-335 947 self.read_dict({self.default_section: defaults})
-l 335 337
-338 949 self._interpolation = held
-l 338 339
-355 393 for option in self._options():
-362 394 yield option
-403 397 for option in self._options():
-410 398 yield option
-451 401 for option in self._options():
-458 402 yield self[option]
-500 405 for option in self._options():
-507 406 yield (option, self[option])
-548 821 yield self.default_section
-552 822 for name in self._sections:
-558 823 yield name
-563 822 for name in self._sections:
-598 826 for name in self:
-601 827 yield name
-606 826 for name in self:
-641 830 for name in self:
-644 831 yield self[name]
-650 830 for name in self:
-675 127 def __init__(self, option: str, section: str, rawval: str) -> None:
-686 128 super().__init__(option, section,
-688 130 f"contains an interpolation key which cannot be substituted in {MAX_INTERPOLATION_DEPTH} "
-690 128 super().__init__(option, section,
-692 130 f"contains an interpolation key which cannot be substituted in {MAX_INTERPOLATION_DEPTH} "
-694 128 super().__init__(option, section,
-699 205 def before_get(self, parser: "RawConfigParser", section: str, option: str, value: str,
-704 207 parts: list[str] = []
-705 208 self._interpolate_some(parser, option, parts, value, section, defaults, 1)
-706 209 return "".join(parts)
-711 211 def before_set(self, parser: "RawConfigParser", section: str, option: str, value: str) -> str:
-715 212 rest = _PERCENT_KEY.sub("", value.replace("%%", ""))
-718 213 if "%" in rest:
-721 214 raise ValueError(f"invalid interpolation syntax in {value!r} at position {rest.find('%')}")
-725 215 return value
-730 217 def _interpolate_some(self, parser: "RawConfigParser", option: str, accum: list[str], rest: str, section: str,
-739 219 rawval = parser._raw(section, option, rest)
-740 220 if depth > MAX_INTERPOLATION_DEPTH:
-742 221 raise InterpolationDepthError(option, section, rawval)
-747 222 while rest:
-748 223 p = rest.find("%")
-749 224 if p < 0:
-750 225 accum.append(rest)
-751 226 return
-753 227 if p > 0:
-754 228 accum.append(rest[:p])
-755 229 rest = rest[p:]
-757 230 c = rest[1:2]
-758 231 if c == "%":
-759 232 accum.append("%")
-760 233 rest = rest[2:]
-761 234 elif c == "(":
-762 235 m = _PERCENT_KEY.match(rest)
-764 236 if m is None:
-767 237 raise InterpolationSyntaxError(option, section, f"bad interpolation variable reference {rest!r}")
-771 238 var = parser.optionxform(m.group(1))
-776 239 rest = rest[m.end():]
-779 240 found = False
-780 241 v: str | None = None
-781 242 for mapping in maps:
-782 243 if var in mapping:
-784 244 v = mapping[var]
-787 245 found = True
-788 246 break
-791 247 if not found:
-793 248 raise InterpolationMissingOptionError(option, section, rawval, var)
-796 249 if v is None:
-798 250 raise TypeError(f"option {var!r} in section {section!r} has no value")
-803 251 if "%" in v:
-804 252 self._interpolate_some(parser, option, accum, v, section, maps, depth + 1)
-807 254 accum.append(v)
-814 256 raise InterpolationSyntaxError(option, section,
-824 263 def before_get(self, parser: "RawConfigParser", section: str, option: str, value: str,
-829 265 parts: list[str] = []
-830 266 self._interpolate_some(parser, option, parts, value, section, defaults, 1)
-831 267 return "".join(parts)
-836 269 def before_set(self, parser: "RawConfigParser", section: str, option: str, value: str) -> str:
-840 270 rest = _DOLLAR_KEY.sub("", value.replace("$$", ""))
-843 271 if "$" in rest:
-846 272 raise ValueError(f"invalid interpolation syntax in {value!r} at position {rest.find('$')}")
-850 273 return value
-855 275 def _interpolate_some(self, parser: "RawConfigParser", option: str, accum: list[str], rest: str, section: str,
-867 277 rawval = parser._raw(section, option, rest)
-868 278 if depth > MAX_INTERPOLATION_DEPTH:
-870 279 raise InterpolationDepthError(option, section, rawval)
-875 280 while rest:
-876 281 p = rest.find("$")
-877 282 if p < 0:
-878 283 accum.append(rest)
-879 284 return
-881 285 if p > 0:
-882 286 accum.append(rest[:p])
-883 287 rest = rest[p:]
-885 288 c = rest[1:2]
-886 289 if c == "$":
-887 290 accum.append("$")
-888 291 rest = rest[2:]
-889 292 elif c == "{":
-890 293 m = _DOLLAR_KEY.match(rest)
-892 294 if m is None:
-895 295 raise InterpolationSyntaxError(option, section, f"bad interpolation variable reference {rest!r}")
-899 296 path = m.group(1).split(":")
-905 297 rest = rest[m.end():]
-908 298 sect = section
-909 299 opt = option
-910 300 v: str | None = None
-911 301 found = False
-914 302 if len(path) == 1:
-915 303 opt = parser.optionxform(path[0])
-916 304 for mapping in maps:
-919 305 if opt in mapping:
-921 306 v = mapping[opt]
-924 307 found = True
-925 308 break
-928 309 elif len(path) == 2:
-929 310 sect = path[0]
-930 311 opt = parser.optionxform(path[1])
-931 312 if parser.has_section(sect) or sect == parser.default_section:
-937 313 for mapping in parser._maps(sect, None):
-947 314 if parser.optionxform(opt) in mapping:
-950 315 v = mapping[parser.optionxform(opt)]
-954 316 found = True
-955 317 break
-964 319 raise InterpolationSyntaxError(option, section, f"More than one ':' found: {rest!r}")
-968 320 if not found:
-971 321 raise InterpolationMissingOptionError(option, section, rawval, ":".join(path))
-975 322 if v is None:
-976 323 continue
-978 324 if "$" in v:
-981 325 self._interpolate_some(parser, opt, accum, v, sect, [parser._merged(sect)], depth + 1)
-987 327 accum.append(v)
-994 329 raise InterpolationSyntaxError(option, section,
-1002 362 def __init__(self, parser: "RawConfigParser", name: str) -> None:
-1004 363 self._parser = parser
-1005 364 self._name = name
-1009 366 def __repr__(self) -> str:
-1012 367 return f"<Section: {self._name}>"
-1016 369 def __getitem__(self, key: str) -> str:
-1022 370 if not self._parser.has_option(self._name, key):
-1026 371 raise KeyError(key)
-1029 372 return self._parser.get(self._name, key)
-1039 374 def __setitem__(self, key: str, value: str) -> None:
-1043 375 self._parser.set(self._name, key, value)
-1048 377 def __delitem__(self, key: str) -> None:
-1055 378 if not (self._parser.has_option(self._name, key) and self._parser.remove_option(self._name, key)):
-1064 379 raise KeyError(key)
-1069 381 def __contains__(self, key: str) -> bool:
-1074 382 return self._parser.has_option(self._name, key)
-1080 384 def _options(self) -> list[str]:
-1084 385 if self._name != self._parser.default_section:
-1086 386 return self._parser.options(self._name)
-1089 387 return list(self._parser.defaults())
-1093 389 def __len__(self) -> int:
-1098 390 return len(self._options())
-1103 392 def __iter__(self) -> Iterator[str]:
-1109 396 def keys(self) -> Iterator[str]:
-1115 400 def values(self) -> Iterator[str]:
-1121 404 def items(self) -> Iterator[tuple[str, str]]:
-1127 409 def parser(self) -> "RawConfigParser":
-1129 410 return self._parser
-1133 413 def name(self) -> str:
-1135 414 return self._name
-1141 423 def get(self, option: str, fallback: str | None = None, *, raw: bool = False,
-1147 426 return self._parser.get(self._name, option, raw=raw, vars=vars, fallback=fallback)
-1154 432 def getint(self, option: str, fallback: int | None = None, *, raw: bool = False,
-1159 434 value = self._parser.get(self._name, option, raw=raw, vars=vars, fallback=None)
-1161 435 if value is None:
-1162 436 return fallback
-1166 437 return int(value)
-1172 444 def getfloat(self, option: str, fallback: float | None = None, *, raw: bool = False,
-1177 446 value = self._parser.get(self._name, option, raw=raw, vars=vars, fallback=None)
-1179 447 if value is None:
-1180 448 return fallback
-1183 449 return float(value)
-1189 456 def getboolean(self, option: str, fallback: bool | None = None, *, raw: bool = False,
-1194 458 value = self._parser.get(self._name, option, raw=raw, vars=vars, fallback=None)
-1196 459 if value is None:
-1197 460 return fallback
-1200 461 return self._parser._convert_to_boolean(value)
-1209 467 def __init__(self, defaults: dict[str, str] | None = None, allow_no_value: bool = False, *,
-1216 472 self.BOOLEAN_STATES: dict[str, bool] = {"1": True, "yes": True, "true": True, "on": True,
-1234 474 self._sections: dict[str, dict[str, str | None]] = {}
-1236 475 self._defaults: dict[str, str | None] = {}
-1237 476 self._delimiters = [d for d in delimiters]
-1242 477 delim = "=|:"
-1243 478 if self._delimiters != ["=", ":"]:
-1245 479 delim = "|".join([re.escape(d) for d in self._delimiters])
-1253 480 self._optcre = re.compile(_option_pattern(delim, allow_no_value))
-1259 481 self.SECTCRE = re.compile(_SECT, re.VERBOSE)
-1264 482 patterns: list[str] = []
-1266 483 for prefix in comment_prefixes:
-1269 484 patterns.append(r"^(" + re.escape(prefix) + r").*")
-1272 485 for prefix in inline_comment_prefixes:
-1275 486 patterns.append(r"(^|\s)(" + re.escape(prefix) + r".*)")
-1281 487 self._comments = re.compile("|".join(patterns))
-1286 488 self._strict = strict
-1287 489 self._allow_no_value = allow_no_value
-1288 490 self._empty_lines_in_values = empty_lines_in_values
-1289 491 self.default_section = default_section
-1290 492 self._proxies: dict[str, SectionProxy] = {}
-1291 493 self._interpolation = Interpolation()
-1293 494 self._interpolation = self._chosen(interpolation)
-1295 495 self._proxies[default_section] = SectionProxy(self, default_section)
-1297 496 if defaults is not None:
-1298 497 self._read_defaults(defaults)
-1304 499 def optionxform(self, optionstr: str) -> str:
-1308 501 return optionstr.lower()
-1312 503 def _default_interpolation(self) -> Interpolation:
-1314 504 return Interpolation()
-1318 506 def _chosen(self, given: Interpolation | None) -> Interpolation:
-1320 507 if given is None:
-1321 508 return Interpolation()
-1324 509 if isinstance(given, _Unset):
-1325 510 return self._default_interpolation()
-1327 511 return given
-1331 513 def _read_defaults(self, defaults: dict[str, str]) -> None:
-1338 514 for key, value in defaults.items():
-1343 515 self._defaults[self.optionxform(key)] = value
-1348 514 for key, value in defaults.items():
-1352 517 def defaults(self) -> dict[str, str | None]:
-1354 518 return self._defaults
-1359 520 def sections(self) -> list[str]:
-1363 522 return list(self._sections)
-1368 524 def add_section(self, section: str) -> None:
-1372 526 if section == self.default_section:
-1374 527 raise ValueError(f"Invalid section name: {section!r}")
-1377 528 if section in self._sections:
-1379 529 raise DuplicateSectionError(section)
-1384 530 self._sections[section] = {}
-1385 531 self._proxies[section] = SectionProxy(self, section)
-1389 533 def has_section(self, section: str) -> bool:
-1391 534 return section in self._sections
-1396 536 def options(self, section: str) -> list[str]:
-1402 538 if section not in self._sections:
-1404 539 raise NoSectionError(section)
-1407 540 opts = dict(self._sections[section])
-1410 541 opts.update(self._defaults)
-1411 542 return list(opts)
-1416 544 def read(self, filenames: str | list[str], encoding: str | None = None) -> list[str]:
-1424 546 names = [filenames] if isinstance(filenames, str) else filenames
-1426 547 read_ok: list[str] = []
-1427 548 for filename in names:
-1429 549 try:
-1432 550 with open(filename, encoding=encoding) as fp:
-1445 551 self._read(list(fp), filename)
-l 1442 1455
-l 1430 1456
-1457 553 continue
-l 1457 1458
-1459 549 try:
-1461 554 read_ok.append(filename)
-1463 555 return read_ok
-1468 557 def read_file(self, f: TextIO | list[str], source: str | None = None) -> None:
-1473 559 lines: list[str] = []
-1476 560 if isinstance(f, list):
-1477 561 lines = f
-1480 563 lines = list(f)
-l 1485 1489
-l 1490 1491
-1494 564 self._read(lines, "<???>" if source is None else source)
-1499 566 def read_string(self, string: str, source: str = "<string>") -> None:
-1503 568 lines = [line + "\n" for line in string.split("\n")]
-1513 569 last = lines.pop()[:-1]
-1514 570 if last:
-1515 571 lines.append(last)
-1517 572 self._read(lines, source)
-1522 574 def read_dict(self, dictionary: dict[str, dict[str, str]], source: str = "<dict>") -> None:
-1526 576 sections_added: set[str] = set()
-1527 577 added: set[tuple[str, str]] = set()
-1532 578 for section, keys in dictionary.items():
-1536 579 try:
-1537 580 self.add_section(section)
-l 1537 1538
-1539 582 if self._strict and section in sections_added:
-1541 583 raise
-l 1539 1543
-1544 585 if self._strict and section in sections_added:
-1546 586 raise
-l 1544 1548
-1549 587 sections_added.add(section)
-1551 588 for name, value in keys.items():
-1555 589 key = self.optionxform(name)
-1556 590 if self._strict and (section, key) in added:
-1558 591 raise DuplicateOptionError(section, key, source)
-1564 592 added.add((section, key))
-1565 593 self.set(section, key, value)
-1569 588 for name, value in keys.items():
-1572 578 for section, keys in dictionary.items():
-1578 595 def _maps(self, section: str, vars: dict[str, str] | None) -> "list[dict[str, str | None]]":
-1582 597 found: dict[str, str | None] = {}
-1586 598 if section in self._sections:
-1588 599 found = self._sections[section]
-1591 600 elif section != self.default_section:
-1593 601 raise NoSectionError(section)
-1596 602 maps: list[dict[str, str | None]] = []
-1598 603 if vars is not None:
-1599 604 given: dict[str, str | None] = {}
-1601 605 for key, value in vars.items():
-1606 606 given[self.optionxform(key)] = value
-1610 605 for key, value in vars.items():
-1611 607 maps.append(given)
-1613 608 maps.append(found)
-1614 609 maps.append(self._defaults)
-1615 610 return maps
-1619 612 def _merged(self, section: str) -> "dict[str, str | None]":
-1624 613 merged = dict(self._defaults)
-1625 614 if section in self._sections:
-1627 615 merged.update(self._sections[section])
-1631 616 return merged
-1636 618 def _raw(self, section: str, option: str, fallback: str) -> str:
-1643 620 if section != self.default_section and section not in self._sections:
-1644 621 return fallback
-1646 622 name = self.optionxform(option)
-1651 623 for mapping in self._maps(section, None):
-1654 624 if name in mapping:
-1656 625 value = mapping[name]
-1659 626 return fallback if value is None else value
-1662 627 return fallback
-1668 637 def get(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str] | None = None,
-1676 640 if section != self.default_section and section not in self._sections:
-1677 641 if fallback == _UNSET:
-1679 642 raise NoSectionError(section)
-1681 643 return fallback
-1683 644 maps = self._maps(section, vars)
-1685 645 name = self.optionxform(option)
-1686 646 for mapping in maps:
-1689 647 if name in mapping:
-1691 648 value = mapping[name]
-1694 649 if value is None:
-1696 650 raise TypeError(f"option {name!r} in section {section!r} has no value")
-1700 651 if raw:
-1701 652 return value
-1704 653 return self._interpolation.before_get(self, section, name, value, maps)
-1711 654 if fallback == _UNSET:
-1713 655 raise NoOptionError(name, section)
-1715 656 return fallback
-1720 666 def getint(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str] | None = None,
-1727 668 if fallback is not None and self._missing(section, option, vars):
-1730 669 return fallback
-1735 670 return int(self.get(section, option, raw=raw, vars=vars))
-1745 672 def _missing(self, section: str, option: str, vars: dict[str, str] | None) -> bool:
-1751 673 if section != self.default_section and section not in self._sections:
-1752 674 return True
-1754 675 name = self.optionxform(option)
-1758 676 for mapping in self._maps(section, vars):
-1761 677 if name in mapping:
-1762 678 return False
-1765 679 return True
-1770 687 def getfloat(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str] | None = None,
-1777 689 if fallback is not None and self._missing(section, option, vars):
-1780 690 return fallback
-1784 691 return float(self.get(section, option, raw=raw, vars=vars))
-1795 699 def getboolean(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str] | None = None,
-1802 701 if fallback is not None and self._missing(section, option, vars):
-1805 702 return fallback
-1809 703 return self._convert_to_boolean(self.get(section, option, raw=raw, vars=vars))
-1821 705 def items(self, section: str, raw: bool = False, vars: dict[str, str] | None = None) -> list[tuple[str, str]]:
-1829 707 if section != self.default_section and section not in self._sections:
-1831 708 raise NoSectionError(section)
-1833 709 d = self._merged(section)
-1834 710 orig_keys = list(d)
-1835 711 if vars is not None:
-1837 712 for key, value in vars.items():
-1842 713 d[self.optionxform(key)] = value
-1846 712 for key, value in vars.items():
-1848 714 pairs: list[tuple[str, str]] = []
-1849 715 for option in orig_keys:
-1851 716 found = d[option]
-1854 717 if found is None:
-1856 718 raise TypeError(f"option {option!r} in section {section!r} has no value")
-1860 719 if not raw:
-1862 720 found = self._interpolation.before_get(self, section, option, found, [d])
-1866 721 pairs.append((option, found))
-1868 722 return pairs
-1873 724 def popitem(self) -> tuple[str, SectionProxy]:
-1878 726 for key in self.sections():
-1881 727 value = self[key]
-1882 728 del self[key]
-1883 729 return (key, value)
-1887 730 raise KeyError()
-1892 732 def has_option(self, section: str | None, option: str) -> bool:
-1897 734 if section is None or not section or section == self.default_section:
-1899 735 return self.optionxform(option) in self._defaults
-1902 736 if section not in self._sections:
-1903 737 return False
-1905 738 name = self.optionxform(option)
-1907 739 return name in self._sections[section] or name in self._defaults
-1914 741 def set(self, section: str | None, option: str, value: str | None = None) -> None:
-1920 743 if value is not None and value:
-1923 744 value = self._interpolation.before_set(self, "" if section is None else section, option, value)
-1927 745 if section is None or not section or section == self.default_section:
-1929 746 self._defaults[self.optionxform(option)] = value
-1932 747 return
-1934 748 if section not in self._sections:
-1936 749 raise NoSectionError(section)
-1939 750 self._sections[section][self.optionxform(option)] = value
-1947 752 def write(self, fp: TextIO, space_around_delimiters: bool = True) -> None:
-1952 754 d = self._delimiters[0]
-1957 755 if space_around_delimiters:
-1958 756 d = f" {d} "
-1960 757 if self._defaults:
-1961 758 self._write_section(fp, self.default_section, self._defaults, d)
-1964 759 for section, options in self._sections.items():
-1968 760 self._write_section(fp, section, options, d)
-1971 759 for section, options in self._sections.items():
-1976 762 def _write_section(self, fp: TextIO, section_name: str, options: "dict[str, str | None]", delimiter: str) -> None:
-1983 763 fp.write(f"[{section_name}]\n")
-1985 764 for key, value in options.items():
-1989 765 self._validate_key_contents(key)
-1990 766 text = ""
-1991 767 if value is not None:
-1992 768 text = delimiter + self._interpolation.before_write(self, section_name, key, value).replace("\n", "\n\t")
-1994 769 elif not self._allow_no_value:
-1995 770 text = delimiter + "None"
-1997 771 fp.write(f"{key}{text}\n")
-2001 772 fp.write("\n")
-2006 774 def remove_option(self, section: str, option: str) -> bool:
-2010 776 sectdict = self._defaults
-2012 777 if section and section != self.default_section:
-2013 778 if section not in self._sections:
-2015 779 raise NoSectionError(section)
-2018 780 sectdict = self._sections[section]
-2023 781 name = self.optionxform(option)
-2024 782 existed = name in sectdict
-2025 783 if existed:
-2026 784 del sectdict[name]
-2028 785 return existed
-2033 787 def remove_section(self, section: str) -> bool:
-2037 789 existed = section in self._sections
-2038 790 if existed:
-2039 791 del self._sections[section]
-2040 792 del self._proxies[section]
-2042 793 return existed
-2046 795 def __getitem__(self, key: str) -> SectionProxy:
-2050 796 if key != self.default_section and not self.has_section(key):
-2052 797 raise KeyError(key)
-2055 798 return self._proxies[key]
-2061 800 def __setitem__(self, key: str, value: dict[str, str]) -> None:
-2066 801 if key == self.default_section:
-2067 802 self._defaults.clear()
-2068 803 elif key in self._sections:
-2070 804 self._sections[key].clear()
-2074 805 self.read_dict({key: value})
-2078 807 def __delitem__(self, key: str) -> None:
-2082 808 if key == self.default_section:
-2084 809 raise ValueError("Cannot remove the default section.")
-2087 810 if not self.has_section(key):
-2089 811 raise KeyError(key)
-2091 812 self.remove_section(key)
-2095 814 def __contains__(self, key: str) -> bool:
-2097 815 return key == self.default_section or self.has_section(key)
-2101 817 def __len__(self) -> int:
-2103 818 return len(self._sections) + 1  # the default section
-2107 820 def __iter__(self) -> Iterator[str]:
-2113 825 def keys(self) -> Iterator[str]:
-2119 829 def values(self) -> Iterator[SectionProxy]:
-2126 833 def _read(self, lines: list[str], fpname: str) -> None:
-2130 835 parsed: dict[str, dict[str, list[str]]] = {}  # the lines of each value read, to be joined
-2133 836 try:
-2134 837 errors = self._read_inner(lines, fpname, parsed)
-2136 838 if errors:
-2137 839 first = errors[0]
-2139 840 raise first.combine(errors[1:])
-l 2134 2144
-2145 842 self._join_multiline_values(parsed)
-l 2145 2146
-2151 844 def _read_inner(self, lines: list[str], fpname: str,
-2156 846 elements_added: set[tuple[str, str]] = set()
-2157 847 sections_added: set[str] = set()
-2158 848 errors: list[ParsingError] = []
-2159 849 sectname: str | None = None
-2160 850 optname = ""
-2161 851 indent_level = 0
-2162 852 lineno = 0
-2170 853 for line in lines:
-2171 854 lineno += 1
-2172 855 trimmed = line.strip()
-2174 856 clean = self._comments.sub("", trimmed).rstrip()
-2180 857 if not clean:
-2181 858 if self._empty_lines_in_values:
-2182 859 if trimmed == clean and sectname is not None and optname:
-2183 860 values = parsed.get(sectname)
-2184 861 if values is not None and optname in values:
-2186 862 values[optname].append("")  # newlines added at join
-2192 864 indent_level = _MAXSIZE
-2194 865 continue
-2197 866 first = _NONSPACE.search(line)
-2200 867 cur_indent = first.start() if first is not None else 0
-2209 868 if sectname is not None and optname and cur_indent > indent_level:
-2210 869 values = parsed.get(sectname)
-2211 870 if values is None or optname not in values:
-2213 871 raise MultilineContinuationError(fpname, lineno, line)
-2219 872 values[optname].append(clean)
-2222 873 continue
-2225 874 indent_level = cur_indent
-2226 875 header = self.SECTCRE.match(clean)
-2229 876 if header is None and sectname is None:
-2231 877 raise MissingSectionHeaderError(fpname, lineno, line)
-2236 878 if header is not None:
-2237 879 found = header.group("header")
-2240 880 sectname = "" if found is None else found
-2242 881 if sectname in self._sections:
-2243 882 if self._strict and sectname in sections_added:
-2245 883 raise DuplicateSectionError(sectname, fpname, lineno)
-2251 884 sections_added.add(sectname)
-2252 885 elif sectname != self.default_section:
-2253 886 self._sections[sectname] = {}
-2254 887 self._proxies[sectname] = SectionProxy(self, sectname)
-2255 888 sections_added.add(sectname)
-2257 889 optname = ""
-2258 890 continue
-2260 891 section = "" if sectname is None else sectname
-2261 892 mo = self._optcre.match(clean)
-2263 893 if mo is None:
-2265 894 errors.append(ParsingError(fpname, lineno, line))
-2269 895 continue
-2271 896 name = mo.group("option")
-2273 897 optval = mo.group("value")
-2275 898 if not name:
-2277 899 errors.append(ParsingError(fpname, lineno, line))
-2282 900 optname = self.optionxform("" if name is None else name.rstrip())
-2284 901 if self._strict and (section, optname) in elements_added:
-2286 902 raise DuplicateOptionError(section, optname, fpname, lineno)
-2292 903 elements_added.add((section, optname))
-2295 904 store = self._defaults if section == self.default_section else self._sections[section]
-2304 905 if optval is not None:
-2305 906 store[optname] = ""
-2306 907 if section not in parsed:
-2307 908 parsed[section] = {}
-2310 909 parsed[section][optname] = [optval.strip()]
-2315 911 store[optname] = None
-2318 912 if section in parsed and optname in parsed[section]:
-2323 913 del parsed[section][optname]
-2332 914 return errors
-2336 916 def _join_multiline_values(self, parsed: dict[str, dict[str, list[str]]]) -> None:
-2344 917 for section, options in parsed.items():
-2350 918 store = self._defaults if section == self.default_section else self._sections[section]
-2360 919 for name, lines in options.items():
-2364 920 value = "\n".join(lines).rstrip()
-2365 921 store[name] = self._interpolation.before_read(self, section, name, value)
-2372 917 for section, options in parsed.items():
-2377 923 def _convert_to_boolean(self, value: str) -> bool:
-2381 925 if value.lower() not in self.BOOLEAN_STATES:
-2383 926 raise ValueError("Not a boolean: " + value)
-2386 927 return self.BOOLEAN_STATES[value.lower()]
-2392 929 def _validate_key_contents(self, key: str) -> None:
-2398 930 if self.SECTCRE.match(key) is not None:
-2402 931 raise InvalidWriteError(f"Cannot write key {key}; begins with section pattern")
-2405 932 for delim in self._delimiters:
-2406 933 if delim in key:
-2408 934 raise InvalidWriteError(f"Cannot write key {key}; contains delimiter {delim}")
-2419 349 def _option_pattern(delim: str, no_value: bool) -> str:
-2423 350 head = (r"(?P<option>(?:(?!" + delim + r")\S)*(?:\s+(?:(?!" + delim + r")\S)+)*)")
-2425 351 if no_value:
-2426 352 return head + r"\s*(?:(?P<vi>" + delim + r")\s*(?P<value>.*))?$"
-2428 353 return head + r"\s*(?P<vi>" + delim + r")\s*(?P<value>.*)$"
-2436 2 """configparser: INI files.
-2444 22 import re
-2446 32 DEFAULTSECT: str = "DEFAULT"
-2447 33 MAX_INTERPOLATION_DEPTH: int = 10
-2449 35 _UNSET: str = "\x00unset"  # an argument not given: no file has it
-2450 36 _MAXSIZE = 9223372036854775807
-2454 198 _PERCENT_KEY = re.compile(r"%\(([^)]+)\)s")
-2460 199 _DOLLAR_KEY = re.compile(r"\$\{([^}]+)\}")
-2466 337 _GIVEN_NONE = _Unset()
-2468 342 _SECT = r"""
-2473 356 _NONSPACE = re.compile(r"\S")
-2478 470 empty_lines_in_values: bool = True, default_section: str = DEFAULTSECT,
-2480 471 interpolation: Interpolation | None = _GIVEN_NONE) -> None:
-2482 638 fallback: str | None = _UNSET) -> str | None:
-2488 2 """configparser: INI files.
+49 46 def __init__(self, msg: str = "") -> None:
+53 47 super().__init__(msg)
+54 48 self.message = msg
+58 50 def __str__(self) -> str:
+60 51 return self.message
+64 53 def __repr__(self) -> str:
+66 54 return self.message
+70 60 def __init__(self, section: str) -> None:
+74 61 super().__init__(f"No section: {section!r}")
+75 62 self.section = section
+81 68 def __init__(self, section: str, source: str | None = None, lineno: int | None = None) -> None:
+86 69 if source is None:
+87 70 msg = f"Section {section!r} already exists"
+90 72 where = "" if lineno is None else f" [line {lineno:2d}]"
+98 73 msg = f"While reading from {source!r}{where}: section {section!r} already exists"
+101 74 super().__init__(msg)
+102 75 self.section = section
+104 76 self.source = source
+106 77 self.lineno = lineno
+112 83 def __init__(self, section: str, option: str, source: str | None = None, lineno: int | None = None) -> None:
+118 84 if source is None:
+119 85 msg = f"Option {option!r} in section {section!r} already exists"
+123 87 where = "" if lineno is None else f" [line {lineno:2d}]"
+131 88 msg = f"While reading from {source!r}{where}: option {option!r} in section {section!r} already exists"
+135 89 super().__init__(msg)
+136 90 self.section = section
+138 91 self.option = option
+140 92 self.source = source
+142 93 self.lineno = lineno
+147 99 def __init__(self, option: str, section: str) -> None:
+151 100 super().__init__(f"No option {option!r} in section: {section!r}")
+152 101 self.option = option
+154 102 self.section = section
+159 108 def __init__(self, option: str, section: str, msg: str) -> None:
+163 109 super().__init__(msg)
+164 110 self.option = option
+166 111 self.section = section
+171 117 def __init__(self, option: str, section: str, rawval: str, reference: str) -> None:
+176 118 super().__init__(option, section,
+180 121 self.reference = reference
+185 141 def __init__(self, source: str, lineno: int | None = None, line: str = "") -> None:
+189 142 super().__init__(f"Source contains parsing errors: {source!r}")
+190 143 self.source = source
+192 144 self.errors: list[tuple[int, str]] = []
+194 145 if lineno is not None:
+195 146 self.append(lineno, line)
+200 148 def append(self, lineno: int, line: str) -> None:
+205 149 self.errors.append((lineno, line))
+210 150 self.message += f"\n\t[line {lineno:2d}]: {line!r}"
+216 152 def combine(self, others: "list[ParsingError]") -> "ParsingError":
+222 153 for other in others:
+225 154 for lineno, line in other.errors:
+231 155 self.append(lineno, line)
+235 156 return self
+239 162 def __init__(self, filename: str, lineno: int, line: str) -> None:
+244 163 super().__init__(filename)
+247 164 self.message = f"File contains no section headers.\nfile: {filename!r}, line: {lineno}\n{line!r}"
+252 165 self.lineno = lineno
+254 166 self.line = line
+259 172 def __init__(self, filename: str, lineno: int, line: str) -> None:
+264 173 super().__init__(filename)
+267 174 self.message = f"Key without value continued with an indented line.\nfile: {filename!r}, line: {lineno}\n{line!r}"
+272 175 self.lineno = lineno
+274 176 self.line = line
+280 188 def before_get(self, parser: "RawConfigParser", section: str, option: str, value: str,
+283 190 return value
+288 192 def before_set(self, parser: "RawConfigParser", section: str, option: str, value: str) -> str:
+290 193 return value
+295 195 def before_read(self, parser: "RawConfigParser", section: str, option: str, value: str) -> str:
+298 196 return value
+303 198 def before_write(self, parser: "RawConfigParser", section: str, option: str, value: str) -> str:
+306 199 return value
+g 314
+320 972 def _default_interpolation(self) -> Interpolation:
+322 973 return BasicInterpolation()
+326 975 def _read_defaults(self, defaults: dict[str, str]) -> None:
+330 976 held = self._interpolation
+331 977 self._interpolation = Interpolation()
+333 978 try:
+334 979 self.read_dict({self.default_section: defaults})
+l 334 336
+337 981 self._interpolation = held
+l 337 338
+354 397 for option in self._options():
+361 398 yield option
+402 401 for option in self._options():
+409 402 yield option
+450 405 for option in self._options():
+457 406 yield self[option]
+499 409 for option in self._options():
+506 410 yield (option, self[option])
+547 853 yield self.default_section
+551 854 for name in self._sections:
+557 855 yield name
+562 854 for name in self._sections:
+597 858 for name in self:
+600 859 yield name
+605 858 for name in self:
+640 862 for name in self:
+643 863 yield self[name]
+649 862 for name in self:
+674 131 def __init__(self, option: str, section: str, rawval: str) -> None:
+685 132 super().__init__(option, section,
+687 134 f"contains an interpolation key which cannot be substituted in {MAX_INTERPOLATION_DEPTH} "
+689 132 super().__init__(option, section,
+691 134 f"contains an interpolation key which cannot be substituted in {MAX_INTERPOLATION_DEPTH} "
+693 132 super().__init__(option, section,
+698 209 def before_get(self, parser: "RawConfigParser", section: str, option: str, value: str,
+703 211 parts: list[str] = []
+704 212 self._interpolate_some(parser, option, parts, value, section, defaults, 1)
+705 213 return "".join(parts)
+710 215 def before_set(self, parser: "RawConfigParser", section: str, option: str, value: str) -> str:
+714 216 rest = _PERCENT_KEY.sub("", value.replace("%%", ""))
+717 217 if "%" in rest:
+720 218 raise ValueError(f"invalid interpolation syntax in {value!r} at position {rest.find('%')}")
+724 219 return value
+729 221 def _interpolate_some(self, parser: "RawConfigParser", option: str, accum: list[str], rest: str, section: str,
+738 223 rawval = parser._raw(section, option, rest)
+739 224 if depth > MAX_INTERPOLATION_DEPTH:
+741 225 raise InterpolationDepthError(option, section, rawval)
+746 226 while rest:
+747 227 p = rest.find("%")
+748 228 if p < 0:
+749 229 accum.append(rest)
+750 230 return
+752 231 if p > 0:
+753 232 accum.append(rest[:p])
+754 233 rest = rest[p:]
+756 234 c = rest[1:2]
+757 235 if c == "%":
+758 236 accum.append("%")
+759 237 rest = rest[2:]
+760 238 elif c == "(":
+761 239 m = _PERCENT_KEY.match(rest)
+763 240 if m is None:
+766 241 raise InterpolationSyntaxError(option, section, f"bad interpolation variable reference {rest!r}")
+770 242 var = parser.optionxform(m.group(1))
+775 243 rest = rest[m.end():]
+778 244 found = False
+779 245 v: str | None = None
+780 246 for mapping in maps:
+781 247 if var in mapping:
+783 248 v = mapping[var]
+786 249 found = True
+787 250 break
+790 251 if not found:
+792 252 raise InterpolationMissingOptionError(option, section, rawval, var)
+795 253 if v is None:
+797 254 raise TypeError(f"option {var!r} in section {section!r} has no value")
+802 255 if "%" in v:
+803 256 self._interpolate_some(parser, option, accum, v, section, maps, depth + 1)
+806 258 accum.append(v)
+813 260 raise InterpolationSyntaxError(option, section,
+823 267 def before_get(self, parser: "RawConfigParser", section: str, option: str, value: str,
+828 269 parts: list[str] = []
+829 270 self._interpolate_some(parser, option, parts, value, section, defaults, 1)
+830 271 return "".join(parts)
+835 273 def before_set(self, parser: "RawConfigParser", section: str, option: str, value: str) -> str:
+839 274 rest = _DOLLAR_KEY.sub("", value.replace("$$", ""))
+842 275 if "$" in rest:
+845 276 raise ValueError(f"invalid interpolation syntax in {value!r} at position {rest.find('$')}")
+849 277 return value
+854 279 def _interpolate_some(self, parser: "RawConfigParser", option: str, accum: list[str], rest: str, section: str,
+866 281 rawval = parser._raw(section, option, rest)
+867 282 if depth > MAX_INTERPOLATION_DEPTH:
+869 283 raise InterpolationDepthError(option, section, rawval)
+874 284 while rest:
+875 285 p = rest.find("$")
+876 286 if p < 0:
+877 287 accum.append(rest)
+878 288 return
+880 289 if p > 0:
+881 290 accum.append(rest[:p])
+882 291 rest = rest[p:]
+884 292 c = rest[1:2]
+885 293 if c == "$":
+886 294 accum.append("$")
+887 295 rest = rest[2:]
+888 296 elif c == "{":
+889 297 m = _DOLLAR_KEY.match(rest)
+891 298 if m is None:
+894 299 raise InterpolationSyntaxError(option, section, f"bad interpolation variable reference {rest!r}")
+898 300 path = m.group(1).split(":")
+904 301 rest = rest[m.end():]
+907 302 sect = section
+908 303 opt = option
+909 304 v: str | None = None
+910 305 found = False
+913 306 if len(path) == 1:
+914 307 opt = parser.optionxform(path[0])
+915 308 for mapping in maps:
+918 309 if opt in mapping:
+920 310 v = mapping[opt]
+923 311 found = True
+924 312 break
+927 313 elif len(path) == 2:
+928 314 sect = path[0]
+929 315 opt = parser.optionxform(path[1])
+930 316 if parser.has_section(sect) or sect == parser.default_section:
+936 317 for mapping in parser._maps(sect, None):
+946 318 if parser.optionxform(opt) in mapping:
+949 319 v = mapping[parser.optionxform(opt)]
+953 320 found = True
+954 321 break
+963 323 raise InterpolationSyntaxError(option, section, f"More than one ':' found: {rest!r}")
+967 324 if not found:
+970 325 raise InterpolationMissingOptionError(option, section, rawval, ":".join(path))
+974 326 if v is None:
+975 327 continue
+977 328 if "$" in v:
+980 329 self._interpolate_some(parser, opt, accum, v, sect, [parser._merged(sect)], depth + 1)
+986 331 accum.append(v)
+993 333 raise InterpolationSyntaxError(option, section,
+1001 366 def __init__(self, parser: "RawConfigParser", name: str) -> None:
+1003 367 self._parser = parser
+1004 368 self._name = name
+1008 370 def __repr__(self) -> str:
+1011 371 return f"<Section: {self._name}>"
+1015 373 def __getitem__(self, key: str) -> str:
+1021 374 if not self._parser.has_option(self._name, key):
+1025 375 raise KeyError(key)
+1028 376 return self._parser.get(self._name, key)
+1036 378 def __setitem__(self, key: str, value: str) -> None:
+1040 379 self._parser.set(self._name, key, value)
+1045 381 def __delitem__(self, key: str) -> None:
+1052 382 if not (self._parser.has_option(self._name, key) and self._parser.remove_option(self._name, key)):
+1061 383 raise KeyError(key)
+1066 385 def __contains__(self, key: str) -> bool:
+1071 386 return self._parser.has_option(self._name, key)
+1077 388 def _options(self) -> list[str]:
+1081 389 if self._name != self._parser.default_section:
+1083 390 return self._parser.options(self._name)
+1086 391 return list(self._parser.defaults())
+1090 393 def __len__(self) -> int:
+1095 394 return len(self._options())
+1100 396 def __iter__(self) -> Iterator[str]:
+1106 400 def keys(self) -> Iterator[str]:
+1112 404 def values(self) -> Iterator[str]:
+1118 408 def items(self) -> Iterator[tuple[str, str]]:
+1124 413 def parser(self) -> "RawConfigParser":
+1126 414 return self._parser
+1130 417 def name(self) -> str:
+1132 418 return self._name
+1138 428 def get(self, option: str, fallback: Any = None, *, raw: bool = False, vars: dict[str, str] | None = None) -> Any:
+1144 430 value = self._parser.get(self._name, option, raw=raw, vars=vars, fallback=None)
+1149 431 if value is None:
+1150 432 return fallback
+1152 433 return value
+1157 443 def getint(self, option: str, fallback: Any = None, *, raw: bool = False, vars: dict[str, str] | None = None) -> Any:
+1163 444 value = self._parser.get(self._name, option, raw=raw, vars=vars, fallback=None)
+1168 445 if value is None:
+1169 446 return fallback
+1172 447 return int(value)
+1178 457 def getfloat(self, option: str, fallback: Any = None, *, raw: bool = False, vars: dict[str, str] | None = None) -> Any:
+1184 458 value = self._parser.get(self._name, option, raw=raw, vars=vars, fallback=None)
+1189 459 if value is None:
+1190 460 return fallback
+1193 461 return float(value)
+1199 471 def getboolean(self, option: str, fallback: Any = None, *, raw: bool = False, vars: dict[str, str] | None = None) -> Any:
+1205 472 value = self._parser.get(self._name, option, raw=raw, vars=vars, fallback=None)
+1210 473 if value is None:
+1211 474 return fallback
+1214 475 return self._parser._convert_to_boolean(value)
+1224 481 def __init__(self, defaults: dict[str, str] | None = None, allow_no_value: bool = False, *,
+1231 486 self.BOOLEAN_STATES: dict[str, bool] = {"1": True, "yes": True, "true": True, "on": True,
+1249 488 self._sections: dict[str, dict[str, str | None]] = {}
+1251 489 self._defaults: dict[str, str | None] = {}
+1252 490 self._delimiters = [d for d in delimiters]
+1257 491 delim = "=|:"
+1258 492 if self._delimiters != ["=", ":"]:
+1260 493 delim = "|".join([re.escape(d) for d in self._delimiters])
+1268 494 self._optcre = re.compile(_option_pattern(delim, allow_no_value))
+1274 495 self.SECTCRE = re.compile(_SECT, re.VERBOSE)
+1279 496 patterns: list[str] = []
+1281 497 for prefix in comment_prefixes:
+1284 498 patterns.append(r"^(" + re.escape(prefix) + r").*")
+1287 499 for prefix in inline_comment_prefixes:
+1290 500 patterns.append(r"(^|\s)(" + re.escape(prefix) + r".*)")
+1296 501 self._comments = re.compile("|".join(patterns))
+1301 502 self._strict = strict
+1302 503 self._allow_no_value = allow_no_value
+1303 504 self._empty_lines_in_values = empty_lines_in_values
+1304 505 self.default_section = default_section
+1305 506 self._proxies: dict[str, SectionProxy] = {}
+1306 507 self._interpolation = Interpolation()
+1308 508 self._interpolation = self._chosen(interpolation)
+1310 509 self._proxies[default_section] = SectionProxy(self, default_section)
+1312 510 if defaults is not None:
+1313 511 self._read_defaults(defaults)
+1319 513 def optionxform(self, optionstr: str) -> str:
+1323 515 return optionstr.lower()
+1327 517 def _default_interpolation(self) -> Interpolation:
+1329 518 return Interpolation()
+1333 520 def _chosen(self, given: Interpolation | None) -> Interpolation:
+1335 521 if given is None:
+1336 522 return Interpolation()
+1339 523 if isinstance(given, _Unset):
+1340 524 return self._default_interpolation()
+1342 525 return given
+1346 527 def _read_defaults(self, defaults: dict[str, str]) -> None:
+1353 528 for key, value in defaults.items():
+1358 529 self._defaults[self.optionxform(key)] = value
+1363 528 for key, value in defaults.items():
+1367 531 def defaults(self) -> dict[str, str | None]:
+1369 532 return self._defaults
+1374 534 def sections(self) -> list[str]:
+1378 536 return list(self._sections)
+1383 538 def add_section(self, section: str) -> None:
+1387 540 if section == self.default_section:
+1389 541 raise ValueError(f"Invalid section name: {section!r}")
+1392 542 if section in self._sections:
+1394 543 raise DuplicateSectionError(section)
+1399 544 self._sections[section] = {}
+1400 545 self._proxies[section] = SectionProxy(self, section)
+1404 547 def has_section(self, section: str) -> bool:
+1406 548 return section in self._sections
+1411 550 def options(self, section: str) -> list[str]:
+1417 552 if section not in self._sections:
+1419 553 raise NoSectionError(section)
+1422 554 opts = dict(self._sections[section])
+1425 555 opts.update(self._defaults)
+1426 556 return list(opts)
+1431 558 def read(self, filenames: str | list[str], encoding: str | None = None) -> list[str]:
+1439 560 names = [filenames] if isinstance(filenames, str) else filenames
+1441 561 read_ok: list[str] = []
+1442 562 for filename in names:
+1444 563 try:
+1447 564 with open(filename, encoding=encoding) as fp:
+1460 565 self._read(list(fp), filename)
+l 1457 1470
+l 1445 1471
+1472 567 continue
+l 1472 1473
+1474 563 try:
+1476 568 read_ok.append(filename)
+1478 569 return read_ok
+1483 571 def read_file(self, f: TextIO | list[str], source: str | None = None) -> None:
+1488 573 lines: list[str] = []
+1491 574 if isinstance(f, list):
+1492 575 lines = f
+1495 577 lines = list(f)
+l 1500 1504
+l 1505 1506
+1509 578 self._read(lines, "<???>" if source is None else source)
+1514 580 def read_string(self, string: str, source: str = "<string>") -> None:
+1518 582 lines = [line + "\n" for line in string.split("\n")]
+1528 583 last = lines.pop()[:-1]
+1529 584 if last:
+1530 585 lines.append(last)
+1532 586 self._read(lines, source)
+1537 588 def read_dict(self, dictionary: dict[str, dict[str, str]], source: str = "<dict>") -> None:
+1541 590 sections_added: set[str] = set()
+1542 591 added: set[tuple[str, str]] = set()
+1547 592 for section, keys in dictionary.items():
+1551 593 try:
+1552 594 self.add_section(section)
+l 1552 1553
+1554 596 if self._strict and section in sections_added:
+1556 597 raise
+l 1554 1558
+1559 599 if self._strict and section in sections_added:
+1561 600 raise
+l 1559 1563
+1564 601 sections_added.add(section)
+1566 602 for name, value in keys.items():
+1570 603 key = self.optionxform(name)
+1571 604 if self._strict and (section, key) in added:
+1573 605 raise DuplicateOptionError(section, key, source)
+1579 606 added.add((section, key))
+1580 607 self.set(section, key, value)
+1584 602 for name, value in keys.items():
+1587 592 for section, keys in dictionary.items():
+1593 609 def _maps(self, section: str, vars: dict[str, str] | None) -> "list[dict[str, str | None]]":
+1597 611 found: dict[str, str | None] = {}
+1601 612 if section in self._sections:
+1603 613 found = self._sections[section]
+1606 614 elif section != self.default_section:
+1608 615 raise NoSectionError(section)
+1611 616 maps: list[dict[str, str | None]] = []
+1613 617 if vars is not None:
+1614 618 given: dict[str, str | None] = {}
+1616 619 for key, value in vars.items():
+1621 620 given[self.optionxform(key)] = value
+1625 619 for key, value in vars.items():
+1626 621 maps.append(given)
+1628 622 maps.append(found)
+1629 623 maps.append(self._defaults)
+1630 624 return maps
+1634 626 def _merged(self, section: str) -> "dict[str, str | None]":
+1639 627 merged = dict(self._defaults)
+1640 628 if section in self._sections:
+1642 629 merged.update(self._sections[section])
+1646 630 return merged
+1651 632 def _raw(self, section: str, option: str, fallback: str) -> str:
+1658 634 if section != self.default_section and section not in self._sections:
+1659 635 return fallback
+1661 636 name = self.optionxform(option)
+1666 637 for mapping in self._maps(section, None):
+1669 638 if name in mapping:
+1671 639 value = mapping[name]
+1674 640 return fallback if value is None else value
+1677 641 return fallback
+1683 654 def get(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str] | None = None,
+1690 657 if not isinstance(fallback, _NotGiven) and self._missing(section, option, vars):
+1693 658 return fallback
+1697 659 return self._value(section, option, raw, vars)
+1704 661 def _value(self, section: str, option: str, raw: bool, vars: dict[str, str] | None) -> str:
+1711 663 if section != self.default_section and section not in self._sections:
+1713 664 raise NoSectionError(section)
+1715 665 maps = self._maps(section, vars)
+1717 666 name = self.optionxform(option)
+1718 667 for mapping in maps:
+1721 668 if name in mapping:
+1723 669 value = mapping[name]
+1726 670 if value is None:
+1728 671 raise TypeError(f"option {name!r} in section {section!r} has no value")
+1732 672 if raw:
+1733 673 return value
+1736 674 return self._interpolation.before_get(self, section, name, value, maps)
+1744 675 raise NoOptionError(name, section)
+1749 688 def getint(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str] | None = None,
+1756 690 if not isinstance(fallback, _NotGiven) and self._missing(section, option, vars):
+1759 691 return fallback
+1763 692 return int(self._value(section, option, raw, vars))
+1770 694 def _missing(self, section: str, option: str, vars: dict[str, str] | None) -> bool:
+1776 695 if section != self.default_section and section not in self._sections:
+1777 696 return True
+1779 697 name = self.optionxform(option)
+1783 698 for mapping in self._maps(section, vars):
+1786 699 if name in mapping:
+1787 700 return False
+1790 701 return True
+1795 714 def getfloat(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str] | None = None,
+1802 716 if not isinstance(fallback, _NotGiven) and self._missing(section, option, vars):
+1805 717 return fallback
+1809 718 return float(self._value(section, option, raw, vars))
+1817 731 def getboolean(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str] | None = None,
+1824 733 if not isinstance(fallback, _NotGiven) and self._missing(section, option, vars):
+1827 734 return fallback
+1831 735 return self._convert_to_boolean(self._value(section, option, raw, vars))
+1840 737 def items(self, section: str, raw: bool = False, vars: dict[str, str] | None = None) -> list[tuple[str, str]]:
+1848 739 if section != self.default_section and section not in self._sections:
+1850 740 raise NoSectionError(section)
+1852 741 d = self._merged(section)
+1853 742 orig_keys = list(d)
+1854 743 if vars is not None:
+1856 744 for key, value in vars.items():
+1861 745 d[self.optionxform(key)] = value
+1865 744 for key, value in vars.items():
+1867 746 pairs: list[tuple[str, str]] = []
+1868 747 for option in orig_keys:
+1870 748 found = d[option]
+1873 749 if found is None:
+1875 750 raise TypeError(f"option {option!r} in section {section!r} has no value")
+1879 751 if not raw:
+1881 752 found = self._interpolation.before_get(self, section, option, found, [d])
+1885 753 pairs.append((option, found))
+1887 754 return pairs
+1892 756 def popitem(self) -> tuple[str, SectionProxy]:
+1897 758 for key in self.sections():
+1900 759 value = self[key]
+1901 760 del self[key]
+1902 761 return (key, value)
+1906 762 raise KeyError()
+1911 764 def has_option(self, section: str | None, option: str) -> bool:
+1916 766 if section is None or not section or section == self.default_section:
+1918 767 return self.optionxform(option) in self._defaults
+1921 768 if section not in self._sections:
+1922 769 return False
+1924 770 name = self.optionxform(option)
+1926 771 return name in self._sections[section] or name in self._defaults
+1933 773 def set(self, section: str | None, option: str, value: str | None = None) -> None:
+1939 775 if value is not None and value:
+1942 776 value = self._interpolation.before_set(self, "" if section is None else section, option, value)
+1946 777 if section is None or not section or section == self.default_section:
+1948 778 self._defaults[self.optionxform(option)] = value
+1951 779 return
+1953 780 if section not in self._sections:
+1955 781 raise NoSectionError(section)
+1958 782 self._sections[section][self.optionxform(option)] = value
+1966 784 def write(self, fp: TextIO, space_around_delimiters: bool = True) -> None:
+1971 786 d = self._delimiters[0]
+1976 787 if space_around_delimiters:
+1977 788 d = f" {d} "
+1979 789 if self._defaults:
+1980 790 self._write_section(fp, self.default_section, self._defaults, d)
+1983 791 for section, options in self._sections.items():
+1987 792 self._write_section(fp, section, options, d)
+1990 791 for section, options in self._sections.items():
+1995 794 def _write_section(self, fp: TextIO, section_name: str, options: "dict[str, str | None]", delimiter: str) -> None:
+2002 795 fp.write(f"[{section_name}]\n")
+2004 796 for key, value in options.items():
+2008 797 self._validate_key_contents(key)
+2009 798 text = ""
+2010 799 if value is not None:
+2011 800 text = delimiter + self._interpolation.before_write(self, section_name, key, value).replace("\n", "\n\t")
+2013 801 elif not self._allow_no_value:
+2014 802 text = delimiter + "None"
+2016 803 fp.write(f"{key}{text}\n")
+2020 804 fp.write("\n")
+2025 806 def remove_option(self, section: str, option: str) -> bool:
+2029 808 sectdict = self._defaults
+2031 809 if section and section != self.default_section:
+2032 810 if section not in self._sections:
+2034 811 raise NoSectionError(section)
+2037 812 sectdict = self._sections[section]
+2042 813 name = self.optionxform(option)
+2043 814 existed = name in sectdict
+2044 815 if existed:
+2045 816 del sectdict[name]
+2047 817 return existed
+2052 819 def remove_section(self, section: str) -> bool:
+2056 821 existed = section in self._sections
+2057 822 if existed:
+2058 823 del self._sections[section]
+2059 824 del self._proxies[section]
+2061 825 return existed
+2065 827 def __getitem__(self, key: str) -> SectionProxy:
+2069 828 if key != self.default_section and not self.has_section(key):
+2071 829 raise KeyError(key)
+2074 830 return self._proxies[key]
+2080 832 def __setitem__(self, key: str, value: dict[str, str]) -> None:
+2085 833 if key == self.default_section:
+2086 834 self._defaults.clear()
+2087 835 elif key in self._sections:
+2089 836 self._sections[key].clear()
+2093 837 self.read_dict({key: value})
+2097 839 def __delitem__(self, key: str) -> None:
+2101 840 if key == self.default_section:
+2103 841 raise ValueError("Cannot remove the default section.")
+2106 842 if not self.has_section(key):
+2108 843 raise KeyError(key)
+2110 844 self.remove_section(key)
+2114 846 def __contains__(self, key: str) -> bool:
+2116 847 return key == self.default_section or self.has_section(key)
+2120 849 def __len__(self) -> int:
+2122 850 return len(self._sections) + 1  # the default section
+2126 852 def __iter__(self) -> Iterator[str]:
+2132 857 def keys(self) -> Iterator[str]:
+2138 861 def values(self) -> Iterator[SectionProxy]:
+2145 865 def _read(self, lines: list[str], fpname: str) -> None:
+2149 867 parsed: dict[str, dict[str, list[str]]] = {}  # the lines of each value read, to be joined
+2152 868 try:
+2153 869 errors = self._read_inner(lines, fpname, parsed)
+2155 870 if errors:
+2156 871 first = errors[0]
+2158 872 raise first.combine(errors[1:])
+l 2153 2163
+2164 874 self._join_multiline_values(parsed)
+l 2164 2165
+2170 876 def _read_inner(self, lines: list[str], fpname: str,
+2175 878 elements_added: set[tuple[str, str]] = set()
+2176 879 sections_added: set[str] = set()
+2177 880 errors: list[ParsingError] = []
+2178 881 sectname: str | None = None
+2179 882 optname = ""
+2180 883 indent_level = 0
+2181 884 lineno = 0
+2189 885 for line in lines:
+2190 886 lineno += 1
+2191 887 trimmed = line.strip()
+2193 888 clean = self._comments.sub("", trimmed).rstrip()
+2199 889 if not clean:
+2200 890 if self._empty_lines_in_values:
+2201 891 if trimmed == clean and sectname is not None and optname:
+2202 892 values = parsed.get(sectname)
+2203 893 if values is not None and optname in values:
+2205 894 values[optname].append("")  # newlines added at join
+2211 896 indent_level = _MAXSIZE
+2213 897 continue
+2216 898 first = _NONSPACE.search(line)
+2219 899 cur_indent = first.start() if first is not None else 0
+2228 900 if sectname is not None and optname and cur_indent > indent_level:
+2229 901 values = parsed.get(sectname)
+2230 902 if values is None or optname not in values:
+2232 903 raise MultilineContinuationError(fpname, lineno, line)
+2238 904 values[optname].append(clean)
+2241 905 continue
+2244 906 indent_level = cur_indent
+2245 907 header = self.SECTCRE.match(clean)
+2248 908 if header is None and sectname is None:
+2250 909 raise MissingSectionHeaderError(fpname, lineno, line)
+2255 910 if header is not None:
+2256 911 found = header.group("header")
+2259 912 sectname = "" if found is None else found
+2261 913 if sectname in self._sections:
+2262 914 if self._strict and sectname in sections_added:
+2264 915 raise DuplicateSectionError(sectname, fpname, lineno)
+2270 916 sections_added.add(sectname)
+2271 917 elif sectname != self.default_section:
+2272 918 self._sections[sectname] = {}
+2273 919 self._proxies[sectname] = SectionProxy(self, sectname)
+2274 920 sections_added.add(sectname)
+2276 921 optname = ""
+2277 922 continue
+2279 923 section = "" if sectname is None else sectname
+2280 924 mo = self._optcre.match(clean)
+2282 925 if mo is None:
+2284 926 errors.append(ParsingError(fpname, lineno, line))
+2288 927 continue
+2290 928 name = mo.group("option")
+2292 929 optval = mo.group("value")
+2294 930 if not name:
+2296 931 errors.append(ParsingError(fpname, lineno, line))
+2301 932 optname = self.optionxform("" if name is None else name.rstrip())
+2303 933 if self._strict and (section, optname) in elements_added:
+2305 934 raise DuplicateOptionError(section, optname, fpname, lineno)
+2311 935 elements_added.add((section, optname))
+2314 936 store = self._defaults if section == self.default_section else self._sections[section]
+2323 937 if optval is not None:
+2324 938 store[optname] = ""
+2325 939 if section not in parsed:
+2326 940 parsed[section] = {}
+2329 941 parsed[section][optname] = [optval.strip()]
+2334 943 store[optname] = None
+2337 944 if section in parsed and optname in parsed[section]:
+2342 945 del parsed[section][optname]
+2351 946 return errors
+2355 948 def _join_multiline_values(self, parsed: dict[str, dict[str, list[str]]]) -> None:
+2363 949 for section, options in parsed.items():
+2369 950 store = self._defaults if section == self.default_section else self._sections[section]
+2379 951 for name, lines in options.items():
+2383 952 value = "\n".join(lines).rstrip()
+2384 953 store[name] = self._interpolation.before_read(self, section, name, value)
+2391 949 for section, options in parsed.items():
+2396 955 def _convert_to_boolean(self, value: str) -> bool:
+2400 957 if value.lower() not in self.BOOLEAN_STATES:
+2402 958 raise ValueError("Not a boolean: " + value)
+2405 959 return self.BOOLEAN_STATES[value.lower()]
+2411 961 def _validate_key_contents(self, key: str) -> None:
+2417 962 if self.SECTCRE.match(key) is not None:
+2421 963 raise InvalidWriteError(f"Cannot write key {key}; begins with section pattern")
+2424 964 for delim in self._delimiters:
+2425 965 if delim in key:
+2427 966 raise InvalidWriteError(f"Cannot write key {key}; contains delimiter {delim}")
+2438 353 def _option_pattern(delim: str, no_value: bool) -> str:
+2442 354 head = (r"(?P<option>(?:(?!" + delim + r")\S)*(?:\s+(?:(?!" + delim + r")\S)+)*)")
+2444 355 if no_value:
+2445 356 return head + r"\s*(?:(?P<vi>" + delim + r")\s*(?P<value>.*))?$"
+2447 357 return head + r"\s*(?P<vi>" + delim + r")\s*(?P<value>.*)$"
+2455 2 """configparser: INI files.
+2463 22 import re
+2465 32 DEFAULTSECT: str = "DEFAULT"
+2466 33 MAX_INTERPOLATION_DEPTH: int = 10
+2468 39 _UNSET = _NotGiven()
+2469 40 _MAXSIZE = 9223372036854775807
+2473 202 _PERCENT_KEY = re.compile(r"%\(([^)]+)\)s")
+2479 203 _DOLLAR_KEY = re.compile(r"\$\{([^}]+)\}")
+2485 341 _GIVEN_NONE = _Unset()
+2487 346 _SECT = r"""
+2492 360 _NONSPACE = re.compile(r"\S")
+2497 484 empty_lines_in_values: bool = True, default_section: str = DEFAULTSECT,
+2499 485 interpolation: Interpolation | None = _GIVEN_NONE) -> None:
+2501 655 fallback: Any = _UNSET) -> Any:
+2503 689 fallback: Any = _UNSET) -> Any:
+2505 715 fallback: Any = _UNSET) -> Any:
+2507 732 fallback: Any = _UNSET) -> Any:
+2513 2 """configparser: INI files.
 file snakehead_sys.cppm ../../stdlib/snakehead_sys.py
 40 29 class float_info:
 file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
@@ -6171,91 +6178,91 @@ file std_configparser.impl.cpp std_configparser.py
 33 108 def optionxform(self, optionstr: str) -> str:
 35 109 return optionstr
 39 34 def basics() -> None:
-59 35 c = ConfigParser()
-66 36 c.read_string(TEXT)
-68 37 print(c.sections(), "server" in c, "nope" in c, len(c), list(c))
-82 38 s = c["server"]
-85 39 print(s, s["host"], s["HOST"], s["url"], s["path"], repr(s["multi"]), s.name)
-100 40 print(c.get("server", "port"), c.getint("server", "port") + 1, c.getboolean("server", "debug"), s.getint("port"),
-112 41 s.getint("nothing", 5), s.get("nothing"), s.get("nothing", "d"), c.getfloat("server", "port"))
-124 40 print(c.get("server", "port"), c.getint("server", "port") + 1, c.getboolean("server", "debug"), s.getint("port"),
-125 41 s.getint("nothing", 5), s.get("nothing"), s.get("nothing", "d"), c.getfloat("server", "port"))
-132 42 print(c.get("server", "x", fallback="f"), c.get("zz", "x", fallback="g"), c.getint("server", "x", fallback=3),
-144 43 c.get("server", "url", raw=True), c.get("server", "url", vars={"host": "other"}))
-153 42 print(c.get("server", "x", fallback="f"), c.get("zz", "x", fallback="g"), c.getint("server", "x", fallback=3),
-154 43 c.get("server", "url", raw=True), c.get("server", "url", vars={"host": "other"}))
-158 44 print(c.options("server"), c.has_option("server", "base"), c.has_option("zz", "base"), c.has_section("paths"))
-164 45 print(c.items("paths"))
-168 46 for name, value in s.items():
-173 47 print(name, repr(value))
-177 48 print([k for k in s], "host" in s, len(s), list(s.keys()), c.defaults()["base"])
-201 49 for section in c:
-206 50 print(section, c[section])
-211 51 for k in range(4):
-214 52 try:
-215 53 if k == 0:
-217 54 c.get("server", "nothing")
-223 55 elif k == 1:
-225 56 c.get("zz", "a")
-231 57 elif k == 2:
-232 58 c["zz"]
-234 60 s["nothing"]
-l 215 236
-237 62 print(e)
-l 237 238
-239 64 print("KeyError", e)
-l 239 240
-f 40 243 34 basics
-246 67 def edit() -> None:
-255 68 c = ConfigParser()
-262 69 c["a"] = {"x": "1", "Y": "two"}
-263 70 c["DEFAULT"] = {"d": "0"}
-264 71 c.add_section("b")
-265 72 c.set("b", "k", "v%%")
-267 73 c["b"]["z"] = "%(k)s!"
-271 74 print(c.sections(), c.items("b"), c["b"]["z"])
-279 75 del c["b"]["z"]
-284 76 print(c.remove_option("a", "x"), c.remove_option("a", "x"), c.remove_section("nope"), c.options("a"))
-290 77 c.write(sys.stdout)
-293 78 c.write(sys.stdout, space_around_delimiters=False)
-295 79 del c["b"]
-297 80 print(c.sections(), c.popitem(), c.sections())
-303 81 for k in range(4):
-306 82 try:
-307 83 if k == 0:
-308 84 c.add_section("DEFAULT")
-309 85 elif k == 1:
-310 86 c.add_section("q")
-311 87 c.add_section("q")
-312 88 elif k == 2:
-313 89 c.set("q", "bad", "100%")
-316 91 c.set("nosection", "a", "b")
-l 307 319
-321 93 print(type(e).__name__, e)
-l 320 336
-f 247 339 67 edit
-342 96 def errors() -> None:
-348 97 for text in ["x = 1\n", "[a]\nnovalue\nother\n", "[a]\n[a]\n", "[a]\nx=1\nX=2\n", "[a]\n= 3\n",
-364 99 c = ConfigParser()
-371 100 try:
-372 101 c.read_string(text)
-374 102 print(c["a"]["x"])
-l 372 379
-381 104 print(type(e).__name__, e)
-l 380 383
-f 343 386 96 errors
-389 112 def options() -> None:
-408 113 e = ConfigParser(interpolation=ExtendedInterpolation())
-415 114 e.read_string("[a]\nx = 1\ny = ${x}2\nz = ${b:w}-$$-${y}\n[b]\nw = ${a:x}${v}\nv = 9\nbad = ${c:d}\n")
-419 115 print(e["a"]["y"], e["a"]["z"], e["b"]["w"])
-429 116 try:
-431 117 e["b"]["bad"]
-l 430 434
-435 119 print(err)
-l 435 436
-437 120 r = RawConfigParser(allow_no_value=True, delimiters=("=",), inline_comment_prefixes=("#",), strict=False,
-444 122 r.read_string("[a]\nflag\nk: v = 1 # note\nx=%(k)s\nx=2\n\n  not a continuation\n")
-448 123 print(r.options("a"), r["a"]["x"], r.get("a", "k: v"), r.has_option("a", "flag"), "flag" in r["a"])
+60 35 c = ConfigParser()
+67 36 c.read_string(TEXT)
+69 37 print(c.sections(), "server" in c, "nope" in c, len(c), list(c))
+83 38 s = c["server"]
+86 39 print(s, s["host"], s["HOST"], s["url"], s["path"], repr(s["multi"]), s.name)
+101 40 print(c.get("server", "port"), c.getint("server", "port") + 1, c.getboolean("server", "debug"), s.getint("port"),
+116 41 s.getint("nothing", 5), s.get("nothing"), s.get("nothing", "d"), c.getfloat("server", "port"))
+131 40 print(c.get("server", "port"), c.getint("server", "port") + 1, c.getboolean("server", "debug"), s.getint("port"),
+132 41 s.getint("nothing", 5), s.get("nothing"), s.get("nothing", "d"), c.getfloat("server", "port"))
+139 42 print(c.get("server", "x", fallback="f"), c.get("zz", "x", fallback="g"), c.getint("server", "x", fallback=3),
+150 43 c.get("server", "url", raw=True), c.get("server", "url", vars={"host": "other"}))
+157 42 print(c.get("server", "x", fallback="f"), c.get("zz", "x", fallback="g"), c.getint("server", "x", fallback=3),
+158 43 c.get("server", "url", raw=True), c.get("server", "url", vars={"host": "other"}))
+162 44 print(c.options("server"), c.has_option("server", "base"), c.has_option("zz", "base"), c.has_section("paths"))
+168 45 print(c.items("paths"))
+172 46 for name, value in s.items():
+177 47 print(name, repr(value))
+181 48 print([k for k in s], "host" in s, len(s), list(s.keys()), c.defaults()["base"])
+205 49 for section in c:
+210 50 print(section, c[section])
+215 51 for k in range(4):
+218 52 try:
+219 53 if k == 0:
+221 54 c.get("server", "nothing")
+226 55 elif k == 1:
+228 56 c.get("zz", "a")
+232 57 elif k == 2:
+233 58 c["zz"]
+235 60 s["nothing"]
+l 219 237
+238 62 print(e)
+l 238 239
+240 64 print("KeyError", e)
+l 240 241
+f 40 244 34 basics
+247 67 def edit() -> None:
+256 68 c = ConfigParser()
+263 69 c["a"] = {"x": "1", "Y": "two"}
+264 70 c["DEFAULT"] = {"d": "0"}
+265 71 c.add_section("b")
+266 72 c.set("b", "k", "v%%")
+268 73 c["b"]["z"] = "%(k)s!"
+272 74 print(c.sections(), c.items("b"), c["b"]["z"])
+280 75 del c["b"]["z"]
+285 76 print(c.remove_option("a", "x"), c.remove_option("a", "x"), c.remove_section("nope"), c.options("a"))
+291 77 c.write(sys.stdout)
+294 78 c.write(sys.stdout, space_around_delimiters=False)
+296 79 del c["b"]
+298 80 print(c.sections(), c.popitem(), c.sections())
+304 81 for k in range(4):
+307 82 try:
+308 83 if k == 0:
+309 84 c.add_section("DEFAULT")
+310 85 elif k == 1:
+311 86 c.add_section("q")
+312 87 c.add_section("q")
+313 88 elif k == 2:
+314 89 c.set("q", "bad", "100%")
+317 91 c.set("nosection", "a", "b")
+l 308 320
+322 93 print(type(e).__name__, e)
+l 321 337
+f 248 340 67 edit
+343 96 def errors() -> None:
+349 97 for text in ["x = 1\n", "[a]\nnovalue\nother\n", "[a]\n[a]\n", "[a]\nx=1\nX=2\n", "[a]\n= 3\n",
+365 99 c = ConfigParser()
+372 100 try:
+373 101 c.read_string(text)
+375 102 print(c["a"]["x"])
+l 373 380
+382 104 print(type(e).__name__, e)
+l 381 384
+f 344 387 96 errors
+390 112 def options() -> None:
+409 113 e = ConfigParser(interpolation=ExtendedInterpolation())
+416 114 e.read_string("[a]\nx = 1\ny = ${x}2\nz = ${b:w}-$$-${y}\n[b]\nw = ${a:x}${v}\nv = 9\nbad = ${c:d}\n")
+420 115 print(e["a"]["y"], e["a"]["z"], e["b"]["w"])
+430 116 try:
+432 117 e["b"]["bad"]
+l 431 435
+436 119 print(err)
+l 436 437
+438 120 r = RawConfigParser(allow_no_value=True, delimiters=("=",), inline_comment_prefixes=("#",), strict=False,
+445 122 r.read_string("[a]\nflag\nk: v = 1 # note\nx=%(k)s\nx=2\n\n  not a continuation\n")
+449 123 print(r.options("a"), r["a"]["x"], r.get("a", "k: v"), r.has_option("a", "flag"), "flag" in r["a"])
 463 124 r.write(sys.stdout)
 466 125 n = ConfigParser(interpolation=None, default_section="common")
 471 126 n.read_string("[common]\nq = 1\n[s]\nr = %(q)s\n")
@@ -6266,7 +6273,7 @@ l 435 436
 510 131 d = ConfigParser(defaults={"A": "1"}, comment_prefixes=("//",))
 517 132 d.read_string("// c\n[s]\n# not = comment\n")
 519 133 print(d.items("s"), d.items("DEFAULT"))
-f 390 524 112 options
+f 391 524 112 options
 527 136 def files() -> None:
 544 137 with open(INI, "w") as f:
 557 138 f.write("[f]\nk = v\n")

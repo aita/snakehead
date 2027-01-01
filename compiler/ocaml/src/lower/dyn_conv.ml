@@ -77,6 +77,7 @@ let rec box_text ?(field = false) (t : ty) (c : string) =
   (* a typed list: the list itself, by reference *)
   | TList e when (match e with TInt | TFloat | TBool | TStr | TBytes | TByteArray | TClass _ | TOptional (TClass _) | TTuple _ | TList _ | TEnum _ | TTupleOf TAny -> box_text e "" <> None | _ -> false) ->
     Some (list_text e c)
+  | TTraceback | TOptional TTraceback -> Some ("snakehead::box(static_cast<const snakehead::Object*>(" ^ c ^ "))")
   | TClass k when value_boxes k -> Some ("snakehead::box(" ^ c ^ ")")   (* (in a box, a copy) *)
   | (TClass k | TOptional (TClass k)) when not k.value && not field -> Some ("snakehead::box(" ^ c ^ ")")
   | (TClass k | TOptional (TClass k)) when not k.value && not k.cbuiltin && k.chost = None && k.tparams = [] ->
@@ -155,6 +156,7 @@ let rec to_text (t : ty) (v : string) =
     Some (Printf.sprintf "snakehead::dyn::to_union<%s>(snakehead::dyn::fspath(%s), %s)" (cty t) v (c_string (ty_name t)))
   | (TClass k | TOptional (TClass k)) when not k.value && not k.cbuiltin && k.chost = None && not (is_protocol k) ->
     Some (Printf.sprintf "snakehead::dyn::to_object<%s>(%s, %b)" (cls_cpp k) v (match t with TOptional _ -> true | _ -> false))
+  | TTraceback | TOptional TTraceback -> Some (Printf.sprintf "snakehead::dyn::traceback_of(%s, %b)" v (t <> TTraceback))
   (* raise x of an Any *)
   | (TClass k | TOptional (TClass k)) when k.cbuiltin && k.cname = "BaseException" ->
     Some (Printf.sprintf "snakehead::dyn::to_object<snakehead::BaseException>(%s, %b)" v (match t with TOptional _ -> true | _ -> false))

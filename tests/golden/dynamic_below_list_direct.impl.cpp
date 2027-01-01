@@ -850,7 +850,7 @@ void snk_h_top()
             SNK_ROOTS((Any) tmp_1, (Items*) items_1, (Loud*) loud_1, (Quiet*) quiet_1, (Any) tmp_2,
                     (Any) attribute_of_2);
 
-    ::snk::_dyn_bases::snk_h_init();  SNK_GC();
+    ::snk::_dyn_bases::snk_h_init();  SNK_CHECK_GC(6);
     dynamic_below_list_direct::snk_u_Zudyncls_LaterZd_append =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_below_list_direct::snk_h_set_Zudyncls_LaterZd_append = false;

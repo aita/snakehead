@@ -96,15 +96,15 @@ struct Sub : snk_u_OuterZpItem {
 
 inline Any snk_u_Zudyncls_OuterZpItemZd_Deep{};
 inline Any snk_u_Zudyncls_OuterZpColorZd_ZuZumembers_Zu{};
+inline Any snk_u_Zudyncls_OuterZpColorZd_RED{};
+inline bool snk_h_set_Zudyncls_OuterZpColorZd_RED{};
 inline Any snk_u_Zudyncls_OuterZpNumZd_ZuZumembers_Zu{};
+inline Any snk_u_Zudyncls_OuterZpNumZd_ONE{};
+inline bool snk_h_set_Zudyncls_OuterZpNumZd_ONE{};
 inline Any snk_u_Zudyncls_OuterZd_Item{};
 inline Any snk_u_Zudyncls_OuterZd_Color{};
 inline Any snk_u_Zudyncls_OuterZd_Num{};
 inline Any snk_u_Zudyncls_OuterZd_Error{};
-inline snk_u_OuterZpColor* snk_u_Zudyncls_OuterZpColorZd_RED{};
-inline bool snk_h_set_Zudyncls_OuterZpColorZd_RED{};
-inline snk_u_OuterZpNum* snk_u_Zudyncls_OuterZpNumZd_ONE{};
-inline bool snk_h_set_Zudyncls_OuterZpNumZd_ONE{};
 
 // L34: def attempt(f):
 void attempt(fn<Any()> f);
@@ -118,7 +118,7 @@ struct lambda_closure_0 {
 
 // L47: lambda:
 struct lambda_closure_1 {
-    py::Cell<Any>* color;
+    const py::Descriptor* color;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -139,13 +139,13 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, snk_u_Zudyncls_OuterZpItemZd_Deep);
     py::trace(tracer, snk_u_Zudyncls_OuterZpColorZd_ZuZumembers_Zu);
+    py::trace(tracer, snk_u_Zudyncls_OuterZpColorZd_RED);
     py::trace(tracer, snk_u_Zudyncls_OuterZpNumZd_ZuZumembers_Zu);
+    py::trace(tracer, snk_u_Zudyncls_OuterZpNumZd_ONE);
     py::trace(tracer, snk_u_Zudyncls_OuterZd_Item);
     py::trace(tracer, snk_u_Zudyncls_OuterZd_Color);
     py::trace(tracer, snk_u_Zudyncls_OuterZd_Num);
     py::trace(tracer, snk_u_Zudyncls_OuterZd_Error);
-    py::trace(tracer, snk_u_Zudyncls_OuterZpColorZd_RED);
-    py::trace(tracer, snk_u_Zudyncls_OuterZpNumZd_ONE);
 }
 
 // dynamic_nested_class_names.py's top, which the initialisation runs.
